@@ -1,0 +1,14 @@
+{
+  "title": "Peru: smoother again",
+  "checkIn": "fix",
+  "kaylee": "Peru's hand-drawn games run smoothly again. Pepa's Penguin Cliff went from about 20 to about 38 frames a second, and nothing looks different.",
+  "questions": [],
+  "pictures": [
+    { "title": "Frame rate, Peru's games", "after": "pics/fps.png", "caption": "Measured in Chrome with the CPU slowed 4x, iPad size. Compare the bars; they aren't real iPad numbers." },
+    { "title": "Pepa's Penguin Cliff", "before": "pics/penguins-before.jpg", "after": "pics/penguins-after.jpg", "caption": "Looks the same; only the frame rate changed" }
+  ],
+  "links": [
+    { "label": "Pepa's Penguin Cliff", "hash": "#/world/peru/penguins/splash" },
+    { "label": "Tika's Terraces", "hash": "#/world/peru/machu-picchu/wall-1" }
+  ]
+}
