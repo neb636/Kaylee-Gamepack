@@ -2,66 +2,14 @@
 // clip from ./sfx (ElevenLabs, made from sfx/sfx.json by scripts/generate-sfx.mjs) with the synthesized sound below as
 // its fallback: that is what plays until a clip is made or has loaded, and in test browsers.
 import { bed, clip } from '../../../../kit/clips'
-import { audio } from '../../../../kit/sfx'
+import { noise as kitNoise, tone as kitTone } from '../../../../kit/sfx'
 import { rioClip } from './sfx/index'
 
-function tone(freq: number, to: number, dur: number, vol: number, type: OscillatorType = 'sine', delay = 0, vibrato = 0) {
-  const a = audio()
-  if (!a) return
-  const t = a.currentTime + delay
-  const o = a.createOscillator()
-  const g = a.createGain()
-  o.type = type
-  o.frequency.setValueAtTime(freq, t)
-  o.frequency.exponentialRampToValueAtTime(to, t + dur)
-  if (vibrato) {
-    const lfo = a.createOscillator()
-    const depth = a.createGain()
-    lfo.frequency.value = 7
-    depth.gain.value = vibrato
-    lfo.connect(depth).connect(o.frequency)
-    lfo.start(t)
-    lfo.stop(t + dur + 0.05)
-  }
-  g.gain.setValueAtTime(0.0001, t)
-  g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.06, dur / 3))
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-  o.connect(g).connect(a.destination)
-  o.start(t)
-  o.stop(t + dur + 0.05)
-}
-
-let noiseBuffer: AudioBuffer | undefined
-function noiseSource(a: AudioContext) {
-  if (!noiseBuffer) {
-    noiseBuffer = a.createBuffer(1, a.sampleRate * 2, a.sampleRate)
-    const d = noiseBuffer.getChannelData(0)
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
-  }
-  const src = a.createBufferSource()
-  src.buffer = noiseBuffer
-  src.loop = true
-  return src
-}
-
-function noise(dur: number, vol: number, filter: BiquadFilterType, freq: number, toFreq = freq, delay = 0, q = 1) {
-  const a = audio()
-  if (!a) return
-  const t = a.currentTime + delay
-  const src = noiseSource(a)
-  const f = a.createBiquadFilter()
-  f.type = filter
-  f.Q.value = q
-  f.frequency.setValueAtTime(freq, t)
-  f.frequency.exponentialRampToValueAtTime(toFreq, t + dur)
-  const g = a.createGain()
-  g.gain.setValueAtTime(0.0001, t)
-  g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.12, dur / 3))
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-  src.connect(f).connect(g).connect(a.destination)
-  src.start(t)
-  src.stop(t + dur + 0.05)
-}
+// The shared kit's tone and noise, with this place's softer attack and its vibrato speed.
+const tone = (freq: number, to: number, dur: number, vol: number, type: OscillatorType = 'sine', delay = 0, vibrato = 0) =>
+  kitTone(freq, to, dur, vol, type, delay, { vibrato, rate: 7, attack: Math.min(0.06, dur / 3) })
+const noise = (dur: number, vol: number, filter: BiquadFilterType, freq: number, toFreq = freq, delay = 0, q = 1) =>
+  kitNoise(dur, vol, filter, freq, toFreq, delay, q, { attack: Math.min(0.12, dur / 3) })
 
 const synth = {
   /** Something lands in the water. */
