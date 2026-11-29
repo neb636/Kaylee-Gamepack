@@ -95,7 +95,7 @@ export function FarShore({ S, padX, padY }: { S: PenguinStage; padX: number; pad
 
       {/* Clouds: round puffs with flat bottoms, drifting. */}
       {CLOUDS.map((cl, i) => (
-        <motion.svg key={i} viewBox="0 0 260 96" animate={{ x: [0, 90, 0] }} transition={{ repeat: Infinity, duration: cl.t, ease: 'easeInOut' }} style={{ position: 'absolute', left: (x1 - x0) * cl.x - 130 * cl.s, top: padY + sea * cl.y, width: 260 * cl.s, height: 96 * cl.s, opacity: 0.92 }}>
+        <motion.svg key={i} viewBox="0 0 260 96" animate={{ x: [0, 90, 0] }} transition={{ repeat: Infinity, duration: cl.t, ease: 'easeInOut' }} style={{ position: 'absolute', left: (x1 - x0) * cl.x - 130 * cl.s, top: padY + sea * cl.y, width: 260 * cl.s, height: 96 * cl.s, opacity: 0.92, willChange: 'transform' }}>
           <path d="M34 92C14 92 4 80 6 66C8 52 22 44 36 48C40 26 62 12 86 16C102 2 134 0 150 18C170 10 196 20 200 42C222 38 250 50 252 70C254 84 242 92 226 92Z" fill="#fff" />
           <path d="M34 92C14 92 4 80 6 66C22 76 60 80 96 78C150 76 210 80 252 70C254 84 242 92 226 92Z" fill="#e8e2fa" opacity="0.7" />
         </motion.svg>
@@ -140,7 +140,7 @@ export function FarShore({ S, padX, padY }: { S: PenguinStage; padX: number; pad
 function SeaGrass({ x, y, k = 1, hang = false, z, i = 0 }: { x: number; y: number; k?: number; hang?: boolean; z: number; i?: number }) {
   return (
     <div aria-hidden style={{ position: 'absolute', left: x - 34 * k, top: hang ? y - 4 * k : y - 58 * k, width: 68 * k, height: 62 * k, transform: hang ? 'scaleY(-1)' : undefined, pointerEvents: 'none', zIndex: z }}>
-      <motion.svg viewBox="-34 -58 68 62" animate={{ skewX: [-7, 7, -7] }} transition={{ repeat: Infinity, duration: 3 + (i % 3) * 0.5, ease: 'easeInOut' }} style={{ display: 'block', width: '100%', height: '100%', transformOrigin: '50% 94%', overflow: 'visible' }}>
+      <motion.svg viewBox="-34 -58 68 62" animate={{ skewX: [-7, 7, -7] }} transition={{ repeat: Infinity, duration: 3 + (i % 3) * 0.5, ease: 'easeInOut' }} style={{ display: 'block', width: '100%', height: '100%', transformOrigin: '50% 94%', overflow: 'visible', willChange: 'transform' }}>
         <path d="M0 0C-10 -18 4 -30 -4 -50" fill="none" stroke="#3e9e78" strokeWidth="9" strokeLinecap="round" />
         <path d="M12 0C8 -14 20 -24 14 -40" fill="none" stroke="#69c19a" strokeWidth="8" strokeLinecap="round" />
         <path d="M-12 0C-22 -8 -16 -22 -24 -30" fill="none" stroke="#5cc6a6" strokeWidth="7" strokeLinecap="round" />

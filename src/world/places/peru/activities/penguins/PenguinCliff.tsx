@@ -1456,7 +1456,7 @@ export function PenguinCliff({ onDone, setProgress }: ActivityProps) {
           onPointerMove={onMove}
           onPointerUp={onUp}
           onPointerCancel={onUp}
-          style={{ position: 'absolute', left: ox, top: oy, width: S.w, height: S.h, transform: `scale(${scale})`, transformOrigin: '0 0' }}
+          style={{ position: 'absolute', left: ox, top: oy, width: S.w, height: S.h, transform: `scale(${scale})`, transformOrigin: '0 0', willChange: 'transform' }}
         >
           {/* Far: the sun, the clouds, the dunes and the hill with the Candelabra across the bay. */}
           <FarShore S={S} padX={padX} padY={padY} />
@@ -1499,7 +1499,7 @@ export function PenguinCliff({ onDone, setProgress }: ActivityProps) {
             if (i >= chickCount) {
               if (i !== 2 || eggCrack >= 3) return null
               return (
-                <motion.div key="egg" aria-hidden animate={eggCrack >= 0 ? { rotate: [0, -10, 10, -6, 0] } : { rotate: [0, -3, 3, 0] }} transition={{ repeat: Infinity, duration: eggCrack >= 0 ? 0.5 : 3 }} style={{ position: 'absolute', left: S.egg.x - S.egg.w / 2, top: S.burrow.floor - S.egg.w * 1.17, width: S.egg.w, height: S.egg.w * 1.17, zIndex: 5, transformOrigin: '50% 100%' }}>
+                <motion.div key="egg" aria-hidden animate={eggCrack >= 0 ? { rotate: [0, -10, 10, -6, 0] } : { rotate: [0, -3, 3, 0] }} transition={{ repeat: Infinity, duration: eggCrack >= 0 ? 0.5 : 3 }} style={{ position: 'absolute', left: S.egg.x - S.egg.w / 2, top: S.burrow.floor - S.egg.w * 1.17, width: S.egg.w, height: S.egg.w * 1.17, zIndex: 5, transformOrigin: '50% 100%', willChange: 'transform' }}>
                   <Egg crack={eggCrack} />
                 </motion.div>
               )
@@ -1589,7 +1589,7 @@ export function PenguinCliff({ onDone, setProgress }: ActivityProps) {
                 style={{ position: 'absolute', left: 0, top: 0, width: 180, height: 100, zIndex: 9, touchAction: 'none', transition: 'opacity .5s', willChange: 'transform' }}
               >
                 <div style={{ position: 'absolute', left: 0, right: 0, top: -40, bottom: -40 }} />
-                <motion.div animate={{ opacity: [0.35, 0.7, 0.35] }} transition={{ repeat: Infinity, duration: 1.6 }} style={{ position: 'absolute', inset: 6, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,247,240,.8), rgba(255,247,240,0))' }} />
+                <motion.div animate={{ opacity: [0.35, 0.7, 0.35] }} transition={{ repeat: Infinity, duration: 1.6 }} style={{ position: 'absolute', inset: 6, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,247,240,.8), rgba(255,247,240,0))', willChange: 'opacity' }} />
                 <svg viewBox="0 0 180 100" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' }}>
                   {[0, 1, 2, 3].map((f) => (
                     <g
@@ -1653,7 +1653,7 @@ export function PenguinCliff({ onDone, setProgress }: ActivityProps) {
 
           {/* After a miss: the gold landing circle (bobbing, with an arrow down to it). */}
           <div ref={guideEl} aria-hidden style={{ position: 'absolute', left: 0, top: 0, height: 180, display: 'none', pointerEvents: 'none', zIndex: 8 }}>
-            <motion.svg viewBox="-30 -30 60 50" animate={{ y: [0, 16, 0] }} transition={{ repeat: Infinity, duration: 0.9 }} style={{ position: 'absolute', left: '50%', top: 0, width: 64, marginLeft: -32, overflow: 'visible' }}>
+            <motion.svg viewBox="-30 -30 60 50" animate={{ y: [0, 16, 0] }} transition={{ repeat: Infinity, duration: 0.9 }} style={{ position: 'absolute', left: '50%', top: 0, width: 64, marginLeft: -32, overflow: 'visible', willChange: 'transform' }}>
               <path d="M-14 -24H14V0H26L0 22L-26 0H-14Z" fill={GOLD} stroke="#fff" strokeWidth="5" strokeLinejoin="round" />
             </motion.svg>
             <div className="peru-hint-ring" style={{ position: 'absolute', left: 0, right: 0, top: 150 - 26, height: 52, borderRadius: '50%', border: `8px solid ${GOLD}`, background: 'rgba(255,200,61,.3)', boxShadow: '0 0 0 4px rgba(255,255,255,.7)' }} />
@@ -1724,7 +1724,7 @@ function GhostFinger() {
       initial={{ x: 0, y: 0, opacity: 0, scale: 1 }}
       animate={{ x: [0, 0, -130, -130], y: [0, 0, 60, 60], opacity: [0, 0.95, 0.95, 0], scale: [1.2, 0.9, 0.9, 1.1] }}
       transition={{ repeat: Infinity, duration: 2.2, times: [0, 0.2, 0.75, 1], repeatDelay: 0.5 }}
-      style={{ position: 'absolute', left: '50%', top: '45%', width: 70, height: 70, marginLeft: -35, marginTop: -35, pointerEvents: 'none', zIndex: 2 }}
+      style={{ position: 'absolute', left: '50%', top: '45%', width: 70, height: 70, marginLeft: -35, marginTop: -35, pointerEvents: 'none', zIndex: 2, willChange: 'transform, opacity' }}
     >
       <svg viewBox="-40 -40 80 80" style={{ width: '100%', height: '100%', overflow: 'visible' }}>
         <circle r="30" fill="rgba(255,255,255,.8)" stroke="#b9a6f5" strokeWidth="5" />

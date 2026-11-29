@@ -96,6 +96,7 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
                   left: `${spot.pos.x}%`,
                   top: `${spot.pos.y}%`,
                   translate: '-50% -50%',
+                  willChange: 'transform',
                   width: 'clamp(66px, 11cqw, 120px)',
                   aspectRatio: '1',
                   borderRadius: '50%',
@@ -147,7 +148,7 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
             className="peru-panel-balloon"
             style={{ padding: 0, borderRadius: 22, border: 'none', background: '#DDD2FF', boxShadow: '0 5px 0 #B9A6F5', display: 'flex', alignItems: 'center', justifyContent: 'center', containerType: 'size' }}
           >
-            <motion.div animate={{ y: [0, -4, 0], rotate: [-3, 3, -3] }} transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }} style={{ height: 'min(86cqh, 124cqw)', aspectRatio: '200 / 310' }}>
+            <motion.div animate={{ y: [0, -4, 0], rotate: [-3, 3, -3] }} transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }} style={{ height: 'min(86cqh, 124cqw)', aspectRatio: '200 / 310', willChange: 'transform' }}>
               <BalloonPicture style={{ width: '100%', height: '100%' }} />
             </motion.div>
           </motion.button>
