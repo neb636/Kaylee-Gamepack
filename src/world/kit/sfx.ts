@@ -6,8 +6,26 @@ import { audio } from '../../sdk/sounds'
 /** The app's shared AudioContext (sdk/sounds.ts), for a country that builds its own sounds (e.g. panned to one side). */
 export { audio }
 
+/** Optional shaping for `tone` and `noise`. Leave it out for the plain quick blip the app has always used. */
+export interface SynthOpts {
+  /** How far the pitch wobbles (Hz), for a hum or a whistle. `tone` only. */
+  vibrato?: number
+  /** How fast it wobbles (per second). Default 6. */
+  rate?: number
+  /** Seconds to fade in. Default 0.01 (a crisp start); longer is softer. Capped at the sound's length. */
+  attack?: number
+}
+
 /** A pitched blip sliding from `freq` to `to` (Hz). Countries build their own sounds from this and `noise`. */
-export function tone(freq: number, to: number, dur: number, vol: number, type: OscillatorType = 'sine', delay = 0) {
+export function tone(
+  freq: number,
+  to: number,
+  dur: number,
+  vol: number,
+  type: OscillatorType = 'sine',
+  delay = 0,
+  { vibrato = 0, rate = 6, attack = 0.01 }: SynthOpts = {},
+) {
   const a = audio()
   if (!a) return
   const t = a.currentTime + delay
@@ -16,8 +34,17 @@ export function tone(freq: number, to: number, dur: number, vol: number, type: O
   o.type = type
   o.frequency.setValueAtTime(freq, t)
   o.frequency.exponentialRampToValueAtTime(to, t + dur)
+  if (vibrato) {
+    const lfo = a.createOscillator()
+    const depth = a.createGain()
+    lfo.frequency.value = rate
+    depth.gain.value = vibrato
+    lfo.connect(depth).connect(o.frequency)
+    lfo.start(t)
+    lfo.stop(t + dur + 0.05)
+  }
   g.gain.setValueAtTime(0.0001, t)
-  g.gain.exponentialRampToValueAtTime(vol, t + 0.01)
+  g.gain.exponentialRampToValueAtTime(vol, t + Math.min(attack, dur))
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
   o.connect(g).connect(a.destination)
   o.start(t)
@@ -25,18 +52,34 @@ export function tone(freq: number, to: number, dur: number, vol: number, type: O
 }
 
 let noiseBuffer: AudioBuffer | undefined
-/** Filtered noise (a rattle, a whoosh, a splash). */
-export function noise(dur: number, vol: number, filter: BiquadFilterType, freq: number, toFreq = freq, delay = 0, q = 1) {
-  const a = audio()
-  if (!a) return
+/** A looping two-second white-noise source, so noise of any length plays to its end. */
+function noiseSource(a: AudioContext) {
   if (!noiseBuffer) {
-    noiseBuffer = a.createBuffer(1, a.sampleRate, a.sampleRate)
+    noiseBuffer = a.createBuffer(1, a.sampleRate * 2, a.sampleRate)
     const d = noiseBuffer.getChannelData(0)
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
   }
-  const t = a.currentTime + delay
   const src = a.createBufferSource()
   src.buffer = noiseBuffer
+  src.loop = true
+  return src
+}
+
+/** Filtered noise (a rattle, a whoosh, a splash), any length. */
+export function noise(
+  dur: number,
+  vol: number,
+  filter: BiquadFilterType,
+  freq: number,
+  toFreq = freq,
+  delay = 0,
+  q = 1,
+  { attack = 0.01 }: SynthOpts = {},
+) {
+  const a = audio()
+  if (!a) return
+  const t = a.currentTime + delay
+  const src = noiseSource(a)
   const f = a.createBiquadFilter()
   f.type = filter
   f.Q.value = q
@@ -44,7 +87,7 @@ export function noise(dur: number, vol: number, filter: BiquadFilterType, freq: 
   f.frequency.exponentialRampToValueAtTime(toFreq, t + dur)
   const g = a.createGain()
   g.gain.setValueAtTime(0.0001, t)
-  g.gain.exponentialRampToValueAtTime(vol, t + 0.01)
+  g.gain.exponentialRampToValueAtTime(vol, t + Math.min(attack, dur))
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
   src.connect(f).connect(g).connect(a.destination)
   src.start(t)
