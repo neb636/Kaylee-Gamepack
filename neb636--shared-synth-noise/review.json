@@ -1,0 +1,7 @@
+{
+  "title": "Long synth sounds play to the end",
+  "checkIn": "fix",
+  "kaylee": "Before: synth whooshes and rumbles over a second long were cut off after one second (the rice paddy draining, the bike's waterfall, the Nan map's take-off, Etna's rumble). After: they play all the way through. Peru sounds the same.",
+  "questions": [],
+  "links": [{ "label": "Play the Nan trip (the rice drain and the map's take-off)", "hash": "#/world/thailand/nan-trip" }]
+}
