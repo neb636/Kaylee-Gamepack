@@ -49,6 +49,16 @@ screens, stickers and character references.
   the balloon (`BalloonPicture`, the home screen's balloon with nobody in it) have no ink outlines and no emoji.
   The globe's pin and the shelf's pictures show Luna and Tika in their puppets' colors. Peru has no generated
   picture left: keep it that way.
+- **China's Dumpling House is drawn by hand too** (user feedback, 2026-11-29: do what Peru did). The Bund, the old
+  town street, Chef Fu's kitchen wall and the dining room are SVG files written by `scripts/china-dumpling-art.mjs`
+  in the shelf's look (no outlines; the Pearl Tower skyline is one function shared by all four), and so are the five
+  dim sum on the cart, which keep China's brown sticker line because she taps them. The old town keeps the bridge and
+  the door where `OldTown.tsx`'s `BRIDGE` and `DOOR` look for them; change the script and run it again rather than
+  editing the files. The customers are puppets in China's sticker look (`puppets/GrandpaTurtle.tsx`, `MrsGoose.tsx`,
+  `BunnyTwins.tsx`, `Lulu.tsx`, sharing `puppets/seated.ts`), Bao Bao and Hou Hou use their own puppets, the
+  lanterns sway and swing on a tap (`activities/dumplings/Drawn.tsx`), and Dou Dou's sticker
+  `assets/sticker-doudou.svg` is a still of her puppet. Each seated customer is its own layer (`willChange`), or
+  the tables in front repaint with every breath.
 - **Hand-drawn scenes must not be redrawn every frame** (the user noticed Peru got slower after its redraw,
   2026-11-29). A big SVG costs far more to draw than the picture it replaced, so keep moving things off it:
   the scaled stage box gets `willChange: 'transform'` (Peru's three stages do); anything that loops forever

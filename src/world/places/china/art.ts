@@ -3,15 +3,13 @@ import baobao from './assets/baobao.webp'
 import beaconTower from './assets/beacon-tower.webp'
 import bgBambooTall from './assets/bg-bamboo-tall.webp'
 import bgBamboo from './assets/bg-bamboo.webp'
-import bgDiningTall from './assets/bg-dining-wall-tall.webp'
-import bgDining from './assets/bg-dining-wall.webp'
-import bgKitchenTall from './assets/bg-dumpling-kitchen-tall.webp'
-import bgKitchen from './assets/bg-dumpling-kitchen.webp'
+import bgDining from './assets/bg-dining-drawn.svg'
+import bgKitchen from './assets/bg-kitchen-drawn.svg'
 import bgLiRiverTall from './assets/bg-li-river-tall.webp'
 import bgLiRiver from './assets/bg-li-river.webp'
 import bgWall from './assets/bg-great-wall-wide.webp'
-import bgBund from './assets/bg-shanghai-bund.webp'
-import bgOldtown from './assets/bg-shanghai-oldtown.webp'
+import bgBund from './assets/bg-bund.svg'
+import bgOldtown from './assets/bg-oldtown-drawn.svg'
 import bgHotpotTall from './assets/bg-hotpot-tall.webp'
 import bgHotpot from './assets/bg-hotpot.webp'
 import bokChoy from './assets/bok-choy.webp'
@@ -20,14 +18,12 @@ import meatball from './assets/meatball.webp'
 import mushroom from './assets/mushroom.webp'
 import noodles from './assets/noodles.webp'
 import tofu from './assets/tofu.webp'
-import bunnies from './assets/bunny-twins.webp'
-import charSiuBao from './assets/char-siu-bao.webp'
+import charSiuBao from './assets/dimsum-char-siu-bao.svg'
 import cheffu from './assets/cheffu.webp'
 import crane from './assets/crane.webp'
-import doudou from './assets/doudou.webp'
-import eggTart from './assets/egg-tart.webp'
-import grandpa from './assets/grandpa-turtle.webp'
-import harGow from './assets/har-gow.webp'
+import doudou from './assets/sticker-doudou.svg'
+import eggTart from './assets/dimsum-egg-tart.svg'
+import harGow from './assets/dimsum-har-gow.svg'
 import hong from './assets/hong.webp'
 import houhou from './assets/houhou.webp'
 import inkBird from './assets/ink-bird.webp'
@@ -35,13 +31,11 @@ import inkMountains from './assets/ink-mountains.webp'
 import inkPerson from './assets/ink-person.webp'
 import inkTree from './assets/ink-tree.webp'
 import leafPile from './assets/leaf-pile.webp'
-import lulu from './assets/lulu.webp'
 import magicBrush from './assets/magic-brush.webp'
-import goose from './assets/mrs-goose.webp'
 import nainai from './assets/nainai.webp'
 import map from './assets/scene-china-map.webp'
-import sesameBall from './assets/sesame-ball.webp'
-import springRoll from './assets/spring-roll.webp'
+import sesameBall from './assets/dimsum-sesame-ball.svg'
+import springRoll from './assets/dimsum-spring-roll.svg'
 import bgParade from './assets/bg-parade-night.webp'
 import bgParadeTall from './assets/bg-parade-night-tall.webp'
 import drum from './assets/drum.webp'
@@ -94,24 +88,19 @@ export const art = {
   bgBambooTall,
   bgBund,
   bgDining,
-  bgDiningTall,
   bgHotpot,
   bgHotpotTall,
   bgKitchen,
-  bgKitchenTall,
   bgLiRiver,
   bgLiRiverTall,
   bgOldtown,
   bgWall,
   bokChoy,
-  bunnies,
   charSiuBao,
   cheffu,
   crane,
   doudou,
   eggTart,
-  goose,
-  grandpa,
   harGow,
   hong,
   hotpotPot,
@@ -121,7 +110,6 @@ export const art = {
   inkPerson,
   inkTree,
   leafPile,
-  lulu,
   magicBrush,
   map,
   meatball,

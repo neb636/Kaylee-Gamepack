@@ -1,4 +1,5 @@
-// The walk through Shanghai's old town: a wide street that pans left to right. Tap the zig-zag bridge (they zig-zag
+// The walk through Shanghai's old town: a wide street that pans left to right (drawn by hand: assets/
+// bg-oldtown-drawn.svg from scripts/china-dumpling-art.mjs, which puts the bridge and the door where BRIDGE and DOOR say). Tap the zig-zag bridge (they zig-zag
 // along), then the dumpling house door, and Chef Fu bursts out.
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'

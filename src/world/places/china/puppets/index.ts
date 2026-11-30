@@ -10,6 +10,11 @@ import { LongLong, LONGLONG_ACTIONS } from './LongLong'
 import { HouHou, HOUHOU_ACTIONS } from './HouHou'
 import { Mouse, MOUSE_ACTIONS } from './Mouse'
 import { DumplingGrid } from './DumplingGrid'
+import { BunnyTwins } from './BunnyTwins'
+import { GrandpaTurtle } from './GrandpaTurtle'
+import { Lulu } from './Lulu'
+import { MrsGoose } from './MrsGoose'
+import { SEATED_ACTIONS } from './seated'
 import { Dumpling, DUMPLING_ACTIONS } from './Dumpling'
 
 const D = L.dumplings
@@ -23,6 +28,10 @@ export const PUPPETS: PuppetEntry[] = [
   { id: 'mouse', name: 'Tiny Mouse', render: (ref, height) => createElement(Mouse, { ref, height }), actions: Object.keys(MOUSE_ACTIONS), lines: [L.race.story[1], L.race.mouseWin, ...L.race.tap] },
   { id: 'baobao', name: 'Bao Bao', render: (ref, height) => createElement(BaoBao, { ref, height }), actions: Object.keys(BAOBAO_ACTIONS), lines: [L.dumplings.baoYum, ...L.dumplings.tickle.baobao] },
   { id: 'baobao-bamboo', name: 'Bao Bao (bamboo)', render: (ref, height) => createElement(BaoBao, { ref, height, bamboo: true }), actions: ['munch', 'sneeze', 'hop'] },
+  { id: 'grandpa', name: 'Grandpa Turtle', render: (ref, height) => createElement(GrandpaTurtle, { ref, height }), actions: Object.keys(SEATED_ACTIONS), lines: [...D.tickle.grandpa] },
+  { id: 'goose', name: 'Mrs Goose', render: (ref, height) => createElement(MrsGoose, { ref, height }), actions: Object.keys(SEATED_ACTIONS), lines: [D.gooseYum, ...D.tickle.goose] },
+  { id: 'bunnies', name: 'Bunny Twins', render: (ref, height) => createElement(BunnyTwins, { ref, height }), actions: Object.keys(SEATED_ACTIONS), lines: [D.bunniesYum, ...D.tickle.bunnies] },
+  { id: 'lulu', name: 'Lulu', render: (ref, height) => createElement(Lulu, { ref, height }), actions: Object.keys(SEATED_ACTIONS), lines: [D.lulu] },
   { id: 'dumpling', name: 'Dumpling', render: (ref, height) => createElement(Dumpling, { ref, size: height, state: 'cooked', steam: true }), actions: Object.keys(DUMPLING_ACTIONS) },
   { id: 'dumpling-steaming', name: 'Dumpling (steaming)', render: (ref, height) => createElement(Dumpling, { ref, size: height, state: 'steaming', color: 'pink' }), actions: ['wobble', 'hop'] },
   { id: 'dumpling-grid', name: 'Every dumpling', render: (ref, height) => createElement(DumplingGrid, { ref, height }), actions: ['squish'] },

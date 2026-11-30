@@ -1,29 +1,46 @@
-// The dining room, in layers: the generated back wall (big window, Pearl Tower), then each customer sitting BEHIND their
-// table, then the tables and stools drawn in code in front of them. Landscape: three tables in a row. Portrait: one in
+// The dining room, in layers: the back wall drawn by hand (big window over the river, the Pearl Tower; assets/
+// bg-dining-drawn.svg from scripts/china-dumpling-art.mjs) with two lanterns that sway, then each customer (a puppet)
+// sitting BEHIND their table, then the tables and stools drawn in code in front of them. Landscape: three tables in a row. Portrait: one in
 // front, two behind. She carries baskets from the tray (top) to the right table.
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { Buddy, burst, Piece, PlayArea, say, sounds, Target, useAlive, useLandscape, wait, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ComponentType, type ReactNode, type Ref, type RefObject } from 'react'
+import { burst, Piece, PlayArea, say, sounds, Target, useAlive, useLandscape, wait, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { PromptBubble } from '../../../../kit/Stage'
 import { sfx } from '../../../../kit/sfx'
 import { art } from '../../art'
 import { L } from '../../lines'
 import { Cup, Steamer, Stool, Table } from '../../props'
+import { BaoBao } from '../../puppets/BaoBao'
+import { BunnyTwins } from '../../puppets/BunnyTwins'
 import { DouDou } from '../../puppets/DouDou'
+import { GrandpaTurtle } from '../../puppets/GrandpaTurtle'
+import { MrsGoose } from '../../puppets/MrsGoose'
 import { Dumpling } from '../../puppets/Dumpling'
 import { WordCard } from '../../WordCard'
 import { BasketDumplings, type Basket } from './cook'
+import { Lantern, TapHand, YumSparkles } from './Drawn'
 import { tickle, useWord } from './shared'
 
 const D = L.dumplings
 export type Seat = 'left' | 'center' | 'right'
 export type Guest = 'grandpa' | 'bunnies' | 'goose' | 'baobao'
 
-export const GUESTS: Record<Guest, { img: string; voice: string; aspect: number; tickle: Line[]; notMine: Line; yum?: Line }> = {
-  grandpa: { img: art.grandpa, voice: 'grandpa', aspect: 373 / 512, tickle: D.tickle.grandpa, notMine: D.notMine[0] },
-  goose: { img: art.goose, voice: 'goose', aspect: 324 / 512, tickle: D.tickle.goose, notMine: D.notMine[1], yum: D.gooseYum },
-  bunnies: { img: art.bunnies, voice: 'bunnies', aspect: 496 / 512, tickle: D.tickle.bunnies, notMine: D.notMine[2], yum: D.bunniesYum },
-  baobao: { img: art.baobao, voice: 'baobao', aspect: 1, tickle: D.tickle.baobao, notMine: D.notMine[2], yum: D.baoYum },
+type GuestPuppet = ComponentType<{ ref?: Ref<PuppetHandle>; height?: string }>
+
+/** Bao Bao's own puppet knows 'hop' and 'munch'; the dining room asks every guest to 'jump' and 'dance'. */
+const BAO_ACTS: Record<string, string> = { jump: 'hop', dance: 'munch' }
+export const BaoGuest = forwardRef<PuppetHandle, { height?: string }>(function BaoGuest({ height }, ref) {
+  const bao = useRef<PuppetHandle>(null)
+  useImperativeHandle(ref, () => ({ play: (a: string) => bao.current?.play(BAO_ACTS[a] ?? a) ?? Promise.resolve() }))
+  return <BaoBao ref={bao} height={height} />
+})
+
+/** `size`: how tall each one sits, as a share of their table's width (their lower half is behind the table). */
+export const GUESTS: Record<Guest, { Puppet: GuestPuppet; size: number; tickle: Line[]; notMine: Line; yum?: Line }> = {
+  grandpa: { Puppet: GrandpaTurtle, size: 1.18, tickle: D.tickle.grandpa, notMine: D.notMine[0] },
+  goose: { Puppet: MrsGoose, size: 1.1, tickle: D.tickle.goose, notMine: D.notMine[1], yum: D.gooseYum },
+  bunnies: { Puppet: BunnyTwins, size: 0.98, tickle: D.tickle.bunnies, notMine: D.notMine[2], yum: D.bunniesYum },
+  baobao: { Puppet: BaoGuest, size: 0.95, tickle: D.tickle.baobao, notMine: D.notMine[2], yum: D.baoYum },
 }
 
 /** Where each table stands, from the screen shape: x (0..1), bottom and table width (CSS). */
@@ -83,10 +100,13 @@ export function DiningRoom({ guests, served = {}, prompt, onTable = {}, onTableT
 
   return (
     <PlayArea style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', inset: 0, background: `url(${landscape ? art.bgDining : art.bgDiningTall}) center / cover` }} />
+      <div style={{ position: 'absolute', inset: 0, background: `url(${art.bgDining}) center / cover` }} />
+      <Lantern left={landscape ? '22%' : '12%'} top="0" size="min(9vw, 12vh, 96px)" string={landscape ? 60 : 40} />
+      <Lantern left={landscape ? '78%' : '88%'} top="0" size="min(9vw, 12vh, 96px)" string={landscape ? 60 : 40} delay={1.1} />
       {(['left', 'right', 'center'] as Seat[]).map((s) => {
         const at = layout[s]
         const g = guests[s]
+        const Puppet = g ? GUESTS[g].Puppet : null
         const left = `calc(${at.x * 100}% - ${at.w} / 2)`
         return (
           <div key={s} style={{ position: 'absolute', left, bottom: at.bottom, width: at.w, zIndex: at.z }}>
@@ -96,9 +116,10 @@ export function DiningRoom({ guests, served = {}, prompt, onTable = {}, onTableT
                 aria-label={g}
                 onClick={() => tickle(ref(s), GUESTS[g].tickle, 'jump')}
                 animate={shake === s ? { x: [0, -10, 10, -6, 6, 0] } : {}}
-                style={{ position: 'absolute', left: '50%', bottom: '48%', translate: '-50% 0', background: 'none', border: 'none', padding: 0, height: `calc(${at.w} * 0.9)`, display: 'flex', alignItems: 'flex-end' }}
+                // Each guest is its own layer: a puppet redraws every frame, and without this the tables in front repaint with it.
+                style={{ position: 'absolute', left: '50%', bottom: '48%', translate: '-50% 0', willChange: 'transform', background: 'none', border: 'none', padding: 0, height: `calc(${at.w} * ${g ? GUESTS[g].size : 0.9})`, display: 'flex', alignItems: 'flex-end' }}
               >
-                <Buddy ref={ref(s)} img={GUESTS[g].img} voice={GUESTS[g].voice} height={`calc(${at.w} * 0.9)`} />
+                {Puppet && <Puppet ref={ref(s)} height={`calc(${at.w} * ${GUESTS[g].size})`} />}
               </motion.button>
             )}
             {[-1, 1].map((side) => (
@@ -206,7 +227,7 @@ export function Dining1({ basket, onDone }: { basket: Basket; onDone: () => void
           >
             <Spoon>
               <Dumpling state={eat === 1 ? 'cooked' : 'nibbled'} face={eat === 3 ? 'giggle' : 'happy'} size="min(26vh, 30vw, 260px)" steam />
-              {eat === 3 && <div style={{ position: 'absolute', left: '64%', top: '12%', fontSize: 34 }}>😋</div>}
+              {eat === 3 && <YumSparkles style={{ position: 'absolute', left: '58%', top: '-4%', width: '46%' }} />}
             </Spoon>
           </motion.button>
         )}
@@ -299,8 +320,8 @@ export function Dining2({ baskets, onDone }: { baskets: Basket[]; onDone: () => 
         )}
       </AnimatePresence>
       {tea === 'tap' && (
-        <motion.div animate={{ scale: [1, 1.15, 1] }} transition={{ repeat: Infinity, duration: 0.8 }} style={{ position: 'absolute', left: '50%', bottom: '30%', translate: '-50% 0', fontSize: 56, zIndex: 16, pointerEvents: 'none' }}>
-          ✌️
+        <motion.div animate={{ y: [0, 14, 0, 14, 0] }} transition={{ repeat: Infinity, duration: 1.4 }} style={{ position: 'absolute', left: '50%', bottom: '30%', translate: '-50% 0', width: 'min(12vw, 12vh, 96px)', zIndex: 16, pointerEvents: 'none', willChange: 'transform' }}>
+          <TapHand />
         </motion.div>
       )}
     </DiningRoom>

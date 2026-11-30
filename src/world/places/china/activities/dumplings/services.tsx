@@ -2,20 +2,25 @@
 // Service 2 is colors and a two-basket stack; Service 3 is Bao Bao's big order, free colors, and a sneaky monkey.
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { burst, Buddy, Piece, say, sounds, Target, useAlive, wait, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
+import { burst, Piece, say, sounds, Target, useAlive, wait, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { WIGGLE } from '../../../../kit/Stage'
-import { art } from '../../art'
 import { L } from '../../lines'
 import { DoughBowl, FillingBowl, Lid, Steamer, Ticket } from '../../props'
 import { Dumpling, type DoughColor } from '../../puppets/Dumpling'
+import { HouHou } from '../../puppets/HouHou'
 import { CookStove, FillBasket, BasketDumplings, type Basket, type CookStage } from './cook'
+import { BaoGuest, GUESTS, type Guest } from './Dining'
 import { Kitchen } from './Kitchen'
 import { play, useWord } from './shared'
 import { Chop, Fill, Knead, Pleat, Roll, SMALL, Snake } from './steps'
 
 const D = L.dumplings
 export const RIBBON = { bunnies: '#FF8FB8', goose: '#FFC83D', grandpa: '#7CCBA2', baobao: '#B9A6F5' }
-const face = (img: string) => <img src={img} alt="" style={{ height: 'calc(var(--ticket-d) * 1.5)', objectFit: 'contain' }} />
+/** Who the order is for, on the ticket: a little live copy of their puppet. */
+const face = (who: Guest) => {
+  const { Puppet } = GUESTS[who]
+  return <Puppet height="calc(var(--ticket-d) * 1.5)" />
+}
 
 export interface ServiceProps {
   chef: RefObject<PuppetHandle | null>
@@ -88,7 +93,7 @@ export function Service1({ chef, onDone, start, onAt }: ServiceProps) {
 
   const next = (s: S1) => () => alive() && setStep(s)
   const prompt = step === 'cook' ? cook.prompt : PROMPT1[step]
-  const tickets = <Ticket colors={basket.colors} done={step === 'cook' && cook.stage === 'cooked' ? 4 : 0} ribbon={RIBBON.grandpa} face={face(art.grandpa)} />
+  const tickets = <Ticket colors={basket.colors} done={step === 'cook' && cook.stage === 'cooked' ? 4 : 0} ribbon={RIBBON.grandpa} face={face('grandpa')} />
 
   let work = null
   if (step === 'knead') work = <Knead chef={chef} onDone={next('snake')} onWord={() => showWord('yiersan')} />
@@ -268,8 +273,8 @@ export function Service2({ chef, onDone, start, onAt }: ServiceProps) {
 
   const tickets = (
     <>
-      <Ticket colors={BUNNY} done={step === 'cook' && cook.stage === 'cooked' ? 4 : 0} ribbon={RIBBON.bunnies} face={face(art.bunnies)} />
-      <Ticket colors={GOOSE} done={step === 'cook' && cook.stage === 'cooked' ? 2 : 0} ribbon={RIBBON.goose} face={face(art.goose)} />
+      <Ticket colors={BUNNY} done={step === 'cook' && cook.stage === 'cooked' ? 4 : 0} ribbon={RIBBON.bunnies} face={face('bunnies')} />
+      <Ticket colors={GOOSE} done={step === 'cook' && cook.stage === 'cooked' ? 2 : 0} ribbon={RIBBON.goose} face={face('goose')} />
     </>
   )
 
@@ -469,7 +474,7 @@ export function Service3({ chef, onDone, start, onAt, made: seeded }: ServicePro
   // While the monkey holds one, the basket shows one fewer.
   const inBasket = monkey === 'sneak' ? made.slice(0, -1) : made
   const prompt: Line | undefined = step === 'make' ? (monkey === 'sneak' ? D.sneak : D.make6) : step === 'lid' ? D.lid : step === 'cook' ? cook.prompt : undefined
-  const tickets = <Ticket colors={['cream', 'cream', 'cream', 'cream', 'cream', 'cream']} done={step === 'make' ? made.length : 6} ribbon={RIBBON.baobao} face={face(art.baobao)} />
+  const tickets = <Ticket colors={['cream', 'cream', 'cream', 'cream', 'cream', 'cream']} done={step === 'make' ? made.length : 6} ribbon={RIBBON.baobao} face={face('baobao')} />
 
   let work = null
   if (step === 'order' || step === 'make')
@@ -492,7 +497,7 @@ export function Service3({ chef, onDone, start, onAt, made: seeded }: ServicePro
                 className={monkey === 'sneak' ? 'world-glow' : undefined}
                 style={{ position: 'absolute', left: 0, bottom: '10%', background: 'none', border: 'none', padding: 0, borderRadius: 30 }}
               >
-                <Buddy ref={hou} img={art.houhou} voice="houhou" height="min(50cqh, 30cqw, 230px)" />
+                <HouHou ref={hou} height="min(50cqh, 30cqw, 230px)" holding={monkey === 'sneak' ? 'dumpling' : undefined} />
               </motion.button>
             )}
           </AnimatePresence>
@@ -526,7 +531,7 @@ export function Service3({ chef, onDone, start, onAt, made: seeded }: ServicePro
       </Kitchen>
       {/* Bao Bao peeks in from the dining room door while she orders, then waits. */}
       <motion.div initial={{ x: '120%' }} animate={{ x: step === 'order' ? '-8%' : '62%' }} transition={{ type: 'spring', bounce: 0.3 }} style={{ position: 'absolute', right: 0, top: 'calc(var(--top-clear) + 60px)', zIndex: 7, pointerEvents: 'none' }}>
-        <Buddy ref={bao} img={art.baobao} voice="baobao" height="min(30vh, 26vw, 260px)" />
+        <BaoGuest ref={bao} height="min(30vh, 26vw, 260px)" />
       </motion.div>
     </>
   )

@@ -3,8 +3,9 @@
 // service and come back later to the next one.
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { BigButton, say, SparklePuppet, useSaved, type PuppetHandle, useTimers } from '../../../../../sdk'
+import { say, SparklePuppet, useSaved, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { useSections } from '../../../../kit/sections'
+import { HudButton } from '../../../../kit/Hud'
 import { StoryBeat } from '../../../../kit/StoryBeat'
 import { art } from '../../art'
 import { L } from '../../lines'
@@ -17,6 +18,7 @@ import { OldTown } from './OldTown'
 import { Payoff } from './Payoff'
 import SECTIONS from './sections'
 import { RIBBON, SAMPLE_SIX, Service1, Service2, Service3 } from './services'
+import { Star } from './Drawn'
 import { useWord } from './shared'
 import { WordCard } from '../../WordCard'
 
@@ -159,15 +161,13 @@ function Break({ onNext }: { onNext: () => void }) {
   return (
     <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(rgba(255,247,240,.4), rgba(255,247,240,.4)), url(${art.bgDining}) center / cover`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'min(24px, 3vh)', padding: 'var(--top-clear) 20px 20px' }}>
       <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} style={{ background: '#fff', borderRadius: 'var(--radius)', padding: '12px 26px', boxShadow: 'var(--shadow)', fontSize: 'clamp(22px, min(4vw, 5vh), 38px)', fontWeight: 600, textAlign: 'center' }}>
-        ⭐ {D.serviceDone}
+        <Star size="1.2em" /> {D.serviceDone}
       </motion.div>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'min(20px, 3vw)' }}>
         <SparklePuppet ref={sparkle} height="min(280px, 32vh, 40vw)" lookToward={0.5} />
         <DouDou ref={dou} height="min(240px, 28vh, 34vw)" />
       </div>
-      <BigButton onClick={onNext} ariaLabel="Next customers">
-        🥟 ▶
-      </BigButton>
+      <HudButton role="go" icon="play" label="Next customers" slot="bottom-right" pulse onClick={onNext} />
     </div>
   )
 }

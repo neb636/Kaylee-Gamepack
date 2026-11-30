@@ -187,11 +187,21 @@ export function Ticket({ colors, done = 0, ribbon, face, style }: { colors: Doug
         {colors.map((c, i) => (
           <div key={i} style={{ position: 'relative' }}>
             <Dumpling state="cooked" face="smile" color={c} size="var(--ticket-d)" />
-            {i < done && <span style={{ position: 'absolute', right: -4, bottom: -4, fontSize: 'calc(var(--ticket-d) * 0.45)' }}>✅</span>}
+            {i < done && <Tick style={{ position: 'absolute', right: -4, bottom: -4, width: 'calc(var(--ticket-d) * 0.5)' }} />}
           </div>
         ))}
       </div>
     </motion.div>
+  )
+}
+
+/** A jade tick in a white circle: this dumpling on the ticket is done. */
+export function Tick({ style }: { style?: CSSProperties }) {
+  return (
+    <svg viewBox="-24 -24 48 48" style={{ display: 'block', ...style }} aria-hidden>
+      <circle r="20" fill="#7CCBA2" stroke={INK} strokeWidth="4" />
+      <path d="M-9 1 L-3 8 L10 -7" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }
 

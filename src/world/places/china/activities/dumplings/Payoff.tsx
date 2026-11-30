@@ -2,12 +2,14 @@
 // dim sum cart rolls by (tap a dish to hear its name). Then the stamp.
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { bigCelebration, BigButton, Buddy, say, SparklePuppet, sounds, useAlive, useLandscape, wait, type PuppetHandle } from '../../../../../sdk'
+import { bigCelebration, say, useTimers, SparklePuppet, sounds, useAlive, useLandscape, wait, type PuppetHandle } from '../../../../../sdk'
+import { HudButton } from '../../../../kit/Hud'
 import { art } from '../../art'
 import { L } from '../../lines'
 import { ChefHat, DimSumCart, Phone } from '../../props'
 import { ChefFu } from '../../puppets/ChefFu'
 import { DouDou } from '../../puppets/DouDou'
+import { Lulu } from '../../puppets/Lulu'
 import { DiningRoom, type Seat } from './Dining'
 import { useWord } from './shared'
 
@@ -27,8 +29,10 @@ export function Payoff({ onDone }: { onDone: () => void }) {
   const chef = useRef<PuppetHandle>(null)
   const dou = useRef<PuppetHandle>(null)
   const sparkle = useRef<PuppetHandle>(null)
+  const lulu = useRef<PuppetHandle>(null)
   const [word, showWord] = useWord()
   const alive = useAlive()
+  const timers = useTimers()
 
   useEffect(() => {
     void (async () => {
@@ -47,6 +51,8 @@ export function Payoff({ onDone }: { onDone: () => void }) {
       if (!alive()) return
       setBeat('lulu')
       sounds.pop()
+      // She sneezes ("Achoo!") as she says it.
+      timers.later(() => void lulu.current?.play('achoo'), 350)
       await say(D.lulu)
       if (!alive()) return
       setBeat('bye')
@@ -62,10 +68,10 @@ export function Payoff({ onDone }: { onDone: () => void }) {
     <DiningRoom guests={{ left: 'bunnies', center: 'baobao', right: 'goose' }} refs={refs} served={{ left: basket('b', ['pink', 'green']), center: basket('c', ['cream', 'pink', 'yellow']), right: basket('g', ['yellow', 'yellow']) }} word={word}>
       {/* Chef Fu, Sparkle (with her new hat) and Dou Dou stand in front of the tables. */}
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: landscape ? '2%' : '1%', display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 'min(3vw, 24px)', zIndex: 12 }}>
-        <div style={{ height: `calc(${cast} * 1.25)` }}>
+        <div style={{ height: `calc(${cast} * 1.25)`, willChange: 'transform' }}>
           <ChefFu ref={chef} height="100%" />
         </div>
-        <div style={{ position: 'relative' }}>
+        <div style={{ position: 'relative', willChange: 'transform' }}>
           <SparklePuppet ref={sparkle} height={cast} />
           <AnimatePresence>
             {beat !== 'clap' && (
@@ -75,16 +81,16 @@ export function Payoff({ onDone }: { onDone: () => void }) {
             )}
           </AnimatePresence>
         </div>
-        <div style={{ height: `calc(${cast} * 0.85)` }}>
+        <div style={{ height: `calc(${cast} * 0.85)`, willChange: 'transform' }}>
           <DouDou ref={dou} height="100%" />
         </div>
       </div>
       {/* Lulu calls from bed. */}
       <AnimatePresence>
         {(beat === 'lulu' || beat === 'bye' || beat === 'done') && (
-          <motion.div key="lulu" initial={{ scale: 0, rotate: 20 }} animate={{ scale: 1, rotate: 6 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'absolute', right: '3%', top: 'calc(var(--top-clear) + 10px)', width: 'min(24vw, 20vh, 200px)', aspectRatio: '0.62', zIndex: 14 }}>
+          <motion.div key="lulu" initial={{ scale: 0, rotate: 20 }} animate={{ scale: 1, rotate: 6 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'absolute', right: '3%', top: 'calc(var(--top-clear) + 10px)', width: 'min(24vw, 20vh, 200px)', aspectRatio: '0.62', zIndex: 14, willChange: 'transform' }}>
             <Phone style={{ height: '100%' }}>
-              <Buddy img={art.lulu} voice="lulu" height="80%" />
+              <Lulu ref={lulu} style={{ width: '94%', height: 'auto' }} />
             </Phone>
           </motion.div>
         )}
@@ -101,11 +107,7 @@ export function Payoff({ onDone }: { onDone: () => void }) {
         />
       </motion.div>
       {beat === 'done' && (
-        <motion.div initial={{ scale: 0 }} animate={{ scale: [1, 1.08, 1] }} transition={{ scale: { repeat: Infinity, duration: 1.2 } }} style={{ position: 'absolute', right: '3%', bottom: landscape ? '4%' : '3%', zIndex: 18 }}>
-          <BigButton onClick={onDone} ariaLabel="Get my stamp">
-            🥟 ▶
-          </BigButton>
-        </motion.div>
+        <HudButton role="go" icon="play" label="Get my stamp" slot="bottom-right" pulse onClick={onDone} />
       )}
     </DiningRoom>
   )
