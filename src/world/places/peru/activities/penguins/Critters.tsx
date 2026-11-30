@@ -6,6 +6,10 @@ import { motion } from 'motion/react'
 const INK = '#2b2330'
 const BLUSH = '#ff8fb8'
 const fill = { width: '100%', height: '100%', display: 'block', overflow: 'visible' } as const
+/** A picture stacked over the others in the same box. A part that sways forever is one of these on its own layer, so
+ *  the browser only moves it and never redraws it (or the scene behind it) on every frame. */
+const layer = { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', willChange: 'transform' } as const
+const stack = { position: 'relative', width: '100%', height: '100%' } as const
 
 function Eye({ x, y, r = 4 }: { x: number; y: number; r?: number }) {
   return (
@@ -19,14 +23,15 @@ function Eye({ x, y, r = 4 }: { x: number; y: number; r?: number }) {
 /** The tour boat (box 200 x 112, waterline at y = 92): white hull, pink stripe, lavender canopy, Peru's flag. */
 export function BoatArt({ wave }: { wave: number }) {
   return (
-    <svg viewBox="0 0 200 112" style={fill}>
-      {/* Peru's flag on the stern. */}
-      <path d="M26 72V22" stroke="#efdccd" strokeWidth="4" strokeLinecap="round" />
-      <motion.g animate={{ skewY: [0, 5, 0, -4, 0] }} transition={{ repeat: Infinity, duration: 2.4, ease: 'easeInOut' }} style={{ originX: 0, originY: 0.5 }}>
+    <div style={stack}>
+      {/* Peru's flag on the stern, waving on its own layer behind the canopy. */}
+      <motion.svg viewBox="0 0 200 112" animate={{ skewY: [0, 5, 0, -4, 0] }} transition={{ repeat: Infinity, duration: 2.4, ease: 'easeInOut' }} style={{ ...layer, transformOrigin: '14% 28.6%' }}>
         <rect x="28" y="22" width="30" height="20" rx="2" fill="#fff" />
         <path d="M28 24a2 2 0 0 1 2-2h8v20h-8a2 2 0 0 1-2-2Z" fill="#ff6b6b" />
         <path d="M48 22h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-8Z" fill="#ff6b6b" />
-      </motion.g>
+      </motion.svg>
+    <svg viewBox="0 0 200 112" style={{ ...fill, position: 'absolute', inset: 0 }}>
+      <path d="M26 72V22" stroke="#efdccd" strokeWidth="4" strokeLinecap="round" />
       {/* Canopy posts, and the friends on board (they bounce when the horn toots). */}
       <path d="M66 70V40M116 70V40M166 70V40" stroke="#fff7f0" strokeWidth="5" strokeLinecap="round" />
       <motion.g key={wave} animate={wave ? { y: [0, -9, 0, -5, 0] } : {}} transition={{ duration: 0.7 }}>
@@ -55,6 +60,7 @@ export function BoatArt({ wave }: { wave: number }) {
       {/* Where she sits in the water. */}
       <path d="M0 95q10 -7 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.9" />
     </svg>
+    </div>
   )
 }
 
@@ -97,10 +103,11 @@ const STIPES = [
   { x: 62, top: 14, amp: 15, ph: 2.2, c: ['#3e9e78', '#5cc6a6', '#aee8b7'], d: 0.7 },
   { x: 88, top: 104, amp: 10, ph: 4, c: ['#2b7a5f', '#48a96c', '#73cf86'], d: 1.3 },
 ]
-/** Giant kelp (box 120 x 287, rooted at the bottom middle): three stems of broad blades and float bulbs, each swaying. */
+/** Giant kelp (box 120 x 287, rooted at the bottom middle): three stems of broad blades and float bulbs, each swaying
+ *  on its own layer. */
 export function KelpArt() {
   return (
-    <svg viewBox="0 0 120 287" style={fill}>
+    <div style={stack}>
       {STIPES.map((s, i) => {
         const len = 287 - s.top
         const at = (t: number) => ({ x: s.x + Math.sin(t * Math.PI * 2.2 + s.ph) * s.amp * t, y: 287 - len * t })
@@ -113,7 +120,7 @@ export function KelpArt() {
         const blades = Array.from({ length: n }, (_, k) => ({ ...at((k + 0.9) / (n + 0.3)), side: (k + i) % 2 ? 1 : -1 }))
         const tip = at(1)
         return (
-          <motion.g key={i} animate={{ rotate: [-3, 3, -3] }} transition={{ repeat: Infinity, duration: 3.6 + i * 0.5, delay: s.d, ease: 'easeInOut' }} style={{ originX: 0.5, originY: 1 }}>
+          <motion.svg key={i} viewBox="0 0 120 287" animate={{ rotate: [-3, 3, -3] }} transition={{ repeat: Infinity, duration: 3.6 + i * 0.5, delay: s.d, ease: 'easeInOut' }} style={{ ...layer, transformOrigin: `${((s.x / 120) * 100).toFixed(1)}% 100%` }}>
             {blades.map((b, k) => (
               <g key={k} transform={`translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.side * -38})`}>
                 <path d={`M0 0C${b.side * 12} -17 ${b.side * 34} -15 ${b.side * 46} -2C${b.side * 34} 9 ${b.side * 12} 12 0 0Z`} fill={s.c[1]} />
@@ -125,20 +132,24 @@ export function KelpArt() {
             {blades.map((b, k) => (
               <circle key={k} cx={b.x.toFixed(1)} cy={b.y.toFixed(1)} r="6" fill={s.c[2]} />
             ))}
-          </motion.g>
+          </motion.svg>
         )
       })}
-    </svg>
+    </div>
   )
 }
 
 /** The jellyfish (box 100 x 119): a lavender bell with a face, pink tentacles that wave. */
 export function JellyArt() {
   return (
-    <svg viewBox="0 0 100 119" style={fill}>
+    <div style={stack}>
+      {/* Each tentacle waves on its own layer, under the bell. */}
       {[24, 41, 59, 76].map((x, i) => (
-        <motion.path key={x} d={`M${x} 52q-9 14 0 28t0 ${i % 2 ? 26 : 32}`} fill="none" stroke={i % 2 ? '#ffc4da' : '#ff8fb8'} strokeWidth="6.5" strokeLinecap="round" animate={{ skewX: [-7, 7, -7] }} transition={{ repeat: Infinity, duration: 2.2, delay: i * 0.25, ease: 'easeInOut' }} style={{ originX: 0.5, originY: 0 }} />
+        <motion.svg key={x} viewBox="0 0 100 119" animate={{ skewX: [-7, 7, -7] }} transition={{ repeat: Infinity, duration: 2.2, delay: i * 0.25, ease: 'easeInOut' }} style={{ ...layer, transformOrigin: `${x}% 43.7%` }}>
+          <path d={`M${x} 52q-9 14 0 28t0 ${i % 2 ? 26 : 32}`} fill="none" stroke={i % 2 ? '#ffc4da' : '#ff8fb8'} strokeWidth="6.5" strokeLinecap="round" />
+        </motion.svg>
       ))}
+    <svg viewBox="0 0 100 119" style={{ ...fill, position: 'absolute', inset: 0 }}>
       <path d="M10 52C8 24 28 6 50 6C72 6 92 24 90 52Q80 62 70 54Q60 63 50 54Q40 63 30 54Q20 62 10 52Z" fill="#b9a6f5" />
       <path d="M62 8C84 16 93 36 90 52Q84 58 78 57C84 40 78 20 62 8Z" fill="#937ee0" />
       <path d="M22 34C24 22 34 14 46 13" fill="none" stroke="#ddd2ff" strokeWidth="6" strokeLinecap="round" />
@@ -150,6 +161,7 @@ export function JellyArt() {
       <ellipse cx="69" cy="46" rx="5.5" ry="3.4" fill={BLUSH} opacity="0.75" />
       <path d="M44 44.500Q49 49.5 54 44.5" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
     </svg>
+    </div>
   )
 }
 

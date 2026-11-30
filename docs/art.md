@@ -49,6 +49,13 @@ screens, stickers and character references.
   the balloon (`BalloonPicture`, the home screen's balloon with nobody in it) have no ink outlines and no emoji.
   The globe's pin and the shelf's pictures show Luna and Tika in their puppets' colors. Peru has no generated
   picture left: keep it that way.
+- **Hand-drawn scenes must not be redrawn every frame** (the user noticed Peru got slower after its redraw,
+  2026-11-29). A big SVG costs far more to draw than the picture it replaced, so keep moving things off it:
+  the scaled stage box gets `willChange: 'transform'` (Peru's three stages do); anything that loops forever
+  (a cloud, a bob, a sway, a pulse) gets `willChange: 'transform'` or `'opacity'` so it is its own layer; and a part
+  that sways inside a picture (kelp stalks, tentacles, a flag) is its own small `<svg>` moved as a whole
+  (`penguins/Critters.tsx`), never a `motion.g` inside a big drawing. Check before and after with
+  Chrome's frame rate at 4x CPU slowdown.
 - Save to `art/source/world/<id>/<name>.png`, run `npm run art -- world`, then
   `node scripts/contact-sheet.mjs src/world/places/<id>/assets` and **look at** `/tmp/contact-sheet.png`.
   Regenerate anything that cut out badly.

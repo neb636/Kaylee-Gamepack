@@ -901,7 +901,7 @@ export function Terraces({ onDone, setProgress }: ActivityProps) {
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
-        style={{ position: 'absolute', left: ox, top: oy, width: S.w, height: S.h, transform: `scale(${scale})`, transformOrigin: '0 0' }}
+        style={{ position: 'absolute', left: ox, top: oy, width: S.w, height: S.h, transform: `scale(${scale})`, transformOrigin: '0 0', willChange: 'transform' }}
       >
         {/* Far away: Machu Picchu and Huayna Picchu (only seen above the mountainside). The wide drawing has spare
             hills either side, so wider screens see more of it instead of a bigger crop. */}
@@ -1025,7 +1025,7 @@ export function Terraces({ onDone, setProgress }: ActivityProps) {
                   whileTap={{ scale: 0.9 }}
                   onClick={() => void plant(c.id)}
                   className="world-glow"
-                  style={{ position: 'absolute', left: W.cx + (i - 1) * (size + 40) - size / 2, top: y - size / 2 - (S.tall ? 30 : 20), width: size, height: size, borderRadius: 34, padding: 12, background: '#FFFFFF', border: 'none', boxShadow: '0 8px 0 rgba(106,87,199,.22), 0 14px 26px rgba(60,40,90,.18)', zIndex: 22 }}
+                  style={{ position: 'absolute', left: W.cx + (i - 1) * (size + 40) - size / 2, top: y - size / 2 - (S.tall ? 30 : 20), width: size, height: size, borderRadius: 34, padding: 12, background: '#FFFFFF', border: 'none', boxShadow: '0 8px 0 rgba(106,87,199,.22), 0 14px 26px rgba(60,40,90,.18)', zIndex: 22, willChange: 'transform' }}
                 >
                   <SeedBag img={c.img} color={c.color} />
                 </motion.button>

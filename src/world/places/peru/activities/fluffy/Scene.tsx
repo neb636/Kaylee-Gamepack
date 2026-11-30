@@ -24,7 +24,7 @@ export function Cloud({ x, y, w, gust, delay }: { x: number; y: number; w: numbe
       }}
       animate={gust ? { x: [0, 260, 0] } : { x: [0, 40, 0] }}
       transition={gust ? { duration: 2.2, ease: 'easeInOut' } : { repeat: Infinity, duration: 14, ease: 'easeInOut', delay }}
-      style={{ ...bare, position: 'absolute', left: x - w / 2, top: y - w * 0.3, width: w, height: w * 0.6, zIndex: 2 }}
+      style={{ ...bare, position: 'absolute', left: x - w / 2, top: y - w * 0.3, width: w, height: w * 0.6, zIndex: 2, willChange: 'transform' }}
     >
       <motion.svg key={puff} viewBox="0 0 200 110" initial={{ scale: 1 }} animate={puff ? { scale: [1, 1.25, 0.95, 1] } : {}} transition={{ duration: 0.5 }} style={{ width: '100%', height: '100%', overflow: 'visible' }}>
         <path d={CLOUD} fill="#C3D3F4" transform="translate(0 14)" />
@@ -86,7 +86,7 @@ export function Hummingbird({ x, y }: { x: number; y: number }) {
       transition={{ type: 'spring', stiffness: 120, damping: 12 }}
       style={{ ...bare, position: 'absolute', left: x - 50, top: y - 50, width: 100, height: 100, zIndex: 4 }}
     >
-      <motion.img src={art.colibri} alt="" draggable={false} animate={{ y: [0, -8, 0], rotate: [-4, 4, -4] }} transition={{ repeat: Infinity, duration: 0.6 }} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+      <motion.img src={art.colibri} alt="" draggable={false} animate={{ y: [0, -8, 0], rotate: [-4, 4, -4] }} transition={{ repeat: Infinity, duration: 0.6 }} style={{ width: '100%', height: '100%', objectFit: 'contain', willChange: 'transform' }} />
     </motion.button>
   )
 }
@@ -164,7 +164,7 @@ export function Post({ cx, bottom, h, bird, onBird }: { cx: number; bottom: numb
         }}
         animate={{ rotate: [-3, 3, -3] }}
         transition={{ repeat: Infinity, duration: 3 }}
-        style={{ ...bare, position: 'absolute', left: -w * 0.35, top: h * 0.3, width: w * 1.7, height: h * 0.55, transformOrigin: '50% 0' }}
+        style={{ ...bare, position: 'absolute', left: -w * 0.35, top: h * 0.3, width: w * 1.7, height: h * 0.55, transformOrigin: '50% 0', willChange: 'transform' }}
       >
         <svg viewBox="0 0 120 110" style={{ width: '100%', height: '100%', overflow: 'visible' }}>
           <path d="M26 44Q60 -22 94 44" fill="none" stroke="#D8367F" strokeWidth="8" strokeLinecap="round" />

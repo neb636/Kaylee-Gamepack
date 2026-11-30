@@ -844,7 +844,7 @@ export function FluffyDay({ onDone, setProgress }: ActivityProps) {
           onPointerMove={onMove}
           onPointerUp={onUp}
           onPointerCancel={onUp}
-          style={{ position: 'absolute', left: ox, top: oy, width: S.w, height: S.h, transform: `scale(${scale})`, transformOrigin: '0 0' }}
+          style={{ position: 'absolute', left: ox, top: oy, width: S.w, height: S.h, transform: `scale(${scale})`, transformOrigin: '0 0', willChange: 'transform' }}
         >
           <Meadow w={S.w} h={S.h} ground={S.ground} rise={S.rise} />
           {/* Far away: clouds, a snowy peak, the stone wall, the post with Luna's satchel. */}

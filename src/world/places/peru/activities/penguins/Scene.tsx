@@ -32,7 +32,7 @@ export function Underwater({ S, floor }: { S: PenguinStage; floor: number }) {
           key={i}
           animate={{ opacity: [0.5, 1, 0.5] }}
           transition={{ repeat: Infinity, duration: 4 + i, ease: 'easeInOut' }}
-          style={{ position: 'absolute', left: 400 + S.w * x, top: 0, width: 64 + i * 22, height: deep * 0.86, background: 'linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,0))', transform: 'skewX(-14deg)', transformOrigin: '0 0' }}
+          style={{ position: 'absolute', left: 400 + S.w * x, top: 0, width: 64 + i * 22, height: deep * 0.86, background: 'linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,0))', transform: 'skewX(-14deg)', transformOrigin: '0 0', willChange: 'opacity' }}
         />
       ))}
       {/* Sea floor: pale sand with a lit rim, ripples, pebbles and shells (and more sand past the stage's edge on very wide or tall screens). */}
@@ -74,7 +74,7 @@ export function Surface({ S, rough }: { S: PenguinStage; rough: boolean }) {
         viewBox={`0 0 ${w + 120} 60`}
         animate={{ x: [0, -60], y: rough ? [0, -14, 0, 10, 0] : [0, -3, 0] }}
         transition={{ x: { repeat: Infinity, duration: 2.4, ease: 'linear' }, y: { repeat: Infinity, duration: rough ? 4 : 3, ease: 'easeInOut' } }}
-        style={{ position: 'absolute', left: 0, top: 20, width: w + 120, height: 60, overflow: 'visible' }}
+        style={{ position: 'absolute', left: 0, top: 20, width: w + 120, height: 60, overflow: 'visible', willChange: 'transform' }}
       >
         <path d={`${wave(11)}V44H0Z`} fill="#fff" opacity="0.2" />
         <path d={wave(11)} fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" opacity="0.95" />
@@ -118,9 +118,9 @@ export function Boat({ S }: { S: PenguinStage }) {
       onClick={() => (setToot((t) => t + 1), psfx.toot())}
       animate={{ x: [S.boat.x[1], S.boat.x[0], S.boat.x[1]] }}
       transition={{ repeat: Infinity, duration: 60, ease: 'linear' }}
-      style={{ ...bare, position: 'absolute', left: -S.boat.w / 2, top: S.sea - h * 0.82, width: S.boat.w, height: h, zIndex: 3 }}
+      style={{ ...bare, position: 'absolute', left: -S.boat.w / 2, top: S.sea - h * 0.82, width: S.boat.w, height: h, zIndex: 3, willChange: 'transform' }}
     >
-      <motion.div key={toot} animate={toot ? { y: [0, -10, 0, -6, 0], rotate: [0, -4, 3, 0] } : { y: [0, -3, 0] }} transition={toot ? { duration: 0.8 } : { repeat: Infinity, duration: 2.2 }} style={{ width: '100%', height: '100%' }}>
+      <motion.div key={toot} animate={toot ? { y: [0, -10, 0, -6, 0], rotate: [0, -4, 3, 0] } : { y: [0, -3, 0] }} transition={toot ? { duration: 0.8 } : { repeat: Infinity, duration: 2.2 }} style={{ width: '100%', height: '100%', willChange: 'transform' }}>
         <BoatArt wave={toot} />
       </motion.div>
       {toot > 0 && (
@@ -146,7 +146,7 @@ export function Tern({ x, y, h }: { x: number; y: number; h: number }) {
       }}
       style={{ ...bare, position: 'absolute', left: x - w / 2, top: y - h, width: w, height: h, zIndex: 9, transformOrigin: '50% 100%' }}
     >
-      <motion.div key={n} animate={n ? { rotate: [0, -12, 12, -8, 0], scaleY: [1, 1.15, 0.9, 1], y: [0, -18, 0] } : { rotate: [0, 2, 0] }} transition={n ? { duration: 0.7 } : { repeat: Infinity, duration: 3 }} style={{ width: '100%', height: '100%', transformOrigin: '50% 100%' }}>
+      <motion.div key={n} animate={n ? { rotate: [0, -12, 12, -8, 0], scaleY: [1, 1.15, 0.9, 1], y: [0, -18, 0] } : { rotate: [0, 2, 0] }} transition={n ? { duration: 0.7 } : { repeat: Infinity, duration: 3 }} style={{ width: '100%', height: '100%', transformOrigin: '50% 100%', willChange: 'transform' }}>
         <TernArt twirl={n} />
       </motion.div>
     </motion.button>
@@ -187,9 +187,9 @@ export function Jelly({ x, y, w }: { x: number; y: number; w: number }) {
       onClick={() => (setN((v) => v + 1), sounds.pop())}
       animate={{ y: [0, -40, 0] }}
       transition={{ repeat: Infinity, duration: 5, ease: 'easeInOut' }}
-      style={{ ...bare, position: 'absolute', left: x - w / 2, top: y - h / 2, width: w, height: h, zIndex: 8 }}
+      style={{ ...bare, position: 'absolute', left: x - w / 2, top: y - h / 2, width: w, height: h, zIndex: 8, willChange: 'transform' }}
     >
-      <motion.div key={n} animate={n ? { scaleY: [1, 0.7, 1.2, 1], scaleX: [1, 1.2, 0.9, 1], y: [0, 0, -50, -30] } : { scaleY: [1, 0.94, 1] }} transition={n ? { duration: 1 } : { repeat: Infinity, duration: 1.4 }} style={{ width: '100%', height: '100%' }}>
+      <motion.div key={n} animate={n ? { scaleY: [1, 0.7, 1.2, 1], scaleX: [1, 1.2, 0.9, 1], y: [0, 0, -50, -30] } : { scaleY: [1, 0.94, 1] }} transition={n ? { duration: 1 } : { repeat: Infinity, duration: 1.4 }} style={{ width: '100%', height: '100%', willChange: 'transform' }}>
         <JellyArt />
       </motion.div>
     </motion.button>
@@ -209,7 +209,7 @@ export function Crab({ x, y, w }: { x: number; y: number; w: number }) {
       key={n}
       style={{ ...bare, position: 'absolute', left: x - w / 2, top: y - h, width: w, height: h, zIndex: 8 }}
     >
-      <motion.div animate={{ rotate: n ? [0, -6, 6, -6, 6, 0] : [0, 3, 0] }} transition={n ? { duration: 1 } : { repeat: Infinity, duration: 2 }} style={{ width: '100%', height: '100%' }}>
+      <motion.div animate={{ rotate: n ? [0, -6, 6, -6, 6, 0] : [0, 3, 0] }} transition={n ? { duration: 1 } : { repeat: Infinity, duration: 2 }} style={{ width: '100%', height: '100%', willChange: 'transform' }}>
         <CrabArt />
       </motion.div>
     </motion.button>
