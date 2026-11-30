@@ -101,8 +101,9 @@ export function DiningRoom({ guests, served = {}, prompt, onTable = {}, onTableT
   return (
     <PlayArea style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
       <div style={{ position: 'absolute', inset: 0, background: `url(${art.bgDining}) center / cover` }} />
-      <Lantern left={landscape ? '22%' : '12%'} top="0" size="min(9vw, 12vh, 96px)" string={landscape ? 60 : 40} />
-      <Lantern left={landscape ? '78%' : '88%'} top="0" size="min(9vw, 12vh, 96px)" string={landscape ? 60 : 40} delay={1.1} />
+      {/* On a phone held tall they hang lower, clear of the top bar. */}
+      <Lantern left={landscape ? '22%' : '10%'} top="0" size="min(9vw, 12vh, 96px)" string={landscape ? 60 : 190} />
+      <Lantern left={landscape ? '78%' : '90%'} top="0" size="min(9vw, 12vh, 96px)" string={landscape ? 60 : 190} delay={1.1} />
       {(['left', 'right', 'center'] as Seat[]).map((s) => {
         const at = layout[s]
         const g = guests[s]

@@ -20,8 +20,10 @@ export function Lantern({ left, top, size, string = 0, delay = 0 }: { left: stri
             sounds.pop()
             void swing.start({ rotate: [0, 22, -16, 10, -5, 0], transition: { duration: 1.2 } })
           }}
-          style={{ display: 'block', width: '100%', padding: 0, border: 'none', background: 'none', transformOrigin: '50% 0' }}
+          style={{ position: 'relative', display: 'block', width: '100%', padding: 0, border: 'none', background: 'none', transformOrigin: '50% 0' }}
         >
+          {/* The lantern can be drawn small; its touch target is still a full finger (--target: 88 px iPad, 64 px iPhone). */}
+          <span style={{ position: 'absolute', left: '50%', bottom: 0, width: 'max(100%, var(--target))', height: 'max(70%, var(--target))', translate: '-50% 12%' }} />
           <svg viewBox={`-50 ${-60 - string} 100 ${140 + string}`} style={{ display: 'block', width: '100%', overflow: 'visible' }}>
             {string > 0 && <path d={`M0 ${-60 - string} V-48`} stroke="#8C5A3C" strokeWidth="3" />}
             <rect x="-16" y="-50" width="32" height="13" rx="4" fill="#FFC83D" />
