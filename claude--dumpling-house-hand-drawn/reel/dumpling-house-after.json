@@ -1,0 +1,47 @@
+{
+  "kind": "reel",
+  "name": "dumpling-house-after",
+  "title": "Dumpling house after",
+  "video": "dumpling-house-after.mp4",
+  "gif": "dumpling-house-after.gif",
+  "seconds": 33,
+  "browser": "chromium",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "China dumplings arrive",
+      "where": "#/world/china/dumplings/arrive",
+      "seconds": 3,
+      "fps": 18.1,
+      "status": "ok"
+    },
+    {
+      "name": "China dumplings walk",
+      "where": "#/world/china/dumplings/walk",
+      "seconds": 4,
+      "fps": 18.5,
+      "status": "ok"
+    },
+    {
+      "name": "China dumplings k2",
+      "where": "#/world/china/dumplings/k2?at=basket",
+      "seconds": 3,
+      "fps": 17.1,
+      "status": "ok"
+    },
+    {
+      "name": "China dumplings d2",
+      "where": "#/world/china/dumplings/d2",
+      "seconds": 6,
+      "fps": 16.5,
+      "status": "ok"
+    },
+    {
+      "name": "China dumplings payoff",
+      "where": "#/world/china/dumplings/payoff",
+      "seconds": 9,
+      "fps": 12.3,
+      "status": "ok"
+    }
+  ]
+}
