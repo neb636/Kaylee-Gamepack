@@ -1,0 +1,27 @@
+{
+  "title": "Pizzeria in Naples: drawn by hand",
+  "checkIn": "fix",
+  "kaylee": "The whole pizzeria is hand-drawn now, and her customers are alive: the Queen, Signora Bufala, Gino and the cat blink, watch her and cheer for their pizza.",
+  "questions": [
+    "Queen Margherita, Signora Bufala and Raffaele are new drawings. Do they look right?",
+    "In the 1889 story the Queen and Raffaele keep their colours on the sepia page. Keep that, or tint them too?",
+    "Italy's other five levels still use generated pictures. Redraw them next?"
+  ],
+  "reels": [
+    { "name": "pizzeria-after", "moments": ["#/world/italy/pizzeria/bufala~3", "pizzeria", "#/world/italy/pizzeria/payoff~5"] },
+    { "name": "pizzeria-before", "moments": ["#/world/italy/pizzeria/bufala~3", "pizzeria", "#/world/italy/pizzeria/payoff~5"] }
+  ],
+  "pictures": [
+    { "title": "The counter", "before": "pics/order-old.jpg", "after": "pics/order-new.jpg", "caption": "A shop window on the bay and Vesuvius; Signora Bufala is a puppet now" },
+    { "title": "1889", "before": "pics/queen-old.jpg", "after": "pics/queen-new.jpg", "caption": "The palace, the carriage and Raffaele's pizzeria; the page turns to colour when she serves" },
+    { "title": "Toppings", "before": "pics/toppings-old.jpg", "after": "pics/toppings-new.jpg", "caption": "A marble worktop with flour, tomatoes and olives around the board" },
+    { "title": "Sauce", "before": "pics/sauce-old.jpg", "after": "pics/sauce-new.jpg", "caption": "The bowls are seen from above, like the pizza" },
+    { "title": "The oven", "before": "pics/oven-old.jpg", "after": "pics/oven-new.jpg", "caption": "The fire dances, and the peel no longer hides it" },
+    { "title": "The party", "before": "pics/payoff-old.jpg", "after": "pics/payoff-new.jpg", "caption": "No counter in the way: they stand on the floor" }
+  ],
+  "links": [
+    { "label": "Play it from the start", "hash": "#/world/italy/pizzeria/arrive" },
+    { "label": "The Queen's pizza", "hash": "#/world/italy/pizzeria/queen" },
+    { "label": "Her own pizza", "hash": "#/world/italy/pizzeria/own" }
+  ]
+}

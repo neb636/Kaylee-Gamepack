@@ -1,0 +1,75 @@
+{
+  "kind": "reel",
+  "name": "pizzeria-before",
+  "title": "Pizzeria before",
+  "video": "pizzeria-before.mp4",
+  "gif": "pizzeria-before.gif",
+  "seconds": 74,
+  "browser": "chromium",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Italy pizzeria bufala",
+      "where": "#/world/italy/pizzeria/bufala",
+      "seconds": 3,
+      "fps": 19.7,
+      "status": "ok"
+    },
+    {
+      "name": "pizzeria-dough",
+      "where": "pizzeria-dough",
+      "seconds": 5,
+      "fps": 18.3,
+      "status": "ok"
+    },
+    {
+      "name": "pizzeria-sauce",
+      "where": "pizzeria-sauce",
+      "seconds": 6,
+      "fps": 19.5,
+      "status": "ok"
+    },
+    {
+      "name": "pizzeria-toppings",
+      "where": "pizzeria-toppings",
+      "seconds": 7,
+      "fps": 18.7,
+      "status": "ok"
+    },
+    {
+      "name": "pizzeria-oven",
+      "where": "pizzeria-oven",
+      "seconds": 13,
+      "fps": 17.5,
+      "status": "ok"
+    },
+    {
+      "name": "pizzeria-cut",
+      "where": "pizzeria-cut",
+      "seconds": 6,
+      "fps": 18.8,
+      "status": "ok"
+    },
+    {
+      "name": "pizzeria-flag",
+      "where": "pizzeria-flag",
+      "seconds": 6,
+      "fps": 15.9,
+      "status": "ok"
+    },
+    {
+      "name": "pizzeria-sneaky-cat",
+      "where": "pizzeria-sneaky-cat",
+      "seconds": 9,
+      "fps": 18.7,
+      "status": "ok"
+    },
+    {
+      "name": "Italy pizzeria payoff",
+      "where": "#/world/italy/pizzeria/payoff",
+      "seconds": 5,
+      "fps": 16.1,
+      "status": "ok"
+    }
+  ]
+}
