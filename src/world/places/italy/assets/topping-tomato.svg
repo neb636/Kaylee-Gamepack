@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>A slice of tomato</title>
+  <circle cx="50" cy="50" r="41" fill="#E8574F"/>
+  <circle cx="50" cy="50" r="33" fill="#F6897B"/>
+  <path d="M50 44C44 34 44 24 50 20C56 24 56 34 50 44ZM45 53C34 55 25 51 22 45C28 40 38 42 45 53ZM55 53C66 55 75 51 78 45C72 40 62 42 55 53ZM47 58C42 68 34 73 27 72C27 64 35 57 47 58ZM53 58C58 68 66 73 73 72C73 64 65 57 53 58Z" fill="#FBC0B2"/>
+  <path d="M50 26v8M30 46l7 2M70 46l-7 2M34 68l5-5M66 68l-5-5" fill="none" stroke="#FFE27A" stroke-width="4" stroke-linecap="round"/>
+  <path d="M79 21C87 29 91 39 91 50C91 73 73 91 50 91C42 91 35 89 29 85C45 86 62 79 71 64C79 51 82 35 79 21Z" fill="#CF4540" opacity="0.35"/>
+  <path d="M22 36C25 29 30 24 37 21" fill="none" stroke="#FBC0B2" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="50" cy="50" r="41" fill="none" stroke="#6E3B24" stroke-width="5"/>
+</svg>

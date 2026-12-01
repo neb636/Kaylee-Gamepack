@@ -110,7 +110,7 @@ for (const viewport of [{ width: 820, height: 1180 }, { width: 1180, height: 820
     }
     await spreadSauce(page)
     await expect(page.getByRole('img', { name: 'olive in the tray', exact: true })).toBeVisible()
-    await expect(page.locator('[data-target="surface"] img[src*="mozzarella-piece"]')).toHaveCount(7)
+    await expect(page.locator('[data-target="surface"] img[data-topping="mozzarella"]')).toHaveCount(7)
     for (let i = 0; i < 5; i++) await topping(page, 'olive')
     await bakeAndServe(page, 1)
     await page.getByRole('button', { name: 'Start the order', exact: true }).tap()

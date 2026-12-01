@@ -67,7 +67,7 @@ pieces fit together is `docs/building.md` (2D) and `docs/thailand-3d.md` (3D). S
 
 | Activity | Kind | Code | Sections | QA | Notes |
 |---|---|---|---|---|---|
-| 🍕 Pizzeria in Naples (`pizzeria`) | live | [activities/pizzeria/](../src/world/places/italy/activities/pizzeria): [qa](../src/world/places/italy/activities/pizzeria/qa) | [activities/pizzeria/sections.ts](../src/world/places/italy/activities/pizzeria/sections.ts) (8) | country qa.mjs |  |
+| 🍕 Pizzeria in Naples (`pizzeria`) | live | [activities/pizzeria/](../src/world/places/italy/activities/pizzeria): [qa](../src/world/places/italy/activities/pizzeria/qa), [scenes](../src/world/places/italy/activities/pizzeria/scenes) | [activities/pizzeria/sections.ts](../src/world/places/italy/activities/pizzeria/sections.ts) (8) | country qa.mjs |  |
 | 🫒 Olive Grove (`olives`) | live | [activities/olives/](../src/world/places/italy/activities/olives) | [activities/olives/sections.ts](../src/world/places/italy/activities/olives/sections.ts) (6) | country qa.mjs |  |
 | 🏛️ The Colosseum (`colosseum`) | live | [activities/colosseum/](../src/world/places/italy/activities/colosseum) | [activities/colosseum/sections.ts](../src/world/places/italy/activities/colosseum/sections.ts) (6) | country qa.mjs |  |
 | 🛶 Venice (`venice`) | live | [activities/venice/](../src/world/places/italy/activities/venice) | [activities/venice/sections.ts](../src/world/places/italy/activities/venice/sections.ts) (9) | country qa.mjs |  |

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 478 512">
+  <title>A Neapolitan mandolin</title>
+  <g transform="translate(246 262) rotate(40) scale(0.9) translate(-150 -262)">
+    <rect x="131" y="56" width="38" height="190" fill="#8A5B3D" stroke="#6E3B24" stroke-width="7" stroke-linejoin="round"/>
+    <rect x="131" y="96" width="38" height="5" fill="#E5B78F"/><rect x="131" y="132" width="38" height="5" fill="#E5B78F"/><rect x="131" y="168" width="38" height="5" fill="#E5B78F"/><rect x="131" y="204" width="38" height="5" fill="#E5B78F"/>
+    <g fill="#FFC83D" stroke="#6E3B24" stroke-width="5"><circle cx="108" cy="24" r="10"/><circle cx="106" cy="50" r="10"/><circle cx="192" cy="24" r="10"/><circle cx="194" cy="50" r="10"/></g>
+    <path d="M124 62L118 22C116 8 184 8 182 22L176 62Z" fill="#A46E4B" stroke="#6E3B24" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M150 196C232 214 282 292 272 372C264 442 212 504 150 504C88 504 36 442 28 372C18 292 68 214 150 196Z" fill="#F7D9A8"/>
+    <path d="M150 196C232 214 282 292 272 372C264 442 212 504 150 504C196 480 226 430 230 370C234 300 204 236 150 196Z" fill="#EBBE84"/>
+    <path d="M150 218C214 234 256 300 248 370C241 430 200 482 150 482C100 482 59 430 52 370C44 300 86 234 150 218Z" fill="none" stroke="#FF8FB8" stroke-width="7"/>
+    <ellipse cx="88" cy="300" rx="12" ry="28" fill="#FFF3DC" transform="rotate(24 88 300)"/>
+    <circle cx="150" cy="338" r="36" fill="#6B432E"/>
+    <circle cx="150" cy="338" r="36" fill="none" stroke="#FFC83D" stroke-width="7"/>
+    <rect x="106" y="424" width="88" height="16" rx="8" fill="#8A5B3D" stroke="#6E3B24" stroke-width="5"/>
+    <path d="M139 62V430M146 62V430M154 62V430M161 62V430" fill="none" stroke="#FFF7EC" stroke-width="2.5"/>
+    <path d="M150 196C232 214 282 292 272 372C264 442 212 504 150 504C88 504 36 442 28 372C18 292 68 214 150 196Z" fill="none" stroke="#6E3B24" stroke-width="7" stroke-linejoin="round"/>
+  </g>
+</svg>

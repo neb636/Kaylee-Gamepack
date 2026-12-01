@@ -8,7 +8,7 @@
 // Progress is saved between services, so she can stop after any of them and carry on later.
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { bigCelebration, BigButton, say, SparklePuppet, sounds, useAlive, useLandscape, useSaved, wait, type PuppetHandle, useTimers } from '../../../../../sdk'
+import { bigCelebration, BigButton, HudGlyph, say, SparklePuppet, sounds, useAlive, useLandscape, useSaved, wait, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { useSections } from '../../../../kit/sections'
 import { StoryBeat } from '../../../../kit/StoryBeat'
 import { art } from '../../art'
@@ -17,8 +17,14 @@ import type { ActivityProps } from '../../Place'
 import { Bruno } from '../../puppets/Bruno'
 import { INK } from '../../puppets/ink'
 import { Lupa } from '../../puppets/Lupa'
+import { Raffaele } from '../../puppets/Raffaele'
 import { useWord } from '../../WordCard'
 import { FrontRoom } from './FrontRoom'
+import { SliceIcon, StarIcon } from './icons'
+import { StoryFrame } from './layout'
+import { NaplesBayScene } from './scenes/Bay'
+import { FrontBack } from './scenes/FrontScene'
+import { OldStreet } from './scenes/OldStreet'
 import { Job, toppingKinds, type JobSpec } from './Job'
 import SECTIONS from './sections'
 
@@ -29,7 +35,7 @@ const QUEEN: JobSpec = {
   id: 'queen',
   old: true,
   order: { who: 'queen', want: { mozzarella: 3, basil: 3 }, cuts: 0 },
-  customer: { img: art.queenMargherita, voice: 'queen' },
+  customer: 'queen',
   greet: [{ line: P.queenHello }],
   steps: ['dough', 'sauce', 'toppings'],
   kinds: ['mozzarella', 'basil'],
@@ -39,7 +45,7 @@ const QUEEN: JobSpec = {
 const BUFALA: JobSpec = {
   id: 'bufala',
   order: { who: 'bufala', want: { olive: 5 }, cuts: 1 },
-  customer: { img: art.bufala, voice: 'bufala' },
+  customer: 'bufala',
   greet: [{ line: P.bufalaHello }, { line: P.bufalaFact }, { line: P.bufalaOrder }],
   steps: ['dough', 'sauce', 'cheese', 'toppings'],
   kinds: ['olive'],
@@ -50,7 +56,7 @@ const BUFALA: JobSpec = {
 const GINO: JobSpec = {
   id: 'gino',
   order: { who: 'gino', halves: { left: 'mushroom', right: 'olive', each: 3 }, cuts: 2 },
-  customer: { img: art.gino, voice: 'gino' },
+  customer: 'gino',
   greet: [{ line: P.ginoHello, word: 'ciao' }],
   steps: ['quick', 'toppings'],
   kinds: ['mushroom', 'olive'],
@@ -61,7 +67,7 @@ const GINO: JobSpec = {
 const OWN: JobSpec = {
   id: 'own',
   order: { who: 'kaylee', cuts: 0, free: true },
-  customer: { voice: 'lupa', lupa: true },
+  customer: 'lupa',
   greet: [{ line: P.own }],
   steps: ['dough', 'pickSauce', 'sauce', 'cheese', 'toppings'],
   kinds: ['mozzarella', 'basil', 'olive', 'mushroom', 'pepper', 'tomato'],
@@ -107,13 +113,13 @@ export function Pizzeria({ onDone, setProgress }: ActivityProps) {
   // Each story beat needs its own playback and skip state, even when two are consecutive.
   switch (b.k) {
     case 'arrive':
-      return <StoryBeat key={b.k} lines={P.arrive} friend={<Lupa height="100%" />} bg={art.bgNaplesBay} onDone={next} />
+      return <StoryBeat key={b.k} lines={P.arrive} friend={<Lupa height="100%" />} scene={<NaplesBayScene />} onDone={next} />
     case 'hello':
-      return <StoryBeat key={b.k} lines={[P.hello, P.storyIntro]} friend={<Bruno height="100%" />} bg={art.bgPizzeriaFront} onDone={next} />
+      return <StoryBeat key={b.k} lines={[P.hello, P.storyIntro]} friend={<Bruno height="100%" />} scene={<FrontBack />} onDone={next} />
     case 'story':
-      return <StoryBeat key={b.k} lines={[P.story1, P.story2]} img={art.raffaele} bg={art.bgNaples1889} onDone={next} />
+      return <StoryBeat key={b.k} lines={[P.story1, P.story2]} friend={<Raffaele height="100%" />} scene={<OldStory />} onDone={next} />
     case 'named':
-      return <StoryBeat key={b.k} lines={[P.named]} friend={<Bruno height="100%" />} bg={art.bgPizzeriaFront} onDone={next} />
+      return <StoryBeat key={b.k} lines={[P.named]} friend={<Bruno height="100%" />} scene={<FrontBack />} onDone={next} />
     case 'job':
       return (
         <Job
@@ -149,6 +155,16 @@ export function Pizzeria({ onDone, setProgress }: ActivityProps) {
   }
 }
 
+/** The 1889 street as a storybook page: sepia, in its cream frame. */
+function OldStory() {
+  return (
+    <>
+      <OldStreet story />
+      <StoryFrame />
+    </>
+  )
+}
+
 /** Between services: a little cheer, then on to the next customers (or back to the map; progress is saved). */
 function Break({ onNext }: { onNext: () => void }) {
   const timers = useTimers()
@@ -164,16 +180,18 @@ function Break({ onNext }: { onNext: () => void }) {
     return () => clearTimeout(t)
   }, [])
   return (
-    <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(rgba(255,247,240,.4), rgba(255,247,240,.4)), url(${art.bgPizzeriaFront}) center / cover`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'min(24px, 3vh)', padding: 'var(--top-clear) 20px 20px' }}>
-      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} style={{ background: '#fff', borderRadius: 'var(--radius)', padding: '12px 26px', boxShadow: 'var(--shadow)', fontSize: 'clamp(22px, min(4vw, 5vh), 38px)', fontWeight: 600, textAlign: 'center' }}>
-        ⭐ {P.serviceDone}
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', gap: 'min(20px, 2.6vh)', padding: 'var(--top-clear) 20px calc(var(--safe-bottom) + 24px)' }}>
+      <FrontBack />
+      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} style={{ position: 'relative', background: '#fff', borderRadius: 'var(--radius)', padding: '12px 26px', boxShadow: 'var(--shadow)', fontSize: 'clamp(22px, min(4vw, 5vh), 38px)', fontWeight: 600, textAlign: 'center', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <StarIcon size="1.2em" /> {P.serviceDone}
       </motion.div>
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'min(20px, 3vw)' }}>
+      <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', gap: 'min(20px, 3vw)' }}>
         <SparklePuppet ref={sparkle} height="min(280px, 32vh, 40vw)" lookToward={0.5} />
         <Lupa ref={lupa} height="min(250px, 29vh, 36vw)" onTap={() => void lupa.current?.play('howl')} />
       </div>
-      <BigButton onClick={onNext} ariaLabel="Next customers">
-        🍕 ▶
+      <BigButton onClick={onNext} ariaLabel="Next customers" style={{ position: 'relative' }}>
+        <SliceIcon size="1.25em" />
+        <HudGlyph icon="play" />
       </BigButton>
     </div>
   )
@@ -219,8 +237,8 @@ function Payoff({ onDone }: { onDone: () => void }) {
 
   const cast = landscape ? 'min(34vh, 22vw)' : 'min(26vh, 30vw)'
   return (
-    <FrontRoom customer={<div />} word={word}>
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: landscape ? '4%' : '3%', display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 'min(3vw, 24px)', zIndex: 12 }}>
+    <FrontRoom customer={<div />} word={word} open>
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: landscape ? '7%' : '6%', display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 'min(3vw, 24px)', zIndex: 12 }}>
         <div style={{ height: `calc(${cast} * 1.35)` }}>
           <Bruno ref={bruno} height="100%" onTap={() => void bruno.current?.play('laugh')} />
         </div>
@@ -242,7 +260,8 @@ function Payoff({ onDone }: { onDone: () => void }) {
         {beat === 'done' && (
           <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} style={{ position: 'absolute', right: '5%', top: 'calc(var(--top-clear) + 20px)', zIndex: 14 }}>
             <BigButton ariaLabel="Get my stamp" size="xl" onClick={onDone}>
-              🍕 ⭐
+              <SliceIcon size="1.25em" />
+              <StarIcon size="1.15em" />
             </BigButton>
           </motion.div>
         )}

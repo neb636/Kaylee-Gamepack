@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 512">
+  <title>A pizza wheel</title>
+  <rect x="100" y="170" width="30" height="80" fill="#B9C6DA" stroke="#6E3B24" stroke-width="7"/>
+  <circle cx="115" cy="118" r="106" fill="#E9F0F8"/>
+  <path d="M178 33a106 106 0 0 1-63 191c48-18 76-58 76-106 0-32-5-60-13-85Z" fill="#C5D1E3"/>
+  <circle cx="115" cy="118" r="88" fill="none" stroke="#fff" stroke-width="7" opacity="0.8"/>
+  <ellipse cx="66" cy="64" rx="26" ry="11" fill="#fff" transform="rotate(-42 66 64)"/>
+  <circle cx="115" cy="118" r="106" fill="none" stroke="#6E3B24" stroke-width="7"/>
+  <circle cx="115" cy="118" r="26" fill="#8A97B5" stroke="#6E3B24" stroke-width="6"/>
+  <circle cx="115" cy="118" r="9" fill="#E9F0F8"/>
+  <path d="M88 252h54c10 0 16 6 15 16l-10 190c-1 24-14 44-32 44s-31-20-32-44L73 268c-1-10 5-16 15-16Z" fill="#FF8FB8"/>
+  <path d="M128 252h14c10 0 16 6 15 16l-10 190c-1 24-14 44-32 44 12-9 17-22 17-42V266c0-6-1-10-4-14Z" fill="#E7699C"/>
+  <rect x="90" y="286" width="12" height="110" rx="6" fill="#FFC4DA"/>
+  <path d="M88 252h54c10 0 16 6 15 16l-10 190c-1 24-14 44-32 44s-31-20-32-44L73 268c-1-10 5-16 15-16Z" fill="none" stroke="#6E3B24" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M58 234c22-12 92-12 114 0 9 5 9 17 0 21-22 10-92 10-114 0-9-4-9-16 0-21Z" fill="#FF6FA5" stroke="#6E3B24" stroke-width="7" stroke-linejoin="round"/>
+  <circle cx="115" cy="458" r="13" fill="#FFF7EC" stroke="#6E3B24" stroke-width="5"/>
+</svg>

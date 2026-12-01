@@ -150,3 +150,95 @@ const operaSwing = (name, seconds, size, ms) => ({
   },
 })
 motion.push(operaSwing('opera-forte', 3.4, 0.35, 280), operaSwing('opera-piano', 3.4, 0.05, 280))
+
+// The Pizzeria: each station's verb from its own link, played the way a child would (dough, sauce, toppings, the
+// oven, the cutter), then the Queen's pizza turning into the flag and Cesare sneaking the mozzarella.
+const pizzeria = (name, seconds, to, act) => ({
+  name,
+  seconds,
+  setup: async (page, base) => {
+    await page.goto(`${base}#/world/italy/pizzeria/${to}`)
+    await page.waitForTimeout(1500)
+  },
+  act,
+})
+const pizzaTopping = async (page, kind, x, y) => {
+  const from = await page.getByRole('img', { name: `${kind} in the tray`, exact: true }).boundingBox()
+  const to = await page.locator('[data-target="surface"]').boundingBox()
+  if (!from || !to) throw new Error(`no ${kind} or no pizza found`)
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(to.x + to.width * x, to.y + to.height * y, { steps: 14 })
+  await page.waitForTimeout(120)
+  await page.mouse.up()
+  await page.waitForTimeout(380)
+}
+// The oven's buttons pulse, so tap where they are instead of waiting for them to hold still.
+const pizzaOvenTap = async (page, name) => {
+  const button = page.getByRole('button', { name, exact: true })
+  await button.waitFor({ timeout: 6000 })
+  await page.waitForTimeout(350)
+  const b = await button.boundingBox()
+  await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
+  // The button shrinks away before the next one pops in: wait, or the next tap would find the one that is leaving.
+  await button.waitFor({ state: 'detached', timeout: 3000 })
+}
+motion.push(
+  pizzeria('pizzeria-dough', 5, 'queen?at=dough', async (page) => {
+    for (let i = 0; i < 3; i++) {
+      await page.getByRole('button', { name: 'dough', exact: true }).tap()
+      await page.waitForTimeout(1250)
+    }
+  }),
+  pizzeria('pizzeria-sauce', 6, 'bufala?at=sauce', async (page) => {
+    const b = await page.getByRole('button', { name: 'pizza to spread sauce on', exact: true }).boundingBox()
+    if (!b) throw new Error('no pizza to spread sauce on')
+    const at = (i, n) => {
+      const a = (i / n) * Math.PI * 2 * 4.5
+      const r = 0.34 * (1 - (i / n) * 0.92)
+      return [b.x + b.width * (0.5 + Math.cos(a) * r), b.y + b.height * (0.5 + Math.sin(a) * r)]
+    }
+    await page.mouse.move(...at(0, 110))
+    await page.mouse.down()
+    for (let i = 1; i <= 110; i++) {
+      await page.mouse.move(...at(i, 110))
+      await page.waitForTimeout(28)
+    }
+    await page.mouse.up()
+  }),
+  pizzeria('pizzeria-toppings', 7, 'bufala?at=toppings', async (page) => {
+    for (const [x, y] of [[0.34, 0.36], [0.66, 0.36], [0.5, 0.56], [0.34, 0.72], [0.66, 0.72]]) await pizzaTopping(page, 'olive', x, y)
+  }),
+  pizzeria('pizzeria-oven', 13, 'bufala?at=oven', async (page) => {
+    await page.waitForTimeout(600)
+    await page.getByRole('img', { name: 'pizza on the peel', exact: true }).tap()
+    for (let i = 0; i < 3; i++) await pizzaOvenTap(page, 'Turn the pizza')
+    await pizzaOvenTap(page, 'Take the pizza out')
+  }),
+  pizzeria('pizzeria-cut', 6, 'bufala?at=cut', async (page) => {
+    const b = await page.getByRole('button', { name: 'pizza to cut', exact: true }).boundingBox()
+    if (!b) throw new Error('no pizza to cut')
+    await page.waitForTimeout(500)
+    await page.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.06)
+    await page.mouse.down()
+    await page.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.94, { steps: 22 })
+    await page.mouse.up()
+    const serve = page.getByRole('button', { name: 'Serve the pizza', exact: true })
+    await serve.waitFor({ timeout: 4000 })
+    await page.waitForTimeout(1000)
+    await serve.tap()
+  }),
+  pizzeria('pizzeria-flag', 6, 'queen?at=serve', async (page) => {
+    await page.waitForTimeout(900)
+    await page.getByRole('button', { name: 'Serve the pizza', exact: true }).tap()
+  }),
+  pizzeria('pizzeria-sneaky-cat', 9, 'own?at=toppings', async (page) => {
+    await pizzaTopping(page, 'basil', 0.38, 0.42)
+    await pizzaTopping(page, 'tomato', 0.62, 0.4)
+    await pizzaTopping(page, 'mushroom', 0.5, 0.66)
+    const cat = page.getByRole('button', { name: 'Cesare the cat', exact: true })
+    await cat.waitFor({ timeout: 4000 })
+    await page.waitForTimeout(1300)
+    await cat.tap()
+  }),
+)

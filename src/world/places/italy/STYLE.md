@@ -1,5 +1,10 @@
 # Italy art style (add-on to `art/STYLE.md`)
 
+**The pizzeria is drawn by hand** (2026-12-01, `docs/art.md`): scenery in the game shelf's flat look
+(`src/world/shelf/STYLE.md`, no outlines), and the things she plays with and the characters in the line below. New
+art for the pizzeria is drawn the same way (`activities/pizzeria/scenes/stage.tsx` has the tones), never generated.
+The rest of this page is for Italy's other levels, which still use generated pictures.
+
 Italy uses the same **kawaii sticker look** as China (see `src/world/places/china/STYLE.md`), so the puppets drawn in
 code and the generated pictures look like one world: one warm brown outline everywhere, flat pastel fills, chubby
 rounded shapes, and blushing kawaii faces. What changes is the palette and the mood: **sunny summer postcard Italy**.

@@ -2,15 +2,21 @@
 // then the kitchen steps (dough, sauce, cheese, toppings), the oven, the cutter, and back to the counter to serve it.
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { BigButton, burst, Buddy, say, sounds, useAlive, wait, type Line, type Placed, type PuppetHandle, useTimers } from '../../../../../sdk'
+import { BigButton, burst, HudGlyph, say, sounds, useAlive, wait, type Line, type Placed, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { Flag } from '../../../../kit/Flag'
 import { art } from '../../art'
 import { L } from '../../lines'
 import { Bruno } from '../../puppets/Bruno'
+import { Bufala } from '../../puppets/Bufala'
+import { Cesare } from '../../puppets/Cesare'
+import { Gino } from '../../puppets/Gino'
 import { Lupa } from '../../puppets/Lupa'
+import { Queen } from '../../puppets/Queen'
+import { Raffaele } from '../../puppets/Raffaele'
 import { useWord, type WordId } from '../../WordCard'
 import { FrontRoom } from './FrontRoom'
-import { Kitchen, Raffaele, type StationId } from './layout'
+import { SliceIcon } from './icons'
+import { Kitchen, type StationId } from './layout'
 import { Oven } from './Oven'
 import { cheeseRain, demoItems, itemsFromKinds, PizzaBase, PizzaToppings, RAW, Ticket, type Order, type PizzaState, type Sauce, type Topping } from './pizza'
 import { Cutter, Dough, PickSauce, SauceSwirl, Toppings, toppingPrompt } from './stations'
@@ -21,8 +27,8 @@ export type Step = 'dough' | 'pickSauce' | 'sauce' | 'cheese' | 'quick' | 'toppi
 export interface JobSpec {
   id: string
   order: Order
-  /** Who's at the counter: a flat picture (Buddy), or Lupa's puppet. */
-  customer: { img?: string; voice: string; lupa?: boolean }
+  /** Who's at the counter: one of Italy's puppets. */
+  customer: Guest
   /** Lines at the counter before she starts (the customer says their order). */
   greet: { line: Line; word?: WordId }[]
   steps: Step[]
@@ -36,6 +42,19 @@ export interface JobSpec {
   old?: boolean
   /** Cesare sneaks a piece of mozzarella during the toppings (her own pizza). */
   cesare?: boolean
+}
+
+export type Guest = 'queen' | 'bufala' | 'gino' | 'lupa'
+/** How each guest says hello (every puppet has its own moves). */
+const GREET: Record<Guest, string> = { queen: 'wave', bufala: 'jump', gino: 'hop', lupa: 'wave' }
+
+/** The guest at the counter, alive: they watch her, talk in their own voice, and cheer for their pizza. */
+function Customer({ who, puppet }: { who: Guest; puppet: RefObject<PuppetHandle | null> }) {
+  if (who === 'queen') return <Queen ref={puppet} height="100%" />
+  // She stands a little taller, so her basket of mozzarella shows over the counter.
+  if (who === 'bufala') return <Bufala ref={puppet} height="100%" style={{ translate: '0 -9%' }} />
+  if (who === 'gino') return <Gino ref={puppet} height="100%" />
+  return <Lupa ref={puppet} height="100%" />
 }
 
 type Phase = 'order' | 'kitchen' | 'oven' | 'cut' | 'serve'
@@ -109,8 +128,9 @@ export function Job({ spec, start, onAt, onDone }: { spec: JobSpec; start?: JobS
 
   if (phase === 'serve') return <Serve spec={spec} pizza={pizza} onDone={() => onDone(pizza)} />
 
-  const chefNode = spec.old ? <Raffaele /> : <Bruno ref={chef} height="100%" onTap={() => tickle(chef, L.tickle.bruno)} />
-  const play = (a: string) => void chef.current?.play(a)
+  const chefNode = spec.old ? <Raffaele ref={chef} height="100%" /> : <Bruno ref={chef} height="100%" onTap={() => tickle(chef, L.tickle.bruno)} />
+  // Raffaele is one of the guests' puppets: he hops where Bruno tosses, and dances where Bruno spins.
+  const play = (a: string) => void chef.current?.play(spec.old ? ({ toss: 'jump', spin: 'dance' }[a] ?? a) : a)
 
   if (phase === 'cut') {
     const need = spec.cut === 'free' ? 'free' : (spec.cut as 1 | 2)
@@ -310,8 +330,8 @@ function ToppingsStep({ spec, pizza, onChange, onDone }: { spec: JobSpec; pizza:
             }}
             style={{ position: 'absolute', left: 0, bottom: 0, zIndex: 9, background: 'none', border: 'none', padding: 0, height: 'min(40cqh, 240px)' }}
           >
-            <Buddy img={art.cesare} voice="cesare" height="100%" />
-            {cat === 'sneak' && <img src={art.mozzarellaPiece} alt="" style={{ position: 'absolute', left: '2%', top: '46%', width: '34%' }} />}
+            <Cesare height="100%" />
+            {cat === 'sneak' && <img src={art.mozzarellaPiece} alt="" style={{ position: 'absolute', left: '34%', top: '50%', width: '32%' }} />}
           </motion.button>
         )}
       </AnimatePresence>
@@ -330,7 +350,7 @@ function Order({ spec, onStart, showWord, word }: { spec: JobSpec; onStart: () =
       await wait(300)
       for (const g of spec.greet) {
         if (!alive()) return
-        void cust.current?.play(spec.customer.lupa ? 'wave' : 'jump')
+        void cust.current?.play(GREET[spec.customer])
         if (g.word) showWord(g.word)
         await say(g.line)
       }
@@ -343,7 +363,7 @@ function Order({ spec, onStart, showWord, word }: { spec: JobSpec; onStart: () =
   }
   return (
     <FrontRoom
-      customer={spec.customer.lupa ? <Lupa ref={cust} height="100%" /> : <Buddy ref={cust} img={spec.customer.img!} voice={spec.customer.voice} height="100%" />}
+      customer={<Customer who={spec.customer} puppet={cust} />}
       old={spec.old}
       ticket={
         <button aria-label="Start the order" onClick={start} style={{ background: 'none', border: 'none', padding: 0, width: '100%' }} className={ready ? 'world-glow' : undefined}>
@@ -358,7 +378,8 @@ function Order({ spec, onStart, showWord, word }: { spec: JobSpec; onStart: () =
         {ready && (
           <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} style={{ position: 'absolute', right: '6%', bottom: '6%', zIndex: 10 }}>
             <BigButton ariaLabel="Let's cook" size="xl" onClick={start}>
-              🍕 ▶
+              <SliceIcon size="1.25em" />
+              <HudGlyph icon="play" />
             </BigButton>
           </motion.div>
         )}
@@ -406,7 +427,7 @@ function Serve({ spec, pizza, onDone }: { spec: JobSpec; pizza: PizzaState; onDo
 
   return (
     <FrontRoom
-      customer={spec.customer.lupa ? <Lupa ref={cust} height="100%" /> : <Buddy ref={cust} img={spec.customer.img!} voice={spec.customer.voice} height="100%" />}
+      customer={<Customer who={spec.customer} puppet={cust} />}
       old={spec.old}
       colorIn={color}
       prompt={eaten ? undefined : spec.old ? P.serve : P.serveIt}

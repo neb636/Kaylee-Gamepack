@@ -1,5 +1,16 @@
 # Pizzeria visual QA
 
+## 2026-12-01: redrawn by hand
+
+Every generated picture is gone (`docs/art.md`). Checked in Chromium with touch input. At 1180×820: every section's
+link, the three story beats, the Queen's flag and the colours coming in, Cesare stealing and returning the
+mozzarella, the break and the payoff. At 820×1180, 390×844, 844×390 and 1440×900: the order, 1889, sauce, toppings,
+sauce bowls, oven, serve and party screens. `Pizzeria.spec.ts` plays all four pizzas to the stamp in both iPad
+shapes. Not yet looked at in WebKit or on a real iPad. Frame rate at 4x CPU slowdown is 60 on the order, kitchen, oven and serve screens
+(the same as before the redraw). The screenshots below are from the earlier layout fixes and show the old pictures.
+
+## Earlier: layout fixes
+
 Reviewed in WebKit with touch input at 820×1180, 1180×820, 1024×1366 and 1366×1024.
 
 | Finding | Fix |

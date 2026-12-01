@@ -10,8 +10,10 @@ import { sfx } from '../../../../kit/sfx'
 import { art } from '../../art'
 import { L } from '../../lines'
 import { INK } from '../../puppets/ink'
+import { HandIcon, TomatoIcon } from './icons'
 import { counts, PizzaBase, PizzaCuts, PizzaToppings, RAW, stickersFor, type Order, type PizzaState, type Sauce, type Topping } from './pizza'
 import { IngredientBoard } from './IngredientBoard'
+import { Ladle, LADLE_BOWL, SauceBowl, SAUCE_TONES } from './tools'
 import './toppings.css'
 
 const P = L.pizza
@@ -65,7 +67,7 @@ export function Dough({ onToss, onDone }: { onToss?: (n: number) => void; onDone
       style={{ position: 'relative', width: PIZZA, height: PIZZA, display: 'grid', placeItems: 'center', touchAction: 'none', cursor: 'pointer' }}
     >
       {/* Flour dusted on the counter */}
-      <div style={{ position: 'absolute', width: '96%', height: '96%', bottom: '2%', borderRadius: '50%', background: 'rgba(255,255,255,.55)' }} />
+      <div style={{ position: 'absolute', width: '96%', height: '96%', bottom: '2%', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,.95) 0 52%, rgba(255,255,255,.6) 53% 62%, rgba(255,255,255,0) 71%)' }} />
       <motion.div
         animate={flying ? { y: [0, -height * 0.28, 0], rotate: [0, 540, 720], scaleY: [1, 0.7, 1] } : { y: 0, rotate: 0, scaleY: 1 }}
         transition={flying ? { duration: 0.9, times: [0, 0.5, 1], ease: ['easeOut', 'easeIn'] } : { type: 'spring', bounce: 0.6 }}
@@ -73,17 +75,19 @@ export function Dough({ onToss, onDone }: { onToss?: (n: number) => void; onDone
       >
         {tosses === 0 ? (
           <svg viewBox="-110 -110 220 220" style={{ width: '100%', height: '100%', overflow: 'visible' }}>
-            <ellipse cy="10" rx="96" ry="84" fill="#F7E7DA" stroke={INK} strokeWidth="7" />
-            <path d="M-70 44 C-40 78 40 78 70 44 C40 66 -40 66 -70 44Z" fill="#F2D2BE" />
-            <ellipse cx="-38" cy="-30" rx="18" ry="10" fill="#fff" opacity="0.6" />
+            <ellipse cx="3" cy="20" rx="96" ry="84" fill={INK} opacity="0.13" />
+            <ellipse cy="10" rx="96" ry="84" fill="#F9EBDD" />
+            <path d="M60-56C84-36 96-12 96 10C96 56 53 94 0 94C-22 94-42 88-58 78C-14 82 34 62 54 22C66-2 68-30 60-56Z" fill="#EFD3BC" />
+            <ellipse cx="-40" cy="-30" rx="24" ry="12" fill="#fff" opacity="0.85" transform="rotate(-28 -40 -30)" />
+            <ellipse cy="10" rx="96" ry="84" fill="none" stroke={INK} strokeWidth="7" />
           </svg>
         ) : (
           <PizzaBase pizza={RAW} />
         )}
       </motion.div>
       {!flying && tosses < TOSSES && (
-        <motion.div aria-hidden animate={{ y: [0, -22, 0], opacity: [0.9, 0.5, 0.9] }} transition={{ repeat: Infinity, duration: 1 }} style={{ position: 'absolute', top: '4%', fontSize: 'min(10cqh, 64px)', pointerEvents: 'none' }}>
-          👆
+        <motion.div aria-hidden animate={{ y: [0, -22, 0], opacity: [0.9, 0.5, 0.9] }} transition={{ repeat: Infinity, duration: 1 }} style={{ position: 'absolute', top: '1%', fontSize: 'min(15cqh, 92px)', pointerEvents: 'none', willChange: 'transform, opacity' }}>
+          <HandIcon />
         </motion.div>
       )}
     </div>
@@ -92,18 +96,18 @@ export function Dough({ onToss, onDone }: { onToss?: (n: number) => void; onDone
 
 // --- Sauce -------------------------------------------------------------------------------------------------------
 
-const SAUCE_COLOR: Record<Sauce, string> = { red: '#E8574F', pink: '#F27AA6' }
-const SAUCE_FILTER: Record<Sauce, string> = { red: '', pink: 'hue-rotate(-28deg) saturate(1.1) brightness(1.15)' }
+const SAUCE_COLOR: Record<Sauce, string> = { red: SAUCE_TONES.red.base, pink: SAUCE_TONES.pink.base }
 const GRID = 14
 const SAUCE_R = 80 / 220 // sauce radius as a fraction of the pizza box
 const BRUSH = 0.13 // brush radius as a fraction of the pizza box
+const LADLE_W = 0.42 // the ladle's width as a fraction of the pizza box (it is 1.1 times as tall)
 
 /** Press and swirl the ladle over the pizza; the sauce paints where it goes. Done at about 82% covered. */
 export function SauceSwirl({ pizza, color, onDone }: { pizza: PizzaState; color: Sauce; onDone: () => void }) {
   const timers = useTimers()
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
-  const ladle = useRef<HTMLImageElement>(null)
+  const ladle = useRef<HTMLDivElement>(null)
   const { width: size } = useElementSize(box)
   const covered = useRef(new Set<number>())
   const down = useRef(false)
@@ -150,7 +154,7 @@ export function SauceSwirl({ pizza, color, onDone }: { pizza: PizzaState; color:
     const r = el.getBoundingClientRect()
     const fx = (clientX - r.left) / r.width
     const fy = (clientY - r.top) / r.height
-    if (ladle.current) ladle.current.style.transform = `translate(${fx * r.width - r.width * 0.2}px, ${fy * r.height - r.width * 0.22}px) rotate(-20deg)`
+    if (ladle.current) ladle.current.style.transform = `translate(${fx * r.width - r.width * LADLE_W * LADLE_BOWL.x}px, ${fy * r.height - r.width * LADLE_W * 1.1 * LADLE_BOWL.y}px)`
     strokes.current.push({ x: fx, y: fy })
     const ctx = c.getContext('2d')!
     ctx.save()
@@ -195,18 +199,19 @@ export function SauceSwirl({ pizza, color, onDone }: { pizza: PizzaState; color:
       >
         <PizzaBase pizza={{ ...pizza, sauce: color }} hideSauce={!done} />
         <canvas ref={canvas} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', opacity: done ? 0 : 1, transition: 'opacity .5s' }} />
-        <img
-          ref={ladle}
-          src={art.ladle}
-          alt=""
-          draggable={false}
-          style={{ position: 'absolute', left: 0, top: 0, width: '40%', pointerEvents: 'none', transform: 'translate(30%, 28%) rotate(-20deg)', filter: `${SAUCE_FILTER[color]} drop-shadow(0 6px 0 rgba(110,59,36,.25))` }}
-        />
+        {/* The ladle follows her finger, its bowl where the sauce lands. */}
+        <div ref={ladle} style={{ position: 'absolute', left: 0, top: 0, width: `${LADLE_W * 100}%`, pointerEvents: 'none', transform: `translate(${(0.4 / LADLE_W - LADLE_BOWL.x) * 100}%, ${(0.42 / (LADLE_W * 1.1) - LADLE_BOWL.y) * 100}%)`, willChange: 'transform' }}>
+          <Ladle sauce={color} style={{ width: '100%' }} />
+        </div>
       </div>
       {/* Tomato meter: fills up as the sauce covers the pizza. */}
-      <div aria-hidden style={{ width: 'min(5cqw, 34px)', height: '70%', borderRadius: 999, border: `4px solid ${INK}`, background: '#fff', position: 'relative', overflow: 'hidden', flex: 'none' }}>
-        <motion.div animate={{ height: `${Math.min(1, meter / 0.82) * 100}%` }} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, background: SAUCE_COLOR[color] }} />
-        <div style={{ position: 'absolute', top: -2, left: '50%', translate: '-50% -100%', fontSize: 22 }}>🍅</div>
+      <div aria-hidden style={{ position: 'relative', width: 'min(5cqw, 34px)', height: '70%', flex: 'none' }}>
+        <div style={{ position: 'absolute', inset: 0, borderRadius: 999, background: '#FFFDF8', boxShadow: 'inset 0 0 0 4px #EADFD3', overflow: 'hidden' }}>
+          <motion.div animate={{ height: `${Math.min(1, meter / 0.82) * 100}%` }} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, background: `linear-gradient(90deg, ${SAUCE_TONES[color].light}, ${SAUCE_TONES[color].base} 45%, ${SAUCE_TONES[color].shade})` }} />
+        </div>
+        <div style={{ position: 'absolute', top: 0, left: '50%', translate: '-50% -86%', fontSize: 'min(8cqw, 40px)' }}>
+          <TomatoIcon />
+        </div>
       </div>
     </div>
   )
@@ -230,7 +235,7 @@ export function PickSauce({ onPick }: { onPick: (s: Sauce) => void }) {
           }}
           style={{ width: 'min(40cqw, 60cqh, 280px)', aspectRatio: '1', background: 'none', border: 'none', padding: 0, position: 'relative' }}
         >
-          <img src={art.sauceBowl} alt="" style={{ width: '100%', filter: SAUCE_FILTER[s] || undefined }} />
+          <SauceBowl sauce={s} />
         </motion.button>
       ))}
     </div>
@@ -363,7 +368,7 @@ export function Cutter({ pizza, need, onCut, onDone }: { pizza: PizzaState; need
   }
   const moveWheel = (p: { x: number; y: number }) => {
     const r = box.current!.getBoundingClientRect()
-    if (wheel.current) wheel.current.style.transform = `translate(${p.x * r.width - r.width * 0.09}px, ${p.y * r.height - r.width * 0.05}px)`
+    if (wheel.current) wheel.current.style.transform = `translate(${p.x * r.width - r.width * 0.09}px, ${p.y * r.height - r.width * 0.092}px)`
   }
 
   const addCut = (angle: number) => {
@@ -455,7 +460,7 @@ export function Cutter({ pizza, need, onCut, onDone }: { pizza: PizzaState; need
             <line x1="-104" y1="0" x2="104" y2="0" stroke="#fff" strokeWidth="5" strokeDasharray="10 9" strokeLinecap="round" />
           </motion.svg>
         )}
-        <img ref={wheel} src={art.pizzaWheel} alt="" draggable={false} style={{ position: 'absolute', left: 0, top: 0, width: '18%', pointerEvents: 'none', transform: 'translate(-60%, 40%)', filter: 'drop-shadow(0 5px 0 rgba(110,59,36,.25))' }} />
+        <img ref={wheel} src={art.pizzaWheel} alt="" draggable={false} style={{ position: 'absolute', left: 0, top: 0, width: '18%', pointerEvents: 'none', transform: 'translate(-60%, 40%)', willChange: 'transform' }} />
       </div>
       <AnimatePresence>
         {need === 'free' && cuts.length > 0 && (

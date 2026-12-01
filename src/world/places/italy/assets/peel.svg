@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 283 512">
+  <title>A wooden pizza peel</title>
+  <path d="M141.5 8C215 8 275 66 275 140c0 62-44 112-104 124-8 2-12 8-12 16v196c0 15-8 28-17.5 28S124 491 124 476V280c0-8-4-14-12-16C52 252 8 202 8 140 8 66 68 8 141.5 8Z" fill="#F5D6AE"/>
+  <path d="M226 38c30 24 49 60 49 102 0 62-44 112-104 124-8 2-12 8-12 16v196c0 15-8 28-17.5 28 5-7 8-17 8-28V270c0-11 6-19 16-22 52-16 88-58 88-112 0-37-10-71-27.5-98Z" fill="#E8BC8C"/>
+  <path d="M62 78c-16 30-18 66-6 98M104 46c-12 38-12 104 0 164M184 52c12 40 12 100 0 150" fill="none" stroke="#E3B383" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="80" cy="60" rx="30" ry="12" fill="#FFF0D8" transform="rotate(-36 80 60)"/>
+  <path d="M141.5 8C215 8 275 66 275 140c0 62-44 112-104 124-8 2-12 8-12 16v196c0 15-8 28-17.5 28S124 491 124 476V280c0-8-4-14-12-16C52 252 8 202 8 140 8 66 68 8 141.5 8Z" fill="none" stroke="#6E3B24" stroke-width="7" stroke-linejoin="round"/>
+  <circle cx="141.5" cy="478" r="8" fill="#FFF7EC" stroke="#6E3B24" stroke-width="5"/>
+</svg>
