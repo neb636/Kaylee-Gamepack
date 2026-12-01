@@ -1,75 +1,45 @@
 // Shared pizzeria layouts: an overhead prep board with a separate chef window and order ticket,
-// station tabs, the 1889 storybook frame, and a CoverBox that anchors things to background art.
+// station tabs, and the 1889 storybook frame. The worktop and everything on it is drawn by hand (scenes/Worktop.tsx).
 import { motion } from 'motion/react'
-import { useRef, type CSSProperties, type ReactNode } from 'react'
-import { Buddy, PlayArea, useElementSize, useLandscape, type Line } from '../../../../../sdk'
+import type { ReactNode } from 'react'
+import { HudGlyph, PlayArea, useLandscape, type Line } from '../../../../../sdk'
 import { PromptBubble } from '../../../../kit/Stage'
-import { art } from '../../art'
-import { INK } from '../../puppets/ink'
 import { WordCard, type WordId } from '../../WordCard'
+import { StationIcon } from './icons'
+import { Sepia, sepiaText } from './scenes/sepia'
+import { C } from './scenes/stage'
+import { FlourCorner, KitchenNook, PrepRow, VegCorner, Worktop } from './scenes/Worktop'
 
 export type StationId = 'order' | 'dough' | 'sauce' | 'toppings' | 'oven' | 'cut'
-const STATIONS: { id: StationId; icon: string }[] = [
-  { id: 'order', icon: '🧾' },
-  { id: 'dough', icon: '🫓' },
-  { id: 'sauce', icon: '🍅' },
-  { id: 'toppings', icon: '🫒' },
-  { id: 'oven', icon: '🔥' },
-  { id: 'cut', icon: '🔪' },
-]
+const STATIONS: StationId[] = ['order', 'dough', 'sauce', 'toppings', 'oven', 'cut']
 
 /** The row of station tabs at the bottom; the current one is lit. Just a picture of where the pizza is (not buttons). */
 export function StationBar({ at }: { at: StationId }) {
-  const i = STATIONS.findIndex((s) => s.id === at)
+  const i = STATIONS.indexOf(at)
   return (
-    <div aria-hidden style={{ position: 'absolute', left: '50%', bottom: 'calc(var(--safe-bottom) + 26px)', translate: '-50% 0', display: 'flex', gap: 'min(1.4vw, 10px)', padding: '6px 10px', background: 'rgba(255,247,240,.9)', border: `4px solid ${INK}`, borderRadius: 999, boxShadow: 'var(--shadow)', zIndex: 15, pointerEvents: 'none' }}>
-      {STATIONS.map((s, j) => (
+    <div aria-hidden style={{ position: 'absolute', left: '50%', bottom: 'calc(var(--safe-bottom) + 24px)', translate: '-50% 0', display: 'flex', gap: 'min(1.4vw, 10px)', padding: '7px 11px', background: 'rgba(255,253,248,.96)', borderRadius: 999, boxShadow: '0 5px 0 rgba(110,59,36,.16), 0 10px 22px rgba(110,59,36,.14)', zIndex: 15, pointerEvents: 'none' }}>
+      {STATIONS.map((id, j) => (
         <motion.div
-          key={s.id}
-          animate={j === i ? { scale: [1, 1.15, 1] } : { scale: 1 }}
+          key={id}
+          animate={j === i ? { scale: [1, 1.14, 1] } : { scale: 1 }}
           transition={j === i ? { repeat: Infinity, duration: 1.2 } : undefined}
-          style={{ width: 'clamp(34px, min(5vw, 5vh), 50px)', aspectRatio: '1', borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 'clamp(18px, min(2.8vw, 2.8vh), 28px)', background: j === i ? '#FFE27A' : j < i ? '#CDEFD8' : '#fff', border: `3px solid ${j === i ? INK : 'rgba(110,59,36,.35)'}`, opacity: j > i ? 0.55 : 1 }}
+          style={{ width: 'clamp(36px, min(5.2vw, 5.2vh), 54px)', aspectRatio: '1', borderRadius: '50%', display: 'grid', placeItems: 'center', background: j === i ? '#FFE27A' : j < i ? '#C7F3E4' : '#F6EEE4', boxShadow: j === i ? 'inset 0 0 0 3px #FFC83D' : undefined, color: '#2B7A5F', willChange: j === i ? 'transform' : undefined }}
         >
-          {j < i ? '✓' : s.icon}
+          {j < i ? <HudGlyph icon="check" style={{ width: '56%', height: '56%' }} /> : <div style={{ width: '66%', height: '66%', opacity: j > i ? 0.45 : 1 }}><StationIcon id={id} size="100%" /></div>}
         </motion.div>
       ))}
     </div>
   )
 }
 
-/** A box with the picture's aspect ratio that covers its parent exactly like `background-size: cover` (centered), so
- *  children placed in % land on the same spot of the picture at every screen size. */
-export function CoverBox({ img, ratio, children, style }: { img: string; ratio: number; children?: ReactNode; style?: CSSProperties }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const { width: w, height: h } = useElementSize(ref)
-  const bw = Math.max(w, h * ratio)
-  const bh = bw / ratio
-  return (
-    <div ref={ref} style={{ position: 'absolute', inset: 0, overflow: 'hidden', ...style }}>
-      {w > 0 && (
-        <div style={{ position: 'absolute', left: (w - bw) / 2, top: (h - bh) / 2, width: bw, height: bh, background: `url(${img}) center / 100% 100%` }}>
-          {children}
-        </div>
-      )}
-    </div>
-  )
-}
-
-/** Sepia old-storybook look for the 1889 story (the picture fills with color at the end). */
-export const OLD = 'sepia(0.75) saturate(0.8) brightness(1.03)'
-
-/** Cream page border with ink corners, drawn over a storybook scene. */
+/** Cream page border with photo corners, drawn over a storybook scene. */
 export function StoryFrame() {
   return (
-    <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 18, border: 'min(18px, 2.4vmin) solid #F3E3C8', boxShadow: `inset 0 0 0 5px ${INK}, inset 0 0 40px rgba(110,59,36,.35)` }}>
-      {[
-        { left: 6, top: 6 },
-        { right: 6, top: 6 },
-        { left: 6, bottom: 6 },
-        { right: 6, bottom: 6 },
-      ].map((pos, i) => (
-        <div key={i} style={{ position: 'absolute', ...pos, width: 34, height: 34, borderRadius: '50%', background: '#E9CFA4', border: `4px solid ${INK}` }} />
-      ))}
+    <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 18, border: 'min(18px, 2.4vmin) solid #F7E9D0', boxShadow: 'inset 0 0 0 4px #D9B98C', willChange: 'transform' }}>
+      {(['left top', 'right top', 'left bottom', 'right bottom'] as const).map((corner) => {
+        const [h, v] = corner.split(' ')
+        return <div key={corner} style={{ position: 'absolute', [h]: -2, [v]: -2, width: 'min(46px, 6vmin)', aspectRatio: '1', background: '#E9CFA4', clipPath: `polygon(${h === 'left' ? '0 0, 100% 0, 0 100%' : '100% 0, 0 0, 100% 100%'})`, transform: v === 'bottom' ? 'scaleY(-1)' : undefined }} />
+      })}
     </div>
   )
 }
@@ -88,13 +58,38 @@ export interface KitchenProps {
  * tools share one camera angle on the marble worktop rather than floating in front of a kitchen wall. */
 export function Kitchen({ chef, at, prompt, ticket, word, old, children }: KitchenProps) {
   const landscape = useLandscape()
+  const top = 'calc(var(--top-clear) + 96px)'
+  const under = `calc(${top} + var(--ticket) * 1.1 + 30px)`
+  const foot = 'calc(var(--safe-bottom) + 100px)'
+  // In the 1889 story everything still is a sepia page (scenes/sepia.tsx); what moves keeps its colours.
+  const page = old ? 'sepia' : undefined
+  const aged = (css: string) => (old ? sepiaText(css) : css)
   return (
-    <PlayArea style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#F3E8DE', ['--ticket' as string]: landscape ? 'min(24vh, 17vw, 200px)' : 'min(15vh, 24vw, 170px)' }}>
-      <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'repeating-linear-gradient(128deg, transparent 0 170px, #DED3C833 172px 175px, transparent 177px 330px), linear-gradient(35deg, #FFF9F2, #EEE2D6)', border: `24px solid ${old ? '#D9B386' : '#CB956D'}`, boxShadow: `inset 0 0 0 4px ${INK}, inset 0 0 35px #9B73582B`, filter: old ? OLD : undefined }} />
+    <PlayArea style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: C.marble, ['--ticket' as string]: landscape ? 'min(24vh, 17vw, 200px)' : 'min(15vh, 24vw, 170px)' }}>
+      <Worktop old={page} />
+      <div aria-hidden style={{ position: 'absolute', inset: 0 }}>
+        {/* The little things a pizza maker keeps around the board. */}
+        {landscape ? (
+          <>
+            <div style={{ position: 'absolute', left: '3%', width: 'var(--ticket)', top: under, bottom: foot }}>
+              <Sepia old={page}><FlourCorner /></Sepia>
+            </div>
+            <div style={{ position: 'absolute', right: '3%', width: 'var(--ticket)', top: under, bottom: foot }}>
+              <Sepia old={page}><VegCorner /></Sepia>
+            </div>
+          </>
+        ) : (
+          <div style={{ position: 'absolute', left: 'calc(3% + var(--ticket) + 16px)', right: 'calc(3% + var(--ticket) + 16px)', top, height: 'calc(var(--ticket) * 1.1)' }}>
+            <Sepia old={page}><PrepRow /></Sepia>
+          </div>
+        )}
+      </div>
       {/* A front-facing portrait belongs in its own window, away from the overhead workspace. */}
-      <div style={{ position: 'absolute', left: '3%', top: 'calc(var(--top-clear) + 96px)', width: 'var(--ticket)', height: 'calc(var(--ticket) * 1.1)', border: `4px solid ${INK}`, borderRadius: 24, overflow: 'hidden', background: `url(${art.bgPizzeriaKitchen}) center / cover`, zIndex: 2, filter: old ? OLD : undefined }}>
+      <div style={{ position: 'absolute', left: '3%', top, width: 'var(--ticket)', height: 'calc(var(--ticket) * 1.1)', border: `7px solid ${aged(C.woodLight)}`, borderRadius: 26, overflow: 'hidden', background: '#FFEFD6', boxShadow: `0 7px 0 ${aged(C.woodShade)}, 0 13px 0 rgba(110,59,36,.12)`, zIndex: 2 }}>
+        {/* The nook is part of the sepia page; the chef keeps their colours, like the Queen at the counter. */}
+        <Sepia old={page}><KitchenNook /></Sepia>
         <div style={{ position: 'absolute', inset: '6% 0 -24%', display: 'flex', justifyContent: 'center' }}>{chef}</div>
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '14%', background: '#F4ECE4', borderTop: `4px solid ${INK}` }} />
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '12%', background: '#FFFDF8', borderTop: '5px solid #EADFD3' }} />
       </div>
       <div
         data-pizza-worktop
@@ -109,10 +104,10 @@ export function Kitchen({ chef, at, prompt, ticket, word, old, children }: Kitch
         }}
       >
         {/* An overhead wooden board grounds all the prep tools on a tangible surface. */}
-        <div aria-hidden style={{ position: 'absolute', inset: -8, borderRadius: 36, background: 'repeating-linear-gradient(0deg, #E9C59D 0 60px, #DFB68B 61px 63px, #E9C59D 64px 125px)', border: `4px solid ${INK}`, boxShadow: '0 8px 0 #6E3B2426', pointerEvents: 'none', filter: old ? OLD : undefined }} />
+        <div aria-hidden style={{ position: 'absolute', inset: -8, borderRadius: 40, background: aged('repeating-linear-gradient(0deg, transparent 0 58px, #E9BE9455 59px 62px, transparent 63px 121px), linear-gradient(160deg, #F7DCB6, #F1CDA2)'), boxShadow: aged(`inset 0 4px 0 #FFEBCD, 0 10px 0 ${C.wood}, 0 18px 0 rgba(110,59,36,.14)`), pointerEvents: 'none' }} />
         <div style={{ position: 'absolute', inset: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', containerType: 'size' }}>{children}</div>
       </div>
-      {ticket && <div style={{ position: 'absolute', right: '3%', top: 'calc(var(--top-clear) + 96px)', zIndex: 7, pointerEvents: 'none', width: 'var(--ticket)', display: 'flex', justifyContent: 'center' }}>{ticket}</div>}
+      {ticket && <div style={{ position: 'absolute', right: '3%', top, zIndex: 7, pointerEvents: 'none', width: 'var(--ticket)', display: 'flex', justifyContent: 'center' }}>{ticket}</div>}
       {prompt && (
         <div style={{ position: 'absolute', left: 0, right: 0, top: 'var(--top-clear)', display: 'flex', justifyContent: 'center', padding: '0 28px', zIndex: 20, pointerEvents: 'none' }}>
           <div style={{ pointerEvents: 'auto' }}><PromptBubble text={prompt} /></div>
@@ -123,9 +118,4 @@ export function Kitchen({ chef, at, prompt, ticket, word, old, children }: Kitch
       <WordCard word={word ?? null} />
     </PlayArea>
   )
-}
-
-/** Raffaele Esposito, the 1889 pizza maker, as a storybook Buddy. */
-export function Raffaele({ height = '100%' }: { height?: string }) {
-  return <Buddy img={art.raffaele} voice="raffaele" height={height} />
 }

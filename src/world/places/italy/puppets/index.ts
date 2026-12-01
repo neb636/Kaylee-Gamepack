@@ -3,11 +3,14 @@ import { createElement } from 'react'
 import type { PuppetEntry } from '../../../types'
 import { L } from '../lines'
 import { Bruno, BRUNO_ACTIONS } from './Bruno'
+import { Bufala, BUFALA_ACTIONS } from './Bufala'
 import { Cesare, CESARE_ACTIONS } from './Cesare'
 import { Civetta, CIVETTA_ACTIONS } from './Civetta'
 import { Gino, GINO_ACTIONS } from './Gino'
 import { Lupa, LUPA_ACTIONS } from './Lupa'
 import { Nino, NINO_ACTIONS } from './Nino'
+import { Queen, QUEEN_ACTIONS } from './Queen'
+import { Raffaele, RAFFAELE_ACTIONS } from './Raffaele'
 import { Spina, SPINA_ACTIONS } from './Spina'
 
 const P = L.pizza
@@ -27,6 +30,9 @@ export const PUPPETS: PuppetEntry[] = [
   { id: 'gino-dizzy', name: 'Gino (dizzy, hat off)', render: (ref, height) => createElement(Gino, { ref, height, dizzy: true, hatOff: true }), actions: Object.keys(GINO_ACTIONS) },
   { id: 'gino-ducking', name: 'Gino (ducking)', render: (ref, height) => createElement(Gino, { ref, height, oar: true, ducking: true }), actions: Object.keys(GINO_ACTIONS) },
   { id: 'gino-accordion', name: 'Gino (accordion)', render: (ref, height) => createElement(Gino, { ref, height, accordion: true, singing: true }), actions: Object.keys(GINO_ACTIONS) },
+  { id: 'queen', name: 'Queen Margherita', render: (ref, height) => createElement(Queen, { ref, height }), actions: Object.keys(QUEEN_ACTIONS), lines: [P.queenHello, P.queenYum] },
+  { id: 'raffaele', name: 'Raffaele Esposito', render: (ref, height) => createElement(Raffaele, { ref, height }), actions: Object.keys(RAFFAELE_ACTIONS), lines: [P.story1, P.story2] },
+  { id: 'bufala', name: 'Signora Bufala', render: (ref, height) => createElement(Bufala, { ref, height }), actions: Object.keys(BUFALA_ACTIONS), lines: [P.bufalaHello, P.bufalaFact, P.bufalaOrder, P.bufalaYum] },
   { id: 'nino', name: 'Nino', render: (ref, height) => createElement(Nino, { ref, height }), actions: Object.keys(NINO_ACTIONS), lines: [] },
   { id: 'nino-hot', name: 'Nino (hot)', render: (ref, height) => createElement(Nino, { ref, height, hot: 1 }), actions: Object.keys(NINO_ACTIONS) },
   { id: 'nino-cold', name: 'Nino (cold, scarf)', render: (ref, height) => createElement(Nino, { ref, height, cold: 1, scarf: true }), actions: Object.keys(NINO_ACTIONS) },

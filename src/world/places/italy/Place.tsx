@@ -13,6 +13,7 @@ import { Etna } from './activities/etna/Etna'
 import { OliveGrove } from './activities/olives/OliveGrove'
 import { Opera } from './activities/opera/Opera'
 import { Pizzeria } from './activities/pizzeria/Pizzeria'
+import { NaplesBayScene } from './activities/pizzeria/scenes/Bay'
 import { Trevi } from './activities/trevi/Trevi'
 import { Venice } from './activities/venice/Venice'
 import { art } from './art'
@@ -159,7 +160,7 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
         <StoryBeat
           lines={L.intro}
           friend={<Lupa height="100%" />}
-          bg={art.bgNaplesBay}
+          scene={<NaplesBayScene />}
           onDone={() => {
             introSeen = true
             setIntro(false)
@@ -269,13 +270,14 @@ function OperaSoon({ backToMap }: { backToMap: () => void }) {
     return () => clearTimeout(t)
   }, [])
   return (
-    <div style={{ position: 'absolute', inset: 0, background: `url(${art.bgNaplesBay}) center / cover`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', gap: 'min(20px, 3vh)', padding: 'var(--top-clear) 20px calc(var(--safe-bottom) + 28px)' }}>
-      <div style={{ background: '#fff', borderRadius: 'var(--radius)', padding: '12px 26px', boxShadow: 'var(--shadow)', fontSize: 'clamp(22px, min(4vw, 5vh), 38px)', fontWeight: 600, textAlign: 'center' }}>🎭 {L.bandSoon}</div>
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'min(20px, 3vw)' }}>
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', gap: 'min(20px, 3vh)', padding: 'var(--top-clear) 20px calc(var(--safe-bottom) + 28px)' }}>
+      <NaplesBayScene />
+      <div style={{ position: 'relative', background: '#fff', borderRadius: 'var(--radius)', padding: '12px 26px', boxShadow: 'var(--shadow)', fontSize: 'clamp(22px, min(4vw, 5vh), 38px)', fontWeight: 600, textAlign: 'center' }}>🎭 {L.bandSoon}</div>
+      <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', gap: 'min(20px, 3vw)' }}>
         <SparklePuppet ref={sparkle} height="min(300px, 34vh, 40vw)" lookToward={0.5} />
         <Lupa ref={lupa} height="min(260px, 30vh, 36vw)" onTap={() => void lupa.current?.play('howl')} />
       </div>
-      <BigButton onClick={backToMap} ariaLabel="Return to Italy">
+      <BigButton onClick={backToMap} ariaLabel="Return to Italy" style={{ position: 'relative' }}>
         🍕 ▶
       </BigButton>
     </div>

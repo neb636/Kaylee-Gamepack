@@ -49,6 +49,19 @@ screens, stickers and character references.
   the balloon (`BalloonPicture`, the home screen's balloon with nobody in it) have no ink outlines and no emoji.
   The globe's pin and the shelf's pictures show Luna and Tika in their puppets' colors. Peru has no generated
   picture left: keep it that way.
+- **Italy's pizzeria is drawn by hand too** (user feedback, 2026-12-01: the generated pictures looked cheesy next to
+  the hand-drawn levels). Its scenes are drawn in code for the screen they are on, in the shelf's look
+  (`activities/pizzeria/scenes/`: the bay and Vesuvius in `Bay.tsx`, which also backs Italy's own story; the front
+  room and its counter; the 1889 street; the oven; the worktop). What she plays with keeps Italy's brown ink line:
+  the pizza (`pizza.tsx`), the toppings, the peel, the wheel and the mandolin (`assets/topping-*.svg`, `peel.svg`,
+  `pizza-wheel.svg`, `mandolin.svg`), the ladle and the sauce bowls (`tools.tsx`). The guests are puppets, not flat
+  pictures: Queen Margherita, Signora Bufala and Raffaele share one rig (`puppets/guest.tsx`), and Gino and Cesare
+  are their own puppets from Venice and the Colosseum. Bruno's sticker `assets/sticker-bruno.svg` is a still of his
+  puppet. The little pictures on its buttons and station bar are drawn (`icons.tsx`), not emoji. The pizzeria has no
+  generated picture left: keep it that way. Italy's other levels still use generated pictures.
+- **No CSS `filter` over a scene that things move on.** The 1889 story's sepia page is a second copy of the drawing
+  with the tint worked into its colours, which fades out when the colours come in (`scenes/sepia.tsx`). A `sepia()`
+  filter on the drawn street cost about eight frames a second (4x CPU slowdown) as soon as the Queen moved in front.
 - **Hand-drawn scenes must not be redrawn every frame** (the user noticed Peru got slower after its redraw,
   2026-11-29). A big SVG costs far more to draw than the picture it replaced, so keep moving things off it:
   the scaled stage box gets `willChange: 'transform'` (Peru's three stages do); anything that loops forever
