@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "forest-before",
+  "title": "Forest before",
+  "video": "forest-before.mp4",
+  "gif": "forest-before.gif",
+  "seconds": 10,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "forest-feed",
+      "where": "forest-feed",
+      "seconds": 3,
+      "fps": 32.3,
+      "status": "ok"
+    },
+    {
+      "name": "Australia forest sleep",
+      "where": "#/world/australia/forest/sleep",
+      "seconds": 4,
+      "fps": 22.1,
+      "status": "ok"
+    }
+  ]
+}
