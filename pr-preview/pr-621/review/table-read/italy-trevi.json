@@ -7,15 +7,15 @@
   "page": "italy-trevi.html",
   "audio": null,
   "lines": 37,
-  "seconds": 57,
-  "missing": 10,
+  "seconds": 86,
+  "missing": 0,
   "names": 0,
   "flags": [
     {
       "key": "trevi.grab.touch",
       "text": "Put your finger on the water drop and pull!",
       "flags": [
-        "not recorded",
+        "long",
         "new"
       ]
     },
@@ -23,7 +23,7 @@
       "key": "trevi.grab.mouse",
       "text": "Click and hold the water drop, then pull!",
       "flags": [
-        "not recorded",
+        "long",
         "new"
       ]
     },
@@ -45,7 +45,6 @@
       "key": "trevi.across",
       "text": "Pull the water across to Rome!",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -53,7 +52,6 @@
       "key": "trevi.letGo",
       "text": "Let go! Make a waterfall!",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -61,7 +59,6 @@
       "key": "trevi.wheee",
       "text": "A waterfall! Wheee!",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -76,7 +73,7 @@
       "key": "trevi.thirsty",
       "text": "Rome is thirsty! Bring everyone water!",
       "flags": [
-        "not recorded",
+        "long",
         "new"
       ]
     },
@@ -84,7 +81,7 @@
       "key": "trevi.tub",
       "text": "Ahh! A bath fit for an emperor!",
       "flags": [
-        "not recorded",
+        "long",
         "new"
       ]
     },
@@ -92,7 +89,7 @@
       "key": "trevi.bath",
       "text": "Splish, splash! Grazie!",
       "flags": [
-        "not recorded",
+        "long",
         "new"
       ]
     },
@@ -114,7 +111,6 @@
       "key": "trevi.coins",
       "text": "Toss a coin in the fountain!",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -122,7 +118,6 @@
       "key": "trevi.tickles",
       "text": "Hee hee! That tickles!",
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -233,9 +228,9 @@
       "key": "trevi.grab.touch",
       "part": "trevi › grab",
       "when": "",
-      "ms": 0,
+      "ms": 3360,
       "flags": [
-        "not recorded",
+        "long",
         "new"
       ]
     },
@@ -250,9 +245,9 @@
       "key": "trevi.grab.mouse",
       "part": "trevi › grab",
       "when": "",
-      "ms": 0,
+      "ms": 3696,
       "flags": [
-        "not recorded",
+        "long",
         "new"
       ]
     },
@@ -322,9 +317,8 @@
       "key": "trevi.across",
       "part": "trevi",
       "when": "",
-      "ms": 0,
+      "ms": 2904,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -380,9 +374,8 @@
       "key": "trevi.letGo",
       "part": "trevi",
       "when": "",
-      "ms": 0,
+      "ms": 2544,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -396,9 +389,8 @@
       "key": "trevi.wheee",
       "part": "trevi",
       "when": "",
-      "ms": 0,
+      "ms": 2136,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -440,9 +432,9 @@
       "key": "trevi.thirsty",
       "part": "trevi",
       "when": "3. Rome: water for the friends, then the fountain's pipe.",
-      "ms": 0,
+      "ms": 3480,
       "flags": [
-        "not recorded",
+        "long",
         "new"
       ]
     },
@@ -456,9 +448,9 @@
       "key": "trevi.tub",
       "part": "trevi",
       "when": "",
-      "ms": 0,
+      "ms": 3432,
       "flags": [
-        "not recorded",
+        "long",
         "new"
       ]
     },
@@ -472,9 +464,9 @@
       "key": "trevi.bath",
       "part": "trevi",
       "when": "",
-      "ms": 0,
+      "ms": 3048,
       "flags": [
-        "not recorded",
+        "long",
         "new"
       ]
     },
@@ -544,9 +536,8 @@
       "key": "trevi.coins",
       "part": "trevi",
       "when": "5. Toss coins.",
-      "ms": 0,
+      "ms": 2016,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
@@ -599,9 +590,8 @@
       "key": "trevi.tickles",
       "part": "trevi",
       "when": "",
-      "ms": 0,
+      "ms": 2280,
       "flags": [
-        "not recorded",
         "new"
       ]
     },
