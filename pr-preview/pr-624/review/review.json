@@ -1,0 +1,16 @@
+{
+  "title": "Olive Grove: drawn by hand",
+  "checkIn": "fix",
+  "kaylee": "Spina's olive grove looks like the rest of Italy now: a hand-drawn grove, mill and old olive tree, with nothing changed in how she plays it.",
+  "questions": ["Does the new olive tree look right to you, or should the old twisty trunk come back?"],
+  "reels": [{ "name": "olives-after", "moments": ["olives"] }, { "name": "olives-before", "moments": ["olives"] }],
+  "links": [{ "label": "Play the Olive Grove", "hash": "#/world/italy/olives" }],
+  "pictures": [
+    { "title": "Comb the branches", "before": "pics/grove-before.jpg", "after": "pics/grove-after.jpg", "caption": "The tree is drawn along the three paths the rake follows" },
+    { "title": "Meet Spina", "before": "pics/story-before.jpg", "after": "pics/story-after.jpg", "caption": "The story stands in the grove instead of on a washed-out picture" },
+    { "title": "Green to black", "before": "pics/ripen-before.jpg", "after": "pics/ripen-after.jpg" },
+    { "title": "The olive mill", "before": "pics/mill-before.jpg", "after": "pics/mill-after.jpg", "caption": "New funnel, tub, millstone and jug" },
+    { "title": "Pour to the line", "before": "pics/pour-before.jpg", "after": "pics/pour-after.jpg", "caption": "A soft circle on the jug replaces the pointing-hand emoji" },
+    { "title": "Bruschetta and tambourine", "before": "pics/payoff-before.jpg", "after": "pics/payoff-after.jpg" }
+  ]
+}
