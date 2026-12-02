@@ -1,4 +1,5 @@
-// Inside the Colosseum, one straight-on eye-level camera (a theater stage): the stands across the back, the arena floor
+// Inside the Colosseum, one straight-on eye-level camera (a theater stage): the stands across the back (drawn by hand,
+// scenes/ArenaScene.tsx, which also holds the layout), the arena floor
 // in front, and a cutaway of the tunnels under the floor (the hypogeum) with a wooden elevator under every trapdoor.
 //   1. It's hot! Pull three ropes down and the striped sun-shade unrolls over the crowd ("Ahh, shade!").
 //   2. Roman numeral trapdoors: Cesare calls "Door II!", she taps the door with the right numeral, pulls its lever,
@@ -8,18 +9,23 @@
 //   Payoff: Cesare bows and brings his Roman horn to Lupa's band (tap it for a silly fanfare).
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { bigCelebration, BigButton, Buddy, burst, pick, say, SparklePuppet, sounds, useAlive, useElementSize, useLandscape, usePointerDrag, wait, type Line, type PuppetHandle } from '../../../../../sdk'
+import { bigCelebration, BigButton, burst, pick, say, SparklePuppet, sounds, useAlive, useElementSize, useLandscape, usePointerDrag, wait, type Line, type PuppetHandle } from '../../../../../sdk'
 import { PromptBubble } from '../../../../kit/Stage'
 import { art } from '../../art'
 import { L } from '../../lines'
 import { Bruno } from '../../puppets/Bruno'
 import { Cesare } from '../../puppets/Cesare'
+import { Gino } from '../../puppets/Gino'
 import { INK } from '../../puppets/ink'
 import { Lupa } from '../../puppets/Lupa'
 import { Spina } from '../../puppets/Spina'
+import { Tortoise } from '../../puppets/Tortoise'
 import { OliveSvg } from '../olives/bits'
+import { HandIcon, StarIcon } from '../pizzeria/icons'
 import { arena } from './audio'
 import { Crowd, seatFans } from './Crowd'
+import { CakeIcon, ColosseumIcon, NoteIcon } from './icons'
+import { arenaBox, ArenaStands, tunnelLights } from './scenes/ArenaScene'
 
 const C = L.colosseum
 const ROMAN = ['I', 'II', 'III', 'IV', 'V']
@@ -31,12 +37,6 @@ const ROUNDS = [
   { doors: 3, calls: [2, 1, 3] },
   { doors: 5, calls: [4, 5] },
 ]
-
-/** Spots in the pictures (fractions of the picture). The seat rows match the benches painted in the backgrounds. */
-const LAYOUT = {
-  wide: { floor: 0.71, face: 0.04, rows: [0.345, 0.48, 0.612], head: 0.062, span: [0.215, 0.785], sparkle: { x: 0.105, h: 0.25 }, cesare: { x: 0.9, h: 0.25 }, friend: 0.2, ropes: [0.17, 0.5, 0.83], ropeTop: 0.17, handle: 0.37, pull: 0.15, canvas: 0.2, plaque: 0.085, horn: { x: 0.5, y: 0.44, s: 0.2 } },
-  tall: { floor: 0.685, face: 0.03, rows: [0.3, 0.402, 0.505, 0.605], head: 0.045, span: [0.19, 0.81], sparkle: { x: 0.1, h: 0.125 }, cesare: { x: 0.9, h: 0.13 }, friend: 0.125, ropes: [0.17, 0.5, 0.83], ropeTop: 0.17, handle: 0.36, pull: 0.1, canvas: 0.2, plaque: 0.06, horn: { x: 0.5, y: 0.45, s: 0.13 } },
-}
 
 type Phase = 'shade' | 'doors' | 'finale' | 'payoff'
 type Sub = 'wait' | 'pick' | 'lever' | 'show'
@@ -60,13 +60,7 @@ export function Arena({
   const { width: W, height: H } = useElementSize(box)
   const landscape = useLandscape()
   const alive = useAlive()
-  const lay = landscape ? LAYOUT.wide : LAYOUT.tall
-  const ratio = landscape ? 1.5 : 1024 / 1536
-  const bw = Math.max(W, H * ratio)
-  const bh = bw / ratio
-  const ox = (W - bw) / 2
-  // On very wide screens (phones sideways) keep the floor and the tunnels, and crop the sky.
-  const oy = (H - bh) * (W / Math.max(H, 1) > 1.7 ? 1 : 0.5)
+  const { lay, bw, bh, ox, oy } = arenaBox(W, H, landscape)
 
   const cesare = useRef<PuppetHandle>(null)
   const sparkle = useRef<PuppetHandle>(null)
@@ -263,7 +257,7 @@ export function Arena({
     setTrick(f)
     const h = friends.current[f]
     if (f === 'spina') void h?.play('dance')
-    if (f === 'gino') void h?.play('dance')
+    if (f === 'gino') void h?.play('cheer')
     if (f === 'bruno') void h?.play('spin')
     if (f === 'lupa') void h?.play('howl')
     if (f === 'tortoise') void h?.play('nod')
@@ -293,7 +287,7 @@ export function Arena({
     if (!alive()) return
     cheer(true)
     bigCelebration(1200)
-    for (const f of ['spina', 'gino', 'bruno', 'lupa', 'tortoise'] as Friend[]) void friends.current[f]?.play(f === 'tortoise' ? 'nod' : f === 'bruno' ? 'cheer' : f === 'spina' ? 'cheer' : f === 'lupa' ? 'cheer' : 'jump')
+    for (const f of ['spina', 'gino', 'bruno', 'lupa', 'tortoise'] as Friend[]) void friends.current[f]?.play(f === 'tortoise' ? 'nod' : f === 'bruno' ? 'cheer' : f === 'spina' ? 'cheer' : f === 'lupa' ? 'cheer' : 'hop')
     await wait(500)
     if (!alive()) return
     setPrompt({ text: C.wave, speak: true })
@@ -392,7 +386,8 @@ export function Arena({
   return (
     <div ref={box} style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#7FD0F6', isolation: 'isolate' }}>
       {W > 0 && (
-        <div style={{ position: 'absolute', left: ox, top: oy, width: bw, height: bh, zIndex: 0, background: `url(${landscape ? art.bgColosseum : art.bgColosseumTall}) center / 100% 100%` }}>
+        <div style={{ position: 'absolute', left: ox, top: oy, width: bw, height: bh, zIndex: 0 }}>
+          <ArenaStands bw={bw} bh={bh} lay={lay} view={{ x0: -ox, x1: W - ox, y0: -oy }} cutaway />
           <Crowd fans={fans} size={size} shaded={pulled} hotAll={!allSet} waveN={waveN} waveDir={waveDir} cheerN={cheerN} />
           {/* The shade over each third of the stands. */}
           {pulled.map((p, i) => (
@@ -412,8 +407,8 @@ export function Arena({
               style={{ position: 'absolute', left: -ox, top: -oy, width: W, height: H, zIndex: 460, touchAction: 'none' }}
             >
               {waves.current === 0 && (
-                <motion.div aria-hidden animate={{ x: [-bw * 0.15, bw * 0.15], opacity: [0, 1, 1, 0] }} transition={{ repeat: Infinity, duration: 1.6 }} style={{ position: 'absolute', left: '50%', top: '36%', translate: '-50% -50%', fontSize: Math.max(48, size * 1.1), pointerEvents: 'none' }}>
-                  👉
+                <motion.div aria-hidden animate={{ x: [-bw * 0.15, bw * 0.15], opacity: [0, 1, 1, 0] }} transition={{ repeat: Infinity, duration: 1.6 }} style={{ position: 'absolute', left: '50%', top: '36%', translate: '-50% -50%', fontSize: Math.max(56, size * 1.25), pointerEvents: 'none', willChange: 'transform' }}>
+                  <HandIcon style={{ rotate: '90deg' }} />
                 </motion.div>
               )}
             </div>
@@ -425,7 +420,7 @@ export function Arena({
               const n = i + 1
               const f = WHO[n]
               const isUp = up.includes(n)
-              const h = fh * (f === 'bruno' ? 1.12 : f === 'tortoise' ? 0.62 : f === 'gino' ? 0.92 : 1)
+              const h = fh * (f === 'bruno' ? 1.12 : f === 'tortoise' ? 0.86 : f === 'gino' ? 0.92 : 1)
               return (
                 <motion.div key={`${round}-${n}`} initial={false} animate={{ y: isUp ? 0 : h * 1.08 }} transition={{ duration: 1.05, ease: [0.3, 0.1, 0.25, 1.15] }} style={{ position: 'absolute', left: slotX(n), bottom: 0, translate: '-50% 0', height: h, display: 'flex', alignItems: 'flex-end', pointerEvents: isUp ? 'auto' : 'none' }}>
                   <FriendFigure who={f} h={h} trick={trick === f} setRef={(r) => (friends.current[f] = r)} />
@@ -435,7 +430,7 @@ export function Arena({
           </div>
 
           {/* The floor's front edge and the tunnels underneath. */}
-          <Underground bw={bw} top={faceB} h={ugH} />
+          <TunnelGlow bw={bw} top={faceB} h={ugH} />
           <div aria-hidden style={{ position: 'absolute', left: -6, right: -6, top: floorY, height: faceB - floorY, background: '#E9C79C', borderTop: `5px solid ${INK}`, borderBottom: `5px solid ${INK}`, zIndex: 410 }} />
 
           {Array.from({ length: doors }, (_, i) => {
@@ -495,7 +490,9 @@ export function Arena({
                 <div style={{ fontSize: Math.max(30, bh * 0.07), fontWeight: 700, color: INK, lineHeight: 1.1 }}>
                   You = <span style={{ fontFamily: 'Georgia, "Times New Roman", serif', color: '#E8574F' }}>V</span>
                 </div>
-                <div style={{ fontSize: Math.max(18, bh * 0.028), color: '#8A6A5A' }}>V = 5 🎂</div>
+                <div style={{ fontSize: Math.max(18, bh * 0.028), color: '#8A6A5A', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.3em' }}>
+                  V = 5 <CakeIcon size="1.5em" />
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
@@ -525,7 +522,8 @@ export function Arena({
         {finish && (
           <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'absolute', left: '50%', top: 'calc(var(--top-clear) + 12px)', translate: '-50% 0', zIndex: 60 }}>
             <BigButton ariaLabel="Get my stamp" size="xl" onClick={onDone}>
-              🏛️ ⭐
+              <ColosseumIcon size="1.2em" />
+              <StarIcon size="1.15em" />
             </BigButton>
           </motion.div>
         )}
@@ -548,8 +546,8 @@ function FriendFigure({ who, h, trick, setRef }: { who: Friend; h: number; trick
   if (who === 'spina') body = <Spina ref={setRef} height={height} />
   else if (who === 'bruno') body = <Bruno ref={setRef} height={height} />
   else if (who === 'lupa') body = <Lupa ref={setRef} height={height} />
-  else if (who === 'gino') body = <Buddy ref={setRef} img={art.gino} voice="gino" height={height} />
-  else body = <Buddy ref={setRef} img={art.tortoise} voice="tortoise" height={height} calm />
+  else if (who === 'gino') body = <Gino ref={setRef} height={height} />
+  else body = <Tortoise ref={setRef} height={height} />
   return (
     <div style={{ position: 'relative' }}>
       <motion.div
@@ -663,18 +661,12 @@ function Rope({ x, top, rest, pull, done, glow, onPull, onHint }: { x: number; t
   )
 }
 
-/** The cutaway under the arena floor: stone, tunnel arches and little lanterns. */
-function Underground({ bw, top, h }: { bw: number; top: number; h: number }) {
-  const arches = Math.max(5, Math.round(bw / 150))
+/** The lanterns in the tunnels flicker: a soft glow over each one the scene draws (its own little layers). */
+function TunnelGlow({ bw, top, h }: { bw: number; top: number; h: number }) {
   return (
-    <div aria-hidden style={{ position: 'absolute', left: 0, top, width: bw, height: h + 4, background: '#C49A74', zIndex: 405, overflow: 'hidden' }}>
-      {Array.from({ length: arches }, (_, i) => (
-        <div key={i} style={{ position: 'absolute', left: ((i + 0.5) / arches) * bw, bottom: -4, width: Math.min(110, bw / arches * 0.6), height: h * 0.62, translate: '-50% 0', background: '#8C6248', border: `5px solid ${INK}`, borderRadius: '999px 999px 0 0' }} />
-      ))}
-      {Array.from({ length: arches - 1 }, (_, i) => (
-        <motion.span key={i} animate={{ scale: [1, 1.12, 1], opacity: [0.85, 1, 0.85] }} transition={{ repeat: Infinity, duration: 0.9 + (i % 3) * 0.2 }} style={{ position: 'absolute', left: ((i + 1) / arches) * bw, top: h * 0.12, translate: '-50% 0', fontSize: Math.max(18, h * 0.12) }}>
-          🏮
-        </motion.span>
+    <div aria-hidden style={{ position: 'absolute', left: 0, top: 0, width: bw, height: 0, zIndex: 405, pointerEvents: 'none' }}>
+      {tunnelLights(bw, top, h).map((l, i) => (
+        <motion.div key={i} animate={{ opacity: [0.25, 0.8, 0.4, 0.7, 0.25] }} transition={{ repeat: Infinity, duration: 1.7 + (i % 3) * 0.35 }} style={{ position: 'absolute', left: l.x - 60 * l.s, top: l.y - 46 * l.s, width: 120 * l.s, height: 120 * l.s, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,226,122,.75), rgba(255,226,122,0) 68%)', willChange: 'opacity' }} />
       ))}
     </div>
   )
@@ -756,8 +748,8 @@ function Door(props: {
 
       {/* After a wrong door, a finger points at the right one. */}
       {glow && !selected && (
-        <motion.div aria-hidden animate={{ y: [0, -14, 0] }} transition={{ repeat: Infinity, duration: 0.9 }} style={{ position: 'absolute', left: cx, top: floorY - Math.max(56, bh * 0.09), translate: '-50% 0', fontSize: Math.max(44, bh * 0.07), zIndex: 435, pointerEvents: 'none', filter: 'drop-shadow(0 3px 3px rgba(110,59,36,.35))' }}>
-          👇
+        <motion.div aria-hidden animate={{ y: [0, -14, 0] }} transition={{ repeat: Infinity, duration: 0.9 }} style={{ position: 'absolute', left: cx, top: floorY - Math.max(56, bh * 0.09), translate: '-50% 0', fontSize: Math.max(44, bh * 0.07), zIndex: 435, pointerEvents: 'none', willChange: 'transform' }}>
+          <HandIcon style={{ rotate: '180deg' }} />
         </motion.div>
       )}
 
@@ -812,8 +804,10 @@ function Lever({ x, y, len, onPull, onHint }: { x: number; y: number; len: numbe
           <div style={{ width: '46%', height: '46%', borderRadius: '50%', background: '#E8574F', border: `5px solid ${INK}` }} />
         </div>
       </motion.div>
-      <motion.div aria-hidden animate={{ y: [0, 14, 0], opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1 }} style={{ position: 'absolute', left: len * 0.9, top: len * 0.1, fontSize: 30, color: INK, fontWeight: 700 }}>
-        ⬇
+      <motion.div aria-hidden animate={{ y: [0, 14, 0], opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1 }} style={{ position: 'absolute', left: len * 0.9, top: len * 0.1, width: 30, height: 34 }}>
+        <svg viewBox="-16 -4 32 36" style={{ display: 'block', overflow: 'visible' }}>
+          <path d="M0 0V26M-11 15L0 26L11 15" fill="none" stroke={INK} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </motion.div>
     </motion.div>
   )
@@ -823,9 +817,9 @@ function Lever({ x, y, len, onPull, onHint }: { x: number; y: number; len: numbe
 function Notes() {
   return (
     <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-      {['🎵', '🎶', '🎵', '🎶'].map((n, i) => (
+      {[0, 1, 2, 3].map((i) => (
         <motion.span key={i} initial={{ x: 0, y: 0, opacity: 0 }} animate={{ x: (i - 1.5) * 40, y: -110 - i * 20, opacity: [0, 1, 0], rotate: (i - 1.5) * 20 }} transition={{ duration: 1.4, delay: i * 0.15 }} style={{ position: 'absolute', left: '50%', top: '30%', fontSize: 34 }}>
-          {n}
+          <NoteIcon pair={i % 2 === 1} tone={['#FF4F9A', '#8B78E6', '#FFC83D', '#FF4F9A'][i]} />
         </motion.span>
       ))}
     </div>

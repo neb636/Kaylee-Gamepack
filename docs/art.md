@@ -58,7 +58,16 @@ screens, stickers and character references.
   pictures: Queen Margherita, Signora Bufala and Raffaele share one rig (`puppets/guest.tsx`), and Gino and Cesare
   are their own puppets from Venice and the Colosseum. Bruno's sticker `assets/sticker-bruno.svg` is a still of his
   puppet. The little pictures on its buttons and station bar are drawn (`icons.tsx`), not emoji. The pizzeria has no
-  generated picture left: keep it that way. Italy's other levels still use generated pictures.
+  generated picture left: keep it that way.
+- **Italy's Colosseum is drawn by hand too** (user feedback, 2026-12-01: redo it like the pizzeria). The stands, the
+  sky, the pink marble wall and the tunnels under the floor are one scene drawn in code from the arena's own layout
+  (`activities/colosseum/scenes/ArenaScene.tsx`), in the shelf's look, so the benches are always where the crowd
+  sits; it also backs Cesare's story. What she plays with keeps Italy's brown ink line (the ropes, the doors and
+  plaques, the lever, the shade, and the horn `assets/roman-horn.svg`). Every friend on the elevators is a puppet:
+  Gino uses his Venice puppet and the tortoise has one of her own on the guests' rig (`puppets/Tortoise.tsx`).
+  Cesare's sticker `assets/sticker-cesare.svg` is a still of his puppet. Its little pictures are drawn
+  (`activities/colosseum/icons.tsx`), not emoji. The Colosseum has no generated picture left: keep it that way.
+  Italy's other four levels (Trevi, the olive grove, Venice, Etna) still use generated pictures.
 - **No CSS `filter` over a scene that things move on.** The 1889 story's sepia page is a second copy of the drawing
   with the tint worked into its colours, which fades out when the colours come in (`scenes/sepia.tsx`). A `sepia()`
   filter on the drawn street cost about eight frames a second (4x CPU slowdown) as soon as the Queen moved in front.
