@@ -59,7 +59,8 @@ export function Lead({ level, sealed = false, onStar, onOpen, onDone, showWord }
   const [poke, setPoke] = useState({ id: '', n: 0 })
   const [knocks, setKnocks] = useState(sealed ? 0 : 3)
   const [streams, setStreams] = useState(1)
-  const [prompt, setPrompt] = useState<Line | null>(null)
+  // `speak: false` is an idle hint: spendHint() decides whether it's heard, not the bubble.
+  const [prompt, setPrompt] = useState<{ line: Line; speak: boolean } | null>(null)
   const [over, setOver] = useState(false)
   const lupa = useRef<PuppetHandle>(null)
   const sparkle = useRef<PuppetHandle>(null)
@@ -89,6 +90,7 @@ export function Lead({ level, sealed = false, onStar, onOpen, onDone, showWord }
     decks: [] as Pt[][],
     bay: [] as Pt[],
     led: 0,
+    halfStar: false, // the bridge's halfway star, once: a resize rebuilds the decks but her stars stay
   })
   const el = useRef({ paths: [] as (SVGPathElement | null)[][], head: null as SVGGElement | null, face: null as SVGGElement | null, ring: null as SVGCircleElement | null, fall: null as SVGGElement | null, fallRect: null as SVGRectElement | null, shine: 0 })
   const spray = useRef(new Spray())
@@ -128,8 +130,8 @@ export function Lead({ level, sealed = false, onStar, onOpen, onDone, showWord }
     void (async () => {
       if (level === 'hill' && sealed) {
         await say(T.hear)
-        if (alive() && st.current.sealed) setPrompt(T.tapRocks)
-      } else setPrompt(level === 'hill' ? T.grab : level === 'valley' ? T.bridge : T.thirsty)
+        if (alive() && st.current.sealed) setPrompt({ line: T.tapRocks, speak: true })
+      } else setPrompt({ line: level === 'hill' ? T.grab : level === 'valley' ? T.bridge : T.thirsty, speak: true })
     })()
   }, [])
 
@@ -227,7 +229,7 @@ export function Lead({ level, sealed = false, onStar, onOpen, onDone, showWord }
       showWord('acqua')
       setPrompt(null)
       onOpen?.()
-      void say(T.found).then(() => alive() && !st.current.led && setPrompt(T.grab))
+      void say(T.found).then(() => alive() && !st.current.led && setPrompt({ line: T.grab, speak: true }))
     } else {
       wsfx.knock()
       wsfx.gurgle(n)
@@ -342,7 +344,10 @@ export function Lead({ level, sealed = false, onStar, onOpen, onDone, showWord }
           wsfx.arch(n - 1)
           spray.current.dust(end.x - (b.slots[1] - b.slots[0]) / 2, b.floor)
           if (n === 2) void say(pick(T.fits), { interrupt: false }).then(() => showWord('perfetto'))
-          if (n === Math.ceil((b.slots.length - 1) / 2)) onStar()
+          if (n === Math.ceil((b.slots.length - 1) / 2) && !s.halfStar) {
+            s.halfStar = true
+            onStar()
+          }
         }
         if (s.head.x >= b.x1 + 20) finish()
       } else if (dist(s.head, g.goal) < g.goal.r) finish()
@@ -381,7 +386,7 @@ export function Lead({ level, sealed = false, onStar, onOpen, onDone, showWord }
       s.idle = 0
       s.flash = 1
       const line = b ? T.across : T.grab
-      setPrompt(line)
+      setPrompt({ line, speak: false })
       if (spendHint(line)) void say(line, { interrupt: false })
       timers.later(() => !st.current.done && setPrompt(null), 3600)
     }
@@ -489,7 +494,7 @@ export function Lead({ level, sealed = false, onStar, onOpen, onDone, showWord }
             {prompt && !over && (
               <motion.div key="prompt" exit={{ opacity: 0, y: 20 }} style={{ position: 'absolute', left: wide ? (geo.friends.x + geo.friends.h * 1.25) * u : 12, right: 12, bottom: wide ? 'calc(var(--safe-bottom) + 14px)' : (geo.friends.h + 40) * u, display: 'flex', justifyContent: wide ? 'flex-start' : 'center', pointerEvents: 'none' }}>
                 <div style={{ pointerEvents: 'auto' }} onPointerDown={(e) => e.stopPropagation()}>
-                  <PromptBubble text={prompt} />
+                  <PromptBubble text={prompt.line} speak={prompt.speak} />
                 </div>
               </motion.div>
             )}
