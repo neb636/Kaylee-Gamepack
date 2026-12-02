@@ -1,0 +1,12 @@
+{
+  "title": "The Trevi Fountain, drawn by hand",
+  "checkIn": "fix",
+  "kaylee": "The Trevi level looks like the pizzeria now: the valley, little Rome, the spring's rocks, the fountain and her coin are all drawn by hand. It plays the same.",
+  "questions": [],
+  "reels": [{ "name": "trevi-after", "moments": ["trevi", "#/world/italy/trevi/fountain~4"] }, { "name": "trevi-before", "moments": [] }],
+  "pictures": [
+    { "title": "The fountain", "before": "pics/trevi-fountain-before.jpg", "after": "pics/trevi-fountain-after.jpg", "caption": "The water is its own drawing: it fades in over the dry fountain and the falls keep running." },
+    { "title": "The valley", "before": "pics/trevi-valley-before.jpg", "after": "pics/trevi-valley-after.jpg", "caption": "The hills and the road lost their outline; the arches she drags keep theirs." }
+  ],
+  "links": [{ "label": "Play it from the spring", "hash": "#/world/italy/trevi/spring" }, { "label": "The fountain", "hash": "#/world/italy/trevi/fountain" }]
+}
