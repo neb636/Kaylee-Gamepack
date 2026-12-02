@@ -492,6 +492,8 @@ export function paintGlobe(g: CanvasRenderingContext2D, R: number, view: View, t
     g.ellipse(s.sx + s.r * 0.1, s.sy + s.r * 0.16, s.r * 0.82, s.r * 0.82 * (0.45 + 0.55 * s.z), 0, 0, full)
     g.fill()
   }
+  // Off the land's top, then out of the ball's clip.
+  g.restore()
   g.restore()
 
   // Clouds on the ball, each with its shadow on the world below.
