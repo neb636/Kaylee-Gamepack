@@ -67,7 +67,16 @@ screens, stickers and character references.
   Gino uses his Venice puppet and the tortoise has one of her own on the guests' rig (`puppets/Tortoise.tsx`).
   Cesare's sticker `assets/sticker-cesare.svg` is a still of his puppet. Its little pictures are drawn
   (`activities/colosseum/icons.tsx`), not emoji. The Colosseum has no generated picture left: keep it that way.
-  Italy's other four levels (Trevi, the olive grove, Venice, Etna) still use generated pictures.
+- **Italy's Snow on a Volcano (Etna) is drawn by hand too** (user feedback, 2026-12-01: redo it like the pizzeria and
+  remove the cheesy generated pictures). The ground, the sea and the sun are drawn in code (`activities/etna/Scenery.tsx`,
+  `Etna.tsx`), and the beach behind the granita stand in `Granita.tsx`. Everything standing on the trail is an SVG
+  picture (`assets/etna-*.svg`, listed in `activities/etna/art.ts`): the far volcano, the clouds, the trees, the
+  prickly pear, the lava rocks, the umbrella and the stand (two pictures, its back and its front, with the friends
+  between them) in the shelf's look with no outlines; the fruit, the snow drifts, the crab and the gull keep Italy's
+  brown ink line, like the cart and the scarf. Marina the seal and Pina the piglet are puppets on the guests' rig
+  (`puppets/Marina.tsx`, `Pina.tsx`), and Nino's sticker `assets/sticker-nino.svg` is a still of his puppet. Etna has
+  no generated picture left: keep it that way. Italy's other three levels (Trevi, the olive grove, Venice) still use
+  generated pictures.
 - **No CSS `filter` over a scene that things move on.** The 1889 story's sepia page is a second copy of the drawing
   with the tint worked into its colours, which fades out when the colours come in (`scenes/sepia.tsx`). A `sepia()`
   filter on the drawn street cost about eight frames a second (4x CPU slowdown) as soon as the Queen moved in front.
