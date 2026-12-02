@@ -291,7 +291,15 @@ export const WAYS: Way[] = [
 
 /** The sand slide at the end of the puppy's shortcut: a smooth pale chute down the dune to Ao Wong Duan's sand. Walk onto
  *  its top heading down and she sits and whooshes to the foot. */
-export const SLIDE = { top: { x: -174, z: 112 }, foot: { x: -161.5, z: 131.5 }, w: 1.6 }
+const slideTop = { x: -174, z: 112 }
+const slideFoot = { x: -161.5, z: 131.5 }
+const slideDx = slideFoot.x - slideTop.x
+const slideDz = slideFoot.z - slideTop.z
+const slideLength = Math.hypot(slideDx, slideDz)
+export const SLIDE = {
+  top: slideTop, foot: slideFoot, w: 1.6, length: slideLength,
+  dir: { x: slideDx / slideLength, z: slideDz / slideLength },
+}
 
 /** Open grass the forest keeps clear of (a beach bar's yard, the resort, the village by the pier): center and radius. */
 export const CLEARINGS: (XZ & { r: number })[] = [

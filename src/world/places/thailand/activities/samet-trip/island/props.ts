@@ -11,7 +11,7 @@ import { PAL } from '../../../../../engine3d/toon'
 import { longtail, SNORKEL_BOAT, speedboat, WOOD_BOAT } from './boats'
 import { groundAt } from './ground'
 import { at, bay, DECK, FRAMES, HUT, JETTY, PIER, PLACES, POKES, STOPS, UMBRELLAS, type Frame, type PokeKind, type StopId, type XZ } from './layout'
-import { bushGeo, glowMaterial, palmGeo, palmTop, rng, sametGeo, stick, type Blockers, type Ground } from './scenery'
+import { bushGeo, glowMaterial, palmFromTrunk, palmGeo, palmTrunk, rng, sametGeo, stick, type Blockers, type Ground } from './scenery'
 
 const ang = (f: { n: XZ }) => Math.atan2(f.n.x, f.n.z)
 
@@ -140,6 +140,7 @@ export interface PokeThing {
   /** Extra parts some things have: a palm's coconut spot, a crab, an umbrella's canopy, a chair's back. */
   part?: Group
   top?: Vector3
+  trunk?: Vector3[]
 }
 
 export interface Props {
@@ -149,7 +150,7 @@ export interface Props {
   /** A pink flag on its pole at each stop (hidden until earned). */
   flags: Record<StopId, Group>
   saikaew: SaiKaew
-  /** The night lights (fairy lights, lanterns): their glow follows the day. */
+  /** The shop lights' glow follows the day. */
   setLamps(k: number, t: number): void
   /** Na Dan pier, the resort deck and the snorkel jetty: walkable tops (height and the box), each with its steps or
    *  ramp at its land end (-n): `ramp` long and `rw` half wide (the whole end when it has no `rw`). */
@@ -165,12 +166,12 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
   const glowMat = glowMaterial(bag, '#FFE7A8')
   const pinkGlow = glowMaterial(bag, '#FF9AD0')
   const glowGeo = bag.add(new SphereGeometry(0.22, 8, 6))
-  const lamp = (g: Group | null, x: number, y: number, z: number, pink = false, r = 1) => {
+  const lamp = (x: number, y: number, z: number, pink: boolean) => {
     const m = new Mesh(glowGeo, pink ? pinkGlow : glowMat)
     m.position.set(x, y, z)
-    r *= 0.45
+    const r = 0.9 * 0.45
     m.scale.setScalar(r)
-    ;(g ?? root).add(m)
+    root.add(m)
     lamps.push({ m, base: r })
   }
   const add = (id: string, kind: PokeKind, g: Group, a: XZ, y: number, hh: number, extra?: Partial<PokeThing>) => {
@@ -199,9 +200,11 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       const f = facing(p.at)
       const lean = new Vector3(Math.sin(f), 0, Math.cos(f)).multiplyScalar(0.9)
       const H = 7 + R() * 1.5
-      g.add(solid(merge(palmGeo(R, new Vector3(0, -0.2, 0), H, lean)), bag, 2))
+      const trunk = palmTrunk(new Vector3(0, -0.2, 0), H, lean)
+      g.add(solid(merge(palmFromTrunk(R, trunk)), bag, 2))
       blockers.add(p.at.x, p.at.z, 0.38)
-      add(p.id, 'palm', g, p.at, y, H, { top: palmTop(new Vector3(p.at.x, y - 0.2, p.at.z), H, lean) })
+      const top = trunk[trunk.length - 1].clone().add(g.position)
+      add(p.id, 'palm', g, p.at, y, H, { top, trunk })
     } else if (p.kind === 'samet') {
       g.add(solid(merge(sametGeo(R, 0, 0, 0, 1.3)), bag, 2))
       blockers.add(p.at.x, p.at.z, 0.35)
@@ -319,15 +322,27 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       // stilts with a little roof and a red-and-yellow flag. A tap: the flag flaps and it rocks.
       const f = facing(p.at)
       g.rotation.y = f
+      const footAt = (x: number, z: number) => ground.heightAt(
+        p.at.x + Math.cos(f) * x + Math.sin(f) * z,
+        p.at.z - Math.sin(f) * x + Math.cos(f) * z,
+      ) - y - 0.12
       const parts: BufferGeometry[] = []
-      for (const [x, z] of [[-0.55, -0.55], [0.55, -0.55], [-0.55, 0.55], [0.55, 0.55]]) parts.push(P.cyl(0.07, 0.08, 2.2, '#FFFFFF', { at: [x, 1.1, z] }, 7))
+      for (const x of [-0.55, 0.55]) for (const z of [-0.55, 0.55]) {
+        const foot = footAt(x, z)
+        const top = z < 0 ? 3.4 : 2.2
+        parts.push(P.cyl(0.07, 0.08, top - foot, '#FFFFFF', { at: [x, (top + foot) / 2, z] }, 7))
+      }
       parts.push(P.rbox(1.4, 0.12, 1.4, 0.04, '#E8D3B0', { at: [0, 2.2, 0] }), P.rbox(1.2, 0.5, 0.12, 0.04, PAL.hotpink, { at: [0, 2.5, 0.62] }), P.rbox(1.0, 0.7, 0.12, 0.04, '#FFFFFF', { at: [0, 2.65, -0.55] }))
-      for (let k = 0; k < 4; k++) parts.push(P.box(0.5, 0.06, 0.08, '#FFFFFF', { at: [0, 0.4 + k * 0.45, 0.7], rot: [0, 0, 0] }))
-      parts.push(P.cone(1.15, 0.55, PAL.pink, { at: [0, 3.55, 0] }, 8), P.cyl(0.04, 0.04, 1.0, '#FFFFFF', { at: [0, 3.2, 0] }, 6), P.cyl(0.03, 0.03, 1.3, '#C9C2B8', { at: [0.62, 3.6, -0.62] }, 5))
+      for (const x of [-0.27, 0.27]) {
+        const foot = footAt(x, 0.68)
+        parts.push(P.box(0.08, 2.2 - foot, 0.1, '#FFFFFF', { at: [x, (2.2 + foot) / 2, 0.68] }))
+      }
+      for (let k = 0; k < 5; k++) parts.push(P.box(0.54, 0.07, 0.1, '#FFFFFF', { at: [0, 0.4 + k * 0.4, 0.68] }))
+      parts.push(P.cone(1.15, 0.55, PAL.pink, { at: [0, 3.55, 0] }, 8), P.cyl(0.03, 0.03, 1.3, '#C9C2B8', { at: [0.55, 3.6, -0.55] }, 5))
       g.add(solid(merge(parts), bag, 2))
       const flag = new Group()
       flag.add(solid(merge([P.box(0.5, 0.17, 0.02, '#E8403F', { at: [0.25, 0.08, 0] }), P.box(0.5, 0.17, 0.02, '#FFC83D', { at: [0.25, -0.09, 0] })]), bag, 2))
-      flag.position.set(0.62, 4.1, -0.62)
+      flag.position.set(0.55, 4.1, -0.55)
       g.add(flag)
       blockers.add(p.at.x, p.at.z, 0.9)
       add(p.id, 'lifeguard', g, p.at, y, 4.2, { part: flag })
@@ -391,7 +406,7 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
   }
   // The shops by Na Dan pier and a beach bar on every beach: little houses with pastel walls and tin or thatch roofs,
   // fairy lights along the front (they glow at night).
-  const shop = (p: XZ, face: number, wall: string, roof: string, w = 4, d = 3.2, lights = true) => {
+  const shop = (p: XZ, face: number, wall: string, roof: string, w = 4, d = 3.2) => {
     const y = yOf(p)
     const c = Math.cos(face)
     const s = Math.sin(face)
@@ -404,11 +419,12 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     // An awning over the front.
     place.push(P.box(w + 0.6, 0.06, 1.4, roof === '#E3C27F' ? '#F6E6B4' : '#FFD0E2', { at: L(0, 2.0, d / 2 + 0.6), rot: [0.18, face, 0], order: 'YXZ' }))
     blockers.add(p.x, p.z, Math.max(w, d) * 0.55)
-    if (lights) for (let k = 0; k < 7; k++) {
+    // Mount each bulb under the front lip at the same height as the awning's lower edge.
+    for (let k = 0; k < 7; k++) {
       const lx = -w / 2 - 0.2 + ((w + 0.4) * k) / 6
-      const at = L(lx, 1.95 - Math.sin((k / 6) * Math.PI) * 0.25, d / 2 + 1.25)
+      const at = L(lx, 1.83, d / 2 + 1.25)
       place.push(P.sphere(0.07, [PAL.hotpink, PAL.gold, PAL.mint, '#9FD5FF'][k % 4], { at }, 6))
-      lamp(null, at[0], at[1], at[2], k % 2 === 1, 0.9)
+      lamp(at[0], at[1], at[2], k % 2 === 1)
     }
   }
   {
@@ -424,16 +440,9 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     shop(a3, out, '#FFF4D6', '#8FD18A', 3.6)
   }
   shop(bay(-24, -13), 0.31, '#FFF1E0', '#E3C27F', 5, 3.4)
-  shop(at(FRAMES.phai, 6, -14), ang(FRAMES.phai), '#F2E9FF', '#E3C27F', 4.4)
+  shop(at(FRAMES.phai, 10.5, -14), ang(FRAMES.phai), '#F2E9FF', '#E3C27F', 4.4)
   shop(at(FRAMES.wongduan, 9, -14), ang(FRAMES.wongduan), '#E6FFF6', '#F0596B', 4.4)
   shop(at(FRAMES.prao, -10, -13.5), ang(FRAMES.prao), '#FFF6EA', '#E3C27F', 4.6)
-  // Lanterns on strings between the palms at Sai Kaew (where the fire show will be): pink paper globes.
-  for (let k = 0; k < 9; k++) {
-    const p = bay(-30 + k * 7, -10.5)
-    const y = yOf(p) + 3.1 + Math.sin(k * 1.7) * 0.2
-    place.push(P.sphere(0.22, k % 2 ? PAL.pink : '#FFFFFF', { at: [p.x, y, p.z] }, 8))
-    lamp(null, p.x, y, p.z, k % 2 === 1, 1.6)
-  }
 
   // ---- The resort deck above Ao Prao (resortDeck below).
   {
