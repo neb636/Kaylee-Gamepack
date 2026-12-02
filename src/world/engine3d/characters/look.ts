@@ -52,6 +52,9 @@ export interface Look {
    *  past the shoulders, parted in the middle, with lighter strands (Joy: hair.ts), or short thick hair that sticks up
    *  in spikes (Bird). */
   hairdo?: { style: 'long' | 'spiky'; color: string }
+  /** A unicorn built without its ears, hair cap, locks and tail: its own are put on afterwards (Dad's: places/thailand/
+   *  characters/dad.ts). Its horn and face stay. */
+  toyHair?: boolean
   /** A big smile showing the top teeth (Joy): it stretches when they talk. */
   smile?: 'teeth'
   /** A fox sculpted in more detail (every fox in the game: fox.ts): cupped pointed ears, a white snout, puffy pink cheeks, brows, brown paws and

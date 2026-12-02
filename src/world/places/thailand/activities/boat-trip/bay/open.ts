@@ -172,9 +172,8 @@ export class OpenWater implements BayPart {
     const nick = bay.rider('nick').char
     const R = 0.24 * nick.height
     this.shades = new Group()
-    this.shades.add(solid(merge([...[-1, 1].flatMap((s) => [P.rbox(0.24, 0.2, 0.04, 0.06, '#3A3350', { at: [s * 0.41 * R, 0, 0], rot: [0, s * 0.35, 0] }), P.box(0.05, 0.03, 0.03, PAL.hotpink, { at: [s * 0.56 * R, 0.07, -0.03] })]), P.box(0.1, 0.03, 0.03, PAL.hotpink, { at: [0, 0.05, 0.02] })]), bag, 1.5))
-    // (Over Dad's eyes: dad.ts puts them a little under the middle of his face.)
-    this.shades.position.set(0, R * 0.92 + 0.03 * R, R * 0.97)
+    this.shades.add(solid(merge([...[-1, 1].flatMap((s) => [P.rbox(0.19, 0.13, 0.04, 0.04, '#3A3350', { at: [s * 0.37 * R, 0, 0], rot: [0, s * 0.35, 0] }), P.box(0.05, 0.03, 0.03, PAL.hotpink, { at: [s * 0.48 * R, 0.05, -0.02] })]), P.box(0.1, 0.03, 0.03, PAL.hotpink, { at: [0, 0.03, 0.01] })]), bag, 1.5))
+    this.shades.position.set(0, R * 0.92 + 0.12 * R, R * 0.93)
     nick.rig.head.add(this.shades)
     const ji = bay.rider('ji').char
     // Mom says where her head is under her bun (rig.spots).

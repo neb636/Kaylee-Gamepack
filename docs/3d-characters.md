@@ -245,17 +245,16 @@ every pose, voice and wearable working untouched:
 - Check it like a model: the lab from the front, three-quarter, side and back, every pose, the lineup beside the
   family, then `node scripts/qa-mom.mjs --who=joy` for the real scenes.
 
-## Dad, built from the ground up in code (2026-12-02)
+## Dad: the code-built unicorn with his own ears and hair (2026-12-02)
 
-After many tries (resculpts of the code-built unicorn, a Tripo model), Dad was rebuilt from nothing in his own file,
-`places/thailand/characters/dad.ts`, without looking at the other toys' shapes. `familyRig('nick')` builds him.
+After many tries (resculpts of the code-built unicorn, a Tripo model), a whole new Dad was built from nothing in
+`places/thailand/characters/dad.ts`, without looking at the other toys' shapes. The user liked its ears and hair but
+not its face (the big blue eyes read as crazy), so **the game's Dad is the code-built unicorn (`LOOKS.nick`) wearing
+only the new ears, hair and the tail that goes with it** (`wearDadHair`, called by `familyRig('nick')`). The whole new
+Dad stays in the lab as `nick-new` (`#/world/characters/nick-new`), not in the game.
 
-- **The look is Kaylee's and Mom's, the method is code:** a few big smooth skins (`skin`, `ball`, `turned`, `tube` in
-  dad.ts) with colors blended into the vertices (the cream muzzle, the blush, the hooves), a 2 px ink line, and
-  nothing fiddly. He looks a little like the real Dad: short brown hair with a high hairline, light brows, blue eyes.
-- **The same sizes and pivots as the code-built toys** (head radius, neck, shoulders, tail root, `face`), so seats,
-  caps, mitts and poses made for the old Dad still fit. He also has `legL`/`legR` on hip pivots, so `Member` sits
-  him on his hips with his legs out, like Mom.
+- **`Look.toyHair`** builds a unicorn without its ears, hair cap, locks and tail, and stands its horn a little higher
+  (the new hair is thicker than the cap). `wearDadHair` then adds the ears, the hair and the tail.
 - **Hair made for the barber:** two smooth layers. A close crop that hugs his head always stays; the fuller hair over it
   is `Rig.hair`. The barber's strands (`Mane`) hide `Rig.hair` and grow in `LOOKS.nick.mane`'s browns, so cutting
   everything leaves a buzz cut. One row of the hair mesh runs along the hairline (`hairLayer`), which keeps its edge
@@ -264,9 +263,9 @@ After many tries (resculpts of the code-built unicorn, a Tripo model), Dad was r
 - **Caps:** a cap on his head tagged `userData.flattensHair` hides the fuller hair while it's on (`Member.update`), so
   hair doesn't poke through (the speedboat's and jet ski's caps). Things that sit on top of his hair (the rice straw,
   the mushroom) are placed above it instead.
-- **Shut eyes:** scenes and the blink squash `Rig.eyes`. His stacked eye colors would show as a blue stripe, so
-  below half open a dark curve takes over (the eye group's own `updateMatrix`).
-- **His horn** is `Rig.horn`, on its own pivot: the barber's snip boings it (no copy on top).
+- **Wind:** he has no `Rig.mane` (the wind would tip his short hair back like a lid); his tail still streams.
+- **The lab's `nick-new`** has more that the game's Dad doesn't: a painted muzzle and blush, blue eyes with shut-eye
+  curves, a fat horn on its own pivot (`Rig.horn`, which the barber would boing), shorts, legs on hip pivots.
 - **Check him** like a model: the lab (`#/world/characters/nick`, `?yaw=`, `?pose=sit`, `?lineup=kaylee,nick,ji`),
   then `node scripts/qa-mom.mjs --who=nick` for every scene.
 

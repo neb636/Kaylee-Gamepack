@@ -24,6 +24,9 @@ import { RIVAL_LOOKS } from '../activities/nan-trip/cup/rivals'
 import { LUNG } from '../activities/nan-trip/rice/farm'
 import { CAPTAIN, FIRE_DANCERS, JETSKI_MAN, PUPPY, TAXI_DRIVER } from '../activities/samet-trip/cast'
 import { FAMILY } from '../characters/family'
+import { buildDad } from '../characters/dad'
+import type { Bag } from '../../../engine3d/dispose'
+import type { Rig } from '../../../engine3d/characters/animal'
 import { POLES_LOOKS } from '../../poles/characters/looks'
 import { L as canadaLines } from '../../canada/lines'
 import canadaCast from '../../canada/cast.json'
@@ -79,6 +82,8 @@ export interface CastEntry {
   critter?: CritterId
   /** Hand-built by their own game (toys.ts): no look, no poses, their own moves. */
   toy?: ToyId
+  /** A toy built by its own code instead of from a look (the whole new Dad, characters/dad.ts). */
+  build?: (bag: Bag) => Rig
   /** Their cast.json speaker (none: they don't talk). */
   voice?: string
   /** Where their look is defined (for Dad and the next agent). */
@@ -99,6 +104,8 @@ const family: CastEntry[] = [
 
       : { id: m.id, name: m.name, who: m.who, group: 'family', kind: 'member', look: LOOKS[m.id], voice: m.id, src: 'characters/looks.ts', color: LOOKS[m.id].fur },
   ),
+  // The Dad built from the ground up (2026-12-02): not in the game, kept here to look at. The game's Dad wears his ears and hair.
+  { id: 'nick-new', name: 'Dad (new try)', who: 'The Dad built from the ground up: only in this lab', group: 'family', kind: 'member', look: LOOKS.nick, build: buildDad, voice: 'nick', src: 'characters/dad.ts', color: LOOKS.nick.fur, set: 'nick' },
 ]
 
 const toy = (id: string, name: string, who: string, group: CastGroup, src: string, color: string, voice?: string, set?: string): CastEntry => ({ id, name, who, group, kind: 'critter', toy: id as ToyId, voice, src, color, set })

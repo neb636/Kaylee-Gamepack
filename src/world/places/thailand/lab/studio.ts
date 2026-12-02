@@ -210,7 +210,7 @@ export class Studio implements World3D {
       const own = entry.group === 'family' ? FAMILY.find((m) => m.id === entry.id) : undefined
       char = own
         ? new Member({ ...own, spot: null }, bag, undefined, entry.voice)
-        : new Member({ id: entry.id, name: entry.name, who: entry.who, height: entry.look!.height, spot: null, pitch: 300 }, bag, entry.look, entry.voice)
+        : new Member({ id: entry.id, name: entry.name, who: entry.who, height: entry.look!.height, spot: null, pitch: 300 }, bag, entry.look, entry.voice, entry.build?.(bag))
       char.place(0, 0, 0, 0)
     } else if (entry.critter) critter = buildCritter(entry.critter, bag)
     const root = char?.root ?? critter!.root

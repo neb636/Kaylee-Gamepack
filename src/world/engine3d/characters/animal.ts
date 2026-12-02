@@ -580,17 +580,21 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       head.push(P.sphere(0.52 * R, look.light, { at: [0, headY - 0.36 * R, 0.6 * R], scale: [1.05, 0.66, 0.6] }))
       headPlain.push(...[-1, 1].map((s) => P.sphere(0.032 * R, INK, { at: [s * 0.16 * R, headY - 0.27 * R, 0.91 * R], scale: [1, 0.7, 0.6] })))
       mouth(mouthPoint(-0.47 * R, 0.86 * R))
-      for (const s of [-1, 1]) {
+      for (const s of look.toyHair ? [] : [-1, 1]) {
         head.push(P.cone(0.24 * R, 0.7 * R, look.fur, { at: [s * 0.62 * R, headY + 0.92 * R, 0.0 * R], rot: [-0.1, 0, -s * 0.42] }))
         headPlain.push(P.cone(0.13 * R, 0.44 * R, look.ear ?? look.light, { at: [s * 0.6 * R, headY + 0.87 * R, 0.1 * R], rot: [-0.1, 0, -s * 0.42] }))
       }
       // The horn (gold, with a spiral of rings), the hair cap, the forelock, locks down the back and sides.
-      head.push(P.cone(0.15 * R, 0.78 * R, '#FFC83D', { at: [0, headY + 1.12 * R, 0.25 * R], rot: [0.28, 0, 0] }))
-      headPlain.push(...[0, 1, 2].map((i) => P.torus(0.12 * R - i * 0.03 * R, 0.022 * R, '#E8A92A', { at: [0, headY + (0.86 + i * 0.17) * R, (0.18 + i * 0.05) * R], rot: [Math.PI / 2 + 0.28, 0, 0] })))
-      head.push(P.sphere(0.88 * R, m(0), { at: [0, headY + 0.42 * R, -0.12 * R], scale: [1.05, 0.62, 1.0] }))
-      head.push(P.sphere(0.32 * R, m(0), { at: [-0.32 * R, headY + 0.62 * R, 0.62 * R] }), P.sphere(0.27 * R, m(1), { at: [0.02 * R, headY + 0.72 * R, 0.6 * R] }))
-      const back = look.hair === 'short' ? 2 : look.hair === 'long' ? 5 : 3
-      const sides = look.hair === 'short' ? 0 : look.hair === 'long' ? 5 : 2
+      // (Hair put on afterwards is thicker than the cap: the horn stands a little higher, so as much of it shows.)
+      const up = look.toyHair ? 0.16 * R : 0
+      head.push(P.cone(0.15 * R, 0.78 * R, '#FFC83D', { at: [0, headY + 1.12 * R + up, 0.25 * R + up * 0.28], rot: [0.28, 0, 0] }))
+      headPlain.push(...[0, 1, 2].map((i) => P.torus(0.12 * R - i * 0.03 * R, 0.022 * R, '#E8A92A', { at: [0, headY + (0.86 + i * 0.17) * R + up, (0.18 + i * 0.05) * R + up * 0.28], rot: [Math.PI / 2 + 0.28, 0, 0] })))
+      if (!look.toyHair) {
+        head.push(P.sphere(0.88 * R, m(0), { at: [0, headY + 0.42 * R, -0.12 * R], scale: [1.05, 0.62, 1.0] }))
+        head.push(P.sphere(0.32 * R, m(0), { at: [-0.32 * R, headY + 0.62 * R, 0.62 * R] }), P.sphere(0.27 * R, m(1), { at: [0.02 * R, headY + 0.72 * R, 0.6 * R] }))
+      }
+      const back = look.toyHair ? 0 : look.hair === 'short' ? 2 : look.hair === 'long' ? 5 : 3
+      const sides = look.toyHair || look.hair === 'short' ? 0 : look.hair === 'long' ? 5 : 2
       for (let i = 0; i < back; i++) locks.push(P.sphere((0.42 - i * 0.03) * R, m(i + 1), { at: [0.05 * R * (i % 2), headY + (0.15 - i * 0.36) * R, -0.82 * R + i * 0.04 * R] }))
       // Locks down the sides, framing the face (to the shoulders, or down past them for long hair).
       for (const s of [-1, 1]) for (let i = 0; i < sides; i++) locks.push(P.sphere((0.34 - i * 0.02) * R, m(i + (s < 0 ? 2 : 3)), { at: [s * (0.86 + i * 0.03) * R, headY + (0.05 - i * 0.34) * R, (-0.2 - i * 0.04) * R] }))
@@ -601,7 +605,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         [0.11, -0.31, 0.068],
         [0.06, -0.27, 0.058],
       ]
-      chain.forEach(([y, z, r], i) => tail.push(P.sphere(r * H, m(i), { at: [0, y * H, z * H] })))
+      if (!look.toyHair) chain.forEach(([y, z, r], i) => tail.push(P.sphere(r * H, m(i), { at: [0, y * H, z * H] })))
       break
     }
     case 'panda': {

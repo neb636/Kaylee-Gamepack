@@ -1,16 +1,14 @@
-// Dad: a mint unicorn in a yellow polo and blue shorts, built from the ground up (2026-12-02) in the soft vinyl-toy
-// look of the game's Kaylee and Mom: a few big smooth shapes, colors that blend into each other on the surface (the
-// cream muzzle and the blush are painted into the head, not stuck on), a thin ink line, and nothing fiddly.
+// Dad's ears, hair and tail, and a whole new Dad that isn't in the game.
 //
-// He looks a little like the real Dad: short brown hair with a high hairline, light brows, blue eyes, a gentle smile.
+// A new Dad was built here from the ground up (2026-12-02) in the soft vinyl-toy look of the game's Kaylee and Mom: a
+// few big smooth shapes, colors that blend into each other on the surface, a thin ink line, nothing fiddly. The user
+// liked its ears and hair but not its face, so the game's Dad is the code-built unicorn (animal.ts, LOOKS.nick)
+// wearing this file's ears, hair and tail (`wearDadHair`). The whole new Dad (`buildDad`) is only in the character
+// lab, as `nick-new`.
 //
-// He stands on the same pivots and sizes as the code-built toys (animal.ts: a root at the feet, `body`, a `head` pivot at
-// the neck, an arm pivot at each shoulder, eyes that squash to blink, a mouth that talks), so every scene, seat, hat and
-// pose that was made for the old Dad still fits.
-//
-// His hair is two pieces, for the barber (mall-trip/games/barber): a close crop that hugs his head and always stays,
+// The hair is two pieces, for the barber (mall-trip/games/barber): a close crop that hugs his head and always stays,
 // and the fuller hair over it (`Rig.hair`), which gives way to the barber's strands. Cut every strand off and he has
-// a buzz cut, not a bald green head. His horn is on its own pivot (`Rig.horn`): the barber's snip boings it.
+// a buzz cut, not a bald green head.
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Group, Mesh, Vector3 } from 'three'
 import { clamp, smoothstep } from '../../../../sdk'
 import type { Bag } from '../../../engine3d/dispose'
@@ -143,7 +141,9 @@ function tube(path: Vector3[], radius: (t: number) => number, paint: (t: number)
 
 /** His head is a ball with fuller cheeks and a slightly flatter chin: where the direction `u` of a unit ball lands
  *  (head-local), `grow` times as far from the head's middle. */
-function headAt(u: Vector3, grow = 1): Vector3 {
+function headAt(u: Vector3, grow = 1, round = false): Vector3 {
+  // (The code-built Dad's head is a plain ball: his hair and ears fit that too.)
+  if (round) return new Vector3(u.x * R * grow, HEAD_Y + u.y * R * grow, u.z * R * grow)
   const wide = 1 + 0.1 * smoothstep(0.35, -0.45, u.y)
   const flat = 1 - 0.06 * smoothstep(0.1, -0.6, u.y)
   return new Vector3(u.x * R * wide * grow, HEAD_Y + u.y * R * flat * grow, u.z * R * 0.98 * grow)
@@ -182,7 +182,7 @@ const dip = (a: number) => 0.5 + 0.5 * Math.cos(a * 5 + 0.6)
 /** A layer of hair over his head: `thick` head radii deep at each direction (`a` round his head, `k` 0 at the crown
  *  .. 1 at the hairline), with a rounded lip at the hairline. One row of the mesh runs along the hairline, so its
  *  edge is a clean line. `locks`: the fringe ends in a few big soft locks (how far they hang, on a unit ball). */
-function hairLayer(thick: (u: Vector3, a: number, k: number) => number, locks: number, paint: (u: Vector3, a: number, k: number) => Color) {
+function hairLayer(thick: (u: Vector3, a: number, k: number) => number, locks: number, paint: (u: Vector3, a: number, k: number) => Color, round = false) {
   const ROUND = 96
   const ROWS = 56
   /** The last rows tuck in under the hair's edge and close inside his head. */
@@ -203,7 +203,7 @@ function hairLayer(thick: (u: Vector3, a: number, k: number) => number, locks: n
       // Full depth, with a rounded lip at the edge (it takes the ink line); then in under it.
       const rim = Math.sqrt(1 - clamp((k - 0.93) / 0.07) ** 2)
       const grow = i <= ROWS ? 1.004 + thick(u, a, k) * rim : 1 - 0.12 * (i - ROWS) / TUCK
-      const p = headAt(u, grow)
+      const p = headAt(u, grow, round)
       ring.push(i === ROWS + TUCK ? new Vector3(0, 0.5 * R, 0) : p.setY(p.y - HEAD_Y))
       row.push({ u, a, k })
     }
@@ -213,12 +213,87 @@ function hairLayer(thick: (u: Vector3, a: number, k: number) => number, locks: n
   return skin(rings, (i, j) => paint(info[i][j].u, info[i][j].a, info[i][j].k))
 }
 
-// ---------------------------------------------------------------- Dad
+// ---------------------------------------------------------------- his ears and hair (both Dads wear them)
+
+/** Ears like Kaylee's and Mom's: a rounded leaf, pink inside, standing out of his hair (head-local). */
+function earParts() {
+  const fur = col(C.fur)
+  const earIn = col(C.earIn)
+  return [-1, 1].map((s) =>
+    ball(
+      28,
+      (u) => {
+        const taper = 1 - 0.36 * smoothstep(-0.4, 1, u.y)
+        return new Vector3(u.x * 0.3 * R * taper, u.y * 0.4 * R, u.z * 0.1 * R * (0.6 + 0.4 * taper))
+      },
+      (u) => fur.clone().lerp(earIn, u.z > 0 ? smoothstep(1, 0.72, Math.hypot(u.x / 0.62, (u.y + 0.12) / 0.74)) : 0),
+      { at: [s * 0.7 * R, HEAD_Y + 0.84 * R, -0.04 * R], rot: [-0.08, s * 0.3, -s * 0.55] },
+    ),
+  )
+}
+
+/** His hair: the close crop that stays, and the fuller hair over it (each a group to put on the head pivot). `round`:
+ *  for a head that is a plain ball. */
+function hairPieces(bag: Bag, px: number, round = false) {
+  const [hairDark, hairMid, hairLight] = DAD_HAIR.map(col)
+  const crop = solid(hairLayer(() => 0.02, 0.02, () => hairDark.clone(), round), bag, px)
+  crop.position.y = HEAD_Y
+  const quiff = new Vector3(0.14, 0.7, 0.7).normalize()
+  /** Shallow grooves between a few big locks: at the fringe, fading out toward the crown and round the back. */
+  const groove = (a: number, k: number) => Math.pow(dip(a), 6) * smoothstep(0.25, 0.75, k) * smoothstep(2.2, 1.1, Math.abs(a))
+  const full = hairLayer(
+    // Short and tight at the sides and back, fuller on top, fullest over the forehead (a short quiff).
+    (u, a, k) => (0.06 + 0.06 * smoothstep(0, 0.75, u.y) + 0.08 * Math.exp(-u.distanceToSquared(quiff) / 0.28)) * (1 - 0.32 * groove(a, k)),
+    0.07,
+    (u, a, k) => {
+      const c = hairMid.clone().lerp(hairLight, 0.7 * Math.exp(-u.distanceToSquared(quiff) / 0.5))
+      c.lerp(hairDark, 0.5 * smoothstep(0.3, -0.3, u.y))
+      return c.lerp(hairDark, 0.3 * groove(a, k))
+    },
+    round,
+  )
+  const hair = solid(full, bag, px)
+  // Its ink is drawn a little nearer the camera, so the fringe keeps its line where it lies on his forehead.
+  hair.traverse((o) => {
+    if (o instanceof Mesh && o.userData.hull !== undefined) {
+      o.material = outlineMaterial(px, undefined, HAIR_INK_BIAS)
+      o.userData.hullBias = HAIR_INK_BIAS
+    }
+  })
+  hair.position.y = HEAD_Y
+  return { crop, hair }
+}
+
+/** His tail: his hair's brown, hanging down with a curl at the end, on its pivot at the tail's root (body-local). */
+function tailPiece(bag: Bag, px: number) {
+  const hairMid = col(DAD_HAIR[1])
+  const hairLight = col(DAD_HAIR[2])
+  const path = [[0, 0.01, 0.03], [0, 0, -0.05], [0, -0.045, -0.1], [0, -0.105, -0.105], [0.008, -0.15, -0.13], [0.035, -0.165, -0.16], [0.06, -0.143, -0.155], [0.056, -0.12, -0.14]].map(([x, y, z]) => new Vector3(x * H, y * H, z * H))
+  const geo = tube(path, (t) => H * (0.011 + 0.032 * Math.sin(clamp(t * 1.25) * Math.PI) ** 0.8) * Math.min(1, t * 12, (1 - t) * 9), (t) => hairMid.clone().lerp(hairLight, smoothstep(0.5, 1, t)))
+  const tail = new Group()
+  tail.position.set(0, 0.29 * H, -0.15 * H)
+  tail.add(solid(geo, bag, px))
+  return tail
+}
+
+/** The code-built Dad (animal.ts, `LOOKS.nick` with `toyHair`: built without ears, hair cap, locks or tail) gets these ears,
+ *  this hair and the tail that goes with it. The game's Dad since 2026-12-02: the user liked the new ears and hair but not the new face. */
+export function wearDadHair(rig: Rig, bag: Bag) {
+  const px = 3
+  const { crop, hair } = hairPieces(bag, px, true)
+  rig.head.add(solid(merge(earParts()), bag, px), crop, hair)
+  rig.hair = hair
+  rig.hairColors = DAD_HAIR
+  rig.tail = tailPiece(bag, px)
+  rig.body.add(rig.tail)
+}
+
+// ---------------------------------------------------------------- the whole new Dad (the lab's `nick-new`)
 
 export function buildDad(bag: Bag): Rig {
   const fur = col(C.fur)
   const hoof = col(C.hoof)
-  const [hairDark, hairMid, hairLight] = DAD_HAIR.map(col)
+  const hairMid = col(DAD_HAIR[1])
 
   // ---- Head: mint, with a cream muzzle and pink cheeks painted in ----
   const cheeks = [-1, 1].map((s) => new Vector3(s * 0.66, -0.3, 0.69).normalize())
@@ -234,19 +309,7 @@ export function buildDad(bag: Bag): Rig {
       return c
     },
   )
-  // Ears like Kaylee's and Mom's: a rounded leaf, pink inside, standing out of his hair.
-  const earIn = col(C.earIn)
-  const ears = [-1, 1].map((s) =>
-    ball(
-      28,
-      (u) => {
-        const taper = 1 - 0.36 * smoothstep(-0.4, 1, u.y)
-        return new Vector3(u.x * 0.3 * R * taper, u.y * 0.4 * R, u.z * 0.1 * R * (0.6 + 0.4 * taper))
-      },
-      (u) => fur.clone().lerp(earIn, u.z > 0 ? smoothstep(1, 0.72, Math.hypot(u.x / 0.62, (u.y + 0.12) / 0.74)) : 0),
-      { at: [s * 0.7 * R, HEAD_Y + 0.84 * R, -0.04 * R], rot: [-0.08, s * 0.3, -s * 0.55] },
-    ),
-  )
+  const ears = earParts()
   // A small pink nose on the muzzle.
   const noseAt = onFace(0, -0.2, 0.015)
   const nose = ball(
@@ -320,30 +383,7 @@ export function buildDad(bag: Bag): Rig {
   horn.rotation.x = 0.28
 
   // ---- Hair: the close crop that stays, and the fuller hair over it ----
-  const crop = solid(hairLayer(() => 0.02, 0.02, () => hairDark.clone()), bag, PX)
-  crop.position.y = HEAD_Y
-  const quiff = new Vector3(0.14, 0.7, 0.7).normalize()
-  /** Shallow grooves between a few big locks: at the fringe, fading out toward the crown and round the back. */
-  const groove = (a: number, k: number) => Math.pow(dip(a), 6) * smoothstep(0.25, 0.75, k) * smoothstep(2.2, 1.1, Math.abs(a))
-  const full = hairLayer(
-    // Short and tight at the sides and back, fuller on top, fullest over the forehead (a short quiff).
-    (u, a, k) => (0.06 + 0.06 * smoothstep(0, 0.75, u.y) + 0.08 * Math.exp(-u.distanceToSquared(quiff) / 0.28)) * (1 - 0.32 * groove(a, k)),
-    0.07,
-    (u, a, k) => {
-      const c = hairMid.clone().lerp(hairLight, 0.7 * Math.exp(-u.distanceToSquared(quiff) / 0.5))
-      c.lerp(hairDark, 0.5 * smoothstep(0.3, -0.3, u.y))
-      return c.lerp(hairDark, 0.3 * groove(a, k))
-    },
-  )
-  const hair = solid(full, bag, PX)
-  // Its ink is drawn a little nearer the camera, so the fringe keeps its line where it lies on his forehead.
-  hair.traverse((o) => {
-    if (o instanceof Mesh && o.userData.hull !== undefined) {
-      o.material = outlineMaterial(PX, undefined, HAIR_INK_BIAS)
-      o.userData.hullBias = HAIR_INK_BIAS
-    }
-  })
-  hair.position.y = HEAD_Y
+  const { crop, hair } = hairPieces(bag, PX)
 
   // ---- Body: a yellow polo over blue shorts, short legs, lavender hooves ----
   const h = (pts: [number, number][]): [number, number][] => pts.map(([r, y]) => [r * H, y * H])
@@ -375,9 +415,6 @@ export function buildDad(bag: Bag): Rig {
   }
 
   // ---- Tail: his hair's brown, hanging down with a curl at the end ----
-  const TAIL: V3 = [0, 0.29 * H, -0.15 * H]
-  const tailPath = [[0, 0.01, 0.03], [0, 0, -0.05], [0, -0.045, -0.1], [0, -0.105, -0.105], [0.008, -0.15, -0.13], [0.035, -0.165, -0.16], [0.06, -0.143, -0.155], [0.056, -0.12, -0.14]].map(([x, y, z]) => new Vector3(x * H, y * H, z * H))
-  const tailGeo = tube(tailPath, (t) => H * (0.011 + 0.032 * Math.sin(clamp(t * 1.25) * Math.PI) ** 0.8) * Math.min(1, t * 12, (1 - t) * 9), (t) => hairMid.clone().lerp(hairLight, smoothstep(0.5, 1, t)))
 
   // ---- The rig ----
   const root = new Group()
@@ -396,9 +433,7 @@ export function buildDad(bag: Bag): Rig {
   legR.position.set(...HIP)
   legL.add(solid(merge(leg()), bag, PX))
   legR.add(solid(merge(leg()), bag, PX))
-  const tail = new Group()
-  tail.position.set(...TAIL)
-  tail.add(solid(tailGeo, bag, PX))
+  const tail = tailPiece(bag, PX)
   root.add(blobShadow(0.2 * H * 1.3, bag), body)
   body.add(solidMix(torso, buttons, bag, PX), headPivot, armL, armR, legL, legR, tail)
 
