@@ -85,7 +85,15 @@ screens, stickers and character references.
   bowls, the bruschetta; `assets/tambourine.svg`, which the opera and the hub show too), like the olives, the basket
   and the net. Spina's sticker `assets/sticker-spina.svg` is a still of her puppet. Its little pictures (the suns on
   the bowls, the sparkles, the star on the stamp button) are drawn, not emoji. The olive grove has no generated
-  picture left: keep it that way. Italy's other two levels (Trevi, Venice) still use generated pictures.
+  picture left: keep it that way.
+- **Italy's Trevi Fountain is drawn by hand too, and it is a new game** (user feedback, 2026-12-02: a redraw of the
+  old level was still lame and looked bad, so it was rebuilt). Its four scenes are drawn in code for the screen they
+  are on (`activities/trevi/scenes/`: the hill, the valley and Rome; `FountainScene.tsx`: the fountain, which also
+  backs the level's story), in the shelf's look with no outlines, laid out from the same numbers the game uses
+  (`geo.ts`), so the water always meets what is drawn. The sheep, the duck, the frogs and the coins keep Italy's brown
+  ink line (`scenes/critters.tsx`); Cesare and Gino are their own puppets. Ripples and pops are transforms, never
+  animated SVG sizes (WebKit logs an error for those). Trevi has no generated picture left: keep it that way. Only
+  Venice still uses generated pictures.
 - **No CSS `filter` over a scene that things move on.** The 1889 story's sepia page is a second copy of the drawing
   with the tint worked into its colours, which fades out when the colours come in (`scenes/sepia.tsx`). A `sepia()`
   filter on the drawn street cost about eight frames a second (4x CPU slowdown) as soon as the Queen moved in front.

@@ -200,39 +200,37 @@ export const L = {
     // Story: the fountain has no water.
     dry: lupa('Oh no! It\'s dry!'),
     where: lupa('Where did the water go?'),
-    // 1. Find the spring on the hill.
-    listen: onDevice('Tap the hill and listen!', 'Click the hill and listen!'),
+    // 1. The hill: knock the rock off the spring, then lead the water down.
     hear: lupa('Shh! I hear water!'),
-    louder: lupa('It\'s getting louder!'),
     tapRocks: onDevice('Tap the rocks!', 'Click the rocks!'),
     found: lupa('Acqua! You found water!'),
+    grab: onDevice('Put your finger on the water drop and pull!', 'Click and hold the water drop, then pull!'),
+    downhill: 'Water only flows downhill!',
     girl1: 'Long ago, a girl helped the Romans find water.',
     girl2: `Today, that girl is YOU!`,
-    // 2. Build the aqueduct (a water bridge) over the valley.
+    // 2. The valley: lead the water across and the arches rise under it.
     bridge: 'Build a water bridge to Rome!',
-    drag: 'Drag the arch that fits each gap!',
+    across: 'Pull the water across to Rome!',
     fits: [lupa('It fits!'), lupa('Perfetto!'), lupa(`Brava!`)],
-    downhill: 'Water only flows downhill!',
-    glowing: 'Try the glowing arch!',
-    pickArch: onDevice('Now tap an arch!', 'Now click an arch!'),
-    round2: 'Now all the way to Rome! Look closely!',
-    aqueduct: 'The Romans called a water bridge an aqueduct!',
-    // 3. Water on!
-    waterOn: onDevice('Tap the spring to turn on the water!', 'Click the spring to turn on the water!'),
-    follow: onDevice('Follow the water with your finger!', 'Click and drag along the water!'),
+    letGo: 'Let go! Make a waterfall!',
+    wheee: lupa('A waterfall! Wheee!'),
     toRome: lupa('The water is going to Rome!'),
+    aqueduct: 'The Romans called a water bridge an aqueduct!',
+    // 3. Rome: water for the friends, then the fountain's pipe.
+    thirsty: 'Rome is thirsty! Bring everyone water!',
+    tub: cesare('Ahh! A bath fit for an emperor!'),
+    bath: gino('Splish, splash! Grazie!'),
     // 4. The fountain fills up.
     full: lupa('Bellissima! The fountain is full!'),
     romans: 'The Romans built this water bridge!',
     longAgo: 'That was 2,000 years ago!',
     still: 'And it still fills the fountain today!',
-    // 5. Toss a coin.
-    flick: onDevice('Flick the coin up into the fountain!', 'Drag the coin up fast into the fountain!'),
-    flickHint: onDevice('Swipe up on the coin!', 'Drag the coin up!'),
+    // 5. Toss coins.
+    coins: 'Toss a coin in the fountain!',
     one: 'One!',
-    oneMore: 'One more coin!',
     two: 'Two!',
     comeBack: `Now you will come back to Rome one day!`,
+    tickles: lupa('Hee hee! That tickles!'),
     lupaTurn: lupa('My turn!'),
     wish: lupa('I wish I could sing!'),
     star: 'A wishing star!',
