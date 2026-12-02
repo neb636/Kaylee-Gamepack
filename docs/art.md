@@ -75,8 +75,17 @@ screens, stickers and character references.
   between them) in the shelf's look with no outlines; the fruit, the snow drifts, the crab and the gull keep Italy's
   brown ink line, like the cart and the scarf. Marina the seal and Pina the piglet are puppets on the guests' rig
   (`puppets/Marina.tsx`, `Pina.tsx`), and Nino's sticker `assets/sticker-nino.svg` is a still of his puppet. Etna has
-  no generated picture left: keep it that way. Italy's other three levels (Trevi, the olive grove, Venice) still use
-  generated pictures.
+  no generated picture left: keep it that way.
+- **Italy's Olive Grove is drawn by hand too** (user feedback, 2026-12-02: do the same for the olives). Its two
+  backdrops are drawn in code for the scene's picture box (`activities/olives/scenes.tsx`: the grove in Puglia with
+  its red soil, trulli and dry stone wall, which also backs Spina's story, and the inside of the mill), and so is the
+  old olive tree (`tree.tsx`), all in the shelf's look with no outlines. The tree is built from its three combing
+  paths (`BRANCHES`), so the rake always runs along the wood: move a bough by changing its path, not the drawing.
+  What she plays with keeps Italy's brown ink line (`props.tsx`: the rake, the mill's tub and millstone, the jug, the
+  bowls, the bruschetta; `assets/tambourine.svg`, which the opera and the hub show too), like the olives, the basket
+  and the net. Spina's sticker `assets/sticker-spina.svg` is a still of her puppet. Its little pictures (the suns on
+  the bowls, the sparkles, the star on the stamp button) are drawn, not emoji. The olive grove has no generated
+  picture left: keep it that way. Italy's other two levels (Trevi, Venice) still use generated pictures.
 - **No CSS `filter` over a scene that things move on.** The 1889 story's sepia page is a second copy of the drawing
   with the tint worked into its colours, which fades out when the colours come in (`scenes/sepia.tsx`). A `sepia()`
   filter on the drawn street cost about eight frames a second (4x CPU slowdown) as soon as the Queen moved in front.

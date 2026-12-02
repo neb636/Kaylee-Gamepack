@@ -7,6 +7,9 @@ generated.
 **Snow on a Volcano (Etna) is drawn by hand as well** (2026-12-01): its scenery is SVG in the same flat look
 (`assets/etna-*.svg`, `activities/etna/Scenery.tsx`), and what she plays with, the critters and the friends keep the
 ink line below. New art for Etna is drawn the same way, never generated.
+**The Olive Grove is drawn by hand as well** (2026-12-02): its backdrops and the old tree are drawn in code in the
+same flat look (`activities/olives/scenes.tsx`, `tree.tsx`), and what she plays with keeps the ink line below
+(`activities/olives/props.tsx`). New art for the olive grove is drawn the same way, never generated.
 The rest of this page is for Italy's other levels, which still use generated pictures.
 
 Italy uses the same **kawaii sticker look** as China (see `src/world/places/china/STYLE.md`), so the puppets drawn in

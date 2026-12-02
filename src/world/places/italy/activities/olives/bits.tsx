@@ -1,5 +1,5 @@
-// Shared pieces of the Olive Grove: the scene box (one side-on camera, anchored to the background art), olives drawn in
-// SVG, the wicker basket that fills up, the tap-to-hear sun, and a little wooden table. Everything is seen straight on
+// Shared pieces of the Olive Grove: the scene box (one side-on camera, anchored to its hand-drawn backdrop, scenes.tsx),
+// olives drawn in SVG, the wicker basket that fills up, the tap-to-hear sun, and a little wooden table. Everything is seen straight on
 // from the side, like a theater stage: things stand on a ground line with their bottoms touching it.
 import { motion } from 'motion/react'
 import { useRef, type CSSProperties, type ReactNode } from 'react'
@@ -7,6 +7,8 @@ import { PlayArea, useElementSize, useLandscape, type Line } from '../../../../.
 import { PromptBubble } from '../../../../kit/Stage'
 import { INK } from '../../puppets/ink'
 import { WordCard, type WordId } from '../../WordCard'
+import { Spark } from './props'
+import { BACKDROP_FILL, BackdropArt, type Backdrop } from './scenes'
 
 export type OliveColor = 'green' | 'purple' | 'black'
 export const OLIVE: Record<OliveColor, { fill: string; shade: string; shine: string }> = {
@@ -45,7 +47,7 @@ export function OliveG({ color, x, y, s = 1, rot = 0 }: { color: OliveColor; x: 
 /** A box with the background's aspect ratio that covers the screen like `background-size: cover`, so children placed in
  *  % of the picture land on the same spot at every size. It's a size container: `cqw`/`cqh` are % of the picture.
  *  On very wide screens (phones sideways) it keeps the ground and crops the sky. */
-export function Scene({ bg, bgTall, children, prompt, word, style }: { bg: string; bgTall: string; children?: ReactNode; prompt?: Line | null; word?: WordId | null; style?: CSSProperties }) {
+export function Scene({ bg, children, prompt, word, style }: { bg: Backdrop; children?: ReactNode; prompt?: Line | null; word?: WordId | null; style?: CSSProperties }) {
   const landscape = useLandscape()
   const ref = useRef<HTMLDivElement>(null)
   const { width: w, height: h } = useElementSize(ref)
@@ -53,11 +55,11 @@ export function Scene({ bg, bgTall, children, prompt, word, style }: { bg: strin
   const bw = Math.max(w, h * ratio)
   const bh = bw / ratio
   const anchor = w / Math.max(h, 1) > 1.7 ? 1 : 0.5
-  const img = landscape ? bg : bgTall
   return (
-    <div ref={ref} style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#8CCBEA', ...style }}>
+    <div ref={ref} style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: BACKDROP_FILL[bg], ...style }}>
       {w > 0 && (
-        <PlayArea style={{ position: 'absolute', left: (w - bw) / 2, top: (h - bh) * anchor, width: bw, height: bh, background: `url(${img}) center / 100% 100%`, containerType: 'size' }}>
+        <PlayArea style={{ position: 'absolute', left: (w - bw) / 2, top: (h - bh) * anchor, width: bw, height: bh, containerType: 'size' }}>
+          <BackdropArt kind={bg} tall={!landscape} />
           {children}
         </PlayArea>
       )}
@@ -120,7 +122,7 @@ export function Basket({ fill, glow }: { fill: number; glow?: boolean }) {
   )
 }
 
-/** The sun painted in the corner of the grove picture becomes a button: it hums, and tapping it plays `onTap`. */
+/** The sun drawn in the corner of the grove (scenes.tsx) becomes a button: it hums, and tapping it plays `onTap`. */
 export function SunButton({ x, y, size, onTap, glow }: { x: number; y: number; size: string; onTap: () => void; glow?: boolean }) {
   return (
     <motion.button
@@ -158,12 +160,17 @@ export function Twinkles({ n = 6, style }: { n?: number; style?: CSSProperties }
             initial={{ x: 0, y: 0, scale: 0, opacity: 1 }}
             animate={{ x: Math.cos(a) * 70, y: Math.sin(a) * 70, scale: [0, 1.3, 0.6], opacity: [1, 1, 0] }}
             transition={{ duration: 0.9, ease: 'easeOut' }}
-            style={{ position: 'absolute', left: 0, top: 0, fontSize: 28, translate: '-50% -50%' }}
+            style={{ position: 'absolute', left: 0, top: 0, translate: '-50% -50%' }}
           >
-            ✨
+            <Spark size={30} />
           </motion.span>
         )
       })}
     </div>
   )
+}
+
+/** The grove with nobody in it: Spina's story stands on its soil (StoryBeat's `scene`). */
+export function GroveBackdrop() {
+  return <Scene bg="grove" />
 }

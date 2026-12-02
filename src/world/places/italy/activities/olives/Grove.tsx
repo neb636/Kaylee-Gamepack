@@ -6,23 +6,16 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { burst, say, spendHint, SparklePuppet, sounds, useAlive, useLandscape, wait, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { sfx } from '../../../../kit/sfx'
-import { art } from '../../art'
 import { L } from '../../lines'
 import { INK } from '../../puppets/ink'
 import { Spina } from '../../puppets/Spina'
 import { Basket, OliveSvg, Scene, Stand, SunButton, type OliveColor } from './bits'
+import { Rake } from './props'
+import { BRANCHES, OliveTree, TREE_H, TREE_W, type Pt } from './tree'
 
 const O = L.olives
-type Pt = [number, number]
 
-// The tree sprite is 1000 x 843. Each branch runs from the trunk outward (measured on the art, in sprite px).
-const TREE_W = 1000
-const TREE_H = 843
-const BRANCHES: Pt[][] = [
-  [[430, 510], [340, 466], [262, 440], [190, 413], [132, 372], [84, 322]],
-  [[592, 350], [566, 262], [516, 200], [452, 156], [382, 122]],
-  [[598, 476], [680, 449], [760, 431], [830, 398], [880, 356], [918, 300]],
-]
+// The tree's box is 1000 x 843 and its boughs are drawn along BRANCHES (tree.tsx), trunk outward.
 const COLORS: OliveColor[] = ['green', 'green', 'purple', 'green', 'black', 'green', 'green', 'purple']
 const PER_BRANCH = [7, 6, 7]
 /** Olives on branch 0 and 2 that bonk Spina instead of landing in the net (by index along the branch). */
@@ -353,7 +346,7 @@ export function Grove({ onBranch, onDone }: { onBranch: (n: number) => void; onD
   const ang = (Math.atan2(ey - py, ex - px) * 180) / Math.PI
 
   return (
-    <Scene bg={art.bgOliveGrove} bgTall={art.bgOliveGroveTall} prompt={prompt}>
+    <Scene bg="grove" prompt={prompt}>
       <SunButton x={lay.sun.x} y={lay.sun.y} size={lay.sun.d} glow={sunGlow} onTap={() => {
         sounds.sparkle()
         void say(O.sun)
@@ -361,7 +354,9 @@ export function Grove({ onBranch, onDone }: { onBranch: (n: number) => void; onD
 
       {/* The old olive tree, with its olives, the dotted arrow and the rake. */}
       <div ref={treeEl} style={{ position: 'absolute', left: `${tl}%`, top: `${tt}%`, width: `${tw}%`, height: `${lay.tree.h}%`, zIndex: 2 }}>
-        <motion.img src={art.oliveTree} alt="" draggable={false} animate={{ rotate: [0, 0.6, 0, -0.4, 0] }} transition={{ repeat: Infinity, duration: 6, ease: 'easeInOut' }} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', transformOrigin: '50% 100%', pointerEvents: 'none' }} />
+        <motion.div animate={{ rotate: [0, 0.6, 0, -0.4, 0] }} transition={{ repeat: Infinity, duration: 6, ease: 'easeInOut' }} style={{ position: 'absolute', inset: 0, transformOrigin: '50% 100%', pointerEvents: 'none', willChange: 'transform' }}>
+          <OliveTree />
+        </motion.div>
         <svg viewBox={`0 0 ${TREE_W} ${TREE_H}`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' }}>
           {phase === 'comb' && (
             <g>
@@ -428,14 +423,13 @@ export function Grove({ onBranch, onDone }: { onBranch: (n: number) => void; onD
           style={{ position: 'absolute', left: '36%', width: '30%', top: '70%', height: '30%', background: 'none', border: 'none', padding: 0, zIndex: 4, borderRadius: '40% 40% 10% 10%' }}
         />
         <div ref={rakeEl} style={{ position: 'absolute', left: `${((path?.at(tRef.current)[0] ?? 0) / TREE_W) * 100}%`, top: `${((path?.at(tRef.current)[1] ?? 0) / TREE_H) * 100}%`, width: 0, height: 0, zIndex: 5, pointerEvents: 'none', opacity: phase === 'comb' ? 1 : 0, transition: 'opacity .3s' }}>
-          <motion.img
-            src={art.rake}
-            alt=""
-            draggable={false}
+          <motion.div
             animate={phase === 'comb' ? { scale: [1, 1.08, 1] } : {}}
             transition={{ repeat: Infinity, duration: 1 }}
-            style={{ position: 'absolute', right: 0, top: 0, width: `${tw * 0.24}cqw`, translate: '3% -50%', rotate: '-74deg', transformOrigin: '97% 50%', filter: 'drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px #FFE27A)' }}
-          />
+            style={{ position: 'absolute', right: 0, top: 0, width: `${tw * 0.24}cqw`, aspectRatio: '900 / 550', translate: '3% -50%', rotate: '-74deg', transformOrigin: '97% 50%', willChange: 'transform' }}
+          >
+            <Rake halo />
+          </motion.div>
         </div>
       </div>
 
