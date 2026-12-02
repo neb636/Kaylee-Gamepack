@@ -7,22 +7,22 @@
   "page": "italy-trevi.html",
   "audio": "italy-trevi.mp3",
   "lines": 37,
-  "seconds": 57,
-  "missing": 10,
+  "seconds": 86,
+  "missing": 0,
   "names": 0,
   "flags": [
     {
       "key": "trevi.grab.touch",
       "text": "Put your finger on the water drop and pull!",
       "flags": [
-        "not recorded"
+        "long"
       ]
     },
     {
       "key": "trevi.grab.mouse",
       "text": "Click and hold the water drop, then pull!",
       "flags": [
-        "not recorded"
+        "long"
       ]
     },
     {
@@ -40,27 +40,6 @@
       ]
     },
     {
-      "key": "trevi.across",
-      "text": "Pull the water across to Rome!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "trevi.letGo",
-      "text": "Let go! Make a waterfall!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "trevi.wheee",
-      "text": "A waterfall! Wheee!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
       "key": "trevi.aqueduct",
       "text": "The Romans called a water bridge an aqueduct!",
       "flags": [
@@ -71,21 +50,21 @@
       "key": "trevi.thirsty",
       "text": "Rome is thirsty! Bring everyone water!",
       "flags": [
-        "not recorded"
+        "long"
       ]
     },
     {
       "key": "trevi.tub",
       "text": "Ahh! A bath fit for an emperor!",
       "flags": [
-        "not recorded"
+        "long"
       ]
     },
     {
       "key": "trevi.bath",
       "text": "Splish, splash! Grazie!",
       "flags": [
-        "not recorded"
+        "long"
       ]
     },
     {
@@ -100,20 +79,6 @@
       "text": "That was 2,000 years ago!",
       "flags": [
         "long"
-      ]
-    },
-    {
-      "key": "trevi.coins",
-      "text": "Toss a coin in the fountain!",
-      "flags": [
-        "not recorded"
-      ]
-    },
-    {
-      "key": "trevi.tickles",
-      "text": "Hee hee! That tickles!",
-      "flags": [
-        "not recorded"
       ]
     },
     {
@@ -247,11 +212,14 @@
       "key": "trevi.grab.touch",
       "part": "trevi › grab",
       "when": "",
-      "ms": 0,
+      "ms": 3360,
       "flags": [
-        "not recorded"
+        "long"
       ],
-      "span": null
+      "span": [
+        17,
+        20.3
+      ]
     },
     {
       "path": [
@@ -264,11 +232,14 @@
       "key": "trevi.grab.mouse",
       "part": "trevi › grab",
       "when": "",
-      "ms": 0,
+      "ms": 3696,
       "flags": [
-        "not recorded"
+        "long"
       ],
-      "span": null
+      "span": [
+        20.65,
+        24.28
+      ]
     },
     {
       "path": [
@@ -283,8 +254,8 @@
       "ms": 2516,
       "flags": [],
       "span": [
-        15.73,
-        18.25
+        25.9,
+        28.41
       ]
     },
     {
@@ -302,8 +273,8 @@
         "long"
       ],
       "span": [
-        18.6,
-        22.34
+        28.76,
+        32.5
       ]
     },
     {
@@ -321,8 +292,8 @@
         "long"
       ],
       "span": [
-        22.69,
-        25.82
+        32.85,
+        35.99
       ]
     },
     {
@@ -338,8 +309,8 @@
       "ms": 2546,
       "flags": [],
       "span": [
-        26.17,
-        28.72
+        36.34,
+        38.88
       ]
     },
     {
@@ -352,11 +323,12 @@
       "key": "trevi.across",
       "part": "trevi",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 2904,
+      "flags": [],
+      "span": [
+        39.23,
+        42.09
+      ]
     },
     {
       "path": [
@@ -372,8 +344,8 @@
       "ms": 1002,
       "flags": [],
       "span": [
-        30.34,
-        31.34
+        43.71,
+        44.71
       ]
     },
     {
@@ -390,8 +362,8 @@
       "ms": 879,
       "flags": [],
       "span": [
-        31.69,
-        32.57
+        45.06,
+        45.94
       ]
     },
     {
@@ -408,8 +380,8 @@
       "ms": 816,
       "flags": [],
       "span": [
-        32.92,
-        33.67
+        46.29,
+        47.04
       ]
     },
     {
@@ -422,11 +394,12 @@
       "key": "trevi.letGo",
       "part": "trevi",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 2544,
+      "flags": [],
+      "span": [
+        48.66,
+        51.14
+      ]
     },
     {
       "path": [
@@ -438,11 +411,12 @@
       "key": "trevi.wheee",
       "part": "trevi",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 2136,
+      "flags": [],
+      "span": [
+        51.49,
+        53.57
+      ]
     },
     {
       "path": [
@@ -457,8 +431,8 @@
       "ms": 2349,
       "flags": [],
       "span": [
-        35.29,
-        37.64
+        53.92,
+        56.27
       ]
     },
     {
@@ -476,8 +450,8 @@
         "long"
       ],
       "span": [
-        37.99,
-        41.2
+        56.62,
+        59.83
       ]
     },
     {
@@ -490,11 +464,14 @@
       "key": "trevi.thirsty",
       "part": "trevi",
       "when": "3. Rome: water for the friends, then the fountain's pipe.",
-      "ms": 0,
+      "ms": 3480,
       "flags": [
-        "not recorded"
+        "long"
       ],
-      "span": null
+      "span": [
+        60.18,
+        63.59
+      ]
     },
     {
       "path": [
@@ -506,11 +483,14 @@
       "key": "trevi.tub",
       "part": "trevi",
       "when": "",
-      "ms": 0,
+      "ms": 3432,
       "flags": [
-        "not recorded"
+        "long"
       ],
-      "span": null
+      "span": [
+        63.94,
+        67.32
+      ]
     },
     {
       "path": [
@@ -522,11 +502,14 @@
       "key": "trevi.bath",
       "part": "trevi",
       "when": "",
-      "ms": 0,
+      "ms": 3048,
       "flags": [
-        "not recorded"
+        "long"
       ],
-      "span": null
+      "span": [
+        67.67,
+        70.66
+      ]
     },
     {
       "path": [
@@ -543,8 +526,8 @@
         "long"
       ],
       "span": [
-        41.55,
-        44.96
+        71.01,
+        74.42
       ]
     },
     {
@@ -560,8 +543,8 @@
       "ms": 2264,
       "flags": [],
       "span": [
-        45.31,
-        47.58
+        74.77,
+        77.04
       ]
     },
     {
@@ -579,8 +562,8 @@
         "long"
       ],
       "span": [
-        47.93,
-        50.98
+        77.39,
+        80.44
       ]
     },
     {
@@ -596,8 +579,8 @@
       "ms": 2437,
       "flags": [],
       "span": [
-        51.33,
-        53.77
+        80.79,
+        83.23
       ]
     },
     {
@@ -610,11 +593,12 @@
       "key": "trevi.coins",
       "part": "trevi",
       "when": "5. Toss coins.",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 2016,
+      "flags": [],
+      "span": [
+        83.58,
+        85.53
+      ]
     },
     {
       "path": [
@@ -629,8 +613,8 @@
       "ms": 606,
       "flags": [],
       "span": [
-        54.12,
-        54.72
+        85.88,
+        86.49
       ]
     },
     {
@@ -646,8 +630,8 @@
       "ms": 526,
       "flags": [],
       "span": [
-        55.07,
-        55.6
+        86.84,
+        87.36
       ]
     },
     {
@@ -663,8 +647,8 @@
       "ms": 2568,
       "flags": [],
       "span": [
-        55.95,
-        58.46
+        87.71,
+        90.22
       ]
     },
     {
@@ -677,11 +661,12 @@
       "key": "trevi.tickles",
       "part": "trevi",
       "when": "",
-      "ms": 0,
-      "flags": [
-        "not recorded"
-      ],
-      "span": null
+      "ms": 2280,
+      "flags": [],
+      "span": [
+        90.57,
+        92.78
+      ]
     },
     {
       "path": [
@@ -696,8 +681,8 @@
       "ms": 953,
       "flags": [],
       "span": [
-        58.81,
-        59.76
+        93.13,
+        94.09
       ]
     },
     {
@@ -713,8 +698,8 @@
       "ms": 1553,
       "flags": [],
       "span": [
-        60.11,
-        61.66
+        94.44,
+        95.99
       ]
     },
     {
@@ -730,8 +715,8 @@
       "ms": 1363,
       "flags": [],
       "span": [
-        62.01,
-        63.38
+        96.34,
+        97.7
       ]
     },
     {
@@ -749,8 +734,8 @@
         "long"
       ],
       "span": [
-        63.73,
-        66.85
+        98.05,
+        101.18
       ]
     },
     {
@@ -768,8 +753,8 @@
         "long"
       ],
       "span": [
-        67.2,
-        70.63
+        101.53,
+        104.95
       ]
     }
   ]
