@@ -243,6 +243,60 @@ motion.push(
   }),
 )
 
+// The Colosseum: its three verbs from their own links. Pull the three ropes (the shade unrolls, the crowd sighs),
+// tap each door Cesare calls and pull its lever (a friend rides up and does a trick), then swipe a stadium wave.
+const colosseum = (name, seconds, to, act) => ({
+  name,
+  seconds,
+  setup: async (page, base) => {
+    await page.goto(`${base}#/world/italy/colosseum/${to}`)
+    await page.waitForTimeout(1500)
+  },
+  act,
+})
+const dragDown = async (page, box, dy) => {
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x, y + dy, { steps: 12 })
+  await page.waitForTimeout(120)
+  await page.mouse.up()
+}
+motion.push(
+  colosseum('colosseum-ropes', 9, 'shade', async (page) => {
+    for (let i = 0; i < 3; i++) {
+      const b = await page.getByRole('button', { name: 'Rope', exact: true }).nth(i).boundingBox()
+      if (!b) throw new Error(`no rope ${i + 1}`)
+      await dragDown(page, b, vp.height * 0.22)
+      await page.waitForTimeout(1900)
+    }
+  }),
+  colosseum('colosseum-doors', 12, 'doors-1', async (page) => {
+    // Cesare calls II, then I, then III.
+    for (const door of ['II', 'I', 'III']) {
+      await page.getByRole('button', { name: `Door ${door}`, exact: true }).click({ timeout: 15000 })
+      await page.waitForTimeout(600)
+      const b = await page.getByRole('button', { name: 'Lever', exact: true }).boundingBox()
+      if (!b) throw new Error(`no lever at door ${door}`)
+      await dragDown(page, b, vp.height * 0.16)
+      await page.waitForTimeout(2600)
+    }
+  }),
+  colosseum('colosseum-wave', 6, 'finale', async (page) => {
+    const b = await page.getByRole('button', { name: 'The crowd', exact: true }).boundingBox({ timeout: 15000 })
+    if (!b) throw new Error('no crowd to wave')
+    for (const dir of [1, -1]) {
+      const y = b.y + b.height * 0.36
+      await page.mouse.move(b.x + b.width * (0.5 - dir * 0.25), y)
+      await page.mouse.down()
+      await page.mouse.move(b.x + b.width * (0.5 + dir * 0.25), y, { steps: 14 })
+      await page.mouse.up()
+      await page.waitForTimeout(2200)
+    }
+  }),
+)
+
 // ---- The Trevi Fountain: find the spring, build the arches, turn the water on, toss the coins.
 const trevi = (name, seconds, to, act) => ({
   name,

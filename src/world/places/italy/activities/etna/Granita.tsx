@@ -6,14 +6,18 @@
 // Then the history line (donkeys really carried Etna's snow down for granita), and Nino's piano for Lupa's band: tap
 // the keys to play.
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Buddy, burst, say, sounds, SparklePuppet, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
+import { memo, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { burst, say, sounds, SparklePuppet, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { sfx } from '../../../../kit/sfx'
 import { L as LINES } from '../../lines'
 import { INK } from '../../puppets/ink'
 import { Lupa } from '../../puppets/Lupa'
+import { Marina } from '../../puppets/Marina'
 import { Nino } from '../../puppets/Nino'
+import { Pina } from '../../puppets/Pina'
 import { ASPECT, etnaArt, STAND_BANDS } from './art'
+import { Boat } from '../pizzeria/scenes/Bay'
+import { C, Cloud } from '../pizzeria/scenes/stage'
 import { CART, CartArt, type Fruit } from './Cart'
 import { esfx } from './sfx'
 
@@ -48,7 +52,9 @@ const TALL = {
 type Layout = typeof WIDE | typeof TALL
 
 /** How tall each friend is drawn: her head and shoulders show in the stand's window, the rest is behind the counter. */
-const FRIEND_H: Record<FriendId, number> = { lupa: 230, marina: 190, pina: 190 }
+const FRIEND_H: Record<FriendId, number> = { lupa: 230, marina: 240, pina: 240 }
+/** Marina and Pina are short: they stand a little higher, so their faces show over the cups on the counter. */
+const FRIEND_UP: Record<FriendId, number> = { lupa: 0, marina: 36, pina: 36 }
 
 type CupState = { scoops: number; fruit: Fruit | null; k: number; served: boolean }
 
@@ -278,20 +284,20 @@ export function Granita({ fruit: picked, served: servedBefore = [], payoff: atPa
   const abs = (x: number, y: number, w: number, h: number): CSSProperties => ({ position: 'absolute', left: x, top: y, width: w, height: h })
 
   return (
-    <div ref={box} style={{ position: 'absolute', inset: 0, zIndex: 20, overflow: 'hidden', background: `linear-gradient(#9FD8F2 0 ${seaY}px, #6EC3E6 ${seaY}px ${sandY}px, #F6DFA8 ${sandY}px)`, touchAction: 'none' }} onPointerUp={endSqueeze} onPointerCancel={endSqueeze}>
+    <div ref={box} style={{ position: 'absolute', inset: 0, zIndex: 20, overflow: 'hidden', background: C.sand, touchAction: 'none' }} onPointerUp={endSqueeze} onPointerCancel={endSqueeze}>
+      <Beach W={size.W} H={size.H} seaY={seaY} sandY={sandY} u={s} />
       <div style={{ position: 'absolute', left: (size.W - P.w * s) / 2, top: stageTop, width: P.w, height: P.h, transform: `scale(${s})`, transformOrigin: '0 0' }}>
         {/* The stand, the friends standing inside it (their feet hidden), then its counter and awning again in front. */}
-        <img src={etnaArt.stand} alt="" draggable={false} style={{ ...abs(st.x - standW / 2, standTop, standW, st.h), pointerEvents: 'none' }} />
+        <img src={etnaArt.standBack} alt="" draggable={false} style={{ ...abs(st.x - standW / 2, standTop, standW, st.h), pointerEvents: 'none' }} />
         {FRIENDS.map((id, i) => {
           const h = FRIEND_H[id]
           return (
-            <button key={id} aria-label={id} onClick={() => choose(i)} style={{ ...abs(st.x + P.friendX[i] - h * 0.62, windowTop + 4, h * 1.24, h), padding: 0, border: 'none', background: 'none', display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}>
-              {id === 'lupa' ? <Lupa ref={(r) => void (friendRefs.current[i] = r)} height="100%" /> : <Buddy ref={(r) => void (friendRefs.current[i] = r)} img={id === 'marina' ? etnaArt.seal : etnaArt.piglet} voice={id} height="100%" />}
+            <button key={id} aria-label={id} onClick={() => choose(i)} style={{ ...abs(st.x + P.friendX[i] - h * 0.62, windowTop + 4 - FRIEND_UP[id], h * 1.24, h), padding: 0, border: 'none', background: 'none', display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}>
+              {id === 'lupa' ? <Lupa ref={(r) => void (friendRefs.current[i] = r)} height="100%" /> : id === 'marina' ? <Marina ref={(r) => void (friendRefs.current[i] = r)} height="100%" /> : <Pina ref={(r) => void (friendRefs.current[i] = r)} height="100%" />}
             </button>
           )
         })}
-        <img src={etnaArt.stand} alt="" draggable={false} style={{ ...abs(st.x - standW / 2, standTop, standW, st.h), clipPath: `inset(${STAND_BANDS.counter * 100}% 0 0 0)`, pointerEvents: 'none' }} />
-        <img src={etnaArt.stand} alt="" draggable={false} style={{ ...abs(st.x - standW / 2, standTop, standW, st.h), clipPath: `inset(0 0 ${(1 - STAND_BANDS.awning) * 100}% 0)`, pointerEvents: 'none' }} />
+        <img src={etnaArt.standFront} alt="" draggable={false} style={{ ...abs(st.x - standW / 2, standTop, standW, st.h), pointerEvents: 'none' }} />
         {/* The cups on the counter, one per friend. */}
         {FRIENDS.map((id, i) => {
           const c = cups[i]
@@ -406,6 +412,72 @@ export function Granita({ fruit: picked, served: servedBefore = [], payoff: atPa
     </div>
   )
 }
+
+/** The beach behind the stand, drawn by hand for the screen it is on (the shelf's flat look, like the pizzeria's bay):
+ *  the sky, the sea out to the horizon with two little boats, and the sand. `u` is the stage's scale. Its own layer,
+ *  so the friends and the fruit moving over it don't make it draw again. */
+const Beach = memo(function Beach({ W, H, seaY, sandY, u }: { W: number; H: number; seaY: number; sandY: number; u: number }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const sea = sandY - seaY
+  const streaks: [number, number, number][] = [[0.04, 0.2, 90], [0.24, 0.5, 120], [0.4, 0.16, 70], [0.56, 0.62, 130], [0.7, 0.3, 90], [0.88, 0.5, 110], [0.14, 0.8, 100], [0.8, 0.84, 80]]
+  const shells: [number, number, number][] = [[0.06, 0.2, 0], [0.2, 0.62, 1], [0.34, 0.86, 2], [0.62, 0.9, 0], [0.86, 0.3, 1], [0.94, 0.74, 2], [0.48, 0.5, 1]]
+  return (
+    <svg aria-hidden viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', willChange: 'transform' }}>
+      <defs>
+        <linearGradient id={`${id}-sky`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={seaY}>
+          <stop offset="0" stopColor={C.sky} />
+          <stop offset="0.7" stopColor={C.skyLow} />
+          <stop offset="1" stopColor={C.haze} />
+        </linearGradient>
+        <linearGradient id={`${id}-sea`} gradientUnits="userSpaceOnUse" x1="0" y1={seaY} x2="0" y2={sandY}>
+          <stop offset="0" stopColor="#8AD3EE" />
+          <stop offset="0.4" stopColor={C.sea} />
+          <stop offset="1" stopColor={C.seaDeep} />
+        </linearGradient>
+        <radialGradient id={`${id}-sun`}>
+          <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
+          <stop offset="1" stopColor="#FFF6CC" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width={W} height={seaY + 2} fill={`url(#${id}-sky)`} />
+      <circle cx={W * 0.86} cy={seaY * 0.42} r={seaY * 0.42} fill={`url(#${id}-sun)`} />
+      <circle cx={W * 0.86} cy={seaY * 0.42} r={Math.max(18, seaY * 0.09)} fill="#FFFBE8" />
+      <Cloud x={W * 0.14} y={seaY * 0.5} s={u * 1.5} />
+      <Cloud x={W * 0.66} y={seaY * 0.3} s={u * 1.1} opacity={0.9} />
+      <rect y={seaY} width={W} height={sea + 2} fill={`url(#${id}-sea)`} />
+      <rect y={seaY} width={W} height={Math.max(3, 5 * u)} fill="#D9F3FB" opacity="0.8" />
+      {streaks.map(([px, py, len], i) => (
+        <rect key={i} x={W * px} y={seaY + sea * (0.12 + py * 0.8)} width={len * u * (0.6 + py * 0.7)} height={Math.max(3, 5 * u)} rx="3" fill={C.seaLight} opacity={0.5 + (i % 3) * 0.12} />
+      ))}
+      <Boat x={W * 0.1} y={seaY + sea * 0.3} s={u * 0.9} />
+      <Boat x={W * 0.9} y={seaY + sea * 0.48} s={u * 1.1} sail="#FFE9F1" flip />
+      {/* The sand: a pale wet edge where the water laps, a far band of shade, shells and pebbles. */}
+      <rect y={sandY} width={W} height={H - sandY} fill={C.sand} />
+      <rect y={sandY} width={W} height={26 * u} fill={C.sandShade} opacity="0.45" />
+      <rect y={sandY - 3 * u} width={W} height={7 * u} rx={3 * u} fill="#fff" opacity="0.85" />
+      {shells.map(([px, py, kind], i) => {
+        const x = W * px
+        const y = sandY + 60 * u + (H - sandY - 80 * u) * py
+        return kind === 0 ? (
+          <g key={i} transform={`translate(${x} ${y}) scale(${u})`}>
+            <path d="M-16 6C-16-8-6-14 0-14C6-14 16-8 16 6C8 10-8 10-16 6Z" fill={C.pink} />
+            <path d="M2-14C8-12 16-6 16 6C12 8 8 9 4 9C8 2 8-8 2-14Z" fill={C.pinkShade} />
+          </g>
+        ) : kind === 1 ? (
+          <g key={i} transform={`translate(${x} ${y}) scale(${u})`}>
+            <ellipse rx="13" ry="8" fill={C.sandShade} />
+            <ellipse cx="-2" cy="-2" rx="9" ry="5" fill={C.sandLight} />
+          </g>
+        ) : (
+          <g key={i} transform={`translate(${x} ${y}) scale(${u}) rotate(${i * 31})`}>
+            <path d="M0-16L4-5L16-5L7 3L10 15L0 8L-10 15L-7 3L-16-5L-4-5Z" fill="#FFB25B" strokeLinejoin="round" stroke="#FFB25B" strokeWidth="5" />
+            <circle r="3" fill="#FFD3A0" />
+          </g>
+        )
+      })}
+    </svg>
+  )
+})
 
 /** A glass of granita, side view: snow piles up in scoops, and takes the fruit's color as she squeezes. */
 function Cup({ scoops, color }: { scoops: number; color: string }) {

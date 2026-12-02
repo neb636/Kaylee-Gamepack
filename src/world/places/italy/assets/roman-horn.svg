@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>Cesare's Roman horn (a cornu)</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<!-- the wooden bar the player holds it by -->
+<rect x="32" y="112" width="122" height="13" rx="6.5" fill="#C98B5B" stroke="#6E3B24" stroke-width="5"/>
+<rect x="38" y="120" width="110" height="3" rx="1.5" fill="#A86F45"/>
+<!-- ink first: the ring of tube, the mouthpiece and the bell -->
+<g fill="none" stroke="#6E3B24">
+<circle cx="93" cy="118" r="61" stroke-width="27"/>
+<path d="M47 76L20 60" stroke-width="19"/>
+<path d="M112 60L128 50C146 44 156 28 158 10L192 50C172 50 154 58 140 76Z" fill="#6E3B24" stroke-width="10"/>
+</g>
+<!-- gold -->
+<g fill="none">
+<circle cx="93" cy="118" r="61" stroke="#FFC83D" stroke-width="17"/>
+<path d="M150 140A61 61 0 0 1 50 161" stroke="#EBA123" stroke-width="17" opacity="0.55"/>
+<path d="M47 76L20 60" stroke="#FFC83D" stroke-width="9"/>
+<path d="M22 54L14 68" stroke="#6E3B24" stroke-width="15"/>
+<path d="M22 54L14 68" stroke="#FFE189" stroke-width="6"/>
+<path d="M44 96A56 56 0 0 1 96 62" stroke="#FFF1B8" stroke-width="5"/>
+</g>
+<path d="M112 60L128 50C146 44 156 28 158 10L192 50C172 50 154 58 140 76Z" fill="#FFC83D"/>
+<path d="M176 31L192 50C172 50 154 58 140 76L128 68C142 52 158 42 176 31Z" fill="#EBA123" opacity="0.6"/>
+<ellipse cx="175" cy="30" rx="9" ry="27" transform="rotate(-40 175 30)" fill="#FFE189" stroke="#6E3B24" stroke-width="5"/>
+<ellipse cx="175" cy="30" rx="4" ry="17" transform="rotate(-40 175 30)" fill="#EBA123"/>
+<path d="M124 56C136 50 144 40 150 28" fill="none" stroke="#FFF1B8" stroke-width="4"/>
+</g>
+</svg>

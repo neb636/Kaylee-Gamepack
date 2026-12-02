@@ -5,7 +5,7 @@ import bgOliveMillTall from './assets/bg-olive-mill-tall.webp'
 import bgOliveMill from './assets/bg-olive-mill.webp'
 import bruno from './assets/sticker-bruno.svg'
 import bruschetta from './assets/bruschetta.webp'
-import cesare from './assets/cesare.webp'
+import cesare from './assets/sticker-cesare.svg'
 import colorBruno from './assets/bg-color-bruno.webp'
 import colorColosseum from './assets/bg-color-colosseum.webp'
 import colorGondola from './assets/bg-color-gondola.webp'
@@ -18,7 +18,7 @@ import mandolin from './assets/mandolin.svg'
 import millBasin from './assets/mill-basin.webp'
 import millstone from './assets/millstone.webp'
 import mozzarellaPiece from './assets/topping-mozzarella.svg'
-import nino from './assets/nino.webp'
+import nino from './assets/sticker-nino.svg'
 import mushroom from './assets/topping-mushroom.svg'
 import oilJug from './assets/oil-jug.webp'
 import oliveBowl from './assets/olive-bowl.webp'
@@ -32,18 +32,12 @@ import map from './assets/scene-italy-map.webp'
 import spina from './assets/spina.webp'
 import tambourine from './assets/tambourine.webp'
 import tomato from './assets/topping-tomato.svg'
-import bgColosseum from './assets/bg-colosseum.webp'
-import bgColosseumTall from './assets/bg-colosseum-tall.webp'
 import civetta from './assets/civetta.webp'
-import romanHorn from './assets/roman-horn.webp'
-import tortoise from './assets/tortoise.webp'
+import romanHorn from './assets/roman-horn.svg'
 
 export const art = {
-  bgColosseum,
-  bgColosseumTall,
   civetta,
   romanHorn,
-  tortoise,
   basil,
   bgOliveGrove,
   bgOliveGroveTall,

@@ -1,10 +1,11 @@
-// The crowd in the stands: rows of little round animal fans (cats, bears, bunnies, pups) sitting on the seat rows of
-// the background picture, seen from the front like everything else. They fan themselves and sweat in the hot sun, sigh
+// The crowd in the stands: rows of little round animal fans (cats, bears, bunnies, pups) sitting on the stone benches of
+// the drawn stands (scenes/ArenaScene.tsx), seen from the front like everything else. They fan themselves and sweat in the hot sun, sigh
 // happily when the shade covers their part of the stands, hop and cheer at every surprise, and do a stadium wave when
 // she swipes across them.
 import { motion } from 'motion/react'
 import { memo } from 'react'
 import { BLUSH, EYE, INK } from '../../puppets/ink'
+import { DropIcon } from './icons'
 
 type Kind = 'cat' | 'bear' | 'bunny' | 'pup'
 const KINDS: Kind[] = ['cat', 'bear', 'bunny', 'pup']
@@ -166,8 +167,8 @@ export function Crowd({
               </motion.div>
             )}
             {hot && !f.fan && i % 4 === 1 && (
-              <motion.span animate={{ y: [0, size * 0.35], opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 1.3, delay: (i % 5) * 0.25 }} style={{ position: 'absolute', left: size * 0.78, top: size * 0.05, fontSize: size * 0.32 }}>
-                💦
+              <motion.span animate={{ y: [0, size * 0.35], opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 1.3, delay: (i % 5) * 0.25 }} style={{ position: 'absolute', left: size * 0.78, top: size * 0.05, fontSize: size * 0.3 }}>
+                <DropIcon />
               </motion.span>
             )}
           </div>

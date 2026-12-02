@@ -1,9 +1,16 @@
 # Italy art style (add-on to `art/STYLE.md`)
 
-**The pizzeria and the Trevi Fountain are drawn by hand** (2026-12-01, `docs/art.md`): scenery in the game shelf's
-flat look (`src/world/shelf/STYLE.md`, no outlines), and the things she plays with and the characters in the line
-below. New art for those two levels is drawn the same way (`activities/pizzeria/scenes/stage.tsx` has the tones),
-never generated. The rest of this page is for Italy's other levels, which still use generated pictures.
+**The pizzeria and the Colosseum are drawn by hand** (2026-12-01, `docs/art.md`): scenery in the game shelf's flat
+look (`src/world/shelf/STYLE.md`, no outlines), and the things she plays with and the characters in the line below.
+New art for those two levels is drawn the same way (`activities/pizzeria/scenes/stage.tsx` has the tones), never
+generated.
+**Snow on a Volcano (Etna) is drawn by hand as well** (2026-12-01): its scenery is SVG in the same flat look
+(`assets/etna-*.svg`, `activities/etna/Scenery.tsx`), and what she plays with, the critters and the friends keep the
+ink line below. New art for Etna is drawn the same way, never generated.
+**The Trevi Fountain is drawn by hand as well** (2026-12-01): its scenery is drawn in code in the same flat look
+(`activities/trevi/Valley.tsx`, `FountainScene.tsx`), and the arches, the spring's rocks and the coin keep the ink
+line below. New art for the Trevi level is drawn the same way, never generated.
+The rest of this page is for Italy's other levels, which still use generated pictures.
 
 Italy uses the same **kawaii sticker look** as China (see `src/world/places/china/STYLE.md`), so the puppets drawn in
 code and the generated pictures look like one world: one warm brown outline everywhere, flat pastel fills, chubby

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 111 100">
+  <title>A seagull</title>
+  <path d="M54 84V96M68 84V96M48 97H58M62 97H72" fill="none" stroke="#6E3B24" stroke-width="8" stroke-linecap="round"/><path d="M54 84V96M68 84V96M48 97H58M62 97H72" fill="none" stroke="#FF9C57" stroke-width="3.6" stroke-linecap="round"/>
+  <g fill="#6E3B24" stroke="#6E3B24" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M92 34L108 38L92 44Z"/><path d="M6 66C18 58 32 54 44 52C48 30 60 12 76 12C90 12 98 24 96 38C94 52 92 62 86 72C78 86 58 90 42 86C28 82 16 76 6 66Z"/></g>
+  <path d="M92 34L108 38L92 44Z" fill="#FFC83D"/>
+  <path d="M6 66C18 58 32 54 44 52C48 30 60 12 76 12C90 12 98 24 96 38C94 52 92 62 86 72C78 86 58 90 42 86C28 82 16 76 6 66Z" fill="#FFFDF8"/>
+  <path d="M6 66C22 58 40 54 56 56C70 58 74 70 66 78C56 86 44 86 34 84C22 80 14 74 6 66Z" fill="#B9B4CE"/>
+  <path d="M6 66C18 72 30 76 44 76C54 76 62 74 68 70C68 74 68 76 66 78C56 86 44 86 34 84C22 80 14 74 6 66Z" fill="#9A94B4"/>
+  <path d="M22 66q8 4 16 0M36 72q8 4 16 0" fill="none" stroke="#6E3B24" stroke-width="2.4" stroke-linecap="round" opacity="0.6"/>
+  <path d="M92 39H104" stroke="#6E3B24" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="80" cy="30" r="4.6" fill="#4A2616"/><circle cx="81.5" cy="28.5" r="1.6" fill="#fff"/>
+  <ellipse cx="74" cy="42" rx="6" ry="4" fill="#F9C4C0"/>
+</svg>

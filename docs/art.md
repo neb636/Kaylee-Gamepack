@@ -58,7 +58,24 @@ screens, stickers and character references.
   pictures: Queen Margherita, Signora Bufala and Raffaele share one rig (`puppets/guest.tsx`), and Gino and Cesare
   are their own puppets from Venice and the Colosseum. Bruno's sticker `assets/sticker-bruno.svg` is a still of his
   puppet. The little pictures on its buttons and station bar are drawn (`icons.tsx`), not emoji. The pizzeria has no
-  generated picture left: keep it that way. Italy's other levels (but the Trevi Fountain, next) still use generated
+  generated picture left: keep it that way.
+- **Italy's Colosseum is drawn by hand too** (user feedback, 2026-12-01: redo it like the pizzeria). The stands, the
+  sky, the pink marble wall and the tunnels under the floor are one scene drawn in code from the arena's own layout
+  (`activities/colosseum/scenes/ArenaScene.tsx`), in the shelf's look, so the benches are always where the crowd
+  sits; it also backs Cesare's story. What she plays with keeps Italy's brown ink line (the ropes, the doors and
+  plaques, the lever, the shade, and the horn `assets/roman-horn.svg`). Every friend on the elevators is a puppet:
+  Gino uses his Venice puppet and the tortoise has one of her own on the guests' rig (`puppets/Tortoise.tsx`).
+  Cesare's sticker `assets/sticker-cesare.svg` is a still of his puppet. Its little pictures are drawn
+  (`activities/colosseum/icons.tsx`), not emoji. The Colosseum has no generated picture left: keep it that way.
+- **Italy's Snow on a Volcano (Etna) is drawn by hand too** (user feedback, 2026-12-01: redo it like the pizzeria and
+  remove the cheesy generated pictures). The ground, the sea and the sun are drawn in code (`activities/etna/Scenery.tsx`,
+  `Etna.tsx`), and the beach behind the granita stand in `Granita.tsx`. Everything standing on the trail is an SVG
+  picture (`assets/etna-*.svg`, listed in `activities/etna/art.ts`): the far volcano, the clouds, the trees, the
+  prickly pear, the lava rocks, the umbrella and the stand (two pictures, its back and its front, with the friends
+  between them) in the shelf's look with no outlines; the fruit, the snow drifts, the crab and the gull keep Italy's
+  brown ink line, like the cart and the scarf. Marina the seal and Pina the piglet are puppets on the guests' rig
+  (`puppets/Marina.tsx`, `Pina.tsx`), and Nino's sticker `assets/sticker-nino.svg` is a still of his puppet. Etna has
+  no generated picture left: keep it that way. Italy's other two levels (the olive grove, Venice) still use generated
   pictures.
 - **Italy's Trevi Fountain is drawn by hand too** (user feedback, 2026-12-01: redraw it like the pizzeria and remove
   the generated pictures). The far view behind the aqueduct (sky, lilac mountains, little Rome, pines and cypresses)
