@@ -1,39 +1,44 @@
-// Venice's own sprites (generated with Codex, style per art/STYLE.md + ../../STYLE.md, cut out by `npm run art -- venice-`).
+// Venice's own pictures, drawn by hand as SVG (docs/art.md: no generated pictures in this level). They are written by
+// `node scripts/venice-art.mjs`: change the drawing there and run it again; it prints the aspects below.
+// Scenery (the houses, the bridges, the far city, clouds, the washing line) is in the game shelf's flat look
+// (src/world/shelf/STYLE.md): no outlines, a base, a shade and a light tone, light from the top left. What she plays
+// with and the critters (the boats, the posts, the passing boats, ducks, pigeons, the lion, the window friends, the
+// lantern) keep Italy's brown ink line, like the puppets. Every one is a straight-on side view.
 // Kept here rather than in ../../art.ts so only this activity imports them.
-import ambulance from '../../assets/venice-ambulance-hd.webp'
-import babypigeonWindow from '../../assets/venice-babypigeon-window.webp'
-import catWindow from '../../assets/venice-cat-window.webp'
-import duck from '../../assets/venice-duck.webp'
-import duckling from '../../assets/venice-duckling.webp'
-import fireboat from '../../assets/venice-fireboat-hd.webp'
-import lantern from '../../assets/venice-lantern.webp'
-import laundry from '../../assets/venice-laundry-hd.webp'
-import lion from '../../assets/venice-lion.webp'
-import nonnaWindow from '../../assets/venice-nonna-window.webp'
-import pigeonFly from '../../assets/venice-pigeon-fly.webp'
-import pigeon from '../../assets/venice-pigeon.webp'
-import vaporetto from '../../assets/venice-vaporetto-hd.webp'
-import boatBathtub from '../../assets/venice-boat-bathtub-hd.webp'
-import boatGondola from '../../assets/venice-boat-gondola-hd.webp'
-import boatPizza from '../../assets/venice-boat-pizza-hd.webp'
-import boatSwan from '../../assets/venice-boat-swan-hd.webp'
-import bridgeLow from '../../assets/venice-bridge-low-hd.webp'
-import bridgeMid from '../../assets/venice-bridge-mid-hd.webp'
-import cloud1 from '../../assets/venice-cloud-1.webp'
-import cloud2 from '../../assets/venice-cloud-2.webp'
-import farBelltower from '../../assets/venice-far-belltower-hd.webp'
-import farDome from '../../assets/venice-far-dome-hd.webp'
-import farRooftops from '../../assets/venice-far-rooftops-hd.webp'
-import butter from '../../assets/venice-house-butter-hd.webp'
-import coral from '../../assets/venice-house-coral-hd.webp'
-import lavender from '../../assets/venice-house-lavender-hd.webp'
-import maskshop from '../../assets/venice-house-maskshop-hd.webp'
-import mint from '../../assets/venice-house-mint-hd.webp'
-import peach from '../../assets/venice-house-peach-hd.webp'
-import pink from '../../assets/venice-house-pink-hd.webp'
-import sky from '../../assets/venice-house-sky-hd.webp'
-import postBlue from '../../assets/venice-post-blue.webp'
-import postPink from '../../assets/venice-post-pink.webp'
+import ambulance from '../../assets/venice-ambulance.svg'
+import babypigeonWindow from '../../assets/venice-babypigeon-window.svg'
+import catWindow from '../../assets/venice-cat-window.svg'
+import duck from '../../assets/venice-duck.svg'
+import duckling from '../../assets/venice-duckling.svg'
+import fireboat from '../../assets/venice-fireboat.svg'
+import lantern from '../../assets/venice-lantern.svg'
+import laundry from '../../assets/venice-laundry.svg'
+import lion from '../../assets/venice-lion.svg'
+import nonnaWindow from '../../assets/venice-nonna-window.svg'
+import pigeonFly from '../../assets/venice-pigeon-fly.svg'
+import pigeon from '../../assets/venice-pigeon.svg'
+import vaporetto from '../../assets/venice-vaporetto.svg'
+import boatBathtub from '../../assets/venice-boat-bathtub.svg'
+import boatGondola from '../../assets/venice-boat-gondola.svg'
+import boatPizza from '../../assets/venice-boat-pizza.svg'
+import boatSwan from '../../assets/venice-boat-swan.svg'
+import bridgeLow from '../../assets/venice-bridge-low.svg'
+import bridgeMid from '../../assets/venice-bridge-mid.svg'
+import cloud1 from '../../assets/venice-cloud-1.svg'
+import cloud2 from '../../assets/venice-cloud-2.svg'
+import farBelltower from '../../assets/venice-far-belltower.svg'
+import farDome from '../../assets/venice-far-dome.svg'
+import farRooftops from '../../assets/venice-far-rooftops.svg'
+import butter from '../../assets/venice-house-butter.svg'
+import coral from '../../assets/venice-house-coral.svg'
+import lavender from '../../assets/venice-house-lavender.svg'
+import maskshop from '../../assets/venice-house-maskshop.svg'
+import mint from '../../assets/venice-house-mint.svg'
+import peach from '../../assets/venice-house-peach.svg'
+import pink from '../../assets/venice-house-pink.svg'
+import sky from '../../assets/venice-house-sky.svg'
+import postBlue from '../../assets/venice-post-blue.svg'
+import postPink from '../../assets/venice-post-pink.svg'
 import type { Facade } from './canal'
 
 export const houses: Record<Facade, string> = { butter, coral, lavender, maskshop, mint, peach, pink, sky }
@@ -42,10 +47,10 @@ export const houses: Record<Facade, string> = { butter, coral, lavender, masksho
  *  (share of the height from the top); gino / sparkle = where each rider stands (share of the width from the left, share
  *  of the height from the bottom). */
 export const BOATS = {
-  gondola: { img: boatGondola, aspect: 2.709, waterline: 0.8, gino: [0.05, 0.4], sparkle: [0.6, 0.36] },
-  swan: { img: boatSwan, aspect: 1.862, waterline: 0.84, gino: [0.04, 0.34], sparkle: [0.5, 0.3] },
-  bathtub: { img: boatBathtub, aspect: 2.188, waterline: 0.72, gino: [0.08, 0.5], sparkle: [0.6, 0.48] },
-  pizza: { img: boatPizza, aspect: 2.695, waterline: 0.82, gino: [0.12, 0.44], sparkle: [0.6, 0.36] },
+  gondola: { img: boatGondola, aspect: 2.714, waterline: 0.8, gino: [0.05, 0.4], sparkle: [0.6, 0.36] },
+  swan: { img: boatSwan, aspect: 1.865, waterline: 0.84, gino: [0.04, 0.34], sparkle: [0.5, 0.3] },
+  bathtub: { img: boatBathtub, aspect: 2.187, waterline: 0.72, gino: [0.08, 0.5], sparkle: [0.6, 0.48] },
+  pizza: { img: boatPizza, aspect: 2.69, waterline: 0.82, gino: [0.12, 0.44], sparkle: [0.6, 0.36] },
 } as const
 export type BoatKind = keyof typeof BOATS
 export const BOAT_ORDER: BoatKind[] = ['gondola', 'swan', 'bathtub', 'pizza']
@@ -59,33 +64,33 @@ export const BOAT_FEEL: Record<BoatKind, { speed: number; drag: number; rock: nu
 
 /** Bridges, side view. opening = how high the arch opening reaches (share of the height from the bottom). */
 export const BRIDGES = {
-  low: { img: bridgeLow, aspect: 2.943, opening: 0.3 },
-  mid: { img: bridgeMid, aspect: 1.835, opening: 0.5 },
+  low: { img: bridgeLow, aspect: 2.944, opening: 0.3 },
+  mid: { img: bridgeMid, aspect: 1.838, opening: 0.5 },
 } as const
 
-export const skyline = { belltower: { img: farBelltower, aspect: 0.174 }, dome: { img: farDome, aspect: 1.524 }, rooftops: { img: farRooftops, aspect: 2.829 } } as const
+export const skyline = { belltower: { img: farBelltower, aspect: 0.174 }, dome: { img: farDome, aspect: 1.525 }, rooftops: { img: farRooftops, aspect: 2.829 } } as const
 export const clouds = { 1: { img: cloud1, aspect: 2.51 }, 2: { img: cloud2, aspect: 1.501 } } as const
-export const posts = { near: postBlue, front: postPink, aspect: 0.148 } as const
+export const posts = { near: postBlue, front: postPink, aspect: 0.24 } as const
 
 /** Things to poke and passers-by. aspect = width / height. */
 export const critters = {
-  pigeon: { img: pigeon, aspect: 0.969 },
-  pigeonFly: { img: pigeonFly, aspect: 1.145 },
+  pigeon: { img: pigeon, aspect: 0.97 },
+  pigeonFly: { img: pigeonFly, aspect: 1.15 },
   duck: { img: duck, aspect: 1.43 },
-  duckling: { img: duckling, aspect: 1.151 },
-  lion: { img: lion, aspect: 0.604 },
+  duckling: { img: duckling, aspect: 1.15 },
+  lion: { img: lion, aspect: 0.605 },
 } as const
 /** Who pops up in a window when she taps a house. */
 export const windowFriends = [
-  { img: catWindow, aspect: 1.164 },
-  { img: nonnaWindow, aspect: 1.169 },
-  { img: babypigeonWindow, aspect: 1.202 },
+  { img: catWindow, aspect: 1.167 },
+  { img: nonnaWindow, aspect: 1.167 },
+  { img: babypigeonWindow, aspect: 1.167 },
 ] as const
 export const TRAFFIC = {
-  vaporetto: { img: vaporetto, aspect: 3.593, length: 420 },
-  ambulance: { img: ambulance, aspect: 3.22, length: 300 },
-  fireboat: { img: fireboat, aspect: 2.246, length: 300 },
+  vaporetto: { img: vaporetto, aspect: 3.59, length: 420 },
+  ambulance: { img: ambulance, aspect: 3.226, length: 300 },
+  fireboat: { img: fireboat, aspect: 2.239, length: 300 },
 } as const
 export type TrafficKind = keyof typeof TRAFFIC
-export const ui = { lantern: { img: lantern, aspect: 0.803 } } as const
-export const props = { laundry: { img: laundry, aspect: 3.821 } } as const
+export const ui = { lantern: { img: lantern, aspect: 0.8 } } as const
+export const props = { laundry: { img: laundry, aspect: 3.82 } } as const
