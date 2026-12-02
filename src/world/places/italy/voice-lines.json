@@ -412,14 +412,8 @@
     "text": "Where did the water go?",
     "voice": "lupa"
   },
-  "Tap the hill and listen!",
-  "Click the hill and listen!",
   {
     "text": "Shh! I hear water!",
-    "voice": "lupa"
-  },
-  {
-    "text": "It's getting louder!",
     "voice": "lupa"
   },
   "Tap the rocks!",
@@ -428,10 +422,13 @@
     "text": "Acqua! You found water!",
     "voice": "lupa"
   },
+  "Put your finger on the water drop and pull!",
+  "Click and hold the water drop, then pull!",
+  "Water only flows downhill!",
   "Long ago, a girl helped the Romans find water.",
   "Today, that girl is YOU!",
   "Build a water bridge to Rome!",
-  "Drag the arch that fits each gap!",
+  "Pull the water across to Rome!",
   {
     "text": "It fits!",
     "voice": "lupa"
@@ -444,19 +441,24 @@
     "text": "Brava!",
     "voice": "lupa"
   },
-  "Water only flows downhill!",
-  "Try the glowing arch!",
-  "Now tap an arch!",
-  "Now click an arch!",
-  "Now all the way to Rome! Look closely!",
-  "The Romans called a water bridge an aqueduct!",
-  "Tap the spring to turn on the water!",
-  "Click the spring to turn on the water!",
-  "Follow the water with your finger!",
-  "Click and drag along the water!",
+  "Let go! Make a waterfall!",
+  {
+    "text": "A waterfall! Wheee!",
+    "voice": "lupa"
+  },
   {
     "text": "The water is going to Rome!",
     "voice": "lupa"
+  },
+  "The Romans called a water bridge an aqueduct!",
+  "Rome is thirsty! Bring everyone water!",
+  {
+    "text": "Ahh! A bath fit for an emperor!",
+    "voice": "cesare"
+  },
+  {
+    "text": "Splish, splash! Grazie!",
+    "voice": "gino"
   },
   {
     "text": "Bellissima! The fountain is full!",
@@ -465,12 +467,12 @@
   "The Romans built this water bridge!",
   "That was 2,000 years ago!",
   "And it still fills the fountain today!",
-  "Flick the coin up into the fountain!",
-  "Drag the coin up fast into the fountain!",
-  "Swipe up on the coin!",
-  "Drag the coin up!",
-  "One more coin!",
+  "Toss a coin in the fountain!",
   "Now you will come back to Rome one day!",
+  {
+    "text": "Hee hee! That tickles!",
+    "voice": "lupa"
+  },
   {
     "text": "My turn!",
     "voice": "lupa"

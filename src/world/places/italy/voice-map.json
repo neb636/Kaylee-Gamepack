@@ -1274,32 +1274,11 @@
     "file": "7193a28e3c9b.mp3"
   },
   {
-    "text": "Tap the hill and listen!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2067,
-    "file": "978cf5a83c1c.mp3"
-  },
-  {
-    "text": "Click the hill and listen!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1872,
-    "file": "db07255efedc.mp3"
-  },
-  {
     "text": "Shh! I hear water!",
     "voice": "lupa",
     "sig": "1200e8d792",
     "ms": 2468,
     "file": "ed904381272d.mp3"
-  },
-  {
-    "text": "It's getting louder!",
-    "voice": "lupa",
-    "sig": "1200e8d792",
-    "ms": 1351,
-    "file": "ab0d1d7da71c.mp3"
   },
   {
     "text": "Tap the rocks!",
@@ -1323,6 +1302,27 @@
     "file": "c52cbfff6891.mp3"
   },
   {
+    "text": "Put your finger on the water drop and pull!",
+    "voice": "sparkle",
+    "sig": "pending",
+    "ms": 0,
+    "file": "eb7f01a03638.mp3"
+  },
+  {
+    "text": "Click and hold the water drop, then pull!",
+    "voice": "sparkle",
+    "sig": "pending",
+    "ms": 0,
+    "file": "0ab8394055cd.mp3"
+  },
+  {
+    "text": "Water only flows downhill!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 2516,
+    "file": "4441dc0e3fce.mp3"
+  },
+  {
     "text": "Long ago, a girl helped the Romans find water.",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
@@ -1344,11 +1344,11 @@
     "file": "ad5c1144510e.mp3"
   },
   {
-    "text": "Drag the arch that fits each gap!",
+    "text": "Pull the water across to Rome!",
     "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3041,
-    "file": "891aeb096397.mp3"
+    "sig": "pending",
+    "ms": 0,
+    "file": "8a49125040d4.mp3"
   },
   {
     "text": "It fits!",
@@ -1372,39 +1372,25 @@
     "file": "4e7dd452ebe7.mp3"
   },
   {
-    "text": "Water only flows downhill!",
+    "text": "Let go! Make a waterfall!",
     "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2516,
-    "file": "4441dc0e3fce.mp3"
+    "sig": "pending",
+    "ms": 0,
+    "file": "3874bf33fd4f.mp3"
   },
   {
-    "text": "Try the glowing arch!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1682,
-    "file": "44d79d965c16.mp3"
+    "text": "A waterfall! Wheee!",
+    "voice": "lupa",
+    "sig": "pending",
+    "ms": 0,
+    "file": "dc88b342acbd.mp3"
   },
   {
-    "text": "Now tap an arch!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1686,
-    "file": "45220c5d071f.mp3"
-  },
-  {
-    "text": "Now click an arch!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2448,
-    "file": "2da63dd06d51.mp3"
-  },
-  {
-    "text": "Now all the way to Rome! Look closely!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4203,
-    "file": "f4a4a73fc931.mp3"
+    "text": "The water is going to Rome!",
+    "voice": "lupa",
+    "sig": "1200e8d792",
+    "ms": 2349,
+    "file": "5de3a0c7ee0b.mp3"
   },
   {
     "text": "The Romans called a water bridge an aqueduct!",
@@ -1414,39 +1400,25 @@
     "file": "320cdb0c98f3.mp3"
   },
   {
-    "text": "Tap the spring to turn on the water!",
+    "text": "Rome is thirsty! Bring everyone water!",
     "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2177,
-    "file": "aa4d726ddf11.mp3"
+    "sig": "pending",
+    "ms": 0,
+    "file": "cbc9998c8b24.mp3"
   },
   {
-    "text": "Click the spring to turn on the water!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2400,
-    "file": "b508ae567e51.mp3"
+    "text": "Ahh! A bath fit for an emperor!",
+    "voice": "cesare",
+    "sig": "pending",
+    "ms": 0,
+    "file": "d891ff1b5c1a.mp3"
   },
   {
-    "text": "Follow the water with your finger!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2703,
-    "file": "68f9ee206dda.mp3"
-  },
-  {
-    "text": "Click and drag along the water!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2208,
-    "file": "93a7b897851b.mp3"
-  },
-  {
-    "text": "The water is going to Rome!",
-    "voice": "lupa",
-    "sig": "1200e8d792",
-    "ms": 2349,
-    "file": "5de3a0c7ee0b.mp3"
+    "text": "Splish, splash! Grazie!",
+    "voice": "gino",
+    "sig": "pending",
+    "ms": 0,
+    "file": "efa1c1aa7bf8.mp3"
   },
   {
     "text": "Bellissima! The fountain is full!",
@@ -1477,39 +1449,11 @@
     "file": "d42ce4a12263.mp3"
   },
   {
-    "text": "Flick the coin up into the fountain!",
+    "text": "Toss a coin in the fountain!",
     "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2551,
-    "file": "ff90e6983781.mp3"
-  },
-  {
-    "text": "Drag the coin up fast into the fountain!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3624,
-    "file": "0c99275544fb.mp3"
-  },
-  {
-    "text": "Swipe up on the coin!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2125,
-    "file": "56d253be6731.mp3"
-  },
-  {
-    "text": "Drag the coin up!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2304,
-    "file": "5bf67e945e7a.mp3"
-  },
-  {
-    "text": "One more coin!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1547,
-    "file": "54638c568f7d.mp3"
+    "sig": "pending",
+    "ms": 0,
+    "file": "562269a91bea.mp3"
   },
   {
     "text": "Now you will come back to Rome one day!",
@@ -1517,6 +1461,13 @@
     "sig": "ed7dbdac3d",
     "ms": 2568,
     "file": "57297c8f4520.mp3"
+  },
+  {
+    "text": "Hee hee! That tickles!",
+    "voice": "lupa",
+    "sig": "pending",
+    "ms": 0,
+    "file": "0cb2ce7f5d95.mp3"
   },
   {
     "text": "My turn!",

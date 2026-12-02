@@ -63,7 +63,7 @@ pieces fit together is `docs/building.md` (2D) and `docs/thailand-3d.md` (3D). S
 ## 🍕 Italy (`italy`)
 
 - Code: [src/world/places/italy/](../src/world/places/italy): [meta.ts](../src/world/places/italy/meta.ts), [Place.tsx](../src/world/places/italy/Place.tsx), [lines.ts](../src/world/places/italy/lines.ts), [cast.json](../src/world/places/italy/cast.json), [qa.mjs](../src/world/places/italy/qa.mjs), [puppets/](../src/world/places/italy/puppets)
-- Notes: none (read its code and git history)
+- Notes: [planning/around-the-world/italy.md](../planning/around-the-world/italy.md)
 
 | Activity | Kind | Code | Sections | QA | Notes |
 |---|---|---|---|---|---|
@@ -72,7 +72,7 @@ pieces fit together is `docs/building.md` (2D) and `docs/thailand-3d.md` (3D). S
 | 🏛️ The Colosseum (`colosseum`) | live | [activities/colosseum/](../src/world/places/italy/activities/colosseum): [scenes](../src/world/places/italy/activities/colosseum/scenes) | [activities/colosseum/sections.ts](../src/world/places/italy/activities/colosseum/sections.ts) (6) | country qa.mjs |  |
 | 🛶 Venice (`venice`) | live | [activities/venice/](../src/world/places/italy/activities/venice) | [activities/venice/sections.ts](../src/world/places/italy/activities/venice/sections.ts) (9) | country qa.mjs |  |
 | 🌋 Snow on a Volcano (`etna`) | live | [activities/etna/](../src/world/places/italy/activities/etna) | [activities/etna/sections.ts](../src/world/places/italy/activities/etna/sections.ts) (9) | country qa.mjs |  |
-| ⛲ Trevi Fountain (`trevi`) | live | [activities/trevi/](../src/world/places/italy/activities/trevi) | [activities/trevi/sections.ts](../src/world/places/italy/activities/trevi/sections.ts) (6) | country qa.mjs |  |
+| ⛲ Trevi Fountain (`trevi`) | live | [activities/trevi/](../src/world/places/italy/activities/trevi): [scenes](../src/world/places/italy/activities/trevi/scenes) | [activities/trevi/sections.ts](../src/world/places/italy/activities/trevi/sections.ts) (6) | [qa.mjs](../src/world/places/italy/activities/trevi/qa.mjs) |  |
 | 🎉 Finale (`party`) | finale | [activities/opera/](../src/world/places/italy/activities/opera) | [activities/opera/sections.ts](../src/world/places/italy/activities/opera/sections.ts) (11) | country qa.mjs |  |
 
 ## 🦙 Peru (`peru`)
