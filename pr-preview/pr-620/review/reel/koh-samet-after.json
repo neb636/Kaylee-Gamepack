@@ -1,0 +1,40 @@
+{
+  "kind": "reel",
+  "name": "koh-samet-after",
+  "title": "Koh samet after",
+  "video": "koh-samet-after.mp4",
+  "gif": "koh-samet-after.gif",
+  "seconds": 53,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Sai-Kaew-beach",
+      "where": "Sai-Kaew-beach",
+      "seconds": 4,
+      "fps": 48,
+      "status": "ok"
+    },
+    {
+      "name": "Ao-Phai-tower-and-shop",
+      "where": "Ao-Phai-tower-and-shop",
+      "seconds": 8,
+      "fps": 48.7,
+      "status": "ok"
+    },
+    {
+      "name": "Koh-Samet-squirrel",
+      "where": "Koh-Samet-squirrel",
+      "seconds": 13,
+      "fps": 53.3,
+      "status": "ok"
+    },
+    {
+      "name": "Ao-Wong-Duan-sand-slide",
+      "where": "Ao-Wong-Duan-sand-slide",
+      "seconds": 22,
+      "fps": 51.2,
+      "status": "ok"
+    }
+  ]
+}
