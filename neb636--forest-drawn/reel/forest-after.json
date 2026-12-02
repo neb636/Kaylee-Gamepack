@@ -12,21 +12,21 @@
       "name": "Australia forest story",
       "where": "#/world/australia/forest/story",
       "seconds": 3,
-      "fps": 21.7,
+      "fps": 29.9,
       "status": "ok"
     },
     {
       "name": "forest-feed",
       "where": "forest-feed",
       "seconds": 3,
-      "fps": 26.3,
+      "fps": 27.9,
       "status": "ok"
     },
     {
       "name": "forest-lullaby",
       "where": "forest-lullaby",
       "seconds": 9,
-      "fps": 14.5,
+      "fps": 16.8,
       "status": "ok"
     }
   ]
