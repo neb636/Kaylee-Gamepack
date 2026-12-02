@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "globe-candy",
+  "title": "Globe candy",
+  "video": "globe-candy.mp4",
+  "gif": "globe-candy.gif",
+  "seconds": 9,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "globe-look-candy",
+      "where": "globe-look-candy",
+      "seconds": 7,
+      "fps": 7.4,
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "title": "The home globe: three art directions",
+  "checkIn": "1 of 4: pick",
+  "kaylee": "Her globe gets a richer, toy-like look, and the pins stay the brightest thing on it.",
+  "questions": [
+    "Which one: A clay toy, B bedtime flight or C candy clay?",
+    "Anything from the other two you want added to your pick?"
+  ],
+  "pictures": [
+    { "title": "A. Clay toy", "before": "pics/classic-ipad.jpg", "after": "pics/clay-ipad.jpg", "caption": "Same pastel continents, now thick squishy clay standing up off a deeper matte sea. Fat shaded cloud puffs. The sky stays as it is." },
+    { "title": "B. Bedtime flight", "before": "pics/classic-ipad.jpg", "after": "pics/night-ipad.jpg", "caption": "A deep night sky with stars and drifting confetti. Pale ice-blue sea, all the land pink, and pink cotton clouds that float above the world and peek round its edge." },
+    { "title": "C. Candy clay", "before": "pics/classic-ipad.jpg", "after": "pics/candy-ipad.jpg", "caption": "A plasticine world on a warm cream backdrop: bright turquoise sea, grape-purple land, white puffs orbiting at its sides, and a soft shadow on the table under it." },
+    { "title": "On the phone", "before": "pics/clay-phone.jpg", "after": "pics/night-phone.jpg", "caption": "A and B on an iPhone (C is in the links)." }
+  ],
+  "reels": [
+    { "name": "globe-clay", "moments": ["globe-look-clay"] },
+    { "name": "globe-night", "moments": ["globe-look-night"] },
+    { "name": "globe-candy", "moments": ["globe-look-candy"] }
+  ],
+  "links": [
+    { "label": "Spin A: clay toy", "hash": "#/world?view=map&look=clay" },
+    { "label": "Spin B: bedtime flight", "hash": "#/world?view=map&look=night" },
+    { "label": "Spin C: candy clay", "hash": "#/world?view=map&look=candy" },
+    { "label": "Back to the old one", "hash": "#/world?view=map&look=classic" }
+  ]
+}
