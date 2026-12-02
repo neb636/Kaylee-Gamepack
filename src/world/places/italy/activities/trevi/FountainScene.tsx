@@ -298,13 +298,15 @@ function Rim({ x0, x1 }: { x0: number; x1: number }) {
   return (
     <g>
       {/* On a wide screen the wall runs on, straight, to both edges. */}
-      {[[x0, -RIM_X - x0 + 1], [RIM_X - 1, x1 - RIM_X + 1]].map(([x, w], i) => (
+      {[[x0, -RIM_X - x0 + 1], [RIM_X - 1, x1 - RIM_X + 1]].map(([x, w], i) =>
+        w <= 0 ? null : (
         <g key={i}>
           <rect x={x} y={RIM_TOP.ends} width={w} height={RIM_FOOT.ends - RIM_TOP.ends} fill={T.wallShade} />
           <rect x={x} y={RIM_FOOT.ends - 12} width={w} height="8" fill={T.wallDeep} />
           <rect x={x} y={RIM_IN.ends} width={w} height={RIM_TOP.ends - RIM_IN.ends} fill={T.wallLight} />
         </g>
-      ))}
+        ),
+      )}
       <path d={face} fill={T.wallShade} />
       <path d={joints} stroke={T.wallDeep} strokeWidth="4" strokeLinecap="round" />
       <path d={`${rim(RIM_FOOT.ends - 8, RIM_FOOT.mid - 8)}`} fill="none" stroke={T.wallDeep} strokeWidth="8" />
