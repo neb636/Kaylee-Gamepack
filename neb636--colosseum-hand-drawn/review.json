@@ -5,7 +5,7 @@
   "questions": [
     "The tortoise is a new drawing: she faces you now and keeps her pink bow. Does she look right?",
     "The smiling sun is a plain sun now, and the tunnel lamps are oil lanterns. Keep both?",
-    "Italy's last four levels still use generated pictures. Which one next: Trevi, the olive grove, Venice or Etna?"
+    "Italy's last three levels still use generated pictures. Which one next: Trevi, the olive grove or Venice?"
   ],
   "pictures": [
     { "title": "The ropes", "before": "pics/ropes-before.jpg", "after": "pics/ropes-after.jpg", "caption": "Stands, sky and tunnels are drawn; the benches sit exactly under the crowd" },

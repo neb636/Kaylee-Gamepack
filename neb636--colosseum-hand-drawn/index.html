@@ -51,11 +51,11 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 
 <h2>Your call</h2><ol><li><p>The tortoise is a new drawing: she faces you now and keeps her pink bow. Does she look right?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
 <li><p>The smiling sun is a plain sun now, and the tunnel lamps are oil lanterns. Keep both?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Italy's last four levels still use generated pictures. Which one next: Trevi, the olive grove, Venice or Etna?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<li><p>Italy's last three levels still use generated pictures. Which one next: Trevi, the olive grove or Venice?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/italy/colosseum">Play it</a> <a class="pill" href="../#/world/italy/colosseum/doors-1">Trapdoors I, II, III</a> <a class="pill" href="../#/world/italy/colosseum/finale">Every door and the wave</a> <a class="pill" href="../#/world/italy/colosseum/payoff">The bow and the horn</a></p>
 </main>
 <script>
-const qs=["The tortoise is a new drawing: she faces you now and keeps her pink bow. Does she look right?","The smiling sun is a plain sun now, and the tunnel lamps are oil lanterns. Keep both?","Italy's last four levels still use generated pictures. Which one next: Trevi, the olive grove, Venice or Etna?"],titles=[]
+const qs=["The tortoise is a new drawing: she faces you now and keeps her pink bow. Does she look right?","The smiling sun is a plain sun now, and the tunnel lamps are oil lanterns. Keep both?","Italy's last three levels still use generated pictures. Which one next: Trevi, the olive grove or Venice?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
