@@ -1,0 +1,92 @@
+{
+ "title": "Red Outback: drawn by hand",
+ "checkIn": "fix",
+ "kaylee": "The outback is a real place now: a blue sky over Uluru, a gum tree with a pink galah in it, and Pip gets heart sunglasses. Everything she pokes answers.",
+ "questions": [
+  "Heart sunglasses on Pip: keep them, or go back to plain ones?",
+  "The game is still tap-to-hop counting. Rebuild it as a real toy next, or leave it?"
+ ],
+ "reels": [
+  {
+   "name": "outback-after",
+   "moments": [
+    "outback-dress",
+    "outback-pokes",
+    "outback-waterhole"
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "title": "Pack for the sun",
+   "before": "pics/pack-before.jpg",
+   "after": "pics/pack-after.jpg",
+   "caption": "No generated backdrop, no emoji: the hat, sunglasses, bottle, mittens and scarf are drawn, and the one in the tray is the one Pip wears."
+  },
+  {
+   "title": "Hop to Mama",
+   "before": "pics/mama-before.jpg",
+   "after": "pics/mama-after.jpg",
+   "caption": "Uluru, the far domes, spinifex and paper daisies. The lizard runs by on its back legs."
+  },
+  {
+   "title": "iPad upright",
+   "before": "pics/hop-tall-before.jpg",
+   "after": "pics/hop-tall-after.jpg",
+   "caption": "The scene is drawn for the screen it is on, so the tall iPad isn't half empty ground."
+  }
+ ],
+ "links": [
+  {
+   "label": "Play it",
+   "hash": "#/world/australia/outback"
+  },
+  {
+   "label": "Pack for the sun (poke the galah)",
+   "hash": "#/world/australia/outback/pack"
+  }
+ ],
+ "listens": [
+  {
+   "title": "The Red Outback",
+   "audio": "sfx/outback.mp3",
+   "items": [
+    {
+     "text": "the outback: a dry breeze, cicadas, far birds",
+     "at": 0,
+     "end": 6
+    },
+    {
+     "text": "Pip lands in the dust",
+     "at": 6.7,
+     "end": 7.18
+    },
+    {
+     "text": "the water hole splash",
+     "at": 7.88,
+     "end": 9.08
+    },
+    {
+     "text": "the galah squawks",
+     "at": 9.78,
+     "end": 10.66
+    },
+    {
+     "text": "the lizard scurries",
+     "at": 11.36,
+     "end": 12.04
+    },
+    {
+     "text": "gum leaves and dry grass",
+     "at": 12.74,
+     "end": 13.42
+    },
+    {
+     "text": "a knock on a rock",
+     "at": 14.12,
+     "end": 14.6
+    }
+   ]
+  }
+ ]
+}
