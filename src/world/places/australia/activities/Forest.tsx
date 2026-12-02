@@ -9,10 +9,11 @@ import { Stage, WIGGLE } from '../../../kit/Stage'
 import { StoryBeat } from '../../../kit/StoryBeat'
 import { useSections } from '../../../kit/sections'
 import SECTIONS from './Forest.sections'
-import { art } from '../art'
 import { L } from '../lines'
 import type { ActivityProps } from '../Place'
 import { Koko } from '../puppets/Koko'
+import { Butterfly, FOODS, GumLeaf, Heart, Note, type FoodName } from './ForestArt'
+import { GumBranch, GumForest } from './ForestScene'
 
 const ROUNDS = [
   { need: 2, prompt: L.forest.feed2 },
@@ -31,7 +32,7 @@ function useLandscape() {
     () => !!landscapeQuery?.matches,
   )
 }
-type Food = { id: string; leaf: boolean; emoji?: string }
+type Food = { id: string; leaf: boolean; food?: FoodName }
 
 export function Forest({ onDone, setProgress }: ActivityProps) {
   const { start, enter } = useSections(SECTIONS)
@@ -39,7 +40,7 @@ export function Forest({ onDone, setProgress }: ActivityProps) {
   const [round, setRound] = useState(start === 'feed-4' ? 1 : 0)
   useEffect(() => enter(phase === 'feed' ? round === 0 ? 'feed-2' : 'feed-4' : phase), [phase, round, enter])
   useEffect(() => setProgress(phase === 'sleep' ? 2 : phase === 'feed' ? round : 0, 3), [phase, round, setProgress])
-  if (phase === 'story') return <StoryBeat lines={[L.forest.story]} friend={<Koko height="100%" />} bg={art.bgForest} onDone={() => setPhase('feed')} />
+  if (phase === 'story') return <StoryBeat lines={[L.forest.story]} friend={<Koko height="100%" />} scene={<GumForest />} onDone={() => setPhase('feed')} />
   if (phase === 'feed') return <Feed round={round} setRound={setRound} onDone={() => setPhase('sleep')} />
   return <Lullaby onDone={onDone} />
 }
@@ -67,10 +68,8 @@ function ForestLife({ night = 0 }: { night?: number }) {
       }}
     >
       {leaves.map((l, i) => (
-        <motion.img
+        <motion.div
           key={i}
-          src={art.gumLeaf}
-          alt=""
           initial={{ y: '-10vh', x: 0, rotate: 0, opacity: 0 }}
           animate={{
             y: '110vh',
@@ -89,8 +88,12 @@ function ForestLife({ night = 0 }: { night?: number }) {
             left: `${l.x}%`,
             top: 0,
             width: l.size,
+            height: l.size,
+            willChange: 'transform',
           }}
-        />
+        >
+          <GumLeaf />
+        </motion.div>
       ))}
       {night < 0.5 && (
         <motion.div
@@ -105,44 +108,20 @@ function ForestLife({ night = 0 }: { night?: number }) {
             ease: 'easeInOut',
             delay: 2,
           }}
-          style={{ position: 'absolute', fontSize: 34 }}
+          style={{ position: 'absolute', willChange: 'transform' }}
         >
-          <motion.span animate={{ scaleX: [1, 0.3, 1] }} transition={{ duration: 0.3, repeat: Infinity }} style={{ display: 'inline-block' }}>
-            🦋
-          </motion.span>
+          <motion.div animate={{ scaleX: [1, 0.3, 1] }} transition={{ duration: 0.3, repeat: Infinity }} style={{ width: 54, height: 45 }}>
+            <Butterfly />
+          </motion.div>
         </motion.div>
       )}
     </div>
   )
 }
 
-/** A chunky eucalyptus branch for Koko to sit on. */
-function Branch() {
-  return (
-    <svg
-      viewBox="0 0 600 70"
-      preserveAspectRatio="none"
-      style={{
-        position: 'absolute',
-        left: '-35%',
-        width: '170%',
-        bottom: '1%',
-        height: '13%',
-        overflow: 'visible',
-        pointerEvents: 'none',
-      }}
-    >
-      <path
-        d="M-20 22 C120 8 250 14 330 16 C430 18 520 10 620 4 L620 50 C520 58 430 64 330 62 C240 60 120 58 -20 66Z"
-        fill="#D8C2A6"
-        stroke="#3A2A33"
-        strokeWidth="5"
-        strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
-      />
-      <path d="M60 40 C100 36 140 38 170 42 M390 42 C430 40 470 38 520 34" fill="none" stroke="#B89B7C" strokeWidth="5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-    </svg>
-  )
+function Tile({ food }: { food: Food }) {
+  const Picture = food.food ? FOODS[food.food] : GumLeaf
+  return <Picture />
 }
 
 function Feed({ round, setRound, onDone }: { round: number; setRound: (r: number) => void; onDone: () => void }) {
@@ -155,9 +134,9 @@ function Feed({ round, setRound, onDone }: { round: number; setRound: (r: number
           id: `r${round}-leaf${i}`,
           leaf: true,
         })),
-        { id: `r${round}-pizza`, leaf: false, emoji: '🍕' },
-        { id: `r${round}-icecream`, leaf: false, emoji: '🍦' },
-        ...(round > 0 ? [{ id: `r${round}-donut`, leaf: false, emoji: '🍩' }] : []),
+        { id: `r${round}-pizza`, leaf: false, food: 'pizza' as const },
+        { id: `r${round}-icecream`, leaf: false, food: 'icecream' as const },
+        ...(round > 0 ? [{ id: `r${round}-donut`, leaf: false, food: 'donut' as const }] : []),
       ]),
     [need, round],
   )
@@ -219,7 +198,7 @@ function Feed({ round, setRound, onDone }: { round: number; setRound: (r: number
   const landscape = useLandscape()
   const kokoH = landscape ? 'min(66vh, 50vw, 580px)' : 'min(46vh, 70vw, 520px)'
   return (
-    <Stage bg={art.bgForest} prompt={prompt}>
+    <Stage scene={<GumForest />} prompt={prompt}>
       <ForestLife />
       <DragArea
         style={{
@@ -230,6 +209,7 @@ function Feed({ round, setRound, onDone }: { round: number; setRound: (r: number
           alignItems: 'center',
           justifyContent: 'space-evenly',
           gap: 8,
+          pointerEvents: 'auto',
         }}
       >
         <div
@@ -242,7 +222,7 @@ function Feed({ round, setRound, onDone }: { round: number; setRound: (r: number
             justifyContent: 'center',
           }}
         >
-          <Branch />
+          <GumBranch />
           <DropZone id="koko" style={{ position: 'relative', height: '100%' }}>
             <div onClick={tickle} style={{ height: '100%' }}>
               <Koko ref={koko} height="100%" full={total / TOTAL} />
@@ -265,11 +245,13 @@ function Feed({ round, setRound, onDone }: { round: number; setRound: (r: number
                   position: 'absolute',
                   top: '10%',
                   left: '50%',
-                  fontSize: 'min(54px, 7vh)',
+                  width: 'min(58px, 7.5vh)',
+                  height: 'min(54px, 7vh)',
+                  marginLeft: 'max(-29px, -3.75vh)',
                   pointerEvents: 'none',
                 }}
               >
-                💗
+                <Heart />
               </motion.div>
             ))}
           </AnimatePresence>
@@ -289,28 +271,18 @@ function Feed({ round, setRound, onDone }: { round: number; setRound: (r: number
           <div
             style={{
               display: 'flex',
-              gap: 8,
-              background: 'rgba(255,255,255,0.85)',
+              gap: 6,
+              background: 'rgba(255,253,248,0.94)',
               borderRadius: 999,
-              padding: '6px 16px',
+              padding: '6px 18px',
               boxShadow: 'var(--shadow)',
               flexShrink: 0,
             }}
           >
             {Array.from({ length: need }, (_, i) => (
-              <motion.img
-                key={`${round}-${i}`}
-                src={art.gumLeaf}
-                alt=""
-                animate={{
-                  opacity: i < eaten.length ? 1 : 0.35,
-                  scale: i < eaten.length ? [1.4, 1] : 1,
-                }}
-                style={{
-                  height: 'min(52px, 8vh)',
-                  filter: i < eaten.length ? 'none' : 'grayscale(1) brightness(0.7)',
-                }}
-              />
+              <motion.div key={`${round}-${i}`} animate={{ scale: i < eaten.length ? [1.5, 1] : 1 }} style={{ width: 'min(52px, 8vh)', height: 'min(52px, 8vh)' }}>
+                <GumLeaf ghost={i >= eaten.length} />
+              </motion.div>
             ))}
           </div>
           <div
@@ -338,29 +310,12 @@ function Feed({ round, setRound, onDone }: { round: number; setRound: (r: number
                           width: 'var(--target)',
                           height: 'var(--target)',
                           borderRadius: 26,
-                          background: 'rgba(255,255,255,0.92)',
-                          display: 'grid',
-                          placeItems: 'center',
-                          boxShadow: 'var(--shadow)',
-                          fontSize: 'calc(var(--target) * 0.6)',
+                          background: '#FFFDF8',
+                          boxShadow: 'inset 0 -5px 0 #EFE3F2, var(--shadow)',
+                          padding: 'calc(var(--target) * 0.13)',
                         }}
                       >
-                        {food.leaf ? (
-                          <img
-                            src={art.gumLeaf}
-                            alt=""
-                            draggable={false}
-                            style={{
-                              position: 'absolute',
-                              inset: '10%',
-                              width: '80%',
-                              height: '80%',
-                              objectFit: 'contain',
-                            }}
-                          />
-                        ) : (
-                          food.emoji
-                        )}
+                        <Tile food={food} />
                       </div>
                     </Draggable>
                   </motion.div>
@@ -425,17 +380,7 @@ function Lullaby({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <Stage bg={art.bgForest} prompt={ready && sung.length < NOTES.length ? L.forest.lullaby : undefined} style={{ backgroundColor: '#2d2a4a' }}>
-      {/* Night falls over the whole scene (the Stage clips this oversized layer to the screen). */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: '-100vmax',
-          background: `rgba(40, 34, 92, ${0.12 + night * 0.5})`,
-          transition: 'background 1.2s',
-          pointerEvents: 'none',
-        }}
-      />
+    <Stage scene={<GumForest night={night} />} prompt={ready && sung.length < NOTES.length ? L.forest.lullaby : undefined}>
       <ForestLife night={night} />
       {flies.slice(0, 3 + sung.length * 4).map((f, i) => (
         <motion.div
@@ -468,7 +413,7 @@ function Lullaby({ onDone }: { onDone: () => void }) {
           justifyContent: 'center',
         }}
       >
-        <Branch />
+        <GumBranch night={night} />
         <Koko ref={koko} height="100%" sleepy={night} full={1} />
       </div>
       {ready &&
@@ -484,11 +429,12 @@ function Lullaby({ onDone }: { onDone: () => void }) {
                 left: `${n.x}%`,
                 top: `${n.y}%`,
                 translate: '-50% -50%',
-                fontSize: 'calc(var(--target) * 0.55)',
+                width: 'calc(var(--target) * 0.6)',
+                height: 'calc(var(--target) * 0.6)',
                 pointerEvents: 'none',
               }}
             >
-              🎵
+              <Note color="#FFF6CC" />
             </motion.div>
           ) : (
             <motion.button
@@ -510,15 +456,15 @@ function Lullaby({ onDone }: { onDone: () => void }) {
                 width: 'var(--target)',
                 height: 'var(--target)',
                 borderRadius: '50%',
-                background: 'var(--lavender)',
-                fontSize: 'calc(var(--target) * 0.55)',
-                display: 'grid',
-                placeItems: 'center',
-                border: '4px solid #fff',
+                background: '#EFE8FF',
+                padding: 'calc(var(--target) * 0.2)',
+                border: '5px solid #fff',
+                boxShadow: 'inset 0 -5px 0 #D9CCFF, var(--shadow)',
+                pointerEvents: 'auto',
                 zIndex: 3,
               }}
             >
-              🎵
+              <Note />
             </motion.button>
           ),
         )}

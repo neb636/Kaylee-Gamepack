@@ -14,7 +14,9 @@ export interface KokoProps {
 }
 
 const FUR = '#B8B1CC'
-const BELLY = '#DCD5EE'
+const FUR_SHADE = '#A39BC0'
+const BELLY = '#EDE7F8'
+const FLUFF = '#F6F1FD'
 const PINK = '#FF9DB6'
 const INK = '#3A2A33'
 const inkPass = () => inkPassIn(undefined, INK)
@@ -36,6 +38,9 @@ const win = (a: number, from: number, to: number) => (a > from && a < to ? Math.
 const HEAD = blob(250, 176, 162, 116, 20, 0.06, (a) => win(a, 0.1, 1.0) + win(a, Math.PI - 1.0, Math.PI - 0.1))
 // Ears: fluffy on the outside, smooth where they tuck behind the head.
 const EAR_L = blob(96, 112, 80, 82, 10, 0.12, (a) => 0.25 + 0.75 * Math.max(0, -Math.cos(a - 0.4)))
+// The white fluff inside each ear, around its pink middle.
+const FLUFF_L = blob(110, 122, 54, 58, 9, 0.16)
+const FLUFF_R = blob(390, 122, 54, 58, 9, 0.16)
 const EAR_R = blob(404, 112, 80, 82, 10, 0.12, (a) => 0.25 + 0.75 * Math.max(0, Math.cos(a + 0.4)))
 const BODY = 'M250 258 C338 258 390 330 392 396 C394 452 342 472 250 472 C158 472 106 452 108 396 C110 330 162 258 250 258Z'
 const TUFT = 'M216 80 C210 54 230 44 242 60 C244 38 268 38 268 58 C282 44 300 56 288 80 Z'
@@ -276,6 +281,11 @@ export const Koko = forwardRef<PuppetHandle, KokoProps>(function Koko({ height, 
     <>
       <g ref={r('body', pass)}>
         <path d={BODY} fill={FUR} />
+        {!pass && (
+          <g clipPath={`url(#${id}-body)`}>
+            <ellipse cx="250" cy="286" rx="150" ry="40" fill={FUR_SHADE} opacity="0.6" />
+          </g>
+        )}
       </g>
       {!pass && (
         <g ref={part('belly')}>
@@ -291,11 +301,21 @@ export const Koko = forwardRef<PuppetHandle, KokoProps>(function Koko({ height, 
     <g ref={r('head', pass)}>
       <g ref={r('earL', pass)}>
         <path d={EAR_L} fill={FUR} />
-        {!pass && <ellipse cx="114" cy="124" rx="42" ry="48" fill={PINK} />}
+        {!pass && (
+          <>
+            <path d={FLUFF_L} fill={FLUFF} />
+            <ellipse cx="114" cy="128" rx="30" ry="35" fill={PINK} />
+          </>
+        )}
       </g>
       <g ref={r('earR', pass)}>
         <path d={EAR_R} fill={FUR} />
-        {!pass && <ellipse cx="386" cy="124" rx="42" ry="48" fill={PINK} />}
+        {!pass && (
+          <>
+            <path d={FLUFF_R} fill={FLUFF} />
+            <ellipse cx="386" cy="128" rx="30" ry="35" fill={PINK} />
+          </>
+        )}
       </g>
       {/* The head keeps its own outline over the ears (the tuft on top melts into it). */}
       {!pass && (
@@ -308,7 +328,11 @@ export const Koko = forwardRef<PuppetHandle, KokoProps>(function Koko({ height, 
       <path d={HEAD} fill={FUR} />
       {!pass && (
         <>
-          <path d="M156 124 Q170 113 184 121 M316 121 Q330 113 344 124" {...line(3.4)} />
+          {/* A soft shade under her chin and the pale fur around her mouth. */}
+          <g clipPath={`url(#${id}-head)`}>
+            <ellipse cx="262" cy="300" rx="170" ry="44" fill={FUR_SHADE} opacity="0.55" />
+          </g>
+          <ellipse cx="250" cy="216" rx="58" ry="36" fill={FLUFF} />
           <ellipse ref={part('blushL')} rx="20" ry="12" fill={PINK} opacity="0.85" transform="translate(152 190)" />
           <ellipse ref={part('blushR')} rx="20" ry="12" fill={PINK} opacity="0.85" transform="translate(348 190)" />
           {eye('L', 174)}
@@ -318,7 +342,7 @@ export const Koko = forwardRef<PuppetHandle, KokoProps>(function Koko({ height, 
           <path ref={part('smile')} d="M232 214 Q241 225 250 216 Q259 225 268 214" {...line(3.4)} />
           <path ref={part('tongueOut')} fill="#FF8FA8" stroke={INK} strokeWidth="3" style={{ display: 'none' }} />
           <path d={NOSE} fill={INK} />
-          <ellipse cx="240" cy="146" rx="7" ry="10" fill="#fff" opacity="0.28" transform="rotate(-20 240 146)" />
+          <ellipse cx="239" cy="146" rx="8" ry="11" fill="#fff" opacity="0.4" transform="rotate(-20 239 146)" />
         </>
       )}
     </g>
@@ -329,6 +353,12 @@ export const Koko = forwardRef<PuppetHandle, KokoProps>(function Koko({ height, 
       <defs>
         <clipPath id={`${id}-mouth`}>
           <path ref={part('mouthClip')} />
+        </clipPath>
+        <clipPath id={`${id}-head`}>
+          <path d={HEAD} />
+        </clipPath>
+        <clipPath id={`${id}-body`}>
+          <path d={BODY} />
         </clipPath>
       </defs>
       <g ref={part('root')} strokeLinejoin="round">
