@@ -11,7 +11,7 @@ import bgTreviFullTall from './assets/bg-trevi-full-tall.webp'
 import bgTreviFull from './assets/bg-trevi-full.webp'
 import bruno from './assets/sticker-bruno.svg'
 import bruschetta from './assets/bruschetta.webp'
-import cesare from './assets/cesare.webp'
+import cesare from './assets/sticker-cesare.svg'
 import colorBruno from './assets/bg-color-bruno.webp'
 import colorColosseum from './assets/bg-color-colosseum.webp'
 import colorGondola from './assets/bg-color-gondola.webp'
@@ -40,18 +40,12 @@ import spina from './assets/spina.webp'
 import springRock from './assets/spring-rock.webp'
 import tambourine from './assets/tambourine.webp'
 import tomato from './assets/topping-tomato.svg'
-import bgColosseum from './assets/bg-colosseum.webp'
-import bgColosseumTall from './assets/bg-colosseum-tall.webp'
 import civetta from './assets/civetta.webp'
-import romanHorn from './assets/roman-horn.webp'
-import tortoise from './assets/tortoise.webp'
+import romanHorn from './assets/roman-horn.svg'
 
 export const art = {
-  bgColosseum,
-  bgColosseumTall,
   civetta,
   romanHorn,
-  tortoise,
   basil,
   bgAqueduct,
   bgAqueductTall,

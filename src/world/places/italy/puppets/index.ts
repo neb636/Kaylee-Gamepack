@@ -15,6 +15,7 @@ import { Pina } from './Pina'
 import { Queen, QUEEN_ACTIONS } from './Queen'
 import { Raffaele, RAFFAELE_ACTIONS } from './Raffaele'
 import { Spina, SPINA_ACTIONS } from './Spina'
+import { Tortoise, TORTOISE_ACTIONS } from './Tortoise'
 
 const P = L.pizza
 
@@ -36,6 +37,7 @@ export const PUPPETS: PuppetEntry[] = [
   { id: 'queen', name: 'Queen Margherita', render: (ref, height) => createElement(Queen, { ref, height }), actions: Object.keys(QUEEN_ACTIONS), lines: [P.queenHello, P.queenYum] },
   { id: 'raffaele', name: 'Raffaele Esposito', render: (ref, height) => createElement(Raffaele, { ref, height }), actions: Object.keys(RAFFAELE_ACTIONS), lines: [P.story1, P.story2] },
   { id: 'bufala', name: 'Signora Bufala', render: (ref, height) => createElement(Bufala, { ref, height }), actions: Object.keys(BUFALA_ACTIONS), lines: [P.bufalaHello, P.bufalaFact, P.bufalaOrder, P.bufalaYum] },
+  { id: 'tortoise', name: 'The tortoise', render: (ref, height) => createElement(Tortoise, { ref, height }), actions: Object.keys(TORTOISE_ACTIONS), lines: [L.colosseum.pop.tortoise, ...L.tickle.tortoise] },
   { id: 'nino', name: 'Nino', render: (ref, height) => createElement(Nino, { ref, height }), actions: Object.keys(NINO_ACTIONS), lines: [] },
   { id: 'nino-hot', name: 'Nino (hot)', render: (ref, height) => createElement(Nino, { ref, height, hot: 1 }), actions: Object.keys(NINO_ACTIONS) },
   { id: 'marina', name: 'Marina', render: (ref, height) => createElement(Marina, { ref, height }), actions: Object.keys(GUEST_ACTIONS), lines: [L.etna.order.marina, L.etna.eat.marina, L.etna.more.marina] },

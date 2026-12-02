@@ -1,8 +1,9 @@
 # Italy art style (add-on to `art/STYLE.md`)
 
-**The pizzeria is drawn by hand** (2026-12-01, `docs/art.md`): scenery in the game shelf's flat look
-(`src/world/shelf/STYLE.md`, no outlines), and the things she plays with and the characters in the line below. New
-art for the pizzeria is drawn the same way (`activities/pizzeria/scenes/stage.tsx` has the tones), never generated.
+**The pizzeria and the Colosseum are drawn by hand** (2026-12-01, `docs/art.md`): scenery in the game shelf's flat
+look (`src/world/shelf/STYLE.md`, no outlines), and the things she plays with and the characters in the line below.
+New art for those two levels is drawn the same way (`activities/pizzeria/scenes/stage.tsx` has the tones), never
+generated.
 **Snow on a Volcano (Etna) is drawn by hand as well** (2026-12-01): its scenery is SVG in the same flat look
 (`assets/etna-*.svg`, `activities/etna/Scenery.tsx`), and what she plays with, the critters and the friends keep the
 ink line below. New art for Etna is drawn the same way, never generated.
