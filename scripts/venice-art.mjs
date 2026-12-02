@@ -20,8 +20,8 @@ const EYE = '#4A2616'
 const BLUSH = '#F9C4C0'
 
 const n = (v) => String(Math.round(v * 2) / 2)
-/** Round every number in a path or attribute string to 0.5. */
-const tidy = (s) => s.replace(/-?\d+\.\d+/g, (m) => n(parseFloat(m)))
+/** Round coordinates to 0.5. Opacities and scales keep their own values (0.13 must not become 0). */
+const tidy = (s) => s.replace(/(opacity="[^"]*"|scale\([^)]*\))|-?\d+\.\d+/g, (m, keep) => keep ?? n(parseFloat(m)))
 const written = []
 function save(name, w, h, title, body) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(w)} ${n(h)}">\n  <title>${title}</title>\n${tidy(body)}\n</svg>\n`
