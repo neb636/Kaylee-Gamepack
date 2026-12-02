@@ -4,10 +4,10 @@ import { defineSections } from '../../../../kit/sections'
 export default defineSections('italy', 'trevi', {
   sections: [
     { id: 'story', name: 'The fountain is dry (story)' },
-    { id: 'spring', name: 'Find the spring' },
-    { id: 'arches-1', name: 'Arches, round 1 (three gaps)' },
-    { id: 'arches-2', name: 'Arches, round 2 (four gaps, two alike)' },
-    { id: 'water-on', name: 'Water on: follow it to Rome' },
+    { id: 'spring', name: 'Knock the rock off the spring' },
+    { id: 'hill', name: 'Lead the water down the hill' },
+    { id: 'valley', name: 'The water bridge: arches rise under it' },
+    { id: 'rome', name: 'Through Rome: water for the friends' },
     { id: 'fountain', name: 'The fountain fills, toss coins' },
   ],
 })

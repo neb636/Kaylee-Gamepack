@@ -1,388 +1,333 @@
-// The Trevi Fountain, seen from the front at eye level: the water arrives (dry picture → full picture with a big splash),
-// then the coin toss. She flicks a coin up; it arcs INTO the picture (getting smaller as it goes away) and plops into the
-// basin. Two coins for Kaylee, then Lupa tosses one and wishes out loud, and a wishing star rises for the opera night.
-import { animate, AnimatePresence, motion, useMotionValue } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
-import { bigCelebration, burst, pick, say, SparklePuppet, sounds, useAlive, useElementSize, useLandscape, usePointerDrag, wait, type PuppetHandle, useTimers } from '../../../../../sdk'
-import { sfx } from '../../../../kit/sfx'
+// The fountain fills, and then it's a toy: she picks a gold coin off the pile and lets it go, and it flips through
+// the air into the water. It can't miss (wherever she lets go, it lands in the basin), a plain tap tosses one too,
+// and the pile never runs out. Her coins stay on the bottom, glinting. Two coins and she'll come back to Rome one
+// day; then Lupa tosses hers and wishes she could sing, and the wishing star rises for the opera night.
+// Pokes: the jets squirt Lupa or Sparkle, the sea king spouts, the pigeons flap off the roof.
+import { AnimatePresence, motion } from 'motion/react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
+import { bigCelebration, burst, say, sounds, spendHint, SparklePuppet, useAlive, useElementSize, useGameLoop, useTimers, wait, type Line, type PuppetHandle } from '../../../../../sdk'
 import { PromptBubble } from '../../../../kit/Stage'
-import { art } from '../../art'
 import { L } from '../../lines'
-import { INK } from '../../puppets/ink'
 import { Lupa } from '../../puppets/Lupa'
 import type { WordId } from '../../WordCard'
-import { water } from './audio'
-import { WATER } from './Stone'
+import { StarFace } from '../opera/art'
+import { FountainArt, fountainLayout } from './FountainScene'
+import type { Pt } from './geo'
+import { Ink, TONE } from './scenes/tones'
+import { beds, wsfx } from './sfx'
+import { Spray } from './spray'
 
 const T = L.trevi
-type Pt = { x: number; y: number }
+const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y)
+/** Most coins drawn on the bottom (the oldest go when there are more). */
+const SUNK = 14
+const FLIGHTS = 4
 
-/** Spots in the pictures (fractions): where coins land, the shell the water bursts from, where the friends stand. */
-const SPOTS = {
-  wide: { land: [{ x: 0.42, y: 0.735 }, { x: 0.58, y: 0.745 }, { x: 0.33, y: 0.74 }], shell: { x: 0.5, y: 0.6 }, pool: { x: 0.5, y: 0.73, w: 0.62 }, feet: 0.985, lupa: 0.13, sparkle: 0.87, h: 0.3 },
-  tall: { land: [{ x: 0.42, y: 0.795 }, { x: 0.6, y: 0.805 }, { x: 0.3, y: 0.79 }], shell: { x: 0.5, y: 0.7 }, pool: { x: 0.5, y: 0.8, w: 0.74 }, feet: 0.975, lupa: 0.17, sparkle: 0.83, h: 0.16 },
+interface Flight {
+  from: Pt
+  to: Pt
+  t: number
+  dur: number
+  hers: boolean
 }
 
-export function Fountain({ onStep, onDone, showWord }: { onStep: () => void; onDone: () => void; showWord: (w: WordId) => void }) {
+/** A gold coin around (0, 0), 34 across, with Italy's ink line (she plays with it). */
+function Coin() {
+  return (
+    <Ink w={4}>
+      <ellipse cx={0} cy={5} rx={34} ry={34} fill={TONE.goldShade} />
+      <circle r={34} fill={TONE.gold} />
+      <circle r={24} fill={TONE.goldLight} />
+      <path d="M0-14l4 9l10 1l-8 7l3 10l-9-6l-9 6l3-10l-8-7l10-1Z" fill={TONE.gold} />
+    </Ink>
+  )
+}
+
+export function Fountain({ onStar, onDone, showWord }: { onStar: () => void; onDone: () => void; showWord: (w: WordId) => void }) {
   const timers = useTimers()
-  const box = useRef<HTMLDivElement>(null)
-  const { width: W, height: H } = useElementSize(box)
-  const landscape = useLandscape()
   const alive = useAlive()
+  const root = useRef<HTMLDivElement>(null)
+  const probe = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const { width, height } = useElementSize(root)
+  const u = Math.min(width, height) / 1000
+  const lay = useMemo(() => (u > 0 ? fountainLayout(width / u, height / u, (probe.current?.offsetHeight ?? 80) / u) : null), [width, height, u])
   const lupa = useRef<PuppetHandle>(null)
   const sparkle = useRef<PuppetHandle>(null)
   const [full, setFull] = useState(false)
-  const [coinReady, setCoinReady] = useState(false)
-  const [coins, setCoins] = useState(0) // coins she has tossed
-  const [prompt, setPrompt] = useState<string | null>(null)
-  const [plops, setPlops] = useState<{ id: number; x: number; y: number }[]>([])
-  const [lupaCoin, setLupaCoin] = useState(false)
+  const [sunk, setSunk] = useState<Pt[]>([])
+  const [poke, setPoke] = useState({ id: '', n: 0 })
+  const [prompt, setPrompt] = useState<Line | null>(null)
+  const [squirt, setSquirt] = useState<{ side: number; n: number } | null>(null)
   const [star, setStar] = useState(false)
-  const [flying, setFlying] = useState(false)
-  const coinsRef = useRef(0)
+  const [birds, setBirds] = useState(0)
+  const st = useRef({ lay, full: false, held: null as Pt | null, flights: [] as Flight[], tossed: 0, idle: 0, tickled: false, ending: false })
+  st.current.lay = lay
+  const el = useRef({ held: null as SVGGElement | null, fly: [] as (SVGGElement | null)[] })
+  const spray = useRef(new Spray())
 
-  const s = landscape ? SPOTS.wide : SPOTS.tall
-  const ratio = landscape ? 1.5 : 1024 / 1536
-  const bw = Math.max(W, H * ratio)
-  const bh = bw / ratio
-  const P = (fx: number, fy: number): Pt => ({ x: (W - bw) / 2 + fx * bw, y: (H - bh) / 2 + fy * bh })
-  const feet = Math.min(P(0, s.feet).y, H - 10)
-  const friendH = Math.min(s.h * bh, H * 0.3, W * 0.24)
-  const coinS = Math.min(landscape ? W * 0.095 : W * 0.17, H * 0.13, 140)
-  const coinHome = { x: W / 2, y: Math.min(P(0.5, 0.925).y, H - coinS * 0.62 - 10) }
+  useEffect(() => beds.fountain(), [])
 
-  // The water arrives: a moment of dry fountain, then a rush and a big splash.
+  // The water she brought arrives: a rush, the basin fills, everybody cheers. Then the coins are hers.
   useEffect(() => {
     void (async () => {
-      await wait(700)
+      await wait(900)
       if (!alive()) return
-      sounds.whoosh()
-      await wait(350)
-      if (!alive()) return
+      wsfx.rush()
+      st.current.full = true
       setFull(true)
-      sfx.splash()
-      sounds.sparkle()
-      bigCelebration(1600)
+      bigCelebration(1500)
       void lupa.current?.play('cheer')
       void sparkle.current?.play('cheer')
-      onStep()
+      onStar()
       showWord('bellissima')
       await say(T.full)
       if (!alive()) return
-      setCoinReady(true)
-      void sparkle.current?.play('wave')
-      await say(T.romans)
-      if (!alive() || coinsRef.current > 0) return
-      await say(T.longAgo)
-      if (!alive() || coinsRef.current > 0) return
-      await say(T.still)
-      if (!alive() || coinsRef.current > 0) return
-      setPrompt(T.flick)
+      setPrompt(T.coins)
+      for (const line of [T.romans, T.longAgo, T.still]) {
+        await wait(400)
+        if (!alive() || st.current.tossed > 0) return
+        await say(line, { interrupt: false })
+      }
     })()
   }, [])
 
-  const plop = (at: Pt) => {
-    water.plink()
-    sfx.splash()
-    const id = Date.now() + Math.random()
-    setPlops((p) => [...p.slice(-3), { id, ...at }])
-    timers.later(() => setPlops((p) => p.filter((q) => q.id !== id)), 1600)
+  /** A coin leaves `from` and lands in the basin under where it was let go. */
+  const toss = (from: Pt, hers = true) => {
+    const s = st.current
+    const g = s.lay!
+    if (s.flights.length >= FLIGHTS) return
+    const half = g.bw / 2 - 90
+    const x = Math.min(g.cx + half, Math.max(g.cx - half, from.x + (Math.random() - 0.5) * 60))
+    const k = 1 - ((x - g.cx) / (g.bw / 2 - 30)) ** 2
+    const to = { x, y: g.rimY + 6 + (Math.random() - 0.3) * 30 * Math.sqrt(Math.max(0.1, k)) }
+    s.flights.push({ from, to, t: 0, dur: 0.75, hers })
+    wsfx.coinUp()
   }
 
-  /** Her coin landed. */
-  const landed = async (at: Pt) => {
-    plop(at)
-    const n = coinsRef.current
-    onStep()
-    void lupa.current?.play('cheer')
-    if (n === 1) {
-      burst(at.x / W, at.y / H)
-      setPrompt(null)
-      setFlying(false)
-      await say(T.one)
+  const landed = (f: Flight) => {
+    const s = st.current
+    wsfx.coin()
+    spray.current.splash(f.to.x, f.to.y, 12, TONE.waterLight, 380)
+    spray.current.ripple(f.to.x, f.to.y)
+    setSunk((c) => [...c.slice(-(SUNK - 1)), f.to])
+    if (!f.hers) return
+    const n = (s.tossed += 1)
+    void lupa.current?.play('hop')
+    if (n > 2) return
+    onStar()
+    setPrompt(null)
+    burst(f.to.x / s.lay!.W, f.to.y / s.lay!.H)
+    void (async () => {
+      if (n === 1) {
+        await say(T.one)
+        return
+      }
+      // Two coins: she'll come back to Rome. Then it's Lupa's turn, and her wish.
+      s.ending = true
+      await say(T.two)
       if (!alive()) return
       await say(T.comeBack)
       if (!alive()) return
-      if (coinsRef.current === 1) setPrompt(T.oneMore)
+      void lupa.current?.play('wave')
+      await say(T.lupaTurn)
+      if (!alive()) return
+      const g = s.lay!
+      void lupa.current?.play('hop')
+      toss({ x: g.friendH * 0.55, y: g.H - g.friendH * 0.8 }, false)
+      await wait(1200)
+      if (!alive()) return
+      void lupa.current?.play('howl')
+      await say(T.wish)
+      if (!alive()) return
+      setStar(true)
+      sounds.sparkle()
+      void sparkle.current?.play('cheer')
+      await wait(900)
+      for (const line of [T.star, T.starWaits, T.help]) {
+        if (!alive()) return
+        await say(line)
+      }
+      await wait(500)
+      if (alive()) onDone()
+    })()
+  }
+
+  const prod = (id: string) => {
+    const s = st.current
+    setPoke((p) => ({ id, n: p.n + 1 }))
+    if (id === 'jet0' || id === 'jet1') {
+      const side = id === 'jet0' ? -1 : 1
+      wsfx.squirt()
+      setSquirt((q) => ({ side, n: (q?.n ?? 0) + 1 }))
+      timers.later(() => {
+        if (side < 0) {
+          void lupa.current?.play('shake')
+          if (!s.tickled && !s.ending) {
+            s.tickled = true
+            void say(T.tickles, { interrupt: false })
+          }
+        } else void sparkle.current?.play('cheer')
+        wsfx.splash()
+      }, 380)
+    } else if (id === 'king') wsfx.squirt()
+    else if (id === 'birds') {
+      wsfx.flap()
+      setBirds((n) => n + 1)
+    }
+  }
+
+  const toUnits = (e: RPointerEvent): Pt => {
+    const r = root.current!.getBoundingClientRect()
+    return { x: (e.clientX - r.left) / u, y: (e.clientY - r.top) / u }
+  }
+  const down = (e: RPointerEvent) => {
+    const s = st.current
+    const g = s.lay
+    if (!g || !s.full) return
+    const p = toUnits(e)
+    s.idle = 0
+    if (dist(p, g.pile) < 150) {
+      s.held = p
+      root.current!.setPointerCapture(e.pointerId)
+      sounds.pickup()
       return
     }
-    burst(at.x / W, at.y / H)
-    setPrompt(null)
-    setCoinReady(false)
-    await say(T.two)
-    if (!alive()) return
-    // Lupa's turn: she hops, tosses her coin and wishes out loud.
-    void lupa.current?.play('wave')
-    await say(T.lupaTurn)
-    if (!alive()) return
-    void lupa.current?.play('hop')
-    await wait(250)
-    setLupaCoin(true)
-    await wait(1100)
-    if (!alive()) return
-    plop(P(s.land[2].x, s.land[2].y))
-    await wait(300)
-    void lupa.current?.play('howl')
-    await say(T.wish)
-    if (!alive()) return
-    setStar(true)
-    sounds.sparkle()
-    void sparkle.current?.play('cheer')
-    await wait(900)
-    await say(T.star)
-    if (!alive()) return
-    await say(T.starWaits)
-    if (!alive()) return
-    await say(T.help)
-    if (!alive()) return
-    await wait(500)
-    if (alive()) onDone()
+    const hit = g.jets.findIndex((j) => dist(p, j) < 120)
+    if (hit >= 0) prod(`jet${hit}`)
+    else if (dist(p, g.king) < 130) prod('king')
+    else if (dist(p, g.birds) < 130) prod('birds')
+    else {
+      spray.current.ripple(p.x, p.y)
+      sounds.pop()
+    }
+  }
+  const move = (e: RPointerEvent) => {
+    if (st.current.held) st.current.held = toUnits(e)
+  }
+  const up = () => {
+    const s = st.current
+    if (!s.held) return
+    toss(s.held)
+    s.held = null
   }
 
-  const toss = () => {
-    if (!coinReady || flying || coinsRef.current >= 2) return
-    setFlying(true)
-    coinsRef.current += 1
-    setCoins(coinsRef.current)
-    setPrompt(null)
-    sounds.whoosh()
-    void sparkle.current?.play('hop')
-  }
+  useGameLoop((dt, time) => {
+    const s = st.current
+    const E = el.current
+    if (!s.lay) return
+    if (E.held) {
+      E.held.style.display = s.held ? '' : 'none'
+      if (s.held) E.held.setAttribute('transform', `translate(${s.held.x.toFixed(1)} ${(s.held.y - 30).toFixed(1)}) scale(1.25)`)
+    }
+    for (const f of s.flights) f.t += dt / f.dur
+    for (const f of s.flights.filter((x) => x.t >= 1)) landed(f)
+    s.flights = s.flights.filter((x) => x.t < 1)
+    for (let i = 0; i < FLIGHTS; i++) {
+      const n = E.fly[i]
+      const f = s.flights[i]
+      if (!n) continue
+      n.style.display = f ? '' : 'none'
+      if (!f) continue
+      // Up and over: a tall arc, the coin flipping and getting smaller as it flies away from her.
+      const k = f.t
+      const x = f.from.x + (f.to.x - f.from.x) * k
+      const y = f.from.y + (f.to.y - f.from.y) * k - Math.sin(k * Math.PI) * (260 + Math.max(0, f.from.y - f.to.y) * 0.25)
+      const size = 1.25 - k * 0.8
+      n.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${size.toFixed(3)} ${(size * Math.cos(k * Math.PI * 5)).toFixed(3)})`)
+    }
+    // Nothing tossed for a while: Sparkle says how, and a coin hops on the pile.
+    s.idle = s.full && !s.held && !s.ending && s.tossed < 2 ? s.idle + dt : 0
+    if (s.idle > 8) {
+      s.idle = 0
+      setPrompt(T.coins)
+      setPoke((p) => ({ id: 'pile', n: p.n + 1 }))
+      if (spendHint(T.coins)) void say(T.coins, { interrupt: false })
+    }
+    const c = canvas.current
+    if (c) spray.current.frame(c, dt, u)
+    void time
+  })
 
-  const at = s.land[Math.min(coins, 2) - 1] ?? s.land[0]
+  const wide = width > height
   return (
-    <div ref={box} style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#7FD0F6' }}>
-      {W > 0 && (
+    <div ref={root} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} style={{ position: 'absolute', inset: 0, overflow: 'hidden', touchAction: 'none', userSelect: 'none', background: TONE.sky }}>
+      <div ref={probe} style={{ position: 'absolute', height: 'var(--top-clear)', width: 1, visibility: 'hidden' }} />
+      {lay && (
         <>
-          <div style={{ position: 'absolute', left: (W - bw) / 2, top: (H - bh) / 2, width: bw, height: bh, background: `url(${landscape ? art.bgTreviDry : art.bgTreviDryTall}) center / 100% 100%` }}>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: full ? 1 : 0 }} transition={{ duration: 1.1 }} style={{ position: 'absolute', inset: 0, background: `url(${landscape ? art.bgTreviFull : art.bgTreviFullTall}) center / 100% 100%` }} />
+          <svg viewBox={`0 0 ${lay.W} ${lay.H}`} width="100%" height="100%" style={{ position: 'absolute', inset: 0, display: 'block' }}>
+            <FountainArt L={lay} full={full} poke={poke} coins={sunk} />
+            {/* Two pigeons on the roof: a tap and they flap off and come back. */}
+            <motion.g key={birds} animate={birds ? { y: [0, -160, -120, 0], x: [0, 70, -40, 0] } : undefined} transition={{ duration: 1.8 }}>
+              {[0, 56].map((dx) => (
+                <g key={dx} transform={`translate(${lay.birds.x + dx - 28} ${lay.birds.y})`}>
+                  <ellipse cx={0} cy={-14} rx={20} ry={14} fill="#B9B4D6" />
+                  <circle cx={14} cy={-30} r={11} fill="#B9B4D6" />
+                  <path d="M24-30l10 3l-10 3Z" fill="#F29A3D" />
+                  <circle cx={17} cy={-32} r={2.4} fill={TONE.ink} />
+                  <path d="M-18-14l-14 8l14 2Z" fill="#9C96C2" />
+                </g>
+              ))}
+            </motion.g>
+            {/* A poked jet squirts right over to whoever stands on that side. */}
+            {squirt && (
+              <motion.path key={squirt.n} d={`M${lay.cx + squirt.side * lay.bw * 0.3} ${lay.rimY}Q${lay.cx + squirt.side * lay.bw * 0.46} ${lay.rimY - 420} ${squirt.side < 0 ? lay.friendH * 0.5 : lay.W - lay.friendH * 0.5} ${lay.H - lay.friendH * 0.72}`} fill="none" stroke={TONE.water} strokeWidth={16} strokeLinecap="round" strokeDasharray="40 18" initial={{ pathLength: 0, opacity: 1 }} animate={{ pathLength: 1, opacity: [1, 1, 0] }} transition={{ duration: 0.7 }} />
+            )}
+          </svg>
+          <div style={{ position: 'absolute', left: 8 * u, bottom: 20 * u }}>
+            <Lupa ref={lupa} height={`${lay.friendH * u}px`} onTap={() => void lupa.current?.play('howl')} />
           </div>
-          {full && <BigSplash at={P(s.shell.x, s.shell.y)} size={bw * 0.32} />}
-          {full && <Shimmer pool={{ ...P(s.pool.x, s.pool.y), w: s.pool.w * bw }} size={bw * 0.02} />}
-          {plops.map((p) => (
-            <Plop key={p.id} x={p.x} y={p.y} size={bw * 0.05} />
-          ))}
-
-          {/* Lupa and Sparkle stand on the cobbles in front of the basin. */}
-          <div style={{ position: 'absolute', left: Math.max(4, P(s.lupa, 0).x - friendH * 0.42), top: feet - friendH * 0.985, zIndex: 6 }}>
-            <motion.button
-              aria-label="Lupa"
-              whileTap={{ scale: 0.94 }}
-              onClick={() => {
-                sounds.pop()
-                void lupa.current?.play('wag')
-                void say(pick(L.tickle.lupa))
-              }}
-              style={{ background: 'none', border: 'none', padding: 0, display: 'block' }}
-            >
-              <Lupa ref={lupa} height={`${friendH}px`} />
-            </motion.button>
+          <div style={{ position: 'absolute', right: 8 * u, bottom: 20 * u, pointerEvents: 'none' }}>
+            <SparklePuppet ref={sparkle} height={`${lay.friendH * 0.9 * u}px`} lookToward={-0.5} />
           </div>
-          <div style={{ position: 'absolute', left: Math.min(W - friendH * 0.95, P(s.sparkle, 0).x - friendH * 0.47), top: feet - friendH * 1.08, zIndex: 6, pointerEvents: 'none' }}>
-            <SparklePuppet ref={sparkle} height={`${friendH * 1.1}px`} lookToward={-0.5} flip />
-          </div>
-
-          {/* Lupa's coin flies from her paw into the water. */}
-          {lupaCoin && (
-            <FlyingCoin
-              from={{ x: Math.max(4, P(s.lupa, 0).x - friendH * 0.42) + friendH * 0.75, y: feet - friendH * 0.55 }}
-              to={P(s.land[2].x, s.land[2].y)}
-              size={coinS * 0.6}
-              peak={P(0.5, s.shell.y - 0.12).y}
-            />
-          )}
-
-          {/* Her coins: the one waiting at the bottom, and the one in the air. */}
+          <svg viewBox={`0 0 ${lay.W} ${lay.H}`} width="100%" height="100%" style={{ position: 'absolute', inset: 0, display: 'block', pointerEvents: 'none' }}>
+            {/* The pile of coins, on a little pink cloth. */}
+            {full && (
+              <motion.g initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', bounce: 0.5, delay: 1 }} style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}>
+                <g transform={`translate(${lay.pile.x} ${lay.pile.y})`}>
+                  <ellipse cx={0} cy={34} rx={150} ry={36} fill="#F29CBC" />
+                  <ellipse cx={0} cy={28} rx={150} ry={36} fill="#FFC4DA" />
+                  {[[-78, 18, 0.8], [70, 20, 0.8], [-34, -4, 0.9], [36, -2, 0.9]].map(([x, y, k], i) => (
+                    <g key={i} transform={`translate(${x} ${y}) scale(${k} ${k * 0.72})`}>
+                      <Coin />
+                    </g>
+                  ))}
+                  <motion.g key={poke.id === 'pile' ? poke.n : 0} animate={poke.id === 'pile' ? { y: [0, -50, 0, -20, 0] } : { y: [0, -8, 0] }} transition={poke.id === 'pile' ? { duration: 0.7 } : { repeat: Infinity, duration: 1.2 }}>
+                    <g transform="translate(0 -30)">
+                      <Coin />
+                    </g>
+                  </motion.g>
+                </g>
+              </motion.g>
+            )}
+            {Array.from({ length: FLIGHTS }, (_, i) => (
+              <g key={i} ref={(n) => void (el.current.fly[i] = n)} style={{ display: 'none' }}>
+                <Coin />
+              </g>
+            ))}
+            <g ref={(n) => void (el.current.held = n)} style={{ display: 'none' }}>
+              <Coin />
+            </g>
+          </svg>
+          <canvas ref={canvas} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />
           <AnimatePresence>
-            {coinReady && coins < 2 && !flying && <Coin key={`c${coins}`} at={coinHome} size={coinS} onToss={toss} onTapHint={() => void say(T.flickHint)} />}
+            {star && (
+              <motion.div initial={{ left: lay.cx * 0.5 * u, top: lay.rimY * u, scale: 0 }} animate={{ left: lay.cx * u, top: (lay.rimY - lay.fh * 0.86) * u, scale: 1, rotate: [0, -10, 10, 0] }} transition={{ duration: 1.4 }} style={{ position: 'absolute', translate: '-50% -50%', pointerEvents: 'none' }}>
+                <StarFace size={150 * u} />
+              </motion.div>
+            )}
           </AnimatePresence>
-          {coins > 0 && (
-            <FlyingCoin
-              key={`f${coins}`}
-              from={coinHome}
-              to={P(at.x, at.y)}
-              size={coinS}
-              peak={P(0.5, s.shell.y - 0.18).y}
-              onLand={() => void landed(P(at.x, at.y))}
-            />
-          )}
-
-          <AnimatePresence>{star && <WishStar from={P(s.land[2].x, s.land[2].y)} to={{ x: W * 0.5, y: Math.max(130, H * 0.2) }} size={Math.min(W, H) * 0.16} />}</AnimatePresence>
+          <AnimatePresence>
+            {prompt && (
+              <motion.div key="prompt" exit={{ opacity: 0, y: -20 }} style={{ position: 'absolute', left: 12, right: 12, top: wide ? 'calc(var(--top-clear) + 4px)' : 'calc(var(--top-clear) + 12px)', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+                <div style={{ pointerEvents: 'auto' }} onPointerDown={(e) => e.stopPropagation()}>
+                  <PromptBubble text={prompt} />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </>
       )}
-      {prompt && (
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 'var(--top-clear)', display: 'flex', justifyContent: 'center', padding: '0 24px', zIndex: 20, pointerEvents: 'none' }}>
-          <div style={{ pointerEvents: 'auto' }}>
-            <PromptBubble text={prompt} />
-          </div>
-        </div>
-      )}
     </div>
-  )
-}
-
-/** The coin face-on: a flat sticker seen from the front, like everything else in the scene. */
-function CoinFace({ size }: { size: number }) {
-  return <img src={art.coin} alt="" draggable={false} style={{ width: size, height: size, display: 'block', pointerEvents: 'none' }} />
-}
-
-/** The coin waiting on the cobbles: swipe up on it (or tap) to toss it. */
-function Coin({ at, size, onToss, onTapHint }: { at: Pt; size: number; onToss: () => void; onTapHint: () => void }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const taps = useRef(0)
-  usePointerDrag(ref, {
-    threshold: 6,
-    onStart: () => sounds.pickup(),
-    onMove: (i) => {
-      const el = ref.current!
-      el.style.transition = 'none'
-      el.style.transform = `translate(${i.dx * 0.3}px, ${Math.max(-60, Math.min(20, i.dy * 0.5))}px)`
-    },
-    onEnd: (i) => {
-      const el = ref.current!
-      el.style.transition = 'transform .3s'
-      el.style.transform = 'none'
-      if (i.dy < -30) onToss()
-      else onTapHint()
-    },
-    onTap: () => {
-      // A tap tosses it too (after showing her the swipe once), so she can never get stuck.
-      taps.current += 1
-      if (taps.current === 1) onTapHint()
-      else onToss()
-    },
-  })
-  return (
-    <motion.div
-      initial={{ scale: 0, y: 30 }}
-      animate={{ scale: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ type: 'spring', bounce: 0.5 }}
-      style={{ position: 'absolute', left: at.x - size / 2 - 20, top: at.y - size / 2 - 20, padding: 20, zIndex: 12 }}
-    >
-      <div ref={ref} role="button" aria-label="Coin" style={{ touchAction: 'none', cursor: 'grab' }}>
-        <motion.div animate={{ y: [0, -12, 0] }} transition={{ repeat: Infinity, duration: 1.1 }} style={{ position: 'relative' }}>
-          <div className="world-glow" style={{ borderRadius: '50%' }}>
-            <CoinFace size={size} />
-          </div>
-          <motion.div animate={{ y: [8, -26], opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 1.1 }} style={{ position: 'absolute', left: '50%', top: -size * 0.32, translate: '-50% 0', fontSize: size * 0.34, color: INK, fontWeight: 700, pointerEvents: 'none' }}>
-            ⬆
-          </motion.div>
-        </motion.div>
-      </div>
-    </motion.div>
-  )
-}
-
-/** A coin in the air: it arcs up and into the picture, spinning and getting smaller with distance. */
-function FlyingCoin({ from, to, size, peak, onLand }: { from: Pt; to: Pt; size: number; peak: number; onLand?: () => void }) {
-  const x = useMotionValue(from.x)
-  const y = useMotionValue(from.y)
-  const sc = useMotionValue(1)
-  const [inWater, setInWater] = useState(false)
-  useEffect(() => {
-    const d = 1.0
-    void animate(x, to.x, { duration: d, ease: 'linear' })
-    void animate(sc, 0.22, { duration: d, ease: [0.3, 0.6, 0.6, 1] })
-    void animate(y, [from.y, Math.min(peak, from.y - 80), to.y], { duration: d, times: [0, 0.45, 1], ease: ['easeOut', 'easeIn'] }).then(() => {
-      setInWater(true)
-      onLand?.()
-    })
-  }, [])
-  return (
-    <motion.div style={{ position: 'absolute', left: 0, top: 0, x, y, scale: sc, zIndex: inWater ? 3 : 14, pointerEvents: 'none' }}>
-      <motion.div
-        initial={{ opacity: 1 }}
-        animate={inWater ? { opacity: 0, y: 6 } : { scaleX: [1, -1, 1, -1, 1, -1, 1] }}
-        transition={inWater ? { duration: 0.35 } : { duration: 1, ease: 'linear' }}
-        style={{ translate: '-50% -50%' }}
-      >
-        <CoinFace size={size} />
-      </motion.div>
-    </motion.div>
-  )
-}
-
-/** Where a coin went in: rings on the water and a few drops. */
-function Plop({ x, y, size }: { x: number; y: number; size: number }) {
-  return (
-    <svg style={{ position: 'absolute', left: x - size * 2, top: y - size * 1.5, width: size * 4, height: size * 3, overflow: 'visible', pointerEvents: 'none', zIndex: 4 }} viewBox={`${-size * 2} ${-size * 1.5} ${size * 4} ${size * 3}`}>
-      {[0, 0.25, 0.5].map((d) => (
-        <motion.ellipse key={d} cx={0} cy={0} fill="none" stroke="#fff" strokeWidth={Math.max(2, size * 0.07)} initial={{ rx: size * 0.1, ry: size * 0.03, opacity: 1 }} animate={{ rx: size * 1.4, ry: size * 0.38, opacity: 0 }} transition={{ delay: d, duration: 1.1, ease: 'easeOut' }} />
-      ))}
-      {[-1, -0.35, 0.35, 1].map((d) => (
-        <motion.circle cx={0} cy={0} key={d} r={size * 0.09} fill={WATER} stroke={INK} strokeWidth={Math.max(1.5, size * 0.04)} initial={{ x: 0, y: 0, opacity: 1 }} animate={{ x: d * size * 0.6, y: [0, -size * (1 - Math.abs(d) * 0.4), -size * 0.1], opacity: [1, 1, 0] }} transition={{ duration: 0.7, ease: 'easeOut' }} />
-      ))}
-    </svg>
-  )
-}
-
-/** The water bursting out of the shell when the fountain fills: a fan of drops that rise and fall. */
-function BigSplash({ at, size }: { at: Pt; size: number }) {
-  const drops = Array.from({ length: 14 }, (_, i) => {
-    const a = -Math.PI / 2 + ((i / 13) - 0.5) * Math.PI * 0.9
-    return { dx: Math.cos(a) * size * (0.6 + (i % 3) * 0.2), dy: Math.sin(a) * size * (0.7 + (i % 2) * 0.25), r: size * (0.025 + (i % 3) * 0.01) }
-  })
-  return (
-    <svg style={{ position: 'absolute', left: at.x - size * 1.5, top: at.y - size * 1.5, width: size * 3, height: size * 3, overflow: 'visible', pointerEvents: 'none', zIndex: 2 }} viewBox={`${-size * 1.5} ${-size * 1.5} ${size * 3} ${size * 3}`}>
-      {drops.map((d, i) => (
-        <motion.circle cx={0} cy={0} key={i} r={d.r} fill={WATER} stroke={INK} strokeWidth={Math.max(2, size * 0.008)} initial={{ x: 0, y: 0, opacity: 1 }} animate={{ x: d.dx, y: [0, d.dy, d.dy * 0.2 + size * 0.5], opacity: [1, 1, 0] }} transition={{ duration: 1.5, ease: 'easeOut', delay: (i % 4) * 0.05 }} />
-      ))}
-    </svg>
-  )
-}
-
-/** Little glints and ripples on the full basin. */
-function Shimmer({ pool, size }: { pool: Pt & { w: number }; size: number }) {
-  const spots = [-0.38, -0.22, -0.05, 0.12, 0.28, 0.4]
-  return (
-    <div aria-hidden style={{ position: 'absolute', left: pool.x, top: pool.y, pointerEvents: 'none', zIndex: 2 }}>
-      {spots.map((fx, i) => (
-        <motion.div
-          key={i}
-          animate={{ scale: [0.2, 1.2, 0.2], opacity: [0, 1, 0] }}
-          transition={{ repeat: Infinity, duration: 1.8, delay: i * 0.37 }}
-          style={{ position: 'absolute', left: fx * pool.w, top: ((i % 3) - 1) * size * 1.4, translate: '-50% -50%', width: size * 2.4, height: size * 0.7, borderRadius: '50%', border: `${Math.max(2, size * 0.18)}px solid #fff` }}
-        />
-      ))}
-      {spots.slice(0, 4).map((fx, i) => (
-        <motion.span key={`s${i}`} animate={{ scale: [0, 1, 0], rotate: [0, 90] }} transition={{ repeat: Infinity, duration: 1.4, delay: 0.3 + i * 0.5 }} style={{ position: 'absolute', left: (fx + 0.1) * pool.w, top: (i % 2 ? -1 : 0.6) * size * 1.6, translate: '-50% -50%', fontSize: size * 1.6 }}>
-          ✨
-        </motion.span>
-      ))}
-    </div>
-  )
-}
-
-/** Lupa's wishing star rises from the water and waits up high for her opera night. */
-function WishStar({ from, to, size }: { from: Pt; to: Pt; size: number }) {
-  return (
-    <motion.div
-      initial={{ x: from.x, y: from.y, scale: 0.2, rotate: 0 }}
-      animate={{ x: [from.x, from.x - size * 0.6, to.x], y: [from.y, from.y - size * 1.4, to.y], scale: [0.2, 0.8, 1], rotate: [0, -20, 0] }}
-      transition={{ duration: 1.8, ease: 'easeInOut' }}
-      style={{ position: 'absolute', left: 0, top: 0, zIndex: 15, pointerEvents: 'none' }}
-    >
-      <motion.div animate={{ scale: [1, 1.1, 1], rotate: [-4, 4, -4] }} transition={{ repeat: Infinity, duration: 1.4 }} style={{ translate: '-50% -50%' }}>
-        <svg width={size} height={size} viewBox="-60 -60 120 120" style={{ display: 'block', overflow: 'visible' }}>
-          <path
-            d={Array.from({ length: 10 }, (_, i) => {
-              const a = -Math.PI / 2 + (i * Math.PI) / 5
-              const r = i % 2 ? 24 : 52
-              return `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`
-            }).join(' ') + 'Z'}
-            fill="#FFE27A"
-            stroke={INK}
-            strokeWidth="6"
-            strokeLinejoin="round"
-          />
-          <circle cx="-11" cy="2" r="4" fill="#4A2616" />
-          <circle cx="11" cy="2" r="4" fill="#4A2616" />
-          <ellipse cx="-19" cy="12" rx="6" ry="3.5" fill="#F9C4C0" />
-          <ellipse cx="19" cy="12" rx="6" ry="3.5" fill="#F9C4C0" />
-          <path d="M-6 12 Q0 18 6 12" fill="none" stroke="#4A2616" strokeWidth="3.5" strokeLinecap="round" />
-        </svg>
-      </motion.div>
-    </motion.div>
   )
 }
