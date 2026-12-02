@@ -1,26 +1,26 @@
-// Venice's scenery: the generated sprites laid out in code, in canal units (y = 0 is the waterline, negative is up).
+// Venice's scenery: the hand-drawn pictures (art.ts) laid out in code, in canal units (y = 0 is the waterline, negative is up).
 // One camera for everything: straight-on side view. Nearly everything answers a tap (play-design: "everything reacts"):
 // houses wiggle and someone pops up in a window, bell towers bong, laundry flaps, pigeons fly off and come back, the
 // winged lion roars. None of it is an answer to anything.
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { sfx } from '../../../../kit/sfx'
-import { INK } from '../../puppets/ink'
 import { BRIDGES, clouds, critters, houses, posts, props, skyline, windowFriends } from './art'
 import { BOLLARDS, CLOUD_LIST, FEEL, LANE, LION_X, PIGEONS, QUAY_Y, SIDE_CANALS, SKYLINE, type Facade, type House as HouseData } from './canal'
 import { vsfx } from './sfx'
 import { useTimers } from '../../../../../sdk'
 
-/** Where a window friend pops up on each facade: x center and sill y (shares of the facade's width and height). */
+/** Where a window friend pops up on each facade: x center and sill y (shares of the facade's width and height).
+ *  `node scripts/venice-art.mjs` prints these. */
 const WINDOW: Record<Facade, [number, number]> = {
-  butter: [0.27, 0.56],
-  coral: [0.22, 0.56],
-  lavender: [0.25, 0.6],
-  maskshop: [0.24, 0.34],
-  mint: [0.27, 0.56],
-  peach: [0.26, 0.56],
-  pink: [0.25, 0.4],
-  sky: [0.23, 0.31],
+  butter: [0.19, 0.637],
+  coral: [0.259, 0.63],
+  lavender: [0.19, 0.652],
+  maskshop: [0.19, 0.613],
+  mint: [0.19, 0.605],
+  peach: [0.16, 0.517],
+  pink: [0.19, 0.637],
+  sky: [0.33, 0.63],
 }
 
 /** A canal house facade. Tap: it wiggles and a friend pops up in a window (a cat, a nonna, a baby pigeon). */
@@ -77,7 +77,9 @@ export function SideCanals() {
         const lw = c.w + 60
         return (
           <div key={c.x} style={{ position: 'absolute', left: c.x, top: 0, width: c.w }}>
-            <div style={{ position: 'absolute', left: 0, right: 0, top: -60, height: 64, background: '#5FB4DD', borderTop: `4px solid ${INK}`, pointerEvents: 'none' }} />
+            {/* Far houses along the side canal, and its water going back between the houses. */}
+            <img src={skyline.rooftops.img} alt="" draggable={false} style={{ position: 'absolute', left: -8, top: -56 - (c.w + 16) / skyline.rooftops.aspect, width: c.w + 16, height: (c.w + 16) / skyline.rooftops.aspect, pointerEvents: 'none' }} />
+            <div style={{ position: 'absolute', left: -8, right: -8, top: -60, height: 66, background: 'linear-gradient(#A9DDF2, #6EC3E6)', pointerEvents: 'none' }} />
             <img src={bridge.img} alt="" draggable={false} style={{ position: 'absolute', left: -20, top: 4 - bh, width: bw, height: bh, pointerEvents: 'none' }} />
             {i === 1 && (
               <motion.button
@@ -111,7 +113,7 @@ export function Post({ x, lane, postRef }: { x: number; lane: 'near' | 'front'; 
   )
 }
 
-/** The far skyline: paler and a little hazy, so it sits back. Bell towers bong when tapped. */
+/** The far skyline: drawn pale and a little hazy, so it sits back. Bell towers bong when tapped. */
 export function Skyline() {
   const timers = useTimers()
   const [bong, setBong] = useState<number | null>(null)
@@ -119,7 +121,7 @@ export function Skyline() {
     <>
       {SKYLINE.map((s, i) => {
         const k = skyline[s.kind]
-        const style = { position: 'absolute', left: s.x, top: -180 - s.h, width: s.h * k.aspect, height: s.h, filter: 'saturate(0.75) brightness(1.06)', opacity: 0.85 } as const
+        const style = { position: 'absolute', left: s.x, top: -180 - s.h, width: s.h * k.aspect, height: s.h } as const
         if (s.kind !== 'belltower') return <img key={i} src={k.img} alt="" draggable={false} style={{ ...style, pointerEvents: 'none' }} />
         return (
           <motion.img
@@ -199,15 +201,26 @@ function Lion() {
   )
 }
 
-/** The stone edge of the walkway nearest to us (pale Istrian stone with a brown outline), its bollards, pigeons and the
- *  winged lion; it moves faster than the canal because it's closer. */
+/** The stone edge of the walkway nearest to us (pale Istrian stone: a lit top edge, a shaded face, a few joints), its
+ *  bollards, pigeons and the winged lion; it moves faster than the canal because it's closer. */
 export function Foreground({ width, party }: { width: number; party?: boolean }) {
   return (
     <>
-      <div style={{ position: 'absolute', left: 0, top: QUAY_Y, width, height: 400, background: '#F1E2CC', borderTop: `5px solid ${INK}`, pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', left: 0, top: QUAY_Y + 10, width, height: 10, background: '#E2CBAA', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', left: 0, top: QUAY_Y - 6, width, height: 10, background: '#4B3A8C', opacity: 0.12, pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', left: 0, top: QUAY_Y, width, height: 400, background: '#EFDCCD', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', left: 0, top: QUAY_Y, width, height: 9, background: '#FFF7F0', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', left: 0, top: QUAY_Y + 9, width, height: 7, background: '#DCC4B2', pointerEvents: 'none' }} />
+      {Array.from({ length: Math.round(width / 150) }, (_, i) => (
+        <div key={i} style={{ position: 'absolute', left: i * 150 + (i % 2) * 40 + 30, top: QUAY_Y + 16, width: 3, height: 400, background: '#DCC4B2', opacity: 0.7, pointerEvents: 'none' }} />
+      ))}
       {BOLLARDS.map((x) => (
-        <div key={x} style={{ position: 'absolute', left: x, top: QUAY_Y - 32, width: 36, height: 44, borderRadius: '18px 18px 6px 6px', background: '#E48A62', border: `5px solid ${INK}`, pointerEvents: 'none' }} />
+        <svg key={x} viewBox="0 0 44 52" style={{ position: 'absolute', left: x - 4, top: QUAY_Y - 38, width: 44, height: 52, pointerEvents: 'none' }}>
+          <ellipse cx="22" cy="48" rx="20" ry="4" fill="#4B3A8C" opacity="0.14" />
+          <path d="M8 48V20Q8 6 22 6T36 20V48Z" fill="#E9785A" />
+          <path d="M22 6Q36 6 36 20V48H24Q28 26 22 6Z" fill="#C65A45" />
+          <rect x="5" y="24" width="34" height="7" rx="3.5" fill="#F6A283" />
+          <ellipse cx="16" cy="14" rx="3" ry="5" fill="#F6A283" transform="rotate(24 16 14)" />
+        </svg>
       ))}
       {/* At the party the friends stand on the walkway, so the lion steps aside. */}
       {!party && <Lion />}
