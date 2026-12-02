@@ -37,7 +37,7 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
 <h1>Gum Tree Forest: drawn by hand</h1>
-<p class="kaylee">Koko's forest is a new hand-drawn picture: gum trees, blue hills, a real branch to sit on, and a night with a moon and stars when she sings Koko to sleep.</p>
+<p class="kaylee">Koko's forest is a new hand-drawn picture: gum trees, blue hills, a real branch to sit on, and a night with a moon and stars when she sings Koko to sleep. Koko keeps the face she had.</p>
 
 <h2>Watch</h2><figure><video src="reel/forest-after.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Forest after · 20 s</figcaption></figure>
@@ -49,11 +49,11 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <figcaption><b>Night falls as she sings</b>: Each note brings the night on: the moon and stars come out</figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>Koko's new face (white ear fluff, pale muzzle): keep it?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/626">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/australia/forest/feed-2">Feed Koko</a> <a class="pill" href="../#/world/australia/forest/sleep">Sing her to sleep</a></p>
 </main>
 <script>
-const qs=["Koko's new face (white ear fluff, pale muzzle): keep it?"],titles=[]
+const qs=[],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
