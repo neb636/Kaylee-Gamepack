@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "colosseum-after",
+  "title": "Colosseum after",
+  "video": "colosseum-after.mp4",
+  "gif": "colosseum-after.gif",
+  "seconds": 32,
+  "browser": "chromium",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "colosseum-ropes",
+      "where": "colosseum-ropes",
+      "seconds": 9,
+      "fps": 17.6,
+      "status": "ok"
+    },
+    {
+      "name": "colosseum-doors",
+      "where": "colosseum-doors",
+      "seconds": 12,
+      "fps": 17.9,
+      "status": "ok"
+    },
+    {
+      "name": "colosseum-wave",
+      "where": "colosseum-wave",
+      "seconds": 6,
+      "fps": 13.8,
+      "status": "ok"
+    }
+  ]
+}
