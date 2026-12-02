@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "forest-after",
+  "title": "Forest after",
+  "video": "forest-after.mp4",
+  "gif": "forest-after.gif",
+  "seconds": 20,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Australia forest story",
+      "where": "#/world/australia/forest/story",
+      "seconds": 3,
+      "fps": 21.7,
+      "status": "ok"
+    },
+    {
+      "name": "forest-feed",
+      "where": "forest-feed",
+      "seconds": 3,
+      "fps": 26.3,
+      "status": "ok"
+    },
+    {
+      "name": "forest-lullaby",
+      "where": "forest-lullaby",
+      "seconds": 9,
+      "fps": 14.5,
+      "status": "ok"
+    }
+  ]
+}
