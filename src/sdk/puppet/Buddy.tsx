@@ -4,7 +4,7 @@ import { bell, span, usePuppet, wobble, type PuppetHandle } from './core'
 export type BuddyAction = 'jump' | 'dance' | 'wiggle' | 'cheer' | 'nod'
 
 /**
- * Brings a flat sprite (a generated picture) to life without rigging it: it breathes, squashes and stretches from its
+ * Brings a flat picture (a hand-drawn SVG) to life without rigging it: it breathes, squashes and stretches from its
  * feet, bounces along with its own voice, and can `play('jump' | 'dance' | 'wiggle' | 'cheer' | 'nod')`.
  * Use a real puppet for main characters; Buddy is for guests and critters.
  */

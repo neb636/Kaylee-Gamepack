@@ -1,9 +1,22 @@
 # Art
 
-Follow `art/STYLE.md` exactly (style prompt, sprites on pure white, backgrounds named `scene*`/`cover*`/`bg*`).
-Generate with Codex (the command is in `docs/building.md`, A country's folder). The game shelf is the exception: its banners and icons are SVG drawn by hand in the flat
-travel-app look of `src/world/shelf/STYLE.md`, never generated (user feedback, 2026-10-30). In 3D, the world and the characters are built from code; generated pictures are for 2D
-screens, stickers and character references.
+**2D art is drawn by hand, never generated** (the user, 2026-12-02: every level redrawn by hand, starting with Peru,
+looked far better than the ChatGPT/Codex pictures it replaced). Scenes, props, critters and friends are SVG, drawn in
+code or written by a script, in the flat travel-app look of `src/world/shelf/STYLE.md` (no outlines; a base, a shade
+and a light tone; light from the top left), with the country's ink line on what she plays with and on the puppets.
+Peru is the reference: read `planning/around-the-world/peru.md` and the levels below before drawing a new one. The
+game shelf's banners and icons have always been drawn this way (user feedback, 2026-10-30).
+
+**The only 2D pictures still generated are stickers and puzzle pictures** (the puzzle book's jigsaws, coloring pages'
+line art), where one finished picture is the whole point. For those, follow `art/STYLE.md` (the style prompt, sprites on
+pure white, the cut-out pipeline). A sticker for a friend who is a puppet is better as a still of the puppet (Peru,
+Egypt and Italy do that), so generate one only when there is no puppet to take it from.
+
+**3D is unchanged:** the world and the characters are built from code, and a modelled character starts from a
+generated concept picture (`docs/3d-characters.md`).
+
+## The levels drawn by hand so far
+
 - **The Poles' stickers are drawn by hand too** (user feedback, 2026-11-24: the generated ones looked cheesy): round SVG
   badges in the shelf's look, `src/world/places/poles/assets/sticker-*.svg`. They are the pictures on the globe's trail,
   the stamp screen and the passport. Check them with `node scripts/shelf-sheet.mjs icons <files>`.
@@ -93,8 +106,17 @@ screens, stickers and character references.
   pigeons, the winged lion, the window friends and the lantern keep Italy's brown ink line. The walkway, its
   bollards and the water are drawn in code (`Scenery.tsx`, `Venice.tsx`). The friends waiting off screen show as
   their own puppets, and Gino's sticker `assets/sticker-gino.svg` is a still of his puppet. Venice has no generated
-  picture left: keep it that way. Italy's olive grove still uses generated pictures, and so do the country's map,
-  its coloring pages and its puzzles.
+  picture left: keep it that way. Italy's olive grove and its map still use generated pictures from before: when
+  either is next changed, redraw it by hand like Venice. Its coloring pages and puzzles stay generated.
+
+## Every 2D scene
+
+- **One camera per scene (this keeps going wrong, so check it every time).** Pick the camera before you draw
+  anything, usually straight-on, eye-level side view (like a theater stage, things stand on a ground line). Every
+  background, prop, puppet and SVG shown in that scene uses that same camera: no top-down plate, pizza or table in a
+  side-view scene, no 3/4 building next to flat side-view props. Look at each piece on its background in a real
+  screenshot and redraw any that disagree. A generated puzzle picture says its camera in its prompt ("straight-on
+  eye-level side view, no top-down, no 3/4, no perspective tilt").
 - **No CSS `filter` over a scene that things move on.** The 1889 story's sepia page is a second copy of the drawing
   with the tint worked into its colours, which fades out when the colours come in (`scenes/sepia.tsx`). A `sepia()`
   filter on the drawn street cost about eight frames a second (4x CPU slowdown) as soon as the Queen moved in front.
@@ -105,6 +127,9 @@ screens, stickers and character references.
   that sways inside a picture (kelp stalks, tentacles, a flag) is its own small `<svg>` moved as a whole
   (`penguins/Critters.tsx`), never a `motion.g` inside a big drawing. Check before and after with
   Chrome's frame rate at 4x CPU slowdown.
+
+## Generated stickers and puzzle pictures
+
 - Save to `art/source/world/<id>/<name>.png`, run `npm run art -- world`, then
   `node scripts/contact-sheet.mjs src/world/places/<id>/assets` and **look at** `/tmp/contact-sheet.png`.
   Regenerate anything that cut out badly.
@@ -114,9 +139,3 @@ screens, stickers and character references.
   filled, name the image `*-hd` so big holes are cleared, or `node scripts/clear-white.mjs <sprite.webp> x,y`), and
   mark sprites whose white is real (eye whites, clouds) with `node scripts/qa-art.mjs --ok <sprite.webp> "eye whites"`.
 - Never put text/letters/numbers inside generated images. Render them with HTML text instead (crisp and correct).
-- **One camera per scene (this keeps going wrong, so check it every time).** Pick the camera before you generate
-  anything, usually straight-on, eye-level side view (like a theater stage, things stand on a ground line). Every
-  background, prop, sprite, puppet and SVG shown in that scene uses that same camera: no top-down plate, pizza or table
-  in a side-view scene, no 3/4 building next to flat side-view props. Write the camera into every image prompt
-  ("straight-on eye-level side view, no top-down, no 3/4, no perspective tilt"), then look at each sprite composited on
-  its background (`node scripts/contact-sheet.mjs` and a real screenshot) and regenerate any that disagree.

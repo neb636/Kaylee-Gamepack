@@ -1,5 +1,8 @@
 # Art style for Kaylee's Gamepack
 
+**Only for stickers and puzzle pictures** (jigsaws, coloring pages). Every other piece of 2D art (scenes, props,
+critters, friends) is drawn by hand in SVG, never generated (`docs/art.md`); 3D follows `docs/3d-characters.md`.
+
 Paste the **Style prompt** at the top of every image-generation request. Attach
 `app-styling-inspiration-images/style-1.png` for mood. When the mascot appears,
 attach `art/source/mascot/wave.png` as the character reference.
@@ -24,7 +27,7 @@ Every picture used together in one scene (background, props, sprites) must share
 needs another camera (a map seen from above), then every sprite on it uses that camera instead. Check sprites on their
 background before committing.
 
-### Sprites (things she taps or drags)
+### Stickers
 
 > Draw a single isolated object centered on a completely plain solid pure white (#FFFFFF)
 > background with generous empty margin (object fills about 75% of the canvas), no ground shadow,
@@ -32,7 +35,7 @@ background before committing.
 > The object itself must NOT be white or near-white (use cream #FFF7F0 or a pastel instead).
 > Square 1024x1024.
 
-### Backgrounds / covers (file name starts with `scene`, `cover` or `bg`)
+### Puzzle and coloring pictures (file name starts with `scene`, `cover` or `bg`)
 
 > Full-bleed illustration, no white border. Scenes: 1536x1024 landscape, calm and uncluttered,
 > keep the lower-middle area fairly empty so game items can sit on top. Covers: square 1024x1024.

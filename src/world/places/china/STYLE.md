@@ -1,5 +1,10 @@
 # China art style (add-on to `art/STYLE.md`)
 
+**New 2D art in China is drawn by hand, never generated** (`docs/art.md`, 2026-12-02): scenes, props, Buddies and
+puppets are SVG in the look below, and the levels drawn by hand elsewhere (Peru, Italy) show how. The generated
+pictures already here stay until their level is redrawn. The prompt block at the bottom is only for stickers and
+puzzle pictures.
+
 China follows `art/STYLE.md` (flat, bold, rounded, no text, sprites on pure white, backgrounds named `scene*`/`bg*`)
 with a **kawaii dumpling-sticker look** taken from `art/source/world/china/ref-kawaii.jpg`. Everything in China uses
 it: generated scenes, props, Buddies, and the SVG puppets and dumplings drawn in code. One outline color and one
