@@ -1,0 +1,17 @@
+{
+  "title": "Venice: drawn by hand",
+  "checkIn": "fix",
+  "kaylee": "Venice looks like the rest of new Italy: the canal houses, the four boats, the bridges, the ducks, the pigeons and the winged lion are all drawn by hand. It plays exactly as before.",
+  "questions": ["Does the new Venice look right to you, or is there a picture you want redrawn?"],
+  "reels": [{ "name": "venice-before", "moments": ["venice-drive"] }, { "name": "venice-after", "moments": ["venice-drive"] }],
+  "pictures": [
+    { "title": "The canal", "before": "pics/cruise-before.jpg", "after": "pics/cruise-after.jpg", "caption": "Eight houses, the gondola, the post, the lion and the pigeons" },
+    { "title": "Pick a boat", "before": "pics/pick-before.jpg", "after": "pics/pick-after.jpg", "caption": "The swan has a crown now" },
+    { "title": "A side canal", "after": "pics/side-canal.jpg", "caption": "A bridge, far houses and the washing line between the houses" }
+  ],
+  "links": [
+    { "label": "Play it", "hash": "#/world/italy/venice" },
+    { "label": "Cruise the canal", "hash": "#/world/italy/venice/cruise" },
+    { "label": "The night finale", "hash": "#/world/italy/venice/finale" }
+  ]
+}
