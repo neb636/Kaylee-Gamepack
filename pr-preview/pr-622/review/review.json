@@ -1,24 +1,23 @@
 {
-  "title": "A new Dad, built from the ground up",
+  "title": "Dad: new ears and hair",
   "checkIn": "fix",
-  "kaylee": "Dad is a new toy in the same soft look as her and Mom: short brown hair, blue eyes, a yellow shirt and blue shorts.",
+  "kaylee": "Dad keeps his face and gets short brown hair, softer ears and a brown tail.",
   "questions": [
-    "His hair: is this short crop right, or do you want it fuller on top?",
-    "His face: clean like this, or a little stubble?",
-    "Blue shorts, or another color?"
+    "Does the current Dad with the new ears and hair work for you?",
+    "His tail turned brown to match the hair. Keep it, or go back to the old tail?"
   ],
   "pictures": [
-    { "title": "Dad, before and after", "before": "pics/dad-before.jpg", "after": "pics/dad-after.jpg", "caption": "Built from nothing in his own file. No other toy's shapes were looked at." },
-    { "title": "His face", "after": "pics/dad-face.jpg", "caption": "Short brown hair with a high hairline, light brows, blue eyes, a small smile." },
-    { "title": "All the way round", "after": "pics/dad-round.jpg", "caption": "The hair is two smooth pieces, no strands or spikes." },
+    { "title": "Dad, before and after", "before": "pics/dad-before.jpg", "after": "pics/dad-after.jpg", "caption": "Same face, body and shirt. New: the ears, the hair, and a smooth brown tail to match." },
+    { "title": "His face", "after": "pics/dad-face.jpg", "caption": "His old eyes and mouth, untouched." },
+    { "title": "All the way round", "after": "pics/dad-round.jpg", "caption": "His horn stands a little higher, so as much of it shows above the thicker hair." },
     { "title": "With the family", "after": "pics/dad-family.jpg", "caption": "The lab's lineup: Kaylee, Dad, Mom." },
-    { "title": "At the barber", "after": "pics/dad-barber.jpg", "caption": "The barber's strands take the place of his fuller hair, in his browns. A close crop stays under them, so cutting it all off leaves a buzz cut." },
-    { "title": "Asleep on the plane", "after": "pics/dad-plane.jpg", "caption": "He sits on his own legs now, and his shut eyes are soft curves." },
-    { "title": "On the speedboat", "after": "pics/dad-boat.jpg", "caption": "His cap sits over the close crop: no hair pokes through." }
+    { "title": "At the barber", "after": "pics/dad-barber.jpg", "caption": "The barber's strands take the place of his fuller hair, in his browns. A close crop stays under them." },
+    { "title": "The whole new Dad, kept in the lab only", "after": "pics/dad-new.jpg", "caption": "Not in the game. He is the lab's \"Dad (new try)\"." }
   ],
   "links": [
     { "label": "Turn him round in the character lab", "hash": "#/world/characters/nick" },
     { "label": "Next to Kaylee and Mom", "hash": "#/world/characters/nick?lineup=kaylee,nick,ji" },
-    { "label": "Style his hair at the barber", "hash": "#/world/thailand/mall-trip/barber" }
+    { "label": "Style his hair at the barber", "hash": "#/world/thailand/mall-trip/barber" },
+    { "label": "The whole new Dad (lab only)", "hash": "#/world/characters/nick-new" }
   ]
 }
