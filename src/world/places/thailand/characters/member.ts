@@ -9,6 +9,7 @@ import { FaceLife } from '../../../engine3d/characters/face'
 import { automated } from '../../../engine3d/flags'
 import type { FamilyMember } from './family'
 import { LOOKS, type Look } from './looks'
+import { buildDad } from './dad'
 import { buildMomRig, momModel } from './mom-model'
 import type { Character, Pose } from './types'
 
@@ -23,11 +24,11 @@ const tmp = new Vector3()
 /** The family members who also have a game-table voice (`<id>play` in cast.json). */
 const PLAY_VOICES = new Set(['bb', 'gan', 'ken'])
 
-/** A family member's toy: Mom is the modelled vinyl toy (mom-model.ts), everyone else the code-built animal of their
- *  look (looks.ts). `look` dresses them as someone else instead (the character lab's extras). The mall race's racers
+/** A family member's toy: Mom is the modelled vinyl toy (mom-model.ts), Dad his own sculpted toy (dad.ts), everyone
+ *  else the code-built animal of their look (looks.ts). `look` dresses them as someone else instead (the character lab's extras). The mall race's racers
  *  use it too. */
 export function familyRig(id: string, bag: Bag, look?: Look): Rig {
-  const rig = id === 'ji' && !look ? buildMomRig(momModel(), bag) : buildAnimal(look ?? LOOKS[id], bag)
+  const rig = id === 'ji' && !look ? buildMomRig(momModel(), bag) : id === 'nick' && !look ? buildDad(bag) : buildAnimal(look ?? LOOKS[id], bag)
   // QA robots find family members by this (scripts/qa-mom.mjs), and under webdriver their rig too.
   rig.root.userData.family = id
   if (automated) Object.defineProperty(rig.root, 'qaRig', { value: rig })
@@ -191,6 +192,10 @@ export class Member implements Character {
     const lying = this.pose === 'lie'
     this.life.update(dt)
     this.wind.update(this.chibi, dt, t)
+    // A cap on Dad's head (anything there with `userData.flattensHair`) hides his fuller hair: his close crop shows
+    // under it (dad.ts). The barber's strands have taken its place for good (`cut`).
+    const hair = this.chibi.hair
+    if (hair && !hair.userData.cut) hair.visible = !this.chibi.head.children.some((c) => c.visible && c.userData.flattensHair)
     // A modelled toy's ears tuck under a hat on its head (anything there with `userData.hidesEars`).
     if (this.chibi.ears) {
       const hat = this.chibi.head.children.some((c) => c.visible && c.userData.hidesEars)

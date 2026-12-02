@@ -303,7 +303,7 @@ export class MushroomFarm extends Stage {
     // Dad's mushroom hat (it grows when she mists him).
     this.hat = this.kit.one('grey')
     const r = this.nick.rig
-    this.hat.position.set(0, r.face.headY + r.face.R * 0.78, 0)
+    this.hat.position.set(0, r.face.headY + r.face.R * 0.95, 0)
     this.hat.scale.setScalar(0.001)
     this.hat.visible = false
     r.head.add(this.hat)

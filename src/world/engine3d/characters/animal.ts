@@ -327,10 +327,12 @@ export class Wind {
   update(rig: Rig, dt: number, t: number) {
     this.k += (this.goal - this.k) * (1 - Math.exp(-dt * 4))
     const k = this.k
-    if (!rig.mane) return
-    rig.mane.rotation.x = k * (0.62 + Math.sin(t * 13) * 0.08 + Math.sin(t * 5.3) * 0.06)
-    rig.mane.rotation.z = k * Math.sin(t * 9.1) * 0.05
-    if (rig.tail) {
+    if (rig.mane) {
+      rig.mane.rotation.x = k * (0.62 + Math.sin(t * 13) * 0.08 + Math.sin(t * 5.3) * 0.06)
+      rig.mane.rotation.z = k * Math.sin(t * 9.1) * 0.05
+    }
+    // (Dad's short hair is no mane, but his tail still streams: dad.ts.)
+    if (rig.tail && (rig.mane || rig.hair)) {
       rig.tail.rotation.x = k * (0.75 + Math.sin(t * 11 + 1) * 0.12)
       rig.tail.rotation.y = k * Math.sin(t * 7) * 0.12
     }

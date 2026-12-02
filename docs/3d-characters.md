@@ -177,7 +177,7 @@ tail root (0.016, 0.077, 0.22), eyes (0, −0.222, 0.588), hips (±0.072, −0.0
 - The user picked Tripo's generation 2 (`characters/models/mom.glb`; `mom-rig.blend` and the other generations are in
   the planning repo's `models/mom/`). Tripo made the head, arms, legs, ears, brows and tail separate pieces, so nothing
   was cut: only pivots were added.
-- `characters/mom-model.ts`: like Dad's earlier try, only the meshes scale (1.55 m); pivots stay in meters. The code
+- `characters/mom-model.ts`: like an earlier Dad's try, only the meshes scale (1.55 m); pivots stay in meters. The code
   draws her smile (ink beads on the muzzle), the open mouth `FaceLife` grows with her voice, and cream lids for the
   blink (a flat cap over each painted eye). `Member` takes the rig as its 5th argument and seats any rig with legs on its
   hips.
@@ -244,6 +244,31 @@ every pose, voice and wearable working untouched:
   stuck-on balls, and color changes that follow a row of the mesh (a slanted paint edge comes out as a sawtooth).
 - Check it like a model: the lab from the front, three-quarter, side and back, every pose, the lineup beside the
   family, then `node scripts/qa-mom.mjs --who=joy` for the real scenes.
+
+## Dad, built from the ground up in code (2026-12-02)
+
+After many tries (resculpts of the code-built unicorn, a Tripo model), Dad was rebuilt from nothing in his own file,
+`places/thailand/characters/dad.ts`, without looking at the other toys' shapes. `familyRig('nick')` builds him.
+
+- **The look is Kaylee's and Mom's, the method is code:** a few big smooth skins (`skin`, `ball`, `turned`, `tube` in
+  dad.ts) with colors blended into the vertices (the cream muzzle, the blush, the hooves), a 2 px ink line, and
+  nothing fiddly. He looks a little like the real Dad: short brown hair with a high hairline, light brows, blue eyes.
+- **The same sizes and pivots as the code-built toys** (head radius, neck, shoulders, tail root, `face`), so seats,
+  caps, mitts and poses made for the old Dad still fit. He also has `legL`/`legR` on hip pivots, so `Member` sits
+  him on his hips with his legs out, like Mom.
+- **Hair made for the barber:** two smooth layers. A close crop that hugs his head always stays; the fuller hair over it
+  is `Rig.hair`. The barber's strands (`Mane`) hide `Rig.hair` and grow in `LOOKS.nick.mane`'s browns, so cutting
+  everything leaves a buzz cut. One row of the hair mesh runs along the hairline (`hairLayer`), which keeps its edge
+  clean: a hairline that crosses the mesh's rows comes out as a sawtooth. `HAIRLINE` and the `thick` function are
+  the knobs. Keep it this simple: every earlier Dad's hair was too detailed.
+- **Caps:** a cap on his head tagged `userData.flattensHair` hides the fuller hair while it's on (`Member.update`), so
+  hair doesn't poke through (the speedboat's and jet ski's caps). Things that sit on top of his hair (the rice straw,
+  the mushroom) are placed above it instead.
+- **Shut eyes:** scenes and the blink squash `Rig.eyes`. His stacked eye colors would show as a blue stripe, so
+  below half open a dark curve takes over (the eye group's own `updateMatrix`).
+- **His horn** is `Rig.horn`, on its own pivot: the barber's snip boings it (no copy on top).
+- **Check him** like a model: the lab (`#/world/characters/nick`, `?yaw=`, `?pose=sit`, `?lineup=kaylee,nick,ji`),
+  then `node scripts/qa-mom.mjs --who=nick` for every scene.
 
 ## Open questions
 

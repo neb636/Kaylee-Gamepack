@@ -414,6 +414,7 @@ export class JetSki implements World3D {
     this.cap = new Group()
     this.cap.add(capMesh(bag, f.R))
     this.cap.position.set(0, f.headY + f.R * 0.72, -f.R * 0.05)
+    this.cap.userData.flattensHair = true
     this.nick.rig.head.add(this.cap)
 
     // Mom on the sand at the water's edge, the jet ski man by his hut (or on his own jet ski in the race).

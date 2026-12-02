@@ -1132,7 +1132,7 @@ export class VetClinic extends Stage {
     this.nick.update(dt, t)
     this.stethoscope(dt, tool)
     this.daddy.suds?.update(dt, t)
-    const dm = this.nick.rig.mane
+    const dm = this.nick.rig.hair ?? this.nick.rig.mane
     if (dm) dm.scale.setScalar(1 + 0.4 * this.daddy.fluff)
     // ---- The pokeables ----
     const r = this.room

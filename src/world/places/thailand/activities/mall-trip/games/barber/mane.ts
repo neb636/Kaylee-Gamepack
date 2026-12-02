@@ -118,6 +118,8 @@ export class Mane {
   private colors = new Map<string, Color>()
   private bows: { tuft: number; bow: BowId; g: Group; k: number }[] = []
   private bowShapes = new Map<BowId, BufferGeometry>()
+  /** His eyebrows grow in his hair's color, when the toy says what that is (Dad's browns). */
+  private browColor: string | null = null
 
   constructor(rig: Rig, private look: Look, private bag: Bag, hairdo: Hairdo | string = '') {
     this.scalp = scalpOf(rig, look)
@@ -140,8 +142,13 @@ export class Mane {
     this.makeStrands()
     this.set(typeof hairdo === 'string' ? decodeHair(hairdo) : hairdo)
     rig.head.add(this.root)
-    // The toy's own back locks give way to the strands.
+    // The toy's own back locks give way to the strands (Dad's fuller hair: his close crop stays underneath).
     if (rig.mane) rig.mane.visible = false
+    if (rig.hair) {
+      rig.hair.visible = false
+      rig.hair.userData.cut = true
+    }
+    if (rig.hairColors) this.browColor = rig.hairColors[Math.min(1, rig.hairColors.length - 1)]
   }
 
   /** Length in meters of a step (0..LEN_STEPS): a step past his own is a lot longer. */
@@ -261,7 +268,7 @@ export class Mane {
   }
 
   colorOf(s: Strand) {
-    return s.color === 'n' ? (s.tuft >= TUFTS ? this.look.dark : ownColor(this.look, s.tuft)) : HAIR_COLORS[s.color]
+    return s.color === 'n' ? (s.tuft >= TUFTS ? (this.browColor ?? this.look.dark) : ownColor(this.look, s.tuft)) : HAIR_COLORS[s.color]
   }
 
   // ---------------------------------------------------------------- bows and clips

@@ -351,6 +351,7 @@ export class SametSpeedboat implements World3D {
     this.nickCap = new Group()
     this.nickCap.add(solid(merge([P.sphere(nf.R * 0.98, '#3F6FB8', { scale: [1, 0.55, 1] }, 14), P.box(nf.R * 1.1, 0.03, nf.R * 0.9, '#3F6FB8', { at: [0, -nf.R * 0.2, nf.R * 0.85] })]), bag, 2))
     this.nickCap.position.set(0, nf.headY + nf.R * 0.55, 0)
+    this.nickCap.userData.flattensHair = true
     this.nick.rig.head.add(this.nickCap)
 
     // ---- The others on the water: they meet her on the way.
