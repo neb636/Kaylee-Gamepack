@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "venice-after",
+  "title": "Venice after",
+  "video": "venice-after.mp4",
+  "gif": "venice-after.gif",
+  "seconds": 5,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "venice-drive",
+      "where": "venice-drive",
+      "seconds": 3.2,
+      "fps": 14.7,
+      "status": "ok"
+    }
+  ]
+}
