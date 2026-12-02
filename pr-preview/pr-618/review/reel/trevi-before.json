@@ -1,0 +1,47 @@
+{
+  "kind": "reel",
+  "name": "trevi-before",
+  "title": "Trevi before",
+  "video": "trevi-before.mp4",
+  "gif": "trevi-before.gif",
+  "seconds": 46,
+  "browser": "chromium",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "trevi-spring",
+      "where": "trevi-spring",
+      "seconds": 7,
+      "fps": 18.2,
+      "status": "ok"
+    },
+    {
+      "name": "trevi-arches",
+      "where": "trevi-arches",
+      "seconds": 9,
+      "fps": 17.9,
+      "status": "ok"
+    },
+    {
+      "name": "trevi-water",
+      "where": "trevi-water",
+      "seconds": 9,
+      "fps": 18.9,
+      "status": "ok"
+    },
+    {
+      "name": "trevi-fountain",
+      "where": "trevi-fountain",
+      "seconds": 9,
+      "fps": 17.3,
+      "status": "ok"
+    },
+    {
+      "name": "Italy trevi fountain",
+      "where": "#/world/italy/trevi/fountain",
+      "seconds": 4,
+      "fps": 16.7,
+      "status": "ok"
+    }
+  ]
+}
