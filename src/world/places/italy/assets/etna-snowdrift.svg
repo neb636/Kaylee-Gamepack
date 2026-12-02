@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 197 130">
+  <title>A pile of snow</title>
+  <g fill="#6E3B24" stroke="#6E3B24" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"><path d="M8 122C2 104 14 86 34 84C36 56 62 44 80 54C88 22 138 18 150 52C176 50 192 76 184 96C196 104 196 118 188 122Z"/></g>
+  <path d="M8 122C2 104 14 86 34 84C36 56 62 44 80 54C88 22 138 18 150 52C176 50 192 76 184 96C196 104 196 118 188 122Z" fill="#F4F8FF"/>
+  <path d="M8 122C4 110 8 98 18 90C40 108 150 112 190 100C196 108 194 118 188 122Z" fill="#D6E2F7"/>
+  <path d="M150 52C176 50 192 76 184 96C170 100 150 102 130 102C152 92 160 72 150 52Z" fill="#E4ECFB"/>
+  <path d="M44 80C50 68 62 62 76 64" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  <path transform="translate(70 88) scale(1)" d="M0-10L3-3L10 0L3 3L0 10L-3 3L-10 0L-3-3Z" fill="#fff" stroke="#B9C8E8" stroke-width="1.6" stroke-linejoin="round"/><path transform="translate(128 64) scale(0.8)" d="M0-10L3-3L10 0L3 3L0 10L-3 3L-10 0L-3-3Z" fill="#fff" stroke="#B9C8E8" stroke-width="1.6" stroke-linejoin="round"/><path transform="translate(158 90) scale(0.7)" d="M0-10L3-3L10 0L3 3L0 10L-3 3L-10 0L-3-3Z" fill="#fff" stroke="#B9C8E8" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 120">
+  <title>Black lava rocks</title>
+  <ellipse cx="82" cy="114" rx="78" ry="6" fill="#4B3A8C" opacity="0.14"/>
+  <path d="M30 114C22 70 50 14 88 12C124 10 150 60 146 114Z" fill="#6A6078"/><path d="M100 14C128 22 150 64 146 114H104C122 84 120 44 100 14Z" fill="#544A63"/><path d="M40 80C44 50 60 26 82 18C62 34 54 58 52 84Z" fill="#8A8098"/>
+  <path d="M4 114C0 86 14 62 40 60C64 58 80 84 78 114Z" fill="#6A6078"/><path d="M50 62C68 68 80 88 78 114H52C62 96 60 76 50 62Z" fill="#544A63"/><path d="M10 98C12 82 22 70 36 66C24 76 20 88 20 100Z" fill="#8A8098"/>
+  <path d="M92 114C90 94 104 78 124 78C146 78 162 94 160 114Z" fill="#6A6078"/><path d="M134 80C150 84 162 98 160 114H138C144 102 142 90 134 80Z" fill="#544A63"/><path d="M98 104C100 94 108 86 118 84C110 90 106 98 106 106Z" fill="#8A8098"/>
+  <circle cx="84" cy="50" r="4" fill="#473E55"/><circle cx="112" cy="82" r="3" fill="#473E55"/><circle cx="66" cy="96" r="3" fill="#473E55"/><circle cx="30" cy="86" r="3.5" fill="#473E55"/><circle cx="126" cy="100" r="3" fill="#473E55"/>
+</svg>
