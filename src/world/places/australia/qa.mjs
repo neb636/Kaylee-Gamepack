@@ -113,6 +113,38 @@ export const motion = [
     },
   },
   {
+    // Dressing Pip for the sun: the hat, the heart sunglasses, the bottle.
+    name: 'outback-dress',
+    seconds: 9,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/australia/outback/pack`)
+      await page.waitForTimeout(1200)
+    },
+    act: async (page) => {
+      for (const id of ['mittens', 'hat', 'glasses', 'water']) {
+        await page.getByRole('button', { name: id }).click({ force: true })
+        await page.waitForTimeout(1900)
+      }
+    },
+  },
+  {
+    // Everything in the outback answers a poke: the galah, the gum tree, the spinifex, a cloud, the sun.
+    name: 'outback-pokes',
+    seconds: 8,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/australia/outback/pack`)
+      await page.waitForTimeout(1200)
+    },
+    act: async (page) => {
+      for (const sel of ['[data-poke="galah"]', '[data-poke="gum"] >> nth=1', '[data-poke="galah"]', '[data-poke="tuft"] >> nth=5', '[data-poke="daisies"] >> nth=1', '[data-poke="cloud"] >> nth=0', '[data-poke="sun"]', '[data-poke="mound"] >> nth=1']) {
+        const box = await page.locator(sel).boundingBox()
+        if (!box) throw new Error(`nothing to poke: ${sel}`)
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+        await page.waitForTimeout(900)
+      }
+    },
+  },
+  {
     // Three hops into the water hole: the splash ring, then Mama hops in.
     name: 'outback-waterhole',
     seconds: 11,

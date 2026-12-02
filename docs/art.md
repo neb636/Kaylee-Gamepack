@@ -95,6 +95,15 @@ screens, stickers and character references.
   their own puppets, and Gino's sticker `assets/sticker-gino.svg` is a still of his puppet. Venice has no generated
   picture left: keep it that way. Italy's olive grove still uses generated pictures, and so do the country's map,
   its coloring pages and its puzzles.
+- **Australia's Red Outback is drawn by hand too** (user feedback, 2026-12-02: do it like the Italy levels and make it
+  look great). The outback is one scene drawn in code (`activities/outback/Scene.tsx`: the sky and sun, Uluru and the
+  far ranges, the red earth, ghost gums, spinifex, termite mounds and paper daisies), in the shelf's look with no
+  outlines, lit from the right like Pip; it also backs Pip's story. What she packs is drawn in Pip's own coordinates
+  with her ink line (`puppets/PipWear.tsx`), so the picture in the tray is the thing Pip wears. The galah and the
+  frill-necked lizard keep the ink line too (`activities/outback/critters.tsx`). Pip's and the kangaroo's stickers
+  (`assets/sticker-pip.svg`, `sticker-kangaroo.svg`) are stills of the puppets. The outback has no generated picture
+  and no emoji left: keep it that way. Australia's other levels, its map, coloring pages and puzzles still use
+  generated pictures.
 - **No CSS `filter` over a scene that things move on.** The 1889 story's sepia page is a second copy of the drawing
   with the tint worked into its colours, which fades out when the colours come in (`scenes/sepia.tsx`). A `sepia()`
   filter on the drawn street cost about eight frames a second (4x CPU slowdown) as soon as the Queen moved in front.
