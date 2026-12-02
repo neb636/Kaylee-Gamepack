@@ -9,7 +9,10 @@ generated.
 ink line below. New art for Etna is drawn the same way, never generated.
 **The Trevi Fountain is drawn by hand as well** (2026-12-02, rebuilt as a new game): `activities/trevi/scenes/`
 and `FountainScene.tsx`, tones in `scenes/tones.tsx`. New art for it is drawn the same way, never generated.
-The rest of this page is for Italy's other levels (the olive grove, Venice), which still use generated pictures.
+**Venice is drawn by hand as well** (2026-12-02): its pictures are SVG written by `scripts/venice-art.mjs`
+(`assets/venice-*.svg`): scenery in the same flat look, and the boats, the posts and the critters in the ink line
+below. New art for Venice is drawn in that script, never generated.
+The rest of this page is for Italy's last generated level (the olive grove).
 
 Italy uses the same **kawaii sticker look** as China (see `src/world/places/china/STYLE.md`), so the puppets drawn in
 code and the generated pictures look like one world: one warm brown outline everywhere, flat pastel fills, chubby
