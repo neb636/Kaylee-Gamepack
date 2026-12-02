@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 118 100">
+  <title>A lemon</title>
+  <g fill="#6E3B24" stroke="#6E3B24" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 55C6 50 11 46 17 44C24 28 40 18 58 18C78 18 93 28 99 43C106 45 113 50 113 55C113 60 106 63 100 65C94 80 78 90 58 90C40 90 24 80 17 65C11 63 6 60 6 55Z"/><path d="M62 20C66 10 76 4 90 4C90 16 80 24 66 24Z"/></g>
+  <path d="M6 55C6 50 11 46 17 44C24 28 40 18 58 18C78 18 93 28 99 43C106 45 113 50 113 55C113 60 106 63 100 65C94 80 78 90 58 90C40 90 24 80 17 65C11 63 6 60 6 55Z" fill="#FFE27A"/>
+  <path d="M62 20C66 10 76 4 90 4C90 16 80 24 66 24Z" fill="#73CF86"/>
+  <path d="M72 20C86 24 95 32 99 43C106 45 113 50 113 55C113 60 106 63 100 65C94 80 78 90 58 90C84 80 92 46 72 20Z" fill="#F2C94C"/>
+  <ellipse cx="36" cy="40" rx="12" ry="6" fill="#FFF6CC" transform="rotate(-24 36 40)"/>
+  <path d="M66 23Q78 16 88 6" fill="none" stroke="#6E3B24" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

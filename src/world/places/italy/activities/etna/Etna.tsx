@@ -13,16 +13,17 @@
 // from one game loop (like Venice).
 import { AnimatePresence } from 'motion/react'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { Buddy, say, sounds, spendHint, SparklePuppet, useGameLoop, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
+import { say, sounds, spendHint, SparklePuppet, useGameLoop, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { useSections } from '../../../../kit/sections'
 import { sfx } from '../../../../kit/sfx'
 import { StoryBeat } from '../../../../kit/StoryBeat'
-import { art as italyArt } from '../../art'
 import { L as LINES } from '../../lines'
 import type { ActivityProps } from '../../Place'
 import { INK } from '../../puppets/ink'
 import { Lupa } from '../../puppets/Lupa'
+import { Marina } from '../../puppets/Marina'
 import { Nino, type NinoMood } from '../../puppets/Nino'
+import { Pina } from '../../puppets/Pina'
 import { etnaArt, STAND_BANDS } from './art'
 import { CART, CartArt, Flyer, type Fruit } from './Cart'
 import { FRIENDS, Granita, type FriendId } from './Granita'
@@ -686,15 +687,26 @@ export function Etna({ onDone, setProgress }: ActivityProps) {
       {/* The sun (tap: it sizzles; it fades away as they climb into the clouds). */}
       <button ref={sunEl} aria-label="sun" data-poke onClick={onSun} style={{ position: 'absolute', right: '8%', top: 'calc(var(--bar-clear) + 10px)', width: 'min(120px, 16vmin)', height: 'min(120px, 16vmin)', padding: 0, border: 'none', background: 'none', zIndex: 0 }}>
         <svg viewBox="-60 -60 120 120" style={{ width: '100%', height: '100%', overflow: 'visible' }}>
+          <defs>
+            <radialGradient id="etna-sun-glow">
+              <stop offset="0.5" stopColor="#FFF6CC" stopOpacity="0.9" />
+              <stop offset="1" stopColor="#FFF6CC" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle r="78" fill="url(#etna-sun-glow)" />
           {Array.from({ length: 10 }, (_, i) => (
-            <path key={i} transform={`rotate(${i * 36})`} d="M0 -58 L8 -42 L-8 -42Z" fill="#FFC83D" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+            <path key={i} transform={`rotate(${i * 36})`} d="M-7 -44 Q0 -64 7 -44Z" fill="#FFC83D" />
           ))}
-          <circle r="36" fill="#FFE27A" stroke={INK} strokeWidth="5" />
-          <circle cx="-13" cy="-4" r="4" fill={INK} />
-          <circle cx="13" cy="-4" r="4" fill={INK} />
-          <path d="M-10 10 Q0 18 10 10" fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" />
-          <ellipse cx="-22" cy="8" rx="7" ry="4" fill="#F9C4C0" />
-          <ellipse cx="22" cy="8" rx="7" ry="4" fill="#F9C4C0" />
+          <circle r="38" fill="#FFE27A" />
+          <path d="M10 -37A38 38 0 0 1 10 37A46 46 0 0 0 10 -37Z" fill="#F2C94C" opacity="0.7" />
+          <ellipse cx="-14" cy="-20" rx="10" ry="6" fill="#FFF6CC" transform="rotate(-30 -14 -20)" />
+          <ellipse cx="-13" cy="-3" rx="4" ry="5" fill="#4A2616" />
+          <ellipse cx="13" cy="-3" rx="4" ry="5" fill="#4A2616" />
+          <circle cx="-11.5" cy="-5" r="1.5" fill="#fff" />
+          <circle cx="14.5" cy="-5" r="1.5" fill="#fff" />
+          <path d="M-10 10 Q0 18 10 10" fill="none" stroke="#4A2616" strokeWidth="3.5" strokeLinecap="round" />
+          <ellipse cx="-23" cy="8" rx="7" ry="4" fill="#FF8FB8" opacity="0.55" />
+          <ellipse cx="23" cy="8" rx="7" ry="4" fill="#FF8FB8" opacity="0.55" />
         </svg>
       </button>
       {L && stage !== 'granita' && (
@@ -714,18 +726,18 @@ export function Etna({ onDone, setProgress }: ActivityProps) {
             {/* The granita stand, with three hot friends waiting inside it (behind its counter and awning). */}
             <Stand x={STAND_X} h={330} />
             {[
-              { x: STAND_X - 115, h: 140, el: (i: number) => <Lupa ref={(r) => void (friendRefs.current[i] = r)} height="100%" /> },
-              { x: STAND_X + 5, h: 115, el: (i: number) => <Buddy ref={(r) => void (friendRefs.current[i] = r)} img={etnaArt.seal} voice="marina" height="100%" /> },
-              { x: STAND_X + 108, h: 115, el: (i: number) => <Buddy ref={(r) => void (friendRefs.current[i] = r)} img={etnaArt.piglet} voice="pina" height="100%" /> },
+              { x: STAND_X - 115, h: 140, up: 0, el: (i: number) => <Lupa ref={(r) => void (friendRefs.current[i] = r)} height="100%" /> },
+              { x: STAND_X + 5, h: 141, up: 21, el: (i: number) => <Marina ref={(r) => void (friendRefs.current[i] = r)} height="100%" /> },
+              { x: STAND_X + 108, h: 141, up: 21, el: (i: number) => <Pina ref={(r) => void (friendRefs.current[i] = r)} height="100%" /> },
             ].map((f, i) => (
-              <button key={i} aria-label="friend" data-poke onClick={() => tapFriend(i)} style={{ position: 'absolute', left: f.x - f.h * 0.6, top: friendTop, width: f.h * 1.2, height: f.h, padding: 0, border: 'none', background: 'none', zIndex: 2, display: 'flex', justifyContent: 'center' }}>
+              <button key={i} aria-label="friend" data-poke onClick={() => tapFriend(i)} style={{ position: 'absolute', left: f.x - f.h * 0.6, top: friendTop - f.up, width: f.h * 1.2, height: f.h, padding: 0, border: 'none', background: 'none', zIndex: 2, display: 'flex', justifyContent: 'center', willChange: 'transform' }}>
                 {f.el(i)}
               </button>
             ))}
-            <Stand x={STAND_X} h={330} part="counter" />
-            <Stand x={STAND_X} h={330} part="awning" />
-            {/* The cart, with Sparkle riding in it. */}
-            <div ref={cartEl} style={{ position: 'absolute', left: 0, top: 0, zIndex: 4, transformOrigin: '0 0' }}>
+            <Stand x={STAND_X} h={330} part="front" />
+            {/* The cart, with Sparkle riding in it. The cart, Nino and the friends are each their own layer
+                (`willChange`), so the hand-drawn scenery under them is not drawn again every frame (docs/art.md). */}
+            <div ref={cartEl} style={{ position: 'absolute', left: 0, top: 0, zIndex: 4, transformOrigin: '0 0', willChange: 'transform' }}>
               <div ref={cartFlip}>
                 <CartArt wheelRef={wheelRef} shaftRef={shaftRef} fruit={fruit} snow={snow} rider={
                   <div style={{ position: 'absolute', left: -46, top: -CART.floor - 55 - SIZE.sparkle, height: SIZE.sparkle }}>
@@ -735,7 +747,7 @@ export function Etna({ onDone, setProgress }: ActivityProps) {
               </div>
             </div>
             {/* Nino. */}
-            <div ref={ninoEl} aria-label="Nino" style={{ position: 'absolute', left: 0, top: 0, zIndex: 5, transformOrigin: '0 0' }}>
+            <div ref={ninoEl} aria-label="Nino" style={{ position: 'absolute', left: 0, top: 0, zIndex: 5, transformOrigin: '0 0', willChange: 'transform' }}>
               <div ref={ninoFlip}>
                 <div ref={ringEl} style={{ position: 'absolute', left: -150, top: -215, width: 300, height: 250, borderRadius: '50%', border: '7px solid #FFC83D', boxShadow: '0 0 24px #FFC83D', opacity: 0, pointerEvents: 'none' }} />
                 <div style={{ position: 'absolute', left: -ninoW * NINO_ANCHOR[0], top: -ninoH * NINO_ANCHOR[1], width: ninoW, height: ninoH }}>
@@ -776,14 +788,18 @@ export function Etna({ onDone, setProgress }: ActivityProps) {
       {/* Snowflakes falling over everything (screen space). */}
       <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 9 }}>
         {Array.from({ length: FLAKES }, (_, i) => (
-          <div key={i} ref={(el) => void (flakeEls.current[i] = el)} style={{ position: 'absolute', left: -8, top: -8, width: 16, height: 16, borderRadius: '50%', background: '#fff', boxShadow: '0 0 0 2px rgba(110,59,36,.25)', opacity: 0 }} />
+          <div key={i} ref={(el) => void (flakeEls.current[i] = el)} style={{ position: 'absolute', left: -8, top: -8, width: 16, height: 16, borderRadius: '50%', background: '#fff', boxShadow: '0 0 0 2px rgba(151,144,186,.4)', opacity: 0 }} />
         ))}
       </div>
       {/* Which way: snow up the mountain (right), or Lupa on the beach (left). */}
       <div ref={chipEl} aria-hidden style={{ position: 'absolute', zIndex: 12, top: '50%', display: 'none', alignItems: 'center', pointerEvents: 'none' }}>
         <div style={{ width: 'min(84px, 14vh)', height: 'min(84px, 14vh)', borderRadius: '50%', background: '#FFF7F0', border: `5px solid ${INK}`, boxShadow: '0 0 0 6px #FFC83D', overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
           <img src={etnaArt.drift} alt="" style={{ width: '82%' }} />
-          <img src={italyArt.lupa} alt="" style={{ width: '120%', marginTop: '12%', display: 'none' }} />
+          <div style={{ position: 'relative', width: '100%', height: '100%', display: 'none' }}>
+            <div style={{ position: 'absolute', left: '-33%', top: '-12%', width: '166%', height: '200%' }}>
+              <Lupa height="100%" />
+            </div>
+          </div>
         </div>
         <svg viewBox="0 0 48 60" style={{ width: 'min(40px, 6.6vh)', margin: '0 4px', overflow: 'visible' }}>
           <path d="M6 10 L42 30 L6 50 Z" fill="#FFC83D" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
