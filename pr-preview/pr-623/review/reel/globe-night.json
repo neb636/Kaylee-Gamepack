@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "globe-night",
+  "title": "Globe night",
+  "video": "globe-night.mp4",
+  "gif": "globe-night.gif",
+  "seconds": 9,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "globe-look-night",
+      "where": "globe-look-night",
+      "seconds": 7,
+      "fps": 4.8,
+      "status": "ok"
+    }
+  ]
+}
