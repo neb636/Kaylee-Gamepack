@@ -84,6 +84,16 @@ screens, stickers and character references.
   (`geo.ts`), so the water always meets what is drawn. The sheep, the duck, the frogs and the coins keep Italy's brown
   ink line (`scenes/critters.tsx`); Cesare and Gino are their own puppets. Ripples and pops are transforms, never
   animated SVG sizes (WebKit logs an error for those). Trevi has no generated picture left: keep it that way.
+- **Australia's Great Barrier Reef is drawn by hand too** (user feedback, 2026-12-02: do the reef like Italy's levels
+  and remove the cheesy generated pictures). The sea, the sand and the two reefs with their corals are drawn in code
+  in the shelf's look with no outlines (`activities/reef/Scene.tsx`), for the box they are in, from the same numbers
+  the game places its friends with (`activities/reef/layout.ts`): the anemone is always under the clownfish and the
+  cave always round the octopus. Everyone who lives there is a puppet in Australia's dark ink line, like Koko and Pip
+  (`puppets/reef.tsx`: the clownfish, the starfish, the octopus, the crab, the puffer fish, the seashell;
+  `puppets/Shelly.tsx`: the sea turtle, who also comes to Pip's party). Shelly's sticker `assets/sticker-shelly.svg`
+  is a still of her puppet, and the shelf's icon shows her in the same colors. The bubbles and the "found" tick are
+  drawn, not emoji. The reef has no generated picture left: keep it that way. Australia's other levels, its map, its
+  puzzles and its coloring pages still use generated pictures.
 - **No CSS `filter` over a scene that things move on.** The 1889 story's sepia page is a second copy of the drawing
   with the tint worked into its colours, which fades out when the colours come in (`scenes/sepia.tsx`). A `sepia()`
   filter on the drawn street cost about eight frames a second (4x CPU slowdown) as soon as the Queen moved in front.

@@ -51,19 +51,19 @@
   <path d="M74 48C78 44 82 42 86 42L88 52C84 53 80 54 76 56Z" fill="#8fe3c8"/>
   <ellipse cx="56.5" cy="57.5" rx="26" ry="17" transform="rotate(-12 56.5 57.5)" fill="#ecc95c"/>
   <ellipse cx="56" cy="55.5" rx="26" ry="17.5" transform="rotate(-12 56 55.5)" fill="#fbea9a"/>
-  <!-- the shell: green plates, shaded on the lower right -->
+  <!-- the shell: lilac with pink plates, like her puppet, shaded on the lower right -->
   <g clip-path="url(#shell)">
-    <rect x="26" y="30" width="60" height="50" fill="#48a96c"/>
-    <path d="M44 40L53 36L61 40L60 48L51 51L43 47Z" fill="#73cf86"/>
-    <path d="M64 37L72 37L78 43L75 50L65 50L63 43Z" fill="#73cf86"/>
-    <path d="M40 51L49 54L49 62L41 66L34 61L34 54Z" fill="#73cf86"/>
-    <path d="M53 54L63 53L69 59L65 66L55 67L52 61Z" fill="#73cf86"/>
-    <path d="M71 54L79 52L82 58L77 64L71 62Z" fill="#73cf86"/>
-    <path d="M30 46L38 40L41 45L38 50L32 52Z" fill="#73cf86"/>
-    <path d="M46 42L52 39.5L56 41" fill="none" stroke="#aee8b7" stroke-width="2.5" stroke-linecap="round"/>
-    <ellipse cx="66" cy="68" rx="28" ry="12" transform="rotate(-12 66 68)" fill="#2b7a5f" opacity="0.35"/>
+    <rect x="26" y="30" width="60" height="50" fill="#b9a6f5"/>
+    <path d="M44 40L53 36L61 40L60 48L51 51L43 47Z" fill="#ffc4da"/>
+    <path d="M64 37L72 37L78 43L75 50L65 50L63 43Z" fill="#ffc4da"/>
+    <path d="M40 51L49 54L49 62L41 66L34 61L34 54Z" fill="#ffc4da"/>
+    <path d="M53 54L63 53L69 59L65 66L55 67L52 61Z" fill="#ffc4da"/>
+    <path d="M71 54L79 52L82 58L77 64L71 62Z" fill="#ffc4da"/>
+    <path d="M30 46L38 40L41 45L38 50L32 52Z" fill="#ffc4da"/>
+    <path d="M46 42L52 39.5L56 41" fill="none" stroke="#ffe6f0" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="66" cy="68" rx="28" ry="12" transform="rotate(-12 66 68)" fill="#6a57c7" opacity="0.35"/>
   </g>
-  <path d="M34 47C38 41 44 37.5 51 36" fill="none" stroke="#c7f3e4" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M34 47C38 41 44 37.5 51 36" fill="none" stroke="#ddd2ff" stroke-width="2.5" stroke-linecap="round"/>
   <!-- near flippers, in front -->
   <path d="M36 64C32 69 30 75 31 80C36 77 40 72 42 66Z" fill="#8fe3c8"/>
   <path d="M70 60C74 70 72 82 64 92C60 86 61 76 64 66Z" fill="#8fe3c8"/>

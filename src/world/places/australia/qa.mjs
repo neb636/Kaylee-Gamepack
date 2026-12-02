@@ -175,4 +175,26 @@ export const motion = [
       await page.mouse.up()
     },
   },
+  {
+    // The whole hide-and-seek: a poke at the wrong friends first, then each find in order (the octopus hides last).
+    name: 'reef-find-them-all',
+    seconds: 30,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/australia/reef/turtle`)
+      await page.waitForTimeout(1500)
+    },
+    act: async (page) => {
+      const tap = async (name, wait) => {
+        await page.getByRole('button', { name, exact: true }).click({ force: true })
+        await page.waitForTimeout(wait)
+      }
+      await tap('puffer', 2600)
+      await tap('turtle', 4200)
+      await tap('crab', 2600)
+      await tap('clownfish', 3800)
+      await tap('shell', 2600)
+      await tap('starfish', 3800)
+      await tap('octopus', 3000)
+    },
+  },
 ]
