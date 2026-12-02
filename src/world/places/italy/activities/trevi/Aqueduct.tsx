@@ -9,20 +9,20 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 
 import { burst, pick, say, SparklePuppet, sounds, stopSpeaking, useAlive, useElementSize, useLandscape, usePointerDrag, wait, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { sfx } from '../../../../kit/sfx'
 import { PromptBubble } from '../../../../kit/Stage'
-import { art } from '../../art'
 import { L } from '../../lines'
 import { INK } from '../../puppets/ink'
 import { Lupa } from '../../puppets/Lupa'
 import type { WordId } from '../../WordCard'
+import { HandIcon } from '../pizzeria/icons'
 import { water } from './audio'
 import { BAYS, bayCenter, bayX, BUILT_FROM, CHANNEL_START, groundY, KINDS, lineY, makeGeom, ROCK, ROUNDS, TROUGH, WORLD_END, XB, type Geom, type Kind } from './geom'
-import { ArchShape, ArchSvg, BackHills, GapOutline, GROOVE_DRY, inkW, Road, STONE, Terrain, Trough, TroughWall, WATER, WATER_DEEP } from './Stone'
+import { DropIcon, Twinkle } from './icons'
+import { ArchShape, ArchSvg, GapOutline, GROOVE_DRY, inkW, Road, SpringRock, STONE, Terrain, Trough, TroughWall, WATER, WATER_DEEP } from './Stone'
+import { romeSpot, ValleyView } from './Valley'
 
 const T = L.trevi
 type Phase = 'spring' | 'build' | 'waterOn' | 'flowing' | 'rome'
 type Pt = { x: number; y: number }
-/** Where Rome is in the background pictures (fraction of the picture). */
-const ROME = { wide: { x: 0.925, y: 0.37 }, tall: { x: 0.85, y: 0.37 } }
 
 /** The valley's parts, in play order (sections.ts). */
 export type AqueductPart = 'spring' | 'arches-1' | 'arches-2' | 'water-on'
@@ -302,11 +302,8 @@ export function Aqueduct({
     setPrompt(null)
     setRome(true)
     sounds.sparkle()
-    const rp = landscape ? ROME.wide : ROME.tall
-    const ratio = landscape ? 1.5 : 1024 / 1536
-    const bw = Math.max(gg.W, gg.H * ratio)
-    const bh = bw / ratio
-    burst(((gg.W - bw) / 2 + rp.x * bw) / gg.W, ((gg.H - bh) / 2 + rp.y * bh) / gg.H)
+    const at = romeSpot(gg)
+    burst(at.x / gg.W, at.y / gg.H)
     void lupa.current?.play('howl')
     void sparkle.current?.play('cheer')
     await say(T.toRome)
@@ -331,20 +328,14 @@ export function Aqueduct({
     timers.later(() => setSplashes((s) => s.filter((q) => q.id !== id)), 700)
   }
 
-  const bg = landscape ? art.bgAqueduct : art.bgAqueductTall
   const bigH = g ? Math.max(g.friendH, landscape ? Math.min(1.7 * g.A, W * 0.3, H * 0.3) : Math.min(W * 0.4, H * 0.28)) : 0
-  // Where the painting's meadow starts (its hard ground edge), in screen px: the back hills cover it.
-  const bgRatio = landscape ? 1.5 : 1024 / 1536
-  const bgW = Math.max(W, H * bgRatio)
-  const bgH = bgW / bgRatio
-  const horizon = { y: (H - bgH) / 2 + (landscape ? 0.5674 : 0.531) * bgH, h: bgH }
   const friendScale = g && phase === 'build' ? g.friendH / bigH : 1
   const trayKinds = ROUNDS[round].tray
   return (
-    <div ref={box} onPointerMove={follow} onPointerDown={follow} style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: `#B3D268 url(${bg}) center / cover`, touchAction: 'none' }}>
+    <div ref={box} onPointerMove={follow} onPointerDown={follow} style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#B4DA80', touchAction: 'none' }}>
       {g && (
         <>
-          <BackHills W={W} H={H} horizon={horizon} A={g.A} />
+          <ValleyView W={W} H={H} A={g.A} y0={g.y0} />
           {phase === 'spring' && <div aria-hidden onClick={tapElsewhere} style={{ position: 'absolute', inset: 0, zIndex: 1 }} />}
           <motion.div style={{ position: 'absolute', left: 0, top: 0, width: 0, height: H, x: camPx, zIndex: 2 }}>
             <World g={g} phase={phase} taps={taps} placed={placed} round={round} trial={trial} hint={hint} hover={hover} selBay={selBay} entry={entry.current} rings={rings} splashes={splashes} head={head} rockHint={rockHint} />
@@ -362,7 +353,7 @@ export function Aqueduct({
                 transition={{ repeat: Infinity, duration: 1.1 }}
                 style={{ position: 'absolute', left: ROCK.mouth * g.A, top: lineY(g, 0) + g.A * 0.12, translate: '-50% 0', fontSize: Math.max(40, g.A * 0.55), pointerEvents: 'none', zIndex: 4, filter: 'drop-shadow(0 4px 4px rgba(110,59,36,.3))' }}
               >
-                👆
+                <HandIcon size="1em" />
               </motion.div>
             )}
             {phase === 'build' &&
@@ -385,13 +376,13 @@ export function Aqueduct({
                 whileTap={{ scale: 0.9 }}
                 style={{ position: 'absolute', left: ((ROCK.x0 + ROCK.x1) / 2) * g.A, top: lineY(g, 0) - ROCK.h * g.A * 0.55, translate: '-50% -50%', width: 'var(--target)', height: 'var(--target)', borderRadius: '50%', background: '#6EC3E6', border: `5px solid ${INK}`, color: '#fff', fontSize: 'calc(var(--target) * 0.42)', display: 'grid', placeItems: 'center', zIndex: 4, padding: 0 }}
               >
-                💧
+                <DropIcon size="1em" />
               </motion.button>
             )}
           </motion.div>
 
           {/* Rome lights up when the water arrives. */}
-          <AnimatePresence>{rome && <RomeSparkles g={g} landscape={landscape} />}</AnimatePresence>
+          <AnimatePresence>{rome && <RomeSparkles g={g} />}</AnimatePresence>
 
           {/* The near road: the arches wait here, Lupa and Sparkle stand here. */}
           <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 5 }}>
@@ -544,15 +535,16 @@ function World(props: {
         <path d={`M${XB * A} ${groove(XB)} L${lineEnd * A} ${groove(lineEnd)}`} stroke="#fff" strokeWidth={sw * 1.1} strokeDasharray={`${sw * 0.2} ${sw * 2.6}`} strokeLinecap="round" opacity={0.95} />
       )}
 
-      {/* The spring rock (a generated sticker) sits on the hilltop. */}
+      {/* The spring's rocks sit on the hilltop. */}
       <motion.g
         animate={phase === 'spring' ? { scale: rockHint ? [1, 1.07, 1] : [1, 1.035, 1] } : { scale: 1 }}
         transition={phase === 'spring' ? { repeat: Infinity, duration: rockHint ? 1 : 1.4 } : undefined}
         style={{ originX: `${ROCK.mouth * A}px`, originY: `${lineY(g, ROCK.mouth)}px` }}
       >
         {phase === 'spring' && <motion.ellipse cx={(ROCK.x0 + ROCK.x1) * A * 0.5} cy={rockY + rockH * 0.55} rx={rockW * 0.62} ry={rockH * 0.7} fill="#FFE27A" animate={{ opacity: rockHint ? [0.4, 0.75, 0.4] : [0.15, 0.45, 0.15] }} transition={{ repeat: Infinity, duration: 1.4 }} />}
-        {false && <ellipse cx={(ROCK.x0 + ROCK.x1) * A * 0.5} cy={rockY + rockH * 0.55} rx={rockW * 0.62} ry={rockH * 0.7} fill="#FFE27A" opacity={0.55} />}
-        <image href={art.springRock} x={ROCK.x0 * A} y={rockY} width={rockW} height={rockH} />
+        <g transform={`translate(${ROCK.x0 * A} ${rockY}) scale(${rockW / 130})`}>
+          <SpringRock />
+        </g>
       </motion.g>
 
       {/* "Listen!": sound waves pulse out of the rocks until she has found the spring. */}
@@ -762,31 +754,26 @@ function Splash({ x, y, A }: { x: number; y: number; A: number }) {
   )
 }
 
-/** Twinkles over the little Rome in the background picture. */
-function RomeSparkles({ g, landscape }: { g: Geom; landscape: boolean }) {
-  const rp = landscape ? ROME.wide : ROME.tall
-  const ratio = landscape ? 1.5 : 1024 / 1536
-  const bw = Math.max(g.W, g.H * ratio)
-  const bh = bw / ratio
-  const x = (g.W - bw) / 2 + rp.x * bw
-  const y = (g.H - bh) / 2 + rp.y * bh
+/** Twinkles over little Rome in the far view. */
+function RomeSparkles({ g }: { g: Geom }) {
+  const { x, y } = romeSpot(g)
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ position: 'absolute', left: x, top: y, zIndex: 4, pointerEvents: 'none' }}>
       {[
-        [-0.5, -0.3],
-        [0.4, -0.5],
-        [0.1, 0.2],
-        [-0.2, 0.5],
-        [0.6, 0.3],
+        [-0.6, -0.25],
+        [0.45, -0.4],
+        [0.05, 0.1],
+        [-0.25, -0.5],
+        [0.75, 0.05],
       ].map(([dx, dy], i) => (
-        <motion.span
+        <motion.div
           key={i}
           animate={{ scale: [0, 1.3, 0.8, 1.2], rotate: [0, 40, 80] }}
           transition={{ delay: i * 0.12, duration: 1.2, repeat: Infinity, repeatType: 'reverse' }}
-          style={{ position: 'absolute', left: dx * g.A, top: dy * g.A, translate: '-50% -50%', fontSize: g.A * 0.4 }}
+          style={{ position: 'absolute', left: dx * g.A, top: dy * g.A, translate: '-50% -50%', willChange: 'transform' }}
         >
-          ✨
-        </motion.span>
+          <Twinkle size={g.A * 0.4} />
+        </motion.div>
       ))}
     </motion.div>
   )

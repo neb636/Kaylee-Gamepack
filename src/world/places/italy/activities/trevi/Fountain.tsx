@@ -1,4 +1,5 @@
-// The Trevi Fountain, seen from the front at eye level: the water arrives (dry picture → full picture with a big splash),
+// The Trevi Fountain, seen from the front at eye level (drawn in FountainScene.tsx): the water arrives (the dry
+// fountain, then its water fades in with a big splash),
 // then the coin toss. She flicks a coin up; it arcs INTO the picture (getting smaller as it goes away) and plops into the
 // basin. Two coins for Kaylee, then Lupa tosses one and wishes out loud, and a wishing star rises for the opera night.
 import { animate, AnimatePresence, motion, useMotionValue } from 'motion/react'
@@ -6,22 +7,17 @@ import { useEffect, useRef, useState } from 'react'
 import { bigCelebration, burst, pick, say, SparklePuppet, sounds, useAlive, useElementSize, useLandscape, usePointerDrag, wait, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { sfx } from '../../../../kit/sfx'
 import { PromptBubble } from '../../../../kit/Stage'
-import { art } from '../../art'
 import { L } from '../../lines'
 import { INK } from '../../puppets/ink'
 import { Lupa } from '../../puppets/Lupa'
 import type { WordId } from '../../WordCard'
 import { water } from './audio'
+import { FountainDry, fountainLayout, FountainWater } from './FountainScene'
+import { CoinFace, Twinkle, UpArrow } from './icons'
 import { WATER } from './Stone'
 
 const T = L.trevi
 type Pt = { x: number; y: number }
-
-/** Spots in the pictures (fractions): where coins land, the shell the water bursts from, where the friends stand. */
-const SPOTS = {
-  wide: { land: [{ x: 0.42, y: 0.735 }, { x: 0.58, y: 0.745 }, { x: 0.33, y: 0.74 }], shell: { x: 0.5, y: 0.6 }, pool: { x: 0.5, y: 0.73, w: 0.62 }, feet: 0.985, lupa: 0.13, sparkle: 0.87, h: 0.3 },
-  tall: { land: [{ x: 0.42, y: 0.795 }, { x: 0.6, y: 0.805 }, { x: 0.3, y: 0.79 }], shell: { x: 0.5, y: 0.7 }, pool: { x: 0.5, y: 0.8, w: 0.74 }, feet: 0.975, lupa: 0.17, sparkle: 0.83, h: 0.16 },
-}
 
 export function Fountain({ onStep, onDone, showWord }: { onStep: () => void; onDone: () => void; showWord: (w: WordId) => void }) {
   const timers = useTimers()
@@ -41,15 +37,13 @@ export function Fountain({ onStep, onDone, showWord }: { onStep: () => void; onD
   const [flying, setFlying] = useState(false)
   const coinsRef = useRef(0)
 
-  const s = landscape ? SPOTS.wide : SPOTS.tall
-  const ratio = landscape ? 1.5 : 1024 / 1536
-  const bw = Math.max(W, H * ratio)
-  const bh = bw / ratio
-  const P = (fx: number, fy: number): Pt => ({ x: (W - bw) / 2 + fx * bw, y: (H - bh) / 2 + fy * bh })
-  const feet = Math.min(P(0, s.feet).y, H - 10)
-  const friendH = Math.min(s.h * bh, H * 0.3, W * 0.24)
+  const lay = fountainLayout(W, H)
+  const feet = H * (landscape ? 0.985 : 0.975)
+  const friendH = Math.min(H * (landscape ? 0.3 : 0.18), W * 0.24)
+  const friendX = { lupa: W * (landscape ? 0.13 : 0.17), sparkle: W * (landscape ? 0.87 : 0.83) }
   const coinS = Math.min(landscape ? W * 0.095 : W * 0.17, H * 0.13, 140)
-  const coinHome = { x: W / 2, y: Math.min(P(0.5, 0.925).y, H - coinS * 0.62 - 10) }
+  const coinHome = { x: W / 2, y: Math.min(lay.gy + (H - lay.gy) * 0.56, H - coinS * 0.62 - 10) }
+  const peak = lay.shell.y - 150 * lay.k
 
   // The water arrives: a moment of dry fountain, then a rush and a big splash.
   useEffect(() => {
@@ -120,7 +114,7 @@ export function Fountain({ onStep, onDone, showWord }: { onStep: () => void; onD
     setLupaCoin(true)
     await wait(1100)
     if (!alive()) return
-    plop(P(s.land[2].x, s.land[2].y))
+    plop(lay.land[2])
     await wait(300)
     void lupa.current?.play('howl')
     await say(T.wish)
@@ -149,22 +143,25 @@ export function Fountain({ onStep, onDone, showWord }: { onStep: () => void; onD
     void sparkle.current?.play('hop')
   }
 
-  const at = s.land[Math.min(coins, 2) - 1] ?? s.land[0]
+  const at = lay.land[Math.min(coins, 2) - 1] ?? lay.land[0]
   return (
     <div ref={box} style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#7FD0F6' }}>
       {W > 0 && (
         <>
-          <div style={{ position: 'absolute', left: (W - bw) / 2, top: (H - bh) / 2, width: bw, height: bh, background: `url(${landscape ? art.bgTreviDry : art.bgTreviDryTall}) center / 100% 100%` }}>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: full ? 1 : 0 }} transition={{ duration: 1.1 }} style={{ position: 'absolute', inset: 0, background: `url(${landscape ? art.bgTreviFull : art.bgTreviFullTall}) center / 100% 100%` }} />
+          <div aria-hidden style={{ position: 'absolute', inset: 0, willChange: 'transform' }}>
+            <FountainDry W={W} H={H} />
           </div>
-          {full && <BigSplash at={P(s.shell.x, s.shell.y)} size={bw * 0.32} />}
-          {full && <Shimmer pool={{ ...P(s.pool.x, s.pool.y), w: s.pool.w * bw }} size={bw * 0.02} />}
+          <motion.div aria-hidden initial={{ opacity: 0 }} animate={{ opacity: full ? 1 : 0 }} transition={{ duration: 1.1 }} style={{ position: 'absolute', inset: 0, willChange: 'opacity' }}>
+            <FountainWater W={W} H={H} />
+          </motion.div>
+          {full && <BigSplash at={lay.shell} size={lay.k * 420} />}
+          {full && <Shimmer pool={lay.pool} size={lay.k * 26} />}
           {plops.map((p) => (
-            <Plop key={p.id} x={p.x} y={p.y} size={bw * 0.05} />
+            <Plop key={p.id} x={p.x} y={p.y} size={lay.k * 64} />
           ))}
 
           {/* Lupa and Sparkle stand on the cobbles in front of the basin. */}
-          <div style={{ position: 'absolute', left: Math.max(4, P(s.lupa, 0).x - friendH * 0.42), top: feet - friendH * 0.985, zIndex: 6 }}>
+          <div style={{ position: 'absolute', left: Math.max(4, friendX.lupa - friendH * 0.42), top: feet - friendH * 0.985, zIndex: 6 }}>
             <motion.button
               aria-label="Lupa"
               whileTap={{ scale: 0.94 }}
@@ -178,17 +175,17 @@ export function Fountain({ onStep, onDone, showWord }: { onStep: () => void; onD
               <Lupa ref={lupa} height={`${friendH}px`} />
             </motion.button>
           </div>
-          <div style={{ position: 'absolute', left: Math.min(W - friendH * 0.95, P(s.sparkle, 0).x - friendH * 0.47), top: feet - friendH * 1.08, zIndex: 6, pointerEvents: 'none' }}>
+          <div style={{ position: 'absolute', left: Math.min(W - friendH * 0.95, friendX.sparkle - friendH * 0.47), top: feet - friendH * 1.08, zIndex: 6, pointerEvents: 'none' }}>
             <SparklePuppet ref={sparkle} height={`${friendH * 1.1}px`} lookToward={-0.5} flip />
           </div>
 
           {/* Lupa's coin flies from her paw into the water. */}
           {lupaCoin && (
             <FlyingCoin
-              from={{ x: Math.max(4, P(s.lupa, 0).x - friendH * 0.42) + friendH * 0.75, y: feet - friendH * 0.55 }}
-              to={P(s.land[2].x, s.land[2].y)}
+              from={{ x: Math.max(4, friendX.lupa - friendH * 0.42) + friendH * 0.75, y: feet - friendH * 0.55 }}
+              to={lay.land[2]}
               size={coinS * 0.6}
-              peak={P(0.5, s.shell.y - 0.12).y}
+              peak={peak + 60 * lay.k}
             />
           )}
 
@@ -200,14 +197,14 @@ export function Fountain({ onStep, onDone, showWord }: { onStep: () => void; onD
             <FlyingCoin
               key={`f${coins}`}
               from={coinHome}
-              to={P(at.x, at.y)}
+              to={at}
               size={coinS}
-              peak={P(0.5, s.shell.y - 0.18).y}
-              onLand={() => void landed(P(at.x, at.y))}
+              peak={peak}
+              onLand={() => void landed(at)}
             />
           )}
 
-          <AnimatePresence>{star && <WishStar from={P(s.land[2].x, s.land[2].y)} to={{ x: W * 0.5, y: Math.max(130, H * 0.2) }} size={Math.min(W, H) * 0.16} />}</AnimatePresence>
+          <AnimatePresence>{star && <WishStar from={lay.land[2]} to={{ x: W * 0.5, y: Math.max(130, H * 0.2) }} size={Math.min(W, H) * 0.16} />}</AnimatePresence>
         </>
       )}
       {prompt && (
@@ -219,11 +216,6 @@ export function Fountain({ onStep, onDone, showWord }: { onStep: () => void; onD
       )}
     </div>
   )
-}
-
-/** The coin face-on: a flat sticker seen from the front, like everything else in the scene. */
-function CoinFace({ size }: { size: number }) {
-  return <img src={art.coin} alt="" draggable={false} style={{ width: size, height: size, display: 'block', pointerEvents: 'none' }} />
 }
 
 /** The coin waiting on the cobbles: swipe up on it (or tap) to toss it. */
@@ -265,8 +257,8 @@ function Coin({ at, size, onToss, onTapHint }: { at: Pt; size: number; onToss: (
           <div className="world-glow" style={{ borderRadius: '50%' }}>
             <CoinFace size={size} />
           </div>
-          <motion.div animate={{ y: [8, -26], opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 1.1 }} style={{ position: 'absolute', left: '50%', top: -size * 0.32, translate: '-50% 0', fontSize: size * 0.34, color: INK, fontWeight: 700, pointerEvents: 'none' }}>
-            ⬆
+          <motion.div animate={{ y: [8, -26], opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 1.1 }} style={{ position: 'absolute', left: '50%', top: -size * 0.32, translate: '-50% 0', pointerEvents: 'none' }}>
+            <UpArrow size={size * 0.4} />
           </motion.div>
         </motion.div>
       </div>
@@ -346,9 +338,9 @@ function Shimmer({ pool, size }: { pool: Pt & { w: number }; size: number }) {
         />
       ))}
       {spots.slice(0, 4).map((fx, i) => (
-        <motion.span key={`s${i}`} animate={{ scale: [0, 1, 0], rotate: [0, 90] }} transition={{ repeat: Infinity, duration: 1.4, delay: 0.3 + i * 0.5 }} style={{ position: 'absolute', left: (fx + 0.1) * pool.w, top: (i % 2 ? -1 : 0.6) * size * 1.6, translate: '-50% -50%', fontSize: size * 1.6 }}>
-          ✨
-        </motion.span>
+        <motion.div key={`s${i}`} animate={{ scale: [0, 1, 0], rotate: [0, 90] }} transition={{ repeat: Infinity, duration: 1.4, delay: 0.3 + i * 0.5 }} style={{ position: 'absolute', left: (fx + 0.1) * pool.w, top: (i % 2 ? -1 : 0.6) * size * 1.2, translate: '-50% -50%', willChange: 'transform' }}>
+          <Twinkle size={size * 1.8} tone="#FFF3B0" />
+        </motion.div>
       ))}
     </div>
   )

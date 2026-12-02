@@ -242,3 +242,43 @@ motion.push(
     await cat.tap()
   }),
 )
+
+// ---- The Trevi Fountain: find the spring, build the arches, turn the water on, toss the coins.
+const trevi = (name, seconds, to, act) => ({
+  name,
+  seconds,
+  setup: async (page, base) => {
+    await page.goto(`${base}#/world/italy/trevi/${to}`)
+    await page.waitForTimeout(1500)
+  },
+  act,
+})
+const treviTap = async (page, name, wait = 700, role = 'button') => {
+  const el = page.getByRole(role, { name, exact: true }).first()
+  await el.waitFor({ timeout: 6000 })
+  const b = await el.boundingBox()
+  if (!b) throw new Error(`no "${name}" to tap`)
+  await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
+  await page.waitForTimeout(wait)
+}
+motion.push(
+  trevi('trevi-spring', 7, 'spring', async (page) => {
+    for (let i = 0; i < 3; i++) await treviTap(page, 'The hill', 1100)
+  }),
+  trevi('trevi-arches', 9, 'arches-1', async (page) => {
+    // Tap an arch, then the gap it fits: the gaps left are in order, and so are these arches.
+    for (const kind of ['s', 't', 'm']) {
+      await treviTap(page, `Arch ${kind}`, 500, 'img')
+      await treviTap(page, 'Gap', 1300)
+    }
+  }),
+  trevi('trevi-water', 9, 'water-on', async (page) => {
+    await treviTap(page, 'Turn on the water')
+  }),
+  trevi('trevi-fountain', 9, 'fountain', async (page) => {
+    // The first tap shows her the flick; the next one tosses the coin.
+    await treviTap(page, 'Coin', 600)
+    await treviTap(page, 'Coin', 2600)
+    await treviTap(page, 'Coin', 600)
+  }),
+)

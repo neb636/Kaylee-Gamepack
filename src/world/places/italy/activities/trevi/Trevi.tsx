@@ -9,13 +9,13 @@
 import { useEffect, useState } from 'react'
 import { useSections } from '../../../../kit/sections'
 import { StoryBeat } from '../../../../kit/StoryBeat'
-import { art } from '../../art'
 import { L } from '../../lines'
 import type { ActivityProps } from '../../Place'
 import { Lupa } from '../../puppets/Lupa'
 import { useWord, WordCard } from '../../WordCard'
 import { Aqueduct } from './Aqueduct'
 import { Fountain } from './Fountain'
+import { TreviDryScene } from './FountainScene'
 import SECTIONS from './sections'
 
 const T = L.trevi
@@ -39,7 +39,7 @@ export function Trevi({ onDone, setProgress }: ActivityProps) {
 
   return (
     <>
-      {scene === 'story' && <StoryBeat lines={[T.dry, T.where]} friend={<Lupa height="100%" />} bg={art.bgTreviDry} onDone={() => setScene('valley')} />}
+      {scene === 'story' && <StoryBeat lines={[T.dry, T.where]} friend={<Lupa height="100%" />} scene={<TreviDryScene />} onDone={() => setScene('valley')} />}
       {scene === 'valley' && <Aqueduct start={start === 'arches-1' || start === 'arches-2' || start === 'water-on' ? start : undefined} onSection={enter} onStep={step} showWord={showWord} onDone={() => setScene('fountain')} />}
       {scene === 'fountain' && <Fountain onStep={step} showWord={showWord} onDone={onDone} />}
       <WordCard word={word} />

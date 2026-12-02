@@ -58,7 +58,16 @@ screens, stickers and character references.
   pictures: Queen Margherita, Signora Bufala and Raffaele share one rig (`puppets/guest.tsx`), and Gino and Cesare
   are their own puppets from Venice and the Colosseum. Bruno's sticker `assets/sticker-bruno.svg` is a still of his
   puppet. The little pictures on its buttons and station bar are drawn (`icons.tsx`), not emoji. The pizzeria has no
-  generated picture left: keep it that way. Italy's other levels still use generated pictures.
+  generated picture left: keep it that way. Italy's other levels (but the Trevi Fountain, next) still use generated
+  pictures.
+- **Italy's Trevi Fountain is drawn by hand too** (user feedback, 2026-12-01: redraw it like the pizzeria and remove
+  the generated pictures). The far view behind the aqueduct (sky, lilac mountains, little Rome, pines and cypresses)
+  is drawn from the valley's own layout numbers (`activities/trevi/Valley.tsx`); the hills and the road have no
+  outline (`Stone.tsx`); the fountain, its palace, statues, rocks and piazza are `FountainScene.tsx`, laid out for
+  the screen by `fountainLayout`, with the water as a second drawing that fades in over the dry one (it also backs
+  the level's story). What she plays with keeps Italy's brown ink line: the arches and the channel, the spring's
+  rocks (`SpringRock`), the coin (`icons.tsx`). Its hint pictures are drawn (`icons.tsx`), not emoji. The Trevi
+  level has no generated picture left: keep it that way.
 - **No CSS `filter` over a scene that things move on.** The 1889 story's sepia page is a second copy of the drawing
   with the tint worked into its colours, which fades out when the colours come in (`scenes/sepia.tsx`). A `sepia()`
   filter on the drawn street cost about eight frames a second (4x CPU slowdown) as soon as the Queen moved in front.

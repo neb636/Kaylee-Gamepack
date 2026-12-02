@@ -1,6 +1,7 @@
-// The aqueduct drawn in SVG, in the Italy sticker style (side elevation, one warm-brown outline, flat travertine fills):
-// arches (every one exactly one arch wide), the stone channel on top, the terrain, and the near road.
-// Reference pictures: assets/arch-tall|mid|short.webp (cornice blocks, a frieze row, voussoirs, imposts, block piers).
+// The aqueduct valley drawn in SVG (side elevation). What she plays with keeps Italy's warm-brown ink line and flat
+// travertine fills: the arches (every one exactly one arch wide), the stone channel on top, the spring's rocks. The
+// land is scenery, so it is drawn in the game shelf's flat look with no outline (a base, a shade and a light tone):
+// the terrain and the near road. The far view behind is Valley.tsx.
 import type { ReactNode } from 'react'
 import { INK } from '../../puppets/ink'
 import { depth, lineY, TROUGH, type Geom } from './geom'
@@ -10,9 +11,10 @@ export const STONE_SHADE = '#E8CFA4'
 export const GROOVE_DRY = '#D9BE92'
 export const WATER = '#8FD3F5'
 export const WATER_DEEP = '#6EC3E6'
-const GRASS = '#A8D06A'
-const GRASS_LIP = '#C3E084'
-const TUFT = '#79AE4C'
+const GRASS = '#A9D46C'
+const GRASS_SHADE = '#9BC95F'
+const GRASS_LIP = '#C6E48A'
+const TUFT = '#7DB552'
 
 const f = (n: number) => n.toFixed(1)
 
@@ -149,40 +151,40 @@ export function Trough({ g, x0, x1 }: { g: Geom; x0: number; x1: number }) {
   )
 }
 
-/** The terrain (hill, valleys, land toward Rome) from world x0 to x1, filled down to `bottom` px. */
+/** The terrain (hill, valleys, land toward Rome) from world x0 to x1, filled down to `bottom` px. Scenery: no outline,
+ *  a lit lip along the top, a deeper green lower down, tufts and flowers in flat tones. */
 export function Terrain({ g, x0, x1, bottom, floor }: { g: Geom; x0: number; x1: number; bottom: number; floor: number }) {
   const { A } = g
-  const sw = inkW(A)
   const pts: string[] = []
-  for (let x = x0; x <= x1 + 1e-6; x += 0.05) pts.push(`${f(x * A)} ${f(lineY(g, x) + depth(x) * A)}`)
+  const low: string[] = []
+  for (let x = x0; x <= x1 + 1e-6; x += 0.05) {
+    const y = lineY(g, x) + depth(x) * A
+    pts.push(`${f(x * A)} ${f(y)}`)
+    low.push(`${f(x * A)} ${f(y + A * (0.95 + Math.sin(x * 1.7 + 0.6) * 0.16 + Math.sin(x * 0.63) * 0.1))}`)
+  }
   const edge = `M${pts.join(' L')}`
-  const fill = `${edge} L${f(x1 * A)} ${f(bottom)} L${f(x0 * A)} ${f(bottom)} Z`
+  const close = ` L${f(x1 * A)} ${f(bottom)} L${f(x0 * A)} ${f(bottom)} Z`
   const tufts = [-1.1, 0.0, 1.6, 2.15, 3.6, 4.7, 6.0, 7.9, 8.7, 9.6, 10.8, 12.3, 13.6].filter((x) => x > x0 && x < x1)
   // Meadow life below the ridge line: grass tufts and little flowers scattered down the slopes (never on the road).
   const meadow = Array.from({ length: 60 }, (_, i) => ({ x: -1.5 + ((i * 0.618034) % 1) * 15, below: 0.55 + ((i * 0.381966 * 7) % 1) * 3.2, flower: i % 3 === 0, hue: i % 2 }))
     .map((m) => ({ ...m, X: m.x * A, Y: lineY(g, m.x) + (depth(m.x) + m.below) * A }))
     .filter((m) => m.Y < floor - A * 0.3)
+  const tuft = (X: number, Y: number, s: number) => `M${f(X - s)} ${f(Y)} q${f(-s * 0.2)} ${f(-s)} ${f(-s * 0.7)} ${f(-s * 1.5)} M${f(X)} ${f(Y)} q0 ${f(-s * 1.2)} 0 ${f(-s * 2)} M${f(X + s)} ${f(Y)} q${f(s * 0.2)} ${f(-s)} ${f(s * 0.7)} ${f(-s * 1.5)}`
   return (
     <g>
-      <path d={fill} fill={GRASS} />
-      <path d={edge} transform={`translate(0 ${f(A * 0.07)})`} fill="none" stroke={GRASS_LIP} strokeWidth={A * 0.14} strokeLinejoin="round" />
-      <path d={edge} fill="none" stroke={INK} strokeWidth={sw} strokeLinejoin="round" strokeLinecap="round" />
-      {tufts.map((x) => {
-        const X = x * A
-        const Y = lineY(g, x) + depth(x) * A + A * 0.2
-        const s = A * 0.09
-        return <path key={x} d={`M${f(X - s)} ${f(Y)} q${f(-s * 0.2)} ${f(-s)} ${f(-s * 0.7)} ${f(-s * 1.5)} M${f(X)} ${f(Y)} q0 ${f(-s * 1.2)} 0 ${f(-s * 2)} M${f(X + s)} ${f(Y)} q${f(s * 0.2)} ${f(-s)} ${f(s * 0.7)} ${f(-s * 1.5)}`} stroke={TUFT} strokeWidth={sw * 0.8} strokeLinecap="round" fill="none" />
-      })}
-      {meadow.map((m, i) => {
-        const s = A * 0.08
-        if (!m.flower)
-          return <path key={i} d={`M${f(m.X - s)} ${f(m.Y)} q${f(-s * 0.2)} ${f(-s)} ${f(-s * 0.7)} ${f(-s * 1.5)} M${f(m.X)} ${f(m.Y)} q0 ${f(-s * 1.2)} 0 ${f(-s * 2)} M${f(m.X + s)} ${f(m.Y)} q${f(s * 0.2)} ${f(-s)} ${f(s * 0.7)} ${f(-s * 1.5)}`} stroke={TUFT} strokeWidth={sw * 0.7} strokeLinecap="round" fill="none" opacity={0.85} />
+      <path d={edge + close} fill={GRASS} />
+      <path d={`M${low.join(' L')}${close}`} fill={GRASS_SHADE} />
+      <path d={edge} transform={`translate(0 ${f(A * 0.06)})`} fill="none" stroke={GRASS_LIP} strokeWidth={A * 0.12} strokeLinejoin="round" strokeLinecap="round" />
+      <path d={tufts.map((x) => tuft(x * A, lineY(g, x) + depth(x) * A + A * 0.2, A * 0.09)).join(' ')} stroke={TUFT} strokeWidth={A * 0.034} strokeLinecap="round" fill="none" />
+      <path d={meadow.filter((m) => !m.flower).map((m) => tuft(m.X, m.Y, A * 0.08)).join(' ')} stroke={TUFT} strokeWidth={A * 0.03} strokeLinecap="round" fill="none" />
+      {meadow.filter((m) => m.flower).map((m, i) => {
+        const s = A * 0.085
         return (
           <g key={i} transform={`translate(${f(m.X)} ${f(m.Y)})`}>
             {[0, 72, 144, 216, 288].map((a) => (
-              <ellipse key={a} cx={0} cy={-s * 0.75} rx={s * 0.5} ry={s * 0.7} transform={`rotate(${a})`} fill={m.hue ? '#FFB3CF' : '#FFF7F0'} stroke={INK} strokeWidth={sw * 0.45} />
+              <ellipse key={a} cx={0} cy={-s * 0.72} rx={s * 0.5} ry={s * 0.68} transform={`rotate(${a})`} fill={m.hue ? (a > 100 && a < 250 ? '#FF9CC2' : '#FFB8D4') : a > 100 && a < 250 ? '#F3E6DA' : '#FFFBF5'} />
             ))}
-            <circle r={s * 0.42} fill="#FFE27A" stroke={INK} strokeWidth={sw * 0.45} />
+            <circle r={s * 0.4} fill="#FFD75E" />
           </g>
         )
       })}
@@ -192,37 +194,63 @@ export function Terrain({ g, x0, x1, bottom, floor }: { g: Geom; x0: number; x1:
 
 /** The near road along the bottom, where the arches wait and the friends stand. */
 export function Road({ W, top, H, A }: { W: number; top: number; H: number; A: number }) {
-  const sw = inkW(A)
-  const pebbles = Array.from({ length: Math.ceil(W / (A * 0.9)) }, (_, i) => ({ x: (i + 0.3 + ((i * 37) % 10) / 20) * A * 0.9, y: top + (H - top) * (0.45 + ((i * 53) % 7) / 20), r: A * (0.05 + ((i * 29) % 5) / 120) }))
+  const pebbles = Array.from({ length: Math.ceil(W / (A * 0.9)) }, (_, i) => ({ x: (i + 0.3 + ((i * 37) % 10) / 20) * A * 0.9, y: top + (H - top) * (0.5 + ((i * 53) % 7) / 20), r: A * (0.05 + ((i * 29) % 5) / 120) }))
   return (
     <svg width={W} height={H} style={{ position: 'absolute', left: 0, top: 0, pointerEvents: 'none' }} aria-hidden>
-      <rect x={-10} y={top} width={W + 20} height={H - top + 10} fill="#EBD3A8" stroke={INK} strokeWidth={sw} />
-      <rect x={-10} y={top + sw / 2} width={W + 20} height={A * 0.06} fill="#F5E2BD" />
+      <rect x={-10} y={top - A * 0.05} width={W + 20} height={A * 0.07} fill={GRASS_SHADE} />
+      <rect x={-10} y={top} width={W + 20} height={H - top + 10} fill="#F1DDB5" />
+      <rect x={-10} y={top} width={W + 20} height={A * 0.05} fill="#FBEFD2" />
       {pebbles.map((p, i) => (
-        <ellipse key={i} cx={p.x} cy={p.y} rx={p.r * 1.4} ry={p.r} fill="#D8BE92" stroke={INK} strokeWidth={sw * 0.55} />
+        <g key={i}>
+          <ellipse cx={p.x} cy={p.y} rx={p.r * 1.4} ry={p.r} fill="#DCC396" />
+          <ellipse cx={p.x - p.r * 0.2} cy={p.y - p.r * 0.25} rx={p.r * 1.05} ry={p.r * 0.62} fill="#E9D4AC" />
+        </g>
       ))}
     </svg>
   )
 }
 
-/**
- * Soft rolling hills between the painting and the valley: they overlap the painting's ground edge so only its sky, far
- * hills and Rome show, and the near terrain sits in front of them.
- */
-export function BackHills({ W, H, horizon, A }: { W: number; H: number; horizon: { y: number; h: number }; A: number }) {
-  const sw = inkW(A) * 0.8
-  const rise = horizon.h * 0.055
-  const pts: string[] = []
-  for (let x = -20; x <= W + 20; x += 10) {
-    const y = horizon.y - rise - Math.sin(x / (W * 0.21) + 0.6) * rise * 0.28 - Math.sin(x / (W * 0.083) + 2) * rise * 0.12
-    pts.push(`${f(x)} ${f(y)}`)
-  }
-  const edge = `M${pts.join(' L')}`
+/** The spring's rocks on the hilltop: mossy boulders with a dark little hollow where the water will come out. She taps
+ *  them, so they have the ink line. Drawn in a 130 x 74 box (ROCK in geom.ts); the gap is at x = 67. */
+export function SpringRock() {
+  const ink = { stroke: INK, strokeWidth: 3.2, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
+  const thin = { ...ink, strokeWidth: 2.2 }
+  const flower = (x: number, y: number, tone: string) => (
+    <g transform={`translate(${x} ${y})`}>
+      {[0, 72, 144, 216, 288].map((a) => (
+        <circle key={a} cx={0} cy={-3.2} r={2.6} transform={`rotate(${a})`} fill={tone} {...thin} strokeWidth={1.4} />
+      ))}
+      <circle r={2} fill="#FFD75E" {...thin} strokeWidth={1.2} />
+    </g>
+  )
   return (
-    <svg width={W} height={H} style={{ position: 'absolute', left: 0, top: 0, pointerEvents: 'none' }} aria-hidden>
-      <path d={`${edge} L${W + 20} ${H + 10} L-20 ${H + 10} Z`} fill="#B7D873" />
-      <path d={edge} transform={`translate(0 ${f(A * 0.05)})`} fill="none" stroke="#C9E48C" strokeWidth={A * 0.1} />
-      <path d={edge} fill="none" stroke={INK} strokeWidth={sw} strokeLinejoin="round" />
-    </svg>
+    <g>
+      {/* Ferns behind. */}
+      <path d="M4 73C-2 64 0 54 6 48C11 56 12 66 10 73Z M122 73C130 66 132 56 128 50C121 56 117 65 118 73Z" fill="#7CC27A" {...thin} />
+      {/* The big rock at the back, with its mossy top. */}
+      <path d="M36 73C30 54 36 28 50 17C62 8 84 9 95 19C106 30 108 54 102 73Z" fill="#CFC8E0" {...ink} />
+      <path d="M95 19C106 30 108 54 102 73H90C98 56 98 34 88 14C91 15 93 17 95 19Z" fill="#B5AED0" />
+      <path d="M45 38C47 30 52 24 59 21" fill="none" stroke="#E7E3F2" strokeWidth="5" strokeLinecap="round" />
+      <path d="M50 17C62 8 84 9 95 19C91 24 86 20 82 25C77 19 72 26 67 21C62 26 56 22 50 17Z" fill="#8ED081" {...ink} />
+      {/* The dark gap between the two front rocks: the water comes out here. */}
+      <path d="M56 73L61 50C63 43 71 43 73 50L79 73Z" fill="#5E4F7A" {...ink} />
+      <path d="M62 73L65 56C66 52 69 52 70 56L73 73Z" fill="#473A60" />
+      {/* Low rocks at the sides, then the two front rocks. */}
+      <path d="M6 73C3 64 7 54 17 52C27 50 34 58 33 67C33 70 32 72 31 73Z" fill="#D9D3E6" {...ink} />
+      <path d="M104 73C103 66 107 60 114 60C121 60 126 66 124 73Z" fill="#D9D3E6" {...ink} />
+      <path d="M116 60C122 61 126 67 124 73H117C120 69 120 64 116 60Z" fill="#BCB6D6" />
+      <path d="M28 73C25 62 30 50 41 47C52 44 62 50 63 60C64 66 62 70 60 73Z" fill="#E2DDEE" {...ink} />
+      <path d="M52 48C59 50 63 55 63 60C64 66 62 70 60 73H50C55 66 56 56 52 48Z" fill="#BCB6D6" />
+      <path d="M33 61C34 56 38 52 43 51" fill="none" stroke="#F7F5FB" strokeWidth="4" strokeLinecap="round" />
+      <path d="M28 73C25 62 30 50 41 47C52 44 62 50 63 60C64 66 62 70 60 73" fill="none" {...ink} />
+      <path d="M75 73C72 64 75 52 85 49C96 46 107 54 107 64C107 68 106 71 104 73Z" fill="#E2DDEE" {...ink} />
+      <path d="M97 51C104 54 108 59 107 64C107 68 106 71 104 73H95C100 67 101 58 97 51Z" fill="#BCB6D6" />
+      <path d="M80 62C81 57 84 54 88 53" fill="none" stroke="#F7F5FB" strokeWidth="4" strokeLinecap="round" />
+      <path d="M75 73C72 64 75 52 85 49C96 46 107 54 107 64C107 68 106 71 104 73" fill="none" {...ink} />
+      <path d="M33 49C38 45 46 45 52 48C49 52 46 49 43 53C40 49 37 52 33 49Z" fill="#A5DC93" {...thin} />
+      {flower(60, 14, '#FFB8D4')}
+      {flower(92, 47, '#FFF7F0')}
+      {flower(14, 53, '#FFB8D4')}
+    </g>
   )
 }
