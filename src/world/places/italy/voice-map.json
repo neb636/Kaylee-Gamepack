@@ -1304,15 +1304,15 @@
   {
     "text": "Put your finger on the water drop and pull!",
     "voice": "sparkle",
-    "sig": "pending",
-    "ms": 0,
+    "sig": "ed7dbdac3d",
+    "ms": 3360,
     "file": "eb7f01a03638.mp3"
   },
   {
     "text": "Click and hold the water drop, then pull!",
     "voice": "sparkle",
-    "sig": "pending",
-    "ms": 0,
+    "sig": "ed7dbdac3d",
+    "ms": 3696,
     "file": "0ab8394055cd.mp3"
   },
   {
@@ -1346,8 +1346,8 @@
   {
     "text": "Pull the water across to Rome!",
     "voice": "sparkle",
-    "sig": "pending",
-    "ms": 0,
+    "sig": "ed7dbdac3d",
+    "ms": 2904,
     "file": "8a49125040d4.mp3"
   },
   {
@@ -1374,15 +1374,15 @@
   {
     "text": "Let go! Make a waterfall!",
     "voice": "sparkle",
-    "sig": "pending",
-    "ms": 0,
+    "sig": "ed7dbdac3d",
+    "ms": 2544,
     "file": "3874bf33fd4f.mp3"
   },
   {
     "text": "A waterfall! Wheee!",
     "voice": "lupa",
-    "sig": "pending",
-    "ms": 0,
+    "sig": "1200e8d792",
+    "ms": 2136,
     "file": "dc88b342acbd.mp3"
   },
   {
@@ -1402,22 +1402,22 @@
   {
     "text": "Rome is thirsty! Bring everyone water!",
     "voice": "sparkle",
-    "sig": "pending",
-    "ms": 0,
+    "sig": "ed7dbdac3d",
+    "ms": 3480,
     "file": "cbc9998c8b24.mp3"
   },
   {
     "text": "Ahh! A bath fit for an emperor!",
     "voice": "cesare",
-    "sig": "pending",
-    "ms": 0,
+    "sig": "959ae58ccf",
+    "ms": 3432,
     "file": "d891ff1b5c1a.mp3"
   },
   {
     "text": "Splish, splash! Grazie!",
     "voice": "gino",
-    "sig": "pending",
-    "ms": 0,
+    "sig": "94eab962c4",
+    "ms": 3048,
     "file": "efa1c1aa7bf8.mp3"
   },
   {
@@ -1451,8 +1451,8 @@
   {
     "text": "Toss a coin in the fountain!",
     "voice": "sparkle",
-    "sig": "pending",
-    "ms": 0,
+    "sig": "ed7dbdac3d",
+    "ms": 2016,
     "file": "562269a91bea.mp3"
   },
   {
@@ -1465,8 +1465,8 @@
   {
     "text": "Hee hee! That tickles!",
     "voice": "lupa",
-    "sig": "pending",
-    "ms": 0,
+    "sig": "1200e8d792",
+    "ms": 2280,
     "file": "0cb2ce7f5d95.mp3"
   },
   {
