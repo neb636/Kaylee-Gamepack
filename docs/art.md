@@ -90,7 +90,7 @@ screens, stickers and character references.
   reaches in under Koko wherever she sits. It is drawn twice, by day and by night, and the lullaby fades the night
   picture in (moon, stars) instead of tinting the day one. What she plays with wears Koko's ink line
   (`activities/ForestArt.tsx`: the gum leaf, the pizza, the ice cream, the donut, the butterfly, the notes); none of
-  it is emoji. Koko has white ear fluff, a pale muzzle and a shade under her chin, and her sticker
+  it is emoji. Koko keeps her own face (the user turned down white ear fluff and a pale muzzle, 2026-12-02); her sticker
   `assets/sticker-koko.svg` is a still of the puppet. The forest has no generated picture left: keep it that way.
   Australia's other levels still use generated pictures.
 - **No CSS `filter` over a scene that things move on.** The 1889 story's sepia page is a second copy of the drawing
