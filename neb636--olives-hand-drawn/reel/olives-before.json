@@ -1,0 +1,47 @@
+{
+  "kind": "reel",
+  "name": "olives-before",
+  "title": "Olives before",
+  "video": "olives-before.mp4",
+  "gif": "olives-before.gif",
+  "seconds": 71,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "olives-comb",
+      "where": "olives-comb",
+      "seconds": 13,
+      "fps": 19.2,
+      "status": "ok"
+    },
+    {
+      "name": "olives-sort",
+      "where": "olives-sort",
+      "seconds": 11,
+      "fps": 29.2,
+      "status": "ok"
+    },
+    {
+      "name": "olives-mill",
+      "where": "olives-mill",
+      "seconds": 14,
+      "fps": 36.3,
+      "status": "ok"
+    },
+    {
+      "name": "olives-pour",
+      "where": "olives-pour",
+      "seconds": 12,
+      "fps": 28.7,
+      "status": "ok"
+    },
+    {
+      "name": "olives-payoff",
+      "where": "olives-payoff",
+      "seconds": 13,
+      "fps": 23.3,
+      "status": "ok"
+    }
+  ]
+}
