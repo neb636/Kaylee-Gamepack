@@ -1,0 +1,214 @@
+{
+ "title": "The Trevi Fountain: rebuilt as Lead the Water",
+ "checkIn": "3 of 4: play it",
+ "kaylee": "The fountain is dry. She puts a finger on a little water drop and leads the stream down the hill, across the valley (stone arches pop up under it) and through Rome to Cesare's bathtub and the fountain. Then she tosses coins.",
+ "questions": [
+  "Is leading the water fun for you to play, or does it still feel lame?",
+  "Does it look good now?",
+  "Cesare gets a bath and a sea king spouts water when poked: funny, or too much?"
+ ],
+ "reels": [
+  {
+   "name": "trevi",
+   "moments": [
+    "trevi-spring",
+    "trevi-hill",
+    "trevi-valley",
+    "trevi-rome",
+    "trevi-fountain"
+   ]
+  }
+ ],
+ "tableReads": [
+  [
+   "italy",
+   "trevi"
+  ]
+ ],
+ "links": [
+  {
+   "label": "Play it from the start",
+   "hash": "#/world/italy/trevi"
+  },
+  {
+   "label": "The hill: knock the rock off the spring",
+   "hash": "#/world/italy/trevi/spring"
+  },
+  {
+   "label": "The hill: lead the water down",
+   "hash": "#/world/italy/trevi/hill"
+  },
+  {
+   "label": "The valley: the bridge builds itself",
+   "hash": "#/world/italy/trevi/valley"
+  },
+  {
+   "label": "Rome: water for the friends",
+   "hash": "#/world/italy/trevi/rome"
+  },
+  {
+   "label": "The fountain and the coins",
+   "hash": "#/world/italy/trevi/fountain"
+  },
+  {
+   "label": "The same, with the Mac's words",
+   "hash": "#/world/italy/trevi?device=mouse"
+  }
+ ],
+ "listens": [
+  {
+   "title": "The hill",
+   "audio": "sfx/hill.mp3",
+   "items": [
+    {
+     "text": "the hill: birds and a breeze",
+     "at": 0,
+     "end": 6
+    },
+    {
+     "text": "the spring bubbling under its rock",
+     "at": 6.7,
+     "end": 7.9
+    },
+    {
+     "text": "a knock on the rock",
+     "at": 8.6,
+     "end": 9.08
+    },
+    {
+     "text": "the rock pops off, water jumps out",
+     "at": 9.78,
+     "end": 11.26
+    },
+    {
+     "text": "the stream running",
+     "at": 11.96,
+     "end": 15.96
+    },
+    {
+     "text": "water that can't climb",
+     "at": 16.66,
+     "end": 17.46
+    },
+    {
+     "text": "flowers drink and perk up",
+     "at": 18.16,
+     "end": 19.36
+    },
+    {
+     "text": "the sheep",
+     "at": 20.06,
+     "end": 21.06
+    },
+    {
+     "text": "the duck",
+     "at": 21.76,
+     "end": 22.76
+    },
+    {
+     "text": "a boulder poked",
+     "at": 23.46,
+     "end": 23.94
+    },
+    {
+     "text": "water filling a pond, a tub, a bowl",
+     "at": 24.64,
+     "end": 26.24
+    }
+   ]
+  },
+  {
+   "title": "The valley",
+   "audio": "sfx/valley.mp3",
+   "items": [
+    {
+     "text": "the valley: wind and far birds",
+     "at": 0,
+     "end": 6
+    },
+    {
+     "text": "a stone arch lands",
+     "at": 6.7,
+     "end": 7.3
+    },
+    {
+     "text": "the waterfall off the bridge",
+     "at": 8,
+     "end": 12
+    },
+    {
+     "text": "a splash",
+     "at": 12.7,
+     "end": 13.58
+    },
+    {
+     "text": "the water wheel turns",
+     "at": 14.28,
+     "end": 16.04
+    },
+    {
+     "text": "the frogs",
+     "at": 16.74,
+     "end": 17.74
+    }
+   ]
+  },
+  {
+   "title": "Rome",
+   "audio": "sfx/rome.mp3",
+   "items": [
+    {
+     "text": "Rome: a quiet little square",
+     "at": 0,
+     "end": 6
+    },
+    {
+     "text": "lemons pop out",
+     "at": 6.7,
+     "end": 7.7
+    },
+    {
+     "text": "a house's door bell",
+     "at": 8.4,
+     "end": 9.4
+    },
+    {
+     "text": "pigeon wings",
+     "at": 10.1,
+     "end": 10.98
+    }
+   ]
+  },
+  {
+   "title": "The fountain",
+   "audio": "sfx/fountain.mp3",
+   "items": [
+    {
+     "text": "the fountain: falling water",
+     "at": 0,
+     "end": 6
+    },
+    {
+     "text": "the water arrives in the fountain",
+     "at": 6.7,
+     "end": 9.18
+    },
+    {
+     "text": "a coin flipped",
+     "at": 9.88,
+     "end": 10.48
+    },
+    {
+     "text": "a coin lands in the water",
+     "at": 11.18,
+     "end": 11.98
+    },
+    {
+     "text": "a jet squirts",
+     "at": 12.68,
+     "end": 13.56
+    }
+   ]
+  }
+ ]
+}
