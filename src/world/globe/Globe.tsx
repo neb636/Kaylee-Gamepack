@@ -5,6 +5,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { clamp, damp, DEG, lerp, smooth, smoothstep, sounds, TO_DEG, useElementSize, useGameLoop, wrapAngle } from '../../sdk'
 import { feelLab, knobs } from '../kit/knobs'
+import { LOOKS, type Look } from './looks'
 import { continentAt, LIFT, paintGlobe, project, TILT, turnOf, unproject, type Continent, type Stalk, type View } from './sphere'
 
 export interface GlobePin {
@@ -47,6 +48,8 @@ interface Props {
   /** She tapped land; x, y are px from the box's top-left. */
   onLand: (continent: Continent, x: number, y: number) => void
   onSea: (x: number, y: number) => void
+  /** How it is painted (looks.ts). */
+  look?: Look
 }
 
 /** Named spots for the continents: robots and screen readers reach them here; her finger can tap anywhere on the land. */
@@ -90,7 +93,7 @@ const FEEL = knobs(
   { shared: true },
 )
 
-export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ pins, startLon, held, onPin, onLand, onSea }, ref) {
+export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ pins, startLon, held, onPin, onLand, onSea, look = LOOKS.classic }, ref) {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const pinEls = useRef(new Map<string, HTMLButtonElement>())
@@ -123,6 +126,8 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ pins, start
   pinsRef.current = pins
   const layRef = useRef(lay)
   layRef.current = lay
+  const lookRef = useRef(look)
+  lookRef.current = look
 
   useImperativeHandle(
     ref,
@@ -148,7 +153,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ pins, start
   useEffect(() => feelLab.claim(FEEL_ID), [])
 
   // The canvas covers the globe, its glow and the pins' stalks, at the screen's own sharpness (2x at most).
-  const side = Math.ceil(lay.R * 2.7)
+  const side = Math.ceil(lay.R * 2.95)
   useEffect(() => {
     const c = canvas.current
     if (!c) return
@@ -247,7 +252,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ pins, start
     const dpr = c.width / side
     g.setTransform(dpr, 0, 0, dpr, c.width / 2, c.height / 2)
     g.clearRect(-side / 2, -side / 2, side, side)
-    paintGlobe(g, R, st.view, time, stalks)
+    paintGlobe(g, R, st.view, time, stalks, lookRef.current)
   })
 
   // Her finger. A turn starts once it has moved a little; until then it may still be a tap on a pin or the land.

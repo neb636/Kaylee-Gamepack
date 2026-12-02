@@ -3,8 +3,8 @@
 // to it, and the screen opens from that spot (a tap skips it). The flight is the old "Up, up and away!" trip, without
 // leaving the globe for another screen.
 import { AnimatePresence, motion, useAnimationControls } from 'motion/react'
-import { useMemo, useRef, useState, type ReactNode } from 'react'
-import { go } from '../../router'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { go, useRoute } from '../../router'
 import { say, smooth, sounds, useGameLoop, useSaved, useTimers, type PuppetHandle } from '../../sdk'
 import { HalloweenArt } from '../../shell/seasonal/Halloween'
 import { Cloud, Star } from '../../shell/Sky'
@@ -13,6 +13,7 @@ import { WORLD_LINES } from '../lines'
 import { places, useListed, type PlaceEntry } from '../registry'
 import { usePassport } from '../stamps'
 import { Globe, type GlobeHandle, type GlobePin } from './Globe'
+import { lookOf, type LookId } from './looks'
 import { Medallion } from './Medallion'
 import { BALLOON_RATIO, SparkleBalloon } from './SparkleBalloon'
 import type { Continent } from './sphere'
@@ -28,6 +29,16 @@ const SKY_CLOUDS = [
   { top: '58%', width: 'clamp(90px, 13vw, 170px)', seconds: 150, delay: -110, opacity: 0.6 },
   { top: '33%', width: 'clamp(70px, 10vw, 130px)', seconds: 180, delay: -70, opacity: 0.5 },
 ]
+/** Night only: little bits of confetti drifting in the dark (left, top, size px, color, seconds). */
+const NIGHT_BITS: [string, string, number, string, number][] = [
+  ['8%', '22%', 9, '#ff9ec8', 7],
+  ['22%', '64%', 7, '#ffd75e', 9],
+  ['78%', '14%', 8, '#ffd75e', 8],
+  ['86%', '52%', 10, '#ff9ec8', 10],
+  ['64%', '86%', 7, '#b9a8ff', 7.5],
+  ['40%', '10%', 6, '#b9a8ff', 11],
+]
+
 const SKY_STARS = [
   { left: '5%', top: '44%', size: 22, delay: 0.2 },
   { left: '12%', top: '80%', size: 16, delay: 1.3, color: '#fff' },
@@ -58,6 +69,15 @@ export function GlobeHome({ toggle, dock, halloween }: { toggle: ReactNode; dock
   const fly = useRef<{ id: string; t: number; opened: boolean; landed: boolean } | null>(null)
   const hide = useRef(0)
   const firstTime = passport.visited.length === 0
+  // The art direction under review (#/world?view=map&look=clay|night|candy): a link picks it and it stays picked.
+  const route = useRoute()
+  const linked = route.name === 'world' ? route.params.look : undefined
+  const [savedLook, setLook] = useSaved<LookId>('world:globe-look', 'classic')
+  const look = lookOf(linked ?? savedLook)
+  useEffect(() => {
+    if (linked && lookOf(linked).id !== savedLook) setLook(lookOf(linked).id)
+  }, [linked, savedLook, setLook])
+  const night = look.id === 'night'
 
   const pins = useMemo<GlobePin[]>(
     () => listed.map(({ meta }) => ({ id: meta.id, label: meta.name, lon: meta.globe.lon, lat: meta.globe.lat, node: <Medallion meta={meta} stamps={(passport.stamps[meta.id] ?? []).length} sparkly={firstTime} /> })),
@@ -134,12 +154,16 @@ export function GlobeHome({ toggle, dock, halloween }: { toggle: ReactNode; dock
   const width = stage.current?.clientWidth ?? 0
 
   return (
-    <div ref={screen} className={`screen decorated world-map${halloween ? ' halloween' : ''}`} style={{ overflow: 'hidden' }}>
+    <div ref={screen} className={`screen decorated world-map globe-look-${look.id}${halloween ? ' halloween' : ''}`} style={{ overflow: 'hidden' }}>
       <div className="globe-sky" aria-hidden>
         {SKY_STARS.map((s, i) => (
-          <Star key={i} size={s.size} color={s.color} delay={s.delay} style={{ left: s.left, top: s.top }} />
+          <Star key={i} size={s.size} color={night ? (s.color ? '#fff6d8' : '#ffd75e') : s.color} delay={s.delay} style={{ left: s.left, top: s.top }} />
         ))}
-        {SKY_CLOUDS.map((c, i) => (
+        {night &&
+          NIGHT_BITS.map(([left, top, size, color, seconds], i) => (
+            <span key={i} className="globe-bit" style={{ left, top, width: size, height: size, background: color, animationDuration: `${seconds}s`, animationDelay: `${-i * 1.7}s` }} />
+          ))}
+        {!night && SKY_CLOUDS.map((c, i) => (
           <div key={i} className="sky-drift" style={{ top: c.top, opacity: c.opacity, animationDuration: `${c.seconds}s`, animationDelay: `${c.delay}s` }}>
             <Cloud width={c.width} />
           </div>
@@ -150,6 +174,7 @@ export function GlobeHome({ toggle, dock, halloween }: { toggle: ReactNode; dock
       <div ref={stage} className="globe-stage">
         <Globe
           ref={globe}
+          look={look}
           pins={pins}
           startLon={startLon}
           held={!!flight}

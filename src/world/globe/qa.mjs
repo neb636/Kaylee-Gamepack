@@ -3,12 +3,12 @@
 // Not part of the app: Node runs it, Vite never sees it.
 
 /** The home screen with some stamps in the passport, so the pins' rings show (Australia is finished: its gold cup). */
-async function home(page, base) {
+async function home(page, base, look) {
   const passport = { visited: ['australia', 'italy', 'egypt', 'thailand'], stamps: { australia: ['outback', 'forest', 'reef', 'stars', 'croc', 'postcard'], italy: ['pizzeria', 'venice'], egypt: ['pyramid', 'nile', 'sphinx', 'market'], thailand: ['boat-trip'] } }
   await page.evaluate(([key, value]) => localStorage.setItem(key, value), [`kaylee-gamepack:${new URL(base).pathname}:world`, JSON.stringify(passport)])
   await page.reload()
   await page.getByRole('button', { name: /let's play/i }).click({ timeout: 3000 }).catch(() => {})
-  await page.goto(`${base}#/world?view=map`)
+  await page.goto(`${base}#/world?view=map${look ? `&look=${look}` : ''}`)
   // It turns into place as it arrives.
   await page.waitForTimeout(2300)
 }
@@ -16,7 +16,7 @@ async function home(page, base) {
 /** The middle of the globe and its radius on the page. */
 async function ball(page) {
   const box = await page.locator('.globe-ball').boundingBox()
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2, r: box.width / 2.7 }
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2, r: box.width / 2.95 }
 }
 
 /** A finger from (x0, y0) to (x1, y1) in `ms`; `rest` ms still before it lifts (no rest: a flick). */
@@ -32,7 +32,20 @@ async function swipe(page, x0, y0, x1, y1, ms, rest = 0) {
   await page.mouse.up()
 }
 
+/** The core verb on one look: a slow turn, a flick, then let it drift. */
+async function spin(page) {
+  const { x, y, r } = await ball(page)
+  await swipe(page, x + r * 0.3, y + r * 0.1, x - r * 0.5, y + r * 0.2, 900, 250)
+  await page.waitForTimeout(500)
+  await swipe(page, x + r * 0.5, y - r * 0.1, x - r * 0.4, y - r * 0.05, 140)
+  await page.waitForTimeout(3600)
+}
+
+/** The art directions in looks.ts, one filmed moment each (globe-look-clay, -night, -candy). */
+const looks = ['clay', 'night', 'candy'].map((look) => ({ name: `globe-look-${look}`, seconds: 7, setup: (page, base) => home(page, base, look), act: spin }))
+
 export const motion = [
+  ...looks,
   {
     // The core verb: she turns the world with her finger, flicks it and it keeps spinning, then taps the land.
     name: 'globe-spin',

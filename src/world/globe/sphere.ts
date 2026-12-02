@@ -1,7 +1,8 @@
 // The home globe's geometry and its picture: the shared land outlines (land.ts) as shapes on a ball, which way the
-// ball is turned, what is under her finger, and the painting itself (a 2D canvas: flat pastel land with a lip of
-// shade, streaks on the sea, drifting clouds, one soft shade on the far side). No three.js: this loads at startup.
+// ball is turned, what is under her finger, and the painting itself (a 2D canvas, in one of the looks in looks.ts:
+// land painted on or standing up as clay, clouds, one soft shade on the far side). No three.js: this loads at startup.
 import { clamp, DEG, TO_DEG, wrapAngle } from '../../sdk/math'
+import { LOOKS, paintOf, type Look } from './looks'
 import { AFRICA, antarcticaCoast, ARABIA, AUSTRALIA, EURASIA, EUROPE_BOX, GREENLAND, ISLANDS, LAND_COLORS, NORTH_AMERICA, SOUTH_AMERICA, type LandColor, type Pt } from './land'
 
 export type Continent = 'northAmerica' | 'southAmerica' | 'europe' | 'africa' | 'asia' | 'australia' | 'antarctica'
@@ -113,6 +114,8 @@ function shape(ring: Pt[], color: LandColor, continent?: Continent, polar = fals
 
 const loop = (lat: (lon: number) => number): Pt[] => Array.from({ length: 120 }, (_, i) => [-180 + i * 3, lat(-180 + i * 3)] as Pt)
 const eurasia = densify(smoothRing(EURASIA))
+/** Europe: painted over Eurasia's west end in its own color (a look with one land color leaves it out). */
+const EUROPE = shape(densify(clipBox(eurasia, EUROPE_BOX)), 'europe', 'europe')
 const ISLAND_CONTINENT: Partial<Record<LandColor, Continent>> = { north: 'northAmerica', europe: 'europe', asia: 'asia', africa: 'africa' }
 
 // Painted in this order (Europe over Eurasia, ice last).
@@ -122,7 +125,7 @@ const SHAPES: Shape[] = [
   shape(densify(smoothRing(AFRICA)), 'africa', 'africa'),
   shape(densify(smoothRing(ARABIA)), 'asia', 'asia'),
   shape(eurasia, 'asia', 'asia'),
-  shape(densify(clipBox(eurasia, EUROPE_BOX)), 'europe', 'europe'),
+  EUROPE,
   shape(densify(smoothRing(AUSTRALIA)), 'australia', 'australia'),
   // Tasmania is Australia; New Guinea and New Zealand share its color but not its name.
   ...ISLANDS.map(([lon, lat, rx, ry, color, turn]) => shape(ellipse(lon, lat, rx, ry, turn), color, color === 'australia' ? (lon < 150 && lat < -30 ? 'australia' : undefined) : ISLAND_CONTINENT[color])),
@@ -156,9 +159,6 @@ export function continentAt(lon: number, lat: number): Continent | undefined {
   for (let i = SHAPES.length - 1; i >= 0; i--) if (!SHAPES[i].polar && inside(SHAPES[i], lon, lat)) return SHAPES[i].continent
   return undefined
 }
-
-/** Is there any land here (for keeping the sea's streaks off the coasts)? */
-const isLand = (lon: number, lat: number) => lat < antarcticaCoast(wrapLon(lon)) + 3 || lat > 74 || SHAPES.some((s) => !s.polar && inside(s, wrapLon(lon), lat))
 
 // ---- Turning the ball ----
 
@@ -273,29 +273,6 @@ function landPath(s: Shape, t: Turn, R: number, behind: boolean): Path2D | null 
   return p
 }
 
-/** A little random-number maker with a seed, so the sea's streaks are the same every time. */
-function seeded(seed: number) {
-  return () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0
-    return seed / 4294967296
-  }
-}
-
-/** Light streaks on the open sea: [lon, lat, length in degrees]. They turn with the globe, so the sea shows the spin. */
-const STREAKS: [number, number, number][] = (() => {
-  const rnd = seeded(7)
-  const out: [number, number, number][] = []
-  for (let tries = 0; out.length < 40 && tries < 900; tries++) {
-    const lon = -180 + rnd() * 360
-    const lat = -56 + rnd() * 114
-    const len = 5 + rnd() * 6
-    if ([-0.4, 0, 0.5, 1, 1.4].some((f) => isLand(lon + (len * f) / Math.max(0.3, Math.cos(lat * DEG)), lat) || isLand(lon, lat + 5) || isLand(lon, lat - 5))) continue
-    if (out.some(([o, a]) => Math.abs(a - lat) < 7 && Math.abs(wrapAngle((o - lon) * DEG)) * TO_DEG < 24)) continue
-    out.push([lon, lat, len])
-  }
-  return out
-})()
-
 /** Clouds over the globe: [lon, lat, size (of the radius), drift (degrees a second)]. */
 const CLOUDS: [number, number, number, number][] = [
   [-150, 34, 0.26, 1.1],
@@ -353,73 +330,159 @@ function stalks(g: CanvasRenderingContext2D, list: Stalk[], R: number) {
   g.globalAlpha = 1
 }
 
+
+// ---- Clay: grain and puffs ----
+
+let grainTile: HTMLCanvasElement | null = null
+/** A small tile of soft speckles, light and dark: tiled over the ball it reads as clay instead of plastic. */
+function grain(): HTMLCanvasElement | null {
+  if (grainTile || typeof document === 'undefined') return grainTile
+  const size = 96
+  const c = document.createElement('canvas')
+  c.width = c.height = size
+  const g = c.getContext('2d')
+  if (!g) return null
+  let seed = 11
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296)
+  for (let i = 0; i < 900; i++) {
+    g.fillStyle = rnd() < 0.5 ? `rgba(255, 255, 255, ${0.4 + rnd() * 0.6})` : `rgba(${SHADE}, ${0.4 + rnd() * 0.6})`
+    g.beginPath()
+    g.arc(rnd() * size, rnd() * size, 0.4 + rnd() * 0.9, 0, Math.PI * 2)
+    g.fill()
+  }
+  return (grainTile = c)
+}
+
+/** One puff's balls: [x, y, radius] in shares of its width. */
+const PUFF: [number, number, number][] = [
+  [-0.3, 0.06, 0.18],
+  [-0.08, -0.08, 0.25],
+  [0.2, -0.02, 0.21],
+  [0.36, 0.1, 0.14],
+  [-0.14, 0.12, 0.17],
+  [0.1, 0.13, 0.17],
+]
+
+/** A round, shaded cloud `w` wide centered on x, y: lit from the top left like the ball, its belly in shade. */
+function puff(g: CanvasRenderingContext2D, x: number, y: number, w: number, top: string, shade: string, alpha: number) {
+  const balls = () => {
+    g.beginPath()
+    for (const [bx, by, br] of PUFF) {
+      g.moveTo(x + (bx + br) * w, y + by * w)
+      g.arc(x + bx * w, y + by * w, br * w, 0, Math.PI * 2)
+    }
+  }
+  g.globalAlpha = alpha
+  g.fillStyle = shade
+  balls()
+  g.fill()
+  const lit = g.createRadialGradient(x - w * 0.16, y - w * 0.24, w * 0.04, x, y, w * 0.48)
+  lit.addColorStop(0, '#ffffff')
+  lit.addColorStop(0.45, top)
+  lit.addColorStop(1, shade)
+  g.fillStyle = lit
+  g.save()
+  g.translate(-w * 0.015, -w * 0.035)
+  balls()
+  g.fill()
+  g.restore()
+  g.globalAlpha = 1
+}
+
+/** Clouds that float above the ground: [lon, lat, size (of the radius), drift (degrees a second)]. */
+const HIGH_CLOUDS: [number, number, number, number][] = [
+  [-160, 18, 0.28, 2.2],
+  [-115, -20, 0.22, 1.7],
+  [-60, 6, 0.26, 1.6],
+  [-15, 32, 0.2, 2.4],
+  [12, -22, 0.24, 2],
+  [60, -4, 0.22, 1.5],
+  [100, 28, 0.28, 1.8],
+  [150, -24, 0.24, 1.4],
+]
+
+/** How far the floating clouds stand off the ground (1 = on it). */
+const HIGH = 1.13
+
+// ---- The picture ----
+
 /**
- * Paints the globe with its center at the origin of `g` (translate first) and radius R: a glow, the sea, the land,
- * clouds, the shade on the far side, and the pins' stalks and ground shadows. `time` is seconds, for the clouds.
+ * Paints the globe with its center at the origin of `g` (translate first) and radius R, in a look (looks.ts): the
+ * sea, the land (painted on, or standing up as thick clay), clouds, the ball's light and shade, its halo, and the
+ * pins' stalks and ground shadows. `time` is seconds, for the clouds.
  */
-export function paintGlobe(g: CanvasRenderingContext2D, R: number, view: View, time: number, pins: Stalk[]) {
+export function paintGlobe(g: CanvasRenderingContext2D, R: number, view: View, time: number, pins: Stalk[], look: Look = LOOKS.classic) {
   const t = turnOf(view)
   const full = Math.PI * 2
+  const top = 1 + look.depth
 
-  // A soft glow, so it sits in the sky instead of on it.
-  const glow = g.createRadialGradient(0, 0, R * 0.92, 0, 0, R * 1.2)
-  glow.addColorStop(0, 'rgba(255, 255, 255, 0.6)')
-  glow.addColorStop(1, 'rgba(255, 255, 255, 0)')
-  g.fillStyle = glow
-  g.beginPath()
-  g.arc(0, 0, R * 1.2, 0, full)
-  g.fill()
-
-  // The sea: a little lighter where the sun is (top left), deeper away from it. Gentle: a painted ball, not a glass one.
+  // The sea: a little lighter where the sun is (top left), deeper away from it. A painted ball, not a glass one.
   const sea = g.createRadialGradient(-R * 0.42, -R * 0.48, R * 0.08, -R * 0.1, -R * 0.1, R * 1.25)
-  sea.addColorStop(0, '#98def7')
-  sea.addColorStop(0.5, '#7fd3f5')
-  sea.addColorStop(1, '#58aeee')
+  sea.addColorStop(0, look.sea[0])
+  sea.addColorStop(0.5, look.sea[1])
+  sea.addColorStop(1, look.sea[2])
   g.fillStyle = sea
   g.beginPath()
   g.arc(0, 0, R, 0, full)
   g.fill()
 
+  // Everything on the ball stays inside it (thick land too: its far side would ring the edge in stripes).
   g.save()
   g.beginPath()
   g.arc(0, 0, R, 0, full)
   g.clip()
 
-  // Streaks on the water.
-  g.lineCap = 'round'
-  g.strokeStyle = '#fff'
-  g.lineWidth = Math.max(2, R * 0.011)
-  for (const [lon, lat, len] of STREAKS) {
-    const stretch = len / Math.max(0.3, Math.cos(lat * DEG))
-    const [x0, y0, z0] = project(lon, lat, t)
-    const [x1, y1, z1] = project(lon + stretch / 2, lat, t)
-    const [x2, y2, z2] = project(lon + stretch, lat, t)
-    const z = Math.min(z0, z1, z2)
-    if (z < 0.12) continue
-    g.globalAlpha = Math.min(0.38, (z - 0.12) * 1.2)
-    g.beginPath()
-    g.moveTo(x0 * R, -y0 * R)
-    g.quadraticCurveTo(x1 * R * 2 - (x0 + x2) * R * 0.5, -(y1 * R * 2 - (y0 + y2) * R * 0.5), x2 * R, -y2 * R)
-    g.stroke()
-  }
-  g.globalAlpha = 1
-
-  // The land: each shape's lip of shade first (down and right, away from the light), then every shape's color.
   const antipode: Pt = [wrapLon(view.lon + 180), -view.lat]
-  const paths = SHAPES.map((s) => landPath(s, t, R, !s.polar && inside(s, antipode[0], antipode[1])))
+  const paths = SHAPES.map((s) => (s === EUROPE && look.land !== 'pastel' ? null : landPath(s, t, R, !s.polar && inside(s, antipode[0], antipode[1]))))
+  const paints = SHAPES.map((s) => paintOf(look, s.color, LAND_COLORS, LAND_SHADE))
+  const fillAll = (style: (i: number) => string) =>
+    SHAPES.forEach((_, i) => {
+      if (!paths[i]) return
+      g.fillStyle = style(i)
+      g.fill(paths[i])
+    })
+
+  // The land's soft shadow on the sea, away from the sun.
+  if (look.landShadow) {
+    g.save()
+    g.translate(R * 0.018, R * 0.03)
+    g.scale(1 + look.depth * 0.5, 1 + look.depth * 0.5)
+    fillAll(() => `rgba(${SHADE}, ${look.landShadow})`)
+    g.restore()
+  }
+
+  // The land's side: layers from the ground up to its top, each pushed out from the middle (so it stands up toward
+  // the edge) and a little down and right (away from the light). Painted-on land is one layer: the old lip.
   const lip = Math.max(2, R * 0.014)
-  g.translate(lip * 0.7, lip)
-  SHAPES.forEach((s, i) => {
-    if (!paths[i]) return
-    g.fillStyle = LAND_SHADE[s.color]
-    g.fill(paths[i])
-  })
-  g.translate(-lip * 0.7, -lip)
-  SHAPES.forEach((s, i) => {
-    if (!paths[i]) return
-    g.fillStyle = LAND_COLORS[s.color]
-    g.fill(paths[i])
-  })
+  const layers = look.depth ? 4 : 1
+  for (let k = 0; k < layers; k++) {
+    const f = k / layers
+    const sc = 1 + look.depth * f
+    g.save()
+    g.translate(lip * 0.7 * (1 - f), lip * (1 - f))
+    g.scale(sc, sc)
+    fillAll((i) => paints[i].wall)
+    g.restore()
+  }
+  // Its top, and a light edge where the top meets the side toward the sun.
+  g.save()
+  g.scale(top, top)
+  fillAll((i) => paints[i].top)
+  if (look.bevel) {
+    const b = Math.max(1.5, R * 0.009)
+    g.lineWidth = b * 2
+    g.lineJoin = 'round'
+    g.strokeStyle = `rgba(255, 255, 255, ${look.bevel})`
+    SHAPES.forEach((_, i) => {
+      const p = paths[i]
+      if (!p) return
+      g.save()
+      g.clip(p)
+      g.translate(b * 0.8, b)
+      g.stroke(p)
+      g.restore()
+    })
+  }
 
   // Where each pin floats, a soft shadow on the ground under it.
   for (const s of pins) {
@@ -429,43 +492,128 @@ export function paintGlobe(g: CanvasRenderingContext2D, R: number, view: View, t
     g.ellipse(s.sx + s.r * 0.1, s.sy + s.r * 0.16, s.r * 0.82, s.r * 0.82 * (0.45 + 0.55 * s.z), 0, 0, full)
     g.fill()
   }
+  g.restore()
 
-  // Clouds, each with its shadow on the world below.
-  for (const [lon, lat, size, drift] of CLOUDS) {
-    const [x, y, z] = project(lon + time * drift, lat, t)
-    if (z < 0.1) continue
-    const w = R * size * (0.55 + 0.45 * z)
-    const fade = Math.min(1, (z - 0.1) * 3)
-    g.fillStyle = `rgba(${SHADE}, ${0.14 * fade})`
-    cloud(g, x * R + w * 0.07, -y * R + w * 0.16, w)
-    g.fillStyle = `rgba(232, 221, 255, ${fade})`
-    cloud(g, x * R * 1.04, -y * R * 1.04 + w * 0.04, w)
-    g.fillStyle = `rgba(255, 255, 255, ${fade})`
-    cloud(g, x * R * 1.04, -y * R * 1.04, w)
+  // Clouds on the ball, each with its shadow on the world below.
+  if (look.clouds === 'flat' || look.clouds === 'puffy') {
+    g.save()
+    g.beginPath()
+    g.arc(0, 0, R, 0, full)
+    g.clip()
+    for (const [lon, lat, size, drift] of CLOUDS) {
+      const [x, y, z] = project(lon + time * drift, lat, t)
+      if (z < 0.1) continue
+      const w = R * size * (0.55 + 0.45 * z)
+      const fade = Math.min(1, (z - 0.1) * 3)
+      g.fillStyle = `rgba(${SHADE}, ${0.14 * fade})`
+      cloud(g, x * R + w * 0.07, -y * R + w * 0.16, w)
+      if (look.clouds === 'puffy') {
+        puff(g, x * R * 1.06, -y * R * 1.06 - w * 0.02, w * 0.85, look.cloud.top, look.cloud.shade, fade)
+        continue
+      }
+      g.fillStyle = look.cloud.shade
+      g.globalAlpha = fade
+      cloud(g, x * R * 1.04, -y * R * 1.04 + w * 0.04, w)
+      g.fillStyle = look.cloud.top
+      cloud(g, x * R * 1.04, -y * R * 1.04, w)
+      g.globalAlpha = 1
+    }
+    g.restore()
   }
 
-  // The ball's own light and shade: a soft falloff and one clean crescent of shade. Matte: no shine spot (the user
-  // found it too shiny, 2026-11-24).
+  // The ball's own light and shade, over everything painted so far (sea, land, clouds) and nothing else: a soft
+  // falloff and one clean crescent of shade. Matte: no shine spot (the user found it too shiny, 2026-11-24).
+  g.globalCompositeOperation = 'source-atop'
   const round = g.createRadialGradient(-R * 0.38, -R * 0.44, R * 0.05, 0, 0, R)
   round.addColorStop(0, 'rgba(255, 255, 255, 0.1)')
   round.addColorStop(0.4, 'rgba(255, 255, 255, 0)')
   round.addColorStop(0.72, `rgba(${SHADE}, 0)`)
-  round.addColorStop(1, `rgba(${SHADE}, 0.3)`)
+  round.addColorStop(1, `rgba(${SHADE}, ${0.3 * look.shade})`)
   g.fillStyle = round
-  g.fillRect(-R, -R, R * 2, R * 2)
-  g.fillStyle = `rgba(${SHADE}, 0.09)`
+  g.fillRect(-R * top, -R * top, R * top * 2, R * top * 2)
+  g.fillStyle = `rgba(${SHADE}, ${0.09 * look.shade})`
   g.beginPath()
-  g.arc(0, 0, R, 0, full)
+  g.arc(0, 0, R * top, 0, full)
   g.arc(-R * 0.17, -R * 0.2, R * 1.03, 0, full, true)
   g.fill('evenodd')
-  g.restore()
+  // Clay grain.
+  const tile = look.grain ? grain() : null
+  const pattern = tile && g.createPattern(tile, 'repeat')
+  if (pattern) {
+    g.globalAlpha = look.grain
+    g.fillStyle = pattern
+    g.fillRect(-R * top, -R * top, R * top * 2, R * top * 2)
+    g.globalAlpha = 1
+  }
+  g.globalCompositeOperation = 'source-over'
 
   // A soft rim.
-  g.strokeStyle = 'rgba(255, 255, 255, 0.35)'
+  g.strokeStyle = `rgba(${look.rim[0]}, ${look.rim[1]})`
   g.lineWidth = Math.max(2, R * 0.012)
   g.beginPath()
   g.arc(0, 0, R - g.lineWidth / 2, 0, full)
   g.stroke()
+
+  // Clouds floating off the ground: the ones round the back go behind the ball (peeking past its edge), the rest in
+  // front. Each is [x, y (screen, of R), depth, size].
+  const high: [number, number, number, number][] = []
+  if (look.clouds === 'wrap') {
+    for (const [lon, lat, size, drift] of HIGH_CLOUDS) {
+      const [x, y, z] = project(lon + time * drift, lat, t)
+      high.push([x * HIGH, -y * HIGH, z, size])
+    }
+  } else if (look.clouds === 'belt') {
+    // A ring tipped toward her, turning on its own: low across the front, high across the back.
+    const n = 10
+    const tip = 0.16
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * full + time * 0.07
+      const ring = 1.24 + 0.03 * Math.sin(i * 2.3)
+      high.push([Math.cos(a) * ring, (Math.sin(a) * tip + 0.06) * ring, Math.sin(a), 0.25 + (0.06 * ((i * 5) % 3)) / 2])
+    }
+  }
+  high.sort((a, b) => a[2] - b[2])
+
+  // Behind the ball: the halo, the back clouds, the shadow on the floor (painted under what is already there).
+  g.globalCompositeOperation = 'destination-over'
+  for (let i = high.length - 1; i >= 0; i--) {
+    const [x, y, z, size] = high[i]
+    if (z >= 0) continue
+    // Round the back, only the ones near the edge can be seen at all.
+    const w = R * size * (0.75 + 0.25 * (1 + z))
+    puff(g, x * R, y * R, w, look.cloud.top, look.cloud.shade, 1)
+  }
+  if (look.glow[1]) {
+    const glow = g.createRadialGradient(0, 0, R * 0.92, 0, 0, R * 1.22)
+    glow.addColorStop(0, `rgba(${look.glow[0]}, ${look.glow[1]})`)
+    glow.addColorStop(1, `rgba(${look.glow[0]}, 0)`)
+    g.fillStyle = glow
+    g.beginPath()
+    g.arc(0, 0, R * 1.22, 0, full)
+    g.fill()
+  }
+  if (look.floor) {
+    const floor = g.createRadialGradient(0, 0, 0, 0, 0, R * 0.8)
+    floor.addColorStop(0, `rgba(${SHADE}, 0.3)`)
+    floor.addColorStop(1, `rgba(${SHADE}, 0)`)
+    g.fillStyle = floor
+    g.save()
+    g.translate(0, R * 1.2)
+    g.scale(1, 0.12)
+    g.beginPath()
+    g.arc(0, 0, R * 0.8, 0, full)
+    g.fill()
+    g.restore()
+  }
+  g.globalCompositeOperation = 'source-over'
+
+  // In front: the clouds on this side, the nearer the bigger. The belt's stay round the globe's sides (they fade as
+  // they swing across its face), so the pins in the middle stay clear.
+  for (const [x, y, z, size] of high) {
+    if (z < 0) continue
+    const alpha = look.clouds === 'belt' ? clamp((Math.abs(x) / 1.24 - 0.55) / 0.3, 0, 1) : 1
+    if (alpha > 0) puff(g, x * R, y * R, R * size * (0.85 + 0.15 * z), look.cloud.top, look.cloud.shade, alpha)
+  }
 
   stalks(g, pins, R)
 }
