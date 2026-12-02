@@ -1,0 +1,54 @@
+{
+  "kind": "reel",
+  "name": "etna-after",
+  "title": "Etna after",
+  "video": "etna-after.mp4",
+  "gif": "etna-after.gif",
+  "seconds": 29,
+  "browser": "chromium",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "etna-trot",
+      "where": "etna-trot",
+      "seconds": 3.2,
+      "fps": 13.6,
+      "status": "ok"
+    },
+    {
+      "name": "Italy etna beach",
+      "where": "#/world/italy/etna/beach",
+      "seconds": 3,
+      "fps": 18.7,
+      "status": "ok"
+    },
+    {
+      "name": "Italy etna forest",
+      "where": "#/world/italy/etna/forest",
+      "seconds": 3,
+      "fps": 16,
+      "status": "ok"
+    },
+    {
+      "name": "etna-cold",
+      "where": "etna-cold",
+      "seconds": 3.2,
+      "fps": 18,
+      "status": "ok"
+    },
+    {
+      "name": "Italy etna snow",
+      "where": "#/world/italy/etna/snow",
+      "seconds": 3,
+      "fps": 19,
+      "status": "ok"
+    },
+    {
+      "name": "Italy etna granita",
+      "where": "#/world/italy/etna/granita",
+      "seconds": 4,
+      "fps": 17.3,
+      "status": "ok"
+    }
+  ]
+}
