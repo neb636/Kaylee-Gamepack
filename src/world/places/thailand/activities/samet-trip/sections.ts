@@ -84,7 +84,7 @@ const SAMET_SECTIONS = defineSections('thailand', 'samet-trip', {
         { label: 'Ao Wong Duan: Bubbles out by the snorkel boat', params: { at: 'wongduan', flags: 'jetski,sandcastle' } },
         { label: 'Ao Prao in the afternoon, three fireflies', params: { at: 'prao', flags: 'jetski,sandcastle,snorkel' } },
         { label: 'All four found: off to the driftwood tree for the sunset (a film)', params: { at: 'prao', flags: 'all', story: 'all' } },
-        { label: 'Sai Kaew at night (the lanterns and the stars)', params: { at: 'saikaew', flags: 'all', time: 'night' } },
+        { label: 'Sai Kaew at night (the fire dancers and the stars)', params: { at: 'saikaew', flags: 'all', time: 'night' } },
       ],
     },
     {

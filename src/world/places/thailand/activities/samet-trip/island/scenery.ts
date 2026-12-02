@@ -55,16 +55,26 @@ const recolor = (g: BufferGeometry, c: ColorRepresentation) => {
 
 // ---------------------------------------------------------------- plants, as geometry (merged by the tiles)
 
+/** The joints of the ringed trunk, in order from its base to its crown. */
+export function palmTrunk(base: Vector3, h: number, lean: Vector3): Vector3[] {
+  return Array.from({ length: 7 }, (_, i) => {
+    const s = i / 6
+    return base.clone().add(new Vector3(lean.x * h * 0.34 * s * s, h * s, lean.z * h * 0.34 * s * s))
+  })
+}
+
+export const palmRadius = (segment: number, fraction = 0) => 0.2 - segment * 0.012 - fraction * 0.022
+
 /** A coconut palm: a curved ringed trunk leaning `lean` (a ground vector, its length how far), fronds, coconuts. */
 export function palmGeo(R: () => number, base: Vector3, h: number, lean: Vector3): BufferGeometry[] {
+  return palmFromTrunk(R, palmTrunk(base, h, lean))
+}
+
+/** Build a palm around the same trunk joints its climbing animals use. */
+export function palmFromTrunk(R: () => number, pts: Vector3[]): BufferGeometry[] {
   const out: BufferGeometry[] = []
-  const pts: Vector3[] = []
-  for (let i = 0; i <= 6; i++) {
-    const s = i / 6
-    pts.push(base.clone().add(new Vector3(lean.x * h * 0.34 * s * s, h * s, lean.z * h * 0.34 * s * s)))
-  }
-  for (let i = 0; i < 6; i++) out.push(stick(pts[i], pts[i + 1], 0.2 - i * 0.012, 0.19 - (i + 1) * 0.012, i % 2 ? '#C9A57A' : '#BD9870', 7))
-  const top = pts[6]
+  for (let i = 0; i < pts.length - 1; i++) out.push(stick(pts[i], pts[i + 1], palmRadius(i), palmRadius(i, 1), i % 2 ? '#C9A57A' : '#BD9870', 7))
+  const top = pts[pts.length - 1]
   out.push(P.sphere(0.26, '#A98A62', { at: [top.x, top.y, top.z] }, 8))
   const n = 8
   const spin = R() * Math.PI
@@ -80,11 +90,6 @@ export function palmGeo(R: () => number, base: Vector3, h: number, lean: Vector3
   }
   return out
 }
-/** The palm's top (where the coconuts hang), for whoever drops one. */
-export function palmTop(base: Vector3, h: number, lean: Vector3) {
-  return base.clone().add(new Vector3(lean.x * h * 0.34, h, lean.z * h * 0.34))
-}
-
 /** A samet tree (the island's own: Melaleuca): a pale, papery, forked trunk and small grey-green crowns. */
 export function sametGeo(R: () => number, x: number, y: number, z: number, s: number): BufferGeometry[] {
   const out: BufferGeometry[] = []

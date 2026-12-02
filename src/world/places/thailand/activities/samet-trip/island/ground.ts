@@ -4,7 +4,7 @@
 // down the middle (exaggerated, so the island reads as an island from the sea). Under the water the sand slopes away
 // gently off the beaches (wide turquoise shallows) and steeply off the rocks.
 import { Color } from 'three'
-import { BEACHES, CLEARINGS, COAST, onLand, WAYS, type WayKind, type XZ } from './layout'
+import { BEACHES, CLEARINGS, COAST, onLand, SLIDE, WAYS, type WayKind, type XZ } from './layout'
 import { clamp, smoothstep } from '../../../../../../sdk/math'
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k
@@ -170,14 +170,34 @@ export function wayAt(x: number, z: number): WayHit {
   return best
 }
 
-/** The height and the shore distance at a point. */
-export function groundAt(x: number, z: number): GroundPoint {
+function groundWithWays(x: number, z: number): GroundPoint {
   const g = baseGround(x, z)
   if (g.shore >= 0) return g
   const w = wayAt(x, z)
   if (w.d > w.width / 2 + 5) return g
   const k = 1 - smoothstep(w.width / 2, w.width / 2 + 5, w.d)
   return { ...g, h: mix(g.h, Math.max(w.h, 0.12) + 0.02, k) }
+}
+
+const slideTopY = groundWithWays(SLIDE.top.x, SLIDE.top.z).h
+const slideFootY = groundWithWays(SLIDE.foot.x, SLIDE.foot.z).h
+
+/** Height of the chute's riding surface, from its entrance (0) to the sand (1). */
+export const slideHeight = (progress: number) => mix(slideTopY, slideFootY, progress) + 0.1
+
+/** The height and the shore distance at a point. */
+export function groundAt(x: number, z: number): GroundPoint {
+  const g = groundWithWays(x, z)
+  const dx = x - SLIDE.top.x
+  const dz = z - SLIDE.top.z
+  const along = dx * SLIDE.dir.x + dz * SLIDE.dir.z
+  const across = dx * SLIDE.dir.z - dz * SLIDE.dir.x
+  const end = Math.max(0, -along, along - SLIDE.length)
+  const distance = Math.hypot(across, end)
+  // Grade the dune under the chute. Include a terrain cell past the rims so nearby mesh triangles stay clear too.
+  const blend = 1 - smoothstep(SLIDE.w / 2 + 1.8, SLIDE.w / 2 + 3.4, distance)
+  if (blend === 0) return g
+  return { ...g, h: mix(g.h, mix(slideTopY, slideFootY, along / SLIDE.length), blend) }
 }
 
 export type Surface = 'water' | 'wet' | 'sand' | 'rock' | 'grass' | 'road' | 'path' | 'forest'

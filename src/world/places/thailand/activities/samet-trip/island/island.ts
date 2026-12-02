@@ -67,10 +67,11 @@ import type { FireflyId } from '../story/firefly'
 import { IslandStory } from './story'
 import { buildProps, type PokeThing, type Props } from './props'
 import { buildIsland, DAY, TIMES, type Island, type TimeOfDay } from './scenery'
-import type { Surface } from './ground'
+import { slideHeight, type Surface } from './ground'
 import { makeSeeThrough, SEE } from './seethrough'
 import { SwimRope } from './swimrope'
 import { Taxi } from './taxi'
+import { buildSlide } from './slide'
 import { FireDancers } from './dancers'
 import { beachBed, islandSfx as sfx } from './sounds'
 import { narrowDecks, narrowGaps, seal, SEAL, type Gap } from './walkcheck'
@@ -543,37 +544,7 @@ export class SametIsland implements World3D {
     this.planner = new Planner(this.pupCost, FINE)
     // (Mom and Dad's: finer, and palms, chairs and loungers are walls, not just dear: a way round them, not through.)
     this.famPlanner = new Planner(this.famCost, FINE, 0.75)
-    // The sand slide at the end of his shortcut: a smoothstep pale chute down the dune, pink rims, two pink posts at its top.
-    {
-      const parts: ReturnType<typeof P.box>[] = []
-      const ux = SLIDE.foot.x - SLIDE.top.x
-      const uz = SLIDE.foot.z - SLIDE.top.z
-      const len = Math.hypot(ux, uz)
-      const yaw = Math.atan2(ux, uz)
-      const N = 12
-      for (let i = 0; i < N; i++) {
-        const a0 = i / N
-        const a1 = (i + 1) / N
-        const x0 = SLIDE.top.x + ux * a0
-        const z0 = SLIDE.top.z + uz * a0
-        const x1 = SLIDE.top.x + ux * a1
-        const z1 = SLIDE.top.z + uz * a1
-        const y0 = Math.max(0.05, this.isl.ground.heightAt(x0, z0))
-        const y1 = Math.max(0.05, this.isl.ground.heightAt(x1, z1))
-        const seg = Math.hypot(len / N, y1 - y0)
-        const pitch = Math.atan2(y0 - y1, len / N)
-        const at: [number, number, number] = [(x0 + x1) / 2, (y0 + y1) / 2 + 0.06, (z0 + z1) / 2]
-        parts.push(P.box(SLIDE.w, 0.08, seg + 0.05, '#FFF8EC', { at, rot: [pitch, yaw, 0], order: 'YXZ' }))
-        for (const sd of [-1, 1]) parts.push(P.box(0.16, 0.2, seg + 0.05, i % 2 ? PAL.pink : '#FFFFFF', { at: [at[0] + Math.cos(yaw) * sd * (SLIDE.w / 2 + 0.06), at[1] + 0.08, at[2] - Math.sin(yaw) * sd * (SLIDE.w / 2 + 0.06)], rot: [pitch, yaw, 0], order: 'YXZ' }))
-      }
-      const ty = Math.max(0.05, this.isl.ground.heightAt(SLIDE.top.x, SLIDE.top.z))
-      for (const sd of [-1, 1]) {
-        const px = SLIDE.top.x + Math.cos(yaw) * sd * (SLIDE.w / 2 + 0.3)
-        const pz = SLIDE.top.z - Math.sin(yaw) * sd * (SLIDE.w / 2 + 0.3)
-        parts.push(P.cyl(0.07, 0.08, 1.3, '#FFFFFF', { at: [px, ty + 0.65, pz] }, 8), P.sphere(0.16, PAL.hotpink, { at: [px, ty + 1.38, pz] }, 10))
-      }
-      scene.add(solid(merge(parts), bag, 2))
-    }
+    scene.add(buildSlide(bag))
     const glowMat = () => bag.add(new MeshBasicMaterial({ color: PAL.hotpink, transparent: true, opacity: 0, depthWrite: false }))
     this.taxiGlow = new Mesh(bag.add(new RingGeometry(3.4, 3.9, 40)), glowMat())
     this.taxiGlow.rotation.x = -Math.PI / 2
@@ -629,7 +600,7 @@ export class SametIsland implements World3D {
 
     // ---- The animals, and the beach clean.
     const palms = new Map<string, PalmInfo>()
-    for (const [id, p] of this.props.pokes) if (p.kind === 'palm') palms.set(id, { at: p.at, y: p.y, top: p.top })
+    for (const [id, p] of this.props.pokes) if (p.trunk) palms.set(id, { group: p.g, trunk: p.trunk, top: p.top })
     this.wild = new Wildlife(bag, palms)
     scene.add(this.wild.root)
     this.clean = new BeachClean(bag, this.isl.ground, (x, z, r) => this.isl.blockers.add(x, z, r))
@@ -1478,7 +1449,7 @@ export class SametIsland implements World3D {
     const water = this.isl.lagoon.heightAt(k.x, k.z, this.time, this.isl.ground.shoreAt(k.x, k.z))
     const H = this.kaylee.height
     const want = deep ? water - H * 0.42 : g
-    if (this.mode !== 'kite') {
+    if (this.mode !== 'kite' && this.mode !== 'slide') {
       this.y += (want - this.y) * damp(dt, deep !== was ? 6 : 18)
       k.y = this.y
     }
@@ -3360,11 +3331,8 @@ export class SametIsland implements World3D {
     if (this.swimming) return
     const k = this.kaylee.root.position
     if (Math.hypot(k.x - SLIDE.top.x, k.z - SLIDE.top.z) > 1.2 || this.lastSpeed < 0.4) return
-    const ux = SLIDE.foot.x - SLIDE.top.x
-    const uz = SLIDE.foot.z - SLIDE.top.z
-    const l = Math.hypot(ux, uz)
     const yaw = this.kaylee.root.rotation.y
-    if ((Math.sin(yaw) * ux + Math.cos(yaw) * uz) / l < 0.45) return
+    if (Math.sin(yaw) * SLIDE.dir.x + Math.cos(yaw) * SLIDE.dir.z < 0.45) return
     this.mode = 'slide'
     this.slideT = 0
     this.target = null
@@ -3383,6 +3351,7 @@ export class SametIsland implements World3D {
     const e = this.slideT ** 1.6
     k.x = SLIDE.top.x + (SLIDE.foot.x - SLIDE.top.x) * e
     k.z = SLIDE.top.z + (SLIDE.foot.z - SLIDE.top.z) * e
+    k.y = this.y = slideHeight(e)
     if (Math.random() < dt * 14) this.puffs.burst(k.x, this.y + 0.05, k.z, 2, 1.2, 1.4, 0.1)
     if (this.slideT < 1) sfx.slide(e)
     const last = this.trail[0]

@@ -17,7 +17,7 @@ import { merge, P, solid } from '../../../../../engine3d/geo'
 import type { Surface } from '../island/ground'
 import { groundAt } from '../island/ground'
 import { at, FRAMES, frameNear, PLACES, POKES, STOPS, type Frame, type XZ } from '../island/layout'
-import type { Ground } from '../island/scenery'
+import { palmRadius, type Ground } from '../island/scenery'
 import type { AnimalId } from './animals'
 import { wildSfx } from './sounds'
 import { coralModel, cuttlefishModel, damselSchool, flyingFoxModel, heronModel, hermitModel, hornbillModel, macaqueModel, monitorModel, mouseDeerModel, parrotfishModel, squirrelModel, urchinModel, type Model } from './models'
@@ -425,10 +425,15 @@ class Hermit extends Walker {
 
 // ---------------------------------------------------------------- the squirrels: down the palm, and up it again
 
+export interface PalmInfo {
+  group: Group
+  trunk: Vector3[]
+  top?: Vector3
+}
+
 class Squirrel extends Creature {
   private m: Model
   private base: Vector3
-  private top: Vector3
   private x: number
   private z: number
   private yaw = 0
@@ -439,15 +444,14 @@ class Squirrel extends Creature {
   private up = false
   private calm = 0
   private flick = 0
-  constructor(bag: Bag, id: string, palm: { at: XZ; y: number; top: Vector3 }) {
+  constructor(bag: Bag, id: string, private palm: PalmInfo) {
     super(id, 'squirrel')
     this.m = squirrelModel(bag)
     this.m.root.scale.setScalar(1.15)
     this.root.add(this.m.root)
-    this.base = new Vector3(palm.at.x, palm.y, palm.at.z)
-    this.top = palm.top.clone()
-    this.x = palm.at.x + 1
-    this.z = palm.at.z
+    this.base = palm.trunk[0].clone().add(palm.group.position)
+    this.x = this.base.x + 1
+    this.z = this.base.z
     this.size = 0.55
   }
   poke() {
@@ -512,13 +516,20 @@ class Squirrel extends Creature {
       body.rotation.x += (-sit * 0.9 + (moving ? 0.15 : 0) - body.rotation.x) * damp(dt, 8)
     } else {
       // On the trunk: belly to the bark, head up, peeking round at her from her side of the trunk.
-      const dir = tmp.copy(this.top).sub(this.base).normalize()
-      const at = this.base.clone().addScaledVector(dir, this.f * this.base.distanceTo(this.top))
-      const out = new Vector3(c.her.x - at.x, 0, c.her.z - at.z)
-      out.addScaledVector(dir, -out.dot(dir))
+      const { group, trunk } = this.palm
+      const along = this.f * (trunk.length - 1)
+      const segment = Math.floor(along)
+      const fraction = along - segment
+      group.localToWorld(p.copy(trunk[segment]))
+      const b = group.localToWorld(tmp.copy(trunk[segment + 1]))
+      const dir = b.clone().sub(p).normalize()
+      p.lerp(b, fraction)
+      const out = new Vector3(c.her.x - p.x, 0, c.her.z - p.z)
       if (out.lengthSq() < 1e-4) out.set(1, 0, 0)
+      out.addScaledVector(dir, -out.dot(dir))
       out.normalize()
-      p.copy(at).addScaledVector(out, 0.24)
+      // The model's paws sit slightly above its origin. Sink the origin just into the bark to keep them on it.
+      p.addScaledVector(out, palmRadius(segment, fraction) - 0.06)
       const right = new Vector3().crossVectors(out, dir).normalize()
       const m = new Matrix4().makeBasis(right, out, dir)
       this.root.quaternion.setFromRotationMatrix(m)
@@ -979,7 +990,6 @@ function edge(f: Frame, u: number, v: number) {
   return new Vector3(p.x, Math.max(0.05, groundAt(p.x, p.z).h), p.z)
 }
 
-const palm = (n: number) => POKES.find((p) => p.id === `palm:${n}`)!
 const pokeAt = (id: string) => POKES.find((p) => p.id === id)!.at
 
 /** Every animal of greybox 3, with its id (its tap target is `ani:<id>`). Hermit crabs 2 and 3 wait to climb out of a
@@ -1011,12 +1021,6 @@ export const WILD: { id: string; kind: AnimalId }[] = [
   { id: 'coral:1', kind: 'coral' },
   { id: 'coral:2', kind: 'coral' },
 ]
-
-export interface PalmInfo {
-  at: XZ
-  y: number
-  top?: Vector3
-}
 
 /** All the island's animals: built, placed, updated together. */
 export class Wildlife {
@@ -1059,8 +1063,8 @@ export class Wildlife {
     // ---- Squirrels on the palms of Sai Kaew, Hin Khok and Ao Prao.
     ;['squirrel:0', 'squirrel:1', 'squirrel:2'].forEach((id, i) => {
       const n = [1, 4, 10][i]
-      const info = palms.get(`palm:${n}`) ?? { at: palm(n).at, y: 0 }
-      add(new Squirrel(bag, id, { at: info.at, y: info.y, top: info.top ?? new Vector3(info.at.x, info.y + 7, info.at.z) }))
+      const palm = palms.get(`palm:${n}`)
+      if (palm) add(new Squirrel(bag, id, palm))
     })
     // ---- Ao Wong Duan: the hornbill in the tamarind (two branches of its own) and on a palm's crown.
     const tam = pokeAt('tamarind:0')

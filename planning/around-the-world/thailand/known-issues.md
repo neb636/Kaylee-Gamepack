@@ -130,6 +130,10 @@ stop after the city road) are fixed.
 Notes: `samet-story.md`. Fixed in the salvage: the taxi waiting off screen at Sai Kaew (it no longer drives; the
 pictures move her), the night screen shooting before the fire dancers fade in (`qa.mjs` waits 7 s).
 
+The island scenery pass grounded Ao Phai's tower and ladder, moved its shop clear of the palm, attached the shop bulbs
+to their awnings, and removed the unsupported lantern row from the shared scenery. Squirrels climb the actual palm
+trunks, and Ao Wong Duan's slide and the rider share one downhill grade.
+
 - [ ] **Listen to the new voices.** Tuk (`tuk`) and Kae (`kae`) are new speakers, and every film line is new. Check the
   two geckos sound like a worrying big brother and a giggly little sister, and that "Khob khun ka" is said the Thai way.
   - Check: `#/world/thailand/samet-trip/island?at=nadan&story=intro`, `#/world/thailand/samet-trip/fireshow?round=story&flags=all`
