@@ -24,6 +24,9 @@ const rnd = (i: number, n: number) => {
 const box = { transformBox: 'fill-box' } as const
 
 /** Something on the beach she can poke: it plays `sound` and does `move`. Its own layer, so the scene never redraws. */
+/** The least a tappable thing measures: 88px, a little less on a phone so neighbours don't overlap. */
+const TAP = 'min(88px, 20cqmin)'
+
 function Poke({ name, sound, move, still, style, children }: { name: string; sound: () => void; move: TargetAndTransition; still?: boolean; style: CSSProperties; children: ReactNode }) {
   const c = useAnimationControls()
   return (
@@ -41,6 +44,8 @@ function Poke({ name, sound, move, still, style, children }: { name: string; sou
       }
       style={{ position: 'absolute', willChange: 'transform', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer', ...style }}
     >
+      {/* A finger-sized place to tap, however small the drawing is (a shell is a third of this on a phone). */}
+      {!still && <span aria-hidden style={{ position: 'absolute', left: '50%', top: '50%', width: `max(100%, ${TAP})`, height: `max(100%, ${TAP})`, transform: 'translate(-50%, -50%)' }} />}
       {children}
     </motion.div>
   )
@@ -330,6 +335,8 @@ function Gull({ still }: { still?: boolean }) {
       }
       style={{ position: 'absolute', right: '17cqw', bottom: `calc(${SHORE} - 13cqh)`, height: '11cqmin', overflow: 'visible', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer', willChange: 'transform' }}
     >
+      {/* a finger-sized place to tap, bigger than the bird */}
+      <rect x="-30" y="-34" width="160" height="160" fill="transparent" />
       <ellipse cx="52" cy="96" rx="26" ry="3.5" fill="#7A6AB8" opacity="0.16" />
       {/* legs */}
       {inked(() => (
@@ -391,6 +398,8 @@ function FlyingGull({ still }: { still?: boolean }) {
         }
         style={{ width: '100%', display: 'block', overflow: 'visible', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer' }}
       >
+        {/* a finger-sized place to tap, bigger than the bird */}
+        <rect x="-50" y="-80" width="220" height="220" fill="transparent" />
         <motion.g animate={flap} style={{ ...box, transformOrigin: '50% 80%' }}>
           <motion.g animate={{ scaleY: [1, 1, -0.5, 1, 1] }} transition={{ duration: 5, repeat: Infinity, times: [0, 0.7, 0.76, 0.82, 1] }} style={{ ...box, transformOrigin: '50% 90%' }}>
             {inked(() => (
