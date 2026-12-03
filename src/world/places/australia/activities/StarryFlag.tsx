@@ -176,7 +176,7 @@ function Quiz({ onDone }: { onDone: () => void }) {
   const size = Math.min(240, window.innerWidth * 0.29, (window.innerHeight - 220) * 0.7)
   return (
     <Stage scene={<NightScene />} prompt={L.stars.which}>
-      <div style={{ pointerEvents: 'auto' }}>
+      <div style={{ display: 'contents', pointerEvents: 'auto' }}>
         <ChoiceCards choices={choices} hint={L.stars.hint} size={size} color="rgba(255,255,255,0.9)" onCorrect={onDone} />
       </div>
     </Stage>
