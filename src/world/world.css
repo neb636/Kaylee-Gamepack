@@ -71,6 +71,19 @@
 .world-glow {
   animation: world-glow 1.2s ease-in-out infinite;
 }
+/* A map pin's halo (kit/MapPin): gentler than world-glow, so a map full of pins doesn't flash at her. */
+@keyframes map-pin-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 200, 61, 0.55), 0 6px 0 rgba(75, 58, 140, 0.22);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(255, 200, 61, 0), 0 6px 0 rgba(75, 58, 140, 0.22);
+  }
+}
+.map-pin-glow {
+  animation: map-pin-glow 2s ease-in-out infinite;
+}
 
 .world .party-panel {
   width: min(100%, 720px);

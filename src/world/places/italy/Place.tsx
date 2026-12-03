@@ -1,9 +1,10 @@
 // Italy: "Lupa Sings at the Opera" (plan: planning/around-the-world/italy.md (retired; in git history)). Built in stages: the boot map and the
 // Pizzeria in Naples came first; arches whose activities aren't built yet say "coming soon".
 import { motion } from 'motion/react'
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { BigButton, firstTime, say, SparklePuppet, sounds, type PuppetHandle, useTimers } from '../../../sdk'
 import { FitBox } from '../../kit/Chrome'
+import { MapPin, PinPicture } from '../../kit/MapPin'
 import { sfx } from '../../kit/sfx'
 import { useStampFlow, type ActivityProps } from '../../kit/stampFlow'
 import { StoryBeat } from '../../kit/StoryBeat'
@@ -106,51 +107,31 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
               💫
             </motion.span>
           </motion.button>
+          {/* The six places: a picture in a gold ring that pulses until its stamp is hers, then the friend who joined the band. */}
           {SPOTS.map((spot, i) => {
             const open = playable.has(spot.id)
             const done = stamps.includes(spot.id)
-            const big = spot.id === 'pizzeria'
             return (
-              <motion.button
+              <MapPin
                 key={spot.id}
-                aria-label={open ? spot.name : `${spot.name} coming soon`}
-                className={open && !done ? 'world-glow' : undefined}
-                initial={{ scale: 0.4 }}
-                animate={{ scale: 1, rotate: wiggle === spot.id ? [0, -14, 12, -8, 6, 0] : 0, y: open && !done ? [0, -6, 0] : 0 }}
-                transition={{ scale: { delay: 0.2 + i * 0.05, type: 'spring', duration: 0.5 }, rotate: { duration: 0.6 }, y: { repeat: Infinity, duration: 1.6, ease: 'easeInOut' } }}
-                whileTap={{ scale: 0.88 }}
-                onClick={() => {
-                  sounds.pop()
-                  if (open) openActivity(spot.id)
-                  else {
-                    setWiggle(spot.id)
-                    timers.later(() => setWiggle(null), 650)
-                    void say(L.soon)
-                  }
-                }}
-                style={{
-                  position: 'absolute',
-                  left: `${spot.x}%`,
-                  top: `${spot.y}%`,
-                  translate: '-50% -50%',
-                  width: big ? 'clamp(80px, 12cqw, 126px)' : 'clamp(60px, 9.2cqw, 96px)',
-                  padding: 0,
-                  background: 'none',
-                  border: 'none',
-                  borderRadius: '50% 50% 18% 18%',
-                  opacity: open ? 1 : 0.82,
+                label={open ? spot.name : `${spot.name} coming soon`}
+                x={spot.x}
+                y={spot.y}
+                index={i}
+                done={done}
+                dim={!open}
+                wiggle={wiggle === spot.id}
+                // Smaller than the default: the Colosseum and the Trevi Fountain sit close together on the boot.
+                size="clamp(48px, 9.6cqw, 100px)"
+                onTap={() => {
+                  if (open) return openActivity(spot.id)
+                  setWiggle(spot.id)
+                  timers.later(() => setWiggle(null), 650)
+                  void say(L.soon)
                 }}
               >
-                <Arch done={done} dim={!open}>
-                  {done && spot.face ? (
-                    <img src={spot.face} alt="" style={{ width: '112%', marginTop: '14%', objectFit: 'contain' }} />
-                  ) : (
-                    <span style={{ fontSize: big ? 'clamp(30px, 5cqw, 54px)' : 'clamp(22px, 3.4cqw, 38px)', opacity: open ? 1 : 0.7 }}>{spot.icon}</span>
-                  )}
-                </Arch>
-                {!open && <span style={{ position: 'absolute', right: '-12%', bottom: '-4%', fontSize: 'clamp(16px, 2.6cqw, 26px)' }}>☁️</span>}
-                {done && <span style={{ position: 'absolute', right: '-12%', top: '-4%', fontSize: 'clamp(16px, 2.6cqw, 26px)' }}>✅</span>}
-              </motion.button>
+                {done ? <PinPicture src={spot.face} /> : <span style={{ opacity: open ? 1 : 0.7 }}>{spot.icon}</span>}
+              </MapPin>
             )
           })}
         </FitBox>
@@ -167,30 +148,6 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
           }}
         />
       )}
-    </div>
-  )
-}
-
-/** A little Roman arch: cream stone, terracotta edge. Finished ones turn gold. */
-function Arch({ children, done, dim }: { children: ReactNode; done?: boolean; dim?: boolean }) {
-  return (
-    <div
-      style={{
-        position: 'relative',
-        width: '100%',
-        aspectRatio: '0.86',
-        borderRadius: '50% 50% 14% 14% / 42% 42% 10% 10%',
-        background: done ? '#FFE27A' : dim ? '#F4E6D6' : '#FFF4E4',
-        border: `5px solid ${INK}`,
-        boxShadow: `inset 0 -8px 0 ${done ? '#F2C24E' : '#EFD9C0'}, 0 6px 0 rgba(110,59,36,.22)`,
-        display: 'grid',
-        placeItems: 'center',
-        overflow: 'hidden',
-      }}
-    >
-      {/* Terracotta keystone at the top of the arch */}
-      <div style={{ position: 'absolute', top: -2, left: '50%', translate: '-50% 0', width: '22%', height: '16%', background: '#E48A62', border: `3px solid ${INK}`, borderTop: 'none', borderRadius: '0 0 6px 6px' }} />
-      {children}
     </div>
   )
 }
