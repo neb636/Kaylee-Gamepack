@@ -1,0 +1,40 @@
+{
+  "kind": "reel",
+  "name": "croc-before",
+  "title": "Croc before",
+  "video": "croc-before.mp4",
+  "gif": "croc-before.gif",
+  "seconds": 22,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Australia croc hatch",
+      "where": "#/world/australia/croc/hatch",
+      "seconds": 4,
+      "fps": 46,
+      "status": "ok"
+    },
+    {
+      "name": "croc-ride",
+      "where": "croc-ride",
+      "seconds": 3,
+      "fps": 43.2,
+      "status": "ok"
+    },
+    {
+      "name": "Australia croc swim",
+      "where": "#/world/australia/croc/swim",
+      "seconds": 5,
+      "fps": 42.6,
+      "status": "ok"
+    },
+    {
+      "name": "Australia croc snap",
+      "where": "#/world/australia/croc/snap",
+      "seconds": 4,
+      "fps": 43.1,
+      "status": "ok"
+    }
+  ]
+}
