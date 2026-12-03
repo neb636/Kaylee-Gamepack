@@ -2,8 +2,9 @@
 // Once every stamp is collected, the sunset party at the Sydney Opera House is the finale.
 import { motion } from 'motion/react'
 import { createElement, useEffect, useState, type ComponentType, type ReactNode, type Ref } from 'react'
-import { Buddy, firstTime, HudGlyph, say, sounds, type Line, type PuppetHandle } from '../../../sdk'
+import { Buddy, firstTime, say, sounds, type Line, type PuppetHandle } from '../../../sdk'
 import { FitBox } from '../../kit/Chrome'
+import { MapPin, PinPicture } from '../../kit/MapPin'
 import { useStampFlow, type ActivityProps } from '../../kit/stampFlow'
 import { StoryBeat } from '../../kit/StoryBeat'
 import type { PlaceProps } from '../../types'
@@ -91,50 +92,12 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
       <div className="world-split" style={{ flex: 1, minHeight: 0, gap: 'min(14px, 2vh)', alignItems: 'center' }}>
         <FitBox ratio={MAP_RATIO}>
           <AustraliaMap />
-          {/* The six places, each a friend's picture in a white ring; the ring turns gold and wears a tick once its stamp is hers. */}
-          {meta.activities.map((a, i) => {
-            const done = stamps.includes(a.id)
-            return (
-              <motion.button
-                key={a.id}
-                aria-label={a.name}
-                initial={{ scale: 0 }}
-                animate={{ scale: 1, y: done ? 0 : [0, -6, 0] }}
-                transition={{ scale: { delay: i * 0.06, type: 'spring' }, y: { repeat: Infinity, duration: 1.4, delay: i * 0.2 } }}
-                whileTap={{ scale: 0.85 }}
-                className={done ? undefined : 'world-glow'}
-                onClick={() => {
-                  sounds.pop()
-                  openActivity(a.id)
-                }}
-                style={{
-                  position: 'absolute',
-                  left: `${a.pos.x}%`,
-                  top: `${a.pos.y}%`,
-                  translate: '-50% -50%',
-                  // At least 64 px on a phone, 88 px once the map is iPad-sized (13cqw takes over from there).
-                  width: 'clamp(64px, 12cqw, 118px)',
-                  aspectRatio: '1',
-                  borderRadius: '50%',
-                  padding: 0,
-                  background: '#fff',
-                  border: `5px solid ${done ? 'var(--gold)' : '#fff'}`,
-                  boxShadow: '0 6px 0 rgba(75, 58, 140, 0.22)',
-                  display: 'grid',
-                  placeItems: 'center',
-                  willChange: 'transform',
-                  zIndex: 3,
-                }}
-              >
-                <img src={a.sticker.img} alt="" draggable={false} style={{ position: 'absolute', inset: '9%', width: '82%', height: '82%', objectFit: 'contain' }} />
-                {done && (
-                  <span style={{ position: 'absolute', right: '-10%', top: '-10%', width: '40%', aspectRatio: '1', borderRadius: '50%', background: '#5cc6a6', border: '3px solid #fff', color: '#fff', display: 'grid', placeItems: 'center' }}>
-                    <HudGlyph icon="check" size="74%" />
-                  </span>
-                )}
-              </motion.button>
-            )
-          })}
+          {/* The six places, each a friend's picture in a gold ring that pulses until its stamp is hers. */}
+          {meta.activities.map((a, i) => (
+            <MapPin key={a.id} label={a.name} x={a.pos.x} y={a.pos.y} index={i} done={stamps.includes(a.id)} onTap={() => openActivity(a.id)}>
+              <PinPicture src={a.sticker.img} />
+            </MapPin>
+          ))}
         </FitBox>
         <PartyPanel stamps={stamps} total={meta.activities.length} onOpen={() => (allDone ? openActivity('party') : void say(L.partyLocked))} ready={allDone} order={meta.activities.map((a) => a.id)} />
       </div>

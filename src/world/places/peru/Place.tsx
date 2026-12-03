@@ -5,10 +5,11 @@ import BALLOON_SECTIONS from './activities/BalloonSoon.sections'
 // The balloon finale (route `party`) isn't built yet: it shows `BalloonSoon`.
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState, type ComponentType } from 'react'
-import { firstTime, HudGlyph, say, SparklePuppet, sounds, useSaved, type PuppetHandle, useTimers } from '../../../sdk'
+import { firstTime, say, SparklePuppet, sounds, useSaved, type PuppetHandle, useTimers } from '../../../sdk'
 import { BalloonPicture } from '../../globe/SparkleBalloon'
 import { FitBox } from '../../kit/Chrome'
 import { HudButton } from '../../kit/Hud'
+import { MapPin, PinPicture } from '../../kit/MapPin'
 import { useStampFlow, type ActivityProps } from '../../kit/stampFlow'
 import { StoryBeat } from '../../kit/StoryBeat'
 import type { PlaceProps } from '../../types'
@@ -75,47 +76,12 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
       <div className="world-split" style={{ flex: 1, minHeight: 0, gap: 'min(14px, 2vh)', alignItems: 'center', position: 'relative' }}>
         <FitBox ratio={MAP_RATIO}>
           <PeruMap />
-          {/* The four places, each a round picture in a white ring; the ring turns gold and wears a tick once its stamp is hers. */}
-          {meta.activities.map((spot, i) => {
-            const done = stamps.includes(spot.id)
-            return (
-              <motion.button
-                key={spot.id}
-                aria-label={spot.name}
-                className={done ? undefined : 'world-glow'}
-                initial={{ scale: 0.4 }}
-                animate={{ scale: 1, y: done ? 0 : [0, -6, 0] }}
-                transition={{ scale: { delay: 0.2 + i * 0.06, type: 'spring', duration: 0.5 }, y: { repeat: Infinity, duration: 1.6, ease: 'easeInOut' } }}
-                whileTap={{ scale: 0.88 }}
-                onClick={() => {
-                  sounds.pop()
-                  openActivity(spot.id)
-                }}
-                style={{
-                  position: 'absolute',
-                  left: `${spot.pos.x}%`,
-                  top: `${spot.pos.y}%`,
-                  translate: '-50% -50%',
-                  willChange: 'transform',
-                  width: 'clamp(66px, 11cqw, 120px)',
-                  aspectRatio: '1',
-                  borderRadius: '50%',
-                  padding: 0,
-                  background: '#fff',
-                  border: `5px solid ${done ? 'var(--gold)' : '#fff'}`,
-                  boxShadow: '0 6px 0 rgba(75, 58, 140, 0.22)',
-                  zIndex: 3,
-                }}
-              >
-                <img src={PIN_IMG[spot.id]} alt="" draggable={false} style={{ display: 'block', width: '100%', height: '100%', borderRadius: '50%' }} />
-                {done && (
-                  <span style={{ position: 'absolute', right: '-10%', top: '-10%', width: '40%', aspectRatio: '1', borderRadius: '50%', background: '#5cc6a6', border: '3px solid #fff', color: '#fff', display: 'grid', placeItems: 'center' }}>
-                    <HudGlyph icon="check" size="74%" />
-                  </span>
-                )}
-              </motion.button>
-            )
-          })}
+          {/* The four places, each a round picture in a gold ring that pulses until its stamp is hers. */}
+          {meta.activities.map((spot, i) => (
+            <MapPin key={spot.id} label={spot.name} x={spot.pos.x} y={spot.pos.y} index={i} done={stamps.includes(spot.id)} onTap={() => openActivity(spot.id)}>
+              <PinPicture src={PIN_IMG[spot.id]} fill />
+            </MapPin>
+          ))}
         </FitBox>
 
         {/* Luna in her meadow, her journal and the balloon: one cream card, like the map's. */}

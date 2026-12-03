@@ -4,6 +4,7 @@ import { motion } from 'motion/react'
 import { createElement, useEffect, useState, type ComponentType, type ReactNode, type Ref } from 'react'
 import { Buddy, firstTime, say, sounds, type Line, type PuppetHandle } from '../../../sdk'
 import { FitBox } from '../../kit/Chrome'
+import { MapPin, PinPicture } from '../../kit/MapPin'
 import { useStampFlow, type ActivityProps } from '../../kit/stampFlow'
 import { StoryBeat } from '../../kit/StoryBeat'
 import type { PlaceProps } from '../../types'
@@ -87,40 +88,13 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
       <div className="world-split" style={{ flex: 1, minHeight: 0, gap: 'min(14px, 2vh)', alignItems: 'center' }}>
         <FitBox ratio={1.5}>
           <div style={{ position: 'absolute', inset: 0, borderRadius: 28, overflow: 'hidden', border: '5px solid #fff', boxShadow: 'var(--shadow)', background: `url(${art.map}) center / cover` }} />
+          {/* The six places: a picture in a gold ring that pulses until its stamp is hers, then the friend it brought. */}
           {meta.activities.map((a, i) => {
             const done = stamps.includes(a.id)
             return (
-              <motion.button
-                key={a.id}
-                aria-label={a.name}
-                initial={{ scale: 0 }}
-                animate={{ scale: 1, y: done ? 0 : [0, -8, 0] }}
-                transition={{ scale: { delay: i * 0.06, type: 'spring' }, y: { repeat: Infinity, duration: 1.4, delay: i * 0.2 } }}
-                whileTap={{ scale: 0.85 }}
-                className={done ? undefined : 'world-glow'}
-                onClick={() => {
-                  sounds.pop()
-                  openActivity(a.id)
-                }}
-                style={{
-                  position: 'absolute',
-                  left: `${a.pos.x}%`,
-                  top: `${a.pos.y}%`,
-                  translate: '-50% -50%',
-                  width: 'clamp(60px, 13cqw, 118px)',
-                  aspectRatio: '1',
-                  borderRadius: '50%',
-                  background: done ? 'var(--cream)' : '#fff',
-                  border: done ? '5px dashed var(--hotpink)' : '5px solid var(--gold)',
-                  display: 'grid',
-                  placeItems: 'center',
-                  fontSize: 'clamp(28px, 6cqw, 56px)',
-                  rotate: done ? '-10deg' : '0deg',
-                }}
-              >
-                {done ? <img src={a.sticker.img} alt="" style={{ width: '80%', height: '80%', objectFit: 'contain' }} /> : a.icon}
-                {done && <span style={{ position: 'absolute', right: '-12%', top: '-12%', fontSize: '50%' }}>✅</span>}
-              </motion.button>
+              <MapPin key={a.id} label={a.name} x={a.pos.x} y={a.pos.y} index={i} done={done} onTap={() => openActivity(a.id)}>
+                {done ? <PinPicture src={a.sticker.img} /> : a.icon}
+              </MapPin>
             )
           })}
         </FitBox>
