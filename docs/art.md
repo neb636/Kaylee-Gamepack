@@ -75,8 +75,7 @@ screens, stickers and character references.
   between them) in the shelf's look with no outlines; the fruit, the snow drifts, the crab and the gull keep Italy's
   brown ink line, like the cart and the scarf. Marina the seal and Pina the piglet are puppets on the guests' rig
   (`puppets/Marina.tsx`, `Pina.tsx`), and Nino's sticker `assets/sticker-nino.svg` is a still of his puppet. Etna has
-  no generated picture left: keep it that way. Italy's other two levels (the olive grove, Venice) still use
-  generated pictures.
+  no generated picture left: keep it that way.
 - **Italy's Trevi Fountain is drawn by hand too, and it is a new game** (user feedback, 2026-12-02: a redraw of the
   old level was still lame and looked bad, so it was rebuilt). Its four scenes are drawn in code for the screen they
   are on (`activities/trevi/scenes/`: the hill, the valley and Rome; `FountainScene.tsx`: the fountain, which also
@@ -84,6 +83,27 @@ screens, stickers and character references.
   (`geo.ts`), so the water always meets what is drawn. The sheep, the duck, the frogs and the coins keep Italy's brown
   ink line (`scenes/critters.tsx`); Cesare and Gino are their own puppets. Ripples and pops are transforms, never
   animated SVG sizes (WebKit logs an error for those). Trevi has no generated picture left: keep it that way.
+- **Italy's Venice is drawn by hand too** (user feedback, 2026-12-02: replace the cheesy generated pictures like the
+  other Italy levels). Its 34 pictures are SVG files written by `node scripts/venice-art.mjs`
+  (`assets/venice-*.svg`, listed in `activities/venice/art.ts`): change the drawing in the script and run it again
+  rather than editing a file. The eight houses are one drawing in eight coats, in the canal's own units, so each
+  door is where the game thinks it is; the script prints the aspects and where each house's window friend pops up.
+  The houses, the bridges, the far city, the clouds and the washing line are in the shelf's look with no outlines
+  (the far city is drawn pale, so it needs no CSS filter); the boats, the posts, the passing boats, the ducks, the
+  pigeons, the winged lion, the window friends and the lantern keep Italy's brown ink line. The walkway, its
+  bollards and the water are drawn in code (`Scenery.tsx`, `Venice.tsx`). The friends waiting off screen show as
+  their own puppets, and Gino's sticker `assets/sticker-gino.svg` is a still of his puppet. Venice has no generated
+  picture left: keep it that way. Italy's olive grove still uses generated pictures, and so do the country's map,
+  its coloring pages and its puzzles.
+- **Australia's Red Outback is drawn by hand too** (user feedback, 2026-12-02: do it like the Italy levels and make it
+  look great). The outback is one scene drawn in code (`activities/outback/Scene.tsx`: the sky and sun, Uluru and the
+  far ranges, the red earth, ghost gums, spinifex, termite mounds and paper daisies), in the shelf's look with no
+  outlines, lit from the right like Pip; it also backs Pip's story. What she packs is drawn in Pip's own coordinates
+  with her ink line (`puppets/PipWear.tsx`), so the picture in the tray is the thing Pip wears. The galah and the
+  frill-necked lizard keep the ink line too (`activities/outback/critters.tsx`). Pip's and the kangaroo's stickers
+  (`assets/sticker-pip.svg`, `sticker-kangaroo.svg`) are stills of the puppets. The outback has no generated picture
+  and no emoji left: keep it that way. Australia's other levels, its map, coloring pages and puzzles still use
+  generated pictures.
 - **Australia's Gum Tree Forest is drawn by hand too** (user feedback, 2026-12-02: redo it like Italy's levels). The
   forest is drawn in code for the screen it is on (`activities/ForestScene.tsx`), in the shelf's look with no
   outlines: the blue hills, the gum trees, the meadow, and the big trunk at the left edge whose branch (`GumBranch`)
@@ -92,7 +112,7 @@ screens, stickers and character references.
   (`activities/ForestArt.tsx`: the gum leaf, the pizza, the ice cream, the donut, the butterfly, the notes); none of
   it is emoji. Koko keeps her own face (the user turned down white ear fluff and a pale muzzle, 2026-12-02); her sticker
   `assets/sticker-koko.svg` is a still of the puppet. The forest has no generated picture left: keep it that way.
-  Australia's other levels still use generated pictures.
+  Australia's other levels (apart from the outback) still use generated pictures.
 - **No CSS `filter` over a scene that things move on.** The 1889 story's sepia page is a second copy of the drawing
   with the tint worked into its colours, which fades out when the colours come in (`scenes/sepia.tsx`). A `sepia()`
   filter on the drawn street cost about eight frames a second (4x CPU slowdown) as soon as the Queen moved in front.

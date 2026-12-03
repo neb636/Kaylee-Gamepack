@@ -1,0 +1,9 @@
+[
+ { "id": "bed", "label": "the outback: a dry breeze, cicadas, far birds", "prompt": "Calm sunny Australian outback ambience: a soft dry breeze, gentle cicadas, a few distant bird calls. Warm, peaceful and quiet. Seamless loop, no music, no voices.", "seconds": 15, "loop": true },
+ { "id": "thump", "label": "Pip lands in the dust", "prompt": "A soft small thump of little feet landing on dry dusty ground, with a tiny puff of sand. Gentle, toy-like, close. No music, no voices.", "seconds": 0.5 },
+ { "id": "splash", "label": "the water hole splash", "prompt": "A happy little splash in a shallow pond, playful water drops falling after. Bright, clean, toy-like. No music, no voices.", "seconds": 1.2 },
+ { "id": "galah", "label": "the galah squawks", "prompt": "A galah cockatoo's short cheerful squawk, two quick chirpy screeches, funny and friendly, not harsh. Close, clean. No music, no voices.", "seconds": 0.9 },
+ { "id": "skitter", "label": "the lizard scurries", "prompt": "Tiny fast lizard feet skittering across dry sand, a quick comic scurry. Light, close, clean. No music, no voices.", "seconds": 0.7 },
+ { "id": "rustle", "label": "gum leaves and dry grass", "prompt": "A short soft rustle of dry leaves and grass shaken once by a hand. Gentle, close, clean. No music, no voices.", "seconds": 0.7 },
+ { "id": "tok", "label": "a knock on a rock", "prompt": "One soft hollow knock on a clay mound, a friendly earthy tok. Close, clean. No music, no voices.", "seconds": 0.5 }
+]

@@ -17,7 +17,6 @@ import { sfx } from '../../../../kit/sfx'
 import { useSections } from '../../../../kit/sections'
 import { PromptBubble } from '../../../../kit/Stage'
 import { StoryBeat } from '../../../../kit/StoryBeat'
-import { art as italyArt } from '../../art'
 import { L as LINES } from '../../lines'
 import type { ActivityProps } from '../../Place'
 import { Cesare } from '../../puppets/Cesare'
@@ -42,10 +41,10 @@ const WAKE_POOL = 48
 const SPRAY_POOL = 24
 /** The friends who wait on doorsteps (their puppets from the other activities). */
 const FRIENDS = [
-  { id: 'lupa', Puppet: Lupa, face: italyArt.lupa },
-  { id: 'spina', Puppet: Spina, face: italyArt.spina },
-  { id: 'cesare', Puppet: Cesare, face: italyArt.cesare },
-  { id: 'civetta', Puppet: Civetta, face: italyArt.civetta },
+  { id: 'lupa', Puppet: Lupa },
+  { id: 'spina', Puppet: Spina },
+  { id: 'cesare', Puppet: Cesare },
+  { id: 'civetta', Puppet: Civetta },
 ] as const
 type FriendId = (typeof FRIENDS)[number]['id']
 /** Heights (canal units) of the riders and of a doorstep friend. */
@@ -957,8 +956,11 @@ export function Venice({ onDone, setProgress }: ActivityProps) {
           </Layer>
           {/* The water, with two bands of little waves that move at different speeds. */}
           <div ref={layerRef('water')} style={{ position: 'absolute', left: 0, top: 0, width: L.viewW, pointerEvents: 'none' }}>
-            <div style={{ position: 'absolute', left: 0, top: 0, width: L.viewW, height: WATER_H + 400, background: '#6EC3E6', borderTop: `4px solid ${INK}` }} />
-            {/* One flat darker band toward the front of the water (no gradients in this style). */}
+            <div style={{ position: 'absolute', left: 0, top: 0, width: L.viewW, height: WATER_H + 400, background: '#6EC3E6' }} />
+            {/* Under the houses the water is in their shade, with a pale line where it laps the stone. */}
+            <div style={{ position: 'absolute', left: 0, top: 0, width: L.viewW, height: 26, background: '#58ADD9', opacity: 0.7 }} />
+            <div style={{ position: 'absolute', left: 0, top: 0, width: L.viewW, height: 5, background: '#BFE6F7' }} />
+            {/* One flat darker band toward the front of the water. */}
             <div style={{ position: 'absolute', left: 0, top: LANE_SPLIT + 30, width: L.viewW, height: WATER_H + 300, background: '#5DB4DC' }} />
             <div ref={layerRef('waveBack')} style={{ ...waves, top: 34, height: 120, opacity: 0.45 }} />
             <div ref={layerRef('waveFront')} style={{ ...waves, top: LANE_SPLIT + 30, height: 260, backgroundSize: '240px 60px', opacity: 0.6 }} />
@@ -1039,7 +1041,14 @@ export function Venice({ onDone, setProgress }: ActivityProps) {
           </div>
           {[0, 1].map((slot) => (
             <div key={slot} ref={(el) => void (chipEls.current[slot] = el)} aria-hidden style={{ position: 'absolute', zIndex: 12, top: L.waterTop + (LANE.near - 40) * L.s - 40, width: 'min(84px, 14vh)', height: 'min(84px, 14vh)', borderRadius: '50%', background: '#FFF7F0', border: `5px solid ${INK}`, boxShadow: '0 0 0 6px #FFC83D', display: 'none', overflow: 'hidden', pointerEvents: 'none' }}>
-              <img src={FRIENDS[kinds[slot]].face} alt="" style={{ width: '120%', marginLeft: '-10%', marginTop: '6%' }} />
+              {(() => {
+                const P = FRIENDS[kinds[slot]].Puppet
+                return (
+                  <div style={{ position: 'absolute', left: '50%', top: '4%', height: '165%', translate: '-50% 0' }}>
+                    <P key={kinds[slot]} height="100%" />
+                  </div>
+                )
+              })()}
             </div>
           ))}
         </>
@@ -1113,7 +1122,8 @@ function GoBubble({ facade }: { facade: Facade }) {
   return (
     <div className="venice-go" style={{ display: 'flex', alignItems: 'center' }}>
       <div style={{ position: 'relative', width: size, height: size, flexShrink: 0, borderRadius: '50%', background: '#CDEBF7', border: `5px solid ${INK}`, boxShadow: '0 0 0 6px #FFC83D', overflow: 'hidden' }}>
-        <img src={houses[facade]} alt="" draggable={false} style={{ position: 'absolute', left: '50%', bottom: '-22%', height: '124%', width: `${124 * FACADES[facade].aspect}%`, transform: 'translateX(-50%)', display: 'block' }} />
+        {/* The house's ground floor, big: its color and its door (the mask shop's masks are there too). */}
+        <img src={houses[facade]} alt="" draggable={false} style={{ position: 'absolute', left: `${50 - (FACADES[facade].door - 0.5) * 35}%`, bottom: '-6%', height: '230%', width: `${230 * FACADES[facade].aspect}%`, transform: 'translateX(-50%)', display: 'block' }} />
       </div>
       <svg viewBox="0 0 48 60" style={{ width: 'min(40px, 6.6vh)', margin: '0 4px', overflow: 'visible' }}>
         <path d="M6 10 L42 30 L6 50 Z" fill="#FFC83D" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
