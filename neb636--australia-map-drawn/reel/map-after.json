@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "map-after",
+  "title": "Map after",
+  "video": "map-after.mp4",
+  "gif": "map-after.gif",
+  "seconds": 19,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "map-taps",
+      "where": "map-taps",
+      "seconds": 10,
+      "fps": 39.6,
+      "status": "ok"
+    },
+    {
+      "name": "Australia party pat",
+      "where": "#/world/australia/party/pat?stamps=all&danced=mama,koko,shelly,kooky,chompy",
+      "seconds": 6,
+      "fps": 30.8,
+      "status": "ok"
+    }
+  ]
+}

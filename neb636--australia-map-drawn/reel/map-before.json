@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "map-before",
+  "title": "Map before",
+  "video": "map-before.mp4",
+  "gif": "map-before.gif",
+  "seconds": 15,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Australia",
+      "where": "#/world/australia",
+      "seconds": 6,
+      "fps": 67.8,
+      "status": "ok"
+    },
+    {
+      "name": "Australia party pat",
+      "where": "#/world/australia/party/pat?stamps=all&danced=mama,koko,shelly,kooky,chompy",
+      "seconds": 6,
+      "fps": 44.9,
+      "status": "ok"
+    }
+  ]
+}

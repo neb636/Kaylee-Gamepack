@@ -1,0 +1,75 @@
+{
+ "title": "Australia's map: drawn by hand, with the Opera House at sunset",
+ "checkIn": "fix",
+ "kaylee": "Australia's map is drawn now, in its real shape: the red centre with Uluru, the gum forests, the reef, a billabong and the Opera House's sails. Each friend's picture is a pin. Tapping the land or the sea says something about it and a kangaroo hops, a koala peeks, a fish jumps, the billabong splashes or a wave rolls in. The party is at a drawn Opera House at sunset, with a ferry crossing. Five new recorded sounds (6.7 s).",
+ "questions": [
+  "The Opera House's sails: good enough, or should I redraw them closer to the real building?"
+ ],
+ "reels": [
+  {
+   "name": "map-before",
+   "moments": [
+    "#/world/australia~6",
+    "#/world/australia/party/pat?stamps=all&danced=mama,koko,shelly,kooky,chompy~6"
+   ]
+  },
+  {
+   "name": "map-after",
+   "moments": [
+    "map-taps",
+    "#/world/australia/party/pat?stamps=all&danced=mama,koko,shelly,kooky,chompy~6"
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "title": "The map",
+   "before": "pics/map-old.png",
+   "after": "pics/map-new.png",
+   "caption": "Left: the generated map, stretched wide. Right: the drawn one, from the real outline."
+  }
+ ],
+ "links": [
+  {
+   "label": "Open Australia",
+   "hash": "#/world/australia"
+  },
+  {
+   "label": "The party",
+   "hash": "#/world/australia/party"
+  }
+ ],
+ "listens": [
+  {
+   "title": "The map",
+   "audio": "sfx/map.mp3",
+   "items": [
+    {
+     "text": "a kangaroo hops across the red centre",
+     "at": 0,
+     "end": 1.36
+    },
+    {
+     "text": "a koala peeks out of the gum trees",
+     "at": 2.06,
+     "end": 3.26
+    },
+    {
+     "text": "a splash in the billabong",
+     "at": 3.96,
+     "end": 4.96
+    },
+    {
+     "text": "a fish jumps on the reef",
+     "at": 5.66,
+     "end": 6.74
+    },
+    {
+     "text": "a wave rolls in",
+     "at": 7.44,
+     "end": 9.44
+    }
+   ]
+  }
+ ]
+}
