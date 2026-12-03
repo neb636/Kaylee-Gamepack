@@ -35,7 +35,7 @@ export default defineConfig({
   optimizeDeps: { entries: ['index.html'] },
   // Folders the game never imports aren't watched: QA screenshots, review media and art originals would otherwise keep
   // the dev server busy.
-  server: { host: true, watch: { ignored: ['art', 'qa-output', 'review', 'app-styling-inspiration-images', 'tests', 'playwright-report']
+  server: { host: true, watch: { ignored: ['art', 'qa-output', 'review', 'tests', 'playwright-report']
     .map((folder) => `${here}${folder}/**`) } },
   preview: { host: true },
 })

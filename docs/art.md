@@ -4,7 +4,7 @@
 looked far better than the ChatGPT/Codex pictures it replaced). Scenes and props are SVG, drawn in
 code or written by a script, in the flat travel-app look of `src/world/shelf/STYLE.md` (no outlines; a base, a shade
 and a light tone; light from the top left), with the country's ink line on what she plays with and on the puppets.
-Peru is the reference: read `planning/around-the-world/peru.md` and the levels below before drawing a new one. The
+Peru is the reference: read its code in `src/world/places/peru/` and the levels below before drawing a new one. The
 game shelf's banners and icons have always been drawn this way (user feedback, 2026-10-30).
 
 **Besides characters (next point), the only 2D pictures still generated are stickers and puzzle pictures** (the puzzle book's jigsaws, coloring pages'

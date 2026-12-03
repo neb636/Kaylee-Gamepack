@@ -1,7 +1,5 @@
 # Sparkle's shared character
 
-![Previous and corrected shared puppet](sparkle-before-after.png)
-
 `src/sdk/puppet/Sparkle.tsx` is the single live drawing. Every country uses it directly
 or through shared story/stamp components. The older `Mascot` API wraps it for the shell,
 passport, video controls and trophy ceremony (all three poses side by side: `#/world/puppets/mascot`). Its square `size` layout
