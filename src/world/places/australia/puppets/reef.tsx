@@ -1,6 +1,6 @@
 // Who lives on the Great Barrier Reef, each drawn by hand as a little puppet in Australia's ink line (like Koko and
 // Pip): the clownfish, the starfish, the shy octopus with her eight arms, the crab, the puffer fish and the seashell
-// with a pearl inside. Shelly the sea turtle is in Shelly.tsx. They breathe, blink, watch a finger, and each has two
+// with a pearl inside. They breathe, blink, watch a finger, and each has two
 // actions: `wiggle` (a silly hello when she pokes them: the puffer puffs up, the crab snaps, the shell shows its pearl)
 // and `cheer` (found!).
 import { forwardRef, type CSSProperties, type ReactNode } from 'react'

@@ -15,10 +15,10 @@ import crocEgg from './assets/croc-egg.webp'
 import croc from './assets/croc-mama.webp'
 import kookaburra from './assets/kookaburra.webp'
 import mama from './assets/mama-kangaroo.webp'
-import shelly from './assets/sticker-shelly.svg'
 import pip from './assets/pip.webp'
 import platypus from './assets/platypus.webp'
 import map from './assets/scene-australia-map.webp'
+import turtle from './assets/sea-turtle.webp'
 import star from './assets/southern-star.webp'
 import sunHat from './assets/sun-hat.webp'
 import water from './assets/water-bottle.webp'
@@ -44,8 +44,8 @@ export const art = {
   map,
   pip,
   platypus,
-  shelly,
   star,
   sunHat,
+  turtle,
   water,
 }
