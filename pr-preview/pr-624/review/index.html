@@ -37,14 +37,14 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
 <h1>Olive Grove: drawn by hand</h1>
-<p class="kaylee">Spina's olive grove looks like the rest of Italy now: a hand-drawn grove, mill and old olive tree, with nothing changed in how she plays it.</p>
+<p class="kaylee">Spina's olive grove looks like the rest of Italy now: a hand-drawn grove and mill around the old olive tree you liked, with nothing changed in how she plays it.</p>
 
 <h2>Watch</h2><figure><video src="reel/olives-after.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Olives after · 71 s</figcaption></figure>
 <figure><video src="reel/olives-before.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Olives before · 71 s</figcaption></figure>
 <h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/grove-before.jpg" alt="Before: Comb the branches" loading="lazy"><span>Before</span></div><div><img src="pics/grove-after.jpg" alt="After: Comb the branches" loading="lazy"><span>After</span></div>
-<figcaption><b>Comb the branches</b>: The tree is drawn along the three paths the rake follows</figcaption></figure>
+<figcaption><b>Comb the branches</b>: The original olive tree stays, as you asked; everything around it is redrawn</figcaption></figure>
 <figure class="pair"><div><img src="pics/story-before.jpg" alt="Before: Meet Spina" loading="lazy"><span>Before</span></div><div><img src="pics/story-after.jpg" alt="After: Meet Spina" loading="lazy"><span>After</span></div>
 <figcaption><b>Meet Spina</b>: The story stands in the grove instead of on a washed-out picture</figcaption></figure>
 <figure class="pair"><div><img src="pics/ripen-before.jpg" alt="Before: Green to black" loading="lazy"><span>Before</span></div><div><img src="pics/ripen-after.jpg" alt="After: Green to black" loading="lazy"><span>After</span></div>
@@ -57,11 +57,11 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <figcaption><b>Bruschetta and tambourine</b></figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>Does the new olive tree look right to you, or should the old twisty trunk come back?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/624">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/italy/olives">Play the Olive Grove</a></p>
 </main>
 <script>
-const qs=["Does the new olive tree look right to you, or should the old twisty trunk come back?"],titles=[]
+const qs=[],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
