@@ -173,7 +173,7 @@ and `docs/3d-characters.md`.
 | Making art | `docs/art.md` (style, one camera per scene, white patches) |
 | Checking your work | `docs/qa.md` (robots, the fresh-eyes agent, the time budget) |
 | Finding out what she plays | `docs/play-data.md` (who's who in PostHog, the events, offline play, storage, queries) |
-| Continuing a country or trip | its notes: `planning/around-the-world/<country>.md`, or `<country>/<trip>.md` and `<country>/known-issues.md` (Thailand). Australia, Egypt, Italy, China, Peru, Canada and the Poles are finished and have none: read their code |
+| Continuing a country or trip | Start with its code in `docs/code-map.md`. For Thailand, also read `docs/thailand-3d.md` and `planning/around-the-world/thailand/known-issues.md` |
 
 **Skills** (in `.agents/skills/`, shared by Claude Code and Codex): `pitch` (three pitch cards), `table-read` (hear a
 script), `reel` (film the game), `ship` (the review page and the PR, fixes too), `sfx` (ElevenLabs sound effects for

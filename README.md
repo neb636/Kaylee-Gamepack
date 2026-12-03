@@ -102,8 +102,7 @@ Fixes go faster: you ask, the AI fixes it with a short before-and-after clip, yo
 - `src/shell/`: the app wrapper (splash, trophy ceremony, the Halloween theme in `seasonal/`); the world map is the
   home screen.
 - `docs/code-map.md` (generated): where every country's and activity's code, sections, QA and notes live.
-- `planning/around-the-world/`: the builder's notes per country and trip (`thailand.md`, `thailand/nan-trip.md`, ...)
-  and `ACTIVITY-TEMPLATE.md` for a new toy's notes. They're for the agents; you see pitch cards, table reads and reels.
+- `planning/around-the-world/`: the activity template (`ACTIVITY-TEMPLATE.md`) and Thailand's known issues.
 - `AGENTS.md`: how we work and the rules AI agents follow (read this to change how toys are made).
   `docs/play-design.md` says what makes an activity fun; `docs/building.md` is the technical guide.
 - `scripts/table-read.mjs`, `scripts/reel.mjs`, `scripts/review.mjs`: the review tools (hear the script, watch the

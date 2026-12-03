@@ -1,6 +1,6 @@
 // Every phrase that can be spoken in Thailand. `node scripts/world-voice-lines.mjs` turns this into voice-lines.json.
 // (This file is also read by Node, so it imports only sdk/device.ts, which imports nothing.)
-// Thailand's friends are Kaylee's own family, as animal characters (planning/around-the-world/thailand.md). Sparkle
+// Thailand's friends are Kaylee's own family, as animal characters. Sparkle
 // guides (plain strings); the family say hello in their own voices (cast.json), with the Thai hello: Sawasdee, ending
 // in "ka" from the women and "krub" from the men. Straight apostrophes only: curly ones failed the transcription check
 // in PR #63.
