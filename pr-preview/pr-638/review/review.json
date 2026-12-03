@@ -1,0 +1,70 @@
+{
+ "title": "Beach Postcard: drawn by hand, and Pat is a puppet",
+ "checkIn": "fix",
+ "kaylee": "The beach is drawn now: the sea washes in, a gull glides by, and the sun, the umbrella, the flag, the shells and the gulls all answer a tap. Pip is her live self on the beach and on the postcard. Pat the platypus is a puppet whose bill opens when she talks. Four new recorded sounds (17.3 s).",
+ "questions": [
+  "Pat: keep the new puppet, or go back to her old picture (like Shelly)?"
+ ],
+ "reels": [
+  {
+   "name": "postcard-before",
+   "moments": [
+    "#/world/australia/postcard/color~6",
+    "#/world/australia/postcard/send~6"
+   ]
+  },
+  {
+   "name": "postcard-after",
+   "moments": [
+    "postcard-paint",
+    "#/world/australia/postcard/send~6"
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "title": "Pat",
+   "before": "pics/pat-old.png",
+   "after": "pics/pat-new.png",
+   "caption": "Left: her old picture. Right: the puppet, which blinks, talks and slaps her tail."
+  }
+ ],
+ "links": [
+  {
+   "label": "Play the Beach Postcard",
+   "hash": "#/world/australia/postcard"
+  },
+  {
+   "label": "Pat in the puppet lab",
+   "hash": "#/world/puppets/pat"
+  }
+ ],
+ "listens": [
+  {
+   "title": "The beach",
+   "audio": "sfx/beach.mp3",
+   "items": [
+    {
+     "text": "the beach: small waves, a breeze, far gulls",
+     "at": 0,
+     "end": 6
+    },
+    {
+     "text": "a gull calls",
+     "at": 6.7,
+     "end": 7.7
+    },
+    {
+     "text": "the umbrella and the flag flap",
+     "at": 8.4,
+     "end": 9.2
+    },
+    {
+     "text": "a shell hops in the sand",
+     "at": 9.9,
+     "end": 10.38
+    }
+   ]
+  }
+ ]
+}

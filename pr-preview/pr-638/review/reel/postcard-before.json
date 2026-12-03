@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "postcard-before",
+  "title": "Postcard before",
+  "video": "postcard-before.mp4",
+  "gif": "postcard-before.gif",
+  "seconds": 15,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Australia postcard color",
+      "where": "#/world/australia/postcard/color",
+      "seconds": 6,
+      "fps": 60.4,
+      "status": "ok"
+    },
+    {
+      "name": "Australia postcard send",
+      "where": "#/world/australia/postcard/send",
+      "seconds": 6,
+      "fps": 62.9,
+      "status": "ok"
+    }
+  ]
+}
