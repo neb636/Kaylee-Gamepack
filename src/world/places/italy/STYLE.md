@@ -12,7 +12,12 @@ same flat look (`activities/olives/scenes.tsx`; the old olive tree keeps its gen
 (`activities/olives/props.tsx`). New art for the olive grove is drawn the same way, never generated.
 **The Trevi Fountain is drawn by hand as well** (2026-12-02, rebuilt as a new game): `activities/trevi/scenes/`
 and `FountainScene.tsx`, tones in `scenes/tones.tsx`. New art for it is drawn the same way, never generated.
-The rest of this page is for Venice, which still uses generated pictures.
+**Venice is drawn by hand as well** (2026-12-02): its pictures are SVG written by `scripts/venice-art.mjs`
+(`assets/venice-*.svg`): scenery in the same flat look, and the boats, the posts and the critters in the ink line
+below. New art for Venice is drawn in that script, never generated.
+The map still uses generated pictures from before. Draw new map art by hand (`docs/art.md`).
+The prompt block below is only for Italy's stickers, puzzle
+pictures, puppets' reference pictures and `Buddy` sprites.
 
 Italy uses the same **kawaii sticker look** as China (see `src/world/places/china/STYLE.md`), so the puppets drawn in
 code and the generated pictures look like one world: one warm brown outline everywhere, flat pastel fills, chubby
