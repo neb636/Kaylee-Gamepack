@@ -14,7 +14,8 @@ export interface KokoProps {
 }
 
 const FUR = '#B8B1CC'
-const BELLY = '#DCD5EE'
+const FUR_SHADE = '#A39BC0'
+const BELLY = '#EDE7F8'
 const PINK = '#FF9DB6'
 const INK = '#3A2A33'
 const inkPass = () => inkPassIn(undefined, INK)
@@ -276,6 +277,11 @@ export const Koko = forwardRef<PuppetHandle, KokoProps>(function Koko({ height, 
     <>
       <g ref={r('body', pass)}>
         <path d={BODY} fill={FUR} />
+        {!pass && (
+          <g clipPath={`url(#${id}-body)`}>
+            <ellipse cx="250" cy="286" rx="150" ry="40" fill={FUR_SHADE} opacity="0.6" />
+          </g>
+        )}
       </g>
       {!pass && (
         <g ref={part('belly')}>
@@ -329,6 +335,9 @@ export const Koko = forwardRef<PuppetHandle, KokoProps>(function Koko({ height, 
       <defs>
         <clipPath id={`${id}-mouth`}>
           <path ref={part('mouthClip')} />
+        </clipPath>
+        <clipPath id={`${id}-body`}>
+          <path d={BODY} />
         </clipPath>
       </defs>
       <g ref={part('root')} strokeLinejoin="round">

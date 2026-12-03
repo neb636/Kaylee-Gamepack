@@ -185,6 +185,21 @@ export const motion = [
     },
   },
   {
+    name: 'forest-lullaby',
+    seconds: 9,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/australia/forest/sleep`)
+      await page.getByRole('button', { name: 'music note' }).first().waitFor({ timeout: 8000 })
+    },
+    act: async (page) => {
+      // Each note she sings brings the night on: the moon and stars come out and Koko nods off.
+      for (let i = 0; i < 3; i++) {
+        await page.getByRole('button', { name: 'music note' }).first().click({ force: true })
+        await page.waitForTimeout(1500)
+      }
+    },
+  },
+  {
     name: 'croc-ride',
     seconds: 3,
     setup: async (page, base) => {

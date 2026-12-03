@@ -104,6 +104,15 @@ screens, stickers and character references.
   (`assets/sticker-pip.svg`, `sticker-kangaroo.svg`) are stills of the puppets. The outback has no generated picture
   and no emoji left: keep it that way. Australia's other levels, its map, coloring pages and puzzles still use
   generated pictures.
+- **Australia's Gum Tree Forest is drawn by hand too** (user feedback, 2026-12-02: redo it like Italy's levels). The
+  forest is drawn in code for the screen it is on (`activities/ForestScene.tsx`), in the shelf's look with no
+  outlines: the blue hills, the gum trees, the meadow, and the big trunk at the left edge whose branch (`GumBranch`)
+  reaches in under Koko wherever she sits. It is drawn twice, by day and by night, and the lullaby fades the night
+  picture in (moon, stars) instead of tinting the day one. What she plays with wears Koko's ink line
+  (`activities/ForestArt.tsx`: the gum leaf, the pizza, the ice cream, the donut, the butterfly, the notes); none of
+  it is emoji. Koko keeps her own face (the user turned down white ear fluff and a pale muzzle, 2026-12-02); her sticker
+  `assets/sticker-koko.svg` is a still of the puppet. The forest has no generated picture left: keep it that way.
+  Australia's other levels (apart from the outback) still use generated pictures.
 - **No CSS `filter` over a scene that things move on.** The 1889 story's sepia page is a second copy of the drawing
   with the tint worked into its colours, which fades out when the colours come in (`scenes/sepia.tsx`). A `sepia()`
   filter on the drawn street cost about eight frames a second (4x CPU slowdown) as soon as the Queen moved in front.
