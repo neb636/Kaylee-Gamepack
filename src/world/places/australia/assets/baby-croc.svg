@@ -1,13 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 82">
-  <g stroke="#314e44" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">
-    <path fill="#75b894" d="M26 46q0-13 8-17l4 9 4-14 8 12 6-12 6 14q0 15-36 8Z"/>
-    <path fill="#9cd29b" d="M68 69c-16 9-42 9-53-4C6 56 3 44 5 35c6 9 12 15 22 15 10-23 39-21 50-5Z"/>
-    <path fill="#8dc899" d="M42 60q-11 4-9 13 7 6 18 1m16-13q-8 5-6 13 8 5 17-1"/>
-    <path fill="#a5d99b" d="M56 53q-3-18 6-29 0-15 11-16 8-1 11 9 12-12 19 1 3 6 0 13 10 1 15-3 7 4 3 15-2 18-29 20-25 4-36-10Z"/>
-    <path fill="#ffe6aa" d="M76 48q19 7 45-7-1 16-26 20-13 1-19-5-5-4-5-9"/>
+  <g stroke="#3b5a34" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Ridges down the back and tail. -->
+    <g fill="#6fa452"><circle cx="54" cy="33" r="3.4"/><circle cx="50" cy="42" r="3.4"/><circle cx="46" cy="51" r="3.2"/><circle cx="37" cy="56.5" r="3"/><circle cx="28" cy="57.5" r="2.8"/><circle cx="19" cy="55.5" r="2.6"/><circle cx="12" cy="50" r="2.4"/></g>
+    <!-- Tail curling round to the left. -->
+    <path fill="#90c46c" d="M48 60C36 66 22 71 13 65 6 60 5 51 10 47 12 54 18 58 26 58 35 58 42 54 47 51Z"/>
+    <path fill="#f6e6b6" d="M46 66C35 71 21 73 13 65 21 68 33 66 45 61Z"/>
+    <!-- Sitting body with a cream belly. -->
+    <path fill="#90c46c" d="M56 42C45 48 40 63 44 73 48 80 60 81 72 79 80 77 83 66 81 56 79 48 75 43 70 42Z"/>
+    <path fill="#f6e6b6" d="M66 45C76 48 81 59 80 70 79 76 73 79 64 78 60 68 60 54 66 45Z"/>
+    <!-- Hind leg and foot. -->
+    <ellipse cx="53" cy="69" rx="11" ry="9" fill="#90c46c"/>
+    <path fill="#90c46c" d="M45 79C44 74 61 73 63 79Z"/>
+    <!-- Front arm. -->
+    <path fill="#90c46c" d="M73 56C80 60 83 70 81 79H72C71 71 71 63 73 56Z"/>
+    <!-- Eye bumps on top of the head. -->
+    <circle cx="70" cy="16" r="10" fill="#90c46c"/>
+    <circle cx="89" cy="14" r="8" fill="#90c46c"/>
+    <!-- Big round head and snout. -->
+    <path fill="#90c46c" d="M56 34C52 18 64 8 78 9 86 9 91 13 97 16 105 16 112 16 116 19 122 22 122 30 117 33 108 40 96 46 80 47 66 48 58 44 56 34Z"/>
   </g>
-  <path fill="#5ba58a" d="m29 49 6-6 4 12Zm14-8 7-3 2 12ZM12 51l8 7-3 5Z"/>
-  <g fill="#30463e"><ellipse cx="76" cy="26" rx="5" ry="7"/><ellipse cx="95" cy="25" rx="4" ry="6"/><ellipse cx="115" cy="34" rx="2.4" ry="1.5"/></g>
-  <g fill="#fff"><circle cx="74.5" cy="23.5" r="1.9"/><circle cx="94" cy="23" r="1.6"/></g>
-  <ellipse cx="69" cy="40" rx="6" ry="3.6" fill="#eea39a"/>
+  <!-- Cream lower jaw. -->
+  <path fill="#f6e6b6" d="M60 39C68 38 82 38 93 36 103 35 111 32 117 31 117 35 110 40 100 43 90 46 74 48 66 46 62 44 60 42 60 39Z"/>
+  <path fill="none" stroke="#3b5a34" stroke-width="2.4" stroke-linejoin="round" d="M56 34C58 44 66 48 80 47 96 46 108 40 117 33"/>
+  <!-- Belly plates and tummy lines. -->
+  <g fill="none" stroke="#d9c48f" stroke-width="1.6" stroke-linecap="round"><path d="M64 53q7 1.5 14 0M62 60q8 1.5 17 0M62 67q8 1.5 17 0M63 73q7 1.5 15 0"/></g>
+  <!-- Darker spots. -->
+  <g fill="#6fa452"><circle cx="64" cy="20" r="1.6"/><circle cx="60" cy="25" r="1.2"/><circle cx="80" cy="13" r="1.3"/><circle cx="99" cy="22" r="1.2"/><circle cx="104" cy="19" r="1"/><circle cx="50" cy="52" r="1.8"/><circle cx="56" cy="58" r="1.3"/><circle cx="48" cy="66" r="1.5"/><circle cx="57" cy="70" r="1.2"/><circle cx="34" cy="62" r="1.5"/><circle cx="24" cy="62" r="1.2"/><circle cx="16" cy="56" r="1"/><circle cx="76" cy="64" r="1.2"/></g>
+  <!-- Smile with tiny teeth. -->
+  <path fill="none" stroke="#3b5a34" stroke-width="2" stroke-linecap="round" d="M70 37Q90 39 112 31"/>
+  <g fill="#fffaf0" stroke="#3b5a34" stroke-width="1" stroke-linejoin="round"><path d="M80 38.4l2 3 2-3.1Z"/><path d="M92 37.6l2 3 2-3.4Z"/><path d="M103 34.8l1.8 2.8 1.8-3.4Z"/></g>
+  <!-- Nostril bump. -->
+  <ellipse cx="114" cy="22" rx="1.8" ry="1.3" fill="#3b5a34"/>
+  <!-- Big glossy eyes. -->
+  <g stroke="#3b5a34" stroke-width="2">
+    <ellipse cx="71" cy="23" rx="7.5" ry="8.5" fill="#fff"/>
+    <ellipse cx="89" cy="20" rx="5.8" ry="6.8" fill="#fff"/>
+  </g>
+  <circle cx="72" cy="24" r="6" fill="#3f6b3a"/><circle cx="72" cy="24" r="4.2" fill="#1d2a1d"/>
+  <circle cx="89.8" cy="20.8" r="4.6" fill="#3f6b3a"/><circle cx="89.8" cy="20.8" r="3.2" fill="#1d2a1d"/>
+  <g fill="#fff"><circle cx="69.6" cy="21.4" r="2.3"/><circle cx="74.4" cy="27" r="1"/><circle cx="88" cy="18.8" r="1.8"/><circle cx="91.6" cy="23" r=".8"/></g>
+  <!-- Rosy cheek and cream claws. -->
+  <ellipse cx="63" cy="35" rx="5" ry="3.2" fill="#f4a39a" opacity=".85"/>
+  <g fill="#f6e6b6" stroke="#3b5a34" stroke-width="1.2"><circle cx="49" cy="79" r="2"/><circle cx="54" cy="79.5" r="2"/><circle cx="59" cy="79" r="2"/><circle cx="74" cy="79.5" r="1.8"/><circle cx="78.5" cy="79.5" r="1.8"/></g>
 </svg>
