@@ -4,6 +4,10 @@ import puzzleSydney from './assets/scene-puzzle-sydney.webp'
 import type { PlaceMeta } from '../../types'
 import { art } from './art'
 import { L } from './lines'
+import { PINS } from './mapLand'
+
+/** A pin's spot on the drawn map (written with the picture by scripts/australia-map.mjs). */
+const pin = (id: keyof typeof PINS) => ({ x: PINS[id][0], y: PINS[id][1] })
 
 const meta: PlaceMeta = {
   id: 'australia',
@@ -13,14 +17,14 @@ const meta: PlaceMeta = {
   globe: { lon: 134, lat: -25 },
   friend: { name: 'Pip the joey', img: art.pip },
   trophyTitle: 'Australia Explorer',
-  // Spots sit where the real places are on the map picture.
+  // Spots sit where the real places are on the map picture (mapLand.ts).
   activities: [
-    { id: 'outback', name: 'Red Outback', icon: '🏜️', pos: { x: 37, y: 38 }, sticker: { name: 'kangaroo', img: art.mama, fact: L.stickers.kangaroo } },
-    { id: 'forest', name: 'Gum Tree Forest', icon: '🌿', pos: { x: 76, y: 50 }, sticker: { name: 'koala', img: art.stickerKoko, fact: L.stickers.koala } },
-    { id: 'reef', name: 'Great Barrier Reef', icon: '🐠', pos: { x: 84, y: 24 }, sticker: { name: 'sea turtle', img: art.turtle, fact: L.stickers.turtle } },
-    { id: 'stars', name: 'Starry Night', icon: '✨', pos: { x: 20, y: 50 }, sticker: { name: 'kookaburra', img: art.kookaburra, fact: L.stickers.kookaburra } },
-    { id: 'croc', name: 'Crocodile River', icon: '🐊', pos: { x: 49, y: 21 }, sticker: { name: 'crocodile', img: art.croc, fact: L.stickers.croc } },
-    { id: 'postcard', name: 'Beach Postcard', icon: '🏖️', pos: { x: 72, y: 76 }, sticker: { name: 'platypus', img: art.platypus, fact: L.stickers.platypus } },
+    { id: 'outback', name: 'Red Outback', icon: '🏜️', pos: pin('outback'), sticker: { name: 'kangaroo', img: art.mama, fact: L.stickers.kangaroo } },
+    { id: 'forest', name: 'Gum Tree Forest', icon: '🌿', pos: pin('forest'), sticker: { name: 'koala', img: art.stickerKoko, fact: L.stickers.koala } },
+    { id: 'reef', name: 'Great Barrier Reef', icon: '🐠', pos: pin('reef'), sticker: { name: 'sea turtle', img: art.turtle, fact: L.stickers.turtle } },
+    { id: 'stars', name: 'Starry Night', icon: '✨', pos: pin('stars'), sticker: { name: 'kookaburra', img: art.kookaburra, fact: L.stickers.kookaburra } },
+    { id: 'croc', name: 'Crocodile River', icon: '🐊', pos: pin('croc'), sticker: { name: 'crocodile', img: art.croc, fact: L.stickers.croc } },
+    { id: 'postcard', name: 'Beach Postcard', icon: '🏖️', pos: pin('postcard'), sticker: { name: 'platypus', img: art.platypus, fact: L.stickers.platypus } },
   ],
   facts: [
     { icon: '☀️', label: 'Weather', say: L.facts.weather },

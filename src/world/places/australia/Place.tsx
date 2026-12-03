@@ -2,7 +2,7 @@
 // Once every stamp is collected, the sunset party at the Sydney Opera House is the finale.
 import { motion } from 'motion/react'
 import { createElement, useEffect, useState, type ComponentType, type ReactNode, type Ref } from 'react'
-import { Buddy, firstTime, say, sounds, type Line, type PuppetHandle } from '../../../sdk'
+import { Buddy, firstTime, HudGlyph, say, sounds, type Line, type PuppetHandle } from '../../../sdk'
 import { FitBox } from '../../kit/Chrome'
 import { useStampFlow, type ActivityProps } from '../../kit/stampFlow'
 import { StoryBeat } from '../../kit/StoryBeat'
@@ -11,10 +11,12 @@ import { Croc, EGGS as CROC_BABIES } from './activities/Croc'
 import { Forest } from './activities/Forest'
 import { Outback } from './activities/Outback'
 import { Party } from './activities/Party'
+import { OperaScene } from './activities/party/Scene'
 import { Postcard } from './activities/Postcard'
 import { Reef } from './activities/Reef'
 import { StarryFlag } from './activities/StarryFlag'
 import { art } from './art'
+import { AustraliaMap, MAP_RATIO } from './AustraliaMap'
 import { L } from './lines'
 import { Chompy } from './puppets/Chompy'
 import { Koko } from './puppets/Koko'
@@ -87,8 +89,9 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#86CDF9', padding: 'var(--top-clear) 12px calc(var(--safe-bottom) + 12px)', display: 'flex' }}>
       <div className="world-split" style={{ flex: 1, minHeight: 0, gap: 'min(14px, 2vh)', alignItems: 'center' }}>
-        <FitBox ratio={1.5}>
-          <div style={{ position: 'absolute', inset: 0, borderRadius: 28, overflow: 'hidden', border: '5px solid #fff', boxShadow: 'var(--shadow)', background: `url(${art.map}) center / cover` }} />
+        <FitBox ratio={MAP_RATIO}>
+          <AustraliaMap />
+          {/* The six places, each a friend's picture in a white ring; the ring turns gold and wears a tick once its stamp is hers. */}
           {meta.activities.map((a, i) => {
             const done = stamps.includes(a.id)
             return (
@@ -96,7 +99,7 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
                 key={a.id}
                 aria-label={a.name}
                 initial={{ scale: 0 }}
-                animate={{ scale: 1, y: done ? 0 : [0, -8, 0] }}
+                animate={{ scale: 1, y: done ? 0 : [0, -6, 0] }}
                 transition={{ scale: { delay: i * 0.06, type: 'spring' }, y: { repeat: Infinity, duration: 1.4, delay: i * 0.2 } }}
                 whileTap={{ scale: 0.85 }}
                 className={done ? undefined : 'world-glow'}
@@ -110,19 +113,25 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
                   top: `${a.pos.y}%`,
                   translate: '-50% -50%',
                   // At least 64 px on a phone, 88 px once the map is iPad-sized (13cqw takes over from there).
-                  width: 'clamp(64px, 13cqw, 118px)',
+                  width: 'clamp(64px, 12cqw, 118px)',
                   aspectRatio: '1',
                   borderRadius: '50%',
-                  background: done ? 'var(--cream)' : '#fff',
-                  border: done ? '5px dashed var(--hotpink)' : '5px solid var(--gold)',
+                  padding: 0,
+                  background: '#fff',
+                  border: `5px solid ${done ? 'var(--gold)' : '#fff'}`,
+                  boxShadow: '0 6px 0 rgba(75, 58, 140, 0.22)',
                   display: 'grid',
                   placeItems: 'center',
-                  fontSize: 'clamp(28px, 6cqw, 56px)',
-                  rotate: done ? '-10deg' : '0deg',
+                  willChange: 'transform',
+                  zIndex: 3,
                 }}
               >
-                {done ? <img src={a.sticker.img} alt="" style={{ width: '80%', height: '80%', objectFit: 'contain' }} /> : a.icon}
-                {done && <span style={{ position: 'absolute', right: '-12%', top: '-12%', fontSize: '50%' }}>✅</span>}
+                <img src={a.sticker.img} alt="" draggable={false} style={{ position: 'absolute', inset: '9%', width: '82%', height: '82%', objectFit: 'contain' }} />
+                {done && (
+                  <span style={{ position: 'absolute', right: '-10%', top: '-10%', width: '40%', aspectRatio: '1', borderRadius: '50%', background: '#5cc6a6', border: '3px solid #fff', color: '#fff', display: 'grid', placeItems: 'center' }}>
+                    <HudGlyph icon="check" size="74%" />
+                  </span>
+                )}
               </motion.button>
             )
           })}
@@ -133,7 +142,7 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
         <StoryBeat
           lines={L.intro}
           friend={<Pip height="100%" />}
-          bg={art.bgOpera}
+          scene={<OperaScene life={false} />}
           onDone={() => {
             introSeen = true
             setIntro(false)
@@ -163,22 +172,23 @@ function PartyPanel({ stamps, total, ready, onOpen, order }: { stamps: string[];
         borderRadius: 28,
         border: `5px solid ${ready ? 'var(--gold)' : '#fff'}`,
         boxShadow: 'var(--shadow)',
-        background: `url(${art.bgOpera}) center bottom / cover`,
+        background: '#DFA9D3',
         overflow: 'hidden',
         containerType: 'size',
         padding: 0,
       }}
     >
+      <OperaScene life={false} />
       <div style={{ position: 'absolute', top: 8, left: 8, right: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
         <div style={{ display: 'flex', justifyContent: 'center', gap: 4 }}>
           {order.map((id) => (
-            <span key={id} style={{ fontSize: 'clamp(18px, 3vmin, 28px)', filter: stamps.includes(id) ? 'none' : 'grayscale(1) opacity(0.4)' }}>
-              ⭐
-            </span>
+            <svg key={id} viewBox="-12 -12 24 24" aria-hidden style={{ width: 'clamp(18px, 3vmin, 28px)', height: 'clamp(18px, 3vmin, 28px)' }}>
+              <path d="M0 -10L2.900 -3.600L9.800 -3L4.600 1.600L6.100 8.400L0 4.900L-6.100 8.400L-4.600 1.600L-9.800 -3L-2.900 -3.600Z" fill={stamps.includes(id) ? '#FFC83D' : '#fff'} stroke={stamps.includes(id) ? '#FFC83D' : '#fff'} strokeWidth="3" strokeLinejoin="round" opacity={stamps.includes(id) ? 1 : 0.55} />
+            </svg>
           ))}
         </div>
         <div style={{ background: ready ? 'var(--hotpink)' : 'rgba(255,255,255,0.9)', color: ready ? '#fff' : 'var(--ink)', borderRadius: 999, padding: '4px 16px', fontWeight: 700, fontSize: 'clamp(18px, 3vmin, 28px)', boxShadow: 'var(--shadow)' }}>
-          {ready ? '🎉 Party!' : `🎉 ${stamps.length}/${total}`}
+          {ready ? 'Party!' : `${stamps.length}/${total}`}
         </div>
       </div>
       {/* Feet on the promenade: the picture is anchored to the bottom, and the tiles are its bottom ~15%. If the friends

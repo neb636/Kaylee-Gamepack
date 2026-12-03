@@ -6,7 +6,6 @@ import colorKoala from './assets/bg-color-koala.webp'
 import colorOpera from './assets/bg-color-opera.webp'
 import colorPip from './assets/bg-color-pip-beach.webp'
 import bgNight from './assets/bg-night.webp'
-import bgOpera from './assets/bg-opera-sunset.webp'
 import crocEgg from './assets/croc-egg.svg'
 import croc from './assets/sticker-chompy.svg'
 import kookaburra from './assets/kookaburra.webp'
@@ -23,7 +22,6 @@ export const art = {
   bgBeach,
   bgBillabong,
   bgNight,
-  bgOpera,
   colorCroc,
   colorKoala,
   colorOpera,

@@ -100,6 +100,23 @@ export const motion = [
     act: async (page) => { await page.evaluate(() => window.__kaylee.win()) },
   },
   {
+    // The map answers a tap on each region: a kangaroo hops, a koala peeks, the billabong splashes, a fish jumps, a wave rolls in.
+    name: 'map-taps',
+    seconds: 10,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/australia`)
+      await page.waitForTimeout(900)
+      await skip(page)
+    },
+    act: async (page) => {
+      const box = await page.getByRole('button', { name: "Australia's map" }).boundingBox()
+      for (const [x, y] of [[0.36, 0.6], [0.775, 0.44], [0.6, 0.22], [0.83, 0.33], [0.1, 0.72]]) {
+        await page.mouse.click(box.x + box.width * x, box.y + box.height * y)
+        await page.waitForTimeout(1900)
+      }
+    },
+  },
+  {
     name: 'outback-hop',
     seconds: 1.3,
     setup: async (page, base) => {
