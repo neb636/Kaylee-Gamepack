@@ -100,6 +100,27 @@ export const motion = [
     act: async (page) => { await page.evaluate(() => window.__kaylee.win()) },
   },
   {
+    // The beach answers a poke (the sun, the umbrella, a gull), then she colors the postcard.
+    name: 'postcard-paint',
+    seconds: 10,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/australia/postcard/color`)
+      await page.waitForTimeout(1200)
+    },
+    act: async (page) => {
+      for (const sel of ['[data-poke="sun"]', '[data-poke="cloud"] >> nth=0']) {
+        const box = await page.locator(sel).first().boundingBox().catch(() => null)
+        if (box) await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+        await page.waitForTimeout(900)
+      }
+      const c = await page.getByLabel('coloring page').boundingBox()
+      for (const [x, y] of [[0.5, 0.5], [0.2, 0.2], [0.8, 0.3], [0.3, 0.85], [0.75, 0.8], [0.5, 0.15]]) {
+        await page.mouse.click(c.x + c.width * x, c.y + c.height * y)
+        await page.waitForTimeout(800)
+      }
+    },
+  },
+  {
     name: 'outback-hop',
     seconds: 1.3,
     setup: async (page, base) => {

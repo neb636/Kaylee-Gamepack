@@ -1,0 +1,6 @@
+[
+ {"id": "bed", "label": "the beach: small waves, a breeze, far gulls", "prompt": "A calm sunny beach: small gentle waves washing on sand, a soft sea breeze, a few far-off seagulls. Warm and peaceful. Seamless loop, no music, no voices.", "seconds": 15, "loop": true},
+ {"id": "gull", "label": "a gull calls", "prompt": "A seagull's short friendly call, two quick cries, funny and bright, not harsh. Close, clean. No music, no voices.", "seconds": 1},
+ {"id": "flap", "label": "the umbrella and the flag flap", "prompt": "A beach umbrella's canvas flapping twice in a puff of wind, soft cloth flutter. Gentle, close, clean. No music, no voices.", "seconds": 0.8},
+ {"id": "shell", "label": "a shell hops in the sand", "prompt": "A small seashell tapped and dropped on soft sand, a light hollow clink with a tiny sandy puff. Toy-like, close, clean. No music, no voices.", "seconds": 0.5}
+]

@@ -13,6 +13,7 @@ import { art } from '../art'
 import { L } from '../lines'
 import { Pip } from '../puppets/Pip'
 import { BeachScene } from './postcard/Scene'
+import { bsfx } from './postcard/sfx'
 import type { ActivityProps } from '../Place'
 
 const ENOUGH = 5 // fills before the send button shows up
@@ -22,6 +23,8 @@ export function Postcard({ onDone, setProgress }: ActivityProps) {
   const { start, enter } = useSections(SECTIONS)
   const [phase, setPhase] = useState<'story' | 'color' | 'send'>(start ?? 'story')
   useEffect(() => enter(phase), [phase, enter])
+  // Small waves and far gulls, from the story to the postcard flying off.
+  useEffect(() => bsfx.bed(), [])
   const [fills, setFills] = useState(0)
   const [flying, setFlying] = useState(false)
   const alive = useAlive()
