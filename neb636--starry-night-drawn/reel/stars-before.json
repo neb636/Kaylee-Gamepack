@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "stars-before",
+  "title": "Stars before",
+  "video": "stars-before.mp4",
+  "gif": "stars-before.gif",
+  "seconds": 21,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Australia stars sky",
+      "where": "#/world/australia/stars/sky",
+      "seconds": 6,
+      "fps": 56.1,
+      "status": "ok"
+    },
+    {
+      "name": "Australia stars flag",
+      "where": "#/world/australia/stars/flag",
+      "seconds": 7,
+      "fps": 65.2,
+      "status": "ok"
+    },
+    {
+      "name": "Australia stars quiz",
+      "where": "#/world/australia/stars/quiz",
+      "seconds": 3,
+      "fps": 100.6,
+      "status": "ok"
+    }
+  ]
+}
