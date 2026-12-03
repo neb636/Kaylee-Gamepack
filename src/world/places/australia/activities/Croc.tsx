@@ -5,6 +5,9 @@
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Buddy, burst, DragArea, Draggable, DropZone, pick, say, sounds, SparklePuppet, useAlive, wait, type PuppetHandle, useTimers } from '../../../../sdk'
+import { bed, clip } from '../../../kit/clips'
+import billabongAudio from './croc/sfx/billabong.mp3'
+import hatchlingAudio from './croc/sfx/pip.mp3'
 import { sfx } from '../../../kit/sfx'
 import { Stage } from '../../../kit/Stage'
 import { StoryBeat } from '../../../kit/StoryBeat'
@@ -18,6 +21,7 @@ import { Chompy } from '../puppets/Chompy'
 /** How many babies hatch; the party's Chompy carries them all. */
 export const EGGS = 3
 const SNAPS = 3
+const hatchlingCall = clip(hatchlingAudio, sfx.chirp)
 
 const landscapeQuery = typeof matchMedia === 'undefined' ? undefined : matchMedia('(orientation: landscape)')
 /** True in landscape: the nest sits beside Chompy instead of under her. */
@@ -48,6 +52,7 @@ export function Croc({ onDone, setProgress }: ActivityProps) {
   const babies = useRef<Record<number, PuppetHandle | null>>({})
   const alive = useAlive()
   const landscape = useLandscape()
+  useEffect(() => bed(billabongAudio, 0.22), [])
 
   useEffect(() => {
     if (start !== 'swim') return
@@ -80,7 +85,7 @@ export function Croc({ onDone, setProgress }: ActivityProps) {
     sounds.note(next.length * 2)
     burst()
     timers.later(() => {
-      sfx.chirp()
+      hatchlingCall()
       void babies.current[i]?.play('jump')
     }, 250)
     void chompy.current?.play('cheer')
@@ -164,7 +169,7 @@ export function Croc({ onDone, setProgress }: ActivityProps) {
       <DragArea style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: landscape ? 'row-reverse' : 'column', alignItems: 'center', justifyContent: landscape ? 'space-evenly' : 'flex-end', gap: landscape ? 0 : '6vh', paddingBottom: landscape ? 0 : '4vh' }}>
         {/* Chompy: on the bank, then in the water. */}
         <motion.div
-          animate={inWater ? { x: landscape ? '4vw' : '3vw', y: landscape ? '-12vh' : '-15vh', scale: landscape ? 1.05 : narrow ? 1 : 1.15 } : { x: 0, y: 0, scale: 1 }}
+          animate={inWater ? { x: landscape ? '-2vw' : 0, y: landscape ? '-12vh' : '-15vh', scale: landscape ? 1.05 : narrow ? 1 : 1.15 } : { x: 0, y: 0, scale: 1 }}
           transition={{ duration: 1.6, ease: 'easeInOut' }}
           style={{ position: 'relative', height: chompyH, flexShrink: 1, minHeight: 0 }}
         >
@@ -180,7 +185,7 @@ export function Croc({ onDone, setProgress }: ActivityProps) {
             Sparkle stands beside it (not on top of it). */}
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'min(10px, 2vw)', flexShrink: 0, zIndex: 2, pointerEvents: inWater ? 'none' : undefined }}>
           {!landscape && <div style={{ pointerEvents: 'none' }}>{sparklePuppet}</div>}
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 'min(18px, 3vw)', padding: '0 min(30px, 4vw) min(26px, 3vh)' }}>
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: landscape ? 'min(18px, 3vw)' : 'min(12px, 1vw)', padding: '0 min(24px, 2vw) min(26px, 3vh)' }}>
             <Nest />
             {Array.from({ length: EGGS }, (_, i) => {
               const isHatched = hatched.includes(i)
@@ -232,9 +237,13 @@ export function Croc({ onDone, setProgress }: ActivityProps) {
 function Nest() {
   return (
     <svg viewBox="0 0 400 130" preserveAspectRatio="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, width: '100%', height: '58%', overflow: 'visible', pointerEvents: 'none' }}>
-      <path d="M4 124 C4 60 60 20 200 20 C340 20 396 60 396 124 Z" fill="#F4CFA0" stroke="#3A2A33" strokeWidth="5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-      <path d="M40 60 C90 36 150 30 200 30 C250 30 310 36 360 60" fill="none" stroke="#FFE3BD" strokeWidth="10" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-      <path d="M50 96 L96 84 M140 70 L184 80 M232 76 L276 66 M312 88 L352 102 M110 112 L150 104 M250 110 L290 116" stroke="#C99B6A" strokeWidth="6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <ellipse cx="200" cy="94" rx="195" ry="32" fill="#C99C74" opacity=".42" />
+      <path d="M5 92C8 59 84 29 186 27c112-3 198 25 208 63-9 21-80 31-184 33C110 125 28 115 5 92Z" fill="#CD9867" />
+      <path d="M5 89c16-34 88-56 181-59 99-3 179 15 205 54-22 20-91 29-185 32C111 118 35 106 5 89Z" fill="#EDC391" />
+      <g fill="none" strokeLinecap="round" strokeWidth="4">
+        <path d="M26 85q26-19 59-25m-44 35 24-10m245 8q30-3 56-14m-128 26 30-3" stroke="#CD996A" />
+        <path d="M87 97q21 7 50 7m30 8 21-1m101-52 22 4" stroke="#FFE2B0" />
+      </g>
     </svg>
   )
 }
@@ -246,9 +255,9 @@ const pool = (lift: number) =>
 /** Water in front of Chompy's legs while she swims, with rings rippling out. */
 function Water() {
   return (
-    <div aria-hidden style={{ position: 'absolute', left: '-10%', right: '-10%', bottom: '-8%', height: '40%', pointerEvents: 'none' }}>
+    <div aria-hidden style={{ position: 'absolute', left: '-10%', right: '-10%', bottom: '-8%', height: '40%', pointerEvents: 'none', maskImage: 'linear-gradient(black 35%, transparent 95%)' }}>
       <svg viewBox="0 0 400 100" preserveAspectRatio="none" style={{ width: '100%', height: '100%', display: 'block', overflow: 'visible' }}>
-        <motion.path d={pool(0)} initial={{ d: pool(0) }} animate={{ d: [pool(0), pool(8), pool(0)] }} transition={{ repeat: Infinity, duration: 2.4, ease: 'easeInOut' }} fill="#7ED9C8" opacity="0.94" />
+        <motion.path d={pool(0)} initial={{ d: pool(0) }} animate={{ d: [pool(0), pool(8), pool(0)] }} transition={{ repeat: Infinity, duration: 2.4, ease: 'easeInOut' }} fill="#80CEBD" opacity="0.92" />
         <path d="M60 58 Q90 52 120 58 M250 70 Q285 64 320 70" stroke="#fff" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.75" vectorEffect="non-scaling-stroke" />
       </svg>
       {[0, 1.2].map((d) => (
