@@ -2,26 +2,29 @@
 // Pip and Mama are live puppets: Pip fans herself in the heat, shakes her head at mittens, crouches before every hop,
 // lands with a puff of dust and leaves footprints to count; Mama hops in and Pip jumps into her pouch.
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { burst, DragArea, Draggable, DropZone, pick, say, sounds, useAlive, wait, type Line, type PuppetHandle, useTimers } from '../../../../sdk'
 import { sfx } from '../../../kit/sfx'
 import { Stage, WIGGLE } from '../../../kit/Stage'
 import { StoryBeat } from '../../../kit/StoryBeat'
 import { useSections } from '../../../kit/sections'
 import SECTIONS from './Outback.sections'
-import { art } from '../art'
 import { L } from '../lines'
 import type { ActivityProps } from '../Place'
 import { Mama, MAMA_POUCH } from '../puppets/Mama'
 import { Pip } from '../puppets/Pip'
+import { TRAY } from '../puppets/PipWear'
+import { Footprints } from './outback/critters'
+import { OutbackScene } from './outback/Scene'
+import { osfx } from './outback/sfx'
 
-type Item = { id: 'hat' | 'glasses' | 'water' | 'mittens' | 'scarf'; good: boolean; img?: string; emoji?: string; line?: Line }
+type Item = { id: keyof typeof TRAY; good: boolean; line?: Line }
 const ITEMS: Item[] = [
-  { id: 'hat', good: true, img: art.sunHat, line: L.outback.hat },
-  { id: 'mittens', good: false, emoji: '🧤' },
-  { id: 'glasses', good: true, emoji: '🕶️', line: L.outback.glasses },
-  { id: 'scarf', good: false, emoji: '🧣' },
-  { id: 'water', good: true, img: art.water, line: L.outback.water },
+  { id: 'hat', good: true, line: L.outback.hat },
+  { id: 'mittens', good: false },
+  { id: 'glasses', good: true, line: L.outback.glasses },
+  { id: 'scarf', good: false },
+  { id: 'water', good: true, line: L.outback.water },
 ]
 
 export function Outback({ onDone, setProgress }: ActivityProps) {
@@ -29,26 +32,11 @@ export function Outback({ onDone, setProgress }: ActivityProps) {
   const [phase, setPhase] = useState<'story' | 'pack' | 'hop'>(start === 'water' || start === 'mama' ? 'hop' : start ?? 'story')
   useEffect(() => { if (phase !== 'hop') enter(phase) }, [phase, enter])
   useEffect(() => { if (phase !== 'hop') setProgress(0, 3) }, [phase, setProgress])
-  if (phase === 'story') return <StoryBeat lines={[L.outback.story]} friend={<Pip height="100%" />} bg={art.bgOutback} onDone={() => setPhase('pack')} />
+  // A dry breeze and cicadas, from the story to the pouch.
+  useEffect(() => osfx.bed(), [])
+  if (phase === 'story') return <StoryBeat lines={[L.outback.story]} friend={<Pip height="100%" />} scene={<OutbackScene still />} onDone={() => setPhase('pack')} />
   if (phase === 'pack') return <Pack onDone={() => setPhase('hop')} />
   return <Hop start={start === 'mama' ? 1 : 0} onSection={enter} onDone={onDone} setProgress={setProgress} />
-}
-
-/** Drifting clouds and a lizard scurrying by: the outback never stands still. */
-function OutbackLife() {
-  return (
-    <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
-      {[
-        { top: '6%', dur: 70, delay: -20, scale: 1 },
-        { top: '15%', dur: 95, delay: -60, scale: 0.7 },
-      ].map((c, i) => (
-        <motion.div key={i} initial={{ x: '-30vw' }} animate={{ x: '110vw' }} transition={{ repeat: Infinity, duration: c.dur, delay: c.delay, ease: 'linear' }} style={{ position: 'absolute', top: c.top, left: 0, width: `${22 * c.scale}vmin`, height: `${9 * c.scale}vmin`, borderRadius: 999, background: 'rgba(255,255,255,0.75)', boxShadow: `${6 * c.scale}vmin ${-2 * c.scale}vmin 0 ${1 * c.scale}vmin rgba(255,255,255,0.75)` }} />
-      ))}
-      <motion.div initial={{ x: '-12vw' }} animate={{ x: ['-12vw', '-12vw', '112vw'] }} transition={{ repeat: Infinity, duration: 16, times: [0, 0.7, 1], ease: 'easeIn' }} style={{ position: 'absolute', bottom: '3%', fontSize: 'min(44px, 6vmin)', scale: '-1 1' }}>
-        🦎
-      </motion.div>
-    </div>
-  )
 }
 
 function Pack({ onDone }: { onDone: () => void }) {
@@ -98,13 +86,13 @@ function Pack({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <Stage bg={art.bgOutback} prompt={L.outback.pack}>
-      <OutbackLife />
+    <Stage scene={<OutbackScene />} prompt={L.outback.pack}>
       <DragArea style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-evenly', gap: 8 }}>
         <DropZone id="pip" style={{ flex: 1, minHeight: 0, width: '100%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingTop: '6%' }}>
           <Pip
             ref={pip}
             height="min(100%, 62vw)"
+            style={{ pointerEvents: 'auto' }}
             wearing={{ hat: worn.includes('hat'), glasses: worn.includes('glasses'), water: worn.includes('water') }}
             onTap={() => {
               if (busy.current) return
@@ -113,7 +101,7 @@ function Pack({ onDone }: { onDone: () => void }) {
             }}
           />
         </DropZone>
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'min(14px, 2vw)', background: 'rgba(255,255,255,0.55)', borderRadius: 32, padding: 10, flexShrink: 0 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'min(14px, 2vw)', background: 'rgba(255,255,255,0.6)', borderRadius: 32, padding: 10, flexShrink: 0, pointerEvents: 'auto' }}>
           {ITEMS.filter((i) => !worn.includes(i.id)).map((item) => (
             <motion.div key={item.id} animate={wiggle === item.id ? WIGGLE : {}}>
               <Draggable onDrop={(zone) => (zone === 'pip' ? void give(item) : false)} onTap={() => void give(item)}>
@@ -121,9 +109,9 @@ function Pack({ onDone }: { onDone: () => void }) {
                   role="button"
                   aria-label={item.id}
                   className={helped && item.good ? 'world-glow' : undefined}
-                  style={{ position: 'relative', width: 'calc(var(--target) * 1.15)', height: 'calc(var(--target) * 1.15)', borderRadius: 28, background: '#fff', display: 'grid', placeItems: 'center', boxShadow: 'var(--shadow)', fontSize: 'calc(var(--target) * 0.7)' }}
+                  style={{ position: 'relative', width: 'calc(var(--target) * 1.15)', height: 'calc(var(--target) * 1.15)', borderRadius: 28, background: '#fff', display: 'grid', placeItems: 'center', boxShadow: 'var(--shadow)' }}
                 >
-                  {item.img ? <img src={item.img} alt="" draggable={false} style={{ position: 'absolute', inset: '9%', width: '82%', height: '82%', objectFit: 'contain' }} /> : item.emoji}
+                  <TrayPicture id={item.id} />
                 </div>
               </Draggable>
             </motion.div>
@@ -131,6 +119,14 @@ function Pack({ onDone }: { onDone: () => void }) {
         </div>
       </DragArea>
     </Stage>
+  )
+}
+
+function TrayPicture({ id }: { id: Item['id'] }): ReactNode {
+  return (
+    <svg viewBox={TRAY[id].box} aria-hidden style={{ position: 'absolute', inset: '8%', width: '84%', height: '84%', overflow: 'visible' }}>
+      {TRAY[id].art}
+    </svg>
   )
 }
 
@@ -176,7 +172,7 @@ function Hop({ onDone, setProgress, start, onSection }: ActivityProps & { start:
   }, [last, alive])
 
   const land = (at: number) => {
-    sfx.thump()
+    osfx.thump()
     const id = Date.now()
     setPuffs((p) => [...p, { id, x: at }])
     setPrints((p) => [...p, at])
@@ -206,7 +202,7 @@ function Hop({ onDone, setProgress, start, onSection }: ActivityProps & { start:
     burst(nx / 100, 0.65)
     if (!last) {
       setSplash((s) => s + 1)
-      sfx.splash()
+      osfx.splash()
       void pip.current?.play('cheer')
       await say(L.outback.splash)
       if (!alive()) return
@@ -238,14 +234,13 @@ function Hop({ onDone, setProgress, start, onSection }: ActivityProps & { start:
   const pipH = 'min(50cqh, 42cqw)'
   const mamaH = 'min(72cqh, 54cqw)'
   return (
-    <Stage bg={art.bgOutback} prompt={prompt}>
-      <OutbackLife />
-      <button aria-label="Hop" onClick={() => void hop()} style={{ position: 'absolute', inset: 0, width: '100%', containerType: 'size' }}>
+    <Stage scene={<OutbackScene still />} prompt={prompt}>
+      <button aria-label="Hop" onClick={() => void hop()} style={{ position: 'absolute', inset: 0, width: '100%', containerType: 'size', pointerEvents: 'auto' }}>
         {/* The count, big and pink */}
-        <div style={{ position: 'absolute', top: '2%', left: 0, right: 0, textAlign: 'center', fontSize: 'min(110px, 18cqh)', fontWeight: 700, color: 'var(--hotpink)', textShadow: '0 5px 0 #fff', pointerEvents: 'none' }}>
+        <div style={{ position: 'absolute', top: '1%', left: 0, right: 0, display: 'grid', placeItems: 'center', fontSize: 'min(96px, 16cqh)', fontWeight: 700, lineHeight: 1, color: 'var(--hotpink)', pointerEvents: 'none' }}>
           <AnimatePresence mode="popLayout">
             {hops > 0 && (
-              <motion.span key={`${leg}-${hops}`} initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0, opacity: 0 }} transition={{ type: 'spring', bounce: 0.6 }} style={{ display: 'inline-block' }}>
+              <motion.span key={`${leg}-${hops}`} initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0, opacity: 0 }} transition={{ type: 'spring', bounce: 0.6 }} style={{ display: 'grid', placeItems: 'center', width: '1.5em', height: '1.5em', borderRadius: '50%', background: 'rgba(255,255,255,0.94)', boxShadow: 'var(--shadow)' }}>
                 {hops}
               </motion.span>
             )}
@@ -267,8 +262,8 @@ function Hop({ onDone, setProgress, start, onSection }: ActivityProps & { start:
         </AnimatePresence>
         {/* Footprints: one pair per hop, so she can count them */}
         {prints.map((px, i) => (
-          <motion.div key={i} initial={{ scale: 0 }} animate={{ scale: 1 }} style={{ position: 'absolute', left: `${px}%`, bottom: '2.5%', translate: '-50% 0', fontSize: 'min(22px, 4cqh)', opacity: 0.55, letterSpacing: 4, pointerEvents: 'none' }}>
-            🐾
+          <motion.div key={i} initial={{ scale: 0 }} animate={{ scale: 1 }} style={{ position: 'absolute', left: `${px}%`, bottom: '1.5%', translate: '-50% 0', width: 'min(64px, 11cqh)', pointerEvents: 'none' }}>
+            <Footprints />
           </motion.div>
         ))}
         {/* Dust puffs on landing */}
@@ -280,7 +275,7 @@ function Hop({ onDone, setProgress, start, onSection }: ActivityProps & { start:
                 initial={{ x: 0, scale: 0.4, opacity: 0.9 }}
                 animate={{ x: dir * 50, y: -18, scale: 1.4, opacity: 0 }}
                 transition={{ duration: 0.65, ease: 'easeOut' }}
-                style={{ position: 'absolute', left: `${p.x}%`, bottom: '3%', width: 'min(60px, 9cqh)', aspectRatio: '1.6', translate: '-50% 0', borderRadius: '50%', background: '#F4C7A1', pointerEvents: 'none' }}
+                style={{ position: 'absolute', left: `${p.x}%`, bottom: '3%', width: 'min(60px, 9cqh)', aspectRatio: '1.6', translate: '-50% 0', borderRadius: '50%', background: '#F8CDAB', pointerEvents: 'none' }}
               />
             )),
           )}
