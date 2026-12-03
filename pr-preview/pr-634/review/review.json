@@ -1,0 +1,12 @@
+{
+  "title": "The globe: clay land, plain sea",
+  "checkIn": "fix",
+  "kaylee": "The continents look like soft clay pieces on a smooth blue sea: no more white dashes on the water.",
+  "questions": [],
+  "reels": [{ "name": "globe-after", "moments": ["globe-spin"] }],
+  "pictures": [
+    { "title": "iPad", "before": "pics/globe-before.png", "after": "pics/globe-after.png", "caption": "Dashes gone; land is a step richer, raised on a thicker lip with a soft shadow on the sea and rounded edges" },
+    { "title": "iPhone", "before": "pics/globe-phone-before.png", "after": "pics/globe-phone-after.png", "caption": "Same look on the small screen" }
+  ],
+  "links": [{ "label": "Spin it", "hash": "#/world?view=map" }]
+}
