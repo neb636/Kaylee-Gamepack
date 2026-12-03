@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
   <defs>
-    <linearGradient id="sky" x2=".15" y2="1"><stop stop-color="#96d5df"/><stop offset="1" stop-color="#fff0c6"/></linearGradient>
+    <linearGradient id="sky" x2=".15" y2="1"><stop stop-color="#79c5f3"/><stop offset=".62" stop-color="#b9e2f6"/><stop offset="1" stop-color="#f9d9c4"/></linearGradient>
     <linearGradient id="water" x2=".2" y2="1"><stop stop-color="#9ce1ce"/><stop offset="1" stop-color="#50b7bb"/></linearGradient>
     <linearGradient id="sand" x2=".4" y2="1"><stop stop-color="#ffe5ab"/><stop offset="1" stop-color="#e5af80"/></linearGradient>
     <g id="paperbark">
@@ -22,9 +22,9 @@
   </defs>
   <path fill="url(#sky)" d="M0 0h1200v335H0z"/>
   <circle cx="816" cy="152" r="62" fill="#fff1c6" opacity=".45"/><circle cx="816" cy="152" r="43" fill="#fff4cd"/>
-  <path fill="#fff6dc" d="M234 147q10-14 29-11 13-22 40-9 9-5 21 7 18-1 26 10-56 7-116 3Zm602-48q14-12 32-8 21-19 40 1 20-1 29 9-49 4-101-2Z"/>
-  <path fill="#a6b9b4" d="M0 236q105-36 174-20l100-29 78 3 33-16 122-2 40 41 82 10 91-17 73 4 62-29 98-4 54 38q90-8 193 6v101H0Z"/>
-  <path fill="#839f98" d="m342 201 51-20 109-4 16 23-73-3-20 8zm440 19 78-32 94-6 23 19-107-2-39 18Z"/>
+  <path fill="#ffffff" d="M234 147q10-14 29-11 13-22 40-9 9-5 21 7 18-1 26 10-56 7-116 3Zm602-48q14-12 32-8 21-19 40 1 20-1 29 9-49 4-101-2Z"/>
+  <path fill="#e8946a" d="M0 236q105-36 174-20l100-29 78 3 33-16 122-2 40 41 82 10 91-17 73 4 62-29 98-4 54 38q90-8 193 6v101H0Z"/>
+  <path fill="#c96d62" d="m342 201 51-20 109-4 16 23-73-3-20 8zm440 19 78-32 94-6 23 19-107-2-39 18Z"/>
   <path fill="#78ae97" d="M0 252q61-33 121-12 53-37 114-10 58-24 111 4 75-20 134 6 94-23 160 3 132-43 221-6 64-35 139-7 106-32 200-2v80H0Z"/>
   <path fill="#bda478" d="M0 249q237-11 438 7t397-6 365-17v66H0Z"/>
   <g><use href="#paperbark" transform="translate(118 265) scale(.74)"/><use href="#paperbark" transform="translate(203 257) scale(.44)"/><use href="#paperbark" transform="translate(417 261) scale(.35)"/><use href="#paperbark" transform="translate(972 249) scale(.62)"/><use href="#paperbark" transform="translate(1066 250) scale(.77)"/></g>
