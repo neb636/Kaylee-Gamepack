@@ -140,6 +140,16 @@ generated concept picture (`docs/3d-characters.md`).
   it is emoji. Koko keeps her own face (the user turned down white ear fluff and a pale muzzle, 2026-12-02); her sticker
   `assets/sticker-koko.svg` is a still of the puppet. The forest has no generated picture left: keep it that way.
   Australia's remaining levels, its map, coloring pages and puzzles still use generated pictures.
+- **Australia's Great Barrier Reef is drawn by hand too** (user feedback, 2026-12-02: do the reef like Italy's levels
+  and remove the cheesy generated pictures). The sea, the sand and the two reefs with their corals are drawn in code
+  in the shelf's look with no outlines (`activities/reef/Scene.tsx`), for the box they are in, from the same numbers
+  the game places its friends with (`activities/reef/layout.ts`): the anemone is always under the clownfish and the
+  cave always round the octopus. Everyone who lives there is a puppet in Australia's dark ink line, like Koko and Pip
+  (`puppets/reef.tsx`: the clownfish, the starfish, the octopus, the crab, the puffer fish, the seashell). The
+  bubbles and the "found" tick are drawn, not emoji. Shelly the sea turtle is the one generated picture left there
+  (`assets/sea-turtle.webp`, also her sticker and her party guest): a puppet of her was tried and the user preferred
+  the picture (2026-12-02), so ask before redrawing her. Australia's map, its puzzles and its coloring pages still use
+  generated pictures, and so do the levels not named here.
 
 ## Every 2D scene
 

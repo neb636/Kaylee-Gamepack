@@ -1,0 +1,10 @@
+[
+ { "id": "bed", "label": "the reef: under the water", "prompt": "Calm underwater ambience on a sunny shallow coral reef, soft muffled water, slow gentle bubbles drifting up, a faint far-off reef crackle. Warm, low and peaceful. Seamless loop, no music, no voices.", "seconds": 15, "loop": true },
+ { "id": "bubbles", "label": "bubbles where she pokes the water", "prompt": "Three soft round bubbles blooping up underwater, gentle and low. Close, warm, no music, no voices.", "seconds": 0.8 },
+ { "id": "swish", "label": "the turtle or the clownfish says hello", "prompt": "One quick soft swish of a fin through water, a gentle low whoosh with a few tiny bubbles. Warm, close, no music, no voices.", "seconds": 0.7 },
+ { "id": "puff", "label": "the puffer fish puffs up", "prompt": "A small balloon quickly puffing up underwater with a soft low rubbery whoosh, then letting the air out in a little stream of bubbles. Cute and gentle, no music, no voices.", "seconds": 1.4 },
+ { "id": "snap", "label": "the crab snaps its claws", "prompt": "Two quick little crab claw clicks, snip snip, soft and woody like castanets. Close, warm, no music, no voices.", "seconds": 0.6 },
+ { "id": "clam", "label": "the shell opens on its pearl", "prompt": "A clam shell opening underwater with a soft low creak and a few bubbles. Gentle, warm, no music, no voices.", "seconds": 1 },
+ { "id": "squish", "label": "the octopus waves her arms", "prompt": "A soft wet squishy wobble underwater, rubbery and playful, like jelly wiggling. Close, warm and low, no music, no voices.", "seconds": 0.8 },
+ { "id": "shuffle", "label": "the starfish wiggles on the sand", "prompt": "A soft sandy shuffle underwater, a little scrunch of wet sand, playful and gentle. Close, warm, no music, no voices.", "seconds": 0.7 }
+]
