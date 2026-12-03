@@ -16,12 +16,17 @@ export interface ChompyProps {
   babies?: number
 }
 
-const INK = '#2F2A2E'
-const SKIN = '#8FD6A8'
-const SKIN_DARK = '#6CBF8C'
-const BELLY = '#FBEA9A'
-const PINK = '#FF8FB8'
-const BOW = '#FF4F9A'
+// The same leaf green, cream and ink as her hatchlings (assets/baby-croc.svg), so they read as one family.
+const INK = '#35532F'
+const SKIN = '#97C76D'
+const SKIN_LIGHT = '#C3E59A'
+const SKIN_SHADE = '#7BAE56'
+const SKIN_DARK = '#5B9447'
+const BELLY = '#F7ECC0'
+const BELLY_SHADE = '#EBD9A0'
+const PLATE = '#DCC98F'
+const PINK = '#FF9DA6'
+const BOW = '#E97C96'
 const THROAT = '#8E2A55'
 const MOUTH = '#D9507F'
 const TONGUE = '#FF8DB1'
@@ -37,23 +42,23 @@ const JAW_LEN = 186
 
 const BODY = 'M156 276 C150 208 236 186 318 186 C398 186 450 214 454 266 C458 322 404 348 316 350 C230 352 160 340 156 276Z'
 const BELLY_PATH = 'M176 300 C222 330 300 340 362 336 C404 332 436 318 452 290 C448 334 402 350 316 350 C236 352 184 338 176 300Z'
-// A big round dome of a head with the long snout reaching forward and rising into a round nose bump, all one outline.
-const HEAD = 'M398 228 C388 160 428 112 484 112 C540 112 568 150 572 196 C590 199 606 202 620 204 C624 186 642 176 660 176 C684 176 698 194 696 216 C694 242 680 258 656 258 L482 262 C434 266 404 258 398 228Z'
+// A big round dome of a head with a bump over each eye, and the long snout reaching forward and rising into a round
+// nose bump, all one outline.
+const HEAD = 'M396 226 C392 176 414 132 452 126 C460 100 506 96 520 116 C530 98 566 102 574 130 C578 148 579 166 580 180 C596 197 620 201 647 191 Q660 169 676 184 C695 180 705 198 700 216 Q699 247 662 256 C618 265 536 254 482 262 Q413 272 396 226Z'
 // Lower jaw, drawn around its hinge (0,0) closed: tucked under the snout, with a pale chin and throat.
 const JAW = 'M-26 -2 C-24 26 10 42 60 42 C110 42 158 30 186 10 C196 2 192 -8 180 -8 L-10 -8 C-22 -8 -26 -6 -26 -2Z'
 const CHIN = 'M-22 12 C-6 34 30 42 60 42 C110 42 158 30 186 10 C176 26 140 18 100 20 C50 22 6 22 -22 12Z'
 // Teeth: small rounded cream bumps. Upper ones hang from the upper jaw line, lower ones sit on the jaw.
 const UPPER_TEETH = [510, 556, 602, 642]
 const LOWER_TEETH = [40, 84, 128, 166]
-// Dark green spots on her back.
-const SPOTS: [number, number, number, number][] = [
-  [228, 232, 16, 11],
-  [270, 210, 13, 9],
-  [312, 236, 18, 12],
-  [356, 212, 14, 10],
-  [250, 270, 12, 8],
-  [398, 240, 12, 9],
-  [336, 280, 11, 8],
+// Dark green speckles on her back, in little clusters: x, y, radius.
+const SPOTS: [number, number, number][] = [
+  [232, 228, 8], [248, 215, 5], [219, 245, 4.5],
+  [300, 214, 9], [319, 226, 6], [287, 231, 4.5],
+  [366, 220, 8], [384, 235, 5], [352, 237, 4.5],
+  [262, 268, 6], [277, 281, 4],
+  [338, 272, 6], [353, 284, 4],
+  [412, 262, 5],
 ]
 
 /** The tail as one tapered shape curling up behind her, bent a little more by `a` (base) and `b` (tip), in degrees. */
@@ -97,6 +102,7 @@ type Part =
   | 'tailSpots'
   | 'tailBumps'
   | 'head'
+  | 'passengers'
   | 'jaw'
   | 'mouth'
   | 'legFL'
@@ -122,7 +128,7 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
   const { svg, part } = usePuppet<Part>(ref, {
     voice: 'chompy',
     actions: { snap: 1.0, gulp: 1.0, swim: 2.2, cheer: 1.1, dance: 1.8, wiggle: 0.7, nod: 0.7 },
-    eyes: [510, 170],
+    eyes: [520, 160],
     reach: [630, 262],
     frame: (f, p) => {
       const { t, dt, look } = f
@@ -140,7 +146,7 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
       let headRot = Math.sin(t * 1.1) * 1.5 + look.y * 2
       let tailTarget = Math.sin(t * 1.3) * 10
       let tipTarget = Math.sin(t * 1.3 - 0.8) * 16
-      let jaw = f.mouth * 16 + (props.current.inMouth > 0 ? 10 : 0)
+      let jaw = f.mouth * 16 + (props.current.inMouth > 0 ? 15 : 0)
       let legSwing = 0
       let paddle = 0
       let eye: 'open' | 'happy' = 'open'
@@ -243,6 +249,7 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
       setT(p.root, `translate(${rootX} ${rootY}) rotate(${rootRot} 310 380) translate(310 380) scale(${sx} ${sy}) translate(-310 -380)`)
       setT(p.head, `rotate(${headRot} ${NECK[0]} ${NECK[1]})`)
       setT(p.jaw, `translate(${HINGE[0]} ${HINGE[1]}) rotate(${j})`)
+      setT(p.passengers, `translate(${HINGE[0]} ${HINGE[1]}) rotate(${j})`)
       // The inside of the mouth: from the hinge along the upper jaw to the tip, back along the open lower jaw.
       const a = (j * Math.PI) / 180
       const lx = HINGE[0] + Math.cos(a) * JAW_LEN
@@ -259,7 +266,7 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
       setT(p.legBL, `rotate(${legSwing - paddle} 226 300)`)
       setT(p.legFR, `rotate(${-legSwing * 0.8 - paddle} 436 296)`)
       setT(p.legBR, `rotate(${-legSwing * 0.8 + paddle} 258 296)`)
-      setT(p.blush, `translate(478 222) scale(${blush})`)
+      setT(p.blush, `translate(462 232) scale(${blush})`)
       ink.sync(p)
       setT(p.bow, `rotate(${bow} 452 118)`)
 
@@ -275,12 +282,12 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
         show(p[`eye${side}Happy`], eye === 'happy')
         setT(p[`eye${side}Pupil`], `translate(${look.x * 3} ${look.y * 3})`)
         const closure = 1 - f.blink
-        setA(p[`eye${side}Lid`], 'height', 44 * clamp(closure))
+        setA(p[`eye${side}Lid`], 'height', 54 * clamp(closure))
       }
     },
   })
 
-  // Big eyes like the art: a white eye with a dark iris looking forward, two shines, and lashes.
+  // The eye masks keep the blink inside each oval as the pupils track the pointer.
   const eye = (side: 'N' | 'F', x: number, y: number, s: number) => (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <clipPath id={`${id}-eye${side}`}>
@@ -288,15 +295,17 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
       </clipPath>
       <g ref={part(`eye${side}Open`)}>
         <ellipse rx="22" ry="25" fill="#fff" stroke={INK} strokeWidth="4.5" />
+        {/* A big dark eye with a green rim and two glints. */}
         <g ref={part(`eye${side}Pupil`)}>
-          <ellipse cx="3" cy="2" rx="16" ry="19" fill={INK} />
-          <circle cx="-2" cy="-6" r="6" fill="#fff" />
-          <circle cx="8" cy="8" r="2.6" fill="#fff" />
+          <ellipse cx="2.5" cy="1.5" rx="17.5" ry="20.5" fill={`url(#${id}-iris)`} />
+          <circle cx="-4.5" cy="-7" r="6.6" fill="#fff" />
+          <circle cx="9.5" cy="11" r="2.9" fill="#fff" />
         </g>
         <rect ref={part(`eye${side}Lid`)} x="-26" y="-27" width="52" height="0" fill={SKIN} clipPath={`url(#${id}-eye${side})`} />
-        {side === 'N' && <path d="M-16 -18 L-24 -26 M-20 -8 L-30 -12" stroke={INK} strokeWidth="3.6" strokeLinecap="round" />}
       </g>
       <path ref={part(`eye${side}Happy`)} d="M-16 4 Q0 -16 16 4" fill="none" stroke={INK} strokeWidth="5.5" strokeLinecap="round" style={{ display: 'none' }} />
+      {/* A soft green lid over the eye bump. */}
+      <path d="M-23 -22 Q-2 -42 23 -23" fill="none" stroke={SKIN_DARK} strokeWidth="5" strokeLinecap="round" />
     </g>
   )
 
@@ -307,11 +316,11 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
     `M${x - 34} ${y - 14} C${x - 40} ${y + 20} ${x - 32} ${y + 48} ${x - 30} ${y + 62} C${x - 32} ${y + 74} ${x - 24} ${y + 80} ${x - 10} ${y + 80} L${x + 40} ${y + 80} C${x + 58} ${y + 80} ${x + 60} ${y + 60} ${x + 42} ${y + 56} C${x + 32} ${y + 54} ${x + 26} ${y + 46} ${x + 28} ${y + 34} C${x + 34} ${y + 8} ${x + 30} ${y - 18} ${x + 8} ${y - 26} C${x - 12} ${y - 32} ${x - 30} ${y - 28} ${x - 34} ${y - 14}Z`
   const claws = (x: number, y: number) =>
     [x + 6, x + 22, x + 38].map((tx) => (
-      <path key={tx} d={`M${tx - 7} ${y + 80} C${tx - 8} ${y + 70} ${tx + 6} ${y + 68} ${tx + 8} ${y + 78} C${tx + 8} ${y + 84} ${tx - 6} ${y + 86} ${tx - 7} ${y + 80}Z`} fill={TOOTH} stroke={INK} strokeWidth="3.2" />
+      <path key={tx} d={`M${tx - 7} ${y + 80} C${tx - 8} ${y + 70} ${tx + 6} ${y + 68} ${tx + 8} ${y + 78} C${tx + 8} ${y + 84} ${tx - 6} ${y + 86} ${tx - 7} ${y + 80}Z`} fill={BELLY} stroke={INK} strokeWidth="3.2" />
     ))
   const farLeg = (name: Part, x: number, y: number) => (
     <g ref={part(name)}>
-      <path d={legPath(x, y)} fill={SKIN_DARK} stroke={INK} strokeWidth={W} />
+      <path d={legPath(x, y)} fill={SKIN_SHADE} stroke={INK} strokeWidth={W} />
       {claws(x, y)}
     </g>
   )
@@ -319,8 +328,9 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
     <g ref={part(name)}>
       <path d={legPath(x, y)} fill={SKIN} />
       <path d={`M${x - 33} ${y + 26} C${x - 36} ${y + 2} ${x - 26} ${y - 22} ${x - 2} ${y - 25} C${x + 20} ${y - 26} ${x + 32} ${y - 6} ${x + 30} ${y + 22}`} fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" />
-      <ellipse cx={x - 6} cy={y + 16} rx="11" ry="8" fill={SKIN_DARK} />
-      <ellipse cx={x + 12} cy={y + 38} rx="7" ry="5" fill={SKIN_DARK} />
+      <circle cx={x - 8} cy={y + 12} r="8" fill={SKIN_DARK} />
+      <circle cx={x + 10} cy={y + 24} r="5" fill={SKIN_DARK} />
+      <circle cx={x - 4} cy={y + 34} r="4.5" fill={SKIN_DARK} />
       {claws(x, y)}
     </g>
   )
@@ -329,25 +339,11 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
     ['legFL', 404, 300],
   ]
 
-  // A tiny hatchling head peeking out between her teeth.
-  const peek = (x: number, i: number) => (
-    <g key={i} transform={`translate(${x} ${HINGE[1] + 8}) rotate(${(i - 1) * 8}) scale(1.3)`}>
-      <path d="M-24 10 C-26 -14 -14 -24 0 -24 C14 -24 26 -14 24 10Z" fill={SKIN} stroke={INK} strokeWidth="4" />
-      <circle cx="-9" cy="-8" r="5.5" fill={INK} />
-      <circle cx="9" cy="-8" r="5.5" fill={INK} />
-      <circle cx="-10" cy="-10" r="2" fill="#fff" />
-      <circle cx="8" cy="-10" r="2" fill="#fff" />
-      <ellipse cx="-15" cy="1" rx="4.5" ry="3" fill={PINK} />
-      <ellipse cx="15" cy="1" rx="4.5" ry="3" fill={PINK} />
-      <path d="M-5 2 Q0 7 5 2" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-    </g>
-  )
-
-  // Where babies ride: on her back, her neck, and the top of her head.
+  // The riders sit low enough for their feet to meet her back and crown.
   const RIDERS = [
-    { x: 250, y: 118, h: 84 },
-    { x: 340, y: 116, h: 84 },
-    { x: 548, y: 64, h: 76 },
+    { x: 250, y: 113, h: 82 },
+    { x: 340, y: 111, h: 82 },
+    { x: 516, y: 48, h: 74 },
   ]
 
   return (
@@ -357,6 +353,19 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
           <stop offset="0" stopColor={THROAT} />
           <stop offset="0.7" stopColor={MOUTH} />
         </linearGradient>
+        <radialGradient id={`${id}-iris`} cx="0.4" cy="0.35" r="0.75">
+          <stop offset="0" stopColor="#3D5F3A" />
+          <stop offset="0.55" stopColor="#1C2A22" />
+          <stop offset="0.8" stopColor="#1C2A22" />
+          <stop offset="1" stopColor="#4F8246" />
+        </radialGradient>
+        <radialGradient id={`${id}-blush`}>
+          <stop offset="0.2" stopColor={PINK} stopOpacity="0.95" />
+          <stop offset="1" stopColor={PINK} stopOpacity="0" />
+        </radialGradient>
+        <clipPath id={`${id}-body`}>
+          <path d={BODY} />
+        </clipPath>
       </defs>
       <g ref={part('root')} strokeLinejoin="round">
         {/* Far legs and the bumps on the back and tail sit behind, each with their own outline. */}
@@ -364,7 +373,7 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
         {farLeg('legBR', 258, 296)}
         <g ref={part('tailBumps')}>
           {Array.from({ length: 7 }, (_, i) => (
-            <path key={i} d="M-16 4 Q-16 22 0 22 Q16 22 16 4Z" fill={SKIN_DARK} stroke={INK} strokeWidth="4.5" />
+            <path key={i} d="M-16 2 L0 25 L16 2Z" fill={SKIN_DARK} stroke={INK} strokeWidth="4.5" />
           ))}
         </g>
         {[
@@ -375,7 +384,7 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
           [350, 192],
           [386, 200],
         ].map(([x, y]) => (
-          <path key={x} d={`M${x - 19} ${y + 10} Q${x - 19} ${y - 18} ${x} ${y - 18} Q${x + 19} ${y - 18} ${x + 19} ${y + 10}Z`} fill={SKIN_DARK} stroke={INK} strokeWidth="4.5" />
+          <path key={x} d={`M${x - 18} ${y + 10} L${x + 2} ${y - 19} L${x + 19} ${y + 10}Z`} fill={SKIN_DARK} stroke={INK} strokeWidth="4.5" />
         ))}
         {/* One outline around the tail, body and near legs together (see ink.ts), so they read as one animal. */}
         <g {...inkPass(W, INK)}>
@@ -387,9 +396,15 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
         </g>
         <g ref={part('body')}>
           <path d={BODY} fill={SKIN} />
+          {/* Light along her back, shade above the cream belly, and belly plates. */}
+          <g clipPath={`url(#${id}-body)`}>
+            <path d="M176 232 C214 198 280 190 330 192 C380 194 420 206 440 232" fill="none" stroke={SKIN_LIGHT} strokeWidth="9" strokeLinecap="round" opacity="0.7" />
+            <path d={BELLY_PATH} fill={SKIN_SHADE} transform="translate(0 -13)" opacity="0.8" />
+          </g>
           <path d={BELLY_PATH} fill={BELLY} />
-          {SPOTS.map(([x, y, rx, ry]) => (
-            <ellipse key={`${x}-${y}`} cx={x} cy={y} rx={rx} ry={ry} fill={SKIN_DARK} />
+          <path d="M296 337 q-4 6 -3 13 M320 339 q-4 6 -3 12 M344 338 q-4 6 -3 12 M366 336 q-4 6 -3 13" fill="none" stroke={PLATE} strokeWidth="4" strokeLinecap="round" />
+          {SPOTS.map(([x, y, r]) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={SKIN_DARK} />
           ))}
         </g>
         {/* The tail is filled over the body, so its pale underside flows into her belly without a break. */}
@@ -397,7 +412,7 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
         <path ref={part('tailBand')} d={tailPath(0, 0).band} fill={BELLY} />
         <g ref={part('tailSpots')}>
           {Array.from({ length: 5 }, (_, i) => (
-            <ellipse key={i} rx="13" ry="9" fill={SKIN_DARK} />
+            <ellipse key={i} rx="9" ry="7" fill={SKIN_DARK} />
           ))}
         </g>
         {nearLeg('legBL', 226, 300)}
@@ -411,28 +426,40 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
             {LOWER_TEETH.map((x) => (
               <path key={x} d={`M${x - 8} -6 Q${x} -22 ${x + 8} -6Z`} fill={TOOTH} stroke={INK} strokeWidth="3" />
             ))}
-            <path d={JAW} fill={SKIN} stroke={INK} strokeWidth={W} />
-            <path d={CHIN} fill={BELLY} />
+            {/* Her whole lower jaw is cream, like her belly, with plates under the chin. */}
+            <path d={JAW} fill={BELLY} stroke={INK} strokeWidth={W} />
+            <path d={CHIN} fill={BELLY_SHADE} />
+            <path d="M34 14 q-3 9 0 20 M68 15 q-3 9 0 20 M102 14 q-3 8 0 17 M134 11 q-3 6 0 12" fill="none" stroke={PLATE} strokeWidth="3.5" strokeLinecap="round" />
           </g>
           <path d={HEAD} fill={SKIN} stroke={INK} strokeWidth={W} />
+          <path d="M419 190q5-40 34-52l14-3q-29 20-38 55Z" fill={SKIN_LIGHT} opacity="0.8" />
+          <path d="M590 200q30 12 54 5" stroke={SKIN_LIGHT} strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.8" />
+          <g fill={SKIN_DARK}><circle cx="596" cy="216" r="3.6"/><circle cx="608" cy="221" r="2.8"/><circle cx="617" cy="214" r="2.2"/><circle cx="424" cy="212" r="4"/><circle cx="414" cy="226" r="3"/><circle cx="430" cy="228" r="2.4"/></g>
           {UPPER_TEETH.map((x) => (
             <path key={x} d={`M${x - 9} ${UPPER_TIP[1] - 2} Q${x} ${UPPER_TIP[1] + 20} ${x + 9} ${UPPER_TIP[1] - 2}Z`} fill={TOOTH} stroke={INK} strokeWidth="3" />
           ))}
           {/* Babies peek out between her lips. */}
-          {Array.from({ length: Math.min(3, inMouth) }, (_, i) => peek(526 + i * 54, i))}
+          <g ref={part('passengers')}>
+            {Array.from({ length: Math.min(3, inMouth) }, (_, i) => (
+              <svg key={i} x={36 + i * 43} y={-32} width="58" height="42" viewBox="30 2 83 60">
+                <image href={art.babyCroc} width="112" height="100" />
+              </svg>
+            ))}
+          </g>
           {/* Two nostrils on top of the nose bump: the far one peeks over the near one. */}
           <ellipse cx="674" cy="192" rx="5" ry="6" fill={INK} transform="rotate(20 674 192)" />
           <ellipse cx="654" cy="196" rx="6.5" ry="8" fill={INK} transform="rotate(-10 654 196)" />
           <path d="M626 226 Q640 234 656 232" fill="none" stroke={SKIN_DARK} strokeWidth="5" strokeLinecap="round" />
-          {eye('F', 541, 165, 0.8)}
-          {eye('N', 506, 168, 1)}
+          {eye('F', 547, 152, 0.86)}
+          {eye('N', 497, 156, 1.06)}
           {/* A big smile curling up at the back of her mouth. */}
           <path d="M482 262 C470 262 456 256 450 244" fill="none" stroke={INK} strokeWidth="4.5" strokeLinecap="round" />
-          <path d="M586 222 Q602 216 618 222" fill="none" stroke={SKIN_DARK} strokeWidth="5" strokeLinecap="round" />
-          <ellipse ref={part('blush')} rx="20" ry="12" fill={PINK} opacity="0.85" transform="translate(478 222)" />
-          <g ref={part('bow')}>
+          <ellipse ref={part('blush')} rx="27" ry="17" fill={`url(#${id}-blush)`} transform="translate(462 232)" />
+          <g transform="translate(-14 6)">
+            <g ref={part('bow')}>
             <path d="M452 118 C424 88 406 120 418 134 C428 146 446 128 452 118Z M452 118 C474 84 500 108 490 128 C482 144 460 128 452 118Z" fill={BOW} stroke={INK} strokeWidth="4.5" />
             <circle cx="452" cy="120" r="10" fill={BOW} stroke={INK} strokeWidth="4.5" />
+            </g>
           </g>
         </g>
         {nearLeg('legFL', 404, 300)}

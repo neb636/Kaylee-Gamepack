@@ -1,0 +1,4 @@
+[
+  { "id": "billabong", "label": "Water lapping against the bank", "prompt": "Quiet tropical Australian freshwater lagoon at dawn. Gentle irregular lapping of water against a sandy bank, very soft wind through papery leaves and a distant bird. Natural peaceful seamless ambience, no music or speech.", "seconds": 15, "loop": true },
+  { "id": "pip", "label": "A hatchling calls for Chompy", "prompt": "A tiny crocodile hatchling makes two short high, slightly nasal mewing chirps. Gentle and inquisitive, close, clean recording. No background or human voice.", "seconds": 1 }
+]
