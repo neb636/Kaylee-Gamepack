@@ -103,8 +103,8 @@ and the world map's Theater shows every country's videos.
 Adding a country: make the folder, put its pin on the home globe (`globe` in `meta.ts`, and its picture: `WINDOWS` in
 `src/world/globe/Medallion.tsx`, see Pins in `src/world/shelf/STYLE.md`),
 write its plan in `planning/around-the-world/`, draw its shelf banner and an icon per activity (`src/world/shelf/STYLE.md`),
-draw its scenes, props and friends by hand in SVG (`docs/art.md`: in 2D only stickers and puzzle pictures are
-generated, `art/STYLE.md`), build the friend's characters, cast their voices, then
+draw its scenes and props by hand in SVG (`docs/art.md`: in 2D only stickers, puzzle pictures, puppets' reference
+pictures and `Buddy` sprites are generated, `art/STYLE.md`), build the friend's characters, cast their voices, then
 `node scripts/world-voice-lines.mjs && node scripts/generate-voice.mjs`, `npm run verify`, and QA (`docs/qa.md`).
 
 **Adding an activity, end to end** (in this order; `docs/code-map.md` shows where a sibling's pieces live):

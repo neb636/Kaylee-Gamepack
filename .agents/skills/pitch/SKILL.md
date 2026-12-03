@@ -23,11 +23,10 @@ decorating game). The three differ in their **verb**, not just their theme: thre
 Put the three in `review/review.json` as `pitches` (the fields are at the top of `scripts/review.mjs`), with
 `"checkIn": "1 of 4: pick"`, and run `node scripts/review.mjs`. Each card is:
 
-- **A picture.** It carries the card. For a 2D toy, draw the scene as an SVG in the look its level will have
-  (`docs/art.md`: hand-drawn, never generated) and save it in `review/pitch/`. For a 3D toy, locally generate one
-  concept image per card with Codex (one image, the scene's camera, the app's style, no text in it); in a cloud
-  session without image generation, screenshot a quick toon mock-up of the place. A card without a picture isn't a
-  pitch card.
+- **A picture.** It carries the card. Locally, generate one concept image per card with Codex (`docs/art.md`: one
+  image, the scene's camera, the app's style, no text in it) and save it in `review/pitch/`. In a cloud session
+  without image generation, draw the scene as an SVG in the app's flat style (5-unit dark outlines, flat pastel
+  fills), or for 3D, screenshot a quick toon mock-up of the place. A card without a picture isn't a pitch card.
 - **Title** with the friend: "Snow Cones with Pip".
 - **Her finger**, one line: the core verb as she does it ("tilt the syrup bottle and paint the ice").
 - **How it grows**: three steps of the same verb, an emoji and two to five words each.

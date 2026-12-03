@@ -13,7 +13,8 @@ and `FountainScene.tsx`, tones in `scenes/tones.tsx`. New art for it is drawn th
 (`assets/venice-*.svg`): scenery in the same flat look, and the boats, the posts and the critters in the ink line
 below. New art for Venice is drawn in that script, never generated.
 The olive grove and the map still have generated pictures from before; new art for either is drawn by hand too, never
-generated (`docs/art.md`). The prompt block below is only for Italy's stickers and puzzle pictures.
+generated (`docs/art.md`). The prompt block below is only for Italy's stickers, puzzle
+pictures, puppets' reference pictures and `Buddy` sprites.
 
 Italy uses the same **kawaii sticker look** as China (see `src/world/places/china/STYLE.md`), so the puppets drawn in
 code and the generated pictures look like one world: one warm brown outline everywhere, flat pastel fills, chubby

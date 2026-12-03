@@ -1,7 +1,8 @@
 # Art style for Kaylee's Gamepack
 
-**Only for stickers and puzzle pictures** (jigsaws, coloring pages). Every other piece of 2D art (scenes, props,
-critters, friends) is drawn by hand in SVG, never generated (`docs/art.md`); 3D follows `docs/3d-characters.md`.
+**Only for stickers, puzzle pictures** (jigsaws, coloring pages) **and 2D characters** (puppets' reference pictures,
+never shown in the game, and `Buddy` sprites; `docs/characters.md`, issue #630). Scenes and props are drawn by hand
+in SVG, never generated (`docs/art.md`); 3D follows `docs/3d-characters.md`.
 
 Paste the **Style prompt** at the top of every image-generation request. Attach
 `app-styling-inspiration-images/style-1.png` for mood. When the mascot appears,

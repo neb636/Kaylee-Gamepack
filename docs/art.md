@@ -1,16 +1,21 @@
 # Art
 
 **2D art is drawn by hand, never generated** (the user, 2026-12-02: every level redrawn by hand, starting with Peru,
-looked far better than the ChatGPT/Codex pictures it replaced). Scenes, props, critters and friends are SVG, drawn in
+looked far better than the ChatGPT/Codex pictures it replaced). Scenes and props are SVG, drawn in
 code or written by a script, in the flat travel-app look of `src/world/shelf/STYLE.md` (no outlines; a base, a shade
 and a light tone; light from the top left), with the country's ink line on what she plays with and on the puppets.
 Peru is the reference: read `planning/around-the-world/peru.md` and the levels below before drawing a new one. The
 game shelf's banners and icons have always been drawn this way (user feedback, 2026-10-30).
 
-**The only 2D pictures still generated are stickers and puzzle pictures** (the puzzle book's jigsaws, coloring pages'
+**Besides characters (next point), the only 2D pictures still generated are stickers and puzzle pictures** (the puzzle book's jigsaws, coloring pages'
 line art), where one finished picture is the whole point. For those, follow `art/STYLE.md` (the style prompt, sprites on
 pure white, the cut-out pipeline). A sticker for a friend who is a puppet is better as a still of the puppet (Peru,
 Egypt and Italy do that), so generate one only when there is no puppet to take it from.
+
+**A 2D puppet may still start from a generated reference picture** of the character, which the SVG puppet is drawn to
+match (`docs/characters.md`), and a guest or critter may still be a flat sprite brought to life by `Buddy`. The
+reference is never shown in the game. Whether it helps is open (issue #630, an A/B test of puppets drawn with and
+without one); until that's settled, keep the step.
 
 **3D is unchanged:** the world and the characters are built from code, and a modelled character starts from a
 generated concept picture (`docs/3d-characters.md`).

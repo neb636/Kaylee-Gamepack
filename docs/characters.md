@@ -29,11 +29,10 @@ that `usePuppet` moves every frame:
   and stretch, follow-through (ears and tails on `spring()`s lag behind and flop), and settle.
 - **Reactions to her hands**: `reach` + `f.near` lets a mouth open as she drags food close; tap a character for a giggle.
 
-Build one: draw it in SVG in the look of its level (`docs/art.md`: the country's ink line, flat fills, blush, plain
-eyes with highlights; Peru's `puppets/Tika.tsx` and Egypt's `puppets/Hippo.tsx` are the current bar), never from a
-generated reference picture. Then look at it: screenshot it in its scene next to its neighbours and fix what looks
-worse, and capture a filmstrip of each action (at least three rounds). Good examples:
+Build one: draw it in SVG in the same flat style as the art (5-unit dark outline, flat fills, blush, big eyes with
+highlights), matching a generated reference picture of the character. Then look at it: screenshot it next to the
+reference and fix what looks worse, and capture a filmstrip of each action (at least three rounds). Good examples:
 `src/sdk/puppet/Sparkle.tsx`, `src/world/places/australia/puppets/` (Pip, Mama with a real pouch, Koko). Shared
 kangaroo mechanics: `puppets/roo.ts`. Try puppets at `#/world/puppets` (buttons for every action and line; the 3D ones are at `#/world/characters`).
-For secondary characters and critters, `<Buddy img=... voice=...>` gives a flat hand-drawn SVG picture breathing,
-squash-and-stretch jumps, dances and a bounce in time with its voice, with no rigging needed.
+For secondary characters and critters, `<Buddy img=... voice=...>` gives a flat sprite breathing, squash-and-stretch
+jumps, dances and a bounce in time with its voice, with no drawing needed.
