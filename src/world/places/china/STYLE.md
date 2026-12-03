@@ -46,5 +46,5 @@ weight everywhere is what stops the puppets from looking pasted onto the backgro
 > Everything chubby and rounded, even buildings and boats. Accents: lantern red #E8504F, jade #7CCBA2, gold #FFC83D,
 > pink #FF8FB8. Absolutely no text, letters, numbers or Chinese characters anywhere (no signs, no writing on lanterns).
 
-Attach for every China image: `art/source/world/china/ref-kawaii.jpg`, `app-styling-inspiration-images/style-1.png`,
+Attach for every China image: `art/source/world/china/ref-kawaii.jpg`,
 and (from Stage 2 on) the approved style key `art/source/world/china/style-key.jpg`.

@@ -63,7 +63,7 @@ pieces fit together is `docs/building.md` (2D) and `docs/thailand-3d.md` (3D). S
 ## 🍕 Italy (`italy`)
 
 - Code: [src/world/places/italy/](../src/world/places/italy): [meta.ts](../src/world/places/italy/meta.ts), [Place.tsx](../src/world/places/italy/Place.tsx), [lines.ts](../src/world/places/italy/lines.ts), [cast.json](../src/world/places/italy/cast.json), [qa.mjs](../src/world/places/italy/qa.mjs), [puppets/](../src/world/places/italy/puppets)
-- Notes: [planning/around-the-world/italy.md](../planning/around-the-world/italy.md)
+- Notes: none (read its code and git history)
 
 | Activity | Kind | Code | Sections | QA | Notes |
 |---|---|---|---|---|---|
@@ -78,7 +78,7 @@ pieces fit together is `docs/building.md` (2D) and `docs/thailand-3d.md` (3D). S
 ## 🦙 Peru (`peru`)
 
 - Code: [src/world/places/peru/](../src/world/places/peru): [meta.ts](../src/world/places/peru/meta.ts), [Place.tsx](../src/world/places/peru/Place.tsx), [lines.ts](../src/world/places/peru/lines.ts), [cast.json](../src/world/places/peru/cast.json), [qa.mjs](../src/world/places/peru/qa.mjs), [puppets/](../src/world/places/peru/puppets)
-- Notes: [planning/around-the-world/peru.md](../planning/around-the-world/peru.md)
+- Notes: none (read its code and git history)
 
 | Activity | Kind | Code | Sections | QA | Notes |
 |---|---|---|---|---|---|

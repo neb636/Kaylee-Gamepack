@@ -1,4 +1,4 @@
-// 🐬 Swim with Rosa (Peru's Amazon: the flooded forest, pink river dolphins). Notes: planning/around-the-world/peru.md.
+// 🐬 Swim with Rosa (Peru's Amazon: the flooded forest, pink river dolphins). Plan: planning/around-the-world/peru.md (retired; in git history).
 // The toy (one core verb): hold Rosa, or the water anywhere, and she swims after the finger. In the air nothing steers
 // her: she flies on the speed she left the water with and falls back with a splash, so a run-up from the deep is a big
 // leap. The verb deepens three times:

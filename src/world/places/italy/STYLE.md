@@ -50,4 +50,4 @@ rounded shapes, and blushing kawaii faces. What changes is the palette and the m
 > Absolutely no text, letters or numbers anywhere.
 
 Attach for every Italy image: `art/source/world/italy/ref-style-key.jpg` (China's approved style key, for line and
-fill style only, not content) and `app-styling-inspiration-images/style-1.png`.
+fill style only, not content).

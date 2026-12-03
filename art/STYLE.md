@@ -4,8 +4,7 @@
 never shown in the game, and `Buddy` sprites; `docs/characters.md`, issue #630). Scenes and props are drawn by hand
 in SVG, never generated (`docs/art.md`); 3D follows `docs/3d-characters.md`.
 
-Paste the **Style prompt** at the top of every image-generation request. Attach
-`app-styling-inspiration-images/style-1.png` for mood. When the mascot appears,
+Paste the **Style prompt** at the top of every image-generation request. When the mascot appears,
 attach `art/source/mascot/wave.png` as the character reference.
 
 ## Style prompt
