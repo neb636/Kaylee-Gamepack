@@ -1,0 +1,82 @@
+{
+  "title": "Starry Night: drawn by hand, and Kooky comes alive",
+  "checkIn": "fix",
+  "kaylee": "The night sky over the outback is drawn now, with the Milky Way, the moon and Uluru in moonlight. Kooky the kookaburra sits on a branch, talks with her bill and throws her head back to laugh when she's tapped. Six new recorded sounds (20.5 s).",
+  "questions": [
+    "Kooky: keep the new puppet, or go back to her old picture (like Shelly)?"
+  ],
+  "reels": [
+    {
+      "name": "stars-before",
+      "moments": [
+        "#/world/australia/stars/sky~6",
+        "#/world/australia/stars/flag~7",
+        "#/world/australia/stars/quiz~3"
+      ]
+    },
+    {
+      "name": "stars-after",
+      "moments": [
+        "stars-light",
+        "#/world/australia/stars/flag~7",
+        "#/world/australia/stars/quiz~3"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Play Starry Night",
+      "hash": "#/world/australia/stars"
+    },
+    {
+      "label": "Kooky in the puppet lab",
+      "hash": "#/world/puppets/kooky"
+    }
+  ],
+  "listens": [
+    {
+      "title": "Starry Night",
+      "audio": "sfx/stars.mp3",
+      "items": [
+        {
+          "text": "the outback at night: crickets, a soft breeze",
+          "at": 0,
+          "end": 6
+        },
+        {
+          "text": "Kooky's kookaburra laugh",
+          "at": 6.7,
+          "end": 8.7
+        },
+        {
+          "text": "a shooting star",
+          "at": 9.4,
+          "end": 10.6
+        },
+        {
+          "text": "the moon glints",
+          "at": 11.3,
+          "end": 12.3
+        },
+        {
+          "text": "dry grass in the dark",
+          "at": 13,
+          "end": 13.68
+        },
+        {
+          "text": "a knock on the big rock",
+          "at": 14.38,
+          "end": 14.98
+        }
+      ]
+    }
+  ],
+  "pictures": [
+    {
+      "title": "Kooky",
+      "before": "pics/kooky-old.png",
+      "after": "pics/kooky-new.png",
+      "caption": "Left: her old picture. Right: the puppet, which blinks, talks and laughs."
+    }
+  ]
+}

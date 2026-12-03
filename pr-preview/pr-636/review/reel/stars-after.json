@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "stars-after",
+  "title": "Stars after",
+  "video": "stars-after.mp4",
+  "gif": "stars-after.gif",
+  "seconds": 26,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "stars-light",
+      "where": "stars-light",
+      "seconds": 11,
+      "fps": 36.6,
+      "status": "ok"
+    },
+    {
+      "name": "Australia stars flag",
+      "where": "#/world/australia/stars/flag",
+      "seconds": 7,
+      "fps": 29.3,
+      "status": "ok"
+    },
+    {
+      "name": "Australia stars quiz",
+      "where": "#/world/australia/stars/quiz",
+      "seconds": 3,
+      "fps": 40.9,
+      "status": "ok"
+    }
+  ]
+}
