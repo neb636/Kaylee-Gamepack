@@ -1,5 +1,4 @@
 import babyCroc from './assets/baby-croc.webp'
-import bgBeach from './assets/bg-beach.webp'
 import bgBillabong from './assets/bg-billabong.webp'
 import colorCroc from './assets/bg-color-croc.webp'
 import colorKoala from './assets/bg-color-koala.webp'
@@ -12,15 +11,14 @@ import croc from './assets/croc-mama.webp'
 import kookaburra from './assets/kookaburra.webp'
 import mama from './assets/sticker-kangaroo.svg'
 import pip from './assets/sticker-pip.svg'
-import platypus from './assets/platypus.webp'
 import map from './assets/scene-australia-map.webp'
 import turtle from './assets/sea-turtle.webp'
 import star from './assets/southern-star.webp'
 import stickerKoko from './assets/sticker-koko.svg'
+import stickerPat from './assets/sticker-pat.svg'
 
 export const art = {
   babyCroc,
-  bgBeach,
   bgBillabong,
   bgNight,
   bgOpera,
@@ -34,8 +32,8 @@ export const art = {
   mama,
   map,
   pip,
-  platypus,
   star,
   stickerKoko,
+  stickerPat,
   turtle,
 }

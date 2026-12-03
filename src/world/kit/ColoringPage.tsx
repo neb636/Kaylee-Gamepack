@@ -185,6 +185,7 @@ export function ColoringPage({ src, onFill, action }: { src: string; onFill?: (c
   }, [])
 
   // The action's space is reserved even while `action` is still `false`, so the picture doesn't jump when it appears.
+  // The page and the crayons take touches even on a Stage with a drawn `scene` (whose play area lets touches through).
   const items = CRAYONS.length + 1 // + undo
   const layout = size.w ? planLayout(size.w, size.h, ratio, items, action !== undefined, size.target) : null
   const actionColumn = layout && sharesRow(layout.cols, items) ? `${-1 - leftover(layout.cols, items)} / -1` : '1 / -1'
@@ -195,10 +196,10 @@ export function ColoringPage({ src, onFill, action }: { src: string; onFill?: (c
         ref={canvas}
         aria-label="coloring page"
         onPointerDown={(e) => paint(e.clientX, e.clientY)}
-        style={{ flexShrink: 0, width: (layout?.w ?? 0) + 2 * FRAME, height: (layout?.h ?? 0) + 2 * FRAME, background: '#fff', borderRadius: 24, boxShadow: 'var(--shadow)', border: `${FRAME}px solid #fff`, touchAction: 'none' }}
+        style={{ flexShrink: 0, width: (layout?.w ?? 0) + 2 * FRAME, height: (layout?.h ?? 0) + 2 * FRAME, background: '#fff', borderRadius: 24, boxShadow: 'var(--shadow)', border: `${FRAME}px solid #fff`, touchAction: 'none', pointerEvents: 'auto' }}
       />
       <div
-        style={{ ['--target' as string]: `${layout?.t ?? 0}px`, display: 'grid', gridTemplateColumns: `repeat(${layout?.cols ?? 1}, var(--target))`, gap: GAP, flexShrink: 0, padding: PAD, background: 'rgba(255,255,255,0.8)', borderRadius: 28 }}
+        style={{ ['--target' as string]: `${layout?.t ?? 0}px`, display: 'grid', gridTemplateColumns: `repeat(${layout?.cols ?? 1}, var(--target))`, gap: GAP, flexShrink: 0, padding: PAD, background: 'rgba(255,255,255,0.8)', borderRadius: 28, pointerEvents: 'auto' }}
       >
         {CRAYONS.map((c) => (
           <motion.button

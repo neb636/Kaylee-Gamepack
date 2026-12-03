@@ -19,6 +19,7 @@ import { L } from './lines'
 import { Chompy } from './puppets/Chompy'
 import { Koko } from './puppets/Koko'
 import { Mama } from './puppets/Mama'
+import { Pat, PAT_RATIO } from './puppets/Pat'
 import { Pip } from './puppets/Pip'
 
 export type { ActivityProps } from '../../kit/stampFlow'
@@ -46,7 +47,7 @@ export const GUESTS: Record<string, Guest> = {
   reef: { img: art.turtle, line: L.party.shelly, name: 'Shelly', row: 'front', box: [1.38, 1], render: buddy(art.turtle, 'shelly') },
   stars: { img: art.kookaburra, line: L.party.kooky, name: 'Kooky', row: 'back', box: [0.96, 1], render: buddy(art.kookaburra, 'kooky') },
   croc: { img: art.croc, line: L.party.chompy, name: 'Chompy', row: 'front', box: [1.44, 0.8], render: (ref, height) => createElement(Chompy, { ref, height: `calc(${height} * 0.8)`, babies: CROC_BABIES }) },
-  postcard: { img: art.platypus, line: L.party.pat, name: 'Pat', row: 'front', box: [1.15, 1], render: buddy(art.platypus, 'pat') },
+  postcard: { img: art.stickerPat, line: L.party.pat, name: 'Pat', row: 'front', box: [PAT_RATIO, 1], render: (ref, height) => createElement(Pat, { ref, height }) },
 }
 
 export default function Place(props: PlaceProps) {

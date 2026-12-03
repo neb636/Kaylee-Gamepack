@@ -150,6 +150,17 @@ generated concept picture (`docs/3d-characters.md`).
   (`assets/sea-turtle.webp`, also her sticker and her party guest): a puppet of her was tried and the user preferred
   the picture (2026-12-02), so ask before redrawing her. Australia's map, its puzzles and its coloring pages still use
   generated pictures, and so do the levels not named here.
+- **Australia's Beach Postcard is drawn by hand too** (user feedback, 2026-12-02: redo it like the other Australia
+  levels). The beach is one scene drawn in code (`activities/postcard/Scene.tsx`: the sky, the sun and two clouds, a
+  calm turquoise sea with slow wave lines and a far headland, the foam washing on the shore, the sand with a pink
+  striped umbrella, the red-and-yellow surf flag, shells and a starfish), in the shelf's look with no outlines, lit
+  from the sun's side (the right, like Pip and the outback); it also backs the level's story, and its middle stays
+  open for the coloring page and the postcard. The two gulls keep the ink line. Pip is her live puppet in the story
+  and on the postcard, and the postcard's stamp is Pip's sticker, not an emoji. Pat the platypus is a puppet in
+  Australia's dark ink line, built like the reef critters (`puppets/Pat.tsx`, a finer line so she sits with Pip and
+  Koko at the party), and her sticker `assets/sticker-pat.svg` is a still of the puppet. The coloring page
+  (`bg-color-pip-beach.webp`) stays generated, like every coloring page. The postcard has no generated picture left
+  besides its coloring page: keep it that way.
 
 ## Every 2D scene
 

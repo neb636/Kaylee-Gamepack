@@ -5,6 +5,7 @@ import { L } from '../lines'
 import { Chompy } from './Chompy'
 import { Koko } from './Koko'
 import { Mama, MAMA_POUCH } from './Mama'
+import { Pat } from './Pat'
 import { Pip } from './Pip'
 import { Clownfish, Crab, Octopus, Puffer, Seashell, Starfish } from './reef'
 
@@ -18,6 +19,7 @@ export const PUPPETS: PuppetEntry[] = [
   { id: 'chompy-babies', name: 'Chompy + babies', render: (ref, height) => createElement(Chompy, { ref, height, babies: 3 }), actions: ['swim', 'snap', 'dance'], lines: [L.party.chompy] },
   { id: 'chompy-mouth', name: 'Chompy carrying babies', render: (ref, height) => createElement(Chompy, { ref, height, inMouth: 3 }), actions: ['gulp', 'nod'], lines: [L.croc.gentle] },
   { id: 'koko-sleepy', name: 'Koko (asleep)', render: (ref, height) => createElement(Koko, { ref, height, sleepy: 1 }), actions: ['yawn'] },
+  { id: 'pat', name: 'Pat the platypus', render: (ref, height) => createElement(Pat, { ref, height }), actions: ['wiggle', 'cheer', 'dance', 'nod'], lines: [L.party.pat] },
   { id: 'clownfish', name: 'Clownfish', render: (ref, height) => createElement(Clownfish, { ref, height }), actions: ['wiggle', 'cheer'] },
   { id: 'starfish', name: 'Starfish', render: (ref, height) => createElement(Starfish, { ref, height }), actions: ['wiggle', 'cheer'] },
   { id: 'octopus', name: 'Octopus', render: (ref, height) => createElement(Octopus, { ref, height }), actions: ['wiggle', 'cheer'] },

@@ -20,7 +20,7 @@ const meta: PlaceMeta = {
     { id: 'reef', name: 'Great Barrier Reef', icon: '🐠', pos: { x: 84, y: 24 }, sticker: { name: 'sea turtle', img: art.turtle, fact: L.stickers.turtle } },
     { id: 'stars', name: 'Starry Night', icon: '✨', pos: { x: 20, y: 50 }, sticker: { name: 'kookaburra', img: art.kookaburra, fact: L.stickers.kookaburra } },
     { id: 'croc', name: 'Crocodile River', icon: '🐊', pos: { x: 49, y: 21 }, sticker: { name: 'crocodile', img: art.croc, fact: L.stickers.croc } },
-    { id: 'postcard', name: 'Beach Postcard', icon: '🏖️', pos: { x: 72, y: 76 }, sticker: { name: 'platypus', img: art.platypus, fact: L.stickers.platypus } },
+    { id: 'postcard', name: 'Beach Postcard', icon: '🏖️', pos: { x: 72, y: 76 }, sticker: { name: 'platypus', img: art.stickerPat, fact: L.stickers.platypus } },
   ],
   facts: [
     { icon: '☀️', label: 'Weather', say: L.facts.weather },
