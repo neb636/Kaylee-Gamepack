@@ -10,7 +10,9 @@ import { L } from '../../lines'
 import { Lupa } from '../../puppets/Lupa'
 import { Spina } from '../../puppets/Spina'
 import { useWord } from '../../WordCard'
-import { Scene, Stand, Table } from './bits'
+import { OliveSvg, Scene, Stand, Table } from './bits'
+import { Bruschetta, Spark, StarMark } from './props'
+import { TREE_H, TREE_W } from './tree'
 
 const O = L.olives
 // A quick pizzica (tarantella from Puglia): fast triplets, the jingles on the strong beats.
@@ -111,25 +113,25 @@ export function Payoff({ onDone }: { onDone: () => void }) {
     void say(L.tickle.spina[tickles.current++ % L.tickle.spina.length])
   }
 
-  const tw = (lay.tree.h * (1000 / 843)) / ratio
+  const tw = (lay.tree.h * (TREE_W / TREE_H)) / ratio
   const sliceH = lay.slice * (578 / 996) * ratio
 
   return (
-    <Scene bg={art.bgOliveGrove} bgTall={art.bgOliveGroveTall} prompt={prompt} word={word}>
+    <Scene bg="grove" prompt={prompt} word={word}>
       {/* The old olive tree behind the picnic; its leaves shimmer after the first bite. */}
       <motion.div
         key={shimmer}
-        animate={shimmer ? { rotate: [0, 1.2, -1, 0.6, 0], filter: ['brightness(1)', 'brightness(1.25)', 'brightness(1)'] } : {}}
+        animate={shimmer ? { rotate: [0, 1.2, -1, 0.6, 0] } : {}}
         transition={{ duration: 1.4 }}
-        style={{ position: 'absolute', left: `${lay.tree.x - tw / 2}%`, top: `${lay.tree.base - lay.tree.h}%`, width: `${tw}%`, height: `${lay.tree.h}%`, transformOrigin: '50% 100%', zIndex: 1 }}
+        style={{ position: 'absolute', left: `${lay.tree.x - tw / 2}%`, top: `${lay.tree.base - lay.tree.h}%`, width: `${tw}%`, height: `${lay.tree.h}%`, transformOrigin: '50% 100%', zIndex: 1, willChange: 'transform' }}
       >
         <img src={art.oliveTree} alt="" draggable={false} style={{ width: '100%', height: '100%', display: 'block' }} />
         {shimmer > 0 &&
           [
             [20, 30], [40, 12], [55, 20], [70, 15], [85, 38], [30, 48], [62, 40], [12, 45], [48, 30],
           ].map(([x, y], i) => (
-            <motion.span key={`${shimmer}-${i}`} initial={{ scale: 0, opacity: 0 }} animate={{ scale: [0, 1.3, 0], opacity: [0, 1, 0] }} transition={{ duration: 1.2, delay: i * 0.08 }} style={{ position: 'absolute', left: `${x}%`, top: `${y}%`, fontSize: landscape ? '4cqh' : '5cqw', translate: '-50% -50%' }}>
-              ✨
+            <motion.span key={`${shimmer}-${i}`} initial={{ scale: 0, opacity: 0 }} animate={{ scale: [0, 1.3, 0], opacity: [0, 1, 0] }} transition={{ duration: 1.2, delay: i * 0.08 }} style={{ position: 'absolute', left: `${x}%`, top: `${y}%`, translate: '-50% -50%' }}>
+              <Spark size={landscape ? '5cqh' : '6cqw'} />
             </motion.span>
           ))}
       </motion.div>
@@ -141,16 +143,16 @@ export function Payoff({ onDone }: { onDone: () => void }) {
       <AnimatePresence>
         {lay.slices.slice(0, slices).map((x, i) =>
           eaten && i === 2 ? null : (
-            <motion.img
+            <motion.div
               key={i}
-              src={art.bruschetta}
-              alt=""
               initial={{ y: -40, opacity: 0, scale: 0.6 }}
               animate={{ y: 0, opacity: 1, scale: 1 }}
               exit={{ scale: 0, opacity: 0, transition: { duration: 0.35 } }}
               transition={{ type: 'spring', bounce: 0.5 }}
-              style={{ position: 'absolute', left: `${x - lay.slice / 2}%`, top: `${lay.table.top - sliceH + 0.4}%`, width: `${lay.slice}%`, zIndex: 4, pointerEvents: 'none' }}
-            />
+              style={{ position: 'absolute', left: `${x - lay.slice / 2}%`, top: `${lay.table.top - sliceH + 0.4}%`, width: `${lay.slice}%`, aspectRatio: '996 / 578', zIndex: 4, pointerEvents: 'none' }}
+            >
+              <Bruschetta />
+            </motion.div>
           ),
         )}
       </AnimatePresence>
@@ -191,7 +193,12 @@ export function Payoff({ onDone }: { onDone: () => void }) {
         {finish && (
           <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'absolute', left: `${lay.finish.x}%`, top: `${lay.finish.y}%`, translate: '-50% -50%', zIndex: 20 }}>
             <BigButton ariaLabel="Get my stamp" size="xl" onClick={onDone}>
-              🫒 ⭐
+              <span style={{ display: 'flex', alignItems: 'center', gap: '0.25em' }}>
+                <span style={{ width: '0.8em' }}>
+                  <OliveSvg color="green" stem />
+                </span>
+                <StarMark size="1.15em" />
+              </span>
             </BigButton>
           </motion.div>
         )}

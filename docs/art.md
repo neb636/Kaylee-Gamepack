@@ -94,6 +94,16 @@ generated concept picture (`docs/3d-characters.md`).
   brown ink line, like the cart and the scarf. Marina the seal and Pina the piglet are puppets on the guests' rig
   (`puppets/Marina.tsx`, `Pina.tsx`), and Nino's sticker `assets/sticker-nino.svg` is a still of his puppet. Etna has
   no generated picture left: keep it that way.
+- **Italy's Olive Grove is drawn by hand too** (user feedback, 2026-12-02: do the same for the olives). Its two
+  backdrops are drawn in code for the scene's picture box (`activities/olives/scenes.tsx`: the grove in Puglia with
+  its red soil, trulli and dry stone wall, which also backs Spina's story, and the inside of the mill), in the shelf's look with no outlines.
+  **The old olive tree is the one generated picture kept** (`assets/olive-tree.webp`; the user preferred it to a
+  hand-drawn tree, 2026-12-02): leave it, and don't redraw it unasked. Its combing paths are `BRANCHES` in `tree.ts`.
+  What she plays with keeps Italy's brown ink line (`props.tsx`: the rake, the mill's tub and millstone, the jug, the
+  bowls, the bruschetta; `assets/tambourine.svg`, which the opera and the hub show too), like the olives, the basket
+  and the net. Spina's sticker `assets/sticker-spina.svg` is a still of her puppet. Its little pictures (the suns on
+  the bowls, the sparkles, the star on the stamp button) are drawn, not emoji. Apart from the tree, the olive grove
+  has no generated picture left: keep it that way.
 - **Italy's Trevi Fountain is drawn by hand too, and it is a new game** (user feedback, 2026-12-02: a redraw of the
   old level was still lame and looked bad, so it was rebuilt). Its four scenes are drawn in code for the screen they
   are on (`activities/trevi/scenes/`: the hill, the valley and Rome; `FountainScene.tsx`: the fountain, which also
@@ -111,8 +121,8 @@ generated concept picture (`docs/3d-characters.md`).
   pigeons, the winged lion, the window friends and the lantern keep Italy's brown ink line. The walkway, its
   bollards and the water are drawn in code (`Scenery.tsx`, `Venice.tsx`). The friends waiting off screen show as
   their own puppets, and Gino's sticker `assets/sticker-gino.svg` is a still of his puppet. Venice has no generated
-  picture left: keep it that way. Italy's olive grove and its map still use generated pictures from before: when
-  either is next changed, redraw it by hand like Venice. Its coloring pages and puzzles stay generated.
+  picture left: keep it that way. Italy's map still uses generated pictures from before. When the map is next
+  changed, redraw it by hand like Venice. Italy's coloring pages and puzzles stay generated.
 - **Australia's Red Outback is drawn by hand too** (user feedback, 2026-12-02: do it like the Italy levels and make it
   look great). The outback is one scene drawn in code (`activities/outback/Scene.tsx`: the sky and sun, Uluru and the
   far ranges, the red earth, ghost gums, spinifex, termite mounds and paper daisies), in the shelf's look with no

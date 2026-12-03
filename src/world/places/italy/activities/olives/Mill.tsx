@@ -6,18 +6,18 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { burst, Piece, say, spendHint, SparklePuppet, sounds, Target, useAlive, useLandscape, wait, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { sfx } from '../../../../kit/sfx'
-import { art } from '../../art'
 import { L } from '../../lines'
 import { INK } from '../../puppets/ink'
 import { Spina } from '../../puppets/Spina'
 import { useWord } from '../../WordCard'
 import { Basket, OIL, OIL_SHADE, OliveSvg, Scene, Stand, type OliveColor } from './bits'
+import { Millstone, MillTub, OilJug } from './props'
 
 const O = L.olives
 const NEED = 10
 const MIX: OliveColor[] = ['green', 'black', 'green', 'purple', 'green', 'black', 'green', 'purple', 'black', 'green']
 
-// Scene layout (% of the picture; widths in cqw, heights in cqh). The tub picture is 992 x 661.
+// Scene layout (% of the picture; widths in cqw, heights in cqh). The tub's box is 992 x 661 (props.tsx).
 const LAYOUT = {
   land: { vb: [1500, 1000], plinth: { x: 39, w: 22, h: 16, y: 90 }, basin: { x: 39, w: 31 }, jug: { x: 56.2, h: 15, y: 90 }, basket: { x: 12, y: 93, w: 12 }, spina: { x: 69, y: 93, h: 28 }, sparkle: { x: 84, y: 93.5, h: 29 }, num: { x: 47, y: 34 }, olive: 3.2 },
   tall: { vb: [1000, 1500], plinth: { x: 29, w: 34, h: 14, y: 88 }, basin: { x: 31, w: 52 }, jug: { x: 58.5, h: 13, y: 88 }, basket: { x: 17, y: 93, w: 21 }, spina: { x: 82, y: 93, h: 18 }, sparkle: null, num: { x: 52, y: 36 }, olive: 6 },
@@ -168,14 +168,14 @@ export function Mill({ onDone }: { onDone: () => void }) {
   const oliveW = lay.olive // cqw
 
   return (
-    <Scene bg={art.bgOliveMill} bgTall={art.bgOliveMillTall} prompt={prompt} word={word}>
+    <Scene bg="mill" prompt={prompt} word={word}>
       {/* The millstone stands in the tub (behind its front wall) and rolls round when the olives are in. */}
       <motion.div
         animate={phase === 'mill' ? { rotate: 720, y: ['0%', '-3%', '0%', '-3%', '0%', '-3%', '0%'] } : { rotate: phase === 'oil' || phase === 'done' ? 720 : 0 }}
         transition={phase === 'mill' ? { rotate: { duration: 3.2, ease: 'easeInOut' }, y: { duration: 3.2 } } : { duration: 0 }}
-        style={{ position: 'absolute', left: `${wheel[0]}%`, top: `${wheel[1]}%`, height: `${wheelD}cqh`, aspectRatio: '1', translate: '-50% -50%', zIndex: 2 }}
+        style={{ position: 'absolute', left: `${wheel[0]}%`, top: `${wheel[1]}%`, height: `${wheelD}cqh`, aspectRatio: '1', translate: '-50% -50%', zIndex: 2, willChange: 'transform' }}
       >
-        <img src={art.millstone} alt="" draggable={false} style={{ width: '100%', height: '100%', display: 'block' }} />
+        <Millstone />
       </motion.div>
       {/* Olive paste rising in the tub, between the wheel and the tub's front. */}
       <svg viewBox={`0 0 ${VW} ${VH}`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 3, pointerEvents: 'none', overflow: 'visible' }}>
@@ -201,7 +201,9 @@ export function Mill({ onDone }: { onDone: () => void }) {
         <Plinth />
       </div>
       <Target id="hopper" hint={hint} glow style={{ position: 'absolute', left: `${bL + 0.01 * lay.basin.w}%`, top: `${bT - 3}%`, width: `${lay.basin.w * 0.4}%`, height: `${bH * 0.36 + 3}%`, zIndex: 6, borderRadius: 24 }} />
-      <img src={art.millBasin} alt="" draggable={false} style={{ position: 'absolute', left: `${bL}%`, top: `${bT}%`, width: `${lay.basin.w}%`, zIndex: 5, pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', left: `${bL}%`, top: `${bT}%`, width: `${lay.basin.w}%`, aspectRatio: '992 / 661', zIndex: 5, pointerEvents: 'none' }}>
+        <MillTub />
+      </div>
       {/* Olives heaped in the funnel. */}
       {Array.from({ length: inHopper }, (_, i) => {
         const row = i < 3 ? 0 : i < 5 ? 1 : 2
@@ -215,7 +217,7 @@ export function Mill({ onDone }: { onDone: () => void }) {
 
       {/* The jug on the floor under the spout; a gold pool rises in its mouth. */}
       <div style={{ position: 'absolute', left: `${jugL}%`, top: `${jugT}%`, width: `${jugW}cqw`, aspectRatio: '1', zIndex: 4, filter: fill >= 1 ? 'drop-shadow(0 0 12px #FFE27A)' : undefined }}>
-        <img src={art.oilJug} alt="" draggable={false} style={{ width: '100%', height: '100%', display: 'block' }} />
+        <OilJug />
         {fill > 0 && (
           <svg viewBox="0 0 100 100" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' }}>
             <ellipse cx="42" cy="5.6" rx={8 + 18 * fill} ry={1 + 1.8 * fill} fill={OIL} stroke={OIL_SHADE} strokeWidth="1" />

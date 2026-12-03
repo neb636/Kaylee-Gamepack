@@ -6,11 +6,11 @@ import { useEffect, useRef, useState } from 'react'
 import { burst, Piece, say, SparklePuppet, sounds, Target, useAlive, useLandscape, wait, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { sfx } from '../../../../kit/sfx'
 import { WIGGLE } from '../../../../kit/Stage'
-import { art } from '../../art'
 import { L } from '../../lines'
 import { INK } from '../../puppets/ink'
 import { Spina } from '../../puppets/Spina'
 import { OliveSvg, Scene, Stand, SunButton, Table, Twinkles, type OliveColor } from './bits'
+import { OliveBowl, SunMark } from './props'
 
 const O = L.olives
 const ORDER: OliveColor[] = ['green', 'purple', 'black']
@@ -185,7 +185,7 @@ export function Ripen({ onStar, onDone }: { onStar: (n: number) => void; onDone:
   const ripeColor = ORDER[ripe]
 
   return (
-    <Scene bg={art.bgOliveGrove} bgTall={art.bgOliveGroveTall} prompt={prompt}>
+    <Scene bg="grove" prompt={prompt}>
       <SunButton x={lay.sun.x} y={lay.sun.y} size={lay.sun.d} glow={phase === 'ripen' && !busy} onTap={() => void tapSun()} />
 
       {/* Sun rays reach down to the olive when she taps the sun. */}
@@ -237,7 +237,11 @@ export function Ripen({ onStar, onDone }: { onStar: (n: number) => void; onDone:
           </motion.div>
           {lay.bowls.map((x, i) => (
             <div key={i} style={{ position: 'absolute', left: `${x}%`, top: `${lay.table.top + 1.2}%`, translate: '-50% 0', zIndex: 4, pointerEvents: 'none' }}>
-              <div style={{ background: '#FFF7F0', border: `4px solid ${INK}`, borderRadius: 999, padding: '2px 10px', fontSize: landscape ? 'min(3.4cqh, 30px)' : 'min(3.6cqw, 30px)', whiteSpace: 'nowrap', boxShadow: '0 4px 0 rgba(110,59,36,.2)' }}>{'☀️'.repeat(i + 1)}</div>
+              <div style={{ display: 'flex', gap: '0.1em', background: '#FFF7F0', border: `4px solid ${INK}`, borderRadius: 999, padding: '4px 10px', fontSize: landscape ? 'min(3.8cqh, 34px)' : 'min(4cqw, 34px)', boxShadow: '0 4px 0 rgba(110,59,36,.2)' }}>
+                {Array.from({ length: i + 1 }, (_, k) => (
+                  <SunMark key={k} />
+                ))}
+              </div>
             </div>
           ))}
           {lay.bowls.map((x, i) => {
@@ -253,7 +257,7 @@ export function Ripen({ onStar, onDone }: { onStar: (n: number) => void; onDone:
                       </Piece>
                     </div>
                   )}
-                  <img src={art.oliveBowl} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />
+                  <OliveBowl style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} />
                 </Target>
               </motion.div>
             )

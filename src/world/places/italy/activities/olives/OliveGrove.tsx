@@ -7,13 +7,12 @@
 //   Payoff: bruschetta for everyone, and Spina brings her tambourine to Lupa's band.
 // Every scene uses one camera: straight on, from the side, things standing on the ground.
 import { useEffect, useState } from 'react'
-import { useLandscape } from '../../../../../sdk'
 import { useSections } from '../../../../kit/sections'
 import { StoryBeat } from '../../../../kit/StoryBeat'
-import { art } from '../../art'
 import { L } from '../../lines'
 import type { ActivityProps } from '../../Place'
 import { Spina } from '../../puppets/Spina'
+import { GroveBackdrop } from './bits'
 import { Grove } from './Grove'
 import { Mill } from './Mill'
 import { Payoff } from './Payoff'
@@ -29,7 +28,6 @@ type Step = (typeof SECTIONS.sections)[number]['id']
 const STARS_AT: Record<Step, number> = { story: 0, grove: 0, ripen: 2, mill: 3, pour: 4, payoff: 6 }
 
 export function OliveGrove({ onDone, setProgress }: ActivityProps) {
-  const landscape = useLandscape()
   const { start, enter } = useSections(SECTIONS)
   const [step, setStep] = useState<Step>(start ?? 'story')
   const [done, setDone] = useState(() => STARS_AT[start ?? 'story'])
@@ -39,7 +37,7 @@ export function OliveGrove({ onDone, setProgress }: ActivityProps) {
 
   switch (step) {
     case 'story':
-      return <StoryBeat lines={O.arrive} friend={<Spina height="100%" />} bg={landscape ? art.bgOliveGrove : art.bgOliveGroveTall} onDone={() => setStep('grove')} />
+      return <StoryBeat lines={O.arrive} friend={<Spina height="100%" />} scene={<GroveBackdrop />} onDone={() => setStep('grove')} />
     case 'grove':
       return <Grove onBranch={(n) => n > 1 && star(n - 1)} onDone={() => setStep('ripen')} />
     case 'ripen':

@@ -6,11 +6,11 @@ import { animate, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { burst, say, spendHint, SparklePuppet, sounds, useAlive, useLandscape, wait, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { sfx } from '../../../../kit/sfx'
-import { art } from '../../art'
 import { L } from '../../lines'
 import { INK } from '../../puppets/ink'
 import { Spina } from '../../puppets/Spina'
 import { OIL, OIL_SHADE, Scene, Stand, Table } from './bits'
+import { OilJug } from './props'
 
 const O = L.olives
 const RATE = 0.34 // bottle per second
@@ -215,7 +215,7 @@ export function Pour({ onStar, onDone }: { onStar: (n: number) => void; onDone: 
 
   const tipped = pouring
   return (
-    <Scene bg={art.bgOliveMill} bgTall={art.bgOliveMillTall} prompt={prompt}>
+    <Scene bg="mill" prompt={prompt}>
       <div style={{ position: 'absolute', left: `${lay.table.l}%`, width: `${lay.table.r - lay.table.l}%`, top: `${lay.table.top}%`, height: `${lay.table.ground - lay.table.top}%`, zIndex: 3 }}>
         <Table style={{ inset: 0, width: '100%', height: '100%' }} />
       </div>
@@ -278,12 +278,10 @@ export function Pour({ onStar, onDone }: { onStar: (n: number) => void; onDone: 
           transition={{ repeat: Infinity, duration: 1.1 }}
           style={{ width: '100%', height: '100%' }}
         >
-          <img src={art.oilJug} alt="" draggable={false} style={{ width: '100%', height: '100%', display: 'block', pointerEvents: 'none' }} />
+          <OilJug style={{ pointerEvents: 'none' }} />
         </motion.div>
         {!busy && !tipped && bottle < 2 && (
-          <motion.div aria-hidden animate={{ scale: [1, 0.85, 1] }} transition={{ repeat: Infinity, duration: 1 }} style={{ position: 'absolute', right: '-6%', top: '30%', fontSize: landscape ? '6cqh' : '7cqw', pointerEvents: 'none' }}>
-            👆
-          </motion.div>
+          <motion.div aria-hidden animate={{ scale: [1, 0.8, 1], opacity: [0.55, 0.3, 0.55] }} transition={{ repeat: Infinity, duration: 1 }} style={{ position: 'absolute', left: '43%', top: '56%', width: '34%', aspectRatio: '1', translate: '-50% -50%', borderRadius: '50%', background: '#fff', pointerEvents: 'none', willChange: 'transform, opacity' }} />
         )}
       </motion.div>
 
