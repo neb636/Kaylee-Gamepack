@@ -150,6 +150,13 @@ generated concept picture (`docs/3d-characters.md`).
   (`assets/sea-turtle.webp`, also her sticker and her party guest): a puppet of her was tried and the user preferred
   the picture (2026-12-02), so ask before redrawing her. Australia's map, its puzzles and its coloring pages still use
   generated pictures, and so do the levels not named here.
+- **Australia's Crocodile River is drawn by hand too** (user feedback, 2026-12-02: redraw it, then warm the sky and
+  make Chompy's family cuter, after a picture the user gave). The billabong is one SVG picture in the shelf's look with
+  no outlines (`assets/billabong.svg`), and the nest and the water Chompy swims in are drawn in code (`Croc.tsx`).
+  Chompy and her hatchlings are one leaf-green family with cream bellies and jaws, big glossy eyes, rosy cheeks and
+  pointed back scales (`puppets/Chompy.tsx`; the hatchling `assets/baby-croc.svg` and the egg `assets/croc-egg.svg`
+  wear her ink line), so the babies in the nest are the same ones she carries to the water. Her sticker
+  `assets/sticker-chompy.svg` is a still of the puppet. Crocodile River has no generated picture left: keep it that way.
 - **Australia's hub is drawn by hand too** (user feedback, 2026-12-02: redraw the map and finish the country in this
   style). Pip's map is `assets/scene-australia-map.svg`, written by `scripts/australia-map.mjs` (with a `.webp` copy of the
   same drawing, which is what the hub shows: the SVG was drawn again for every frame the pins bobbed over it): the outline with
