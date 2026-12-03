@@ -44,7 +44,14 @@ export function MapPin({ label, x, y, onTap, done = false, dim = false, wiggle =
         rotate: { duration: 0.6 },
       }}
       whileTap={{ scale: 0.88 }}
-      onClick={() => {
+      data-map-pin=""
+      onClick={(e) => {
+        // Close pins' invisible targets overlap (Italy's Colosseum and Trevi on a small phone): a tap where they do goes
+        // to the pin whose circle is nearest her finger, not to whichever was drawn last. (detail 0: a keyboard press.)
+        if (e.detail > 0) {
+          const nearest = nearestPin(e.clientX, e.clientY)
+          if (nearest && nearest !== e.currentTarget) return nearest.click()
+        }
         sounds.pop()
         onTap()
       }}
@@ -82,6 +89,19 @@ export function MapPin({ label, x, y, onTap, done = false, dim = false, wiggle =
       </span>
     </motion.button>
   )
+}
+
+/** Of the pins under a point, the one whose center is nearest it. */
+function nearestPin(x: number, y: number): HTMLElement | undefined {
+  let best: HTMLElement | undefined
+  let bestD = Infinity
+  for (const el of document.elementsFromPoint(x, y)) {
+    if (!(el instanceof HTMLElement) || !el.hasAttribute('data-map-pin')) continue
+    const r = el.getBoundingClientRect()
+    const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2))
+    if (d < bestD) [best, bestD] = [el, d]
+  }
+  return best
 }
 
 /** A picture in a pin: a sticker sitting inside the ring, or `fill` for a round scene that runs to the ring. */
