@@ -3,10 +3,8 @@
 Thailand is where the app is going: the family's own country, built in 3D with three.js. This is the builder's
 reference for it. The look, the engine, the hub, the trip kit and the labs are below.
 
-Read `planning/around-the-world/thailand.md` (the family, the house, where each place lives). The finished trips
-and toys (boat, mall, Nan, Koh Samet, the Thailand, Krabi and Nan maps, the wardrobe, the game table) have no notes left; read their code in
-`trip/` and `activities/`, and their plans in git history. The Bangkok map still has notes:
-`planning/around-the-world/thailand/bangkok-map.md`. `thailand/known-issues.md` lists small things QA found, with links and code paths.
+Find Thailand’s maps, house and trips in the [code map](code-map.md).
+[Thailand’s known issues](../planning/around-the-world/thailand/known-issues.md) lists QA findings with links and code paths.
 
 - **The look:** flat pastel 3D. Toon shading in a few flat bands with lavender shadows, screen-space ink outlines like
   the 2D art, blob shadows, no post-processing (`engine3d/toon.ts`, `engine3d/outline.ts`).
@@ -29,7 +27,7 @@ and toys (boat, mall, Nan, Koh Samet, the Thailand, Krabi and Nan maps, the ward
   to the trip's landing spot: the map no longer packs or rides the window seat (2026-11-10; the pack, goodbye, airport
   and window-seat sections are still in each trip, for a place-picker inside the house to start later). The mall day, in Bangkok,
   starts at ICONSIAM's pin on the Bangkok map (or in the house: Mom or Dad asks) and ends in the house.
-- **The Bangkok map** (`activities/hub/bangkok/`, hub section `bangkok`, notes: `thailand/bangkok-map.md`) is what
+- **The Bangkok map** (`activities/hub/bangkok/`, hub section `bangkok`) is what
   Bangkok's pin opens: the middle of the real city on a board (the Chao Phraya, the khlongs, the main roads and the
   parks are `geo.ts`, written by `scripts/bangkok-map-land.mjs` from OpenStreetMap; every place is put down by its
   longitude and latitude in `layout.ts`). The house and ICONSIAM each have a pin, Sparkle's balloon goes back up to

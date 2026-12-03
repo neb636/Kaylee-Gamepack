@@ -1,4 +1,4 @@
-// The Bangkok map (hub section `bangkok`; notes: planning/around-the-world/thailand/bangkok-map.md), in meters: a toy
+// The Bangkok map (hub section `bangkok`), in meters: a toy
 // diorama of the middle of Bangkok floating in the sky, about 14 km across. Where everything stands: the places she
 // can go, the pins over them, the toys to poke, the towers, the bridges, the skytrain and the boats. Everything is where
 // it really is (geo.ts is the real river, khlongs, roads and parks from OpenStreetMap; the places are put down by

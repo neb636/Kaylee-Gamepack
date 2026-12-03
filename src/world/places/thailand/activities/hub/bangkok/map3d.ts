@@ -1,4 +1,4 @@
-// The Bangkok map (hub section `bangkok`; notes: planning/around-the-world/thailand/bangkok-map.md): what opens when
+// The Bangkok map (hub section `bangkok`): what opens when
 // she taps Bangkok on the Thailand map. A toy diorama of the middle of Bangkok floating in the sky (diorama.ts; the
 // sky, the tray and the entrance are trip/sky.ts), the real Chao Phraya winding through it. It opens like the other
 // maps: the camera is already moving behind the loading cover, then settles lower and closer (BANGKOK_CAM, ?feel=1).

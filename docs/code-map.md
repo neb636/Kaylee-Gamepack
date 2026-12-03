@@ -91,7 +91,7 @@ pieces fit together is `docs/building.md` (2D) and `docs/thailand-3d.md` (3D). S
 ## 🐘 Thailand (`thailand`)
 
 - Code: [src/world/places/thailand/](../src/world/places/thailand): [meta.ts](../src/world/places/thailand/meta.ts), [Place.tsx](../src/world/places/thailand/Place.tsx), [lines.ts](../src/world/places/thailand/lines.ts), [cast.json](../src/world/places/thailand/cast.json), [qa.mjs](../src/world/places/thailand/qa.mjs), [characters/](../src/world/places/thailand/characters)
-- Notes: [planning/around-the-world/thailand.md](../planning/around-the-world/thailand.md), [planning/around-the-world/thailand](../planning/around-the-world/thailand); known issues: [planning/around-the-world/thailand/known-issues.md](../planning/around-the-world/thailand/known-issues.md)
+- Notes: [planning/around-the-world/thailand](../planning/around-the-world/thailand); known issues: [planning/around-the-world/thailand/known-issues.md](../planning/around-the-world/thailand/known-issues.md)
 
 | Activity | Kind | Code | Sections | QA | Notes |
 |---|---|---|---|---|---|

@@ -24,8 +24,7 @@ export const screens = [
   // use), and the party card.
   { name: 'thailand-map', hash: '#/world/thailand', reset: true, wait: 3000 },
   { name: 'thailand-map-home', hash: '#/world/thailand/hub/map?stamp=boat-trip', stampAll: 'thailand', wait: 3200 },
-  // The Bangkok map (bangkok-map.md: what Bangkok's pin opens): fresh, and back from the mall day (the stamp lands
-  // beside ICONSIAM's pin).
+  // The Bangkok map: fresh, and back from the mall day with the stamp beside ICONSIAM's pin.
   { name: 'bangkok-map', hash: '#/world/thailand/hub/bangkok', reset: true, wait: 5200 },
   { name: 'bangkok-map-stamp', hash: '#/world/thailand/hub/bangkok?stamp=mall-trip', stampAll: 'thailand', wait: 5600 },
   { name: 'thailand-arrive', hash: '#/world/thailand/hub/arrive', reset: true, wait: 1400 },

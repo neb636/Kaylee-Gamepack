@@ -1,4 +1,4 @@
-// The Bangkok map's screen (notes: planning/around-the-world/thailand/bangkok-map.md): what opens when she taps
+// The Bangkok map's screen: what opens when she taps
 // Bangkok on the Thailand map. The 3D diorama (map3d.ts) with its tap targets, the 👆 after a while with nothing
 // touched, the loading cover it fades in from (trip/MapCover.tsx) and Sparkle in the corner: her hello once a visit,
 // something true the first time each thing is poked, and where to go when she's stuck (lines.ts L.bangkok).
