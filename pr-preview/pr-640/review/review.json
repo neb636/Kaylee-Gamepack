@@ -1,0 +1,19 @@
+{
+  "title": "Map pins: one round pin for every 2D map",
+  "checkIn": "fix",
+  "kaylee": "Every country map has the same round pin: a gold ring that bobs and glows until she earns its stamp, then a green tick. Peru's pins are round again, and on the iPhone the pins are a bit smaller so the maps feel less crowded.",
+  "questions": [],
+  "pictures": [
+    { "title": "Australia (iPhone)", "before": "pics/australia-before.jpg", "after": "pics/australia-after.jpg", "caption": "Gold ring on every pin, a little smaller on the phone" },
+    { "title": "Egypt (iPhone)", "before": "pics/egypt-before.jpg", "after": "pics/egypt-after.jpg", "caption": "A done pin is now the gold ring with the green tick, not the pink dashed sticker" },
+    { "title": "Peru (iPhone)", "before": "pics/peru-before.jpg", "after": "pics/peru-after.jpg", "caption": "Full circles instead of ovals" },
+    { "title": "Italy (iPhone)", "before": "pics/italy-before.jpg", "after": "pics/italy-after.jpg", "caption": "The arches are now the same round pins" },
+    { "title": "On the iPad", "after": "pics/ipad-after.jpg", "caption": "Same size as before on the iPad" }
+  ],
+  "links": [
+    { "label": "Australia", "hash": "#/world/australia" },
+    { "label": "Egypt", "hash": "#/world/egypt" },
+    { "label": "Peru", "hash": "#/world/peru" },
+    { "label": "Italy", "hash": "#/world/italy" }
+  ]
+}
