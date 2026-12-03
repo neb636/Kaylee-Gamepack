@@ -1,0 +1,7 @@
+[
+ { "id": "hop", "label": "a kangaroo hops across the red centre", "prompt": "Three soft bouncy kangaroo hops on dry sandy ground, boing-thump boing-thump boing-thump, playful and toy-like. Close, clean. No music, no voices.", "seconds": 1.4 },
+ { "id": "peek", "label": "a koala peeks out of the gum trees", "prompt": "Gum tree leaves rustle as a small animal pops out, a quick leafy shake with a tiny cute squeak at the end. Gentle, close. No music, no human voices.", "seconds": 1.2 },
+ { "id": "plop", "label": "a splash in the billabong", "prompt": "A round friendly plop into a still pond, a few water drops after. Soft, clean, toy-like. No music, no voices.", "seconds": 1 },
+ { "id": "fish", "label": "a fish jumps on the reef", "prompt": "A little fish jumps out of the sea and splashes back in, a light sparkly splash with bubbles. Bright, clean, toy-like. No music, no voices.", "seconds": 1.1 },
+ { "id": "wave", "label": "a wave rolls in", "prompt": "One gentle ocean wave rolling in and washing softly onto sand. Calm, warm, short. No music, no voices.", "seconds": 2 }
+]

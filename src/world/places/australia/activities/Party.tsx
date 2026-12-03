@@ -8,10 +8,10 @@ import { Stage } from '../../../kit/Stage'
 import { StoryBeat } from '../../../kit/StoryBeat'
 import { useSections } from '../../../kit/sections'
 import SECTIONS from './Party.sections'
-import { art } from '../art'
 import { L } from '../lines'
 import type { Guest } from '../Place'
 import { Pip } from '../puppets/Pip'
+import { BG_H, BG_W, FLOOR_BACK, FLOOR_FRONT, OperaScene } from './party/Scene'
 
 const DANCERS = ['mama', 'koko', 'shelly', 'kooky', 'chompy', 'pat'] as const
 
@@ -36,12 +36,8 @@ function Firework({ x, y, color, delay }: { x: number; y: number; color: string;
   )
 }
 
-// Where the promenade is in bg-opera-sunset (1536 x 1024, drawn `cover` and anchored to the bottom): everyone stands
-// with their feet on the tiles between the railing and the bottom edge, whatever the screen shape.
-const BG_W = 1536
-const BG_H = 1024
-const FLOOR_BACK = 872
-const FLOOR_FRONT = 1008
+// Where the promenade is comes from the drawn scene (party/Scene.tsx, shown like `cover` anchored to the bottom):
+// everyone stands with their feet on the tiles between the railing and the bottom edge, whatever the screen shape.
 
 interface Actor {
   key: string
@@ -215,10 +211,10 @@ export function Party({ guests, onDone, setProgress }: { guests: Guest[]; onDone
   const topClear = Math.min(size.h * 0.3, (size.w > size.h ? 96 : 150) + size.h * 0.06)
   const spots = size.w ? layOut(actors, size.w, size.h, topClear) : []
 
-  if (story) return <StoryBeat lines={[L.party.story]} friend={<Pip height="100%" />} bg={art.bgOpera} onDone={() => setStory(false)} />
+  if (story) return <StoryBeat lines={[L.party.story]} friend={<Pip height="100%" />} scene={<OperaScene life={false} />} onDone={() => setStory(false)} />
 
   return (
-    <Stage bg={art.bgOpera} prompt={fireworks ? undefined : L.party.tap} style={{ backgroundPosition: 'center bottom' }}>
+    <Stage scene={<OperaScene />} prompt={fireworks ? undefined : L.party.tap}>
       <AnimatePresence>
         {fireworks && (
           <motion.div key="sky" initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ position: 'fixed', inset: 0, pointerEvents: 'none' }}>

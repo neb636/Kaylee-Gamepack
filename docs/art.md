@@ -150,6 +150,20 @@ generated concept picture (`docs/3d-characters.md`).
   (`assets/sea-turtle.webp`, also her sticker and her party guest): a puppet of her was tried and the user preferred
   the picture (2026-12-02), so ask before redrawing her. Australia's map, its puzzles and its coloring pages still use
   generated pictures, and so do the levels not named here.
+- **Australia's hub is drawn by hand too** (user feedback, 2026-12-02: redraw the map and finish the country in this
+  style). Pip's map is `assets/scene-australia-map.svg`, written by `scripts/australia-map.mjs` (with a `.webp` copy of the
+  same drawing, which is what the hub shows: the SVG was drawn again for every frame the pins bobbed over it): the outline with
+  Tasmania and the bigger islands, the tips of the neighbours, the Murray and the Darling and the salt lakes are the
+  real ones (Natural Earth, through `scripts/lib/map-draw.mjs`, which Peru's map script shares), and the red centre
+  with Uluru, the gum forests, the tropical north with its billabong, the reef, the Opera House's sails, the whale and
+  the compass are drawn in that script in the shelf's look. The same run writes `mapLand.ts` (the pins' spots, which
+  `meta.ts` reads, the regions' shapes for her taps, where the surprises happen), so change the script and run it again
+  rather than editing either file. `AustraliaMap.tsx` answers a tap on a region with its fact and a small surprise.
+  The pins are the friends' stickers in a white ring, gold with a drawn tick once stamped. The Opera House at sunset
+  behind Pip's hello, the party panel and the party is drawn in code (`activities/party/Scene.tsx`), in a fixed box
+  shown like `cover` from the bottom, so the party stands its guests on the promenade from that file's numbers.
+  With the levels above, Australia's only generated pictures are Shelly, the puzzles and the coloring pages: keep it
+  that way.
 
 ## Every 2D scene
 
