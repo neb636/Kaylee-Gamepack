@@ -1,0 +1,30 @@
+{
+ "title": "Chompy and her hatchlings",
+ "checkIn": "fix",
+ "kaylee": "Hatch three striped little crocs on a paperbark-lined billabong and tuck them into Chompy’s smile for a ride.",
+ "links": [
+  {
+   "label": "Play Crocodile River",
+   "hash": "#/world/australia/croc"
+  }
+ ],
+ "questions": [],
+ "listens": [
+  {
+   "title": "Sounds from the billabong · 16 seconds recorded",
+   "audio": "sfx/river.mp3",
+   "items": [
+    {
+     "text": "Water lapping against the bank",
+     "at": 0,
+     "end": 6
+    },
+    {
+     "text": "A hatchling calls for Chompy",
+     "at": 6.7,
+     "end": 7.7
+    }
+   ]
+  }
+ ]
+}
