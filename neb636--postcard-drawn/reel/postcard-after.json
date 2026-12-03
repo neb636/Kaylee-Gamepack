@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "postcard-after",
+  "title": "Postcard after",
+  "video": "postcard-after.mp4",
+  "gif": "postcard-after.gif",
+  "seconds": 19,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "postcard-paint",
+      "where": "postcard-paint",
+      "seconds": 10,
+      "fps": 39.7,
+      "status": "ok"
+    },
+    {
+      "name": "Australia postcard send",
+      "where": "#/world/australia/postcard/send",
+      "seconds": 6,
+      "fps": 38.8,
+      "status": "ok"
+    }
+  ]
+}
