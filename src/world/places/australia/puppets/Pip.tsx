@@ -1,8 +1,8 @@
 // Pip the joey: a layered SVG puppet. Parts move every frame (see roo.ts for the body mechanics).
 import { forwardRef, useState, type CSSProperties } from 'react'
 import { setA, setT, show, usePuppet, type PuppetHandle } from '../../../../sdk'
-import { art } from '../art'
 import { inkPass, line, useInk } from '../../../kit/ink'
+import { SunHat, Sunglasses, WaterBottle } from './PipWear'
 import { ROO_ACTIONS, rooMotion } from './roo'
 
 export interface PipProps {
@@ -158,18 +158,8 @@ export const Pip = forwardRef<PuppetHandle, PipProps>(function Pip({ height, sty
             <path {...line(2.8)} fill="#FF5C9A" d="M0 0 L-32 -20 C-42 -4 -38 14 -28 22 Z M0 0 L30 -24 C42 -8 38 12 28 20 Z" />
             <circle {...line(2.8)} fill="#FF5C9A" r="10" />
           </g>
-          {wearing.glasses && (
-            <g>
-              <path d="M186 158 Q200 150 214 158" stroke="#FF4F9A" strokeWidth={6} fill="none" strokeLinecap="round" />
-              {[168, 232].map((x) => (
-                <g key={x}>
-                  <rect x={x - 25} y={140} width={50} height={40} rx={18} fill="#4B3A6B" opacity={0.55} stroke="#FF4F9A" strokeWidth={6} />
-                  <path d={`M${x - 14} 150 L${x - 4} 150`} stroke="#fff" strokeWidth={4} strokeLinecap="round" opacity={0.8} />
-                </g>
-              ))}
-            </g>
-          )}
-          {wearing.hat && <image href={art.sunHat} x="104" y="30" width="200" height="118" />}
+          {wearing.glasses && <Sunglasses />}
+          {wearing.hat && <SunHat />}
         </>
       )}
     </g>
@@ -181,12 +171,7 @@ export const Pip = forwardRef<PuppetHandle, PipProps>(function Pip({ height, sty
       <g ref={part('root')}>
         <g {...inkPass()}>{lower(true)}</g>
         {lower(false)}
-        {wearing.water && (
-          <g>
-            <path d="M246 244 C210 300 170 350 138 378" stroke="#FF4F9A" strokeWidth={9} fill="none" strokeLinecap="round" />
-            <image href={art.water} x="92" y="332" width="64" height="128" />
-          </g>
-        )}
+        {wearing.water && <WaterBottle />}
         {(['L', 'R'] as const).map((s) => (
           <g key={s}>
             <g {...inkPass()}>{arm(s, true)}</g>

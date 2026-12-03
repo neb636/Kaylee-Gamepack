@@ -113,6 +113,23 @@ generated concept picture (`docs/3d-characters.md`).
   their own puppets, and Gino's sticker `assets/sticker-gino.svg` is a still of his puppet. Venice has no generated
   picture left: keep it that way. Italy's olive grove and its map still use generated pictures from before: when
   either is next changed, redraw it by hand like Venice. Its coloring pages and puzzles stay generated.
+- **Australia's Red Outback is drawn by hand too** (user feedback, 2026-12-02: do it like the Italy levels and make it
+  look great). The outback is one scene drawn in code (`activities/outback/Scene.tsx`: the sky and sun, Uluru and the
+  far ranges, the red earth, ghost gums, spinifex, termite mounds and paper daisies), in the shelf's look with no
+  outlines, lit from the right like Pip; it also backs Pip's story. What she packs is drawn in Pip's own coordinates
+  with her ink line (`puppets/PipWear.tsx`), so the picture in the tray is the thing Pip wears. The galah and the
+  frill-necked lizard keep the ink line too (`activities/outback/critters.tsx`). Pip's and the kangaroo's stickers
+  (`assets/sticker-pip.svg`, `sticker-kangaroo.svg`) are stills of the puppets. The outback has no generated picture
+  and no emoji left: keep it that way.
+- **Australia's Gum Tree Forest is drawn by hand too** (user feedback, 2026-12-02: redo it like Italy's levels). The
+  forest is drawn in code for the screen it is on (`activities/ForestScene.tsx`), in the shelf's look with no
+  outlines: the blue hills, the gum trees, the meadow, and the big trunk at the left edge whose branch (`GumBranch`)
+  reaches in under Koko wherever she sits. It is drawn twice, by day and by night, and the lullaby fades the night
+  picture in (moon, stars) instead of tinting the day one. What she plays with wears Koko's ink line
+  (`activities/ForestArt.tsx`: the gum leaf, the pizza, the ice cream, the donut, the butterfly, the notes); none of
+  it is emoji. Koko keeps her own face (the user turned down white ear fluff and a pale muzzle, 2026-12-02); her sticker
+  `assets/sticker-koko.svg` is a still of the puppet. The forest has no generated picture left: keep it that way.
+  Australia's remaining levels, its map, coloring pages and puzzles still use generated pictures.
 
 ## Every 2D scene
 

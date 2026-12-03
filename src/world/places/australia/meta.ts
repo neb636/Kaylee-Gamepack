@@ -16,7 +16,7 @@ const meta: PlaceMeta = {
   // Spots sit where the real places are on the map picture.
   activities: [
     { id: 'outback', name: 'Red Outback', icon: '🏜️', pos: { x: 37, y: 38 }, sticker: { name: 'kangaroo', img: art.mama, fact: L.stickers.kangaroo } },
-    { id: 'forest', name: 'Gum Tree Forest', icon: '🌿', pos: { x: 76, y: 50 }, sticker: { name: 'koala', img: art.koalaAwake, fact: L.stickers.koala } },
+    { id: 'forest', name: 'Gum Tree Forest', icon: '🌿', pos: { x: 76, y: 50 }, sticker: { name: 'koala', img: art.stickerKoko, fact: L.stickers.koala } },
     { id: 'reef', name: 'Great Barrier Reef', icon: '🐠', pos: { x: 84, y: 24 }, sticker: { name: 'sea turtle', img: art.turtle, fact: L.stickers.turtle } },
     { id: 'stars', name: 'Starry Night', icon: '✨', pos: { x: 20, y: 50 }, sticker: { name: 'kookaburra', img: art.kookaburra, fact: L.stickers.kookaburra } },
     { id: 'croc', name: 'Crocodile River', icon: '🐊', pos: { x: 49, y: 21 }, sticker: { name: 'crocodile', img: art.croc, fact: L.stickers.croc } },
