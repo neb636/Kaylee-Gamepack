@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "crocs-before",
+  "title": "Crocs before",
+  "video": "crocs-before.mp4",
+  "gif": "crocs-before.gif",
+  "seconds": 9,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "croc-ride",
+      "where": "croc-ride",
+      "seconds": 3,
+      "fps": 35,
+      "status": "ok"
+    },
+    {
+      "name": "Australia croc snap",
+      "where": "#/world/australia/croc/snap",
+      "seconds": 3,
+      "fps": 33.9,
+      "status": "ok"
+    }
+  ]
+}
