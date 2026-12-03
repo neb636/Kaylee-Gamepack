@@ -1,6 +1,7 @@
 // The round pin on a 2D country's map (Australia, Egypt, Peru, Italy): one button, any picture inside.
-// Until its stamp is hers it bobs and its gold ring pulses (the `world-glow` halo); once done it sits still and wears
-// the green tick. Place it inside a FitBox: x and y are % of the map, and the size reads the FitBox's cqw.
+// Until its stamp is hers it bobs and its gold ring pulses (the `map-pin-glow` halo, softer and slower than
+// `world-glow`); once done it sits still and wears the green tick. Place it inside a FitBox: x and y are % of the
+// map, and the size reads the FitBox's cqw.
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { HudGlyph, sounds } from '../../sdk'
@@ -76,8 +77,8 @@ export function MapPin({ label, x, y, onTap, done = false, dim = false, wiggle =
       }}
     >
       <span
-        className={calling ? 'world-glow' : undefined}
-        style={{ position: 'relative', display: 'block', width: size, height: size, borderRadius: '50%', background: '#fff', border: '5px solid var(--gold)', boxShadow: '0 6px 0 rgba(75, 58, 140, 0.22)' }}
+        className={calling ? 'map-pin-glow' : undefined}
+        style={{ position: 'relative', display: 'block', width: size, height: size, borderRadius: '50%', background: '#fff', border: '4px solid var(--gold)', boxShadow: '0 6px 0 rgba(75, 58, 140, 0.22)' }}
       >
         {/* The face: round and clipped, so a full-bleed picture stays a circle too. */}
         <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', overflow: 'hidden', display: 'grid', placeItems: 'center', fontSize: `calc(${size} * 0.42)`, lineHeight: 1 }}>{children}</span>
