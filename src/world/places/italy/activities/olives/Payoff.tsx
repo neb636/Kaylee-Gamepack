@@ -12,7 +12,7 @@ import { Spina } from '../../puppets/Spina'
 import { useWord } from '../../WordCard'
 import { OliveSvg, Scene, Stand, Table } from './bits'
 import { Bruschetta, Spark, StarMark } from './props'
-import { OliveTree, TREE_H, TREE_W } from './tree'
+import { TREE_H, TREE_W } from './tree'
 
 const O = L.olives
 // A quick pizzica (tarantella from Puglia): fast triplets, the jingles on the strong beats.
@@ -125,7 +125,7 @@ export function Payoff({ onDone }: { onDone: () => void }) {
         transition={{ duration: 1.4 }}
         style={{ position: 'absolute', left: `${lay.tree.x - tw / 2}%`, top: `${lay.tree.base - lay.tree.h}%`, width: `${tw}%`, height: `${lay.tree.h}%`, transformOrigin: '50% 100%', zIndex: 1, willChange: 'transform' }}
       >
-        <OliveTree />
+        <img src={art.oliveTree} alt="" draggable={false} style={{ width: '100%', height: '100%', display: 'block' }} />
         {shimmer > 0 &&
           [
             [20, 30], [40, 12], [55, 20], [70, 15], [85, 38], [30, 48], [62, 40], [12, 45], [48, 30],

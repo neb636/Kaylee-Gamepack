@@ -78,14 +78,14 @@ screens, stickers and character references.
   no generated picture left: keep it that way.
 - **Italy's Olive Grove is drawn by hand too** (user feedback, 2026-12-02: do the same for the olives). Its two
   backdrops are drawn in code for the scene's picture box (`activities/olives/scenes.tsx`: the grove in Puglia with
-  its red soil, trulli and dry stone wall, which also backs Spina's story, and the inside of the mill), and so is the
-  old olive tree (`tree.tsx`), all in the shelf's look with no outlines. The tree is built from its three combing
-  paths (`BRANCHES`), so the rake always runs along the wood: move a bough by changing its path, not the drawing.
+  its red soil, trulli and dry stone wall, which also backs Spina's story, and the inside of the mill), in the shelf's look with no outlines.
+  **The old olive tree is the one generated picture kept** (`assets/olive-tree.webp`; the user preferred it to a
+  hand-drawn tree, 2026-12-02): leave it, and don't redraw it unasked. Its combing paths are `BRANCHES` in `tree.ts`.
   What she plays with keeps Italy's brown ink line (`props.tsx`: the rake, the mill's tub and millstone, the jug, the
   bowls, the bruschetta; `assets/tambourine.svg`, which the opera and the hub show too), like the olives, the basket
   and the net. Spina's sticker `assets/sticker-spina.svg` is a still of her puppet. Its little pictures (the suns on
-  the bowls, the sparkles, the star on the stamp button) are drawn, not emoji. The olive grove has no generated
-  picture left: keep it that way.
+  the bowls, the sparkles, the star on the stamp button) are drawn, not emoji. Apart from the tree, the olive grove
+  has no generated picture left: keep it that way.
 - **Italy's Trevi Fountain is drawn by hand too, and it is a new game** (user feedback, 2026-12-02: a redraw of the
   old level was still lame and looked bad, so it was rebuilt). Its four scenes are drawn in code for the screen they
   are on (`activities/trevi/scenes/`: the hill, the valley and Rome; `FountainScene.tsx`: the fountain, which also

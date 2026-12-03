@@ -6,16 +6,17 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { burst, say, spendHint, SparklePuppet, sounds, useAlive, useLandscape, wait, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { sfx } from '../../../../kit/sfx'
+import { art } from '../../art'
 import { L } from '../../lines'
 import { INK } from '../../puppets/ink'
 import { Spina } from '../../puppets/Spina'
 import { Basket, OliveSvg, Scene, Stand, SunButton, type OliveColor } from './bits'
 import { Rake } from './props'
-import { BRANCHES, OliveTree, TREE_H, TREE_W, type Pt } from './tree'
+import { BRANCHES, TREE_H, TREE_W, type Pt } from './tree'
 
 const O = L.olives
 
-// The tree's box is 1000 x 843 and its boughs are drawn along BRANCHES (tree.tsx), trunk outward.
+// The tree picture is 1000 x 843; BRANCHES (tree.ts) are its boughs, measured on it, trunk outward.
 const COLORS: OliveColor[] = ['green', 'green', 'purple', 'green', 'black', 'green', 'green', 'purple']
 const PER_BRANCH = [7, 6, 7]
 /** Olives on branch 0 and 2 that bonk Spina instead of landing in the net (by index along the branch). */
@@ -354,9 +355,7 @@ export function Grove({ onBranch, onDone }: { onBranch: (n: number) => void; onD
 
       {/* The old olive tree, with its olives, the dotted arrow and the rake. */}
       <div ref={treeEl} style={{ position: 'absolute', left: `${tl}%`, top: `${tt}%`, width: `${tw}%`, height: `${lay.tree.h}%`, zIndex: 2 }}>
-        <motion.div animate={{ rotate: [0, 0.6, 0, -0.4, 0] }} transition={{ repeat: Infinity, duration: 6, ease: 'easeInOut' }} style={{ position: 'absolute', inset: 0, transformOrigin: '50% 100%', pointerEvents: 'none', willChange: 'transform' }}>
-          <OliveTree />
-        </motion.div>
+        <motion.img src={art.oliveTree} alt="" draggable={false} animate={{ rotate: [0, 0.6, 0, -0.4, 0] }} transition={{ repeat: Infinity, duration: 6, ease: 'easeInOut' }} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', transformOrigin: '50% 100%', pointerEvents: 'none', willChange: 'transform' }} />
         <svg viewBox={`0 0 ${TREE_W} ${TREE_H}`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' }}>
           {phase === 'comb' && (
             <g>

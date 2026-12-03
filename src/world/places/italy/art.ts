@@ -13,6 +13,7 @@ import mandolin from './assets/mandolin.svg'
 import mozzarellaPiece from './assets/topping-mozzarella.svg'
 import nino from './assets/sticker-nino.svg'
 import mushroom from './assets/topping-mushroom.svg'
+import oliveTree from './assets/olive-tree.webp'
 import olive from './assets/topping-olive.svg'
 import peel from './assets/peel.svg'
 import pepper from './assets/topping-pepper.svg'
@@ -44,6 +45,7 @@ export const art = {
   mushroom,
   nino,
   olive,
+  oliveTree,
   peel,
   pepper,
   pizzaWheel,

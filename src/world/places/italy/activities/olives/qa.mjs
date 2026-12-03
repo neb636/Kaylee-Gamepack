@@ -8,7 +8,7 @@ const open = (section, wait = 1500) => async (page, base) => {
   await page.waitForTimeout(wait)
 }
 
-// The boughs, in the tree's own box (tree.tsx `BRANCHES`, 1000 x 843), trunk outward.
+// The boughs, in the tree's own box (tree.ts `BRANCHES`, 1000 x 843), trunk outward.
 const BRANCHES = [
   [[430, 510], [340, 466], [262, 440], [190, 413], [132, 372], [84, 322]],
   [[592, 350], [566, 262], [516, 200], [452, 156], [382, 122]],
