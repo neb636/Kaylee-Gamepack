@@ -1,8 +1,9 @@
 // The home globe's geometry and its picture: the shared land outlines (land.ts) as shapes on a ball, which way the
-// ball is turned, what is under her finger, and the painting itself (a 2D canvas: flat pastel land with a lip of
-// shade, streaks on the sea, drifting clouds, one soft shade on the far side). No three.js: this loads at startup.
+// ball is turned, what is under her finger, and the painting itself (a 2D canvas: soft clay land, raised on a lip of
+// shade with a light top edge, over a plain sea, drifting clouds, one soft shade on the far side). No three.js: this
+// loads at startup.
 import { clamp, DEG, TO_DEG, wrapAngle } from '../../sdk/math'
-import { AFRICA, antarcticaCoast, ARABIA, AUSTRALIA, EURASIA, EUROPE_BOX, GREENLAND, ISLANDS, LAND_COLORS, NORTH_AMERICA, SOUTH_AMERICA, type LandColor, type Pt } from './land'
+import { AFRICA, antarcticaCoast, ARABIA, AUSTRALIA, EURASIA, EUROPE_BOX, GREENLAND, ISLANDS, NORTH_AMERICA, SOUTH_AMERICA, type LandColor, type Pt } from './land'
 
 export type Continent = 'northAmerica' | 'southAmerica' | 'europe' | 'africa' | 'asia' | 'australia' | 'antarctica'
 
@@ -133,8 +134,11 @@ const SHAPES: Shape[] = [
 ]
 const MOST = Math.max(...SHAPES.map((s) => s.ring.length))
 
-/** The lip under each color: the same hue, a little deeper and cooler (shelf/STYLE.md's shades). */
-const LAND_SHADE: Record<LandColor, string> = { north: '#5cc6a6', south: '#f09d80', europe: '#a48fe6', asia: '#e7699c', africa: '#ecc95c', australia: '#e89a62', ice: '#d9d3ef' }
+/** The land's clay: land.ts's pastels, a step richer so the continents stand out from the sea (the Poles' globe keeps
+ *  the paler originals). */
+const CLAY: Record<LandColor, string> = { north: '#7ddcbc', south: '#ffb294', europe: '#bba4f3', asia: '#ff8dbb', africa: '#fae07e', australia: '#ffa874', ice: '#fffaf4' }
+/** The lip under each color: the same hue, deeper and cooler (shelf/STYLE.md's shades). */
+const LAND_SHADE: Record<LandColor, string> = { north: '#4eb592', south: '#e8896a', europe: '#957cdc', asia: '#dc5a90', africa: '#e2bb48', australia: '#e3884e', ice: '#d2cbeb' }
 
 function inside({ ring, box }: Shape, lon: number, lat: number) {
   if (lon < box[0] || lon > box[2] || lat < box[1] || lat > box[3]) return false
@@ -156,9 +160,6 @@ export function continentAt(lon: number, lat: number): Continent | undefined {
   for (let i = SHAPES.length - 1; i >= 0; i--) if (!SHAPES[i].polar && inside(SHAPES[i], lon, lat)) return SHAPES[i].continent
   return undefined
 }
-
-/** Is there any land here (for keeping the sea's streaks off the coasts)? */
-const isLand = (lon: number, lat: number) => lat < antarcticaCoast(wrapLon(lon)) + 3 || lat > 74 || SHAPES.some((s) => !s.polar && inside(s, wrapLon(lon), lat))
 
 // ---- Turning the ball ----
 
@@ -273,29 +274,6 @@ function landPath(s: Shape, t: Turn, R: number, behind: boolean): Path2D | null 
   return p
 }
 
-/** A little random-number maker with a seed, so the sea's streaks are the same every time. */
-function seeded(seed: number) {
-  return () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0
-    return seed / 4294967296
-  }
-}
-
-/** Light streaks on the open sea: [lon, lat, length in degrees]. They turn with the globe, so the sea shows the spin. */
-const STREAKS: [number, number, number][] = (() => {
-  const rnd = seeded(7)
-  const out: [number, number, number][] = []
-  for (let tries = 0; out.length < 40 && tries < 900; tries++) {
-    const lon = -180 + rnd() * 360
-    const lat = -56 + rnd() * 114
-    const len = 5 + rnd() * 6
-    if ([-0.4, 0, 0.5, 1, 1.4].some((f) => isLand(lon + (len * f) / Math.max(0.3, Math.cos(lat * DEG)), lat) || isLand(lon, lat + 5) || isLand(lon, lat - 5))) continue
-    if (out.some(([o, a]) => Math.abs(a - lat) < 7 && Math.abs(wrapAngle((o - lon) * DEG)) * TO_DEG < 24)) continue
-    out.push([lon, lat, len])
-  }
-  return out
-})()
-
 /** Clouds over the globe: [lon, lat, size (of the radius), drift (degrees a second)]. */
 const CLOUDS: [number, number, number, number][] = [
   [-150, 34, 0.26, 1.1],
@@ -336,6 +314,30 @@ export interface Stalk {
 }
 
 const SHADE = '75, 58, 140' // the app's cool shadow (#4b3a8c)
+
+/**
+ * Rounds a piece of clay land: inside its outline, a soft light along the coasts that face the sun (top left) and a
+ * soft shade along the far ones. Each is the blurred shadow of everything outside the outline, nudged in from one side.
+ */
+function rounded(g: CanvasRenderingContext2D, p: Path2D, R: number, lip: number, px: number) {
+  const pad = R * 1.1
+  const outside = new Path2D()
+  outside.rect(-pad, -pad, pad * 2, pad * 2)
+  outside.addPath(p)
+  g.save()
+  g.clip(p)
+  g.fillStyle = '#000'
+  g.shadowBlur = lip * 1.6 * px
+  g.shadowColor = 'rgba(255, 255, 255, 0.6)'
+  g.shadowOffsetX = lip * 0.6 * px
+  g.shadowOffsetY = lip * 0.8 * px
+  g.fill(outside, 'evenodd')
+  g.shadowColor = `rgba(${SHADE}, 0.2)`
+  g.shadowOffsetX = -lip * 0.6 * px
+  g.shadowOffsetY = -lip * 0.9 * px
+  g.fill(outside, 'evenodd')
+  g.restore()
+}
 
 function stalks(g: CanvasRenderingContext2D, list: Stalk[], R: number) {
   g.lineCap = 'round'
@@ -385,40 +387,36 @@ export function paintGlobe(g: CanvasRenderingContext2D, R: number, view: View, t
   g.arc(0, 0, R, 0, full)
   g.clip()
 
-  // Streaks on the water.
-  g.lineCap = 'round'
-  g.strokeStyle = '#fff'
-  g.lineWidth = Math.max(2, R * 0.011)
-  for (const [lon, lat, len] of STREAKS) {
-    const stretch = len / Math.max(0.3, Math.cos(lat * DEG))
-    const [x0, y0, z0] = project(lon, lat, t)
-    const [x1, y1, z1] = project(lon + stretch / 2, lat, t)
-    const [x2, y2, z2] = project(lon + stretch, lat, t)
-    const z = Math.min(z0, z1, z2)
-    if (z < 0.12) continue
-    g.globalAlpha = Math.min(0.38, (z - 0.12) * 1.2)
-    g.beginPath()
-    g.moveTo(x0 * R, -y0 * R)
-    g.quadraticCurveTo(x1 * R * 2 - (x0 + x2) * R * 0.5, -(y1 * R * 2 - (y0 + y2) * R * 0.5), x2 * R, -y2 * R)
-    g.stroke()
-  }
-  g.globalAlpha = 1
-
   // The land: each shape's lip of shade first (down and right, away from the light), then every shape's color.
   const antipode: Pt = [wrapLon(view.lon + 180), -view.lat]
   const paths = SHAPES.map((s) => landPath(s, t, R, !s.polar && inside(s, antipode[0], antipode[1])))
-  const lip = Math.max(2, R * 0.014)
-  g.translate(lip * 0.7, lip)
+  // Clay: every piece sits up off the sea on a thick lip, throws a soft shadow on the water, and is rounded at its
+  // edges (light along the coasts facing the sun, shade along the far ones).
+  const lip = Math.max(3, R * 0.022)
+  const px = g.getTransform().a // shadows are in device pixels, not the canvas's own
+  const all = new Path2D()
+  for (const p of paths) if (p) all.addPath(p)
+  g.save()
+  g.shadowColor = `rgba(${SHADE}, 0.3)`
+  g.shadowBlur = lip * 2.4 * px
+  g.shadowOffsetX = lip * 0.9 * px
+  g.shadowOffsetY = lip * 1.5 * px
+  g.fillStyle = LAND_SHADE.north
+  g.fill(all)
+  g.restore()
+  g.translate(lip * 0.6, lip)
   SHAPES.forEach((s, i) => {
     if (!paths[i]) return
     g.fillStyle = LAND_SHADE[s.color]
-    g.fill(paths[i])
+    g.fill(paths[i]!)
   })
-  g.translate(-lip * 0.7, -lip)
+  g.translate(-lip * 0.6, -lip)
   SHAPES.forEach((s, i) => {
-    if (!paths[i]) return
-    g.fillStyle = LAND_COLORS[s.color]
-    g.fill(paths[i])
+    const p = paths[i]
+    if (!p) return
+    g.fillStyle = CLAY[s.color]
+    g.fill(p)
+    rounded(g, p, R, lip, px)
   })
 
   // Where each pin floats, a soft shadow on the ground under it.
