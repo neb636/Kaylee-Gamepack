@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "croc-after",
+  "title": "Croc after",
+  "video": "croc-after.mp4",
+  "gif": "croc-after.gif",
+  "seconds": 8,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "croc-ride",
+      "where": "croc-ride",
+      "seconds": 3,
+      "fps": 29.6,
+      "status": "ok"
+    },
+    {
+      "name": "Australia croc snap",
+      "where": "#/world/australia/croc/snap",
+      "seconds": 2,
+      "fps": 23.9,
+      "status": "ok"
+    }
+  ]
+}
