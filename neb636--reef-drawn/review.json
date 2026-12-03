@@ -1,7 +1,7 @@
 {
  "title": "Great Barrier Reef: drawn by hand",
  "checkIn": "fix",
- "kaylee": "The same hide-and-seek on a reef that's now drawn by hand: Shelly paddles, the puffer puffs up when poked, the shell shows a pearl, and the octopus peeks out of her cave.",
+ "kaylee": "The same hide-and-seek on a reef that's now drawn by hand: the puffer puffs up when poked, the shell shows a pearl, and the octopus peeks out of her cave.",
  "questions": [
   "Does the new reef look right, or is anything still cheesy?",
   "Shelly kept her mint skin and lilac shell: is she cute enough to be the sticker?",
@@ -13,12 +13,12 @@
    "title": "The reef",
    "before": "pics/reef-before.jpg",
    "after": "pics/reef-after.jpg",
-   "caption": "No generated pictures or emoji left in the level. The friends are puppets; the reef is drawn in code."
+   "caption": "The reef is drawn in code and the friends are puppets. Shelly the turtle is her original picture, as you asked."
   },
   {
    "title": "Who lives there",
    "after": "pics/reef-friends.jpg",
-   "caption": "Seven new puppets next to Koko, in the same ink line. Each has a hello (poked) and a cheer (found)."
+   "caption": "Six new puppets next to Koko, in the same ink line. Each has a hello (poked) and a cheer (found)."
   }
  ],
  "links": [

@@ -12,7 +12,7 @@
       "name": "reef-find-them-all",
       "where": "reef-find-them-all",
       "seconds": 30,
-      "fps": 12,
+      "fps": 10.5,
       "status": "ok"
     }
   ]
