@@ -1,10 +1,12 @@
 {
-  "title": "Crocodile River: a warmer sky",
+  "title": "Crocodile River: a warmer sky and cuter hatchlings",
   "checkIn": "fix",
-  "kaylee": "The billabong's sky is bright blue again, with warm red-orange cliffs like the old picture.",
+  "kaylee": "Bright blue sky and orange cliffs again, and three round, big-eyed baby crocs who sit up and smile.",
+  "reels": [{ "name": "babies-before", "moments": [] }, { "name": "babies-after", "moments": [] }],
   "pictures": [
-    { "title": "The original picture", "after": "pics/original.png", "caption": "The warmth to match: clear blue sky, orange cliffs" },
-    { "title": "The redraw", "before": "pics/before.png", "after": "pics/after.png", "caption": "Pale teal sky and grey hills → bright blue sky, peach haze, red-orange escarpments" }
+    { "title": "The new hatchling", "after": "pics/hatchling.png", "caption": "Sitting up, big glossy eyes, cream jaw and belly, spots and a curled tail, like your picture. Right: how she looks peeking out of Chompy's mouth" },
+    { "title": "The original sky", "after": "pics/original.png", "caption": "The warmth to match: clear blue sky, orange cliffs" },
+    { "title": "The redrawn sky", "before": "pics/before.png", "after": "pics/after.png", "caption": "Pale teal sky and grey hills → bright blue sky, peach haze, red-orange escarpments" }
   ],
   "links": [{ "label": "Play Crocodile River", "hash": "#/world/australia/croc" }],
   "questions": []
