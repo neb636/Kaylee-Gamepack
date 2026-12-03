@@ -99,7 +99,7 @@ const CLOUDS = [
 
 // Uluru, as on the game shelf's banner: a long rock with steep rounded ends and a gently rolling top. Drawn lit on its
 // left and turned round, so the sun's side is the bright one.
-const ROCK = 'M226 306C230 280 240 256 258 236C274 218 296 206 326 200C360 194 410 190 470 190C520 189 560 194 600 192C650 190 700 192 740 198C772 204 796 216 814 234C834 254 846 280 852 306Z'
+export const ROCK = 'M226 306C230 280 240 256 258 236C274 218 296 206 326 200C360 194 410 190 470 190C520 189 560 194 600 192C650 190 700 192 740 198C772 204 796 216 814 234C834 254 846 280 852 306Z'
 const BUSHES = Array.from({ length: 46 }, (_, i) => ({ x: -900 + i * 66 + rnd(i, 1.3) * 34, r: 7 + rnd(i, 2.1) * 8, on: rnd(i, 3.7) > 0.28 })).filter((b) => b.on)
 
 /** Far away: ranges in the haze, the domes of Kata Tjuta, Uluru, and a line of scrub along the plain. The drawing

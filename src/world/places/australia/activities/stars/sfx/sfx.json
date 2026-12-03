@@ -1,0 +1,8 @@
+[
+ { "id": "bed", "label": "the outback at night: crickets, a soft breeze", "prompt": "Calm Australian outback at night: soft steady crickets, a gentle cool breeze, very quiet and peaceful, a sleepy feeling. Seamless loop, no music, no voices.", "seconds": 15, "loop": true },
+ { "id": "laugh", "label": "Kooky's kookaburra laugh", "prompt": "A kookaburra bird's laughing call, short and cheerful, koo-koo-koo-kaa-kaa-kaa rising and falling, funny and friendly. Close, clean. No music, no human voices.", "seconds": 2 },
+ { "id": "whoosh", "label": "a shooting star", "prompt": "A soft magical shooting star whoosh with a tiny glittery sparkle tail, light and airy, gentle. No music, no voices.", "seconds": 1.2 },
+ { "id": "moon", "label": "the moon glints", "prompt": "One soft glassy bell chime with a gentle shimmer, dreamy and warm like a music box note. Short, clean. No voices.", "seconds": 1 },
+ { "id": "rustle", "label": "dry grass in the dark", "prompt": "A short soft rustle of dry grass shaken once by a hand at night. Gentle, close, clean. No music, no voices.", "seconds": 0.7 },
+ { "id": "tok", "label": "a knock on the big rock", "prompt": "One soft deep hollow knock on a big sandstone rock, a friendly earthy tok with a tiny echo. Close, clean. No music, no voices.", "seconds": 0.6 }
+]

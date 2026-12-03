@@ -150,6 +150,15 @@ generated concept picture (`docs/3d-characters.md`).
   (`assets/sea-turtle.webp`, also her sticker and her party guest): a puppet of her was tried and the user preferred
   the picture (2026-12-02), so ask before redrawing her. Australia's map, its puzzles and its coloring pages still use
   generated pictures, and so do the levels not named here.
+- **Australia's Starry Night is drawn by hand too** (user feedback, 2026-12-02: finish the whole country in this
+  style). The night is the Red Outback after dark, drawn in code (`activities/stars/Scene.tsx`): a deep sky with the
+  Milky Way and a crescent moon, Uluru and the ranges in moonlight (the outback's own rock shape), the plain in plum
+  shadow with a ghost gum, spinifex and bushes, in the shelf's look with no outlines, lit from the moon's side. Its
+  horizon is low, and the Southern Cross is laid out to stay above it on every screen. The stars she lights (`Star`
+  in that file) and Kooky wear Australia's ink line; a lit star is a second drawing fading in, never a CSS filter.
+  Kooky the kookaburra is a puppet (`puppets/Kooky.tsx`, on the reef friends' helpers) who throws her head back to
+  laugh; her sticker `assets/sticker-kooky.svg` is a still of the puppet. Starry Night has no generated picture left:
+  keep it that way.
 
 ## Every 2D scene
 
