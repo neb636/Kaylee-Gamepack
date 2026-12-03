@@ -7,8 +7,9 @@ import { HudGlyph, sounds } from '../../sdk'
 
 /** The drawn circle: 52 px on a phone's small map, growing with the map to 88 px and more on an iPad. */
 export const PIN_SIZE = 'clamp(52px, 12cqw, 118px)'
-/** Her finger's target never drops below 64 px (AGENTS.md, rule 4), even when the circle drawn in it is smaller. */
-const MIN_TARGET = '64px'
+/** Her finger's target (AGENTS.md, rule 4), even when the circle drawn in it is smaller: world.css's --target less 8 px,
+ *  so 88 px on an iPad, 76 px on an iPhone upright and 64 px on its side (China's pins do the same). */
+const MIN_TARGET = 'max(64px, calc(var(--target) - 8px))'
 
 export interface MapPinProps {
   label: string
@@ -24,7 +25,7 @@ export interface MapPinProps {
   wiggle?: boolean
   /** Its place in the row, so the pins pop in one after another. */
   index?: number
-  /** The drawn circle's width and height (the touch target is at least 64 px around it). */
+  /** The drawn circle's width and height (the touch target is at least MIN_TARGET around it). */
   size?: string
   /** What's inside the ring: <PinPicture>, an emoji, anything. */
   children: ReactNode
@@ -53,7 +54,7 @@ export function MapPin({ label, x, y, onTap, done = false, dim = false, wiggle =
         top: `${y}%`,
         translate: '-50% -50%',
         // The touch target: an explicit width AND height (WebKit ignores aspect-ratio on a button, which stretched
-        // Peru's pins into ovals), never under 64 px; the circle is drawn in its middle.
+        // Peru's pins into ovals), never under MIN_TARGET; the circle is drawn in its middle.
         width: `max(${MIN_TARGET}, ${size})`,
         height: `max(${MIN_TARGET}, ${size})`,
         padding: 0,
