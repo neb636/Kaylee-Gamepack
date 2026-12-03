@@ -1,0 +1,11 @@
+{
+  "title": "Crocodile River: a warmer sky",
+  "checkIn": "fix",
+  "kaylee": "The billabong's sky is bright blue again, with warm red-orange cliffs like the old picture.",
+  "pictures": [
+    { "title": "The original picture", "after": "pics/original.png", "caption": "The warmth to match: clear blue sky, orange cliffs" },
+    { "title": "The redraw", "before": "pics/before.png", "after": "pics/after.png", "caption": "Pale teal sky and grey hills → bright blue sky, peach haze, red-orange escarpments" }
+  ],
+  "links": [{ "label": "Play Crocodile River", "hash": "#/world/australia/croc" }],
+  "questions": []
+}
