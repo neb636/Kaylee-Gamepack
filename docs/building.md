@@ -88,7 +88,7 @@ src/world/places/<id>/
   activities/      # one folder per activity, each with its sections.ts
   puppets/*.tsx    # 2D: the friend and main animals as live puppets, plus index.ts for #/world/puppets
   characters/      # 3D (Thailand): the family's looks and Kaylee (the engine and the rig are in src/world/engine3d/)
-  assets/*.webp    # from art/source/world/<id>/*.png via `npm run art -- world`
+  assets/          # hand-drawn SVG; generated stickers and puzzle pictures as webp (`npm run art -- world`)
 ```
 
 Reusable pieces in `src/world/kit/`: `useStampFlow` + `ActivityProps` (`stampFlow.tsx`: what happens when an activity
@@ -103,9 +103,8 @@ and the world map's Theater shows every country's videos.
 Adding a country: make the folder, put its pin on the home globe (`globe` in `meta.ts`, and its picture: `WINDOWS` in
 `src/world/globe/Medallion.tsx`, see Pins in `src/world/shelf/STYLE.md`),
 write its plan in `planning/around-the-world/`, draw its shelf banner and an icon per activity (`src/world/shelf/STYLE.md`),
-generate backgrounds, props and character reference pictures with Codex
-(`codex exec -m gpt-6.1-sol -c model_reasoning_effort="medium" ...`, style rules from `art/STYLE.md`; tell Codex never
-to run git or gh), build the friend's characters, cast their voices, then
+draw its scenes and props by hand in SVG (`docs/art.md`: in 2D only stickers, puzzle pictures, puppets' reference
+pictures and `Buddy` sprites are generated, `art/STYLE.md`), build the friend's characters, cast their voices, then
 `node scripts/world-voice-lines.mjs && node scripts/generate-voice.mjs`, `npm run verify`, and QA (`docs/qa.md`).
 
 **Adding an activity, end to end** (in this order; `docs/code-map.md` shows where a sibling's pieces live):
@@ -117,7 +116,7 @@ to run git or gh), build the friend's characters, cast their voices, then
 5. Its lines in the country's `lines.ts` (and a speaker in `cast.json` if new), the sticker fact, and its shelf card's
    name line in `src/world/lines.ts` (`WORLD_LINES.shelf.games['<place>/<id>']`); then
    `node scripts/world-voice-lines.mjs` (verify fails if you forget).
-6. A shelf icon `src/world/shelf/icons/<place>/<id>.svg` (`shelf/STYLE.md`); art via `npm run art`.
+6. A shelf icon `src/world/shelf/icons/<place>/<id>.svg` (`shelf/STYLE.md`); its 2D art drawn by hand (`docs/art.md`).
 7. A QA motion scenario for its core verb (the country's `qa.mjs` or the activity's own, `docs/qa.md`).
 8. `npm run sections-readme` (the sections page and the code map), `npm run verify`, then the `ship` skill.
 9. At the ship check-in: move it from `inTheWorks` to `activities`.
@@ -136,7 +135,7 @@ place things by per-device fractions: that's how Etna's summit ended up under th
 about (the crater, the canal fork) stays inside the stage's safe zone. In 3D the camera frames what matters
 (`engine3d/camera.ts` fits a box), in portrait and landscape.
 
-**Scenes are worlds, not pictures.** In 2D, generate scenes as layers (sky, far, mid, near, foreground) that move at
+**Scenes are worlds, not pictures.** In 2D, draw scenes as layers (sky, far, mid, near, foreground) that move at
 different speeds when the camera moves; a strip that scrolls must tile seamlessly (no mirrored copies). What she touches
 or follows is part of the art (paint the trail into the mountain), not lines drawn by code over a painting. No emoji as
 objects in a scene (fine in UI chips), and code-drawn props use the same flat 5-unit-outline style. Two different things
