@@ -37,12 +37,12 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
 <h1>Bao Bao redrawn</h1>
-<p class="kaylee">Bao Bao the panda is fluffier and cuter everywhere in China: soft cheek fur, a tuft on top, big sparkly eyes, heart paw pads and a fuller bow.</p>
+<p class="kaylee">Bao Bao the panda is cuter everywhere in China: a smooth round head with a tuft on top, big sparkly eyes, heart paw pads and a fuller bow.</p>
 
 <h2>Watch</h2><figure><video src="reel/baobao.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Baobao · 13 s</figcaption></figure>
 <h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/lab-before.png" alt="Before: Bao Bao" loading="lazy"><span>Before</span></div><div><img src="pics/lab-after.png" alt="After: Bao Bao" loading="lazy"><span>After</span></div>
-<figcaption><b>Bao Bao</b>: Same pose and same moves; every part redrawn</figcaption></figure>
+<figcaption><b>Bao Bao</b>: Round two: smooth round head (no cheek frills), arms that grow out of her shoulders</figcaption></figure>
 <figure class="pair"><div><img src="pics/bamboo-before.png" alt="Before: In the Bamboo Forest" loading="lazy"><span>Before</span></div><div><img src="pics/bamboo-after.png" alt="After: In the Bamboo Forest" loading="lazy"><span>After</span></div>
 <figcaption><b>In the Bamboo Forest</b></figcaption></figure>
 <figure class="pair"><div><img src="pics/hotpot-before.png" alt="Before: At Hotpot Night" loading="lazy"><span>Before</span></div><div><img src="pics/hotpot-after.png" alt="After: At Hotpot Night" loading="lazy"><span>After</span></div>
@@ -50,17 +50,17 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <figure class="pair"><div><img src="pics/sticker-before.png" alt="Before: Her sticker, map face and dumpling ticket" loading="lazy"><span>Before</span></div><div><img src="pics/sticker-after.png" alt="After: Her sticker, map face and dumpling ticket" loading="lazy"><span>After</span></div>
 <figcaption><b>Her sticker, map face and dumpling ticket</b>: Now a still of the puppet, so the sticker and the friend she plays with match</figcaption></figure>
 <figure class="solo"><img src="pics/actions.png" alt="Every action" loading="lazy">
-<figcaption><b>Every action</b></figcaption></figure>
+<figcaption><b>Every action</b>: Raised arms stay attached to her body; toe beans are at her fingertips again</figcaption></figure>
 <figure class="solo"><img src="pics/clothes.png" alt="Her train clothes still fit" loading="lazy">
 <figcaption><b>Her train clothes still fit</b></figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>Cheek fluff: keep it, or a smooth round head?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<h2>Your call</h2><ol><li><p>The little tuft on top of her head: keep it?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
 <li><p>Nai Nai (the grandma panda at hotpot) is still her old picture. Redraw her to match next?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/puppets/baobao">Bao Bao in the puppet lab (try every action)</a> <a class="pill" href="../#/world/china/bamboo/r1">Bamboo Forest</a></p>
 </main>
 <script>
-const qs=["Cheek fluff: keep it, or a smooth round head?","Nai Nai (the grandma panda at hotpot) is still her old picture. Redraw her to match next?"],titles=[]
+const qs=["The little tuft on top of her head: keep it?","Nai Nai (the grandma panda at hotpot) is still her old picture. Redraw her to match next?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
