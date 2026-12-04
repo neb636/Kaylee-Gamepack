@@ -1,5 +1,5 @@
 // China: "Bao Bao's Dragon Parade" (plan: planning/around-the-world/china.md (retired; in git history)). Built in stages: the scroll map and the
-// Shanghai Dumpling House came first, then the Bamboo Forest and the Great Wall, then Hotpot Night, the Magic Brush, the Great Race,
+// Shanghai Dumpling House came first, then the Bamboo Forest and the Great Wall, then Hotpot Night, the Magic Brush,
 // the Bullet Train and the Dragon Parade finale. Every lantern is open from the start; each stamp brings a friend to the parade.
 import { motion } from 'motion/react'
 import { useEffect, useState, type ComponentType } from 'react'
@@ -14,7 +14,6 @@ import { MagicBrush } from './activities/brush/MagicBrush'
 import { DumplingHouse } from './activities/dumplings/DumplingHouse'
 import { Hotpot } from './activities/hotpot/Hotpot'
 import { Parade } from './activities/parade/Parade'
-import { GreatRace } from './activities/race/GreatRace'
 import { BulletTrain } from './activities/train/BulletTrain'
 import { GreatWall } from './activities/wall/GreatWall'
 import { art } from './art'
@@ -29,12 +28,11 @@ const ACTIVITIES: Record<string, ComponentType<ActivityProps>> = {
   wall: GreatWall,
   hotpot: Hotpot,
   brush: MagicBrush,
-  race: GreatRace,
   train: BulletTrain,
   dumplings: DumplingHouse,
 }
 
-/** The seven lantern spots on the scroll map (the painted cream circles in scene-china-map), in % of the picture.
+/** The six lantern spots on the scroll map (the painted cream circles in scene-china-map), in % of the picture.
  *  `face` is the friend who shows in the lantern once it's lit. Only activities listed in meta.activities are playable. */
 /**
  * The pins sit on the pads painted on the map. Each touch target is a --pin square (88 px on iPad, 64 px on iPhone),
@@ -46,7 +44,6 @@ const LANTERNS = [
   { id: 'bamboo', name: 'Bamboo Forest', icon: '🎋', x: 42, y: 42.7, face: art.baobao },
   { id: 'hotpot', name: 'Hotpot Night', icon: '🍲', x: 54.3, y: 44, face: art.hong },
   { id: 'brush', name: 'The Magic Brush', icon: '🖌️', x: 58, y: 62.6, face: art.crane },
-  { id: 'race', name: 'The Great Race', icon: '🐭', x: 72.8, y: 61.7, face: art.mouse },
   { id: 'train', name: 'Bullet Train', icon: '🚄', x: 79.4, y: 14.8, face: art.tiger },
   { id: 'dumplings', name: 'Dumpling House', icon: '🥟', x: 85.2, y: 47.6, face: art.doudou },
 ]
@@ -261,7 +258,7 @@ function Petals() {
   )
 }
 
-/** The dragon parade: one lantern lights up for every stamp; when all seven glow, the finale opens. */
+/** The dragon parade: one lantern lights up for every stamp; when all six glow, the finale opens. */
 function ParadePanel({ lit, total, ready, onOpen }: { lit: number; total: number; ready: boolean; onOpen: () => void }) {
   return (
     <motion.button

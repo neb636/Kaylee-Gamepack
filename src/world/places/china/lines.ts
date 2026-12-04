@@ -17,10 +17,6 @@ const houhou = as('houhou')
 const nainai = as('nainai')
 const hong = as('hong')
 const crane = as('crane')
-const mouse = as('mouse')
-const ox = as('ox')
-const rabbit = as('rabbit')
-const dragon = as('dragon')
 const tiger = as('tiger')
 const camel = as('camel')
 const yak = as('yak')
@@ -242,68 +238,6 @@ export const L = {
     end: crane('What a beautiful painting!'),
     tapCrane: [crane('Oh my!'), crane('Hee hee!')],
   },
-  // 🐭 The Great Race (activities/race). Owner: the race build.
-  race: {
-    story: ['The Jade Emperor is holding a big race across the river!', mouse("I'm small, but I'm clever!")],
-    // Mouse and Ox
-    mouseHelp: "Mouse can't swim! Put Mouse on Ox's back!",
-    mouseHint: "Drag Mouse onto Ox's back!",
-    oxHi: ox('Hop on, little one!'),
-    paddle: onDevice('Tap Ox to paddle!', 'Click Ox to paddle!'),
-    oxHalf: ox('Almost there!'),
-    jumpOff: 'Mouse jumps off first!',
-    mouseWin: mouse('Squeak! I won!'),
-    oxWell: ox('Well done, little one!'),
-    // Tiger
-    tigerSwim: 'Tiger swims across all by himself!',
-    tigerLine: tiger('Splash, splash! I can swim!'),
-    // Rabbit
-    stonesHelp: 'Rabbit hops! Put stones in the glowing spots!',
-    stonesHint: 'Put a stone on a glowing spot!',
-    stonesDone: 'Now Rabbit can hop across!',
-    rabbitHop: rabbit('Hop, hop, hop!'),
-    // Dragon
-    dragonLate: dragon('I stopped to make rain for a thirsty village!'),
-    rainHelp: onDevice('Tap the clouds to make it rain!', 'Click the clouds to make it rain!'),
-    rainHint: onDevice('Tap a glowing cloud!', 'Click a glowing cloud!'),
-    rainDone: 'The flowers are so happy!',
-    dragonFly: dragon('Whoosh! Now I can fly!'),
-    // The winners' steps: the question, a hint (Sparkle reminds the order), and praise for each place.
-    stepsIntro: 'Everybody wins a step! Who came first?',
-    ask: [
-      'Who came first? Put Mouse on the first step!',
-      'Who came second? Put that animal on the second step!',
-      'Who came third? Put that animal on the third step!',
-      'Now the last two! Who came fourth?',
-      'And who came fifth?',
-    ],
-    hintOrder: [
-      'Mouse jumped off Ox first!',
-      'Ox carried Mouse. Ox came second!',
-      'Tiger swam across third!',
-      'Rabbit hopped over the stones. Rabbit came fourth!',
-      'Dragon stopped to make rain. Dragon came fifth!',
-    ],
-    tryGlow: 'Try the glowing one!',
-    placed: ['First place!', 'Second place!', 'Third place!', 'Fourth place!', 'Fifth place!'],
-    askAfter: onDevice('Who came right after Ox? Tap that animal!', 'Who came right after Ox? Click that animal!'),
-    afterHint: onDevice('Tiger came right after Ox! Tap the glowing one!', 'Tiger came right after Ox! Click the glowing one!'),
-    afterYes: 'Yes! Tiger came right after Ox!',
-    winners: 'Everybody won a place! Hooray!',
-    // The zodiac wheel
-    wheel: 'There are twelve zodiac animals, one for every year!',
-    reveal: {
-      ox: 'You were born in the Year of the Ox!',
-      mouse: 'You were born in the Year of the Rat!',
-    },
-    revealOx: ox('Moo-hoo! Hooray!'),
-    revealMouse: mouse('Squeak! Hooray!'),
-    year: 'This year, 2026, is the Year of the Horse!',
-    catAsk: onDevice('Shh! Someone is sleeping. Tap the cat!', 'Shh! Someone is sleeping. Click the cat!'),
-    catFact: 'The cat overslept and missed the race! That is why there is no Year of the Cat!',
-    tap: [mouse('Squeak!'), mouse('Hee hee!')],
-    oxTap: ox('Moo!'),
-  },
   // 🚄 Bullet Train (activities/train). Owner: the train build.
   train: {
     story: baobao("China is so big! Let's ride the super-fast train!"),
@@ -368,7 +302,6 @@ export const L = {
       wall: houhou('Shyeh shyeh for fixing the wall!'),
       hotpot: hong('Shyeh shyeh for the hotpot!'),
       brush: crane('Shyeh shyeh for the magic brush!'),
-      race: mouse('Shyeh shyeh for the race!'),
       train: tiger('Shyeh shyeh for the train ride!'),
       dumplings: cheffu('Shyeh shyeh for the dumplings!'),
     },
@@ -390,7 +323,6 @@ export const L = {
     wall: 'Want to see the real Great Wall?',
     redPandas: "Let's see real red pandas!",
     calligraphy: 'Look! Painting with water!',
-    race: 'Want to hear the Great Race story?',
     train: 'Zoom! A real bullet train!',
     dumplings: 'See real soup dumplings!',
     shanghai: "Let's see Shanghai at night!",
@@ -408,7 +340,6 @@ export const L = {
     dumplings: 'Pekingese sticker! These puppies from China look like tiny lions!',
     hotpot: 'Red panda sticker! Red pandas stand up tall when they are surprised!',
     brush: 'Crane sticker! Red-crowned cranes dance to say hello!',
-    race: 'Ox sticker! You were born in the Year of the Ox!',
     train: 'Tiger sticker! Amur tigers live where it is snowy and cold!',
   },
   facts: {
@@ -424,6 +355,7 @@ export const L = {
     counting: 'One, two, three in Chinese: ee, are, san!',
     red: 'In China, red is the color of luck and happiness!',
     dragons: 'Chinese dragons are kind! They bring rain and good luck.',
+    ox: 'Every year in China has an animal! You were born in the Year of the Ox!',
     chopsticks: 'People in China eat with chopsticks!',
     inventions: 'Paper, kites and fireworks were first made in China!',
     haochi: 'How chir means delicious!',
