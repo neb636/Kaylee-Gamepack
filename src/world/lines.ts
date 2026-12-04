@@ -103,7 +103,6 @@ export const WORLD_LINES = {
       'china/wall': 'The Great Wall!',
       'china/hotpot': 'Hotpot night!',
       'china/brush': 'The magic brush!',
-      'china/race': 'The great race!',
       'china/train': 'The bullet train!',
       'china/dumplings': 'The dumpling house!',
       'egypt/pyramid': 'Build a pyramid!',

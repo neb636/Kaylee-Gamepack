@@ -503,107 +503,6 @@
     "text": "Hee hee!",
     "voice": "crane"
   },
-  "The Jade Emperor is holding a big race across the river!",
-  {
-    "text": "I'm small, but I'm clever!",
-    "voice": "mouse"
-  },
-  "Mouse can't swim! Put Mouse on Ox's back!",
-  "Drag Mouse onto Ox's back!",
-  {
-    "text": "Hop on, little one!",
-    "voice": "ox"
-  },
-  "Tap Ox to paddle!",
-  "Click Ox to paddle!",
-  {
-    "text": "Almost there!",
-    "voice": "ox"
-  },
-  "Mouse jumps off first!",
-  {
-    "text": "Squeak! I won!",
-    "voice": "mouse"
-  },
-  {
-    "text": "Well done, little one!",
-    "voice": "ox"
-  },
-  "Tiger swims across all by himself!",
-  {
-    "text": "Splash, splash! I can swim!",
-    "voice": "tiger"
-  },
-  "Rabbit hops! Put stones in the glowing spots!",
-  "Put a stone on a glowing spot!",
-  "Now Rabbit can hop across!",
-  {
-    "text": "Hop, hop, hop!",
-    "voice": "rabbit"
-  },
-  {
-    "text": "I stopped to make rain for a thirsty village!",
-    "voice": "dragon"
-  },
-  "Tap the clouds to make it rain!",
-  "Click the clouds to make it rain!",
-  "Tap a glowing cloud!",
-  "Click a glowing cloud!",
-  "The flowers are so happy!",
-  {
-    "text": "Whoosh! Now I can fly!",
-    "voice": "dragon"
-  },
-  "Everybody wins a step! Who came first?",
-  "Who came first? Put Mouse on the first step!",
-  "Who came second? Put that animal on the second step!",
-  "Who came third? Put that animal on the third step!",
-  "Now the last two! Who came fourth?",
-  "And who came fifth?",
-  "Mouse jumped off Ox first!",
-  "Ox carried Mouse. Ox came second!",
-  "Tiger swam across third!",
-  "Rabbit hopped over the stones. Rabbit came fourth!",
-  "Dragon stopped to make rain. Dragon came fifth!",
-  "Try the glowing one!",
-  "First place!",
-  "Second place!",
-  "Third place!",
-  "Fourth place!",
-  "Fifth place!",
-  "Who came right after Ox? Tap that animal!",
-  "Who came right after Ox? Click that animal!",
-  "Tiger came right after Ox! Tap the glowing one!",
-  "Tiger came right after Ox! Click the glowing one!",
-  "Yes! Tiger came right after Ox!",
-  "Everybody won a place! Hooray!",
-  "There are twelve zodiac animals, one for every year!",
-  "You were born in the Year of the Ox!",
-  "You were born in the Year of the Rat!",
-  {
-    "text": "Moo-hoo! Hooray!",
-    "voice": "ox"
-  },
-  {
-    "text": "Squeak! Hooray!",
-    "voice": "mouse"
-  },
-  "This year, 2026, is the Year of the Horse!",
-  "Shh! Someone is sleeping. Tap the cat!",
-  "Shh! Someone is sleeping. Click the cat!",
-  "The cat overslept and missed the race! That is why there is no Year of the Cat!",
-  {
-    "text": "Squeak!",
-    "voice": "mouse"
-  },
-  {
-    "text": "Hee hee!",
-    "voice": "mouse"
-  },
-  {
-    "text": "Moo!",
-    "voice": "ox"
-  },
   {
     "text": "China is so big! Let's ride the super-fast train!",
     "voice": "baobao"
@@ -663,6 +562,7 @@
     "text": "Brrr! I need the scarf!",
     "voice": "tiger"
   },
+  "Try the glowing one!",
   {
     "text": "Mittens! So cozy!",
     "voice": "baobao"
@@ -750,10 +650,6 @@
     "voice": "crane"
   },
   {
-    "text": "Shyeh shyeh for the race!",
-    "voice": "mouse"
-  },
-  {
     "text": "Shyeh shyeh for the train ride!",
     "voice": "tiger"
   },
@@ -789,7 +685,6 @@
   "Want to see the real Great Wall?",
   "Let's see real red pandas!",
   "Look! Painting with water!",
-  "Want to hear the Great Race story?",
   "Zoom! A real bullet train!",
   "See real soup dumplings!",
   "Let's see Shanghai at night!",
@@ -804,7 +699,6 @@
   "Pekingese sticker! These puppies from China look like tiny lions!",
   "Red panda sticker! Red pandas stand up tall when they are surprised!",
   "Crane sticker! Red-crowned cranes dance to say hello!",
-  "Ox sticker! You were born in the Year of the Ox!",
   "Tiger sticker! Amur tigers live where it is snowy and cold!",
   "In China, people say nee how! It means hello!",
   "Shanghai is the biggest city in China! It has a tower with pink balls!",
@@ -817,6 +711,7 @@
   "One, two, three in Chinese: ee, are, san!",
   "In China, red is the color of luck and happiness!",
   "Chinese dragons are kind! They bring rain and good luck.",
+  "Every year in China has an animal! You were born in the Year of the Ox!",
   "Paper, kites and fireworks were first made in China!",
   "How chir means delicious!",
   "More people live in China than almost anywhere in the world!",

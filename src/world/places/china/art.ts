@@ -51,16 +51,6 @@ import bulletTrain from './assets/bullet-train.webp'
 import camel from './assets/camel.webp'
 import tiger from './assets/tiger.webp'
 import yak from './assets/yak.webp'
-import bgRace from './assets/bg-river-race.webp'
-import bgRaceTall from './assets/bg-river-race-tall.webp'
-import cat from './assets/cat.webp'
-import dragon from './assets/dragon.webp'
-import horse from './assets/horse.webp'
-import mouse from './assets/mouse.webp'
-import ox from './assets/ox.webp'
-import rabbit from './assets/rabbit.webp'
-import rainCloud from './assets/rain-cloud.webp'
-import stone from './assets/stepping-stone.webp'
 
 import colorBaobao from './assets/bg-color-baobao.webp'
 import colorCheffu from './assets/bg-color-cheffu.webp'
@@ -131,14 +121,4 @@ export const art = {
   camel,
   tiger,
   yak,
-  bgRace,
-  bgRaceTall,
-  cat,
-  dragon,
-  horse,
-  mouse,
-  ox,
-  rabbit,
-  rainCloud,
-  stone,
 }

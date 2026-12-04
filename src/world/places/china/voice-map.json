@@ -1743,419 +1743,6 @@
     "file": "8e31b0669309.mp3"
   },
   {
-    "text": "The Jade Emperor is holding a big race across the river!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4990,
-    "file": "6751596d0393.mp3"
-  },
-  {
-    "text": "I'm small, but I'm clever!",
-    "voice": "mouse",
-    "sig": "f1ffec458f",
-    "ms": 1861,
-    "file": "f31ab91e1bb9.mp3"
-  },
-  {
-    "text": "Mouse can't swim! Put Mouse on Ox's back!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4490,
-    "file": "03e940365048.mp3"
-  },
-  {
-    "text": "Drag Mouse onto Ox's back!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2671,
-    "file": "a3139c6ec2d7.mp3"
-  },
-  {
-    "text": "Hop on, little one!",
-    "voice": "ox",
-    "sig": "7354e01579",
-    "ms": 1754,
-    "file": "f4a11180fa06.mp3"
-  },
-  {
-    "text": "Tap Ox to paddle!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1891,
-    "file": "3c868dec927c.mp3"
-  },
-  {
-    "text": "Click Ox to paddle!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2208,
-    "file": "687315d6c947.mp3"
-  },
-  {
-    "text": "Almost there!",
-    "voice": "ox",
-    "sig": "7354e01579",
-    "ms": 1172,
-    "file": "32aaa7de118d.mp3"
-  },
-  {
-    "text": "Mouse jumps off first!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2534,
-    "file": "b9ae1277edc9.mp3"
-  },
-  {
-    "text": "Squeak! I won!",
-    "voice": "mouse",
-    "sig": "f1ffec458f",
-    "ms": 2431,
-    "file": "880b5241edf6.mp3"
-  },
-  {
-    "text": "Well done, little one!",
-    "voice": "ox",
-    "sig": "7354e01579",
-    "ms": 2476,
-    "file": "4be74acced14.mp3"
-  },
-  {
-    "text": "Tiger swims across all by himself!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2887,
-    "file": "80e252f8af20.mp3"
-  },
-  {
-    "text": "Splash, splash! I can swim!",
-    "voice": "tiger",
-    "sig": "1daeb9bc83",
-    "ms": 2647,
-    "file": "5f4c29a70f27.mp3"
-  },
-  {
-    "text": "Rabbit hops! Put stones in the glowing spots!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3825,
-    "file": "148991cc1401.mp3"
-  },
-  {
-    "text": "Put a stone on a glowing spot!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2456,
-    "file": "d96c18cb09b0.mp3"
-  },
-  {
-    "text": "Now Rabbit can hop across!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2648,
-    "file": "6623ab48804f.mp3"
-  },
-  {
-    "text": "Hop, hop, hop!",
-    "voice": "rabbit",
-    "sig": "bca37bad59",
-    "ms": 1477,
-    "file": "1f1fff53ee5d.mp3"
-  },
-  {
-    "text": "I stopped to make rain for a thirsty village!",
-    "voice": "dragon",
-    "sig": "fa141c0061",
-    "ms": 3017,
-    "file": "e0f734226bea.mp3"
-  },
-  {
-    "text": "Tap the clouds to make it rain!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2368,
-    "file": "19f035e9e5f3.mp3"
-  },
-  {
-    "text": "Click the clouds to make it rain!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2712,
-    "file": "6acd8a1d51be.mp3"
-  },
-  {
-    "text": "Tap a glowing cloud!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1737,
-    "file": "aa97fe4b25b6.mp3"
-  },
-  {
-    "text": "Click a glowing cloud!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1944,
-    "file": "cae292aaa550.mp3"
-  },
-  {
-    "text": "The flowers are so happy!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2347,
-    "file": "ba360aa5507e.mp3"
-  },
-  {
-    "text": "Whoosh! Now I can fly!",
-    "voice": "dragon",
-    "sig": "fa141c0061",
-    "ms": 3850,
-    "file": "defd1ace65c1.mp3"
-  },
-  {
-    "text": "Everybody wins a step! Who came first?",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3237,
-    "file": "a6cbe7a2691d.mp3"
-  },
-  {
-    "text": "Who came first? Put Mouse on the first step!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3095,
-    "file": "8a10ffa7c24e.mp3"
-  },
-  {
-    "text": "Who came second? Put that animal on the second step!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3994,
-    "file": "732637930720.mp3"
-  },
-  {
-    "text": "Who came third? Put that animal on the third step!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4851,
-    "file": "fa829026c410.mp3"
-  },
-  {
-    "text": "Now the last two! Who came fourth?",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3023,
-    "file": "aadddf8c6993.mp3"
-  },
-  {
-    "text": "And who came fifth?",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1788,
-    "file": "1f9e250abbea.mp3"
-  },
-  {
-    "text": "Mouse jumped off Ox first!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2868,
-    "file": "43992003d637.mp3"
-  },
-  {
-    "text": "Ox carried Mouse. Ox came second!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4171,
-    "file": "ac094c9f1bd9.mp3"
-  },
-  {
-    "text": "Tiger swam across third!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1995,
-    "file": "9cfcaae3989a.mp3"
-  },
-  {
-    "text": "Rabbit hopped over the stones. Rabbit came fourth!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4419,
-    "file": "55d0b5726882.mp3"
-  },
-  {
-    "text": "Dragon stopped to make rain. Dragon came fifth!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4337,
-    "file": "ca69591ce5d2.mp3"
-  },
-  {
-    "text": "Try the glowing one!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1576,
-    "file": "37c9c47f070f.mp3"
-  },
-  {
-    "text": "First place!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1388,
-    "file": "471ebe9eafc9.mp3"
-  },
-  {
-    "text": "Second place!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1305,
-    "file": "b26425d9d8b7.mp3"
-  },
-  {
-    "text": "Third place!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1203,
-    "file": "0a87d07b0437.mp3"
-  },
-  {
-    "text": "Fourth place!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1514,
-    "file": "49e6e507e48a.mp3"
-  },
-  {
-    "text": "Fifth place!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1388,
-    "file": "6a31a9646aca.mp3"
-  },
-  {
-    "text": "Who came right after Ox? Tap that animal!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3665,
-    "file": "afdd41c45706.mp3"
-  },
-  {
-    "text": "Who came right after Ox? Click that animal!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3888,
-    "file": "9aa6c2e4293b.mp3"
-  },
-  {
-    "text": "Tiger came right after Ox! Tap the glowing one!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4360,
-    "file": "c4f25bd55440.mp3"
-  },
-  {
-    "text": "Tiger came right after Ox! Click the glowing one!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4080,
-    "file": "691422bfa890.mp3"
-  },
-  {
-    "text": "Yes! Tiger came right after Ox!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3365,
-    "file": "58d1a331fb22.mp3"
-  },
-  {
-    "text": "Everybody won a place! Hooray!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2554,
-    "file": "2fa1c20db223.mp3"
-  },
-  {
-    "text": "There are twelve zodiac animals, one for every year!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4582,
-    "file": "99bc41bb0cc6.mp3"
-  },
-  {
-    "text": "You were born in the Year of the Ox!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3504,
-    "file": "c6530b1d6960.mp3"
-  },
-  {
-    "text": "You were born in the Year of the Rat!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3264,
-    "file": "a43e6c9b23ce.mp3"
-  },
-  {
-    "text": "Moo-hoo! Hooray!",
-    "voice": "ox",
-    "sig": "7354e01579",
-    "ms": 3144,
-    "file": "3403ea8d10cd.mp3"
-  },
-  {
-    "text": "Squeak! Hooray!",
-    "voice": "mouse",
-    "sig": "f1ffec458f",
-    "ms": 1968,
-    "file": "94d667dc3964.mp3"
-  },
-  {
-    "text": "This year, 2026, is the Year of the Horse!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4648,
-    "file": "b13f555026b3.mp3"
-  },
-  {
-    "text": "Shh! Someone is sleeping. Tap the cat!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3976,
-    "file": "3abf27f0225a.mp3"
-  },
-  {
-    "text": "Shh! Someone is sleeping. Click the cat!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4776,
-    "file": "66f2294486c3.mp3"
-  },
-  {
-    "text": "The cat overslept and missed the race! That is why there is no Year of the Cat!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 6638,
-    "file": "55aee0e2bb1c.mp3"
-  },
-  {
-    "text": "Squeak!",
-    "voice": "mouse",
-    "sig": "f1ffec458f",
-    "ms": 832,
-    "file": "3d945c5c28e0.mp3"
-  },
-  {
-    "text": "Hee hee!",
-    "voice": "mouse",
-    "sig": "f1ffec458f",
-    "ms": 987,
-    "file": "acb5b7ee2a16.mp3"
-  },
-  {
-    "text": "Moo!",
-    "voice": "ox",
-    "sig": "7354e01579",
-    "ms": 1066,
-    "file": "8925e7b81ed0.mp3"
-  },
-  {
     "text": "China is so big! Let's ride the super-fast train!",
     "voice": "baobao",
     "sig": "84ccf586ba",
@@ -2338,6 +1925,13 @@
     "file": "2f5c1466e732.mp3"
   },
   {
+    "text": "Try the glowing one!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 1576,
+    "file": "37c9c47f070f.mp3"
+  },
+  {
     "text": "Mittens! So cozy!",
     "voice": "baobao",
     "sig": "84ccf586ba",
@@ -2499,13 +2093,6 @@
     "file": "2096442ceda8.mp3"
   },
   {
-    "text": "Shyeh shyeh for the race!",
-    "voice": "mouse",
-    "sig": "f1ffec458f",
-    "ms": 1946,
-    "file": "b6432f44fe00.mp3"
-  },
-  {
     "text": "Shyeh shyeh for the train ride!",
     "voice": "tiger",
     "sig": "1daeb9bc83",
@@ -2653,13 +2240,6 @@
     "file": "cae8a09cd800.mp3"
   },
   {
-    "text": "Want to hear the Great Race story?",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2518,
-    "file": "c2f51def7e66.mp3"
-  },
-  {
     "text": "Zoom! A real bullet train!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
@@ -2758,13 +2338,6 @@
     "file": "39a0392082ec.mp3"
   },
   {
-    "text": "Ox sticker! You were born in the Year of the Ox!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3390,
-    "file": "74516e32af51.mp3"
-  },
-  {
     "text": "Tiger sticker! Amur tigers live where it is snowy and cold!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
@@ -2847,6 +2420,13 @@
     "sig": "ed7dbdac3d",
     "ms": 4775,
     "file": "56176004b039.mp3"
+  },
+  {
+    "text": "Every year in China has an animal! You were born in the Year of the Ox!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 6768,
+    "file": "3100340c7fdc.mp3"
   },
   {
     "text": "Paper, kites and fireworks were first made in China!",
