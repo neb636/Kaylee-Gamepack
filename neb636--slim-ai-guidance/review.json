@@ -1,0 +1,9 @@
+{
+  "title": "The AI guidance, slimmed down",
+  "checkIn": "fix",
+  "kaylee": "Nothing changes in the game. The rules the AI follows are shorter, each said once, and the old or unused parts are gone.",
+  "questions": [],
+  "links": [
+    { "label": "Every game section (unchanged)", "hash": "#/world/sections" }
+  ]
+}
