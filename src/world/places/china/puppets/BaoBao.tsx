@@ -39,13 +39,16 @@ const TONGUE_PINK = '#F7808F'
 const GREEN = '#9CD98C'
 const GREEN_DARK = '#6DBB73'
 
-const ARM = 'M-20 6 C-20 -18 20 -18 20 6 C21 26 26 42 26 62 C26 100 -26 100 -26 62 C-26 42 -21 26 -20 6Z'
+// Widest at the shoulder, so a raised arm grows out of her body instead of floating beside it.
+const ARM = 'M-26 4 C-26 -24 26 -24 26 4 C26 26 24 44 24 64 C24 100 -24 100 -24 64 C-24 44 -26 26 -26 4Z'
+// Her dark shoulders: broad enough that both shoulder pivots sit inside them in every pose.
+const SHOULDERS = 'M200 284 C256 284 304 292 314 326 C322 366 290 402 200 402 C110 402 78 366 86 326 C96 292 144 284 200 284Z'
 const LEG = 'M0 -56 C30 -56 52 -30 52 2 C52 36 28 58 0 58 C-28 58 -52 36 -52 2 C-52 -30 -30 -56 0 -56Z'
 const EAR = 'M0 -68 C26 -68 46 -50 46 -28 C46 -6 26 8 0 8 C-26 8 -46 -6 -46 -28 C-46 -50 -26 -68 0 -68Z'
-// Her head: wider than tall, with two little fur flicks on each cheek and a tuft on top.
-const HEAD = 'M200 58 C278 58 328 104 336 170 C338 186 343 198 349 207 C353 214 349 220 342 221 C347 230 350 240 348 249 C346 258 334 260 322 263 C298 286 254 298 200 298 C146 298 102 286 78 263 C66 260 54 258 52 249 C50 240 53 230 58 221 C51 220 47 214 51 207 C57 198 62 186 64 170 C72 104 122 58 200 58Z'
+// Her head: smooth and round, widest low at her cheeks, with a tuft on top.
+const HEAD = 'M200 58 C270 58 322 98 334 160 C340 190 346 205 346 222 C346 270 286 298 200 298 C114 298 54 270 54 222 C54 205 60 190 66 160 C78 98 130 58 200 58Z'
 const TUFT = 'M184 66 C184 50 192 40 202 34 C200 44 204 50 210 50 C212 44 219 40 227 40 C221 48 220 58 222 68Z'
-const CHIN_SHADE = 'M78 263 C102 286 146 298 200 298 C254 298 298 286 322 263 C292 275 250 282 200 282 C150 282 108 275 78 263Z'
+const CHIN_SHADE = 'M70 256 C96 286 146 298 200 298 C254 298 304 286 330 256 C300 276 252 284 200 284 C148 284 100 276 70 256Z'
 const PATCH = 'M0 -46 C24 -48 42 -24 40 6 C38 36 14 52 -8 46 C-34 40 -40 14 -34 -10 C-30 -34 -14 -45 0 -46Z'
 const BOWS = 'M0 0 C-2 -30 22 -48 46 -40 C64 -30 62 -2 46 10 C30 20 10 12 0 0Z M0 0 C2 30 -22 48 -46 40 C-64 30 -62 2 -46 -10 C-30 -20 -10 -12 0 0Z'
 
@@ -271,8 +274,8 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
       setT(p.earR, `translate(306 126) scale(-1 1) rotate(${eR})`)
       setT(p.bow, `translate(116 94) scale(0.85) rotate(${-12 + bw})`)
       setT(p.face, `translate(${f.look.x * 5} ${f.look.y * 3.5 - lookUp * 8})`)
-      setT(p.armL, `translate(${100 + shL * 0.2} ${316 + shL}) rotate(${armL})`)
-      setT(p.armR, `translate(${300 - shR * 0.2} ${316 + shR}) scale(-1 1) rotate(${armR})`)
+      setT(p.armL, `translate(${108 + shL * 0.2} ${316 + shL}) rotate(${armL})`)
+      setT(p.armR, `translate(${292 - shR * 0.2} ${316 + shR}) scale(-1 1) rotate(${armR})`)
       show(p.padsL, armL > 95)
       show(p.padsR, armR > 95)
       setT(p.legL, `translate(98 412) rotate(${-18 - legL})`)
@@ -318,13 +321,14 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
   const arm = (s: 'L' | 'R', pass: boolean) => (
     <g ref={r(s === 'L' ? 'armL' : 'armR', pass)}>
       <path fill={DARK} d={ARM} />
-      {!pass && <ellipse fill={DARK_SOFT} cx="-11" cy="72" rx="6" ry="11" transform="rotate(14 -11 72)" />}
+      {!pass && <ellipse fill={DARK_SOFT} cx="-14" cy="34" rx="5" ry="13" transform="rotate(4 -14 34)" />}
       {!pass && (
         <g ref={part(s === 'L' ? 'padsL' : 'padsR')}>
-          <path fill={PAD} d="M0 66 C5 62 15 66 15 76 C15 86 6 92 0 92 C-6 92 -15 86 -15 76 C-15 66 -5 62 0 66Z" />
-          <ellipse fill={PAD_LIGHT} cx="-5" cy="74" rx="4" ry="3" />
-          {[-15, 0, 15].map((x) => (
-            <ellipse key={x} fill={PAD} cx={x} cy={x === 0 ? 51 : 56} rx={x === 0 ? 6 : 5.5} ry={x === 0 ? 7 : 6.5} />
+          {/* Toe beans at her fingertips, the heart pad below them (its point toward her wrist). */}
+          <path fill={PAD} d="M0 69 C-6 76 -17 72 -17 61 C-17 51 -6 45 0 43 C6 45 17 51 17 61 C17 72 6 76 0 69Z" />
+          <ellipse fill={PAD_LIGHT} cx="6" cy="63" rx="4" ry="3" />
+          {[-14, 0, 14].map((x) => (
+            <ellipse key={x} fill={PAD} cx={x} cy={x === 0 ? 87 : 82} rx={x === 0 ? 6 : 5.5} ry={x === 0 ? 6.5 : 6} />
           ))}
         </g>
       )}
@@ -349,7 +353,7 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
   )
   const torso = (pass: boolean) => (
     <>
-      <ellipse fill={DARK} cx="200" cy="345" rx="106" ry="58" />
+      <path fill={DARK} d={SHOULDERS} />
       <ellipse fill={CREAM} cx="200" cy="394" rx="92" ry="75" />
       {!pass && (
         <>
