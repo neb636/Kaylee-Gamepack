@@ -26,6 +26,19 @@ export const screens = [
       await p.waitForTimeout(900)
     },
   },
+  { name: 'bamboo-munch', hash: '#/world/china/bamboo/break1', reset: true, wait: 750 },
+  { name: 'bamboo-tallest', hash: '#/world/china/bamboo/r3a', reset: true },
+  {
+    // The scenery answers a poke: the frog hops, the river ripples, the tall bamboo sways.
+    name: 'bamboo-pokes',
+    hash: '#/world/china/bamboo/r1',
+    reset: true,
+    act: async (p) => {
+      for (const what of ['grove', 'frog']) await p.locator(`[data-poke="${what}"]`).first().click({ timeout: 2000 }).catch(() => {})
+      await p.waitForTimeout(250)
+    },
+  },
+  { name: 'bamboo-leaves', hash: '#/world/china/bamboo/payoff', reset: true, wait: 9000 },
   { name: 'wall-story', hash: '#/world/china/wall/story', reset: true, wait: 400 },
   { name: 'wall-gap1', hash: '#/world/china/wall/brick', reset: true },
   {
@@ -97,6 +110,35 @@ export const motion = [
       await page.waitForTimeout(3500)
     },
     act: (page) => page.getByRole('button', { name: 'bamboo 3' }).click({ force: true }),
+  },
+  {
+    name: 'bamboo-pokes',
+    seconds: 5,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/bamboo/r1`)
+      await page.waitForTimeout(1400)
+    },
+    act: async (page) => {
+      // Poke the forest: the frog, the river, the tall bamboo at the edge, a clump of blossoms, the butterfly.
+      for (const what of ['frog', 'river', 'grove', 'blossoms', 'butterfly']) {
+        // A spot where it really is the top thing under the finger (Bao Bao and the shoots stand in front of some).
+        const at = await page.evaluate((what) => {
+          for (const el of document.querySelectorAll(`[data-poke="${what}"]`)) {
+            const b = el.getBoundingClientRect()
+            for (let i = 1; i < 8; i++)
+              for (let j = 1; j < 8; j++) {
+                const x = b.left + (b.width * i) / 8
+                const y = b.top + (b.height * j) / 8
+                if (el.contains(document.elementFromPoint(x, y))) return [x, y]
+              }
+          }
+          return null
+        }, what)
+        if (!at) throw new Error(`nothing to poke: ${what}`)
+        await page.mouse.click(...at)
+        await page.waitForTimeout(800)
+      }
+    },
   },
   {
     name: 'wall-brick-snap',
