@@ -19,7 +19,7 @@ export const BAOBAO_ACTIONS: Record<string, number> = { wave: 1.4, cheer: 1.2, h
 type Part =
   | 'root' | 'shadow' | 'head' | 'earL' | 'earR' | 'bow' | 'face' | 'legL' | 'legR' | 'armL' | 'armR' | 'padsL' | 'padsR'
   | 'eyeL' | 'eyeR' | 'openL' | 'openR' | 'happyL' | 'happyR' | 'irisL' | 'irisR' | 'nose' | 'mouth' | 'tongue' | 'clip' | 'mouthG' | 'smile'
-  | 'blushL' | 'blushR' | 'bamboo' | 'puff'
+  | 'blushL' | 'blushR' | 'bamboo' | 'puff' | 'front'
 
 const BLUSH = '#F9B0B4'
 const DARK = '#45261A'
@@ -270,6 +270,8 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
       }
 
       setT(p.root, `translate(${tx} ${-lift}) translate(200 330) rotate(${rot}) scale(${bodyS}) translate(-200 -330) translate(200 468) rotate(${lean}) scale(${sx} ${sy}) translate(-200 -468)`)
+      // What she hugs from behind stays put on screen: undo her body's sway, lift and squash for it.
+      setT(p.front, `translate(200 468) scale(${1 / sx} ${1 / sy}) rotate(${-lean}) translate(-200 -468) translate(200 330) scale(${1 / bodyS}) rotate(${-rot}) translate(-200 -330) translate(${-tx} ${lift})`)
       setT(p.shadow, `translate(${200 + tx} 472) scale(${1 - Math.min(0.5, lift / 160)})`)
       setT(p.head, `translate(0 ${headY}) rotate(${head} 200 290)`)
       setT(p.earL, `translate(94 126) rotate(${eL})`)
@@ -467,7 +469,7 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
           </g>
         ))}
         {wear?.body}
-        {front}
+        <g ref={part('front')}>{front}</g>
         <g {...inkPass()}>{headG(true)}</g>
         {headG(false)}
         {bambooG}
