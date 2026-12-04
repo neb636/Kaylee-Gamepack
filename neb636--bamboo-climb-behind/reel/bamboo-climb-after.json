@@ -4,15 +4,15 @@
   "title": "Bamboo climb after",
   "video": "bamboo-climb-after.mp4",
   "gif": "bamboo-climb-after.gif",
-  "seconds": 7,
+  "seconds": 14,
   "browser": "webkit",
   "viewport": "ipad-landscape",
   "moments": [
     {
       "name": "China bamboo payoff",
       "where": "#/world/china/bamboo/payoff",
-      "seconds": 5,
-      "fps": 22.3,
+      "seconds": 12,
+      "fps": 19.9,
       "status": "ok"
     }
   ]
