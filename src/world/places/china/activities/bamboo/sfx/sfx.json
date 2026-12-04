@@ -1,0 +1,13 @@
+[
+ { "id": "bed", "label": "the forest all round her", "prompt": "A calm misty morning in a bamboo forest: a soft breeze through bamboo leaves, a small stream trickling nearby, one or two gentle songbirds far away. Warm, quiet and peaceful. Seamless loop, no music, no voices.", "seconds": 15, "loop": true },
+ { "id": "grow", "label": "a bamboo shoot pops up one more piece", "prompt": "One short hollow wooden pop with a quick rising stretch, like a bamboo shoot popping up out of the ground. Playful, soft, toy-like, no music, no voices.", "seconds": 0.6 },
+ { "id": "munch", "label": "Bao Bao takes a bite of bamboo", "prompt": "One crisp juicy crunch, a small animal biting a fresh bamboo stalk. Close, soft and cute, no music, no voices.", "seconds": 0.5 },
+ { "id": "creak", "label": "the tall bamboo bends under her", "prompt": "A tall bamboo stalk slowly bending over with a soft woody creak that rises in pitch. Gentle and funny, no music, no voices.", "seconds": 1.2 },
+ { "id": "flump", "label": "she lands in the pile of leaves", "prompt": "A soft flump into a big pile of dry leaves, a cushioned landing with a rustle of leaves settling. Gentle, no music, no voices.", "seconds": 1 },
+ { "id": "knock", "label": "the tall bamboo at the edge", "prompt": "Two soft hollow knocks on a thick bamboo stalk, tok tok, warm and woody, then a little shiver of leaves. Close, gentle, no music, no voices.", "seconds": 0.9 },
+ { "id": "rustle", "label": "a bush or a tuft of grass", "prompt": "A short soft rustle of bamboo leaves and grass brushed by a hand. Close, gentle, no music, no voices.", "seconds": 0.7 },
+ { "id": "tok", "label": "a rock", "prompt": "One soft knock on a small mossy stone, a dull round tok. Close, gentle, no music, no voices.", "seconds": 0.5 },
+ { "id": "splash", "label": "the river", "prompt": "A small gentle splash in a shallow stream, a finger dipped in the water with a little plop and a ripple. Close, soft, no music, no voices.", "seconds": 0.8 },
+ { "id": "ribbit", "label": "the frog", "prompt": "One small cute frog croak, a short round ribbit. Close, soft and friendly, no music, no voices.", "seconds": 0.6 },
+ { "id": "flutter", "label": "the butterfly", "prompt": "A tiny quick flutter of soft wings, light and papery. Close, gentle, no music, no voices.", "seconds": 0.6 }
+]

@@ -1,8 +1,5 @@
-import bambooBundle from './assets/bamboo-bundle.webp'
 import baobao from './assets/baobao.webp'
 import beaconTower from './assets/beacon-tower.webp'
-import bgBambooTall from './assets/bg-bamboo-tall.webp'
-import bgBamboo from './assets/bg-bamboo.webp'
 import bgDiningTall from './assets/bg-dining-wall-tall.webp'
 import bgDining from './assets/bg-dining-wall.webp'
 import bgKitchenTall from './assets/bg-dumpling-kitchen-tall.webp'
@@ -34,7 +31,6 @@ import inkBird from './assets/ink-bird.webp'
 import inkMountains from './assets/ink-mountains.webp'
 import inkPerson from './assets/ink-person.webp'
 import inkTree from './assets/ink-tree.webp'
-import leafPile from './assets/leaf-pile.webp'
 import lulu from './assets/lulu.webp'
 import magicBrush from './assets/magic-brush.webp'
 import goose from './assets/mrs-goose.webp'
@@ -87,11 +83,8 @@ export const art = {
   dragonSegment,
   drum,
   redEnvelope,
-  bambooBundle,
   baobao,
   beaconTower,
-  bgBamboo,
-  bgBambooTall,
   bgBund,
   bgDining,
   bgDiningTall,
@@ -120,7 +113,6 @@ export const art = {
   inkMountains,
   inkPerson,
   inkTree,
-  leafPile,
   lulu,
   magicBrush,
   map,

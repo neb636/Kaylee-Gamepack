@@ -171,6 +171,14 @@ generated concept picture (`docs/3d-characters.md`).
   shown like `cover` from the bottom, so the party stands its guests on the promenade from that file's numbers.
   With the levels above, Australia's only generated pictures are Shelly, the puzzles and the coloring pages: keep it
   that way.
+- **China's Bamboo Forest is drawn by hand too** (user feedback, 2026-12-03: do it like Australia's levels). The misty
+  forest is one scene drawn in code (`activities/bamboo/Scene.tsx`: the pale sky and sun, the rounded peaks and far
+  groves in the haze, the lake and its river, the meadow, the tall bamboo at both edges), in the shelf's look with no
+  outlines; it also backs Bao Bao's story. What Bao Bao plays with keeps China's brown ink line
+  (`activities/bamboo/props.tsx`: the leaf pile, the bamboo bundle, the arrow; the shoots are `Stalk.tsx`), and so do
+  the frog and the butterfly (`critters.tsx`). Nothing in it is emoji. Bao Bao's sticker (`assets/baobao.webp`, also
+  her picture in the Dumpling House) is still the generated one. The Bamboo Forest has no other generated picture
+  left: keep it that way. China's other levels, its map, puzzles and coloring pages still use generated pictures.
 
 ## Every 2D scene
 

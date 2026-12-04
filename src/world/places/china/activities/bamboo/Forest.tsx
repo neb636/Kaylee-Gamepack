@@ -4,13 +4,14 @@ import { animate, AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { burst, say, sounds, useAlive, useElementSize, useLandscape, wait, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { PromptBubble } from '../../../../kit/Stage'
-import { sfx } from '../../../../kit/sfx'
-import { art } from '../../art'
 import { L } from '../../lines'
 import { BaoBao } from '../../puppets/BaoBao'
 import { INK } from '../../puppets/ink'
 import type { ActivityProps } from '../../Place'
 import { Ambient } from './Ambient'
+import { BambooBundle, LeafPile, PILE_ASPECT, UpArrow } from './props'
+import { BambooScene } from './Scene'
+import { bsfx } from './sfx'
 import { Stalk, stalkPoint, type StalkHandle } from './Stalk'
 
 const B = L.bamboo
@@ -58,6 +59,7 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
   const [prompt, setPrompt] = useState<typeof B.grow3 | (typeof B)['munch'][0] | null>(seed.prompt && B[seed.prompt])
 
   useEffect(() => setProgress(seed.stars, TOTAL), [])
+  useEffect(() => bsfx.bed(), [])
 
   // --- layout, from the field's size ---------------------------------------------------------------------------
   const ready = fw > 0 && fh > 0
@@ -74,7 +76,7 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
   const cols = heights.length
   const landX2 = Math.min(colX(2, 3), fw - baoW * 0.55 - 6) // keep the leaf pile (and Bao Bao landing) on screen
   const pileW = Math.min(seg * 3.6, fw * 0.3)
-  const pileH = pileW * (382 / 512)
+  const pileH = pileW / PILE_ASPECT
   const baoCenter = 0.35 * baoH // her body center above the bottom of her box
 
   function n(h: number[]) {
@@ -104,7 +106,7 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
     setBundle(false)
     setBamboo(true)
     void say(line)
-    ;[300, 750, 1200].forEach((ms) => timers.later(() => sfx.munch(), ms))
+    ;[300, 750, 1200].forEach((ms) => timers.later(() => bsfx.munch(), ms))
     await bao.current?.play('munch')
     await wait(150)
     setBamboo(false)
@@ -146,7 +148,7 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
   }
   const growFx = (i: number) => {
     sounds.whoosh()
-    timers.later(() => sfx.pop(), 130)
+    timers.later(() => bsfx.grow(), 130)
     timers.later(() => sounds.note(i), 60)
     void bao.current?.play('hop')
   }
@@ -297,7 +299,7 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
     if (!alive()) return
     // the bamboo bends under her
     void bao.current?.play('nod')
-    sfx.boing()
+    bsfx.creak()
     const BEND = 9
     void say(B.whoa)
     await tween(0, BEND, 1.0, (v) => {
@@ -320,14 +322,14 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
       setBaoPos(startX + (landX - startX) * v, startY + (landY - startY) * v - Math.sin(v * Math.PI) * seg * 1.3, tip.angle * (1 - v))
     }, 'linear')
     if (!alive()) return
-    sfx.thump()
+    bsfx.flump()
     sounds.pop()
     setPuffs((p) => [...p, { id: Date.now(), x: x2, y: ground - pileH * 0.6 }])
     void say(B.leaves)
     await wait(800)
     // munch!
     setBamboo(true)
-    ;[200, 650, 1100, 1700, 2150, 2600].forEach((ms) => timers.later(() => sfx.munch(), ms))
+    ;[200, 650, 1100, 1700, 2150, 2600].forEach((ms) => timers.later(() => bsfx.munch(), ms))
     void bao.current?.play('munch')
     await wait(1650)
     void bao.current?.play('munch')
@@ -342,7 +344,8 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
   const hideStalks = phase === 'break1' || phase === 'break2'
   const activeCols = cols
   return (
-    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: `#CFEFD8 url(${landscape ? art.bgBamboo : art.bgBambooTall}) center / cover` }}>
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
+      <BambooScene />
       <style>{`@media (max-height: 560px) { .bamboo-prompt { padding-left: 250px !important; } .bamboo-field { top: 62px !important; } }`}</style>
       <Ambient />
       {prompt && phase !== 'payoff' && (
@@ -352,15 +355,19 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
           </div>
         </div>
       )}
-      <div ref={field} className="bamboo-field" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: 'calc(var(--top-clear) + 84px)' }}>
+      <div ref={field} className="bamboo-field" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: 'calc(var(--top-clear) + 84px)', pointerEvents: 'none' }}>
         {ready && (
           <>
             {/* the leaf pile: one copy behind Bao Bao, one in front of her feet so she sinks in */}
             <AnimatePresence>
               {pile && (
                 <>
-                  <motion.img key="pb" src={art.leafPile} alt="" initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'absolute', left: landX2 - pileW / 2, top: ground - pileH + 10, width: pileW, zIndex: 4, transformOrigin: '50% 100%', pointerEvents: 'none' }} />
-                  <motion.img key="pf" src={art.leafPile} alt="" initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'absolute', left: landX2 - pileW / 2, top: ground - pileH + 10, width: pileW, zIndex: 8, clipPath: 'inset(58% 0 0 0)', transformOrigin: '50% 100%', pointerEvents: 'none' }} />
+                  <motion.div key="pb" initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'absolute', left: landX2 - pileW / 2, top: ground - pileH + 10, width: pileW, zIndex: 4, transformOrigin: '50% 100%', pointerEvents: 'none' }}>
+                    <LeafPile />
+                  </motion.div>
+                  <motion.div key="pf" initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'absolute', left: landX2 - pileW / 2, top: ground - pileH + 10, width: pileW, zIndex: 8, clipPath: 'inset(58% -10% -10% -10%)', transformOrigin: '50% 100%', pointerEvents: 'none' }}>
+                    <LeafPile />
+                  </motion.div>
                 </>
               )}
             </AnimatePresence>
@@ -369,9 +376,8 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
             )}
             <AnimatePresence>
               {phase === 'r1' && heights[0] === 0 && (
-                <motion.div key="cue" initial={{ opacity: 0 }} animate={{ opacity: 1, y: [0, -seg * 0.6, 0] }} exit={{ opacity: 0, scale: 0.5 }} transition={{ y: { duration: 1.2, repeat: Infinity, ease: 'easeInOut' }, opacity: { duration: 0.4 } }} style={{ position: 'absolute', left: colX(0, 1) - 30, top: ground - seg * 1.9, width: 60, textAlign: 'center', fontSize: Math.max(40, seg * 0.7), lineHeight: 1, zIndex: 5, pointerEvents: 'none', filter: 'drop-shadow(0 0 8px rgba(255,200,61,1))' }}>
-                  <div style={{ color: 'var(--hotpink)', fontWeight: 900 }}>⬆</div>
-                  <div>👆</div>
+                <motion.div key="cue" initial={{ opacity: 0 }} animate={{ opacity: 1, y: [0, -seg * 0.6, 0] }} exit={{ opacity: 0, scale: 0.5 }} transition={{ y: { duration: 1.2, repeat: Infinity, ease: 'easeInOut' }, opacity: { duration: 0.4 } }} style={{ position: 'absolute', left: colX(0, 1) - 30, top: ground - seg * 1.9, width: 60, zIndex: 5, pointerEvents: 'none', willChange: 'transform' }}>
+                  <UpArrow style={{ width: Math.max(44, seg * 0.6), margin: '0 auto' }} />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -401,10 +407,12 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
             ))}
             <AnimatePresence>
               {bundle && (
-                <motion.img key="bundle" src={art.bambooBundle} alt="" initial={{ y: -200, opacity: 0, rotate: -20 }} animate={{ y: 0, opacity: 1, rotate: 0 }} exit={{ scale: 0.2, opacity: 0, x: -60 }} transition={{ type: 'spring', bounce: 0.4 }} style={{ position: 'absolute', left: baoX + baoW * 0.95, top: ground - baoH * 0.55, height: baoH * 0.55, zIndex: 7, pointerEvents: 'none' }} />
+                <motion.div key="bundle" initial={{ y: -200, opacity: 0, rotate: -20 }} animate={{ y: 0, opacity: 1, rotate: 0 }} exit={{ scale: 0.2, opacity: 0, x: -60 }} transition={{ type: 'spring', bounce: 0.4 }} style={{ position: 'absolute', left: baoX + baoW * 0.95, top: ground - baoH * 0.55, height: baoH * 0.55, zIndex: 7, pointerEvents: 'none' }}>
+                  <BambooBundle style={{ height: '100%' }} />
+                </motion.div>
               )}
             </AnimatePresence>
-            <div ref={baoBox} style={{ position: 'absolute', left: baoX, top: ground - baoH + 4, width: baoW, height: baoH, zIndex: 6, transformOrigin: '50% 65%' }}>
+            <div ref={baoBox} style={{ position: 'absolute', left: baoX, top: ground - baoH + 4, width: baoW, height: baoH, zIndex: 6, transformOrigin: '50% 65%', pointerEvents: 'auto', willChange: 'transform' }}>
               <BaoBao ref={bao} height="100%" bamboo={bamboo} onTap={tapBao} />
             </div>
             {puffs.map((p) => (
