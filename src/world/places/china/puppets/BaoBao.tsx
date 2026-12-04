@@ -6,8 +6,9 @@
 //   <BaoBao ref={bao} height="40vh" />                    await bao.current?.play('munch')
 //   <BaoBao ref={bao} bamboo />                           she hugs a piece of bamboo (it lifts to her mouth on 'munch')
 //   <BaoBao ref={bao} hold={<g>...</g>} />               anything else she hugs (viewBox 400x480 units; drawn over her belly, under her paws)
-//   <BaoBao ref={bao} front={<g>...</g>} />              something she hugs from behind, like a bamboo pole (viewBox units; drawn over her
-//                                                         body and legs, under her head and paws)
+//   <BaoBao ref={bao} front={<g>...</g>} peek={-120} />  something she hugs from behind, like a bamboo pole (viewBox units; drawn over
+//                                                         her body and head, under her paws), with her head leaning out 120 units to the
+//                                                         left to peek around it (eases in and out)
 //   <BaoBao ref={bao} rollBy={260} />                    'roll' tumbles her 260 viewBox units to the right (negative = left) and she
 //                                                         stays there; set rollBy back to 0 (and move her wrapper) to reset. 0 = roll in place.
 import { forwardRef, useId, useState, type CSSProperties, type ReactNode } from 'react'
@@ -66,12 +67,14 @@ export interface BaoBaoWear {
 }
 
 /** Bao Bao the baby panda. Actions: wave, cheer, hop, nod, shake, wiggle, munch, sneeze, roll, climb. Voice: baobao. */
-export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSProperties; flip?: boolean; onTap?: () => void; bamboo?: boolean; hold?: ReactNode; front?: ReactNode; rollBy?: number; wear?: BaoBaoWear }>(function BaoBao({ height, style, flip, onTap, bamboo, hold, front, rollBy = 0, wear }, ref) {
-  const [m] = useState(() => ({ earL: spring(150, 9), earR: spring(150, 9), bow: spring(120, 7), prevY: 0, rolled: false, lastAction: null as string | null, rollFrom: 0 }))
+export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSProperties; flip?: boolean; onTap?: () => void; bamboo?: boolean; hold?: ReactNode; front?: ReactNode; peek?: number; rollBy?: number; wear?: BaoBaoWear }>(function BaoBao({ height, style, flip, onTap, bamboo, hold, front, peek = 0, rollBy = 0, wear }, ref) {
+  const [m] = useState(() => ({ earL: spring(150, 9), earR: spring(150, 9), bow: spring(120, 7), prevY: 0, peek: 0, rolled: false, lastAction: null as string | null, rollFrom: 0 }))
   const ink = useInk<Part>()
   const clipId = useId().replace(/:/g, '')
   const rollRef = useState(() => ({ by: 0 }))[0]
   rollRef.by = rollBy
+  const peekRef = useState(() => ({ to: 0 }))[0]
+  peekRef.to = peek
   const { svg, part } = usePuppet<Part>(ref, {
     voice: 'baobao',
     actions: BAOBAO_ACTIONS,
@@ -252,6 +255,25 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
         earPerk = pull * 4
       }
 
+      // Peeking round something she hugs from behind: her head leans out sideways and tilts, and her paws hold its edges
+      // (one hugging low, one gripping high, clear of her face), swapping a little with each pull of a climb.
+      m.peek += (peekRef.to - m.peek) * Math.min(1, f.dt * 6)
+      const pk = m.peek
+      const hug = Math.min(1, Math.abs(pk) / 100)
+      if (hug > 0) {
+        const pull = a === 'climb' ? Math.sin(q * Math.PI * 4) : Math.sin(t * 1.6) * 0.3
+        const side = pk < 0 ? 1 : -1 // the paw on the side she peeks hugs low
+        const low = -50 + pull * 8
+        const high = -150 - pull * 14
+        armL = lerp(armL, side > 0 ? low : high, hug)
+        armR = lerp(armR, side > 0 ? high : low, hug)
+        shL = lerp(shL, 0, hug)
+        shR = lerp(shR, 0, hug)
+        // Her body slides part of the way out too, so a shoulder, an arm and a leg show beside the pole under her head.
+        tx += pk * 0.4
+        lean += -side * 4 * hug
+      }
+
       // Springs: ears and bow lag behind whatever the body just did, then flop back.
       const dt = Math.max(f.dt, 1 / 120)
       const y = -lift + headY * 0.6
@@ -273,7 +295,7 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
       // What she hugs from behind stays put on screen: undo her body's sway, lift and squash for it.
       setT(p.front, `translate(200 468) scale(${1 / sx} ${1 / sy}) rotate(${-lean}) translate(-200 -468) translate(200 330) scale(${1 / bodyS}) rotate(${-rot}) translate(-200 -330) translate(${-tx} ${lift})`)
       setT(p.shadow, `translate(${200 + tx} 472) scale(${1 - Math.min(0.5, lift / 160)})`)
-      setT(p.head, `translate(0 ${headY}) rotate(${head} 200 290)`)
+      setT(p.head, `translate(${pk * 0.6} ${headY + Math.abs(pk) * 0.12}) rotate(${head + pk * 0.12} 200 290)`)
       setT(p.earL, `translate(94 126) rotate(${eL})`)
       setT(p.earR, `translate(306 126) scale(-1 1) rotate(${eR})`)
       setT(p.bow, `translate(116 94) scale(0.85) rotate(${-12 + bw})`)
@@ -469,9 +491,9 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
           </g>
         ))}
         {wear?.body}
-        <g ref={part('front')}>{front}</g>
         <g {...inkPass()}>{headG(true)}</g>
         {headG(false)}
+        <g ref={part('front')}>{front}</g>
         {bambooG}
         {hold}
         <g ref={part('puff')} style={{ opacity: 0 }}>

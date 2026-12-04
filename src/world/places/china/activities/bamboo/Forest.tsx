@@ -1,7 +1,7 @@
 // The forest scene: the meadow, Bao Bao, the bamboo shoots and every round, kept in one place so Bao Bao and the layout
 // carry from round to round.
 import { animate, AnimatePresence, motion } from 'motion/react'
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { burst, say, sounds, useAlive, useElementSize, useLandscape, wait, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { PromptBubble } from '../../../../kit/Stage'
 import { L } from '../../lines'
@@ -41,7 +41,6 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
   const bao = useRef<PuppetHandle>(null)
   const baoBox = useRef<HTMLDivElement>(null)
   const pole = useRef<SVGGElement>(null)
-  const poleClip = `bao-pole-${useId().replace(/:/g, '')}`
   const stalks = useRef<(StalkHandle | null)[]>([])
   const busy = useRef(false)
   const idleAt = useRef(Date.now())
@@ -52,7 +51,9 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
   const [bundle, setBundle] = useState(false)
   const [bend, setBend] = useState(0)
   const [pile, setPile] = useState(false)
-  const [hugging, setHugging] = useState(false) // she climbs behind the bamboo: a copy of it goes in front of her body
+  // She climbs behind the bamboo: she leans out to peek round it first, then a copy of it fades in, in front of her.
+  const [peeking, setPeeking] = useState(false)
+  const [hugging, setHugging] = useState(false)
   const [guide, setGuide] = useState<number | null>(null) // round 3 hint: a line across at this many segments
   const [dimmed, setDimmed] = useState<number[]>([])
   const [answer, setAnswer] = useState<number | null>(null)
@@ -300,11 +301,14 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
     await tween(0, 1, 0.9, (v) => setBaoPos(toX * v, -Math.abs(Math.sin(v * Math.PI * 2)) * 18))
     if (!alive()) return
     await wait(700)
-    // climb: up the back of the bamboo, paws around the front, until her head pokes out beside the leaves
+    // climb: up the back of the bamboo, paws around the front, peeking round its side
     const L5 = 5 * seg
     const c0 = baoCenter
     const c1 = L5 - baoH * 0.45
     poleAt(c0)
+    setPeeking(true)
+    await wait(150)
+    if (!alive()) return
     setHugging(true)
     void say(B.up, { interrupt: false })
     let climbing = true
@@ -335,12 +339,16 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
     const landX = x2 - baoW / 2 - baoX
     const landY = -pileH * 0.45
     sounds.whoosh()
+    // She springs off from behind the bamboo: she stays behind the real stalk until she's clear of it.
+    if (baoBox.current) baoBox.current.style.zIndex = '2'
     setHugging(false)
+    setPeeking(false)
     void bao.current?.play('roll')
     void tween(BEND, 0, 0.7, setBend, 'easeOut')
     await wait(200)
     await tween(0, 1, 0.9, (v) => {
       setBaoPos(startX + (landX - startX) * v, startY + (landY - startY) * v - Math.sin(v * Math.PI) * seg * 1.3, tip.angle * (1 - v))
+      if (v > 0.45 && baoBox.current) baoBox.current.style.zIndex = '6'
     }, 'linear')
     if (!alive()) return
     bsfx.flump()
@@ -439,17 +447,14 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
                 height="100%"
                 bamboo={bamboo}
                 onTap={tapBao}
+                peek={peeking ? -125 : 0}
                 front={
                   hugging && (
-                    <g clipPath={`url(#${poleClip})`}>
-                      {/* under her chin to just above her feet: the real bamboo shows above and below */}
-                      <clipPath id={poleClip}>
-                        <rect x={-200} y={200} width={800} height={274} />
-                      </clipPath>
+                    <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
                       <g ref={pole} transform={poleT(poleAlong.current, bend)}>
                         <StalkBody segs={5} seg={seg} w={stalkWidth(colW, seg)} bend={bend} />
                       </g>
-                    </g>
+                    </motion.g>
                   )
                 }
               />

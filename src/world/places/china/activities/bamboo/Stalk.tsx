@@ -65,11 +65,13 @@ export function stalkPoint(seg: number, bend: number, dist: number) {
 /** How wide a stalk's segments are drawn, in px. */
 export const stalkWidth = (colW: number, seg: number) => Math.min(colW * 0.62, seg * 1.0)
 
-/** A stalk of `segs` segments drawn up from (0, 0), each joint turned by `bend`, with no crown: a copy to layer in front
+/** A stalk of `segs` segments drawn up from (0, 0), each joint turned by `bend`, with its crown: a copy to layer in front
  * of whoever climbs it. */
 export function StalkBody({ segs, seg, w, bend = 0 }: { segs: number; seg: number; w: number; bend?: number }) {
   const chain = (i: number): React.ReactNode =>
-    i >= segs ? null : (
+    i >= segs ? (
+      <Crown seg={seg} big={segs > 0} />
+    ) : (
       <g>
         <Segment seg={seg} w={w} first={i === 0} />
         <g transform={`translate(0 ${-seg}) rotate(${bend})`}>{chain(i + 1)}</g>
