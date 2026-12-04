@@ -12,14 +12,14 @@
       "name": "China bamboo payoff",
       "where": "#/world/china/bamboo/payoff",
       "seconds": 5,
-      "fps": 21.7,
+      "fps": 13.7,
       "status": "ok"
     },
     {
       "name": "China hotpot noodles serve",
       "where": "#/world/china/hotpot/noodles-serve",
       "seconds": 5,
-      "fps": 38.2,
+      "fps": 22,
       "status": "ok"
     }
   ]
