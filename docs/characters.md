@@ -1,38 +1,49 @@
 # Characters that feel alive
 
-Kaylee's friends act out what happens and talk in their own voices; never just slide or bob a flat picture around.
-How to build them in 3D and in 2D:
+Friends act out what happens and talk in their own voices; never just slide or bob a flat picture around.
 
-**One Sparkle everywhere:** `src/sdk/puppet/Sparkle.tsx` owns her design. Use the SDK `SparklePuppet` (or the square
-`Mascot` adapter) in countries and menus; never copy her SVG or import an old pose image as a live character.
-The reference pictures in `art/source/mascot/` are exported from that puppet. See `docs/sparkle.md`.
+## Sparkle
 
-**In 3D (Thailand):** the characters are built from code, not generated pictures, except Kaylee herself: she is a
-modelled vinyl toy made with Tripo3D and split in Blender into the same rig (`characters/model.ts`; the next family
-members follow `docs/3d-characters.md`). `characters/looks.ts` describes each
-family member (the user picked them from a lineup of concepts, 2026-10-17). The shared
-`src/world/engine3d/characters/animal.ts` builds the chibi rig from any `Look` (body, head, arms, tail on their own pivots;
-any 3D country's friends use it too), and `engine3d/characters/face.ts` blinks, looks at her and opens the
-mouth with the character's voice. They wave, hop, sit, lie down, do a wai: ease into each pose (lean, settle), never
-jump between poses in one frame. See them all at `#/world/thailand/hub/family` (`?who=<id>` for one on a turntable), or inspect any of them in the
-**character lab** `#/world/characters/<id>` (`thailand/lab/`): poses, actions in slow motion with a filmstrip, every line
-in their voice, Kaylee's outfits, lineups, light, lens and a PNG export, all kept in the URL. It holds every 3D country
-(a country switcher at the top of the cast, `?country=thailand|poles|canada`, All by default). A new 3D character or
-Look goes in `lab/catalog.ts` so it shows up there; a hand-built one (no `Look`: an elephant, a goose, a snowman) gets a
-small wrapper in `lab/toys.ts`.
+`src/sdk/puppet/Sparkle.tsx` is the one Sparkle. Use `SparklePuppet` and its awaitable actions (`wave`, `cheer`,
+`hop`, `nod`, `think`, `dance`, `wiggle`); the square `Mascot` adapter is for the shell, passport and trophy
+(`#/world/puppets/mascot`). Never copy her SVG or use an old pose image as a live character.
 
-**In 2D:** a character is a **puppet**: layered SVG whose parts (ears, eyes, mouth, arms, tail) are separate `<g>` groups
-that `usePuppet` moves every frame:
-- **Idle life** comes free: breathing, random blinks, eyes that follow her finger (`f.look`), and a mouth that opens with
-  the character's own voice (`f.mouth`, from the audio's loudness).
-- **Actions** (`ref.current.play('hop')`, awaitable) use animation basics: anticipation (crouch before a jump), squash
-  and stretch, follow-through (ears and tails on `spring()`s lag behind and flop), and settle.
-- **Reactions to her hands**: `reach` + `f.near` lets a mouth open as she drags food close; tap a character for a giggle.
+- Keep her pink body, cream muzzle, striped horn, large dark eyes and pink/lavender hair.
+- Ears rotate at pivots inside the skull; mane, crown, horn, forelock and ears belong to the head transform; hair
+  springs are clamped so overlaps stay hidden. Mane and tail are continuous silhouettes, not stacks of wedges.
+- Mouth clip ids are unique per instance, so several Sparkles can talk at once.
+- Changing her: `npm run build`, `npm run preview -- --port 4185 --strictPort`, then
+  `node scripts/qa-sparkle.mjs --export-reference` (screens at every size, filmstrips of every action, and it
+  refreshes the reference PNGs in `art/source/mascot/` and `src/assets/mascot/`). `tests/sparkle.spec.ts` runs in CI.
 
-Build one: draw it in SVG in the same flat style as the art (5-unit dark outline, flat fills, blush, big eyes with
-highlights), matching a generated reference picture of the character. Then look at it: screenshot it next to the
-reference and fix what looks worse, and capture a filmstrip of each action (at least three rounds). Good examples:
-`src/sdk/puppet/Sparkle.tsx`, `src/world/places/australia/puppets/` (Pip, Mama with a real pouch, Koko). Shared
-kangaroo mechanics: `puppets/roo.ts`. Try puppets at `#/world/puppets` (buttons for every action and line; the 3D ones are at `#/world/characters`).
-For secondary characters and critters, `<Buddy img=... voice=...>` gives a flat sprite breathing, squash-and-stretch
-jumps, dances and a bounce in time with its voice, with no drawing needed.
+## 2D: puppets
+
+A puppet is layered SVG whose parts (ears, eyes, mouth, arms, tail) are separate `<g>` groups that `usePuppet` moves
+every frame:
+- **Idle life** comes free: breathing, blinks, eyes that follow her finger (`f.look`), a mouth that opens with the
+  character's voice (`f.mouth`).
+- **Actions** (`ref.current.play('hop')`, awaitable): anticipation, squash and stretch, follow-through (ears and tails
+  on `spring()`s), settle.
+- **Reactions to her hands:** `reach` + `f.near` opens a mouth as she drags food close; a tap gets a giggle.
+
+Draw it in SVG in the country's look (`docs/art.md`), matching a reference picture if there is one. Then screenshot it
+next to the reference, fix what looks worse, and filmstrip each action. Good examples: `Sparkle.tsx`, Australia's
+`puppets/` (Pip, Koko), Peru's `puppets/`. Try them at `#/world/puppets`. A sticker of a puppet friend is a still of the
+puppet. For a critter, `<Buddy img voice>` brings a flat sprite to life (breathing, jumps, a bounce with its voice).
+
+## 3D: the chibi rig
+
+`engine3d/characters/animal.ts` builds the chibi rig from any `Look` (body, head, arms, tail on their own pivots), and
+`characters/face.ts` blinks, looks at her and opens the mouth with the voice. Every 3D country uses it. Ease into each
+pose (lean, settle); never jump between poses in one frame.
+
+- Thailand's family are described in `places/thailand/characters/looks.ts`. **Kaylee and Mom are modelled** vinyl toys
+  split into the same rig (`docs/3d-models.md`); the rest are code-built, some with sculpted heads (`fox.ts`,
+  `buffalo.ts`, `hair.ts`).
+- **The character lab** `#/world/characters/<id>` (`thailand/lab/`): poses, slow-motion actions, every line, outfits,
+  lineups, light and a PNG export, for every 3D country (`?country=`). A new Look goes in `lab/catalog.ts`; a
+  hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`.
+- What made code-built heads read as less primitive: 36+ segments on anything round, markings flush on the surface
+  instead of stuck-on balls, color edges that follow a row of the mesh.
+- Check a character from the front, three-quarter, side and back, in every pose, in the lineup, then in the real
+  scenes: `node scripts/qa-mom.mjs --who=<id>`.

@@ -1,23 +1,11 @@
 # Italy art style (add-on to `art/STYLE.md`)
 
-**The pizzeria and the Colosseum are drawn by hand** (2026-12-01, `docs/art.md`): scenery in the game shelf's flat
-look (`src/world/shelf/STYLE.md`, no outlines), and the things she plays with and the characters in the line below.
-New art for those two levels is drawn the same way (`activities/pizzeria/scenes/stage.tsx` has the tones), never
-generated.
-**Snow on a Volcano (Etna) is drawn by hand as well** (2026-12-01): its scenery is SVG in the same flat look
-(`assets/etna-*.svg`, `activities/etna/Scenery.tsx`), and what she plays with, the critters and the friends keep the
-ink line below. New art for Etna is drawn the same way, never generated.
-**The Olive Grove is drawn by hand as well** (2026-12-02): its backdrops are drawn in code in the
-same flat look (`activities/olives/scenes.tsx`; the old olive tree keeps its generated picture, which the user preferred), and what she plays with keeps the ink line below
-(`activities/olives/props.tsx`). New art for the olive grove is drawn the same way, never generated.
-**The Trevi Fountain is drawn by hand as well** (2026-12-02, rebuilt as a new game): `activities/trevi/scenes/`
-and `FountainScene.tsx`, tones in `scenes/tones.tsx`. New art for it is drawn the same way, never generated.
-**Venice is drawn by hand as well** (2026-12-02): its pictures are SVG written by `scripts/venice-art.mjs`
-(`assets/venice-*.svg`): scenery in the same flat look, and the boats, the posts and the critters in the ink line
-below. New art for Venice is drawn in that script, never generated.
-The map still uses generated pictures from before. Draw new map art by hand (`docs/art.md`).
-The prompt block below is only for Italy's stickers, puzzle
-pictures, puppets' reference pictures and `Buddy` sprites.
+**Every Italy level is drawn by hand** (`docs/art.md`): scenery in the game shelf's flat look with no outlines,
+and what she plays with, the critters and the friends in the brown ink line below. Each level's tones live beside
+its scenes (e.g. `activities/pizzeria/scenes/stage.tsx`, `activities/trevi/scenes/tones.tsx`); Venice's pictures
+are written by `scripts/venice-art.mjs`. The olive tree keeps its generated picture (the user preferred it), and the
+map still has generated pictures: redraw it by hand when it next changes. The prompt block below is only for
+stickers, puzzle pictures, puppets' reference pictures and `Buddy` sprites.
 
 Italy uses the same **kawaii sticker look** as China (see `src/world/places/china/STYLE.md`), so the puppets drawn in
 code and the generated pictures look like one world: one warm brown outline everywhere, flat pastel fills, chubby

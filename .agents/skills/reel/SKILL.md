@@ -16,7 +16,7 @@ node scripts/reel.mjs <name> <moment>... [--chromium] [--viewport=ipad-landscape
 ```
 
 - A **moment** is a filmed robot run from a country's `qa.mjs` `motion` list (`barber-grow-snip`, or a prefix like
-  `barber` for all of them), or a section link to open and watch untouched (`'#/world/canada/taffy/share~5'`).
+  `barber` for all of them), or a section link to open and watch untouched (`'#/world/canada/party/hockey'`).
 - Every toy gets `motion` runs for its core verb and its payoff in its `qa.mjs` (`docs/qa.md`): those are its reel. A
   run that fails is a finding, not a reason to leave the moment out.
 - Output: `review/reel/<name>.mp4` (about 30 fps, 960 wide), `<name>.gif` (its first 12 s, under 4 MB, for the PR

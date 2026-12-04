@@ -5,7 +5,7 @@
 //   npm run build && node scripts/reel.mjs <name> <moment>... [--chromium] [--viewport=ipad-landscape] [--out=review/reel]
 //
 //   node scripts/reel.mjs barber barber-grow-snip barber-comb-color barber-mirror
-//   node scripts/reel.mjs taffy canada-taffy-pour '#/world/canada/taffy/share~5'
+//   node scripts/reel.mjs bath canada-bath-story '#/world/canada/party/hockey'
 //
 // A moment is a filmed run's name from a qa.mjs `motion` list (a prefix takes all of them: `barber` = barber-*), or a
 // section link to open and watch for a few seconds without touching (`#/world/...~6` = 6 s, default 5).

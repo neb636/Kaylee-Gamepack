@@ -14,7 +14,7 @@
 // review/review.json (the agent writes it; it's the brief for this check-in):
 //   {
 //     "title": "The Barber Salon: new tools",
-//     "checkIn": "2 of 4: hear the script",                      // pick | hear | play it | ship, or "fix"
+//     "checkIn": "Hear",                                         // Hear | Play it | Ship, or "fix"
 //     "kaylee": "Dad wants a new look: she snips, combs and sprays his hair, then the mirror reveal.",
 //     "questions": ["Is the kids' 'Close enough!' funny or mean?", "..."],   // at most three, each answerable in a tap
 //     "tableReads": [["thailand", "mall.barber"]],
@@ -29,7 +29,7 @@
 //                                                   // scripts/sfx-listens.mjs), the items numbered in play order. With
 //                                                   // `at`/`end` (seconds) each shows its times, lights up while it
 //                                                   // plays, and a tap plays from there; a plain string has no times
-//     "pitches": [{                                                 // check-in 1 only: three cards, the user picks one
+//     "pitches": [{                                                 // optional: three cards to pick from (unused now)
 //       "title": "Snow Cones with Pip", "image": "pitch/snow-cones.png",   // a picture, relative to review/
 //       "finger": "Tilt the syrup bottle and paint the ice.",
 //       "grows": [["🍧", "one cone"], ["🌈", "stripes to order"], ["🐨", "a koala queue"]],

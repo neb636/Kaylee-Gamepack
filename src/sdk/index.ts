@@ -24,7 +24,7 @@ export { HUD_ICONS, HudGlyph, type HudIcon } from './components/HudIcons'
 export { SayButton } from './components/SayButton'
 export { Trophy } from './components/Trophy'
 
-// Advanced interactions (see docs/interactions.md): pointer dragging, snapping, place-anywhere.
+// Advanced interactions (see docs/building.md, Interactions): pointer dragging, snapping, place-anywhere.
 export { usePointerDrag, toLocal, centerOf, distance, type DragInfo, type PointerDragOptions } from './interact/pointer'
 export { PlayArea, Piece, Target, type PieceProps, type TargetProps, type Drop, type PlaceResult } from './interact/PlayArea'
 export { JigsawPuzzle, type JigsawPuzzleProps } from './interact/JigsawPuzzle'
