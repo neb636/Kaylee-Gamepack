@@ -12,21 +12,21 @@
       "name": "bamboo-grow",
       "where": "bamboo-grow",
       "seconds": 2.2,
-      "fps": 25.2,
+      "fps": 23.4,
       "status": "ok"
     },
     {
       "name": "bamboo-pokes",
       "where": "bamboo-pokes",
       "seconds": 5,
-      "fps": 24.5,
+      "fps": 23.5,
       "status": "ok"
     },
     {
       "name": "bamboo-payoff",
       "where": "bamboo-payoff",
       "seconds": 12,
-      "fps": 21.2,
+      "fps": 21,
       "status": "ok"
     }
   ]
