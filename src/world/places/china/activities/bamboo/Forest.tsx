@@ -448,6 +448,7 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
                 bamboo={bamboo}
                 onTap={tapBao}
                 peek={peeking ? -125 : 0}
+                hugHalf={(stalkWidth(colW, seg) / 2) * (480 / baoH)}
                 front={
                   hugging && (
                     <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
