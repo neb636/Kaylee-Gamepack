@@ -1,5 +1,6 @@
-// Bao Bao, a baby giant panda girl from Sichuan (reference: art/source/world/china/baobao.png): a layered SVG puppet.
-// She sits like the reference. Parts move every frame: ears and bow on springs (they lag and flop), breathing, blinks,
+// Bao Bao, a baby giant panda girl from Sichuan: a layered SVG puppet, drawn by hand. Her sticker
+// (assets/baobao.webp) is a still of this puppet: after changing her look, retake it with scripts/puppet-still.mjs.
+// She sits with her feet toward us. Parts move every frame: ears and bow on springs (they lag and flop), breathing, blinks,
 // eyes that follow her finger, a mouth that opens with her voice, a chewing jaw, and paws that wave, hug and climb.
 //
 //   <BaoBao ref={bao} height="40vh" />                    await bao.current?.play('munch')
@@ -20,18 +21,32 @@ type Part =
 
 const BLUSH = '#F9B0B4'
 const DARK = '#45261A'
+/** The one lighter step on her dark fur: inner ears, the sheen on her arms and feet. */
+const DARK_SOFT = '#63392A'
 const CREAM = '#FDF1DC'
+/** The one shade step on her cream fur (under her chin, under her tummy) and the brighter fluff of muzzle and tummy. */
+const CREAM_SHADE = '#F4DCC0'
+const FLUFF = '#FFFAF0'
+const IRIS = '#7A4326'
+const LASH = '#9A6A52'
 const PAD = '#FFA3B8'
+const PAD_LIGHT = '#FFC4D2'
 const BOW = '#FFA3B8'
 const BOW_DARK = '#F27F9C'
+const BOW_LIGHT = '#FFC4D2'
 const MOUTH_IN = '#9B2D3A'
 const TONGUE_PINK = '#F7808F'
 const GREEN = '#9CD98C'
 const GREEN_DARK = '#6DBB73'
 
-const ARM = 'M-22 8 C-22 -18 22 -18 22 8 L22 62 C22 98 -22 98 -22 62 Z'
+const ARM = 'M-20 6 C-20 -18 20 -18 20 6 C21 26 26 42 26 62 C26 100 -26 100 -26 62 C-26 42 -21 26 -20 6Z'
 const LEG = 'M0 -56 C30 -56 52 -30 52 2 C52 36 28 58 0 58 C-28 58 -52 36 -52 2 C-52 -30 -30 -56 0 -56Z'
 const EAR = 'M0 -68 C26 -68 46 -50 46 -28 C46 -6 26 8 0 8 C-26 8 -46 -6 -46 -28 C-46 -50 -26 -68 0 -68Z'
+// Her head: wider than tall, with two little fur flicks on each cheek and a tuft on top.
+const HEAD = 'M200 58 C278 58 328 104 336 170 C338 186 343 198 349 207 C353 214 349 220 342 221 C347 230 350 240 348 249 C346 258 334 260 322 263 C298 286 254 298 200 298 C146 298 102 286 78 263 C66 260 54 258 52 249 C50 240 53 230 58 221 C51 220 47 214 51 207 C57 198 62 186 64 170 C72 104 122 58 200 58Z'
+const TUFT = 'M184 66 C184 50 192 40 202 34 C200 44 204 50 210 50 C212 44 219 40 227 40 C221 48 220 58 222 68Z'
+const CHIN_SHADE = 'M78 263 C102 286 146 298 200 298 C254 298 298 286 322 263 C292 275 250 282 200 282 C150 282 108 275 78 263Z'
+const PATCH = 'M0 -46 C24 -48 42 -24 40 6 C38 36 14 52 -8 46 C-34 40 -40 14 -34 -10 C-30 -34 -14 -45 0 -46Z'
 const BOWS = 'M0 0 C-2 -30 22 -48 46 -40 C64 -30 62 -2 46 10 C30 20 10 12 0 0Z M0 0 C2 30 -22 48 -46 40 C-64 30 -62 2 -46 -10 C-30 -20 -10 -12 0 0Z'
 
 /**
@@ -303,11 +318,13 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
   const arm = (s: 'L' | 'R', pass: boolean) => (
     <g ref={r(s === 'L' ? 'armL' : 'armR', pass)}>
       <path fill={DARK} d={ARM} />
+      {!pass && <ellipse fill={DARK_SOFT} cx="-11" cy="72" rx="6" ry="11" transform="rotate(14 -11 72)" />}
       {!pass && (
         <g ref={part(s === 'L' ? 'padsL' : 'padsR')}>
-          <ellipse fill={PAD} cx="0" cy="78" rx="12" ry="13" />
-          {[-13, 0, 13].map((x) => (
-            <circle key={x} fill={PAD} cx={x} cy={x === 0 ? 55 : 60} r={x === 0 ? 5.5 : 5} />
+          <path fill={PAD} d="M0 66 C5 62 15 66 15 76 C15 86 6 92 0 92 C-6 92 -15 86 -15 76 C-15 66 -5 62 0 66Z" />
+          <ellipse fill={PAD_LIGHT} cx="-5" cy="74" rx="4" ry="3" />
+          {[-15, 0, 15].map((x) => (
+            <ellipse key={x} fill={PAD} cx={x} cy={x === 0 ? 51 : 56} rx={x === 0 ? 6 : 5.5} ry={x === 0 ? 7 : 6.5} />
           ))}
         </g>
       )}
@@ -319,9 +336,12 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
       <path fill={DARK} d={LEG} />
       {!pass && (
         <g transform={`translate(${s === 'L' ? 4 : -4} 0)`}>
-          <ellipse fill={PAD} cx="0" cy="16" rx="19" ry="21" />
-          {[-21, 0, 21].map((x) => (
-            <circle key={x} fill={PAD} cx={x + (s === 'L' ? 0 : 0)} cy={x === 0 ? -22 : -11} r={x === 0 ? 7 : 6.5} />
+          <path fill={DARK_SOFT} d="M-41 -14 C-36 -32 -22 -43 -6 -46 C-18 -38 -28 -28 -33 -12 C-35 -6 -42 -8 -41 -14Z" transform={s === 'L' ? undefined : 'scale(-1 1)'} />
+          {/* A heart-shaped sole and three toe beans. */}
+          <path fill={PAD} d="M0 0 C8 -9 26 -4 26 12 C26 28 10 38 0 40 C-10 38 -26 28 -26 12 C-26 -4 -8 -9 0 0Z" />
+          <ellipse fill={PAD_LIGHT} cx="-10" cy="10" rx="7" ry="5" transform="rotate(-24 -10 10)" />
+          {[-23, 0, 23].map((x) => (
+            <ellipse key={x} fill={PAD} cx={x} cy={x === 0 ? -27 : -17} rx={x === 0 ? 8.5 : 7.5} ry={x === 0 ? 9.5 : 8.5} transform={`rotate(${x * 0.9} ${x} ${x === 0 ? -27 : -17})`} />
           ))}
         </g>
       )}
@@ -331,31 +351,47 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
     <>
       <ellipse fill={DARK} cx="200" cy="345" rx="106" ry="58" />
       <ellipse fill={CREAM} cx="200" cy="394" rx="92" ry="75" />
-      {!pass && <path {...line(3.5)} d="M296 340 Q288 356 292 372" />}
+      {!pass && (
+        <>
+          <path fill={CREAM_SHADE} d="M112 416 C126 450 160 469 200 469 C240 469 274 450 288 416 C268 442 238 454 200 454 C162 454 132 442 112 416Z" />
+          <ellipse fill={FLUFF} cx="200" cy="388" rx="58" ry="50" />
+        </>
+      )}
     </>
   )
   const ear = (s: 'L' | 'R', pass: boolean) => (
     <g ref={r(s === 'L' ? 'earL' : 'earR', pass)}>
       <path fill={DARK} d={EAR} transform="translate(0 4) scale(1.16 1.08)" />
+      {!pass && <ellipse fill={DARK_SOFT} cx="-4" cy="-30" rx="27" ry="21" />}
     </g>
   )
   const bow = (pass: boolean) => (
     <g ref={r('bow', pass)}>
       <path fill={BOW} d={BOWS} />
-      <circle fill={pass ? BOW : BOW_DARK} r="11" />
-      {!pass && <path {...line(3)} d="M24 -22 C34 -22 44 -20 50 -14 M-24 22 C-34 22 -44 20 -50 14" />}
+      {!pass && (
+        <>
+          <path fill={BOW_DARK} d="M0 0 C10 -4 24 -6 36 -2 C28 6 14 10 0 0Z M0 0 C-10 4 -24 6 -36 2 C-28 -6 -14 -10 0 0Z" />
+          <path fill={BOW_LIGHT} d="M14 -30 C24 -38 38 -38 46 -32 C36 -32 26 -28 18 -22Z M-20 20 C-30 16 -42 6 -48 -2 C-48 10 -40 22 -28 26Z" />
+        </>
+      )}
+      <ellipse fill={pass ? BOW : BOW_DARK} rx="12" ry="13" />
+      {!pass && <ellipse fill={BOW} cx="-3" cy="-4" rx="4" ry="3" />}
     </g>
   )
   const headG = (pass: boolean) => (
     <g ref={r('head', pass)}>
       {ear('L', pass)}
       {ear('R', pass)}
-      <path fill={CREAM} d="M200 60 C282 60 336 112 336 184 C336 252 290 296 200 296 C110 296 64 252 64 184 C64 112 118 60 200 60Z" />
+      <path fill={CREAM} d={TUFT} />
+      <path fill={CREAM} d={HEAD} />
+      {!pass && <path fill={CREAM_SHADE} d={CHIN_SHADE} />}
+      {!pass && <path {...line(3.2)} d="M204 52 C203 58 204 62 207 66" />}
       {!pass && (
         <g ref={part('face')}>
+          <ellipse fill={FLUFF} cx="200" cy="232" rx="50" ry="36" />
           {/* Eye patches: dark teardrops that slope down and out. */}
-          <path fill={DARK} stroke={INK} strokeWidth="3.5" strokeLinejoin="round" d="M0 -44 C22 -46 40 -24 38 6 C36 34 14 50 -8 44 C-32 38 -38 14 -32 -10 C-28 -32 -14 -43 0 -44Z" transform="translate(134 196) rotate(28)" />
-          <path fill={DARK} stroke={INK} strokeWidth="3.5" strokeLinejoin="round" d="M0 -44 C22 -46 40 -24 38 6 C36 34 14 50 -8 44 C-32 38 -38 14 -32 -10 C-28 -32 -14 -43 0 -44Z" transform="translate(266 196) scale(-1 1) rotate(28)" />
+          <path fill={DARK} stroke={INK} strokeWidth="3.5" strokeLinejoin="round" d={PATCH} transform="translate(136 198) rotate(26)" />
+          <path fill={DARK} stroke={INK} strokeWidth="3.5" strokeLinejoin="round" d={PATCH} transform="translate(264 198) scale(-1 1) rotate(26)" />
           <ellipse ref={part('blushL')} fill={BLUSH} rx="21" ry="13" />
           <ellipse ref={part('blushR')} fill={BLUSH} rx="21" ry="13" />
           {(['L', 'R'] as const).map((s) => {
@@ -363,13 +399,14 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
             return (
               <g key={s} ref={part(s === 'L' ? 'eyeL' : 'eyeR')}>
                 <g ref={part(s === 'L' ? 'openL' : 'openR')}>
-                  <ellipse fill="#fff" rx="20" ry="26" />
+                  <ellipse fill="#fff" rx="22" ry="27" />
                   <g ref={part(s === 'L' ? 'irisL' : 'irisR')}>
-                    <ellipse fill="#2E150B" rx="16" ry="22" />
-                    <circle fill="#fff" cx={-5 * k + 1} cy="-9" r="6" />
-                    <circle fill="#fff" cx={5 * k} cy="9" r="2.6" />
+                    <ellipse fill="#2E150B" rx="18" ry="23" />
+                    <path fill={IRIS} d="M-14 8 C-10 20 10 20 14 8 C8 14 -8 14 -14 8Z" />
+                    <circle fill="#fff" cx={-6 * k + 1} cy="-9" r="7.5" />
+                    <circle fill="#fff" cx={7 * k} cy="6" r="3.4" />
                   </g>
-                  <path {...line(3.6, INK)} d={`M${-17 * k} -18 L${-27 * k} -24 M${-19 * k} -8 L${-30 * k} -10`} />
+                  <path {...line(3.6, LASH)} d={`M${-19 * k} -19 L${-30 * k} -26 M${-21 * k} -8 L${-33 * k} -10`} />
                 </g>
                 <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(5, '#2E150B')} stroke="#F7E7DA" d="M-17 5 Q0 -15 17 5" />
               </g>
