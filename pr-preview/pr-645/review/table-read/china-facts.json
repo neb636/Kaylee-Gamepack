@@ -7,8 +7,8 @@
   "page": "china-facts.html",
   "audio": null,
   "lines": 18,
-  "seconds": 74,
-  "missing": 1,
+  "seconds": 81,
+  "missing": 0,
   "names": 0,
   "flags": [
     {
@@ -99,7 +99,6 @@
       "key": "facts.ox",
       "text": "Every year in China has an animal! You were born in the Year of the Ox!",
       "flags": [
-        "not recorded",
         "long",
         "new"
       ]
@@ -324,9 +323,8 @@
       "key": "facts.ox",
       "part": "facts",
       "when": "",
-      "ms": 0,
+      "ms": 6768,
       "flags": [
-        "not recorded",
         "long",
         "new"
       ]
