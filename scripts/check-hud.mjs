@@ -5,8 +5,8 @@
 // A line that really needs one (a picture of the thing itself, not a control) may keep it with a `hud-ok: <why>`
 // comment on its line or the line above.
 //
-// Countries move over one PR at a time (docs/hud.md, Rollout). Only the folders in UPGRADED are checked; add a
-// country's folder here in the PR that moves it.
+// Every country has moved over (docs/hud.md); only the folders in UPGRADED are checked, so a new country goes
+// here in the PR that adds it.
 // Usage: node scripts/check-hud.mjs   (part of `npm run verify`)
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'

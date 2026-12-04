@@ -116,7 +116,7 @@ function site(scope: string, files: Record<string, string>) {
 for (const folder of ['/Kaylee-Gamepack/', '/Kaylee-Gamepack/pr-preview/pr-298/']) {
   test(`documentation cannot replace the offline app entry point (${folder})`, async () => {
     const scope = `https://example.test${folder}`
-    const host = site(scope, { 'index.html': 'GAME', 'docs/gameplay-reference-report.html': 'REPORT' })
+    const host = site(scope, { 'index.html': 'GAME', 'docs/game-sections.html': 'REPORT' })
     const caches = new FakeCaches()
     const sw = worker({ folder, files: { 'index.html': 'GAME' }, build: 'a', caches, server: host.server })
     await sw.fill()
@@ -128,7 +128,7 @@ for (const folder of ['/Kaylee-Gamepack/', '/Kaylee-Gamepack/pr-preview/pr-298/'
     expect(await (await sw.request(''))?.text()).toBe(app('NEWER GAME'))
     expect(await cache.text(sw.at('index.html'))).toBe('GAME')
     const beforeDocs = sw.requests.length
-    for (const path of ['docs/gameplay-reference-report.html', 'docs/gameplay-reference-report.html?view=all', 'docs/gameplay-reference-assets/canoe.webp', 'review/index.html', 'pr-preview/pr-999/']) {
+    for (const path of ['docs/game-sections.html', 'docs/game-sections.html?view=all', 'docs/assets/picture.webp', 'review/index.html', 'pr-preview/pr-999/']) {
       expect(await sw.request(path, path.endsWith('.webp') ? 'cors' : 'navigate')).toBeUndefined()
     }
     expect(sw.requests).toHaveLength(beforeDocs)
@@ -136,7 +136,7 @@ for (const folder of ['/Kaylee-Gamepack/', '/Kaylee-Gamepack/pr-preview/pr-298/'
 
     host.online = false
     expect(await (await sw.request(''))?.text()).toBe('GAME')
-    expect(await sw.request('docs/gameplay-reference-report.html')).toBeUndefined()
+    expect(await sw.request('docs/game-sections.html')).toBeUndefined()
   })
 }
 

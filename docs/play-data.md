@@ -1,17 +1,17 @@
 # Her play data
 
-The game is built for one child. What she does with it on her own (what she replays, where she quits, what she never
-opens) decides what gets built, fixed or retired (`AGENTS.md`, rule 5). The user is the first tester and plays each
-toy at check-in 3. Nobody records her: this page is the whole of what we learn from her play.
+The game is built for one child. What she does with it on her own decides what gets built, fixed or retired: her
+favorites shape the next ideas (she loved the haircut game, so the snowman became a decorating game), a section she
+keeps leaving is the next fix, and a toy untouched for three weeks comes off her map (the code stays). Nobody records
+her: no names, no pictures. This page is the whole of what we learn from her play.
 
 Only the main site sends anything (`src/posthog.ts`: `VITE_POSTHOG_ENABLED` is set only by `deploy.yml`). PR previews
-and local builds send nothing. Read it with the PostHog MCP (`execute-sql`, the `query-*` tools).
+and local builds send nothing. Read it with the PostHog MCP.
 
 ## Who is who
 
 | Who | How it's tagged | What it sends |
 |---|---|---|
-| _None right now_ | | |
 | **Her** (the target audience) | `target_audience: true` on every event, and one identified person, `target-audience`, for all her devices | everything |
 | **The user** (a tester) | `?tester=1` once per browser (`?tester=0` undoes it), before the `#` or after it (`…/#/world?tester=1`); `tester: true` on its events | errors (`$exception`) and logs only |
 | Anyone else on the public site | nothing | everything, untagged: leave it out |
@@ -25,8 +25,7 @@ and local builds send nothing. Read it with the PostHog MCP (`execute-sql`, the 
 - **A tester's browser goes quiet**: it sends no play at all, so it's absent from the data rather than tagged. Each
   browser keeps its own tag: Safari and Chrome each need `?tester=1` once. A Home Screen app has no address bar and
   its own storage, so the link can't reach it: find its anonymous id (`standalone: true` on `app_storage`, the screen
-  size) and add it to `TESTER_IDS` in `src/posthog.ts`, which tags it on its next launch (`?tester=0` lasts one launch). Before
-  2026-11-21 the tag existed only in builds from PR #502 on, and only before the `#`.
+  size) and add it to `TESTER_IDS` in `src/posthog.ts`, which tags it on its next launch (`?tester=0` lasts one launch).
 - **A new device of hers** (or the iPad after iOS cleared its storage): open `…/Kaylee-Gamepack/?target_audience=1`
   on it once, inside the Home Screen app if it's one (that app's storage is separate from Safari's). If it can't be
   reached, find its anonymous id the same way (screen size, place, lots of `world_section_*`, no `tester`) and add
@@ -36,7 +35,6 @@ and local builds send nothing. Read it with the PostHog MCP (`execute-sql`, the 
 
 | Event | Properties | From |
 |---|---|---|
-| _None right now_ | | |
 | `world_section_entered` / `world_section_left` | `place`, `activity`, `section`; on leave `seconds`, `taps`, `hints`, `why` (`next`, `away`, `hidden`) | `src/world/diary.ts` |
 | `world_activity_started` / `world_activity_completed` | `place_id`, `activity_id` (+ `stamp_count` on complete) | `src/world/PlaceFrame.tsx` |
 | `world_place_opened`, `world_trophy_won` | `place_id` | `PlaceFrame.tsx` |
@@ -85,10 +83,7 @@ Unfinished work can merge to main behind a PostHog feature flag, so the live sit
   100%), add the key to `FLAGS`, check it with `useFlag()`. **Shipping it:** delete the check and the `FLAGS`
   entry, then delete the flag in PostHog.
 
-| Flag | Gates | Since |
-|---|---|---|
-| _None right now_ | | |
-| _None right now_ | | |
+Flags in use right now: none.
 
 ## Asking it
 
@@ -114,3 +109,15 @@ ORDER BY minutes DESC
 
 Read it with care: it's one child, a week is small, and a bad day is not a pattern. Say what it shows in a few lines,
 with section links, when it shapes a pitch, a fix or something to retire.
+
+## Setup (done once)
+
+- Repository variables `VITE_POSTHOG_KEY` (the public project token) and `VITE_POSTHOG_HOST`
+  (`https://us.i.posthog.com`); never a personal API key there.
+- For readable stack traces: the secret `POSTHOG_API_KEY` (a personal key with *Error tracking: write*) and the
+  variable `POSTHOG_PROJECT_ID`. The main deploy then uploads source maps to PostHog and leaves them off the site; it
+  warns when either is missing.
+- Error tracking catches uncaught errors, unhandled rejections, `console.error` and React root errors. A caught error
+  that's silently ignored needs `posthog.captureException(error)`.
+- `node scripts/qa-posthog.mjs` checks exception stacks, React capture and `$rageclick` with all PostHog traffic
+  intercepted (CI runs it).

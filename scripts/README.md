@@ -10,8 +10,11 @@ One line each; the header comment at the top of every script says how to run it.
 | `check-player-name.mjs` (+ `player-name-policy.mjs`, `.test.mjs`) | Her name only in the three allowed places (AGENTS.md rule 5), in both device variants |
 | `world-voice-lines.mjs` | Writes each folder's `voice-lines.json` from its `lines.ts`; `--check` fails when one is out of date |
 | `generate-voice.mjs` | Records missing or changed voice clips with OpenAI TTS; `--check` fails when a line has no clip |
-| `check-heavy-imports.mjs` | three and phaser only inside a country folder, the 3D engine or the labs |
+| `check-heavy-imports.mjs` | three and perfect-freehand only inside a country folder, the 3D engine or the labs |
 | `check-case.mjs` | No two files that differ only in case (a Mac finds the wrong one) |
+| `check-timers.mjs` | No raw `setTimeout`/`setInterval` in a game (`useTimers`, `Timers`) |
+| `check-hud.mjs` | Controls are `HudButton`s with drawn icons (`docs/hud.md`) |
+| `check-knobs.mjs` (+ `knobs-scan.mjs`) | Feel-lab knob ids, files, sections, at most six `main` (`docs/3d.md`) |
 | `sections-readme.mjs` (+ `world-registry.mjs`) | Writes `docs/game-sections.html` and `docs/code-map.md` from every `meta.ts` and `sections.ts`; `--check` |
 | `changed-specs.mjs` | `npm run test:changed`: only the specs this branch affects (opt-in; CI runs them all) |
 
@@ -22,6 +25,9 @@ One line each; the header comment at the top of every script says how to run it.
 | `qa-screens.mjs` | Every screen at 4 iPad and 3 iPhone sizes (`--routes`, `--only`) |
 | `qa-sheets.mjs` | Tiles those screenshots onto captioned contact sheets |
 | `qa-motion.mjs` | Filmstrips and GIFs of puppet actions and play moments |
+| `qa-mom.mjs` | A 3D character (`--who=<id>`) outlined in every Thailand section, with close-ups (`docs/3d-models.md`) |
+| `film-strip.mjs` | A contact sheet of any film link, to check its shots without a reel (`docs/films.md`) |
+| `qa-samet-walk.mjs` | Koh Samet: does Mom or Dad get stuck following her through the tight spots |
 | `qa-pacing.mjs` | Seconds of talk before her first touch, talk per touch, a play strip (`--video`) |
 | `qa-art.mjs` (+ `qa-art-reviewed.json`) | White patches left inside sprite cutouts; `clear-white.mjs` fixes one in place |
 | `qa-perf.mjs` | How hard each heavy 3D section works: draw calls, triangles, GPU bytes, late shader compiles |
@@ -52,10 +58,13 @@ One line each; the header comment at the top of every script says how to run it.
 | `thailand-map-land.mjs` | Writes the 3D Thailand map's coasts and borders from Natural Earth |
 | `bangkok-map-land.mjs` | Writes the Bangkok map's river, khlongs, main roads and parks from OpenStreetMap |
 | `peru-map.mjs` | Draws Peru's hub map (the SVG and `mapLand.ts`): the real outline, rivers and lake from Natural Earth, the rest by hand |
+| `australia-map.mjs` | Draws Australia's hub map (SVG, its webp copy and `mapLand.ts`) |
+| `krabi-map-land.mjs` | Writes the Krabi map's coasts from Natural Earth |
+| `venice-art.mjs` | Writes Venice's 34 SVG pictures (change the drawing here, not the files) |
 
 ## Build plugins (`vite.config.ts`)
 
 | Script | What it does |
 |---|---|
 | `vite-offline.ts` | Writes `dist/sw.js` so the app plays offline |
-| `vite-docs.ts` | Publishes the game-sections page and the gameplay report beside the app |
+| `vite-docs.ts` | Publishes the game-sections page beside the app |

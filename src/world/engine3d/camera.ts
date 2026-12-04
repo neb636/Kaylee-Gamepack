@@ -42,7 +42,7 @@ export interface Shot {
    *  shape: 'contain' (the whole box shows, with a small margin) or 'cover' (the box fills the screen and its edges may
    *  go off it). Centered on the box *as it looks from this angle*, not on `center`: a tilted board's near edge looks
    *  bigger than its far edge, so just looking at its middle leaves it sitting low (and off to one side when turned).
-   *  Without it the rig looks straight at `center` and only fits the distance. For the floating 3D maps (docs/thailand-3d.md). */
+   *  Without it the rig looks straight at `center` and only fits the distance. For the floating 3D maps (docs/3d.md). */
   objectFit?: 'contain' | 'cover'
   /** How far she may turn this shot herself (Roblox-style drag and pinch): degrees added to its yaw and pitch, and how
    *  far in and out (times the distance that fits). No `roam`: the camera is the game's alone. */

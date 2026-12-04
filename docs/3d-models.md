@@ -1,0 +1,79 @@
+# Modelled 3D characters (Tripo → Blender → the rig)
+
+Kaylee (`characters/model.ts`) and Mom (`characters/mom-model.ts`) are modelled vinyl toys. Everyone else is code-built
+(`docs/characters.md`), which costs no credits; sculpting a code-built head is often enough. A modelled character must
+plug into the **same `Rig`** (body, head, arms, legs, tail, eyes, mouth on their own pivots) so every walk, wave, wai,
+outfit and voice keeps working. Tripo credits cost money: ask the user first (AGENTS.md).
+
+Family photos and the working files (concept pictures, every Tripo generation, `.blend`s) live in
+`~/repos/KayleeGamepack-planning-assets/` (`photos/family/<id>/`, `models/<id>/`), never in this repo. A finished GLB
+is fine in the repo.
+
+## 1. The concept picture (Codex image gen, one image at a time)
+
+- **The look:** a soft-vinyl designer toy (Pop Mart-style): smooth matte plastic, puffy rounded shapes, glossy eyes, a
+  very simple face. One color per animal.
+- **One image per run**, iterating on the last: attach it and say "redraw the SAME character, change only X". Batches
+  of variations come out alike and are hard to steer.
+- **Describe the person in words.** A family photo only as a narrow reference ("ONLY a color reference for her hair").
+- **Say proportions as numbers** (head about a third of the height).
+- **The Tripo input:** front-facing, symmetrical **A-pose** (arms ~40° out with a gap, legs apart), eyes forward, even
+  light, no floor or shadow, **transparent background** (check `hasAlpha: true`). For a talking character, a last
+  version with **no mouth and no glasses** (the code draws both; Tripo makes wire glasses blobby).
+
+```
+codex exec -m gpt-6.1-sol -c model_reasoning_effort="low" --sandbox workspace-write --skip-git-repo-check \
+  -C <scratch> -i <last-picture.png> - < prompt.md
+```
+
+Every prompt includes "Do not run git or gh; do not commit, push or open PRs" and "No text, no letters, no numbers."
+
+## 2. Tripo3D
+
+| Setting | Pick | Why |
+|---|---|---|
+| Generate | **Smart Mesh**, **Quad**, polycount **5000** | Clean low-poly topology (~10.7k triangles in game) |
+| Generations | **4** | They look alike in Tripo; compare in Blender |
+| Texture | only the chosen mesh, **1k**, export **GLB** | Texturing costs credits; 4k is ~64 MB of GPU memory |
+| Rigging | **none** | We cut it into rigid pivots (step 4) |
+| Privacy | private | It's a likeness of the family |
+
+## 3. Pick the best of four (Blender MCP)
+
+Import all four side by side and render front / 3/4 / side / back. Check the back first (Tripo invents it: holes,
+stray knobs), then gaps at arms and legs, small parts (horn, ears), the side silhouette. The face matters least. Count
+triangles, loose pieces and non-manifold edges.
+
+## 4. Split it into the rig (no skeleton)
+
+The family moves by code turning rigid pivots, so cut the mesh into pieces instead of skinning it.
+1. Merge by distance, **separate by loose parts**, name the pieces. **Hair must be its own `hair*` piece** (a `face*`
+   hull stands 4 mm off the surface and draws a thick band round any hair left in it). If Tripo fused them, split the
+   hair by texture color.
+2. **Cut arms and legs off with a clean plane** (`bmesh.ops.bisect_plane`) and **cap the holes**
+   (`bmesh.ops.holes_fill`): a jagged cut shows frayed sleeves and black holes. Cut legs just under the hem so the cut
+   hides and the leg can swing to sit. Check for open ends (`is_boundary` edges) before anything waves; plug them.
+3. **Pivots as empties** with meshes parented under them: `root` (at the feet) → `body` → `head` @ neck (hair, face,
+   ears; `eyes` @ eye center), `armL`/`armR` @ shoulders (three.js −x / +x), `legL`/`legR` @ hips, `tail` @ root.
+4. Test a pose and render it.
+5. Export GLB (+Y up, selection only, no animations, `export_image_format='JPEG'` quality 92, or the texture grows to
+   PNG) and save the `.blend` beside it.
+
+## 5. Into the game
+
+- The GLB goes in `places/thailand/characters/models/` and loads lazily (`kayleeModel()`/`kayleeReady()`,
+  `momModel()`/`momReady()`; never from `meta.ts`/`sections.ts`). Thailand's `Place.tsx` waits for both before any
+  scene builds. There's no code-built fallback.
+- **Look:** each texture on a `MeshToonMaterial` with `toonGradient()`; ink hulls per piece via `inkPieces` (a
+  **smoothed hull** for scanned-looking meshes; no ink on the cut caps).
+- **Blink and mouth:** Tripo paints the eyes, so the model draws its own lids (`Rig.blink`). A talking character's mouth
+  is drawn in code on the muzzle.
+- **Arms:** big hair hides arms raised to the side, so the swing plane tilts forward (`ARM_TILT`). Check a new model's
+  arms in the poses the scenes actually use (a reach forward, a wave), not only the lab's buttons.
+- **Glasses go on the face:** trace the rims on the face mesh (rays, pushed out along the normal), no arms.
+- **What scenes hang on it** goes through the rig: `Rig.hands`, `Rig.waist`, `Rig.front`, `Rig.spots` (`crown`, `hat`,
+  `nose`, `eyes`), `Rig.wardrobe` (outfits fitted to the model's measured shape in `model-wear.ts`).
+- **QA:** the lab (`#/world/characters/<id>`) from every side, then `node scripts/qa-mom.mjs --who=<id>` (after a
+  build) for every Thailand section with the character outlined and close-ups.
+
+Open: the wai's hands don't meet with tilted arms; the painted mouth looks a little toothy close up.

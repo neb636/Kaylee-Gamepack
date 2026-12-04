@@ -2,12 +2,13 @@
 
 The robots make sure the user and Kaylee never meet a broken, confusing or talky build, so nobody spends their few minutes
 on something a script could have caught. **Passing QA means it works, not that it's fun.** Fun is for playing it
-(check-in 3 in `AGENTS.md`) and, once it ships, her play data (`docs/play-data.md`). Lip sync and sound can't be heard by automated browsers either: the user hears them on the iPad.
+(the Play it check-in) and, once it ships, her play data (`docs/play-data.md`). Robots can't hear lip sync or sound
+either: the user does, on the iPad.
 
 ## Every change, however small
 
-1. `npm run verify` must pass (what it checks: AGENTS.md, "Rules the checks enforce"; about 2 minutes). Its voice-clip check fails while new lines have no clips: without a key that's expected.
-   Push, and the PR records them for you: its preview workflow's voices job uses the `OPENAI_API_KEY` repository secret, commits the clips to your branch and re-runs CI.
+1. `npm run verify` must pass (AGENTS.md, Checks; about 2 minutes). Its voice-clip check fails while new lines have
+   no clips: push, and the PR's voices job records them (`docs/voices.md`).
 2. Look at what you changed: open its section link, or screenshot it
    (`node scripts/qa-screens.mjs --only=ipad-portrait,ipad-landscape --routes=<activity id>`). Shared code
    (`src/world/kit`, `src/sdk`, `src/shell`): also two or three screens that use it.
@@ -26,9 +27,8 @@ After `npm run build`; WebKit, because the iPad runs Safari (`npx playwright ins
 - `node scripts/qa-screens.mjs`: every screen at 4 iPad + 3 iPhone sizes with touch emulation (`qa-output/webkit-*/`).
 - `node scripts/qa-motion.mjs`: filmstrips + gifs of character actions and play moments (`qa-output/motion/`). Still
   screenshots can't show whether something feels alive; filmstrips can.
-- `node scripts/qa-mom.mjs`: a character swapped for a new model, scene by scene: every Thailand section with her
-  outlined and three close-ups of her from the game's own scene (`qa-output/mom/`; `--who=nick` for anyone else,
-  `--code` for the code-built one, `docs/3d-characters.md`).
+- `node scripts/qa-mom.mjs --who=<id>`: a 3D character, scene by scene: every Thailand section with them outlined and
+  three close-ups from the game's own scene (`qa-output/mom/`, `docs/3d-models.md`).
 - `node scripts/qa-art.mjs`: white patches left inside sprite cutouts (`qa-output/art/`). Every hole is a major finding.
 - `node scripts/qa-pacing.mjs`: seconds of talk before her first touch and in total, from the real clip lengths, plus
   the fun numbers: talk per touch, seconds with nothing to touch, how many different things she touched, and a play
@@ -48,11 +48,11 @@ After `npm run build`; WebKit, because the iPad runs Safari (`npx playwright ins
   and a plain pacing run, but every new activity adds a motion scenario for its core verb and the screens and runs that
   need a finger. A screen QA never looked at is a screen nobody checked.
 
-Then, before check-ins 3 (Kaylee plays it) and 4 (ship), the **`fresh-eyes` agent** reviews it: it hasn't seen the work
+Then, before the Play it and Ship check-ins, the **`fresh-eyes` agent** reviews it: it hasn't seen the work
 being made, so it doesn't grade its own homework. It looks at the reel's frames, the contact sheets, the pacing numbers
 and the table read's flags against `docs/play-design.md` and the design rules, and writes at most ten ranked findings to
-`qa-output/fresh-eyes.md`. Fix the blockers. Anything the user must know goes on the review page as one line; small things go
-in the country's notes (Thailand: `thailand/known-issues.md`).
+`qa-output/fresh-eyes.md`. Fix the blockers. Anything the user must know goes on the review page as one line; fix the small things
+or leave them out.
 
 ## Time budget (a session should take about an hour, not ten)
 

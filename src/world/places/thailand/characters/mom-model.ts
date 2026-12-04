@@ -1,4 +1,4 @@
-// Mom as a modelled vinyl toy (docs/3d-characters.md), like Kaylee (model.ts): a Tripo3D mesh of a cream unicorn with
+// Mom as a modelled vinyl toy (docs/3d-models.md), like Kaylee (model.ts): a Tripo3D mesh of a cream unicorn with
 // a brown bun and a pink dress (Tripo's generation 2, the user's pick; slimmed in Blender at
 // the belly, hips and legs, she looked chubbier than the concept picture), split in Blender into the code-built rig's
 // pivots (body, head at the neck, eyes, arms at the shoulders, legs at the hips, tail). She is the game's Mom: Member

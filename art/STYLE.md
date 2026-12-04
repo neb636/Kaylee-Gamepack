@@ -2,7 +2,7 @@
 
 **Only for stickers, puzzle pictures** (jigsaws, coloring pages) **and 2D characters** (puppets' reference pictures,
 never shown in the game, and `Buddy` sprites; `docs/characters.md`, issue #630). Scenes and props are drawn by hand
-in SVG, never generated (`docs/art.md`); 3D follows `docs/3d-characters.md`.
+in SVG, never generated (`docs/art.md`); 3D follows `docs/3d-models.md`.
 
 Paste the **Style prompt** at the top of every image-generation request. When the mascot appears,
 attach `art/source/mascot/wave.png` as the character reference.

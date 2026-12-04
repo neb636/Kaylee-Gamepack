@@ -1,9 +1,7 @@
 # Play design: make a toy first, then the game
 
-**Player name:** Only the landing page and Egypt’s cartouche / China’s brush name-writing activities may say or show her name. All other dialogue, labels, stamps, finales and trophies use natural name-free wording (2026-11-11).
-
-Read this before planning or building any Around the World activity.
-`AGENTS.md` has the hard rules; this file says what makes an activity *fun*, with examples of what went wrong.
+Read this before planning or building an activity. `AGENTS.md` has the hard rules; this file says what makes an
+activity *fun*.
 
 The model is **Toca Boca** and **Sago Mini**: apps that 3-5 year olds play for ages without being able to read.
 Sago Mini Boats is the closest to us: Harvey the dog drives a boat (you can pick a pickle boat or a bathtub), you
@@ -18,8 +16,8 @@ We keep our story, learning and stamps, but the minute-to-minute play should fee
 
 1. **A toy before a game.** Every activity has one *core verb* (row, pour, steer, spin, squish, stack) that is fun
    with no goal at all. Test: would she keep doing it for 30 seconds if nobody asked her to? If not, the rest of the
-   activity can't save it. Build this first and robot-play it yourself; then the user plays it (`AGENTS.md`, check-in 3), and once
-   it ships her play data answers the question (`docs/play-data.md`).
+   activity can't save it. Build this first and robot-play it yourself; then the user plays it, and once it ships her play data
+   answers the question (`docs/play-data.md`).
 2. **Deepen the verb; don't swap it.** The same verb, three ways harder or richer (new obstacles, new places, new
    combinations, a twist), not four different one-off verbs. At most one side verb per activity. Kids master a verb
    and then love showing off with it.
@@ -45,23 +43,13 @@ We keep our story, learning and stamps, but the minute-to-minute play should fee
    houses, water, foreground), so moving through it feels like travelling. Things she uses are part of the art (a
    trail painted into the mountain), not lines drawn by code over a painting.
 
-## What went wrong in Italy's first Venice and Etna (October 2026)
+## What went wrong in Italy's first Venice and Etna
 
-Both followed the plan to the letter and the checks passed, but they weren't fun. Keep this list in mind:
-
-| What we built | Why it wasn't fun | Do this instead |
-|---|---|---|
-| Swipe anywhere on the water; the gondola stays put while one painting of six houses slides by, every other copy flipped | Her finger isn't touching the boat or the oar; nothing on the water to steer around or react to; the street repeats | Grab and steer the boat (or pull the oar); a layered world with things on the water; the canal changes as she goes |
-| "Turn left!" → tap one of two arrow signs, in a separate front-view picture | A quiz question in the middle of a boat ride | Steer into the left canal herself; the friend's target is visible down that canal |
-| Duck: one tap when the gondola stops at the bridge | A button press with no play | Bridges of different heights come along while she rows; she decides when to duck (and if she doesn't, Gino's hat pops off: silly, not failure) |
-| Climb: drag Nino along a zig-zag line drawn over the treetops | Tracing a line; the line isn't part of the mountain | Climbing with things to do on the way (a stream to cross, a rock to push), the trail painted into the art |
-| "Higher is colder" told by a thermometer at the side of the screen | She listens instead of doing | Snow starts falling, Nino's breath steams, he shivers until *she* puts the scarf on him |
-| Five snow piles that look like the clouds | Confusing; the art for two things looked alike | Distinct art, and snow she can roll bigger |
-| About one spoken line per touch; "3-5 touches per activity" | Little play, lots of listening | Long stretches of quiet play, Sparkle only when something is new or she's stuck |
-
-The deeper causes: the old rule said 3-5 touches per activity (what bored her was talk and forced easy rounds, never
-touching); the plan gave each activity four one-off mechanics; three activities and the finale were built in one
-session without a playable prototype; and QA only checked layout and whether it could be finished.
+Both followed the plan and passed QA, but weren't fun: she swiped an empty zone instead of grabbing the boat, picked
+"left" from two arrow signs instead of steering into the left canal, traced a line drawn over a painting, heard
+"higher is colder" from a thermometer instead of watching her friend shiver until she gave him a scarf, and listened
+to about one line per touch. Four one-off mechanics per activity, built without a playable prototype. Hence the
+principles above.
 
 ## The fun check (planner, builder and QA all use it)
 

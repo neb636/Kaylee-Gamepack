@@ -30,7 +30,7 @@ const bad = files('src').filter((f) => {
 if (bad.length) {
   console.error(`These files import ${HEAVY.join(' / ')}, which would load it for every game at startup:`)
   for (const f of bad) console.error(`  ${f}`)
-  console.error('Import it only from inside src/world/places/<id>/ (not meta.ts, sections files or puppets/index.ts), src/world/engine3d/ or src/world/labs/. See docs/interactions.md.')
+  console.error('Import it only from inside src/world/places/<id>/ (not meta.ts, sections files or puppets/index.ts), src/world/engine3d/ or src/world/labs/. See docs/building.md (Dependencies).')
   process.exit(1)
 }
 console.log(`Heavy libraries (${HEAVY.join(', ')}) are only imported from lazy game/country/engine folders.`)

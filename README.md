@@ -12,10 +12,6 @@ Thailand to Agong's house, where she walks around as a unicorn, and to the place
 ([HTML source](docs/game-sections.html)), to test what is built without playing through earlier stories. It is generated from
 each activity's `sections.ts` by `npm run sections-readme`.
 
-**Gameplay field guide:** [Interactive iPad reference report](https://neb636.github.io/Kaylee-Gamepack/docs/gameplay-reference-report.html)
-([HTML source](docs/gameplay-reference-report.html)): game-by-game references, app screenshots, mechanic filters,
-and a saved shortlist with notes and export. Documentation is available online and is not included in game downloads.
-
 **The world map** comes in two views (the two buttons in its top bar; she keeps the one she used last):
 - [The globe](https://neb636.github.io/Kaylee-Gamepack/#/world?view=map) (spin it, tap a country's pin and Sparkle's balloon flies there; tap the land to hear its continent)
 - [The game shelf](https://neb636.github.io/Kaylee-Gamepack/#/world?view=list) (every game as a picture card, a row per country and per Thailand trip; ❤️ favorites, 🎁 surprise)
@@ -51,37 +47,19 @@ wifi before a trip so it saves the changed files.
 
 ## How new things get made
 
-One toy at a time, and you never have to read a plan or play a grey box (`AGENTS.md`, "How we work"):
+One toy at a time, and you never read a plan or play a grey box (`AGENTS.md`, "How we work"):
 
-1. **Pick:** the AI makes three one-page pitch cards; you pick one.
-2. **Hear:** the AI builds the toy and makes a **table read** (every line in the real voices, in play order); you
+1. **Hear:** the AI builds the toy and makes a **table read** (every line in the real voices, in play order); you
    listen and say what to change.
-3. **Play it:** you play it on the PR preview and say what to change; the AI turns your notes into fixes.
-4. **Ship:** the PR's **review page** has a reel of the finished toy and at most three questions. **Merge** → it deploys.
+2. **Play it:** you play it on the PR preview and say what to change.
+3. **Ship:** the PR's **review page** has a reel of the finished toy and at most three questions. **Merge** → it deploys.
 
 Fixes go faster: you ask, the AI fixes it with a short before-and-after clip, you merge.
 
 ## One-time setup
 
-1. **Variables** (Settings → Secrets and variables → Actions → *Variables*): set `VITE_POSTHOG_KEY` to the PostHog project token and `VITE_POSTHOG_HOST` to its ingestion URL
-   (for a US project, `https://us.i.posthog.com`). Only the main Pages deployment enables PostHog;
-   PR previews and local builds do not send events.
-   Open the main site once with `?tester=1` in each of your own browsers: they then send errors only, not play data
-   (`docs/play-data.md`).
-   The project token is public and bundled into the website; do not use a PostHog personal API key here.
-   Error tracking captures uncaught errors, unhandled promise rejections, `console.error` calls, and React root errors
-   (including caught and recoverable render errors). Caught errors that are silently ignored still need an explicit
-   `posthog.captureException(error)` where appropriate. Repeated clicks produce PostHog's `$rageclick` events;
-   in a game these can also be intentional rapid play, so use the replay and her play data (`docs/play-data.md`) to interpret them.
-   For readable stack traces, also add the secret
-   `POSTHOG_API_KEY` (a PostHog personal API key with *Error tracking: write*) and the variable
-   `POSTHOG_PROJECT_ID`: the main deploy then uploads source maps to PostHog and leaves them off the site.
-   The deploy emits a warning and job summary when either value is missing. After configuring them, deploy main and
-   check Error tracking → Symbol sets for the upload, then check a new exception for original source frames.
-   Source maps cannot recreate a stack the browser never supplied (for example, some Safari module-load failures),
-   and cannot repair historical events from builds whose source maps were never uploaded.
-   `node scripts/qa-posthog.mjs` checks exception stacks, React capture without duplicates, and `$rageclick` in a
-   browser with all PostHog traffic intercepted. CI runs this check too; it never sends production test events.
+1. **PostHog:** the repository variables and secrets in `docs/play-data.md` (Setup). Open the main site once with
+   `?tester=1` in each of your own browsers so they send errors only, not play data.
 2. After the first deploy to `main` creates the `gh-pages` branch:
    Settings → Pages → *Deploy from a branch* → `gh-pages` / `(root)`.
 
@@ -102,7 +80,6 @@ Fixes go faster: you ask, the AI fixes it with a short before-and-after clip, yo
 - `src/shell/`: the app wrapper (splash, trophy ceremony, the Halloween theme in `seasonal/`); the world map is the
   home screen.
 - `docs/code-map.md` (generated): where every country's and activity's code, sections, QA and notes live.
-- `planning/around-the-world/`: the activity template (`ACTIVITY-TEMPLATE.md`) and Thailand's known issues.
 - `AGENTS.md`: how we work and the rules AI agents follow (read this to change how toys are made).
   `docs/play-design.md` says what makes an activity fun; `docs/building.md` is the technical guide.
 - `scripts/table-read.mjs`, `scripts/reel.mjs`, `scripts/review.mjs`: the review tools (hear the script, watch the
@@ -111,7 +88,9 @@ Fixes go faster: you ask, the AI fixes it with a short before-and-after clip, yo
   the app uses small webp copies).
 - `.github/workflows/`:
   - `ci.yml`: `npm run check` (verify + every Playwright spec) and the analytics check
-  - `preview.yml`: PR previews, with the review page at `<preview>/review/`
+  - `preview.yml`: PR previews (records new voice lines), with the review page at `<preview>/review/`
+  - `review-page.yml`, `review-cleanup.yml`: publish a PR's review page, and remove it when the PR closes
+  - `code-health.yml`: a weekly issue with at most three refactors worth doing
   - `deploy.yml`: main → Pages
 
 ## Local development

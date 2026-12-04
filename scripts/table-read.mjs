@@ -3,7 +3,7 @@ import { hasPlayerName, permitsPlayerName } from './player-name-policy.mjs'
 // (about 3 minutes, on their phone) instead of reading lines.ts. Studios do the same before recording: a scene that reads
 // fine can sound wrong out loud.
 //
-//   node scripts/table-read.mjs <place> <group>...       e.g. thailand mall.barber   canada taffy
+//   node scripts/table-read.mjs <place> <group>...       e.g. thailand mall.barber   canada bath
 //   node scripts/table-read.mjs --changed[=<ref>]          every group whose lines changed since <ref> (default origin/main)
 //   node scripts/table-read.mjs --list <place>             the groups in a place's lines.ts, with line counts
 //   --out=<dir>  where to write (default review/table-read)

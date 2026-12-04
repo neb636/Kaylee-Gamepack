@@ -1,4 +1,4 @@
-// Kaylee as a modelled vinyl toy (docs/3d-characters.md): a Tripo3D mesh split in Blender into the same pivots the
+// Kaylee as a modelled vinyl toy (docs/3d-models.md): a Tripo3D mesh split in Blender into the same pivots the
 // code-built toys have (body, head at the neck, arms at the shoulders, tail at its root, eyes), plus a leg at each hip,
 // so every walk, wave and pose in avatar.ts works on it. What she wears is fitted to her shape (model-wear.ts). The model's own texture is lit with the shared toon bands and
 // every piece gets the usual ink outline.
@@ -30,7 +30,7 @@ const HULL_LIFT = 0.004
 /** How much bigger she stands than the 1 m model (Dad, 2026-10-25: she looked small next to the family). Everything
  *  on her (outfits, socks, what she holds) is inside the scaled root, so it grows with her. */
 export const KAYLEE_SIZE = 1.25
-/** Where the arms were cut off the body in Blender (|x|, meters; docs/3d-characters.md step 2). */
+/** Where the arms were cut off the body in Blender (|x|, meters; docs/3d-models.md step 2). */
 const SHOULDER_CUT = 0.105
 /** And the legs, under the skirt (y). */
 const HIP_CUT = 0.17
