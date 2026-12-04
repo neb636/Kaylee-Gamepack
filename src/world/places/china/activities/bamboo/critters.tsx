@@ -2,6 +2,7 @@
 // like the puppets, and each is its own small layer, so a hop or a flutter never redraws the big scene (docs/art.md).
 import { motion, useAnimationControls } from 'motion/react'
 import { EYE, INK } from '../../puppets/ink'
+import { HIT } from './hit'
 import { bsfx } from './sfx'
 
 const ink = { stroke: INK, strokeWidth: 4, strokeLinejoin: 'round', strokeLinecap: 'round' } as const
@@ -10,11 +11,9 @@ const ink = { stroke: INK, strokeWidth: 4, strokeLinejoin: 'round', strokeLineca
 export function Frog({ size, still }: { size: string; still?: boolean }) {
   const c = useAnimationControls()
   return (
-    <motion.svg
-      viewBox="0 0 100 80"
+    <motion.div
       animate={c}
       data-poke="frog"
-      aria-hidden
       onClick={
         still
           ? undefined
@@ -24,8 +23,10 @@ export function Frog({ size, still }: { size: string; still?: boolean }) {
               void c.start({ y: ['0%', '-70%', '0%', '-18%', '0%'], scaleY: [0.86, 1.12, 0.9, 1.03, 1], scaleX: [1.1, 0.94, 1.08, 0.99, 1], transition: { duration: 0.75, times: [0, 0.38, 0.7, 0.86, 1] } })
             }
       }
-      style={{ width: size, display: 'block', overflow: 'visible', transformOrigin: '50% 100%', willChange: 'transform', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer' }}
+      style={{ position: 'relative', width: size, transformOrigin: '50% 100%', willChange: 'transform', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer' }}
     >
+      {!still && <div style={HIT} />}
+      <svg viewBox="0 0 100 80" aria-hidden style={{ width: '100%', display: 'block', overflow: 'visible', pointerEvents: 'none' }}>
       {/* back legs */}
       <path d="M22 62 C8 60 4 70 12 74 H34Z M78 62 C92 60 96 70 88 74 H66Z" fill="#6CC36E" {...ink} />
       {/* body and eye bumps, one shape */}
@@ -40,7 +41,8 @@ export function Frog({ size, still }: { size: string; still?: boolean }) {
       <path d="M38 38 C44 45 56 45 62 38" fill="none" stroke={EYE} strokeWidth="3.5" strokeLinecap="round" />
       {/* front feet */}
       <path d="M34 74 C32 66 38 62 42 68 L42 74Z M66 74 C68 66 62 62 58 68 L58 74Z" fill="#6CC36E" {...ink} />
-    </motion.svg>
+      </svg>
+    </motion.div>
   )
 }
 
@@ -61,8 +63,9 @@ export function Butterfly({ still }: { still?: boolean }) {
                 void c.start({ rotate: [0, -360], y: ['0cqmin', '-7cqmin', '0cqmin'], transition: { duration: 0.8, ease: 'easeInOut' } })
               }
         }
-        style={{ width: '7cqmin', minWidth: 44, padding: '1.5cqmin', boxSizing: 'content-box', willChange: 'transform', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer' }}
+        style={{ position: 'relative', width: '7cqmin', minWidth: 44, padding: '1.5cqmin', boxSizing: 'content-box', willChange: 'transform', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer' }}
       >
+        {!still && <div style={HIT} />}
         <motion.svg viewBox="0 0 80 64" aria-hidden animate={{ scaleX: [1, 0.35, 1] }} transition={{ duration: 0.4, repeat: Infinity }} style={{ width: '100%', display: 'block', overflow: 'visible', willChange: 'transform' }}>
           <path d="M40 30 C30 6 6 2 6 20 C6 32 22 36 40 34Z M40 30 C50 6 74 2 74 20 C74 32 58 36 40 34Z" fill="#FF9CC2" {...ink} />
           <path d="M40 34 C26 34 14 42 18 52 C22 62 36 54 40 40Z M40 34 C54 34 66 42 62 52 C58 62 44 54 40 40Z" fill="#D9CCFF" {...ink} />

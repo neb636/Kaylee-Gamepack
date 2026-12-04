@@ -7,6 +7,7 @@ import { motion, useAnimationControls, type TargetAndTransition } from 'motion/r
 import { useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { useLandscape } from '../../../../../sdk'
 import { Butterfly, Frog } from './critters'
+import { HIT } from './hit'
 import { bsfx } from './sfx'
 
 /** How high the horizon is, from the bottom of the screen. */
@@ -40,6 +41,7 @@ function Poke({ name, sound, move, still, style, children }: { name: string; sou
       style={{ position: 'absolute', willChange: 'transform', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer', ...style }}
     >
       {children}
+      {!still && <div style={HIT} />}
     </motion.div>
   )
 }
