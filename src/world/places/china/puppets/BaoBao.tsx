@@ -6,6 +6,8 @@
 //   <BaoBao ref={bao} height="40vh" />                    await bao.current?.play('munch')
 //   <BaoBao ref={bao} bamboo />                           she hugs a piece of bamboo (it lifts to her mouth on 'munch')
 //   <BaoBao ref={bao} hold={<g>...</g>} />               anything else she hugs (viewBox 400x480 units; drawn over her belly, under her paws)
+//   <BaoBao ref={bao} front={<g>...</g>} />              something she hugs from behind, like a bamboo pole (viewBox units; drawn over her
+//                                                         body and legs, under her head and paws)
 //   <BaoBao ref={bao} rollBy={260} />                    'roll' tumbles her 260 viewBox units to the right (negative = left) and she
 //                                                         stays there; set rollBy back to 0 (and move her wrapper) to reset. 0 = roll in place.
 import { forwardRef, useId, useState, type CSSProperties, type ReactNode } from 'react'
@@ -64,7 +66,7 @@ export interface BaoBaoWear {
 }
 
 /** Bao Bao the baby panda. Actions: wave, cheer, hop, nod, shake, wiggle, munch, sneeze, roll, climb. Voice: baobao. */
-export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSProperties; flip?: boolean; onTap?: () => void; bamboo?: boolean; hold?: ReactNode; rollBy?: number; wear?: BaoBaoWear }>(function BaoBao({ height, style, flip, onTap, bamboo, hold, rollBy = 0, wear }, ref) {
+export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSProperties; flip?: boolean; onTap?: () => void; bamboo?: boolean; hold?: ReactNode; front?: ReactNode; rollBy?: number; wear?: BaoBaoWear }>(function BaoBao({ height, style, flip, onTap, bamboo, hold, front, rollBy = 0, wear }, ref) {
   const [m] = useState(() => ({ earL: spring(150, 9), earR: spring(150, 9), bow: spring(120, 7), prevY: 0, rolled: false, lastAction: null as string | null, rollFrom: 0 }))
   const ink = useInk<Part>()
   const clipId = useId().replace(/:/g, '')
@@ -465,6 +467,7 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
           </g>
         ))}
         {wear?.body}
+        {front}
         <g {...inkPass()}>{headG(true)}</g>
         {headG(false)}
         {bambooG}
