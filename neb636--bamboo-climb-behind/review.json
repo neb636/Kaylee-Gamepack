@@ -1,0 +1,8 @@
+{
+  "title": "Bamboo Forest: Bao Bao climbs behind the bamboo",
+  "checkIn": "fix",
+  "kaylee": "In the payoff, Bao Bao hugs the bamboo from behind: her paws wrap around the front, her legs grip the sides, and the leaves peek over her head.",
+  "questions": [],
+  "reels": [{ "name": "bamboo-climb-before", "moments": ["#/world/china/bamboo/payoff"] }, { "name": "bamboo-climb-after", "moments": ["#/world/china/bamboo/payoff"] }],
+  "links": [{ "label": "Play the payoff", "hash": "#/world/china/bamboo/payoff" }]
+}
