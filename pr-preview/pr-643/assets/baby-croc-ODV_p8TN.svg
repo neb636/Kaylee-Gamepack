@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 100">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d37c"/><stop offset="1" stop-color="#86b95c"/></linearGradient>
+    <radialGradient id="i" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#3d5f3a"/><stop offset=".55" stop-color="#1c2a22"/><stop offset=".8" stop-color="#1c2a22"/><stop offset="1" stop-color="#4f8246"/></radialGradient>
+    <radialGradient id="b"><stop offset="0" stop-color="#ff9d9d" stop-opacity=".95"/><stop offset="1" stop-color="#ff9d9d" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g stroke="#35532f" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Pointed scutes down the back of the head, the back and the tail. -->
+    <g fill="#5b9447">
+      <path d="M-5 0L0-7 5 0Z" transform="translate(37 30) rotate(-62)"/>
+      <path d="M-5 0L0-7 5 0Z" transform="translate(35 41) rotate(-84)"/>
+      <path d="M-5 0L0-7 5 0Z" transform="translate(38 58) rotate(-58)"/>
+      <path d="M-5 0L0-7 5 0Z" transform="translate(34 67) rotate(-72)"/>
+      <path d="M-5 0L0-7 5 0Z" transform="translate(33 76) rotate(-40)"/>
+      <path d="M-4.5 0L0-6.5 4.5 0Z" transform="translate(25 78) rotate(-4)"/>
+      <path d="M-4 0L0-6 4 0Z" transform="translate(17 77) rotate(18)"/>
+      <path d="M-3.5 0L0-5.5 3.5 0Z" transform="translate(10.5 72) rotate(52)"/>
+      <path d="M-3 0L0-5 3 0Z" transform="translate(8 65) rotate(80)"/>
+    </g>
+    <!-- Tail curling round to the left, cream underneath. -->
+    <path fill="url(#g)" d="M40 68C36 75 31 78 24 78 16 78 11 72 9 62 1 67 0 81 7 88 15 96 30 94 42 90Z"/>
+    <path fill="#f7ecc0" d="M42 90C30 94 15 96 7 88 16 91 29 89 42 83Z"/>
+    <!-- Far arm. -->
+    <path fill="#86b95c" d="M80 66C87 72 89 86 88 96H79Z"/>
+    <!-- Sitting body with a cream chest and belly. -->
+    <path fill="url(#g)" d="M46 50C35 60 30 78 34 90 38 97 58 98 72 96 84 94 86 82 84 72 82 62 76 54 68 50Z"/>
+    <path fill="#f7ecc0" d="M60 53C73 55 82 66 83 78 83 88 79 95 70 96 62 96 60 90 59 80 58 70 58 60 60 53Z"/>
+    <!-- Hind leg and foot. -->
+    <path fill="url(#g)" d="M32 84C32 75 40 71 46 74 52 77 53 84 51 90 53 91 54 93 54 96H34C32 92 32 88 32 84Z"/>
+    <!-- Near arm. -->
+    <path fill="url(#g)" d="M57 62C63 67 66 84 65 96H56C54 86 54 72 57 62Z"/>
+    <!-- Big round head: eye bumps on top, a short snout turning up at the nose. -->
+    <path fill="url(#g)" d="M37 46C30 28 40 11 54 9 60 5 68 6 71 11 75 8 84 9 87 17 90 22 93 25 96 26 100 22 108 24 110 30 112 36 109 41 104 44 96 50 84 56 70 58 54 60 42 58 37 46Z"/>
+  </g>
+  <!-- Cream cheek and lower jaw, with the smile on top. -->
+  <path fill="#f7ecc0" d="M109.5 35C99 41 85 45 73 45 64 45 57 42 53 37 45 41 39 46 38.5 50 43 57 55 59.5 70 57.5 84 55.5 96 49.5 104 43.5 108 40.5 110 38 109.5 35Z"/>
+  <path fill="none" stroke="#35532f" stroke-width="2.4" stroke-linejoin="round" d="M37 46C42 58 54 60 70 58 84 56 96 50 104 44 109 41 112 36 110 30"/>
+  <path fill="none" stroke="#35532f" stroke-width="2.2" stroke-linecap="round" d="M109 35.500C99 41 85 45 73 45 64 45 57 42 53 36.5"/>
+  <!-- Belly plates. -->
+  <g fill="none" stroke="#dcc98f" stroke-width="1.6" stroke-linecap="round"><path d="M66 63q8 2.5 14 1M67 71q8 2.5 15 1M67 79q8 2.5 15 1M68 87q7 2 13 .5"/></g>
+  <!-- Soft light on the crown. -->
+  <path fill="#c3e59a" opacity=".7" d="M41 34C39 24 45 15 53 13 46 19 43 26 43 35Z"/>
+  <!-- Speckles. -->
+  <g fill="#5b9447"><circle cx="46" cy="24" r="1.5"/><circle cx="42" cy="29" r="1.1"/><circle cx="49" cy="19" r="1"/><circle cx="92" cy="30" r="1.2"/><circle cx="97" cy="33" r="1"/><circle cx="88" cy="33" r=".9"/><circle cx="44" cy="62" r="1.9"/><circle cx="49" cy="58" r="1.3"/><circle cx="40" cy="68" r="1.3"/><circle cx="41" cy="81" r="2.2"/><circle cx="46" cy="86" r="1.5"/><circle cx="38" cy="88" r="1.3"/><circle cx="27" cy="84" r="1.8"/><circle cx="19" cy="84" r="1.4"/><circle cx="11" cy="79" r="1.1"/><circle cx="60" cy="76" r="1.2"/><circle cx="59" cy="70" r=".9"/></g>
+  <!-- Little teeth poking up over the lip. -->
+  <g fill="#fffaf0" stroke="#35532f" stroke-width="1.1" stroke-linejoin="round"><path d="M77 45.300l2-4 2.2 3.700Z"/><path d="M87 43.600l1.8-4 2.3 3.200Z"/><path d="M96.5 40.800l1.5-3.8 2.3 2.800Z"/></g>
+  <!-- Nostril. -->
+  <ellipse cx="104.5" cy="28.5" rx="1.7" ry="1.3" fill="#35532f" transform="rotate(-20 104.5 28.5)"/>
+  <!-- Big glossy eyes under sleepy green lids. -->
+  <g stroke="#35532f" stroke-width="2">
+    <ellipse cx="81" cy="23" rx="7.5" ry="9" fill="#fff"/>
+    <ellipse cx="60" cy="26" rx="10.5" ry="12" fill="#fff"/>
+  </g>
+  <ellipse cx="82" cy="23.5" rx="6" ry="7.5" fill="url(#i)"/>
+  <ellipse cx="61.5" cy="26.5" rx="8.6" ry="10.2" fill="url(#i)"/>
+  <g fill="#fff"><circle cx="58" cy="22.5" r="3.2"/><circle cx="65" cy="31.5" r="1.4"/><circle cx="79.8" cy="20.5" r="2.3"/><circle cx="84.5" cy="27.5" r="1"/></g>
+  <g fill="none" stroke="#5b9447" stroke-width="2.2" stroke-linecap="round"><path d="M49.5 17Q58 8 69 13.5"/><path d="M74.5 13.500Q81 9 87 15.5"/></g>
+  <!-- Rosy cheek and cream claws. -->
+  <ellipse cx="46.5" cy="46" rx="6.5" ry="4.5" fill="url(#b)"/>
+  <g fill="#f7ecc0" stroke="#35532f" stroke-width="1.2"><circle cx="39" cy="96" r="2.1"/><circle cx="44.5" cy="96.5" r="2.1"/><circle cx="50" cy="96" r="2.1"/><circle cx="58.5" cy="96.5" r="1.9"/><circle cx="63" cy="96.5" r="1.9"/><circle cx="82" cy="96.5" r="1.7"/><circle cx="86" cy="96.5" r="1.7"/></g>
+</svg>
