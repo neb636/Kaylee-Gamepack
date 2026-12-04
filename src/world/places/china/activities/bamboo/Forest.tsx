@@ -82,13 +82,16 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
   const pileH = pileW / PILE_ASPECT
   const baoCenter = 0.35 * baoH // her body center above the bottom of her box
 
-  // The bamboo she hugs, in her own viewBox (400x480): its base sits `along` px below her body center, so its rings stay
-  // put on screen while she climbs past them.
+  // The bamboo she hugs, in her own viewBox (400x480), matching the real stalk on screen: she sits `along` px up it (her
+  // body center, 312 units down her box, is 4 px below that point), turned with it as it bends.
   const poleAlong = useRef(0)
-  const poleT = (along: number) => `translate(200 ${480 - (4 + baoCenter - along) * (480 / baoH)}) scale(${480 / baoH})`
+  const poleT = (along: number, b: number) => {
+    const p = stalkPoint(seg, b, along)
+    return `translate(200 312) rotate(${-p.angle}) scale(${480 / baoH}) translate(${-p.x} ${p.y - 4})`
+  }
   const poleAt = (along: number) => {
     poleAlong.current = along
-    pole.current?.setAttribute('transform', poleT(along))
+    pole.current?.setAttribute('transform', poleT(along, 0))
   }
 
   function n(h: number[]) {
@@ -443,8 +446,8 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
                       <clipPath id={poleClip}>
                         <rect x={-200} y={200} width={800} height={274} />
                       </clipPath>
-                      <g ref={pole} transform={poleT(poleAlong.current)}>
-                        <StalkBody segs={5} seg={seg} w={stalkWidth(colW, seg)} />
+                      <g ref={pole} transform={poleT(poleAlong.current, bend)}>
+                        <StalkBody segs={5} seg={seg} w={stalkWidth(colW, seg)} bend={bend} />
                       </g>
                     </g>
                   )

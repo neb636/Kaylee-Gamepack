@@ -65,17 +65,17 @@ export function stalkPoint(seg: number, bend: number, dist: number) {
 /** How wide a stalk's segments are drawn, in px. */
 export const stalkWidth = (colW: number, seg: number) => Math.min(colW * 0.62, seg * 1.0)
 
-/** A straight stalk of `segs` segments drawn up from (0, 0), with no crown: a copy to layer in front of whoever climbs it. */
-export function StalkBody({ segs, seg, w }: { segs: number; seg: number; w: number }) {
-  return (
-    <>
-      {Array.from({ length: segs }, (_, i) => (
-        <g key={i} transform={`translate(0 ${-i * seg})`}>
-          <Segment seg={seg} w={w} first={i === 0} />
-        </g>
-      ))}
-    </>
-  )
+/** A stalk of `segs` segments drawn up from (0, 0), each joint turned by `bend`, with no crown: a copy to layer in front
+ * of whoever climbs it. */
+export function StalkBody({ segs, seg, w, bend = 0 }: { segs: number; seg: number; w: number; bend?: number }) {
+  const chain = (i: number): React.ReactNode =>
+    i >= segs ? null : (
+      <g>
+        <Segment seg={seg} w={w} first={i === 0} />
+        <g transform={`translate(0 ${-seg}) rotate(${bend})`}>{chain(i + 1)}</g>
+      </g>
+    )
+  return chain(0)
 }
 
 export const Stalk = forwardRef<StalkHandle, StalkProps>(function Stalk({ segs, seg, colW, room, x, ground, bend = 0, glow, dim, label, onAct, markers, hidden, disabled, style, minHit = 160 }, ref) {
