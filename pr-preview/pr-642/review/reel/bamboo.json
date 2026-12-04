@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "bamboo",
+  "title": "Bamboo",
+  "video": "bamboo.mp4",
+  "gif": "bamboo.gif",
+  "seconds": 24,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "bamboo-grow",
+      "where": "bamboo-grow",
+      "seconds": 2.2,
+      "fps": 25.2,
+      "status": "ok"
+    },
+    {
+      "name": "bamboo-pokes",
+      "where": "bamboo-pokes",
+      "seconds": 5,
+      "fps": 24.5,
+      "status": "ok"
+    },
+    {
+      "name": "bamboo-payoff",
+      "where": "bamboo-payoff",
+      "seconds": 12,
+      "fps": 21.2,
+      "status": "ok"
+    }
+  ]
+}
