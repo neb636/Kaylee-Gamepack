@@ -92,9 +92,9 @@ export const SLOTS: Record<'spicy' | 'mild', [number, number][]> = {
 }
 export const slotAt = (g: Geo, side: 'spicy' | 'mild', slot: number): Point => ({ x: g.cx + SLOTS[side][slot][0] * g.rx * 0.9, y: g.rimY + SLOTS[side][slot][1] * g.ry * 0.9 })
 
-/** Is this point over the pot (its soup, rim or front), and on which side of the wall? */
+/** Is this point over the pot (its soup, rim, handles, front or the stove under it), and on which side of the wall? */
 export function overPot(g: Geo, p: Point): 'spicy' | 'mild' | null {
-  if (Math.abs(p.x - g.cx) > g.rx * 1.12 || p.y < g.rimY - g.ry * 1.9 || p.y > g.rimY + g.rx * 0.62) return null
+  if (Math.abs(p.x - g.cx) > g.rx * 1.3 || p.y < g.rimY - g.ry * 1.9 || p.y > g.rimY + g.rx * 0.95) return null
   return p.x < g.cx ? 'spicy' : 'mild'
 }
 

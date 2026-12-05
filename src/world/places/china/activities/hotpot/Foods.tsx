@@ -17,32 +17,43 @@ const svg: CSSProperties = { position: 'absolute', inset: 0, width: '100%', heig
 const ink = { stroke: INK, strokeWidth: 5, strokeLinejoin: 'round', strokeLinecap: 'round' } as const
 const thin = { fill: 'none', stroke: INK, strokeWidth: 3.2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 
+// Noodles: a nest of long wavy strands with two loose ends curling out, egg yellow. Nothing else on the table is wavy.
 function Noodles({ cooked }: { cooked?: boolean }) {
-  const base = cooked ? '#FFD772' : '#FBE9B4'
-  const shade = cooked ? '#F2B84B' : '#EFD592'
+  const base = cooked ? '#FFCF5C' : '#FFE9A6'
+  const shade = cooked ? '#EFA93A' : '#F2CC74'
+  const strand = { fill: 'none', stroke: INK, strokeWidth: 3.4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
   return (
     <svg viewBox="0 0 100 100" aria-hidden style={svg}>
-      <path {...ink} fill={base} d="M12 58 C8 38 24 22 44 24 C52 14 74 16 80 30 C94 36 94 60 84 68 C82 82 62 88 48 82 C32 90 14 78 12 58Z" />
-      <path fill={shade} d="M16 64 C22 78 36 82 48 78 C62 84 78 78 82 66 C70 74 58 76 48 72 C36 76 24 74 16 64Z" />
-      <path {...thin} d="M24 54 C24 40 40 34 50 42 C60 50 76 44 74 34 M30 66 C38 56 54 58 60 66 C66 72 78 68 80 58 M38 34 C44 28 56 28 62 34 M22 46 C30 50 36 60 46 62" />
-      <path fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.7" d="M28 36 C32 30 38 28 44 29" />
+      {/* the loose ends */}
+      <path fill="none" stroke={INK} strokeWidth="13" strokeLinecap="round" d="M74 62 C88 64 92 76 84 84 M22 66 C10 70 8 82 16 88" />
+      <path fill="none" stroke={base} strokeWidth="6.5" strokeLinecap="round" d="M74 62 C88 64 92 76 84 84 M22 66 C10 70 8 82 16 88" />
+      {/* the nest */}
+      <path {...ink} fill={base} d="M14 50 C10 30 30 16 50 16 C70 16 90 30 86 50 C84 68 68 78 50 78 C32 78 16 68 14 50Z" />
+      <path fill={shade} d="M17 56 C22 70 36 75.500 50 75.500 C64 75.500 78 70 83 56 C74 66 62 69 50 69 C38 69 26 66 17 56Z" />
+      <path {...strand} d="M22 34 C30 26 36 40 44 32 C52 24 58 40 66 32 C72 26 76 32 80 36" />
+      <path {...strand} d="M18 47 C26 39 32 53 40 45 C48 37 54 53 62 45 C70 37 76 51 83 46" />
+      <path {...strand} d="M22 60 C30 52 36 66 44 58 C52 50 58 66 66 58 C72 52 76 58 79 61" />
+      <path fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.75" d="M30 24 C36 20 42 19 48 19" />
     </svg>
   )
 }
 
+// Tofu: a white cube seen from the table's camera (a top face and a front face), so it reads as a block, not a pillow.
 function Tofu({ cooked }: { cooked?: boolean }) {
-  const base = cooked ? '#FFE3A6' : '#FFFAF0'
-  const shade = cooked ? '#F4C272' : '#F0E2CB'
+  const top = cooked ? '#FFF0C9' : '#FFFFFF'
+  const front = cooked ? '#FFD98F' : '#F1ECFA'
+  const shade = cooked ? '#F0B860' : '#DCD3F0'
   return (
     <svg viewBox="0 0 100 100" aria-hidden style={svg}>
-      <rect {...ink} x="14" y="20" width="72" height="62" rx="16" fill={base} />
-      <path fill={shade} d="M16.5 62 L83.5 62 L83.5 66 C83.5 74 77 79.500 70 79.500 L30 79.500 C23 79.500 16.500 74 16.500 66Z" />
-      <path fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity={cooked ? 0.75 : 1} d="M25 40 Q25 30 36 30" />
+      <path {...ink} fill={front} d="M14 38 L14 74 C14 80 18 84 24 84 L76 84 C82 84 86 80 86 74 L86 38Z" />
+      <path fill={shade} d="M16.5 70 L83.5 70 L83.5 74 C83.5 78.500 80.500 81.500 76 81.500 L24 81.500 C19.500 81.500 16.500 78.500 16.500 74Z" />
+      <path {...ink} fill={top} d="M24 16 L76 16 C80 16 83 18 84.500 22 L88 34 C89 38 87 41 83 41 L17 41 C13 41 11 38 12 34 L15.500 22 C17 18 20 16 24 16Z" />
+      <path fill="none" stroke={cooked ? '#fff' : '#E4DCF5'} strokeWidth="4" strokeLinecap="round" d="M30 26 L44 26" />
       {cooked && (
         <>
-          <circle cx="62" cy="40" r="4" fill={shade} />
-          <circle cx="48" cy="52" r="3" fill={shade} />
-          <circle cx="70" cy="54" r="2.600" fill={shade} />
+          <circle cx="36" cy="58" r="3.6" fill={shade} />
+          <circle cx="56" cy="64" r="3" fill={shade} />
+          <circle cx="68" cy="54" r="2.600" fill={shade} />
         </>
       )}
     </svg>
@@ -94,15 +105,20 @@ function Meatball({ cooked }: { cooked?: boolean }) {
   )
 }
 
+// Corn: a chunk of cob on its side, bright yellow with round kernels in rows and a green husk leaf at one end.
 function Corn({ cooked }: { cooked?: boolean }) {
-  const base = cooked ? '#FFCB3D' : '#FCE9A0'
-  const shade = cooked ? '#F0A92B' : '#EFD27A'
+  const base = cooked ? '#FFC21F' : '#FFDD55'
+  const shade = cooked ? '#EE9A1C' : '#F2B93A'
+  const kernel = cooked ? '#FFDF73' : '#FFF0A0'
+  const rows = [34, 50, 66]
+  const cols = [30, 43, 56, 69, 82]
   return (
     <svg viewBox="0 0 100 100" aria-hidden style={svg}>
-      <rect {...ink} x="12" y="22" width="76" height="58" rx="22" fill={base} />
-      <path fill={shade} d="M14.5 60 L85.5 60 C85.5 70 78 77.500 66 77.500 L34 77.500 C22 77.500 14.500 70 14.500 60Z" />
-      <path {...thin} strokeWidth="2.800" d="M31 26 L31 76 M50 24.500 L50 77.500 M69 26 L69 76 M14 41 L86 41 M14 59 L86 59" />
-      <path fill="none" stroke="#fff" strokeWidth="4.500" strokeLinecap="round" opacity="0.75" d="M20 34 Q22 28 28 28" />
+      <path {...ink} fill="#8FD98C" d="M30 50 C14 44 4 30 6 18 C18 20 30 30 34 44Z" />
+      <path {...ink} fill="#6DBB73" d="M30 52 C14 58 4 72 6 84 C18 82 30 72 34 58Z" />
+      <rect {...ink} x="20" y="22" width="72" height="56" rx="24" fill={base} />
+      <path fill={shade} d="M22.5 58 L89.5 58 C89.5 68 82 75.500 70 75.500 L42 75.500 C30 75.500 22.500 68 22.500 58Z" />
+      {rows.map((y, r) => cols.map((x, c) => (r !== 1 && (c === 0 || c === 4) ? null : <ellipse key={`${r}${c}`} cx={x - (r === 1 ? 0 : 0)} cy={y} rx="5.2" ry="6.4" fill={kernel} stroke={shade} strokeWidth="1.8" />)))}
     </svg>
   )
 }

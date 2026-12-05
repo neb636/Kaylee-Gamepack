@@ -240,20 +240,20 @@ export function Bowls({ n }: { n: number }) {
   )
 }
 
-/** Too spicy: a puff of fire from a friend's mouth. Plays once when it appears. */
+/** A puff of fire from a friend who ate something spicy: a flame that leaps up off the top of their head, tip on top (it never covers the face). */
 export function FirePuff({ size }: { size: number }) {
   return (
     <motion.div
       aria-hidden
       initial={{ scale: 0.2, opacity: 0, y: 0 }}
-      animate={{ scale: [0.2, 1.15, 1.3], opacity: [0, 1, 0], y: [0, size * 0.15, size * 0.3] }}
+      animate={{ scale: [0.2, 1.1, 1.2], opacity: [0, 1, 0], y: [0, -size * 0.12, -size * 0.3] }}
       transition={{ duration: 1, times: [0, 0.35, 1], ease: 'easeOut' }}
-      style={{ position: 'absolute', left: -size / 2, top: -size * 0.15, width: size, height: size, transformOrigin: '50% 10%', pointerEvents: 'none', willChange: 'transform, opacity' }}
+      style={{ position: 'absolute', left: -size / 2, top: -size * 0.85, width: size, height: size, transformOrigin: '50% 90%', pointerEvents: 'none', willChange: 'transform, opacity' }}
     >
       <svg viewBox="0 0 100 100" style={fill}>
-        <path d="M50 6 C66 20 92 44 84 72 C80 88 64 96 50 96 C36 96 20 88 16 72 C8 44 34 20 50 6Z" fill="#FF8A3D" stroke={INK} strokeWidth="5" strokeLinejoin="round" transform="rotate(180 50 50)" />
-        <path d="M50 30 C60 40 74 54 70 72 C68 84 58 90 50 90 C42 90 32 84 30 72 C26 54 40 40 50 30Z" fill="#FFC83D" transform="rotate(180 50 50)" />
-        <path d="M50 52 C56 58 62 66 60 76 C58 84 54 86 50 86 C46 86 42 84 40 76 C38 66 44 58 50 52Z" fill="#FFF6CC" transform="rotate(180 50 50)" />
+        <path d="M50 6 C66 20 92 44 84 72 C80 88 64 96 50 96 C36 96 20 88 16 72 C8 44 34 20 50 6Z" fill="#FF8A3D" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+        <path d="M50 30 C60 40 74 54 70 72 C68 84 58 90 50 90 C42 90 32 84 30 72 C26 54 40 40 50 30Z" fill="#FFC83D" />
+        <path d="M50 52 C56 58 62 66 60 76 C58 84 54 86 50 86 C46 86 42 84 40 76 C38 66 44 58 50 52Z" fill="#FFF6CC" />
       </svg>
     </motion.div>
   )

@@ -107,7 +107,7 @@ export function Table({ start, onSection, onDone, setProgress }: ActivityProps &
   const [lit, setLit] = useState(first !== 'fire')
   const [red, setRed] = useState(first === 'fire' || first === 'soup' ? 0 : 3)
   const [gold, setGold] = useState(first === 'fire' || first === 'soup' ? 0 : 3)
-  const soup = useRef({ red: first === 'fire' || first === 'soup' ? 0 : 3, gold: first === 'fire' || first === 'soup' ? 0 : 3, mild: ['shiitake', 'date', 'onion'] as BaseKind[] })
+  const soup = useRef({ red: first === 'fire' || first === 'soup' ? 0 : 3, gold: first === 'fire' || first === 'soup' ? 0 : 3, mild: ['shiitake', 'shiitake', 'shiitake'] as BaseKind[] })
   const [mildLeft, setMildLeft] = useState<BaseKind[]>(soup.current.mild)
   const [items, setItemsState] = useState<Item[]>([])
   const itemsRef = useRef<Item[]>([])
@@ -277,14 +277,16 @@ export function Table({ start, onSection, onDone, setProgress }: ActivityProps &
     if (!G || phaseRef.current !== 'soup') return
     touch()
     const own: Side = kind === 'chili' ? 'spicy' : 'mild'
-    const over = tapped ? own : overPot(G, at)
-    if (!over) return fly({ kind, base: true, cooked: false, from: at, to: basePlate(kind), hop: false })
+    // Let go anywhere off its plate and it still goes in: only a piece put straight back down stays on the plate.
+    const home0 = basePlate(kind)
+    if (!tapped && !overPot(G, at) && Math.hypot(at.x - home0.x, at.y - home0.y) < G.plate * 0.6) return fly({ kind, base: true, cooked: false, from: at, to: home0, hop: false })
+    const over = tapped ? own : (overPot(G, at) ?? own)
     const s = soup.current
     if (kind === 'chili') {
       if (s.red >= 3) return fly({ kind, base: true, cooked: false, from: at, to: basePlate(kind), hop: true })
     } else {
       if (!s.mild.includes(kind)) return
-      s.mild = s.mild.filter((k) => k !== kind)
+      s.mild = s.mild.slice(1)
       setMildLeft(s.mild)
     }
     const home = { x: G.cx + (own === 'spicy' ? -1 : 1) * G.rx * 0.45, y: G.rimY }
@@ -336,7 +338,11 @@ export function Table({ start, onSection, onDone, setProgress }: ActivityProps &
     const side = overPot(G, at)
     if (side) return toPot(kind, side, at, back)
     const who = overFriend(G, at)
-    if (who < 0) return fly({ kind, base: false, cooked: false, from: at, to: back, hop: false })
+    if (who < 0) {
+      // Let go anywhere else off its plate (short of the pot, on the table, in the air): it still goes into the nearer soup.
+      if (Math.hypot(at.x - back.x, at.y - back.y) < G.plate * 0.6) return fly({ kind, base: false, cooked: false, from: at, to: back, hop: false })
+      return toPot(kind, at.x < G.cx ? 'spicy' : 'mild', at, back)
+    }
     play(who, 'shake')
     hsfx.hop()
     const to: Side = freeSlot('mild') !== undefined ? 'mild' : 'spicy'
@@ -423,7 +429,9 @@ export function Table({ start, onSection, onDone, setProgress }: ActivityProps &
     const G = geo.current
     if (!G) return
     touch()
-    const who = overFriend(G, at)
+    let who = overFriend(G, at)
+    // Let go above the table's edge but between two friends: the nearer friend gets it.
+    if (who < 0 && !overPot(G, at) && at.y < G.tableY) who = G.friends.reduce((best, f, i) => (Math.abs(f.x - at.x) < Math.abs(G.friends[best].x - at.x) ? i : best), 0)
     if (who >= 0) return feed(who, item, at)
     const side = overPot(G, at)
     const slot = side && side !== item.side ? freeSlot(side) : undefined
@@ -724,13 +732,14 @@ export function Table({ start, onSection, onDone, setProgress }: ActivityProps &
               )}
             </AnimatePresence>
 
-            {/* the toast: a cup of plum juice each */}
+            {/* the toast: a cup of plum juice each. A cup stands on the table; lifted, it hops up, clinks and lands again
+                (nobody's paw is drawn holding it, so it never hangs in the air). */}
             {cups?.map((up, who) => {
               const f = g.friends[who]
               const s = Math.max(item * 0.8, 44)
-              const x = who === 0 ? f.x + g.fW * 0.34 : who === 1 ? f.x - g.fW * 0.34 : f.x - g.fW * 0.46
+              const x = who === 0 ? f.x + g.fW * 0.64 : who === 1 ? f.x - g.fW * 0.64 : f.x - g.fW * 0.46
               return (
-                <motion.button key={who} aria-label={`${FRIEND[who]}'s cup`} onClick={() => toast(who)} className={up ? undefined : 'world-glow'} initial={{ scale: 0 }} animate={{ scale: 1, y: up ? -s * 0.9 : 0, rotate: up ? (who === 1 ? -16 : 16) : 0 }} transition={{ type: 'spring', bounce: 0.5, delay: up ? 0 : who * 0.12 }} style={{ position: 'absolute', left: x - s / 2, top: f.top + g.fH * 0.66 - s / 2, width: s, height: s, zIndex: 9, border: 0, padding: 0, background: 'transparent', borderRadius: '50%', cursor: 'pointer' }}>
+                <motion.button key={who} aria-label={`${FRIEND[who]}'s cup`} onClick={() => toast(who)} className={up ? undefined : 'world-glow'} initial={{ scale: 0 }} animate={up ? { scale: 1, y: [0, -s * 1.15, -s * 1.15, 0], rotate: [0, who === 1 ? -18 : 18, who === 1 ? -18 : 18, 0] } : { scale: 1, y: 0, rotate: 0 }} transition={up ? { duration: 0.9, times: [0, 0.3, 0.65, 1], ease: 'easeInOut' } : { type: 'spring', bounce: 0.5, delay: who * 0.12 }} style={{ position: 'absolute', left: x - s / 2, top: f.top + g.fH * 0.86 - s * 0.8, width: s, height: s, zIndex: 9, border: 0, padding: 0, background: 'transparent', borderRadius: '50%', cursor: 'pointer' }}>
                   <Cup />
                   <div style={hit(s)} />
                 </motion.button>
@@ -738,7 +747,7 @@ export function Table({ start, onSection, onDone, setProgress }: ActivityProps &
             })}
 
             {puffs.map((p) => (
-              <div key={p.id} style={{ position: 'absolute', left: g.friends[p.who].x, top: g.friends[p.who].top + g.fH * 0.5, zIndex: 9, pointerEvents: 'none' }}>
+              <div key={p.id} style={{ position: 'absolute', left: g.friends[p.who].x, top: g.friends[p.who].top + g.fH * 0.14, zIndex: 9, pointerEvents: 'none' }}>
                 <FirePuff size={g.fW * 0.42} />
               </div>
             ))}
