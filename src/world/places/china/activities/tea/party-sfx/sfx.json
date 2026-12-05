@@ -1,0 +1,18 @@
+[
+ {"id": "bed", "label": "late morning in the yard", "prompt": "A sunny late-morning garden on a hillside: gentle breeze in blossom branches, a few happy small songbirds, now and then a soft paper lantern rustle. Warm, calm, festive. Seamless loop, no music, no voices.", "seconds": 15, "loop": true},
+ {"id": "pour", "label": "tea pouring", "prompt": "Hot water pouring steadily from a small teapot into a glass, a smooth even trickle with soft bubbling. Close, clean, constant. Seamless loop, no music, no voices.", "seconds": 4, "loop": true},
+ {"id": "lift", "label": "the pot is lifted", "prompt": "A small clay teapot lifted off a wooden table, a soft ceramic scrape and a tiny lid clink. Close, gentle, no music, no voices.", "seconds": 0.5},
+ {"id": "set", "label": "the pot is set down", "prompt": "A small clay teapot set down on a wooden table, one soft ceramic clunk with a tiny lid rattle. Close, gentle, no music, no voices.", "seconds": 0.5},
+ {"id": "spill", "label": "a cup runs over", "prompt": "A little tea spilling over the rim of a cup onto a wooden table, a small splash and a few drips. Cute, light, no music, no voices.", "seconds": 0.9},
+ {"id": "ting", "label": "the glass is tapped", "prompt": "One clear bright ting of a fingernail tapping a tall drinking glass full of water, with a short pretty ring. Close, no music, no voices.", "seconds": 0.8},
+ {"id": "twirl", "label": "a leaf twirls", "prompt": "A tiny magical twirl: one soft glassy chime with a quick watery swirl. Pretty, short, toy-like, no melody, no voices.", "seconds": 0.7},
+ {"id": "sip", "label": "a friend drinks", "prompt": "One small polite sip of hot tea from a cup, then a tiny satisfied swallow. Close, cute, no words, no music.", "seconds": 0.9},
+ {"id": "slurp", "label": "Hou Hou slurps the spill", "prompt": "One long silly cartoon slurp of tea off a table. Funny, cute, not gross, no words, no music.", "seconds": 1.1},
+ {"id": "knock", "label": "two fingers on the table", "prompt": "One soft knock of two fingertips on a thick wooden table, warm and woody. Close, single knock, no music, no voices.", "seconds": 0.5},
+ {"id": "cheer", "label": "everyone cheers", "prompt": "A small happy party flourish: soft paws clapping, a sparkly rising chime and a little festive shaker, warm and gentle. No voices, no words, no crowd.", "seconds": 2.2},
+ {"id": "pop", "label": "a pop-up surprise", "prompt": "A quick springy cartoon pop with a soft whoosh, like something popping up from behind a table. Cute, short, no music, no voices.", "seconds": 0.6},
+ {"id": "roll", "label": "Po Po rolls round the table", "prompt": "A small round scaly animal rolling happily along the ground like a ball: a quick soft tumbling rumble with light clicking scales and a gentle bump at the end. Cute, cartoon-soft, no music, no voices.", "seconds": 1.8},
+ {"id": "petals", "label": "the plum branch is shaken", "prompt": "A blossom branch shaken gently, a soft leafy rustle and petals fluttering down. Light, airy, no music, no voices.", "seconds": 1.2},
+ {"id": "tweet", "label": "the little bird", "prompt": "One small songbird chirping two quick cheerful notes. Close, sweet, no music, no voices.", "seconds": 0.6},
+ {"id": "lantern", "label": "a paper lantern swings", "prompt": "A paper lantern swinging on a string, a soft papery rustle with a tiny creak. Gentle, short, no music, no voices.", "seconds": 0.9}
+]

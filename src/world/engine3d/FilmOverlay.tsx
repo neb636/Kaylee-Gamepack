@@ -7,7 +7,8 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { lineText, lineVoice, sounds, type Line, useTimers } from '../../sdk'
-import { TURN_S, type FilmState } from './film'
+import type { FilmState } from './film'
+import { TURN_S } from './filmTurn'
 
 export interface Speaker {
   name: string

@@ -17,6 +17,7 @@ const nainai = as('nainai')
 const hong = as('hong')
 const tiger = as('tiger')
 const longlong = as('longlong')
+const popo = as('popo')
 const COUNT = ['One!', 'Two!', 'Three!', 'Four!', 'Five!', 'Six!']
 
 export const L = {
@@ -297,6 +298,127 @@ export const L = {
     // Sparkle, when she pokes the little train far away.
     train: 'China has super fast trains!',
   },
+  // 🍵 The Tea Hill (activities/tea): Hangzhou, where Dragon Well green tea grows. One story, "Nai Nai's birthday
+  // tea", in play order: the film, then pick, toss, roast, hide, pour and the tea party.
+  tea: {
+    // The way-in film (hold ⏭ to skip). Bao Bao, on the tea hill in the morning.
+    film: {
+      // Bao Bao hops up the path, waving.
+      hello: baobao("Nee how! Today is Nai Nai's birthday!"),
+      // The page turns to last year (the storybook look). Bao Bao, proud, with a teapot.
+      lastYear: baobao('Last year, I made her birthday tea. All by myself!'),
+      // Last year: Bao Bao pulls up a fistful of grass.
+      grass: baobao('I picked some grass...'),
+      // Last year: the grass goes in a rain boot full of water.
+      boot: baobao('...and I made it in my rain boot!'),
+      // Last year: Nai Nai takes a brave sip from the boot. Her glasses go crooked.
+      sip: nainai('Mmm! It is... very special!'),
+      // The page turns back to now. Bao Bao, hiding her face in her paws.
+      socks: baobao('It tasted like socks!'),
+      // Now: Po Po the pangolin pops up from behind a tea bush, basket on her back.
+      best: baobao('This year, I want real tea. Po Po grows the best!'),
+      // Po Po, holding up her two paws.
+      hands: popo('Ho ho! Real tea is made by hand. I will show you!'),
+      // Bao Bao, to her. The film ends and the first tips glow.
+      ask: baobao('Will you help me?'),
+    },
+
+    // Pick. Sparkle, when the first bright tips glow on the bush.
+    pick: 'Pull a bright little tip off the bush!',
+    // Po Po, when her first tip pops off.
+    first: popo('Two leaves and a bud! The very best part!'),
+    // Sparkle, right after, while the tip is in her hand.
+    basket: 'Now drop it in the basket!',
+    // Po Po, the first time she pulls at a big dark leaf (the bush shakes; it stays on).
+    bigLeaf: popo('Not the big leaves! Only baby tips!'),
+    // Bao Bao, when a tip is dropped on her instead: she eats it.
+    bleh: [baobao('Bleh! Not yummy yet!'), baobao('Hee hee! Still bleh!')],
+    // Po Po, when a tip lands on her hat.
+    hat: popo('Ho ho! A leaf for my hat!'),
+    // Po Po, poked: she curls into a ball and rolls along the row.
+    roll: [popo('Aiya! Whoa-oa-oa!'), popo('Wheee! Round and round!')],
+    // Sparkle, after Po Po's first roll (an extra).
+    rollFact: 'Pangolins roll into a ball when they get a surprise!',
+    // Po Po, when the first few tips are in. She puts the basket on her back and walks up a row.
+    climb: popo('Up the hill! The best tips are up high!'),
+    // Po Po, when the basket is full.
+    full: popo('A full basket! Good picking!'),
+    // Sparkle, if she hasn't picked for a while (at most twice).
+    hint: 'Pull a bright green tip!',
+    // Sparkle, when she pokes the far hills, and the old stone well (extras).
+    factHill: 'This is Hangzhou, home of Dragon Well tea!',
+    factWell: 'People say a dragon lives down in this well!',
+
+    // Toss. Po Po, as she tips the basket out onto a round bamboo tray.
+    nap: popo('Now the leaves take a nap in the sun!'),
+    // Sparkle, when the tray glows.
+    toss: onDevice('Flick the tray up! Toss the leaves!', 'Drag the tray up fast!'),
+    // Bao Bao, leaning in too close to sniff. The sneeze blows the leaves up in the air.
+    achoo: baobao('Ah... ah... achoo!'),
+    // Sparkle, while the leaves float down.
+    catch: 'Catch them on the tray!',
+    // Po Po, when the leaves are spread out and soft.
+    spread: popo('All spread out! Sleepy leaves.'),
+
+    // Roast. Po Po, by the big iron wok.
+    wok: popo('The hot wok! No spoon, just hands!'),
+    // Sparkle, when the wok glows.
+    swirl: onDevice('Swirl your finger round the wok!', 'Hold and swirl round the wok!'),
+    // Po Po, when her hand stays still on the wok (she flaps her paw; nothing is lost).
+    hot: popo('Hot hot hot! Keep moving!'),
+    // Bao Bao, sniffing, when the leaves turn deep green.
+    smell: baobao('Mmm! It smells so toasty!'),
+    // Sparkle, for the last step.
+    press: onDevice('Hold it down! Squish them flat!', 'Click and hold! Squish them flat!'),
+    // Po Po, holding up one flat leaf.
+    flat: popo('Flat and crispy! Dragon Well tea!'),
+
+    // Hide. Po Po, looking down the path.
+    coming: popo('Aiya! Nai Nai is coming up the hill!'),
+    // Bao Bao, in a panic.
+    hide: baobao("Hide! It's a surprise!"),
+    // Sparkle, when the basket, the wok and Bao Bao glow.
+    hideAll: onDevice('Tap everything to hide it!', 'Click everything to hide it!'),
+    // Nai Nai, walking past: Po Po is a round rock on the wok, Bao Bao's bottom sticks out of a bush.
+    rock: nainai('Hmm! What a round rock.'),
+    bush: nainai('Ho ho! And what a fluffy bush.'),
+    // Bao Bao, whispering, when Nai Nai has sat down at the tea table with her back turned.
+    phew: baobao("Hee hee! She didn't see me!"),
+
+    // Pour and the tea party. Po Po, with the kettle and a tall glass.
+    wake: popo('Hot water wakes the leaves up!'),
+    // Sparkle, when the kettle glows.
+    pour: onDevice('Hold the kettle to pour!', 'Click and hold the kettle to pour!'),
+    // Sparkle, when the leaves stand up and sink in the glass.
+    dance: 'Look! The leaves are dancing!',
+    // Bao Bao jumps out of the bush. Everyone turns round.
+    surprise: baobao('Surprise! Happy birthday, Nai Nai!'),
+    // Nai Nai, paws on her cheeks.
+    forMe: nainai('Ho ho! For me?'),
+    // Sparkle, when the cups are held out.
+    cups: 'Pour a cup for everyone!',
+    // What each friend asks for when their cup comes up: Hou Hou, Bao Bao, Po Po.
+    ask: [houhou('Me first! Fill it up!'), baobao('To the tippy top, please!'), popo('Just a little for me.')],
+    // Each friend, with their cup.
+    thanks: [houhou('Shyeh shyeh!'), baobao('Yum! Shyeh shyeh!'), popo('Ahh. Just right.')],
+    // Hou Hou, when a cup is filled past the top: he slurps the extra.
+    slurp: houhou('Sluuurp! Hee hee!'),
+    // Sparkle, when Nai Nai's cup is the only one left.
+    last: "Now Nai Nai's birthday cup!",
+    // Nai Nai takes a sip. A long quiet moment. Then:
+    hmm: nainai('Hmm...'),
+    bestTea: nainai('The best tea I ever had!'),
+    // Bao Bao, flopping over with relief.
+    noSocks: baobao('No socks this time!'),
+    // Nai Nai taps two fingers on the table.
+    tapTap: nainai('Knock, knock! That means thank you.'),
+    // Sparkle, when the table glows.
+    tapToo: onDevice('Now you! Tap the table two times!', 'Now you! Click the table two times!'),
+    // Po Po, curling up and rolling round the table with joy.
+    end: popo('Shyeh shyeh, little tea farmer!'),
+    // Nai Nai, last of all.
+    birthday: nainai('My best birthday ever!'),
+  },
   // 🐉 The Dragon Parade finale (activities/parade). Owner: the parade build.
   parade: {
     arrive: longlong(`I'm Long Long! Let's dance!`),
@@ -307,6 +429,7 @@ export const L = {
       wall: houhou('Shyeh shyeh for fixing the wall!'),
       hotpot: hong('Shyeh shyeh for the hotpot!'),
       ice: tiger('Shyeh shyeh for my ice castle!'),
+      tea: popo('Shyeh shyeh for the birthday tea!'),
       dumplings: cheffu('Shyeh shyeh for the dumplings!'),
     },
     lap: longlong(`Wheee! What a dance!`),
@@ -339,6 +462,7 @@ export const L = {
     dumplings: 'Pekingese sticker! These puppies from China look like tiny lions!',
     hotpot: 'Red panda sticker! Red pandas stand up tall when they are surprised!',
     ice: 'Tiger sticker! Amur tigers live where it is snowy and cold!',
+    tea: 'Pangolin sticker! A pangolin is covered in scales, like a pinecone!',
   },
   facts: {
     hello: 'In China, people say nee how! It means hello!',

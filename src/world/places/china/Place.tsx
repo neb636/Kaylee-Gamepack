@@ -1,6 +1,6 @@
 // China: "Bao Bao's Dragon Parade" (plan: planning/around-the-world/china.md (retired; in git history)). Built in stages: the map and the
 // Shanghai Dumpling House came first, then the Bamboo Forest and the Great Wall, then Hotpot Night,
-// the Magic Brush (retired 2026-12; a tea farm takes its place next), the Ice Castle (it took the Bullet Train's place) and the Dragon Parade finale. Every pin is open from the start; each stamp brings a friend to the parade.
+// the Ice Castle (it took the Bullet Train's place) and the Dragon Parade finale; the Tea Hill (Hangzhou, in the Magic Brush's old place) is being built. Every pin is open from the start; each stamp brings a friend to the parade.
 // The hub's map is drawn by hand (ChinaMap.tsx, from scripts/china-map.mjs), with a round picture pin for each place.
 import { motion } from 'motion/react'
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react'
@@ -16,6 +16,7 @@ import { DumplingHouse } from './activities/dumplings/DumplingHouse'
 import { IceCastle } from './activities/ice/IceCastle'
 import { Hotpot } from './activities/hotpot/Hotpot'
 import { Parade } from './activities/parade/Parade'
+import { TeaHill } from './activities/tea/TeaHill'
 import { GreatWall } from './activities/wall/GreatWall'
 import { art } from './art'
 import { ChinaMap, MAP_RATIO } from './ChinaMap'
@@ -32,10 +33,11 @@ const ACTIVITIES: Record<string, ComponentType<ActivityProps>> = {
   hotpot: Hotpot,
   ice: IceCastle,
   dumplings: DumplingHouse,
+  tea: TeaHill,
 }
 
 /** Each pin's round picture: its place, drawn by hand (assets/pin-*.svg). The pins' spots come with the map (meta.ts). */
-const PIN_IMG: Record<string, string> = { bamboo: art.pinBamboo, wall: art.pinWall, hotpot: art.pinHotpot, ice: art.pinIce, dumplings: art.pinDumplings }
+const PIN_IMG: Record<string, string> = { bamboo: art.pinBamboo, wall: art.pinWall, hotpot: art.pinHotpot, ice: art.pinIce, dumplings: art.pinDumplings, tea: art.pinTea }
 
 export default function Place(props: PlaceProps) {
   const { meta, activity, stamps, setProgress, onWin } = props
@@ -48,7 +50,7 @@ export default function Place(props: PlaceProps) {
   }
 
   const Activity = activity ? ACTIVITIES[activity] : undefined
-  const info = meta.activities.find((a) => a.id === activity)
+  const info = [...meta.activities, ...(meta.inTheWorks ?? [])].find((a) => a.id === activity)
   if (Activity && info)
     return (
       <>
@@ -79,7 +81,7 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
       <div className="world-split" style={{ flex: 1, minHeight: 0, gap: 'min(14px, 2vh)', alignItems: 'center', position: 'relative' }}>
         <FitBox ratio={MAP_RATIO}>
           <ChinaMap />
-          {/* The six places, each a round picture in a gold ring that pulses until its stamp is hers. */}
+          {/* The places, each a round picture in a gold ring that pulses until its stamp is hers. */}
           {meta.activities.map((spot, i) => (
             <MapPin key={spot.id} label={spot.name} x={spot.pos.x} y={spot.pos.y} index={i} done={stamps.includes(spot.id)} onTap={() => openActivity(spot.id)}>
               <PinPicture src={PIN_IMG[spot.id]} fill />
@@ -209,7 +211,7 @@ function Petals() {
   )
 }
 
-/** The dragon parade: one lantern lights up for every stamp; when all six glow, the finale opens. */
+/** The dragon parade: one lantern lights up for every stamp; when they all glow, the finale opens. */
 function ParadePanel({ lit, total, ready, onOpen }: { lit: number; total: number; ready: boolean; onOpen: () => void }) {
   return (
     <motion.button

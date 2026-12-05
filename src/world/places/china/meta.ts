@@ -21,6 +21,7 @@ const meta: PlaceMeta = {
     { id: 'hotpot', name: 'Hotpot Night', icon: '🍲', pos: pin('hotpot'), sticker: { name: 'Red panda', img: art.hong, fact: L.stickers.hotpot } },
     { id: 'ice', name: 'The Ice Castle', icon: '❄️', pos: pin('ice'), sticker: { name: 'Amur tiger', img: art.tiger, fact: L.stickers.ice } },
     { id: 'dumplings', name: 'Dumpling House', icon: '🥟', pos: pin('dumplings'), sticker: { name: 'Pekingese puppy', img: art.doudou, fact: L.stickers.dumplings } },
+    { id: 'tea', name: 'The Tea Hill', icon: '🍵', pos: pin('tea'), sticker: { name: 'Pangolin', img: art.popo, fact: L.stickers.tea } },
   ],
   facts: [
     { icon: '💬', label: 'Nǐ hǎo!', say: L.facts.hello },

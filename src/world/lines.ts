@@ -104,6 +104,7 @@ export const WORLD_LINES = {
       'china/hotpot': 'Hotpot night!',
       'china/ice': 'The ice castle!',
       'china/dumplings': 'The dumpling house!',
+      'china/tea': 'The tea hill!',
       'egypt/pyramid': 'Build a pyramid!',
       'egypt/passage': 'The secret passage!',
       'egypt/sphinx': 'Wake the Sphinx!',

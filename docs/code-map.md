@@ -53,6 +53,7 @@ pieces fit together is `docs/building.md` (2D) and `docs/3d.md` (3D). Shared cod
 | 🍲 Hotpot Night (`hotpot`) | live | [activities/hotpot/](../src/world/places/china/activities/hotpot) | [activities/hotpot/sections.ts](../src/world/places/china/activities/hotpot/sections.ts) (9) | country qa.mjs |
 | ❄️ The Ice Castle (`ice`) | live | [activities/ice/](../src/world/places/china/activities/ice) | [activities/ice/sections.ts](../src/world/places/china/activities/ice/sections.ts) (6) | country qa.mjs |
 | 🥟 Dumpling House (`dumplings`) | live | [activities/dumplings/](../src/world/places/china/activities/dumplings) | [activities/dumplings/sections.ts](../src/world/places/china/activities/dumplings/sections.ts) (11) | country qa.mjs |
+| 🍵 The Tea Hill (`tea`) | live | [activities/tea/](../src/world/places/china/activities/tea): [party-sfx](../src/world/places/china/activities/tea/party-sfx) | [activities/tea/sections.ts](../src/world/places/china/activities/tea/sections.ts) (8) | [qa.mjs](../src/world/places/china/activities/tea/qa.mjs) |
 | 🎉 Finale (`party`) | finale | [activities/parade/](../src/world/places/china/activities/parade) | [activities/parade/sections.ts](../src/world/places/china/activities/parade/sections.ts) (6) | country qa.mjs |
 
 ## 🍕 Italy (`italy`)
