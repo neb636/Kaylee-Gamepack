@@ -21,18 +21,18 @@
     "file": "8678912e2304.mp3"
   },
   {
-    "text": "Tap the glowing lantern!",
+    "text": "Tap a picture on the map!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 1852,
-    "file": "8ff07e7f765f.mp3"
+    "ms": 1848,
+    "file": "9420e0d1a303.mp3"
   },
   {
-    "text": "Click the glowing lantern!",
+    "text": "Click a picture on the map!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 2208,
-    "file": "3776667218ce.mp3"
+    "ms": 2112,
+    "file": "66422775ba5e.mp3"
   },
   {
     "text": "Where should we go next?",
@@ -54,13 +54,6 @@
     "sig": "ed7dbdac3d",
     "ms": 1752,
     "file": "13b6a7dd023c.mp3"
-  },
-  {
-    "text": "This lantern opens soon!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2217,
-    "file": "50bf08dd2409.mp3"
   },
   {
     "text": "Light up the lanterns to start the parade!",
