@@ -5,141 +5,38 @@
   "title": "China › Hotpot",
   "intro": "🍲 Hotpot Night (activities/hotpot), in play order. Chongqing is spelled the way it sounds.",
   "page": "china-hotpot.html",
-  "audio": null,
+  "audio": "china-hotpot.mp3",
   "lines": 57,
   "seconds": 125,
   "missing": 0,
   "names": 0,
   "flags": [
     {
-      "key": "hotpot.arrive.0",
-      "text": "Nee how! This is Chong-ching!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
       "key": "hotpot.arrive.1",
       "text": "Nai Nai is making hotpot tonight!",
       "flags": [
-        "long",
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.car.touch",
-      "text": "Tap the cable car!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.car.mouse",
-      "text": "Click the cable car!",
-      "flags": [
-        "new"
+        "long"
       ]
     },
     {
       "key": "hotpot.river",
       "text": "The cable car flies over the big river!",
       "flags": [
-        "long",
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.door.touch",
-      "text": "Tap Nai Nai's red door!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.door.mouse",
-      "text": "Click Nai Nai's red door!",
-      "flags": [
-        "new"
+        "long"
       ]
     },
     {
       "key": "hotpot.welcome",
       "text": "Come in, come in! Everybody is hungry!",
       "flags": [
-        "long",
-        "new"
+        "long"
       ]
-    },
-    {
-      "key": "hotpot.knob.touch",
-      "text": "Tap the knob to light the fire!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.knob.mouse",
-      "text": "Click the knob to light the fire!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.soup",
-      "text": "Now we make the soup!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.chili",
-      "text": "Put the red chilies in the pot!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.spicy",
-      "text": "Eep! So spicy!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.mild",
-      "text": "Now the mushrooms, for the gentle side!",
-      "flags": [
-        "changed"
-      ],
-      "was": "The mild side is the white soup!"
     },
     {
       "key": "hotpot.twoSides",
       "text": "One side spicy, one side gentle!",
       "flags": [
-        "long",
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.drop",
-      "text": "Put some food in the soup!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.floats",
-      "text": "It floats! It is cooked!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.give",
-      "text": "Give it to a friend!",
-      "flags": [
-        "new"
+        "long"
       ]
     },
     {
@@ -147,27 +44,6 @@
       "text": "People in China eat with chopsticks!",
       "flags": [
         "long"
-      ]
-    },
-    {
-      "key": "hotpot.wish1.0",
-      "text": "Noodles, please!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.wish1.1",
-      "text": "Tofu, please!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.wish1.2",
-      "text": "A mushroom for me!",
-      "flags": [
-        "new"
       ]
     },
     {
@@ -199,113 +75,24 @@
       ]
     },
     {
-      "key": "hotpot.hot.0",
-      "text": "Hoo hoo! Spicy! I love it!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.hot.1",
-      "text": "Eep! Tingly lips!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
       "key": "hotpot.hot.2",
       "text": "Ho ho! Hot, hot, hot!",
       "flags": [
-        "long",
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.yum.1",
-      "text": "Mmm! So good!",
-      "flags": [
-        "changed"
-      ],
-      "was": "Hao chi! Delicious!"
-    },
-    {
-      "key": "hotpot.yum.2",
-      "text": "How chir! Delicious!",
-      "flags": [
-        "changed"
-      ],
-      "was": "Hooray!"
-    },
-    {
-      "key": "hotpot.round2",
-      "text": "More food! Who likes it spicy?",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.wish2.0",
-      "text": "A spicy meatball, please!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.wish2.1",
-      "text": "Corn, please. Not spicy!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.wish2.2",
-      "text": "Spicy lotus root for me!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.shrimp",
-      "text": "The shrimp turned pink!",
-      "flags": [
-        "new"
+        "long"
       ]
     },
     {
       "key": "hotpot.round3",
       "text": "Last plates! Two things each!",
       "flags": [
-        "long",
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.wish3.0",
-      "text": "A dumpling and a shrimp!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.wish3.1",
-      "text": "Tofu and noodles, please!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.wish3.2",
-      "text": "A mushroom and lotus root!",
-      "flags": [
-        "new"
+        "long"
       ]
     },
     {
       "key": "hotpot.fog",
       "text": "Ho ho! I cannot see!",
       "flags": [
-        "long",
-        "new"
+        "long"
       ]
     },
     {
@@ -316,64 +103,38 @@
       ]
     },
     {
-      "key": "hotpot.factLantern",
-      "text": "Red lanterns bring good luck!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
       "key": "hotpot.factJuice",
       "text": "Sour plum juice cools a spicy mouth!",
       "flags": [
-        "long",
-        "new"
+        "long"
       ]
     },
     {
       "key": "hotpot.factCity",
       "text": "Chong-ching is a city built on mountains!",
       "flags": [
-        "long",
-        "new"
+        "long"
       ]
     },
     {
       "key": "hotpot.ganbei.0",
       "text": "Gan bay!",
       "flags": [
-        "twice",
-        "new"
+        "twice"
       ]
     },
     {
       "key": "hotpot.ganbei.1",
       "text": "Gan bay!",
       "flags": [
-        "twice",
-        "new"
+        "twice"
       ]
     },
     {
       "key": "hotpot.ganbei.2",
       "text": "Gan bay!",
       "flags": [
-        "twice",
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.cheers",
-      "text": "Gan bay means cheers!",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "hotpot.end",
-      "text": "Full tummies, happy family!",
-      "flags": [
-        "new"
+        "twice"
       ]
     }
   ],
@@ -390,8 +151,10 @@
       "part": "hotpot › arrive",
       "when": "Hong, on the hillside over the city at night (the story beat).",
       "ms": 2485,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        0,
+        2.49
       ]
     },
     {
@@ -407,8 +170,11 @@
       "when": "",
       "ms": 3011,
       "flags": [
-        "long",
-        "new"
+        "long"
+      ],
+      "span": [
+        2.84,
+        5.85
       ]
     },
     {
@@ -423,8 +189,10 @@
       "part": "hotpot › car",
       "when": "Sparkle, when the cable car glows.",
       "ms": 1639,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        7.47,
+        9.11
       ]
     },
     {
@@ -439,8 +207,10 @@
       "part": "hotpot › car",
       "when": "",
       "ms": 1700,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        9.46,
+        11.15
       ]
     },
     {
@@ -455,8 +225,11 @@
       "when": "Sparkle, while they ride over the river.",
       "ms": 3861,
       "flags": [
-        "long",
-        "new"
+        "long"
+      ],
+      "span": [
+        12.77,
+        16.64
       ]
     },
     {
@@ -471,8 +244,10 @@
       "part": "hotpot › door",
       "when": "Sparkle, when Nai Nai's door glows.",
       "ms": 2306,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        18.26,
+        20.56
       ]
     },
     {
@@ -487,8 +262,10 @@
       "part": "hotpot › door",
       "when": "",
       "ms": 1971,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        20.91,
+        22.88
       ]
     },
     {
@@ -503,8 +280,11 @@
       "when": "Nai Nai, opening the door.",
       "ms": 3152,
       "flags": [
-        "long",
-        "new"
+        "long"
+      ],
+      "span": [
+        24.5,
+        27.65
       ]
     },
     {
@@ -519,8 +299,10 @@
       "part": "hotpot › knob",
       "when": "At the table. Sparkle, when the knob under the pot glows.",
       "ms": 2296,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        29.27,
+        31.57
       ]
     },
     {
@@ -535,8 +317,10 @@
       "part": "hotpot › knob",
       "when": "",
       "ms": 2229,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        31.92,
+        34.15
       ]
     },
     {
@@ -550,8 +334,10 @@
       "part": "hotpot",
       "when": "Nai Nai, when the water starts to bubble.",
       "ms": 1754,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        35.77,
+        37.52
       ]
     },
     {
@@ -565,8 +351,10 @@
       "part": "hotpot",
       "when": "Sparkle, when the plate of chilies glows.",
       "ms": 2685,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        37.87,
+        40.56
       ]
     },
     {
@@ -580,8 +368,10 @@
       "part": "hotpot",
       "when": "Hong, when the red side is ready.",
       "ms": 2672,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        40.91,
+        43.58
       ]
     },
     {
@@ -595,10 +385,11 @@
       "part": "hotpot",
       "when": "Sparkle, when the plate of mushrooms and dates glows.",
       "ms": 2535,
-      "flags": [
-        "changed"
-      ],
-      "was": "The mild side is the white soup!"
+      "flags": [],
+      "span": [
+        43.93,
+        46.47
+      ]
     },
     {
       "path": [
@@ -612,8 +403,11 @@
       "when": "Nai Nai, when both soups are ready.",
       "ms": 3002,
       "flags": [
-        "long",
-        "new"
+        "long"
+      ],
+      "span": [
+        46.82,
+        49.82
       ]
     },
     {
@@ -627,8 +421,10 @@
       "part": "hotpot",
       "when": "The food plates come round. Sparkle, once (and again if she stops for a while).",
       "ms": 1826,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        50.17,
+        51.99
       ]
     },
     {
@@ -642,8 +438,10 @@
       "part": "hotpot",
       "when": "Sparkle, the first time something floats up cooked.",
       "ms": 2076,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        52.34,
+        54.42
       ]
     },
     {
@@ -657,8 +455,10 @@
       "part": "hotpot",
       "when": "Sparkle, right after, and again if cooked food waits a long while.",
       "ms": 1611,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        54.77,
+        56.38
       ]
     },
     {
@@ -674,6 +474,10 @@
       "ms": 3262,
       "flags": [
         "long"
+      ],
+      "span": [
+        56.73,
+        59.99
       ]
     },
     {
@@ -688,8 +492,10 @@
       "part": "hotpot › wish1",
       "when": "What each friend asks for (Bao Bao, Hong, Nai Nai): said when their wish bubble pops up, and when she pokes it. The first plates: one thing each.",
       "ms": 1311,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        61.61,
+        62.92
       ]
     },
     {
@@ -704,8 +510,10 @@
       "part": "hotpot › wish1",
       "when": "",
       "ms": 2253,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        63.27,
+        65.53
       ]
     },
     {
@@ -720,8 +528,10 @@
       "part": "hotpot › wish1",
       "when": "",
       "ms": 1362,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        65.88,
+        67.24
       ]
     },
     {
@@ -738,6 +548,10 @@
       "ms": 1299,
       "flags": [
         "twice"
+      ],
+      "span": [
+        68.86,
+        70.16
       ]
     },
     {
@@ -754,6 +568,10 @@
       "ms": 1471,
       "flags": [
         "twice"
+      ],
+      "span": [
+        70.51,
+        71.98
       ]
     },
     {
@@ -770,6 +588,10 @@
       "ms": 1234,
       "flags": [
         "twice"
+      ],
+      "span": [
+        72.33,
+        73.56
       ]
     },
     {
@@ -785,6 +607,10 @@
       "ms": 3407,
       "flags": [
         "long"
+      ],
+      "span": [
+        75.18,
+        78.59
       ]
     },
     {
@@ -799,8 +625,10 @@
       "part": "hotpot › hot",
       "when": "A friend eats something from the red side (the first couple of times; after that just the puff of fire).",
       "ms": 2805,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        80.21,
+        83.01
       ]
     },
     {
@@ -815,8 +643,10 @@
       "part": "hotpot › hot",
       "when": "",
       "ms": 1787,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        83.36,
+        85.15
       ]
     },
     {
@@ -832,8 +662,11 @@
       "when": "",
       "ms": 3127,
       "flags": [
-        "long",
-        "new"
+        "long"
+      ],
+      "span": [
+        85.5,
+        88.63
       ]
     },
     {
@@ -848,7 +681,11 @@
       "part": "hotpot › yum",
       "when": "A friend eats something from the gentle side that they didn't ask for.",
       "ms": 1130,
-      "flags": []
+      "flags": [],
+      "span": [
+        90.25,
+        91.38
+      ]
     },
     {
       "path": [
@@ -862,10 +699,11 @@
       "part": "hotpot › yum",
       "when": "",
       "ms": 907,
-      "flags": [
-        "changed"
-      ],
-      "was": "Hao chi! Delicious!"
+      "flags": [],
+      "span": [
+        91.73,
+        92.63
+      ]
     },
     {
       "path": [
@@ -879,10 +717,11 @@
       "part": "hotpot › yum",
       "when": "",
       "ms": 2339,
-      "flags": [
-        "changed"
-      ],
-      "was": "Hooray!"
+      "flags": [],
+      "span": [
+        92.98,
+        95.32
+      ]
     },
     {
       "path": [
@@ -895,8 +734,10 @@
       "part": "hotpot",
       "when": "Nai Nai, when the second plates come round. Now a wish says which soup.",
       "ms": 2634,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        96.94,
+        99.58
       ]
     },
     {
@@ -911,8 +752,10 @@
       "part": "hotpot › wish2",
       "when": "",
       "ms": 1820,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        101.2,
+        103.02
       ]
     },
     {
@@ -927,8 +770,10 @@
       "part": "hotpot › wish2",
       "when": "",
       "ms": 2603,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        103.37,
+        105.97
       ]
     },
     {
@@ -943,8 +788,10 @@
       "part": "hotpot › wish2",
       "when": "",
       "ms": 1978,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        106.32,
+        108.3
       ]
     },
     {
@@ -958,8 +805,10 @@
       "part": "hotpot",
       "when": "Sparkle, the first time a shrimp cooks.",
       "ms": 1643,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        109.92,
+        111.56
       ]
     },
     {
@@ -974,8 +823,11 @@
       "when": "Nai Nai, when the last plates come round. Two things each.",
       "ms": 3157,
       "flags": [
-        "long",
-        "new"
+        "long"
+      ],
+      "span": [
+        111.91,
+        115.07
       ]
     },
     {
@@ -990,8 +842,10 @@
       "part": "hotpot › wish3",
       "when": "",
       "ms": 1726,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        116.69,
+        118.41
       ]
     },
     {
@@ -1006,8 +860,10 @@
       "part": "hotpot › wish3",
       "when": "",
       "ms": 2367,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        118.76,
+        121.13
       ]
     },
     {
@@ -1022,8 +878,10 @@
       "part": "hotpot › wish3",
       "when": "",
       "ms": 2272,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        121.48,
+        123.75
       ]
     },
     {
@@ -1037,7 +895,11 @@
       "part": "hotpot",
       "when": "Extras, only when she pokes things. The knob again: a big boil, and Nai Nai's glasses steam up.",
       "ms": 1938,
-      "flags": []
+      "flags": [],
+      "span": [
+        125.37,
+        127.31
+      ]
     },
     {
       "path": [
@@ -1051,8 +913,11 @@
       "when": "",
       "ms": 3107,
       "flags": [
-        "long",
-        "new"
+        "long"
+      ],
+      "span": [
+        127.66,
+        130.77
       ]
     },
     {
@@ -1067,7 +932,11 @@
       "part": "hotpot › tap",
       "when": "A friend, poked.",
       "ms": 667,
-      "flags": []
+      "flags": [],
+      "span": [
+        132.39,
+        133.05
+      ]
     },
     {
       "path": [
@@ -1081,7 +950,11 @@
       "part": "hotpot › tap",
       "when": "",
       "ms": 416,
-      "flags": []
+      "flags": [],
+      "span": [
+        133.4,
+        133.82
+      ]
     },
     {
       "path": [
@@ -1095,7 +968,11 @@
       "part": "hotpot › tap",
       "when": "",
       "ms": 1294,
-      "flags": []
+      "flags": [],
+      "span": [
+        134.17,
+        135.46
+      ]
     },
     {
       "path": [
@@ -1110,6 +987,10 @@
       "ms": 3314,
       "flags": [
         "long"
+      ],
+      "span": [
+        137.08,
+        140.4
       ]
     },
     {
@@ -1123,8 +1004,10 @@
       "part": "hotpot",
       "when": "",
       "ms": 2675,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        140.75,
+        143.42
       ]
     },
     {
@@ -1139,8 +1022,11 @@
       "when": "",
       "ms": 3638,
       "flags": [
-        "long",
-        "new"
+        "long"
+      ],
+      "span": [
+        143.77,
+        147.41
       ]
     },
     {
@@ -1154,7 +1040,11 @@
       "part": "hotpot",
       "when": "",
       "ms": 2822,
-      "flags": []
+      "flags": [],
+      "span": [
+        147.76,
+        150.58
+      ]
     },
     {
       "path": [
@@ -1168,8 +1058,11 @@
       "when": "",
       "ms": 3855,
       "flags": [
-        "long",
-        "new"
+        "long"
+      ],
+      "span": [
+        150.93,
+        154.79
       ]
     },
     {
@@ -1183,7 +1076,11 @@
       "part": "hotpot",
       "when": "The payoff. Sparkle, then everyone lifts a cup.",
       "ms": 1538,
-      "flags": []
+      "flags": [],
+      "span": [
+        155.14,
+        156.68
+      ]
     },
     {
       "path": [
@@ -1198,8 +1095,11 @@
       "when": "",
       "ms": 1109,
       "flags": [
-        "twice",
-        "new"
+        "twice"
+      ],
+      "span": [
+        158.3,
+        159.4
       ]
     },
     {
@@ -1215,8 +1115,11 @@
       "when": "",
       "ms": 1155,
       "flags": [
-        "twice",
-        "new"
+        "twice"
+      ],
+      "span": [
+        159.75,
+        160.91
       ]
     },
     {
@@ -1232,8 +1135,11 @@
       "when": "",
       "ms": 1160,
       "flags": [
-        "twice",
-        "new"
+        "twice"
+      ],
+      "span": [
+        161.26,
+        162.42
       ]
     },
     {
@@ -1247,8 +1153,10 @@
       "part": "hotpot",
       "when": "",
       "ms": 2483,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        164.04,
+        166.52
       ]
     },
     {
@@ -1262,8 +1170,10 @@
       "part": "hotpot",
       "when": "Nai Nai, last of all.",
       "ms": 2719,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        166.87,
+        169.59
       ]
     }
   ]
