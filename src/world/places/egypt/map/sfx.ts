@@ -13,6 +13,6 @@ export const msfx = {
   fish: clip(u('fish'), () => kit.splash()),
   /** A fennec fox pops out of the sand. */
   fox: clip(u('fox'), () => noise(0.3, 0.1, 'bandpass', 1800, 4200, 0, 1.2)),
-  /** A dolphin leaps in the Red Sea. */
-  dolphin: clip(u('dolphin'), () => kit.splash()),
+  /** A wave rolls up the Red Sea. */
+  wave: clip(u('wave'), () => noise(1.2, 0.08, 'lowpass', 900, 400)),
 }

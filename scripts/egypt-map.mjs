@@ -21,13 +21,13 @@ const outAt = process.argv.indexOf('--out')
 const OUT = outAt > 0 ? process.argv[outAt + 1] : path.join(root, 'src/world/places/egypt/assets/scene-egypt-map.svg')
 const LAND = path.join(root, 'src/world/places/egypt/mapLand.ts')
 
-// ---- The map's box: 1250 x 1000, Egypt filling its height with the Mediterranean above it. ----
-const W = 1250
+// ---- The map's box: 1150 x 1000, Egypt filling it: a strip of the Mediterranean above, the Red Sea's near shore on the right. ----
+const W = 1150
 const H = 1000
 /** Map units per degree of latitude; longitudes shrink by the cosine of Egypt's middle latitude. */
-const K = 88
+const K = 90
 const SQUEEZE = Math.cos((27 * Math.PI) / 180)
-const ORIGIN = { lon: 24.7, lat: 31.65, x: 132, y: 122 }
+const ORIGIN = { lon: 24.7, lat: 31.65, x: 96, y: 100 }
 /** [longitude, latitude] to the map. */
 const at = ([lon, lat]) => [ORIGIN.x + (lon - ORIGIN.lon) * SQUEEZE * K, ORIGIN.y + (ORIGIN.lat - lat) * K]
 const off = ([x, y], dx, dy) => [x + dx, y + dy]
@@ -87,29 +87,31 @@ const NASSER = thinRing(lakes.features.find((f) => f.properties.name === 'Lake N
 // ---- Egypt's parts ----
 /** The delta: the green fan between the Nile's two arms, from Cairo to the sea. */
 const DELTA = [[31.2, 29.98], [30.75, 30.45], [30.2, 30.95], [29.85, 31.15], [30.3, 31.7], [31.1, 31.9], [31.9, 31.8], [32.35, 31.4], [32.2, 30.9], [31.75, 30.4]].map(at)
-/** How far from the river the farms reach (map units): much wider than the real ribbon, which would be a hair. */
-const VALLEY = 21
+/**
+ * How far from the river the farms reach (map units). The river and its green banks are drawn many times wider than
+ * they are (a true ribbon would be a hair): the Nile is what Egypt lives on, so the map makes it the main thing.
+ */
+const VALLEY = 38
 const GIZA = at([31.13, 29.98])
 const CAIRO = at([31.24, 30.04])
 /** The pyramids stand out on the plateau west of the river, bigger than life and a little apart from the city. */
-const PYRAMIDS = off(GIZA, -112, 28)
+const PYRAMIDS = off(GIZA, -146, 28)
 const SPHINX = off(PYRAMIDS, -82, 76)
-const ALEXANDRIA = at([29.9, 31.2])
 /** The west bank at Luxor: the Valley of the Kings, where the boy king's tomb and his gold mask were found. */
-const TOMB = off(at([32.6, 25.74]), -46, 0)
+const TOMB = off(at([32.6, 25.74]), -84, -2)
 const ASWAN = at([32.9, 24.09])
 /** Halfway down the river, where papyrus grows on the bank. */
 const PAPYRUS = at([30.8, 27.78])
 /** Two oases of the Western Desert, on their real spots: Siwa and Dakhla. */
 const OASES = [
   { p: at([25.52, 29.2]), k: 1.15 },
-  { p: at([28.6, 25.5]), k: 1 },
+  { p: at([27.95, 25.45]), k: 1 },
 ]
 /** The White Desert (drawn a little west of where it is, clear of the Sphinx's pin): chalk rocks the wind carved into mushrooms. */
 const CAMELS = at([25.75, 25.55])
-const CHALK = at([26.5, 27.72])
+const CHALK = at([26.15, 27.75])
 
-const isGreen = (p) => inEgypt(p) && (inside(DELTA, p) || toLine(p, NILE) < VALLEY || ARMS.some((l) => toLine(p, l) < VALLEY - 4))
+const isGreen = (p) => inEgypt(p) && (inside(DELTA, p) || toLine(p, NILE) < VALLEY || ARMS.some((l) => toLine(p, l) < VALLEY - 12))
 const toWater = (p) => Math.min(toLine(p, NILE), ...ARMS.map((l) => toLine(p, l)), toLine(p, NASSER, true))
 
 // ---- Colors (the shelf's palette) ----
@@ -185,11 +187,11 @@ const PLACES = {
  */
 const PINS = {
   pyramid: off(PYRAMIDS, -186, -66),
-  passage: off(PLACES.passage, -182, -4),
-  sphinx: off(PYRAMIDS, -118, 196),
+  passage: off(PLACES.passage, -214, 0),
+  sphinx: off(PYRAMIDS, -84, 204),
   nile: off(ASWAN, 6, 30),
-  scribe: off(PAPYRUS, 132, 6),
-  market: off(CAIRO, 150, -42),
+  scribe: off(PAPYRUS, 146, 6),
+  market: off(CAIRO, 184, -50),
 }
 const clearOfPins = (p, by) => Object.values(PINS).every((pin) => dist(pin, p) > by)
 
@@ -210,10 +212,9 @@ const FELUCCAS = [off(at([31.0, 28.75]), -3, 4), off(at([32.72, 25.05]), 0, 6)]
 const KEEP_CLEAR = [
   [PYRAMIDS, 120],
   [SPHINX, 70],
-  [CAIRO, 60],
+  [off(CAIRO, 62, 0), 62],
   [TOMB, 58],
   [PAPYRUS, 62],
-  [ALEXANDRIA, 34],
   ...FELUCCAS.map((p) => [p, 26]),
 ]
 const roomy = (p, extra = 0) => KEEP_CLEAR.every(([q, r]) => dist(p, q) > r + extra)
@@ -233,10 +234,10 @@ palms.sort((a, b) => a.p[1] - b.p[1])
 // The delta's fields: a patchwork of little slanted plots in three greens, clear of the water.
 const fields = []
 for (let row = 0; row < 12; row++) {
-  for (let gx = 520; gx < 760; gx += 23) {
-    const gy = 112 + row * 17
+  for (let gx = 480; gx < 760; gx += 23) {
+    const gy = 90 + row * 17
     const p = [gx + (row % 2) * 11.5, gy]
-    if (!inside(DELTA, p) || !inEgypt(p) || toLine(p, EGYPT, true) < 11 || toLine(p, DELTA, true) < 9 || ARMS.some((l) => toLine(p, l) < 10) || dist(p, CAIRO) < 44 || palms.some((q) => dist(off(q.p, 0, 8), p) < 16)) continue
+    if (!inside(DELTA, p) || !inEgypt(p) || toLine(p, EGYPT, true) < 11 || toLine(p, DELTA, true) < 9 || ARMS.some((l) => toLine(p, l) < 13) || dist(p, CAIRO) < 44 || palms.some((q) => dist(off(q.p, 0, 8), p) < 16)) continue
     fields.push({ p, k: Math.floor(rnd() * 3) })
   }
 }
@@ -251,7 +252,7 @@ for (const [lon, lat, k] of [[25.6, 28.1, 1.1], [26.6, 30.35, 0.8], [25.5, 26.6,
 // Ripples in the sand between them: short pale strokes.
 const ripples = []
 for (let i = 0; i < 2600 && ripples.length < 30; i++) {
-  const p = [150 + rnd() * 900, 150 + rnd() * 800]
+  const p = [110 + rnd() * 940, 130 + rnd() * 830]
   if (!inEgypt(p) || toLine(p, EGYPT, true) < 30 || isGreen(p) || toWater(p) < VALLEY + 26 || !clearOfPins(p, 100) || !roomy(p, 30)) continue
   if (ripples.some((q) => dist(q, p) < 92) || dunes.some((d) => dist(d.p, p) < 78 * d.k) || hills.some((h) => dist(h.p, p) < h.w) || OASES.some((o) => dist(o.p, p) < 70) || dist(p, CHALK) < 70) continue
   ripples.push(p)
@@ -263,7 +264,7 @@ const onLand = (p) => inEgypt(p) || NEIGHBOURS.some((r) => inside(r, p))
 const reefs = REEF.filter((p) => !onLand(p) && toLine(p, EGYPT, true) > 14).map((p, i) => ({ p, r: 15 + (i % 3) * 4, turn: 30 + i * 47 }))
 
 // Where each part's little surprise happens, clear of the pins: a glint on the tallest pyramid, a fish jumps in the
-// Nile, a fennec fox pops out of the sand, a dolphin leaps in the Red Sea.
+// Nile, a fennec fox pops out of the sand, a wave rolls up the Red Sea.
 const riverSpot = along(NILE, 8)
   .map((k) => k.p)
   .sort((a, b) => Math.abs(a[1] - at([0, 26.85])[1]) - Math.abs(b[1] - at([0, 26.85])[1]))[0]
@@ -271,7 +272,7 @@ const SURPRISES = {
   glint: off(PYRAMIDS, 6, -98),
   fish: riverSpot,
   fox: at([28.2, 23.35]),
-  dolphin: at([35.55, 26.3]),
+  wave: at([35.1, 26.4]),
 }
 
 // ---- The picture ----
@@ -343,20 +344,20 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">
     ${dunes.map(({ p, k }) => use('dune', p, k)).join('\n    ')}
     <g fill="none" stroke="${C.dune[1]}" stroke-width="4" stroke-linecap="round" opacity="0.55">${ripples.map((p, i) => `<path d="M-16 0q8 -8 16 0t16 0" transform="translate(${P(p)}) scale(${0.8 + (i % 3) * 0.2})"/>`).join('')}</g>
     <!-- the green ribbon: farms along the Nile, and the delta's fan -->
-    <g fill="none" stroke="${C.green}" stroke-linecap="round" stroke-linejoin="round"><path d="${nilePath}" stroke-width="${VALLEY * 2}"/><g stroke-width="${VALLEY * 2 - 8}">${armPaths}</g></g>
+    <g fill="none" stroke="${C.green}" stroke-linecap="round" stroke-linejoin="round"><path d="${nilePath}" stroke-width="${VALLEY * 2}"/><g stroke-width="${VALLEY * 2 - 24}">${armPaths}</g></g>
     <path d="${softRing(DELTA)}" fill="${C.green}"/>
     ${fields.map(({ p, k }, i) => `<path d="${FIELD[i % 3]}" transform="translate(${P(p)})" fill="${C.field[k]}"/>`).join('')}
-    <g fill="none" stroke="${C.field[1]}" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 26" opacity="0.9"><path d="${nilePath}" transform="translate(-11 0)"/><path d="${nilePath}" transform="translate(11 3)"/></g>
+    <g fill="none" stroke="${C.field[1]}" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 30" opacity="0.9"><path d="${nilePath}" transform="translate(-25 0)"/><path d="${nilePath}" transform="translate(25 4)"/></g>
     <!-- the water: the canal, the two arms, the river, the light on it -->
     <g fill="none" stroke="${C.water[0]}" stroke-linecap="round" stroke-linejoin="round">
       <g stroke-width="4.500">${CANAL.map((l) => `<path d="${smooth(l)}"/>`).join('')}</g>
-      <g stroke-width="9">${armPaths}</g>
-      <path d="${nilePath}" stroke-width="13"/>
+      <g stroke-width="14">${armPaths}</g>
+      <path d="${nilePath}" stroke-width="27"/>
     </g>
-    <path d="${nilePath}" fill="none" stroke="${C.water[1]}" stroke-width="3.500" stroke-linecap="round" stroke-dasharray="12 34" opacity="0.9"/>
+    <path d="${nilePath}" fill="none" stroke="${C.water[1]}" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 40" opacity="0.9"/>
   </g>
   <!-- Lake Nasser, behind the dam at Aswan -->
-  <path d="${softRing(NASSER)}" fill="${C.water[0]}" stroke="${C.water[0]}" stroke-width="5" stroke-linejoin="round"/>
+  <path d="${softRing(NASSER)}" fill="${C.water[0]}" stroke="${C.water[0]}" stroke-width="15" stroke-linejoin="round"/>
   <!-- the oases: Siwa and Dakhla -->
   ${OASES.map(oasis).join('\n  ')}
   <!-- the White Desert's chalk rocks -->
@@ -365,15 +366,8 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">
   ${[[0, 0, 1], [52, -7, 0.88], [98, -12, 0.78]].map(([dx, dy, k]) => use('camel', off(CAMELS, dx, dy), k)).join('')}
   <!-- the hills and the palms, far ones first -->
   ${standing.map((o) => o.s).join('\n  ')}
-  <!-- Alexandria's lighthouse on the sea -->
-  <g transform="translate(${P(off(ALEXANDRIA, -4, 2))}) scale(1.35)">
-    <ellipse cx="2" cy="1" rx="15" ry="3.500" fill="${C.shadow}" opacity="0.13"/>
-    <path d="M-10 0H10L8 -9H-8Z" fill="${C.chalk[1]}"/><path d="M-6 -9H6L4.500 -34H-4.500Z" fill="#fff"/><path d="M1 -9H6L4.500 -34H1Z" fill="${C.chalk[1]}"/>
-    <path d="M-5.500 -18H5.500L5 -25H-5Z" fill="#ff8fb8"/><path d="M-6.500 -34H6.500V-37H-6.500Z" fill="${C.trunk}"/><path d="M-4 -37H4V-44H-4Z" fill="${C.gold[2]}"/><path d="M-6 -44H6L0 -52Z" fill="#ff4f9a"/>
-    <path d="M6 -42L24 -47V-35Z" fill="${C.gold[2]}" opacity="0.7"/>
-  </g>
   <!-- Cairo: flat-roofed houses and the market's striped awning -->
-  <g transform="translate(${P(off(CAIRO, 12, 2))}) scale(1.45)">
+  <g transform="translate(${P(off(CAIRO, 62, 4))}) scale(1.45)">
     <ellipse cx="2" cy="2" rx="34" ry="5" fill="${C.shadow}" opacity="0.12"/>
     <path d="M-30 0V-18H-14V0Z" fill="#ffe2d4"/><path d="M-18 0V-18H-14V0Z" fill="#ffc2a8"/>
     <path d="M-14 0V-30H4V0Z" fill="#fff6e6"/><path d="M-1 0V-30H4V0Z" fill="${C.chalk[1]}"/>
@@ -412,23 +406,12 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">
     <path d="M-21 -11Q-26 -17 -21 -24Q-17 -17 -21 -11ZM21 -11Q16 -17 21 -24Q25 -17 21 -11Z" fill="#ff9c57"/><circle cx="-21" cy="-15" r="2" fill="${C.gold[2]}"/><circle cx="21" cy="-15" r="2" fill="${C.gold[2]}"/>
   </g>
   <!-- papyrus on the bank -->
-  ${use('papyrus', off(PAPYRUS, 30, 4), 0.95)}${use('papyrus', off(PAPYRUS, -30, 14), 0.8, true)}
+  ${use('papyrus', off(PAPYRUS, 34, 6), 1.05)}${use('papyrus', off(PAPYRUS, -36, 16), 0.9, true)}
   <!-- feluccas on the Nile and on the lake -->
-  ${use('felucca', FELUCCAS[0], 0.72)}${use('felucca', FELUCCAS[1], 0.72, true)}${use('felucca', off(at([31.9, 22.55]), 2, 2), 0.8)}
-  <!-- the seas: little waves, a ship on the Mediterranean, a dolphin in the Red Sea -->
+  ${use('felucca', FELUCCAS[0], 0.95)}${use('felucca', FELUCCAS[1], 0.95, true)}${use('felucca', off(at([31.9, 22.55]), 2, 2), 0.8)}
+  <!-- the seas: little waves -->
   <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.85">
-    ${[[70, 52], [250, 84], [395, 40], [560, 66], [880, 44], [1040, 86], [1180, 40], [1010, 520], [1092, 640], [1040, 430], [1150, 760], [1200, 905], [820, 372]].filter((p) => !onLand(p) && toLine(p, EGYPT, true) > 34 && NEIGHBOURS.every((r) => toLine(p, r, true) > 30)).map((p, i) => wave(p, 0.8 + (i % 3) * 0.15)).join('\n    ')}
-  </g>
-  <g transform="translate(730 62)">
-    <ellipse cx="0" cy="8" rx="34" ry="5" fill="#fff" opacity="0.7"/>
-    <path d="M-28 -4Q0 3 30 -6Q26 8 14 8H-16Q-25 6 -28 -4Z" fill="#ff8fb8"/><path d="M-28 -4Q0 3 30 -6Q28 -1 26 1Q0 6 -26 1Z" fill="#ffc4da"/>
-    <path d="M-2 -6V-50L-24 -10Z" fill="#fff"/><path d="M3 -6V-44L24 -9Z" fill="${C.chalk[1]}"/><path d="M-2 -50l10 4l-10 4Z" fill="${C.gold[0]}"/>
-  </g>
-  <g transform="translate(${P(at([36.15, 25.2]))}) rotate(-18) scale(1.1)">
-    <ellipse cx="0" cy="14" rx="24" ry="4.500" fill="#fff" opacity="0.75"/>
-    <path d="M-26 10Q-22 -18 4 -20Q22 -20 30 -4Q20 -8 12 -4Q4 2 -8 6Q-18 8 -26 10Z" fill="#8fa3ee"/>
-    <path d="M-4 -19L-2 -31Q8 -26 10 -19Z" fill="#6f82e2"/><path d="M-26 10Q-34 4 -36 -4Q-28 -2 -22 2Z" fill="#6f82e2"/>
-    <path d="M-12 4Q4 0 14 -6Q20 -9 28 -6Q20 -4 12 0Q2 6 -12 4Z" fill="#dfe6ff"/><circle cx="19" cy="-11" r="1.800" fill="${C.ink}"/>
+    ${[[60, 44], [230, 70], [385, 34], [560, 52], [760, 40], [900, 70], [1040, 40], [1100, 150], [985, 500], [1060, 610], [1100, 730], [1110, 880], [800, 360]].filter((p) => !onLand(p) && toLine(p, EGYPT, true) > 34 && NEIGHBOURS.every((r) => toLine(p, r, true) > 30)).map((p, i) => wave(p, 0.8 + (i % 3) * 0.15)).join('\n    ')}
   </g>
 </svg>
 `
@@ -470,7 +453,7 @@ export const DELTA: Pt[] = ${pts(DELTA)}
 export const PYRAMIDS = ${xy(off(PYRAMIDS, 6, -30))} as const
 export const PYRAMIDS_REACH = 105
 
-/** Where each part's surprise happens, in map units: a glint on the tallest pyramid, a fish in the Nile, a fennec fox in the sand, a dolphin in the Red Sea. */
+/** Where each part's surprise happens, in map units: a glint on the tallest pyramid, a fish in the Nile, a fennec fox in the sand, a wave on the Red Sea. */
 export const SURPRISES = { ${Object.entries(SURPRISES).map(([id, p]) => `${id}: ${xy(p)}`).join(', ')} } as const
 `
   await writeFile(LAND, land)

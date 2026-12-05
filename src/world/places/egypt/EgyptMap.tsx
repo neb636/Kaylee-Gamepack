@@ -2,7 +2,7 @@
 // real outline, the Nile's green ribbon through the sand, the pyramids and the Sphinx at Giza, two oases, the Red Sea
 // Hills and the coral off the coast. A cartographic view, used only on the hub. Tapping a part says what it is like
 // there, and something small happens: the sun glints on the tallest pyramid, a fish jumps in the Nile, a fennec fox
-// pops out of the sand, a dolphin leaps in the Red Sea. Two clouds drift over the sea.
+// pops out of the sand, a wave rolls up the Red Sea. Two clouds drift over the sea.
 import { motion } from 'motion/react'
 import { useState, type CSSProperties, type MouseEvent } from 'react'
 import { say, sounds } from '../../../sdk'
@@ -44,9 +44,9 @@ export function partAt(x: number, y: number): Part {
   return inside(DELTA, x, y) || NILE.some((l) => toLine(l, x, y) < NILE_REACH) ? 'nile' : 'desert'
 }
 
-/** What Sparkle says about each part (facts she already knows; the sea has a dolphin and no words). */
+/** What Sparkle says about each part (facts she already knows; the sea has a wave and no words). */
 const SAY = { pyramids: L.facts.pyramids, nile: L.facts.nile, desert: L.facts.weather } as const
-const SOUND = { pyramids: msfx.glint, nile: msfx.fish, desert: msfx.fox, sea: msfx.dolphin } as const
+const SOUND = { pyramids: msfx.glint, nile: msfx.fish, desert: msfx.fox, sea: msfx.wave } as const
 const at = ([x, y]: readonly [number, number]) => `translate(${x} ${y})`
 
 export function EgyptMap() {
@@ -63,8 +63,8 @@ export function EgyptMap() {
     <div style={{ position: 'absolute', inset: 0, borderRadius: 28, overflow: 'hidden', boxShadow: 'var(--shadow)', border: '5px solid #fff', background: '#86d0fb' }}>
       {/* The picture on a layer of its own, so the pins bobbing over it never make it draw again. */}
       <img src={art.map} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', willChange: 'transform', pointerEvents: 'none' }} />
-      <Cloud drift={5} secs={40} style={{ left: '14%', top: '2%', width: '12%' }} />
-      <Cloud drift={-4} secs={48} style={{ left: '82%', top: '1%', width: '10%' }} />
+      <Cloud drift={5} secs={40} style={{ left: '22%', top: '1%', width: '12%' }} />
+      <Cloud drift={-4} secs={48} style={{ left: '88%', top: '58%', width: '10%' }} />
       {/* A little surprise for each part, in the map's own units. */}
       <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
         {seen.pyramids > 0 && (
@@ -125,21 +125,10 @@ export function EgyptMap() {
           </g>
         )}
         {seen.sea > 0 && (
-          <g transform={at(SURPRISES.dolphin)}>
-            {/* a dolphin leaping over the water in an arc, nose first, and a splash where it lands */}
-            <motion.g key={seen.sea} initial={{ x: -40, y: 20, rotate: -50, opacity: 0 }} animate={{ x: [-40, 0, 40], y: [20, -44, 20], rotate: [-50, 0, 50], opacity: [0, 1, 0] }} transition={{ duration: 1.3, ease: 'easeInOut', opacity: { duration: 1.3, times: [0, 0.2, 1] } }}>
-              <g transform="scale(1.5)">
-                <path d="M-26 6Q-22 -16 4 -18Q22 -18 30 -4Q20 -8 12 -4Q4 2 -8 6Q-18 8 -26 6Z" fill="#8FA3EE" />
-                <path d="M-4 -17L-2 -29Q8 -24 10 -17Z" fill="#6F82E2" />
-                <path d="M-26 6Q-34 0 -36 -8Q-28 -6 -22 -2Z" fill="#6F82E2" />
-                <path d="M-12 4Q4 0 14 -6Q20 -9 28 -6Q20 -4 12 0Q2 6 -12 4Z" fill="#DFE6FF" />
-                <circle cx="19" cy="-10" r="1.8" fill="#2B2330" />
-              </g>
-            </motion.g>
-            <motion.g key={`s${seen.sea}`} fill="#fff" initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 0, 0, 1, 0] }} transition={{ duration: 1.4, times: [0, 0.1, 0.3, 0.7, 0.85, 1] }}>
-              <ellipse cx="36" cy="26" rx="30" ry="7" opacity="0.85" />
-              <circle cx="14" cy="10" r="5" />
-              <circle cx="58" cy="8" r="4" />
+          <g transform={at(SURPRISES.wave)}>
+            <motion.g key={seen.sea} fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round" initial={{ x: 50, y: 40, opacity: 0 }} animate={{ x: [50, -20], y: [40, -14], opacity: [0, 1, 1, 0] }} transition={{ duration: 1.6, ease: 'easeOut' }}>
+              <path d="M-52 0q13 -15 26 0t26 0t26 0t26 0" />
+              <path d="M-30 26q11 -12 22 0t22 0t22 0" opacity="0.7" />
             </motion.g>
           </g>
         )}
