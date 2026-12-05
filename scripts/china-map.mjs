@@ -239,14 +239,10 @@ const tryPeak = (ll, w) => {
 // Everest first, the biggest, as near its real spot on the border as its foot fits.
 for (let lat = 28.4; !peaks.length; lat += 0.15) tryPeak([86.93, lat], 100)
 for (const [lon, lat, w] of [
-  // the Himalayas
-  [82.4, 30.3, 70], [90.6, 28.75, 76], [95.4, 29.2, 62],
-  // the Kunlun and the Karakoram
-  [77.2, 36.5, 68], [82.6, 35.8, 72], [88.4, 36.0, 62], [94.2, 35.6, 66],
-  // the middle of the plateau
-  [85.6, 32.8, 56], [92.4, 32.3, 58], [98.4, 32.6, 54],
-  // the Hengduan, where the plateau drops to the east
-  [99.6, 28.4, 56],
+  // the Himalayas (the plateau's middle stays open: a few big peaks read calmer than a crowd of small ones)
+  [90.6, 28.75, 76],
+  // the Kunlun
+  [82.6, 35.8, 72], [94.2, 35.6, 66],
   // the Tian Shan and the Altai
   [80.6, 42.3, 72], [86.4, 43.4, 60],
 ])
@@ -282,14 +278,14 @@ for (let i = 0; i < 900 && tufts.length < 5; i++) {
 const PANDA = keep(at([107.4, 34.05]), 34)
 const bamboos = [
   ...[[-44, 2, 1], [-27, -8, 0.8], [38, 6, 0.95], [56, -3, 0.75]].map(([dx, dy, k]) => ({ p: [PANDA[0] + dx, PANDA[1] + dy], k })),
-  ...[[104.6, 27.9, 0.9], [105.5, 27.5, 0.75], [103.9, 27.4, 0.8]].map(([lon, lat, k]) => ({ p: at([lon, lat]), k })),
+  ...[[104.6, 27.9, 0.9]].map(([lon, lat, k]) => ({ p: at([lon, lat]), k })),
 ].filter(({ p }) => onLand(p))
 bamboos.forEach(({ p, k }) => keep([p[0], p[1] - 22 * k], 20 * k))
 
 // The Li River's hills by Guilin; rice terraces in the hills of the south.
-const KARSTS = [[112.5, 25.55, 0.8], [113.3, 25.75, 1.1], [114.2, 25.6, 0.9], [113.75, 25.2, 0.75], [112.95, 25.1, 1], [114.9, 25.3, 0.7]].map(([lon, lat, k]) => ({ p: at([lon, lat]), k })).sort((a, b) => a.p[1] - b.p[1])
+const KARSTS = [[113.3, 25.75, 1.1], [114.2, 25.6, 0.9], [112.95, 25.1, 1]].map(([lon, lat, k]) => ({ p: at([lon, lat]), k })).sort((a, b) => a.p[1] - b.p[1])
 KARSTS.forEach(({ p, k }) => keep([p[0], p[1] - 22 * k], 24 * k))
-const terraces = [[101.7, 23.6, 1.15], [117.3, 25.5, 1], [106.2, 26.6, 0.9]].map(([lon, lat, k]) => ({ p: keep(at([lon, lat]), 26 * k), k }))
+const terraces = [[101.7, 23.6, 1.15], [117.3, 25.5, 1]].map(([lon, lat, k]) => ({ p: keep(at([lon, lat]), 26 * k), k }))
 
 // Fields along the two great rivers: rice, wheat and yellow rapeseed.
 const fields = [
@@ -319,16 +315,15 @@ for (let i = spots.length - 1; i > 0; i--) {
   const j = Math.floor(rnd() * (i + 1))
   ;[spots[i], spots[j]] = [spots[j], spots[i]]
 }
-for (const small of [false, true]) {
-  for (const p of spots) {
-    const kind = isNorthEast(p) ? 'pine' : isSouth(p) ? 'south' : isEast(p) ? 'east' : null
-    if (!kind) continue
-    const r = kind === 'pine' ? (small ? 9 : 11.5 + rnd() * 3) : small ? 9.5 + rnd() * 2 : 13.5 + rnd() * 5
-    const gap = kind === 'pine' ? (small ? 26 : 30) : small ? 30 : 34
-    if (toBorder(p) < r + 5 || !roomFor(p, r, gap) || !roomy(p, r + 3) || !clearOfPins(p, PIN_R - 22 + r)) continue
-    if (riverLines.some((l) => toLine(p, l) < r + 7) || toLine(p, WALL) < r + 16 || inside(PLATEAU, [p[0] - 14, p[1]])) continue
-    trees.push({ p, r, kind, pink: kind !== 'pine' && trees.length % 5 === 2, palm: kind === 'south' && !small && toBorder(p) < 46 && p[1] > 780 })
-  }
+// Few and big, with wide room between them: the green east stays calm (the user found it too busy).
+for (const p of spots) {
+  const kind = isNorthEast(p) ? 'pine' : isSouth(p) ? 'south' : isEast(p) ? 'east' : null
+  if (!kind) continue
+  const r = kind === 'pine' ? 11.5 + rnd() * 3 : 13.5 + rnd() * 5
+  const gap = kind === 'pine' ? 50 : 54
+  if (toBorder(p) < r + 5 || !roomFor(p, r, gap) || !roomy(p, r + 3) || !clearOfPins(p, PIN_R - 22 + r)) continue
+  if (riverLines.some((l) => toLine(p, l) < r + 7) || toLine(p, WALL) < r + 16 || inside(PLATEAU, [p[0] - 14, p[1]])) continue
+  trees.push({ p, r, kind, pink: kind !== 'pine' && trees.length % 5 === 2, palm: kind === 'south' && toBorder(p) < 46 && p[1] > 780 })
 }
 // Hainan is all palms.
 for (const [lon, lat] of [[109.5, 19.4], [110.3, 19.0], [109.3, 18.75]]) trees.push({ p: at([lon, lat]), r: 15, kind: 'south', palm: true })
