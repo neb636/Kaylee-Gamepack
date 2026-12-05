@@ -185,10 +185,7 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
 
 /** Real-world video postcards pinned on the painted landmarks of the scroll map (videos from meta.videos). */
 const POSTCARDS = [
-  { video: 'harbin', x: 67, y: 8 }, // the snowy northeast: Harbin's ice city
   { video: 'dragon-dance', x: 85, y: 84 }, // the South China Sea corner: a New Year dragon dance
-  { video: 'shanghai', x: 70, y: 33.2 }, // the Shanghai skyline at night
-  { video: 'li-river', x: 41.5, y: 62 }, // Guilin's pointy hills and the Li River
   { video: 'overview', x: 14, y: 84 }, // the empty corner of the scroll: where is China?
 ]
 
