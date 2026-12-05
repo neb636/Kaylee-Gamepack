@@ -37,11 +37,13 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
 <h1>Hotpot Night: five fixes</h1>
-<p class="kaylee">The stamp screen and the red panda video are quiet now, Hong is a fluffier red panda in a scarf, and the phone shows a round table and a city that fills the screen.</p>
+<p class="kaylee">The stamp screen and the red panda video are quiet now, Hong is a fluffier red panda (and his sticker is him now, standing tall), and the phone shows a round table and a city that fills the screen.</p>
 
 
 <h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/hong-before.png" alt="Before: Hong" loading="lazy"><span>Before</span></div><div><img src="pics/hong-after.png" alt="After: Hong" loading="lazy"><span>After</span></div>
-<figcaption><b>Hong</b>: Fluffy cheek ruffs, rusty ears, his own-fur tummy, a dark-tipped tail and a mustard scarf, like your reference; his eyes stay as they were</figcaption></figure>
+<figcaption><b>Hong</b>: Fluffy cheek ruffs, rusty ears, his own-fur tummy and a dark-tipped tail, like your reference. His eyes are as they were, and no scarf</figcaption></figure>
+<figure class="pair"><div><img src="pics/sticker-before.png" alt="Before: Hong's sticker" loading="lazy"><span>Before</span></div><div><img src="pics/sticker-after.png" alt="After: Hong's sticker" loading="lazy"><span>After</span></div>
+<figcaption><b>Hong's sticker</b>: A still of the new Hong standing tall, like the sticker's fact says</figcaption></figure>
 <figure class="solo"><img src="pics/door-both.jpg" alt="The city on a phone" loading="lazy">
 <figcaption><b>The city on a phone</b>: The scene is bigger and stands higher; the river, the stilts and the houses down the hill fill the bottom</figcaption></figure>
 <figure class="solo"><img src="pics/finale-both.jpg" alt="The table on a phone" loading="lazy">
@@ -50,12 +52,11 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <figcaption><b>With the plates</b>: Every plate still sits on the table</figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>Hong's sticker is still the old picture (no scarf). Swap it for the new Hong standing tall?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Keep the mustard scarf on Hong?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/china/hotpot/door">The city (try it on your phone)</a> <a class="pill" href="../#/world/china/hotpot/finale">The toast (new line, then the stamp: quiet now)</a></p>
 </main>
 <script>
-const qs=["Hong's sticker is still the old picture (no scarf). Swap it for the new Hong standing tall?","Keep the mustard scarf on Hong?"],titles=[]
+const qs=[],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
