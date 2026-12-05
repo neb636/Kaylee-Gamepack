@@ -318,7 +318,7 @@ export const L = {
       // Now: Po Po the pangolin pops up from behind a tea bush, basket on her back.
       best: baobao('This year, I want real tea. Po Po grows the best!'),
       // Po Po, holding up her two paws.
-      hands: popo('Ho ho! Real tea is made by hand. Come, I will show you!'),
+      hands: popo('Ho ho! Real tea is made by hand. I will show you!'),
       // Bao Bao, to her. The film ends and the first tips glow.
       ask: baobao('Will you help me?'),
     },
@@ -330,7 +330,7 @@ export const L = {
     // Sparkle, right after, while the tip is in her hand.
     basket: 'Now drop it in the basket!',
     // Po Po, the first time she pulls at a big dark leaf (the bush shakes; it stays on).
-    bigLeaf: popo('Not the big old leaves! Only the baby tips!'),
+    bigLeaf: popo('Not the big leaves! Only baby tips!'),
     // Bao Bao, when a tip is dropped on her instead: she eats it.
     bleh: [baobao('Bleh! Not yummy yet!'), baobao('Hee hee! Still bleh!')],
     // Po Po, when a tip lands on her hat.
@@ -340,40 +340,40 @@ export const L = {
     // Sparkle, after Po Po's first roll (an extra).
     rollFact: 'Pangolins roll into a ball when they get a surprise!',
     // Po Po, when the first few tips are in. She puts the basket on her back and walks up a row.
-    climb: popo('Follow me up the hill! The best tips grow up high!'),
+    climb: popo('Up the hill! The best tips are up high!'),
     // Sparkle, when the morning mist drifts over the top row.
-    mist: onDevice('The mist rolled in! Rub it away!', 'The mist rolled in! Click and wiggle it away!'),
+    mist: onDevice('Mist! Rub it away!', 'Mist! Click and wiggle it away!'),
     // Po Po, when the basket is full.
-    full: popo('A full basket! Good picking, little hands!'),
+    full: popo('A full basket! Good picking!'),
     // Sparkle, if she hasn't picked for a while (at most twice).
     hint: 'Pull a bright green tip!',
     // Sparkle, when she pokes the far hills, and the old stone well (extras).
-    factHill: 'This is Hangzhou! The tea here is called Dragon Well!',
+    factHill: 'This is Hangzhou, home of Dragon Well tea!',
     factWell: 'People say a dragon lives down in this well!',
 
     // Toss. Po Po, as she tips the basket out onto a round bamboo tray.
     nap: popo('Now the leaves take a nap in the sun!'),
     // Sparkle, when the tray glows.
-    toss: onDevice('Flick the tray up! Toss the leaves!', 'Drag the tray up fast! Toss the leaves!'),
+    toss: onDevice('Flick the tray up! Toss the leaves!', 'Drag the tray up fast!'),
     // Bao Bao, leaning in too close to sniff. The sneeze blows the leaves up in the air.
     achoo: baobao('Ah... ah... achoo!'),
     // Sparkle, while the leaves float down.
     catch: 'Catch them on the tray!',
     // Po Po, when the leaves are spread out and soft.
-    spread: popo('All spread out! Soft and sleepy.'),
+    spread: popo('All spread out! Sleepy leaves.'),
 
     // Roast. Po Po, by the big iron wok.
-    wok: popo('Now the hot wok! No spoon. Just hands!'),
+    wok: popo('The hot wok! No spoon, just hands!'),
     // Sparkle, when the wok glows.
-    swirl: onDevice('Swirl your finger round the wok!', 'Hold the mouse down and swirl round the wok!'),
+    swirl: onDevice('Swirl your finger round the wok!', 'Hold and swirl round the wok!'),
     // Po Po, when her hand stays still on the wok (she flaps her paw; nothing is lost).
     hot: popo('Hot hot hot! Keep moving!'),
     // Bao Bao, sniffing, when the leaves turn deep green.
     smell: baobao('Mmm! It smells so toasty!'),
     // Sparkle, for the last step.
-    press: onDevice('Now press and hold! Squish them flat!', 'Now click and hold! Squish them flat!'),
+    press: onDevice('Hold it down! Squish them flat!', 'Click and hold! Squish them flat!'),
     // Po Po, holding up one flat leaf.
-    flat: popo('Flat and crispy! That is Dragon Well tea!'),
+    flat: popo('Flat and crispy! Dragon Well tea!'),
 
     // Hide. Po Po, looking down the path.
     coming: popo('Aiya! Nai Nai is coming up the hill!'),
@@ -413,9 +413,9 @@ export const L = {
     // Bao Bao, flopping over with relief.
     noSocks: baobao('No socks this time!'),
     // Nai Nai taps two fingers on the table.
-    tapTap: nainai('Tap, tap! That means thank you.'),
+    tapTap: nainai('Knock, knock! That means thank you.'),
     // Sparkle, when the table glows.
-    tapToo: onDevice('Tap the table two times, like Nai Nai!', 'Click the table two times, like Nai Nai!'),
+    tapToo: onDevice('Now you! Tap the table two times!', 'Now you! Click the table two times!'),
     // Po Po, curling up and rolling round the table with joy.
     end: popo('Shyeh shyeh, little tea farmer!'),
     // Nai Nai, last of all.

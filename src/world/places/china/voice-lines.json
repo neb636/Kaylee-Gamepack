@@ -623,7 +623,7 @@
     "voice": "baobao"
   },
   {
-    "text": "Ho ho! Real tea is made by hand. Come, I will show you!",
+    "text": "Ho ho! Real tea is made by hand. I will show you!",
     "voice": "popo"
   },
   {
@@ -637,7 +637,7 @@
   },
   "Now drop it in the basket!",
   {
-    "text": "Not the big old leaves! Only the baby tips!",
+    "text": "Not the big leaves! Only baby tips!",
     "voice": "popo"
   },
   {
@@ -662,39 +662,39 @@
   },
   "Pangolins roll into a ball when they get a surprise!",
   {
-    "text": "Follow me up the hill! The best tips grow up high!",
+    "text": "Up the hill! The best tips are up high!",
     "voice": "popo"
   },
-  "The mist rolled in! Rub it away!",
-  "The mist rolled in! Click and wiggle it away!",
+  "Mist! Rub it away!",
+  "Mist! Click and wiggle it away!",
   {
-    "text": "A full basket! Good picking, little hands!",
+    "text": "A full basket! Good picking!",
     "voice": "popo"
   },
   "Pull a bright green tip!",
-  "This is Hangzhou! The tea here is called Dragon Well!",
+  "This is Hangzhou, home of Dragon Well tea!",
   "People say a dragon lives down in this well!",
   {
     "text": "Now the leaves take a nap in the sun!",
     "voice": "popo"
   },
   "Flick the tray up! Toss the leaves!",
-  "Drag the tray up fast! Toss the leaves!",
+  "Drag the tray up fast!",
   {
     "text": "Ah... ah... achoo!",
     "voice": "baobao"
   },
   "Catch them on the tray!",
   {
-    "text": "All spread out! Soft and sleepy.",
+    "text": "All spread out! Sleepy leaves.",
     "voice": "popo"
   },
   {
-    "text": "Now the hot wok! No spoon. Just hands!",
+    "text": "The hot wok! No spoon, just hands!",
     "voice": "popo"
   },
   "Swirl your finger round the wok!",
-  "Hold the mouse down and swirl round the wok!",
+  "Hold and swirl round the wok!",
   {
     "text": "Hot hot hot! Keep moving!",
     "voice": "popo"
@@ -703,10 +703,10 @@
     "text": "Mmm! It smells so toasty!",
     "voice": "baobao"
   },
-  "Now press and hold! Squish them flat!",
-  "Now click and hold! Squish them flat!",
+  "Hold it down! Squish them flat!",
+  "Click and hold! Squish them flat!",
   {
-    "text": "Flat and crispy! That is Dragon Well tea!",
+    "text": "Flat and crispy! Dragon Well tea!",
     "voice": "popo"
   },
   {
@@ -789,11 +789,11 @@
     "voice": "baobao"
   },
   {
-    "text": "Tap, tap! That means thank you.",
+    "text": "Knock, knock! That means thank you.",
     "voice": "nainai"
   },
-  "Tap the table two times, like Nai Nai!",
-  "Click the table two times, like Nai Nai!",
+  "Now you! Tap the table two times!",
+  "Now you! Click the table two times!",
   {
     "text": "Shyeh shyeh, little tea farmer!",
     "voice": "popo"
