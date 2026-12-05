@@ -1,6 +1,11 @@
 // The Tea Hill's QA scenarios (scripts/qa-screens.mjs, qa-pacing.mjs, qa-motion.mjs). Node runs this, not Vite.
+// The farmyard's and the party's runs are in files of their own (qa-yard.mjs, qa-party.mjs).
+import * as yard from './qa-yard.mjs'
+import * as party from './qa-party.mjs'
 
 export const screens = [
+  ...yard.screens,
+  ...party.screens,
   { name: 'tea-story', hash: '#/world/china/tea/story', reset: true, wait: 1500 },
   { name: 'tea-story-memory', hash: '#/world/china/tea/story', reset: true, wait: 13000 },
   { name: 'tea-pick', hash: '#/world/china/tea/pick', reset: true, wait: 1800 },
@@ -51,6 +56,8 @@ const open = (section, ms = 2600) => async (page, base) => {
 }
 
 export const motion = [
+  ...yard.motion,
+  ...party.motion,
   {
     // The way-in film, watched to the end: last year's tea in a rain boot, then Po Po pops up.
     name: 'tea-film',

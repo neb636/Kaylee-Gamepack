@@ -21,7 +21,7 @@ import { tsfx } from './sfx'
 
 const T = L.tea
 export type Phase = 'pick' | 'climb' | 'mist'
-/** The activity's stars (the pill): two for picking, the rest for the rounds still to come. */
+/** The activity's stars (the pill): two for picking, the rest for the farmyard and the party (TeaHill.tsx). */
 const TOTAL = 6
 /** Tips each round asks for, and how many were in the basket when it started. */
 const NEED: Record<Phase, number> = { pick: 4, climb: 5, mist: 5 }
