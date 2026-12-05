@@ -394,8 +394,8 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
                   <motion.div key="pb" initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'absolute', left: landX2 - pileW / 2, top: ground - pileH + 10, width: pileW, zIndex: 4, transformOrigin: '50% 100%', pointerEvents: 'none' }}>
                     <LeafPile />
                   </motion.div>
-                  <motion.div key="pf" initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'absolute', left: landX2 - pileW / 2, top: ground - pileH + 10, width: pileW, zIndex: 8, clipPath: 'inset(58% -10% -10% -10%)', transformOrigin: '50% 100%', pointerEvents: 'none' }}>
-                    <LeafPile />
+                  <motion.div key="pf" initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'absolute', left: landX2 - pileW / 2, top: ground - pileH + 10, width: pileW, zIndex: 8, transformOrigin: '50% 100%', pointerEvents: 'none' }}>
+                    <LeafPile front />
                   </motion.div>
                 </>
               )}
