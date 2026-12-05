@@ -204,8 +204,7 @@ export function crowns(o: District, iu: number, iv: number): [number, number, nu
 }
 
 /** The city's lots, the colors of a printed city map redone in the app's pastels: rose, blush, lavender, lilac, peach,
- *  coral, butter, mint, sky. Cream lots keep it breathing; plum is the dark one that a few lots get, so the rest
- *  stand out. */
+ *  coral, butter, mint, sky, and cream lots to keep it breathing. */
 const LOT = {
   rose: [246, 176, 196],
   blush: [252, 210, 218],
@@ -217,8 +216,12 @@ const LOT = {
   mint: [172, 226, 202],
   sky: [174, 212, 242],
   cream: [255, 240, 222],
-  plum: [172, 142, 198],
 } satisfies Record<string, [number, number, number]>
+/** How far each lot's color is faded toward a light cream (0: full color, 1: all cream): a quiet print the towers and
+ *  toys stand out on, not a quilt. (A light cream, not the warmer paper: the blues and lavenders would go grey.) */
+const PAPER = [255, 249, 240]
+const FADE = 0.5
+const faded = (c: number[]): [number, number, number] => [0, 1, 2].map((j) => Math.round(c[j] + (PAPER[j] - c[j]) * FADE)) as [number, number, number]
 /** Each district leans to two of the colors (its own patch you can see from far off), with the others sprinkled in. */
 const MOODS: (keyof typeof LOT)[][] = [
   ['rose', 'peach'],
@@ -262,9 +265,9 @@ export function lotOf(o: District, iu: number, iv: number): Lot {
   }
   const h = hashOf(u0, v0, o.k, 13)
   const mood = MOODS[o.k % MOODS.length]
-  const name = h < 0.36 ? mood[0] : h < 0.56 ? mood[1] : h < 0.76 ? 'cream' : h < 0.965 ? ANY[Math.floor(hashOf(u0, v0, o.k, 14) * ANY.length)] : 'plum'
+  const name = h < 0.38 ? mood[0] : h < 0.58 ? mood[1] : h < 0.88 ? 'cream' : ANY[Math.floor(hashOf(u0, v0, o.k, 14) * ANY.length)]
   const p = hashOf(u0, v0, o.k, 15)
-  const lot: Lot = { u0, v0, u1, v1, col: LOT[name], print: name === 'plum' ? 0 : p < 0.3 ? 1 : p < 0.55 && u1 - u0 + v1 - v0 > 2 ? 2 : 0 }
+  const lot: Lot = { u0, v0, u1, v1, col: faded(LOT[name]), print: p < 0.3 ? 1 : p < 0.55 && u1 - u0 + v1 - v0 > 2 ? 2 : 0 }
   for (let a = u0; a < u1; a++) for (let b = v0; b < v1; b++) lotCache.set((o.k * 4096 + (a & 2047)) * 4096 + (b & 2047), lot)
   return lot
 }
