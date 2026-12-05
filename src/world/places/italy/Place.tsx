@@ -37,6 +37,13 @@ const OPERA_LOCKED = true
 
 const ACTIVITIES: Record<string, ComponentType<ActivityProps>> = { pizzeria: Pizzeria, olives: OliveGrove, trevi: Trevi, colosseum: Colosseum, venice: Venice, etna: Etna }
 
+/**
+ * The pins stand on their real places, and Rome's two and Naples' are close together, so each is an eighth of the map
+ * wide (of the map itself, which FitBox makes min(100cqw, 100cqh x its ratio)), never under 44 px on a phone's small
+ * map: a little smaller than other places' pins there. The touch target stays finger-sized; iPads get the usual size.
+ */
+const PIN_SIZE = `clamp(44px, min(12cqw, ${12 * MAP_RATIO}cqh), 88px)`
+
 /** The six places on the map (their pins' spots come from mapLand.ts through meta), each pin's picture until its stamp
  *  is hers (the game's own drawing from the shelf), and the instrument each friend brings to Lupa's band. Only
  *  activities listed in meta.activities are playable; the rest say "coming soon". */
@@ -102,6 +109,7 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
                 x={PINS[spot.id][0]}
                 y={PINS[spot.id][1]}
                 index={i}
+                size={PIN_SIZE}
                 done={done}
                 dim={!open}
                 wiggle={wiggle === spot.id}

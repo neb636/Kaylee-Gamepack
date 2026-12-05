@@ -1,22 +1,21 @@
 // Lupa's map of Italy, drawn by hand (assets/scene-italy-map.svg and its .webp copy, from scripts/italy-map.mjs): the
 // real outline with Sicily and Sardinia, the snowy Alps across the top, the Po's farmland, green hills down the boot,
-// Venice on its lagoon, the Colosseum, Vesuvius, olive trees and trulli in the heel, and Etna. A cartographic view,
-// used only on the hub. Tapping a part does something small there and, now and then, says a fact Sparkle already
-// has: a marmot pops out of the Alps' snow, a volcano puffs, pigeons flutter up over Venice, the sun glints on the
-// Colosseum, olives drop off a tree, flowers pop up in the grass, a wave rolls in. Tap the boot's toe and it kicks a
-// ball. Two clouds drift over.
+// olive trees and trulli in the heel; the landmarks are the pins, on their real places. A cartographic view, used only
+// on the hub. Tapping a part does something small there and, now and then, says a fact Sparkle already has: a marmot
+// pops out of the Alps' snow, olives drop off a tree, flowers pop up in the grass, a wave rolls in. Tap the boot's toe
+// and it kicks a ball. Two clouds drift over.
 import { motion } from 'motion/react'
 import { useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import { say, sounds, type Line } from '../../../sdk'
 import { art } from './art'
 import { L } from './lines'
 import { msfx } from './map/sfx'
-import { ALPS, ITALY, MAP_H, MAP_W, NEIGHBOURS, OLIVE_REACH, OLIVE_TREES, PEAKS, REACH, SPOTS, type Pt } from './mapLand'
+import { ALPS, ITALY, MAP_H, MAP_W, NEIGHBOURS, OLIVE_REACH, OLIVE_TREES, PEAKS, SPOTS, TOE_REACH, type Pt } from './mapLand'
 
 /** The map's width over its height. */
 export const MAP_RATIO = MAP_W / MAP_H
 
-type Part = 'alps' | 'etna' | 'vesuvius' | 'venice' | 'colosseum' | 'olives' | 'toe' | 'land' | 'sea'
+type Part = 'alps' | 'olives' | 'toe' | 'land' | 'sea'
 
 const inside = (ring: readonly Pt[], x: number, y: number) => {
   let hit = false
@@ -29,16 +28,13 @@ const inside = (ring: readonly Pt[], x: number, y: number) => {
 }
 const near = ([sx, sy]: readonly [number, number], x: number, y: number, reach: number) => Math.hypot(x - sx, y - sy) < reach
 
-const HOTSPOTS = ['etna', 'vesuvius', 'venice', 'colosseum', 'toe'] as const
-
 /**
  * Which part of the map a spot is in (map units); nothing on a neighbour's land, unless it's one of the Alps' peaks.
- * `minReach` is her finger's target in map units (AGENTS.md, rule 4): on a small phone map a drawing's own reach would
- * be a speck, so every hotspot reaches at least that far, and where two then overlap the nearer one wins.
+ * `minReach` is her finger's target in map units (AGENTS.md, rule 4): on a small phone map the toe's and a tree's own
+ * reach would be a speck, so each reaches at least that far.
  */
 export function partAt(x: number, y: number, minReach = 0): Part | null {
-  const hits = HOTSPOTS.map((id) => ({ id, d: Math.hypot(x - SPOTS[id][0], y - SPOTS[id][1]) })).filter(({ id, d }) => d < Math.max(REACH[id], minReach))
-  if (hits.length) return hits.reduce((a, b) => (b.d < a.d ? b : a)).id
+  if (near(SPOTS.toe, x, y, Math.max(TOE_REACH, minReach))) return 'toe'
   if (PEAKS.some(([px, py, r]) => Math.hypot(x - px, y - py) < r)) return 'alps'
   const onItaly = ITALY.some((ring) => inside(ring, x, y))
   if (!onItaly) return NEIGHBOURS.some((ring) => inside(ring, x, y)) ? null : 'sea'
@@ -50,20 +46,12 @@ export function partAt(x: number, y: number, minReach = 0): Part | null {
 /** The fact each part tells (all recorded already as Italy's lines); the sea just plays. */
 const SAY: Partial<Record<Part, Line>> = {
   alps: L.facts.weather,
-  etna: L.facts.volcano,
-  vesuvius: L.facts.volcano,
-  venice: L.facts.venice,
-  colosseum: L.facts.romans,
   olives: L.facts.olives,
   toe: L.boot,
   land: L.facts.boot,
 }
 const SOUND: Record<Part, () => void> = {
   alps: msfx.marmot,
-  etna: msfx.puff,
-  vesuvius: msfx.puff,
-  venice: msfx.pigeons,
-  colosseum: msfx.glint,
   olives: msfx.olives,
   toe: msfx.kick,
   land: msfx.flowers,
@@ -80,7 +68,7 @@ const SURPRISE_SEA: Pt = [250, 820]
 const FLOWERS = ['#ff8fb8', '#fff', '#ffc83d'] as const
 
 export function ItalyMap() {
-  const [seen, setSeen] = useState<Record<Part, number>>({ alps: 0, etna: 0, vesuvius: 0, venice: 0, colosseum: 0, olives: 0, toe: 0, land: 0, sea: 0 })
+  const [seen, setSeen] = useState<Record<Part, number>>({ alps: 0, olives: 0, toe: 0, land: 0, sea: 0 })
   /** Where she last tapped each part (map units): the marmot, the olives, the flowers and the wave happen right there,
    *  each at its own tap, so a new tap somewhere else never moves one that is still showing. */
   const [where, setWhere] = useState<Partial<Record<Part, Pt>>>({})
@@ -146,50 +134,6 @@ export function ItalyMap() {
             </motion.g>
             {/* the snow it came out of */}
             <motion.path key={`s${seen.alps}`} d="M-40 26Q-18 6 0 6Q20 6 40 26Q0 20 -40 26Z" fill="#fff" initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 0] }} transition={{ duration: 1.7, times: [0, 0.12, 0.85, 1] }} />
-          </g>
-        )}
-        {(['etna', 'vesuvius'] as const).map(
-          (v) =>
-            seen[v] > 0 && (
-              <g key={v} transform={at(SPOTS[v])}>
-                {/* a round puff of smoke rises out of the crater, grows and drifts away */}
-                {[0, 1, 2].map((i) => (
-                  <motion.circle key={`${seen[v]}-${i}`} r={v === 'etna' ? 16 - i * 2 : 12 - i * 2} fill="#fff" initial={{ cx: 0, cy: 0, scale: 0.3, opacity: 0 }} animate={{ cx: [0, 10 + i * 12], cy: [0, -40 - i * 26], scale: [0.3, 1.4 + i * 0.3], opacity: [0, 1, 0] }} transition={{ duration: 1.5, delay: i * 0.16, ease: 'easeOut' }} />
-                ))}
-              </g>
-            ),
-        )}
-        {seen.venice > 0 && (
-          <g transform={at(SPOTS.venice)}>
-            {/* three pigeons flutter up off the roofs and away over the lagoon */}
-            {[
-              [-14, 0, 90, -70],
-              [6, -6, 120, -40],
-              [-2, 8, 70, -100],
-            ].map(([x0, y0, dx, dy], i) => (
-              <motion.g key={`${seen.venice}-${i}`} initial={{ x: x0, y: y0, opacity: 0 }} animate={{ x: x0 + dx, y: y0 + dy, opacity: [0, 1, 1, 0] }} transition={{ duration: 1.4, delay: i * 0.12, ease: 'easeOut' }}>
-                <g transform="scale(1.9)">
-                  <motion.g animate={{ scaleY: [1, -0.6, 1, -0.6, 1, -0.6, 1] }} transition={{ duration: 1.4, ease: 'linear' }}>
-                    <path d="M-13 0Q-7 -8 0 0Q7 -8 13 0" fill="none" stroke="#9790BA" strokeWidth="4" strokeLinecap="round" />
-                  </motion.g>
-                  <ellipse rx="5" ry="3.6" fill="#BCB6D6" />
-                  <circle cx="5" cy="-2" r="2.6" fill="#9790BA" />
-                </g>
-              </motion.g>
-            ))}
-          </g>
-        )}
-        {seen.colosseum > 0 && (
-          <g transform={at(SPOTS.colosseum)}>
-            {/* the sun catches the top of the wall: a big four-point sparkle and two little ones */}
-            <motion.g key={seen.colosseum} initial={{ scale: 0, rotate: -30, opacity: 0 }} animate={{ scale: [0, 1.2, 1, 0], rotate: [-30, 0, 20, 45], opacity: [0, 1, 1, 0] }} transition={{ duration: 1.3, times: [0, 0.25, 0.7, 1], ease: 'easeOut' }}>
-              <path d="M0 -36Q4 -4 36 0Q4 4 0 36Q-4 4 -36 0Q-4 -4 0 -36Z" fill="#fff" />
-              <path d="M0 -18Q2.5 -2.5 18 0Q2.5 2.5 0 18Q-2.5 2.5 -18 0Q-2.5 -2.5 0 -18Z" fill="#FFE189" />
-            </motion.g>
-            <motion.g key={`s${seen.colosseum}`} fill="#fff" initial={{ scale: 0, opacity: 0 }} animate={{ scale: [0, 1, 0], opacity: [0, 1, 0] }} transition={{ duration: 0.9, delay: 0.25 }}>
-              <path d="M0 -12Q2 -2 12 0Q2 2 0 12Q-2 2 -12 0Q-2 -2 0 -12Z" transform="translate(40 18)" />
-              <path d="M0 -10Q2 -2 10 0Q2 2 0 10Q-2 2 -10 0Q-2 -2 0 -10Z" transform="translate(-30 26)" />
-            </motion.g>
           </g>
         )}
         {seen.olives > 0 && (

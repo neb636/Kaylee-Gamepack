@@ -7,14 +7,14 @@ export type Pt = readonly [x: number, y: number]
 export const MAP_W = 1200
 export const MAP_H = 1000
 
-/** The six pins, in % of the map: each out at sea beside its place (two of them are in Rome). */
+/** The six pins, in % of the map: on their real places (Rome's two leaning apart). */
 export const PINS = {
-  venice: [56.9, 21.7],
-  colosseum: [37.3, 51.4],
-  trevi: [52.1, 39.1],
-  pizzeria: [48.2, 64.6],
-  olives: [75.9, 47.2],
-  etna: [70.1, 89.3],
+  venice: [46.6, 21.9],
+  colosseum: [42.4, 51.1],
+  trevi: [50.3, 42.7],
+  pizzeria: [55.5, 56.1],
+  olives: [67.2, 54.4],
+  etna: [59.5, 82.5],
 } as const
 
 /** Italy's land: the mainland, Sicily and Sardinia, in map units. */
@@ -29,11 +29,11 @@ export const ALPS: Pt[] = [[156, 298], [213, 289], [236, 274], [243, 258], [236,
 // prettier-ignore
 export const PEAKS: (readonly [number, number, number])[] = [[503, 60, 36], [451, 81, 23], [557, 79, 26], [609, 87, 32], [399, 88, 32], [345, 98, 27], [293, 99, 38], [243, 131, 25], [206, 154, 34], [209, 219, 23], [218, 266, 29]]
 
-/** Where the big drawings and the surprises are, in map units. */
-export const SPOTS = { etna: [686, 748], vesuvius: [681, 520], venice: [547, 155], colosseum: [547, 463], toe: [781, 748], marmot: [372, 119] } as const
-/** How far from a spot a tap still counts as that thing: the volcanoes, Venice, the Colosseum, the toe. */
-export const REACH = { etna: 78, vesuvius: 50, venice: 52, colosseum: 46, toe: 40 } as const
+/** Where the toe's kick and the marmot happen, in map units. */
+export const SPOTS = { toe: [781, 748], marmot: [372, 119] } as const
+/** How far from the toe a tap still counts as kicking it. */
+export const TOE_REACH = 40
 /** The olive trees' crowns in Puglia: tap near one and olives drop off it. */
 // prettier-ignore
-export const OLIVE_TREES: Pt[] = [[787, 509], [815, 539], [882, 577], [910, 603]]
+export const OLIVE_TREES: Pt[] = [[882, 577], [910, 603]]
 export const OLIVE_REACH = 64
