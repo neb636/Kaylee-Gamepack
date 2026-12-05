@@ -317,15 +317,16 @@ function spiritHouse(kit: Kit) {
   return g
 }
 
-/** A parked motorbike: the same step-through scooter the Nan roads have (trip/vehicles/locals.ts), in pink, on its
- *  kickstand, with a helmet hung on the handlebar. Built facing +z and turned to face +x. It beeps, and she can sit on it. */
+/** A parked motorbike: the same step-through scooter the Nan roads have (trip/vehicles/locals.ts), in pink all over
+ *  (no basket), on its kickstand, with a helmet hung on the handlebar. Built facing +z and turned to face +x. It beeps, and she can sit on it. */
 function motorbike(kit: Kit) {
   const W = SCOOTER_WHEELS
   const g = poke(
     kit,
     'motorbike',
     [
-      ...scooterParts(3),
+      // (Pink all over: a hot pink seat and floorboard, no basket.)
+      ...scooterParts(3, { basket: false, seat: PAL.hotpink, floor: '#E86A9C' }),
       ...wheelParts(W.r, CHROME, 5, [0, W.r, W.front]),
       ...wheelParts(W.r, CHROME, 5, [0, W.r, W.rear]),
       // The kickstand, down on the far side.

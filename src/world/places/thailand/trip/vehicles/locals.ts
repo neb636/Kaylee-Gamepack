@@ -150,20 +150,31 @@ export const SCOOTER_WHEELS = { r: 0.27, front: 0.62, rear: -0.6 }
 /** Where its headlamp sits (it faces +z). */
 export const SCOOTER_LAMP: [number, number, number] = [0, 1.28, 0.55]
 
+/** How a scooter is dressed: the Nan roads' look unless told otherwise. */
+export interface ScooterStyle {
+  /** The wicker basket of fruit on the front (default true). */
+  basket?: boolean
+  /** The seat's color (default a dark grey). */
+  seat?: string
+  /** The floorboard's color (default a dark grey). */
+  floor?: string
+}
+
 /** A step-through scooter's frame and paint, wheels left off (they roll), facing +z: paint `i` of the four pastels. */
-export function scooterParts(i: number): BufferGeometry[] {
+export function scooterParts(i: number, style: ScooterStyle = {}): BufferGeometry[] {
   const c = [PAL.mint, PAL.sky, PAL.peach, '#FF9EC2'][i % 4]
   const dark = ['#5FBFA0', '#6FB0E0', '#E8956F', '#E86A9C'][i % 4]
   const W = SCOOTER_WHEELS
+  const { basket = true, seat = SEAT, floor = TRIM } = style
   return [
     // The floorboard between her feet, and the frame under it.
-    P.rbox(0.4, 0.09, 0.62, 0.04, TRIM, { at: [0, 0.36, 0.04] }),
+    P.rbox(0.4, 0.09, 0.62, 0.04, floor, { at: [0, 0.36, 0.04] }),
     // The tail: a round bulge under the seat, tapering back.
     P.rbox(0.44, 0.34, 0.74, 0.16, c, { at: [0, 0.58, -0.36] }),
     P.sphere(0.24, c, { at: [0, 0.6, -0.68], scale: [0.9, 0.8, 0.9] }, 14),
     P.box(0.46, 0.05, 0.6, dark, { at: [0, 0.5, -0.38] }),
     // The long seat and the grab rail behind it.
-    P.rbox(0.36, 0.1, 0.78, 0.05, SEAT, { at: [0, 0.8, -0.34] }),
+    P.rbox(0.36, 0.1, 0.78, 0.05, seat, { at: [0, 0.8, -0.34] }),
     P.torus(0.15, 0.025, CHROME, { at: [0, 0.82, -0.78], rot: [Math.PI / 2, 0, 0], scale: [1.1, 1, 1] }, Math.PI),
     // The leg shield, round in front, and the front fender over the wheel.
     P.rbox(0.5, 0.72, 0.16, 0.08, c, { at: [0, 0.74, 0.4], rot: [-0.22, 0, 0] }),
@@ -187,11 +198,15 @@ export function scooterParts(i: number): BufferGeometry[] {
     // The number plate.
     P.box(0.22, 0.12, 0.02, PAL.cream, { at: [0, 0.45, -0.86], rot: [0.2, 0, 0] }),
     // The wicker basket on the front, full of fruit from the market.
-    P.rbox(0.34, 0.2, 0.22, 0.03, WICKER, { at: [0, 1.06, 0.66] }),
-    P.box(0.36, 0.03, 0.24, '#B9844F', { at: [0, 1.16, 0.66] }),
-    P.sphere(0.07, PAL.peach, { at: [-0.08, 1.2, 0.64] }, 10),
-    P.sphere(0.06, '#9BDB8A', { at: [0.07, 1.2, 0.68] }, 10),
-    P.sphere(0.055, PAL.gold, { at: [0.02, 1.22, 0.6] }, 10),
+    ...(basket
+      ? [
+          P.rbox(0.34, 0.2, 0.22, 0.03, WICKER, { at: [0, 1.06, 0.66] }),
+          P.box(0.36, 0.03, 0.24, '#B9844F', { at: [0, 1.16, 0.66] }),
+          P.sphere(0.07, PAL.peach, { at: [-0.08, 1.2, 0.64] }, 10),
+          P.sphere(0.06, '#9BDB8A', { at: [0.07, 1.2, 0.68] }, 10),
+          P.sphere(0.055, PAL.gold, { at: [0.02, 1.22, 0.6] }, 10),
+        ]
+      : []),
   ]
 }
 
