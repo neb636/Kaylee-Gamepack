@@ -1743,277 +1743,130 @@
     "file": "8e31b0669309.mp3"
   },
   {
-    "text": "China is so big! Let's ride the super-fast train!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 3750,
-    "file": "b95c8dc78a3f.mp3"
-  },
-  {
-    "text": "Push the lever up to zoom!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2861,
-    "file": "456da2d334d0.mp3"
-  },
-  {
-    "text": "Push it up!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1202,
-    "file": "d79820d92e8b.mp3"
-  },
-  {
-    "text": "China has some of the fastest trains in the world!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3581,
-    "file": "6431d69316ca.mp3"
-  },
-  {
-    "text": "China is so big! Snowy in the north, sunny beach in the south!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 5054,
-    "file": "fedc6a37a2bd.mp3"
-  },
-  {
-    "text": "Toot toot!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1212,
-    "file": "361a65536d22.mp3"
-  },
-  {
-    "text": "Harbin! It is far up north. Brrr, snow!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 5297,
-    "file": "940b3661c7d6.mp3"
-  },
-  {
-    "text": "Hainan! It is far down south. So hot!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4611,
-    "file": "bc4a50a3c7fe.mp3"
-  },
-  {
-    "text": "The Gobi Desert! Sunny days and chilly nights!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4789,
-    "file": "c1e48582a2f9.mp3"
-  },
-  {
-    "text": "The Himalayas! The tallest mountains in the world!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4394,
-    "file": "9d30ef7d3018.mp3"
-  },
-  {
-    "text": "Keep Bao Bao warm!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2471,
-    "file": "39ffdc853aa7.mp3"
-  },
-  {
-    "text": "The tiger is shivering! Give him the scarf!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3556,
-    "file": "374f856622c2.mp3"
-  },
-  {
-    "text": "Get Bao Bao ready for the beach!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2402,
-    "file": "9d55b9127495.mp3"
-  },
-  {
-    "text": "It is a hot, sunny day! What does Bao Bao need?",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4040,
-    "file": "4e438518a08d.mp3"
-  },
-  {
-    "text": "Now it is night, and cold! What does Bao Bao need?",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 5382,
-    "file": "fc2e471f0aa0.mp3"
-  },
-  {
-    "text": "Which one fits the tall, snowy mountains?",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3554,
-    "file": "64a7a5114ee3.mp3"
-  },
-  {
-    "text": "A swim ring in the snow? Silly!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 2454,
-    "file": "5dd3d642df87.mp3"
-  },
-  {
-    "text": "Mittens at the beach? Silly!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 2372,
-    "file": "e59c56e40f75.mp3"
-  },
-  {
-    "text": "A blanket in the hot sun? Silly!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 2697,
-    "file": "6db0f638d58b.mp3"
-  },
-  {
-    "text": "Mittens in the desert sun? Silly!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 2585,
-    "file": "3146bae91385.mp3"
-  },
-  {
-    "text": "A sun hat at night? Silly!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 2651,
-    "file": "4f196b2bb16a.mp3"
-  },
-  {
-    "text": "I am not thirsty. I am cold!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 2555,
-    "file": "c7a2fa9b8ea0.mp3"
-  },
-  {
-    "text": "A sun hat on a snowy mountain? Silly!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 2796,
-    "file": "60274ecce5e5.mp3"
-  },
-  {
-    "text": "A swim ring on a mountain? Silly!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 2706,
-    "file": "794251aec23e.mp3"
-  },
-  {
-    "text": "I need something warm!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 1331,
-    "file": "446efe5ed22d.mp3"
-  },
-  {
-    "text": "Brrr! I need the scarf!",
+    "text": "Nee how! Brrr, it is so cold!",
     "voice": "tiger",
     "sig": "1daeb9bc83",
-    "ms": 2501,
-    "file": "2f5c1466e732.mp3"
+    "ms": 3504,
+    "file": "75b898932d37.mp3"
   },
   {
-    "text": "Try the glowing one!",
+    "text": "Help me build an ice castle!",
+    "voice": "tiger",
+    "sig": "1daeb9bc83",
+    "ms": 1800,
+    "file": "a19a810ffa1c.mp3"
+  },
+  {
+    "text": "Stack the ice blocks! Build a castle!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 1576,
-    "file": "37c9c47f070f.mp3"
+    "ms": 3024,
+    "file": "d8a12ef7f224.mp3"
   },
   {
-    "text": "Mittens! So cozy!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 2173,
-    "file": "b7dcfe145aa1.mp3"
-  },
-  {
-    "text": "A warm hat! Yay!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 1986,
-    "file": "21522ad14e07.mp3"
-  },
-  {
-    "text": "Ahh! Warm now. Thank you!",
+    "text": "Clink! More, more!",
     "voice": "tiger",
     "sig": "1daeb9bc83",
-    "ms": 3270,
-    "file": "58f2dfa7da29.mp3"
+    "ms": 2592,
+    "file": "aa016f4a0acc.mp3"
   },
   {
-    "text": "A sun hat! Yay!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 1614,
-    "file": "801f18343537.mp3"
-  },
-  {
-    "text": "A swim ring! Wheee!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 1650,
-    "file": "88f9b5436a03.mp3"
-  },
-  {
-    "text": "Glug glug! Yum!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 1899,
-    "file": "d45743f29679.mp3"
-  },
-  {
-    "text": "A cozy blanket!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 1246,
-    "file": "dbfcc0b70c08.mp3"
-  },
-  {
-    "text": "A big warm coat!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 1822,
-    "file": "9c70e0b63929.mp3"
-  },
-  {
-    "text": "Brrr! So cold!",
+    "text": "An ice hat! Brrr!",
     "voice": "tiger",
     "sig": "1daeb9bc83",
-    "ms": 2899,
-    "file": "20aec1308a59.mp3"
+    "ms": 2688,
+    "file": "d3f97ceb4caf.mp3"
   },
   {
-    "text": "Hello, little panda!",
-    "voice": "camel",
-    "sig": "582c975aac",
-    "ms": 1783,
-    "file": "40eefbf518f3.mp3"
+    "text": "Hee hee! Chilly!",
+    "voice": "tiger",
+    "sig": "1daeb9bc83",
+    "ms": 1920,
+    "file": "08bda9c56639.mp3"
   },
   {
-    "text": "Hello up here!",
-    "voice": "yak",
-    "sig": "4377ec69d1",
-    "ms": 1506,
-    "file": "f9f3aaa66a12.mp3"
+    "text": "So tall! Taller than me!",
+    "voice": "tiger",
+    "sig": "1daeb9bc83",
+    "ms": 2592,
+    "file": "f3d994cca185.mp3"
   },
   {
-    "text": "Tickles!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 576,
-    "file": "0a22c55ecb23.mp3"
+    "text": "Ooh, pointy tops!",
+    "voice": "tiger",
+    "sig": "1daeb9bc83",
+    "ms": 1920,
+    "file": "2c95d7c49748.mp3"
+  },
+  {
+    "text": "A slide! I love slides!",
+    "voice": "tiger",
+    "sig": "1daeb9bc83",
+    "ms": 2808,
+    "file": "3ad222205b7e.mp3"
+  },
+  {
+    "text": "Now tap the ice to light it up!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 2640,
+    "file": "6d58a3eeb9c9.mp3"
+  },
+  {
+    "text": "Now click the ice to light it up!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 2760,
+    "file": "c7352d4f1d62.mp3"
+  },
+  {
+    "text": "Ooh! It glows!",
+    "voice": "tiger",
+    "sig": "1daeb9bc83",
+    "ms": 1680,
+    "file": "6995fb08e12a.mp3"
+  },
+  {
+    "text": "All done? Tap the green check!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 2880,
+    "file": "6d53c67c8fd5.mp3"
+  },
+  {
+    "text": "All done? Click the green check!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 2712,
+    "file": "d27b01587aca.mp3"
+  },
+  {
+    "text": "My ice castle! So pretty!",
+    "voice": "tiger",
+    "sig": "1daeb9bc83",
+    "ms": 3024,
+    "file": "1b2fecaf22f3.mp3"
+  },
+  {
+    "text": "Wheee!",
+    "voice": "tiger",
+    "sig": "1daeb9bc83",
+    "ms": 888,
+    "file": "257647dfdc2a.mp3"
+  },
+  {
+    "text": "In Harbin, people build a whole city of ice!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 3960,
+    "file": "8e83ca23e7f9.mp3"
+  },
+  {
+    "text": "Shyeh shyeh! Thank you!",
+    "voice": "tiger",
+    "sig": "1daeb9bc83",
+    "ms": 2040,
+    "file": "44db373fc3e9.mp3"
   },
   {
     "text": "Rrr, hello!",
@@ -2023,25 +1876,25 @@
     "file": "b58dbcbdb566.mp3"
   },
   {
-    "text": "Two humps, no hurry.",
-    "voice": "camel",
-    "sig": "582c975aac",
-    "ms": 2482,
-    "file": "6523db736fa1.mp3"
+    "text": "Brrr! Hee hee!",
+    "voice": "tiger",
+    "sig": "1daeb9bc83",
+    "ms": 1752,
+    "file": "c13688ad9f34.mp3"
   },
   {
-    "text": "Hello, friend!",
-    "voice": "yak",
-    "sig": "4377ec69d1",
-    "ms": 1130,
-    "file": "4a12548418db.mp3"
+    "text": "Drag a block onto the snow!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 2736,
+    "file": "7359f4eabf0b.mp3"
   },
   {
-    "text": "What a trip! Thank you!",
-    "voice": "baobao",
-    "sig": "84ccf586ba",
-    "ms": 2040,
-    "file": "9c4a23298ee6.mp3"
+    "text": "China has super fast trains!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 2712,
+    "file": "ea04f2c50e80.mp3"
   },
   {
     "text": "I'm Long Long! Let's dance!",
@@ -2093,11 +1946,11 @@
     "file": "2096442ceda8.mp3"
   },
   {
-    "text": "Shyeh shyeh for the train ride!",
+    "text": "Shyeh shyeh for my ice castle!",
     "voice": "tiger",
     "sig": "1daeb9bc83",
-    "ms": 2388,
-    "file": "ce09338a6385.mp3"
+    "ms": 2688,
+    "file": "377b3bcbae55.mp3"
   },
   {
     "text": "Shyeh shyeh for the dumplings!",
