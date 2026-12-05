@@ -16,6 +16,7 @@ import { merge, P, solid } from '../../../../../engine3d/geo'
 import { photoCamera } from '../../../../../engine3d/photo'
 import { swell } from '../../../../../engine3d/water'
 import { L } from '../../../lines'
+import { rng, stick } from '../../../trip/plants'
 import { caveInside, caveSfx as sfx } from '../sounds'
 import type { BoatSection } from '../sections'
 import type { Bay } from './bay'
@@ -60,6 +61,56 @@ const PERCH = new Vector3(HONG.x + Math.sin(2.2) * (HONG.inner - 1.6), 2.4, HONG
 
 type Where = 'open' | 'tunnel' | 'hong'
 
+/** Mangrove greens: glossy, a little deeper than the jungle on the cliff tops. */
+const MANGROVE_LEAVES = ['#4FA36A', '#5DB878', '#6CC486', '#45966A']
+const MANGROVE_BARK = '#8C6A55'
+
+/** A mangrove standing on its stilt roots at (x, z), leaning a little along (lx, lz): roots arching from the trunk out
+ *  and down into the water, a crooked trunk that forks, a lumpy crown in several clumps, and seed pods hanging under it. */
+function mangroveGeo(R: () => number, x: number, z: number, lx: number, lz: number, s: number): BufferGeometry[] {
+  const out: BufferGeometry[] = []
+  const v = (dx: number, y: number, dz: number) => new Vector3(x + dx * s, y * s, z + dz * s)
+  // The stilt roots: from the trunk, out in an arch, down into the water.
+  const roots = 7 + Math.floor(R() * 3)
+  for (let k = 0; k < roots; k++) {
+    const a = (k / roots) * Math.PI * 2 + R() * 0.5
+    const reach = 1.1 + R() * 0.6
+    const from = v(Math.sin(a) * 0.1, 1.1 + R() * 0.5, Math.cos(a) * 0.1)
+    const knee = v(Math.sin(a) * reach * 0.55, 1.0 + R() * 0.3, Math.cos(a) * reach * 0.55)
+    const foot = v(Math.sin(a) * reach, -0.3, Math.cos(a) * reach)
+    out.push(stick(from, knee, 0.07 * s, 0.06 * s, MANGROVE_BARK, 5), stick(knee, foot, 0.06 * s, 0.05 * s, k % 2 ? MANGROVE_BARK : '#9C7A62', 5))
+  }
+  // The trunk, crooked, then two or three branches out to the clumps of leaves.
+  const base = v(0, 0.9, 0)
+  const mid = v(lx * 0.25, 2.0, lz * 0.25)
+  out.push(stick(base, mid, 0.17 * s, 0.14 * s, MANGROVE_BARK, 7))
+  const clumps: Vector3[] = []
+  const n = 3 + Math.floor(R() * 2)
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2 + R()
+    const tip = v(lx * 0.5 + Math.sin(a) * (0.7 + R() * 0.4), 2.8 + R() * 0.6, lz * 0.5 + Math.cos(a) * (0.7 + R() * 0.4))
+    out.push(stick(mid, tip, 0.1 * s, 0.06 * s, MANGROVE_BARK, 5))
+    clumps.push(tip)
+  }
+  // The crown: a lumpy clump on each branch, one over the middle, smaller tufts poking out of them.
+  clumps.push(v(lx * 0.4, 3.5, lz * 0.4))
+  clumps.forEach((c, k) => {
+    const r = (k === clumps.length - 1 ? 1.25 : 0.95 + R() * 0.3) * s
+    out.push(P.sphere(r, MANGROVE_LEAVES[k % MANGROVE_LEAVES.length], { at: [c.x, c.y, c.z], scale: [1.15, 0.62, 1.05], rot: [0, R() * 3, 0] }, 8))
+    const ta = R() * Math.PI * 2
+    out.push(P.sphere(r * 0.5, MANGROVE_LEAVES[(k + 2) % MANGROVE_LEAVES.length], { at: [c.x + Math.sin(ta) * r * 0.75, c.y + r * 0.25, c.z + Math.cos(ta) * r * 0.75], scale: [1, 0.7, 1] }, 7))
+  })
+  // Long seed pods (propagules) hanging under the leaves, ready to drop and plant themselves in the mud.
+  for (let k = 0; k < 4; k++) {
+    const c = clumps[k % clumps.length]
+    const px = c.x + (R() - 0.5) * 0.9 * s
+    const pz = c.z + (R() - 0.5) * 0.9 * s
+    const py = c.y - 0.45 * s
+    out.push(P.cyl(0.035 * s, 0.05 * s, 0.7 * s, '#7FA35A', { at: [px, py - 0.35 * s, pz] }, 5), P.sphere(0.06 * s, '#A0784E', { at: [px, py, pz] }, 6))
+  }
+  return out
+}
+
 export class CaveStop implements BayPart {
   /** The cave's glow only takes her once she has driven away from it again. */
   armed = true
@@ -88,20 +139,28 @@ export class CaveStop implements BayPart {
     scene.add(solid(merge(RING.flatMap((r) => tower(r))), bag, 2.5))
     // ---- The tunnel: a ceiling that comes down low (drips hang from it), dark walls, dark water ----
     const ceiling: BufferGeometry[] = []
-    const w = TUNNEL.half * 2 + 0.8
+    // The rock block is wider than the walls under it (0.2 past their outer faces) and the walls stop short of its top
+    // and of the tunnel's ends: faces that lie in the same plane flicker against each other as the camera moves.
+    const w = TUNNEL.half * 2 + 1.2
     const top = HONG.h - 2
+    /** Where the roof is highest (at the mouths) plus its dark band: the big block of rock starts there. */
+    const ROOF_MAX = Math.max(tunnelRoof(TUNNEL.z0), tunnelRoof(TUNNEL.z1)) + 0.6
     for (let z = TUNNEL.z1; z < TUNNEL.z0; z += 0.8) {
       const low = tunnelRoof(z + 0.4)
       // Dark underneath (what she sees from inside), rock above, jungle on top.
       // Bands of darker and lighter rock along the underside.
-      ceiling.push(P.box(w, 0.6, 0.82, Math.round(z / 0.8) % 3 ? CAVE : '#7D7090', { at: [TUNNEL.x, low + 0.3, z + 0.4] }))
-      ceiling.push(P.box(w, top - low - 0.6, 0.82, ROCK, { at: [TUNNEL.x, low + 0.6 + (top - low - 0.6) / 2, z + 0.4] }))
+      ceiling.push(P.box(w - 0.1, 0.6, 0.82, Math.round(z / 0.8) % 3 ? CAVE : '#7D7090', { at: [TUNNEL.x, low + 0.3, z + 0.4] }))
+      // Rock up to where the one big block above starts (a little narrower, so its sides never meet the block's).
+      if (low + 0.6 < ROOF_MAX - 0.05) ceiling.push(P.box(w - 0.1, ROOF_MAX - low - 0.6 + 0.05, 0.82, ROCK, { at: [TUNNEL.x, (low + 0.6 + ROOF_MAX + 0.05) / 2, z + 0.4] }))
       if (Math.round(z / 0.8) % 2 === 0) ceiling.push(P.cone(0.12, 0.45, NOTCH, { at: [TUNNEL.x + ((z * 7) % 1.6) - 0.8, low - 0.2, z + 0.4], rot: [Math.PI, 0, 0] }, 6))
     }
+    // The rock over all of it in one block (stacked slices all the way up drew a ladder of ink lines down its sides).
+    ceiling.push(P.box(w, top - ROOF_MAX, TUNNEL.z0 - TUNNEL.z1 + 0.42, ROCK, { at: [TUNNEL.x, (top + ROOF_MAX) / 2, (TUNNEL.z0 + 0.42 + TUNNEL.z1) / 2] }))
     // Jungle on top: round bushes, like the towers' caps (a flat green slab showed from the hong's camera).
     for (let z = TUNNEL.z1 + 1.5; z < TUNNEL.z0; z += 3) ceiling.push(P.sphere(2.6, Math.round(z) % 2 ? JUNGLE : JUNGLE_DARK, { at: [TUNNEL.x + Math.sin(z) * 0.8, top + 0.4, z], scale: [1.3, 0.55, 1] }, 10))
     // Smooth dark walls (the columns behind them are lumpy).
-    for (const s of [-1, 1]) ceiling.push(P.box(0.4, HONG.h - 2, TUNNEL.z0 - TUNNEL.z1, CAVE, { at: [TUNNEL.x + s * (TUNNEL.half + 0.2), (HONG.h - 2) / 2, (TUNNEL.z0 + TUNNEL.z1) / 2] }))
+    const wallH = top - 0.5
+    for (const s of [-1, 1]) ceiling.push(P.box(0.4, wallH, TUNNEL.z0 - TUNNEL.z1 - 0.2, CAVE, { at: [TUNNEL.x + s * (TUNNEL.half + 0.2), wallH / 2, (TUNNEL.z0 + TUNNEL.z1) / 2] }))
     scene.add(solid(merge(ceiling), bag, 2))
     const dark = new Mesh(bag.add(new PlaneGeometry(TUNNEL.half * 2, TUNNEL.z0 - TUNNEL.z1)), bag.add(new MeshBasicMaterial({ color: '#3F5E66', polygonOffset: true, polygonOffsetFactor: -2 })))
     dark.rotation.x = -Math.PI / 2
@@ -143,15 +202,21 @@ export class CaveStop implements BayPart {
 
     // ---- Inside the hong: mangroves standing on their roots round the edge, and the mud bank ----
     const mangroves: BufferGeometry[] = []
+    const R = rng(4040)
     for (let i = 0; i < 14; i++) {
       const a = (i / 14) * Math.PI * 2 + 0.3
       if (Math.abs(Math.sin(a)) < 0.3 && Math.cos(a) > 0) continue // keep the tunnel's opening clear
       const x = HONG.x + Math.sin(a) * (HONG.inner - 1.5)
       const z = HONG.z + Math.cos(a) * (HONG.inner - 1.5)
-      // Arching roots down into the water, a trunk, a round green crown.
-      for (const s of [-1, -0.35, 0.35, 1]) mangroves.push(P.cyl(0.06, 0.08, 1.5, '#8C6A55', { at: [x + s * 0.45, 0.55, z + s * 0.1], rot: [s * 0.2, 0, s * 0.45] }, 5))
-      mangroves.push(P.cyl(0.12, 0.15, 1.2, '#8C6A55', { at: [x, 1.6, z] }, 6))
-      mangroves.push(P.sphere(1.6, i % 2 ? JUNGLE : JUNGLE_DARK, { at: [x, 2.7, z], scale: [1, 0.7, 1] }, 9))
+      // Leaning in toward the lagoon's middle, away from the cliff.
+      mangroves.push(...mangroveGeo(R, x, z, -Math.sin(a), -Math.cos(a), 0.85 + R() * 0.35))
+    }
+    // Baby mangroves sprouting in the shallows by the mud bank.
+    for (let k = 0; k < 6; k++) {
+      const bx = BANK.x + (R() - 0.5) * 9
+      const bz = BANK.z + 2.4 + R() * 1.6
+      mangroves.push(stick(new Vector3(bx, -0.1, bz), new Vector3(bx + (R() - 0.5) * 0.2, 0.7, bz), 0.04, 0.03, '#8C6A55', 5))
+      for (let l = 0; l < 3; l++) mangroves.push(P.sphere(0.2, l % 2 ? '#6FC488' : '#4FA36A', { at: [bx + Math.sin(l * 2.1) * 0.15, 0.78, bz + Math.cos(l * 2.1) * 0.15], scale: [1, 0.45, 0.6], rot: [0, l * 2.1, 0] }, 7))
     }
     mangroves.push(P.cyl(5, 5.5, 0.4, '#B98E6E', { at: [BANK.x, 0.05, BANK.z], scale: [1, 1, 0.6] }, 14))
     scene.add(solid(merge(mangroves), bag, 2))

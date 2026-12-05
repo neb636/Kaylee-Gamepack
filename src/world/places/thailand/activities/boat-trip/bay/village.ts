@@ -7,7 +7,7 @@
 //   kids kick it in: GOAL! "Khob khun ka!", and they toss her a football to keep (it rides in the boat from then on).
 //   Dad snaps a photo with the kids cheering behind (it drops into the album).
 // - Drive straight at a house and a grandma comes out on her porch, waving her broom.
-import { Group, Vector3, type BufferGeometry, type PerspectiveCamera } from 'three'
+import { Color, Euler, Group, Quaternion, Vector3, type BufferGeometry, type PerspectiveCamera } from 'three'
 import { bell, clamp } from '../../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
 import { FaceLife } from '../../../../../engine3d/characters/face'
@@ -18,6 +18,8 @@ import { photoCamera } from '../../../../../engine3d/photo'
 import { PAL } from '../../../../../engine3d/toon'
 import { swell } from '../../../../../engine3d/water'
 import { L } from '../../../lines'
+import { rng, stick } from '../../../trip/plants'
+import { longtail, WOOD_BOAT } from '../../../trip/vehicles/boats'
 import { villageLife, villageSfx as sfx } from '../sounds'
 import { CARGO } from '../../../trip/vehicles/longtail'
 import type { BoatSection } from '../sections'
@@ -54,6 +56,135 @@ const SQUID = new Vector3(VILLAGE.lane + VILLAGE.laneHalf + 0.6, 2.35, 10)
 const CAT_BOAT = { x: VILLAGE.lane + 3.3, z: 1.6 }
 const BALL_R = 0.38
 const tmp = new Vector3()
+
+/** A color a little darker (k < 1) or lighter (k > 1). */
+const shade = (c: string, k: number) => '#' + new Color(c).multiplyScalar(k).getHexString()
+const FLOOR = 2.2
+const WALL_H = 2.4
+const PITCH = 0.55
+const SHUTTERS = ['#7FB2E8', PAL.hotpink, '#6FC488', '#B9A6F5', '#F2A65A']
+const AWNINGS = [PAL.pink, PAL.sky, PAL.mint, PAL.butter, PAL.lavender]
+const FLOWERS = [PAL.hotpink, '#FF8FB8', '#FFFFFF', PAL.gold, '#FF6F7F']
+
+/** One house on its stilts, its porch along the lane: nine stilts with braces and a green band where the sea wets
+ *  them, a plank deck, board walls with corner posts, a gable roof with a ridge cap and a round window in the gable
+ *  (facing the lane), a framed door, windows with open shutters and a flower box, pots of plants on the porch, and on
+ *  some a striped awning over the porch or a little boat tied up behind. */
+function stiltHouse(h: (typeof HOUSES)[number], i: number): BufferGeometry[] {
+  const out: BufferGeometry[] = []
+  const R = rng(900 + i * 31)
+  const toLane = -h.side
+  const wallX = h.x + toLane * 0.7
+  const wallW = h.hx * 2 - 1.4
+  const D = h.hz * 2 - 0.4
+  const wall = WALLS[i % WALLS.length]
+  const roof = ROOFS[(i * 3) % ROOFS.length]
+  const shutter = SHUTTERS[(i * 2 + 1) % SHUTTERS.length]
+  const trim = '#FFFFFF'
+  const top = FLOOR + 0.1 + WALL_H
+  const face = wallX + toLane * (wallW / 2)
+  const back = wallX - toLane * (wallW / 2)
+  // ---- Stilts: a 3 x 3 grid, each with its wet green band at the waterline, and X braces under the deck's sides ----
+  const xs = [-1, 0, 1].map((k) => h.x + k * (h.hx - 0.3))
+  const zs = [-1, 0, 1].map((k) => h.z + k * (h.hz - 0.3))
+  for (const x of xs) for (const z of zs) {
+    out.push(P.cyl(0.15, 0.17, FLOOR + 0.6, POST, { at: [x, FLOOR / 2 - 0.3, z] }, 7))
+    out.push(P.cyl(0.18, 0.19, 0.35, '#5E8F7A', { at: [x, 0.08, z] }, 7))
+  }
+  for (const z of [zs[0], zs[2]]) for (let k = 0; k < 2; k++) {
+    out.push(stick(new Vector3(xs[k], 0.5, z), new Vector3(xs[k + 1], FLOOR - 0.15, z), 0.06, 0.06, POST, 5))
+    out.push(stick(new Vector3(xs[k + 1], 0.5, z), new Vector3(xs[k], FLOOR - 0.15, z), 0.06, 0.06, POST, 5))
+  }
+  // ---- The deck: a beam round its edge, planks across the porch ----
+  out.push(P.box(h.hx * 2, 0.22, h.hz * 2, '#C9875C', { at: [h.x, FLOOR, h.z] }))
+  out.push(P.box(h.hx * 2 + 0.08, 0.14, h.hz * 2 + 0.08, '#A86E48', { at: [h.x, FLOOR - 0.12, h.z] }))
+  const porchMid = (face + h.x + toLane * h.hx) / 2
+  for (let k = 0; k < 7; k++) out.push(P.box(1.2, 0.02, 0.05, '#B97E55', { at: [porchMid, FLOOR + 0.115, h.z - h.hz + 0.45 + k * ((h.hz * 2 - 0.9) / 6)] }))
+  // ---- Walls: the color, board lines across, white corner posts and a skirting board ----
+  out.push(P.box(wallW, WALL_H, D, wall, { at: [wallX, FLOOR + 0.1 + WALL_H / 2, h.z] }))
+  const board = shade(wall, 0.9)
+  for (let k = 1; k < 6; k++) {
+    const y = FLOOR + 0.1 + k * (WALL_H / 6)
+    for (const fx of [face, back]) out.push(P.box(0.03, 0.035, D + 0.02, board, { at: [fx + Math.sign(fx - wallX) * 0.015, y, h.z] }))
+    for (const sz of [-1, 1]) out.push(P.box(wallW + 0.02, 0.035, 0.03, board, { at: [wallX, y, h.z + sz * (D / 2 + 0.015)] }))
+  }
+  for (const fx of [face, back]) for (const sz of [-1, 1]) out.push(P.box(0.16, WALL_H, 0.16, trim, { at: [fx, FLOOR + 0.1 + WALL_H / 2, h.z + sz * (D / 2)] }))
+  out.push(P.box(wallW + 0.1, 0.16, D + 0.1, shade(wall, 0.8), { at: [wallX, FLOOR + 0.19, h.z] }))
+  // ---- The door (framed), a window with shutters and a flower box, facing the lane ----
+  const doorZ = h.z - 1.2
+  const fo = face + toLane * 0.03
+  out.push(P.box(0.06, 1.8, 1.06, trim, { at: [fo, FLOOR + 1.0, doorZ] }), P.box(0.08, 1.66, 0.86, '#B07A4A', { at: [fo + toLane * 0.01, FLOOR + 0.94, doorZ] }))
+  out.push(P.sphere(0.05, PAL.gold, { at: [fo + toLane * 0.06, FLOOR + 0.95, doorZ + 0.28] }, 6))
+  const addWindow = (x: number, z: number, nx: number, nz: number, w: number) => {
+    // Glass, a white frame, a shutter folded open each side, a flower box with flowers under it.
+    const along = nx !== 0 ? 'z' : 'x'
+    const at = (d: number, y: number, n = 0): [number, number, number] => (along === 'z' ? [x + nx * n, y, z + d] : [x + d, y, z + nz * n])
+    const size = (aw: number, ah: number, t: number): [number, number, number] => (along === 'z' ? [t, ah, aw] : [aw, ah, t])
+    const y = FLOOR + 1.45
+    out.push(P.box(...size(w + 0.16, 0.86, 0.05), trim, { at: at(0, y, 0.02) }), P.box(...size(w, 0.7, 0.06), '#8EC9F5', { at: at(0, y, 0.03) }))
+    out.push(P.box(...size(0.05, 0.7, 0.07), trim, { at: at(0, y, 0.04) }))
+    for (const sd of [-1, 1]) out.push(P.box(...size(w / 2, 0.78, 0.05), shutter, { at: at(sd * (w * 0.75 + 0.1), y, 0.05) }))
+    out.push(P.box(...size(w + 0.1, 0.18, 0.22), '#B07A4A', { at: at(0, y - 0.52, 0.12) }))
+    for (let f = 0; f < 5; f++) out.push(P.sphere(0.09, f % 2 ? '#6FC488' : FLOWERS[(i + f) % FLOWERS.length], { at: at(-w / 2 + 0.1 + f * ((w - 0.2) / 4), y - 0.38, 0.14) }, 6))
+  }
+  addWindow(fo, h.z + 1.1, toLane, 0, 1.0)
+  addWindow(back - toLane * 0.03, h.z, -toLane, 0, 1.0)
+  for (const sz of [-1, 1]) addWindow(wallX, h.z + sz * (D / 2 + 0.03), 0, sz, 0.8)
+  // ---- The roof: two slopes meeting in a ridge across the house (its gables face the lane and the back), eaves
+  // reaching out over the walls, a ridge cap, the gables filled in with a round window ----
+  const half = D / 2 + 0.45
+  const rise = (D / 2) * Math.tan(PITCH)
+  const ridgeY = top + rise + 0.06
+  const slab = half / Math.cos(PITCH)
+  for (const sz of [-1, 1]) {
+    out.push(P.box(wallW + 0.9, 0.14, slab, roof, { at: [wallX, ridgeY - (half / 2) * Math.tan(PITCH), h.z + (sz * half) / 2], rot: [sz * PITCH, 0, 0] }))
+    // A darker edge along the eave.
+    out.push(P.box(wallW + 0.94, 0.1, 0.12, shade(roof, 0.82), { at: [wallX, ridgeY - half * Math.tan(PITCH) - 0.04, h.z + sz * (half - 0.04)] }))
+  }
+  out.push(P.cyl(0.12, 0.12, wallW + 0.96, shade(roof, 0.85), { at: [wallX, ridgeY + 0.06, h.z], rot: [0, 0, Math.PI / 2] }, 8))
+  for (const fx of [face, back]) {
+    const n = Math.sign(fx - wallX)
+    out.push(P.prism([[-D / 2, 0], [D / 2, 0], [0, rise]], 0.1, shade(wall, 1.04), { at: [fx - n * 0.05, top, h.z], rot: [0, Math.PI / 2, 0] }))
+    out.push(P.cyl(0.32, 0.32, 0.06, trim, { at: [fx + n * 0.02, top + rise * 0.42, h.z], rot: [0, 0, Math.PI / 2] }, 14), P.cyl(0.24, 0.24, 0.08, '#8EC9F5', { at: [fx + n * 0.03, top + rise * 0.42, h.z], rot: [0, 0, Math.PI / 2] }, 14))
+  }
+  // ---- The porch rail along the lane ----
+  const railX = h.x + toLane * (h.hx - 0.15)
+  out.push(P.box(0.1, 0.08, h.hz * 2 - 0.2, trim, { at: [railX, FLOOR + 0.85, h.z] }))
+  for (let k = -4; k <= 4; k++) out.push(P.box(0.06, 0.72, 0.06, trim, { at: [railX, FLOOR + 0.47, h.z + k * (h.hz - 0.3) * 0.25] }))
+  // ---- On the porch: two pots of plants by the corners (one in flower) ----
+  for (const sz of [-1, 1]) {
+    const px = face + toLane * 0.4
+    const pz = h.z + sz * (h.hz - 0.55)
+    out.push(P.cyl(0.2, 0.15, 0.32, '#D9825B', { at: [px, FLOOR + 0.27, pz] }, 10), P.cyl(0.22, 0.22, 0.05, '#C26E4A', { at: [px, FLOOR + 0.44, pz] }, 10))
+    out.push(P.sphere(0.3, sz > 0 ? '#6FC488' : '#5DB878', { at: [px, FLOOR + 0.66, pz], scale: [1, 0.85, 1] }, 8))
+    if ((i + (sz > 0 ? 1 : 0)) % 2) for (let f = 0; f < 4; f++) out.push(P.sphere(0.08, FLOWERS[(i + f) % FLOWERS.length], { at: [px + Math.sin(f * 1.6) * 0.22, FLOOR + 0.8 + (f % 2) * 0.08, pz + Math.cos(f * 1.6) * 0.22] }, 6))
+  }
+  // ---- Some get a striped awning over the porch on two posts ----
+  if (i % 2 === 0) {
+    const aw = AWNINGS[(i / 2) % AWNINGS.length]
+    const lo = FLOOR + 2.0
+    const hi = top - 0.05
+    const reach = Math.abs(railX - face)
+    const tilt = Math.atan2(hi - lo, reach)
+    const len = Math.hypot(hi - lo, reach) + 0.2
+    const stripes = 6
+    for (let k = 0; k < stripes; k++) {
+      const z = h.z - D / 2 + (D / stripes) * (k + 0.5)
+      out.push(P.box(len, 0.05, D / stripes, k % 2 ? '#FFFFFF' : aw, { at: [(face + railX) / 2, (lo + hi) / 2, z], rot: [0, 0, -toLane * tilt] }))
+    }
+    // A scalloped edge along the front.
+    for (let k = 0; k <= 8; k++) out.push(P.sphere(0.1, aw, { at: [railX + toLane * 0.08, lo - 0.06, h.z - D / 2 + (D * k) / 8], scale: [0.4, 1, 1] }, 6))
+    for (const sz of [-1, 1]) out.push(P.cyl(0.06, 0.06, lo - FLOOR, trim, { at: [railX, FLOOR + (lo - FLOOR) / 2, h.z + sz * (D / 2 - 0.1)] }, 6))
+  }
+  // ---- A little wooden boat tied up behind a couple of houses ----
+  if (i % 4 === 1) {
+    const bx = h.x - toLane * (h.hx + 1.0)
+    const boat = longtail(WOOD_BOAT, 3.6, 0.95, false)
+    const turn = new Quaternion().setFromEuler(new Euler(0, 0.12 * (R() - 0.5), 0))
+    for (const g of boat) out.push(g.applyQuaternion(turn).translate(bx, -0.1, h.z + 0.4))
+  }
+  return out
+}
 
 type Goal = 'loose' | 'hop' | 'kick' | 'goal' | 'gift' | 'done' | 'kickout'
 
@@ -101,27 +232,7 @@ export class VillageStop implements BayPart {
     const { bag, scene } = bay
     // ---- The houses on their stilts, their porches on the lane, the big rock behind, the golden dome ----
     const parts: BufferGeometry[] = [...tower(VILLAGE.rock)]
-    HOUSES.forEach((h, i) => {
-      const toLane = -h.side
-      const wallX = h.x + toLane * 0.7
-      const wallW = h.hx * 2 - 1.4
-      const wall = WALLS[i % WALLS.length]
-      const roof = ROOFS[(i * 3) % ROOFS.length]
-      const FLOOR = 2.2
-      // Stilts, the floor deck (with the porch along the lane), the walls, a door and windows facing the lane.
-      for (const sx of [-1, 0, 1]) for (const sz of [-1, 1]) parts.push(P.cyl(0.14, 0.16, FLOOR + 0.6, POST, { at: [h.x + sx * (h.hx - 0.3), FLOOR / 2 - 0.3, h.z + sz * (h.hz - 0.3)] }, 6))
-      parts.push(P.box(h.hx * 2, 0.22, h.hz * 2, '#C9875C', { at: [h.x, FLOOR, h.z] }))
-      parts.push(P.box(wallW, 2.4, h.hz * 2 - 0.4, wall, { at: [wallX, FLOOR + 1.3, h.z] }))
-      const face = wallX + toLane * (wallW / 2 + 0.02)
-      parts.push(P.box(0.06, 1.6, 0.9, '#B07A4A', { at: [face, FLOOR + 0.9, h.z - 1.1] }))
-      parts.push(P.box(0.06, 0.7, 0.9, '#8EC9F5', { at: [face, FLOOR + 1.5, h.z + 1.2] }), P.box(0.08, 0.1, 1.1, '#FFFFFF', { at: [face, FLOOR + 1.12, h.z + 1.2] }))
-      // The porch rail along the lane.
-      const railX = h.x + toLane * (h.hx - 0.15)
-      parts.push(P.box(0.08, 0.08, h.hz * 2 - 0.2, '#FFFFFF', { at: [railX, FLOOR + 0.85, h.z] }))
-      for (let k = -2; k <= 2; k++) parts.push(P.box(0.07, 0.75, 0.07, '#FFFFFF', { at: [railX, FLOOR + 0.48, h.z + k * (h.hz - 0.3) * 0.5] }))
-      // A tin roof: two pastel slopes meeting along the house's length.
-      for (const s of [-1, 1]) parts.push(P.box(wallW / 2 + 0.7, 0.12, h.hz * 2 + 0.3, roof, { at: [wallX + s * (wallW / 4 + 0.25), FLOOR + 2.95, h.z], rot: [0, 0, -s * 0.42] }))
-    })
+    HOUSES.forEach((h, i) => parts.push(...stiltHouse(h, i)))
     // The golden dome: on its white drum, on stilts at the foot of the rock, with a little golden spire.
     const dm = VILLAGE.dome
     parts.push(P.cyl(4.2, 4.2, 0.3, '#C9875C', { at: [dm.x, 2.2, dm.z] }, 20))
