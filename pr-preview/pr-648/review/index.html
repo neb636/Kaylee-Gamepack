@@ -35,16 +35,16 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 .solo img{width:100%;border-radius:12px;display:block;background:var(--lav)}
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body><main>
-<span class="chip">Check-in Play it</span>
+<span class="chip">Check-in Hear</span>
 <h1>China: the Ice Castle (replaces the Bullet Train)</h1>
-<p class="kaylee">The tiger in snowy Harbin is cold and wants an ice castle: she stacks ice blocks, windows, pointy tops, a door and a star, moves them about until she likes it, and lights them pink and gold at night.</p>
+<p class="kaylee">The tiger now tells Harbin's story like Dou Dou does in Shanghai: hello, way up north where the river freezes, a whole city built of ice every winter, the Ice Festival is tonight and his castle isn't done. True facts pop up while she builds (the ice comes from the frozen river, lights inside the ice, Harbin is the Ice City).</p>
 
 <h2>Watch</h2><figure><video src="reel/ice-castle.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Ice castle · 38 s</figcaption></figure>
 
 <h2>Hear the script</h2><div class="card"><h3>China › Ice</h3>
-<p class="meta">24 lines (23 new) · 74 s of talk · her name 0× · 10 flagged</p>
-
+<p class="meta">24 lines · 74 s of talk · her name 0× · 10 flagged</p>
+<audio controls preload="metadata" src="table-read/china-ice.mp3"></audio>
 <p><a href="table-read/china-ice.html">Read along: who says what, and when</a></p></div>
 <div class="card"><h3>World › Shelf › Games</h3>
 <p class="meta">65 lines (1 new) · 105 s of talk · her name 0×</p>
@@ -64,13 +64,13 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <div class="card listen"><h3>Things she can poke</h3>
 <audio controls preload="metadata" src="sfx/ice-pokes.mp3"></audio>
 <ol class="meta"><li><button class="cue" data-at="0" data-end="0.8"><span class="t">0:00–0:00</span> snow slides off a pine tree</button></li><li><button class="cue" data-at="1.5" data-end="2.1"><span class="t">0:01–0:02</span> the snowman</button></li><li><button class="cue" data-at="2.8" data-end="4.16"><span class="t">0:02–0:04</span> the big wheel far away</button></li><li><button class="cue" data-at="4.86" data-end="5.66"><span class="t">0:04–0:05</span> the frozen river</button></li><li><button class="cue" data-at="6.36" data-end="7.44"><span class="t">0:06–0:07</span> the train far away</button></li></ol></div>
-<h2>Your call</h2><ol><li><p>The tiger's voice: keep it, or softer and younger?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>At night, should a tap pick the colour (as now) or should each block light in a surprise colour?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>She will find the Ice Castle lantern unlit on China's map and has to play it once to light it again. OK?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/648">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<h2>Your call</h2><ol><li><p>The tiger's hello is 4 lines (about 18 s, a tap skips it). Keep all 4, or cut to 3?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>Should the tiger have a name, like Dou Dou and Chef Fu? (e.g. Hu Hu, which is a cute way to say 'tiger')</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>The tiger's voice: keep it, or softer and younger?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/648">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/china/ice">Play it from the start</a> <a class="pill" href="../#/world/china/ice/night">Jump to night: light the ice</a> <a class="pill" href="../#/world/china/ice/build?feel=1">Tune how a block drops (feel lab)</a></p>
 </main>
 <script>
-const qs=["The tiger's voice: keep it, or softer and younger?","At night, should a tap pick the colour (as now) or should each block light in a surprise colour?","She will find the Ice Castle lantern unlit on China's map and has to play it once to light it again. OK?"],titles=[]
+const qs=["The tiger's hello is 4 lines (about 18 s, a tap skips it). Keep all 4, or cut to 3?","Should the tiger have a name, like Dou Dou and Chef Fu? (e.g. Hu Hu, which is a cute way to say 'tiger')","The tiger's voice: keep it, or softer and younger?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
