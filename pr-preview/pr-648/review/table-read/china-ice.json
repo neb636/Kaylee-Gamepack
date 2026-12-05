@@ -124,15 +124,15 @@
       ]
     },
     {
-      "key": "ice.fact",
-      "text": "Harbin has a city made of ice!",
+      "key": "ice.end",
+      "text": "Warm and bright! Shyeh shyeh!",
       "flags": [
         "new"
       ]
     },
     {
-      "key": "ice.end",
-      "text": "Shyeh shyeh! Thank you!",
+      "key": "ice.fact",
+      "text": "Harbin has a city made of ice!",
       "flags": [
         "new"
       ]
@@ -153,7 +153,7 @@
     },
     {
       "key": "ice.hint",
-      "text": "Drag a block onto the snow!",
+      "text": "Put the ice on the castle!",
       "flags": [
         "new"
       ]
@@ -418,14 +418,14 @@
     {
       "path": [
         "ice",
-        "fact"
+        "end"
       ],
-      "text": "Harbin has a city made of ice!",
-      "voice": "sparkle",
-      "key": "ice.fact",
+      "text": "Warm and bright! Shyeh shyeh!",
+      "voice": "tiger",
+      "key": "ice.end",
       "part": "ice",
       "when": "",
-      "ms": 2791,
+      "ms": 2184,
       "flags": [
         "new"
       ]
@@ -433,14 +433,14 @@
     {
       "path": [
         "ice",
-        "end"
+        "fact"
       ],
-      "text": "Shyeh shyeh! Thank you!",
-      "voice": "tiger",
-      "key": "ice.end",
+      "text": "Harbin has a city made of ice!",
+      "voice": "sparkle",
+      "key": "ice.fact",
       "part": "ice",
-      "when": "",
-      "ms": 2040,
+      "when": "Sparkle, when she pokes the ice city far away (an extra: never required listening).",
+      "ms": 2791,
       "flags": [
         "new"
       ]
@@ -482,12 +482,12 @@
         "ice",
         "hint"
       ],
-      "text": "Drag a block onto the snow!",
+      "text": "Put the ice on the castle!",
       "voice": "sparkle",
       "key": "ice.hint",
       "part": "ice",
       "when": "Sparkle, if she hasn't moved a block for a while (at most twice).",
-      "ms": 2736,
+      "ms": 1944,
       "flags": [
         "new"
       ]
