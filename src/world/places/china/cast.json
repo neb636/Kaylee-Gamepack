@@ -50,11 +50,6 @@
       "pitch": 4,
       "instructions": "You are Hong, a shy little red panda boy from China, about four years old. Soft-spoken and sweet, easily surprised, then very happy and grateful. English with a light, warm Mandarin Chinese accent. Say Chinese words like a native speaker."
     },
-    "crane": {
-      "voice": "verse",
-      "pitch": 0,
-      "instructions": "You are Lady Crane, a gentle, graceful red-crowned crane from a Chinese ink painting by the Li River in Guilin. Calm, kind and a little magical, like a storyteller. English with a light, warm Mandarin Chinese accent. Say Chinese words like a native speaker."
-    },
     "tiger": {
       "voice": "onyx",
       "pitch": -1,

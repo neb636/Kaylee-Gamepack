@@ -1,5 +1,5 @@
 // 🐉 The Dragon Parade (China's finale). New Year night in the village square. Long Long is the head of a paper dragon and
-// the six friends Kaylee helped carry its body. She drags Long Long around the plaza and the body follows along his path
+// the friends Kaylee helped carry its body. She drags Long Long around the plaza and the body follows along his path
 // (each segment trails the one before, bobbing like a real dragon dance); every friend thanks her in their own voice as
 // she rounds the loop. Then: drum beats make a dance wave run through the dragon, fireworks bloom where she taps, the flag
 // rises, and Bao Bao hands her a red envelope. Opening it calls onDone (the shell's trophy ceremony).
@@ -574,7 +574,7 @@ export function Parade({ onDone, setProgress }: ActivityProps) {
             })}
           </div>
 
-          {/* the body: six friends under six cloth segments */}
+          {/* the body: a friend under each cloth segment */}
           {GUESTS.map((guest, i) => (
             <div key={guest.id} ref={(el) => { segEls.current[i] = el }} style={{ position: 'absolute', left: 0, top: 0, width: g.segW, height: g.segW, transformOrigin: '50% 86%', transform: 'scale(0)', pointerEvents: 'none', willChange: 'transform', visibility: shown > i ? 'visible' : 'hidden', opacity: dragonOut ? 0 : 1, transition: 'opacity 0.6s' }}>
               <div ref={(el) => { friendEls.current[i] = el }} style={{ position: 'absolute', left: '50%', bottom: g.segW * 0.08, width: 0, height: g.segW * 1.15, transform: 'translateX(-50%)', transformOrigin: '50% 100%', zIndex: 1 }}>

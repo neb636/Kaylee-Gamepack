@@ -523,76 +523,6 @@
     "voice": "nainai"
   },
   {
-    "text": "This magic brush makes pictures come alive!",
-    "voice": "crane"
-  },
-  "Paint a person! Follow the glowing line.",
-  "Now paint a mountain!",
-  "Now paint the sun!",
-  "Now paint a tree!",
-  "Now paint something big!",
-  "Last one! Paint the moon!",
-  "Now the next line!",
-  "Start at the glowing dot!",
-  "Try again! Follow the glowing line.",
-  {
-    "text": "Ren!",
-    "voice": "crane"
-  },
-  {
-    "text": "Shahn!",
-    "voice": "crane"
-  },
-  {
-    "text": "Rr!",
-    "voice": "crane"
-  },
-  {
-    "text": "Moo!",
-    "voice": "crane"
-  },
-  {
-    "text": "Dah!",
-    "voice": "crane"
-  },
-  {
-    "text": "Yweh!",
-    "voice": "crane"
-  },
-  "Ren means person!",
-  "Shan means mountain!",
-  "Ri means sun!",
-  "Mu means tree!",
-  "Da means big!",
-  "Yue means moon!",
-  "The water writing fades away, but the picture stays!",
-  {
-    "text": "I can be big too!",
-    "voice": "baobao"
-  },
-  "Good night, moon!",
-  "Now paint your name, Kaylee! In Chinese!",
-  {
-    "text": "Ky lee!",
-    "voice": "crane"
-  },
-  "Tap the red stamp!",
-  "Click the red stamp!",
-  "Your name, stamped with a red seal!",
-  "Chinese isn't written with letters. Some characters started as pictures!",
-  {
-    "text": "What a beautiful painting!",
-    "voice": "crane"
-  },
-  {
-    "text": "Oh my!",
-    "voice": "crane"
-  },
-  {
-    "text": "Hee hee!",
-    "voice": "crane"
-  },
-  {
     "text": "Nee how! Welcome to Harbin!",
     "voice": "tiger"
   },
@@ -683,10 +613,6 @@
     "voice": "hong"
   },
   {
-    "text": "Shyeh shyeh for the magic brush!",
-    "voice": "crane"
-  },
-  {
     "text": "Shyeh shyeh for my ice castle!",
     "voice": "tiger"
   },
@@ -730,7 +656,6 @@
   "Golden monkey sticker! These monkeys have sky-blue faces!",
   "Pekingese sticker! These puppies from China look like tiny lions!",
   "Red panda sticker! Red pandas stand up tall when they are surprised!",
-  "Crane sticker! Red-crowned cranes dance to say hello!",
   "Tiger sticker! Amur tigers live where it is snowy and cold!",
   "In China, people say nee how! It means hello!",
   "Shanghai is the biggest city in China! It has a tower with pink balls!",
