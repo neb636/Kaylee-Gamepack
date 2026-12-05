@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "ice-castle",
+  "title": "Ice castle",
+  "video": "ice-castle.mp4",
+  "gif": "ice-castle.gif",
+  "seconds": 37,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "ice-stack",
+      "where": "ice-stack",
+      "seconds": 9,
+      "fps": 16.4,
+      "status": "ok"
+    },
+    {
+      "name": "ice-slide",
+      "where": "ice-slide",
+      "seconds": 7,
+      "fps": 29.2,
+      "status": "ok"
+    },
+    {
+      "name": "ice-lights",
+      "where": "ice-lights",
+      "seconds": 16,
+      "fps": 11.2,
+      "status": "ok"
+    }
+  ]
+}
