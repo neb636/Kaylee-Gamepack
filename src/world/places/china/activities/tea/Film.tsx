@@ -13,7 +13,8 @@ import { BaoBao } from '../../puppets/BaoBao'
 import { INK, inkPass, line } from '../../puppets/ink'
 import { NaiNai } from '../../puppets/NaiNai'
 import { PoPo } from '../../puppets/PoPo'
-import { PATH } from './layout'
+import { BUSH_H, BUSH_W, NEAR, PATH } from './layout'
+import { Bush, Sprig } from './props'
 import { TeaScene } from './Scene'
 import { tsfx } from './sfx'
 
@@ -62,6 +63,8 @@ const SPEAKERS: Record<string, Speaker> = {
 }
 
 const SIZE = 'min(40cqh, 46cqw)'
+/** A bush's width, the same as in the game. */
+const ROW = 'min(22cqw, 36cqh)'
 
 export function TeaFilm({ onDone }: { onDone: () => void }) {
   const timers = useTimers()
@@ -117,8 +120,15 @@ export function TeaFilm({ onDone }: { onDone: () => void }) {
   const spot = (who: Who, from: number) => ({ left: `${(pic.at[who] ?? from) * 100}%`, opacity: here(who) ? 1 : 0 })
 
   return (
-    <div data-tea-film={pic.id} style={{ position: 'absolute', inset: 0, overflow: 'hidden', containerType: 'size', background: '#CDEBD2' }}>
+    <div data-story-film={pic.id} style={{ position: 'absolute', inset: 0, overflow: 'hidden', containerType: 'size', background: '#CDEBD2' }}>
       <TeaScene still />
+      {/* The row she is about to pick from, where the game draws it (Hill.tsx), so the film cuts straight into play. */}
+      {[0.28, 0.48, 0.68].map((x) => (
+        <div key={x} aria-hidden style={{ position: 'absolute', left: `${x * 100}%`, top: `calc(${NEAR * 100}% + ${ROW} * ${(BUSH_H / BUSH_W) * 0.3})`, width: ROW, translate: '-50% -100%' }}>
+          <Bush style={{ width: '100%' }} />
+          <Sprig style={{ position: 'absolute', left: '50%', top: '12%', width: '16%', translate: '-50% -100%' }} />
+        </div>
+      ))}
       {/* Po Po comes up from behind the path's edge, like out of a bush. */}
       <motion.div initial={false} animate={{ ...spot('popo', 0.68), y: here('popo') ? '0%' : '70%' }} transition={{ type: 'spring', bounce: 0.45, duration: 0.7 }} style={{ ...STAND, height: `calc(${SIZE} * 0.86)` }}>
         <PoPo ref={(h) => void (actors.current.popo = h)} height="100%" basket />
