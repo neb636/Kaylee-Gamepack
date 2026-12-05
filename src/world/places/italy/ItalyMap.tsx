@@ -29,14 +29,21 @@ const inside = (ring: readonly Pt[], x: number, y: number) => {
 }
 const near = ([sx, sy]: readonly [number, number], x: number, y: number, reach: number) => Math.hypot(x - sx, y - sy) < reach
 
-/** Which part of the map a spot is in (map units); nothing on a neighbour's land, unless it's one of the Alps' peaks. */
-export function partAt(x: number, y: number): Part | null {
-  for (const id of ['etna', 'vesuvius', 'venice', 'colosseum', 'toe'] as const) if (near(SPOTS[id], x, y, REACH[id])) return id
+const HOTSPOTS = ['etna', 'vesuvius', 'venice', 'colosseum', 'toe'] as const
+
+/**
+ * Which part of the map a spot is in (map units); nothing on a neighbour's land, unless it's one of the Alps' peaks.
+ * `minReach` is her finger's target in map units (AGENTS.md, rule 4): on a small phone map a drawing's own reach would
+ * be a speck, so every hotspot reaches at least that far, and where two then overlap the nearer one wins.
+ */
+export function partAt(x: number, y: number, minReach = 0): Part | null {
+  const hits = HOTSPOTS.map((id) => ({ id, d: Math.hypot(x - SPOTS[id][0], y - SPOTS[id][1]) })).filter(({ id, d }) => d < Math.max(REACH[id], minReach))
+  if (hits.length) return hits.reduce((a, b) => (b.d < a.d ? b : a)).id
   if (PEAKS.some(([px, py, r]) => Math.hypot(x - px, y - py) < r)) return 'alps'
   const onItaly = ITALY.some((ring) => inside(ring, x, y))
   if (!onItaly) return NEIGHBOURS.some((ring) => inside(ring, x, y)) ? null : 'sea'
   if (inside(ALPS, x, y)) return 'alps'
-  if (OLIVE_TREES.some((t) => near(t, x, y, OLIVE_REACH))) return 'olives'
+  if (OLIVE_TREES.some((t) => near(t, x, y, Math.max(OLIVE_REACH, minReach)))) return 'olives'
   return 'land'
 }
 
@@ -67,19 +74,25 @@ const SOUND: Record<Part, () => void> = {
 const TELLS_EVERY = 4
 
 const at = ([x, y]: readonly [number, number]) => `translate(${x} ${y})`
+/** Where the flowers and the wave happen when she wasn't the one tapping (a keyboard can't reach them; a fallback). */
+const SURPRISE_LAND: Pt = [560, 300]
+const SURPRISE_SEA: Pt = [250, 820]
 const FLOWERS = ['#ff8fb8', '#fff', '#ffc83d'] as const
 
 export function ItalyMap() {
   const [seen, setSeen] = useState<Record<Part, number>>({ alps: 0, etna: 0, vesuvius: 0, venice: 0, colosseum: 0, olives: 0, toe: 0, land: 0, sea: 0 })
-  /** Where she last tapped (map units): the marmot, the olives, the flowers and the wave happen right there. */
-  const [where, setWhere] = useState<Pt>([600, 500])
+  /** Where she last tapped each part (map units): the marmot, the olives, the flowers and the wave happen right there,
+   *  each at its own tap, so a new tap somewhere else never moves one that is still showing. */
+  const [where, setWhere] = useState<Partial<Record<Part, Pt>>>({})
   const taps = useRef<Record<string, number>>({})
   const tap = (e: MouseEvent<HTMLButtonElement>) => {
     const box = e.currentTarget.getBoundingClientRect()
     const x = ((e.clientX - box.left) / box.width) * MAP_W
     const y = ((e.clientY - box.top) / box.height) * MAP_H
+    // Her finger's target, as MapPin's: world.css's --target less 8 px, never under 64 px; half of it is the reach.
+    const target = Math.max(64, (parseFloat(getComputedStyle(e.currentTarget).getPropertyValue('--target')) || 72) - 8)
     // A keyboard press has no spot: it kicks the boot.
-    const which = e.detail === 0 ? 'toe' : partAt(x, y)
+    const which = e.detail === 0 ? 'toe' : partAt(x, y, ((target / 2) * MAP_W) / box.width)
     if (!which) return
     sounds.pop()
     SOUND[which]()
@@ -87,7 +100,7 @@ export function ItalyMap() {
     taps.current[which] = n + 1
     const line = SAY[which]
     if (line && (which === 'toe' || n % TELLS_EVERY === 0)) void say(line)
-    if (e.detail > 0) setWhere(which === 'olives' ? nearestTree(x, y) : which === 'alps' && !ITALY.some((r) => inside(r, x, y)) ? SPOTS.marmot : [x, y])
+    if (e.detail > 0) setWhere((w) => ({ ...w, [which]: which === 'olives' ? nearestTree(x, y) : which === 'alps' && !ITALY.some((r) => inside(r, x, y)) ? SPOTS.marmot : [x, y] }))
     setSeen((s) => ({ ...s, [which]: s[which] + 1 }))
   }
   return (
@@ -109,7 +122,7 @@ export function ItalyMap() {
       {/* The surprises that come and go, in the map's own units. */}
       <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
         {seen.alps > 0 && (
-          <g transform={at(where)}>
+          <g transform={at(where.alps ?? SPOTS.marmot)}>
             {/* a marmot pops up out of a drift of snow, looks about, and ducks down again */}
             <motion.g key={seen.alps} initial={{ y: 26, scale: 0.4, opacity: 0 }} animate={{ y: [26, -10, -10, 26], scale: [0.4, 1, 1, 0.4], opacity: [0, 1, 1, 0], rotate: [0, 0, -8, 8, 0, 0] }} transition={{ duration: 1.7, times: [0, 0.25, 0.75, 1], ease: 'easeInOut' }}>
               <g transform="scale(0.8)">
@@ -180,7 +193,7 @@ export function ItalyMap() {
           </g>
         )}
         {seen.olives > 0 && (
-          <g transform={at(where)}>
+          <g transform={at(where.olives ?? OLIVE_TREES[0])}>
             {/* three olives drop out of the tree and bounce on the grass */}
             {[-14, 2, 16].map((dx, i) => (
               <motion.g key={`${seen.olives}-${i}`} initial={{ x: dx, y: -6, opacity: 0 }} animate={{ y: [-6, 34, 20, 34, 28, 34], x: [dx, dx + (i - 1) * 16], opacity: [0, 1, 1, 1, 1, 0] }} transition={{ duration: 1.4, delay: i * 0.14, ease: 'easeIn' }}>
@@ -191,7 +204,7 @@ export function ItalyMap() {
           </g>
         )}
         {seen.land > 0 && (
-          <g transform={at(where)}>
+          <g transform={at(where.land ?? SURPRISE_LAND)}>
             {/* three little flowers spring up out of the grass where she tapped */}
             {[
               [-20, 6],
@@ -209,7 +222,7 @@ export function ItalyMap() {
           </g>
         )}
         {seen.sea > 0 && (
-          <g transform={at(where)}>
+          <g transform={at(where.sea ?? SURPRISE_SEA)}>
             <motion.g key={seen.sea} fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" initial={{ x: 40, y: 30, opacity: 0 }} animate={{ x: [40, -20], y: [30, -10], opacity: [0, 1, 1, 0] }} transition={{ duration: 1.6, ease: 'easeOut' }}>
               <path d="M-48 0q12 -14 24 0t24 0t24 0t24 0" />
               <path d="M-28 24q10 -11 20 0t20 0t20 0" opacity="0.7" />

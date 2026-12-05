@@ -187,7 +187,8 @@ const VESUVIUS_AT = at([14.45, 40.8])
 const ETNA_AT = at([14.55, 37.62])
 /** Alberobello's trulli. */
 const TRULLI = at([17.24, 40.78])
-const TOE = at([15.85, 38.25])
+/** The boot's toe, a little up from its tip so the Etna pin's touch target on a phone doesn't cover it. */
+const TOE = at([16.05, 38.65])
 /**
  * The pins. A pin is about a tenth of the map wide on an iPad and a seventh on a phone, and two of the six places are
  * in Rome, so each pin stands beside its place where it hides none of the drawings: Venice's out in the Adriatic, the
@@ -200,7 +201,7 @@ const PINS = {
   trevi: at([13.6, 42.85]),
   pizzeria: at([12.85, 39.85]),
   olives: at([18.1, 41.9]),
-  etna: at([16.75, 37.1]),
+  etna: at([17.0, 36.95]),
 }
 const clearOfPins = (p, by) => Object.values(PINS).every((pin) => dist(pin, p) > by)
 

@@ -117,8 +117,7 @@
     <path d="M-24 0q12 -12 24 0t24 0" transform="translate(190 760) scale(0.9500000000000001)"/>
     <path d="M-24 0q12 -12 24 0t24 0" transform="translate(140 400) scale(1.1)"/>
     <path d="M-24 0q12 -12 24 0t24 0" transform="translate(980 660) scale(0.8)"/>
-    <path d="M-24 0q12 -12 24 0t24 0" transform="translate(880 960) scale(0.9500000000000001)"/>
-    <path d="M-24 0q12 -12 24 0t24 0" transform="translate(60 860) scale(1.1)"/>
+    <path d="M-24 0q12 -12 24 0t24 0" transform="translate(60 860) scale(0.9500000000000001)"/>
   </g>
 
 </svg>

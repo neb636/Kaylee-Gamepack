@@ -14,7 +14,7 @@ export const PINS = {
   trevi: [52.1, 39.1],
   pizzeria: [48.2, 64.6],
   olives: [75.9, 47.2],
-  etna: [68.7, 88.0],
+  etna: [70.1, 89.3],
 } as const
 
 /** Italy's land: the mainland, Sicily and Sardinia, in map units. */
@@ -30,7 +30,7 @@ export const ALPS: Pt[] = [[156, 298], [213, 289], [236, 274], [243, 258], [236,
 export const PEAKS: (readonly [number, number, number])[] = [[503, 60, 36], [451, 81, 23], [557, 79, 26], [609, 87, 32], [399, 88, 32], [345, 98, 27], [293, 99, 38], [243, 131, 25], [206, 154, 34], [209, 219, 23], [218, 266, 29]]
 
 /** Where the big drawings and the surprises are, in map units. */
-export const SPOTS = { etna: [686, 748], vesuvius: [681, 520], venice: [547, 155], colosseum: [547, 463], toe: [768, 782], marmot: [372, 119] } as const
+export const SPOTS = { etna: [686, 748], vesuvius: [681, 520], venice: [547, 155], colosseum: [547, 463], toe: [781, 748], marmot: [372, 119] } as const
 /** How far from a spot a tap still counts as that thing: the volcanoes, Venice, the Colosseum, the toe. */
 export const REACH = { etna: 78, vesuvius: 50, venice: 52, colosseum: 46, toe: 40 } as const
 /** The olive trees' crowns in Puglia: tap near one and olives drop off it. */
