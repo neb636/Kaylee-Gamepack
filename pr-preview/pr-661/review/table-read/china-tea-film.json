@@ -1,0 +1,230 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "tea.film",
+  "title": "China › Tea › Film",
+  "intro": "The way-in film (hold ⏭ to skip). Bao Bao, on the tea hill in the morning.",
+  "page": "china-tea-film.html",
+  "audio": null,
+  "lines": 9,
+  "seconds": 26,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "tea.film.hello",
+      "text": "Nee how! Today is Nai Nai's birthday!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "tea.film.lastYear",
+      "text": "Last year, I made her birthday tea. All by myself!",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "tea.film.grass",
+      "text": "I picked some grass...",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "tea.film.boot",
+      "text": "...and I made it in my rain boot!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "tea.film.sip",
+      "text": "Mmm! It is... very special!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "tea.film.socks",
+      "text": "It tasted like socks!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "tea.film.best",
+      "text": "This year, I want real tea. Po Po grows the best!",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "tea.film.hands",
+      "text": "Ho ho! Real tea is made by hand. Come, I will show you!",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "tea.film.ask",
+      "text": "Will you help me?",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "tea",
+        "film",
+        "hello"
+      ],
+      "text": "Nee how! Today is Nai Nai's birthday!",
+      "voice": "baobao",
+      "key": "tea.film.hello",
+      "part": "tea › film",
+      "when": "Bao Bao hops up the path, waving.",
+      "ms": 2928,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "film",
+        "lastYear"
+      ],
+      "text": "Last year, I made her birthday tea. All by myself!",
+      "voice": "baobao",
+      "key": "tea.film.lastYear",
+      "part": "tea › film",
+      "when": "The page turns to last year (the storybook look). Bao Bao, proud, with a teapot.",
+      "ms": 3864,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "film",
+        "grass"
+      ],
+      "text": "I picked some grass...",
+      "voice": "baobao",
+      "key": "tea.film.grass",
+      "part": "tea › film",
+      "when": "Last year: Bao Bao pulls up a fistful of grass.",
+      "ms": 1584,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "film",
+        "boot"
+      ],
+      "text": "...and I made it in my rain boot!",
+      "voice": "baobao",
+      "key": "tea.film.boot",
+      "part": "tea › film",
+      "when": "Last year: the grass goes in a rain boot full of water.",
+      "ms": 2184,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "film",
+        "sip"
+      ],
+      "text": "Mmm! It is... very special!",
+      "voice": "nainai",
+      "key": "tea.film.sip",
+      "part": "tea › film",
+      "when": "Last year: Nai Nai takes a brave sip from the boot. Her glasses go crooked.",
+      "ms": 2928,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "film",
+        "socks"
+      ],
+      "text": "It tasted like socks!",
+      "voice": "baobao",
+      "key": "tea.film.socks",
+      "part": "tea › film",
+      "when": "The page turns back to now. Bao Bao, hiding her face in her paws.",
+      "ms": 1704,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "film",
+        "best"
+      ],
+      "text": "This year, I want real tea. Po Po grows the best!",
+      "voice": "baobao",
+      "key": "tea.film.best",
+      "part": "tea › film",
+      "when": "Now: Po Po the pangolin pops up from behind a tea bush, basket on her back.",
+      "ms": 4128,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "film",
+        "hands"
+      ],
+      "text": "Ho ho! Real tea is made by hand. Come, I will show you!",
+      "voice": "popo",
+      "key": "tea.film.hands",
+      "part": "tea › film",
+      "when": "Po Po, holding up her two paws.",
+      "ms": 4992,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "film",
+        "ask"
+      ],
+      "text": "Will you help me?",
+      "voice": "baobao",
+      "key": "tea.film.ask",
+      "part": "tea › film",
+      "when": "Bao Bao, to her. The film ends and the first tips glow.",
+      "ms": 1368,
+      "flags": [
+        "new"
+      ]
+    }
+  ]
+}
