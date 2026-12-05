@@ -1,0 +1,8 @@
+{
+  "title": "China: fewer videos",
+  "checkIn": "fix",
+  "kaylee": "The China map has only its two corner videos now, and the Theater drops the bullet train, water calligrapher, Shanghai, Li River and counting videos.",
+  "questions": [],
+  "pictures": [{ "title": "The China map", "before": "pics/before.png", "after": "pics/after.png", "caption": "The Harbin, Shanghai and Li River postcards are gone. Harbin stays in the Theater and after the Ice Castle." }],
+  "links": [{ "label": "The China map", "hash": "#/world/china" }]
+}
