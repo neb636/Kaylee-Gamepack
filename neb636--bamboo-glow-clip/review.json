@@ -1,0 +1,8 @@
+{
+  "title": "Bamboo Forest: the glowing shoot isn't cut off",
+  "checkIn": "fix",
+  "kaylee": "On iPhone, the glowing bamboo shoot shows its whole leafy top and dirt mound instead of a sliced-off box.",
+  "questions": [],
+  "links": [{ "label": "Play it: make one taller", "hash": "#/world/china/bamboo/r2" }],
+  "pictures": [{ "title": "Make one taller (iPhone, Safari)", "before": "pics/before.jpg", "after": "pics/after.jpg", "caption": "The glow used to cut the leaves and dirt off at the stalk's edges" }]
+}
