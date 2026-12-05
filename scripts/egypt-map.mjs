@@ -31,6 +31,8 @@ const ORIGIN = { lon: 24.7, lat: 31.65, x: 132, y: 122 }
 /** [longitude, latitude] to the map. */
 const at = ([lon, lat]) => [ORIGIN.x + (lon - ORIGIN.lon) * SQUEEZE * K, ORIGIN.y + (ORIGIN.lat - lat) * K]
 const off = ([x, y], dx, dy) => [x + dx, y + dy]
+/** A ring as a line that ends where it began. */
+const closed = (ring) => [...ring, ring[0]]
 /** A ring with a point at least every `step` units, so softRing rounds only the corners of a long straight border, not the whole border. */
 const dense = (ring, step = 22) =>
   ring.flatMap((p, i) => {
@@ -457,9 +459,9 @@ export const EGYPT: Pt[] = ${pts(thinRing(EGYPT, 2.5))}
 /** The neighbours' land (anything else outside Egypt is sea). */
 // prettier-ignore
 export const NEIGHBOURS: Pt[][] = [${NEIGHBOURS.map((r) => pts(thinRing(r, 4))).join(', ')}]
-/** The Nile from Aswan to the sea (the river, then its two arms), and how far from it a tap still counts as the river. */
+/** The Nile from Aswan to the sea (the river, its two arms, Lake Nasser's shore), and how far from it a tap still counts as the river. */
 // prettier-ignore
-export const NILE: Pt[][] = [${[thin(NILE, 2.5), ...ARMS.map((l) => thin(l, 2.5)), thin([...NASSER, NASSER[0]], 3)].map(pts).join(', ')}]
+export const NILE: Pt[][] = [${[thin(NILE, 2.5), ...ARMS.map((l) => thin(l, 2.5)), closed(thinRing(NASSER, 3))].map(pts).join(', ')}]
 export const NILE_REACH = ${VALLEY + 14}
 /** The delta's fan: the river's too. */
 // prettier-ignore
