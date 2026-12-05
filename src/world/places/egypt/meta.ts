@@ -4,6 +4,10 @@ import puzzleSphinx from './assets/scene-puzzle-sphinx.webp'
 import type { PlaceMeta } from '../../types'
 import { art } from './art'
 import { L } from './lines'
+import { PINS } from './mapLand'
+
+/** A pin's spot on the drawn map (written with the picture by scripts/egypt-map.mjs). */
+const pin = (id: keyof typeof PINS) => ({ x: PINS[id][0], y: PINS[id][1] })
 
 const meta: PlaceMeta = {
   id: 'egypt',
@@ -13,14 +17,14 @@ const meta: PlaceMeta = {
   globe: { lon: 31, lat: 24 },
   friend: { name: 'Miu the kitten', img: art.miu },
   trophyTitle: 'Egypt Explorer',
-  // Spots sit by the landmarks on the map picture: the pyramids and Sphinx at Giza, Cairo, the Nile, a temple.
+  // Each spot stands beside its real place on the map picture (mapLand.ts).
   activities: [
-    { id: 'pyramid', name: 'Pyramid Builders', icon: '🔺', pos: { x: 18, y: 26 }, sticker: { name: 'camel', img: art.jamal, fact: L.stickers.camel } },
-    { id: 'passage', name: 'Secret Passage', icon: '🔥', pos: { x: 46, y: 24 }, sticker: { name: 'scarab', img: art.scarab, fact: L.stickers.scarab } },
-    { id: 'sphinx', name: 'Wake the Sphinx', icon: '🦁', pos: { x: 36, y: 42 }, sticker: { name: 'fennec fox', img: art.fennec, fact: L.stickers.fennec } },
-    { id: 'nile', name: 'Sail the Nile', icon: '⛵', pos: { x: 50, y: 56 }, sticker: { name: 'hippo', img: art.hippo, fact: L.stickers.hippo } },
-    { id: 'scribe', name: 'Write Like a Pharaoh', icon: '📜', pos: { x: 67, y: 66 }, sticker: { name: 'ibis', img: art.ibis, fact: L.stickers.ibis } },
-    { id: 'market', name: "Miu's Market", icon: '🍲', pos: { x: 64, y: 22 }, sticker: { name: 'kitty', img: art.miu, fact: L.stickers.cat } },
+    { id: 'pyramid', name: 'Pyramid Builders', icon: '🔺', pos: pin('pyramid'), sticker: { name: 'camel', img: art.jamal, fact: L.stickers.camel } },
+    { id: 'passage', name: 'Secret Passage', icon: '🔥', pos: pin('passage'), sticker: { name: 'scarab', img: art.scarab, fact: L.stickers.scarab } },
+    { id: 'sphinx', name: 'Wake the Sphinx', icon: '🦁', pos: pin('sphinx'), sticker: { name: 'fennec fox', img: art.fennec, fact: L.stickers.fennec } },
+    { id: 'nile', name: 'Sail the Nile', icon: '⛵', pos: pin('nile'), sticker: { name: 'hippo', img: art.hippo, fact: L.stickers.hippo } },
+    { id: 'scribe', name: 'Write Like a Pharaoh', icon: '📜', pos: pin('scribe'), sticker: { name: 'ibis', img: art.ibis, fact: L.stickers.ibis } },
+    { id: 'market', name: "Miu's Market", icon: '🍲', pos: pin('market'), sticker: { name: 'kitty', img: art.miu, fact: L.stickers.cat } },
   ],
   facts: [
     { icon: '☀️', label: 'Weather', say: L.facts.weather },

@@ -13,9 +13,9 @@
   `italy/activities/pizzeria/scenes/`, `china/activities/bamboo/Scene.tsx`.
 - **Draw from the game's own numbers.** A scene drawn from the same layout the game uses (`reef/layout.ts`,
   `trevi/geo.ts`) keeps the anemone under the clownfish and the water where the game thinks it is.
-- **Big drawings that a script writes** (Peru's, Australia's and China's maps, Venice's 34 pictures): change the
-  script (`scripts/peru-map.mjs`, `australia-map.mjs`, `china-map.mjs`, `venice-art.mjs`) and run it again; never edit
-  its output. Real geography comes from Natural Earth through `scripts/lib/map-draw.mjs`.
+- **Big drawings that a script writes** (Peru's, Australia's, China's and Egypt's maps, Venice's 34 pictures): change
+  the script (`scripts/peru-map.mjs`, `australia-map.mjs`, `china-map.mjs`, `egypt-map.mjs`, `venice-art.mjs`) and run
+  it again; never edit its output. Real geography comes from Natural Earth through `scripts/lib/map-draw.mjs`.
 - **Stickers of a puppet friend are stills of the puppet.** Little pictures on buttons and bars are drawn, not emoji.
 - **A level that still has generated pictures:** redraw it by hand when you next change it.
 

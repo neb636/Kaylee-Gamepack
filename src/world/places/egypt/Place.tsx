@@ -15,7 +15,14 @@ import { Passage } from './activities/Passage'
 import { Pyramid } from './activities/Pyramid'
 import { Scribe } from './activities/Scribe'
 import { Sphinx } from './activities/Sphinx'
+import pinMarket from '../../shelf/icons/egypt/market.svg'
+import pinNile from '../../shelf/icons/egypt/nile.svg'
+import pinPassage from '../../shelf/icons/egypt/passage.svg'
+import pinPyramid from '../../shelf/icons/egypt/pyramid.svg'
+import pinScribe from '../../shelf/icons/egypt/scribe.svg'
+import pinSphinx from '../../shelf/icons/egypt/sphinx.svg'
 import { art } from './art'
+import { EgyptMap, MAP_RATIO } from './EgyptMap'
 import { L } from './lines'
 import { Hippo } from './puppets/Hippo'
 import { Jamal } from './puppets/Jamal'
@@ -37,6 +44,9 @@ export interface Guest {
   box: [w: number, h: number]
 }
 const buddy = (img: string, voice: string) => (ref: Ref<PuppetHandle>, height: string) => createElement(Buddy, { ref, img, voice, height })
+
+/** Each pin's round picture until its stamp is hers: the game's own drawing from the shelf. */
+const PIN_IMG: Record<string, string> = { pyramid: pinPyramid, passage: pinPassage, sphinx: pinSphinx, nile: pinNile, scribe: pinScribe, market: pinMarket }
 
 /** Which friend each stamp brings to the light show. */
 export const GUESTS: Record<string, Guest> = {
@@ -84,16 +94,16 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
   }, [intro, allDone, stamps.length])
 
   return (
-    <div style={{ position: 'absolute', inset: 0, background: '#86CDF9', padding: 'var(--top-clear) 12px calc(var(--safe-bottom) + 12px)', display: 'flex' }}>
+    <div style={{ position: 'absolute', inset: 0, background: '#86d0fb', padding: 'var(--top-clear) 12px calc(var(--safe-bottom) + 12px)', display: 'flex' }}>
       <div className="world-split" style={{ flex: 1, minHeight: 0, gap: 'min(14px, 2vh)', alignItems: 'center' }}>
-        <FitBox ratio={1.5}>
-          <div style={{ position: 'absolute', inset: 0, borderRadius: 28, overflow: 'hidden', border: '5px solid #fff', boxShadow: 'var(--shadow)', background: `url(${art.map}) center / cover` }} />
-          {/* The six places: a picture in a gold ring that pulses until its stamp is hers, then the friend it brought. */}
+        <FitBox ratio={MAP_RATIO}>
+          <EgyptMap />
+          {/* The six places: the game's picture in a gold ring that pulses until its stamp is hers, then the friend it brought. */}
           {meta.activities.map((a, i) => {
             const done = stamps.includes(a.id)
             return (
               <MapPin key={a.id} label={a.name} x={a.pos.x} y={a.pos.y} index={i} done={done} onTap={() => openActivity(a.id)}>
-                {done ? <PinPicture src={a.sticker.img} /> : a.icon}
+                {done ? <PinPicture src={a.sticker.img} /> : <PinPicture src={PIN_IMG[a.id]} fill />}
               </MapPin>
             )
           })}
