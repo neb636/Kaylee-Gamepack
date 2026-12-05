@@ -1,0 +1,19 @@
+{
+  "title": "Bangkok map: the city in poster colors",
+  "checkIn": "fix",
+  "kaylee": "The city on the Bangkok map is a patchwork of pink, lavender, peach, butter, mint and sky lots with white streets, so it looks like a real, lived-in city even zoomed all the way out.",
+  "questions": [
+    "Colors: bolder like your posters, softer, or about right?",
+    "The few dark plum lots: keep them or drop them?"
+  ],
+  "reels": [
+    { "name": "bangkok-map-before", "moments": ["bangkok-map-alive", "bangkok-map-spin"] },
+    { "name": "bangkok-map-after", "moments": ["bangkok-map-alive", "bangkok-map-spin"] }
+  ],
+  "links": [{ "label": "Open the Bangkok map", "hash": "#/world/thailand/hub/bangkok" }],
+  "pictures": [
+    { "title": "The whole map (iPad)", "before": "pics/old-ipad.jpg", "after": "pics/new-ipad.jpg", "caption": "Before: one pale peach. After: lots in the app's pastels, each district leaning to two of them" },
+    { "title": "Zoomed in on the east side", "before": "pics/old-ipad-zoom.jpg", "after": "pics/new-ipad-zoom.jpg", "caption": "Lots of one, two or four squares; some with a paler roof or a row of houses printed in" },
+    { "title": "On a phone", "before": "pics/old-phone.jpg", "after": "pics/new-phone.jpg", "caption": "Still reads from far off on the small screen" }
+  ]
+}
