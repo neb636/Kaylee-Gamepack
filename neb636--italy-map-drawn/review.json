@@ -1,0 +1,84 @@
+{
+ "listens": [
+  {
+   "title": "The map's taps",
+   "audio": "sfx/map.mp3",
+   "items": [
+    {
+     "text": "a marmot pops out of the Alps' snow",
+     "at": 0,
+     "end": 1.2
+    },
+    {
+     "text": "a volcano puffs",
+     "at": 1.9,
+     "end": 3.26
+    },
+    {
+     "text": "pigeons flutter up over Venice",
+     "at": 3.96,
+     "end": 5.24
+    },
+    {
+     "text": "the sun glints on the Colosseum",
+     "at": 5.94,
+     "end": 7.02
+    },
+    {
+     "text": "olives drop off a tree",
+     "at": 7.72,
+     "end": 8.8
+    },
+    {
+     "text": "flowers pop up in the grass",
+     "at": 9.5,
+     "end": 10.5
+    },
+    {
+     "text": "a wave rolls in",
+     "at": 11.2,
+     "end": 13.2
+    },
+    {
+     "text": "the boot kicks a ball",
+     "at": 13.9,
+     "end": 14.9
+    }
+   ]
+  }
+ ],
+ "title": "Italy's map, drawn by hand",
+ "checkIn": "fix",
+ "kaylee": "Italy's map is a real, calm map now: snowy purple Alps across the top, soft light-green hills down the boot, Venice, the Colosseum, two volcanoes and olive trees, and no boats, dolphin or fish. Tap any part and something small happens.",
+ "questions": [
+  "The pins now show each game's own picture instead of an emoji. Keep?",
+  "Two pink flamingos stand on Sardinia (they really live there). Keep, or take them out?"
+ ],
+ "reels": [
+  {
+   "name": "italy-map",
+   "moments": [
+    "italy-map-taps"
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "title": "The map",
+   "before": "pics/map-old.jpg",
+   "after": "pics/map-new.jpg",
+   "caption": "The generated picture, and the new one drawn from Italy's real shape. Lighter greens, far fewer trees, nothing at sea"
+  },
+  {
+   "title": "On the iPad",
+   "after": "pics/hub-new.jpg",
+   "caption": "Each pin stands beside its place and covers none of the drawings. Rome's two pins sit either side of the Colosseum"
+  }
+ ],
+ "links": [
+  {
+   "label": "Open Italy's map",
+   "hash": "#/world/italy"
+  }
+ ]
+}
