@@ -1,129 +1,119 @@
 {
-  "title": "China: the Ice Castle (replaces the Bullet Train)",
-  "checkIn": "Play it",
-  "kaylee": "The tiger in snowy Harbin is cold and wants an ice castle: she stacks ice blocks, windows and pointy tops, lights them pink and gold at night, and he slides down the slide she placed.",
-  "questions": [
-    "The tiger's voice: keep it, or softer and younger?",
-    "At night, should a tap pick the colour (as now) or should each block light in a surprise colour?",
-    "She will find the Ice Castle lantern unlit on China's map and has to play it once to light it again. OK?"
-  ],
-  "tableReads": [
-    [
-      "china",
-      "ice"
-    ]
-  ],
-  "reels": [
-    {
-      "name": "ice-castle",
-      "moments": [
-        "ice-stack",
-        "ice-slide",
-        "ice-lights"
-      ]
-    }
-  ],
-  "links": [
-    {
-      "label": "Play it from the start",
-      "hash": "#/world/china/ice"
-    },
-    {
-      "label": "Jump to night: light the ice",
-      "hash": "#/world/china/ice/night"
-    },
-    {
-      "label": "Tune how a block drops (feel lab)",
-      "hash": "#/world/china/ice/build?feel=1"
-    }
-  ],
-  "listens": [
-    {
-      "title": "Building the castle",
-      "audio": "sfx/ice-build.mp3",
-      "items": [
-        {
-          "text": "a winter evening all round her",
-          "at": 0,
-          "end": 6
-        },
-        {
-          "text": "she lifts a block off the sled",
-          "at": 6.7,
-          "end": 7.18
-        },
-        {
-          "text": "a block lands",
-          "at": 7.88,
-          "end": 8.48
-        },
-        {
-          "text": "a tap on the ice",
-          "at": 9.18,
-          "end": 9.86
-        },
-        {
-          "text": "the sled slides in",
-          "at": 10.56,
-          "end": 11.84
-        },
-        {
-          "text": "a block lights up",
-          "at": 12.54,
-          "end": 13.42
-        },
-        {
-          "text": "night falls",
-          "at": 14.12,
-          "end": 16.12
-        },
-        {
-          "text": "the tiger slides down",
-          "at": 16.82,
-          "end": 18.3
-        },
-        {
-          "text": "a firework over the castle",
-          "at": 19,
-          "end": 21
-        }
-      ]
-    },
-    {
-      "title": "Things she can poke",
-      "audio": "sfx/ice-pokes.mp3",
-      "items": [
-        {
-          "text": "snow slides off a pine tree",
-          "at": 0,
-          "end": 0.8
-        },
-        {
-          "text": "the snowman",
-          "at": 1.5,
-          "end": 2.1
-        },
-        {
-          "text": "a paper lantern",
-          "at": 2.8,
-          "end": 3.6
-        },
-        {
-          "text": "the big wheel far away",
-          "at": 4.3,
-          "end": 5.66
-        },
-        {
-          "text": "the frozen river",
-          "at": 6.36,
-          "end": 7.16
-        },
-        {
-          "text": "the train far away",
-          "at": 7.86,
-          "end": 8.94
-        }
-      ]
-    }
+ "title": "China: the Ice Castle (replaces the Bullet Train)",
+ "checkIn": "Play it",
+ "kaylee": "The tiger in snowy Harbin is cold and wants an ice castle: she stacks ice blocks, windows, pointy tops, a door and a star, moves them about until she likes it, and lights them pink and gold at night.",
+ "questions": [
+  "The tiger's voice: keep it, or softer and younger?",
+  "At night, should a tap pick the colour (as now) or should each block light in a surprise colour?",
+  "She will find the Ice Castle lantern unlit on China's map and has to play it once to light it again. OK?"
+ ],
+ "tableReads": [
+  [
+   "china",
+   "ice"
   ]
+ ],
+ "reels": [
+  {
+   "name": "ice-castle",
+   "moments": [
+    "ice-stack",
+    "ice-move",
+    "ice-lights"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "label": "Play it from the start",
+   "hash": "#/world/china/ice"
+  },
+  {
+   "label": "Jump to night: light the ice",
+   "hash": "#/world/china/ice/night"
+  },
+  {
+   "label": "Tune how a block drops (feel lab)",
+   "hash": "#/world/china/ice/build?feel=1"
+  }
+ ],
+ "listens": [
+  {
+   "title": "Building the castle",
+   "audio": "sfx/ice-build.mp3",
+   "items": [
+    {
+     "text": "a winter evening all round her",
+     "at": 0,
+     "end": 6
+    },
+    {
+     "text": "she lifts a block off the sled",
+     "at": 6.7,
+     "end": 7.18
+    },
+    {
+     "text": "a block lands",
+     "at": 7.88,
+     "end": 8.48
+    },
+    {
+     "text": "a tap on the ice",
+     "at": 9.18,
+     "end": 9.86
+    },
+    {
+     "text": "the sled slides in",
+     "at": 10.56,
+     "end": 11.84
+    },
+    {
+     "text": "a block lights up",
+     "at": 12.54,
+     "end": 13.42
+    },
+    {
+     "text": "night falls",
+     "at": 14.12,
+     "end": 16.12
+    },
+    {
+     "text": "a firework over the castle",
+     "at": 16.82,
+     "end": 18.82
+    }
+   ]
+  },
+  {
+   "title": "Things she can poke",
+   "audio": "sfx/ice-pokes.mp3",
+   "items": [
+    {
+     "text": "snow slides off a pine tree",
+     "at": 0,
+     "end": 0.8
+    },
+    {
+     "text": "the snowman",
+     "at": 1.5,
+     "end": 2.1
+    },
+    {
+     "text": "the big wheel far away",
+     "at": 2.8,
+     "end": 4.16
+    },
+    {
+     "text": "the frozen river",
+     "at": 4.86,
+     "end": 5.66
+    },
+    {
+     "text": "the train far away",
+     "at": 6.36,
+     "end": 7.44
+    }
+   ]
+  }
+ ]
 }
