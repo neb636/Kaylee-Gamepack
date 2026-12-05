@@ -9,11 +9,12 @@ export const MAP_H = 1000
 
 /** The six pins, in % of the map: on their real spots, the three in the middle nudged apart so none covers another. */
 export const PINS = {
-  bamboo: [44.5, 61.5],
+  bamboo: [43.7, 60.9],
   wall: [66.0, 38.1],
-  hotpot: [58.1, 64.8],
+  hotpot: [56.3, 64.8],
   ice: [81.3, 23.8],
-  dumplings: [73.9, 62.4],
+  dumplings: [76.6, 55.4],
+  tea: [68.7, 70.5],
 } as const
 
 /** The mainland's outline and Hainan's, in map units. */

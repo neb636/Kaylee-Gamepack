@@ -1,0 +1,17 @@
+[
+ {"id": "bed", "label": "a spring morning on the tea hill", "prompt": "A calm spring morning on a green hillside: soft breeze through leaves, a few small songbirds chirping now and then, a far-off swallow. Peaceful, sunny, gentle. Seamless loop, no music, no voices.", "seconds": 15, "loop": true},
+ {"id": "tug", "label": "a tip is tugged", "prompt": "One tiny soft stretchy creak of a fresh green plant stem being gently pulled. Very short, close, cute, toy-like, no music, no voices.", "seconds": 0.5},
+ {"id": "pluck", "label": "a tip snaps off", "prompt": "One crisp little snap of a fresh tea leaf sprig plucked from a bush, with a tiny leafy rustle. Close, bright, satisfying, toy-like, no music, no voices.", "seconds": 0.5},
+ {"id": "drop", "label": "a tip lands in the basket", "prompt": "A few fresh leaves dropping softly into a woven bamboo basket: a light papery pat with a tiny wicker creak. Close, soft, no music, no voices.", "seconds": 0.6},
+ {"id": "flutter", "label": "a tip flutters to the ground", "prompt": "One small leaf fluttering down through the air and landing softly on grass. Light, airy, gentle, no music, no voices.", "seconds": 0.9},
+ {"id": "rustle", "label": "a bush is shaken", "prompt": "A leafy bush shaken once by hand, a quick full rustle of thick leaves settling. Close, friendly, no music, no voices.", "seconds": 0.9},
+ {"id": "sprout", "label": "a new tip grows", "prompt": "A tiny cute rising pop of a little green sprout popping up, soft and springy with a small sparkle. Toy-like, short, no melody, no voices.", "seconds": 0.5},
+ {"id": "roll", "label": "Po Po rolls in a ball", "prompt": "A small round scaly animal rolling along a dirt path like a ball: a soft quick tumbling rumble with light clicking scales, then a gentle bump to a stop. Cute, cartoon-soft, no music, no voices.", "seconds": 1.8},
+ {"id": "munch", "label": "Bao Bao eats a leaf", "prompt": "A small animal munching one crunchy fresh leaf, three quick cute crunches. Close, funny, no music, no voices.", "seconds": 0.9},
+ {"id": "poof", "label": "mist is wiped away", "prompt": "A soft airy whoosh of a puff of mist being brushed away by a hand, gentle and breathy. Short, no music, no voices.", "seconds": 0.6},
+ {"id": "hoist", "label": "the basket goes on her back", "prompt": "A woven bamboo basket full of leaves swung up onto a back: a quick wicker creak, a leafy shuffle and a soft thump. Close, friendly, no music, no voices.", "seconds": 0.9},
+ {"id": "full", "label": "the basket is full", "prompt": "A happy little flourish for a full basket: a soft leafy shuffle with a warm, gentle rising chime of three notes. Pretty, short, no voices.", "seconds": 1.4},
+ {"id": "page", "label": "the film: a page turns", "prompt": "One page of a big picture book turning, a soft papery sweep. Close, gentle, no music, no voices.", "seconds": 0.8},
+ {"id": "slurp", "label": "the film: a brave sip", "prompt": "One long funny cartoon slurp from a cup, then a tiny gulp. Silly, cute, not gross, no music, no voices.", "seconds": 1.3},
+ {"id": "pop-up", "label": "the film: Po Po pops up", "prompt": "A quick leafy rustle and a springy cartoon pop as a small animal pops up out of a bush. Cute, short, no music, no voices.", "seconds": 0.7}
+]

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>The Tea Hill</title>
+  <defs>
+    <clipPath id="round"><circle cx="60" cy="60" r="60"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9e9ff"/><stop offset="1" stop-color="#fff6cc"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="0.9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="120" height="120" fill="url(#bg)"/>
+    <!-- the morning sun and the far hills in the mist -->
+    <circle cx="88" cy="26" r="26" fill="url(#glow)"/>
+    <circle cx="88" cy="26" r="10" fill="#ffe189"/>
+    <path d="M-4 62Q14 38 34 52Q48 34 70 50Q92 36 124 60V124H-4Z" fill="#c7f3e4"/>
+    <!-- the tea hill: rows of round bushes, one terrace above another -->
+    <path d="M-6 76Q60 40 126 76V126H-6Z" fill="#aee8b7"/>
+    <path d="M-6 70Q60 36 126 70" fill="none" stroke="#73cf86" stroke-width="7" stroke-linecap="round" stroke-dasharray="0.5 9"/>
+    <path d="M-6 88Q60 54 126 88V126H-6Z" fill="#73cf86"/>
+    <path d="M-6 84Q60 50 126 84" fill="none" stroke="#48a96c" stroke-width="9" stroke-linecap="round" stroke-dasharray="0.5 11.5"/>
+    <path d="M-6 104Q60 72 126 104V126H-6Z" fill="#5cbd78"/>
+    <path d="M-6 100Q60 68 126 100" fill="none" stroke="#3e9e78" stroke-width="12" stroke-linecap="round" stroke-dasharray="0.5 15"/>
+    <path d="M-2 96Q60 64 122 96" fill="none" stroke="#69c19a" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.5 15"/>
+    <!-- a cup of green tea in front, with steam -->
+    <ellipse cx="60" cy="114" rx="30" ry="5" fill="#3e9e78" opacity="0.5"/>
+    <path d="M36 82H84Q84 112 60 112Q36 112 36 82Z" fill="#fff"/>
+    <path d="M84 82Q84 112 60 112Q54 112 49 110Q72 106 76 82Z" fill="#e4ddf6"/>
+    <path d="M83 88Q97 86 96 96Q95 104 80 103" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="60" cy="82" rx="24" ry="6" fill="#fff"/>
+    <ellipse cx="60" cy="82.500" rx="20" ry="4.500" fill="#c9ec8a"/>
+    <path d="M52 82Q58 78 66 81Q60 85 52 82Z" fill="#73cf86"/>
+    <path d="M40 93H80" fill="none" stroke="#ff8fb8" stroke-width="4" stroke-linecap="round"/>
+    <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.9"><path d="M52 70Q48 64 53 59Q57 54 53 49"/><path d="M67 70Q63 65 68 60Q72 56 69 51"/></g>
+  </g>
+</svg>

@@ -24,6 +24,7 @@ import pinBamboo from './assets/pin-bamboo.svg'
 import pinDumplings from './assets/pin-dumplings.svg'
 import pinHotpot from './assets/pin-hotpot.svg'
 import pinIce from './assets/pin-ice.svg'
+import pinTea from './assets/pin-tea.svg'
 import pinWall from './assets/pin-wall.svg'
 import sesameBall from './assets/sesame-ball.webp'
 import springRoll from './assets/spring-roll.webp'
@@ -81,6 +82,7 @@ export const art = {
   pinDumplings,
   pinHotpot,
   pinIce,
+  pinTea,
   pinWall,
   sesameBall,
   springRoll,

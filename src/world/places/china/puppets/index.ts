@@ -10,6 +10,7 @@ import { NaiNai, NAINAI_ACTIONS } from './NaiNai'
 import { Tiger, TIGER_ACTIONS } from './Tiger'
 import { LongLong, LONGLONG_ACTIONS } from './LongLong'
 import { HouHou, HOUHOU_ACTIONS } from './HouHou'
+import { PoPo, POPO_ACTIONS } from './PoPo'
 import { DumplingGrid } from './DumplingGrid'
 import { Dumpling, DUMPLING_ACTIONS } from './Dumpling'
 
@@ -25,6 +26,9 @@ export const PUPPETS: PuppetEntry[] = [
   { id: 'houhou', name: 'Hou Hou', render: (ref, height) => createElement(HouHou, { ref, height }), actions: Object.keys(HOUHOU_ACTIONS), lines: [D.sorry] },
   { id: 'baobao', name: 'Bao Bao', render: (ref, height) => createElement(BaoBao, { ref, height }), actions: Object.keys(BAOBAO_ACTIONS), lines: [L.dumplings.baoYum, ...L.dumplings.tickle.baobao] },
   { id: 'baobao-bamboo', name: 'Bao Bao (bamboo)', render: (ref, height) => createElement(BaoBao, { ref, height, bamboo: true }), actions: ['munch', 'sneeze', 'hop'] },
+  { id: 'popo', name: 'Po Po', render: (ref, height) => createElement(PoPo, { ref, height }), actions: Object.keys(POPO_ACTIONS), lines: [L.tea.film.hands, L.tea.first, ...L.tea.roll, L.tea.hat] },
+  { id: 'popo-basket', name: 'Po Po (basket, leaf)', render: (ref, height) => createElement(PoPo, { ref, height, basket: true, leaf: true }), actions: ['pick', 'roll', 'flap'] },
+  { id: 'popo-ball', name: 'Po Po (a ball)', render: (ref, height) => createElement(PoPo, { ref, height, ball: true }), actions: [] },
   { id: 'dumpling', name: 'Dumpling', render: (ref, height) => createElement(Dumpling, { ref, size: height, state: 'cooked', steam: true }), actions: Object.keys(DUMPLING_ACTIONS) },
   { id: 'dumpling-steaming', name: 'Dumpling (steaming)', render: (ref, height) => createElement(Dumpling, { ref, size: height, state: 'steaming', color: 'pink' }), actions: ['wobble', 'hop'] },
   { id: 'dumpling-grid', name: 'Every dumpling', render: (ref, height) => createElement(DumplingGrid, { ref, height }), actions: ['squish'] },

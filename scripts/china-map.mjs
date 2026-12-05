@@ -204,14 +204,16 @@ const PLACES = {
   hotpot: at([106.55, 29.56]), // Chongqing, the home of hotpot
   ice: at([126.6, 45.8]), // Harbin and its ice festival
   dumplings: at([121.47, 31.23]), // Shanghai
+  tea: at([120.15, 30.27]), // Hangzhou and its Dragon Well tea hills
 }
 /**
  * Their pins. A pin is an eighth of the map wide (a seventh on a phone), and Chengdu and Chongqing are close
  * together, so those two are nudged apart until neither covers the other: the pandas up into their mountains, the hotpot
- * down the Yangtze.
+ * down the Yangtze. Hangzhou is next door to Shanghai, so the tea hill sits a little south-west of its real spot, in the green
+ * hills, and Shanghai moves up the coast.
  */
 const nudge = ([x, y], dx, dy) => [x + dx, y + dy]
-const PINS = { ...PLACES, bamboo: nudge(PLACES.bamboo, -64, -24), hotpot: nudge(PLACES.hotpot, 86, -20) }
+const PINS = { ...PLACES, bamboo: nudge(PLACES.bamboo, -76, -30), hotpot: nudge(PLACES.hotpot, 60, -20), dumplings: nudge(PLACES.dumplings, 40, -70), tea: nudge(PLACES.tea, -50, 56) }
 const PIN_R = 92
 const clearOfPins = (p, by = PIN_R) => Object.values(PINS).every((pin) => dist(pin, p) > by)
 

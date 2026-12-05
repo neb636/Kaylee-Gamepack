@@ -6,7 +6,8 @@ import { PINS } from './mapLand'
 /** A pin's spot on the map, in % of the picture (mapLand.ts, written with the map). */
 const pin = (id: keyof typeof PINS) => ({ x: PINS[id][0], y: PINS[id][1] })
 
-// China: six pins on the hand-drawn map (their spots come from mapLand.ts), any order, then the Dragon Parade.
+// China: five pins on the hand-drawn map (their spots come from mapLand.ts), any order, then the Dragon Parade. The
+// Tea Hill is the sixth: it is being built, so only its own links open it (`inTheWorks`).
 const meta: PlaceMeta = {
   id: 'china',
   name: 'China',
@@ -21,6 +22,10 @@ const meta: PlaceMeta = {
     { id: 'hotpot', name: 'Hotpot Night', icon: '🍲', pos: pin('hotpot'), sticker: { name: 'Red panda', img: art.hong, fact: L.stickers.hotpot } },
     { id: 'ice', name: 'The Ice Castle', icon: '❄️', pos: pin('ice'), sticker: { name: 'Amur tiger', img: art.tiger, fact: L.stickers.ice } },
     { id: 'dumplings', name: 'Dumpling House', icon: '🥟', pos: pin('dumplings'), sticker: { name: 'Pekingese puppy', img: art.doudou, fact: L.stickers.dumplings } },
+  ],
+  inTheWorks: [
+    // The sticker is the pin's picture until Po Po's sticker is made from her puppet (before Ship).
+    { id: 'tea', name: 'The Tea Hill', icon: '🍵', pos: pin('tea'), sticker: { name: 'Pangolin', img: art.pinTea, fact: L.stickers.tea } },
   ],
   facts: [
     { icon: '💬', label: 'Nǐ hǎo!', say: L.facts.hello },

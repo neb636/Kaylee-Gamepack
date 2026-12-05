@@ -104,8 +104,8 @@ const MS_PER_CHAR = 62
 const MS_EXTRA = 500
 /** If a line's audio stalls, the beat goes on anyway this long after it should have ended. */
 const STALL_S = 3
-/** Seconds into a page-turning beat when the screen is fully covered (FilmOverlay's cover takes this long). */
-export const TURN_S = 0.5
+import { TURN_S } from './filmTurn'
+export { TURN_S }
 
 const EASE = {
   inOut: (k: number) => k * k * (3 - 2 * k),
