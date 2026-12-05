@@ -250,8 +250,8 @@ export const L = {
     tall: tiger('So tall! Taller than me!'),
     // The tiger, when the second sled slides in with windows and pointy tops.
     tops: tiger('Ooh, pointy tops!'),
-    // The tiger, when the third sled brings the castle's door and a star for the top.
-    door: tiger('A door! And a star!'),
+    // The tiger, when the third sled brings more blocks and a star for the top.
+    door: tiger('A star for the top!'),
     // Sparkle, when the sun has gone down.
     night: onDevice('Now tap the ice to light it up!', 'Now click the ice to light it up!'),
     // The tiger, at the first light.

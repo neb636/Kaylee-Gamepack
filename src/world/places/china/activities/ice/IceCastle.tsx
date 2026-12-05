@@ -1,5 +1,5 @@
 // ❄️ The Ice Castle (Harbin): the Amur tiger is cold and wants an ice castle for the festival. She stacks ice blocks
-// off a sled into towers (three sleds: blocks, then windows and pointy tops, then a door and a star), night falls and she lights
+// off a sled into towers (three sleds: blocks and the door, then windows and pointy tops, then more blocks and a star), night falls and she lights
 // the ice from inside, a colour a tap. The payoff: the whole castle glows, fireworks go up and the far city lights up
 // too. It took the Bullet Train's place (2026-12).
 import { useEffect, useState } from 'react'

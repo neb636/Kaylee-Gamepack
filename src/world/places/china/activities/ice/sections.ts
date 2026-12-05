@@ -5,9 +5,9 @@ import { defineSections } from '../../../../kit/sections'
 export default defineSections('china', 'ice', {
   sections: [
     { id: 'story', name: 'The tiger is cold (story)' },
-    { id: 'build', name: 'First sled: stack the ice blocks', links: [{ label: 'First sled: stack the ice blocks', also: [{ label: 'feel lab', flags: { feel: '1' } }] }] },
+    { id: 'build', name: 'First sled: the ice blocks and the door', links: [{ label: 'First sled: the ice blocks and the door', also: [{ label: 'feel lab', flags: { feel: '1' } }] }] },
     { id: 'tops', name: 'Second sled: windows and pointy tops' },
-    { id: 'door', name: 'Third sled: the door and the star' },
+    { id: 'door', name: 'Third sled: the star' },
     { id: 'night', name: 'Night: light the ice' },
     { id: 'party', name: 'Payoff: the festival' },
   ],

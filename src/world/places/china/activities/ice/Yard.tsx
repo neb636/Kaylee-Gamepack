@@ -1,7 +1,7 @@
 // The castle yard: the tiger, the sled of ice and everything she builds, kept in one place so the castle carries from
 // the first block to the festival. The verb is stacking: she drags a piece off the sled and lets go, and it drops onto
 // the tower under it. Whatever is on top of a tower can be picked up again and moved. Three sleds make it richer (plain
-// blocks; windows and pointy tops; a door and a star), then night falls and a tap on any piece lights it, a new colour
+// blocks and the door; windows and pointy tops; more blocks and a star), then night falls and a tap on any piece lights it, a new colour
 // each tap. Nothing is wrong: a block on a full tower hops to the next one, a block under a pointy top lifts the top,
 // a block on the tiger is a hat.
 import { AnimatePresence, motion, useAnimationControls } from 'motion/react'
@@ -48,17 +48,17 @@ type Point = { x: number; y: number }
 
 /** What each sled brings. */
 const LOADS: Kind[][] = [
-  ['cube', 'cube', 'cube', 'cube', 'cube', 'cube'],
+  ['gate', 'cube', 'cube', 'cube', 'cube', 'cube'],
   ['window', 'spire', 'window', 'cube', 'spire', 'window'],
-  ['gate', 'cube', 'spire', 'cube', 'spire', 'star'],
+  ['cube', 'cube', 'spire', 'cube', 'spire', 'star'],
 ]
 const LOAD_OF: Record<Phase, number> = { build: 0, tops: 1, door: 2, night: 3, party: 3 }
 const LABEL: Record<Kind, string> = { cube: 'ice block', window: 'window block', gate: 'door block', spire: 'pointy top', star: 'star top' }
 /** A castle already built up to each sled, for deep links: [piece, the tower it was dropped on]. */
 const BUILT: [Kind, number][][] = [
-  [['cube', 0], ['cube', 1], ['cube', 1], ['cube', 2], ['cube', 3], ['cube', 4]],
+  [['cube', 0], ['cube', 1], ['cube', 1], ['gate', 2], ['cube', 3], ['cube', 4]],
   [['window', 1], ['window', 2], ['window', 3], ['cube', 2], ['spire', 1], ['spire', 3]],
-  [['gate', 5], ['cube', 0], ['cube', 4], ['spire', 0], ['spire', 4], ['star', 2]],
+  [['cube', 5], ['cube', 0], ['cube', 4], ['spire', 0], ['spire', 4], ['star', 2]],
 ]
 /** Each colour's note, and each row's: a five-note scale, so any castle sounds nice. */
 const NOTE = [1, 1.122, 1.26, 1.498, 1.682, 2]
