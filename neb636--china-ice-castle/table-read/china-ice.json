@@ -6,8 +6,8 @@
   "intro": "❄️ The Ice Castle (activities/ice): Harbin, where people build a whole city of ice every winter.",
   "page": "china-ice.html",
   "audio": "china-ice.mp3",
-  "lines": 22,
-  "seconds": 51,
+  "lines": 21,
+  "seconds": 49,
   "missing": 0,
   "names": 0,
   "flags": [],
@@ -155,18 +155,18 @@
     {
       "path": [
         "ice",
-        "slide"
+        "door"
       ],
-      "text": "A slide! I love slides!",
+      "text": "A door! And a star!",
       "voice": "tiger",
-      "key": "ice.slide",
+      "key": "ice.door",
       "part": "ice",
-      "when": "The tiger, when the third sled brings the slide.",
-      "ms": 2808,
+      "when": "The tiger, when the third sled brings the castle's door and a star for the top.",
+      "ms": 2232,
       "flags": [],
       "span": [
         25.2,
-        27.95
+        27.36
       ]
     },
     {
@@ -183,8 +183,8 @@
       "ms": 2640,
       "flags": [],
       "span": [
-        29.57,
-        32.15
+        28.98,
+        31.56
       ]
     },
     {
@@ -201,8 +201,8 @@
       "ms": 2760,
       "flags": [],
       "span": [
-        32.5,
-        35.19
+        31.91,
+        34.6
       ]
     },
     {
@@ -218,8 +218,8 @@
       "ms": 1680,
       "flags": [],
       "span": [
-        36.81,
-        38.43
+        36.22,
+        37.84
       ]
     },
     {
@@ -236,8 +236,8 @@
       "ms": 2880,
       "flags": [],
       "span": [
-        40.05,
-        42.86
+        39.46,
+        42.27
       ]
     },
     {
@@ -254,8 +254,8 @@
       "ms": 2712,
       "flags": [],
       "span": [
-        43.21,
-        45.86
+        42.62,
+        45.27
       ]
     },
     {
@@ -267,29 +267,12 @@
       "voice": "tiger",
       "key": "ice.wow",
       "part": "ice",
-      "when": "The festival: every light comes on and the tiger slides down.",
+      "when": "The festival: every light comes on and fireworks go up.",
       "ms": 2496,
       "flags": [],
       "span": [
-        47.48,
-        49.91
-      ]
-    },
-    {
-      "path": [
-        "ice",
-        "whee"
-      ],
-      "text": "Wheee!",
-      "voice": "tiger",
-      "key": "ice.whee",
-      "part": "ice",
-      "when": "",
-      "ms": 888,
-      "flags": [],
-      "span": [
-        50.26,
-        51.09
+        46.89,
+        49.32
       ]
     },
     {
@@ -305,8 +288,8 @@
       "ms": 2184,
       "flags": [],
       "span": [
-        51.44,
-        53.57
+        49.67,
+        51.8
       ]
     },
     {
@@ -322,8 +305,8 @@
       "ms": 2791,
       "flags": [],
       "span": [
-        53.92,
-        56.71
+        52.15,
+        54.94
       ]
     },
     {
@@ -340,8 +323,8 @@
       "ms": 1474,
       "flags": [],
       "span": [
-        58.33,
-        59.8
+        56.56,
+        58.03
       ]
     },
     {
@@ -358,8 +341,8 @@
       "ms": 1752,
       "flags": [],
       "span": [
-        60.15,
-        61.84
+        58.38,
+        60.07
       ]
     },
     {
@@ -375,8 +358,8 @@
       "ms": 1944,
       "flags": [],
       "span": [
-        63.46,
-        65.34
+        61.69,
+        63.57
       ]
     },
     {
@@ -392,8 +375,8 @@
       "ms": 2712,
       "flags": [],
       "span": [
-        65.69,
-        68.34
+        63.92,
+        66.57
       ]
     }
   ]

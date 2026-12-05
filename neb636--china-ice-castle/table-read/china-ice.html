@@ -27,8 +27,8 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 <header>
 <h1>Table read: China › Ice</h1>
 <p class="intro">❄️ The Ice Castle (activities/ice): Harbin, where people build a whole city of ice every winter.</p>
-<p class="sum">22 lines · 0.8 min of talk · her name 0× · 0 flagged</p>
-<ul class="cast"><li style="--h:330"><b>Tiger</b> 14 lines <small>onyx voice</small></li><li style="--h:265"><b>Sparkle</b> 8 lines <small>coral voice</small></li></ul>
+<p class="sum">21 lines · 0.8 min of talk · her name 0× · 0 flagged</p>
+<ul class="cast"><li style="--h:330"><b>Tiger</b> 13 lines <small>onyx voice</small></li><li style="--h:265"><b>Sparkle</b> 8 lines <small>coral voice</small></li></ul>
 </header>
 <div class="player"><audio controls preload="metadata" src="china-ice.mp3"></audio></div>
 <main>
@@ -82,9 +82,9 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 </button>
 <button class="line" data-i="8" style="--h:330">
   <span class="who">Tiger</span>
-  <span class="text">A slide! I love slides!</span>
-  <span class="when">The tiger, when the third sled brings the slide.</span>
-  <span class="meta">2.8 s</span>
+  <span class="text">A door! And a star!</span>
+  <span class="when">The tiger, when the third sled brings the castle's door and a star for the top.</span>
+  <span class="meta">2.2 s</span>
 </button>
 <h2>ice › night</h2><button class="line" data-i="9" style="--h:265">
   <span class="who">Sparkle</span>
@@ -119,46 +119,40 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 <h2>ice</h2><button class="line" data-i="14" style="--h:330">
   <span class="who">Tiger</span>
   <span class="text">My ice castle! Wow!</span>
-  <span class="when">The festival: every light comes on and the tiger slides down.</span>
+  <span class="when">The festival: every light comes on and fireworks go up.</span>
   <span class="meta">2.5 s</span>
 </button>
 <button class="line" data-i="15" style="--h:330">
-  <span class="who">Tiger</span>
-  <span class="text">Wheee!</span>
-  
-  <span class="meta">0.9 s</span>
-</button>
-<button class="line" data-i="16" style="--h:330">
   <span class="who">Tiger</span>
   <span class="text">Warm and bright! Shyeh shyeh!</span>
   
   <span class="meta">2.2 s</span>
 </button>
-<button class="line" data-i="17" style="--h:265">
+<button class="line" data-i="16" style="--h:265">
   <span class="who">Sparkle</span>
   <span class="text">Harbin has a city made of ice!</span>
   <span class="when">Sparkle, when she pokes the ice city far away (an extra: never required listening).</span>
   <span class="meta">2.8 s</span>
 </button>
-<h2>ice › tap Tiger</h2><button class="line" data-i="18" style="--h:330">
+<h2>ice › tap Tiger</h2><button class="line" data-i="17" style="--h:330">
   <span class="who">Tiger</span>
   <span class="text">Rrr, hello!</span>
   <span class="when">The tiger, poked.</span>
   <span class="meta">1.5 s</span>
 </button>
-<button class="line" data-i="19" style="--h:330">
+<button class="line" data-i="18" style="--h:330">
   <span class="who">Tiger</span>
   <span class="text">Brrr! Hee hee!</span>
   
   <span class="meta">1.8 s</span>
 </button>
-<h2>ice</h2><button class="line" data-i="20" style="--h:265">
+<h2>ice</h2><button class="line" data-i="19" style="--h:265">
   <span class="who">Sparkle</span>
   <span class="text">Put the ice on the castle!</span>
   <span class="when">Sparkle, if she hasn't moved a block for a while (at most twice).</span>
   <span class="meta">1.9 s</span>
 </button>
-<button class="line" data-i="21" style="--h:265">
+<button class="line" data-i="20" style="--h:265">
   <span class="who">Sparkle</span>
   <span class="text">China has super fast trains!</span>
   <span class="when">Sparkle, when she pokes the little train far away.</span>
@@ -166,7 +160,7 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 </button>
 </main>
 <script>
-const spans=[[0,2.61],[2.96,4.7],[6.32,9.16],[9.51,12.05],[13.67,16.29],[16.64,18.49],[20.11,22.63],[22.98,24.85],[25.2,27.95],[29.57,32.15],[32.5,35.19],[36.81,38.43],[40.05,42.86],[43.21,45.86],[47.48,49.91],[50.26,51.09],[51.44,53.57],[53.92,56.71],[58.33,59.8],[60.15,61.84],[63.46,65.34],[65.69,68.34]];const a=document.querySelector('audio');let stop=null,cur=null
+const spans=[[0,2.61],[2.96,4.7],[6.32,9.16],[9.51,12.05],[13.67,16.29],[16.64,18.49],[20.11,22.63],[22.98,24.85],[25.2,27.36],[28.98,31.56],[31.91,34.6],[36.22,37.84],[39.46,42.27],[42.62,45.27],[46.89,49.32],[49.67,51.8],[52.15,54.94],[56.56,58.03],[58.38,60.07],[61.69,63.57],[63.92,66.57]];const a=document.querySelector('audio');let stop=null,cur=null
 const mark=(el)=>{cur?.classList.remove('playing');cur=el;el?.classList.add('playing')}
 document.querySelectorAll('.line').forEach(el=>el.addEventListener('click',()=>{const s=spans[+el.dataset.i];if(!a||!s)return;a.currentTime=s[0];stop=s[1];mark(el);a.play()}))
 a?.addEventListener('timeupdate',()=>{if(stop!==null&&a.currentTime>=stop){a.pause();stop=null}
