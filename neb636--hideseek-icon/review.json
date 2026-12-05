@@ -1,0 +1,11 @@
+{
+  "title": "Hide and seek: a new shelf icon",
+  "checkIn": "fix",
+  "kaylee": "The Hide and seek card on the Koh Samet shelf now shows her lilac unicorn peeking out from behind a leafy beach bush, with Peekaboo the green firefly glowing above.",
+  "questions": [],
+  "pictures": [
+    { "title": "The icon", "before": "pics/hideseek-old.png", "after": "pics/hideseek-new.png", "caption": "The bare driftwood tree and the floating white head are gone" },
+    { "title": "On the shelf", "after": "pics/samet-row.png", "caption": "Peekaboo sits clear of the stamp badge in the corner" }
+  ],
+  "links": [{ "label": "The shelf", "hash": "#/world?view=list" }, { "label": "Play hide and seek", "hash": "#/world/thailand/samet-trip/hideseek" }]
+}
