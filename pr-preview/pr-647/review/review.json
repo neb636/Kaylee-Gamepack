@@ -1,10 +1,9 @@
 {
-  "title": "Bangkok map: the city in poster colors",
+  "title": "Bangkok map: the city in poster colors, toned down",
   "checkIn": "fix",
-  "kaylee": "The city on the Bangkok map is a patchwork of pink, lavender, peach, butter, mint and sky lots with white streets, so it looks like a real, lived-in city even zoomed all the way out.",
+  "kaylee": "The city on the Bangkok map is a soft patchwork of pastel blocks with white streets. It now reads as a real city without competing with the towers and toys standing on it.",
   "questions": [
-    "Colors: bolder like your posters, softer, or about right?",
-    "The few dark plum lots: keep them or drop them?"
+    "Right amount of color now, a touch more (option A), or even quieter (option B)?"
   ],
   "reels": [
     { "name": "bangkok-map-before", "moments": ["bangkok-map-alive", "bangkok-map-spin"] },
@@ -12,8 +11,10 @@
   ],
   "links": [{ "label": "Open the Bangkok map", "hash": "#/world/thailand/hub/bangkok" }],
   "pictures": [
-    { "title": "The whole map (iPad)", "before": "pics/old-ipad.jpg", "after": "pics/new-ipad.jpg", "caption": "Before: one pale peach. After: lots in the app's pastels, each district leaning to two of them" },
-    { "title": "Zoomed in on the east side", "before": "pics/old-ipad-zoom.jpg", "after": "pics/new-ipad-zoom.jpg", "caption": "Lots of one, two or four squares; some with a paler roof or a row of houses printed in" },
-    { "title": "On a phone", "before": "pics/old-phone.jpg", "after": "pics/new-phone.jpg", "caption": "Still reads from far off on the small screen" }
+    { "title": "The whole map (iPad)", "before": "pics/first-ipad.jpg", "after": "pics/now-ipad.jpg", "caption": "Before: the first try you saw. After: every color faded halfway to cream, more cream blocks, no dark plum ones" },
+    { "title": "Zoomed in on the east side", "before": "pics/first-ipad-zoom.jpg", "after": "pics/now-ipad-zoom.jpg", "caption": "The blocks still show when she zooms in, but the towers stand out first" },
+    { "title": "On a phone", "before": "pics/first-phone.jpg", "after": "pics/now-phone.jpg", "caption": "Same change on the small screen" },
+    { "title": "Option A: a touch more color", "after": "pics/option-0.35.jpg", "caption": "Faded about a third of the way instead of halfway" },
+    { "title": "Option B: even quieter", "after": "pics/option-0.65.jpg", "caption": "Faded two thirds of the way: closer to the old pale map, with the blocks just showing" }
   ]
 }
