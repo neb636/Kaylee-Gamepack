@@ -12,7 +12,7 @@ import { Ambient } from './Ambient'
 import { BambooBundle, LeafPile, PILE_ASPECT, UpArrow } from './props'
 import { BambooScene } from './Scene'
 import { bsfx } from './sfx'
-import { Stalk, stalkPoint, type StalkHandle } from './Stalk'
+import { Stalk, StalkBody, stalkPoint, stalkWidth, type StalkHandle } from './Stalk'
 
 const B = L.bamboo
 const TOTAL = 6
@@ -40,6 +40,7 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
   const { width: fw, height: fh } = useElementSize(field)
   const bao = useRef<PuppetHandle>(null)
   const baoBox = useRef<HTMLDivElement>(null)
+  const pole = useRef<SVGGElement>(null)
   const stalks = useRef<(StalkHandle | null)[]>([])
   const busy = useRef(false)
   const idleAt = useRef(Date.now())
@@ -50,6 +51,9 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
   const [bundle, setBundle] = useState(false)
   const [bend, setBend] = useState(0)
   const [pile, setPile] = useState(false)
+  // She climbs behind the bamboo: she leans out to peek round it first, then a copy of it fades in, in front of her.
+  const [peeking, setPeeking] = useState(false)
+  const [hugging, setHugging] = useState(false)
   const [guide, setGuide] = useState<number | null>(null) // round 3 hint: a line across at this many segments
   const [dimmed, setDimmed] = useState<number[]>([])
   const [answer, setAnswer] = useState<number | null>(null)
@@ -78,6 +82,18 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
   const pileW = Math.min(seg * 3.6, fw * 0.3)
   const pileH = pileW / PILE_ASPECT
   const baoCenter = 0.35 * baoH // her body center above the bottom of her box
+
+  // The bamboo she hugs, in her own viewBox (400x480), matching the real stalk on screen: she sits `along` px up it (her
+  // body center, 312 units down her box, is 4 px below that point), turned with it as it bends.
+  const poleAlong = useRef(0)
+  const poleT = (along: number, b: number) => {
+    const p = stalkPoint(seg, b, along)
+    return `translate(200 312) rotate(${-p.angle}) scale(${480 / baoH}) translate(${-p.x} ${p.y - 4})`
+  }
+  const poleAt = (along: number) => {
+    poleAlong.current = along
+    pole.current?.setAttribute('transform', poleT(along, 0))
+  }
 
   function n(h: number[]) {
     return h.length
@@ -285,16 +301,24 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
     await tween(0, 1, 0.9, (v) => setBaoPos(toX * v, -Math.abs(Math.sin(v * Math.PI * 2)) * 18))
     if (!alive()) return
     await wait(700)
-    // climb
+    // climb: up the back of the bamboo, paws around the front, peeking round its side
     const L5 = 5 * seg
     const c0 = baoCenter
-    const c1 = L5 - 6
+    const c1 = L5 - baoH * 0.45
+    poleAt(c0)
+    setPeeking(true)
+    await wait(150)
+    if (!alive()) return
+    setHugging(true)
     void say(B.up, { interrupt: false })
     let climbing = true
     void (async () => {
       while (climbing && alive()) await bao.current?.play('climb')
     })()
-    await tween(c0, c1, 3.4, (c) => setBaoPos(toX, baoCenter - c), 'easeInOut')
+    await tween(c0, c1, 3.4, (c) => {
+      setBaoPos(toX, baoCenter - c)
+      poleAt(c)
+    }, 'easeInOut')
     climbing = false
     if (!alive()) return
     // the bamboo bends under her
@@ -315,11 +339,16 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
     const landX = x2 - baoW / 2 - baoX
     const landY = -pileH * 0.45
     sounds.whoosh()
+    // She springs off from behind the bamboo: she stays behind the real stalk until she's clear of it.
+    if (baoBox.current) baoBox.current.style.zIndex = '2'
+    setHugging(false)
+    setPeeking(false)
     void bao.current?.play('roll')
     void tween(BEND, 0, 0.7, setBend, 'easeOut')
     await wait(200)
     await tween(0, 1, 0.9, (v) => {
       setBaoPos(startX + (landX - startX) * v, startY + (landY - startY) * v - Math.sin(v * Math.PI) * seg * 1.3, tip.angle * (1 - v))
+      if (v > 0.45 && baoBox.current) baoBox.current.style.zIndex = '6'
     }, 'linear')
     if (!alive()) return
     bsfx.flump()
@@ -413,7 +442,23 @@ export function Forest({ start, onSection, onDone, setProgress }: ActivityProps 
               )}
             </AnimatePresence>
             <div ref={baoBox} style={{ position: 'absolute', left: baoX, top: ground - baoH + 4, width: baoW, height: baoH, zIndex: 6, transformOrigin: '50% 65%', pointerEvents: 'auto', willChange: 'transform' }}>
-              <BaoBao ref={bao} height="100%" bamboo={bamboo} onTap={tapBao} />
+              <BaoBao
+                ref={bao}
+                height="100%"
+                bamboo={bamboo}
+                onTap={tapBao}
+                peek={peeking ? -125 : 0}
+                hugHalf={(stalkWidth(colW, seg) / 2) * (480 / baoH)}
+                front={
+                  hugging && (
+                    <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+                      <g ref={pole} transform={poleT(poleAlong.current, bend)}>
+                        <StalkBody segs={5} seg={seg} w={stalkWidth(colW, seg)} bend={bend} />
+                      </g>
+                    </motion.g>
+                  )
+                }
+              />
             </div>
             {puffs.map((p) => (
               <LeafPuff key={p.id} x={p.x} y={p.y} size={seg} />

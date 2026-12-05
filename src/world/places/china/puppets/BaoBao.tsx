@@ -6,6 +6,11 @@
 //   <BaoBao ref={bao} height="40vh" />                    await bao.current?.play('munch')
 //   <BaoBao ref={bao} bamboo />                           she hugs a piece of bamboo (it lifts to her mouth on 'munch')
 //   <BaoBao ref={bao} hold={<g>...</g>} />               anything else she hugs (viewBox 400x480 units; drawn over her belly, under her paws)
+//   <BaoBao ref={bao} front={<g>...</g>} peek={-120} hugHalf={60} />
+//                                                         something she hugs from behind, like a bamboo pole (viewBox units; drawn over
+//                                                         all of her but her paws, which curl round its edges), with her head leaning out
+//                                                         120 units to the left to peek around it (eases in and out); hugHalf = half the
+//                                                         pole's width, so her paws find its edges
 //   <BaoBao ref={bao} rollBy={260} />                    'roll' tumbles her 260 viewBox units to the right (negative = left) and she
 //                                                         stays there; set rollBy back to 0 (and move her wrapper) to reset. 0 = roll in place.
 import { forwardRef, useId, useState, type CSSProperties, type ReactNode } from 'react'
@@ -17,7 +22,7 @@ export const BAOBAO_ACTIONS: Record<string, number> = { wave: 1.4, cheer: 1.2, h
 type Part =
   | 'root' | 'shadow' | 'head' | 'earL' | 'earR' | 'bow' | 'face' | 'legL' | 'legR' | 'armL' | 'armR' | 'padsL' | 'padsR'
   | 'eyeL' | 'eyeR' | 'openL' | 'openR' | 'happyL' | 'happyR' | 'irisL' | 'irisR' | 'nose' | 'mouth' | 'tongue' | 'clip' | 'mouthG' | 'smile'
-  | 'blushL' | 'blushR' | 'bamboo' | 'puff'
+  | 'blushL' | 'blushR' | 'bamboo' | 'puff' | 'front' | 'capL' | 'capR'
 
 const BLUSH = '#F9B0B4'
 const DARK = '#45261A'
@@ -42,6 +47,8 @@ const GREEN_DARK = '#6DBB73'
 // Widest at the shoulder, so a raised arm grows out of her body instead of floating beside it.
 const ARM = 'M-26 4 C-26 -24 26 -24 26 4 C26 26 24 44 24 64 C24 100 -24 100 -24 64 C-24 44 -26 26 -26 4Z'
 // Her dark shoulders: broad enough that both shoulder pivots sit inside them in every pose.
+// The end of her arm, curled over the front of something she hugs from behind (in the arm's own units: the tip is at y≈92).
+const PAW_CAP = 'M-24 64 C-25 48 -12 42 0 42 C12 42 25 48 24 64 C24 100 -24 100 -24 64Z'
 const SHOULDERS = 'M200 284 C256 284 304 292 314 326 C322 366 290 402 200 402 C110 402 78 366 86 326 C96 292 144 284 200 284Z'
 const LEG = 'M0 -56 C30 -56 52 -30 52 2 C52 36 28 58 0 58 C-28 58 -52 36 -52 2 C-52 -30 -30 -56 0 -56Z'
 const EAR = 'M0 -68 C26 -68 46 -50 46 -28 C46 -6 26 8 0 8 C-26 8 -46 -6 -46 -28 C-46 -50 -26 -68 0 -68Z'
@@ -64,12 +71,16 @@ export interface BaoBaoWear {
 }
 
 /** Bao Bao the baby panda. Actions: wave, cheer, hop, nod, shake, wiggle, munch, sneeze, roll, climb. Voice: baobao. */
-export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSProperties; flip?: boolean; onTap?: () => void; bamboo?: boolean; hold?: ReactNode; rollBy?: number; wear?: BaoBaoWear }>(function BaoBao({ height, style, flip, onTap, bamboo, hold, rollBy = 0, wear }, ref) {
-  const [m] = useState(() => ({ earL: spring(150, 9), earR: spring(150, 9), bow: spring(120, 7), prevY: 0, rolled: false, lastAction: null as string | null, rollFrom: 0 }))
+export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSProperties; flip?: boolean; onTap?: () => void; bamboo?: boolean; hold?: ReactNode; front?: ReactNode; peek?: number; hugHalf?: number; rollBy?: number; wear?: BaoBaoWear }>(function BaoBao({ height, style, flip, onTap, bamboo, hold, front, peek = 0, hugHalf = 60, rollBy = 0, wear }, ref) {
+  const [m] = useState(() => ({ earL: spring(150, 9), earR: spring(150, 9), bow: spring(120, 7), prevY: 0, peek: 0, rolled: false, lastAction: null as string | null, rollFrom: 0 }))
   const ink = useInk<Part>()
   const clipId = useId().replace(/:/g, '')
   const rollRef = useState(() => ({ by: 0 }))[0]
   rollRef.by = rollBy
+  const peekRef = useState(() => ({ to: 0, half: 60, front: false }))[0]
+  peekRef.to = peek
+  peekRef.half = hugHalf
+  peekRef.front = !!front
   const { svg, part } = usePuppet<Part>(ref, {
     voice: 'baobao',
     actions: BAOBAO_ACTIONS,
@@ -250,6 +261,52 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
         earPerk = pull * 4
       }
 
+      // Peeking round something she hugs from behind: her head leans out sideways and tilts, her body slides partway out
+      // (so a shoulder, an arm and a leg show beside the pole), and her arms reach round behind it so her paws curl over
+      // its edges: the paw on the side she peeks hugs low, the other grips high, swapping a little with each pull.
+      m.peek += (peekRef.to - m.peek) * Math.min(1, f.dt * 6)
+      const pk = m.peek
+      const hug = Math.min(1, Math.abs(pk) / 100)
+      let reachL = 1
+      let reachR = 1
+      let offL = 0
+      let offR = 0
+      if (hug > 0) {
+        const pull = a === 'climb' ? Math.sin(q * Math.PI * 4) : Math.sin(t * 1.6) * 0.3
+        const side = pk < 0 ? 1 : -1
+        tx += pk * 0.4
+        lean += -side * 4 * hug
+        const hw = peekRef.half
+        // Where the pole's edge (`e` from its middle, on screen) is at height y in her body's own units, through her lift,
+        // sway and squash (the root transform; the pole itself stays still on screen).
+        const lr = (lean * Math.PI) / 180
+        const edgeX = (e: number, y: number) => 200 + (e - tx + sy * (y - 468) * Math.sin(lr)) / (sx * Math.cos(lr))
+        const lowY = 372 + pull * 10
+        const highY = 244 - pull * 14
+        // Each paw (its tip ~68 units down the arm) lands just over the pole's edge; the arm stretches a little to get there.
+        const aim = (sx0: number, tx0: number, ty: number, mirror: boolean) => {
+          const dx = tx0 - sx0
+          const dy = ty - 316
+          return { a: (Math.atan2(mirror ? dx : -dx, dy) * 180) / Math.PI, reach: Math.min(1.35, Math.max(0.85, Math.hypot(dx, dy) / 68)) }
+        }
+        // The far arm (on the side away from her peek) would start behind the pole: its shoulder moves out just past the
+        // pole's edge, so the arm shows coming round from behind before its paw curls over the front.
+        const farL = side < 0 ? edgeX(-hw - 16, 316) - 108 : 0
+        const farR = side > 0 ? edgeX(hw + 16, 316) - 292 : 0
+        offL = lerp(0, farL, hug)
+        offR = lerp(0, farR, hug)
+        const yL = side > 0 ? lowY : highY
+        const yR = side > 0 ? highY : lowY
+        const L = aim(108 + farL, edgeX(-hw + 12, yL), yL, false)
+        const R = aim(292 + farR, edgeX(hw - 12, yR), yR, true)
+        armL = lerp(armL, L.a, hug)
+        armR = lerp(armR, R.a, hug)
+        reachL = lerp(1, L.reach, hug)
+        reachR = lerp(1, R.reach, hug)
+        shL = lerp(shL, 0, hug)
+        shR = lerp(shR, 0, hug)
+      }
+
       // Springs: ears and bow lag behind whatever the body just did, then flop back.
       const dt = Math.max(f.dt, 1 / 120)
       const y = -lift + headY * 0.6
@@ -268,16 +325,25 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
       }
 
       setT(p.root, `translate(${tx} ${-lift}) translate(200 330) rotate(${rot}) scale(${bodyS}) translate(-200 -330) translate(200 468) rotate(${lean}) scale(${sx} ${sy}) translate(-200 -468)`)
+      // What she hugs from behind stays put on screen: undo her body's sway, lift and squash for it.
+      setT(p.front, `translate(200 468) scale(${1 / sx} ${1 / sy}) rotate(${-lean}) translate(-200 -468) translate(200 330) scale(${1 / bodyS}) rotate(${-rot}) translate(-200 -330) translate(${-tx} ${lift})`)
       setT(p.shadow, `translate(${200 + tx} 472) scale(${1 - Math.min(0.5, lift / 160)})`)
-      setT(p.head, `translate(0 ${headY}) rotate(${head} 200 290)`)
+      setT(p.head, `translate(${pk * 0.6} ${headY + Math.abs(pk) * 0.12}) rotate(${head + pk * 0.12} 200 290)`)
       setT(p.earL, `translate(94 126) rotate(${eL})`)
       setT(p.earR, `translate(306 126) scale(-1 1) rotate(${eR})`)
       setT(p.bow, `translate(116 94) scale(0.85) rotate(${-12 + bw})`)
       setT(p.face, `translate(${f.look.x * 5} ${f.look.y * 3.5 - lookUp * 8})`)
-      setT(p.armL, `translate(${108 + shL * 0.2} ${316 + shL}) rotate(${armL})`)
-      setT(p.armR, `translate(${292 - shR * 0.2} ${316 + shR}) scale(-1 1) rotate(${armR})`)
-      show(p.padsL, armL > 95)
-      show(p.padsR, armR > 95)
+      const armLT = `translate(${108 + shL * 0.2 + offL} ${316 + shL}) rotate(${armL}) scale(1 ${reachL})`
+      const armRT = `translate(${292 - shR * 0.2 + offR} ${316 + shR}) scale(-1 1) rotate(${armR}) scale(1 ${reachR})`
+      setT(p.armL, armLT)
+      setT(p.armR, armRT)
+      // Hugging from behind, we see the backs of her paws curled over the front: no pads.
+      show(p.padsL, armL > 95 && hug < 0.5)
+      show(p.padsR, armR > 95 && hug < 0.5)
+      setT(p.capL, armLT)
+      setT(p.capR, armRT)
+      show(p.capL, peekRef.front && hug > 0.3)
+      show(p.capR, peekRef.front && hug > 0.3)
       setT(p.legL, `translate(98 412) rotate(${-18 - legL})`)
       setT(p.legR, `translate(302 412) rotate(${18 + legR})`)
       setT(p.nose, `translate(200 214) scale(${noseS}) translate(-200 -214)`)
@@ -467,6 +533,7 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
         {wear?.body}
         <g {...inkPass()}>{headG(true)}</g>
         {headG(false)}
+        {!front && <g ref={part('front')} />}
         {bambooG}
         {hold}
         <g ref={part('puff')} style={{ opacity: 0 }}>
@@ -478,6 +545,15 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
           <g key={s}>
             <g {...inkPass()}>{arm(s, true)}</g>
             {arm(s, false)}
+          </g>
+        ))}
+        {/* Something she hugs from behind goes over her arms; only her paws curl round to the front of it. */}
+        {front && <g ref={part('front')}>{front}</g>}
+        {(['L', 'R'] as const).map((s) => (
+          <g key={s} ref={part(s === 'L' ? 'capL' : 'capR')} style={{ display: 'none' }}>
+            <path fill={DARK} stroke={INK} strokeWidth={10} paintOrder="stroke" strokeLinejoin="round" d={PAW_CAP} />
+            <path fill={DARK_SOFT} d="M-14 62 C-10 54 4 52 12 56 C4 58 -6 60 -14 66Z" />
+            <path {...line(3, INK)} d="M-9 84 L-8 76 M0 87 L0 78 M9 84 L8 76" />
           </g>
         ))}
       </g>

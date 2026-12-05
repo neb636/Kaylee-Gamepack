@@ -62,6 +62,24 @@ export function stalkPoint(seg: number, bend: number, dist: number) {
   return { x, y, angle: bend * jj }
 }
 
+/** How wide a stalk's segments are drawn, in px. */
+export const stalkWidth = (colW: number, seg: number) => Math.min(colW * 0.62, seg * 1.0)
+
+/** A stalk of `segs` segments drawn up from (0, 0), each joint turned by `bend`, with its crown: a copy to layer in front
+ * of whoever climbs it. */
+export function StalkBody({ segs, seg, w, bend = 0 }: { segs: number; seg: number; w: number; bend?: number }) {
+  const chain = (i: number): React.ReactNode =>
+    i >= segs ? (
+      <Crown seg={seg} big={segs > 0} />
+    ) : (
+      <g>
+        <Segment seg={seg} w={w} first={i === 0} />
+        <g transform={`translate(0 ${-seg}) rotate(${bend})`}>{chain(i + 1)}</g>
+      </g>
+    )
+  return chain(0)
+}
+
 export const Stalk = forwardRef<StalkHandle, StalkProps>(function Stalk({ segs, seg, colW, room, x, ground, bend = 0, glow, dim, label, onAct, markers, hidden, disabled, style, minHit = 160 }, ref) {
   const btn = useRef<HTMLButtonElement>(null)
   const inner = useRef<HTMLDivElement>(null)
@@ -70,7 +88,7 @@ export const Stalk = forwardRef<StalkHandle, StalkProps>(function Stalk({ segs, 
   // The tappable box is only as tall as the stalk right now (plus a margin), so empty sky above a short stalk isn't hit.
   const Hb = Math.min(H, Math.max(minHit, (segs + 1.5) * seg + seg * 0.2))
   const base = H - seg * 0.18
-  const w = Math.min(colW * 0.62, seg * 1.0)
+  const w = stalkWidth(colW, seg)
 
   useImperativeHandle(ref, () => ({
     wiggle: () => void animate(inner.current!, { rotate: [0, -5, 5, -3, 3, 0] }, { duration: 0.5 }),
