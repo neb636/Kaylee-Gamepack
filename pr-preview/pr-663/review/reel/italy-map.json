@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "italy-map",
+  "title": "Italy map",
+  "video": "italy-map.mp4",
+  "gif": "italy-map.gif",
+  "seconds": 18,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "italy-map-taps",
+      "where": "italy-map-taps",
+      "seconds": 16,
+      "fps": 13.4,
+      "status": "ok"
+    }
+  ]
+}
