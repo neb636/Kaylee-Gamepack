@@ -15,8 +15,11 @@ const HORIZON = '38cqh'
 const FADE = { duration: 2.4, ease: 'easeInOut' } as const
 
 const layer: CSSProperties = { position: 'absolute', left: 0, width: '100%', display: 'block', overflow: 'visible', pointerEvents: 'none' }
-/** A finger-sized place to press for a thing drawn smaller than that: at least 64px each way. */
-const HIT: CSSProperties = { position: 'absolute', top: 'min(0px, (100% - 64px) / 2)', bottom: 'min(0px, (100% - 64px) / 2)', left: 'min(0px, (100% - 64px) / 2)', right: 'min(0px, (100% - 64px) / 2)' }
+/** A finger-sized place to press for a thing drawn smaller than that: at least 88px each way on an iPad or a Mac,
+ *  64px on a phone. */
+const MIN = typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) < 500 ? 64 : 88
+const PAD = `min(0px, (100% - ${MIN}px) / 2)`
+const HIT: CSSProperties = { position: 'absolute', top: PAD, bottom: PAD, left: PAD, right: PAD }
 const rnd = (i: number, n: number) => {
   const v = Math.sin((i + 1) * 12.9898 * n) * 43758.5453
   return v - Math.floor(v)
