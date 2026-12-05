@@ -6,22 +6,39 @@
   "intro": "❄️ The Ice Castle (activities/ice): Harbin, where people build a whole city of ice every winter.",
   "page": "china-ice.html",
   "audio": null,
-  "lines": 21,
-  "seconds": 49,
+  "lines": 24,
+  "seconds": 74,
   "missing": 0,
   "names": 0,
   "flags": [
     {
       "key": "ice.arrive.0",
-      "text": "Nee how! Brrr, so cold!",
+      "text": "Nee how! Welcome to Harbin!",
       "flags": [
         "new"
       ]
     },
     {
       "key": "ice.arrive.1",
-      "text": "Help me build an ice castle!",
+      "text": "We're way up in the north of China. Brrr! It's so cold, the river turns to ice!",
       "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "ice.arrive.2",
+      "text": "Every winter, we build a whole city out of ice. The Ice Festival!",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "ice.arrive.3",
+      "text": "But the festival starts tonight, and my castle isn't done! Will you help me?",
+      "flags": [
+        "long",
         "new"
       ]
     },
@@ -34,8 +51,9 @@
     },
     {
       "key": "ice.first",
-      "text": "Clink! More, more!",
+      "text": "Clink! That ice came from the frozen river!",
       "flags": [
+        "long",
         "new"
       ]
     },
@@ -76,22 +94,25 @@
     },
     {
       "key": "ice.night.touch",
-      "text": "Now tap the ice to light it up!",
+      "text": "The sun went down! Tap the ice to light it up!",
       "flags": [
+        "long",
         "new"
       ]
     },
     {
       "key": "ice.night.mouse",
-      "text": "Now click the ice to light it up!",
+      "text": "The sun went down! Click the ice to light it up!",
       "flags": [
+        "long",
         "new"
       ]
     },
     {
       "key": "ice.glow",
-      "text": "Ooh! It glows!",
+      "text": "Ooh! A light inside the ice!",
       "flags": [
+        "long",
         "new"
       ]
     },
@@ -111,21 +132,23 @@
     },
     {
       "key": "ice.wow",
-      "text": "My ice castle! Wow!",
+      "text": "The Ice Festival is open! Wow!",
       "flags": [
+        "long",
         "new"
       ]
     },
     {
       "key": "ice.end",
-      "text": "Warm and bright! Shyeh shyeh!",
+      "text": "Shyeh shyeh! The best castle in the Ice City!",
       "flags": [
+        "long",
         "new"
       ]
     },
     {
       "key": "ice.fact",
-      "text": "Harbin has a city made of ice!",
+      "text": "Harbin is called the Ice City!",
       "flags": [
         "new"
       ]
@@ -141,6 +164,14 @@
       "key": "ice.tapTiger.1",
       "text": "Brrr! Hee hee!",
       "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.tapTiger.2",
+      "text": "Amur tigers have extra fluffy fur for the snow!",
+      "flags": [
+        "long",
         "new"
       ]
     },
@@ -166,12 +197,12 @@
         "arrive",
         "0"
       ],
-      "text": "Nee how! Brrr, so cold!",
+      "text": "Nee how! Welcome to Harbin!",
       "voice": "tiger",
       "key": "ice.arrive.0",
       "part": "ice › arrive",
-      "when": "The tiger, in the story (a tap skips it).",
-      "ms": 2664,
+      "when": "The tiger, in the story (a tap skips it). Like Dou Dou in Shanghai: hello, where we are, what's special here, and the trouble she can fix.",
+      "ms": 2280,
       "flags": [
         "new"
       ]
@@ -182,13 +213,48 @@
         "arrive",
         "1"
       ],
-      "text": "Help me build an ice castle!",
+      "text": "We're way up in the north of China. Brrr! It's so cold, the river turns to ice!",
       "voice": "tiger",
       "key": "ice.arrive.1",
       "part": "ice › arrive",
-      "when": "",
-      "ms": 1800,
+      "when": "The tiger, in the story (a tap skips it). Like Dou Dou in Shanghai: hello, where we are, what's special here, and the trouble she can fix.",
+      "ms": 6408,
       "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "arrive",
+        "2"
+      ],
+      "text": "Every winter, we build a whole city out of ice. The Ice Festival!",
+      "voice": "tiger",
+      "key": "ice.arrive.2",
+      "part": "ice › arrive",
+      "when": "The tiger, in the story (a tap skips it). Like Dou Dou in Shanghai: hello, where we are, what's special here, and the trouble she can fix.",
+      "ms": 4416,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "arrive",
+        "3"
+      ],
+      "text": "But the festival starts tonight, and my castle isn't done! Will you help me?",
+      "voice": "tiger",
+      "key": "ice.arrive.3",
+      "part": "ice › arrive",
+      "when": "The tiger, in the story (a tap skips it). Like Dou Dou in Shanghai: hello, where we are, what's special here, and the trouble she can fix.",
+      "ms": 5496,
+      "flags": [
+        "long",
         "new"
       ]
     },
@@ -212,13 +278,14 @@
         "ice",
         "first"
       ],
-      "text": "Clink! More, more!",
+      "text": "Clink! That ice came from the frozen river!",
       "voice": "tiger",
       "key": "ice.first",
       "part": "ice",
       "when": "The tiger, when her first block lands.",
-      "ms": 2592,
+      "ms": 3048,
       "flags": [
+        "long",
         "new"
       ]
     },
@@ -305,13 +372,14 @@
         "night",
         "touch"
       ],
-      "text": "Now tap the ice to light it up!",
+      "text": "The sun went down! Tap the ice to light it up!",
       "voice": "sparkle",
       "key": "ice.night.touch",
       "part": "ice › night",
       "when": "Sparkle, when the sun has gone down.",
-      "ms": 2640,
+      "ms": 4248,
       "flags": [
+        "long",
         "new"
       ]
     },
@@ -321,13 +389,14 @@
         "night",
         "mouse"
       ],
-      "text": "Now click the ice to light it up!",
+      "text": "The sun went down! Click the ice to light it up!",
       "voice": "sparkle",
       "key": "ice.night.mouse",
       "part": "ice › night",
       "when": "",
-      "ms": 2760,
+      "ms": 4176,
       "flags": [
+        "long",
         "new"
       ]
     },
@@ -336,13 +405,14 @@
         "ice",
         "glow"
       ],
-      "text": "Ooh! It glows!",
+      "text": "Ooh! A light inside the ice!",
       "voice": "tiger",
       "key": "ice.glow",
       "part": "ice",
       "when": "The tiger, at the first light.",
-      "ms": 1680,
+      "ms": 3408,
       "flags": [
+        "long",
         "new"
       ]
     },
@@ -383,13 +453,14 @@
         "ice",
         "wow"
       ],
-      "text": "My ice castle! Wow!",
+      "text": "The Ice Festival is open! Wow!",
       "voice": "tiger",
       "key": "ice.wow",
       "part": "ice",
       "when": "The festival: every light comes on and fireworks go up.",
-      "ms": 2496,
+      "ms": 3264,
       "flags": [
+        "long",
         "new"
       ]
     },
@@ -398,13 +469,14 @@
         "ice",
         "end"
       ],
-      "text": "Warm and bright! Shyeh shyeh!",
+      "text": "Shyeh shyeh! The best castle in the Ice City!",
       "voice": "tiger",
       "key": "ice.end",
       "part": "ice",
       "when": "",
-      "ms": 2184,
+      "ms": 4224,
       "flags": [
+        "long",
         "new"
       ]
     },
@@ -413,12 +485,12 @@
         "ice",
         "fact"
       ],
-      "text": "Harbin has a city made of ice!",
+      "text": "Harbin is called the Ice City!",
       "voice": "sparkle",
       "key": "ice.fact",
       "part": "ice",
       "when": "Sparkle, when she pokes the ice city far away (an extra: never required listening).",
-      "ms": 2791,
+      "ms": 2712,
       "flags": [
         "new"
       ]
@@ -452,6 +524,23 @@
       "when": "",
       "ms": 1752,
       "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "tapTiger",
+        "2"
+      ],
+      "text": "Amur tigers have extra fluffy fur for the snow!",
+      "voice": "tiger",
+      "key": "ice.tapTiger.2",
+      "part": "ice › tapTiger",
+      "when": "",
+      "ms": 3384,
+      "flags": [
+        "long",
         "new"
       ]
     },
