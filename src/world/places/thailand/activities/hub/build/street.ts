@@ -5,9 +5,10 @@
 // (one leaf folds to each side), a brown sign board with the shop's name in white Thai letters, "สงวนโลหะภัณฑ์"
 // (Sa-nguan hardware), and its Chinese name 源成 between little red plaques, and a turquoise step along the row with
 // yellow steps up at the end.
-import { BufferGeometry, CanvasTexture, CatmullRomCurve3, Group, Mesh, MeshToonMaterial, PlaneGeometry, SRGBColorSpace, TubeGeometry, Vector3 } from 'three'
-import { P, solidMix, type V3 } from '../../../../../engine3d/geo'
+import { BufferGeometry, CanvasTexture, CatmullRomCurve3, Group, Mesh, MeshToonMaterial, PlaneGeometry, SphereGeometry, SRGBColorSpace, TubeGeometry, Vector3 } from 'three'
+import { bake, P, sculpt, solidMix, type V3 } from '../../../../../engine3d/geo'
 import { PAL, toon, toonGradient } from '../../../../../engine3d/toon'
+import { CHROME, SCOOTER_LAMP, SCOOTER_WHEELS, scooterParts, wheelParts } from '../../../trip/vehicles/locals'
 import { DIM } from '../layout'
 import { part, poke, scenery, type Kit } from './kit'
 
@@ -27,6 +28,9 @@ const SIGN = '#8E5C45'
 export const TUK_SEAT = { x: -0.5, y: 0.94 }
 const SIGN_EDGE = '#5E3B2C'
 const GLASS = '#A99BE0'
+const LAMP = '#FFF1B8'
+/** Bird's scooter paint. */
+const SCOOTER_GREY = '#DADDE4'
 const POT = '#EBA27E'
 const LEAF = '#7FCB8F'
 /** Height of the gate opening (the sign board sits above it, below the balcony). */
@@ -75,7 +79,8 @@ export function buildStreet(kit: Kit): Street {
   const dashes = Array.from({ length: 9 }, (_, i) => P.box(1.4, 0.01, 0.16, PAL.butter, { at: [-16 + i * 4, 0.005, (DIM.curb + DIM.roadFar) / 2] }))
   ground.add(
     scenery(kit, [P.box(60, 0.1, DIM.roadFar - DIM.curb + 14, ROAD, { at: [0, -0.06, (DIM.curb + DIM.roadFar) / 2 + 7] }), ...dashes], 0),
-    scenery(kit, [P.box(36, 0.16, DIM.curb, WALK, { at: [0, -0.07, DIM.curb / 2] }), P.box(36, 0.16, 0.14, CURB, { at: [0, -0.07, DIM.curb - 0.07] })], 2),
+    // (The sidewalk stops where the curb starts: with their tops in one plane over each other, the colors flickered.)
+    scenery(kit, [P.box(36, 0.16, DIM.curb - 0.14, WALK, { at: [0, -0.07, (DIM.curb - 0.14) / 2] }), P.box(36, 0.16, 0.14, CURB, { at: [0, -0.07, DIM.curb - 0.07] })], 2),
   )
   // The turquoise step along the whole row. In Agong's doorway it's only a painted sill, so feet don't sink into it.
   const rowHalf = (DIM.row[4] - DIM.row[0]) / 2 + 2.7
@@ -314,48 +319,93 @@ function spiritHouse(kit: Kit) {
   return g
 }
 
-/** A parked motorbike (faces +x): it beeps, and she can sit on it. */
+/** A parked motorbike: the same step-through scooter the Nan roads have (trip/vehicles/locals.ts), Bird's, in light
+ *  grey (no basket), on its kickstand, with his helmet hung on the handlebar. Built facing +z and turned to face +x. It beeps, and she can sit on it. */
 function motorbike(kit: Kit) {
-  const wheel = (x: number) => [P.torus(0.24, 0.07, PAL.ink, { at: [x, 0.3, 0] }), P.cyl(0.08, 0.08, 0.12, '#D8D2E6', { at: [x, 0.3, 0], rot: [Math.PI / 2, 0, 0] })]
+  const W = SCOOTER_WHEELS
   const g = poke(
     kit,
     'motorbike',
     [
-      ...wheel(-0.55),
-      ...wheel(0.55),
-      P.rbox(1.0, 0.32, 0.34, 0.12, '#FF7FA8', { at: [-0.05, 0.55, 0] }),
-      P.rbox(0.6, 0.1, 0.3, 0.05, PAL.ink, { at: [-0.15, 0.74, 0] }),
-      P.rbox(0.18, 0.6, 0.22, 0.06, '#FF7FA8', { at: [0.48, 0.72, 0], rot: [0, 0, -0.35] }),
-      P.cyl(0.025, 0.025, 0.6, PAL.ink, { at: [0.6, 1.02, 0], rot: [Math.PI / 2, 0, 0] }),
-      P.rbox(0.3, 0.18, 0.4, 0.05, PAL.lavenderDark, { at: [-0.62, 0.72, 0] }),
+      // (Bird's: light grey, a dark seat, no basket.)
+      ...scooterParts(0, { basket: false, paint: [SCOOTER_GREY, '#B3B8C4'] }),
+      ...wheelParts(W.r, CHROME, 5, [0, W.r, W.front]),
+      ...wheelParts(W.r, CHROME, 5, [0, W.r, W.rear]),
+      // The kickstand, down on the far side.
+      P.cyl(0.02, 0.02, 0.36, '#3E3849', { at: [0.2, 0.17, -0.15], rot: [0.35, 0, -0.5] }),
+      // His slate-blue helmet hung on the handlebar's far end.
+      P.cyl(0.012, 0.012, 0.16, PAL.ink, { at: [0.36, 1.24, 0.38] }),
+      bake(new SphereGeometry(0.14, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), '#6F86B8', { at: [0.38, 1.12, 0.38], rot: [Math.PI, 0, 0.2] }),
+      P.torus(0.13, 0.02, PAL.cream, { at: [0.38, 1.1, 0.38], rot: [Math.PI / 2, 0.2, 0] }),
     ],
     [-4.5, 0, 1.7],
+    { rotY: Math.PI / 2 },
   )
-  g.add(part(kit, 'motorbike.light', [P.sphere(0.09, PAL.butter, { scale: [0.6, 1, 1] })], [0.66, 0.9, 0], 1.5))
+  g.add(part(kit, 'motorbike.light', [P.sphere(0.085, LAMP, { scale: [1.2, 1, 0.5] })], SCOOTER_LAMP, 1.5))
   return g
 }
 
-/** A sleepy cat in a loaf on the step: she stretches when poked. */
+/** A sleepy ginger tabby curled in a loaf on the step, tail wrapped round her paws, eyes shut. Poked, she lifts her
+ *  head, opens her eyes, and stretches long. Built facing +x round her middle, then turned to face the street. */
 function cat(kit: Kit) {
-  const g = poke(kit, 'cat', [], [6.4, STEP_H, 0.55], { rotY: -0.5 })
-  g.add(
-    part(
-      kit,
-      'cat.body',
-      [
-        P.capsule(0.15, 0.32, '#FFB677', { at: [0, 0.16, 0], rot: [0, 0, Math.PI / 2] }),
-        P.sphere(0.15, '#FFB677', { at: [0.3, 0.26, 0] }),
-        P.cone(0.06, 0.1, '#FFB677', { at: [0.32, 0.42, 0.08] }),
-        P.cone(0.06, 0.1, '#FFB677', { at: [0.32, 0.42, -0.08] }),
-        P.box(0.02, 0.012, 0.06, PAL.ink, { at: [0.44, 0.28, 0.05] }),
-        P.box(0.02, 0.012, 0.06, PAL.ink, { at: [0.44, 0.28, -0.05] }),
-        ...[-0.12, 0.02, 0.16].map((x) => P.box(0.05, 0.02, 0.3, '#F29A57', { at: [x, 0.31, 0] })),
-      ],
-      [0, 0, 0],
-      2,
-    ),
+  const FUR = '#FFB677'
+  const STRIPE = '#E98A45'
+  const CREAM = '#FFF1DC'
+  const EAR = '#FFB8C8'
+  const g = poke(kit, 'cat', [], [6.4, STEP_H, 0.55], { rotY: -2.3 })
+  // The loaf: a long round body flat underneath, haunches a little higher at the back.
+  const BODY = { y: 0.17, rx: 0.34, ry: 0.17, rz: 0.22 }
+  const loaf = sculpt(FUR, 22, (p) => {
+    p.y = Math.max(p.y, -0.78)
+    if (p.x < 0) p.y *= 1 + -p.x * 0.12
+  }, { at: [0, BODY.y, 0], scale: [BODY.rx, BODY.ry, BODY.rz] })
+  // Tabby stripes over her back: rings round the body where it's that wide.
+  const stripes = [-0.22, -0.12, -0.02].map((x) => {
+    const k = Math.sqrt(1 - (x / BODY.rx) ** 2) * 1.03
+    return P.torus(1, 0.035, STRIPE, { at: [x, BODY.y, 0], rot: [0, Math.PI / 2, 0], scale: [BODY.rz * k, BODY.ry * k * 1.05, 0.28] }, Math.PI)
+  })
+  const body = part(
+    kit,
+    'cat.body',
+    [
+      loaf,
+      ...stripes,
+      // Her cream chest and the two front paws tucked under it.
+      P.sphere(0.13, CREAM, { at: [0.2, 0.15, 0], scale: [0.9, 0.95, 1.25] }, 14),
+      ...[-1, 1].map((s) => P.sphere(0.055, CREAM, { at: [0.32, 0.04, s * 0.07], scale: [1.4, 0.7, 1] }, 10)),
+    ],
+    [0, 0, 0],
+    2,
   )
-  g.add(part(kit, 'cat.tail', [P.capsule(0.04, 0.3, '#F29A57', { at: [0, 0.17, 0] })], [-0.3, 0.12, 0], 1.5))
+  // The head, resting low on her paws: round with fat cheeks, a cream muzzle, a pink nose, pointy ears.
+  const head = part(
+    kit,
+    'cat.head',
+    [
+      P.sphere(0.15, FUR, { scale: [0.95, 0.86, 1.08] }, 18),
+      ...[-1, 1].map((s) => P.sphere(0.05, CREAM, { at: [0.115, -0.05, s * 0.035] }, 10)),
+      P.sphere(0.022, '#FF7FA8', { at: [0.155, -0.015, 0], scale: [0.8, 0.8, 1.2] }, 8),
+      ...[-1, 1].flatMap((s) => [
+        P.cone(0.065, 0.12, FUR, { at: [-0.01, 0.13, s * 0.085], rot: [s * 0.4, 0, 0] }, 10),
+        P.cone(0.04, 0.08, EAR, { at: [0.015, 0.125, s * 0.08], rot: [s * 0.4, 0, 0] }, 8),
+        P.sphere(0.03, '#FFA3B8', { at: [0.11, -0.025, s * 0.095] }, 8),
+      ]),
+      // Three stripes on her forehead.
+      ...[-0.035, 0, 0.035].map((z) => P.box(0.06, 0.012, 0.016, STRIPE, { at: [0.06, 0.115, z], rot: [0, 0, -0.5] })),
+    ],
+    [0.3, 0.24, 0],
+    2,
+  )
+  // Her eyes: shut (two little sleepy curves) until she's poked, then open, big and shiny.
+  const shut = part(kit, 'cat.eyesShut', [-1, 1].map((s) => P.torus(0.028, 0.008, PAL.ink, { at: [0.137, 0.02, s * 0.058], rot: [0, Math.PI / 2 + s * 0.35, Math.PI] }, Math.PI)), [0, 0, 0], 0)
+  const open = part(kit, 'cat.eyesOpen', [-1, 1].flatMap((s) => [P.sphere(0.03, PAL.ink, { at: [0.128, 0.025, s * 0.058], scale: [0.6, 1.2, 1] }, 10), P.sphere(0.01, '#FFFFFF', { at: [0.148, 0.04, s * 0.064] }, 6)]), [0, 0, 0], 0)
+  open.visible = false
+  head.add(shut, open)
+  body.add(head)
+  // The tail, curled along the floor round her front (toward the street) to her paws, its tip a little darker.
+  const curve = new CatmullRomCurve3([[0, 0, 0], [0.02, -0.01, -0.15], [0.2, -0.015, -0.25], [0.42, -0.015, -0.25], [0.56, -0.01, -0.17]].map(([x, y, z]) => new Vector3(x, y, z)))
+  const tail = part(kit, 'cat.tail', [bake(new TubeGeometry(curve, 24, 0.038, 8), FUR), P.sphere(0.04, STRIPE, { at: [0.56, -0.01, -0.17] }, 10)], [-0.32, 0.05, 0], 1.5)
+  g.add(body, tail)
   return g
 }
 

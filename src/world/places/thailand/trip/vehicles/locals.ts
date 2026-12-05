@@ -19,7 +19,7 @@ import type { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
 
-const CHROME = '#EEF0F6'
+export const CHROME = '#EEF0F6'
 const TRIM = '#3E3849'
 const SEAT = '#5E5468'
 const GLASS = '#CDEBFF'
@@ -84,19 +84,24 @@ function helmet(rig: Rig, color: string, bag: Bag) {
   rig.head.add(solid(merge([shell, rim, peak]), bag, 2))
 }
 
+/** A spoked wheel's parts (axle along x), radius `r`, centered at `at`. */
+export function wheelParts(r: number, hub: string, spokes = 5, at: [number, number, number] = [0, 0, 0]): BufferGeometry[] {
+  const tyre = r * 0.3
+  return [
+    P.torus(r - tyre, tyre, PAL.ink, { at, rot: [0, Math.PI / 2, 0] }),
+    P.cyl(r - tyre, r - tyre, tyre * 1.2, TRIM, { at, rot: [0, 0, Math.PI / 2] }),
+    ...Array.from({ length: spokes }, (_, i) => {
+      const a = (i * Math.PI * 2) / spokes
+      return P.box(tyre * 1.4, (r - tyre) * 1.7, r * 0.12, hub, { at, rot: [a, 0, 0] })
+    }),
+    P.cyl(r * 0.26, r * 0.26, tyre * 1.5, hub, { at, rot: [0, 0, Math.PI / 2] }),
+  ]
+}
+
 /** A spoked wheel (axle along x), radius `r`. */
 function wheel(r: number, hub: string, bag: Bag, spokes = 5) {
   const w = new Group()
-  const tyre = r * 0.3
-  w.add(solid(merge([
-    P.torus(r - tyre, tyre, PAL.ink, { rot: [0, Math.PI / 2, 0] }),
-    P.cyl(r - tyre, r - tyre, tyre * 1.2, TRIM, { rot: [0, 0, Math.PI / 2] }),
-    ...Array.from({ length: spokes }, (_, i) => {
-      const a = (i * Math.PI * 2) / spokes
-      return P.box(tyre * 1.4, (r - tyre) * 1.7, r * 0.12, hub, { rot: [a, 0, 0] })
-    }),
-    P.cyl(r * 0.26, r * 0.26, tyre * 1.5, hub, { rot: [0, 0, Math.PI / 2] }),
-  ]), bag, 2))
+  w.add(solid(merge(wheelParts(r, hub, spokes)), bag, 2))
   return w
 }
 
@@ -140,23 +145,37 @@ function local(root: Group, body: Group, wheels: Group[], lamps: MeshBasicMateri
   return self
 }
 
-/** A step-through scooter, in one of the pastel paints, with its rider (and maybe a little one behind). */
-export function buildScooter(i: number, bag: Bag): Local {
-  const root = new Group()
-  const body = new Group()
-  root.add(body)
-  const c = [PAL.mint, PAL.sky, PAL.peach, '#FF9EC2'][i % 4]
-  const dark = [ '#5FBFA0', '#6FB0E0', '#E8956F', '#E86A9C'][i % 4]
-  const W = { r: 0.27, front: 0.62, rear: -0.6 }
-  body.add(solid(merge([
+/** The step-through scooter's wheels: radius and where they sit along it. */
+export const SCOOTER_WHEELS = { r: 0.27, front: 0.62, rear: -0.6 }
+/** Where its headlamp sits (it faces +z). */
+export const SCOOTER_LAMP: [number, number, number] = [0, 1.28, 0.55]
+
+/** How a scooter is dressed: the Nan roads' look unless told otherwise. */
+export interface ScooterStyle {
+  /** The wicker basket of fruit on the front (default true). */
+  basket?: boolean
+  /** The seat's color (default a dark grey). */
+  seat?: string
+  /** The floorboard's color (default a dark grey). */
+  floor?: string
+  /** The paint and its darker shade, in place of the pastel `i` picks. */
+  paint?: [string, string]
+}
+
+/** A step-through scooter's frame and paint, wheels left off (they roll), facing +z: paint `i` of the four pastels. */
+export function scooterParts(i: number, style: ScooterStyle = {}): BufferGeometry[] {
+  const [c, dark] = style.paint ?? [[PAL.mint, PAL.sky, PAL.peach, '#FF9EC2'][i % 4], ['#5FBFA0', '#6FB0E0', '#E8956F', '#E86A9C'][i % 4]]
+  const W = SCOOTER_WHEELS
+  const { basket = true, seat = SEAT, floor = TRIM } = style
+  return [
     // The floorboard between her feet, and the frame under it.
-    P.rbox(0.4, 0.09, 0.62, 0.04, TRIM, { at: [0, 0.36, 0.04] }),
+    P.rbox(0.4, 0.09, 0.62, 0.04, floor, { at: [0, 0.36, 0.04] }),
     // The tail: a round bulge under the seat, tapering back.
     P.rbox(0.44, 0.34, 0.74, 0.16, c, { at: [0, 0.58, -0.36] }),
     P.sphere(0.24, c, { at: [0, 0.6, -0.68], scale: [0.9, 0.8, 0.9] }, 14),
     P.box(0.46, 0.05, 0.6, dark, { at: [0, 0.5, -0.38] }),
     // The long seat and the grab rail behind it.
-    P.rbox(0.36, 0.1, 0.78, 0.05, SEAT, { at: [0, 0.8, -0.34] }),
+    P.rbox(0.36, 0.1, 0.78, 0.05, seat, { at: [0, 0.8, -0.34] }),
     P.torus(0.15, 0.025, CHROME, { at: [0, 0.82, -0.78], rot: [Math.PI / 2, 0, 0], scale: [1.1, 1, 1] }, Math.PI),
     // The leg shield, round in front, and the front fender over the wheel.
     P.rbox(0.5, 0.72, 0.16, 0.08, c, { at: [0, 0.74, 0.4], rot: [-0.22, 0, 0] }),
@@ -180,14 +199,27 @@ export function buildScooter(i: number, bag: Bag): Local {
     // The number plate.
     P.box(0.22, 0.12, 0.02, PAL.cream, { at: [0, 0.45, -0.86], rot: [0.2, 0, 0] }),
     // The wicker basket on the front, full of fruit from the market.
-    P.rbox(0.34, 0.2, 0.22, 0.03, WICKER, { at: [0, 1.06, 0.66] }),
-    P.box(0.36, 0.03, 0.24, '#B9844F', { at: [0, 1.16, 0.66] }),
-    P.sphere(0.07, PAL.peach, { at: [-0.08, 1.2, 0.64] }, 10),
-    P.sphere(0.06, '#9BDB8A', { at: [0.07, 1.2, 0.68] }, 10),
-    P.sphere(0.055, PAL.gold, { at: [0.02, 1.22, 0.6] }, 10),
-  ]), bag, 2))
+    ...(basket
+      ? [
+          P.rbox(0.34, 0.2, 0.22, 0.03, WICKER, { at: [0, 1.06, 0.66] }),
+          P.box(0.36, 0.03, 0.24, '#B9844F', { at: [0, 1.16, 0.66] }),
+          P.sphere(0.07, PAL.peach, { at: [-0.08, 1.2, 0.64] }, 10),
+          P.sphere(0.06, '#9BDB8A', { at: [0.07, 1.2, 0.68] }, 10),
+          P.sphere(0.055, PAL.gold, { at: [0.02, 1.22, 0.6] }, 10),
+        ]
+      : []),
+  ]
+}
+
+/** A step-through scooter, in one of the pastel paints, with its rider (and maybe a little one behind). */
+export function buildScooter(i: number, bag: Bag): Local {
+  const root = new Group()
+  const body = new Group()
+  root.add(body)
+  body.add(solid(merge(scooterParts(i)), bag, 2))
   const lamps = bag.add(new MeshBasicMaterial({ color: LAMP }))
-  body.add(new Mesh(bag.add(P.sphere(0.085, '#ffffff', { at: [0, 1.28, 0.55], scale: [1.2, 1, 0.5] }, 12)), lamps))
+  body.add(new Mesh(bag.add(P.sphere(0.085, '#ffffff', { at: SCOOTER_LAMP, scale: [1.2, 1, 0.5] }, 12)), lamps))
+  const W = SCOOTER_WHEELS
   const wheels = [W.front, W.rear].map((z) => {
     const w = wheel(W.r, CHROME, bag)
     w.position.set(0, W.r, z)

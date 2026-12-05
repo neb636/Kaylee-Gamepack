@@ -14,7 +14,7 @@ interface Active {
   t: number
 }
 
-const DUR: Partial<Record<Pickable['react'], number>> = { jelly: 0.65, hop: 0.7, tilt: 0.9, shutter: 1.2, birds: 1.6, cat: 1.3, glow: 2.2, beep: 0.6, toot: 0.7, puff: 0.6, tick: 1.1, flip: 0.7, rattle: 0.6, wave: 1.6, open: 2.2, spin: 2.6, stairs: 0.4 }
+const DUR: Partial<Record<Pickable['react'], number>> = { jelly: 0.65, hop: 0.7, tilt: 0.9, shutter: 1.2, birds: 1.6, cat: 2.2, glow: 2.2, beep: 0.6, toot: 0.7, puff: 0.6, tick: 1.1, flip: 0.7, rattle: 0.6, wave: 1.6, open: 2.2, spin: 2.6, stairs: 0.4 }
 
 export class Reactor {
   /** Its delayed callbacks: cancelled when it's disposed. */
@@ -134,8 +134,12 @@ export class Reactor {
     if (head) head.rotation.y = Math.sin(t * 0.45) * 0.55
     const paw = get('lucky-cat.paw')
     if (paw) paw.rotation.x = this.active.has('lucky-cat') ? -0.7 + Math.sin(t * 16) * 0.6 : -0.5 + Math.sin(t * 3) * 0.35
-    const tail = get('cat.tail')
-    if (tail) tail.rotation.z = 0.6 + Math.sin(t * 1.6) * 0.25
+    // The sleepy cat breathes slow and flicks her tail now and then.
+    if (!this.active.has('cat')) {
+      get('cat.body')?.scale.set(1, 1 + Math.sin(t * 1.7) * 0.025, 1)
+      const tail = get('cat.tail')
+      if (tail) tail.rotation.y = Math.sin(t * 0.9) * 0.05 + Math.max(0, Math.sin(t * 0.55) - 0.85) * Math.sin(t * 9) * 0.6
+    }
     for (let i = 0; i < 3; i++) {
       const b = get(`birds.bird${i}`)
       if (b && !this.active.has('birds')) b.position.y = 0.12 + Math.abs(Math.sin(t * 1.3 + i * 2)) * 0.03
@@ -243,10 +247,23 @@ export class Reactor {
         }
         break
       case 'cat': {
+        // She wakes: lifts her head, opens her eyes, stretches long, swishes her tail, and settles back to sleep.
         const body = parts.get('cat.body')
-        if (body) body.scale.set(1 + bell(p) * 0.3, 1 - bell(p) * 0.12, 1)
+        const awake = span(p, 0, 0.12) * (1 - span(p, 0.85, 1))
+        if (body) body.scale.set(1 + bell(span(p, 0.15, 0.8)) * 0.25, 1 - bell(span(p, 0.15, 0.8)) * 0.1, 1)
+        const head = parts.get('cat.head')
+        if (head) head.rotation.z = awake * 0.45
+        const open = parts.get('cat.eyesOpen')
+        const shut = parts.get('cat.eyesShut')
+        if (open && shut) {
+          open.visible = awake > 0.5
+          shut.visible = !open.visible
+        }
         const tail = parts.get('cat.tail')
-        if (tail) tail.rotation.z = 0.6 + Math.sin(p * 30) * 0.5
+        if (tail) {
+          tail.rotation.z = awake * 0.3
+          tail.rotation.y = Math.sin(p * 26) * 0.2 * awake
+        }
         break
       }
       case 'puff':
@@ -292,7 +309,15 @@ export class Reactor {
       if (n.endsWith('.light')) o.scale.setScalar(1)
       if (n.includes('.bird')) o.scale.y = 1
     }
-    if (kind === 'cat') this.kit.parts.get('cat.body')?.scale.set(1, 1, 1)
+    if (kind === 'cat') {
+      this.kit.parts.get('cat.body')?.scale.set(1, 1, 1)
+      this.kit.parts.get('cat.head')?.rotation.set(0, 0, 0)
+      this.kit.parts.get('cat.tail')?.rotation.set(0, 0, 0)
+      const open = this.kit.parts.get('cat.eyesOpen')
+      const shut = this.kit.parts.get('cat.eyesShut')
+      if (open) open.visible = false
+      if (shut) shut.visible = true
+    }
   }
 }
 

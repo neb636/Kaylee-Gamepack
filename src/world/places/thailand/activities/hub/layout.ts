@@ -137,7 +137,7 @@ export const PICKABLES: Pickable[] = [
   { id: 'pot-left', label: 'Flower pot', floor: 0, area: 'street', at: [-2.2, 0.45, 0.4], r: 0.42, react: 'jelly', use: { x: -2.2, z: 1.05, face: 180, pose: 'peek' } },
   { id: 'pot-right', label: 'Lime tree', floor: 0, area: 'street', at: [2.2, 0.5, 0.4], r: 0.42, react: 'jelly', use: { x: 2.2, z: 1.05, face: 180, pose: 'peek' } },
   { id: 'basil', label: 'Basil pot', floor: 0, area: 'street', at: [-7.0, 0.35, 0.45], r: 0.38, react: 'jelly', use: { x: -7.0, z: 1.1, face: 180, pose: 'peek' } },
-  { id: 'cat', label: 'Sleepy cat', floor: 0, area: 'street', at: [6.4, 0.25, 0.55], r: 0.42, react: 'cat', use: { x: 6.4, z: 1.25, face: 180, pose: 'peek' } },
+  { id: 'cat', label: 'Sleepy cat', floor: 0, area: 'street', at: [6.4, 0.25, 0.55], r: 0.42, react: 'cat', use: { x: 5.65, z: 1.2, face: 130, pose: 'peek' } },
   { id: 'birds', label: 'Birds', floor: 0, area: 'street', at: [6.3, 5.75, 2.35], r: 0.8, react: 'birds' },
   { id: 'tuk-tuk', label: 'Tuk-tuk', floor: 0, area: 'street', at: [9.8, 0.95, 3.95], r: 1.1, react: 'toot', use: { x: 9.6, z: 2.3, face: 0, pose: 'stand' } },
   { id: 'neighbor-left', label: "Neighbor's door", floor: 0, area: 'street', at: [DIM.row[1], 1.5, 0.05], r: 1.3, react: 'jelly' },

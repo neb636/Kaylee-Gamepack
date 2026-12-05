@@ -114,7 +114,8 @@ export function buildWardrobe(kit: Kit): Group {
     [
       ...[-1, 1].map((s) => P.box(0.06, H - 0.08, D, WOOD, { at: [s * (W / 2 - 0.03), (H - 0.08) / 2, 0] })),
       P.rbox(W + 0.08, 0.09, D + 0.06, 0.03, TRIM, { at: [0, H - 0.045, 0] }),
-      P.box(W, H, 0.04, WOOD, { at: [0, H / 2, -D / 2 + 0.02] }),
+      // (The back stops under the top: sharing its top face with the top's, the two colors flickered.)
+      P.box(W, H - 0.09, 0.04, WOOD, { at: [0, (H - 0.09) / 2, -D / 2 + 0.02] }),
       P.box(W - 0.06, 0.1, D - 0.04, TRIM, { at: [0, 0.05, 0] }),
       P.box(W - 0.12, 0.05, D - 0.03, WOOD, { at: [0, 0.79, 0] }),
       // The inside behind the shelves, a little lighter, with polka dots.
