@@ -1,6 +1,7 @@
 // The Bangkok map's shapes (layout.ts says where): a toy diorama of the middle of Bangkok floating in the sky, in the
 // same toy tray as the Thailand, Nan and Krabi maps. What makes it Bangkok: the wide teal Chao Phraya winding through
-// a flat city printed on warm paper (ground.ts paints the blocks, the roads, the khlongs and the parks), a skyline of candy-colored glass towers in three tight bunches where
+// a flat city printed on warm paper (ground.ts paints the lots, the roads, the khlongs and the parks), most of its
+// lots standing up as low pastel blocks so the city has depth, a skyline of candy-colored glass towers in three tight bunches where
 // they really stand, the river's bridges (Rama VIII's one leaning tower and its fan of cables, the Bhumibol bridges'
 // golden diamonds), the skytrain on its pillars, rows of shophouses under terracotta roofs, coconut palms along the
 // banks, a hot pink taxi and a tuk-tuk on the roads, little cars in taxi colors on the big roads, and Bang Krachao's
@@ -29,7 +30,7 @@ import { trayParts } from '../../../trip/sky'
 import type { Sea } from '../map/terrain'
 import * as T from '../map/toys'
 import { RIVER_LINE } from './geo'
-import { blockMid, blockOf, buildField, buildGround, buildSea, crowns, districtAt, inBlock, inOrchard, LAKES, leafy, outward, type Field } from './ground'
+import { blockMid, blockOf, buildField, buildGround, buildSea, cityLots, crowns, districtAt, districtPainted, inBlock, inOrchard, LAKES, leafy, lotCorners, outward, type Field, type GroundInput } from './ground'
 import { BALLOON, BOARD, BOATS, BRIDGES, CANAL, CLOUDS, DEG_M, FRUIT_KHLONG, GROVES, LANDMARKS, LEVEL, ll, OLD_TOWN, PIN_IDS, PINS, PLACES, SANAM_LUANG, SKYTRAIN, SPOTS, STAMP_OFF, TAXI_ROAD, TOWERS, TRACK_Y, TRAFFIC, TUKTUK_ROAD, type LandmarkId, type PinId, type PlaceId, type SpotId, type XZ } from './layout'
 import { pathLL, reachOn, type Path } from './path'
 
@@ -44,6 +45,9 @@ const GLASS = ['#9CD3F7', '#C4B2FA', '#FFB5D0', '#A4E8D2', '#FFDC8A', '#AFC6FF']
 const ROOFS = ['#F28B66', '#F7A072', '#F28B66', '#EE7F6E', '#F7A072', '#FF9DC0']
 const WALLS = ['#FFF7F0', '#FFD9E6', '#FFF1B8', '#FFF7F0', '#CFEFE0', '#E7E0FF']
 const LEAF = ['#66C890', '#7CD49C', '#97DFAB']
+/** The city's blocks (m): the lowest, how much taller some are, how much taller in the middle of town than out at
+ *  the edges (a share), and the box on a roof. */
+const BLOCKS = { low: 0.022, more: 0.035, middle: 0.5, roof: 0.007 }
 /** The spots stand this much bigger than the board's scale, like toys. */
 const SPOT_SCALE = 1.5
 /** How many of the leafy squares' big trees stand up off the paper out west and down south (the rest are painted). */
@@ -56,6 +60,15 @@ function tint(hex: string, k: number) {
   const n = parseInt(hex.slice(1), 16)
   const ch = (s: number) => Math.round(((n >> s) & 255) + (255 - ((n >> s) & 255)) * k)
   return `#${((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, '0')}`
+}
+
+/** A box's walls (everything but its top and bottom) painted another color. */
+function walled(geo: BufferGeometry, c: number) {
+  const col = new Color(c)
+  const n = geo.attributes.normal
+  const rgb = geo.attributes.color
+  for (let i = 0; i < n.count; i++) if (Math.abs(n.getY(i)) < 0.5) rgb.setXYZ(i, col.r, col.g, col.b)
+  return geo
 }
 
 /** A straight bar from `a` to `b`, `t` thick (and `w` wide across). */
@@ -560,7 +573,51 @@ export function buildDiorama(bag: Bag): Diorama {
     return g
   })
 
-  root.add(buildGround(bag, { shadows, plazas, casts, basins }))
+  // ---- The city's blocks, standing up off the paper: every lot of plain city a low block in its color, a little
+  // taller toward the middle of town, some with a box on the roof or stepped like a row of houses. They keep off the
+  // roads, the khlongs, the skytrain, the parks and everything else that stands on the board (no outlines: they're the
+  // city, not the toys) ----
+  const blocks: GroundInput['blocks'] = []
+  {
+    const parts: BufferGeometry[] = []
+    const ok = (o: ReturnType<typeof districtAt>, x: number, z: number) =>
+      districtPainted(x, z) === o && f.land(x, z) > 0.05 && !f.park(x, z) && !f.jungle(x, z) && !inOrchard(x, z) && f.clear(x, z) > 0.03 && free(x, z, 0.01) && rail.near(x, z).dist > 0.04
+    for (const { o, lot } of cityLots()) {
+      const at = lotCorners(o, lot)
+      const mid: XZ = [(at[0][0] + at[2][0]) / 2, (at[0][1] + at[2][1]) / 2]
+      const edges = at.map((c, j): XZ => [(c[0] + at[(j + 1) % 4][0]) / 2, (c[1] + at[(j + 1) % 4][1]) / 2])
+      if (![...at, ...edges, mid].every(([x, z]) => ok(o, x, z))) continue
+      const n = Math.abs(Math.sin(lot.u0 * 12.9898 + lot.v0 * 78.233 + o.k * 7.13) * 43758.5453) % 1
+      const h = (BLOCKS.low + n * BLOCKS.more) * (1 + BLOCKS.middle * (1 - outward(mid[0], mid[1])))
+      const [r, g, b] = lot.col
+      const c = (r << 16) | (g << 8) | b
+      const wall = (lot.wall[0] << 16) | (lot.wall[1] << 8) | lot.wall[2]
+      const rot: V3 = [0, -o.turn, 0]
+      const wu = Math.hypot(at[1][0] - at[0][0], at[1][1] - at[0][1])
+      const wv = Math.hypot(at[3][0] - at[0][0], at[3][1] - at[0][1])
+      if (lot.print === 2) {
+        // A row of houses: three steps along its length.
+        const long = wu >= wv
+        const [ax, az] = long ? [(at[1][0] - at[0][0]) / 3, (at[1][1] - at[0][1]) / 3] : [(at[3][0] - at[0][0]) / 3, (at[3][1] - at[0][1]) / 3]
+        for (let j = -1; j <= 1; j++) {
+          const hj = h * (1 + 0.22 * Math.sin(n * 40 + j * 2.1))
+          parts.push(walled(P.box(long ? wu / 3 : wu, hj, long ? wv : wv / 3, c, { at: [mid[0] + ax * j, G + hj / 2 - 0.002, mid[1] + az * j], rot }), wall))
+        }
+        blocks.push({ at, h: h * 1.2 })
+        continue
+      }
+      parts.push(walled(P.box(wu, h, wv, c, { at: [mid[0], G + h / 2 - 0.002, mid[1]], rot }), wall))
+      // A box on the roof, paler.
+      if (lot.print === 1) {
+        const pale = (Math.round(r + (255 - r) * 0.45) << 16) | (Math.round(g + (255 - g) * 0.45) << 8) | Math.round(b + (255 - b) * 0.45)
+        parts.push(walled(P.box(wu * 0.5, BLOCKS.roof, wv * 0.5, pale, { at: [mid[0], G + h + BLOCKS.roof / 2 - 0.001, mid[1]], rot }), wall))
+      }
+      blocks.push({ at, h })
+    }
+    if (parts.length) root.add(solid(merge(parts), bag, 0))
+  }
+
+  root.add(buildGround(bag, { shadows, plazas, casts, basins, blocks }))
   return { root, places, spots, pins, stamp, balloon, balloonAt, sea, river, rail, road, taxiRoad, khlong, canal, canalBoat, traffic, tentRows, marketBoats, boats, train, tuktuk, taxi, fruit, clouds, wheel, lanterns, swan, lizard, craneBox, birds, fountain, towers, bridges, gold }
 }
 

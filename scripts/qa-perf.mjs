@@ -15,6 +15,7 @@ import { args, device, flag, launch, out, serve } from './qa-lib.mjs'
 
 const SECTIONS = [
   ['thailand map', '#/world/thailand/hub/map'],
+  ['bangkok map', '#/world/thailand/hub/bangkok'],
   ['thailand street', '#/world/thailand/hub/street'],
   ['thailand downstairs', '#/world/thailand/hub/downstairs'],
   ['thailand upstairs', '#/world/thailand/hub/upstairs'],

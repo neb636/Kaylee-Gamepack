@@ -1,7 +1,8 @@
 // The Bangkok map's ground. Bangkok is flat, so the board is one low slab of city with the Chao Phraya cut through it
 // (the real river, geo.ts): its long S past the old town and Chinatown, then the big loop round Bang Krachao. The top
-// is painted like a map printed on warm paper: the city in a few creams and peaches that sit close together, its
-// little streets a thin print, the real main roads in white, the khlongs in blue, the parks and their lakes, Thonburi
+// is painted like a poster map printed on warm paper: the city lot after lot in soft pastels (each district leaning
+// to two of them) with warm white little streets between, a short shadow beside every lot that stands up as a block
+// (diorama.ts), the real main roads in white, the khlongs in blue, the parks and their lakes, Thonburi
 // and the south built up too but leafy (gardens and trees speckled through their streets, thickest along the khlongs
 // and out toward the edges), Bang Mot's one orchard in soft striped green, Bang Krachao's jungle inside the loop, a
 // pale promenade along both banks, a long afternoon shadow behind every tower and a soft one under every toy. The river is the
@@ -221,10 +222,12 @@ const LOT = {
  *  toys stand out on, not a quilt. (A light cream, not the warmer paper: the blues and lavenders would go grey.) */
 const PAPER = [255, 249, 240]
 const FADE = 0.6
+/** A block's walls are faded this share as much as its top. */
+const WALL_FADE = 0.45
 /** The purples stand out most on the warm paper: they're faded further. */
 const SOFTER: Partial<Record<keyof typeof LOT, number>> = { lavender: 0.14, lilac: 0.18 }
-const faded = (name: keyof typeof LOT): [number, number, number] => {
-  const t = Math.min(1, FADE + (SOFTER[name] ?? 0))
+const faded = (name: keyof typeof LOT, less = 1): [number, number, number] => {
+  const t = Math.min(1, FADE + (SOFTER[name] ?? 0)) * less
   return [0, 1, 2].map((j) => Math.round(LOT[name][j] + (PAPER[j] - LOT[name][j]) * t)) as [number, number, number]
 }
 /** Each district leans to two of the colors (its own patch you can see from far off), with the others sprinkled in. */
@@ -246,6 +249,9 @@ export interface Lot {
   u1: number
   v1: number
   col: [number, number, number]
+  /** Its color less faded, for its walls when it stands up as a block (diorama.ts): the light shades them, and a
+   *  shaded pale pastel would go grey. */
+  wall: [number, number, number]
   /** What's printed inside it: 0 nothing, 1 a paler roof, 2 thin lines (a row of houses). */
   print: number
 }
@@ -272,9 +278,42 @@ export function lotOf(o: District, iu: number, iv: number): Lot {
   const mood = MOODS[o.k % MOODS.length]
   const name = h < 0.38 ? mood[0] : h < 0.58 ? mood[1] : h < 0.88 ? 'cream' : ANY[Math.floor(hashOf(u0, v0, o.k, 14) * ANY.length)]
   const p = hashOf(u0, v0, o.k, 15)
-  const lot: Lot = { u0, v0, u1, v1, col: faded(name), print: p < 0.3 ? 1 : p < 0.55 && u1 - u0 + v1 - v0 > 2 ? 2 : 0 }
+  const lot: Lot = { u0, v0, u1, v1, col: faded(name), wall: faded(name, WALL_FADE), print: p < 0.3 ? 1 : p < 0.55 && u1 - u0 + v1 - v0 > 2 ? 2 : 0 }
   for (let a = u0; a < u1; a++) for (let b = v0; b < v1; b++) lotCache.set((o.k * 4096 + (a & 2047)) * 4096 + (b & 2047), lot)
   return lot
+}
+
+/** The district a spot is painted in (the edges between districts wobble a little). */
+export function districtPainted(x: number, z: number) {
+  return districtAt(x + wobble(x * 2.2, z * 2.2) * 0.03, z + wobble(z * 2.2, x * 2.2) * 0.03)
+}
+/** A spot of a district's street grid (in squares) on the board. */
+export function gridAt(o: District, u: number, v: number): XZ {
+  return inBlock(o, 0, 0, u, v)
+}
+/** A lot's block: its corners on the board (inside the little streets round it), front-left first and round. */
+export function lotCorners(o: District, L: Lot): XZ[] {
+  const [a0, a1, b0, b1] = [L.u0 + STREET, L.u1 - STREET, L.v0 + STREET, L.v1 - STREET]
+  return [gridAt(o, a0, b0), gridAt(o, a1, b0), gridAt(o, a1, b1), gridAt(o, a0, b1)]
+}
+/** Every lot of plain city on the board once, with its district: walked a half square apart, leaving out the water,
+ *  the parks, the jungle, the orchard and the leafy squares (their trees are painted on the lot). */
+export function cityLots(): { o: District; lot: Lot }[] {
+  const f = buildField()
+  const seen = new Set<Lot>()
+  const out: { o: District; lot: Lot }[] = []
+  for (let z = BOARD.z0 + BLOCK / 4; z < BOARD.z1; z += BLOCK / 2)
+    for (let x = BOARD.x0 + BLOCK / 4; x < BOARD.x1; x += BLOCK / 2) {
+      if (f.land(x, z) < 0.04 || f.park(x, z) || f.jungle(x, z) || inOrchard(x, z)) continue
+      const o = districtPainted(x, z)
+      const b = blockOf(o, x, z)
+      if (leafy(o, b.iu, b.iv) > 0) continue
+      const lot = lotOf(o, b.iu, b.iv)
+      if (seen.has(lot)) continue
+      seen.add(lot)
+      out.push({ o, lot })
+    }
+  return out
 }
 
 const JUNGLE_M = JUNGLE.map(([lon, lat, r]) => [toX(lon), toZ(lat), r * DEG_M] as const)
@@ -426,10 +465,15 @@ export interface GroundInput {
   casts: [number, number, number, number][]
   /** Wide stretches of khlong (the floating market's): [x, z, radius east-west, radius north-south]. */
   basins: [number, number, number, number][]
+  /** The city's blocks standing up off the paper (diorama.ts): their corners and how tall. Each throws a short
+   *  shadow across the street. */
+  blocks: { at: XZ[]; h: number }[]
 }
 
 /** Which way the afternoon shadows fall on the board (east and a little south), and how long for a meter of tower. */
 const SUN = { x: 0.86, z: 0.5, len: 0.8 }
+/** How long a block's shadow is for a meter of block (longer than a tower's: the blocks are low). */
+const BLOCK_SUN = 1.6
 
 // The painted top, once a visit (the same every time).
 let painted: HTMLCanvasElement | null = null
@@ -467,7 +511,7 @@ export function buildGround(bag: Bag, input: GroundInput) {
   geo.setAttribute('uv', new BufferAttribute(uv, 2))
   geo.setIndex(new BufferAttribute(index, 1))
   geo.computeVertexNormals()
-  const key = `${input.shadows.length}/${input.plazas.length}/${input.casts.length}/${input.basins.length}`
+  const key = `${input.shadows.length}/${input.plazas.length}/${input.casts.length}/${input.basins.length}/${input.blocks.length}`
   if (!painted || paintedFor !== key) {
     painted = paint(f, input)
     paintedFor = key
@@ -491,7 +535,7 @@ const SEAM = STREET * BLOCK
 const PX = 1 / (BLOCK * TEX)
 const ORCHARDS: [number, number, number][] = [[206, 238, 182], [215, 242, 190], [198, 234, 176]]
 
-function paint(f: Field, { shadows, plazas, casts, basins }: GroundInput) {
+function paint(f: Field, { shadows, plazas, casts, basins, blocks }: GroundInput) {
   const W = BOARD.x1 - BOARD.x0
   const D = BOARD.z1 - BOARD.z0
   const w = Math.round(W * TEX)
@@ -526,7 +570,7 @@ function paint(f: Field, { shadows, plazas, casts, basins }: GroundInput) {
       else if (f.park(x, z)) col = C.park
       else {
         // (A wobbly edge between one district and the next.)
-        const dist = districtAt(x + n * 0.03, z + wobble(z * 2.2, x * 2.2) * 0.03)
+        const dist = districtPainted(x, z)
         col = inOrchard(x, z) ? ORCHARDS[dist.k % ORCHARDS.length] : BLOCKS[dist.k % BLOCKS.length]
         cells[py * bw + px] = dist.k
       }
@@ -700,6 +744,33 @@ function paint(f: Field, { shadows, plazas, casts, basins }: GroundInput) {
     og.putImageData(oi, 0, 0)
     g.drawImage(over, 0, 0)
     over.width = over.height = 0
+  }
+
+  // ---- The blocks' shadows across the streets, all falling the same way as the towers' (drawn solid on a sheet of
+  // their own, then laid on see-through, so where two overlap it isn't darker).
+  if (blocks.length) {
+    const sheet = document.createElement('canvas')
+    sheet.width = w
+    sheet.height = h
+    const sg = sheet.getContext('2d')!
+    sg.fillStyle = '#6E4E78'
+    const poly = (pts: [number, number][]) => {
+      sg.beginPath()
+      pts.forEach(([px, py], i) => (i ? sg.lineTo(px, py) : sg.moveTo(px, py)))
+      sg.closePath()
+      sg.fill()
+    }
+    for (const { at, h: tall } of blocks) {
+      const len = tall * BLOCK_SUN
+      const base = at.map((c) => P(c))
+      const cast = at.map(([x, z]) => P([x + SUN.x * len, z + SUN.z * len]))
+      poly(cast)
+      for (let j = 0; j < 4; j++) poly([base[j], base[(j + 1) % 4], cast[(j + 1) % 4], cast[j]])
+    }
+    g.globalAlpha = 0.2
+    g.drawImage(sheet, 0, 0)
+    g.globalAlpha = 1
+    sheet.width = sheet.height = 0
   }
 
   // ---- The parks: lighter and darker lawn, a pale path round each lake, the lakes.
