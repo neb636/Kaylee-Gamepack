@@ -1,0 +1,65 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "ice.arrive",
+  "title": "China › Ice › Arrive",
+  "intro": "The tiger, in the story (a tap skips it).",
+  "page": "china-ice-arrive.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 5,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "ice.arrive.0",
+      "text": "Nee how! Brrr, it is so cold!",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "ice.arrive.1",
+      "text": "Help me build an ice castle!",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "ice",
+        "arrive",
+        "0"
+      ],
+      "text": "Nee how! Brrr, it is so cold!",
+      "voice": "tiger",
+      "key": "ice.arrive.0",
+      "part": "ice › arrive",
+      "when": "The tiger, in the story (a tap skips it).",
+      "ms": 3504,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "arrive",
+        "1"
+      ],
+      "text": "Help me build an ice castle!",
+      "voice": "tiger",
+      "key": "ice.arrive.1",
+      "part": "ice › arrive",
+      "when": "",
+      "ms": 1800,
+      "flags": [
+        "new"
+      ]
+    }
+  ]
+}

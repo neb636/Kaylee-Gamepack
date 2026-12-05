@@ -1,0 +1,151 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "stickers",
+  "title": "China › Stickers",
+  "intro": "",
+  "page": "china-stickers.html",
+  "audio": null,
+  "lines": 6,
+  "seconds": 31,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "stickers.bamboo",
+      "text": "Giant panda sticker! Panda babies are born as tiny as a stick of butter!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "stickers.wall",
+      "text": "Golden monkey sticker! These monkeys have sky-blue faces!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "stickers.dumplings",
+      "text": "Pekingese sticker! These puppies from China look like tiny lions!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "stickers.hotpot",
+      "text": "Red panda sticker! Red pandas stand up tall when they are surprised!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "stickers.brush",
+      "text": "Crane sticker! Red-crowned cranes dance to say hello!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "stickers.ice",
+      "text": "Tiger sticker! Amur tigers live where it is snowy and cold!",
+      "flags": [
+        "long",
+        "reused"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "stickers",
+        "bamboo"
+      ],
+      "text": "Giant panda sticker! Panda babies are born as tiny as a stick of butter!",
+      "voice": "sparkle",
+      "key": "stickers.bamboo",
+      "part": "stickers",
+      "when": "",
+      "ms": 6863,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "stickers",
+        "wall"
+      ],
+      "text": "Golden monkey sticker! These monkeys have sky-blue faces!",
+      "voice": "sparkle",
+      "key": "stickers.wall",
+      "part": "stickers",
+      "when": "",
+      "ms": 4746,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "stickers",
+        "dumplings"
+      ],
+      "text": "Pekingese sticker! These puppies from China look like tiny lions!",
+      "voice": "sparkle",
+      "key": "stickers.dumplings",
+      "part": "stickers",
+      "when": "",
+      "ms": 4887,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "stickers",
+        "hotpot"
+      ],
+      "text": "Red panda sticker! Red pandas stand up tall when they are surprised!",
+      "voice": "sparkle",
+      "key": "stickers.hotpot",
+      "part": "stickers",
+      "when": "",
+      "ms": 4864,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "stickers",
+        "brush"
+      ],
+      "text": "Crane sticker! Red-crowned cranes dance to say hello!",
+      "voice": "sparkle",
+      "key": "stickers.brush",
+      "part": "stickers",
+      "when": "",
+      "ms": 4922,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "stickers",
+        "ice"
+      ],
+      "text": "Tiger sticker! Amur tigers live where it is snowy and cold!",
+      "voice": "sparkle",
+      "key": "stickers.ice",
+      "part": "stickers",
+      "when": "",
+      "ms": 4738,
+      "flags": [
+        "long",
+        "reused"
+      ]
+    }
+  ]
+}
