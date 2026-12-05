@@ -69,4 +69,4 @@ export const TOWERS: Pt[] = [[611, 377], [667, 404], [722, 433], [777, 416], [83
 export const PANDA_REACH = 78
 
 /** Where the map's friends live and where each world's surprise happens, in map units: a sparkle on Everest, the camels, the panda in the bamboo, a sheep on the grass, a firework over the fields, a flurry of snow, the dragon in the sea. */
-export const SPOTS = { everest: [359, 609], camels: [287, 410], panda: [803, 549], sheep: [994, 304], firework: [1003, 534], snow: [1155, 121], dragon: [1352, 778] } as const
+export const SPOTS = { everest: [359, 609], camels: [287, 410], panda: [803, 549], sheep: [977, 267], firework: [1003, 534], snow: [1155, 121], dragon: [1352, 778] } as const

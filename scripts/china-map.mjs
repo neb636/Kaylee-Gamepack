@@ -342,7 +342,7 @@ const SPOTS = {
   everest: [everest.p[0], everest.p[1] - everest.w * 0.74],
   camels: CAMELS,
   panda: PANDA,
-  sheep: at([116.2, 43.3]),
+  sheep: at([115.4, 44.7]),
   firework: at([116.6, 34.6]),
   snow: at([123.6, 50.2]),
   dragon: [1352, 778],

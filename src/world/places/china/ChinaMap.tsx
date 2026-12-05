@@ -3,14 +3,15 @@
 // the snowy pine forests of the north-east, the green east with the Yellow River and the Yangtze, and the Great Wall
 // along its real line. A cartographic view, used only on the hub. Friends live on it (map/friends.tsx): two camels
 // in the desert, a panda in the bamboo, a dragon swimming in the sea. Tapping a world does something small there and,
-// now and then, says a fact: the camels trot, the panda hops, a sheep jumps, the wall's towers light up, Everest
-// glints, snow falls, a firework goes up where she tapped, the dragon leaps. Three clouds drift over.
+// now and then, says a fact: the camels walk off and back, the panda waves her bamboo, a sheep bounds by, the wall's
+// towers light up, Everest glints, snow falls, a firework goes up where she tapped, the dragon rears up after its
+// pearl. The friends are little puppets with moving parts; this file only moves them across the map. Three clouds drift over.
 import { motion } from 'motion/react'
 import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { say, sounds, type Line } from '../../../sdk'
 import { art } from './art'
 import { L } from './lines'
-import { Camel, Dragon, FEET, Panda, Sheep } from './map/friends'
+import { CAMEL_WALK, Camel, Dragon, FEET, Panda, SHEEP_RUN, Sheep } from './map/friends'
 import { msfx } from './map/sfx'
 import { DESERT, HAINAN, MAINLAND, MAP_H, MAP_W, NEIGHBOURS, NORTH_EAST, PANDA_REACH, PLATEAU, SPOTS, STEPPE, TOWERS, WALL, WALL_REACH, type Pt } from './mapLand'
 
@@ -97,43 +98,38 @@ export function ChinaMap() {
       {/* The picture on a layer of its own, so the pins bobbing over it never make it draw again. */}
       <img src={art.map} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', willChange: 'transform', pointerEvents: 'none' }} />
 
-      {/* The camels: a mother and her calf, who trot a few steps when the desert is tapped. */}
-      <OnMap spot={SPOTS.camels} feet={FEET.camel} wide={FEET.camel.w * 1.05}>
-        <motion.div key={seen.desert} initial={false} animate={seen.desert ? { x: ['0%', '26%', '26%', '0%'], y: ['0%', '-7%', '0%', '-7%', '0%', '-7%', '0%'] } : undefined} transition={{ duration: 1.5, x: { duration: 1.5, times: [0, 0.45, 0.6, 1], ease: 'easeInOut' } }} style={{ willChange: 'transform' }}>
-          <Camel style={whole} />
-        </motion.div>
-      </OnMap>
-      <OnMap spot={[SPOTS.camels[0] - 62, SPOTS.camels[1] + 12]} feet={FEET.camel} wide={FEET.camel.w * 0.62}>
-        <motion.div key={seen.desert} initial={false} animate={seen.desert ? { x: ['0%', '40%', '40%', '0%'], y: ['0%', '-16%', '0%', '-16%', '0%', '-16%', '0%'] } : undefined} transition={{ duration: 1.5, delay: 0.12, x: { duration: 1.5, delay: 0.12, times: [0, 0.45, 0.6, 1], ease: 'easeInOut' } }} style={{ willChange: 'transform' }}>
-          <Camel style={whole} />
-        </motion.div>
-      </OnMap>
-
-      {/* The panda in the bamboo, rocking as she eats; she hops when she is tapped. */}
-      <OnMap spot={SPOTS.panda} feet={FEET.panda} wide={FEET.panda.w * 1.2}>
-        <motion.div key={seen.panda} initial={false} animate={seen.panda ? { y: ['0%', '-24%', '0%', '-12%', '0%'], rotate: [0, -8, 8, -4, 0] } : undefined} transition={{ duration: 0.9, ease: 'easeOut' }} style={{ transformOrigin: '50% 100%', willChange: 'transform' }}>
-          <motion.div animate={{ rotate: [-3, 3, -3] }} transition={{ repeat: Infinity, duration: 3.2, ease: 'easeInOut' }} style={{ transformOrigin: '50% 100%', willChange: 'transform' }}>
-            <Panda style={whole} />
+      {/* The camels, a mother and her calf: poke the desert and they walk a few steps east; poke again and they turn
+          and walk back (their legs do the walking: map/friends.tsx). */}
+      {([[0, 0, 1.05, 26, 0], [-62, 12, 0.62, 40, 0.12]] as const).map(([dx, dy, size, far, delay], i) => (
+        <OnMap key={i} spot={[SPOTS.camels[0] + dx, SPOTS.camels[1] + dy]} feet={FEET.camel} wide={FEET.camel.w * size}>
+          <motion.div initial={false} animate={{ x: seen.desert % 2 ? `${far}%` : '0%' }} transition={{ duration: CAMEL_WALK, delay, ease: 'easeInOut' }} style={{ willChange: 'transform' }}>
+            {/* facing the way they last walked: east first, west on the way home */}
+            <div style={{ scale: seen.desert && seen.desert % 2 === 0 ? '-1 1' : undefined, transformOrigin: `${FEET.camel.x}% 50%` }}>
+              <Camel style={whole} go={seen.desert} />
+            </div>
           </motion.div>
+        </OnMap>
+      ))}
+
+      {/* The panda in the bamboo, munching; poked, she bounces on her bottom and waves her bamboo. */}
+      <OnMap spot={SPOTS.panda} feet={FEET.panda} wide={FEET.panda.w * 1.2}>
+        <motion.div key={seen.panda} initial={false} animate={seen.panda ? { y: ['0%', '-20%', '0%', '-9%', '0%'] } : undefined} transition={{ duration: 0.9, ease: 'easeOut' }} style={{ willChange: 'transform' }}>
+          <Panda style={whole} go={seen.panda} />
         </motion.div>
       </OnMap>
 
-      {/* A sheep that jumps out of the flock when the grasslands are tapped. */}
+      {/* A sheep that bounds out of the flock when the grasslands are tapped. */}
       {seen.grass > 0 && (
         <OnMap spot={SPOTS.sheep} feet={FEET.sheep} wide={FEET.sheep.w * 1.5}>
-          <motion.div key={seen.grass} initial={{ x: '-160%', opacity: 0 }} animate={{ x: ['-160%', '160%'], y: ['0%', '-90%', '0%', '-90%', '0%', '-90%', '0%'], opacity: [0, 1, 1, 0] }} transition={{ duration: 1.4, ease: 'linear', y: { duration: 1.4, ease: 'easeOut' }, opacity: { duration: 1.4, times: [0, 0.12, 0.85, 1] } }} style={{ willChange: 'transform' }}>
+          <motion.div key={seen.grass} initial={{ x: '-160%', opacity: 0 }} animate={{ x: ['-160%', '160%'], y: ['0%', '-90%', '0%', '-90%', '0%', '-90%', '0%'], opacity: [0, 1, 1, 0] }} transition={{ duration: SHEEP_RUN, ease: 'linear', y: { duration: SHEEP_RUN, ease: 'easeOut' }, opacity: { duration: SHEEP_RUN, times: [0, 0.12, 0.85, 1] } }} style={{ willChange: 'transform' }}>
             <Sheep style={whole} />
           </motion.div>
         </OnMap>
       )}
 
-      {/* The dragon in the sea, bobbing along; it leaps when the sea is tapped. */}
+      {/* The dragon in the sea, swimming on the spot; it rears up after its pearl when the sea is tapped. */}
       <OnMap spot={SPOTS.dragon} feet={FEET.dragon} wide={FEET.dragon.w * 1.12}>
-        <motion.div key={seen.sea} initial={false} animate={seen.sea ? { y: ['0%', '-30%', '6%', '0%'], rotate: [0, -7, 4, 0] } : undefined} transition={{ duration: 1.3, times: [0, 0.4, 0.8, 1], ease: 'easeInOut' }} style={{ willChange: 'transform' }}>
-          <motion.div animate={{ y: ['0%', '-4%', '0%'], rotate: [-1.2, 1.2, -1.2] }} transition={{ repeat: Infinity, duration: 3.6, ease: 'easeInOut' }} style={{ willChange: 'transform' }}>
-            <Dragon style={whole} />
-          </motion.div>
-        </motion.div>
+        <Dragon style={whole} go={seen.sea} />
       </OnMap>
 
       <Cloud drift={5} secs={40} style={{ left: '3%', top: '63%', width: '10%' }} />
