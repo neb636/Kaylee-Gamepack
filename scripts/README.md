@@ -60,6 +60,7 @@ One line each; the header comment at the top of every script says how to run it.
 | `peru-map.mjs` | Draws Peru's hub map (the SVG and `mapLand.ts`): the real outline, rivers and lake from Natural Earth, the rest by hand |
 | `australia-map.mjs` | Draws Australia's hub map (SVG, its webp copy and `mapLand.ts`) |
 | `egypt-map.mjs` | Draws Egypt's hub map the same way: the real outline, the Nile, its delta and Lake Nasser from Natural Earth, the rest by hand |
+| `italy-map.mjs` | Draws Italy's hub map the same way: the real outline, islands and the Po from Natural Earth, the rest by hand |
 | `krabi-map-land.mjs` | Writes the Krabi map's coasts from Natural Earth |
 | `venice-art.mjs` | Writes Venice's 34 SVG pictures (change the drawing here, not the files) |
 

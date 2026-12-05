@@ -146,8 +146,18 @@ const crown = (id, [base, shade, light]) =>
 const TREE = crown('tree', C.tree)
 const BLOSSOM = crown('blossom', C.blossom)
 const JUNGLE = crown('jungle', C.jungle)
-/** A pine with snow on its shoulders, 24 wide and 36 tall. */
-const PINE = `<g id="pine"><rect x="-2" y="-2" width="4" height="9" rx="2" fill="${C.trunk}"/><path d="M0 -30Q1.5 -29 2 -28L9 -15H5.500L12.500 -1Q0 2.500 -12.500 -1L-5.500 -15H-9L-2 -28Q-1.500 -29 0 -30Z" fill="${C.pine[0]}"/><path d="M0 -30Q1.5 -29 2 -28L9 -15H5.500L12.500 -1Q7 0.500 2 1L4 -15H1Z" fill="${C.pine[1]}"/><path d="M0 -30Q1.5 -29 2 -28L5.500 -21.500Q3.500 -19.500 1.500 -21.500Q0 -19.500 -1.500 -21.500Q-3.500 -19.500 -5.500 -21.500L-2 -28Q-1.500 -29 0 -30Z" fill="#fff"/><path d="M-5.500 -15L-8.500 -9Q-6.500 -7 -4.500 -9.500Q-2.500 -7 -0.500 -9.500Q1.500 -7 3.500 -9.500Q5.500 -7.500 8.500 -9L5.500 -15Z" fill="#fff" opacity="0.92"/></g>`
+// The north-east's trees, standing on their foot, about 26 wide and 36 tall. Three looks to choose from (not the
+// pointed Christmas-tree pine the user didn't like); NORTH_TREE picks one, `--north=<frost|birch|cloud>` tries another.
+const NORTH_TREES = {
+  /** A birch: a pale trunk with dark marks (outlined, so it shows on the snow) and a tall soft crown with snow on top. */
+  birch: `<g id="north"><rect x="-2.600" y="-19" width="5.200" height="19" rx="2.600" fill="#f6f1ea" stroke="#9c8fb4" stroke-width="1.200"/><rect x="-2" y="-5.500" width="3" height="1.700" rx="0.850" fill="#4a4258"/><rect x="-0.200" y="-11" width="2.200" height="1.500" rx="0.750" fill="#4a4258"/><rect x="-2" y="-15.500" width="2" height="1.400" rx="0.700" fill="#4a4258"/><ellipse cy="-27" rx="10.500" ry="13.500" fill="${C.pine[1]}"/><ellipse cx="-1.200" cy="-28.500" rx="9.200" ry="12" fill="${C.pine[0]}"/><path d="M-8.500 -33Q-7 -41.500 -0.500 -41.500Q7 -41 8.500 -34Q6 -32 3.500 -34Q1 -31.500 -1.500 -34Q-4 -31.500 -6.500 -34Q-7.800 -32 -8.500 -33Z" fill="#fff"/><circle cx="-4.800" cy="-25" r="2.300" fill="${C.pine[2]}"/></g>`,
+  /** A frosted round tree: the east's round tree in winter, a cap of snow on its crown. */
+  frost: `<g id="north"><rect x="-2.200" y="-12" width="4.400" height="12" rx="2.200" fill="${C.trunk}"/><circle cy="-22" r="13" fill="${C.pine[1]}"/><circle cx="-1.500" cy="-23.700" r="11.200" fill="${C.pine[0]}"/><path d="M-12 -24Q-12 -36 -1 -36.500Q11 -36 12.500 -25Q9.500 -22 7 -25Q4 -21.500 1 -25Q-2 -21.500 -5 -25Q-8 -21.500 -12 -24Z" fill="#fff"/><circle cx="-6" cy="-18" r="2.600" fill="${C.pine[2]}"/></g>`,
+  /** A cloud tree: three soft round puffs on one trunk, snow on top of them. */
+  cloud: `<g id="north"><rect x="-2.200" y="-11" width="4.400" height="11" rx="2.200" fill="${C.trunk}"/><circle cx="-7" cy="-17" r="8" fill="${C.pine[1]}"/><circle cx="7" cy="-17" r="8" fill="${C.pine[1]}"/><circle cy="-25" r="10" fill="${C.pine[1]}"/><circle cx="-7.800" cy="-18" r="6.800" fill="${C.pine[0]}"/><circle cx="6" cy="-18" r="6.800" fill="${C.pine[0]}"/><circle cx="-1" cy="-26" r="8.700" fill="${C.pine[0]}"/><path d="M-9.500 -27Q-9 -35.500 -1 -35.500Q7.500 -35 9 -28Q6.500 -25.500 4 -28Q1 -25 -2 -28Q-5 -25 -7.500 -27.800Q-8.500 -26 -9.500 -27Z" fill="#fff"/><circle cx="-9.500" cy="-19" r="2" fill="${C.pine[2]}"/></g>`,
+}
+const NORTH_TREE = process.argv.find((a) => a.startsWith('--north='))?.slice(8) || 'frost'
+const NORTH = NORTH_TREES[NORTH_TREE]
 const PALM = `<g id="palm"><path d="M-3 22Q-6 6 1 -6L5 -5Q0 7 4 22Z" fill="${C.trunk}"/>${[
   [-158, 1],
   [-112, 0],
@@ -227,7 +237,7 @@ const keep = (p, r) => (kept.push({ p, r }), p)
 const roomy = (p, r) => kept.every((k) => dist(k.p, p) > k.r + r)
 
 // The snowy mountains: Everest and the Himalayas along the southern border, the Kunlun along the plateau's northern
-// edge, the Tian Shan and the Altai in the far north-west.
+// edge.
 const peaks = []
 const tryPeak = (ll, w) => {
   const p = at(ll)
@@ -238,19 +248,15 @@ const tryPeak = (ll, w) => {
   peaks.push({ p, w, h })
   keep([p[0], p[1] - h * 0.35], w * 0.42)
 }
-// Everest first, the biggest, as near its real spot on the border as its foot fits.
-for (let lat = 28.4; !peaks.length; lat += 0.15) tryPeak([86.93, lat], 100)
+// Everest first, the biggest: up in the plateau's open middle (the user moved it off the border, where it crowded
+// its neighbour), on the real Everest's line of longitude.
+for (let lat = 31.4; !peaks.length; lat += 0.15) tryPeak([86.93, lat], 100)
 for (const [lon, lat, w] of [
-  // the Himalayas
-  [82.4, 30.3, 70], [90.6, 28.75, 76], [95.4, 29.2, 62],
-  // the Kunlun and the Karakoram
-  [77.2, 36.5, 68], [82.6, 35.8, 72], [88.4, 36.0, 62], [94.2, 35.6, 66],
-  // the middle of the plateau
-  [85.6, 32.8, 56], [92.4, 32.3, 58], [98.4, 32.6, 54],
-  // the Hengduan, where the plateau drops to the east
-  [99.6, 28.4, 56],
-  // the Tian Shan and the Altai
-  [80.6, 42.3, 72], [86.4, 43.4, 60],
+  // the Himalayas (the plateau's middle stays open: a few big peaks read calmer than a crowd of small ones)
+  [90.6, 28.75, 76],
+  // the Kunlun
+  [82.6, 35.8, 72], [94.2, 35.6, 66],
+  // (no Tian Shan peak in the desert: the user took it out)
 ])
   tryPeak([lon, lat], w)
 peaks.sort((a, b) => a.p[1] - b.p[1])
@@ -284,14 +290,14 @@ for (let i = 0; i < 900 && tufts.length < 5; i++) {
 const PANDA = keep(at([107.4, 34.05]), 34)
 const bamboos = [
   ...[[-44, 2, 1], [-27, -8, 0.8], [38, 6, 0.95], [56, -3, 0.75]].map(([dx, dy, k]) => ({ p: [PANDA[0] + dx, PANDA[1] + dy], k })),
-  ...[[104.6, 27.9, 0.9], [105.5, 27.5, 0.75], [103.9, 27.4, 0.8]].map(([lon, lat, k]) => ({ p: at([lon, lat]), k })),
+  ...[[104.6, 27.9, 0.9]].map(([lon, lat, k]) => ({ p: at([lon, lat]), k })),
 ].filter(({ p }) => onLand(p))
 bamboos.forEach(({ p, k }) => keep([p[0], p[1] - 22 * k], 20 * k))
 
 // The Li River's hills by Guilin; rice terraces in the hills of the south.
-const KARSTS = [[112.5, 25.55, 0.8], [113.3, 25.75, 1.1], [114.2, 25.6, 0.9], [113.75, 25.2, 0.75], [112.95, 25.1, 1], [114.9, 25.3, 0.7]].map(([lon, lat, k]) => ({ p: at([lon, lat]), k })).sort((a, b) => a.p[1] - b.p[1])
+const KARSTS = [[113.3, 25.75, 1.1], [114.2, 25.6, 0.9], [112.95, 25.1, 1]].map(([lon, lat, k]) => ({ p: at([lon, lat]), k })).sort((a, b) => a.p[1] - b.p[1])
 KARSTS.forEach(({ p, k }) => keep([p[0], p[1] - 22 * k], 24 * k))
-const terraces = [[101.7, 23.6, 1.15], [117.3, 25.5, 1], [106.2, 26.6, 0.9]].map(([lon, lat, k]) => ({ p: keep(at([lon, lat]), 26 * k), k }))
+const terraces = [[101.7, 23.6, 1.15], [117.3, 25.5, 1]].map(([lon, lat, k]) => ({ p: keep(at([lon, lat]), 26 * k), k }))
 
 // Fields along the two great rivers: rice, wheat and yellow rapeseed.
 const fields = [
@@ -321,16 +327,15 @@ for (let i = spots.length - 1; i > 0; i--) {
   const j = Math.floor(rnd() * (i + 1))
   ;[spots[i], spots[j]] = [spots[j], spots[i]]
 }
-for (const small of [false, true]) {
-  for (const p of spots) {
-    const kind = isNorthEast(p) ? 'pine' : isSouth(p) ? 'south' : isEast(p) ? 'east' : null
-    if (!kind) continue
-    const r = kind === 'pine' ? (small ? 9 : 11.5 + rnd() * 3) : small ? 9.5 + rnd() * 2 : 13.5 + rnd() * 5
-    const gap = kind === 'pine' ? (small ? 26 : 30) : small ? 30 : 34
-    if (toBorder(p) < r + 5 || !roomFor(p, r, gap) || !roomy(p, r + 3) || !clearOfPins(p, PIN_R - 22 + r)) continue
-    if (riverLines.some((l) => toLine(p, l) < r + 7) || toLine(p, WALL) < r + 16 || inside(PLATEAU, [p[0] - 14, p[1]])) continue
-    trees.push({ p, r, kind, pink: kind !== 'pine' && trees.length % 5 === 2, palm: kind === 'south' && !small && toBorder(p) < 46 && p[1] > 780 })
-  }
+// Few and big, with wide room between them: the green east stays calm (the user found it too busy).
+for (const p of spots) {
+  const kind = isNorthEast(p) ? 'pine' : isSouth(p) ? 'south' : isEast(p) ? 'east' : null
+  if (!kind) continue
+  const r = kind === 'pine' ? 11.5 + rnd() * 3 : 13.5 + rnd() * 5
+  const gap = kind === 'pine' ? 50 : 54
+  if (toBorder(p) < r + 5 || !roomFor(p, r, gap) || !roomy(p, r + 3) || !clearOfPins(p, PIN_R - 22 + r)) continue
+  if (riverLines.some((l) => toLine(p, l) < r + 7) || toLine(p, WALL) < r + 16 || inside(PLATEAU, [p[0] - 14, p[1]])) continue
+  trees.push({ p, r, kind, pink: kind !== 'pine' && trees.length % 5 === 2, palm: kind === 'south' && toBorder(p) < 46 && p[1] > 780 })
 }
 // Hainan is all palms.
 for (const [lon, lat] of [[109.5, 19.4], [110.3, 19.0], [109.3, 18.75]]) trees.push({ p: at([lon, lat]), r: 15, kind: 'south', palm: true })
@@ -394,7 +399,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">
     ${TREE}
     ${BLOSSOM}
     ${JUNGLE}
-    ${PINE}
+    ${NORTH}
     ${PALM}
     ${PEAK}
     ${BAMBOO}
@@ -471,7 +476,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">
   <ellipse cx="${r5(at([113.4, 25.2])[0])}" cy="${r5(at([113.4, 25.2])[1] + 5)}" rx="44" ry="6" fill="#fff" opacity="0.7"/>
   ${bamboos.sort((a, b) => a.p[1] - b.p[1]).map(({ p, k }) => put('bamboo', p, k)).join('\n  ')}
   <!-- the trees, far ones first -->
-  ${trees.map(({ p, r, kind, pink, palm }) => (palm ? put('palm', p, r / 17) : kind === 'pine' ? put('pine', [p[0], p[1] + r * 0.6], r / 11.5) : put(pink ? 'blossom' : kind === 'south' ? 'jungle' : 'tree', p, r / 10))).join('\n  ')}
+  ${trees.map(({ p, r, kind, pink, palm }) => (palm ? put('palm', p, r / 17) : kind === 'pine' ? put('north', [p[0], p[1] + r * 0.6], r / 11.5) : put(pink ? 'blossom' : kind === 'south' ? 'jungle' : 'tree', p, r / 10))).join('\n  ')}
   <!-- the sea: little waves and a junk sailing home -->
   <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.85">
     ${[[1330, 500], [1452, 610], [1250, 700], [1420, 880], [1300, 940], [930, 905], [1440, 250], [420, 965], [1466, 470]].map((p, i) => wave(p, 0.8 + (i % 3) * 0.15)).join('\n    ')}

@@ -1,0 +1,7 @@
+[
+ {"id": "marmot", "label": "a marmot pops out of the Alps' snow", "prompt": "A cheerful little alpine marmot pops out of soft snow and gives one short bright whistle. Gentle, close, toy-like. No music, no human voices.", "seconds": 1.2},
+ {"id": "olives", "label": "olives drop off a tree", "prompt": "Three little olives drop off a tree and bounce softly on grass: plip, plop, plop. Light, round, toy-like. No music, no voices.", "seconds": 1.1},
+ {"id": "flowers", "label": "flowers pop up in the grass", "prompt": "Little flowers pop up out of the grass with three soft cheerful pops and a tiny sparkle. Toy-like, gentle. No music, no voices.", "seconds": 1},
+ {"id": "wave", "label": "a wave rolls in", "prompt": "One gentle sea wave rolling in and washing softly onto sand. Calm, warm, short. No music, no voices.", "seconds": 2},
+ {"id": "kick", "label": "the boot kicks a ball", "prompt": "A cartoon kick of a soft rubber ball: a bouncy thump and a springy boing as it flies away. Playful, toy-like. No music, no voices.", "seconds": 1}
+]

@@ -11,9 +11,10 @@ user as "you" everywhere (PR, `review.json`, captions, link labels); never "Dad"
 
 ## 1. Branches and PRs
 
-- **A toy:** one branch (`<your GitHub login>/<toy>`) and one PR for its whole life, a **draft** until the Ship
-  check-in, so nothing reaches Kaylee before the user has seen it finished.
-- **A fix or a guidance/tooling change:** its own small branch and PR, ready for review at once.
+- **A toy:** one branch (`<your GitHub login>/<toy>`) and one PR for its whole life. Nothing reaches Kaylee
+  before the user merges it at Ship.
+- **A fix or a guidance/tooling change:** its own small branch and PR.
+- **Every PR opens ready for review, never as a draft:** a draft doesn't trigger the Codex review.
 - Before pushing a shallow clone's branch, `git fetch origin main` (rebase if needed). Never merge yourself.
 
 ## 2. The review page
@@ -38,13 +39,13 @@ user as "you" everywhere (PR, `review.json`, captions, link labels); never "Dad"
 Open it with the REST API (works in every session; GraphQL doesn't in the cloud):
 
 ```
-gh api repos/neb636/Kaylee-Gamepack/pulls -f title='<Toy>: <check-in>' -f head='<branch>' -f base=main -F draft=true -F body=@body.md
+gh api repos/neb636/Kaylee-Gamepack/pulls -f title='<Toy>: <check-in>' -f head='<branch>' -f base=main -F draft=false -F body=@body.md
 gh api repos/neb636/Kaylee-Gamepack/issues/<n>/assignees -f 'assignees[]=neb636'
 gh api -X PATCH repos/neb636/Kaylee-Gamepack/pulls/<n> -F body=@body.md      # each check-in
-gh pr ready <n>    # at Ship; in a cloud session: gh api -X POST repos/neb636/Kaylee-Gamepack/pulls/<n>/ccr/ready_for_review
+gh pr ready <n>    # only if a PR somehow opened as a draft; cloud: gh api -X POST repos/neb636/Kaylee-Gamepack/pulls/<n>/ccr/ready_for_review
 ```
 
-(`-F draft=false` for a fix.) The preview lives at `https://neb636.github.io/Kaylee-Gamepack/pr-preview/pr-<n>/`.
+The preview lives at `https://neb636.github.io/Kaylee-Gamepack/pr-preview/pr-<n>/`.
 
 ```markdown
 **Hear the script.** <What Kaylee gets, one line.>
