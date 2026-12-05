@@ -4,32 +4,23 @@ import bgDiningTall from './assets/bg-dining-wall-tall.webp'
 import bgDining from './assets/bg-dining-wall.webp'
 import bgKitchenTall from './assets/bg-dumpling-kitchen-tall.webp'
 import bgKitchen from './assets/bg-dumpling-kitchen.webp'
-import bgLiRiverTall from './assets/bg-li-river-tall.webp'
-import bgLiRiver from './assets/bg-li-river.webp'
 import bgWall from './assets/bg-great-wall-wide.webp'
 import bgBund from './assets/bg-shanghai-bund.webp'
 import bgOldtown from './assets/bg-shanghai-oldtown.webp'
 import bunnies from './assets/bunny-twins.webp'
 import charSiuBao from './assets/char-siu-bao.webp'
 import cheffu from './assets/cheffu.webp'
-import crane from './assets/crane.webp'
 import doudou from './assets/doudou.webp'
 import eggTart from './assets/egg-tart.webp'
 import grandpa from './assets/grandpa-turtle.webp'
 import harGow from './assets/har-gow.webp'
 import hong from './assets/hong.webp'
 import houhou from './assets/houhou.webp'
-import inkBird from './assets/ink-bird.webp'
-import inkMountains from './assets/ink-mountains.webp'
-import inkPerson from './assets/ink-person.webp'
-import inkTree from './assets/ink-tree.webp'
 import lulu from './assets/lulu.webp'
-import magicBrush from './assets/magic-brush.webp'
 import goose from './assets/mrs-goose.webp'
 import nainai from './assets/nainai.webp'
 import map from './assets/scene-china-map.webp'
 import pinBamboo from './assets/pin-bamboo.svg'
-import pinBrush from './assets/pin-brush.svg'
 import pinDumplings from './assets/pin-dumplings.svg'
 import pinHotpot from './assets/pin-hotpot.svg'
 import pinIce from './assets/pin-ice.svg'
@@ -71,14 +62,11 @@ export const art = {
   bgDiningTall,
   bgKitchen,
   bgKitchenTall,
-  bgLiRiver,
-  bgLiRiverTall,
   bgOldtown,
   bgWall,
   bunnies,
   charSiuBao,
   cheffu,
-  crane,
   doudou,
   eggTart,
   goose,
@@ -86,16 +74,10 @@ export const art = {
   harGow,
   hong,
   houhou,
-  inkBird,
-  inkMountains,
-  inkPerson,
-  inkTree,
   lulu,
-  magicBrush,
   map,
   nainai,
   pinBamboo,
-  pinBrush,
   pinDumplings,
   pinHotpot,
   pinIce,

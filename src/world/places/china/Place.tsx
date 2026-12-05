@@ -1,6 +1,6 @@
 // China: "Bao Bao's Dragon Parade" (plan: planning/around-the-world/china.md (retired; in git history)). Built in stages: the map and the
-// Shanghai Dumpling House came first, then the Bamboo Forest and the Great Wall, then Hotpot Night, the Magic Brush,
-// the Ice Castle (it took the Bullet Train's place) and the Dragon Parade finale. Every pin is open from the start; each stamp brings a friend to the parade.
+// Shanghai Dumpling House came first, then the Bamboo Forest and the Great Wall, then Hotpot Night,
+// the Magic Brush (retired 2026-12; a tea farm takes its place next), the Ice Castle (it took the Bullet Train's place) and the Dragon Parade finale. Every pin is open from the start; each stamp brings a friend to the parade.
 // The hub's map is drawn by hand (ChinaMap.tsx, from scripts/china-map.mjs), with a round picture pin for each place.
 import { motion } from 'motion/react'
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react'
@@ -12,7 +12,6 @@ import { VideoBreak } from '../../kit/Theater'
 import { StoryBeat } from '../../kit/StoryBeat'
 import type { PlaceProps, PlaceVideo } from '../../types'
 import { BambooForest } from './activities/bamboo/BambooForest'
-import { MagicBrush } from './activities/brush/MagicBrush'
 import { DumplingHouse } from './activities/dumplings/DumplingHouse'
 import { IceCastle } from './activities/ice/IceCastle'
 import { Hotpot } from './activities/hotpot/Hotpot'
@@ -31,13 +30,12 @@ const ACTIVITIES: Record<string, ComponentType<ActivityProps>> = {
   bamboo: BambooForest,
   wall: GreatWall,
   hotpot: Hotpot,
-  brush: MagicBrush,
   ice: IceCastle,
   dumplings: DumplingHouse,
 }
 
 /** Each pin's round picture: its place, drawn by hand (assets/pin-*.svg). The pins' spots come with the map (meta.ts). */
-const PIN_IMG: Record<string, string> = { bamboo: art.pinBamboo, wall: art.pinWall, hotpot: art.pinHotpot, brush: art.pinBrush, ice: art.pinIce, dumplings: art.pinDumplings }
+const PIN_IMG: Record<string, string> = { bamboo: art.pinBamboo, wall: art.pinWall, hotpot: art.pinHotpot, ice: art.pinIce, dumplings: art.pinDumplings }
 
 export default function Place(props: PlaceProps) {
   const { meta, activity, stamps, setProgress, onWin } = props

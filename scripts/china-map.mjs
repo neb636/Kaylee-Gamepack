@@ -202,17 +202,16 @@ const PLACES = {
   bamboo: at([104.07, 30.67]), // Chengdu, below the panda mountains
   wall: at([116.0, 40.4]), // the Great Wall at Badaling, by Beijing
   hotpot: at([106.55, 29.56]), // Chongqing, the home of hotpot
-  brush: at([110.29, 25.27]), // Guilin and the Li River's hills
   ice: at([126.6, 45.8]), // Harbin and its ice festival
   dumplings: at([121.47, 31.23]), // Shanghai
 }
 /**
- * Their pins. A pin is an eighth of the map wide (a seventh on a phone), and Chengdu, Chongqing and Guilin are close
- * together, so those three are nudged apart until none covers another: the pandas up into their mountains, the hotpot
- * down the Yangtze, the brush toward the south coast.
+ * Their pins. A pin is an eighth of the map wide (a seventh on a phone), and Chengdu and Chongqing are close
+ * together, so those two are nudged apart until neither covers the other: the pandas up into their mountains, the hotpot
+ * down the Yangtze.
  */
 const nudge = ([x, y], dx, dy) => [x + dx, y + dy]
-const PINS = { ...PLACES, bamboo: nudge(PLACES.bamboo, -64, -24), hotpot: nudge(PLACES.hotpot, 86, -20), brush: nudge(PLACES.brush, -30, 66) }
+const PINS = { ...PLACES, bamboo: nudge(PLACES.bamboo, -64, -24), hotpot: nudge(PLACES.hotpot, 86, -20) }
 const PIN_R = 92
 const clearOfPins = (p, by = PIN_R) => Object.values(PINS).every((pin) => dist(pin, p) > by)
 
@@ -287,7 +286,7 @@ const bamboos = [
 ].filter(({ p }) => onLand(p))
 bamboos.forEach(({ p, k }) => keep([p[0], p[1] - 22 * k], 20 * k))
 
-// The Li River's hills, beside the brush's pin; rice terraces in the hills of the south.
+// The Li River's hills by Guilin; rice terraces in the hills of the south.
 const KARSTS = [[112.5, 25.55, 0.8], [113.3, 25.75, 1.1], [114.2, 25.6, 0.9], [113.75, 25.2, 0.75], [112.95, 25.1, 1], [114.9, 25.3, 0.7]].map(([lon, lat, k]) => ({ p: at([lon, lat]), k })).sort((a, b) => a.p[1] - b.p[1])
 KARSTS.forEach(({ p, k }) => keep([p[0], p[1] - 22 * k], 24 * k))
 const terraces = [[101.7, 23.6, 1.15], [117.3, 25.5, 1], [106.2, 26.6, 0.9]].map(([lon, lat, k]) => ({ p: keep(at([lon, lat]), 26 * k), k }))

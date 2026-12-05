@@ -11,7 +11,6 @@ import { Tiger } from '../../puppets/Tiger'
 import type { Who } from './guests'
 
 const sprites = art as unknown as Record<string, string | undefined>
-const EMOJI: Partial<Record<Who, string>> = { crane: '🦢' }
 
 export const Friend = forwardRef<PuppetHandle, { who: Who; height: string }>(function Friend({ who, height }, ref) {
   switch (who) {
@@ -32,7 +31,7 @@ export const Friend = forwardRef<PuppetHandle, { who: Who; height: string }>(fun
       if (img) return <Buddy ref={ref} img={img} voice={who} height={height} />
       return (
         <div style={{ height, aspectRatio: '1', display: 'grid', placeItems: 'center', fontSize: `calc(${height} * 0.7)` }} aria-hidden>
-          {EMOJI[who] ?? '🐾'}
+          🐾
         </div>
       )
     }

@@ -77,8 +77,8 @@ artist, voice director, QA and producer. The user's attention is the scarcest th
    of the time and it eases off quietly after a miss or two. No lives, no game over, no timers that stop play. A loss
    is short and kind ("So close! Again?"). A stamp, sticker or trophy never waits on winning a round.
 4. **Big targets** (≥ 88 px on iPad, ≥ 64 px on iPhone and in 3D), one clear thing to do at a time, juicy feedback.
-5. **Her name in three places only:** the landing page, Egypt's cartouche and China's brush name-writing. Everything
-   else (lines, trophies, finales, stamps, labels, aria text) is name-free. `KID_NAME` is for the landing greeting.
+5. **Her name in two places only:** the landing page and Egypt's cartouche. Everything else (lines, trophies,
+   finales, stamps, labels, aria text) is name-free. `KID_NAME` is for the landing greeting.
 6. **Kind, gentle, girly-cute.** Pink, lavender, pastels. Sparkle is the guide (`src/sdk/puppet/Sparkle.tsx`; never
    copy her SVG).
 7. **Characters feel alive** (`docs/characters.md`). Never slide or bob a flat picture around.

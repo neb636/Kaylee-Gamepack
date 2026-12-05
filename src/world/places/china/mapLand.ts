@@ -12,7 +12,6 @@ export const PINS = {
   bamboo: [44.5, 61.5],
   wall: [66.0, 38.1],
   hotpot: [58.1, 64.8],
-  brush: [55.7, 84.8],
   ice: [81.3, 23.8],
   dumplings: [73.9, 62.4],
 } as const

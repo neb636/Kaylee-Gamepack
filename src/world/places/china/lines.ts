@@ -4,7 +4,6 @@
 // their own voices (see cast.json). Mandarin and Shanghainese words are spelled the way they sound, so the voices say
 // them right ("Nong how" = 侬好 nóng hǎo); the screen shows the real words on a WordCard (see words.ts).
 import { onDevice } from '../../../sdk/device.ts'
-const NAME = 'Kaylee'
 const as = (voice: string) => (text: string) => ({ text, voice })
 const doudou = as('doudou')
 const cheffu = as('cheffu')
@@ -16,7 +15,6 @@ const baobao = as('baobao')
 const houhou = as('houhou')
 const nainai = as('nainai')
 const hong = as('hong')
-const crane = as('crane')
 const tiger = as('tiger')
 const longlong = as('longlong')
 const COUNT = ['One!', 'Two!', 'Three!', 'Four!', 'Five!', 'Six!']
@@ -259,28 +257,6 @@ export const L = {
     // Nai Nai, last of all.
     end: nainai('Full tummies, happy family!'),
   },
-  // 🖌️ The Magic Brush (activities/brush). Owner: the brush build.
-  brush: {
-    story: [crane('This magic brush makes pictures come alive!')],
-    // What to paint, in order: person, mountain, sun, tree, big, moon.
-    intro: ['Paint a person! Follow the glowing line.', 'Now paint a mountain!', 'Now paint the sun!', 'Now paint a tree!', 'Now paint something big!', 'Last one! Paint the moon!'],
-    next: 'Now the next line!',
-    hint: 'Start at the glowing dot!',
-    retry: 'Try again! Follow the glowing line.',
-    // The Mandarin word (spelled the way it sounds), then what it means.
-    word: [crane('Ren!'), crane('Shahn!'), crane('Rr!'), crane('Moo!'), crane('Dah!'), crane('Yweh!')],
-    means: ['Ren means person!', 'Shan means mountain!', 'Ri means sun!', 'Mu means tree!', 'Da means big!', 'Yue means moon!'],
-    fade: 'The water writing fades away, but the picture stays!',
-    baoBig: baobao('I can be big too!'),
-    night: 'Good night, moon!',
-    nameIntro: `Now paint your name, ${NAME}! In Chinese!`,
-    nameSay: crane('Ky lee!'),
-    stamp: onDevice('Tap the red stamp!', 'Click the red stamp!'),
-    stamped: `Your name, stamped with a red seal!`,
-    fact: "Chinese isn't written with letters. Some characters started as pictures!",
-    end: crane('What a beautiful painting!'),
-    tapCrane: [crane('Oh my!'), crane('Hee hee!')],
-  },
   // ❄️ The Ice Castle (activities/ice): Harbin, where people build a whole city of ice every winter.
   ice: {
     // The tiger, in the story (a tap skips it). Like Dou Dou in Shanghai: hello, where we are, what's special here,
@@ -330,7 +306,6 @@ export const L = {
       bamboo: baobao('Shyeh shyeh for the bamboo!'),
       wall: houhou('Shyeh shyeh for fixing the wall!'),
       hotpot: hong('Shyeh shyeh for the hotpot!'),
-      brush: crane('Shyeh shyeh for the magic brush!'),
       ice: tiger('Shyeh shyeh for my ice castle!'),
       dumplings: cheffu('Shyeh shyeh for the dumplings!'),
     },
@@ -363,7 +338,6 @@ export const L = {
     wall: 'Golden monkey sticker! These monkeys have sky-blue faces!',
     dumplings: 'Pekingese sticker! These puppies from China look like tiny lions!',
     hotpot: 'Red panda sticker! Red pandas stand up tall when they are surprised!',
-    brush: 'Crane sticker! Red-crowned cranes dance to say hello!',
     ice: 'Tiger sticker! Amur tigers live where it is snowy and cold!',
   },
   facts: {

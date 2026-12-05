@@ -19,7 +19,6 @@ const meta: PlaceMeta = {
     { id: 'bamboo', name: 'Bamboo Forest', icon: '🎋', pos: pin('bamboo'), sticker: { name: 'Giant panda', img: art.baobao, fact: L.stickers.bamboo } },
     { id: 'wall', name: 'The Great Wall', icon: '🧱', pos: pin('wall'), sticker: { name: 'Golden snub-nosed monkey', img: art.houhou, fact: L.stickers.wall } },
     { id: 'hotpot', name: 'Hotpot Night', icon: '🍲', pos: pin('hotpot'), sticker: { name: 'Red panda', img: art.hong, fact: L.stickers.hotpot } },
-    { id: 'brush', name: 'The Magic Brush', icon: '🖌️', pos: pin('brush'), sticker: { name: 'Red-crowned crane', img: art.crane, fact: L.stickers.brush } },
     { id: 'ice', name: 'The Ice Castle', icon: '❄️', pos: pin('ice'), sticker: { name: 'Amur tiger', img: art.tiger, fact: L.stickers.ice } },
     { id: 'dumplings', name: 'Dumpling House', icon: '🥟', pos: pin('dumplings'), sticker: { name: 'Pekingese puppy', img: art.doudou, fact: L.stickers.dumplings } },
   ],

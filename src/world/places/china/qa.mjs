@@ -70,8 +70,6 @@ export const screens = [
   { name: 'hotpot-r2', hash: '#/world/china/hotpot/r2', reset: true, wait: 2800 },
   { name: 'hotpot-r3', hash: '#/world/china/hotpot/r3', reset: true, wait: 2800 },
   { name: 'hotpot-finale', hash: '#/world/china/hotpot/finale', reset: true, wait: 3200 },
-  { name: 'brush-story', hash: '#/world/china/brush/story', reset: true, wait: 400 },
-  { name: 'brush-play', hash: '#/world/china/brush/ren', reset: true, wait: 1800 },
   { name: 'ice-story', hash: '#/world/china/ice/story', reset: true, wait: 400 },
   { name: 'ice-build', hash: '#/world/china/ice/build', reset: true, wait: 1800 },
   { name: 'ice-tops', hash: '#/world/china/ice/tops', reset: true, wait: 1800 },
@@ -100,7 +98,6 @@ export const pacing = [
   { name: 'china great wall', id: 'wall', hash: '#/world/china/wall', reset: true },
   { name: 'china bamboo forest', id: 'bamboo', hash: '#/world/china/bamboo', reset: true },
   { name: 'china hotpot night', id: 'hotpot', hash: '#/world/china/hotpot', reset: true },
-  { name: 'china magic brush', id: 'brush', hash: '#/world/china/brush', reset: true },
   { name: 'china ice castle', id: 'ice', hash: '#/world/china/ice', reset: true },
   { name: 'china dragon parade (finale)', id: 'parade', hash: '#/world/china/party', stampAll: 'china' },
 ]
