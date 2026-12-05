@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "china-map-after",
+  "title": "After: the hand-drawn map, poked all over",
+  "video": "china-map-after.mp4",
+  "gif": "china-map-after.gif",
+  "seconds": 17,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "china-map-taps",
+      "where": "china-map-taps",
+      "seconds": 15,
+      "fps": 20.2,
+      "status": "ok"
+    }
+  ]
+}

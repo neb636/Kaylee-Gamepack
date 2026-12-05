@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "china-map-before",
+  "title": "Before: the generated scroll",
+  "video": "china-map-before.mp4",
+  "gif": "china-map-before.gif",
+  "seconds": 7,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "China",
+      "where": "#/world/china",
+      "seconds": 5,
+      "fps": 14.8,
+      "status": "ok"
+    }
+  ]
+}
