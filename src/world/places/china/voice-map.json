@@ -1855,18 +1855,18 @@
     "file": "257647dfdc2a.mp3"
   },
   {
+    "text": "Warm and bright! Shyeh shyeh!",
+    "voice": "tiger",
+    "sig": "1daeb9bc83",
+    "ms": 2184,
+    "file": "eee94a282e90.mp3"
+  },
+  {
     "text": "Harbin has a city made of ice!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
     "ms": 2791,
     "file": "5c46dcfdc0a6.mp3"
-  },
-  {
-    "text": "Shyeh shyeh! Thank you!",
-    "voice": "tiger",
-    "sig": "1daeb9bc83",
-    "ms": 2040,
-    "file": "44db373fc3e9.mp3"
   },
   {
     "text": "Rrr, hello!",
@@ -1883,11 +1883,11 @@
     "file": "c13688ad9f34.mp3"
   },
   {
-    "text": "Drag a block onto the snow!",
+    "text": "Put the ice on the castle!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 2736,
-    "file": "7359f4eabf0b.mp3"
+    "ms": 1944,
+    "file": "8a73b73db7a7.mp3"
   },
   {
     "text": "China has super fast trains!",
