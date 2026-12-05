@@ -1743,18 +1743,32 @@
     "file": "8e31b0669309.mp3"
   },
   {
-    "text": "Nee how! Brrr, so cold!",
+    "text": "Nee how! Welcome to Harbin!",
     "voice": "tiger",
     "sig": "1daeb9bc83",
-    "ms": 2664,
-    "file": "ff10f293a734.mp3"
+    "ms": 2280,
+    "file": "8942fd60fabd.mp3"
   },
   {
-    "text": "Help me build an ice castle!",
+    "text": "We're way up in the north of China. Brrr! It's so cold, the river turns to ice!",
     "voice": "tiger",
     "sig": "1daeb9bc83",
-    "ms": 1800,
-    "file": "a19a810ffa1c.mp3"
+    "ms": 6408,
+    "file": "1131b26ef608.mp3"
+  },
+  {
+    "text": "Every winter, we build a whole city out of ice. The Ice Festival!",
+    "voice": "tiger",
+    "sig": "1daeb9bc83",
+    "ms": 4416,
+    "file": "a8ae3fb03706.mp3"
+  },
+  {
+    "text": "But the festival starts tonight, and my castle isn't done! Will you help me?",
+    "voice": "tiger",
+    "sig": "1daeb9bc83",
+    "ms": 5496,
+    "file": "dd5139ee631d.mp3"
   },
   {
     "text": "Stack the ice! Build a castle!",
@@ -1764,11 +1778,11 @@
     "file": "a2da054f1640.mp3"
   },
   {
-    "text": "Clink! More, more!",
+    "text": "Clink! That ice came from the frozen river!",
     "voice": "tiger",
     "sig": "1daeb9bc83",
-    "ms": 2592,
-    "file": "aa016f4a0acc.mp3"
+    "ms": 3048,
+    "file": "6d3858f1d9d7.mp3"
   },
   {
     "text": "An ice hat! Brrr!",
@@ -1806,25 +1820,25 @@
     "file": "8f213a81e89c.mp3"
   },
   {
-    "text": "Now tap the ice to light it up!",
+    "text": "The sun went down! Tap the ice to light it up!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 2640,
-    "file": "6d58a3eeb9c9.mp3"
+    "ms": 4248,
+    "file": "39d46c647c23.mp3"
   },
   {
-    "text": "Now click the ice to light it up!",
+    "text": "The sun went down! Click the ice to light it up!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 2760,
-    "file": "c7352d4f1d62.mp3"
+    "ms": 4176,
+    "file": "838109cb39b0.mp3"
   },
   {
-    "text": "Ooh! It glows!",
+    "text": "Ooh! A light inside the ice!",
     "voice": "tiger",
     "sig": "1daeb9bc83",
-    "ms": 1680,
-    "file": "6995fb08e12a.mp3"
+    "ms": 3408,
+    "file": "2a6745e4d3a6.mp3"
   },
   {
     "text": "All done? Tap the green check!",
@@ -1841,25 +1855,25 @@
     "file": "d27b01587aca.mp3"
   },
   {
-    "text": "My ice castle! Wow!",
+    "text": "The Ice Festival is open! Wow!",
     "voice": "tiger",
     "sig": "1daeb9bc83",
-    "ms": 2496,
-    "file": "d11e01a2c81b.mp3"
+    "ms": 3264,
+    "file": "55f9fc90fc29.mp3"
   },
   {
-    "text": "Warm and bright! Shyeh shyeh!",
+    "text": "Shyeh shyeh! The best castle in the Ice City!",
     "voice": "tiger",
     "sig": "1daeb9bc83",
-    "ms": 2184,
-    "file": "eee94a282e90.mp3"
+    "ms": 4224,
+    "file": "21939928bcf8.mp3"
   },
   {
-    "text": "Harbin has a city made of ice!",
+    "text": "Harbin is called the Ice City!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 2791,
-    "file": "5c46dcfdc0a6.mp3"
+    "ms": 2712,
+    "file": "ace95018e45c.mp3"
   },
   {
     "text": "Rrr, hello!",
@@ -1874,6 +1888,13 @@
     "sig": "1daeb9bc83",
     "ms": 1752,
     "file": "c13688ad9f34.mp3"
+  },
+  {
+    "text": "Amur tigers have extra fluffy fur for the snow!",
+    "voice": "tiger",
+    "sig": "1daeb9bc83",
+    "ms": 3384,
+    "file": "27923d1da5f6.mp3"
   },
   {
     "text": "Put the ice on the castle!",
