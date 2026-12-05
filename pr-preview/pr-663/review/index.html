@@ -37,24 +37,27 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
 <h1>Italy's map, drawn by hand</h1>
-<p class="kaylee">Italy's map is a real, calm map now: snowy purple Alps across the top, soft light-green hills down the boot, Venice, the Colosseum, two volcanoes and olive trees, and no boats, dolphin or fish. Tap any part and something small happens.</p>
+<p class="kaylee">Italy's map is a real, calm map: snowy purple Alps across the top, soft light-green hills down the boot, olive trees and trulli in the heel, and no boats, dolphin or fish. Each pin now stands right on its place. Tap the map between the pins and something small happens.</p>
 
 <h2>Watch</h2><figure><video src="reel/italy-map.mp4" poster="" controls playsinline muted autoplay loop></video>
-<figcaption>Italy map · 18 s</figcaption></figure>
-<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/map-old.jpg" alt="Before: The map" loading="lazy"><span>Before</span></div><div><img src="pics/map-new.jpg" alt="After: The map" loading="lazy"><span>After</span></div>
-<figcaption><b>The map</b>: The generated picture, and the new one drawn from Italy's real shape. Lighter greens, far fewer trees, nothing at sea</figcaption></figure>
-<figure class="solo"><img src="pics/hub-new.jpg" alt="On the iPad" loading="lazy">
-<figcaption><b>On the iPad</b>: Each pin stands beside its place and covers none of the drawings. Rome's two pins sit either side of the Colosseum</figcaption></figure></div>
+<figcaption>Italy map · 16 s</figcaption></figure>
+<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/pins-before.jpg" alt="Before: The pins, after your note" loading="lazy"><span>Before</span></div><div><img src="pics/hub-new.jpg" alt="After: The pins, after your note" loading="lazy"><span>After</span></div>
+<figcaption><b>The pins, after your note</b>: They were out at sea beside the drawings. Now each pin stands on its place: Venice, Rome's two meeting over the city, Naples, Puglia's olive grove and Etna</figcaption></figure>
+<figure class="solo"><img src="pics/phones-new.jpg" alt="On a phone" loading="lazy">
+<figcaption><b>On a phone</b>: Italy's pins are a little smaller on a phone so the four in the middle just touch. Venice's sits clear of the top buttons when the phone is sideways</figcaption></figure>
+<figure class="pair"><div><img src="pics/map-old.jpg" alt="Before: The map" loading="lazy"><span>Before</span></div><div><img src="pics/map-new.jpg" alt="After: The map" loading="lazy"><span>After</span></div>
+<figcaption><b>The map</b>: The generated picture, and the new one drawn from Italy's real shape. Lighter greens, far fewer trees, nothing at sea</figcaption></figure></div>
 
 <h2>Listen</h2><div class="card listen"><h3>The map's taps</h3>
 <audio controls preload="metadata" src="sfx/map.mp3"></audio>
-<ol class="meta"><li><button class="cue" data-at="0" data-end="1.2"><span class="t">0:00–0:01</span> a marmot pops out of the Alps' snow</button></li><li><button class="cue" data-at="1.9" data-end="3.26"><span class="t">0:01–0:03</span> a volcano puffs</button></li><li><button class="cue" data-at="3.96" data-end="5.24"><span class="t">0:03–0:05</span> pigeons flutter up over Venice</button></li><li><button class="cue" data-at="5.94" data-end="7.02"><span class="t">0:05–0:07</span> the sun glints on the Colosseum</button></li><li><button class="cue" data-at="7.72" data-end="8.8"><span class="t">0:07–0:08</span> olives drop off a tree</button></li><li><button class="cue" data-at="9.5" data-end="10.5"><span class="t">0:09–0:10</span> flowers pop up in the grass</button></li><li><button class="cue" data-at="11.2" data-end="13.2"><span class="t">0:11–0:13</span> a wave rolls in</button></li><li><button class="cue" data-at="13.9" data-end="14.9"><span class="t">0:13–0:14</span> the boot kicks a ball</button></li></ol></div>
-<h2>Your call</h2><ol><li><p>The pins now show each game's own picture instead of an emoji. Keep?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Two pink flamingos stand on Sardinia (they really live there). Keep, or take them out?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/663">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<ol class="meta"><li><button class="cue" data-at="0" data-end="1.2"><span class="t">0:00–0:01</span> a marmot pops out of the Alps' snow</button></li><li><button class="cue" data-at="1.9" data-end="2.98"><span class="t">0:01–0:02</span> olives drop off a tree</button></li><li><button class="cue" data-at="3.68" data-end="4.68"><span class="t">0:03–0:04</span> flowers pop up in the grass</button></li><li><button class="cue" data-at="5.38" data-end="7.38"><span class="t">0:05–0:07</span> a wave rolls in</button></li><li><button class="cue" data-at="8.08" data-end="9.08"><span class="t">0:08–0:09</span> the boot kicks a ball</button></li></ol></div>
+<h2>Your call</h2><ol><li><p>Venice's houses, the Colosseum and the two volcanoes were drawn where the pins now stand, so they're gone and each pin's picture is its landmark. OK?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>The pins show each game's own picture instead of an emoji. Keep?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>Two pink flamingos stand on Sardinia (they really live there). Keep, or take them out?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/663">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/italy">Open Italy's map</a></p>
 </main>
 <script>
-const qs=["The pins now show each game's own picture instead of an emoji. Keep?","Two pink flamingos stand on Sardinia (they really live there). Keep, or take them out?"],titles=[]
+const qs=["Venice's houses, the Colosseum and the two volcanoes were drawn where the pins now stand, so they're gone and each pin's picture is its landmark. OK?","The pins show each game's own picture instead of an emoji. Keep?","Two pink flamingos stand on Sardinia (they really live there). Keep, or take them out?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})

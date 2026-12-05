@@ -10,48 +10,34 @@
      "end": 1.2
     },
     {
-     "text": "a volcano puffs",
-     "at": 1.9,
-     "end": 3.26
-    },
-    {
-     "text": "pigeons flutter up over Venice",
-     "at": 3.96,
-     "end": 5.24
-    },
-    {
-     "text": "the sun glints on the Colosseum",
-     "at": 5.94,
-     "end": 7.02
-    },
-    {
      "text": "olives drop off a tree",
-     "at": 7.72,
-     "end": 8.8
+     "at": 1.9,
+     "end": 2.98
     },
     {
      "text": "flowers pop up in the grass",
-     "at": 9.5,
-     "end": 10.5
+     "at": 3.68,
+     "end": 4.68
     },
     {
      "text": "a wave rolls in",
-     "at": 11.2,
-     "end": 13.2
+     "at": 5.38,
+     "end": 7.38
     },
     {
      "text": "the boot kicks a ball",
-     "at": 13.9,
-     "end": 14.9
+     "at": 8.08,
+     "end": 9.08
     }
    ]
   }
  ],
  "title": "Italy's map, drawn by hand",
  "checkIn": "fix",
- "kaylee": "Italy's map is a real, calm map now: snowy purple Alps across the top, soft light-green hills down the boot, Venice, the Colosseum, two volcanoes and olive trees, and no boats, dolphin or fish. Tap any part and something small happens.",
+ "kaylee": "Italy's map is a real, calm map: snowy purple Alps across the top, soft light-green hills down the boot, olive trees and trulli in the heel, and no boats, dolphin or fish. Each pin now stands right on its place. Tap the map between the pins and something small happens.",
  "questions": [
-  "The pins now show each game's own picture instead of an emoji. Keep?",
+  "Venice's houses, the Colosseum and the two volcanoes were drawn where the pins now stand, so they're gone and each pin's picture is its landmark. OK?",
+  "The pins show each game's own picture instead of an emoji. Keep?",
   "Two pink flamingos stand on Sardinia (they really live there). Keep, or take them out?"
  ],
  "reels": [
@@ -64,15 +50,21 @@
  ],
  "pictures": [
   {
+   "title": "The pins, after your note",
+   "before": "pics/pins-before.jpg",
+   "after": "pics/hub-new.jpg",
+   "caption": "They were out at sea beside the drawings. Now each pin stands on its place: Venice, Rome's two meeting over the city, Naples, Puglia's olive grove and Etna"
+  },
+  {
+   "title": "On a phone",
+   "after": "pics/phones-new.jpg",
+   "caption": "Italy's pins are a little smaller on a phone so the four in the middle just touch. Venice's sits clear of the top buttons when the phone is sideways"
+  },
+  {
    "title": "The map",
    "before": "pics/map-old.jpg",
    "after": "pics/map-new.jpg",
    "caption": "The generated picture, and the new one drawn from Italy's real shape. Lighter greens, far fewer trees, nothing at sea"
-  },
-  {
-   "title": "On the iPad",
-   "after": "pics/hub-new.jpg",
-   "caption": "Each pin stands beside its place and covers none of the drawings. Rome's two pins sit either side of the Colosseum"
   }
  ],
  "links": [
