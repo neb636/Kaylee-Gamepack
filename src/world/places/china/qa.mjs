@@ -52,7 +52,24 @@ export const screens = [
     },
   },
   { name: 'hotpot-story', hash: '#/world/china/hotpot/story', reset: true, wait: 400 },
-  { name: 'hotpot-play', hash: '#/world/china/hotpot/noodles-drop', reset: true, wait: 1800 },
+  { name: 'hotpot-city', hash: '#/world/china/hotpot/city', reset: true, wait: 1800 },
+  { name: 'hotpot-door', hash: '#/world/china/hotpot/door', reset: true, wait: 1800 },
+  { name: 'hotpot-fire', hash: '#/world/china/hotpot/fire', reset: true, wait: 1800 },
+  { name: 'hotpot-soup', hash: '#/world/china/hotpot/soup', reset: true, wait: 1800 },
+  {
+    // The first plates, with noodles and tofu in the soup (one of them cooked) and the three wishes up.
+    name: 'hotpot-r1',
+    hash: '#/world/china/hotpot/r1',
+    reset: true,
+    act: async (p) => {
+      await p.waitForTimeout(2500)
+      for (const food of ['noodles', 'tofu', 'corn']) await p.getByRole('button', { name: food, exact: true }).click({ force: true }).catch(() => {})
+      await p.waitForTimeout(3000)
+    },
+  },
+  { name: 'hotpot-r2', hash: '#/world/china/hotpot/r2', reset: true, wait: 2800 },
+  { name: 'hotpot-r3', hash: '#/world/china/hotpot/r3', reset: true, wait: 2800 },
+  { name: 'hotpot-finale', hash: '#/world/china/hotpot/finale', reset: true, wait: 3200 },
   { name: 'brush-story', hash: '#/world/china/brush/story', reset: true, wait: 400 },
   { name: 'brush-play', hash: '#/world/china/brush/ren', reset: true, wait: 1800 },
   { name: 'ice-story', hash: '#/world/china/ice/story', reset: true, wait: 400 },
@@ -88,8 +105,123 @@ export const pacing = [
   { name: 'china dragon parade (finale)', id: 'parade', hash: '#/world/china/party', stampAll: 'china' },
 ]
 
+/** Drags whatever `from` finds to a point, in an arc, the way a finger does. */
+async function hotpotDrag(page, from, toX, toY) {
+  const b = await from.first().boundingBox()
+  if (!b) return
+  const x = b.x + b.width / 2
+  const y = b.y + b.height * 0.55
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  for (let i = 1; i <= 14; i++) {
+    await page.mouse.move(x + ((toX - x) * i) / 14, y + ((toY - y) * i) / 14 - Math.sin((i / 14) * Math.PI) * 40)
+    await page.waitForTimeout(28)
+  }
+  await page.waitForTimeout(200)
+  await page.mouse.up()
+  await page.waitForTimeout(700)
+}
+
 /** Filmed moments (scripts/qa-motion.mjs): the core verbs, driven the way a child would. */
 export const motion = [
+  {
+    // The arrival: the cable car over the river, then Nai Nai's door.
+    name: 'hotpot-arrive',
+    seconds: 14,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/hotpot/city`)
+      await page.waitForTimeout(2200)
+    },
+    act: async (page) => {
+      await page.getByRole('button', { name: /cable car/i }).first().click({ force: true })
+      await page.waitForTimeout(6500)
+      await page.getByRole('button', { name: /door/i }).first().click({ force: true })
+    },
+  },
+  {
+    // Making the soups: light the fire, a chili into the red side, one on the wrong side (it hops over), the mushrooms.
+    name: 'hotpot-soup',
+    seconds: 20,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/hotpot/fire`)
+      await page.waitForTimeout(2200)
+    },
+    act: async (page) => {
+      await page.getByRole('button', { name: 'the knob' }).click({ force: true })
+      await page.waitForTimeout(3200)
+      const soup = await page.getByRole('button', { name: 'the soup' }).boundingBox()
+      const left = [soup.x + soup.width * 0.25, soup.y + soup.height * 0.5]
+      const right = [soup.x + soup.width * 0.75, soup.y + soup.height * 0.5]
+      await hotpotDrag(page, page.getByRole('button', { name: 'chilies' }), ...left)
+      await hotpotDrag(page, page.getByRole('button', { name: 'chilies' }), ...right)
+      await hotpotDrag(page, page.getByRole('button', { name: 'chilies' }), ...left)
+      await page.waitForTimeout(1200)
+      for (let i = 0; i < 3; i++) await hotpotDrag(page, page.getByRole('button', { name: 'mushrooms' }), ...right)
+    },
+  },
+  {
+    // The core verb: noodles into the red soup, they float up, the chopsticks carry them to Bao Bao (a puff of fire);
+    // then tofu for Hong and a mushroom for Nai Nai from the gentle side.
+    name: 'hotpot-cook',
+    seconds: 26,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/hotpot/r1`)
+      await page.waitForTimeout(3200)
+    },
+    act: async (page) => {
+      const soup = await page.getByRole('button', { name: 'the soup' }).boundingBox()
+      const left = [soup.x + soup.width * 0.25, soup.y + soup.height * 0.5]
+      const right = [soup.x + soup.width * 0.75, soup.y + soup.height * 0.5]
+      const to = async (who) => {
+        const b = await page.getByRole('button', { name: who, exact: true }).boundingBox()
+        return [b.x + b.width / 2, b.y + b.height * 0.5]
+      }
+      await hotpotDrag(page, page.getByRole('button', { name: 'noodles', exact: true }), ...left)
+      await hotpotDrag(page, page.getByRole('button', { name: 'tofu', exact: true }), ...right)
+      await hotpotDrag(page, page.getByRole('button', { name: 'mushroom', exact: true }), ...right)
+      await page.waitForTimeout(2600)
+      await hotpotDrag(page, page.getByRole('button', { name: 'noodles in the soup, cooked' }), ...(await to('Bao Bao')))
+      await page.waitForTimeout(2600)
+      await hotpotDrag(page, page.getByRole('button', { name: 'tofu in the soup, cooked' }), ...(await to('Hong')))
+      await page.waitForTimeout(2600)
+      await hotpotDrag(page, page.getByRole('button', { name: 'mushroom in the soup, cooked' }), ...(await to('Nai Nai')))
+    },
+  },
+  {
+    // Odd play: raw corn held out to Hong hops into the pot, the knob makes a big boil and fogs Nai Nai's glasses,
+    // a lantern and the jug get a poke.
+    name: 'hotpot-silly',
+    seconds: 12,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/hotpot/r2`)
+      await page.waitForTimeout(3200)
+    },
+    act: async (page) => {
+      const hong = await page.getByRole('button', { name: 'Hong', exact: true }).boundingBox()
+      await hotpotDrag(page, page.getByRole('button', { name: 'corn', exact: true }), hong.x + hong.width / 2, hong.y + hong.height * 0.5)
+      await page.waitForTimeout(900)
+      await page.getByRole('button', { name: 'the knob' }).click({ force: true })
+      await page.waitForTimeout(2600)
+      await page.getByRole('button', { name: 'a lantern' }).first().click({ force: true })
+      await page.waitForTimeout(700)
+      await page.getByRole('button', { name: 'the plum juice' }).click({ force: true })
+    },
+  },
+  {
+    // The payoff: a cup each, "Gan bay!".
+    name: 'hotpot-toast',
+    seconds: 14,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/hotpot/finale`)
+      await page.waitForTimeout(3000)
+    },
+    act: async (page) => {
+      for (const who of ['Nai Nai', 'Bao Bao', 'Hong']) {
+        await page.getByRole('button', { name: `${who}'s cup` }).click({ force: true })
+        await page.waitForTimeout(900)
+      }
+    },
+  },
   {
     // The core verb: drag three blocks off the sled onto the castle (one lands on the tiger first), then tap one.
     name: 'ice-stack',

@@ -187,32 +187,78 @@ export const L = {
     tap: [houhou('Hee hee!'), houhou('Tickles!')],
   },
 
-  // 🍲 Hotpot Night (activities/hotpot). Owner: the hotpot build.
+  // 🍲 Hotpot Night (activities/hotpot), in play order. Chongqing is spelled the way it sounds.
   hotpot: {
-    story: [nainai(`Hotpot time! Everybody cooks together!`)],
-    ask: ['Bao Bao wants noodles!', 'Hong wants something green from the mild side!', 'Nai Nai wants two dumplings!'],
-    dropTip: onDevice('Tap a food, then tap the soup!', 'Click a food, then click the soup!'),
-    dropTipNoodles: onDevice('Tap the noodles, then tap the soup!', 'Click the noodles, then click the soup!'),
-    green: 'Green! Try the bok choy!',
-    mild: 'The mild side is the white soup!',
-    dumplings: 'Dumplings! We need two!',
-    wait: 'Wait for the sparkle!',
-    cooked: 'Sparkly! It is ready!',
-    chopTip: onDevice('Tap the chopsticks, then tap the sparkly food!', 'Click the chopsticks, then click the sparkly food!'),
+    // Hong, on the hillside over the city at night (the story beat).
+    arrive: [hong('Nee how! This is Chong-ching!'), hong('Nai Nai is making hotpot tonight!')],
+    // Sparkle, when the cable car glows.
+    car: onDevice('Tap the cable car!', 'Click the cable car!'),
+    // Sparkle, while they ride over the river.
+    river: 'The cable car flies over the big river!',
+    // Sparkle, when Nai Nai's door glows.
+    door: onDevice("Tap Nai Nai's red door!", "Click Nai Nai's red door!"),
+    // Nai Nai, opening the door.
+    welcome: nainai('Come in, come in! Everybody is hungry!'),
+
+    // At the table. Sparkle, when the knob under the pot glows.
+    knob: onDevice('Tap the knob to light the fire!', 'Click the knob to light the fire!'),
+    // Nai Nai, when the water starts to bubble.
+    soup: nainai('Now we make the soup!'),
+    // Sparkle, when the plate of chilies glows.
+    chili: 'Put the red chilies in the pot!',
+    // Hong, when the red side is ready.
+    spicy: hong('Eep! So spicy!'),
+    // Sparkle, when the plate of mushrooms and dates glows.
+    mild: 'Now the mushrooms, for the gentle side!',
+    // Nai Nai, when both soups are ready.
+    twoSides: nainai('One side spicy, one side gentle!'),
+
+    // The food plates come round. Sparkle, once (and again if she stops for a while).
+    drop: 'Put some food in the soup!',
+    // Sparkle, the first time something floats up cooked.
+    floats: 'It floats! It is cooked!',
+    // Sparkle, right after, and again if cooked food waits a long while.
+    give: 'Give it to a friend!',
+    // Sparkle, the first time she lifts food out (the chopsticks appear in her hand).
     chopFact: 'People in China eat with chopsticks!',
-    spinTip: onDevice('Spin the table with your finger!', 'Click and drag to spin the table!'),
-    spin: ['Spin the table to Bao Bao!', 'Spin the table to Hong!', 'Spin the table to Nai Nai!'],
-    count: COUNT,
+    // What each friend asks for (Bao Bao, Hong, Nai Nai): said when their wish bubble pops up, and when she pokes it.
+    // The first plates: one thing each.
+    wish1: [baobao('Noodles, please!'), hong('Tofu, please!'), nainai('A mushroom for me!')],
+    // Each friend, when their wish comes.
     thanks: [baobao('Shyeh shyeh!'), hong('Shyeh shyeh!'), nainai('Shyeh shyeh!')],
+    // Sparkle, after the first thank-you only.
     teach: 'Shyeh shyeh means thank you!',
+    // A friend eats something from the red side (the first couple of times; after that just the puff of fire).
+    hot: [baobao('Hoo hoo! Spicy! I love it!'), hong('Eep! Tingly lips!'), nainai('Ho ho! Hot, hot, hot!')],
+    // A friend eats something from the gentle side that they didn't ask for.
+    yum: [baobao('Yum yum!'), hong('Mmm! So good!'), nainai('How chir! Delicious!')],
+    // Nai Nai, when the second plates come round. Now a wish says which soup.
+    round2: nainai('More food! Who likes it spicy?'),
+    wish2: [baobao('A spicy meatball, please!'), hong('Corn, please. Not spicy!'), nainai('Spicy lotus root for me!')],
+    // Sparkle, the first time a shrimp cooks.
+    shrimp: 'The shrimp turned pink!',
+    // Nai Nai, when the last plates come round. Two things each.
+    round3: nainai('Last plates! Two things each!'),
+    wish3: [baobao('A dumpling and a shrimp!'), hong('Tofu and noodles, please!'), nainai('A mushroom and lotus root!')],
+
+    // Extras, only when she pokes things. The knob again: a big boil, and Nai Nai's glasses steam up.
     bigBubbles: hong('Whoa! Big bubbles!'),
-    tingle: hong('Tingly lips!'),
-    factPot: 'Everyone shares one pot in the middle!',
-    factRound: 'A round table means everybody can reach!',
-    factPepper: 'Sichuan peppers make your lips tingle!',
-    finale: 'Everybody eat together!',
-    yum: [baobao('Yum yum!'), nainai('Hao chi! Delicious!'), hong('Hooray!')],
+    fog: nainai('Ho ho! I cannot see!'),
+    // A friend, poked.
     tap: [baobao('Hee hee!'), hong('Eep!'), nainai('Ho ho ho!')],
+    // Sparkle: the pot's rim, a lantern, the jug of plum juice, the dish of peppercorns, the window.
+    factPot: 'Everyone shares one pot in the middle!',
+    factLantern: 'Red lanterns bring good luck!',
+    factJuice: 'Sour plum juice cools a spicy mouth!',
+    factPepper: 'Sichuan peppers make your lips tingle!',
+    factCity: 'Chong-ching is a city built on mountains!',
+
+    // The payoff. Sparkle, then everyone lifts a cup.
+    finale: 'Everybody eat together!',
+    ganbei: [nainai('Gan bay!'), baobao('Gan bay!'), hong('Gan bay!')],
+    cheers: 'Gan bay means cheers!',
+    // Nai Nai, last of all.
+    end: nainai('Full tummies, happy family!'),
   },
   // 🖌️ The Magic Brush (activities/brush). Owner: the brush build.
   brush: {

@@ -9,6 +9,7 @@ export const WORDS = {
   yiersan: { zh: '一 二 三', py: 'yī èr sān', en: 'one two three' },
   haochi: { zh: '好吃', py: 'hǎo chī', en: 'delicious' },
   xiexie: { zh: '谢谢', py: 'xièxie', en: 'thank you' },
+  ganbei: { zh: '干杯', py: 'gānbēi', en: 'cheers' },
   aiyo: { zh: '哎哟', py: 'āiyō', en: 'oh my!' },
   xiaolongbao: { zh: '小笼包', py: 'xiǎolóngbāo', en: 'soup dumplings' },
 } as const

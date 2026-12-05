@@ -9,14 +9,6 @@ import bgLiRiver from './assets/bg-li-river.webp'
 import bgWall from './assets/bg-great-wall-wide.webp'
 import bgBund from './assets/bg-shanghai-bund.webp'
 import bgOldtown from './assets/bg-shanghai-oldtown.webp'
-import bgHotpotTall from './assets/bg-hotpot-tall.webp'
-import bgHotpot from './assets/bg-hotpot.webp'
-import bokChoy from './assets/bok-choy.webp'
-import hotpotPot from './assets/hotpot.webp'
-import meatball from './assets/meatball.webp'
-import mushroom from './assets/mushroom.webp'
-import noodles from './assets/noodles.webp'
-import tofu from './assets/tofu.webp'
 import bunnies from './assets/bunny-twins.webp'
 import charSiuBao from './assets/char-siu-bao.webp'
 import cheffu from './assets/cheffu.webp'
@@ -71,15 +63,12 @@ export const art = {
   bgBund,
   bgDining,
   bgDiningTall,
-  bgHotpot,
-  bgHotpotTall,
   bgKitchen,
   bgKitchenTall,
   bgLiRiver,
   bgLiRiverTall,
   bgOldtown,
   bgWall,
-  bokChoy,
   bunnies,
   charSiuBao,
   cheffu,
@@ -90,7 +79,6 @@ export const art = {
   grandpa,
   harGow,
   hong,
-  hotpotPot,
   houhou,
   inkBird,
   inkMountains,
@@ -99,12 +87,8 @@ export const art = {
   lulu,
   magicBrush,
   map,
-  meatball,
-  mushroom,
   nainai,
-  noodles,
   sesameBall,
   springRoll,
-  tofu,
   tiger,
 }

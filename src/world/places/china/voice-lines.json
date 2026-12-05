@@ -361,29 +361,54 @@
     "voice": "houhou"
   },
   {
-    "text": "Hotpot time! Everybody cooks together!",
+    "text": "Nee how! This is Chong-ching!",
+    "voice": "hong"
+  },
+  {
+    "text": "Nai Nai is making hotpot tonight!",
+    "voice": "hong"
+  },
+  "Tap the cable car!",
+  "Click the cable car!",
+  "The cable car flies over the big river!",
+  "Tap Nai Nai's red door!",
+  "Click Nai Nai's red door!",
+  {
+    "text": "Come in, come in! Everybody is hungry!",
     "voice": "nainai"
   },
-  "Bao Bao wants noodles!",
-  "Hong wants something green from the mild side!",
-  "Nai Nai wants two dumplings!",
-  "Tap a food, then tap the soup!",
-  "Click a food, then click the soup!",
-  "Tap the noodles, then tap the soup!",
-  "Click the noodles, then click the soup!",
-  "Green! Try the bok choy!",
-  "The mild side is the white soup!",
-  "Dumplings! We need two!",
-  "Wait for the sparkle!",
-  "Sparkly! It is ready!",
-  "Tap the chopsticks, then tap the sparkly food!",
-  "Click the chopsticks, then click the sparkly food!",
+  "Tap the knob to light the fire!",
+  "Click the knob to light the fire!",
+  {
+    "text": "Now we make the soup!",
+    "voice": "nainai"
+  },
+  "Put the red chilies in the pot!",
+  {
+    "text": "Eep! So spicy!",
+    "voice": "hong"
+  },
+  "Now the mushrooms, for the gentle side!",
+  {
+    "text": "One side spicy, one side gentle!",
+    "voice": "nainai"
+  },
+  "Put some food in the soup!",
+  "It floats! It is cooked!",
+  "Give it to a friend!",
   "People in China eat with chopsticks!",
-  "Spin the table with your finger!",
-  "Click and drag to spin the table!",
-  "Spin the table to Bao Bao!",
-  "Spin the table to Hong!",
-  "Spin the table to Nai Nai!",
+  {
+    "text": "Noodles, please!",
+    "voice": "baobao"
+  },
+  {
+    "text": "Tofu, please!",
+    "voice": "hong"
+  },
+  {
+    "text": "A mushroom for me!",
+    "voice": "nainai"
+  },
   {
     "text": "Shyeh shyeh!",
     "voice": "baobao"
@@ -398,28 +423,69 @@
   },
   "Shyeh shyeh means thank you!",
   {
-    "text": "Whoa! Big bubbles!",
+    "text": "Hoo hoo! Spicy! I love it!",
+    "voice": "baobao"
+  },
+  {
+    "text": "Eep! Tingly lips!",
     "voice": "hong"
   },
   {
-    "text": "Tingly lips!",
-    "voice": "hong"
+    "text": "Ho ho! Hot, hot, hot!",
+    "voice": "nainai"
   },
-  "Everyone shares one pot in the middle!",
-  "A round table means everybody can reach!",
-  "Sichuan peppers make your lips tingle!",
-  "Everybody eat together!",
   {
     "text": "Yum yum!",
     "voice": "baobao"
   },
   {
-    "text": "Hao chi! Delicious!",
+    "text": "Mmm! So good!",
+    "voice": "hong"
+  },
+  {
+    "text": "How chir! Delicious!",
     "voice": "nainai"
   },
   {
-    "text": "Hooray!",
+    "text": "More food! Who likes it spicy?",
+    "voice": "nainai"
+  },
+  {
+    "text": "A spicy meatball, please!",
+    "voice": "baobao"
+  },
+  {
+    "text": "Corn, please. Not spicy!",
     "voice": "hong"
+  },
+  {
+    "text": "Spicy lotus root for me!",
+    "voice": "nainai"
+  },
+  "The shrimp turned pink!",
+  {
+    "text": "Last plates! Two things each!",
+    "voice": "nainai"
+  },
+  {
+    "text": "A dumpling and a shrimp!",
+    "voice": "baobao"
+  },
+  {
+    "text": "Tofu and noodles, please!",
+    "voice": "hong"
+  },
+  {
+    "text": "A mushroom and lotus root!",
+    "voice": "nainai"
+  },
+  {
+    "text": "Whoa! Big bubbles!",
+    "voice": "hong"
+  },
+  {
+    "text": "Ho ho! I cannot see!",
+    "voice": "nainai"
   },
   {
     "text": "Hee hee!",
@@ -431,6 +497,29 @@
   },
   {
     "text": "Ho ho ho!",
+    "voice": "nainai"
+  },
+  "Everyone shares one pot in the middle!",
+  "Red lanterns bring good luck!",
+  "Sour plum juice cools a spicy mouth!",
+  "Sichuan peppers make your lips tingle!",
+  "Chong-ching is a city built on mountains!",
+  "Everybody eat together!",
+  {
+    "text": "Gan bay!",
+    "voice": "nainai"
+  },
+  {
+    "text": "Gan bay!",
+    "voice": "baobao"
+  },
+  {
+    "text": "Gan bay!",
+    "voice": "hong"
+  },
+  "Gan bay means cheers!",
+  {
+    "text": "Full tummies, happy family!",
     "voice": "nainai"
   },
   {

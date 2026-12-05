@@ -1,0 +1,20 @@
+[
+ {"id": "city", "label": "the city at night, on the hill", "prompt": "A calm warm night on a hillside above a big river city: soft crickets, a gentle breeze, very far-off city hum and one distant low boat horn. Peaceful. Seamless loop, no music, no voices.", "seconds": 15, "loop": true},
+ {"id": "cable", "label": "the cable car glides over the river", "prompt": "A small cable car gliding along its cable: a smooth soft electric hum with gentle rolling wheel clicks, ending with a soft bump as it docks. Friendly, toy-like, no music, no voices.", "seconds": 3.5},
+ {"id": "door", "label": "Nai Nai's door opens", "prompt": "A wooden door swinging open with a soft friendly creak and a tiny brass door bell jingle. Warm, cozy, no music, no voices.", "seconds": 1.3},
+ {"id": "bed", "label": "the hotpot simmering", "prompt": "A pot of soup gently simmering on a little table stove: soft steady bubbling and a quiet gas flame hiss, cozy room. Close, warm. Seamless loop, no music, no voices.", "seconds": 15, "loop": true},
+ {"id": "knob", "label": "the fire lights", "prompt": "A stove knob click, then a soft whoomp as a small gas flame lights. Close, gentle, toy-like, no music, no voices.", "seconds": 1},
+ {"id": "plop", "label": "food drops into the soup", "prompt": "One small piece of food dropping into a pot of soup: a round juicy plop with a tiny splash. Close, cute, no music, no voices.", "seconds": 0.6},
+ {"id": "sprinkle", "label": "chilies or mushrooms go in the soup", "prompt": "A small handful of dried chilies sprinkled into bubbling soup: a light dry rattle then soft little plips. Close, gentle, no music, no voices.", "seconds": 0.9},
+ {"id": "bloop", "label": "cooked food floats up", "prompt": "One round watery bloop of something bobbing up to the surface of soup, followed by a tiny bright ding. Cute, short, no music, no voices.", "seconds": 0.8},
+ {"id": "lift", "label": "chopsticks lift food out", "prompt": "Food lifted out of soup with chopsticks: a soft wet slurp of liquid and a few quick drips. Close, light, no music, no voices.", "seconds": 0.7},
+ {"id": "blub", "label": "a poke at the soup", "prompt": "Two fat soup bubbles popping, blub blub. Close, round, funny, no music, no voices.", "seconds": 0.6},
+ {"id": "boil", "label": "a big rolling boil", "prompt": "A pot of soup suddenly boiling hard: big fast rolling bubbles and a rush of steam, then settling. Lively but not loud, no music, no voices.", "seconds": 2.2},
+ {"id": "slurp", "label": "a friend eats", "prompt": "A quick happy cartoon slurp and two soft chewing munches. Cute, clean, no words, no music.", "seconds": 1},
+ {"id": "fire", "label": "too spicy: a puff of fire", "prompt": "A soft cartoon whoosh of a little puff of fire, like a tiny friendly dragon breath, with a small sizzle at the end. Funny, not scary, no music, no voices.", "seconds": 1},
+ {"id": "pour", "label": "plum juice pours", "prompt": "Juice poured from a jug into a small cup: a short cheerful glug glug glug. Close, clean, no music, no voices.", "seconds": 1.2},
+ {"id": "clink", "label": "the cups clink", "prompt": "Three small ceramic cups clinking together in a toast, one bright clink then two quick little ones. Happy, close, no music, no voices.", "seconds": 0.9},
+ {"id": "lantern", "label": "a lantern, poked", "prompt": "A paper lantern tapped by a fingertip: a soft papery thump and a tiny tassel bell jingle. Close, gentle, no music, no voices.", "seconds": 0.8},
+ {"id": "susan", "label": "the turning tray brings new plates", "prompt": "A wooden lazy Susan turntable spinning round on a table with little plates softly rattling, slowing to a stop. Smooth, friendly, no music, no voices.", "seconds": 1.8},
+ {"id": "hop", "label": "a chili hops over to the red side", "prompt": "A tiny cartoon springy boing hop, very short and soft. Cute, no music, no voices.", "seconds": 0.5}
+]

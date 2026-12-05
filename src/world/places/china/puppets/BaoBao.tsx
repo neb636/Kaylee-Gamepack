@@ -62,16 +62,20 @@ const BOWS = 'M0 0 C-2 -30 22 -48 46 -40 C64 -30 62 -2 46 10 C30 20 10 12 0 0Z M
 /**
  * Optional clothes, all in the 400x480 viewBox and moving with the part they sit on: `head` (hats, scarf; drawn inside the
  * head group, so it turns and bobs with her), `body` (ring, coat; over her legs and belly, under her paws), `arm` (mittens;
- * drawn in each arm's own coordinates: shoulder at 0,0, paw pads near y=78, and it is mirrored for the right arm).
+ * drawn in each arm's own coordinates: shoulder at 0,0, paw pads near y=78, and it is mirrored for the right arm), `face`
+ * (glasses; drawn over her eyes and moving with them as she looks around).
+ * Another panda is this rig in other clothes (puppets/NaiNai.tsx): `voice` is whose clips move the mouth, `plain` leaves
+ * off Bao Bao's own bow and tuft, `name` is what a screen reader calls her.
  */
 export interface BaoBaoWear {
   head?: ReactNode
   body?: ReactNode
   arm?: ReactNode
+  face?: ReactNode
 }
 
 /** Bao Bao the baby panda. Actions: wave, cheer, hop, nod, shake, wiggle, munch, sneeze, roll, climb. Voice: baobao. */
-export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSProperties; flip?: boolean; onTap?: () => void; bamboo?: boolean; hold?: ReactNode; front?: ReactNode; peek?: number; hugHalf?: number; rollBy?: number; wear?: BaoBaoWear }>(function BaoBao({ height, style, flip, onTap, bamboo, hold, front, peek = 0, hugHalf = 60, rollBy = 0, wear }, ref) {
+export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSProperties; flip?: boolean; onTap?: () => void; bamboo?: boolean; hold?: ReactNode; front?: ReactNode; peek?: number; hugHalf?: number; rollBy?: number; wear?: BaoBaoWear; voice?: string; plain?: boolean; name?: string }>(function BaoBao({ height, style, flip, onTap, bamboo, hold, front, peek = 0, hugHalf = 60, rollBy = 0, wear, voice = 'baobao', plain, name = 'Bao Bao' }, ref) {
   const [m] = useState(() => ({ earL: spring(150, 9), earR: spring(150, 9), bow: spring(120, 7), prevY: 0, peek: 0, rolled: false, lastAction: null as string | null, rollFrom: 0 }))
   const ink = useInk<Part>()
   const clipId = useId().replace(/:/g, '')
@@ -82,7 +86,7 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
   peekRef.half = hugHalf
   peekRef.front = !!front
   const { svg, part } = usePuppet<Part>(ref, {
-    voice: 'baobao',
+    voice,
     actions: BAOBAO_ACTIONS,
     eyes: [200, 196],
     reach: [200, 240],
@@ -452,10 +456,10 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
     <g ref={r('head', pass)}>
       {ear('L', pass)}
       {ear('R', pass)}
-      <path fill={CREAM} d={TUFT} />
+      {!plain && <path fill={CREAM} d={TUFT} />}
       <path fill={CREAM} d={HEAD} />
       {!pass && <path fill={CREAM_SHADE} d={CHIN_SHADE} />}
-      {!pass && <path {...line(3.2)} d="M204 52 C203 58 204 62 207 66" />}
+      {!pass && !plain && <path {...line(3.2)} d="M204 52 C203 58 204 62 207 66" />}
       {!pass && (
         <g ref={part('face')}>
           <ellipse fill={FLUFF} cx="200" cy="232" rx="50" ry="36" />
@@ -500,9 +504,10 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
           <g ref={part('smile')}>
             <path {...line(4, EYE)} d="M170 232 Q185 250 200 236 Q215 250 230 232 M200 224 L200 236" />
           </g>
+          {wear?.face}
         </g>
       )}
-      {bow(pass)}
+      <g style={plain ? { display: 'none' } : undefined}>{bow(pass)}</g>
       {!pass && wear?.head}
     </g>
   )
@@ -519,7 +524,7 @@ export const BaoBao = forwardRef<PuppetHandle, { height?: string; style?: CSSPro
     </g>
   )
   return (
-    <svg ref={svg} viewBox="0 0 400 480" onClick={onTap} role={onTap ? 'button' : undefined} aria-label={onTap ? 'Bao Bao' : undefined} style={{ height, overflow: 'visible', display: 'block', transform: flip ? 'scaleX(-1)' : undefined, ...style }}>
+    <svg ref={svg} viewBox="0 0 400 480" onClick={onTap} role={onTap ? 'button' : undefined} aria-label={onTap ? name : undefined} style={{ height, overflow: 'visible', display: 'block', transform: flip ? 'scaleX(-1)' : undefined, ...style }}>
       <ellipse ref={part('shadow')} rx="120" ry="12" fill="#6E3B24" opacity="0.16" />
       <g ref={part('root')}>
         <g {...inkPass()}>{torso(true)}</g>

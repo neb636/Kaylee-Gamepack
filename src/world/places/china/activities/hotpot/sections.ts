@@ -1,21 +1,17 @@
 import { defineSections } from '../../../../kit/sections'
 
-/** Hotpot Night deep links: #/world/china/hotpot/<section> (kit/sections.ts). Each round: drop, scoop, spin, serve. */
+/** Hotpot Night's deep links: #/world/china/hotpot/<section> (kit/sections.ts). Each later section opens on a table
+ *  already set that far (the fire lit, the soups made, the friends fed), so nobody cooks nine dinners to see the toast. */
 export default defineSections('china', 'hotpot', {
   sections: [
-    { id: 'story', name: 'Nai Nai’s hotpot (story)' },
-    { id: 'noodles-drop', name: 'Bao Bao’s noodles: drop them in' },
-    { id: 'noodles-scoop', name: 'Noodles: scoop with chopsticks' },
-    { id: 'noodles-spin', name: 'Noodles: spin to Bao Bao' },
-    { id: 'noodles-serve', name: 'Noodles: Bao Bao says thank you' },
-    { id: 'bokchoy-drop', name: 'Hong’s bok choy: the mild side' },
-    { id: 'bokchoy-scoop', name: 'Bok choy: scoop' },
-    { id: 'bokchoy-spin', name: 'Bok choy: spin to Hong' },
-    { id: 'bokchoy-serve', name: 'Bok choy: Hong says thank you' },
-    { id: 'dumplings-drop', name: 'Nai Nai’s two dumplings' },
-    { id: 'dumplings-scoop', name: 'Dumplings: scoop two' },
-    { id: 'dumplings-spin', name: 'Dumplings: spin to Nai Nai' },
-    { id: 'dumplings-serve', name: 'Dumplings: Nai Nai says thank you' },
-    { id: 'finale', name: 'Everyone eats together' },
+    { id: 'story', name: 'Hong on the hill (story)' },
+    { id: 'city', name: 'Arrive: the cable car over the river' },
+    { id: 'door', name: "Arrive: Nai Nai's red door" },
+    { id: 'fire', name: 'Light the fire' },
+    { id: 'soup', name: 'Make the two soups: chilies and mushrooms' },
+    { id: 'r1', name: 'First plates: one thing each', links: [{ label: 'First plates: one thing each', also: [{ label: 'feel lab', flags: { feel: '1' } }] }] },
+    { id: 'r2', name: 'Second plates: spicy or not' },
+    { id: 'r3', name: 'Last plates: two things each' },
+    { id: 'finale', name: 'Payoff: gan bei!' },
   ],
 })
