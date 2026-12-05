@@ -3,10 +3,12 @@
 // nibbles it), streaks down their sides, a ring of foam where the water meets them and a bushy green jungle cap. Far
 // away, islands stand in three layers of flat silhouettes fading into the haze, so the bay feels endless. The stops
 // build their own (village.ts, cave.ts, nail.ts).
-import { CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, RingGeometry, Shape, ShapeGeometry, type BufferGeometry } from 'three'
+import { CylinderGeometry, DoubleSide, Euler, Group, Mesh, Quaternion, Vector3, MeshBasicMaterial, RingGeometry, Shape, ShapeGeometry, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
+import { palmGeo, rng } from '../../../trip/plants'
+import { longtail, type LongtailColors } from '../../../trip/vehicles/boats'
 import { BOUNDS, CAVE_GLOW, BEACH_GLOW, EXIT_GLOW, PIER, PIER_GLOW, RACE_GLOW, RAFT, ROCKS, SHORE_Z, VILLAGE_GLOW, type Rock } from './layout'
 
 export const ROCK = '#C3B8D2'
@@ -134,20 +136,35 @@ export function buildScenery(bag: Bag): Scenery {
     P.box(3.2, 0.12, 3.6, PAL.hotpink, { at: [PIER.x, 3.5, PIER.z1 - 4.3], rot: [0, 0, 0.08] }),
     P.box(3.2, 0.12, 3.6, '#E2407F', { at: [PIER.x, 3.5, PIER.z1 - 4.3], rot: [0, 0, -0.08] }),
   )
-  // Palm trees and green hills along the shore.
+  // Green hills along the shore, and coconut palms at the back of the sand leaning out toward the water (Koh Samet's
+  // palms, a little bigger: they're seen from far out across the bay). Clumps of two or three, like real ones grow.
+  const R = rng(20261205)
   for (let i = 0; i < 18; i++) {
     const x = -170 + i * 20 + ((i * 37) % 9)
     const z = SHORE_Z + 10 + ((i * 53) % 14)
     shore.push(P.sphere(14 + (i % 3) * 4, i % 2 ? JUNGLE : JUNGLE_DARK, { at: [x, 0, z + 18], scale: [1, 0.5, 0.8] }, 10))
-    if (i % 2 === 0) {
-      shore.push(P.cyl(0.25, 0.32, 6, '#B08463', { at: [x + 6, 3.4, z - 4], rot: [0, 0, 0.12] }, 6))
-      for (let l = 0; l < 4; l++) shore.push(P.cone(0.9, 3.4, JUNGLE_DARK, { at: [x + 6.7 + Math.sin(l * 1.57) * 1.2, 6.4, z - 4 + Math.cos(l * 1.57) * 1.2], rot: [Math.cos(l * 1.57) * 1.3, 0, -Math.sin(l * 1.57) * 1.3] }, 5))
+    const clump = i % 3 === 1 ? 1 : 2 + (i % 2)
+    for (let k = 0; k < clump; k++) {
+      const px = x + 4 + k * 3.2 + R() * 2
+      if (Math.abs(px - PIER.x) < 6) continue // clear of the pier's shelter
+      const pz = SHORE_Z + 3 + R() * 5
+      const lean = new Vector3((R() - 0.5) * 0.6, 0, -0.5 - R() * 0.6)
+      shore.push(...palmGeo(R, new Vector3(px, 0.7, pz), 7 + R() * 4, lean, 1.5))
     }
   }
-  // Other longtails moored along the shore (pastel hulls, no family in them).
+  // Other longtails pulled up along the shore (pastel hulls and canopies, no family in them).
+  const MOORED_COLORS: LongtailColors[] = [
+    { bottom: '#6E9CCF', side: PAL.sky, stripe: PAL.hotpink, upper: '#FFFFFF', canopy: PAL.butter, fringe: PAL.hotpink },
+    { bottom: '#5FAE92', side: PAL.mint, stripe: PAL.gold, upper: '#FFFFFF', canopy: PAL.pink, fringe: '#FFFFFF' },
+    { bottom: '#C9A24E', side: PAL.butter, stripe: '#6FB4F0', upper: '#FFFFFF', canopy: PAL.sky, fringe: PAL.hotpink },
+    { bottom: '#8E7CC9', side: PAL.lavender, stripe: PAL.hotpink, upper: '#FFFFFF', canopy: PAL.mint, fringe: PAL.gold },
+  ]
   for (const [i, x] of [-30, -22, 16, 26].entries()) {
-    const c = [PAL.sky, PAL.mint, PAL.butter, PAL.lavender][i]
-    shore.push(P.rbox(1.2, 0.5, 5.6, 0.22, c, { at: [x, 0.15, SHORE_Z - 0.6], rot: [0, 0.3 - i * 0.2, 0] }), P.box(1.24, 0.08, 5, PAL.hotpink, { at: [x, 0.36, SHORE_Z - 0.6], rot: [0, 0.3 - i * 0.2, 0] }))
+    const boat = longtail(MOORED_COLORS[i], 6, 1.4, i % 2 === 0)
+    const yaw = 0.3 - i * 0.2 // bow up toward the sand
+    const at = new Vector3(x, -0.05, SHORE_Z - 2.6)
+    const turn = new Quaternion().setFromEuler(new Euler(0, yaw, 0))
+    for (const g of boat) shore.push(g.applyQuaternion(turn).translate(at.x, at.y, at.z))
   }
   shore.push(P.rbox(2.6, 0.3, 3.4, 0.1, WOOD, { at: [RAFT.x + 2.0, 0.12, RAFT.z + 0.6] }))
   root.add(solid(merge(shore), bag, 2))

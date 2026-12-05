@@ -1,8 +1,12 @@
 import type { PlaceMeta } from '../../types'
 import { art } from './art'
 import { L } from './lines'
+import { PINS } from './mapLand'
 
-// China: seven lanterns on the scroll map (positions match LANTERNS in Place.tsx), any order, then the Dragon Parade.
+/** A pin's spot on the map, in % of the picture (mapLand.ts, written with the map). */
+const pin = (id: keyof typeof PINS) => ({ x: PINS[id][0], y: PINS[id][1] })
+
+// China: six pins on the hand-drawn map (their spots come from mapLand.ts), any order, then the Dragon Parade.
 const meta: PlaceMeta = {
   id: 'china',
   name: 'China',
@@ -12,12 +16,12 @@ const meta: PlaceMeta = {
   friend: { name: 'Dou Dou the puppy', img: art.doudou },
   trophyTitle: 'China Explorer',
   activities: [
-    { id: 'bamboo', name: 'Bamboo Forest', icon: '🎋', pos: { x: 44, y: 42.7 }, sticker: { name: 'Giant panda', img: art.baobao, fact: L.stickers.bamboo } },
-    { id: 'wall', name: 'The Great Wall', icon: '🧱', pos: { x: 51.4, y: 25.6 }, sticker: { name: 'Golden snub-nosed monkey', img: art.houhou, fact: L.stickers.wall } },
-    { id: 'hotpot', name: 'Hotpot Night', icon: '🍲', pos: { x: 52.7, y: 47.1 }, sticker: { name: 'Red panda', img: art.hong, fact: L.stickers.hotpot } },
-    { id: 'brush', name: 'The Magic Brush', icon: '🖌️', pos: { x: 58, y: 58.8 }, sticker: { name: 'Red-crowned crane', img: art.crane, fact: L.stickers.brush } },
-    { id: 'ice', name: 'The Ice Castle', icon: '❄️', pos: { x: 79.4, y: 14.8 }, sticker: { name: 'Amur tiger', img: art.tiger, fact: L.stickers.ice } },
-    { id: 'dumplings', name: 'Dumpling House', icon: '🥟', pos: { x: 84.4, y: 47.6 }, sticker: { name: 'Pekingese puppy', img: art.doudou, fact: L.stickers.dumplings } },
+    { id: 'bamboo', name: 'Bamboo Forest', icon: '🎋', pos: pin('bamboo'), sticker: { name: 'Giant panda', img: art.baobao, fact: L.stickers.bamboo } },
+    { id: 'wall', name: 'The Great Wall', icon: '🧱', pos: pin('wall'), sticker: { name: 'Golden snub-nosed monkey', img: art.houhou, fact: L.stickers.wall } },
+    { id: 'hotpot', name: 'Hotpot Night', icon: '🍲', pos: pin('hotpot'), sticker: { name: 'Red panda', img: art.hong, fact: L.stickers.hotpot } },
+    { id: 'brush', name: 'The Magic Brush', icon: '🖌️', pos: pin('brush'), sticker: { name: 'Red-crowned crane', img: art.crane, fact: L.stickers.brush } },
+    { id: 'ice', name: 'The Ice Castle', icon: '❄️', pos: pin('ice'), sticker: { name: 'Amur tiger', img: art.tiger, fact: L.stickers.ice } },
+    { id: 'dumplings', name: 'Dumpling House', icon: '🥟', pos: pin('dumplings'), sticker: { name: 'Pekingese puppy', img: art.doudou, fact: L.stickers.dumplings } },
   ],
   facts: [
     { icon: '💬', label: 'Nǐ hǎo!', say: L.facts.hello },

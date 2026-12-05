@@ -9,7 +9,7 @@ import type { Bag } from '../../../../../engine3d/dispose'
 import { bake, merge, P, solid, solidMix } from '../../../../../engine3d/geo'
 import { PAL, toon } from '../../../../../engine3d/toon'
 import { coralModel, urchinModel, type Model } from '../book/models'
-import { longtail, SNORKEL_BOAT } from '../island/boats'
+import { longtail, SNORKEL_BOAT } from '../../../trip/vehicles/boats'
 import { palmGeo, rng } from '../island/scenery'
 
 export interface XZ {
@@ -244,7 +244,7 @@ export function boat(bag: Bag) {
   body.add(
     solid(
       merge([
-        // The blue-and-white longtail (island/boats.ts), turned so its bow points to −z.
+        // The blue-and-white longtail (trip/vehicles/boats.ts), turned so its bow points to −z.
         ...longtail(SNORKEL_BOAT).map((g) => g.rotateY(Math.PI)),
       ]),
       bag,

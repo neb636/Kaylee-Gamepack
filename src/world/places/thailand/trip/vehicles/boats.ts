@@ -10,8 +10,8 @@
 // Both face +z (the bow) with the waterline at y = 0, and return parts to merge. Deck heights are kept: the snorkel
 // game stands the captain on the longtail's floor at DECK_Y (0.55) about 3 m toward the bow (snorkel/reef.ts).
 import type { BufferGeometry } from 'three'
-import { loft, P, type LoftRing } from '../../../../../engine3d/geo'
-import { PAL } from '../../../../../engine3d/toon'
+import { loft, P, type LoftRing } from '../../../../engine3d/geo'
+import { PAL } from '../../../../engine3d/toon'
 
 export interface LongtailColors {
   /** Below the waterline and the lower planks, the pinstripe, the upper planks. */

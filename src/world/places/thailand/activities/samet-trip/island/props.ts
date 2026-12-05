@@ -8,7 +8,7 @@ import { Group, Mesh, SphereGeometry, Vector3, type BufferGeometry } from 'three
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid, type V3 } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
-import { longtail, SNORKEL_BOAT, speedboat, WOOD_BOAT } from './boats'
+import { longtail, SNORKEL_BOAT, speedboat, WOOD_BOAT } from '../../../trip/vehicles/boats'
 import { groundAt } from './ground'
 import { at, bay, DECK, FRAMES, HUT, JETTY, PIER, PLACES, POKES, STOPS, UMBRELLAS, type Frame, type PokeKind, type StopId, type XZ } from './layout'
 import { bushGeo, glowMaterial, palmFromTrunk, palmGeo, palmTrunk, rng, sametGeo, stick, type Blockers, type Ground } from './scenery'

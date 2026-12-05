@@ -15,6 +15,7 @@ import { merge, P, solid } from '../../../../../engine3d/geo'
 import { photoCamera } from '../../../../../engine3d/photo'
 import { PAL } from '../../../../../engine3d/toon'
 import { L } from '../../../lines'
+import { palmGeo, rng } from '../../../trip/plants'
 import { nailSfx as sfx } from '../sounds'
 import type { BoatSection } from '../sections'
 import type { Bay } from './bay'
@@ -99,7 +100,8 @@ export class NailStop implements BayPart {
       merge([
         P.rbox(BEACH.w, 0.5, BEACH.d, 0.2, SAND, { at: [0, 0.05, 0] }),
         P.rbox(BEACH.w * 0.7, 0.6, BEACH.d * 0.6, 0.2, SAND, { at: [0, 0.2, -BEACH.d * 0.25] }),
-        ...[-1, 1].flatMap((s) => [P.cyl(0.18, 0.24, 4.5, '#B08463', { at: [s * BEACH.w * 0.38, 2.4, -BEACH.d * 0.32], rot: [0, 0, s * 0.18] }, 6), ...[0, 1, 2, 3].map((l) => P.cone(0.7, 2.6, JUNGLE_DARK, { at: [s * BEACH.w * 0.38 + s * 0.4 + Math.sin(l * 1.57) * 0.9, 4.7, -BEACH.d * 0.32 + Math.cos(l * 1.57) * 0.9], rot: [Math.cos(l * 1.57) * 1.3, 0, -Math.sin(l * 1.57) * 1.3] }, 5))]),
+        // Two coconut palms at the back of the sand, leaning out over the beach.
+        ...[-1, 1].flatMap((s) => palmGeo(rng(s > 0 ? 7 : 11), new Vector3(s * BEACH.w * 0.38, 0.4, -BEACH.d * 0.32), 5.5 + s * 0.6, new Vector3(s * 0.5, 0, 0.7))),
         P.sphere(0.8, ROCK_DARK, { at: [BEACH.w * 0.3, 0.2, BEACH.d * 0.2], scale: [1.3, 0.6, 1] }, 8),
       ]),
       bag,
