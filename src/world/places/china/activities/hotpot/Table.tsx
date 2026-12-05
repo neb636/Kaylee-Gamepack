@@ -715,6 +715,7 @@ export function Table({ start, onSection, onDone, setProgress }: ActivityProps &
                   w.shown &&
                   !w.done && (
                     <motion.button key={`${round}-${who}`} aria-label={`${FRIEND[who]}'s wish`} onClick={() => tapWish(who)} initial={{ scale: 0, y: 10 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0, opacity: 0 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'absolute', left: g.friends[who].x, top: g.friends[who].top - g.bubble * 0.8, height: g.bubble * 0.86, translateX: '-50%', zIndex: 8, display: 'flex', alignItems: 'center', gap: g.bubble * 0.06, padding: `0 ${g.bubble * 0.14}px`, background: '#FFFDF8', border: `${Math.max(3, g.bubble * 0.05)}px solid ${INK}`, borderRadius: g.bubble * 0.36, boxShadow: '0 4px 0 #6E3B2433', cursor: 'pointer', transformOrigin: '50% 100%' }}>
+                      <div aria-hidden style={hit(g.bubble * 0.86)} />
                       {w.want.map((k) => (
                         <div key={k} style={{ position: 'relative', width: g.bubble * (w.want.length > 1 && g.W < 560 ? 0.44 : 0.62), height: g.bubble * (w.want.length > 1 && g.W < 560 ? 0.44 : 0.62), opacity: w.got.includes(k) ? 0.3 : 1, flexShrink: 0 }}>
                           <Food kind={k} cooked />
