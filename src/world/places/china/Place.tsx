@@ -1,6 +1,6 @@
 // China: "Bao Bao's Dragon Parade" (plan: planning/around-the-world/china.md (retired; in git history)). Built in stages: the scroll map and the
 // Shanghai Dumpling House came first, then the Bamboo Forest and the Great Wall, then Hotpot Night, the Magic Brush,
-// the Bullet Train and the Dragon Parade finale. Every lantern is open from the start; each stamp brings a friend to the parade.
+// the Ice Castle (it took the Bullet Train's place) and the Dragon Parade finale. Every lantern is open from the start; each stamp brings a friend to the parade.
 import { motion } from 'motion/react'
 import { useEffect, useState, type ComponentType } from 'react'
 import { firstTime, say, sounds, useTimers } from '../../../sdk'
@@ -12,9 +12,9 @@ import type { PlaceProps, PlaceVideo } from '../../types'
 import { BambooForest } from './activities/bamboo/BambooForest'
 import { MagicBrush } from './activities/brush/MagicBrush'
 import { DumplingHouse } from './activities/dumplings/DumplingHouse'
+import { IceCastle } from './activities/ice/IceCastle'
 import { Hotpot } from './activities/hotpot/Hotpot'
 import { Parade } from './activities/parade/Parade'
-import { BulletTrain } from './activities/train/BulletTrain'
 import { GreatWall } from './activities/wall/GreatWall'
 import { art } from './art'
 import { L } from './lines'
@@ -28,7 +28,7 @@ const ACTIVITIES: Record<string, ComponentType<ActivityProps>> = {
   wall: GreatWall,
   hotpot: Hotpot,
   brush: MagicBrush,
-  train: BulletTrain,
+  ice: IceCastle,
   dumplings: DumplingHouse,
 }
 
@@ -44,7 +44,7 @@ const LANTERNS = [
   { id: 'bamboo', name: 'Bamboo Forest', icon: '🎋', x: 42, y: 42.7, face: art.baobao },
   { id: 'hotpot', name: 'Hotpot Night', icon: '🍲', x: 54.3, y: 44, face: art.hong },
   { id: 'brush', name: 'The Magic Brush', icon: '🖌️', x: 58, y: 62.6, face: art.crane },
-  { id: 'train', name: 'Bullet Train', icon: '🚄', x: 79.4, y: 14.8, face: art.tiger },
+  { id: 'ice', name: 'The Ice Castle', icon: '❄️', x: 79.4, y: 14.8, face: art.tiger },
   { id: 'dumplings', name: 'Dumpling House', icon: '🥟', x: 85.2, y: 47.6, face: art.doudou },
 ]
 /** The smallest touch target on the map: 88 px on iPad, 64 px on iPhone (its map is too small for more without overlaps). */

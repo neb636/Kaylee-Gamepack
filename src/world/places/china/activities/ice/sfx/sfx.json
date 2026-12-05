@@ -1,0 +1,17 @@
+[
+ { "id": "bed", "label": "a winter evening all round her", "prompt": "A calm snowy winter evening outdoors: a soft low wind, the hush of falling snow, now and then a faint glassy tinkle of ice far away. Peaceful and cozy. Seamless loop, no music, no voices.", "seconds": 15, "loop": true },
+ { "id": "pick", "label": "she lifts a block off the sled", "prompt": "One short soft scrape of an ice block lifted off a wooden sled, a little icy squeak. Close, gentle, toy-like, no music, no voices.", "seconds": 0.5 },
+ { "id": "clink", "label": "a block lands", "prompt": "One chunky ice block set down on another ice block: a soft glassy clunk with a tiny crunch of snow. Close, round, satisfying, toy-like, no music, no voices.", "seconds": 0.6 },
+ { "id": "ting", "label": "a tap on the ice", "prompt": "One clear bright glassy ting, a fingertip tapping a block of ice, with a short ring. Close, pretty, no music, no voices.", "seconds": 0.7 },
+ { "id": "sled", "label": "the sled slides in", "prompt": "A small wooden sled sliding over packed snow and stopping with a soft bump. Smooth, gentle, no music, no voices.", "seconds": 1.3 },
+ { "id": "glow", "label": "a block lights up", "prompt": "A soft magical glow switching on: one warm shimmering chime with a gentle sparkle tail. Pretty, short, no melody, no voices.", "seconds": 0.9 },
+ { "id": "dusk", "label": "night falls", "prompt": "A slow soft shimmering whoosh as evening falls and stars come out, a few tiny twinkles at the end. Gentle and magical, no music, no voices.", "seconds": 2 },
+ { "id": "poof", "label": "snow slides off a pine tree", "prompt": "A soft poof of powdery snow sliding off a pine branch and landing in deep snow. Close, muffled, gentle, no music, no voices.", "seconds": 0.8 },
+ { "id": "pat", "label": "the snowman", "prompt": "Two soft squeaky pats on packed snow, like patting a snowman. Close, cute, no music, no voices.", "seconds": 0.6 },
+ { "id": "lantern", "label": "a paper lantern", "prompt": "A paper lantern swinging on its string with a soft papery rustle and one small wooden knock. Close, gentle, no music, no voices.", "seconds": 0.8 },
+ { "id": "wheel", "label": "the big wheel far away", "prompt": "A far-off fairground big wheel turning: a few soft slow ratchet clicks and a gentle creak. Distant, friendly, no music, no voices.", "seconds": 1.4 },
+ { "id": "crack", "label": "the frozen river", "prompt": "A skate blade gliding over a frozen pond with a short crisp scrape and a tiny ice tinkle. Close, light, no music, no voices.", "seconds": 0.8 },
+ { "id": "toot", "label": "the train far away", "prompt": "A friendly toy train horn far away across the snow, two soft notes, toot toot. Distant, warm, cute, no music, no voices.", "seconds": 1.1 },
+ { "id": "whoosh", "label": "the tiger slides down", "prompt": "Something soft and heavy sliding fast down an ice slide: a smooth rising icy whoosh that ends in a soft flump into snow. Fun, gentle, no music, no voices.", "seconds": 1.5 },
+ { "id": "firework", "label": "a firework over the castle", "prompt": "One small firework far away: a soft whistle up, a gentle pop and a long sparkly crackle falling. Pretty, not loud, no music, no voices.", "seconds": 2 }
+]

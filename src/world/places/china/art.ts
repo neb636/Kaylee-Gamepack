@@ -43,14 +43,7 @@ import bgParadeTall from './assets/bg-parade-night-tall.webp'
 import drum from './assets/drum.webp'
 import dragonSegment from './assets/dragon-segment.webp'
 import redEnvelope from './assets/red-envelope.webp'
-import bgTrainGobi from './assets/bg-train-gobi.webp'
-import bgTrainHainan from './assets/bg-train-hainan.webp'
-import bgTrainHarbin from './assets/bg-train-harbin.webp'
-import bgTrainHimalaya from './assets/bg-train-himalaya.webp'
-import bulletTrain from './assets/bullet-train.webp'
-import camel from './assets/camel.webp'
 import tiger from './assets/tiger.webp'
-import yak from './assets/yak.webp'
 
 import colorBaobao from './assets/bg-color-baobao.webp'
 import colorCheffu from './assets/bg-color-cheffu.webp'
@@ -113,12 +106,5 @@ export const art = {
   sesameBall,
   springRoll,
   tofu,
-  bgTrainGobi,
-  bgTrainHainan,
-  bgTrainHarbin,
-  bgTrainHimalaya,
-  bulletTrain,
-  camel,
   tiger,
-  yak,
 }

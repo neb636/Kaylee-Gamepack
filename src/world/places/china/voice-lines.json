@@ -504,129 +504,69 @@
     "voice": "crane"
   },
   {
-    "text": "China is so big! Let's ride the super-fast train!",
-    "voice": "baobao"
-  },
-  "Push the lever up to zoom!",
-  "Push it up!",
-  "China has some of the fastest trains in the world!",
-  "China is so big! Snowy in the north, sunny beach in the south!",
-  "Toot toot!",
-  "Harbin! It is far up north. Brrr, snow!",
-  "Hainan! It is far down south. So hot!",
-  "The Gobi Desert! Sunny days and chilly nights!",
-  "The Himalayas! The tallest mountains in the world!",
-  "Keep Bao Bao warm!",
-  "The tiger is shivering! Give him the scarf!",
-  "Get Bao Bao ready for the beach!",
-  "It is a hot, sunny day! What does Bao Bao need?",
-  "Now it is night, and cold! What does Bao Bao need?",
-  "Which one fits the tall, snowy mountains?",
-  {
-    "text": "A swim ring in the snow? Silly!",
-    "voice": "baobao"
-  },
-  {
-    "text": "Mittens at the beach? Silly!",
-    "voice": "baobao"
-  },
-  {
-    "text": "A blanket in the hot sun? Silly!",
-    "voice": "baobao"
-  },
-  {
-    "text": "Mittens in the desert sun? Silly!",
-    "voice": "baobao"
-  },
-  {
-    "text": "A sun hat at night? Silly!",
-    "voice": "baobao"
-  },
-  {
-    "text": "I am not thirsty. I am cold!",
-    "voice": "baobao"
-  },
-  {
-    "text": "A sun hat on a snowy mountain? Silly!",
-    "voice": "baobao"
-  },
-  {
-    "text": "A swim ring on a mountain? Silly!",
-    "voice": "baobao"
-  },
-  {
-    "text": "I need something warm!",
-    "voice": "baobao"
-  },
-  {
-    "text": "Brrr! I need the scarf!",
-    "voice": "tiger"
-  },
-  "Try the glowing one!",
-  {
-    "text": "Mittens! So cozy!",
-    "voice": "baobao"
-  },
-  {
-    "text": "A warm hat! Yay!",
-    "voice": "baobao"
-  },
-  {
-    "text": "Ahh! Warm now. Thank you!",
+    "text": "Nee how! Brrr, it is so cold!",
     "voice": "tiger"
   },
   {
-    "text": "A sun hat! Yay!",
-    "voice": "baobao"
+    "text": "Help me build an ice castle!",
+    "voice": "tiger"
   },
+  "Stack the ice blocks! Build a castle!",
   {
-    "text": "A swim ring! Wheee!",
-    "voice": "baobao"
-  },
-  {
-    "text": "Glug glug! Yum!",
-    "voice": "baobao"
-  },
-  {
-    "text": "A cozy blanket!",
-    "voice": "baobao"
-  },
-  {
-    "text": "A big warm coat!",
-    "voice": "baobao"
-  },
-  {
-    "text": "Brrr! So cold!",
+    "text": "Clink! More, more!",
     "voice": "tiger"
   },
   {
-    "text": "Hello, little panda!",
-    "voice": "camel"
+    "text": "An ice hat! Brrr!",
+    "voice": "tiger"
   },
   {
-    "text": "Hello up here!",
-    "voice": "yak"
+    "text": "Hee hee! Chilly!",
+    "voice": "tiger"
   },
   {
-    "text": "Tickles!",
-    "voice": "baobao"
+    "text": "So tall! Taller than me!",
+    "voice": "tiger"
+  },
+  {
+    "text": "Ooh, pointy tops!",
+    "voice": "tiger"
+  },
+  {
+    "text": "A slide! I love slides!",
+    "voice": "tiger"
+  },
+  "Now tap the ice to light it up!",
+  "Now click the ice to light it up!",
+  {
+    "text": "Ooh! It glows!",
+    "voice": "tiger"
+  },
+  "All done? Tap the green check!",
+  "All done? Click the green check!",
+  {
+    "text": "My ice castle! So pretty!",
+    "voice": "tiger"
+  },
+  {
+    "text": "Wheee!",
+    "voice": "tiger"
+  },
+  "In Harbin, people build a whole city of ice!",
+  {
+    "text": "Shyeh shyeh! Thank you!",
+    "voice": "tiger"
   },
   {
     "text": "Rrr, hello!",
     "voice": "tiger"
   },
   {
-    "text": "Two humps, no hurry.",
-    "voice": "camel"
+    "text": "Brrr! Hee hee!",
+    "voice": "tiger"
   },
-  {
-    "text": "Hello, friend!",
-    "voice": "yak"
-  },
-  {
-    "text": "What a trip! Thank you!",
-    "voice": "baobao"
-  },
+  "Drag a block onto the snow!",
+  "China has super fast trains!",
   {
     "text": "I'm Long Long! Let's dance!",
     "voice": "longlong"
@@ -650,7 +590,7 @@
     "voice": "crane"
   },
   {
-    "text": "Shyeh shyeh for the train ride!",
+    "text": "Shyeh shyeh for my ice castle!",
     "voice": "tiger"
   },
   {
