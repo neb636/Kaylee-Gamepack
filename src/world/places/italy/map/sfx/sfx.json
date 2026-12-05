@@ -1,0 +1,10 @@
+[
+ {"id": "marmot", "label": "a marmot pops out of the Alps' snow", "prompt": "A cheerful little alpine marmot pops out of soft snow and gives one short bright whistle. Gentle, close, toy-like. No music, no human voices.", "seconds": 1.2},
+ {"id": "puff", "label": "a volcano puffs", "prompt": "A volcano gives one soft round puff of smoke: a low gentle rumble and a fluffy whoosh. Cute and toy-like, not scary, no explosion. No music, no voices.", "seconds": 1.4},
+ {"id": "pigeons", "label": "pigeons flutter up over Venice", "prompt": "Two pigeons flutter up into the air with a quick soft flapping of wings and one gentle coo. Close, light, toy-like. No music, no human voices.", "seconds": 1.3},
+ {"id": "glint", "label": "the sun glints on the Colosseum", "prompt": "A bright magical sparkle glint, a tiny shimmering chime like sunlight flashing on warm stone. Soft, clean, toy-like. No music, no voices.", "seconds": 1.1},
+ {"id": "olives", "label": "olives drop off a tree", "prompt": "Three little olives drop off a tree and bounce softly on grass: plip, plop, plop. Light, round, toy-like. No music, no voices.", "seconds": 1.1},
+ {"id": "flowers", "label": "flowers pop up in the grass", "prompt": "Little flowers pop up out of the grass with three soft cheerful pops and a tiny sparkle. Toy-like, gentle. No music, no voices.", "seconds": 1},
+ {"id": "wave", "label": "a wave rolls in", "prompt": "One gentle sea wave rolling in and washing softly onto sand. Calm, warm, short. No music, no voices.", "seconds": 2},
+ {"id": "kick", "label": "the boot kicks a ball", "prompt": "A cartoon kick of a soft rubber ball: a bouncy thump and a springy boing as it flies away. Playful, toy-like. No music, no voices.", "seconds": 1}
+]

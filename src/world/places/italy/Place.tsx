@@ -1,12 +1,18 @@
 // Italy: "Lupa Sings at the Opera" (plan: planning/around-the-world/italy.md (retired; in git history)). Built in stages: the boot map and the
-// Pizzeria in Naples came first; arches whose activities aren't built yet say "coming soon".
+// Pizzeria in Naples came first; pins whose activities aren't built yet say "coming soon". The hub's map is drawn by
+// hand (ItalyMap.tsx, from scripts/italy-map.mjs), with a round picture pin for each place.
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { BigButton, firstTime, say, SparklePuppet, sounds, type PuppetHandle, useTimers } from '../../../sdk'
 import { FitBox } from '../../kit/Chrome'
 import { MapPin, PinPicture } from '../../kit/MapPin'
-import { sfx } from '../../kit/sfx'
 import { useStampFlow, type ActivityProps } from '../../kit/stampFlow'
+import pinColosseum from '../../shelf/icons/italy/colosseum.svg'
+import pinEtna from '../../shelf/icons/italy/etna.svg'
+import pinOlives from '../../shelf/icons/italy/olives.svg'
+import pinPizzeria from '../../shelf/icons/italy/pizzeria.svg'
+import pinTrevi from '../../shelf/icons/italy/trevi.svg'
+import pinVenice from '../../shelf/icons/italy/venice.svg'
 import { StoryBeat } from '../../kit/StoryBeat'
 import type { PlaceProps } from '../../types'
 import { Colosseum } from './activities/colosseum/Colosseum'
@@ -18,7 +24,9 @@ import { NaplesBayScene } from './activities/pizzeria/scenes/Bay'
 import { Trevi } from './activities/trevi/Trevi'
 import { Venice } from './activities/venice/Venice'
 import { art } from './art'
+import { ItalyMap, MAP_RATIO } from './ItalyMap'
 import { L } from './lines'
+import { PINS } from './mapLand'
 import { INK } from './puppets/ink'
 import { Lupa } from './puppets/Lupa'
 
@@ -29,15 +37,16 @@ const OPERA_LOCKED = true
 
 const ACTIVITIES: Record<string, ComponentType<ActivityProps>> = { pizzeria: Pizzeria, olives: OliveGrove, trevi: Trevi, colosseum: Colosseum, venice: Venice, etna: Etna }
 
-/** The six arches on the boot map, on their landmarks in scene-italy-map (in % of the picture), and the instrument each
- *  friend brings to Lupa's band. Only activities listed in meta.activities are playable; the rest say "coming soon". */
-const SPOTS = [
-  { id: 'venice', name: 'Venice', icon: '🛶', x: 59, y: 19, face: art.gino, band: '🪗' },
-  { id: 'colosseum', name: 'The Colosseum', icon: '🏛️', x: 48, y: 41, face: art.cesare, band: art.romanHorn },
-  { id: 'trevi', name: 'Trevi Fountain', icon: '⛲', x: 58.5, y: 45, face: art.lupa, band: '⭐' },
-  { id: 'pizzeria', name: 'Pizzeria in Naples', icon: '🍕', x: 65.4, y: 61.5, face: art.bruno, band: art.mandolin },
-  { id: 'olives', name: 'Olive Grove', icon: '🫒', x: 83, y: 57, face: art.spina, band: art.tambourine },
-  { id: 'etna', name: 'Snow on a Volcano', icon: '🌋', x: 51.5, y: 84, face: art.nino, band: '🎹' },
+/** The six places on the map (their pins' spots come from mapLand.ts through meta), each pin's picture until its stamp
+ *  is hers (the game's own drawing from the shelf), and the instrument each friend brings to Lupa's band. Only
+ *  activities listed in meta.activities are playable; the rest say "coming soon". */
+const SPOTS: { id: keyof typeof PINS; name: string; pin: string; face: string; band: string }[] = [
+  { id: 'venice', name: 'Venice', pin: pinVenice, face: art.gino, band: '🪗' },
+  { id: 'colosseum', name: 'The Colosseum', pin: pinColosseum, face: art.cesare, band: art.romanHorn },
+  { id: 'trevi', name: 'Trevi Fountain', pin: pinTrevi, face: art.lupa, band: '⭐' },
+  { id: 'pizzeria', name: 'Pizzeria in Naples', pin: pinPizzeria, face: art.bruno, band: art.mandolin },
+  { id: 'olives', name: 'Olive Grove', pin: pinOlives, face: art.spina, band: art.tambourine },
+  { id: 'etna', name: 'Snow on a Volcano', pin: pinEtna, face: art.nino, band: '🎹' },
 ]
 
 export default function Place(props: PlaceProps) {
@@ -69,7 +78,6 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
   const timers = useTimers()
   const [intro, setIntro] = useState(stamps.length === 0 && !introSeen)
   const [wiggle, setWiggle] = useState<string | null>(null)
-  const [kick, setKick] = useState(0)
   const playable = new Set(meta.activities.map((a) => a.id))
 
   useEffect(() => {
@@ -78,36 +86,12 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
     void say(L.hubNext)
   }, [intro, stamps.length])
 
-  const kickBoot = () => {
-    setKick((k) => k + 1)
-    sfx.boing()
-    void say(L.boot)
-  }
-
   return (
-    <div style={{ position: 'absolute', inset: 0, background: '#9ED9F0', padding: 'var(--top-clear) 12px calc(var(--safe-bottom) + 12px)', display: 'flex', overflow: 'hidden' }}>
+    <div style={{ position: 'absolute', inset: 0, background: '#92d8fb', padding: 'var(--top-clear) 12px calc(var(--safe-bottom) + 12px)', display: 'flex', overflow: 'hidden' }}>
       <div className="world-split" style={{ flex: 1, minHeight: 0, gap: 'min(14px, 2vh)', alignItems: 'center', position: 'relative' }}>
-        <FitBox ratio={1.5}>
-          <motion.div
-            key={kick}
-            initial={false}
-            animate={kick ? { rotate: [0, -2.5, 1.5, -0.6, 0] } : {}}
-            transition={{ duration: 0.6 }}
-            style={{ position: 'absolute', inset: 0, borderRadius: 28, overflow: 'hidden', boxShadow: 'var(--shadow)', background: `url(${art.map}) center / cover` }}
-          />
-          <Ambient />
-          {/* The boot's toe: tap it and the boot kicks Sicily like a ball. */}
-          <motion.button
-            aria-label="Kick the boot"
-            onClick={kickBoot}
-            whileTap={{ scale: 0.9 }}
-            style={{ position: 'absolute', left: '63%', top: '82%', translate: '-50% -50%', width: 'clamp(64px, 9cqw, 96px)', aspectRatio: '1', borderRadius: '50%', background: 'rgba(255,255,255,.01)', border: 'none', padding: 0 }}
-          >
-            <motion.span key={kick} initial={kick ? { x: 0, y: 0, opacity: 1 } : { opacity: 0 }} animate={kick ? { x: [-10, -90], y: [0, -40, 10], opacity: [1, 1, 0] } : {}} transition={{ duration: 0.8 }} style={{ display: 'block', fontSize: 'clamp(22px, 3.4cqw, 36px)' }}>
-              💫
-            </motion.span>
-          </motion.button>
-          {/* The six places: a picture in a gold ring that pulses until its stamp is hers, then the friend who joined the band. */}
+        <FitBox ratio={MAP_RATIO}>
+          <ItalyMap />
+          {/* The six places: the game's picture in a gold ring that pulses until its stamp is hers, then the friend who joined the band. */}
           {SPOTS.map((spot, i) => {
             const open = playable.has(spot.id)
             const done = stamps.includes(spot.id)
@@ -115,14 +99,12 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
               <MapPin
                 key={spot.id}
                 label={open ? spot.name : `${spot.name} coming soon`}
-                x={spot.x}
-                y={spot.y}
+                x={PINS[spot.id][0]}
+                y={PINS[spot.id][1]}
                 index={i}
                 done={done}
                 dim={!open}
                 wiggle={wiggle === spot.id}
-                // Smaller than the default: the Colosseum and the Trevi Fountain sit close together on the boot.
-                size="clamp(48px, 9.6cqw, 100px)"
                 onTap={() => {
                   if (open) return openActivity(spot.id)
                   setWiggle(spot.id)
@@ -130,7 +112,7 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
                   void say(L.soon)
                 }}
               >
-                {done ? <PinPicture src={spot.face} /> : <span style={{ opacity: open ? 1 : 0.7 }}>{spot.icon}</span>}
+                {done ? <PinPicture src={spot.face} /> : <PinPicture src={spot.pin} fill />}
               </MapPin>
             )
           })}
@@ -148,27 +130,6 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
           }}
         />
       )}
-    </div>
-  )
-}
-
-/** Things that move on the map: a seagull glides over the sea, a fish jumps by the heel. */
-function Ambient() {
-  return (
-    <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', borderRadius: 28 }}>
-      <motion.div animate={{ x: ['-10cqw', '110cqw'] }} transition={{ repeat: Infinity, duration: 24, ease: 'linear' }} style={{ position: 'absolute', top: '30%', left: 0, fontSize: 'clamp(22px, 3.6cqw, 40px)' }}>
-        <motion.span animate={{ y: [0, -12, 0, 8, 0], rotate: [-6, 6, -6] }} transition={{ repeat: Infinity, duration: 3.4 }} style={{ display: 'inline-block' }}>
-          🕊️
-        </motion.span>
-      </motion.div>
-      <motion.div animate={{ x: [0, 0, 26, 52, 52], y: [0, 0, -46, 0, 0], rotate: [0, 0, -30, 40, 40], opacity: [0, 0, 1, 1, 0] }} transition={{ repeat: Infinity, duration: 6.5, times: [0, 0.7, 0.8, 0.9, 1] }} style={{ position: 'absolute', left: '72%', top: '78%', fontSize: 'clamp(20px, 3cqw, 34px)' }}>
-        🐟
-      </motion.div>
-      <motion.div animate={{ x: ['105cqw', '-12cqw'] }} transition={{ repeat: Infinity, duration: 30, ease: 'linear', delay: 6 }} style={{ position: 'absolute', top: '92%', left: 0, fontSize: 'clamp(22px, 3.6cqw, 40px)' }}>
-        <motion.span animate={{ rotate: [-4, 4, -4] }} transition={{ repeat: Infinity, duration: 1.8 }} style={{ display: 'inline-block' }}>
-          ⛵
-        </motion.span>
-      </motion.div>
     </div>
   )
 }

@@ -66,7 +66,26 @@ export const pacing = [
 ]
 
 /** Filmed moments (scripts/qa-motion.mjs): the core verbs, driven the way a child would. */
-export const motion = []
+export const motion = [
+  {
+    // The map answers a tap on each part: a marmot in the Alps, pigeons over Venice, a glint on the Colosseum, Etna
+    // puffs, olives drop in Puglia, flowers in the grass, a wave at sea, and the toe kicks a ball.
+    name: 'italy-map-taps',
+    seconds: 16,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/italy`)
+      await page.waitForTimeout(900)
+      await skip(page)
+    },
+    act: async (page) => {
+      const box = await page.getByRole('button', { name: "Italy's map" }).boundingBox()
+      for (const [x, y] of [[0.25, 0.11], [0.456, 0.165], [0.456, 0.48], [0.572, 0.79], [0.642, 0.54], [0.467, 0.3], [0.2, 0.82], [0.64, 0.782]]) {
+        await page.mouse.click(box.x + box.width * x, box.y + box.height * y)
+        await page.waitForTimeout(1900)
+      }
+    },
+  },
+]
 
 // Venice greybox: grab the gondola, pull it right (wake, tilt, the canal scrolls), then back left (the happy spin).
 const veniceDrive = (name, seconds, moves) => ({
