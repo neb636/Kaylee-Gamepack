@@ -64,7 +64,7 @@
     },
     {
       "key": "tea.film.hands",
-      "text": "Ho ho! Real tea is made by hand. Come, I will show you!",
+      "text": "Ho ho! Real tea is made by hand. I will show you!",
       "flags": [
         "long",
         "new"
@@ -199,12 +199,12 @@
         "film",
         "hands"
       ],
-      "text": "Ho ho! Real tea is made by hand. Come, I will show you!",
+      "text": "Ho ho! Real tea is made by hand. I will show you!",
       "voice": "popo",
       "key": "tea.film.hands",
       "part": "tea › film",
       "when": "Po Po, holding up her two paws.",
-      "ms": 4992,
+      "ms": 4824,
       "flags": [
         "long",
         "new"

@@ -7,7 +7,7 @@
   "page": "china-parade-thanks.html",
   "audio": null,
   "lines": 6,
-  "seconds": 16,
+  "seconds": 15,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -15,7 +15,6 @@
       "key": "parade.thanks.tea",
       "text": "Shyeh shyeh for the birthday tea!",
       "flags": [
-        "long",
         "new"
       ]
     }
@@ -88,9 +87,8 @@
       "key": "parade.thanks.tea",
       "part": "parade › thanks",
       "when": "",
-      "ms": 3456,
+      "ms": 2664,
       "flags": [
-        "long",
         "new"
       ]
     },

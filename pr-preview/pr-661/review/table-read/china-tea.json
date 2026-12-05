@@ -7,7 +7,7 @@
   "page": "china-tea.html",
   "audio": null,
   "lines": 70,
-  "seconds": 206,
+  "seconds": 192,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -64,7 +64,7 @@
     },
     {
       "key": "tea.film.hands",
-      "text": "Ho ho! Real tea is made by hand. Come, I will show you!",
+      "text": "Ho ho! Real tea is made by hand. I will show you!",
       "flags": [
         "long",
         "new"
@@ -102,7 +102,7 @@
     },
     {
       "key": "tea.bigLeaf",
-      "text": "Not the big old leaves! Only the baby tips!",
+      "text": "Not the big leaves! Only baby tips!",
       "flags": [
         "long",
         "new"
@@ -126,6 +126,7 @@
       "key": "tea.hat",
       "text": "Ho ho! A leaf for my hat!",
       "flags": [
+        "long",
         "new"
       ]
     },
@@ -133,7 +134,6 @@
       "key": "tea.roll.0",
       "text": "Aiya! Whoa-oa-oa!",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -154,7 +154,7 @@
     },
     {
       "key": "tea.climb",
-      "text": "Follow me up the hill! The best tips grow up high!",
+      "text": "Up the hill! The best tips are up high!",
       "flags": [
         "long",
         "new"
@@ -162,15 +162,14 @@
     },
     {
       "key": "tea.mist.touch",
-      "text": "The mist rolled in! Rub it away!",
+      "text": "Mist! Rub it away!",
       "flags": [
-        "long",
         "new"
       ]
     },
     {
       "key": "tea.mist.mouse",
-      "text": "The mist rolled in! Click and wiggle it away!",
+      "text": "Mist! Click and wiggle it away!",
       "flags": [
         "long",
         "new"
@@ -178,9 +177,8 @@
     },
     {
       "key": "tea.full",
-      "text": "A full basket! Good picking, little hands!",
+      "text": "A full basket! Good picking!",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -193,7 +191,7 @@
     },
     {
       "key": "tea.factHill",
-      "text": "This is Hangzhou! The tea here is called Dragon Well!",
+      "text": "This is Hangzhou, home of Dragon Well tea!",
       "flags": [
         "long",
         "new"
@@ -211,6 +209,7 @@
       "key": "tea.nap",
       "text": "Now the leaves take a nap in the sun!",
       "flags": [
+        "long",
         "new"
       ]
     },
@@ -223,9 +222,8 @@
     },
     {
       "key": "tea.toss.mouse",
-      "text": "Drag the tray up fast! Toss the leaves!",
+      "text": "Drag the tray up fast!",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -245,7 +243,7 @@
     },
     {
       "key": "tea.spread",
-      "text": "All spread out! Soft and sleepy.",
+      "text": "All spread out! Sleepy leaves.",
       "flags": [
         "long",
         "new"
@@ -253,7 +251,7 @@
     },
     {
       "key": "tea.wok",
-      "text": "Now the hot wok! No spoon. Just hands!",
+      "text": "The hot wok! No spoon, just hands!",
       "flags": [
         "long",
         "new"
@@ -269,9 +267,8 @@
     },
     {
       "key": "tea.swirl.mouse",
-      "text": "Hold the mouse down and swirl round the wok!",
+      "text": "Hold and swirl round the wok!",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -279,7 +276,6 @@
       "key": "tea.hot",
       "text": "Hot hot hot! Keep moving!",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -293,7 +289,7 @@
     },
     {
       "key": "tea.press.touch",
-      "text": "Now press and hold! Squish them flat!",
+      "text": "Hold it down! Squish them flat!",
       "flags": [
         "long",
         "new"
@@ -301,7 +297,7 @@
     },
     {
       "key": "tea.press.mouse",
-      "text": "Now click and hold! Squish them flat!",
+      "text": "Click and hold! Squish them flat!",
       "flags": [
         "long",
         "new"
@@ -309,7 +305,7 @@
     },
     {
       "key": "tea.flat",
-      "text": "Flat and crispy! That is Dragon Well tea!",
+      "text": "Flat and crispy! Dragon Well tea!",
       "flags": [
         "long",
         "new"
@@ -319,7 +315,6 @@
       "key": "tea.coming",
       "text": "Aiya! Nai Nai is coming up the hill!",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -497,16 +492,14 @@
     },
     {
       "key": "tea.tapTap",
-      "text": "Tap, tap! That means thank you.",
+      "text": "Knock, knock! That means thank you.",
       "flags": [
-        "long",
-        "touch only",
         "new"
       ]
     },
     {
       "key": "tea.tapToo.touch",
-      "text": "Tap the table two times, like Nai Nai!",
+      "text": "Now you! Tap the table two times!",
       "flags": [
         "long",
         "new"
@@ -514,7 +507,7 @@
     },
     {
       "key": "tea.tapToo.mouse",
-      "text": "Click the table two times, like Nai Nai!",
+      "text": "Now you! Click the table two times!",
       "flags": [
         "long",
         "new"
@@ -656,12 +649,12 @@
         "film",
         "hands"
       ],
-      "text": "Ho ho! Real tea is made by hand. Come, I will show you!",
+      "text": "Ho ho! Real tea is made by hand. I will show you!",
       "voice": "popo",
       "key": "tea.film.hands",
       "part": "tea › film",
       "when": "Po Po, holding up her two paws.",
-      "ms": 4992,
+      "ms": 4824,
       "flags": [
         "long",
         "new"
@@ -709,7 +702,7 @@
       "key": "tea.first",
       "part": "tea",
       "when": "Po Po, when her first tip pops off.",
-      "ms": 3336,
+      "ms": 4008,
       "flags": [
         "long",
         "new"
@@ -735,12 +728,12 @@
         "tea",
         "bigLeaf"
       ],
-      "text": "Not the big old leaves! Only the baby tips!",
+      "text": "Not the big leaves! Only baby tips!",
       "voice": "popo",
       "key": "tea.bigLeaf",
       "part": "tea",
       "when": "Po Po, the first time she pulls at a big dark leaf (the bush shakes; it stays on).",
-      "ms": 4056,
+      "ms": 3240,
       "flags": [
         "long",
         "new"
@@ -788,8 +781,9 @@
       "key": "tea.hat",
       "part": "tea",
       "when": "Po Po, when a tip lands on her hat.",
-      "ms": 2760,
+      "ms": 3072,
       "flags": [
+        "long",
         "new"
       ]
     },
@@ -804,9 +798,8 @@
       "key": "tea.roll.0",
       "part": "tea › roll",
       "when": "Po Po, poked: she curls into a ball and rolls along the row.",
-      "ms": 3024,
+      "ms": 2904,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -821,7 +814,7 @@
       "key": "tea.roll.1",
       "part": "tea › roll",
       "when": "",
-      "ms": 2904,
+      "ms": 2448,
       "flags": [
         "new"
       ]
@@ -847,12 +840,12 @@
         "tea",
         "climb"
       ],
-      "text": "Follow me up the hill! The best tips grow up high!",
+      "text": "Up the hill! The best tips are up high!",
       "voice": "popo",
       "key": "tea.climb",
       "part": "tea",
       "when": "Po Po, when the first few tips are in. She puts the basket on her back and walks up a row.",
-      "ms": 4944,
+      "ms": 3696,
       "flags": [
         "long",
         "new"
@@ -864,14 +857,13 @@
         "mist",
         "touch"
       ],
-      "text": "The mist rolled in! Rub it away!",
+      "text": "Mist! Rub it away!",
       "voice": "sparkle",
       "key": "tea.mist.touch",
       "part": "tea › mist",
       "when": "Sparkle, when the morning mist drifts over the top row.",
-      "ms": 3576,
+      "ms": 2352,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -881,12 +873,12 @@
         "mist",
         "mouse"
       ],
-      "text": "The mist rolled in! Click and wiggle it away!",
+      "text": "Mist! Click and wiggle it away!",
       "voice": "sparkle",
       "key": "tea.mist.mouse",
       "part": "tea › mist",
       "when": "",
-      "ms": 4632,
+      "ms": 3432,
       "flags": [
         "long",
         "new"
@@ -897,14 +889,13 @@
         "tea",
         "full"
       ],
-      "text": "A full basket! Good picking, little hands!",
+      "text": "A full basket! Good picking!",
       "voice": "popo",
       "key": "tea.full",
       "part": "tea",
       "when": "Po Po, when the basket is full.",
-      "ms": 4272,
+      "ms": 2544,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -928,12 +919,12 @@
         "tea",
         "factHill"
       ],
-      "text": "This is Hangzhou! The tea here is called Dragon Well!",
+      "text": "This is Hangzhou, home of Dragon Well tea!",
       "voice": "sparkle",
       "key": "tea.factHill",
       "part": "tea",
       "when": "Sparkle, when she pokes the far hills, and the old stone well (extras).",
-      "ms": 4416,
+      "ms": 4440,
       "flags": [
         "long",
         "new"
@@ -965,8 +956,9 @@
       "key": "tea.nap",
       "part": "tea",
       "when": "Toss. Po Po, as she tips the basket out onto a round bamboo tray.",
-      "ms": 2928,
+      "ms": 3096,
       "flags": [
+        "long",
         "new"
       ]
     },
@@ -992,14 +984,13 @@
         "toss",
         "mouse"
       ],
-      "text": "Drag the tray up fast! Toss the leaves!",
+      "text": "Drag the tray up fast!",
       "voice": "sparkle",
       "key": "tea.toss.mouse",
       "part": "tea › toss",
       "when": "",
-      "ms": 3936,
+      "ms": 2280,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -1038,12 +1029,12 @@
         "tea",
         "spread"
       ],
-      "text": "All spread out! Soft and sleepy.",
+      "text": "All spread out! Sleepy leaves.",
       "voice": "popo",
       "key": "tea.spread",
       "part": "tea",
       "when": "Po Po, when the leaves are spread out and soft.",
-      "ms": 3624,
+      "ms": 3168,
       "flags": [
         "long",
         "new"
@@ -1054,12 +1045,12 @@
         "tea",
         "wok"
       ],
-      "text": "Now the hot wok! No spoon. Just hands!",
+      "text": "The hot wok! No spoon, just hands!",
       "voice": "popo",
       "key": "tea.wok",
       "part": "tea",
       "when": "Roast. Po Po, by the big iron wok.",
-      "ms": 4944,
+      "ms": 4176,
       "flags": [
         "long",
         "new"
@@ -1088,14 +1079,13 @@
         "swirl",
         "mouse"
       ],
-      "text": "Hold the mouse down and swirl round the wok!",
+      "text": "Hold and swirl round the wok!",
       "voice": "sparkle",
       "key": "tea.swirl.mouse",
       "part": "tea › swirl",
       "when": "",
-      "ms": 3720,
+      "ms": 2448,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -1109,9 +1099,8 @@
       "key": "tea.hot",
       "part": "tea",
       "when": "Po Po, when her hand stays still on the wok (she flaps her paw; nothing is lost).",
-      "ms": 3120,
+      "ms": 2280,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -1137,12 +1126,12 @@
         "press",
         "touch"
       ],
-      "text": "Now press and hold! Squish them flat!",
+      "text": "Hold it down! Squish them flat!",
       "voice": "sparkle",
       "key": "tea.press.touch",
       "part": "tea › press",
       "when": "Sparkle, for the last step.",
-      "ms": 3984,
+      "ms": 3312,
       "flags": [
         "long",
         "new"
@@ -1154,12 +1143,12 @@
         "press",
         "mouse"
       ],
-      "text": "Now click and hold! Squish them flat!",
+      "text": "Click and hold! Squish them flat!",
       "voice": "sparkle",
       "key": "tea.press.mouse",
       "part": "tea › press",
       "when": "",
-      "ms": 3984,
+      "ms": 3144,
       "flags": [
         "long",
         "new"
@@ -1170,12 +1159,12 @@
         "tea",
         "flat"
       ],
-      "text": "Flat and crispy! That is Dragon Well tea!",
+      "text": "Flat and crispy! Dragon Well tea!",
       "voice": "popo",
       "key": "tea.flat",
       "part": "tea",
       "when": "Po Po, holding up one flat leaf.",
-      "ms": 4368,
+      "ms": 4200,
       "flags": [
         "long",
         "new"
@@ -1191,9 +1180,8 @@
       "key": "tea.coming",
       "part": "tea",
       "when": "Hide. Po Po, looking down the path.",
-      "ms": 3288,
+      "ms": 2808,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -1300,7 +1288,7 @@
       "key": "tea.wake",
       "part": "tea",
       "when": "Pour and the tea party. Po Po, with the kettle and a tall glass.",
-      "ms": 2520,
+      "ms": 2448,
       "flags": [
         "new"
       ]
@@ -1442,7 +1430,7 @@
       "key": "tea.ask.2",
       "part": "tea › ask",
       "when": "",
-      "ms": 1584,
+      "ms": 1680,
       "flags": [
         "new"
       ]
@@ -1490,7 +1478,7 @@
       "key": "tea.thanks.2",
       "part": "tea › thanks",
       "when": "",
-      "ms": 2184,
+      "ms": 2928,
       "flags": [
         "new"
       ]
@@ -1576,15 +1564,13 @@
         "tea",
         "tapTap"
       ],
-      "text": "Tap, tap! That means thank you.",
+      "text": "Knock, knock! That means thank you.",
       "voice": "nainai",
       "key": "tea.tapTap",
       "part": "tea",
       "when": "Nai Nai taps two fingers on the table.",
-      "ms": 3432,
+      "ms": 2808,
       "flags": [
-        "long",
-        "touch only",
         "new"
       ]
     },
@@ -1594,12 +1580,12 @@
         "tapToo",
         "touch"
       ],
-      "text": "Tap the table two times, like Nai Nai!",
+      "text": "Now you! Tap the table two times!",
       "voice": "sparkle",
       "key": "tea.tapToo.touch",
       "part": "tea › tapToo",
       "when": "Sparkle, when the table glows.",
-      "ms": 3552,
+      "ms": 3192,
       "flags": [
         "long",
         "new"
@@ -1611,12 +1597,12 @@
         "tapToo",
         "mouse"
       ],
-      "text": "Click the table two times, like Nai Nai!",
+      "text": "Now you! Click the table two times!",
       "voice": "sparkle",
       "key": "tea.tapToo.mouse",
       "part": "tea › tapToo",
       "when": "",
-      "ms": 4848,
+      "ms": 3384,
       "flags": [
         "long",
         "new"
@@ -1632,7 +1618,7 @@
       "key": "tea.end",
       "part": "tea",
       "when": "Po Po, curling up and rolling round the table with joy.",
-      "ms": 2328,
+      "ms": 2712,
       "flags": [
         "new"
       ]
