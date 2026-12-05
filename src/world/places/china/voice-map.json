@@ -1246,109 +1246,130 @@
     "file": "cbb00a6fdd67.mp3"
   },
   {
-    "text": "Hotpot time! Everybody cooks together!",
+    "text": "Nee how! This is Chong-ching!",
+    "voice": "hong",
+    "sig": "a3a31722a6",
+    "ms": 2485,
+    "file": "18baa0266296.mp3"
+  },
+  {
+    "text": "Nai Nai is making hotpot tonight!",
+    "voice": "hong",
+    "sig": "a3a31722a6",
+    "ms": 3011,
+    "file": "d4c6d185ab45.mp3"
+  },
+  {
+    "text": "Tap the cable car!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 1639,
+    "file": "ecd917962bb9.mp3"
+  },
+  {
+    "text": "Click the cable car!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 1700,
+    "file": "07e64eb6c2e9.mp3"
+  },
+  {
+    "text": "The cable car flies over the big river!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 3861,
+    "file": "14ccf6fc50a9.mp3"
+  },
+  {
+    "text": "Tap Nai Nai's red door!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 2306,
+    "file": "114350886173.mp3"
+  },
+  {
+    "text": "Click Nai Nai's red door!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 1971,
+    "file": "40cb5c6489fc.mp3"
+  },
+  {
+    "text": "Come in, come in! Everybody is hungry!",
     "voice": "nainai",
     "sig": "ae2438ea40",
-    "ms": 2760,
-    "file": "89c95e4ab2c1.mp3"
+    "ms": 3152,
+    "file": "5eb49ac8d749.mp3"
   },
   {
-    "text": "Bao Bao wants noodles!",
+    "text": "Tap the knob to light the fire!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 3154,
-    "file": "c0cc88b7d945.mp3"
+    "ms": 2296,
+    "file": "9a6ade890e4c.mp3"
   },
   {
-    "text": "Hong wants something green from the mild side!",
+    "text": "Click the knob to light the fire!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 3135,
-    "file": "187db4940180.mp3"
+    "ms": 2229,
+    "file": "e8572ae036c4.mp3"
   },
   {
-    "text": "Nai Nai wants two dumplings!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2123,
-    "file": "5431b0615e73.mp3"
+    "text": "Now we make the soup!",
+    "voice": "nainai",
+    "sig": "ae2438ea40",
+    "ms": 1754,
+    "file": "1bb10b7505d9.mp3"
   },
   {
-    "text": "Tap a food, then tap the soup!",
+    "text": "Put the red chilies in the pot!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 2348,
-    "file": "399912886e02.mp3"
+    "ms": 2685,
+    "file": "a9b2acb518c8.mp3"
   },
   {
-    "text": "Click a food, then click the soup!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2832,
-    "file": "a13756f4536b.mp3"
+    "text": "Eep! So spicy!",
+    "voice": "hong",
+    "sig": "a3a31722a6",
+    "ms": 2672,
+    "file": "fde07a3c3450.mp3"
   },
   {
-    "text": "Tap the noodles, then tap the soup!",
+    "text": "Now the mushrooms, for the gentle side!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 3244,
-    "file": "42ca54d7b55b.mp3"
+    "ms": 2535,
+    "file": "b9533ffa0c30.mp3"
   },
   {
-    "text": "Click the noodles, then click the soup!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3648,
-    "file": "9dd5e07ac890.mp3"
+    "text": "One side spicy, one side gentle!",
+    "voice": "nainai",
+    "sig": "ae2438ea40",
+    "ms": 3002,
+    "file": "a5d9d36da65b.mp3"
   },
   {
-    "text": "Green! Try the bok choy!",
+    "text": "Put some food in the soup!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 2748,
-    "file": "26cda4865ecc.mp3"
+    "ms": 1826,
+    "file": "5869c67d7d5c.mp3"
   },
   {
-    "text": "The mild side is the white soup!",
+    "text": "It floats! It is cooked!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 2453,
-    "file": "e41b2bf31d39.mp3"
+    "ms": 2076,
+    "file": "76a0866e1637.mp3"
   },
   {
-    "text": "Dumplings! We need two!",
+    "text": "Give it to a friend!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 2039,
-    "file": "24859675a5b5.mp3"
-  },
-  {
-    "text": "Wait for the sparkle!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2163,
-    "file": "cdf23e6ab7a1.mp3"
-  },
-  {
-    "text": "Sparkly! It is ready!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2664,
-    "file": "37477e931380.mp3"
-  },
-  {
-    "text": "Tap the chopsticks, then tap the sparkly food!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3951,
-    "file": "5a1d39290d96.mp3"
-  },
-  {
-    "text": "Click the chopsticks, then click the sparkly food!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4584,
-    "file": "db509ca5096c.mp3"
+    "ms": 1611,
+    "file": "d49fa8352d00.mp3"
   },
   {
     "text": "People in China eat with chopsticks!",
@@ -1358,39 +1379,25 @@
     "file": "dd4da13af97d.mp3"
   },
   {
-    "text": "Spin the table with your finger!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2114,
-    "file": "dea7efd514ab.mp3"
+    "text": "Noodles, please!",
+    "voice": "baobao",
+    "sig": "84ccf586ba",
+    "ms": 1311,
+    "file": "25702ef434b4.mp3"
   },
   {
-    "text": "Click and drag to spin the table!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2616,
-    "file": "936a2bae12c8.mp3"
+    "text": "Tofu, please!",
+    "voice": "hong",
+    "sig": "a3a31722a6",
+    "ms": 2253,
+    "file": "302142020c62.mp3"
   },
   {
-    "text": "Spin the table to Bao Bao!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2133,
-    "file": "dd51694362d8.mp3"
-  },
-  {
-    "text": "Spin the table to Hong!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1871,
-    "file": "570f7560f6ab.mp3"
-  },
-  {
-    "text": "Spin the table to Nai Nai!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2776,
-    "file": "b100a2d371ca.mp3"
+    "text": "A mushroom for me!",
+    "voice": "nainai",
+    "sig": "ae2438ea40",
+    "ms": 1362,
+    "file": "814de98a7719.mp3"
   },
   {
     "text": "Shyeh shyeh!",
@@ -1421,46 +1428,25 @@
     "file": "1c230350ade4.mp3"
   },
   {
-    "text": "Whoa! Big bubbles!",
+    "text": "Hoo hoo! Spicy! I love it!",
+    "voice": "baobao",
+    "sig": "84ccf586ba",
+    "ms": 2805,
+    "file": "d4d653b799e7.mp3"
+  },
+  {
+    "text": "Eep! Tingly lips!",
     "voice": "hong",
     "sig": "a3a31722a6",
-    "ms": 1938,
-    "file": "42e30f8d9445.mp3"
+    "ms": 1787,
+    "file": "c4a9491868b5.mp3"
   },
   {
-    "text": "Tingly lips!",
-    "voice": "hong",
-    "sig": "a3a31722a6",
-    "ms": 1121,
-    "file": "dffe81931680.mp3"
-  },
-  {
-    "text": "Everyone shares one pot in the middle!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3314,
-    "file": "4008e51722e3.mp3"
-  },
-  {
-    "text": "A round table means everybody can reach!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3458,
-    "file": "d0af32ec4096.mp3"
-  },
-  {
-    "text": "Sichuan peppers make your lips tingle!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2822,
-    "file": "2b7480ffc485.mp3"
-  },
-  {
-    "text": "Everybody eat together!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 1538,
-    "file": "73c51e055072.mp3"
+    "text": "Ho ho! Hot, hot, hot!",
+    "voice": "nainai",
+    "sig": "ae2438ea40",
+    "ms": 3127,
+    "file": "c7f58fd7dbe2.mp3"
   },
   {
     "text": "Yum yum!",
@@ -1470,18 +1456,95 @@
     "file": "8f6049c5fdca.mp3"
   },
   {
-    "text": "Hao chi! Delicious!",
-    "voice": "nainai",
-    "sig": "ae2438ea40",
-    "ms": 2259,
-    "file": "06231c39823f.mp3"
-  },
-  {
-    "text": "Hooray!",
+    "text": "Mmm! So good!",
     "voice": "hong",
     "sig": "a3a31722a6",
-    "ms": 672,
-    "file": "2c1c405ff9f9.mp3"
+    "ms": 907,
+    "file": "4ef82c333873.mp3"
+  },
+  {
+    "text": "How chir! Delicious!",
+    "voice": "nainai",
+    "sig": "ae2438ea40",
+    "ms": 2339,
+    "file": "4abe43c4a30a.mp3"
+  },
+  {
+    "text": "More food! Who likes it spicy?",
+    "voice": "nainai",
+    "sig": "ae2438ea40",
+    "ms": 2634,
+    "file": "cba6bc9053fa.mp3"
+  },
+  {
+    "text": "A spicy meatball, please!",
+    "voice": "baobao",
+    "sig": "84ccf586ba",
+    "ms": 1820,
+    "file": "657eddbfcfe7.mp3"
+  },
+  {
+    "text": "Corn, please. Not spicy!",
+    "voice": "hong",
+    "sig": "a3a31722a6",
+    "ms": 2603,
+    "file": "7a8202d3fa40.mp3"
+  },
+  {
+    "text": "Spicy lotus root for me!",
+    "voice": "nainai",
+    "sig": "ae2438ea40",
+    "ms": 1978,
+    "file": "825b42169ddb.mp3"
+  },
+  {
+    "text": "The shrimp turned pink!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 1643,
+    "file": "6216a2204e0b.mp3"
+  },
+  {
+    "text": "Last plates! Two things each!",
+    "voice": "nainai",
+    "sig": "ae2438ea40",
+    "ms": 3157,
+    "file": "dd8d09ec5e20.mp3"
+  },
+  {
+    "text": "A dumpling and a shrimp!",
+    "voice": "baobao",
+    "sig": "84ccf586ba",
+    "ms": 1726,
+    "file": "f0302f9579be.mp3"
+  },
+  {
+    "text": "Tofu and noodles, please!",
+    "voice": "hong",
+    "sig": "a3a31722a6",
+    "ms": 2367,
+    "file": "eb9bf5a45bb0.mp3"
+  },
+  {
+    "text": "A mushroom and lotus root!",
+    "voice": "nainai",
+    "sig": "ae2438ea40",
+    "ms": 2272,
+    "file": "aad6b1d8ff58.mp3"
+  },
+  {
+    "text": "Whoa! Big bubbles!",
+    "voice": "hong",
+    "sig": "a3a31722a6",
+    "ms": 1938,
+    "file": "42e30f8d9445.mp3"
+  },
+  {
+    "text": "Ho ho! I cannot see!",
+    "voice": "nainai",
+    "sig": "ae2438ea40",
+    "ms": 3107,
+    "file": "8b8b0c38a69f.mp3"
   },
   {
     "text": "Hee hee!",
@@ -1503,6 +1566,83 @@
     "sig": "ae2438ea40",
     "ms": 1294,
     "file": "c9edc1b8c898.mp3"
+  },
+  {
+    "text": "Everyone shares one pot in the middle!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 3314,
+    "file": "4008e51722e3.mp3"
+  },
+  {
+    "text": "Red lanterns bring good luck!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 2675,
+    "file": "c658eefff36a.mp3"
+  },
+  {
+    "text": "Sour plum juice cools a spicy mouth!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 3638,
+    "file": "0890679791b3.mp3"
+  },
+  {
+    "text": "Sichuan peppers make your lips tingle!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 2822,
+    "file": "2b7480ffc485.mp3"
+  },
+  {
+    "text": "Chong-ching is a city built on mountains!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 3855,
+    "file": "364f1742a2c0.mp3"
+  },
+  {
+    "text": "Everybody eat together!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 1538,
+    "file": "73c51e055072.mp3"
+  },
+  {
+    "text": "Gan bay!",
+    "voice": "nainai",
+    "sig": "ae2438ea40",
+    "ms": 1109,
+    "file": "675eaa299290.mp3"
+  },
+  {
+    "text": "Gan bay!",
+    "voice": "baobao",
+    "sig": "84ccf586ba",
+    "ms": 1155,
+    "file": "2422da6e6d5b.mp3"
+  },
+  {
+    "text": "Gan bay!",
+    "voice": "hong",
+    "sig": "a3a31722a6",
+    "ms": 1160,
+    "file": "4b33d4af3bb1.mp3"
+  },
+  {
+    "text": "Gan bay means cheers!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 2483,
+    "file": "c3a560bd56cc.mp3"
+  },
+  {
+    "text": "Full tummies, happy family!",
+    "voice": "nainai",
+    "sig": "ae2438ea40",
+    "ms": 2719,
+    "file": "9942d78bc682.mp3"
   },
   {
     "text": "This magic brush makes pictures come alive!",
