@@ -1,0 +1,67 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "hotpot.finale",
+  "title": "China › Hotpot › Finale",
+  "intro": "The payoff. Dinner's done and the plum juice is poured: Sparkle, then everyone lifts a cup.",
+  "page": "china-hotpot-finale.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 8,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "hotpot.finale.touch",
+      "text": "Plum juice for everyone! Tap a cup to cheer!",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "hotpot.finale.mouse",
+      "text": "Plum juice for everyone! Click a cup to cheer!",
+      "flags": [
+        "long",
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "hotpot",
+        "finale",
+        "touch"
+      ],
+      "text": "Plum juice for everyone! Tap a cup to cheer!",
+      "voice": "sparkle",
+      "key": "hotpot.finale.touch",
+      "part": "hotpot › finale",
+      "when": "The payoff. Dinner's done and the plum juice is poured: Sparkle, then everyone lifts a cup.",
+      "ms": 4200,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "finale",
+        "mouse"
+      ],
+      "text": "Plum juice for everyone! Click a cup to cheer!",
+      "voice": "sparkle",
+      "key": "hotpot.finale.mouse",
+      "part": "hotpot › finale",
+      "when": "",
+      "ms": 3408,
+      "flags": [
+        "long",
+        "new"
+      ]
+    }
+  ]
+}
