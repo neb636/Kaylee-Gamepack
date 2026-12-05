@@ -1,0 +1,40 @@
+{
+  "kind": "reel",
+  "name": "tea-hill",
+  "title": "Tea hill",
+  "video": "tea-hill.mp4",
+  "gif": "tea-hill.gif",
+  "seconds": 132,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "tea-film",
+      "where": "tea-film",
+      "seconds": 40,
+      "fps": 14.8,
+      "status": "ok"
+    },
+    {
+      "name": "tea-pick",
+      "where": "tea-pick",
+      "seconds": 34,
+      "fps": 15.4,
+      "status": "ok"
+    },
+    {
+      "name": "tea-climb",
+      "where": "tea-climb",
+      "seconds": 22,
+      "fps": 14.4,
+      "status": "ok"
+    },
+    {
+      "name": "tea-mist",
+      "where": "tea-mist",
+      "seconds": 30,
+      "fps": 14.4,
+      "status": "ok"
+    }
+  ]
+}
