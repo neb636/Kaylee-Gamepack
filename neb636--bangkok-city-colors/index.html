@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bangkok map: the city in poster colors, toned down</title>
+<title>Bangkok map: the city in poster colors, lighter</title>
 <style>
 :root{--ink:#3b2a4a;--soft:#6f5f7d;--bg:#fff8fc;--card:#fff;--line:#f1e4f2;--pink:#e2468a;--lav:#efe6ff;--warn:#b0124f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;--lav:#33264a;--warn:#ff8fb8;color-scheme:dark}}
@@ -36,30 +36,26 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
-<h1>Bangkok map: the city in poster colors, toned down</h1>
-<p class="kaylee">The city on the Bangkok map is a soft patchwork of pastel blocks with white streets. It now reads as a real city without competing with the towers and toys standing on it.</p>
+<h1>Bangkok map: the city in poster colors, lighter</h1>
+<p class="kaylee">The city on the Bangkok map is a soft patchwork of pale pastel blocks with white streets: it reads as a real city, and the towers and toys stand out on it.</p>
 
 <h2>Watch</h2><figure><video src="reel/bangkok-map-after.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Bangkok map after · 14 s</figcaption></figure>
 <figure><video src="reel/bangkok-map-before.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Bangkok map before · 14 s</figcaption></figure>
-<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/first-ipad.jpg" alt="Before: The whole map (iPad)" loading="lazy"><span>Before</span></div><div><img src="pics/now-ipad.jpg" alt="After: The whole map (iPad)" loading="lazy"><span>After</span></div>
-<figcaption><b>The whole map (iPad)</b>: Before: the first try you saw. After: every color faded halfway to cream, more cream blocks, no dark plum ones</figcaption></figure>
-<figure class="pair"><div><img src="pics/first-ipad-zoom.jpg" alt="Before: Zoomed in on the east side" loading="lazy"><span>Before</span></div><div><img src="pics/now-ipad-zoom.jpg" alt="After: Zoomed in on the east side" loading="lazy"><span>After</span></div>
-<figcaption><b>Zoomed in on the east side</b>: The blocks still show when she zooms in, but the towers stand out first</figcaption></figure>
-<figure class="pair"><div><img src="pics/first-phone.jpg" alt="Before: On a phone" loading="lazy"><span>Before</span></div><div><img src="pics/now-phone.jpg" alt="After: On a phone" loading="lazy"><span>After</span></div>
-<figcaption><b>On a phone</b>: Same change on the small screen</figcaption></figure>
-<figure class="solo"><img src="pics/option-0.35.jpg" alt="Option A: a touch more color" loading="lazy">
-<figcaption><b>Option A: a touch more color</b>: Faded about a third of the way instead of halfway</figcaption></figure>
-<figure class="solo"><img src="pics/option-0.65.jpg" alt="Option B: even quieter" loading="lazy">
-<figcaption><b>Option B: even quieter</b>: Faded two thirds of the way: closer to the old pale map, with the blocks just showing</figcaption></figure></div>
+<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/prev-ipad.jpg" alt="Before: The whole map (iPad)" loading="lazy"><span>Before</span></div><div><img src="pics/now-ipad.jpg" alt="After: The whole map (iPad)" loading="lazy"><span>After</span></div>
+<figcaption><b>The whole map (iPad)</b>: Before: the version you just saw. After: every color a step lighter, the purples lightest</figcaption></figure>
+<figure class="pair"><div><img src="pics/prev-ipad-zoom.jpg" alt="Before: Zoomed in on the east side" loading="lazy"><span>Before</span></div><div><img src="pics/now-ipad-zoom.jpg" alt="After: Zoomed in on the east side" loading="lazy"><span>After</span></div>
+<figcaption><b>Zoomed in on the east side</b>: The lavender and lilac blocks now sit back with the rest</figcaption></figure>
+<figure class="pair"><div><img src="pics/prev-phone.jpg" alt="Before: On a phone" loading="lazy"><span>Before</span></div><div><img src="pics/now-phone.jpg" alt="After: On a phone" loading="lazy"><span>After</span></div>
+<figcaption><b>On a phone</b>: Same change on the small screen</figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>Right amount of color now, a touch more (option A), or even quieter (option B)?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/647">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<h2>Your call</h2><ol><li><p>Right now, or lighter still?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/647">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/hub/bangkok">Open the Bangkok map</a></p>
 </main>
 <script>
-const qs=["Right amount of color now, a touch more (option A), or even quieter (option B)?"],titles=[]
+const qs=["Right now, or lighter still?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
