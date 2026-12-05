@@ -7,15 +7,14 @@
   "page": "china-ice.html",
   "audio": null,
   "lines": 22,
-  "seconds": 54,
+  "seconds": 52,
   "missing": 0,
   "names": 0,
   "flags": [
     {
       "key": "ice.arrive.0",
-      "text": "Nee how! Brrr, it is so cold!",
+      "text": "Nee how! Brrr, so cold!",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -28,9 +27,8 @@
     },
     {
       "key": "ice.build",
-      "text": "Stack the ice blocks! Build a castle!",
+      "text": "Stack the ice! Build a castle!",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -113,9 +111,8 @@
     },
     {
       "key": "ice.wow",
-      "text": "My ice castle! So pretty!",
+      "text": "My ice castle! Wow!",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -128,7 +125,7 @@
     },
     {
       "key": "ice.fact",
-      "text": "In Harbin, people build a whole city of ice!",
+      "text": "Harbin builds a whole city of ice!",
       "flags": [
         "long",
         "new"
@@ -177,14 +174,13 @@
         "arrive",
         "0"
       ],
-      "text": "Nee how! Brrr, it is so cold!",
+      "text": "Nee how! Brrr, so cold!",
       "voice": "tiger",
       "key": "ice.arrive.0",
       "part": "ice › arrive",
       "when": "The tiger, in the story (a tap skips it).",
-      "ms": 3504,
+      "ms": 2664,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -209,14 +205,13 @@
         "ice",
         "build"
       ],
-      "text": "Stack the ice blocks! Build a castle!",
+      "text": "Stack the ice! Build a castle!",
       "voice": "sparkle",
       "key": "ice.build",
       "part": "ice",
       "when": "Sparkle, when the first sled of ice blocks slides in.",
-      "ms": 3024,
+      "ms": 2904,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -396,14 +391,13 @@
         "ice",
         "wow"
       ],
-      "text": "My ice castle! So pretty!",
+      "text": "My ice castle! Wow!",
       "voice": "tiger",
       "key": "ice.wow",
       "part": "ice",
       "when": "The festival: every light comes on and the tiger slides down.",
-      "ms": 3024,
+      "ms": 2496,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -427,12 +421,12 @@
         "ice",
         "fact"
       ],
-      "text": "In Harbin, people build a whole city of ice!",
+      "text": "Harbin builds a whole city of ice!",
       "voice": "sparkle",
       "key": "ice.fact",
       "part": "ice",
       "when": "",
-      "ms": 3960,
+      "ms": 3312,
       "flags": [
         "long",
         "new"

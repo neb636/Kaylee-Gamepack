@@ -7,15 +7,14 @@
   "page": "china-ice-arrive.html",
   "audio": null,
   "lines": 2,
-  "seconds": 5,
+  "seconds": 4,
   "missing": 0,
   "names": 0,
   "flags": [
     {
       "key": "ice.arrive.0",
-      "text": "Nee how! Brrr, it is so cold!",
+      "text": "Nee how! Brrr, so cold!",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -34,14 +33,13 @@
         "arrive",
         "0"
       ],
-      "text": "Nee how! Brrr, it is so cold!",
+      "text": "Nee how! Brrr, so cold!",
       "voice": "tiger",
       "key": "ice.arrive.0",
       "part": "ice › arrive",
       "when": "The tiger, in the story (a tap skips it).",
-      "ms": 3504,
+      "ms": 2664,
       "flags": [
-        "long",
         "new"
       ]
     },
