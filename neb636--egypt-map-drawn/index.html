@@ -37,24 +37,25 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
 <h1>Egypt's map, drawn by hand</h1>
-<p class="kaylee">Egypt's map is a real map now: the Nile's green ribbon through the sand, the pyramids and the Sphinx, camels, oases and the Red Sea. Tap the pyramids, the river, the sand or the sea and something small happens.</p>
+<p class="kaylee">Egypt's map is a real map now, and the Nile is the star: a wide blue river with green banks through the sand, past the pyramids and the Sphinx. Tap the pyramids, the river, the sand or the sea and something small happens.</p>
 
 <h2>Watch</h2><figure><video src="reel/egypt-map.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Egypt map · 11 s</figcaption></figure>
 <h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/map-old.jpg" alt="Before: The map" loading="lazy"><span>Before</span></div><div><img src="pics/map-new.jpg" alt="After: The map" loading="lazy"><span>After</span></div>
-<figcaption><b>The map</b>: The generated picture, and the new one drawn from Egypt's real outline and river</figcaption></figure>
+<figcaption><b>The map</b>: The generated picture, and the new one. Since you saw it: a wider Nile, a closer view of Egypt, and no lighthouse, ship or dolphin</figcaption></figure>
 <figure class="solo"><img src="pics/hub-new.jpg" alt="On the iPad" loading="lazy">
 <figcaption><b>On the iPad</b>: Each pin stands beside its place. Luxor is a king's tomb in the cliffs, with no temple anywhere</figcaption></figure></div>
 
 <h2>Listen</h2><div class="card listen"><h3>The map's taps</h3>
 <audio controls preload="metadata" src="sfx/map.mp3"></audio>
-<ol class="meta"><li><button class="cue" data-at="0" data-end="1.08"><span class="t">0:00–0:01</span> the sun glints on the tallest pyramid</button></li><li><button class="cue" data-at="1.78" data-end="2.83"><span class="t">0:01–0:02</span> a fish jumps in the Nile</button></li><li><button class="cue" data-at="3.53" data-end="4.73"><span class="t">0:03–0:04</span> a fennec fox pops out of the sand</button></li><li><button class="cue" data-at="5.43" data-end="7.03"><span class="t">0:05–0:07</span> a dolphin leaps in the Red Sea</button></li></ol></div>
+<ol class="meta"><li><button class="cue" data-at="0" data-end="1.08"><span class="t">0:00–0:01</span> the sun glints on the tallest pyramid</button></li><li><button class="cue" data-at="1.78" data-end="2.83"><span class="t">0:01–0:02</span> a fish jumps in the Nile</button></li><li><button class="cue" data-at="3.53" data-end="4.73"><span class="t">0:03–0:04</span> a fennec fox pops out of the sand</button></li><li><button class="cue" data-at="5.43" data-end="7.43"><span class="t">0:05–0:07</span> a wave rolls up the Red Sea</button></li></ol></div>
 <h2>Your call</h2><ol><li><p>The Sphinx on the map wears a blue and gold headdress. Keep it, or plain stone?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>The pins now show each game's own picture instead of an emoji. Keep?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<li><p>The pins now show each game's own picture instead of an emoji. Keep?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>I kept the three little sailboats on the Nile itself. Keep, or take them out too?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/egypt">Open Egypt's map</a></p>
 </main>
 <script>
-const qs=["The Sphinx on the map wears a blue and gold headdress. Keep it, or plain stone?","The pins now show each game's own picture instead of an emoji. Keep?"],titles=[]
+const qs=["The Sphinx on the map wears a blue and gold headdress. Keep it, or plain stone?","The pins now show each game's own picture instead of an emoji. Keep?","I kept the three little sailboats on the Nile itself. Keep, or take them out too?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})

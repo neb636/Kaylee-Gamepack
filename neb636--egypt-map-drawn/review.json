@@ -20,19 +20,20 @@
      "end": 4.73
     },
     {
-     "text": "a dolphin leaps in the Red Sea",
+     "text": "a wave rolls up the Red Sea",
      "at": 5.43,
-     "end": 7.03
+     "end": 7.43
     }
    ]
   }
  ],
  "title": "Egypt's map, drawn by hand",
  "checkIn": "fix",
- "kaylee": "Egypt's map is a real map now: the Nile's green ribbon through the sand, the pyramids and the Sphinx, camels, oases and the Red Sea. Tap the pyramids, the river, the sand or the sea and something small happens.",
+ "kaylee": "Egypt's map is a real map now, and the Nile is the star: a wide blue river with green banks through the sand, past the pyramids and the Sphinx. Tap the pyramids, the river, the sand or the sea and something small happens.",
  "questions": [
   "The Sphinx on the map wears a blue and gold headdress. Keep it, or plain stone?",
-  "The pins now show each game's own picture instead of an emoji. Keep?"
+  "The pins now show each game's own picture instead of an emoji. Keep?",
+  "I kept the three little sailboats on the Nile itself. Keep, or take them out too?"
  ],
  "reels": [
   {
@@ -47,7 +48,7 @@
    "title": "The map",
    "before": "pics/map-old.jpg",
    "after": "pics/map-new.jpg",
-   "caption": "The generated picture, and the new one drawn from Egypt's real outline and river"
+   "caption": "The generated picture, and the new one. Since you saw it: a wider Nile, a closer view of Egypt, and no lighthouse, ship or dolphin"
   },
   {
    "title": "On the iPad",
