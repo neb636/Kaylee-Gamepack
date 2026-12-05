@@ -7,7 +7,7 @@
   "page": "china-ice.html",
   "audio": null,
   "lines": 22,
-  "seconds": 52,
+  "seconds": 51,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -125,9 +125,8 @@
     },
     {
       "key": "ice.fact",
-      "text": "Harbin builds a whole city of ice!",
+      "text": "Harbin has a city made of ice!",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -421,14 +420,13 @@
         "ice",
         "fact"
       ],
-      "text": "Harbin builds a whole city of ice!",
+      "text": "Harbin has a city made of ice!",
       "voice": "sparkle",
       "key": "ice.fact",
       "part": "ice",
       "when": "",
-      "ms": 3312,
+      "ms": 2791,
       "flags": [
-        "long",
         "new"
       ]
     },
