@@ -552,11 +552,11 @@
     "text": "Wheee!",
     "voice": "tiger"
   },
-  "Harbin has a city made of ice!",
   {
-    "text": "Shyeh shyeh! Thank you!",
+    "text": "Warm and bright! Shyeh shyeh!",
     "voice": "tiger"
   },
+  "Harbin has a city made of ice!",
   {
     "text": "Rrr, hello!",
     "voice": "tiger"
@@ -565,7 +565,7 @@
     "text": "Brrr! Hee hee!",
     "voice": "tiger"
   },
-  "Drag a block onto the snow!",
+  "Put the ice on the castle!",
   "China has super fast trains!",
   {
     "text": "I'm Long Long! Let's dance!",

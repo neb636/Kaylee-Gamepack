@@ -248,7 +248,7 @@ function Snowfall() {
 
 /** Fills its parent. `night`: the lights are on. `still` is the picture alone: nothing in it can be tapped (the story,
  *  where a tap anywhere skips). */
-export function IceScene({ night = false, still = false }: { night?: boolean; still?: boolean }) {
+export function IceScene({ night = false, festival = false, still = false }: { night?: boolean; festival?: boolean; still?: boolean }) {
   const dark = { opacity: night ? 1 : 0 }
   return (
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', containerType: 'size', background: '#F3F6FF', pointerEvents: still ? 'none' : undefined }}>
@@ -266,7 +266,7 @@ export function IceScene({ night = false, still = false }: { night?: boolean; st
       </Poke>
       <Far />
       <Poke name="wheel" still={still} sound={isfx.wheel} move={SPIN} style={{ left: 'calc(50cqw + 22cqh)', bottom: `calc(${HORIZON} + 3cqh)`, width: '17cqh', height: '17cqh' }}>
-        <Wheel lit={night} />
+        <Wheel lit={festival} />
       </Poke>
       {/* the railway along the foot of the hills, and the fast train that crosses now and then */}
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: `calc(${HORIZON} + 0.4cqh)`, height: '0.7cqh', background: '#C3BCE6' }} />
@@ -305,9 +305,23 @@ export function IceScene({ night = false, still = false }: { night?: boolean; st
       ))}
       {/* night: a deep blue over the hills and the snow, and the far city glowing through it */}
       <motion.div initial={false} animate={{ opacity: night ? 0.46 : 0 }} transition={FADE} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: `calc(${HORIZON} + 34cqh)`, background: 'linear-gradient(#2B256900 0%, #2B2569 30%, #2B2569 100%)', pointerEvents: 'none', willChange: 'opacity' }} />
-      <motion.div initial={false} animate={dark} transition={FADE} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', willChange: 'opacity' }}>
+      {/* the far city stays dark until the festival, so her castle is the brightest thing in the night */}
+      <motion.div initial={false} animate={{ opacity: festival ? 1 : 0 }} transition={{ duration: 1.2 }} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', willChange: 'opacity' }}>
         <Far glow />
       </motion.div>
+      {/* a tap on the ice city tells its one fact */}
+      <Poke
+        name="city"
+        still={still}
+        sound={() => {
+          isfx.twinkle()
+          void say(L.ice.fact, { interrupt: false })
+        }}
+        move={GLINT}
+        style={{ left: 'calc(50cqw - 24cqh)', bottom: `calc(${HORIZON} + 4cqh)`, width: '44cqh', height: '16cqh' }}
+      >
+        <span />
+      </Poke>
       {[2, 89].map((left, i) => (
         <Poke key={left} name="lantern" still={still} sound={isfx.lantern} move={SWING} style={{ left: `${left}cqw`, top: `calc(var(--top-clear, 96px) + ${i ? 15 : 12}cqh)`, height: '12cqmin', transformOrigin: '50% 0%' }}>
           <Lantern lit={night} />

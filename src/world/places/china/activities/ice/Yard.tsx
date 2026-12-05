@@ -5,7 +5,7 @@
 // a block on a full tower hops to the next one, a block under a pointy top lifts the top, a block on the tiger is a hat.
 import { animate, AnimatePresence, motion, useAnimationControls } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { burst, clamp, say, sounds, spendHint, useAlive, useElementSize, useLandscape, usePointerDrag, useTimers, wait, type Line, type PuppetHandle } from '../../../../../sdk'
+import { burst, clamp, say, shuffle, sounds, spendHint, useAlive, useElementSize, useLandscape, usePointerDrag, useTimers, wait, type Line, type PuppetHandle } from '../../../../../sdk'
 import { HudButton } from '../../../../kit/Hud'
 import { knobs } from '../../../../kit/knobs'
 import { PromptBubble } from '../../../../kit/Stage'
@@ -48,7 +48,7 @@ interface Block {
 const LOADS: Kind[][] = [
   ['cube', 'cube', 'cube', 'cube', 'cube'],
   ['window', 'spire', 'window', 'cube', 'spire', 'window'],
-  ['slide', 'cube', 'spire', 'cube', 'spire'],
+  ['cube', 'spire', 'cube', 'spire', 'slide'],
 ]
 const LOAD_OF: Record<Phase, number> = { build: 0, tops: 1, slide: 2, night: 3, party: 3 }
 const LABEL: Record<Kind, string> = { cube: 'ice block', window: 'window block', spire: 'pointy top', slide: 'ice slide' }
@@ -96,7 +96,12 @@ function built(upTo: number, nCols: number, rows: number, lit: boolean) {
     }
   return cols
 }
-const items = (load: number): Item[] => (LOADS[load] ?? []).map((kind, slot) => ({ id: load * 10 + slot, kind, slot }))
+/** A sled's pieces, in a new order each time; the slide always rides on top, where she can see it. */
+const items = (load: number): Item[] => {
+  const kinds = LOADS[load] ?? []
+  const mixed = [...shuffle(kinds.filter((k) => k !== 'slide')), ...kinds.filter((k) => k === 'slide')]
+  return mixed.map((kind, slot) => ({ id: load * 10 + slot, kind, slot }))
+}
 
 const tween = (from: number, to: number, duration: number, onUpdate: (v: number) => void, ease: 'linear' | 'easeIn' | 'easeInOut' | 'easeOut' = 'easeInOut') =>
   new Promise<void>((res) => void animate(from, to, { duration, ease, onUpdate, onComplete: res }))
@@ -128,6 +133,7 @@ export function Yard({ start, onSection, onDone, setProgress }: ActivityProps & 
   const [load, setLoad] = useState(LOAD_OF[first])
   const [slide, setSlide] = useState<{ from?: { x: number; y: number } } | null>(LOAD_OF[first] > 2 ? {} : null)
   const [night, setNight] = useState(first === 'night' || first === 'party')
+  const [festival, setFestival] = useState(false)
   const [prompt, setPrompt] = useState<Line | null>(first === 'night' ? I.night : first === 'party' ? null : I.build)
   const [hat, setHat] = useState<Kind | null>(null)
   const [nudge, setNudge] = useState(0)
@@ -250,6 +256,24 @@ export function Yard({ start, onSection, onDone, setProgress }: ActivityProps & 
 
   // --- stacking ----------------------------------------------------------------------------------------------------------
   /** A piece leaves the sled and lands: on a tower, beside the castle (the slide) or, for a moment, on the tiger. */
+  const shown = useRef<{ id: number; at: number }>({ id: -1, at: 0 })
+  /** A tap on a sled piece shows where it would go (dragging is the game); a second tap on it sends it there. */
+  const peek = (item: Item, clientX: number, clientY: number) => {
+    touch()
+    if (shown.current.id === item.id && Date.now() - shown.current.at < 2500) return drop(item, clientX, clientY, true)
+    shown.current = { id: item.id, at: Date.now() }
+    isfx.ting(1.26)
+    const g = ghost.current
+    const col = autoCol(colsRef.current, item.kind)
+    const c = colsRef.current[col]
+    const at = item.kind === 'slide' ? { x: slideX, y: ground - S } : blockAt(col, item.kind === 'spire' ? c.length : cubes(c))
+    if (g) {
+      g.style.opacity = '1'
+      g.style.width = g.style.height = `${item.kind === 'slide' ? S : cell}px`
+      g.style.transform = `translate(${at.x}px, ${at.y}px)`
+    }
+    timers.later(() => shown.current.id === item.id && Date.now() - shown.current.at >= 2400 && hover(null), 2500)
+  }
   const drop = (item: Item, clientX: number, clientY: number, tapped = false) => {
     if (busy.current) return
     touch()
@@ -320,6 +344,13 @@ export function Yard({ start, onSection, onDone, setProgress }: ActivityProps & 
   // --- lights --------------------------------------------------------------------------------------------------------------
   const tapBlock = (b: Block, row: number) => {
     touch()
+    if (phase === 'party') {
+      // The festival: every tap on the castle sends up another firework.
+      const g = geo.current
+      isfx.firework()
+      setFire((f) => [...f.slice(-8), { id: Date.now(), x: g.gridX + g.cell * (0.5 + Math.random() * (COLS - 1)), y: g.ground - g.cell * (ROWS + 0.8 + Math.random()), color: LIGHTS[Math.max(0, b.light)] }])
+      return
+    }
     if (busy.current || phase !== 'night') {
       isfx.ting(NOTE[row % NOTE.length])
       return
@@ -359,14 +390,14 @@ export function Yard({ start, onSection, onDone, setProgress }: ActivityProps & 
       isfx.firework()
       setFire((f) => [...f, { id: Date.now() + k, x: g.gridX + g.cell * (0.6 + ((k * 1.7) % (COLS - 1))), y: g.ground - g.cell * (ROWS + 1.1 + (k % 2) * 0.5), color: LIGHTS[(k * 2) % LIGHTS.length] }])
     }
-    ;[0, 500, 1100, 2600, 3300].forEach((ms, k) => timers.later(() => boom(k), ms))
+    ;[0, 400, 800, 1300, 1900, 2600, 3300, 4000].forEach((ms, k) => timers.later(() => boom(k), ms))
+    setFestival(true)
     burst()
     void tiger.current?.play('cheer')
     await say(I.wow)
     if (!alive()) return
     await ride(I.whee)
     if (!alive()) return
-    await say(I.fact)
     void tiger.current?.play('wave')
     await say(I.end)
     setProgress(TOTAL, TOTAL)
@@ -400,7 +431,7 @@ export function Yard({ start, onSection, onDone, setProgress }: ActivityProps & 
   const building = phase !== 'night' && phase !== 'party'
   return (
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
-      <IceScene night={night} />
+      <IceScene night={night} festival={festival} />
       <style>{`@media (max-height: 560px) { .ice-prompt { padding-left: 250px !important; } .ice-field { top: 62px !important; } }`}</style>
       {prompt && (
         <div className="ice-prompt" style={{ position: 'absolute', left: 0, right: 0, top: 'var(--top-clear)', display: 'flex', justifyContent: 'center', padding: '0 12px', zIndex: 20, pointerEvents: 'none' }}>
@@ -414,6 +445,11 @@ export function Yard({ start, onSection, onDone, setProgress }: ActivityProps & 
           <>
             {/* where the piece in her hand will land */}
             <div ref={ghost} aria-hidden style={{ position: 'absolute', left: 0, top: 0, opacity: 0, border: '4px dashed #fff', borderRadius: '17%', boxSizing: 'border-box', background: '#ffffff3d', zIndex: 2, transition: 'opacity .15s', pointerEvents: 'none' }} />
+            {/* the ice floor the castle stands on: it shows where the towers go */}
+            <div aria-hidden style={{ position: 'absolute', left: gridX - cell * 0.12, top: ground - cell * 0.07, width: (COLS + 0.24) * cell, height: cell * 0.2, borderRadius: cell * 0.1, background: 'linear-gradient(#D4EEFC, #B4DCF4)', boxShadow: 'inset 0 3px 0 #ffffffcc', zIndex: 1 }} />
+            {Array.from({ length: COLS - 1 }, (_, i) => (
+              <div key={i} aria-hidden style={{ position: 'absolute', left: gridX + (i + 1) * cell - 2, top: ground - cell * 0.05, width: 4, height: cell * 0.14, borderRadius: 2, background: '#9FD0EE', zIndex: 1 }} />
+            ))}
             {slide && (
               <motion.div
                 role="button"
@@ -440,7 +476,7 @@ export function Yard({ start, onSection, onDone, setProgress }: ActivityProps & 
                     <Sled />
                   </div>
                   {sled.map((item) => (
-                    <OnSled key={item.id} item={item} at={slotAt(item.slot)} size={cell} nudge={nudge} onHover={hover} onDrop={drop} />
+                    <OnSled key={item.id} item={item} at={slotAt(item.slot)} size={cell} nudge={nudge} onHover={hover} onDrop={drop} onPeek={peek} />
                   ))}
                 </motion.div>
               )}
@@ -475,8 +511,8 @@ export function Yard({ start, onSection, onDone, setProgress }: ActivityProps & 
   )
 }
 
-/** A piece waiting on the sled. Drag it off and let go, or tap it and it goes by itself. */
-function OnSled({ item, at, size, nudge, onHover, onDrop }: { item: Item; at: { x: number; y: number }; size: number; nudge: number; onHover: (item: Item | null, x?: number, y?: number) => void; onDrop: (item: Item, x: number, y: number, tapped?: boolean) => void }) {
+/** A piece waiting on the sled. Drag it off and let go; a tap hops it and shows its place, a second tap sends it. */
+function OnSled({ item, at, size, nudge, onHover, onDrop, onPeek }: { item: Item; at: { x: number; y: number }; size: number; nudge: number; onHover: (item: Item | null, x?: number, y?: number) => void; onDrop: (item: Item, x: number, y: number, tapped?: boolean) => void; onPeek: (item: Item, x: number, y: number) => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const c = useAnimationControls()
   const centre = () => {
@@ -494,8 +530,8 @@ function OnSled({ item, at, size, nudge, onHover, onDrop }: { item: Item; at: { 
     },
     onEnd: () => onDrop(item, ...centre()),
     onTap: () => {
-      isfx.pick()
-      onDrop(item, ...centre(), true)
+      void c.start({ y: [0, -size * 0.22, 0], transition: { duration: 0.35 } })
+      onPeek(item, ...centre())
     },
     onCancel: () => {
       if (ref.current) ref.current.style.transform = ''
@@ -564,8 +600,8 @@ function Firework({ x, y, size, color }: { x: number; y: number; size: number; c
     <div style={{ position: 'absolute', left: x, top: y, zIndex: 42, pointerEvents: 'none' }}>
       {Array.from({ length: 14 }, (_, i) => {
         const a = (i / 14) * Math.PI * 2
-        const d = size * (i % 2 ? 1.5 : 1.05)
-        return <motion.div key={i} initial={{ x: 0, y: 0, opacity: 1, scale: 0.3 }} animate={{ x: Math.cos(a) * d, y: Math.sin(a) * d + size * 0.3, opacity: [1, 1, 0], scale: [0.3, 1, 0.6] }} transition={{ duration: 1.3, ease: 'easeOut' }} style={{ position: 'absolute', left: -size * 0.08, top: -size * 0.08, width: size * 0.16, height: size * 0.16, borderRadius: '50%', background: i % 3 ? color : '#FFF6CC', willChange: 'transform, opacity' }} />
+        const d = size * (i % 2 ? 2.3 : 1.5)
+        return <motion.div key={i} initial={{ x: 0, y: 0, opacity: 1, scale: 0.3 }} animate={{ x: Math.cos(a) * d, y: Math.sin(a) * d + size * 0.3, opacity: [1, 1, 0], scale: [0.3, 1, 0.6] }} transition={{ duration: 1.3, ease: 'easeOut' }} style={{ position: 'absolute', left: -size * 0.12, top: -size * 0.12, width: size * 0.24, height: size * 0.24, borderRadius: '50%', background: i % 3 ? color : '#FFF6CC', willChange: 'transform, opacity' }} />
       })}
     </div>
   )

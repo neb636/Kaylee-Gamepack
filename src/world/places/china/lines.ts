@@ -261,12 +261,13 @@ export const L = {
     // The festival: every light comes on and the tiger slides down.
     wow: tiger('My ice castle! Wow!'),
     whee: tiger('Wheee!'),
+    end: tiger('Warm and bright! Shyeh shyeh!'),
+    // Sparkle, when she pokes the ice city far away (an extra: never required listening).
     fact: 'Harbin has a city made of ice!',
-    end: tiger('Shyeh shyeh! Thank you!'),
     // The tiger, poked.
     tapTiger: [tiger('Rrr, hello!'), tiger('Brrr! Hee hee!')],
     // Sparkle, if she hasn't moved a block for a while (at most twice).
-    hint: 'Drag a block onto the snow!',
+    hint: 'Put the ice on the castle!',
     // Sparkle, when she pokes the little train far away.
     train: 'China has super fast trains!',
   },

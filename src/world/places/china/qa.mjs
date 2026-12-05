@@ -118,7 +118,10 @@ export const motion = [
       await drag(vp.width * 0.5, vp.height * 0.4)
       await drag(tiger.x + tiger.width / 2, tiger.y + tiger.height * 0.4)
       await page.waitForTimeout(1500)
-      await page.getByRole('button', { name: 'ice block', exact: true }).first().click({ force: true })
+      const next = page.getByRole('button', { name: 'ice block', exact: true }).first()
+      await next.click({ force: true })
+      await page.waitForTimeout(500)
+      await next.click({ force: true })
     },
   },
   {
@@ -130,6 +133,9 @@ export const motion = [
       await page.waitForTimeout(2200)
     },
     act: async (page) => {
+      // A tap shows where it goes; a second tap sends it.
+      await page.getByRole('button', { name: 'ice slide', exact: true }).click({ force: true })
+      await page.waitForTimeout(500)
       await page.getByRole('button', { name: 'ice slide', exact: true }).click({ force: true })
       await page.waitForTimeout(1400)
       await page.getByRole('button', { name: 'ice slide in the castle' }).click({ force: true })
@@ -161,7 +167,7 @@ export const motion = [
       await page.waitForTimeout(1800)
     },
     act: async (page) => {
-      for (const what of ['moon', 'wheel', 'pine', 'snowman', 'lantern', 'river']) {
+      for (const what of ['moon', 'city', 'wheel', 'pine', 'snowman', 'lantern', 'river']) {
         const at = await page.evaluate((what) => {
           for (const el of document.querySelectorAll(`[data-poke="${what}"]`)) {
             const b = el.getBoundingClientRect()
