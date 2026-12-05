@@ -1,0 +1,13 @@
+{
+  "title": "China: The Tea Hill (plan) · Magic Brush removed",
+  "checkIn": "Plan",
+  "kaylee": "She picks tea on a hillside in Hangzhou, roasts it in a wok, pours it, and has a tea party with the friends she meets. China has five places until the tea hill is built.",
+  "pictures": [
+    { "title": "The plan", "after": "pics/tea-plan.webp", "caption": "Four steps from bush to cup; pouring is the toy that grows the most" },
+    { "title": "China now", "after": "pics/china-hub.webp", "caption": "The Magic Brush pin, Lady Crane and her parade spot are gone; five lanterns to win" }
+  ],
+  "questions": [
+    "Which animal is the tea-hill friend? A golden pheasant (a rainbow bird from China's hills), a pangolin (shy and curls into a ball), or a bunny?",
+    "Who comes to the tea party: the China friends she already knows (Bao Bao, Hong, the tiger...) or new tea-hill neighbours?"
+  ]
+}
