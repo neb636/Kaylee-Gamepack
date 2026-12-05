@@ -1,0 +1,124 @@
+{
+ "title": "China: The Tea Hill",
+ "checkIn": "Hear",
+ "kaylee": "Bao Bao wants to make real birthday tea for Nai Nai (last year's was grass in a rain boot). Po Po the pangolin shows her the old way: she pulls the bright tips off the bushes and fills the basket.",
+ "questions": [
+  "Po Po's voice: keep it, or try another?",
+  "Last year's tea \"tasted like socks\": funny, or too silly?",
+  "Should Nai Nai nearly catch them before the party (the hiding part), or cut it?"
+ ],
+ "tableReads": [
+  [
+   "china",
+   "tea"
+  ]
+ ],
+ "reels": [
+  {
+   "name": "tea-hill",
+   "moments": [
+    "tea-film",
+    "tea-pick",
+    "tea-climb",
+    "tea-mist"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "label": "Play it from the film",
+   "hash": "#/world/china/tea"
+  },
+  {
+   "label": "Picking, with the feel knobs",
+   "hash": "#/world/china/tea/pick?feel=1"
+  },
+  {
+   "label": "Po Po in the puppet lab",
+   "hash": "#/world/puppets/popo"
+  }
+ ],
+ "listens": [
+  {
+   "title": "The tea hill",
+   "audio": "sfx/tea.mp3",
+   "items": [
+    {
+     "text": "a spring morning on the tea hill",
+     "at": 0,
+     "end": 6
+    },
+    {
+     "text": "a tip is tugged",
+     "at": 6.7,
+     "end": 7.18
+    },
+    {
+     "text": "a tip snaps off",
+     "at": 7.88,
+     "end": 8.36
+    },
+    {
+     "text": "a tip lands in the basket",
+     "at": 9.06,
+     "end": 9.66
+    },
+    {
+     "text": "a tip flutters to the ground",
+     "at": 10.36,
+     "end": 11.24
+    },
+    {
+     "text": "a bush is shaken",
+     "at": 11.94,
+     "end": 12.82
+    },
+    {
+     "text": "a new tip grows",
+     "at": 13.52,
+     "end": 14
+    },
+    {
+     "text": "Po Po rolls in a ball",
+     "at": 14.7,
+     "end": 16.46
+    },
+    {
+     "text": "Bao Bao eats a leaf",
+     "at": 17.16,
+     "end": 18.04
+    },
+    {
+     "text": "mist is wiped away",
+     "at": 18.74,
+     "end": 19.34
+    },
+    {
+     "text": "the basket goes on her back",
+     "at": 20.04,
+     "end": 20.92
+    },
+    {
+     "text": "the basket is full",
+     "at": 21.62,
+     "end": 22.98
+    },
+    {
+     "text": "the film: a page turns",
+     "at": 23.68,
+     "end": 24.48
+    },
+    {
+     "text": "the film: a brave sip",
+     "at": 25.18,
+     "end": 26.46
+    },
+    {
+     "text": "the film: Po Po pops up",
+     "at": 27.16,
+     "end": 27.84
+    }
+   ]
+  }
+ ]
+}
