@@ -89,6 +89,8 @@ export const Stalk = forwardRef<StalkHandle, StalkProps>(function Stalk({ segs, 
   const Hb = Math.min(H, Math.max(minHit, (segs + 1.5) * seg + seg * 0.2))
   const base = H - seg * 0.18
   const w = stalkWidth(colW, seg)
+  // Room around the drawing for the crown's leaves, the dirt and the bend (see the glow box below).
+  const P = Math.round(seg * 1.5)
 
   useImperativeHandle(ref, () => ({
     wiggle: () => void animate(inner.current!, { rotate: [0, -5, 5, -3, 3, 0] }, { duration: 0.5 }),
@@ -157,9 +159,11 @@ export const Stalk = forwardRef<StalkHandle, StalkProps>(function Stalk({ segs, 
         ...style,
       }}
     >
-      <div ref={inner} style={{ position: 'absolute', left: 0, bottom: 0, width: colW, height: H, transformOrigin: '50% 90%', transition: 'transform .25s', animation: glow ? 'bamboo-glow 1.3s ease-in-out infinite' : undefined }}>
+      {/* Padded on every side: Safari clips a filtered box (the glow) to its own bounds, so the crown, the dirt and a
+          bent stalk all have to fit inside it. pointer-events off so the padding doesn't widen the tap area. */}
+      <div ref={inner} style={{ position: 'absolute', left: -P, bottom: -P, width: colW + 2 * P, height: H + 2 * P, pointerEvents: 'none', transformOrigin: `${P + colW / 2}px ${P + H * 0.9}px`, transition: 'transform .25s', animation: glow ? 'bamboo-glow 1.3s ease-in-out infinite' : undefined }}>
         <style>{`@keyframes bamboo-glow{0%,100%{filter:drop-shadow(0 0 3px rgba(255,200,61,.9))}50%{filter:drop-shadow(0 0 16px rgba(255,200,61,1))}}`}</style>
-        <svg width={colW} height={H} viewBox={`0 0 ${colW} ${H}`} style={{ display: 'block', overflow: 'visible', pointerEvents: 'none' }}>
+        <svg width={colW + 2 * P} height={H + 2 * P} viewBox={`${-P} ${-P} ${colW + 2 * P} ${H + 2 * P}`} style={{ display: 'block', overflow: 'visible', pointerEvents: 'none' }}>
           <ellipse cx={colW / 2} cy={base + 4} rx={Math.min(w * 1.05, colW * 0.47)} ry={seg * 0.16} fill={DIRT} stroke={INK} strokeWidth={SW} />
           <g transform={`translate(${colW / 2} ${base})`}>{chain(0)}</g>
           <ellipse cx={colW / 2 - w * 0.5} cy={base + 8} rx={w * 0.5} ry={seg * 0.1} fill="#B98A62" />
@@ -170,8 +174,8 @@ export const Stalk = forwardRef<StalkHandle, StalkProps>(function Stalk({ segs, 
             key={n}
             style={{
               position: 'absolute',
-              left: colW / 2 + w * 0.75,
-              top: base - seg * n + seg * 0.5 - 16,
+              left: P + colW / 2 + w * 0.75,
+              top: P + base - seg * n + seg * 0.5 - 16,
               width: 32,
               height: 32,
               borderRadius: 16,

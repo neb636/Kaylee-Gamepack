@@ -32,16 +32,18 @@ const LEAVES = ROWS.flatMap((row, r) =>
     // Straight up in the middle of the back row; further out and further forward they lean over to the sides.
     const side = t === 0 ? (j % 2 ? 1 : -1) : Math.sign(t)
     const rot = -90 + side * (Math.abs(t) * 62 * row.up + (1 - row.up) * (58 + rnd(j, 2.3) * 26)) + (rnd(j, 3.1) - 0.5) * 12
-    return { x, y: row.y + (rnd(j, 4.3) - 0.5) * 14, rot, len: row.len * (0.86 + rnd(j, 5.9) * 0.24), tone: TONES[j % TONES.length] }
+    return { x, y: row.y + (rnd(j, 4.3) - 0.5) * 14, rot, len: row.len * (0.86 + rnd(j, 5.9) * 0.24), tone: TONES[j % TONES.length], row: r }
   }),
 )
 
-/** A big soft pile of bamboo leaves. */
-export function LeafPile({ style }: { style?: CSSProperties }) {
+/** A big soft pile of bamboo leaves. `front` draws only its two front rows (whole leaves, no shadow): a copy to layer
+ * in front of whoever sits in it, so she sinks in without the pile being cut along a straight line. */
+export function LeafPile({ style, front }: { style?: CSSProperties; front?: boolean }) {
   return (
     <svg viewBox="0 0 512 382" aria-hidden style={{ display: 'block', overflow: 'visible', ...style }}>
-      <ellipse cx="256" cy="362" rx="230" ry="18" fill="#3E7F5C" opacity="0.22" />
+      {!front && <ellipse cx="256" cy="362" rx="230" ry="18" fill="#3E7F5C" opacity="0.22" />}
       {LEAVES.map((l, i) => {
+        if (front && l.row < 2) return null
         const w = l.len * 0.3
         return (
           <g key={i} transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.rot.toFixed(1)})`}>
