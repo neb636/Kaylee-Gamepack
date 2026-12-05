@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "tea-drinks",
+  "title": "Tea drinks",
+  "video": "tea-drinks.mp4",
+  "gif": "tea-drinks.gif",
+  "seconds": 105,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "tea-pour",
+      "where": "tea-pour",
+      "seconds": 62,
+      "fps": 16.8,
+      "status": "ok"
+    },
+    {
+      "name": "tea-party",
+      "where": "tea-party",
+      "seconds": 40,
+      "fps": 17.1,
+      "status": "ok"
+    }
+  ]
+}
