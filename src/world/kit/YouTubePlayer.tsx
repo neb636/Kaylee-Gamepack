@@ -90,7 +90,7 @@ export function YouTubePlayer({ video, onDone, full, onFull }: { video: PlaceVid
   // Turning a phone or iPad sideways while a video is on goes full screen; turning it back upright leaves it (like the
   // YouTube app). Touch devices only, so resizing a desktop window doesn't flip it.
   useEffect(() => {
-    if (!window.matchMedia('(pointer: coarse)').matches) return
+    if (video.tall || !window.matchMedia('(pointer: coarse)').matches) return // an upright Short is already the right way up
     const landscape = window.matchMedia('(orientation: landscape)')
     const onTurn = () => {
       if (!['loading', 'tap-video', 'playing', 'paused'].includes(stateRef.current)) return
@@ -199,7 +199,7 @@ export function YouTubePlayer({ video, onDone, full, onFull }: { video: PlaceVid
   }
 
   return (
-    <FitBox ratio={16 / 9}>
+    <FitBox ratio={video.tall ? 9 / 16 : 16 / 9}>
       <div className={`yt-frame${full ? ' full' : ''}`}>
         <div ref={wrap} className="yt-host" />
 

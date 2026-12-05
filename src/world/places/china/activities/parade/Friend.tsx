@@ -7,10 +7,11 @@ import { ChefFu } from '../../puppets/ChefFu'
 import { DouDou } from '../../puppets/DouDou'
 import { Hong } from '../../puppets/Hong'
 import { HouHou } from '../../puppets/HouHou'
+import { Tiger } from '../../puppets/Tiger'
 import type { Who } from './guests'
 
 const sprites = art as unknown as Record<string, string | undefined>
-const EMOJI: Partial<Record<Who, string>> = { crane: '🦢', tiger: '🐯' }
+const EMOJI: Partial<Record<Who, string>> = { crane: '🦢' }
 
 export const Friend = forwardRef<PuppetHandle, { who: Who; height: string }>(function Friend({ who, height }, ref) {
   switch (who) {
@@ -22,6 +23,8 @@ export const Friend = forwardRef<PuppetHandle, { who: Who; height: string }>(fun
       return <Hong ref={ref} height={height} />
     case 'doudou':
       return <DouDou ref={ref} height={height} />
+    case 'tiger':
+      return <Tiger ref={ref} height={height} />
     case 'cheffu':
       return <ChefFu ref={ref} height={height} />
     default: {

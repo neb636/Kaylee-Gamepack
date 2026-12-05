@@ -55,8 +55,23 @@ export const screens = [
   { name: 'hotpot-play', hash: '#/world/china/hotpot/noodles-drop', reset: true, wait: 1800 },
   { name: 'brush-story', hash: '#/world/china/brush/story', reset: true, wait: 400 },
   { name: 'brush-play', hash: '#/world/china/brush/ren', reset: true, wait: 1800 },
-  { name: 'train-story', hash: '#/world/china/train/story', reset: true, wait: 400 },
-  { name: 'train-play', hash: '#/world/china/train/harbin', reset: true, wait: 1800 },
+  { name: 'ice-story', hash: '#/world/china/ice/story', reset: true, wait: 400 },
+  { name: 'ice-build', hash: '#/world/china/ice/build', reset: true, wait: 1800 },
+  { name: 'ice-tops', hash: '#/world/china/ice/tops', reset: true, wait: 1800 },
+  { name: 'ice-door', hash: '#/world/china/ice/door', reset: true, wait: 1800 },
+  {
+    // Night, with a few blocks lit and the green check showing.
+    name: 'ice-night',
+    hash: '#/world/china/ice/night',
+    reset: true,
+    act: async (p) => {
+      await p.waitForTimeout(1500)
+      const blocks = p.getByRole('button', { name: /in the castle$/ })
+      for (const i of [1, 4, 6, 8, 8]) await blocks.nth(i).click({ force: true }).catch(() => {})
+      await p.waitForTimeout(1200)
+    },
+  },
+  { name: 'ice-party', hash: '#/world/china/ice/party', reset: true, wait: 3200 },
   { name: 'china-parade', hash: '#/world/china/party/drive?stamps=all', stampAll: 'china', wait: 2500 },
   { name: 'china-hub-done', hash: '#/world/china', stampAll: 'china', act: skip },
 ]
@@ -69,12 +84,119 @@ export const pacing = [
   { name: 'china bamboo forest', id: 'bamboo', hash: '#/world/china/bamboo', reset: true },
   { name: 'china hotpot night', id: 'hotpot', hash: '#/world/china/hotpot', reset: true },
   { name: 'china magic brush', id: 'brush', hash: '#/world/china/brush', reset: true },
-  { name: 'china bullet train', id: 'train', hash: '#/world/china/train', reset: true },
+  { name: 'china ice castle', id: 'ice', hash: '#/world/china/ice', reset: true },
   { name: 'china dragon parade (finale)', id: 'parade', hash: '#/world/china/party', stampAll: 'china' },
 ]
 
 /** Filmed moments (scripts/qa-motion.mjs): the core verbs, driven the way a child would. */
 export const motion = [
+  {
+    // The core verb: drag three blocks off the sled onto the castle (one lands on the tiger first), then tap one.
+    name: 'ice-stack',
+    seconds: 9,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/ice/build`)
+      await page.waitForTimeout(2200)
+    },
+    act: async (page) => {
+      const drag = async (toX, toY) => {
+        const b = await page.getByRole('button', { name: 'ice block', exact: true }).first().boundingBox()
+        const x = b.x + b.width / 2
+        const y = b.y + b.height / 2
+        await page.mouse.move(x, y)
+        await page.mouse.down()
+        for (let i = 1; i <= 12; i++) {
+          await page.mouse.move(x + ((toX - x) * i) / 12, y + ((toY - y) * i) / 12 - Math.sin((i / 12) * Math.PI) * 60)
+          await page.waitForTimeout(25)
+        }
+        await page.mouse.up()
+        await page.waitForTimeout(700)
+      }
+      const vp = page.viewportSize()
+      const tiger = await page.getByRole('button', { name: 'the tiger' }).boundingBox()
+      await drag(vp.width * 0.5, vp.height * 0.5)
+      await drag(vp.width * 0.5, vp.height * 0.4)
+      await drag(tiger.x + tiger.width / 2, tiger.y + tiger.height * 0.4)
+      await page.waitForTimeout(1500)
+      const next = page.getByRole('button', { name: 'ice block', exact: true }).first()
+      await next.click({ force: true })
+      await page.waitForTimeout(500)
+      await next.click({ force: true })
+    },
+  },
+  {
+    // She changes her mind: the top piece of a tower comes off again and goes on another tower.
+    name: 'ice-move',
+    seconds: 8,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/ice/door`)
+      await page.waitForTimeout(2200)
+    },
+    act: async (page) => {
+      const tops = page.locator('[data-top]')
+      // The top of the second tower (a pointy top), then the window under it, go onto the two empty towers.
+      const last = await tops.nth(4).boundingBox()
+      for (const over of [1.5, 2.5]) {
+        const a = await tops.nth(1).boundingBox()
+        const b = { x: last.x + over * last.width - last.width / 2, y: last.y, width: last.width, height: last.height }
+        const [x, y, toX, toY] = [a.x + a.width / 2, a.y + a.height / 2, b.x + b.width / 2, b.y - b.height]
+        await page.mouse.move(x, y)
+        await page.mouse.down()
+        for (let i = 1; i <= 14; i++) {
+          await page.mouse.move(x + ((toX - x) * i) / 14, y + ((toY - y) * i) / 14 - Math.sin((i / 14) * Math.PI) * 50)
+          await page.waitForTimeout(30)
+        }
+        await page.waitForTimeout(350)
+        await page.mouse.up()
+        await page.waitForTimeout(900)
+      }
+    },
+  },
+  {
+    // Night: light five pieces, then the green check starts the festival.
+    name: 'ice-lights',
+    seconds: 16,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/ice/night`)
+      await page.waitForTimeout(3000)
+    },
+    act: async (page) => {
+      const blocks = page.getByRole('button', { name: /in the castle$/ })
+      for (const i of [1, 3, 5, 5, 7, 9, 2]) {
+        await blocks.nth(i).click({ force: true }).catch(() => {})
+        await page.waitForTimeout(450)
+      }
+      await page.waitForTimeout(600)
+      await page.getByRole('button', { name: 'The castle is ready' }).click({ force: true })
+    },
+  },
+  {
+    name: 'ice-pokes',
+    seconds: 5,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/ice/build`)
+      await page.waitForTimeout(1800)
+    },
+    act: async (page) => {
+      for (const what of ['moon', 'city', 'wheel', 'pine', 'snowman', 'river']) {
+        const at = await page.evaluate((what) => {
+          for (const el of document.querySelectorAll(`[data-poke="${what}"]`)) {
+            const b = el.getBoundingClientRect()
+            for (let i = 1; i < 8; i++)
+              for (let j = 1; j < 8; j++) {
+                const x = b.left + (b.width * i) / 8
+                const y = b.top + (b.height * j) / 8
+                if (el.contains(document.elementFromPoint(x, y))) return [x, y]
+              }
+          }
+          return null
+        }, what)
+        if (!at) throw new Error(`nothing to poke: ${what}`)
+        await page.mouse.click(...at)
+        await page.waitForTimeout(650)
+      }
+    },
+  },
   {
     name: 'bamboo-grow',
     seconds: 2.2,

@@ -210,7 +210,7 @@ function Screening({ video, onDone, full, onFull, children }: { video: PlaceVide
     return () => clearTimeout(t)
   }, [])
   return (
-    <motion.div className={`screening${full ? ' full' : ''}`} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.35, ease: 'easeOut' }}>
+    <motion.div className={`screening${full ? ' full' : ''}${video.tall ? ' tall' : ''}`} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.35, ease: 'easeOut' }}>
       <div className="video-fit">
         <YouTubePlayer video={video} onDone={onDone} full={full} onFull={onFull} />
       </div>

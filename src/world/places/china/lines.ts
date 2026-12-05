@@ -18,8 +18,6 @@ const nainai = as('nainai')
 const hong = as('hong')
 const crane = as('crane')
 const tiger = as('tiger')
-const camel = as('camel')
-const yak = as('yak')
 const longlong = as('longlong')
 const COUNT = ['One!', 'Two!', 'Three!', 'Four!', 'Five!', 'Six!']
 
@@ -238,59 +236,45 @@ export const L = {
     end: crane('What a beautiful painting!'),
     tapCrane: [crane('Oh my!'), crane('Hee hee!')],
   },
-  // 🚄 Bullet Train (activities/train). Owner: the train build.
-  train: {
-    story: baobao("China is so big! Let's ride the super-fast train!"),
-    push: 'Push the lever up to zoom!',
-    pushAgain: 'Push it up!',
-    fast: 'China has some of the fastest trains in the world!',
-    big: 'China is so big! Snowy in the north, sunny beach in the south!',
-    toot: 'Toot toot!',
-    // Arriving at each stop (Sparkle), then what to do.
-    arrive: {
-      harbin: 'Harbin! It is far up north. Brrr, snow!',
-      hainan: 'Hainan! It is far down south. So hot!',
-      gobi: 'The Gobi Desert! Sunny days and chilly nights!',
-      himalaya: 'The Himalayas! The tallest mountains in the world!',
-    },
-    ask: {
-      harbin: 'Keep Bao Bao warm!',
-      scarf: 'The tiger is shivering! Give him the scarf!',
-      hainan: 'Get Bao Bao ready for the beach!',
-      gobiDay: 'It is a hot, sunny day! What does Bao Bao need?',
-      gobiNight: 'Now it is night, and cold! What does Bao Bao need?',
-      himalaya: 'Which one fits the tall, snowy mountains?',
-    },
-    // Wrong picks: Bao Bao giggles (keyed by stop + item); the right ones glow.
-    wrong: {
-      'harbin:swimring': baobao('A swim ring in the snow? Silly!'),
-      'hainan:mittens': baobao('Mittens at the beach? Silly!'),
-      'gobiDay:blanket': baobao('A blanket in the hot sun? Silly!'),
-      'gobiDay:mittens': baobao('Mittens in the desert sun? Silly!'),
-      'gobiNight:sunhat': baobao('A sun hat at night? Silly!'),
-      'gobiNight:water': baobao('I am not thirsty. I am cold!'),
-      'himalaya:sunhat': baobao('A sun hat on a snowy mountain? Silly!'),
-      'himalaya:swimring': baobao('A swim ring on a mountain? Silly!'),
-      'himalaya:water': baobao('I need something warm!'),
-      scarf: tiger('Brrr! I need the scarf!'),
-    },
-    hint: 'Try the glowing one!',
-    // Right picks.
-    yes: {
-      mittens: baobao('Mittens! So cozy!'),
-      hat: baobao('A warm hat! Yay!'),
-      scarf: tiger('Ahh! Warm now. Thank you!'),
-      sunhat: baobao('A sun hat! Yay!'),
-      swimring: baobao('A swim ring! Wheee!'),
-      water: baobao('Glug glug! Yum!'),
-      blanket: baobao('A cozy blanket!'),
-      coat: baobao('A big warm coat!'),
-    },
-    shiver: tiger('Brrr! So cold!'),
-    hello: { camel: camel('Hello, little panda!'), yak: yak('Hello up here!') },
-    tap: [baobao('Hee hee!'), baobao('Tickles!')],
-    animalTap: { tiger: tiger('Rrr, hello!'), camel: camel('Two humps, no hurry.'), yak: yak('Hello, friend!') },
-    end: baobao('What a trip! Thank you!'),
+  // ❄️ The Ice Castle (activities/ice): Harbin, where people build a whole city of ice every winter.
+  ice: {
+    // The tiger, in the story (a tap skips it). Like Dou Dou in Shanghai: hello, where we are, what's special here,
+    // and the trouble she can fix.
+    arrive: [
+      tiger('Nee how! Welcome to Harbin!'),
+      tiger("We're way up in the north of China. Brrr! It's so cold, the river turns to ice!"),
+      tiger('Every winter, we build a whole city out of ice. The Ice Festival!'),
+      tiger("But the festival starts tonight, and my castle isn't done! Will you help me?"),
+    ],
+    // Sparkle, when the first sled of ice blocks slides in.
+    build: 'Stack the ice! Build a castle!',
+    // The tiger, when her first block lands.
+    first: tiger('Clink! That ice came from the frozen river!'),
+    // The tiger, when a block lands on his head instead.
+    hat: [tiger('An ice hat! Brrr!'), tiger('Hee hee! Chilly!')],
+    // The tiger, the first time a tower is as tall as it can go.
+    tall: tiger('So tall! Taller than me!'),
+    // The tiger, when the second sled slides in with windows and pointy tops.
+    tops: tiger('Ooh, pointy tops!'),
+    // The tiger, when the third sled brings more blocks and a star for the top.
+    door: tiger('A star for the top!'),
+    // Sparkle, when the sun has gone down.
+    night: onDevice('The sun went down! Tap the ice to light it up!', 'The sun went down! Click the ice to light it up!'),
+    // The tiger, at the first light.
+    glow: tiger('Ooh! A light inside the ice!'),
+    // Sparkle, once, when the green check pops in.
+    ready: onDevice('All done? Tap the green check!', 'All done? Click the green check!'),
+    // The festival: every light comes on and fireworks go up.
+    wow: tiger('The Ice Festival is open! Wow!'),
+    end: tiger('Shyeh shyeh! The best castle in the Ice City!'),
+    // Sparkle, when she pokes the ice city far away (an extra: never required listening).
+    fact: 'Harbin is called the Ice City!',
+    // The tiger, poked.
+    tapTiger: [tiger('Rrr, hello!'), tiger('Brrr! Hee hee!'), tiger('Amur tigers have extra fluffy fur for the snow!')],
+    // Sparkle, if she hasn't moved a block for a while (at most twice).
+    hint: 'Put the ice on the castle!',
+    // Sparkle, when she pokes the little train far away.
+    train: 'China has super fast trains!',
   },
   // 🐉 The Dragon Parade finale (activities/parade). Owner: the parade build.
   parade: {
@@ -302,7 +286,7 @@ export const L = {
       wall: houhou('Shyeh shyeh for fixing the wall!'),
       hotpot: hong('Shyeh shyeh for the hotpot!'),
       brush: crane('Shyeh shyeh for the magic brush!'),
-      train: tiger('Shyeh shyeh for the train ride!'),
+      ice: tiger('Shyeh shyeh for my ice castle!'),
       dumplings: cheffu('Shyeh shyeh for the dumplings!'),
     },
     lap: longlong(`Wheee! What a dance!`),
@@ -340,7 +324,7 @@ export const L = {
     dumplings: 'Pekingese sticker! These puppies from China look like tiny lions!',
     hotpot: 'Red panda sticker! Red pandas stand up tall when they are surprised!',
     brush: 'Crane sticker! Red-crowned cranes dance to say hello!',
-    train: 'Tiger sticker! Amur tigers live where it is snowy and cold!',
+    ice: 'Tiger sticker! Amur tigers live where it is snowy and cold!',
   },
   facts: {
     hello: 'In China, people say nee how! It means hello!',

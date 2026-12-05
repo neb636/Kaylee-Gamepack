@@ -52,7 +52,7 @@ pieces fit together is `docs/building.md` (2D) and `docs/3d.md` (3D). Shared cod
 | 🧱 The Great Wall (`wall`) | live | [activities/wall/](../src/world/places/china/activities/wall) | [activities/wall/sections.ts](../src/world/places/china/activities/wall/sections.ts) (5) | country qa.mjs |
 | 🍲 Hotpot Night (`hotpot`) | live | [activities/hotpot/](../src/world/places/china/activities/hotpot) | [activities/hotpot/sections.ts](../src/world/places/china/activities/hotpot/sections.ts) (14) | country qa.mjs |
 | 🖌️ The Magic Brush (`brush`) | live | [activities/brush/](../src/world/places/china/activities/brush) | [activities/brush/sections.ts](../src/world/places/china/activities/brush/sections.ts) (9) | country qa.mjs |
-| 🚄 Bullet Train (`train`) | live | [activities/train/](../src/world/places/china/activities/train) | [activities/train/sections.ts](../src/world/places/china/activities/train/sections.ts) (5) | country qa.mjs |
+| ❄️ The Ice Castle (`ice`) | live | [activities/ice/](../src/world/places/china/activities/ice) | [activities/ice/sections.ts](../src/world/places/china/activities/ice/sections.ts) (6) | country qa.mjs |
 | 🥟 Dumpling House (`dumplings`) | live | [activities/dumplings/](../src/world/places/china/activities/dumplings) | [activities/dumplings/sections.ts](../src/world/places/china/activities/dumplings/sections.ts) (11) | country qa.mjs |
 | 🎉 Finale (`party`) | finale | [activities/parade/](../src/world/places/china/activities/parade) | [activities/parade/sections.ts](../src/world/places/china/activities/parade/sections.ts) (6) | country qa.mjs |
 

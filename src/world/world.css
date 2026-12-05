@@ -145,6 +145,14 @@
   .world .screening:not(.full) .yt-frame {
     border-radius: 0;
   }
+  /* An upright Short takes the free height instead, with rounded corners since it doesn't reach the edges. */
+  .world .screening.tall .video-fit {
+    flex: 1;
+    height: auto;
+  }
+  .world .screening.tall:not(.full) .yt-frame {
+    border-radius: clamp(14px, 2.4cqmin, 24px);
+  }
 }
 /* Short landscape (phones): the video gets the full height; the extras tuck under the back button. */
 @media (orientation: landscape) and (max-height: 560px) {
@@ -181,7 +189,7 @@
 }
 /* Phones held upright: turn the video sideways to fill the screen, like the YouTube app does. */
 @media (orientation: portrait) and (max-width: 600px) {
-  .world .screening.full .video-fit {
+  .world .screening.full:not(.tall) .video-fit {
     position: absolute;
     left: 50%;
     top: 50%;

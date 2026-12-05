@@ -23,6 +23,6 @@ export const GUESTS: Guest[] = [
   { id: 'wall', name: 'Hou Hou', line: L.parade.thanks.wall, riders: [{ who: 'houhou', dx: 0, scale: 1 }] },
   { id: 'hotpot', name: 'Hong', line: L.parade.thanks.hotpot, riders: [{ who: 'hong', dx: 0, scale: 1 }] },
   { id: 'brush', name: 'Lady Crane', line: L.parade.thanks.brush, riders: [{ who: 'crane', dx: 0, scale: 1 }] },
-  { id: 'train', name: 'Amur Tiger', line: L.parade.thanks.train, riders: [{ who: 'tiger', dx: 0, scale: 1 }] },
+  { id: 'ice', name: 'Amur Tiger', line: L.parade.thanks.ice, riders: [{ who: 'tiger', dx: 0, scale: 1 }] },
   { id: 'dumplings', name: 'Dou Dou and Chef Fu', line: L.parade.thanks.dumplings, riders: [{ who: 'cheffu', dx: -0.17, scale: 0.9 }, { who: 'doudou', dx: 0.2, scale: 0.8 }] },
 ]

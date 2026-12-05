@@ -38,6 +38,8 @@ export interface PlaceVideo {
   say: Line
   /** Start this many seconds in. */
   start?: number
+  /** Upright (a YouTube Short, 9:16): the screen stands tall and never turns sideways. */
+  tall?: boolean
   /** Offered right after this activity's stamp. */
   after?: string
 }
