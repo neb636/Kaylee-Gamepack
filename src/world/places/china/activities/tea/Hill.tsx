@@ -24,9 +24,9 @@ export type Phase = 'pick' | 'climb' | 'mist'
 /** The activity's stars (the pill): two for picking, the rest for the farmyard and the party (TeaHill.tsx). */
 const TOTAL = 6
 /** Tips each round asks for, and how many were in the basket when it started. */
-const NEED: Record<Phase, number> = { pick: 4, climb: 5, mist: 5 }
-const BEFORE: Record<Phase, number> = { pick: 0, climb: 4, mist: 9 }
-const ALL = 14
+const NEED: Record<Phase, number> = { pick: 3, climb: 4, mist: 4 }
+const BEFORE: Record<Phase, number> = { pick: 0, climb: 3, mist: 7 }
+const ALL = 11
 const NEXT: Record<Phase, Phase | null> = { pick: 'climb', climb: 'mist', mist: null }
 
 const FILE = 'src/world/places/china/activities/tea/Hill.tsx'
@@ -363,7 +363,7 @@ export function Hill({ start, onSection, onDone, setProgress }: ActivityProps & 
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#CDEBD2' }}>
       <div ref={field} data-tea-phase={phase} data-tea-count={count} style={{ position: 'absolute', inset: 0, containerType: 'size' }}>
         {/* The hill: it slides down a little each time they climb a row. */}
-        <motion.div initial={false} animate={{ y: phase === 'pick' ? '0%' : phase === 'climb' ? '4%' : '7%', scale: phase === 'pick' ? 1 : phase === 'climb' ? 1.05 : 1.09 }} transition={{ duration: 1.4, ease: 'easeInOut' }} style={{ position: 'absolute', inset: 0, transformOrigin: '50% 30%', willChange: 'transform', containerType: 'size' }}>
+        <motion.div initial={false} animate={{ y: phase === 'pick' ? '0%' : phase === 'climb' ? '9%' : '15%', scale: phase === 'pick' ? 1 : phase === 'climb' ? 1.16 : 1.3 }} transition={{ duration: 1.4, ease: 'easeInOut' }} style={{ position: 'absolute', inset: 0, transformOrigin: '50% 30%', willChange: 'transform', containerType: 'size' }}>
           <TeaScene onFact={fact} />
         </motion.div>
         {ready && (

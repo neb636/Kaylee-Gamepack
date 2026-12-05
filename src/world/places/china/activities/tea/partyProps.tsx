@@ -128,7 +128,7 @@ export function Vessel({ kind, id, liquid, style }: { kind: VesselKind; id: stri
       <g {...inkPass(4)}>
         <path d={v.d} />
       </g>
-      <path d={v.d} fill="#EAF6F2" />
+      <path d={v.d} fill="#CDE9F3" />
       <path d={v.d} fill={GLASS} />
       <g clipPath={`url(#${id})`}>
         <rect ref={liquid} x="0" y={v.empty} width={v.w} height={v.h} fill={TEA} />
@@ -189,16 +189,22 @@ export function Stool({ style }: { style?: CSSProperties }) {
 
 /** Nai Nai's sun hat, pulled down over her eyes for a rest: viewBox 0 0 240 120, the brim's middle at the bottom. */
 export function SunHat({ style }: { style?: CSSProperties }) {
-  const hat = 'M120 4 C150 30 196 70 236 96 C240 104 236 112 226 114 C160 122 80 122 14 114 C4 112 0 104 4 96 C44 70 90 30 120 4Z'
+  // A soft pink garden hat with a round crown and a floppy brim: nothing like Po Po's straw cone, so nobody takes the
+  // resting grandma for a second pangolin.
+  const brim = 'M4 92 C30 70 70 62 120 62 C170 62 210 70 236 92 C244 102 238 112 226 114 C160 124 80 124 14 114 C2 112 -4 102 4 92Z'
+  const crown = 'M62 78 C58 30 86 6 120 6 C154 6 182 30 178 78 C150 88 90 88 62 78Z'
   return (
     <svg viewBox="0 0 240 120" aria-hidden style={svg(style)}>
       <g {...inkPass()}>
-        <path d={hat} />
+        <path d={brim} />
+        <path d={crown} />
       </g>
-      <path d={hat} fill="#FBEA9A" />
-      <path d="M4 96 C80 108 160 108 236 96 C240 104 236 112 226 114 C160 122 80 122 14 114 C4 112 0 104 4 96Z" fill="#EBCB86" />
-      <path {...line(3, '#D4A95F')} d="M120 8 L70 106 M120 8 L120 110 M120 8 L170 106 M120 8 L28 100 M120 8 L212 100" />
-      <path d="M52 78 C96 90 144 90 188 78 L196 88 C146 100 94 100 44 88Z" fill="#FF8FB8" />
+      <path d={brim} fill="#FFC4DA" />
+      <path d="M4 96 C80 110 160 110 236 96 C242 104 238 112 226 114 C160 124 80 124 14 114 C2 112 -2 104 4 96Z" fill="#FF9FC4" />
+      <path d={crown} fill="#FFD3E4" />
+      <path d="M62 64 C90 76 150 76 178 64 L178 78 C150 88 90 88 62 78Z" fill="#B9A6F5" />
+      <circle cx="160" cy="70" r="11" fill="#FFF7F0" stroke={INK} strokeWidth="3" />
+      <circle cx="160" cy="70" r="4" fill="#FFC83D" />
     </svg>
   )
 }
