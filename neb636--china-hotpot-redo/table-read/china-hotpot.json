@@ -1,0 +1,1180 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "hotpot",
+  "title": "China › Hotpot",
+  "intro": "🍲 Hotpot Night (activities/hotpot), in play order. Chongqing is spelled the way it sounds.",
+  "page": "china-hotpot.html",
+  "audio": "china-hotpot.mp3",
+  "lines": 57,
+  "seconds": 125,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "hotpot.arrive.1",
+      "text": "Nai Nai is making hotpot tonight!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "hotpot.river",
+      "text": "The cable car flies over the big river!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "hotpot.welcome",
+      "text": "Come in, come in! Everybody is hungry!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "hotpot.twoSides",
+      "text": "One side spicy, one side gentle!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "hotpot.chopFact",
+      "text": "People in China eat with chopsticks!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "hotpot.thanks.0",
+      "text": "Shyeh shyeh!",
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "key": "hotpot.thanks.1",
+      "text": "Shyeh shyeh!",
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "key": "hotpot.thanks.2",
+      "text": "Shyeh shyeh!",
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "key": "hotpot.teach",
+      "text": "Shyeh shyeh means thank you!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "hotpot.hot.2",
+      "text": "Ho ho! Hot, hot, hot!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "hotpot.round3",
+      "text": "Last plates! Two things each!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "hotpot.fog",
+      "text": "Ho ho! I cannot see!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "hotpot.factPot",
+      "text": "Everyone shares one pot in the middle!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "hotpot.factJuice",
+      "text": "Sour plum juice cools a spicy mouth!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "hotpot.factCity",
+      "text": "Chong-ching is a city built on mountains!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "hotpot.ganbei.0",
+      "text": "Gan bay!",
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "key": "hotpot.ganbei.1",
+      "text": "Gan bay!",
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "key": "hotpot.ganbei.2",
+      "text": "Gan bay!",
+      "flags": [
+        "twice"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "hotpot",
+        "arrive",
+        "0"
+      ],
+      "text": "Nee how! This is Chong-ching!",
+      "voice": "hong",
+      "key": "hotpot.arrive.0",
+      "part": "hotpot › arrive",
+      "when": "Hong, on the hillside over the city at night (the story beat).",
+      "ms": 2485,
+      "flags": [],
+      "span": [
+        0,
+        2.49
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "arrive",
+        "1"
+      ],
+      "text": "Nai Nai is making hotpot tonight!",
+      "voice": "hong",
+      "key": "hotpot.arrive.1",
+      "part": "hotpot › arrive",
+      "when": "",
+      "ms": 3011,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        2.84,
+        5.85
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "car",
+        "touch"
+      ],
+      "text": "Tap the cable car!",
+      "voice": "sparkle",
+      "key": "hotpot.car.touch",
+      "part": "hotpot › car",
+      "when": "Sparkle, when the cable car glows.",
+      "ms": 1639,
+      "flags": [],
+      "span": [
+        7.47,
+        9.11
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "car",
+        "mouse"
+      ],
+      "text": "Click the cable car!",
+      "voice": "sparkle",
+      "key": "hotpot.car.mouse",
+      "part": "hotpot › car",
+      "when": "",
+      "ms": 1700,
+      "flags": [],
+      "span": [
+        9.46,
+        11.15
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "river"
+      ],
+      "text": "The cable car flies over the big river!",
+      "voice": "sparkle",
+      "key": "hotpot.river",
+      "part": "hotpot",
+      "when": "Sparkle, while they ride over the river.",
+      "ms": 3861,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        12.77,
+        16.64
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "door",
+        "touch"
+      ],
+      "text": "Tap Nai Nai's red door!",
+      "voice": "sparkle",
+      "key": "hotpot.door.touch",
+      "part": "hotpot › door",
+      "when": "Sparkle, when Nai Nai's door glows.",
+      "ms": 2306,
+      "flags": [],
+      "span": [
+        18.26,
+        20.56
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "door",
+        "mouse"
+      ],
+      "text": "Click Nai Nai's red door!",
+      "voice": "sparkle",
+      "key": "hotpot.door.mouse",
+      "part": "hotpot › door",
+      "when": "",
+      "ms": 1971,
+      "flags": [],
+      "span": [
+        20.91,
+        22.88
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "welcome"
+      ],
+      "text": "Come in, come in! Everybody is hungry!",
+      "voice": "nainai",
+      "key": "hotpot.welcome",
+      "part": "hotpot",
+      "when": "Nai Nai, opening the door.",
+      "ms": 3152,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        24.5,
+        27.65
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "knob",
+        "touch"
+      ],
+      "text": "Tap the knob to light the fire!",
+      "voice": "sparkle",
+      "key": "hotpot.knob.touch",
+      "part": "hotpot › knob",
+      "when": "At the table. Sparkle, when the knob under the pot glows.",
+      "ms": 2296,
+      "flags": [],
+      "span": [
+        29.27,
+        31.57
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "knob",
+        "mouse"
+      ],
+      "text": "Click the knob to light the fire!",
+      "voice": "sparkle",
+      "key": "hotpot.knob.mouse",
+      "part": "hotpot › knob",
+      "when": "",
+      "ms": 2229,
+      "flags": [],
+      "span": [
+        31.92,
+        34.15
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "soup"
+      ],
+      "text": "Now we make the soup!",
+      "voice": "nainai",
+      "key": "hotpot.soup",
+      "part": "hotpot",
+      "when": "Nai Nai, when the water starts to bubble.",
+      "ms": 1754,
+      "flags": [],
+      "span": [
+        35.77,
+        37.52
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "chili"
+      ],
+      "text": "Put the red chilies in the pot!",
+      "voice": "sparkle",
+      "key": "hotpot.chili",
+      "part": "hotpot",
+      "when": "Sparkle, when the plate of chilies glows.",
+      "ms": 2685,
+      "flags": [],
+      "span": [
+        37.87,
+        40.56
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "spicy"
+      ],
+      "text": "Eep! So spicy!",
+      "voice": "hong",
+      "key": "hotpot.spicy",
+      "part": "hotpot",
+      "when": "Hong, when the red side is ready.",
+      "ms": 2672,
+      "flags": [],
+      "span": [
+        40.91,
+        43.58
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "mild"
+      ],
+      "text": "Now the mushrooms, for the gentle side!",
+      "voice": "sparkle",
+      "key": "hotpot.mild",
+      "part": "hotpot",
+      "when": "Sparkle, when the plate of mushrooms and dates glows.",
+      "ms": 2535,
+      "flags": [],
+      "span": [
+        43.93,
+        46.47
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "twoSides"
+      ],
+      "text": "One side spicy, one side gentle!",
+      "voice": "nainai",
+      "key": "hotpot.twoSides",
+      "part": "hotpot",
+      "when": "Nai Nai, when both soups are ready.",
+      "ms": 3002,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        46.82,
+        49.82
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "drop"
+      ],
+      "text": "Put some food in the soup!",
+      "voice": "sparkle",
+      "key": "hotpot.drop",
+      "part": "hotpot",
+      "when": "The food plates come round. Sparkle, once (and again if she stops for a while).",
+      "ms": 1826,
+      "flags": [],
+      "span": [
+        50.17,
+        51.99
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "floats"
+      ],
+      "text": "It floats! It is cooked!",
+      "voice": "sparkle",
+      "key": "hotpot.floats",
+      "part": "hotpot",
+      "when": "Sparkle, the first time something floats up cooked.",
+      "ms": 2076,
+      "flags": [],
+      "span": [
+        52.34,
+        54.42
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "give"
+      ],
+      "text": "Give it to a friend!",
+      "voice": "sparkle",
+      "key": "hotpot.give",
+      "part": "hotpot",
+      "when": "Sparkle, right after, and again if cooked food waits a long while.",
+      "ms": 1611,
+      "flags": [],
+      "span": [
+        54.77,
+        56.38
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "chopFact"
+      ],
+      "text": "People in China eat with chopsticks!",
+      "voice": "sparkle",
+      "key": "hotpot.chopFact",
+      "part": "hotpot",
+      "when": "Sparkle, the first time she lifts food out (the chopsticks appear in her hand).",
+      "ms": 3262,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        56.73,
+        59.99
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "wish1",
+        "0"
+      ],
+      "text": "Noodles, please!",
+      "voice": "baobao",
+      "key": "hotpot.wish1.0",
+      "part": "hotpot › wish1",
+      "when": "What each friend asks for (Bao Bao, Hong, Nai Nai): said when their wish bubble pops up, and when she pokes it. The first plates: one thing each.",
+      "ms": 1311,
+      "flags": [],
+      "span": [
+        61.61,
+        62.92
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "wish1",
+        "1"
+      ],
+      "text": "Tofu, please!",
+      "voice": "hong",
+      "key": "hotpot.wish1.1",
+      "part": "hotpot › wish1",
+      "when": "",
+      "ms": 2253,
+      "flags": [],
+      "span": [
+        63.27,
+        65.53
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "wish1",
+        "2"
+      ],
+      "text": "A mushroom for me!",
+      "voice": "nainai",
+      "key": "hotpot.wish1.2",
+      "part": "hotpot › wish1",
+      "when": "",
+      "ms": 1362,
+      "flags": [],
+      "span": [
+        65.88,
+        67.24
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "thanks",
+        "0"
+      ],
+      "text": "Shyeh shyeh!",
+      "voice": "baobao",
+      "key": "hotpot.thanks.0",
+      "part": "hotpot › thanks",
+      "when": "Each friend, when their wish comes.",
+      "ms": 1299,
+      "flags": [
+        "twice"
+      ],
+      "span": [
+        68.86,
+        70.16
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "thanks",
+        "1"
+      ],
+      "text": "Shyeh shyeh!",
+      "voice": "hong",
+      "key": "hotpot.thanks.1",
+      "part": "hotpot › thanks",
+      "when": "",
+      "ms": 1471,
+      "flags": [
+        "twice"
+      ],
+      "span": [
+        70.51,
+        71.98
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "thanks",
+        "2"
+      ],
+      "text": "Shyeh shyeh!",
+      "voice": "nainai",
+      "key": "hotpot.thanks.2",
+      "part": "hotpot › thanks",
+      "when": "",
+      "ms": 1234,
+      "flags": [
+        "twice"
+      ],
+      "span": [
+        72.33,
+        73.56
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "teach"
+      ],
+      "text": "Shyeh shyeh means thank you!",
+      "voice": "sparkle",
+      "key": "hotpot.teach",
+      "part": "hotpot",
+      "when": "Sparkle, after the first thank-you only.",
+      "ms": 3407,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        75.18,
+        78.59
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "hot",
+        "0"
+      ],
+      "text": "Hoo hoo! Spicy! I love it!",
+      "voice": "baobao",
+      "key": "hotpot.hot.0",
+      "part": "hotpot › hot",
+      "when": "A friend eats something from the red side (the first couple of times; after that just the puff of fire).",
+      "ms": 2805,
+      "flags": [],
+      "span": [
+        80.21,
+        83.01
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "hot",
+        "1"
+      ],
+      "text": "Eep! Tingly lips!",
+      "voice": "hong",
+      "key": "hotpot.hot.1",
+      "part": "hotpot › hot",
+      "when": "",
+      "ms": 1787,
+      "flags": [],
+      "span": [
+        83.36,
+        85.15
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "hot",
+        "2"
+      ],
+      "text": "Ho ho! Hot, hot, hot!",
+      "voice": "nainai",
+      "key": "hotpot.hot.2",
+      "part": "hotpot › hot",
+      "when": "",
+      "ms": 3127,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        85.5,
+        88.63
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "yum",
+        "0"
+      ],
+      "text": "Yum yum!",
+      "voice": "baobao",
+      "key": "hotpot.yum.0",
+      "part": "hotpot › yum",
+      "when": "A friend eats something from the gentle side that they didn't ask for.",
+      "ms": 1130,
+      "flags": [],
+      "span": [
+        90.25,
+        91.38
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "yum",
+        "1"
+      ],
+      "text": "Mmm! So good!",
+      "voice": "hong",
+      "key": "hotpot.yum.1",
+      "part": "hotpot › yum",
+      "when": "",
+      "ms": 907,
+      "flags": [],
+      "span": [
+        91.73,
+        92.63
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "yum",
+        "2"
+      ],
+      "text": "How chir! Delicious!",
+      "voice": "nainai",
+      "key": "hotpot.yum.2",
+      "part": "hotpot › yum",
+      "when": "",
+      "ms": 2339,
+      "flags": [],
+      "span": [
+        92.98,
+        95.32
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "round2"
+      ],
+      "text": "More food! Who likes it spicy?",
+      "voice": "nainai",
+      "key": "hotpot.round2",
+      "part": "hotpot",
+      "when": "Nai Nai, when the second plates come round. Now a wish says which soup.",
+      "ms": 2634,
+      "flags": [],
+      "span": [
+        96.94,
+        99.58
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "wish2",
+        "0"
+      ],
+      "text": "A spicy meatball, please!",
+      "voice": "baobao",
+      "key": "hotpot.wish2.0",
+      "part": "hotpot › wish2",
+      "when": "",
+      "ms": 1820,
+      "flags": [],
+      "span": [
+        101.2,
+        103.02
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "wish2",
+        "1"
+      ],
+      "text": "Corn, please. Not spicy!",
+      "voice": "hong",
+      "key": "hotpot.wish2.1",
+      "part": "hotpot › wish2",
+      "when": "",
+      "ms": 2603,
+      "flags": [],
+      "span": [
+        103.37,
+        105.97
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "wish2",
+        "2"
+      ],
+      "text": "Spicy lotus root for me!",
+      "voice": "nainai",
+      "key": "hotpot.wish2.2",
+      "part": "hotpot › wish2",
+      "when": "",
+      "ms": 1978,
+      "flags": [],
+      "span": [
+        106.32,
+        108.3
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "shrimp"
+      ],
+      "text": "The shrimp turned pink!",
+      "voice": "sparkle",
+      "key": "hotpot.shrimp",
+      "part": "hotpot",
+      "when": "Sparkle, the first time a shrimp cooks.",
+      "ms": 1643,
+      "flags": [],
+      "span": [
+        109.92,
+        111.56
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "round3"
+      ],
+      "text": "Last plates! Two things each!",
+      "voice": "nainai",
+      "key": "hotpot.round3",
+      "part": "hotpot",
+      "when": "Nai Nai, when the last plates come round. Two things each.",
+      "ms": 3157,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        111.91,
+        115.07
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "wish3",
+        "0"
+      ],
+      "text": "A dumpling and a shrimp!",
+      "voice": "baobao",
+      "key": "hotpot.wish3.0",
+      "part": "hotpot › wish3",
+      "when": "",
+      "ms": 1726,
+      "flags": [],
+      "span": [
+        116.69,
+        118.41
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "wish3",
+        "1"
+      ],
+      "text": "Tofu and noodles, please!",
+      "voice": "hong",
+      "key": "hotpot.wish3.1",
+      "part": "hotpot › wish3",
+      "when": "",
+      "ms": 2367,
+      "flags": [],
+      "span": [
+        118.76,
+        121.13
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "wish3",
+        "2"
+      ],
+      "text": "A mushroom and lotus root!",
+      "voice": "nainai",
+      "key": "hotpot.wish3.2",
+      "part": "hotpot › wish3",
+      "when": "",
+      "ms": 2272,
+      "flags": [],
+      "span": [
+        121.48,
+        123.75
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "bigBubbles"
+      ],
+      "text": "Whoa! Big bubbles!",
+      "voice": "hong",
+      "key": "hotpot.bigBubbles",
+      "part": "hotpot",
+      "when": "Extras, only when she pokes things. The knob again: a big boil, and Nai Nai's glasses steam up.",
+      "ms": 1938,
+      "flags": [],
+      "span": [
+        125.37,
+        127.31
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "fog"
+      ],
+      "text": "Ho ho! I cannot see!",
+      "voice": "nainai",
+      "key": "hotpot.fog",
+      "part": "hotpot",
+      "when": "",
+      "ms": 3107,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        127.66,
+        130.77
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "tap",
+        "0"
+      ],
+      "text": "Hee hee!",
+      "voice": "baobao",
+      "key": "hotpot.tap.0",
+      "part": "hotpot › tap",
+      "when": "A friend, poked.",
+      "ms": 667,
+      "flags": [],
+      "span": [
+        132.39,
+        133.05
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "tap",
+        "1"
+      ],
+      "text": "Eep!",
+      "voice": "hong",
+      "key": "hotpot.tap.1",
+      "part": "hotpot › tap",
+      "when": "",
+      "ms": 416,
+      "flags": [],
+      "span": [
+        133.4,
+        133.82
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "tap",
+        "2"
+      ],
+      "text": "Ho ho ho!",
+      "voice": "nainai",
+      "key": "hotpot.tap.2",
+      "part": "hotpot › tap",
+      "when": "",
+      "ms": 1294,
+      "flags": [],
+      "span": [
+        134.17,
+        135.46
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "factPot"
+      ],
+      "text": "Everyone shares one pot in the middle!",
+      "voice": "sparkle",
+      "key": "hotpot.factPot",
+      "part": "hotpot",
+      "when": "Sparkle: the pot's rim, a lantern, the jug of plum juice, the dish of peppercorns, the window.",
+      "ms": 3314,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        137.08,
+        140.4
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "factLantern"
+      ],
+      "text": "Red lanterns bring good luck!",
+      "voice": "sparkle",
+      "key": "hotpot.factLantern",
+      "part": "hotpot",
+      "when": "",
+      "ms": 2675,
+      "flags": [],
+      "span": [
+        140.75,
+        143.42
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "factJuice"
+      ],
+      "text": "Sour plum juice cools a spicy mouth!",
+      "voice": "sparkle",
+      "key": "hotpot.factJuice",
+      "part": "hotpot",
+      "when": "",
+      "ms": 3638,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        143.77,
+        147.41
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "factPepper"
+      ],
+      "text": "Sichuan peppers make your lips tingle!",
+      "voice": "sparkle",
+      "key": "hotpot.factPepper",
+      "part": "hotpot",
+      "when": "",
+      "ms": 2822,
+      "flags": [],
+      "span": [
+        147.76,
+        150.58
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "factCity"
+      ],
+      "text": "Chong-ching is a city built on mountains!",
+      "voice": "sparkle",
+      "key": "hotpot.factCity",
+      "part": "hotpot",
+      "when": "",
+      "ms": 3855,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        150.93,
+        154.79
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "finale"
+      ],
+      "text": "Everybody eat together!",
+      "voice": "sparkle",
+      "key": "hotpot.finale",
+      "part": "hotpot",
+      "when": "The payoff. Sparkle, then everyone lifts a cup.",
+      "ms": 1538,
+      "flags": [],
+      "span": [
+        155.14,
+        156.68
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "ganbei",
+        "0"
+      ],
+      "text": "Gan bay!",
+      "voice": "nainai",
+      "key": "hotpot.ganbei.0",
+      "part": "hotpot › ganbei",
+      "when": "",
+      "ms": 1109,
+      "flags": [
+        "twice"
+      ],
+      "span": [
+        158.3,
+        159.4
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "ganbei",
+        "1"
+      ],
+      "text": "Gan bay!",
+      "voice": "baobao",
+      "key": "hotpot.ganbei.1",
+      "part": "hotpot › ganbei",
+      "when": "",
+      "ms": 1155,
+      "flags": [
+        "twice"
+      ],
+      "span": [
+        159.75,
+        160.91
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "ganbei",
+        "2"
+      ],
+      "text": "Gan bay!",
+      "voice": "hong",
+      "key": "hotpot.ganbei.2",
+      "part": "hotpot › ganbei",
+      "when": "",
+      "ms": 1160,
+      "flags": [
+        "twice"
+      ],
+      "span": [
+        161.26,
+        162.42
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "cheers"
+      ],
+      "text": "Gan bay means cheers!",
+      "voice": "sparkle",
+      "key": "hotpot.cheers",
+      "part": "hotpot",
+      "when": "",
+      "ms": 2483,
+      "flags": [],
+      "span": [
+        164.04,
+        166.52
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "end"
+      ],
+      "text": "Full tummies, happy family!",
+      "voice": "nainai",
+      "key": "hotpot.end",
+      "part": "hotpot",
+      "when": "Nai Nai, last of all.",
+      "ms": 2719,
+      "flags": [],
+      "span": [
+        166.87,
+        169.59
+      ]
+    }
+  ]
+}

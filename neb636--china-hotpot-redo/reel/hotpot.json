@@ -1,0 +1,47 @@
+{
+  "kind": "reel",
+  "name": "hotpot",
+  "title": "Hotpot",
+  "video": "hotpot.mp4",
+  "gif": "hotpot.gif",
+  "seconds": 98,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "hotpot-arrive",
+      "where": "hotpot-arrive",
+      "seconds": 18,
+      "fps": 28.5,
+      "status": "ok"
+    },
+    {
+      "name": "hotpot-soup",
+      "where": "hotpot-soup",
+      "seconds": 20,
+      "fps": 22.5,
+      "status": "ok"
+    },
+    {
+      "name": "hotpot-cook",
+      "where": "hotpot-cook",
+      "seconds": 26,
+      "fps": 21.7,
+      "status": "ok"
+    },
+    {
+      "name": "hotpot-silly",
+      "where": "hotpot-silly",
+      "seconds": 12,
+      "fps": 22.6,
+      "status": "ok"
+    },
+    {
+      "name": "hotpot-toast",
+      "where": "hotpot-toast",
+      "seconds": 14,
+      "fps": 21,
+      "status": "ok"
+    }
+  ]
+}

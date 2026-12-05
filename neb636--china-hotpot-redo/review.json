@@ -1,0 +1,146 @@
+{
+ "title": "Hotpot Night, rebuilt and drawn by hand",
+ "checkIn": "Hear",
+ "kaylee": "She rides the cable car over the river to Nai Nai's, lights the fire, makes a spicy soup and a gentle one, then cooks anything she likes for three hungry friends. Spicy food makes them puff fire.",
+ "questions": [
+  "The friends ask for the same things every visit (so every line has a real voice). Keep it, or change the wishes each time?",
+  "Nine foods: noodles, tofu, mushroom, bok choy, meatball, corn, lotus root, shrimp, dumpling. Add or drop one for your table?",
+  "Nai Nai is a live puppet now (bun, flower, gold glasses). Keep her look, or closer to her old picture?"
+ ],
+ "tableReads": [
+  [
+   "china",
+   "hotpot"
+  ]
+ ],
+ "reels": [
+  {
+   "name": "hotpot",
+   "moments": [
+    "hotpot-arrive",
+    "hotpot-soup",
+    "hotpot-cook",
+    "hotpot-silly",
+    "hotpot-toast"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "label": "Play it from the start",
+   "hash": "#/world/china/hotpot"
+  },
+  {
+   "label": "Straight to cooking",
+   "hash": "#/world/china/hotpot/r1"
+  },
+  {
+   "label": "Cooking, with the feel knobs",
+   "hash": "#/world/china/hotpot/r1?feel=1"
+  }
+ ],
+ "listens": [
+  {
+   "title": "The way there",
+   "audio": "sfx/hotpot-city.mp3",
+   "items": [
+    {
+     "text": "the city at night, on the hill",
+     "at": 0,
+     "end": 6
+    },
+    {
+     "text": "the cable car glides over the river",
+     "at": 6.7,
+     "end": 10.18
+    },
+    {
+     "text": "Nai Nai's door opens",
+     "at": 10.88,
+     "end": 12.16
+    }
+   ]
+  },
+  {
+   "title": "At the table",
+   "audio": "sfx/hotpot-table.mp3",
+   "items": [
+    {
+     "text": "the hotpot simmering",
+     "at": 0,
+     "end": 6
+    },
+    {
+     "text": "the fire lights",
+     "at": 6.7,
+     "end": 7.7
+    },
+    {
+     "text": "food drops into the soup",
+     "at": 8.4,
+     "end": 9
+    },
+    {
+     "text": "chilies or mushrooms go in the soup",
+     "at": 9.7,
+     "end": 10.58
+    },
+    {
+     "text": "cooked food floats up",
+     "at": 11.28,
+     "end": 12.08
+    },
+    {
+     "text": "chopsticks lift food out",
+     "at": 12.78,
+     "end": 13.46
+    },
+    {
+     "text": "a poke at the soup",
+     "at": 14.16,
+     "end": 14.76
+    },
+    {
+     "text": "a big rolling boil",
+     "at": 15.46,
+     "end": 17.66
+    },
+    {
+     "text": "a friend eats",
+     "at": 18.36,
+     "end": 19.36
+    },
+    {
+     "text": "too spicy: a puff of fire",
+     "at": 20.06,
+     "end": 21.06
+    },
+    {
+     "text": "plum juice pours",
+     "at": 21.76,
+     "end": 22.96
+    },
+    {
+     "text": "the cups clink",
+     "at": 23.66,
+     "end": 24.54
+    },
+    {
+     "text": "a lantern, poked",
+     "at": 25.24,
+     "end": 26.04
+    },
+    {
+     "text": "the turning tray brings new plates",
+     "at": 26.74,
+     "end": 28.5
+    },
+    {
+     "text": "a chili hops over to the red side",
+     "at": 29.2,
+     "end": 29.68
+    }
+   ]
+  }
+ ]
+}
