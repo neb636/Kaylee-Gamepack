@@ -12,14 +12,14 @@
       "name": "bangkok-map-alive",
       "where": "bangkok-map-alive",
       "seconds": 6,
-      "fps": 39.3,
+      "fps": 48.5,
       "status": "ok"
     },
     {
       "name": "bangkok-map-spin",
       "where": "bangkok-map-spin",
       "seconds": 5,
-      "fps": 37.5,
+      "fps": 55.7,
       "status": "ok"
     }
   ]
