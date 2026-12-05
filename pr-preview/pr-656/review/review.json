@@ -1,17 +1,20 @@
 {
   "title": "Hotpot Night: five fixes",
   "checkIn": "fix",
-  "kaylee": "The stamp screen and the red panda video are quiet now, Hong is a fluffier red panda in a scarf, and the phone shows a round table and a city that fills the screen.",
-  "questions": [
-    "Hong's sticker is still the old picture (no scarf). Swap it for the new Hong standing tall?",
-    "Keep the mustard scarf on Hong?"
-  ],
+  "kaylee": "The stamp screen and the red panda video are quiet now, Hong is a fluffier red panda (and his sticker is him now, standing tall), and the phone shows a round table and a city that fills the screen.",
+  "questions": [],
   "pictures": [
     {
       "title": "Hong",
       "before": "pics/hong-before.png",
       "after": "pics/hong-after.png",
-      "caption": "Fluffy cheek ruffs, rusty ears, his own-fur tummy, a dark-tipped tail and a mustard scarf, like your reference; his eyes stay as they were"
+      "caption": "Fluffy cheek ruffs, rusty ears, his own-fur tummy and a dark-tipped tail, like your reference. His eyes are as they were, and no scarf"
+    },
+    {
+      "title": "Hong's sticker",
+      "before": "pics/sticker-before.png",
+      "after": "pics/sticker-after.png",
+      "caption": "A still of the new Hong standing tall, like the sticker's fact says"
     },
     {
       "title": "The city on a phone",
