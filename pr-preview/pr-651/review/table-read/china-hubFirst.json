@@ -5,7 +5,7 @@
   "title": "China › Hub First",
   "intro": "",
   "page": "china-hubFirst.html",
-  "audio": null,
+  "audio": "china-hubFirst.mp3",
   "lines": 2,
   "seconds": 4,
   "missing": 0,
@@ -43,7 +43,11 @@
       "flags": [
         "changed"
       ],
-      "was": "Tap the glowing lantern!"
+      "was": "Tap the glowing lantern!",
+      "span": [
+        0,
+        1.8
+      ]
     },
     {
       "path": [
@@ -59,7 +63,11 @@
       "flags": [
         "changed"
       ],
-      "was": "Click the glowing lantern!"
+      "was": "Click the glowing lantern!",
+      "span": [
+        2.15,
+        4.2
+      ]
     }
   ]
 }
