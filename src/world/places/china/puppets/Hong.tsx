@@ -1,5 +1,5 @@
 // Hong, a shy red panda from Sichuan (reference: art/source/world/china/hong.png; redrawn 2026-12 toward a fluffier
-// reference: cheek ruffs, amber eyes, a tummy in his own fur, a dark-tipped tail and a mustard scarf): a layered SVG puppet.
+// reference: cheek ruffs, a tummy in his own fur, a dark-tipped tail and a mustard scarf): a layered SVG puppet.
 // Same rig as Bao Bao: ears and a ringed tail on springs (they lag and flop), breathing, blinks, eyes that follow her
 // finger, a mouth that opens with his voice, paws that wave and cheer. His special move is `standUp`: real red pandas
 // rise on their back legs to look big when surprised, so he crouches, stretches tall with paws up, holds it, and sits.
@@ -23,7 +23,6 @@ const RING = '#FAD3AA'
 const TIP = '#A9452A'
 const SCARF = '#F2B43C'
 const SCARF_DARK = '#D98F22'
-const AMBER = '#C27024'
 const DARK = '#5B2F24'
 const CREAM = '#FFF1DC'
 const PAD = '#F4A0A8'
@@ -189,7 +188,7 @@ export const Hong = forwardRef<PuppetHandle, { height?: string; style?: CSSPrope
         [p.eyeL, p.openL, p.happyL, p.irisL, 148],
         [p.eyeR, p.openR, p.happyR, p.irisR, 252],
       ] as const) {
-        setT(eye, `translate(${x} 198) scale(${eyeS * 1.14} ${(happy ? 1 : Math.max(0.06, f.blink * eyeS)) * 1.14})`)
+        setT(eye, `translate(${x} 196) scale(${eyeS} ${happy ? 1 : Math.max(0.06, f.blink * eyeS)})`)
         show(openG, !happy)
         show(arc, happy)
         setT(iris, `translate(${f.look.x * 4} ${f.look.y * 4})`)
@@ -311,15 +310,12 @@ export const Hong = forwardRef<PuppetHandle, { height?: string; style?: CSSPrope
                 <g key={s} ref={part(s === 'L' ? 'eyeL' : 'eyeR')}>
                   <g ref={part(s === 'L' ? 'openL' : 'openR')}>
                     <g ref={part(s === 'L' ? 'irisL' : 'irisR')}>
-                      <ellipse fill="#2E150B" rx="20" ry="24" />
-                      <ellipse fill={AMBER} cy="2" rx="16" ry="19.5" />
-                      <ellipse fill="#E7A24A" cx={2 * k} cy="9" rx="10" ry="9" />
-                      <ellipse fill="#2E150B" cy="1" rx="9.5" ry="12" />
-                      <circle fill="#fff" cx={-6 * k + 1} cy="-9" r="7" />
-                      <circle fill="#fff" cx={7 * k} cy="10" r="3" />
+                      <ellipse fill="#2E150B" rx="16" ry="21" />
+                      <circle fill="#fff" cx={-5 * k + 1} cy="-8" r="6" />
+                      <circle fill="#fff" cx={5 * k} cy="8" r="2.6" />
                     </g>
                   </g>
-                  <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(5, '#2E150B')} d="M-19 5 Q0 -16 19 5" />
+                  <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(5, '#2E150B')} d="M-16 5 Q0 -14 16 5" />
                 </g>
               )
             })}
