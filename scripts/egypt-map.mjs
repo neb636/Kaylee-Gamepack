@@ -9,8 +9,8 @@
 // ones, from Natural Earth 1:50m (scripts/lib/map-draw.mjs). Never traced from a generated picture. Everything else is
 // drawn here by hand in the shelf's look (src/world/shelf/STYLE.md): flat tones, no outlines, light from the top
 // left. What she sees is what Egypt is: a green ribbon of farms along one river through a sea of sand, the pyramids
-// and the Sphinx at Giza, oases in the Western Desert, rocky hills along the Red Sea and coral in it.
-// No temples (AGENTS.md, rule 8): Luxor gets a tomb door in the cliffs, not Karnak; Abu Simbel is left out.
+// at Giza, oases in the Western Desert, rocky hills along the Red Sea and coral in it.
+// No temples (AGENTS.md, rule 8): Karnak and Abu Simbel are left out.
 // Change the drawing here and run it again; don't edit the SVG.
 import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -21,13 +21,14 @@ const outAt = process.argv.indexOf('--out')
 const OUT = outAt > 0 ? process.argv[outAt + 1] : path.join(root, 'src/world/places/egypt/assets/scene-egypt-map.svg')
 const LAND = path.join(root, 'src/world/places/egypt/mapLand.ts')
 
-// ---- The map's box: 1150 x 1000, Egypt filling it: a strip of the Mediterranean above, the Red Sea's near shore on the right. ----
+// ---- The map's box: 1150 x 1000, Egypt filling it: a strip of the Mediterranean above, the Red Sea's near shore on the
+// right, and Egypt's southern border running off the bottom. ----
 const W = 1150
 const H = 1000
 /** Map units per degree of latitude; longitudes shrink by the cosine of Egypt's middle latitude. */
-const K = 90
+const K = 93
 const SQUEEZE = Math.cos((27 * Math.PI) / 180)
-const ORIGIN = { lon: 24.7, lat: 31.65, x: 96, y: 100 }
+const ORIGIN = { lon: 24.7, lat: 31.65, x: 96, y: 124 }
 /** [longitude, latitude] to the map. */
 const at = ([lon, lat]) => [ORIGIN.x + (lon - ORIGIN.lon) * SQUEEZE * K, ORIGIN.y + (ORIGIN.lat - lat) * K]
 const off = ([x, y], dx, dy) => [x + dx, y + dy]
@@ -96,9 +97,6 @@ const GIZA = at([31.13, 29.98])
 const CAIRO = at([31.24, 30.04])
 /** The pyramids stand out on the plateau west of the river, bigger than life and a little apart from the city. */
 const PYRAMIDS = off(GIZA, -146, 28)
-const SPHINX = off(PYRAMIDS, -82, 76)
-/** The west bank at Luxor: the Valley of the Kings, where the boy king's tomb and his gold mask were found. */
-const TOMB = off(at([32.6, 25.74]), -84, -2)
 const ASWAN = at([32.9, 24.09])
 /** Halfway down the river, where papyrus grows on the bank. */
 const PAPYRUS = at([30.8, 27.78])
@@ -207,15 +205,10 @@ for (const [lon, lat, w] of [[32.25, 29.1, 52], [32.6, 28.25, 62], [33.05, 27.35
 hills.sort((a, b) => a.p[1] - b.p[1])
 
 // Palms on both banks of the river and round the delta, clear of the pins and of what stands by the water.
-/** The feluccas on the river. */
-const FELUCCAS = [off(at([31.0, 28.75]), -3, 4), off(at([32.72, 25.05]), 0, 6)]
 const KEEP_CLEAR = [
   [PYRAMIDS, 120],
-  [SPHINX, 70],
   [off(CAIRO, 62, 0), 62],
-  [TOMB, 58],
   [PAPYRUS, 62],
-  ...FELUCCAS.map((p) => [p, 26]),
 ]
 const roomy = (p, extra = 0) => KEEP_CLEAR.every(([q, r]) => dist(p, q) > r + extra)
 const palms = []
@@ -377,38 +370,14 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">
     <path d="M-9 -30a4 4 0 0 1 8 0Z" fill="#fff6e6"/>
     <path d="M-28 -18h12l2 6h-16Z" fill="#ff4f9a"/><path d="M-24 -18h4l1 6h-5.500Z" fill="#fff"/>
   </g>
-  <!-- Giza: the three pyramids, the far one first, and the Sphinx lying in front of them, looking east -->
+  <!-- Giza: the three pyramids, the far one first -->
   ${use('pyramid', off(PYRAMIDS, 52, -26), 0.74)}
   ${use('pyramid', off(PYRAMIDS, -44, -6), 1.08)}
   ${use('pyramid', off(PYRAMIDS, 24, 22), 1.3)}
-  <g transform="translate(${P(SPHINX)}) scale(1.5)">
-    <ellipse cx="3" cy="2" rx="40" ry="5" fill="${C.shadow}" opacity="0.14"/>
-    <path d="M-34 0Q-37 -22 -17 -24H8V0Z" fill="${C.stone[0]}"/>
-    <path d="M-34 0Q-37 -22 -17 -24H-6Q-24 -19 -24 0Z" fill="${C.stone[2]}"/>
-    <path d="M-34 -6Q-42 -8 -40 -16" fill="none" stroke="${C.stone[1]}" stroke-width="3.500" stroke-linecap="round"/>
-    <path d="M4 -9H31Q36 -9 36 -4.500Q36 0 31 0H4Z" fill="${C.stone[0]}"/><path d="M4 -3.500H33Q36 -2 31 0H4Z" fill="${C.stone[1]}"/>
-    <path d="M0 -13L3 -38Q5 -48 15 -48Q25 -48 27 -38L30 -13Q15 -8 0 -13Z" fill="${C.gold[0]}"/>
-    <path d="M4.500 -34L2 -17L7.500 -15L9 -30ZM25.500 -34L28 -17L22.500 -15L21 -30Z" fill="${C.water[0]}"/>
-    <path d="M8 -39Q8 -44 15 -44Q22 -44 22 -38V-28Q22 -20 15 -20Q8 -20 8 -28Z" fill="${C.stone[2]}"/>
-    <path d="M7 -41Q9 -47 15 -47Q21 -47 23 -41Q15 -44 7 -41Z" fill="${C.water[0]}"/>
-    <ellipse cx="12" cy="-32" rx="1.300" ry="1.900" fill="${C.ink}"/><ellipse cx="18.500" cy="-32" rx="1.300" ry="1.900" fill="${C.ink}"/>
-    <ellipse cx="9.500" cy="-28" rx="2" ry="1.300" fill="#ff8fb8" opacity="0.6"/><ellipse cx="20.500" cy="-28" rx="2" ry="1.300" fill="#ff8fb8" opacity="0.6"/>
-    <path d="M12.500 -26Q15.200 -23.800 18 -26" fill="none" stroke="${C.ink}" stroke-width="1.200" stroke-linecap="round"/>
-  </g>
-  <!-- Luxor's west bank: a cliff with a king's tomb in it, torches by the door -->
-  <g transform="translate(${P(TOMB)})">
-    <ellipse cx="3" cy="2" rx="50" ry="6" fill="${C.shadow}" opacity="0.13"/>
-    <path d="M-46 0Q-46 -30 -30 -36Q-22 -50 -6 -46Q4 -58 20 -48Q40 -46 44 -24Q48 -10 46 0Z" fill="${C.hill[0]}"/>
-    <path d="M20 -48Q40 -46 44 -24Q48 -10 46 0H22Q30 -24 20 -48Z" fill="${C.hill[1]}"/>
-    <path d="M-30 -36Q-22 -50 -6 -46Q-20 -40 -24 -26Q-36 -22 -38 -10Q-44 -26 -30 -36Z" fill="${C.hill[2]}"/>
-    <path d="M-14 0L-11 -27H11L14 0Z" fill="${C.gold[2]}"/><path d="M-9 0L-7 -22H7L9 0Z" fill="${C.shadow}"/><path d="M-13 -27H13V-31H-13Z" fill="${C.gold[0]}"/>
-    <path d="M-21 0V-12M21 0V-12" stroke="${C.trunk}" stroke-width="3" stroke-linecap="round"/>
-    <path d="M-21 -11Q-26 -17 -21 -24Q-17 -17 -21 -11ZM21 -11Q16 -17 21 -24Q25 -17 21 -11Z" fill="#ff9c57"/><circle cx="-21" cy="-15" r="2" fill="${C.gold[2]}"/><circle cx="21" cy="-15" r="2" fill="${C.gold[2]}"/>
-  </g>
   <!-- papyrus on the bank -->
   ${use('papyrus', off(PAPYRUS, 34, 6), 1.05)}${use('papyrus', off(PAPYRUS, -36, 16), 0.9, true)}
-  <!-- feluccas on the Nile and on the lake -->
-  ${use('felucca', FELUCCAS[0], 0.95)}${use('felucca', FELUCCAS[1], 0.95, true)}${use('felucca', off(at([31.9, 22.55]), 2, 2), 0.8)}
+  <!-- a felucca on the lake -->
+  ${use('felucca', off(at([31.9, 22.55]), 2, 2), 0.8)}
   <!-- the seas: little waves -->
   <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.85">
     ${[[60, 44], [230, 70], [385, 34], [560, 52], [760, 40], [900, 70], [1040, 40], [1100, 150], [985, 500], [1060, 610], [1100, 730], [1110, 880], [800, 360]].filter((p) => !onLand(p) && toLine(p, EGYPT, true) > 34 && NEIGHBOURS.every((r) => toLine(p, r, true) > 30)).map((p, i) => wave(p, 0.8 + (i % 3) * 0.15)).join('\n    ')}

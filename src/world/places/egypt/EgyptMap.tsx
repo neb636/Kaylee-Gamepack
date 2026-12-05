@@ -1,8 +1,8 @@
 // Miu's map of Egypt, drawn by hand (assets/scene-egypt-map.svg and its .webp copy, from scripts/egypt-map.mjs): the
-// real outline, the Nile's green ribbon through the sand, the pyramids and the Sphinx at Giza, two oases, the Red Sea
+// real outline, the Nile's green ribbon through the sand, the pyramids at Giza, two oases, the Red Sea
 // Hills and the coral off the coast. A cartographic view, used only on the hub. Tapping a part says what it is like
 // there, and something small happens: the sun glints on the tallest pyramid, a fish jumps in the Nile, a fennec fox
-// pops out of the sand, a wave rolls up the Red Sea. Two clouds drift over the sea.
+// pops out of the sand, a wave rolls up the Red Sea. A cloud drifts over the sea.
 import { motion } from 'motion/react'
 import { useState, type CSSProperties, type MouseEvent } from 'react'
 import { say, sounds } from '../../../sdk'
@@ -64,7 +64,6 @@ export function EgyptMap() {
       {/* The picture on a layer of its own, so the pins bobbing over it never make it draw again. */}
       <img src={art.map} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', willChange: 'transform', pointerEvents: 'none' }} />
       <Cloud drift={5} secs={40} style={{ left: '22%', top: '1%', width: '12%' }} />
-      <Cloud drift={-4} secs={48} style={{ left: '88%', top: '58%', width: '10%' }} />
       {/* A little surprise for each part, in the map's own units. */}
       <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
         {seen.pyramids > 0 && (
