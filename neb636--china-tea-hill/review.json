@@ -1,124 +1,349 @@
 {
- "title": "China: The Tea Hill",
- "checkIn": "Hear",
- "kaylee": "Bao Bao wants to make real birthday tea for Nai Nai (last year's was grass in a rain boot). Po Po the pangolin shows her the old way: she pulls the bright tips off the bushes and fills the basket.",
- "questions": [
-  "Po Po's voice: keep it, or try another?",
-  "Last year's tea \"tasted like socks\": funny, or too silly?",
-  "Should Nai Nai nearly catch them before the party (the hiding part), or cut it?"
- ],
- "tableReads": [
-  [
-   "china",
-   "tea"
-  ]
- ],
- "reels": [
-  {
-   "name": "tea-hill",
-   "moments": [
-    "tea-film",
-    "tea-pick",
-    "tea-climb",
-    "tea-mist"
-   ]
-  }
- ],
- "links": [
-  {
-   "label": "Play it from the film",
-   "hash": "#/world/china/tea"
-  },
-  {
-   "label": "Picking, with the feel knobs",
-   "hash": "#/world/china/tea/pick?feel=1"
-  },
-  {
-   "label": "Po Po in the puppet lab",
-   "hash": "#/world/puppets/popo"
-  }
- ],
- "listens": [
-  {
-   "title": "The tea hill",
-   "audio": "sfx/tea.mp3",
-   "items": [
+  "title": "China: The Tea Hill",
+  "checkIn": "Play it",
+  "kaylee": "Bao Bao wants to make real birthday tea for Nai Nai (last year's was grass in a rain boot). She picks the tips, tosses them on a tray, swirls them in the wok, hides it all when Nai Nai comes up the hill early, then pours for everyone at the tea party.",
+  "questions": [
+    "The wok is hands only, as Dragon Well tea is really made (\"No spoon, just hands!\", \"Hot hot hot!\"). Keep it, give Po Po cloth mitts, or change it to a paddle?",
+    "It runs about four minutes after the film. After you play it: which part should go or shrink (picking, the toss, the wok, hiding, none)?",
+    "Want a real tea-picking video offered after the stamp, like the other places have?"
+  ],
+  "reels": [
     {
-     "text": "a spring morning on the tea hill",
-     "at": 0,
-     "end": 6
+      "name": "tea-hill",
+      "moments": [
+        "tea-film",
+        "tea-pick",
+        "tea-climb",
+        "tea-mist"
+      ]
     },
     {
-     "text": "a tip is tugged",
-     "at": 6.7,
-     "end": 7.18
+      "name": "tea-farmyard",
+      "moments": [
+        "tea-toss",
+        "tea-roast",
+        "tea-hide"
+      ]
     },
     {
-     "text": "a tip snaps off",
-     "at": 7.88,
-     "end": 8.36
-    },
-    {
-     "text": "a tip lands in the basket",
-     "at": 9.06,
-     "end": 9.66
-    },
-    {
-     "text": "a tip flutters to the ground",
-     "at": 10.36,
-     "end": 11.24
-    },
-    {
-     "text": "a bush is shaken",
-     "at": 11.94,
-     "end": 12.82
-    },
-    {
-     "text": "a new tip grows",
-     "at": 13.52,
-     "end": 14
-    },
-    {
-     "text": "Po Po rolls in a ball",
-     "at": 14.7,
-     "end": 16.46
-    },
-    {
-     "text": "Bao Bao eats a leaf",
-     "at": 17.16,
-     "end": 18.04
-    },
-    {
-     "text": "mist is wiped away",
-     "at": 18.74,
-     "end": 19.34
-    },
-    {
-     "text": "the basket goes on her back",
-     "at": 20.04,
-     "end": 20.92
-    },
-    {
-     "text": "the basket is full",
-     "at": 21.62,
-     "end": 22.98
-    },
-    {
-     "text": "the film: a page turns",
-     "at": 23.68,
-     "end": 24.48
-    },
-    {
-     "text": "the film: a brave sip",
-     "at": 25.18,
-     "end": 26.46
-    },
-    {
-     "text": "the film: Po Po pops up",
-     "at": 27.16,
-     "end": 27.84
+      "name": "tea-party",
+      "moments": [
+        "tea-pour",
+        "tea-party"
+      ]
     }
-   ]
-  }
- ]
+  ],
+  "links": [
+    {
+      "label": "Play it all, from the film",
+      "hash": "#/world/china/tea"
+    },
+    {
+      "label": "Pick",
+      "hash": "#/world/china/tea/pick"
+    },
+    {
+      "label": "Toss",
+      "hash": "#/world/china/tea/toss"
+    },
+    {
+      "label": "Wok",
+      "hash": "#/world/china/tea/roast"
+    },
+    {
+      "label": "Hide",
+      "hash": "#/world/china/tea/hide"
+    },
+    {
+      "label": "Pour",
+      "hash": "#/world/china/tea/pour"
+    },
+    {
+      "label": "Tea party",
+      "hash": "#/world/china/tea/party"
+    },
+    {
+      "label": "Picking, with the feel knobs",
+      "hash": "#/world/china/tea/pick?feel=1"
+    },
+    {
+      "label": "Pouring, with the feel knobs",
+      "hash": "#/world/china/tea/pour?feel=1"
+    }
+  ],
+  "listens": [
+    {
+      "title": "The tea hill",
+      "audio": "sfx/tea.mp3",
+      "items": [
+        {
+          "text": "a spring morning on the tea hill",
+          "at": 0,
+          "end": 6
+        },
+        {
+          "text": "a tip is tugged",
+          "at": 6.7,
+          "end": 7.18
+        },
+        {
+          "text": "a tip snaps off",
+          "at": 7.88,
+          "end": 8.36
+        },
+        {
+          "text": "a tip lands in the basket",
+          "at": 9.06,
+          "end": 9.66
+        },
+        {
+          "text": "a tip flutters to the ground",
+          "at": 10.36,
+          "end": 11.24
+        },
+        {
+          "text": "a bush is shaken",
+          "at": 11.94,
+          "end": 12.82
+        },
+        {
+          "text": "a new tip grows",
+          "at": 13.52,
+          "end": 14
+        },
+        {
+          "text": "Po Po rolls in a ball",
+          "at": 14.7,
+          "end": 16.46
+        },
+        {
+          "text": "Bao Bao eats a leaf",
+          "at": 17.16,
+          "end": 18.04
+        },
+        {
+          "text": "mist is wiped away",
+          "at": 18.74,
+          "end": 19.34
+        },
+        {
+          "text": "the basket goes on her back",
+          "at": 20.04,
+          "end": 20.92
+        },
+        {
+          "text": "the basket is full",
+          "at": 21.62,
+          "end": 22.98
+        },
+        {
+          "text": "the film: a page turns",
+          "at": 23.68,
+          "end": 24.48
+        },
+        {
+          "text": "the film: a brave sip",
+          "at": 25.18,
+          "end": 26.46
+        },
+        {
+          "text": "the film: Po Po pops up",
+          "at": 27.16,
+          "end": 27.84
+        }
+      ]
+    },
+    {
+      "title": "The farmyard",
+      "audio": "sfx/tea-yard.mp3",
+      "items": [
+        {
+          "text": "the farmyard all round her",
+          "at": 0,
+          "end": 4
+        },
+        {
+          "text": "the basket is tipped onto the tray",
+          "at": 4.7,
+          "end": 5.83
+        },
+        {
+          "text": "the tray is flicked up",
+          "at": 6.53,
+          "end": 7.13
+        },
+        {
+          "text": "the leaves land on the tray",
+          "at": 7.83,
+          "end": 8.63
+        },
+        {
+          "text": "the sneeze blows the leaves up",
+          "at": 9.33,
+          "end": 10.41
+        },
+        {
+          "text": "a leaf is caught on the tray",
+          "at": 11.11,
+          "end": 11.59
+        },
+        {
+          "text": "a leaf hops back",
+          "at": 12.29,
+          "end": 12.77
+        },
+        {
+          "text": "the hen",
+          "at": 13.47,
+          "end": 14.35
+        },
+        {
+          "text": "the cat on the wall",
+          "at": 15.05,
+          "end": 15.73
+        },
+        {
+          "text": "the fire under the wok",
+          "at": 16.43,
+          "end": 20.43
+        },
+        {
+          "text": "leaves swirled in the hot wok",
+          "at": 21.13,
+          "end": 25.13
+        },
+        {
+          "text": "a leaf jumps out and back",
+          "at": 25.83,
+          "end": 26.31
+        },
+        {
+          "text": "the leaves are pressed flat",
+          "at": 27.01,
+          "end": 28.37
+        },
+        {
+          "text": "Po Po's hot paw",
+          "at": 29.07,
+          "end": 29.87
+        },
+        {
+          "text": "a cloth drops over the basket",
+          "at": 30.57,
+          "end": 31.25
+        },
+        {
+          "text": "Po Po curls up on the wok",
+          "at": 31.95,
+          "end": 32.83
+        },
+        {
+          "text": "Bao Bao dives into the bush",
+          "at": 33.53,
+          "end": 34.41
+        },
+        {
+          "text": "Nai Nai's footsteps",
+          "at": 35.11,
+          "end": 38.11
+        },
+        {
+          "text": "something hidden wobbles",
+          "at": 38.81,
+          "end": 39.61
+        },
+        {
+          "text": "Nai Nai sits down",
+          "at": 40.31,
+          "end": 41.19
+        }
+      ]
+    },
+    {
+      "title": "The tea party",
+      "audio": "sfx/tea-party.mp3",
+      "items": [
+        {
+          "text": "late morning in the yard",
+          "at": 0,
+          "end": 6
+        },
+        {
+          "text": "tea pouring",
+          "at": 6.7,
+          "end": 10.7
+        },
+        {
+          "text": "the pot is lifted",
+          "at": 11.4,
+          "end": 11.88
+        },
+        {
+          "text": "the pot is set down",
+          "at": 12.58,
+          "end": 13.06
+        },
+        {
+          "text": "a cup runs over",
+          "at": 13.76,
+          "end": 14.64
+        },
+        {
+          "text": "the glass is tapped",
+          "at": 15.34,
+          "end": 16.14
+        },
+        {
+          "text": "a leaf twirls",
+          "at": 16.84,
+          "end": 17.52
+        },
+        {
+          "text": "a friend drinks",
+          "at": 18.22,
+          "end": 19.1
+        },
+        {
+          "text": "Hou Hou slurps the spill",
+          "at": 19.8,
+          "end": 20.88
+        },
+        {
+          "text": "two fingers on the table",
+          "at": 21.58,
+          "end": 22.06
+        },
+        {
+          "text": "everyone cheers",
+          "at": 22.76,
+          "end": 24.96
+        },
+        {
+          "text": "a pop-up surprise",
+          "at": 25.66,
+          "end": 26.26
+        },
+        {
+          "text": "Po Po rolls round the table",
+          "at": 26.96,
+          "end": 28.72
+        },
+        {
+          "text": "the plum branch is shaken",
+          "at": 29.42,
+          "end": 30.52
+        },
+        {
+          "text": "the little bird",
+          "at": 31.22,
+          "end": 31.82
+        },
+        {
+          "text": "a paper lantern swings",
+          "at": 32.52,
+          "end": 33.4
+        }
+      ]
+    }
+  ]
 }

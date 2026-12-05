@@ -12,28 +12,28 @@
       "name": "tea-film",
       "where": "tea-film",
       "seconds": 40,
-      "fps": 14.8,
+      "fps": 12.9,
       "status": "ok"
     },
     {
       "name": "tea-pick",
       "where": "tea-pick",
       "seconds": 34,
-      "fps": 15.4,
+      "fps": 13,
       "status": "ok"
     },
     {
       "name": "tea-climb",
       "where": "tea-climb",
       "seconds": 22,
-      "fps": 14.4,
+      "fps": 12.6,
       "status": "ok"
     },
     {
       "name": "tea-mist",
       "where": "tea-mist",
       "seconds": 30,
-      "fps": 14.4,
+      "fps": 8.6,
       "status": "ok"
     }
   ]
