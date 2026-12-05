@@ -12,35 +12,35 @@
       "name": "hotpot-arrive",
       "where": "hotpot-arrive",
       "seconds": 18,
-      "fps": 28.5,
+      "fps": 41.1,
       "status": "ok"
     },
     {
       "name": "hotpot-soup",
       "where": "hotpot-soup",
       "seconds": 20,
-      "fps": 22.5,
+      "fps": 27.4,
       "status": "ok"
     },
     {
       "name": "hotpot-cook",
       "where": "hotpot-cook",
       "seconds": 26,
-      "fps": 21.7,
+      "fps": 21.4,
       "status": "ok"
     },
     {
       "name": "hotpot-silly",
       "where": "hotpot-silly",
       "seconds": 12,
-      "fps": 22.6,
+      "fps": 21.1,
       "status": "ok"
     },
     {
       "name": "hotpot-toast",
       "where": "hotpot-toast",
       "seconds": 14,
-      "fps": 21,
+      "fps": 21.5,
       "status": "ok"
     }
   ]
