@@ -1,11 +1,14 @@
 {
   "title": "China's map: calmer scenery",
   "checkIn": "fix",
-  "kaylee": "The China map is easier to read: fewer little trees, pines and mountains, so the pictures she taps stand out.",
-  "questions": [],
+  "kaylee": "The China map is easier to read: fewer trees and mountains, so the pictures she taps stand out.",
+  "questions": ["Which north-east tree: frosted round (on now), birch or cloud?"],
   "links": [{ "label": "Open China's map", "hash": "#/world/china" }],
   "pictures": [
     { "title": "China's map", "before": "pics/china-map-before.jpg", "after": "pics/china-map-after.jpg",
-      "caption": "Tibet: 7 mountains down to 4, Everest still the biggest. Trees and pines: 46 down to 25, fewer bamboo clumps, karst hills and rice terraces" }
+      "caption": "No desert mountain; Everest moved up into Tibet's open middle; about half the trees; the pointed pines are gone" },
+    { "title": "1. Frosted round tree (on the map now)", "after": "pics/north-frost.jpg" },
+    { "title": "2. Birch", "after": "pics/north-birch.jpg" },
+    { "title": "3. Cloud tree", "after": "pics/north-cloud.jpg" }
   ]
 }

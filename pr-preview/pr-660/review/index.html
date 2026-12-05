@@ -37,18 +37,24 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
 <h1>China's map: calmer scenery</h1>
-<p class="kaylee">The China map is easier to read: fewer little trees, pines and mountains, so the pictures she taps stand out.</p>
+<p class="kaylee">The China map is easier to read: fewer trees and mountains, so the pictures she taps stand out.</p>
 
 
 <h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/china-map-before.jpg" alt="Before: China's map" loading="lazy"><span>Before</span></div><div><img src="pics/china-map-after.jpg" alt="After: China's map" loading="lazy"><span>After</span></div>
-<figcaption><b>China's map</b>: Tibet: 7 mountains down to 4, Everest still the biggest. Trees and pines: 46 down to 25, fewer bamboo clumps, karst hills and rice terraces</figcaption></figure></div>
+<figcaption><b>China's map</b>: No desert mountain; Everest moved up into Tibet's open middle; about half the trees; the pointed pines are gone</figcaption></figure>
+<figure class="solo"><img src="pics/north-frost.jpg" alt="1. Frosted round tree (on the map now)" loading="lazy">
+<figcaption><b>1. Frosted round tree (on the map now)</b></figcaption></figure>
+<figure class="solo"><img src="pics/north-birch.jpg" alt="2. Birch" loading="lazy">
+<figcaption><b>2. Birch</b></figcaption></figure>
+<figure class="solo"><img src="pics/north-cloud.jpg" alt="3. Cloud tree" loading="lazy">
+<figcaption><b>3. Cloud tree</b></figcaption></figure></div>
 
 
-
+<h2>Your call</h2><ol><li><p>Which north-east tree: frosted round (on now), birch or cloud?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/660">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/china">Open China's map</a></p>
 </main>
 <script>
-const qs=[],titles=[]
+const qs=["Which north-east tree: frosted round (on now), birch or cloud?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
