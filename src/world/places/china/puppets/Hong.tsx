@@ -1,5 +1,5 @@
 // Hong, a shy red panda from Sichuan (reference: art/source/world/china/hong.png; redrawn 2026-12 toward a fluffier
-// reference: cheek ruffs, a tummy in his own fur, a dark-tipped tail and a mustard scarf): a layered SVG puppet.
+// reference: cheek ruffs, a tummy in his own fur, a dark-tipped tail): a layered SVG puppet.
 // Same rig as Bao Bao: ears and a ringed tail on springs (they lag and flop), breathing, blinks, eyes that follow her
 // finger, a mouth that opens with his voice, paws that wave and cheer. His special move is `standUp`: real red pandas
 // rise on their back legs to look big when surprised, so he crouches, stretches tall with paws up, holds it, and sits.
@@ -21,8 +21,6 @@ const RUST = '#C9572E'
 const TUMMY = '#F39A63'
 const RING = '#FAD3AA'
 const TIP = '#A9452A'
-const SCARF = '#F2B43C'
-const SCARF_DARK = '#D98F22'
 const DARK = '#5B2F24'
 const CREAM = '#FFF1DC'
 const PAD = '#F4A0A8'
@@ -260,19 +258,6 @@ export const Hong = forwardRef<PuppetHandle, { height?: string; style?: CSSPrope
       </g>
     </>
   )
-  // His mustard scarf: a knitted band round the neck, one end hanging down his chest with a fringe.
-  const scarf = (pass: boolean) => (
-    <g>
-      <path fill={SCARF} d="M182 304 C176 330 170 360 160 392 C176 398 192 400 206 396 C206 366 210 336 214 306Z" />
-      <path fill={SCARF} d="M126 262 C160 282 240 282 274 262 L284 286 C292 296 292 312 284 320 C250 336 150 336 116 320 C108 312 108 296 116 286Z" />
-      {!pass && (
-        <>
-          <path fill="none" stroke={SCARF_DARK} strokeWidth="4" strokeLinecap="round" d="M140 300 L136 326 M164 306 L162 332 M190 308 L190 334 M216 308 L218 334 M242 306 L244 332 M266 300 L270 324 M184 340 L174 384 M200 342 L194 392" />
-          <path fill="none" stroke={SCARF} strokeWidth="6" strokeLinecap="round" d="M166 398 L162 412 M180 400 L178 416 M194 400 L194 414" />
-        </>
-      )}
-    </g>
-  )
   const ear = (s: 'L' | 'R', pass: boolean) => (
     <g ref={r(s === 'L' ? 'earL' : 'earR', pass)}>
       <path fill={RED} d={EAR} />
@@ -354,8 +339,6 @@ export const Hong = forwardRef<PuppetHandle, { height?: string; style?: CSSPrope
             {leg(s, false)}
           </g>
         ))}
-        <g {...inkPass()}>{scarf(true)}</g>
-        {scarf(false)}
         <g {...inkPass()}>{headG(true)}</g>
         {headG(false)}
         {(['L', 'R'] as const).map((s) => (
