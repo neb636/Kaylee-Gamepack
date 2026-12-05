@@ -1862,11 +1862,11 @@
     "file": "180c1e72d40b.mp3"
   },
   {
-    "text": "Ho ho! Real tea is made by hand. Come, I will show you!",
+    "text": "Ho ho! Real tea is made by hand. I will show you!",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 4992,
-    "file": "52de97b5cc89.mp3"
+    "sig": "d0cdf19ba1",
+    "ms": 4824,
+    "file": "90a09611c63e.mp3"
   },
   {
     "text": "Will you help me?",
@@ -1885,8 +1885,8 @@
   {
     "text": "Two leaves and a bud! The very best part!",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 3336,
+    "sig": "d0cdf19ba1",
+    "ms": 4008,
     "file": "031656de7626.mp3"
   },
   {
@@ -1897,11 +1897,11 @@
     "file": "ca244836c0e4.mp3"
   },
   {
-    "text": "Not the big old leaves! Only the baby tips!",
+    "text": "Not the big leaves! Only baby tips!",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 4056,
-    "file": "28eaa7f45c06.mp3"
+    "sig": "d0cdf19ba1",
+    "ms": 3240,
+    "file": "9b938dd27ae9.mp3"
   },
   {
     "text": "Bleh! Not yummy yet!",
@@ -1920,22 +1920,22 @@
   {
     "text": "Ho ho! A leaf for my hat!",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 2760,
+    "sig": "d0cdf19ba1",
+    "ms": 3072,
     "file": "fdbd65732ff9.mp3"
   },
   {
     "text": "Aiya! Whoa-oa-oa!",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 3024,
+    "sig": "d0cdf19ba1",
+    "ms": 2904,
     "file": "9f9fe08d488d.mp3"
   },
   {
     "text": "Wheee! Round and round!",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 2904,
+    "sig": "d0cdf19ba1",
+    "ms": 2448,
     "file": "d2d644893ee1.mp3"
   },
   {
@@ -1946,32 +1946,32 @@
     "file": "ee152c43b8f5.mp3"
   },
   {
-    "text": "Follow me up the hill! The best tips grow up high!",
+    "text": "Up the hill! The best tips are up high!",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 4944,
-    "file": "d04216b74895.mp3"
+    "sig": "d0cdf19ba1",
+    "ms": 3696,
+    "file": "6e07d4c0938a.mp3"
   },
   {
-    "text": "The mist rolled in! Rub it away!",
+    "text": "Mist! Rub it away!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 3576,
-    "file": "7fd76b7ced05.mp3"
+    "ms": 2352,
+    "file": "b955d1fed66f.mp3"
   },
   {
-    "text": "The mist rolled in! Click and wiggle it away!",
+    "text": "Mist! Click and wiggle it away!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 4632,
-    "file": "1474fa653748.mp3"
+    "ms": 3432,
+    "file": "58e14f399338.mp3"
   },
   {
-    "text": "A full basket! Good picking, little hands!",
+    "text": "A full basket! Good picking!",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 4272,
-    "file": "b54885d2b49e.mp3"
+    "sig": "d0cdf19ba1",
+    "ms": 2544,
+    "file": "fdd17613faac.mp3"
   },
   {
     "text": "Pull a bright green tip!",
@@ -1981,11 +1981,11 @@
     "file": "a40923e00cf3.mp3"
   },
   {
-    "text": "This is Hangzhou! The tea here is called Dragon Well!",
+    "text": "This is Hangzhou, home of Dragon Well tea!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 4416,
-    "file": "b9b7323e2e51.mp3"
+    "ms": 4440,
+    "file": "74d5089b1c33.mp3"
   },
   {
     "text": "People say a dragon lives down in this well!",
@@ -1997,8 +1997,8 @@
   {
     "text": "Now the leaves take a nap in the sun!",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 2928,
+    "sig": "d0cdf19ba1",
+    "ms": 3096,
     "file": "54f36d8ea1f2.mp3"
   },
   {
@@ -2009,11 +2009,11 @@
     "file": "47c48eaba970.mp3"
   },
   {
-    "text": "Drag the tray up fast! Toss the leaves!",
+    "text": "Drag the tray up fast!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 3936,
-    "file": "2fefc33ee887.mp3"
+    "ms": 2280,
+    "file": "ba77b8e0bb73.mp3"
   },
   {
     "text": "Ah... ah... achoo!",
@@ -2030,18 +2030,18 @@
     "file": "646bfaa7755c.mp3"
   },
   {
-    "text": "All spread out! Soft and sleepy.",
+    "text": "All spread out! Sleepy leaves.",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 3624,
-    "file": "179239b18428.mp3"
+    "sig": "d0cdf19ba1",
+    "ms": 3168,
+    "file": "7c134d6cc50c.mp3"
   },
   {
-    "text": "Now the hot wok! No spoon. Just hands!",
+    "text": "The hot wok! No spoon, just hands!",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 4944,
-    "file": "1a90e7501374.mp3"
+    "sig": "d0cdf19ba1",
+    "ms": 4176,
+    "file": "752fd0be8b90.mp3"
   },
   {
     "text": "Swirl your finger round the wok!",
@@ -2051,17 +2051,17 @@
     "file": "3697c72f0654.mp3"
   },
   {
-    "text": "Hold the mouse down and swirl round the wok!",
+    "text": "Hold and swirl round the wok!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 3720,
-    "file": "4539c0616af4.mp3"
+    "ms": 2448,
+    "file": "459e96634e46.mp3"
   },
   {
     "text": "Hot hot hot! Keep moving!",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 3120,
+    "sig": "d0cdf19ba1",
+    "ms": 2280,
     "file": "254feb4ed6c7.mp3"
   },
   {
@@ -2072,31 +2072,31 @@
     "file": "0b95150185af.mp3"
   },
   {
-    "text": "Now press and hold! Squish them flat!",
+    "text": "Hold it down! Squish them flat!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 3984,
-    "file": "79203eb91065.mp3"
+    "ms": 3312,
+    "file": "8890cfc53fe6.mp3"
   },
   {
-    "text": "Now click and hold! Squish them flat!",
+    "text": "Click and hold! Squish them flat!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 3984,
-    "file": "c5a5a34c98a8.mp3"
+    "ms": 3144,
+    "file": "1cc2d6e8165a.mp3"
   },
   {
-    "text": "Flat and crispy! That is Dragon Well tea!",
+    "text": "Flat and crispy! Dragon Well tea!",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 4368,
-    "file": "788a22189a7c.mp3"
+    "sig": "d0cdf19ba1",
+    "ms": 4200,
+    "file": "f05cf783915b.mp3"
   },
   {
     "text": "Aiya! Nai Nai is coming up the hill!",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 3288,
+    "sig": "d0cdf19ba1",
+    "ms": 2808,
     "file": "6e4da568d3b0.mp3"
   },
   {
@@ -2144,8 +2144,8 @@
   {
     "text": "Hot water wakes the leaves up!",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 2520,
+    "sig": "d0cdf19ba1",
+    "ms": 2448,
     "file": "513336015ccf.mp3"
   },
   {
@@ -2207,8 +2207,8 @@
   {
     "text": "Just a little for me.",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 1584,
+    "sig": "d0cdf19ba1",
+    "ms": 1680,
     "file": "a261f5596ff4.mp3"
   },
   {
@@ -2228,8 +2228,8 @@
   {
     "text": "Ahh. Just right.",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 2184,
+    "sig": "d0cdf19ba1",
+    "ms": 2928,
     "file": "00a57b956690.mp3"
   },
   {
@@ -2268,31 +2268,31 @@
     "file": "04a9ffe8874d.mp3"
   },
   {
-    "text": "Tap, tap! That means thank you.",
+    "text": "Knock, knock! That means thank you.",
     "voice": "nainai",
     "sig": "ae2438ea40",
-    "ms": 3432,
-    "file": "cf9adcdaba2d.mp3"
+    "ms": 2808,
+    "file": "33d48d73cc57.mp3"
   },
   {
-    "text": "Tap the table two times, like Nai Nai!",
+    "text": "Now you! Tap the table two times!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 3552,
-    "file": "18e0d8916fab.mp3"
+    "ms": 3192,
+    "file": "fec91aed21f7.mp3"
   },
   {
-    "text": "Click the table two times, like Nai Nai!",
+    "text": "Now you! Click the table two times!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 4848,
-    "file": "1d292e336668.mp3"
+    "ms": 3384,
+    "file": "580618c3b99b.mp3"
   },
   {
     "text": "Shyeh shyeh, little tea farmer!",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 2328,
+    "sig": "d0cdf19ba1",
+    "ms": 2712,
     "file": "28c4fa29ff25.mp3"
   },
   {
@@ -2354,8 +2354,8 @@
   {
     "text": "Shyeh shyeh for the birthday tea!",
     "voice": "popo",
-    "sig": "6ba0723b87",
-    "ms": 3456,
+    "sig": "d0cdf19ba1",
+    "ms": 2664,
     "file": "838acb1d26f6.mp3"
   },
   {
