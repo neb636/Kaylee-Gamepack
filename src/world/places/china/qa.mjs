@@ -127,15 +127,15 @@ export const motion = [
   {
     // The arrival: the cable car over the river, then Nai Nai's door.
     name: 'hotpot-arrive',
-    seconds: 14,
+    seconds: 18,
     setup: async (page, base) => {
       await page.goto(`${base}#/world/china/hotpot/city`)
       await page.waitForTimeout(2200)
     },
     act: async (page) => {
       await page.getByRole('button', { name: /cable car/i }).first().click({ force: true })
-      await page.waitForTimeout(6500)
-      await page.getByRole('button', { name: /door/i }).first().click({ force: true })
+      await page.waitForTimeout(8500)
+      await page.getByRole('button', { name: "Nai Nai's red door" }).click({ force: true })
     },
   },
   {

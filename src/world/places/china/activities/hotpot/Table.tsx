@@ -480,7 +480,7 @@ export function Table({ start, onSection, onDone, setProgress }: ActivityProps &
   }
 
   // --- the payoff: a toast -------------------------------------------------------------------------------------------------
-  const toasted = useRef(0)
+  const toasted = useRef(new Set<number>())
   const finale = async () => {
     setPhase('finale')
     setPlates([])
@@ -497,27 +497,16 @@ export function Table({ start, onSection, onDone, setProgress }: ActivityProps &
     for (const who of [2, 0, 1]) timers.later(() => toast(who), 5000 + who * 900)
   }
   const toast = (who: number) => {
-    if (!alive() || phaseRef.current !== 'finale') return
-    let all = false
-    setCups((c) => {
-      if (!c || c[who]) return c
-      const next = c.map((x, i) => x || i === who)
-      all = next.every(Boolean)
-      return next
-    })
-    // (setCups ran its updater above only if React batched it now; count lifted cups ourselves.)
-    if (toastedSet.current.has(who)) return
-    toastedSet.current.add(who)
+    if (!alive() || phaseRef.current !== 'finale' || toasted.current.has(who)) return
+    toasted.current.add(who)
+    setCups((c) => c && c.map((x, i) => x || i === who))
     touch()
     hsfx.clink()
     play(who, 'cheer')
     setWord('ganbei')
     void say(H.ganbei[who === 2 ? 0 : who === 0 ? 1 : 2])
-    toasted.current++
-    void all
-    if (toasted.current === 3) void cheers()
+    if (toasted.current.size === 3) void cheers()
   }
-  const toastedSet = useRef(new Set<number>())
   const cheers = async () => {
     await wait(1100)
     if (!alive()) return
