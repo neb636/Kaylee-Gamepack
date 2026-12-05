@@ -6,8 +6,9 @@ import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { HudGlyph, sounds } from '../../sdk'
 
-/** The drawn circle: 52 px on a phone's small map, growing with the map to 88 px and more on an iPad. */
-export const PIN_SIZE = 'clamp(52px, 12cqw, 118px)'
+/** The drawn circle: 52 px on a phone's small map, growing with the map to 88 px on an iPad and no bigger on a Mac
+ *  (118 px there filled the map). */
+export const PIN_SIZE = 'clamp(52px, 12cqw, 88px)'
 /** Her finger's target (AGENTS.md, rule 4), even when the circle drawn in it is smaller: world.css's --target less 8 px,
  *  so 88 px on an iPad, 76 px on an iPhone upright and 64 px on its side (China's pins do the same). */
 const MIN_TARGET = 'max(64px, calc(var(--target) - 8px))'
