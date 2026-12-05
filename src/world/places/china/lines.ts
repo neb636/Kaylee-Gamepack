@@ -261,7 +261,7 @@ export const L = {
     // The festival: every light comes on and the tiger slides down.
     wow: tiger('My ice castle! Wow!'),
     whee: tiger('Wheee!'),
-    fact: 'Harbin builds a whole city of ice!',
+    fact: 'Harbin has a city made of ice!',
     end: tiger('Shyeh shyeh! Thank you!'),
     // The tiger, poked.
     tapTiger: [tiger('Rrr, hello!'), tiger('Brrr! Hee hee!')],
