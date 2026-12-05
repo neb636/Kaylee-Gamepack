@@ -147,8 +147,10 @@ const DANCER = (
 
 /** Real-world video postcards on the quiet corners of the map (videos from meta.videos). */
 const POSTCARDS: { video: string; x: number; y: number; picture: ReactNode }[] = [
-  { video: 'dragon-dance', x: 82, y: 88, picture: DANCER }, // the South China Sea: a New Year dragon dance
-  { video: 'overview', x: 12, y: 86, picture: GLOBE }, // the south-west corner: where is China?
+  // The dragon dance sits in the sea off the south-east coast. The map draws no land under it: Taiwan is neither
+  // coloured as China nor as a neighbour, so the map takes no side.
+  { video: 'dragon-dance', x: 73.2, y: 82.4, picture: DANCER },
+  { video: 'overview', x: 94, y: 40, picture: GLOBE }, // out at sea in the east: where is China?
 ]
 /** A postcard's touch target: 88 px on iPad, 64 px on iPhone (the card drawn in it is smaller). */
 const POSTCARD_TARGET = 'max(64px, min(88px, 13cqw, calc(var(--target) - 8px)))'

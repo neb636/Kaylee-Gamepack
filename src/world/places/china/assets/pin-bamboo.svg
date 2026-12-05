@@ -36,29 +36,23 @@
     <path d="M54.500 78.500Q57.300 82 60 78.500Q62.700 82 65.500 78.500" fill="none" stroke="#3a3340" stroke-width="1.700" stroke-linecap="round"/>
     <ellipse cx="38" cy="75" rx="5.500" ry="3.500" fill="#ff8fb8" opacity="0.6"/>
     <ellipse cx="82" cy="75" rx="5.500" ry="3.500" fill="#ff8fb8" opacity="0.6"/>
-    <!-- the two stalks she holds: jointed, lit down the left -->
-    <g>
-      <rect x="15" y="-6" width="12" height="132" rx="6" fill="#73cf86"/>
-      <rect x="15" y="-6" width="4.500" height="132" rx="2.200" fill="#aee8b7"/>
-      <rect x="13.500" y="22" width="15" height="3.500" rx="1.700" fill="#48a96c"/><rect x="13.500" y="58" width="15" height="3.500" rx="1.700" fill="#48a96c"/><rect x="13.500" y="96" width="15" height="3.500" rx="1.700" fill="#48a96c"/>
-      <rect x="93" y="-6" width="12" height="132" rx="6" fill="#73cf86"/>
-      <rect x="93" y="-6" width="4.500" height="132" rx="2.200" fill="#aee8b7"/>
-      <rect x="91.500" y="12" width="15" height="3.500" rx="1.700" fill="#48a96c"/><rect x="91.500" y="48" width="15" height="3.500" rx="1.700" fill="#48a96c"/><rect x="91.500" y="84" width="15" height="3.500" rx="1.700" fill="#48a96c"/>
+    <!-- her paws, and the one stalk of bamboo she is eating -->
+    <ellipse cx="33" cy="104" rx="11" ry="8.500" transform="rotate(24 33 104)" fill="#3a3340"/>
+    <g transform="translate(58 116) rotate(-52)">
+      <rect x="0" y="-4.500" width="62" height="9" rx="4.500" fill="#73cf86"/>
+      <rect x="0" y="-4.500" width="62" height="3.400" rx="1.700" fill="#aee8b7"/>
+      <rect x="20" y="-5.500" width="3" height="11" rx="1.500" fill="#48a96c"/>
+      <rect x="42" y="-5.500" width="3" height="11" rx="1.500" fill="#48a96c"/>
+      <path d="M58 -1Q70 -17 88 -12Q76 2 58 -1Z" fill="#48a96c"/>
+      <path d="M57 2Q74 4 82 18Q66 16 57 2Z" fill="#5cbd78"/>
+      <path d="M43 -4Q46 -18 60 -22Q58 -9 43 -4Z" fill="#5cbd78"/>
     </g>
-    <!-- her paws around them -->
-    <ellipse cx="23" cy="86" rx="10.500" ry="8" transform="rotate(-14 23 86)" fill="#3a3340"/>
-    <ellipse cx="97" cy="74" rx="10.500" ry="8" transform="rotate(14 97 74)" fill="#3a3340"/>
-    <!-- leaves -->
-    <g fill="#48a96c">
-      <path d="M27 24Q40 14 54 20Q41 27 27 24Z"/>
-      <path d="M93 14Q80 4 66 10Q79 17 93 14Z"/>
-      <path d="M27 60Q33 49 44 46Q40 57 27 60Z" opacity="0"/>
-    </g>
+    <ellipse cx="80" cy="98" rx="11" ry="8.500" transform="rotate(-38 80 98)" fill="#3a3340"/>
+    <!-- leaves in the corners -->
     <g fill="#5cbd78">
-      <path d="M27 22Q34 8 48 5Q43 18 27 22Z"/>
-      <path d="M93 12Q87 -1 73 -3Q78 9 93 12Z"/>
-      <path d="M105 48Q114 40 124 42Q117 50 105 48Z"/>
-      <path d="M15 96Q6 88 -4 90Q3 98 15 96Z"/>
+      <path d="M-4 20Q10 8 26 12Q14 24 -4 20Z"/>
+      <path d="M124 26Q112 12 96 14Q106 28 124 26Z" opacity="0.8"/>
     </g>
+    <path d="M2 30Q16 26 26 34Q12 38 2 30Z" fill="#48a96c"/>
   </g>
 </svg>

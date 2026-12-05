@@ -53,7 +53,7 @@ const HAINAN = thinRing(chnRings[1], 0.8)
 /** Chongming and the other coastal islands big enough to see, with Hong Kong and Macau. */
 const ISLANDS = [...chnRings.slice(2), ...ringsOf('HKG'), ...ringsOf('MAC')].filter((r) => area(r) > 20).map((r) => thinRing(r, 0.6))
 /** The neighbours as Natural Earth draws them, each cut to the picture. */
-const NEIGHBOURS = ['MNG', 'RUS', 'KAZ', 'KGZ', 'TJK', 'UZB', 'AFG', 'PAK', 'IND', 'KAS', 'NPL', 'BTN', 'BGD', 'MMR', 'LAO', 'VNM', 'THA', 'KHM', 'PHL', 'TWN', 'PRK', 'KOR', 'JPN'].map((code) =>
+const NEIGHBOURS = ['MNG', 'RUS', 'KAZ', 'KGZ', 'TJK', 'UZB', 'AFG', 'PAK', 'IND', 'KAS', 'NPL', 'BTN', 'BGD', 'MMR', 'LAO', 'VNM', 'THA', 'KHM', 'PHL', 'PRK', 'KOR', 'JPN'].map((code) =>
   ringsOf(code)
     .filter((r) => r.some(([x, y]) => x > VIEW[0] && x < VIEW[2] && y > VIEW[1] && y < VIEW[3]))
     .map((r) => clipRing(r.slice(0, -1), ...VIEW))
@@ -241,41 +241,41 @@ const tryPeak = (ll, w) => {
 for (let lat = 28.4; !peaks.length; lat += 0.15) tryPeak([86.93, lat], 100)
 for (const [lon, lat, w] of [
   // the Himalayas
-  [80.9, 30.9, 64], [83.4, 30.0, 72], [90.3, 28.75, 78], [93.4, 29.1, 66], [96.2, 29.3, 60], [78.9, 32.6, 58],
+  [82.4, 30.3, 70], [90.6, 28.75, 76], [95.4, 29.2, 62],
   // the Kunlun and the Karakoram
-  [76.7, 36.7, 70], [80.4, 35.9, 64], [84.3, 35.7, 74], [88.2, 36.1, 62], [91.9, 35.9, 70], [95.6, 35.5, 60],
+  [77.2, 36.5, 68], [82.6, 35.8, 72], [88.4, 36.0, 62], [94.2, 35.6, 66],
   // the middle of the plateau
-  [82.6, 33.1, 54], [86.6, 32.6, 58], [90.4, 32.3, 54], [94.3, 32.4, 60], [98.2, 32.1, 56], [88.4, 30.6, 50], [98.6, 34.6, 52],
+  [85.6, 32.8, 56], [92.4, 32.3, 58], [98.4, 32.6, 54],
   // the Hengduan, where the plateau drops to the east
-  [99.3, 29.1, 58], [100.7, 27.0, 50], [101.6, 33.6, 54],
+  [99.6, 28.4, 56],
   // the Tian Shan and the Altai
-  [78.1, 41.6, 62], [81.6, 42.6, 74], [85.2, 43.4, 64], [88.6, 43.4, 56], [92.6, 43.3, 52], [88.5, 47.6, 58],
+  [80.6, 42.3, 72], [86.4, 43.4, 60],
 ])
   tryPeak([lon, lat], w)
 peaks.sort((a, b) => a.p[1] - b.p[1])
 const everest = peaks.find((k) => k.w === 100)
 
 // The little lakes of the plateau.
-const TARNS = [[90.6, 30.75, 13], [88.9, 31.75, 11], [86.6, 31.1, 9], [84.9, 33.9, 9], [97.6, 34.9, 10]].map(([lon, lat, r]) => ({ p: keep(at([lon, lat]), r + 6), r }))
+const TARNS = [[89.2, 31.3, 13], [96.4, 34.4, 10]].map(([lon, lat, r]) => ({ p: keep(at([lon, lat]), r + 6), r }))
 
 // The desert: crescent dunes over the Taklamakan and the Gobi, and where the camels walk.
 const CAMELS = keep(at([83.6, 39.3]), 62)
 const dunes = []
-for (let i = 0; i < 9000 && dunes.length < 40; i++) {
+for (let i = 0; i < 9000 && dunes.length < 11; i++) {
   const p = [90 + rnd() * 760, 150 + rnd() * 330]
-  if (!isDesert(p) || toBorder(p) < 26 || !roomy(p, 24) || dunes.some((d) => dist(d, p) < 50) || toLine(p, WALL) < 30) continue
+  if (!isDesert(p) || toBorder(p) < 26 || !roomy(p, 24) || dunes.some((d) => dist(d, p) < 96) || toLine(p, WALL) < 30) continue
   if (RIVERS[0].lines.some((l) => toLine(p, l) < 26) || !inside(DESERT, [p[0] + 30, p[1] + 26])) continue
   dunes.push(p)
 }
 dunes.sort((a, b) => a[1] - b[1])
 
 // The grasslands: three round tents, a flock of sheep, tufts of grass.
-const yurts = [[112.6, 43.1, 1.15], [117.3, 44.6, 1], [119.2, 48.6, 1.05]].map(([lon, lat, k]) => ({ p: keep(at([lon, lat]), 24 * k), k }))
-const sheep = [[114.5, 43.5], [115.3, 44.1], [114.1, 44.3], [119.4, 46.1], [118.5, 46.6], [117.2, 49.3]].map((ll) => keep(at(ll), 9))
+const yurts = [[112.6, 43.1, 1.15], [119.2, 48.6, 1.05]].map(([lon, lat, k]) => ({ p: keep(at([lon, lat]), 24 * k), k }))
+const sheep = [[114.5, 43.5], [115.3, 44.1], [119.4, 46.1], [118.5, 46.6]].map((ll) => keep(at(ll), 9))
 const tufts = []
-for (let i = 0; i < 900 && tufts.length < 22; i++) {
+for (let i = 0; i < 900 && tufts.length < 5; i++) {
   const p = [900 + rnd() * 280, 60 + rnd() * 330]
-  if (!isSteppe(p) || toBorder(p) < 16 || !roomy(p, 12) || tufts.some((t) => dist(t, p) < 40) || toLine(p, WALL) < 24) continue
+  if (!isSteppe(p) || toBorder(p) < 16 || !roomy(p, 12) || tufts.some((t) => dist(t, p) < 80) || toLine(p, WALL) < 24) continue
   tufts.push(p)
 }
 
@@ -290,13 +290,12 @@ bamboos.forEach(({ p, k }) => keep([p[0], p[1] - 22 * k], 20 * k))
 // The Li River's hills, beside the brush's pin; rice terraces in the hills of the south.
 const KARSTS = [[112.5, 25.55, 0.8], [113.3, 25.75, 1.1], [114.2, 25.6, 0.9], [113.75, 25.2, 0.75], [112.95, 25.1, 1], [114.9, 25.3, 0.7]].map(([lon, lat, k]) => ({ p: at([lon, lat]), k })).sort((a, b) => a.p[1] - b.p[1])
 KARSTS.forEach(({ p, k }) => keep([p[0], p[1] - 22 * k], 24 * k))
-const terraces = [[101.7, 23.6, 1.15], [103.6, 24.6, 0.9], [117.3, 25.5, 1], [118.9, 27.5, 0.85], [115.7, 23.9, 0.8], [106.2, 26.6, 0.9]].map(([lon, lat, k]) => ({ p: keep(at([lon, lat]), 26 * k), k }))
+const terraces = [[101.7, 23.6, 1.15], [117.3, 25.5, 1], [106.2, 26.6, 0.9]].map(([lon, lat, k]) => ({ p: keep(at([lon, lat]), 26 * k), k }))
 
 // Fields along the two great rivers: rice, wheat and yellow rapeseed.
 const fields = [
-  [114.6, 35.9, -12, 0], [116.7, 36.6, 8, 1], [115.4, 33.9, 14, 2], [117.6, 34.4, -8, 0], [113.3, 37.5, 6, 1], [118.2, 32.6, -10, 2],
-  [115.2, 31.6, 10, 0], [113.0, 30.6, -6, 1], [116.6, 29.9, 12, 0], [112.2, 28.3, 4, 2], [119.6, 29.6, -12, 1], [114.6, 28.1, -10, 0], [117.9, 37.4, -6, 2],
-  [112.4, 34.4, 8, 0], [111.2, 36.6, -10, 2], [119.0, 35.6, 6, 0], [112.6, 32.6, -8, 1], [117.4, 28.4, 6, 2], [110.6, 33.3, 10, 0], [121.6, 41.2, -8, 0],
+  [114.6, 35.9, -12, 0], [117.6, 34.4, -8, 2], [113.3, 37.5, 6, 1], [115.2, 31.6, 10, 0], [112.2, 28.3, 4, 2], [119.6, 29.6, -12, 1],
+  [111.2, 36.6, -10, 2], [117.4, 28.4, 6, 0], [121.6, 41.2, -8, 0],
 ]
   .map(([lon, lat, turn, tone]) => ({ p: at([lon, lat]), turn, tone }))
   .filter(({ p }) => clearOfPins(p, PIN_R + 14) && RIVERS.every((r) => r.lines.every((l) => toLine(p, l) > 22)))
@@ -304,9 +303,9 @@ fields.forEach(({ p }) => keep(p, 20))
 
 // Snow lying in drifts in the north-east.
 const drifts = []
-for (let i = 0; i < 900 && drifts.length < 15; i++) {
+for (let i = 0; i < 900 && drifts.length < 8; i++) {
   const p = [1040 + rnd() * 380, 40 + rnd() * 330]
-  if (!isNorthEast(p) || toBorder(p) < 30 || drifts.some((d) => dist(d.p, p) < 74)) continue
+  if (!isNorthEast(p) || toBorder(p) < 30 || drifts.some((d) => dist(d.p, p) < 110)) continue
   drifts.push({ p, r: 20 + rnd() * 14, turn: wob(20) })
 }
 
@@ -326,7 +325,7 @@ for (const small of [false, true]) {
     const kind = isNorthEast(p) ? 'pine' : isSouth(p) ? 'south' : isEast(p) ? 'east' : null
     if (!kind) continue
     const r = kind === 'pine' ? (small ? 9 : 11.5 + rnd() * 3) : small ? 9.5 + rnd() * 2 : 13.5 + rnd() * 5
-    const gap = kind === 'pine' ? (small ? 6 : 11) : small ? 5 : 9
+    const gap = kind === 'pine' ? (small ? 26 : 30) : small ? 30 : 34
     if (toBorder(p) < r + 5 || !roomFor(p, r, gap) || !roomy(p, r + 3) || !clearOfPins(p, PIN_R - 22 + r)) continue
     if (riverLines.some((l) => toLine(p, l) < r + 7) || toLine(p, WALL) < r + 16 || inside(PLATEAU, [p[0] - 14, p[1]])) continue
     trees.push({ p, r, kind, pink: kind !== 'pine' && trees.length % 5 === 2, palm: kind === 'south' && !small && toBorder(p) < 46 && p[1] > 780 })
@@ -361,9 +360,9 @@ const wallPath = smooth(WALL)
 
 // The neighbours' own mountains, forests and grass, as pale as their land.
 const GHOSTS = {
-  peaks: [[81.5, 29.0], [84.6, 28.0], [88.6, 27.2], [91.6, 27.1], [76.2, 33.6], [72.6, 37.9], [74.4, 40.6], [78.6, 44.6], [95.6, 27.3], [97.6, 49.6], [91.5, 49.3], [70.5, 35.2]].map(at),
-  trees: [[97, 21.5], [99.8, 19.5], [102.6, 20.4], [104.6, 21.9], [95.4, 23.6], [103.6, 17.4], [106.2, 18.6], [127.6, 40.9], [127.2, 37.6], [129.6, 42.6], [133.5, 49.5], [128.6, 51.6], [123.5, 54.5], [112.4, 53.2], [117.6, 52.6], [106.6, 52.4], [100.5, 53.6], [93.5, 54.4], [86.5, 53.5], [131.4, 33.4], [134.6, 35.2], [139.2, 37.4], [121, 24.3], [120.8, 23.3], [80.5, 26.3], [77.4, 28.6], [84.5, 24.6], [79.2, 22.8], [88.4, 23.4], [74.6, 25.4]].map(at),
-  tufts: [[101.5, 46.6], [105.6, 45.2], [110.5, 46.4], [97.5, 46], [93.6, 46.6], [103.6, 48.6], [108.5, 48.9], [114.2, 47.4], [72.5, 46.5], [76.6, 48.2], [69.6, 44.4], [81.5, 50.5], [68.4, 49.6], [73.5, 51.6], [100.2, 43.6]].map(at),
+  peaks: [[81.5, 29.0], [88.6, 27.2], [76.2, 33.6], [74.4, 40.6], [95.6, 27.3], [91.5, 49.3]].map(at),
+  trees: [[97, 21.5], [99.8, 19.5], [102.6, 20.4], [104.6, 21.9], [95.4, 23.6], [103.6, 17.4], [106.2, 18.6], [127.6, 40.9], [127.2, 37.6], [129.6, 42.6], [133.5, 49.5], [128.6, 51.6], [123.5, 54.5], [112.4, 53.2], [117.6, 52.6], [106.6, 52.4], [100.5, 53.6], [93.5, 54.4], [86.5, 53.5], [131.4, 33.4], [134.6, 35.2], [139.2, 37.4], [80.5, 26.3], [77.4, 28.6], [84.5, 24.6], [79.2, 22.8], [88.4, 23.4], [74.6, 25.4]].filter((_, i) => i % 2 === 0).map(at),
+  tufts: [[101.5, 46.6], [105.6, 45.2], [110.5, 46.4], [97.5, 46], [93.6, 46.6], [103.6, 48.6], [108.5, 48.9], [114.2, 47.4], [72.5, 46.5], [76.6, 48.2], [69.6, 44.4], [81.5, 50.5], [68.4, 49.6], [73.5, 51.6], [100.2, 43.6]].filter((_, i) => i % 2 === 0).map(at),
 }
 
 // A plum branch in blossom, reaching in from the top-left corner over the quiet land there.
@@ -472,21 +471,12 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">
   ${bamboos.sort((a, b) => a.p[1] - b.p[1]).map(({ p, k }) => put('bamboo', p, k)).join('\n  ')}
   <!-- the trees, far ones first -->
   ${trees.map(({ p, r, kind, pink, palm }) => (palm ? put('palm', p, r / 17) : kind === 'pine' ? put('pine', [p[0], p[1] + r * 0.6], r / 11.5) : put(pink ? 'blossom' : kind === 'south' ? 'jungle' : 'tree', p, r / 10))).join('\n  ')}
-  <!-- the sea: little waves, a junk sailing home and a compass -->
+  <!-- the sea: little waves and a junk sailing home -->
   <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.85">
-    ${[[1196, 540], [1330, 500], [1452, 610], [1250, 700], [1190, 800], [1420, 860], [1300, 940], [1010, 960], [930, 905], [1180, 935], [1440, 250], [1350, 330], [420, 965], [330, 915], [1466, 470]].map((p, i) => wave(p, 0.8 + (i % 3) * 0.15)).join('\n    ')}
+    ${[[1330, 500], [1452, 610], [1250, 700], [1420, 880], [1300, 940], [930, 905], [1440, 250], [420, 965], [1466, 470]].map((p, i) => wave(p, 0.8 + (i % 3) * 0.15)).join('\n    ')}
   </g>
   ${put('junk', [1262, 632], 1.25)}
   ${put('junk', [985, 938], 0.7, true)}
-  <g transform="translate(1418 392) scale(0.92)">
-    <circle r="43" fill="#fff" opacity="0.22"/>
-    <circle r="43" fill="none" stroke="#fff" stroke-width="4" opacity="0.8"/>
-    <path d="M0 -30L6 -6L30 0L6 6L0 30L-6 6L-30 0L-6 -6Z" transform="rotate(45)" fill="${C.shallows}"/>
-    <path d="M0 -52L9 -9L52 0L9 9L0 52L-9 9L-52 0L-9 -9Z" fill="#fff"/>
-    <path d="M0 -52L9 -9H-9Z" fill="#ff4f9a"/>
-    <path d="M0 -52L9 -9L52 0L9 9L0 52V0Z" fill="${C.shadow}" opacity="0.12"/>
-    <circle r="6" fill="#ffc83d"/>
-  </g>
   <!-- a plum branch in blossom -->
   <g transform="scale(1.3)">
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">

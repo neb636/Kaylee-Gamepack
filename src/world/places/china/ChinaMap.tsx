@@ -134,7 +134,7 @@ export function ChinaMap() {
 
       <Cloud drift={5} secs={40} style={{ left: '3%', top: '63%', width: '10%' }} />
       <Cloud drift={-4} secs={48} style={{ left: '50%', top: '5%', width: '9%' }} />
-      <Cloud drift={-3} secs={44} style={{ left: '90%', top: '52%', width: '8%' }} />
+      <Cloud drift={-3} secs={44} style={{ left: '84%', top: '93%', width: '8%' }} />
 
       {/* The surprises that come and go, in the map's own units. */}
       <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
