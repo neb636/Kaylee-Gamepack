@@ -122,14 +122,9 @@ export function Yard({ start, onSection, onDone, setProgress }: ActivityProps & 
   const hats = useRef(0)
   const pokes = useRef(0)
 
-  // Every piece stays finger-sized (88 px on an iPad, 64 px on a phone), so a small phone gets four towers instead of
-  // five and a short screen three blocks up instead of four.
-  const [shape] = useState(() => {
-    const w = window.innerWidth
-    const h = window.innerHeight
-    const phone = Math.min(w, h) < 500
-    return { cols: phone && (h > w || w < 700) ? 4 : 5, rows: (w > h && h < 560) || (h > w && h < 740) ? 3 : 4 }
-  })
+  // Every piece stays finger-sized (88 px on an iPad, 64 px on a phone) whichever way up the screen is, and the castle
+  // survives a turn of the phone: a phone gets four towers three blocks high, everything bigger five towers of four.
+  const [shape] = useState(() => (Math.min(window.innerWidth, window.innerHeight) < 500 ? { cols: 4, rows: 3 } : { cols: 5, rows: 4 }))
   const COLS = shape.cols
   const ROWS = shape.rows
   const first = start ?? 'build'
