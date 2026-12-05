@@ -1,0 +1,73 @@
+{
+  "title": "China's map, drawn by hand",
+  "checkIn": "fix",
+  "kaylee": "A new map of China with a picture pin for each place. The map plays back when she pokes it: the camels trot, the panda hops, the sea dragon leaps, and a firework goes up where she taps.",
+  "questions": [
+    "Taiwan is drawn pale like the other neighbours (the map data's borders); the old picture had it green like the mainland. Pale or green?",
+    "The plum blossom branch in the top corner: keep or drop?",
+    "The parade panel now shows Long Long (the parade's own dragon puppet) instead of the dragon emoji: keep?"
+  ],
+  "reels": [],
+  "pictures": [
+    {
+      "title": "The hub",
+      "before": "pics/hub-before.jpg",
+      "after": "pics/hub-after.jpg",
+      "caption": "The scroll, its flower border and the kite are gone. The map is China's real outline with its real deserts, snowy plateau, grasslands, rivers and the Great Wall on its real line. The six places are standard pins."
+    },
+    {
+      "title": "The six pin pictures",
+      "after": "pics/pins.jpg",
+      "caption": "The Great Wall, Bamboo Forest, Hotpot Night, The Magic Brush, The Ice Castle, Dumpling House"
+    }
+  ],
+  "links": [
+    {
+      "label": "Play it",
+      "hash": "#/world/china"
+    }
+  ],
+  "listens": [
+    {
+      "title": "What the map does when she taps it",
+      "audio": "sfx/china-map.mp3",
+      "items": [
+        {
+          "text": "the camels trot across the desert",
+          "at": 0,
+          "end": 1.48
+        },
+        {
+          "text": "the panda munches her bamboo",
+          "at": 2.18,
+          "end": 3.46
+        },
+        {
+          "text": "a sheep hops on the grass",
+          "at": 4.16,
+          "end": 5.16
+        },
+        {
+          "text": "the Great Wall's towers light up",
+          "at": 5.86,
+          "end": 7.14
+        },
+        {
+          "text": "a flurry of snow",
+          "at": 7.84,
+          "end": 9.2
+        },
+        {
+          "text": "a firework over the fields",
+          "at": 9.9,
+          "end": 11.5
+        },
+        {
+          "text": "the dragon leaps in the sea",
+          "at": 12.2,
+          "end": 13.96
+        }
+      ]
+    }
+  ]
+}

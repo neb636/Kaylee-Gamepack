@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>Dumpling House</title>
+  <defs>
+    <clipPath id="round"><circle cx="60" cy="60" r="60"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc4da"/><stop offset="1" stop-color="#ffe9c9"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="0.85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="120" height="120" fill="url(#bg)"/>
+    <!-- Shanghai behind: the tower with the pink balls, and its tall neighbours -->
+    <g fill="#d9c9f7">
+      <rect x="1" y="52" width="11" height="40" rx="2"/>
+      <path d="M92 90V34Q98 26 104 34V90Z"/>
+      <rect x="103" y="50" width="12" height="40" rx="2"/>
+      <path d="M78 90V46L84 38L90 46V90Z"/>
+    </g>
+    <g fill="#c7b4f2">
+      <path d="M99 30Q102 30 104 34V90H99Z"/>
+      <path d="M84 38L90 46V90H85Z"/>
+    </g>
+    <path d="M22 14V5" stroke="#b9a6f5" stroke-width="1.800" stroke-linecap="round"/>
+    <path d="M19.500 90L21 14H23L24.500 90Z" fill="#b9a6f5"/>
+    <path d="M13 92L19 52M31 92L25 52" fill="none" stroke="#b9a6f5" stroke-width="2.400" stroke-linecap="round"/>
+    <circle cx="22" cy="24" r="5.500" fill="#ff8fb8"/>
+    <circle cx="22" cy="47" r="9.500" fill="#ff8fb8"/>
+    <path d="M22 37.500C27.500 37.500 31.500 42 31.500 47C31.500 52 27.500 56.500 22 56.500C25 53.500 26 50 26 47C26 44 25 40.500 22 37.500Z" fill="#e7699c"/>
+    <circle cx="19" cy="44" r="2.600" fill="#ffc4da"/>
+    <circle cx="20.500" cy="22.500" r="1.600" fill="#ffc4da"/>
+    <circle cx="60" cy="74" r="50" fill="url(#glow)"/>
+    <!-- steam -->
+    <g fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity="0.9">
+      <path d="M42 50Q37 44 42 38Q47 32 42 26"/>
+      <path d="M62 44Q57 38 62 32Q67 26 62 20"/>
+      <path d="M82 50Q77 44 82 38Q87 32 82 26"/>
+    </g>
+    <!-- the table -->
+    <path d="M-4 104H124V124H-4Z" fill="#ff8fb8"/>
+    <path d="M-4 104H124V108H-4Z" fill="#ffc4da"/>
+    <ellipse cx="62" cy="108" rx="44" ry="5" fill="#4b3a8c" opacity="0.16"/>
+    <!-- the bamboo steamer: woven sides, two darker bands -->
+    <path d="M16 78V98C16 106 36 111 60 111C84 111 104 106 104 98V78Z" fill="#f5dba8"/>
+    <path d="M104 78V98C104 106 84 111 60 111C80 108 90 102 92 78Z" fill="#e3bb7a"/>
+    <path d="M16 84C16 92 36 97 60 97C84 97 104 92 104 84V89C104 97 84 102 60 102C36 102 16 97 16 89Z" fill="#c99266"/>
+    <path d="M16 98C16 106 36 111 60 111C84 111 104 106 104 98V101C104 109 84 114 60 114C36 114 16 109 16 101Z" fill="#c99266"/>
+    <ellipse cx="60" cy="78" rx="44" ry="14" fill="#e3bb7a"/>
+    <ellipse cx="60" cy="78" rx="39" ry="11" fill="#fdeecc"/>
+    <!-- three soup dumplings; the one in front is smiling -->
+    <g>
+      <path d="M22 80C22 68 30 60 38 60C46 60 54 68 54 80C54 84 22 84 22 80Z" fill="#fff7f0"/>
+      <path d="M38 60C46 60 54 68 54 80C54 82 48 83 42 83C46 76 45 66 38 60Z" fill="#efdccd"/>
+      <path d="M38 61L35 68M38 61L41 68M38 61V69M38 61L31.500 66M38 61L44.500 66" fill="none" stroke="#e3c9b6" stroke-width="1.600" stroke-linecap="round"/>
+      <circle cx="38" cy="59.500" r="2.800" fill="#fff7f0"/>
+    </g>
+    <g>
+      <path d="M66 80C66 68 74 60 82 60C90 60 98 68 98 80C98 84 66 84 66 80Z" fill="#fff7f0"/>
+      <path d="M82 60C90 60 98 68 98 80C98 82 92 83 86 83C90 76 89 66 82 60Z" fill="#efdccd"/>
+      <path d="M82 61L79 68M82 61L85 68M82 61V69M82 61L75.500 66M82 61L88.500 66" fill="none" stroke="#e3c9b6" stroke-width="1.600" stroke-linecap="round"/>
+      <circle cx="82" cy="59.500" r="2.800" fill="#fff7f0"/>
+    </g>
+    <g>
+      <path d="M38 90C38 74 48 64 60 64C72 64 82 74 82 90C82 95 38 95 38 90Z" fill="#fff"/>
+      <path d="M60 64C72 64 82 74 82 90C82 92.500 74 94 66 94C72 84 70 72 60 64Z" fill="#efdccd"/>
+      <path d="M60 65L56 74M60 65L64 74M60 65V75M60 65L51 71.500M60 65L69 71.500" fill="none" stroke="#e3c9b6" stroke-width="1.800" stroke-linecap="round"/>
+      <circle cx="60" cy="63.500" r="3.500" fill="#fff"/>
+      <ellipse cx="52.500" cy="82" rx="2" ry="2.600" fill="#2b2330"/>
+      <ellipse cx="67.500" cy="82" rx="2" ry="2.600" fill="#2b2330"/>
+      <circle cx="53.200" cy="81" r="0.800" fill="#fff"/><circle cx="68.200" cy="81" r="0.800" fill="#fff"/>
+      <path d="M57 85.500Q60 88.500 63 85.500" fill="none" stroke="#2b2330" stroke-width="1.500" stroke-linecap="round"/>
+      <ellipse cx="47.500" cy="86" rx="3.500" ry="2.200" fill="#ff8fb8" opacity="0.6"/>
+      <ellipse cx="72.500" cy="86" rx="3.500" ry="2.200" fill="#ff8fb8" opacity="0.6"/>
+    </g>
+    <!-- the steamer's near rim, in front of the dumplings -->
+    <path d="M16 78C16 86 36 92 60 92C84 92 104 86 104 78V82C104 90 84 96 60 96C36 96 16 90 16 82Z" fill="#f5dba8"/>
+  </g>
+</svg>
