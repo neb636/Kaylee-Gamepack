@@ -1,4 +1,4 @@
-// Shared by the scripts that draw a country's hub map by hand (scripts/peru-map.mjs, scripts/australia-map.mjs): the
+// Shared by the scripts that draw a country's hub map by hand (scripts/peru-map.mjs, australia-map.mjs, china-map.mjs): the
 // real shapes from Natural Earth (public domain, naturalearthdata.com; pinned to one commit so the same map comes out)
 // and the geometry to thin, clip, test and smooth them. Points are [x, y] in map units.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'

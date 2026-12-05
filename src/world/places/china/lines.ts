@@ -24,10 +24,9 @@ const COUNT = ['One!', 'Two!', 'Three!', 'Four!', 'Five!', 'Six!']
 export const L = {
   name: 'China',
   intro: [`Nee how!`, 'Nee how means hello in China!'],
-  hubFirst: onDevice('Tap the glowing lantern!', 'Click the glowing lantern!'),
+  hubFirst: onDevice('Tap a picture on the map!', 'Click a picture on the map!'),
   hubNext: `Where should we go next?`,
   hubParty: onDevice('Tap the dragon parade!', 'Click the dragon parade!'),
-  soon: 'This lantern opens soon!',
   partyLocked: 'Light up the lanterns to start the parade!',
   paradeSoon: 'The dragon parade is coming soon!',
   trophyWin: `You did it! You won the China Explorer trophy!`,

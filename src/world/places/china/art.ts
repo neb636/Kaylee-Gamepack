@@ -36,6 +36,12 @@ import magicBrush from './assets/magic-brush.webp'
 import goose from './assets/mrs-goose.webp'
 import nainai from './assets/nainai.webp'
 import map from './assets/scene-china-map.webp'
+import pinBamboo from './assets/pin-bamboo.svg'
+import pinBrush from './assets/pin-brush.svg'
+import pinDumplings from './assets/pin-dumplings.svg'
+import pinHotpot from './assets/pin-hotpot.svg'
+import pinIce from './assets/pin-ice.svg'
+import pinWall from './assets/pin-wall.svg'
 import sesameBall from './assets/sesame-ball.webp'
 import springRoll from './assets/spring-roll.webp'
 import bgParade from './assets/bg-parade-night.webp'
@@ -103,6 +109,12 @@ export const art = {
   mushroom,
   nainai,
   noodles,
+  pinBamboo,
+  pinBrush,
+  pinDumplings,
+  pinHotpot,
+  pinIce,
+  pinWall,
   sesameBall,
   springRoll,
   tofu,

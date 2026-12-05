@@ -2,7 +2,9 @@
 
 **New 2D art in China is drawn by hand, never generated** (`docs/art.md`, 2026-12-02): scenes, props and puppets
 are SVG in the look below, and the levels drawn by hand elsewhere (Peru, Italy) show how. The generated
-pictures already here stay until their level is redrawn. The prompt block at the bottom is only for stickers, puzzle
+pictures already here stay until their level is redrawn. The hub is drawn by hand: its map (`scripts/china-map.mjs`, `ChinaMap.tsx`), the map's
+friends (`map/friends.tsx`) and the six pin pictures (`assets/pin-*.svg`) are scenery, so they use the shelf's flat look
+(`src/world/shelf/STYLE.md`), not the brown ink line; the parade panel beside it keeps the ink line (Long Long, the lanterns). The prompt block at the bottom is only for stickers, puzzle
 pictures, puppets' reference pictures and `Buddy` sprites.
 
 China follows `art/STYLE.md` (flat, bold, rounded, no text, sprites on pure white, backgrounds named `scene*`/`bg*`)

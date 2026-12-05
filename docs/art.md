@@ -8,14 +8,14 @@
 - **The look:** the flat travel-app style of `src/world/shelf/STYLE.md` for scenery (no outlines; a base, a shade and
   a light tone; light from the top left), and the country's ink line on what she plays with and on the puppets.
   Countries with their own palette and line: `src/world/places/<id>/STYLE.md` (China, Italy).
-- **References:** Peru (all of it), Italy's levels, Australia and China's Bamboo Forest are drawn by hand. Read
+- **References:** Peru (all of it), Italy's levels, Australia, and China's hub map and Bamboo Forest are drawn by hand. Read
   their code before drawing a new level, e.g. `peru/activities/penguins/Coast.tsx` and `Critters.tsx`,
   `italy/activities/pizzeria/scenes/`, `china/activities/bamboo/Scene.tsx`.
 - **Draw from the game's own numbers.** A scene drawn from the same layout the game uses (`reef/layout.ts`,
   `trevi/geo.ts`) keeps the anemone under the clownfish and the water where the game thinks it is.
-- **Big drawings that a script writes** (Peru's, Australia's maps, Venice's 34 pictures): change the script
-  (`scripts/peru-map.mjs`, `australia-map.mjs`, `venice-art.mjs`) and run it again; never edit its output. Real
-  geography comes from Natural Earth through `scripts/lib/map-draw.mjs`.
+- **Big drawings that a script writes** (Peru's, Australia's and China's maps, Venice's 34 pictures): change the
+  script (`scripts/peru-map.mjs`, `australia-map.mjs`, `china-map.mjs`, `venice-art.mjs`) and run it again; never edit
+  its output. Real geography comes from Natural Earth through `scripts/lib/map-draw.mjs`.
 - **Stickers of a puppet friend are stills of the puppet.** Little pictures on buttons and bars are drawn, not emoji.
 - **A level that still has generated pictures:** redraw it by hand when you next change it.
 

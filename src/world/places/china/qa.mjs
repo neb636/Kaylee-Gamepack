@@ -91,6 +91,24 @@ export const pacing = [
 /** Filmed moments (scripts/qa-motion.mjs): the core verbs, driven the way a child would. */
 export const motion = [
   {
+    // The hub's map answers a tap on each world: the camels trot, the dragon leaps, Everest glints, a firework goes up
+    // where she tapped, the wall's towers light up, snow falls, a sheep jumps, the panda hops.
+    name: 'china-map-taps',
+    seconds: 15,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china`)
+      await page.waitForTimeout(900)
+      await skip(page)
+    },
+    act: async (page) => {
+      const box = await page.getByRole('button', { name: "China's map" }).boundingBox()
+      for (const [x, y] of [[0.19, 0.41], [0.9, 0.8], [0.24, 0.6], [0.67, 0.53], [0.47, 0.42], [0.76, 0.1], [0.69, 0.27], [0.535, 0.53]]) {
+        await page.mouse.click(box.x + box.width * x, box.y + box.height * y)
+        await page.waitForTimeout(1700)
+      }
+    },
+  },
+  {
     // The core verb: drag three blocks off the sled onto the castle (one lands on the tiger first), then tap one.
     name: 'ice-stack',
     seconds: 9,

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>Bamboo Forest</title>
+  <defs>
+    <clipPath id="round"><circle cx="60" cy="60" r="60"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6faf0"/><stop offset="1" stop-color="#a9e8d2"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="0.85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="120" height="120" fill="url(#bg)"/>
+    <!-- the far forest: pale stalks in the mist -->
+    <g fill="#c4efdd">
+      <rect x="8" y="-4" width="6" height="128" rx="3"/><rect x="36" y="-4" width="5" height="128" rx="2.500"/><rect x="52" y="-4" width="6" height="128" rx="3"/><rect x="76" y="-4" width="5" height="128" rx="2.500"/><rect x="104" y="-4" width="6" height="128" rx="3"/>
+    </g>
+    <g fill="#b0e6cf">
+      <rect x="7" y="30" width="8" height="2" rx="1"/><rect x="7" y="74" width="8" height="2" rx="1"/><rect x="51" y="20" width="8" height="2" rx="1"/><rect x="103" y="44" width="8" height="2" rx="1"/><rect x="103" y="92" width="8" height="2" rx="1"/>
+    </g>
+    <circle cx="60" cy="62" r="50" fill="url(#glow)"/>
+    <!-- the panda, peeking out between two stalks -->
+    <ellipse cx="60" cy="112" rx="36" ry="28" fill="#fff"/>
+    <path d="M96 112C96 124 80 134 60 136C80 126 90 112 88 94C93 99 96 105 96 112Z" fill="#e4ddf6"/>
+    <circle cx="34" cy="41" r="11" fill="#3a3340"/>
+    <circle cx="86" cy="41" r="11" fill="#3a3340"/>
+    <circle cx="34" cy="42" r="5" fill="#5a4f63"/>
+    <circle cx="86" cy="42" r="5" fill="#5a4f63"/>
+    <ellipse cx="60" cy="64" rx="33" ry="28" fill="#fff"/>
+    <path d="M93 64C93 79 79 92 60 92C56 92 52 91.500 49 90.500C70 88 84 76 85 46C90 51 93 57 93 64Z" fill="#e4ddf6"/>
+    <ellipse cx="46.500" cy="63" rx="8.500" ry="10.500" transform="rotate(22 46.500 63)" fill="#3a3340"/>
+    <ellipse cx="73.500" cy="63" rx="8.500" ry="10.500" transform="rotate(-22 73.500 63)" fill="#3a3340"/>
+    <circle cx="47.500" cy="62" r="4" fill="#fff"/>
+    <circle cx="72.500" cy="62" r="4" fill="#fff"/>
+    <circle cx="48" cy="62.500" r="2.500" fill="#2b2330"/>
+    <circle cx="72" cy="62.500" r="2.500" fill="#2b2330"/>
+    <circle cx="49" cy="61.300" r="0.900" fill="#fff"/>
+    <circle cx="73" cy="61.300" r="0.900" fill="#fff"/>
+    <ellipse cx="60" cy="73.500" rx="4.300" ry="3" fill="#3a3340"/>
+    <path d="M54.500 78.500Q57.300 82 60 78.500Q62.700 82 65.500 78.500" fill="none" stroke="#3a3340" stroke-width="1.700" stroke-linecap="round"/>
+    <ellipse cx="38" cy="75" rx="5.500" ry="3.500" fill="#ff8fb8" opacity="0.6"/>
+    <ellipse cx="82" cy="75" rx="5.500" ry="3.500" fill="#ff8fb8" opacity="0.6"/>
+    <!-- the two stalks she holds: jointed, lit down the left -->
+    <g>
+      <rect x="15" y="-6" width="12" height="132" rx="6" fill="#73cf86"/>
+      <rect x="15" y="-6" width="4.500" height="132" rx="2.200" fill="#aee8b7"/>
+      <rect x="13.500" y="22" width="15" height="3.500" rx="1.700" fill="#48a96c"/><rect x="13.500" y="58" width="15" height="3.500" rx="1.700" fill="#48a96c"/><rect x="13.500" y="96" width="15" height="3.500" rx="1.700" fill="#48a96c"/>
+      <rect x="93" y="-6" width="12" height="132" rx="6" fill="#73cf86"/>
+      <rect x="93" y="-6" width="4.500" height="132" rx="2.200" fill="#aee8b7"/>
+      <rect x="91.500" y="12" width="15" height="3.500" rx="1.700" fill="#48a96c"/><rect x="91.500" y="48" width="15" height="3.500" rx="1.700" fill="#48a96c"/><rect x="91.500" y="84" width="15" height="3.500" rx="1.700" fill="#48a96c"/>
+    </g>
+    <!-- her paws around them -->
+    <ellipse cx="23" cy="86" rx="10.500" ry="8" transform="rotate(-14 23 86)" fill="#3a3340"/>
+    <ellipse cx="97" cy="74" rx="10.500" ry="8" transform="rotate(14 97 74)" fill="#3a3340"/>
+    <!-- leaves -->
+    <g fill="#48a96c">
+      <path d="M27 24Q40 14 54 20Q41 27 27 24Z"/>
+      <path d="M93 14Q80 4 66 10Q79 17 93 14Z"/>
+      <path d="M27 60Q33 49 44 46Q40 57 27 60Z" opacity="0"/>
+    </g>
+    <g fill="#5cbd78">
+      <path d="M27 22Q34 8 48 5Q43 18 27 22Z"/>
+      <path d="M93 12Q87 -1 73 -3Q78 9 93 12Z"/>
+      <path d="M105 48Q114 40 124 42Q117 50 105 48Z"/>
+      <path d="M15 96Q6 88 -4 90Q3 98 15 96Z"/>
+    </g>
+  </g>
+</svg>

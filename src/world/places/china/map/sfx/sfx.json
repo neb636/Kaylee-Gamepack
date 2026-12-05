@@ -1,0 +1,9 @@
+[
+ { "id": "camel", "label": "the camels trot across the desert", "prompt": "A friendly camel gives one short soft grunt, then four quick padded footsteps on sand. Cute, toy-like, close. No music, no human voices.", "seconds": 1.5 },
+ { "id": "panda", "label": "the panda munches her bamboo", "prompt": "Two crunchy bites of a fresh bamboo stalk, then a tiny happy animal squeak. Cute, close, clean. No music, no human voices.", "seconds": 1.3 },
+ { "id": "sheep", "label": "a sheep hops on the grass", "prompt": "One short gentle lamb baa with a soft springy hop. Cute, toy-like. No music, no human voices.", "seconds": 1 },
+ { "id": "wall", "label": "the Great Wall's towers light up", "prompt": "Three small warm bells chiming one after another, rising, like little lanterns lighting up. Soft, bright, short. No music, no voices.", "seconds": 1.3 },
+ { "id": "snow", "label": "a flurry of snow", "prompt": "A soft puff of cold wind with a light icy glassy twinkle, like snowflakes falling. Gentle, magical, short. No music, no voices.", "seconds": 1.4 },
+ { "id": "firework", "label": "a firework over the fields", "prompt": "A small toy firework: a short soft rising whistle, then a gentle sparkly pop and crackle. Quiet and pretty, not loud, no bang. No music, no voices.", "seconds": 1.6 },
+ { "id": "dragon", "label": "the dragon leaps in the sea", "prompt": "A big friendly splash as a sea creature leaps out of the water, a soft playful low purr, then a splash back in. Warm, cute, not scary. No music, no human voices.", "seconds": 1.8 }
+]
