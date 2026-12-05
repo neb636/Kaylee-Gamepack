@@ -30,12 +30,42 @@ function load(url: string) {
     .finally(() => loading.delete(url))
 }
 
+let hush: GainNode | undefined
+let hushed = 0
+/** Everything an activity plays (its clips, beds and long synth loops) goes through this node, so the stamp screen
+ *  can quiet the whole activity at once: the activity stays mounted under the stamp and the video, and its night
+ *  crickets or simmering pot would otherwise play on over them. Synth loops connect here instead of a.destination. */
+export function activityOut(a: AudioContext): AudioNode {
+  if (!hush) {
+    hush = a.createGain()
+    hush.gain.value = hushed ? 0 : 1
+    hush.connect(a.destination)
+  }
+  return hush
+}
+
+/** Fade out every activity sound (the stamp screen and the video calls this) until the returned undo. The kit's
+ *  synth taps and chimes (sdk sounds), voices and the video's own sound don't go through here, so they still play. */
+export function hushActivity(): () => void {
+  const a = audio()
+  hushed++
+  if (a) activityOut(a)
+  if (a && hush && hushed === 1) hush.gain.setTargetAtTime(0, a.currentTime, 0.15)
+  let done = false
+  return () => {
+    if (done) return
+    done = true
+    hushed--
+    if (a && hush && hushed === 0) hush.gain.setTargetAtTime(1, a.currentTime, 0.05)
+  }
+}
+
 let master: GainNode | undefined
 function out(a: AudioContext) {
   if (!master) {
     master = a.createGain()
     master.gain.value = MASTER
-    master.connect(a.destination)
+    master.connect(activityOut(a))
     // A hidden tab (another app on the Mac, the iPad's home screen) goes quiet, so a bed never plays on behind her.
     const m = master
     document.addEventListener('visibilitychange', () => m.gain.setTargetAtTime(document.hidden ? 0 : MASTER, a.currentTime, 0.1))

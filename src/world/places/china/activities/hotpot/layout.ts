@@ -62,8 +62,14 @@ export function layout(W: number, H: number): Geo {
   const used = top0 + fH * 0.8 + rx * 1.25 + plate * (rows === 2 ? 1.75 : wide ? 0.75 : 1)
   const oy = Math.max(0, (H - used) * 0.62)
   const tableY = top0 + oy + fH * 0.8
-  const table = { cy: tableY + (H - tableY) * 1.25, rx: Math.max(W * 0.78, spread + fW), ry: (H - tableY) * 1.25 }
   const rimY = tableY + ry * 1.45
+  // Wide: the table is bigger than the screen and runs off its bottom. Upright, that made a round table look like a
+  // long one (taller than it was wide), so there it ends just past the front plates: its near edge curves round in
+  // view with a strip of floor below.
+  const near = Math.min(H - Math.max(16, H * 0.03), rimY + rx * 0.74 + plate * (rows === 2 ? 1.36 : 0.66) + plate * 0.42)
+  const table = wide
+    ? { cy: tableY + (H - tableY) * 1.25, rx: Math.max(W * 0.78, spread + fW), ry: (H - tableY) * 1.25 }
+    : { cy: (tableY + near) / 2, rx: Math.max(W * 0.72, spread + fW), ry: (near - tableY) / 2 }
   const tray = { cy: rimY + rx * 0.26, rx: Math.min(W * 0.48, rx * 2.15), ry: Math.min(W * 0.48, rx * 2.15) * K }
   const xs = [cx - spread, cx + spread, cx]
   const friends = xs.map((x) => ({ x, top: tableY - fH * 0.8 + edgeDrop(table, cx, x) * 0.85 }))

@@ -11,7 +11,8 @@
 //     </>
 //
 // `finishFor` also hands the finish to the test hook (`window.__kayleeWorld.finish`), so robots can skip to the stamp.
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { hushActivity } from './clips'
 import type { ActivityInfo, PlaceFact, PlaceProps, PlaceVideo } from '../types'
 import { StampEarned } from './StampEarned'
 import { VideoBreak } from './Theater'
@@ -51,6 +52,10 @@ export function useStampFlow({ meta, activity, earnStamp, setProgress, backToMap
     if (window.__kayleeWorld) window.__kayleeWorld.finish = finish
     return finish
   }
+
+  // The activity stays mounted under the stamp and the video: quiet its sounds (beds, loops, clips) until the map.
+  const showing = !!earned || !!video
+  useEffect(() => (showing ? hushActivity() : undefined), [showing])
 
   const layer = (node: ReactNode) => (opts.layer ? <div style={{ position: 'absolute', inset: 0, zIndex: 100 }}>{node}</div> : node)
 

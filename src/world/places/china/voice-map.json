@@ -1596,11 +1596,18 @@
     "file": "364f1742a2c0.mp3"
   },
   {
-    "text": "Everybody eat together!",
+    "text": "Plum juice for everyone! Tap a cup to cheer!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 1538,
-    "file": "73c51e055072.mp3"
+    "ms": 4200,
+    "file": "b4d6b793f409.mp3"
+  },
+  {
+    "text": "Plum juice for everyone! Click a cup to cheer!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 3408,
+    "file": "0a109e5db19d.mp3"
   },
   {
     "text": "Gan bay!",
