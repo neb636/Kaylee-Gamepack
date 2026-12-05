@@ -5,12 +5,160 @@
   "title": "China › Ice",
   "intro": "❄️ The Ice Castle (activities/ice): Harbin, where people build a whole city of ice every winter.",
   "page": "china-ice.html",
-  "audio": "china-ice.mp3",
+  "audio": null,
   "lines": 21,
   "seconds": 49,
   "missing": 0,
   "names": 0,
-  "flags": [],
+  "flags": [
+    {
+      "key": "ice.arrive.0",
+      "text": "Nee how! Brrr, so cold!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.arrive.1",
+      "text": "Help me build an ice castle!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.build",
+      "text": "Stack the ice! Build a castle!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.first",
+      "text": "Clink! More, more!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.hat.0",
+      "text": "An ice hat! Brrr!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.hat.1",
+      "text": "Hee hee! Chilly!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.tall",
+      "text": "So tall! Taller than me!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.tops",
+      "text": "Ooh, pointy tops!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.door",
+      "text": "A star for the top!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.night.touch",
+      "text": "Now tap the ice to light it up!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.night.mouse",
+      "text": "Now click the ice to light it up!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.glow",
+      "text": "Ooh! It glows!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.ready.touch",
+      "text": "All done? Tap the green check!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.ready.mouse",
+      "text": "All done? Click the green check!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.wow",
+      "text": "My ice castle! Wow!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.end",
+      "text": "Warm and bright! Shyeh shyeh!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.fact",
+      "text": "Harbin has a city made of ice!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.tapTiger.0",
+      "text": "Rrr, hello!",
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "key": "ice.tapTiger.1",
+      "text": "Brrr! Hee hee!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.hint",
+      "text": "Put the ice on the castle!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "ice.train",
+      "text": "China has super fast trains!",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
   "script": [
     {
       "path": [
@@ -24,10 +172,8 @@
       "part": "ice › arrive",
       "when": "The tiger, in the story (a tap skips it).",
       "ms": 2664,
-      "flags": [],
-      "span": [
-        0,
-        2.61
+      "flags": [
+        "new"
       ]
     },
     {
@@ -42,10 +188,8 @@
       "part": "ice › arrive",
       "when": "",
       "ms": 1800,
-      "flags": [],
-      "span": [
-        2.96,
-        4.7
+      "flags": [
+        "new"
       ]
     },
     {
@@ -59,10 +203,8 @@
       "part": "ice",
       "when": "Sparkle, when the first sled of ice blocks slides in.",
       "ms": 2904,
-      "flags": [],
-      "span": [
-        6.32,
-        9.16
+      "flags": [
+        "new"
       ]
     },
     {
@@ -76,10 +218,8 @@
       "part": "ice",
       "when": "The tiger, when her first block lands.",
       "ms": 2592,
-      "flags": [],
-      "span": [
-        9.51,
-        12.05
+      "flags": [
+        "new"
       ]
     },
     {
@@ -94,10 +234,8 @@
       "part": "ice › hat",
       "when": "The tiger, when a block lands on his head instead.",
       "ms": 2688,
-      "flags": [],
-      "span": [
-        13.67,
-        16.29
+      "flags": [
+        "new"
       ]
     },
     {
@@ -112,10 +250,8 @@
       "part": "ice › hat",
       "when": "",
       "ms": 1920,
-      "flags": [],
-      "span": [
-        16.64,
-        18.49
+      "flags": [
+        "new"
       ]
     },
     {
@@ -129,10 +265,8 @@
       "part": "ice",
       "when": "The tiger, the first time a tower is as tall as it can go.",
       "ms": 2592,
-      "flags": [],
-      "span": [
-        20.11,
-        22.63
+      "flags": [
+        "new"
       ]
     },
     {
@@ -146,10 +280,8 @@
       "part": "ice",
       "when": "The tiger, when the second sled slides in with windows and pointy tops.",
       "ms": 1920,
-      "flags": [],
-      "span": [
-        22.98,
-        24.85
+      "flags": [
+        "new"
       ]
     },
     {
@@ -157,16 +289,14 @@
         "ice",
         "door"
       ],
-      "text": "A door! And a star!",
+      "text": "A star for the top!",
       "voice": "tiger",
       "key": "ice.door",
       "part": "ice",
-      "when": "The tiger, when the third sled brings the castle's door and a star for the top.",
-      "ms": 2232,
-      "flags": [],
-      "span": [
-        25.2,
-        27.36
+      "when": "The tiger, when the third sled brings more blocks and a star for the top.",
+      "ms": 1800,
+      "flags": [
+        "new"
       ]
     },
     {
@@ -181,10 +311,8 @@
       "part": "ice › night",
       "when": "Sparkle, when the sun has gone down.",
       "ms": 2640,
-      "flags": [],
-      "span": [
-        28.98,
-        31.56
+      "flags": [
+        "new"
       ]
     },
     {
@@ -199,10 +327,8 @@
       "part": "ice › night",
       "when": "",
       "ms": 2760,
-      "flags": [],
-      "span": [
-        31.91,
-        34.6
+      "flags": [
+        "new"
       ]
     },
     {
@@ -216,10 +342,8 @@
       "part": "ice",
       "when": "The tiger, at the first light.",
       "ms": 1680,
-      "flags": [],
-      "span": [
-        36.22,
-        37.84
+      "flags": [
+        "new"
       ]
     },
     {
@@ -234,10 +358,8 @@
       "part": "ice › ready",
       "when": "Sparkle, once, when the green check pops in.",
       "ms": 2880,
-      "flags": [],
-      "span": [
-        39.46,
-        42.27
+      "flags": [
+        "new"
       ]
     },
     {
@@ -252,10 +374,8 @@
       "part": "ice › ready",
       "when": "",
       "ms": 2712,
-      "flags": [],
-      "span": [
-        42.62,
-        45.27
+      "flags": [
+        "new"
       ]
     },
     {
@@ -269,10 +389,8 @@
       "part": "ice",
       "when": "The festival: every light comes on and fireworks go up.",
       "ms": 2496,
-      "flags": [],
-      "span": [
-        46.89,
-        49.32
+      "flags": [
+        "new"
       ]
     },
     {
@@ -286,10 +404,8 @@
       "part": "ice",
       "when": "",
       "ms": 2184,
-      "flags": [],
-      "span": [
-        49.67,
-        51.8
+      "flags": [
+        "new"
       ]
     },
     {
@@ -303,10 +419,8 @@
       "part": "ice",
       "when": "Sparkle, when she pokes the ice city far away (an extra: never required listening).",
       "ms": 2791,
-      "flags": [],
-      "span": [
-        52.15,
-        54.94
+      "flags": [
+        "new"
       ]
     },
     {
@@ -321,10 +435,8 @@
       "part": "ice › tapTiger",
       "when": "The tiger, poked.",
       "ms": 1474,
-      "flags": [],
-      "span": [
-        56.56,
-        58.03
+      "flags": [
+        "reused"
       ]
     },
     {
@@ -339,10 +451,8 @@
       "part": "ice › tapTiger",
       "when": "",
       "ms": 1752,
-      "flags": [],
-      "span": [
-        58.38,
-        60.07
+      "flags": [
+        "new"
       ]
     },
     {
@@ -356,10 +466,8 @@
       "part": "ice",
       "when": "Sparkle, if she hasn't moved a block for a while (at most twice).",
       "ms": 1944,
-      "flags": [],
-      "span": [
-        61.69,
-        63.57
+      "flags": [
+        "new"
       ]
     },
     {
@@ -373,10 +481,8 @@
       "part": "ice",
       "when": "Sparkle, when she pokes the little train far away.",
       "ms": 2712,
-      "flags": [],
-      "span": [
-        63.92,
-        66.57
+      "flags": [
+        "new"
       ]
     }
   ]
