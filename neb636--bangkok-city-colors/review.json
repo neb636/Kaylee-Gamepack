@@ -1,9 +1,9 @@
 {
-  "title": "Bangkok map: the city in poster colors, lighter",
+  "title": "Bangkok map: a pastel city with depth",
   "checkIn": "fix",
-  "kaylee": "The city on the Bangkok map is a soft patchwork of pale pastel blocks with white streets: it reads as a real city, and the towers and toys stand out on it.",
+  "kaylee": "The city on the Bangkok map stands up off the board: most blocks are now little pastel buildings with shaded walls and short shadows, so it looks like a toy city rather than a flat print.",
   "questions": [
-    "Right now, or lighter still?"
+    "Block height: these, or lower (option below)?"
   ],
   "reels": [
     {
@@ -32,19 +32,24 @@
       "title": "The whole map (iPad)",
       "before": "pics/prev-ipad.jpg",
       "after": "pics/now-ipad.jpg",
-      "caption": "Before: the version you just saw. After: every color a step lighter, the purples lightest"
+      "caption": "Before: flat colored lots. After: the same colors, standing up as low buildings, a little taller toward the middle of town"
     },
     {
       "title": "Zoomed in on the east side",
       "before": "pics/prev-ipad-zoom.jpg",
       "after": "pics/now-ipad-zoom.jpg",
-      "caption": "The lavender and lilac blocks now sit back with the rest"
+      "caption": "Walls shaded in the block's own color, some with a box on the roof or stepped like a row of houses, each throwing a short shadow"
     },
     {
       "title": "On a phone",
       "before": "pics/prev-phone.jpg",
       "after": "pics/now-phone.jpg",
       "caption": "Same change on the small screen"
+    },
+    {
+      "title": "Option: lower blocks",
+      "after": "pics/option-low-zoom.jpg",
+      "caption": "About half the height: subtler, closer to the flat print"
     }
   ]
 }
