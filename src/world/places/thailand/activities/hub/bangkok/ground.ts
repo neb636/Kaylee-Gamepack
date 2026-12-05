@@ -203,6 +203,72 @@ export function crowns(o: District, iu: number, iv: number): [number, number, nu
   return out
 }
 
+/** The city's lots, the colors of a printed city map redone in the app's pastels: rose, blush, lavender, lilac, peach,
+ *  coral, butter, mint, sky. Cream lots keep it breathing; plum is the dark one that a few lots get, so the rest
+ *  stand out. */
+const LOT = {
+  rose: [246, 176, 196],
+  blush: [252, 210, 218],
+  lavender: [206, 190, 242],
+  lilac: [182, 160, 228],
+  peach: [252, 202, 164],
+  coral: [245, 160, 144],
+  butter: [252, 226, 150],
+  mint: [172, 226, 202],
+  sky: [174, 212, 242],
+  cream: [255, 240, 222],
+  plum: [172, 142, 198],
+} satisfies Record<string, [number, number, number]>
+/** Each district leans to two of the colors (its own patch you can see from far off), with the others sprinkled in. */
+const MOODS: (keyof typeof LOT)[][] = [
+  ['rose', 'peach'],
+  ['lavender', 'sky'],
+  ['butter', 'coral'],
+  ['mint', 'sky'],
+  ['peach', 'butter'],
+  ['lilac', 'blush'],
+  ['sky', 'mint'],
+  ['coral', 'rose'],
+]
+const ANY: (keyof typeof LOT)[] = ['rose', 'blush', 'lavender', 'lilac', 'peach', 'coral', 'butter', 'mint', 'sky']
+/** A lot: one, two or four squares of a district's street grid with no little street between them, in one color. */
+export interface Lot {
+  u0: number
+  v0: number
+  u1: number
+  v1: number
+  col: [number, number, number]
+  /** What's printed inside it: 0 nothing, 1 a paler roof, 2 thin lines (a row of houses). */
+  print: number
+}
+/** How wide the little streets between lots are (a square is 1). */
+const STREET = 0.075
+const lotCache = new Map<number, Lot>()
+/** The lot a square of a district's street grid belongs to. The grid goes in twos: each pair of squares by a pair is
+ *  one big lot, two long ones, or four little ones (a leafy square is always a lot of its own). */
+export function lotOf(o: District, iu: number, iv: number): Lot {
+  const key = (o.k * 4096 + (iu & 2047)) * 4096 + (iv & 2047)
+  const hit = lotCache.get(key)
+  if (hit) return hit
+  const [su, sv] = [Math.floor(iu / 2), Math.floor(iv / 2)]
+  const [bu, bv] = [su * 2, sv * 2]
+  let [u0, u1, v0, v1] = [iu, iu + 1, iv, iv + 1]
+  const mode = hashOf(su, sv, o.k, 11)
+  const green = [0, 1].some((a) => [0, 1].some((b) => leafy(o, bu + a, bv + b) > 0))
+  if (!green) {
+    if (mode < 0.3) [u0, u1, v0, v1] = [bu, bu + 2, bv, bv + 2]
+    else if (mode < 0.5) [u0, u1] = [bu, bu + 2]
+    else if (mode < 0.7) [v0, v1] = [bv, bv + 2]
+  }
+  const h = hashOf(u0, v0, o.k, 13)
+  const mood = MOODS[o.k % MOODS.length]
+  const name = h < 0.36 ? mood[0] : h < 0.56 ? mood[1] : h < 0.76 ? 'cream' : h < 0.965 ? ANY[Math.floor(hashOf(u0, v0, o.k, 14) * ANY.length)] : 'plum'
+  const p = hashOf(u0, v0, o.k, 15)
+  const lot: Lot = { u0, v0, u1, v1, col: LOT[name], print: name === 'plum' ? 0 : p < 0.3 ? 1 : p < 0.55 && u1 - u0 + v1 - v0 > 2 ? 2 : 0 }
+  for (let a = u0; a < u1; a++) for (let b = v0; b < v1; b++) lotCache.set((o.k * 4096 + (a & 2047)) * 4096 + (b & 2047), lot)
+  return lot
+}
+
 const JUNGLE_M = JUNGLE.map(([lon, lat, r]) => [toX(lon), toZ(lat), r * DEG_M] as const)
 
 // The field, worked out once a visit (it's the same every time).
@@ -407,6 +473,14 @@ export function buildGround(bag: Bag, input: GroundInput) {
 
 /** The districts' paper: creams and peaches close together (a map's print, not a quilt), and the orchard's greens. */
 const BLOCKS: [number, number, number][] = [[255, 244, 226], [255, 238, 220], [255, 246, 214], [255, 240, 230]]
+/** The leafy squares' paint: a big tree's dark rim, its leaves, its sunny top, and a garden's lawn. */
+const CROWN = { rim: [118, 190, 126, 255], leaf: [156, 216, 146, 255], lit: [204, 242, 182, 255], lawn: [196, 234, 170, 255] }
+/** The little streets between the lots: warm white, like the paper. */
+const STREET_COL = [255, 250, 241, 255]
+/** Half the width of the street where two districts meet (m). */
+const SEAM = STREET * BLOCK
+/** One painted pixel, in squares of the street grid. */
+const PX = 1 / (BLOCK * TEX)
 const ORCHARDS: [number, number, number][] = [[206, 238, 182], [215, 242, 190], [198, 234, 176]]
 
 function paint(f: Field, { shadows, plazas, casts, basins }: GroundInput) {
@@ -479,14 +553,62 @@ function paint(f: Field, { shadows, plazas, casts, basins }: GroundInput) {
     const all = allDistricts()
     const cs = all.map((d) => Math.cos(d.turn))
     const sn = all.map((d) => Math.sin(d.turn))
-    const last = { k: -1, iu: 0, iv: 0, leaf: 0 }
+    /** Where on the half-size district map another district (1) or the city's edge (2: water, a park, the jungle) is
+     *  next door, worked out once (the pixels near them are worked out exactly). */
+    const near = new Uint8Array(bw * bh)
+    for (let hy = 0; hy < bh; hy++)
+      for (let hx = 0; hx < bw; hx++) {
+        const k = cells[hy * bw + hx]
+        let flag = 0
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const [cx, cy] = [hx + dx, hy + dy]
+            if (cx < 0 || cy < 0 || cx >= bw || cy >= bh) continue
+            const n = cells[cy * bw + cx]
+            if ((n === 255) !== (k === 255)) flag |= 2
+            else if (n !== 255 && n !== k) flag |= 1
+          }
+        near[hy * bw + hx] = flag
+      }
+    /** The district at a spot (as the half-size map warps it) and how far it is (m) to the edge of the next one. */
+    const seamAt = (x: number, z: number) => {
+      const [wx, wz] = [x + wobble(x * 2.2, z * 2.2) * 0.03, z + wobble(z * 2.2, x * 2.2) * 0.03]
+      let [a, b, da, db] = [0, 0, Infinity, Infinity]
+      for (let j = 0; j < all.length; j++) {
+        const d = (all[j].x - wx) ** 2 + (all[j].z - wz) ** 2
+        if (d < da) [b, db, a, da] = [a, da, j, d]
+        else if (d < db) [b, db] = [j, d]
+      }
+      return { k: a, d: (db - da) / (2 * Math.hypot(all[a].x - all[b].x, all[a].z - all[b].z)) }
+    }
+    /** How much of a pixel is past an edge d away (in squares): blended, so the leaning lots aren't jagged. */
+    const cover = (d: number) => Math.min(1, Math.max(0, d / PX + 0.5))
+    const last: { k: number; iu: number; iv: number; leaf: number; lot: Lot } = { k: -1, iu: 0, iv: 0, leaf: 0, lot: lotOf(all[0], 0, 0) }
     for (let py = 0; py < h; py++) {
       const z = BOARD.z0 + ((py + 0.5) / h) * D
       const row = Math.min(bh - 1, py >> 1) * bw
       for (let px = 0; px < w; px++) {
-        const k = cells[row + Math.min(bw - 1, px >> 1)]
-        if (k === 255) continue
+        const hx = Math.min(bw - 1, px >> 1)
+        let k = cells[row + hx]
         const x = BOARD.x0 + ((px + 0.5) / w) * W
+        // Near the banks (and the parks and the jungle), how much of this very pixel is city, so the lots meet the
+        // promenade in a smooth line.
+        let bankIn = 1
+        const flag = near[row + hx]
+        if (flag & 2) {
+          if (f.park(x, z) || f.jungle(x, z)) continue
+          bankIn = Math.min(1, Math.max(0, (f.land(x, z) - 0.03) * TEX + 0.5))
+          if (bankIn <= 0) continue
+          if (k === 255) k = seamAt(x, z).k
+        } else if (k === 255) continue
+        // Near where two districts meet, the district and how far it is to the street between them are worked out
+        // for this very pixel (the district map is at half size: its edges would be stair steps).
+        let seamIn = 1
+        if (flag & 1) {
+          const s = seamAt(x, z)
+          k = s.k
+          seamIn = Math.min(1, Math.max(0, (s.d - SEAM) * TEX + 0.5))
+        }
         const u = (x * cs[k] + z * sn[k]) / BLOCK
         const v = (-x * sn[k] + z * cs[k]) / BLOCK
         const fu = u - Math.floor(u)
@@ -503,58 +625,67 @@ function paint(f: Field, { shadows, plazas, casts, basins }: GroundInput) {
           od[i + 2] = 146
           od[i + 3] = off > 0.1 ? 55 : 110
         } else {
-          // The little streets: a thin warm print. And the map's own rooftops, printed tone on tone inside most
-          // squares (one roof, or two side by side): the city looks built up without a single thing standing on it.
+          // The city printed like a poster map: lot after lot in solid pastels, warm white streets between them.
+          const iu = Math.floor(u)
+          const iv = Math.floor(v)
+          // (The pixels of one square come one after another: ask once a square.)
+          if (k !== last.k || iu !== last.iu || iv !== last.iv) {
+            last.k = k
+            last.iu = iu
+            last.iv = iv
+            last.leaf = out ? leafy(all[k], iu, iv) : 0
+            last.lot = lotOf(all[k], iu, iv)
+          }
+          const leaf = last.leaf
           const edge = Math.min(fu, 1 - fu, fv, 1 - fv)
-          if (edge > 0.06) {
-            const [iu, iv] = [Math.floor(u), Math.floor(v)]
+          if (leaf > 0) {
             // A leafy square: big trees, round and toon-flat with a darker rim and a sunny top-left, standing on a
-            // garden's lawn (the leafiest) or among the roofs (a yard's one or two trees).
-            // (The pixels of one square come one after another: ask once a square.)
-            if (k !== last.k || iu !== last.iu || iv !== last.iv) Object.assign(last, { k, iu, iv, leaf: out ? leafy(all[k], iu, iv) : 0 })
-            const leaf = last.leaf
-            if (leaf > 0) {
-              const lawn = leaf > 0.5 && lawnAt(all[k], iu, iv, fu, fv)
-              let crown = -1
+            // garden's lawn (the leafiest) or in a yard (one or two trees on the lot's color). Where two gardens meet,
+            // the little street between them is under the trees too.
+            const lawn = leaf > 0.5 && lawnAt(all[k], iu, iv, fu, fv)
+            let crown = -1
+            if (edge > 0.06)
               for (const [cu, cv, r] of crowns(all[k], iu, iv)) {
                 const d = Math.hypot(fu - cu, fv - cv) / r
                 if (d >= 1) continue
                 const lit = Math.hypot(fu - cu + r * 0.32, fv - cv + r * 0.34) / r < 0.42
                 crown = Math.max(crown, d > 0.8 ? 1 : lit ? 3 : 2)
               }
-              // (A yard's square keeps its rooftops round its tree.)
-              if (lawn || crown >= 0) {
-                const [r0, g0, b0, a0] = crown === 1 ? [118, 190, 126, 235] : crown === 2 ? [156, 216, 146, 240] : crown === 3 ? [204, 242, 182, 240] : [204, 236, 176, 215]
-                od[i] = r0
-                od[i + 1] = g0
-                od[i + 2] = b0
-                od[i + 3] = a0
-                continue
-              }
+            if (lawn || crown >= 0) {
+              od.set(crown === 1 ? CROWN.rim : crown === 2 ? CROWN.leaf : crown === 3 ? CROWN.lit : CROWN.lawn, i)
+              continue
             }
-            const hash = hashOf(iu, iv, k)
-            if (hash < 0.3 || edge < 0.2) continue
-            if (hash > 0.72 && Math.abs(fu - 0.5) < 0.045) continue
-            const warm = hash > 0.55
-            od[i] = warm ? 244 : 236
-            od[i + 1] = warm ? 170 : 196
-            od[i + 2] = warm ? 140 : 176
-            od[i + 3] = edge < 0.235 ? 26 : warm ? 46 : 58
+          }
+          const L: Lot = last.lot
+          const e = Math.min(u - L.u0, L.u1 - u, v - L.v0, L.v1 - v)
+          // (Where the streets of two districts meet, there's a street.)
+          const lotIn = cover(e - STREET) * seamIn
+          od[i + 3] = 255 * bankIn
+          if (lotIn <= 0) {
+            od[i] = STREET_COL[0]
+            od[i + 1] = STREET_COL[1]
+            od[i + 2] = STREET_COL[2]
             continue
           }
-          // (Where two gardens meet, the little street between them is under the trees too.)
-          const [iu, iv] = [Math.floor(u), Math.floor(v)]
-          if (out && leafy(all[k], iu, iv) > 0.5 && lawnAt(all[k], iu, iv, fu, fv)) {
-            od[i] = 204
-            od[i + 1] = 236
-            od[i + 2] = 176
-            od[i + 3] = 215
-            continue
+          let r0 = L.col[0]
+          let g0 = L.col[1]
+          let b0 = L.col[2]
+          // What's printed inside: a paler roof in the middle, or thin lines across it (a row of houses).
+          if (L.print === 1) {
+            const t = cover(e - 0.24) * 0.4
+            r0 += (255 - r0) * t
+            g0 += (255 - g0) * t
+            b0 += (255 - b0) * t
+          } else if (L.print === 2) {
+            const along = (((L.u1 - L.u0 >= L.v1 - L.v0 ? u - L.u0 : v - L.v0) * 3) % 1) - 0.5
+            const t = cover(Math.abs(along) - 0.45) * cover(e - 0.14) * 0.1
+            r0 *= 1 - t
+            g0 *= 1 - t * 1.2
+            b0 *= 1 - t
           }
-          od[i] = 232
-          od[i + 1] = 192
-          od[i + 2] = 160
-          od[i + 3] = edge > 0.035 ? 50 : 105
+          od[i] = STREET_COL[0] + (r0 - STREET_COL[0]) * lotIn
+          od[i + 1] = STREET_COL[1] + (g0 - STREET_COL[1]) * lotIn
+          od[i + 2] = STREET_COL[2] + (b0 - STREET_COL[2]) * lotIn
         }
       }
     }
@@ -628,14 +759,14 @@ function paint(f: Field, { shadows, plazas, casts, basins }: GroundInput) {
   // ---- The main roads: a soft pink kerb, the cream road on it.
   for (const r of ROADS) {
     line(r)
-    g.strokeStyle = 'rgba(240,188,168,0.8)'
-    g.lineWidth = TEX * 0.042
+    g.strokeStyle = 'rgba(236,178,170,0.85)'
+    g.lineWidth = TEX * 0.05
     g.stroke()
   }
   for (const r of ROADS) {
     line(r)
     g.strokeStyle = '#FFFFFF'
-    g.lineWidth = TEX * 0.028
+    g.lineWidth = TEX * 0.036
     g.stroke()
   }
 
