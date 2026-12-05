@@ -1,0 +1,6 @@
+[
+ { "id": "glint", "label": "the sun glints on the tallest pyramid", "prompt": "A bright magical sparkle glint, a tiny shimmering chime like sunlight flashing on gold. Soft, clean, toy-like. No music, no voices.", "seconds": 1.1 },
+ { "id": "fish", "label": "a fish jumps in the Nile", "prompt": "A little fish jumps out of a calm river and plops back in, a light round splash with a few drops. Soft, clean, toy-like. No music, no voices.", "seconds": 1.1 },
+ { "id": "fox", "label": "a fennec fox pops out of the sand", "prompt": "Soft dry sand shuffles as a small animal pops up out of a dune, a quick sandy rustle with a tiny cute yip at the end. Gentle, close. No music, no human voices.", "seconds": 1.2 },
+ { "id": "dolphin", "label": "a dolphin leaps in the Red Sea", "prompt": "A happy dolphin leaps out of the sea with a short friendly chirp and splashes back in. Bright, clean, playful. No music, no human voices.", "seconds": 1.6 }
+]

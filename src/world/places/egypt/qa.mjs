@@ -58,6 +58,23 @@ export const pacing = [
 /** Filmed moments (scripts/qa-motion.mjs): the core verbs, driven the way a child would. */
 export const motion = [
   {
+    // The map answers a tap on each part: a glint on the tallest pyramid, a fish in the Nile, a fennec fox in the sand, a dolphin in the Red Sea.
+    name: 'egypt-map-taps',
+    seconds: 9,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt`)
+      await page.waitForTimeout(900)
+      await skip(page)
+    },
+    act: async (page) => {
+      const box = await page.getByRole('button', { name: "Egypt's map" }).boundingBox()
+      for (const [x, y] of [[0.45, 0.27], [0.515, 0.56], [0.25, 0.85], [0.85, 0.6]]) {
+        await page.mouse.click(box.x + box.width * x, box.y + box.height * y)
+        await page.waitForTimeout(1900)
+      }
+    },
+  },
+  {
     name: 'nile-steer',
     seconds: 4,
     setup: async (page, base) => {
