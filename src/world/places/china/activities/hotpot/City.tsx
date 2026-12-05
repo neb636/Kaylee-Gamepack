@@ -50,8 +50,11 @@ const SPEED = { sky: 0.06, far2: 0.16, far: 0.32, mid: 0.62 }
  *  the right bank; `P` is how far the near layer pans from the left bank to the right. `s` is the scene's size unit
  *  (the height on a wide screen, a bit less than the width on a tall one). */
 export function cityLayout(W: number, H: number) {
-  const s = Math.min(H, W * 0.9)
-  const gy = H - Math.max(Math.min(H * 0.26, s * 0.36), s * 0.2) // the platforms' top, where everyone stands
+  // A tall phone: the scene grows to the screen's width and stands higher, with more river, cliff and stilts below it
+  // and the far city rising up into the sky, so it isn't a strip along the bottom of an empty sky.
+  const tall = H > W * 1.25
+  const s = Math.min(H, W * (tall ? 1 : 0.9))
+  const gy = H - (tall ? Math.max(H * 0.34, s * 0.2) : Math.max(Math.min(H * 0.26, s * 0.36), s * 0.2)) // the platforms' top, where everyone stands
   const BL = Math.max(0.84 * s, 0.45 * W) // the left bank's width
   const BR = Math.max(0.92 * s, 0.45 * W) // the right bank's width
   const R = Math.max(0.9 * W, s) // the river between them
@@ -59,7 +62,7 @@ export function cityLayout(W: number, H: number) {
   const XR = world - BR // where the right bank starts
   const P = world - W
   const yF = gy + 0.1 * s // the far shore
-  const fh = Math.max(0.4 * s, (yF - 120) * 0.5) // how high the far hills rise
+  const fh = Math.max(0.4 * s, (yF - 120) * (tall ? 0.62 : 0.5)) // how high the far hills rise
   // The cable, wheel to wheel, sagging a little in the middle.
   const xa = BL - 0.04 * s
   const xb = XR + 0.04 * s
@@ -444,7 +447,12 @@ const NearDrawing = memo(function NearDrawing({ lay }: { lay: CityLayout }) {
   // The right bank: the hill falls away under the house, and the deck stands on stilts over it.
   const hillR = (dx: number) => `M${f(world + 40)} ${f(H + 4)} L${f(world + 40)} ${f(gy + 0.08 * s)} C${f(XR + 0.6 * s)} ${f(gy + 0.1 * s)} ${f(XR + 0.25 * s)} ${f(gy + (H - gy) * 0.55)} ${f(XR + 0.02 * s + dx)} ${f(H - (H - gy) * 0.12)} C${f(XR - 0.06 * s + dx)} ${f(H)} ${f(XR - 0.1 * s + dx)} ${f(H)} ${f(XR - 0.14 * s + dx)} ${f(H + 4)}Z`
   // Little houses stacked on the left hillside below the platform.
-  const homes = [0.06, 0.22, 0.4, 0.58].map((u, i) => ({ x: BL * u + (i % 2) * 0.03 * s, y: gy + lip + 0.04 * s + (i % 2) * 0.06 * s, w: 0.13 * s, h: 0.07 * s }))
+  // On a tall phone the hillside is deep, so the houses go on down it in rows, each a little further left (it slopes
+  // down to the river on the right), every window lit.
+  const homeRows = Math.max(1, Math.floor((H - gy - 0.06 * s) / (0.15 * s)))
+  const homes = Array.from({ length: homeRows }, (_, r) =>
+    [0.06, 0.22, 0.4, 0.58].map((u, i) => ({ x: BL * u + (i % 2) * 0.03 * s - (r % 2) * 0.08 * s, y: gy + lip + 0.04 * s + (i % 2) * 0.06 * s + r * 0.15 * s, w: 0.13 * s, h: 0.07 * s })),
+  ).flat()
   // Stilts under the right deck.
   const stiltTop = gy + lip
   const hillRY = (x: number) => {
@@ -473,7 +481,7 @@ const NearDrawing = memo(function NearDrawing({ lay }: { lay: CityLayout }) {
           <rect x={f(h.x + h.w * 0.68)} y={f(h.y)} width={f(h.w * 0.32)} height={f(H - h.y + 4)} fill="#4A3D90" />
           <rect x={f(h.x - 0.01 * s)} y={f(h.y - 0.014 * s)} width={f(h.w + 0.02 * s)} height={f(0.02 * s)} rx={f(0.01 * s)} fill={HILL_SHADE} />
           <rect x={f(h.x + h.w * 0.16)} y={f(h.y + 0.02 * s)} width={f(0.026 * s)} height={f(0.026 * s)} rx={f(0.006 * s)} fill={LIT} />
-          {i % 2 === 0 && <rect x={f(h.x + h.w * 0.56)} y={f(h.y + 0.02 * s)} width={f(0.026 * s)} height={f(0.026 * s)} rx={f(0.006 * s)} fill={LIT} opacity="0.9" />}
+          {(i % 2 === 0 || i > 4) && <rect x={f(h.x + h.w * 0.56)} y={f(h.y + 0.02 * s)} width={f(0.026 * s)} height={f(0.026 * s)} rx={f(0.006 * s)} fill={LIT} opacity="0.9" />}
         </g>
       ))}
       {/* the platform's walkway, lit from above */}

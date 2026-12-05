@@ -7,6 +7,7 @@ import { Mascot, sounds, StarProgress, stopSpeaking, useOnline } from '../sdk'
 import { WinCeremony, type TrophyWin } from '../shell/WinCeremony'
 import { DOCK, DockGlyph, MapIcon, ShelfIcon, worldBack, type DockKind } from './HomeIcons'
 import { BarPill, TopBar } from './kit/Chrome'
+import { hushActivity } from './kit/clips'
 import { Flag } from './kit/Flag'
 import { HUB, SectionLinkProvider, type SectionLink } from './kit/sections'
 import { Theater } from './kit/Theater'
@@ -90,6 +91,9 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
     capture('world_trophy_won', { place_id: meta.id })
     setWon(true)
   }, [meta.id])
+
+  // The finale stays mounted under the trophy: quiet its beds and loops while the trophy shows.
+  useEffect(() => (won ? hushActivity() : undefined), [won])
 
   useEffect(() => {
     capture('world_place_opened', { place_id: meta.id, stamp_count: stamps.length })

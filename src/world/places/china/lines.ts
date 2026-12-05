@@ -252,8 +252,8 @@ export const L = {
     factPepper: 'Sichuan peppers make your lips tingle!',
     factCity: 'Chong-ching is a city built on mountains!',
 
-    // The payoff. Sparkle, then everyone lifts a cup.
-    finale: 'Everybody eat together!',
+    // The payoff. Dinner's done and the plum juice is poured: Sparkle, then everyone lifts a cup.
+    finale: onDevice('Plum juice for everyone! Tap a cup to cheer!', 'Plum juice for everyone! Click a cup to cheer!'),
     ganbei: [nainai('Gan bay!'), baobao('Gan bay!'), hong('Gan bay!')],
     cheers: 'Gan bay means cheers!',
     // Nai Nai, last of all.

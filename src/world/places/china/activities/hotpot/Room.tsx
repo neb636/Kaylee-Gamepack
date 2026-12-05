@@ -113,6 +113,9 @@ export function TableTop({ g }: { g: Geo }) {
     <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
       {/* the floor behind the table's sides */}
       <div style={{ position: 'absolute', left: 0, right: 0, top: g.tableY + (g.H - g.tableY) * 0.3, bottom: 0, background: '#E7B093' }} />
+      {/* its shadow on the floor and its thick near edge (both only show where the table ends on screen) */}
+      {e(g.cx, t.cy + edge * 3.2, t.rx * 0.98, t.ry, 'rgba(150,80,50,0.22)')}
+      {e(g.cx, t.cy + edge * 1.6, t.rx, t.ry, '#B8743F')}
       {e(g.cx, t.cy, t.rx, t.ry, '#D9925A')}
       {e(g.cx, t.cy + edge * 0.5, t.rx - edge, t.ry - edge * 0.5, '#F6C795')}
       {/* the tray: its thick edge, then its top */}

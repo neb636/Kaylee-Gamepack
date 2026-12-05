@@ -1,4 +1,5 @@
-// Hong, a shy red panda from Sichuan (reference: art/source/world/china/hong.png): a layered SVG puppet.
+// Hong, a shy red panda from Sichuan (reference: art/source/world/china/hong.png; redrawn 2026-12 toward a fluffier
+// reference: cheek ruffs, amber eyes, a tummy in his own fur, a dark-tipped tail and a mustard scarf): a layered SVG puppet.
 // Same rig as Bao Bao: ears and a ringed tail on springs (they lag and flop), breathing, blinks, eyes that follow her
 // finger, a mouth that opens with his voice, paws that wave and cheer. His special move is `standUp`: real red pandas
 // rise on their back legs to look big when surprised, so he crouches, stretches tall with paws up, holds it, and sits.
@@ -16,6 +17,13 @@ type Part =
   | 'blushL' | 'blushR' | 'belly'
 
 const RED = '#E4703C'
+const RUST = '#C9572E'
+const TUMMY = '#F39A63'
+const RING = '#FAD3AA'
+const TIP = '#A9452A'
+const SCARF = '#F2B43C'
+const SCARF_DARK = '#D98F22'
+const AMBER = '#C27024'
 const DARK = '#5B2F24'
 const CREAM = '#FFF1DC'
 const PAD = '#F4A0A8'
@@ -28,7 +36,12 @@ const LEG = 'M0 -50 C28 -50 48 -28 48 2 C48 34 26 54 0 54 C-26 54 -48 34 -48 2 C
 const EAR = 'M-46 14 C-58 -34 -34 -76 4 -90 C40 -70 58 -30 46 14 C22 26 -22 26 -46 14Z'
 const EAR_IN = 'M-32 8 C-38 -28 -22 -58 2 -68 C26 -52 38 -26 32 8 C14 16 -14 16 -32 8Z'
 const TAIL = 'M0 0 C46 -10 96 -30 112 -92 C122 -140 92 -178 60 -172 C36 -166 40 -128 30 -92 C18 -50 -8 -28 -22 12Z'
-const HEAD = 'M200 70 C290 70 342 118 350 186 C338 196 342 232 318 262 C290 298 250 304 200 304 C150 304 110 298 82 262 C58 232 62 196 50 186 C58 118 110 70 200 70Z'
+// The head: round on top, with fluffy cheek ruffs that stick out in three soft tufts each side (the reference's look).
+const RUFF_R = 'C358 190 366 200 362 208 C358 212 352 212 350 214 C360 220 362 230 358 236 C354 240 348 240 344 242 C350 250 348 260 340 264 C332 268 324 266 318 266'
+const RUFF_L = 'C76 266 68 268 60 264 C52 260 50 250 56 242 C52 240 46 240 42 236 C38 230 40 220 50 214 C48 212 42 212 38 208 C34 200 42 190 50 186'
+const HEAD = `M200 70 C290 70 342 118 350 186 ${RUFF_R} C290 298 250 304 200 304 C150 304 110 298 82 266 ${RUFF_L} C58 118 110 70 200 70Z`
+/** A cheek patch: cream from under the eye out to the tips of the ruff (the right one; the left is its mirror). */
+const CHEEK = `M270 230 C282 196 318 180 350 186 ${RUFF_R} C300 274 280 262 272 250 C268 244 268 236 270 230Z`
 
 /** Hong the red panda. Actions: standUp, cheer, hop, nod, shake, wiggle, munch, wave. Voice: hong. */
 export const Hong = forwardRef<PuppetHandle, { height?: string; style?: CSSProperties; flip?: boolean; onTap?: () => void }>(function Hong({ height, style, flip, onTap }, ref) {
@@ -176,7 +189,7 @@ export const Hong = forwardRef<PuppetHandle, { height?: string; style?: CSSPrope
         [p.eyeL, p.openL, p.happyL, p.irisL, 148],
         [p.eyeR, p.openR, p.happyR, p.irisR, 252],
       ] as const) {
-        setT(eye, `translate(${x} 196) scale(${eyeS} ${happy ? 1 : Math.max(0.06, f.blink * eyeS)})`)
+        setT(eye, `translate(${x} 198) scale(${eyeS * 1.14} ${(happy ? 1 : Math.max(0.06, f.blink * eyeS)) * 1.14})`)
         show(openG, !happy)
         show(arc, happy)
         setT(iris, `translate(${f.look.x * 4} ${f.look.y * 4})`)
@@ -206,9 +219,9 @@ export const Hong = forwardRef<PuppetHandle, { height?: string; style?: CSSPrope
       {!pass && (
         <g clipPath={`url(#${tailClip})`}>
           {[[0, 8], [-8, 34], [-16, 58], [-26, 80], [-40, 100], [-58, 118]].map(([a, d], i) => (
-            <path key={i} fill={i % 2 ? CREAM : RED} d="M-60 -14 L140 -14 L140 4 L-60 4Z" transform={`translate(${20 + a * -0.2 + i * 6} ${-d * 1.15}) rotate(${-8 - i * 4})`} />
+            <path key={i} fill={i % 2 ? RING : RED} d="M-60 -14 L140 -14 L140 4 L-60 4Z" transform={`translate(${20 + a * -0.2 + i * 6} ${-d * 1.15}) rotate(${-8 - i * 4})`} />
           ))}
-          <ellipse fill={CREAM} cx="52" cy="-172" rx="34" ry="24" />
+          <ellipse fill={TIP} cx="56" cy="-170" rx="40" ry="28" />
         </g>
       )}
     </g>
@@ -242,18 +255,33 @@ export const Hong = forwardRef<PuppetHandle, { height?: string; style?: CSSPrope
   const torso = (pass: boolean) => (
     <>
       <ellipse fill={RED} cx="200" cy="376" rx="100" ry="96" />
+      {!pass && <path fill={RUST} d="M110 330 C96 380 112 440 160 466 C120 446 104 400 118 346Z M290 330 C304 380 288 440 240 466 C280 446 296 400 282 346Z" />}
       <g ref={r('belly', pass)}>
-        <ellipse fill={CREAM} cx="200" cy="404" rx="62" ry="66" />
+        <ellipse fill={TUMMY} cx="200" cy="404" rx="62" ry="66" />
       </g>
     </>
   )
-  const ear = (s: 'L' | 'R', pass: boolean) => (
-    <g ref={r(s === 'L' ? 'earL' : 'earR', pass)}>
-      <path fill={CREAM} d={EAR} />
+  // His mustard scarf: a knitted band round the neck, one end hanging down his chest with a fringe.
+  const scarf = (pass: boolean) => (
+    <g>
+      <path fill={SCARF} d="M182 304 C176 330 170 360 160 392 C176 398 192 400 206 396 C206 366 210 336 214 306Z" />
+      <path fill={SCARF} d="M126 262 C160 282 240 282 274 262 L284 286 C292 296 292 312 284 320 C250 336 150 336 116 320 C108 312 108 296 116 286Z" />
       {!pass && (
         <>
-          <path fill="#7A3324" d={EAR_IN} transform="translate(0 8) scale(0.8)" />
-          
+          <path fill="none" stroke={SCARF_DARK} strokeWidth="4" strokeLinecap="round" d="M140 300 L136 326 M164 306 L162 332 M190 308 L190 334 M216 308 L218 334 M242 306 L244 332 M266 300 L270 324 M184 340 L174 384 M200 342 L194 392" />
+          <path fill="none" stroke={SCARF} strokeWidth="6" strokeLinecap="round" d="M166 398 L162 412 M180 400 L178 416 M194 400 L194 414" />
+        </>
+      )}
+    </g>
+  )
+  const ear = (s: 'L' | 'R', pass: boolean) => (
+    <g ref={r(s === 'L' ? 'earL' : 'earR', pass)}>
+      <path fill={RED} d={EAR} />
+      {!pass && (
+        <>
+          <path fill={CREAM} d={EAR_IN} transform="translate(0 2) scale(1.08)" />
+          <path fill="#6E2E20" d={EAR_IN} transform="translate(0 8) scale(0.8)" />
+          <path fill={CREAM} d="M-28 14 Q-24 -6 -14 -16 Q-10 -2 -2 -8 Q0 -26 8 -32 Q12 -12 20 -14 Q26 -2 28 14Z" />
         </>
       )}
     </g>
@@ -266,15 +294,15 @@ export const Hong = forwardRef<PuppetHandle, { height?: string; style?: CSSPrope
       {!pass && (
         <>
           {/* Cream cheek fluff, muzzle and eyebrow dots. */}
-          <path fill={CREAM} d="M52 188 C84 176 116 196 128 228 C118 262 96 280 82 262 C62 234 62 210 52 188Z" />
-          <path fill={CREAM} d="M348 188 C316 176 284 196 272 228 C282 262 304 280 318 262 C338 234 338 210 348 188Z" />
-          <path {...line(3)} d="M60 200 L74 204 M62 224 L76 224 M340 200 L326 204 M338 224 L324 224" />
+          <path fill={CREAM} d={CHEEK} />
+          <path fill={CREAM} d={CHEEK} transform="translate(400 0) scale(-1 1)" />
+          <path {...line(3)} d="M72 204 L88 208 M70 226 L86 226 M328 204 L312 208 M330 226 L314 226" />
           <g ref={part('face')}>
             <ellipse fill={CREAM} cx="200" cy="240" rx="72" ry="52" />
-            <ellipse fill={CREAM} cx="150" cy="150" rx="16" ry="10" transform="rotate(-14 150 150)" />
-            <ellipse fill={CREAM} cx="250" cy="150" rx="16" ry="10" transform="rotate(14 250 150)" />
-            {/* Dark tear lines down from the eyes. */}
-            <path fill="none" stroke="#B5502F" strokeWidth="9" strokeLinecap="round" d="M142 224 Q136 244 128 258 M258 224 Q264 244 272 258" />
+            <ellipse fill={CREAM} cx="148" cy="150" rx="21" ry="12" transform="rotate(-12 148 150)" />
+            <ellipse fill={CREAM} cx="252" cy="150" rx="21" ry="12" transform="rotate(12 252 150)" />
+            {/* Rusty tear marks from the eyes down through the cream, thinning as they go. */}
+            <path fill={RUST} d="M134 214 C144 218 146 230 140 246 C136 256 130 262 126 262 C128 248 128 230 134 214Z M266 214 C256 218 254 230 260 246 C264 256 270 262 274 262 C272 248 272 230 266 214Z" />
             <ellipse ref={part('blushL')} fill={BLUSH} rx="19" ry="12" />
             <ellipse ref={part('blushR')} fill={BLUSH} rx="19" ry="12" />
             {(['L', 'R'] as const).map((s) => {
@@ -283,12 +311,15 @@ export const Hong = forwardRef<PuppetHandle, { height?: string; style?: CSSPrope
                 <g key={s} ref={part(s === 'L' ? 'eyeL' : 'eyeR')}>
                   <g ref={part(s === 'L' ? 'openL' : 'openR')}>
                     <g ref={part(s === 'L' ? 'irisL' : 'irisR')}>
-                      <ellipse fill="#2E150B" rx="16" ry="21" />
-                      <circle fill="#fff" cx={-5 * k + 1} cy="-8" r="6" />
-                      <circle fill="#fff" cx={5 * k} cy="8" r="2.6" />
+                      <ellipse fill="#2E150B" rx="20" ry="24" />
+                      <ellipse fill={AMBER} cy="2" rx="16" ry="19.5" />
+                      <ellipse fill="#E7A24A" cx={2 * k} cy="9" rx="10" ry="9" />
+                      <ellipse fill="#2E150B" cy="1" rx="9.5" ry="12" />
+                      <circle fill="#fff" cx={-6 * k + 1} cy="-9" r="7" />
+                      <circle fill="#fff" cx={7 * k} cy="10" r="3" />
                     </g>
                   </g>
-                  <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(5, '#2E150B')} d="M-16 5 Q0 -14 16 5" />
+                  <path ref={part(s === 'L' ? 'happyL' : 'happyR')} {...line(5, '#2E150B')} d="M-19 5 Q0 -16 19 5" />
                 </g>
               )
             })}
@@ -327,6 +358,8 @@ export const Hong = forwardRef<PuppetHandle, { height?: string; style?: CSSPrope
             {leg(s, false)}
           </g>
         ))}
+        <g {...inkPass()}>{scarf(true)}</g>
+        {scarf(false)}
         <g {...inkPass()}>{headG(true)}</g>
         {headG(false)}
         {(['L', 'R'] as const).map((s) => (

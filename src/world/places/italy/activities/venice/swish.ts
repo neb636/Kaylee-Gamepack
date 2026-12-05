@@ -1,5 +1,6 @@
 // A soft, endless water swish under the boat: filtered noise whose loudness and brightness follow the boat's speed.
 // Started on her first touch (iPad Safari only plays sound after a tap), stopped when the activity closes.
+import { activityOut } from '../../../../kit/clips'
 import { audio } from '../../../../kit/sfx'
 
 let ctx: AudioContext | undefined
@@ -28,7 +29,7 @@ export function startSwish() {
   filter.frequency.value = 500
   gain = ctx.createGain()
   gain.gain.value = 0
-  source.connect(filter).connect(gain).connect(ctx.destination)
+  source.connect(filter).connect(gain).connect(activityOut(ctx))
   source.start()
 }
 
