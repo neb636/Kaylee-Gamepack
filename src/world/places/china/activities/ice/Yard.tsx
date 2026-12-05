@@ -122,8 +122,14 @@ export function Yard({ start, onSection, onDone, setProgress }: ActivityProps & 
   const hats = useRef(0)
   const pokes = useRef(0)
 
-  // A phone held upright has room for four towers; a phone on its side for three blocks up.
-  const [shape] = useState(() => ({ cols: window.innerWidth < 500 && window.innerHeight > window.innerWidth ? 4 : 5, rows: window.innerHeight < 560 && window.innerWidth > window.innerHeight ? 3 : 4 }))
+  // Every piece stays finger-sized (88 px on an iPad, 64 px on a phone), so a small phone gets four towers instead of
+  // five and a short screen three blocks up instead of four.
+  const [shape] = useState(() => {
+    const w = window.innerWidth
+    const h = window.innerHeight
+    const phone = Math.min(w, h) < 500
+    return { cols: phone && (h > w || w < 700) ? 4 : 5, rows: (w > h && h < 560) || (h > w && h < 740) ? 3 : 4 }
+  })
   const COLS = shape.cols
   const ROWS = shape.rows
   const first = start ?? 'build'
@@ -154,18 +160,18 @@ export function Yard({ start, onSection, onDone, setProgress }: ActivityProps & 
   const ready = fw > 0 && fh > 0
   const ground = landscape ? fh * 0.9 : fh * 0.62 // where the castle stands
   const front = landscape ? ground : fh * 0.96 // where the tiger and the sled stand (nearer, on an upright screen)
-  const slideCells = landscape ? 2 : 1.6
+  const slideCells = landscape ? 1.7 : 1.4
   const sledCols = landscape ? 2 : 3
-  const across = landscape ? 2.2 + slideCells + COLS + 0.7 + sledCols + 0.3 : slideCells + COLS + 0.3
-  const cell = Math.floor(Math.min((fw * 0.97) / across, (ground - 8) / (ROWS + 1.25), landscape ? Infinity : (front - ground) / 2.7))
+  const across = landscape ? 1.95 + slideCells + COLS + 0.4 + sledCols + 0.15 : slideCells + COLS + 0.1
+  const cell = Math.floor(Math.min((fw * 0.985) / across, (ground - 8) / (ROWS + 1.25), landscape ? Infinity : (front - ground) / 2.4))
   const S = slideCells * cell
-  const tigerH = cell * 2.6
+  const tigerH = cell * 2.3
   const tigerW = (tigerH * 400) / 480
   const left0 = (fw - (landscape ? across : slideCells + COLS) * cell) / 2
   const tigerX = landscape ? left0 : Math.max(6, fw * 0.04)
-  const slideX = landscape ? left0 + 2.2 * cell : left0
+  const slideX = landscape ? left0 + 1.95 * cell : left0
   const gridX = slideX + S
-  const sledX = landscape ? gridX + (COLS + 0.7) * cell : fw - (sledCols + 0.25) * cell - Math.max(6, fw * 0.03)
+  const sledX = landscape ? gridX + (COLS + 0.4) * cell : fw - (sledCols + 0.25) * cell - Math.max(6, fw * 0.03)
   const blockAt = (col: number, row: number) => ({ x: gridX + col * cell, y: ground - (row + 1) * cell })
   // What's left on the sled settles: a piece sits on the ones still under it in its own pile.
   const slotAt = (slot: number) => {
@@ -236,6 +242,7 @@ export function Yard({ start, onSection, onDone, setProgress }: ActivityProps & 
     await tween(0, 1, 0.6, (v) => setTiger(top.x * v, top.y * v - Math.sin(v * Math.PI) * g.cell * 0.9, 0, 1 - (1 - small) * v), 'easeOut')
     if (!alive()) return
     await wait(250)
+    if (!alive()) return
     void tiger.current?.play('whee')
     isfx.whoosh()
     if (line) void say(line)
@@ -247,6 +254,7 @@ export function Yard({ start, onSection, onDone, setProgress }: ActivityProps & 
     isfx.poof()
     setPoofs((p) => [...p, { id: Date.now(), x: seat.x + end.x, y: seat.y + end.y }])
     await wait(350)
+    if (!alive()) return
     void tiger.current?.play('hop')
     await tween(0, 1, 0.55, (v) => setTiger(end.x * (1 - v), end.y * (1 - v) - Math.sin(v * Math.PI) * g.cell * 0.6, 0, small + (1 - small) * v))
     setTiger(0, 0)
