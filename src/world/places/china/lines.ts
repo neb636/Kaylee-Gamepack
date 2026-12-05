@@ -239,9 +239,9 @@ export const L = {
   // ❄️ The Ice Castle (activities/ice): Harbin, where people build a whole city of ice every winter.
   ice: {
     // The tiger, in the story (a tap skips it).
-    arrive: [tiger('Nee how! Brrr, it is so cold!'), tiger('Help me build an ice castle!')],
+    arrive: [tiger('Nee how! Brrr, so cold!'), tiger('Help me build an ice castle!')],
     // Sparkle, when the first sled of ice blocks slides in.
-    build: 'Stack the ice blocks! Build a castle!',
+    build: 'Stack the ice! Build a castle!',
     // The tiger, when her first block lands.
     first: tiger('Clink! More, more!'),
     // The tiger, when a block lands on his head instead.
@@ -259,9 +259,9 @@ export const L = {
     // Sparkle, once, when the green check pops in.
     ready: onDevice('All done? Tap the green check!', 'All done? Click the green check!'),
     // The festival: every light comes on and the tiger slides down.
-    wow: tiger('My ice castle! So pretty!'),
+    wow: tiger('My ice castle! Wow!'),
     whee: tiger('Wheee!'),
-    fact: 'In Harbin, people build a whole city of ice!',
+    fact: 'Harbin builds a whole city of ice!',
     end: tiger('Shyeh shyeh! Thank you!'),
     // The tiger, poked.
     tapTiger: [tiger('Rrr, hello!'), tiger('Brrr! Hee hee!')],
