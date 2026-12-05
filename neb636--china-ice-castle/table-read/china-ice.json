@@ -1,0 +1,400 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "ice",
+  "title": "China › Ice",
+  "intro": "❄️ The Ice Castle (activities/ice): Harbin, where people build a whole city of ice every winter.",
+  "page": "china-ice.html",
+  "audio": "china-ice.mp3",
+  "lines": 22,
+  "seconds": 51,
+  "missing": 0,
+  "names": 0,
+  "flags": [],
+  "script": [
+    {
+      "path": [
+        "ice",
+        "arrive",
+        "0"
+      ],
+      "text": "Nee how! Brrr, so cold!",
+      "voice": "tiger",
+      "key": "ice.arrive.0",
+      "part": "ice › arrive",
+      "when": "The tiger, in the story (a tap skips it).",
+      "ms": 2664,
+      "flags": [],
+      "span": [
+        0,
+        2.61
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "arrive",
+        "1"
+      ],
+      "text": "Help me build an ice castle!",
+      "voice": "tiger",
+      "key": "ice.arrive.1",
+      "part": "ice › arrive",
+      "when": "",
+      "ms": 1800,
+      "flags": [],
+      "span": [
+        2.96,
+        4.7
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "build"
+      ],
+      "text": "Stack the ice! Build a castle!",
+      "voice": "sparkle",
+      "key": "ice.build",
+      "part": "ice",
+      "when": "Sparkle, when the first sled of ice blocks slides in.",
+      "ms": 2904,
+      "flags": [],
+      "span": [
+        6.32,
+        9.16
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "first"
+      ],
+      "text": "Clink! More, more!",
+      "voice": "tiger",
+      "key": "ice.first",
+      "part": "ice",
+      "when": "The tiger, when her first block lands.",
+      "ms": 2592,
+      "flags": [],
+      "span": [
+        9.51,
+        12.05
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "hat",
+        "0"
+      ],
+      "text": "An ice hat! Brrr!",
+      "voice": "tiger",
+      "key": "ice.hat.0",
+      "part": "ice › hat",
+      "when": "The tiger, when a block lands on his head instead.",
+      "ms": 2688,
+      "flags": [],
+      "span": [
+        13.67,
+        16.29
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "hat",
+        "1"
+      ],
+      "text": "Hee hee! Chilly!",
+      "voice": "tiger",
+      "key": "ice.hat.1",
+      "part": "ice › hat",
+      "when": "",
+      "ms": 1920,
+      "flags": [],
+      "span": [
+        16.64,
+        18.49
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "tall"
+      ],
+      "text": "So tall! Taller than me!",
+      "voice": "tiger",
+      "key": "ice.tall",
+      "part": "ice",
+      "when": "The tiger, the first time a tower is as tall as it can go.",
+      "ms": 2592,
+      "flags": [],
+      "span": [
+        20.11,
+        22.63
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "tops"
+      ],
+      "text": "Ooh, pointy tops!",
+      "voice": "tiger",
+      "key": "ice.tops",
+      "part": "ice",
+      "when": "The tiger, when the second sled slides in with windows and pointy tops.",
+      "ms": 1920,
+      "flags": [],
+      "span": [
+        22.98,
+        24.85
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "slide"
+      ],
+      "text": "A slide! I love slides!",
+      "voice": "tiger",
+      "key": "ice.slide",
+      "part": "ice",
+      "when": "The tiger, when the third sled brings the slide.",
+      "ms": 2808,
+      "flags": [],
+      "span": [
+        25.2,
+        27.95
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "night",
+        "touch"
+      ],
+      "text": "Now tap the ice to light it up!",
+      "voice": "sparkle",
+      "key": "ice.night.touch",
+      "part": "ice › night",
+      "when": "Sparkle, when the sun has gone down.",
+      "ms": 2640,
+      "flags": [],
+      "span": [
+        29.57,
+        32.15
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "night",
+        "mouse"
+      ],
+      "text": "Now click the ice to light it up!",
+      "voice": "sparkle",
+      "key": "ice.night.mouse",
+      "part": "ice › night",
+      "when": "",
+      "ms": 2760,
+      "flags": [],
+      "span": [
+        32.5,
+        35.19
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "glow"
+      ],
+      "text": "Ooh! It glows!",
+      "voice": "tiger",
+      "key": "ice.glow",
+      "part": "ice",
+      "when": "The tiger, at the first light.",
+      "ms": 1680,
+      "flags": [],
+      "span": [
+        36.81,
+        38.43
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "ready",
+        "touch"
+      ],
+      "text": "All done? Tap the green check!",
+      "voice": "sparkle",
+      "key": "ice.ready.touch",
+      "part": "ice › ready",
+      "when": "Sparkle, once, when the green check pops in.",
+      "ms": 2880,
+      "flags": [],
+      "span": [
+        40.05,
+        42.86
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "ready",
+        "mouse"
+      ],
+      "text": "All done? Click the green check!",
+      "voice": "sparkle",
+      "key": "ice.ready.mouse",
+      "part": "ice › ready",
+      "when": "",
+      "ms": 2712,
+      "flags": [],
+      "span": [
+        43.21,
+        45.86
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "wow"
+      ],
+      "text": "My ice castle! Wow!",
+      "voice": "tiger",
+      "key": "ice.wow",
+      "part": "ice",
+      "when": "The festival: every light comes on and the tiger slides down.",
+      "ms": 2496,
+      "flags": [],
+      "span": [
+        47.48,
+        49.91
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "whee"
+      ],
+      "text": "Wheee!",
+      "voice": "tiger",
+      "key": "ice.whee",
+      "part": "ice",
+      "when": "",
+      "ms": 888,
+      "flags": [],
+      "span": [
+        50.26,
+        51.09
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "end"
+      ],
+      "text": "Warm and bright! Shyeh shyeh!",
+      "voice": "tiger",
+      "key": "ice.end",
+      "part": "ice",
+      "when": "",
+      "ms": 2184,
+      "flags": [],
+      "span": [
+        51.44,
+        53.57
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "fact"
+      ],
+      "text": "Harbin has a city made of ice!",
+      "voice": "sparkle",
+      "key": "ice.fact",
+      "part": "ice",
+      "when": "Sparkle, when she pokes the ice city far away (an extra: never required listening).",
+      "ms": 2791,
+      "flags": [],
+      "span": [
+        53.92,
+        56.71
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "tapTiger",
+        "0"
+      ],
+      "text": "Rrr, hello!",
+      "voice": "tiger",
+      "key": "ice.tapTiger.0",
+      "part": "ice › tapTiger",
+      "when": "The tiger, poked.",
+      "ms": 1474,
+      "flags": [],
+      "span": [
+        58.33,
+        59.8
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "tapTiger",
+        "1"
+      ],
+      "text": "Brrr! Hee hee!",
+      "voice": "tiger",
+      "key": "ice.tapTiger.1",
+      "part": "ice › tapTiger",
+      "when": "",
+      "ms": 1752,
+      "flags": [],
+      "span": [
+        60.15,
+        61.84
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "hint"
+      ],
+      "text": "Put the ice on the castle!",
+      "voice": "sparkle",
+      "key": "ice.hint",
+      "part": "ice",
+      "when": "Sparkle, if she hasn't moved a block for a while (at most twice).",
+      "ms": 1944,
+      "flags": [],
+      "span": [
+        63.46,
+        65.34
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "train"
+      ],
+      "text": "China has super fast trains!",
+      "voice": "sparkle",
+      "key": "ice.train",
+      "part": "ice",
+      "when": "Sparkle, when she pokes the little train far away.",
+      "ms": 2712,
+      "flags": [],
+      "span": [
+        65.69,
+        68.34
+      ]
+    }
+  ]
+}
