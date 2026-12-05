@@ -1,0 +1,42 @@
+{
+  "title": "Hotpot Night: five fixes",
+  "checkIn": "fix",
+  "kaylee": "The stamp screen and the red panda video are quiet now, Hong is a fluffier red panda in a scarf, and the phone shows a round table and a city that fills the screen.",
+  "questions": [
+    "Hong's sticker is still the old picture (no scarf). Swap it for the new Hong standing tall?",
+    "Keep the mustard scarf on Hong?"
+  ],
+  "pictures": [
+    {
+      "title": "Hong",
+      "before": "pics/hong-before.png",
+      "after": "pics/hong-after.png",
+      "caption": "Fluffy cheek ruffs, big amber eyes, rusty ears, his own-fur tummy, a dark-tipped tail and a mustard scarf, like your reference"
+    },
+    {
+      "title": "The city on a phone",
+      "after": "pics/door-both.jpg",
+      "caption": "The scene is bigger and stands higher; the river, the stilts and the houses down the hill fill the bottom"
+    },
+    {
+      "title": "The table on a phone",
+      "after": "pics/finale-both.jpg",
+      "caption": "A round table: its near edge curves in view, with floor below it"
+    },
+    {
+      "title": "With the plates",
+      "after": "pics/r1-both.jpg",
+      "caption": "Every plate still sits on the table"
+    }
+  ],
+  "links": [
+    {
+      "label": "The city (try it on your phone)",
+      "hash": "#/world/china/hotpot/door"
+    },
+    {
+      "label": "The toast (new line, then the stamp: quiet now)",
+      "hash": "#/world/china/hotpot/finale"
+    }
+  ]
+}
