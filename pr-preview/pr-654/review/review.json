@@ -1,0 +1,64 @@
+{
+ "listens": [
+  {
+   "title": "The map's taps",
+   "audio": "sfx/map.mp3",
+   "items": [
+    {
+     "text": "the sun glints on the tallest pyramid",
+     "at": 0,
+     "end": 1.08
+    },
+    {
+     "text": "a fish jumps in the Nile",
+     "at": 1.78,
+     "end": 2.83
+    },
+    {
+     "text": "a fennec fox pops out of the sand",
+     "at": 3.53,
+     "end": 4.73
+    },
+    {
+     "text": "a dolphin leaps in the Red Sea",
+     "at": 5.43,
+     "end": 7.03
+    }
+   ]
+  }
+ ],
+ "title": "Egypt's map, drawn by hand",
+ "checkIn": "fix",
+ "kaylee": "Egypt's map is a real map now: the Nile's green ribbon through the sand, the pyramids and the Sphinx, camels, oases and the Red Sea. Tap the pyramids, the river, the sand or the sea and something small happens.",
+ "questions": [
+  "The Sphinx on the map wears a blue and gold headdress. Keep it, or plain stone?",
+  "The pins now show each game's own picture instead of an emoji. Keep?"
+ ],
+ "reels": [
+  {
+   "name": "egypt-map",
+   "moments": [
+    "egypt-map-taps"
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "title": "The map",
+   "before": "pics/map-old.jpg",
+   "after": "pics/map-new.jpg",
+   "caption": "The generated picture, and the new one drawn from Egypt's real outline and river"
+  },
+  {
+   "title": "On the iPad",
+   "after": "pics/hub-new.jpg",
+   "caption": "Each pin stands beside its place. Luxor is a king's tomb in the cliffs, with no temple anywhere"
+  }
+ ],
+ "links": [
+  {
+   "label": "Open Egypt's map",
+   "hash": "#/world/egypt"
+  }
+ ]
+}
