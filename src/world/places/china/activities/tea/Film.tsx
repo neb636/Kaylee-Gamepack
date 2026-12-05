@@ -54,7 +54,8 @@ const BEATS: Beat[] = [
 
 /** Seconds a line takes to say: its clip, or a guess from its words (the same guess 3D films make). */
 const lineSeconds = (l: Line) => (lineMs(l) > 0 ? lineMs(l) : lineText(l).length * 62 + 500) / 1000
-const beatSeconds = (b: Beat) => (b.turn ? TURN_S : 0) + (b.sayAt ?? 0.3) + lineSeconds(b.say) + (b.hold ?? 0.45)
+/** If a line's audio stalls, the film goes on anyway this long after it should have ended. */
+const STALL_S = 3
 
 const SPEAKERS: Record<string, Speaker> = {
   baobao: { name: 'Bao Bao', icon: '🐼', color: '#FF8FB8' },
@@ -82,35 +83,33 @@ export function TeaFilm({ onDone }: { onDone: () => void }) {
   }
 
   useEffect(() => tsfx.bed(), [])
+  // One beat after another. A beat lasts as long as its line takes to say (plus its pauses), and it waits for the
+  // voice itself: on a slow connection a clip starts late, and the next line must not cut it off. In a silent test
+  // browser the clip's length alone keeps the pace; a line that stalls is given up on after STALL_S more seconds.
   useEffect(() => {
-    let t = 0
-    BEATS.forEach((b, n) => {
-      const cover = b.turn ? TURN_S : 0
-      timers.later(() => {
+    void (async () => {
+      for (let n = 0; n < BEATS.length; n++) {
+        const b = BEATS[n]
+        if (done.current) return
         setI(n)
         setWords(null)
-        if (b.turn) tsfx.page()
-      }, t * 1000)
-      timers.later(
-        () => {
-          setShown(n)
-          b.sound?.()
-          for (const [who, action] of Object.entries(b.act ?? {}) as [Who, string][]) void actors.current[who]?.play(action)
-        },
-        (t + cover) * 1000 + 30,
-      )
-      if (b.then) timers.later(() => void actors.current[b.then![1]]?.play(b.then![2]), (t + cover + b.then[0]) * 1000)
-      timers.later(
-        () => {
-          if (done.current) return
-          setWords(b.say)
-          void say(b.say)
-        },
-        (t + cover + (b.sayAt ?? 0.3)) * 1000,
-      )
-      t += beatSeconds(b)
-    })
-    timers.later(finish, t * 1000)
+        if (b.turn) {
+          tsfx.page()
+          await timers.wait(TURN_S * 1000)
+        }
+        setShown(n)
+        b.sound?.()
+        for (const [who, action] of Object.entries(b.act ?? {}) as [Who, string][]) void actors.current[who]?.play(action)
+        if (b.then) timers.later(() => void actors.current[b.then![1]]?.play(b.then![2]), b.then[0] * 1000)
+        await timers.wait((b.sayAt ?? 0.3) * 1000)
+        if (done.current) return
+        setWords(b.say)
+        const secs = lineSeconds(b.say)
+        await Promise.all([timers.wait(secs * 1000), Promise.race([say(b.say), timers.wait((secs + STALL_S) * 1000)])])
+        await timers.wait((b.hold ?? 0.45) * 1000)
+      }
+      finish()
+    })()
   }, [])
 
   const beat = BEATS[i]

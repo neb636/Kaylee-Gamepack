@@ -105,6 +105,7 @@ export function Hill({ start, onSection, onDone, setProgress }: ActivityProps & 
   const bushFoot = fh * NEAR + bushH * 0.3
   const sprigH = Math.max(bushH * 0.42, 54)
   const sprigW = (sprigH * SPRIG_W) / SPRIG_H
+  const target = Math.min(fw, fh) < 500 ? 64 : 88
   const who = Math.min(fh * (landscape ? 0.34 : 0.26), fw * 0.3)
   const ground = fh * PATH
   const baoX = fw * (landscape ? 0.09 : 0.14)
@@ -401,13 +402,13 @@ export function Hill({ start, onSection, onDone, setProgress }: ActivityProps & 
 
             {/* The tips. */}
             {tips.map((t) => (
-              <TipView key={t.id} at={tipAt(t)} w={sprigW} h={sprigH} pull={bushW * FEEL.pull} glow={phase === 'pick' && count === 0} onPop={popped} onRelease={(x, y) => release(t, x, y)} onAuto={(x, y) => (popped(), release(t, x, y, true))} onTouch={touch} />
+              <TipView key={t.id} at={tipAt(t)} w={sprigW} h={sprigH} target={target} pull={bushW * FEEL.pull} glow={phase === 'pick' && count === 0} onPop={popped} onRelease={(x, y) => release(t, x, y)} onAuto={(x, y) => (popped(), release(t, x, y, true))} onTouch={touch} />
             ))}
 
             {/* Tips in the air, and the ones lying on the path. */}
             {loose.map((l) =>
               l.down ? (
-                <button key={`d${l.id}`} aria-label="A tea tip on the path" onClick={() => pickUp(l)} style={{ ...BARE, position: 'absolute', left: l.x, top: l.y, width: Math.max(sprigW, 64), height: Math.max(sprigH, 64), translate: '-50% -70%', rotate: '72deg', zIndex: 4 }}>
+                <button key={`d${l.id}`} aria-label="A tea tip on the path" onClick={() => pickUp(l)} style={{ ...BARE, position: 'absolute', left: l.x, top: l.y, width: Math.max(sprigW, target), height: Math.max(sprigH, target), translate: '-50% -70%', rotate: '72deg', zIndex: 4 }}>
                   <Sprig style={{ width: sprigW, height: sprigH, margin: 'auto' }} />
                 </button>
               ) : (
@@ -446,7 +447,9 @@ export function Hill({ start, onSection, onDone, setProgress }: ActivityProps & 
           </>
         )}
       </div>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 'var(--top-clear)', display: 'flex', justifyContent: 'center', pointerEvents: 'none', zIndex: 8, padding: '0 12px' }}>{prompt && <PromptBubble text={prompt} />}</div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 'var(--top-clear)', display: 'flex', justifyContent: 'center', pointerEvents: 'none', zIndex: 8, padding: '0 12px' }}>
+        <div style={{ pointerEvents: 'auto' }}>{prompt && <PromptBubble text={prompt} />}</div>
+      </div>
     </div>
   )
 }
@@ -455,7 +458,7 @@ const BARE: CSSProperties = { border: 'none', background: 'none', padding: 0, di
 
 /** One tip on a bush. A pull stretches it toward her finger until it snaps off and rides in her hand; letting go
  *  sooner springs it back. The first tap makes it wiggle, the second picks it for her. */
-function TipView({ at, w, h, pull, glow, onPop, onRelease, onAuto, onTouch }: { at: { x: number; y: number }; w: number; h: number; pull: number; glow: boolean; onPop: () => void; onRelease: (x: number, y: number) => void; onAuto: (x: number, y: number) => void; onTouch: () => void }) {
+function TipView({ at, w, h, target, pull, glow, onPop, onRelease, onAuto, onTouch }: { at: { x: number; y: number }; w: number; h: number; target: number; pull: number; glow: boolean; onPop: () => void; onRelease: (x: number, y: number) => void; onAuto: (x: number, y: number) => void; onTouch: () => void }) {
   const hit = useRef<HTMLDivElement>(null)
   const art = useRef<HTMLDivElement>(null)
   const off = useRef(false)
@@ -504,8 +507,9 @@ function TipView({ at, w, h, pull, glow, onPop, onRelease, onAuto, onTouch }: { 
       art.current?.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-16deg) scaleY(1.2)' }, { transform: 'rotate(12deg) scaleY(1.1)' }, { transform: 'rotate(0)' }], { duration: 380 })
     },
   })
-  const side = Math.max(w, 64)
-  const tall = Math.max(h, 64)
+  // A finger-sized place to pull: 88 px on an iPad, 64 on a phone (rule 4), however small the sprig is drawn.
+  const side = Math.max(w, target)
+  const tall = Math.max(h, target)
   return (
     <div ref={hit} role="button" aria-label="A tea tip" data-tip style={{ position: 'absolute', left: at.x - side / 2, top: at.y - tall, width: side, height: tall, display: 'grid', placeItems: 'end center', zIndex: 4, cursor: 'grab' }}>
       <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', bounce: 0.55, duration: 0.6 }} style={{ transformOrigin: '50% 100%' }}>
