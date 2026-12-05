@@ -58,7 +58,7 @@ const meta: PlaceMeta = {
     { id: 'dumplings', youtubeId: 'kSYHUdR6bow', icon: '🥟', title: 'Molly Makes Chinese Dumplings', say: L.videos.dumplings, after: 'dumplings' },
     { id: 'shanghai', youtubeId: 'kdjjNeM7ULI', icon: '🏙️', title: 'Shanghai at Night with Kids', say: L.videos.shanghai },
     { id: 'dragon-dance', youtubeId: 'hcWaPMg-rf8', icon: '🐉', title: 'How to Dragon Dance for Kids', say: L.videos.dragonDance },
-    { id: 'harbin', youtubeId: 'YGXW1wBIvPw', icon: '❄️', title: "Harbin's Ice Festival with Kids", say: L.videos.harbin, after: 'ice' },
+    { id: 'harbin', youtubeId: 'QMiHrHyOjzE', icon: '❄️', title: 'Harbin Ice and Snow Festival', say: L.videos.harbin, after: 'ice', start: 16, tall: true },
     { id: 'li-river', youtubeId: 'CHPh7Xnwaf8', icon: '⛰️', title: 'Cruise Down the Li River', say: L.videos.liRiver },
     { id: 'counting', youtubeId: '_PMIWi2xsEk', icon: '🔢', title: 'Sing and Count to Ten in Mandarin', say: L.videos.counting },
     { id: 'new-year', youtubeId: 'OND-2-ZwmUI', icon: '🧧', title: 'Chinese New Year', say: L.videos.newYear },
