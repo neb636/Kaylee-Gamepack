@@ -1,8 +1,30 @@
 {
-  "title": "Bamboo Forest: the glowing shoot isn't cut off",
+  "title": "Bamboo Forest: no more cut-off leaves on iPhone",
   "checkIn": "fix",
-  "kaylee": "On iPhone, the glowing bamboo shoot shows its whole leafy top and dirt mound instead of a sliced-off box.",
+  "kaylee": "On iPhone, the glowing shoot and the leaf pile Bao Bao lands in both show whole leaves, not sliced-off edges.",
   "questions": [],
-  "links": [{ "label": "Play it: make one taller", "hash": "#/world/china/bamboo/r2" }],
-  "pictures": [{ "title": "Make one taller (iPhone, Safari)", "before": "pics/before.jpg", "after": "pics/after.jpg", "caption": "The glow used to cut the leaves and dirt off at the stalk's edges" }]
+  "links": [
+    {
+      "label": "Play it: make one taller",
+      "hash": "#/world/china/bamboo/r2"
+    },
+    {
+      "label": "Play it: climb, bend, tumble",
+      "hash": "#/world/china/bamboo/payoff"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "Make one taller (iPhone, Safari)",
+      "before": "pics/before.jpg",
+      "after": "pics/after.jpg",
+      "caption": "The glow used to cut the leaves and dirt off at the stalk's edges"
+    },
+    {
+      "title": "The leaf pile (your screenshot, then the fix)",
+      "before": "pics/pile-before.jpg",
+      "after": "pics/pile-after.jpg",
+      "caption": "The leaves in front of her were cut along a straight line; now they're whole leaves"
+    }
+  ]
 }
