@@ -1,0 +1,63 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "hotpot.car",
+  "title": "China › Hotpot › Car",
+  "intro": "Sparkle, when the cable car glows.",
+  "page": "china-hotpot-car.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 3,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "hotpot.car.touch",
+      "text": "Tap the cable car!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hotpot.car.mouse",
+      "text": "Click the cable car!",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "hotpot",
+        "car",
+        "touch"
+      ],
+      "text": "Tap the cable car!",
+      "voice": "sparkle",
+      "key": "hotpot.car.touch",
+      "part": "hotpot › car",
+      "when": "Sparkle, when the cable car glows.",
+      "ms": 1639,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hotpot",
+        "car",
+        "mouse"
+      ],
+      "text": "Click the cable car!",
+      "voice": "sparkle",
+      "key": "hotpot.car.mouse",
+      "part": "hotpot › car",
+      "when": "",
+      "ms": 1700,
+      "flags": [
+        "new"
+      ]
+    }
+  ]
+}
