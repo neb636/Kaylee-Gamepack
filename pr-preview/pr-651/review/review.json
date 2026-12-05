@@ -3,7 +3,6 @@
   "checkIn": "fix",
   "kaylee": "A new map of China with a picture pin for each place. The map plays back when she pokes it: the camels trot, the panda hops, the sea dragon leaps, and a firework goes up where she taps.",
   "questions": [
-    "Taiwan is drawn pale like the other neighbours (the map data's borders); the old picture had it green like the mainland. Pale or green?",
     "The plum blossom branch in the top corner: keep or drop?",
     "The parade panel now shows Long Long (the parade's own dragon puppet) instead of the dragon emoji: keep?"
   ],
@@ -13,7 +12,7 @@
       "title": "The hub",
       "before": "pics/hub-before.jpg",
       "after": "pics/hub-after.jpg",
-      "caption": "The scroll, its flower border and the kite are gone. The map is China's real outline with its real deserts, snowy plateau, grasslands, rivers and the Great Wall on its real line. The six places are standard pins."
+      "caption": "The scroll, its flower border, the kite and the compass are gone. The map is China's real outline with fewer, bigger trees and mountains. Taiwan is not drawn as land at all: the dragon dance postcard sits on that patch of sea, so the map takes no side."
     },
     {
       "title": "The six pin pictures",

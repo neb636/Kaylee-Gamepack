@@ -44,7 +44,7 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <figure><video src="reel/china-map-before.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Before: the generated scroll · 7 s</figcaption></figure>
 <h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/hub-before.jpg" alt="Before: The hub" loading="lazy"><span>Before</span></div><div><img src="pics/hub-after.jpg" alt="After: The hub" loading="lazy"><span>After</span></div>
-<figcaption><b>The hub</b>: The scroll, its flower border and the kite are gone. The map is China's real outline with its real deserts, snowy plateau, grasslands, rivers and the Great Wall on its real line. The six places are standard pins.</figcaption></figure>
+<figcaption><b>The hub</b>: The scroll, its flower border, the kite and the compass are gone. The map is China's real outline with fewer, bigger trees and mountains. Taiwan is not drawn as land at all: the dragon dance postcard sits on that patch of sea, so the map takes no side.</figcaption></figure>
 <figure class="solo"><img src="pics/pins.jpg" alt="The six pin pictures" loading="lazy">
 <figcaption><b>The six pin pictures</b>: The Great Wall, Bamboo Forest, Hotpot Night, The Magic Brush, The Ice Castle, Dumpling House</figcaption></figure></div>
 <h2>Hear the script</h2><div class="card"><h3>China › Hub First</h3>
@@ -54,13 +54,12 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <h2>Listen</h2><div class="card listen"><h3>What the map does when she taps it</h3>
 <audio controls preload="metadata" src="sfx/china-map.mp3"></audio>
 <ol class="meta"><li><button class="cue" data-at="0" data-end="1.48"><span class="t">0:00–0:01</span> the camels trot across the desert</button></li><li><button class="cue" data-at="2.18" data-end="3.46"><span class="t">0:02–0:03</span> the panda munches her bamboo</button></li><li><button class="cue" data-at="4.16" data-end="5.16"><span class="t">0:04–0:05</span> a sheep hops on the grass</button></li><li><button class="cue" data-at="5.86" data-end="7.14"><span class="t">0:05–0:07</span> the Great Wall's towers light up</button></li><li><button class="cue" data-at="7.84" data-end="9.2"><span class="t">0:07–0:09</span> a flurry of snow</button></li><li><button class="cue" data-at="9.9" data-end="11.5"><span class="t">0:09–0:11</span> a firework over the fields</button></li><li><button class="cue" data-at="12.2" data-end="13.96"><span class="t">0:12–0:13</span> the dragon leaps in the sea</button></li></ol></div>
-<h2>Your call</h2><ol><li><p>Taiwan is drawn pale like the other neighbours (the map data's borders); the old picture had it green like the mainland. Pale or green?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>The plum blossom branch in the top corner: keep or drop?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>The parade panel now shows Long Long (the parade's own dragon puppet) instead of the dragon emoji: keep?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/651">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<h2>Your call</h2><ol><li><p>The plum blossom branch in the top corner: keep or drop?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>The parade panel now shows Long Long (the parade's own dragon puppet) instead of the dragon emoji: keep?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/651">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/china">Play it</a></p>
 </main>
 <script>
-const qs=["Taiwan is drawn pale like the other neighbours (the map data's borders); the old picture had it green like the mainland. Pale or green?","The plum blossom branch in the top corner: keep or drop?","The parade panel now shows Long Long (the parade's own dragon puppet) instead of the dragon emoji: keep?"],titles=[]
+const qs=["The plum blossom branch in the top corner: keep or drop?","The parade panel now shows Long Long (the parade's own dragon puppet) instead of the dragon emoji: keep?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
