@@ -1,8 +1,7 @@
 // Picking tea on the hill. The verb is plucking: she pulls a bright tip, it stretches and snaps off the bush into her
 // hand, and she drops it in the basket (two taps on a tip do the same by themselves). It gets richer three times: the
-// near row with the basket standing still; then Po Po swings the basket onto her back and wanders along the row, so
-// the basket is something to catch; then the morning mist rolls over the bushes and has to be rubbed away to find the
-// tips. Nothing is wrong: a tip dropped on Bao Bao gets eaten ("Bleh!"), one on Po Po's hat is a decoration, one
+// near row with the basket standing still; then Po Po swings the basket onto her back, they walk up to the next row
+// together, and she wanders along it, so the basket is something to catch. Nothing is wrong: a tip dropped on Bao Bao gets eaten ("Bleh!"), one on Po Po's hat is a decoration, one
 // dropped anywhere else flutters to the path and waits for a tap; a big old leaf only shakes its bush; Po Po, poked,
 // curls into a ball and rolls. Picked tips grow back, so the bushes are never bare.
 import { animate, AnimatePresence, motion } from 'motion/react'
@@ -14,20 +13,20 @@ import { L } from '../../lines'
 import { BaoBao } from '../../puppets/BaoBao'
 import { PoPo } from '../../puppets/PoPo'
 import type { ActivityProps } from '../../Place'
-import { BUSH_H, BUSH_TIPS, BUSH_W, NEAR, PATH, SPRIG_H, SPRIG_W } from './layout'
-import { Basket, BigLeaf, Bush, MistPuff, Sprig } from './props'
+import { BUSH_H, BUSH_TIPS, BUSH_W, NEAR, PATH, SPRIG_H, SPRIG_W, TERRACES } from './layout'
+import { Basket, BigLeaf, Bush, Sprig } from './props'
 import { TeaScene } from './Scene'
 import { tsfx } from './sfx'
 
 const T = L.tea
-export type Phase = 'pick' | 'climb' | 'mist'
+export type Phase = 'pick' | 'climb'
 /** The activity's stars (the pill): two for picking, the rest for the farmyard and the party (TeaHill.tsx). */
 const TOTAL = 6
 /** Tips each round asks for, and how many were in the basket when it started. */
-const NEED: Record<Phase, number> = { pick: 3, climb: 4, mist: 4 }
-const BEFORE: Record<Phase, number> = { pick: 0, climb: 3, mist: 7 }
-const ALL = 11
-const NEXT: Record<Phase, Phase | null> = { pick: 'climb', climb: 'mist', mist: null }
+const NEED: Record<Phase, number> = { pick: 3, climb: 6 }
+const BEFORE: Record<Phase, number> = { pick: 0, climb: 3 }
+const ALL = 9
+const NEXT: Record<Phase, Phase | null> = { pick: 'climb', climb: null }
 
 const FILE = 'src/world/places/china/activities/tea/Hill.tsx'
 const FEEL = knobs('teaPick', 'Picking tea', FILE, {
@@ -37,7 +36,7 @@ const FEEL = knobs('teaPick', 'Picking tea', FILE, {
   reach: { value: 1.25, min: 0.6, max: 2.5, step: 0.05, label: 'Basket reach', unit: '× basket', note: 'how near the basket a tip has to be let go to fall in', main: true },
   regrow: { value: 2.4, min: 0.5, max: 8, step: 0.1, label: 'Grow back', unit: 's', note: 'how soon a new tip grows where one was picked' },
   walk: { value: 9, min: 4, max: 20, step: 0.5, label: "Po Po's walk", unit: 's', note: 'how long she takes to cross the row with the basket' },
-  wipe: { value: 0.3, min: 0.1, max: 1, step: 0.02, label: 'Mist rub', unit: '× width', note: 'how far a finger rubs to clear one puff of mist' },
+  climb: { value: 2.8, min: 1, max: 6, step: 0.1, label: 'Walk up a row', unit: 's', note: 'how long the walk up to the next row takes (the near row passes by, the next one comes near)' },
 })
 
 interface Tip {
@@ -55,11 +54,6 @@ interface Loose {
   to: 'basket' | 'bao' | 'hat' | 'ground'
   /** Lying on the path, waiting for a tap. */
   down?: boolean
-}
-interface Puff {
-  id: number
-  x: number
-  y: number
 }
 
 const BUSHES = 3
@@ -88,14 +82,15 @@ export function Hill({ start, onSection, onDone, setProgress }: ActivityProps & 
   const countRef = useRef(count)
   const [tips, setTips] = useState<Tip[]>(() => Array.from({ length: BUSHES }, (_, bush) => FIRST.map((slot) => ({ id: ids++, bush, slot }))).flat())
   const [loose, setLoose] = useState<Loose[]>([])
-  const [puffs, setPuffs] = useState<Puff[]>([])
+  /** Walking up to the next row: the tips wait until they get there. */
+  const [moving, setMoving] = useState(false)
   const [hatLeaf, setHatLeaf] = useState(false)
   const [rolling, setRolling] = useState(false)
   const [prompt, setPrompt] = useState<Line | null>(null)
   const phaseRef = useRef(phase)
   phaseRef.current = phase
   const carried = phase !== 'pick' // the basket is on Po Po's back
-  const walking = phase === 'climb' && !rolling
+  const walking = phase === 'climb' && !rolling && !moving
 
   // --- layout, from the field's size ---------------------------------------------------------------------------
   const ready = fw > 0 && fh > 0
@@ -131,7 +126,6 @@ export function Hill({ start, onSection, onDone, setProgress }: ActivityProps & 
     setProgress(phase === 'pick' ? 0 : 1, TOTAL)
     onSection?.(phase)
     if (phase === 'pick') setPrompt(T.pick)
-    if (phase === 'mist') rollMist()
   }, [])
   // A quiet hint if she hasn't touched anything for a while.
   useEffect(() => {
@@ -142,57 +136,6 @@ export function Hill({ start, onSection, onDone, setProgress }: ActivityProps & 
     }, 1000)
     return () => clearInterval(t)
   }, [])
-
-  // --- the mist ---------------------------------------------------------------------------------------------------
-  const puffLife = useRef(new Map<number, number>())
-  const puffEls = useRef(new Map<number, HTMLDivElement>())
-  const puffW = bushW * 1.25
-  function rollMist() {
-    const list: Puff[] = Array.from({ length: BUSHES * 2 }, (_, i) => ({ id: ids++, x: Math.floor(i / 2) + (i % 2 ? 0.2 : -0.2), y: i % 2 ? 0.35 : 0.72 }))
-    for (const p of list) puffLife.current.set(p.id, 1)
-    setPuffs(list)
-  }
-  const lastPoof = useRef(0)
-  /** A finger went `moved` px through the mist at this client point (a tap counts as a good rub). */
-  const wipe = (cx: number, cy: number, moved: number) => {
-    for (const [id, el] of puffEls.current) {
-      const r = el.getBoundingClientRect()
-      if (Math.hypot(cx - (r.left + r.width / 2), (cy - (r.top + r.height / 2)) * 1.4) > r.width * 0.55) continue
-      const life = (puffLife.current.get(id) ?? 0) - moved / (fw * FEEL.wipe)
-      puffLife.current.set(id, life)
-      el.style.opacity = String(clamp(life, 0, 1) * 0.92)
-      el.style.transform = `translate(-50%, -50%) scale(${1 + (1 - clamp(life, 0, 1)) * 0.25})`
-      if (performance.now() - lastPoof.current > 260) {
-        lastPoof.current = performance.now()
-        tsfx.poof()
-      }
-      if (life <= 0) {
-        puffLife.current.delete(id)
-        setPuffs((list) => list.filter((p) => p.id !== id))
-      }
-    }
-  }
-  const wiping = useRef<{ id: number; x: number; y: number } | null>(null)
-  useEffect(() => {
-    const move = (e: PointerEvent) => {
-      const w = wiping.current
-      if (!w || e.pointerId !== w.id) return
-      wipe(e.clientX, e.clientY, Math.hypot(e.clientX - w.x, e.clientY - w.y))
-      w.x = e.clientX
-      w.y = e.clientY
-    }
-    const up = (e: PointerEvent) => {
-      if (wiping.current?.id === e.pointerId) wiping.current = null
-    }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
-    window.addEventListener('pointercancel', up)
-    return () => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      window.removeEventListener('pointercancel', up)
-    }
-  }, [fw])
 
   // --- picking ----------------------------------------------------------------------------------------------------
   const regrow = (bush: number) =>
@@ -281,15 +224,15 @@ export function Hill({ start, onSection, onDone, setProgress }: ActivityProps & 
     if (p === 'pick') {
       setProgress(1, TOTAL)
       tsfx.hoist()
+      void popo.current?.play('hop')
+      // Up the hill: the near row passes under them as the next row comes near; the tips pop out when they're there.
+      setMoving(true)
       setPhase('climb')
       onSection?.('climb')
-      void popo.current?.play('hop')
-      await say(T.climb)
-    } else if (p === 'climb') {
-      setPhase('mist')
-      onSection?.('mist')
-      rollMist()
-      setPrompt(T.mist)
+      await Promise.all([say(T.climb), wait(FEEL.climb * 1000)])
+      if (!alive()) return
+      setTips((list) => list.map((t) => ({ ...t, id: ids++ })))
+      setMoving(false)
     } else {
       setProgress(2, TOTAL)
       tsfx.full()
@@ -339,18 +282,18 @@ export function Hill({ start, onSection, onDone, setProgress }: ActivityProps & 
     void say(what === 'hill' ? T.factHill : T.factWell)
   }
 
-  // Po Po wanders along the row with the basket (climb), and comes home for the mist.
+  // Po Po wanders along the row with the basket (climb), once they're up there.
   const walk = useRef<ReturnType<typeof animate> | null>(null)
   useEffect(() => {
     const box = popoBox.current
     if (!box || !ready) return
     walk.current?.stop()
-    if (phase === 'climb') {
+    if (phase === 'climb' && !moving) {
       const far = `${-(popoHome - fw * (landscape ? 0.2 : 0.3))}px`
       walk.current = animate(box, { left: ['0px', far] }, { duration: FEEL.walk, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' })
     } else walk.current = animate(box, { left: '0px' }, { duration: 0.8 })
     return () => walk.current?.stop()
-  }, [phase, ready, landscape])
+  }, [phase, moving, ready, landscape])
   useEffect(() => {
     if (phase !== 'climb') return
     if (walking) walk.current?.play()
@@ -362,15 +305,24 @@ export function Hill({ start, onSection, onDone, setProgress }: ActivityProps & 
   return (
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#CDEBD2' }}>
       <div ref={field} data-tea-phase={phase} data-tea-count={count} style={{ position: 'absolute', inset: 0, containerType: 'size' }}>
-        {/* The hill: it slides down a little each time they climb a row. */}
-        <motion.div initial={false} animate={{ y: phase === 'pick' ? '0%' : phase === 'climb' ? '9%' : '15%', scale: phase === 'pick' ? 1 : phase === 'climb' ? 1.16 : 1.3 }} transition={{ duration: 1.4, ease: 'easeInOut' }} style={{ position: 'absolute', inset: 0, transformOrigin: '50% 30%', willChange: 'transform', containerType: 'size' }}>
+        <style>{`@keyframes tea-step { from { transform: translateY(0) rotate(-2deg) } to { transform: translateY(-5%) rotate(2deg) } }`}</style>
+        {/* The hill: as they walk up a row, the far hills come a little nearer, at the same pace as the rows. */}
+        <motion.div initial={false} animate={{ y: phase === 'pick' ? '0%' : '6%', scale: phase === 'pick' ? 1 : 1.12 }} transition={{ duration: FEEL.climb, ease: CLIMB_EASE }} style={{ position: 'absolute', inset: 0, transformOrigin: '50% 30%', willChange: 'transform', containerType: 'size' }}>
           <TeaScene onFact={fact} />
         </motion.div>
         {ready && (
           <>
-            {/* The row she picks from. A new row slides in when they climb. */}
+            {/* The row she picks from. When they climb, the next row up (small, on the terrace behind) grows and comes
+                down to their feet while this one passes under the bottom of the screen. */}
             <AnimatePresence initial={false}>
-              <motion.div key={phase === 'pick' ? 'row0' : 'row1'} initial={{ y: -fh * 0.3, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: fh * 0.5, opacity: 0 }} transition={{ duration: 1.1, ease: 'easeInOut' }} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+              <motion.div
+                key={phase === 'pick' ? 'row0' : 'row1'}
+                initial={{ y: -(NEAR - TERRACES[0].y) * fh, scale: TERRACES[0].scale, opacity: 0 }}
+                animate={{ y: 0, scale: 1, opacity: 1 }}
+                exit={{ y: fh * 0.75, scale: 1.45, opacity: 1 }}
+                transition={{ duration: FEEL.climb, ease: CLIMB_EASE, opacity: { duration: FEEL.climb * 0.4, ease: 'easeOut' } }}
+                style={{ position: 'absolute', inset: 0, pointerEvents: 'none', transformOrigin: `50% ${bushFoot}px`, willChange: 'transform, opacity' }}
+              >
                 {Array.from({ length: BUSHES }, (_, i) => (
                   <div key={i} ref={(el) => void (bushEls.current[i] = el)} style={{ position: 'absolute', left: bushX(i) - bushW / 2, top: bushFoot - bushH, width: bushW, height: bushH, transformOrigin: '50% 100%', willChange: 'transform' }}>
                     <Bush style={{ width: '100%', height: '100%' }} />
@@ -387,11 +339,15 @@ export function Hill({ start, onSection, onDone, setProgress }: ActivityProps & 
 
             {/* The friends, on the path in front of the row. */}
             <div ref={baoBox} style={{ position: 'absolute', left: baoX, top: ground - who, height: who, translate: '-50% 0', zIndex: 2 }}>
-              <BaoBao ref={bao} height={`${who}px`} onTap={tickleBao} />
+              <div style={{ height: '100%', transformOrigin: '50% 100%', animation: moving ? 'tea-step 0.3s ease-in-out infinite alternate' : undefined }}>
+                <BaoBao ref={bao} height={`${who}px`} onTap={tickleBao} />
+              </div>
             </div>
             <div style={{ position: 'absolute', left: popoHome, top: ground - who * 0.86, height: who * 0.86, translate: '-50% 0', zIndex: 2 }}>
               <div ref={popoBox} style={{ position: 'relative', height: '100%', willChange: 'transform, left' }}>
-                <PoPo ref={popo} height={`${who * 0.86}px`} basket={carried} leaf={hatLeaf} onTap={() => void rollPopo()} />
+                <div style={{ height: '100%', transformOrigin: '50% 100%', animation: moving ? 'tea-step 0.34s ease-in-out -0.15s infinite alternate' : undefined }}>
+                  <PoPo ref={popo} height={`${who * 0.86}px`} basket={carried} leaf={hatLeaf} onTap={() => void rollPopo()} />
+                </div>
               </div>
             </div>
             {!carried && (
@@ -401,9 +357,7 @@ export function Hill({ start, onSection, onDone, setProgress }: ActivityProps & 
             )}
 
             {/* The tips. */}
-            {tips.map((t) => (
-              <TipView key={t.id} at={tipAt(t)} w={sprigW} h={sprigH} target={target} pull={bushW * FEEL.pull} glow={phase === 'pick' && count === 0} onPop={popped} onRelease={(x, y) => release(t, x, y)} onAuto={(x, y) => (popped(), release(t, x, y, true))} onTouch={touch} />
-            ))}
+            {!moving && tips.map((t) => <TipView key={t.id} at={tipAt(t)} w={sprigW} h={sprigH} target={target} pull={bushW * FEEL.pull} glow={phase === 'pick' && count === 0} onPop={popped} onRelease={(x, y) => release(t, x, y)} onAuto={(x, y) => (popped(), release(t, x, y, true))} onTouch={touch} />)}
 
             {/* Tips in the air, and the ones lying on the path. */}
             {loose.map((l) =>
@@ -425,25 +379,6 @@ export function Hill({ start, onSection, onDone, setProgress }: ActivityProps & 
               ),
             )}
 
-            {/* The morning mist over the bushes: rubbed away, or tapped away. */}
-            <AnimatePresence>
-              {puffs.map((p) => (
-                <motion.div key={p.id} initial={{ opacity: 0, x: -fw * 0.3 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, scale: 1.3 }} transition={{ duration: 1.2, ease: 'easeOut' }} style={{ position: 'absolute', left: bushX(Math.round(p.x)) + (p.x - Math.round(p.x)) * bushW * 1.6, top: bushFoot - bushH * (1.15 - p.y * 0.75), zIndex: 5, pointerEvents: 'none' }}>
-                  <div
-                    ref={(el) => void (el ? puffEls.current.set(p.id, el) : puffEls.current.delete(p.id))}
-                    data-mist
-                    onPointerDown={(e) => {
-                      touch()
-                      wiping.current = { id: e.pointerId, x: e.clientX, y: e.clientY }
-                      wipe(e.clientX, e.clientY, fw * FEEL.wipe * 0.5)
-                    }}
-                    style={{ width: puffW, transform: 'translate(-50%, -50%)', opacity: 0.92, pointerEvents: 'auto', touchAction: 'none', willChange: 'transform, opacity', cursor: 'pointer' }}
-                  >
-                    <MistPuff style={{ width: '100%' }} />
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
           </>
         )}
       </div>
@@ -454,6 +389,8 @@ export function Hill({ start, onSection, onDone, setProgress }: ActivityProps & 
   )
 }
 
+/** The walk up a row: a soft start and a long, gentle arrival. */
+const CLIMB_EASE = [0.45, 0, 0.2, 1] as const
 const BARE: CSSProperties = { border: 'none', background: 'none', padding: 0, display: 'grid', placeItems: 'center', cursor: 'pointer' }
 
 /** One tip on a bush. A pull stretches it toward her finger until it snaps off and rides in her hand; letting go

@@ -18,7 +18,7 @@ import { HouHou } from '../../puppets/HouHou'
 import { NaiNai } from '../../puppets/NaiNai'
 import { PoPo } from '../../puppets/PoPo'
 import type { ActivityProps } from '../../Place'
-import { BootVase, FlatLeaf, Kettle, Stool, PIVOT, POT_H, POT_W, SPOUT, STREAM, SunHat, Table, Teapot, Vessel, VESSELS, type VesselKind } from './partyProps'
+import { BootVase, FlatLeaf, Kettle, Stool, PIVOT, POT_H, POT_W, SPOUT, STREAM, Table, Teapot, Vessel, VESSELS, type VesselKind } from './partyProps'
 import { PartyScene } from './PartyScene'
 import { psfx } from './partySfx'
 
@@ -37,6 +37,7 @@ const FEEL = knobs('teaPour', 'Pouring tea', FILE, {
   magnet: { value: 1.1, min: 0, max: 3, step: 0.05, label: 'Settle over a cup', unit: '× pot', note: 'how near a cup the pot has to be to settle over it', main: true },
   wobble: { value: 0.055, min: 0, max: 0.15, step: 0.005, label: "Hou Hou's cup travel", unit: '× width', note: 'how far his cup slides to each side', main: true },
   wobbleSpeed: { value: 2.3, min: 0.5, max: 6, step: 0.1, label: "Hou Hou's cup speed", note: 'how fast his cup slides back and forth' },
+  sip: { value: 2.8, min: 1.5, max: 5, step: 0.1, label: 'A drink', unit: 's', note: 'how long a friend takes to lift a cup, drink and put it down' },
   aim: { value: 1.3, min: 0.6, max: 3, step: 0.05, label: 'Aim', unit: '× mouth', note: 'how forgiving a cup is about where the stream lands' },
 })
 
@@ -93,6 +94,8 @@ export function Party({ start, onSection, onDone, setProgress }: ActivityProps &
   const pot = useRef({ x: 0, y: 0, tilt: 0, holding: false, id: -1, grab: 0, finger: 0, moved: false, set: false, wasPouring: false })
   const twirlAt = useRef(-10)
   const overAt = useRef<Partial<Record<Key, boolean>>>({})
+  /** How far each cup is tipped right now (deg), while its friend drinks. */
+  const tiltNow = useRef<Partial<Record<Key, number>>>({})
 
   // --- layout, from the field's size ---------------------------------------------------------------------------
   const ready = fw > 0 && fh > 0
@@ -239,18 +242,56 @@ export function Party({ start, onSection, onDone, setProgress }: ActivityProps &
     busy.current = false
     touch()
   }
-  /** A cup goes up to its friend's mouth and comes back down with less in it. */
+  /** A cup goes up to its friend's mouth and comes back down with less in it: the friend sits up tall, the cup comes
+   *  up beside her face and tips so its rim meets her mouth, two gulps while the tea drains (its surface stays level as
+   *  the cup tips), then down. */
   const drink = async (k: Key, w: Who) => {
+    setSpilled(null)
     const el = lifts.current[k]
-    const up = who * (w === 'popo' ? 0.2 : 0.26)
-    if (el) void animate(el, { x: [0, -fw * CUP_DX * 0.55, -fw * CUP_DX * 0.55, 0], y: [0, -up, -up, 0], rotate: [0, -28, -28, 0] }, { duration: 1.5, times: [0, 0.3, 0.7, 1], ease: 'easeInOut' })
-    await timers.wait(420)
+    const seat = seats.current[w]
+    const g = geo(k)
+    const h = who * HEIGHT[w]
+    const tilt = KIND[k] === 'tiny' ? -50 : -42
+    const a = (tilt * Math.PI) / 180
+    // Her mouth is only just above the table, so she sits up to drink; the rim's middle comes to her mouth (about
+    // halfway down the puppet), a little to the cup's side so her face stays in view.
+    const rise = h * 0.2
+    const rimX = seatX(FRIENDS.indexOf(w)) + h * 0.07
+    const rimY = tableTop + h * 0.36 - h + h * 0.5 - rise
+    const tx = rimX - g.h * Math.sin(a) - g.x
+    const ty = rimY + g.h * Math.cos(a) - tableTop
+    const full = Math.min(level.current[k], 1)
+    const D = FEEL.sip
+    const ease = (u: number) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2)
+    const seg = (t: number, a0: number, a1: number) => ease(clamp((t - a0) / (a1 - a0), 0, 1))
+    // Up 0-0.3, tip in to 0.4, two gulps 0.42-0.72, tip back and down to the end.
+    void animate(0, 1, {
+      duration: D,
+      ease: 'linear',
+      onUpdate: (t) => {
+        const lift = seg(t, 0, 0.3) * (1 - seg(t, 0.74, 1))
+        const tip = seg(t, 0.12, 0.4) * (1 - seg(t, 0.7, 0.92))
+        const gulp = t > 0.42 && t < 0.72 ? Math.sin(((t - 0.42) / 0.3) * Math.PI * 2) ** 2 * 7 : 0
+        const rot = (tilt - gulp) * tip
+        tiltNow.current[k] = rot
+        if (el) el.style.transform = `translate(${(tx * lift).toFixed(1)}px, ${(ty * lift).toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`
+        level.current[k] = full - full * 0.65 * seg(t, 0.42, 0.72)
+        // She sits up to the cup, leans into it a little and bobs with each gulp.
+        if (seat) seat.style.transform = `translateY(${(-rise * lift - (h * 0.015 * gulp) / 7).toFixed(1)}px) rotate(${(3 * tip).toFixed(2)}deg)`
+      },
+      onComplete: () => {
+        tiltNow.current[k] = 0
+        if (el) el.style.transform = ''
+        if (seat) seat.style.transform = ''
+      },
+    })
+    await timers.wait(D * 450)
     psfx.sip()
     void act(w, w === 'houhou' ? 'nod' : 'munch')
-    await timers.wait(500)
-    level.current[k] = Math.min(level.current[k], 1) * 0.4
+    await timers.wait(D * 420)
+    psfx.sip()
     overAt.current[k] = false
-    await timers.wait(620)
+    await timers.wait(D * 130)
   }
 
   /** Nai Nai's cup: the sip, the held breath, the verdict, the thank-you. */
@@ -275,7 +316,7 @@ export function Party({ start, onSection, onDone, setProgress }: ActivityProps &
     for (const w of FRIENDS) void act(w, 'cheer')
     await say(T.bestTea)
     if (!alive()) return
-    void act('baobao', 'roll')
+    void act('baobao', 'hop')
     await say(T.noSocks)
     if (!alive()) return
     void act('nainai', 'nod')
@@ -473,7 +514,11 @@ export function Party({ start, onSection, onDone, setProgress }: ActivityProps &
         const v = VESSELS[KIND[key]]
         const y = v.empty - Math.min(1, level.current[key]) * (v.empty - v.full)
         const was = Number(r.getAttribute('y'))
-        r.setAttribute('y', (was + (y - was) * damp(dt, 14)).toFixed(2))
+        const now = was + (y - was) * damp(dt, 14)
+        r.setAttribute('y', now.toFixed(2))
+        // A tipped cup keeps its tea level: the surface turns back against the cup.
+        const tilt = tiltNow.current[key]
+        r.setAttribute('transform', tilt ? `rotate(${(-tilt).toFixed(1)} ${v.w / 2} ${now.toFixed(1)})` : '')
       }
 
       // The leaves: lying at the bottom of the dry glass, then standing up and drifting between the bottom and the top.
@@ -515,16 +560,11 @@ export function Party({ start, onSection, onDone, setProgress }: ActivityProps &
             {/* The friends, sitting behind the table: it hides their laps (and Bao Bao, until the surprise). */}
             <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: tableTop + 6, overflow: 'hidden', zIndex: 2, pointerEvents: 'none' }}>
               {FRIENDS.map((w, i) => {
-                const h = who * (w === 'popo' ? 1.02 : w === 'nainai' ? 1.06 : 1)
+                const h = who * HEIGHT[w]
                 return (
                   <motion.div key={w} initial={false} animate={{ y: here(w) ? 0 : h * 1.1 }} transition={{ type: 'spring', bounce: 0.5, duration: 0.7, delay: w === 'houhou' ? 0.5 : 0 }} style={{ position: 'absolute', left: seatX(i), top: tableTop + h * 0.36 - h, height: h, translate: '-50% 0', pointerEvents: 'auto' }}>
                     <div ref={(el) => void (seats.current[w] = el)} style={{ position: 'relative', height: '100%', transformOrigin: '50% 90%', willChange: 'transform' }}>
-                      <Friend who={w} height={h} handle={(hd) => void (puppets.current[w] = hd)} onTap={() => (touch(), psfx.boing(), void act(w, w === 'popo' ? 'wiggle' : w === 'houhou' ? 'giggle' : 'wiggle'))} />
-                      {w === 'nainai' && (
-                        <motion.div aria-hidden initial={false} animate={hat ? { y: 0, x: 0, rotate: -5, opacity: 1 } : { y: -h * 1.2, x: h * 0.5, rotate: 140, opacity: 0 }} transition={{ duration: 0.7, ease: 'easeOut' }} style={{ position: 'absolute', left: '50%', top: '10%', width: '82%', marginLeft: '-41%', pointerEvents: 'none', willChange: 'transform' }}>
-                          <SunHat style={{ width: '100%' }} />
-                        </motion.div>
-                      )}
+                      <Friend who={w} height={h} hat={hat ? 'on' : 'away'} handle={(hd) => void (puppets.current[w] = hd)} onTap={() => (touch(), psfx.boing(), void act(w, w === 'popo' ? 'wiggle' : w === 'houhou' ? 'giggle' : 'wiggle'))} />
                     </div>
                   </motion.div>
                 )
@@ -601,13 +641,15 @@ export function Party({ start, onSection, onDone, setProgress }: ActivityProps &
   )
 }
 
+/** Each friend's height next to `who`. */
+const HEIGHT: Record<Who, number> = { houhou: 1, baobao: 1, popo: 1.02, nainai: 1.06 }
 const NAME: Record<Who, string> = { houhou: 'Hou Hou', baobao: 'Bao Bao', popo: 'Po Po', nainai: 'Nai Nai' }
 
-function Friend({ who, height, handle, onTap }: { who: Who; height: number; handle: (h: PuppetHandle | null) => void; onTap: () => void }) {
+function Friend({ who, height, hat, handle, onTap }: { who: Who; height: number; hat: 'on' | 'away'; handle: (h: PuppetHandle | null) => void; onTap: () => void }) {
   const ref = handle as unknown as RefObject<PuppetHandle>
   const h = `${height}px`
   if (who === 'houhou') return <HouHou ref={ref} height={h} onTap={onTap} />
   if (who === 'baobao') return <BaoBao ref={ref} height={h} onTap={onTap} />
   if (who === 'popo') return <PoPo ref={ref} height={h} onTap={onTap} />
-  return <NaiNai ref={ref} height={h} onTap={onTap} />
+  return <NaiNai ref={ref} height={h} hat={hat} onTap={onTap} />
 }

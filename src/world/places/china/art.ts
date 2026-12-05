@@ -19,6 +19,7 @@ import houhou from './assets/houhou.webp'
 import lulu from './assets/lulu.webp'
 import goose from './assets/mrs-goose.webp'
 import nainai from './assets/nainai.webp'
+import popo from './assets/popo.webp'
 import map from './assets/scene-china-map.webp'
 import pinBamboo from './assets/pin-bamboo.svg'
 import pinDumplings from './assets/pin-dumplings.svg'
@@ -84,6 +85,7 @@ export const art = {
   pinIce,
   pinTea,
   pinWall,
+  popo,
   sesameBall,
   springRoll,
   tiger,

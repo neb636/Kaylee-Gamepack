@@ -5,6 +5,8 @@
 //
 //   <NaiNai ref={nai} height="40vh" />     await nai.current?.play('cheer')
 //   <NaiNai foggy />                       her glasses are steamed up (the hotpot's big boil)
+//   <NaiNai hat="on" />                    her pink sun hat (the Tea Hill), worn over her bun: "up" waits above her head
+//                                          unseen, "away" flies off it; changing it animates
 import { forwardRef, type CSSProperties } from 'react'
 import type { PuppetHandle } from '../../../../sdk'
 import { BaoBao, BAOBAO_ACTIONS } from './BaoBao'
@@ -111,6 +113,32 @@ const glasses = (foggy: boolean) => (
   </g>
 )
 
+// Her sun hat (the Tea Hill): a soft pink garden hat with a round crown and a floppy brim, nothing like Po Po's straw
+// cone. Drawn in her head's units, so it sits on her and moves with her head: the crown covers the bun and the flower,
+// the brim rests on her forehead just above her glasses.
+const HAT_BRIM = 'M50 104 C84 78 136 70 200 70 C264 70 316 78 350 104 C360 116 352 128 336 130 C254 142 146 142 64 130 C48 128 40 116 50 104Z'
+const HAT_CROWN = 'M118 92 C110 30 150 -18 200 -18 C250 -18 290 30 282 92 C246 106 154 106 118 92Z'
+const HAT_SPOT: Record<'on' | 'up' | 'away', string> = { on: 'rotate(-4deg)', up: 'translate(0px, -150px) rotate(10deg)', away: 'translate(190px, -330px) rotate(140deg)' }
+const sunHat = (at: 'on' | 'up' | 'away') => (
+  <g style={{ transformBox: 'fill-box', transformOrigin: '50% 80%', transform: HAT_SPOT[at], opacity: at === 'on' ? 1 : 0, transition: 'transform 0.6s ease-out, opacity 0.6s ease-out' }}>
+    <g {...inkPass()}>
+      <path d={HAT_BRIM} />
+      <path d={HAT_CROWN} />
+    </g>
+    <path fill="#FFC4DA" d={HAT_BRIM} />
+    <path fill="#FF9FC4" d="M48 110 C140 124 260 124 352 110 C358 120 350 128 336 130 C254 142 146 142 64 130 C50 128 42 120 48 110Z" />
+    <path fill="#FFD3E4" d={HAT_CROWN} />
+    <path fill="#FFE6EF" d="M150 14 C162 0 178 -8 192 -10 C170 4 160 30 156 56 C146 44 144 28 150 14Z" />
+    <path fill="#B9A6F5" d="M118 74 C154 88 246 88 282 74 L282 92 C246 106 154 106 118 92Z" />
+    <path {...line(3)} d="M118 74 C154 88 246 88 282 74" />
+    <g transform="translate(250 84) rotate(-8)">
+      <g {...inkPass()}>{flower(0, 0, 12, INK, INK, true)}</g>
+      {flower(0, 0, 12, PINK, GOLD)}
+      <circle fill="#fff" opacity="0.7" cx="-3" cy="-3" r="2.4" />
+    </g>
+  </g>
+)
+
 const body = (
   <g>
     <g {...inkPass()}>
@@ -154,6 +182,14 @@ const sleeve = (
 )
 
 /** Nai Nai the grandma panda. Actions: wave, cheer, hop, nod, shake, wiggle, munch, sneeze. Voice: nainai. */
-export const NaiNai = forwardRef<PuppetHandle, { height?: string; style?: CSSProperties; onTap?: () => void; foggy?: boolean }>(function NaiNai({ height, style, onTap, foggy = false }, ref) {
-  return <BaoBao ref={ref} height={height} style={style} onTap={onTap} voice="nainai" name="Nai Nai" plain wear={{ head, body, arm: sleeve, face: glasses(foggy) }} />
+export const NaiNai = forwardRef<PuppetHandle, { height?: string; style?: CSSProperties; onTap?: () => void; foggy?: boolean; hat?: 'on' | 'up' | 'away' }>(function NaiNai({ height, style, onTap, foggy = false, hat }, ref) {
+  const top = hat ? (
+    <g>
+      {head}
+      {sunHat(hat)}
+    </g>
+  ) : (
+    head
+  )
+  return <BaoBao ref={ref} height={height} style={style} onTap={onTap} voice="nainai" name="Nai Nai" plain wear={{ head: top, body, arm: sleeve, face: glasses(foggy) }} />
 })

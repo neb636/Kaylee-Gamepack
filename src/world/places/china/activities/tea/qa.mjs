@@ -10,7 +10,6 @@ export const screens = [
   { name: 'tea-story-memory', hash: '#/world/china/tea/story', reset: true, wait: 13000 },
   { name: 'tea-pick', hash: '#/world/china/tea/pick', reset: true, wait: 1800 },
   { name: 'tea-climb', hash: '#/world/china/tea/climb', reset: true, wait: 2500 },
-  { name: 'tea-mist', hash: '#/world/china/tea/mist', reset: true, wait: 2500 },
 ]
 
 export const pacing = [{ name: 'china tea hill', id: 'tea', hash: '#/world/china/tea', reset: true }]
@@ -93,29 +92,11 @@ export const motion = [
   {
     // Richer: the basket rides on Po Po's back as she wanders along the row.
     name: 'tea-climb',
-    seconds: 22,
+    seconds: 30,
     setup: open('climb', 3000),
     act: async (page) => {
-      for (let i = 0; i < 5; i++) await pick(page, i % 3, '[aria-label="Po Po"]', 0.45)
+      for (let i = 0; i < 7; i++) await pick(page, i % 3, '[aria-label="Po Po"]', 0.45)
       await page.waitForTimeout(2500)
-    },
-  },
-  {
-    // Richer again: the mist is rubbed off the bushes, then the last tips fill the basket.
-    name: 'tea-mist',
-    seconds: 30,
-    setup: open('mist', 3200),
-    act: async (page) => {
-      for (let n = 0; n < 12; n++) {
-        const puff = await page.locator('[data-mist]').first().boundingBox({ timeout: 600 }).catch(() => null)
-        if (!puff) break
-        const [x, y] = mid(puff)
-        await swipe(page, [x - puff.width * 0.35, y], [x + puff.width * 0.35, y + 10], { lift: 14, hold: 40 })
-        await swipe(page, [x + puff.width * 0.35, y + 10], [x - puff.width * 0.3, y - 10], { lift: -14, hold: 40 })
-        await page.waitForTimeout(250)
-      }
-      for (let i = 0; i < 6; i++) await pick(page, i % 3, '[aria-label="Po Po"]', 0.45)
-      await page.waitForTimeout(4000)
     },
   },
 ]

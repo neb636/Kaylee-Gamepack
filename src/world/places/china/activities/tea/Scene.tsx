@@ -376,7 +376,6 @@ export function TeaScene({ still = false, onFact }: { still?: boolean; onFact?: 
   const landscape = useLandscape()
   return (
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', containerType: 'size', background: '#A6DC88', pointerEvents: still ? 'none' : undefined }}>
-      <style>{`@keyframes tea-mist { 0% { transform: translateX(-10cqw); opacity: 0 } 15%,85% { opacity: .8 } 100% { transform: translateX(12cqw); opacity: 0 } }`}</style>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: pct(TERRACES[2].y), background: 'linear-gradient(#BFE3F5 0%, #DDEFF4 40%, #FBEFDD 78%, #FFE7DA 100%)' }} />
       <Sun still={still} />
       {CLOUDS.map((c, i) => (
@@ -397,8 +396,6 @@ export function TeaScene({ still = false, onFact }: { still?: boolean; onFact?: 
         </motion.div>
       ))}
       <Far still={still} onTap={() => onFact?.('hill')} />
-      {/* a band of mist at the hills' feet */}
-      <div style={{ position: 'absolute', left: '-10cqw', right: '-10cqw', top: `calc(${pct(TERRACES[2].y)} - 9cqh)`, height: '9cqh', background: 'linear-gradient(rgba(255,255,255,0), rgba(255,255,255,0.75))', pointerEvents: 'none' }} />
       {/* the terraces, far to near, with what stands on each */}
       <Terrace y={TERRACES[2].y} scale={TERRACES[2].scale} tone={TONES[2]} />
       <Terrace y={TERRACES[2].y + 0.045} scale={TERRACES[2].scale * 1.15} tone={TONES[2]} />
@@ -412,14 +409,12 @@ export function TeaScene({ still = false, onFact }: { still?: boolean; onFact?: 
         <House />
         <Smoke />
       </Poke>
-      <div style={{ position: 'absolute', left: '8cqw', top: pct(TERRACES[1].y + 0.012), width: '60cqw', height: '8cqh', background: 'radial-gradient(closest-side, rgba(255,255,255,0.7), rgba(255,255,255,0))', willChange: 'transform, opacity', animation: 'tea-mist 26s linear infinite', pointerEvents: 'none' }} />
       <Terrace y={TERRACES[1].y + 0.055} scale={TERRACES[1].scale * 1.18} tone={TONES[1]} />
       <Terrace y={TERRACES[0].y} scale={TERRACES[0].scale} tone={TONES[0]} />
       <Poke name="plum" still={still} sound={sparkle} move={SWAY} style={{ right: landscape ? '-3cqw' : '-9cqw', top: pct(TERRACES[0].y + 0.02), translate: '0 -100%', height: '34cqh', transformOrigin: '50% 100%' }}>
         <PlumTree />
       </Poke>
       <Well still={still} onTap={() => onFact?.('well')} />
-      <div style={{ position: 'absolute', left: '30cqw', top: pct(TERRACES[0].y + 0.03), width: '70cqw', height: '9cqh', background: 'radial-gradient(closest-side, rgba(255,255,255,0.6), rgba(255,255,255,0))', willChange: 'transform, opacity', animation: 'tea-mist 34s linear -14s infinite', pointerEvents: 'none' }} />
       <Flutter still={still} />
       {/* the near terrace: its stone lip, the grass where the bushes she picks from stand, and the path in front */}
       <svg viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden style={{ position: 'absolute', left: 0, width: '100%', top: `calc(${pct(NEAR)} - 5cqh)`, height: `calc(${pct(1 - NEAR)} + 5cqh)`, display: 'block', pointerEvents: 'none' }}>

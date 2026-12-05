@@ -28,8 +28,6 @@ export const tsfx = {
   roll: clip(u('roll'), () => [0, 0.2, 0.4, 0.6].forEach((d) => noise(0.12, 0.1, 'lowpass', 500, 200, d))),
   /** Bao Bao eats a leaf. */
   munch: clip(u('munch'), () => [0, 0.18].forEach((d) => noise(0.07, 0.12, 'bandpass', 1400, 900, d))),
-  /** A puff of mist is wiped away. */
-  poof: clip(u('poof'), () => noise(0.3, 0.07, 'lowpass', 1500, 400)),
   /** Po Po swings the basket onto her back. */
   hoist: clip(u('hoist'), () => sounds.whoosh()),
   /** The basket is full. */

@@ -14,7 +14,7 @@ import { Yard, type Phase as YardPhase } from './Yard'
 
 /** The pill's stars for the whole toy: picking 2, the toss 3, the wok 4, the pour 5, the party 6. */
 export const TOTAL = 6
-const HILL = ['pick', 'climb', 'mist']
+const HILL = ['pick', 'climb']
 const YARD = ['toss', 'roast', 'hide']
 
 export function TeaHill({ onDone, setProgress }: ActivityProps) {
