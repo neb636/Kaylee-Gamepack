@@ -43,28 +43,52 @@ export function usePointerDrag(ref: RefObject<HTMLElement | SVGElement | null>, 
     if (!el) return
     el.style.touchAction = 'none'
     let id: number | null = null
+    let mouse = false
     let dragging = false
     let info: DragInfo = { x: 0, y: 0, dx: 0, dy: 0, startX: 0, startY: 0 }
 
     const update = (e: PointerEvent) => {
       info = { ...info, x: e.clientX, y: e.clientY, dx: e.clientX - info.startX, dy: e.clientY - info.startY }
     }
+    // The press is followed on the window, not only on the element: captured events still bubble there, and if
+    // the element loses its capture mid-drag (it happens with a mouse in desktop Chrome) the drag carries on
+    // instead of dropping the thing back where it came from.
+    const follow = (on: boolean) => {
+      for (const [type, fn] of [['pointermove', move], ['pointerup', up], ['pointercancel', cancel]] as const) {
+        if (on) window.addEventListener(type, fn as EventListener)
+        else window.removeEventListener(type, fn as EventListener)
+      }
+    }
     const finish = () => {
       if (id !== null && el.hasPointerCapture?.(id)) el.releasePointerCapture(id)
       id = null
       dragging = false
+      follow(false)
+    }
+    const end = () => {
+      const wasDragging = dragging
+      finish()
+      if (wasDragging) opts.current.onEnd?.(info)
+      else opts.current.onTap?.(info)
     }
     const down = (e: PointerEvent) => {
-      if (id !== null || opts.current.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return
+      if (opts.current.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return
+      // A mouse has one pointer: a new press means the last one ended where we couldn't hear it.
+      if (id !== null && !(e.pointerType === 'mouse' && mouse)) return
+      if (id !== null) finish()
       id = e.pointerId
+      mouse = e.pointerType === 'mouse'
       dragging = false
       info = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, startX: e.clientX, startY: e.clientY }
       el.setPointerCapture?.(e.pointerId)
+      follow(true)
       e.preventDefault()
     }
     const move = (e: PointerEvent) => {
       if (e.pointerId !== id) return
       update(e)
+      // The button came up somewhere we didn't hear (outside the window): let go here.
+      if (mouse && (e.buttons & 1) === 0) return end()
       if (!dragging && Math.hypot(info.dx, info.dy) >= (opts.current.threshold ?? 8)) {
         dragging = true
         opts.current.onStart?.(info)
@@ -74,29 +98,28 @@ export function usePointerDrag(ref: RefObject<HTMLElement | SVGElement | null>, 
     const up = (e: PointerEvent) => {
       if (e.pointerId !== id) return
       update(e)
-      const wasDragging = dragging
-      finish()
-      if (wasDragging) opts.current.onEnd?.(info)
-      else opts.current.onTap?.(info)
+      end()
     }
     const cancel = (e: PointerEvent) => {
       if (e.pointerId !== id) return
+      // A mouse is never taken away by the system: if the browser cancels it, she still let go where she let go.
+      if (mouse) return end()
       const wasDragging = dragging
       finish()
       if (wasDragging) opts.current.onCancel?.()
     }
+    const lost = (e: PointerEvent) => {
+      // With a mouse the window still hears the press, so the drag goes on; a finger losing it is a real cancel.
+      if (e.pointerId !== id || mouse) return
+      cancel(e)
+    }
 
     el.addEventListener('pointerdown', down as EventListener)
-    el.addEventListener('pointermove', move as EventListener)
-    el.addEventListener('pointerup', up as EventListener)
-    el.addEventListener('pointercancel', cancel as EventListener)
-    el.addEventListener('lostpointercapture', cancel as EventListener)
+    el.addEventListener('lostpointercapture', lost as EventListener)
     return () => {
       el.removeEventListener('pointerdown', down as EventListener)
-      el.removeEventListener('pointermove', move as EventListener)
-      el.removeEventListener('pointerup', up as EventListener)
-      el.removeEventListener('pointercancel', cancel as EventListener)
-      el.removeEventListener('lostpointercapture', cancel as EventListener)
+      el.removeEventListener('lostpointercapture', lost as EventListener)
+      follow(false)
     }
   }, [ref])
 }
