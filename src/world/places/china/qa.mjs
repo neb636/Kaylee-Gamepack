@@ -134,9 +134,11 @@ export const motion = [
     },
     act: async (page) => {
       const tops = page.locator('[data-top]')
-      for (const [from, to] of [[1, 5], [3, 6]]) {
-        const a = await tops.nth(from).boundingBox()
-        const b = await tops.nth(to).boundingBox()
+      // The top of the second tower (a pointy top), then the window under it, go onto the two empty towers.
+      const last = await tops.nth(4).boundingBox()
+      for (const over of [1.5, 2.5]) {
+        const a = await tops.nth(1).boundingBox()
+        const b = { x: last.x + over * last.width - last.width / 2, y: last.y, width: last.width, height: last.height }
         const [x, y, toX, toY] = [a.x + a.width / 2, a.y + a.height / 2, b.x + b.width / 2, b.y - b.height]
         await page.mouse.move(x, y)
         await page.mouse.down()
