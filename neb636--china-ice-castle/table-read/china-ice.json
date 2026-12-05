@@ -6,11 +6,82 @@
   "intro": "❄️ The Ice Castle (activities/ice): Harbin, where people build a whole city of ice every winter.",
   "page": "china-ice.html",
   "audio": "china-ice.mp3",
-  "lines": 21,
-  "seconds": 49,
+  "lines": 24,
+  "seconds": 74,
   "missing": 0,
   "names": 0,
-  "flags": [],
+  "flags": [
+    {
+      "key": "ice.arrive.1",
+      "text": "We're way up in the north of China. Brrr! It's so cold, the river turns to ice!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "ice.arrive.2",
+      "text": "Every winter, we build a whole city out of ice. The Ice Festival!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "ice.arrive.3",
+      "text": "But the festival starts tonight, and my castle isn't done! Will you help me?",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "ice.first",
+      "text": "Clink! That ice came from the frozen river!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "ice.night.touch",
+      "text": "The sun went down! Tap the ice to light it up!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "ice.night.mouse",
+      "text": "The sun went down! Click the ice to light it up!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "ice.glow",
+      "text": "Ooh! A light inside the ice!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "ice.wow",
+      "text": "The Ice Festival is open! Wow!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "ice.end",
+      "text": "Shyeh shyeh! The best castle in the Ice City!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "ice.tapTiger.2",
+      "text": "Amur tigers have extra fluffy fur for the snow!",
+      "flags": [
+        "long"
+      ]
+    }
+  ],
   "script": [
     {
       "path": [
@@ -18,16 +89,16 @@
         "arrive",
         "0"
       ],
-      "text": "Nee how! Brrr, so cold!",
+      "text": "Nee how! Welcome to Harbin!",
       "voice": "tiger",
       "key": "ice.arrive.0",
       "part": "ice › arrive",
-      "when": "The tiger, in the story (a tap skips it).",
-      "ms": 2664,
+      "when": "The tiger, in the story (a tap skips it). Like Dou Dou in Shanghai: hello, where we are, what's special here, and the trouble she can fix.",
+      "ms": 2280,
       "flags": [],
       "span": [
         0,
-        2.61
+        2.22
       ]
     },
     {
@@ -36,16 +107,58 @@
         "arrive",
         "1"
       ],
-      "text": "Help me build an ice castle!",
+      "text": "We're way up in the north of China. Brrr! It's so cold, the river turns to ice!",
       "voice": "tiger",
       "key": "ice.arrive.1",
       "part": "ice › arrive",
-      "when": "",
-      "ms": 1800,
-      "flags": [],
+      "when": "The tiger, in the story (a tap skips it). Like Dou Dou in Shanghai: hello, where we are, what's special here, and the trouble she can fix.",
+      "ms": 6408,
+      "flags": [
+        "long"
+      ],
       "span": [
-        2.96,
-        4.7
+        2.57,
+        8.91
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "arrive",
+        "2"
+      ],
+      "text": "Every winter, we build a whole city out of ice. The Ice Festival!",
+      "voice": "tiger",
+      "key": "ice.arrive.2",
+      "part": "ice › arrive",
+      "when": "The tiger, in the story (a tap skips it). Like Dou Dou in Shanghai: hello, where we are, what's special here, and the trouble she can fix.",
+      "ms": 4416,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        9.26,
+        13.6
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "arrive",
+        "3"
+      ],
+      "text": "But the festival starts tonight, and my castle isn't done! Will you help me?",
+      "voice": "tiger",
+      "key": "ice.arrive.3",
+      "part": "ice › arrive",
+      "when": "The tiger, in the story (a tap skips it). Like Dou Dou in Shanghai: hello, where we are, what's special here, and the trouble she can fix.",
+      "ms": 5496,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        13.95,
+        19.38
       ]
     },
     {
@@ -61,8 +174,8 @@
       "ms": 2904,
       "flags": [],
       "span": [
-        6.32,
-        9.16
+        21,
+        23.84
       ]
     },
     {
@@ -70,16 +183,18 @@
         "ice",
         "first"
       ],
-      "text": "Clink! More, more!",
+      "text": "Clink! That ice came from the frozen river!",
       "voice": "tiger",
       "key": "ice.first",
       "part": "ice",
       "when": "The tiger, when her first block lands.",
-      "ms": 2592,
-      "flags": [],
+      "ms": 3048,
+      "flags": [
+        "long"
+      ],
       "span": [
-        9.51,
-        12.05
+        24.19,
+        27.19
       ]
     },
     {
@@ -96,8 +211,8 @@
       "ms": 2688,
       "flags": [],
       "span": [
-        13.67,
-        16.29
+        28.81,
+        31.44
       ]
     },
     {
@@ -114,8 +229,8 @@
       "ms": 1920,
       "flags": [],
       "span": [
-        16.64,
-        18.49
+        31.79,
+        33.64
       ]
     },
     {
@@ -131,8 +246,8 @@
       "ms": 2592,
       "flags": [],
       "span": [
-        20.11,
-        22.63
+        35.26,
+        37.78
       ]
     },
     {
@@ -148,8 +263,8 @@
       "ms": 1920,
       "flags": [],
       "span": [
-        22.98,
-        24.85
+        38.13,
+        39.99
       ]
     },
     {
@@ -157,16 +272,16 @@
         "ice",
         "door"
       ],
-      "text": "A door! And a star!",
+      "text": "A star for the top!",
       "voice": "tiger",
       "key": "ice.door",
       "part": "ice",
-      "when": "The tiger, when the third sled brings the castle's door and a star for the top.",
-      "ms": 2232,
+      "when": "The tiger, when the third sled brings more blocks and a star for the top.",
+      "ms": 1800,
       "flags": [],
       "span": [
-        25.2,
-        27.36
+        40.34,
+        42.08
       ]
     },
     {
@@ -175,16 +290,18 @@
         "night",
         "touch"
       ],
-      "text": "Now tap the ice to light it up!",
+      "text": "The sun went down! Tap the ice to light it up!",
       "voice": "sparkle",
       "key": "ice.night.touch",
       "part": "ice › night",
       "when": "Sparkle, when the sun has gone down.",
-      "ms": 2640,
-      "flags": [],
+      "ms": 4248,
+      "flags": [
+        "long"
+      ],
       "span": [
-        28.98,
-        31.56
+        43.7,
+        47.89
       ]
     },
     {
@@ -193,16 +310,18 @@
         "night",
         "mouse"
       ],
-      "text": "Now click the ice to light it up!",
+      "text": "The sun went down! Click the ice to light it up!",
       "voice": "sparkle",
       "key": "ice.night.mouse",
       "part": "ice › night",
       "when": "",
-      "ms": 2760,
-      "flags": [],
+      "ms": 4176,
+      "flags": [
+        "long"
+      ],
       "span": [
-        31.91,
-        34.6
+        48.24,
+        52.37
       ]
     },
     {
@@ -210,16 +329,18 @@
         "ice",
         "glow"
       ],
-      "text": "Ooh! It glows!",
+      "text": "Ooh! A light inside the ice!",
       "voice": "tiger",
       "key": "ice.glow",
       "part": "ice",
       "when": "The tiger, at the first light.",
-      "ms": 1680,
-      "flags": [],
+      "ms": 3408,
+      "flags": [
+        "long"
+      ],
       "span": [
-        36.22,
-        37.84
+        53.99,
+        57.34
       ]
     },
     {
@@ -236,8 +357,8 @@
       "ms": 2880,
       "flags": [],
       "span": [
-        39.46,
-        42.27
+        58.96,
+        61.77
       ]
     },
     {
@@ -254,8 +375,8 @@
       "ms": 2712,
       "flags": [],
       "span": [
-        42.62,
-        45.27
+        62.12,
+        64.78
       ]
     },
     {
@@ -263,16 +384,18 @@
         "ice",
         "wow"
       ],
-      "text": "My ice castle! Wow!",
+      "text": "The Ice Festival is open! Wow!",
       "voice": "tiger",
       "key": "ice.wow",
       "part": "ice",
       "when": "The festival: every light comes on and fireworks go up.",
-      "ms": 2496,
-      "flags": [],
+      "ms": 3264,
+      "flags": [
+        "long"
+      ],
       "span": [
-        46.89,
-        49.32
+        66.4,
+        69.6
       ]
     },
     {
@@ -280,16 +403,18 @@
         "ice",
         "end"
       ],
-      "text": "Warm and bright! Shyeh shyeh!",
+      "text": "Shyeh shyeh! The best castle in the Ice City!",
       "voice": "tiger",
       "key": "ice.end",
       "part": "ice",
       "when": "",
-      "ms": 2184,
-      "flags": [],
+      "ms": 4224,
+      "flags": [
+        "long"
+      ],
       "span": [
-        49.67,
-        51.8
+        69.95,
+        74.1
       ]
     },
     {
@@ -297,16 +422,16 @@
         "ice",
         "fact"
       ],
-      "text": "Harbin has a city made of ice!",
+      "text": "Harbin is called the Ice City!",
       "voice": "sparkle",
       "key": "ice.fact",
       "part": "ice",
       "when": "Sparkle, when she pokes the ice city far away (an extra: never required listening).",
-      "ms": 2791,
+      "ms": 2712,
       "flags": [],
       "span": [
-        52.15,
-        54.94
+        74.45,
+        77.11
       ]
     },
     {
@@ -323,8 +448,8 @@
       "ms": 1474,
       "flags": [],
       "span": [
-        56.56,
-        58.03
+        78.73,
+        80.2
       ]
     },
     {
@@ -341,8 +466,28 @@
       "ms": 1752,
       "flags": [],
       "span": [
-        58.38,
-        60.07
+        80.55,
+        82.24
+      ]
+    },
+    {
+      "path": [
+        "ice",
+        "tapTiger",
+        "2"
+      ],
+      "text": "Amur tigers have extra fluffy fur for the snow!",
+      "voice": "tiger",
+      "key": "ice.tapTiger.2",
+      "part": "ice › tapTiger",
+      "when": "",
+      "ms": 3384,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        82.59,
+        85.92
       ]
     },
     {
@@ -358,8 +503,8 @@
       "ms": 1944,
       "flags": [],
       "span": [
-        61.69,
-        63.57
+        87.54,
+        89.42
       ]
     },
     {
@@ -375,8 +520,8 @@
       "ms": 2712,
       "flags": [],
       "span": [
-        63.92,
-        66.57
+        89.77,
+        92.42
       ]
     }
   ]
