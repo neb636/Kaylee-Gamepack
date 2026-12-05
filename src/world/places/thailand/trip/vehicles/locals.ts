@@ -158,12 +158,13 @@ export interface ScooterStyle {
   seat?: string
   /** The floorboard's color (default a dark grey). */
   floor?: string
+  /** The paint and its darker shade, in place of the pastel `i` picks. */
+  paint?: [string, string]
 }
 
 /** A step-through scooter's frame and paint, wheels left off (they roll), facing +z: paint `i` of the four pastels. */
 export function scooterParts(i: number, style: ScooterStyle = {}): BufferGeometry[] {
-  const c = [PAL.mint, PAL.sky, PAL.peach, '#FF9EC2'][i % 4]
-  const dark = ['#5FBFA0', '#6FB0E0', '#E8956F', '#E86A9C'][i % 4]
+  const [c, dark] = style.paint ?? [[PAL.mint, PAL.sky, PAL.peach, '#FF9EC2'][i % 4], ['#5FBFA0', '#6FB0E0', '#E8956F', '#E86A9C'][i % 4]]
   const W = SCOOTER_WHEELS
   const { basket = true, seat = SEAT, floor = TRIM } = style
   return [

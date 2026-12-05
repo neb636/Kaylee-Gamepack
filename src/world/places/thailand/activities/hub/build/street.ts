@@ -29,6 +29,8 @@ export const TUK_SEAT = { x: -0.5, y: 0.94 }
 const SIGN_EDGE = '#5E3B2C'
 const GLASS = '#A99BE0'
 const LAMP = '#FFF1B8'
+/** Bird's scooter paint. */
+const SCOOTER_GREY = '#DADDE4'
 const POT = '#EBA27E'
 const LEAF = '#7FCB8F'
 /** Height of the gate opening (the sign board sits above it, below the balcony). */
@@ -317,23 +319,23 @@ function spiritHouse(kit: Kit) {
   return g
 }
 
-/** A parked motorbike: the same step-through scooter the Nan roads have (trip/vehicles/locals.ts), in pink all over
- *  (no basket), on its kickstand, with a helmet hung on the handlebar. Built facing +z and turned to face +x. It beeps, and she can sit on it. */
+/** A parked motorbike: the same step-through scooter the Nan roads have (trip/vehicles/locals.ts), Bird's, in light
+ *  grey (no basket), on its kickstand, with his helmet hung on the handlebar. Built facing +z and turned to face +x. It beeps, and she can sit on it. */
 function motorbike(kit: Kit) {
   const W = SCOOTER_WHEELS
   const g = poke(
     kit,
     'motorbike',
     [
-      // (Pink all over: a hot pink seat and floorboard, no basket.)
-      ...scooterParts(3, { basket: false, seat: PAL.hotpink, floor: '#E86A9C' }),
+      // (Bird's: light grey, a dark seat, no basket.)
+      ...scooterParts(0, { basket: false, paint: [SCOOTER_GREY, '#B3B8C4'] }),
       ...wheelParts(W.r, CHROME, 5, [0, W.r, W.front]),
       ...wheelParts(W.r, CHROME, 5, [0, W.r, W.rear]),
       // The kickstand, down on the far side.
       P.cyl(0.02, 0.02, 0.36, '#3E3849', { at: [0.2, 0.17, -0.15], rot: [0.35, 0, -0.5] }),
-      // A pink helmet hung on the handlebar's far end.
+      // His slate-blue helmet hung on the handlebar's far end.
       P.cyl(0.012, 0.012, 0.16, PAL.ink, { at: [0.36, 1.24, 0.38] }),
-      bake(new SphereGeometry(0.14, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), PAL.hotpink, { at: [0.38, 1.12, 0.38], rot: [Math.PI, 0, 0.2] }),
+      bake(new SphereGeometry(0.14, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), '#6F86B8', { at: [0.38, 1.12, 0.38], rot: [Math.PI, 0, 0.2] }),
       P.torus(0.13, 0.02, PAL.cream, { at: [0.38, 1.1, 0.38], rot: [Math.PI / 2, 0.2, 0] }),
     ],
     [-4.5, 0, 1.7],
