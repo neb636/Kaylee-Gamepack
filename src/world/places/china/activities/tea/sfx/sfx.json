@@ -8,7 +8,6 @@
  {"id": "sprout", "label": "a new tip grows", "prompt": "A tiny cute rising pop of a little green sprout popping up, soft and springy with a small sparkle. Toy-like, short, no melody, no voices.", "seconds": 0.5},
  {"id": "roll", "label": "Po Po rolls in a ball", "prompt": "A small round scaly animal rolling along a dirt path like a ball: a soft quick tumbling rumble with light clicking scales, then a gentle bump to a stop. Cute, cartoon-soft, no music, no voices.", "seconds": 1.8},
  {"id": "munch", "label": "Bao Bao eats a leaf", "prompt": "A small animal munching one crunchy fresh leaf, three quick cute crunches. Close, funny, no music, no voices.", "seconds": 0.9},
- {"id": "poof", "label": "mist is wiped away", "prompt": "A soft airy whoosh of a puff of mist being brushed away by a hand, gentle and breathy. Short, no music, no voices.", "seconds": 0.6},
  {"id": "hoist", "label": "the basket goes on her back", "prompt": "A woven bamboo basket full of leaves swung up onto a back: a quick wicker creak, a leafy shuffle and a soft thump. Close, friendly, no music, no voices.", "seconds": 0.9},
  {"id": "full", "label": "the basket is full", "prompt": "A happy little flourish for a full basket: a soft leafy shuffle with a warm, gentle rising chime of three notes. Pretty, short, no voices.", "seconds": 1.4},
  {"id": "page", "label": "the film: a page turns", "prompt": "One page of a big picture book turning, a soft papery sweep. Close, gentle, no music, no voices.", "seconds": 0.8},

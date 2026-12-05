@@ -1,6 +1,6 @@
 // What she plays with on the Tea Hill, drawn by hand with China's brown ink line: the big tea bush she picks from,
-// the bright tip (two leaves and a bud), a big old leaf that stays on the bush, the bamboo picking basket and a puff
-// of morning mist. Sizes and the tips' places come from layout.ts, which the game shares.
+// the bright tip (two leaves and a bud), a big old leaf that stays on the bush and the bamboo picking basket.
+// Sizes and the tips' places come from layout.ts, which the game shares.
 import { useId, type CSSProperties } from 'react'
 import { INK, inkPass, line } from '../../puppets/ink'
 import { BUSH_H, BUSH_W, SPRIG_H, SPRIG_W } from './layout'
@@ -156,17 +156,3 @@ export function Basket({ fill = 0, style }: { fill?: number; style?: CSSProperti
   )
 }
 
-/** A soft puff of morning mist (viewBox 240 x 140): no outline. */
-export function MistPuff({ style }: { style?: CSSProperties }) {
-  return (
-    <svg viewBox="0 0 240 140" aria-hidden style={svgStyle(style)}>
-      <g opacity="0.85">
-        <ellipse cx="120" cy="84" rx="112" ry="46" fill="#fff" />
-        <ellipse cx="74" cy="62" rx="56" ry="40" fill="#fff" />
-        <ellipse cx="146" cy="52" rx="62" ry="44" fill="#fff" />
-        <ellipse cx="192" cy="80" rx="42" ry="32" fill="#fff" />
-        <path d="M22 96 C60 112 180 114 222 94 C212 122 40 126 22 96Z" fill="#E4F1F3" />
-      </g>
-    </svg>
-  )
-}

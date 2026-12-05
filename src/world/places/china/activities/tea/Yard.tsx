@@ -7,8 +7,8 @@
 //          paw-flap, nothing more. Last, she holds them down and they squish flat, as Dragon Well leaves are.
 //   Hide:  Nai Nai is coming up the hill and the tea is a surprise. Three things glow: a cloth drops over the basket,
 //          Po Po curls up on the wok (a "round rock") and Bao Bao dives into the tea bush, feet in the air. Nai Nai
-//          walks through, wonders at the rock and the fluffy bush, sits down at the tea table and pulls her sun hat over her
-//          eyes for a rest (the party finds her there).
+//          walks through, wonders at the rock and the fluffy bush, sits down at the tea table and puts her sun hat on for a
+//          rest (the party finds her there).
 // Nothing can go wrong in any of it. The leaves are plain divs moved by one game loop (no state per frame).
 import { animate, motion } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
@@ -22,7 +22,6 @@ import { PoPo } from '../../puppets/PoPo'
 import type { ActivityProps } from '../../Place'
 import { Basket, Bush } from './props'
 import { tsfx } from './sfx'
-import { SunHat } from './partyProps'
 import { Cloth, Flame, Leaf, TeaTable, Tray, TRAY, Trestle, Wok, WOK } from './yardProps'
 import { YardScene } from './YardScene'
 import { ysfx } from './yardSfx'
@@ -929,12 +928,9 @@ export function Yard({ start, onSection, onDone, setProgress }: ActivityProps & 
             {/* Nai Nai, walking in from the gate. */}
             <div ref={naiEl} data-nainai={nai} style={{ position: 'absolute', left: -(who * 0.9 * 400) / 480 / 2, top: B - who * 0.9 - fh * 0.01, height: who * 0.9, zIndex: nai === 'sat' ? 1 : 3, transform: `translateX(${fw + who}px)`, visibility: nai === 'away' ? 'hidden' : undefined, willChange: 'transform', pointerEvents: 'none' }}>
               <div style={{ height: '100%', transformOrigin: '50% 100%', animation: nai === 'walk' ? 'yard-walk 0.32s ease-in-out infinite alternate' : undefined, willChange: 'transform' }}>
-                {/* Sitting down behind the table, her sun hat pulled over her eyes: how the party finds her. */}
+                {/* Sitting down behind the table and putting her sun hat on: how the party finds her. */}
                 <motion.div initial={false} animate={{ y: nai === 'sat' ? [0, -who * 0.16, -who * 0.07] : 0 }} transition={{ duration: 0.45, ease: 'easeOut' }} style={{ height: '100%', position: 'relative', willChange: 'transform' }}>
-                  <NaiNai ref={naiPuppet} height={`${who * 0.9}px`} />
-                  <motion.div aria-hidden initial={false} animate={nai === 'sat' ? { y: 0, rotate: -5, opacity: 1 } : { y: -who * 0.5, rotate: 12, opacity: 0 }} transition={{ duration: 0.45, ease: 'easeOut', delay: nai === 'sat' ? 0.25 : 0 }} style={{ position: 'absolute', left: '50%', top: '10%', width: '82%', marginLeft: '-41%', pointerEvents: 'none', willChange: 'transform' }}>
-                    <SunHat style={{ width: '100%' }} />
-                  </motion.div>
+                  <NaiNai ref={naiPuppet} height={`${who * 0.9}px`} hat={nai === 'sat' ? 'on' : 'up'} />
                 </motion.div>
               </div>
             </div>

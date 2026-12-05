@@ -341,8 +341,6 @@ export const L = {
     rollFact: 'Pangolins roll into a ball when they get a surprise!',
     // Po Po, when the first few tips are in. She puts the basket on her back and walks up a row.
     climb: popo('Up the hill! The best tips are up high!'),
-    // Sparkle, when the morning mist drifts over the top row.
-    mist: onDevice('Mist! Rub it away!', 'Mist! Click and wiggle it away!'),
     // Po Po, when the basket is full.
     full: popo('A full basket! Good picking!'),
     // Sparkle, if she hasn't picked for a while (at most twice).
