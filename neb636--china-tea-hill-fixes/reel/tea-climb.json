@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "tea-climb",
+  "title": "Tea climb",
+  "video": "tea-climb.mp4",
+  "gif": "tea-climb.gif",
+  "seconds": 67,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "tea-pick",
+      "where": "tea-pick",
+      "seconds": 34,
+      "fps": 16.5,
+      "status": "ok"
+    },
+    {
+      "name": "tea-climb",
+      "where": "tea-climb",
+      "seconds": 30,
+      "fps": 16.7,
+      "status": "ok"
+    }
+  ]
+}

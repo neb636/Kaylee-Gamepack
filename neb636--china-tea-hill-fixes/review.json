@@ -1,0 +1,19 @@
+{
+  "title": "The Tea Hill: fixes from your play",
+  "checkIn": "fix",
+  "kaylee": "A smooth walk up the tea hill, no mist, Nai Nai's sun hat sitting on her head, friends who really sip their tea, no spin from Bao Bao, and the Tea Hill pin on China's map.",
+  "questions": [],
+  "reels": [
+    { "name": "tea-climb", "moments": ["tea-pick", "tea-climb"] },
+    { "name": "tea-drinks", "moments": ["tea-pour", "tea-party"] }
+  ],
+  "pictures": [
+    { "title": "The sip", "before": "pics/sip-before.jpg", "after": "pics/sip-after.jpg", "caption": "Bao Bao sits up, the mug comes to her mouth and tips; the tea stays level and goes down. The green line is gone." },
+    { "title": "Nai Nai's sun hat", "before": "pics/hat-before.jpg", "after": "pics/hat-after.jpg", "caption": "Worn on her head now: it covers her bun, moves with her and still flies off at the surprise." },
+    { "title": "China's map", "after": "pics/map-after.jpg", "caption": "The Tea Hill is the sixth pin (its hand-drawn picture). The parade now needs six lanterns. Its sticker is Po Po, a still of her puppet." }
+  ],
+  "links": [
+    { "label": "Pick, then walk up the hill", "hash": "#/world/china/tea/pick" },
+    { "label": "The tea party (the sips)", "hash": "#/world/china/tea/pour" }
+  ]
+}
