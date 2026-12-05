@@ -504,16 +504,24 @@
     "voice": "crane"
   },
   {
-    "text": "Nee how! Brrr, so cold!",
+    "text": "Nee how! Welcome to Harbin!",
     "voice": "tiger"
   },
   {
-    "text": "Help me build an ice castle!",
+    "text": "We're way up in the north of China. Brrr! It's so cold, the river turns to ice!",
+    "voice": "tiger"
+  },
+  {
+    "text": "Every winter, we build a whole city out of ice. The Ice Festival!",
+    "voice": "tiger"
+  },
+  {
+    "text": "But the festival starts tonight, and my castle isn't done! Will you help me?",
     "voice": "tiger"
   },
   "Stack the ice! Build a castle!",
   {
-    "text": "Clink! More, more!",
+    "text": "Clink! That ice came from the frozen river!",
     "voice": "tiger"
   },
   {
@@ -536,29 +544,33 @@
     "text": "A star for the top!",
     "voice": "tiger"
   },
-  "Now tap the ice to light it up!",
-  "Now click the ice to light it up!",
+  "The sun went down! Tap the ice to light it up!",
+  "The sun went down! Click the ice to light it up!",
   {
-    "text": "Ooh! It glows!",
+    "text": "Ooh! A light inside the ice!",
     "voice": "tiger"
   },
   "All done? Tap the green check!",
   "All done? Click the green check!",
   {
-    "text": "My ice castle! Wow!",
+    "text": "The Ice Festival is open! Wow!",
     "voice": "tiger"
   },
   {
-    "text": "Warm and bright! Shyeh shyeh!",
+    "text": "Shyeh shyeh! The best castle in the Ice City!",
     "voice": "tiger"
   },
-  "Harbin has a city made of ice!",
+  "Harbin is called the Ice City!",
   {
     "text": "Rrr, hello!",
     "voice": "tiger"
   },
   {
     "text": "Brrr! Hee hee!",
+    "voice": "tiger"
+  },
+  {
+    "text": "Amur tigers have extra fluffy fur for the snow!",
     "voice": "tiger"
   },
   "Put the ice on the castle!",

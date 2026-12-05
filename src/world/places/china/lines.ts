@@ -238,12 +238,18 @@ export const L = {
   },
   // ❄️ The Ice Castle (activities/ice): Harbin, where people build a whole city of ice every winter.
   ice: {
-    // The tiger, in the story (a tap skips it).
-    arrive: [tiger('Nee how! Brrr, so cold!'), tiger('Help me build an ice castle!')],
+    // The tiger, in the story (a tap skips it). Like Dou Dou in Shanghai: hello, where we are, what's special here,
+    // and the trouble she can fix.
+    arrive: [
+      tiger('Nee how! Welcome to Harbin!'),
+      tiger("We're way up in the north of China. Brrr! It's so cold, the river turns to ice!"),
+      tiger('Every winter, we build a whole city out of ice. The Ice Festival!'),
+      tiger("But the festival starts tonight, and my castle isn't done! Will you help me?"),
+    ],
     // Sparkle, when the first sled of ice blocks slides in.
     build: 'Stack the ice! Build a castle!',
     // The tiger, when her first block lands.
-    first: tiger('Clink! More, more!'),
+    first: tiger('Clink! That ice came from the frozen river!'),
     // The tiger, when a block lands on his head instead.
     hat: [tiger('An ice hat! Brrr!'), tiger('Hee hee! Chilly!')],
     // The tiger, the first time a tower is as tall as it can go.
@@ -253,18 +259,18 @@ export const L = {
     // The tiger, when the third sled brings more blocks and a star for the top.
     door: tiger('A star for the top!'),
     // Sparkle, when the sun has gone down.
-    night: onDevice('Now tap the ice to light it up!', 'Now click the ice to light it up!'),
+    night: onDevice('The sun went down! Tap the ice to light it up!', 'The sun went down! Click the ice to light it up!'),
     // The tiger, at the first light.
-    glow: tiger('Ooh! It glows!'),
+    glow: tiger('Ooh! A light inside the ice!'),
     // Sparkle, once, when the green check pops in.
     ready: onDevice('All done? Tap the green check!', 'All done? Click the green check!'),
     // The festival: every light comes on and fireworks go up.
-    wow: tiger('My ice castle! Wow!'),
-    end: tiger('Warm and bright! Shyeh shyeh!'),
+    wow: tiger('The Ice Festival is open! Wow!'),
+    end: tiger('Shyeh shyeh! The best castle in the Ice City!'),
     // Sparkle, when she pokes the ice city far away (an extra: never required listening).
-    fact: 'Harbin has a city made of ice!',
+    fact: 'Harbin is called the Ice City!',
     // The tiger, poked.
-    tapTiger: [tiger('Rrr, hello!'), tiger('Brrr! Hee hee!')],
+    tapTiger: [tiger('Rrr, hello!'), tiger('Brrr! Hee hee!'), tiger('Amur tigers have extra fluffy fur for the snow!')],
     // Sparkle, if she hasn't moved a block for a while (at most twice).
     hint: 'Put the ice on the castle!',
     // Sparkle, when she pokes the little train far away.
