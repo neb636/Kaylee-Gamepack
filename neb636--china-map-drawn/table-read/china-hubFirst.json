@@ -1,0 +1,73 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "hubFirst",
+  "title": "China › Hub First",
+  "intro": "",
+  "page": "china-hubFirst.html",
+  "audio": "china-hubFirst.mp3",
+  "lines": 2,
+  "seconds": 4,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "hubFirst.touch",
+      "text": "Tap a picture on the map!",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the glowing lantern!"
+    },
+    {
+      "key": "hubFirst.mouse",
+      "text": "Click a picture on the map!",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the glowing lantern!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "hubFirst",
+        "touch"
+      ],
+      "text": "Tap a picture on the map!",
+      "voice": "sparkle",
+      "key": "hubFirst.touch",
+      "part": "hubFirst",
+      "when": "",
+      "ms": 1848,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the glowing lantern!",
+      "span": [
+        0,
+        1.8
+      ]
+    },
+    {
+      "path": [
+        "hubFirst",
+        "mouse"
+      ],
+      "text": "Click a picture on the map!",
+      "voice": "sparkle",
+      "key": "hubFirst.mouse",
+      "part": "hubFirst",
+      "when": "",
+      "ms": 2112,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the glowing lantern!",
+      "span": [
+        2.15,
+        4.2
+      ]
+    }
+  ]
+}
