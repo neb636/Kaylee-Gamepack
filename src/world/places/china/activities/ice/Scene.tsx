@@ -1,6 +1,6 @@
 // Harbin in winter, drawn by hand (no generated pictures, docs/art.md): a pink dusk over snowy hills, the ice city
-// far away with its big wheel, a little train crossing the snow, the frozen river, pines heavy with snow, a snowman
-// and two red lanterns. One camera: straight on, everything standing on the snow. Scenery has the game shelf's flat
+// far away with its big wheel, a little train crossing the snow, the frozen river, pines heavy with snow and a snowman.
+// One camera: straight on, everything standing on the snow. Scenery has the game shelf's flat
 // look (no outlines; a base, a shade and a light tone; lit from the top left). When `night` comes the sky turns deep
 // blue, the stars come out and the far city lights up: the night sky and the blue over the snow are second layers that
 // fade in, never a CSS filter. Nearly everything answers a tap; none of it is an answer to anything.
@@ -48,7 +48,6 @@ function Poke({ name, sound, move, still, style, children }: { name: string; sou
 
 const SHAKE: TargetAndTransition = { rotate: [0, -5, 4, -2, 0], scaleY: [1, 0.95, 1.03, 1], transition: { duration: 0.6 } }
 const SQUISH: TargetAndTransition = { scaleX: [1, 1.14, 0.96, 1], scaleY: [1, 0.84, 1.06, 1], transition: { duration: 0.55 } }
-const SWING: TargetAndTransition = { rotate: [0, 14, -10, 6, -2, 0], transition: { duration: 1.1, ease: 'easeOut' } }
 const SPIN: TargetAndTransition = { rotate: [0, 120], transition: { duration: 1.6, ease: 'easeInOut' } }
 const TWINKLE: TargetAndTransition = { scale: [1, 1.16, 0.96, 1], transition: { duration: 0.6 } }
 const TOOT: TargetAndTransition = { y: [0, -6, 0, -3, 0], transition: { duration: 0.5 } }
@@ -207,23 +206,6 @@ function Snowman() {
   )
 }
 
-/** A red paper lantern hanging from a post. At night it glows. */
-function Lantern({ lit }: { lit?: boolean }) {
-  return (
-    <svg viewBox="0 0 120 150" aria-hidden style={{ height: '100%', display: 'block', overflow: 'visible' }}>
-      {lit && <circle cx="60" cy="80" r="74" fill="#FFD27A" opacity="0.32" />}
-      <path d="M60 0 L60 30" stroke="#A46E4B" strokeWidth="5" strokeLinecap="round" />
-      <rect x="42" y="26" width="36" height="12" rx="5" fill="#FFC83D" />
-      <ellipse cx="60" cy="80" rx="44" ry="44" fill={lit ? '#FF7A6E' : '#E8504F'} />
-      <path d="M60 36 A44 44 0 0 1 60 124 A26 44 0 0 0 60 36Z" fill="#C93F47" opacity={lit ? 0.35 : 0.8} />
-      <path d="M38 50 Q26 80 38 110" fill="none" stroke="#FFA3A3" strokeWidth="6" strokeLinecap="round" />
-      {lit && <ellipse cx="60" cy="82" rx="18" ry="24" fill="#FFE9A8" opacity="0.8" />}
-      <rect x="42" y="120" width="36" height="12" rx="5" fill="#FFC83D" />
-      <path d="M52 132 L52 148 M60 132 L60 150 M68 132 L68 148" stroke="#FFC83D" strokeWidth="4" strokeLinecap="round" />
-    </svg>
-  )
-}
-
 /** What stands on the snow: [what, left in cqw, how far below the horizon in cqh, height in cqmin]. Further down the
  *  screen is nearer, so bigger; drawn back to front. */
 const PROPS: [kind: 'pine' | 'snowman', left: number, below: number, size: number][] = [
@@ -322,11 +304,6 @@ export function IceScene({ night = false, festival = false, still = false }: { n
       >
         <span />
       </Poke>
-      {[2, 89].map((left, i) => (
-        <Poke key={left} name="lantern" still={still} sound={isfx.lantern} move={SWING} style={{ left: `${left}cqw`, top: `calc(var(--top-clear, 96px) + ${i ? 15 : 12}cqh)`, height: '12cqmin', transformOrigin: '50% 0%' }}>
-          <Lantern lit={night} />
-        </Poke>
-      ))}
       <Snowfall />
     </div>
   )

@@ -1,10 +1,12 @@
-// What she builds with, drawn by hand: ice blocks, window blocks, pointy tops, the slide and the sled they arrive on.
+// What she builds with, drawn by hand: ice blocks, window and door blocks, pointy tops, a star and the sled they arrive on.
 // She plays with these, so they carry China's brown ink line (the scenery behind them has none). A lit piece glows
 // from inside in one of five colours; the halo round it is a soft gradient, never a blur.
 import type { CSSProperties } from 'react'
 import { INK } from '../../puppets/ink'
 
-export type Kind = 'cube' | 'window' | 'spire' | 'slide'
+export type Kind = 'cube' | 'window' | 'gate' | 'spire' | 'star'
+/** Tops finish a tower: nothing stacks on them (a block dropped there slips in underneath). */
+export const isTop = (k: Kind) => k === 'spire' || k === 'star'
 
 /** The colours a tap cycles through: pink, lavender, sky, mint, gold. */
 export const LIGHTS = ['#FF7FB2', '#B49CFF', '#5FC2FF', '#6FE0BC', '#FFCB45']
@@ -19,7 +21,7 @@ function Halo({ color }: { color: string }) {
   return <div aria-hidden style={{ position: 'absolute', inset: '-45%', borderRadius: '50%', background: `radial-gradient(closest-side, ${color}99 0%, ${color}33 55%, ${color}00 100%)`, pointerEvents: 'none' }} />
 }
 
-function Cube({ color, window }: { color?: string; window?: boolean }) {
+function Cube({ color, window, gate }: { color?: string; window?: boolean; gate?: boolean }) {
   return (
     <svg viewBox="0 0 100 100" aria-hidden style={svg}>
       <rect x="3" y="3" width="94" height="94" rx="17" fill={ICE} stroke={INK} strokeWidth="5" />
@@ -32,9 +34,19 @@ function Cube({ color, window }: { color?: string; window?: boolean }) {
           <path d="M50 33 L50 82 M31 58 L69 58" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
         </>
       )}
+      {gate && (
+        <>
+          {/* the castle's door: a pink arch with two leaves and gold knobs */}
+          <path d="M24 94.5 L24 52 A26 26 0 0 1 76 52 L76 94.5Z" fill={color ? '#FFF6CC' : '#FF9CC4'} stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
+          <path d="M50 27 L50 94" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M32 52 A18 18 0 0 1 44 36" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.8" />
+          <circle cx="43" cy="66" r="4" fill="#FFC83D" stroke={INK} strokeWidth="2.5" />
+          <circle cx="57" cy="66" r="4" fill="#FFC83D" stroke={INK} strokeWidth="2.5" />
+        </>
+      )}
       <path d="M17 36 Q17 17 36 17" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
       <circle cx="80" cy="24" r="3.5" fill="#fff" opacity="0.8" />
-      {!window && <path d="M60 70 L72 58 M68 76 L78 66" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.75" />}
+      {!window && !gate && <path d="M60 70 L72 58 M68 76 L78 66" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.75" />}
     </svg>
   )
 }
@@ -55,46 +67,27 @@ function Spire({ color }: { color?: string }) {
   )
 }
 
+/** The star for the very top: a gold star on a little ice stand. */
+function Star({ color }: { color?: string }) {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden style={svg}>
+      <path d="M36 96 L40 70 L60 70 L64 96Z" fill={ICE} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M50 2 L61 27 L88 30 L68 49 L74 76 L50 62 L26 76 L32 49 L12 30 L39 27Z" fill={color ?? '#FFD54A'} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M50 2 L61 27 L88 30 L68 49 L74 76 L50 62Z" fill={color ? '#00000014' : '#F5B62E'} />
+      {color && <circle cx="50" cy="42" r="15" fill="#fff" opacity="0.55" />}
+      <path d="M33 36 Q36 30 43 28" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 /** One piece, filling its box. `light` is an index into LIGHTS, or -1 for plain ice. */
 export function IcePiece({ kind, light = -1 }: { kind: Kind; light?: number }) {
   const color = light >= 0 ? LIGHTS[light % LIGHTS.length] : undefined
   return (
     <>
       {color && <Halo color={color} />}
-      {kind === 'spire' ? <Spire color={color} /> : kind === 'slide' ? <SlideIcon /> : <Cube color={color} window={kind === 'window'} />}
+      {kind === 'spire' ? <Spire color={color} /> : kind === 'star' ? <Star color={color} /> : <Cube color={color} window={kind === 'window'} gate={kind === 'gate'} />}
     </>
-  )
-}
-
-/** The slide: a step tower beside the castle and a chute curling down to the snow. Drawn 200 x 200 (two blocks each
- *  way); the top of the chute is at (150, 52) and it runs out at (8, 190). */
-export const SLIDE_TOP = { x: 150 / 200, y: 52 / 200 }
-export const SLIDE_END = { x: 14 / 200, y: 176 / 200 }
-export function Slide({ lit }: { lit?: boolean }) {
-  return (
-    <svg viewBox="0 0 200 200" aria-hidden style={svg}>
-      {/* the tower she climbs: two ice steps and a platform */}
-      <rect x="128" y="62" width="68" height="135" rx="14" fill={ICE} stroke={INK} strokeWidth="5" />
-      <path d="M130.5 150 L193.5 150 L193.5 183 C193.5 190 188 194.5 182 194.5 L142 194.5 C136 194.5 130.5 190 130.5 183Z" fill={ICE_SHADE} />
-      <path d="M142 104 L182 104 M142 136 L182 136 M142 168 L182 168" stroke={INK} strokeWidth="4.5" strokeLinecap="round" />
-      <path d="M138 84 Q138 72 150 72" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
-      {/* the chute */}
-      <path d="M176 44 L176 70 C120 74 76 110 54 160 C48 174 40 190 26 196 L6 196 Q0 196 2 188 C4 178 12 174 18 166 C40 108 96 52 176 44Z" fill={lit ? '#FFC2DC' : '#CDEBFB'} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
-      <path d="M170 54 C104 62 56 110 34 166" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" opacity="0.9" />
-      <path d="M176 44 C96 52 40 108 18 166" fill="none" stroke="#FF8FB8" strokeWidth="7" strokeLinecap="round" />
-      {/* a flag on the tower */}
-      <path d="M186 62 L186 18" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-      <path d="M184 20 L156 30 L184 40Z" fill="#FFC83D" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-/** The slide as it rides on the sled: the same drawing, small. */
-function SlideIcon() {
-  return (
-    <div style={{ position: 'absolute', inset: '2%' }}>
-      <Slide />
-    </div>
   )
 }
 

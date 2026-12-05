@@ -250,17 +250,16 @@ export const L = {
     tall: tiger('So tall! Taller than me!'),
     // The tiger, when the second sled slides in with windows and pointy tops.
     tops: tiger('Ooh, pointy tops!'),
-    // The tiger, when the third sled brings the slide.
-    slide: tiger('A slide! I love slides!'),
+    // The tiger, when the third sled brings the castle's door and a star for the top.
+    door: tiger('A door! And a star!'),
     // Sparkle, when the sun has gone down.
     night: onDevice('Now tap the ice to light it up!', 'Now click the ice to light it up!'),
     // The tiger, at the first light.
     glow: tiger('Ooh! It glows!'),
     // Sparkle, once, when the green check pops in.
     ready: onDevice('All done? Tap the green check!', 'All done? Click the green check!'),
-    // The festival: every light comes on and the tiger slides down.
+    // The festival: every light comes on and fireworks go up.
     wow: tiger('My ice castle! Wow!'),
-    whee: tiger('Wheee!'),
     end: tiger('Warm and bright! Shyeh shyeh!'),
     // Sparkle, when she pokes the ice city far away (an extra: never required listening).
     fact: 'Harbin has a city made of ice!',

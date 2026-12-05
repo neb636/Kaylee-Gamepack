@@ -58,7 +58,7 @@ export const screens = [
   { name: 'ice-story', hash: '#/world/china/ice/story', reset: true, wait: 400 },
   { name: 'ice-build', hash: '#/world/china/ice/build', reset: true, wait: 1800 },
   { name: 'ice-tops', hash: '#/world/china/ice/tops', reset: true, wait: 1800 },
-  { name: 'ice-slide', hash: '#/world/china/ice/slide', reset: true, wait: 1800 },
+  { name: 'ice-door', hash: '#/world/china/ice/door', reset: true, wait: 1800 },
   {
     // Night, with a few blocks lit and the green check showing.
     name: 'ice-night',
@@ -125,20 +125,29 @@ export const motion = [
     },
   },
   {
-    // The third sled: the slide goes down beside the castle, and a tap on it sends the tiger down.
-    name: 'ice-slide',
-    seconds: 7,
+    // She changes her mind: the top piece of a tower comes off again and goes on another tower.
+    name: 'ice-move',
+    seconds: 8,
     setup: async (page, base) => {
-      await page.goto(`${base}#/world/china/ice/slide`)
+      await page.goto(`${base}#/world/china/ice/door`)
       await page.waitForTimeout(2200)
     },
     act: async (page) => {
-      // A tap shows where it goes; a second tap sends it.
-      await page.getByRole('button', { name: 'ice slide', exact: true }).click({ force: true })
-      await page.waitForTimeout(500)
-      await page.getByRole('button', { name: 'ice slide', exact: true }).click({ force: true })
-      await page.waitForTimeout(1400)
-      await page.getByRole('button', { name: 'ice slide in the castle' }).click({ force: true })
+      const tops = page.locator('[data-top]')
+      for (const [from, to] of [[1, 5], [3, 6]]) {
+        const a = await tops.nth(from).boundingBox()
+        const b = await tops.nth(to).boundingBox()
+        const [x, y, toX, toY] = [a.x + a.width / 2, a.y + a.height / 2, b.x + b.width / 2, b.y - b.height]
+        await page.mouse.move(x, y)
+        await page.mouse.down()
+        for (let i = 1; i <= 14; i++) {
+          await page.mouse.move(x + ((toX - x) * i) / 14, y + ((toY - y) * i) / 14 - Math.sin((i / 14) * Math.PI) * 50)
+          await page.waitForTimeout(30)
+        }
+        await page.waitForTimeout(350)
+        await page.mouse.up()
+        await page.waitForTimeout(900)
+      }
     },
   },
   {
@@ -167,7 +176,7 @@ export const motion = [
       await page.waitForTimeout(1800)
     },
     act: async (page) => {
-      for (const what of ['moon', 'city', 'wheel', 'pine', 'snowman', 'lantern', 'river']) {
+      for (const what of ['moon', 'city', 'wheel', 'pine', 'snowman', 'river']) {
         const at = await page.evaluate((what) => {
           for (const el of document.querySelectorAll(`[data-poke="${what}"]`)) {
             const b = el.getBoundingClientRect()

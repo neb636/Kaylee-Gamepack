@@ -32,15 +32,12 @@ export const isfx = {
   dusk: clip(u('dusk'), () => sounds.sparkle()),
   /** A block bounces off a tower that's full. */
   boing: () => kit.boing(),
-  /** Snow slides off a pine, or the tiger lands in it. */
+  /** Snow slides off a pine. */
   poof: clip(u('poof'), () => noise(0.3, 0.12, 'lowpass', 1200, 300)),
   pat: clip(u('pat'), () => [0, 0.14].forEach((d) => noise(0.08, 0.14, 'bandpass', 900, 600, d))),
-  lantern: clip(u('lantern'), () => tone(520, 400, 0.12, 0.12, 'triangle')),
   wheel: clip(u('wheel'), () => [0, 0.2, 0.4].forEach((d) => tone(300, 260, 0.05, 0.1, 'square', d))),
   crack: clip(u('crack'), () => noise(0.25, 0.1, 'highpass', 4000, 6000)),
   toot: clip(u('toot'), () => [0, 0.22].forEach((d) => tone(620, 620, 0.16, 0.12, 'triangle', d))),
-  /** The tiger slides down. */
-  whoosh: clip(u('whoosh'), () => sounds.whoosh()),
   firework: clip(u('firework'), () => {
     noise(0.5, 0.1, 'highpass', 2500, 6000, 0.2)
     tone(500, 1400, 0.2, 0.06, 'sine')
