@@ -1,0 +1,20 @@
+{
+  "title": "Egypt: Giza drawn by hand",
+  "checkIn": "fix",
+  "kaylee": "Miu now says hello in front of hand-drawn pyramids, the Nile and a pink felucca, the same look as the Nile and the Sphinx levels. The pyramid builders work there too.",
+  "questions": [
+    "Golden tip with a twinkle on the Great Pyramid: keep it?",
+    "The big palm on the right: keep it?",
+    "The Pyramid level uses the new picture too: OK?"
+  ],
+  "reels": [{ "name": "egypt-giza", "moments": ["egypt-giza-intro", "pyramid-drag"] }],
+  "pictures": [
+    { "title": "Miu's hello (iPad)", "before": "pics/before-intro-ipad-landscape.jpg", "after": "pics/after-intro-ipad-landscape.jpg", "caption": "Drawn in code: pyramids with a golden capstone, a camel caravan, the Nile, a felucca, a date palm" },
+    { "title": "Miu's hello (iPhone)", "before": "pics/before-intro-iphone-portrait.jpg", "after": "pics/after-intro-iphone-portrait.jpg", "caption": "The scene lays itself out for each screen; nothing is stretched" },
+    { "title": "Building the pyramid", "before": "pics/before-build-ipad-landscape.jpg", "after": "pics/after-build-ipad-landscape.jpg", "caption": "Same scene, without the jars, so the camel has room" }
+  ],
+  "links": [
+    { "label": "Miu's hello (first visit)", "hash": "#/world/egypt" },
+    { "label": "Building the pyramid", "hash": "#/world/egypt/pyramid/row-3" }
+  ]
+}
