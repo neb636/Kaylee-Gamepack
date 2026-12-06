@@ -1,0 +1,103 @@
+{
+ "listens": [
+  {
+   "title": "Pyramid Builders",
+   "audio": "sfx/pyramid.mp3",
+   "items": [
+    {
+     "text": "The building site (bed)",
+     "at": 0,
+     "end": 6
+    },
+    {
+     "text": "Jamal pulls the sled in",
+     "at": 6.7,
+     "end": 8.3
+    },
+    {
+     "text": "A stone lands",
+     "at": 9,
+     "end": 9.8
+    },
+    {
+     "text": "A clay jar wobbles",
+     "at": 10.5,
+     "end": 11.18
+    },
+    {
+     "text": "A tent flap",
+     "at": 11.88,
+     "end": 12.68
+    }
+   ]
+  }
+ ],
+ "title": "Pyramid Builders: drawn by hand",
+ "checkIn": "fix",
+ "kaylee": "Pyramid Builders gets its own drawn building site: a calm desert with the big pyramids behind, Jamal pulling each stone in on a sled, stones the exact size of the glowing spot they fit, and a golden cap that makes the whole pyramid shine.",
+ "questions": [
+  "This level: the new building site (after), or #665's Giza picture with the Nile, on main since this morning (before)?",
+  "The golden rays behind the cap at the end: keep them?",
+  "The pink striped tent with the water jars: keep it?"
+ ],
+ "reels": [
+  {
+   "name": "pyramid-before",
+   "moments": [
+    "pyramid-build",
+    "pyramid-small",
+    "pyramid-cap"
+   ]
+  },
+  {
+   "name": "pyramid-after",
+   "moments": [
+    "pyramid-build",
+    "pyramid-small",
+    "pyramid-cap",
+    "pyramid-scenery"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "label": "Play it from the start",
+   "hash": "#/world/egypt/pyramid"
+  },
+  {
+   "label": "The golden cap",
+   "hash": "#/world/egypt/pyramid/capstone"
+  }
+ ],
+ "pictures": [
+  {
+   "title": "On the iPad",
+   "before": "pics/ipad-before.jpg",
+   "after": "pics/ipad-after.jpg",
+   "caption": "before is main now (#665's Giza picture): its big palm stands over the stones and the spot is faint. After: a calm building site, Jamal pulling a sled on a rope, stones the size of their spot, and a spot that really glows"
+  },
+  {
+   "title": "On the iPhone",
+   "before": "pics/iphone-before.jpg",
+   "after": "pics/iphone-after.jpg",
+   "caption": "the pyramid stands in the middle with the big pyramids behind it, and the sled waits at the bottom"
+  },
+  {
+   "title": "Jamal's hello",
+   "after": "pics/story-after.jpg"
+  },
+  {
+   "title": "Jamal's hello on the iPhone",
+   "after": "pics/story-iphone.jpg"
+  },
+  {
+   "title": "The golden cap",
+   "after": "pics/shine-after.jpg",
+   "caption": "drawn golden rays and twinkles instead of a sparkle emoji"
+  },
+  {
+   "title": "The golden cap on the iPhone",
+   "after": "pics/shine-iphone.jpg"
+  }
+ ]
+}
