@@ -1,7 +1,7 @@
 // Egypt's QA scenarios, picked up by scripts/qa-screens.mjs (screens), qa-pacing.mjs (pacing) and
 // qa-motion.mjs (motion). A new activity can keep its own next to its sections.ts (activities/<id>/qa.mjs);
 // sections no screen reaches get a plain screenshot anyway. Not part of the app: Node runs it, Vite never sees it.
-import { skip } from '../../../../scripts/qa-lib.mjs'
+import { openApp, skip } from '../../../../scripts/qa-lib.mjs'
 
 /** The Nile's farm: wait for the wheel to arrive, then hold a finger on it (the boat sails there and turns it). */
 async function nileWheel(page) {
@@ -69,6 +69,38 @@ export const pacing = [
 
 /** Filmed moments (scripts/qa-motion.mjs): the core verbs, driven the way a child would. */
 export const motion = [
+  {
+    // Miu's story at Giza, held on screen: clouds drift, the felucca rocks, the golden capstone twinkles. (An automated
+    // browser speaks each line in 30 ms, so the story would be gone at once; this one doesn't say it is automated, and
+    // taps "Let's play" first so the voices may play.)
+    name: 'egypt-giza-intro',
+    seconds: 6,
+    setup: async (page, base) => {
+      await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }))
+      await openApp(page, base)
+      await page.goto(`${base}#/world/egypt`)
+      await page.waitForTimeout(900)
+    },
+    act: async () => {},
+  },
+  {
+    // The pyramid builders at Giza: drag the smaller stone (the one Jamal asks for on this row) onto the glowing spot.
+    name: 'pyramid-drag',
+    seconds: 5,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/pyramid/row-2`)
+      await page.waitForTimeout(2500)
+    },
+    act: async (page) => {
+      const stone = await page.locator('[role="button"][aria-label$=" stone"]:not([aria-label="big stone"])').first().boundingBox()
+      const slot = await page.locator('[data-dropzone="slot"]').boundingBox()
+      if (!stone || !slot) throw new Error('no stone or slot found')
+      await page.mouse.move(stone.x + stone.width / 2, stone.y + stone.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(slot.x + slot.width / 2, slot.y + slot.height / 2, { steps: 24 })
+      await page.mouse.up()
+    },
+  },
   {
     // The map answers a tap on each part: a glint on the tallest pyramid, a fish in the Nile, a fennec fox in the sand, a wave on the Red Sea.
     name: 'egypt-map-taps',
