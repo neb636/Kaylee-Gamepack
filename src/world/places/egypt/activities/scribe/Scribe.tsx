@@ -144,7 +144,8 @@ export function Scribe({ onDone, setProgress }: ActivityProps) {
     burst(0.5, 0.4)
     void miu.current?.play('cheer')
     void ibis.current?.play('cheer')
-    await say(L.scribe.done)
+    // The gold name stays on screen at least a couple of seconds, even if a line is quick or doesn't load.
+    await Promise.all([say(L.scribe.done), wait(2400)])
     if (!alive()) return
     void ibis.current?.play('dance')
     void miu.current?.play('dance')

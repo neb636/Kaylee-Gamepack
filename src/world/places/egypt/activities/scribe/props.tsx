@@ -234,7 +234,7 @@ export function StampArt({ glyph, holding, glow, holdMs }: { glyph: GlyphId; hol
           <rect x="12" y="54" width="74" height="60" rx="18" fill="#FFF6E2" stroke="#B9875E" strokeWidth="3" />
         </svg>
         <div style={{ position: 'absolute', left: '15%', right: '17%', top: '44%', bottom: '10%', display: 'grid', placeItems: 'center' }}>
-          <Glyph id={glyph} size="100%" style={{ height: '100%' }} />
+          <Glyph id={glyph} size="100%" style={{ height: '100%', transform: 'scale(1.18)' }} />
         </div>
       </motion.div>
       {/* the fill ring while she holds it */}
