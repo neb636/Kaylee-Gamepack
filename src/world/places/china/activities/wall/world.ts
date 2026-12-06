@@ -12,7 +12,7 @@
 // One world for the run and its films (like the Nan rice farm): the course is course.ts, the land land.ts, Hou Hou
 // houhou.ts, the things on the wall obstacles.ts, the lanterns lanterns.ts. The feel is on knobs (feel.ts, ?feel=1).
 import { Scene, Vector3, type WebGLRenderer } from 'three'
-import { clamp, damp, sounds, TO_DEG, wrapAngle } from '../../../../../sdk'
+import { clamp, damp, TO_DEG, wrapAngle } from '../../../../../sdk'
 import { watch } from '../../../../kit/knobs'
 import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { Bag } from '../../../../engine3d/dispose'
@@ -31,6 +31,7 @@ import { buildLand, type Land } from './land'
 import { Lanterns } from './lanterns'
 import { collide, lookOf, Obstacles, type Live } from './obstacles'
 import { generateStretch, type Teach } from './patterns'
+import { wsfx } from './sfx'
 import { Runner, type Act } from './runner'
 import type { WallSection } from './sections'
 
@@ -133,6 +134,11 @@ export class WallWorld implements World3D {
   private camY = 0
   private camYaw = 0
   private patterns: string[] = []
+  /** The sounds playing under everything (stopped in dispose), and things that made their sound already. */
+  private stopBed: () => void
+  private stopMusic: (() => void) | null = null
+  private heard = new Set<Live>()
+  private support = 0
   private readonly counts = { taps: 0, keys: 0, bonks: 0, stumbles: 0 }
 
   constructor(
@@ -186,6 +192,7 @@ export class WallWorld implements World3D {
     const onKey = (e: KeyboardEvent) => this.key(e)
     window.addEventListener('keydown', onKey)
     this.offKeys = () => window.removeEventListener('keydown', onKey)
+    this.stopBed = wsfx.bed()
     this.setMode('ready')
   }
 
@@ -281,7 +288,10 @@ export class WallWorld implements World3D {
     if (this.mode === 'ready' && this.modeT > READY_S) {
       this.setMode('run')
       this.events.moment('go')
+      this.stopMusic ??= wsfx.runMusic()
     }
+    if (this.mode === 'run' && !r.air && r.roll <= 0 && this.kiteK < 0) wsfx.steps(r.v)
+    if (this.kiteK >= 0) wsfx.kiteWind()
     if (this.mode === 'run') this.run(dt)
     else r.v = 0
 
@@ -351,13 +361,24 @@ export class WallWorld implements World3D {
     r.s += r.v * h
     // The ox plods on once he's close.
     for (const th of this.things) {
-      if (th.kind === 'M' && th.s + th.ds - r.s < 30 && th.popped < 0) th.ds += 3 * h
+      if (th.kind === 'M' && th.s + th.ds - r.s < 30 && th.popped < 0) {
+        th.ds += 3 * h
+        // The ox says hello as he comes up behind it.
+        if (!this.heard.has(th) && th.s + th.ds - r.s < 18) {
+          this.heard.add(th)
+          wsfx.ox()
+          wsfx.cart()
+        }
+      }
       if (th.popped >= 0) th.popped += h
       if (th.wobble > 0) th.wobble = Math.max(0, th.wobble - h)
     }
     const contact = collide(this.things, sPrev, r.s, r.lat, latPrev, r.y, r.top, HELP.hitbox + this.ease * 0.04)
     const landed = r.step(h, () => contact.support)
-    if (landed) sounds.pop()
+    if (landed) wsfx.land()
+    // Up a cart's ramp: wooden knocks.
+    if (contact.support > 0.05 && this.support <= 0.05 && !r.air) wsfx.ramp()
+    this.support = contact.support
     // The kite: he grabs the string, it lifts him, and lets him down at the end.
     if (this.kite.mode === 'wait' && r.s >= this.kiteS[0]) {
       this.kite.mode = 'fly'
@@ -367,7 +388,7 @@ export class WallWorld implements World3D {
       this.section = 'kite'
       this.events.section('kite', KITE_TOWER, this.lanterns.got)
       this.events.moment('kite')
-      sounds.whoosh()
+      wsfx.kite()
     }
     if (this.kiteK >= 0) {
       this.kiteK = (r.s - this.kiteS[0]) / (this.kiteS[1] - this.kiteS[0])
@@ -389,7 +410,7 @@ export class WallWorld implements World3D {
     const got = this.lanterns.collect(c, r.s, r.lat, r.y, HELP.magnet, this.time, hand)
     if (got) {
       this.fx.twinkle(hand)
-      sounds.note(Math.min(10, this.lanterns.got % 11))
+      wsfx.note(Math.min(10, this.lanterns.got % 11))
       this.events.lanterns(this.lanterns.got)
     }
     // A tower: a fireball leaps from his lantern up to its beacon as he runs up to it, and it lights.
@@ -398,7 +419,7 @@ export class WallWorld implements World3D {
       const i = tw.i
       this.fired.add(i)
       this.flame = 0.6
-      sounds.whoosh()
+      wsfx.fireball()
       this.fx.fireball(this.hou.flameAt(tmp), this.land.beaconAt(i, tmp2), FIRE_S, () => this.light(i))
     }
     if (r.s >= c.towers[TOWER_N].sIn + 2 && this.mode === 'run') {
@@ -412,7 +433,7 @@ export class WallWorld implements World3D {
     this.lit[i] = 0.01
     this.land.setTowerLight(i, 0.01)
     this.fx.lit(this.land.beaconAt(i, tmp))
-    sounds.sparkle()
+    wsfx.light()
     this.events.lit(i)
     const leg = this.course.towers[i].leg
     const next: WallSection = i >= TOWER_N ? 'summit' : leg === 1 && i < 3 ? 'leg1' : i < 6 ? 'leg2' : 'leg3'
@@ -430,12 +451,13 @@ export class WallWorld implements World3D {
       this.bonkK = 0
       this.flame = 0.3
       this.counts.bonks++
-      sounds.pop()
+      wsfx.bonk()
+      wsfx.thing[lookOf(th)]?.()
     } else {
       th.wobble = 0.5
       r.bump('stumble', STUMBLE_S, 0.5)
       this.counts.stumbles++
-      sounds.pop()
+      wsfx.stumble()
     }
     this.hitsAt.push(this.time)
     if (this.hitsAt.length >= HELP.easeHits && this.ease < 2) {
@@ -450,9 +472,10 @@ export class WallWorld implements World3D {
     // Hanging from the kite: only left and right.
     if (this.kiteK >= 0 && (a === 'up' || a === 'down')) return
     const did = this.runner.act(a)
-    if (did === 'lane') sounds.whoosh()
-    else if (did === 'jump') sounds.pop()
-    else if (did === 'roll' || did === 'drop') sounds.whoosh()
+    if (did === 'lane') wsfx.swish()
+    else if (did === 'jump') wsfx.hop()
+    else if (did === 'roll') wsfx.roll()
+    else if (did === 'drop') wsfx.drop()
     else if (did === 'wall') this.events.moment('wall')
   }
 
@@ -622,6 +645,8 @@ export class WallWorld implements World3D {
   }
 
   dispose() {
+    this.stopBed()
+    this.stopMusic?.()
     this.unwatch()
     this.offKeys()
     this.scene.clear()
