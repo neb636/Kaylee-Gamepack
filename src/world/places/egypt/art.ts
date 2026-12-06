@@ -4,7 +4,6 @@ import bgGizaNight from './assets/bg-giza-night.webp'
 import bgMarket from './assets/bg-market.webp'
 import bgScribe from './assets/bg-scribe.webp'
 import bgTomb from './assets/bg-tomb.webp'
-import capstone from './assets/capstone.webp'
 import colorFelucca from './assets/bg-color-felucca.webp'
 import colorMiu from './assets/bg-color-miu.webp'
 import colorSphinx from './assets/bg-color-sphinx.webp'
@@ -36,7 +35,6 @@ export const art = {
   bgMarket,
   bgScribe,
   bgTomb,
-  capstone,
   colorFelucca,
   colorMiu,
   colorSphinx,
