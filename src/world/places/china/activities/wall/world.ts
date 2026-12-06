@@ -12,9 +12,12 @@
 // One world for the run and its films (like the Nan rice farm): the course is course.ts, the land land.ts, Hou Hou
 // houhou.ts, the things on the wall obstacles.ts, the lanterns lanterns.ts. The feel is on knobs (feel.ts, ?feel=1).
 import { Scene, Vector3, type WebGLRenderer } from 'three'
-import { clamp, damp, TO_DEG, wrapAngle } from '../../../../../sdk'
+import { clamp, damp, say, speakingVoice, TO_DEG, wrapAngle } from '../../../../../sdk'
 import { watch } from '../../../../kit/knobs'
 import { CameraRig, type Shot } from '../../../../engine3d/camera'
+import { Letterbox } from '../../../../engine3d/cinema'
+import type { FilmActor } from '../../../../engine3d/characters/actor'
+import { FilmPlayer } from '../../../../engine3d/film'
 import { Bag } from '../../../../engine3d/dispose'
 import { blobShadow } from '../../../../engine3d/geo'
 import { setOutlineResolution } from '../../../../engine3d/outline'
@@ -22,18 +25,23 @@ import { SwipePad, type Swipe } from '../../../../engine3d/swipe'
 import { applyBands, makeLights } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
 import type { FilmState } from '../../../../engine3d/film'
+import { chinaFriend } from '../../characters/friends'
+import { L } from '../../lines'
 import type { Line } from '../../../../../sdk'
 import { Timers } from '../../../../../sdk/timers'
 import { LANES, TOWER_N, wallCourse, type Course } from './course'
 import { CAM, HELP, MOVES, RUN, SWIPE } from './feel'
 import { WallFx } from './fx'
-import { HouHou, type RunPose } from './houhou'
+import { FengFeng } from './gust'
+import { HouHou, KITE_GRIP, STANDING, type RunPose } from './houhou'
 import { Kite } from './kite'
 import { buildLand, type Land } from './land'
 import { Lanterns } from './lanterns'
 import { collide, lookOf, Obstacles, type Live } from './obstacles'
 import { generateStretch, type Teach } from './patterns'
 import { wsfx } from './sfx'
+import { WallStory } from './story'
+import { YeYe } from './yeye'
 import { Runner, type Act } from './runner'
 import type { WallSection } from './sections'
 
@@ -81,6 +89,11 @@ const KITE_H = 4.2
 /** The fireball leaps from his lantern this far (m) before a tower, and takes this long to reach the beacon. */
 const FIRE_AHEAD = 13
 const FIRE_S = 0.55
+/** The sky lanterns: how many taps send them all up, and how many go up at least. */
+const SKY_TAPS = 8
+const SKY_MIN = 24
+/** Feng Feng after a bonk: how long he puffs at the flame behind Hou Hou (s). */
+const CHASE_S = 2.6
 
 const tmp = new Vector3()
 const tmp2 = new Vector3()
@@ -109,6 +122,24 @@ export class WallWorld implements World3D {
   private kiteCam = 0
   /** Towers whose fireball is on its way. */
   private fired = new Set<number>()
+  private yeye: YeYe
+  private feng: FengFeng
+  private bao: FilmActor
+  private dou: FilmActor
+  private story: WallStory
+  private films: FilmPlayer
+  private bars = new Letterbox()
+  /** A film's evening (null: the run's own, from how far up the wall he is). */
+  private filmDusk: number | null = null
+  /** The run's lanterns and things hidden (the memory). */
+  private runShown = true
+  /** The sky lanterns: taps so far, and lanterns still to go up. */
+  private skyTaps = 0
+  private skyLeft = 0
+  private skyIdle = 0
+  /** Feng Feng chasing after a bonk: seconds left (0: not), and how many times. */
+  private chase = 0
+  private chases = 0
   private things: Live[] = []
   private runner: Runner
   private swipe = new SwipePad()
@@ -178,6 +209,36 @@ export class WallWorld implements World3D {
     const kt = c.towers[KITE_TOWER]
     this.kiteS = [kt.sOut + KITE_GRAB, kt.sOut + KITE_GRAB + KITE_LEN]
 
+    // The cast: Ye Ye, Feng Feng, and the friends at the party.
+    this.yeye = new YeYe(this.bag)
+    this.feng = new FengFeng(this.bag)
+    // (Bigger than her 0.9 m model: she's a character in wide shots and behind him in the chase.)
+    this.feng.root.scale.setScalar(1.7)
+    this.bao = chinaFriend('baobao', this.bag)
+    this.dou = chinaFriend('doudou', this.bag)
+    this.scene.add(this.yeye.root, this.feng.root, this.bao.root, this.dou.root)
+    this.feng.root.visible = false
+    this.films = new FilmPlayer({ line: (l) => this.events.filmLine(l), state: (st) => this.events.film(st) })
+    this.story = new WallStory(
+      {
+        scene: this.scene,
+        bag: this.bag,
+        course: c,
+        land: this.land,
+        fx: this.fx,
+        hou: this.hou,
+        yeye: this.yeye,
+        feng: this.feng,
+        bao: this.bao,
+        dou: this.dou,
+        setDusk: (k) => (this.filmDusk = k),
+        setTowers: (f) => c.towers.forEach((_, i) => this.land.setTowerLight(i, f(i))),
+        showRun: (on) => (this.runShown = on),
+        music: (id) => wsfx.music(id),
+      },
+      { whoosh: () => wsfx.gust(), fire: () => wsfx.fire(), gallop: () => wsfx.gallop(), pop: () => wsfx.hop(), cheer: () => wsfx.bells(), page: () => wsfx.page() },
+    )
+
     const first = start.tower > 0 ? start.tower : (START_TOWER[start.section] ?? 0)
     this.lit = c.towers.map((t) => (t.i > 0 && t.i <= first ? 1 : 0))
     for (let i = 1; i <= first; i++) this.fired.add(i)
@@ -198,8 +259,102 @@ export class WallWorld implements World3D {
     window.addEventListener('keydown', onKey)
     this.offKeys = () => window.removeEventListener('keydown', onKey)
     this.stopBed = wsfx.bed()
-    this.setMode('ready')
+    this.begin(start.section)
   }
+
+  /** Where a link starts: the way-in film, the run (Ye Ye waving him off at the first tower), the summit's film, the
+   *  sky lanterns, or the party. */
+  private begin(section: WallSection) {
+    const c = this.course
+    if (section === 'story') {
+      this.setMode('film')
+      this.films.play(this.story.intro(), () => this.setMode('ready'), this.rig.camera)
+    } else if (section === 'summit' || section === 'sky' || section === 'party') {
+      this.runner.s = this.story.summitS()
+      this.runner.lat = 0
+      this.fired = new Set(c.towers.map((t) => t.i))
+      this.lit = this.lit.map(() => 1)
+      this.kite.mode = 'hide'
+      this.toNight()
+      if (section === 'summit') {
+        this.setMode('film')
+        this.films.play(this.story.summit(), () => this.toSky(), this.rig.camera)
+      } else {
+        this.story.summit().finish()
+        if (section === 'sky') this.toSky()
+        else {
+          this.fx.launch(this.story.skyFrom(this.tall).add(tmp.set(0, 30, 0)), 40, 30)
+          this.toParty()
+        }
+      }
+    } else {
+      // The run. From the first tower, Ye Ye waves him off.
+      this.setMode('ready')
+      if (this.runner.s < c.towers[1].sIn) {
+        this.story.intro().finish()
+      } else this.yeye.actor.hide()
+    }
+  }
+
+  /** The summit's night: the run's music and bed off, the evening ones on. */
+  private toNight() {
+    this.stopMusic?.()
+    this.stopMusic = null
+    this.stopBed()
+    this.stopBed = wsfx.night()
+  }
+
+  private toSky() {
+    this.setMode('sky')
+    this.section = 'sky'
+    this.events.section('sky', TOWER_N, this.lanterns.got)
+    this.story.skyStage()
+    this.skyTaps = 0
+    this.skyLeft = Math.max(SKY_MIN, this.lanterns.got)
+    this.skyIdle = 0
+    this.events.moment('sky')
+  }
+
+  private toParty() {
+    this.setMode('film')
+    this.section = 'party'
+    this.events.section('party', TOWER_N, this.lanterns.got)
+    this.films.play(this.story.party(), () => {
+      this.setMode('done')
+      this.events.done()
+    }, this.rig.camera)
+  }
+
+  /** A tap in the sky: Feng Feng blows a bunch of her lanterns up; every third tap, a firework too. */
+  private skyTap() {
+    if (this.mode !== 'sky' || this.skyLeft <= 0) return
+    this.skyTaps++
+    this.skyIdle = 0
+    const n = Math.min(this.skyLeft, Math.ceil(Math.max(SKY_MIN, this.lanterns.got) / SKY_TAPS))
+    this.skyLeft -= n
+    this.fx.launch(this.story.skyFrom(this.tall), n)
+    this.feng.puff(1)
+    this.fengPuffT = 0.7
+    wsfx.gust()
+    wsfx.skylantern()
+    // Feng Feng says something now and then, never over someone.
+    if (this.skyTaps % 2 === 1 && !speakingVoice()) void say(L.wall.blow[(this.skyTaps >> 1) % L.wall.blow.length])
+    if (this.skyTaps % 3 === 0) {
+      const f = this.story.skyShot(this.tall)
+      tmp.copy(f.look).add(tmp2.set((Math.random() - 0.5) * 30, 8 + Math.random() * 10, (Math.random() - 0.5) * 30))
+      this.fx.firework(tmp)
+      wsfx.firework()
+      this.events.moment('firework')
+    }
+    if (this.skyLeft <= 0) {
+      // All up: the moon, then the party.
+      this.timers.later(() => {
+        void say(L.wall.moon)
+        this.timers.later(() => this.toParty(), 2600)
+      }, 2400)
+    }
+  }
+  private fengPuffT = 0
 
   // ---------------------------------------------------------------- the course ahead
 
@@ -290,6 +445,7 @@ export class WallWorld implements World3D {
     const t = (this.time += dt)
     this.modeT += dt
     const r = this.runner
+    const cine = this.films.update(dt, this.w / this.h)
     if (this.mode === 'ready' && this.modeT > READY_S) {
       this.setMode('run')
       this.events.moment('go')
@@ -307,17 +463,36 @@ export class WallWorld implements World3D {
         this.land.setTowerLight(i, this.lit[i])
       }
 
-    this.place(dt)
+    const running = this.mode === 'run' || this.mode === 'ready'
+    if (running) this.place(dt)
+    else this.hou.update(dt, STANDING)
+    // (In films and at the summit he has the rig's own shadow; the run's is for when he jumps.)
+    this.shadow.visible = running
+    this.yeye.update(dt, t)
+    if (this.bao.root.visible) this.bao.update(dt, t)
+    if (this.dou.root.visible) this.dou.update(dt, t)
+    this.story.update(dt, t)
+    this.updateFeng(dt, t)
     this.fx.update(dt)
     this.updateKite(dt, t)
     const s0 = r.s - 12
+    // (The run's things only show for the run: not in a film, the memory or the sky.)
+    this.obstacles.root.visible = this.lanterns.root.visible = this.runShown && (this.mode === 'run' || this.mode === 'ready')
     this.obstacles.sync(this.course, this.things, s0, r.s + 140, t)
     this.hou.flameAt(hand)
     this.lanterns.sync(this.course, s0, r.s + 140, t, dt, hand)
     const p = this.course.at(r.s)
     this.lights.follow(p.x, p.y, p.z)
-    this.land.update(dt, t, this.rig.camera, clamp(r.s / this.course.length, 0, 1) * 0.8)
+    this.land.update(dt, t, this.rig.camera, this.filmDusk ?? clamp(r.s / this.course.length, 0, 1) * 0.8)
     this.rig.setShot(this.shot())
+    if (this.mode === 'sky') {
+      // The sky lanterns: a still shot out over the valley under the moon, drifting a little.
+      const f = this.story.skyShot(this.tall)
+      f.eye.y += Math.sin(t * 0.3) * 0.15
+      this.rig.setCine({ eye: f.eye, look: f.look, fov: this.tall ? 58 : 46, roll: 0 })
+      this.skyIdle += dt
+    } else this.rig.setCine(cine)
+    this.bars.update(dt, this.films.on)
     this.rig.update(dt)
     this.swipe.draw(this.wheelEl, this.mode === 'run', SWIPE)
   }
@@ -427,10 +602,13 @@ export class WallWorld implements World3D {
       wsfx.fireball()
       this.fx.fireball(this.hou.flameAt(tmp), this.land.beaconAt(i, tmp2), FIRE_S, () => this.light(i))
     }
-    if (r.s >= c.towers[TOWER_N].sIn + 2 && this.mode === 'run') {
-      this.setMode('done')
+    if (r.s >= c.towers[TOWER_N].sOut + 1 && this.mode === 'run') {
+      this.setMode('film')
       this.events.moment('summit')
-      this.events.done()
+      this.section = 'summit'
+      this.events.section('summit', TOWER_N, this.lanterns.got)
+      this.toNight()
+      this.films.play(this.story.summit(), () => this.toSky(), this.rig.camera)
     }
   }
 
@@ -458,6 +636,12 @@ export class WallWorld implements World3D {
       this.counts.bonks++
       wsfx.bonk()
       wsfx.thing[lookOf(th)]?.()
+      if (this.chase <= 0) {
+        this.chase = CHASE_S
+        this.chases++
+        this.feng.giggle()
+        if (this.chases % 2 === 1 && !speakingVoice()) void say(L.wall.puff[(this.chases >> 1) % L.wall.puff.length])
+      }
     } else {
       th.wobble = 0.5
       r.bump('stumble', STUMBLE_S, 0.5)
@@ -486,6 +670,33 @@ export class WallWorld implements World3D {
 
   // ---------------------------------------------------------------- where everything is
 
+  /** Feng Feng during the run: after a bonk he pops up behind Hou Hou, puffs at the flame, and drifts off again (the
+   *  chaser who never catches him). In the sky, he floats beside Hou Hou and puffs when she taps. */
+  private updateFeng(dt: number, t: number) {
+    this.feng.update(dt, t)
+    if (this.mode === 'sky') {
+      this.fengPuffT -= dt
+      this.feng.puff(this.fengPuffT > 0 ? 1 : 0)
+      return
+    }
+    if (this.mode !== 'run') return
+    const r = this.runner
+    if (this.chase > 0) {
+      this.chase -= dt
+      const k = 1 - this.chase / CHASE_S
+      // In from above and behind, close behind him, then back up and away.
+      const near = Math.min(1, k * 4) * Math.min(1, this.chase * 2)
+      this.course.pos(r.s - 2.2 - (1 - near) * 6, r.lat * 0.6 - 0.8, r.y + 1.5 + (1 - near) * 3, pt)
+      this.feng.root.visible = true
+      this.feng.root.position.set(pt[0], pt[1], pt[2])
+      this.feng.root.rotation.y = this.course.at(r.s).h + Math.PI
+      this.feng.puff(k > 0.25 && k < 0.8 ? 1 : 0)
+      if (k > 0.25 && k < 0.8) this.flame = Math.min(this.flame, 0.45)
+      if (this.chase <= 0) this.feng.root.visible = false
+    }
+  }
+
+
   /** The kite: waiting snagged above the wall past tower four, flying with him, or off free. */
   private updateKite(dt: number, t: number) {
     if (this.kite.mode === 'hide') return
@@ -505,8 +716,7 @@ export class WallWorld implements World3D {
       // High and ahead of him, pulling: the body trails back over his head, out of the way of what's coming.
       c.pos(r.s + 6.5, r.lat * 0.5, r.y + 4.6, pt)
       tmp.set(pt[0], pt[1], pt[2])
-      c.pos(r.s, r.lat, r.y + 1.15, pt)
-      tmp2.set(pt[0], pt[1], pt[2])
+      this.hou.root.localToWorld(tmp2.set(KITE_GRIP[0], KITE_GRIP[1], KITE_GRIP[2]))
       this.kite.update(dt, t, tmp, c.at(r.s).h, tmp2)
     } else this.kite.update(dt, t, tmp, c.at(r.s).h, tmp2)
   }
@@ -536,7 +746,7 @@ export class WallWorld implements World3D {
       hit: r.hit,
       hitK: r.hit === 'none' ? 0 : 1 - r.hitT / (r.hit === 'bonk' ? BONK_S : STUMBLE_S),
       flame: this.flame,
-      lookBack: 0,
+      lookBack: this.chase > 0 ? Math.min(1, (CHASE_S - this.chase) * 3) * Math.min(1, this.chase * 3) : 0,
     }
     this.hou.update(dt, pose)
     // The camera's follow, eased.
@@ -565,7 +775,7 @@ export class WallWorld implements World3D {
   }
 
   render() {
-    this.renderer.render(this.scene, this.rig.camera)
+    this.bars.render(this.renderer, this.scene, this.rig.camera, this.w, this.h)
     this.stats.calls = this.renderer.info.render.calls
     this.stats.tris = this.renderer.info.render.triangles
   }
@@ -580,13 +790,20 @@ export class WallWorld implements World3D {
     if (sw) this.ask(sw)
   }
   pointerUp() {
+    if (this.mode === 'sky') {
+      this.swipe.release(this.time, SWIPE)
+      this.skyTap()
+      return
+    }
     if (this.swipe.release(this.time, SWIPE) === 'tap') {
       this.counts.taps++
       this.ask('up')
     }
   }
   /** The screen's hold-to-skip (FilmOverlay). */
-  skipFilm() {}
+  skipFilm() {
+    this.films.skip()
+  }
   tap() {
     // (During the run a tap is a jump, from pointerUp; the films and the sky have their own.)
   }
@@ -636,6 +853,19 @@ export class WallWorld implements World3D {
       lanterns: { got: this.lanterns.got, missed: this.lanterns.missed },
       ease: this.ease,
       kite: { mode: this.kite.mode, k: +this.kiteK.toFixed(2) },
+      film: this.films.now,
+      films: { done: this.films.done, skipped: this.films.skipped },
+      sky: { taps: this.skyTaps, left: this.skyLeft, up: this.fx.skyCount },
+      chase: +this.chase.toFixed(2),
+      at: {
+        cam: this.rig.camera.position.toArray().map((v) => +v.toFixed(1)),
+        hou: this.hou.root.position.toArray().map((v) => +v.toFixed(1)),
+        nearest: (() => {
+          const p = this.hou.root.position
+          const n = this.course.nearest(p.x, p.z)
+          return { s: +n.s.toFixed(1), lat: +n.lat.toFixed(1) }
+        })(),
+      },
       fireballs: this.fx.flying,
       hits: { bonks: this.counts.bonks, stumbles: this.counts.stumbles },
       counts: { swipes: { l: this.swipe.counts.left, r: this.swipe.counts.right, u: this.swipe.counts.up, d: this.swipe.counts.down }, keys: this.counts.keys, taps: this.counts.taps, ...r.counts },
