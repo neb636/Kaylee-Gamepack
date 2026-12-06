@@ -1,4 +1,3 @@
-import bgGizaDay from './assets/bg-giza-day.webp'
 import bgGizaNight from './assets/bg-giza-night.webp'
 import bgMarket from './assets/bg-market.webp'
 import bgScribe from './assets/bg-scribe.webp'
@@ -26,7 +25,6 @@ import teapot from './assets/teapot.webp'
 import tutu from './assets/tutu.svg'
 
 export const art = {
-  bgGizaDay,
   bgGizaNight,
   bgMarket,
   bgScribe,
