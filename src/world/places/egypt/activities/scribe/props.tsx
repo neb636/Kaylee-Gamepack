@@ -31,7 +31,8 @@ export function Table() {
 }
 
 /** Something on the table she can poke: it plays `sound` and does `move`. */
-export function Poke({ name, sound, move, style, children }: { name: string; sound: () => void; move: TargetAndTransition; style: CSSProperties; children: ReactNode }) {
+/** `onPoke` runs on every poke (the drawing's own reaction: a flame flaring, pens rattling). */
+export function Poke({ name, sound, move, onPoke, style, children }: { name: string; sound: () => void; move: TargetAndTransition; onPoke?: () => void; style: CSSProperties; children: ReactNode }) {
   const c = useAnimationControls()
   return (
     <motion.div
@@ -42,6 +43,7 @@ export function Poke({ name, sound, move, style, children }: { name: string; sou
       onClick={(e) => {
         e.stopPropagation()
         sound()
+        onPoke?.()
         void c.start(move)
       }}
       style={{ position: 'absolute', transformOrigin: '50% 100%', pointerEvents: 'auto', cursor: 'pointer', willChange: 'transform', ...style }}

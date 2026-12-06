@@ -224,20 +224,14 @@ export function Scribe({ onDone, setProgress }: ActivityProps) {
         </div>
 
         {/* Things on the table to poke. */}
-        <Poke name="lamp" sound={ssfx.lamp} move={{ scale: [1, 1.06, 1], transition: { duration: 0.3 } }} style={{ left: landscape ? '1cqw' : '2cqw', bottom: `${table - 3}cqh`, height: landscape ? '11cqh' : 'min(8cqh, 11cqw)' }}>
-          <div style={{ height: '100%' }} onClick={() => poke('lamp')}>
-            <Lamp flare={pokes.lamp} />
-          </div>
+        <Poke name="lamp" onPoke={() => poke('lamp')} sound={ssfx.lamp} move={{ scale: [1, 1.06, 1], transition: { duration: 0.3 } }} style={{ left: landscape ? '1cqw' : '2cqw', bottom: `${table - 3}cqh`, height: landscape ? '11cqh' : 'min(8cqh, 11cqw)' }}>
+          <Lamp flare={pokes.lamp} />
         </Poke>
-        <Poke name="pens" sound={ssfx.brushes} move={ROCK} style={{ left: landscape ? '9.5cqw' : '14cqw', bottom: `${table - 3}cqh`, height: landscape ? '14cqh' : 'min(10cqh, 14cqw)' }}>
-          <div style={{ height: '100%' }} onClick={() => poke('pens')}>
-            <PenPot jiggle={pokes.pens} />
-          </div>
+        <Poke name="pens" onPoke={() => poke('pens')} sound={ssfx.brushes} move={ROCK} style={{ left: landscape ? '9.5cqw' : '14cqw', bottom: `${table - 3}cqh`, height: landscape ? '14cqh' : 'min(10cqh, 14cqw)' }}>
+          <PenPot jiggle={pokes.pens} />
         </Poke>
-        <Poke name="scrolls" sound={ssfx.rustle} move={BOB} style={{ right: landscape ? '9cqw' : undefined, left: landscape ? undefined : '25cqw', bottom: `${table - 3.2}cqh`, height: landscape ? '11cqh' : 'min(7cqh, 13cqw)' }}>
-          <div style={{ height: '100%' }} onClick={() => poke('basket')}>
-            <ScrollStack hop={pokes.basket} />
-          </div>
+        <Poke name="scrolls" onPoke={() => poke('basket')} sound={ssfx.rustle} move={BOB} style={{ right: landscape ? '9cqw' : undefined, left: landscape ? undefined : '25cqw', bottom: `${table - 3.2}cqh`, height: landscape ? '11cqh' : 'min(7cqh, 13cqw)' }}>
+          <ScrollStack hop={pokes.basket} />
         </Poke>
         <Poke name="pot" sound={ssfx.pot} move={ROCK} style={{ right: landscape ? '1.5cqw' : undefined, left: landscape ? undefined : '39cqw', bottom: `${table - 3}cqh`, height: landscape ? '11cqh' : 'min(8cqh, 11cqw)' }}>
           <WaterPot />
