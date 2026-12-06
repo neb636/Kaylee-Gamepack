@@ -14,6 +14,18 @@ async function nileWheel(page) {
   await page.mouse.up()
 }
 
+/** Pyramid Builders: drag a stone from Jamal's sled onto the glowing spot, the way a finger would. */
+async function dragStone(page, name) {
+  const stone = await page.getByRole('button', { name }).first().boundingBox()
+  const slot = await page.locator('[data-dropzone="slot"]').boundingBox()
+  if (!stone || !slot) throw new Error(`no ${name} or no glowing spot`)
+  await page.mouse.move(stone.x + stone.width / 2, stone.y + stone.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(slot.x + slot.width / 2, slot.y + slot.height / 2, { steps: 14 })
+  await page.waitForTimeout(150)
+  await page.mouse.up()
+}
+
 /** Screenshots (scripts/qa-screens.mjs): how to get to each screen from a fresh start. */
 export const screens = [
   // Egypt: open the exact section instead of replaying earlier rounds.
@@ -319,6 +331,64 @@ export const motion = [
         await page.mouse.down()
         for (let k = 1; k <= 8; k++) await page.mouse.move(c.x + c.width * (0.22 + k * 0.045), y, { steps: 2 })
         await page.mouse.up()
+      }
+    },
+  },
+  {
+    // Pyramid Builders' core verb: three big stones dragged off the sled, Jamal hauling a new one in each time.
+    name: 'pyramid-build',
+    seconds: 8,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/pyramid/row-3`)
+      await page.waitForTimeout(1500)
+    },
+    act: async (page) => {
+      for (let i = 0; i < 3; i++) {
+        await dragStone(page, 'big stone')
+        await page.waitForTimeout(2300)
+      }
+    },
+  },
+  {
+    // Sizes: the big stone is too big for the middle row (Jamal shakes his head), the smaller one fits.
+    name: 'pyramid-small',
+    seconds: 4.5,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/pyramid/row-2`)
+      await page.waitForTimeout(1500)
+    },
+    act: async (page) => {
+      await page.getByRole('button', { name: 'big stone' }).click({ force: true })
+      await page.waitForTimeout(1300)
+      await dragStone(page, 'mid stone')
+    },
+  },
+  {
+    // The payoff: the golden cap goes on and the pyramid shines. Speech plays at its real length here (it skips under
+    // webdriver), so the shine stays on screen while Miu talks, as it does for her.
+    name: 'pyramid-cap',
+    seconds: 6,
+    setup: async (page, base) => {
+      await page.evaluate(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false, configurable: true }))
+      await page.goto(`${base}#/world/egypt/pyramid/capstone`)
+      await page.waitForTimeout(1500)
+    },
+    act: (page) => dragStone(page, 'cap stone'),
+  },
+  {
+    // The building site answers a tap: the tent flaps, the jars wobble, a cloud puffs, a palm drops a date.
+    name: 'pyramid-scenery',
+    seconds: 4.5,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/pyramid/row-3`)
+      await page.waitForTimeout(1500)
+    },
+    act: async (page) => {
+      for (const name of ['Tent', 'Water jars', 'Cloud', 'Palm tree']) {
+        const b = await page.getByRole('button', { name, exact: true }).last().boundingBox()
+        if (!b) throw new Error(`no ${name}`)
+        await page.mouse.click(b.x + b.width / 2, b.y + b.height * (name === 'Palm tree' ? 0.2 : 0.5))
+        await page.waitForTimeout(1000)
       }
     },
   },
