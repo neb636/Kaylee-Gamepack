@@ -1,5 +1,6 @@
 // Inside the pyramid, drawn by hand (no generated pictures): one straight-on side view of a sandstone room with a
-// blue starry ceiling (tomb ceilings were painted like the night sky), a painted frieze, two pillars and two torches.
+// heavy stone ceiling (big roof slabs, so the room is plainly closed in: no sky), a painted frieze, two pillars and two
+// torches.
 // `hall` is where the story starts: a dark doorway leads on into the tunnels. `treasure` is the room at the end: a Nile
 // mural, heaps of gold, jars and a chest along the walls. Scenery has flat tones and no outlines
 // (src/world/shelf/STYLE.md). With `onTap` the torches, jars, gold, chest and mural answer a tap.
@@ -18,14 +19,16 @@ const blocks = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'><rect width='40' height='20' fill='${WALL}'/><path d='M0 0.3H40M0 10.3H40M10 0.3V10.3M30 0.3V10.3M20 10.3V20' stroke='#DCAE72' stroke-width='0.6' fill='none'/><path d='M1 1.5H8M11 1.5H15M21 11.5H27M31 1.5H35M1 11.5H4' stroke='#FBE3B8' stroke-width='0.7' stroke-linecap='round'/></svg>`,
 )}")`
 const FRIEZE: Painting[] = ['lotus', 'cat', 'boat', 'sun', 'duck', 'ibis', 'scarab', 'lotus', 'cat', 'boat', 'sun', 'duck', 'ibis', 'scarab']
-/** The ceiling runs under the top bar's buttons (plain stars there, nothing to cut off); the frieze starts below it. */
+/** The ceiling runs under the top bar's buttons (plain stone there, nothing to cut off); the frieze starts below it. */
 const CEILING = 'var(--bar-clear)'
 const FRIEZE_H = 13
 const BELOW_FRIEZE = `calc(${CEILING} + ${U(FRIEZE_H)})`
 /** The hall's doorway: narrow enough to leave the torches room, low enough to stay under the frieze. */
 const DOOR_H = `min(58cqh, 62cqw, calc(100cqh - ${FLOOR_LINE} - ${BELOW_FRIEZE} - ${U(2)}))`
-const stars = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='#4D53AE'/><path id='s' d='M10 5 L11.4 8.6 L15.2 8.8 L12.2 11.2 L13.2 14.9 L10 12.8 L6.8 14.9 L7.8 11.2 L4.8 8.8 L8.6 8.6 Z' fill='#FFD966'/><use href='#s' x='20' y='20'/><circle cx='31' cy='9' r='1.1' fill='#B9BEF2'/><circle cx='19' cy='31' r='1.1' fill='#B9BEF2'/></svg>`,
+/** The roof slabs' joints and a worn highlight on each, tiled across the ceiling (the slabs' own colour is a gradient
+ *  under them: darker up where the torchlight doesn't reach). */
+const slabs = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40' preserveAspectRatio='none'><path d='M0.4 0V40' stroke='#7A5240' stroke-width='0.9'/><path d='M1.2 0V40' stroke='#D2A27C' stroke-width='0.5' opacity='0.6'/><path d='M10 30H24M34 14H44' stroke='#D2A27C' stroke-width='0.8' stroke-linecap='round' opacity='0.5'/></svg>`,
 )}")`
 
 export type TombTap = 'torch' | 'jar' | 'coins' | 'chest' | 'duck'
@@ -188,20 +191,30 @@ function Chest({ pop = 0 }: { pop?: number }) {
   )
 }
 
-/** The doorway on into the tunnels: a stone frame, dark steps going down, a glint far inside. Fills its box (200:260). */
+/** The doorway on into the tunnels: a stone frame, shadowy rock steps going down, a torch glowing far inside (the
+ *  tunnels' own rock colours, so it reads as deeper in the pyramid, not a night sky). Fills its box (200:260). */
 function Doorway() {
   return (
     <svg viewBox="0 0 200 260" style={{ display: 'block', width: '100%', height: '100%' }}>
       <path d="M8 260 L22 28 L178 28 L192 260 Z" fill="#E3BB7A" />
       <path d="M150 28 L178 28 L192 260 L162 260 Z" fill="#D4A167" />
-      <path d="M38 260 L48 62 L152 62 L162 260 Z" fill="#5D4AA8" />
-      <path d="M48 62 L152 62 L130 110 L70 110 Z" fill="#4B3A8C" />
-      <path d="M48 62 L70 110 L66 200 L38 260 Z" fill="#4B3A8C" />
-      <path d="M152 62 L162 260 L134 200 L130 110 Z" fill="#6A57C7" />
-      <path d="M70 110 L130 110 L134 200 L66 200 Z" fill="#3A2C70" />
-      <path d="M38 260 L66 200 L134 200 L162 260 Z" fill="#8B78E6" />
-      <path d="M52 232 H148 M60 216 H140" stroke="#B3A5F2" strokeWidth="5" />
-      <path d="M100 136 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z" fill="#FFE189" />
+      <defs>
+        <radialGradient id="door-glow">
+          <stop offset="0" stopColor="#FFE2A0" stopOpacity="0.95" />
+          <stop offset="0.45" stopColor="#FFC870" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#FFC870" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <path d="M38 260 L48 62 L152 62 L162 260 Z" fill="#6E4A3A" />
+      <path d="M48 62 L152 62 L130 110 L70 110 Z" fill="#5B3B30" />
+      <path d="M48 62 L70 110 L66 200 L38 260 Z" fill="#5B3B30" />
+      <path d="M152 62 L162 260 L134 200 L130 110 Z" fill="#7E5642" />
+      <path d="M70 110 L130 110 L134 200 L66 200 Z" fill="#432A24" />
+      <circle cx="100" cy="150" r="34" fill="url(#door-glow)" />
+      <path d="M100 136 C106 144 107 150 100 156 C93 150 94 144 100 136 Z" fill="#FFB547" />
+      <path d="M100 144 C103 148 103 151 100 154 C97 151 97 148 100 144 Z" fill="#FFE189" />
+      <path d="M38 260 L66 200 L134 200 L162 260 Z" fill="#A6765A" />
+      <path d="M52 232 H148 M60 216 H140" stroke="#C99A78" strokeWidth="5" />
       <rect x="0" y="0" width="200" height="34" rx="6" fill="#F7D9A4" />
       <rect x="0" y="22" width="200" height="12" fill="#3FC1CF" />
       <g fill="#FFC83D">
@@ -269,8 +282,10 @@ export function TombRoom({ kind, onTap }: { kind: 'hall' | 'treasure'; onTap?: (
   const squash: TargetAndTransition = { scaleY: [1, 0.9, 1.05, 1], scaleX: [1, 1.04, 0.98, 1], transition: { duration: 0.5 } }
   return (
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', containerType: 'size', ['--u' as string]: '1cqmin', backgroundColor: WALL, backgroundImage: blocks, backgroundSize: `${U(40)} ${U(20)}`, pointerEvents: 'none' }}>
-      {/* The ceiling: blue with gold stars, like a tomb's. */}
-      <div style={{ ...abs, left: 0, right: 0, top: 0, height: CEILING, backgroundImage: stars, backgroundSize: `${U(16)} ${U(16)}` }} />
+      {/* The ceiling: big stone roof slabs, darker up away from the torches, with a ledge along the top of the wall
+          and its shadow falling on the frieze. */}
+      <div style={{ ...abs, left: 0, right: 0, top: 0, height: CEILING, backgroundColor: '#A87656', backgroundImage: `${slabs}, linear-gradient(180deg, #8A5E45 0%, #B98868 100%)`, backgroundSize: `${U(30)} 100%, 100% 100%` }} />
+      <div style={{ ...abs, left: 0, right: 0, top: `calc(${CEILING} - ${U(2.2)})`, height: U(2.2), background: 'linear-gradient(180deg, #DDB07E 0 55%, #C08E62 55%)' }} />
       {/* The frieze below it: painted bands and a row of little paintings. */}
       <div style={{ ...abs, left: 0, right: 0, top: CEILING, height: U(FRIEZE_H), background: '#FBE6C0' }}>
         <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: U(1.6), background: '#3FC1CF' }} />
@@ -282,6 +297,7 @@ export function TombRoom({ kind, onTap }: { kind: 'hall' | 'treasure'; onTap?: (
             </svg>
           ))}
         </div>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: U(2.3), height: U(2.4), background: 'linear-gradient(180deg, rgba(122,82,64,0.28), rgba(122,82,64,0))' }} />
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: U(1.4), height: U(0.7), background: '#FFC83D' }} />
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: U(1.4), background: '#3FC1CF' }} />
       </div>
