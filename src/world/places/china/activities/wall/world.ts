@@ -491,6 +491,11 @@ export class WallWorld implements World3D {
       f.eye.y += Math.sin(t * 0.3) * 0.15
       this.rig.setCine({ eye: f.eye, look: f.look, fov: this.tall ? 58 : 46, roll: 0 })
       this.skyIdle += dt
+      // Stuck for a while with lanterns still to send: Sparkle says how again.
+      if (this.skyIdle > 8 && this.skyLeft > 0 && !speakingVoice()) {
+        this.skyIdle = 0
+        this.events.moment('sky')
+      }
     } else this.rig.setCine(cine)
     this.bars.update(dt, this.films.on)
     this.rig.update(dt)
