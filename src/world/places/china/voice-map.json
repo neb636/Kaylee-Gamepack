@@ -1106,123 +1106,396 @@
     "file": "0e21a0ddc07e.mp3"
   },
   {
-    "text": "Oops! I knocked bricks off the Great Wall!",
+    "text": "Nee how! Tonight is the Moon Festival!",
     "voice": "houhou",
     "sig": "52d59a76fc",
-    "ms": 3801,
-    "file": "ad467c479c3e.mp3"
+    "ms": 2928,
+    "file": "f1a18ad1809f.mp3"
   },
   {
-    "text": "The wall is so long! Slide it to see more!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4094,
-    "file": "415c03771952.mp3"
+    "text": "Every tower gets a lantern. So pretty!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 4080,
+    "file": "0e774d3c147a.mp3"
   },
   {
-    "text": "Slide the wall, or tap the arrow!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3412,
-    "file": "df8268d21400.mp3"
+    "text": "Whoooosh! Hee hee hee!",
+    "voice": "fengfeng",
+    "sig": "cee9bc9484",
+    "ms": 2832,
+    "file": "9e2500de7faa.mp3"
   },
   {
-    "text": "Drag the wall, or click the arrow!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
+    "text": "Oh no! The lanterns went out!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2808,
+    "file": "c94a9a9e712c.mp3"
+  },
+  {
+    "text": "Don't worry, little one. I still have one flame.",
+    "voice": "yeye",
+    "sig": "5501d5ddd8",
+    "ms": 3672,
+    "file": "d75a3d9f3c43.mp3"
+  },
+  {
+    "text": "Long ago, it was built to keep families safe.",
+    "voice": "yeye",
+    "sig": "5501d5ddd8",
+    "ms": 3144,
+    "file": "fffc481ee2b1.mp3"
+  },
+  {
+    "text": "Up and down the mountains. It's so long!",
+    "voice": "yeye",
+    "sig": "5501d5ddd8",
+    "ms": 3816,
+    "file": "647d5f0087cc.mp3"
+  },
+  {
+    "text": "Walking it all takes over a year!",
+    "voice": "yeye",
+    "sig": "5501d5ddd8",
     "ms": 2664,
-    "file": "66c905bdaeb3.mp3"
+    "file": "4fa7ce2736a0.mp3"
   },
   {
-    "text": "Hou Hou ran ahead! Follow him!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2926,
-    "file": "5c03d58ccd71.mp3"
+    "text": "Lookouts watched from every tower.",
+    "voice": "yeye",
+    "sig": "5501d5ddd8",
+    "ms": 2712,
+    "file": "7efaf50355c6.mp3"
   },
   {
-    "text": "Red, gold, red, gold... what comes next?",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4818,
-    "file": "560396bda99b.mp3"
+    "text": "Trouble? Whoosh! A fire!",
+    "voice": "yeye",
+    "sig": "5501d5ddd8",
+    "ms": 3096,
+    "file": "f16bd645940a.mp3"
   },
   {
-    "text": "Red, gold, gold, red, gold... what comes next?",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 4473,
-    "file": "50d6fff4bc38.mp3"
+    "text": "The next tower lit its fire too!",
+    "voice": "yeye",
+    "sig": "5501d5ddd8",
+    "ms": 2112,
+    "file": "6b198fca3f98.mp3"
   },
   {
-    "text": "Red, gold, jade, red... what comes next?",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 5182,
-    "file": "f503aeb45044.mp3"
+    "text": "Tower to tower, faster than a horse!",
+    "voice": "yeye",
+    "sig": "5501d5ddd8",
+    "ms": 2592,
+    "file": "9f78251fcdc6.mp3"
   },
   {
-    "text": "One more! What comes next?",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2316,
-    "file": "1ae00e850ae2.mp3"
+    "text": "Hou Hou, run with my flame. Light every tower!",
+    "voice": "yeye",
+    "sig": "5501d5ddd8",
+    "ms": 4416,
+    "file": "2b86afb3d89f.mp3"
   },
   {
-    "text": "Try the glowing brick!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2586,
-    "file": "bc406767e06d.mp3"
-  },
-  {
-    "text": "Yay! Thank you!",
+    "text": "I'm super fast! Will you help me run?",
     "voice": "houhou",
     "sig": "52d59a76fc",
-    "ms": 2280,
-    "file": "9b5b70b06cef.mp3"
+    "ms": 3288,
+    "file": "1a2161670cd0.mp3"
   },
   {
-    "text": "Hee hee! The wall is getting strong!",
+    "text": "Jah yo! Go, go, go!",
+    "voice": "yeye",
+    "sig": "5501d5ddd8",
+    "ms": 3840,
+    "file": "490bec7123ad.mp3"
+  },
+  {
+    "text": "Swipe left or right to go around things!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 3384,
+    "file": "792a64bc60e8.mp3"
+  },
+  {
+    "text": "Drag left or right, or use the arrow keys!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 3744,
+    "file": "5007c66e67e5.mp3"
+  },
+  {
+    "text": "Swipe up to jump!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 1536,
+    "file": "dc32baef0ac1.mp3"
+  },
+  {
+    "text": "Drag up to jump! Or press the up arrow!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 3768,
+    "file": "0fc90d178149.mp3"
+  },
+  {
+    "text": "Swipe down to roll under!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 2304,
+    "file": "3444b94c8293.mp3"
+  },
+  {
+    "text": "Drag down to roll! Or press the down arrow!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 4080,
+    "file": "26c789ac5a48.mp3"
+  },
+  {
+    "text": "Ee! Tower one!",
     "voice": "houhou",
     "sig": "52d59a76fc",
-    "ms": 2769,
-    "file": "a81010576e12.mp3"
+    "ms": 2112,
+    "file": "bd2d08d73aff.mp3"
   },
   {
-    "text": "Hooray! The whole wall is fixed!",
+    "text": "Are! Tower two!",
     "voice": "houhou",
     "sig": "52d59a76fc",
-    "ms": 3002,
-    "file": "1752ca43c660.mp3"
+    "ms": 2184,
+    "file": "b5de07883b51.mp3"
   },
   {
-    "text": "Tap the tower to light the signal fire!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 2560,
-    "file": "74e959bd4c51.mp3"
+    "text": "San! Tower three!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2064,
+    "file": "87635401b5bd.mp3"
   },
   {
-    "text": "Click the tower to light the signal fire!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3528,
-    "file": "83b47ed9653d.mp3"
+    "text": "Suh! Tower four!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2352,
+    "file": "f62da2924189.mp3"
   },
   {
-    "text": "Soldiers sent smoke signals tower to tower!",
-    "voice": "sparkle",
-    "sig": "ed7dbdac3d",
-    "ms": 3592,
-    "file": "adac23a30bf9.mp3"
+    "text": "Woo! Tower five!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2232,
+    "file": "0686fe0ab660.mp3"
   },
   {
-    "text": "The message zoomed along the wall!",
+    "text": "Lyo! Tower six!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2304,
+    "file": "a50fdda50255.mp3"
+  },
+  {
+    "text": "Chee! Tower seven!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2424,
+    "file": "84ba29e3e844.mp3"
+  },
+  {
+    "text": "Bah! Tower eight!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2592,
+    "file": "62bf39a02c73.mp3"
+  },
+  {
+    "text": "Jyo! The top tower!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2712,
+    "file": "514ffd0894ed.mp3"
+  },
+  {
+    "text": "Boing! Hee hee!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2352,
+    "file": "07eb188ee821.mp3"
+  },
+  {
+    "text": "Whoa! Wobbly!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2040,
+    "file": "4ef5d04754e7.mp3"
+  },
+  {
+    "text": "Bonk! I'm okay!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 1896,
+    "file": "9272abea0344.mp3"
+  },
+  {
+    "text": "Puff puff! Hee hee!",
+    "voice": "fengfeng",
+    "sig": "cee9bc9484",
+    "ms": 1584,
+    "file": "4913c79dc650.mp3"
+  },
+  {
+    "text": "Can I blow it out? Whoooo!",
+    "voice": "fengfeng",
+    "sig": "cee9bc9484",
+    "ms": 3240,
+    "file": "633a5f199343.mp3"
+  },
+  {
+    "text": "Hold on, little flame!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2208,
+    "file": "128f689cf6fc.mp3"
+  },
+  {
+    "text": "A dragon kite! Hold on tight!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 3168,
+    "file": "bb879cceb4d1.mp3"
+  },
+  {
+    "text": "Kites were invented in China, long, long ago!",
     "voice": "sparkle",
     "sig": "ed7dbdac3d",
-    "ms": 2570,
-    "file": "576779e30d2e.mp3"
+    "ms": 3816,
+    "file": "26ad8bbcc40f.mp3"
+  },
+  {
+    "text": "So many stairs! Up, up, up!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 3912,
+    "file": "bb9391e60e7c.mp3"
+  },
+  {
+    "text": "Look! The whole wall is glowing!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 3168,
+    "file": "cf8cf868f0ec.mp3"
+  },
+  {
+    "text": "I just wanted to play. Sorry!",
+    "voice": "fengfeng",
+    "sig": "cee9bc9484",
+    "ms": 3408,
+    "file": "00cf9c9f39ca.mp3"
+  },
+  {
+    "text": "Play with us! Help us make them fly?",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 3456,
+    "file": "d7a71183a631.mp3"
+  },
+  {
+    "text": "Tap the sky to send the lanterns up!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 2712,
+    "file": "7894961b7ff3.mp3"
+  },
+  {
+    "text": "Click the sky to send the lanterns up!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 3120,
+    "file": "daf6a7c1a2e2.mp3"
+  },
+  {
+    "text": "Whoooo!",
+    "voice": "fengfeng",
+    "sig": "cee9bc9484",
+    "ms": 1368,
+    "file": "cc5d7974c2db.mp3"
+  },
+  {
+    "text": "Up you go!",
+    "voice": "fengfeng",
+    "sig": "cee9bc9484",
+    "ms": 960,
+    "file": "9421cb5d8aa8.mp3"
+  },
+  {
+    "text": "Wheee!",
+    "voice": "fengfeng",
+    "sig": "cee9bc9484",
+    "ms": 792,
+    "file": "55f95fe5aaa3.mp3"
+  },
+  {
+    "text": "Fireworks were invented in China too!",
+    "voice": "sparkle",
+    "sig": "ed7dbdac3d",
+    "ms": 2712,
+    "file": "bce9b75fb473.mp3"
+  },
+  {
+    "text": "Look at the big round moon!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2640,
+    "file": "fb3ed2fab967.mp3"
+  },
+  {
+    "text": "Hou Hou! We saw it from far away!",
+    "voice": "baobao",
+    "sig": "84ccf586ba",
+    "ms": 2400,
+    "file": "7f39081e9e57.mp3"
+  },
+  {
+    "text": "Mooncakes for everyone! How chir!",
+    "voice": "doudou",
+    "sig": "98f57b3ad8",
+    "ms": 2808,
+    "file": "3f7eba4446df.mp3"
+  },
+  {
+    "text": "Phew! I'm slower than a horse!",
+    "voice": "yeye",
+    "sig": "5501d5ddd8",
+    "ms": 2520,
+    "file": "fc702b8e2b44.mp3"
+  },
+  {
+    "text": "The message flew along the wall. Happy Moon Festival!",
+    "voice": "yeye",
+    "sig": "5501d5ddd8",
+    "ms": 3456,
+    "file": "ae5e66d856d0.mp3"
+  },
+  {
+    "text": "Shyeh shyeh for running with me!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2376,
+    "file": "f3f600436ce2.mp3"
+  },
+  {
+    "text": "Builders mixed sticky rice into the mortar!",
+    "voice": "yeye",
+    "sig": "5501d5ddd8",
+    "ms": 2400,
+    "file": "c9fa0dbdc03e.mp3"
+  },
+  {
+    "text": "Hee hee! My beard tickles!",
+    "voice": "yeye",
+    "sig": "5501d5ddd8",
+    "ms": 2424,
+    "file": "b14447a1fdf6.mp3"
   },
   {
     "text": "Hee hee!",
@@ -1237,6 +1510,13 @@
     "sig": "52d59a76fc",
     "ms": 798,
     "file": "cbb00a6fdd67.mp3"
+  },
+  {
+    "text": "Hee hee! Whoosh!",
+    "voice": "fengfeng",
+    "sig": "cee9bc9484",
+    "ms": 2064,
+    "file": "13714ba16141.mp3"
   },
   {
     "text": "Nee how! This is Chong-ching!",
@@ -2317,11 +2597,11 @@
     "file": "bb4f8a3b2dc2.mp3"
   },
   {
-    "text": "Shyeh shyeh for fixing the wall!",
+    "text": "Shyeh shyeh for lighting the wall!",
     "voice": "houhou",
     "sig": "52d59a76fc",
-    "ms": 2863,
-    "file": "6aca3159ed98.mp3"
+    "ms": 2952,
+    "file": "9b7dece69cc6.mp3"
   },
   {
     "text": "Shyeh shyeh for the hotpot!",
