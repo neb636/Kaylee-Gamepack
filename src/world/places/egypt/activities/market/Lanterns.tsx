@@ -54,7 +54,8 @@ export function LanternArt({ g }: { g: Glass }) {
   )
 }
 
-function Lantern({ left, top, h, rope, g, i, onTap }: { left: string; top: number; h: number; rope: number; g: Glass; i: number; onTap?: () => void }) {
+/** `rope` is a CSS length (so the lantern under the top bar can hang clear of its buttons). */
+function Lantern({ left, top, h, rope, g, i, onTap }: { left: string; top: number; h: number; rope: string; g: Glass; i: number; onTap?: () => void }) {
   const swing = useAnimationControls()
   const glow = useAnimationControls()
   const w = h * (100 / 170)
@@ -67,18 +68,24 @@ function Lantern({ left, top, h, rope, g, i, onTap }: { left: string; top: numbe
     <motion.div
       animate={{ rotate: [-3, 3] }}
       transition={{ duration: 2.4 + i * 0.37, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }}
-      style={{ position: 'absolute', left, top, width: w, height: rope + h, translate: '-50% 0', transformOrigin: '50% 0', willChange: 'transform', zIndex: 3 }}
+      style={{ position: 'absolute', left, top, width: w, height: `calc(${rope} + ${h}px)`, translate: '-50% 0', transformOrigin: '50% 0', willChange: 'transform', zIndex: 3 }}
     >
       <motion.div animate={swing} style={{ position: 'absolute', inset: 0, transformOrigin: '50% 0' }}>
-        <div style={{ position: 'absolute', left: '50%', top: 0, width: 3, height: rope + h * 0.05, translate: '-50% 0', background: '#94603F', borderRadius: 2 }} />
+        <div style={{ position: 'absolute', left: '50%', top: 0, width: 3, height: `calc(${rope} + ${h * 0.05}px)`, translate: '-50% 0', background: '#94603F', borderRadius: 2 }} />
         <motion.div
           animate={glow}
           initial={{ opacity: 0.55 }}
-          style={{ position: 'absolute', left: '50%', top: rope + h * 0.5, width: w * 2.6, height: w * 2.6, translate: '-50% -50%', borderRadius: '50%', background: `radial-gradient(circle, rgba(${g.glow}, 0.7) 0%, rgba(${g.glow}, 0.25) 38%, rgba(${g.glow}, 0) 70%)`, pointerEvents: 'none' }}
+          style={{ position: 'absolute', left: '50%', top: `calc(${rope} + ${h * 0.5}px)`, width: w * 2.6, height: w * 2.6, translate: '-50% -50%', borderRadius: '50%', background: `radial-gradient(circle, rgba(${g.glow}, 0.7) 0%, rgba(${g.glow}, 0.25) 38%, rgba(${g.glow}, 0) 70%)`, pointerEvents: 'none' }}
         />
         {onTap ? (
-          <button aria-label="Lantern" onClick={tap} style={{ position: 'absolute', left: '50%', top: rope, width: Math.max(w * 1.2, 64), height: h, translate: '-50% 0', pointerEvents: 'auto' }}>
-            <div style={{ position: 'absolute', left: '50%', top: 0, width: w, height: h, translate: '-50% 0' }}>
+          // The hit area is at least the device's target size both ways (--target), centred on the lantern, whatever
+          // size the lantern is drawn.
+          <button
+            aria-label="Lantern"
+            onClick={tap}
+            style={{ position: 'absolute', left: '50%', top: `calc(${rope} + ${h / 2}px)`, width: `max(${w * 1.2}px, var(--target))`, height: `max(${h}px, var(--target))`, translate: '-50% -50%', pointerEvents: 'auto' }}
+          >
+            <div style={{ position: 'absolute', left: '50%', top: '50%', width: w, height: h, translate: '-50% -50%' }}>
               <LanternArt g={g} />
             </div>
           </button>
@@ -98,10 +105,12 @@ export function Lanterns({ b, onTap }: { b: Box; onTap?: () => void }) {
   const ropes = b.wide ? [10, 42, 34, 8] : [16, 20]
   const top = b.val / b.px - 14
   const h = (b.H / b.px) * (b.wide ? 0.15 : 0.1)
+  // The leftmost lantern hangs under the top bar's map button: its glass starts below the bar (as --bar-clear does).
+  const barClear = 'calc(var(--safe-top) + var(--btn) + 14px)'
   return (
     <>
       {spots.map((x, i) => (
-        <Lantern key={x} left={`${x * 100}%`} top={top} h={h} rope={ropes[i]} g={GLASS[(i + (b.wide ? 0 : 1)) % GLASS.length]} i={i} onTap={onTap} />
+        <Lantern key={x} left={`${x * 100}%`} top={top} h={h} rope={i === 0 ? `max(${ropes[i]}px, ${barClear} - ${top}px)` : `${ropes[i]}px`} g={GLASS[(i + (b.wide ? 0 : 1)) % GLASS.length]} i={i} onTap={onTap} />
       ))}
     </>
   )

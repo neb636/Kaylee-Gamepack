@@ -5,8 +5,9 @@ import { lineText, SayButton, say, type Line } from '../../sdk'
 /** Activity layout: a full-bleed picture, a spoken prompt under the top bar, then the play area.
  *  `scene` is a drawn backdrop instead of the `bg` picture (like StoryBeat's). It fills the screen behind the play
  *  area and its own buttons (a sun, a cloud) can be tapped: the play area then only catches touches on what's in it, so
- *  give the things she plays with `pointerEvents: 'auto'`. */
-export function Stage({ bg, scene, prompt, children, style }: { bg?: string; scene?: ReactNode; prompt?: Line; children: ReactNode; style?: CSSProperties }) {
+ *  give the things she plays with `pointerEvents: 'auto'`. `promptHidden` keeps the prompt's space but hides it (and
+ *  doesn't say it), so a layout below it doesn't jump when the last instruction is done. */
+export function Stage({ bg, scene, prompt, promptHidden, children, style }: { bg?: string; scene?: ReactNode; prompt?: Line; promptHidden?: boolean; children: ReactNode; style?: CSSProperties }) {
   return (
     <div
       style={{
@@ -26,14 +27,14 @@ export function Stage({ bg, scene, prompt, children, style }: { bg?: string; sce
       }}
     >
       {scene && <div style={{ position: 'absolute', inset: 0 }}>{scene}</div>}
-      {prompt && <PromptBubble text={prompt} />}
+      {prompt && <PromptBubble text={prompt} speak={!promptHidden} hidden={promptHidden} />}
       <div style={{ flex: 1, minHeight: 0, width: '100%', position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: scene ? 'none' : undefined }}>{children}</div>
     </div>
   )
 }
 
 /** Short instruction that is spoken when it appears and can be heard again. */
-export function PromptBubble({ text, speak = true }: { text: Line; speak?: boolean }) {
+export function PromptBubble({ text, speak = true, hidden }: { text: Line; speak?: boolean; hidden?: boolean }) {
   useEffect(() => {
     if (speak) void say(text)
   }, [text, speak])
@@ -55,6 +56,7 @@ export function PromptBubble({ text, speak = true }: { text: Line; speak?: boole
         flexShrink: 0,
         position: 'relative',
         zIndex: 5,
+        visibility: hidden ? 'hidden' : undefined,
       }}
     >
       <p style={{ fontSize: 'var(--prompt-font)', fontWeight: 600, lineHeight: 1.15 }}>{lineText(text)}</p>

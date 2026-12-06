@@ -38,7 +38,7 @@ pieces fit together is `docs/building.md` (2D) and `docs/3d.md` (3D). Shared cod
 | 🔥 Secret Passage (`passage`) | live | [activities/Passage.tsx](../src/world/places/egypt/activities/Passage.tsx) | [activities/Passage.sections.ts](../src/world/places/egypt/activities/Passage.sections.ts) (5) | country qa.mjs |
 | 🦁 Wake the Sphinx (`sphinx`) | live | [activities/Sphinx.tsx](../src/world/places/egypt/activities/Sphinx.tsx) | [activities/Sphinx.sections.ts](../src/world/places/egypt/activities/Sphinx.sections.ts) (6) | country qa.mjs |
 | ⛵ Sail the Nile (`nile`) | live | [activities/nile/](../src/world/places/egypt/activities/nile) | [activities/nile/sections.ts](../src/world/places/egypt/activities/nile/sections.ts) (6) | country qa.mjs |
-| 📜 Write Like a Pharaoh (`scribe`) | live | [activities/Scribe.tsx](../src/world/places/egypt/activities/Scribe.tsx) | [activities/Scribe.sections.ts](../src/world/places/egypt/activities/Scribe.sections.ts) (8) | country qa.mjs |
+| 📜 Write Like a Pharaoh (`scribe`) | live | [activities/scribe/](../src/world/places/egypt/activities/scribe) | [activities/scribe/sections.ts](../src/world/places/egypt/activities/scribe/sections.ts) (8) | [qa.mjs](../src/world/places/egypt/activities/scribe/qa.mjs) |
 | 🍲 Miu's Market (`market`) | live | [activities/market/](../src/world/places/egypt/activities/market) | [activities/market/sections.ts](../src/world/places/egypt/activities/market/sections.ts) (4) | country qa.mjs |
 | 🎉 Finale (`party`) | finale | [activities/LightShow.tsx](../src/world/places/egypt/activities/LightShow.tsx) | [activities/LightShow.sections.ts](../src/world/places/egypt/activities/LightShow.sections.ts) (9) | country qa.mjs |
 

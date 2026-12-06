@@ -113,6 +113,9 @@ function BuildFlag({ onDone }: { onDone: () => void }) {
   const [stars, setStars] = useState(0)
   const [ready, setReady] = useState(false)
   const [placed, setPlaced] = useState(false)
+  // A quick drag can fire both the drop and the tap before React re-renders, so the guard can't be the `placed`
+  // state: a second place() would cut off "seven points" and jump straight to the quiz.
+  const placing = useRef(false)
   const kooky = useRef<PuppetHandle>(null)
   const alive = useAlive()
 
@@ -130,7 +133,8 @@ function BuildFlag({ onDone }: { onDone: () => void }) {
   }, [alive])
 
   const place = async () => {
-    if (placed || !ready) return false
+    if (placing.current || !ready) return false
+    placing.current = true
     setPlaced(true)
     void kooky.current?.play('cheer')
     sounds.correct()

@@ -208,7 +208,9 @@ function Koshari({ onServed }: { onServed: () => void }) {
   }
 
   const size = landscape ? 'min(40cqh, 30cqw)' : 'min(26cqh, 50cqw)'
-  const item = landscape ? 'max(var(--target), min(17cqh, 12.5cqw))' : 'max(var(--target), min(10cqh, 17.5cqw))'
+  // Five dishes in a row must fit a 390px-wide phone in portrait, where --target (84px) would overflow it: there they
+  // take a fifth of the width (17.5cqw, gaps included), never under the iPhone's 64px.
+  const item = landscape ? 'max(var(--target), min(17cqh, 12.5cqw))' : 'max(64px, min(10cqh, 17.5cqw))'
   return (
     <>
       <RecipeCard done={layers.length} help={help} />
