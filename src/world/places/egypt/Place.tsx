@@ -13,7 +13,7 @@ import { Market } from './activities/Market'
 import { Nile } from './activities/nile/Nile'
 import { Passage } from './activities/Passage'
 import { Pyramid } from './activities/pyramid/Pyramid'
-import { Scribe } from './activities/Scribe'
+import { Scribe } from './activities/scribe/Scribe'
 import { Sphinx } from './activities/Sphinx'
 import pinMarket from '../../shelf/icons/egypt/market.svg'
 import pinNile from '../../shelf/icons/egypt/nile.svg'
@@ -26,6 +26,7 @@ import { EgyptMap, MAP_RATIO } from './EgyptMap'
 import { GizaScene } from './GizaScene'
 import { L } from './lines'
 import { Hippo } from './puppets/Hippo'
+import { Ibis } from './puppets/Ibis'
 import { Jamal } from './puppets/Jamal'
 import { Miu } from './puppets/Miu'
 import { Sphinx as SphinxPuppet } from './puppets/Sphinx'
@@ -55,7 +56,7 @@ export const GUESTS: Record<string, Guest> = {
   passage: { img: art.tutu, line: L.show.tutu, name: 'Tutu', box: [0.75, 1], render: (ref, height) => createElement(Tutu, { ref, height }) },
   sphinx: { img: art.sphinx, line: L.show.sphinx, name: 'The Sphinx', box: [1.5, 1], render: (ref, height) => createElement(SphinxPuppet, { ref, height }) },
   nile: { img: art.hippo, line: L.show.hippo, name: 'Hippo', box: [0.82, 0.9], render: (ref, height) => createElement(Hippo, { ref, height }) },
-  scribe: { img: art.ibis, line: L.show.ibis, name: 'Ibis', box: [0.9, 1], render: buddy(art.ibis, 'ibis') },
+  scribe: { img: art.ibis, line: L.show.ibis, name: 'Ibis', box: [0.9, 1], render: (ref, height) => createElement(Ibis, { ref, height }) },
   market: { img: art.fennec, line: L.show.fennec, name: 'Fennec', box: [0.85, 0.8], render: buddy(art.fennec, 'fennec') },
 }
 
