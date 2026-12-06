@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "egypt-giza",
+  "title": "Egypt giza",
+  "video": "egypt-giza.mp4",
+  "gif": "egypt-giza.gif",
+  "seconds": 14,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "egypt-giza-intro",
+      "where": "egypt-giza-intro",
+      "seconds": 6,
+      "fps": 16.5,
+      "status": "ok"
+    },
+    {
+      "name": "pyramid-drag",
+      "where": "pyramid-drag",
+      "seconds": 5,
+      "fps": 24.6,
+      "status": "ok"
+    }
+  ]
+}
