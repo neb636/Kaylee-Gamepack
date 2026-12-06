@@ -1,0 +1,177 @@
+// The forest from further off: each tree as a crown facing the camera (two triangles), drawn in the same flat toon bands
+// as the trees up close (lit on top, lavender in the shade, a darker rim), tinted its own green, dimmed and tinted with
+// the evening like everything else. Near the camera they shrink away where the full trees take over (scenery.ts), so
+// every slope down to the valleys and up the far ridges is packed with crowns, like the hills round Nan.
+import { type Color, DataTexture, Group, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter, Mesh, BufferAttribute, RGBAFormat, ShaderMaterial, Sphere, UniformsLib, UniformsUtils, Vector3 } from 'three'
+import type { Bag } from '../../../../engine3d/dispose'
+
+/** One crown: where its middle is, how big (m), its color and its shape (0 a round broadleaf crown, 1 a flat-topped
+ *  pine). */
+export interface Crown {
+  x: number
+  y: number
+  z: number
+  size: number
+  c: Color
+  shape: 0 | 1
+}
+
+/** Two crown pictures side by side (64 x 64 each): a lumpy round crown and a pine of flat layers. Red is the light band
+ *  (1 lit, 0.5 middle, 0 shade), green 1 for leaves and 0 for the trunk, blue the rim, alpha the shape. */
+function crownTexture() {
+  const W = 128
+  const H = 64
+  const data = new Uint8Array(W * H * 4)
+  const L = [-0.55, 0.83]
+  // Each shape as circles (x, y, r; y up), squashed for the pine's layers.
+  const round: [number, number, number, number][] = [[32, 30, 19, 1], [18, 26, 13, 1], [46, 26, 13, 1], [32, 44, 14, 1], [22, 40, 10, 1], [43, 41, 10, 1]]
+  const pine: [number, number, number, number][] = [[32, 44, 17, 0.42], [27, 33, 21, 0.4], [37, 22, 18, 0.42], [30, 52, 10, 0.5]]
+  for (const [ox, shapes] of [[0, round], [64, pine]] as [number, [number, number, number, number][]][])
+    for (let j = 0; j < H; j++)
+      for (let i = 0; i < 64; i++) {
+        const x = i + 0.5
+        const y = j + 0.5
+        // The circle this pixel is most inside (its depth in it, 0 at the edge).
+        let best = -Infinity
+        let nx = 0
+        let ny = 0
+        for (const [cx, cy, r, sq] of shapes) {
+          const dx = x - cx
+          const dy = (y - cy) / sq
+          const d = r - Math.hypot(dx, dy)
+          if (d > best) {
+            best = d
+            const l = Math.hypot(dx, dy * sq) || 1
+            nx = dx / l
+            ny = (dy * sq) / l
+          }
+        }
+        // (The pine's trunk under its layers.)
+        const trunk = ox === 64 && Math.abs(x - 31) < 2.2 && y > 2 && y < 30
+        const k = ((j * W + ox + i) * 4) as number
+        if (best <= 0 && !trunk) {
+          data[k + 3] = 0
+          continue
+        }
+        const lit = nx * L[0] + ny * L[1]
+        const leaf = best > 0
+        data[k] = lit > 0.25 ? 255 : lit > -0.3 ? 128 : 0
+        data[k + 1] = leaf ? 255 : 0
+        data[k + 2] = leaf && best < 1.8 ? 255 : 0
+        data[k + 3] = 255
+      }
+  const t = new DataTexture(data, W, H, RGBAFormat)
+  t.magFilter = LinearFilter
+  t.minFilter = LinearMipmapLinearFilter
+  t.generateMipmaps = true
+  t.needsUpdate = true
+  return t
+}
+
+export class Crowns {
+  readonly root = new Group()
+  readonly material: ShaderMaterial
+  private count = 0
+
+  constructor(list: Crown[], bag: Bag, tileOf: (c: Crown) => string) {
+    const tex = bag.add(crownTexture())
+    this.material = bag.add(
+      new ShaderMaterial({
+        uniforms: UniformsUtils.merge([UniformsLib.fog, { uMap: { value: null }, uCam: { value: new Vector3() }, uNear: { value: 150 }, uAmb: { value: new Vector3(0.6, 0.6, 0.6) }, uSun: { value: new Vector3(0.4, 0.4, 0.4) } }]),
+        vertexShader: /* glsl */ `
+          #include <fog_pars_vertex>
+          attribute vec4 inst;
+          attribute vec4 icol;
+          uniform vec3 uCam;
+          uniform float uNear;
+          varying vec2 vUv;
+          varying vec3 vCol;
+          void main() {
+            // (Near the camera, the full trees are drawn instead: shrink away.)
+            float k = smoothstep(uNear, uNear + 22.0, distance(inst.xz, uCam.xz));
+            vec4 mvPosition = viewMatrix * vec4(inst.xyz, 1.0);
+            mvPosition.xy += position.xy * inst.w * k;
+            gl_Position = projectionMatrix * mvPosition;
+            vUv = vec2((position.x + 0.5 + icol.w) * 0.5, position.y + 0.5);
+            vCol = icol.rgb;
+            #include <fog_vertex>
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          #include <fog_pars_fragment>
+          uniform sampler2D uMap;
+          uniform vec3 uAmb;
+          uniform vec3 uSun;
+          varying vec2 vUv;
+          varying vec3 vCol;
+          void main() {
+            vec4 t = texture2D(uMap, vUv);
+            if (t.a < 0.5) discard;
+            // (The toon bands: lavender shade, a light middle, lit.)
+            vec3 band = t.r < 0.25 ? vec3(0.42, 0.36, 0.78) : t.r < 0.75 ? vec3(0.8, 0.77, 0.93) : vec3(1.0);
+            vec3 col = mix(vec3(0.3, 0.2, 0.15), vCol, t.g) * (uAmb + uSun * band);
+            col *= 1.0 - 0.38 * t.b;
+            gl_FragColor = vec4(col, 1.0);
+            #include <colorspace_fragment>
+            #include <fog_fragment>
+          }
+        `,
+        fog: true,
+      }),
+    )
+    this.material.uniforms.uMap.value = tex
+    // Tiles (by `tileOf`), so the ones behind the camera aren't drawn.
+    const tiles = new Map<string, Crown[]>()
+    for (const c of list) {
+      const key = tileOf(c)
+      const l = tiles.get(key)
+      if (l) l.push(c)
+      else tiles.set(key, [c])
+    }
+    for (const l of tiles.values()) {
+      const g = new InstancedBufferGeometry()
+      g.setAttribute('position', new BufferAttribute(new Float32Array([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0]), 3))
+      g.setIndex([0, 1, 2, 0, 2, 3])
+      const inst = new Float32Array(l.length * 4)
+      const col = new Float32Array(l.length * 4)
+      const box = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, z0: Infinity, z1: -Infinity }
+      l.forEach((c, i) => {
+        inst.set([c.x, c.y, c.z, c.size], i * 4)
+        col.set([c.c.r, c.c.g, c.c.b, c.shape], i * 4)
+        box.x0 = Math.min(box.x0, c.x)
+        box.x1 = Math.max(box.x1, c.x)
+        box.y0 = Math.min(box.y0, c.y)
+        box.y1 = Math.max(box.y1, c.y)
+        box.z0 = Math.min(box.z0, c.z)
+        box.z1 = Math.max(box.z1, c.z)
+      })
+      g.setAttribute('inst', new InstancedBufferAttribute(inst, 4))
+      g.setAttribute('icol', new InstancedBufferAttribute(col, 4))
+      g.instanceCount = l.length
+      const ctr = new Vector3((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2, (box.z0 + box.z1) / 2)
+      g.boundingSphere = new Sphere(ctr, Math.hypot(box.x1 - box.x0, box.y1 - box.y0, box.z1 - box.z0) / 2 + 12)
+      const m = new Mesh(bag.add(g), this.material)
+      this.root.add(m)
+    }
+    this.count = list.length
+  }
+
+  get total() {
+    return this.count
+  }
+
+  /** Each frame: where the camera is, how near the full trees reach, the evening's light on them (the ambient and the
+   *  sun light's colors times their intensities, as the toon materials take them), and how far the haze lets her see. */
+  update(cam: Vector3, near: number, amb: Color, sun: Color, reach: number) {
+    // (Tiles wholly past the haze aren't drawn.)
+    for (const m of this.root.children as Mesh[]) {
+      const sph = m.geometry.boundingSphere!
+      m.visible = sph.center.distanceTo(cam) - sph.radius < reach
+    }
+    const u = this.material.uniforms
+    u.uCam.value.copy(cam)
+    u.uNear.value = near
+    u.uAmb.value.set(amb.r, amb.g, amb.b)
+    u.uSun.value.set(sun.r, sun.g, sun.b)
+  }
+}
