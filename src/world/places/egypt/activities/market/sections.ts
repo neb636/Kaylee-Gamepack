@@ -1,4 +1,4 @@
-import { defineSections } from '../../../kit/sections'
+import { defineSections } from '../../../../kit/sections'
 
 export default defineSections('egypt', 'market', {
   sections: [
