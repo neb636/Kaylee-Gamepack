@@ -7,6 +7,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { WebGLRenderer } from 'three'
 import { say, speakingVoice, type Line } from '../../../../../sdk'
+import type { FilmState } from '../../../../engine3d/film'
+import { FilmOverlay, type Speaker } from '../../../../engine3d/FilmOverlay'
 import { Guide, type GuideHandle } from '../../../../kit/Guide'
 import { useSections } from '../../../../kit/sections'
 import { SteerWheel } from '../../../../engine3d/SteerWheel'
@@ -17,6 +19,14 @@ import WALL_SECTIONS, { type WallSection } from './sections'
 import { WallWorld, type WallEvents, type WallStart } from './world'
 
 const W = L.wall
+/** Who's talking in a film (the chip beside the words). */
+const SPEAKERS: Record<string, Speaker> = {
+  houhou: { name: 'Hou Hou', icon: '🐒', color: '#FFC46B' },
+  yeye: { name: 'Ye Ye', icon: '🏮', color: '#FFB3A7' },
+  fengfeng: { name: 'Feng Feng', icon: '💨', color: '#C9C2F5' },
+  baobao: { name: 'Bao Bao', icon: '🐼', color: '#FF8FB8' },
+  doudou: { name: 'Dou Dou', icon: '🐶', color: '#FBEA9A' },
+}
 /** Hou Hou's lines about what just happened: at most this often (s), and never over someone talking. */
 const GAP_S = 5
 
@@ -32,6 +42,8 @@ export function GreatWall({ onDone, setProgress }: ActivityProps) {
   }))
   const [section, setSection] = useState<WallSection>(run.section)
   const [mode, setMode] = useState<RenderMode>('webgl')
+  const [film, setFilm] = useState<FilmState | null>(null)
+  const [filmLine, setFilmLine] = useState<Line | null>(null)
   const worldRef = useRef<WallWorld | null>(null)
   const wheelRef = useRef<HTMLDivElement>(null)
   const guide = useRef<GuideHandle>(null)
@@ -66,9 +78,14 @@ export function GreatWall({ onDone, setProgress }: ActivityProps) {
     lanterns: (n) => {
       now.current.lanterns = n
     },
+    film: (st) => setFilm(st),
+    filmLine: (l) => setFilmLine(l),
     moment: (m) => {
       const g = guide.current
       if (m === 'go') g?.speak(W.swipe)
+      else if (m === 'kite') houSays(W.kite)
+      else if (m === 'sky') g?.speak(W.sky)
+      else if (m === 'firework') g?.once('wall:fireworks', W.fireworks)
       else if (m === 'teach-jump') g?.once('wall:jump', W.jump)
       else if (m === 'teach-roll') g?.once('wall:roll', W.roll)
       else if (m === 'bonk') houSays(W.bonk[bonks.current++ % W.bonk.length])
@@ -108,7 +125,8 @@ export function GreatWall({ onDone, setProgress }: ActivityProps) {
           🏮 Wake the wall
         </button>
       )}
-      <Guide ref={guide} hint={section === 'leg1' || section === 'leg2' || section === 'kite' || section === 'leg3' ? W.swipe : null} />
+      {mode === 'webgl' && <FilmOverlay state={film} line={filmLine} speaker={(v) => SPEAKERS[v]} onSkip={() => worldRef.current?.skipFilm()} />}
+      {!film && <Guide ref={guide} hint={section === 'leg1' || section === 'leg2' || section === 'kite' || section === 'leg3' ? W.swipe : section === 'sky' ? W.sky : null} />}
     </div>
   )
 }
