@@ -1,4 +1,4 @@
-import { defineSections } from '../../../kit/sections'
+import { defineSections } from '../../../../kit/sections'
 
 export default defineSections('egypt', 'scribe', {
   params: { letters: { default: 'basket,vulture,reeds,lion,reed,reed', doc: 'Written glyphs, in name order (comma separated)' } },

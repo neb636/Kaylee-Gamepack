@@ -7,8 +7,8 @@ test('Egypt Scribe carries written glyphs through the last letter and reload', a
   await page.getByRole('button', { name: /let's play/i }).click()
   await expect.poll(() => page.evaluate(() => window.__kayleeSectionLog?.[0]?.id)).toBe('e-2')
   // The first written glyph comes from the URL, rather than the usual basket for K.
-  const glyph = page.locator('svg[viewBox="0 0 100 100"]').first()
-  await expect(glyph.locator('path').first()).toHaveAttribute('d', /^M22 60/)
+  const glyph = page.locator('[data-slot="0"] svg[data-glyph]').first()
+  await expect(glyph).toHaveAttribute('data-glyph', 'vulture')
   const reed = page.getByRole('button', { name: 'reed stamp', exact: true })
   const box = await reed.boundingBox()
   expect(box).not.toBeNull()
@@ -21,7 +21,7 @@ test('Egypt Scribe carries written glyphs through the last letter and reload', a
   await page.reload()
   await page.getByRole('button', { name: /let's play/i }).click()
   await expect.poll(() => page.evaluate(() => window.__kayleeSectionLog?.[0]?.id)).toBe('framed')
-  await expect(glyph.locator('path').first()).toHaveAttribute('d', /^M22 60/)
+  await expect(glyph).toHaveAttribute('data-glyph', 'vulture')
   expect(new URLSearchParams(hash.split('?')[1]).get('letters')).toBe(letters)
 })
 
