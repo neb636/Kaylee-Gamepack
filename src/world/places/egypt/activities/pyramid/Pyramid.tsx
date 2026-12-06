@@ -241,8 +241,10 @@ export function Pyramid({ onDone, setProgress }: ActivityProps) {
           {sled.sizes.map((size, i) => (
             <motion.div key={`${sled.id}-${i}`} animate={wiggle === i ? WIGGLE : {}} style={{ ...stoneBox(size), marginBottom: 'calc(var(--h) * 0.17)' }}>
               <Draggable disabled={arriving} onDrop={(zone) => (zone === 'slot' ? void give(i) : false)} onTap={() => void give(i)} style={{ width: '100%', height: '100%', pointerEvents: 'auto' }}>
-                <div role="button" aria-label={`${size} stone`} className={help && size === want ? 'world-glow' : undefined} style={{ width: '100%', height: '100%', borderRadius: 12, minWidth: 'calc(var(--target) * 0.8)', minHeight: 'calc(var(--target) * 0.6)' }}>
+                <div role="button" aria-label={`${size} stone`} className={help && size === want ? 'world-glow' : undefined} style={{ position: 'relative', width: '100%', height: '100%', borderRadius: 12 }}>
                   <PyramidStone cap={size === 'cap'} variant={placed} />
+                  {/* A finger-sized pad around a small stone, so it can stay drawn small next to the big one. */}
+                  <div style={{ position: 'absolute', left: '50%', top: '50%', width: 'max(100%, calc(var(--target) * 0.9))', height: 'max(100%, calc(var(--target) * 0.8))', translate: '-50% -50%' }} />
                 </div>
               </Draggable>
             </motion.div>
@@ -269,7 +271,8 @@ export function Pyramid({ onDone, setProgress }: ActivityProps) {
     <Stage scene={<PyramidScene />} prompt={prompt}>
       <DragArea style={{ position: 'absolute', inset: 0, containerType: 'size', display: 'flex', flexDirection: landscape ? 'row' : 'column-reverse', alignItems: landscape ? 'flex-end' : 'center', justifyContent: 'space-evenly', paddingBottom: '2%', gap: '2%' }}>
         {hauler}
-        <div style={{ flex: 1, minWidth: 0, minHeight: 0, alignSelf: 'stretch', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', containerType: 'size' }}>{site}</div>
+        {/* On a tall screen the pyramid stands in the middle of the space above Jamal, just below the horizon. */}
+        <div style={{ flex: 1, minWidth: 0, minHeight: 0, alignSelf: 'stretch', display: 'flex', alignItems: landscape ? 'flex-end' : 'center', justifyContent: 'center', containerType: 'size' }}>{site}</div>
       </DragArea>
     </Stage>
   )
@@ -326,16 +329,16 @@ function TowRope() {
   )
 }
 
-/** The stone platform under the pyramid: pale paving with its joints, a light top edge and a soft shadow. */
+/** The stone platform under the pyramid, seen straight on: a light top edge, the paving's front with its joints, and a
+ *  soft shadow on the sand. */
 function Platform() {
   return (
     <>
-      <div style={{ position: 'absolute', left: '-1%', right: '-3%', bottom: '-2.5%', height: '7%', borderRadius: '50%', background: '#4B3A8C', opacity: 0.13 }} />
-      <svg viewBox="0 0 200 10" preserveAspectRatio="none" style={{ position: 'absolute', left: '1%', right: '1%', bottom: 0, width: '98%', height: `${BASE + 0.5}%`, overflow: 'visible', pointerEvents: 'none' }}>
-        <path d="M2 2 H198 L200 10 H0 Z" fill="#F2DDB4" />
-        <path d="M2 2 H198 L198.6 4.2 H1.4 Z" fill="#FFF1D6" />
-        <path d="M170 4.2 H198.6 L200 10 H164 Z" fill="#E3C38E" />
-        <path d="M34 4.2 L33 10 M70 4.2 L69.5 10 M106 4.2 V10 M142 4.2 L142.5 10" stroke="#E1C08B" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      <div style={{ position: 'absolute', left: '-2%', right: '-2%', bottom: '-2.5%', height: '7%', borderRadius: '50%', background: '#4B3A8C', opacity: 0.13 }} />
+      <svg viewBox="0 0 200 10" preserveAspectRatio="none" style={{ position: 'absolute', left: '1%', bottom: 0, width: '98%', height: `${BASE + 0.5}%`, overflow: 'visible', pointerEvents: 'none' }}>
+        <path d="M1 1.5 Q1 1 1.5 1 H198.5 Q199 1 199 1.5 V10 H1 Z" fill="#EFD6A8" />
+        <path d="M1 1.5 Q1 1 1.5 1 H198.5 Q199 1 199 1.5 V3.6 H1 Z" fill="#FFF1D6" />
+        <path d="M34 3.6 V10 M70 3.6 V10 M106 3.6 V10 M142 3.6 V10 M178 3.6 V10" stroke="#DDBB84" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       </svg>
     </>
   )

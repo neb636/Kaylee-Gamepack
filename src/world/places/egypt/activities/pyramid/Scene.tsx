@@ -100,8 +100,9 @@ function Tent({ still }: { still: boolean }) {
     psfx.jar()
     void jars.start({ rotate: [0, -8, 7, -4, 2, 0], transition: { duration: 0.7 } })
   })
+  // The whole tent flaps its awning on a tap; the jars in front are their own, bigger target.
   return (
-    <div style={{ position: 'relative', width: U(24), height: U(14.4) }}>
+    <div {...awning} style={{ position: 'relative', width: U(24), height: U(14.4), touchAction: 'none', ...awning.style }}>
       <svg viewBox="0 0 200 120" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' }}>
         <ellipse cx="100" cy="117" rx="96" ry="5" fill="#4B3A8C" opacity="0.12" />
         {/* shade under the awning, the back cloth, the rug */}
@@ -117,7 +118,7 @@ function Tent({ still }: { still: boolean }) {
         <path d="M18 54 L2 116 M182 54 L198 116" stroke="#C99266" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
       {/* the awning, which flaps on a tap */}
-      <motion.div animate={flap} {...awning} style={{ position: 'absolute', left: '-4%', right: '-4%', top: '-4%', height: '56%', touchAction: 'none', originY: 0, ...awning.style }}>
+      <motion.div animate={flap} style={{ position: 'absolute', left: '-4%', right: '-4%', top: '-4%', height: '56%', originY: 0 }}>
         <svg viewBox="0 0 216 68" style={{ display: 'block', width: '100%', height: '100%', overflow: 'visible' }}>
           <g transform="translate(8 2)">
             {stripes}
@@ -132,6 +133,8 @@ function Tent({ still }: { still: boolean }) {
       </motion.div>
       {/* two water jars on the sand in front */}
       <motion.div animate={jars} {...jarTap} style={{ position: 'absolute', left: '60%', bottom: '-6%', width: '38%', height: '58%', touchAction: 'none', originY: 1, ...jarTap.style }}>
+        {/* a finger-sized pad around the little jars */}
+        <div style={{ position: 'absolute', left: '50%', top: '50%', width: 'max(100%, calc(var(--target, 88px) * 1.05))', height: 'max(100%, calc(var(--target, 88px) * 1.05))', translate: '-50% -50%' }} />
         <svg viewBox="0 0 80 70" style={{ display: 'block', width: '100%', height: '100%', overflow: 'visible' }}>
           <ellipse cx="40" cy="67" rx="34" ry="3.5" fill="#4B3A8C" opacity="0.14" />
           {/* the big jar */}
@@ -209,14 +212,19 @@ export function PyramidScene({ still = false }: { still?: boolean }) {
           <Palm height={25} onTap={() => nsfx.rustle()} />
         </div>
       )}
-      <div style={{ position: 'absolute', left: '3cqw', bottom: `calc(${HORIZON} - 6.5cqh)` }}>
-        <Tent still={still} />
-      </div>
+      {/* On a tall screen the pyramid covers the whole horizon, so the camp stays away (a sliver would peek out). */}
+      {!portrait && (
+        <div style={{ position: 'absolute', left: '3cqw', bottom: `calc(${HORIZON} - 6.5cqh)` }}>
+          <Tent still={still} />
+        </div>
+      )}
       {!still && (
         <>
-          <div style={{ position: 'absolute', left: `calc(3cqw + ${U(26)})`, bottom: `calc(${HORIZON} - 5cqh)` }}>
-            <Palm height={17} onTap={() => nsfx.rustle()} />
-          </div>
+          {!portrait && (
+            <div style={{ position: 'absolute', left: `calc(3cqw + ${U(26)})`, bottom: `calc(${HORIZON} - 5cqh)` }}>
+              <Palm height={17} onTap={() => nsfx.rustle()} />
+            </div>
+          )}
           <div style={{ position: 'absolute', right: '2cqw', bottom: `calc(${HORIZON} - 5cqh)` }}>
             <Palm height={23} onTap={() => nsfx.rustle()} />
           </div>
