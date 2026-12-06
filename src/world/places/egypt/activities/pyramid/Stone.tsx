@@ -1,4 +1,5 @@
-/** Flat sandstone facets stay crisp at every size, on the sled and in the stack. */
+/** Flat sandstone facets stay crisp at every size, on the sled and in the stack. `outline` is the glowing spot where the
+ *  next stone goes. */
 export function PyramidStone({ cap = false, variant = 0, outline = false }: { cap?: boolean; variant?: number; outline?: boolean }) {
   const shape = cap
     ? 'M90 4 Q93 4 95 8 L176 111 Q180 117 173 117 H7 Q0 117 4 111 L85 8 Q87 4 90 4 Z'
@@ -8,7 +9,13 @@ export function PyramidStone({ cap = false, variant = 0, outline = false }: { ca
   return (
     <svg viewBox="0 0 180 120" preserveAspectRatio="none" aria-hidden="true" style={{ display: 'block', width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' }}>
       {outline ? (
-        <path d={shape} fill="#FFE8AA" fillOpacity="0.45" stroke="#FFF7F0" strokeWidth="4" strokeDasharray="9 7" strokeLinejoin="round" />
+        <g strokeLinejoin="round" strokeLinecap="round">
+          {/* a warm glow around the spot, then the spot: pale gold with a white dashed edge */}
+          <path d={shape} fill="none" stroke="#FFE27A" strokeOpacity="0.35" strokeWidth="26" />
+          <path d={shape} fill="none" stroke="#FFF3B0" strokeOpacity="0.55" strokeWidth="14" />
+          <path d={shape} fill="#FFF6CC" fillOpacity="0.7" />
+          <path d={shape} fill="none" stroke="#FFFFFF" strokeWidth="6" strokeDasharray="14 10" />
+        </g>
       ) : cap ? (
         <g strokeLinejoin="round" strokeLinecap="round">
           <path d={shape} fill="#F5D277" />

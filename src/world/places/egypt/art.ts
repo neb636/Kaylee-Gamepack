@@ -1,6 +1,5 @@
 import bgGizaNight from './assets/bg-giza-night.webp'
 import bgMarket from './assets/bg-market.webp'
-import capstone from './assets/capstone.webp'
 import colorFelucca from './assets/bg-color-felucca.webp'
 import colorMiu from './assets/bg-color-miu.webp'
 import colorSphinx from './assets/bg-color-sphinx.webp'
@@ -26,7 +25,6 @@ import tutu from './assets/tutu.svg'
 export const art = {
   bgGizaNight,
   bgMarket,
-  capstone,
   colorFelucca,
   colorMiu,
   colorSphinx,

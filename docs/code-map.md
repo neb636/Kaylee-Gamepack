@@ -34,7 +34,7 @@ pieces fit together is `docs/building.md` (2D) and `docs/3d.md` (3D). Shared cod
 
 | Activity | Kind | Code | Sections | QA |
 |---|---|---|---|---|
-| 🔺 Pyramid Builders (`pyramid`) | live | [activities/Pyramid.tsx](../src/world/places/egypt/activities/Pyramid.tsx) | [activities/Pyramid.sections.ts](../src/world/places/egypt/activities/Pyramid.sections.ts) (5) | country qa.mjs |
+| 🔺 Pyramid Builders (`pyramid`) | live | [activities/pyramid/](../src/world/places/egypt/activities/pyramid) | [activities/pyramid/sections.ts](../src/world/places/egypt/activities/pyramid/sections.ts) (5) | country qa.mjs |
 | 🔥 Secret Passage (`passage`) | live | [activities/passage/](../src/world/places/egypt/activities/passage) | [activities/passage/sections.ts](../src/world/places/egypt/activities/passage/sections.ts) (5) | country qa.mjs |
 | 🦁 Wake the Sphinx (`sphinx`) | live | [activities/Sphinx.tsx](../src/world/places/egypt/activities/Sphinx.tsx) | [activities/Sphinx.sections.ts](../src/world/places/egypt/activities/Sphinx.sections.ts) (6) | country qa.mjs |
 | ⛵ Sail the Nile (`nile`) | live | [activities/nile/](../src/world/places/egypt/activities/nile) | [activities/nile/sections.ts](../src/world/places/egypt/activities/nile/sections.ts) (6) | country qa.mjs |
