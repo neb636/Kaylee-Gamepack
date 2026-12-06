@@ -1,0 +1,269 @@
+{
+ "title": "The Great Wall: Light the Towers",
+ "checkIn": "Hear",
+ "kaylee": "Feng Feng the wind blows out the Moon Festival lanterns, so she swipes Hou Hou along the Great Wall with Ye Ye's last flame, lights all nine towers, then sends her lanterns up under the full moon.",
+ "questions": [
+  "Ye Ye's voice (the old wall-keeper): right, or try another?",
+  "Feng Feng's voice (the giggly cloud): right, or try another?",
+  "The way-in film runs about a minute before she plays (holding ⏭ skips it). Keep it, or trim Ye Ye's memory?"
+ ],
+ "tableReads": [
+  [
+   "china",
+   "wall"
+  ]
+ ],
+ "reels": [
+  {
+   "name": "wall",
+   "moments": [
+    "wall-swipe-leg1",
+    "wall-tower-light",
+    "wall-kite",
+    "#/world/china/wall/story~18",
+    "wall-jump-roll",
+    "#/world/china/wall/summit~16"
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "title": "The wall",
+   "after": "pics/wall.jpg",
+   "caption": "built from your Jinshanling photo: towers on a forested ridge, more wall on the far ridges, as lush as the Nan roads"
+  },
+  {
+   "title": "Ye Ye, the wall-keeper",
+   "after": "pics/yeye.jpg",
+   "caption": "a new old golden monkey with a beard, a cane and the last flame"
+  },
+  {
+   "title": "Feng Feng, the wind (风)",
+   "after": "pics/feng.jpg",
+   "caption": "I named her: a giggly cloud who blows the lanterns out and says sorry at the top"
+  },
+  {
+   "title": "Ye Ye's memory",
+   "after": "pics/memory.jpg",
+   "caption": "storybook look: lookouts light signal fires tower to tower, faster than a pony"
+  },
+  {
+   "title": "The Moon Festival",
+   "after": "pics/sky.jpg",
+   "caption": "not the Lantern Festival, so the hills stay green: her lanterns go up from the summit under the full moon"
+  }
+ ],
+ "links": [
+  {
+   "label": "Play it from the start",
+   "hash": "#/world/china/wall"
+  },
+  {
+   "label": "The run (leg 2)",
+   "hash": "#/world/china/wall/leg2"
+  },
+  {
+   "label": "Feel knobs",
+   "hash": "#/world/china/wall/leg1?feel=1"
+  },
+  {
+   "label": "The ending",
+   "hash": "#/world/china/wall/summit"
+  }
+ ],
+ "listens": [
+  {
+   "title": "The run",
+   "audio": "sfx/run.mp3",
+   "items": [
+    {
+     "text": "On the wall (golden hour)",
+     "at": 0,
+     "end": 6
+    },
+    {
+     "text": "The summit at night",
+     "at": 6.7,
+     "end": 12.7
+    },
+    {
+     "text": "Hou Hou running",
+     "at": 13.4,
+     "end": 15.65
+    },
+    {
+     "text": "Lane change",
+     "at": 16.35,
+     "end": 16.83
+    },
+    {
+     "text": "Jump",
+     "at": 17.53,
+     "end": 18.13
+    },
+    {
+     "text": "Landing",
+     "at": 18.83,
+     "end": 19.31
+    },
+    {
+     "text": "Roll",
+     "at": 20.01,
+     "end": 20.69
+    },
+    {
+     "text": "Fast drop",
+     "at": 21.39,
+     "end": 21.99
+    },
+    {
+     "text": "A tower lights",
+     "at": 22.69,
+     "end": 24.29
+    },
+    {
+     "text": "Bonk",
+     "at": 24.99,
+     "end": 25.79
+    },
+    {
+     "text": "Stumble",
+     "at": 26.49,
+     "end": 26.97
+    },
+    {
+     "text": "Bump the drum",
+     "at": 27.67,
+     "end": 28.87
+    },
+    {
+     "text": "Oranges everywhere",
+     "at": 29.57,
+     "end": 31.05
+    },
+    {
+     "text": "Bamboo clatter",
+     "at": 31.75,
+     "end": 32.75
+    },
+    {
+     "text": "Brick pile",
+     "at": 33.45,
+     "end": 34.25
+    },
+    {
+     "text": "Banner",
+     "at": 34.95,
+     "end": 35.75
+    },
+    {
+     "text": "Hay cart",
+     "at": 36.45,
+     "end": 37.33
+    },
+    {
+     "text": "Up the cart ramp",
+     "at": 38.03,
+     "end": 38.71
+    },
+    {
+     "text": "The ox",
+     "at": 39.41,
+     "end": 40.61
+    },
+    {
+     "text": "Ox cart wheels",
+     "at": 41.31,
+     "end": 43.31
+    },
+    {
+     "text": "Grab the kite",
+     "at": 44.01,
+     "end": 45.37
+    },
+    {
+     "text": "Flying on the kite",
+     "at": 46.07,
+     "end": 50.07
+    }
+   ]
+  },
+  {
+   "title": "Fire, the story and the sky",
+   "audio": "sfx/sky.mp3",
+   "items": [
+    {
+     "text": "Fireball to the tower",
+     "at": 0,
+     "end": 0.88
+    },
+    {
+     "text": "Feng Feng blows",
+     "at": 1.58,
+     "end": 2.76
+    },
+    {
+     "text": "Page turn",
+     "at": 3.46,
+     "end": 4.26
+    },
+    {
+     "text": "Signal fire",
+     "at": 4.96,
+     "end": 6.56
+    },
+    {
+     "text": "The pony gallops",
+     "at": 7.26,
+     "end": 10.26
+    },
+    {
+     "text": "Firework",
+     "at": 10.96,
+     "end": 12.72
+    },
+    {
+     "text": "Sky lanterns float up",
+     "at": 13.42,
+     "end": 14.78
+    },
+    {
+     "text": "Party bells",
+     "at": 15.48,
+     "end": 17.08
+    }
+   ]
+  },
+  {
+   "title": "The music",
+   "audio": "sfx/music.mp3",
+   "items": [
+    {
+     "text": "The way in (music)",
+     "at": 0,
+     "end": 55.07
+    },
+    {
+     "text": "Ye Ye's memory (music)",
+     "at": 55.77,
+     "end": 89.86
+    },
+    {
+     "text": "The run (music)",
+     "at": 90.56,
+     "end": 180.6
+    },
+    {
+     "text": "The whole wall glows (music)",
+     "at": 181.3,
+     "end": 203.35
+    },
+    {
+     "text": "Moon Festival party (music)",
+     "at": 204.05,
+     "end": 238.08
+    }
+   ]
+  }
+ ]
+}

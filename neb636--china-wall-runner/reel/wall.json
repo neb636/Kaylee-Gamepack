@@ -1,0 +1,54 @@
+{
+  "kind": "reel",
+  "name": "wall",
+  "title": "Wall",
+  "video": "wall.mp4",
+  "gif": "wall.gif",
+  "seconds": 77,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "wall-swipe-leg1",
+      "where": "wall-swipe-leg1",
+      "seconds": 6,
+      "fps": 75,
+      "status": "ok"
+    },
+    {
+      "name": "wall-tower-light",
+      "where": "wall-tower-light",
+      "seconds": 8,
+      "fps": 26.7,
+      "status": "ok"
+    },
+    {
+      "name": "wall-kite",
+      "where": "wall-kite",
+      "seconds": 12,
+      "fps": 75.5,
+      "status": "ok"
+    },
+    {
+      "name": "China wall story",
+      "where": "#/world/china/wall/story",
+      "seconds": 18,
+      "fps": 90.3,
+      "status": "ok"
+    },
+    {
+      "name": "wall-jump-roll",
+      "where": "wall-jump-roll",
+      "seconds": 7,
+      "fps": 74.1,
+      "status": "ok"
+    },
+    {
+      "name": "China wall summit",
+      "where": "#/world/china/wall/summit",
+      "seconds": 16,
+      "fps": 96.4,
+      "status": "ok"
+    }
+  ]
+}
