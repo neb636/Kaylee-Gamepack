@@ -129,7 +129,7 @@ export class WallWorld implements World3D {
     this.seed = start.seed || Math.floor(Math.random() * 1e6) + 1
     this.ease = start.ease
     const c = this.course
-    this.land = buildLand(c, this.scene, this.bag)
+    this.land = buildLand(c, this.scene, this.bag, this.lights)
     this.scene.add(this.land.root)
 
     this.hou = new HouHou(this.bag)
@@ -240,9 +240,9 @@ export class WallWorld implements World3D {
     this.obstacles.sync(this.course, this.things, s0, r.s + 140, t)
     this.hou.flameAt(hand)
     this.lanterns.sync(this.course, s0, r.s + 140, t, dt, hand)
-    this.land.update(dt, t, this.rig.camera, clamp(r.s / this.course.length, 0, 1) * 0.8)
     const p = this.course.at(r.s)
     this.lights.follow(p.x, p.y, p.z)
+    this.land.update(dt, t, this.rig.camera, clamp(r.s / this.course.length, 0, 1) * 0.8)
     this.rig.setShot(this.shot())
     this.rig.update(dt)
     this.swipe.draw(this.wheelEl, this.mode === 'run', SWIPE)
