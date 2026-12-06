@@ -3,6 +3,8 @@
 // Coordinates are maze units: 160 wide, 100 tall (landscape). In portrait the maze is drawn transposed.
 
 export type Pt = { x: number; y: number }
+/** The little pictures painted on the tunnel walls (drawn in art.tsx). */
+export type Painting = 'cat' | 'boat' | 'lotus' | 'duck' | 'sun' | 'scarab' | 'ibis'
 export interface Maze {
   nodes: Record<string, Pt>
   edges: [string, string][]
@@ -12,8 +14,9 @@ export interface Maze {
   scarabs: Pt[]
   /** Surprises at dead ends: never a failure, just something to see. */
   ends: { at: string; kind: 'bat' | 'wall' }[]
-  /** Pictures painted on the walls, lit up as she passes. */
-  paintings: { at: Pt; icon: string }[]
+  /** Pictures painted on the walls, lit up as she passes. `at` is a wish: each one goes on the nearest wall face that
+   *  shows in the drawn maze (the wall above a tunnel), so it lands on a wall in both orientations. */
+  paintings: { at: Pt; kind: Painting }[]
   /** Torchlight radius, in maze units. */
   light: number
 }
@@ -35,8 +38,8 @@ export const MAZES: Maze[] = [
     scarabs: [{ x: 80, y: 44 }],
     ends: [],
     paintings: [
-      { at: { x: 48, y: 62 }, icon: '🐈' },
-      { at: { x: 112, y: 38 }, icon: '⛵' },
+      { at: { x: 48, y: 62 }, kind: 'cat' },
+      { at: { x: 112, y: 38 }, kind: 'boat' },
     ],
     light: 34,
   },
@@ -59,9 +62,9 @@ export const MAZES: Maze[] = [
     ],
     ends: [{ at: 'h', kind: 'bat' }],
     paintings: [
-      { at: { x: 34, y: 36 }, icon: '🪷' },
-      { at: { x: 80, y: 66 }, icon: '👁️' },
-      { at: { x: 124, y: 34 }, icon: '☀️' },
+      { at: { x: 34, y: 36 }, kind: 'lotus' },
+      { at: { x: 80, y: 66 }, kind: 'duck' },
+      { at: { x: 124, y: 34 }, kind: 'sun' },
     ],
     light: 30,
   },
@@ -86,10 +89,10 @@ export const MAZES: Maze[] = [
       { at: 'i', kind: 'bat' },
     ],
     paintings: [
-      { at: { x: 30, y: 70 }, icon: '🐈' },
-      { at: { x: 74, y: 30 }, icon: '🪲' },
-      { at: { x: 124, y: 66 }, icon: '🦅' },
-      { at: { x: 76, y: 70 }, icon: '🪷' },
+      { at: { x: 30, y: 70 }, kind: 'cat' },
+      { at: { x: 74, y: 30 }, kind: 'boat' },
+      { at: { x: 124, y: 66 }, kind: 'ibis' },
+      { at: { x: 76, y: 70 }, kind: 'lotus' },
     ],
     light: 25,
   },
@@ -161,4 +164,43 @@ export function follow(maze: Maze, pos: Pos, finger: Pt): Pos {
 
 const SNAP = 2.5
 
+/**
+ * One step of Miu's walk toward her finger: `follow` toward a point part-way along the line to the finger, picked so she
+ * covers `step` units. (A fixed fraction of the line made her crawl at a corner when the finger was far off to the
+ * side: most of each step pointed into the wall, and at a fork she never turned at all.)
+ */
+export function stepToward(maze: Maze, pos: Pos, finger: Pt, step: number): Pos {
+  const cur = pointAt(maze, pos)
+  const at = (k: number) => follow(maze, pos, { x: cur.x + (finger.x - cur.x) * k, y: cur.y + (finger.y - cur.y) * k })
+  const moved = (p: Pos) => dist(pointAt(maze, p), cur)
+  const all = at(1)
+  if (moved(all) <= step) return all
+  let lo = 0
+  let hi = 1
+  for (let i = 0; i < 14; i++) {
+    const mid = (lo + hi) / 2
+    if (moved(at(mid)) < step) lo = mid
+    else hi = mid
+  }
+  // At a fork `follow` only turns once the point is a few units off, so the walk can jump from standing still to a
+  // few units on: take that small step rather than standing still.
+  const short = at(lo)
+  return moved(short) < step / 4 ? at(hi) : short
+}
+
 export const near = (a: Pt, b: Pt, r = 8) => dist(a, b) < r
+
+/** How close Miu walks to a dead end's surprise: she stops beside the bat or the pots, never on them (she is about 16
+ *  units wide). They wake when she comes within END_GAP + 1. */
+export const END_GAP = 12
+
+/** Keeps Miu `END_GAP` short of every dead end, so she never stands on (and hides) what's there. */
+export function keepOut(maze: Maze, pos: Pos): Pos {
+  const [na, nb] = maze.edges[pos.e]
+  const len = dist(maze.nodes[na], maze.nodes[nb]) || 1
+  const gap = Math.min(0.5, END_GAP / len)
+  let t = pos.t
+  if (maze.ends.some((e) => e.at === na)) t = Math.max(t, gap)
+  if (maze.ends.some((e) => e.at === nb)) t = Math.min(t, 1 - gap)
+  return t === pos.t ? pos : { e: pos.e, t }
+}
