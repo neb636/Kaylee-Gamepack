@@ -188,10 +188,12 @@ export const motion = [
     },
   },
   {
-    // The payoff: the golden cap goes on and the pyramid shines.
+    // The payoff: the golden cap goes on and the pyramid shines. Speech plays at its real length here (it skips under
+    // webdriver), so the shine stays on screen while Miu talks, as it does for her.
     name: 'pyramid-cap',
-    seconds: 5,
+    seconds: 6,
     setup: async (page, base) => {
+      await page.evaluate(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false, configurable: true }))
       await page.goto(`${base}#/world/egypt/pyramid/capstone`)
       await page.waitForTimeout(1500)
     },
