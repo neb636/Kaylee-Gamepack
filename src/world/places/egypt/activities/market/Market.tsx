@@ -225,7 +225,7 @@ function Koshari({ onServed }: { onServed: () => void }) {
               <motion.div key={f} layout animate={wiggle === f ? WIGGLE : {}} style={{ position: 'relative' }}>
                 <Halo on={help && f === next} />
                 <Draggable onDrop={(zone) => (zone === 'bowl' ? void add(f) : false)} onTap={() => void add(f)} style={{ pointerEvents: 'auto' }}>
-                  <div role="button" aria-label={f} style={{ width: item, aspectRatio: '1.2' }}>
+                  <div role="button" aria-label={f} style={{ width: item, aspectRatio: '1.2', minHeight: 'var(--target)' }}>
                     <Dish food={f} />
                   </div>
                 </Draggable>
@@ -279,7 +279,7 @@ function ExtraOnions({ onServed }: { onServed: () => void }) {
       <div style={{ position: 'relative' }}>
         <Halo on={pinches === 0} />
         <Draggable onDrop={(zone) => (zone === 'bowl' ? void add() : false)} onTap={() => void add()} style={{ pointerEvents: 'auto' }}>
-          <div role="button" aria-label="onions" style={{ width: item, aspectRatio: '1.2' }}>
+          <div role="button" aria-label="onions" style={{ width: item, aspectRatio: '1.2', minHeight: 'var(--target)' }}>
             <Dish food="onions" />
           </div>
         </Draggable>
