@@ -215,10 +215,6 @@
     "hash": "bd1d191cc6e1",
     "note": "eye highlights"
   },
-  "src/world/places/egypt/assets/gold-mask.webp": {
-    "hash": "5d6a3f591484",
-    "note": "eye whites"
-  },
   "src/world/places/egypt/assets/koshari-bowl.webp": {
     "hash": "49acc20c9de6",
     "note": "bowl inside"
@@ -230,14 +226,6 @@
   "src/world/places/egypt/assets/rice.webp": {
     "hash": "c9accb834246",
     "note": "white rice"
-  },
-  "src/world/places/egypt/assets/scarab.webp": {
-    "hash": "05604ab582bc",
-    "note": "shell shine"
-  },
-  "src/world/places/egypt/assets/tutu.webp": {
-    "hash": "5bd3252b9546",
-    "note": "eye highlights"
   },
   "src/world/places/italy/assets/civetta.webp": {
     "hash": "ec3b5bcb5926",
