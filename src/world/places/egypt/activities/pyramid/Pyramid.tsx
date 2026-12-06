@@ -227,10 +227,11 @@ export function Pyramid({ onDone, setProgress }: ActivityProps) {
 
   // Jamal pulling his sled with the stones he brought. She drags a stone (or taps it) to the glowing spot.
   const h = landscape ? 'min(40cqh, 17cqw)' : 'min(24cqh, 34cqw)'
+  // Both sides are set (not an aspect ratio): WebKit would size the sled from each stone drawing's default 300 px width.
   const stoneBox = (size: Size): CSSProperties => {
     const s = SIZE[size]
-    const height = `calc(var(--h) * ${(SLED_STONE * s.h) / SIZE.big.h})`
-    return { height, aspectRatio: String((s.w / s.h) * 1.25), position: 'relative', zIndex: 2, flexShrink: 0 }
+    const tall = (SLED_STONE * s.h) / SIZE.big.h
+    return { height: `calc(var(--h) * ${tall})`, width: `calc(var(--h) * ${tall * (s.w / s.h) * 1.25})`, position: 'relative', zIndex: 2, flexShrink: 0 }
   }
   const hauler = (
     <div style={{ ['--h' as string]: h, position: 'relative', display: 'flex', alignItems: 'flex-end', height: 'var(--h)', flexShrink: 0 }}>
