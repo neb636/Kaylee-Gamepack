@@ -21,6 +21,8 @@ import { setOutlineResolution } from '../../../../engine3d/outline'
 import { SwipePad, type Swipe } from '../../../../engine3d/swipe'
 import { applyBands, makeLights } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
+import type { FilmState } from '../../../../engine3d/film'
+import type { Line } from '../../../../../sdk'
 import { Timers } from '../../../../../sdk/timers'
 import { LANES, TOWER_N, wallCourse, type Course } from './course'
 import { CAM, HELP, MOVES, RUN, SWIPE } from './feel'
@@ -36,7 +38,7 @@ import { Runner, type Act } from './runner'
 import type { WallSection } from './sections'
 
 export type WallMode = 'ready' | 'run' | 'film' | 'sky' | 'done'
-export type WallMoment = 'go' | 'teach-jump' | 'teach-roll' | 'bonk' | 'stumble' | 'wall' | 'kite' | 'stairs' | 'summit'
+export type WallMoment = 'go' | 'teach-jump' | 'teach-roll' | 'bonk' | 'stumble' | 'wall' | 'kite' | 'stairs' | 'summit' | 'sky' | 'firework'
 
 export interface WallStart {
   section: WallSection
@@ -55,6 +57,9 @@ export interface WallEvents {
   lit(i: number): void
   lanterns(n: number): void
   moment(m: WallMoment): void
+  /** A film is on (which beat, memory or not), or off (null); and the line being said in it. */
+  film(s: FilmState | null): void
+  filmLine(l: Line | null): void
   /** The run is over (the summit). */
   done(): void
 }
@@ -580,6 +585,8 @@ export class WallWorld implements World3D {
       this.ask('up')
     }
   }
+  /** The screen's hold-to-skip (FilmOverlay). */
+  skipFilm() {}
   tap() {
     // (During the run a tap is a jump, from pointerUp; the films and the sky have their own.)
   }

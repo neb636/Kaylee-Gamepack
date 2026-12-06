@@ -180,20 +180,21 @@ export const L = {
     // Ye Ye steps out of his tower with a lantern on a stick.
     lastFlame: yeye('Don\'t worry, little one. I still have one flame.'),
     // The memory (storybook look): long ago.
-    safe: yeye('Long ago, people built this wall to keep their families safe.'),
-    long: yeye('It goes up and down the mountains. It\'s so long!'),
-    year: yeye('Walking all of it would take more than a year!'),
-    fires: yeye('Soldiers watched from the towers. If they saw trouble, whoosh, a fire!'),
-    chain: yeye('The next tower saw it, and lit its fire too.'),
-    horse: yeye('Tower to tower, the message flew faster than a horse!'),
+    safe: yeye('Long ago, it was built to keep families safe.'),
+    long: yeye('Up and down the mountains. It\'s so long!'),
+    year: yeye('Walking it all takes over a year!'),
+    watch: yeye('Lookouts watched from every tower.'),
+    fire: yeye('Trouble? Whoosh! A fire!'),
+    chain: yeye('The next tower lit its fire too!'),
+    horse: yeye('Tower to tower, faster than a horse!'),
     // Back to now: Ye Ye hands Hou Hou the lantern.
     ask: yeye('Hou Hou, run with my flame. Light every tower!'),
     help: houhou('I\'m super fast! Will you help me run?'),
     go: yeye('Jah yo! Go, go, go!'),
     // The run (world.ts). Sparkle: how to play, as he sets off, then only when something new comes.
-    swipe: onDevice('Swipe left or right to go around things!', 'Drag left or right to go around things! Or use the arrow keys!'),
+    swipe: onDevice('Swipe left or right to go around things!', 'Drag left or right, or use the arrow keys!'),
     jump: onDevice('Swipe up to jump!', 'Drag up to jump! Or press the up arrow!'),
-    roll: onDevice('Swipe down to roll under!', 'Drag down to roll under! Or press the down arrow!'),
+    roll: onDevice('Swipe down to roll under!', 'Drag down to roll! Or press the down arrow!'),
     // Hou Hou counts each tower as it lights, in Chinese, then in English.
     count: [
       houhou('Ee! Tower one!'),
@@ -218,7 +219,7 @@ export const L = {
     // The summit film: the whole wall lights up, tower to tower.
     glow: houhou('Look! The whole wall is glowing!'),
     sorry: fengfeng('I just wanted to play. Sorry!'),
-    friends: houhou('You can play with us! Help us make them fly?'),
+    friends: houhou('Play with us! Help us make them fly?'),
     // The sky lanterns: she taps the sky and Feng Feng blows a bunch of her lanterns up.
     sky: onDevice('Tap the sky to send the lanterns up!', 'Click the sky to send the lanterns up!'),
     blow: [fengfeng('Whoooo!'), fengfeng('Up you go!'), fengfeng('Wheee!')],
@@ -231,7 +232,7 @@ export const L = {
     message: yeye('The message flew along the wall. Happy Moon Festival!'),
     thanks: houhou('Shyeh shyeh for running with me!'),
     // Tap-to-hear extras and pokes.
-    rice: yeye('The builders mixed sticky rice into the mortar, to make it strong!'),
+    rice: yeye('Builders mixed sticky rice into the mortar!'),
     beard: yeye('Hee hee! My beard tickles!'),
     poke: [houhou('Hee hee!'), houhou('Tickles!')],
     giggle: fengfeng('Hee hee! Whoosh!'),
