@@ -64,6 +64,8 @@ export class Lanterns {
 
   add(spots: LanternSpot[]) {
     for (const l of spots) this.list.push({ ...l, got: -1, fx: 0, fy: 0, fz: 0 })
+    // (Kept in order along the wall: collecting and drawing stop at the first one too far ahead.)
+    this.list.sort((a, b) => a.s - b.s)
   }
   /** Forgets the ones well behind him. */
   prune(s: number) {
