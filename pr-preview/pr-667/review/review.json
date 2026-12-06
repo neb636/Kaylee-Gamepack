@@ -1,0 +1,96 @@
+{
+ "listens": [
+  {
+   "title": "The scribe's room",
+   "audio": "sfx/scribe.mp3",
+   "items": [
+    {
+     "text": "The scribe's room (bed)",
+     "at": 0,
+     "end": 6
+    },
+    {
+     "text": "The stamp thunks down",
+     "at": 6.7,
+     "end": 7.3
+    },
+    {
+     "text": "Paper scrolls rustle",
+     "at": 8,
+     "end": 9
+    },
+    {
+     "text": "The lamp flame flares",
+     "at": 9.7,
+     "end": 10.48
+    },
+    {
+     "text": "Reed brushes rattle",
+     "at": 11.18,
+     "end": 11.78
+    },
+    {
+     "text": "A clay pot bonks",
+     "at": 12.48,
+     "end": 13.08
+    },
+    {
+     "text": "The ibis flaps",
+     "at": 13.78,
+     "end": 14.66
+    },
+    {
+     "text": "Miu purrs",
+     "at": 15.36,
+     "end": 16.72
+    },
+    {
+     "text": "The name turns gold",
+     "at": 17.42,
+     "end": 19.18
+    }
+   ]
+  }
+ ],
+ "title": "Write Like a Pharaoh, drawn by hand",
+ "checkIn": "fix",
+ "kaylee": "She stamps her name in a scribe's sunny room, drawn by hand: a papyrus scroll, wooden toy stamps, a live ibis who nods along, and at the end her name turns gold and the signs fill with color.",
+ "questions": [
+  "The new ibis (a drawn puppet who nods, flaps and dances): keep him?",
+  "At the end the signs fill with bright colors: keep, or stay ink?"
+ ],
+ "pictures": [
+  {
+   "title": "On the iPad, sideways",
+   "before": "pics/before-landscape.png",
+   "after": "pics/after-landscape.png",
+   "caption": "The generated wall and ibis are gone: a drawn room, scroll, stamps and table"
+  },
+  {
+   "title": "On the iPad, upright",
+   "before": "pics/before-portrait.png",
+   "after": "pics/after-portrait.png",
+   "caption": "Upright, the stamps sit on little wall shelves and the scroll hangs between rollers"
+  }
+ ],
+ "reels": [
+  {
+   "name": "scribe",
+   "moments": [
+    "scribe-stamp-name",
+    "scribe-pokes",
+    "scribe-gold"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "label": "Play it",
+   "hash": "#/world/egypt/scribe/k"
+  },
+  {
+   "label": "The gold ending",
+   "hash": "#/world/egypt/scribe/e-2?letters=basket,vulture,reeds,lion,reed"
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "scribe",
+  "title": "Scribe",
+  "video": "scribe.mp4",
+  "gif": "scribe.gif",
+  "seconds": 26,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "scribe-stamp-name",
+      "where": "scribe-stamp-name",
+      "seconds": 12,
+      "fps": 19.1,
+      "status": "ok"
+    },
+    {
+      "name": "scribe-pokes",
+      "where": "scribe-pokes",
+      "seconds": 4,
+      "fps": 18.8,
+      "status": "ok"
+    },
+    {
+      "name": "scribe-gold",
+      "where": "scribe-gold",
+      "seconds": 5,
+      "fps": 17.1,
+      "status": "ok"
+    }
+  ]
+}
