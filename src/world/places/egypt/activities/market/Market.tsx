@@ -4,7 +4,7 @@
 // three extra pinches of onions (counting). 3: the hippo wants mint tea: press and hold the teapot to pour, let go at
 // the gold line (too much just drips over, with a giggle). The lanterns and the spice stall answer a tap.
 import { AnimatePresence, motion } from 'motion/react'
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Buddy, burst, DragArea, Draggable, DropZone, pick, say, shuffle, sounds, useAlive, useLandscape, useTimers, wait, type Line, type PuppetHandle } from '../../../../../sdk'
 import { WIGGLE } from '../../../../kit/Stage'
 import { StoryBeat } from '../../../../kit/StoryBeat'
@@ -34,7 +34,10 @@ export function Market({ onDone, setProgress }: ActivityProps) {
   const { start, enter } = useSections(SECTIONS)
   const [story, setStory] = useState(!start || start === 'story')
   const [order, setOrder] = useState(start === 'onions' ? 1 : start === 'tea' ? 2 : 0)
-  const [arrived, setArrived] = useState(false)
+  // Which order has walked up and ordered. Keyed to the order, so the next game never mounts (and starts talking) for a
+  // frame on the last customer's arrival before this one has walked in.
+  const [arrivedFor, setArrivedFor] = useState<number | null>(null)
+  const arrived = arrivedFor === order
   const customer = useRef<PuppetHandle>(null)
   const miu = useRef<PuppetHandle>(null)
   const alive = useAlive()
@@ -49,7 +52,6 @@ export function Market({ onDone, setProgress }: ActivityProps) {
   // Each customer walks up to the counter and orders.
   useEffect(() => {
     if (story) return
-    setArrived(false)
     let cancelled = false
     void (async () => {
       msfx.steps()
@@ -57,7 +59,7 @@ export function Market({ onDone, setProgress }: ActivityProps) {
       if (cancelled || !alive()) return
       void customer.current?.play(kind === 'koshari' ? 'nod' : 'jump')
       await say(kind === 'koshari' ? L.market.order : kind === 'onions' ? L.market.extra : L.market.tea)
-      if (!cancelled && alive()) setArrived(true)
+      if (!cancelled && alive()) setArrivedFor(order)
     })()
     return () => {
       cancelled = true
@@ -108,23 +110,44 @@ export function Market({ onDone, setProgress }: ActivityProps) {
             transition={{ duration: 0.8, ease: 'easeOut' }}
             style={{ position: 'absolute', left: `${lay.customer.left}cqw`, ...customerSpot(lay, kind === 'tea') }}
           >
-            <button aria-label="Customer" onClick={() => void customer.current?.play('wiggle')} style={{ height: '100%', display: 'flex', alignItems: 'flex-end' }}>
+            <Tappable label="Customer" onTap={() => void customer.current?.play('wiggle')} style={{ height: '100%', display: 'flex', alignItems: 'flex-end' }}>
               {who}
-            </button>
+            </Tappable>
           </motion.div>
         </AnimatePresence>
       }
       miu={
         // Miu sits on the counter on the right, like cats do.
-        <button aria-label="Miu" onClick={() => (void miu.current?.play('purr'), void say(pick(L.tickle.miu)))} style={{ position: 'absolute', right: `${lay.miu.right}cqw`, bottom: `${lay.miu.bottom}cqh`, height: `min(${lay.miu.height}cqh, ${lay.miu.maxW}cqw)` }}>
+        <Tappable label="Miu" onTap={() => (void miu.current?.play('purr'), void say(pick(L.tickle.miu)))} style={{ position: 'absolute', right: `${lay.miu.right}cqw`, bottom: `${lay.miu.bottom}cqh`, height: `min(${lay.miu.height}cqh, ${lay.miu.maxW}cqw)` }}>
           <Miu ref={miu} height="100%" />
-        </button>
+        </Tappable>
       }
     >
       {arrived && kind === 'koshari' && <Koshari key="k" onServed={() => void served()} />}
       {arrived && kind === 'onions' && <ExtraOnions key="o" onServed={() => void served()} />}
       {arrived && kind === 'tea' && <Tea key="t" onServed={() => void served()} />}
     </MarketScene>
+  )
+}
+
+/**
+ * A tap target around a puppet. Not a <button>: Safari on iPhone and iPad clips a button's content to its box, so a
+ * jumping friend's head was cut off at the top of the button (it looked like it went behind the spice cones).
+ */
+function Tappable({ label, onTap, style, children }: { label: string; onTap: () => void; style?: CSSProperties; children: ReactNode }) {
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={label}
+      onClick={onTap}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') (e.preventDefault(), onTap())
+      }}
+      style={{ cursor: 'pointer', touchAction: 'manipulation', ...style }}
+    >
+      {children}
+    </div>
   )
 }
 
