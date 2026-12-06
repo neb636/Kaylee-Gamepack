@@ -18,13 +18,13 @@ const rand = (i: number, k = 1) => {
 }
 
 /** Points scattered inside a dome (center cx, foot y = base, half-width rx, top at base - h). */
-function inDome(n: number, seed: number, cx: number, base: number, rx: number, h: number, margin = 5) {
+function inDome(n: number, seed: number, cx: number, base: number, rx: number, h: number, margin = 5, front = 0) {
   const out: [number, number, number][] = []
   for (let i = 0; out.length < n && i < n * 12; i++) {
     const dx = (rand(i, seed) * 2 - 1) * rx * 0.86
     const t = Math.abs(dx) / rx
     const top = base - h * (1 - t * t) + margin
-    const bot = base - margin * 0.4
+    const bot = base - margin * 0.4 + rx * front * Math.sqrt(1 - t * t) * 0.7
     if (bot <= top) continue
     out.push([cx + dx, top + rand(i, seed + 1) * (bot - top), rand(i, seed + 2)])
   }
@@ -40,13 +40,13 @@ const dome = (cx: number, base: number, rx: number, h: number, front = 0.2) =>
 
 const TONE: Record<Food, { base: string; shade: string }> = {
   rice: { base: '#FFFBF2', shade: '#EFE3CF' },
-  lentils: { base: '#C4844F', shade: '#A4683D' },
-  pasta: { base: '#FFD86B', shade: '#F1BD45' },
+  lentils: { base: '#9A5E38', shade: '#7E4A2C' },
+  pasta: { base: '#F7C95A', shade: '#E2A93A' },
   sauce: { base: '#F0584A', shade: '#D23F3A' },
-  onions: { base: '#C98A3E', shade: '#AE7230' },
+  onions: { base: '#B87A36', shade: '#9C6328' },
 }
 
-function Texture({ food, cx, base, rx, h, seed, w = 1 }: { food: Food; cx: number; base: number; rx: number; h: number; seed: number; w?: number }) {
+function Texture({ food, cx, base, rx, h, seed, w = 1, front = 0.2 }: { food: Food; cx: number; base: number; rx: number; h: number; seed: number; w?: number; front?: number }) {
   if (food === 'rice')
     return (
       <g>
@@ -58,24 +58,17 @@ function Texture({ food, cx, base, rx, h, seed, w = 1 }: { food: Food; cx: numbe
   if (food === 'lentils')
     return (
       <g>
-        {inDome(Math.round(rx * 0.6), seed, cx, base, rx, h, 4).map(([x, y, r], i) => (
-          <ellipse key={i} cx={x} cy={y} rx={3.1 * w} ry={2.4 * w} fill={r > 0.5 ? '#8C5230' : '#DDA06A'} />
+        {inDome(Math.round(rx * 1.3), seed, cx, base, rx, h, 3, front).map(([x, y, r], i) => (
+          <Lentil key={i} x={x} y={y} r={r} w={w} />
         ))}
       </g>
     )
   if (food === 'pasta')
     return (
       <g>
-        {inDome(Math.round(rx * 0.24), seed, cx, base, rx, h, 7).map(([x, y, r], i) => {
-          const a = r * 360
-          return (
-            <g key={i} transform={`translate(${x} ${y}) rotate(${a}) scale(${w})`}>
-              <path d="M-6 2 Q-5 -6 3 -5" stroke="#E7A72F" strokeWidth={6.5} strokeLinecap="round" fill="none" />
-              <path d="M-6 1 Q-5 -5 2 -4.5" stroke="#FFE69A" strokeWidth={2.2} strokeLinecap="round" fill="none" />
-              <ellipse cx={4} cy={-5} rx={1.6} ry={2.6} fill="#C98A1E" transform="rotate(-10 4 -5)" />
-            </g>
-          )
-        })}
+        {inDome(Math.round(rx * 0.3), seed, cx, base, rx, h, 8, front).map(([x, y, r], i) => (
+          <Macaroni key={i} x={x} y={y} a={r * 360} w={w} />
+        ))}
       </g>
     )
   if (food === 'sauce')
@@ -91,16 +84,58 @@ function Texture({ food, cx, base, rx, h, seed, w = 1 }: { food: Food; cx: numbe
   return <Curls cx={cx} base={base} rx={rx} h={h} seed={seed} w={w} n={Math.round(rx * 0.42)} />
 }
 
-/** Crispy fried onions: little golden curls. */
+/** One brown lentil: a little flat lens with an ink edge and a shine, so a heap reads as lentils, not a brown blob. */
+function Lentil({ x, y, r, w = 1 }: { x: number; y: number; r: number; w?: number }) {
+  const tone = r < 0.33 ? '#B87645' : r < 0.66 ? '#A4643A' : '#C98A55'
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${r * 60 - 30}) scale(${w})`}>
+      <ellipse rx={4.4} ry={3.1} fill={tone} stroke={INK} strokeWidth={0.9} />
+      <ellipse cx={-1.3} cy={-1} rx={1.5} ry={0.8} fill="#F2C99A" />
+    </g>
+  )
+}
+
+/** One elbow of macaroni: a fat inked tube bent in a curve, with its hollow end showing. */
+function Macaroni({ x, y, a, w = 1 }: { x: number; y: number; a: number; w?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${a}) scale(${w})`}>
+      <path d="M-8 4 Q-7 -8 6 -7" stroke={INK} strokeWidth={10.5} strokeLinecap="round" fill="none" />
+      <path d="M-8 4 Q-7 -8 6 -7" stroke="#FFD86B" strokeWidth={7.5} strokeLinecap="round" fill="none" />
+      <path d="M-6 1 Q-5 -5 1 -5.5" stroke="#FFF0B8" strokeWidth={2} strokeLinecap="round" fill="none" />
+      <ellipse cx={6.5} cy={-7} rx={2.6} ry={4.4} fill="#FFE69A" stroke={INK} strokeWidth={1.4} />
+      <ellipse cx={6.7} cy={-7} rx={1.2} ry={2.4} fill="#B97A14" />
+    </g>
+  )
+}
+
+/** Crispy fried onions: a tangle of golden-brown onion rings. */
 function Curls({ cx, base, rx, h, seed, w = 1, n }: { cx: number; base: number; rx: number; h: number; seed: number; w?: number; n: number }) {
   return (
     <g>
-      {inDome(n, seed, cx, base, rx, h, 1).map(([x, y, r], i) => (
-        <g key={i} transform={`translate(${x} ${y}) rotate(${r * 360}) scale(${w})`}>
-          <path d="M-6 2 C-6 -5 4 -7 6 -1" stroke={i % 3 ? '#8E5520' : '#6F3F16'} strokeWidth={3.6} strokeLinecap="round" fill="none" />
-          <path d="M-4 1 C-4 -3 2 -4.5 4 -1" stroke="#F0BA6A" strokeWidth={1.8} strokeLinecap="round" fill="none" />
+      {inDome(n, seed, cx, base, rx, h, 2).map(([x, y, r], i) => (
+        <g key={i} transform={`translate(${x} ${y}) rotate(${r * 180 - 90}) scale(${w})`}>
+          <ellipse rx={7} ry={4.6} fill="none" stroke={INK} strokeWidth={4.8} />
+          <ellipse rx={7} ry={4.6} fill="none" stroke={i % 3 ? '#F0B455' : '#DB9640'} strokeWidth={2.6} />
+          <path d="M-5.5 -2 Q-2 -4.6 3 -4.2" stroke="#FFD991" strokeWidth={1.2} strokeLinecap="round" fill="none" />
         </g>
       ))}
+    </g>
+  )
+}
+
+/** The food that pokes out over a heap's top edge, so its outline is bumpy like the real thing, not a smooth dome. */
+function Rim({ food, cx, base, rx, h, seed, w = 1 }: { food: Food; cx: number; base: number; rx: number; h: number; seed: number; w?: number }) {
+  if (food !== 'lentils' && food !== 'pasta' && food !== 'onions') return null
+  const n = food === 'lentils' ? Math.round(rx * 0.28) : food === 'pasta' ? Math.round(rx * 0.1) : Math.round(rx * 0.14)
+  const pts = Array.from({ length: n }, (_, i) => {
+    const t = (i + 0.5) / n * 1.7 - 0.85 + (rand(i, seed + 5) - 0.5) * 0.08
+    return [cx + t * rx, base - h * (1 - t * t) + 1.5 * w, rand(i, seed + 6)] as const
+  })
+  return (
+    <g>
+      {pts.map(([x, y, r], i) =>
+        food === 'lentils' ? <Lentil key={i} x={x} y={y} r={r} w={w} /> : food === 'pasta' ? <Macaroni key={i} x={x} y={y} a={r * 360} w={w} /> : <Curls key={i} cx={x} base={y + 4} rx={6} h={6} seed={seed + i} w={w} n={1} />,
+      )}
     </g>
   )
 }
@@ -117,9 +152,10 @@ export function Heap({ food, cx, base, rx, h, seed = 1, w = 1, line = 3, front }
       <path d={d} fill={TONE[food].base} />
       <g clipPath={`url(#${id})`}>
         <ellipse cx={cx + rx * 0.78} cy={base} rx={rx * 0.5} ry={h * 1.1} fill={TONE[food].shade} />
-        <Texture food={food} cx={cx} base={base} rx={rx} h={h} seed={seed} w={w} />
+        <Texture food={food} cx={cx} base={base} rx={rx} h={h} seed={seed} w={w} front={front} />
       </g>
       <path d={d} fill="none" {...ink(line)} />
+      <Rim food={food} cx={cx} base={base} rx={rx} h={h} seed={seed} w={w} />
     </g>
   )
 }
@@ -191,6 +227,13 @@ function OnionBasket() {
       ))}
       <path d="M10 50 H110 L100 86 Q98 91 92 91 H28 Q22 91 20 86Z" fill="none" {...ink()} />
       <rect x={5} y={44} width={110} height={11} rx={5.5} fill="#F5CE8E" {...ink()} />
+      {/* a whole onion beside the basket, so it reads as onions */}
+      <path d="M99 64 Q97 56 101 50 M101 64 Q104 57 109 54" stroke="#5DBB7A" strokeWidth={3} strokeLinecap="round" fill="none" />
+      <path d="M100 64 C114 66 120 78 114 88 Q108 95 100 95 Q92 95 86 88 C80 78 86 66 100 64Z" fill="#C25E9E" />
+      <path d="M100 64 C114 66 120 78 114 88 Q108 95 100 95 C110 86 110 72 100 64Z" fill="#9E4580" />
+      <path d="M100 66 C93 72 92 84 97 93 M100 66 C106 74 106 84 103 93" stroke="#E7A6D0" strokeWidth={1.6} fill="none" />
+      <ellipse cx={91} cy={76} rx={2.6} ry={4} fill="#F2C8E2" transform="rotate(20 91 76)" />
+      <path d="M100 64 C114 66 120 78 114 88 Q108 95 100 95 Q92 95 86 88 C80 78 86 66 100 64Z" fill="none" {...ink(2.6)} />
     </g>
   )
 }
