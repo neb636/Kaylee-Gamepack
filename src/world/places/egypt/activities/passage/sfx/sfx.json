@@ -1,0 +1,59 @@
+[
+ {
+  "id": "passage-tunnels",
+  "label": "The tunnels (bed)",
+  "prompt": "Cozy quiet stone tunnel ambience deep inside an old pyramid: soft hollow air, gentle slow water drips far away, the faint warm crackle of a small torch. Calm and safe, not scary. Seamless loop, no music, no voices.",
+  "seconds": 15,
+  "loop": true
+ },
+ {
+  "id": "passage-paws",
+  "label": "Miu's paws",
+  "prompt": "Light soft pitter-patter of a little kitten's paws trotting on smooth stone, gentle, quiet and steady. Seamless loop, no music, no voices.",
+  "seconds": 3,
+  "loop": true
+ },
+ {
+  "id": "passage-door",
+  "label": "The door opens",
+  "prompt": "Two small heavy stone doors swinging open with a soft smooth low rumble and a warm gentle whoosh of air. Friendly, not loud. No music, no voices.",
+  "seconds": 1.6
+ },
+ {
+  "id": "passage-bat",
+  "label": "The bat wakes",
+  "prompt": "A tiny cute sleepy bat squeak and a soft flutter of little leathery wings. Gentle and toy-like. No music, no voices.",
+  "seconds": 1
+ },
+ {
+  "id": "passage-pots",
+  "label": "The pots wobble",
+  "prompt": "Small clay pots wobbling and softly knocking together, light hollow clay clinks that settle. Gentle. No music, no voices.",
+  "seconds": 1.1
+ },
+ {
+  "id": "passage-torch",
+  "label": "A torch flares",
+  "prompt": "A small torch flame flaring up with a soft warm whoosh and a little crackle. Gentle and close. No music, no voices.",
+  "seconds": 1
+ },
+ {
+  "id": "passage-lid",
+  "label": "The golden lid opens",
+  "prompt": "A golden box lid popping open in two halves with a soft wooden clunk and a little puff of dust. Gentle, playful, not loud. No music, no voices.",
+  "seconds": 1.2
+ },
+ {
+  "id": "passage-snore",
+  "label": "Tutu snores",
+  "prompt": "One tiny cute soft snore, like a little child sleeping peacefully: one slow gentle breath in and out. No words, no music.",
+  "seconds": 2
+ },
+ {
+  "id": "passage-treasure",
+  "label": "The treasure room (bed)",
+  "prompt": "Warm cozy room ambience inside an old stone tomb: the gentle crackle of two torches, soft hollow stone room air, calm and peaceful. Seamless loop, no music, no voices.",
+  "seconds": 15,
+  "loop": true
+ }
+]
