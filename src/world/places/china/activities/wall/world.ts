@@ -213,7 +213,6 @@ export class WallWorld implements World3D {
     this.yeye = new YeYe(this.bag)
     this.feng = new FengFeng(this.bag)
     // (Bigger than her 0.9 m model: she's a character in wide shots and behind him in the chase.)
-    this.feng.root.scale.setScalar(1.7)
     this.bao = chinaFriend('baobao', this.bag)
     this.dou = chinaFriend('doudou', this.bag)
     this.scene.add(this.yeye.root, this.feng.root, this.bao.root, this.dou.root)
@@ -679,6 +678,9 @@ export class WallWorld implements World3D {
    *  chaser who never catches him). In the sky, he floats beside Hou Hou and puffs when she taps. */
   private updateFeng(dt: number, t: number) {
     this.feng.update(dt, t)
+    // (Film-size in the films and the sky, where she's a character in the shot; her own size chasing him, so she never
+    // hides the lane.)
+    this.feng.root.scale.setScalar(this.mode === 'run' || this.mode === 'ready' ? 1 : 1.7)
     if (this.mode === 'sky') {
       this.fengPuffT -= dt
       this.feng.puff(this.fengPuffT > 0 ? 1 : 0)
@@ -691,7 +693,8 @@ export class WallWorld implements World3D {
       const k = 1 - this.chase / CHASE_S
       // In from above and behind, close behind him, then back up and away.
       const near = Math.min(1, k * 4) * Math.min(1, this.chase * 2)
-      this.course.pos(r.s - 2.2 - (1 - near) * 6, r.lat * 0.6 - 0.8, r.y + 1.5 + (1 - near) * 3, pt)
+      // (Up and off to one side of his lane, so she never hides what's coming.)
+      this.course.pos(r.s - 2 - (1 - near) * 6, r.lat * 0.5 + (r.lat > 0.5 ? -1.5 : 1.5), r.y + 1.9 + (1 - near) * 3, pt)
       this.feng.root.visible = true
       this.feng.root.position.set(pt[0], pt[1], pt[2])
       this.feng.root.rotation.y = this.course.at(r.s).h + Math.PI

@@ -618,16 +618,13 @@ export class WallStory {
           dur: 8,
         },
         {
-          // Feng Feng floats down in front of him, small and sorry.
+          // Feng Feng floats down beside him, small and sorry. (Both turned to each other, cheated to the camera.)
           id: 'sorry',
-          shot: { eye: this.v3(sT - 4, 1.3, 1.6), look: this.v3(sT + 0.6, 0, 1.1), fov: 40, sway: 0.015 },
+          shot: { eye: this.v3(sT - 5, 0.3, 1.5), look: this.v3(sT, -0.3, 1.1), fov: 40, sway: 0.015 },
           start: () => {
             h.land.lightAll(1)
             h.setDusk(1)
-            this.put(hou.actor, sT, 0.5, back + 30)
-            feng.root.visible = true
-            feng.root.position.copy(this.spot(sT - 1.2, -0.6, 1.5))
-            feng.root.rotation.y = this.facing(sT) / TO_DEG + 0.4
+            this.summitPair(this.spot(sT - 5, 0.3, 1.5))
             feng.sorry(1)
           },
           say: S.sorry,
@@ -636,8 +633,9 @@ export class WallStory {
         },
         {
           id: 'friends',
-          shot: { eye: this.v3(sT - 3.4, -0.4, 1.3), look: houHead, fov: 36, sway: 0.02 },
+          shot: { eye: this.v3(sT - 4.2, 0.4, 1.3), look: this.v3(sT, -0.1, 1.0), fov: 38, sway: 0.02 },
           start: () => {
+            this.summitPair(this.spot(sT - 4.2, 0.4, 1.3))
             feng.sorry(0)
             hou.actor.pull('happy')
           },
@@ -657,15 +655,24 @@ export class WallStory {
         hou.lantern.visible = true
         hou.actor.cheer()
         hou.actor.armsUp = 0
-        this.put(hou.actor, sT, 0.5, back + 30)
+        this.summitPair(this.spot(sT - 5, 0.3, 1.5))
         feng.sorry(0)
-        feng.root.visible = true
-        feng.root.position.copy(this.spot(sT - 1.2, -0.9, 1.6))
-        feng.root.rotation.y = this.facing(sT) / TO_DEG + 0.4
       },
     }
   }
 
+  /** Hou Hou and Feng Feng side by side past the summit, turned to each other and cheated toward the camera at `cam`. */
+  private summitPair(cam: Vector3) {
+    const { hou, feng } = this.h
+    const sT = this.summitS()
+    this.put(hou.actor, sT, 0.6, this.facing(sT, true))
+    feng.root.visible = true
+    this.spot(sT + 0.3, -1.3, 1.6, feng.root.position)
+    const h = this.between(hou.actor.pos, feng.root.position, cam, 0.5)
+    hou.actor.turnTo(h.x, h.z)
+    const f = this.between(feng.root.position, hou.actor.pos, cam, 0.6)
+    feng.root.rotation.y = Math.atan2(f.x - feng.root.position.x, f.z - feng.root.position.z)
+  }
   /** A spot on the summit tower's roof deck: `c` m along the wall from its middle (− back toward the way he came),
    *  `a` m to the right, `up` m above the deck. */
   private deck(c: number, a: number, up = 0, out = new Vector3()) {
