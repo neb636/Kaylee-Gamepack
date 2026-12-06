@@ -39,18 +39,6 @@ export const screens = [
     },
   },
   { name: 'bamboo-leaves', hash: '#/world/china/bamboo/payoff', reset: true, wait: 9000 },
-  { name: 'wall-story', hash: '#/world/china/wall/story', reset: true, wait: 400 },
-  { name: 'wall-gap1', hash: '#/world/china/wall/brick', reset: true },
-  {
-    name: 'wall-gap1-wrong',
-    hash: '#/world/china/wall/brick',
-    reset: true,
-    act: async (p) => {
-      await p.waitForTimeout(1500)
-      await p.getByRole('button', { name: 'gold brick' }).click({ force: true }).catch(() => {})
-      await p.waitForTimeout(700)
-    },
-  },
   { name: 'hotpot-story', hash: '#/world/china/hotpot/story', reset: true, wait: 400 },
   { name: 'hotpot-city', hash: '#/world/china/hotpot/city', reset: true, wait: 1800 },
   { name: 'hotpot-door', hash: '#/world/china/hotpot/door', reset: true, wait: 1800 },
@@ -95,7 +83,6 @@ export const screens = [
 export const pacing = [
   { name: 'china intro + map', id: 'china', hash: '#/world/china', reset: true, play: false },
   { name: 'china dumpling house', id: 'dumplings', hash: '#/world/china/dumplings', reset: true },
-  { name: 'china great wall', id: 'wall', hash: '#/world/china/wall', reset: true },
   { name: 'china bamboo forest', id: 'bamboo', hash: '#/world/china/bamboo', reset: true },
   { name: 'china hotpot night', id: 'hotpot', hash: '#/world/china/hotpot', reset: true },
   { name: 'china ice castle', id: 'ice', hash: '#/world/china/ice', reset: true },
@@ -405,34 +392,5 @@ export const motion = [
         await page.waitForTimeout(800)
       }
     },
-  },
-  {
-    name: 'wall-brick-snap',
-    seconds: 1.6,
-    setup: async (page, base) => {
-      await page.goto(`${base}#/world/china/wall/brick`)
-      await page.waitForTimeout(3000)
-    },
-    act: async (page) => {
-      // Drag the red brick into the first hole.
-      const bb = await page.getByRole('button', { name: 'red brick' }).first().boundingBox()
-      const hb = await page.locator('[data-target="hole"]').boundingBox()
-      const from = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }
-      const to = { x: hb.x + hb.width / 2, y: hb.y + hb.height / 2 }
-      await page.mouse.move(from.x, from.y)
-      await page.mouse.down()
-      await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 6 })
-      await page.mouse.move(to.x, to.y, { steps: 6 })
-      await page.mouse.up()
-    },
-  },
-  {
-    name: 'wall-beacon',
-    seconds: 12,
-    setup: async (page, base) => {
-      await page.goto(`${base}#/world/china/wall/beacon`)
-      await page.waitForTimeout(4500)
-    },
-    act: (page) => page.getByRole('button', { name: 'beacon tower' }).click({ force: true }),
   },
 ]

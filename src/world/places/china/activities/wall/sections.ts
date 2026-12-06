@@ -1,16 +1,26 @@
+// The Great Wall: Light the Towers. The wind blew out every watchtower's lantern on Moon Festival night; Hou Hou runs the
+// wall with Ye Ye's last flame and lights them, tower by tower, all the way to the summit (world.ts).
+// #/world/china/wall/<section>?tower=3&lanterns=40&seed=7. A run link starts him just past that many lit towers.
+// Loaded at startup by the section index (keep three.js out of this file).
 import { defineSections } from '../../../../kit/sections'
 
-/** Great Wall deep links: #/world/china/wall/<section>?gap=<1|2|3>&hole=<1|2> (kit/sections.ts). */
-export default defineSections('china', 'wall', {
+const WALL_SECTIONS = defineSections('china', 'wall', {
   params: {
-    gap: { default: '1', values: ['1', '2', '3'], doc: 'which gap in the wall (1: AB, 2: ABB, 3: ABC with two holes); earlier gaps are fixed for her' },
-    hole: { default: '1', values: ['1', '2'], doc: "gap 3's hole she is on (2: the first one is already fixed)" },
+    tower: { default: '0', values: ['0', '1', '2', '3', '4', '5', '6', '7', '8'], doc: 'how many towers are already lit: the run starts just past that tower (0 = from Ye Ye\'s tower)' },
+    lanterns: { default: '0', doc: 'how many lanterns she has collected so far (they fly as sky lanterns at the end)' },
+    seed: { default: '', doc: 'the obstacle patterns (empty = new every run; QA uses 7)' },
+    ease: { default: '0', values: ['0', '1', '2'], doc: 'how much the run has eased off after bumps (0 = not at all)' },
   },
   sections: [
-    { id: 'story', name: 'Hou Hou knocked bricks off (story)' },
-    { id: 'follow', name: 'Slide the wall to follow Hou Hou', params: ['gap'] },
-    { id: 'brick', name: 'Drag the missing brick', params: ['gap', 'hole'] },
-    { id: 'beacon', name: 'Find the beacon tower' },
-    { id: 'fire', name: 'Signal fires along the wall' },
+    { id: 'story', name: 'Ye Ye tells why the wall was built (film)' },
+    { id: 'leg1', name: 'Run! Change lanes (towers 1-3)', params: ['seed'], links: [{ label: 'Run! Change lanes (towers 1-3)', also: [{ label: 'feel lab', flags: { feel: '1' } }] }] },
+    { id: 'leg2', name: 'Jumps and cart roofs (towers 4-6)', params: ['tower', 'lanterns', 'seed'], links: [{ label: 'Jumps and cart roofs (towers 4-6)', params: { tower: '3', lanterns: '40' } }] },
+    { id: 'kite', name: 'The dragon kite', params: ['lanterns', 'seed'], links: [{ label: 'The dragon kite', params: { lanterns: '60' } }] },
+    { id: 'leg3', name: 'Rolls, doors and the summit stairs (towers 7-9)', params: ['tower', 'lanterns', 'seed'], links: [{ label: 'Rolls, doors and the summit stairs (towers 7-9)', params: { tower: '6', lanterns: '90' } }] },
+    { id: 'summit', name: 'The whole wall lights up (film)', params: ['lanterns'], links: [{ label: 'The whole wall lights up (film)', params: { lanterns: '150' } }] },
+    { id: 'sky', name: 'Send the sky lanterns up', params: ['lanterns'], links: [{ label: 'Send the sky lanterns up', params: { lanterns: '150' } }] },
+    { id: 'party', name: 'Moon Festival party (film)' },
   ],
 })
+export default WALL_SECTIONS
+export type WallSection = (typeof WALL_SECTIONS)['sections'][number]['id']
