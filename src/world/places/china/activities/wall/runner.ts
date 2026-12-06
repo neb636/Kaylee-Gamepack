@@ -131,13 +131,18 @@ export class Runner {
 
   /** One small step (h s; the world moves `s` itself). `support`: how high what's under him is at (lat), m above the
    *  walkway (a cart roof, a ramp; 0 the walkway). Returns true the moment he lands. */
-  step(h: number, support: (lat: number, y: number) => number): boolean {
-    this.time += h
-    // Across.
+  /** Across: the lane hop, one small step (before the world checks what he touched, so it can tell a side brush from a
+   *  head-on bump). */
+  across(h: number) {
     if (this.laneK < 1) {
       this.laneK = Math.min(1, this.laneK + h / Math.max(0.02, MOVES.laneT))
       this.lat = this.from + (LANES[this.lane] - this.from) * easeOut(this.laneK)
     } else this.lat = LANES[this.lane]
+  }
+
+  /** Up and down, one small step (call `across` first). */
+  step(h: number, support: (lat: number, y: number) => number): boolean {
+    this.time += h
     // Up and down.
     let landed = false
     const sup = support(this.lat, this.y)
