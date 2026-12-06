@@ -28,15 +28,42 @@ export const screens = [
   { name: 'nile-wheel', hash: '#/world/egypt/nile/farm-1', act: nileWheel },
   { name: 'nile-hippo', hash: '#/world/egypt/nile/sail-2', wait: 4500 },
   { name: 'scribe-stamps', hash: '#/world/egypt/scribe/k' },
+  // All five dishes on the counter (they must fit a 375px phone in a row), then three of them in the bowl.
+  { name: 'market-dishes', hash: '#/world/egypt/market/koshari', wait: 3500 },
   {
     name: 'market-koshari',
     hash: '#/world/egypt/market/koshari',
     act: async (p) => {
       await p.waitForTimeout(3500)
-      for (const f of ['rice', 'lentils']) {
+      for (const f of ['rice', 'lentils', 'pasta']) {
         await p.getByRole('button', { name: f, exact: true }).click({ force: true, timeout: 1500 }).catch(() => {})
-        await p.waitForTimeout(500)
+        await p.waitForTimeout(600)
       }
+    },
+  },
+  {
+    // Two pinches of crispy onions heaped on the koshari, the count above the bowl.
+    name: 'market-onions',
+    hash: '#/world/egypt/market/onions',
+    act: async (p) => {
+      await p.waitForTimeout(3500)
+      for (let i = 0; i < 2; i++) {
+        await p.getByRole('button', { name: 'onions', exact: true }).click({ force: true, timeout: 1500 }).catch(() => {})
+        await p.waitForTimeout(1800)
+      }
+    },
+  },
+  {
+    // Mid-pour: the teapot lifted and tipped, the tea running from its spout into the glass.
+    name: 'market-tea',
+    hash: '#/world/egypt/market/tea',
+    act: async (p) => {
+      await p.waitForTimeout(3500)
+      const pot = await p.getByRole('button', { name: 'Pour the tea' }).boundingBox()
+      if (!pot) return
+      await p.mouse.move(pot.x + pot.width / 2, pot.y + pot.height / 2)
+      await p.mouse.down()
+      await p.waitForTimeout(1300)
     },
   },
   { name: 'egypt-hub-stamps', hash: '#/world/egypt', stampAll: 'egypt' },
@@ -156,6 +183,71 @@ export const motion = [
       await page.mouse.move(b.x, b.y)
       await page.waitForTimeout(1000)
       await page.mouse.up()
+    },
+  },
+  {
+    name: 'market-koshari',
+    seconds: 9,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/market/koshari`)
+      await page.waitForTimeout(3500)
+    },
+    act: async (page) => {
+      // Drag each dish into the bowl in the recipe's order: the layers drop in one by one.
+      const bowl = await page.locator('[data-dropzone="bowl"]').boundingBox()
+      if (!bowl) throw new Error('no bowl found')
+      for (const f of ['rice', 'lentils', 'pasta', 'sauce', 'onions']) {
+        const d = await page.getByRole('button', { name: f, exact: true }).boundingBox()
+        if (!d) throw new Error(`no ${f} dish found`)
+        await page.mouse.move(d.x + d.width / 2, d.y + d.height / 2)
+        await page.mouse.down()
+        await page.mouse.move(bowl.x + bowl.width / 2, bowl.y + bowl.height * 0.45, { steps: 14 })
+        await page.mouse.up()
+        await page.waitForTimeout(1100)
+      }
+    },
+  },
+  {
+    name: 'market-taps',
+    seconds: 5,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/market/koshari`)
+      await page.waitForTimeout(3500)
+    },
+    act: async (page) => {
+      // The stall answers taps: two lanterns swing and glow, the spice cones puff, Miu sniffs, then a wrong dish
+      // wiggles and the right one drops in.
+      await page.getByRole('button', { name: 'Lantern' }).nth(1).click({ force: true })
+      await page.waitForTimeout(600)
+      await page.getByRole('button', { name: 'Lantern' }).last().click({ force: true })
+      await page.waitForTimeout(600)
+      const sp = await page.getByRole('button', { name: 'Spices' }).boundingBox()
+      if (sp) for (const x of [0.1, 0.9]) {
+        await page.mouse.click(sp.x + sp.width * x, sp.y + sp.height * 0.5)
+        await page.waitForTimeout(500)
+      }
+      for (const f of ['pasta', 'rice']) {
+        await page.getByRole('button', { name: f, exact: true }).click({ force: true })
+        await page.waitForTimeout(1000)
+      }
+    },
+  },
+  {
+    name: 'market-pour',
+    seconds: 4,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/market/tea`)
+      await page.waitForTimeout(3500)
+    },
+    act: async (page) => {
+      // Press and hold the teapot: it lifts and tips, the tea runs into the glass, and she lets go at the gold line.
+      const pot = await page.getByRole('button', { name: 'Pour the tea' }).boundingBox()
+      if (!pot) throw new Error('no teapot found')
+      await page.mouse.move(pot.x + pot.width / 2, pot.y + pot.height / 2)
+      await page.mouse.down()
+      await page.waitForTimeout(2000)
+      await page.mouse.up()
+      await page.waitForTimeout(800)
     },
   },
   {
