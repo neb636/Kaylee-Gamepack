@@ -19,8 +19,8 @@ interface Paint {
 function Reed({ x, p }: { x: number; p: Paint }) {
   return (
     <g transform={`translate(${x} 0)`}>
-      <path d="M0 90 V50" stroke={p.c('#55A874')} strokeWidth="6" strokeLinecap="round" />
-      <path d="M0 8 C16 22 16 40 3 54 C-8 40 -8 22 0 8 Z" fill={p.c('#73CF86')} />
+      <path d="M0 90 V50" stroke={p.c('#55A874')} strokeWidth="8" strokeLinecap="round" />
+      <path d="M0 6 C19 22 19 42 3 56 C-11 42 -11 22 0 6 Z" fill={p.c('#73CF86')} />
       {p.painted ? (
         <>
           <path d="M0 8 C7 14 11 20 12 27 C6 24 1 22 -4 22 C-4 16 -2 12 0 8 Z" fill="#FFC83D" />
@@ -39,12 +39,12 @@ const DRAW: Record<GlyphId, (p: Paint) => ReactElement> = {
   basket: (p) => (
     <g>
       {/* A wide woven basket with a little loop handle at the back, as on the walls */}
-      <path d="M84 52 C98 52 98 70 84 70" fill="none" stroke={p.c('#E5B78F')} strokeWidth="6" strokeLinecap="round" />
-      <path d="M4 46 H90 C90 70 72 84 47 84 C22 84 4 70 4 46 Z" fill={p.c('#8FE3C8')} />
-      {p.painted && <path d="M10 66 C30 74 66 74 86 62 C80 76 66 84 47 84 C28 84 14 78 10 66 Z" fill="#5CC6A6" />}
-      <path d="M4 46 H90 V53 H4 Z" fill={p.c('#FFC83D')} />
+      <path d="M86 50 C96 50 96 62 87 63" fill="none" stroke={p.c('#C99266')} strokeWidth="5" strokeLinecap="round" />
+      <path d="M4 46 H90 C90 70 72 84 47 84 C22 84 4 70 4 46 Z" fill={p.c('#F2C98E')} />
+      {p.painted && <path d="M10 66 C30 74 66 74 86 62 C80 76 66 84 47 84 C28 84 14 78 10 66 Z" fill="#DDA766" />}
+      <path d="M4 46 H90 V53 H4 Z" fill={p.c('#FF8FB8')} />
       {/* the weave: a criss-cross of reeds */}
-      <path d="M14 58 L30 82 M26 57 L44 84 M40 57 L58 84 M54 57 L70 82 M68 57 L80 74 M80 57 L64 82 M66 57 L50 84 M52 57 L36 84 M38 57 L22 82 M24 57 L12 72" stroke={p.painted ? '#FFFFFF' : PAPER} strokeWidth="2.8" strokeLinecap="round" opacity={p.painted ? 0.8 : 1} />
+      <path d="M14 58 L30 82 M26 57 L44 84 M40 57 L58 84 M54 57 L70 82 M68 57 L80 74 M80 57 L64 82 M66 57 L50 84 M52 57 L36 84 M38 57 L22 82 M24 57 L12 72" stroke={p.painted ? '#A46E4B' : PAPER} strokeWidth="2.8" strokeLinecap="round" opacity={p.painted ? 0.7 : 1} />
       {!p.painted && <path d="M6 53 H88" stroke={PAPER} strokeWidth="2.8" strokeLinecap="round" />}
     </g>
   ),
@@ -94,9 +94,10 @@ const DRAW: Record<GlyphId, (p: Paint) => ReactElement> = {
         </>
       ) : (
         <>
-          {/* paper lines so the face, the mane and the paws read apart in one ink */}
-          <circle cx="25" cy="48" r="14.5" fill="none" stroke={PAPER} strokeWidth="2.6" />
-          <circle cx="21" cy="44" r="2.6" fill={PAPER} />
+          {/* paper lines so the mane, the face and the paws read apart in one ink: a smile, the mane's edge, the paw */}
+          <circle cx="20" cy="44" r="2.6" fill={PAPER} />
+          <path d="M9 52 C12 55 16 55 18 52" stroke={PAPER} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+          <path d="M38 34 C44 42 44 54 38 62" stroke={PAPER} strokeWidth="2.6" fill="none" strokeLinecap="round" />
           <path d="M44 72 V78 M14 78 H40" stroke={PAPER} strokeWidth="2.4" strokeLinecap="round" />
         </>
       )}

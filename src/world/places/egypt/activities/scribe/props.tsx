@@ -47,8 +47,8 @@ export function Poke({ name, sound, move, style, children }: { name: string; sou
       style={{ position: 'absolute', transformOrigin: '50% 100%', pointerEvents: 'auto', cursor: 'pointer', willChange: 'transform', ...style }}
     >
       {children}
-      {/* at least 64px to press, whatever the size of the drawing */}
-      <div style={{ position: 'absolute', top: 'min(0px, (100% - 64px) / 2)', bottom: 'min(0px, (100% - 64px) / 2)', left: 'min(0px, (100% - 64px) / 2)', right: 'min(0px, (100% - 64px) / 2)' }} />
+      {/* a finger-sized place to press (88px on an iPad, 64px on a phone), whatever the size of the drawing */}
+      <div style={{ position: 'absolute', top: 'min(0px, (100% - var(--poke)) / 2)', bottom: 'min(0px, (100% - var(--poke)) / 2)', left: 'min(0px, (100% - var(--poke)) / 2)', right: 'min(0px, (100% - var(--poke)) / 2)', ['--poke' as string]: 'max(64px, calc(var(--target) * 0.92))' }} />
     </motion.div>
   )
 }
@@ -64,7 +64,7 @@ export function Lamp({ flare }: { flare: number }) {
         animate={{ scale: [1, 1.08, 0.95, 1.04, 1], rotate: [0, -3, 2, -1, 0] }}
         transition={flare ? { duration: 0.6 } : { duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
         aria-hidden
-        style={{ position: 'absolute', left: '62%', top: '-14%', width: '38%', overflow: 'visible', transformOrigin: '50% 100%', willChange: 'transform' }}
+        style={{ position: 'absolute', left: '63%', top: '-4%', width: '36%', overflow: 'visible', transformOrigin: '50% 100%', willChange: 'transform' }}
       >
         <path d="M0 8 C-12 4 -12 -14 0 -34 C12 -14 12 4 0 8Z" fill="#FFB347" {...ink(3.5)} />
         <path d="M0 4 C-6 0 -5 -10 0 -18 C5 -10 6 0 0 4Z" fill="#FFF2A8" />
@@ -106,29 +106,27 @@ export function PenPot({ jiggle }: { jiggle: number }) {
   )
 }
 
-/** A woven basket of rolled-up papyrus. `hop` makes the scrolls jump (she poked it). */
-export function ScrollBasket({ hop }: { hop: number }) {
-  const scroll = (x: number, y: number, r: number, h: number) => (
-    <g transform={`translate(${x} ${y}) rotate(${r})`}>
-      <rect x="-8" y={-h} width="16" height={h} rx="4" fill="#FBEBC8" {...ink(4.5)} />
-      <rect x="2" y={-h} width="6" height={h} fill="#EBCB92" />
-      <ellipse cx="0" cy={-h} rx="8" ry="3.5" fill="#FFF7E6" {...ink(3.5)} />
-      <path d="M-8 -14 H8" stroke="#FF8FB8" strokeWidth="4" />
+/** A little pile of rolled-up papyrus scrolls lying on their sides, the top one tied with a pink ribbon. `hop` makes
+ *  them jump (she poked it). No basket here: "find the basket" is a stamp. */
+export function ScrollStack({ hop }: { hop: number }) {
+  const roll = (x: number, y: number, w: number) => (
+    <g transform={`translate(${x} ${y})`}>
+      <rect x={-w / 2} y="-11" width={w} height="22" rx="10" fill="#FBEBC8" {...ink(4.5)} />
+      <rect x={-w / 2 + 4} y="2" width={w - 8} height="7" rx="3" fill="#EBCB92" />
+      <ellipse cx={w / 2 - 2} cy="0" rx="6" ry="9.5" fill="#FFF7E6" {...ink(3.5)} />
+      <path d={`M${w / 2 - 2} 0 m-2 0 a2 3 0 1 0 4 0`} stroke="#C9A06A" strokeWidth="2" fill="none" />
     </g>
   )
   return (
-    <svg viewBox="0 0 110 110" aria-hidden style={{ height: '100%', display: 'block', overflow: 'visible' }}>
-      <ellipse cx="55" cy="106" rx="48" ry="4.5" fill="#4B3A8C" opacity="0.15" />
-      <motion.g key={hop} initial={false} animate={hop ? { y: [0, -16, 0, -5, 0] } : {}} transition={{ duration: 0.55 }}>
-        {scroll(36, 66, -14, 58)}
-        {scroll(58, 64, 4, 66)}
-        {scroll(78, 68, 18, 52)}
+    <svg viewBox="0 0 110 80" aria-hidden style={{ height: '100%', display: 'block', overflow: 'visible' }}>
+      <ellipse cx="55" cy="76" rx="50" ry="4.5" fill="#4B3A8C" opacity="0.15" />
+      {roll(32, 61, 50)}
+      {roll(78, 61, 50)}
+      <motion.g key={hop} initial={false} animate={hop ? { y: [0, -18, 0, -6, 0], rotate: [0, -6, 4, 0] } : {}} transition={{ duration: 0.55 }} style={{ transformOrigin: '55px 40px' }}>
+        {roll(55, 39, 56)}
+        <path d="M50 28 V50 M60 28 V50" stroke="#FF8FB8" strokeWidth="5" />
+        <path d="M55 30 C46 18 38 22 44 28 Z M55 30 C64 18 72 22 66 28 Z" fill="#FF8FB8" {...ink(3)} />
       </motion.g>
-      <path d="M8 58 H102 L94 96 C93 102 88 104 82 104 H28 C22 104 17 102 16 96Z" fill="#E5B78F" {...ink(5)} />
-      <path d="M72 58 H102 L94 96 C93 102 88 104 82 104 H66 C74 92 76 74 72 58Z" fill="#C99266" />
-      <path d="M12 70 H98 M14 82 H96 M16 94 H94" stroke="#A46E4B" strokeWidth="3" strokeDasharray="7 5" />
-      <path d="M8 58 H102" {...ink(8)} />
-      <path d="M8 58 H102" stroke="#FF8FB8" strokeWidth="4" />
     </svg>
   )
 }

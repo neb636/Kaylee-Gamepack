@@ -18,10 +18,10 @@ function Blocks() {
     <svg aria-hidden style={{ ...layer, inset: 0, width: '100%', height: '100%' }}>
       <defs>
         <pattern id={id} width="168" height="124" patternUnits="userSpaceOnUse">
-          <path d="M0 61 H168 M0 123 H168 M60 0 V61 M144 62 V123 M24 62 V123" stroke="#E2B47F" strokeWidth="2" opacity="0.55" />
-          <path d="M2 64 H22 M26 64 H142 M146 64 H166 M2 2 H58 M62 2 H166" stroke="#FFF1D8" strokeWidth="2.5" opacity="0.6" />
-          <rect x="84" y="18" width="26" height="4" rx="2" fill="#EDC593" opacity="0.5" />
-          <rect x="40" y="90" width="18" height="3.5" rx="1.75" fill="#EDC593" opacity="0.5" />
+          <path d="M0 61 H168 M0 123 H168 M60 0 V61 M144 62 V123 M24 62 V123" stroke="#E4A592" strokeWidth="2" opacity="0.6" />
+          <path d="M2 64 H22 M26 64 H142 M146 64 H166 M2 2 H58 M62 2 H166" stroke="#FFE6DC" strokeWidth="2.5" opacity="0.7" />
+          <rect x="84" y="18" width="26" height="4" rx="2" fill="#EDB09C" opacity="0.5" />
+          <rect x="40" y="90" width="18" height="3.5" rx="1.75" fill="#EDB09C" opacity="0.5" />
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill={`url(#${id})`} />
@@ -71,11 +71,11 @@ const DADO_W = 2400
 function Dado() {
   const papyrus = (x: number) => (
     <g key={x} transform={`translate(${x} 0)`}>
-      <path d="M0 60 V26" stroke="#48A96C" strokeWidth="3" strokeLinecap="round" />
+      <path d="M0 60 V34" stroke="#7CC79A" strokeWidth="3" strokeLinecap="round" />
       {/* the papyrus head: a fan of fine green rays */}
-      <path d="M0 26 L-15 12 C-10 4 10 4 15 12 Z" fill="#73CF86" />
-      <path d="M0 26 L-8 6 M0 26 L0 4 M0 26 L8 6" stroke="#AEE8B7" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M0 26 L6 6 C10 7 13 9 15 12 Z" fill="#48A96C" opacity="0.5" />
+      <path d="M0 34 L-12 23 C-8 17 8 17 12 23 Z" fill="#A6DDB4" />
+      <path d="M0 34 L-6 18 M0 34 L0 17 M0 34 L6 18" stroke="#D2F2DA" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M0 34 L5 18 C8 19 10 21 12 23 Z" fill="#7CC79A" opacity="0.5" />
     </g>
   )
   const fish = (x: number, y: number) => (
@@ -86,8 +86,8 @@ function Dado() {
   )
   return (
     <svg viewBox={`0 0 ${DADO_W} 100`} preserveAspectRatio="xMinYMax slice" aria-hidden style={{ ...layer, left: 0, bottom: 0, width: '100%', height: '30cqh' }}>
-      <rect y="0" width={DADO_W} height="5" fill="#E9C08A" />
-      <rect y="5" width={DADO_W} height="95" fill="#F9E2BC" />
+      <rect y="0" width={DADO_W} height="5" fill="#E9A890" />
+      <rect y="5" width={DADO_W} height="95" fill="#FBDCCB" />
       {Array.from({ length: DADO_W / 90 }, (_, i) => papyrus(i * 90 + 30))}
       <rect y="52" width={DADO_W} height="48" fill="#9FC6F0" />
       <path d={`M0 64 ${Array.from({ length: DADO_W / 20 }, () => `l10 -6 l10 6`).join(' ')}`} stroke="#E4F2FF" strokeWidth="3" fill="none" strokeLinejoin="round" />
@@ -164,7 +164,7 @@ function Sunbeam() {
 /** Fills its parent. `table` draws the table across the bottom too (the story, which has no play layer). */
 export function ScribeRoom({ table }: { table?: boolean }) {
   return (
-    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', containerType: 'size', background: 'linear-gradient(#FBE3BD 0%, #F8D9AD 60%, #F3CC9C 100%)', pointerEvents: 'none' }}>
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', containerType: 'size', background: 'linear-gradient(#FBD3C2 0%, #F8C8B4 60%, #F2BBA5 100%)', pointerEvents: 'none' }}>
       <Blocks />
       <Dado />
       <Frieze />

@@ -15,7 +15,7 @@ import type { ActivityProps } from '../../Place'
 import { Ibis } from '../../puppets/Ibis'
 import { Miu } from '../../puppets/Miu'
 import { ALL_GLYPHS, Glyph, GLYPH_INK, NAME_GLYPHS, type GlyphId } from './glyphs'
-import { Knob, Lamp, PenPot, Poke, Roller, ScrollBasket, Shelf, StampArt, Table, WaterPot } from './props'
+import { Knob, Lamp, PenPot, Poke, Roller, ScrollStack, Shelf, StampArt, Table, WaterPot } from './props'
 import { ScribeRoom } from './Room'
 import SECTIONS from './sections'
 import { ssfx } from './sfx'
@@ -168,10 +168,9 @@ export function Scribe({ onDone, setProgress }: ActivityProps) {
   const miuH = landscape ? 'min(25cqh, 18cqw)' : 'min(12cqh, 24cqw)'
   const poke = (k: keyof typeof pokes) => setPokes((p) => ({ ...p, [k]: p[k] + 1 }))
 
-  const stamps =
-    done < NAME_GLYPHS.length &&
-    choices.map((g) => (
-      <motion.div key={`${done}-${g}`} initial={{ scale: 0 }} animate={wiggle === g ? { ...WIGGLE, scale: 1 } : { scale: 1, x: 0, rotate: 0 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'relative' }}>
+  // The stamps stay on the table through the finale (pressing them does nothing then), so nothing jumps or leaves a gap.
+  const stamps = choices.map((g) => (
+      <motion.div key={`${Math.min(done, NAME_GLYPHS.length - 1)}-${g}`} initial={{ scale: 0 }} animate={wiggle === g ? { ...WIGGLE, scale: 1 } : { scale: 1, x: 0, rotate: 0 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'relative' }}>
         <button
           aria-label={`${g} stamp`}
           data-glyph={g}
@@ -180,7 +179,7 @@ export function Scribe({ onDone, setProgress }: ActivityProps) {
           onPointerLeave={release}
           onPointerCancel={release}
           onContextMenu={(e) => e.preventDefault()}
-          style={{ display: 'block', width: stampW, minWidth: 'calc(var(--target) * 0.8)', padding: 0, border: 0, background: 'none', pointerEvents: 'auto', touchAction: 'none', WebkitUserSelect: 'none', userSelect: 'none', cursor: 'pointer' }}
+          style={{ display: 'block', width: stampW, minWidth: 'max(64px, calc(var(--target) * 0.8))', padding: 0, border: 0, background: 'none', pointerEvents: 'auto', touchAction: 'none', WebkitUserSelect: 'none', userSelect: 'none', cursor: 'pointer' }}
         >
           <StampArt glyph={g} holding={holding === g} glow={help && g === want} holdMs={HOLD_MS} />
         </button>
@@ -194,8 +193,10 @@ export function Scribe({ onDone, setProgress }: ActivityProps) {
         ref={ibis}
         height="100%"
         onTap={() => {
+          // He's the scribes' helper: a poke makes him flap, and while a letter is waiting the right stamp lights up.
           ssfx.flap()
           void ibis.current?.play('flap')
+          if (!busy.current && done < NAME_GLYPHS.length) setHelp(true)
         }}
       />
       {!landscape && <Shelf />}
@@ -233,9 +234,9 @@ export function Scribe({ onDone, setProgress }: ActivityProps) {
             <PenPot jiggle={pokes.pens} />
           </div>
         </Poke>
-        <Poke name="scrolls" sound={ssfx.rustle} move={BOB} style={{ right: landscape ? '9cqw' : undefined, left: landscape ? undefined : '25cqw', bottom: `${table - 3.2}cqh`, height: landscape ? '12cqh' : 'min(8.5cqh, 12cqw)' }}>
+        <Poke name="scrolls" sound={ssfx.rustle} move={BOB} style={{ right: landscape ? '9cqw' : undefined, left: landscape ? undefined : '25cqw', bottom: `${table - 3.2}cqh`, height: landscape ? '11cqh' : 'min(7cqh, 13cqw)' }}>
           <div style={{ height: '100%' }} onClick={() => poke('basket')}>
-            <ScrollBasket hop={pokes.basket} />
+            <ScrollStack hop={pokes.basket} />
           </div>
         </Poke>
         <Poke name="pot" sound={ssfx.pot} move={ROCK} style={{ right: landscape ? '1.5cqw' : undefined, left: landscape ? undefined : '39cqw', bottom: `${table - 3}cqh`, height: landscape ? '11cqh' : 'min(8cqh, 11cqw)' }}>
@@ -243,7 +244,7 @@ export function Scribe({ onDone, setProgress }: ActivityProps) {
         </Poke>
 
         {/* The papyrus on the wall, with the cartouche on it. */}
-        <div style={landscape ? { position: 'absolute', left: 0, right: 0, top: '1cqh', bottom: `calc(${table}cqh + ${ibisH} + 1cqh)`, display: 'grid', placeItems: 'center' } : { position: 'absolute', left: '1cqw', width: '50cqw', top: '1cqh', bottom: `${table + 9}cqh`, display: 'grid', placeItems: 'center' }}>
+        <div style={landscape ? { position: 'absolute', left: 0, right: 0, top: '1cqh', bottom: `calc(${table}cqh + ${ibisH} + 1cqh)`, display: 'grid', placeItems: 'center' } : { position: 'absolute', left: '1cqw', width: '50cqw', top: '1cqh', bottom: `${table + 11}cqh`, display: 'grid', placeItems: 'center' }}>
           <Papyrus landscape={landscape}>
             <Cartouche landscape={landscape} slot={slot} done={done} written={written} framed={framed} />
           </Papyrus>
@@ -288,7 +289,7 @@ function Papyrus({ landscape, children }: { landscape: boolean; children: ReactN
     )
   return (
     <div style={{ position: 'relative', pointerEvents: 'none' }}>
-      <div style={{ position: 'relative', background: PAPYRUS, padding: landscape ? '3.2cqmin 6cqmin' : '6cqmin 4cqmin', boxShadow: '0 1cqmin 0 rgba(75,58,140,0.14), inset 0 0 2.4cqmin rgba(214,160,90,0.45)' }}>{children}</div>
+      <div style={{ position: 'relative', background: PAPYRUS, padding: landscape ? '3.2cqmin 6cqmin' : '6cqmin 4cqmin', boxShadow: '0.6cqmin 1.2cqmin 0 rgba(150,70,90,0.16), inset 0 0 2.4cqmin rgba(214,150,90,0.5)' }}>{children}</div>
       {end('a')}
       {end('b')}
     </div>
@@ -347,7 +348,7 @@ function Cartouche({ landscape, slot, done, written, framed }: { landscape: bool
         </div>
       ))}
       {/* The bar at the end of a cartouche, where the rope is tied. */}
-      <div style={{ position: 'absolute', ...(landscape ? { right: `calc(${width} * -3.2)`, top: '14%', bottom: '14%', width } : { bottom: `calc(${width} * -3.2)`, left: '14%', right: '14%', height: width }), background: rope, borderRadius: 4, transition: 'background 0.5s' }} />
+      <div style={{ position: 'absolute', ...(landscape ? { right: `calc(${width} * -2.4)`, top: '14%', bottom: '14%', width } : { bottom: `calc(${width} * -2.4)`, left: '14%', right: '14%', height: width }), background: rope, borderRadius: 4, transition: 'background 0.5s' }} />
       {/* A glint of light runs across the gold. */}
       {framed && (
         <div style={{ position: 'absolute', inset: 0, borderRadius: 999, overflow: 'hidden', pointerEvents: 'none' }}>
