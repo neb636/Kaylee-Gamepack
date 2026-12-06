@@ -152,6 +152,53 @@ export const motion = [
     },
   },
   {
+    name: 'market-koshari',
+    seconds: 9,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/market/koshari`)
+      await page.waitForTimeout(3500)
+    },
+    act: async (page) => {
+      // Drag each dish into the bowl in the recipe's order: the layers drop in one by one.
+      const bowl = await page.locator('[data-dropzone="bowl"]').boundingBox()
+      if (!bowl) throw new Error('no bowl found')
+      for (const f of ['rice', 'lentils', 'pasta', 'sauce', 'onions']) {
+        const d = await page.getByRole('button', { name: f, exact: true }).boundingBox()
+        if (!d) throw new Error(`no ${f} dish found`)
+        await page.mouse.move(d.x + d.width / 2, d.y + d.height / 2)
+        await page.mouse.down()
+        await page.mouse.move(bowl.x + bowl.width / 2, bowl.y + bowl.height * 0.45, { steps: 14 })
+        await page.mouse.up()
+        await page.waitForTimeout(1100)
+      }
+    },
+  },
+  {
+    name: 'market-taps',
+    seconds: 5,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/market/koshari`)
+      await page.waitForTimeout(3500)
+    },
+    act: async (page) => {
+      // The stall answers taps: two lanterns swing and glow, the spice cones puff, Miu sniffs, then a wrong dish
+      // wiggles and the right one drops in.
+      await page.getByRole('button', { name: 'Lantern' }).nth(1).click({ force: true })
+      await page.waitForTimeout(600)
+      await page.getByRole('button', { name: 'Lantern' }).last().click({ force: true })
+      await page.waitForTimeout(600)
+      const sp = await page.getByRole('button', { name: 'Spices' }).boundingBox()
+      if (sp) for (const x of [0.1, 0.9]) {
+        await page.mouse.click(sp.x + sp.width * x, sp.y + sp.height * 0.5)
+        await page.waitForTimeout(500)
+      }
+      for (const f of ['pasta', 'rice']) {
+        await page.getByRole('button', { name: f, exact: true }).click({ force: true })
+        await page.waitForTimeout(1000)
+      }
+    },
+  },
+  {
     name: 'market-pour',
     seconds: 4,
     setup: async (page, base) => {
