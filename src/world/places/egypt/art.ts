@@ -1,6 +1,5 @@
 import bgGizaNight from './assets/bg-giza-night.webp'
 import bgMarket from './assets/bg-market.webp'
-import bgScribe from './assets/bg-scribe.webp'
 import capstone from './assets/capstone.webp'
 import colorFelucca from './assets/bg-color-felucca.webp'
 import colorMiu from './assets/bg-color-miu.webp'
@@ -8,7 +7,7 @@ import colorSphinx from './assets/bg-color-sphinx.webp'
 import colorTutu from './assets/bg-color-tutu.webp'
 import fennec from './assets/fennec.webp'
 import hippo from './assets/hippo.svg'
-import ibis from './assets/ibis.webp'
+import ibis from './assets/ibis.svg'
 import jamal from './assets/jamal.svg'
 import koshariBowl from './assets/koshari-bowl.webp'
 import lantern from './assets/lantern.webp'
@@ -27,7 +26,6 @@ import tutu from './assets/tutu.svg'
 export const art = {
   bgGizaNight,
   bgMarket,
-  bgScribe,
   capstone,
   colorFelucca,
   colorMiu,
