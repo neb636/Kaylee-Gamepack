@@ -112,7 +112,7 @@ const COLOR_PAINT: Paint = { c: (painted) => painted, painted: true }
 export function Glyph({ id, size, faint, painted, style }: { id: GlyphId; size: string; faint?: boolean; painted?: boolean; style?: CSSProperties }) {
   const Draw = DRAW[id]
   return (
-    <svg viewBox="0 0 100 100" aria-hidden style={{ width: size, height: size, display: 'block', overflow: 'visible', opacity: faint ? 0.2 : 1, ...style }}>
+    <svg viewBox="0 0 100 100" aria-hidden data-glyph={id} style={{ width: size, height: size, display: 'block', overflow: 'visible', opacity: faint ? 0.2 : 1, ...style }}>
       {painted ? (
         <>
           {/* the ink line: the same sign in ink, a little fatter, underneath */}

@@ -313,7 +313,7 @@ function Cartouche({ landscape, slot, done, written, framed }: { landscape: bool
       }}
     >
       {NAME_GLYPHS.map((n, i) => (
-        <div key={i} style={{ display: 'flex', flexDirection: landscape ? 'column' : 'row', alignItems: 'center', gap: '0.4cqmin' }}>
+        <div key={i} data-slot={i} style={{ display: 'flex', flexDirection: landscape ? 'column' : 'row', alignItems: 'center', gap: '0.4cqmin' }}>
           <motion.div
             animate={i === done && !framed ? { scale: [1, 1.05, 1] } : { scale: 1 }}
             transition={{ repeat: i === done ? Infinity : 0, duration: 1.2 }}
