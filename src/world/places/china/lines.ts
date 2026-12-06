@@ -18,6 +18,8 @@ const hong = as('hong')
 const tiger = as('tiger')
 const longlong = as('longlong')
 const popo = as('popo')
+const yeye = as('yeye')
+const fengfeng = as('fengfeng')
 const COUNT = ['One!', 'Two!', 'Three!', 'Four!', 'Five!', 'Six!']
 
 export const L = {
@@ -165,24 +167,75 @@ export const L = {
     yum: baobao('Yum! Best snack ever!'),
     giggle: [baobao('Hee hee hee!'), baobao('Wheee!')],
   },
+  // 🧱 The Great Wall: Light the Towers (activities/wall, 3D). Moon Festival night on the wall; Feng Feng the wind
+  // blows every tower's lantern out; Ye Ye the old wall-keeper tells why the wall was built and gives Hou Hou his last
+  // flame; she swipes Hou Hou along the wall to light all nine towers. Numbers are said the way they sound.
   wall: {
-    oops: houhou('Oops! I knocked bricks off the Great Wall!'),
-    long: 'The wall is so long! Slide it to see more!',
-    follow: onDevice('Slide the wall, or tap the arrow!', 'Drag the wall, or click the arrow!'),
-    follow2: 'Hou Hou ran ahead! Follow him!',
-    // The pattern out loud (once per gap); a wrong brick just points at the glowing one.
-    pattern: [
-      'Red, gold, red, gold... what comes next?',
-      'Red, gold, gold, red, gold... what comes next?',
-      'Red, gold, jade, red... what comes next?',
+    // The way-in film (story.ts), in order. The wall from the air, music; then Hou Hou on the wall at golden hour.
+    hello: houhou('Nee how! Tonight is the Moon Festival!'),
+    towers: houhou('Every tower gets a lantern. So pretty!'),
+    // Feng Feng, a puffy little cloud, blows them all out in a wave along the wall.
+    whoosh: fengfeng('Whoooosh! Hee hee hee!'),
+    uhoh: houhou('Oh no! The lanterns went out!'),
+    // Ye Ye steps out of his tower with a lantern on a stick.
+    lastFlame: yeye('Don\'t worry, little one. I still have one flame.'),
+    // The memory (storybook look): long ago.
+    safe: yeye('Long ago, it was built to keep families safe.'),
+    long: yeye('Up and down the mountains. It\'s so long!'),
+    year: yeye('Walking it all takes over a year!'),
+    watch: yeye('Lookouts watched from every tower.'),
+    fire: yeye('Trouble? Whoosh! A fire!'),
+    chain: yeye('The next tower lit its fire too!'),
+    horse: yeye('Tower to tower, faster than a horse!'),
+    // Back to now: Ye Ye hands Hou Hou the lantern.
+    ask: yeye('Hou Hou, run with my flame. Light every tower!'),
+    help: houhou('I\'m super fast! Will you help me run?'),
+    go: yeye('Jah yo! Go, go, go!'),
+    // The run (world.ts). Sparkle: how to play, as he sets off, then only when something new comes.
+    swipe: onDevice('Swipe left or right to go around things!', 'Drag left or right, or use the arrow keys!'),
+    jump: onDevice('Swipe up to jump!', 'Drag up to jump! Or press the up arrow!'),
+    roll: onDevice('Swipe down to roll under!', 'Drag down to roll! Or press the down arrow!'),
+    // Hou Hou counts each tower as it lights, in Chinese, then in English.
+    count: [
+      houhou('Ee! Tower one!'),
+      houhou('Are! Tower two!'),
+      houhou('San! Tower three!'),
+      houhou('Suh! Tower four!'),
+      houhou('Woo! Tower five!'),
+      houhou('Lyo! Tower six!'),
+      houhou('Chee! Tower seven!'),
+      houhou('Bah! Tower eight!'),
+      houhou('Jyo! The top tower!'),
     ],
-    pattern3b: 'One more! What comes next?',
-    hint: 'Try the glowing brick!',
-    fixed: [houhou('Yay! Thank you!'), houhou('Hee hee! The wall is getting strong!'), houhou('Hooray! The whole wall is fixed!')],
-    beacon: onDevice('Tap the tower to light the signal fire!', 'Click the tower to light the signal fire!'),
-    signal: 'Soldiers sent smoke signals tower to tower!',
-    signalEnd: 'The message zoomed along the wall!',
-    tap: [houhou('Hee hee!'), houhou('Tickles!')],
+    // Running into something: silly, never sorry.
+    bonk: [houhou('Boing! Hee hee!'), houhou('Whoa! Wobbly!'), houhou('Bonk! I\'m okay!')],
+    // Feng Feng catches up behind him after a bump and puffs at the flame.
+    puff: [fengfeng('Puff puff! Hee hee!'), fengfeng('Can I blow it out? Whoooo!')],
+    flame: houhou('Hold on, little flame!'),
+    // The dragon kite tangled on tower four.
+    kite: houhou('A dragon kite! Hold on tight!'),
+    kiteFact: 'Kites were invented in China, long, long ago!',
+    stairs: houhou('So many stairs! Up, up, up!'),
+    // The summit film: the whole wall lights up, tower to tower.
+    glow: houhou('Look! The whole wall is glowing!'),
+    sorry: fengfeng('I just wanted to play. Sorry!'),
+    friends: houhou('Play with us! Help us make them fly?'),
+    // The sky lanterns: she taps the sky and Feng Feng blows a bunch of her lanterns up.
+    sky: onDevice('Tap the sky to send the lanterns up!', 'Click the sky to send the lanterns up!'),
+    blow: [fengfeng('Whoooo!'), fengfeng('Up you go!'), fengfeng('Wheee!')],
+    fireworks: 'Fireworks were invented in China too!',
+    moon: houhou('Look at the big round moon!'),
+    // The party at the summit.
+    saw: baobao('Hou Hou! We saw it from far away!'),
+    mooncakes: doudou('Mooncakes for everyone! How chir!'),
+    phew: yeye('Phew! I\'m slower than a horse!'),
+    message: yeye('The message flew along the wall. Happy Moon Festival!'),
+    thanks: houhou('Shyeh shyeh for running with me!'),
+    // Tap-to-hear extras and pokes.
+    rice: yeye('Builders mixed sticky rice into the mortar!'),
+    beard: yeye('Hee hee! My beard tickles!'),
+    poke: [houhou('Hee hee!'), houhou('Tickles!')],
+    giggle: fengfeng('Hee hee! Whoosh!'),
   },
 
   // 🍲 Hotpot Night (activities/hotpot), in play order. Chongqing is spelled the way it sounds.
@@ -426,7 +479,7 @@ export const L = {
     hint: 'Follow the glowing lanterns!',
     thanks: {
       bamboo: baobao('Shyeh shyeh for the bamboo!'),
-      wall: houhou('Shyeh shyeh for fixing the wall!'),
+      wall: houhou('Shyeh shyeh for lighting the wall!'),
       hotpot: hong('Shyeh shyeh for the hotpot!'),
       ice: tiger('Shyeh shyeh for my ice castle!'),
       tea: popo('Shyeh shyeh for the birthday tea!'),

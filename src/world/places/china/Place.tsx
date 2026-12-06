@@ -1,9 +1,9 @@
 // China: "Bao Bao's Dragon Parade" (plan: planning/around-the-world/china.md (retired; in git history)). Built in stages: the map and the
-// Shanghai Dumpling House came first, then the Bamboo Forest and the Great Wall, then Hotpot Night,
+// Shanghai Dumpling House came first, then the Bamboo Forest and the Great Wall (rebuilt in 3D as a runner), then Hotpot Night,
 // the Ice Castle (it took the Bullet Train's place) and the Dragon Parade finale; the Tea Hill (Hangzhou, in the Magic Brush's old place) is being built. Every pin is open from the start; each stamp brings a friend to the parade.
 // The hub's map is drawn by hand (ChinaMap.tsx, from scripts/china-map.mjs), with a round picture pin for each place.
 import { motion } from 'motion/react'
-import { useEffect, useState, type ComponentType, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ComponentType, type ReactNode } from 'react'
 import { firstTime, HudGlyph, say, sounds } from '../../../sdk'
 import { FitBox } from '../../kit/Chrome'
 import { MapPin, PinPicture } from '../../kit/MapPin'
@@ -17,7 +17,6 @@ import { IceCastle } from './activities/ice/IceCastle'
 import { Hotpot } from './activities/hotpot/Hotpot'
 import { Parade } from './activities/parade/Parade'
 import { TeaHill } from './activities/tea/TeaHill'
-import { GreatWall } from './activities/wall/GreatWall'
 import { art } from './art'
 import { ChinaMap, MAP_RATIO } from './ChinaMap'
 import { L } from './lines'
@@ -27,9 +26,16 @@ import { INK } from './puppets/ink'
 
 export type { ActivityProps } from '../../kit/stampFlow'
 
+// The Great Wall is China's one 3D game: loaded on its own, so three.js only downloads when she opens it.
+const GreatWall = lazy(() => import('./activities/wall/GreatWall').then((m) => ({ default: m.GreatWall })))
+
 const ACTIVITIES: Record<string, ComponentType<ActivityProps>> = {
   bamboo: BambooForest,
-  wall: GreatWall,
+  wall: (p) => (
+    <Suspense fallback={<div style={{ position: 'absolute', inset: 0, background: '#F6D9B8' }} />}>
+      <GreatWall {...p} />
+    </Suspense>
+  ),
   hotpot: Hotpot,
   ice: IceCastle,
   dumplings: DumplingHouse,

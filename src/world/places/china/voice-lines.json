@@ -323,34 +323,199 @@
     "voice": "baobao"
   },
   {
-    "text": "Oops! I knocked bricks off the Great Wall!",
-    "voice": "houhou"
-  },
-  "The wall is so long! Slide it to see more!",
-  "Slide the wall, or tap the arrow!",
-  "Drag the wall, or click the arrow!",
-  "Hou Hou ran ahead! Follow him!",
-  "Red, gold, red, gold... what comes next?",
-  "Red, gold, gold, red, gold... what comes next?",
-  "Red, gold, jade, red... what comes next?",
-  "One more! What comes next?",
-  "Try the glowing brick!",
-  {
-    "text": "Yay! Thank you!",
+    "text": "Nee how! Tonight is the Moon Festival!",
     "voice": "houhou"
   },
   {
-    "text": "Hee hee! The wall is getting strong!",
+    "text": "Every tower gets a lantern. So pretty!",
     "voice": "houhou"
   },
   {
-    "text": "Hooray! The whole wall is fixed!",
+    "text": "Whoooosh! Hee hee hee!",
+    "voice": "fengfeng"
+  },
+  {
+    "text": "Oh no! The lanterns went out!",
     "voice": "houhou"
   },
-  "Tap the tower to light the signal fire!",
-  "Click the tower to light the signal fire!",
-  "Soldiers sent smoke signals tower to tower!",
-  "The message zoomed along the wall!",
+  {
+    "text": "Don't worry, little one. I still have one flame.",
+    "voice": "yeye"
+  },
+  {
+    "text": "Long ago, it was built to keep families safe.",
+    "voice": "yeye"
+  },
+  {
+    "text": "Up and down the mountains. It's so long!",
+    "voice": "yeye"
+  },
+  {
+    "text": "Walking it all takes over a year!",
+    "voice": "yeye"
+  },
+  {
+    "text": "Lookouts watched from every tower.",
+    "voice": "yeye"
+  },
+  {
+    "text": "Trouble? Whoosh! A fire!",
+    "voice": "yeye"
+  },
+  {
+    "text": "The next tower lit its fire too!",
+    "voice": "yeye"
+  },
+  {
+    "text": "Tower to tower, faster than a horse!",
+    "voice": "yeye"
+  },
+  {
+    "text": "Hou Hou, run with my flame. Light every tower!",
+    "voice": "yeye"
+  },
+  {
+    "text": "I'm super fast! Will you help me run?",
+    "voice": "houhou"
+  },
+  {
+    "text": "Jah yo! Go, go, go!",
+    "voice": "yeye"
+  },
+  "Swipe left or right to go around things!",
+  "Drag left or right, or use the arrow keys!",
+  "Swipe up to jump!",
+  "Drag up to jump! Or press the up arrow!",
+  "Swipe down to roll under!",
+  "Drag down to roll! Or press the down arrow!",
+  {
+    "text": "Ee! Tower one!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Are! Tower two!",
+    "voice": "houhou"
+  },
+  {
+    "text": "San! Tower three!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Suh! Tower four!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Woo! Tower five!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Lyo! Tower six!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Chee! Tower seven!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Bah! Tower eight!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Jyo! The top tower!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Boing! Hee hee!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Whoa! Wobbly!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Bonk! I'm okay!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Puff puff! Hee hee!",
+    "voice": "fengfeng"
+  },
+  {
+    "text": "Can I blow it out? Whoooo!",
+    "voice": "fengfeng"
+  },
+  {
+    "text": "Hold on, little flame!",
+    "voice": "houhou"
+  },
+  {
+    "text": "A dragon kite! Hold on tight!",
+    "voice": "houhou"
+  },
+  "Kites were invented in China, long, long ago!",
+  {
+    "text": "So many stairs! Up, up, up!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Look! The whole wall is glowing!",
+    "voice": "houhou"
+  },
+  {
+    "text": "I just wanted to play. Sorry!",
+    "voice": "fengfeng"
+  },
+  {
+    "text": "Play with us! Help us make them fly?",
+    "voice": "houhou"
+  },
+  "Tap the sky to send the lanterns up!",
+  "Click the sky to send the lanterns up!",
+  {
+    "text": "Whoooo!",
+    "voice": "fengfeng"
+  },
+  {
+    "text": "Up you go!",
+    "voice": "fengfeng"
+  },
+  {
+    "text": "Wheee!",
+    "voice": "fengfeng"
+  },
+  "Fireworks were invented in China too!",
+  {
+    "text": "Look at the big round moon!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Hou Hou! We saw it from far away!",
+    "voice": "baobao"
+  },
+  {
+    "text": "Mooncakes for everyone! How chir!",
+    "voice": "doudou"
+  },
+  {
+    "text": "Phew! I'm slower than a horse!",
+    "voice": "yeye"
+  },
+  {
+    "text": "The message flew along the wall. Happy Moon Festival!",
+    "voice": "yeye"
+  },
+  {
+    "text": "Shyeh shyeh for running with me!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Builders mixed sticky rice into the mortar!",
+    "voice": "yeye"
+  },
+  {
+    "text": "Hee hee! My beard tickles!",
+    "voice": "yeye"
+  },
   {
     "text": "Hee hee!",
     "voice": "houhou"
@@ -358,6 +523,10 @@
   {
     "text": "Tickles!",
     "voice": "houhou"
+  },
+  {
+    "text": "Hee hee! Whoosh!",
+    "voice": "fengfeng"
   },
   {
     "text": "Nee how! This is Chong-ching!",
@@ -811,7 +980,7 @@
     "voice": "baobao"
   },
   {
-    "text": "Shyeh shyeh for fixing the wall!",
+    "text": "Shyeh shyeh for lighting the wall!",
     "voice": "houhou"
   },
   {
