@@ -10,7 +10,7 @@ import { StoryBeat } from '../../../kit/StoryBeat'
 import { useLandscape } from '../../../../sdk'
 import { useSections } from '../../../kit/sections'
 import SECTIONS from './Pyramid.sections'
-import { art } from '../art'
+import { GizaScene } from '../GizaScene'
 import { L } from '../lines'
 import type { ActivityProps } from '../Place'
 import { Jamal } from '../puppets/Jamal'
@@ -142,7 +142,7 @@ export function Pyramid({ onDone, setProgress }: ActivityProps) {
     return true
   }
 
-  if (story) return <StoryBeat lines={[L.pyramid.story]} friend={<Jamal height="100%" />} bg={art.bgGizaDay} onDone={() => setStory(false)} />
+  if (story) return <StoryBeat lines={[L.pyramid.story]} friend={<Jamal height="100%" />} scene={<GizaScene />} onDone={() => setStory(false)} />
 
   const site = (
     <div style={{ position: 'relative', width: 'min(100%, calc(100cqh * 1.25))', aspectRatio: '1.25', containerType: 'size' }}>
@@ -236,8 +236,8 @@ export function Pyramid({ onDone, setProgress }: ActivityProps) {
   )
 
   return (
-    <Stage bg={art.bgGizaDay} prompt={prompt} style={{ backgroundPosition: 'center bottom' }}>
-      <DragArea style={{ position: 'absolute', inset: 0, containerType: 'size', display: 'flex', flexDirection: landscape ? 'row' : 'column-reverse', alignItems: landscape ? 'flex-end' : 'center', justifyContent: 'space-evenly', paddingBottom: '2%', gap: '2%' }}>
+    <Stage scene={<GizaScene site />} prompt={prompt}>
+      <DragArea style={{ position: 'absolute', inset: 0, pointerEvents: 'auto', containerType: 'size', display: 'flex', flexDirection: landscape ? 'row' : 'column-reverse', alignItems: landscape ? 'flex-end' : 'center', justifyContent: 'space-evenly', paddingBottom: '2%', gap: '2%' }}>
         {hauler}
         <div style={{ flex: 1, minWidth: 0, minHeight: 0, alignSelf: 'stretch', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', containerType: 'size' }}>{site}</div>
       </DragArea>
