@@ -24,10 +24,12 @@ import type { World3D } from '../../../../engine3d/View3D'
 import { Timers } from '../../../../../sdk/timers'
 import { LANES, TOWER_N, wallCourse, type Course } from './course'
 import { CAM, HELP, MOVES, RUN, SWIPE } from './feel'
+import { WallFx } from './fx'
 import { HouHou, type RunPose } from './houhou'
+import { Kite } from './kite'
 import { buildLand, type Land } from './land'
 import { Lanterns } from './lanterns'
-import { collide, Obstacles, type Live } from './obstacles'
+import { collide, lookOf, Obstacles, type Live } from './obstacles'
 import { generateStretch, type Teach } from './patterns'
 import { Runner, type Act } from './runner'
 import type { WallSection } from './sections'
@@ -64,6 +66,15 @@ const READY_S = 1.6
 const BONK_S = 0.9
 const SAFE_S = 1.2
 const STUMBLE_S = 0.45
+/** The dragon kite: snagged past this tower; he grabs its string this far past the tower's far door (m) and flies this
+ *  far (m), this high at most (m over the walkway). */
+const KITE_TOWER = 4
+const KITE_GRAB = 16
+const KITE_LEN = 64
+const KITE_H = 4.2
+/** The fireball leaps from his lantern this far (m) before a tower, and takes this long to reach the beacon. */
+const FIRE_AHEAD = 13
+const FIRE_S = 0.55
 
 const tmp = new Vector3()
 const tmp2 = new Vector3()
@@ -83,6 +94,15 @@ export class WallWorld implements World3D {
   private shadow
   private obstacles: Obstacles
   private lanterns: Lanterns
+  private fx: WallFx
+  private kite: Kite
+  /** Where the kite flight starts and ends along the wall (s), and how far through it he is (-1 not flying). */
+  private kiteS: [number, number]
+  private kiteK = -1
+  /** The camera's eased lift for the kite flight (0..1). */
+  private kiteCam = 0
+  /** Towers whose fireball is on its way. */
+  private fired = new Set<number>()
   private things: Live[] = []
   private runner: Runner
   private swipe = new SwipePad()
@@ -140,9 +160,18 @@ export class WallWorld implements World3D {
     this.scene.add(this.obstacles.root)
     this.lanterns = new Lanterns(this.bag)
     this.scene.add(this.lanterns.root)
+    this.fx = new WallFx(this.bag)
+    this.scene.add(this.fx.root)
+    this.kite = new Kite(this.bag)
+    this.scene.add(this.kite.root)
+    const kt = c.towers[KITE_TOWER]
+    this.kiteS = [kt.sOut + KITE_GRAB, kt.sOut + KITE_GRAB + KITE_LEN]
 
     const first = start.tower > 0 ? start.tower : (START_TOWER[start.section] ?? 0)
     this.lit = c.towers.map((t) => (t.i > 0 && t.i <= first ? 1 : 0))
+    for (let i = 1; i <= first; i++) this.fired.add(i)
+    // The kite waits for him (unless he's already past it).
+    if (first <= KITE_TOWER) this.kite.mode = 'wait'
     this.lit.forEach((k, i) => this.land.setTowerLight(i, k))
     this.lanterns.got = start.lanterns
     this.runner = new Runner(c.towers[first].sOut + 1.5)
@@ -176,10 +205,38 @@ export class WallWorld implements World3D {
       speed: this.speedAt(t.sIn),
       laneT: MOVES.laneT,
       teach: k === 4 ? 'jump' : k === 7 ? 'roll' : undefined,
+      skip: k === KITE_TOWER + 1 ? [this.kiteS[0] - 4, this.kiteS[1] + 10] : undefined,
     })
     for (const th of st.things) this.things.push({ ...th, ds: 0, popped: -1, wobble: 0 })
     this.lanterns.add(st.lanterns)
+    if (k === KITE_TOWER + 1) this.lanterns.add(this.kiteTrail())
     this.patterns.push(...st.patterns.map((p) => `${k}:${p}`))
+  }
+
+  /** How high he hangs from the kite at `s` (m over the walkway; 0 outside the flight). */
+  private kiteHeight(s: number) {
+    const k = (s - this.kiteS[0]) / (this.kiteS[1] - this.kiteS[0])
+    if (k <= 0 || k >= 1) return 0
+    const sm = (a: number, b: number, x: number) => {
+      const u = clamp((x - a) / (b - a), 0, 1)
+      return u * u * (3 - 2 * u)
+    }
+    return KITE_H * sm(0, 0.22, k) * (1 - sm(0.8, 1, k)) + Math.sin(k * Math.PI * 3) * 0.3 * sm(0.2, 0.3, k) * (1 - sm(0.7, 0.8, k))
+  }
+
+  /** The lanterns in the sky along the kite flight: a line weaving from lane to lane at his height. */
+  private kiteTrail() {
+    const out = []
+    let lane = 1
+    let next = this.kiteS[0] + 14
+    for (let s = this.kiteS[0] + 6; s < this.kiteS[1] - 4; s += 2) {
+      if (s > next) {
+        lane = lane === 1 ? (s % 4 < 2 ? 0 : 2) : 1
+        next = s + 12
+      }
+      out.push({ s, lat: LANES[lane], up: this.kiteHeight(s) + 0.45 })
+    }
+    return out
   }
 
   /** How fast he runs at `s`: from the starting speed to the top speed over the whole run, a little slower on steep
@@ -236,6 +293,8 @@ export class WallWorld implements World3D {
       }
 
     this.place(dt)
+    this.fx.update(dt)
+    this.updateKite(dt, t)
     const s0 = r.s - 12
     this.obstacles.sync(this.course, this.things, s0, r.s + 140, t)
     this.hou.flameAt(hand)
@@ -299,18 +358,49 @@ export class WallWorld implements World3D {
     const contact = collide(this.things, sPrev, r.s, r.lat, latPrev, r.y, r.top, HELP.hitbox + this.ease * 0.04)
     const landed = r.step(h, () => contact.support)
     if (landed) sounds.pop()
+    // The kite: he grabs the string, it lifts him, and lets him down at the end.
+    if (this.kite.mode === 'wait' && r.s >= this.kiteS[0]) {
+      this.kite.mode = 'fly'
+      this.kiteK = 0
+      r.air = false
+      r.roll = 0
+      this.section = 'kite'
+      this.events.section('kite', KITE_TOWER, this.lanterns.got)
+      this.events.moment('kite')
+      sounds.whoosh()
+    }
+    if (this.kiteK >= 0) {
+      this.kiteK = (r.s - this.kiteS[0]) / (this.kiteS[1] - this.kiteS[0])
+      if (this.kiteK >= 1) {
+        this.kiteK = -1
+        this.kite.free()
+        r.air = true
+        r.vy = 0
+      } else {
+        r.y = this.kiteHeight(r.s)
+        r.vy = 0
+        r.air = false
+      }
+    }
     if (contact.hit && r.invuln <= 0) this.bumped(contact.hit, contact.kind!)
     else if (contact.hit) contact.hit.wobble = 0.4
     // Lanterns.
     this.hou.flameAt(hand)
     const got = this.lanterns.collect(c, r.s, r.lat, r.y, HELP.magnet, this.time, hand)
     if (got) {
+      this.fx.twinkle(hand)
       sounds.note(Math.min(10, this.lanterns.got % 11))
       this.events.lanterns(this.lanterns.got)
     }
-    // A tower: it lights as he runs in.
+    // A tower: a fireball leaps from his lantern up to its beacon as he runs up to it, and it lights.
     const tw = c.towerAhead(sPrev)
-    if (tw.i > 0 && this.lit[tw.i] === 0 && r.s > tw.sIn - 1) this.light(tw.i)
+    if (tw.i > 0 && !this.fired.has(tw.i) && r.s > tw.sIn - FIRE_AHEAD) {
+      const i = tw.i
+      this.fired.add(i)
+      this.flame = 0.6
+      sounds.whoosh()
+      this.fx.fireball(this.hou.flameAt(tmp), this.land.beaconAt(i, tmp2), FIRE_S, () => this.light(i))
+    }
     if (r.s >= c.towers[TOWER_N].sIn + 2 && this.mode === 'run') {
       this.setMode('done')
       this.events.moment('summit')
@@ -321,10 +411,11 @@ export class WallWorld implements World3D {
   private light(i: number) {
     this.lit[i] = 0.01
     this.land.setTowerLight(i, 0.01)
-    sounds.whoosh()
+    this.fx.lit(this.land.beaconAt(i, tmp))
+    sounds.sparkle()
     this.events.lit(i)
     const leg = this.course.towers[i].leg
-    const next: WallSection = i >= TOWER_N ? 'summit' : i === 3 ? 'leg2' : i === 4 ? 'kite' : i === 6 ? 'leg3' : leg === 1 ? 'leg1' : leg === 2 ? 'leg2' : 'leg3'
+    const next: WallSection = i >= TOWER_N ? 'summit' : leg === 1 && i < 3 ? 'leg1' : i < 6 ? 'leg2' : 'leg3'
     if (next !== this.section) this.section = next
     this.events.section(this.section, i, this.lanterns.got)
   }
@@ -333,6 +424,8 @@ export class WallWorld implements World3D {
     const r = this.runner
     if (kind === 'bonk') {
       th.popped = 0
+      this.course.pos(th.s + th.ds, LANES[th.lane], 0.8, pt)
+      this.fx.pop(lookOf(th), tmp.set(pt[0], pt[1], pt[2]))
       r.bump('bonk', BONK_S, SAFE_S)
       this.bonkK = 0
       this.flame = 0.3
@@ -354,6 +447,8 @@ export class WallWorld implements World3D {
   }
 
   private act(a: Act) {
+    // Hanging from the kite: only left and right.
+    if (this.kiteK >= 0 && (a === 'up' || a === 'down')) return
     const did = this.runner.act(a)
     if (did === 'lane') sounds.whoosh()
     else if (did === 'jump') sounds.pop()
@@ -362,6 +457,31 @@ export class WallWorld implements World3D {
   }
 
   // ---------------------------------------------------------------- where everything is
+
+  /** The kite: waiting snagged above the wall past tower four, flying with him, or off free. */
+  private updateKite(dt: number, t: number) {
+    if (this.kite.mode === 'hide') return
+    const c = this.course
+    const r = this.runner
+    if (this.kite.mode === 'wait') {
+      // Above the middle of the wall where he'll grab it, wriggling; its string hangs down to his hand height.
+      c.pos(this.kiteS[0] + 2, 0, 5.2, pt)
+      tmp.set(pt[0], pt[1], pt[2])
+      c.pos(this.kiteS[0], LANES[r.lane] * 0.6, 1.5, pt)
+      tmp2.set(pt[0], pt[1], pt[2])
+      this.kite.update(dt, t, tmp, c.at(this.kiteS[0]).h, tmp2)
+      return
+    }
+    this.hou.flameAt(hand)
+    if (this.kite.mode === 'fly') {
+      // High and ahead of him, pulling: the body trails back over his head, out of the way of what's coming.
+      c.pos(r.s + 6.5, r.lat * 0.5, r.y + 4.6, pt)
+      tmp.set(pt[0], pt[1], pt[2])
+      c.pos(r.s, r.lat, r.y + 1.15, pt)
+      tmp2.set(pt[0], pt[1], pt[2])
+      this.kite.update(dt, t, tmp, c.at(r.s).h, tmp2)
+    } else this.kite.update(dt, t, tmp, c.at(r.s).h, tmp2)
+  }
 
   private place(dt: number) {
     const r = this.runner
@@ -378,7 +498,7 @@ export class WallWorld implements World3D {
     this.flame = Math.min(1, this.flame + dt * 0.8)
     const hop = r.hop
     const pose: RunPose = {
-      mode: this.mode === 'run' ? 'run' : 'stand',
+      mode: this.kiteK >= 0 ? 'kite' : this.mode === 'run' ? 'run' : 'stand',
       speed: r.v,
       air: r.air,
       vy: r.vy,
@@ -393,7 +513,9 @@ export class WallWorld implements World3D {
     this.hou.update(dt, pose)
     // The camera's follow, eased.
     this.camLat += (r.lat * CAM.latFollow - this.camLat) * damp(dt, 1 / Math.max(0.02, CAM.latLag))
-    this.camY += (r.y * CAM.yFollow - this.camY) * damp(dt, 1 / Math.max(0.02, CAM.yLag))
+    this.kiteCam += ((this.kiteK >= 0 ? 1 : 0) - this.kiteCam) * damp(dt, 1.5)
+    const yFollow = CAM.yFollow + (0.85 - CAM.yFollow) * this.kiteCam
+    this.camY += (r.y * yFollow - this.camY) * damp(dt, 1 / Math.max(0.02, CAM.yLag))
     const ahead = c.at(r.s + 4).h
     this.camYaw += wrapAngle(ahead - this.camYaw) * damp(dt, 1 / Math.max(0.02, CAM.yawLag))
   }
@@ -408,7 +530,9 @@ export class WallWorld implements World3D {
     const grade = c.at(r.s + 6).grade
     const center = tmp.set(pt[0], pt[1] + 0.9 + this.camY, pt[2])
     const half = this.tall ? tmp2.set(2.3, 1.1, 4.2) : tmp2.set(3.4, 1.2, 5)
-    const pitch = (17 + Math.atan(grade) * TO_DEG * 0.7) * (1 - tun) + 7 * tun
+    // (On the kite: wider and looking down more, so she sees the wall snaking over the mountains below.)
+    half.multiplyScalar(1 + this.kiteCam * 0.35)
+    const pitch = ((17 + Math.atan(grade) * TO_DEG * 0.7) * (1 - tun) + 7 * tun) * (1 - this.kiteCam) + 24 * this.kiteCam
     return { center: center.clone(), half: half.clone(), yaw: this.camYaw * TO_DEG, pitch, follow: true, maxDist: tun > 0.2 ? 4.5 + (1 - tun) * 6 : undefined }
   }
 
@@ -481,6 +605,8 @@ export class WallWorld implements World3D {
       towersLit: this.lit.filter((k, i) => i > 0 && k > 0).length,
       lanterns: { got: this.lanterns.got, missed: this.lanterns.missed },
       ease: this.ease,
+      kite: { mode: this.kite.mode, k: +this.kiteK.toFixed(2) },
+      fireballs: this.fx.flying,
       hits: { bonks: this.counts.bonks, stumbles: this.counts.stumbles },
       counts: { swipes: { l: this.swipe.counts.left, r: this.swipe.counts.right, u: this.swipe.counts.up, d: this.swipe.counts.down }, keys: this.counts.keys, taps: this.counts.taps, ...r.counts },
       seed: this.seed,
