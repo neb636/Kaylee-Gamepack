@@ -39,8 +39,13 @@ const SLOTS: { size: Size; x: number; bottom: number }[] = [
   { size: 'cap', x: 50, bottom: BASE + 51 },
 ]
 const ROW_END = [2, 4, 5, 6] // last slot of each row (the cap is its own "row")
-/** A stone on the sled: its height as a share of the hauler's height (Jamal's), so loads keep their sizes. */
-const SLED_STONE = 0.42
+/** How long the empty sled takes to slide off before Jamal brings the next stone. */
+const LEAVE_MS = 400
+/** The building site's width, measured on the play area: the pyramid keeps one size all game, and the stones on the sled
+ *  are drawn at exactly the size of their glowing spot (so "the small stone" matches the spot it goes in). */
+const SITE = { landscape: 'min(48cqw, 125cqh)', portrait: 'min(96cqw, 90cqh)' }
+/** How long Jamal can wait with a load before the right stone glows by itself. */
+const STUCK_MS = 8000
 // The twinkles around the finished pyramid: x and bottom in % of the site, and when each one starts.
 const TWINKLES = [
   { x: 24, bottom: 40, delay: 0.1 },
@@ -86,15 +91,30 @@ export function Pyramid({ onDone, setProgress }: ActivityProps) {
   // The building site's breeze, palms and far-off birds, until she leaves.
   useEffect(() => psfx.desert(), [])
 
-  // Jamal walks in pulling the sled every time he brings a new load.
+  // Jamal walks in pulling the sled every time he brings a new load (after the empty one has slid off to the left).
+  // If she hasn't found the right stone a while later, it glows and Jamal nods at it.
   useEffect(() => {
     if (story) return
+    const away = sled.id === seed ? 0 : LEAVE_MS
     setArriving(true)
-    void jamal.current?.play('walk')
     psfx.sled()
-    const t = timers.later(() => setArriving(false), 1100)
-    return () => clearTimeout(t)
+    const walk = timers.later(() => void jamal.current?.play('walk'), away)
+    const t = timers.later(() => setArriving(false), away + 1100)
+    const stuck = timers.later(() => {
+      if (!alive() || busy.current) return
+      setHelp(true)
+      void jamal.current?.play('nod')
+    }, away + 1100 + STUCK_MS)
+    return () => [walk, t, stuck].forEach(clearTimeout)
   }, [sled.id, story])
+
+  /** A tap on the glowing spot: the stone that goes there lights up on the sled. */
+  const showMe = () => {
+    if (arriving || busy.current) return
+    sounds.pop()
+    setHelp(true)
+    void jamal.current?.play('nod')
+  }
 
   // The first prompt of each row.
   const prompt = placed === 0 ? L.pyramid.drag : placed === 3 ? L.pyramid.small : placed === 5 ? L.pyramid.top : placed === 6 ? L.pyramid.cap : undefined
@@ -163,7 +183,7 @@ export function Pyramid({ onDone, setProgress }: ActivityProps) {
 
   const cap = SLOTS[SLOTS.length - 1]
   const site = (
-    <div style={{ position: 'relative', width: 'min(100%, calc(100cqh * 1.25))', aspectRatio: '1.25', containerType: 'size' }}>
+    <div style={{ position: 'relative', width: 'var(--s)', aspectRatio: '1.25', containerType: 'size', flexShrink: 0 }}>
       {/* The finished pyramid's light: slow golden rays behind the cap. */}
       {shine && (
         <motion.div
@@ -188,7 +208,14 @@ export function Pyramid({ onDone, setProgress }: ActivityProps) {
         if (i === placed)
           return (
             <DropZone key={i} id="slot" style={box}>
-              <motion.div animate={{ opacity: [0.6, 1, 0.6], scale: [0.98, 1.02, 0.98] }} transition={{ repeat: Infinity, duration: 1.2 }} style={{ width: '100%', height: '100%', willChange: 'transform, opacity' }}>
+              <motion.div
+                role="button"
+                aria-label="Glowing spot"
+                onPointerDown={showMe}
+                animate={{ opacity: [0.6, 1, 0.6], scale: [0.98, 1.02, 0.98] }}
+                transition={{ repeat: Infinity, duration: 1.2 }}
+                style={{ width: '100%', height: '100%', willChange: 'transform, opacity', pointerEvents: 'auto' }}
+              >
                 <PyramidStone cap={s.size === 'cap'} outline />
               </motion.div>
             </DropZone>
@@ -226,16 +253,23 @@ export function Pyramid({ onDone, setProgress }: ActivityProps) {
   )
 
   // Jamal pulling his sled with the stones he brought. She drags a stone (or taps it) to the glowing spot.
-  const h = landscape ? 'min(40cqh, 17cqw)' : 'min(24cqh, 34cqw)'
-  // Both sides are set (not an aspect ratio): WebKit would size the sled from each stone drawing's default 300 px width.
+  const h = landscape ? 'min(40cqh, 15cqw)' : 'min(24cqh, 30cqw)'
+  // The same size as its spot in the pyramid. Both sides are set (not an aspect ratio): WebKit would size the sled from
+  // each stone drawing's default 300 px width.
   const stoneBox = (size: Size): CSSProperties => {
     const s = SIZE[size]
-    const tall = (SLED_STONE * s.h) / SIZE.big.h
-    return { height: `calc(var(--h) * ${tall})`, width: `calc(var(--h) * ${tall * (s.w / s.h) * 1.25})`, position: 'relative', zIndex: 2, flexShrink: 0 }
+    return { width: `calc(var(--s) * ${s.w / 100})`, height: `calc(var(--s) * ${s.h / 125})`, position: 'relative', zIndex: 2, flexShrink: 0 }
   }
   const hauler = (
     <div style={{ ['--h' as string]: h, position: 'relative', display: 'flex', alignItems: 'flex-end', height: 'var(--h)', flexShrink: 0 }}>
-      <motion.div key={sled.id} initial={{ x: '-70vw' }} animate={{ x: 0 }} transition={{ duration: 1.1, ease: 'easeOut' }} style={{ display: 'flex', alignItems: 'flex-end', height: '100%' }}>
+      <AnimatePresence mode="wait">
+      <motion.div
+        key={sled.id}
+        initial={{ x: '-70vw' }}
+        animate={{ x: 0, transition: { duration: 1.1, ease: 'easeOut' } }}
+        exit={{ x: '-80vw', transition: { duration: LEAVE_MS / 1000, ease: 'easeIn' } }}
+        style={{ display: 'flex', alignItems: 'flex-end', height: '100%' }}
+      >
         {/* The sled: a wooden deck on a runner, with the stones on it. */}
         <div style={{ position: 'relative', minWidth: 'calc(var(--h) * 0.9)', padding: '0 calc(var(--h) * 0.08) 0 calc(var(--h) * 0.06)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 'calc(var(--h) * 0.06)', flexShrink: 0 }}>
           <Sled />
@@ -245,7 +279,7 @@ export function Pyramid({ onDone, setProgress }: ActivityProps) {
                 <div role="button" aria-label={`${size} stone`} className={help && size === want ? 'world-glow' : undefined} style={{ position: 'relative', width: '100%', height: '100%', borderRadius: 12 }}>
                   <PyramidStone cap={size === 'cap'} variant={placed} />
                   {/* A finger-sized pad around a small stone, so it can stay drawn small next to the big one. */}
-                  <div style={{ position: 'absolute', left: '50%', top: '50%', width: 'max(100%, calc(var(--target) * 0.9))', height: 'max(100%, calc(var(--target) * 0.8))', translate: '-50% -50%' }} />
+                  <div style={{ position: 'absolute', left: '50%', top: '50%', width: 'max(100%, var(--target))', height: 'max(100%, var(--target))', translate: '-50% -50%' }} />
                 </div>
               </Draggable>
             </motion.div>
@@ -265,15 +299,17 @@ export function Pyramid({ onDone, setProgress }: ActivityProps) {
           </div>
         </div>
       </motion.div>
+      </AnimatePresence>
     </div>
   )
 
   return (
     <Stage scene={<PyramidScene />} prompt={prompt}>
-      <DragArea style={{ position: 'absolute', inset: 0, containerType: 'size', display: 'flex', flexDirection: landscape ? 'row' : 'column-reverse', alignItems: landscape ? 'flex-end' : 'center', justifyContent: 'space-evenly', paddingBottom: '2%', gap: '2%' }}>
+      {/* Landscape: Jamal at the left, the pyramid held at the right (it never moves when the sled changes length). */}
+      <DragArea style={{ ['--s' as string]: landscape ? SITE.landscape : SITE.portrait, position: 'absolute', inset: 0, containerType: 'size', display: 'flex', flexDirection: landscape ? 'row' : 'column-reverse', alignItems: landscape ? 'flex-end' : 'center', justifyContent: landscape ? 'space-between' : 'space-evenly', paddingBottom: '2%', gap: '2%' }}>
         {hauler}
         {/* On a tall screen the pyramid stands in the middle of the space above Jamal, just below the horizon. */}
-        <div style={{ flex: 1, minWidth: 0, minHeight: 0, alignSelf: 'stretch', display: 'flex', alignItems: landscape ? 'flex-end' : 'center', justifyContent: 'center', containerType: 'size' }}>{site}</div>
+        <div style={{ flex: landscape ? '0 0 auto' : 1, minWidth: 0, minHeight: 0, alignSelf: 'stretch', display: 'flex', alignItems: landscape ? 'flex-end' : 'center', justifyContent: 'center' }}>{site}</div>
       </DragArea>
     </Stage>
   )

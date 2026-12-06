@@ -94,11 +94,11 @@ function Tent({ still }: { still: boolean }) {
     still ? {} : { role: 'button', 'aria-label': label, onPointerDown: (e: React.PointerEvent) => (e.stopPropagation(), fn()), style: { cursor: 'pointer', pointerEvents: 'auto' as const } }
   const awning = tappable('Tent', () => {
     psfx.flap()
-    void flap.start({ scaleY: [1, 0.86, 1.06, 0.97, 1], rotate: [0, -2, 1.5, 0], transition: { duration: 0.7 } })
+    void flap.start({ scaleY: [1, 0.74, 1.12, 0.93, 1.03, 1], rotate: [0, -3.5, 2.5, -1, 0], transition: { duration: 0.8 } })
   })
   const jarTap = tappable('Water jars', () => {
     psfx.jar()
-    void jars.start({ rotate: [0, -8, 7, -4, 2, 0], transition: { duration: 0.7 } })
+    void jars.start({ rotate: [0, -14, 12, -7, 3, 0], y: [0, -10, 0, -3, 0, 0], transition: { duration: 0.8 } })
   })
   // The whole tent flaps its awning on a tap; the jars in front are their own, bigger target.
   return (
@@ -206,9 +206,9 @@ export function PyramidScene({ still = false }: { still?: boolean }) {
         <path d="M92 6 C120 10 140 10 160 7 C140 13 112 14 92 6Z" fill="#EAC98C" />
         <path d="M0 22 C40 15 80 18 120 21 C160 24 200 16 240 20 L240 40 L0 40Z" fill="#F3D49C" />
       </svg>
-      {/* The camp at the left edge, its palms, and one more palm at the right edge. */}
+      {/* The camp at the left edge, its palms, and one more palm at the right edge (whole palms on a tall screen, not slivers). */}
       {!still && (
-        <div style={{ position: 'absolute', left: '2.5cqw', bottom: `calc(${HORIZON} - 4cqh)` }}>
+        <div style={{ position: 'absolute', left: portrait ? '9cqw' : '2.5cqw', bottom: `calc(${HORIZON} - 4cqh)` }}>
           <Palm height={25} onTap={() => nsfx.rustle()} />
         </div>
       )}
@@ -225,7 +225,7 @@ export function PyramidScene({ still = false }: { still?: boolean }) {
               <Palm height={17} onTap={() => nsfx.rustle()} />
             </div>
           )}
-          <div style={{ position: 'absolute', right: '2cqw', bottom: `calc(${HORIZON} - 5cqh)` }}>
+          <div style={{ position: 'absolute', right: portrait ? '9cqw' : '2cqw', bottom: `calc(${HORIZON} - 5cqh)` }}>
             <Palm height={23} onTap={() => nsfx.rustle()} />
           </div>
         </>
