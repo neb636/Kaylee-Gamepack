@@ -155,7 +155,7 @@ export function Croc({ onDone, setProgress }: ActivityProps) {
     if (alive()) onDone()
   }
 
-  if (phase === 'story') return <StoryBeat lines={L.croc.story} friend={<Chompy height="100%" />} bg={art.bgBillabong} onDone={() => setPhase('hatch')} />
+  if (phase === 'story') return <StoryBeat lines={L.croc.story} friend={<Chompy height="100%" />} scene={<BillabongBackdrop />} onDone={() => setPhase('hatch')} />
 
   const prompt = phase === 'hatch' ? L.croc.hatch : phase === 'ride' ? L.croc.ride : phase === 'snap' ? L.croc.snap : undefined
   const inWater = phase === 'swim' || phase === 'snap'
@@ -290,6 +290,12 @@ const RINGS = [
   { x: 88, y: 44, d: 1.8 },
   { x: 60, y: 38, d: 3.1 },
 ]
+
+/** The billabong picture as a StoryBeat scene, so Sparkle and Chompy stand at the bottom on the sand (a centered `bg`
+ *  put them on the water on a tall phone). */
+function BillabongBackdrop() {
+  return <img src={art.bgBillabong} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 75%' }} />
+}
 
 /** Ambient billabong life: swaying reeds, rings on the water, a dragonfly. Never takes taps. */
 function RiverLife() {
