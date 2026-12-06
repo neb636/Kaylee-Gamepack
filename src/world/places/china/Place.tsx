@@ -47,8 +47,7 @@ const PIN_IMG: Record<string, string> = { bamboo: art.pinBamboo, wall: art.pinWa
 
 export default function Place(props: PlaceProps) {
   const { meta, activity, stamps, setProgress, onWin } = props
-  // (On its own layer: the Great Wall's stamp and video sit over its 3D canvas.)
-  const stamp = useStampFlow(props, { layer: true })
+  const stamp = useStampFlow(props)
 
   if (activity === 'party') {
     const ready = meta.activities.every((a) => stamps.includes(a.id))
