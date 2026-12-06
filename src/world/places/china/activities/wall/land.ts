@@ -3,12 +3,16 @@
 //
 // GREYBOX: a plain walkway, parapets and tower boxes on a green floor, so the runner has somewhere to run while the
 // real look is built. The `Land` interface is what the world (world.ts) uses; keep it.
-import { BufferAttribute, BufferGeometry, Color, Fog, Group, Mesh, PlaneGeometry, type Camera, type Scene } from 'three'
+import { BufferAttribute, BufferGeometry, Color, Fog, Group, Mesh, PlaneGeometry, Vector3, type Camera, type Scene } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { buildSky } from '../../../../engine3d/far'
 import { merge, P, solid } from '../../../../engine3d/geo'
-import { toon } from '../../../../engine3d/toon'
+import { toon, type makeLights } from '../../../../engine3d/toon'
 import { HALF, TOWER_DEPTH, type Course } from './course'
+
+/** The world's lights (toon.ts makeLights). `follow` resets their intensities each frame, then `Land.update` runs, so the
+ *  land may tint and dim them for the evening. */
+export type Lights = ReturnType<typeof makeLights>
 
 export interface Land {
   root: Group
@@ -16,8 +20,14 @@ export interface Land {
   groundAt(x: number, z: number): number
   /** How lit tower `i` is (0 dark .. 1 fully lit; the world eases it over about a second). */
   setTowerLight(i: number, k: number): void
-  /** Each frame: the time (s), the camera (the sky stays round it) and how far into the evening it is (0 golden hour,
-   *  0.5 dusk, 1 blue hour). Sets the scene's fog and background. */
+  /** Where tower `i`'s beacon lantern hangs (the fireball from his lantern flies there). */
+  beaconAt(i: number, out: Vector3): Vector3
+  /** The summit film's wave: 0 nothing extra .. 1 every tower and every window on the far walls lit, travelling from the
+   *  summit back down the wall and out along the far ridges (like the message in Ye Ye's story). */
+  lightAll(k: number): void
+  /** Each frame, after the lights follow the camera: the time (s), the camera (the sky stays round it) and how far
+   *  into the evening it is (0 golden hour, 0.5 dusk, 1 blue hour with the full moon up). Sets the fog, the background
+   *  and the lights' colors. */
   update(dt: number, t: number, camera: Camera, dusk: number): void
   /** For QA: how many of each thing was built. */
   counts(): Record<string, number>
@@ -26,7 +36,7 @@ export interface Land {
 const STONE = '#D9CDB8'
 const BRICK = '#C9B89C'
 
-export function buildLand(course: Course, scene: Scene, bag: Bag): Land {
+export function buildLand(course: Course, scene: Scene, bag: Bag, _lights: Lights): Land {
   const root = new Group()
   const fog = new Fog('#F6D9B8', 60, 700)
   scene.fog = fog
@@ -89,6 +99,12 @@ export function buildLand(course: Course, scene: Scene, bag: Bag): Land {
     setTowerLight(i, k) {
       lit[i] = k
     },
+    beaconAt(i, out) {
+      const t = course.towers[i]
+      const m = course.at((t.sIn + t.sOut) / 2)
+      return out.set(m.x, t.y + 7.6, m.z)
+    },
+    lightAll() {},
     update(_dt, _t, camera, dusk) {
       sky.mesh.position.copy(camera.position)
       horizon.copy(gold).lerp(dusky, dusk)
