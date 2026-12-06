@@ -1,12 +1,13 @@
-// Giza on a building day, drawn by hand in the Nile's look (no generated pictures): the river level's sky, sun, clouds
-// and palms; two finished pyramids far off (hers is the third); the green Nile valley on the horizon; the builders'
-// striped tent with its water jars; and the sand the stones are hauled over. One camera: straight-on, eye level, all of
-// it standing on the ground line. Scenery has flat tones and no outlines (the stones and the sled she plays with have
-// the ink line). The sun, clouds, palms, tent and jars react to a tap.
+// Giza on a building day, drawn by hand in the Nile's look (no generated pictures): the river level's sky, clouds and
+// palms, but no sun (the finished pyramid's golden rays are the one sun here); two finished pyramids far off (hers is
+// the third); the green Nile valley on the horizon; the builders' striped tent with its water jars; and the sand the
+// stones are hauled over. One camera: straight-on, eye level, all of it standing on the ground line. Scenery has flat
+// tones and no outlines (the stones and the sled she plays with have the ink line). The clouds, palms, tent and jars
+// react to a tap.
 import { motion, useAnimationControls } from 'motion/react'
 import type { CSSProperties } from 'react'
 import { useLandscape } from '../../../../../sdk'
-import { Cloud, Palm, Sun } from '../nile/Scenery'
+import { Cloud, Palm } from '../nile/Scenery'
 import { nsfx } from '../nile/sfx'
 import { psfx } from './sfx'
 
@@ -175,12 +176,6 @@ export function PyramidScene({ still = false }: { still?: boolean }) {
   return (
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', containerType: 'size', background: SAND, ['--u' as string]: '1cqmin', pointerEvents: still ? 'none' : undefined }}>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: HORIZON, background: 'linear-gradient(#8FCDF7 0%, #BDE3FB 52%, #FFE9DC 90%, #FFEFD9 100%)' }} />
-      {!still && (
-        <div style={{ position: 'absolute', right: `calc(4cqw + ${U(20)})`, top: 'calc(var(--top-clear, 96px) + 7cqh)' }}>
-          <Sun onTap={() => nsfx.twinkle()} />
-        </div>
-      )}
-      {still && <StillSun />}
       {CLOUDS.map((c, i) => (
         <motion.div key={i} animate={{ x: [`${-c.drift}cqw`, `${c.drift}cqw`] }} transition={{ duration: c.secs, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }} style={{ position: 'absolute', left: c.left, top: c.top, willChange: 'transform', pointerEvents: still ? 'none' : undefined }}>
           {still ? <StillCloud size={c.size} /> : <Cloud size={c.size} onTap={() => nsfx.puff()} />}
@@ -254,22 +249,7 @@ export function PyramidScene({ still = false }: { still?: boolean }) {
   )
 }
 
-/** The sun and a cloud for the story picture: the same drawings, not buttons (the story is one big skip button). */
-function StillSun() {
-  return (
-    <svg viewBox="0 0 100 100" style={{ position: 'absolute', right: `calc(4cqw + ${U(20)})`, top: 'calc(var(--top-clear, 96px) + 7cqh)', width: U(20), height: U(20), overflow: 'visible' }}>
-      {Array.from({ length: 10 }, (_, i) => (
-        <path key={i} d="M50 13 L46.5 22 L53.5 22Z" fill="#FFD766" transform={`rotate(${i * 36} 50 50)`} />
-      ))}
-      <circle cx="50" cy="50" r="24" fill="#FFE189" />
-      <path d="M33 44 A24 24 0 0 1 58 27.4" stroke="#FFF6CC" strokeWidth="4" strokeLinecap="round" fill="none" />
-      <path d="M39 49 q4 -4.5 8 0 M54 49 q4 -4.5 8 0 M44 57 q6.5 6 13 0" stroke="#B5762F" strokeWidth="2.6" strokeLinecap="round" fill="none" />
-      <ellipse cx="36.5" cy="56" rx="4" ry="2.6" fill="#FF9DB0" opacity="0.75" />
-      <ellipse cx="64.5" cy="56" rx="4" ry="2.6" fill="#FF9DB0" opacity="0.75" />
-    </svg>
-  )
-}
-
+/** A cloud for the story picture: the same drawing, not a button (the story is one big skip button). */
 function StillCloud({ size }: { size: number }) {
   return (
     <svg viewBox="0 0 120 60" style={{ display: 'block', width: U(size), height: U(size * 0.5), overflow: 'visible' }}>

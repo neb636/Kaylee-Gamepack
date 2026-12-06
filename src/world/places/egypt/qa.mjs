@@ -284,7 +284,7 @@ export const motion = [
     act: (page) => dragStone(page, 'cap stone'),
   },
   {
-    // The building site answers a tap: the tent flaps, the jars wobble, the sun spins, a palm drops a date.
+    // The building site answers a tap: the tent flaps, the jars wobble, a cloud puffs, a palm drops a date.
     name: 'pyramid-scenery',
     seconds: 4.5,
     setup: async (page, base) => {
@@ -292,7 +292,7 @@ export const motion = [
       await page.waitForTimeout(1500)
     },
     act: async (page) => {
-      for (const name of ['Tent', 'Water jars', 'Sun', 'Palm tree']) {
+      for (const name of ['Tent', 'Water jars', 'Cloud', 'Palm tree']) {
         const b = await page.getByRole('button', { name, exact: true }).last().boundingBox()
         if (!b) throw new Error(`no ${name}`)
         await page.mouse.click(b.x + b.width / 2, b.y + b.height * (name === 'Palm tree' ? 0.2 : 0.5))
