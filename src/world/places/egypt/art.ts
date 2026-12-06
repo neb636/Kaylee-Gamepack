@@ -1,5 +1,4 @@
 import bat from './assets/bat.webp'
-import bgGizaDay from './assets/bg-giza-day.webp'
 import bgGizaNight from './assets/bg-giza-night.webp'
 import bgMarket from './assets/bg-market.webp'
 import bgScribe from './assets/bg-scribe.webp'
@@ -31,7 +30,6 @@ import tutu from './assets/tutu.webp'
 
 export const art = {
   bat,
-  bgGizaDay,
   bgGizaNight,
   bgMarket,
   bgScribe,

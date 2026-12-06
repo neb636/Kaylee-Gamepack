@@ -23,6 +23,7 @@ import pinScribe from '../../shelf/icons/egypt/scribe.svg'
 import pinSphinx from '../../shelf/icons/egypt/sphinx.svg'
 import { art } from './art'
 import { EgyptMap, MAP_RATIO } from './EgyptMap'
+import { GizaScene } from './GizaScene'
 import { L } from './lines'
 import { Hippo } from './puppets/Hippo'
 import { Jamal } from './puppets/Jamal'
@@ -114,7 +115,7 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
         <StoryBeat
           lines={L.intro}
           friend={<Miu height="100%" />}
-          bg={art.bgGizaDay}
+          scene={<GizaScene />}
           onDone={() => {
             introSeen = true
             setIntro(false)
