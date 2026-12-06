@@ -1,0 +1,9 @@
+{
+  "title": "Starry Night: a quick drag no longer skips the big star's line",
+  "checkIn": "fix",
+  "kaylee": "When she flicks the big star onto the flag fast, Sparkle now finishes \"The big star has seven points!\" before asking which flag is Australia's.",
+  "questions": [],
+  "tableReads": [],
+  "reels": [],
+  "links": [{ "label": "Try the quick drag", "hash": "#/world/australia/stars/flag" }]
+}
