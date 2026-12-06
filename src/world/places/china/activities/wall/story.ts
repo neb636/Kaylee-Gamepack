@@ -106,6 +106,11 @@ export class WallStory {
   /** Dou Dou's plate of mooncakes. */
   readonly plate: Group
   private stopMusic: (() => void) | null = null
+  /** Stops a film's music (the world calls this when it goes, even mid-film). */
+  dispose() {
+    this.stopMusic?.()
+    this.stopMusic = null
+  }
   private sfx: StorySfx
 
   constructor(

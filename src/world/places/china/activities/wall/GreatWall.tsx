@@ -33,10 +33,12 @@ const GAP_S = 5
 export function GreatWall({ onDone, setProgress }: ActivityProps) {
   const { start, param, enter } = useSections(WALL_SECTIONS)
   const [run, setRun] = useState<WallStart & { n: number }>(() => ({
-    section: (start ?? 'leg1') as WallSection,
+    // (A visit from the map starts with the way-in film; a section link can jump straight into the run.)
+    section: (start ?? 'story') as WallSection,
     tower: Math.max(0, Math.min(8, Math.floor(+param('tower')) || 0)),
     lanterns: Math.max(0, Math.floor(+param('lanterns')) || 0),
-    seed: Math.max(0, Math.floor(+param('seed')) || 0),
+    // (Picked here when the link has none, so the first section link can carry it.)
+    seed: Math.max(0, Math.floor(+param('seed')) || 0) || Math.floor(Math.random() * 1e6) + 1,
     ease: Math.max(0, Math.min(2, Math.floor(+param('ease')) || 0)),
     n: 0,
   }))
@@ -52,7 +54,7 @@ export function GreatWall({ onDone, setProgress }: ActivityProps) {
   const now = useRef({ tower: run.tower, lanterns: run.lanterns })
 
   useEffect(() => {
-    enter(run.section, run.section === 'leg1' || run.section === 'story' ? {} : { tower: String(run.tower), lanterns: String(run.lanterns) })
+    enter(run.section, run.section === 'story' ? {} : { tower: String(run.tower), lanterns: String(run.lanterns), seed: String(run.seed), ease: String(run.ease) })
     setProgress(run.tower, 9)
   }, [run])
 
@@ -68,7 +70,8 @@ export function GreatWall({ onDone, setProgress }: ActivityProps) {
     section: (s, tower, lanterns) => {
       now.current = { tower, lanterns }
       setSection(s)
-      enter(s, { tower: String(tower), lanterns: String(lanterns) })
+      const w = worldRef.current
+      enter(s, { tower: String(tower), lanterns: String(lanterns), seed: String(w?.seed ?? run.seed), ease: String(w?.easing ?? 0) })
     },
     lit: (i) => {
       setProgress(i, 9)

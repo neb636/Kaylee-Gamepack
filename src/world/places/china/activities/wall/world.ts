@@ -154,8 +154,13 @@ export class WallWorld implements World3D {
   private modeT = 0
   mode: WallMode = 'ready'
   private section: WallSection
-  private seed: number
+  /** The run's obstacles come from this (a section link carries it, so the same link gives the same run). */
+  readonly seed: number
   private ease: number
+  /** How much the wall has eased off after bumps (0..2; a section link carries it). */
+  get easing() {
+    return this.ease
+  }
   private hitsAt: number[] = []
   private lastHitT = -99
   /** Which towers are lit, and how far through lighting (0..1). */
@@ -482,6 +487,8 @@ export class WallWorld implements World3D {
     this.lanterns.sync(this.course, s0, r.s + 140, t, dt, hand)
     const p = this.course.at(r.s)
     this.lights.follow(p.x, p.y, p.z)
+    // (A film or the summit sets the evening; the run's own progress sets it otherwise.)
+    if (this.mode === 'run' || this.mode === 'ready') this.filmDusk = null
     this.land.update(dt, t, this.rig.camera, this.filmDusk ?? clamp(r.s / this.course.length, 0, 1) * 0.8)
     this.rig.setShot(this.shot())
     if (this.mode === 'sky') {
@@ -543,6 +550,7 @@ export class WallWorld implements World3D {
     const sPrev = r.s
     const latPrev = r.lat
     r.s += r.v * h
+    r.across(h)
     // The ox plods on once he's close.
     for (const th of this.things) {
       if (th.kind === 'M' && th.s + th.ds - r.s < 30 && th.popped < 0) {
@@ -892,6 +900,7 @@ export class WallWorld implements World3D {
   dispose() {
     this.stopBed()
     this.stopMusic?.()
+    this.story.dispose()
     this.unwatch()
     this.offKeys()
     this.scene.clear()
