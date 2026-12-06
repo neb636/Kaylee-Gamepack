@@ -707,7 +707,8 @@ function SpiceStall({ b, onTap }: { b: Box; onTap: () => void }) {
           setPuffs((p) => [...p.slice(-4), { id, cone }])
           onTap()
         }}
-        style={{ position: 'absolute', left: `${left}%`, width: `${right - left}%`, top: `${toY(-190)}%`, height: `${toY(0) - toY(-190)}%`, minHeight: 64, zIndex: 1 }}
+        // Centred on the stall and at least the device's target size both ways (--target), however small the street is drawn.
+        style={{ position: 'absolute', left: `${(left + right) / 2}%`, width: `${right - left}%`, top: `${toY(-95)}%`, height: `${toY(0) - toY(-190)}%`, minWidth: 'var(--target)', minHeight: 'var(--target)', translate: '-50% -50%', zIndex: 1 }}
       />
       <AnimatePresence>
         {puffs.map(({ id, cone }) => {
