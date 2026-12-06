@@ -10,7 +10,8 @@
   Countries with their own palette and line: `src/world/places/<id>/STYLE.md` (China, Italy).
 - **References:** Peru (all of it), Italy's levels, Australia, and China's hub map and Bamboo Forest are drawn by hand. Read
   their code before drawing a new level, e.g. `peru/activities/penguins/Coast.tsx` and `Critters.tsx`,
-  `italy/activities/pizzeria/scenes/`, `china/activities/bamboo/Scene.tsx`.
+  `italy/activities/pizzeria/scenes/`, `china/activities/bamboo/Scene.tsx`, and for a shop counter with a street
+  behind it `egypt/activities/market/` (the scene and the play share `layout.ts`).
 - **Draw from the game's own numbers.** A scene drawn from the same layout the game uses (`reef/layout.ts`,
   `trevi/geo.ts`) keeps the anemone under the clownfish and the water where the game thinks it is.
 - **Big drawings that a script writes** (Peru's, Australia's, China's, Egypt's and Italy's maps, Venice's 34 pictures):

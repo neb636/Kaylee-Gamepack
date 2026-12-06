@@ -39,7 +39,7 @@ pieces fit together is `docs/building.md` (2D) and `docs/3d.md` (3D). Shared cod
 | 🦁 Wake the Sphinx (`sphinx`) | live | [activities/Sphinx.tsx](../src/world/places/egypt/activities/Sphinx.tsx) | [activities/Sphinx.sections.ts](../src/world/places/egypt/activities/Sphinx.sections.ts) (6) | country qa.mjs |
 | ⛵ Sail the Nile (`nile`) | live | [activities/nile/](../src/world/places/egypt/activities/nile) | [activities/nile/sections.ts](../src/world/places/egypt/activities/nile/sections.ts) (6) | country qa.mjs |
 | 📜 Write Like a Pharaoh (`scribe`) | live | [activities/Scribe.tsx](../src/world/places/egypt/activities/Scribe.tsx) | [activities/Scribe.sections.ts](../src/world/places/egypt/activities/Scribe.sections.ts) (8) | country qa.mjs |
-| 🍲 Miu's Market (`market`) | live | [activities/Market.tsx](../src/world/places/egypt/activities/Market.tsx) | [activities/Market.sections.ts](../src/world/places/egypt/activities/Market.sections.ts) (4) | country qa.mjs |
+| 🍲 Miu's Market (`market`) | live | [activities/market/](../src/world/places/egypt/activities/market) | [activities/market/sections.ts](../src/world/places/egypt/activities/market/sections.ts) (4) | country qa.mjs |
 | 🎉 Finale (`party`) | finale | [activities/LightShow.tsx](../src/world/places/egypt/activities/LightShow.tsx) | [activities/LightShow.sections.ts](../src/world/places/egypt/activities/LightShow.sections.ts) (9) | country qa.mjs |
 
 ## 🐼 China (`china`)

@@ -33,10 +33,35 @@ export const screens = [
     hash: '#/world/egypt/market/koshari',
     act: async (p) => {
       await p.waitForTimeout(3500)
-      for (const f of ['rice', 'lentils']) {
+      for (const f of ['rice', 'lentils', 'pasta']) {
         await p.getByRole('button', { name: f, exact: true }).click({ force: true, timeout: 1500 }).catch(() => {})
-        await p.waitForTimeout(500)
+        await p.waitForTimeout(600)
       }
+    },
+  },
+  {
+    // Two pinches of crispy onions heaped on the koshari, the count above the bowl.
+    name: 'market-onions',
+    hash: '#/world/egypt/market/onions',
+    act: async (p) => {
+      await p.waitForTimeout(3500)
+      for (let i = 0; i < 2; i++) {
+        await p.getByRole('button', { name: 'onions', exact: true }).click({ force: true, timeout: 1500 }).catch(() => {})
+        await p.waitForTimeout(1800)
+      }
+    },
+  },
+  {
+    // Mid-pour: the teapot lifted and tipped, the tea running from its spout into the glass.
+    name: 'market-tea',
+    hash: '#/world/egypt/market/tea',
+    act: async (p) => {
+      await p.waitForTimeout(3500)
+      const pot = await p.getByRole('button', { name: 'Pour the tea' }).boundingBox()
+      if (!pot) return
+      await p.mouse.move(pot.x + pot.width / 2, pot.y + pot.height / 2)
+      await p.mouse.down()
+      await p.waitForTimeout(1300)
     },
   },
   { name: 'egypt-hub-stamps', hash: '#/world/egypt', stampAll: 'egypt' },
@@ -124,6 +149,24 @@ export const motion = [
       await page.mouse.move(b.x, b.y)
       await page.waitForTimeout(1000)
       await page.mouse.up()
+    },
+  },
+  {
+    name: 'market-pour',
+    seconds: 4,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/market/tea`)
+      await page.waitForTimeout(3500)
+    },
+    act: async (page) => {
+      // Press and hold the teapot: it lifts and tips, the tea runs into the glass, and she lets go at the gold line.
+      const pot = await page.getByRole('button', { name: 'Pour the tea' }).boundingBox()
+      if (!pot) throw new Error('no teapot found')
+      await page.mouse.move(pot.x + pot.width / 2, pot.y + pot.height / 2)
+      await page.mouse.down()
+      await page.waitForTimeout(2000)
+      await page.mouse.up()
+      await page.waitForTimeout(800)
     },
   },
   {
