@@ -251,6 +251,58 @@ export const motion = [
     },
   },
   {
+    // Miu's story in the tomb hall, held on screen (an automated browser speaks a line in 30 ms, so this one doesn't
+    // say it is automated, and taps "Let's play" first so the voices may play).
+    name: 'passage-story',
+    seconds: 4,
+    setup: async (page, base) => {
+      await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }))
+      await openApp(page, base)
+      await page.goto(`${base}#/world/egypt/passage/story`)
+      await page.waitForTimeout(600)
+    },
+    act: async () => {},
+  },
+  {
+    // A finger held on the scarab: Miu trots round the corner to it, the door's lock fills and its doors swing open.
+    name: 'passage-door',
+    seconds: 5,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/passage/maze-1`)
+      await page.waitForTimeout(1100)
+    },
+    act: (page) => mazeHold(page, [80, 44], 3500),
+  },
+  {
+    // The second maze: down the fork to the far scarab and on to the dead end, where the sleepy bat swings and peeks.
+    name: 'passage-bat',
+    seconds: 5,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/passage/maze-2`)
+      await page.waitForTimeout(1100)
+    },
+    act: (page) => mazeHold(page, [144, 80], 4000),
+  },
+  {
+    // The treasure room: a jar wobbles, gold coins hop, the painted boat rocks; then tap the golden box, its lid flips
+    // open and Tutu stands up, yawns and waves.
+    name: 'passage-treasure',
+    seconds: 9,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/passage/treasure`)
+      await page.waitForTimeout(1500)
+    },
+    act: async (page) => {
+      for (const name of ['Jar', 'Gold', 'The Nile painting']) {
+        const b = await page.getByRole('button', { name, exact: true }).first().boundingBox()
+        if (b) await page.mouse.click(b.x + b.width / 2, b.y + b.height * 0.2)
+        await page.waitForTimeout(900)
+      }
+      await page.getByRole('button', { name: 'Golden box' }).click({ force: true })
+      await page.waitForTimeout(4000)
+    },
+  },
+  {
     name: 'sphinx-rub',
     seconds: 2.5,
     setup: async (page, base) => {
@@ -271,3 +323,15 @@ export const motion = [
     },
   },
 ]
+
+/** Hold a finger on a spot in a passage maze (maze units, 160 x 100; the maze is turned in portrait) for `ms`. */
+async function mazeHold(page, [x, y], ms) {
+  const box = await page.locator('svg[viewBox="0 0 160 100"], svg[viewBox="0 0 100 160"]').first().boundingBox()
+  if (!box) throw new Error('no maze found')
+  const land = box.width > box.height
+  const p = land ? { x: box.x + (x / 160) * box.width, y: box.y + (y / 100) * box.height } : { x: box.x + (y / 100) * box.width, y: box.y + (x / 160) * box.height }
+  await page.mouse.move(p.x, p.y)
+  await page.mouse.down()
+  await page.waitForTimeout(ms)
+  await page.mouse.up()
+}
