@@ -170,7 +170,7 @@ export function Scribe({ onDone, setProgress }: ActivityProps) {
   const stamps =
     done < NAME_GLYPHS.length &&
     choices.map((g) => (
-      <motion.div key={`${done}-${g}`} initial={{ scale: 0 }} animate={wiggle === g ? WIGGLE : { scale: 1 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'relative' }}>
+      <motion.div key={`${done}-${g}`} initial={{ scale: 0 }} animate={wiggle === g ? { ...WIGGLE, scale: 1 } : { scale: 1, x: 0, rotate: 0 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'relative' }}>
         <button
           aria-label={`${g} stamp`}
           data-glyph={g}
@@ -214,7 +214,7 @@ export function Scribe({ onDone, setProgress }: ActivityProps) {
   )
 
   return (
-    <Stage scene={<ScribeRoom />} prompt={done < NAME_GLYPHS.length ? PROMPTS[done] : undefined} style={{ padding: 'var(--top-clear) 16px 0' }}>
+    <Stage scene={<ScribeRoom />} prompt={PROMPTS[Math.min(done, NAME_GLYPHS.length - 1)]} promptHidden={done >= NAME_GLYPHS.length} style={{ padding: 'var(--top-clear) 16px 0' }}>
       <div style={{ position: 'absolute', inset: 0, containerType: 'size' }}>
         {/* The table, out past the stage's side padding to both edges of the screen. */}
         <div style={{ position: 'absolute', left: -16, right: -16, bottom: 0, height: `${table}cqh` }}>
@@ -222,22 +222,22 @@ export function Scribe({ onDone, setProgress }: ActivityProps) {
         </div>
 
         {/* Things on the table to poke. */}
-        <Poke name="lamp" sound={ssfx.lamp} move={{ scale: [1, 1.06, 1], transition: { duration: 0.3 } }} style={{ left: landscape ? '1cqw' : '3cqw', bottom: `${table - 3}cqh`, height: landscape ? '11cqh' : '8cqh' }}>
+        <Poke name="lamp" sound={ssfx.lamp} move={{ scale: [1, 1.06, 1], transition: { duration: 0.3 } }} style={{ left: landscape ? '1cqw' : '2cqw', bottom: `${table - 3}cqh`, height: landscape ? '11cqh' : 'min(8cqh, 11cqw)' }}>
           <div style={{ height: '100%' }} onClick={() => poke('lamp')}>
             <Lamp flare={pokes.lamp} />
           </div>
         </Poke>
-        <Poke name="pens" sound={ssfx.brushes} move={ROCK} style={{ left: landscape ? '9.5cqw' : '17cqw', bottom: `${table - 3}cqh`, height: landscape ? '14cqh' : '10cqh' }}>
+        <Poke name="pens" sound={ssfx.brushes} move={ROCK} style={{ left: landscape ? '9.5cqw' : '14cqw', bottom: `${table - 3}cqh`, height: landscape ? '14cqh' : 'min(10cqh, 14cqw)' }}>
           <div style={{ height: '100%' }} onClick={() => poke('pens')}>
             <PenPot jiggle={pokes.pens} />
           </div>
         </Poke>
-        <Poke name="scrolls" sound={ssfx.rustle} move={BOB} style={{ right: landscape ? '9cqw' : undefined, left: landscape ? undefined : '28cqw', bottom: `${table - 3.2}cqh`, height: landscape ? '12cqh' : '8.5cqh' }}>
+        <Poke name="scrolls" sound={ssfx.rustle} move={BOB} style={{ right: landscape ? '9cqw' : undefined, left: landscape ? undefined : '25cqw', bottom: `${table - 3.2}cqh`, height: landscape ? '12cqh' : 'min(8.5cqh, 12cqw)' }}>
           <div style={{ height: '100%' }} onClick={() => poke('basket')}>
             <ScrollBasket hop={pokes.basket} />
           </div>
         </Poke>
-        <Poke name="pot" sound={ssfx.pot} move={ROCK} style={{ right: landscape ? '1.5cqw' : undefined, left: landscape ? undefined : '42cqw', bottom: `${table - 3}cqh`, height: landscape ? '11cqh' : '8cqh' }}>
+        <Poke name="pot" sound={ssfx.pot} move={ROCK} style={{ right: landscape ? '1.5cqw' : undefined, left: landscape ? undefined : '39cqw', bottom: `${table - 3}cqh`, height: landscape ? '11cqh' : 'min(8cqh, 11cqw)' }}>
           <WaterPot />
         </Poke>
 

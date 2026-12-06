@@ -207,9 +207,9 @@ export function StampArt({ glyph, holding, glow, holdMs }: { glyph: GlyphId; hol
       {glow && (
         <motion.div
           aria-hidden
-          animate={{ scale: [0.9, 1.15, 0.9], opacity: [0.55, 0.95, 0.55] }}
+          animate={{ scale: [0.95, 1.2, 0.95], opacity: [0.7, 1, 0.7] }}
           transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ position: 'absolute', left: '-18%', right: '-18%', top: '2%', bottom: '-12%', borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,214,90,0.95), rgba(255,214,90,0))', willChange: 'transform, opacity' }}
+          style={{ position: 'absolute', left: '-18%', right: '-18%', top: '2%', bottom: '-12%', borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,206,64,1) 30%, rgba(255,214,90,0))', willChange: 'transform, opacity' }}
         />
       )}
       {/* its shadow on the table */}

@@ -78,10 +78,10 @@ export const Ibis = forwardRef<PuppetHandle, IbisProps>(function Ibis({ height, 
         sy *= 1 - 0.07 * w
         rot += w * 5
         head -= w * 10
-        closed = 0.6 * env
+        happy = true
       } else if (act === 'flap' || act === 'cheer') {
         const flaps = act === 'cheer' ? 5 : 3
-        wing = -(0.5 + 0.5 * Math.sin(q * Math.PI * 2 * flaps - Math.PI / 2)) * 70 * env
+        wing = (0.5 + 0.5 * Math.sin(q * Math.PI * 2 * flaps - Math.PI / 2)) * 55 * env
         if (act === 'cheer') {
           const crouch = bell(span(q, 0, 0.2))
           const air = bell(span(q, 0.2, 0.7))
@@ -98,7 +98,7 @@ export const Ibis = forwardRef<PuppetHandle, IbisProps>(function Ibis({ height, 
         const beat = q * Math.PI * 8
         lift = Math.abs(Math.sin(beat)) * 26 * env
         rot = Math.sin(beat / 2) * 6 * env
-        wing = -(0.5 + 0.5 * Math.sin(beat)) * 40 * env
+        wing = (0.5 + 0.5 * Math.sin(beat)) * 35 * env
         neck += Math.sin(beat / 2 + 0.8) * 12 * env
         head += Math.sin(beat) * 8 * env
         legL = Math.sin(beat / 2) * 14 * env
@@ -123,7 +123,7 @@ export const Ibis = forwardRef<PuppetHandle, IbisProps>(function Ibis({ height, 
       setT(p.head, `rotate(${head} 288 150)`)
       setT(p.jaw, `rotate(${clamp(jaw, 0, 18)} 330 132)`)
       show(p.inside, jaw > 1.5)
-      setT(p.wing, `rotate(${wingTrail} 252 266)`)
+      setT(p.wing, `rotate(${wingTrail} 246 262)`)
       setT(p.tail, `rotate(${tail} 140 278)`)
       setT(p.legL, `rotate(${legL} 186 360)`)
       setT(p.legR, `rotate(${legR} 226 360)`)
