@@ -1,0 +1,57 @@
+[
+ {
+  "id": "scribe-room",
+  "label": "The scribe's room (bed)",
+  "prompt": "Quiet warm room ambience on a sunny morning by a river: a soft breeze through an open window, a few distant birds and gentle water far away, the tiny crackle of a small oil lamp. Peaceful and soft. Seamless loop, no music, no voices.",
+  "seconds": 15,
+  "loop": true
+ },
+ {
+  "id": "scribe-stamp",
+  "label": "The stamp thunks down",
+  "prompt": "A small wooden stamp pressed firmly down onto thick paper on a wooden table: one soft, satisfying, muffled thunk. Close, cosy, toy-like. No music, no voices.",
+  "seconds": 0.6
+ },
+ {
+  "id": "scribe-rustle",
+  "label": "Paper scrolls rustle",
+  "prompt": "A few rolled-up paper scrolls in a woven basket jostled and rustling softly, papery crinkle and a light hop. Gentle, close. No music, no voices.",
+  "seconds": 1
+ },
+ {
+  "id": "scribe-lamp",
+  "label": "The lamp flame flares",
+  "prompt": "A small oil lamp flame puffing up for a moment: a soft breathy whoosh and a tiny flicker crackle. Gentle and cosy, not scary. No music, no voices.",
+  "seconds": 0.8
+ },
+ {
+  "id": "scribe-brushes",
+  "label": "Reed brushes rattle",
+  "prompt": "A few thin reed pens rattling and clicking together in a small wooden box, light woody clatter. Short, cute, close. No music, no voices.",
+  "seconds": 0.6
+ },
+ {
+  "id": "scribe-pot",
+  "label": "A clay pot bonks",
+  "prompt": "A finger tapping a round clay water pot: one hollow, friendly bonk with a tiny slosh of water inside. Short and cute. No music, no voices.",
+  "seconds": 0.6
+ },
+ {
+  "id": "scribe-flap",
+  "label": "The ibis flaps",
+  "prompt": "A medium bird flapping its wings a few times while standing still, soft feathery flutter. Gentle and close. No music, no voices, no bird calls.",
+  "seconds": 0.9
+ },
+ {
+  "id": "scribe-purr",
+  "label": "Miu purrs",
+  "prompt": "A small happy kitten purring softly, close and cosy, a short warm purr. No music, no meows, no voices.",
+  "seconds": 1.4
+ },
+ {
+  "id": "scribe-gold",
+  "label": "The name turns gold",
+  "prompt": "A magical golden shimmer sweeping across: soft rising glittery chimes and a warm sparkle swell, like treasure glowing. Gentle and happy, for a children's game. No voices.",
+  "seconds": 1.8
+ }
+]
