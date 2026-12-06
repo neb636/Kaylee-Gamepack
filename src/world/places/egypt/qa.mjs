@@ -161,14 +161,20 @@ export const motion = [
     act: (page) => mazeHold(page, [144, 80], 4000),
   },
   {
-    // The treasure room: tap the golden box, its lid flips open and Tutu sits up, yawns and waves.
+    // The treasure room: a jar wobbles, gold coins hop, the painted boat rocks; then tap the golden box, its lid flips
+    // open and Tutu stands up, yawns and waves.
     name: 'passage-treasure',
-    seconds: 6,
+    seconds: 9,
     setup: async (page, base) => {
       await page.goto(`${base}#/world/egypt/passage/treasure`)
       await page.waitForTimeout(1500)
     },
     act: async (page) => {
+      for (const name of ['Jar', 'Gold', 'The Nile painting']) {
+        const b = await page.getByRole('button', { name, exact: true }).first().boundingBox()
+        if (b) await page.mouse.click(b.x + b.width / 2, b.y + b.height * 0.2)
+        await page.waitForTimeout(900)
+      }
       await page.getByRole('button', { name: 'Golden box' }).click({ force: true })
       await page.waitForTimeout(4000)
     },

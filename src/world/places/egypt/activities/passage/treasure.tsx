@@ -28,7 +28,7 @@ export function BoxFront({ open }: { open: boolean }) {
   const half = (side: 'left' | 'right') => (
     <motion.g
       initial={false}
-      animate={{ rotate: open ? (side === 'left' ? -104 : 104) : 0 }}
+      animate={{ rotate: open ? (side === 'left' ? -94 : 94) : 0 }}
       transition={open ? { type: 'spring', bounce: 0.45, duration: 0.8 } : { duration: 0 }}
       style={{ originX: side === 'left' ? '10px' : '240px', originY: '98px', transformBox: 'view-box' }}
     >

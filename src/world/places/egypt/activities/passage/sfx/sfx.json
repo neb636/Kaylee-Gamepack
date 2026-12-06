@@ -50,6 +50,24 @@
   "seconds": 2
  },
  {
+  "id": "passage-coins",
+  "label": "Gold coins jingle",
+  "prompt": "A small handful of gold coins jingling and sliding down a little heap of treasure, bright light metallic clinks that settle. Gentle and cheerful. No music, no voices.",
+  "seconds": 1.2
+ },
+ {
+  "id": "passage-chest",
+  "label": "The little chest pops open",
+  "prompt": "A small wooden treasure chest lid popping open with a soft creak and a light wooden clack as it shuts again. Gentle and playful. No music, no voices.",
+  "seconds": 1.2
+ },
+ {
+  "id": "passage-quack",
+  "label": "The painted duck quacks",
+  "prompt": "One cute soft little duck quack and a tiny gentle water splash. Playful, toy-like. No music, no voices.",
+  "seconds": 1
+ },
+ {
   "id": "passage-treasure",
   "label": "The treasure room (bed)",
   "prompt": "Warm cozy room ambience inside an old stone tomb: the gentle crackle of two torches, soft hollow stone room air, calm and peaceful. Seamless loop, no music, no voices.",

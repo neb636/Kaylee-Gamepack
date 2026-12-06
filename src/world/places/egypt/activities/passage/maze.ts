@@ -90,7 +90,7 @@ export const MAZES: Maze[] = [
     ],
     paintings: [
       { at: { x: 30, y: 70 }, kind: 'cat' },
-      { at: { x: 74, y: 30 }, kind: 'scarab' },
+      { at: { x: 74, y: 30 }, kind: 'boat' },
       { at: { x: 124, y: 66 }, kind: 'ibis' },
       { at: { x: 76, y: 70 }, kind: 'lotus' },
     ],

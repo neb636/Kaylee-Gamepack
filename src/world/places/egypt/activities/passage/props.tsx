@@ -83,14 +83,16 @@ export function Door({ locks, got, open }: { locks: number; got: number; open: b
 }
 
 /** A little bat asleep upside down under a wooden beam. Each time `poke` goes up she swings, flaps and peeks with one
- *  eye, then dozes off again. 100 x 130 (the beam is the top 18). */
-export function Bat({ poke }: { poke: number }) {
+ *  eye, then dozes off again. 100 x 130 (the beam is the top 18). `across`: the beam spans a tunnel seen from above,
+ *  its ends set into the rock on both sides. */
+export function Bat({ poke, across = false }: { poke: number; across?: boolean }) {
   const body = '#8B78E6'
   const wing = '#6A57C7'
   return (
     <svg viewBox="0 0 100 130" style={fill}>
-      <rect x="0" y="4" width="100" height="12" rx="3" fill="#A46E4B" {...ink(2.4)} />
-      <path d="M8 10 H92" stroke="#C99266" strokeWidth="2.4" strokeLinecap="round" />
+      {across && <path d="M-16 2 H4 V18 H-16 Z M96 2 H116 V18 H96 Z" fill="#7A4E3A" opacity="0.55" />}
+      <rect x={across ? -12 : 0} y="4" width={across ? 124 : 100} height="12" rx="3" fill="#A46E4B" {...ink(2.4)} />
+      <path d={across ? 'M-4 10 H104' : 'M8 10 H92'} stroke="#C99266" strokeWidth="2.4" strokeLinecap="round" />
       <motion.g key={poke} animate={poke ? { rotate: [0, 16, -12, 8, -4, 0] } : undefined} transition={{ duration: 1.4, ease: 'easeInOut' }} style={{ originX: '50px', originY: '16px', transformBox: 'view-box' }}>
         {/* feet holding on */}
         <path d="M43 16 V24 M57 16 V24" {...ink(3.4)} />

@@ -19,6 +19,12 @@ const synth = {
     noise(0.25, 0.06, 'lowpass', 1200, 300, 0.05)
   },
   snore: () => noise(1, 0.04, 'lowpass', 300, 500, 0, 0.8),
+  coins: () => [0, 0.07, 0.16, 0.24].forEach((d, i) => tone(2400 - i * 180, 2300 - i * 180, 0.08, 0.04, 'sine', d)),
+  chest: () => {
+    noise(0.2, 0.05, 'lowpass', 900, 400)
+    tone(300, 220, 0.12, 0.06, 'triangle', 0.25)
+  },
+  quack: () => tone(520, 380, 0.16, 0.07, 'sawtooth'),
 }
 
 export const psfx = {
@@ -28,6 +34,9 @@ export const psfx = {
   torch: clip(passageClip('passage-torch'), synth.torch, { vol: 0.7 }),
   lid: clip(passageClip('passage-lid'), synth.lid, { vol: 0.8 }),
   snore: clip(passageClip('passage-snore'), synth.snore, { vol: 0.6 }),
+  coins: clip(passageClip('passage-coins'), synth.coins, { vol: 0.7, jitter: 0.08 }),
+  chest: clip(passageClip('passage-chest'), synth.chest, { vol: 0.75 }),
+  quack: clip(passageClip('passage-quack'), synth.quack, { vol: 0.7, jitter: 0.06 }),
   /** Miu's paws while she trots: call every frame she moves. No synth version: it was silent before. */
   paws: held(passageClip('passage-paws'), () => {}, () => ({ vol: 0.45 }), { linger: 0.25, fade: 0.3 }),
   /** The tunnels' quiet ambience: returns its stop. */

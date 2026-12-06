@@ -19,7 +19,7 @@ import { END_GAP, H, keepOut, MAZES, near, pointAt, startPos, stepToward, W, typ
 import { Bat, Door, Flame, Hand, PotPile, Sparkle } from './props'
 import SECTIONS from './sections'
 import { psfx } from './sfx'
-import { TombRoom } from './Tomb'
+import { TombRoom, type TombTap } from './Tomb'
 import { BoxBack, BoxFront, GoldMask, Snore } from './treasure'
 import { HALF, layout, toScreen, TunnelArt } from './tunnels'
 
@@ -197,7 +197,9 @@ function Tunnels({ maze, first, prompt, onExit }: { maze: Maze; first: boolean; 
   const exitEdge = maze.edges.find((e) => e.includes(maze.exit))!
   const fromNode = sv(maze.nodes[exitEdge[0] === maze.exit ? exitEdge[1] : exitEdge[0]])
   const exitS = sv(exitNode)
-  const door = screenBox({ x: exitS.x + Math.sign(exitS.x - fromNode.x) * 2, y: exitS.y + (exitS.y < fromNode.y ? -HALF + 4 : HALF - 1) })
+  // It is a little narrower than the tunnel, so it stands inside it.
+  const DOOR_W = 15
+  const door = screenBox({ x: exitS.x + Math.sign(exitS.x - fromNode.x) * (HALF - DOOR_W / 2 - 0.5), y: exitS.y + (exitS.y < fromNode.y ? -HALF + 4 : HALF - 1) })
   const torch = lay.torch && screenBox(lay.torch)
   // Looking down at a slant, what stands lower on the screen is nearer: it goes in front of Miu (her feet are 4.4 units
   // below her spot).
@@ -233,7 +235,7 @@ function Tunnels({ maze, first, prompt, onExit }: { maze: Maze; first: boolean; 
             <TunnelArt lay={lay} width={VW} height={VH} />
           </svg>
           {/* The door to the next room: a lock for each scarab, open once she has them all. */}
-          <div style={{ position: 'absolute', left: `${door.x}%`, top: `${door.y}%`, translate: '-50% -100%', width: unit * 22, height: unit * 26.4, pointerEvents: 'none', zIndex: z((door.y / 100) * VH) }}>
+          <div style={{ position: 'absolute', left: `${door.x}%`, top: `${door.y}%`, translate: '-50% -100%', width: unit * DOOR_W, height: unit * DOOR_W * 1.2, pointerEvents: 'none', zIndex: z((door.y / 100) * VH) }}>
             <Door locks={maze.scarabs.length} got={got.length} open={open} />
           </div>
           {/* Dead-end surprises. */}
@@ -243,15 +245,15 @@ function Tunnels({ maze, first, prompt, onExit }: { maze: Maze; first: boolean; 
               const p = screenBox(n)
               return (
                 <div key={end.at} style={{ position: 'absolute', left: `${p.x}%`, top: `${p.y}%`, translate: '-50% -62%', width: unit * 16, height: unit * 20.8, pointerEvents: 'none', zIndex: z(n.y) }}>
-                  <Bat poke={pokes[end.at] ?? 0} />
+                  <Bat poke={pokes[end.at] ?? 0} across={Math.abs(endDir(end.at).y) > 0.5} />
                 </div>
               )
             }
-            // The pots stand right at the end of the tunnel.
+            // The pots stand right at the end of the tunnel, inside it.
             const d = endDir(end.at)
-            const p = screenBox({ x: n.x + d.x * 3, y: n.y + d.y * 3 })
+            const p = screenBox({ x: n.x + d.x * 1.5, y: n.y + d.y * 1.5 })
             return (
-              <div key={end.at} style={{ position: 'absolute', left: `${p.x}%`, top: `${p.y}%`, translate: '-50% -80%', width: unit * 20, height: unit * 18, pointerEvents: 'none', zIndex: z(n.y + d.y * 3 + 3.6) }}>
+              <div key={end.at} style={{ position: 'absolute', left: `${p.x}%`, top: `${p.y}%`, translate: '-50% -80%', width: unit * 15, height: unit * 13.5, pointerEvents: 'none', zIndex: z(n.y + d.y * 1.5 + 2.7) }}>
                 <PotPile poke={pokes[end.at] ?? 0} />
               </div>
             )
@@ -370,11 +372,13 @@ function Treasure({ onDone, setProgress }: ActivityProps) {
     if (alive()) onDone()
   }
 
-  // Miu, the box and the mask side by side come to about 2.25 h wide: keep them on a narrow phone.
-  const h = landscape ? 'min(50cqh, 34cqw)' : 'min(36cqh, 38cqw)'
-  return (
-    <Stage scene={<TombRoom kind="treasure" onTorch={() => psfx.torch()} />} prompt={awake ? undefined : L.passage.treasure}>
-      <div style={{ position: 'absolute', inset: 0, containerType: 'size', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: '3cqw', paddingBottom: '4cqh' }}>
+  // Miu, the box and the mask side by side come to about 2.25 h wide: keep them on a narrow phone. They stand in the
+  // scene (the whole screen), not the play area, so nothing jumps when the prompt goes away.
+  const h = landscape ? 'min(41cqh, 33cqw)' : 'min(30cqh, 35cqw)'
+  const room = (
+    <>
+      <TombRoom kind="treasure" onTap={(what: TombTap) => ROOM_SFX[what]()} />
+      <div style={{ position: 'absolute', inset: 0, containerType: 'size', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: '3cqw', paddingBottom: 'calc(var(--safe-bottom) + 12px + 3cqh)', pointerEvents: 'none' }}>
         <div style={{ height: `calc(${h} * 0.62)`, pointerEvents: 'none' }}>
           <Miu ref={miu} height="100%" torch />
         </div>
@@ -405,7 +409,7 @@ function Treasure({ onDone, setProgress }: ActivityProps) {
             ))}
           <BoxBack />
           <div style={{ position: 'absolute', inset: 0, clipPath: 'polygon(-60% -200%, 160% -200%, 160% 90%, -60% 90%)', pointerEvents: 'none' }}>
-            <motion.div initial={false} animate={{ y: awake ? '-34%' : '52%' }} transition={{ type: 'spring', bounce: 0.35, duration: 0.9 }} style={{ position: 'absolute', left: '22%', right: '22%', bottom: '18%', height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'flex-end' }}>
+            <motion.div initial={false} animate={{ y: awake ? '-13%' : '52%' }} transition={{ type: 'spring', bounce: 0.35, duration: 0.9 }} style={{ position: 'absolute', left: '22%', right: '22%', bottom: '18%', height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'flex-end' }}>
               <Tutu ref={tutu} height="100%" asleep={!awake} />
             </motion.div>
           </div>
@@ -432,6 +436,14 @@ function Treasure({ onDone, setProgress }: ActivityProps) {
           <GoldMask style={{ width: '100%', height: '100%' }} />
         </motion.button>
       </div>
+    </>
+  )
+  return (
+    <Stage scene={room} prompt={awake ? undefined : L.passage.treasure}>
+      {null}
     </Stage>
   )
 }
+
+/** What the treasure room's things sound like when she taps them. */
+const ROOM_SFX: Record<TombTap, () => void> = { torch: psfx.torch, jar: psfx.pots, coins: psfx.coins, chest: psfx.chest, duck: psfx.quack }

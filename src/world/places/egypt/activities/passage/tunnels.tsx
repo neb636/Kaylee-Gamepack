@@ -73,6 +73,17 @@ export function layout(maze: Maze, landscape: boolean): Layout {
     })
     for (const [a, b] of runs) if (b - a > 0.5) faces.push({ x0: a, y0: r.y0 - FACE, x1: b, y1: r.y0 })
   })
+  // Two tunnels meeting in a line share one wall: join faces that overlap or touch, so the wall has no seam (and its
+  // shadow isn't doubled).
+  faces.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0)
+  for (let i = 1; i < faces.length; i++) {
+    const a = faces[i - 1]
+    const b = faces[i]
+    if (Math.abs(a.y0 - b.y0) < 0.01 && b.x0 <= a.x1 + 0.01) {
+      a.x1 = Math.max(a.x1, b.x1)
+      faces.splice(i--, 1)
+    }
+  }
 
   const overlaps = (b: Box) => floors.some((f) => b.x0 < f.x1 && b.x1 > f.x0 && b.y0 < f.y1 && b.y1 > f.y0)
   const taken: Box[] = []
@@ -95,7 +106,7 @@ export function layout(maze: Maze, landscape: boolean): Layout {
   // The torch first, by the way in, then each painting near where the maze asks for it.
   const s = sv(maze.nodes[maze.start])
   const t = spot({ x: s.x + 10, y: s.y - HALF }, 4)
-  const torch = t ? { x: t.x, y: t.y + 2 } : null
+  const torch = t ? { x: t.x, y: t.y + 5 } : null
   const paintings = maze.paintings.flatMap((p) => {
     const at = spot(sv(p.at), PANEL.w)
     return at ? [{ x: at.x, y: at.y, kind: p.kind }] : []
@@ -184,7 +195,7 @@ export const TunnelArt = memo(function TunnelArt({ lay, width, height }: { lay: 
       {/* The torch's bracket on the wall (its flame is drawn over the dark, so it glows). */}
       {torch && (
         <g transform={`translate(${torch.x} ${torch.y})`}>
-          <path d="M-0.9 1.6 H0.9 L0.6 7.6 H-0.6 Z" fill="#A46E4B" />
+          <path d="M-0.9 1.6 H0.9 L0.6 5.2 H-0.6 Z" fill="#A46E4B" />
           <path d="M-2.2 0 H2.2 L1.4 2 H-1.4 Z" fill={GOLD} stroke={INK} strokeWidth="0.35" strokeLinejoin="round" />
         </g>
       )}
@@ -193,12 +204,16 @@ export const TunnelArt = memo(function TunnelArt({ lay, width, height }: { lay: 
       <g fill={`url(#${id}-floor)`}>{floors.map((f, i) => rect(f, 0, i))}</g>
       <g clipPath={`url(#${id}-floors)`}>
         {/* The wall's shadow on the floor, right under each face. */}
-        {faces.map((f, i) => (
-          <g key={i}>
-            <rect x={f.x0} y={f.y1} width={f.x1 - f.x0} height={2.6} fill="#C98F5C" opacity="0.22" />
-            <rect x={f.x0} y={f.y1} width={f.x1 - f.x0} height={1.1} fill="#B47A4E" opacity="0.28" />
-          </g>
-        ))}
+        <g fill="#C98F5C" opacity="0.22">
+          {faces.map((f, i) => (
+            <rect key={i} x={f.x0} y={f.y1} width={f.x1 - f.x0} height={2.6} />
+          ))}
+        </g>
+        <g fill="#B47A4E" opacity="0.28">
+          {faces.map((f, i) => (
+            <rect key={i} x={f.x0} y={f.y1} width={f.x1 - f.x0} height={1.1} />
+          ))}
+        </g>
         {/* Sand blown into the corners at the ends of the tunnels. */}
         {floors.map((f, i) => (
           <g key={i} fill="#F2D29C">
