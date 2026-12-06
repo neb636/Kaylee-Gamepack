@@ -29,9 +29,23 @@ export const screens = [
 ]
 
 export const pacing = [
-  // Sparkle's one line as he sets off, then every touch steers him.
-  { name: 'china great wall', id: 'wall', hash: '#/world/china/wall', reset: true },
+  // Sparkle's one line as he sets off, then every touch steers him. (The bare link opens with the way-in film, which
+  // runs past "talk short" on purpose and holds ⏭ to skip; the film runs below watch it.)
+  { name: 'china great wall', id: 'wall', hash: '#/world/china/wall/leg1', reset: true },
 ]
+
+/** Waits until a film has played to its end (or was skipped). */
+const filmDone = (id) => (page) =>
+  page.waitForFunction((f) => { const q = window.__chinaWallQA?.(); return q?.films.done.includes(f) || q?.films.skipped.includes(f) }, id, { timeout: 180000 })
+
+/** Holds ⏭ until the film skips. */
+async function holdSkip(page) {
+  const b = await page.getByRole('button', { name: 'Hold to skip the story' }).boundingBox()
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(900)
+  await page.mouse.up()
+}
 
 export const motion = [
   // Zig-zagging without lifting: left, right, right, left in one drag, then a tap to jump.
@@ -89,5 +103,56 @@ export const motion = [
       await running(page)
     },
     act: (page) => page.waitForFunction(() => window.__chinaWallQA?.().towersLit >= 3, null, { timeout: 40000 }).then(() => page.waitForTimeout(2500)),
+  },
+  // The dragon kite: he grabs its string past tower four and flies over the wall through the lanterns.
+  {
+    name: 'wall-kite',
+    seconds: 12,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/wall/kite?seed=7&ease=2`)
+      await running(page)
+    },
+    act: (page) => page.waitForFunction(() => window.__chinaWallQA?.().kite.mode === 'free', null, { timeout: 30000 }).then(() => page.waitForTimeout(1500)),
+  },
+  // The way-in film, watched to the end: it hands over to the run, Ye Ye's flame in his hand.
+  {
+    name: 'wall-film-intro',
+    seconds: 80,
+    setup: (page, base) => page.goto(`${base}#/world/china/wall/story`),
+    act: async (page) => {
+      await filmDone('intro')(page)
+      await page.waitForFunction(() => ['ready', 'run'].includes(window.__chinaWallQA?.().mode), null, { timeout: 5000 })
+    },
+  },
+  // Holding ⏭ in the middle of the memory: the film's finish puts everything right and the run is ready at once.
+  {
+    name: 'wall-film-skip',
+    seconds: 8,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/wall/story`)
+      await page.waitForFunction(() => window.__chinaWallQA?.().film?.beat === 'year', null, { timeout: 90000 })
+      await page.waitForTimeout(800)
+    },
+    act: async (page) => {
+      await holdSkip(page)
+      await page.waitForFunction(() => { const q = window.__chinaWallQA(); return !q.film && q.films.skipped.includes('intro') && ['ready', 'run'].includes(q.mode) }, null, { timeout: 5000 })
+      await page.waitForTimeout(2500)
+    },
+  },
+  // The ending: the summit film, eight taps to send all her lanterns up (fireworks every third), the party, the stamp.
+  {
+    name: 'wall-finale',
+    seconds: 80,
+    setup: (page, base) => page.goto(`${base}#/world/china/wall/summit`),
+    act: async (page) => {
+      await filmDone('summit')(page)
+      await page.waitForFunction(() => window.__chinaWallQA?.().mode === 'sky', null, { timeout: 5000 })
+      for (let k = 0; k < 8; k++) {
+        await page.mouse.click(vp.width / 2, vp.height * 0.45)
+        await page.waitForTimeout(900)
+      }
+      await page.waitForFunction(() => window.__chinaWallQA?.().sky.up > 0, null, { timeout: 5000 })
+      await filmDone('party')(page)
+    },
   },
 ]
