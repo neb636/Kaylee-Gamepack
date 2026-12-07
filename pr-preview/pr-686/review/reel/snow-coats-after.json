@@ -12,14 +12,14 @@
       "name": "poles-coats-rub",
       "where": "poles-coats-rub",
       "seconds": 6,
-      "fps": 5.3,
+      "fps": 3.4,
       "status": "ok"
     },
     {
       "name": "poles-coats-melt",
       "where": "poles-coats-melt",
       "seconds": 7,
-      "fps": 3.7,
+      "fps": 3.3,
       "status": "ok"
     }
   ]
