@@ -234,7 +234,7 @@ export function buildTower(line: WallLine, sectors: Sectors, glow: GlowBuild, ha
   halos.add(beacon.x, beacon.y + 0.9, beacon.z, t.hall ? 6.5 : 14, '#FFC266', t.i, t.wave, 0)
   const roof = new Vector3(...L(1.55, DECK, bc - 1.5))
 
-  if (t.summit) pavilion(out, glow, L, r, f, t)
+  if (t.summit) pavilion(out, glow, L, r, f, t, sec.fine)
 
   // ---- The same tower simply, for far off: blocks, a dark door each end, the brazier as a block ----
   const lod = sec.lod
@@ -250,7 +250,7 @@ export function buildTower(line: WallLine, sectors: Sectors, glow: GlowBuild, ha
   frameBox(lod, L(0, DECK - 0.18, 0), r, f, [W + 0.14, 0.18, D + 0.14], COPING, K.plain)
   frameBox(lod, L(0, DECK + 0.6, 0), r, f, [E, 0.6, ED], TOWER, K.plain, -1e9, ['bottom'])
   frameBox(lod, L(0, DECK + 1.6, bc), r, f, [0.6, 0.45, 0.6], BRONZE, K.plain, -1e9, ['bottom'])
-  if (t.summit) pavilion(lod, null, L, r, f, t)
+  if (t.summit) pavilion(lod, null, L, r, f, t, null)
   return { beacon, roof, gap, at: new Vector3(...L(0, 0, 0)) }
 }
 
@@ -300,7 +300,7 @@ function archBand(m: MeshBuild, hole: [number, number][], wide: number, to: (a: 
 
 /** The summit's pavilion: four red columns, a jade beam, a curved hip roof with its corners turned up, and a red lantern
  *  hanging under it. */
-function pavilion(out: MeshBuild, glow: GlowBuild | null, L: (a: number, b: number, c: number) => V3, r: V3, f: V3, t: TowerSpec) {
+function pavilion(out: MeshBuild, glow: GlowBuild | null, L: (a: number, b: number, c: number) => V3, r: V3, f: V3, t: TowerSpec, fine: MeshBuild | null) {
   const cP = 2.4
   const top = DECK + 2.9
   const RED = '#C9584A'
@@ -377,7 +377,9 @@ function pavilion(out: MeshBuild, glow: GlowBuild | null, L: (a: number, b: numb
   glow?.tris(body, lit, tri, '#A8403E', t.i, t.wave)
   frameBox(out, [lc[0], lc[1] + 0.55, lc[2]], r, f, [0.26, 0.06, 0.26], GOLD, K.plain)
   frameBox(out, [lc[0], lc[1] - 0.55, lc[2]], r, f, [0.26, 0.06, 0.26], GOLD, K.plain)
-  // Its cord, up to the roof's underside. (lc is in the world; `top` is above the tower's floor.)
+  // Its cord, up to the roof's underside, drawn only close (thinner than a pixel further off; none on the simple tower).
+  // (lc is in the world; `top` is above the tower's floor.)
+  if (!fine) return
   const roofY = t.y + top + 0.5
-  frameBox(out, [lc[0], (lc[1] + 0.6 + roofY) / 2, lc[2]], r, f, [0.025, (roofY - lc[1] - 0.6) / 2, 0.025], '#5E4A40', K.plain)
+  frameBox(fine, [lc[0], (lc[1] + 0.6 + roofY) / 2, lc[2]], r, f, [0.025, (roofY - lc[1] - 0.6) / 2, 0.025], '#5E4A40', K.plain)
 }

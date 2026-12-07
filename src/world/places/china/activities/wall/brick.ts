@@ -11,6 +11,9 @@ import { toonGradient } from '../../../../engine3d/toon'
 
 /** China's warm-brown ink (STYLE.md). */
 export const INK = '#6E3B24'
+/** The wall's brick, and its loopholes' dark (wallGeo.ts). */
+export const BRICK = '#CDB89A'
+export const LOOP = '#5E4A40'
 
 /** What a face is made of (`pat.z`). */
 export const K = {
@@ -26,6 +29,8 @@ export const K = {
   tiles: 4,
   /** Square brick paving (the roof decks). */
   paving: 5,
+  /** A merlon's loophole: its dark color far off turns to the merlon's brick, before the row of slots can sparkle. */
+  slot: 6,
 } as const
 
 export const PAT_SIZE = 4
@@ -38,7 +43,7 @@ export function brickMaterial(bag: Bag) {
       .replace('#include <common>', '#include <common>\nattribute vec4 pat;\nvarying vec4 vPat;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPat = pat;')
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec4 vPat;\n${PATTERN}`)
+      .replace('#include <common>', `#include <common>\nvarying vec4 vPat;\n${slotTint()}\n${PATTERN}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= wallPattern(vPat);')
   }
   m.customProgramCacheKey = () => 'wall-brick'
@@ -46,8 +51,9 @@ export function brickMaterial(bag: Bag) {
 }
 
 // (Every pattern: cells of w x h meters in rows, each row shifted by `off` of a cell; a mortar line `mw` meters wide
-// round each cell, anti-aliased by how many meters a pixel covers, fading out far away before it can shimmer; and each
-// cell a little lighter or darker than the next.)
+// round each cell, anti-aliased by how many meters a pixel covers, fading out far away before it can shimmer (once the
+// line is thinner than about a pixel and a half, each way on its own, or the cells get small on screen); and each cell a little lighter or
+// darker than the next.)
 const PATTERN = /* glsl */ `
 float wallHash(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
 vec3 cells(vec2 p, vec2 size, float off, float mw, float mortar, float vary) {
@@ -57,7 +63,10 @@ vec3 cells(vec2 p, vec2 size, float off, float mw, float mortar, float vary) {
   vec2 f = vec2(fract(x), fract(p.y / size.y));
   vec2 e = min(f, 1.0 - f) * size;
   vec2 fw = max(fwidth(p), vec2(1e-4));
-  float inside = smoothstep(mw * 0.5 - fw.x, mw * 0.5 + fw.x, e.x) * smoothstep(mw * 0.5 - fw.y, mw * 0.5 + fw.y, e.y);
+  // (Each way on its own: seen at a slant, the lines across the view go thin first, the lines along it stay wide.)
+  vec2 keep = smoothstep(vec2(0.6), vec2(1.6), mw / fw);
+  vec2 line = (1.0 - vec2(smoothstep(mw * 0.5 - fw.x, mw * 0.5 + fw.x, e.x), smoothstep(mw * 0.5 - fw.y, mw * 0.5 + fw.y, e.y))) * keep;
+  float inside = 1.0 - max(line.x, line.y);
   float fade = 1.0 - smoothstep(size.y * 0.08, size.y * 0.3, max(fw.x, fw.y));
   float tone = 1.0 + (wallHash(c) - 0.5) * vary;
   return vec3(mix(1.0, mix(mortar, tone, inside), fade));
@@ -66,6 +75,11 @@ vec3 wallPattern(vec4 pat) {
   float k = pat.z;
   vec2 p = pat.xy;
   if (k < 0.5) return vec3(1.0);
+  if (k > 5.5) {
+    // (The slot is 0.22 m wide: fully dark while it's over ~3.5 px wide, the merlon's brick by ~1.2 px.)
+    vec2 fw = max(fwidth(p), vec2(1e-4));
+    return mix(vec3(1.0), SLOT_TO_BRICK, smoothstep(0.22 / 3.5, 0.22 / 1.2, max(fw.x, fw.y)));
+  }
   if (k < 1.5) {
     if (p.y < pat.w) return cells(p, vec2(1.55, 0.62), 0.37, 0.07, 0.8, 0.12) * vec3(0.93, 0.95, 1.0);
     return cells(p, vec2(0.86, 0.3), 0.5, 0.05, 0.8, 0.1);
@@ -88,6 +102,13 @@ vec3 wallPattern(vec4 pat) {
   return cells(p, vec2(0.7, 0.7), 0.5, 0.05, 0.84, 0.08);
 }
 `
+
+/** The loophole's color times this is the merlon's brick (linear color, as the shader sees vertex colors). */
+function slotTint() {
+  const b = new Color(BRICK)
+  const l = new Color(LOOP)
+  return `const vec3 SLOT_TO_BRICK = vec3(${(b.r / l.r).toFixed(4)}, ${(b.g / l.g).toFixed(4)}, ${(b.b / l.b).toFixed(4)});`
+}
 
 /** The glow of the towers' windows and beacons, and the far walls' windows: each vertex has its dark color (`dark`, a
  *  window at golden hour before its tower is lit) and its lit one (`color`), which tower it belongs to (`tw`, -1 for

@@ -16,7 +16,7 @@ import { TOWER_N, type Course } from './course'
 import { Ground } from './ridge'
 import { buildFar, buildFarWalls, buildSunMoon, buildValleyMist, Forest } from './scenery'
 import { buildTower, type TowerOut, type TowerSpec } from './towers'
-import { buildWallParts, Sectors, WallLine } from './wallGeo'
+import { buildWallParts, FINE, Sectors, WALL_INK, WallLine } from './wallGeo'
 
 /** The world's lights (toon.ts makeLights). `follow` resets their intensities each frame, then `Land.update` runs, so the
  *  land may tint and dim them for the evening. */
@@ -210,6 +210,8 @@ export function buildLand(course: Course, scene: Scene, bag: Bag, lights: Lights
         const d = s.center.distanceTo(cam) - s.radius
         s.near.visible = d < NEAR_WALL || !s.lod
         if (s.lod) s.lod.visible = !s.near.visible && d < reach
+        if (s.ink) s.ink.visible = d < WALL_INK.to
+        if (s.fine) s.fine.visible = d < FINE
       }
       for (const c of groundMeshes.children) {
         const m = c as Mesh

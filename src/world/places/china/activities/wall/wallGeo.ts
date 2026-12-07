@@ -3,19 +3,18 @@
 // each merlon on the left, a lower plain parapet on the right, and the wall's body down to the ridge (stone base courses
 // under brick, leaning in a little as it rises). Merged into ~100 m sectors (each one mesh and its ink line), the
 // towers (towers.ts) in with them, so the sectors out of view aren't drawn.
-import { Group, Mesh, Vector3, type BufferGeometry, type Material } from 'three'
+import { Group, Mesh, ShaderMaterial, Vector3, type BufferGeometry, type Material } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
-import { makeHull } from '../../../../engine3d/outline'
-import { INK, K } from './brick'
+import { makeHull, outlineMaterial } from '../../../../engine3d/outline'
+import { BRICK, INK, K, LOOP } from './brick'
 import { MeshBuild, type V3 } from './build'
 import { HALF, type Course, type Sample } from './course'
 import type { Ground } from './ridge'
 
-export const BRICK = '#CDB89A'
+export { BRICK }
 export const COPING = '#E2D5BE'
 export const WALK = '#DED0B6'
 export const STONE = '#D4C8B4'
-const LOOP = '#5E4A40'
 
 /** The outer (crenellated, left) parapet: its inside face, its outside face, the coping's height; its merlons. */
 const OUT_IN = -HALF
@@ -84,11 +83,17 @@ export interface SectorBuild {
   plain: MeshBuild
   /** The same sector simply, for far off: no merlons, windows or steps, no ink line. */
   lod: MeshBuild
+  /** Thin things (the summit lantern's cord): only drawn close (FINE m), where they're more than a pixel wide. */
+  fine: MeshBuild
 }
 
 export interface Sector {
   /** The full sector and its ink line (near), and the simple one (far). */
   near: Group
+  /** The near sector's ink line (hidden past WALL_INK.to, where it has thinned away). */
+  ink: Mesh | null
+  /** The thin things, with their ink line (`fine`). */
+  fine: Group | null
   lod: Mesh | null
   center: Vector3
   radius: number
@@ -99,7 +104,7 @@ export class Sectors {
   constructor(readonly line: WallLine) {}
   at(s: number): SectorBuild {
     const i = Math.max(0, Math.floor((s - this.line.sA) / SECTOR))
-    while (this.list.length <= i) this.list.push({ out: new MeshBuild(), plain: new MeshBuild(), lod: new MeshBuild() })
+    while (this.list.length <= i) this.list.push({ out: new MeshBuild(), plain: new MeshBuild(), lod: new MeshBuild(), fine: new MeshBuild() })
     return this.list[i]
   }
   /** Each sector as one mesh plus its ink line. */
@@ -113,19 +118,53 @@ export class Sectors {
       const geo: BufferGeometry = bag.add(all.geometry())
       const g = new Group()
       g.add(new Mesh(geo, mat))
-      if (b.out.verts) {
-        const lined = b.out.geometry()
-        const hull = makeHull(lined, 1.5, INK)
-        lined.dispose()
-        bag.add(hull.geometry)
-        g.add(hull)
+      const ink = b.out.verts ? inkLine(b.out, bag) : null
+      if (ink) g.add(ink)
+      let fine: Group | null = null
+      if (b.fine.verts) {
+        fine = new Group()
+        fine.add(new Mesh(bag.add(b.fine.geometry()), mat), inkLine(b.fine, bag))
+        g.add(fine)
       }
       const lod = b.lod.verts ? new Mesh(bag.add(b.lod.geometry()), mat) : null
       const sph = geo.boundingSphere!
-      out.push({ near: g, lod, center: sph.center.clone(), radius: sph.radius })
+      out.push({ near: g, ink, fine, lod, center: sph.center.clone(), radius: sph.radius })
     }
     return out
   }
+}
+
+function inkLine(b: MeshBuild, bag: Bag) {
+  const lined = b.geometry()
+  const hull = makeHull(lined, 1.5, INK)
+  hull.material = wallInk(bag)
+  lined.dispose()
+  bag.add(hull.geometry)
+  return hull
+}
+
+/** Thin things in a sector (`fine`) are drawn only this close (m): a 5 cm cord is under a pixel wide past it. */
+export const FINE = 90
+
+/** The wall's ink line thins to nothing between these distances from the camera (m), well before the sectors turn
+ *  simple at 380 m (land.ts): further off it's a sub-pixel line round every merlon, which sparkles as he runs, and it
+ *  used to switch off there in one frame. */
+export const WALL_INK = { from: 200, to: 340 }
+
+let ink: ShaderMaterial | null = null
+/** The engine's ink line in the wall's brown, thinning with distance (WALL_INK). One for every sector. */
+function wallInk(bag: Bag) {
+  if (ink) return ink
+  const base = outlineMaterial(1.5, INK)
+  const fade = `float w = uPx * uScale * clamp(14.0 / max(clip.w, 1.0), 0.55, 1.0) * (1.0 - smoothstep(${WALL_INK.from.toFixed(1)}, ${WALL_INK.to.toFixed(1)}, length(mvPosition.xyz)));`
+  const vertexShader = base.vertexShader.replace(/float w = [^\n]*;/, fade)
+  if (vertexShader === base.vertexShader) throw new Error("outline shader changed: the wall's ink fade needs updating")
+  const m = new ShaderMaterial({ uniforms: { ...base.uniforms }, vertexShader, fragmentShader: base.fragmentShader, side: base.side, fog: true })
+  m.addEventListener('dispose', () => {
+    if (ink === m) ink = null
+  })
+  ink = bag.add(m)
+  return m
 }
 
 /** Where a tower interrupts the wall's parapets and body (they stop at its faces), per side (-1 left, +1 right). */
@@ -267,7 +306,7 @@ function merlons(line: WallLine, sectors: Sectors, s0: number, s1: number) {
     const hi = top - 0.2
     const c = m
     for (const [lat, dir] of [[OUT_IN + 0.012, inward], [OUT_OUT - 0.012, outward]] as [number, V3][])
-      sec.plain.quad(P(c - 0.11, lat, lo), P(c + 0.11, lat, lo), P(c + 0.11, lat, hi), P(c - 0.11, lat, hi), LOOP, K.plain, uv, -1e9, dir)
+      sec.plain.quad(P(c - 0.11, lat, lo), P(c + 0.11, lat, lo), P(c + 0.11, lat, hi), P(c - 0.11, lat, hi), LOOP, K.slot, uv, -1e9, dir)
   }
 }
 
