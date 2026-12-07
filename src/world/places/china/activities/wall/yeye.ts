@@ -46,29 +46,30 @@ export class YeYe {
     this.actor = new FilmActor(LOOK, bag, { voice: 'yeye' })
     this.root = this.actor.root
     const rig = this.actor.rig
-    const head = (this.head = monkeyHead(rig, bag, { fur: C.oldFur, cream: C.oldCream, sky: C.oldSky, skyShade: C.oldSkyShade, brown: C.monkeyBrown, blush: C.monkeyBlush }, { brows: false, ruff: 0.9 }))
+    const head = (this.head = monkeyHead(rig, bag, { fur: C.oldFur, cream: C.oldCream, sky: C.oldSky, skyShade: C.oldSkyShade, brown: C.monkeyBrown, blush: C.monkeyBlush }, { brows: false, ruff: 0.9, ruffSmall: true, noBlush: true }))
     const R = head.R
 
-    // Bushy white brows sweeping out over his eyes, and a white wisp or two in his ruff.
+    // Bushy white brows sweeping out above his eyes (high enough to keep clear of them).
     const brows = []
     for (const s of [-1, 1]) {
-      brows.push(tuftAt(C.beard, head.onFace(200 + s * 22, 136, 0.01 * R), [s * 1, 0.42, 0.42], 0.44 * R, 0.17 * R, 0.6, 0.7))
-      brows.push(tuftAt(C.beard, head.onFace(200 + s * 44, 134, 0.01 * R), [s * 1, 0.05, 0.25], 0.36 * R, 0.14 * R, 0.66, 0.7))
-      brows.push(tuftAt(C.beard, head.onFace(200 + s * 58, 142, 0), [s * 0.8, -1, 0.15], 0.36 * R, 0.13 * R, 0.7, 0.7))
+      brows.push(tuftAt(C.beard, head.onFace(200 + s * 22, 124, 0.01 * R), [s * 1, 0.42, 0.42], 0.44 * R, 0.17 * R, 0.6, 0.7))
+      brows.push(tuftAt(C.beard, head.onFace(200 + s * 44, 122, 0.01 * R), [s * 1, 0.05, 0.25], 0.36 * R, 0.14 * R, 0.66, 0.7))
+      brows.push(tuftAt(C.beard, head.onFace(200 + s * 58, 130, 0), [s * 0.8, -1, 0.15], 0.36 * R, 0.13 * R, 0.7, 0.7))
     }
     rig.head.add(solid(merge(brows), bag, 2))
 
     // The beard: from under his mouth down over his chest, a soft point at the end, on two pivots so it sways.
+    // (A little below the chin, so his mouth shows.)
     const [cx, cy, cz] = head.chin
-    this.beard.position.set(cx, cy, cz)
+    this.beard.position.set(cx, cy - 0.06 * R, cz)
     rig.head.add(this.beard)
     const top: V3 = [0, 0, 0]
     this.beard.add(
       solid(
         merge([
           tuftAt(C.beard, top, [0, -1, 0.3], 0.82 * R, 0.44 * R, 0.5, 0.6),
-          tuftAt(C.beard, [-0.17 * R, 0.08 * R, -0.04 * R], [-0.3, -1, 0.25], 0.6 * R, 0.26 * R, 0.6, 0.6),
-          tuftAt(C.beard, [0.17 * R, 0.08 * R, -0.04 * R], [0.3, -1, 0.25], 0.6 * R, 0.26 * R, 0.6, 0.6),
+          tuftAt(C.beard, [-0.17 * R, 0.02 * R, -0.04 * R], [-0.3, -1, 0.25], 0.6 * R, 0.26 * R, 0.6, 0.6),
+          tuftAt(C.beard, [0.17 * R, 0.02 * R, -0.04 * R], [0.3, -1, 0.25], 0.6 * R, 0.26 * R, 0.6, 0.6),
         ]),
         bag,
         2.5,

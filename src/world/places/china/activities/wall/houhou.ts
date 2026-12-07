@@ -4,10 +4,11 @@
 // and his mouth moves with his voice. The world hands him a pose every frame (`RunPose`) and he eases into it.
 //
 // What the rig has no shape for is built here: his face (the sky-blue mask in a cream ring, the snub nose on a cream
-// muzzle, rosy cheeks, brown brows, all drawn from the puppet's own shapes and lying flush on a wide head), the golden
-// cheek ruff and the tuft on top, round ears that flop on springs, two-bone legs that really run (engine3d/characters/
-// limbs.ts, like the Canada bike's rider), a long tail on a chain of segments that streams and whips, Ye Ye's red paper
-// lantern on its stick (it swings on a real pendulum and glows with the flame), and little dizzy stars for a bonk.
+// muzzle, brown brows, drawn from the puppet's own shapes and lying flush on a wide head), a small golden ruff (tufts
+// above his ears, short ones along his jaw) and the tuft on top, round ears that flop on springs, legs that really run (two bones
+// inside, one smooth tube outside: no joints to see), a long tail on a chain of segments that streams and whips, Ye
+// Ye's red paper lantern on its stick (it swings on a real pendulum and glows with the flame), and little dizzy stars
+// for a bonk. Ye Ye's head is built here too (yeye.ts).
 //
 // The run is Subway Surfers fast: a bouncy chibi scamper whose stride follows his speed, arms pumping, the tail streaming
 // behind; a lean and a skip across lanes; a tuck going up and legs reaching down to land; a somersault in a tight ball
@@ -19,7 +20,6 @@ import { bell, clamp, damp, smooth, span } from '../../../../../sdk'
 import { knobs } from '../../../../kit/knobs'
 import { FilmActor } from '../../../../engine3d/characters/actor'
 import type { Rig } from '../../../../engine3d/characters/animal'
-import { Bone } from '../../../../engine3d/characters/limbs'
 import { raccoonTummy } from '../../../../engine3d/characters/raccoon'
 import type { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid, solidMix, type PartOpts, type V3 } from '../../../../engine3d/geo'
@@ -128,6 +128,8 @@ export const MONKEY_HEAD: V3 = [1.1, 0.95, 1.0]
 const S = MONKEY_HEAD
 /** How big the puppet's face is drawn on the 3D head. */
 const FACE_K = 0.9
+/** How far the brows sit above the puppet's (viewBox units). */
+const BROW_UP = 8
 
 /** A puppet point (viewBox) to the head's face, in head radii from the head's middle. `xs` widens it like the puppet
  *  widens its face ring (scale 1.08 about x 200). */
@@ -247,10 +249,24 @@ export interface MonkeyHead {
   chin: V3
 }
 
+/** How a monkey's head differs from Ye Ye's (the old way: the whole ruff, rosy cheeks, a darker blue under the muzzle). */
+export interface MonkeyHeadOpts {
+  /** The puppet's brown brows (Ye Ye has bushy white ones of his own). */
+  brows?: boolean
+  /** How big the ruff's tufts are (1). */
+  ruff?: number
+  /** A small, quiet ruff: the tufts above the ears, and a few short ones along the jaw that stay clear of the ears. */
+  ruffSmall?: boolean
+  /** No rosy cheeks. */
+  noBlush?: boolean
+  /** No darker blue under the muzzle: one plain sky-blue mask. */
+  noShade?: boolean
+}
+
 /** Takes the rig's monkey head off and builds the puppet's in its place, on the same head pivot: the rig's eyes and
  *  mouth stay (they blink and talk) and move onto the new face. `brows`: the puppet's brown brows (Ye Ye has bushy
  *  white ones of his own). */
-export function monkeyHead(rig: Rig, bag: Bag, c: MonkeyPaint, opts: { brows?: boolean; ruff?: number } = {}): MonkeyHead {
+export function monkeyHead(rig: Rig, bag: Bag, c: MonkeyPaint, opts: MonkeyHeadOpts = {}): MonkeyHead {
   const { R, headY } = rig.face
   /** (The head ball sits a little higher than the rig's, so the eyes are low on the face like the puppet's.) */
   const hc = headY + 0.1 * R
@@ -264,11 +280,12 @@ export function monkeyHead(rig: Rig, bag: Bag, c: MonkeyPaint, opts: { brows?: b
   const mask = pathPoints(MASK, (x, y) => fromPuppet(x, y, 1.08))
   plain.push(patch(R, hc, c.cream, 0, -0.2, reach(ring, 0, -0.2), 0.006))
   plain.push(patch(R, hc, c.sky, 0, -0.24, reach(mask, 0, -0.24), 0.012))
-  plain.push(patch(R, hc, c.skyShade, 0, -0.6, oval(0.5, 0.13), 0.016))
-  for (const s of [-1, 1]) {
-    const [bx, by] = fromPuppet(200 + s * 74, 208)
-    plain.push(patch(R, hc, c.blush, bx, by, oval(0.17, 0.105), 0.022))
-  }
+  if (!opts.noShade) plain.push(patch(R, hc, c.skyShade, 0, -0.6, oval(0.5, 0.13), 0.016))
+  if (!opts.noBlush)
+    for (const s of [-1, 1]) {
+      const [bx, by] = fromPuppet(200 + s * 74, 208)
+      plain.push(patch(R, hc, c.blush, bx, by, oval(0.17, 0.105), 0.022))
+    }
   // The cream muzzle with the snub nose on top of it (sky blue, two nostrils), like the puppet's.
   const [, my] = fromPuppet(200, 208)
   const headZ = (y: number) => Math.sqrt(1 - (y / S[1]) ** 2) * S[2]
@@ -294,15 +311,24 @@ export function monkeyHead(rig: Rig, bag: Bag, c: MonkeyPaint, opts: { brows?: b
   rig.eyes.position.z = (surf + 0.005 - old) * R
   void ex
 
-  // The golden cheek ruff: soft tufts fanning out round the lower half of the head, framing the face.
+  // The golden cheek ruff: soft tufts fanning out round the lower half of the head, framing the face (Hou Hou's is
+  // small: the tufts above his ears, and short ones along his jaw, none over his ears).
   const ruff = opts.ruff ?? 1
-  const cheek: [number, number, number][] = [
-    [28, 0.24, 0.17],
-    [6, 0.33, 0.2],
-    [-18, 0.37, 0.21],
-    [-42, 0.34, 0.2],
-    [-64, 0.25, 0.17],
-  ]
+  const cheek: [number, number, number][] = opts.ruffSmall
+    ? [
+        [46, 0.22, 0.17],
+        [27, 0.29, 0.19],
+        [-36, 0.17, 0.13],
+        [-52, 0.19, 0.14],
+        [-67, 0.16, 0.12],
+      ]
+    : [
+        [28, 0.24, 0.17],
+        [6, 0.33, 0.2],
+        [-18, 0.37, 0.21],
+        [-42, 0.34, 0.2],
+        [-64, 0.25, 0.17],
+      ]
   for (const s of [-1, 1]) {
     for (const [deg, len, w] of cheek) {
       const a = (deg * Math.PI) / 180
@@ -340,7 +366,8 @@ export function monkeyHead(rig: Rig, bag: Bag, c: MonkeyPaint, opts: { brows?: b
   if (opts.brows !== false) {
     brows = new Group()
     for (const s of [-1, 1]) {
-      const pts = [fromPuppet(200 + s * 60, 143), fromPuppet(200 + s * 43, 131), fromPuppet(200 + s * 26, 141)].map(([x, y]) => {
+      // (A little higher than the puppet's, clear of his eyes.)
+      const pts = [fromPuppet(200 + s * 60, 143 - BROW_UP), fromPuppet(200 + s * 43, 131 - BROW_UP), fromPuppet(200 + s * 26, 141 - BROW_UP)].map(([x, y]) => {
         const z = Math.sqrt(Math.max(0, 1 - (x / S[0]) ** 2 - (y / S[1]) ** 2)) * S[2] + 0.03
         return new Vector3(x * R, hc + y * R, z * R)
       })
@@ -609,49 +636,115 @@ function runFoot(psi: number, S: number, lift: number): [number, number, number]
 }
 
 /**
- * A tail as ONE smooth tube (no beads, no rings where pieces meet) through a chain of joints that a pose bends every
- * frame: its corners are moved on the CPU (a few hundred), and its outline is the same geometry drawn as an ink hull.
- * Segment i turns on the one before it (`p` lifts it, `y` swings it to the side); the chain starts along -z.
+ * ONE smooth tube through a row of points (`pts`, moved every frame), its outline the same geometry drawn as an ink
+ * hull: no beads, no rings where pieces meet. Its corners are moved on the CPU (a few hundred). `caps` closes each end
+ * with a round dome, for an end that can show.
  */
-export class Tail {
+export class Hose {
   readonly root = new Group()
+  /** The points it runs through: set them, then `skin`. */
+  readonly pts: Vector3[] = []
   private geo: BufferGeometry
-  private tip: Group
-  private joints: Vector3[]
-  private lens: number[]
-  private ring = 10
-  private along = 30
-  private q = new Quaternion()
-  private qe = new Quaternion()
-  private e = new Euler(0, 0, 0, 'YXZ')
-  private pts: Vector3[] = []
   private n = new Vector3()
   private b = new Vector3()
   private tan = new Vector3()
+  private c = new Vector3()
+  private rows: number
 
-  constructor(bag: Bag, color: string, lens: number[], private r0: number, private r1: number) {
-    this.lens = lens
-    this.joints = Array.from({ length: lens.length + 1 }, () => new Vector3())
-    const verts = (this.along + 1) * (this.ring + 1)
+  constructor(bag: Bag, color: string, readonly along: number, private ring = 10, private caps = 0, px = 2.5) {
+    this.rows = along + 1 + 2 * caps
+    const verts = this.rows * (ring + 1)
     const g = new BufferGeometry()
     g.setAttribute('position', new BufferAttribute(new Float32Array(verts * 3), 3))
     g.setAttribute('normal', new BufferAttribute(new Float32Array(verts * 3), 3))
     const index: number[] = []
-    for (let j = 0; j < this.along; j++)
-      for (let i = 0; i < this.ring; i++) {
-        const a = j * (this.ring + 1) + i
-        const b2 = a + this.ring + 1
+    for (let j = 0; j < this.rows - 1; j++)
+      for (let i = 0; i < ring; i++) {
+        const a = j * (ring + 1) + i
+        const b2 = a + ring + 1
         index.push(a, a + 1, b2, b2, a + 1, b2 + 1)
       }
     g.setIndex(index)
     this.geo = bag.add(g)
     const mesh = new Mesh(g, toon(color))
-    const hull = new Mesh(g, outlineMaterial(2.5))
+    const hull = new Mesh(g, outlineMaterial(px))
     hull.raycast = () => {}
     mesh.frustumCulled = hull.frustumCulled = false
+    this.root.add(mesh, hull)
+    for (let j = 0; j <= along; j++) this.pts.push(new Vector3())
+  }
+
+  /** Rings round the points, `r0` wide at the first and `r1` at the last, their frames carried along (no twisting). */
+  skin(r0: number, r1: number) {
+    const pos = this.geo.attributes.position as BufferAttribute
+    const nor = this.geo.attributes.normal as BufferAttribute
+    const { along, ring, caps } = this
+    let row = 0
+    const put = (center: Vector3, r: number, out: number) => {
+      // (`out`: how far the surface leans along the tube here, -1 the first dome's tip .. 1 the last one's.)
+      const side = Math.sqrt(Math.max(0, 1 - out * out))
+      for (let i = 0; i <= ring; i++) {
+        const th = (i / ring) * Math.PI * 2
+        const cx = Math.cos(th)
+        const sx = Math.sin(th)
+        const nx = this.n.x * cx + this.b.x * sx
+        const ny = this.n.y * cx + this.b.y * sx
+        const nz = this.n.z * cx + this.b.z * sx
+        const v = row * (ring + 1) + i
+        pos.setXYZ(v, center.x + nx * r, center.y + ny * r, center.z + nz * r)
+        nor.setXYZ(v, nx * side + this.tan.x * out, ny * side + this.tan.y * out, nz * side + this.tan.z * out)
+      }
+      row++
+    }
+    for (let j = 0; j <= along; j++) {
+      const a = this.pts[Math.max(0, j - 1)]
+      const c = this.pts[Math.min(along, j + 1)]
+      this.tan.subVectors(c, a).normalize()
+      if (j === 0) {
+        this.n.set(0, 1, 0)
+        if (Math.abs(this.tan.y) > 0.9) this.n.set(1, 0, 0)
+      }
+      this.n.addScaledVector(this.tan, -this.n.dot(this.tan)).normalize()
+      this.b.crossVectors(this.tan, this.n)
+      const r = r0 + (r1 - r0) * (j / along)
+      // The first dome, from its tip in to the first ring.
+      if (j === 0) for (let k = 0; k < caps; k++) {
+        const th = ((k + 0.15) / caps) * (Math.PI / 2)
+        put(this.c.copy(this.pts[0]).addScaledVector(this.tan, -r0 * Math.cos(th)), r0 * Math.sin(th), -Math.cos(th))
+      }
+      put(this.pts[j], r, 0)
+      // ...and the last one, out to its tip.
+      if (j === along) for (let k = caps - 1; k >= 0; k--) {
+        const th = ((k + 0.15) / caps) * (Math.PI / 2)
+        put(this.c.copy(this.pts[along]).addScaledVector(this.tan, r1 * Math.cos(th)), r1 * Math.sin(th), Math.cos(th))
+      }
+    }
+    pos.needsUpdate = true
+    nor.needsUpdate = true
+  }
+}
+
+/**
+ * A tail as ONE smooth tube (a `Hose`) through a chain of joints that a pose bends every frame. Segment i turns on the
+ * one before it (`p` lifts it, `y` swings it to the side); the chain starts along -z.
+ */
+export class Tail {
+  readonly root: Group
+  private hose: Hose
+  private tip: Group
+  private joints: Vector3[]
+  private lens: number[]
+  private q = new Quaternion()
+  private qe = new Quaternion()
+  private e = new Euler(0, 0, 0, 'YXZ')
+
+  constructor(bag: Bag, color: string, lens: number[], private r0: number, private r1: number) {
+    this.lens = lens
+    this.joints = Array.from({ length: lens.length + 1 }, () => new Vector3())
+    this.hose = new Hose(bag, color, 30)
+    this.root = this.hose.root
     this.tip = solid(P.sphere(1, color, {}, 14), bag, 2.5)
-    this.root.add(mesh, hull, this.tip)
-    for (let j = 0; j <= this.along; j++) this.pts.push(new Vector3())
+    this.root.add(this.tip)
   }
 
   /** Bends it: `p[i]`, `y[i]` for each segment (radians). */
@@ -666,8 +759,10 @@ export class Tail {
     }
     // Points along a Catmull-Rom curve through the joints.
     const m = J.length - 1
-    for (let j = 0; j <= this.along; j++) {
-      const u = (j / this.along) * m
+    const pts = this.hose.pts
+    const along = this.hose.along
+    for (let j = 0; j <= along; j++) {
+      const u = (j / along) * m
       const k = Math.min(m - 1, Math.floor(u))
       const t = u - k
       const p0 = J[Math.max(0, k - 1)]
@@ -676,48 +771,24 @@ export class Tail {
       const p3 = J[Math.min(m, k + 2)]
       const t2 = t * t
       const t3 = t2 * t
-      const out = this.pts[j]
+      const out = pts[j]
       for (const c of ['x', 'y', 'z'] as const) out[c] = 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3)
     }
-    // Rings round the curve, their frames carried along it (no twisting).
-    const pos = this.geo.attributes.position as BufferAttribute
-    const nor = this.geo.attributes.normal as BufferAttribute
-    for (let j = 0; j <= this.along; j++) {
-      const a = this.pts[Math.max(0, j - 1)]
-      const c = this.pts[Math.min(this.along, j + 1)]
-      this.tan.subVectors(c, a).normalize()
-      if (j === 0) {
-        this.n.set(0, 1, 0)
-        if (Math.abs(this.tan.y) > 0.9) this.n.set(1, 0, 0)
-      }
-      this.n.addScaledVector(this.tan, -this.n.dot(this.tan)).normalize()
-      this.b.crossVectors(this.tan, this.n)
-      const s = j / this.along
-      const r = this.r0 + (this.r1 - this.r0) * s
-      const P0 = this.pts[j]
-      for (let i = 0; i <= this.ring; i++) {
-        const th = (i / this.ring) * Math.PI * 2
-        const cx = Math.cos(th)
-        const sx = Math.sin(th)
-        const nx = this.n.x * cx + this.b.x * sx
-        const ny = this.n.y * cx + this.b.y * sx
-        const nz = this.n.z * cx + this.b.z * sx
-        const v = j * (this.ring + 1) + i
-        pos.setXYZ(v, P0.x + nx * r, P0.y + ny * r, P0.z + nz * r)
-        nor.setXYZ(v, nx, ny, nz)
-      }
-    }
-    pos.needsUpdate = true
-    nor.needsUpdate = true
-    this.tip.position.copy(this.pts[this.along])
+    this.hose.skin(this.r0, this.r1)
+    this.tip.position.copy(pts[along])
     this.tip.scale.setScalar(this.r1)
   }
 }
 
 // ---------------------------------------------------------------- Hou Hou
 
-/** His tail: segment lengths and radii, root to tip. */
-const TAIL = [0.07, 0.068, 0.064, 0.06, 0.056, 0.052, 0.046, 0.04]
+/** His legs: how many rings each tube has, how wide it is at the hip and the ankle, and how far up inside his body it
+ *  starts (so it comes out of his round bottom with no edge). */
+const LEG_ROWS = 18
+const LEG_R = [0.064 * H, 0.05 * H]
+const LEG_IN = 0.05 * H
+/** His tail: segment lengths and radii, root to tip (the first one starts inside his body). */
+const TAIL = [0.11, 0.068, 0.064, 0.06, 0.056, 0.052, 0.046, 0.04]
 /** How much of a pose's curl each joint takes: a gentle bend, tightening into a curl at the tip (like the puppet's). */
 const CURL = [0, 0.25, 0.35, 0.45, 0.55, 0.75, 1.0, 1.2]
 
@@ -743,9 +814,7 @@ export class HouHou {
   private w: Record<State, number> = { stand: 1, run: 0, air: 0, roll: 0, kite: 0 }
   private poses: Record<State, Pose> = { stand: new Pose(), run: new Pose(), air: new Pose(), roll: new Pose(), kite: new Pose() }
   private out = new Pose()
-  private thighs: Bone[] = []
-  private shins: Bone[] = []
-  private knees: Group[] = []
+  private legHose: Hose[] = []
   private feet: Group[] = []
   private thigh = 0.09
   private shin = 0.09
@@ -782,7 +851,7 @@ export class HouHou {
     this.shadow = rig.root.children[0]
 
     // ---- His own face, ruff and tuft on the rig's head pivot ----
-    this.head = monkeyHead(rig, bag, { fur: C.monkeyFur, cream: C.monkeyCream, sky: C.monkeySky, skyShade: C.monkeySkyShade, brown: C.monkeyBrown, blush: C.monkeyBlush })
+    this.head = monkeyHead(rig, bag, { fur: C.monkeyFur, cream: C.monkeyCream, sky: C.monkeySky, skyShade: C.monkeySkyShade, brown: C.monkeyBrown, blush: C.monkeyBlush }, { ruffSmall: true, noBlush: true, noShade: true })
 
     // ---- Body: the rig's stub legs taken away (his own legs run), a cream tummy ----
     dropStubs(rig, H)
@@ -794,11 +863,10 @@ export class HouHou {
     this.thigh = reachDown * 0.53
     this.shin = reachDown * 0.53
     for (let i = 0; i < 2; i++) {
-      this.thighs.push(new Bone(bag, 0.066 * H, C.monkeyFur, rig.root))
-      this.shins.push(new Bone(bag, 0.054 * H, C.monkeyFur, rig.root))
-      const k = solid(P.sphere(0.058 * H, C.monkeyFur, {}, 14), bag, 2.5)
-      rig.root.add(k)
-      this.knees.push(k)
+      // (Each leg is one smooth tube from inside his body, round the knee, into the foot: no joints to see.)
+      const leg = new Hose(bag, C.monkeyFur, LEG_ROWS, 14, 4)
+      rig.root.add(leg.root)
+      this.legHose.push(leg)
       const f = new Group()
       f.add(solid(P.sphere(0.068 * H, C.monkeyCream, { at: [0, -0.012, 0.024], scale: [0.85, 0.55, 1.3] }, 18), bag, 2.5))
       rig.root.add(f)
@@ -807,8 +875,9 @@ export class HouHou {
 
     // ---- Tail: one smooth tube from the bottom of his back, bent by a chain of joints ----
     if (rig.tail) rig.tail.visible = false
-    this.tail = new Tail(bag, C.monkeyFur, TAIL, 0.027, 0.019)
-    this.tail.root.position.set(0, 0.2 * H, -0.13 * H)
+    this.tail = new Tail(bag, C.monkeyFur, TAIL, 0.03, 0.019)
+    // (Rooted well inside his body, so it never comes away from his back however it swings.)
+    this.tail.root.position.set(0, 0.215 * H, -0.085 * H)
     rig.body.add(this.tail.root)
     this.tailA = TAIL.map(() => ({ p: 0, y: 0 }))
 
@@ -1183,7 +1252,7 @@ export class HouHou {
     s.tw = 0.5
   }
 
-  /** Two-bone legs from his hips to where the pose puts his feet, knees bending forward. */
+  /** Two-bone legs from his hips to where the pose puts his feet, knees bending forward, each skinned as one tube. */
   private legs(o: Pose) {
     const b = this.rig.body
     tm.compose(b.position, b.quaternion, b.scale)
@@ -1213,9 +1282,17 @@ export class HouHou {
       const knee = hip.clone().addScaledVector(dir, along).addScaledVector(fwd, h)
       knee.x += s * 0.008
       const end = hip.clone().add(d)
-      this.thighs[i].set(hip, knee)
-      this.shins[i].set(knee, end)
-      this.knees[i].position.copy(knee)
+      // The tube: from a little way up inside his body, bending round the knee (a curve, never a corner), down into
+      // the foot.
+      const top = tv4.set(s * HIP[0] * 0.92, HIP[1] + LEG_IN, HIP[2]).applyMatrix4(tm)
+      const mid = tv5.copy(knee).multiplyScalar(2).addScaledVector(top, -0.5).addScaledVector(end, -0.5)
+      const leg = this.legHose[i]
+      for (let j = 0; j <= LEG_ROWS; j++) {
+        const u = j / LEG_ROWS
+        const v = 1 - u
+        leg.pts[j].set(0, 0, 0).addScaledVector(top, v * v).addScaledVector(mid, 2 * u * v).addScaledVector(end, u * u)
+      }
+      leg.skin(LEG_R[0], LEG_R[1])
       this.feet[i].position.copy(end)
       this.feet[i].rotation.set(pitch, 0, 0)
     }

@@ -57,7 +57,7 @@ export type ChinaFriend = 'houhou' | 'yeye' | 'baobao' | 'doudou'
 
 export const CHINA_LOOKS: Record<ChinaFriend, Look> = {
   /** Hou Hou: a cheeky little golden monkey boy, cream hands, feet and tummy. houhou.ts gives him his sky-blue face, snub
-   *  nose, golden cheek ruff and tuft, two-bone legs, a long whippy tail and Ye Ye's lantern. */
+   *  nose, small golden ruff and tuft, smooth running legs, a long whippy tail and Ye Ye's lantern. */
   houhou: { species: 'monkey', height: 0.92, fur: C.monkeyFur, light: C.monkeyCream, dark: C.monkeyBrown, ear: C.monkeyCream },
   /** Ye Ye: Hou Hou's great-grandpa, the wall-keeper: the same monkey, old and pale gold, a cane in one hand (the rig's
    *  own, in his left), a little stooped. yeye.ts gives him his face, the long white beard, bushy brows and the lantern. */
