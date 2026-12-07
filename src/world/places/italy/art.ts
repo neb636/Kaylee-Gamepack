@@ -22,11 +22,9 @@ import map from './assets/scene-italy-map.webp'
 import spina from './assets/sticker-spina.svg'
 import tambourine from './assets/tambourine.svg'
 import tomato from './assets/topping-tomato.svg'
-import civetta from './assets/civetta.webp'
 import romanHorn from './assets/roman-horn.svg'
 
 export const art = {
-  civetta,
   romanHorn,
   basil,
   bruno,
