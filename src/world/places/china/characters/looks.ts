@@ -60,7 +60,7 @@ export const CHINA_LOOKS: Record<ChinaFriend, Look> = {
    *  nose, small golden ruff and tuft, smooth running legs, a long whippy tail and Ye Ye's lantern. */
   houhou: { species: 'monkey', height: 0.92, fur: C.monkeyFur, light: C.monkeyCream, dark: C.monkeyBrown, ear: C.monkeyCream },
   /** Ye Ye: Hou Hou's great-grandpa, the wall-keeper: the same monkey, old and pale gold, a cane in one hand (the rig's
-   *  own, in his left), a little stooped. yeye.ts gives him his face, the long white beard, bushy brows and the lantern. */
+   *  own, in his left), a little stooped. yeye.ts gives him his face, the long white beard, white brows and the lantern. */
   yeye: { species: 'monkey', height: 1.0, chub: 1.06, fur: C.oldFur, light: C.oldCream, dark: C.monkeyBrown, ear: C.oldCream, extras: ['cane'] },
   /** Bao Bao: a round baby panda girl with a big happy open mouth and lashes; friends.ts ties her pink bow on. */
   baobao: { species: 'panda', height: 0.8, chub: 1.22, fur: C.pandaCream, light: C.pandaFluff, dark: C.pandaDark, ear: C.pandaSoft, lashes: true, open: true },
