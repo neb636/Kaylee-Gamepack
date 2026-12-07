@@ -4,7 +4,7 @@
   "title": "Wall flyin after",
   "video": "wall-flyin-after.mp4",
   "gif": "wall-flyin-after.gif",
-  "seconds": 11,
+  "seconds": 10,
   "browser": "webkit",
   "viewport": "ipad-landscape",
   "moments": [
@@ -12,7 +12,7 @@
       "name": "China wall story",
       "where": "#/world/china/wall/story",
       "seconds": 9,
-      "fps": 76.1,
+      "fps": 35.3,
       "status": "ok"
     }
   ]
