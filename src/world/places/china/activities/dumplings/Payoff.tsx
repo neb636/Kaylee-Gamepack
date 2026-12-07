@@ -1,23 +1,26 @@
 // The payoff: the whole restaurant claps, Chef Fu gives Sparkle a little chef hat, Lulu calls from her sick bed, and the
 // dim sum cart rolls by (tap a dish to hear its name). Then the stamp.
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
-import { bigCelebration, BigButton, Buddy, say, SparklePuppet, sounds, useAlive, useLandscape, wait, type PuppetHandle } from '../../../../../sdk'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { bigCelebration, Buddy, say, SparklePuppet, sounds, useAlive, useLandscape, useTimers, wait, type PuppetHandle } from '../../../../../sdk'
+import { HudButton } from '../../../../kit/Hud'
 import { art } from '../../art'
 import { L } from '../../lines'
 import { ChefHat, DimSumCart, Phone } from '../../props'
 import { ChefFu } from '../../puppets/ChefFu'
 import { DouDou } from '../../puppets/DouDou'
 import { DiningRoom, type Seat } from './Dining'
+import { CharSiuBao, EggTart, HarGow, SesameBall, SpringRolls } from './scene/Dimsum'
+import { dsfx } from './sfx'
 import { useWord } from './shared'
 
 const D = L.dumplings
 const DISHES = [
-  { id: 'harGow', img: art.harGow, line: D.dimsum.harGow },
-  { id: 'charSiuBao', img: art.charSiuBao, line: D.dimsum.charSiuBao },
-  { id: 'eggTart', img: art.eggTart, line: D.dimsum.eggTart },
-  { id: 'sesameBall', img: art.sesameBall, line: D.dimsum.sesameBall },
-  { id: 'springRoll', img: art.springRoll, line: D.dimsum.springRoll },
+  { id: 'harGow', dish: <HarGow />, line: D.dimsum.harGow },
+  { id: 'charSiuBao', dish: <CharSiuBao />, line: D.dimsum.charSiuBao },
+  { id: 'eggTart', dish: <EggTart />, line: D.dimsum.eggTart },
+  { id: 'sesameBall', dish: <SesameBall />, line: D.dimsum.sesameBall },
+  { id: 'springRoll', dish: <SpringRolls />, line: D.dimsum.springRoll },
 ] as const
 
 export function Payoff({ onDone }: { onDone: () => void }) {
@@ -29,15 +32,24 @@ export function Payoff({ onDone }: { onDone: () => void }) {
   const sparkle = useRef<PuppetHandle>(null)
   const [word, showWord] = useWord()
   const alive = useAlive()
+  const timers = useTimers()
+
+  // The dim sum cart's wheels, as it rolls in.
+  useEffect(() => {
+    const t = timers.later(() => dsfx.cart(), 1200)
+    return () => clearTimeout(t)
+  }, [])
 
   useEffect(() => {
     void (async () => {
       bigCelebration()
       sounds.fanfare()
+      dsfx.clap()
       for (const s of ['left', 'center', 'right'] as Seat[]) void refs[s].current?.play('cheer')
       await say(D.clap)
       if (!alive()) return
       setBeat('hat')
+      dsfx.hat()
       void chef.current?.play('toss')
       await wait(900)
       sounds.sparkle()
@@ -46,7 +58,7 @@ export function Payoff({ onDone }: { onDone: () => void }) {
       await say(D.hat)
       if (!alive()) return
       setBeat('lulu')
-      sounds.pop()
+      dsfx.call()
       await say(D.lulu)
       if (!alive()) return
       setBeat('bye')
@@ -58,10 +70,12 @@ export function Payoff({ onDone }: { onDone: () => void }) {
 
   const basket = (id: string, colors: ('pink' | 'green' | 'yellow' | 'cream')[]) => ({ id, colors })
   const cast = 'min(30vh, 22vw)'
+  const phoneW = landscape ? 'min(24vw, 20vh, 200px)' : 'min(30vw, 20vh, 200px)'
   return (
     <DiningRoom guests={{ left: 'bunnies', center: 'baobao', right: 'goose' }} refs={refs} served={{ left: basket('b', ['pink', 'green']), center: basket('c', ['cream', 'pink', 'yellow']), right: basket('g', ['yellow', 'yellow']) }} word={word}>
-      {/* Chef Fu, Sparkle (with her new hat) and Dou Dou stand in front of the tables. */}
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: landscape ? '2%' : '1%', display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 'min(3vw, 24px)', zIndex: 12 }}>
+      {/* Chef Fu, Sparkle (with her new hat) and Dou Dou stand in front of the tables (to the left on an upright screen,
+          clear of the stamp button). */}
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: landscape ? '2%' : '1%', display: 'flex', justifyContent: landscape ? 'center' : 'flex-start', paddingLeft: landscape ? 0 : '1%', alignItems: 'flex-end', gap: 'min(3vw, 24px)', zIndex: 12 }}>
         <div style={{ height: `calc(${cast} * 1.25)` }}>
           <ChefFu ref={chef} height="100%" />
         </div>
@@ -82,9 +96,10 @@ export function Payoff({ onDone }: { onDone: () => void }) {
       {/* Lulu calls from bed. */}
       <AnimatePresence>
         {(beat === 'lulu' || beat === 'bye' || beat === 'done') && (
-          <motion.div key="lulu" initial={{ scale: 0, rotate: 20 }} animate={{ scale: 1, rotate: 6 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'absolute', right: '3%', top: 'calc(var(--top-clear) + 10px)', width: 'min(24vw, 20vh, 200px)', aspectRatio: '0.62', zIndex: 14 }}>
+          <motion.div key="lulu" initial={{ scale: 0, rotate: 20 }} animate={{ scale: 1, rotate: 6 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'absolute', right: '3%', top: 'calc(var(--top-clear) + 10px)', width: phoneW, aspectRatio: '0.62', zIndex: 14 }}>
             <Phone style={{ height: '100%' }}>
-              <Buddy img={art.lulu} voice="lulu" height="80%" />
+              {/* sized from the phone's width, so all of her is on its screen */}
+              <Buddy img={art.lulu} voice="lulu" height={`calc((${phoneW} - 44px) * 1.1)`} />
             </Phone>
           </motion.div>
         )}
@@ -93,25 +108,19 @@ export function Payoff({ onDone }: { onDone: () => void }) {
       <motion.div initial={{ x: '-110%' }} animate={{ x: 0 }} transition={{ delay: 1.2, type: 'spring', bounce: 0.25, duration: 1.4 }} style={{ position: 'absolute', left: '1%', top: 'calc(var(--top-clear) + 10px)', width: landscape ? 'min(26vw, 34vh, 300px)' : 'min(40vw, 22vh, 300px)', zIndex: 13 }}>
         <DimSumCart
           top={DISHES.slice(0, 3).map((d) => (
-            <Dish key={d.id} img={d.img} line={d.line} label={d.id} />
+            <Dish key={d.id} dish={d.dish} line={d.line} label={d.id} />
           ))}
           bottom={DISHES.slice(3).map((d) => (
-            <Dish key={d.id} img={d.img} line={d.line} label={d.id} />
+            <Dish key={d.id} dish={d.dish} line={d.line} label={d.id} />
           ))}
         />
       </motion.div>
-      {beat === 'done' && (
-        <motion.div initial={{ scale: 0 }} animate={{ scale: [1, 1.08, 1] }} transition={{ scale: { repeat: Infinity, duration: 1.2 } }} style={{ position: 'absolute', right: '3%', bottom: landscape ? '4%' : '3%', zIndex: 18 }}>
-          <BigButton onClick={onDone} ariaLabel="Get my stamp">
-            🥟 ▶
-          </BigButton>
-        </motion.div>
-      )}
+      {beat === 'done' && <HudButton role="go" icon="play" slot="bottom-right" pulse label="Get my stamp" onClick={onDone} />}
     </DiningRoom>
   )
 }
 
-function Dish({ img, line, label }: { img: string; line: string; label: string }) {
+function Dish({ dish, line, label }: { dish: ReactNode; line: string; label: string }) {
   const [bounce, setBounce] = useState(0)
   return (
     <motion.button
@@ -119,13 +128,15 @@ function Dish({ img, line, label }: { img: string; line: string; label: string }
       key={bounce}
       animate={bounce ? { y: [0, -16, 0], rotate: [0, -8, 8, 0] } : {}}
       onClick={() => {
-        sounds.pop()
+        dsfx.dish()
         setBounce((b) => b + 1)
         void say(line)
       }}
-      style={{ width: '30%', minWidth: 44, background: 'none', border: 'none', padding: 0 }}
+      style={{ position: 'relative', width: '30%', minWidth: 44, background: 'none', border: 'none', padding: 0 }}
     >
-      <img src={img} alt="" style={{ width: '100%', display: 'block' }} />
+      {/* a finger-sized pad around a small dish (the cart is narrow on a phone) */}
+      <span style={{ position: 'absolute', left: '50%', top: '50%', width: '100%', height: '100%', minWidth: 64, minHeight: 64, translate: '-50% -50%' }} />
+      {dish}
     </motion.button>
   )
 }

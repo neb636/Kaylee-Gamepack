@@ -1,36 +1,14 @@
-// Furniture and props drawn in code, in China's sticker style (brown outline, flat fills, one shade band). The rooms are
-// generated back walls; everything she touches or that has to sit in front of a character is SVG, so it lines up at
-// every screen size and can move (lids lift, water bubbles, the steamer stack grows).
+// The Dumpling House's props, drawn in code in China's sticker style (brown outline, flat fills, one shade band):
+// everything she touches or that has to sit in front of a character, so it lines up at every screen size and can move
+// (lids lift, water bubbles, the steamer stack grows). The rooms behind them are activities/dumplings/scene/.
 import { motion } from 'motion/react'
 import type { CSSProperties, ReactNode } from 'react'
 import { DOUGH, Dumpling, type DoughColor } from './puppets/Dumpling'
+import { Flame, Tick } from './activities/dumplings/scene/icons'
 import { EYE, INK } from './puppets/ink'
 
 const S = { stroke: INK, strokeWidth: 5, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
 const thin = { ...S, strokeWidth: 3.2, fill: 'none' }
-
-/** The kitchen counter: a maple work top (where everything happens) over pink cabinet doors. Fills its box. */
-export function Counter({ style }: { style?: CSSProperties }) {
-  return (
-    <div style={{ position: 'absolute', inset: 0, ...style }}>
-      {/* Work top: seen a little from above, so it's a tall band. */}
-      <div style={{ position: 'absolute', left: -8, right: -8, top: 0, height: '62%', background: '#F8DDB0', borderTop: `6px solid ${INK}`, borderBottom: `6px solid ${INK}`, boxShadow: 'inset 0 -14px 0 #F0CC92' }}>
-        {[22, 48, 74].map((y) => (
-          <div key={y} style={{ position: 'absolute', left: 0, right: 0, top: `${y}%`, height: 3, background: '#EFC98E', borderRadius: 2 }} />
-        ))}
-      </div>
-      <div style={{ position: 'absolute', left: -8, right: -8, top: '62%', bottom: 0, background: '#F2A7BC' }}>
-        <div style={{ position: 'absolute', left: '3%', right: '3%', top: '14%', bottom: '10%', display: 'flex', gap: '2.5%' }}>
-          {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} style={{ flex: 1, background: '#F8C3D1', border: `5px solid ${INK}`, borderRadius: 16, position: 'relative' }}>
-              <div style={{ position: 'absolute', left: '50%', top: '16%', width: 24, height: 10, marginLeft: -12, background: '#FFC83D', border: `4px solid ${INK}`, borderRadius: 6 }} />
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
 
 /** Stove with a wok of water. `on` lights the flame and makes the water bubble. The knob is a real button. */
 export function Stove({ on, onKnob, hint, children, style }: { on: boolean; onKnob?: () => void; hint?: boolean; children?: ReactNode; style?: CSSProperties }) {
@@ -61,9 +39,11 @@ export function Stove({ on, onKnob, hint, children, style }: { on: boolean; onKn
         className={hint ? 'world-glow' : undefined}
         animate={hint ? { scale: [1, 1.15, 1] } : { rotate: on ? 90 : 0 }}
         transition={hint ? { repeat: Infinity, duration: 0.9 } : { type: 'spring' }}
-        style={{ position: 'absolute', left: '50%', bottom: '2%', translate: '-50% 0', width: 'max(88px, 34%)', aspectRatio: '1', borderRadius: '50%', background: on ? '#FF7A59' : '#FFC83D', border: `5px solid ${INK}`, boxShadow: 'var(--shadow)', display: 'grid', placeItems: 'center', fontSize: 30 }}
+        style={{ position: 'absolute', left: '50%', bottom: '2%', translate: '-50% 0', width: 'max(88px, 34%)', aspectRatio: '1', borderRadius: '50%', background: on ? '#FF7A59' : '#FFC83D', border: `5px solid ${INK}`, boxShadow: 'var(--shadow)', display: 'grid', placeItems: 'center' }}
       >
-        🔥
+        {/* a notch on the rim shows the knob turning; the flame stays upright */}
+        <div style={{ position: 'absolute', left: '46%', top: '5%', width: '8%', height: '13%', borderRadius: 4, background: INK }} />
+        <Flame style={{ width: '46%', rotate: on && !hint ? '-90deg' : '0deg', transition: 'rotate .25s' }} />
       </motion.button>
     </div>
   )
@@ -187,7 +167,7 @@ export function Ticket({ colors, done = 0, ribbon, face, style }: { colors: Doug
         {colors.map((c, i) => (
           <div key={i} style={{ position: 'relative' }}>
             <Dumpling state="cooked" face="smile" color={c} size="var(--ticket-d)" />
-            {i < done && <span style={{ position: 'absolute', right: -4, bottom: -4, fontSize: 'calc(var(--ticket-d) * 0.45)' }}>✅</span>}
+            {i < done && <Tick style={{ position: 'absolute', right: -5, bottom: -5, width: 'calc(var(--ticket-d) * 0.52)' }} />}
           </div>
         ))}
       </div>

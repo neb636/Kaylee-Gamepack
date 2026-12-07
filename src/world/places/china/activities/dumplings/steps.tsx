@@ -3,10 +3,11 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { burst, say, sounds, usePointerDrag, useAlive, wait, type PuppetHandle, useTimers } from '../../../../../sdk'
-import { sfx } from '../../../../kit/sfx'
 import { L } from '../../lines'
 import { Cleaver, DoughSnake, FillingBowl, RollingPin } from '../../props'
 import { Dumpling, type DoughColor } from '../../puppets/Dumpling'
+import { HandMark, PointHand } from './scene/icons'
+import { dsfx } from './sfx'
 import { circleTracker, play } from './shared'
 
 const D = L.dumplings
@@ -31,7 +32,7 @@ export function Knead({ chef, onDone, onWord }: StepProps & { onWord: () => void
     const next = n + 1
     setN(next)
     void dough.current?.play('squish')
-    sfx.thump()
+    dsfx.squish()
     void play(chef, 'knead')
     if (next === 1) onWord()
     if (next < 3) void say(D.kneadCount[next - 1])
@@ -74,7 +75,7 @@ export function Snake({ onDone, color = 'cream' }: StepProps) {
   }
   const finish = () => {
     setSnake(true)
-    sfx.fwip()
+    dsfx.stretch()
     sounds.correct()
     timers.later(onDone, 700)
   }
@@ -85,14 +86,14 @@ export function Snake({ onDone, color = 'cream' }: StepProps) {
       if (s > 0.55) return finish()
       setStretch(s)
       apply(s)
-      sfx.fwip()
+      dsfx.stretch()
     },
     onTap: () => {
       const s = stretch + 0.34
       if (s >= 1) return finish()
       setStretch(s)
       apply(s)
-      sfx.fwip()
+      dsfx.stretch()
     },
     disabled: snake,
   })
@@ -105,8 +106,8 @@ export function Snake({ onDone, color = 'cream' }: StepProps) {
       ) : (
         <div ref={el} role="button" aria-label="dough" style={{ transformOrigin: '50% 100%', transition: 'transform .12s' }}>
           <Dumpling state="dough" face="content" color={color} size={`calc(${BIG} * 0.8)`} />
-          <motion.div animate={{ x: [-50, 50, -50] }} transition={{ repeat: Infinity, duration: 1.6 }} style={{ textAlign: 'center', fontSize: 44, marginTop: -20 }}>
-            👆
+          <motion.div animate={{ x: [-50, 50, -50] }} transition={{ repeat: Infinity, duration: 1.6 }} style={{ display: 'flex', justifyContent: 'center', marginTop: -14 }}>
+            <PointHand style={{ width: 46 }} />
           </motion.div>
         </div>
       )}
@@ -125,8 +126,7 @@ export function Chop({ onDone, color = 'cream' }: StepProps) {
     const next = cuts + 1
     setSwing((s) => s + 1)
     setCuts(next)
-    sfx.thump()
-    sfx.crack()
+    dsfx.chop()
     if (next === 3)
       void (async () => {
         await wait(450)
@@ -178,7 +178,7 @@ export function Roll({ chef, onDone, color = 'cream' }: StepProps) {
     if (count.current >= 4) return
     const next = ++count.current
     setPasses(next)
-    sfx.fwip()
+    dsfx.roll()
     sounds.note(next * 2)
     void play(chef, 'nod')
     if (next === 4)
@@ -222,8 +222,8 @@ export function Roll({ chef, onDone, color = 'cream' }: StepProps) {
       {passes < 4 && (
         <div ref={pin} role="button" aria-label="rolling pin" style={{ position: 'absolute', bottom: '20%', width: 'min(80cqw, 520px)', cursor: 'grab', padding: '20px 0' }}>
           <RollingPin />
-          <motion.div animate={{ y: [-40, 40, -40] }} transition={{ repeat: Infinity, duration: 1.4 }} style={{ position: 'absolute', left: '50%', top: '70%', fontSize: 40, pointerEvents: 'none' }}>
-            👆
+          <motion.div animate={{ y: [-40, 40, -40] }} transition={{ repeat: Infinity, duration: 1.4 }} style={{ position: 'absolute', left: '50%', top: '70%', pointerEvents: 'none' }}>
+            <PointHand style={{ width: 44 }} />
           </motion.div>
         </div>
       )}
@@ -253,14 +253,14 @@ export function Fill({ chef, onDone, color = 'cream' }: StepProps) {
   const tap = () => {
     if (!filled) {
       setFilled(true)
-      sounds.place()
+      dsfx.spoon()
       next(1500)
       return
     }
     if (blorped.current) return
     blorped.current = true
     setBlorp(true)
-    sfx.splash()
+    dsfx.blorp()
     void play(chef, 'laugh')
     void say(D.blorp)
     clearTimeout(timer.current)
@@ -305,6 +305,7 @@ export function Pleat({ onDone, color = 'cream', laps = 1, size = BIG, auto }: S
     if (next <= count.current) return
     count.current = next
     setFolds(next)
+    dsfx.fold()
     sounds.note(next + 2)
     void dumpling.current?.play('pop')
     if (next === need) {
@@ -348,9 +349,9 @@ export function Pleat({ onDone, color = 'cream', laps = 1, size = BIG, auto }: S
       {!finished && !auto && (
         <motion.svg viewBox="0 0 100 100" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 3, ease: 'linear' }} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' }}>
           <circle cx={50} cy={50} r={47} fill="none" stroke="#FFC83D" strokeWidth={2.4} strokeDasharray="4 6" strokeLinecap="round" />
-          <text x={50} y={6} fontSize={12} textAnchor="middle">
-            👆
-          </text>
+          <g transform="translate(43.5 -10) scale(0.13)">
+            <HandMark />
+          </g>
         </motion.svg>
       )}
       <Dumpling ref={dumpling} state={folds === 0 ? 'filled' : 'pleated'} pleats={folds / need} face={finished ? 'content' : 'smile'} color={color} size={size} />

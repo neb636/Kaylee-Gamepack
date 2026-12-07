@@ -3,10 +3,10 @@
 // service and come back later to the next one.
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { BigButton, say, SparklePuppet, useSaved, type PuppetHandle, useTimers } from '../../../../../sdk'
+import { say, SparklePuppet, useSaved, type PuppetHandle, useTimers } from '../../../../../sdk'
+import { HudButton } from '../../../../kit/Hud'
 import { useSections } from '../../../../kit/sections'
 import { StoryBeat } from '../../../../kit/StoryBeat'
-import { art } from '../../art'
 import { L } from '../../lines'
 import { DouDou } from '../../puppets/DouDou'
 import type { ActivityProps } from '../../Place'
@@ -15,7 +15,11 @@ import type { Basket } from './cook'
 import { Dining1, Dining2, Dining3 } from './Dining'
 import { OldTown } from './OldTown'
 import { Payoff } from './Payoff'
+import { BundScene } from './scene/BundScene'
+import { DiningScene } from './scene/DiningScene'
+import { Star } from './scene/icons'
 import SECTIONS from './sections'
+import { dsfx, type DumplingPlace } from './sfx'
 import { RIBBON, SAMPLE_SIX, Service1, Service2, Service3 } from './services'
 import { useWord } from './shared'
 import { WordCard } from '../../WordCard'
@@ -67,6 +71,11 @@ export function DumplingHouse({ onDone, setProgress }: ActivityProps) {
   const linked = (p: Phase) => (start === p ? param('at') : undefined)
   const linkedMade = start === 'k3' ? decode(param('baskets'))[0]?.colors : undefined
 
+  // Each place has its own ambience: the river, the old town's garden, the kitchen, the dining room (breaks and the
+  // payoff are in the dining room too, so it plays through).
+  const place: DumplingPlace = phase === 'arrive' ? 'bund' : phase === 'walk' ? 'town' : phase === 'k1' || phase === 'k2' || phase === 'k3' ? 'kitchen' : 'dining'
+  useEffect(() => dsfx.bed(place), [place])
+
   useEffect(() => {
     setProgress(SERVED.slice(0, done).reduce((a, b) => a + b, 0), TOTAL)
   }, [done])
@@ -95,7 +104,7 @@ export function DumplingHouse({ onDone, setProgress }: ActivityProps) {
           <StoryBeat
             lines={D.arrive}
             friend={<DouDou height="100%" />}
-            bg={art.bgBund}
+            scene={<BundScene />}
             onDone={() => setPhase('walk')}
           />
           <ArriveWord show={showWord} />
@@ -157,17 +166,19 @@ function Break({ onNext }: { onNext: () => void }) {
     return () => clearTimeout(t)
   }, [])
   return (
-    <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(rgba(255,247,240,.4), rgba(255,247,240,.4)), url(${art.bgDining}) center / cover`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'min(24px, 3vh)', padding: 'var(--top-clear) 20px 20px' }}>
-      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} style={{ background: '#fff', borderRadius: 'var(--radius)', padding: '12px 26px', boxShadow: 'var(--shadow)', fontSize: 'clamp(22px, min(4vw, 5vh), 38px)', fontWeight: 600, textAlign: 'center' }}>
-        ⭐ {D.serviceDone}
+    <div style={{ position: 'absolute', inset: 0 }}>
+      <DiningScene empty />
+      <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'min(24px, 3vh)', padding: 'var(--top-clear) 20px 20px' }}>
+      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} style={{ background: '#fff', borderRadius: 'var(--radius)', padding: '12px 26px', boxShadow: 'var(--shadow)', fontSize: 'clamp(22px, min(4vw, 5vh), 38px)', fontWeight: 600, textAlign: 'center', display: 'flex', alignItems: 'center', gap: '0.4em' }}>
+        <Star style={{ width: '1.25em', flex: 'none' }} />
+        {D.serviceDone}
       </motion.div>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'min(20px, 3vw)' }}>
         <SparklePuppet ref={sparkle} height="min(280px, 32vh, 40vw)" lookToward={0.5} />
         <DouDou ref={dou} height="min(240px, 28vh, 34vw)" />
       </div>
-      <BigButton onClick={onNext} ariaLabel="Next customers">
-        🥟 ▶
-      </BigButton>
+      <HudButton role="go" icon="play" size="lg" pulse label="Next customers" onClick={onNext} />
+      </div>
     </div>
   )
 }
