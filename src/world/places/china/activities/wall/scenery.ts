@@ -18,11 +18,15 @@ import type { WallLine } from './wallGeo'
 
 // ---------------------------------------------------------------------------------------------- the forest
 
-/** Near the camera the full trees (outlined out to INK m), each one InstancedMesh per kind refilled as the camera moves
- *  (never more than its cap); further off every tree is a crown facing the camera (crowns.ts). */
+/** Near the camera the full trees (their ink line fading out between INK - 15 and INK m), each one InstancedMesh per kind refilled as the
+ *  camera moves; further off every tree is a crown facing the camera (crowns.ts). The crowns shrink away inside DETAIL,
+ *  so every tree in there must be drawn: the caps sit above the most ever in reach (oak 612, pine 273, shrub 104 on any
+ *  section), or the trees past the cap leave holes that open and close as he runs. */
 const DETAIL = 125
-const INK = 75
-const CAP = { oak: 180, pine: 115, shrub: 120 }
+const INK = 85
+/** How far the camera moves before the trees are picked again (m): the ink line is kept that much past INK. */
+const REPICK = 6
+const CAP = { oak: 760, pine: 340, shrub: 160 }
 
 const GREENS = ['#5DA453', '#6BB25A', '#4E9A55', '#7DBE5E', '#8CC762', '#56A06A', '#479150', '#93C96A', '#6AA84E', '#7BA94E']
 const PINES = ['#3F7F5A', '#4A8A60', '#3C7452', '#557F4E', '#48865A']
@@ -166,7 +170,7 @@ export class Forest {
   readonly crowns: Crowns
   private at = new Vector3(Infinity, 0, 0)
   private dir = new Vector3()
-  readonly counts = { trees: 0, crowns: 0, shown: 0 }
+  readonly counts = { trees: 0, crowns: 0, shown: 0, wanted: 0 }
 
   constructor(ground: Ground, line: WallLine, bag: Bag) {
     const K = kinds()
@@ -260,24 +264,29 @@ export class Forest {
     const flat = Math.hypot(look.x, look.z)
     const fx = flat > 0.3 ? look.x / flat : 0
     const fz = flat > 0.3 ? look.z / flat : 0
-    if (this.at.distanceTo(cam) < 6 && fx * this.dir.x + fz * this.dir.z > 0.995) return
+    if (this.at.distanceTo(cam) < REPICK && fx * this.dir.x + fz * this.dir.z > 0.995) return
     this.at.copy(cam)
     this.dir.set(fx, 0, fz)
     const lists: [number, number][][] = [[], [], []]
     this.trees.near(cam.x, cam.z, DETAIL + 22, fx, fz, (t, d) => lists[this.trees.kind[t]].push([t, d]))
-    lists.forEach((l, k) => this.drawn[k].fill(this.trees, l, INK))
+    lists.forEach((l, k) => this.drawn[k].fill(this.trees, l, INK + REPICK))
     this.counts.shown = this.drawn.reduce((n, d) => n + d.mesh.count, 0)
+    this.counts.wanted = lists.reduce((n, l) => n + l.length, 0)
   }
 }
 
-/** The trees' ink line in China's warm brown (the engine's instanced line, recolored). */
+/** The trees' ink line in China's warm brown (the engine's instanced line, recolored), thinning to nothing by INK m from
+ *  the camera so it never switches on or off where it shows. */
 function brownOutline(bag: Bag) {
   const made = new Map<number, ShaderMaterial>()
   return (px: number) => {
     let m = made.get(px)
     if (!m) {
       const base = instancedOutlineMaterial(px)
-      m = bag.add(new ShaderMaterial({ uniforms: { ...base.uniforms, uColor: { value: new Color('#4E3A22') } }, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader, side: BackSide, fog: true }))
+      const fade = `float w = uPx * uScale * clamp(14.0 / max(clip.w, 1.0), 0.55, 1.0) * (1.0 - smoothstep(${(INK - 15).toFixed(1)}, ${INK.toFixed(1)}, distance(m[3].xz, cameraPosition.xz)));`
+      const vertexShader = base.vertexShader.replace(/float w = [^\n]*;/, fade)
+      if (vertexShader === base.vertexShader) throw new Error('outline shader changed: the trees\' ink fade needs updating')
+      m = bag.add(new ShaderMaterial({ uniforms: { ...base.uniforms, uColor: { value: new Color('#4E3A22') } }, vertexShader, fragmentShader: base.fragmentShader, side: BackSide, fog: true }))
       made.set(px, m)
     }
     return m
