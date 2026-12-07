@@ -150,7 +150,10 @@ objects in a scene (fine in UI chips). Two different things must not look alike.
 
 ## Offline
 
-Deployed builds play offline (`src/offline/sw.js`, its file list written by `scripts/vite-offline.ts`).
+The main deploy plays offline (`src/offline/sw.js`, its file list written by `scripts/vite-offline.ts`). PR previews
+never do: a preview build (`BASE_PATH` `/<repo>/pr-preview/pr-<n>/`) writes no `sw.js` and registers no worker, and
+opening one removes a worker and copies an older preview build left (`src/offline/preview.ts`). Saving every
+preview's 3,500 files got GitHub Pages to rate-limit whoever tested them.
 - `index.html` is **network first**, never cache-first: the saved copy answers only when the network fails, returns
   something that isn't the app (a hotel wifi login page; every build's `index.html` carries
   `<meta name="gamepack-offline">`), or takes over 4 s.

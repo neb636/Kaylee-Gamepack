@@ -1,9 +1,19 @@
-// Registers the offline worker (src/offline/sw.js) in deployed builds, and asks it to top up its copies whenever
-// the app opens online. Not in `npm run dev` or test browsers, so tests and QA always hit the network.
+// Registers the offline worker (src/offline/sw.js) in the main deploy, and asks it to top up its copies whenever
+// the app opens online. Not in `npm run dev` or test browsers, so tests and QA always hit the network. Never in a PR
+// preview (src/offline/preview.ts): there it only removes a worker and copies an older preview build left behind.
 import posthog, { isPostHogEnabled } from '../posthog'
+import { forgetPreviewWorker } from './preview'
+// Set at build time from BASE_PATH by scripts/vite-offline.ts, so a preview's bundle has no registering code at all.
+const preview = import.meta.env.VITE_OFFLINE_PREVIEW === true
 const enabled = import.meta.env.PROD && 'serviceWorker' in navigator && (!navigator.webdriver || location.search.includes('sw=1'))
 
-if (enabled) {
+if (import.meta.env.PROD && preview) {
+  void forgetPreviewWorker(import.meta.env.BASE_URL, {
+    origin: location.origin,
+    serviceWorker: 'serviceWorker' in navigator ? navigator.serviceWorker : undefined,
+    caches: 'caches' in window ? caches : undefined,
+  }).catch(() => {})
+} else if (enabled) {
   window.addEventListener('load', async () => {
     try {
       await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`)
