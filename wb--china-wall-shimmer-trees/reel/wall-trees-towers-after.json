@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "wall-trees-towers-after",
+  "title": "Wall trees towers after",
+  "video": "wall-trees-towers-after.mp4",
+  "gif": "wall-trees-towers-after.gif",
+  "seconds": 16,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "China wall leg2",
+      "where": "#/world/china/wall/leg2?seed=7&tower=3&lanterns=40",
+      "seconds": 14,
+      "fps": 62.9,
+      "status": "ok"
+    }
+  ]
+}
