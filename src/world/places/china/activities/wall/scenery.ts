@@ -11,7 +11,7 @@ import { hullGeometry, instancedOutlineMaterial } from '../../../../engine3d/out
 import { joinParts, leafBlob, plantPart, tintedToon } from '../../../../engine3d/plants'
 import { over, radialAlpha, softTexture } from '../../../../engine3d/softTexture'
 import type { Halos } from './brick'
-import { Crowns, DISSOLVE, DITHER, type Crown } from './crowns'
+import { crownOver, Crowns, DISSOLVE, DITHER, type Crown, type Leaves } from './crowns'
 import type { GlowBuild, V3 } from './build'
 import type { Ground } from './ridge'
 import type { WallLine } from './wallGeo'
@@ -35,49 +35,82 @@ const PINES = ['#3F7F5A', '#4A8A60', '#3C7452', '#557F4E', '#48865A']
 const AUTUMN = ['#F2B84A', '#F09A48', '#E9C25A', '#E8894E']
 const PINK = ['#FF9CC4', '#F7B0D0']
 
+/** How wide a plant's leaves look from any side (the mean of a dozen views round it) and where they start and stop
+ *  (m up), for its crown far off (crowns.ts `crownOver`). */
+function leavesOf(parts: BufferGeometry[]): Leaves {
+  let w = 0
+  let y0 = Infinity
+  let y1 = -Infinity
+  for (let a = 0; a < 12; a++) {
+    const c = Math.cos((a * Math.PI) / 12)
+    const s = Math.sin((a * Math.PI) / 12)
+    let lo = Infinity
+    let hi = -Infinity
+    for (const g of parts) {
+      const p = g.attributes.position
+      for (let i = 0; i < p.count; i++) {
+        const t = p.getX(i) * c + p.getZ(i) * s
+        lo = Math.min(lo, t)
+        hi = Math.max(hi, t)
+        y0 = Math.min(y0, p.getY(i))
+        y1 = Math.max(y1, p.getY(i))
+      }
+    }
+    w += (hi - lo) / 12
+  }
+  return { w, y0, y1 }
+}
+
+/** A plant's shape from its trunk (if any) and its leaves, and where the leaves reach. */
+function plant(trunk: BufferGeometry | null, leaves: BufferGeometry[]) {
+  const at = leavesOf(leaves)
+  return { geo: joinParts(trunk ? [trunk, ...leaves] : leaves), leaves: at }
+}
+
 /** China's ridge plants: a broadleaf crown (the engine's), a flat-topped pine (like the old pines on the ridges in the
- *  paintings) and a round bush. */
+ *  paintings) and a round bush; and where each one's leaves reach (by id: 0 oak, 1 pine, 2 bush). */
 function kinds() {
   const base = forestKinds()
   for (const k of [base.bamboo, base.banana, base.palm, base.tuft, base.tall, base.canopy, base.far]) k.geo.dispose()
+  const pineAt = plant(plantPart(new CylinderGeometry(0.2, 0.34, 6, 5, 1, true), '#8A6B5A', 0, { at: [0, 3, 0], rot: [0.06, 0, 0.05] }), [
+    leafBlob(2.5, '#FFFFFF', [0.35, 6.6, 0.1], [1.35, 0.36, 1.2], 70, [7, 3]),
+    leafBlob(2.0, '#E2EBDA', [-1.1, 5.3, 0.6], [1.3, 0.4, 1.1], 71, [7, 3]),
+    leafBlob(1.5, '#F4F8EE', [0.7, 7.6, -0.4], [1.2, 0.45, 1.1], 72, [6, 3]),
+  ])
   const pine: PlantKind = {
-    geo: joinParts([
-      plantPart(new CylinderGeometry(0.2, 0.34, 6, 5, 1, true), '#8A6B5A', 0, { at: [0, 3, 0], rot: [0.06, 0, 0.05] }),
-      leafBlob(2.5, '#FFFFFF', [0.35, 6.6, 0.1], [1.35, 0.36, 1.2], 70, [7, 3]),
-      leafBlob(2.0, '#E2EBDA', [-1.1, 5.3, 0.6], [1.3, 0.4, 1.1], 71, [7, 3]),
-      leafBlob(1.5, '#F4F8EE', [0.7, 7.6, -0.4], [1.2, 0.45, 1.1], 72, [6, 3]),
-    ]),
+    geo: pineAt.geo,
     h: 8.2,
     px: 1.4,
     colors: PINES,
   }
   // (A round bush of three soft lumps: the engine's is too faceted this close under the wall.)
   base.shrub.geo.dispose()
+  const shrubAt = plant(null, [
+    leafBlob(1.5, '#FFFFFF', [0, 1.25, 0], [1.2, 0.82, 1.1], 60, [9, 6]),
+    leafBlob(1.15, '#E6EEDD', [1.05, 0.95, 0.45], [1, 0.82, 1], 61, [8, 5]),
+    leafBlob(1.05, '#F2F6EC', [-0.9, 1.05, -0.5], [1, 0.86, 1], 62, [8, 5]),
+  ])
   const shrub: PlantKind = {
-    geo: joinParts([
-      leafBlob(1.5, '#FFFFFF', [0, 1.25, 0], [1.2, 0.82, 1.1], 60, [9, 6]),
-      leafBlob(1.15, '#E6EEDD', [1.05, 0.95, 0.45], [1, 0.82, 1], 61, [8, 5]),
-      leafBlob(1.05, '#F2F6EC', [-0.9, 1.05, -0.5], [1, 0.86, 1], 62, [8, 5]),
-    ]),
+    geo: shrubAt.geo,
     h: 2.5,
     px: 1.2,
     colors: GREENS,
   }
   // (The engine's broadleaf tree, its lumps rounder: up close under the wall the low-poly ones look like rocks.)
   base.broadleaf.geo.dispose()
+  const oakAt = plant(plantPart(new CylinderGeometry(0.22, 0.36, 3.4, 6), '#8A6B5A', 0, { at: [0, 1.7, 0] }), [
+    leafBlob(3, '#FFFFFF', [0, 6.2, 0], [1.2, 0.85, 1.15], 1, [8, 5]),
+    leafBlob(2.5, '#E6EEDE', [2.3, 4.9, 0.8], [1, 0.85, 1], 2, [7, 5]),
+    leafBlob(2.6, '#E0E9D8', [-2.1, 5, -0.7], [1, 0.85, 1], 3, [7, 5]),
+    leafBlob(2.3, '#D2DDCA', [0.2, 4.5, -2.3], [1, 0.8, 1], 4, [6, 4]),
+  ])
   const oak: PlantKind = {
-    geo: joinParts([
-      plantPart(new CylinderGeometry(0.22, 0.36, 3.4, 6), '#8A6B5A', 0, { at: [0, 1.7, 0] }),
-      leafBlob(3, '#FFFFFF', [0, 6.2, 0], [1.2, 0.85, 1.15], 1, [8, 5]),
-      leafBlob(2.5, '#E6EEDE', [2.3, 4.9, 0.8], [1, 0.85, 1], 2, [7, 5]),
-      leafBlob(2.6, '#E0E9D8', [-2.1, 5, -0.7], [1, 0.85, 1], 3, [7, 5]),
-      leafBlob(2.3, '#D2DDCA', [0.2, 4.5, -2.3], [1, 0.8, 1], 4, [6, 4]),
-    ]),
+    geo: oakAt.geo,
     h: 8.6,
     px: 1.6,
     colors: GREENS,
   }
-  return { oak, shrub, pine }
+  return { oak, shrub, pine, leaves: [oakAt.leaves, pineAt.leaves, shrubAt.leaves] }
 }
 
 /** Trees placed once: where (for picking them), their matrix and color, and their kind. */
@@ -187,16 +220,18 @@ export class Forest {
       return c
     }
     /** A plant at (x, z), `k` times its size, its top under `cap` (smaller, or none if it would be tiny); and its crown
-     *  for further off. */
+     *  for further off, over its leaves exactly (no tree grows or jumps as the two dissolve into each other). */
     const put = (id: number, kind: PlantKind, x: number, z: number, k: number, cap: number) => {
       const y = ground.at(x, z)
       if (y + kind.h * k > cap) k = (cap - y) / kind.h
       if (k < 0.45) return false
       q.setFromAxisAngle(yAxis, rand() * Math.PI * 2)
       const c = tint(id === 1, x, z, kind.colors)
-      this.trees.add(x, z, new Matrix4().compose(new Vector3(x, y - 0.25 * k, z), q, new Vector3(k, k * (0.88 + rand() * 0.24), k)), c, id)
-      const h = kind.h * k
-      crowns.push(id === 1 ? { x, y: y + h * 0.62, z, size: h * 0.95, c, shape: 1 } : { x, y: y + h * (id === 2 ? 0.45 : 0.6), z, size: h * (id === 2 ? 1.1 : 0.9), c, shape: 0 })
+      const base = y - 0.25 * k
+      const ky = k * (0.88 + rand() * 0.24)
+      this.trees.add(x, z, new Matrix4().compose(new Vector3(x, base, z), q, new Vector3(k, ky, k)), c, id)
+      const L = K.leaves[id]
+      crowns.push(crownOver(x, z, { w: L.w * k, y0: base + L.y0 * ky, y1: base + L.y1 * ky }, c, id === 1 ? 1 : 0))
       return true
     }
     /** How tall a tree may be here: 4 m under the walkway near the wall, more further down the slope. */
@@ -241,7 +276,8 @@ export class Forest {
         const pine = rand() < 0.15
         const size = Math.min(11.5 + rand() * 5.5, (capAt(x, z, d) - y) * 0.9)
         if (size < 3) continue
-        crowns.push({ x, y: y + size * (pine ? 0.7 : 0.62), z, size: size * (pine ? 1.05 : 1), c: tint(pine, x, z, pine ? PINES : GREENS), shape: pine ? 1 : 0 })
+        const w = size * (pine ? 1.05 : 1)
+        crowns.push({ x, y: y + size * (pine ? 0.7 : 0.62), z, w, h: w, c: tint(pine, x, z, pine ? PINES : GREENS), shape: pine ? 1 : 0 })
       }
     this.counts.crowns = crowns.length
     // (Tiles: 600 m along the frame, either side of the wall: she looks along it, so most are in view, but the ones past

@@ -2,13 +2,15 @@
 // brick paving either side, a kerb at each edge, steps where it climbs), a crenellated outer parapet with a loophole in
 // each merlon on the left, a lower plain parapet on the right, and the wall's body down to the ridge (stone base courses
 // under brick, leaning in a little as it rises). Merged into ~100 m sectors (each one mesh and its ink line), the
-// towers (towers.ts) in with them, so the sectors out of view aren't drawn.
-import { Group, Mesh, Vector3, type BufferGeometry, type Material } from 'three'
+// towers (towers.ts) in with them, so the sectors out of view aren't drawn, and the far ones drawn simply (fade.ts hands
+// one over to the other).
+import { Group, Mesh, Vector3, type BufferGeometry, type MeshToonMaterial } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { makeHull } from '../../../../engine3d/outline'
 import { INK, K } from './brick'
 import { MeshBuild, type V3 } from './build'
 import { HALF, type Course, type Sample } from './course'
+import { fadingBrick, fadingInk } from './fade'
 import type { Ground } from './ridge'
 
 export const BRICK = '#CDB89A'
@@ -102,25 +104,31 @@ export class Sectors {
     while (this.list.length <= i) this.list.push({ out: new MeshBuild(), plain: new MeshBuild(), lod: new MeshBuild() })
     return this.list[i]
   }
-  /** Each sector as one mesh plus its ink line. */
-  meshes(mat: Material, bag: Bag): Sector[] {
+  /** Each sector as one mesh plus its ink line, and its simple one. A sector with a simple one dissolves into it across
+   *  the band (fade.ts); one without is always drawn in full. */
+  meshes(brick: MeshToonMaterial, bag: Bag): Sector[] {
     const out: Sector[] = []
+    const nearMat = fadingBrick(brick, 'near', bag)
+    const farMat = fadingBrick(brick, 'far', bag)
+    const ink = fadingInk(1.5, INK, bag)
     for (const b of this.list) {
       if (!b.out.verts && !b.plain.verts) continue
       const all = new MeshBuild()
       all.add(b.out)
       all.add(b.plain)
       const geo: BufferGeometry = bag.add(all.geometry())
+      const fades = b.lod.verts > 0
       const g = new Group()
-      g.add(new Mesh(geo, mat))
+      g.add(new Mesh(geo, fades ? nearMat : brick))
       if (b.out.verts) {
         const lined = b.out.geometry()
         const hull = makeHull(lined, 1.5, INK)
+        if (fades) hull.material = ink
         lined.dispose()
         bag.add(hull.geometry)
         g.add(hull)
       }
-      const lod = b.lod.verts ? new Mesh(bag.add(b.lod.geometry()), mat) : null
+      const lod = fades ? new Mesh(bag.add(b.lod.geometry()), farMat) : null
       const sph = geo.boundingSphere!
       out.push({ near: g, lod, center: sph.center.clone(), radius: sph.radius })
     }
