@@ -1,9 +1,9 @@
-// Great Barrier Reef: snorkel hide-and-seek. Find the sea turtle (still her picture), the clownfish in her anemone, the starfish, then the
+// Great Barrier Reef: snorkel hide-and-seek. Find the sea turtle, the clownfish in her anemone, the starfish, then the
 // shy octopus peeking out of her cave. Everyone on the reef is a little puppet who says hello when poked (the puffer
 // puffs up, the crab snaps, the shell shows its pearl), and the reef itself is drawn by hand (reef/Scene.tsx).
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
-import { Buddy, burst, say, sounds, SparklePuppet, useAlive, useElementSize, wait, type PuppetHandle, useTimers } from '../../../../sdk'
+import { burst, say, sounds, SparklePuppet, useAlive, useElementSize, wait, type PuppetHandle, useTimers } from '../../../../sdk'
 import { Stage, WIGGLE } from '../../../kit/Stage'
 import { StoryBeat } from '../../../kit/StoryBeat'
 import { useSections } from '../../../kit/sections'
@@ -11,7 +11,7 @@ import SECTIONS from './Reef.sections'
 import { L } from '../lines'
 import type { ActivityProps } from '../Place'
 import { Clownfish, Crab, Octopus, Puffer, Seashell, Starfish } from '../puppets/reef'
-import { art } from '../art'
+import { Shelly } from '../puppets/Shelly'
 import { ANEMONE, CRITTERS, type CritterId } from './reef/layout'
 import { rsfx } from './reef/sfx'
 import { Anemone, Bubble, Cave, REEF_CSS, ReefFloor, ReefLife, ReefPicture, ReefWater, Tick, Weeds } from './reef/Scene'
@@ -19,8 +19,8 @@ import { Anemone, Bubble, Cave, REEF_CSS, ReefFloor, ReefLife, ReefPicture, Reef
 const ORDER = ['turtle', 'clownfish', 'starfish', 'octopus'] as const
 
 const PUPPET: Record<CritterId, (ref: Ref<PuppetHandle>) => ReactNode> = {
-  // Shelly is still her picture for now (a redraw of her as a puppet wasn't liked, 2026-12-02).
-  turtle: (ref) => <Buddy ref={ref} img={art.turtle} height="100%" calm style={{ position: 'absolute', inset: 0, width: '100%' }} />,
+  // Shelly is wider than she is tall: she is a little taller than her button and her flippers reach out past its sides.
+  turtle: (ref) => <Shelly ref={ref} pose="swim" height="112%" style={{ position: 'absolute', top: '-6%', left: '50%', translate: '-50% 0', pointerEvents: 'none' }} />,
   clownfish: (ref) => <Clownfish ref={ref} />,
   starfish: (ref) => <Starfish ref={ref} />,
   octopus: () => null, // drawn in her cave, below

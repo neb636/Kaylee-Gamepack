@@ -22,8 +22,13 @@
 
 **Generated pictures we keep:** stickers with no puppet to take them from, puzzle pictures (jigsaws, coloring pages'
 line art), a 2D puppet's reference picture (never shown in the game; issue #630 is testing whether it helps), `Buddy`
-sprites, Italy's old olive tree and Shelly the sea turtle (the user preferred both to a redraw: ask before redrawing
-them). For these, follow `art/STYLE.md`.
+sprites and Italy's old olive tree (the user preferred it to a redraw: ask before redrawing it). For these, follow
+`art/STYLE.md`.
+
+**Redrawing a picture the user likes** (Shelly the sea turtle, 2026-12-07): the first puppet of her was turned down
+because it was a new design (side view, small head, pink plates). The one that stayed (`australia/puppets/Shelly.tsx`)
+keeps the picture's design (pose, proportions, palette, the laughing face) and adds life. Put the puppet next to the
+picture in every screenshot round.
 
 **3D** is built from code; a modelled character starts from a generated concept picture (`docs/3d-models.md`).
 
