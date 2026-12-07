@@ -1,0 +1,18 @@
+{
+  "title": "Great Barrier Reef: Shelly is drawn by hand",
+  "checkIn": "fix",
+  "kaylee": "Shelly the sea turtle is alive now: she paddles, blinks, watches her finger, giggles with her eyes shut and does a happy roll when she's found.",
+  "questions": ["Is the new Shelly as cute as her picture? (yes / closer to the picture / more changes)", "Her resting face: open sparkly eyes with a giggle every few seconds, or laughing eyes all the time?"],
+  "reels": [],
+  "links": [
+    { "label": "Find Shelly on the reef", "hash": "#/world/australia/reef/turtle" },
+    { "label": "Shelly at Pip's party", "hash": "#/world/australia/party/pat?stamps=all&danced=mama,koko,kooky,chompy" },
+    { "label": "Shelly in the puppet lab", "hash": "#/world/puppets/shelly" }
+  ],
+  "pictures": [
+    { "title": "On the reef", "before": "pics/reef-before.jpg", "after": "pics/reef-after.jpg", "caption": "Same design as her picture, now a live puppet in the reef's ink line" },
+    { "title": "Her picture, then the puppet: resting, giggling, rolling, at the party, hopping", "after": "pics/shelly-sheet.jpg" },
+    { "title": "At Pip's party", "before": "pics/party-before.jpg", "after": "pics/party-after.jpg", "caption": "She talks with her own mouth now" },
+    { "title": "The shelf icon and her sticker", "after": "pics/icon-sticker.jpg", "caption": "The sticker is a still of the puppet" }
+  ]
+}
