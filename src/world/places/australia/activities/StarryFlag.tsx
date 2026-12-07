@@ -125,7 +125,7 @@ function BuildFlag({ onDone }: { onDone: () => void }) {
   const flagW = 'min(86vw, calc((100vh - 300px) * 2), 760px)'
   return (
     <Stage scene={<NightScene kooky={kooky} />} prompt={ready ? L.stars.drag : undefined}>
-      <DragArea style={{ pointerEvents: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'min(24px, 3vh)', width: '100%', height: '100%' }}>
+      <DragArea style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'min(24px, 3vh)', width: '100%', height: '100%' }}>
         <div style={{ position: 'relative', width: `min(${flagW}, 100%)`, aspectRatio: '2' }}>
           <Flag id="australia" width="100%" parts={{ crossStars: stars, bigStar: placed, bigStarSlot: ready }} />
           {/* The drop target is centered on the star's slot and never smaller than a touch target, even when the flag is
@@ -134,7 +134,8 @@ function BuildFlag({ onDone }: { onDone: () => void }) {
         </div>
         {ready && !placed && (
           <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}>
-            <Draggable onDrop={(zone) => (zone === 'slot' ? void place() : false)} onTap={() => void place()}>
+            {/* Only the star catches touches: Kooky and the moon behind the flag's layout can still be poked. */}
+            <Draggable style={{ pointerEvents: 'auto' }} onDrop={(zone) => (zone === 'slot' ? void place() : false)} onTap={() => void place()}>
               <svg viewBox="-110 -110 220 220" className="world-glow" style={{ width: 'calc(var(--target) * 1.5)', height: 'calc(var(--target) * 1.5)', borderRadius: '50%', background: 'rgba(255,255,255,0.18)', display: 'block' }}>
                 <polygon points={starPoints(0, 0, 95, 7)} fill="#fff" stroke="#FFC83D" strokeWidth="8" strokeLinejoin="round" />
               </svg>
