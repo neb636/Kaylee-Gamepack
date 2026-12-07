@@ -1,6 +1,0 @@
-{
-  "title": "Fix: the conflict fixer actually runs",
-  "checkIn": "fix",
-  "kaylee": "Nothing she sees changes. Your PRs stuck in conflict (like the wall ones) get fixed by Claude after each merge to main, as #673 meant to.",
-  "questions": []
-}
