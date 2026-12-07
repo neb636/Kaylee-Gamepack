@@ -2,7 +2,7 @@
 // Service 2 is colors and a two-basket stack; Service 3 is Bao Bao's big order, free colors, and a sneaky monkey.
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { burst, Piece, say, sounds, Target, useAlive, wait, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
+import { burst, lineMs, Piece, say, sounds, Target, useAlive, wait, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { WIGGLE } from '../../../../kit/Stage'
 import { art } from '../../art'
 import { L } from '../../lines'
@@ -51,7 +51,8 @@ function useCook(onCooked: () => void, initial: CookStage = 'idle') {
   const alive = useAlive()
   useEffect(() => {
     if (stage === 'steam') {
-      const t = timers.later(() => alive() && setFact(false), 4200)
+      // Swap to "Pop the steam puffs!" only once the fact has been said in full (a fixed 4.2 s cut its last words off).
+      const t = timers.later(() => alive() && setFact(false), Math.max(lineMs(D.steamFact), 4200) + 400)
       return () => clearTimeout(t)
     }
     if (stage === 'cooked') {
