@@ -69,5 +69,9 @@ export const CHINA_LOOKS: Record<ChinaFriend, Look> = {
   doudou: { species: 'puppy', height: 0.8, chub: 1.12, fur: C.pupFur, light: C.pupCream, dark: C.pupNose, ear: C.pupShade, outfit: { kind: 'tee', color: C.vest }, lashes: true, open: true },
 }
 
+/** The tortoise in Ye Ye's memory (the Great Wall's story film): a little green tortoise who'd need a year to walk the
+ *  whole wall. Pure data, so the film (activities/wall/story.ts) and the character lab build the same one. */
+export const WALL_TORTOISE: Look = { species: 'tortoise', height: 0.55, fur: '#9CCB78', light: '#F6EDC6', dark: '#8E5A34', ear: '#DDA25E' }
+
 /** Their voices (cast.json). */
 export const CHINA_VOICES: Record<ChinaFriend, string> = { houhou: 'houhou', yeye: 'yeye', baobao: 'baobao', doudou: 'doudou' }

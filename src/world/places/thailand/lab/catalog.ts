@@ -30,7 +30,7 @@ import canadaCast from '../../canada/cast.json'
 import { CANADA_LOOKS } from '../../canada/characters/looks'
 import { L as chinaLines } from '../../china/lines'
 import chinaCast from '../../china/cast.json'
-import { CHINA_COLORS } from '../../china/characters/looks'
+import { CHINA_COLORS, WALL_TORTOISE } from '../../china/characters/looks'
 import { COACH_LOOK, LOOKS, PATIENT_LOOKS, type Look, type Wearable } from '../characters/looks'
 import cast from '../cast.json'
 import { L } from '../lines'
@@ -221,6 +221,7 @@ const china: CastEntry[] = [
   toy('fengfeng', 'Feng Feng', 'China: the wind, a giggly little cloud (hop: she giggles, wave: she blows, wiggle: sorry)', 'china', '../china/activities/wall/gust.ts', '#EDE4FB', 'fengfeng'),
   toy('baobao', 'Bao Bao', 'China: the baby panda girl, at the party on the Great Wall', 'china', '../china/characters/friends.ts', CHINA_COLORS.pandaCream, 'baobao'),
   toy('doudou', 'Dou Dou', 'China: the Pekingese puppy girl from Shanghai, at the party on the Great Wall', 'china', '../china/characters/friends.ts', CHINA_COLORS.pupFur, 'doudou'),
+  person('wall-tortoise', 'The tortoise', "China: in Ye Ye's story, the tortoise who'd need a year to walk the whole wall", 'china', WALL_TORTOISE, '../china/characters/looks.ts'),
 ]
 
 const folk: CastEntry[] = [

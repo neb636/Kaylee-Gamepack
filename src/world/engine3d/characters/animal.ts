@@ -10,7 +10,7 @@
 //
 // Sizes are fractions of the character's height H, so the same recipe makes Agong and little Putter; `chub` makes the
 // body rounder (Mom, and Jum the elephant).
-import { CurvePath, Euler, Group, LineCurve3, Matrix4, Quaternion, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
+import { Color, CurvePath, Euler, Group, LineCurve3, Matrix4, Quaternion, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
 import type { Bag } from '../dispose'
 import { bake, blobShadow, P, solidMix, type PartOpts, type V3 } from '../geo'
 import { mooseAntler } from './moose'
@@ -424,12 +424,14 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     torso.push(...seaOtterBody(look, round))
   } else {
     const legColor = look.species === 'panda' ? look.dark : look.fur
-    const feetColor = look.sculpted ? (look.paws ?? FOX_SOCK) : darkPaws ? look.dark : look.light
+    const feetColor = look.sculpted ? (look.paws ?? FOX_SOCK) : darkPaws ? look.dark : look.species === 'tortoise' ? look.fur : look.light
     const legX = 0.085 * H * (1 + (c - 1) * 0.7)
     const legR = 0.07 * H * (1 + (c - 1) * 0.6)
     for (const s of [-1, 1]) {
       torso.push(P.capsule(legR, 0.06 * H, legColor, { at: [s * legX, 0.1 * H, 0] }))
       torso.push(P.sphere(0.075 * H * (1 + (c - 1) * 0.6), feetColor, { at: [s * legX, 0.035 * H, 0.02 * H], scale: [1, 0.6, 1.3] }))
+      // (A tortoise's stumpy feet have three little cream toenails.)
+      if (look.species === 'tortoise') for (const t of [-1, 0, 1]) torsoPlain.push(P.sphere(0.018 * H * c, look.light, { at: [s * legX + t * 0.036 * H * c, 0.03 * H, 0.02 * H + 0.0975 * H * (1 + (c - 1) * 0.6) - 0.008 * H - Math.abs(t) * 0.012 * H], scale: [1, 0.8, 0.9] }, 10))
     }
     torso.push(P.capsule(0.155 * H, 0.1 * H, look.fur, { at: [0, 0.34 * H, 0], scale: round }))
     if ((look.species === 'fox' || look.species === 'puppy' || look.species === 'otter') && !look.outfit?.lace) torso.push(P.sphere(0.075 * H, look.light, { at: [0, 0.5 * H, 0.11 * H * round[2]], scale: [1.1, 0.8, 0.7] }))
@@ -437,23 +439,49 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     if (look.species === 'raccoon' && !look.outfit) torsoPlain.push(raccoonTummy(H, c, round[2], look.light))
     if (look.species === 'buffalo' && !look.outfit) torso.push(P.sphere(0.11 * H, look.light, { at: [0, 0.27 * H, 0.1 * H], scale: [1, 1.1, 0.55] }))
     if (look.species === 'tortoise') {
-      // A big round shell on the back (like a backpack): a dome in the shell color with round plates sunk into it, a
-      // cream rim where it meets the body, and a cream plate down the tummy (under any clothes).
-      const sr = 0.2 * H * c
-      const C: V3 = [0, 0.35 * H, -0.06 * H * round[2]]
-      const k: V3 = [1.02, 1.05, 0.85]
-      torso.push(P.sphere(sr, look.dark, { at: C, scale: k }, 26))
-      const plate = (dx: number, dy: number, r: number) => {
-        const dz = -Math.sqrt(Math.max(0, 1 - dx * dx - dy * dy))
-        torsoPlain.push(P.sphere(r * H * c, look.ear ?? look.light, { at: [C[0] + dx * sr * k[0] * 0.97, C[1] + dy * sr * k[1] * 0.97, C[2] + dz * sr * k[2] * 0.97], scale: [1, 1, 0.45] }, 14))
+      // A big domed shell on the back (like a backpack), built like a real one: raised six-sided plates (scutes) down
+      // the middle and along each side, a scalloped rim of little edge plates where it meets the body, and a cream
+      // plate down the tummy (under any clothes). The shell color shows in the grooves between the plates.
+      const sr = 0.21 * H * c
+      const C: V3 = [0, 0.355 * H, -0.07 * H * round[2]]
+      const k: V3 = [1.04, 1.06, 0.92]
+      torso.push(P.sphere(sr, look.dark, { at: C, scale: k }, 28))
+      const plateColor = look.ear ?? look.light
+      /** A raised plate on the shell, centered toward (dx, dy, back): flat, six-sided, facing out from the dome. */
+      const scute = (dx: number, dy: number, r: number, spin = 0) => {
+        const d = new Vector3(dx, dy, -Math.sqrt(Math.max(0.02, 1 - dx * dx - dy * dy))).normalize()
+        const n = new Vector3(d.x / k[0], d.y / k[1], d.z / k[2]).normalize()
+        const q = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), n).multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), spin))
+        const e = new Euler().setFromQuaternion(q)
+        const at: V3 = [C[0] + d.x * sr * k[0], C[1] + d.y * sr * k[1], C[2] + d.z * sr * k[2]]
+        torsoPlain.push(P.cyl(r * H * c, r * H * c * 1.08, 0.03 * H, plateColor, { at, rot: [e.x, e.y, e.z] }, 6))
+        // (A soft lighter middle on each plate, like the growth rings.)
+        torsoPlain.push(P.cyl(r * H * c * 0.5, r * H * c * 0.55, 0.034 * H, look.light, { at, rot: [e.x, e.y, e.z] }, 6))
       }
-      plate(0, 0.12, 0.07)
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2 + Math.PI / 6
-        plate(Math.cos(a) * 0.6, 0.1 + Math.sin(a) * 0.55, 0.05)
+      // Down the middle (the spine), then two on each side.
+      scute(0, 0.62, 0.062, Math.PI / 6)
+      scute(0, 0.12, 0.074, Math.PI / 6)
+      scute(0, -0.42, 0.062, Math.PI / 6)
+      for (const sx of [-1, 1]) {
+        scute(sx * 0.62, 0.38, 0.062)
+        scute(sx * 0.62, -0.2, 0.062)
       }
-      torso.push(P.torus(sr * 0.96, 0.024 * H, look.light, { at: [0, C[1], 0.01 * H], scale: [k[0], k[1], 1] }))
-      if (!look.outfit) torso.push(P.sphere(0.13 * H, look.light, { at: [0, 0.31 * H, 0.1 * H * round[2]], scale: [1.05 * c, 1.25, 0.55] }))
+      // The rim: a cream band where the shell meets the body, scalloped with little round edge plates all the way round.
+      const rimR = sr * 0.97
+      torso.push(P.torus(rimR, 0.022 * H, look.light, { at: [0, C[1], -0.005 * H], scale: [k[0], k[1], 1] }))
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2
+        torsoPlain.push(P.sphere(0.03 * H * c, plateColor, { at: [Math.cos(a) * rimR * k[0] * 1.03, C[1] + Math.sin(a) * rimR * k[1] * 1.03, -0.025 * H], rot: [0, 0, a], scale: [0.7, 1, 0.75] }, 12))
+      }
+      if (!look.outfit) {
+        torso.push(P.sphere(0.13 * H, look.light, { at: [0, 0.31 * H, 0.1 * H * round[2]], scale: [1.05 * c, 1.25, 0.55] }))
+        // (The tummy plate's two seams.)
+        for (const dy of [0.05, -0.05]) {
+          // (Each seam runs round the tummy plate's surface at its height; the back half is hidden in the body.)
+          const w = Math.sqrt(1 - (dy / 0.1625) ** 2) * 0.13 * H
+          torsoPlain.push(P.torus(w, 0.005 * H, look.ear ?? look.dark, { at: [0, (0.31 + dy) * H, 0.1 * H * round[2]], rot: [Math.PI / 2, 0, 0], scale: [1.05 * c * 1.01, 0.55 * 1.04, 1] }))
+        }
+      }
     }
     if (look.species === 'bear' && !look.plainChest) {
       // The sun bear's cream crescent on the chest: a "U" under the chin.
@@ -779,13 +807,21 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       break
     }
     case 'tortoise': {
-      // A round, slightly long head with a cream chin and snout, two nostrils, no ears; a little pointed tail.
+      // A round, slightly long head with a cream chin and snout, two nostrils, no ears; three soft darker spots on top
+      // (a tortoise's head plates), and a little rounded tail.
       head.push(P.sphere(R, look.fur, { at: [0, headY, 0], scale: [1, 0.96, 1.04] }, 26))
       head.push(P.sphere(0.5 * R, look.light, { at: [0, headY - 0.36 * R, 0.6 * R], scale: [1.2, 0.68, 0.72] }))
       headPlain.push(...[-1, 1].map((s) => P.sphere(0.035 * R, INK, { at: [s * 0.13 * R, headY - 0.17 * R, 1.02 * R], scale: [1, 0.8, 0.6] })))
+      const spot = new Color(look.fur).multiplyScalar(0.82).getStyle()
+      // (Not under hair: a bun or a hairdo covers the top of the head.)
+      if (!look.hairdo && !look.extras?.includes('bun')) for (const [x, y, z, r] of [[0, 0.8, 0.6, 0.2], [-0.4, 0.62, 0.68, 0.14], [0.4, 0.62, 0.68, 0.14], [0, 0.5, 0.86, 0.11], [0, 0.72, -0.7, 0.2], [-0.5, 0.4, -0.76, 0.15], [0.5, 0.4, -0.76, 0.15], [-0.75, 0.62, 0, 0.14], [0.75, 0.62, 0, 0.14]] as const) {
+        const n = new Vector3(x, y, z).normalize()
+        const e = new Euler().setFromQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), n))
+        headPlain.push(P.sphere(r * R, spot, { at: [n.x * R * 0.99, headY + n.y * R * 0.95, n.z * R * 1.03], rot: [e.x, e.y, e.z], scale: [1.15, 0.9, 0.22] }, 14))
+      }
       mouth(mouthPoint(-0.44 * R, 0.92 * R))
       tailRoot = [0, 0.16 * H, -0.2 * H * round[2]]
-      tail.push(P.cone(0.035 * H, 0.1 * H, look.fur, { at: [0, 0.15 * H, -0.25 * H * round[2]], rot: [-Math.PI / 2 - 0.3, 0, 0] }, 10))
+      tail.push(P.sphere(0.034 * H, look.fur, { at: [0, 0.15 * H, -0.225 * H * round[2]], rot: [-0.6, 0, 0], scale: [0.8, 0.8, 1.7] }, 12))
       break
     }
     case 'bear': {
