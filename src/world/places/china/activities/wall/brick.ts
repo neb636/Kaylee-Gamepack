@@ -127,6 +127,11 @@ export function glowMaterial(bag: Bag) {
       vertexColors: true,
       side: DoubleSide,
       fog: true,
+      // (Pulled toward the camera in depth: the windows sit a few cm off their faces, which the depth buffer can't tell
+      // apart from the face far off, so they shimmered on the far towers and the far walls.)
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -4,
     }),
   )
   return m

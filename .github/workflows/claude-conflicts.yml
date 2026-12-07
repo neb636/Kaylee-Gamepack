@@ -1,0 +1,111 @@
+name: Claude fixes merge conflicts
+
+# When something lands on main, find the open PRs it just put in conflict and have Claude merge main into each one.
+# Claude pushes as the Claude GitHub App, so CI, the voices job and the review page run on the fixed branch.
+# Needs the CLAUDE_CODE_OAUTH_TOKEN secret (run `/install-github-app` once in Claude Code).
+# Skip a PR by giving it the `no-auto-merge` label.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: claude-conflicts
+  cancel-in-progress: false
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pull-requests: read
+    outputs:
+      branches: ${{ steps.find.outputs.branches }}
+    steps:
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          MAX_PRS: 3
+        run: |
+          # GitHub works out mergeability in the background after a push: sweep all open PRs against main, then
+          # re-ask only the ones still unknown, a few passes in all (bounded however many PRs are open).
+          sleep 20
+          pending=$(gh api "repos/$REPO/pulls?state=open&base=main&per_page=50" \
+              --jq ".[] | select(.head.repo.full_name == \"$REPO\")
+                        | select([.labels[].name] | index(\"no-auto-merge\") | not) | .number")
+          found=()
+          for pass in 1 2 3 4 5; do
+            still=()
+            for n in $pending; do
+              state=$(gh api "repos/$REPO/pulls/$n" --jq .mergeable_state)
+              echo "pass $pass #$n: $state"
+              if [ "$state" = dirty ] && [ "${#found[@]}" -lt "$MAX_PRS" ]; then
+                found+=("$(gh api "repos/$REPO/pulls/$n" --jq '{number, branch: .head.ref}')")
+              elif [ "$state" = unknown ]; then
+                still+=("$n")
+              fi
+            done
+            pending="${still[*]}"
+            [ -z "$pending" ] && break
+            sleep 10
+          done
+          printf '%s\n' "${found[@]}" | jq -sc . > list.json
+          echo "branches=$(cat list.json)" >> "$GITHUB_OUTPUT"
+          echo "Conflicting PRs: $(cat list.json)"
+
+  fix:
+    needs: find
+    if: needs.find.outputs.branches != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        pr: ${{ fromJSON(needs.find.outputs.branches) }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.pr.branch }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: >-
+            --permission-mode default
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(git:*),Bash(npm ci),Bash(npm run verify),Bash(npm run sections-readme),Bash(node --check:*),Bash(gh pr comment:*)"
+          prompt: |
+            PR #${{ matrix.pr.number }} (branch `${{ matrix.pr.branch }}`, already checked out) no longer merges
+            cleanly with main. Fix that and nothing else.
+
+            1. `git fetch origin main` and `git merge --no-edit origin/main`.
+            2. For each conflict, read what each side did (`git log` and `git diff` from the merge base on both sides)
+               and keep both sides' intent. Common here: both branches moved their own activity into a folder and
+               retired its old painted assets, so keep both sets of moves and deletions in `art.ts`,
+               `Place.tsx` and `scripts/qa-art-reviewed.json`, and keep both sides' entries in `qa.mjs` lists.
+            3. If the merge changed `package.json` or `package-lock.json`, run `npm ci` so verify checks the merged
+               dependencies, not the branch's old ones.
+            4. Never hand-edit `docs/code-map.md` or `docs/game-sections.html`: take main's copy, then run
+               `npm run sections-readme`.
+            5. Check no file still has conflict markers and that every import resolves, then run `npm run verify`.
+               It must pass.
+            6. Commit as a merge ("Merge main into <branch>", one line on how each conflict was resolved) and
+               `git push origin HEAD:${{ matrix.pr.branch }}`.
+
+            If a conflict is a real disagreement (both sides changed the same lines of game code, lines.ts, or a
+            cast.json in different ways) or verify fails for a reason you can't fix inside the conflict, do not push.
+            Instead run `gh pr comment ${{ matrix.pr.number }}` with two short lines: which files conflict and why
+            it needs the user. Call the user "you".
