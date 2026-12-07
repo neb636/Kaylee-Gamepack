@@ -224,6 +224,10 @@ export class WallWorld implements World3D {
     this.dou = chinaFriend('doudou', this.bag)
     this.scene.add(this.yeye.root, this.feng.root, this.bao.root, this.dou.root)
     this.feng.root.visible = false
+    // (When a film walks them along the wall, their feet follow the walkway up and down: past the summit it slopes away,
+    // and Bao Bao and Dou Dou walking up it at the height they set off at sank to their knees.)
+    const walkway = (x: number, z: number) => c.at(c.nearest(x, z).s).y
+    for (const a of [this.hou.actor, this.yeye.actor, this.bao, this.dou]) a.ground = walkway
     this.films = new FilmPlayer({ line: (l) => this.events.filmLine(l), state: (st) => this.events.film(st) })
     this.story = new WallStory(
       {
