@@ -19,6 +19,7 @@ import { Parade } from './activities/parade/Parade'
 import { TeaHill } from './activities/tea/TeaHill'
 import { GreatWall } from './activities/wall/GreatWall'
 import { art } from './art'
+import { BundScene } from './BundScene'
 import { ChinaMap, MAP_RATIO } from './ChinaMap'
 import { L } from './lines'
 import { Lantern } from './props'
@@ -103,7 +104,7 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
       {intro && (
         <StoryBeat
           lines={L.intro}
-          bg={art.bgBund}
+          scene={<BundScene />}
           onDone={() => {
             introSeen = true
             setIntro(false)

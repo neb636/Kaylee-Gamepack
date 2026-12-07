@@ -29,11 +29,6 @@ import pinTea from './assets/pin-tea.svg'
 import pinWall from './assets/pin-wall.svg'
 import sesameBall from './assets/sesame-ball.webp'
 import springRoll from './assets/spring-roll.webp'
-import bgParade from './assets/bg-parade-night.webp'
-import bgParadeTall from './assets/bg-parade-night-tall.webp'
-import drum from './assets/drum.webp'
-import dragonSegment from './assets/dragon-segment.webp'
-import redEnvelope from './assets/red-envelope.webp'
 import tiger from './assets/tiger.webp'
 
 import colorBaobao from './assets/bg-color-baobao.webp'
@@ -52,11 +47,6 @@ export const art = {
   colorOx,
   colorShanghai,
   colorWall,
-  bgParade,
-  bgParadeTall,
-  dragonSegment,
-  drum,
-  redEnvelope,
   baobao,
   beaconTower,
   bgBund,
