@@ -255,7 +255,16 @@ export class WallStory {
         {
           // Over his shoulder: the lanterns on the towers, all the way along.
           id: 'towers',
-          shot: { eye: this.v3(HOU - 2.2, 0.9, 1.9), look: this.v3(sTower(1), 0, 6), fov: 38, to: { eye: this.v3(HOU - 1.6, 0.8, 1.7) }, sway: 0.015 },
+          // (A tall screen's own shot: backed off along that long look, the camera ended up ~150 m back, peering
+          // through Ye Ye's tower's dark hall.)
+          shot: {
+            eye: this.v3(HOU - 2.2, 0.9, 1.9),
+            look: this.v3(sTower(1), 0, 6),
+            fov: 38,
+            to: { eye: this.v3(HOU - 1.6, 0.8, 1.7) },
+            sway: 0.015,
+            tall: { eye: this.v3(HOU - 4.6, 0.4, 2.2), look: this.v3(HOU + 30, 0, -1.5), fov: 58, to: { eye: this.v3(HOU - 4.0, 0.35, 2.0) } },
+          },
           start: () => {
             this.put(hou.actor, HOU, 0, fwd)
             hou.actor.headTurn = 0
@@ -468,6 +477,9 @@ export class WallStory {
             eye: () => this.spot(this.ponyS - 5.5, 1.2, 1.5),
             look: () => this.spot(this.ponyS + 14, -0.6, 2),
             fov: 46,
+            // (A tall screen's own shot, kept on the walkway: backed off along the look, the camera drifted out into
+            // the parapet and sank into the wall as the pony went down the steps.)
+            tall: { eye: () => this.spot(this.ponyS - 8, 0.8, 2.4), look: () => this.spot(this.ponyS + 9, -0.6, 1.3), fov: 58 },
           },
           start: () => {
             this.ponyS = c.towers[3].sOut + 30
