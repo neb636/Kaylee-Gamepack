@@ -35,11 +35,14 @@ export function fadingBrick(brick: MeshToonMaterial, keep: 'near' | 'far', bag: 
   return m
 }
 
-/** The sectors' ink line, thinning to nothing across the band (by each corner's distance, like the trees' line). */
+/** The sectors' ink line, thinning to nothing across the band (by each corner's distance, like the trees' line), and
+ *  dissolving with the full sector: a hull thinned to nothing is still the shape in ink, and would show through where
+ *  the full sector's bricks are dithered away. */
 export function fadingInk(px: number, color: string, bag: Bag): ShaderMaterial {
   const base = outlineMaterial(px, color)
-  const fade = `float w = uPx * uScale * clamp(14.0 / max(clip.w, 1.0), 0.55, 1.0) * (1.0 - smoothstep(${WALL_NEAR.toFixed(1)}, ${(WALL_NEAR + WALL_BAND).toFixed(1)}, distance((modelMatrix * vec4(position, 1.0)).xz, cameraPosition.xz)));`
-  const vertexShader = base.vertexShader.replace(/float w = [^\n]*;/, fade)
-  if (vertexShader === base.vertexShader) throw new Error("outline shader changed: the wall's ink fade needs updating")
-  return bag.add(new ShaderMaterial({ uniforms: base.uniforms, vertexShader, fragmentShader: base.fragmentShader, side: base.side, fog: true }))
+  const fade = `vec2 wallXZ = (modelMatrix * vec4(position, 1.0)).xz;\n    vWallXZ = wallXZ;\n    float w = uPx * uScale * clamp(14.0 / max(clip.w, 1.0), 0.55, 1.0) * wallNearK(wallXZ);`
+  const vertexShader = base.vertexShader.replace(/float w = [^\n]*;/, fade).replace('void main() {', `varying vec2 vWallXZ;\n${NEAR_K}\nvoid main() {`)
+  const fragmentShader = base.fragmentShader.replace('void main() {', `varying vec2 vWallXZ;\n${DITHER}\n${NEAR_K}\nvoid main() {\n    if (wallNearK(vWallXZ) <= dissolveAt(gl_FragCoord.xy)) discard;`)
+  if (!vertexShader.includes('wallNearK(wallXZ)') || fragmentShader === base.fragmentShader) throw new Error("outline shader changed: the wall's ink fade needs updating")
+  return bag.add(new ShaderMaterial({ uniforms: base.uniforms, vertexShader, fragmentShader, side: base.side, fog: true }))
 }
