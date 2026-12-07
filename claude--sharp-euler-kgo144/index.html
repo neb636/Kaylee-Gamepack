@@ -37,28 +37,29 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
 <h1>Great Barrier Reef: Shelly is drawn by hand</h1>
-<p class="kaylee">Shelly the sea turtle is alive now: she paddles, blinks, watches her finger, giggles with her eyes shut and does a happy roll when she's found.</p>
+<p class="kaylee">Shelly the sea turtle is a live baby turtle now: big sparkly eyes, a pink spotty bow, a purple shell with gold stars. She paddles, blinks, watches her finger and does a happy roll when she's found.</p>
 
 <h2>Watch</h2><figure><video src="reel/shelly-after.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Shelly after · 32 s</figcaption></figure>
 <figure><video src="reel/shelly-before.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Shelly before · 32 s</figcaption></figure>
 <h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/reef-before.jpg" alt="Before: On the reef" loading="lazy"><span>Before</span></div><div><img src="pics/reef-after.jpg" alt="After: On the reef" loading="lazy"><span>After</span></div>
-<figcaption><b>On the reef</b>: Same design as her picture, now a live puppet in the reef's ink line</figcaption></figure>
-<figure class="solo"><img src="pics/shelly-sheet.jpg" alt="Her picture, then the puppet: resting, giggling, rolling, at the party, hopping" loading="lazy">
-<figcaption><b>Her picture, then the puppet: resting, giggling, rolling, at the party, hopping</b></figcaption></figure>
+<figcaption><b>On the reef</b>: Redrawn from your two reference pictures, in the reef's ink line</figcaption></figure>
+<figure class="solo"><img src="pics/shelly-sheet.jpg" alt="Resting, happy, rolling, at the party, hopping" loading="lazy">
+<figcaption><b>Resting, happy, rolling, at the party, hopping</b></figcaption></figure>
 <figure class="pair"><div><img src="pics/party-before.jpg" alt="Before: At Pip's party" loading="lazy"><span>Before</span></div><div><img src="pics/party-after.jpg" alt="After: At Pip's party" loading="lazy"><span>After</span></div>
 <figcaption><b>At Pip's party</b>: She talks with her own mouth now</figcaption></figure>
 <figure class="solo"><img src="pics/icon-sticker.jpg" alt="The shelf icon and her sticker" loading="lazy">
 <figcaption><b>The shelf icon and her sticker</b>: The sticker is a still of the puppet</figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>Is the new Shelly as cute as her picture? (yes / closer to the picture / more changes)</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Her resting face: open sparkly eyes with a giggle every few seconds, or laughing eyes all the time?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<h2>Your call</h2><ol><li><p>Does Shelly look right now? (yes / nearly / still off)</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>Her bow: keep the pink spotty bow, or the pink flower from your second picture?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>Her eyes: violet like now, or brown like your first picture?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/australia/reef/turtle">Find Shelly on the reef</a> <a class="pill" href="../#/world/australia/party/pat?stamps=all&amp;danced=mama,koko,kooky,chompy">Shelly at Pip's party</a> <a class="pill" href="../#/world/puppets/shelly">Shelly in the puppet lab</a></p>
 </main>
 <script>
-const qs=["Is the new Shelly as cute as her picture? (yes / closer to the picture / more changes)","Her resting face: open sparkly eyes with a giggle every few seconds, or laughing eyes all the time?"],titles=[]
+const qs=["Does Shelly look right now? (yes / nearly / still off)","Her bow: keep the pink spotty bow, or the pink flower from your second picture?","Her eyes: violet like now, or brown like your first picture?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
