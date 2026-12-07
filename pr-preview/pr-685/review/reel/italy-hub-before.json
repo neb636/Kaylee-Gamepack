@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "italy-hub-before",
+  "title": "Italy hub before",
+  "video": "italy-hub-before.mp4",
+  "gif": "italy-hub-before.gif",
+  "seconds": 7,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Italy",
+      "where": "#/world/italy?stamps=all",
+      "seconds": 5,
+      "fps": 6.7,
+      "status": "ok"
+    }
+  ]
+}
