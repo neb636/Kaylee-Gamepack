@@ -145,6 +145,12 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
 /** Lupa's band: a little stage where one friend's instrument appears for every stamp. Tap it for the opera finale. */
 function BandPanel({ done, total, onOpen }: { done: typeof SPOTS; total: number; onOpen: () => void }) {
   const seats = Array.from({ length: total - 1 }, (_, i) => done[i])
+  const timers = useTimers()
+  const lupa = useRef<PuppetHandle>(null)
+  useEffect(() => {
+    const t = timers.later(() => void lupa.current?.play(done.length ? 'cheer' : 'wave'), 700)
+    return () => clearTimeout(t)
+  }, [done.length])
   return (
     <motion.button
       aria-label="Party"
@@ -172,7 +178,10 @@ function BandPanel({ done, total, onOpen }: { done: typeof SPOTS; total: number;
           </motion.div>
         ))}
       </div>
-      <motion.img src={art.lupa} alt="" animate={{ y: [0, -6, 0], rotate: [-2, 2, -2] }} transition={{ repeat: Infinity, duration: 2 }} style={{ position: 'absolute', left: '50%', bottom: '12%', translate: '-50% 0', height: 'min(46cqh, 40cqw)' }} />
+      {/* Lupa herself, alive on her stage (her puppet, not a picture): she waves hello, and cheers once friends have joined. */}
+      <div style={{ position: 'absolute', left: '50%', bottom: '12%', translate: '-50% 0', height: 'min(46cqh, 40cqw)', pointerEvents: 'none' }}>
+        <Lupa ref={lupa} height="100%" />
+      </div>
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: '3%', display: 'flex', justifyContent: 'center' }}>
         <span style={{ background: '#FFC83D', color: INK, borderRadius: 999, padding: '2px 14px', fontWeight: 700, fontSize: 'clamp(16px, 2.6vmin, 24px)', border: `4px solid ${INK}` }}>
           🎵 {done.length}/{total}
