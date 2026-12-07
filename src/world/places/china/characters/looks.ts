@@ -5,7 +5,7 @@
 // the same colors.
 //
 // A Look is the rig's part. What the rig has no shape for is added on top in code: Hou Hou's and Ye Ye's faces (the
-// sky-blue mask, the snub nose, a cheeky grin, golden tufts), legs that really run, the lantern, Ye Ye's beard
+// sky-blue mask, the snub nose, the golden cheek ruff), legs that really run, the lantern, Ye Ye's beard
 // (activities/wall/houhou.ts, yeye.ts), and the girls' bows and Dou Dou's gold frog buttons (characters/friends.ts).
 // Feng Feng, the wind, is a cloud the rig has no shape for at all (activities/wall/gust.ts).
 import type { Look } from '../../../engine3d/characters/look'
@@ -57,7 +57,7 @@ export type ChinaFriend = 'houhou' | 'yeye' | 'baobao' | 'doudou'
 
 export const CHINA_LOOKS: Record<ChinaFriend, Look> = {
   /** Hou Hou: a cheeky little golden monkey boy, cream hands, feet and tummy. houhou.ts gives him his sky-blue face, snub
-   *  nose, wide grin, golden tufts, smooth running legs, a long whippy tail and Ye Ye's lantern. */
+   *  nose, small golden ruff and tuft, smooth running legs, a long whippy tail and Ye Ye's lantern. */
   houhou: { species: 'monkey', height: 0.92, fur: C.monkeyFur, light: C.monkeyCream, dark: C.monkeyBrown, ear: C.monkeyCream },
   /** Ye Ye: Hou Hou's great-grandpa, the wall-keeper: the same monkey, old and pale gold, a cane in one hand (the rig's
    *  own, in his left), a little stooped. yeye.ts gives him his face, the long white beard, bushy brows and the lantern. */
