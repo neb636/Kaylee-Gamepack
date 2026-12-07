@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "china-parade-drawn",
+  "title": "China parade drawn",
+  "video": "china-parade-drawn.mp4",
+  "gif": "china-parade-drawn.gif",
+  "seconds": 48,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "parade-drive",
+      "where": "parade-drive",
+      "seconds": 15,
+      "fps": 8.6,
+      "status": "ok"
+    },
+    {
+      "name": "parade-show",
+      "where": "parade-show",
+      "seconds": 30,
+      "fps": 7.2,
+      "status": "ok"
+    }
+  ]
+}
