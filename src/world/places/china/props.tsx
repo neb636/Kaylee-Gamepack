@@ -10,7 +10,8 @@ import { EYE, INK } from './puppets/ink'
 const S = { stroke: INK, strokeWidth: 5, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
 const thin = { ...S, strokeWidth: 3.2, fill: 'none' }
 
-/** Stove with a wok of water. `on` lights the flame and makes the water bubble. The knob is a real button. */
+/** Stove with a wok of water. `on` lights the flame and makes the water bubble. The knob is a real button, on the
+ *  front corner so the flames under the wok stay in view. */
 export function Stove({ on, onKnob, hint, children, style }: { on: boolean; onKnob?: () => void; hint?: boolean; children?: ReactNode; style?: CSSProperties }) {
   return (
     <div style={{ position: 'relative', width: 'var(--stove-w)', ...style }}>
@@ -37,9 +38,9 @@ export function Stove({ on, onKnob, hint, children, style }: { on: boolean; onKn
         aria-label="Stove knob"
         onClick={onKnob}
         className={hint ? 'world-glow' : undefined}
-        animate={hint ? { scale: [1, 1.15, 1] } : { rotate: on ? 90 : 0 }}
+        animate={hint ? { scale: [1, 1.08, 1] } : { rotate: on ? 90 : 0 }}
         transition={hint ? { repeat: Infinity, duration: 0.9 } : { type: 'spring' }}
-        style={{ position: 'absolute', left: '50%', bottom: '2%', translate: '-50% 0', width: 'max(88px, 34%)', aspectRatio: '1', borderRadius: '50%', background: on ? '#FF7A59' : '#FFC83D', border: `5px solid ${INK}`, boxShadow: 'var(--shadow)', display: 'grid', placeItems: 'center' }}
+        style={{ position: 'absolute', right: '0%', bottom: '-8%', width: 'max(30%, clamp(64px, 11vmin, 88px))', aspectRatio: '1', borderRadius: '50%', background: on ? '#FF7A59' : '#FFC83D', border: `4px solid ${INK}`, boxShadow: 'var(--shadow)', display: 'grid', placeItems: 'center' }}
       >
         {/* a notch on the rim shows the knob turning; the flame stays upright */}
         <div style={{ position: 'absolute', left: '46%', top: '5%', width: '8%', height: '13%', borderRadius: 4, background: INK }} />
