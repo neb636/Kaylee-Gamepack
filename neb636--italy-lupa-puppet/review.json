@@ -1,0 +1,9 @@
+{
+  "title": "Italy: Lupa is her puppet everywhere",
+  "checkIn": "fix",
+  "kaylee": "Lupa is alive on her little stage beside the map: she breathes, blinks, swishes her tail and waves hello. Her Trevi sticker, map pin and passport card are now a picture of that same Lupa.",
+  "questions": ["Her sticker: standing with big open eyes (as shown), or waving with happy closed eyes?"],
+  "reels": [],
+  "pictures": [{ "title": "Lupa's sticker, pin and passport card", "before": "pics/lupa-old.jpg", "after": "pics/lupa-new.jpg", "caption": "The generated picture is gone; this is a still of her puppet" }],
+  "links": [{ "label": "The map with every stamp", "hash": "#/world/italy?stamps=all" }]
+}
