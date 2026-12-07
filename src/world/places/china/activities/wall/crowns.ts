@@ -1,9 +1,19 @@
 // The forest from further off: each tree as a crown facing the camera (two triangles), drawn in the same flat toon bands
 // as the trees up close (lit on top, lavender in the shade, a darker rim), tinted its own green, dimmed and tinted with
-// the evening like everything else. Near the camera they shrink away where the full trees take over (scenery.ts), so
+// the evening like everything else. Near the camera they dissolve into the full trees (scenery.ts, the same dither), so
 // every slope down to the valleys and up the far ridges is packed with crowns, like the hills round Nan.
 import { type Color, DataTexture, Group, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter, Mesh, BufferAttribute, RGBAFormat, ShaderMaterial, Sphere, UniformsLib, UniformsUtils, Vector3 } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
+
+/** How wide the band is where a crown dissolves into its full tree (m), and the screen-door dither both sides use: a
+ *  pixel shows the full tree where `near` (1 inside the band's inner edge, 0 at its outer) is over the pattern, and the
+ *  crown everywhere else, so the two hand over a pixel at a time instead of a whole tree popping in at once. */
+export const DISSOLVE = 14
+export const DITHER = /* glsl */ `
+float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
+float dissolveAt(vec2 p) { return bayer2(0.5 * p) * 0.25 + bayer2(p) + 1.0 / 32.0; }
+float dissolveNear(float d, float near) { return 1.0 - smoothstep(near, near + ${DISSOLVE.toFixed(1)}, d); }
+`
 
 /** One crown: where its middle is, how big (m), its color and its shape (0 a round broadleaf crown, 1 a flat-topped
  *  pine). */
@@ -86,11 +96,13 @@ export class Crowns {
           uniform float uNear;
           varying vec2 vUv;
           varying vec3 vCol;
+          varying float vNear;
+          ${DITHER}
           void main() {
-            // (Near the camera, the full trees are drawn instead: shrink away.)
-            float k = smoothstep(uNear, uNear + 22.0, distance(inst.xz, uCam.xz));
+            // (Near the camera the full trees take over, dissolving in over the band; inside it, nothing left to draw.)
+            vNear = dissolveNear(distance(inst.xz, uCam.xz), uNear);
             vec4 mvPosition = viewMatrix * vec4(inst.xyz, 1.0);
-            mvPosition.xy += position.xy * inst.w * k;
+            mvPosition.xy += position.xy * inst.w * (vNear < 1.0 ? 1.0 : 0.0);
             gl_Position = projectionMatrix * mvPosition;
             vUv = vec2((position.x + 0.5 + icol.w) * 0.5, position.y + 0.5);
             vCol = icol.rgb;
@@ -104,7 +116,10 @@ export class Crowns {
           uniform vec3 uSun;
           varying vec2 vUv;
           varying vec3 vCol;
+          varying float vNear;
+          ${DITHER}
           void main() {
+            if (vNear > dissolveAt(gl_FragCoord.xy)) discard;
             vec4 t = texture2D(uMap, vUv);
             if (t.a < 0.5) discard;
             // (The toon bands: lavender shade, a light middle, lit.)

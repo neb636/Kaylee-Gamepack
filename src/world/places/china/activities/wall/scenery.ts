@@ -2,7 +2,7 @@
 // broadleaf crowns each their own green, flat-topped pines, the first autumn colors, now and then a pink one), more wall
 // with little towers riding the far ridges, range behind range of hazy blue mountains, mist in the valleys, and the sun
 // going down ahead of him while a full moon comes up behind.
-import { BackSide, BufferAttribute, BufferGeometry, Color, CylinderGeometry, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Quaternion, ShaderMaterial, Sprite, SpriteMaterial, Vector3 } from 'three'
+import { BackSide, BufferAttribute, BufferGeometry, Color, CylinderGeometry, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, type MeshToonMaterial, Quaternion, ShaderMaterial, Sprite, SpriteMaterial, Vector3 } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { buildMist, buildRidges, hazy, type Box, type Ridge } from '../../../../engine3d/far'
 import { forestKinds, type PlantKind } from '../../../../engine3d/forest'
@@ -11,17 +11,18 @@ import { hullGeometry, instancedOutlineMaterial } from '../../../../engine3d/out
 import { joinParts, leafBlob, plantPart, tintedToon } from '../../../../engine3d/plants'
 import { over, radialAlpha, softTexture } from '../../../../engine3d/softTexture'
 import type { Halos } from './brick'
-import { Crowns, type Crown } from './crowns'
+import { Crowns, DISSOLVE, DITHER, type Crown } from './crowns'
 import type { GlowBuild, V3 } from './build'
 import type { Ground } from './ridge'
 import type { WallLine } from './wallGeo'
 
 // ---------------------------------------------------------------------------------------------- the forest
 
-/** Near the camera the full trees (their ink line fading out between INK - 15 and INK m), each one InstancedMesh per kind refilled as the
- *  camera moves; further off every tree is a crown facing the camera (crowns.ts). The crowns shrink away inside DETAIL,
- *  so every tree in there must be drawn: the caps sit above the most ever in reach (oak 612, pine 273, shrub 104 on any
- *  section), or the trees past the cap leave holes that open and close as he runs. */
+/** Near the camera the full trees (their ink line fading out between INK - 15 and INK m), each one InstancedMesh per
+ *  kind refilled as the camera moves; further off every tree is a crown facing the camera (crowns.ts). The two dissolve
+ *  into each other over DISSOLVE m past DETAIL (a dither, so no tree switches in one frame as the films sweep in), and
+ *  inside DETAIL there are no crowns, so every tree in there must be drawn: the caps sit above the most ever in reach
+ *  (oak 663, pine 296, shrub 113 on any section), or the trees past the cap leave holes that open and close as he runs. */
 const DETAIL = 125
 const INK = 85
 /** How far the camera moves before the trees are picked again (m): the ink line is kept that much past INK. */
@@ -129,8 +130,8 @@ class Trees {
 class Drawn {
   readonly mesh: InstancedMesh
   readonly hull: InstancedMesh | null
-  constructor(kind: PlantKind, readonly cap: number, bag: Bag, ink: ShaderMaterial | null) {
-    this.mesh = bag.add(new InstancedMesh(bag.add(kind.geo), tintedToon(), cap))
+  constructor(kind: PlantKind, readonly cap: number, bag: Bag, mat: MeshToonMaterial, ink: ShaderMaterial | null) {
+    this.mesh = bag.add(new InstancedMesh(bag.add(kind.geo), mat, cap))
     this.mesh.instanceColor = new InstancedBufferAttribute(new Float32Array(cap * 3), 3)
     this.mesh.frustumCulled = false
     this.mesh.count = 0
@@ -251,7 +252,8 @@ export class Forest {
     })
     this.root.add(this.crowns.root)
     const ink = brownOutline(bag)
-    this.drawn = [new Drawn(K.oak, CAP.oak, bag, ink(K.oak.px)), new Drawn(K.pine, CAP.pine, bag, ink(K.pine.px)), new Drawn(K.shrub, CAP.shrub, bag, null)]
+    const mat = dissolving(bag)
+    this.drawn = [new Drawn(K.oak, CAP.oak, bag, mat, ink(K.oak.px)), new Drawn(K.pine, CAP.pine, bag, mat, ink(K.pine.px)), new Drawn(K.shrub, CAP.shrub, bag, mat, null)]
     for (const d of this.drawn) {
       this.root.add(d.mesh)
       if (d.hull) this.root.add(d.hull)
@@ -268,11 +270,28 @@ export class Forest {
     this.at.copy(cam)
     this.dir.set(fx, 0, fz)
     const lists: [number, number][][] = [[], [], []]
-    this.trees.near(cam.x, cam.z, DETAIL + 22, fx, fz, (t, d) => lists[this.trees.kind[t]].push([t, d]))
+    this.trees.near(cam.x, cam.z, DETAIL + DISSOLVE + REPICK, fx, fz, (t, d) => lists[this.trees.kind[t]].push([t, d]))
     lists.forEach((l, k) => this.drawn[k].fill(this.trees, l, INK + REPICK))
     this.counts.shown = this.drawn.reduce((n, d) => n + d.mesh.count, 0)
     this.counts.wanted = lists.reduce((n, l) => n + l.length, 0)
   }
+}
+
+/** The plants' tinted toon (the engine's), dissolving in over the band past DETAIL where the crowns dissolve out. */
+function dissolving(bag: Bag): MeshToonMaterial {
+  const base = tintedToon()
+  const m = bag.add(base.clone())
+  m.onBeforeCompile = (sh, r) => {
+    base.onBeforeCompile(sh, r)
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>\nvarying float vNear;\n${DITHER}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvNear = dissolveNear(distance((modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz, cameraPosition.xz), ${DETAIL.toFixed(1)});`)
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying float vNear;\n${DITHER}`)
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vNear <= dissolveAt(gl_FragCoord.xy)) discard;')
+  }
+  m.customProgramCacheKey = () => 'wall-dissolving-toon'
+  return m
 }
 
 /** The trees' ink line in China's warm brown (the engine's instanced line, recolored), thinning to nothing by INK m from
