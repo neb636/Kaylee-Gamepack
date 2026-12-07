@@ -10,17 +10,17 @@ import { bell, burst, bigCelebration, lineText, say, sounds, span, spendHint, st
 import { Flag } from '../../../../kit/Flag'
 import { useSections } from '../../../../kit/sections'
 import { PromptBubble } from '../../../../kit/Stage'
-import { sfx } from '../../../../kit/sfx'
-import { art } from '../../art'
 import { L } from '../../lines'
 import { LongLong } from '../../puppets/LongLong'
 import { INK } from '../../puppets/ink'
 import type { ActivityProps } from '../../Place'
-import { GongArt, PARADE_WORDS, ParadeCard, type Word } from './Bits'
+import { DragonCloth, DrumArt, EnvelopeArt, GongArt, PARADE_WORDS, ParadeCard, SkySparkle, type Word } from './Bits'
 import { Fireworks, type FireworksHandle } from './Fireworks'
 import { Friend } from './Friend'
 import { GUESTS } from './guests'
+import { ParadeScene } from './Scene'
 import SECTIONS from './sections'
+import { psfx } from './sfx'
 import { clamp } from '../../../../../sdk/math'
 
 const P = L.parade
@@ -342,10 +342,11 @@ export function Parade({ onDone, setProgress }: ActivityProps) {
   }
   useEffect(() => {
     enter(stageRef.current)
+    const quiet = psfx.bed()
     if (linked) {
       setProgress(STARS_AT[linked], TOTAL)
       void say(PROMPT_AT[linked])
-      return
+      return quiet
     }
     void (async () => {
       await wait(350)
@@ -359,13 +360,14 @@ export function Parade({ onDone, setProgress }: ActivityProps) {
         appear.current[i] = now()
         setShown(i + 1)
         sounds.note(i)
-        sfx.pop()
+        psfx.pop()
         void friends.current[i][0]?.play('cheer')
       }
       await Promise.race([talk, wait(2600)])
       if (!alive() || skipped.current) return
       startDrive()
     })()
+    return quiet
   }, [])
   const skip = () => {
     if (skipped.current) return
@@ -407,8 +409,8 @@ export function Parade({ onDone, setProgress }: ActivityProps) {
     setDrumN(n)
     wave.current = now()
     sounds.note(Math.min(10, n))
-    sfx.thump()
-    if (kind === 'gong') sounds.sparkle()
+    if (kind === 'gong') psfx.gong()
+    else psfx.drum()
     void ll.current?.play(n % 2 ? 'dance' : 'wiggle')
     friends.current.forEach((fs, i) => timers.later(() => alive() && fs.forEach((f) => void f?.play('cheer')), 90 * (i + 1)))
     if (n === 4) {
@@ -440,7 +442,7 @@ export function Parade({ onDone, setProgress }: ActivityProps) {
     const r = box.current!.getBoundingClientRect()
     const n = skyN + 1
     setSkyN(n)
-    sfx.fwip()
+    psfx.rocket()
     fw.current?.bloom(e.clientX - r.left, e.clientY - r.top, FIRE[(n - 1) % FIRE.length])
     if (n === SKY_TAPS) {
       void (async () => {
@@ -456,18 +458,13 @@ export function Parade({ onDone, setProgress }: ActivityProps) {
       })()
     }
   }
-  const onBoom = () => {
-    sfx.crack()
-    sfx.thump()
-    sounds.sparkle()
-  }
+  const onBoom = () => psfx.boom()
 
   // ---- Flag ----
   const raiseFlag = async () => {
     if (stageRef.current !== 'flag' || raised) return
     setRaised(true)
-    sounds.whoosh()
-    for (let i = 0; i < 4; i++) timers.later(() => alive() && sfx.fwip(), i * 500)
+    psfx.flag()
     const talk = speak(P.flagFact)
     await wait(2300)
     sounds.sparkle()
@@ -485,7 +482,7 @@ export function Parade({ onDone, setProgress }: ActivityProps) {
   const openEnvelope = async () => {
     if (stageRef.current !== 'envelope' || opened) return
     setOpened(true)
-    sounds.pop()
+    psfx.envelope()
     sounds.fanfare()
     bigCelebration()
     void bao.current?.play('cheer')
@@ -515,7 +512,7 @@ export function Parade({ onDone, setProgress }: ActivityProps) {
     }
     setHintRing(false)
     void ll.current?.play('roar')
-    sounds.pop()
+    psfx.cloth()
   }
   const move = (e: RPointerEvent<HTMLDivElement>) => {
     const d = drag.current
@@ -544,7 +541,8 @@ export function Parade({ onDone, setProgress }: ActivityProps) {
 
   return (
     // Keep the parade's high-z-index props below the shell's top bar and trophy ceremony.
-    <div ref={box} style={{ position: 'absolute', inset: 0, isolation: 'isolate', overflow: 'hidden', touchAction: 'none', backgroundColor: '#3B2C7A', backgroundImage: `url(${g && g.W > g.H ? art.bgParade : art.bgParadeTall})`, backgroundSize: 'cover', backgroundPosition: 'center bottom' }}>
+    <div ref={box} style={{ position: 'absolute', inset: 0, isolation: 'isolate', overflow: 'hidden', touchAction: 'none', backgroundColor: '#3F378A' }}>
+      {g && <ParadeScene geo={{ W: g.W, H: g.H, ground: g.plazaTop, short: g.short, cx: g.cx, cy: g.cy, rx: g.rx, ry: g.ry }} />}
       {/* the prompt */}
       <div style={{ position: 'absolute', top: 'var(--top-clear)', left: g?.short ? 296 : 0, right: g?.short ? 12 : 0, display: 'flex', justifyContent: "center", zIndex: 3000, pointerEvents: 'none' }}>
         <div style={{ pointerEvents: 'auto' }}>
@@ -590,7 +588,9 @@ export function Parade({ onDone, setProgress }: ActivityProps) {
                   </div>
                 ))}
               </div>
-              <img src={art.dragonSegment} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 2 }} />
+              <div style={{ position: 'absolute', inset: 0, zIndex: 2 }}>
+                <DragonCloth />
+              </div>
             </div>
           ))}
 
@@ -619,7 +619,7 @@ export function Parade({ onDone, setProgress }: ActivityProps) {
               <motion.div key="drums" initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0, opacity: 0 }} transition={{ type: 'spring', bounce: 0.4 }} style={{ position: 'absolute', left: g.cx, top: drumY, transform: "translate(-50%, -50%)", zIndex: 20 + Math.round(drumY + drumSize * 0.5), display: 'flex', alignItems: 'center', gap: drumSize * 0.12 }}>
                 <div style={{ position: 'absolute', left: '50%', bottom: '100%', transform: 'translateX(-50%)', display: 'flex', gap: 8, paddingBottom: 6 }}>
                   {Array.from({ length: DRUM_TAPS }, (_, k) => (
-                    <motion.div key={k} animate={{ scale: k < drumN ? [1, 1.5, 1] : 1 }} style={{ width: Math.max(12, drumSize * 0.13), height: Math.max(12, drumSize * 0.13), borderRadius: '50%', background: k < drumN ? '#FFD04A' : 'rgba(255,255,255,0.4)', border: `2px solid ${INK}` }} />
+                    <motion.div key={k} animate={{ scale: k < drumN ? [1, 1.5, 1] : 1 }} style={{ width: Math.max(12, drumSize * 0.13), height: Math.max(12, drumSize * 0.13), borderRadius: '50%', background: k < drumN ? '#FFD04A' : '#FFF7F0', border: `2px solid ${INK}` }} />
                   ))}
                 </div>
                 <motion.button
@@ -629,7 +629,9 @@ export function Parade({ onDone, setProgress }: ActivityProps) {
                   style={{ position: 'relative', width: drumSize, height: drumSize, padding: 0, background: 'none', border: 'none', touchAction: 'manipulation' }}
                 >
                   <motion.div key={beat} initial={{ scale: 0.8, opacity: 0.8 }} animate={{ scale: 1.35, opacity: 0 }} transition={{ duration: 0.8 }} style={{ position: 'absolute', inset: '8%', borderRadius: '50%', border: '6px solid #FFE9A8', pointerEvents: 'none' }} />
-                  <img src={art.drum} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }} />
+                  <div style={{ pointerEvents: 'none' }}>
+                    <DrumArt size={drumSize} />
+                  </div>
                 </motion.button>
                 <motion.button aria-label="Gong" onPointerDown={() => hit('gong')} whileTap={{ scale: 0.9, rotate: 4 }} style={{ width: gongSize, height: gongSize, padding: 0, background: 'none', border: 'none', touchAction: 'manipulation' }}>
                   <GongArt size={gongSize} />
@@ -643,8 +645,8 @@ export function Parade({ onDone, setProgress }: ActivityProps) {
             <>
               <button aria-label="Fireworks" onPointerDown={skyTap} style={{ position: 'absolute', left: 0, right: 0, top: g.topPad, bottom: 0, zIndex: 2000, background: 'transparent', border: 'none', touchAction: 'manipulation' }} />
               {skyN === 0 && (
-                <motion.div animate={{ scale: [1, 1.3, 1], opacity: [1, 0.5, 1] }} transition={{ repeat: Infinity, duration: 1.2 }} style={{ position: 'absolute', left: g.cx, top: g.topPad + (g.plazaTop - g.topPad) * 0.45, transform: 'translate(-50%, -50%)', fontSize: 64, zIndex: 2001, pointerEvents: 'none' }}>
-                  ✨
+                <motion.div animate={{ scale: [1, 1.3, 1], opacity: [1, 0.5, 1] }} transition={{ repeat: Infinity, duration: 1.2 }} style={{ position: 'absolute', left: g.cx, top: g.topPad + (g.plazaTop - g.topPad) * 0.45, transform: 'translate(-50%, -50%)', zIndex: 2001, pointerEvents: 'none', willChange: 'transform' }}>
+                  <SkySparkle size={72} />
                 </motion.div>
               )}
             </>
@@ -690,7 +692,9 @@ export function Parade({ onDone, setProgress }: ActivityProps) {
                   transition={opened ? { type: 'spring', bounce: 0.4 } : { repeat: Infinity, duration: 1.4 }}
                   style={{ position: 'absolute', inset: 0, padding: 0, background: 'none', border: 'none', zIndex: 2, filter: opened ? undefined : 'drop-shadow(0 0 16px rgba(255,220,120,0.95))', touchAction: 'manipulation' }}
                 >
-                  <img src={art.redEnvelope} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }} />
+                  <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+                    <EnvelopeArt />
+                  </div>
                 </motion.button>
               </div>
             </motion.div>

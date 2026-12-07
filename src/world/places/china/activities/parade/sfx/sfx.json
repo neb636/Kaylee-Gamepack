@@ -1,0 +1,13 @@
+[
+ {"id": "bed", "label": "New Year night in the square", "prompt": "A cozy town square on a festival night: soft evening air, paper lanterns rustling gently on their strings, now and then a small far-off firecracker pop and a faint sparkle. Happy and calm. Seamless loop, no music, no voices.", "seconds": 15, "loop": true},
+ {"id": "drum", "label": "the big drum", "prompt": "One deep round boom of a big Chinese barrel drum hit with a soft mallet. Warm, bouncy, short, friendly, toy-like, no music, no voices.", "seconds": 0.8},
+ {"id": "gong", "label": "the gong", "prompt": "One small bright Chinese hand gong struck once: a shimmering tshaang with a short happy ring. Not loud, no music, no voices.", "seconds": 1.4},
+ {"id": "cloth", "label": "she takes hold of the dragon", "prompt": "A silk dragon dance costume given one quick shake: a soft swoosh of cloth with tiny jingling bells. Close, light, cute, no music, no voices.", "seconds": 0.9},
+ {"id": "rocket", "label": "a firework flies up", "prompt": "One small firework rocket whistling up into the sky, a soft rising fwip. Short, gentle, toy-like, no bang, no music, no voices.", "seconds": 0.8},
+ {"id": "boom", "label": "a firework blooms", "prompt": "One pretty firework bursting high overhead: a soft round pop, then a long sparkly crackle falling. Gentle, not loud, no music, no voices.", "seconds": 1.8},
+ {"id": "flag", "label": "the flag goes up", "prompt": "A cloth flag pulled up a tall pole: a rope pulley squeaking softly in a steady rhythm and cloth flapping in a light breeze. Gentle, no music, no voices.", "seconds": 2.4},
+ {"id": "envelope", "label": "the red envelope opens", "prompt": "A crisp paper envelope opened with a quick rustle, then a tiny magical shimmer of sparkles. Close, pretty, short, no music, no voices.", "seconds": 1.2},
+ {"id": "lantern", "label": "a paper lantern swings", "prompt": "A paper lantern set swinging on its string: a soft papery rustle, a tiny creak and a faint little bell. Close, gentle, no music, no voices.", "seconds": 1},
+ {"id": "lamp", "label": "a stone lamp flickers", "prompt": "One soft warm glassy ting as a little lamp flickers brighter, with a short glowing tail. Gentle, pretty, no melody, no voices.", "seconds": 0.7},
+ {"id": "blossom", "label": "a blossom tree shakes", "prompt": "A small blossom tree in a pot shaken gently: a soft leafy rustle and a few petals pattering down. Close, light, no music, no voices.", "seconds": 1}
+]
