@@ -1,5 +1,6 @@
-// The Poles' 2D pictures: the stickers, the friend's portrait, and the 2D scenes' layers. The stickers are round
-// badges drawn by hand as SVG in the shelf's flat look (src/world/shelf/STYLE.md), not generated pictures.
+// The Poles' 2D pictures: the stickers, the friend's portrait, and the 2D scenes' layers. None is generated: the
+// stickers are round badges drawn by hand as SVG in the shelf's flat look (src/world/shelf/STYLE.md), the tundra is
+// drawn by a script, and Pola's portrait is a still of his puppet (scripts/puppet-still.mjs pola cheer 0.5).
 import coatsGroundLate from './assets/bg-coats-ground-late.webp'
 import coatsGroundSnow from './assets/bg-coats-ground-snow.webp'
 import coatsGroundSummer from './assets/bg-coats-ground-summer.webp'
@@ -14,7 +15,8 @@ import stickerFox from './assets/sticker-fox.svg'
 import stickerNarwhal from './assets/sticker-narwhal.svg'
 
 export const art = {
-  // Snow Coats' tundra: the sky and far hills, and the near ground, in late summer, winter and summer.
+  // Snow Coats' tundra: the sky and far hills, and the near ground, in late summer, winter and summer. Drawn by
+  // scripts/poles-coats-art.mjs (the same land in each season): change the script and run it again.
   coats: {
     skyLate: coatsSkyLate,
     skyWinter: coatsSkyWinter,

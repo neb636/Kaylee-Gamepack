@@ -11,11 +11,11 @@
 // Each animal is a flat puppet (animals.ts) in its summer coat, with its white coat on top masked by her strokes
 // (perfect-freehand outlines, in the animal's own units so the paint moves with it). Its head and tail turn on their
 // own pivots, it breathes, blinks, watches her finger, giggles and hops. A grid of cells under each coat says how white
-// it is; past "finishes itself at" the rest puffs on by itself. The tundra is painted (art.coats): the far hills and the
-// ground of each season, the winter ones fading in as the snow settles and out as it melts. Sparkle (kit/Guide) says
-// one short line as each part starts, a hint when nothing's been touched for a while, and a fact the first time she
-// pokes an animal. The summer all brown: the stamp. The brush and the coats are knobs (?feel=1). 2D only: SVG written
-// to every frame, no three.js.
+// it is; past "finishes itself at" the rest puffs on by itself. The tundra is drawn by scripts/poles-coats-art.mjs
+// (art.coats): the far hills and the ground of each season, the same land every time, the winter ones fading in as the
+// snow settles and out as it melts. Sparkle (kit/Guide) says one short line as each part starts, a hint when nothing's
+// been touched for a while, and a fact the first time she pokes an animal. The summer all brown: the stamp. The brush
+// and the coats are knobs (?feel=1). 2D only: SVG written to every frame, no three.js.
 import { getStroke } from 'perfect-freehand'
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { burst, firstTime, sounds, useAlive, useElementSize, type Line, useTimers, Timers } from '../../../../../sdk'
@@ -1321,7 +1321,8 @@ export function SnowCoats({ onDone }: ActivityProps) {
 }
 
 type Season = 'late' | 'winter' | 'summer'
-/** The flat sky color of each painted backdrop (sampled from its top), which carries on above the picture. */
+/** The flat sky color at the top of each backdrop (SEASONS' first sky color in scripts/poles-coats-art.mjs), which
+ *  carries on above the picture. */
 const SKY: Record<Season, string> = { late: '#C6C0D7', winter: '#BAE1FD', summer: '#92D3FD' }
 const HILLS: Record<Season, string> = { late: art.coats.skyLate, winter: art.coats.skyWinter, summer: art.coats.skySummer }
 /** Each part's painted scene: the season she starts in (`from`), the winter one over it that comes and goes with the
