@@ -25,7 +25,7 @@ export interface KitchenProps {
 export function Kitchen({ chef, prompt, tickets, stove, children, word }: KitchenProps) {
   const landscape = useLandscape()
   return (
-    <PlayArea style={{ position: 'absolute', inset: 0, overflow: 'hidden', ['--counter-h' as string]: `${counterShare(landscape) * 100}%`, ['--stove-w' as string]: landscape ? 'min(27vw, 36vh)' : 'min(27vw, 20vh)', ['--ticket-d' as string]: 'clamp(30px, min(5vw, 5vh), 52px)' }}>
+    <PlayArea style={{ position: 'absolute', inset: 0, overflow: 'hidden', ['--counter-h' as string]: `${counterShare(landscape) * 100}%`, ['--stove-w' as string]: landscape ? 'min(27vw, 36vh)' : 'min(36vw, 21vh)', ['--ticket-d' as string]: 'clamp(30px, min(5vw, 5vh), 52px)' }}>
       <KitchenBack />
       {/* Chef Fu, behind the counter: about a third of him hides below the counter edge. */}
       <div style={{ position: 'absolute', left: landscape ? '4%' : '6%', bottom: `calc(var(--counter-h) - ${landscape ? 'min(60vh, 40vw)' : 'min(44vh, 66vw)'} * 0.32)`, height: landscape ? 'min(60vh, 40vw)' : 'min(44vh, 66vw)' }}>
