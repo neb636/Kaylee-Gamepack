@@ -1,0 +1,19 @@
+{
+  "title": "Miu's Market: the fennec drawn by hand",
+  "checkIn": "fix",
+  "kaylee": "The fennec who wants extra onions is now a live drawing like Miu and the hippo: her huge ears swing and flick, she talks, jumps and cheers. And the lanterns and gold tassels hang from the awning's gold rail.",
+  "questions": [
+    "Should the fennec sticker (from the Sphinx) become this new drawing too?"
+  ],
+  "reels": [{ "name": "fennec", "moments": ["#/world/egypt/market/onions~9", "#/world/puppets/fennec~4"] }],
+  "links": [
+    { "label": "The fennec's order", "hash": "#/world/egypt/market/onions" },
+    { "label": "The fennec in the puppet lab", "hash": "#/world/puppets/fennec" }
+  ],
+  "pictures": [
+    { "title": "The fennec", "before": "pics/fennec-old.png", "after": "pics/fennec-new.png", "caption": "Drawn in Miu's and the hippo's line; she stands a little taller so her smile shows over the counter" },
+    { "title": "On iPhone", "after": "pics/fennec-iphone.png", "caption": "Her whole face shows above the counter" },
+    { "title": "What she can do", "after": "pics/fennec-actions.png", "caption": "Jump, cheer, dance, wiggle, perk up, nod" },
+    { "title": "Lanterns and tassels", "before": "pics/awning-old.png", "after": "pics/awning-new.png", "caption": "Each tassel and lantern rope now hangs from the gold rail" }
+  ]
+}
