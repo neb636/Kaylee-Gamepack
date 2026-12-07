@@ -1,6 +1,6 @@
 // The Poles' 2D pictures: the stickers, the friend's portrait, and the 2D scenes' layers. None is generated: the
 // stickers are round badges drawn by hand as SVG in the shelf's flat look (src/world/shelf/STYLE.md), the tundra is
-// drawn by a script, and Pola's portrait is a still of his puppet (scripts/puppet-still.mjs pola cheer 0.5).
+// drawn by a script, and Pola's portrait is a still of his puppet (scripts/puppet-still.mjs pola wave 0.6).
 import coatsGroundLate from './assets/bg-coats-ground-late.webp'
 import coatsGroundSnow from './assets/bg-coats-ground-snow.webp'
 import coatsGroundSummer from './assets/bg-coats-ground-summer.webp'
