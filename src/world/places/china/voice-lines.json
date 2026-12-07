@@ -529,6 +529,35 @@
     "voice": "fengfeng"
   },
   {
+    "text": "Oops! I knocked bricks off the Great Wall!",
+    "voice": "houhou"
+  },
+  "The wall is so long! Slide it to see more!",
+  "Slide the wall, or tap the arrow!",
+  "Drag the wall, or click the arrow!",
+  "Hou Hou ran ahead! Follow him!",
+  "Red, gold, red, gold... what comes next?",
+  "Red, gold, gold, red, gold... what comes next?",
+  "Red, gold, jade, red... what comes next?",
+  "One more! What comes next?",
+  "Try the glowing brick!",
+  {
+    "text": "Yay! Thank you!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Hee hee! The wall is getting strong!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Hooray! The whole wall is fixed!",
+    "voice": "houhou"
+  },
+  "Tap the tower to light the signal fire!",
+  "Click the tower to light the signal fire!",
+  "Soldiers sent smoke signals tower to tower!",
+  "The message zoomed along the wall!",
+  {
     "text": "Nee how! This is Chong-ching!",
     "voice": "hong"
   },

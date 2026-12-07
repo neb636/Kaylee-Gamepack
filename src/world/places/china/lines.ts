@@ -238,6 +238,27 @@ export const L = {
     giggle: fengfeng('Hee hee! Whoosh!'),
   },
 
+  // 🧱 The 2D Great Wall (activities/wall/classic): everyone plays it until the 3D runner's flag ships, then it goes.
+  wallClassic: {
+    oops: houhou('Oops! I knocked bricks off the Great Wall!'),
+    long: 'The wall is so long! Slide it to see more!',
+    follow: onDevice('Slide the wall, or tap the arrow!', 'Drag the wall, or click the arrow!'),
+    follow2: 'Hou Hou ran ahead! Follow him!',
+    // The pattern out loud (once per gap); a wrong brick just points at the glowing one.
+    pattern: [
+      'Red, gold, red, gold... what comes next?',
+      'Red, gold, gold, red, gold... what comes next?',
+      'Red, gold, jade, red... what comes next?',
+    ],
+    pattern3b: 'One more! What comes next?',
+    hint: 'Try the glowing brick!',
+    fixed: [houhou('Yay! Thank you!'), houhou('Hee hee! The wall is getting strong!'), houhou('Hooray! The whole wall is fixed!')],
+    beacon: onDevice('Tap the tower to light the signal fire!', 'Click the tower to light the signal fire!'),
+    signal: 'Soldiers sent smoke signals tower to tower!',
+    signalEnd: 'The message zoomed along the wall!',
+    tap: [houhou('Hee hee!'), houhou('Tickles!')],
+  },
+
   // 🍲 Hotpot Night (activities/hotpot), in play order. Chongqing is spelled the way it sounds.
   hotpot: {
     // Hong, on the hillside over the city at night (the story beat).

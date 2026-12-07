@@ -1,10 +1,12 @@
 import baobao from './assets/baobao.webp'
+import beaconTower from './assets/beacon-tower.webp'
 import bgDiningTall from './assets/bg-dining-wall-tall.webp'
 import bgDining from './assets/bg-dining-wall.webp'
 import bgKitchenTall from './assets/bg-dumpling-kitchen-tall.webp'
 import bgKitchen from './assets/bg-dumpling-kitchen.webp'
 import bgBund from './assets/bg-shanghai-bund.webp'
 import bgOldtown from './assets/bg-shanghai-oldtown.webp'
+import bgWall from './assets/bg-great-wall-wide.webp'
 import bunnies from './assets/bunny-twins.webp'
 import charSiuBao from './assets/char-siu-bao.webp'
 import cheffu from './assets/cheffu.webp'
@@ -56,12 +58,14 @@ export const art = {
   drum,
   redEnvelope,
   baobao,
+  beaconTower,
   bgBund,
   bgDining,
   bgDiningTall,
   bgKitchen,
   bgKitchenTall,
   bgOldtown,
+  bgWall,
   bunnies,
   charSiuBao,
   cheffu,
