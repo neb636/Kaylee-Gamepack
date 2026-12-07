@@ -1,0 +1,304 @@
+{
+  "title": "The Dumpling House, drawn by hand",
+  "checkIn": "fix",
+  "kaylee": "Chef Fu's Dumpling House looks new: Shanghai at sunset, with lanterns that swing when she pokes them, boats on the river, and real kitchen and tea-house sounds. The game plays the same.",
+  "questions": [
+    "The Dumpling House is at sunset now (deep pink sky, lit windows). Keep sunset, or do you want daytime?",
+    "China's opening story has the paler riverside from your last PR; the Dumpling House has this sunset one (picture below). Use the sunset one for both? Yes or no.",
+    "Grandpa Turtle, Mrs Goose, the Bunny Twins and Lulu are still their old pictures. Redraw them as moving puppets next? Yes or no."
+  ],
+  "reels": [
+    {
+      "name": "dumplings-after",
+      "moments": [
+        "#/world/china/dumplings/arrive~4",
+        "dumplings-oldtown",
+        "dumplings-kitchen",
+        "dumplings-steam",
+        "dumplings-dining",
+        "dumplings-payoff"
+      ]
+    }
+  ],
+  "pictures": [
+    {
+      "title": "The Bund",
+      "before": "pics/bund-before.jpg",
+      "after": "pics/bund-after.jpg",
+      "caption": "They stand on the walkway now, not on the water. The boats sail, the lanterns sway, petals fall."
+    },
+    {
+      "title": "The riverside, twice",
+      "after": "pics/two-riversides.jpg",
+      "caption": "Left: China's opening story, from your last PR (untouched here). Right: the Dumpling House's arrival. Question 2 is about these."
+    },
+    {
+      "title": "The old town",
+      "before": "pics/oldtown-before.jpg",
+      "after": "pics/oldtown-after.jpg",
+      "caption": "The old picture had a pagoda tower at the back; the new one has only shops and a teahouse."
+    },
+    {
+      "title": "Chef Fu's kitchen",
+      "before": "pics/kitchen-before.jpg",
+      "after": "pics/kitchen-after.jpg",
+      "caption": "She can poke the lantern and the three hanging tools. A ferry crosses the window."
+    },
+    {
+      "title": "The dining room",
+      "before": "pics/dining-before.jpg",
+      "after": "pics/dining-after.jpg",
+      "caption": "The tables stand on the floor the room is drawn with, at every screen size."
+    },
+    {
+      "title": "The party",
+      "before": "pics/payoff-before.jpg",
+      "after": "pics/payoff-after.jpg",
+      "caption": "The five dim sum dishes are drawn too, all of Lulu fits on her phone, and Bao Bao is her moving puppet (so is Hou Hou in the kitchen)."
+    }
+  ],
+  "links": [
+    {
+      "label": "Play it from the start",
+      "hash": "#/world/china/dumplings"
+    },
+    {
+      "label": "The kitchen",
+      "hash": "#/world/china/dumplings/k1"
+    },
+    {
+      "label": "The dining room",
+      "hash": "#/world/china/dumplings/d2"
+    }
+  ],
+  "listens": [
+    {
+      "title": "The Bund and the old town",
+      "audio": "sfx/town.mp3",
+      "items": [
+        {
+          "text": "the river at dusk (loop)",
+          "at": 0,
+          "end": 6
+        },
+        {
+          "text": "the old town garden in the evening (loop)",
+          "at": 6.7,
+          "end": 12.7
+        },
+        {
+          "text": "little feet trot over the zig-zag bridge",
+          "at": 13.4,
+          "end": 15.16
+        },
+        {
+          "text": "the dumpling house doors swing open",
+          "at": 15.86,
+          "end": 17.22
+        },
+        {
+          "text": "Chef Fu bursts out",
+          "at": 17.92,
+          "end": 18.8
+        }
+      ]
+    },
+    {
+      "title": "Chef Fu's kitchen",
+      "audio": "sfx/kitchen.mp3",
+      "items": [
+        {
+          "text": "the kitchen, quietly simmering (loop)",
+          "at": 0,
+          "end": 6
+        },
+        {
+          "text": "a push into the dough",
+          "at": 6.7,
+          "end": 7.3
+        },
+        {
+          "text": "the dough stretches into a snake",
+          "at": 8,
+          "end": 8.68
+        },
+        {
+          "text": "the cleaver chops",
+          "at": 9.38,
+          "end": 9.86
+        },
+        {
+          "text": "one pass of the rolling pin",
+          "at": 10.56,
+          "end": 11.36
+        },
+        {
+          "text": "a spoonful of filling",
+          "at": 12.06,
+          "end": 12.54
+        },
+        {
+          "text": "too much filling: blorp!",
+          "at": 13.24,
+          "end": 14.12
+        },
+        {
+          "text": "one pleat folded",
+          "at": 14.82,
+          "end": 15.26
+        },
+        {
+          "text": "a new dumpling lands on the counter",
+          "at": 15.96,
+          "end": 16.44
+        },
+        {
+          "text": "a dough colour bowl, picked",
+          "at": 17.14,
+          "end": 17.71
+        },
+        {
+          "text": "a dumpling set in the basket",
+          "at": 18.41,
+          "end": 18.89
+        },
+        {
+          "text": "the bamboo lid closes",
+          "at": 19.59,
+          "end": 20.27
+        },
+        {
+          "text": "a basket stacks on the wok",
+          "at": 20.97,
+          "end": 21.65
+        },
+        {
+          "text": "the stove knob: click, and the flame lights",
+          "at": 22.35,
+          "end": 23.35
+        },
+        {
+          "text": "the baskets steaming on the wok (loop)",
+          "at": 24.05,
+          "end": 28.05
+        },
+        {
+          "text": "a steam puff, popped",
+          "at": 28.75,
+          "end": 29.23
+        },
+        {
+          "text": "the lid lifts: a rush of steam",
+          "at": 29.93,
+          "end": 31.53
+        },
+        {
+          "text": "ding ding: the door bell",
+          "at": 32.23,
+          "end": 33.41
+        },
+        {
+          "text": "Hou Hou sneaks up",
+          "at": 34.11,
+          "end": 35.31
+        },
+        {
+          "text": "Hou Hou, caught!",
+          "at": 36.01,
+          "end": 36.81
+        },
+        {
+          "text": "a paper lantern, poked",
+          "at": 37.51,
+          "end": 38.31
+        },
+        {
+          "text": "the hanging ladle",
+          "at": 39.01,
+          "end": 39.81
+        },
+        {
+          "text": "the hanging spatula",
+          "at": 40.51,
+          "end": 41.19
+        },
+        {
+          "text": "the hanging skimmer",
+          "at": 41.89,
+          "end": 42.57
+        }
+      ]
+    },
+    {
+      "title": "The dining room",
+      "audio": "sfx/dining.mp3",
+      "items": [
+        {
+          "text": "the tea house dining room (loop)",
+          "at": 0,
+          "end": 6
+        },
+        {
+          "text": "a basket set on a table",
+          "at": 6.7,
+          "end": 7.38
+        },
+        {
+          "text": "a tiny nibble",
+          "at": 8.08,
+          "end": 8.56
+        },
+        {
+          "text": "a sip of soup",
+          "at": 9.26,
+          "end": 10.06
+        },
+        {
+          "text": "a happy chomp",
+          "at": 10.76,
+          "end": 11.64
+        },
+        {
+          "text": "Bao Bao gobbles all six",
+          "at": 12.34,
+          "end": 13.94
+        },
+        {
+          "text": "tea pours into the cups",
+          "at": 14.64,
+          "end": 16.4
+        },
+        {
+          "text": "the thank-you tap on the table",
+          "at": 17.1,
+          "end": 17.58
+        },
+        {
+          "text": "the restaurant claps",
+          "at": 18.28,
+          "end": 20.84
+        },
+        {
+          "text": "the dim sum cart rolls in",
+          "at": 21.54,
+          "end": 23.54
+        },
+        {
+          "text": "a dish on the cart, tapped",
+          "at": 24.24,
+          "end": 24.72
+        },
+        {
+          "text": "the chef hat lands",
+          "at": 25.42,
+          "end": 26.3
+        },
+        {
+          "text": "Lulu's call pops up",
+          "at": 27,
+          "end": 27.6
+        }
+      ]
+    }
+  ]
+}
