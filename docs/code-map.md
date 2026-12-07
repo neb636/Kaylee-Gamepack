@@ -44,12 +44,12 @@ pieces fit together is `docs/building.md` (2D) and `docs/3d.md` (3D). Shared cod
 
 ## 🐼 China (`china`)
 
-- Code: [src/world/places/china/](../src/world/places/china): [meta.ts](../src/world/places/china/meta.ts), [Place.tsx](../src/world/places/china/Place.tsx), [lines.ts](../src/world/places/china/lines.ts), [cast.json](../src/world/places/china/cast.json), [qa.mjs](../src/world/places/china/qa.mjs), [puppets/](../src/world/places/china/puppets)
+- Code: [src/world/places/china/](../src/world/places/china): [meta.ts](../src/world/places/china/meta.ts), [Place.tsx](../src/world/places/china/Place.tsx), [lines.ts](../src/world/places/china/lines.ts), [cast.json](../src/world/places/china/cast.json), [qa.mjs](../src/world/places/china/qa.mjs), [puppets/](../src/world/places/china/puppets), [characters/](../src/world/places/china/characters)
 
 | Activity | Kind | Code | Sections | QA |
 |---|---|---|---|---|
 | 🎋 Bamboo Forest (`bamboo`) | live | [activities/bamboo/](../src/world/places/china/activities/bamboo) | [activities/bamboo/sections.ts](../src/world/places/china/activities/bamboo/sections.ts) (8) | country qa.mjs |
-| 🧱 The Great Wall (`wall`) | live | [activities/wall/](../src/world/places/china/activities/wall) | [activities/wall/sections.ts](../src/world/places/china/activities/wall/sections.ts) (5) | country qa.mjs |
+| 🧱 The Great Wall (`wall`) | live | [activities/wall/](../src/world/places/china/activities/wall): [classic](../src/world/places/china/activities/wall/classic) | [activities/wall/sections.ts](../src/world/places/china/activities/wall/sections.ts) (8) | [qa.mjs](../src/world/places/china/activities/wall/qa.mjs) |
 | 🍲 Hotpot Night (`hotpot`) | live | [activities/hotpot/](../src/world/places/china/activities/hotpot) | [activities/hotpot/sections.ts](../src/world/places/china/activities/hotpot/sections.ts) (9) | country qa.mjs |
 | ❄️ The Ice Castle (`ice`) | live | [activities/ice/](../src/world/places/china/activities/ice) | [activities/ice/sections.ts](../src/world/places/china/activities/ice/sections.ts) (6) | country qa.mjs |
 | 🥟 Dumpling House (`dumplings`) | live | [activities/dumplings/](../src/world/places/china/activities/dumplings): [scene](../src/world/places/china/activities/dumplings/scene) | [activities/dumplings/sections.ts](../src/world/places/china/activities/dumplings/sections.ts) (11) | country qa.mjs |

@@ -16,7 +16,10 @@ import posthog, { isPostHogEnabled } from './posthog'
  * `useFlag()` (components) or `flagOn()`. A place can take one in its meta (`featureFlag`) to stay off the map until it's on.
  * Delete it here and in PostHog once the work ships to everyone.
  */
-export const FLAGS = {} as const
+export const FLAGS = {
+  /** China's Great Wall as the 3D runner "Light the Towers" (PR #672); off, everyone plays the 2D wall. */
+  greatWallRunner: 'great-wall-runner',
+} as const
 
 export type FeatureFlag = (typeof FLAGS)[keyof typeof FLAGS]
 

@@ -13,6 +13,7 @@ export const TUNED: Record<string, '*' | string[]> = {
   'china/hotpot': '*',
   'china/ice': '*',
   'china/tea': '*',
+  'china/wall': ['kite', 'leg1', 'leg2', 'leg3'],
   'egypt/nile': ['farm-1', 'farm-2', 'sail-1', 'sail-2'],
   'peru/river': '*',
   'poles/coats': '*',

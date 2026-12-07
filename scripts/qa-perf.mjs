@@ -35,6 +35,7 @@ const SECTIONS = [
   ['canada whales', '#/world/canada/whales/harbour'],
   ['canada snowman', '#/world/canada/snowman/roll'],
   ['canada party', '#/world/canada/party/hockey?stamps=all&team=all'],
+  ['china wall', '#/world/china/wall/leg2?seed=7'],
 ]
 
 const only = flag('only')?.split(',')

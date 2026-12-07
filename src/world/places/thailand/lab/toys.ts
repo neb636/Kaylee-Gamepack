@@ -15,6 +15,7 @@ import { Lulu } from '../../canada/characters/lulu'
 import { Tuque } from '../../canada/characters/tuque'
 import { Bat, Deer, Owl, Peeper, Porcupine } from '../../canada/characters/critters'
 import { beluga, bison, orca, snowyOwl } from '../../canada/map/critters'
+import { CHINA_TOYS, type ChinaToyId } from '../../china/characters/lab'
 
 export type ToyAction = 'hop' | 'wave' | 'wiggle'
 
@@ -78,8 +79,10 @@ export type ToyId =
   | 'nari' | 'leopard-seal' | 'weddell-seal' | 'elephant-seal' | 'skua' | 'skua-chick' | 'humpback'
   | 'gus' | 'goose' | 'lulu' | 'loon-chick' | 'tuque' | 'porcupine' | 'peeper' | 'deer' | 'barred-owl' | 'bat'
   | 'snowy-owl' | 'bison' | 'beluga' | 'orca'
+  | ChinaToyId
 
 export const TOYS: Record<ToyId, (bag: Bag) => LabToy> = {
+  ...CHINA_TOYS,
   mali: (bag) => elephant('mali', bag),
   khanom: (bag) => elephant('khanom', bag),
   lamyai: (bag) => elephant('lamyai', bag),
