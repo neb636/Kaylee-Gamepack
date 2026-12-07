@@ -272,7 +272,12 @@ export class WallWorld implements World3D {
     const c = this.course
     if (section === 'story') {
       this.setMode('film')
-      this.films.play(this.story.intro(), () => this.setMode('ready'), this.rig.camera)
+      // When the film hands over to the run, the address bar moves on to leg1 (a reload then opens the run, not the film).
+      this.films.play(this.story.intro(), () => {
+        this.setMode('ready')
+        this.section = 'leg1'
+        this.events.section('leg1', 0, this.lanterns.got)
+      }, this.rig.camera)
     } else if (section === 'summit' || section === 'sky' || section === 'party') {
       this.runner.s = this.story.summitS()
       this.runner.lat = 0
