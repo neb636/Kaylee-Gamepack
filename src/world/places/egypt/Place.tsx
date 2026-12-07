@@ -8,7 +8,7 @@ import { MapPin, PinPicture } from '../../kit/MapPin'
 import { useStampFlow, type ActivityProps } from '../../kit/stampFlow'
 import { StoryBeat } from '../../kit/StoryBeat'
 import type { PlaceProps } from '../../types'
-import { LightShow } from './activities/LightShow'
+import { LightShow } from './activities/lightshow/LightShow'
 import { Market } from './activities/market/Market'
 import { Nile } from './activities/nile/Nile'
 import { Passage } from './activities/passage/Passage'
@@ -146,12 +146,13 @@ function ShowPanel({ stamps, total, ready, onOpen, order }: { stamps: string[]; 
         borderRadius: 28,
         border: `5px solid ${ready ? 'var(--gold)' : '#fff'}`,
         boxShadow: 'var(--shadow)',
-        background: `url(${art.bgGizaNight}) 30% 60% / cover`,
+        background: '#2B2768',
         overflow: 'hidden',
         containerType: 'size',
         padding: 0,
       }}
     >
+      <GizaScene night />
       <div style={{ position: 'absolute', top: 8, left: 8, right: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
         <div style={{ display: 'flex', justifyContent: 'center', gap: 4 }}>
           {order.map((id) => (
