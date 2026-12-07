@@ -42,10 +42,24 @@ export function acquireRenderer(): WebGLRenderer {
  *   ones (polygonOffsetFactor: -2 = "in front"); the context flips the sign.
  * - three.js leaves each camera's projection matrix reversed after drawing, which flips `.project(camera).z` (games
  *   test `z < 1` for "in front of the camera" and compare z for "nearest"). Cameras are reversed only while drawing.
+ * - three.js's draw order sorts by that z too: see-through things would draw nearest first. Its sorts are flipped.
  */
 function reverseDepthQuietly(renderer: WebGLRenderer, gl: WebGL2RenderingContext) {
   const offset = gl.polygonOffset.bind(gl)
   gl.polygonOffset = (factor, units) => offset(-factor, -units)
+  // three.js sorts by projected z, which now shrinks with distance: flip the z step of its own two sorts, so see-through
+  // things still draw back to front (and solid ones front to back).
+  renderer.setOpaqueSort((a, b) =>
+    a.groupOrder !== b.groupOrder ? a.groupOrder - b.groupOrder
+    : a.renderOrder !== b.renderOrder ? a.renderOrder - b.renderOrder
+    : a.material.id !== b.material.id ? a.material.id - b.material.id
+    : a.z !== b.z ? b.z - a.z
+    : a.id - b.id)
+  renderer.setTransparentSort((a, b) =>
+    a.groupOrder !== b.groupOrder ? a.groupOrder - b.groupOrder
+    : a.renderOrder !== b.renderOrder ? a.renderOrder - b.renderOrder
+    : a.z !== b.z ? a.z - b.z
+    : a.id - b.id)
   const render = renderer.render.bind(renderer)
   renderer.render = (scene, camera) => {
     const cam = camera as Camera & { _reversedDepth?: boolean; updateProjectionMatrix?: () => void }
