@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "wall-everything",
+  "title": "Wall everything",
+  "video": "wall-everything.mp4",
+  "gif": "wall-everything.gif",
+  "seconds": 18,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "China wall story",
+      "where": "#/world/china/wall/story",
+      "seconds": 9,
+      "fps": 46.2,
+      "status": "ok"
+    },
+    {
+      "name": "China wall leg2",
+      "where": "#/world/china/wall/leg2?seed=7",
+      "seconds": 6,
+      "fps": 21.4,
+      "status": "ok"
+    }
+  ]
+}

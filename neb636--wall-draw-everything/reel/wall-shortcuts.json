@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "wall-shortcuts",
+  "title": "Wall shortcuts",
+  "video": "wall-shortcuts.mp4",
+  "gif": "wall-shortcuts.gif",
+  "seconds": 18,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "China wall story",
+      "where": "#/world/china/wall/story?lod=1",
+      "seconds": 9,
+      "fps": 35,
+      "status": "ok"
+    },
+    {
+      "name": "China wall leg2",
+      "where": "#/world/china/wall/leg2?seed=7&lod=1",
+      "seconds": 6,
+      "fps": 33.4,
+      "status": "ok"
+    }
+  ]
+}
