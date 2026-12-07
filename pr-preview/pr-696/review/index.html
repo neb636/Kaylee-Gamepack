@@ -37,24 +37,24 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
 <h1>Starry Night: drawn by hand</h1>
-<p class="kaylee">Kooky the kookaburra is a real puppet now: his beak opens when he talks, he laughs when she pokes him, and he sits on a gum branch under a hand-drawn outback night.</p>
+<p class="kaylee">Kooky the kookaburra is a real puppet now, drawn from the side like your two pictures: his beak opens when he talks, he laughs when she pokes him, and he sits on a gum branch under a hand-drawn outback night.</p>
 
 <h2>Watch</h2><figure><video src="reel/stars-after.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Stars after · 22 s</figcaption></figure>
 <figure><video src="reel/stars-before.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Stars before · 16 s</figcaption></figure>
 <h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/kooky-old.jpg" alt="Before: Kooky" loading="lazy"><span>Before</span></div><div><img src="pics/kooky-new.jpg" alt="After: Kooky" loading="lazy"><span>After</span></div>
-<figcaption><b>Kooky</b>: A puppet with a beak, wings, crest and tail that move; his sticker, map pin and party guest are stills of it</figcaption></figure>
+<figcaption><b>Kooky</b>: Redrawn in side view after your note: one eye, beak forward, a wing folded on his side. His sticker, map pin and party guest are stills of the puppet</figcaption></figure>
 <figure class="pair"><div><img src="pics/night-old.jpg" alt="Before: The night sky" loading="lazy"><span>Before</span></div><div><img src="pics/night-new.jpg" alt="After: The night sky" loading="lazy"><span>After</span></div>
 <figcaption><b>The night sky</b>: Milky Way, a moon she can poke, Uluru in moonlight, stars with the puppets' ink line</figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>Kooky: keep this look, or closer to the old picture?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<h2>Your call</h2><ol><li><p>Kooky from the side: right now, or still off?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
 <li><p>Redraw Shelly the turtle and Pat the platypus next? (You liked Shelly's picture before.)</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/696">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/australia/stars">Play Starry Night</a> <a class="pill" href="../#/world/puppets/kooky">Kooky in the puppet lab</a></p>
 </main>
 <script>
-const qs=["Kooky: keep this look, or closer to the old picture?","Redraw Shelly the turtle and Pat the platypus next? (You liked Shelly's picture before.)"],titles=[]
+const qs=["Kooky from the side: right now, or still off?","Redraw Shelly the turtle and Pat the platypus next? (You liked Shelly's picture before.)"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
