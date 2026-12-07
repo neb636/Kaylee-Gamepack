@@ -45,8 +45,6 @@ const FLOOR_Y = -8
 /** How far the throat reaches forward from the hinge before the mouth is open air. */
 const THROAT_LEN = 74
 
-/** The roof of her mouth: a pink band under the upper lip, `k` (0-1) thick. */
-const palatePath = (k: number) => `M470 262 L654 254 C650 ${(258 + 22 * k).toFixed(1)} 612 ${(262 + 28 * k).toFixed(1)} 560 ${(263 + 26 * k).toFixed(1)} C520 ${(264 + 22 * k).toFixed(1)} 490 ${(264 + 12 * k).toFixed(1)} 470 262Z`
 /** The floor of her mouth, in jaw space: a pink band lying on the lower jaw, `k` (0-1) thick. */
 const floorPath = (k: number) => {
   const y = (h: number) => (FLOOR_Y - h * (0.3 + 0.7 * k)).toFixed(1)
@@ -129,7 +127,6 @@ type Part =
   | 'passengers'
   | 'jaw'
   | 'throat'
-  | 'palate'
   | 'floor'
   | 'tongue'
   | 'legFL'
@@ -277,15 +274,13 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
       setT(p.head, `rotate(${headRot} ${NECK[0]} ${NECK[1]})`)
       setT(p.jaw, `translate(${HINGE[0]} ${HINGE[1]}) rotate(${j})`)
       setT(p.passengers, `translate(${HINGE[0]} ${HINGE[1]}) rotate(${j})`)
-      // Each jaw has its own pink lining, and they only meet in a dark throat at the back corner, so the open front of
-      // her mouth is open air. The linings thicken as she opens (we see more of them) and hide when she shuts.
+      // The pink inside belongs to the lower jaw only (a floor and a tongue that swing with it); the upper jaw has none.
+      // They meet in a dark throat at the back corner, so the open front of her mouth is open air.
       const a = (j * Math.PI) / 180
       const k = clamp(j / 30)
-      setA(p.palate, 'd', palatePath(k))
       setA(p.floor, 'd', floorPath(k))
       setT(p.tongue, `translate(0 ${FLOOR_Y}) scale(1 ${(0.3 + 0.7 * k).toFixed(3)}) translate(0 ${-FLOOR_Y})`)
       setA(p.throat, 'd', throatPath(a))
-      show(p.palate, j > 1.5)
       show(p.throat, j > 1.5)
       // Legs swing together for hops and dances, and paddle in turn (diagonal pairs) when she swims.
       setT(p.legFL, `rotate(${legSwing + paddle} 404 300)`)
@@ -383,10 +378,6 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
           <stop offset="0" stopColor={THROAT} />
           <stop offset="0.45" stopColor={MOUTH} />
         </linearGradient>
-        <linearGradient id={`${id}-palate`} gradientUnits="userSpaceOnUse" x1={HINGE[0]} y1="0" x2={UPPER_TIP[0]} y2="0">
-          <stop offset="0" stopColor={THROAT} />
-          <stop offset="0.45" stopColor={MOUTH} />
-        </linearGradient>
         <radialGradient id={`${id}-iris`} cx="0.4" cy="0.35" r="0.75">
           <stop offset="0" stopColor="#3D5F3A" />
           <stop offset="0.55" stopColor="#1C2A22" />
@@ -451,10 +442,9 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
         </g>
         {nearLeg('legBL', 226, 300)}
         <g ref={part('head')}>
-          {/* The inside of the mouth sits behind the upper head: a dark throat at the back, a pink roof under the upper
-              lip, and a pink floor and tongue that swing with the lower jaw. */}
+          {/* The inside of the mouth sits behind the upper head: a dark throat at the back, and a pink floor and tongue
+              that swing with the lower jaw. */}
           <path ref={part('throat')} fill={`url(#${id}-throat)`} style={{ display: 'none' }} />
-          <path ref={part('palate')} d={palatePath(0)} fill={`url(#${id}-palate)`} stroke={INK} strokeWidth="4" style={{ display: 'none' }} />
           <g ref={part('jaw')} transform={`translate(${HINGE[0]} ${HINGE[1]})`}>
             <path ref={part('floor')} d={floorPath(0)} fill={`url(#${id}-floor)`} stroke={INK} strokeWidth="4" />
             {/* A soft tongue lying along the lower jaw (hidden under the snout while the mouth is shut). */}
