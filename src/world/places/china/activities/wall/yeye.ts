@@ -1,5 +1,5 @@
 // Ye Ye, Hou Hou's great-grandpa, who keeps the Great Wall: the same golden snub-nosed monkey, old: paler, greyer gold,
-// a paler blue face, a long white beard that sways when he talks or walks, soft white brows, twinkly smiling eyes, a
+// a paler blue face, a long white beard that sways when he talks or walks, bushy white brows, twinkly smiling eyes, a
 // little stooped, his cane in his left hand and his lantern on its bamboo stick in his right. Warm and twinkly, never
 // frail or sad. He's a film actor (engine3d/characters/actor.ts): films place him, walk him (slower, creakier steps,
 // leaning on his cane), wave, nod and pull faces with him, and his mouth moves with his voice ('yeye').
@@ -49,18 +49,19 @@ export class YeYe {
     const head = (this.head = monkeyHead(rig, bag, { fur: C.oldFur, cream: C.oldCream, sky: C.oldSky, skyShade: C.oldSkyShade, brown: C.monkeyBrown, blush: C.monkeyBlush }, { brows: false, ruff: 0.9, ruffSmall: true, noBlush: true }))
     const R = head.R
 
-    // White brows sweeping up and out above his eyes (kept clear of them).
+    // Bushy white brows sweeping out above his eyes (high enough to keep clear of them).
     const brows = []
     for (const s of [-1, 1]) {
-      brows.push(tuftAt(C.beard, head.onFace(200 + s * 22, 128, 0.01 * R), [s * 1, 0.5, 0.42], 0.32 * R, 0.12 * R, 0.6, 0.7))
-      brows.push(tuftAt(C.beard, head.onFace(200 + s * 44, 126, 0.01 * R), [s * 1, 0.25, 0.25], 0.26 * R, 0.1 * R, 0.66, 0.7))
+      brows.push(tuftAt(C.beard, head.onFace(200 + s * 22, 124, 0.01 * R), [s * 1, 0.42, 0.42], 0.44 * R, 0.17 * R, 0.6, 0.7))
+      brows.push(tuftAt(C.beard, head.onFace(200 + s * 44, 122, 0.01 * R), [s * 1, 0.05, 0.25], 0.36 * R, 0.14 * R, 0.66, 0.7))
+      brows.push(tuftAt(C.beard, head.onFace(200 + s * 58, 130, 0), [s * 0.8, -1, 0.15], 0.36 * R, 0.13 * R, 0.7, 0.7))
     }
     rig.head.add(solid(merge(brows), bag, 2))
 
     // The beard: from under his mouth down over his chest, a soft point at the end, on two pivots so it sways.
     // (A little below the chin, so his mouth shows.)
     const [cx, cy, cz] = head.chin
-    this.beard.position.set(cx, cy - 0.1 * R, cz)
+    this.beard.position.set(cx, cy - 0.06 * R, cz)
     rig.head.add(this.beard)
     const top: V3 = [0, 0, 0]
     this.beard.add(
