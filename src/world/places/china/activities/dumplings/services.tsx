@@ -2,12 +2,14 @@
 // Service 2 is colors and a two-basket stack; Service 3 is Bao Bao's big order, free colors, and a sneaky monkey.
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { burst, Buddy, Piece, say, sounds, Target, useAlive, wait, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
+import { burst, Piece, say, sounds, Target, useAlive, wait, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { WIGGLE } from '../../../../kit/Stage'
 import { art } from '../../art'
 import { L } from '../../lines'
 import { DoughBowl, FillingBowl, Lid, Steamer, Ticket } from '../../props'
+import { BaoBao } from '../../puppets/BaoBao'
 import { Dumpling, type DoughColor } from '../../puppets/Dumpling'
+import { HouHou } from '../../puppets/HouHou'
 import { CookStove, FillBasket, BasketDumplings, type Basket, type CookStage } from './cook'
 import { Kitchen } from './Kitchen'
 import { play, useWord } from './shared'
@@ -433,7 +435,7 @@ export function Service3({ chef, onDone, start, onAt, made: seeded }: ServicePro
     void (async () => {
       sounds.sparkle()
       await say(D.jingle)
-      void bao.current?.play('jump')
+      void bao.current?.play('hop')
       await say(D.baobao[0])
       void bao.current?.play('cheer')
       await say(D.baobao[1])
@@ -460,7 +462,7 @@ export function Service3({ chef, onDone, start, onAt, made: seeded }: ServicePro
     if (monkey !== 'sneak') return
     setMonkey('sorry')
     sounds.correct()
-    void hou.current?.play('nod')
+    void hou.current?.play('oops')
     await say(D.sorry)
     await wait(300)
     if (alive()) setMonkey('gone')
@@ -492,7 +494,7 @@ export function Service3({ chef, onDone, start, onAt, made: seeded }: ServicePro
                 className={monkey === 'sneak' ? 'world-glow' : undefined}
                 style={{ position: 'absolute', left: 0, bottom: '10%', background: 'none', border: 'none', padding: 0, borderRadius: 30 }}
               >
-                <Buddy ref={hou} img={art.houhou} voice="houhou" height="min(50cqh, 30cqw, 230px)" />
+                <HouHou ref={hou} holding="dumpling" height="min(50cqh, 30cqw, 230px)" />
               </motion.button>
             )}
           </AnimatePresence>
@@ -526,7 +528,7 @@ export function Service3({ chef, onDone, start, onAt, made: seeded }: ServicePro
       </Kitchen>
       {/* Bao Bao peeks in from the dining room door while she orders, then waits. */}
       <motion.div initial={{ x: '120%' }} animate={{ x: step === 'order' ? '-8%' : '62%' }} transition={{ type: 'spring', bounce: 0.3 }} style={{ position: 'absolute', right: 0, top: 'calc(var(--top-clear) + 60px)', zIndex: 7, pointerEvents: 'none' }}>
-        <Buddy ref={bao} img={art.baobao} voice="baobao" height="min(30vh, 26vw, 260px)" />
+        <BaoBao ref={bao} height="min(30vh, 26vw, 260px)" />
       </motion.div>
     </>
   )

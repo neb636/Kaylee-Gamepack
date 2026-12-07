@@ -13,6 +13,7 @@ import { StoryBeat } from '../../kit/StoryBeat'
 import type { PlaceProps, PlaceVideo } from '../../types'
 import { BambooForest } from './activities/bamboo/BambooForest'
 import { DumplingHouse } from './activities/dumplings/DumplingHouse'
+import { BundScene } from './activities/dumplings/scene/BundScene'
 import { IceCastle } from './activities/ice/IceCastle'
 import { Hotpot } from './activities/hotpot/Hotpot'
 import { Parade } from './activities/parade/Parade'
@@ -103,7 +104,7 @@ function Hub({ meta, stamps, openActivity }: PlaceProps) {
       {intro && (
         <StoryBeat
           lines={L.intro}
-          bg={art.bgBund}
+          scene={<BundScene />}
           onDone={() => {
             introSeen = true
             setIntro(false)

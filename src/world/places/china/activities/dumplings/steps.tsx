@@ -7,6 +7,7 @@ import { sfx } from '../../../../kit/sfx'
 import { L } from '../../lines'
 import { Cleaver, DoughSnake, FillingBowl, RollingPin } from '../../props'
 import { Dumpling, type DoughColor } from '../../puppets/Dumpling'
+import { HandMark, PointHand } from './scene/icons'
 import { circleTracker, play } from './shared'
 
 const D = L.dumplings
@@ -105,8 +106,8 @@ export function Snake({ onDone, color = 'cream' }: StepProps) {
       ) : (
         <div ref={el} role="button" aria-label="dough" style={{ transformOrigin: '50% 100%', transition: 'transform .12s' }}>
           <Dumpling state="dough" face="content" color={color} size={`calc(${BIG} * 0.8)`} />
-          <motion.div animate={{ x: [-50, 50, -50] }} transition={{ repeat: Infinity, duration: 1.6 }} style={{ textAlign: 'center', fontSize: 44, marginTop: -20 }}>
-            👆
+          <motion.div animate={{ x: [-50, 50, -50] }} transition={{ repeat: Infinity, duration: 1.6 }} style={{ display: 'flex', justifyContent: 'center', marginTop: -14 }}>
+            <PointHand style={{ width: 46 }} />
           </motion.div>
         </div>
       )}
@@ -222,8 +223,8 @@ export function Roll({ chef, onDone, color = 'cream' }: StepProps) {
       {passes < 4 && (
         <div ref={pin} role="button" aria-label="rolling pin" style={{ position: 'absolute', bottom: '20%', width: 'min(80cqw, 520px)', cursor: 'grab', padding: '20px 0' }}>
           <RollingPin />
-          <motion.div animate={{ y: [-40, 40, -40] }} transition={{ repeat: Infinity, duration: 1.4 }} style={{ position: 'absolute', left: '50%', top: '70%', fontSize: 40, pointerEvents: 'none' }}>
-            👆
+          <motion.div animate={{ y: [-40, 40, -40] }} transition={{ repeat: Infinity, duration: 1.4 }} style={{ position: 'absolute', left: '50%', top: '70%', pointerEvents: 'none' }}>
+            <PointHand style={{ width: 44 }} />
           </motion.div>
         </div>
       )}
@@ -348,9 +349,9 @@ export function Pleat({ onDone, color = 'cream', laps = 1, size = BIG, auto }: S
       {!finished && !auto && (
         <motion.svg viewBox="0 0 100 100" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 3, ease: 'linear' }} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' }}>
           <circle cx={50} cy={50} r={47} fill="none" stroke="#FFC83D" strokeWidth={2.4} strokeDasharray="4 6" strokeLinecap="round" />
-          <text x={50} y={6} fontSize={12} textAnchor="middle">
-            👆
-          </text>
+          <g transform="translate(43.5 -10) scale(0.13)">
+            <HandMark />
+          </g>
         </motion.svg>
       )}
       <Dumpling ref={dumpling} state={folds === 0 ? 'filled' : 'pleated'} pleats={folds / need} face={finished ? 'content' : 'smile'} color={color} size={size} />

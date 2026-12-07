@@ -13,6 +13,10 @@ export const screens = [
   { name: 'dumplings-kitchen', hash: '#/world/china/dumplings/k1', reset: true, wait: 2200 },
   { name: 'dumplings-kitchen3', hash: '#/world/china/dumplings/k3?at=make&baskets=baobao:pink-green-yellow', reset: true, wait: 1500 },
   { name: 'dumplings-dining2', hash: '#/world/china/dumplings/d2', reset: true, wait: 1500 },
+  { name: 'dumplings-steam', hash: '#/world/china/dumplings/k1?at=cook', reset: true, wait: 1500 },
+  { name: 'dumplings-dining1', hash: '#/world/china/dumplings/d1', reset: true, wait: 1500 },
+  { name: 'dumplings-break', hash: '#/world/china/dumplings/break1', reset: true, wait: 1500 },
+  { name: 'dumplings-payoff', hash: '#/world/china/dumplings/payoff', reset: true, wait: 5000 },
   { name: 'bamboo-story', hash: '#/world/china/bamboo/story', reset: true, wait: 400 },
   { name: 'bamboo-round1', hash: '#/world/china/bamboo/r1', reset: true },
   {
@@ -121,6 +125,114 @@ async function hotpotDrag(page, from, toX, toY) {
 
 /** Filmed moments (scripts/qa-motion.mjs): the core verbs, driven the way a child would. */
 export const motion = [
+  {
+    // The Dumpling House: the walk through the old town (the zig-zag bridge, then the door and Chef Fu).
+    name: 'dumplings-oldtown',
+    seconds: 11,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/dumplings/walk`)
+      await page.waitForTimeout(2200)
+    },
+    act: async (page) => {
+      await page.waitForTimeout(1200)
+      await page.getByRole('button', { name: 'zig-zag bridge' }).click({ force: true })
+      await page.waitForTimeout(4200)
+      await page.getByRole('button', { name: 'dumpling house door' }).click({ force: true })
+    },
+  },
+  {
+    // Chef Fu's kitchen: push the dough, stretch it into a snake, chop it, roll one flat.
+    name: 'dumplings-kitchen',
+    seconds: 16,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/dumplings/k1`)
+      await page.waitForTimeout(2200)
+    },
+    act: async (page) => {
+      const tap = async (name, n, gap) => {
+        for (let i = 0; i < n; i++) {
+          await page.getByRole('button', { name, exact: true }).first().click({ force: true }).catch(() => {})
+          await page.waitForTimeout(gap)
+        }
+      }
+      await tap('dough', 3, 750)
+      await page.waitForTimeout(900)
+      await tap('dough', 3, 600) // the snake: three stretches
+      await page.waitForTimeout(900)
+      await tap('dough snake', 3, 650)
+      await page.waitForTimeout(2400)
+      await tap('rolling pin', 4, 800)
+    },
+  },
+  {
+    // Steaming: light the stove, pop the steam puffs, lift the lid.
+    name: 'dumplings-steam',
+    seconds: 14,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/dumplings/k1?at=cook`)
+      await page.waitForTimeout(2200)
+    },
+    act: async (page) => {
+      await page.waitForTimeout(800)
+      await page.getByRole('button', { name: 'Stove knob' }).click({ force: true })
+      for (let i = 0; i < 7; i++) {
+        await page.waitForTimeout(950)
+        await page.getByRole('button', { name: 'steam puff' }).first().click({ force: true, timeout: 800 }).catch(() => {})
+      }
+      await page.waitForTimeout(700)
+      await page.getByRole('button', { name: 'steamer lid' }).click({ force: true }).catch(() => {})
+    },
+  },
+  {
+    // The dining room: carry both baskets to their tables, then the thank-you tap for the tea.
+    name: 'dumplings-dining',
+    seconds: 14,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/dumplings/d2`)
+      await page.waitForTimeout(2200)
+    },
+    act: async (page) => {
+      const carry = async (seat) => {
+        const from = await page.getByRole('button', { name: 'steamer basket' }).first().boundingBox()
+        const to = await page.getByRole('button', { name: seat }).boundingBox()
+        if (!from || !to) return
+        const [x, y] = [from.x + from.width / 2, from.y + from.height / 2]
+        const [tx, ty] = [to.x + to.width / 2, to.y + to.height * 1.15]
+        await page.mouse.move(x, y)
+        await page.mouse.down()
+        for (let i = 1; i <= 16; i++) {
+          await page.mouse.move(x + ((tx - x) * i) / 16, y + ((ty - y) * i) / 16)
+          await page.waitForTimeout(30)
+        }
+        await page.mouse.up()
+        await page.waitForTimeout(1900)
+      }
+      await page.waitForTimeout(600)
+      await carry('bunnies')
+      await carry('goose')
+      await page.waitForTimeout(1500)
+      for (let i = 0; i < 2; i++) {
+        await page.getByRole('button', { name: 'center table' }).click({ force: true }).catch(() => {})
+        await page.waitForTimeout(500)
+      }
+    },
+  },
+  {
+    // The payoff: everyone claps, the chef hat, Lulu calls, and the dim sum cart (tap a dish).
+    name: 'dumplings-payoff',
+    seconds: 10,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/dumplings/payoff`)
+      await page.waitForTimeout(1500)
+    },
+    act: async (page) => {
+      await page.waitForTimeout(3600)
+      for (const dish of ['harGow', 'eggTart', 'sesameBall']) {
+        await page.getByRole('button', { name: dish }).click({ force: true }).catch(() => {})
+        await page.waitForTimeout(900)
+      }
+    },
+  },
   {
     // The arrival: the cable car over the river, then Nai Nai's door.
     name: 'hotpot-arrive',

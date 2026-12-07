@@ -1,22 +1,25 @@
-// The dining room, in layers: the generated back wall (big window, Pearl Tower), then each customer sitting BEHIND their
+// The dining room, in layers: the drawn room (scene/DiningScene.tsx), then each customer sitting BEHIND their
 // table, then the tables and stools drawn in code in front of them. Landscape: three tables in a row. Portrait: one in
 // front, two behind. She carries baskets from the tray (top) to the right table.
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Buddy, burst, Piece, PlayArea, say, sounds, Target, useAlive, useLandscape, wait, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { PromptBubble } from '../../../../kit/Stage'
 import { sfx } from '../../../../kit/sfx'
 import { art } from '../../art'
 import { L } from '../../lines'
 import { Cup, Steamer, Stool, Table } from '../../props'
+import { BaoBao } from '../../puppets/BaoBao'
 import { DouDou } from '../../puppets/DouDou'
 import { Dumpling } from '../../puppets/Dumpling'
 import { WordCard } from '../../WordCard'
 import { BasketDumplings, type Basket } from './cook'
+import { TapHand, Yum } from './scene/icons'
+import { DiningScene, tableSpots, type Seat } from './scene/DiningScene'
 import { tickle, useWord } from './shared'
 
 const D = L.dumplings
-export type Seat = 'left' | 'center' | 'right'
+export type { Seat }
 export type Guest = 'grandpa' | 'bunnies' | 'goose' | 'baobao'
 
 export const GUESTS: Record<Guest, { img: string; voice: string; aspect: number; tickle: Line[]; notMine: Line; yum?: Line }> = {
@@ -26,14 +29,19 @@ export const GUESTS: Record<Guest, { img: string; voice: string; aspect: number;
   baobao: { img: art.baobao, voice: 'baobao', aspect: 1, tickle: D.tickle.baobao, notMine: D.notMine[2], yum: D.baoYum },
 }
 
-/** Where each table stands, from the screen shape: x (0..1), bottom and table width (CSS). */
+/** Bao Bao at her table: her live puppet. The dining room asks every guest to jump and dance; she hops and munches. */
+const BAO_DOES: Record<string, string> = { jump: 'hop', dance: 'munch' }
+const BaoGuest = forwardRef<PuppetHandle, { height: string }>(function BaoGuest({ height }, ref) {
+  const bao = useRef<PuppetHandle>(null)
+  useImperativeHandle(ref, () => ({ play: (action) => bao.current?.play(BAO_DOES[action] ?? action) ?? Promise.resolve() }), [])
+  return <BaoBao ref={bao} height={height} />
+})
+
+/** Where each table stands, from the screen shape (the drawn room uses the same spots): x (0..1), bottom and width (CSS). */
 function seats(landscape: boolean): Record<Seat, { x: number; bottom: string; w: string; z: number }> {
-  if (landscape) {
-    const w = 'min(29vw, 48vh)'
-    return { left: { x: 0.18, bottom: '3vh', w, z: 2 }, center: { x: 0.5, bottom: '3vh', w, z: 2 }, right: { x: 0.82, bottom: '3vh', w, z: 2 } }
-  }
-  const back = 'min(42vw, 27vh)'
-  return { left: { x: 0.26, bottom: '31vh', w: back, z: 1 }, right: { x: 0.74, bottom: '31vh', w: back, z: 1 }, center: { x: 0.5, bottom: '1vh', w: 'min(68vw, 42vh)', z: 3 } }
+  const spots = tableSpots(landscape)
+  const css = (s: Seat) => ({ x: spots[s].x, bottom: `${spots[s].bottom}vh`, w: `min(${spots[s].vw}vw, ${spots[s].vh}vh)`, z: spots[s].z })
+  return { left: css('left'), center: css('center'), right: css('right') }
 }
 
 export interface DiningProps {
@@ -83,7 +91,7 @@ export function DiningRoom({ guests, served = {}, prompt, onTable = {}, onTableT
 
   return (
     <PlayArea style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', inset: 0, background: `url(${landscape ? art.bgDining : art.bgDiningTall}) center / cover` }} />
+      <DiningScene />
       {(['left', 'right', 'center'] as Seat[]).map((s) => {
         const at = layout[s]
         const g = guests[s]
@@ -98,7 +106,7 @@ export function DiningRoom({ guests, served = {}, prompt, onTable = {}, onTableT
                 animate={shake === s ? { x: [0, -10, 10, -6, 6, 0] } : {}}
                 style={{ position: 'absolute', left: '50%', bottom: '48%', translate: '-50% 0', background: 'none', border: 'none', padding: 0, height: `calc(${at.w} * 0.9)`, display: 'flex', alignItems: 'flex-end' }}
               >
-                <Buddy ref={ref(s)} img={GUESTS[g].img} voice={GUESTS[g].voice} height={`calc(${at.w} * 0.9)`} />
+                {g === 'baobao' ? <BaoGuest ref={ref(s)} height={`calc(${at.w} * 0.9)`} /> : <Buddy ref={ref(s)} img={GUESTS[g].img} voice={GUESTS[g].voice} height={`calc(${at.w} * 0.9)`} />}
               </motion.button>
             )}
             {[-1, 1].map((side) => (
@@ -206,7 +214,11 @@ export function Dining1({ basket, onDone }: { basket: Basket; onDone: () => void
           >
             <Spoon>
               <Dumpling state={eat === 1 ? 'cooked' : 'nibbled'} face={eat === 3 ? 'giggle' : 'happy'} size="min(26vh, 30vw, 260px)" steam />
-              {eat === 3 && <div style={{ position: 'absolute', left: '64%', top: '12%', fontSize: 34 }}>😋</div>}
+              {eat === 3 && (
+                <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', bounce: 0.6 }} style={{ position: 'absolute', left: '64%', top: '8%', width: 44 }}>
+                  <Yum />
+                </motion.div>
+              )}
             </Spoon>
           </motion.button>
         )}
@@ -299,8 +311,8 @@ export function Dining2({ baskets, onDone }: { baskets: Basket[]; onDone: () => 
         )}
       </AnimatePresence>
       {tea === 'tap' && (
-        <motion.div animate={{ scale: [1, 1.15, 1] }} transition={{ repeat: Infinity, duration: 0.8 }} style={{ position: 'absolute', left: '50%', bottom: '30%', translate: '-50% 0', fontSize: 56, zIndex: 16, pointerEvents: 'none' }}>
-          ✌️
+        <motion.div animate={{ y: [0, 14, 0, 14, 0, 0] }} transition={{ repeat: Infinity, duration: 1.3, times: [0, 0.14, 0.28, 0.42, 0.56, 1] }} style={{ position: 'absolute', left: '50%', bottom: '30%', translate: '-50% 0', width: 62, zIndex: 16, pointerEvents: 'none' }}>
+          <TapHand />
         </motion.div>
       )}
     </DiningRoom>

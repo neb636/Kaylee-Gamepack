@@ -1,19 +1,10 @@
 import baobao from './assets/baobao.webp'
 import beaconTower from './assets/beacon-tower.webp'
-import bgDiningTall from './assets/bg-dining-wall-tall.webp'
-import bgDining from './assets/bg-dining-wall.webp'
-import bgKitchenTall from './assets/bg-dumpling-kitchen-tall.webp'
-import bgKitchen from './assets/bg-dumpling-kitchen.webp'
 import bgWall from './assets/bg-great-wall-wide.webp'
-import bgBund from './assets/bg-shanghai-bund.webp'
-import bgOldtown from './assets/bg-shanghai-oldtown.webp'
 import bunnies from './assets/bunny-twins.webp'
-import charSiuBao from './assets/char-siu-bao.webp'
 import cheffu from './assets/cheffu.webp'
 import doudou from './assets/doudou.webp'
-import eggTart from './assets/egg-tart.webp'
 import grandpa from './assets/grandpa-turtle.webp'
-import harGow from './assets/har-gow.webp'
 import hong from './assets/hong.webp'
 import houhou from './assets/houhou.webp'
 import lulu from './assets/lulu.webp'
@@ -27,8 +18,6 @@ import pinHotpot from './assets/pin-hotpot.svg'
 import pinIce from './assets/pin-ice.svg'
 import pinTea from './assets/pin-tea.svg'
 import pinWall from './assets/pin-wall.svg'
-import sesameBall from './assets/sesame-ball.webp'
-import springRoll from './assets/spring-roll.webp'
 import bgParade from './assets/bg-parade-night.webp'
 import bgParadeTall from './assets/bg-parade-night-tall.webp'
 import drum from './assets/drum.webp'
@@ -59,21 +48,12 @@ export const art = {
   redEnvelope,
   baobao,
   beaconTower,
-  bgBund,
-  bgDining,
-  bgDiningTall,
-  bgKitchen,
-  bgKitchenTall,
-  bgOldtown,
   bgWall,
   bunnies,
-  charSiuBao,
   cheffu,
   doudou,
-  eggTart,
   goose,
   grandpa,
-  harGow,
   hong,
   houhou,
   lulu,
@@ -86,7 +66,5 @@ export const art = {
   pinTea,
   pinWall,
   popo,
-  sesameBall,
-  springRoll,
   tiger,
 }
