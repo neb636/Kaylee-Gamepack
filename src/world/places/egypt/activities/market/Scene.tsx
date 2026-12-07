@@ -25,6 +25,15 @@ export interface Box {
   val: number
 }
 
+/** The front awning's stripes and scallops, and `rail`: the middle of its gold rail (what the lanterns hang from). */
+export function awning(b: Box) {
+  const n = Math.max(8, Math.round(b.W / 70))
+  const step = b.W / n
+  const scallop = Math.min(34, step * 0.42)
+  const band = b.val - scallop
+  return { n, step, scallop, band, rail: band - 6 }
+}
+
 /** The scene's box for a measured full-screen element (null until it is measured). */
 export function marketBox(width: number, height: number): Box | null {
   if (!width || !height) return null
@@ -614,15 +623,12 @@ function Runner({ W, ct, lipY }: { W: number; ct: number; lipY: number }) {
 
 /** In front of the customer: the stall's posts, its striped awning and (in play) the counter. */
 export const MarketFront = memo(function MarketFront({ b, counter = true }: { b: Box; counter?: boolean }) {
-  const { W, H, val } = b
+  const { W, H } = b
   const ct = counter ? yAt(b, b.lay.back) : H
   const lipY = yAt(b, b.lay.lip)
   const post = b.wide ? 30 : 26
   // The awning: pink and cream stripes, scalloped, with gold tassels.
-  const n = Math.max(8, Math.round(W / 70))
-  const step = W / n
-  const scallop = Math.min(34, step * 0.42)
-  const band = val - scallop
+  const { n, step, scallop, band } = awning(b)
   return (
     <Svg b={b}>
       {/* posts */}
@@ -644,7 +650,10 @@ export const MarketFront = memo(function MarketFront({ b, counter = true }: { b:
       <rect x={0} y={band - 10} width={W} height={8} fill="#FFC83D" />
       {Array.from({ length: n + 1 }, (_, i) => (
         <g key={i}>
-          <path d={`M${i * step} ${band - 2} v10`} stroke="#E5A12A" strokeWidth={3} />
+          {/* each tassel hangs from the gold rail: a knot on the rail, a cord, then the tassel */}
+          <rect x={i * step - 2.5} y={band - 6} width={5} height={14} fill="#FFC83D" />
+          <path d={`M${i * step - 2.5} ${band - 2} v10`} stroke="#E5A12A" strokeWidth={1.5} />
+          <circle cx={i * step} cy={band - 6} r={5} fill="#FFC83D" />
           <path d={`M${i * step - 6} ${band + 8} Q${i * step} ${band + 4} ${i * step + 6} ${band + 8} L${i * step + 4} ${band + 22} H${i * step - 4}Z`} fill="#FFC83D" />
         </g>
       ))}

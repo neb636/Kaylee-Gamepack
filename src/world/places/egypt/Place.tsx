@@ -2,7 +2,7 @@
 // Once every stamp is collected, the night-time light show at the pyramids of Giza is the finale.
 import { motion } from 'motion/react'
 import { createElement, useEffect, useState, type ComponentType, type ReactNode, type Ref } from 'react'
-import { Buddy, firstTime, say, sounds, type Line, type PuppetHandle } from '../../../sdk'
+import { firstTime, say, sounds, type Line, type PuppetHandle } from '../../../sdk'
 import { FitBox } from '../../kit/Chrome'
 import { MapPin, PinPicture } from '../../kit/MapPin'
 import { useStampFlow, type ActivityProps } from '../../kit/stampFlow'
@@ -25,6 +25,7 @@ import { art } from './art'
 import { EgyptMap, MAP_RATIO } from './EgyptMap'
 import { GizaScene } from './GizaScene'
 import { L } from './lines'
+import { Fennec } from './puppets/Fennec'
 import { Hippo } from './puppets/Hippo'
 import { Ibis } from './puppets/Ibis'
 import { Jamal } from './puppets/Jamal'
@@ -40,12 +41,11 @@ export interface Guest {
   img: string
   line: Line
   name: string
-  /** The live character at the show (a puppet, or a Buddy for the flat sprites). */
+  /** The live character at the show (a puppet). */
   render: (ref: Ref<PuppetHandle>, height: string) => ReactNode
   /** Width and height of what `render` draws, relative to the height it is given. */
   box: [w: number, h: number]
 }
-const buddy = (img: string, voice: string) => (ref: Ref<PuppetHandle>, height: string) => createElement(Buddy, { ref, img, voice, height })
 
 /** Each pin's round picture until its stamp is hers: the game's own drawing from the shelf. */
 const PIN_IMG: Record<string, string> = { pyramid: pinPyramid, passage: pinPassage, sphinx: pinSphinx, nile: pinNile, scribe: pinScribe, market: pinMarket }
@@ -57,7 +57,7 @@ export const GUESTS: Record<string, Guest> = {
   sphinx: { img: art.sphinx, line: L.show.sphinx, name: 'The Sphinx', box: [1.5, 1], render: (ref, height) => createElement(SphinxPuppet, { ref, height }) },
   nile: { img: art.hippo, line: L.show.hippo, name: 'Hippo', box: [0.82, 0.9], render: (ref, height) => createElement(Hippo, { ref, height }) },
   scribe: { img: art.ibis, line: L.show.ibis, name: 'Ibis', box: [0.9, 1], render: (ref, height) => createElement(Ibis, { ref, height }) },
-  market: { img: art.fennec, line: L.show.fennec, name: 'Fennec', box: [0.85, 0.8], render: buddy(art.fennec, 'fennec') },
+  market: { img: art.fennec, line: L.show.fennec, name: 'Fennec', box: [0.85, 1], render: (ref, height) => createElement(Fennec, { ref, height }) },
 }
 
 export default function Place(props: PlaceProps) {
