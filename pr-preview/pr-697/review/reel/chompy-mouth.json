@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "chompy-mouth",
+  "title": "Chompy mouth",
+  "video": "chompy-mouth.mp4",
+  "gif": "chompy-mouth.gif",
+  "seconds": 11,
+  "browser": "chromium",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "croc-ride",
+      "where": "croc-ride",
+      "seconds": 3,
+      "fps": 20,
+      "status": "ok"
+    },
+    {
+      "name": "Australia croc snap",
+      "where": "#/world/australia/croc/snap",
+      "seconds": 5,
+      "fps": 19.9,
+      "status": "ok"
+    }
+  ]
+}

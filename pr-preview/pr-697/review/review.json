@@ -1,0 +1,12 @@
+{
+  "title": "Chompy's mouth: each jaw gets its own inside",
+  "checkIn": "fix",
+  "kaylee": "When Chompy snaps, cheers or talks, her mouth opens like a real mouth: you see through the front, with a pink roof, a tongue and bottom teeth.",
+  "questions": ["Keep the bottom teeth, or is she cuter with top teeth only?"],
+  "reels": [{ "name": "chompy-mouth", "moments": ["croc-ride", "#/world/australia/croc/snap"] }],
+  "links": [{ "label": "Snap with Chompy", "hash": "#/world/australia/croc/snap" }, { "label": "Chompy in the puppet lab", "hash": "#/world/puppets/chompy" }],
+  "pictures": [
+    { "title": "Before and after", "before": "pics/chompy-before.jpg", "after": "pics/chompy-after.jpg", "caption": "The pink sheet that joined both jaw tips is gone. The roof and the floor of her mouth are separate, and only meet at the back." },
+    { "title": "In the river", "after": "pics/chompy-river.jpg", "caption": "Mid-snap in the game" }
+  ]
+}
