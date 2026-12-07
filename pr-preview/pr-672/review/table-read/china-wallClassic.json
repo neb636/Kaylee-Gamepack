@@ -1,0 +1,465 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "wallClassic",
+  "title": "China › Wall Classic",
+  "intro": "🧱 The 2D Great Wall (activities/wall/classic): everyone plays it until the 3D runner's flag ships, then it goes.",
+  "page": "china-wallClassic.html",
+  "audio": null,
+  "lines": 19,
+  "seconds": 58,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "wallClassic.oops",
+      "text": "Oops! I knocked bricks off the Great Wall!",
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.long",
+      "text": "The wall is so long! Slide it to see more!",
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.follow.touch",
+      "text": "Slide the wall, or tap the arrow!",
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.follow.mouse",
+      "text": "Drag the wall, or click the arrow!",
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.follow2",
+      "text": "Hou Hou ran ahead! Follow him!",
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.pattern.0",
+      "text": "Red, gold, red, gold... what comes next?",
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.pattern.1",
+      "text": "Red, gold, gold, red, gold... what comes next?",
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.pattern.2",
+      "text": "Red, gold, jade, red... what comes next?",
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.pattern3b",
+      "text": "One more! What comes next?",
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.hint",
+      "text": "Try the glowing brick!",
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.fixed.0",
+      "text": "Yay! Thank you!",
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.fixed.1",
+      "text": "Hee hee! The wall is getting strong!",
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.fixed.2",
+      "text": "Hooray! The whole wall is fixed!",
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.beacon.touch",
+      "text": "Tap the tower to light the signal fire!",
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.beacon.mouse",
+      "text": "Click the tower to light the signal fire!",
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.signal",
+      "text": "Soldiers sent smoke signals tower to tower!",
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.signalEnd",
+      "text": "The message zoomed along the wall!",
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.tap.0",
+      "text": "Hee hee!",
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "key": "wallClassic.tap.1",
+      "text": "Tickles!",
+      "flags": [
+        "reused"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "wallClassic",
+        "oops"
+      ],
+      "text": "Oops! I knocked bricks off the Great Wall!",
+      "voice": "houhou",
+      "key": "wallClassic.oops",
+      "part": "wallClassic",
+      "when": "",
+      "ms": 3801,
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "long"
+      ],
+      "text": "The wall is so long! Slide it to see more!",
+      "voice": "sparkle",
+      "key": "wallClassic.long",
+      "part": "wallClassic",
+      "when": "",
+      "ms": 4094,
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "follow",
+        "touch"
+      ],
+      "text": "Slide the wall, or tap the arrow!",
+      "voice": "sparkle",
+      "key": "wallClassic.follow.touch",
+      "part": "wallClassic › follow",
+      "when": "",
+      "ms": 3412,
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "follow",
+        "mouse"
+      ],
+      "text": "Drag the wall, or click the arrow!",
+      "voice": "sparkle",
+      "key": "wallClassic.follow.mouse",
+      "part": "wallClassic › follow",
+      "when": "",
+      "ms": 2664,
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "follow2"
+      ],
+      "text": "Hou Hou ran ahead! Follow him!",
+      "voice": "sparkle",
+      "key": "wallClassic.follow2",
+      "part": "wallClassic",
+      "when": "",
+      "ms": 2926,
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "pattern",
+        "0"
+      ],
+      "text": "Red, gold, red, gold... what comes next?",
+      "voice": "sparkle",
+      "key": "wallClassic.pattern.0",
+      "part": "wallClassic › pattern",
+      "when": "The pattern out loud (once per gap); a wrong brick just points at the glowing one.",
+      "ms": 4818,
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "pattern",
+        "1"
+      ],
+      "text": "Red, gold, gold, red, gold... what comes next?",
+      "voice": "sparkle",
+      "key": "wallClassic.pattern.1",
+      "part": "wallClassic › pattern",
+      "when": "The pattern out loud (once per gap); a wrong brick just points at the glowing one.",
+      "ms": 4473,
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "pattern",
+        "2"
+      ],
+      "text": "Red, gold, jade, red... what comes next?",
+      "voice": "sparkle",
+      "key": "wallClassic.pattern.2",
+      "part": "wallClassic › pattern",
+      "when": "The pattern out loud (once per gap); a wrong brick just points at the glowing one.",
+      "ms": 5182,
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "pattern3b"
+      ],
+      "text": "One more! What comes next?",
+      "voice": "sparkle",
+      "key": "wallClassic.pattern3b",
+      "part": "wallClassic",
+      "when": "",
+      "ms": 2316,
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "hint"
+      ],
+      "text": "Try the glowing brick!",
+      "voice": "sparkle",
+      "key": "wallClassic.hint",
+      "part": "wallClassic",
+      "when": "",
+      "ms": 2586,
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "fixed",
+        "0"
+      ],
+      "text": "Yay! Thank you!",
+      "voice": "houhou",
+      "key": "wallClassic.fixed.0",
+      "part": "wallClassic › fixed",
+      "when": "",
+      "ms": 2280,
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "fixed",
+        "1"
+      ],
+      "text": "Hee hee! The wall is getting strong!",
+      "voice": "houhou",
+      "key": "wallClassic.fixed.1",
+      "part": "wallClassic › fixed",
+      "when": "",
+      "ms": 2769,
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "fixed",
+        "2"
+      ],
+      "text": "Hooray! The whole wall is fixed!",
+      "voice": "houhou",
+      "key": "wallClassic.fixed.2",
+      "part": "wallClassic › fixed",
+      "when": "",
+      "ms": 3002,
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "beacon",
+        "touch"
+      ],
+      "text": "Tap the tower to light the signal fire!",
+      "voice": "sparkle",
+      "key": "wallClassic.beacon.touch",
+      "part": "wallClassic › beacon",
+      "when": "",
+      "ms": 2560,
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "beacon",
+        "mouse"
+      ],
+      "text": "Click the tower to light the signal fire!",
+      "voice": "sparkle",
+      "key": "wallClassic.beacon.mouse",
+      "part": "wallClassic › beacon",
+      "when": "",
+      "ms": 3528,
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "signal"
+      ],
+      "text": "Soldiers sent smoke signals tower to tower!",
+      "voice": "sparkle",
+      "key": "wallClassic.signal",
+      "part": "wallClassic",
+      "when": "",
+      "ms": 3592,
+      "flags": [
+        "long",
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "signalEnd"
+      ],
+      "text": "The message zoomed along the wall!",
+      "voice": "sparkle",
+      "key": "wallClassic.signalEnd",
+      "part": "wallClassic",
+      "when": "",
+      "ms": 2570,
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "tap",
+        "0"
+      ],
+      "text": "Hee hee!",
+      "voice": "houhou",
+      "key": "wallClassic.tap.0",
+      "part": "wallClassic › tap",
+      "when": "",
+      "ms": 764,
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "path": [
+        "wallClassic",
+        "tap",
+        "1"
+      ],
+      "text": "Tickles!",
+      "voice": "houhou",
+      "key": "wallClassic.tap.1",
+      "part": "wallClassic › tap",
+      "when": "",
+      "ms": 798,
+      "flags": [
+        "reused"
+      ]
+    }
+  ]
+}
