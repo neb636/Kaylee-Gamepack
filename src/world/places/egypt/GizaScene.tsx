@@ -177,7 +177,8 @@ function layout({ W, H }: Box, night = false) {
     riverBottom,
     /** The pyramids: where the group's middle stands, and how big. */
     px: W * (wide ? 0.6 : 0.47),
-    ps: wide ? Math.min(1.08, W / 1380) : Math.min(0.82, W / 1220),
+    // (three decimals: the drawings and the layers laid over them must use the very same number)
+    ps: +(wide ? Math.min(1.08, W / 1380) : Math.min(0.82, W / 1220)).toFixed(3),
     sun: night ? { x: W * (wide ? 0.115 : 0.24), y: H * (wide ? 0.3 : 0.2), r: wide ? 56 : 62 } : { x: W * (wide ? 0.3 : 0.24), y: H * (wide ? 0.2 : 0.16), r: wide ? 56 : 62 },
     felucca: { x: W * (wide ? 0.17 : 0.2), y: riverTop + (riverBottom - riverTop) * 0.62, s: wide ? 1 : 0.9 },
     /** The big date palm framing the right edge: its foot, the crown's size and how tall the trunk is (in crown units).
@@ -630,7 +631,7 @@ const Far = memo(function Far({ W, H }: Box) {
       {/* Far away: pale dunes, then the pyramids and the plateau they stand on. */}
       <path d={wave(-20, W + 20, hz - 34, 14, wide ? 7 : 5, 1, hz + 10)} fill={C.farDune} />
       <path d={wave(-20, W + 20, hz - 10, 8, wide ? 9 : 6, 2, hz + 10)} fill={C.farDune2} />
-      <g transform={`translate(${fx(px)} ${fx(hz)}) scale(${fx(ps)})`}>
+      <g transform={`translate(${px} ${hz}) scale(${ps})`}>
         <GizaPyramids />
       </g>
     </svg>
@@ -658,7 +659,7 @@ const Mid = memo(function Mid({ W, H }: Box) {
         </linearGradient>
       </defs>
 
-      <g transform={`translate(${fx(px)} ${fx(hz)}) scale(${fx(ps)})`}>
+      <g transform={`translate(${px} ${hz}) scale(${ps})`}>
         <GizaSand />
       </g>
       <path d={wave(-20, W + 20, hz + 4, 5, wide ? 10 : 6, 3, riverTop)} fill={C.plateau} />
