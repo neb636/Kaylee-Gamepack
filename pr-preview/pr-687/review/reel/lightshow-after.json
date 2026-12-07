@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "lightshow-after",
+  "title": "Lightshow after",
+  "video": "lightshow-after.mp4",
+  "gif": "lightshow-after.gif",
+  "seconds": 24,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "light-show-lights",
+      "where": "light-show-lights",
+      "seconds": 12,
+      "fps": 3.2,
+      "status": "ok"
+    },
+    {
+      "name": "light-show-flag",
+      "where": "light-show-flag",
+      "seconds": 9,
+      "fps": 6.6,
+      "status": "ok"
+    }
+  ]
+}

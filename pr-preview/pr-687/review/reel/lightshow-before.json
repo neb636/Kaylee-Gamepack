@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "lightshow-before",
+  "title": "Lightshow before",
+  "video": "lightshow-before.mp4",
+  "gif": "lightshow-before.gif",
+  "seconds": 13,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Egypt party wake 4",
+      "where": "#/world/egypt/party/wake-4?stamps=all",
+      "seconds": 5,
+      "fps": 20.3,
+      "status": "ok"
+    },
+    {
+      "name": "Egypt party fireworks",
+      "where": "#/world/egypt/party/fireworks?stamps=all",
+      "seconds": 5,
+      "fps": 7.5,
+      "status": "ok"
+    }
+  ]
+}
