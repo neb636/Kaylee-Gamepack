@@ -1,0 +1,15 @@
+{
+  "title": "Great Wall: no more shimmering doors or popping trees",
+  "checkIn": "fix",
+  "kaylee": "The towers' dark doors and windows stay solid as Hou Hou runs, and the forest stays put instead of blinking in and out.",
+  "questions": [],
+  "reels": [
+    { "name": "wall-trees-towers-before", "moments": ["#/world/china/wall/leg2?seed=7&tower=3&lanterns=40~14"] },
+    { "name": "wall-trees-towers-after", "moments": ["#/world/china/wall/leg2?seed=7&tower=3&lanterns=40~14"] }
+  ],
+  "pictures": [
+    { "title": "Far towers' doorways (3 frames in a row)", "before": "pics/towers-before.png", "after": "pics/towers-after.png", "caption": "Before: the far towers' doors tear into stripes every frame. After: solid arches." },
+    { "title": "The slope below the wall", "before": "pics/trees-before.jpg", "after": "pics/trees-after.jpg", "caption": "Before: bare patches where trees past the cap went missing (and changed every few meters). After: every tree is there." }
+  ],
+  "links": [{ "label": "Run it (towers 4-6)", "hash": "#/world/china/wall/leg2?tower=3&lanterns=40" }]
+}

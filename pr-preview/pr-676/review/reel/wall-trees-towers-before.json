@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "wall-trees-towers-before",
+  "title": "Wall trees towers before",
+  "video": "wall-trees-towers-before.mp4",
+  "gif": "wall-trees-towers-before.gif",
+  "seconds": 16,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "China wall leg2",
+      "where": "#/world/china/wall/leg2?seed=7&tower=3&lanterns=40",
+      "seconds": 14,
+      "fps": 38.5,
+      "status": "ok"
+    }
+  ]
+}
