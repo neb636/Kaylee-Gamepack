@@ -53,6 +53,9 @@ export class FilmActor {
   headTurn = 0
   /** Waddling on the spot while a game moves them itself (0..1: how fast). */
   waddle = 0
+  /** The floor's height at (x, z), when it isn't flat: a walk, slide or glide keeps their feet on it all the way
+   *  (null: they keep the height they set off at). */
+  ground: ((x: number, z: number) => number) | null = null
   private home: Object3D | null = null
 
   /** A wave is a flutter of the whole wing (a bird, a penguin's flipper). */
@@ -213,6 +216,8 @@ export class FilmActor {
       m.t = Math.min(1, m.t + dt / m.dur)
       const k = m.kind === 'walk' ? m.t : easeIO(m.t)
       this.pos.lerpVectors(m.from, m.to, k)
+      // (Up or down a slope on foot: their feet stay on the floor, not on the straight line between the marks.)
+      if (this.ground && (m.kind === 'walk' || m.kind === 'slide' || m.kind === 'glide')) this.pos.y = this.ground(this.pos.x, this.pos.z)
       if (m.kind === 'walk') {
         // A waddle: a bounce each step and a rock from side to side.
         lift = Math.abs(Math.sin(t * 11)) * 0.05 * this.height

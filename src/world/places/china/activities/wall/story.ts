@@ -749,7 +749,15 @@ export class WallStory {
         {
           // Bao Bao and Dou Dou come up the wall beyond the summit, waving.
           id: 'saw',
-          shot: { eye: this.v3(sT - 2.5, -1.6, 1.5), look: this.v3(sT + 3.5, 0.3, 0.8), fov: 42, sway: 0.015 },
+          // (On a phone the wide shot backed off right into the summit tower's wall: its own tall shot stays out on the
+          // walkway, a little higher and wider, so the friends and the floor they walk on are clear.)
+          shot: {
+            eye: this.v3(sT - 2.5, -1.6, 1.5),
+            look: this.v3(sT + 3.5, 0.3, 0.8),
+            fov: 42,
+            sway: 0.015,
+            tall: { eye: this.v3(sT - 4, -1.1, 1.9), look: this.v3(sT + 4, 0.1, 0.45), fov: 58 },
+          },
           start: () => {
             this.stopMusic?.()
             this.stopMusic = h.music('party')
