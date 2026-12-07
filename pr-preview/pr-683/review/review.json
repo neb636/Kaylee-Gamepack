@@ -1,0 +1,15 @@
+{
+  "title": "The Great Wall: no pop-in in the fly-in (fix)",
+  "checkIn": "fix",
+  "kaylee": "As the balloon camera sweeps in over the wall, the far steps and outlines fade in softly and the trees stop growing as they come near.",
+  "questions": ["The far forest looks a little fuller now (each faraway tree is drawn at its real size). Keep it?"],
+  "reels": [
+    { "name": "wall-flyin-before", "moments": ["#/world/china/wall/story~9"] },
+    { "name": "wall-flyin-after", "moments": ["#/world/china/wall/story~9"] }
+  ],
+  "pictures": [
+    { "title": "The far wall, 30 frames a second", "before": "pics/wall-before.jpg", "after": "pics/wall-after.jpg", "caption": "Before: one stretch snaps on its steps and dark outline in a single frame. After: they come in gradually." },
+    { "title": "The trees on the left", "before": "pics/trees-before.jpg", "after": "pics/trees-after.jpg", "caption": "Before: small faraway trees swap for trees half again as wide. After: each one keeps its size as it turns 3D." }
+  ],
+  "links": [{ "label": "The fly-in film", "hash": "#/world/china/wall/story" }]
+}

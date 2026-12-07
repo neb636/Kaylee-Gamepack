@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "wall-flyin-before",
+  "title": "Wall flyin before",
+  "video": "wall-flyin-before.mp4",
+  "gif": "wall-flyin-before.gif",
+  "seconds": 11,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "China wall story",
+      "where": "#/world/china/wall/story",
+      "seconds": 9,
+      "fps": 78.6,
+      "status": "ok"
+    }
+  ]
+}
