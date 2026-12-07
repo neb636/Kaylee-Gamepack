@@ -1,5 +1,5 @@
 // Shelly the sea turtle, drawn by hand in Australia's ink line: a baby turtle seen three-quarters on, with a big head
-// on a soft neck, huge glossy eyes with lashes, a pink spotty bow, a purple shell with a gold star on every plate, a
+// on a soft neck, big dark eyes with lashes (the same eyes as Koko, Pip and Sparkle), a pink spotty bow, a purple shell with a gold star on every plate, a
 // cream tummy and pointed flippers with a mosaic of scales. She paddles, blinks, watches a finger, squeezes her eyes
 // shut when she's happy and talks in her own voice (`shelly`). On the reef she swims (`pose="swim"`); at Pip's party
 // she rests on the promenade. Her sticker (assets/sticker-shelly.svg) is a still of this puppet.
@@ -22,9 +22,6 @@ const TUMMY = '#FCEFC6'
 const TUMMY_SHADE = '#EBD397'
 const BOW = '#FF9CC6'
 const BOW_SHADE = '#F36FA4'
-const IRIS = '#9A6BE0'
-const IRIS_LIGHT = '#C9A7FA'
-const PUPIL = '#2E1D4A'
 const CHEEK = '#FF9DB8'
 const MOUTH = '#B8325F'
 const TONGUE = '#FF8FAE'
@@ -74,11 +71,12 @@ function Flipper({ d, scales, far, light }: { d: string; scales: Patch[]; far?: 
   )
 }
 
-// Her head, turned a little toward us: the near eye is rounder and bigger than the far one.
+// Her head, turned a little toward us: the near eye is rounder and bigger than the far one. The eyes are the app's
+// own: a dark oval with two white lights and lashes at the outer corner.
 const HEAD_D = 'M160 22C198 20 228 46 231 84C233 106 224 126 208 138C196 147 180 152 164 151C140 150 116 142 105 122C98 110 97 96 99 84C104 46 126 23 160 22Z'
 const EYES = [
-  { id: 'L', x: 139, y: 86, rx: 18, ry: 21.5, out: -1 },
-  { id: 'R', x: 212, y: 76, rx: 12, ry: 19.5, out: 1 },
+  { id: 'L', x: 140, y: 87, rx: 15, ry: 18.5, out: -1 },
+  { id: 'R', x: 211, y: 77, rx: 11, ry: 17, out: 1 },
 ] as const
 const BOW_AT = { x: 124, y: 36, turn: -34 }
 const LOOP = 'M-3 0C-12 -17 -36 -24 -41 -9C-44 2 -40 15 -31 19C-20 22 -9 9 -3 0Z'
@@ -142,7 +140,7 @@ export const Shelly = forwardRef<PuppetHandle, CritterProps & { pose?: 'swim' | 
         show(p[`shut${eye.id}`], shut)
         show(p[`happy${eye.id}`], happy)
         setT(p[`eye${eye.id}`], `scale(1 ${(0.25 + 0.75 * f.blink).toFixed(3)})`)
-        setT(p[`iris${eye.id}`], `translate(${(-eye.out * 1.1 + f.look.x * eye.rx * 0.12).toFixed(2)} ${(f.look.y * eye.ry * 0.08).toFixed(2)})`)
+        setT(p[`shine${eye.id}`], `translate(${(f.look.x * eye.rx * 0.2).toFixed(2)} ${(f.look.y * eye.ry * 0.16).toFixed(2)})`)
       }
       // A little open smile; it opens with her voice and wide when she's happy.
       const open = 14 + (f.talking ? -6 + f.mouth * 13 : 0) + (happy ? 5 * e : 0)
@@ -173,11 +171,6 @@ export const Shelly = forwardRef<PuppetHandle, CritterProps & { pose?: 'swim' | 
         <clipPath id={`${id}-mouth`}>
           <path ref={part('mouthClip')} />
         </clipPath>
-        {EYES.map((eye) => (
-          <clipPath key={eye.id} id={`${id}-eye${eye.id}`}>
-            <ellipse rx={eye.rx} ry={eye.ry} />
-          </clipPath>
-        ))}
       </defs>
       {!swim && <ellipse cx="116" cy="236" rx="84" ry="6" fill="#4b3a8c" opacity="0.14" />}
       <g ref={part('root')}>
@@ -265,19 +258,12 @@ export const Shelly = forwardRef<PuppetHandle, CritterProps & { pose?: 'swim' | 
               return (
                 <g key={eye.id} transform={`translate(${eye.x} ${eye.y})`}>
                   <g ref={part(`eye${eye.id}`)}>
-                    <path d={`M${out * rx * 0.55} ${-ry * 0.92}L${out * (rx * 0.75 + 4)} ${-ry - 6}M${out * rx * 0.86} ${-ry * 0.62}L${out * (rx + 6.5)} ${-ry * 0.9}M${out * rx} ${-ry * 0.24}L${out * (rx + 7)} ${-ry * 0.3}`} {...line(2.4)} />
-                    <ellipse cy="-1.4" rx={rx + 1.8} ry={ry + 2} fill={INK} />
-                    <ellipse rx={rx} ry={ry} fill="#fff" />
-                    <g clipPath={`url(#${id}-eye${eye.id})`}>
-                      <g ref={part(`iris${eye.id}`)}>
-                        <ellipse cy="1.5" rx={rx * 0.95} ry={ry * 0.94} fill={IRIS} />
-                        <ellipse cy={ry * 0.52} rx={rx * 0.66} ry={ry * 0.32} fill={IRIS_LIGHT} />
-                        <ellipse cy={-ry * 0.1} rx={rx * 0.62} ry={ry * 0.62} fill={PUPIL} />
-                      </g>
-                      <ellipse cy={-ry * 1.02} rx={rx * 1.3} ry={ry * 0.42} fill={PUPIL} opacity="0.22" />
+                    <path d={`M${out * rx * 0.55} ${-ry * 0.86}L${out * (rx * 0.7 + 5)} ${-ry - 5}M${out * rx * 0.88} ${-ry * 0.5}L${out * (rx + 7)} ${-ry * 0.74}`} {...line(2.6)} />
+                    <ellipse rx={rx} ry={ry} fill={INK} />
+                    <g ref={part(`shine${eye.id}`)}>
+                      <circle cx={-rx * 0.26} cy={-ry * 0.32} r={rx * 0.35} fill="#fff" />
+                      <circle cx={rx * 0.32} cy={ry * 0.26} r={rx * 0.15} fill="#fff" />
                     </g>
-                    <circle cx={-rx * 0.34} cy={-ry * 0.4} r={rx * 0.33} fill="#fff" />
-                    <circle cx={rx * 0.36} cy={ry * 0.38} r={rx * 0.15} fill="#fff" />
                   </g>
                   <g ref={part(`shut${eye.id}`)} style={{ display: 'none' }}>
                     <path d={`M${-rx} ${ry * 0.1}Q0 ${ry * 0.7} ${rx} ${ry * 0.1}`} {...line(3.2)} />
