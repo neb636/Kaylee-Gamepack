@@ -457,6 +457,8 @@ export class WallWorld implements World3D {
     const cine = this.films.update(dt, this.w / this.h)
     if (this.mode === 'ready' && this.modeT > READY_S) {
       this.setMode('run')
+      // The quiet spell that eases the wall back starts now, so a link's easing gets its full 30 s.
+      this.lastHitT = this.time
       this.events.moment('go')
       this.stopMusic ??= wsfx.runMusic()
     }
