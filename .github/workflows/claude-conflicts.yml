@@ -4,9 +4,13 @@ name: Claude fixes merge conflicts
 # Claude pushes as the Claude GitHub App, so CI, the voices job and the review page run on the fixed branch.
 # Needs the CLAUDE_CODE_OAUTH_TOKEN secret (run `/install-github-app` once in Claude Code).
 # Skip a PR by giving it the `no-auto-merge` label.
+# Starts when the Pages deploy of a main push finishes: claude-code-action rejects `push` ("Unsupported event type"),
+# but accepts `workflow_run` and `workflow_dispatch`.
 
 on:
-  push:
+  workflow_run:
+    workflows: [Deploy to GitHub Pages]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -16,6 +20,8 @@ concurrency:
 
 jobs:
   find:
+    # Only deploys started by a push to main, whatever their conclusion: conflicts don't wait on the deploy.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
