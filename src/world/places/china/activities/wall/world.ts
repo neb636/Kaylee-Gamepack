@@ -31,6 +31,7 @@ import type { Line } from '../../../../../sdk'
 import { Timers } from '../../../../../sdk/timers'
 import { LANES, TOWER_N, wallCourse, type Course } from './course'
 import { CAM, HELP, MOVES, RUN, SWIPE } from './feel'
+import { KeepClear } from './clear'
 import { WallFx } from './fx'
 import { FengFeng } from './gust'
 import { HouHou, KITE_GRIP, STANDING, type RunPose } from './houhou'
@@ -109,6 +110,12 @@ export class WallWorld implements World3D {
   private lights = makeLights(this.scene)
   private course: Course
   private land: Land
+  /** Keeps the camera out of the wall (clear.ts). */
+  private clear: KeepClear
+  /** How far it slid in last frame (QA). */
+  private cleared = 0
+  /** What the chase camera looks at this frame. */
+  private shotCenter = new Vector3()
   private hou: HouHou
   private shadow
   private obstacles: Obstacles
@@ -198,6 +205,7 @@ export class WallWorld implements World3D {
     const c = this.course
     this.land = buildLand(c, this.scene, this.bag, this.lights)
     this.scene.add(this.land.root)
+    this.clear = new KeepClear(c, (x, z) => this.land.groundAt(x, z))
 
     this.hou = new HouHou(this.bag)
     this.scene.add(this.hou.root)
@@ -505,6 +513,8 @@ export class WallWorld implements World3D {
     } else this.rig.setCine(cine)
     this.bars.update(dt, this.films.on)
     this.rig.update(dt)
+    // (Not the sky's still shot: it's framed from the summit's roof deck on purpose.)
+    this.cleared = this.mode === 'sky' ? 0 : this.clear.apply(this.rig.camera, cine ? cine.look : this.shotCenter)
     this.swipe.draw(this.wheelEl, this.mode === 'run', SWIPE)
   }
 
@@ -782,12 +792,20 @@ export class WallWorld implements World3D {
     c.pos(sAhead, this.camLat, 0, pt)
     const tun = c.tunnelK(r.s + 1)
     const grade = c.at(r.s + 6).grade
+    // (Going down: the steepest of the stairs ahead and the ones he's just come down, behind the camera.)
+    const down = Math.max(0, -grade, -c.at(r.s - 3).grade, -c.at(r.s - 8).grade)
     const center = tmp.set(pt[0], pt[1] + 0.9 + this.camY, pt[2])
+    this.shotCenter.copy(center)
     const half = this.tall ? tmp2.set(2.3, 1.1, 4.2) : tmp2.set(3.4, 1.2, 5)
     // (On the kite: wider and looking down more, so she sees the wall snaking over the mountains below.)
     half.multiplyScalar(1 + this.kiteCam * 0.35)
-    const pitch = ((17 + Math.atan(grade) * TO_DEG * 0.7) * (1 - tun) + 7 * tun) * (1 - this.kiteCam) + 24 * this.kiteCam
-    return { center: center.clone(), half: half.clone(), yaw: this.camYaw * TO_DEG, pitch, follow: true, maxDist: tun > 0.2 ? 4.5 + (1 - tun) * 6 : undefined }
+    // Up the stairs it tips up with them; down them it looks down them from above (tipping up there, the way it did,
+    // put the camera under the steps behind him).
+    const slope = grade > 0 && !down ? Math.atan(grade) * 0.7 : Math.atan(down)
+    const pitch = ((17 + slope * TO_DEG) * (1 - tun) + 7 * tun) * (1 - this.kiteCam) + 24 * this.kiteCam
+    // Under a tower's vault the camera comes in close (its hall turns): on a tall screen not so close that he fills it.
+    const inHall = this.tall ? 10 : 4.5
+    return { center: center.clone(), half: half.clone(), yaw: this.camYaw * TO_DEG, pitch, follow: true, maxDist: tun > 0.2 ? inHall + (1 - tun) * 6 : undefined }
   }
 
   render() {
@@ -873,6 +891,7 @@ export class WallWorld implements World3D {
       films: { done: this.films.done, skipped: this.films.skipped },
       sky: { taps: this.skyTaps, left: this.skyLeft, up: this.fx.skyCount },
       chase: +this.chase.toFixed(2),
+      cleared: +this.cleared.toFixed(2),
       at: {
         cam: this.rig.camera.position.toArray().map((v) => +v.toFixed(1)),
         hou: this.hou.root.position.toArray().map((v) => +v.toFixed(1)),

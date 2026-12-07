@@ -16,13 +16,13 @@ const HALL = '#BCA585'
 const BRONZE = '#A9744C'
 const DOOR = '#4E3E3A'
 /** Half its width and the hall's: wide and high enough for the lanes and the camera. */
-const W = 5.6
-const HW = 2.85
-const SPRING = 3.0
-const CROWN = 4.85
+export const W = 5.6
+export const HW = 2.85
+export const SPRING = 3.0
+export const CROWN = 4.85
 /** Heights above its floor: the first storey's top, the cornices, the second storey, the roof deck. */
 const H1 = 5.4
-const DECK = 9.55
+export const DECK = 9.55
 /** A window's dark (unlit) color and its lit middle and edge. */
 const WIN_DARK = '#4A3A40'
 const WIN_MID = '#FFF0B8'
@@ -102,9 +102,16 @@ export function buildTower(line: WallLine, sectors: Sectors, glow: GlowBuild, ha
   }
   const sIn = prof.map(([lat, up]) => onPlane(lat, up, A, t.sIn))
   const sOut = prof.map(([lat, up]) => onPlane(lat, up, B, t.sOut))
-  const gap: Gap = { from: { [-1]: onPlane(-2.97, 0.5, A, t.sIn), 1: onPlane(2.97, 0.5, A, t.sIn) }, to: { [-1]: onPlane(-2.97, 0.5, B, t.sOut), 1: onPlane(2.97, 0.5, B, t.sOut) } }
+  const gap: Gap = {
+    from: { [-1]: onPlane(-2.97, 0.5, A, t.sIn), 1: onPlane(2.97, 0.5, A, t.sIn) },
+    to: { [-1]: onPlane(-2.97, 0.5, B, t.sOut), 1: onPlane(2.97, 0.5, B, t.sOut) },
+    // (The faces themselves: the parapets end exactly on them, at every height and depth.)
+    faceIn: { o: A, n: f },
+    faceOut: { o: B, n: f },
+  }
   // The hole in each face: the profile as it meets the face (without the gutters).
-  const hole = (ss: number[]) => prof.slice(1, -1).map(([lat, up], j) => [across(line.pt(ss[j + 1], lat, up)), up] as [number, number])
+  // (Its foot a little under the floor: an edge on the floor drew an ink line across the gateway.)
+  const hole = (ss: number[]) => prof.slice(1, -1).map(([lat, up], j) => [across(line.pt(ss[j + 1], lat, up)), up > 0 ? up : -0.3] as [number, number])
   const holeIn = hole(sIn)
   const holeOut = hole(sOut)
 

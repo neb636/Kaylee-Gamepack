@@ -19,13 +19,13 @@ const LOOP = '#5E4A40'
 
 /** The outer (crenellated, left) parapet: its inside face, its outside face, the coping's height; its merlons. */
 const OUT_IN = -HALF
-const OUT_OUT = -HALF - 0.55
-const OUT_TOP = 0.95
-const MERLON = { len: 1.0, pitch: 1.55, h: 0.72 }
+export const OUT_OUT = -HALF - 0.55
+export const OUT_TOP = 0.95
+export const MERLON = { len: 1.0, pitch: 1.55, h: 0.72 }
 /** The inner (plain, right) parapet. */
 const IN_IN = HALF
-const IN_OUT = HALF + 0.45
-const IN_TOP = 0.9
+export const IN_OUT = HALF + 0.45
+export const IN_TOP = 0.9
 /** How much the wall's faces lean in as they rise (m out per m down), and how far under the walkway the stone base
  *  courses start. */
 const BATTER = 0.07
@@ -132,6 +132,14 @@ export class Sectors {
 export interface Gap {
   from: { [side: number]: number }
   to: { [side: number]: number }
+  /** The tower's near and far faces (a point on each, and the way the wall runs through it): each parapet ends exactly
+   *  on them. (A turning tower's faces aren't square to the wall coming in, so one s per side isn't enough.) */
+  faceIn: Face
+  faceOut: Face
+}
+export interface Face {
+  o: V3
+  n: V3
 }
 
 /** The wall: walkway, steps, parapets, merlons and body, into the sectors. `gaps`: the towers' halls. */
@@ -152,26 +160,30 @@ export function buildWallParts(line: WallLine, sectors: Sectors, gaps: Gap[]) {
   for (let k = 0; k + 1 < stations.length; k++) {
     const a = stations[k]
     const b = stations[k + 1]
-    const m = (a + b) / 2
-    if (line.onStairs(m)) continue
-    const sec = sectors.at(m)
-    const q: V3[] = [line.pt(a, -HALF, 0), line.pt(a, HALF, 0), line.pt(b, HALF, 0), line.pt(b, -HALF, 0)]
-    const uvs: [number, number][] = [[a, -HALF], [a, HALF], [b, HALF], [b, -HALF]]
-    sec.out.poly(q, WALK, K.walk, (p) => uvs[q.indexOf(p)], -1e9, undefined, up)
+    // (Only the parts off the stairs, cut exactly where the steps start and end: a whole meter left out there showed
+    // the ridge through a slot across the walkway.)
+    for (const [a1, b1] of offStairs(line.stairs, a, b)) {
+      const sec = sectors.at((a1 + b1) / 2)
+      const q: V3[] = [line.pt(a1, -HALF, 0), line.pt(a1, HALF, 0), line.pt(b1, HALF, 0), line.pt(b1, -HALF, 0)]
+      const uvs: [number, number][] = [[a1, -HALF], [a1, HALF], [b1, HALF], [b1, -HALF]]
+      sec.out.poly(q, WALK, K.walk, (p) => uvs[q.indexOf(p)], -1e9, undefined, up)
+    }
   }
   for (const [a, b] of line.stairs) buildSteps(line, sectors, a, b)
 
   // ---- Parapets, merlons and the wall's body, side by side, stopping at the towers ----
   for (const side of [-1, 1]) {
     // The stretches between the towers (and before the first, after the last).
-    const spans: [number, number][] = []
+    const spans: [number, number, Face | null, Face | null][] = []
     let from = sA
+    let fFrom: Face | null = null
     for (const g of gaps) {
-      spans.push([from, g.from[side]])
+      spans.push([from, g.from[side], fFrom, g.faceIn])
       from = g.to[side]
+      fFrom = g.faceOut
     }
-    spans.push([from, sB])
-    for (const [s0, s1] of spans) {
+    spans.push([from, sB, fFrom, null])
+    for (const [s0, s1, fa, fb] of spans) {
       if (s1 - s0 < 0.2) continue
       for (const [step, lod] of [[2, false], [6, true]] as [number, boolean][]) {
         const n = Math.max(1, Math.ceil((s1 - s0) / step))
@@ -179,7 +191,7 @@ export function buildWallParts(line: WallLine, sectors: Sectors, gaps: Gap[]) {
         for (let k = 0; k <= n; k++) ss.push(s0 + ((s1 - s0) * k) / n)
         for (let k = 0; k + 1 < ss.length; k++) {
           const sec = sectors.at((ss[k] + ss[k + 1]) / 2)
-          parapetSegment(line, lod ? sec.lod : sec.out, ss[k], ss[k + 1], side, ground, lod)
+          parapetSegment(line, lod ? sec.lod : sec.out, ss[k], ss[k + 1], side, ground, lod, k === 0 ? fa : null, k + 2 === ss.length ? fb : null)
         }
       }
       if (side < 0) merlons(line, sectors, s0 + 0.35, s1 - 0.35)
@@ -193,8 +205,38 @@ function latOf(line: WallLine, s: number, p: V3) {
   return (p[0] - a[0]) * Math.cos(h) - (p[2] - a[2]) * Math.sin(h)
 }
 
-/** One meter (or so) of one side's parapet and body. */
-function parapetSegment(line: WallLine, m: MeshBuild, a: number, b: number, side: number, ground: Ground, lod: boolean) {
+/** The bits of [a, b] that aren't on the stairs. */
+function offStairs(stairs: [number, number][], a: number, b: number): [number, number][] {
+  let parts: [number, number][] = [[a, b]]
+  for (const [x, y] of stairs) {
+    if (y <= a || x >= b) continue
+    parts = parts.flatMap(([p, q]): [number, number][] => {
+      if (y <= p || x >= q) return [[p, q]]
+      const out: [number, number][] = []
+      if (x > p) out.push([p, x])
+      if (y < q) out.push([y, q])
+      return out
+    })
+  }
+  return parts.filter(([p, q]) => q - p > 1e-4)
+}
+
+/** How far past a tower's face a parapet reaches (m): into the tower, so no slit shows where they meet. */
+const INTO_TOWER = 0.04
+
+/** `p` (on the wall at s) slid along the wall onto a tower's face, then a little into the tower (`into`: +1 the way
+ *  the wall runs, -1 back). */
+function ontoFace(line: WallLine, s: number, p: V3, face: Face, into: number): V3 {
+  const h = line.heading(s)
+  const d: V3 = [-Math.sin(h), 0, -Math.cos(h)]
+  const dn = d[0] * face.n[0] + d[2] * face.n[2]
+  if (Math.abs(dn) < 0.2) return p
+  const t = ((face.o[0] - p[0]) * face.n[0] + (face.o[2] - p[2]) * face.n[2]) / dn + into * INTO_TOWER
+  return [p[0] + d[0] * t, p[1], p[2] + d[2] * t]
+}
+
+/** One meter (or so) of one side's parapet and body. `fa`/`fb`: the tower face its start/end meets, if any. */
+function parapetSegment(line: WallLine, m: MeshBuild, a: number, b: number, side: number, ground: Ground, lod: boolean, fa: Face | null = null, fb: Face | null = null) {
   const inner = side < 0 ? OUT_IN : IN_IN
   const outer = side < 0 ? OUT_OUT : IN_OUT
   // (Far off, the outer parapet as high as its merlons on average.)
@@ -209,20 +251,27 @@ function parapetSegment(line: WallLine, m: MeshBuild, a: number, b: number, side
     }))
     return Math.min(g, line.y(s) - 4) - 5
   }
-  const fa = foot(a) - line.y(a)
-  const fb = foot(b) - line.y(b)
+  const footA = foot(a) - line.y(a)
+  const footB = foot(b) - line.y(b)
   const inward: V3 = dirAt(line, (a + b) / 2, -side)
   const outward: V3 = dirAt(line, (a + b) / 2, side)
   const uv = (p: V3): [number, number] => [a + (b - a) * 0.5 + alongOf(line, (a + b) / 2, p), p[1]]
   const split = (y: number) => y - STONE_UNDER
+  // (Its ends on a tower's face, exactly.)
+  const A = (lat: number, up: number) => (fa ? ontoFace(line, a, line.pt(a, lat, up), fa, -1) : line.pt(a, lat, up))
+  const B = (lat: number, up: number) => (fb ? ontoFace(line, b, line.pt(b, lat, up), fb, 1) : line.pt(b, lat, up))
   // Inside face (facing the walkway), from a little under the walkway to the coping.
-  m.quad(line.pt(a, inner, -0.35), line.pt(b, inner, -0.35), line.pt(b, inner, top), line.pt(a, inner, top), BRICK, K.brick, uv, -1e9, inward)
+  m.quad(A(inner, -0.35), B(inner, -0.35), B(inner, top), A(inner, top), BRICK, K.brick, uv, -1e9, inward)
   // The coping.
-  m.quad(line.pt(a, inner, top), line.pt(b, inner, top), line.pt(b, outer, top), line.pt(a, outer, top), COPING, K.plain, uv, -1e9, [0, 1, 0])
+  m.quad(A(inner, top), B(inner, top), B(outer, top), A(outer, top), COPING, K.plain, uv, -1e9, [0, 1, 0])
   // The outside face, from the coping down to the ridge, leaning in as it rises.
-  const la = outer + side * BATTER * -fa
-  const lb = outer + side * BATTER * -fb
-  m.quad(line.pt(a, outer, top), line.pt(b, outer, top), line.pt(b, lb, fb), line.pt(a, la, fa), BRICK, K.brick, uv, split(Math.min(ya, yb)), outward)
+  const la = outer + side * BATTER * -footA
+  const lb = outer + side * BATTER * -footB
+  m.quad(A(outer, top), B(outer, top), B(lb, footB), A(la, footA), BRICK, K.brick, uv, split(Math.min(ya, yb)), outward)
+  // (Capped where it meets a tower: the bit beside the gateway shows from inside the hall.)
+  const fwd = (s: number): V3 => [-Math.sin(line.heading(s)), 0, -Math.cos(line.heading(s))]
+  if (fa) m.quad(A(inner, -0.35), A(outer, -0.35), A(outer, top), A(inner, top), BRICK, K.brick, uv, -1e9, fwd(a).map((v) => -v) as V3)
+  if (fb) m.quad(B(inner, -0.35), B(outer, -0.35), B(outer, top), B(inner, top), BRICK, K.brick, uv, -1e9, fwd(b))
   // (Far off, the walkway between the two sides too, as the ramp.)
   if (lod && side > 0) m.quad(line.pt(a, -HALF, 0), line.pt(a, HALF, 0), line.pt(b, HALF, 0), line.pt(b, -HALF, 0), WALK, K.plain, uv, -1e9, [0, 1, 0])
 }
