@@ -122,6 +122,64 @@ async function hotpotDrag(page, from, toX, toY) {
 /** Filmed moments (scripts/qa-motion.mjs): the core verbs, driven the way a child would. */
 export const motion = [
   {
+    // The Dragon Parade's core verb: a poke at a lantern and a blossom tree, then Long Long dragged once round the
+    // loop of lanterns with every friend behind him.
+    name: 'parade-drive',
+    seconds: 15,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/party/drive?stamps=all`)
+      await page.waitForTimeout(2200)
+    },
+    act: async (page) => {
+      for (const poke of ['lantern', 'blossom']) {
+        await page.locator(`[data-poke="${poke}"]`).nth(1).click({ force: true }).catch(() => {})
+        await page.waitForTimeout(700)
+      }
+      // The loop, from the parade's own layout (Parade.tsx, makeGeo): he starts at the bottom of it.
+      const { width: W, height: H } = page.viewportSize()
+      const wide = W > H
+      const short = wide && H < 560
+      const head = Math.max(64, Math.min(170, Math.min(W * (wide ? 0.13 : 0.2), H * 0.26)))
+      const plazaTop = Math.max((short ? 78 : 186) + 10, H * (short ? 0.42 : wide ? 0.46 : 0.42))
+      const ymin = plazaTop + head * 0.6
+      const ymax = H - 12 - head * 0.55
+      const [cx, cy, rx, ry] = [W / 2, (ymin + ymax) / 2, Math.max(60, W / 2 - head * 0.85), Math.max(30, (ymax - ymin) / 2)]
+      await page.mouse.move(cx, cy + ry)
+      await page.mouse.down()
+      for (let i = 1; i <= 90; i++) {
+        const a = Math.PI / 2 - (i / 90) * Math.PI * 2.05
+        await page.mouse.move(cx + rx * Math.cos(a), cy + ry * Math.sin(a))
+        await page.waitForTimeout(90)
+      }
+      await page.mouse.up()
+    },
+  },
+  {
+    // The show: the drum and the gong (the dance wave), fireworks where she taps, the flag, the red envelope.
+    name: 'parade-show',
+    seconds: 30,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/party/drum?stamps=all`)
+      await page.waitForTimeout(2200)
+    },
+    act: async (page) => {
+      for (let i = 0; i < 8; i++) {
+        await page.getByRole('button', { name: i % 3 === 2 ? 'Gong' : 'Drum' }).click({ force: true }).catch(() => {})
+        await page.waitForTimeout(650)
+      }
+      await page.waitForTimeout(1800)
+      const { width: W, height: H } = page.viewportSize()
+      for (const [x, y] of [[0.3, 0.3], [0.62, 0.36], [0.45, 0.48], [0.76, 0.3], [0.2, 0.42]]) {
+        await page.mouse.click(W * x, Math.max(200, H * y))
+        await page.waitForTimeout(750)
+      }
+      await page.waitForTimeout(2600)
+      await page.getByRole('button', { name: 'Raise the flag' }).click({ force: true }).catch(() => {})
+      await page.waitForTimeout(4200)
+      await page.getByRole('button', { name: 'Open the red envelope' }).click({ force: true }).catch(() => {})
+    },
+  },
+  {
     // The arrival: the cable car over the river, then Nai Nai's door.
     name: 'hotpot-arrive',
     seconds: 18,

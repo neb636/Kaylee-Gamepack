@@ -8,7 +8,7 @@
 - **The look:** the flat travel-app style of `src/world/shelf/STYLE.md` for scenery (no outlines; a base, a shade and
   a light tone; light from the top left), and the country's ink line on what she plays with and on the puppets.
   Countries with their own palette and line: `src/world/places/<id>/STYLE.md` (China, Italy).
-- **References:** Peru (all of it), Italy's levels, Australia, China's hub map and Bamboo Forest, and Egypt's Nile, Sphinx desert, Giza (`egypt/GizaScene.tsx`) and Market are drawn by hand. Read
+- **References:** Peru (all of it), Italy's levels, Australia, China's hub (its map and the Shanghai riverside, `china/BundScene.tsx`), Bamboo Forest and Dragon Parade (a night square drawn from the game's layout, `china/activities/parade/Scene.tsx`), and Egypt's Nile, Sphinx desert, Giza (`egypt/GizaScene.tsx`) and Market are drawn by hand. Read
   their code before drawing a new level, e.g. `peru/activities/penguins/Coast.tsx` and `Critters.tsx`,
   `italy/activities/pizzeria/scenes/`, `china/activities/bamboo/Scene.tsx`, and for a shop counter with a street
   behind it `egypt/activities/market/` (the scene and the play share `layout.ts`).
