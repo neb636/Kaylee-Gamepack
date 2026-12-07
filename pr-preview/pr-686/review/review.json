@@ -1,0 +1,20 @@
+{
+  "title": "The Poles: the last generated pictures, drawn by hand",
+  "checkIn": "fix",
+  "kaylee": "Snow Coats' tundra is one hand-drawn place now: the same hills, lake and mountains turn white as the snow comes and green as she rubs it away. Pola's card is the Pola she plays with.",
+  "questions": [
+    "Pola's card: cheering with eyes shut (this one), or waving with eyes open?",
+    "The new tundra is calmer than the old one (fewer bushes, no outlines). Right, or too bare?"
+  ],
+  "reels": [
+    { "name": "snow-coats-after", "moments": ["poles-coats-rub", "poles-coats-melt"] },
+    { "name": "snow-coats-before", "moments": ["poles-coats-rub", "poles-coats-melt"] }
+  ],
+  "pictures": [
+    { "title": "Pola's friend card", "before": "pics/pola-old.png", "after": "pics/pola-new.png", "caption": "A still of his puppet, so the card and the game show the same cub" }
+  ],
+  "links": [
+    { "label": "Paint the fox", "hash": "#/world/poles/coats/fox" },
+    { "label": "Rub the summer back", "hash": "#/world/poles/coats/summer" }
+  ]
+}
