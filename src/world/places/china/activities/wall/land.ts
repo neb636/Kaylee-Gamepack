@@ -231,6 +231,7 @@ export function buildLand(course: Course, scene: Scene, bag: Bag, lights: Lights
       trees: forest.counts.trees,
       crowns: forest.counts.crowns,
       treesShown: forest.counts.shown,
+      treesWanted: forest.counts.wanted,
       glowTris: glow.count,
       halos: halos.count,
       buildMs: Math.round(buildMs),

@@ -27,6 +27,10 @@ const DECK = 9.55
 const WIN_DARK = '#4A3A40'
 const WIN_MID = '#FFF0B8'
 const WIN_EDGE = '#FFB347'
+/** How far the flat things on a face stand out from it (m): far enough that the depth buffer keeps them in front out to
+ *  where their sector is drawn (the full towers to 380 m, the simple ones out into the haze). Any less and they shimmer
+ *  and break up as the camera moves. The windows' glow also has a depth bias (brick.ts). */
+const PROUD = { arch: 0.08, frame: 0.06, window: 0.07, lodDoor: 0.4 }
 
 export interface TowerSpec {
   /** Which tower (its glow lights with it; -1 for the scenery towers past the course's ends). */
@@ -119,7 +123,7 @@ export function buildTower(line: WallLine, sectors: Sectors, glow: GlowBuild, ha
   out.quad(L(-W, BOT, -D), L(-W, BOT, D), L(-W, H1, D), L(-W, H1, -D), TOWER, K.brick, uvS, split, nr)
   // The arch stones round each gateway (or a dark door on a scenery tower).
   for (const [c, dir, h] of [[-D, nf, holeIn], [D, f, holeOut]] as [number, V3, [number, number][]][]) {
-    const off = c < 0 ? -0.025 : 0.025
+    const off = c < 0 ? -PROUD.arch : PROUD.arch
     if (t.hall) archBand(out, h, 0.42, (a, b) => L(a, b, c + off), dir)
     else {
       const y0 = line.y(c < 0 ? t.sIn : t.sOut) - t.y
@@ -194,8 +198,8 @@ export function buildTower(line: WallLine, sectors: Sectors, glow: GlowBuild, ha
   for (const fc of faces) {
     const xs = fc.w > 5 ? [-3.1, 0, 3.1] : [-2.9, 0, 2.9]
     for (const x of xs) {
-      archFrame(sec.plain, (a, b) => fc.to(a, b, 0.015), x, 6.45, 1.0, 1.8, fc.n)
-      archWindow(glow, (a, b) => fc.to(a, b, 0.03), x, 6.45, 1.0, 1.8, t)
+      archFrame(sec.plain, (a, b) => fc.to(a, b, PROUD.frame), x, 6.45, 1.0, 1.8, fc.n)
+      archWindow(glow, (a, b) => fc.to(a, b, PROUD.window), x, 6.45, 1.0, 1.8, t)
     }
   }
   for (const fc of faces.slice(2)) {
@@ -205,8 +209,8 @@ export function buildTower(line: WallLine, sectors: Sectors, glow: GlowBuild, ha
       return [p[0] + fc.n[0] * 0.12, p[1], p[2] + fc.n[2] * 0.12]
     }
     for (const x of [-2.6, 2.6]) {
-      archFrame(sec.plain, (a, b) => to(a, b, 0.015), x, 1.7, 0.95, 1.6, fc.n)
-      archWindow(glow, (a, b) => to(a, b, 0.03), x, 1.7, 0.95, 1.6, t)
+      archFrame(sec.plain, (a, b) => to(a, b, PROUD.frame), x, 1.7, 0.95, 1.6, fc.n)
+      archWindow(glow, (a, b) => to(a, b, PROUD.window), x, 1.7, 0.95, 1.6, t)
     }
   }
 
@@ -235,7 +239,7 @@ export function buildTower(line: WallLine, sectors: Sectors, glow: GlowBuild, ha
   // ---- The same tower simply, for far off: blocks, a dark door each end, the brazier as a block ----
   const lod = sec.lod
   frameBox(lod, L(0, (BOT + H1) / 2, 0), r, f, [W, (H1 - BOT) / 2, D], TOWER, K.plain, -1e9, ['top', 'bottom'])
-  for (const [c, dir] of [[-D - 0.03, nf], [D + 0.03, f]] as [number, V3][]) {
+  for (const [c, dir] of [[-D - PROUD.lodDoor, nf], [D + PROUD.lodDoor, f]] as [number, V3][]) {
     const door: V3[] = [L(HW, 0, c), L(HW, SPRING, c)]
     for (let k = 1; k < 6; k++) door.push(L(HW * Math.cos((k / 6) * Math.PI), SPRING + (CROWN - SPRING) * Math.sin((k / 6) * Math.PI), c))
     door.push(L(-HW, SPRING, c), L(-HW, 0, c))
