@@ -1,5 +1,5 @@
 // The Great Wall's bricks (red, gold, jade) and the long stone walkway with its gaps, drawn in SVG with the China ink.
-import { INK } from '../../puppets/ink'
+import { INK } from '../../../puppets/ink'
 
 export type BrickColor = 'r' | 'g' | 'j'
 export const BRICKS: Record<BrickColor, { fill: string; shade: string; name: string; dots: number }> = {

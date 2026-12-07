@@ -10,10 +10,11 @@
 // characters/face.ts). She waves, cheers, rings the bell, comes out of a leaf pile covered in leaves, shakes off the
 // creek and wobbles after a bonk: every pose eases in and settles, never a jump. The world (ride.ts) moves, turns and
 // leans the whole thing and hands her the pose each frame.
-import { Euler, Group, Matrix4, Mesh, Quaternion, SphereGeometry, TorusGeometry, Vector3, type BufferGeometry } from 'three'
+import { Euler, Group, Matrix4, Quaternion, SphereGeometry, TorusGeometry, Vector3, type BufferGeometry } from 'three'
 import { bell, clamp, span } from '../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
 import { FaceLife } from '../../../../engine3d/characters/face'
+import { Bone, tuckLegs } from '../../../../engine3d/characters/limbs'
 import type { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid, solidMix, type V3 } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
@@ -60,35 +61,6 @@ function tube(a: V3, b: V3, r: number, c: string, seg = 10, r2 = r): BufferGeome
   return P.cyl(r2, r, len, c, { at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], rot: [e.x, e.y, e.z] }, seg)
 }
 const lerp3 = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
-
-/** A limb bone: a rounded bar along +y, one meter long, stretched to fit between two points each frame. */
-class Bone {
-  readonly g = new Group()
-  constructor(bag: Bag, r: number, c: string, parent: Group) {
-    this.g.add(solid(merge([P.cyl(r, r * 0.9, 1, c, { at: [0, 0.5, 0] }, 10)]), bag, 2.5))
-    parent.add(this.g)
-  }
-  set(a: Vector3, b: Vector3) {
-    this.g.position.copy(a)
-    tv2.subVectors(b, a)
-    const len = tv2.length()
-    this.g.quaternion.setFromUnitVectors(Y, tv2.multiplyScalar(1 / Math.max(1e-4, len)))
-    this.g.scale.set(1, len, 1)
-  }
-}
-
-/** Tucks the rig's standing legs up under her (they're baked into the torso): every vertex below `cut` moves up to it,
- *  inside her body, where the saddle and her pedalling legs cover the flat bottom. */
-function tuckLegs(rig: Rig, cut: number) {
-  rig.body.children[0].traverse((o) => {
-    const geo = (o as Mesh).geometry as BufferGeometry | undefined
-    const pos = geo?.attributes.position
-    if (!pos) return
-    for (let i = 0; i < pos.count; i++) if (pos.getY(i) < cut) pos.setY(i, cut)
-    pos.needsUpdate = true
-    geo.computeBoundingSphere()
-  })
-}
 
 /** Her pink bike helmet, made for the rig's head (head-local). A shell a little bigger than her head, tipped back so its
  *  rim sits above her brows in front and low over the back of her head, closed by a white rim. A white stripe runs

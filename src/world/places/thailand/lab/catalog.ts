@@ -1,5 +1,5 @@
 // Everyone the character lab (#/world/characters) can show, in every 3D country: Kaylee, the family, the trips'
-// extras, the crowds, the bay's critters, the Poles and Canada's friends and the wildlife she pokes, with the look each
+// extras, the crowds, the bay's critters, the Poles, Canada's and China's friends and the wildlife she pokes, with the look each
 // one is built from (or the hand-built toy, toys.ts), the voice they talk in, the file their look lives in, and their
 // variations (Kaylee's outfits, a group of kids). Lines come straight from each country's lines.ts: whatever a voice can
 // say, the lab can play.
@@ -28,22 +28,26 @@ import { POLES_LOOKS } from '../../poles/characters/looks'
 import { L as canadaLines } from '../../canada/lines'
 import canadaCast from '../../canada/cast.json'
 import { CANADA_LOOKS } from '../../canada/characters/looks'
+import { L as chinaLines } from '../../china/lines'
+import chinaCast from '../../china/cast.json'
+import { CHINA_COLORS } from '../../china/characters/looks'
 import { COACH_LOOK, LOOKS, PATIENT_LOOKS, type Look, type Wearable } from '../characters/looks'
 import cast from '../cast.json'
 import { L } from '../lines'
 import { ATTENDANT } from '../trip/legs/plane'
 import { OFFICER } from '../trip/legs/airport'
 
-export type Country = 'thailand' | 'poles' | 'canada'
+export type Country = 'thailand' | 'poles' | 'canada' | 'china'
 /** The country switcher's choices (`all`: everyone, the way the list always was). */
 export const COUNTRIES: { id: Country | 'all'; name: string }[] = [
   { id: 'all', name: 'All' },
   { id: 'thailand', name: 'Thailand' },
   { id: 'poles', name: 'The Poles' },
   { id: 'canada', name: 'Canada' },
+  { id: 'china', name: 'China' },
 ]
 
-export type CastGroup = 'family' | 'trip' | 'mall' | 'nan' | 'samet' | 'critters' | 'folk' | 'poles' | 'poles-wild' | 'canada' | 'canada-wild'
+export type CastGroup = 'family' | 'trip' | 'mall' | 'nan' | 'samet' | 'critters' | 'folk' | 'poles' | 'poles-wild' | 'canada' | 'canada-wild' | 'china'
 export const GROUPS: { id: CastGroup; name: string; country: Country }[] = [
   { id: 'family', name: 'You & family', country: 'thailand' },
   { id: 'trip', name: 'Boat trip', country: 'thailand' },
@@ -56,6 +60,7 @@ export const GROUPS: { id: CastGroup; name: string; country: Country }[] = [
   { id: 'poles-wild', name: 'Polar wildlife', country: 'poles' },
   { id: 'canada', name: 'Canada', country: 'canada' },
   { id: 'canada-wild', name: 'Canada wildlife', country: 'canada' },
+  { id: 'china', name: 'China', country: 'china' },
 ]
 export const countryOf = (e: CastEntry): Country => GROUPS.find((g) => g.id === e.group)!.country
 
@@ -208,6 +213,16 @@ const canadaWild: CastEntry[] = [
   toy('orca', 'Orca', 'Canada map: black and white, leaps', 'canada-wild', '../canada/map/critters.ts', '#2E2E3A'),
 ]
 
+// China's friends are hand-built on the rig (their faces, Hou Hou's running legs, Ye Ye's beard, Feng Feng is a cloud):
+// toys, built by ../china/characters/lab.ts.
+const china: CastEntry[] = [
+  toy('houhou', 'Hou Hou', 'China: the golden snub-nosed monkey who lights the Great Wall (wiggle: he runs)', 'china', '../china/activities/wall/houhou.ts', CHINA_COLORS.monkeyFur, 'houhou'),
+  toy('yeye', 'Ye Ye', "China: Hou Hou's great-grandpa, who keeps the Great Wall (wiggle: he holds out his lantern)", 'china', '../china/activities/wall/yeye.ts', CHINA_COLORS.oldFur, 'yeye'),
+  toy('fengfeng', 'Feng Feng', 'China: the wind, a giggly little cloud (hop: she giggles, wave: she blows, wiggle: sorry)', 'china', '../china/activities/wall/gust.ts', '#EDE4FB', 'fengfeng'),
+  toy('baobao', 'Bao Bao', 'China: the baby panda girl, at the party on the Great Wall', 'china', '../china/characters/friends.ts', CHINA_COLORS.pandaCream, 'baobao'),
+  toy('doudou', 'Dou Dou', 'China: the Pekingese puppy girl from Shanghai, at the party on the Great Wall', 'china', '../china/characters/friends.ts', CHINA_COLORS.pupFur, 'doudou'),
+]
+
 const folk: CastEntry[] = [
   ...CROWD.map((look, i) => person(`cup-crowd-${i + 1}`, `Race crowd ${i + 1}`, `Nan: Stop Time Cafe and the race ground, a ${look.species}`, 'folk', look, 'activities/nan-trip/cup/scenery.ts', undefined, 'cup-crowd')),
   ...ROAD_FOLK.map((look, i) => person(`road-rider-${i + 1}`, `Scooter rider ${i + 1}`, `On the road: a ${look.species} on a scooter`, 'folk', look, 'trip/vehicles/locals.ts', undefined, 'road-folk')),
@@ -215,7 +230,7 @@ const folk: CastEntry[] = [
   ...SEA_FOLK.map((look, i) => person(`sea-folk-${i + 1}`, `Out on the water ${i + 1}`, `Koh Samet: a ${look.species} on a ferry, longtail or jet ski`, 'folk', look, 'activities/samet-trip/speedboat/boats.ts', undefined, 'sea-folk')),
 ]
 
-export const CAST: CastEntry[] = [...family, ...trip, ...mall, ...nan, ...samet, ...critters, ...folk, ...poles, ...polesWild, ...canada, ...canadaWild]
+export const CAST: CastEntry[] = [...family, ...trip, ...mall, ...nan, ...samet, ...critters, ...folk, ...poles, ...polesWild, ...canada, ...canadaWild, ...china]
 /** Everyone in a country (`all`: everyone). */
 export const castIn = (country: Country | 'all') => (country === 'all' ? CAST : CAST.filter((c) => countryOf(c) === country))
 export const castById = (id: string | undefined) => CAST.find((c) => c.id === id)
@@ -237,8 +252,8 @@ export function variantsFor(e: CastEntry): Variant[] {
   return CAST.filter((c) => c.set === e.set).map((c) => ({ label: c.name, entry: c.id }))
 }
 
-const LINES: Record<Country, unknown> = { thailand: L, poles: polesLines, canada: canadaLines }
-const SPEAKERS: Record<Country, unknown> = { thailand: cast.speakers, poles: polesCast.speakers, canada: canadaCast.speakers }
+const LINES: Record<Country, unknown> = { thailand: L, poles: polesLines, canada: canadaLines, china: chinaLines }
+const SPEAKERS: Record<Country, unknown> = { thailand: cast.speakers, poles: polesCast.speakers, canada: canadaCast.speakers, china: chinaCast.speakers }
 
 /** Every phrase in their country's lines.ts said in their voice (deduplicated, in file order). */
 export function linesFor(e: CastEntry): Line[] {
