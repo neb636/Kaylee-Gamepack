@@ -34,7 +34,8 @@ const svg = await page.evaluate((sel) => {
   const b = { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) }
   const pad = 12 // room for the ink line, which getBBox leaves out
   const copy = el.cloneNode(true)
-  for (const c of [...copy.children]) if (c.tagName !== 'g') c.remove()
+  // drop the ground shadow, keep what the drawing needs (its clip paths and gradients)
+  for (const c of [...copy.children]) if (!['g', 'defs', 'clipPath', 'linearGradient', 'radialGradient', 'mask'].includes(c.tagName)) c.remove()
   copy.setAttribute('viewBox', `${b.x - pad} ${b.y - pad} ${b.width + pad * 2} ${b.height + pad * 2}`)
   copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
   copy.removeAttribute('style')

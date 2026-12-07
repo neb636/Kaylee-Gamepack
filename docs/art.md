@@ -17,7 +17,7 @@
 - **Big drawings that a script writes** (Peru's, Australia's, China's, Egypt's and Italy's maps, Venice's 34 pictures):
   change the script (`scripts/peru-map.mjs`, `australia-map.mjs`, `china-map.mjs`, `egypt-map.mjs`, `italy-map.mjs`,
   `venice-art.mjs`) and run it again; never edit its output. Real geography comes from Natural Earth through `scripts/lib/map-draw.mjs`.
-- **Stickers of a puppet friend are stills of the puppet.** Little pictures on buttons and bars are drawn, not emoji.
+- **Stickers of a puppet friend are stills of the puppet** (`scripts/puppet-still.mjs`; name the file `.svg` to keep the drawing). Little pictures on buttons and bars are drawn, not emoji.
 - **A level that still has generated pictures:** redraw it by hand when you next change it.
 
 **Generated pictures we keep:** stickers with no puppet to take them from, puzzle pictures (jigsaws, coloring pages'
