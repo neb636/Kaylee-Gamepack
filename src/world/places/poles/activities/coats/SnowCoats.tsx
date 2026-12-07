@@ -11,11 +11,11 @@
 // Each animal is a flat puppet (animals.ts) in its summer coat, with its white coat on top masked by her strokes
 // (perfect-freehand outlines, in the animal's own units so the paint moves with it). Its head and tail turn on their
 // own pivots, it breathes, blinks, watches her finger, giggles and hops. A grid of cells under each coat says how white
-// it is; past "finishes itself at" the rest puffs on by itself. The tundra is painted (art.coats): the far hills and the
-// ground of each season, the winter ones fading in as the snow settles and out as it melts. Sparkle (kit/Guide) says
-// one short line as each part starts, a hint when nothing's been touched for a while, and a fact the first time she
-// pokes an animal. The summer all brown: the stamp. The brush and the coats are knobs (?feel=1). 2D only: SVG written
-// to every frame, no three.js.
+// it is; past "finishes itself at" the rest puffs on by itself. The tundra is drawn by scripts/poles-coats-art.mjs
+// (art.coats): the far hills and the ground of each season, the same land every time, the winter ones fading in as the
+// snow settles and out as it melts. Sparkle (kit/Guide) says one short line as each part starts, a hint when nothing's
+// been touched for a while, and a fact the first time she pokes an animal. The summer all brown: the stamp. The brush
+// and the coats are knobs (?feel=1). 2D only: SVG written to every frame, no three.js.
 import { getStroke } from 'perfect-freehand'
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { burst, firstTime, sounds, useAlive, useElementSize, type Line, useTimers, Timers } from '../../../../../sdk'
@@ -92,7 +92,13 @@ const partEl = (pt: Geo, key: number, props: Record<string, unknown>) =>
 
 /** The 5-unit ink outline: every part filled and stroked in ink, under the fills (so no lines inside the shape). */
 const Silhouette = ({ parts, s }: { parts: Geo[]; s: number }) => <g style={{ fill: 'var(--ci)', stroke: 'var(--ci)' }}>{parts.map((pt, i) => partEl(pt, i, { strokeWidth: 10 / s }))}</g>
-const Fill = ({ parts, color }: { parts: Geo[]; color: string }) => <g fill={color}>{parts.map((pt, i) => partEl(pt, i, {}))}</g>
+/** The white coat. Its thin edge of the same white covers the summer coat's soft edge under it, which otherwise shows
+ *  through as a grey hairline round every part. */
+const Fill = ({ parts, color }: { parts: Geo[]; color: string }) => (
+  <g fill={color} stroke={color} strokeWidth={3}>
+    {parts.map((pt, i) => partEl(pt, i, {}))}
+  </g>
+)
 const coatColor = (sh: Shape, pt: Part) => (pt.c === 'l' ? sh.light : pt.c === 'd' ? sh.dark : sh.brown)
 const inGroup = (g: Group) => (x: { g?: Group }) => (x.g ?? 'body') === g
 
@@ -151,10 +157,17 @@ function DetailEl({ d, k }: { d: Detail; k: string }) {
 
 /** A puppet: its tail, body and head on their own pivots (back to front), each drawn as an ink silhouette, the fluff
  *  (paintable coats only), the summer coat, the white coat under her strokes (`mid`), then the details. The bear and
- *  the owl pass no grid and no mask: they're white all year. */
+ *  the owl pass no grid and no mask: they're white all year. A `oneOutline` shape draws every silhouette first (each
+ *  on a twin of its pivot group), so no ink line crosses the coat where the head or the tail joins the body. */
 function AnimalEl({ id, sh, grid, mid, s = 1 }: { id: string; sh: Shape; grid?: CoatGrid; mid?: string; s?: number }) {
   return (
     <g data-k={`${id}-body`}>
+      {sh.oneOutline &&
+        GROUPS.map((g) => (
+          <g key={`ink-${g}`} data-k={`${id}-g-${g}`}>
+            <Silhouette parts={sh.parts.filter(inGroup(g))} s={s} />
+          </g>
+        ))}
       {GROUPS.map((g) => {
         const parts = sh.parts.filter(inGroup(g))
         const details = sh.details.filter(inGroup(g))
@@ -162,7 +175,7 @@ function AnimalEl({ id, sh, grid, mid, s = 1 }: { id: string; sh: Shape; grid?: 
         const edge = grid ? grid.edge.map((e, i) => [e, i] as const).filter(([, i]) => grid.edgeGroup[i] === g) : []
         return (
           <g key={g} data-k={`${id}-g-${g}`}>
-            <Silhouette parts={parts} s={s} />
+            {!sh.oneOutline && <Silhouette parts={parts} s={s} />}
             {grid && (
               <>
                 <g style={{ fill: 'var(--ci)' }}>
@@ -226,8 +239,9 @@ interface Anim {
 }
 /** A puppet's moving bits, found once in the SVG: the head and tail pivots, the eyes, the mouth. */
 interface Rig {
-  head: SVGGElement | null
-  tail: SVGGElement | null
+  /** The head's and the tail's pivot groups (two each on a `oneOutline` shape: the ink twin and the coat). */
+  head: SVGGElement[]
+  tail: SVGGElement[]
   eyes: { el: SVGGElement; pupil: SVGGElement; x: number; y: number; r: number }[]
   smile: SVGPathElement[]
   open: SVGPathElement[]
@@ -239,11 +253,11 @@ interface Rig {
   ph: number
 }
 function findRig(svg: SVGSVGElement, id: string, sh: Shape): Rig {
-  const q = <T extends Element>(k: string) => svg.querySelector(`[data-k="${k}"]`) as T | null
+  const qa = (k: string) => [...svg.querySelectorAll<SVGGElement>(`[data-k="${k}"]`)]
   const eyes = [...svg.querySelectorAll<SVGGElement>(`[data-k="${id}-eye"]`)].map((el) => ({ el, pupil: el.querySelector<SVGGElement>(`[data-k="${id}-pupil"]`)!, x: +el.dataset.x!, y: +el.dataset.y!, r: +el.dataset.r! }))
   return {
-    head: q<SVGGElement>(`${id}-g-head`),
-    tail: q<SVGGElement>(`${id}-g-tail`),
+    head: qa(`${id}-g-head`),
+    tail: qa(`${id}-g-tail`),
     eyes,
     smile: [...svg.querySelectorAll<SVGPathElement>(`[data-k="${id}-smile"]`)],
     open: [...svg.querySelectorAll<SVGPathElement>(`[data-k="${id}-open"]`)],
@@ -258,9 +272,9 @@ function findRig(svg: SVGSVGElement, id: string, sh: Shape): Rig {
  *  and whether the mouth is open. */
 function poseRig(r: Rig, head: number, headY: number, tail: number, eyes: number, look: [number, number], open: boolean) {
   const [hx, hy] = r.pivots.head ?? [0, 0]
-  r.head?.setAttribute('transform', `translate(0 ${headY.toFixed(1)}) rotate(${head.toFixed(2)} ${hx} ${hy})`)
+  for (const el of r.head) el.setAttribute('transform', `translate(0 ${headY.toFixed(1)}) rotate(${head.toFixed(2)} ${hx} ${hy})`)
   const [tx, ty] = r.pivots.tail ?? [0, 0]
-  r.tail?.setAttribute('transform', `rotate(${tail.toFixed(2)} ${tx} ${ty})`)
+  for (const el of r.tail) el.setAttribute('transform', `rotate(${tail.toFixed(2)} ${tx} ${ty})`)
   for (const e of r.eyes) {
     e.el.setAttribute('transform', `translate(0 ${(e.y * (1 - eyes)).toFixed(2)}) scale(1 ${Math.max(0.08, eyes).toFixed(3)})`)
     e.pupil.setAttribute('transform', `translate(${(look[0] * e.r * 0.22).toFixed(2)} ${(look[1] * e.r * 0.2).toFixed(2)})`)
@@ -1321,7 +1335,8 @@ export function SnowCoats({ onDone }: ActivityProps) {
 }
 
 type Season = 'late' | 'winter' | 'summer'
-/** The flat sky color of each painted backdrop (sampled from its top), which carries on above the picture. */
+/** The flat sky color at the top of each backdrop (SEASONS' first sky color in scripts/poles-coats-art.mjs), which
+ *  carries on above the picture. */
 const SKY: Record<Season, string> = { late: '#C6C0D7', winter: '#BAE1FD', summer: '#92D3FD' }
 const HILLS: Record<Season, string> = { late: art.coats.skyLate, winter: art.coats.skyWinter, summer: art.coats.skySummer }
 /** Each part's painted scene: the season she starts in (`from`), the winter one over it that comes and goes with the

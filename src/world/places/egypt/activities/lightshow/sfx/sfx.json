@@ -1,0 +1,27 @@
+[
+ {
+  "id": "show-night",
+  "label": "The desert night (bed)",
+  "prompt": "A calm warm desert night by a river: soft crickets chirping, a gentle breeze, small waves lapping quietly on a sandy bank. Peaceful and cozy. Seamless loop, no music, no voices.",
+  "seconds": 15,
+  "loop": true
+ },
+ {
+  "id": "show-light",
+  "label": "A light shines on a pyramid",
+  "prompt": "A big magical spotlight switching on: a soft airy whoosh rising into a warm shimmering glow of tiny sparkles. Gentle, bright, toy-like. No music, no voices.",
+  "seconds": 1.4
+ },
+ {
+  "id": "show-rope",
+  "label": "A pull on the flag's rope",
+  "prompt": "A rope pulled once through a small wooden pulley, then a cloth flag fluttering softly as it rises. Short, soft, close. No music, no voices.",
+  "seconds": 0.9
+ },
+ {
+  "id": "show-firework",
+  "label": "A firework",
+  "prompt": "One small friendly firework far away: a soft whistle up, a gentle muffled pop, then a light crackling sparkle fading out. Soft and pretty, not loud, not scary. No music, no voices.",
+  "seconds": 1.8
+ }
+]

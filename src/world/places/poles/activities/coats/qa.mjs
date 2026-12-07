@@ -38,4 +38,23 @@ export const motion = [
       await page.waitForTimeout(1500)
     },
   },
+  {
+    // The summer: her finger zigzags over the snowy ground; it melts to green where it goes and flowers pop up.
+    name: 'poles-coats-melt',
+    seconds: 7,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/poles/coats/summer`)
+      await page.waitForFunction(() => window.__polesCoatsQA?.().section, null, { timeout: 20000 })
+      await page.waitForTimeout(800)
+    },
+    act: async (page) => {
+      const { width, height } = page.viewportSize()
+      const y0 = height * 0.64
+      await page.mouse.move(10, y0)
+      await page.mouse.down()
+      for (let r = 0; r <= 10; r++) await page.mouse.move(r % 2 ? 10 : width - 10, y0 + ((height - 10 - y0) * r) / 10, { steps: 14 })
+      await page.mouse.up()
+      await page.waitForTimeout(1500)
+    },
+  },
 ]

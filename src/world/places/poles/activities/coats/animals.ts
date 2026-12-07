@@ -40,13 +40,15 @@ export interface Shape {
   pivots: Partial<Record<Group, [number, number]>>
   /** Bounding box of the parts. */
   box: { x: number; y: number; w: number; h: number }
+  /** One ink outline round the whole animal: no line where the head or the tail joins the body (the white bear). */
+  oneOutline?: boolean
 }
 
 export const PINK_EAR = '#FFB8CC'
 export const DARK = '#2B2236'
 const BEAK = '#3A2F45'
 
-function shape(parts: Part[], details: Detail[], colors: [brown: string, light: string, dark: string], pivots: Shape['pivots']): Shape {
+function shape(parts: Part[], details: Detail[], colors: [brown: string, light: string, dark: string], pivots: Shape['pivots'], oneOutline = false): Shape {
   let x0 = Infinity
   let y0 = Infinity
   let x1 = -Infinity
@@ -69,7 +71,7 @@ function shape(parts: Part[], details: Detail[], colors: [brown: string, light: 
     }
   }
   const [brown, light, dark] = colors
-  return { parts, details, brown, light, dark, pivots, box: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } }
+  return { parts, details, brown, light, dark, pivots, box: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, oneOutline }
 }
 
 const H = 'head' as const
@@ -77,11 +79,12 @@ const T = 'tail' as const
 
 export const SHAPES: Record<CoatId | 'bear' | 'owl', Shape> = {
   // The Arctic fox in its late-summer coat: grey-brown back, cream belly, cheeks and muzzle, short round ears (they
-  // keep the heat in), a big bushy tail it wraps round itself in the cold.
+  // keep the heat in), a big bushy tail it wraps round itself in the cold. The tail grows out of the rump: its root sits
+  // inside the body, on its pivot, so it stays joined however far it swishes.
   fox: shape(
     [
-      { e: [-150, -118, 72, 30, -24], g: T },
-      { e: [-204, -138, 32, 22, -30], g: T },
+      { e: [-140, -130, 72, 30, 24], g: T },
+      { e: [-176, -148, 44, 34, 24], g: T },
       { e: [-62, -28, 13, 28] },
       { e: [-34, -28, 13, 28] },
       { e: [40, -28, 13, 28] },
@@ -104,7 +107,7 @@ export const SHAPES: Record<CoatId | 'bear' | 'owl', Shape> = {
       { k: 'mouth', x: 170, y: -113, w: 9, g: H },
     ],
     ['#9E7A5A', '#E6D0B0', '#7A5A40'],
-    { head: [76, -122], tail: [-86, -104] },
+    { head: [76, -122], tail: [-80, -102] },
   ),
   // The Arctic hare sitting up: grey-brown in summer, long ears with black tips (they stay black in winter too).
   hare: shape(
@@ -159,32 +162,34 @@ export const SHAPES: Record<CoatId | 'bear' | 'owl', Shape> = {
     ['#977256', '#D9C2A3', '#6B4E38'],
     { head: [38, -96], tail: [-48, -76] },
   ),
-  // The collared lemming: a round little rodent, brown with a dark stripe down its back in summer, white in winter.
+  // The collared lemming: a chubby round little rodent with a big head, a small round ear, a pale cheek and belly,
+  // a darker back in summer, tiny paws and a stub of a tail. All white in winter.
   lemming: shape(
     [
-      { e: [-76, -28, 12, 6], g: T },
-      { e: [-34, -6, 16, 7] },
-      { e: [34, -6, 16, 7] },
-      { e: [0, -40, 70, 38] },
-      { e: [10, -18, 52, 14], c: 'l' },
-      { e: [-8, -62, 42, 5, 2], c: 'd' },
-      { e: [44, -76, 10, 9], g: H },
-      { e: [58, -50, 34, 30], g: H },
-      { e: [70, -40, 16, 11], c: 'l', g: H },
+      { e: [-76, -30, 13, 8], g: T },
+      { e: [-36, -6, 18, 8] },
+      { e: [40, -6, 16, 8] },
+      { e: [-6, -50, 74, 48] },
+      { e: [-10, -62, 62, 35], c: 'd' },
+      { e: [2, -24, 50, 17], c: 'l' },
+      { e: [38, -98, 13, 12], g: H },
+      { e: [56, -58, 42, 38], g: H },
+      { e: [72, -44, 22, 16], c: 'l', g: H },
     ],
     [
-      { k: 'ell', e: [44, -76, 5, 4.5], color: PINK_EAR, g: H },
-      { k: 'blush', x: 64, y: -42, r: 7, g: H },
-      { k: 'eye', x: 72, y: -58, r: 8, g: H },
-      { k: 'nose', x: 91, y: -50, r: 5, color: '#E77A9A', g: H },
-      { k: 'mouth', x: 85, y: -40, w: 5, g: H },
-      { k: 'line', d: 'M90 -46 L112 -52 M90 -43 L112 -39', w: 2.5, g: H },
+      { k: 'ell', e: [37, -100, 7, 6], color: PINK_EAR, g: H },
+      { k: 'blush', x: 60, y: -42, r: 8, g: H },
+      { k: 'eye', x: 72, y: -64, r: 10, g: H },
+      { k: 'nose', x: 96, y: -54, r: 5, color: '#E77A9A', g: H },
+      { k: 'mouth', x: 89, y: -43, w: 5, g: H },
+      { k: 'line', d: 'M94 -49 L120 -57 M94 -46 L122 -46 M93 -43 L118 -36', w: 2.2, g: H },
     ],
-    ['#8D6E54', '#D7BFA2', '#5F4635'],
-    { head: [40, -46], tail: [-66, -30] },
+    ['#8D6E54', '#D7BFA2', '#705541'],
+    { head: [40, -50], tail: [-68, -32] },
   ),
   // The polar bear (Mama Bear's look, characters/looks.ts): white all year, never painted. He walks right, his head
-  // on its own pivot so he can sniff down and look round.
+  // on its own pivot so he can sniff down and look round. One outline round all of him (no ink ring where the head
+  // meets the neck); a soft shadow under his chin sets the head off instead.
   bear: shape(
     [
       { e: [-158, -172, 16, 14], g: T },
@@ -201,6 +206,7 @@ export const SHAPES: Record<CoatId | 'bear' | 'owl', Shape> = {
       { e: [228, -152, 36, 24], c: 'l', g: H },
     ],
     [
+      { k: 'ell', e: [146, -162, 46, 42], color: '#EAE6F4' },
       { k: 'ell', e: [151, -209, 7, 6], color: PINK_EAR, g: H },
       { k: 'ell', e: [185, -213, 7, 6], color: PINK_EAR, g: H },
       { k: 'blush', x: 200, y: -152, r: 12, g: H },
@@ -210,6 +216,7 @@ export const SHAPES: Record<CoatId | 'bear' | 'owl', Shape> = {
     ],
     ['#FCFDFF', '#FFF1DE', '#ECE8F6'],
     { head: [130, -160], tail: [-150, -162] },
+    true,
   ),
   // The snowy owl, front on, on its rock: white all year, a few dark flecks, big yellow eyes.
   owl: shape(

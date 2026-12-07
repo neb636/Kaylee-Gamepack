@@ -26,6 +26,23 @@ async function dragStone(page, name) {
   await page.mouse.up()
 }
 
+/** The light show: drag the first light that is still waiting onto a pyramid (small, white, gold) or the boat's sail. */
+async function dragLight(page, spot) {
+  const lights = page.getByRole('button', { name: 'light', exact: true })
+  let light = null
+  for (let i = 0; i < (await lights.count()) && !light; i++) {
+    const b = await lights.nth(i).boundingBox()
+    if (b && b.height > 20) light = b
+  }
+  const to = await page.locator(`[data-dropzone="${spot}"]`).boundingBox()
+  if (!light || !to) throw new Error(`no light left, or no ${spot} to shine on`)
+  await page.mouse.move(light.x + light.width / 2, light.y + light.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(to.x, to.y, { steps: 16 })
+  await page.waitForTimeout(150)
+  await page.mouse.up()
+}
+
 /** Screenshots (scripts/qa-screens.mjs): how to get to each screen from a fresh start. */
 export const screens = [
   // Egypt: open the exact section instead of replaying earlier rounds.
@@ -80,6 +97,9 @@ export const screens = [
   },
   { name: 'egypt-hub-stamps', hash: '#/world/egypt', stampAll: 'egypt' },
   { name: 'light-show', hash: '#/world/egypt/party/wake-1?stamps=all', stampAll: 'egypt' },
+  // Three lights on: two pyramids and the felucca's sail in her colors, three friends awake.
+  { name: 'light-show-lit', hash: '#/world/egypt/party/wake-4?stamps=all&lights=gold:0,white:1,boat:3', stampAll: 'egypt', wait: 1500 },
+  { name: 'light-show-flag', hash: '#/world/egypt/party/flag?stamps=all', stampAll: 'egypt', wait: 1500 },
 ]
 
 /** Auto-played runs (scripts/qa-pacing.mjs): talk before the first touch, talk per touch, the play strip. */
@@ -96,6 +116,38 @@ export const pacing = [
 
 /** Filmed moments (scripts/qa-motion.mjs): the core verbs, driven the way a child would. */
 export const motion = [
+  {
+    // The finale's core verb: she drags four lights, one onto each pyramid and one onto the felucca's sail. Each turns
+    // its color, glows on the Nile, and wakes a friend.
+    name: 'light-show-lights',
+    seconds: 12,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/party/wake-1?stamps=all`)
+      await page.waitForTimeout(2000)
+    },
+    act: async (page) => {
+      for (const spot of ['gold', 'white', 'boat', 'small']) {
+        await dragLight(page, spot)
+        await page.waitForTimeout(1900)
+      }
+    },
+  },
+  {
+    // The payoff: three pulls on the rope raise Egypt's flag, then fireworks over the lit pyramids and everyone dances.
+    name: 'light-show-flag',
+    seconds: 9,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/party/flag?stamps=all`)
+      await page.waitForTimeout(1800)
+    },
+    act: async (page) => {
+      for (let i = 0; i < 3; i++) {
+        await page.getByRole('button', { name: 'Pull the rope' }).click({ force: true })
+        await page.waitForTimeout(700)
+      }
+      await page.waitForTimeout(5000)
+    },
+  },
   {
     // Miu's story at Giza, held on screen: clouds drift, the felucca rocks, the golden capstone twinkles. (An automated
     // browser speaks each line in 30 ms, so the story would be gone at once; this one doesn't say it is automated, and
