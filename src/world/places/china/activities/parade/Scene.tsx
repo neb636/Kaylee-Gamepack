@@ -56,7 +56,7 @@ function layout({ W, ground, short }: SquareGeo) {
   const s = bh / 215
   const perSide = W / 2 > 420 ? 3 : 2
   const tip = { x: 186 * s, y: ground - 150 * s }
-  const far = { x: Math.max(W / 2 + 30, 720 * s), y: ground - bh * (short ? 1.3 : 1.55) }
+  const far = { x: Math.max(W / 2 + 30, tip.x + 120), y: ground - bh * (short ? 1.3 : 1.55) }
   // A string of lanterns on each side: from the hall's roof up and out, sagging a little.
   const sag = bh * 0.2
   const at = (side: number, t: number) => {
