@@ -157,6 +157,11 @@ export function buildWallParts(line: WallLine, sectors: Sectors, gaps: Gap[]) {
     s += inTower && inTower.turn ? 0.5 : 1
   }
   stations.push(sB)
+  // (Cut exactly where each flight of steps starts and ends, so the walkway meets its first and last riser: on the
+  // meter grid alone a piece half on the steps was left out, and a gap down to the ridge showed across the wall.)
+  for (const [a, b] of line.stairs) stations.push(a, b)
+  stations.sort((x, y) => x - y)
+  for (let k = stations.length - 1; k > 0; k--) if (stations[k] - stations[k - 1] < 1e-4) stations.splice(k, 1)
   for (let k = 0; k + 1 < stations.length; k++) {
     const a = stations[k]
     const b = stations[k + 1]

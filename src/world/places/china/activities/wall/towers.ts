@@ -31,6 +31,8 @@ const WIN_EDGE = '#FFB347'
  *  where their sector is drawn (the full towers to 380 m, the simple ones out into the haze). Any less and they shimmer
  *  and break up as the camera moves. The windows' glow also has a depth bias (brick.ts). */
 const PROUD = { arch: 0.08, frame: 0.06, window: 0.07, lodDoor: 0.4 }
+/** How far under the floor the gateways' holes go (m). */
+const UNDER_FLOOR = 0.6
 
 export interface TowerSpec {
   /** Which tower (its glow lights with it; -1 for the scenery towers past the course's ends). */
@@ -107,14 +109,18 @@ export function buildTower(line: WallLine, sectors: Sectors, glow: GlowBuild, ha
   const hole = (ss: number[]) => prof.slice(1, -1).map(([lat, up], j) => [across(line.pt(ss[j + 1], lat, up)), up] as [number, number])
   const holeIn = hole(sIn)
   const holeOut = hole(sOut)
+  // (The hole cut in the face goes on down under the floor: if its foot were level with the floor, the far face, seen
+  // from behind through the hall, would draw its ink line along that edge and it showed as a dark crack across the
+  // floor at the far gateway. Under the floor its edge is hidden.)
+  const cut = (h: [number, number][]) => h.map(([a, b]) => [a, b <= 1e-3 ? -UNDER_FLOOR : b] as [number, number])
 
   // ---- The shell: the first storey on its stone base, the two faces with their gateways ----
   const uvF = (p: V3): [number, number] => [across(p), p[1]]
   const uvS = (p: V3): [number, number] => [along(p), p[1]]
   const rect: [number, number][] = [[-W, BOT], [W, BOT], [W, H1], [-W, H1]]
   if (t.hall) {
-    out.shape(rect, [holeIn], (a, b) => L(a, b, -D), TOWER, K.brick, uvF, split, nf)
-    out.shape(rect, [holeOut], (a, b) => L(a, b, D), TOWER, K.brick, uvF, split, f)
+    out.shape(rect, [cut(holeIn)], (a, b) => L(a, b, -D), TOWER, K.brick, uvF, split, nf)
+    out.shape(rect, [cut(holeOut)], (a, b) => L(a, b, D), TOWER, K.brick, uvF, split, f)
   } else {
     out.quad(L(-W, BOT, -D), L(W, BOT, -D), L(W, H1, -D), L(-W, H1, -D), TOWER, K.brick, uvF, split, nf)
     out.quad(L(-W, BOT, D), L(W, BOT, D), L(W, H1, D), L(-W, H1, D), TOWER, K.brick, uvF, split, f)
