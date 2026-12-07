@@ -19,8 +19,8 @@ import { Anemone, Bubble, Cave, REEF_CSS, ReefFloor, ReefLife, ReefPicture, Reef
 const ORDER = ['turtle', 'clownfish', 'starfish', 'octopus'] as const
 
 const PUPPET: Record<CritterId, (ref: Ref<PuppetHandle>) => ReactNode> = {
-  // Shelly is wider than she is tall: she is a little taller than her button and her flippers reach out past its sides.
-  turtle: (ref) => <Shelly ref={ref} pose="swim" height="112%" style={{ position: 'absolute', top: '-6%', left: '50%', translate: '-50% 0', pointerEvents: 'none' }} />,
+  // Shelly is a little bigger than her button: her bow and her flipper tips reach out past it.
+  turtle: (ref) => <Shelly ref={ref} pose="swim" height="124%" style={{ position: 'absolute', top: '-12%', left: '-12%', pointerEvents: 'none' }} />,
   clownfish: (ref) => <Clownfish ref={ref} />,
   starfish: (ref) => <Starfish ref={ref} />,
   octopus: () => null, // drawn in her cave, below
