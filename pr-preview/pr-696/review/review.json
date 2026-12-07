@@ -1,0 +1,18 @@
+{
+  "title": "Starry Night: drawn by hand",
+  "checkIn": "fix",
+  "kaylee": "Kooky the kookaburra is a real puppet now: his beak opens when he talks, he laughs when she pokes him, and he sits on a gum branch under a hand-drawn outback night.",
+  "questions": [
+    "Kooky: keep this look, or closer to the old picture?",
+    "Redraw Shelly the turtle and Pat the platypus next? (You liked Shelly's picture before.)"
+  ],
+  "reels": [{ "name": "stars-after" }, { "name": "stars-before" }],
+  "pictures": [
+    { "title": "Kooky", "before": "pics/kooky-old.jpg", "after": "pics/kooky-new.jpg", "caption": "A puppet with a beak, wings, crest and tail that move; his sticker, map pin and party guest are stills of it" },
+    { "title": "The night sky", "before": "pics/night-old.jpg", "after": "pics/night-new.jpg", "caption": "Milky Way, a moon she can poke, Uluru in moonlight, stars with the puppets' ink line" }
+  ],
+  "links": [
+    { "label": "Play Starry Night", "hash": "#/world/australia/stars" },
+    { "label": "Kooky in the puppet lab", "hash": "#/world/puppets/kooky" }
+  ]
+}

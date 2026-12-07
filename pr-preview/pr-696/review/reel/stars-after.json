@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "stars-after",
+  "title": "Stars after",
+  "video": "stars-after.mp4",
+  "gif": "stars-after.gif",
+  "seconds": 22,
+  "browser": "chromium",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "stars-sky",
+      "where": "stars-sky",
+      "seconds": 11,
+      "fps": 14.9,
+      "status": "ok"
+    },
+    {
+      "name": "stars-flag",
+      "where": "stars-flag",
+      "seconds": 8,
+      "fps": 21.5,
+      "status": "ok"
+    }
+  ]
+}
