@@ -1,8 +1,8 @@
 {
   "title": "Great Barrier Reef: Shelly is drawn by hand",
   "checkIn": "fix",
-  "kaylee": "Shelly the sea turtle is alive now: she paddles, blinks, watches her finger, giggles with her eyes shut and does a happy roll when she's found.",
-  "questions": ["Is the new Shelly as cute as her picture? (yes / closer to the picture / more changes)", "Her resting face: open sparkly eyes with a giggle every few seconds, or laughing eyes all the time?"],
+  "kaylee": "Shelly the sea turtle is a live baby turtle now: big sparkly eyes, a pink spotty bow, a purple shell with gold stars. She paddles, blinks, watches her finger and does a happy roll when she's found.",
+  "questions": ["Does Shelly look right now? (yes / nearly / still off)", "Her bow: keep the pink spotty bow, or the pink flower from your second picture?", "Her eyes: violet like now, or brown like your first picture?"],
   "reels": [],
   "links": [
     { "label": "Find Shelly on the reef", "hash": "#/world/australia/reef/turtle" },
@@ -10,8 +10,8 @@
     { "label": "Shelly in the puppet lab", "hash": "#/world/puppets/shelly" }
   ],
   "pictures": [
-    { "title": "On the reef", "before": "pics/reef-before.jpg", "after": "pics/reef-after.jpg", "caption": "Same design as her picture, now a live puppet in the reef's ink line" },
-    { "title": "Her picture, then the puppet: resting, giggling, rolling, at the party, hopping", "after": "pics/shelly-sheet.jpg" },
+    { "title": "On the reef", "before": "pics/reef-before.jpg", "after": "pics/reef-after.jpg", "caption": "Redrawn from your two reference pictures, in the reef's ink line" },
+    { "title": "Resting, happy, rolling, at the party, hopping", "after": "pics/shelly-sheet.jpg" },
     { "title": "At Pip's party", "before": "pics/party-before.jpg", "after": "pics/party-after.jpg", "caption": "She talks with her own mouth now" },
     { "title": "The shelf icon and her sticker", "after": "pics/icon-sticker.jpg", "caption": "The sticker is a still of the puppet" }
   ]
