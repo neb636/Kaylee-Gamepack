@@ -1,6 +1,6 @@
 // Pola the polar bear cub: a layered SVG puppet drawn to match his 3D toy (characters/looks.ts, #/world/characters/pola).
-// A round white cub with a fluffy tuft, little ears set out to the sides, a cream muzzle with a big black nose and a
-// happy open mouth. He breathes, blinks, watches her finger and talks in his own voice, and can hop, wave, cheer,
+// A round white cub with a fluffy tuft, little ears set out to the sides, a cream muzzle with a big black nose, a
+// happy open mouth and pink pads on his paws. He breathes, blinks, watches her finger and talks in his own voice, and can hop, wave, cheer,
 // wiggle and shake the sea water off (Ice Floe Hop's belly-flop).
 import { forwardRef, useId, useRef, type CSSProperties } from 'react'
 import { bell, clamp, lerp, setA, setT, show, smooth, span, spring, usePuppet, wobble, type PuppetHandle } from '../../../../sdk'
@@ -24,7 +24,9 @@ const line = (width?: number) => lineIn(width, INK)
 const HEAD = blob(250, 178, 138, 120, 22, 0.07, (a) => win(a, 0.05, 1.1) + win(a, Math.PI - 1.1, Math.PI - 0.05))
 const TUFT = 'M214 72 C206 44 228 36 240 54 C242 30 266 30 268 52 C282 36 304 48 290 74 Z'
 const BODY = blob(250, 372, 122, 104, 26, 0.035)
-const ARM = 'M-30 -18 C-30 -40 30 -40 30 -18 C30 22 30 46 26 62 C20 86 -20 86 -26 62 C-30 46 -30 22 -30 -18Z'
+// A chubby arm: narrow at the shoulder, a round mitten of a paw at the end.
+const ARM = 'M-27 -18 C-27 -40 27 -40 27 -18 C28 8 36 30 34 54 C32 88 -32 88 -34 54 C-36 30 -28 8 -27 -18Z'
+const PAD = C.bearEar
 
 type Part = 'root' | 'body' | 'head' | 'earL' | 'earR' | 'armL' | 'armR' | 'blushL' | 'blushR' | 'mouth' | 'mouthClip' | 'tongue' | 'drips' | EyePart
 
@@ -133,9 +135,11 @@ export const Pola = forwardRef<PuppetHandle, PolaProps>(function Pola({ height, 
       <path d={ARM} fill={FUR} />
       {!pass && (
         <>
-          <ellipse cy="64" rx="24" ry="20" fill={MUZZLE} />
-          <path d="M-8 74 L-8 82 M8 74 L8 82" {...line(3)} />
-          <ellipse cy="-14" rx="26" ry="18" fill={FUR} />
+          <ellipse cy="64" rx="15" ry="11" fill={PAD} />
+          {[-17, 0, 17].map((x) => (
+            <circle key={x} cx={x} cy={x ? 45 : 41} r="6.5" fill={PAD} />
+          ))}
+          <ellipse cy="-14" rx="24" ry="18" fill={FUR} />
         </>
       )}
     </g>
@@ -147,9 +151,9 @@ export const Pola = forwardRef<PuppetHandle, PolaProps>(function Pola({ height, 
         <ellipse rx="50" ry="30" fill={FUR} />
         {!pass && (
           <>
-            <ellipse cy="6" rx="26" ry="15" fill={MUZZLE} />
+            <ellipse cy="6" rx="24" ry="14" fill={PAD} />
             {[-18, 0, 18].map((x) => (
-              <circle key={x} cx={x} cy="-12" r="6" fill={MUZZLE} />
+              <circle key={x} cx={x} cy={x ? -12 : -15} r="6.5" fill={PAD} />
             ))}
           </>
         )}
@@ -164,7 +168,6 @@ export const Pola = forwardRef<PuppetHandle, PolaProps>(function Pola({ height, 
       {!pass && (
         <>
           <ellipse cx="250" cy="398" rx="78" ry="66" fill={SHADE} opacity="0.55" />
-          <path d="M214 330 Q222 338 230 330 M270 330 Q278 338 286 330" {...line(2.6)} />
         </>
       )}
       {feet(pass)}
