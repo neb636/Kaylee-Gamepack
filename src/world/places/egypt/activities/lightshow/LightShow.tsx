@@ -1,33 +1,24 @@
 // The finale: the Sound and Light show at the pyramids of Giza (a real show, every night). The friends she helped wait in
-// the dark. She drags colored lights onto the pyramids and the Sphinx: each light paints a monument and wakes one friend,
-// who dances and says hello. Then she pulls the rope to raise Egypt's flag, and there are fireworks.
+// the dark, on the same sand where Miu's story began by day (GizaScene, at night). She drags colored lights onto the
+// pyramids and the felucca's sail: each light colors one and wakes one friend, who dances and says hello. Then she pulls the rope to raise Egypt's flag, and there are fireworks.
 import { AnimatePresence, motion } from 'motion/react'
 import { createRef, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { bigCelebration, burst, say, sounds, SparklePuppet, useAlive, wait, type PuppetHandle, useTimers } from '../../../../sdk'
-import { Flag } from '../../../kit/Flag'
-import { sfx } from '../../../kit/sfx'
-import { Stage } from '../../../kit/Stage'
-import { StoryBeat } from '../../../kit/StoryBeat'
-import { useLandscape } from '../../../../sdk'
-import { useSections } from '../../../kit/sections'
-import SECTIONS from './LightShow.sections'
-import { art } from '../art'
-import { L } from '../lines'
-import type { Guest } from '../Place'
-import { Miu } from '../puppets/Miu'
+import { bigCelebration, burst, say, sounds, SparklePuppet, useAlive, wait, type PuppetHandle, useTimers } from '../../../../../sdk'
+import { Flag } from '../../../../kit/Flag'
+import { Stage } from '../../../../kit/Stage'
+import { StoryBeat } from '../../../../kit/StoryBeat'
+import { useLandscape } from '../../../../../sdk'
+import { useSections } from '../../../../kit/sections'
+import SECTIONS from './sections'
+import { GizaScene, SHOW_SPOTS, showSpots, type ShowLights, type ShowSpot } from '../../GizaScene'
+import { L } from '../../lines'
+import type { Guest } from '../../Place'
+import { Miu } from '../../puppets/Miu'
+import { showSfx } from './sfx'
 
-// Monuments in bg-giza-night (1536 x 1024), drawn in an SVG that covers the screen exactly like the picture does.
-type Monument = { id: string; shape: 'poly' | 'sphinx'; points?: string; center: [number, number] }
-const MONUMENTS: Monument[] = [
-  { id: 'left', shape: 'poly', points: '528,395 683,627 368,627', center: [528, 540] },
-  { id: 'big', shape: 'poly', points: '875,215 1215,627 510,627', center: [875, 470] },
-  { id: 'right', shape: 'poly', points: '1253,368 1500,627 1133,627', center: [1300, 540] },
-  { id: 'sphinx', shape: 'sphinx', center: [260, 520] },
-]
 const COLORS = ['#FF4F9A', '#FFC83D', '#8FE3C8', '#A8DCFF', '#B9A6F5', '#FF8FB8']
 const ROPE_PULLS = 3
-const BG_W = 1536
-const BG_H = 1024
+const isSpot = (id: string): id is ShowSpot => (SHOW_SPOTS as readonly string[]).includes(id)
 
 export function LightShow({ guests, onDone, setProgress }: { guests: Guest[]; onDone: () => void; setProgress: (done: number, total: number) => void }) {
   const timers = useTimers()
@@ -37,11 +28,11 @@ export function LightShow({ guests, onDone, setProgress }: { guests: Guest[]; on
     const entries = param('lights').split(',')
     return Array.from({ length: seed }, (_, i) => {
       const [id, index] = (entries[i] ?? '').split(':')
-      return { id: MONUMENTS.some((m) => m.id === id) ? id : MONUMENTS[i % 4].id, color: COLORS[Number(index)] ?? COLORS[i % COLORS.length] }
+      return { id: isSpot(id) ? id : SHOW_SPOTS[i % SHOW_SPOTS.length], color: COLORS[Number(index)] ?? COLORS[i % COLORS.length] }
     })
   })
   const [story, setStory] = useState(!start || start === 'story')
-  const [lit, setLit] = useState<Record<string, string>>(() => Object.fromEntries(lighting.map((l) => [l.id, l.color]))) // monument → color
+  const [lit, setLit] = useState<ShowLights>(() => Object.fromEntries(lighting.map((l) => [l.id, l.color]))) // what is lit → its color
   const [beams, setBeams] = useState<{ id: number; to: [number, number]; color: string }[]>([])
   const [awake, setAwake] = useState(seed) // how many guests are lit
   const [flag, setFlag] = useState(start === 'fireworks' ? ROPE_PULLS : 0)
@@ -74,27 +65,21 @@ export function LightShow({ guests, onDone, setProgress }: { guests: Guest[]; on
     return () => clearInterval(id)
   }, [fireworks, refs, miu, sparkle])
 
-  /** Where on the picture a point on the screen is (the picture covers the screen, centered). */
-  const toPicture = (x: number, y: number): [number, number] => {
-    const s = Math.max(window.innerWidth / BG_W, window.innerHeight / BG_H)
-    return [(x - (window.innerWidth - BG_W * s) / 2) / s, (y - (window.innerHeight - BG_H * s) / 2) / s]
-  }
+  // The night's crickets and the Nile lapping, until she leaves.
+  useEffect(() => (story ? undefined : showSfx.night()), [story])
 
-  const shine = async (color: string, at: { x: number; y: number }) => {
+  /** A light dropped at a spot on the screen colors whatever is nearest; a light that was only tapped flies to the
+   *  next thing that is still dark. */
+  const shine = async (color: string, at: { x: number; y: number } | null) => {
     if (busy || lightsLeft <= 0) return
     setBusy(true)
-    const [px, py] = toPicture(at.x, at.y)
-    // The nearest monument (of the ones on screen) takes the color.
-    const visible = MONUMENTS.filter((m) => {
-      const s = Math.max(window.innerWidth / BG_W, window.innerHeight / BG_H)
-      const sx = m.center[0] * s + (window.innerWidth - BG_W * s) / 2
-      return sx > 0 && sx < window.innerWidth
-    })
-    const m = [...visible].sort((a, b) => Math.hypot(a.center[0] - px, a.center[1] - py) - Math.hypot(b.center[0] - px, b.center[1] - py))[0] ?? MONUMENTS[1]
+    const spots = showSpots(window.innerWidth, window.innerHeight)
+    const spot = at ? [...SHOW_SPOTS].sort((a, b) => Math.hypot(spots[a].x - at.x, spots[a].y - at.y) - Math.hypot(spots[b].x - at.x, spots[b].y - at.y))[0] : (SHOW_SPOTS.find((s) => !lit[s]) ?? SHOW_SPOTS[awake % SHOW_SPOTS.length])
+    const m = { id: spot, center: [spots[spot].x, spots[spot].y] as [number, number] }
     const id = Date.now()
     setBeams((b) => [...b, { id, to: m.center, color }])
     timers.later(() => setBeams((b) => b.filter((x) => x.id !== id)), 1600)
-    sfx.fwip()
+    showSfx.light()
     sounds.sparkle()
     setLit((l) => ({ ...l, [m.id]: color }))
     setLighting((l) => [...l, { id: m.id, color }])
@@ -115,7 +100,7 @@ export function LightShow({ guests, onDone, setProgress }: { guests: Guest[]; on
     if (!roping || busy) return
     const n = flag + 1
     setFlag(n)
-    sfx.fwip()
+    showSfx.rope()
     sounds.note(n * 3)
     if (n < ROPE_PULLS) return
     setBusy(true)
@@ -130,7 +115,7 @@ export function LightShow({ guests, onDone, setProgress }: { guests: Guest[]; on
 
   const finishFireworks = async () => {
     sounds.fanfare()
-    for (let k = 0; k < 6; k++) timers.later(() => (burst(0.15 + Math.random() * 0.7, 0.15 + Math.random() * 0.25), sfx.pop()), k * 380)
+    for (let k = 0; k < 6; k++) timers.later(() => (burst(0.15 + Math.random() * 0.7, 0.15 + Math.random() * 0.25), showSfx.firework()), k * 380)
     await wait(1600)
     if (!alive()) return
     bigCelebration(1500)
@@ -143,7 +128,7 @@ export function LightShow({ guests, onDone, setProgress }: { guests: Guest[]; on
     if (start === 'fireworks') void finishFireworks()
   }, [])
 
-  if (story) return <StoryBeat lines={[L.show.story]} friend={<Miu height="100%" />} bg={art.bgGizaNight} onDone={() => setStory(false)} />
+  if (story) return <StoryBeat lines={[L.show.story]} friend={<Miu height="100%" />} scene={<GizaScene night />} onDone={() => setStory(false)} />
 
   // Everyone stands on the sand in one row, as big as fits.
   const cast = [{ box: [0.87, 1] as [number, number] }, { box: [0.75, 1] as [number, number] }, ...guests]
@@ -152,39 +137,24 @@ export function LightShow({ guests, onDone, setProgress }: { guests: Guest[]; on
   const h = landscape ? `min(26vh, ${84 / widths}vw)` : `min(19vh, ${(94 * 2) / (widths + 1.4)}vw)`
 
   return (
-    <Stage bg={art.bgGizaNight} prompt={fireworks ? undefined : roping ? L.show.rope : L.show.beam} style={{ backgroundImage: 'none', backgroundColor: '#3B2E6E' }}>
+    <Stage prompt={fireworks ? undefined : roping ? L.show.rope : L.show.beam} style={{ backgroundColor: '#2B2768' }}>
       <div style={{ position: 'fixed', inset: 0 }}>
         <div style={{ position: 'absolute', inset: 0 }}>
-          <svg viewBox={`0 0 ${BG_W} ${BG_H}`} preserveAspectRatio="xMidYMid slice" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
-            <image href={art.bgGizaNight} width={BG_W} height={BG_H} />
-            {MONUMENTS.map((m) => {
-              const color = lit[m.id]
-              const shape = (props: object) =>
-                m.shape === 'poly' ? (
-                  <polygon points={m.points} {...props} />
-                ) : (
-                  <g {...props}>
-                    <ellipse cx="278" cy="455" rx="120" ry="130" />
-                    <path d="M0 560 C120 540 300 560 468 600 L470 690 L0 690 Z" />
-                  </g>
-                )
-              return (
-                <g key={m.id} style={{ opacity: color ? 1 : 0, transition: 'opacity 0.6s' }}>
-                  {shape({ fill: color ?? '#fff', style: { mixBlendMode: 'color' } })}
-                  {shape({ fill: color ?? '#fff', opacity: 0.35, style: { mixBlendMode: 'screen' } })}
-                </g>
-              )
-            })}
+          <GizaScene night lit={lit} />
+          {/* The beam of each new light, from the sand up to what it colors (in screen pixels). */}
+          <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
             <AnimatePresence>
               {beams.map((b) => {
-                const from: [number, number] = [b.to[0] * 0.3 + BG_W * 0.35, BG_H]
+                const bottom = window.innerHeight
+                const from = b.to[0] * 0.3 + window.innerWidth * 0.35
+                const wide = Math.min(window.innerWidth, window.innerHeight) * 0.11
                 return (
                   <motion.polygon
                     key={b.id}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: [0, 0.55, 0] }}
                     transition={{ duration: 1.5 }}
-                    points={`${from[0] - 20},${from[1]} ${from[0] + 20},${from[1]} ${b.to[0] + 140},${b.to[1] - 120} ${b.to[0] - 140},${b.to[1] - 120}`}
+                    points={`${from - 16},${bottom} ${from + 16},${bottom} ${b.to[0] + wide},${b.to[1] - wide * 0.7} ${b.to[0] - wide},${b.to[1] - wide * 0.7}`}
                     fill={b.color}
                     style={{ mixBlendMode: 'screen' }}
                   />
@@ -192,6 +162,11 @@ export function LightShow({ guests, onDone, setProgress }: { guests: Guest[]; on
               })}
             </AnimatePresence>
           </svg>
+          {/* Where the middle of each thing a light can color is (for the robot finger that films the show). */}
+          {SHOW_SPOTS.map((id) => {
+            const at = showSpots(window.innerWidth, window.innerHeight)[id]
+            return <div key={id} data-dropzone={id} style={{ position: 'absolute', left: at.x, top: at.y, width: 1, height: 1, pointerEvents: 'none' }} />
+          })}
           {fireworks && <Fireworks />}
         </div>
 
@@ -201,21 +176,19 @@ export function LightShow({ guests, onDone, setProgress }: { guests: Guest[]; on
             {/* Used lights shrink away but stay mounted (unmounting a light mid-drag leaves the drag stuck). */}
             {COLORS.map((c, i) => (
               <motion.div key={c} initial={{ scale: 0 }} animate={{ scale: used.includes(c) ? 0 : 1 }} transition={{ delay: used.includes(c) ? 0.2 : i * 0.05 }} style={{ pointerEvents: used.includes(c) ? 'none' : 'auto', height: used.includes(c) ? 0 : undefined }}>
-                <DragLight color={c} glow={awake === 0 && i === 0} onDrop={(x, y) => !used.includes(c) && void shine(c, { x, y })} />
+                <DragLight color={c} glow={awake === 0 && i === 0} onDrop={(at) => !used.includes(c) && void shine(c, at)} />
               </motion.div>
             ))}
           </div>
         )}
 
-        {/* Until the first light is used: a hand shows the way from the lights to the big pyramid. */}
+        {/* Until the first light is used: a ghost of the first light glides from the stack to the pyramids. */}
         {awake === 0 && !busy && (
           <motion.div
-            animate={{ x: [0, -window.innerWidth * 0.35], y: [0, window.innerHeight * 0.08], opacity: [0, 1, 1, 0] }}
+            animate={{ x: [0, -window.innerWidth * 0.3], y: [0, window.innerHeight * 0.1], opacity: [0, 0.7, 0.7, 0] }}
             transition={{ repeat: Infinity, duration: 1.8, repeatDelay: 0.6 }}
-            style={{ position: 'absolute', right: 'calc(var(--target) * 0.6)', top: 'calc(max(var(--top-clear), 12vh) + 30px)', fontSize: 'min(64px, 9vmin)', zIndex: 6, pointerEvents: 'none' }}
-          >
-            👆
-          </motion.div>
+            style={{ ['--light' as string]: 'min(var(--target), calc((100vh - var(--top-clear) - 40px) / 7.5))', position: 'absolute', right: 'max(12px, env(safe-area-inset-right))', top: 'max(var(--top-clear), 12vh)', width: 'var(--light)', height: 'var(--light)', borderRadius: '50%', background: `radial-gradient(circle at 35% 35%, #fff 0 18%, ${COLORS[0]} 45%, ${COLORS[0]}AA 70%)`, border: '4px solid #fff', zIndex: 4, pointerEvents: 'none', willChange: 'transform, opacity' }}
+          />
         )}
 
         {/* The flag and its rope. */}
@@ -236,9 +209,9 @@ export function LightShow({ guests, onDone, setProgress }: { guests: Guest[]; on
   )
 }
 
-/** A glowing ball of light to drag onto the monuments (or tap: it flies to the big pyramid). Plain pointer events, so
+/** A glowing ball of light to drag onto the pyramids (or tap: it flies to the next one that is dark). Plain pointer events, so
  *  it follows her finger exactly and a new light can be grabbed the moment the last one lands. */
-function DragLight({ color, glow, onDrop }: { color: string; glow: boolean; onDrop: (x: number, y: number) => void }) {
+function DragLight({ color, glow, onDrop }: { color: string; glow: boolean; onDrop: (at: { x: number; y: number } | null) => void }) {
   const [off, setOff] = useState<{ x: number; y: number } | null>(null)
   const start = useRef<{ x: number; y: number; moved: boolean } | null>(null)
   return (
@@ -261,8 +234,7 @@ function DragLight({ color, glow, onDrop }: { color: string; glow: boolean; onDr
         start.current = null
         setOff(null)
         if (!s) return
-        if (s.moved) onDrop(e.clientX, e.clientY)
-        else onDrop(window.innerWidth * 0.5, window.innerHeight * 0.4)
+        onDrop(s.moved ? { x: e.clientX, y: e.clientY } : null)
       }}
       onPointerCancel={() => {
         start.current = null
@@ -308,12 +280,27 @@ function FlagPole({ raised, onPull, glow, bottom }: { raised: number; onPull: ()
           dragSnapToOrigin
           onDragEnd={(_, info) => info.offset.y > 40 && onPull()}
           onTap={onPull}
-          style={{ position: 'absolute', left: -44, bottom: '-8%', width: 'var(--target)', height: 'var(--target)', borderRadius: '50%', background: '#fff', border: '5px solid var(--gold)', display: 'grid', placeItems: 'center', fontSize: 'calc(var(--target) * 0.45)', touchAction: 'none', boxShadow: 'var(--shadow)' }}
+          style={{ position: 'absolute', left: -44, bottom: '-8%', width: 'var(--target)', height: 'var(--target)', borderRadius: '50%', background: '#fff', border: '5px solid var(--gold)', display: 'grid', placeItems: 'center', touchAction: 'none', boxShadow: 'var(--shadow)' }}
         >
-          🪢
+          <RopeEnd />
         </motion.button>
       )}
     </div>
+  )
+}
+
+/** The rope's end on its button: a twisted gold rope with a pink tassel. */
+function RopeEnd() {
+  return (
+    <svg viewBox="0 0 60 60" width="62%" height="62%" aria-hidden>
+      <path d="M30 2V30" stroke="#E0AC4C" strokeWidth="9" strokeLinecap="round" />
+      {[7, 15, 23].map((y) => (
+        <path key={y} d={`M26 ${y + 3}L34 ${y - 3}`} stroke="#FFE9A8" strokeWidth="3" strokeLinecap="round" />
+      ))}
+      <circle cx="30" cy="33" r="8" fill="#FFD766" stroke="#3A2A33" strokeWidth="3" />
+      <path d="M22 38C20 46 20 52 22 58H38C40 52 40 46 38 38Z" fill="#FF8FB8" stroke="#3A2A33" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M27 42V54M33 42V54" stroke="#E7699C" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
   )
 }
 

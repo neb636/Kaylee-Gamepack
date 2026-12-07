@@ -8,7 +8,7 @@
 - **The look:** the flat travel-app style of `src/world/shelf/STYLE.md` for scenery (no outlines; a base, a shade and
   a light tone; light from the top left), and the country's ink line on what she plays with and on the puppets.
   Countries with their own palette and line: `src/world/places/<id>/STYLE.md` (China, Italy).
-- **References:** Peru (all of it), Italy's levels, Australia, China's hub map and Bamboo Forest, and Egypt's Nile, Sphinx desert, Giza (`egypt/GizaScene.tsx`) and Market, and the Poles' Snow Coats tundra are drawn by hand. Read
+- **References:** Peru (all of it), Italy's levels, Australia, China's hub (its map and the Shanghai riverside, `china/BundScene.tsx`), Bamboo Forest and Dragon Parade (a night square drawn from the game's layout, `china/activities/parade/Scene.tsx`), and Egypt's Nile, Sphinx desert, Giza (`egypt/GizaScene.tsx`) and Market, and the Poles' Snow Coats tundra are drawn by hand. Read
   their code before drawing a new level, e.g. `peru/activities/penguins/Coast.tsx` and `Critters.tsx`,
   `italy/activities/pizzeria/scenes/`, `china/activities/bamboo/Scene.tsx`, and for a shop counter with a street
   behind it `egypt/activities/market/` (the scene and the play share `layout.ts`).
@@ -17,7 +17,7 @@
 - **Big drawings that a script writes** (Peru's, Australia's, China's, Egypt's and Italy's maps, Venice's 34 pictures, Snow Coats' tundra in three seasons):
   change the script (`scripts/peru-map.mjs`, `australia-map.mjs`, `china-map.mjs`, `egypt-map.mjs`, `italy-map.mjs`,
   `venice-art.mjs`, `poles-coats-art.mjs`) and run it again; never edit its output. Real geography comes from Natural Earth through `scripts/lib/map-draw.mjs`.
-- **Stickers of a puppet friend are stills of the puppet.** Little pictures on buttons and bars are drawn, not emoji.
+- **Stickers of a puppet friend are stills of the puppet** (`scripts/puppet-still.mjs`; name the file `.svg` to keep the drawing). Little pictures on buttons and bars are drawn, not emoji.
 - **A level that still has generated pictures:** redraw it by hand when you next change it.
 
 **Generated pictures we keep:** stickers with no puppet to take them from, puzzle pictures (jigsaws, coloring pages'

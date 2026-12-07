@@ -1,7 +1,7 @@
-import { defineSections } from '../../../kit/sections'
+import { defineSections } from '../../../../kit/sections'
 
 export default defineSections('egypt', 'party', {
-  params: { lights: { default: 'left:0,big:1,right:2,sphinx:3,left:4,big:5', doc: 'Earlier lights: monument and color index, comma separated' } },
+  params: { lights: { default: 'small:0,white:1,gold:2,boat:3,small:4,white:5', doc: 'Earlier lights: what is lit (small, white, gold, boat) and its color index, comma separated' } },
   sections: [
     { id: 'story', name: 'Light show story' },
     { id: 'wake-1', name: 'Wake friend 1', params: ['lights'] },

@@ -1,9 +1,8 @@
-import bgGizaNight from './assets/bg-giza-night.webp'
 import colorFelucca from './assets/bg-color-felucca.webp'
 import colorMiu from './assets/bg-color-miu.webp'
 import colorSphinx from './assets/bg-color-sphinx.webp'
 import colorTutu from './assets/bg-color-tutu.webp'
-import fennec from './assets/fennec.webp'
+import fennec from './assets/fennec.svg'
 import hippo from './assets/hippo.svg'
 import ibis from './assets/ibis.svg'
 import jamal from './assets/jamal.svg'
@@ -14,7 +13,6 @@ import sphinx from './assets/sphinx.svg'
 import tutu from './assets/tutu.svg'
 
 export const art = {
-  bgGizaNight,
   colorFelucca,
   colorMiu,
   colorSphinx,
