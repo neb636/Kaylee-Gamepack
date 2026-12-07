@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "wall-intro-after",
+  "title": "Wall intro after",
+  "video": "wall-intro-after.mp4",
+  "gif": "wall-intro-after.gif",
+  "seconds": 27,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "China wall story",
+      "where": "#/world/china/wall/story",
+      "seconds": 25,
+      "fps": 69,
+      "status": "ok"
+    }
+  ]
+}
