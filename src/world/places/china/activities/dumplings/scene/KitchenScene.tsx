@@ -7,7 +7,8 @@
 // in front of him. Both are laid out from `kitchenLayout`, the same numbers the play layer uses (Kitchen.tsx).
 import { motion } from 'motion/react'
 import { memo, useRef, useState, type ReactNode } from 'react'
-import { clamp, sounds, useElementSize } from '../../../../../../sdk'
+import { clamp, useElementSize } from '../../../../../../sdk'
+import { dsfx } from '../sfx'
 import { HIT } from '../../bamboo/hit'
 import { BAMBOO, DARKWOOD, FILL, GLOW, GOLD, JADE, LEAF, PaperLantern, PINK, RED, SceneSvg, WOOD, rand, sceneBox, type Box, type Tone } from './look'
 import { PudongView } from './Skyline'
@@ -431,10 +432,9 @@ function Swinger({ left, top, width, height, label, sway = 3, period = 3.4, dela
 
 const HANDLE = WOOD
 /** The tools on the hood's rail. Each is drawn hanging from (0,0) in a 100 x 240 box. */
-const TOOLS: { id: string; note: number; draw: ReactNode }[] = [
+const TOOLS: { id: string; draw: ReactNode }[] = [
   {
     id: 'ladle',
-    note: 3,
     draw: (
       <>
         <path d="M0 6 V150" stroke={STEEL[0]} strokeWidth={9} strokeLinecap="round" />
@@ -446,7 +446,6 @@ const TOOLS: { id: string; note: number; draw: ReactNode }[] = [
   },
   {
     id: 'spatula',
-    note: 5,
     draw: (
       <>
         <path d="M0 6 V96" stroke={HANDLE[0]} strokeWidth={12} strokeLinecap="round" />
@@ -459,7 +458,6 @@ const TOOLS: { id: string; note: number; draw: ReactNode }[] = [
   },
   {
     id: 'skimmer',
-    note: 7,
     draw: (
       <>
         <path d="M0 6 V118" stroke={HANDLE[0]} strokeWidth={12} strokeLinecap="round" />
@@ -501,7 +499,7 @@ export function KitchenBack() {
           {L.lanternX.map((x, i) => {
             const s = b.wide ? 0.95 : 1.05
             return (
-              <Swinger key={i} label="lantern" left={(x - 100 * s) * u} top={(L.beam - 6) * u} width={200 * s * u} height={260 * s * u} delay={-i * 1.3} onTap={() => sounds.note(i ? 6 : 4)}>
+              <Swinger key={i} label="lantern" left={(x - 100 * s) * u} top={(L.beam - 6) * u} width={200 * s * u} height={260 * s * u} delay={-i * 1.3} onTap={() => dsfx.lantern(i ? 6 : 4)}>
                 <svg viewBox="-100 -4 200 260" style={FILL}>
                   <PaperLantern drop={b.wide ? 30 : i ? 70 : 44} />
                 </svg>
@@ -516,7 +514,7 @@ export function KitchenBack() {
             const x = hood.x0 + w * (0.2 + i * 0.3)
             const s = b.wide ? 0.82 : 0.9
             return (
-              <Swinger key={tool.id} label={tool.id} left={(x - 50 * s) * u} top={(hood.y1 - 4) * u} width={100 * s * u} height={240 * s * u} sway={1.6} period={4.2} delay={-i * 0.9} onTap={() => sounds.note(tool.note)}>
+              <Swinger key={tool.id} label={tool.id} left={(x - 50 * s) * u} top={(hood.y1 - 4) * u} width={100 * s * u} height={240 * s * u} sway={1.6} period={4.2} delay={-i * 0.9} onTap={() => dsfx.tool(tool.id)}>
                 <svg viewBox="-50 0 100 240" style={FILL}>
                   <path d="M0 0 V10" stroke={DARKWOOD[1]} strokeWidth={5} strokeLinecap="round" />
                   {tool.draw}

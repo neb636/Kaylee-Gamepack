@@ -2,13 +2,14 @@
 // Tap the zig-zag bridge (they zig-zag along), then the dumpling house door: it swings open and Chef Fu bursts out.
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { say, SparklePuppet, sounds, useAlive, useElementSize, wait, type PuppetHandle, useTimers } from '../../../../../sdk'
+import { say, SparklePuppet, useAlive, useElementSize, wait, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { PromptBubble } from '../../../../kit/Stage'
 import { L } from '../../lines'
 import { ChefFu } from '../../puppets/ChefFu'
 import { DouDou } from '../../puppets/DouDou'
 import { WordCard } from '../../WordCard'
 import { BRIDGE, DOOR, oldTownGeo, OldTownScene, panFor, spot, WALK_Y } from './scene/OldTownScene'
+import { dsfx } from './sfx'
 import { useWord } from './shared'
 
 const D = L.dumplings
@@ -38,7 +39,7 @@ export function OldTown({ onDone }: { onDone: () => void }) {
 
   const tapBridge = async () => {
     if (stage !== 'bridge') return
-    sounds.pop()
+    dsfx.trot()
     setStage('walk')
     void dou.current?.play('run')
     void sparkle.current?.play('hop')
@@ -48,9 +49,10 @@ export function OldTown({ onDone }: { onDone: () => void }) {
   }
   const tapDoor = async () => {
     if (stage !== 'door') return
-    sounds.whoosh()
+    dsfx.door()
     setStage('chef')
     await wait(350)
+    if (alive()) dsfx.burst()
     void chef.current?.play('aiyo')
     showWord('aiyo')
     await say(D.aiyo)

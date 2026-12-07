@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Buddy, burst, Piece, PlayArea, say, sounds, Target, useAlive, useLandscape, wait, type Line, type PuppetHandle, useTimers } from '../../../../../sdk'
 import { PromptBubble } from '../../../../kit/Stage'
-import { sfx } from '../../../../kit/sfx'
 import { art } from '../../art'
 import { L } from '../../lines'
 import { Cup, Steamer, Stool, Table } from '../../props'
@@ -16,6 +15,7 @@ import { WordCard } from '../../WordCard'
 import { BasketDumplings, type Basket } from './cook'
 import { TapHand, Yum } from './scene/icons'
 import { DiningScene, tableSpots, type Seat } from './scene/DiningScene'
+import { dsfx } from './sfx'
 import { tickle, useWord } from './shared'
 
 const D = L.dumplings
@@ -171,8 +171,8 @@ export function Dining1({ basket, onDone }: { basket: Basket; onDone: () => void
   const alive = useAlive()
   const serve = async () => {
     setServed(true)
+    dsfx.serve()
     sounds.correct()
-    sfx.chirp()
     burst(0.5, 0.55)
     void grandpa.current?.play('cheer')
     await wait(500)
@@ -181,13 +181,13 @@ export function Dining1({ basket, onDone }: { basket: Basket; onDone: () => void
   }
   const bite = async () => {
     if (eat === 1) {
-      sfx.munch()
+      dsfx.nibble()
       setEat(2)
     } else if (eat === 2) {
-      sfx.fwip()
+      dsfx.sip()
       setEat(3)
     } else if (eat === 3) {
-      sfx.chomp()
+      dsfx.chomp()
       setEat(4)
       burst(0.5, 0.5)
       void grandpa.current?.play('cheer')
@@ -256,8 +256,8 @@ export function Dining2({ baskets, onDone }: { baskets: Basket[]; onDone: () => 
   const serve = async (b: Basket, seat: Seat) => {
     const next = { ...served, [seat]: b }
     setServed(next)
+    dsfx.serve()
     sounds.correct()
-    sfx.chirp()
     burst(seat === 'left' ? 0.2 : 0.8, 0.6)
     void refs[seat].current?.play('cheer')
     const g = seat === 'left' ? 'bunnies' : 'goose'
@@ -265,6 +265,7 @@ export function Dining2({ baskets, onDone }: { baskets: Basket[]; onDone: () => 
     if (alive() && baskets.every((x) => next[seatOf(x)])) {
       setTea('pour')
       void dou.current?.play('pour')
+      dsfx.pour()
       await say(D.teaPour)
       if (alive()) setTea('tap')
     }
@@ -287,7 +288,7 @@ export function Dining2({ baskets, onDone }: { baskets: Basket[]; onDone: () => 
   }
   const tapTable = (seat: Seat) => {
     if (tea !== 'tap') return
-    sfx.thump()
+    dsfx.knock()
     void refs[seat].current?.play('nod')
     const n = taps + 1
     setTaps(n)
@@ -301,6 +302,8 @@ export function Dining2({ baskets, onDone }: { baskets: Basket[]; onDone: () => 
   const prompt = remaining.length ? (remaining[0].id === 'bunnies' ? D.serveBunnies : D.serveGoose) : tea === 'tap' ? D.tea : undefined
   const cup = <div style={{ width: '24%', flexShrink: 0 }}><Cup tea /></div>
   const cups = tea !== 'no' ? { left: cup, right: cup, center: cup } : {}
+  // The hint hand knocks on the middle table's cloth, beside the basket.
+  const teaAt = seats(useLandscape()).center
   return (
     <DiningRoom guests={{ left: 'bunnies', center: 'grandpa', right: 'goose' }} refs={refs} served={served} tray={remaining.map((b) => ({ basket: b, seat: seatOf(b) }))} onServe={serve} prompt={prompt} onTable={cups} onTableTap={tea === 'tap' ? tapTable : undefined}>
       <AnimatePresence>
@@ -311,7 +314,7 @@ export function Dining2({ baskets, onDone }: { baskets: Basket[]; onDone: () => 
         )}
       </AnimatePresence>
       {tea === 'tap' && (
-        <motion.div animate={{ y: [0, 14, 0, 14, 0, 0] }} transition={{ repeat: Infinity, duration: 1.3, times: [0, 0.14, 0.28, 0.42, 0.56, 1] }} style={{ position: 'absolute', left: '50%', bottom: '30%', translate: '-50% 0', width: 62, zIndex: 16, pointerEvents: 'none' }}>
+        <motion.div animate={{ y: [0, 14, 0, 14, 0, 0] }} transition={{ repeat: Infinity, duration: 1.3, times: [0, 0.14, 0.28, 0.42, 0.56, 1] }} style={{ position: 'absolute', left: `calc(${teaAt.x * 100}% + ${teaAt.w} * 0.3)`, bottom: `calc(${teaAt.bottom} + ${teaAt.w} * 0.4)`, translate: '-50% 0', width: 62, zIndex: 16, pointerEvents: 'none' }}>
           <TapHand />
         </motion.div>
       )}
@@ -327,9 +330,10 @@ export function Dining3({ basket, onDone }: { basket: Basket; onDone: () => void
   const alive = useAlive()
   const serve = async () => {
     setServed(true)
+    dsfx.serve()
     sounds.correct()
     burst(0.5, 0.5)
-    sfx.chomp()
+    dsfx.gobble()
     void bao.current?.play('dance')
     showWord('haochi')
     await say(D.baoYum)

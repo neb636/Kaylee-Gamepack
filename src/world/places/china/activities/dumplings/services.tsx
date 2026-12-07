@@ -12,6 +12,7 @@ import { Dumpling, type DoughColor } from '../../puppets/Dumpling'
 import { HouHou } from '../../puppets/HouHou'
 import { CookStove, FillBasket, BasketDumplings, type Basket, type CookStage } from './cook'
 import { Kitchen } from './Kitchen'
+import { dsfx } from './sfx'
 import { play, useWord } from './shared'
 import { Chop, Fill, Knead, Pleat, Roll, SMALL, Snake } from './steps'
 
@@ -131,7 +132,7 @@ export function Service1({ chef, onDone, start, onAt }: ServiceProps) {
               }}
             />
           ) : (
-            <motion.div key={i} initial={{ scale: 0, y: -80 }} animate={{ scale: 1, y: 0 }} transition={{ type: 'spring', bounce: 0.5, delay: step === 'quick' ? 0.4 + i * 0.35 : 0 }} onAnimationStart={() => sounds.pop()}>
+            <motion.div key={i} initial={{ scale: 0, y: -80 }} animate={{ scale: 1, y: 0 }} transition={{ type: 'spring', bounce: 0.5, delay: step === 'quick' ? 0.4 + i * 0.35 : 0 }} onAnimationStart={() => dsfx.land()}>
               <Dumpling state="filled" size={SMALL} />
             </motion.div>
           ),
@@ -148,7 +149,7 @@ export function Service1({ chef, onDone, start, onAt }: ServiceProps) {
         onPlace={(c) => {
           const n = [...placed, c]
           setPlaced(n)
-          sounds.place()
+          dsfx.basket()
           if (n.length === 1) void say(D.leaf)
           if (n.length === 4) timers.later(() => alive() && setStep('lid'), 500)
         }}
@@ -180,7 +181,7 @@ function CloseLid({ colors, ribbon, onDone }: { colors: DoughColor[]; ribbon?: s
           transition={{ repeat: Infinity, duration: 1.1 }}
           onClick={() => {
             setOn(true)
-            sounds.place()
+            dsfx.lid()
             timers.later(onDone, 600)
           }}
           style={{ position: 'absolute', left: 0, right: 0, top: '-30%', background: 'none', border: 'none', padding: 0, borderRadius: '50%' }}
@@ -248,7 +249,7 @@ export function Service2({ chef, onDone, start, onAt }: ServiceProps) {
       return
     }
     setHint(false)
-    sounds.pop()
+    dsfx.bowl()
     const n = [...wrappers, c]
     setWrappers(n)
     void say(D.colorName[c])
@@ -317,7 +318,7 @@ export function Service2({ chef, onDone, start, onAt }: ServiceProps) {
               if (filled) return
               setFilled(true)
               for (let i = 0; i < 4; i++) {
-                sounds.place()
+                dsfx.spoon()
                 await wait(140)
               }
               await wait(300)
@@ -335,7 +336,7 @@ export function Service2({ chef, onDone, start, onAt }: ServiceProps) {
       <Row>
         {BUNNY.map((c, i) => <Dumpling key={i} state="pleated" color={c} size={SMALL} />)}
         {GOOSE.map((c, i) => (
-          <motion.div key={`g${i}`} initial={{ scale: 0, y: -60 }} animate={{ scale: 1, y: 0 }} transition={{ type: 'spring', delay: 0.5 + i * 0.4 }} onAnimationStart={() => sounds.pop()}>
+          <motion.div key={`g${i}`} initial={{ scale: 0, y: -60 }} animate={{ scale: 1, y: 0 }} transition={{ type: 'spring', delay: 0.5 + i * 0.4 }} onAnimationStart={() => dsfx.land()}>
             <Dumpling state="pleated" color={c} size={SMALL} />
           </motion.div>
         ))}
@@ -351,7 +352,7 @@ export function Service2({ chef, onDone, start, onAt }: ServiceProps) {
         onPlace={(c) => {
           const n = [...placed, c]
           setPlaced(n)
-          sounds.place()
+          dsfx.basket()
           if (n.length === 4) timers.later(() => alive() && setStep('stack'), 500)
         }}
       />
@@ -375,7 +376,7 @@ export function Service2({ chef, onDone, start, onAt }: ServiceProps) {
     if (stacked.includes(id)) return
     const n = [...stacked, id]
     setStacked(n)
-    sounds.snap()
+    dsfx.stack()
     if (n.length === 2)
       void (async () => {
         await say(D.stackFact)
@@ -433,7 +434,7 @@ export function Service3({ chef, onDone, start, onAt, made: seeded }: ServicePro
   useEffect(() => {
     if (first !== 'order') return // a deep link past the order
     void (async () => {
-      sounds.sparkle()
+      dsfx.doorbell()
       await say(D.jingle)
       void bao.current?.play('hop')
       await say(D.baobao[0])
@@ -447,10 +448,10 @@ export function Service3({ chef, onDone, start, onAt, made: seeded }: ServicePro
     if (step !== 'make' || monkey === 'sneak' || made.length >= 6) return
     const n = [...made, c]
     setMade(n)
-    sounds.pop()
+    dsfx.bowl()
     void play(chef, 'quick')
     void say(D.count[n.length - 1])
-    if (n.length === 3 && monkey === 'no') timers.later(() => alive() && setMonkey('sneak'), 900)
+    if (n.length === 3 && monkey === 'no') timers.later(() => alive() && (dsfx.sneak(), setMonkey('sneak')), 900)
     if (n.length === 6) {
       await wait(900)
       if (!alive()) return
@@ -461,6 +462,7 @@ export function Service3({ chef, onDone, start, onAt, made: seeded }: ServicePro
   const catchMonkey = async () => {
     if (monkey !== 'sneak') return
     setMonkey('sorry')
+    dsfx.caught()
     sounds.correct()
     void hou.current?.play('oops')
     await say(D.sorry)

@@ -6,7 +6,8 @@
 // stools and the customers are the play layer's (Dining.tsx); this is laid out from the same seats (`tableSpots`).
 import { motion } from 'motion/react'
 import { memo, useRef, useState, type ReactNode } from 'react'
-import { sounds, useElementSize } from '../../../../../../sdk'
+import { useElementSize } from '../../../../../../sdk'
+import { dsfx } from '../sfx'
 import { HIT } from '../../bamboo/hit'
 import { BAMBOO, DARKWOOD, FILL, GLOW, GLOW_IN, GOLD, LEAF, PaperLantern, PINK, RED, SceneSvg, WOOD, sceneBox, type Box, type Tone } from './look'
 import { PudongView } from './Skyline'
@@ -355,7 +356,7 @@ export function DiningScene({ empty, children }: { empty?: boolean; children?: R
           </div>
           {L.lanterns.map((l, i) => {
             const s = (b.wide ? 0.92 : 0.96) * 200
-            return <BeamLantern key={i} left={(l.x - s / 2) * u} top={(L.beam - 6) * u} size={s * u} drop={l.drop} delay={-i * 1.1} onTap={() => sounds.note(3 + i * 2)} />
+            return <BeamLantern key={i} left={(l.x - s / 2) * u} top={(L.beam - 6) * u} size={s * u} drop={l.drop} delay={-i * 1.1} onTap={() => dsfx.lantern(3 + i * 2)} />
           })}
         </>
       )}

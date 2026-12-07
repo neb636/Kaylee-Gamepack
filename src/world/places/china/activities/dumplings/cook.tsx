@@ -6,6 +6,7 @@ import { burst, Piece, say, sounds, Target, useAlive, wait, useTimers } from '..
 import { L } from '../../lines'
 import { Lid, SteamPuff, Steamer, Stove } from '../../props'
 import { Dumpling, type DoughColor } from '../../puppets/Dumpling'
+import { dsfx } from './sfx'
 
 const D = L.dumplings
 
@@ -48,8 +49,13 @@ export function CookStove({ baskets, stage, onStage, steamPops = 6 }: { baskets:
     }
   }, [stage])
 
+  // The baskets hiss and bubble on the wok while they cook.
+  const steaming = stage === 'steam' || stage === 'lift'
+  useEffect(() => (steaming ? dsfx.steam() : undefined), [steaming])
+
   const pop = (id: number) => {
     setPuffs((p) => p.filter((q) => q.id !== id))
+    dsfx.puff()
     sounds.note(popped.current % 10)
     popped.current++
     if (popped.current === steamPops) onStage('lift')
@@ -57,7 +63,7 @@ export function CookStove({ baskets, stage, onStage, steamPops = 6 }: { baskets:
 
   const lift = async () => {
     if (stage !== 'lift') return
-    sounds.whoosh()
+    dsfx.liftLid()
     onStage('cooked')
     burst(0.8, 0.5)
     await wait(300)
@@ -70,7 +76,7 @@ export function CookStove({ baskets, stage, onStage, steamPops = 6 }: { baskets:
       hint={stage === 'fire'}
       onKnob={() => {
         if (stage !== 'fire') return
-        sounds.pop()
+        dsfx.knob()
         onStage('steam')
       }}
     >

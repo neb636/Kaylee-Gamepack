@@ -3,11 +3,11 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { burst, say, sounds, usePointerDrag, useAlive, wait, type PuppetHandle, useTimers } from '../../../../../sdk'
-import { sfx } from '../../../../kit/sfx'
 import { L } from '../../lines'
 import { Cleaver, DoughSnake, FillingBowl, RollingPin } from '../../props'
 import { Dumpling, type DoughColor } from '../../puppets/Dumpling'
 import { HandMark, PointHand } from './scene/icons'
+import { dsfx } from './sfx'
 import { circleTracker, play } from './shared'
 
 const D = L.dumplings
@@ -32,7 +32,7 @@ export function Knead({ chef, onDone, onWord }: StepProps & { onWord: () => void
     const next = n + 1
     setN(next)
     void dough.current?.play('squish')
-    sfx.thump()
+    dsfx.squish()
     void play(chef, 'knead')
     if (next === 1) onWord()
     if (next < 3) void say(D.kneadCount[next - 1])
@@ -75,7 +75,7 @@ export function Snake({ onDone, color = 'cream' }: StepProps) {
   }
   const finish = () => {
     setSnake(true)
-    sfx.fwip()
+    dsfx.stretch()
     sounds.correct()
     timers.later(onDone, 700)
   }
@@ -86,14 +86,14 @@ export function Snake({ onDone, color = 'cream' }: StepProps) {
       if (s > 0.55) return finish()
       setStretch(s)
       apply(s)
-      sfx.fwip()
+      dsfx.stretch()
     },
     onTap: () => {
       const s = stretch + 0.34
       if (s >= 1) return finish()
       setStretch(s)
       apply(s)
-      sfx.fwip()
+      dsfx.stretch()
     },
     disabled: snake,
   })
@@ -126,8 +126,7 @@ export function Chop({ onDone, color = 'cream' }: StepProps) {
     const next = cuts + 1
     setSwing((s) => s + 1)
     setCuts(next)
-    sfx.thump()
-    sfx.crack()
+    dsfx.chop()
     if (next === 3)
       void (async () => {
         await wait(450)
@@ -179,7 +178,7 @@ export function Roll({ chef, onDone, color = 'cream' }: StepProps) {
     if (count.current >= 4) return
     const next = ++count.current
     setPasses(next)
-    sfx.fwip()
+    dsfx.roll()
     sounds.note(next * 2)
     void play(chef, 'nod')
     if (next === 4)
@@ -254,14 +253,14 @@ export function Fill({ chef, onDone, color = 'cream' }: StepProps) {
   const tap = () => {
     if (!filled) {
       setFilled(true)
-      sounds.place()
+      dsfx.spoon()
       next(1500)
       return
     }
     if (blorped.current) return
     blorped.current = true
     setBlorp(true)
-    sfx.splash()
+    dsfx.blorp()
     void play(chef, 'laugh')
     void say(D.blorp)
     clearTimeout(timer.current)
@@ -306,6 +305,7 @@ export function Pleat({ onDone, color = 'cream', laps = 1, size = BIG, auto }: S
     if (next <= count.current) return
     count.current = next
     setFolds(next)
+    dsfx.fold()
     sounds.note(next + 2)
     void dumpling.current?.play('pop')
     if (next === need) {

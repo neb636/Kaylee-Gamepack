@@ -19,6 +19,7 @@ import { BundScene } from './scene/BundScene'
 import { DiningScene } from './scene/DiningScene'
 import { Star } from './scene/icons'
 import SECTIONS from './sections'
+import { dsfx, type DumplingPlace } from './sfx'
 import { RIBBON, SAMPLE_SIX, Service1, Service2, Service3 } from './services'
 import { useWord } from './shared'
 import { WordCard } from '../../WordCard'
@@ -69,6 +70,11 @@ export function DumplingHouse({ onDone, setProgress }: ActivityProps) {
   // Only the kitchen the link pointed at starts mid-way.
   const linked = (p: Phase) => (start === p ? param('at') : undefined)
   const linkedMade = start === 'k3' ? decode(param('baskets'))[0]?.colors : undefined
+
+  // Each place has its own ambience: the river, the old town's garden, the kitchen, the dining room (breaks and the
+  // payoff are in the dining room too, so it plays through).
+  const place: DumplingPlace = phase === 'arrive' ? 'bund' : phase === 'walk' ? 'town' : phase === 'k1' || phase === 'k2' || phase === 'k3' ? 'kitchen' : 'dining'
+  useEffect(() => dsfx.bed(place), [place])
 
   useEffect(() => {
     setProgress(SERVED.slice(0, done).reduce((a, b) => a + b, 0), TOTAL)

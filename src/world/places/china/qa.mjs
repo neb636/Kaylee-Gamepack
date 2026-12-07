@@ -157,7 +157,18 @@ export const motion = [
       }
       await tap('dough', 3, 750)
       await page.waitForTimeout(900)
-      await tap('dough', 3, 600) // the snake: three stretches
+      // the snake: one long drag
+      const d = await page.getByRole('button', { name: 'dough', exact: true }).first().boundingBox()
+      if (d) {
+        const [x, y] = [d.x + d.width / 2, d.y + d.height / 2]
+        await page.mouse.move(x, y)
+        await page.mouse.down()
+        for (let i = 1; i <= 18; i++) {
+          await page.mouse.move(x + i * 22, y)
+          await page.waitForTimeout(30)
+        }
+        await page.mouse.up()
+      }
       await page.waitForTimeout(900)
       await tap('dough snake', 3, 650)
       await page.waitForTimeout(2400)
@@ -193,8 +204,8 @@ export const motion = [
     },
     act: async (page) => {
       const carry = async (seat) => {
-        const from = await page.getByRole('button', { name: 'steamer basket' }).first().boundingBox()
-        const to = await page.getByRole('button', { name: seat }).boundingBox()
+        const from = await page.getByLabel('steamer basket').first().boundingBox({ timeout: 3000 }).catch(() => null)
+        const to = await page.getByRole('button', { name: seat }).boundingBox({ timeout: 3000 }).catch(() => null)
         if (!from || !to) return
         const [x, y] = [from.x + from.width / 2, from.y + from.height / 2]
         const [tx, ty] = [to.x + to.width / 2, to.y + to.height * 1.15]
