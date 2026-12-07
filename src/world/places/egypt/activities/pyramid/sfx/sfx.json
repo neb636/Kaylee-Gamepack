@@ -1,0 +1,33 @@
+[
+ {
+  "id": "pyramid-desert",
+  "label": "The building site (bed)",
+  "prompt": "Warm quiet desert ambience on a sunny day: a soft steady breeze over sand, palm fronds rustling gently now and then, a few distant small birds chirping. Peaceful and soft. Seamless loop, no music, no voices.",
+  "seconds": 15,
+  "loop": true
+ },
+ {
+  "id": "pyramid-sled",
+  "label": "Jamal pulls the sled in",
+  "prompt": "A wooden sled loaded with a stone block sliding over soft sand: a gentle scraping hiss, with a few soft padded camel footsteps. Short, soft, close. No music, no voices.",
+  "seconds": 1.6
+ },
+ {
+  "id": "pyramid-thump",
+  "label": "A stone lands",
+  "prompt": "A heavy sandstone block set down onto another stone: one soft deep thud with a little puff of sand. Friendly and round, not loud. No music, no voices.",
+  "seconds": 0.8
+ },
+ {
+  "id": "pyramid-jar",
+  "label": "A clay jar wobbles",
+  "prompt": "A small clay water jar tapped and wobbling on sand: a hollow clay tonk with a little slosh of water inside. Cute, soft, toy-like. No music, no voices.",
+  "seconds": 0.7
+ },
+ {
+  "id": "pyramid-flap",
+  "label": "A tent flap",
+  "prompt": "A soft cloth awning flapping twice in a warm breeze, a gentle fabric flutter. Light and soft. No music, no voices.",
+  "seconds": 0.8
+ }
+]

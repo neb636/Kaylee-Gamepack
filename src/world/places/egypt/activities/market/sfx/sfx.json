@@ -1,0 +1,58 @@
+[
+ {
+  "id": "market-bed",
+  "label": "The market at dusk (bed)",
+  "prompt": "Gentle evening market street ambience in an old city: a soft warm breeze, faint clinks of small tea glasses and brass cups, cloth awnings softly flapping, a few distant birds settling at dusk. Calm, cozy and soft. Seamless loop, no music, no voices, no talking.",
+  "seconds": 15,
+  "loop": true
+ },
+ {
+  "id": "market-plop",
+  "label": "Food tumbles into the bowl",
+  "prompt": "A soft cute plop of cooked food tumbling into a ceramic bowl, a gentle fwump with a tiny clink. Toy-like and soft. No music, no voices.",
+  "seconds": 0.7
+ },
+ {
+  "id": "market-sprinkle",
+  "label": "A pinch of crispy onions",
+  "prompt": "A small pinch of crispy fried onions sprinkled onto food, a light crunchy pitter-patter of little crunchy bits. Soft and cute. No music, no voices.",
+  "seconds": 0.8
+ },
+ {
+  "id": "market-pour",
+  "label": "Pouring the tea",
+  "prompt": "Hot tea pouring steadily from a metal teapot spout into a small glass, a smooth gentle trickle and gurgle of liquid. Seamless loop, no music, no voices.",
+  "seconds": 4,
+  "loop": true
+ },
+ {
+  "id": "market-drip",
+  "label": "Tea drips over",
+  "prompt": "A few small drips of tea overflowing a glass and pattering onto a wooden table, tiny plips. Cute and soft. No music, no voices.",
+  "seconds": 1
+ },
+ {
+  "id": "market-clink",
+  "label": "Ready to serve",
+  "prompt": "A small tea glass set down on a brass tray with a bright happy clink. Short and clean. No music, no voices.",
+  "seconds": 0.6
+ },
+ {
+  "id": "market-chime",
+  "label": "A lantern swings",
+  "prompt": "A hanging metal lantern swaying and softly tinkling, a delicate brass chime with a tiny creak of its chain. Gentle and magical. No music, no voices.",
+  "seconds": 1.2
+ },
+ {
+  "id": "market-spice",
+  "label": "A puff of spice",
+  "prompt": "A soft airy puff of fine spice powder poofing up into the air from a heap, a light dusty whoosh. Short, cute and gentle. No music, no voices.",
+  "seconds": 0.6
+ },
+ {
+  "id": "market-steps",
+  "label": "A customer walks up",
+  "prompt": "Soft padded cartoon footsteps of a small friendly animal trotting up on stone, five light steps. Cute and gentle. No music, no voices.",
+  "seconds": 1.2
+ }
+]

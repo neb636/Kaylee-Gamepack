@@ -14,6 +14,18 @@ async function nileWheel(page) {
   await page.mouse.up()
 }
 
+/** Pyramid Builders: drag a stone from Jamal's sled onto the glowing spot, the way a finger would. */
+async function dragStone(page, name) {
+  const stone = await page.getByRole('button', { name }).first().boundingBox()
+  const slot = await page.locator('[data-dropzone="slot"]').boundingBox()
+  if (!stone || !slot) throw new Error(`no ${name} or no glowing spot`)
+  await page.mouse.move(stone.x + stone.width / 2, stone.y + stone.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(slot.x + slot.width / 2, slot.y + slot.height / 2, { steps: 14 })
+  await page.waitForTimeout(150)
+  await page.mouse.up()
+}
+
 /** Screenshots (scripts/qa-screens.mjs): how to get to each screen from a fresh start. */
 export const screens = [
   // Egypt: open the exact section instead of replaying earlier rounds.
@@ -28,15 +40,42 @@ export const screens = [
   { name: 'nile-wheel', hash: '#/world/egypt/nile/farm-1', act: nileWheel },
   { name: 'nile-hippo', hash: '#/world/egypt/nile/sail-2', wait: 4500 },
   { name: 'scribe-stamps', hash: '#/world/egypt/scribe/k' },
+  // All five dishes on the counter (they must fit a 375px phone in a row), then three of them in the bowl.
+  { name: 'market-dishes', hash: '#/world/egypt/market/koshari', wait: 3500 },
   {
     name: 'market-koshari',
     hash: '#/world/egypt/market/koshari',
     act: async (p) => {
       await p.waitForTimeout(3500)
-      for (const f of ['rice', 'lentils']) {
+      for (const f of ['rice', 'lentils', 'pasta']) {
         await p.getByRole('button', { name: f, exact: true }).click({ force: true, timeout: 1500 }).catch(() => {})
-        await p.waitForTimeout(500)
+        await p.waitForTimeout(600)
       }
+    },
+  },
+  {
+    // Two pinches of crispy onions heaped on the koshari, the count above the bowl.
+    name: 'market-onions',
+    hash: '#/world/egypt/market/onions',
+    act: async (p) => {
+      await p.waitForTimeout(3500)
+      for (let i = 0; i < 2; i++) {
+        await p.getByRole('button', { name: 'onions', exact: true }).click({ force: true, timeout: 1500 }).catch(() => {})
+        await p.waitForTimeout(1800)
+      }
+    },
+  },
+  {
+    // Mid-pour: the teapot lifted and tipped, the tea running from its spout into the glass.
+    name: 'market-tea',
+    hash: '#/world/egypt/market/tea',
+    act: async (p) => {
+      await p.waitForTimeout(3500)
+      const pot = await p.getByRole('button', { name: 'Pour the tea' }).boundingBox()
+      if (!pot) return
+      await p.mouse.move(pot.x + pot.width / 2, pot.y + pot.height / 2)
+      await p.mouse.down()
+      await p.waitForTimeout(1300)
     },
   },
   { name: 'egypt-hub-stamps', hash: '#/world/egypt', stampAll: 'egypt' },
@@ -159,6 +198,123 @@ export const motion = [
     },
   },
   {
+    name: 'market-koshari',
+    seconds: 9,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/market/koshari`)
+      await page.waitForTimeout(3500)
+    },
+    act: async (page) => {
+      // Drag each dish into the bowl in the recipe's order: the layers drop in one by one.
+      const bowl = await page.locator('[data-dropzone="bowl"]').boundingBox()
+      if (!bowl) throw new Error('no bowl found')
+      for (const f of ['rice', 'lentils', 'pasta', 'sauce', 'onions']) {
+        const d = await page.getByRole('button', { name: f, exact: true }).boundingBox()
+        if (!d) throw new Error(`no ${f} dish found`)
+        await page.mouse.move(d.x + d.width / 2, d.y + d.height / 2)
+        await page.mouse.down()
+        await page.mouse.move(bowl.x + bowl.width / 2, bowl.y + bowl.height * 0.45, { steps: 14 })
+        await page.mouse.up()
+        await page.waitForTimeout(1100)
+      }
+    },
+  },
+  {
+    name: 'market-taps',
+    seconds: 5,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/market/koshari`)
+      await page.waitForTimeout(3500)
+    },
+    act: async (page) => {
+      // The stall answers taps: two lanterns swing and glow, the spice cones puff, Miu sniffs, then a wrong dish
+      // wiggles and the right one drops in.
+      await page.getByRole('button', { name: 'Lantern' }).nth(1).click({ force: true })
+      await page.waitForTimeout(600)
+      await page.getByRole('button', { name: 'Lantern' }).last().click({ force: true })
+      await page.waitForTimeout(600)
+      const sp = await page.getByRole('button', { name: 'Spices' }).boundingBox()
+      if (sp) for (const x of [0.1, 0.9]) {
+        await page.mouse.click(sp.x + sp.width * x, sp.y + sp.height * 0.5)
+        await page.waitForTimeout(500)
+      }
+      for (const f of ['pasta', 'rice']) {
+        await page.getByRole('button', { name: f, exact: true }).click({ force: true })
+        await page.waitForTimeout(1000)
+      }
+    },
+  },
+  {
+    name: 'market-pour',
+    seconds: 4,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/market/tea`)
+      await page.waitForTimeout(3500)
+    },
+    act: async (page) => {
+      // Press and hold the teapot: it lifts and tips, the tea runs into the glass, and she lets go at the gold line.
+      const pot = await page.getByRole('button', { name: 'Pour the tea' }).boundingBox()
+      if (!pot) throw new Error('no teapot found')
+      await page.mouse.move(pot.x + pot.width / 2, pot.y + pot.height / 2)
+      await page.mouse.down()
+      await page.waitForTimeout(2000)
+      await page.mouse.up()
+      await page.waitForTimeout(800)
+    },
+  },
+  {
+    // Miu's story in the tomb hall, held on screen (an automated browser speaks a line in 30 ms, so this one doesn't
+    // say it is automated, and taps "Let's play" first so the voices may play).
+    name: 'passage-story',
+    seconds: 4,
+    setup: async (page, base) => {
+      await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }))
+      await openApp(page, base)
+      await page.goto(`${base}#/world/egypt/passage/story`)
+      await page.waitForTimeout(600)
+    },
+    act: async () => {},
+  },
+  {
+    // A finger held on the scarab: Miu trots round the corner to it, the door's lock fills and its doors swing open.
+    name: 'passage-door',
+    seconds: 5,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/passage/maze-1`)
+      await page.waitForTimeout(1100)
+    },
+    act: (page) => mazeHold(page, [80, 44], 3500),
+  },
+  {
+    // The second maze: down the fork to the far scarab and on to the dead end, where the sleepy bat swings and peeks.
+    name: 'passage-bat',
+    seconds: 5,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/passage/maze-2`)
+      await page.waitForTimeout(1100)
+    },
+    act: (page) => mazeHold(page, [144, 80], 4000),
+  },
+  {
+    // The treasure room: a jar wobbles, gold coins hop, the painted boat rocks; then tap the golden box, its lid flips
+    // open and Tutu stands up, yawns and waves.
+    name: 'passage-treasure',
+    seconds: 9,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/passage/treasure`)
+      await page.waitForTimeout(1500)
+    },
+    act: async (page) => {
+      for (const name of ['Jar', 'Gold', 'The Nile painting']) {
+        const b = await page.getByRole('button', { name, exact: true }).first().boundingBox()
+        if (b) await page.mouse.click(b.x + b.width / 2, b.y + b.height * 0.2)
+        await page.waitForTimeout(900)
+      }
+      await page.getByRole('button', { name: 'Golden box' }).click({ force: true })
+      await page.waitForTimeout(4000)
+    },
+  },
+  {
     name: 'sphinx-rub',
     seconds: 2.5,
     setup: async (page, base) => {
@@ -178,4 +334,74 @@ export const motion = [
       }
     },
   },
+  {
+    // Pyramid Builders' core verb: three big stones dragged off the sled, Jamal hauling a new one in each time.
+    name: 'pyramid-build',
+    seconds: 8,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/pyramid/row-3`)
+      await page.waitForTimeout(1500)
+    },
+    act: async (page) => {
+      for (let i = 0; i < 3; i++) {
+        await dragStone(page, 'big stone')
+        await page.waitForTimeout(2300)
+      }
+    },
+  },
+  {
+    // Sizes: the big stone is too big for the middle row (Jamal shakes his head), the smaller one fits.
+    name: 'pyramid-small',
+    seconds: 4.5,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/pyramid/row-2`)
+      await page.waitForTimeout(1500)
+    },
+    act: async (page) => {
+      await page.getByRole('button', { name: 'big stone' }).click({ force: true })
+      await page.waitForTimeout(1300)
+      await dragStone(page, 'mid stone')
+    },
+  },
+  {
+    // The payoff: the golden cap goes on and the pyramid shines. Speech plays at its real length here (it skips under
+    // webdriver), so the shine stays on screen while Miu talks, as it does for her.
+    name: 'pyramid-cap',
+    seconds: 6,
+    setup: async (page, base) => {
+      await page.evaluate(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false, configurable: true }))
+      await page.goto(`${base}#/world/egypt/pyramid/capstone`)
+      await page.waitForTimeout(1500)
+    },
+    act: (page) => dragStone(page, 'cap stone'),
+  },
+  {
+    // The building site answers a tap: the tent flaps, the jars wobble, a cloud puffs, a palm drops a date.
+    name: 'pyramid-scenery',
+    seconds: 4.5,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/pyramid/row-3`)
+      await page.waitForTimeout(1500)
+    },
+    act: async (page) => {
+      for (const name of ['Tent', 'Water jars', 'Cloud', 'Palm tree']) {
+        const b = await page.getByRole('button', { name, exact: true }).last().boundingBox()
+        if (!b) throw new Error(`no ${name}`)
+        await page.mouse.click(b.x + b.width / 2, b.y + b.height * (name === 'Palm tree' ? 0.2 : 0.5))
+        await page.waitForTimeout(1000)
+      }
+    },
+  },
 ]
+
+/** Hold a finger on a spot in a passage maze (maze units, 160 x 100; the maze is turned in portrait) for `ms`. */
+async function mazeHold(page, [x, y], ms) {
+  const box = await page.locator('svg[viewBox="0 0 160 100"], svg[viewBox="0 0 100 160"]').first().boundingBox()
+  if (!box) throw new Error('no maze found')
+  const land = box.width > box.height
+  const p = land ? { x: box.x + (x / 160) * box.width, y: box.y + (y / 100) * box.height } : { x: box.x + (y / 100) * box.width, y: box.y + (x / 160) * box.height }
+  await page.mouse.move(p.x, p.y)
+  await page.mouse.down()
+  await page.waitForTimeout(ms)
+  await page.mouse.up()
+}
