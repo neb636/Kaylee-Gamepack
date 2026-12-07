@@ -29,7 +29,7 @@ import { chinaFriend } from '../../characters/friends'
 import { L } from '../../lines'
 import type { Line } from '../../../../../sdk'
 import { Timers } from '../../../../../sdk/timers'
-import { LANES, TOWER_N, wallCourse, type Course } from './course'
+import { LANES, TOWER_N, wallCourse, type Course, type Sample } from './course'
 import { CAM, HELP, MOVES, RUN, SWIPE } from './feel'
 import { WallFx } from './fx'
 import { FengFeng } from './gust'
@@ -99,6 +99,8 @@ const tmp = new Vector3()
 const tmp2 = new Vector3()
 const hand = new Vector3()
 const pt: [number, number, number] = [0, 0, 0]
+/** The wall behind him, for the chase camera to clear the steps. */
+const behind: Sample = { s: 0, x: 0, y: 0, z: 0, h: 0, grade: 0 }
 
 export class WallWorld implements World3D {
   readonly scene = new Scene()
@@ -793,7 +795,12 @@ export class WallWorld implements World3D {
     const half = this.tall ? tmp2.set(2.3, 1.1, 4.2) : tmp2.set(3.4, 1.2, 5)
     // (On the kite: wider and looking down more, so she sees the wall snaking over the mountains below.)
     half.multiplyScalar(1 + this.kiteCam * 0.35)
-    const pitch = ((17 + Math.atan(grade) * TO_DEG * 0.7) * (1 - tun) + 7 * tun) * (1 - this.kiteCam) + 24 * this.kiteCam
+    // (Going down steep steps, the steps behind him rise up toward the camera: it must look down at least as steeply
+    // as they climb behind, with a little to spare, or on a tall screen (further back) it ends up inside them.)
+    let rise = 0
+    for (let d = 2; d <= 18; d += 2) rise = Math.max(rise, -c.at(sAhead - d, behind).grade)
+    const runPitch = Math.max(17 + Math.atan(grade) * TO_DEG * 0.7, Math.atan(rise + 0.14) * TO_DEG)
+    const pitch = (runPitch * (1 - tun) + 7 * tun) * (1 - this.kiteCam) + 24 * this.kiteCam
     return { center: center.clone(), half: half.clone(), yaw: this.camYaw * TO_DEG, pitch, follow: true, maxDist: tun > 0.2 ? 4.5 + (1 - tun) * 6 : undefined }
   }
 
