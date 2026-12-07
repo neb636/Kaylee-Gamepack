@@ -4,7 +4,8 @@
 // valleys (scenery.ts), and the sky's evening: golden hour as he sets off, dusk by the summit, blue hour with the full
 // moon for the ending (`dusk` 0..1). The bricks' mortar is drawn in their shader (brick.ts).
 //
-// Culled by piece: the wall in ~100 m sectors, the forest in tiles (full trees near the camera, simple crowns further,
+// Culled by piece: the wall in ~100 m sectors (in full near the camera, simply far off, dissolving from one to the
+// other across a band: fade.ts), the forest in tiles (full trees near the camera, simple crowns further,
 // a sparse far canopy everywhere), the ground in chunks.
 import { Color, Fog, Group, Mesh, Vector3, type Camera, type Object3D, type Scene } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
@@ -16,6 +17,7 @@ import { TOWER_N, type Course } from './course'
 import { Ground } from './ridge'
 import { buildFar, buildFarWalls, buildSunMoon, buildValleyMist, Forest } from './scenery'
 import { buildTower, type TowerOut, type TowerSpec } from './towers'
+import { WALL_BAND, WALL_NEAR } from './fade'
 import { buildWallParts, Sectors, WallLine } from './wallGeo'
 
 /** The world's lights (toon.ts makeLights). `follow` resets their intensities each frame, then `Land.update` runs, so the
@@ -61,8 +63,6 @@ const EVENING = {
 }
 
 const SEED = 7
-/** Wall sectors nearer than this (m) are drawn in full with their ink line; further, simply. */
-const NEAR_WALL = 380
 
 export function buildLand(course: Course, scene: Scene, bag: Bag, lights: Lights): Land {
   const t0 = performance.now()
@@ -206,10 +206,12 @@ export function buildLand(course: Course, scene: Scene, bag: Bag, lights: Lights
       haloMat.uniforms.uGain.value = 0.55 + 0.5 * dusk
       // Out of reach: wall sectors past the haze, the forest by distance (full trees, simple crowns, far canopy).
       const reach = fog.far + 150
+      // (The hand-off is measured flat, like its shader, so a camera high over the wall still draws both while any of
+      // the sector is in the band.)
       for (const s of secs) {
-        const d = s.center.distanceTo(cam) - s.radius
-        s.near.visible = d < NEAR_WALL || !s.lod
-        if (s.lod) s.lod.visible = !s.near.visible && d < reach
+        const flat = Math.hypot(s.center.x - cam.x, s.center.z - cam.z)
+        s.near.visible = !s.lod || flat - s.radius < WALL_NEAR + WALL_BAND
+        if (s.lod) s.lod.visible = flat + s.radius > WALL_NEAR && s.center.distanceTo(cam) - s.radius < reach
       }
       for (const c of groundMeshes.children) {
         const m = c as Mesh

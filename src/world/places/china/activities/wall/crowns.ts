@@ -9,21 +9,51 @@ import type { Bag } from '../../../../engine3d/dispose'
  *  pixel shows the full tree where `near` (1 inside the band's inner edge, 0 at its outer) is over the pattern, and the
  *  crown everywhere else, so the two hand over a pixel at a time instead of a whole tree popping in at once. */
 export const DISSOLVE = 14
+/** How far past the band a crown's dark rim fades in (m). */
+const RIM_FADE = 60
 export const DITHER = /* glsl */ `
 float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 float dissolveAt(vec2 p) { return bayer2(0.5 * p) * 0.25 + bayer2(p) + 1.0 / 32.0; }
 float dissolveNear(float d, float near) { return 1.0 - smoothstep(near, near + ${DISSOLVE.toFixed(1)}, d); }
 `
 
-/** One crown: where its middle is, how big (m), its color and its shape (0 a round broadleaf crown, 1 a flat-topped
- *  pine). */
+/** One crown: where its picture's middle is, how wide and tall the picture is (m), its color and its shape (0 a round
+ *  broadleaf crown, 1 a flat-topped pine). */
 export interface Crown {
   x: number
   y: number
   z: number
-  size: number
+  w: number
+  h: number
   c: Color
   shape: 0 | 1
+}
+
+/** The two crown pictures' shapes as circles (x, y, r, squash; y up, in a 64 x 64 picture). */
+type Circle = [number, number, number, number]
+const ROUND: Circle[] = [[32, 30, 19, 1], [18, 26, 13, 1], [46, 26, 13, 1], [32, 44, 14, 1], [22, 40, 10, 1], [43, 41, 10, 1]]
+const PINE: Circle[] = [[32, 44, 17, 0.42], [27, 33, 21, 0.4], [37, 22, 18, 0.42], [30, 52, 10, 0.5]]
+/** Where each picture's leaves reach (fractions of the picture: across, and from its bottom up). */
+const LEAVES = [ROUND, PINE].map((cs) => ({
+  w: (Math.max(...cs.map(([x, , r]) => x + r)) - Math.min(...cs.map(([x, , r]) => x - r))) / 64,
+  y0: Math.min(...cs.map(([, y, r, sq]) => y - r * sq)) / 64,
+  y1: Math.max(...cs.map(([, y, r, sq]) => y + r * sq)) / 64,
+}))
+
+/** A full tree's leaves, for its crown: how wide they look from any side, and where they start and stop (m up). */
+export interface Leaves {
+  w: number
+  y0: number
+  y1: number
+}
+
+/** The crown that stands in for a tree whose leaves are `leaves` (already placed and sized): its picture's leaves as
+ *  wide and as tall as the tree's, in the same place, so when the full tree dissolves in nothing grows or jumps. */
+export function crownOver(x: number, z: number, leaves: Leaves, c: Color, shape: 0 | 1): Crown {
+  const L = LEAVES[shape]
+  const w = leaves.w / L.w
+  const h = (leaves.y1 - leaves.y0) / (L.y1 - L.y0)
+  return { x, z, y: (leaves.y0 + leaves.y1) / 2 - ((L.y0 + L.y1) / 2 - 0.5) * h, w, h, c, shape }
 }
 
 /** Two crown pictures side by side (64 x 64 each): a lumpy round crown and a pine of flat layers. Red is the light band
@@ -33,10 +63,8 @@ function crownTexture() {
   const H = 64
   const data = new Uint8Array(W * H * 4)
   const L = [-0.55, 0.83]
-  // Each shape as circles (x, y, r; y up), squashed for the pine's layers.
-  const round: [number, number, number, number][] = [[32, 30, 19, 1], [18, 26, 13, 1], [46, 26, 13, 1], [32, 44, 14, 1], [22, 40, 10, 1], [43, 41, 10, 1]]
-  const pine: [number, number, number, number][] = [[32, 44, 17, 0.42], [27, 33, 21, 0.4], [37, 22, 18, 0.42], [30, 52, 10, 0.5]]
-  for (const [ox, shapes] of [[0, round], [64, pine]] as [number, [number, number, number, number][]][])
+  // Each shape as circles (ROUND, PINE), squashed for the pine's layers.
+  for (const [ox, shapes] of [[0, ROUND], [64, PINE]] as [number, Circle[]][])
     for (let j = 0; j < H; j++)
       for (let i = 0; i < 64; i++) {
         const x = i + 0.5
@@ -92,17 +120,22 @@ export class Crowns {
           #include <fog_pars_vertex>
           attribute vec4 inst;
           attribute vec4 icol;
+          attribute float itall;
           uniform vec3 uCam;
           uniform float uNear;
           varying vec2 vUv;
           varying vec3 vCol;
           varying float vNear;
+          varying float vRim;
           ${DITHER}
           void main() {
-            // (Near the camera the full trees take over, dissolving in over the band; inside it, nothing left to draw.)
-            vNear = dissolveNear(distance(inst.xz, uCam.xz), uNear);
+            // (Near the camera the full trees take over, dissolving in over the band; inside it, nothing left to draw.
+            // The full trees there have no ink line yet, so a crown's dark rim fades out before it reaches the band.)
+            float d = distance(inst.xz, uCam.xz);
+            vNear = dissolveNear(d, uNear);
+            vRim = smoothstep(uNear + ${DISSOLVE.toFixed(1)}, uNear + ${(DISSOLVE + RIM_FADE).toFixed(1)}, d);
             vec4 mvPosition = viewMatrix * vec4(inst.xyz, 1.0);
-            mvPosition.xy += position.xy * inst.w * (vNear < 1.0 ? 1.0 : 0.0);
+            mvPosition.xy += position.xy * vec2(inst.w, inst.w * itall) * (vNear < 1.0 ? 1.0 : 0.0);
             gl_Position = projectionMatrix * mvPosition;
             vUv = vec2((position.x + 0.5 + icol.w) * 0.5, position.y + 0.5);
             vCol = icol.rgb;
@@ -117,6 +150,7 @@ export class Crowns {
           varying vec2 vUv;
           varying vec3 vCol;
           varying float vNear;
+          varying float vRim;
           ${DITHER}
           void main() {
             if (vNear > dissolveAt(gl_FragCoord.xy)) discard;
@@ -125,7 +159,7 @@ export class Crowns {
             // (The toon bands: lavender shade, a light middle, lit.)
             vec3 band = t.r < 0.25 ? vec3(0.42, 0.36, 0.78) : t.r < 0.75 ? vec3(0.8, 0.77, 0.93) : vec3(1.0);
             vec3 col = mix(vec3(0.3, 0.2, 0.15), vCol, t.g) * (uAmb + uSun * band);
-            col *= 1.0 - 0.38 * t.b;
+            col *= 1.0 - 0.38 * t.b * vRim;
             gl_FragColor = vec4(col, 1.0);
             #include <colorspace_fragment>
             #include <fog_fragment>
@@ -149,10 +183,12 @@ export class Crowns {
       g.setIndex([0, 1, 2, 0, 2, 3])
       const inst = new Float32Array(l.length * 4)
       const col = new Float32Array(l.length * 4)
+      const tall = new Float32Array(l.length)
       const box = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, z0: Infinity, z1: -Infinity }
       l.forEach((c, i) => {
-        inst.set([c.x, c.y, c.z, c.size], i * 4)
+        inst.set([c.x, c.y, c.z, c.w], i * 4)
         col.set([c.c.r, c.c.g, c.c.b, c.shape], i * 4)
+        tall[i] = c.h / c.w
         box.x0 = Math.min(box.x0, c.x)
         box.x1 = Math.max(box.x1, c.x)
         box.y0 = Math.min(box.y0, c.y)
@@ -162,6 +198,7 @@ export class Crowns {
       })
       g.setAttribute('inst', new InstancedBufferAttribute(inst, 4))
       g.setAttribute('icol', new InstancedBufferAttribute(col, 4))
+      g.setAttribute('itall', new InstancedBufferAttribute(tall, 1))
       g.instanceCount = l.length
       const ctr = new Vector3((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2, (box.z0 + box.z1) / 2)
       g.boundingSphere = new Sphere(ctr, Math.hypot(box.x1 - box.x0, box.y1 - box.y0, box.z1 - box.z0) / 2 + 12)
