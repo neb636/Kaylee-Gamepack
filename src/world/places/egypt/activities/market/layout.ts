@@ -13,7 +13,7 @@ export interface MarketLayout {
   /** Where the far side of the street stands (the houses' and stalls' feet). */
   street: number
   /** The customer, behind the counter on the left: `height` cqh, but no wider than `maxW` cqw allows, with `hide` of
-   *  it below the counter's back edge. The hippo is short: she stands `hippoHide` hidden, so her smile shows. */
+   *  it below the counter's back edge. The hippo and the fennec are short: they stand `hippoHide` hidden, so their smiles show. */
   customer: { left: number; height: number; maxW: number; hide: number; hippoHide: number }
   /** Miu, sitting on the counter on the right (`bottom` cqh, `height` cqh but at most `maxW` cqw tall). */
   miu: { right: number; bottom: number; height: number; maxW: number }
@@ -38,8 +38,8 @@ export const TALL: MarketLayout = {
 export const marketLayout = (wide: boolean) => (wide ? WIDE : TALL)
 
 /** The customer's height as CSS, and where their feet are (below the counter's back edge). */
-export function customerSpot(lay: MarketLayout, hippo: boolean) {
+export function customerSpot(lay: MarketLayout, short: boolean) {
   const c = lay.customer
   const height = `min(${c.height}cqh, ${c.maxW}cqw)`
-  return { height, bottom: `calc(${lay.back}cqh - ${hippo ? c.hippoHide : c.hide} * ${height})` }
+  return { height, bottom: `calc(${lay.back}cqh - ${short ? c.hippoHide : c.hide} * ${height})` }
 }

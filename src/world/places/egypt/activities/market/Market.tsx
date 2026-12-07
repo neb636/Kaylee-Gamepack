@@ -5,13 +5,13 @@
 // the gold line (too much just drips over, with a giggle). The lanterns and the spice stall answer a tap.
 import { AnimatePresence, motion } from 'motion/react'
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Buddy, burst, DragArea, Draggable, DropZone, pick, say, shuffle, sounds, useAlive, useLandscape, useTimers, wait, type Line, type PuppetHandle } from '../../../../../sdk'
+import { burst, DragArea, Draggable, DropZone, pick, say, shuffle, sounds, useAlive, useLandscape, useTimers, wait, type Line, type PuppetHandle } from '../../../../../sdk'
 import { WIGGLE } from '../../../../kit/Stage'
 import { StoryBeat } from '../../../../kit/StoryBeat'
 import { useSections } from '../../../../kit/sections'
-import { art } from '../../art'
 import { L } from '../../lines'
 import type { ActivityProps } from '../../Place'
+import { Fennec } from '../../puppets/Fennec'
 import { Hippo } from '../../puppets/Hippo'
 import { Jamal } from '../../puppets/Jamal'
 import { Miu } from '../../puppets/Miu'
@@ -91,7 +91,7 @@ export function Market({ onDone, setProgress }: ActivityProps) {
 
   if (story) return <StoryBeat lines={[L.market.story]} friend={<Miu height="100%" />} scene={<MarketScene still />} onDone={() => setStory(false)} />
 
-  const who = kind === 'koshari' ? <Jamal ref={customer} height="100%" /> : kind === 'onions' ? <Buddy ref={customer} img={art.fennec} voice="fennec" height="100%" /> : <Hippo ref={customer} height="100%" />
+  const who = kind === 'koshari' ? <Jamal ref={customer} height="100%" /> : kind === 'onions' ? <Fennec ref={customer} height="100%" /> : <Hippo ref={customer} height="100%" />
   return (
     <MarketScene
       onLantern={() => msfx.chime()}
@@ -108,7 +108,7 @@ export function Market({ onDone, setProgress }: ActivityProps) {
             animate={{ x: 0 }}
             exit={{ x: '-60cqw' }}
             transition={{ duration: 0.8, ease: 'easeOut' }}
-            style={{ position: 'absolute', left: `${lay.customer.left}cqw`, ...customerSpot(lay, kind === 'tea') }}
+            style={{ position: 'absolute', left: `${lay.customer.left}cqw`, ...customerSpot(lay, kind !== 'koshari') }}
           >
             <Tappable label="Customer" onTap={() => void customer.current?.play('wiggle')} style={{ height: '100%', display: 'flex', alignItems: 'flex-end' }}>
               {who}

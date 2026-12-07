@@ -1,7 +1,7 @@
 // The fanous lanterns hanging from the stall's awning, drawn by hand: a brass cap and colored glass that glows. Each
 // sways on its own (a small picture moved whole, its own layer), and a tap makes it swing, glow brighter and chime.
 import { motion, useAnimationControls } from 'motion/react'
-import type { Box } from './Scene'
+import { awning, type Box } from './Scene'
 
 interface Glass {
   base: string
@@ -72,6 +72,8 @@ function Lantern({ left, top, h, rope, g, i, onTap }: { left: string; top: numbe
     >
       <motion.div animate={swing} style={{ position: 'absolute', inset: 0, transformOrigin: '50% 0' }}>
         <div style={{ position: 'absolute', left: '50%', top: 0, width: 3, height: `calc(${rope} + ${h * 0.05}px)`, translate: '-50% 0', background: '#94603F', borderRadius: 2 }} />
+        {/* the knot that ties the rope to the awning's gold rail */}
+        <div style={{ position: 'absolute', left: '50%', top: 0, width: 11, height: 11, translate: '-50% -50%', background: BRASS_SHADE, borderRadius: '50%' }} />
         <motion.div
           animate={glow}
           initial={{ opacity: 0.55 }}
@@ -103,14 +105,16 @@ function Lantern({ left, top, h, rope, g, i, onTap }: { left: string; top: numbe
 export function Lanterns({ b, onTap }: { b: Box; onTap?: () => void }) {
   const spots = b.wide ? [0.065, 0.185, 0.815, 0.935] : [0.085, 0.915]
   const ropes = b.wide ? [10, 42, 34, 8] : [16, 20]
-  const top = b.val / b.px - 14
+  // The ropes are tied to the awning's gold rail; `ropes` is how far each lantern hangs below the scallops' bottom.
+  const top = awning(b).rail / b.px
+  const below = b.val / b.px - top - 14
   const h = (b.H / b.px) * (b.wide ? 0.15 : 0.1)
   // The leftmost lantern hangs under the top bar's map button: its glass starts below the bar (as --bar-clear does).
   const barClear = 'calc(var(--safe-top) + var(--btn) + 14px)'
   return (
     <>
       {spots.map((x, i) => (
-        <Lantern key={x} left={`${x * 100}%`} top={top} h={h} rope={i === 0 ? `max(${ropes[i]}px, ${barClear} - ${top}px)` : `${ropes[i]}px`} g={GLASS[(i + (b.wide ? 0 : 1)) % GLASS.length]} i={i} onTap={onTap} />
+        <Lantern key={x} left={`${x * 100}%`} top={top} h={h} rope={i === 0 ? `max(${ropes[i] + below}px, ${barClear} - ${top}px)` : `${ropes[i] + below}px`} g={GLASS[(i + (b.wide ? 0 : 1)) % GLASS.length]} i={i} onTap={onTap} />
       ))}
     </>
   )

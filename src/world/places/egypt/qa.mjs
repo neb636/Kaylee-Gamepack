@@ -220,6 +220,30 @@ export const motion = [
     },
   },
   {
+    name: 'market-fennec',
+    seconds: 9,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/egypt/market/onions`)
+      await page.waitForTimeout(3500)
+    },
+    act: async (page) => {
+      // The fennec answers a tap with a wiggle (her big ears swing after her), then gets her three pinches of onions.
+      await page.getByRole('button', { name: 'Customer' }).click({ force: true })
+      await page.waitForTimeout(1200)
+      const bowl = await page.locator('[data-dropzone="bowl"]').boundingBox()
+      if (!bowl) throw new Error('no bowl found')
+      for (let i = 0; i < 3; i++) {
+        const d = await page.getByRole('button', { name: 'onions', exact: true }).boundingBox()
+        if (!d) throw new Error('no onions found')
+        await page.mouse.move(d.x + d.width / 2, d.y + d.height / 2)
+        await page.mouse.down()
+        await page.mouse.move(bowl.x + bowl.width / 2, bowl.y + bowl.height * 0.45, { steps: 14 })
+        await page.mouse.up()
+        await page.waitForTimeout(1300)
+      }
+    },
+  },
+  {
     name: 'market-taps',
     seconds: 5,
     setup: async (page, base) => {
