@@ -28,8 +28,10 @@ const PLATE = '#DCC98F'
 const PINK = '#FF9DA6'
 const BOW = '#E97C96'
 const THROAT = '#8E2A55'
+const THROAT_DEEP = '#6B1D45'
 const MOUTH = '#D9507F'
 const TONGUE = '#FF8DB1'
+const TONGUE_LINE = '#E86D98'
 const TOOTH = '#FFF7F0'
 const W = 5
 
@@ -38,7 +40,29 @@ const HIP: [number, number] = [182, 268] // where the tail joins the body
 const NECK: [number, number] = [430, 262] // the head turns here
 const HINGE: [number, number] = [472, 262] // the lower jaw turns here
 const UPPER_TIP: [number, number] = [662, 258]
-const JAW_LEN = 186
+/** The top edge of the lower jaw, in jaw space (the hinge is 0,0). */
+const FLOOR_Y = -8
+/** How far the throat reaches forward from the hinge before the mouth is open air. */
+const THROAT_LEN = 74
+
+/** The roof of her mouth: a pink band under the upper lip, `k` (0-1) thick. */
+const palatePath = (k: number) => `M470 262 L654 254 C650 ${(258 + 22 * k).toFixed(1)} 612 ${(262 + 28 * k).toFixed(1)} 560 ${(263 + 26 * k).toFixed(1)} C520 ${(264 + 22 * k).toFixed(1)} 490 ${(264 + 12 * k).toFixed(1)} 470 262Z`
+/** The floor of her mouth, in jaw space: a pink band lying on the lower jaw, `k` (0-1) thick. */
+const floorPath = (k: number) => {
+  const y = (h: number) => (FLOOR_Y - h * (0.3 + 0.7 * k)).toFixed(1)
+  return `M-12 ${FLOOR_Y} C0 ${y(20)} 34 ${y(29)} 80 ${y(29)} C128 ${y(29)} 166 ${y(17)} 182 ${FLOOR_Y}Z`
+}
+/** The dark back of her mouth, where the two jaws meet: a wedge from the hinge with a hollow front edge. `a` in radians. */
+function throatPath(a: number) {
+  const ux = HINGE[0] + THROAT_LEN
+  const uy = HINGE[1] - 3
+  const lx = HINGE[0] + Math.cos(a) * THROAT_LEN - Math.sin(a) * FLOOR_Y
+  const ly = HINGE[1] + Math.sin(a) * THROAT_LEN + Math.cos(a) * FLOOR_Y
+  const pull = 0.2 // how far the front edge curves back toward the hinge
+  const mx = lerp((ux + lx) / 2, HINGE[0], pull)
+  const my = lerp((uy + ly) / 2, HINGE[1], pull)
+  return `M${HINGE[0] - 18} ${HINGE[1] - 10} L${ux} ${uy} Q${mx.toFixed(1)} ${my.toFixed(1)} ${lx.toFixed(1)} ${ly.toFixed(1)} L${HINGE[0] - 18} ${HINGE[1] + 4}Z`
+}
 
 const BODY = 'M156 276 C150 208 236 186 318 186 C398 186 450 214 454 266 C458 322 404 348 316 350 C230 352 160 340 156 276Z'
 const BELLY_PATH = 'M176 300 C222 330 300 340 362 336 C404 332 436 318 452 290 C448 334 402 350 316 350 C236 352 184 338 176 300Z'
@@ -50,7 +74,7 @@ const JAW = 'M-26 -2 C-24 26 10 42 60 42 C110 42 158 30 186 10 C196 2 192 -8 180
 const CHIN = 'M-22 12 C-6 34 30 42 60 42 C110 42 158 30 186 10 C176 26 140 18 100 20 C50 22 6 22 -22 12Z'
 // Teeth: small rounded cream bumps. Upper ones hang from the upper jaw line, lower ones sit on the jaw.
 const UPPER_TEETH = [510, 556, 602, 642]
-const LOWER_TEETH = [40, 84, 128, 166]
+const LOWER_TEETH = [70, 116, 158]
 // Dark green speckles on her back, in little clusters: x, y, radius.
 const SPOTS: [number, number, number][] = [
   [232, 228, 8], [248, 215, 5], [219, 245, 4.5],
@@ -104,7 +128,10 @@ type Part =
   | 'head'
   | 'passengers'
   | 'jaw'
-  | 'mouth'
+  | 'throat'
+  | 'palate'
+  | 'floor'
+  | 'tongue'
   | 'legFL'
   | 'legFR'
   | 'legBL'
@@ -250,17 +277,16 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
       setT(p.head, `rotate(${headRot} ${NECK[0]} ${NECK[1]})`)
       setT(p.jaw, `translate(${HINGE[0]} ${HINGE[1]}) rotate(${j})`)
       setT(p.passengers, `translate(${HINGE[0]} ${HINGE[1]}) rotate(${j})`)
-      // The inside of the mouth: from the hinge along the upper jaw to the tip, back along the open lower jaw.
+      // Each jaw has its own pink lining, and they only meet in a dark throat at the back corner, so the open front of
+      // her mouth is open air. The linings thicken as she opens (we see more of them) and hide when she shuts.
       const a = (j * Math.PI) / 180
-      const lx = HINGE[0] + Math.cos(a) * JAW_LEN
-      const ly = HINGE[1] + Math.sin(a) * JAW_LEN
-      // The open side of the mouth curves in a little toward the throat, so it reads as a hollow, not a bag.
-      const ux = UPPER_TIP[0] - 14
-      const uy = UPPER_TIP[1] - 6
-      const fx = (ux + lx) / 2 - 16 * Math.cos(a / 2)
-      const fy = (uy + ly) / 2 - 16 * Math.sin(a / 2)
-      setA(p.mouth, 'd', `M${HINGE[0] - 16} ${HINGE[1] - 10} L${ux} ${uy} Q${fx} ${fy} ${lx + Math.sin(a) * 8} ${ly - Math.cos(a) * 8} Z`)
-      show(p.mouth, j > 1.5)
+      const k = clamp(j / 30)
+      setA(p.palate, 'd', palatePath(k))
+      setA(p.floor, 'd', floorPath(k))
+      setT(p.tongue, `translate(0 ${FLOOR_Y}) scale(1 ${(0.3 + 0.7 * k).toFixed(3)}) translate(0 ${-FLOOR_Y})`)
+      setA(p.throat, 'd', throatPath(a))
+      show(p.palate, j > 1.5)
+      show(p.throat, j > 1.5)
       // Legs swing together for hops and dances, and paddle in turn (diagonal pairs) when she swims.
       setT(p.legFL, `rotate(${legSwing + paddle} 404 300)`)
       setT(p.legBL, `rotate(${legSwing - paddle} 226 300)`)
@@ -349,9 +375,17 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
   return (
     <svg ref={svg} viewBox="0 0 720 400" aria-label="Chompy the crocodile" style={{ height, aspectRatio: '720 / 400', overflow: 'visible', display: 'block', ...style }}>
       <defs>
-        <linearGradient id={`${id}-mouth`} gradientUnits="userSpaceOnUse" x1={HINGE[0]} y1="0" x2={UPPER_TIP[0]} y2="0">
+        <radialGradient id={`${id}-throat`} gradientUnits="userSpaceOnUse" cx={HINGE[0] - 10} cy={HINGE[1]} r={THROAT_LEN + 14}>
+          <stop offset="0.25" stopColor={THROAT_DEEP} />
+          <stop offset="1" stopColor={THROAT} />
+        </radialGradient>
+        <linearGradient id={`${id}-floor`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="186" y2="0">
           <stop offset="0" stopColor={THROAT} />
-          <stop offset="0.7" stopColor={MOUTH} />
+          <stop offset="0.45" stopColor={MOUTH} />
+        </linearGradient>
+        <linearGradient id={`${id}-palate`} gradientUnits="userSpaceOnUse" x1={HINGE[0]} y1="0" x2={UPPER_TIP[0]} y2="0">
+          <stop offset="0" stopColor={THROAT} />
+          <stop offset="0.45" stopColor={MOUTH} />
         </linearGradient>
         <radialGradient id={`${id}-iris`} cx="0.4" cy="0.35" r="0.75">
           <stop offset="0" stopColor="#3D5F3A" />
@@ -417,14 +451,19 @@ export const Chompy = forwardRef<PuppetHandle, ChompyProps>(function Chompy({ he
         </g>
         {nearLeg('legBL', 226, 300)}
         <g ref={part('head')}>
-          {/* Lower jaw and the inside of the mouth sit behind the upper head. */}
-          <path ref={part('mouth')} fill={`url(#${id}-mouth)`} style={{ display: 'none' }} />
+          {/* The inside of the mouth sits behind the upper head: a dark throat at the back, a pink roof under the upper
+              lip, and a pink floor and tongue that swing with the lower jaw. */}
+          <path ref={part('throat')} fill={`url(#${id}-throat)`} style={{ display: 'none' }} />
+          <path ref={part('palate')} d={palatePath(0)} fill={`url(#${id}-palate)`} stroke={INK} strokeWidth="4" style={{ display: 'none' }} />
           <g ref={part('jaw')} transform={`translate(${HINGE[0]} ${HINGE[1]})`}>
+            <path ref={part('floor')} d={floorPath(0)} fill={`url(#${id}-floor)`} stroke={INK} strokeWidth="4" />
             {/* A soft tongue lying along the lower jaw (hidden under the snout while the mouth is shut). */}
-            <path d="M-4 -6 C6 -30 70 -36 120 -26 C146 -21 160 -14 160 -8 L-4 -6Z" fill={TONGUE} />
-            <path d="M40 -18 C70 -24 100 -24 124 -18" fill="none" stroke="#E86D98" strokeWidth="3.5" strokeLinecap="round" />
+            <g ref={part('tongue')}>
+              <path d="M-8 -8 C2 -22 40 -29 84 -28 C112 -27 132 -22 132 -15 C132 -10 124 -8 114 -8Z" fill={TONGUE} />
+              <path d="M34 -18 C58 -21 84 -21 108 -17" fill="none" stroke={TONGUE_LINE} strokeWidth="3.5" strokeLinecap="round" />
+            </g>
             {LOWER_TEETH.map((x) => (
-              <path key={x} d={`M${x - 8} -6 Q${x} -22 ${x + 8} -6Z`} fill={TOOTH} stroke={INK} strokeWidth="3" />
+              <path key={x} d={`M${x - 10} -6 C${x - 8} -28 ${x + 8} -28 ${x + 10} -6Z`} fill={TOOTH} stroke={INK} strokeWidth="3" />
             ))}
             {/* Her whole lower jaw is cream, like her belly, with plates under the chin. */}
             <path d={JAW} fill={BELLY} stroke={INK} strokeWidth={W} />
