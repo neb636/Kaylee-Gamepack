@@ -1,0 +1,21 @@
+{
+  "title": "The Great Wall: everything drawn far off (experiment)",
+  "checkIn": "fix",
+  "kaylee": "Every far tree is a real 3D tree and the far wall keeps its steps and outline, instead of simpler stand-ins. Play it on the iPad and see whether it still runs smoothly.",
+  "questions": [
+    "On the iPad, does it run as smoothly as before? (smooth / a little choppy / choppy)",
+    "Which forest do you like: soft 3D trees (everything) or the outlined tree pictures (?lod=1)?"
+  ],
+  "reels": [
+    { "name": "wall-everything", "moments": ["#/world/china/wall/story~9", "#/world/china/wall/leg2?seed=7~6"] },
+    { "name": "wall-shortcuts", "moments": ["#/world/china/wall/story?lod=1~9", "#/world/china/wall/leg2?seed=7&lod=1~6"] }
+  ],
+  "pictures": [
+    { "title": "The fly-in", "before": "pics/f1-shortcuts.png", "after": "pics/f1-everything.png", "caption": "Before = today's shortcuts (?lod=1). After = everything drawn: real 3D trees on every slope, steps on the far wall." },
+    { "title": "Running", "before": "pics/f2-shortcuts.png", "after": "pics/f2-everything.png", "caption": "The far slopes go from outlined tree pictures to lit 3D trees." }
+  ],
+  "links": [
+    { "label": "Everything (this PR), with the frame meter", "hash": "#/world/china/wall/leg2?seed=7&perf=1" },
+    { "label": "Shortcuts, with the frame meter", "hash": "#/world/china/wall/leg2?seed=7&lod=1&perf=1" }
+  ]
+}
