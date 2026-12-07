@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "houhou-after",
+  "title": "Houhou after",
+  "video": "houhou-after.mp4",
+  "gif": "houhou-after.gif",
+  "seconds": 16,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "wall-swipe-leg1",
+      "where": "wall-swipe-leg1",
+      "seconds": 6,
+      "fps": 19.2,
+      "status": "ok"
+    },
+    {
+      "name": "wall-jump-roll",
+      "where": "wall-jump-roll",
+      "seconds": 7,
+      "fps": 17.6,
+      "status": "ok"
+    }
+  ]
+}

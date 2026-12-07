@@ -1,0 +1,22 @@
+{
+  "title": "Hou Hou: a cleaner, cheekier monkey",
+  "checkIn": "fix",
+  "kaylee": "Hou Hou has a big cheeky grin, smooth legs with no joints showing, a clean round chin and a tail that stays on.",
+  "questions": [
+    "The open grin with a tongue: keep, or a smaller smile?",
+    "Ye Ye still has his cheek fluff and rosy cheeks: leave him, or match Hou Hou?"
+  ],
+  "pictures": [
+    { "title": "Face and legs", "before": "pics/houhou-front-before.jpg", "after": "pics/houhou-front-after.jpg", "caption": "No fluff under his face (the tufts above his ears stay), no pink cheeks, brows a little higher, a wide grin. Each leg is one smooth shape now." },
+    { "title": "Up close", "before": "pics/houhou-face-before.jpg", "after": "pics/houhou-face-after.jpg", "caption": "The grin stretches when he talks." },
+    { "title": "His tail", "before": "pics/houhou-back-before.jpg", "after": "pics/houhou-back-after.jpg", "caption": "It starts inside his body now, so it never comes away from his back." }
+  ],
+  "reels": [
+    { "name": "houhou-after", "moments": ["wall-swipe-leg1", "wall-jump-roll"] },
+    { "name": "houhou-before", "moments": ["wall-swipe-leg1", "wall-jump-roll"] }
+  ],
+  "links": [
+    { "label": "Hou Hou in the character lab (press Wiggle to make him run)", "hash": "#/world/characters/houhou?country=china" },
+    { "label": "Run the wall", "hash": "#/world/china/wall/leg1" }
+  ]
+}
