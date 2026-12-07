@@ -1,0 +1,17 @@
+{
+  "title": "Miu's Market: the fennec drawn by hand, second try",
+  "checkIn": "fix",
+  "kaylee": "The fennec who wants extra onions is now a live drawing with huge round ears, fluffy cheeks and big eyes, and the lanterns and gold tassels hang from the awning's gold rail.",
+  "questions": ["Does this fennec look right to you now? (yes / ears / face / body)", "Should the fennec sticker (from the Sphinx) become this drawing too?"],
+  "reels": [{ "name": "fennec", "moments": ["market-fennec", "#/world/puppets/fennec~4"] }],
+  "pictures": [
+    { "title": "The fennec", "before": "pics/fennec-old.png", "after": "pics/fennec-new.png", "caption": "Redrawn from scratch after the first try: round ears with soft tufts, fluffy cheeks, lashes, the cream face of the old picture" },
+    { "title": "What she can do", "after": "pics/fennec-actions.png", "caption": "Cheer, jump, perk up, dance, talk" },
+    { "title": "On iPhone", "after": "pics/fennec-iphone.png", "caption": "Her face shows above the counter" },
+    { "title": "Lanterns and tassels", "before": "pics/awning-old.png", "after": "pics/awning-new.png", "caption": "Each lantern rope is knotted to the gold rail, and each tassel hangs from it on a gold cord" }
+  ],
+  "links": [
+    { "label": "The fennec's order", "hash": "#/world/egypt/market/onions" },
+    { "label": "The fennec in the puppet lab", "hash": "#/world/puppets/fennec" }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "fennec",
+  "title": "Fennec",
+  "video": "fennec.mp4",
+  "gif": "fennec.gif",
+  "seconds": 16,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "market-fennec",
+      "where": "market-fennec",
+      "seconds": 9,
+      "fps": 25.2,
+      "status": "ok"
+    },
+    {
+      "name": "Puppets fennec",
+      "where": "#/world/puppets/fennec",
+      "seconds": 4,
+      "fps": 111.4,
+      "status": "ok"
+    }
+  ]
+}
