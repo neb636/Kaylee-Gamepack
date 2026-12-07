@@ -210,7 +210,7 @@ export function buildLand(course: Course, scene: Scene, bag: Bag, lights: Lights
       // the sector is in the band.)
       for (const s of secs) {
         const flat = Math.hypot(s.center.x - cam.x, s.center.z - cam.z)
-        s.near.visible = !s.lod || flat - s.radius < WALL_NEAR + WALL_BAND
+        s.near.visible = s.lod ? flat - s.radius < WALL_NEAR + WALL_BAND : s.center.distanceTo(cam) - s.radius < reach
         if (s.lod) s.lod.visible = flat + s.radius > WALL_NEAR && s.center.distanceTo(cam) - s.radius < reach
       }
       for (const c of groundMeshes.children) {

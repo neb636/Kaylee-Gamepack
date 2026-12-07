@@ -11,6 +11,7 @@ import { INK, K } from './brick'
 import { MeshBuild, type V3 } from './build'
 import { HALF, type Course, type Sample } from './course'
 import { fadingBrick, fadingInk } from './fade'
+import { SHORTCUTS } from './shortcuts'
 import type { Ground } from './ridge'
 
 export const BRICK = '#CDB89A'
@@ -117,7 +118,8 @@ export class Sectors {
       all.add(b.out)
       all.add(b.plain)
       const geo: BufferGeometry = bag.add(all.geometry())
-      const fades = b.lod.verts > 0
+      // (Without the far-off shortcuts (shortcuts.ts) every sector is drawn in full at any distance.)
+      const fades = SHORTCUTS && b.lod.verts > 0
       const g = new Group()
       g.add(new Mesh(geo, fades ? nearMat : brick))
       if (b.out.verts) {

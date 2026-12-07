@@ -14,6 +14,7 @@ import type { Halos } from './brick'
 import { crownOver, Crowns, DISSOLVE, DITHER, type Crown, type Leaves } from './crowns'
 import type { GlowBuild, V3 } from './build'
 import type { Ground } from './ridge'
+import { SHORTCUTS } from './shortcuts'
 import type { WallLine } from './wallGeo'
 
 // ---------------------------------------------------------------------------------------------- the forest
@@ -28,6 +29,9 @@ const INK = 85
 /** How far the camera moves before the trees are picked again (m): the ink line is kept that much past INK. */
 const REPICK = 6
 const CAP = { oak: 760, pine: 340, shrub: 160 }
+/** Without the far-off shortcuts (shortcuts.ts): every tree drawn in full all the time, in square tiles this wide (m) so
+ *  the ones out of view or past the haze aren't drawn; and every crown picture on the far slopes a full tree too. */
+const TILE = 250
 
 const GREENS = ['#5DA453', '#6BB25A', '#4E9A55', '#7DBE5E', '#8CC762', '#56A06A', '#479150', '#93C96A', '#6AA84E', '#7BA94E']
 const PINES = ['#3F7F5A', '#4A8A60', '#3C7452', '#557F4E', '#48865A']
@@ -196,11 +200,53 @@ class Drawn {
   }
 }
 
+/** Every tree drawn all the time (no crowns): one InstancedMesh per kind per tile, filled once, culled by tile. */
+class Planted {
+  readonly root = new Group()
+  readonly tiles: { mesh: InstancedMesh; center: Vector3; radius: number }[] = []
+  constructor(trees: Trees, geos: BufferGeometry[]) {
+    const groups = new Map<string, number[]>()
+    for (let t = 0; t < trees.count; t++) {
+      const key = `${trees.kind[t]},${Math.floor(trees.x[t] / TILE)},${Math.floor(trees.z[t] / TILE)}`
+      const l = groups.get(key)
+      if (l) l.push(t)
+      else groups.set(key, [t])
+    }
+    const mat = new Matrix4()
+    for (const [key, l] of groups) {
+      // (The engine's shared tinted toon; the kinds' shapes belong to the Drawn meshes' bag.)
+      const mesh = new InstancedMesh(geos[+key.split(',')[0]], tintedToon(), l.length)
+      mesh.instanceColor = new InstancedBufferAttribute(new Float32Array(l.length * 3), 3)
+      l.forEach((t, i) => {
+        mesh.setMatrixAt(i, mat.fromArray(trees.m, t * 16))
+        mesh.instanceColor!.setXYZ(i, trees.c[t * 3], trees.c[t * 3 + 1], trees.c[t * 3 + 2])
+      })
+      mesh.computeBoundingSphere()
+      const sph = mesh.boundingSphere!
+      this.tiles.push({ mesh, center: sph.center, radius: sph.radius })
+      this.root.add(mesh)
+    }
+  }
+  /** Tiles wholly past the haze aren't drawn (the camera's frustum culls the rest). */
+  update(cam: Vector3, reach: number) {
+    let shown = 0
+    for (const t of this.tiles) {
+      t.mesh.visible = t.center.distanceTo(cam) - t.radius < reach
+      if (t.mesh.visible) shown += t.mesh.count
+    }
+    return shown
+  }
+  dispose() {
+    for (const t of this.tiles) t.mesh.dispose()
+  }
+}
+
 /** The forest on the slopes: never up through the walkway (the trees by the wall stay 4 m under it). */
 export class Forest {
   readonly root = new Group()
   private trees = new Trees(40)
   private drawn: Drawn[]
+  private planted: Planted | null = null
   readonly crowns: Crowns
   private at = new Vector3(Infinity, 0, 0)
   private dir = new Vector3()
@@ -276,9 +322,19 @@ export class Forest {
         const pine = rand() < 0.15
         const size = Math.min(11.5 + rand() * 5.5, (capAt(x, z, d) - y) * 0.9)
         if (size < 3) continue
+        // (Without the shortcuts, a full tree as wide as the crown's leaves would have been.)
+        if (!SHORTCUTS) {
+          const kind = pine ? K.pine : K.oak
+          put(pine ? 1 : 0, kind, x, z, (size * (pine ? 0.8 : 0.84)) / K.leaves[pine ? 1 : 0].w, capAt(x, z, d))
+          continue
+        }
         const w = size * (pine ? 1.05 : 1)
         crowns.push({ x, y: y + size * (pine ? 0.7 : 0.62), z, w, h: w, c: tint(pine, x, z, pine ? PINES : GREENS), shape: pine ? 1 : 0 })
       }
+    if (!SHORTCUTS) {
+      this.counts.trees = this.trees.count
+      crowns.length = 0
+    }
     this.counts.crowns = crowns.length
     // (Tiles: 600 m along the frame, either side of the wall: she looks along it, so most are in view, but the ones past
     // the haze aren't.)
@@ -290,8 +346,14 @@ export class Forest {
     const ink = brownOutline(bag)
     const mat = dissolving(bag)
     this.drawn = [new Drawn(K.oak, CAP.oak, bag, mat, ink(K.oak.px)), new Drawn(K.pine, CAP.pine, bag, mat, ink(K.pine.px)), new Drawn(K.shrub, CAP.shrub, bag, mat, null)]
+    if (!SHORTCUTS) {
+      // Every tree all the time; the picked nearest ones only carry the ink line (their own copies aren't drawn).
+      this.planted = new Planted(this.trees, this.drawn.map((d) => d.mesh.geometry))
+      this.root.add(this.planted.root)
+      bag.add({ dispose: () => this.planted?.dispose() })
+    }
     for (const d of this.drawn) {
-      this.root.add(d.mesh)
+      if (SHORTCUTS) this.root.add(d.mesh)
       if (d.hull) this.root.add(d.hull)
     }
   }
@@ -299,6 +361,7 @@ export class Forest {
   /** Picks the full trees to draw round the camera (when it has moved or turned enough); the crowns follow the light. */
   update(cam: Vector3, look: Vector3, amb: Color, sun: Color, reach: number) {
     this.crowns.update(cam, DETAIL, amb, sun, reach)
+    if (this.planted) this.counts.shown = this.planted.update(cam, reach)
     const flat = Math.hypot(look.x, look.z)
     const fx = flat > 0.3 ? look.x / flat : 0
     const fz = flat > 0.3 ? look.z / flat : 0
@@ -306,8 +369,10 @@ export class Forest {
     this.at.copy(cam)
     this.dir.set(fx, 0, fz)
     const lists: [number, number][][] = [[], [], []]
-    this.trees.near(cam.x, cam.z, DETAIL + DISSOLVE + REPICK, fx, fz, (t, d) => lists[this.trees.kind[t]].push([t, d]))
+    // (Without the shortcuts the picked trees only carry the ink line, so only those near enough for it are picked.)
+    this.trees.near(cam.x, cam.z, this.planted ? INK + REPICK : DETAIL + DISSOLVE + REPICK, fx, fz, (t, d) => lists[this.trees.kind[t]].push([t, d]))
     lists.forEach((l, k) => this.drawn[k].fill(this.trees, l, INK + REPICK))
+    if (this.planted) return
     this.counts.shown = this.drawn.reduce((n, d) => n + d.mesh.count, 0)
     this.counts.wanted = lists.reduce((n, l) => n + l.length, 0)
   }
