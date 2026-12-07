@@ -12,14 +12,14 @@
       "name": "wall-swipe-leg1",
       "where": "wall-swipe-leg1",
       "seconds": 6,
-      "fps": 19.2,
+      "fps": 63.9,
       "status": "ok"
     },
     {
       "name": "wall-jump-roll",
       "where": "wall-jump-roll",
       "seconds": 7,
-      "fps": 17.6,
+      "fps": 69.4,
       "status": "ok"
     }
   ]
