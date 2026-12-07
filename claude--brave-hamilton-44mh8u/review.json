@@ -1,0 +1,15 @@
+{
+  "title": "Great Wall: the tortoise, fixed",
+  "checkIn": "fix",
+  "kaylee": "In Ye Ye's story, the tortoise walking the wall has no more floating pink ball and now wears a real tortoise shell.",
+  "questions": [],
+  "links": [
+    { "label": "Ye Ye's story (the tortoise comes near the end)", "hash": "#/world/china/wall/story" },
+    { "label": "The tortoise in the character lab", "hash": "#/world/characters/wall-tortoise?country=china" }
+  ],
+  "pictures": [
+    { "title": "In the film", "before": "pics/film-before.jpg", "after": "pics/film-after.jpg", "caption": "The pink ball on a stick is gone" },
+    { "title": "All the way round", "before": "pics/round-before.jpg", "after": "pics/round-after.jpg", "caption": "Raised shell plates, a scalloped rim, head spots, toenails" },
+    { "title": "Grandma Taeng gets it too", "before": "pics/taeng-before.jpg", "after": "pics/taeng-after.jpg", "caption": "Same tortoise in the Nan Mountain Cup: new shell and toenails, the same clothes" }
+  ]
+}
