@@ -4,8 +4,8 @@
 // and his mouth moves with his voice. The world hands him a pose every frame (`RunPose`) and he eases into it.
 //
 // What the rig has no shape for is built here: his face (the sky-blue mask in a cream ring, the snub nose on a cream
-// muzzle, a wide cheeky grin, brown brows, drawn from the puppet's own shapes and lying flush on a wide head), the
-// golden tufts above his ears and the tuft on top, round ears that flop on springs, legs that really run (two bones
+// muzzle, brown brows, drawn from the puppet's own shapes and lying flush on a wide head), a small golden ruff (tufts
+// above his ears, short ones along his jaw) and the tuft on top, round ears that flop on springs, legs that really run (two bones
 // inside, one smooth tube outside: no joints to see), a long tail on a chain of segments that streams and whips, Ye
 // Ye's red paper lantern on its stick (it swings on a real pendulum and glows with the flame), and little dizzy stars
 // for a bonk. Ye Ye's head is built here too, with the whole ruff and rosy cheeks (yeye.ts).
@@ -80,10 +80,6 @@ const BALL: V3 = [0, 0.34, 0.29]
 const BALL_R = 0.39
 const BALL_SHRINK = 0.2
 
-/** The inside of his grin and his tongue (the rig's own mouth colors, engine3d/characters/animal.ts). */
-const GRIN = '#7A2745'
-const TONGUE = '#FF8FA8'
-
 const tv = new Vector3()
 const tv2 = new Vector3()
 const tv3 = new Vector3()
@@ -121,20 +117,6 @@ export function tuftAt(color: string, from: V3, dir: V3, len: number, w: number,
   const d = new Vector3(...dir).normalize()
   const at: V3 = [from[0] + d.x * len * 0.4, from[1] + d.y * len * 0.4, from[2] + d.z * len * 0.4]
   return furTuft(color, { at, rot: along(d.x, d.y, d.z), scale: [w, len / 2, w] }, point, flat)
-}
-
-/** A grin: a ball flat along the top and round underneath, its corners turned up (and the tongue in it, the same shape
- *  upside down: a little mound). One unit wide each way from its middle, hanging one unit down from its top edge. */
-function grinShape(color: string, o: PartOpts): BufferGeometry {
-  const g = new SphereGeometry(1, 24, 16)
-  const pos = g.attributes.position
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i)
-    const y = pos.getY(i)
-    pos.setY(i, (y > 0 ? y * 0.12 : y) + 0.42 * x * x)
-  }
-  g.computeVertexNormals()
-  return bake(g, color, o, true)
 }
 
 /** The puppet's face shapes (puppets/HouHou.tsx, viewBox units): the cream ring and the sky-blue mask inside it. */
@@ -267,18 +249,18 @@ export interface MonkeyHead {
   chin: V3
 }
 
-/** How a monkey's head differs from Ye Ye's (the old way: the whole ruff, rosy cheeks, the rig's little smile). */
+/** How a monkey's head differs from Ye Ye's (the old way: the whole ruff, rosy cheeks, a darker blue under the muzzle). */
 export interface MonkeyHeadOpts {
   /** The puppet's brown brows (Ye Ye has bushy white ones of his own). */
   brows?: boolean
   /** How big the ruff's tufts are (1). */
   ruff?: number
-  /** Only the tufts above the ears: none round the cheeks and chin. */
-  ruffTop?: boolean
+  /** A small, quiet ruff: the tufts above the ears, and a few short ones along the jaw that stay clear of the ears. */
+  ruffSmall?: boolean
   /** No rosy cheeks. */
   noBlush?: boolean
-  /** A wide open cheeky grin with a tongue, in place of the rig's little smile (it stretches when he talks). */
-  grin?: boolean
+  /** No darker blue under the muzzle: one plain sky-blue mask. */
+  noShade?: boolean
 }
 
 /** Takes the rig's monkey head off and builds the puppet's in its place, on the same head pivot: the rig's eyes and
@@ -298,7 +280,7 @@ export function monkeyHead(rig: Rig, bag: Bag, c: MonkeyPaint, opts: MonkeyHeadO
   const mask = pathPoints(MASK, (x, y) => fromPuppet(x, y, 1.08))
   plain.push(patch(R, hc, c.cream, 0, -0.2, reach(ring, 0, -0.2), 0.006))
   plain.push(patch(R, hc, c.sky, 0, -0.24, reach(mask, 0, -0.24), 0.012))
-  plain.push(patch(R, hc, c.skyShade, 0, -0.6, oval(0.5, 0.13), 0.016))
+  if (!opts.noShade) plain.push(patch(R, hc, c.skyShade, 0, -0.6, oval(0.5, 0.13), 0.016))
   if (!opts.noBlush)
     for (const s of [-1, 1]) {
       const [bx, by] = fromPuppet(200 + s * 74, 208)
@@ -319,19 +301,6 @@ export function monkeyHead(rig: Rig, bag: Bag, c: MonkeyPaint, opts: MonkeyHeadO
   const [, sy] = fromPuppet(200, 216)
   for (const m of [rig.mouth, rig.talk]) m.position.set(0, hc + sy * R, (muzzleZ(sy) + 0.008) * R)
   rig.face.mouth = [0, hc + sy * R, (muzzleZ(sy) + 0.008) * R]
-  if (opts.grin) {
-    // A wide open grin, flat along the top like a slice of melon, a pink tongue in it.
-    rig.mouth.clear()
-    rig.mouth.add(
-      solidMix(
-        [],
-        [grinShape(GRIN, { at: [0, 0.035 * R, -0.035 * R], scale: [0.2 * R, 0.19 * R, 0.07 * R] }), grinShape(TONGUE, { at: [0, -0.134 * R, 0.002 * R], rot: [0, 0, Math.PI], scale: [0.095 * R, 0.07 * R, 0.03 * R] })],
-        bag,
-        0,
-      ),
-    )
-    rig.open = true
-  }
   // The eyes (the rig's): low on the face, sitting on the mask.
   const [ex, ey] = fromPuppet(242, 168)
   const eyeX = rig.face.R * 0.36
@@ -342,13 +311,16 @@ export function monkeyHead(rig: Rig, bag: Bag, c: MonkeyPaint, opts: MonkeyHeadO
   rig.eyes.position.z = (surf + 0.005 - old) * R
   void ex
 
-  // The golden cheek ruff: soft tufts fanning out round the lower half of the head, framing the face (Hou Hou keeps
-  // only the ones above his ears: a clean round chin).
+  // The golden cheek ruff: soft tufts fanning out round the lower half of the head, framing the face (Hou Hou's is
+  // small: the tufts above his ears, and short ones along his jaw, none over his ears).
   const ruff = opts.ruff ?? 1
-  const cheek: [number, number, number][] = opts.ruffTop
+  const cheek: [number, number, number][] = opts.ruffSmall
     ? [
         [46, 0.22, 0.17],
         [27, 0.29, 0.19],
+        [-36, 0.25, 0.15],
+        [-52, 0.28, 0.16],
+        [-67, 0.24, 0.14],
       ]
     : [
         [28, 0.24, 0.17],
@@ -879,7 +851,7 @@ export class HouHou {
     this.shadow = rig.root.children[0]
 
     // ---- His own face, ruff and tuft on the rig's head pivot ----
-    this.head = monkeyHead(rig, bag, { fur: C.monkeyFur, cream: C.monkeyCream, sky: C.monkeySky, skyShade: C.monkeySkyShade, brown: C.monkeyBrown, blush: C.monkeyBlush }, { ruffTop: true, noBlush: true, grin: true })
+    this.head = monkeyHead(rig, bag, { fur: C.monkeyFur, cream: C.monkeyCream, sky: C.monkeySky, skyShade: C.monkeySkyShade, brown: C.monkeyBrown, blush: C.monkeyBlush }, { ruffSmall: true, noBlush: true, noShade: true })
 
     // ---- Body: the rig's stub legs taken away (his own legs run), a cream tummy ----
     dropStubs(rig, H)
