@@ -2,7 +2,8 @@
 //   npm run dev -- --port 5199
 //   node scripts/puppet-still.mjs baobao wave 0.25 src/world/places/china/assets/baobao.webp [--base=http://localhost:5199/] [--height=512]
 // It plays the action, stops at the given second, copies the puppet's SVG (without its ground shadow) and saves it
-// with a clear background, cropped to the drawing.
+// with a clear background, cropped to the drawing. An out file ending in .svg keeps the drawing as SVG (sharp at any size).
+import { writeFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 import sharp from 'sharp'
 
@@ -40,6 +41,14 @@ const svg = await page.evaluate((sel) => {
   return { text: copy.outerHTML, w: b.width + pad * 2, h: b.height + pad * 2 }
 }, sel)
 await browser.close()
+
+if (file.endsWith('.svg')) {
+  // Round the numbers (a still doesn't need 15 decimals) and drop what only the live puppet uses.
+  const text = svg.text.replace(/-?\d+\.\d{3,}/g, (n) => String(Math.round(Number(n) * 100) / 100)).replace(/ (role|aria-label|data-[\w-]+)="[^"]*"/g, '')
+  writeFileSync(file, text + '\n')
+  console.log(`saved ${file}`)
+  process.exit(0)
+}
 
 const height = Number(flag('height', 512))
 // Render big, trim the clear edges (the box can run past the drawing: a springy tail's reach), then size it.
