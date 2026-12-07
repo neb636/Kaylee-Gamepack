@@ -1,0 +1,11 @@
+{
+  "title": "Great Wall party: feet on the floor",
+  "checkIn": "fix",
+  "kaylee": "At the Moon Festival party, Bao Bao and Dou Dou walk up on top of the wall instead of sinking into it, and on a phone you see them clearly.",
+  "questions": [],
+  "pictures": [
+    { "title": "\"We saw it from far away!\" on a phone", "before": "pics/party-before.png", "after": "pics/party-after.png",
+      "caption": "Before, the camera sat inside the summit tower and the friends sank about 20 cm into the slope. Now everyone stands on the walkway." }
+  ],
+  "links": [{ "label": "The party film", "hash": "#/world/china/wall/party" }]
+}
