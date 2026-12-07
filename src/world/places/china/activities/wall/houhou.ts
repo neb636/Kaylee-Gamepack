@@ -8,7 +8,7 @@
 // above his ears, short ones along his jaw) and the tuft on top, round ears that flop on springs, legs that really run (two bones
 // inside, one smooth tube outside: no joints to see), a long tail on a chain of segments that streams and whips, Ye
 // Ye's red paper lantern on its stick (it swings on a real pendulum and glows with the flame), and little dizzy stars
-// for a bonk. Ye Ye's head is built here too, with the whole ruff and rosy cheeks (yeye.ts).
+// for a bonk. Ye Ye's head is built here too (yeye.ts).
 //
 // The run is Subway Surfers fast: a bouncy chibi scamper whose stride follows his speed, arms pumping, the tail streaming
 // behind; a lean and a skip across lanes; a tuck going up and legs reaching down to land; a somersault in a tight ball
