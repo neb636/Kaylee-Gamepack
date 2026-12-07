@@ -11,9 +11,9 @@ import croc from './assets/sticker-chompy.svg'
 import kookaburra from './assets/kookaburra.webp'
 import mama from './assets/sticker-kangaroo.svg'
 import pip from './assets/sticker-pip.svg'
+import shelly from './assets/sticker-shelly.svg'
 import platypus from './assets/platypus.webp'
 import map from './assets/scene-australia-map.webp'
-import turtle from './assets/sea-turtle.webp'
 import star from './assets/southern-star.webp'
 import stickerKoko from './assets/sticker-koko.svg'
 
@@ -33,7 +33,7 @@ export const art = {
   map,
   pip,
   platypus,
+  shelly,
   star,
   stickerKoko,
-  turtle,
 }
