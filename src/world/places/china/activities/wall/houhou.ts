@@ -4,7 +4,7 @@
 // and his mouth moves with his voice. The world hands him a pose every frame (`RunPose`) and he eases into it.
 //
 // What the rig has no shape for is built here: his face (the sky-blue mask in a cream ring, the snub nose on a cream
-// muzzle, brown brows, drawn from the puppet's own shapes and lying flush on a wide head), a small golden ruff (tufts
+// muzzle (Hou Hou's a slightly darker blue), brown brows, drawn from the puppet's own shapes and lying flush on a wide head), a small golden ruff (tufts
 // above his ears, short ones along his jaw) and the tuft on top, round ears that flop on springs, legs that really run (two bones
 // inside, one smooth tube outside: no joints to see), a long tail on a chain of segments that streams and whips, Ye
 // Ye's red paper lantern on its stick (it swings on a real pendulum and glows with the flame), and little dizzy stars
@@ -261,6 +261,8 @@ export interface MonkeyHeadOpts {
   noBlush?: boolean
   /** No darker blue under the muzzle: one plain sky-blue mask. */
   noShade?: boolean
+  /** The muzzle's color (cream): Hou Hou's is a slightly darker blue than his mask. */
+  muzzle?: string
 }
 
 /** Takes the rig's monkey head off and builds the puppet's in its place, on the same head pivot: the rig's eyes and
@@ -286,12 +288,12 @@ export function monkeyHead(rig: Rig, bag: Bag, c: MonkeyPaint, opts: MonkeyHeadO
       const [bx, by] = fromPuppet(200 + s * 74, 208)
       plain.push(patch(R, hc, c.blush, bx, by, oval(0.17, 0.105), 0.022))
     }
-  // The cream muzzle with the snub nose on top of it (sky blue, two nostrils), like the puppet's.
+  // The cream muzzle (Hou Hou's blue) with the snub nose on top of it (sky blue, two nostrils), like the puppet's.
   const [, my] = fromPuppet(200, 208)
   const headZ = (y: number) => Math.sqrt(1 - (y / S[1]) ** 2) * S[2]
   const mr: V3 = [0.37, 0.27, 0.19]
   const mz = headZ(my) + 0.1 - mr[2]
-  lined.push(P.sphere(mr[0] * R, c.cream, { at: at(0, my, mz), scale: [1, mr[1] / mr[0], mr[2] / mr[0]] }, 32))
+  lined.push(P.sphere(mr[0] * R, opts.muzzle ?? c.cream, { at: at(0, my, mz), scale: [1, mr[1] / mr[0], mr[2] / mr[0]] }, 32))
   const muzzleZ = (y: number) => mz + mr[2] * Math.sqrt(Math.max(0, 1 - ((y - my) / mr[1]) ** 2))
   const [, ny] = fromPuppet(200, 192)
   const nz = muzzleZ(ny) + 0.012
@@ -318,9 +320,9 @@ export function monkeyHead(rig: Rig, bag: Bag, c: MonkeyPaint, opts: MonkeyHeadO
     ? [
         [46, 0.22, 0.17],
         [27, 0.29, 0.19],
-        [-36, 0.25, 0.15],
-        [-52, 0.28, 0.16],
-        [-67, 0.24, 0.14],
+        [-36, 0.17, 0.13],
+        [-52, 0.19, 0.14],
+        [-67, 0.16, 0.12],
       ]
     : [
         [28, 0.24, 0.17],
@@ -851,7 +853,7 @@ export class HouHou {
     this.shadow = rig.root.children[0]
 
     // ---- His own face, ruff and tuft on the rig's head pivot ----
-    this.head = monkeyHead(rig, bag, { fur: C.monkeyFur, cream: C.monkeyCream, sky: C.monkeySky, skyShade: C.monkeySkyShade, brown: C.monkeyBrown, blush: C.monkeyBlush }, { ruffSmall: true, noBlush: true, noShade: true })
+    this.head = monkeyHead(rig, bag, { fur: C.monkeyFur, cream: C.monkeyCream, sky: C.monkeySky, skyShade: C.monkeySkyShade, brown: C.monkeyBrown, blush: C.monkeyBlush }, { ruffSmall: true, noBlush: true, noShade: true, muzzle: C.monkeySkyShade })
 
     // ---- Body: the rig's stub legs taken away (his own legs run), a cream tummy ----
     dropStubs(rig, H)
