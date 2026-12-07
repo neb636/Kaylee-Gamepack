@@ -1,8 +1,12 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import { expect, test } from '@playwright/test'
-import { APP_MARK } from '../scripts/vite-offline'
+import { build, preview, type ResolvedConfig, type UserConfig } from 'vite'
+import { APP_MARK, offline } from '../scripts/vite-offline'
+import { forgetPreviewWorker } from '../src/offline/preview'
 
 // Run the real offline worker without a browser: this is the offline cache contract, independent of rendering or
 // gameplay gestures. CacheStorage is faked in memory; `fetch` is whatever the test's "server" answers.
@@ -239,7 +243,7 @@ test('the cache an older worker kept still answers until a new build is complete
   expect((await caches.keys()).sort()).toEqual(['gamepack:/Kaylee-Gamepack/#b'])
 })
 
-test('a PR preview never deletes main\'s copies', async () => {
+test('a worker an older PR preview build left never deletes main\'s copies', async () => {
   const caches = new FakeCaches()
   const main = await caches.open('gamepack:/Kaylee-Gamepack/#m')
   await main.put('https://example.test/Kaylee-Gamepack/index.html', new Response('MAIN'))
@@ -431,4 +435,115 @@ test('a start page that stalls or drops halfway plays the saved app', async () =
     server: async () => new Response(new ReadableStream({ start: (c) => { c.enqueue(half); c.error(new Error('reset')) } })),
   })
   expect(await (await dropped.request(''))!.text()).toBe(app('GAME'))
+})
+
+/** What the offline plugin does to a build with this base path: the define it adds, and the sw.js it writes (or not). */
+function buildWith(base: string) {
+  const out = mkdtempSync(join(tmpdir(), 'offline-plugin-'))
+  try {
+    writeFileSync(join(out, 'index.html'), `<html>${APP_MARK}</html>`)
+    writeFileSync(join(out, 'app-abcdefgh.js'), 'APP')
+    const plugin = offline() as unknown as { config: (c: UserConfig) => UserConfig; configResolved: (c: ResolvedConfig) => void; closeBundle: () => void }
+    const define = plugin.config({ base }).define
+    plugin.configResolved({ root: process.cwd(), base, build: { outDir: out } } as ResolvedConfig)
+    plugin.closeBundle()
+    return { define, sw: existsSync(join(out, 'sw.js')) ? readFileSync(join(out, 'sw.js'), 'utf8') : null }
+  } finally {
+    rmSync(out, { recursive: true, force: true })
+  }
+}
+
+test('a PR preview build writes no worker, and its page is built not to register one', () => {
+  const preview = buildWith('/Kaylee-Gamepack/pr-preview/pr-1/')
+  expect(preview.sw).toBeNull()
+  expect(preview.define).toEqual({ 'import.meta.env.VITE_OFFLINE_PREVIEW': 'true' })
+
+  // Main still gets its worker, listing every file, saving into main's folder.
+  const main = buildWith('/Kaylee-Gamepack/')
+  expect(main.define).toEqual({ 'import.meta.env.VITE_OFFLINE_PREVIEW': 'false' })
+  expect(main.sw).toContain('"gamepack:/Kaylee-Gamepack/"')
+  expect(main.sw).toContain('"app-abcdefgh.js":3')
+})
+
+test('opening a PR preview forgets the worker and copies an older preview build left there, and nothing of main\'s', async () => {
+  const origin = 'https://example.test'
+  const registrations = ['/Kaylee-Gamepack/', '/Kaylee-Gamepack/pr-preview/pr-1/', '/Kaylee-Gamepack/pr-preview/pr-12/'].map((path) => ({
+    scope: `${origin}${path}`,
+    unregistered: false,
+    async unregister() {
+      this.unregistered = true
+      return true
+    },
+  }))
+  const caches = new FakeCaches()
+  for (const name of [
+    'gamepack:/Kaylee-Gamepack/#main',
+    'gamepack:/Kaylee-Gamepack/',
+    'gamepack:/Kaylee-Gamepack/pr-preview/pr-1/',
+    'gamepack:/Kaylee-Gamepack/pr-preview/pr-1/#old',
+    'gamepack:/Kaylee-Gamepack/pr-preview/pr-12/#other',
+  ]) await caches.open(name)
+
+  await forgetPreviewWorker('/Kaylee-Gamepack/pr-preview/pr-1/', {
+    origin,
+    serviceWorker: { getRegistrations: async () => registrations as unknown as ServiceWorkerRegistration[] },
+    caches,
+  })
+  expect(registrations.filter((r) => r.unregistered).map((r) => r.scope)).toEqual([`${origin}/Kaylee-Gamepack/pr-preview/pr-1/`])
+  expect((await caches.keys()).sort()).toEqual(['gamepack:/Kaylee-Gamepack/', 'gamepack:/Kaylee-Gamepack/#main', 'gamepack:/Kaylee-Gamepack/pr-preview/pr-12/#other'])
+
+  // A browser without workers or caches (private browsing) has nothing to forget.
+  await forgetPreviewWorker('/Kaylee-Gamepack/pr-preview/pr-1/', { origin })
+})
+
+test('the main build registers its worker, saves the whole app and opens offline', async ({ page, context }) => {
+  test.setTimeout(180_000) // it saves every built file, as the iPad does
+  await page.goto('/?sw=1')
+  const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope)
+  expect(new URL(scope).pathname).toBe('/')
+  const complete = () => page.evaluate(async () => {
+    for (const name of await caches.keys()) if (await (await caches.open(name)).match('/.offline-complete')) return name
+    return null
+  })
+  await expect.poll(complete, { timeout: 170_000, intervals: [1000] }).toMatch(/^gamepack:\/#/)
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.locator('meta[name="gamepack-offline"]')).toHaveCount(1)
+  await expect(page.locator('#root')).not.toBeEmpty()
+})
+
+test('a PR preview build registers no worker, and removes the one an older preview build left', async ({ page }) => {
+  test.setTimeout(180_000)
+  const base = '/Kaylee-Gamepack/pr-preview/pr-1/'
+  const out = mkdtempSync(join(tmpdir(), 'preview-build-'))
+  try {
+    await build({ base, logLevel: 'silent', build: { outDir: out, emptyOutDir: true } })
+    expect(existsSync(join(out, 'sw.js'))).toBe(false)
+    expect(readFileSync(join(out, 'index.html'), 'utf8')).not.toContain('serviceWorker')
+    // An older preview build's worker, still installed in this browser, with its saved copy.
+    writeFileSync(join(out, 'old-sw.js'), `self.addEventListener('install', () => self.skipWaiting())`)
+    const server = await preview({ base, logLevel: 'silent', build: { outDir: out }, preview: { port: 4174, strictPort: true } })
+    try {
+      const url = `http://localhost:4174${base}`
+      await page.goto(`${url}old-sw.js`) // a page in the origin, without the app, to plant the old worker from
+      await page.evaluate(async (base) => {
+        await navigator.serviceWorker.register(`${base}old-sw.js`, { scope: base })
+        await (await caches.open(`gamepack:${base}#old`)).put(`${base}index.html`, new Response('OLD'))
+        await caches.open('gamepack:/Kaylee-Gamepack/#main')
+      }, base)
+      expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).map((r) => r.scope))).toEqual([url])
+
+      await page.goto(`${url}?sw=1`)
+      await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0)
+      await expect.poll(() => page.evaluate(() => caches.keys())).toEqual(['gamepack:/Kaylee-Gamepack/#main'])
+      // Nothing more arrives: no worker was registered and nothing was saved.
+      await page.waitForTimeout(1500)
+      expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0)
+      expect(await page.evaluate(() => caches.keys())).toEqual(['gamepack:/Kaylee-Gamepack/#main'])
+    } finally {
+      await new Promise((resolve) => server.httpServer.close(resolve))
+    }
+  } finally {
+    rmSync(out, { recursive: true, force: true })
+  }
 })

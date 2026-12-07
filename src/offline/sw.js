@@ -1,5 +1,5 @@
 // Offline copies for the iPad. Not bundled: scripts/vite-offline.ts fills in the __NAMES__ below and writes it to
-// dist/sw.js. index.html is network first, always: online she gets the latest deploy, and its saved copy is only used
+// dist/sw.js, for the main deploy only: PR previews have no worker (src/offline/preview.ts). index.html is network first, always: online she gets the latest deploy, and its saved copy is only used
 // when the network fails or doesn't answer in a few seconds. Never switch index.html to cache-first. Content-hashed
 // files (assets/<name>-<hash>.<ext>) never change under the same name, so this build's saved copy of one answers
 // first: on a slow or dying connection she plays from the iPad instead of waiting on the network.
@@ -14,7 +14,7 @@
 // early; neither may ever be saved as the game (or mark a build complete and delete the last good copy).
 
 const FILES = __FILES__ // every built file (relative to the app's folder) and its size in bytes
-const FOLDER = __FOLDER__ // this deploy folder (main, each PR preview): they share the origin
+const FOLDER = __FOLDER__ // this deploy's folder (main's; PR previews, in folders inside it, have no worker)
 const BUILD = __BUILD__ // this build's id (its files and its index.html)
 const INDEX_SHA256 = __INDEX_SHA256__ // the index.html this build was made with
 const APP_MARK = __APP_MARK__ // in every deploy's index.html: a page without it (a wifi login page) isn't the app
@@ -53,7 +53,7 @@ function fill() {
 
 async function fillOnce() {
   const names = await caches.keys()
-  // Each PR preview saves its own full copy: keep only the one in use, so old previews don't fill the iPad.
+  // Before previews stopped having a worker, each saved its own full copy: delete those, so they don't fill the iPad.
   for (const name of names) if (!ours(name) && name.includes('/pr-preview/')) await caches.delete(name)
   const cache = await caches.open(CACHE)
   if (!(await cache.match(COMPLETE))) {
@@ -170,7 +170,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request
   if (req.method !== 'GET' || req.headers.has('range')) return
   const url = req.url.split('#')[0]
-  // Main's folder contains the PR previews' folders: leave those to their own worker. Plans and documentation are
+  // Main's folder contains the PR previews' folders: those always go to the network. Plans and documentation are
   // for reading online: never answer them with the app, and never save them over it.
   if (!url.startsWith(scope) || url.startsWith(scope + 'pr-preview/') || url.startsWith(scope + 'review/') || url.startsWith(scope + 'docs/')) return
   if (req.mode === 'navigate') event.respondWith(networkFirst(event, fetch(url, { cache: 'no-cache' }), INDEX))
