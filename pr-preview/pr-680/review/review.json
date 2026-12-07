@@ -1,0 +1,18 @@
+{
+  "title": "Great Wall: far-off detail stops sparkling",
+  "checkIn": "fix",
+  "kaylee": "As Hou Hou runs, the far wall stays calm: no crawling brick lines, no twinkling row of loopholes, no ink line popping off.",
+  "questions": ["The far walkway is a little plainer now (fewer cross lines). Keep it, or bring the lines back?"],
+  "pictures": [
+    { "title": "The far wall and tower", "before": "pics/far-wall-before.jpg", "after": "pics/far-wall-after.jpg", "caption": "The ink line thins away far off instead of a thin line round every merlon" },
+    { "title": "The parapet and loopholes ahead", "before": "pics/merlons-before.jpg", "after": "pics/merlons-after.jpg", "caption": "Far loopholes blend into the brick before they can twinkle" },
+    { "title": "The walkway at a slant", "before": "pics/walkway-before.jpg", "after": "pics/walkway-after.jpg", "caption": "Cross lines too thin to draw cleanly fade; the lines along the path stay" },
+    { "title": "The whole wall glowing (film)", "before": "pics/summit-before.jpg", "after": "pics/summit-after.jpg", "caption": "Wide shots look the same" }
+  ],
+  "links": [
+    { "label": "Run: towers 4-6", "hash": "#/world/china/wall/leg2?tower=3&lanterns=40&seed=7" },
+    { "label": "Run: towers 7-9", "hash": "#/world/china/wall/leg3?tower=6&lanterns=90&seed=7" },
+    { "label": "Fly-in film", "hash": "#/world/china/wall/story" },
+    { "label": "Summit film", "hash": "#/world/china/wall/summit?lanterns=150" }
+  ]
+}
