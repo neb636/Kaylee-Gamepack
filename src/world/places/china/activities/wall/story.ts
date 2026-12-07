@@ -23,6 +23,7 @@ import type { Film, FilmPoint, V3 } from '../../../../engine3d/film'
 import { merge, P, solid } from '../../../../engine3d/geo'
 import { FilmActor } from '../../../../engine3d/characters/actor'
 import { L } from '../../lines'
+import { WALL_TORTOISE } from '../../characters/looks'
 import { TOWER_N, type Course } from './course'
 
 /** How far the beacon's bowl sits above the roof deck (towers.ts). */
@@ -102,7 +103,6 @@ export class WallStory {
   private lookouts: FilmActor[]
   private pony: FilmActor
   private bricks: Group
-  private bundle: Group
   /** Dou Dou's plate of mooncakes. */
   readonly plate: Group
   private stopMusic: (() => void) | null = null
@@ -123,7 +123,7 @@ export class WallStory {
       new FilmActor({ species: 'monkey', height: 0.9, fur: '#E3A44A', light: '#9FD3F0', dark: '#8A5A2B' }, bag),
       new FilmActor({ species: 'panda', height: 0.95, fur: '#FFFFFF', light: '#FFFFFF', dark: '#3A3640' }, bag),
     ]
-    this.tortoise = new FilmActor({ species: 'tortoise', height: 0.55, fur: '#9CC97A', light: '#D9E8B0', dark: '#8A6A44', ear: '#B58E5C' }, bag)
+    this.tortoise = new FilmActor(WALL_TORTOISE, bag)
     this.lookouts = [0, 1, 2].map(() => {
       const a = new FilmActor({ species: 'panda', height: 0.85, fur: '#FFFFFF', light: '#FFFFFF', dark: '#3A3640' }, bag)
       helmet(bag, a)
@@ -131,12 +131,6 @@ export class WallStory {
     })
     this.pony = new FilmActor({ species: 'pony', height: 1.15, fur: '#B98552', light: '#F1DCC0', dark: '#6E4A30', mane: ['#5A3B26', '#7A5033'] }, bag)
     this.bricks = solid(merge([0, 1, 2].flatMap((k) => [0, 1, 2 - k].slice(0, 3 - k).map((i) => P.rbox(0.42, 0.18, 0.6, 0.03, k % 2 ? '#C98E6A' : '#BC7F5C', { at: [(i - (2 - k) / 2) * 0.44, 0.09 + k * 0.19, 0] })))), bag, 1.2)
-    // The tortoise's bundle on a stick, for the long walk.
-    this.bundle = solid(merge([P.cyl(0.012, 0.012, 0.5, '#8A6A44', { at: [0, 0.25, 0] }, 5), P.sphere(0.08, '#FF8FB8', { at: [0, 0.52, 0] }, 10)]), bag, 1)
-    this.tortoise.root.add(this.bundle)
-    // (Held at its side, leaning back over its shoulder.)
-    this.bundle.position.set(0.17, 0.18, 0.02)
-    this.bundle.rotation.set(-0.75, 0, -0.15)
     // Mooncakes: golden round cakes with a pattern on top, on a red plate.
     this.plate = solid(
       merge([
@@ -399,7 +393,7 @@ export class WallStory {
           dur: 4.3,
         },
         {
-          // A tortoise with his bundle, setting off to walk it all.
+          // A tortoise setting off to walk it all.
           id: 'year',
           memory: true,
           shot: { eye: this.v3(B + 44.5, 0.3, 0.55), look: this.v3(B + 41, 0.6, 0.35), fov: 38, sway: 0.01 },
