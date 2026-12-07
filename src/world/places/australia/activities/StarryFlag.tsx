@@ -21,7 +21,7 @@ export function StarryFlag({ onDone, setProgress }: ActivityProps) {
   const [phase, setPhase] = useState<'story' | 'sky' | 'flag' | 'quiz'>(start ?? 'story')
   useEffect(() => enter(phase), [phase, enter])
   useEffect(() => setProgress({ story: 0, sky: 0, flag: 1, quiz: 2 }[phase], 3), [phase, setProgress])
-  if (phase === 'story') return <StoryBeat lines={[L.stars.story]} friend={<Kooky height="100%" />} scene={<NightScene still />} onDone={() => setPhase('sky')} />
+  if (phase === 'story') return <StoryBeat lines={[L.stars.story]} friend={<Kooky height="100%" flip />} scene={<NightScene still />} onDone={() => setPhase('sky')} />
   if (phase === 'sky') return <Sky onDone={() => setPhase('flag')} />
   if (phase === 'flag') return <BuildFlag onDone={() => setPhase('quiz')} />
   return <Quiz onDone={onDone} />

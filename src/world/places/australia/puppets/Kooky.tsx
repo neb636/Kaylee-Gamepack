@@ -1,4 +1,4 @@
-// Kooky the kookaburra: a layered SVG puppet, drawn by hand. A plump cream bird with a brown cap and eye stripe, brown
+// Kooky the kookaburra: a layered SVG puppet, drawn by hand, seen from the side. A plump cream bird with a brown cap and eye stripe, brown
 // wings with blue shoulders, a short barred tail and a big beak that opens with his voice. He breathes, blinks, watches
 // her finger, and can nod, cheer, laugh (head back, beak wide, the kookaburra's "ha ha ha"), wave, dance and wiggle.
 import { forwardRef, useId, useRef, type CSSProperties } from 'react'
@@ -29,32 +29,20 @@ const INK = '#3F2A26'
 const inkPass = () => inkPassIn(undefined, INK)
 const line = (width?: number) => lineIn(width, INK)
 
-const HEAD = 'M188 58 C246 58 284 96 284 150 C284 204 246 238 188 238 C130 238 92 204 92 150 C92 96 130 58 188 58Z'
-const BODY = 'M190 208 C250 208 290 262 290 322 C290 384 250 420 190 420 C130 420 90 384 90 322 C90 262 130 208 190 208Z'
+// He is drawn from the side, facing right: one eye, his beak out in front, a wing folded on his flank, tail behind.
+const HEAD = 'M208 64 C260 64 298 100 298 150 C298 200 260 236 208 236 C156 236 118 200 118 150 C118 100 156 64 208 64Z'
+const BODY = 'M178 196 C246 196 292 252 292 318 C292 382 250 420 184 420 C118 420 84 380 84 320 C84 254 118 196 178 196Z'
 // A wing hangs from its shoulder (0 0): round on top, three feather tips at the bottom.
 const WING = 'M-4 -16 C20 -22 38 0 40 36 C42 70 36 102 20 126 C17 118 13 113 8 109 C6 119 0 126 -7 130 C-9 120 -12 113 -17 107 C-22 113 -28 116 -34 116 C-38 82 -34 22 -4 -16Z'
 // The beak, from its hinge (0 0), pointing right.
 const BEAK_UP = 'M-24 -34 C22 -46 98 -30 140 -6 C144 2 136 9 126 5 C88 2 40 5 -10 10Z'
 const BEAK_DOWN = 'M-12 4 C40 2 88 0 124 3 C102 28 50 38 -8 30Z'
-const HINGE = [234, 196] as const
+const HINGE = [282, 172] as const
+/** The beak's size on his face. */
+const BEAK = 0.8
+const EYE = [238, 146] as const
 
-type Part =
-  | 'root'
-  | 'shadow'
-  | 'body'
-  | 'head'
-  | 'crest'
-  | 'tail'
-  | 'wingL'
-  | 'wingR'
-  | 'footL'
-  | 'footR'
-  | 'beakUp'
-  | 'beakDown'
-  | 'mouth'
-  | 'tongue'
-  | 'blush'
-  | `eye${'L' | 'R'}${'' | 'Open' | 'Pupil' | 'Happy'}`
+type Part = 'root' | 'shadow' | 'body' | 'head' | 'crest' | 'tail' | 'wingL' | 'wingR' | 'footL' | 'footR' | 'beakUp' | 'beakDown' | 'mouth' | 'tongue' | 'blush' | 'eye' | 'eyeOpen' | 'eyePupil' | 'eyeHappy'
 
 /** Kooky the kookaburra. Actions: nod, cheer, laugh, wave, dance, wiggle, jump. Voice: kooky. */
 export const Kooky = forwardRef<PuppetHandle, KookyProps>(function Kooky({ height, style, flip, onTap }, ref) {
@@ -64,7 +52,7 @@ export const Kooky = forwardRef<PuppetHandle, KookyProps>(function Kooky({ heigh
   const { svg, part } = usePuppet<Part>(ref, {
     voice: 'kooky',
     actions: { nod: 0.6, cheer: 1.1, laugh: 1.5, wave: 1.1, dance: 1.8, wiggle: 0.7, jump: 0.75 },
-    eyes: [182, 140],
+    eyes: [EYE[0], EYE[1]],
     frame: (f, p) => {
       const { t, dt, look } = f
       const q = f.p
@@ -104,7 +92,7 @@ export const Kooky = forwardRef<PuppetHandle, KookyProps>(function Kooky({ heigh
         sy += -crouch * 0.13 + air * 0.08 - land * 0.1
         rootY -= air * (act === 'cheer' ? 70 : 50)
         const flap = Math.sin(q * Math.PI * 10) * 22
-        wingL = lerp(wingL, 108 + flap, env)
+        wingL = lerp(wingL, 78 + flap, env)
         wingR = lerp(wingR, 108 - flap, env)
         feet = air * 24
         tail += air * 16
@@ -126,7 +114,7 @@ export const Kooky = forwardRef<PuppetHandle, KookyProps>(function Kooky({ heigh
         happy = env > 0.2
       } else if (act === 'wave') {
         const w = Math.sin(q * Math.PI * 6) * 20
-        wingL = lerp(wingL, 128 + w, env)
+        wingL = lerp(wingL, 74 + w, env)
         headRot -= 6 * env
         rootRot = 3 * env
         happy = env > 0.3
@@ -135,7 +123,7 @@ export const Kooky = forwardRef<PuppetHandle, KookyProps>(function Kooky({ heigh
         const beat = q * Math.PI * 8
         rootRot = Math.sin(beat / 2) * 9 * bell(q)
         rootY -= Math.abs(Math.sin(beat)) * 16 * env
-        wingL = lerp(wingL, 84 + Math.sin(beat) * 30, env)
+        wingL = lerp(wingL, 56 + Math.sin(beat) * 26, env)
         wingR = lerp(wingR, 84 - Math.sin(beat) * 30, env)
         headRot += Math.sin(beat / 2 + 0.6) * 9 * env
         tail += Math.sin(beat) * 14 * env
@@ -160,38 +148,34 @@ export const Kooky = forwardRef<PuppetHandle, KookyProps>(function Kooky({ heigh
 
       setT(p.root, `translate(0 ${rootY}) rotate(${rootRot} 190 430) translate(190 430) scale(${sx} ${sy}) translate(-190 -430)`)
       setT(p.shadow, `translate(190 434) scale(${1 + rootY / 220})`)
-      setT(p.head, `translate(0 ${headY}) rotate(${headRot} 190 232)`)
-      setT(p.crest, `rotate(${crest} 176 66)`)
-      setT(p.tail, `translate(120 372) rotate(${tailLag})`)
-      setT(p.wingL, `translate(106 262) rotate(${wingL})`)
-      setT(p.wingR, `translate(274 262) scale(-1 1) rotate(${wingR})`)
-      setT(p.footL, `translate(158 ${418 + feet * 0.3}) rotate(${-feet})`)
-      setT(p.footR, `translate(222 ${418 + feet * 0.3}) rotate(${feet})`)
+      setT(p.head, `translate(0 ${headY}) rotate(${headRot} 200 236)`)
+      setT(p.crest, `rotate(${crest} 160 96)`)
+      setT(p.tail, `translate(118 384) rotate(${tailLag - 8})`)
+      // The near wing is folded on his flank; the far one hides behind his body until he lifts it.
+      setT(p.wingL, `translate(146 252) rotate(${wingL + 12}) scale(1.28)`)
+      setT(p.wingR, `translate(240 262) scale(-1 1) rotate(${wingR - 8})`)
+      setT(p.footL, `translate(166 ${418 + feet * 0.3}) rotate(${-feet})`)
+      setT(p.footR, `translate(218 ${418 + feet * 0.3}) rotate(${feet})`)
 
-      // Eyes: blink, happy arcs, pupils toward her finger.
-      for (const [side, x, y] of [
-        ['L', 148, 142],
-        ['R', 216, 139],
-      ] as const) {
-        setT(p[`eye${side}`], `translate(${x} ${y}) scale(1 ${happy ? 1 : f.blink})`)
-        show(p[`eye${side}Open`], !happy)
-        show(p[`eye${side}Happy`], happy)
-        setT(p[`eye${side}Pupil`], `translate(${look.x * 3} ${look.y * 3})`)
-      }
-      setT(p.blush, `translate(122 186) scale(${happy ? 1.2 : 1})`)
+      // Eye: blink, a happy arc, the shine toward her finger.
+      setT(p.eye, `translate(${EYE[0]} ${EYE[1]}) scale(1 ${happy ? 1 : f.blink})`)
+      show(p.eyeOpen, !happy)
+      show(p.eyeHappy, happy)
+      setT(p.eyePupil, `translate(${look.x * 3} ${look.y * 3})`)
+      setT(p.blush, `translate(246 192) scale(${happy ? 1.2 : 1})`)
 
       // Beak: the lower half drops, the upper half lifts a little, and the inside of the mouth shows between them.
       const m = clamp(open)
-      const up = -7 - m * 13
-      const down = -7 + m * 24
-      setT(p.beakUp, `translate(${HINGE[0]} ${HINGE[1]}) rotate(${up})`)
-      setT(p.beakDown, `translate(${HINGE[0]} ${HINGE[1]}) rotate(${down})`)
+      const up = -5 - m * 13
+      const down = -5 + m * 24
+      setT(p.beakUp, `translate(${HINGE[0]} ${HINGE[1]}) rotate(${up}) scale(${BEAK})`)
+      setT(p.beakDown, `translate(${HINGE[0]} ${HINGE[1]}) rotate(${down}) scale(${BEAK})`)
       show(p.mouth, m > 0.06)
       show(p.tongue, m > 0.3)
       if (m > 0.06) {
         const a = (up * Math.PI) / 180
         const b = (down * Math.PI) / 180
-        const at = (ang: number, r: number, off: number) => `${(HINGE[0] + Math.cos(ang) * r - Math.sin(ang) * off).toFixed(1)} ${(HINGE[1] + Math.sin(ang) * r + Math.cos(ang) * off).toFixed(1)}`
+        const at = (ang: number, r: number, off: number) => `${(HINGE[0] + (Math.cos(ang) * r - Math.sin(ang) * off) * BEAK).toFixed(1)} ${(HINGE[1] + (Math.sin(ang) * r + Math.cos(ang) * off) * BEAK).toFixed(1)}`
         setA(p.mouth, 'd', `M${at(a, -12, 4)} L${at(a, 112, 4)} Q${at((a + b) / 2, 70, 4)} ${at(b, 112, 6)} L${at(b, -12, 14)}Z`)
       }
       ink.sync(p)
@@ -203,16 +187,26 @@ export const Kooky = forwardRef<PuppetHandle, KookyProps>(function Kooky({ heigh
 
   const foot = (side: 'L' | 'R', pass: boolean) => (
     <g ref={r(side === 'L' ? 'footL' : 'footR', pass)}>
-      {/* a short leg and three round toes */}
-      <path d="M-7 -16 L7 -16 L8 2 C18 0 28 6 26 13 C24 18 14 18 9 15 C8 21 -8 21 -9 15 C-14 18 -24 18 -26 13 C-28 6 -18 0 -8 2Z" fill={FOOT} />
-      {!pass && <path d="M-9 15 L-5 7 M9 15 L5 7" {...line(2.6)} />}
+      {/* a short leg and three round toes, pointing the way he looks */}
+      <path d="M-7 -16 L7 -16 L8 0 C20 -4 34 2 34 10 C34 17 22 18 14 15 C12 21 -4 21 -6 15 C-12 18 -20 16 -20 10 C-20 4 -14 0 -8 2Z" fill={FOOT} />
+      {!pass && <path d="M-6 15 L-2 7 M14 15 L10 7" {...line(2.6)} />}
     </g>
   )
 
-  const lower = (pass: boolean) => (
+  // Behind his body: the far wing (out of sight until he lifts it) and his tail.
+  const behind = (pass: boolean) => (
     <>
+      <g ref={r('wingR', pass)}>
+        <path d={WING} fill={BROWN_DARK} />
+        {!pass && (
+          <g clipPath={`url(#${id}-wing)`}>
+            <path d="M-46 30 C-30 22 10 22 50 34 L50 74 C14 60 -22 60 -46 72Z" fill={BLUE_DARK} />
+            <path d="M-20 110 L-14 88 M8 112 L8 90" {...line(2.4)} />
+          </g>
+        )}
+      </g>
       <g ref={r('tail', pass)}>
-        {/* three tail feathers fanning down and out to the left, brown with blue bars and pale tips */}
+        {/* three tail feathers fanning down and back, brown with blue bars and pale tips */}
         <path d="M14 -22 C-14 -18 -50 2 -78 34 C-84 42 -78 52 -68 50 C-74 60 -66 70 -56 66 C-58 76 -48 82 -38 76 C-12 60 14 36 30 8Z" fill={BROWN} />
         {!pass && (
           <>
@@ -222,50 +216,46 @@ export const Kooky = forwardRef<PuppetHandle, KookyProps>(function Kooky({ heigh
           </>
         )}
       </g>
+    </>
+  )
+
+  const lower = (pass: boolean) => (
+    <>
       {foot('L', pass)}
       {foot('R', pass)}
       <g ref={r('body', pass)}>
-        <path d={BODY} fill={CREAM} />
+        <path d={BODY} fill={BROWN} />
         {!pass && (
           <g clipPath={`url(#${id}-body)`}>
-            {/* shade down his right side and under his chin, away from the light */}
-            <path d="M250 200 C300 250 304 370 240 430 L310 430 L310 200Z" fill={CREAM_SHADE} opacity="0.7" />
-            <ellipse cx="190" cy="226" rx="84" ry="26" fill={CREAM_SHADE} opacity="0.7" />
-            {/* soft chest feathers */}
-            <path d="M150 300 q10 12 20 0 q10 12 20 0 q10 12 20 0 M162 334 q10 12 20 0 q10 12 20 0 M172 366 q9 11 18 0" fill="none" stroke={CREAM_SHADE} strokeWidth="4" strokeLinecap="round" />
+            {/* brown back, a big cream front, shade under his chin and belly */}
+            <path d="M206 180 C168 226 150 292 164 350 C176 396 226 430 300 430 L300 180Z" fill={CREAM} />
+            <path d="M164 350 C176 396 226 430 300 430 L300 372 C262 404 204 400 164 350Z" fill={CREAM_SHADE} opacity="0.8" />
+            <ellipse cx="226" cy="222" rx="74" ry="24" fill={CREAM_SHADE} opacity="0.7" />
+            <path d="M84 330 C92 386 130 420 184 420 C150 404 124 372 116 322Z" fill={BROWN_DARK} opacity="0.5" />
+            {/* little flecks on his chest */}
+            <g fill={BROWN_LIGHT} opacity="0.85">
+              <path d="M222 282 q5 9 0 15 q-5 -6 0 -15Z M252 300 q5 9 0 15 q-5 -6 0 -15Z M228 330 q5 9 0 15 q-5 -6 0 -15Z M258 344 q5 9 0 15 q-5 -6 0 -15Z M236 374 q5 9 0 15 q-5 -6 0 -15Z" />
+            </g>
           </g>
         )}
       </g>
     </>
   )
 
-  const wing = (side: 'L' | 'R', pass: boolean) => (
-    <g ref={r(side === 'L' ? 'wingL' : 'wingR', pass)}>
+  const wing = (pass: boolean) => (
+    <g ref={r('wingL', pass)}>
       <path d={WING} fill={BROWN} />
       {!pass && (
         <g clipPath={`url(#${id}-wing)`}>
-          {/* the blue shoulder patch every kookaburra has, then rows of brown feathers */}
-          <path d="M-46 30 C-30 22 10 22 50 34 L50 74 C14 60 -22 60 -46 72Z" fill={BLUE} />
-          <path d="M-46 30 C-30 22 10 22 50 34 L50 44 C14 32 -22 32 -46 42Z" fill="#B5E3FB" />
-          <path d="M-38 62 q10 12 20 0 q10 12 20 0 q10 12 20 0 q10 12 20 0" fill="none" stroke={BLUE_DARK} strokeWidth="3.5" strokeLinecap="round" />
-          <path d="M-50 86 C-20 74 20 76 52 90 L52 150 L-50 150Z" fill={BROWN_DARK} opacity="0.55" />
+          {/* the blue patch every kookaburra has, then rows of brown feathers */}
+          <path d="M-46 44 C-30 36 10 36 50 48 L50 86 C14 72 -22 72 -46 84Z" fill={BLUE} />
+          <path d="M-46 44 C-30 36 10 36 50 48 L50 57 C14 45 -22 45 -46 55Z" fill="#B5E3FB" />
+          <path d="M-38 74 q10 11 20 0 q10 11 20 0 q10 11 20 0 q10 11 20 0" fill="none" stroke={BLUE_DARK} strokeWidth="3" strokeLinecap="round" />
+          <path d="M-50 96 C-20 84 20 86 52 100 L52 150 L-50 150Z" fill={BROWN_DARK} opacity="0.55" />
           <path d="M-12 -18 C12 -20 34 -6 42 20 C20 6 -6 4 -28 14 C-26 0 -20 -10 -12 -18Z" fill={BROWN_LIGHT} />
-          <path d="M-20 110 L-14 88 M8 112 L8 90" {...line(2.4)} />
+          <path d="M-20 108 L-14 90 M8 110 L8 92" {...line(2)} />
         </g>
       )}
-    </g>
-  )
-
-  const eye = (side: 'L' | 'R') => (
-    <g key={side} ref={part(`eye${side}`)}>
-      <g ref={part(`eye${side}Open`)}>
-        <ellipse rx="13.5" ry="16.5" fill="#2E1C1A" />
-        <g ref={part(`eye${side}Pupil`)}>
-          <circle cx="-4" cy="-6" r="5.2" fill="#fff" />
-          <circle cx="4.500" cy="5" r="2.3" fill="#fff" />
-        </g>
-      </g>
-      <path ref={part(`eye${side}Happy`)} d="M-14 5 Q0 -13 14 5" {...line(4.6)} style={{ display: 'none' }} />
     </g>
   )
 
@@ -283,7 +273,7 @@ export const Kooky = forwardRef<PuppetHandle, KookyProps>(function Kooky({ heigh
         {!pass && (
           <>
             <path d="M-14 -30 C28 -38 86 -26 124 -8 C84 -20 30 -24 -16 -18Z" fill={BEAK_TOP_LIGHT} />
-            <ellipse cx="6" cy="-14" rx="3.2" ry="2" fill="#3A2B33" />
+            <ellipse cx="14" cy="-14" rx="3.200" ry="2" fill="#3A2B33" />
           </>
         )}
       </g>
@@ -293,24 +283,32 @@ export const Kooky = forwardRef<PuppetHandle, KookyProps>(function Kooky({ heigh
   const head = (pass: boolean) => (
     <g ref={r('head', pass)}>
       <g ref={r('crest', pass)}>
-        {/* a tufty crest that flops as his head moves */}
-        <path d="M136 92 C122 74 126 56 142 62 C142 42 164 38 172 56 C184 36 208 42 204 64 C220 56 230 72 218 88Z" fill={BROWN} />
+        {/* a spiky crest at the back of his head that flops as he moves */}
+        <path d="M176 70 C156 54 130 50 106 58 C120 64 128 70 130 78 C112 78 98 86 90 100 C106 98 118 100 126 106 C114 112 106 122 104 136 C122 124 142 118 164 118Z" fill={BROWN} />
       </g>
       <path d={HEAD} fill={CREAM} />
       {!pass && (
         <>
           <g clipPath={`url(#${id}-head)`}>
-            {/* brown cap with a feathery edge */}
-            <path d="M80 40 H300 V118 C288 122 276 104 262 106 C248 108 236 92 220 96 C204 100 192 88 176 94 C160 100 146 94 130 106 C116 116 98 112 80 124Z" fill={BROWN} />
-            <path d="M118 84 C140 64 190 58 232 70 C196 68 152 74 124 94Z" fill={BROWN_LIGHT} />
-            {/* the stripe through each eye */}
-            <path d="M84 142 C108 128 140 126 164 138 C158 164 130 190 96 200 C88 182 84 162 84 142Z" fill={BROWN} />
-            <path d="M204 136 C230 124 262 126 290 140 C290 158 284 172 274 182 C248 178 220 162 204 136Z" fill={BROWN} />
-            <path d="M228 196 C254 214 262 232 250 250 L300 250 L300 150 C296 180 270 196 228 196Z" fill={CREAM_SHADE} opacity="0.7" />
+            {/* brown cap, running down the back of his head */}
+            <path d="M100 40 H310 V110 C292 100 268 96 244 100 C212 106 186 104 160 116 C140 126 128 150 122 190 L100 190Z" fill={BROWN} />
+            <path d="M150 92 C176 72 222 66 262 80 C226 78 186 84 158 104Z" fill={BROWN_LIGHT} />
+            {/* the stripe that runs back from his eye */}
+            <path d="M236 132 C204 126 166 136 134 160 C136 180 144 196 156 208 C186 198 218 180 240 160Z" fill={BROWN} />
+            {/* shade under his cheek */}
+            <path d="M176 236 C226 240 276 216 296 172 L300 250 L170 250Z" fill={CREAM_SHADE} opacity="0.7" />
           </g>
-          <ellipse ref={part('blush')} rx="19" ry="12" fill={PINK} opacity="0.85" />
-          {eye('L')}
-          {eye('R')}
+          <ellipse ref={part('blush')} rx="17" ry="11" fill={PINK} opacity="0.85" />
+          <g ref={part('eye')}>
+            <g ref={part('eyeOpen')}>
+              <ellipse rx="15" ry="18.500" fill="#2E1C1A" />
+              <g ref={part('eyePupil')}>
+                <circle cx="4" cy="-7" r="5.800" fill="#fff" />
+                <circle cx="-4.500" cy="6" r="2.500" fill="#fff" />
+              </g>
+            </g>
+            <path ref={part('eyeHappy')} d="M-15 6 Q0 -14 15 6" {...line(4.800)} style={{ display: 'none' }} />
+          </g>
           {/* the beak keeps its own outline over the face */}
           <g {...inkPass()}>{beak(true)}</g>
           {beak(false)}
@@ -334,16 +332,14 @@ export const Kooky = forwardRef<PuppetHandle, KookyProps>(function Kooky({ heigh
       </defs>
       <ellipse ref={part('shadow')} rx="96" ry="10" fill="#2B2350" opacity="0.2" />
       <g ref={part('root')} strokeLinejoin="round">
+        <g {...inkPass()}>{behind(true)}</g>
+        {behind(false)}
         <g {...inkPass()}>{lower(true)}</g>
         {lower(false)}
-        {(['L', 'R'] as const).map((s) => (
-          <g key={s}>
-            <g {...inkPass()}>{wing(s, true)}</g>
-            {wing(s, false)}
-          </g>
-        ))}
         <g {...inkPass()}>{head(true)}</g>
         {head(false)}
+        <g {...inkPass()}>{wing(true)}</g>
+        {wing(false)}
       </g>
     </svg>
   )
