@@ -4,10 +4,15 @@
 //
 // Each vertex says what it is made of (`pat`: u, v in meters across the face, the kind, and the height below which a
 // brick face turns to stone base courses), so the walkway can be flagstones down the middle with brick either side and
-// the wall's foot big grey blocks under the brick.
+// the wall's foot big grey blocks under the brick; and how it sits (`occ`, build.ts: how high above the floor, whether
+// the sun gets in). The wall is old: every brick its own shade with its top edge catching the light, rain streaks down
+// the faces, lichen, the walkway worn pale down the middle and darker in its corners, and the merlons' shadows lying
+// across it in the low sun. It's lit by the golden hour (air.ts), not the scene's lights.
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DoubleSide, MeshToonMaterial, ShaderMaterial, UniformsLib, UniformsUtils } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { toonGradient } from '../../../../engine3d/toon'
+import { AIR, AIR_GLSL, AIR_REL, airToon } from './air'
+import { HALF } from './course'
 
 /** China's warm-brown ink (STYLE.md). */
 export const INK = '#6E3B24'
@@ -18,7 +23,8 @@ export const K = {
   plain: 0,
   /** Brick in running bond, big grey stone blocks below `pat.w` (world height). */
   brick: 1,
-  /** The walkway: flagstones down the middle lane, brick paving either side, a kerb at the edges (u = s, v = lat). */
+  /** The walkway: flagstones down the middle lane, brick paving either side, a kerb at the edges (u = s, v = lat).
+   *  `pat.w` says which way the wall runs there and where its merlons stand (walkSun), for their shadows. */
   walk: 2,
   /** Big stone blocks (the base courses, the step risers, the arch stones). */
   stone: 3,
@@ -30,26 +36,57 @@ export const K = {
 
 export const PAT_SIZE = 4
 
-/** The brick toon: vertex colors, the toon bands, and the mortar lines of whatever `pat` says the face is made of. */
+/** The parapets the walkway's shadows fall from (wallGeo.ts): the outer one's height (left), its merlons' height over
+ *  it, their length and spacing; the inner one's height (right). */
+export const SHADOW_FROM = { outTop: 0.95, merlonH: 0.72, merlonLen: 1.0, pitch: 1.55, inTop: 0.9 }
+
+/** How much of the sun gets into a tower's hall (bounced in through the gateways). */
+export const INDOOR_SUN = 0.3
+
+/** The walkway's `pat.w`: which way the wall runs (its heading) and where the outer parapet's merlons start (m along
+ *  the wall, within one spacing), packed in one number (decoded in the shader). */
+export function walkSun(heading: number, merlonsFrom: number) {
+  const h = ((heading % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)
+  const ph = ((merlonsFrom % SHADOW_FROM.pitch) + SHADOW_FROM.pitch) % SHADOW_FROM.pitch
+  return Math.round(ph * 100) * 8 + h
+}
+
+/** The brick toon: vertex colors, the golden hour's light and air, and the mortar lines, wear and weather of whatever
+ *  `pat` says the face is made of. */
 export function brickMaterial(bag: Bag) {
   const m = bag.add(new MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() }))
-  m.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 pat;\nvarying vec4 vPat;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPat = pat;')
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec4 vPat;\n${PATTERN}`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= wallPattern(vPat);')
-  }
-  m.customProgramCacheKey = () => 'wall-brick'
+  airToon(m, 'brick', {
+    before: (sh) => {
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute vec4 pat;\nattribute vec2 occ;\nvarying vec4 vPat;\nvarying vec2 vOcc;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPat = pat;\nvOcc = occ;')
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', `#include <common>\nvarying vec4 vPat;\nvarying vec2 vOcc;\n${PATTERN}`)
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+          diffuseColor.rgb *= wallPattern(vPat);
+          airSunK = vOcc.y * walkSun(vPat);
+          airAO = mix(0.66, 1.0, smoothstep(-0.05, 0.75, vOcc.x)) * walkAO(vPat);`,
+        )
+    },
+  })
   return m
 }
 
 // (Every pattern: cells of w x h meters in rows, each row shifted by `off` of a cell; a mortar line `mw` meters wide
-// round each cell, anti-aliased by how many meters a pixel covers, fading out far away before it can shimmer; and each
-// cell a little lighter or darker than the next.)
+// round each cell, anti-aliased by how many meters a pixel covers, fading out far away before it can shimmer; each
+// cell a little lighter or darker than the next and now and then warmer, greyer or darker; and a bevel, its top edge
+// catching the light and its foot in shade. Then the weather over it all: rain streaks, lichen, grime.)
 const PATTERN = /* glsl */ `
 float wallHash(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
+float wallH2(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float wallNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(wallH2(i), wallH2(i + vec2(1.0, 0.0)), f.x), mix(wallH2(i + vec2(0.0, 1.0)), wallH2(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 vec3 cells(vec2 p, vec2 size, float off, float mw, float mortar, float vary) {
   float row = floor(p.y / size.y);
   float x = p.x / size.x + off * mod(row, 2.0);
@@ -59,33 +96,95 @@ vec3 cells(vec2 p, vec2 size, float off, float mw, float mortar, float vary) {
   vec2 fw = max(fwidth(p), vec2(1e-4));
   float inside = smoothstep(mw * 0.5 - fw.x, mw * 0.5 + fw.x, e.x) * smoothstep(mw * 0.5 - fw.y, mw * 0.5 + fw.y, e.y);
   float fade = 1.0 - smoothstep(size.y * 0.08, size.y * 0.3, max(fw.x, fw.y));
-  float tone = 1.0 + (wallHash(c) - 0.5) * vary;
-  return vec3(mix(1.0, mix(mortar, tone, inside), fade));
+  float h = wallHash(c);
+  float h2 = fract(h * 7.31 + 0.17);
+  vec3 tint = h2 < 0.26 ? vec3(1.07, 1.0, 0.86) : h2 < 0.48 ? vec3(0.92, 0.93, 0.96) : h2 < 0.55 ? vec3(0.78, 0.74, 0.72) : h2 < 0.62 ? vec3(1.1, 1.06, 0.97) : vec3(1.0);
+  float bw = mw * 1.6 + fw.y * 1.5;
+  float top = 1.0 - smoothstep(mw * 0.5, mw * 0.5 + bw, (1.0 - f.y) * size.y);
+  float foot = 1.0 - smoothstep(mw * 0.5, mw * 0.5 + bw, f.y * size.y);
+  float side = 1.0 - smoothstep(mw * 0.5, mw * 0.5 + bw, f.x * size.x);
+  vec3 brick = (1.0 + (h - 0.5) * vary) * tint * (1.0 + 0.16 * top - 0.18 * foot - 0.08 * side);
+  return mix(vec3(1.0), mix(vec3(mortar), brick, inside), fade);
+}
+// Rain streaks down a face (u along, v up), patches of lichen and grime: darker and a little green. (Fading out far
+// off, before the fine ones can shimmer.)
+vec3 weather(vec2 p, float k) {
+  vec2 fw = fwidth(p);
+  k *= 1.0 - smoothstep(0.05, 0.3, max(fw.x, fw.y));
+  if (k < 0.01) return vec3(1.0);
+  float streak = wallNoise(vec2(p.x * 2.1, p.y * 0.16)) * 0.75 + wallNoise(vec2(p.x * 5.3, p.y * 0.3)) * 0.25;
+  float where = wallNoise(p * 0.22 + 7.0);
+  float s = smoothstep(0.5, 0.82, streak) * smoothstep(0.35, 0.75, where);
+  float blot = wallNoise(p * 0.8 + 3.0) * 0.7 + where * 0.3;
+  float lichen = smoothstep(0.6, 0.76, blot) * smoothstep(0.3, 0.6, wallNoise(p * 0.15 + 21.0));
+  vec3 c = mix(vec3(1.0), vec3(0.74, 0.71, 0.7), s * 0.8 * k);
+  return c * mix(vec3(1.0), vec3(0.78, 0.86, 0.7), lichen * 0.7 * k);
 }
 vec3 wallPattern(vec4 pat) {
   float k = pat.z;
   vec2 p = pat.xy;
   if (k < 0.5) return vec3(1.0);
   if (k < 1.5) {
-    if (p.y < pat.w) return cells(p, vec2(1.55, 0.62), 0.37, 0.07, 0.8, 0.12) * vec3(0.93, 0.95, 1.0);
-    return cells(p, vec2(0.86, 0.3), 0.5, 0.05, 0.8, 0.1);
+    if (p.y < pat.w) return cells(p, vec2(1.55, 0.62), 0.37, 0.07, 0.76, 0.14) * vec3(0.92, 0.94, 0.98) * weather(p, 1.3);
+    return cells(p, vec2(0.86, 0.3), 0.5, 0.05, 0.76, 0.14) * weather(p, 1.0);
   }
   if (k < 2.5) {
     float a = abs(p.y);
-    if (a < 0.86) return cells(vec2(p.y + 0.86, p.x), vec2(1.72, 1.2), 0.0, 0.07, 0.82, 0.09) * vec3(1.05, 1.05, 1.03);
-    if (a < 2.42) return cells(vec2(p.x, a), vec2(0.62, 0.32), 0.5, 0.045, 0.84, 0.1) * vec3(1.0, 0.96, 0.9);
-    return cells(p, vec2(1.6, 1.0), 0.0, 0.06, 0.82, 0.08) * vec3(0.94, 0.95, 0.98);
+    // (Worn smooth and pale down the middle where everyone walks; grime and moss gathering toward the edges.)
+    float worn = 1.0 + 0.06 * (1.0 - smoothstep(0.4, 1.8, a));
+    float edge = smoothstep(${(HALF - 0.9).toFixed(2)}, ${HALF.toFixed(2)}, a);
+    float blot = wallNoise(p * 0.7 + 5.0) * 0.6 + wallNoise(p * 2.3) * 0.4;
+    vec3 grime = mix(vec3(1.0), vec3(0.84, 0.86, 0.78), edge * smoothstep(0.35, 0.75, blot)) * (1.0 - 0.07 * smoothstep(0.55, 0.8, blot));
+    vec3 base;
+    if (a < 0.86) base = cells(vec2(p.y + 0.86, p.x), vec2(1.72, 1.2), 0.0, 0.07, 0.78, 0.12) * vec3(1.05, 1.05, 1.03);
+    else if (a < 2.42) base = cells(vec2(p.x, a), vec2(0.62, 0.32), 0.5, 0.045, 0.8, 0.13) * vec3(1.0, 0.96, 0.9);
+    else base = cells(p, vec2(1.6, 1.0), 0.0, 0.06, 0.78, 0.1) * vec3(0.94, 0.95, 0.98);
+    return base * worn * grime;
   }
-  if (k < 3.5) return cells(p, vec2(1.3, 0.55), 0.41, 0.07, 0.8, 0.12);
+  if (k < 3.5) return cells(p, vec2(1.3, 0.55), 0.41, 0.07, 0.76, 0.15) * weather(p, 1.1);
   if (k < 4.5) {
     float fw = max(fwidth(p.x), 1e-4);
     float f = fract(p.x / 0.42);
     float e = min(f, 1.0 - f) * 0.42;
     float groove = smoothstep(0.05 - fw, 0.05 + fw, e);
     float fade = 1.0 - smoothstep(0.03, 0.12, fw);
-    return vec3(mix(1.0, mix(0.74, 1.0, groove), fade));
+    return vec3(mix(1.0, mix(0.74, 1.0, groove), fade)) * weather(p, 0.5);
   }
-  return cells(p, vec2(0.7, 0.7), 0.5, 0.05, 0.84, 0.08);
+  return cells(p, vec2(0.7, 0.7), 0.5, 0.05, 0.8, 0.12) * weather(p, 0.8);
+}
+// How much of the sun reaches the walkway: the low sun throws the parapets' shadows across it, the outer one's merlons
+// a row of teeth (the walkway as flat, the parapets as walls straight up from its edges).
+uniform float uShadowK;
+float walkSun(vec4 pat) {
+  if (pat.z < 1.5 || pat.z > 2.5 || pat.w < 0.0) return 1.0;
+  float ph = floor(pat.w / 8.0);
+  float h = pat.w - ph * 8.0;
+  ph *= 0.01;
+  vec3 right = vec3(cos(h), 0.0, -sin(h));
+  vec3 fwd = vec3(-sin(h), 0.0, -cos(h));
+  float sr = dot(uSunDir, right);
+  float sa = dot(uSunDir, fwd);
+  float su = max(uSunDir.y, 0.02);
+  float lat = pat.y;
+  float shade = 0.0;
+  if (sr < -0.01) {
+    float t = (lat + ${HALF.toFixed(2)}) / -sr;
+    float up = su * t;
+    float m = mod(pat.x + sa * t - ph, ${SHADOW_FROM.pitch.toFixed(2)});
+    float merlon = smoothstep(0.0, 0.05, m) * (1.0 - smoothstep(${SHADOW_FROM.merlonLen.toFixed(2)}, ${(SHADOW_FROM.merlonLen + 0.05).toFixed(2)}, m));
+    float wall = 1.0 - smoothstep(${SHADOW_FROM.outTop.toFixed(2)} - 0.04, ${SHADOW_FROM.outTop.toFixed(2)} + 0.04, up);
+    float teeth = merlon * (1.0 - smoothstep(${(SHADOW_FROM.outTop + SHADOW_FROM.merlonH).toFixed(2)} - 0.04, ${(SHADOW_FROM.outTop + SHADOW_FROM.merlonH).toFixed(2)} + 0.04, up));
+    shade = max(wall, teeth);
+  } else if (sr > 0.01) {
+    float t = (${HALF.toFixed(2)} - lat) / sr;
+    shade = 1.0 - smoothstep(${SHADOW_FROM.inTop.toFixed(2)} - 0.04, ${SHADOW_FROM.inTop.toFixed(2)} + 0.04, su * t);
+  }
+  return 1.0 - shade * uShadowK;
+}
+// The walkway darker in its corners against the parapets.
+float walkAO(vec4 pat) {
+  if (pat.z < 1.5 || pat.z > 2.5) return 1.0;
+  return mix(0.7, 1.0, smoothstep(0.0, 0.5, ${HALF.toFixed(2)} - abs(pat.y)));
 }
 `
 
@@ -95,9 +194,10 @@ vec3 wallPattern(vec4 pat) {
 export function glowMaterial(bag: Bag) {
   const m = bag.add(
     new ShaderMaterial({
-      uniforms: UniformsUtils.merge([UniformsLib.fog, { uLit: { value: new Array(12).fill(0) }, uAll: { value: 0 } }]),
+      uniforms: { ...UniformsUtils.merge([UniformsLib.fog, { uLit: { value: new Array(12).fill(0) }, uAll: { value: 0 } }]), ...AIR },
       vertexShader: /* glsl */ `
         #include <fog_pars_vertex>
+        varying vec3 vAirRel;
         attribute vec3 dark;
         attribute float tw;
         attribute float wave;
@@ -111,6 +211,7 @@ export function glowMaterial(bag: Bag) {
           k = max(k, smoothstep(wave, wave + 0.05, uAll));
           vCol = mix(dark, color, k);
           vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+          ${AIR_REL}
           gl_Position = projectionMatrix * mvPosition;
           #include <fog_vertex>
         }
@@ -118,10 +219,14 @@ export function glowMaterial(bag: Bag) {
       fragmentShader: /* glsl */ `
         #include <fog_pars_fragment>
         varying vec3 vCol;
+        varying vec3 vAirRel;
+        ${AIR_GLSL}
         void main() {
           gl_FragColor = vec4(vCol, 1.0);
           #include <colorspace_fragment>
-          #include <fog_fragment>
+          #ifdef USE_FOG
+          gl_FragColor.rgb = airHaze(gl_FragColor.rgb, vAirRel, 1.0, fogNear, fogFar);
+          #endif
         }
       `,
       vertexColors: true,

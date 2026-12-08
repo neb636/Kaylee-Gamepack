@@ -2,14 +2,16 @@
 // broadleaf crowns each their own green, flat-topped pines, the first autumn colors, now and then a pink one), more wall
 // with little towers riding the far ridges, range behind range of hazy blue mountains, mist in the valleys, and the sun
 // going down ahead of him while a full moon comes up behind.
-import { BackSide, BufferAttribute, BufferGeometry, Color, CylinderGeometry, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, type MeshToonMaterial, Quaternion, ShaderMaterial, Sprite, SpriteMaterial, Vector3 } from 'three'
+import { BackSide, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshToonMaterial, Quaternion, ShaderMaterial, Sprite, SpriteMaterial, Vector3 } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
-import { buildMist, buildRidges, hazy, type Box, type Ridge } from '../../../../engine3d/far'
+import { buildMist, buildRidges, type Box, type Ridge } from '../../../../engine3d/far'
 import { forestKinds, type PlantKind } from '../../../../engine3d/forest'
 import { fbm, rng } from '../../../../engine3d/noise'
 import { hullGeometry, instancedOutlineMaterial } from '../../../../engine3d/outline'
 import { joinParts, leafBlob, plantPart, tintedToon } from '../../../../engine3d/plants'
 import { over, radialAlpha, softTexture } from '../../../../engine3d/softTexture'
+import { toonGradient } from '../../../../engine3d/toon'
+import { airToon } from './air'
 import type { Halos } from './brick'
 import { crownOver, Crowns, DISSOLVE, DITHER, type Crown, type Leaves } from './crowns'
 import type { GlowBuild, V3 } from './build'
@@ -296,9 +298,9 @@ export class Forest {
     }
   }
 
-  /** Picks the full trees to draw round the camera (when it has moved or turned enough); the crowns follow the light. */
-  update(cam: Vector3, look: Vector3, amb: Color, sun: Color, reach: number) {
-    this.crowns.update(cam, DETAIL, amb, sun, reach)
+  /** Picks the full trees to draw round the camera (when it has moved or turned enough). */
+  update(cam: Vector3, look: Vector3, reach: number) {
+    this.crowns.update(cam, DETAIL, reach)
     const flat = Math.hypot(look.x, look.z)
     const fx = flat > 0.3 ? look.x / flat : 0
     const fz = flat > 0.3 ? look.z / flat : 0
@@ -313,21 +315,31 @@ export class Forest {
   }
 }
 
-/** The plants' tinted toon (the engine's), dissolving in over the band past DETAIL where the crowns dissolve out. */
+/** The plants' tinted toon (the engine's), dissolving in over the band past DETAIL where the crowns dissolve out, lit by
+ *  the golden hour (air.ts). */
 function dissolving(bag: Bag): MeshToonMaterial {
   const base = tintedToon()
   const m = bag.add(base.clone())
-  m.onBeforeCompile = (sh, r) => {
-    base.onBeforeCompile(sh, r)
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', `#include <common>\nvarying float vNear;\n${DITHER}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvNear = dissolveNear(distance((modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz, cameraPosition.xz), ${DETAIL.toFixed(1)});`)
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying float vNear;\n${DITHER}`)
-      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vNear <= dissolveAt(gl_FragCoord.xy)) discard;')
-  }
-  m.customProgramCacheKey = () => 'wall-dissolving-toon'
+  airToon(m, 'trees', {
+    before: (sh) => {
+      base.onBeforeCompile(sh, undefined as never)
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', `#include <common>\nvarying float vNear;\n${DITHER}`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>\nvNear = dissolveNear(distance((modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz, cameraPosition.xz), ${DETAIL.toFixed(1)});`)
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', `#include <common>\nvarying float vNear;\n${DITHER}`)
+        .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vNear <= dissolveAt(gl_FragCoord.xy)) discard;')
+    },
+  })
   return m
+}
+
+/** The land's own hazy toon for things far off (the far ridges and walls): lit by the golden hour, `haze` of the air's
+ *  color mixed in, and the distance haze thinner on it (it's far off: all of it would hide it). */
+export function airHazy(haze: number, bag: Bag, side = 0, canopy = 0) {
+  const m = bag.add(new MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() }))
+  if (side) m.side = DoubleSide
+  return airToon(m, `hazy-${haze}-${canopy}`, { thin: 0.32, extraHaze: haze, canopy })
 }
 
 /** The trees' ink line in China's warm brown (the engine's instanced line, recolored), thinning to nothing by INK m from
@@ -350,13 +362,16 @@ function brownOutline(bag: Bag) {
 
 // ---------------------------------------------------------------------------------------------- far away
 
-/** The rings of mountains: green near, then blue-green, blue, and nearly the sky. */
+/** The rings of mountains: forest green near, then blue-green, blue, and nearly the sky; the near two forested
+ *  (`CANOPY`: how big their crowns are, m). */
 const RINGS: Ridge[] = [
-  { color: '#76A88E', haze: 0.36, h: [95, 175], out: 40 },
-  { color: '#7AA2A8', haze: 0.48, h: [140, 235], out: 230 },
+  { color: '#5C9E5E', haze: 0.22, h: [95, 175], out: 40 },
+  { color: '#6E9E8A', haze: 0.42, h: [140, 235], out: 230 },
   { color: '#8299C2', haze: 0.6, h: [175, 290], out: 430 },
   { color: '#9DA4D0', haze: 0.72, h: [205, 330], out: 640 },
 ]
+
+const CANOPY = [15, 22]
 
 /** The far mountains round the ground's grid, and the crest of the nearest ring (for its wall). */
 export function buildFar(ground: Ground, bag: Bag) {
@@ -365,6 +380,11 @@ export function buildFar(ground: Ground, bag: Bag) {
   const corners = [ground.xz(ground.u0 + 260, -620), ground.xz(ground.u0 + 260, 620), ground.xz(ground.u1 - 300, -620), ground.xz(ground.u1 - 300, 620)]
   const box: Box = { x0: Math.min(...corners.map((c) => c[0])), x1: Math.max(...corners.map((c) => c[0])), z0: Math.min(...corners.map((c) => c[1])), z1: Math.max(...corners.map((c) => c[1])) }
   const g = buildRidges(box, ground.y0, ground.seed, bag, RINGS, '#4F8A58')
+  // (Lit by the golden hour and hazed by the air, like the rest of the land: the engine's own haze is the scene's fog.)
+  g.children.forEach((c, k) => {
+    const mesh = c as Mesh
+    mesh.material = airHazy(k < RINGS.length ? RINGS[k].haze : 0.2, bag, k < RINGS.length ? 1 : 0, CANOPY[k] ?? 0)
+  })
   // (Ring 0's crest: the 5th row of each of its columns, see engine3d/far.ts.)
   const pos = ((g.children[0] as Mesh).geometry as BufferGeometry).attributes.position
   const crest: V3[] = []
@@ -437,8 +457,8 @@ export function buildFarWalls(ground: Ground, line: WallLine, crest: V3[], glow:
   }
   const order = (pts: V3[]) => pts.sort((a, b) => ground.uv(a[0], a[2])[1] - ground.uv(b[0], b[2])[1])
   for (const pts of [order(ahead), order(behind)]) if (pts.length > 2) along(pts, 9, 16, ringWall, [90, 130], 16)
-  root.add(new Mesh(bag.add(near.geometry()), hazy(0.22, bag)))
-  if (ringWall.count) root.add(new Mesh(bag.add(ringWall.geometry()), hazy(0.3, bag)))
+  root.add(new Mesh(bag.add(near.geometry()), airHazy(0.22, bag)))
+  if (ringWall.count) root.add(new Mesh(bag.add(ringWall.geometry()), airHazy(0.3, bag)))
   return root
 }
 

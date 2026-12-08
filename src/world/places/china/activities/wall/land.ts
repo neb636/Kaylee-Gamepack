@@ -2,15 +2,16 @@
 // ridge like Jinshanling's (ridge.ts), its walkway, parapets and steps (wallGeo.ts), the watchtowers he runs through
 // (towers.ts), the forest packed down the slopes, more wall on the far ridges, rings of hazy blue mountains, mist in the
 // valleys (scenery.ts), and the sky's evening: golden hour as he sets off, dusk by the summit, blue hour with the full
-// moon for the ending (`dusk` 0..1). The bricks' mortar is drawn in their shader (brick.ts).
+// moon for the ending (`dusk` 0..1). The bricks' mortar, wear and weather are drawn in their shader (brick.ts). The land
+// is lit by one low sun and hazed by the air (air.ts), under its own sky (sky.ts).
 //
 // Culled by piece: the wall in ~100 m sectors (in full near the camera, simply far off, dissolving from one to the
 // other across a band: fade.ts), the forest in tiles (full trees near the camera, simple crowns further,
 // a sparse far canopy everywhere), the ground in chunks.
 import { Color, Fog, Group, Mesh, Vector3, type Camera, type Object3D, type Scene } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
-import { buildSky } from '../../../../engine3d/far'
 import type { makeLights } from '../../../../engine3d/toon'
+import { AIR } from './air'
 import { brickMaterial, glowMaterial, haloMaterial, Halos } from './brick'
 import { GlowBuild } from './build'
 import { TOWER_N, type Course } from './course'
@@ -18,6 +19,7 @@ import { Ground } from './ridge'
 import { buildFar, buildFarWalls, buildSunMoon, buildValleyMist, Forest } from './scenery'
 import { buildTower, type TowerOut, type TowerSpec } from './towers'
 import { WALL_BAND, WALL_NEAR } from './fade'
+import { buildWallSky } from './sky'
 import { buildWallParts, Sectors, WallLine } from './wallGeo'
 
 /** The world's lights (toon.ts makeLights). `follow` resets their intensities each frame, then `Land.update` runs, so the
@@ -46,23 +48,44 @@ export interface Land {
   counts(): Record<string, number>
 }
 
-/** The evening, as keyframes of `dusk`: the sky overhead and at the horizon, the haze, the sun's and the ambient light's
- *  colors and strengths (never below a floor: the walkway, the things on it and Hou Hou stay bright), and how far the
- *  haze reaches. */
+/** The evening, as keyframes of `dusk`. For Hou Hou and the things on the walkway (the scene's own lights): the sun's
+ *  and the ambient light's colors and strengths (never below a floor: they stay bright). For the land (air.ts): the
+ *  light's height (degrees; past sunset the afterglow, then the moon), its color on a face square to it, the sky's light
+ *  from above, the warm bounce from below, the lavender in the shade (multipliers), and how dark the parapets' shadows
+ *  are. For the air and the sky (as they show on screen): the haze toward the sun and away from it, the sun's glow
+ *  (added), the sky overhead, the clouds' lit side and shade, how much cloud and how many stars, how thick the valley
+ *  mist is, and how far the haze reaches. */
 const EVENING = {
   at: [0, 0.45, 0.8, 1],
-  top: ['#86BDEB', '#7F96D8', '#5D69B8', '#33448C'],
-  horizon: ['#FFE2B4', '#FFC2A8', '#ECACC4', '#9792D0'],
-  fog: ['#B6CECB', '#C6C2CF', '#B8ABCC', '#8E8DC8'],
   sun: ['#FFEAC8', '#FFD2B0', '#F6BCC0', '#B4BEF2'],
   sunK: [1.05, 0.95, 0.82, 0.66],
   amb: ['#FFF4E6', '#FCEAEC', '#ECE0F6', '#CFD0F4'],
   ambK: [1, 0.97, 0.93, 0.9],
-  near: [170, 160, 140, 120],
-  far: [1600, 1480, 1320, 1120],
+  lightUp: [24, 12, 9, 30],
+  light: [[1.05, 0.64, 0.3], [0.92, 0.48, 0.38], [0.4, 0.28, 0.46], [0.3, 0.36, 0.62]],
+  skyLight: [[0.44, 0.48, 0.6], [0.46, 0.45, 0.66], [0.5, 0.5, 0.78], [0.4, 0.44, 0.78]],
+  ground: [[0.48, 0.38, 0.28], [0.46, 0.36, 0.34], [0.42, 0.36, 0.48], [0.32, 0.32, 0.48]],
+  shade: [[0.1, 0.09, 0.26], [0.12, 0.08, 0.26], [0.12, 0.1, 0.26], [0.1, 0.1, 0.24]],
+  shadow: [0.72, 0.55, 0, 0],
+  rays: [1, 0.8, 0.2, 0],
+  hazeSun: ['#FFD9A4', '#FFBFA4', '#EAAACB', '#848BCB'],
+  hazeAway: ['#B7C6DE', '#BAB2D6', '#A29FD2', '#7680BE'],
+  glow: [[0.45, 0.3, 0.1], [0.42, 0.2, 0.12], [0.22, 0.08, 0.16], [0.08, 0.1, 0.2]],
+  top: ['#7FAEE4', '#7F96D8', '#5D69B8', '#33448C'],
+  cloudLit: ['#FFE6B8', '#FFC0A6', '#E8A2C0', '#8C92CE'],
+  cloudShade: ['#CDB1CC', '#B396C4', '#8780BE', '#55609E'],
+  clouds: [1, 1, 0.85, 0.45],
+  stars: [0, 0, 0.2, 1],
+  mist: [0.5, 0.5, 0.5, 0.55],
+  near: [170, 170, 190, 220],
+  far: [1600, 1550, 1750, 2300],
 }
 
 const SEED = 7
+/** How high over the valley floors the mist reaches (m). */
+const MIST_UP = 40
+/** How far left of straight ahead the sun is (tan of the angle). */
+const SUN_LEFT = 0.38
 
 export function buildLand(course: Course, scene: Scene, bag: Bag, lights: Lights): Land {
   const t0 = performance.now()
@@ -112,26 +135,28 @@ export function buildLand(course: Course, scene: Scene, bag: Bag, lights: Lights
   root.add(haloMesh)
 
   // ---- The sky, the sun and the moon ----
-  const sky = buildSky(bag)
+  const sky = buildWallSky(bag)
   root.add(sky.mesh)
   const sm = buildSunMoon(bag)
   root.add(sm.sun, sm.sunGlow, sm.moon, sm.moonGlow)
-  // The sun low ahead and a little left of the way he runs; the full moon behind, over the wall he came along (seen when
-  // looking back from the summit).
+  // The sun low ahead and a little left of the way he runs (he runs into the golden light, the towers ahead against the
+  // glow); the full moon behind, over the wall he came along (seen when looking back from the summit).
   const fwd = new Vector3(ground.fx, 0, ground.fz)
   const right = new Vector3(-ground.fz, 0, ground.fx)
-  const sunDir = fwd.clone().addScaledVector(right, -0.75).normalize()
+  const sunDir = fwd.clone().addScaledVector(right, -SUN_LEFT).normalize()
   const moonDir = fwd.clone().negate().addScaledVector(right, 0.3).normalize()
+  // (The valley mist lies from the valley floors up to well under the wall.)
+  AIR.uMist.value.set(ground.y0, ground.y0 + MIST_UP, 0)
 
   const lit = new Array(12).fill(0)
   let all = 0
   const buildMs = performance.now() - t0
-  const col = { top: new Color(), horizon: new Color(), fog: new Color(), sun: new Color(), amb: new Color(), a: new Color(), b: new Color() }
+  const col = { top: new Color(), sun: new Color(), amb: new Color(), a: new Color(), b: new Color() }
   const dir = new Vector3()
+  const lightDir = new Vector3()
+  const moonUpDir = new Vector3()
   const cam = new Vector3()
   const look = new Vector3()
-  const ambLight = new Color()
-  const sunLight = new Color()
 
   /** A keyframed color or number at `dusk`. */
   const key = (k: number) => {
@@ -143,6 +168,19 @@ export function buildLand(course: Course, scene: Scene, bag: Bag, lights: Lights
   }
   const lerpC = (out: Color, list: string[], k: { i: number; t: number }) => out.set(list[k.i]).lerp(col.a.set(list[k.i + 1]), k.t)
   const lerpN = (list: number[], k: { i: number; t: number }) => list[k.i] + (list[k.i + 1] - list[k.i]) * k.t
+  /** A keyframed multiplier (linear, for the light). */
+  const lerpV = (out: Color, list: number[][], k: { i: number; t: number }) => {
+    const a = list[k.i]
+    const b = list[k.i + 1]
+    return out.setRGB(a[0] + (b[0] - a[0]) * k.t, a[1] + (b[1] - a[1]) * k.t, a[2] + (b[2] - a[2]) * k.t)
+  }
+  /** A keyframed color as it shows on screen (sRGB numbers, for the haze and the sky). */
+  const lerpS = (out: Color, list: string[], k: { i: number; t: number }) => lerpC(out, list, k).convertLinearToSRGB()
+  /** A direction `elev` degrees up toward `d` (flat). */
+  const upToward = (out: Vector3, d: Vector3, elev: number) => {
+    const e = (elev * Math.PI) / 180
+    return out.copy(d).multiplyScalar(Math.cos(e)).setY(Math.sin(e)).normalize()
+  }
   const place = (o: Object3D, d: Vector3, elev: number, dist: number) => {
     const e = (elev * Math.PI) / 180
     o.position.copy(cam).addScaledVector(dir.copy(d).multiplyScalar(Math.cos(e)).setY(Math.sin(e)), dist)
@@ -172,28 +210,37 @@ export function buildLand(course: Course, scene: Scene, bag: Bag, lights: Lights
       cam.copy(camera.position)
       sky.mesh.position.copy(cam)
       const k = key(Math.min(1, Math.max(0, dusk)))
-      lerpC(col.top, EVENING.top, k)
-      lerpC(col.horizon, EVENING.horizon, k)
-      lerpC(col.fog, EVENING.fog, k)
-      sky.set(col.top, col.horizon)
-      fog.color.copy(col.fog)
-      bg.copy(col.fog)
+      // The air and the sky.
+      lerpS(AIR.uHazeSun.value, EVENING.hazeSun, k)
+      lerpS(AIR.uHazeAway.value, EVENING.hazeAway, k)
+      lerpV(AIR.uGlow.value, EVENING.glow, k)
+      lerpS(sky.u.uTop.value, EVENING.top, k)
+      lerpS(sky.u.uCloudLit.value, EVENING.cloudLit, k)
+      lerpS(sky.u.uCloudShade.value, EVENING.cloudShade, k)
+      sky.u.uCloudK.value = lerpN(EVENING.clouds, k)
+      sky.u.uStars.value = lerpN(EVENING.stars, k)
+      sky.u.uTime.value = t
+      AIR.uMist.value.z = lerpN(EVENING.mist, k)
+      // (Three's own fog, for Hou Hou and the things on the walkway: between the two hazes.)
+      fog.color.copy(AIR.uHazeSun.value).lerp(AIR.uHazeAway.value, 0.6).convertSRGBToLinear()
+      bg.copy(fog.color)
       fog.near = lerpN(EVENING.near, k)
       fog.far = lerpN(EVENING.far, k)
-      // The light: warm and low, then rosy, then the blue of the evening (never too dim to see him by).
+      // The light on Hou Hou and the things on the walkway: warm and low, then rosy, then the blue of the evening (never
+      // too dim to see him by).
       lights.sun.color.copy(lerpC(col.sun, EVENING.sun, k))
       lights.sun.intensity *= lerpN(EVENING.sunK, k)
       lights.ambient.color.copy(lerpC(col.amb, EVENING.amb, k))
       lights.ambient.intensity *= lerpN(EVENING.ambK, k)
       // The sun going down ahead; the moon coming up behind.
-      const sunUp = 2.6 - 7 * Math.min(1, dusk / 0.45)
+      const sunUp = 5 - 10 * Math.min(1, dusk / 0.45)
       place(sm.sun, sunDir, sunUp, 2250)
       place(sm.sunGlow, sunDir, sunUp, 2240)
       sm.sun.scale.setScalar(95)
-      sm.sunGlow.scale.setScalar(700)
+      sm.sunGlow.scale.setScalar(900)
       sm.sun.visible = sm.sunGlow.visible = sunUp > -4
       sm.sun.material.color.set('#FFF4D6').lerp(col.a.set('#FF9A6A'), Math.min(1, dusk / 0.5))
-      sm.sunGlow.material.opacity = 0.75 * (1 - Math.min(1, dusk / 0.6))
+      sm.sunGlow.material.opacity = 0.8 * (1 - Math.min(1, dusk / 0.6))
       const moonUp = -5 + 19 * Math.min(1, Math.max(0, (dusk - 0.86) / 0.14))
       place(sm.moon, moonDir, moonUp, 2250)
       place(sm.moonGlow, moonDir, moonUp, 2240)
@@ -201,6 +248,21 @@ export function buildLand(course: Course, scene: Scene, bag: Bag, lights: Lights
       sm.moonGlow.scale.setScalar(620)
       sm.moon.visible = sm.moonGlow.visible = dusk > 0.84
       sm.moonGlow.material.opacity = 0.6 * Math.min(1, Math.max(0, (dusk - 0.85) / 0.15))
+      // The land's light: from the sun (then its afterglow), turning to the moon's for the night; and the glow in the
+      // sky with it.
+      const toMoon = Math.min(1, Math.max(0, (dusk - 0.82) / 0.16))
+      upToward(lightDir, sunDir, lerpN(EVENING.lightUp, k))
+      upToward(moonUpDir, moonDir, lerpN(EVENING.lightUp, k))
+      AIR.uSunDir.value.copy(lightDir).lerp(moonUpDir, toMoon).normalize()
+      upToward(lightDir, sunDir, Math.max(sunUp, 0))
+      upToward(moonUpDir, moonDir, Math.max(moonUp, 4))
+      AIR.uSunSky.value.copy(lightDir).lerp(moonUpDir, toMoon).normalize()
+      lerpV(AIR.uSunCol.value, EVENING.light, k)
+      lerpV(AIR.uSkyAmb.value, EVENING.skyLight, k)
+      lerpV(AIR.uGroundAmb.value, EVENING.ground, k)
+      lerpV(AIR.uShade.value, EVENING.shade, k)
+      AIR.uShadowK.value = lerpN(EVENING.shadow, k)
+      AIR.uRays.value = lerpN(EVENING.rays, k)
       // The glows: a lit window or beacon shows more as the evening comes on.
       haloMat.uniforms.uTime.value = t
       haloMat.uniforms.uGain.value = 0.55 + 0.5 * dusk
@@ -219,9 +281,7 @@ export function buildLand(course: Course, scene: Scene, bag: Bag, lights: Lights
         m.visible = sph.center.distanceTo(cam) - sph.radius < reach + 400
       }
       camera.getWorldDirection(look)
-      ambLight.copy(lights.ambient.color).multiplyScalar(lights.ambient.intensity / Math.PI)
-      sunLight.copy(lights.sun.color).multiplyScalar(lights.sun.intensity / Math.PI)
-      forest.update(cam, look, ambLight, sunLight, fog.far + 60)
+      forest.update(cam, look, fog.far + 60)
     },
     counts: () => ({
       towers: course.towers.length,

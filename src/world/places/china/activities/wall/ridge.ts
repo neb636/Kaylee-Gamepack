@@ -7,10 +7,11 @@
 // The grid's frame: `u` meters along the wall's general direction (from Ye Ye's tower toward the summit), `v` meters to
 // its right. The wall itself zig-zags a little in v (it turns at the towers) and runs on past both ends of the course as
 // a ridge line (`line`), so the ridge never just stops.
-import { BufferAttribute, BufferGeometry, Color, Group, Mesh } from 'three'
+import { BufferAttribute, BufferGeometry, Color, Group, Mesh, MeshToonMaterial } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { fbm, hash } from '../../../../engine3d/noise'
-import { toon } from '../../../../engine3d/toon'
+import { toonGradient } from '../../../../engine3d/toon'
+import { airToon } from './air'
 import { TOWER_N, type Course } from './course'
 
 const smooth = (a: number, b: number, x: number) => {
@@ -348,14 +349,15 @@ export class Ground {
   /** The ground's meshes: chunks of the near grid and of the far grids, colored by what grows there. */
   meshes(bag: Bag): Group {
     const g = new Group()
-    this.chunks(this.near, CHUNK, bag, g, false)
-    for (const s of this.sides) this.chunks(s, 32, bag, g, true)
+    // (Lit by the golden hour, air.ts.)
+    const mat = bag.add(airToon(new MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() }), 'ground'))
+    this.chunks(this.near, CHUNK, bag, g, false, mat)
+    for (const s of this.sides) this.chunks(s, 32, bag, g, true, mat)
     return g
   }
 
-  private chunks(gr: Grid, chunk: number, bag: Bag, into: Group, outer: boolean) {
+  private chunks(gr: Grid, chunk: number, bag: Bag, into: Group, outer: boolean, mat: MeshToonMaterial) {
     const nv = gr.nv
-    const mat = toon('#ffffff', true)
     const col = new Color()
     const tmp = new Color()
     // Normals from the grid (the same either side of a chunk's edge, so no seams in the light).

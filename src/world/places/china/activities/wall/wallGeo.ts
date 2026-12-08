@@ -7,10 +7,11 @@
 import { Group, Mesh, Vector3, type BufferGeometry, type MeshToonMaterial } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { makeHull } from '../../../../engine3d/outline'
-import { INK, K } from './brick'
+import { INDOOR_SUN, INK, K, SHADOW_FROM, walkSun } from './brick'
 import { MeshBuild, type V3 } from './build'
 import { HALF, type Course, type Sample } from './course'
 import { fadingBrick, fadingInk } from './fade'
+import { hash } from '../../../../engine3d/noise'
 import type { Ground } from './ridge'
 
 export const BRICK = '#CDB89A'
@@ -22,12 +23,14 @@ const LOOP = '#5E4A40'
 /** The outer (crenellated, left) parapet: its inside face, its outside face, the coping's height; its merlons. */
 const OUT_IN = -HALF
 const OUT_OUT = -HALF - 0.55
-const OUT_TOP = 0.95
-const MERLON = { len: 1.0, pitch: 1.55, h: 0.72 }
+const OUT_TOP = SHADOW_FROM.outTop
+const MERLON = { len: SHADOW_FROM.merlonLen, pitch: SHADOW_FROM.pitch, h: SHADOW_FROM.merlonH }
 /** The inner (plain, right) parapet. */
 const IN_IN = HALF
 const IN_OUT = HALF + 0.45
-const IN_TOP = 0.9
+const IN_TOP = SHADOW_FROM.inTop
+/** The stone caps on the parapets and merlons: how far they stand out past the brick, and how thick they are (m). */
+const CAP = { over: 0.06, h: 0.08 }
 /** How much the wall's faces lean in as they rise (m out per m down), and how far under the walkway the stone base
  *  courses start. */
 const BATTER = 0.07
@@ -147,6 +150,24 @@ export function buildWallParts(line: WallLine, sectors: Sectors, gaps: Gap[]) {
   const { sA, sB } = line
   const ground = line.ground
   const up: V3 = [0, 1, 0]
+  // The stretches between the towers, per side (and before the first, after the last).
+  const spansOf = (side: number) => {
+    const spans: [number, number][] = []
+    let from = sA
+    for (const g of gaps) {
+      spans.push([from, g.from[side]])
+      from = g.to[side]
+    }
+    spans.push([from, sB])
+    return spans
+  }
+  // (The walkway's shadows: which way the wall runs at s and where that stretch's merlons start; none in a hall.)
+  const left = spansOf(-1)
+  const sun = (s: number) => {
+    const span = left.find(([a, b]) => s >= a - 0.5 && s <= b + 0.5) ?? left[0]
+    return walkSun(line.heading(s), span[0] + 0.35)
+  }
+  const indoors = (s: number) => (line.course.towerAt(s) ? { sun: INDOOR_SUN } : undefined)
 
   // ---- The walkway (all the way through the towers: it is their halls' floor too), and steps where it's steep ----
   const stations: number[] = []
@@ -170,21 +191,13 @@ export function buildWallParts(line: WallLine, sectors: Sectors, gaps: Gap[]) {
     const sec = sectors.at(m)
     const q: V3[] = [line.pt(a, -HALF, 0), line.pt(a, HALF, 0), line.pt(b, HALF, 0), line.pt(b, -HALF, 0)]
     const uvs: [number, number][] = [[a, -HALF], [a, HALF], [b, HALF], [b, -HALF]]
-    sec.out.poly(q, WALK, K.walk, (p) => uvs[q.indexOf(p)], -1e9, undefined, up)
+    sec.out.poly(q, WALK, K.walk, (p) => uvs[q.indexOf(p)], sun(m), undefined, up, indoors(m))
   }
-  for (const [a, b] of line.stairs) buildSteps(line, sectors, a, b)
+  for (const [a, b] of line.stairs) buildSteps(line, sectors, a, b, sun)
 
   // ---- Parapets, merlons and the wall's body, side by side, stopping at the towers ----
   for (const side of [-1, 1]) {
-    // The stretches between the towers (and before the first, after the last).
-    const spans: [number, number][] = []
-    let from = sA
-    for (const g of gaps) {
-      spans.push([from, g.from[side]])
-      from = g.to[side]
-    }
-    spans.push([from, sB])
-    for (const [s0, s1] of spans) {
+    for (const [s0, s1] of spansOf(side)) {
       if (s1 - s0 < 0.2) continue
       for (const [step, lod] of [[2, false], [6, true]] as [number, boolean][]) {
         const n = Math.max(1, Math.ceil((s1 - s0) / step))
@@ -228,10 +241,19 @@ function parapetSegment(line: WallLine, m: MeshBuild, a: number, b: number, side
   const outward: V3 = dirAt(line, (a + b) / 2, side)
   const uv = (p: V3): [number, number] => [a + (b - a) * 0.5 + alongOf(line, (a + b) / 2, p), p[1]]
   const split = (y: number) => y - STONE_UNDER
-  // Inside face (facing the walkway), from a little under the walkway to the coping.
-  m.quad(line.pt(a, inner, -0.35), line.pt(b, inner, -0.35), line.pt(b, inner, top), line.pt(a, inner, top), BRICK, K.brick, uv, -1e9, inward)
-  // The coping.
-  m.quad(line.pt(a, inner, top), line.pt(b, inner, top), line.pt(b, outer, top), line.pt(a, outer, top), COPING, K.plain, uv, -1e9, [0, 1, 0])
+  // Inside face (facing the walkway), from a little under the walkway to the coping (in shade where it meets it).
+  m.quad(line.pt(a, inner, -0.35), line.pt(b, inner, -0.35), line.pt(b, inner, top), line.pt(a, inner, top), BRICK, K.brick, uv, -1e9, inward, { up: [-0.35, -0.35, top, top] })
+  // The coping: near, a stone cap a little wider than the parapet (its lip throws a thin shadow line); far, flat.
+  if (lod) m.quad(line.pt(a, inner, top), line.pt(b, inner, top), line.pt(b, outer, top), line.pt(a, outer, top), COPING, K.plain, uv, -1e9, [0, 1, 0])
+  else {
+    const ci = inner - side * CAP.over
+    const co = outer + side * CAP.over
+    const ct = top + CAP.h
+    m.quad(line.pt(a, ci, ct), line.pt(b, ci, ct), line.pt(b, co, ct), line.pt(a, co, ct), COPING, K.plain, uv, -1e9, [0, 1, 0])
+    m.quad(line.pt(a, ci, top), line.pt(b, ci, top), line.pt(b, ci, ct), line.pt(a, ci, ct), COPING, K.plain, uv, -1e9, inward)
+    m.quad(line.pt(a, co, top), line.pt(b, co, top), line.pt(b, co, ct), line.pt(a, co, ct), COPING, K.plain, uv, -1e9, outward)
+    m.quad(line.pt(a, ci, top), line.pt(b, ci, top), line.pt(b, co, top), line.pt(a, co, top), COPING, K.plain, uv, -1e9, [0, -1, 0])
+  }
   // The outside face, from the coping down to the ridge, leaning in as it rises.
   const la = outer + side * BATTER * -fa
   const lb = outer + side * BATTER * -fb
@@ -260,7 +282,8 @@ function merlons(line: WallLine, sectors: Sectors, s0: number, s1: number) {
     const m = (a + b) / 2
     const sec = sectors.at(m)
     const base = Math.min(line.y(a), line.y(b)) + OUT_TOP - 0.05
-    const top = Math.max(line.y(a), line.y(b)) + OUT_TOP + MERLON.h
+    // (Old: each a few centimeters higher or lower than the next.)
+    const top = Math.max(line.y(a), line.y(b)) + OUT_TOP + MERLON.h - CAP.h + (hash(Math.round(s * 7), 3, 11) - 0.5) * 0.07
     const ya = (s: number, y: number) => y - line.y(s)
     const P = (s: number, lat: number, y: number) => line.pt(s, lat, ya(s, y))
     const inward = dirAt(line, m, 1)
@@ -274,7 +297,19 @@ function merlons(line: WallLine, sectors: Sectors, s0: number, s1: number) {
     sec.out.quad(P(a, OUT_OUT, base), P(b, OUT_OUT, base), P(b, OUT_OUT, top), P(a, OUT_OUT, top), BRICK, K.brick, uv, -1e9, outward)
     sec.out.quad(P(a, OUT_IN, base), P(a, OUT_OUT, base), P(a, OUT_OUT, top), P(a, OUT_IN, top), BRICK, K.brick, uvEnd, -1e9, back)
     sec.out.quad(P(b, OUT_IN, base), P(b, OUT_OUT, base), P(b, OUT_OUT, top), P(b, OUT_IN, top), BRICK, K.brick, uvEnd, -1e9, fwd)
-    sec.out.quad(P(a, OUT_IN, top), P(b, OUT_IN, top), P(b, OUT_OUT, top), P(a, OUT_OUT, top), COPING, K.plain, uv, -1e9, [0, 1, 0])
+    // Its stone cap, standing out a little all round.
+    const o = CAP.over
+    const ct = top + CAP.h
+    const ca = a - o
+    const cb = b + o
+    const ci = OUT_IN + o
+    const co = OUT_OUT - o
+    sec.out.quad(P(ca, ci, ct), P(cb, ci, ct), P(cb, co, ct), P(ca, co, ct), COPING, K.plain, uv, -1e9, [0, 1, 0])
+    sec.out.quad(P(ca, ci, top), P(cb, ci, top), P(cb, ci, ct), P(ca, ci, ct), COPING, K.plain, uv, -1e9, inward)
+    sec.out.quad(P(ca, co, top), P(cb, co, top), P(cb, co, ct), P(ca, co, ct), COPING, K.plain, uv, -1e9, outward)
+    sec.out.quad(P(ca, ci, top), P(ca, co, top), P(ca, co, ct), P(ca, ci, ct), COPING, K.plain, uvEnd, -1e9, back)
+    sec.out.quad(P(cb, ci, top), P(cb, co, top), P(cb, co, ct), P(cb, ci, ct), COPING, K.plain, uvEnd, -1e9, fwd)
+    sec.out.quad(P(ca, ci, top), P(cb, ci, top), P(cb, co, top), P(ca, co, top), COPING, K.plain, uv, -1e9, [0, -1, 0])
     // The loophole: a dark slot on each face (just proud of it).
     const lo = top - 0.52
     const hi = top - 0.2
@@ -286,7 +321,7 @@ function merlons(line: WallLine, sectors: Sectors, s0: number, s1: number) {
 
 /** Steps over the smooth ramp from a to b (he runs on the ramp; each tread sits about level with it, so his feet never
  *  sink or float by more than a few centimeters). */
-function buildSteps(line: WallLine, sectors: Sectors, a: number, b: number) {
+function buildSteps(line: WallLine, sectors: Sectors, a: number, b: number, sun: (s: number) => number) {
   const bounds: number[] = [a]
   let s = a
   while (s < b) {
@@ -307,7 +342,7 @@ function buildSteps(line: WallLine, sectors: Sectors, a: number, b: number) {
     const y = tops[i]
     const P = (s: number, lat: number, yy: number) => line.pt(s, lat, yy - line.y(s))
     const uv = (p: V3): [number, number] => [(s0 + s1) / 2 + alongOf(line, (s0 + s1) / 2, p), latOf(line, (s0 + s1) / 2, p)]
-    sec.out.quad(P(s0, -HALF, y), P(s0, HALF, y), P(s1, HALF, y), P(s1, -HALF, y), WALK, K.walk, uv, -1e9, up)
+    sec.out.quad(P(s0, -HALF, y), P(s0, HALF, y), P(s1, HALF, y), P(s1, -HALF, y), WALK, K.walk, uv, sun((s0 + s1) / 2), up)
     // The riser at its start, from the last tread (or the walkway) up or down to this one.
     const prev = i === 0 ? line.y(s0) : tops[i - 1]
     if (Math.abs(prev - y) > 0.005) {
