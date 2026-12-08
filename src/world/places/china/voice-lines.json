@@ -343,7 +343,19 @@
     "voice": "yeye"
   },
   {
-    "text": "Long ago, it was built to keep families safe.",
+    "text": "Long ago, there was no wall.",
+    "voice": "yeye"
+  },
+  {
+    "text": "Riders came from the north on fast horses.",
+    "voice": "yeye"
+  },
+  {
+    "text": "Gallop, gallop! They took all the rice!",
+    "voice": "yeye"
+  },
+  {
+    "text": "So the families built a wall. Brick by brick!",
     "voice": "yeye"
   },
   {
@@ -351,15 +363,11 @@
     "voice": "yeye"
   },
   {
-    "text": "Walking it all takes over a year!",
-    "voice": "yeye"
-  },
-  {
     "text": "Lookouts watched from every tower.",
     "voice": "yeye"
   },
   {
-    "text": "Trouble? Whoosh! A fire!",
+    "text": "Riders? Whoosh! A fire!",
     "voice": "yeye"
   },
   {
@@ -368,6 +376,10 @@
   },
   {
     "text": "Tower to tower, faster than a horse!",
+    "voice": "yeye"
+  },
+  {
+    "text": "And horses can't climb walls! Hee hee!",
     "voice": "yeye"
   },
   {
@@ -507,6 +519,10 @@
   {
     "text": "Shyeh shyeh for running with me!",
     "voice": "houhou"
+  },
+  {
+    "text": "Walking it all takes over a year!",
+    "voice": "yeye"
   },
   {
     "text": "Builders mixed sticky rice into the mortar!",

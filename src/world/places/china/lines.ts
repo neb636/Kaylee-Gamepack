@@ -180,13 +180,25 @@ export const L = {
     // Ye Ye steps out of his tower with a lantern on a stick.
     lastFlame: yeye('Don\'t worry, little one. I still have one flame.'),
     // The memory (storybook look): long ago.
-    safe: yeye('Long ago, it was built to keep families safe.'),
+    // A shadow-puppet show (ShadowPlay.tsx): a village, pandas carrying baskets of rice, open hills.
+    noWall: yeye('Long ago, there was no wall.'),
+    // Riders gallop in over the hills, banners streaming.
+    riders: yeye('Riders came from the north on fast horses.'),
+    // Each rider scoops up a sack of rice and gallops off with it.
+    took: yeye('Gallop, gallop! They took all the rice!'),
+    // Bricks stack up right across the screen, then the paper wall melts into the real one.
+    built: yeye('So the families built a wall. Brick by brick!'),
+    // The real wall from the air.
     long: yeye('Up and down the mountains. It\'s so long!'),
-    year: yeye('Walking it all takes over a year!'),
+    // A lookout on a tower's roof.
     watch: yeye('Lookouts watched from every tower.'),
-    fire: yeye('Trouble? Whoosh! A fire!'),
+    // He spots them far off and lights the signal fire.
+    fire: yeye('Riders? Whoosh! A fire!'),
     chain: yeye('The next tower lit its fire too!'),
+    // The shadow screen again: the fires race along the wall, far ahead of the galloping riders.
     horse: yeye('Tower to tower, faster than a horse!'),
+    // The riders reach the wall. The horses skid, look up, turn round and trot home.
+    stop: yeye('And horses can\'t climb walls! Hee hee!'),
     // Back to now: Ye Ye hands Hou Hou the lantern.
     ask: yeye('Hou Hou, run with my flame. Light every tower!'),
     help: houhou('I\'m super fast! Will you help me run?'),
@@ -231,7 +243,8 @@ export const L = {
     phew: yeye('Phew! I\'m slower than a horse!'),
     message: yeye('The message flew along the wall. Happy Moon Festival!'),
     thanks: houhou('Shyeh shyeh for running with me!'),
-    // Tap-to-hear extras and pokes.
+    // Tap-to-hear extras and pokes. (`year` is a fact on China's map.)
+    year: yeye('Walking it all takes over a year!'),
     rice: yeye('Builders mixed sticky rice into the mortar!'),
     beard: yeye('Hee hee! My beard tickles!'),
     poke: [houhou('Hee hee!'), houhou('Tickles!')],

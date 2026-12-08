@@ -31,6 +31,7 @@ const meta: PlaceMeta = {
     { icon: '🏮', label: 'New Year', say: L.facts.newYear },
     { icon: '🐼', label: 'Pandas', say: L.facts.pandas },
     { icon: '🧱', label: 'Great Wall', say: L.facts.wall },
+    { icon: '🐢', label: 'A long walk', say: L.wall.year },
     { icon: '🗺️', label: 'Big country', say: L.facts.big },
     { icon: '💖', label: 'Xièxie!', say: L.facts.thanks },
     { icon: '✋', label: '1, 2, 3', say: L.facts.counting },

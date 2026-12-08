@@ -13,6 +13,7 @@ const WALL_SECTIONS = defineSections('china', 'wall', {
   },
   sections: [
     { id: 'story', name: 'Ye Ye tells why the wall was built (film)' },
+    { id: 'riders', name: 'The riders from the north (the film from its shadow-puppet show)' },
     { id: 'leg1', name: 'Run! Change lanes (towers 1-3)', params: ['seed'], links: [{ label: 'Run! Change lanes (towers 1-3)', also: [{ label: 'feel lab', flags: { feel: '1' } }] }] },
     { id: 'leg2', name: 'Jumps and cart roofs (towers 4-6)', params: ['tower', 'lanterns', 'seed'], links: [{ label: 'Jumps and cart roofs (towers 4-6)', params: { tower: '3', lanterns: '40' } }] },
     { id: 'kite', name: 'The dragon kite', params: ['lanterns', 'seed'], links: [{ label: 'The dragon kite', params: { lanterns: '60' } }] },
