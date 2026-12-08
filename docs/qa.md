@@ -56,6 +56,10 @@ or leave them out.
 
 ## Time budget (a session should take about an hour, not ten)
 
+This budget is for checking and QA. **Drawing and polishing art is not QA**: its screenshot rounds are how the art
+gets good (`docs/art.md`), so don't cut them short to save time. Keep each round cheap instead: screenshot only the
+piece being drawn, small until the last round.
+
 - Never poll with `until ! pgrep ...; sleep` loops. Start long jobs with `run_in_background` and wait for the completion notice.
 - Anything that may take over 5 minutes goes in the background; never run a foreground command near the 10-minute timeout.
 - The QA scripts take one of 2 machine-wide slots (`scripts/qa-lib.mjs`, `kaylee-gamepack-qa-<n>.lock` in the temp
