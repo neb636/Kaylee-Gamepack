@@ -371,7 +371,7 @@ const RINGS: Ridge[] = [
   { color: '#9DA4D0', haze: 0.72, h: [205, 330], out: 640 },
 ]
 
-const CANOPY = [15, 22]
+const CANOPY = [9, 13]
 
 /** The far mountains round the ground's grid, and the crest of the nearest ring (for its wall). */
 export function buildFar(ground: Ground, bag: Bag) {

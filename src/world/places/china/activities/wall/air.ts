@@ -115,10 +115,12 @@ void airCanopy(vec2 xz, float size, inout vec3 col, inout vec3 n) {
   float k = 1.0 - smoothstep(0.25, 0.7, fw);
   float h = canopyH(cell + 5.1);
   vec3 tint = h < 0.05 ? vec3(1.45, 1.15, 0.55) : h < 0.09 ? vec3(1.5, 0.95, 0.55) : h < 0.1 ? vec3(1.55, 1.0, 1.2) : vec3(0.82 + 0.3 * canopyH(cell + 9.7));
-  float gap = smoothstep(0.42, 0.68, d);
+  // (Their autumn colours fade with the sun, so the night forest isn't a patchwork.)
+  tint = mix(vec3(0.92), tint, 0.35 + 0.65 * uRays);
+  float gap = smoothstep(0.4, 0.72, d);
   vec3 dome = normalize(vec3(-off.x * 1.3, 0.75, -off.y * 1.3));
   n = normalize(mix(n, normalize(n + dome - vec3(0.0, 0.75, 0.0) + vec3(0.0, 0.4, 0.0)), k));
-  col *= mix(vec3(1.0), tint * (1.0 - 0.42 * gap), k);
+  col *= mix(vec3(1.0), tint * (1.0 - 0.34 * gap), k);
 }
 `
 
