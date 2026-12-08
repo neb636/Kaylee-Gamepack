@@ -1,0 +1,15 @@
+{
+  "title": "Great Wall: smooth golden hour",
+  "checkIn": "fix",
+  "kaylee": "The same golden-hour run, sunset summit and moonlit night, but the iPad draws each frame about 4x faster (17-23 ms → 4-5 ms), with room to spare under the 20 ms where the iPad starts dropping frames and sharpness.",
+  "questions": ["Does the run feel smooth on her iPad now?"],
+  "pictures": [
+    { "title": "The run (leg 2)", "before": "pics/run-main.jpg", "after": "pics/run-fast.jpg", "caption": "Main 17.7 ms a frame → 4.4 ms. Same bricks, weathering and walkway shadows" },
+    { "title": "The summit at sunset", "before": "pics/summit-main.jpg", "after": "pics/summit-fast.jpg", "caption": "16.3 ms → 3.8 ms" },
+    { "title": "Moonlit night", "before": "pics/night-main.jpg", "after": "pics/night-fast.jpg", "caption": "20.4 ms → 4.3 ms. Before the golden hour it was 3.3 ms" }
+  ],
+  "links": [
+    { "label": "Run at sunset (iPad sideways)", "hash": "#/world/china/wall/leg2?tower=3&lanterns=40" },
+    { "label": "Night sky lanterns", "hash": "#/world/china/wall/sky?lanterns=150" }
+  ]
+}
