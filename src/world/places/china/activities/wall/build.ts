@@ -1,11 +1,20 @@
-// A small mesh builder for the wall and its towers: flat-shaded quads and polygons, each vertex with its color and what
-// it's made of (`pat`, see brick.ts), so a whole stretch of wall merges into one mesh. Plus the same for the glow (dark
-// and lit colors, tower, wave).
+// A small mesh builder for the wall and its towers: flat-shaded quads and polygons, each vertex with its color, what
+// it's made of (`pat`, see brick.ts) and how it sits (`occ`: how high above the floor it stands, for the shade in the
+// corners, and whether the sun reaches it), so a whole stretch of wall merges into one mesh. Plus the same for the
+// glow (dark and lit colors, tower, wave).
 import { BufferAttribute, BufferGeometry, Color, ShapeUtils, Vector2, Vector3 } from 'three'
 
 export type V3 = [number, number, number]
 /** What a vertex is made of: its pattern coordinates (m) from its position. */
 export type PatFn = (p: V3) => [number, number]
+/** How a polygon sits: each corner's height above the floor it stands on (m; the corners where it meets the floor are
+ *  in shade), and whether the sun reaches it (0 inside a tower's hall). */
+export interface Occ {
+  up?: number[]
+  sun?: number
+}
+/** A corner nowhere near a floor. */
+const OPEN = 99
 
 const c = new Color()
 const e1 = new Vector3()
@@ -17,6 +26,7 @@ export class MeshBuild {
   nor: number[] = []
   col: number[] = []
   pat: number[] = []
+  occ: number[] = []
   idx: number[] = []
 
   get verts() {
@@ -25,7 +35,7 @@ export class MeshBuild {
 
   /** A flat polygon (convex, or triangulated by `tris`), seen from the side `facing` points to (or counter-clockwise
    *  seen from the front). */
-  poly(pts: V3[], color: string | Color, kind: number, uv: PatFn, split = -1e9, tris?: number[][], facing?: V3) {
+  poly(pts: V3[], color: string | Color, kind: number, uv: PatFn, split = -1e9, tris?: number[][], facing?: V3, occ?: Occ) {
     if (pts.length < 3) return
     e1.set(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1], pts[1][2] - pts[0][2])
     // (The normal from the widest pair of edges: a sliver at the first corner shouldn't decide it.)
@@ -42,20 +52,21 @@ export class MeshBuild {
     if (flip) nrm.negate()
     c.set(color)
     const n = this.verts
-    for (const p of pts) {
+    pts.forEach((p, i) => {
       this.pos.push(p[0], p[1], p[2])
       this.nor.push(nrm.x, nrm.y, nrm.z)
       this.col.push(c.r, c.g, c.b)
       const [u, v] = uv(p)
       this.pat.push(u, v, kind, split)
-    }
+      this.occ.push(occ?.up?.[i] ?? OPEN, occ?.sun ?? 1)
+    })
     const tri = (a: number, b: number, d: number) => (flip ? this.idx.push(n + a, n + d, n + b) : this.idx.push(n + a, n + b, n + d))
     if (tris) for (const t of tris) tri(t[0], t[1], t[2])
     else for (let i = 1; i + 1 < pts.length; i++) tri(0, i, i + 1)
   }
 
-  quad(a: V3, b: V3, cc: V3, d: V3, color: string | Color, kind: number, uv: PatFn, split = -1e9, facing?: V3) {
-    this.poly([a, b, cc, d], color, kind, uv, split, undefined, facing)
+  quad(a: V3, b: V3, cc: V3, d: V3, color: string | Color, kind: number, uv: PatFn, split = -1e9, facing?: V3, occ?: Occ) {
+    this.poly([a, b, cc, d], color, kind, uv, split, undefined, facing, occ)
   }
 
   /** A flat polygon with holes, in a plane: `to3` maps its 2D points (x, y) into the world. Counter-clockwise outline. */
@@ -74,6 +85,7 @@ export class MeshBuild {
     this.nor.push(...o.nor)
     this.col.push(...o.col)
     this.pat.push(...o.pat)
+    this.occ.push(...o.occ)
     for (const i of o.idx) this.idx.push(i + n)
   }
 
@@ -83,6 +95,7 @@ export class MeshBuild {
     g.setAttribute('normal', new BufferAttribute(new Float32Array(this.nor), 3))
     g.setAttribute('color', new BufferAttribute(new Float32Array(this.col), 3))
     g.setAttribute('pat', new BufferAttribute(new Float32Array(this.pat), 4))
+    g.setAttribute('occ', new BufferAttribute(new Float32Array(this.occ), 2))
     g.setIndex(this.verts > 65535 ? new BufferAttribute(new Uint32Array(this.idx), 1) : new BufferAttribute(new Uint16Array(this.idx), 1))
     g.computeBoundingSphere()
     return g

@@ -7,7 +7,7 @@
 // (it turns only inside the towers), wide and high enough for him, the lanes and the chase camera. The hall has no ink
 // line (the camera goes in there). A tower's windows, the niches in its hall and its brazier glow when it is lit.
 import { Vector3 } from 'three'
-import { K, type Halos } from './brick'
+import { INDOOR_SUN, K, type Halos } from './brick'
 import { frameBox, type GlowBuild, type MeshBuild, type V3 } from './build'
 import { COPING, STONE, type Gap, type Sectors, type WallLine } from './wallGeo'
 
@@ -161,7 +161,9 @@ export function buildTower(line: WallLine, sectors: Sectors, glow: GlowBuild, ha
         const s0 = sIn[j] + ((sOut[j] - sIn[j]) * k) / n
         const s1 = sIn[j] + ((sOut[j] - sIn[j]) * (k + 1)) / n
         const uvs: [number, number][] = [[s0, t.y + vv[j]], [s0, t.y + vv[j + 1]], [s1, t.y + vv[j + 1]], [s1, t.y + vv[j]]]
-        sec.plain.poly(q, gutter ? STONE : HALL, gutter ? K.plain : K.brick, (p) => uvs[q.indexOf(p)], t.y + 0.55, undefined, face)
+        // (Out of the sun in here, but for what bounces in, and in shade where the walls meet the floor.)
+        const occ = { up: [prof[j][1], prof[j + 1][1], prof[j + 1][1], prof[j][1]], sun: INDOOR_SUN }
+        sec.plain.poly(q, gutter ? STONE : HALL, gutter ? K.plain : K.brick, (p) => uvs[q.indexOf(p)], t.y + 0.55, undefined, face, occ)
       }
     // Niches in the hall's walls that glow when it's lit (two each side, in the straight bits by the gateways).
     for (const side of [-1, 1])

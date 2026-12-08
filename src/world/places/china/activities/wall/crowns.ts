@@ -1,9 +1,11 @@
 // The forest from further off: each tree as a crown facing the camera (two triangles), drawn in the same flat toon bands
-// as the trees up close (lit on top, lavender in the shade, a darker rim), tinted its own green, dimmed and tinted with
-// the evening like everything else. Near the camera they dissolve into the full trees (scenery.ts, the same dither), so
+// as the trees up close (lit on the sun's side, lavender in the shade, a darker rim), tinted its own green, in the
+// golden hour's light and air (air.ts): looking away from the sun the crowns are mostly lit, looking into it mostly in
+// shade with their edges shining gold. Near the camera they dissolve into the full trees (scenery.ts, the same dither), so
 // every slope down to the valleys and up the far ridges is packed with crowns, like the hills round Nan.
 import { type Color, DataTexture, Group, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter, Mesh, BufferAttribute, RGBAFormat, ShaderMaterial, Sphere, UniformsLib, UniformsUtils, Vector3 } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
+import { AIR, AIR_GLSL, AIR_REL } from './air'
 
 /** How wide the band is where a crown dissolves into its full tree (m), and the screen-door dither both sides use: a
  *  pixel shows the full tree where `near` (1 inside the band's inner edge, 0 at its outer) is over the pattern, and the
@@ -115,7 +117,7 @@ export class Crowns {
     const tex = bag.add(crownTexture())
     this.material = bag.add(
       new ShaderMaterial({
-        uniforms: UniformsUtils.merge([UniformsLib.fog, { uMap: { value: null }, uCam: { value: new Vector3() }, uNear: { value: 150 }, uAmb: { value: new Vector3(0.6, 0.6, 0.6) }, uSun: { value: new Vector3(0.4, 0.4, 0.4) } }]),
+        uniforms: { ...UniformsUtils.merge([UniformsLib.fog, { uMap: { value: null }, uCam: { value: new Vector3() }, uNear: { value: 150 } }]), ...AIR },
         vertexShader: /* glsl */ `
           #include <fog_pars_vertex>
           attribute vec4 inst;
@@ -127,6 +129,9 @@ export class Crowns {
           varying vec3 vCol;
           varying float vNear;
           varying float vRim;
+          varying vec3 vAirRel;
+          varying float vFace;
+          uniform vec3 uSunDir;
           ${DITHER}
           void main() {
             // (Near the camera the full trees take over, dissolving in over the band; inside it, nothing left to draw.
@@ -137,7 +142,13 @@ export class Crowns {
             vec4 mvPosition = viewMatrix * vec4(inst.xyz, 1.0);
             mvPosition.xy += position.xy * vec2(inst.w, inst.w * itall) * (vNear < 1.0 ? 1.0 : 0.0);
             gl_Position = projectionMatrix * mvPosition;
-            vUv = vec2((position.x + 0.5 + icol.w) * 0.5, position.y + 0.5);
+            ${AIR_REL}
+            // (The picture is lit from the upper left: turned round when the sun is to the right on screen. And how much
+            // of the sunlit side the camera sees: all of it with the sun behind the camera, little looking into it.)
+            vec3 sv = (viewMatrix * vec4(uSunDir, 0.0)).xyz;
+            float px = sv.x > 0.0 ? -position.x : position.x;
+            vFace = dot(normalize(-vAirRel), uSunDir);
+            vUv = vec2((px + 0.5 + icol.w) * 0.5, position.y + 0.5);
             vCol = icol.rgb;
             #include <fog_vertex>
           }
@@ -145,24 +156,31 @@ export class Crowns {
         fragmentShader: /* glsl */ `
           #include <fog_pars_fragment>
           uniform sampler2D uMap;
-          uniform vec3 uAmb;
-          uniform vec3 uSun;
           varying vec2 vUv;
           varying vec3 vCol;
           varying float vNear;
           varying float vRim;
+          varying vec3 vAirRel;
+          varying float vFace;
+          ${AIR_GLSL}
           ${DITHER}
           void main() {
             if (vNear > dissolveAt(gl_FragCoord.xy)) discard;
             vec4 t = texture2D(uMap, vUv);
             if (t.a < 0.5) discard;
-            // (The toon bands: lavender shade, a light middle, lit.)
-            vec3 band = t.r < 0.25 ? vec3(0.42, 0.36, 0.78) : t.r < 0.75 ? vec3(0.8, 0.77, 0.93) : vec3(1.0);
-            vec3 col = mix(vec3(0.3, 0.2, 0.15), vCol, t.g) * (uAmb + uSun * band);
-            col *= 1.0 - 0.38 * t.b * vRim;
+            // (The toon bands: lavender shade, a light middle, lit; more of it lit with the sun behind the camera.)
+            float sun = t.r < 0.25 ? 0.0 : t.r < 0.75 ? 0.5 : 1.0;
+            float lit = clamp(sun + vFace * 0.55, 0.0, 1.0);
+            vec3 albedo = mix(vec3(0.3, 0.2, 0.15), vCol, t.g);
+            vec3 col = albedo * (mix(uGroundAmb, uSkyAmb, 0.7) + uSunCol * lit + uShade * (1.0 - lit));
+            // (A darker rim; looking into the sun, its edge toward the sun shines gold instead.)
+            float back = smoothstep(0.2, 0.85, -vFace) * (0.25 + 0.75 * sun);
+            col = mix(col * (1.0 - 0.38 * t.b * vRim), col + uSunCol * 0.45 + uGlow * 0.3, t.b * back);
             gl_FragColor = vec4(col, 1.0);
             #include <colorspace_fragment>
-            #include <fog_fragment>
+            #ifdef USE_FOG
+            gl_FragColor.rgb = airHaze(gl_FragColor.rgb, vAirRel, 1.0, fogNear, fogFar);
+            #endif
           }
         `,
         fog: true,
@@ -212,9 +230,9 @@ export class Crowns {
     return this.count
   }
 
-  /** Each frame: where the camera is, how near the full trees reach, the evening's light on them (the ambient and the
-   *  sun light's colors times their intensities, as the toon materials take them), and how far the haze lets her see. */
-  update(cam: Vector3, near: number, amb: Color, sun: Color, reach: number) {
+  /** Each frame: where the camera is, how near the full trees reach, and how far the haze lets her see. (The light is
+   *  the golden hour's, air.ts.) */
+  update(cam: Vector3, near: number, reach: number) {
     // (Tiles wholly past the haze aren't drawn.)
     for (const m of this.root.children as Mesh[]) {
       const sph = m.geometry.boundingSphere!
@@ -223,7 +241,5 @@ export class Crowns {
     const u = this.material.uniforms
     u.uCam.value.copy(cam)
     u.uNear.value = near
-    u.uAmb.value.set(amb.r, amb.g, amb.b)
-    u.uSun.value.set(sun.r, sun.g, sun.b)
   }
 }
