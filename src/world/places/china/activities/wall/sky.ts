@@ -76,6 +76,12 @@ export function buildWallSky(bag: Bag) {
         void main() {
           vDir = position;
           gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          // (On the far plane: behind everything, whatever its distance, so it can draw last.)
+          #ifdef USE_REVERSED_DEPTH_BUFFER
+          gl_Position.z = 0.0;
+          #else
+          gl_Position.z = gl_Position.w;
+          #endif
         }
       `,
       fragmentShader: /* glsl */ `
@@ -95,7 +101,7 @@ export function buildWallSky(bag: Bag) {
           vec3 col = mix(airHazeCol(v), uTop, k * k * (3.0 - 2.0 * k));
           // (The sun's shafts reach up the sky too.)
           float m = max(dot(v, uSunSky), 0.0);
-          col += uGlow * pow(m, 4.0) * airRays(v) * 0.45 * k;
+          if (uRays > 0.0) col += uGlow * pow(m, 4.0) * airRays(v) * 0.45 * k;
           // Stars (above the haze).
           if (uStars > 0.0 && v.y > 0.05) {
             vec2 g = vec2(atan(v.z, v.x) * 120.0, v.y * 260.0);
@@ -130,7 +136,8 @@ export function buildWallSky(bag: Bag) {
     }),
   )
   const mesh = new Mesh(bag.add(new SphereGeometry(1300, 32, 20)), mat)
-  mesh.renderOrder = -10
+  // (Drawn after all the land, where nothing is in front of it: only the sky that shows is worked out.)
+  mesh.renderOrder = 10
   mesh.frustumCulled = false
   return { mesh, u }
 }

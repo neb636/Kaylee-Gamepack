@@ -131,7 +131,12 @@ export class Crowns {
           varying float vRim;
           varying vec3 vAirRel;
           varying float vFace;
-          uniform vec3 uSunDir;
+          varying vec4 vHaze;
+          #ifdef USE_FOG
+          uniform float fogNear;
+          uniform float fogFar;
+          #endif
+          ${AIR_GLSL}
           ${DITHER}
           void main() {
             // (Near the camera the full trees take over, dissolving in over the band; inside it, nothing left to draw.
@@ -150,6 +155,12 @@ export class Crowns {
             vFace = dot(normalize(-vAirRel), uSunDir);
             vUv = vec2((px + 0.5 + icol.w) * 0.5, position.y + 0.5);
             vCol = icol.rgb;
+            // (The haze over the whole crown, from its middle: it's small, so the same all over it.)
+            #ifdef USE_FOG
+            vHaze = airHazeAt(inst.xyz - cameraPosition, fogNear, fogFar);
+            #else
+            vHaze = vec4(0.0);
+            #endif
             #include <fog_vertex>
           }
         `,
@@ -160,8 +171,8 @@ export class Crowns {
           varying vec3 vCol;
           varying float vNear;
           varying float vRim;
-          varying vec3 vAirRel;
           varying float vFace;
+          varying vec4 vHaze;
           ${AIR_GLSL}
           ${DITHER}
           void main() {
@@ -179,7 +190,7 @@ export class Crowns {
             gl_FragColor = vec4(col, 1.0);
             #include <colorspace_fragment>
             #ifdef USE_FOG
-            gl_FragColor.rgb = airHaze(gl_FragColor.rgb, vAirRel, 1.0, fogNear, fogFar);
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, vHaze.rgb, vHaze.a);
             #endif
           }
         `,
