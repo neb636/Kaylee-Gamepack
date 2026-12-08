@@ -884,7 +884,7 @@ function GizaLayers({ box, site, lit }: { box: Box; site: boolean; lit?: ShowLig
             <Far W={W} H={H} />
           </div>
           {lights.map((p) => (
-            <motion.div key={p.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} style={{ ...gizaBox, willChange: 'opacity' }}>
+            <motion.div key={p.id} data-lit={p.id} data-color={p.color} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} style={{ ...gizaBox, willChange: 'opacity' }}>
               <LitPyramid id={p.id} color={p.color} />
             </motion.div>
           ))}
