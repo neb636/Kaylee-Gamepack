@@ -7,11 +7,17 @@
       "pitch": 1,
       "instructions": "You are Sparkle, a sweet, cheerful little pink unicorn talking to a 5-year-old girl. Warm and smiley, gently excited, like a kind big sister. Speak clearly and a little slowly, with playful sing-song emphasis on the fun words. American accent. Never shout.",
       "trial": {
-        "_about": "TEMPORARY: the same 8 lines in OpenAI coral with a calmer prompt, recorded by CI for the review page. Swapped back to the ElevenLabs trial right after.",
-        "provider": "openai",
-        "voice": "coral",
-        "pitch": 0,
-        "instructions": "You are Sparkle, a unicorn who narrates a game for young kids. Your voice is balanced and calm, warm and quietly fun, like a friendly storyteller. Speak naturally at an easy, unhurried pace. Don't over-emphasize words, don't sing-song, and don't sound overly excited. Kids and their parents should be able to listen to you for a long time without getting tired of your voice. American accent.",
+        "_about": "Trying a calmer ElevenLabs voice (Veda Sky) on a few lines before re-recording all of Sparkle. Only these lines use it; the rest stay on OpenAI coral.",
+        "provider": "elevenlabs",
+        "voiceId": "IR4Yywb88oVWHqzWLjAs",
+        "model": "eleven_multilingual_v2",
+        "settings": {
+          "stability": 0.65,
+          "similarity_boost": 0.8,
+          "style": 0,
+          "use_speaker_boost": true,
+          "speed": 0.9
+        },
         "lines": [
           "Let's fly around the world! Tap the sparkly pin.",
           "Let's fly around the world! Click the sparkly pin.",
