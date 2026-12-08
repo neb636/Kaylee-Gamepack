@@ -22,7 +22,7 @@ const meta: PlaceMeta = {
     { id: 'outback', name: 'Red Outback', icon: '🏜️', pos: pin('outback'), sticker: { name: 'kangaroo', img: art.mama, fact: L.stickers.kangaroo } },
     { id: 'forest', name: 'Gum Tree Forest', icon: '🌿', pos: pin('forest'), sticker: { name: 'koala', img: art.stickerKoko, fact: L.stickers.koala } },
     { id: 'reef', name: 'Great Barrier Reef', icon: '🐠', pos: pin('reef'), sticker: { name: 'sea turtle', img: art.shelly, fact: L.stickers.turtle } },
-    { id: 'stars', name: 'Starry Night', icon: '✨', pos: pin('stars'), sticker: { name: 'kookaburra', img: art.kookaburra, fact: L.stickers.kookaburra } },
+    { id: 'stars', name: 'Starry Night', icon: '✨', pos: pin('stars'), sticker: { name: 'kookaburra', img: art.stickerKooky, fact: L.stickers.kookaburra } },
     { id: 'croc', name: 'Crocodile River', icon: '🐊', pos: pin('croc'), sticker: { name: 'crocodile', img: art.croc, fact: L.stickers.croc } },
     { id: 'postcard', name: 'Beach Postcard', icon: '🏖️', pos: pin('postcard'), sticker: { name: 'platypus', img: art.platypus, fact: L.stickers.platypus } },
   ],

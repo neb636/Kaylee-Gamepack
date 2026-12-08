@@ -117,6 +117,44 @@ export const motion = [
     },
   },
   {
+    // Starry Night: poke Kooky (he laughs) and the moon, then find the five stars of the Southern Cross.
+    name: 'stars-sky',
+    seconds: 11,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/australia/stars/sky`)
+      await page.waitForTimeout(900)
+    },
+    act: async (page) => {
+      await page.getByRole('button', { name: /kooky/i }).click({ force: true })
+      await page.waitForTimeout(1700)
+      await page.locator('[data-poke="moon"]').click({ force: true })
+      await page.waitForTimeout(900)
+      const stars = page.getByRole('button', { name: 'star' })
+      for (let i = 0; i < 5; i++) {
+        await stars.nth(i).click({ force: true })
+        await page.waitForTimeout(1100)
+      }
+    },
+  },
+  {
+    // The stars fly onto the flag, then she puts the big seven-point star in its place and Kooky cheers.
+    name: 'stars-flag',
+    seconds: 8,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/australia/stars/flag`)
+    },
+    act: async (page) => {
+      await page.waitForTimeout(4200)
+      const slot = await page.locator('svg[viewBox="0 0 10080 5040"]').first().boundingBox()
+      const from = await page.locator('svg.world-glow').boundingBox()
+      if (!from || !slot) return
+      await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(slot.x + slot.width * 0.25, slot.y + slot.height * 0.75, { steps: 14 })
+      await page.mouse.up()
+    },
+  },
+  {
     name: 'outback-hop',
     seconds: 1.3,
     setup: async (page, base) => {
