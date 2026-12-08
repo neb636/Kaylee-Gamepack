@@ -27,10 +27,10 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 <header>
 <h1>Table read: China › Wall</h1>
 <p class="intro">🧱 The Great Wall: Light the Towers (activities/wall, 3D). Moon Festival night on the wall; Feng Feng the wind blows every tower's lantern out; Ye Ye the old wall-keeper tells why the wall was built and gives Hou Hou his last flame; she swipes Hou Hou along the wall to light all nine towers. Numbers are said the way they sound.</p>
-<p class="sum">63 lines · 2.8 min of talk · her name 0× · 25 flagged</p>
+<p class="sum">63 lines · 2.8 min of talk · her name 0× · 22 flagged</p>
 <ul class="cast"><li style="--h:330"><b>Hou Hou</b> 25 lines <small>ash voice</small></li><li style="--h:265"><b>Feng Feng</b> 8 lines <small>alloy voice</small></li><li style="--h:190"><b>Ye Ye</b> 18 lines <small>cedar voice</small></li><li style="--h:25"><b>Sparkle</b> 10 lines <small>coral voice</small></li><li style="--h:140"><b>Bao Bao</b> 1 lines <small>nova voice</small></li><li style="--h:45"><b>Dou Dou</b> 1 lines <small>shimmer voice</small></li></ul>
 </header>
-<div class="player"><p class="sum">No audio yet (no recorded lines, or no ffmpeg).</p></div>
+<div class="player"><audio controls preload="metadata" src="china-wall.mp3"></audio></div>
 <main>
 <h2>wall</h2><button class="line" data-i="0" style="--h:330">
   <span class="who">Hou Hou</span>
@@ -66,25 +66,25 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
   <span class="who">Ye Ye</span>
   <span class="text">Long ago, there was no wall.</span>
   <span class="when">The memory (storybook look): long ago. A shadow-puppet show (ShadowPlay.tsx): a village, pandas carrying baskets of rice, open hills.</span>
-  <span class="meta">2.5 s<b class="flag new">new</b></span>
+  <span class="meta">2.5 s</span>
 </button>
 <button class="line" data-i="6" style="--h:190">
   <span class="who">Ye Ye</span>
   <span class="text">Riders came from the north on fast horses.</span>
   <span class="when">Riders gallop in over the hills, banners streaming.</span>
-  <span class="meta">2.7 s<b class="flag new">new</b></span>
+  <span class="meta">2.7 s</span>
 </button>
 <button class="line" data-i="7" style="--h:190">
   <span class="who">Ye Ye</span>
   <span class="text">Gallop, gallop! They took all the rice!</span>
   <span class="when">Each rider scoops up a sack of rice and gallops off with it.</span>
-  <span class="meta">3.2 s<b class="flag long">long</b><b class="flag new">new</b></span>
+  <span class="meta">3.2 s<b class="flag long">long</b></span>
 </button>
 <button class="line" data-i="8" style="--h:190">
   <span class="who">Ye Ye</span>
   <span class="text">So the families built a wall. Brick by brick!</span>
   <span class="when">Bricks stack up right across the screen, then the paper wall melts into the real one.</span>
-  <span class="meta">4.6 s<b class="flag long">long</b><b class="flag new">new</b></span>
+  <span class="meta">4.6 s<b class="flag long">long</b></span>
 </button>
 <button class="line" data-i="9" style="--h:190">
   <span class="who">Ye Ye</span>
@@ -100,9 +100,9 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 </button>
 <button class="line" data-i="11" style="--h:190">
   <span class="who">Ye Ye</span>
-  <span class="text">Riders? Whoosh! A fire!<s>Trouble? Whoosh! A fire!</s></span>
+  <span class="text">Riders? Whoosh! A fire!</span>
   <span class="when">He spots them far off and lights the signal fire.</span>
-  <span class="meta">2.5 s<b class="flag changed">changed</b></span>
+  <span class="meta">2.5 s</span>
 </button>
 <button class="line" data-i="12" style="--h:190">
   <span class="who">Ye Ye</span>
@@ -120,7 +120,7 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
   <span class="who">Ye Ye</span>
   <span class="text">And horses can't climb walls! Hee hee!</span>
   
-  <span class="meta">3.4 s<b class="flag long">long</b><b class="flag new">new</b></span>
+  <span class="meta">3.4 s<b class="flag long">long</b></span>
 </button>
 <button class="line" data-i="15" style="--h:190">
   <span class="who">Ye Ye</span>
@@ -412,7 +412,7 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 </button>
 </main>
 <script>
-const spans=[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null];const a=document.querySelector('audio');let stop=null,cur=null
+const spans=[[0,2.81],[3.21,7.12],[7.51,10.23],[10.62,13.31],[13.71,17.23],[17.62,20.04],[20.44,23.02],[23.4,26.45],[26.84,31.22],[31.61,35.27],[35.66,38.26],[38.66,41.03],[41.42,43.45],[43.84,46.33],[46.72,49.98],[50.36,54.6],[55,58.15],[58.54,62.22],[63.93,67.18],[67.57,71.17],[72.87,74.35],[74.74,78.35],[80.06,82.27],[82.66,86.58],[88.29,90.31],[90.71,92.8],[93.19,95.17],[95.56,97.82],[98.21,100.35],[100.75,102.96],[103.35,105.68],[106.07,108.56],[108.95,111.56],[113.25,115.52],[115.9,117.86],[118.26,120.08],[121.78,123.31],[123.7,126.81],[128.51,130.63],[131.02,134.07],[134.45,138.12],[138.51,142.26],[142.66,145.7],[146.09,149.36],[149.75,153.07],[154.77,157.37],[157.77,160.76],[162.47,163.79],[164.17,165.09],[165.49,166.24],[167.95,170.55],[170.95,173.48],[173.88,176.18],[176.57,179.26],[179.65,182.07],[182.47,185.79],[186.17,188.46],[188.85,191.4],[191.8,194.1],[194.5,196.82],[198.53,199.3],[199.7,200.53],[202.23,204.22]];const a=document.querySelector('audio');let stop=null,cur=null
 const mark=(el)=>{cur?.classList.remove('playing');cur=el;el?.classList.add('playing')}
 document.querySelectorAll('.line').forEach(el=>el.addEventListener('click',()=>{const s=spans[+el.dataset.i];if(!a||!s)return;a.currentTime=s[0];stop=s[1];mark(el);a.play()}))
 a?.addEventListener('timeupdate',()=>{if(stop!==null&&a.currentTime>=stop){a.pause();stop=null}

@@ -5,7 +5,7 @@
   "title": "China › Wall",
   "intro": "🧱 The Great Wall: Light the Towers (activities/wall, 3D). Moon Festival night on the wall; Feng Feng the wind blows every tower's lantern out; Ye Ye the old wall-keeper tells why the wall was built and gives Hou Hou his last flame; she swipes Hou Hou along the wall to light all nine towers. Numbers are said the way they sound.",
   "page": "china-wall.html",
-  "audio": null,
+  "audio": "china-wall.mp3",
   "lines": 63,
   "seconds": 171,
   "missing": 0,
@@ -26,33 +26,17 @@
       ]
     },
     {
-      "key": "wall.noWall",
-      "text": "Long ago, there was no wall.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "wall.riders",
-      "text": "Riders came from the north on fast horses.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
       "key": "wall.took",
       "text": "Gallop, gallop! They took all the rice!",
       "flags": [
-        "long",
-        "new"
+        "long"
       ]
     },
     {
       "key": "wall.built",
       "text": "So the families built a wall. Brick by brick!",
       "flags": [
-        "long",
-        "new"
+        "long"
       ]
     },
     {
@@ -63,19 +47,10 @@
       ]
     },
     {
-      "key": "wall.fire",
-      "text": "Riders? Whoosh! A fire!",
-      "flags": [
-        "changed"
-      ],
-      "was": "Trouble? Whoosh! A fire!"
-    },
-    {
       "key": "wall.stop",
       "text": "And horses can't climb walls! Hee hee!",
       "flags": [
-        "long",
-        "new"
+        "long"
       ]
     },
     {
@@ -203,7 +178,11 @@
       "part": "wall",
       "when": "The way-in film (story.ts), in order. The wall from the air, music; then Hou Hou on the wall at golden hour.",
       "ms": 2928,
-      "flags": []
+      "flags": [],
+      "span": [
+        0,
+        2.81
+      ]
     },
     {
       "path": [
@@ -218,6 +197,10 @@
       "ms": 4080,
       "flags": [
         "long"
+      ],
+      "span": [
+        3.21,
+        7.12
       ]
     },
     {
@@ -231,7 +214,11 @@
       "part": "wall",
       "when": "Feng Feng, a puffy little cloud, blows them all out in a wave along the wall.",
       "ms": 2832,
-      "flags": []
+      "flags": [],
+      "span": [
+        7.51,
+        10.23
+      ]
     },
     {
       "path": [
@@ -244,7 +231,11 @@
       "part": "wall",
       "when": "",
       "ms": 2808,
-      "flags": []
+      "flags": [],
+      "span": [
+        10.62,
+        13.31
+      ]
     },
     {
       "path": [
@@ -259,6 +250,10 @@
       "ms": 3672,
       "flags": [
         "long"
+      ],
+      "span": [
+        13.71,
+        17.23
       ]
     },
     {
@@ -272,8 +267,10 @@
       "part": "wall",
       "when": "The memory (storybook look): long ago. A shadow-puppet show (ShadowPlay.tsx): a village, pandas carrying baskets of rice, open hills.",
       "ms": 2520,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        17.62,
+        20.04
       ]
     },
     {
@@ -287,8 +284,10 @@
       "part": "wall",
       "when": "Riders gallop in over the hills, banners streaming.",
       "ms": 2688,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        20.44,
+        23.02
       ]
     },
     {
@@ -303,8 +302,11 @@
       "when": "Each rider scoops up a sack of rice and gallops off with it.",
       "ms": 3168,
       "flags": [
-        "long",
-        "new"
+        "long"
+      ],
+      "span": [
+        23.4,
+        26.45
       ]
     },
     {
@@ -319,8 +321,11 @@
       "when": "Bricks stack up right across the screen, then the paper wall melts into the real one.",
       "ms": 4560,
       "flags": [
-        "long",
-        "new"
+        "long"
+      ],
+      "span": [
+        26.84,
+        31.22
       ]
     },
     {
@@ -336,6 +341,10 @@
       "ms": 3816,
       "flags": [
         "long"
+      ],
+      "span": [
+        31.61,
+        35.27
       ]
     },
     {
@@ -349,7 +358,11 @@
       "part": "wall",
       "when": "A lookout on a tower's roof.",
       "ms": 2712,
-      "flags": []
+      "flags": [],
+      "span": [
+        35.66,
+        38.26
+      ]
     },
     {
       "path": [
@@ -362,10 +375,11 @@
       "part": "wall",
       "when": "He spots them far off and lights the signal fire.",
       "ms": 2472,
-      "flags": [
-        "changed"
-      ],
-      "was": "Trouble? Whoosh! A fire!"
+      "flags": [],
+      "span": [
+        38.66,
+        41.03
+      ]
     },
     {
       "path": [
@@ -378,7 +392,11 @@
       "part": "wall",
       "when": "",
       "ms": 2112,
-      "flags": []
+      "flags": [],
+      "span": [
+        41.42,
+        43.45
+      ]
     },
     {
       "path": [
@@ -391,7 +409,11 @@
       "part": "wall",
       "when": "The shadow screen again: the fires race along the wall, far ahead of the galloping riders.",
       "ms": 2592,
-      "flags": []
+      "flags": [],
+      "span": [
+        43.84,
+        46.33
+      ]
     },
     {
       "path": [
@@ -405,8 +427,11 @@
       "when": "",
       "ms": 3384,
       "flags": [
-        "long",
-        "new"
+        "long"
+      ],
+      "span": [
+        46.72,
+        49.98
       ]
     },
     {
@@ -422,6 +447,10 @@
       "ms": 4416,
       "flags": [
         "long"
+      ],
+      "span": [
+        50.36,
+        54.6
       ]
     },
     {
@@ -437,6 +466,10 @@
       "ms": 3288,
       "flags": [
         "long"
+      ],
+      "span": [
+        55,
+        58.15
       ]
     },
     {
@@ -452,6 +485,10 @@
       "ms": 3840,
       "flags": [
         "long"
+      ],
+      "span": [
+        58.54,
+        62.22
       ]
     },
     {
@@ -468,6 +505,10 @@
       "ms": 3384,
       "flags": [
         "long"
+      ],
+      "span": [
+        63.93,
+        67.18
       ]
     },
     {
@@ -484,6 +525,10 @@
       "ms": 3744,
       "flags": [
         "long"
+      ],
+      "span": [
+        67.57,
+        71.17
       ]
     },
     {
@@ -498,7 +543,11 @@
       "part": "wall › jump",
       "when": "",
       "ms": 1536,
-      "flags": []
+      "flags": [],
+      "span": [
+        72.87,
+        74.35
+      ]
     },
     {
       "path": [
@@ -514,6 +563,10 @@
       "ms": 3768,
       "flags": [
         "long"
+      ],
+      "span": [
+        74.74,
+        78.35
       ]
     },
     {
@@ -528,7 +581,11 @@
       "part": "wall › roll",
       "when": "",
       "ms": 2304,
-      "flags": []
+      "flags": [],
+      "span": [
+        80.06,
+        82.27
+      ]
     },
     {
       "path": [
@@ -544,6 +601,10 @@
       "ms": 4080,
       "flags": [
         "long"
+      ],
+      "span": [
+        82.66,
+        86.58
       ]
     },
     {
@@ -558,7 +619,11 @@
       "part": "wall › count",
       "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
       "ms": 2112,
-      "flags": []
+      "flags": [],
+      "span": [
+        88.29,
+        90.31
+      ]
     },
     {
       "path": [
@@ -572,7 +637,11 @@
       "part": "wall › count",
       "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
       "ms": 2184,
-      "flags": []
+      "flags": [],
+      "span": [
+        90.71,
+        92.8
+      ]
     },
     {
       "path": [
@@ -586,7 +655,11 @@
       "part": "wall › count",
       "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
       "ms": 2064,
-      "flags": []
+      "flags": [],
+      "span": [
+        93.19,
+        95.17
+      ]
     },
     {
       "path": [
@@ -600,7 +673,11 @@
       "part": "wall › count",
       "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
       "ms": 2352,
-      "flags": []
+      "flags": [],
+      "span": [
+        95.56,
+        97.82
+      ]
     },
     {
       "path": [
@@ -614,7 +691,11 @@
       "part": "wall › count",
       "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
       "ms": 2232,
-      "flags": []
+      "flags": [],
+      "span": [
+        98.21,
+        100.35
+      ]
     },
     {
       "path": [
@@ -628,7 +709,11 @@
       "part": "wall › count",
       "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
       "ms": 2304,
-      "flags": []
+      "flags": [],
+      "span": [
+        100.75,
+        102.96
+      ]
     },
     {
       "path": [
@@ -642,7 +727,11 @@
       "part": "wall › count",
       "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
       "ms": 2424,
-      "flags": []
+      "flags": [],
+      "span": [
+        103.35,
+        105.68
+      ]
     },
     {
       "path": [
@@ -656,7 +745,11 @@
       "part": "wall › count",
       "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
       "ms": 2592,
-      "flags": []
+      "flags": [],
+      "span": [
+        106.07,
+        108.56
+      ]
     },
     {
       "path": [
@@ -670,7 +763,11 @@
       "part": "wall › count",
       "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
       "ms": 2712,
-      "flags": []
+      "flags": [],
+      "span": [
+        108.95,
+        111.56
+      ]
     },
     {
       "path": [
@@ -684,7 +781,11 @@
       "part": "wall › bonk",
       "when": "Running into something: silly, never sorry.",
       "ms": 2352,
-      "flags": []
+      "flags": [],
+      "span": [
+        113.25,
+        115.52
+      ]
     },
     {
       "path": [
@@ -698,7 +799,11 @@
       "part": "wall › bonk",
       "when": "",
       "ms": 2040,
-      "flags": []
+      "flags": [],
+      "span": [
+        115.9,
+        117.86
+      ]
     },
     {
       "path": [
@@ -712,7 +817,11 @@
       "part": "wall › bonk",
       "when": "",
       "ms": 1896,
-      "flags": []
+      "flags": [],
+      "span": [
+        118.26,
+        120.08
+      ]
     },
     {
       "path": [
@@ -726,7 +835,11 @@
       "part": "wall › puff",
       "when": "Feng Feng catches up behind him after a bump and puffs at the flame.",
       "ms": 1584,
-      "flags": []
+      "flags": [],
+      "span": [
+        121.78,
+        123.31
+      ]
     },
     {
       "path": [
@@ -742,6 +855,10 @@
       "ms": 3240,
       "flags": [
         "long"
+      ],
+      "span": [
+        123.7,
+        126.81
       ]
     },
     {
@@ -755,7 +872,11 @@
       "part": "wall",
       "when": "",
       "ms": 2208,
-      "flags": []
+      "flags": [],
+      "span": [
+        128.51,
+        130.63
+      ]
     },
     {
       "path": [
@@ -770,6 +891,10 @@
       "ms": 3168,
       "flags": [
         "long"
+      ],
+      "span": [
+        131.02,
+        134.07
       ]
     },
     {
@@ -785,6 +910,10 @@
       "ms": 3816,
       "flags": [
         "long"
+      ],
+      "span": [
+        134.45,
+        138.12
       ]
     },
     {
@@ -800,6 +929,10 @@
       "ms": 3912,
       "flags": [
         "long"
+      ],
+      "span": [
+        138.51,
+        142.26
       ]
     },
     {
@@ -815,6 +948,10 @@
       "ms": 3168,
       "flags": [
         "long"
+      ],
+      "span": [
+        142.66,
+        145.7
       ]
     },
     {
@@ -830,6 +967,10 @@
       "ms": 3408,
       "flags": [
         "long"
+      ],
+      "span": [
+        146.09,
+        149.36
       ]
     },
     {
@@ -845,6 +986,10 @@
       "ms": 3456,
       "flags": [
         "long"
+      ],
+      "span": [
+        149.75,
+        153.07
       ]
     },
     {
@@ -859,7 +1004,11 @@
       "part": "wall › sky",
       "when": "The sky lanterns: she taps the sky and Feng Feng blows a bunch of her lanterns up.",
       "ms": 2712,
-      "flags": []
+      "flags": [],
+      "span": [
+        154.77,
+        157.37
+      ]
     },
     {
       "path": [
@@ -875,6 +1024,10 @@
       "ms": 3120,
       "flags": [
         "long"
+      ],
+      "span": [
+        157.77,
+        160.76
       ]
     },
     {
@@ -889,7 +1042,11 @@
       "part": "wall › blow",
       "when": "",
       "ms": 1368,
-      "flags": []
+      "flags": [],
+      "span": [
+        162.47,
+        163.79
+      ]
     },
     {
       "path": [
@@ -903,7 +1060,11 @@
       "part": "wall › blow",
       "when": "",
       "ms": 960,
-      "flags": []
+      "flags": [],
+      "span": [
+        164.17,
+        165.09
+      ]
     },
     {
       "path": [
@@ -917,7 +1078,11 @@
       "part": "wall › blow",
       "when": "",
       "ms": 792,
-      "flags": []
+      "flags": [],
+      "span": [
+        165.49,
+        166.24
+      ]
     },
     {
       "path": [
@@ -930,7 +1095,11 @@
       "part": "wall",
       "when": "",
       "ms": 2712,
-      "flags": []
+      "flags": [],
+      "span": [
+        167.95,
+        170.55
+      ]
     },
     {
       "path": [
@@ -943,7 +1112,11 @@
       "part": "wall",
       "when": "",
       "ms": 2640,
-      "flags": []
+      "flags": [],
+      "span": [
+        170.95,
+        173.48
+      ]
     },
     {
       "path": [
@@ -956,7 +1129,11 @@
       "part": "wall",
       "when": "The party at the summit.",
       "ms": 2400,
-      "flags": []
+      "flags": [],
+      "span": [
+        173.88,
+        176.18
+      ]
     },
     {
       "path": [
@@ -969,7 +1146,11 @@
       "part": "wall",
       "when": "",
       "ms": 2808,
-      "flags": []
+      "flags": [],
+      "span": [
+        176.57,
+        179.26
+      ]
     },
     {
       "path": [
@@ -982,7 +1163,11 @@
       "part": "wall",
       "when": "",
       "ms": 2520,
-      "flags": []
+      "flags": [],
+      "span": [
+        179.65,
+        182.07
+      ]
     },
     {
       "path": [
@@ -997,6 +1182,10 @@
       "ms": 3456,
       "flags": [
         "long"
+      ],
+      "span": [
+        182.47,
+        185.79
       ]
     },
     {
@@ -1010,7 +1199,11 @@
       "part": "wall",
       "when": "",
       "ms": 2376,
-      "flags": []
+      "flags": [],
+      "span": [
+        186.17,
+        188.46
+      ]
     },
     {
       "path": [
@@ -1023,7 +1216,11 @@
       "part": "wall",
       "when": "Tap-to-hear extras and pokes. (`year` is a fact on China's map.)",
       "ms": 2664,
-      "flags": []
+      "flags": [],
+      "span": [
+        188.85,
+        191.4
+      ]
     },
     {
       "path": [
@@ -1036,7 +1233,11 @@
       "part": "wall",
       "when": "",
       "ms": 2400,
-      "flags": []
+      "flags": [],
+      "span": [
+        191.8,
+        194.1
+      ]
     },
     {
       "path": [
@@ -1049,7 +1250,11 @@
       "part": "wall",
       "when": "",
       "ms": 2424,
-      "flags": []
+      "flags": [],
+      "span": [
+        194.5,
+        196.82
+      ]
     },
     {
       "path": [
@@ -1063,7 +1268,11 @@
       "part": "wall › poke",
       "when": "",
       "ms": 764,
-      "flags": []
+      "flags": [],
+      "span": [
+        198.53,
+        199.3
+      ]
     },
     {
       "path": [
@@ -1077,7 +1286,11 @@
       "part": "wall › poke",
       "when": "🧱 The 2D Great Wall (activities/wall/classic): everyone plays it until the 3D runner's flag ships, then it goes.",
       "ms": 798,
-      "flags": []
+      "flags": [],
+      "span": [
+        199.7,
+        200.53
+      ]
     },
     {
       "path": [
@@ -1090,7 +1303,11 @@
       "part": "wall",
       "when": "",
       "ms": 2064,
-      "flags": []
+      "flags": [],
+      "span": [
+        202.23,
+        204.22
+      ]
     }
   ]
 }

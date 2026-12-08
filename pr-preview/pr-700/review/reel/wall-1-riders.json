@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "wall-1-riders",
+  "title": "The riders take the rice, the families build",
+  "video": "wall-1-riders.mp4",
+  "gif": "wall-1-riders.gif",
+  "seconds": 18,
+  "browser": "chromium",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "China wall riders",
+      "where": "#/world/china/wall/riders",
+      "seconds": 17,
+      "fps": 17.1,
+      "status": "ok"
+    }
+  ]
+}
