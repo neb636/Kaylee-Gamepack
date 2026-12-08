@@ -1,0 +1,44 @@
+{
+  "title": "The Great Wall: why it was built",
+  "checkIn": "Hear",
+  "kaylee": "Ye Ye's story is now a shadow-puppet show: riders gallop in from the north and take the rice, the families build a wall brick by brick, and the horses can't climb it.",
+  "questions": [
+    "The riders: cheeky enough, or too spooky for her? (cheeky / soften them)",
+    "\"And horses can't climb walls! Hee hee!\" as the ending: keep it? (yes / no)",
+    "Ye Ye's story now runs about 41 seconds, about 12 more than before. OK, or trim? (ok / trim)"
+  ],
+  "tableReads": [
+    [
+      "china",
+      "wall"
+    ]
+  ],
+  "reels": [
+    {
+      "name": "wall-1-riders",
+      "moments": [
+        "#/world/china/wall/riders~17"
+      ]
+    },
+    {
+      "name": "wall-2-horses",
+      "moments": [
+        "#/world/china/wall/riders?from=race~11"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Watch the shadow-puppet story",
+      "hash": "#/world/china/wall/riders"
+    },
+    {
+      "label": "Just its ending: the horses meet the wall",
+      "hash": "#/world/china/wall/riders?from=race"
+    },
+    {
+      "label": "The whole way-in film",
+      "hash": "#/world/china/wall/story"
+    }
+  ]
+}
