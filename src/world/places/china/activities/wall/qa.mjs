@@ -84,6 +84,26 @@ export const motion = [
       }
     },
   },
+  // Double tap: a jump, then a second one in the air that goes higher with a flip; then once more, tapped late.
+  {
+    name: 'wall-double-jump',
+    seconds: 6,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/wall/leg1?seed=7`)
+      await running(page)
+    },
+    act: async (page) => {
+      await page.waitForTimeout(600)
+      for (const gap of [180, 380]) {
+        await page.mouse.click(vp.width / 2, vp.height * 0.6)
+        await page.waitForTimeout(gap)
+        await page.mouse.click(vp.width / 2, vp.height * 0.6)
+        await page.waitForTimeout(1600)
+      }
+      const c = await page.evaluate(() => window.__chinaWallQA().counts)
+      if (c.doubles < 2) throw new Error(`expected two double jumps, got ${c.doubles}`)
+    },
+  },
   // No hands: he runs into things, bonks (silly, never sorry), and the wall quietly eases off.
   {
     name: 'wall-bonk',

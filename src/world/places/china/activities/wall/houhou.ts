@@ -38,6 +38,8 @@ export interface RunPose {
   vy: number
   /** How far through a roll he is (0 not rolling .. 1 done). */
   roll: number
+  /** How far through a second jump's flip he is (0 none .. 1 done). Optional: films and the lab leave it out. */
+  flip?: number
   /** A lane hop: which way (-1 left, 1 right, 0 none) and how far through (0..1). */
   hop: number
   hopK: number
@@ -1046,6 +1048,11 @@ export class HouHou {
       const k = this.w.roll
       const sc = 1 - BALL_SHRINK * k
       this.pivot(BALL, ang, 0, sc, sc * (BALL[1] + (BALL_R - BALL[1]) * k))
+    } else if (p.mode === 'run' && p.air && (p.flip ?? 0) > 0) {
+      // The second jump's flip: a forward somersault, tucked a little at the top.
+      const f = p.flip!
+      const sc = 1 - BALL_SHRINK * 0.6 * Math.sin(Math.PI * f)
+      this.pivot(BALL, Math.PI * 2 * smooth(f), 0, sc)
     } else if (this.w.kite > 0.01) {
       const k = this.w.kite
       const trail = -clamp(this.velLocal.z * 0.035, -0.5, 0.5)
