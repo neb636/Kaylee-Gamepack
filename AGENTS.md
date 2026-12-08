@@ -124,5 +124,6 @@ has clips, heavy libraries (three, perfect-freehand) only inside a country folde
 | Checking your work | `docs/qa.md` |
 | Finding out what she plays | `docs/play-data.md` |
 
-**Skills** (`.agents/skills/`, shared by Claude Code and Codex): `table-read`, `reel`, `ship`, `sfx`. **Agent:**
-`fresh-eyes` reviews a toy it hasn't seen before Play it and Ship.
+**Skills** (`.agents/skills/`, shared by Claude Code and Codex): `table-read`, `reel`, `ship`, `sfx`, `level-art`
+(new characters, props and scenes). **Agents:** `fresh-eyes` reviews a toy it hasn't seen before Play it and Ship;
+the art crew (`character-artist`, `scene-artist`, `prop-builder`, `art-director`, `docs/art.md`) makes the art.

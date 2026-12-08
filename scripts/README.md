@@ -25,6 +25,7 @@ One line each; the header comment at the top of every script says how to run it.
 | `qa-screens.mjs` | Every screen at 4 iPad and 3 iPhone sizes (`--routes`, `--only`) |
 | `qa-sheets.mjs` | Tiles those screenshots onto captioned contact sheets |
 | `qa-motion.mjs` | Filmstrips and GIFs of puppet actions and play moments |
+| `qa-art-pass.mjs` | One sheet per art round: a 3D character's turntable, a puppet's actions or a scene's links, beside the references and the last round (`docs/art.md`, the art crew) |
 | `qa-mom.mjs` | A 3D character (`--who=<id>`) outlined in every Thailand section, with close-ups (`docs/3d-models.md`) |
 | `film-strip.mjs` | A contact sheet of any film link, to check its shots without a reel (`docs/films.md`) |
 | `qa-samet-walk.mjs` | Koh Samet: does Mom or Dad get stuck following her through the tight spots |

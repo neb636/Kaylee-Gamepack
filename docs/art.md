@@ -42,6 +42,17 @@ reference in every screenshot round. Reference pictures the user sends stay out 
 
 **3D** is built from code; a modelled character starts from a generated concept picture (`docs/3d-models.md`).
 
+## The art crew
+
+New characters, props and scenes are made by agents, each polished on one contact sheet per round
+(`scripts/qa-art-pass.mjs`: a 3D character's turntable and actions, a puppet's actions, or a scene's links, with the
+reference pictures and the previous round beside it). The `level-art` skill says when to use each:
+
+- **`character-artist`** (Fable): every character, 2D puppet or 3D Look.
+- **`scene-artist`** (Fable): a 2D scene's props and background together, drawn from the game's layout.
+- **`prop-builder`** (Opus): 3D props in batches of related ones, on the engine.
+- **`art-director`** (Fable, never edits code): briefs before, lineup reviews after.
+
 ## Every 2D scene
 
 - **One camera per scene** (this keeps going wrong: check it every time). Pick it before drawing, usually straight-on
