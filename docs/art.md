@@ -8,10 +8,19 @@
 - **The look:** the flat travel-app style of `src/world/shelf/STYLE.md` for scenery (no outlines; a base, a shade and
   a light tone; light from the top left), and the country's ink line on what she plays with and on the puppets.
   Countries with their own palette and line: `src/world/places/<id>/STYLE.md` (China, Italy).
-- **References:** Peru (all of it), Italy's levels, Australia, China's hub (its map and the Shanghai riverside, `china/BundScene.tsx`), Bamboo Forest and Dragon Parade (a night square drawn from the game's layout, `china/activities/parade/Scene.tsx`), and Egypt's Nile, Sphinx desert, Giza (`egypt/GizaScene.tsx`) and Market, and the Poles' Snow Coats tundra are drawn by hand. Read
-  their code before drawing a new level, e.g. `peru/activities/penguins/Coast.tsx` and `Critters.tsx`,
-  `italy/activities/pizzeria/scenes/`, `china/activities/bamboo/Scene.tsx`, and for a shop counter with a street
-  behind it `egypt/activities/market/` (the scene and the play share `layout.ts`).
+- **The bar is the best we've drawn, and new art should beat it.** The levels below are where to see the style
+  (palette, ink line, camera, shading); they are the floor for craft, not the target. Copy their look, not their level
+  of detail: a new drawing should look better than them side by side (cleaner silhouettes, truer anatomy, richer
+  shapes, more life), and a level drawn "as good as Peru" is not done.
+- **Style references:** Peru (all of it), Italy's levels, Australia, China's hub (its map and the Shanghai riverside, `china/BundScene.tsx`), Bamboo Forest and Dragon Parade (a night square drawn from the game's layout, `china/activities/parade/Scene.tsx`), and Egypt's Nile, Sphinx desert, Giza (`egypt/GizaScene.tsx`) and Market, and the Poles' Snow Coats tundra are drawn by hand. Their
+  code shows how a scene is built (layers, the shared layout, what moves): `peru/activities/penguins/Coast.tsx` and
+  `Critters.tsx`, `italy/activities/pizzeria/scenes/`, `china/activities/bamboo/Scene.tsx`, and for a shop counter
+  with a street behind it `egypt/activities/market/` (the scene and the play share `layout.ts`). Borrow the structure;
+  draw the shapes fresh rather than reusing their paths.
+- **Polish until it looks better, not until it works.** Screenshot every round, put the drawing beside the best
+  existing level in the same style, name the three weakest things about it, fix them, and repeat. Characters usually
+  need about five rounds, a scene's props about three. Stop when another round wouldn't make it look better, not
+  after the first round that has nothing broken.
 - **Draw from the game's own numbers.** A scene drawn from the same layout the game uses (`reef/layout.ts`,
   `trevi/geo.ts`) keeps the anemone under the clownfish and the water where the game thinks it is.
 - **Big drawings that a script writes** (Peru's, Australia's, China's, Egypt's and Italy's maps, Venice's 34 pictures, Snow Coats' tundra in three seasons):

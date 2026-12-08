@@ -27,8 +27,9 @@ every frame:
 - **Reactions to her hands:** `reach` + `f.near` opens a mouth as she drags food close; a tap gets a giggle.
 
 Draw it in SVG in the country's look (`docs/art.md`), matching a reference picture if there is one. Then screenshot it
-next to the reference, fix what looks worse, and filmstrip each action. Good examples: `Sparkle.tsx`, Australia's
-`puppets/` (Pip, Koko), Peru's `puppets/`. Try them at `#/world/puppets`. A sticker of a puppet friend is a still of the
+next to the reference, fix what looks worse, and filmstrip each action. Puppets to learn the rig from (how parts,
+springs and actions are built, not how good a puppet has to be): `Sparkle.tsx`, Australia's `puppets/` (Pip, Koko),
+Peru's `puppets/`. A new puppet should look better than these beside them: anatomy, silhouette, expression. Try them at `#/world/puppets`. A sticker of a puppet friend is a still of the
 puppet. For a critter, `<Buddy img voice>` brings a flat sprite to life (breathing, jumps, a bounce with its voice).
 
 ## 3D: the chibi rig
@@ -43,6 +44,9 @@ pose (lean, settle); never jump between poses in one frame.
 - **The character lab** `#/world/characters/<id>` (`thailand/lab/`): poses, slow-motion actions, every line, outfits,
   lineups, light and a PNG export, for every 3D country (`?country=`). A new Look goes in `lab/catalog.ts`; a
   hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`.
+- **New characters should look better than the ones already in the lab**, not match them: put a new one in a lineup
+  with the best of the existing cast and fix what looks weaker. Polish within the look (`docs/3d.md`: toon bands,
+  ink outlines): silhouette, proportions, shapes, where the bands fall, ink weight, color.
 - What made code-built heads read as less primitive: 36+ segments on anything round, markings flush on the surface
   instead of stuck-on balls, color edges that follow a row of the mesh.
 - Check a character from the front, three-quarter, side and back, in every pose, in the lineup, then in the real

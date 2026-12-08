@@ -7,8 +7,8 @@ wins a trophy.
 
 **Thailand is where the app is going:** the family's country in 3D (three.js). She walks around Agong's shophouse as
 a lilac unicorn, the family are animal characters with their own voices, and the places the family loves are day
-trips. Australia, Italy, China, Egypt and Peru are 2D (Peru is the reference for hand-drawn art). Canada and the Poles
-mix 3D and 2D and tell one story each with films.
+trips. Australia, Italy, China, Egypt and Peru are 2D (Peru sets the hand-drawn style; new art should look better
+than it, `docs/art.md`). Canada and the Poles mix 3D and 2D and tell one story each with films.
 
 - In chat, PRs and review pages, call the user "you". Never "Dad says" or "Dad needs to pick".
 - In the game her parents are **"Dad" and "Mom"**, never "Daddy" or "Mommy" (lines, labels, buttons, aria text).
