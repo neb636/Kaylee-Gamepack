@@ -9,9 +9,9 @@ import crocEgg from './assets/croc-egg.svg'
 import croc from './assets/sticker-chompy.svg'
 import mama from './assets/sticker-kangaroo.svg'
 import pip from './assets/sticker-pip.svg'
+import shelly from './assets/sticker-shelly.svg'
 import platypus from './assets/platypus.webp'
 import map from './assets/scene-australia-map.webp'
-import turtle from './assets/sea-turtle.webp'
 import stickerKoko from './assets/sticker-koko.svg'
 import stickerKooky from './assets/sticker-kooky.svg'
 
@@ -29,7 +29,7 @@ export const art = {
   map,
   pip,
   platypus,
+  shelly,
   stickerKoko,
   stickerKooky,
-  turtle,
 }

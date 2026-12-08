@@ -24,6 +24,7 @@ import { Koko } from './puppets/Koko'
 import { Kooky } from './puppets/Kooky'
 import { Mama } from './puppets/Mama'
 import { Pip } from './puppets/Pip'
+import { Shelly } from './puppets/Shelly'
 
 export type { ActivityProps } from '../../kit/stampFlow'
 
@@ -33,7 +34,7 @@ export interface Guest {
   img: string
   line: Line
   name: string
-  /** The live character at the party (a puppet, or a Buddy for the two flat sprites, Shelly and Pat). */
+  /** The live character at the party (a puppet, or a Buddy for the one flat sprite left, Pat). */
   render: (ref: Ref<PuppetHandle>, height: string) => ReactNode
   /** Size of what `render` draws, relative to the height it is given: width and height (so the party can stand
    *  everyone on the promenade without overlapping). */
@@ -47,7 +48,7 @@ const buddy = (img: string, voice: string) => (ref: Ref<PuppetHandle>, height: s
 export const GUESTS: Record<string, Guest> = {
   outback: { img: art.mama, line: L.party.mama, name: 'Mama Kangaroo', row: 'back', box: [0.87, 1.3], render: (ref, height) => createElement(Mama, { ref, height: `calc(${height} * 1.3)` }) },
   forest: { img: art.stickerKoko, line: L.party.koko, name: 'Koko', row: 'back', box: [1.02, 1], render: (ref, height) => createElement(Koko, { ref, height }) },
-  reef: { img: art.turtle, line: L.party.shelly, name: 'Shelly', row: 'front', box: [1.38, 1], render: buddy(art.turtle, 'shelly') },
+  reef: { img: art.shelly, line: L.party.shelly, name: 'Shelly', row: 'front', box: [1, 1], render: (ref, height) => createElement(Shelly, { ref, height }) },
   stars: { img: art.stickerKooky, line: L.party.kooky, name: 'Kooky', row: 'back', box: [0.89, 1], render: (ref, height) => createElement(Kooky, { ref, height, flip: true }) },
   croc: { img: art.croc, line: L.party.chompy, name: 'Chompy', row: 'front', box: [1.44, 0.8], render: (ref, height) => createElement(Chompy, { ref, height: `calc(${height} * 0.8)`, babies: CROC_BABIES }) },
   postcard: { img: art.platypus, line: L.party.pat, name: 'Pat', row: 'front', box: [1.15, 1], render: buddy(art.platypus, 'pat') },
