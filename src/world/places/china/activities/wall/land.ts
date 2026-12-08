@@ -11,7 +11,7 @@
 import { Color, Fog, Group, Mesh, Vector3, type Camera, type Object3D, type Scene } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import type { makeLights } from '../../../../engine3d/toon'
-import { AIR } from './air'
+import { AIR, setSunSky } from './air'
 import { brickMaterial, glowMaterial, haloMaterial, Halos } from './brick'
 import { GlowBuild } from './build'
 import { TOWER_N, type Course } from './course'
@@ -256,7 +256,7 @@ export function buildLand(course: Course, scene: Scene, bag: Bag, lights: Lights
       AIR.uSunDir.value.copy(lightDir).lerp(moonUpDir, toMoon).normalize()
       upToward(lightDir, sunDir, Math.max(sunUp, 0))
       upToward(moonUpDir, moonDir, Math.max(moonUp, 4))
-      AIR.uSunSky.value.copy(lightDir).lerp(moonUpDir, toMoon).normalize()
+      setSunSky(lightDir.lerp(moonUpDir, toMoon).normalize())
       lerpV(AIR.uSunCol.value, EVENING.light, k)
       lerpV(AIR.uSkyAmb.value, EVENING.skyLight, k)
       lerpV(AIR.uGroundAmb.value, EVENING.ground, k)

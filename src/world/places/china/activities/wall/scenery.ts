@@ -373,6 +373,10 @@ const RINGS: Ridge[] = [
 
 const CANOPY = [9, 13]
 
+/** The far mountains and walls draw after everything nearer (the default 0): the near land then hides most of them
+ *  before their pixels are worked out. (Draws otherwise go in the order their materials were made, not near to far.) */
+export const FAR_ORDER = 1
+
 /** The far mountains round the ground's grid, and the crest of the nearest ring (for its wall). */
 export function buildFar(ground: Ground, bag: Bag) {
   // (The box the rings stand round: the grid's corners, pulled in along its length so the rings ahead and behind stay
@@ -381,9 +385,11 @@ export function buildFar(ground: Ground, bag: Bag) {
   const box: Box = { x0: Math.min(...corners.map((c) => c[0])), x1: Math.max(...corners.map((c) => c[0])), z0: Math.min(...corners.map((c) => c[1])), z1: Math.max(...corners.map((c) => c[1])) }
   const g = buildRidges(box, ground.y0, ground.seed, bag, RINGS, '#4F8A58')
   // (Lit by the golden hour and hazed by the air, like the rest of the land: the engine's own haze is the scene's fog.)
+  // (Drawn after the land in front of them, FAR_ORDER, so a pixel of ridge it hides is never painted.)
   g.children.forEach((c, k) => {
     const mesh = c as Mesh
     mesh.material = airHazy(k < RINGS.length ? RINGS[k].haze : 0.2, bag, k < RINGS.length ? 1 : 0, CANOPY[k] ?? 0)
+    mesh.renderOrder = FAR_ORDER
   })
   // (Ring 0's crest: the 5th row of each of its columns, see engine3d/far.ts.)
   const pos = ((g.children[0] as Mesh).geometry as BufferGeometry).attributes.position
@@ -457,8 +463,13 @@ export function buildFarWalls(ground: Ground, line: WallLine, crest: V3[], glow:
   }
   const order = (pts: V3[]) => pts.sort((a, b) => ground.uv(a[0], a[2])[1] - ground.uv(b[0], b[2])[1])
   for (const pts of [order(ahead), order(behind)]) if (pts.length > 2) along(pts, 9, 16, ringWall, [90, 130], 16)
-  root.add(new Mesh(bag.add(near.geometry()), airHazy(0.22, bag)))
-  if (ringWall.count) root.add(new Mesh(bag.add(ringWall.geometry()), airHazy(0.3, bag)))
+  const farMesh = (m: FarWall, haze: number) => {
+    const mesh = new Mesh(bag.add(m.geometry()), airHazy(haze, bag))
+    mesh.renderOrder = FAR_ORDER
+    root.add(mesh)
+  }
+  farMesh(near, 0.22)
+  if (ringWall.count) farMesh(ringWall, 0.3)
   return root
 }
 
