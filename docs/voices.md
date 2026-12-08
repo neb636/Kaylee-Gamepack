@@ -3,7 +3,8 @@
 Every spoken line is recorded ahead of time with OpenAI text-to-speech and played from a file. **Sparkle gives the
 instructions** (in Thailand from a corner: `activities/hub/Guide.tsx`, `trip/legs/Guide.tsx`); other characters say
 their own story and reaction lines in their own voices, so a child who can't read knows who's talking. ElevenLabs is
-for sound effects only (`sfx` skill).
+for sound effects (`sfx` skill), plus a trial of a calmer Sparkle: a speaker's `trial` in `cast.json` (or
+`"provider": "elevenlabs"` on the whole speaker) reads those lines with an ElevenLabs voice (`ELEVENLABS_API_KEY`).
 
 - **`lines.ts`** in each country holds every phrase that can be spoken, tagged by speaker, in play order with a comment
   above each line saying when it plays (the table read is only as good as that order and those comments).

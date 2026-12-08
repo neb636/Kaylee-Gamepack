@@ -9,6 +9,11 @@
 // default speaker (Sparkle); `{ "text": "...", "voice": "pip" }` picks a speaker. Speakers live in src/sdk/cast.json,
 // plus an optional cast.json in the folder. voice-map.json records each line's clip (voice/<hash>.mp3), so only lines
 // whose text, speaker or speaker settings changed are regenerated. The iPad only plays the files; it never calls the API.
+//
+// ElevenLabs: a speaker with `"provider": "elevenlabs"` and a `voiceId` (plus optional `model` and `settings`) is read
+// by ElevenLabs instead (ELEVENLABS_API_KEY). A speaker's `trial` (the same fields plus `lines`, a list of texts) reads
+// only those lines with ElevenLabs, so a new voice can be heard in the game before every line is re-recorded; the
+// speaker's other clips keep their signature and aren't touched.
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
@@ -37,7 +42,18 @@ const readJson = async (file, fallback) => {
 }
 
 const globalCast = await readJson(path.join(root, 'src/sdk/cast.json'))
-const signature = (speaker) => createHash('sha1').update(JSON.stringify({ MODEL, PIPELINE, ...speaker })).digest('hex').slice(0, 10)
+const ELEVEN_MODEL = 'eleven_multilingual_v2'
+/** The settings a line is read with: the speaker's own, or its ElevenLabs trial for the lines the trial lists. */
+function readerFor(speaker, text) {
+  const { trial, ...own } = speaker
+  if (!trial?.lines?.includes(text)) return own
+  const { lines, _about, ...eleven } = trial
+  return { provider: 'elevenlabs', ...eleven }
+}
+const signature = (speaker) =>
+  speaker.provider === 'elevenlabs'
+    ? createHash('sha1').update(JSON.stringify({ MODEL: speaker.model ?? ELEVEN_MODEL, PIPELINE, ...speaker })).digest('hex').slice(0, 10)
+    : createHash('sha1').update(JSON.stringify({ MODEL, PIPELINE, ...speaker })).digest('hex').slice(0, 10)
 
 const jobs = []
 const renames = []
@@ -52,7 +68,7 @@ for (const folder of folders) {
     const line = typeof entry === 'string' ? { text: entry, voice: globalCast.default } : entry
     if (!line || typeof line.text !== 'string' || !line.text.trim()) throw new Error(`${rel}/voice-lines.json has an empty line: ${JSON.stringify(entry)}`)
     if (!cast[line.voice]) throw new Error(`${rel}/voice-lines.json: unknown speaker "${line.voice}" (add it to cast.json)`)
-    return { text: line.text, voice: line.voice, sig: signature(cast[line.voice]) }
+    return { text: line.text, voice: line.voice, sig: signature(readerFor(cast[line.voice], line.text)) }
   })
   const keys = lines.map((l) => `${l.voice}|${l.text}`)
   if (new Set(keys).size !== keys.length) throw new Error(`${rel}/voice-lines.json has duplicate lines`)
@@ -71,7 +87,7 @@ for (const folder of folders) {
     if (ok && oldFile !== file) renames.push([oldFile, file])
     const entry = ok ? { text: line.text, voice: line.voice, sig: line.sig, ms: old.ms, file: name } : { ...line, ms: 0, file: name }
     map.push(entry)
-    if (!ok) jobs.push({ file, line, speaker: cast[line.voice], entry, rel })
+    if (!ok) jobs.push({ file, line, speaker: readerFor(cast[line.voice], line.text), entry, rel })
   }
   if (JSON.stringify(recorded) !== JSON.stringify(map)) stale++
   catalogs.push({ folder, map })
@@ -87,7 +103,10 @@ if (checkOnly) {
 for (const [from, to] of renames) await rename(from, to)
 if (existsSync(path.join(root, '.env'))) process.loadEnvFile(path.join(root, '.env'))
 const key = process.env.OPENAI_API_KEY
-if (jobs.length && !key) throw new Error('OPENAI_API_KEY is not set (put it in .env or the environment).')
+const elevenKey = process.env.ELEVENLABS_API_KEY
+const isEleven = (job) => job.speaker.provider === 'elevenlabs'
+if (jobs.some((j) => !isEleven(j)) && !key) throw new Error('OPENAI_API_KEY is not set (put it in .env or the environment).')
+if (jobs.some(isEleven) && !elevenKey) throw new Error('ELEVENLABS_API_KEY is not set (put it in .env or the environment).')
 
 const run = (cmd, args) =>
   new Promise((resolve, reject) => {
@@ -118,11 +137,11 @@ async function api(endpoint, body, json = true) {
 
 // Trim the silence OpenAI pads around each clip (dead air feels slow to a 5-year-old), shift the pitch for small
 // characters, even out loudness so every speaker is equally loud, and encode small mono MP3s.
-function filters(pitch = 0) {
+function filters(pitch = 0, rate = 24000) {
   const f = []
   if (pitch) {
     const r = 2 ** (pitch / 12)
-    f.push(`asetrate=${Math.round(24000 * r)}`, 'aresample=24000', `atempo=${(1 / r).toFixed(4)}`)
+    f.push(`asetrate=${Math.round(rate * r)}`, 'aresample=24000', `atempo=${(1 / r).toFixed(4)}`)
   }
   const trim = 'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.06'
   f.push(trim, 'areverse', trim, 'areverse', 'loudnorm=I=-16:TP=-1.5:LRA=11', 'aresample=24000')
@@ -161,6 +180,20 @@ function similarity(expected, heard) {
   return want.length ? hits / want.length : 1
 }
 
+async function elevenSpeech(speaker, text) {
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${speaker.voiceId}?output_format=mp3_44100_128`, {
+      method: 'POST',
+      headers: { 'xi-api-key': elevenKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, model_id: speaker.model ?? ELEVEN_MODEL, ...(speaker.settings ? { voice_settings: speaker.settings } : {}) }),
+    })
+    if (response.ok) return response
+    const body = await response.text()
+    if (attempt >= 4 || (response.status < 500 && response.status !== 429)) throw new Error(`elevenlabs ${response.status}: ${body.slice(0, 300)}`)
+    await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt))
+  }
+}
+
 async function transcribe(file) {
   const form = new FormData()
   form.append('model', 'gpt-4o-mini-transcribe')
@@ -189,12 +222,15 @@ if (verifyAll) {
 const tmp = path.join(os.tmpdir(), `kaylee-voice-${process.pid}`)
 await mkdir(tmp, { recursive: true })
 const warnings = []
-console.log(`Generating ${jobs.length} clips with ${MODEL}${hasFfmpeg ? '' : ' (no ffmpeg)'}.`)
+console.log(`Generating ${jobs.length} clips (${jobs.filter(isEleven).length} with ElevenLabs, the rest with ${MODEL})${hasFfmpeg ? '' : ' (no ffmpeg)'}.`)
 
 const failures = []
 async function render(job, base) {
   const { file, line, speaker, entry } = job
-  const response = await api('audio/speech', { model: MODEL, voice: speaker.voice, input: line.text, instructions: speaker.instructions, response_format: hasFfmpeg ? 'wav' : 'mp3' })
+  const eleven = speaker.provider === 'elevenlabs'
+  const response = eleven
+    ? await elevenSpeech(speaker, line.text)
+    : await api('audio/speech', { model: MODEL, voice: speaker.voice, input: line.text, instructions: speaker.instructions, response_format: hasFfmpeg ? 'wav' : 'mp3' })
   const bytes = Buffer.from(await response.arrayBuffer())
   await mkdir(path.dirname(file), { recursive: true })
   if (!hasFfmpeg) {
@@ -203,14 +239,16 @@ async function render(job, base) {
     entry.ms = Math.round((bytes.length * 8) / 128) // 128 kbps
     return
   }
-  await writeFile(`${base}.wav`, bytes)
-  const encode = (af) => run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', `${base}.wav`, '-af', af, '-ac', '1', '-ar', '24000', '-b:a', '64k', `${base}.mp3`])
+  const source = `${base}.${eleven ? 'src.mp3' : 'wav'}`
+  await writeFile(source, bytes)
+  const rate = eleven ? 44100 : 24000
+  const encode = (af) => run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', source, '-af', af, '-ac', '1', '-ar', '24000', '-b:a', '64k', `${base}.mp3`])
   const duration = async () => parseFloat(await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', `${base}.mp3`]).catch(() => '0')) || 0
-  await encode(filters(speaker.pitch)).catch(() => {})
+  await encode(filters(speaker.pitch, rate)).catch(() => {})
   let seconds = await duration()
   if (seconds < 0.25) {
     // Trimming ate the clip (very quiet or very short): keep it untrimmed.
-    await encode(filters(speaker.pitch).replace(/silenceremove[^,]*,areverse,silenceremove[^,]*,areverse,/, ''))
+    await encode(filters(speaker.pitch, rate).replace(/silenceremove[^,]*,areverse,silenceremove[^,]*,areverse,/, ''))
     seconds = await duration()
   }
   if (seconds < 0.25) throw new Error('empty audio')

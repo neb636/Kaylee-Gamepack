@@ -5,7 +5,30 @@
     "sparkle": {
       "voice": "coral",
       "pitch": 1,
-      "instructions": "You are Sparkle, a sweet, cheerful little pink unicorn talking to a 5-year-old girl. Warm and smiley, gently excited, like a kind big sister. Speak clearly and a little slowly, with playful sing-song emphasis on the fun words. American accent. Never shout."
+      "instructions": "You are Sparkle, a sweet, cheerful little pink unicorn talking to a 5-year-old girl. Warm and smiley, gently excited, like a kind big sister. Speak clearly and a little slowly, with playful sing-song emphasis on the fun words. American accent. Never shout.",
+      "trial": {
+        "_about": "Trying a calmer ElevenLabs voice (Veda Sky) on a few lines before re-recording all of Sparkle. Only these lines use it; the rest stay on OpenAI coral.",
+        "provider": "elevenlabs",
+        "voiceId": "IR4Yywb88oVWHqzWLjAs",
+        "model": "eleven_multilingual_v2",
+        "settings": {
+          "stability": 0.65,
+          "similarity_boost": 0.8,
+          "style": 0,
+          "use_speaker_boost": true,
+          "speed": 0.9
+        },
+        "lines": [
+          "Let's fly around the world! Tap the sparkly pin.",
+          "Let's fly around the world! Click the sparkly pin.",
+          "Where should we fly?",
+          "Up, up and away!",
+          "Tap a picture to explore Peru!",
+          "Click a picture to explore Peru!",
+          "Brush Luna's fleece!",
+          "Now the clippers! Snip snip!"
+        ]
+      }
     }
   }
 }
