@@ -26,6 +26,8 @@ export const wsfx = {
   kiteWind: held(u('kite-wind'), () => {}, () => ({ vol: 0.5 }), { linger: 0.2, fade: 0.5 }),
   swish: clip(u('swish'), () => kit.fwip(), { vol: 0.7 }),
   hop: clip(u('hop'), () => tone(380, 720, 0.12, 0.12, 'sine')),
+  /** The second jump in the air: a springier hop with a twirl. */
+  double: clip(u('double'), () => tone(520, 1200, 0.18, 0.12, 'sine')),
   land: clip(u('land'), () => kit.thump(), { vol: 0.6 }),
   roll: clip(u('roll'), () => noise(0.3, 0.1, 'bandpass', 700, 300)),
   drop: clip(u('drop'), () => tone(800, 300, 0.18, 0.1, 'sine')),

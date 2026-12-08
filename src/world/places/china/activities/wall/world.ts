@@ -608,6 +608,8 @@ export class WallWorld implements World3D {
       this.kiteK = 0
       r.air = false
       r.roll = 0
+      r.doubled = false
+      r.flipT = -1
       this.section = 'kite'
       this.events.section('kite', KITE_TOWER, this.lanterns.got)
       this.events.moment('kite')
@@ -706,6 +708,7 @@ export class WallWorld implements World3D {
     const did = this.runner.act(a)
     if (did === 'lane') wsfx.swish()
     else if (did === 'jump') wsfx.hop()
+    else if (did === 'double') wsfx.double()
     else if (did === 'roll') wsfx.roll()
     else if (did === 'drop') wsfx.drop()
     else if (did === 'wall') this.events.moment('wall')
@@ -788,6 +791,7 @@ export class WallWorld implements World3D {
       air: r.air,
       vy: r.vy,
       roll: r.roll > 0 ? 1 - r.roll / Math.max(0.05, MOVES.rollT) : 0,
+      flip: r.flip,
       hop: hop.k < 1 ? hop.dir : 0,
       hopK: hop.k,
       hit: r.hit,
