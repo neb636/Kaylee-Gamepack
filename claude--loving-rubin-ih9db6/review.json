@@ -1,0 +1,24 @@
+{
+  "title": "The Great Wall: golden hour",
+  "checkIn": "fix",
+  "kaylee": "She runs the wall at sunset: a low gold sun ahead, light shafts, pink-lit clouds, mist in the valleys and old weathered bricks, fading into a starry Moon Festival night.",
+  "questions": [
+    "Sun ahead of the run (into the glow, now) or behind it?",
+    "Battlement shadows across the walkway: keep, softer or none?",
+    "Sunset sky: gold like now, or pinker?"
+  ],
+  "links": [
+    { "label": "Run at sunset (iPad: turn it sideways)", "hash": "#/world/china/wall/leg2?tower=3&lanterns=40" },
+    { "label": "The opening film", "hash": "#/world/china/wall/story" },
+    { "label": "Night: the sky lanterns", "hash": "#/world/china/wall/sky?lanterns=150" }
+  ],
+  "pictures": [
+    { "title": "The run (iPad)", "before": "pics/before-ipad.jpg", "after": "pics/after-ipad.jpg", "caption": "A low sun ahead with shafts of light, gold-lit forest, sunset clouds, the walkway striped by the battlements' shadows" },
+    { "title": "The run (iPhone)", "before": "pics/before-run.jpg", "after": "pics/after-run.jpg", "caption": "Haze goes gold toward the sun and blue away from it, so the hills layer like your photos" },
+    { "title": "Every tower gets a lantern", "before": "pics/before-towers.jpg", "after": "pics/after-towers.jpg", "caption": "Weathered bricks, stone caps on the battlements, the low sun raking the walkway" },
+    { "title": "Hello from the tower", "before": "pics/before-hello.jpg", "after": "pics/after-hello.jpg", "caption": "Each brick its own shade, worn edges, dark corners where wall meets floor" },
+    { "title": "The opening film", "before": "pics/before-ridges.jpg", "after": "pics/after-ridges.jpg", "caption": "The flat green haze is now a forest of tree crowns; streaks and moss on the wall" },
+    { "title": "The summit at dusk", "before": "pics/before-summit.jpg", "after": "pics/after-summit.jpg", "caption": "Stars come out, moonlight on the stones" },
+    { "title": "Sky lanterns", "before": "pics/before-sky.jpg", "after": "pics/after-sky.jpg", "caption": "A starry sky over moonlit hills instead of a lilac fog" }
+  ]
+}
