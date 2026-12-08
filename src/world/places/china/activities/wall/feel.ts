@@ -7,8 +7,8 @@ const FILE = 'src/world/places/china/activities/wall/feel.ts'
 const RUN_SECTIONS = ['leg1', 'leg2', 'kite', 'leg3']
 
 export const RUN = knobs('wallRun', 'Running', FILE, {
-  speed0: { value: 8, min: 4, max: 14, step: 0.25, label: 'Starting speed', unit: 'm/s', note: 'how fast he runs at the start of the first leg', main: true },
-  speedTop: { value: 11, min: 6, max: 18, step: 0.25, label: 'Top speed', unit: 'm/s', note: 'how fast he runs at the end of the last leg', main: true },
+  speed0: { value: 12, min: 4, max: 14, step: 0.25, label: 'Starting speed', unit: 'm/s', note: 'how fast he runs at the start of the first leg', main: true },
+  speedTop: { value: 18, min: 6, max: 18, step: 0.25, label: 'Top speed', unit: 'm/s', note: 'how fast he runs at the end of the last leg', main: true },
   ramp: { value: 1.2, min: 0.2, max: 4, step: 0.1, label: 'Getting going', unit: 'm/s²', note: 'how quickly he gets back up to speed' },
   climb: { value: 0.85, min: 0.5, max: 1, step: 0.01, label: 'On the stairs', unit: '×', note: 'his speed going up steep stairs' },
   bonkSlow: { value: 0.35, min: 0, max: 1, step: 0.05, label: 'After a bonk', unit: '×', note: 'how slow he goes right after running into something' },
@@ -16,7 +16,7 @@ export const RUN = knobs('wallRun', 'Running', FILE, {
 }, { sections: RUN_SECTIONS })
 
 export const MOVES = knobs('wallMoves', 'Lanes, jumps and rolls', FILE, {
-  laneT: { value: 0.14, min: 0.05, max: 0.4, step: 0.01, label: 'Lane change', unit: 's', note: 'how long he takes to hop across to the next lane', main: true },
+  laneT: { value: 0.39, min: 0.05, max: 0.4, step: 0.01, label: 'Lane change', unit: 's', note: 'how long he takes to hop across to the next lane', main: true },
   jumpH: { value: 1.25, min: 0.6, max: 2.5, step: 0.05, label: 'Jump height', unit: 'm', note: 'how high a jump goes (the baskets are 0.6 m)', main: true },
   jumpT: { value: 0.65, min: 0.35, max: 1.2, step: 0.01, label: 'Time in the air', unit: 's', note: 'how long a jump lasts, up and down', main: true },
   fallK: { value: 1.25, min: 1, max: 2.5, step: 0.05, label: 'Falls faster', unit: '×', note: 'how much faster he comes down than he goes up (snappier landings)' },
