@@ -2,10 +2,12 @@
 //
 //   the way in (film `intro`, wall/story): golden hour over the ridges, every tower with its festival lantern. Hou Hou
 //     says hello; Feng Feng the wind giggles and blows the lanterns out in a wave along the wall. Ye Ye steps out of his
-//     tower with the last flame and tells why the wall was built (a memory, in the storybook look: builders, the wall
-//     going on over the mountains, a tortoise who'd need a year to walk it, a lookout lighting a signal fire, the fires
-//     racing tower to tower faster than a messenger pony). Back to now: he hands Hou Hou his lantern. "Will you help me
-//     run?" Then the run.
+//     tower with the last flame and tells why the wall was built. The memory opens as a shadow-puppet show
+//     (ShadowPlay.tsx): a village with no wall, riders from the north on fast horses who take the rice, the families
+//     stacking bricks. The paper wall melts into the real one: builders, the wall going on over the mountains, a
+//     lookout lighting a signal fire, the fires jumping tower to tower. Back on the paper screen the fires outrun the
+//     riders, whose horses skid to a stop at the wall and trot home. Back to now: he hands Hou Hou his lantern. "Will
+//     you help me run?" Then the run.
 //   the run (world.ts): each tower lights as Hou Hou runs up to it and he counts it; the dragon kite on tower four.
 //   the summit (film `summit`, wall/summit): the top tower lit, the camera cranes back and the whole wall lights up in
 //     a wave, out along the far ridges too, like the message in Ye Ye's story. Feng Feng says sorry; "Help us make them
@@ -15,16 +17,17 @@
 //   the party (film `party`, wall/party): Bao Bao and Dou Dou come up with mooncakes, Ye Ye arrives last, puffing.
 //
 // The world (world.ts) owns the wall, the run and the characters; this file owns the films' beats, the memory's cast
-// (builders, a tortoise, lookouts, a pony) and the mooncakes. Every film's finish() puts the world where the film
+// (builders, lookouts), which shadow-puppet scene is on, and the mooncakes. Every film's finish() puts the world where the film
 // leaves it, from any beat.
 import { Group, Vector3, type Object3D } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
-import type { Film, FilmPoint, V3 } from '../../../../engine3d/film'
+import type { Beat, Film, FilmPoint, V3 } from '../../../../engine3d/film'
 import { merge, P, solid } from '../../../../engine3d/geo'
 import { FilmActor } from '../../../../engine3d/characters/actor'
 import { L } from '../../lines'
-import { WALL_TORTOISE } from '../../characters/looks'
+import { smoothstep } from '../../../../../sdk/math'
 import { TOWER_N, type Course } from './course'
+import { SHADOW_T, type ShadowNow, type ShadowScene } from './ShadowPlay'
 
 /** How far the beacon's bowl sits above the roof deck (towers.ts). */
 const DECK_BEACON = 2.02
@@ -75,7 +78,7 @@ export interface StoryHost {
   /** The run's lanterns hidden (the memory, the films far from the run). */
   showRun(on: boolean): void
   /** Starts a music cue (returns its stop), and the memory's bed. */
-  music(id: 'intro' | 'memory' | 'summit' | 'party'): () => void
+  music(id: 'intro' | 'shadow' | 'memory' | 'summit' | 'party'): () => void
 }
 
 /** Little sound hooks the films use (sfx.ts plays them). */
@@ -83,6 +86,14 @@ export interface StorySfx {
   whoosh(): void
   fire(): void
   gallop(): void
+  /** The shadow play: the riders' horses coming, their drum, a sack snatched, bricks stacking, the skid at the wall,
+   *  the slow trot home. */
+  hooves(): void
+  drums(): void
+  grab(): void
+  stack(): void
+  skid(): void
+  trot(): void
   pop(): void
   cheer(): void
   page(): void
@@ -99,9 +110,9 @@ function helmet(bag: Bag, a: FilmActor) {
 export class WallStory {
   /** The memory's cast. */
   private builders: FilmActor[]
-  private tortoise: FilmActor
   private lookouts: FilmActor[]
-  private pony: FilmActor
+  /** The shadow-puppet screen over the world (ShadowPlay.tsx draws it): which scene, how far in, how solid. */
+  readonly shadow: ShadowNow = { scene: null, t: 0, alpha: 0 }
   private bricks: Group
   /** Dou Dou's plate of mooncakes. */
   readonly plate: Group
@@ -123,13 +134,11 @@ export class WallStory {
       new FilmActor({ species: 'monkey', height: 0.9, fur: '#E3A44A', light: '#9FD3F0', dark: '#8A5A2B' }, bag),
       new FilmActor({ species: 'panda', height: 0.95, fur: '#FFFFFF', light: '#FFFFFF', dark: '#3A3640' }, bag),
     ]
-    this.tortoise = new FilmActor(WALL_TORTOISE, bag)
     this.lookouts = [0, 1, 2].map(() => {
       const a = new FilmActor({ species: 'panda', height: 0.85, fur: '#FFFFFF', light: '#FFFFFF', dark: '#3A3640' }, bag)
       helmet(bag, a)
       return a
     })
-    this.pony = new FilmActor({ species: 'pony', height: 1.15, fur: '#B98552', light: '#F1DCC0', dark: '#6E4A30', mane: ['#5A3B26', '#7A5033'] }, bag)
     this.bricks = solid(merge([0, 1, 2].flatMap((k) => [0, 1, 2 - k].slice(0, 3 - k).map((i) => P.rbox(0.42, 0.18, 0.6, 0.03, k % 2 ? '#C98E6A' : '#BC7F5C', { at: [(i - (2 - k) / 2) * 0.44, 0.09 + k * 0.19, 0] })))), bag, 1.2)
     // Mooncakes: golden round cakes with a pattern on top, on a red plate.
     this.plate = solid(
@@ -141,7 +150,7 @@ export class WallStory {
       bag,
       1.2,
     )
-    for (const a of [...this.builders, this.tortoise, ...this.lookouts, this.pony]) h.scene.add(a.root)
+    for (const a of [...this.builders, ...this.lookouts]) h.scene.add(a.root)
     h.scene.add(this.bricks)
     this.bricks.visible = false
     h.dou.root.add(this.plate)
@@ -150,7 +159,19 @@ export class WallStory {
   }
 
   update(dt: number, t: number) {
-    for (const a of [...this.builders, this.tortoise, ...this.lookouts, this.pony]) if (a.root.visible) a.update(dt, t)
+    for (const a of [...this.builders, ...this.lookouts]) if (a.root.visible) a.update(dt, t)
+    if (this.shadow.scene) this.shadow.t += dt
+  }
+
+  /** The shadow-puppet screen: which scene is on (a new one starts from its beginning; null: the screen is away) and
+   *  how solid it is (under 1, the world shows through: the dissolve to the real wall and back). */
+  private screen(scene: ShadowScene | null, alpha = 1) {
+    const s = this.shadow
+    if (s.scene !== scene) {
+      s.scene = scene
+      s.t = 0
+    }
+    s.alpha = scene ? alpha : 0
   }
 
   // ---------------------------------------------------------------- places on the wall
@@ -185,7 +206,7 @@ export class WallStory {
     a.turnTo(t.x, t.z)
   }
   private memoryOn(on: boolean) {
-    for (const a of [...this.builders, this.tortoise, ...this.lookouts, this.pony]) if (!on) a.hide()
+    for (const a of [...this.builders, ...this.lookouts]) if (!on) a.hide()
     this.bricks.visible = on
     const { hou, yeye, feng } = this.h
     hou.actor.root.visible = !on
@@ -197,7 +218,8 @@ export class WallStory {
 
   // ---------------------------------------------------------------- the way in
 
-  intro(): Film {
+  /** `from`: a beat to start at (the `riders` link opens at the memory). */
+  intro(from?: string): Film {
     const h = this.h
     const c = h.course
     const { hou, yeye, feng } = h
@@ -213,9 +235,7 @@ export class WallStory {
     const yeHead = this.headOf(yeye.actor)
     const sTower = (i: number) => (c.towers[i].sIn + c.towers[i].sOut) / 2
     const B = sO + 22
-    return {
-      id: 'intro',
-      beats: [
+    const beats: Beat[] = [
         {
           // The ridges at golden hour, every tower with its festival lantern; the camera sweeps in toward the wall.
           id: 'ridges',
@@ -357,55 +377,86 @@ export class WallStory {
           dur: 4.4,
         },
         {
-          // The memory: long ago, builders on the wall.
-          id: 'safe',
+          // The memory, told as a shadow-puppet show (ShadowPlay.tsx): long ago, a village with no wall.
+          id: 'noWall',
           memory: true,
           turn: true,
+          // (Behind the paper screen the real wall waits, where the builders will be.)
+          shot: { eye: this.v3(B + 5.5, 1.6, 1.6), look: this.v3(B, 0, 0.7), fov: 38, sway: 0 },
+          start: () => {
+            this.stopMusic?.()
+            this.stopMusic = h.music('shadow')
+            this.sfx.page()
+            this.memoryOn(true)
+            h.setDusk(0.15)
+            this.screen('village')
+          },
+          say: S.noWall,
+          sayAt: 0.6,
+          dur: 3.6,
+        },
+        {
+          // Riders gallop in over the hill, banners streaming; the families jump.
+          id: 'riders',
+          memory: true,
+          start: () => {
+            this.screen('riders')
+            this.sfx.hooves()
+          },
+          cues: [[0.5, () => this.sfx.drums()]],
+          say: S.riders,
+          sayAt: 0.5,
+          dur: 3.4,
+        },
+        {
+          // Each rider scoops up a sack of rice and gallops off with it; a farmer shakes a paw after them.
+          id: 'took',
+          memory: true,
+          start: () => {
+            this.screen('took')
+            this.sfx.gallop()
+          },
+          cues: SHADOW_T.grabs.map((at) => [at, () => this.sfx.grab()]),
+          say: S.took,
+          sayAt: 0.3,
+          dur: 3.6,
+        },
+        {
+          // The families stack bricks right across the screen; then the paper wall melts into the real one, the
+          // builders on it.
+          id: 'built',
+          memory: true,
           shot: { eye: this.v3(B + 5.5, 1.6, 1.6), look: this.v3(B, 0, 0.7), fov: 38, to: { eye: this.v3(B + 4.6, 1.2, 1.4) }, sway: 0.015 },
           start: () => {
             this.stopMusic?.()
             this.stopMusic = h.music('memory')
-            this.sfx.page()
-            this.memoryOn(true)
-            h.setDusk(0.15)
+            this.screen('built')
+            this.sfx.stack()
             this.put(this.builders[0], B, -0.9, this.facing(B) - 40)
             this.put(this.builders[1], B + 0.6, 0.9, this.facing(B) + 30)
             const p = this.spot(B - 0.6, 0.1)
             this.bricks.position.copy(p)
             this.bricks.rotation.y = c.at(B).h
           },
+          tick: (_k, t) => this.screen('built', 1 - smoothstep(SHADOW_T.bricks + 0.2, SHADOW_T.bricks + 1.0, t)),
           cues: [
-            [0.8, () => this.builders[0].hop()],
-            [1.6, () => this.builders[1].nod()],
-            [2.6, () => this.builders[0].wave()],
+            [SHADOW_T.bricks + 0.8, () => this.builders[0].hop()],
+            [SHADOW_T.bricks + 1.3, () => this.builders[1].nod()],
+            [SHADOW_T.bricks + 1.7, () => this.builders[0].wave()],
           ],
-          say: S.safe,
-          sayAt: 0.8,
-          dur: 4.6,
+          say: S.built,
+          sayAt: 0.5,
+          dur: SHADOW_T.bricks + 2.3,
         },
         {
           // From the air: the wall going on and on over the mountains.
           id: 'long',
           memory: true,
           shot: { eye: this.v3(sO + 120, -60, 55), look: this.v3(sO + 420, 0, 0), fov: 46, to: { eye: this.v3(sO + 330, -110, 120), look: this.v3(sO + 760, 0, 0) }, move: 5.5, ease: 'inOut' },
+          start: () => this.screen(null),
           say: S.long,
           sayAt: 0.5,
           dur: 4.3,
-        },
-        {
-          // A tortoise setting off to walk it all.
-          id: 'year',
-          memory: true,
-          shot: { eye: this.v3(B + 44.5, 0.3, 0.55), look: this.v3(B + 41, 0.6, 0.35), fov: 38, sway: 0.01 },
-          start: () => {
-            this.put(this.tortoise, B + 40, 0.6, this.facing(B + 40))
-            const to = this.spot(B + 42.5, 0.6)
-            this.tortoise.walkTo(to.x, to.z, 5)
-          },
-          cues: [[3.4, () => this.tortoise.pull('wow')]],
-          say: S.year,
-          sayAt: 0.6,
-          dur: 4.2,
         },
         {
           // A lookout on tower one's roof, watching the hills.
@@ -464,41 +515,31 @@ export class WallStory {
           dur: 4.0,
         },
         {
-          // A messenger pony gallops along the wall, but the fires race ahead of him, tower to tower.
-          id: 'horse',
+          // Back to the shadow screen: the riders gallop for the wall, but the fires race along it far ahead of them.
+          id: 'race',
           memory: true,
-          shot: {
-            eye: () => this.spot(this.ponyS - 5.5, 1.2, 1.5),
-            look: () => this.spot(this.ponyS + 14, -0.6, 2),
-            fov: 46,
-            // (A tall screen's own shot, kept on the walkway: backed off along the look, the camera drifted out into
-            // the parapet and sank into the wall as the pony went down the steps.)
-            tall: { eye: () => this.spot(this.ponyS - 8, 0.8, 2.4), look: () => this.spot(this.ponyS + 9, -0.6, 1.3), fov: 58 },
-          },
           start: () => {
-            this.ponyS = c.towers[3].sOut + 30
-            this.put(this.pony, this.ponyS, -0.6, this.facing(this.ponyS))
-            this.pony.waddle = 1
-            this.sfx.gallop()
+            this.screen('race', 0)
+            this.sfx.hooves()
           },
-          tick: (k, _t, dt) => {
-            if (k < 0.78) {
-              this.ponyS += dt * 7.5
-              const p = this.spot(this.ponyS, -0.6)
-              this.pony.root.position.set(p.x, p.y + Math.abs(Math.sin(k * 40)) * 0.12, p.z)
-              this.pony.root.rotation.y = this.facing(this.ponyS) / TO_DEG
-            } else if (this.pony.waddle) {
-              this.pony.waddle = 0
-              this.pony.pull('wow')
-            }
-          },
-          cues: [
-            [0.6, () => this.signal(4)],
-            [1.5, () => h.fx.beacon(h.land.beaconAt(5, new Vector3()))],
-            [2.4, () => h.fx.beacon(h.land.beaconAt(6, new Vector3()))],
-          ],
+          tick: (_k, t) => this.screen('race', smoothstep(0, 0.5, t)),
+          cues: SHADOW_T.fires.slice(0, 3).map((at) => [at, () => this.sfx.fire()]),
           say: S.horse,
           sayAt: 0.6,
+          dur: 3.8,
+        },
+        {
+          // They reach the wall: the horses skid, look all the way up it, turn round and trot home. The family cheers
+          // from the top.
+          id: 'stop',
+          memory: true,
+          start: () => this.screen('stop'),
+          cues: [
+            [SHADOW_T.skid, () => this.sfx.skid()],
+            [SHADOW_T.home, () => this.sfx.trot()],
+          ],
+          say: S.stop,
+          sayAt: SHADOW_T.look - 0.3,
           dur: 4.6,
         },
         {
@@ -510,6 +551,7 @@ export class WallStory {
             this.stopMusic?.()
             this.stopMusic = h.music('intro')
             this.sfx.page()
+            this.screen(null)
             this.memoryOn(false)
             h.setDusk(0)
             h.setTowers(() => 0)
@@ -557,10 +599,14 @@ export class WallStory {
           sayAt: 0.3,
           dur: 3,
         },
-      ],
+    ]
+    return {
+      id: 'intro',
+      beats: from ? beats.slice(Math.max(0, beats.findIndex((b) => b.id === from))) : beats,
       finish: () => {
         this.stopMusic?.()
         this.stopMusic = null
+        this.screen(null)
         this.memoryOn(false)
         h.setDusk(0)
         h.setTowers((i) => (i === 0 ? 1 : 0))
@@ -575,7 +621,6 @@ export class WallStory {
     }
   }
 
-  private ponyS = 0
   /** Tower `i`'s signal fire lights. */
   private signal(i: number) {
     this.sfx.fire()

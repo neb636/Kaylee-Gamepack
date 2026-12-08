@@ -56,6 +56,8 @@ export interface WallStart {
   /** The obstacle patterns' seed (0: new every run). */
   seed: number
   ease: number
+  /** The `riders` link: the beat Ye Ye's memory opens at. */
+  from?: string
 }
 
 export interface WallEvents {
@@ -73,7 +75,7 @@ export interface WallEvents {
 }
 
 /** Where each run section starts: towers lit before it. */
-const START_TOWER: Partial<Record<WallSection, number>> = { story: 0, leg1: 0, leg2: 3, kite: 4, leg3: 6, summit: 8, sky: 8, party: 8 }
+const START_TOWER: Partial<Record<WallSection, number>> = { story: 0, riders: 0, leg1: 0, leg2: 3, kite: 4, leg3: 6, summit: 8, sky: 8, party: 8 }
 /** Seconds standing ready before he sets off (Sparkle says how to swipe). */
 const READY_S = 1.6
 /** A bonk: how long he's dizzy and how long nothing can hit him again. A stumble's wobble. */
@@ -156,6 +158,7 @@ export class WallWorld implements World3D {
   private modeT = 0
   mode: WallMode = 'ready'
   private section: WallSection
+  private from: string
   /** The run's obstacles come from this (a section link carries it, so the same link gives the same run). */
   readonly seed: number
   private ease: number
@@ -195,6 +198,7 @@ export class WallWorld implements World3D {
     this.rig.camera.far = 2500
     this.course = wallCourse()
     this.section = start.section
+    this.from = start.from === 'race' ? 'race' : 'noWall'
     this.seed = start.seed || Math.floor(Math.random() * 1e6) + 1
     this.ease = start.ease
     const c = this.course
@@ -246,7 +250,20 @@ export class WallWorld implements World3D {
         showRun: (on) => (this.runShown = on),
         music: (id) => wsfx.music(id),
       },
-      { whoosh: () => wsfx.gust(), fire: () => wsfx.fire(), gallop: () => wsfx.gallop(), pop: () => wsfx.hop(), cheer: () => wsfx.bells(), page: () => wsfx.page() },
+      {
+        whoosh: () => wsfx.gust(),
+        fire: () => wsfx.fire(),
+        gallop: () => wsfx.gallop(),
+        pop: () => wsfx.hop(),
+        cheer: () => wsfx.bells(),
+        page: () => wsfx.page(),
+        hooves: () => wsfx.hooves(),
+        drums: () => wsfx.drums(),
+        grab: () => wsfx.grab(),
+        stack: () => wsfx.stack(),
+        skid: () => wsfx.skid(),
+        trot: () => wsfx.trot(),
+      },
     )
 
     const first = start.tower > 0 ? start.tower : (START_TOWER[start.section] ?? 0)
@@ -276,10 +293,11 @@ export class WallWorld implements World3D {
    *  sky lanterns, or the party. */
   private begin(section: WallSection) {
     const c = this.course
-    if (section === 'story') {
+    if (section === 'story' || section === 'riders') {
       this.setMode('film')
       // When the film hands over to the run, the address bar moves on to leg1 (a reload then opens the run, not the film).
-      this.films.play(this.story.intro(), () => {
+      // (The `riders` link opens the same film at Ye Ye's memory: the shadow-puppet show.)
+      this.films.play(this.story.intro(section === 'riders' ? this.from : undefined), () => {
         this.setMode('ready')
         this.section = 'leg1'
         this.events.section('leg1', 0, this.lanterns.got)
@@ -808,7 +826,14 @@ export class WallWorld implements World3D {
     return { center: center.clone(), half: half.clone(), yaw: this.camYaw * TO_DEG, pitch, follow: true, maxDist: tun > 0.2 ? 4.5 + (1 - tun) * 6 : undefined }
   }
 
+  /** The shadow-puppet screen over the world (GreatWall.tsx hands it to ShadowPlay). */
+  get shadowPlay() {
+    return this.story.shadow
+  }
+
   render() {
+    // (While the paper screen covers everything, there's nothing of the world to draw.)
+    if (this.films.on && this.story.shadow.alpha >= 1) return
     this.bars.render(this.renderer, this.scene, this.rig.camera, this.w, this.h)
     this.stats.calls = this.renderer.info.render.calls
     this.stats.tris = this.renderer.info.render.triangles
@@ -888,6 +913,7 @@ export class WallWorld implements World3D {
       ease: this.ease,
       kite: { mode: this.kite.mode, k: +this.kiteK.toFixed(2) },
       film: this.films.now,
+      shadow: { scene: this.story.shadow.scene, t: +this.story.shadow.t.toFixed(1), alpha: +this.story.shadow.alpha.toFixed(2) },
       films: { done: this.films.done, skipped: this.films.skipped },
       sky: { taps: this.skyTaps, left: this.skyLeft, up: this.fx.skyCount },
       chase: +this.chase.toFixed(2),

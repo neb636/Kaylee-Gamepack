@@ -124,18 +124,37 @@ export const motion = [
       await page.waitForFunction(() => ['ready', 'run'].includes(window.__chinaWallQA?.().mode), null, { timeout: 5000 })
     },
   },
-  // Holding ⏭ in the middle of the memory: the film's finish puts everything right and the run is ready at once.
+  // Ye Ye's memory from its link: the shadow-puppet show (no wall, the riders, the rice, the bricks), the real wall and
+  // its signal fires, then the paper screen again as the horses skid to a stop at the wall and trot home.
+  {
+    name: 'wall-film-riders',
+    seconds: 60,
+    setup: (page, base) => page.goto(`${base}#/world/china/wall/riders`),
+    act: async (page) => {
+      await page.waitForFunction(() => window.__chinaWallQA?.().shadow.scene === 'stop', null, { timeout: 120000 })
+      await filmDone('intro')(page)
+    },
+  },
+  // The story's ending from its link: the fires outrun the riders, the horses skid, look up the wall and trot home.
+  {
+    name: 'wall-film-horses',
+    seconds: 12,
+    setup: (page, base) => page.goto(`${base}#/world/china/wall/riders?from=race`),
+    act: (page) => page.waitForFunction(() => { const s = window.__chinaWallQA?.().shadow; return s?.scene === 'stop' && s.t > 4.2 }, null, { timeout: 60000 }),
+  },
+  // Holding ⏭ in the middle of the memory (the shadow-puppet show): the film's finish takes the paper screen away,
+  // puts everything right, and the run is ready at once.
   {
     name: 'wall-film-skip',
     seconds: 8,
     setup: async (page, base) => {
       await page.goto(`${base}#/world/china/wall/story`)
-      await page.waitForFunction(() => window.__chinaWallQA?.().film?.beat === 'year', null, { timeout: 90000 })
+      await page.waitForFunction(() => window.__chinaWallQA?.().film?.beat === 'took', null, { timeout: 90000 })
       await page.waitForTimeout(800)
     },
     act: async (page) => {
       await holdSkip(page)
-      await page.waitForFunction(() => { const q = window.__chinaWallQA(); return !q.film && q.films.skipped.includes('intro') && ['ready', 'run'].includes(q.mode) }, null, { timeout: 5000 })
+      await page.waitForFunction(() => { const q = window.__chinaWallQA(); return !q.film && !q.shadow.scene && q.films.skipped.includes('intro') && ['ready', 'run'].includes(q.mode) }, null, { timeout: 5000 })
       await page.waitForTimeout(2500)
     },
   },

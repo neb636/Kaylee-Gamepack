@@ -221,7 +221,7 @@ const china: CastEntry[] = [
   toy('fengfeng', 'Feng Feng', 'China: the wind, a giggly little cloud (hop: she giggles, wave: she blows, wiggle: sorry)', 'china', '../china/activities/wall/gust.ts', '#EDE4FB', 'fengfeng'),
   toy('baobao', 'Bao Bao', 'China: the baby panda girl, at the party on the Great Wall', 'china', '../china/characters/friends.ts', CHINA_COLORS.pandaCream, 'baobao'),
   toy('doudou', 'Dou Dou', 'China: the Pekingese puppy girl from Shanghai, at the party on the Great Wall', 'china', '../china/characters/friends.ts', CHINA_COLORS.pupFur, 'doudou'),
-  person('wall-tortoise', 'The tortoise', "China: in Ye Ye's story, the tortoise who'd need a year to walk the whole wall", 'china', WALL_TORTOISE, '../china/characters/looks.ts'),
+  person('wall-tortoise', 'The tortoise', "China: the tortoise who'd need a year to walk the whole wall (out of Ye Ye's film since the shadow-puppet show; kept for the fact)", 'china', WALL_TORTOISE, '../china/characters/looks.ts'),
 ]
 
 const folk: CastEntry[] = [
