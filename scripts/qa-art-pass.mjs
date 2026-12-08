@@ -22,7 +22,8 @@ const FINAL = args.includes('--final')
 const list = (s) => (s ? s.split(',').filter(Boolean) : [])
 const id3d = flag('3d')
 const puppet = flag('puppet')
-const hashes = flag('hashes')?.split('|').filter(Boolean) ?? []
+// Not flag(): it stops at the second "=", and a section link carries its state (`?at=oven&sauce=pink`).
+const hashes = args.find((a) => a.startsWith('--hashes='))?.slice('--hashes='.length).split('|').filter(Boolean) ?? []
 const actions = list(flag('actions'))
 const lineup = list(flag('lineup'))
 const refs = list(flag('ref'))
@@ -39,13 +40,14 @@ const tiles = []
 for (const r of refs) tiles.push({ label: `reference ${path.basename(r)}`, buf: await sharp(r).png().toBuffer() })
 
 const { base, stop } = await serve(4410)
-const browser = await launch()
+let browser
 try {
+  browser = await launch()
   if (id3d) await lab3d()
   if (puppet) await lab2d()
   if (hashes.length) await links()
 } finally {
-  await browser.close()
+  await browser?.close()
   stop()
 }
 
