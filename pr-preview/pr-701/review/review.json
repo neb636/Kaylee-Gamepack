@@ -1,14 +1,14 @@
 {
   "title": "Sparkle's voice: a calmer trial",
   "checkIn": "Hear",
-  "kaylee": "Sparkle talks in a softer, steadier storyteller voice on the world map and in Luna's Fluffy Day, instead of the bubbly one.",
+  "kaylee": "Sparkle in a calmer voice: hear the same 8 lines three ways (today's coral, coral with your calm prompt, ElevenLabs) and pick one.",
   "questions": [
-    "Keep the new voice for all of Sparkle?",
-    "Should it be slower, faster or just right?"
+    "Which one: 1, 2 or 3?",
+    "Should the winner be slower, faster or just right?"
   ],
   "listens": [
     {
-      "title": "Now: OpenAI \"coral\"",
+      "title": "1. Now: OpenAI coral, today's prompt",
       "audio": "voice/now.mp3",
       "items": [
         {
@@ -54,7 +54,53 @@
       ]
     },
     {
-      "title": "New: ElevenLabs \"Veda Sky\"",
+      "title": "2. OpenAI coral, your calm prompt",
+      "audio": "voice/calm.mp3",
+      "items": [
+        {
+          "text": "World map, first visit: \"Let's fly around the world! Tap the sparkly pin.\"",
+          "at": 0,
+          "end": 3.88
+        },
+        {
+          "text": "Same, on the Mac: \"...Click the sparkly pin.\"",
+          "at": 4.68,
+          "end": 9.07
+        },
+        {
+          "text": "World map, every visit after: \"Where should we fly?\"",
+          "at": 9.87,
+          "end": 11.14
+        },
+        {
+          "text": "The balloon takes off: \"Up, up and away!\"",
+          "at": 11.94,
+          "end": 13.49
+        },
+        {
+          "text": "Peru, Luna's map: \"Tap a picture to explore Peru!\"",
+          "at": 14.29,
+          "end": 16.96
+        },
+        {
+          "text": "Same, on the Mac: \"Click a picture...\"",
+          "at": 17.76,
+          "end": 20.61
+        },
+        {
+          "text": "Luna's Fluffy Day: \"Brush Luna's fleece!\"",
+          "at": 21.41,
+          "end": 23.57
+        },
+        {
+          "text": "Luna's Fluffy Day: \"Now the clippers! Snip snip!\"",
+          "at": 24.37,
+          "end": 27.33
+        }
+      ]
+    },
+    {
+      "title": "3. ElevenLabs Veda Sky (in the game on this PR)",
       "audio": "voice/new.mp3",
       "items": [
         {
