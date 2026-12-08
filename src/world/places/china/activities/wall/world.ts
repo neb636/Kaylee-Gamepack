@@ -56,6 +56,8 @@ export interface WallStart {
   /** The obstacle patterns' seed (0: new every run). */
   seed: number
   ease: number
+  /** The `riders` link: the beat Ye Ye's memory opens at. */
+  from?: string
 }
 
 export interface WallEvents {
@@ -156,6 +158,7 @@ export class WallWorld implements World3D {
   private modeT = 0
   mode: WallMode = 'ready'
   private section: WallSection
+  private from: string
   /** The run's obstacles come from this (a section link carries it, so the same link gives the same run). */
   readonly seed: number
   private ease: number
@@ -195,6 +198,7 @@ export class WallWorld implements World3D {
     this.rig.camera.far = 2500
     this.course = wallCourse()
     this.section = start.section
+    this.from = start.from === 'race' ? 'race' : 'noWall'
     this.seed = start.seed || Math.floor(Math.random() * 1e6) + 1
     this.ease = start.ease
     const c = this.course
@@ -293,7 +297,7 @@ export class WallWorld implements World3D {
       this.setMode('film')
       // When the film hands over to the run, the address bar moves on to leg1 (a reload then opens the run, not the film).
       // (The `riders` link opens the same film at Ye Ye's memory: the shadow-puppet show.)
-      this.films.play(this.story.intro(section === 'riders' ? 'noWall' : undefined), () => {
+      this.films.play(this.story.intro(section === 'riders' ? this.from : undefined), () => {
         this.setMode('ready')
         this.section = 'leg1'
         this.events.section('leg1', 0, this.lanterns.got)

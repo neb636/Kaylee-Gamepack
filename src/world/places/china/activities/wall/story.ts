@@ -392,7 +392,7 @@ export class WallStory {
             this.screen('village')
           },
           say: S.noWall,
-          sayAt: 1.0,
+          sayAt: 0.6,
           dur: 3.6,
         },
         {
@@ -539,7 +539,7 @@ export class WallStory {
             [SHADOW_T.home, () => this.sfx.trot()],
           ],
           say: S.stop,
-          sayAt: SHADOW_T.look + 0.1,
+          sayAt: SHADOW_T.look - 0.3,
           dur: 4.6,
         },
         {

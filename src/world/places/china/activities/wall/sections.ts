@@ -9,11 +9,12 @@ const WALL_SECTIONS = defineSections('china', 'wall', {
     tower: { default: '0', values: ['0', '1', '2', '3', '4', '5', '6', '7', '8'], doc: 'how many towers are already lit: the run starts just past that tower (0 = from Ye Ye\'s tower)' },
     lanterns: { default: '0', doc: 'how many lanterns she has collected so far (they fly as sky lanterns at the end)' },
     seed: { default: '', doc: 'the obstacle patterns (empty = new every run; QA uses 7)' },
+    from: { default: 'noWall', values: ['noWall', 'race'], doc: "where Ye Ye's shadow-puppet story opens: at its start (no wall yet), or at its ending (the fires race the riders to the wall)" },
     ease: { default: '0', values: ['0', '1', '2'], doc: 'how much the run has eased off after bumps (0 = not at all)' },
   },
   sections: [
     { id: 'story', name: 'Ye Ye tells why the wall was built (film)' },
-    { id: 'riders', name: 'The riders from the north (the film from its shadow-puppet show)' },
+    { id: 'riders', name: 'The riders from the north (the film from its shadow-puppet show)', params: ['from'], links: [{ label: 'The riders from the north (the film from its shadow-puppet show)', also: [{ label: 'its ending: the horses meet the wall', params: { from: 'race' } }] }] },
     { id: 'leg1', name: 'Run! Change lanes (towers 1-3)', params: ['seed'], links: [{ label: 'Run! Change lanes (towers 1-3)', also: [{ label: 'feel lab', flags: { feel: '1' } }] }] },
     { id: 'leg2', name: 'Jumps and cart roofs (towers 4-6)', params: ['tower', 'lanterns', 'seed'], links: [{ label: 'Jumps and cart roofs (towers 4-6)', params: { tower: '3', lanterns: '40' } }] },
     { id: 'kite', name: 'The dragon kite', params: ['lanterns', 'seed'], links: [{ label: 'The dragon kite', params: { lanterns: '60' } }] },

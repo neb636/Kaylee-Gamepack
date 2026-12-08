@@ -41,6 +41,7 @@ export function GreatWall({ onDone, setProgress }: ActivityProps) {
     // (Picked here when the link has none, so the first section link can carry it.)
     seed: Math.max(0, Math.floor(+param('seed')) || 0) || Math.floor(Math.random() * 1e6) + 1,
     ease: Math.max(0, Math.min(2, Math.floor(+param('ease')) || 0)),
+    from: param('from'),
     n: 0,
   }))
   const [section, setSection] = useState<WallSection>(run.section)
@@ -55,7 +56,7 @@ export function GreatWall({ onDone, setProgress }: ActivityProps) {
   const now = useRef({ tower: run.tower, lanterns: run.lanterns })
 
   useEffect(() => {
-    enter(run.section, run.section === 'story' || run.section === 'riders' ? {} : { tower: String(run.tower), lanterns: String(run.lanterns), seed: String(run.seed), ease: String(run.ease) })
+    enter(run.section, run.section === 'story' ? {} : run.section === 'riders' ? { from: run.from ?? 'noWall' } : { tower: String(run.tower), lanterns: String(run.lanterns), seed: String(run.seed), ease: String(run.ease) })
     setProgress(run.tower, 9)
   }, [run])
 

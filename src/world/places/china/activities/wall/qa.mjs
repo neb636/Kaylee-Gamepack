@@ -135,6 +135,13 @@ export const motion = [
       await filmDone('intro')(page)
     },
   },
+  // The story's ending from its link: the fires outrun the riders, the horses skid, look up the wall and trot home.
+  {
+    name: 'wall-film-horses',
+    seconds: 12,
+    setup: (page, base) => page.goto(`${base}#/world/china/wall/riders?from=race`),
+    act: (page) => page.waitForFunction(() => { const s = window.__chinaWallQA?.().shadow; return s?.scene === 'stop' && s.t > 4.2 }, null, { timeout: 60000 }),
+  },
   // Holding ⏭ in the middle of the memory (the shadow-puppet show): the film's finish takes the paper screen away,
   // puts everything right, and the run is ready at once.
   {

@@ -526,6 +526,9 @@ export function ShadowPlay({ now }: { now: () => ShadowNow | undefined }) {
         const order = Math.floor((hw + 120 - x) / 300)
         const lit = scene === 'stop' || t > (SHADOW_T.fires[clamp(order, 0, 3)] ?? 0) + Math.max(0, order - 3) * 0.3
         tf(`tw${j}`, `translate(${x.toFixed(1)} ${ridgeY(x - sc.far).toFixed(1)})`)
+        // (At the wall, the towers behind the riders fade away: a flame behind a horse's ears read as its own.)
+        const behind = scene === 'stop' ? smoothstep(0, 0.5, t) * smoothstep(-hw * 0.5, -hw * 0.3, x) * (1 - smoothstep(hw * 1.2, hw * 1.4, x)) : 0
+        show(`tw${j}`, behind < 0.98, 1 - behind)
         show(`fl${j}`, lit)
         if (lit) tf(`fl${j}`, `scale(${(1 + 0.12 * Math.sin(wob * 17 + j * 2)).toFixed(3)} ${(1 + 0.2 * Math.sin(wob * 13 + j)).toFixed(3)})`)
       }
