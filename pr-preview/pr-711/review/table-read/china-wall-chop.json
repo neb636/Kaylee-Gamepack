@@ -7,7 +7,7 @@
   "page": "china-wall-chop.html",
   "audio": null,
   "lines": 2,
-  "seconds": 6,
+  "seconds": 4,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -20,9 +20,8 @@
     },
     {
       "key": "wall.chop.mouse",
-      "text": "Click to chop the boards. Or press the up arrow.",
+      "text": "Click to chop the boards.",
       "flags": [
-        "long",
         "new"
       ]
     }
@@ -50,14 +49,13 @@
         "chop",
         "mouse"
       ],
-      "text": "Click to chop the boards. Or press the up arrow.",
+      "text": "Click to chop the boards.",
       "voice": "sparkle",
       "key": "wall.chop.mouse",
       "part": "wall › chop",
       "when": "",
-      "ms": 3960,
+      "ms": 2352,
       "flags": [
-        "long",
         "new"
       ]
     }

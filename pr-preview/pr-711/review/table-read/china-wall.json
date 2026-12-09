@@ -7,7 +7,7 @@
   "page": "china-wall.html",
   "audio": null,
   "lines": 75,
-  "seconds": 199,
+  "seconds": 196,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -111,9 +111,8 @@
     },
     {
       "key": "wall.double.mouse",
-      "text": "Click two times to jump extra high.",
+      "text": "Click two times to jump high.",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -126,9 +125,8 @@
     },
     {
       "key": "wall.chop.mouse",
-      "text": "Click to chop the boards. Or press the up arrow.",
+      "text": "Click to chop the boards.",
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -619,14 +617,13 @@
         "double",
         "mouse"
       ],
-      "text": "Click two times to jump extra high.",
+      "text": "Click two times to jump high.",
       "voice": "sparkle",
       "key": "wall.double.mouse",
       "part": "wall › double",
       "when": "",
-      "ms": 3456,
+      "ms": 2760,
       "flags": [
-        "long",
         "new"
       ]
     },
@@ -652,14 +649,13 @@
         "chop",
         "mouse"
       ],
-      "text": "Click to chop the boards. Or press the up arrow.",
+      "text": "Click to chop the boards.",
       "voice": "sparkle",
       "key": "wall.chop.mouse",
       "part": "wall › chop",
       "when": "",
-      "ms": 3960,
+      "ms": 2352,
       "flags": [
-        "long",
         "new"
       ]
     },

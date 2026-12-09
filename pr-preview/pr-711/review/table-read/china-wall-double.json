@@ -7,7 +7,7 @@
   "page": "china-wall-double.html",
   "audio": null,
   "lines": 2,
-  "seconds": 6,
+  "seconds": 5,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -20,9 +20,8 @@
     },
     {
       "key": "wall.double.mouse",
-      "text": "Click two times to jump extra high.",
+      "text": "Click two times to jump high.",
       "flags": [
-        "long",
         "new"
       ]
     }
@@ -50,14 +49,13 @@
         "double",
         "mouse"
       ],
-      "text": "Click two times to jump extra high.",
+      "text": "Click two times to jump high.",
       "voice": "sparkle",
       "key": "wall.double.mouse",
       "part": "wall › double",
       "when": "",
-      "ms": 3456,
+      "ms": 2760,
       "flags": [
-        "long",
         "new"
       ]
     }
