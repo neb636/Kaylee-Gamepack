@@ -1274,6 +1274,90 @@
     "file": "314f2ae9ee61.mp3"
   },
   {
+    "text": "Tap two times to jump extra high.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2712,
+    "file": "b65513c972eb.mp3"
+  },
+  {
+    "text": "Click two times to jump extra high.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3456,
+    "file": "14e56830199a.mp3"
+  },
+  {
+    "text": "Tap to chop the boards.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1776,
+    "file": "02372d545690.mp3"
+  },
+  {
+    "text": "Click to chop the boards. Or press the up arrow.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 3960,
+    "file": "c2e3dda165d1.mp3"
+  },
+  {
+    "text": "Boing! A bouncy drum!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2304,
+    "file": "d117bdf72992.mp3"
+  },
+  {
+    "text": "Wheee! So high!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2640,
+    "file": "32036e1d5919.mp3"
+  },
+  {
+    "text": "Kung fu kick!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 1296,
+    "file": "96ce5077d5a3.mp3"
+  },
+  {
+    "text": "Off the wall! Hee hee!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2784,
+    "file": "cb8e3ae2a936.mp3"
+  },
+  {
+    "text": "Hi-yah!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 816,
+    "file": "bc4e3a0aed86.mp3"
+  },
+  {
+    "text": "Chop chop! Hi-yah!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 1968,
+    "file": "72b8d13c6a65.mp3"
+  },
+  {
+    "text": "Kung fu monkey!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 1512,
+    "file": "6859548c495e.mp3"
+  },
+  {
+    "text": "Stomp! Hee hee!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 1968,
+    "file": "6a7186ecaee9.mp3"
+  },
+  {
     "text": "Ee! Tower one!",
     "voice": "houhou",
     "sig": "52d59a76fc",
