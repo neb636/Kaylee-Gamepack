@@ -124,7 +124,7 @@
     "saltaunty": {
       "name": "Pa Kluea",
       "provider": "elevenlabs",
-      "voice": "HwyeFNPkIU623ovaNV7T",
+      "voice": "IDBwmfobioOL72lpzkHF",
       "model": "eleven_v3",
       "settings": { "stability": 0.5, "similarity_boost": 0.75, "style": 0, "speed": 1, "use_speaker_boost": true },
       "instructions": "You are the salt-making aunty in Bo Kluea, a mountain village in Nan, a chubby, funny pony in a sun hat and apron. Kind and playful, a twinkle in the voice, a bit of a tease. English with a northern Thai accent."
