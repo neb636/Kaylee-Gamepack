@@ -1,6 +1,0 @@
-{
-  "title": "Tooling: .worktreeinclude for new worktrees",
-  "checkIn": "fix",
-  "kaylee": "Nothing changes for her. New worktrees now get your .env keys, your local Claude settings and the scratch art, so voices, sounds and art work right away.",
-  "questions": []
-}
