@@ -4,9 +4,11 @@
 // and his mouth moves with his voice. The world hands him a pose every frame (`RunPose`) and he eases into it.
 //
 // What the rig has no shape for is built here: his face (the sky-blue mask in a cream ring, the snub nose on a cream
-// muzzle, brown brows, drawn from the puppet's own shapes and lying flush on a wide head), a small golden ruff (tufts
-// above his ears, short ones along his jaw) and the tuft on top, round ears that flop on springs, legs that really run (two bones
-// inside, one smooth tube outside: no joints to see), a long tail on a chain of segments that streams and whips, Ye
+// muzzle, brown brows, drawn from the puppet's own shapes and lying flush on a wide head), his fluffy Monkey-King look
+// (a full golden cheek ruff in two tones, a swept-up five-spike crest with a sun-gold middle, and the golden circlet
+// with its swirls and red bead), pink-lined ears that flop on springs, legs that really run (two bones
+// inside, one smooth tube outside: no joints to see), a long tail on a chain of segments that streams and whips with a
+// cream puff at its tip, Ye
 // Ye's red paper lantern on its stick (it swings on a real pendulum and glows with the flame), and little dizzy stars
 // for a bonk. Ye Ye's head is built here too (yeye.ts).
 //
@@ -15,7 +17,7 @@
 // that stays under the banners; a windmill stumble; a silly bonk with stars (never sad, never hurt); hanging from the
 // dragon kite by one hand. Each pose is a set of numbers; the ones he's in are blended by weights that ease, so he flows
 // from one into the next. The run's feel is on knobs (`?feel=1`).
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, QuadraticBezierCurve3, Quaternion, ShaderMaterial, SphereGeometry, TubeGeometry, Vector3, type Object3D } from 'three'
+import { AdditiveBlending, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, QuadraticBezierCurve3, Quaternion, ShaderMaterial, SphereGeometry, TubeGeometry, Vector3, type Object3D } from 'three'
 import { bell, clamp, damp, smooth, span } from '../../../../../sdk'
 import { knobs } from '../../../../kit/knobs'
 import { FilmActor } from '../../../../engine3d/characters/actor'
@@ -393,6 +395,165 @@ export function monkeyHead(rig: Rig, bag: Bag, c: MonkeyPaint, opts: MonkeyHeadO
   return { ears, tuft, brows, center: hc, R, onFace, chin }
 }
 
+// ---------------------------------------------------------------- Hou Hou's own head
+
+/**
+ * Hou Hou's head, built from scratch on the rig's head pivot (Ye Ye keeps the shared `monkeyHead`): the same sky-blue
+ * snub-nosed mask as the 2D puppet's, but a fluffy little Monkey King — a big golden cheek ruff, a swept-up five-spike
+ * crest with a sun-gold middle, pink-lined ears, rosy cheeks on the cream ring, bigger eyes, and the golden circlet
+ * with its two swirls and a red bead. The rig's eyes and mouth move onto the face (they still blink and talk).
+ */
+export function houHouHead(rig: Rig, bag: Bag): MonkeyHead {
+  const { R, headY } = rig.face
+  const hc = headY + 0.1 * R
+  const at = (x: number, y: number, z: number): V3 => [x * R, hc + y * R, z * R]
+  rig.head.remove(rig.head.children[0])
+  const lined: BufferGeometry[] = [P.sphere(R, C.monkeyFur, { at: at(0, 0, 0), scale: S }, 48)]
+  const plain: BufferGeometry[] = []
+
+  // The face: the cream ring, the sky-blue mask, a pale sheen across its brow, rosy cheeks out on the cream.
+  const ring = pathPoints(FACE_RING, (x, y) => fromPuppet(x, y, 1.08))
+  const mask = pathPoints(MASK, (x, y) => fromPuppet(x, y, 1.08))
+  plain.push(patch(R, hc, C.monkeyCream, 0, -0.2, reach(ring, 0, -0.2), 0.006))
+  plain.push(patch(R, hc, C.monkeySky, 0, -0.24, reach(mask, 0, -0.24), 0.012))
+  plain.push(patch(R, hc, C.monkeySkySheen, 0, 0.04, oval(0.44, 0.11), 0.016))
+  for (const s of [-1, 1]) {
+    const [bx, by] = fromPuppet(200 + s * 86, 204)
+    plain.push(patch(R, hc, C.monkeyBlush, bx, by, oval(0.17, 0.11), 0.02))
+  }
+  // The cream muzzle with the snub nose on top of it (sky blue, two nostrils), a touch bigger than the old one.
+  const [, my] = fromPuppet(200, 208)
+  const headZ = (y: number) => Math.sqrt(1 - (y / S[1]) ** 2) * S[2]
+  const mr: V3 = [0.4, 0.29, 0.2]
+  const mz = headZ(my) + 0.1 - mr[2]
+  lined.push(P.sphere(mr[0] * R, C.monkeyCream, { at: at(0, my, mz), scale: [1, mr[1] / mr[0], mr[2] / mr[0]] }, 32))
+  const muzzleZ = (y: number) => mz + mr[2] * Math.sqrt(Math.max(0, 1 - ((y - my) / mr[1]) ** 2))
+  const [, ny] = fromPuppet(200, 192)
+  const nz = muzzleZ(ny) + 0.012
+  lined.push(P.sphere(0.15 * R, C.monkeySky, { at: at(0, ny, nz), scale: [1, 0.72, 0.55] }, 24))
+  for (const s of [-1, 1]) plain.push(P.sphere(0.028 * R, C.monkeyBrown, { at: at(s * 0.052, ny - 0.012, nz + 0.075), scale: [1, 0.8, 0.45] }, 10))
+  // The mouth (the rig's, moved onto the muzzle under the nose).
+  const [, sy] = fromPuppet(200, 216)
+  for (const m of [rig.mouth, rig.talk]) m.position.set(0, hc + sy * R, (muzzleZ(sy) + 0.008) * R)
+  rig.face.mouth = [0, hc + sy * R, (muzzleZ(sy) + 0.008) * R]
+  // The eyes (the rig's): low on the face, sitting on the mask, and bigger than the rig's (the blink owns the group's
+  // scale.y, so each eye grows in place).
+  const [, ey] = fromPuppet(242, 168)
+  const eyeX = rig.face.R * 0.36
+  const was = rig.eyes.position.y
+  rig.eyes.position.y = hc + ey * R
+  const surf = Math.sqrt(1 - (eyeX / R / S[0]) ** 2 - (ey / S[1]) ** 2) * S[2]
+  const old = Math.sqrt(1 - (eyeX / R) ** 2 - ((was - rig.face.headY) / R) ** 2) + 0.04
+  rig.eyes.position.z = (surf + 0.005 - old) * R
+  for (const ch of rig.eyes.children) {
+    ch.scale.multiplyScalar(1.22)
+    ch.position.x *= 1.06
+  }
+
+  // The golden cheek ruff, full and fluffy: two rings of tufts fanning round the face, alternating fur and a deeper
+  // gold so it reads as layers, all clear of the ears.
+  const cheek: [number, number, number][] = [
+    [54, 0.24, 0.16],
+    [34, 0.34, 0.2],
+    [12, 0.4, 0.22],
+    [-12, 0.42, 0.23],
+    [-34, 0.38, 0.21],
+    [-54, 0.3, 0.17],
+    [-72, 0.22, 0.14],
+  ]
+  for (const s of [-1, 1]) {
+    cheek.forEach(([deg, len, w], i) => {
+      const a = (deg * Math.PI) / 180
+      const x = s * Math.cos(a) * S[0] * 0.88
+      const y = Math.sin(a) * S[1] * 0.88
+      lined.push(tuftAt(i % 2 ? C.monkeyShade : C.monkeyFur, at(x, y, 0.06), [s * Math.cos(a - 0.14), Math.sin(a - 0.14), 0.18], len * R, w * R, 0.72, 0.58))
+    })
+  }
+
+  // Big round ears low on the sides, warm pink inside, each on its own pivot (they flop).
+  const ears = [-1, 1].map((s) => {
+    const g = new Group()
+    g.position.set(...at(s * 0.97, -0.1, -0.02))
+    const turn: V3 = [0, s * 0.72, 0]
+    const ear = solidMix(
+      [P.sphere(0.4 * R, C.monkeyFur, { at: [s * 0.2 * R, 0, 0], rot: turn, scale: [1, 1.12, 0.42] }, 28)],
+      [P.sphere(0.25 * R, C.monkeyEarPink, { at: [s * 0.24 * R, -0.01 * R, 0.11 * R], rot: turn, scale: [1, 1.15, 0.3] }, 20)],
+      bag,
+      2.5,
+    )
+    g.add(ear)
+    rig.head.add(g)
+    return g
+  }) as [Group, Group]
+
+  // The crest on top: five flicks swept up and back, the tall middle one sun-gold.
+  const tuft = new Group()
+  tuft.position.set(...at(0.02, 0.8, 0.14))
+  const flick = (x: number, len: number, lean: number, color: string) =>
+    furTuft(color, { at: [x * R + Math.sin(lean) * len * 0.42, Math.cos(lean) * len * 0.42, -0.05 * R], rot: [-0.34, 0, -lean], scale: [0.16 * R, len / 2, 0.16 * R] }, 0.78, 0.6)
+  tuft.add(
+    solid(
+      merge([flick(-0.3, 0.28 * R, -0.85, C.monkeyFur), flick(-0.14, 0.42 * R, -0.4, C.monkeyFur), flick(0.02, 0.54 * R, 0.04, C.monkeyGold), flick(0.18, 0.4 * R, 0.48, C.monkeyFur), flick(0.32, 0.26 * R, 0.9, C.monkeyFur)]),
+      bag,
+      2.5,
+    ),
+  )
+  rig.head.add(tuft)
+
+  // The Monkey King's golden circlet: a band hugging the brow from ear to ear (a tube on the head's surface, dipping
+  // at the front), two golden swirls and a red bead on it.
+  const circlet = new Group()
+  const bandPts: Vector3[] = []
+  for (let i = 0; i <= 48; i++) {
+    const a = -2.35 + (i / 48) * 4.7
+    const y = 0.42 - 0.13 * Math.cos(a)
+    const k = Math.sqrt(Math.max(0.2, 1 - (y / S[1]) ** 2))
+    bandPts.push(new Vector3(Math.sin(a) * S[0] * k * 1.07 * R, hc + y * R, Math.cos(a) * S[2] * k * 1.07 * R))
+  }
+  const band = [bake(new TubeGeometry(new CatmullRomCurve3(bandPts), 64, 0.052 * R, 8, false), C.circletGold, {}, true)]
+  const swirls: BufferGeometry[] = []
+  for (const s of [-1, 1]) {
+    const pts: Vector3[] = []
+    const n = 40
+    for (let i = 0; i <= n; i++) {
+      const t = i / n
+      const a = t * 2.2 * Math.PI * 2
+      const r = 0.1 * R * t
+      pts.push(new Vector3(s * (0.15 * R + r * Math.cos(a)), hc + 0.37 * R + r * Math.sin(a), 0.93 * R + 0.012 * R * t))
+    }
+    swirls.push(bake(new TubeGeometry(new CatmullRomCurve3(pts), 48, 0.017 * R, 6, false), C.circletGold, {}, true))
+    swirls.push(P.sphere(0.019 * R, C.circletDeep, { at: [s * 0.15 * R, hc + 0.37 * R, 0.93 * R] }, 8))
+  }
+  swirls.push(P.sphere(0.038 * R, C.lanternRed, { at: [0, hc + 0.4 * R, 0.95 * R] }, 12))
+  circlet.add(solidMix(band, swirls, bag, 2))
+  rig.head.add(circlet)
+
+  // The brows: brown arcs over the eyes, like the puppet's.
+  const brows = new Group()
+  for (const s of [-1, 1]) {
+    const pts = [fromPuppet(200 + s * 60, 143 - BROW_UP), fromPuppet(200 + s * 43, 131 - BROW_UP), fromPuppet(200 + s * 26, 141 - BROW_UP)].map(([x, y]) => {
+      const z = Math.sqrt(Math.max(0, 1 - (x / S[0]) ** 2 - (y / S[1]) ** 2)) * S[2] + 0.03
+      return new Vector3(x * R, hc + y * R, z * R)
+    })
+    const tube = new TubeGeometry(new QuadraticBezierCurve3(pts[0], pts[1], pts[2]), 12, 0.035 * R, 8, false)
+    brows.add(solidMix([], [bake(tube, C.monkeyBrown, {}, true), ...[pts[0], pts[2]].map((p) => P.sphere(0.035 * R, C.monkeyBrown, { at: [p.x, p.y, p.z] }, 8))], bag, 0))
+  }
+  rig.head.add(brows)
+
+  rig.head.add(solidMix(lined, plain, bag, 2.5))
+  // (The new head goes first, where the rig's was.)
+  const g = rig.head.children[rig.head.children.length - 1]
+  rig.head.children.splice(rig.head.children.length - 1, 1)
+  rig.head.children.unshift(g)
+  const onFace = (px: number, py: number, lift = 0): V3 => {
+    const [x, y] = fromPuppet(px, py)
+    const z = Math.sqrt(Math.max(0, 1 - (x / S[0]) ** 2 - (y / S[1]) ** 2)) * S[2]
+    return [x * R, hc + y * R, z * R + lift]
+  }
+  const chin = at(0, my - mr[1] * 0.75, mz + mr[2] * 0.6)
+  return { ears, tuft, brows, center: hc, R, onFace, chin }
+}
+
 // ---------------------------------------------------------------- the lantern
 
 const GLOW_VERT = `
@@ -462,13 +623,17 @@ export class Lantern {
     const capH = 0.28 * s
     const cy = -(cord + capH + 1.1 * s)
     this.len = -cy
-    // The cord, the gold caps, the tassel.
+    // The cord, the gold caps, a hanging loop, gold bands round the paper, the tassel with its bead.
     this.swing.add(
       solid(
         merge([
           P.cyl(0.004, 0.004, cord, C.ink, { at: [0, -cord / 2, 0] }, 5),
+          P.torus(0.1 * s, 0.028 * s, C.lanternGold, { at: [0, cy + 1.1 * s + capH + 0.08 * s, 0] }),
           P.cyl(0.55 * s, 0.62 * s, capH, C.lanternGold, { at: [0, cy + 1.1 * s + capH / 2 - 0.02 * s, 0] }, 14),
           P.cyl(0.62 * s, 0.55 * s, capH, C.lanternGold, { at: [0, cy - 1.1 * s - capH / 2 + 0.02 * s, 0] }, 14),
+          P.torus(0.924 * s, 0.05 * s, C.lanternGold, { at: [0, cy + 0.42 * s, 0], rot: [Math.PI / 2, 0, 0] }),
+          P.torus(0.924 * s, 0.05 * s, C.lanternGold, { at: [0, cy - 0.42 * s, 0], rot: [Math.PI / 2, 0, 0] }),
+          P.sphere(0.09 * s, C.lanternGold, { at: [0, cy - 1.1 * s - capH + 0.03 * s, 0] }, 10),
           P.cyl(0.08 * s, 0.08 * s, 0.5 * s, C.lanternGold, { at: [0, cy - 1.1 * s - capH - 0.25 * s, 0] }, 6),
           P.cone(0.22 * s, 0.7 * s, C.lanternRed, { at: [0, cy - 1.1 * s - capH - 0.75 * s, 0], rot: [Math.PI, 0, 0] }, 10),
         ]),
@@ -734,18 +899,20 @@ export class Tail {
   readonly root: Group
   private hose: Hose
   private tip: Group
+  private puff = 1
   private joints: Vector3[]
   private lens: number[]
   private q = new Quaternion()
   private qe = new Quaternion()
   private e = new Euler(0, 0, 0, 'YXZ')
 
-  constructor(bag: Bag, color: string, lens: number[], private r0: number, private r1: number) {
+  constructor(bag: Bag, color: string, lens: number[], private r0: number, private r1: number, tip?: { color: string; puff: number }) {
     this.lens = lens
     this.joints = Array.from({ length: lens.length + 1 }, () => new Vector3())
     this.hose = new Hose(bag, color, 30)
     this.root = this.hose.root
-    this.tip = solid(P.sphere(1, color, {}, 14), bag, 2.5)
+    this.puff = tip?.puff ?? 1
+    this.tip = solid(P.sphere(1, tip?.color ?? color, {}, 14), bag, 2.5)
     this.root.add(this.tip)
   }
 
@@ -778,7 +945,7 @@ export class Tail {
     }
     this.hose.skin(this.r0, this.r1)
     this.tip.position.copy(pts[along])
-    this.tip.scale.setScalar(this.r1)
+    this.tip.scale.setScalar(this.r1 * this.puff)
   }
 }
 
@@ -852,12 +1019,23 @@ export class HouHou {
     const rig = (this.rig = this.actor.rig)
     this.shadow = rig.root.children[0]
 
-    // ---- His own face, ruff and tuft on the rig's head pivot ----
-    this.head = monkeyHead(rig, bag, { fur: C.monkeyFur, cream: C.monkeyCream, sky: C.monkeySky, skyShade: C.monkeySkyShade, brown: C.monkeyBrown, blush: C.monkeyBlush }, { ruffSmall: true, noBlush: true, noShade: true })
+    // ---- His own head: the fluffy golden Monkey-King look (the sky-blue mask stays), on the rig's head pivot ----
+    this.head = houHouHead(rig, bag)
 
-    // ---- Body: the rig's stub legs taken away (his own legs run), a cream tummy ----
+    // ---- Body: the rig's stub legs taken away (his own legs run), a cream tummy with a little chest fluff ----
     dropStubs(rig, H)
     rig.body.add(solidMix([], [raccoonTummy(H, 1, 1, C.monkeyCream)], bag, 0))
+    rig.body.add(
+      solid(
+        merge(
+          [-0.12, -0.06, 0, 0.06, 0.12].map((x) =>
+            tuftAt(C.monkeyCream, [x * H, 0.49 * H, (0.13 - Math.abs(x) * 0.12) * H], [x * 3.2, -0.85, 0.45], 0.062 * H, 0.04 * H, 0.72, 0.6),
+          ),
+        ),
+        bag,
+        2,
+      ),
+    )
 
     // ---- Legs: hip, knee, foot ----
     const standHip = RISE + HIP[1]
@@ -875,9 +1053,9 @@ export class HouHou {
       this.feet.push(f)
     }
 
-    // ---- Tail: one smooth tube from the bottom of his back, bent by a chain of joints ----
+    // ---- Tail: one smooth tube from the bottom of his back, bent by a chain of joints, a cream puff at its tip ----
     if (rig.tail) rig.tail.visible = false
-    this.tail = new Tail(bag, C.monkeyFur, TAIL, 0.03, 0.019)
+    this.tail = new Tail(bag, C.monkeyFur, TAIL, 0.03, 0.019, { color: C.monkeyCream, puff: 2.2 })
     // (Rooted well inside his body, so it never comes away from his back however it swings.)
     this.tail.root.position.set(0, 0.215 * H, -0.085 * H)
     rig.body.add(this.tail.root)

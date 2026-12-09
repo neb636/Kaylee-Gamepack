@@ -15,11 +15,16 @@ export const CHINA_COLORS = {
   // Hou Hou (puppets/HouHou.tsx).
   monkeyFur: '#FDA033',
   monkeyShade: '#EF8A22',
+  monkeyGold: '#FFC668',
   monkeyCream: '#FFE8C4',
+  monkeyEarPink: '#F8A68E',
   monkeySky: '#A6D9F7',
   monkeySkyShade: '#8CC8EE',
+  monkeySkySheen: '#CDEBFB',
   monkeyBrown: '#6B2E12',
   monkeyBlush: '#FF9FA0',
+  circletGold: '#FFD84D',
+  circletDeep: '#E8A91F',
   // Ye Ye: the same monkey, old: paler, greyer gold, a paler face, a white beard and brows.
   oldFur: '#E8BC7C',
   oldShade: '#D5A564',
@@ -57,8 +62,9 @@ export type ChinaFriend = 'houhou' | 'yeye' | 'baobao' | 'doudou'
 
 export const CHINA_LOOKS: Record<ChinaFriend, Look> = {
   /** Hou Hou: a cheeky little golden monkey boy, cream hands, feet and tummy. houhou.ts gives him his sky-blue face, snub
-   *  nose, small golden ruff and tuft, smooth running legs, a long whippy tail and Ye Ye's lantern. */
-  houhou: { species: 'monkey', height: 0.92, fur: C.monkeyFur, light: C.monkeyCream, dark: C.monkeyBrown, ear: C.monkeyCream },
+   *  nose, big fluffy golden ruff and swept-up crest, the Monkey King's golden circlet, smooth running legs, a long
+   *  whippy tail with a cream puff at its tip and Ye Ye's lantern. */
+  houhou: { species: 'monkey', height: 0.92, fur: C.monkeyFur, light: C.monkeyCream, dark: C.monkeyBrown, ear: C.monkeyEarPink },
   /** Ye Ye: Hou Hou's great-grandpa, the wall-keeper: the same monkey, old and pale gold, a cane in one hand (the rig's
    *  own, in his left), a little stooped. yeye.ts gives him his face, the long white beard, bushy brows and the lantern. */
   yeye: { species: 'monkey', height: 1.0, chub: 1.06, fur: C.oldFur, light: C.oldCream, dark: C.monkeyBrown, ear: C.oldCream, extras: ['cane'] },
