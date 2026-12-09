@@ -1,0 +1,298 @@
+{
+  "kind": "table-read",
+  "place": "egypt",
+  "group": "sphinx",
+  "title": "Egypt › Sphinx",
+  "intro": "",
+  "page": "egypt-sphinx.html",
+  "audio": null,
+  "lines": 13,
+  "seconds": 37,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "sphinx.rub.touch",
+      "text": "Rub the sand away.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Rub the sand away!"
+    },
+    {
+      "key": "sphinx.rub.mouse",
+      "text": "Click and wiggle to rub the sand away.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Click and wiggle to rub the sand away!"
+    },
+    {
+      "key": "sphinx.sneeze",
+      "text": "Ah... ah... achoo!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "sphinx.paws",
+      "text": "Now brush the sand off his paws.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Now brush the sand off his paws!"
+    },
+    {
+      "key": "sphinx.twoPaws",
+      "text": "Two big lion paws.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Two big lion paws!"
+    },
+    {
+      "key": "sphinx.back",
+      "text": "Now brush off his back.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Now brush off his back!"
+    },
+    {
+      "key": "sphinx.lion",
+      "text": "The Sphinx has a lion's body and a person's head.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The Sphinx has a lion's body and a person's head!"
+    },
+    {
+      "key": "sphinx.pieces",
+      "text": "You found pieces of an old pot. Put it back together.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "You found pieces of an old pot! Put it back together!"
+    },
+    {
+      "key": "sphinx.nose",
+      "text": "Thank you! Hmm, have you seen my nose?",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "sphinx.noseAns",
+      "text": "Hee hee! His nose fell off a long, long time ago!",
+      "flags": [
+        "long"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "sphinx",
+        "story"
+      ],
+      "text": "Oh no! Someone is buried in the sand!",
+      "voice": "miu",
+      "key": "sphinx.story",
+      "part": "sphinx",
+      "when": "",
+      "ms": 2827,
+      "flags": []
+    },
+    {
+      "path": [
+        "sphinx",
+        "rub",
+        "touch"
+      ],
+      "text": "Rub the sand away.",
+      "voice": "sparkle",
+      "key": "sphinx.rub.touch",
+      "part": "sphinx › rub",
+      "when": "",
+      "ms": 1336,
+      "flags": [
+        "changed"
+      ],
+      "was": "Rub the sand away!"
+    },
+    {
+      "path": [
+        "sphinx",
+        "rub",
+        "mouse"
+      ],
+      "text": "Click and wiggle to rub the sand away.",
+      "voice": "sparkle",
+      "key": "sphinx.rub.mouse",
+      "part": "sphinx › rub",
+      "when": "",
+      "ms": 3040,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Click and wiggle to rub the sand away!"
+    },
+    {
+      "path": [
+        "sphinx",
+        "sneeze"
+      ],
+      "text": "Ah... ah... achoo!",
+      "voice": "sphinx",
+      "key": "sphinx.sneeze",
+      "part": "sphinx",
+      "when": "",
+      "ms": 3589,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "sphinx",
+        "hello"
+      ],
+      "text": "Thank you! I'm the Sphinx!",
+      "voice": "sphinx",
+      "key": "sphinx.hello",
+      "part": "sphinx",
+      "when": "",
+      "ms": 2119,
+      "flags": []
+    },
+    {
+      "path": [
+        "sphinx",
+        "paws"
+      ],
+      "text": "Now brush the sand off his paws.",
+      "voice": "sparkle",
+      "key": "sphinx.paws",
+      "part": "sphinx",
+      "when": "",
+      "ms": 2570,
+      "flags": [
+        "changed"
+      ],
+      "was": "Now brush the sand off his paws!"
+    },
+    {
+      "path": [
+        "sphinx",
+        "twoPaws"
+      ],
+      "text": "Two big lion paws.",
+      "voice": "sparkle",
+      "key": "sphinx.twoPaws",
+      "part": "sphinx",
+      "when": "",
+      "ms": 1960,
+      "flags": [
+        "changed"
+      ],
+      "was": "Two big lion paws!"
+    },
+    {
+      "path": [
+        "sphinx",
+        "back"
+      ],
+      "text": "Now brush off his back.",
+      "voice": "sparkle",
+      "key": "sphinx.back",
+      "part": "sphinx",
+      "when": "",
+      "ms": 2303,
+      "flags": [
+        "changed"
+      ],
+      "was": "Now brush off his back!"
+    },
+    {
+      "path": [
+        "sphinx",
+        "lion"
+      ],
+      "text": "The Sphinx has a lion's body and a person's head.",
+      "voice": "sparkle",
+      "key": "sphinx.lion",
+      "part": "sphinx",
+      "when": "",
+      "ms": 3344,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The Sphinx has a lion's body and a person's head!"
+    },
+    {
+      "path": [
+        "sphinx",
+        "pieces"
+      ],
+      "text": "You found pieces of an old pot. Put it back together.",
+      "voice": "sparkle",
+      "key": "sphinx.pieces",
+      "part": "sphinx",
+      "when": "",
+      "ms": 3771,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "You found pieces of an old pot! Put it back together!"
+    },
+    {
+      "path": [
+        "sphinx",
+        "potDone"
+      ],
+      "text": "Good as new!",
+      "voice": "miu",
+      "key": "sphinx.potDone",
+      "part": "sphinx",
+      "when": "",
+      "ms": 1638,
+      "flags": []
+    },
+    {
+      "path": [
+        "sphinx",
+        "nose"
+      ],
+      "text": "Thank you! Hmm, have you seen my nose?",
+      "voice": "sphinx",
+      "key": "sphinx.nose",
+      "part": "sphinx",
+      "when": "",
+      "ms": 5016,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "sphinx",
+        "noseAns"
+      ],
+      "text": "Hee hee! His nose fell off a long, long time ago!",
+      "voice": "miu",
+      "key": "sphinx.noseAns",
+      "part": "sphinx",
+      "when": "",
+      "ms": 3320,
+      "flags": [
+        "long"
+      ]
+    }
+  ]
+}

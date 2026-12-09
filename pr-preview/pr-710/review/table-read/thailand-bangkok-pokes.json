@@ -1,0 +1,406 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "bangkok.pokes",
+  "title": "Thailand › Bangkok › Pokes",
+  "intro": "",
+  "page": "thailand-bangkok-pokes.html",
+  "audio": null,
+  "lines": 15,
+  "seconds": 49,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "bangkok.pokes.asiatique",
+      "text": "A giant wheel by the river. Round and round.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A giant wheel by the river! Round and round!"
+    },
+    {
+      "key": "bangkok.pokes.chinatown",
+      "text": "Chinatown. Look at the red lanterns.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Chinatown! Look at the red lanterns!"
+    },
+    {
+      "key": "bangkok.pokes.lumphini",
+      "text": "A big lizard lives in this park.",
+      "flags": [
+        "changed"
+      ],
+      "was": "A big lizard lives in this park!"
+    },
+    {
+      "key": "bangkok.pokes.mahanakhon",
+      "text": "This tower looks like building blocks.",
+      "flags": [
+        "changed"
+      ],
+      "was": "This tower looks like building blocks!"
+    },
+    {
+      "key": "bangkok.pokes.flowers",
+      "text": "The flower market. So many flowers.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The flower market! So many flowers!"
+    },
+    {
+      "key": "bangkok.pokes.port",
+      "text": "Big ships bring boxes from far away.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Big ships bring boxes from far away!"
+    },
+    {
+      "key": "bangkok.pokes.krachao",
+      "text": "A jungle in the middle of the city.",
+      "flags": [
+        "changed"
+      ],
+      "was": "A jungle in the middle of the city!"
+    },
+    {
+      "key": "bangkok.pokes.train",
+      "text": "The skytrain. It rides high above the street.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The skytrain! It rides high above the street."
+    },
+    {
+      "key": "bangkok.pokes.boat",
+      "text": "Boats are the buses of the river.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Boats are the buses of the river!"
+    },
+    {
+      "key": "bangkok.pokes.river",
+      "text": "This river is the Chao Phraya.",
+      "flags": [
+        "changed"
+      ],
+      "was": "This river is the Chao Phraya!"
+    },
+    {
+      "key": "bangkok.pokes.tents",
+      "text": "Yummy snacks at the night market.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Yummy snacks at the night market!"
+    },
+    {
+      "key": "bangkok.pokes.floating",
+      "text": "At this market, the shops are boats.",
+      "flags": [
+        "changed"
+      ],
+      "was": "At this market, the shops are boats!"
+    },
+    {
+      "key": "bangkok.pokes.orchard",
+      "text": "Sweet oranges grow here.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Sweet oranges grow here!"
+    },
+    {
+      "key": "bangkok.pokes.taxi",
+      "text": "Beep beep, pink taxi.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Beep beep, pink taxi!"
+    },
+    {
+      "key": "bangkok.pokes.arun",
+      "text": "Wat Arun, the Temple of Dawn. It sparkles with tiny pieces of colorful china.",
+      "flags": [
+        "long",
+        "rule 8",
+        "changed"
+      ],
+      "was": "Wat Arun, the Temple of Dawn! It sparkles with tiny pieces of colorful china."
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "bangkok",
+        "pokes",
+        "asiatique"
+      ],
+      "text": "A giant wheel by the river. Round and round.",
+      "voice": "sparkle",
+      "key": "bangkok.pokes.asiatique",
+      "part": "bangkok › pokes",
+      "when": "",
+      "ms": 5087,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A giant wheel by the river! Round and round!"
+    },
+    {
+      "path": [
+        "bangkok",
+        "pokes",
+        "chinatown"
+      ],
+      "text": "Chinatown. Look at the red lanterns.",
+      "voice": "sparkle",
+      "key": "bangkok.pokes.chinatown",
+      "part": "bangkok › pokes",
+      "when": "",
+      "ms": 3173,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Chinatown! Look at the red lanterns!"
+    },
+    {
+      "path": [
+        "bangkok",
+        "pokes",
+        "lumphini"
+      ],
+      "text": "A big lizard lives in this park.",
+      "voice": "sparkle",
+      "key": "bangkok.pokes.lumphini",
+      "part": "bangkok › pokes",
+      "when": "",
+      "ms": 2829,
+      "flags": [
+        "changed"
+      ],
+      "was": "A big lizard lives in this park!"
+    },
+    {
+      "path": [
+        "bangkok",
+        "pokes",
+        "mahanakhon"
+      ],
+      "text": "This tower looks like building blocks.",
+      "voice": "sparkle",
+      "key": "bangkok.pokes.mahanakhon",
+      "part": "bangkok › pokes",
+      "when": "",
+      "ms": 2802,
+      "flags": [
+        "changed"
+      ],
+      "was": "This tower looks like building blocks!"
+    },
+    {
+      "path": [
+        "bangkok",
+        "pokes",
+        "flowers"
+      ],
+      "text": "The flower market. So many flowers.",
+      "voice": "sparkle",
+      "key": "bangkok.pokes.flowers",
+      "part": "bangkok › pokes",
+      "when": "",
+      "ms": 3873,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The flower market! So many flowers!"
+    },
+    {
+      "path": [
+        "bangkok",
+        "pokes",
+        "port"
+      ],
+      "text": "Big ships bring boxes from far away.",
+      "voice": "sparkle",
+      "key": "bangkok.pokes.port",
+      "part": "bangkok › pokes",
+      "when": "",
+      "ms": 3407,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Big ships bring boxes from far away!"
+    },
+    {
+      "path": [
+        "bangkok",
+        "pokes",
+        "krachao"
+      ],
+      "text": "A jungle in the middle of the city.",
+      "voice": "sparkle",
+      "key": "bangkok.pokes.krachao",
+      "part": "bangkok › pokes",
+      "when": "",
+      "ms": 2309,
+      "flags": [
+        "changed"
+      ],
+      "was": "A jungle in the middle of the city!"
+    },
+    {
+      "path": [
+        "bangkok",
+        "pokes",
+        "train"
+      ],
+      "text": "The skytrain. It rides high above the street.",
+      "voice": "sparkle",
+      "key": "bangkok.pokes.train",
+      "part": "bangkok › pokes",
+      "when": "",
+      "ms": 3724,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The skytrain! It rides high above the street."
+    },
+    {
+      "path": [
+        "bangkok",
+        "pokes",
+        "boat"
+      ],
+      "text": "Boats are the buses of the river.",
+      "voice": "sparkle",
+      "key": "bangkok.pokes.boat",
+      "part": "bangkok › pokes",
+      "when": "",
+      "ms": 2351,
+      "flags": [
+        "changed"
+      ],
+      "was": "Boats are the buses of the river!"
+    },
+    {
+      "path": [
+        "bangkok",
+        "pokes",
+        "river"
+      ],
+      "text": "This river is the Chao Phraya.",
+      "voice": "sparkle",
+      "key": "bangkok.pokes.river",
+      "part": "bangkok › pokes",
+      "when": "",
+      "ms": 2261,
+      "flags": [
+        "changed"
+      ],
+      "was": "This river is the Chao Phraya!"
+    },
+    {
+      "path": [
+        "bangkok",
+        "pokes",
+        "tents"
+      ],
+      "text": "Yummy snacks at the night market.",
+      "voice": "sparkle",
+      "key": "bangkok.pokes.tents",
+      "part": "bangkok › pokes",
+      "when": "",
+      "ms": 2109,
+      "flags": [
+        "changed"
+      ],
+      "was": "Yummy snacks at the night market!"
+    },
+    {
+      "path": [
+        "bangkok",
+        "pokes",
+        "floating"
+      ],
+      "text": "At this market, the shops are boats.",
+      "voice": "sparkle",
+      "key": "bangkok.pokes.floating",
+      "part": "bangkok › pokes",
+      "when": "",
+      "ms": 2637,
+      "flags": [
+        "changed"
+      ],
+      "was": "At this market, the shops are boats!"
+    },
+    {
+      "path": [
+        "bangkok",
+        "pokes",
+        "orchard"
+      ],
+      "text": "Sweet oranges grow here.",
+      "voice": "sparkle",
+      "key": "bangkok.pokes.orchard",
+      "part": "bangkok › pokes",
+      "when": "",
+      "ms": 2056,
+      "flags": [
+        "changed"
+      ],
+      "was": "Sweet oranges grow here!"
+    },
+    {
+      "path": [
+        "bangkok",
+        "pokes",
+        "taxi"
+      ],
+      "text": "Beep beep, pink taxi.",
+      "voice": "sparkle",
+      "key": "bangkok.pokes.taxi",
+      "part": "bangkok › pokes",
+      "when": "",
+      "ms": 2628,
+      "flags": [
+        "changed"
+      ],
+      "was": "Beep beep, pink taxi!"
+    },
+    {
+      "path": [
+        "bangkok",
+        "pokes",
+        "arun"
+      ],
+      "text": "Wat Arun, the Temple of Dawn. It sparkles with tiny pieces of colorful china.",
+      "voice": "sparkle",
+      "key": "bangkok.pokes.arun",
+      "part": "bangkok › pokes",
+      "when": "",
+      "ms": 7797,
+      "flags": [
+        "long",
+        "rule 8",
+        "changed"
+      ],
+      "was": "Wat Arun, the Temple of Dawn! It sparkles with tiny pieces of colorful china."
+    }
+  ]
+}

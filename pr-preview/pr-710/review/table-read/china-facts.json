@@ -1,0 +1,473 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "facts",
+  "title": "China › Facts",
+  "intro": "",
+  "page": "china-facts.html",
+  "audio": null,
+  "lines": 18,
+  "seconds": 77,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "facts.hello",
+      "text": "In China, people say nee how. It means hello.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "In China, people say nee how! It means hello!"
+    },
+    {
+      "key": "facts.shanghai",
+      "text": "Shanghai is the biggest city in China. It has a tower with pink balls.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Shanghai is the biggest city in China! It has a tower with pink balls!"
+    },
+    {
+      "key": "facts.dumplings",
+      "text": "Soup dumplings come from Shanghai. There is soup inside.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Soup dumplings come from Shanghai. There is soup inside!"
+    },
+    {
+      "key": "facts.dimsum",
+      "text": "Dim sum is lots of little dishes, shared with tea.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "facts.newYear",
+      "text": "Chinese New Year has lanterns, dragons and red envelopes.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Chinese New Year has lanterns, dragons and red envelopes!"
+    },
+    {
+      "key": "facts.pandas",
+      "text": "Giant pandas live in the bamboo mountains of China.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "facts.wall",
+      "text": "The Great Wall of China is super long.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The Great Wall of China is super long!"
+    },
+    {
+      "key": "facts.big",
+      "text": "China is a huge country with snowy places and sunny beaches.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "China is a huge country with snowy places and sunny beaches!"
+    },
+    {
+      "key": "facts.thanks",
+      "text": "Shyeh shyeh means thank you.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Shyeh shyeh means thank you!"
+    },
+    {
+      "key": "facts.counting",
+      "text": "One, two, three in Chinese: ee, are, san.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "One, two, three in Chinese: ee, are, san!"
+    },
+    {
+      "key": "facts.red",
+      "text": "In China, red is the color of luck and happiness.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "In China, red is the color of luck and happiness!"
+    },
+    {
+      "key": "facts.dragons",
+      "text": "Chinese dragons are kind. They bring rain and good luck.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Chinese dragons are kind! They bring rain and good luck."
+    },
+    {
+      "key": "facts.ox",
+      "text": "Every year in China has an animal. You were born in the Year of the Ox.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Every year in China has an animal! You were born in the Year of the Ox!"
+    },
+    {
+      "key": "facts.chopsticks",
+      "text": "People in China eat with chopsticks.",
+      "flags": [
+        "changed"
+      ],
+      "was": "People in China eat with chopsticks!"
+    },
+    {
+      "key": "facts.inventions",
+      "text": "Paper, kites and fireworks were first made in China.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Paper, kites and fireworks were first made in China!"
+    },
+    {
+      "key": "facts.haochi",
+      "text": "How chir means delicious.",
+      "flags": [
+        "changed"
+      ],
+      "was": "How chir means delicious!"
+    },
+    {
+      "key": "facts.flag",
+      "text": "China's flag is red, with one big gold star and four little stars.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "China's flag is red, with one big gold star and four little stars!"
+    },
+    {
+      "key": "facts.people",
+      "text": "More people live in China than almost anywhere in the world.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "More people live in China than almost anywhere in the world!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "facts",
+        "hello"
+      ],
+      "text": "In China, people say nee how. It means hello.",
+      "voice": "sparkle",
+      "key": "facts.hello",
+      "part": "facts",
+      "when": "",
+      "ms": 4610,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "In China, people say nee how! It means hello!"
+    },
+    {
+      "path": [
+        "facts",
+        "shanghai"
+      ],
+      "text": "Shanghai is the biggest city in China. It has a tower with pink balls.",
+      "voice": "sparkle",
+      "key": "facts.shanghai",
+      "part": "facts",
+      "when": "",
+      "ms": 5548,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Shanghai is the biggest city in China! It has a tower with pink balls!"
+    },
+    {
+      "path": [
+        "facts",
+        "dumplings"
+      ],
+      "text": "Soup dumplings come from Shanghai. There is soup inside.",
+      "voice": "sparkle",
+      "key": "facts.dumplings",
+      "part": "facts",
+      "when": "",
+      "ms": 4810,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Soup dumplings come from Shanghai. There is soup inside!"
+    },
+    {
+      "path": [
+        "facts",
+        "dimsum"
+      ],
+      "text": "Dim sum is lots of little dishes, shared with tea.",
+      "voice": "sparkle",
+      "key": "facts.dimsum",
+      "part": "facts",
+      "when": "",
+      "ms": 4591,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "facts",
+        "newYear"
+      ],
+      "text": "Chinese New Year has lanterns, dragons and red envelopes.",
+      "voice": "sparkle",
+      "key": "facts.newYear",
+      "part": "facts",
+      "when": "",
+      "ms": 4679,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Chinese New Year has lanterns, dragons and red envelopes!"
+    },
+    {
+      "path": [
+        "facts",
+        "pandas"
+      ],
+      "text": "Giant pandas live in the bamboo mountains of China.",
+      "voice": "sparkle",
+      "key": "facts.pandas",
+      "part": "facts",
+      "when": "",
+      "ms": 3730,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "facts",
+        "wall"
+      ],
+      "text": "The Great Wall of China is super long.",
+      "voice": "sparkle",
+      "key": "facts.wall",
+      "part": "facts",
+      "when": "",
+      "ms": 3839,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The Great Wall of China is super long!"
+    },
+    {
+      "path": [
+        "facts",
+        "big"
+      ],
+      "text": "China is a huge country with snowy places and sunny beaches.",
+      "voice": "sparkle",
+      "key": "facts.big",
+      "part": "facts",
+      "when": "",
+      "ms": 4562,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "China is a huge country with snowy places and sunny beaches!"
+    },
+    {
+      "path": [
+        "facts",
+        "thanks"
+      ],
+      "text": "Shyeh shyeh means thank you.",
+      "voice": "sparkle",
+      "key": "facts.thanks",
+      "part": "facts",
+      "when": "",
+      "ms": 3075,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Shyeh shyeh means thank you!"
+    },
+    {
+      "path": [
+        "facts",
+        "counting"
+      ],
+      "text": "One, two, three in Chinese: ee, are, san.",
+      "voice": "sparkle",
+      "key": "facts.counting",
+      "part": "facts",
+      "when": "",
+      "ms": 5704,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "One, two, three in Chinese: ee, are, san!"
+    },
+    {
+      "path": [
+        "facts",
+        "red"
+      ],
+      "text": "In China, red is the color of luck and happiness.",
+      "voice": "sparkle",
+      "key": "facts.red",
+      "part": "facts",
+      "when": "",
+      "ms": 3803,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "In China, red is the color of luck and happiness!"
+    },
+    {
+      "path": [
+        "facts",
+        "dragons"
+      ],
+      "text": "Chinese dragons are kind. They bring rain and good luck.",
+      "voice": "sparkle",
+      "key": "facts.dragons",
+      "part": "facts",
+      "when": "",
+      "ms": 4428,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Chinese dragons are kind! They bring rain and good luck."
+    },
+    {
+      "path": [
+        "facts",
+        "ox"
+      ],
+      "text": "Every year in China has an animal. You were born in the Year of the Ox.",
+      "voice": "sparkle",
+      "key": "facts.ox",
+      "part": "facts",
+      "when": "",
+      "ms": 5711,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Every year in China has an animal! You were born in the Year of the Ox!"
+    },
+    {
+      "path": [
+        "facts",
+        "chopsticks"
+      ],
+      "text": "People in China eat with chopsticks.",
+      "voice": "sparkle",
+      "key": "facts.chopsticks",
+      "part": "facts",
+      "when": "",
+      "ms": 2341,
+      "flags": [
+        "changed"
+      ],
+      "was": "People in China eat with chopsticks!"
+    },
+    {
+      "path": [
+        "facts",
+        "inventions"
+      ],
+      "text": "Paper, kites and fireworks were first made in China.",
+      "voice": "sparkle",
+      "key": "facts.inventions",
+      "part": "facts",
+      "when": "",
+      "ms": 4421,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Paper, kites and fireworks were first made in China!"
+    },
+    {
+      "path": [
+        "facts",
+        "haochi"
+      ],
+      "text": "How chir means delicious.",
+      "voice": "sparkle",
+      "key": "facts.haochi",
+      "part": "facts",
+      "when": "",
+      "ms": 2402,
+      "flags": [
+        "changed"
+      ],
+      "was": "How chir means delicious!"
+    },
+    {
+      "path": [
+        "facts",
+        "flag"
+      ],
+      "text": "China's flag is red, with one big gold star and four little stars.",
+      "voice": "sparkle",
+      "key": "facts.flag",
+      "part": "facts",
+      "when": "",
+      "ms": 5446,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "China's flag is red, with one big gold star and four little stars!"
+    },
+    {
+      "path": [
+        "facts",
+        "people"
+      ],
+      "text": "More people live in China than almost anywhere in the world.",
+      "voice": "sparkle",
+      "key": "facts.people",
+      "part": "facts",
+      "when": "",
+      "ms": 3575,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "More people live in China than almost anywhere in the world!"
+    }
+  ]
+}

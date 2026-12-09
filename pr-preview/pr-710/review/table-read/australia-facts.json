@@ -1,0 +1,221 @@
+{
+  "kind": "table-read",
+  "place": "australia",
+  "group": "facts",
+  "title": "Australia › Facts",
+  "intro": "",
+  "page": "australia-facts.html",
+  "audio": null,
+  "lines": 8,
+  "seconds": 37,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "facts.weather",
+      "text": "Much of Australia is hot and sunny, with big dry deserts.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "facts.hello",
+      "text": "In Australia, people say G'day. It means hello.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "In Australia, people say G'day! It means hello!"
+    },
+    {
+      "key": "facts.christmas",
+      "text": "In Australia, Christmas comes in summer. Beach day.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "In Australia, Christmas comes in summer! Beach day!"
+    },
+    {
+      "key": "facts.animals",
+      "text": "Kangaroos, koalas and platypuses all live in Australia.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Kangaroos, koalas and platypuses all live in Australia!"
+    },
+    {
+      "key": "facts.opera",
+      "text": "The Sydney Opera House looks like big white sails.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The Sydney Opera House looks like big white sails!"
+    },
+    {
+      "key": "facts.continent",
+      "text": "Australia is a country and a whole continent.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Australia is a country and a whole continent!"
+    },
+    {
+      "key": "facts.reef",
+      "text": "The Great Barrier Reef is so big, you can see it from space.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The Great Barrier Reef is so big, you can see it from space!"
+    },
+    {
+      "key": "facts.crocs",
+      "text": "Crocodiles live in warm rivers up north. Always stay far from their water.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Crocodiles live in warm rivers up north. Always stay far from their water!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "facts",
+        "weather"
+      ],
+      "text": "Much of Australia is hot and sunny, with big dry deserts.",
+      "voice": "sparkle",
+      "key": "facts.weather",
+      "part": "facts",
+      "when": "",
+      "ms": 4939,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "facts",
+        "hello"
+      ],
+      "text": "In Australia, people say G'day. It means hello.",
+      "voice": "sparkle",
+      "key": "facts.hello",
+      "part": "facts",
+      "when": "",
+      "ms": 5062,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "In Australia, people say G'day! It means hello!"
+    },
+    {
+      "path": [
+        "facts",
+        "christmas"
+      ],
+      "text": "In Australia, Christmas comes in summer. Beach day.",
+      "voice": "sparkle",
+      "key": "facts.christmas",
+      "part": "facts",
+      "when": "",
+      "ms": 4168,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "In Australia, Christmas comes in summer! Beach day!"
+    },
+    {
+      "path": [
+        "facts",
+        "animals"
+      ],
+      "text": "Kangaroos, koalas and platypuses all live in Australia.",
+      "voice": "sparkle",
+      "key": "facts.animals",
+      "part": "facts",
+      "when": "",
+      "ms": 3578,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Kangaroos, koalas and platypuses all live in Australia!"
+    },
+    {
+      "path": [
+        "facts",
+        "opera"
+      ],
+      "text": "The Sydney Opera House looks like big white sails.",
+      "voice": "sparkle",
+      "key": "facts.opera",
+      "part": "facts",
+      "when": "",
+      "ms": 4298,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The Sydney Opera House looks like big white sails!"
+    },
+    {
+      "path": [
+        "facts",
+        "continent"
+      ],
+      "text": "Australia is a country and a whole continent.",
+      "voice": "sparkle",
+      "key": "facts.continent",
+      "part": "facts",
+      "when": "",
+      "ms": 3546,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Australia is a country and a whole continent!"
+    },
+    {
+      "path": [
+        "facts",
+        "reef"
+      ],
+      "text": "The Great Barrier Reef is so big, you can see it from space.",
+      "voice": "sparkle",
+      "key": "facts.reef",
+      "part": "facts",
+      "when": "",
+      "ms": 5660,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The Great Barrier Reef is so big, you can see it from space!"
+    },
+    {
+      "path": [
+        "facts",
+        "crocs"
+      ],
+      "text": "Crocodiles live in warm rivers up north. Always stay far from their water.",
+      "voice": "sparkle",
+      "key": "facts.crocs",
+      "part": "facts",
+      "when": "",
+      "ms": 5811,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Crocodiles live in warm rivers up north. Always stay far from their water!"
+    }
+  ]
+}

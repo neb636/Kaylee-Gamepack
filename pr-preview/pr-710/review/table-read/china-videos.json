@@ -1,0 +1,189 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "videos",
+  "title": "China › Videos",
+  "intro": "Real-world videos (meta.videos); spoken when one is offered or picked.",
+  "page": "china-videos.html",
+  "audio": null,
+  "lines": 8,
+  "seconds": 21,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "videos.pandas",
+      "text": "Let's see real baby pandas.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Let's see real baby pandas!"
+    },
+    {
+      "key": "videos.redPandas",
+      "text": "Let's see real red pandas.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Let's see real red pandas!"
+    },
+    {
+      "key": "videos.dumplings",
+      "text": "See real soup dumplings.",
+      "flags": [
+        "changed"
+      ],
+      "was": "See real soup dumplings!"
+    },
+    {
+      "key": "videos.dragonDance",
+      "text": "Look, a real dragon dance.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Look, a real dragon dance!"
+    },
+    {
+      "key": "videos.overview",
+      "text": "Let's see where China is.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Let's see where China is!"
+    },
+    {
+      "key": "videos.harbin",
+      "text": "Wow, a city made of ice.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Wow, a city made of ice!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "videos",
+        "pandas"
+      ],
+      "text": "Let's see real baby pandas.",
+      "voice": "sparkle",
+      "key": "videos.pandas",
+      "part": "videos",
+      "when": "",
+      "ms": 2719,
+      "flags": [
+        "changed"
+      ],
+      "was": "Let's see real baby pandas!"
+    },
+    {
+      "path": [
+        "videos",
+        "wall"
+      ],
+      "text": "Want to see the real Great Wall?",
+      "voice": "sparkle",
+      "key": "videos.wall",
+      "part": "videos",
+      "when": "",
+      "ms": 2262,
+      "flags": []
+    },
+    {
+      "path": [
+        "videos",
+        "redPandas"
+      ],
+      "text": "Let's see real red pandas.",
+      "voice": "sparkle",
+      "key": "videos.redPandas",
+      "part": "videos",
+      "when": "",
+      "ms": 2828,
+      "flags": [
+        "changed"
+      ],
+      "was": "Let's see real red pandas!"
+    },
+    {
+      "path": [
+        "videos",
+        "dumplings"
+      ],
+      "text": "See real soup dumplings.",
+      "voice": "sparkle",
+      "key": "videos.dumplings",
+      "part": "videos",
+      "when": "",
+      "ms": 2839,
+      "flags": [
+        "changed"
+      ],
+      "was": "See real soup dumplings!"
+    },
+    {
+      "path": [
+        "videos",
+        "dragonDance"
+      ],
+      "text": "Look, a real dragon dance.",
+      "voice": "sparkle",
+      "key": "videos.dragonDance",
+      "part": "videos",
+      "when": "",
+      "ms": 2460,
+      "flags": [
+        "changed"
+      ],
+      "was": "Look, a real dragon dance!"
+    },
+    {
+      "path": [
+        "videos",
+        "overview"
+      ],
+      "text": "Let's see where China is.",
+      "voice": "sparkle",
+      "key": "videos.overview",
+      "part": "videos",
+      "when": "",
+      "ms": 2202,
+      "flags": [
+        "changed"
+      ],
+      "was": "Let's see where China is!"
+    },
+    {
+      "path": [
+        "videos",
+        "harbin"
+      ],
+      "text": "Wow, a city made of ice.",
+      "voice": "sparkle",
+      "key": "videos.harbin",
+      "part": "videos",
+      "when": "",
+      "ms": 3628,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Wow, a city made of ice!"
+    },
+    {
+      "path": [
+        "videos",
+        "newYear"
+      ],
+      "text": "What is Chinese New Year?",
+      "voice": "sparkle",
+      "key": "videos.newYear",
+      "part": "videos",
+      "when": "",
+      "ms": 2291,
+      "flags": []
+    }
+  ]
+}

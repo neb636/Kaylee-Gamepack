@@ -1,0 +1,144 @@
+{
+  "kind": "table-read",
+  "place": "poles",
+  "group": "narwhal.hints",
+  "title": "Poles › Narwhal › Hints",
+  "intro": "Papa's search, in play order (the films either side are story.slideIn and story.slideOut). Sparkle says what to do; Papa says the rest in his own voice. Sparkle, as he flops onto his tummy at the top, then when each stretch starts (and again when she's stuck there).",
+  "page": "poles-narwhal-hints.html",
+  "audio": null,
+  "lines": 5,
+  "seconds": 13,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "narwhal.hints.open.touch",
+      "text": "Slide your finger to steer Nari.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Slide your finger to steer Nari!"
+    },
+    {
+      "key": "narwhal.hints.open.mouse",
+      "text": "Click and drag to steer Nari.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click and drag to steer Nari!"
+    },
+    {
+      "key": "narwhal.hints.bergs",
+      "text": "Icebergs. Steer Nari around them.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Icebergs! Steer Nari around them!"
+    },
+    {
+      "key": "narwhal.hints.under",
+      "text": "Steer Nari under the ice.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Steer Nari under the ice!"
+    },
+    {
+      "key": "narwhal.hints.glacier",
+      "text": "Steer Nari to the balloon.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Steer Nari to the balloon!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "narwhal",
+        "hints",
+        "open",
+        "touch"
+      ],
+      "text": "Slide your finger to steer Nari.",
+      "voice": "sparkle",
+      "key": "narwhal.hints.open.touch",
+      "part": "narwhal › hints › open",
+      "when": "Sparkle, when each stretch starts (and again when nothing has been steered for a while).",
+      "ms": 2614,
+      "flags": [
+        "changed"
+      ],
+      "was": "Slide your finger to steer Nari!"
+    },
+    {
+      "path": [
+        "narwhal",
+        "hints",
+        "open",
+        "mouse"
+      ],
+      "text": "Click and drag to steer Nari.",
+      "voice": "sparkle",
+      "key": "narwhal.hints.open.mouse",
+      "part": "narwhal › hints › open",
+      "when": "",
+      "ms": 2470,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click and drag to steer Nari!"
+    },
+    {
+      "path": [
+        "narwhal",
+        "hints",
+        "bergs"
+      ],
+      "text": "Icebergs. Steer Nari around them.",
+      "voice": "sparkle",
+      "key": "narwhal.hints.bergs",
+      "part": "narwhal › hints",
+      "when": "Sparkle, when each stretch starts (and again when nothing has been steered for a while).",
+      "ms": 2808,
+      "flags": [
+        "changed"
+      ],
+      "was": "Icebergs! Steer Nari around them!"
+    },
+    {
+      "path": [
+        "narwhal",
+        "hints",
+        "under"
+      ],
+      "text": "Steer Nari under the ice.",
+      "voice": "sparkle",
+      "key": "narwhal.hints.under",
+      "part": "narwhal › hints",
+      "when": "Sparkle, when each stretch starts (and again when nothing has been steered for a while).",
+      "ms": 2753,
+      "flags": [
+        "changed"
+      ],
+      "was": "Steer Nari under the ice!"
+    },
+    {
+      "path": [
+        "narwhal",
+        "hints",
+        "glacier"
+      ],
+      "text": "Steer Nari to the balloon.",
+      "voice": "sparkle",
+      "key": "narwhal.hints.glacier",
+      "part": "narwhal › hints",
+      "when": "Sparkle, when each stretch starts (and again when nothing has been steered for a while).",
+      "ms": 2524,
+      "flags": [
+        "changed"
+      ],
+      "was": "Steer Nari to the balloon!"
+    }
+  ]
+}

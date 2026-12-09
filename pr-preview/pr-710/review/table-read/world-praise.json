@@ -1,0 +1,161 @@
+{
+  "kind": "table-read",
+  "place": "world",
+  "group": "praise",
+  "title": "World › Praise",
+  "intro": "",
+  "page": "world-praise.html",
+  "audio": null,
+  "lines": 6,
+  "seconds": 7,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "praise.0",
+      "text": "Great job.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Great job!"
+    },
+    {
+      "key": "praise.1",
+      "text": "Yay.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Yay!"
+    },
+    {
+      "key": "praise.2",
+      "text": "You did it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "You did it!"
+    },
+    {
+      "key": "praise.3",
+      "text": "Amazing.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Amazing!"
+    },
+    {
+      "key": "praise.4",
+      "text": "Super.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Super!"
+    },
+    {
+      "key": "praise.5",
+      "text": "Hooray.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Hooray!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "praise",
+        "0"
+      ],
+      "text": "Great job.",
+      "voice": "sparkle",
+      "key": "praise.0",
+      "part": "praise",
+      "when": "",
+      "ms": 2275,
+      "flags": [
+        "changed"
+      ],
+      "was": "Great job!"
+    },
+    {
+      "path": [
+        "praise",
+        "1"
+      ],
+      "text": "Yay.",
+      "voice": "sparkle",
+      "key": "praise.1",
+      "part": "praise",
+      "when": "",
+      "ms": 1061,
+      "flags": [
+        "changed"
+      ],
+      "was": "Yay!"
+    },
+    {
+      "path": [
+        "praise",
+        "2"
+      ],
+      "text": "You did it.",
+      "voice": "sparkle",
+      "key": "praise.2",
+      "part": "praise",
+      "when": "",
+      "ms": 903,
+      "flags": [
+        "changed"
+      ],
+      "was": "You did it!"
+    },
+    {
+      "path": [
+        "praise",
+        "3"
+      ],
+      "text": "Amazing.",
+      "voice": "sparkle",
+      "key": "praise.3",
+      "part": "praise",
+      "when": "",
+      "ms": 997,
+      "flags": [
+        "changed"
+      ],
+      "was": "Amazing!"
+    },
+    {
+      "path": [
+        "praise",
+        "4"
+      ],
+      "text": "Super.",
+      "voice": "sparkle",
+      "key": "praise.4",
+      "part": "praise",
+      "when": "",
+      "ms": 760,
+      "flags": [
+        "changed"
+      ],
+      "was": "Super!"
+    },
+    {
+      "path": [
+        "praise",
+        "5"
+      ],
+      "text": "Hooray.",
+      "voice": "sparkle",
+      "key": "praise.5",
+      "part": "praise",
+      "when": "",
+      "ms": 790,
+      "flags": [
+        "changed"
+      ],
+      "was": "Hooray!"
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "kind": "table-read",
+  "place": "italy",
+  "group": "videos",
+  "title": "Italy › Videos",
+  "intro": "",
+  "page": "italy-videos.html",
+  "audio": null,
+  "lines": 9,
+  "seconds": 29,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "videos.olives",
+      "text": "Let's see how olive oil is made.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Let's see how olive oil is made!"
+    },
+    {
+      "key": "videos.trevi",
+      "text": "Let's toss a coin in the real Trevi Fountain.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's toss a coin in the real Trevi Fountain!"
+    },
+    {
+      "key": "videos.aqueduct",
+      "text": "Look. A real Roman water bridge.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Look! A real Roman water bridge!"
+    },
+    {
+      "key": "videos.colosseum",
+      "text": "Let's see the real Colosseum in Rome.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's see the real Colosseum in Rome!"
+    },
+    {
+      "key": "videos.pizza",
+      "text": "Let's watch a real pizza maker in Naples.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's watch a real pizza maker in Naples!"
+    },
+    {
+      "key": "videos.venice",
+      "text": "Let's ride a real gondola in Venice.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's ride a real gondola in Venice!"
+    },
+    {
+      "key": "videos.etna",
+      "text": "Look. The real Mount Etna is puffing.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Look! The real Mount Etna is puffing!"
+    },
+    {
+      "key": "videos.frecce",
+      "text": "Watch the planes paint the flag in the sky.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Watch the planes paint the flag in the sky!"
+    },
+    {
+      "key": "videos.italy",
+      "text": "Let's fly all over Italy.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Let's fly all over Italy!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "videos",
+        "olives"
+      ],
+      "text": "Let's see how olive oil is made.",
+      "voice": "sparkle",
+      "key": "videos.olives",
+      "part": "videos",
+      "when": "",
+      "ms": 2906,
+      "flags": [
+        "changed"
+      ],
+      "was": "Let's see how olive oil is made!"
+    },
+    {
+      "path": [
+        "videos",
+        "trevi"
+      ],
+      "text": "Let's toss a coin in the real Trevi Fountain.",
+      "voice": "sparkle",
+      "key": "videos.trevi",
+      "part": "videos",
+      "when": "",
+      "ms": 3159,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's toss a coin in the real Trevi Fountain!"
+    },
+    {
+      "path": [
+        "videos",
+        "aqueduct"
+      ],
+      "text": "Look. A real Roman water bridge.",
+      "voice": "sparkle",
+      "key": "videos.aqueduct",
+      "part": "videos",
+      "when": "",
+      "ms": 3125,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Look! A real Roman water bridge!"
+    },
+    {
+      "path": [
+        "videos",
+        "colosseum"
+      ],
+      "text": "Let's see the real Colosseum in Rome.",
+      "voice": "sparkle",
+      "key": "videos.colosseum",
+      "part": "videos",
+      "when": "",
+      "ms": 3676,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's see the real Colosseum in Rome!"
+    },
+    {
+      "path": [
+        "videos",
+        "pizza"
+      ],
+      "text": "Let's watch a real pizza maker in Naples.",
+      "voice": "sparkle",
+      "key": "videos.pizza",
+      "part": "videos",
+      "when": "",
+      "ms": 3586,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's watch a real pizza maker in Naples!"
+    },
+    {
+      "path": [
+        "videos",
+        "venice"
+      ],
+      "text": "Let's ride a real gondola in Venice.",
+      "voice": "sparkle",
+      "key": "videos.venice",
+      "part": "videos",
+      "when": "",
+      "ms": 3342,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's ride a real gondola in Venice!"
+    },
+    {
+      "path": [
+        "videos",
+        "etna"
+      ],
+      "text": "Look. The real Mount Etna is puffing.",
+      "voice": "sparkle",
+      "key": "videos.etna",
+      "part": "videos",
+      "when": "",
+      "ms": 3219,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Look! The real Mount Etna is puffing!"
+    },
+    {
+      "path": [
+        "videos",
+        "frecce"
+      ],
+      "text": "Watch the planes paint the flag in the sky.",
+      "voice": "sparkle",
+      "key": "videos.frecce",
+      "part": "videos",
+      "when": "",
+      "ms": 3808,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Watch the planes paint the flag in the sky!"
+    },
+    {
+      "path": [
+        "videos",
+        "italy"
+      ],
+      "text": "Let's fly all over Italy.",
+      "voice": "sparkle",
+      "key": "videos.italy",
+      "part": "videos",
+      "when": "",
+      "ms": 2304,
+      "flags": [
+        "changed"
+      ],
+      "was": "Let's fly all over Italy!"
+    }
+  ]
+}

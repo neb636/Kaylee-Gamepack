@@ -1,0 +1,113 @@
+{
+  "kind": "table-read",
+  "place": "world",
+  "group": "puzzleCounts",
+  "title": "World › Puzzle Counts",
+  "intro": "",
+  "page": "world-puzzleCounts.html",
+  "audio": null,
+  "lines": 4,
+  "seconds": 5,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "puzzleCounts.0",
+      "text": "Four pieces.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Four pieces!"
+    },
+    {
+      "key": "puzzleCounts.1",
+      "text": "Six pieces.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Six pieces!"
+    },
+    {
+      "key": "puzzleCounts.2",
+      "text": "Nine pieces.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Nine pieces!"
+    },
+    {
+      "key": "puzzleCounts.3",
+      "text": "Twelve pieces.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Twelve pieces!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "puzzleCounts",
+        "0"
+      ],
+      "text": "Four pieces.",
+      "voice": "sparkle",
+      "key": "puzzleCounts.0",
+      "part": "puzzleCounts",
+      "when": "",
+      "ms": 1207,
+      "flags": [
+        "changed"
+      ],
+      "was": "Four pieces!"
+    },
+    {
+      "path": [
+        "puzzleCounts",
+        "1"
+      ],
+      "text": "Six pieces.",
+      "voice": "sparkle",
+      "key": "puzzleCounts.1",
+      "part": "puzzleCounts",
+      "when": "",
+      "ms": 1477,
+      "flags": [
+        "changed"
+      ],
+      "was": "Six pieces!"
+    },
+    {
+      "path": [
+        "puzzleCounts",
+        "2"
+      ],
+      "text": "Nine pieces.",
+      "voice": "sparkle",
+      "key": "puzzleCounts.2",
+      "part": "puzzleCounts",
+      "when": "",
+      "ms": 1433,
+      "flags": [
+        "changed"
+      ],
+      "was": "Nine pieces!"
+    },
+    {
+      "path": [
+        "puzzleCounts",
+        "3"
+      ],
+      "text": "Twelve pieces.",
+      "voice": "sparkle",
+      "key": "puzzleCounts.3",
+      "part": "puzzleCounts",
+      "when": "",
+      "ms": 1381,
+      "flags": [
+        "changed"
+      ],
+      "was": "Twelve pieces!"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "kind": "table-read",
+  "place": "australia",
+  "group": "reef.story",
+  "title": "Australia › Reef › Story",
+  "intro": "",
+  "page": "australia-reef-story.html",
+  "audio": null,
+  "lines": 1,
+  "seconds": 3,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "reef.story.0",
+      "text": "Let's dive into the Great Barrier Reef.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's dive into the Great Barrier Reef!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "reef",
+        "story",
+        "0"
+      ],
+      "text": "Let's dive into the Great Barrier Reef.",
+      "voice": "sparkle",
+      "key": "reef.story.0",
+      "part": "reef › story",
+      "when": "",
+      "ms": 3079,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's dive into the Great Barrier Reef!"
+    }
+  ]
+}

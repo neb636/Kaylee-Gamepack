@@ -1,0 +1,67 @@
+{
+  "kind": "table-read",
+  "place": "canada",
+  "group": "hub.rink",
+  "title": "Canada › Hub › Rink",
+  "intro": "",
+  "page": "canada-hub-rink.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 5,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "hub.rink.touch",
+      "text": "Tap the ice rink for the big game.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the ice rink for the big game!"
+    },
+    {
+      "key": "hub.rink.mouse",
+      "text": "Click the ice rink for the big game.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the ice rink for the big game!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "hub",
+        "rink",
+        "touch"
+      ],
+      "text": "Tap the ice rink for the big game.",
+      "voice": "sparkle",
+      "key": "hub.rink.touch",
+      "part": "hub › rink",
+      "when": "---- One block per chapter (activities/<id>/): its film in, the game (Sparkle's instructions and hints, the friends' reactions), its film out. Keep each line under ~3 seconds; her name is never said. ----",
+      "ms": 2357,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the ice rink for the big game!"
+    },
+    {
+      "path": [
+        "hub",
+        "rink",
+        "mouse"
+      ],
+      "text": "Click the ice rink for the big game.",
+      "voice": "sparkle",
+      "key": "hub.rink.mouse",
+      "part": "hub › rink",
+      "when": "",
+      "ms": 2728,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the ice rink for the big game!"
+    }
+  ]
+}

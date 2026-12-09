@@ -1,0 +1,119 @@
+{
+  "kind": "table-read",
+  "place": "australia",
+  "group": "reef.find",
+  "title": "Australia › Reef › Find",
+  "intro": "",
+  "page": "australia-reef-find.html",
+  "audio": null,
+  "lines": 4,
+  "seconds": 8,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "reef.find.turtle",
+      "text": "Find the sea turtle.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Find the sea turtle!"
+    },
+    {
+      "key": "reef.find.clownfish",
+      "text": "Find the clownfish.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Find the clownfish!"
+    },
+    {
+      "key": "reef.find.starfish",
+      "text": "Find the starfish.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Find the starfish!"
+    },
+    {
+      "key": "reef.find.octopus",
+      "text": "Find the octopus. It likes to hide.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Find the octopus! It likes to hide."
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "reef",
+        "find",
+        "turtle"
+      ],
+      "text": "Find the sea turtle.",
+      "voice": "sparkle",
+      "key": "reef.find.turtle",
+      "part": "reef › find",
+      "when": "",
+      "ms": 1404,
+      "flags": [
+        "changed"
+      ],
+      "was": "Find the sea turtle!"
+    },
+    {
+      "path": [
+        "reef",
+        "find",
+        "clownfish"
+      ],
+      "text": "Find the clownfish.",
+      "voice": "sparkle",
+      "key": "reef.find.clownfish",
+      "part": "reef › find",
+      "when": "",
+      "ms": 2060,
+      "flags": [
+        "changed"
+      ],
+      "was": "Find the clownfish!"
+    },
+    {
+      "path": [
+        "reef",
+        "find",
+        "starfish"
+      ],
+      "text": "Find the starfish.",
+      "voice": "sparkle",
+      "key": "reef.find.starfish",
+      "part": "reef › find",
+      "when": "",
+      "ms": 1364,
+      "flags": [
+        "changed"
+      ],
+      "was": "Find the starfish!"
+    },
+    {
+      "path": [
+        "reef",
+        "find",
+        "octopus"
+      ],
+      "text": "Find the octopus. It likes to hide.",
+      "voice": "sparkle",
+      "key": "reef.find.octopus",
+      "part": "reef › find",
+      "when": "",
+      "ms": 3349,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Find the octopus! It likes to hide."
+    }
+  ]
+}

@@ -1,0 +1,782 @@
+{
+  "kind": "table-read",
+  "place": "italy",
+  "group": "trevi",
+  "title": "Italy › Trevi",
+  "intro": "⛲ The Trevi Fountain (activities/trevi). Every spoken line of the activity goes in here.",
+  "page": "italy-trevi.html",
+  "audio": null,
+  "lines": 37,
+  "seconds": 87,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "trevi.tapRocks.touch",
+      "text": "Tap the rocks.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the rocks!"
+    },
+    {
+      "key": "trevi.tapRocks.mouse",
+      "text": "Click the rocks.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the rocks!"
+    },
+    {
+      "key": "trevi.grab.touch",
+      "text": "Put your finger on the water drop and pull.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Put your finger on the water drop and pull!"
+    },
+    {
+      "key": "trevi.grab.mouse",
+      "text": "Click and hold the water drop, then pull.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Click and hold the water drop, then pull!"
+    },
+    {
+      "key": "trevi.downhill",
+      "text": "Water only flows downhill.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Water only flows downhill!"
+    },
+    {
+      "key": "trevi.girl1",
+      "text": "Long ago, a girl helped the Romans find water.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "trevi.girl2",
+      "text": "Today, that girl is YOU.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Today, that girl is YOU!"
+    },
+    {
+      "key": "trevi.bridge",
+      "text": "Build a water bridge to Rome.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Build a water bridge to Rome!"
+    },
+    {
+      "key": "trevi.across",
+      "text": "Pull the water across to Rome.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Pull the water across to Rome!"
+    },
+    {
+      "key": "trevi.letGo",
+      "text": "Let go. Make a waterfall.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let go! Make a waterfall!"
+    },
+    {
+      "key": "trevi.aqueduct",
+      "text": "The Romans called a water bridge an aqueduct.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The Romans called a water bridge an aqueduct!"
+    },
+    {
+      "key": "trevi.thirsty",
+      "text": "Rome is thirsty. Bring everyone water.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Rome is thirsty! Bring everyone water!"
+    },
+    {
+      "key": "trevi.tub",
+      "text": "Ahh! A bath fit for an emperor!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "trevi.bath",
+      "text": "Splish, splash! Grazie!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "trevi.full",
+      "text": "Bellissima! The fountain is full!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "trevi.romans",
+      "text": "The Romans built this water bridge.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The Romans built this water bridge!"
+    },
+    {
+      "key": "trevi.longAgo",
+      "text": "That was 2,000 years ago.",
+      "flags": [
+        "changed"
+      ],
+      "was": "That was 2,000 years ago!"
+    },
+    {
+      "key": "trevi.still",
+      "text": "And it still fills the fountain today.",
+      "flags": [
+        "changed"
+      ],
+      "was": "And it still fills the fountain today!"
+    },
+    {
+      "key": "trevi.coins",
+      "text": "Toss a coin in the fountain.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Toss a coin in the fountain!"
+    },
+    {
+      "key": "trevi.one",
+      "text": "One.",
+      "flags": [
+        "changed"
+      ],
+      "was": "One!"
+    },
+    {
+      "key": "trevi.two",
+      "text": "Two.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Two!"
+    },
+    {
+      "key": "trevi.comeBack",
+      "text": "Now you will come back to Rome one day.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Now you will come back to Rome one day!"
+    },
+    {
+      "key": "trevi.star",
+      "text": "A wishing star.",
+      "flags": [
+        "changed"
+      ],
+      "was": "A wishing star!"
+    },
+    {
+      "key": "trevi.starWaits",
+      "text": "It waits for Lupa's big night.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "trevi.help",
+      "text": "Coins from the fountain help people who need it.",
+      "flags": [
+        "long"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "trevi",
+        "dry"
+      ],
+      "text": "Oh no! It's dry!",
+      "voice": "lupa",
+      "key": "trevi.dry",
+      "part": "trevi",
+      "when": "",
+      "ms": 2057,
+      "flags": []
+    },
+    {
+      "path": [
+        "trevi",
+        "where"
+      ],
+      "text": "Where did the water go?",
+      "voice": "lupa",
+      "key": "trevi.where",
+      "part": "trevi",
+      "when": "",
+      "ms": 1827,
+      "flags": []
+    },
+    {
+      "path": [
+        "trevi",
+        "hear"
+      ],
+      "text": "Shh! I hear water!",
+      "voice": "lupa",
+      "key": "trevi.hear",
+      "part": "trevi",
+      "when": "1. The hill: knock the rock off the spring, then lead the water down.",
+      "ms": 2468,
+      "flags": []
+    },
+    {
+      "path": [
+        "trevi",
+        "tapRocks",
+        "touch"
+      ],
+      "text": "Tap the rocks.",
+      "voice": "sparkle",
+      "key": "trevi.tapRocks.touch",
+      "part": "trevi › tapRocks",
+      "when": "",
+      "ms": 1341,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the rocks!"
+    },
+    {
+      "path": [
+        "trevi",
+        "tapRocks",
+        "mouse"
+      ],
+      "text": "Click the rocks.",
+      "voice": "sparkle",
+      "key": "trevi.tapRocks.mouse",
+      "part": "trevi › tapRocks",
+      "when": "",
+      "ms": 1771,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the rocks!"
+    },
+    {
+      "path": [
+        "trevi",
+        "found"
+      ],
+      "text": "Acqua! You found water!",
+      "voice": "lupa",
+      "key": "trevi.found",
+      "part": "trevi",
+      "when": "",
+      "ms": 2347,
+      "flags": []
+    },
+    {
+      "path": [
+        "trevi",
+        "grab",
+        "touch"
+      ],
+      "text": "Put your finger on the water drop and pull.",
+      "voice": "sparkle",
+      "key": "trevi.grab.touch",
+      "part": "trevi › grab",
+      "when": "",
+      "ms": 3345,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Put your finger on the water drop and pull!"
+    },
+    {
+      "path": [
+        "trevi",
+        "grab",
+        "mouse"
+      ],
+      "text": "Click and hold the water drop, then pull.",
+      "voice": "sparkle",
+      "key": "trevi.grab.mouse",
+      "part": "trevi › grab",
+      "when": "",
+      "ms": 3253,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Click and hold the water drop, then pull!"
+    },
+    {
+      "path": [
+        "trevi",
+        "downhill"
+      ],
+      "text": "Water only flows downhill.",
+      "voice": "sparkle",
+      "key": "trevi.downhill",
+      "part": "trevi",
+      "when": "",
+      "ms": 2786,
+      "flags": [
+        "changed"
+      ],
+      "was": "Water only flows downhill!"
+    },
+    {
+      "path": [
+        "trevi",
+        "girl1"
+      ],
+      "text": "Long ago, a girl helped the Romans find water.",
+      "voice": "sparkle",
+      "key": "trevi.girl1",
+      "part": "trevi",
+      "when": "",
+      "ms": 3682,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "trevi",
+        "girl2"
+      ],
+      "text": "Today, that girl is YOU.",
+      "voice": "sparkle",
+      "key": "trevi.girl2",
+      "part": "trevi",
+      "when": "",
+      "ms": 3393,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Today, that girl is YOU!"
+    },
+    {
+      "path": [
+        "trevi",
+        "bridge"
+      ],
+      "text": "Build a water bridge to Rome.",
+      "voice": "sparkle",
+      "key": "trevi.bridge",
+      "part": "trevi",
+      "when": "2. The valley: lead the water across and the arches rise under it.",
+      "ms": 2605,
+      "flags": [
+        "changed"
+      ],
+      "was": "Build a water bridge to Rome!"
+    },
+    {
+      "path": [
+        "trevi",
+        "across"
+      ],
+      "text": "Pull the water across to Rome.",
+      "voice": "sparkle",
+      "key": "trevi.across",
+      "part": "trevi",
+      "when": "",
+      "ms": 2642,
+      "flags": [
+        "changed"
+      ],
+      "was": "Pull the water across to Rome!"
+    },
+    {
+      "path": [
+        "trevi",
+        "fits",
+        "0"
+      ],
+      "text": "It fits!",
+      "voice": "lupa",
+      "key": "trevi.fits.0",
+      "part": "trevi › fits",
+      "when": "",
+      "ms": 1002,
+      "flags": []
+    },
+    {
+      "path": [
+        "trevi",
+        "fits",
+        "1"
+      ],
+      "text": "Perfetto!",
+      "voice": "lupa",
+      "key": "trevi.fits.1",
+      "part": "trevi › fits",
+      "when": "",
+      "ms": 879,
+      "flags": []
+    },
+    {
+      "path": [
+        "trevi",
+        "fits",
+        "2"
+      ],
+      "text": "Brava!",
+      "voice": "lupa",
+      "key": "trevi.fits.2",
+      "part": "trevi › fits",
+      "when": "",
+      "ms": 816,
+      "flags": []
+    },
+    {
+      "path": [
+        "trevi",
+        "letGo"
+      ],
+      "text": "Let go. Make a waterfall.",
+      "voice": "sparkle",
+      "key": "trevi.letGo",
+      "part": "trevi",
+      "when": "",
+      "ms": 3726,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let go! Make a waterfall!"
+    },
+    {
+      "path": [
+        "trevi",
+        "wheee"
+      ],
+      "text": "A waterfall! Wheee!",
+      "voice": "lupa",
+      "key": "trevi.wheee",
+      "part": "trevi",
+      "when": "",
+      "ms": 2136,
+      "flags": []
+    },
+    {
+      "path": [
+        "trevi",
+        "toRome"
+      ],
+      "text": "The water is going to Rome!",
+      "voice": "lupa",
+      "key": "trevi.toRome",
+      "part": "trevi",
+      "when": "",
+      "ms": 2349,
+      "flags": []
+    },
+    {
+      "path": [
+        "trevi",
+        "aqueduct"
+      ],
+      "text": "The Romans called a water bridge an aqueduct.",
+      "voice": "sparkle",
+      "key": "trevi.aqueduct",
+      "part": "trevi",
+      "when": "",
+      "ms": 3083,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The Romans called a water bridge an aqueduct!"
+    },
+    {
+      "path": [
+        "trevi",
+        "thirsty"
+      ],
+      "text": "Rome is thirsty. Bring everyone water.",
+      "voice": "sparkle",
+      "key": "trevi.thirsty",
+      "part": "trevi",
+      "when": "3. Rome: water for the friends, then the fountain's pipe.",
+      "ms": 3630,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Rome is thirsty! Bring everyone water!"
+    },
+    {
+      "path": [
+        "trevi",
+        "tub"
+      ],
+      "text": "Ahh! A bath fit for an emperor!",
+      "voice": "cesare",
+      "key": "trevi.tub",
+      "part": "trevi",
+      "when": "",
+      "ms": 3432,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "trevi",
+        "bath"
+      ],
+      "text": "Splish, splash! Grazie!",
+      "voice": "gino",
+      "key": "trevi.bath",
+      "part": "trevi",
+      "when": "",
+      "ms": 3048,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "trevi",
+        "full"
+      ],
+      "text": "Bellissima! The fountain is full!",
+      "voice": "lupa",
+      "key": "trevi.full",
+      "part": "trevi",
+      "when": "4. The fountain fills up.",
+      "ms": 3414,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "trevi",
+        "romans"
+      ],
+      "text": "The Romans built this water bridge.",
+      "voice": "sparkle",
+      "key": "trevi.romans",
+      "part": "trevi",
+      "when": "",
+      "ms": 2381,
+      "flags": [
+        "changed"
+      ],
+      "was": "The Romans built this water bridge!"
+    },
+    {
+      "path": [
+        "trevi",
+        "longAgo"
+      ],
+      "text": "That was 2,000 years ago.",
+      "voice": "sparkle",
+      "key": "trevi.longAgo",
+      "part": "trevi",
+      "when": "",
+      "ms": 2240,
+      "flags": [
+        "changed"
+      ],
+      "was": "That was 2,000 years ago!"
+    },
+    {
+      "path": [
+        "trevi",
+        "still"
+      ],
+      "text": "And it still fills the fountain today.",
+      "voice": "sparkle",
+      "key": "trevi.still",
+      "part": "trevi",
+      "when": "",
+      "ms": 2652,
+      "flags": [
+        "changed"
+      ],
+      "was": "And it still fills the fountain today!"
+    },
+    {
+      "path": [
+        "trevi",
+        "coins"
+      ],
+      "text": "Toss a coin in the fountain.",
+      "voice": "sparkle",
+      "key": "trevi.coins",
+      "part": "trevi",
+      "when": "5. Toss coins.",
+      "ms": 1852,
+      "flags": [
+        "changed"
+      ],
+      "was": "Toss a coin in the fountain!"
+    },
+    {
+      "path": [
+        "trevi",
+        "one"
+      ],
+      "text": "One.",
+      "voice": "sparkle",
+      "key": "trevi.one",
+      "part": "trevi",
+      "when": "",
+      "ms": 507,
+      "flags": [
+        "changed"
+      ],
+      "was": "One!"
+    },
+    {
+      "path": [
+        "trevi",
+        "two"
+      ],
+      "text": "Two.",
+      "voice": "sparkle",
+      "key": "trevi.two",
+      "part": "trevi",
+      "when": "",
+      "ms": 552,
+      "flags": [
+        "changed"
+      ],
+      "was": "Two!"
+    },
+    {
+      "path": [
+        "trevi",
+        "comeBack"
+      ],
+      "text": "Now you will come back to Rome one day.",
+      "voice": "sparkle",
+      "key": "trevi.comeBack",
+      "part": "trevi",
+      "when": "",
+      "ms": 3354,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Now you will come back to Rome one day!"
+    },
+    {
+      "path": [
+        "trevi",
+        "tickles"
+      ],
+      "text": "Hee hee! That tickles!",
+      "voice": "lupa",
+      "key": "trevi.tickles",
+      "part": "trevi",
+      "when": "",
+      "ms": 2280,
+      "flags": []
+    },
+    {
+      "path": [
+        "trevi",
+        "lupaTurn"
+      ],
+      "text": "My turn!",
+      "voice": "lupa",
+      "key": "trevi.lupaTurn",
+      "part": "trevi",
+      "when": "",
+      "ms": 953,
+      "flags": []
+    },
+    {
+      "path": [
+        "trevi",
+        "wish"
+      ],
+      "text": "I wish I could sing!",
+      "voice": "lupa",
+      "key": "trevi.wish",
+      "part": "trevi",
+      "when": "",
+      "ms": 1553,
+      "flags": []
+    },
+    {
+      "path": [
+        "trevi",
+        "star"
+      ],
+      "text": "A wishing star.",
+      "voice": "sparkle",
+      "key": "trevi.star",
+      "part": "trevi",
+      "when": "",
+      "ms": 1231,
+      "flags": [
+        "changed"
+      ],
+      "was": "A wishing star!"
+    },
+    {
+      "path": [
+        "trevi",
+        "starWaits"
+      ],
+      "text": "It waits for Lupa's big night.",
+      "voice": "sparkle",
+      "key": "trevi.starWaits",
+      "part": "trevi",
+      "when": "",
+      "ms": 3396,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "trevi",
+        "help"
+      ],
+      "text": "Coins from the fountain help people who need it.",
+      "voice": "sparkle",
+      "key": "trevi.help",
+      "part": "trevi",
+      "when": "",
+      "ms": 3166,
+      "flags": [
+        "long"
+      ]
+    }
+  ]
+}

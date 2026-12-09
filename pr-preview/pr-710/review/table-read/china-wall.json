@@ -1,0 +1,1129 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "wall",
+  "title": "China › Wall",
+  "intro": "🧱 The Great Wall: Light the Towers (activities/wall, 3D). Moon Festival night on the wall; Feng Feng the wind blows every tower's lantern out; Ye Ye the old wall-keeper tells why the wall was built and gives Hou Hou his last flame; she swipes Hou Hou along the wall to light all nine towers. Numbers are said the way they sound.",
+  "page": "china-wall.html",
+  "audio": null,
+  "lines": 63,
+  "seconds": 172,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "wall.towers",
+      "text": "Every tower gets a lantern. So pretty!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "wall.lastFlame",
+      "text": "Don't worry, little one. I still have one flame.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "wall.took",
+      "text": "Gallop, gallop! They took all the rice!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "wall.built",
+      "text": "So the families built a wall. Brick by brick!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "wall.long",
+      "text": "Up and down the mountains. It's so long!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "wall.stop",
+      "text": "And horses can't climb walls! Hee hee!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "wall.ask",
+      "text": "Hou Hou, run with my flame. Light every tower!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "wall.help",
+      "text": "I'm super fast! Will you help me run?",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "wall.go",
+      "text": "Jah yo! Go, go, go!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "wall.swipe.touch",
+      "text": "Swipe left or right to go around things.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Swipe left or right to go around things!"
+    },
+    {
+      "key": "wall.swipe.mouse",
+      "text": "Drag left or right, or use the arrow keys.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Drag left or right, or use the arrow keys!"
+    },
+    {
+      "key": "wall.jump.touch",
+      "text": "Swipe up to jump.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Swipe up to jump!"
+    },
+    {
+      "key": "wall.jump.mouse",
+      "text": "Drag up to jump. Or press the up arrow.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Drag up to jump! Or press the up arrow!"
+    },
+    {
+      "key": "wall.roll.touch",
+      "text": "Swipe down to roll under.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Swipe down to roll under!"
+    },
+    {
+      "key": "wall.roll.mouse",
+      "text": "Drag down to roll. Or press the down arrow.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Drag down to roll! Or press the down arrow!"
+    },
+    {
+      "key": "wall.puff.1",
+      "text": "Can I blow it out? Whoooo!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "wall.kite",
+      "text": "A dragon kite! Hold on tight!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "wall.kiteFact",
+      "text": "Kites were invented in China, long, long ago.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Kites were invented in China, long, long ago!"
+    },
+    {
+      "key": "wall.stairs",
+      "text": "So many stairs! Up, up, up!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "wall.glow",
+      "text": "Look! The whole wall is glowing!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "wall.sorry",
+      "text": "I just wanted to play. Sorry!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "wall.friends",
+      "text": "Play with us! Help us make them fly?",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "wall.sky.touch",
+      "text": "Tap the sky to send the lanterns up.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the sky to send the lanterns up!"
+    },
+    {
+      "key": "wall.sky.mouse",
+      "text": "Click the sky to send the lanterns up.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Click the sky to send the lanterns up!"
+    },
+    {
+      "key": "wall.fireworks",
+      "text": "Fireworks were invented in China too.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Fireworks were invented in China too!"
+    },
+    {
+      "key": "wall.message",
+      "text": "The message flew along the wall. Happy Moon Festival!",
+      "flags": [
+        "long"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "wall",
+        "hello"
+      ],
+      "text": "Nee how! Tonight is the Moon Festival!",
+      "voice": "houhou",
+      "key": "wall.hello",
+      "part": "wall",
+      "when": "The way-in film (story.ts), in order. The wall from the air, music; then Hou Hou on the wall at golden hour.",
+      "ms": 2928,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "towers"
+      ],
+      "text": "Every tower gets a lantern. So pretty!",
+      "voice": "houhou",
+      "key": "wall.towers",
+      "part": "wall",
+      "when": "",
+      "ms": 4080,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "whoosh"
+      ],
+      "text": "Whoooosh! Hee hee hee!",
+      "voice": "fengfeng",
+      "key": "wall.whoosh",
+      "part": "wall",
+      "when": "Feng Feng, a puffy little cloud, blows them all out in a wave along the wall.",
+      "ms": 2832,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "uhoh"
+      ],
+      "text": "Oh no! The lanterns went out!",
+      "voice": "houhou",
+      "key": "wall.uhoh",
+      "part": "wall",
+      "when": "",
+      "ms": 2808,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "lastFlame"
+      ],
+      "text": "Don't worry, little one. I still have one flame.",
+      "voice": "yeye",
+      "key": "wall.lastFlame",
+      "part": "wall",
+      "when": "",
+      "ms": 3672,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "noWall"
+      ],
+      "text": "Long ago, there was no wall.",
+      "voice": "yeye",
+      "key": "wall.noWall",
+      "part": "wall",
+      "when": "The memory (storybook look): long ago. A shadow-puppet show (ShadowPlay.tsx): a village, pandas carrying baskets of rice, open hills.",
+      "ms": 2520,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "riders"
+      ],
+      "text": "Riders came from the north on fast horses.",
+      "voice": "yeye",
+      "key": "wall.riders",
+      "part": "wall",
+      "when": "Riders gallop in over the hills, banners streaming.",
+      "ms": 2688,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "took"
+      ],
+      "text": "Gallop, gallop! They took all the rice!",
+      "voice": "yeye",
+      "key": "wall.took",
+      "part": "wall",
+      "when": "Each rider scoops up a sack of rice and gallops off with it.",
+      "ms": 3168,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "built"
+      ],
+      "text": "So the families built a wall. Brick by brick!",
+      "voice": "yeye",
+      "key": "wall.built",
+      "part": "wall",
+      "when": "Bricks stack up right across the screen, then the paper wall melts into the real one.",
+      "ms": 4560,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "long"
+      ],
+      "text": "Up and down the mountains. It's so long!",
+      "voice": "yeye",
+      "key": "wall.long",
+      "part": "wall",
+      "when": "",
+      "ms": 3816,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "watch"
+      ],
+      "text": "Lookouts watched from every tower.",
+      "voice": "yeye",
+      "key": "wall.watch",
+      "part": "wall",
+      "when": "A lookout on a tower's roof.",
+      "ms": 2712,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "fire"
+      ],
+      "text": "Riders? Whoosh! A fire!",
+      "voice": "yeye",
+      "key": "wall.fire",
+      "part": "wall",
+      "when": "He spots them far off and lights the signal fire.",
+      "ms": 2472,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "chain"
+      ],
+      "text": "The next tower lit its fire too!",
+      "voice": "yeye",
+      "key": "wall.chain",
+      "part": "wall",
+      "when": "",
+      "ms": 2112,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "horse"
+      ],
+      "text": "Tower to tower, faster than a horse!",
+      "voice": "yeye",
+      "key": "wall.horse",
+      "part": "wall",
+      "when": "The shadow screen again: the fires race along the wall, far ahead of the galloping riders.",
+      "ms": 2592,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "stop"
+      ],
+      "text": "And horses can't climb walls! Hee hee!",
+      "voice": "yeye",
+      "key": "wall.stop",
+      "part": "wall",
+      "when": "",
+      "ms": 3384,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "ask"
+      ],
+      "text": "Hou Hou, run with my flame. Light every tower!",
+      "voice": "yeye",
+      "key": "wall.ask",
+      "part": "wall",
+      "when": "Back to now: Ye Ye hands Hou Hou the lantern.",
+      "ms": 4416,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "help"
+      ],
+      "text": "I'm super fast! Will you help me run?",
+      "voice": "houhou",
+      "key": "wall.help",
+      "part": "wall",
+      "when": "",
+      "ms": 3288,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "go"
+      ],
+      "text": "Jah yo! Go, go, go!",
+      "voice": "yeye",
+      "key": "wall.go",
+      "part": "wall",
+      "when": "",
+      "ms": 3840,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "swipe",
+        "touch"
+      ],
+      "text": "Swipe left or right to go around things.",
+      "voice": "sparkle",
+      "key": "wall.swipe.touch",
+      "part": "wall › swipe",
+      "when": "The run (world.ts). Sparkle: how to play, as he sets off, then only when something new comes.",
+      "ms": 3492,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Swipe left or right to go around things!"
+    },
+    {
+      "path": [
+        "wall",
+        "swipe",
+        "mouse"
+      ],
+      "text": "Drag left or right, or use the arrow keys.",
+      "voice": "sparkle",
+      "key": "wall.swipe.mouse",
+      "part": "wall › swipe",
+      "when": "",
+      "ms": 4352,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Drag left or right, or use the arrow keys!"
+    },
+    {
+      "path": [
+        "wall",
+        "jump",
+        "touch"
+      ],
+      "text": "Swipe up to jump.",
+      "voice": "sparkle",
+      "key": "wall.jump.touch",
+      "part": "wall › jump",
+      "when": "",
+      "ms": 1884,
+      "flags": [
+        "changed"
+      ],
+      "was": "Swipe up to jump!"
+    },
+    {
+      "path": [
+        "wall",
+        "jump",
+        "mouse"
+      ],
+      "text": "Drag up to jump. Or press the up arrow.",
+      "voice": "sparkle",
+      "key": "wall.jump.mouse",
+      "part": "wall › jump",
+      "when": "",
+      "ms": 3710,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Drag up to jump! Or press the up arrow!"
+    },
+    {
+      "path": [
+        "wall",
+        "roll",
+        "touch"
+      ],
+      "text": "Swipe down to roll under.",
+      "voice": "sparkle",
+      "key": "wall.roll.touch",
+      "part": "wall › roll",
+      "when": "",
+      "ms": 2140,
+      "flags": [
+        "changed"
+      ],
+      "was": "Swipe down to roll under!"
+    },
+    {
+      "path": [
+        "wall",
+        "roll",
+        "mouse"
+      ],
+      "text": "Drag down to roll. Or press the down arrow.",
+      "voice": "sparkle",
+      "key": "wall.roll.mouse",
+      "part": "wall › roll",
+      "when": "",
+      "ms": 3619,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Drag down to roll! Or press the down arrow!"
+    },
+    {
+      "path": [
+        "wall",
+        "count",
+        "0"
+      ],
+      "text": "Ee! Tower one!",
+      "voice": "houhou",
+      "key": "wall.count.0",
+      "part": "wall › count",
+      "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
+      "ms": 2112,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "count",
+        "1"
+      ],
+      "text": "Are! Tower two!",
+      "voice": "houhou",
+      "key": "wall.count.1",
+      "part": "wall › count",
+      "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
+      "ms": 2184,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "count",
+        "2"
+      ],
+      "text": "San! Tower three!",
+      "voice": "houhou",
+      "key": "wall.count.2",
+      "part": "wall › count",
+      "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
+      "ms": 2064,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "count",
+        "3"
+      ],
+      "text": "Suh! Tower four!",
+      "voice": "houhou",
+      "key": "wall.count.3",
+      "part": "wall › count",
+      "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
+      "ms": 2352,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "count",
+        "4"
+      ],
+      "text": "Woo! Tower five!",
+      "voice": "houhou",
+      "key": "wall.count.4",
+      "part": "wall › count",
+      "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
+      "ms": 2232,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "count",
+        "5"
+      ],
+      "text": "Lyo! Tower six!",
+      "voice": "houhou",
+      "key": "wall.count.5",
+      "part": "wall › count",
+      "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
+      "ms": 2304,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "count",
+        "6"
+      ],
+      "text": "Chee! Tower seven!",
+      "voice": "houhou",
+      "key": "wall.count.6",
+      "part": "wall › count",
+      "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
+      "ms": 2424,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "count",
+        "7"
+      ],
+      "text": "Bah! Tower eight!",
+      "voice": "houhou",
+      "key": "wall.count.7",
+      "part": "wall › count",
+      "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
+      "ms": 2592,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "count",
+        "8"
+      ],
+      "text": "Jyo! The top tower!",
+      "voice": "houhou",
+      "key": "wall.count.8",
+      "part": "wall › count",
+      "when": "Hou Hou counts each tower as it lights, in Chinese, then in English.",
+      "ms": 2712,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "bonk",
+        "0"
+      ],
+      "text": "Boing! Hee hee!",
+      "voice": "houhou",
+      "key": "wall.bonk.0",
+      "part": "wall › bonk",
+      "when": "Running into something: silly, never sorry.",
+      "ms": 2352,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "bonk",
+        "1"
+      ],
+      "text": "Whoa! Wobbly!",
+      "voice": "houhou",
+      "key": "wall.bonk.1",
+      "part": "wall › bonk",
+      "when": "",
+      "ms": 2040,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "bonk",
+        "2"
+      ],
+      "text": "Bonk! I'm okay!",
+      "voice": "houhou",
+      "key": "wall.bonk.2",
+      "part": "wall › bonk",
+      "when": "",
+      "ms": 1896,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "puff",
+        "0"
+      ],
+      "text": "Puff puff! Hee hee!",
+      "voice": "fengfeng",
+      "key": "wall.puff.0",
+      "part": "wall › puff",
+      "when": "Feng Feng catches up behind him after a bump and puffs at the flame.",
+      "ms": 1584,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "puff",
+        "1"
+      ],
+      "text": "Can I blow it out? Whoooo!",
+      "voice": "fengfeng",
+      "key": "wall.puff.1",
+      "part": "wall › puff",
+      "when": "",
+      "ms": 3240,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "flame"
+      ],
+      "text": "Hold on, little flame!",
+      "voice": "houhou",
+      "key": "wall.flame",
+      "part": "wall",
+      "when": "",
+      "ms": 2208,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "kite"
+      ],
+      "text": "A dragon kite! Hold on tight!",
+      "voice": "houhou",
+      "key": "wall.kite",
+      "part": "wall",
+      "when": "The dragon kite tangled on tower four.",
+      "ms": 3168,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "kiteFact"
+      ],
+      "text": "Kites were invented in China, long, long ago.",
+      "voice": "sparkle",
+      "key": "wall.kiteFact",
+      "part": "wall",
+      "when": "",
+      "ms": 3928,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Kites were invented in China, long, long ago!"
+    },
+    {
+      "path": [
+        "wall",
+        "stairs"
+      ],
+      "text": "So many stairs! Up, up, up!",
+      "voice": "houhou",
+      "key": "wall.stairs",
+      "part": "wall",
+      "when": "",
+      "ms": 3912,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "glow"
+      ],
+      "text": "Look! The whole wall is glowing!",
+      "voice": "houhou",
+      "key": "wall.glow",
+      "part": "wall",
+      "when": "The summit film: the whole wall lights up, tower to tower.",
+      "ms": 3168,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "sorry"
+      ],
+      "text": "I just wanted to play. Sorry!",
+      "voice": "fengfeng",
+      "key": "wall.sorry",
+      "part": "wall",
+      "when": "",
+      "ms": 3408,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "friends"
+      ],
+      "text": "Play with us! Help us make them fly?",
+      "voice": "houhou",
+      "key": "wall.friends",
+      "part": "wall",
+      "when": "",
+      "ms": 3456,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "sky",
+        "touch"
+      ],
+      "text": "Tap the sky to send the lanterns up.",
+      "voice": "sparkle",
+      "key": "wall.sky.touch",
+      "part": "wall › sky",
+      "when": "The sky lanterns: she taps the sky and Feng Feng blows a bunch of her lanterns up.",
+      "ms": 2746,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the sky to send the lanterns up!"
+    },
+    {
+      "path": [
+        "wall",
+        "sky",
+        "mouse"
+      ],
+      "text": "Click the sky to send the lanterns up.",
+      "voice": "sparkle",
+      "key": "wall.sky.mouse",
+      "part": "wall › sky",
+      "when": "",
+      "ms": 3176,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Click the sky to send the lanterns up!"
+    },
+    {
+      "path": [
+        "wall",
+        "blow",
+        "0"
+      ],
+      "text": "Whoooo!",
+      "voice": "fengfeng",
+      "key": "wall.blow.0",
+      "part": "wall › blow",
+      "when": "",
+      "ms": 1368,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "blow",
+        "1"
+      ],
+      "text": "Up you go!",
+      "voice": "fengfeng",
+      "key": "wall.blow.1",
+      "part": "wall › blow",
+      "when": "",
+      "ms": 960,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "blow",
+        "2"
+      ],
+      "text": "Wheee!",
+      "voice": "fengfeng",
+      "key": "wall.blow.2",
+      "part": "wall › blow",
+      "when": "",
+      "ms": 792,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "fireworks"
+      ],
+      "text": "Fireworks were invented in China too.",
+      "voice": "sparkle",
+      "key": "wall.fireworks",
+      "part": "wall",
+      "when": "",
+      "ms": 2779,
+      "flags": [
+        "changed"
+      ],
+      "was": "Fireworks were invented in China too!"
+    },
+    {
+      "path": [
+        "wall",
+        "moon"
+      ],
+      "text": "Look at the big round moon!",
+      "voice": "houhou",
+      "key": "wall.moon",
+      "part": "wall",
+      "when": "",
+      "ms": 2640,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "saw"
+      ],
+      "text": "Hou Hou! We saw it from far away!",
+      "voice": "baobao",
+      "key": "wall.saw",
+      "part": "wall",
+      "when": "The party at the summit.",
+      "ms": 2400,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "mooncakes"
+      ],
+      "text": "Mooncakes for everyone! How chir!",
+      "voice": "doudou",
+      "key": "wall.mooncakes",
+      "part": "wall",
+      "when": "",
+      "ms": 2808,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "phew"
+      ],
+      "text": "Phew! I'm slower than a horse!",
+      "voice": "yeye",
+      "key": "wall.phew",
+      "part": "wall",
+      "when": "",
+      "ms": 2520,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "message"
+      ],
+      "text": "The message flew along the wall. Happy Moon Festival!",
+      "voice": "yeye",
+      "key": "wall.message",
+      "part": "wall",
+      "when": "",
+      "ms": 3456,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "thanks"
+      ],
+      "text": "Shyeh shyeh for running with me!",
+      "voice": "houhou",
+      "key": "wall.thanks",
+      "part": "wall",
+      "when": "",
+      "ms": 2376,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "year"
+      ],
+      "text": "Walking it all takes over a year!",
+      "voice": "yeye",
+      "key": "wall.year",
+      "part": "wall",
+      "when": "Tap-to-hear extras and pokes. (`year` is a fact on China's map.)",
+      "ms": 2664,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "rice"
+      ],
+      "text": "Builders mixed sticky rice into the mortar!",
+      "voice": "yeye",
+      "key": "wall.rice",
+      "part": "wall",
+      "when": "",
+      "ms": 2400,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "beard"
+      ],
+      "text": "Hee hee! My beard tickles!",
+      "voice": "yeye",
+      "key": "wall.beard",
+      "part": "wall",
+      "when": "",
+      "ms": 2424,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "poke",
+        "0"
+      ],
+      "text": "Hee hee!",
+      "voice": "houhou",
+      "key": "wall.poke.0",
+      "part": "wall › poke",
+      "when": "",
+      "ms": 764,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "poke",
+        "1"
+      ],
+      "text": "Tickles!",
+      "voice": "houhou",
+      "key": "wall.poke.1",
+      "part": "wall › poke",
+      "when": "🧱 The 2D Great Wall (activities/wall/classic): everyone plays it until the 3D runner's flag ships, then it goes.",
+      "ms": 798,
+      "flags": []
+    },
+    {
+      "path": [
+        "wall",
+        "giggle"
+      ],
+      "text": "Hee hee! Whoosh!",
+      "voice": "fengfeng",
+      "key": "wall.giggle",
+      "part": "wall",
+      "when": "",
+      "ms": 2064,
+      "flags": []
+    }
+  ]
+}

@@ -1,0 +1,531 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "parade",
+  "title": "China › Parade",
+  "intro": "🐉 The Dragon Parade finale (activities/parade). Owner: the parade build.",
+  "page": "china-parade.html",
+  "audio": null,
+  "lines": 24,
+  "seconds": 69,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "parade.arrive",
+      "text": "I'm Long Long! Let's dance!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "parade.drive",
+      "text": "Drag Long Long around the lanterns.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Drag Long Long around the lanterns!"
+    },
+    {
+      "key": "parade.hint",
+      "text": "Follow the glowing lanterns.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Follow the glowing lanterns!"
+    },
+    {
+      "key": "parade.drum.touch",
+      "text": "Tap the drum. Make the dragon dance.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Tap the drum! Make the dragon dance!"
+    },
+    {
+      "key": "parade.drum.mouse",
+      "text": "Click the drum. Make the dragon dance.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the drum! Make the dragon dance!"
+    },
+    {
+      "key": "parade.drumDone",
+      "text": "Great drumming.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Great drumming!"
+    },
+    {
+      "key": "parade.sky.touch",
+      "text": "Tap the sky to make fireworks.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Tap the sky to make fireworks!"
+    },
+    {
+      "key": "parade.sky.mouse",
+      "text": "Click the sky to make fireworks.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Click the sky to make fireworks!"
+    },
+    {
+      "key": "parade.skyFact",
+      "text": "Fireworks were invented in China.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Fireworks were invented in China!"
+    },
+    {
+      "key": "parade.flag.touch",
+      "text": "Tap the flag to raise it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the flag to raise it!"
+    },
+    {
+      "key": "parade.flag.mouse",
+      "text": "Click the flag to raise it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the flag to raise it!"
+    },
+    {
+      "key": "parade.flagFact",
+      "text": "China's flag is red, with one big gold star and four little stars.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "China's flag is red, with one big gold star and four little stars!"
+    },
+    {
+      "key": "parade.envelope.touch",
+      "text": "Bao Bao has a red envelope. Tap to open it.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Bao Bao has a red envelope! Tap to open it!"
+    },
+    {
+      "key": "parade.envelope.mouse",
+      "text": "Bao Bao has a red envelope. Click to open it.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Bao Bao has a red envelope! Click to open it!"
+    },
+    {
+      "key": "parade.hongbao",
+      "text": "A red envelope is called a hong bao.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A red envelope is called a hong bao!"
+    },
+    {
+      "key": "parade.greet",
+      "text": "Sheen nyen kwy luh! Happy New Year!",
+      "flags": [
+        "long"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "parade",
+        "arrive"
+      ],
+      "text": "I'm Long Long! Let's dance!",
+      "voice": "longlong",
+      "key": "parade.arrive",
+      "part": "parade",
+      "when": "",
+      "ms": 3048,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "parade",
+        "drive"
+      ],
+      "text": "Drag Long Long around the lanterns.",
+      "voice": "sparkle",
+      "key": "parade.drive",
+      "part": "parade",
+      "when": "",
+      "ms": 3298,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Drag Long Long around the lanterns!"
+    },
+    {
+      "path": [
+        "parade",
+        "hint"
+      ],
+      "text": "Follow the glowing lanterns.",
+      "voice": "sparkle",
+      "key": "parade.hint",
+      "part": "parade",
+      "when": "",
+      "ms": 2283,
+      "flags": [
+        "changed"
+      ],
+      "was": "Follow the glowing lanterns!"
+    },
+    {
+      "path": [
+        "parade",
+        "thanks",
+        "bamboo"
+      ],
+      "text": "Shyeh shyeh for the bamboo!",
+      "voice": "baobao",
+      "key": "parade.thanks.bamboo",
+      "part": "parade › thanks",
+      "when": "",
+      "ms": 2177,
+      "flags": []
+    },
+    {
+      "path": [
+        "parade",
+        "thanks",
+        "wall"
+      ],
+      "text": "Shyeh shyeh for lighting the wall!",
+      "voice": "houhou",
+      "key": "parade.thanks.wall",
+      "part": "parade › thanks",
+      "when": "",
+      "ms": 2952,
+      "flags": []
+    },
+    {
+      "path": [
+        "parade",
+        "thanks",
+        "hotpot"
+      ],
+      "text": "Shyeh shyeh for the hotpot!",
+      "voice": "hong",
+      "key": "parade.thanks.hotpot",
+      "part": "parade › thanks",
+      "when": "",
+      "ms": 1946,
+      "flags": []
+    },
+    {
+      "path": [
+        "parade",
+        "thanks",
+        "ice"
+      ],
+      "text": "Shyeh shyeh for my ice castle!",
+      "voice": "tiger",
+      "key": "parade.thanks.ice",
+      "part": "parade › thanks",
+      "when": "",
+      "ms": 2688,
+      "flags": []
+    },
+    {
+      "path": [
+        "parade",
+        "thanks",
+        "tea"
+      ],
+      "text": "Shyeh shyeh for the birthday tea!",
+      "voice": "popo",
+      "key": "parade.thanks.tea",
+      "part": "parade › thanks",
+      "when": "",
+      "ms": 2664,
+      "flags": []
+    },
+    {
+      "path": [
+        "parade",
+        "thanks",
+        "dumplings"
+      ],
+      "text": "Shyeh shyeh for the dumplings!",
+      "voice": "cheffu",
+      "key": "parade.thanks.dumplings",
+      "part": "parade › thanks",
+      "when": "",
+      "ms": 2522,
+      "flags": []
+    },
+    {
+      "path": [
+        "parade",
+        "lap"
+      ],
+      "text": "Wheee! What a dance!",
+      "voice": "longlong",
+      "key": "parade.lap",
+      "part": "parade",
+      "when": "",
+      "ms": 2424,
+      "flags": []
+    },
+    {
+      "path": [
+        "parade",
+        "drum",
+        "touch"
+      ],
+      "text": "Tap the drum. Make the dragon dance.",
+      "voice": "sparkle",
+      "key": "parade.drum.touch",
+      "part": "parade › drum",
+      "when": "",
+      "ms": 3331,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Tap the drum! Make the dragon dance!"
+    },
+    {
+      "path": [
+        "parade",
+        "drum",
+        "mouse"
+      ],
+      "text": "Click the drum. Make the dragon dance.",
+      "voice": "sparkle",
+      "key": "parade.drum.mouse",
+      "part": "parade › drum",
+      "when": "",
+      "ms": 2810,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the drum! Make the dragon dance!"
+    },
+    {
+      "path": [
+        "parade",
+        "drumMid"
+      ],
+      "text": "Boom boom! I love it!",
+      "voice": "longlong",
+      "key": "parade.drumMid",
+      "part": "parade",
+      "when": "",
+      "ms": 2933,
+      "flags": []
+    },
+    {
+      "path": [
+        "parade",
+        "drumDone"
+      ],
+      "text": "Great drumming.",
+      "voice": "sparkle",
+      "key": "parade.drumDone",
+      "part": "parade",
+      "when": "",
+      "ms": 1509,
+      "flags": [
+        "changed"
+      ],
+      "was": "Great drumming!"
+    },
+    {
+      "path": [
+        "parade",
+        "sky",
+        "touch"
+      ],
+      "text": "Tap the sky to make fireworks.",
+      "voice": "sparkle",
+      "key": "parade.sky.touch",
+      "part": "parade › sky",
+      "when": "",
+      "ms": 3158,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Tap the sky to make fireworks!"
+    },
+    {
+      "path": [
+        "parade",
+        "sky",
+        "mouse"
+      ],
+      "text": "Click the sky to make fireworks.",
+      "voice": "sparkle",
+      "key": "parade.sky.mouse",
+      "part": "parade › sky",
+      "when": "",
+      "ms": 3293,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Click the sky to make fireworks!"
+    },
+    {
+      "path": [
+        "parade",
+        "skyFact"
+      ],
+      "text": "Fireworks were invented in China.",
+      "voice": "sparkle",
+      "key": "parade.skyFact",
+      "part": "parade",
+      "when": "",
+      "ms": 2678,
+      "flags": [
+        "changed"
+      ],
+      "was": "Fireworks were invented in China!"
+    },
+    {
+      "path": [
+        "parade",
+        "flag",
+        "touch"
+      ],
+      "text": "Tap the flag to raise it.",
+      "voice": "sparkle",
+      "key": "parade.flag.touch",
+      "part": "parade › flag",
+      "when": "",
+      "ms": 2171,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the flag to raise it!"
+    },
+    {
+      "path": [
+        "parade",
+        "flag",
+        "mouse"
+      ],
+      "text": "Click the flag to raise it.",
+      "voice": "sparkle",
+      "key": "parade.flag.mouse",
+      "part": "parade › flag",
+      "when": "",
+      "ms": 2146,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the flag to raise it!"
+    },
+    {
+      "path": [
+        "parade",
+        "flagFact"
+      ],
+      "text": "China's flag is red, with one big gold star and four little stars.",
+      "voice": "sparkle",
+      "key": "parade.flagFact",
+      "part": "parade",
+      "when": "",
+      "ms": 5446,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "China's flag is red, with one big gold star and four little stars!"
+    },
+    {
+      "path": [
+        "parade",
+        "envelope",
+        "touch"
+      ],
+      "text": "Bao Bao has a red envelope. Tap to open it.",
+      "voice": "sparkle",
+      "key": "parade.envelope.touch",
+      "part": "parade › envelope",
+      "when": "",
+      "ms": 3514,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Bao Bao has a red envelope! Tap to open it!"
+    },
+    {
+      "path": [
+        "parade",
+        "envelope",
+        "mouse"
+      ],
+      "text": "Bao Bao has a red envelope. Click to open it.",
+      "voice": "sparkle",
+      "key": "parade.envelope.mouse",
+      "part": "parade › envelope",
+      "when": "",
+      "ms": 3894,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Bao Bao has a red envelope! Click to open it!"
+    },
+    {
+      "path": [
+        "parade",
+        "hongbao"
+      ],
+      "text": "A red envelope is called a hong bao.",
+      "voice": "sparkle",
+      "key": "parade.hongbao",
+      "part": "parade",
+      "when": "",
+      "ms": 3162,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A red envelope is called a hong bao!"
+    },
+    {
+      "path": [
+        "parade",
+        "greet"
+      ],
+      "text": "Sheen nyen kwy luh! Happy New Year!",
+      "voice": "baobao",
+      "key": "parade.greet",
+      "part": "parade",
+      "when": "",
+      "ms": 3240,
+      "flags": [
+        "long"
+      ]
+    }
+  ]
+}

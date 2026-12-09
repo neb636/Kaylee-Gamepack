@@ -1,0 +1,69 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "passport",
+  "title": "Thailand › Passport",
+  "intro": "",
+  "page": "thailand-passport.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 7,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "passport.touch",
+      "text": "This is Thailand. Tap a picture to explore.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "This is Thailand! Tap a picture to explore."
+    },
+    {
+      "key": "passport.mouse",
+      "text": "This is Thailand. Click a picture to explore.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "This is Thailand! Click a picture to explore."
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "passport",
+        "touch"
+      ],
+      "text": "This is Thailand. Tap a picture to explore.",
+      "voice": "sparkle",
+      "key": "passport.touch",
+      "part": "passport",
+      "when": "",
+      "ms": 3249,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "This is Thailand! Tap a picture to explore."
+    },
+    {
+      "path": [
+        "passport",
+        "mouse"
+      ],
+      "text": "This is Thailand. Click a picture to explore.",
+      "voice": "sparkle",
+      "key": "passport.mouse",
+      "part": "passport",
+      "when": "The family (their voices in cast.json; their animals in characters/looks.ts). Sparkle on the Thailand map (activities/hub/map/): the welcome (once a visit; after that the pins only glow), and something true the first time she taps each thing on the map.",
+      "ms": 4031,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "This is Thailand! Click a picture to explore."
+    }
+  ]
+}

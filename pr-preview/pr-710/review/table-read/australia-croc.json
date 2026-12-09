@@ -1,0 +1,312 @@
+{
+  "kind": "table-read",
+  "place": "australia",
+  "group": "croc",
+  "title": "Australia › Croc",
+  "intro": "",
+  "page": "australia-croc.html",
+  "audio": null,
+  "lines": 14,
+  "seconds": 33,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "croc.story.0",
+      "text": "G'day! I'm Chompy! My eggs are hatching!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "croc.hatch.touch",
+      "text": "Tap the eggs to help the babies hatch.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the eggs to help the babies hatch!"
+    },
+    {
+      "key": "croc.hatch.mouse",
+      "text": "Click the eggs to help the babies hatch.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the eggs to help the babies hatch!"
+    },
+    {
+      "key": "croc.chirp",
+      "text": "Baby crocs chirp to call their mama.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Baby crocs chirp to call their mama!"
+    },
+    {
+      "key": "croc.carry",
+      "text": "Mama crocs carry their babies in their mouth.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Mama crocs carry their babies in their mouth!"
+    },
+    {
+      "key": "croc.ride",
+      "text": "Put each baby in Chompy's mouth.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Put each baby in Chompy's mouth!"
+    },
+    {
+      "key": "croc.snap.touch",
+      "text": "Tap Chompy to make her go snap snap.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Tap Chompy to make her go snap snap!"
+    },
+    {
+      "key": "croc.snap.mouse",
+      "text": "Click Chompy to make her go snap snap.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Click Chompy to make her go snap snap!"
+    },
+    {
+      "key": "croc.teeth",
+      "text": "Crocodiles grow new teeth all their lives.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Crocodiles grow new teeth all their lives!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "croc",
+        "story",
+        "0"
+      ],
+      "text": "G'day! I'm Chompy! My eggs are hatching!",
+      "voice": "chompy",
+      "key": "croc.story.0",
+      "part": "croc › story",
+      "when": "",
+      "ms": 3176,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "croc",
+        "hatch",
+        "touch"
+      ],
+      "text": "Tap the eggs to help the babies hatch.",
+      "voice": "sparkle",
+      "key": "croc.hatch.touch",
+      "part": "croc › hatch",
+      "when": "",
+      "ms": 2508,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the eggs to help the babies hatch!"
+    },
+    {
+      "path": [
+        "croc",
+        "hatch",
+        "mouse"
+      ],
+      "text": "Click the eggs to help the babies hatch.",
+      "voice": "sparkle",
+      "key": "croc.hatch.mouse",
+      "part": "croc › hatch",
+      "when": "",
+      "ms": 2919,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the eggs to help the babies hatch!"
+    },
+    {
+      "path": [
+        "croc",
+        "chirp"
+      ],
+      "text": "Baby crocs chirp to call their mama.",
+      "voice": "sparkle",
+      "key": "croc.chirp",
+      "part": "croc",
+      "when": "",
+      "ms": 2691,
+      "flags": [
+        "changed"
+      ],
+      "was": "Baby crocs chirp to call their mama!"
+    },
+    {
+      "path": [
+        "croc",
+        "eee"
+      ],
+      "text": "Eee! Eee!",
+      "voice": "hatchling",
+      "key": "croc.eee",
+      "part": "croc",
+      "when": "",
+      "ms": 1610,
+      "flags": []
+    },
+    {
+      "path": [
+        "croc",
+        "carry"
+      ],
+      "text": "Mama crocs carry their babies in their mouth.",
+      "voice": "sparkle",
+      "key": "croc.carry",
+      "part": "croc",
+      "when": "",
+      "ms": 3789,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Mama crocs carry their babies in their mouth!"
+    },
+    {
+      "path": [
+        "croc",
+        "ride"
+      ],
+      "text": "Put each baby in Chompy's mouth.",
+      "voice": "sparkle",
+      "key": "croc.ride",
+      "part": "croc",
+      "when": "",
+      "ms": 2658,
+      "flags": [
+        "changed"
+      ],
+      "was": "Put each baby in Chompy's mouth!"
+    },
+    {
+      "path": [
+        "croc",
+        "count",
+        "0"
+      ],
+      "text": "one",
+      "voice": "chompy",
+      "key": "croc.count.0",
+      "part": "croc › count",
+      "when": "",
+      "ms": 609,
+      "flags": []
+    },
+    {
+      "path": [
+        "croc",
+        "count",
+        "1"
+      ],
+      "text": "two",
+      "voice": "chompy",
+      "key": "croc.count.1",
+      "part": "croc › count",
+      "when": "",
+      "ms": 474,
+      "flags": []
+    },
+    {
+      "path": [
+        "croc",
+        "count",
+        "2"
+      ],
+      "text": "three",
+      "voice": "chompy",
+      "key": "croc.count.2",
+      "part": "croc › count",
+      "when": "",
+      "ms": 557,
+      "flags": []
+    },
+    {
+      "path": [
+        "croc",
+        "gentle"
+      ],
+      "text": "Gentle as a cuddle!",
+      "voice": "chompy",
+      "key": "croc.gentle",
+      "part": "croc",
+      "when": "",
+      "ms": 1671,
+      "flags": []
+    },
+    {
+      "path": [
+        "croc",
+        "snap",
+        "touch"
+      ],
+      "text": "Tap Chompy to make her go snap snap.",
+      "voice": "sparkle",
+      "key": "croc.snap.touch",
+      "part": "croc › snap",
+      "when": "",
+      "ms": 3075,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Tap Chompy to make her go snap snap!"
+    },
+    {
+      "path": [
+        "croc",
+        "snap",
+        "mouse"
+      ],
+      "text": "Click Chompy to make her go snap snap.",
+      "voice": "sparkle",
+      "key": "croc.snap.mouse",
+      "part": "croc › snap",
+      "when": "",
+      "ms": 3485,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Click Chompy to make her go snap snap!"
+    },
+    {
+      "path": [
+        "croc",
+        "teeth"
+      ],
+      "text": "Crocodiles grow new teeth all their lives.",
+      "voice": "sparkle",
+      "key": "croc.teeth",
+      "part": "croc",
+      "when": "",
+      "ms": 4046,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Crocodiles grow new teeth all their lives!"
+    }
+  ]
+}

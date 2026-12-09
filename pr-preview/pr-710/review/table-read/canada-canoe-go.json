@@ -1,0 +1,71 @@
+{
+  "kind": "table-read",
+  "place": "canada",
+  "group": "canoe.go",
+  "title": "Canada › Canoe › Go",
+  "intro": "Sparkle's balloon comes down behind her.",
+  "page": "canada-canoe-go.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 8,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "canoe.go.touch",
+      "text": "Hold the water, and Maple paddles there.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Hold the water, and Maple paddles there!"
+    },
+    {
+      "key": "canoe.go.mouse",
+      "text": "Click and hold the water, and Maple paddles there.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Click and hold the water, and Maple paddles there!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "canoe",
+        "go",
+        "touch"
+      ],
+      "text": "Hold the water, and Maple paddles there.",
+      "voice": "sparkle",
+      "key": "canoe.go.touch",
+      "part": "canoe › go",
+      "when": "Sparkle: how to paddle, and the hint when she hasn't paddled for a while (the hand shows it too).",
+      "ms": 3388,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Hold the water, and Maple paddles there!"
+    },
+    {
+      "path": [
+        "canoe",
+        "go",
+        "mouse"
+      ],
+      "text": "Click and hold the water, and Maple paddles there.",
+      "voice": "sparkle",
+      "key": "canoe.go.mouse",
+      "part": "canoe › go",
+      "when": "",
+      "ms": 4139,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Click and hold the water, and Maple paddles there!"
+    }
+  ]
+}

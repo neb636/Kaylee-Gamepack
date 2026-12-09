@@ -1,0 +1,67 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "bamboo.grow3",
+  "title": "China › Bamboo › Grow3",
+  "intro": "Round 1: grow one shoot three tall.",
+  "page": "china-bamboo-grow3.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 6,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "bamboo.grow3.touch",
+      "text": "Swipe up. Grow it three tall.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Swipe up! Grow it three tall!"
+    },
+    {
+      "key": "bamboo.grow3.mouse",
+      "text": "Drag up. Grow it three tall.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Drag up! Grow it three tall!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "bamboo",
+        "grow3",
+        "touch"
+      ],
+      "text": "Swipe up. Grow it three tall.",
+      "voice": "sparkle",
+      "key": "bamboo.grow3.touch",
+      "part": "bamboo › grow3",
+      "when": "Round 1: grow one shoot three tall.",
+      "ms": 2829,
+      "flags": [
+        "changed"
+      ],
+      "was": "Swipe up! Grow it three tall!"
+    },
+    {
+      "path": [
+        "bamboo",
+        "grow3",
+        "mouse"
+      ],
+      "text": "Drag up. Grow it three tall.",
+      "voice": "sparkle",
+      "key": "bamboo.grow3.mouse",
+      "part": "bamboo › grow3",
+      "when": "",
+      "ms": 2800,
+      "flags": [
+        "changed"
+      ],
+      "was": "Drag up! Grow it three tall!"
+    }
+  ]
+}

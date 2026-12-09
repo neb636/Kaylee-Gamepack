@@ -1,0 +1,1271 @@
+{
+  "kind": "table-read",
+  "place": "italy",
+  "group": "etna",
+  "title": "Italy › Etna",
+  "intro": "🌋 Snow on a Volcano (activities/etna). Nino tells the story; Sparkle only speaks when something new happens (or she's stuck).",
+  "page": "italy-etna.html",
+  "audio": null,
+  "lines": 62,
+  "seconds": 131,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "etna.pull",
+      "text": "Pull Nino up the mountain to get snow.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Pull Nino up the mountain to get snow!"
+    },
+    {
+      "key": "etna.pullDown",
+      "text": "Pull Nino down to the beach.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Pull Nino down to the beach!"
+    },
+    {
+      "key": "etna.pick.touch",
+      "text": "Tap a lemon to pick it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap a lemon to pick it!"
+    },
+    {
+      "key": "etna.pick.mouse",
+      "text": "Click a lemon to pick it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click a lemon to pick it!"
+    },
+    {
+      "key": "etna.lemon",
+      "text": "Lemon.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Lemon!"
+    },
+    {
+      "key": "etna.orange",
+      "text": "Orange.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Orange!"
+    },
+    {
+      "key": "etna.citrus",
+      "text": "Sicily grows lemons and oranges.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Sicily grows lemons and oranges!"
+    },
+    {
+      "key": "etna.colder",
+      "text": "The higher we go, the colder it gets.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The higher we go, the colder it gets!"
+    },
+    {
+      "key": "etna.scarf.touch",
+      "text": "Tap the scarf for Nino.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the scarf for Nino!"
+    },
+    {
+      "key": "etna.scarf.mouse",
+      "text": "Click the scarf for Nino.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the scarf for Nino!"
+    },
+    {
+      "key": "etna.snow",
+      "text": "Snow. Bump Nino into the snow.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Snow! Bump Nino into the snow!"
+    },
+    {
+      "key": "etna.again",
+      "text": "Bump it again.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Bump it again!"
+    },
+    {
+      "key": "etna.count.0",
+      "text": "One.",
+      "flags": [
+        "changed"
+      ],
+      "was": "One!"
+    },
+    {
+      "key": "etna.count.1",
+      "text": "Two.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Two!"
+    },
+    {
+      "key": "etna.count.2",
+      "text": "Three.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Three!"
+    },
+    {
+      "key": "etna.count.3",
+      "text": "Four.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Four!"
+    },
+    {
+      "key": "etna.count.4",
+      "text": "Five.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Five!"
+    },
+    {
+      "key": "etna.full",
+      "text": "The cart is full of snow.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The cart is full of snow!"
+    },
+    {
+      "key": "etna.down",
+      "text": "Now zoom down to the beach.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Now zoom down to the beach!"
+    },
+    {
+      "key": "etna.volcano",
+      "text": "Etna is a volcano. It puffs smoke.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Etna is a volcano! It puffs smoke!"
+    },
+    {
+      "key": "etna.tallest",
+      "text": "Etna is the tallest volcano in Europe.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Etna is the tallest volcano in Europe!"
+    },
+    {
+      "key": "etna.lower",
+      "text": "Lower down, it gets warmer.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Lower down, it gets warmer!"
+    },
+    {
+      "key": "etna.granita",
+      "text": "Let's make granita.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Let's make granita!"
+    },
+    {
+      "key": "etna.tapSnow.touch",
+      "text": "Tap the snow to fill the cup.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the snow to fill the cup!"
+    },
+    {
+      "key": "etna.tapSnow.mouse",
+      "text": "Click the snow to fill the cup.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the snow to fill the cup!"
+    },
+    {
+      "key": "etna.tapCup.touch",
+      "text": "Tap a cup.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap a cup!"
+    },
+    {
+      "key": "etna.tapCup.mouse",
+      "text": "Click a cup.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click a cup!"
+    },
+    {
+      "key": "etna.squeeze.touch",
+      "text": "Squeeze a lemon or an orange.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Squeeze a lemon or an orange!"
+    },
+    {
+      "key": "etna.squeeze.mouse",
+      "text": "Click and hold a lemon or an orange.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click and hold a lemon or an orange!"
+    },
+    {
+      "key": "etna.hold.touch",
+      "text": "Press and hold the fruit.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Press and hold the fruit!"
+    },
+    {
+      "key": "etna.hold.mouse",
+      "text": "Click and hold the fruit.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click and hold the fruit!"
+    },
+    {
+      "key": "etna.eat.lupa",
+      "text": "Brrr! Brain freeze! Hee hee!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "etna.hotFriend.lupa",
+      "text": "So hot! Snow, please!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "etna.history",
+      "text": "Long ago, donkeys carried snow down to make granita.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Long ago, donkeys carried snow down to make granita!"
+    },
+    {
+      "key": "etna.tapPiano.touch",
+      "text": "Tap the piano.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the piano!"
+    },
+    {
+      "key": "etna.tapPiano.mouse",
+      "text": "Click the piano.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the piano!"
+    },
+    {
+      "key": "etna.pianoFact",
+      "text": "The piano was invented in Italy.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The piano was invented in Italy!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "etna",
+        "arrive",
+        "0"
+      ],
+      "text": "Ciao! It's sooo hot!",
+      "voice": "nino",
+      "key": "etna.arrive.0",
+      "part": "etna › arrive",
+      "when": "",
+      "ms": 2685,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "arrive",
+        "1"
+      ],
+      "text": "Let's get snow from Etna!",
+      "voice": "nino",
+      "key": "etna.arrive.1",
+      "part": "etna › arrive",
+      "when": "",
+      "ms": 2699,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "pull"
+      ],
+      "text": "Pull Nino up the mountain to get snow.",
+      "voice": "sparkle",
+      "key": "etna.pull",
+      "part": "etna",
+      "when": "",
+      "ms": 2830,
+      "flags": [
+        "changed"
+      ],
+      "was": "Pull Nino up the mountain to get snow!"
+    },
+    {
+      "path": [
+        "etna",
+        "pullDown"
+      ],
+      "text": "Pull Nino down to the beach.",
+      "voice": "sparkle",
+      "key": "etna.pullDown",
+      "part": "etna",
+      "when": "",
+      "ms": 2234,
+      "flags": [
+        "changed"
+      ],
+      "was": "Pull Nino down to the beach!"
+    },
+    {
+      "path": [
+        "etna",
+        "hot"
+      ],
+      "text": "Phew! It's so hot!",
+      "voice": "nino",
+      "key": "etna.hot",
+      "part": "etna",
+      "when": "Things on the way up (all of them are pokeables: none of them is an answer).",
+      "ms": 1479,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "pick",
+        "touch"
+      ],
+      "text": "Tap a lemon to pick it.",
+      "voice": "sparkle",
+      "key": "etna.pick.touch",
+      "part": "etna › pick",
+      "when": "",
+      "ms": 1780,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap a lemon to pick it!"
+    },
+    {
+      "path": [
+        "etna",
+        "pick",
+        "mouse"
+      ],
+      "text": "Click a lemon to pick it.",
+      "voice": "sparkle",
+      "key": "etna.pick.mouse",
+      "part": "etna › pick",
+      "when": "",
+      "ms": 1850,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click a lemon to pick it!"
+    },
+    {
+      "path": [
+        "etna",
+        "lemon"
+      ],
+      "text": "Lemon.",
+      "voice": "sparkle",
+      "key": "etna.lemon",
+      "part": "etna",
+      "when": "",
+      "ms": 801,
+      "flags": [
+        "changed"
+      ],
+      "was": "Lemon!"
+    },
+    {
+      "path": [
+        "etna",
+        "orange"
+      ],
+      "text": "Orange.",
+      "voice": "sparkle",
+      "key": "etna.orange",
+      "part": "etna",
+      "when": "",
+      "ms": 760,
+      "flags": [
+        "changed"
+      ],
+      "was": "Orange!"
+    },
+    {
+      "path": [
+        "etna",
+        "citrus"
+      ],
+      "text": "Sicily grows lemons and oranges.",
+      "voice": "sparkle",
+      "key": "etna.citrus",
+      "part": "etna",
+      "when": "",
+      "ms": 2738,
+      "flags": [
+        "changed"
+      ],
+      "was": "Sicily grows lemons and oranges!"
+    },
+    {
+      "path": [
+        "etna",
+        "prickly"
+      ],
+      "text": "Ouch! Prickly!",
+      "voice": "nino",
+      "key": "etna.prickly",
+      "part": "etna",
+      "when": "",
+      "ms": 1475,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "cooler"
+      ],
+      "text": "Ahh! Cooler up here!",
+      "voice": "nino",
+      "key": "etna.cooler",
+      "part": "etna",
+      "when": "",
+      "ms": 2819,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "bonk"
+      ],
+      "text": "Ow! A chestnut!",
+      "voice": "nino",
+      "key": "etna.bonk",
+      "part": "etna",
+      "when": "",
+      "ms": 2413,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "splash"
+      ],
+      "text": "Splish splash!",
+      "voice": "nino",
+      "key": "etna.splash",
+      "part": "etna",
+      "when": "",
+      "ms": 1304,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "cold"
+      ],
+      "text": "Brrr! I'm cold!",
+      "voice": "nino",
+      "key": "etna.cold",
+      "part": "etna",
+      "when": "",
+      "ms": 1973,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "colder"
+      ],
+      "text": "The higher we go, the colder it gets.",
+      "voice": "sparkle",
+      "key": "etna.colder",
+      "part": "etna",
+      "when": "",
+      "ms": 3018,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The higher we go, the colder it gets!"
+    },
+    {
+      "path": [
+        "etna",
+        "scarf",
+        "touch"
+      ],
+      "text": "Tap the scarf for Nino.",
+      "voice": "sparkle",
+      "key": "etna.scarf.touch",
+      "part": "etna › scarf",
+      "when": "",
+      "ms": 2015,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the scarf for Nino!"
+    },
+    {
+      "path": [
+        "etna",
+        "scarf",
+        "mouse"
+      ],
+      "text": "Click the scarf for Nino.",
+      "voice": "sparkle",
+      "key": "etna.scarf.mouse",
+      "part": "etna › scarf",
+      "when": "",
+      "ms": 1822,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the scarf for Nino!"
+    },
+    {
+      "path": [
+        "etna",
+        "cozy"
+      ],
+      "text": "Ahh, cozy! Grazie!",
+      "voice": "nino",
+      "key": "etna.cozy",
+      "part": "etna",
+      "when": "",
+      "ms": 2654,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "snow"
+      ],
+      "text": "Snow. Bump Nino into the snow.",
+      "voice": "sparkle",
+      "key": "etna.snow",
+      "part": "etna",
+      "when": "",
+      "ms": 3296,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Snow! Bump Nino into the snow!"
+    },
+    {
+      "path": [
+        "etna",
+        "again"
+      ],
+      "text": "Bump it again.",
+      "voice": "sparkle",
+      "key": "etna.again",
+      "part": "etna",
+      "when": "",
+      "ms": 1899,
+      "flags": [
+        "changed"
+      ],
+      "was": "Bump it again!"
+    },
+    {
+      "path": [
+        "etna",
+        "count",
+        "0"
+      ],
+      "text": "One.",
+      "voice": "sparkle",
+      "key": "etna.count.0",
+      "part": "etna › count",
+      "when": "",
+      "ms": 507,
+      "flags": [
+        "changed"
+      ],
+      "was": "One!"
+    },
+    {
+      "path": [
+        "etna",
+        "count",
+        "1"
+      ],
+      "text": "Two.",
+      "voice": "sparkle",
+      "key": "etna.count.1",
+      "part": "etna › count",
+      "when": "",
+      "ms": 552,
+      "flags": [
+        "changed"
+      ],
+      "was": "Two!"
+    },
+    {
+      "path": [
+        "etna",
+        "count",
+        "2"
+      ],
+      "text": "Three.",
+      "voice": "sparkle",
+      "key": "etna.count.2",
+      "part": "etna › count",
+      "when": "",
+      "ms": 709,
+      "flags": [
+        "changed"
+      ],
+      "was": "Three!"
+    },
+    {
+      "path": [
+        "etna",
+        "count",
+        "3"
+      ],
+      "text": "Four.",
+      "voice": "sparkle",
+      "key": "etna.count.3",
+      "part": "etna › count",
+      "when": "",
+      "ms": 686,
+      "flags": [
+        "changed"
+      ],
+      "was": "Four!"
+    },
+    {
+      "path": [
+        "etna",
+        "count",
+        "4"
+      ],
+      "text": "Five.",
+      "voice": "sparkle",
+      "key": "etna.count.4",
+      "part": "etna › count",
+      "when": "",
+      "ms": 593,
+      "flags": [
+        "changed"
+      ],
+      "was": "Five!"
+    },
+    {
+      "path": [
+        "etna",
+        "full"
+      ],
+      "text": "The cart is full of snow.",
+      "voice": "sparkle",
+      "key": "etna.full",
+      "part": "etna",
+      "when": "",
+      "ms": 2124,
+      "flags": [
+        "changed"
+      ],
+      "was": "The cart is full of snow!"
+    },
+    {
+      "path": [
+        "etna",
+        "down"
+      ],
+      "text": "Now zoom down to the beach.",
+      "voice": "sparkle",
+      "key": "etna.down",
+      "part": "etna",
+      "when": "",
+      "ms": 2288,
+      "flags": [
+        "changed"
+      ],
+      "was": "Now zoom down to the beach!"
+    },
+    {
+      "path": [
+        "etna",
+        "achoo"
+      ],
+      "text": "Ah-choo!",
+      "voice": "nino",
+      "key": "etna.achoo",
+      "part": "etna",
+      "when": "",
+      "ms": 1627,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "volcano"
+      ],
+      "text": "Etna is a volcano. It puffs smoke.",
+      "voice": "sparkle",
+      "key": "etna.volcano",
+      "part": "etna",
+      "when": "",
+      "ms": 3165,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Etna is a volcano! It puffs smoke!"
+    },
+    {
+      "path": [
+        "etna",
+        "tallest"
+      ],
+      "text": "Etna is the tallest volcano in Europe.",
+      "voice": "sparkle",
+      "key": "etna.tallest",
+      "part": "etna",
+      "when": "",
+      "ms": 3051,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Etna is the tallest volcano in Europe!"
+    },
+    {
+      "path": [
+        "etna",
+        "wheee"
+      ],
+      "text": "Wheeeee!",
+      "voice": "nino",
+      "key": "etna.wheee",
+      "part": "etna",
+      "when": "",
+      "ms": 1454,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "warmer"
+      ],
+      "text": "Hot again! Bye bye, scarf!",
+      "voice": "nino",
+      "key": "etna.warmer",
+      "part": "etna",
+      "when": "",
+      "ms": 2741,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "lower"
+      ],
+      "text": "Lower down, it gets warmer.",
+      "voice": "sparkle",
+      "key": "etna.lower",
+      "part": "etna",
+      "when": "",
+      "ms": 2122,
+      "flags": [
+        "changed"
+      ],
+      "was": "Lower down, it gets warmer!"
+    },
+    {
+      "path": [
+        "etna",
+        "yay"
+      ],
+      "text": "Snow! Yay!",
+      "voice": "lupa",
+      "key": "etna.yay",
+      "part": "etna",
+      "when": "The granita stand on the beach.",
+      "ms": 1709,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "granita"
+      ],
+      "text": "Let's make granita.",
+      "voice": "sparkle",
+      "key": "etna.granita",
+      "part": "etna",
+      "when": "",
+      "ms": 1851,
+      "flags": [
+        "changed"
+      ],
+      "was": "Let's make granita!"
+    },
+    {
+      "path": [
+        "etna",
+        "tapSnow",
+        "touch"
+      ],
+      "text": "Tap the snow to fill the cup.",
+      "voice": "sparkle",
+      "key": "etna.tapSnow.touch",
+      "part": "etna › tapSnow",
+      "when": "",
+      "ms": 1990,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the snow to fill the cup!"
+    },
+    {
+      "path": [
+        "etna",
+        "tapSnow",
+        "mouse"
+      ],
+      "text": "Click the snow to fill the cup.",
+      "voice": "sparkle",
+      "key": "etna.tapSnow.mouse",
+      "part": "etna › tapSnow",
+      "when": "",
+      "ms": 2090,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the snow to fill the cup!"
+    },
+    {
+      "path": [
+        "etna",
+        "tapCup",
+        "touch"
+      ],
+      "text": "Tap a cup.",
+      "voice": "sparkle",
+      "key": "etna.tapCup.touch",
+      "part": "etna › tapCup",
+      "when": "",
+      "ms": 1686,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap a cup!"
+    },
+    {
+      "path": [
+        "etna",
+        "tapCup",
+        "mouse"
+      ],
+      "text": "Click a cup.",
+      "voice": "sparkle",
+      "key": "etna.tapCup.mouse",
+      "part": "etna › tapCup",
+      "when": "",
+      "ms": 1574,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click a cup!"
+    },
+    {
+      "path": [
+        "etna",
+        "order",
+        "lupa"
+      ],
+      "text": "One scoop, please!",
+      "voice": "lupa",
+      "key": "etna.order.lupa",
+      "part": "etna › order",
+      "when": "",
+      "ms": 1500,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "order",
+        "marina"
+      ],
+      "text": "Two scoops, please!",
+      "voice": "marina",
+      "key": "etna.order.marina",
+      "part": "etna › order",
+      "when": "",
+      "ms": 1532,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "order",
+        "pina"
+      ],
+      "text": "Three scoops, please!",
+      "voice": "pina",
+      "key": "etna.order.pina",
+      "part": "etna › order",
+      "when": "",
+      "ms": 1399,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "more",
+        "lupa"
+      ],
+      "text": "Ha ha! A snow mountain!",
+      "voice": "lupa",
+      "key": "etna.more.lupa",
+      "part": "etna › more",
+      "when": "",
+      "ms": 2248,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "more",
+        "marina"
+      ],
+      "text": "Wow! So big!",
+      "voice": "marina",
+      "key": "etna.more.marina",
+      "part": "etna › more",
+      "when": "",
+      "ms": 2104,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "more",
+        "pina"
+      ],
+      "text": "Oink! So much snow!",
+      "voice": "pina",
+      "key": "etna.more.pina",
+      "part": "etna › more",
+      "when": "",
+      "ms": 2164,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "squeeze",
+        "touch"
+      ],
+      "text": "Squeeze a lemon or an orange.",
+      "voice": "sparkle",
+      "key": "etna.squeeze.touch",
+      "part": "etna › squeeze",
+      "when": "",
+      "ms": 2876,
+      "flags": [
+        "changed"
+      ],
+      "was": "Squeeze a lemon or an orange!"
+    },
+    {
+      "path": [
+        "etna",
+        "squeeze",
+        "mouse"
+      ],
+      "text": "Click and hold a lemon or an orange.",
+      "voice": "sparkle",
+      "key": "etna.squeeze.mouse",
+      "part": "etna › squeeze",
+      "when": "",
+      "ms": 2996,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click and hold a lemon or an orange!"
+    },
+    {
+      "path": [
+        "etna",
+        "hold",
+        "touch"
+      ],
+      "text": "Press and hold the fruit.",
+      "voice": "sparkle",
+      "key": "etna.hold.touch",
+      "part": "etna › hold",
+      "when": "",
+      "ms": 1930,
+      "flags": [
+        "changed"
+      ],
+      "was": "Press and hold the fruit!"
+    },
+    {
+      "path": [
+        "etna",
+        "hold",
+        "mouse"
+      ],
+      "text": "Click and hold the fruit.",
+      "voice": "sparkle",
+      "key": "etna.hold.mouse",
+      "part": "etna › hold",
+      "when": "",
+      "ms": 2372,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click and hold the fruit!"
+    },
+    {
+      "path": [
+        "etna",
+        "eat",
+        "lupa"
+      ],
+      "text": "Brrr! Brain freeze! Hee hee!",
+      "voice": "lupa",
+      "key": "etna.eat.lupa",
+      "part": "etna › eat",
+      "when": "",
+      "ms": 3988,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "etna",
+        "eat",
+        "marina"
+      ],
+      "text": "Mmm! So cold!",
+      "voice": "marina",
+      "key": "etna.eat.marina",
+      "part": "etna › eat",
+      "when": "",
+      "ms": 3000,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "eat",
+        "pina"
+      ],
+      "text": "Mmm! Yummy and cold!",
+      "voice": "pina",
+      "key": "etna.eat.pina",
+      "part": "etna › eat",
+      "when": "",
+      "ms": 2498,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "hotFriend",
+        "lupa"
+      ],
+      "text": "So hot! Snow, please!",
+      "voice": "lupa",
+      "key": "etna.hotFriend.lupa",
+      "part": "etna › hotFriend",
+      "when": "",
+      "ms": 3449,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "etna",
+        "hotFriend",
+        "marina"
+      ],
+      "text": "Hot, hot, hot!",
+      "voice": "marina",
+      "key": "etna.hotFriend.marina",
+      "part": "etna › hotFriend",
+      "when": "",
+      "ms": 2150,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "hotFriend",
+        "pina"
+      ],
+      "text": "Oink! I'm so hot!",
+      "voice": "pina",
+      "key": "etna.hotFriend.pina",
+      "part": "etna › hotFriend",
+      "when": "",
+      "ms": 2047,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "history"
+      ],
+      "text": "Long ago, donkeys carried snow down to make granita.",
+      "voice": "sparkle",
+      "key": "etna.history",
+      "part": "etna",
+      "when": "",
+      "ms": 4226,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Long ago, donkeys carried snow down to make granita!"
+    },
+    {
+      "path": [
+        "etna",
+        "piano"
+      ],
+      "text": "And my piano, for Lupa's band!",
+      "voice": "nino",
+      "key": "etna.piano",
+      "part": "etna",
+      "when": "",
+      "ms": 2626,
+      "flags": []
+    },
+    {
+      "path": [
+        "etna",
+        "tapPiano",
+        "touch"
+      ],
+      "text": "Tap the piano.",
+      "voice": "sparkle",
+      "key": "etna.tapPiano.touch",
+      "part": "etna › tapPiano",
+      "when": "",
+      "ms": 1442,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the piano!"
+    },
+    {
+      "path": [
+        "etna",
+        "tapPiano",
+        "mouse"
+      ],
+      "text": "Click the piano.",
+      "voice": "sparkle",
+      "key": "etna.tapPiano.mouse",
+      "part": "etna › tapPiano",
+      "when": "",
+      "ms": 1156,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the piano!"
+    },
+    {
+      "path": [
+        "etna",
+        "pianoFact"
+      ],
+      "text": "The piano was invented in Italy.",
+      "voice": "sparkle",
+      "key": "etna.pianoFact",
+      "part": "etna",
+      "when": "",
+      "ms": 3422,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The piano was invented in Italy!"
+    },
+    {
+      "path": [
+        "etna",
+        "band"
+      ],
+      "text": "Yay! A piano for the band!",
+      "voice": "lupa",
+      "key": "etna.band",
+      "part": "etna",
+      "when": "",
+      "ms": 2709,
+      "flags": []
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "kind": "table-read",
+  "place": "australia",
+  "group": "videos",
+  "title": "Australia › Videos",
+  "intro": "",
+  "page": "australia-videos.html",
+  "audio": null,
+  "lines": 5,
+  "seconds": 16,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "videos.reef",
+      "text": "Let's swim on the Great Barrier Reef.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's swim on the Great Barrier Reef!"
+    },
+    {
+      "key": "videos.overview",
+      "text": "Let's explore all of Australia.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Let's explore all of Australia!"
+    },
+    {
+      "key": "videos.crocodile",
+      "text": "Let's see the crocodiles. Snap snap.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's see the crocodiles! Snap snap!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "videos",
+        "koala"
+      ],
+      "text": "Want to see real koalas?",
+      "voice": "sparkle",
+      "key": "videos.koala",
+      "part": "videos",
+      "when": "",
+      "ms": 2827,
+      "flags": []
+    },
+    {
+      "path": [
+        "videos",
+        "kangaroo"
+      ],
+      "text": "Want to see real kangaroos hop?",
+      "voice": "sparkle",
+      "key": "videos.kangaroo",
+      "part": "videos",
+      "when": "",
+      "ms": 2488,
+      "flags": []
+    },
+    {
+      "path": [
+        "videos",
+        "reef"
+      ],
+      "text": "Let's swim on the Great Barrier Reef.",
+      "voice": "sparkle",
+      "key": "videos.reef",
+      "part": "videos",
+      "when": "",
+      "ms": 3236,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's swim on the Great Barrier Reef!"
+    },
+    {
+      "path": [
+        "videos",
+        "overview"
+      ],
+      "text": "Let's explore all of Australia.",
+      "voice": "sparkle",
+      "key": "videos.overview",
+      "part": "videos",
+      "when": "",
+      "ms": 2798,
+      "flags": [
+        "changed"
+      ],
+      "was": "Let's explore all of Australia!"
+    },
+    {
+      "path": [
+        "videos",
+        "crocodile"
+      ],
+      "text": "Let's see the crocodiles. Snap snap.",
+      "voice": "sparkle",
+      "key": "videos.crocodile",
+      "part": "videos",
+      "when": "",
+      "ms": 4289,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's see the crocodiles! Snap snap!"
+    }
+  ]
+}

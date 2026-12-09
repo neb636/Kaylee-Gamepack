@@ -1,0 +1,67 @@
+{
+  "kind": "table-read",
+  "place": "italy",
+  "group": "pizza.tossMore",
+  "title": "Italy › Pizza › Toss More",
+  "intro": "",
+  "page": "italy-pizza-tossMore.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 4,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "pizza.tossMore.touch",
+      "text": "Again. Flick it up.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Again! Flick it up!"
+    },
+    {
+      "key": "pizza.tossMore.mouse",
+      "text": "Again. Drag it up fast.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Again! Drag it up fast!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "pizza",
+        "tossMore",
+        "touch"
+      ],
+      "text": "Again. Flick it up.",
+      "voice": "sparkle",
+      "key": "pizza.tossMore.touch",
+      "part": "pizza › tossMore",
+      "when": "",
+      "ms": 2015,
+      "flags": [
+        "changed"
+      ],
+      "was": "Again! Flick it up!"
+    },
+    {
+      "path": [
+        "pizza",
+        "tossMore",
+        "mouse"
+      ],
+      "text": "Again. Drag it up fast.",
+      "voice": "sparkle",
+      "key": "pizza.tossMore.mouse",
+      "part": "pizza › tossMore",
+      "when": "",
+      "ms": 2205,
+      "flags": [
+        "changed"
+      ],
+      "was": "Again! Drag it up fast!"
+    }
+  ]
+}

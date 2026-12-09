@@ -1,0 +1,948 @@
+{
+  "kind": "table-read",
+  "place": "poles",
+  "group": "slide",
+  "title": "Poles › Slide",
+  "intro": "",
+  "page": "poles-slide.html",
+  "audio": null,
+  "lines": 49,
+  "seconds": 137,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "slide.hints.top",
+      "text": "Steer Papa left and right.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Steer Papa left and right!"
+    },
+    {
+      "key": "slide.hints.bumps",
+      "text": "Bumps. Pick a way down the hill.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Bumps! Pick a way down the hill!"
+    },
+    {
+      "key": "slide.hints.dive",
+      "text": "Steer Papa to the pink krill.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Steer Papa to the pink krill!"
+    },
+    {
+      "key": "slide.look",
+      "text": "Is that Pebble? Steer Papa over to look.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Is that Pebble? Steer Papa over to look!"
+    },
+    {
+      "key": "slide.found.snowy",
+      "text": "Oh! A snowy Adelie, not Pebble!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "slide.found.seal",
+      "text": "Not Pebble. A sleepy seal!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "slide.bumps",
+      "text": "Antarctica is land, under a big hill of ice.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Antarctica is land, under a big hill of ice!"
+    },
+    {
+      "key": "slide.dive",
+      "text": "Penguins fly under the water.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Penguins fly under the water!"
+    },
+    {
+      "key": "slide.krill",
+      "text": "Krill are tiny pink sea animals. Penguin food.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Krill are tiny pink sea animals. Penguin food!"
+    },
+    {
+      "key": "slide.facts.papa",
+      "text": "Emperor penguins are the biggest penguins of all.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Emperor penguins are the biggest penguins of all!"
+    },
+    {
+      "key": "slide.facts.gentoo",
+      "text": "Gentoo penguins have bright orange beaks.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "slide.facts.noBears",
+      "text": "No polar bears live here, so the penguins are not scared.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "slide.facts.elephant",
+      "text": "An elephant seal. The biggest seal of all.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "An elephant seal! The biggest seal of all."
+    },
+    {
+      "key": "slide.facts.weddell",
+      "text": "Weddell seals sing. It sounds like outer space.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Weddell seals sing. It sounds like outer space!"
+    },
+    {
+      "key": "slide.facts.skua",
+      "text": "A skua. A big, bold seabird.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A skua! A big, bold seabird."
+    },
+    {
+      "key": "slide.facts.chick",
+      "text": "Skua chicks are grey and fluffy, just like Pebble.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "slide.facts.scientist",
+      "text": "Nobody lives here for good. Scientists come to visit.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Nobody lives here for good. Scientists come to visit!"
+    },
+    {
+      "key": "slide.facts.spout",
+      "text": "A humpback whale. It eats krill too.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A humpback whale! It eats krill too."
+    },
+    {
+      "key": "slide.facts.seal",
+      "text": "A leopard seal. This one just wants to play.",
+      "flags": [
+        "changed"
+      ],
+      "was": "A leopard seal! This one just wants to play."
+    },
+    {
+      "key": "slide.facts.swimmer",
+      "text": "Under the water, penguins are super fast.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Under the water, penguins are super fast!"
+    },
+    {
+      "key": "slide.facts.buoy",
+      "text": "A buoy floats on the sea. It tells the ships the way.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "slide.facts.fish",
+      "text": "Silverfish. They shine like little coins.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Silverfish! They shine like little coins."
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "slide",
+        "hints",
+        "top"
+      ],
+      "text": "Steer Papa left and right.",
+      "voice": "sparkle",
+      "key": "slide.hints.top",
+      "part": "slide › hints",
+      "when": "Papa's search, in play order (the films either side are story.slideIn and story.slideOut). Sparkle says what to do; Papa says the rest in his own voice. Sparkle, as he flops onto his tummy at the top, then when each stretch starts (and again when she's stuck there).",
+      "ms": 2548,
+      "flags": [
+        "changed"
+      ],
+      "was": "Steer Papa left and right!"
+    },
+    {
+      "path": [
+        "slide",
+        "hints",
+        "bumps"
+      ],
+      "text": "Bumps. Pick a way down the hill.",
+      "voice": "sparkle",
+      "key": "slide.hints.bumps",
+      "part": "slide › hints",
+      "when": "Papa's search, in play order (the films either side are story.slideIn and story.slideOut). Sparkle says what to do; Papa says the rest in his own voice. Sparkle, as he flops onto his tummy at the top, then when each stretch starts (and again when she's stuck there).",
+      "ms": 2484,
+      "flags": [
+        "changed"
+      ],
+      "was": "Bumps! Pick a way down the hill!"
+    },
+    {
+      "path": [
+        "slide",
+        "hints",
+        "dive"
+      ],
+      "text": "Steer Papa to the pink krill.",
+      "voice": "sparkle",
+      "key": "slide.hints.dive",
+      "part": "slide › hints",
+      "when": "Papa's search, in play order (the films either side are story.slideIn and story.slideOut). Sparkle says what to do; Papa says the rest in his own voice. Sparkle, as he flops onto his tummy at the top, then when each stretch starts (and again when she's stuck there).",
+      "ms": 1990,
+      "flags": [
+        "changed"
+      ],
+      "was": "Steer Papa to the pink krill!"
+    },
+    {
+      "path": [
+        "slide",
+        "look"
+      ],
+      "text": "Is that Pebble? Steer Papa over to look.",
+      "voice": "sparkle",
+      "key": "slide.look",
+      "part": "slide",
+      "when": "Sparkle, the first time something small and grey shows up ahead (and when she pokes one he hasn't looked at).",
+      "ms": 3965,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Is that Pebble? Steer Papa over to look!"
+    },
+    {
+      "path": [
+        "slide",
+        "call",
+        "0"
+      ],
+      "text": "Pebble? Are you down here?",
+      "voice": "papa",
+      "key": "slide.call.0",
+      "part": "slide › call",
+      "when": "Papa calls for Pebble as he slides down the hill: in turn, every so often, when nothing else is going on.",
+      "ms": 2400,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "call",
+        "1"
+      ],
+      "text": "Not behind this snowbank!",
+      "voice": "papa",
+      "key": "slide.call.1",
+      "part": "slide › call",
+      "when": "",
+      "ms": 2376,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "call",
+        "2"
+      ],
+      "text": "Pebble! Where are you?",
+      "voice": "papa",
+      "key": "slide.call.2",
+      "part": "slide › call",
+      "when": "",
+      "ms": 1680,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "call",
+        "3"
+      ],
+      "text": "No little footprints here.",
+      "voice": "papa",
+      "key": "slide.call.3",
+      "part": "slide › call",
+      "when": "",
+      "ms": 2088,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "ask",
+        "0"
+      ],
+      "text": "Have you seen my Pebble?",
+      "voice": "papa",
+      "key": "slide.ask.0",
+      "part": "slide › ask",
+      "when": "Papa, to an Adelie who hops out of his way.",
+      "ms": 1848,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "ask",
+        "1"
+      ],
+      "text": "A little grey chick? No?",
+      "voice": "papa",
+      "key": "slide.ask.1",
+      "part": "slide › ask",
+      "when": "",
+      "ms": 2424,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "found",
+        "snowy"
+      ],
+      "text": "Oh! A snowy Adelie, not Pebble!",
+      "voice": "papa",
+      "key": "slide.found.snowy",
+      "part": "slide › found",
+      "when": "Papa, when the thing he slid up to turns out not to be Pebble (one each, in the order he comes to them).",
+      "ms": 4272,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "slide",
+        "found",
+        "seal"
+      ],
+      "text": "Not Pebble. A sleepy seal!",
+      "voice": "papa",
+      "key": "slide.found.seal",
+      "part": "slide › found",
+      "when": "Papa, when the thing he slid up to turns out not to be Pebble (one each, in the order he comes to them).",
+      "ms": 3672,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "slide",
+        "found",
+        "skua"
+      ],
+      "text": "A skua chick! Not my chick.",
+      "voice": "papa",
+      "key": "slide.found.skua",
+      "part": "slide › found",
+      "when": "Papa, when the thing he slid up to turns out not to be Pebble (one each, in the order he comes to them).",
+      "ms": 2856,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "found",
+        "hat"
+      ],
+      "text": "A woolly hat! It fits!",
+      "voice": "papa",
+      "key": "slide.found.hat",
+      "part": "slide › found",
+      "when": "Papa, when the thing he slid up to turns out not to be Pebble (one each, in the order he comes to them).",
+      "ms": 2520,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "found",
+        "buoy"
+      ],
+      "text": "Bong! Only a buoy.",
+      "voice": "papa",
+      "key": "slide.found.buoy",
+      "part": "slide › found",
+      "when": "Papa, when the thing he slid up to turns out not to be Pebble (one each, in the order he comes to them).",
+      "ms": 2640,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "found",
+        "fish"
+      ],
+      "text": "Just a ball of little fish!",
+      "voice": "papa",
+      "key": "slide.found.fish",
+      "part": "slide › found",
+      "when": "Papa, when the thing he slid up to turns out not to be Pebble (one each, in the order he comes to them).",
+      "ms": 2424,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "air",
+        "0"
+      ],
+      "text": "Whoa, I can fly!",
+      "voice": "papa",
+      "key": "slide.air.0",
+      "part": "slide › air",
+      "when": "Papa, when something happens to him on the hill (a few each, not every time): big air, head first in a snowbank, bumping an Adelie.",
+      "ms": 2613,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "air",
+        "1"
+      ],
+      "text": "Wheee!",
+      "voice": "papa",
+      "key": "slide.air.1",
+      "part": "slide › air",
+      "when": "Up off a ramp of ice (or a wave), and the big splash back down.",
+      "ms": 874,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "bank",
+        "0"
+      ],
+      "text": "Ha! Snow on my beak!",
+      "voice": "papa",
+      "key": "slide.bank.0",
+      "part": "slide › bank",
+      "when": "",
+      "ms": 2664,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "bank",
+        "1"
+      ],
+      "text": "Brr, a snowy nose!",
+      "voice": "papa",
+      "key": "slide.bank.1",
+      "part": "slide › bank",
+      "when": "",
+      "ms": 2898,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "bump",
+        "0"
+      ],
+      "text": "Oh! Sorry, little friend!",
+      "voice": "papa",
+      "key": "slide.bump.0",
+      "part": "slide › bump",
+      "when": "",
+      "ms": 2540,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "bump",
+        "1"
+      ],
+      "text": "Round and round!",
+      "voice": "papa",
+      "key": "slide.bump.1",
+      "part": "slide › bump",
+      "when": "",
+      "ms": 1694,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "bumps"
+      ],
+      "text": "Antarctica is land, under a big hill of ice.",
+      "voice": "sparkle",
+      "key": "slide.bumps",
+      "part": "slide",
+      "when": "",
+      "ms": 3896,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Antarctica is land, under a big hill of ice!"
+    },
+    {
+      "path": [
+        "slide",
+        "dive"
+      ],
+      "text": "Penguins fly under the water.",
+      "voice": "sparkle",
+      "key": "slide.dive",
+      "part": "slide",
+      "when": "",
+      "ms": 2211,
+      "flags": [
+        "changed"
+      ],
+      "was": "Penguins fly under the water!"
+    },
+    {
+      "path": [
+        "slide",
+        "callSea",
+        "0"
+      ],
+      "text": "Pebble? Are you in the sea?",
+      "voice": "papa",
+      "key": "slide.callSea.0",
+      "part": "slide › callSea",
+      "when": "",
+      "ms": 2160,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "callSea",
+        "1"
+      ],
+      "text": "Not under this ice!",
+      "voice": "papa",
+      "key": "slide.callSea.1",
+      "part": "slide › callSea",
+      "when": "",
+      "ms": 2160,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "gulp",
+        "0"
+      ],
+      "text": "Krill! For Pebble's supper!",
+      "voice": "papa",
+      "key": "slide.gulp.0",
+      "part": "slide › gulp",
+      "when": "",
+      "ms": 2496,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "gulp",
+        "1"
+      ],
+      "text": "Gulp!",
+      "voice": "papa",
+      "key": "slide.gulp.1",
+      "part": "slide › gulp",
+      "when": "",
+      "ms": 626,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "gulp",
+        "2"
+      ],
+      "text": "More for Pebble's supper!",
+      "voice": "papa",
+      "key": "slide.gulp.2",
+      "part": "slide › gulp",
+      "when": "",
+      "ms": 1872,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "krill"
+      ],
+      "text": "Krill are tiny pink sea animals. Penguin food.",
+      "voice": "sparkle",
+      "key": "slide.krill",
+      "part": "slide",
+      "when": "",
+      "ms": 4004,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Krill are tiny pink sea animals. Penguin food!"
+    },
+    {
+      "path": [
+        "slide",
+        "seal"
+      ],
+      "text": "Seal, have you seen Pebble?",
+      "voice": "papa",
+      "key": "slide.seal",
+      "part": "slide",
+      "when": "",
+      "ms": 2520,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "leap"
+      ],
+      "text": "Up and out!",
+      "voice": "papa",
+      "key": "slide.leap",
+      "part": "slide",
+      "when": "",
+      "ms": 1752,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "home"
+      ],
+      "text": "Pebble! Supper is ready!",
+      "voice": "papa",
+      "key": "slide.home",
+      "part": "slide",
+      "when": "",
+      "ms": 2232,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "facts",
+        "papa"
+      ],
+      "text": "Emperor penguins are the biggest penguins of all.",
+      "voice": "sparkle",
+      "key": "slide.facts.papa",
+      "part": "slide › facts",
+      "when": "",
+      "ms": 3066,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Emperor penguins are the biggest penguins of all!"
+    },
+    {
+      "path": [
+        "slide",
+        "facts",
+        "gentoo"
+      ],
+      "text": "Gentoo penguins have bright orange beaks.",
+      "voice": "sparkle",
+      "key": "slide.facts.gentoo",
+      "part": "slide › facts",
+      "when": "",
+      "ms": 3074,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "slide",
+        "facts",
+        "adelie"
+      ],
+      "text": "These little ones are Adelie penguins.",
+      "voice": "sparkle",
+      "key": "slide.facts.adelie",
+      "part": "slide › facts",
+      "when": "",
+      "ms": 2721,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "facts",
+        "noBears"
+      ],
+      "text": "No polar bears live here, so the penguins are not scared.",
+      "voice": "sparkle",
+      "key": "slide.facts.noBears",
+      "part": "slide › facts",
+      "when": "",
+      "ms": 4309,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "slide",
+        "facts",
+        "elephant"
+      ],
+      "text": "An elephant seal. The biggest seal of all.",
+      "voice": "sparkle",
+      "key": "slide.facts.elephant",
+      "part": "slide › facts",
+      "when": "",
+      "ms": 3292,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "An elephant seal! The biggest seal of all."
+    },
+    {
+      "path": [
+        "slide",
+        "facts",
+        "weddell"
+      ],
+      "text": "Weddell seals sing. It sounds like outer space.",
+      "voice": "sparkle",
+      "key": "slide.facts.weddell",
+      "part": "slide › facts",
+      "when": "The ice edge. The Weddell seal pops up in her breathing hole and trills (Sparkle, ♻️ slide.facts.weddell).",
+      "ms": 4330,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Weddell seals sing. It sounds like outer space!"
+    },
+    {
+      "path": [
+        "slide",
+        "facts",
+        "skua"
+      ],
+      "text": "A skua. A big, bold seabird.",
+      "voice": "sparkle",
+      "key": "slide.facts.skua",
+      "part": "slide › facts",
+      "when": "",
+      "ms": 3159,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A skua! A big, bold seabird."
+    },
+    {
+      "path": [
+        "slide",
+        "facts",
+        "chick"
+      ],
+      "text": "Skua chicks are grey and fluffy, just like Pebble.",
+      "voice": "sparkle",
+      "key": "slide.facts.chick",
+      "part": "slide › facts",
+      "when": "",
+      "ms": 4243,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "slide",
+        "facts",
+        "hat"
+      ],
+      "text": "A woolly hat keeps your head warm.",
+      "voice": "sparkle",
+      "key": "slide.facts.hat",
+      "part": "slide › facts",
+      "when": "",
+      "ms": 2410,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "facts",
+        "flag"
+      ],
+      "text": "Scientists stay here to study the ice.",
+      "voice": "sparkle",
+      "key": "slide.facts.flag",
+      "part": "slide › facts",
+      "when": "",
+      "ms": 2984,
+      "flags": []
+    },
+    {
+      "path": [
+        "slide",
+        "facts",
+        "scientist"
+      ],
+      "text": "Nobody lives here for good. Scientists come to visit.",
+      "voice": "sparkle",
+      "key": "slide.facts.scientist",
+      "part": "slide › facts",
+      "when": "",
+      "ms": 4287,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Nobody lives here for good. Scientists come to visit!"
+    },
+    {
+      "path": [
+        "slide",
+        "facts",
+        "spout"
+      ],
+      "text": "A humpback whale. It eats krill too.",
+      "voice": "sparkle",
+      "key": "slide.facts.spout",
+      "part": "slide › facts",
+      "when": "",
+      "ms": 3014,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A humpback whale! It eats krill too."
+    },
+    {
+      "path": [
+        "slide",
+        "facts",
+        "seal"
+      ],
+      "text": "A leopard seal. This one just wants to play.",
+      "voice": "sparkle",
+      "key": "slide.facts.seal",
+      "part": "slide › facts",
+      "when": "",
+      "ms": 2879,
+      "flags": [
+        "changed"
+      ],
+      "was": "A leopard seal! This one just wants to play."
+    },
+    {
+      "path": [
+        "slide",
+        "facts",
+        "swimmer"
+      ],
+      "text": "Under the water, penguins are super fast.",
+      "voice": "sparkle",
+      "key": "slide.facts.swimmer",
+      "part": "slide › facts",
+      "when": "",
+      "ms": 3508,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Under the water, penguins are super fast!"
+    },
+    {
+      "path": [
+        "slide",
+        "facts",
+        "buoy"
+      ],
+      "text": "A buoy floats on the sea. It tells the ships the way.",
+      "voice": "sparkle",
+      "key": "slide.facts.buoy",
+      "part": "slide › facts",
+      "when": "",
+      "ms": 4237,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "slide",
+        "facts",
+        "fish"
+      ],
+      "text": "Silverfish. They shine like little coins.",
+      "voice": "sparkle",
+      "key": "slide.facts.fish",
+      "part": "slide › facts",
+      "when": "",
+      "ms": 4027,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Silverfish! They shine like little coins."
+    }
+  ]
+}

@@ -1,0 +1,3226 @@
+{
+  "kind": "table-read",
+  "place": "world",
+  "group": "",
+  "title": "World › Everything",
+  "intro": "",
+  "page": "world-all.html",
+  "audio": null,
+  "lines": 135,
+  "seconds": 218,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "title",
+      "text": "Around the World.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Around the World!"
+    },
+    {
+      "key": "firstHello.touch",
+      "text": "Let's fly around the world. Tap the sparkly pin.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's fly around the world! Tap the sparkly pin."
+    },
+    {
+      "key": "firstHello.mouse",
+      "text": "Let's fly around the world. Click the sparkly pin.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's fly around the world! Click the sparkly pin."
+    },
+    {
+      "key": "hello",
+      "text": "Where should we fly?",
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "key": "takeoff",
+      "text": "Up, up and away.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Up, up and away!"
+    },
+    {
+      "key": "continents.northAmerica",
+      "text": "That's North America.",
+      "flags": [
+        "changed"
+      ],
+      "was": "That's North America!"
+    },
+    {
+      "key": "continents.southAmerica",
+      "text": "That's South America.",
+      "flags": [
+        "changed"
+      ],
+      "was": "That's South America!"
+    },
+    {
+      "key": "continents.europe",
+      "text": "That's Europe.",
+      "flags": [
+        "changed"
+      ],
+      "was": "That's Europe!"
+    },
+    {
+      "key": "continents.africa",
+      "text": "That's Africa.",
+      "flags": [
+        "changed"
+      ],
+      "was": "That's Africa!"
+    },
+    {
+      "key": "continents.asia",
+      "text": "That's Asia. It's the biggest continent.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "That's Asia! It's the biggest continent."
+    },
+    {
+      "key": "continents.australia",
+      "text": "That's Australia. It's a country and a continent.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "That's Australia! It's a country and a continent."
+    },
+    {
+      "key": "continents.antarctica",
+      "text": "That's Antarctica. Brrr, it's icy.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "That's Antarctica! Brrr, it's icy!"
+    },
+    {
+      "key": "soon.egypt",
+      "text": "We'll fly to Egypt soon. It has pyramids.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "We'll fly to Egypt soon! It has pyramids!"
+    },
+    {
+      "key": "soon.china",
+      "text": "We'll fly to China soon. It has pandas.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "We'll fly to China soon! It has pandas!"
+    },
+    {
+      "key": "soon.thailand",
+      "text": "We'll fly to Thailand soon. It has elephants.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "We'll fly to Thailand soon! It has elephants!"
+    },
+    {
+      "key": "passport",
+      "text": "This is your passport. Every stamp is a place you helped.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "This is your passport! Every stamp is a place you helped."
+    },
+    {
+      "key": "passportMore",
+      "text": "Fly to more places to fill your passport.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Fly to more places to fill your passport!"
+    },
+    {
+      "key": "puzzlePick",
+      "text": "Pick a picture.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Pick a picture!"
+    },
+    {
+      "key": "puzzlePieces.touch",
+      "text": "How many pieces? Tap to choose.",
+      "flags": [
+        "changed"
+      ],
+      "was": "How many pieces? Tap to choose!"
+    },
+    {
+      "key": "puzzlePieces.mouse",
+      "text": "How many pieces? Click to choose.",
+      "flags": [
+        "changed"
+      ],
+      "was": "How many pieces? Click to choose!"
+    },
+    {
+      "key": "puzzleHow",
+      "text": "Drag each piece to its spot.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Drag each piece to its spot!"
+    },
+    {
+      "key": "puzzleHint.touch",
+      "text": "Tap a piece to light up its spot.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap a piece to light up its spot!"
+    },
+    {
+      "key": "puzzleHint.mouse",
+      "text": "Click a piece to light up its spot.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click a piece to light up its spot!"
+    },
+    {
+      "key": "puzzleMiss",
+      "text": "Look for the glowing spot.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Look for the glowing spot!"
+    },
+    {
+      "key": "puzzleDone",
+      "text": "You made the picture.",
+      "flags": [
+        "changed"
+      ],
+      "was": "You made the picture!"
+    },
+    {
+      "key": "puzzleCounts.0",
+      "text": "Four pieces.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Four pieces!"
+    },
+    {
+      "key": "puzzleCounts.1",
+      "text": "Six pieces.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Six pieces!"
+    },
+    {
+      "key": "puzzleCounts.2",
+      "text": "Nine pieces.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Nine pieces!"
+    },
+    {
+      "key": "puzzleCounts.3",
+      "text": "Twelve pieces.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Twelve pieces!"
+    },
+    {
+      "key": "coloringPick",
+      "text": "Pick a page to color.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Pick a page to color!"
+    },
+    {
+      "key": "coloringHow.touch",
+      "text": "Pick a color, then tap to paint.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Pick a color, then tap to paint!"
+    },
+    {
+      "key": "coloringHow.mouse",
+      "text": "Pick a color, then click to paint.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Pick a color, then click to paint!"
+    },
+    {
+      "key": "theaterName",
+      "text": "Sparkle's Theater.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Sparkle's Theater!"
+    },
+    {
+      "key": "theaterPick",
+      "text": "Pick a video to watch.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Pick a video to watch!"
+    },
+    {
+      "key": "videoEnd",
+      "text": "The end. Great watching.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The end! Great watching!"
+    },
+    {
+      "key": "videoOffline",
+      "text": "Oh no, the video can't play right now.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "praise.0",
+      "text": "Great job.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Great job!"
+    },
+    {
+      "key": "praise.1",
+      "text": "Yay.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Yay!"
+    },
+    {
+      "key": "praise.2",
+      "text": "You did it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "You did it!"
+    },
+    {
+      "key": "praise.3",
+      "text": "Amazing.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Amazing!"
+    },
+    {
+      "key": "praise.4",
+      "text": "Super.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Super!"
+    },
+    {
+      "key": "praise.5",
+      "text": "Hooray.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Hooray!"
+    },
+    {
+      "key": "tryAgain",
+      "text": "Hmm, let's try again.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Hmm, let's try again!"
+    },
+    {
+      "key": "shelf.showMap",
+      "text": "The world map.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The world map!"
+    },
+    {
+      "key": "shelf.showList",
+      "text": "All the games.",
+      "flags": [
+        "changed"
+      ],
+      "was": "All the games!"
+    },
+    {
+      "key": "shelf.hello",
+      "text": "Pick any game.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Pick any game!"
+    },
+    {
+      "key": "shelf.surprise",
+      "text": "Surprise.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Surprise!"
+    },
+    {
+      "key": "shelf.loved",
+      "text": "Yay, a favorite.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Yay, a favorite!"
+    },
+    {
+      "key": "shelf.favorites",
+      "text": "Your favorites.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Your favorites!"
+    },
+    {
+      "key": "shelf.rows.house",
+      "text": "Agong's house.",
+      "flags": [
+        "twice",
+        "changed"
+      ],
+      "was": "Agong's house!"
+    },
+    {
+      "key": "shelf.rows.mall",
+      "text": "Mall day.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Mall day!"
+    },
+    {
+      "key": "shelf.rows.krabi",
+      "text": "Krabi.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Krabi!"
+    },
+    {
+      "key": "shelf.rows.nan",
+      "text": "Nan.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Nan!"
+    },
+    {
+      "key": "shelf.rows.samet",
+      "text": "Koh Samet.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Koh Samet!"
+    },
+    {
+      "key": "shelf.rows.australia",
+      "text": "Australia.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Australia!"
+    },
+    {
+      "key": "shelf.rows.china",
+      "text": "China.",
+      "flags": [
+        "changed"
+      ],
+      "was": "China!"
+    },
+    {
+      "key": "shelf.rows.egypt",
+      "text": "Egypt.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Egypt!"
+    },
+    {
+      "key": "shelf.rows.italy",
+      "text": "Italy.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Italy!"
+    },
+    {
+      "key": "shelf.rows.peru",
+      "text": "Peru.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Peru!"
+    },
+    {
+      "key": "shelf.rows.canada",
+      "text": "Canada.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Canada!"
+    },
+    {
+      "key": "shelf.games.thailand/street",
+      "text": "Agong's house.",
+      "flags": [
+        "twice",
+        "changed"
+      ],
+      "was": "Agong's house!"
+    },
+    {
+      "key": "shelf.games.thailand/upstairs",
+      "text": "Your room.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Your room!"
+    },
+    {
+      "key": "shelf.games.thailand/wardrobe",
+      "text": "Your wardrobe.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Your wardrobe!"
+    },
+    {
+      "key": "shelf.games.thailand/map",
+      "text": "Where should we fly?",
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "key": "shelf.games.thailand/hall",
+      "text": "HarborLand.",
+      "flags": [
+        "changed"
+      ],
+      "was": "HarborLand!"
+    },
+    {
+      "key": "shelf.games.thailand/vet",
+      "text": "The vet.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The vet!"
+    },
+    {
+      "key": "shelf.games.thailand/barber",
+      "text": "The barber.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The barber!"
+    },
+    {
+      "key": "shelf.games.thailand/cafe",
+      "text": "The cafe.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The cafe!"
+    },
+    {
+      "key": "shelf.games.thailand/race",
+      "text": "The racing slide.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The racing slide!"
+    },
+    {
+      "key": "shelf.games.thailand/blocks",
+      "text": "Giant blocks.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Giant blocks!"
+    },
+    {
+      "key": "shelf.games.thailand/mountain",
+      "text": "The climbing wall.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The climbing wall!"
+    },
+    {
+      "key": "shelf.games.thailand/boxing",
+      "text": "Muay Thai.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Muay Thai!"
+    },
+    {
+      "key": "shelf.games.thailand/skypod",
+      "text": "The sky pod.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The sky pod!"
+    },
+    {
+      "key": "shelf.games.thailand/frame",
+      "text": "The big frame.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The big frame!"
+    },
+    {
+      "key": "shelf.games.thailand/pizza",
+      "text": "Pizza time.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Pizza time!"
+    },
+    {
+      "key": "shelf.games.thailand/feed",
+      "text": "Feed the elephants.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Feed the elephants!"
+    },
+    {
+      "key": "shelf.games.thailand/drinks",
+      "text": "The elephant cafe.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The elephant cafe!"
+    },
+    {
+      "key": "shelf.games.thailand/pier",
+      "text": "Ribbons on the boat.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Ribbons on the boat!"
+    },
+    {
+      "key": "shelf.games.thailand/bay",
+      "text": "The boat ride.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The boat ride!"
+    },
+    {
+      "key": "shelf.games.thailand/village",
+      "text": "Floating football.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Floating football!"
+    },
+    {
+      "key": "shelf.games.thailand/boatrace",
+      "text": "The boat race.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The boat race!"
+    },
+    {
+      "key": "shelf.games.thailand/drive",
+      "text": "The mountain road.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The mountain road!"
+    },
+    {
+      "key": "shelf.games.thailand/mushrooms",
+      "text": "The mushroom farm.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The mushroom farm!"
+    },
+    {
+      "key": "shelf.games.thailand/rice",
+      "text": "The rice farm.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The rice farm!"
+    },
+    {
+      "key": "shelf.games.thailand/salt",
+      "text": "The salt wells.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The salt wells!"
+    },
+    {
+      "key": "shelf.games.thailand/island",
+      "text": "The island.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The island!"
+    },
+    {
+      "key": "shelf.games.thailand/jetski",
+      "text": "The jet ski.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The jet ski!"
+    },
+    {
+      "key": "shelf.games.thailand/sandcastle",
+      "text": "The sandcastle.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The sandcastle!"
+    },
+    {
+      "key": "shelf.games.thailand/snorkel",
+      "text": "Snorkeling.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Snorkeling!"
+    },
+    {
+      "key": "shelf.games.thailand/hideseek",
+      "text": "Hide and seek.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Hide and seek!"
+    },
+    {
+      "key": "shelf.games.thailand/fireshow",
+      "text": "The fire show.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The fire show!"
+    },
+    {
+      "key": "shelf.games.australia/outback",
+      "text": "The Red Outback.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The Red Outback!"
+    },
+    {
+      "key": "shelf.games.australia/forest",
+      "text": "The gum tree forest.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The gum tree forest!"
+    },
+    {
+      "key": "shelf.games.australia/reef",
+      "text": "The Great Barrier Reef.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The Great Barrier Reef!"
+    },
+    {
+      "key": "shelf.games.australia/stars",
+      "text": "The starry night.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The starry night!"
+    },
+    {
+      "key": "shelf.games.australia/croc",
+      "text": "Crocodile River.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Crocodile River!"
+    },
+    {
+      "key": "shelf.games.australia/postcard",
+      "text": "The beach postcard.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The beach postcard!"
+    },
+    {
+      "key": "shelf.games.china/bamboo",
+      "text": "The bamboo forest.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The bamboo forest!"
+    },
+    {
+      "key": "shelf.games.china/wall",
+      "text": "The Great Wall.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The Great Wall!"
+    },
+    {
+      "key": "shelf.games.china/hotpot",
+      "text": "Hotpot night.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Hotpot night!"
+    },
+    {
+      "key": "shelf.games.china/ice",
+      "text": "The ice castle.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The ice castle!"
+    },
+    {
+      "key": "shelf.games.china/dumplings",
+      "text": "The dumpling house.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The dumpling house!"
+    },
+    {
+      "key": "shelf.games.china/tea",
+      "text": "The tea hill.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The tea hill!"
+    },
+    {
+      "key": "shelf.games.egypt/pyramid",
+      "text": "Build a pyramid.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Build a pyramid!"
+    },
+    {
+      "key": "shelf.games.egypt/passage",
+      "text": "The secret passage.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The secret passage!"
+    },
+    {
+      "key": "shelf.games.egypt/sphinx",
+      "text": "Wake the Sphinx.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Wake the Sphinx!"
+    },
+    {
+      "key": "shelf.games.egypt/nile",
+      "text": "Sail the Nile.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Sail the Nile!"
+    },
+    {
+      "key": "shelf.games.egypt/scribe",
+      "text": "Write like a pharaoh.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Write like a pharaoh!"
+    },
+    {
+      "key": "shelf.games.egypt/market",
+      "text": "Miu's market.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Miu's market!"
+    },
+    {
+      "key": "shelf.games.italy/pizzeria",
+      "text": "Make a pizza.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Make a pizza!"
+    },
+    {
+      "key": "shelf.games.italy/olives",
+      "text": "The olive grove.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The olive grove!"
+    },
+    {
+      "key": "shelf.games.italy/colosseum",
+      "text": "The Colosseum.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The Colosseum!"
+    },
+    {
+      "key": "shelf.games.italy/venice",
+      "text": "Venice.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Venice!"
+    },
+    {
+      "key": "shelf.games.italy/etna",
+      "text": "Snow on a volcano.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Snow on a volcano!"
+    },
+    {
+      "key": "shelf.games.italy/trevi",
+      "text": "The Trevi Fountain.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The Trevi Fountain!"
+    },
+    {
+      "key": "shelf.games.peru/alpaca",
+      "text": "Luna's fluffy day.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Luna's fluffy day!"
+    },
+    {
+      "key": "shelf.games.peru/machu-picchu",
+      "text": "The mountain terraces.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The mountain terraces!"
+    },
+    {
+      "key": "shelf.games.peru/penguins",
+      "text": "The penguin cliff.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The penguin cliff!"
+    },
+    {
+      "key": "shelf.games.peru/river",
+      "text": "Swim with Rosa.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Swim with Rosa!"
+    },
+    {
+      "key": "shelf.games.canada/snowman",
+      "text": "The snowman parade.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The snowman parade!"
+    },
+    {
+      "key": "shelf.games.canada/bike",
+      "text": "The mountain bike.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The mountain bike!"
+    },
+    {
+      "key": "shelf.games.canada/campfire",
+      "text": "The campfire night.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The campfire night!"
+    },
+    {
+      "key": "shelf.games.canada/canoe",
+      "text": "The red canoe.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The red canoe!"
+    },
+    {
+      "key": "shelf.games.canada/whales",
+      "text": "Whale peek-a-boo.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Whale peek-a-boo!"
+    },
+    {
+      "key": "shelf.games.canada/bath",
+      "text": "Misty's bubble bath.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Misty's bubble bath!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "title"
+      ],
+      "text": "Around the World.",
+      "voice": "sparkle",
+      "key": "title",
+      "part": "",
+      "when": "",
+      "ms": 1970,
+      "flags": [
+        "changed"
+      ],
+      "was": "Around the World!"
+    },
+    {
+      "path": [
+        "firstHello",
+        "touch"
+      ],
+      "text": "Let's fly around the world. Tap the sparkly pin.",
+      "voice": "sparkle",
+      "key": "firstHello.touch",
+      "part": "firstHello",
+      "when": "",
+      "ms": 4011,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's fly around the world! Tap the sparkly pin."
+    },
+    {
+      "path": [
+        "firstHello",
+        "mouse"
+      ],
+      "text": "Let's fly around the world. Click the sparkly pin.",
+      "voice": "sparkle",
+      "key": "firstHello.mouse",
+      "part": "firstHello",
+      "when": "",
+      "ms": 3613,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Let's fly around the world! Click the sparkly pin."
+    },
+    {
+      "path": [
+        "hello"
+      ],
+      "text": "Where should we fly?",
+      "voice": "sparkle",
+      "key": "hello",
+      "part": "",
+      "when": "",
+      "ms": 1429,
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "path": [
+        "takeoff"
+      ],
+      "text": "Up, up and away.",
+      "voice": "sparkle",
+      "key": "takeoff",
+      "part": "",
+      "when": "",
+      "ms": 1876,
+      "flags": [
+        "changed"
+      ],
+      "was": "Up, up and away!"
+    },
+    {
+      "path": [
+        "continents",
+        "northAmerica"
+      ],
+      "text": "That's North America.",
+      "voice": "sparkle",
+      "key": "continents.northAmerica",
+      "part": "continents",
+      "when": "",
+      "ms": 2093,
+      "flags": [
+        "changed"
+      ],
+      "was": "That's North America!"
+    },
+    {
+      "path": [
+        "continents",
+        "southAmerica"
+      ],
+      "text": "That's South America.",
+      "voice": "sparkle",
+      "key": "continents.southAmerica",
+      "part": "continents",
+      "when": "",
+      "ms": 1405,
+      "flags": [
+        "changed"
+      ],
+      "was": "That's South America!"
+    },
+    {
+      "path": [
+        "continents",
+        "europe"
+      ],
+      "text": "That's Europe.",
+      "voice": "sparkle",
+      "key": "continents.europe",
+      "part": "continents",
+      "when": "",
+      "ms": 1082,
+      "flags": [
+        "changed"
+      ],
+      "was": "That's Europe!"
+    },
+    {
+      "path": [
+        "continents",
+        "africa"
+      ],
+      "text": "That's Africa.",
+      "voice": "sparkle",
+      "key": "continents.africa",
+      "part": "continents",
+      "when": "",
+      "ms": 1490,
+      "flags": [
+        "changed"
+      ],
+      "was": "That's Africa!"
+    },
+    {
+      "path": [
+        "continents",
+        "asia"
+      ],
+      "text": "That's Asia. It's the biggest continent.",
+      "voice": "sparkle",
+      "key": "continents.asia",
+      "part": "continents",
+      "when": "",
+      "ms": 3574,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "That's Asia! It's the biggest continent."
+    },
+    {
+      "path": [
+        "continents",
+        "australia"
+      ],
+      "text": "That's Australia. It's a country and a continent.",
+      "voice": "sparkle",
+      "key": "continents.australia",
+      "part": "continents",
+      "when": "",
+      "ms": 4665,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "That's Australia! It's a country and a continent."
+    },
+    {
+      "path": [
+        "continents",
+        "antarctica"
+      ],
+      "text": "That's Antarctica. Brrr, it's icy.",
+      "voice": "sparkle",
+      "key": "continents.antarctica",
+      "part": "continents",
+      "when": "",
+      "ms": 3699,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "That's Antarctica! Brrr, it's icy!"
+    },
+    {
+      "path": [
+        "soon",
+        "egypt"
+      ],
+      "text": "We'll fly to Egypt soon. It has pyramids.",
+      "voice": "sparkle",
+      "key": "soon.egypt",
+      "part": "soon",
+      "when": "",
+      "ms": 3928,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "We'll fly to Egypt soon! It has pyramids!"
+    },
+    {
+      "path": [
+        "soon",
+        "china"
+      ],
+      "text": "We'll fly to China soon. It has pandas.",
+      "voice": "sparkle",
+      "key": "soon.china",
+      "part": "soon",
+      "when": "",
+      "ms": 3949,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "We'll fly to China soon! It has pandas!"
+    },
+    {
+      "path": [
+        "soon",
+        "thailand"
+      ],
+      "text": "We'll fly to Thailand soon. It has elephants.",
+      "voice": "sparkle",
+      "key": "soon.thailand",
+      "part": "soon",
+      "when": "",
+      "ms": 3811,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "We'll fly to Thailand soon! It has elephants!"
+    },
+    {
+      "path": [
+        "passport"
+      ],
+      "text": "This is your passport. Every stamp is a place you helped.",
+      "voice": "sparkle",
+      "key": "passport",
+      "part": "",
+      "when": "",
+      "ms": 4638,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "This is your passport! Every stamp is a place you helped."
+    },
+    {
+      "path": [
+        "passportMore"
+      ],
+      "text": "Fly to more places to fill your passport.",
+      "voice": "sparkle",
+      "key": "passportMore",
+      "part": "",
+      "when": "",
+      "ms": 3143,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Fly to more places to fill your passport!"
+    },
+    {
+      "path": [
+        "puzzlePick"
+      ],
+      "text": "Pick a picture.",
+      "voice": "sparkle",
+      "key": "puzzlePick",
+      "part": "",
+      "when": "",
+      "ms": 1499,
+      "flags": [
+        "changed"
+      ],
+      "was": "Pick a picture!"
+    },
+    {
+      "path": [
+        "puzzlePieces",
+        "touch"
+      ],
+      "text": "How many pieces? Tap to choose.",
+      "voice": "sparkle",
+      "key": "puzzlePieces.touch",
+      "part": "puzzlePieces",
+      "when": "",
+      "ms": 2932,
+      "flags": [
+        "changed"
+      ],
+      "was": "How many pieces? Tap to choose!"
+    },
+    {
+      "path": [
+        "puzzlePieces",
+        "mouse"
+      ],
+      "text": "How many pieces? Click to choose.",
+      "voice": "sparkle",
+      "key": "puzzlePieces.mouse",
+      "part": "puzzlePieces",
+      "when": "",
+      "ms": 2577,
+      "flags": [
+        "changed"
+      ],
+      "was": "How many pieces? Click to choose!"
+    },
+    {
+      "path": [
+        "puzzleHow"
+      ],
+      "text": "Drag each piece to its spot.",
+      "voice": "sparkle",
+      "key": "puzzleHow",
+      "part": "",
+      "when": "",
+      "ms": 2229,
+      "flags": [
+        "changed"
+      ],
+      "was": "Drag each piece to its spot!"
+    },
+    {
+      "path": [
+        "puzzleHint",
+        "touch"
+      ],
+      "text": "Tap a piece to light up its spot.",
+      "voice": "sparkle",
+      "key": "puzzleHint.touch",
+      "part": "puzzleHint",
+      "when": "",
+      "ms": 2322,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap a piece to light up its spot!"
+    },
+    {
+      "path": [
+        "puzzleHint",
+        "mouse"
+      ],
+      "text": "Click a piece to light up its spot.",
+      "voice": "sparkle",
+      "key": "puzzleHint.mouse",
+      "part": "puzzleHint",
+      "when": "",
+      "ms": 2550,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click a piece to light up its spot!"
+    },
+    {
+      "path": [
+        "puzzleMiss"
+      ],
+      "text": "Look for the glowing spot.",
+      "voice": "sparkle",
+      "key": "puzzleMiss",
+      "part": "",
+      "when": "",
+      "ms": 2269,
+      "flags": [
+        "changed"
+      ],
+      "was": "Look for the glowing spot!"
+    },
+    {
+      "path": [
+        "puzzleDone"
+      ],
+      "text": "You made the picture.",
+      "voice": "sparkle",
+      "key": "puzzleDone",
+      "part": "",
+      "when": "",
+      "ms": 1289,
+      "flags": [
+        "changed"
+      ],
+      "was": "You made the picture!"
+    },
+    {
+      "path": [
+        "puzzleCounts",
+        "0"
+      ],
+      "text": "Four pieces.",
+      "voice": "sparkle",
+      "key": "puzzleCounts.0",
+      "part": "puzzleCounts",
+      "when": "",
+      "ms": 1207,
+      "flags": [
+        "changed"
+      ],
+      "was": "Four pieces!"
+    },
+    {
+      "path": [
+        "puzzleCounts",
+        "1"
+      ],
+      "text": "Six pieces.",
+      "voice": "sparkle",
+      "key": "puzzleCounts.1",
+      "part": "puzzleCounts",
+      "when": "",
+      "ms": 1477,
+      "flags": [
+        "changed"
+      ],
+      "was": "Six pieces!"
+    },
+    {
+      "path": [
+        "puzzleCounts",
+        "2"
+      ],
+      "text": "Nine pieces.",
+      "voice": "sparkle",
+      "key": "puzzleCounts.2",
+      "part": "puzzleCounts",
+      "when": "",
+      "ms": 1433,
+      "flags": [
+        "changed"
+      ],
+      "was": "Nine pieces!"
+    },
+    {
+      "path": [
+        "puzzleCounts",
+        "3"
+      ],
+      "text": "Twelve pieces.",
+      "voice": "sparkle",
+      "key": "puzzleCounts.3",
+      "part": "puzzleCounts",
+      "when": "",
+      "ms": 1381,
+      "flags": [
+        "changed"
+      ],
+      "was": "Twelve pieces!"
+    },
+    {
+      "path": [
+        "coloringPick"
+      ],
+      "text": "Pick a page to color.",
+      "voice": "sparkle",
+      "key": "coloringPick",
+      "part": "",
+      "when": "",
+      "ms": 1614,
+      "flags": [
+        "changed"
+      ],
+      "was": "Pick a page to color!"
+    },
+    {
+      "path": [
+        "coloringHow",
+        "touch"
+      ],
+      "text": "Pick a color, then tap to paint.",
+      "voice": "sparkle",
+      "key": "coloringHow.touch",
+      "part": "coloringHow",
+      "when": "",
+      "ms": 2675,
+      "flags": [
+        "changed"
+      ],
+      "was": "Pick a color, then tap to paint!"
+    },
+    {
+      "path": [
+        "coloringHow",
+        "mouse"
+      ],
+      "text": "Pick a color, then click to paint.",
+      "voice": "sparkle",
+      "key": "coloringHow.mouse",
+      "part": "coloringHow",
+      "when": "",
+      "ms": 2297,
+      "flags": [
+        "changed"
+      ],
+      "was": "Pick a color, then click to paint!"
+    },
+    {
+      "path": [
+        "theaterName"
+      ],
+      "text": "Sparkle's Theater.",
+      "voice": "sparkle",
+      "key": "theaterName",
+      "part": "",
+      "when": "",
+      "ms": 1495,
+      "flags": [
+        "changed"
+      ],
+      "was": "Sparkle's Theater!"
+    },
+    {
+      "path": [
+        "theaterPick"
+      ],
+      "text": "Pick a video to watch.",
+      "voice": "sparkle",
+      "key": "theaterPick",
+      "part": "",
+      "when": "",
+      "ms": 1652,
+      "flags": [
+        "changed"
+      ],
+      "was": "Pick a video to watch!"
+    },
+    {
+      "path": [
+        "videoEnd"
+      ],
+      "text": "The end. Great watching.",
+      "voice": "sparkle",
+      "key": "videoEnd",
+      "part": "",
+      "when": "",
+      "ms": 2144,
+      "flags": [
+        "changed"
+      ],
+      "was": "The end! Great watching!"
+    },
+    {
+      "path": [
+        "videoOffline"
+      ],
+      "text": "Oh no, the video can't play right now.",
+      "voice": "sparkle",
+      "key": "videoOffline",
+      "part": "",
+      "when": "",
+      "ms": 3234,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "numbers",
+        "0"
+      ],
+      "text": "one",
+      "voice": "sparkle",
+      "key": "numbers.0",
+      "part": "numbers",
+      "when": "",
+      "ms": 559,
+      "flags": []
+    },
+    {
+      "path": [
+        "numbers",
+        "1"
+      ],
+      "text": "two",
+      "voice": "sparkle",
+      "key": "numbers.1",
+      "part": "numbers",
+      "when": "",
+      "ms": 459,
+      "flags": []
+    },
+    {
+      "path": [
+        "numbers",
+        "2"
+      ],
+      "text": "three",
+      "voice": "sparkle",
+      "key": "numbers.2",
+      "part": "numbers",
+      "when": "",
+      "ms": 722,
+      "flags": []
+    },
+    {
+      "path": [
+        "numbers",
+        "3"
+      ],
+      "text": "four",
+      "voice": "sparkle",
+      "key": "numbers.3",
+      "part": "numbers",
+      "when": "",
+      "ms": 712,
+      "flags": []
+    },
+    {
+      "path": [
+        "numbers",
+        "4"
+      ],
+      "text": "five",
+      "voice": "sparkle",
+      "key": "numbers.4",
+      "part": "numbers",
+      "when": "",
+      "ms": 732,
+      "flags": []
+    },
+    {
+      "path": [
+        "numbers",
+        "5"
+      ],
+      "text": "six",
+      "voice": "sparkle",
+      "key": "numbers.5",
+      "part": "numbers",
+      "when": "",
+      "ms": 729,
+      "flags": []
+    },
+    {
+      "path": [
+        "numbers",
+        "6"
+      ],
+      "text": "seven",
+      "voice": "sparkle",
+      "key": "numbers.6",
+      "part": "numbers",
+      "when": "",
+      "ms": 775,
+      "flags": []
+    },
+    {
+      "path": [
+        "numbers",
+        "7"
+      ],
+      "text": "eight",
+      "voice": "sparkle",
+      "key": "numbers.7",
+      "part": "numbers",
+      "when": "",
+      "ms": 467,
+      "flags": []
+    },
+    {
+      "path": [
+        "numbers",
+        "8"
+      ],
+      "text": "nine",
+      "voice": "sparkle",
+      "key": "numbers.8",
+      "part": "numbers",
+      "when": "",
+      "ms": 695,
+      "flags": []
+    },
+    {
+      "path": [
+        "numbers",
+        "9"
+      ],
+      "text": "ten",
+      "voice": "sparkle",
+      "key": "numbers.9",
+      "part": "numbers",
+      "when": "",
+      "ms": 565,
+      "flags": []
+    },
+    {
+      "path": [
+        "praise",
+        "0"
+      ],
+      "text": "Great job.",
+      "voice": "sparkle",
+      "key": "praise.0",
+      "part": "praise",
+      "when": "",
+      "ms": 2275,
+      "flags": [
+        "changed"
+      ],
+      "was": "Great job!"
+    },
+    {
+      "path": [
+        "praise",
+        "1"
+      ],
+      "text": "Yay.",
+      "voice": "sparkle",
+      "key": "praise.1",
+      "part": "praise",
+      "when": "",
+      "ms": 1061,
+      "flags": [
+        "changed"
+      ],
+      "was": "Yay!"
+    },
+    {
+      "path": [
+        "praise",
+        "2"
+      ],
+      "text": "You did it.",
+      "voice": "sparkle",
+      "key": "praise.2",
+      "part": "praise",
+      "when": "",
+      "ms": 903,
+      "flags": [
+        "changed"
+      ],
+      "was": "You did it!"
+    },
+    {
+      "path": [
+        "praise",
+        "3"
+      ],
+      "text": "Amazing.",
+      "voice": "sparkle",
+      "key": "praise.3",
+      "part": "praise",
+      "when": "",
+      "ms": 997,
+      "flags": [
+        "changed"
+      ],
+      "was": "Amazing!"
+    },
+    {
+      "path": [
+        "praise",
+        "4"
+      ],
+      "text": "Super.",
+      "voice": "sparkle",
+      "key": "praise.4",
+      "part": "praise",
+      "when": "",
+      "ms": 760,
+      "flags": [
+        "changed"
+      ],
+      "was": "Super!"
+    },
+    {
+      "path": [
+        "praise",
+        "5"
+      ],
+      "text": "Hooray.",
+      "voice": "sparkle",
+      "key": "praise.5",
+      "part": "praise",
+      "when": "",
+      "ms": 790,
+      "flags": [
+        "changed"
+      ],
+      "was": "Hooray!"
+    },
+    {
+      "path": [
+        "tryAgain"
+      ],
+      "text": "Hmm, let's try again.",
+      "voice": "sparkle",
+      "key": "tryAgain",
+      "part": "",
+      "when": "",
+      "ms": 2054,
+      "flags": [
+        "changed"
+      ],
+      "was": "Hmm, let's try again!"
+    },
+    {
+      "path": [
+        "shelf",
+        "showMap"
+      ],
+      "text": "The world map.",
+      "voice": "sparkle",
+      "key": "shelf.showMap",
+      "part": "shelf",
+      "when": "The game shelf (the list view beside the world map, Shelf.tsx): every game as a picture card.",
+      "ms": 1370,
+      "flags": [
+        "changed"
+      ],
+      "was": "The world map!"
+    },
+    {
+      "path": [
+        "shelf",
+        "showList"
+      ],
+      "text": "All the games.",
+      "voice": "sparkle",
+      "key": "shelf.showList",
+      "part": "shelf",
+      "when": "The game shelf (the list view beside the world map, Shelf.tsx): every game as a picture card.",
+      "ms": 1423,
+      "flags": [
+        "changed"
+      ],
+      "was": "All the games!"
+    },
+    {
+      "path": [
+        "shelf",
+        "hello"
+      ],
+      "text": "Pick any game.",
+      "voice": "sparkle",
+      "key": "shelf.hello",
+      "part": "shelf",
+      "when": "The game shelf (the list view beside the world map, Shelf.tsx): every game as a picture card.",
+      "ms": 1303,
+      "flags": [
+        "changed"
+      ],
+      "was": "Pick any game!"
+    },
+    {
+      "path": [
+        "shelf",
+        "surprise"
+      ],
+      "text": "Surprise.",
+      "voice": "sparkle",
+      "key": "shelf.surprise",
+      "part": "shelf",
+      "when": "The game shelf (the list view beside the world map, Shelf.tsx): every game as a picture card.",
+      "ms": 1238,
+      "flags": [
+        "changed"
+      ],
+      "was": "Surprise!"
+    },
+    {
+      "path": [
+        "shelf",
+        "loved"
+      ],
+      "text": "Yay, a favorite.",
+      "voice": "sparkle",
+      "key": "shelf.loved",
+      "part": "shelf",
+      "when": "The game shelf (the list view beside the world map, Shelf.tsx): every game as a picture card.",
+      "ms": 1822,
+      "flags": [
+        "changed"
+      ],
+      "was": "Yay, a favorite!"
+    },
+    {
+      "path": [
+        "shelf",
+        "favorites"
+      ],
+      "text": "Your favorites.",
+      "voice": "sparkle",
+      "key": "shelf.favorites",
+      "part": "shelf",
+      "when": "The game shelf (the list view beside the world map, Shelf.tsx): every game as a picture card.",
+      "ms": 1192,
+      "flags": [
+        "changed"
+      ],
+      "was": "Your favorites!"
+    },
+    {
+      "path": [
+        "shelf",
+        "rows",
+        "house"
+      ],
+      "text": "Agong's house.",
+      "voice": "sparkle",
+      "key": "shelf.rows.house",
+      "part": "shelf › rows",
+      "when": "",
+      "ms": 1426,
+      "flags": [
+        "twice",
+        "changed"
+      ],
+      "was": "Agong's house!"
+    },
+    {
+      "path": [
+        "shelf",
+        "rows",
+        "mall"
+      ],
+      "text": "Mall day.",
+      "voice": "sparkle",
+      "key": "shelf.rows.mall",
+      "part": "shelf › rows",
+      "when": "",
+      "ms": 1013,
+      "flags": [
+        "changed"
+      ],
+      "was": "Mall day!"
+    },
+    {
+      "path": [
+        "shelf",
+        "rows",
+        "krabi"
+      ],
+      "text": "Krabi.",
+      "voice": "sparkle",
+      "key": "shelf.rows.krabi",
+      "part": "shelf › rows",
+      "when": "",
+      "ms": 774,
+      "flags": [
+        "changed"
+      ],
+      "was": "Krabi!"
+    },
+    {
+      "path": [
+        "shelf",
+        "rows",
+        "nan"
+      ],
+      "text": "Nan.",
+      "voice": "sparkle",
+      "key": "shelf.rows.nan",
+      "part": "shelf › rows",
+      "when": "",
+      "ms": 609,
+      "flags": [
+        "changed"
+      ],
+      "was": "Nan!"
+    },
+    {
+      "path": [
+        "shelf",
+        "rows",
+        "samet"
+      ],
+      "text": "Koh Samet.",
+      "voice": "sparkle",
+      "key": "shelf.rows.samet",
+      "part": "shelf › rows",
+      "when": "",
+      "ms": 1535,
+      "flags": [
+        "changed"
+      ],
+      "was": "Koh Samet!"
+    },
+    {
+      "path": [
+        "shelf",
+        "rows",
+        "australia"
+      ],
+      "text": "Australia.",
+      "voice": "sparkle",
+      "key": "shelf.rows.australia",
+      "part": "shelf › rows",
+      "when": "",
+      "ms": 898,
+      "flags": [
+        "changed"
+      ],
+      "was": "Australia!"
+    },
+    {
+      "path": [
+        "shelf",
+        "rows",
+        "china"
+      ],
+      "text": "China.",
+      "voice": "sparkle",
+      "key": "shelf.rows.china",
+      "part": "shelf › rows",
+      "when": "",
+      "ms": 689,
+      "flags": [
+        "changed"
+      ],
+      "was": "China!"
+    },
+    {
+      "path": [
+        "shelf",
+        "rows",
+        "egypt"
+      ],
+      "text": "Egypt.",
+      "voice": "sparkle",
+      "key": "shelf.rows.egypt",
+      "part": "shelf › rows",
+      "when": "",
+      "ms": 658,
+      "flags": [
+        "changed"
+      ],
+      "was": "Egypt!"
+    },
+    {
+      "path": [
+        "shelf",
+        "rows",
+        "italy"
+      ],
+      "text": "Italy.",
+      "voice": "sparkle",
+      "key": "shelf.rows.italy",
+      "part": "shelf › rows",
+      "when": "",
+      "ms": 598,
+      "flags": [
+        "changed"
+      ],
+      "was": "Italy!"
+    },
+    {
+      "path": [
+        "shelf",
+        "rows",
+        "peru"
+      ],
+      "text": "Peru.",
+      "voice": "sparkle",
+      "key": "shelf.rows.peru",
+      "part": "shelf › rows",
+      "when": "",
+      "ms": 699,
+      "flags": [
+        "changed"
+      ],
+      "was": "Peru!"
+    },
+    {
+      "path": [
+        "shelf",
+        "rows",
+        "canada"
+      ],
+      "text": "Canada.",
+      "voice": "sparkle",
+      "key": "shelf.rows.canada",
+      "part": "shelf › rows",
+      "when": "",
+      "ms": 614,
+      "flags": [
+        "changed"
+      ],
+      "was": "Canada!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/street"
+      ],
+      "text": "Agong's house.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/street",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1426,
+      "flags": [
+        "twice",
+        "changed"
+      ],
+      "was": "Agong's house!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/upstairs"
+      ],
+      "text": "Your room.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/upstairs",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 986,
+      "flags": [
+        "changed"
+      ],
+      "was": "Your room!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/wardrobe"
+      ],
+      "text": "Your wardrobe.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/wardrobe",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1005,
+      "flags": [
+        "changed"
+      ],
+      "was": "Your wardrobe!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/map"
+      ],
+      "text": "Where should we fly?",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/map",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1429,
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/hall"
+      ],
+      "text": "HarborLand.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/hall",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1122,
+      "flags": [
+        "changed"
+      ],
+      "was": "HarborLand!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/vet"
+      ],
+      "text": "The vet.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/vet",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 698,
+      "flags": [
+        "changed"
+      ],
+      "was": "The vet!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/barber"
+      ],
+      "text": "The barber.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/barber",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 965,
+      "flags": [
+        "changed"
+      ],
+      "was": "The barber!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/cafe"
+      ],
+      "text": "The cafe.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/cafe",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1257,
+      "flags": [
+        "changed"
+      ],
+      "was": "The cafe!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/race"
+      ],
+      "text": "The racing slide.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/race",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1687,
+      "flags": [
+        "changed"
+      ],
+      "was": "The racing slide!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/blocks"
+      ],
+      "text": "Giant blocks.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/blocks",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1775,
+      "flags": [
+        "changed"
+      ],
+      "was": "Giant blocks!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/mountain"
+      ],
+      "text": "The climbing wall.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/mountain",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1484,
+      "flags": [
+        "changed"
+      ],
+      "was": "The climbing wall!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/boxing"
+      ],
+      "text": "Muay Thai.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/boxing",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1502,
+      "flags": [
+        "changed"
+      ],
+      "was": "Muay Thai!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/skypod"
+      ],
+      "text": "The sky pod.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/skypod",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1226,
+      "flags": [
+        "changed"
+      ],
+      "was": "The sky pod!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/frame"
+      ],
+      "text": "The big frame.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/frame",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1892,
+      "flags": [
+        "changed"
+      ],
+      "was": "The big frame!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/pizza"
+      ],
+      "text": "Pizza time.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/pizza",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 866,
+      "flags": [
+        "changed"
+      ],
+      "was": "Pizza time!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/feed"
+      ],
+      "text": "Feed the elephants.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/feed",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1327,
+      "flags": [
+        "changed"
+      ],
+      "was": "Feed the elephants!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/drinks"
+      ],
+      "text": "The elephant cafe.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/drinks",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1653,
+      "flags": [
+        "changed"
+      ],
+      "was": "The elephant cafe!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/pier"
+      ],
+      "text": "Ribbons on the boat.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/pier",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1678,
+      "flags": [
+        "changed"
+      ],
+      "was": "Ribbons on the boat!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/bay"
+      ],
+      "text": "The boat ride.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/bay",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1453,
+      "flags": [
+        "changed"
+      ],
+      "was": "The boat ride!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/village"
+      ],
+      "text": "Floating football.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/village",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1575,
+      "flags": [
+        "changed"
+      ],
+      "was": "Floating football!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/boatrace"
+      ],
+      "text": "The boat race.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/boatrace",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1186,
+      "flags": [
+        "changed"
+      ],
+      "was": "The boat race!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/drive"
+      ],
+      "text": "The mountain road.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/drive",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1358,
+      "flags": [
+        "changed"
+      ],
+      "was": "The mountain road!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/mushrooms"
+      ],
+      "text": "The mushroom farm.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/mushrooms",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1571,
+      "flags": [
+        "changed"
+      ],
+      "was": "The mushroom farm!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/rice"
+      ],
+      "text": "The rice farm.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/rice",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1251,
+      "flags": [
+        "changed"
+      ],
+      "was": "The rice farm!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/salt"
+      ],
+      "text": "The salt wells.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/salt",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1682,
+      "flags": [
+        "changed"
+      ],
+      "was": "The salt wells!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/island"
+      ],
+      "text": "The island.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/island",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1352,
+      "flags": [
+        "changed"
+      ],
+      "was": "The island!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/jetski"
+      ],
+      "text": "The jet ski.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/jetski",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1519,
+      "flags": [
+        "changed"
+      ],
+      "was": "The jet ski!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/sandcastle"
+      ],
+      "text": "The sandcastle.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/sandcastle",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1386,
+      "flags": [
+        "changed"
+      ],
+      "was": "The sandcastle!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/snorkel"
+      ],
+      "text": "Snorkeling.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/snorkel",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 954,
+      "flags": [
+        "changed"
+      ],
+      "was": "Snorkeling!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/hideseek"
+      ],
+      "text": "Hide and seek.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/hideseek",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1619,
+      "flags": [
+        "changed"
+      ],
+      "was": "Hide and seek!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "thailand/fireshow"
+      ],
+      "text": "The fire show.",
+      "voice": "sparkle",
+      "key": "shelf.games.thailand/fireshow",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1499,
+      "flags": [
+        "changed"
+      ],
+      "was": "The fire show!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "australia/outback"
+      ],
+      "text": "The Red Outback.",
+      "voice": "sparkle",
+      "key": "shelf.games.australia/outback",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1754,
+      "flags": [
+        "changed"
+      ],
+      "was": "The Red Outback!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "australia/forest"
+      ],
+      "text": "The gum tree forest.",
+      "voice": "sparkle",
+      "key": "shelf.games.australia/forest",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1445,
+      "flags": [
+        "changed"
+      ],
+      "was": "The gum tree forest!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "australia/reef"
+      ],
+      "text": "The Great Barrier Reef.",
+      "voice": "sparkle",
+      "key": "shelf.games.australia/reef",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 2901,
+      "flags": [
+        "changed"
+      ],
+      "was": "The Great Barrier Reef!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "australia/stars"
+      ],
+      "text": "The starry night.",
+      "voice": "sparkle",
+      "key": "shelf.games.australia/stars",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1399,
+      "flags": [
+        "changed"
+      ],
+      "was": "The starry night!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "australia/croc"
+      ],
+      "text": "Crocodile River.",
+      "voice": "sparkle",
+      "key": "shelf.games.australia/croc",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1216,
+      "flags": [
+        "changed"
+      ],
+      "was": "Crocodile River!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "australia/postcard"
+      ],
+      "text": "The beach postcard.",
+      "voice": "sparkle",
+      "key": "shelf.games.australia/postcard",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1643,
+      "flags": [
+        "changed"
+      ],
+      "was": "The beach postcard!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "china/bamboo"
+      ],
+      "text": "The bamboo forest.",
+      "voice": "sparkle",
+      "key": "shelf.games.china/bamboo",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1385,
+      "flags": [
+        "changed"
+      ],
+      "was": "The bamboo forest!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "china/wall"
+      ],
+      "text": "The Great Wall.",
+      "voice": "sparkle",
+      "key": "shelf.games.china/wall",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1180,
+      "flags": [
+        "changed"
+      ],
+      "was": "The Great Wall!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "china/hotpot"
+      ],
+      "text": "Hotpot night.",
+      "voice": "sparkle",
+      "key": "shelf.games.china/hotpot",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1333,
+      "flags": [
+        "changed"
+      ],
+      "was": "Hotpot night!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "china/ice"
+      ],
+      "text": "The ice castle.",
+      "voice": "sparkle",
+      "key": "shelf.games.china/ice",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1739,
+      "flags": [
+        "changed"
+      ],
+      "was": "The ice castle!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "china/dumplings"
+      ],
+      "text": "The dumpling house.",
+      "voice": "sparkle",
+      "key": "shelf.games.china/dumplings",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1926,
+      "flags": [
+        "changed"
+      ],
+      "was": "The dumpling house!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "china/tea"
+      ],
+      "text": "The tea hill.",
+      "voice": "sparkle",
+      "key": "shelf.games.china/tea",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1327,
+      "flags": [
+        "changed"
+      ],
+      "was": "The tea hill!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "egypt/pyramid"
+      ],
+      "text": "Build a pyramid.",
+      "voice": "sparkle",
+      "key": "shelf.games.egypt/pyramid",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1349,
+      "flags": [
+        "changed"
+      ],
+      "was": "Build a pyramid!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "egypt/passage"
+      ],
+      "text": "The secret passage.",
+      "voice": "sparkle",
+      "key": "shelf.games.egypt/passage",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1841,
+      "flags": [
+        "changed"
+      ],
+      "was": "The secret passage!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "egypt/sphinx"
+      ],
+      "text": "Wake the Sphinx.",
+      "voice": "sparkle",
+      "key": "shelf.games.egypt/sphinx",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1686,
+      "flags": [
+        "changed"
+      ],
+      "was": "Wake the Sphinx!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "egypt/nile"
+      ],
+      "text": "Sail the Nile.",
+      "voice": "sparkle",
+      "key": "shelf.games.egypt/nile",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1605,
+      "flags": [
+        "changed"
+      ],
+      "was": "Sail the Nile!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "egypt/scribe"
+      ],
+      "text": "Write like a pharaoh.",
+      "voice": "sparkle",
+      "key": "shelf.games.egypt/scribe",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1529,
+      "flags": [
+        "changed"
+      ],
+      "was": "Write like a pharaoh!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "egypt/market"
+      ],
+      "text": "Miu's market.",
+      "voice": "sparkle",
+      "key": "shelf.games.egypt/market",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1091,
+      "flags": [
+        "changed"
+      ],
+      "was": "Miu's market!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "italy/pizzeria"
+      ],
+      "text": "Make a pizza.",
+      "voice": "sparkle",
+      "key": "shelf.games.italy/pizzeria",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1566,
+      "flags": [
+        "changed"
+      ],
+      "was": "Make a pizza!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "italy/olives"
+      ],
+      "text": "The olive grove.",
+      "voice": "sparkle",
+      "key": "shelf.games.italy/olives",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1514,
+      "flags": [
+        "changed"
+      ],
+      "was": "The olive grove!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "italy/colosseum"
+      ],
+      "text": "The Colosseum.",
+      "voice": "sparkle",
+      "key": "shelf.games.italy/colosseum",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1421,
+      "flags": [
+        "changed"
+      ],
+      "was": "The Colosseum!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "italy/venice"
+      ],
+      "text": "Venice.",
+      "voice": "sparkle",
+      "key": "shelf.games.italy/venice",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 776,
+      "flags": [
+        "changed"
+      ],
+      "was": "Venice!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "italy/etna"
+      ],
+      "text": "Snow on a volcano.",
+      "voice": "sparkle",
+      "key": "shelf.games.italy/etna",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 2076,
+      "flags": [
+        "changed"
+      ],
+      "was": "Snow on a volcano!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "italy/trevi"
+      ],
+      "text": "The Trevi Fountain.",
+      "voice": "sparkle",
+      "key": "shelf.games.italy/trevi",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1970,
+      "flags": [
+        "changed"
+      ],
+      "was": "The Trevi Fountain!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "peru/alpaca"
+      ],
+      "text": "Luna's fluffy day.",
+      "voice": "sparkle",
+      "key": "shelf.games.peru/alpaca",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1857,
+      "flags": [
+        "changed"
+      ],
+      "was": "Luna's fluffy day!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "peru/machu-picchu"
+      ],
+      "text": "The mountain terraces.",
+      "voice": "sparkle",
+      "key": "shelf.games.peru/machu-picchu",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 2012,
+      "flags": [
+        "changed"
+      ],
+      "was": "The mountain terraces!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "peru/penguins"
+      ],
+      "text": "The penguin cliff.",
+      "voice": "sparkle",
+      "key": "shelf.games.peru/penguins",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1626,
+      "flags": [
+        "changed"
+      ],
+      "was": "The penguin cliff!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "peru/river"
+      ],
+      "text": "Swim with Rosa.",
+      "voice": "sparkle",
+      "key": "shelf.games.peru/river",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1684,
+      "flags": [
+        "changed"
+      ],
+      "was": "Swim with Rosa!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "canada/snowman"
+      ],
+      "text": "The snowman parade.",
+      "voice": "sparkle",
+      "key": "shelf.games.canada/snowman",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1841,
+      "flags": [
+        "changed"
+      ],
+      "was": "The snowman parade!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "canada/bike"
+      ],
+      "text": "The mountain bike.",
+      "voice": "sparkle",
+      "key": "shelf.games.canada/bike",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1164,
+      "flags": [
+        "changed"
+      ],
+      "was": "The mountain bike!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "canada/campfire"
+      ],
+      "text": "The campfire night.",
+      "voice": "sparkle",
+      "key": "shelf.games.canada/campfire",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1775,
+      "flags": [
+        "changed"
+      ],
+      "was": "The campfire night!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "canada/canoe"
+      ],
+      "text": "The red canoe.",
+      "voice": "sparkle",
+      "key": "shelf.games.canada/canoe",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1662,
+      "flags": [
+        "changed"
+      ],
+      "was": "The red canoe!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "canada/whales"
+      ],
+      "text": "Whale peek-a-boo.",
+      "voice": "sparkle",
+      "key": "shelf.games.canada/whales",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1586,
+      "flags": [
+        "changed"
+      ],
+      "was": "Whale peek-a-boo!"
+    },
+    {
+      "path": [
+        "shelf",
+        "games",
+        "canada/bath"
+      ],
+      "text": "Misty's bubble bath.",
+      "voice": "sparkle",
+      "key": "shelf.games.canada/bath",
+      "part": "shelf › games",
+      "when": "",
+      "ms": 1457,
+      "flags": [
+        "changed"
+      ],
+      "was": "Misty's bubble bath!"
+    }
+  ]
+}

@@ -1,0 +1,570 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "samet.snorkel",
+  "title": "Thailand › Samet › Snorkel",
+  "intro": "",
+  "page": "thailand-samet-snorkel.html",
+  "audio": null,
+  "lines": 25,
+  "seconds": 58,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "samet.snorkel.float.touch",
+      "text": "Hold your finger in the water to swim.",
+      "flags": [
+        "long",
+        "twice",
+        "changed"
+      ],
+      "was": "Hold your finger in the water to swim!"
+    },
+    {
+      "key": "samet.snorkel.float.mouse",
+      "text": "Click and hold in the water to swim.",
+      "flags": [
+        "twice",
+        "changed"
+      ],
+      "was": "Click and hold in the water to swim!"
+    },
+    {
+      "key": "samet.snorkel.follow",
+      "text": "Follow the parrotfish.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Follow the parrotfish!"
+    },
+    {
+      "key": "samet.snorkel.cuttle.touch",
+      "text": "Tap the cuttlefish to swim to it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the cuttlefish to swim to it!"
+    },
+    {
+      "key": "samet.snorkel.cuttle.mouse",
+      "text": "Click the cuttlefish to swim to it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the cuttlefish to swim to it!"
+    },
+    {
+      "key": "samet.snorkel.again.0",
+      "text": "Whoosh. Find it again.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Whoosh! Find it again!"
+    },
+    {
+      "key": "samet.snorkel.pink",
+      "text": "It turned pink, just for you.",
+      "flags": [
+        "changed"
+      ],
+      "was": "It turned pink, just for you!"
+    },
+    {
+      "key": "samet.snorkel.coral",
+      "text": "Coral is alive. Fish live in it.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Coral is alive! Fish live in it."
+    },
+    {
+      "key": "samet.snorkel.colors",
+      "text": "Cuttlefish change color to talk.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Cuttlefish change color to talk!"
+    },
+    {
+      "key": "samet.snorkel.hint.float.touch",
+      "text": "Hold your finger in the water to swim.",
+      "flags": [
+        "long",
+        "twice",
+        "changed"
+      ],
+      "was": "Hold your finger in the water to swim!"
+    },
+    {
+      "key": "samet.snorkel.hint.float.mouse",
+      "text": "Click and hold in the water to swim.",
+      "flags": [
+        "twice",
+        "changed"
+      ],
+      "was": "Click and hold in the water to swim!"
+    },
+    {
+      "key": "samet.snorkel.hint.follow.touch",
+      "text": "Tap the parrotfish to follow it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the parrotfish to follow it!"
+    },
+    {
+      "key": "samet.snorkel.hint.follow.mouse",
+      "text": "Click the parrotfish to follow it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the parrotfish to follow it!"
+    },
+    {
+      "key": "samet.snorkel.hint.cuttle.touch",
+      "text": "Tap the cuttlefish.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the cuttlefish!"
+    },
+    {
+      "key": "samet.snorkel.hint.cuttle.mouse",
+      "text": "Click the cuttlefish.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the cuttlefish!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "jump"
+      ],
+      "text": "Masks on! Jump in!",
+      "voice": "pelican",
+      "key": "samet.snorkel.jump",
+      "part": "samet › snorkel",
+      "when": "The captain (the pelican) toots and sends her in; Sparkle says what each round is for (the first two before her first touch), the facts the first time (coral when she first bumps or pokes one, the cuttlefish when it first flashes, a reef animal's name when she first pokes it), and after a while with nothing done what to do. Dad blows bubble rings.",
+      "ms": 2064,
+      "flags": []
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "float",
+        "touch"
+      ],
+      "text": "Hold your finger in the water to swim.",
+      "voice": "sparkle",
+      "key": "samet.snorkel.float.touch",
+      "part": "samet › snorkel › float",
+      "when": "Snorkeling at Ko Kudi (snorkel/): the captain's boat, float, follow the parrotfish, the cuttlefish.",
+      "ms": 3658,
+      "flags": [
+        "long",
+        "twice",
+        "changed"
+      ],
+      "was": "Hold your finger in the water to swim!"
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "float",
+        "mouse"
+      ],
+      "text": "Click and hold in the water to swim.",
+      "voice": "sparkle",
+      "key": "samet.snorkel.float.mouse",
+      "part": "samet › snorkel › float",
+      "when": "Sparkle, after a while with nothing done.",
+      "ms": 2826,
+      "flags": [
+        "twice",
+        "changed"
+      ],
+      "was": "Click and hold in the water to swim!"
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "follow"
+      ],
+      "text": "Follow the parrotfish.",
+      "voice": "sparkle",
+      "key": "samet.snorkel.follow",
+      "part": "samet › snorkel",
+      "when": "",
+      "ms": 2205,
+      "flags": [
+        "changed"
+      ],
+      "was": "Follow the parrotfish!"
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "cuttle",
+        "touch"
+      ],
+      "text": "Tap the cuttlefish to swim to it.",
+      "voice": "sparkle",
+      "key": "samet.snorkel.cuttle.touch",
+      "part": "samet › snorkel › cuttle",
+      "when": "",
+      "ms": 2222,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the cuttlefish to swim to it!"
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "cuttle",
+        "mouse"
+      ],
+      "text": "Click the cuttlefish to swim to it.",
+      "voice": "sparkle",
+      "key": "samet.snorkel.cuttle.mouse",
+      "part": "samet › snorkel › cuttle",
+      "when": "",
+      "ms": 2679,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the cuttlefish to swim to it!"
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "again",
+        "0"
+      ],
+      "text": "Whoosh. Find it again.",
+      "voice": "sparkle",
+      "key": "samet.snorkel.again.0",
+      "part": "samet › snorkel › again",
+      "when": "",
+      "ms": 2258,
+      "flags": [
+        "changed"
+      ],
+      "was": "Whoosh! Find it again!"
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "again",
+        "1"
+      ],
+      "text": "Where did it go?",
+      "voice": "sparkle",
+      "key": "samet.snorkel.again.1",
+      "part": "samet › snorkel › again",
+      "when": "",
+      "ms": 1261,
+      "flags": []
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "pink"
+      ],
+      "text": "It turned pink, just for you.",
+      "voice": "sparkle",
+      "key": "samet.snorkel.pink",
+      "part": "samet › snorkel",
+      "when": "",
+      "ms": 2927,
+      "flags": [
+        "changed"
+      ],
+      "was": "It turned pink, just for you!"
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "coral"
+      ],
+      "text": "Coral is alive. Fish live in it.",
+      "voice": "sparkle",
+      "key": "samet.snorkel.coral",
+      "part": "samet › snorkel",
+      "when": "",
+      "ms": 3210,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Coral is alive! Fish live in it."
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "colors"
+      ],
+      "text": "Cuttlefish change color to talk.",
+      "voice": "sparkle",
+      "key": "samet.snorkel.colors",
+      "part": "samet › snorkel",
+      "when": "",
+      "ms": 2265,
+      "flags": [
+        "changed"
+      ],
+      "was": "Cuttlefish change color to talk!"
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "urchin"
+      ],
+      "text": "Boing! Prickly!",
+      "voice": "nick",
+      "key": "samet.snorkel.urchin",
+      "part": "samet › snorkel",
+      "when": "",
+      "ms": 1728,
+      "flags": []
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "ring"
+      ],
+      "text": "A bubble ring for you!",
+      "voice": "nick",
+      "key": "samet.snorkel.ring",
+      "part": "samet › snorkel",
+      "when": "",
+      "ms": 1728,
+      "flags": []
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "dad",
+        "0"
+      ],
+      "text": "Blub blub!",
+      "voice": "nick",
+      "key": "samet.snorkel.dad.0",
+      "part": "samet › snorkel › dad",
+      "when": "",
+      "ms": 1416,
+      "flags": []
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "dad",
+        "1"
+      ],
+      "text": "Look at all the fish!",
+      "voice": "nick",
+      "key": "samet.snorkel.dad.1",
+      "part": "samet › snorkel › dad",
+      "when": "",
+      "ms": 1896,
+      "flags": []
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "dad",
+        "2"
+      ],
+      "text": "Swim, swim, swim!",
+      "voice": "nick",
+      "key": "samet.snorkel.dad.2",
+      "part": "samet › snorkel › dad",
+      "when": "",
+      "ms": 1752,
+      "flags": []
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "captain",
+        "0"
+      ],
+      "text": "Toot toot! Ha ha!",
+      "voice": "pelican",
+      "key": "samet.snorkel.captain.0",
+      "part": "samet › snorkel › captain",
+      "when": "",
+      "ms": 2136,
+      "flags": []
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "captain",
+        "1"
+      ],
+      "text": "Good swimming, little one!",
+      "voice": "pelican",
+      "key": "samet.snorkel.captain.1",
+      "part": "samet › snorkel › captain",
+      "when": "",
+      "ms": 1848,
+      "flags": []
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "captain",
+        "2"
+      ],
+      "text": "My boat waits for you, ka!",
+      "voice": "pelican",
+      "key": "samet.snorkel.captain.2",
+      "part": "samet › snorkel › captain",
+      "when": "",
+      "ms": 2520,
+      "flags": []
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "hint",
+        "float",
+        "touch"
+      ],
+      "text": "Hold your finger in the water to swim.",
+      "voice": "sparkle",
+      "key": "samet.snorkel.hint.float.touch",
+      "part": "samet › snorkel › hint › float",
+      "when": "",
+      "ms": 3658,
+      "flags": [
+        "long",
+        "twice",
+        "changed"
+      ],
+      "was": "Hold your finger in the water to swim!"
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "hint",
+        "float",
+        "mouse"
+      ],
+      "text": "Click and hold in the water to swim.",
+      "voice": "sparkle",
+      "key": "samet.snorkel.hint.float.mouse",
+      "part": "samet › snorkel › hint › float",
+      "when": "",
+      "ms": 2826,
+      "flags": [
+        "twice",
+        "changed"
+      ],
+      "was": "Click and hold in the water to swim!"
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "hint",
+        "follow",
+        "touch"
+      ],
+      "text": "Tap the parrotfish to follow it.",
+      "voice": "sparkle",
+      "key": "samet.snorkel.hint.follow.touch",
+      "part": "samet › snorkel › hint › follow",
+      "when": "Sparkle, after a while with nothing done.",
+      "ms": 2396,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the parrotfish to follow it!"
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "hint",
+        "follow",
+        "mouse"
+      ],
+      "text": "Click the parrotfish to follow it.",
+      "voice": "sparkle",
+      "key": "samet.snorkel.hint.follow.mouse",
+      "part": "samet › snorkel › hint › follow",
+      "when": "",
+      "ms": 2525,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the parrotfish to follow it!"
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "hint",
+        "cuttle",
+        "touch"
+      ],
+      "text": "Tap the cuttlefish.",
+      "voice": "sparkle",
+      "key": "samet.snorkel.hint.cuttle.touch",
+      "part": "samet › snorkel › hint › cuttle",
+      "when": "Sparkle, after a while with nothing done.",
+      "ms": 1795,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the cuttlefish!"
+    },
+    {
+      "path": [
+        "samet",
+        "snorkel",
+        "hint",
+        "cuttle",
+        "mouse"
+      ],
+      "text": "Click the cuttlefish.",
+      "voice": "sparkle",
+      "key": "samet.snorkel.hint.cuttle.mouse",
+      "part": "samet › snorkel › hint › cuttle",
+      "when": "",
+      "ms": 1884,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the cuttlefish!"
+    }
+  ]
+}

@@ -1,0 +1,480 @@
+{
+  "kind": "table-read",
+  "place": "egypt",
+  "group": "market",
+  "title": "Egypt › Market",
+  "intro": "",
+  "page": "egypt-market.html",
+  "audio": null,
+  "lines": 22,
+  "seconds": 48,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "market.story",
+      "text": "Welcome to my market stall! Let's make koshari!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "market.order",
+      "text": "Ahlan! One koshari, please!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "market.recipe",
+      "text": "First, the rice.",
+      "flags": [
+        "changed"
+      ],
+      "was": "First, the rice!"
+    },
+    {
+      "key": "market.lentils",
+      "text": "Next, the lentils.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Next, the lentils!"
+    },
+    {
+      "key": "market.pasta",
+      "text": "Now the pasta.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Now the pasta!"
+    },
+    {
+      "key": "market.sauce",
+      "text": "Now the tomato sauce.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Now the tomato sauce!"
+    },
+    {
+      "key": "market.onions",
+      "text": "Crispy onions on top.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Crispy onions on top!"
+    },
+    {
+      "key": "market.wrong",
+      "text": "Look at the recipe. What comes next?",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Look at the recipe! What comes next?"
+    },
+    {
+      "key": "market.yum",
+      "text": "Koshari is a yummy Egyptian food.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Koshari is a yummy Egyptian food!"
+    },
+    {
+      "key": "market.shukranJamal",
+      "text": "Shukran!",
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "key": "market.extra",
+      "text": "Ahlan! Extra crispy onions, please!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "market.pinch",
+      "text": "Add three pinches of onions.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Add three pinches of onions!"
+    },
+    {
+      "key": "market.shukranFennec",
+      "text": "Shukran!",
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "key": "market.pour.touch",
+      "text": "Press and hold to pour. Let go at the gold line.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Press and hold to pour! Let go at the gold line!"
+    },
+    {
+      "key": "market.pour.mouse",
+      "text": "Click and hold to pour. Let go at the gold line.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Click and hold to pour! Let go at the gold line!"
+    },
+    {
+      "key": "market.shukranHippo",
+      "text": "Shukran!",
+      "flags": [
+        "twice"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "market",
+        "story"
+      ],
+      "text": "Welcome to my market stall! Let's make koshari!",
+      "voice": "miu",
+      "key": "market.story",
+      "part": "market",
+      "when": "",
+      "ms": 3294,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "market",
+        "order"
+      ],
+      "text": "Ahlan! One koshari, please!",
+      "voice": "jamal",
+      "key": "market.order",
+      "part": "market",
+      "when": "",
+      "ms": 3224,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "market",
+        "recipe"
+      ],
+      "text": "First, the rice.",
+      "voice": "sparkle",
+      "key": "market.recipe",
+      "part": "market",
+      "when": "",
+      "ms": 1674,
+      "flags": [
+        "changed"
+      ],
+      "was": "First, the rice!"
+    },
+    {
+      "path": [
+        "market",
+        "lentils"
+      ],
+      "text": "Next, the lentils.",
+      "voice": "sparkle",
+      "key": "market.lentils",
+      "part": "market",
+      "when": "",
+      "ms": 2156,
+      "flags": [
+        "changed"
+      ],
+      "was": "Next, the lentils!"
+    },
+    {
+      "path": [
+        "market",
+        "pasta"
+      ],
+      "text": "Now the pasta.",
+      "voice": "sparkle",
+      "key": "market.pasta",
+      "part": "market",
+      "when": "",
+      "ms": 1204,
+      "flags": [
+        "changed"
+      ],
+      "was": "Now the pasta!"
+    },
+    {
+      "path": [
+        "market",
+        "sauce"
+      ],
+      "text": "Now the tomato sauce.",
+      "voice": "sparkle",
+      "key": "market.sauce",
+      "part": "market",
+      "when": "",
+      "ms": 2410,
+      "flags": [
+        "changed"
+      ],
+      "was": "Now the tomato sauce!"
+    },
+    {
+      "path": [
+        "market",
+        "onions"
+      ],
+      "text": "Crispy onions on top.",
+      "voice": "sparkle",
+      "key": "market.onions",
+      "part": "market",
+      "when": "",
+      "ms": 1960,
+      "flags": [
+        "changed"
+      ],
+      "was": "Crispy onions on top!"
+    },
+    {
+      "path": [
+        "market",
+        "wrong"
+      ],
+      "text": "Look at the recipe. What comes next?",
+      "voice": "sparkle",
+      "key": "market.wrong",
+      "part": "market",
+      "when": "",
+      "ms": 3196,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Look at the recipe! What comes next?"
+    },
+    {
+      "path": [
+        "market",
+        "yum"
+      ],
+      "text": "Koshari is a yummy Egyptian food.",
+      "voice": "sparkle",
+      "key": "market.yum",
+      "part": "market",
+      "when": "",
+      "ms": 3128,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Koshari is a yummy Egyptian food!"
+    },
+    {
+      "path": [
+        "market",
+        "shukranJamal"
+      ],
+      "text": "Shukran!",
+      "voice": "jamal",
+      "key": "market.shukranJamal",
+      "part": "market",
+      "when": "",
+      "ms": 903,
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "path": [
+        "market",
+        "shukran"
+      ],
+      "text": "Shukran means thank you!",
+      "voice": "miu",
+      "key": "market.shukran",
+      "part": "market",
+      "when": "",
+      "ms": 1699,
+      "flags": []
+    },
+    {
+      "path": [
+        "market",
+        "extra"
+      ],
+      "text": "Ahlan! Extra crispy onions, please!",
+      "voice": "fennec",
+      "key": "market.extra",
+      "part": "market",
+      "when": "",
+      "ms": 3180,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "market",
+        "pinch"
+      ],
+      "text": "Add three pinches of onions.",
+      "voice": "sparkle",
+      "key": "market.pinch",
+      "part": "market",
+      "when": "",
+      "ms": 2150,
+      "flags": [
+        "changed"
+      ],
+      "was": "Add three pinches of onions!"
+    },
+    {
+      "path": [
+        "market",
+        "count",
+        "0"
+      ],
+      "text": "One!",
+      "voice": "miu",
+      "key": "market.count.0",
+      "part": "market › count",
+      "when": "",
+      "ms": 508,
+      "flags": []
+    },
+    {
+      "path": [
+        "market",
+        "count",
+        "1"
+      ],
+      "text": "Two!",
+      "voice": "miu",
+      "key": "market.count.1",
+      "part": "market › count",
+      "when": "",
+      "ms": 428,
+      "flags": []
+    },
+    {
+      "path": [
+        "market",
+        "count",
+        "2"
+      ],
+      "text": "Three!",
+      "voice": "miu",
+      "key": "market.count.2",
+      "part": "market › count",
+      "when": "",
+      "ms": 475,
+      "flags": []
+    },
+    {
+      "path": [
+        "market",
+        "shukranFennec"
+      ],
+      "text": "Shukran!",
+      "voice": "fennec",
+      "key": "market.shukranFennec",
+      "part": "market",
+      "when": "",
+      "ms": 988,
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "path": [
+        "market",
+        "tea"
+      ],
+      "text": "Ahlan! Mint tea, please!",
+      "voice": "hippo",
+      "key": "market.tea",
+      "part": "market",
+      "when": "",
+      "ms": 2432,
+      "flags": []
+    },
+    {
+      "path": [
+        "market",
+        "pour",
+        "touch"
+      ],
+      "text": "Press and hold to pour. Let go at the gold line.",
+      "voice": "sparkle",
+      "key": "market.pour.touch",
+      "part": "market › pour",
+      "when": "",
+      "ms": 4726,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Press and hold to pour! Let go at the gold line!"
+    },
+    {
+      "path": [
+        "market",
+        "pour",
+        "mouse"
+      ],
+      "text": "Click and hold to pour. Let go at the gold line.",
+      "voice": "sparkle",
+      "key": "market.pour.mouse",
+      "part": "market › pour",
+      "when": "",
+      "ms": 4769,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Click and hold to pour! Let go at the gold line!"
+    },
+    {
+      "path": [
+        "market",
+        "whoops"
+      ],
+      "text": "Whoops! A little too much! Hee hee.",
+      "voice": "miu",
+      "key": "market.whoops",
+      "part": "market",
+      "when": "",
+      "ms": 2810,
+      "flags": []
+    },
+    {
+      "path": [
+        "market",
+        "shukranHippo"
+      ],
+      "text": "Shukran!",
+      "voice": "hippo",
+      "key": "market.shukranHippo",
+      "part": "market",
+      "when": "",
+      "ms": 892,
+      "flags": [
+        "twice"
+      ]
+    }
+  ]
+}

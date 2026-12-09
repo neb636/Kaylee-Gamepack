@@ -1,0 +1,123 @@
+{
+  "kind": "table-read",
+  "place": "poles",
+  "group": "hub.next",
+  "title": "Poles › Hub › Next",
+  "intro": "Back at the globe with a new stamp (or her first look on another day), once per stop: where the balloon is now. Keyed by the next stop on the trail.",
+  "page": "poles-hub-next.html",
+  "audio": null,
+  "lines": 4,
+  "seconds": 13,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "hub.next.floe",
+      "text": "Next stop: across the floating ice.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Next stop: across the floating ice!"
+    },
+    {
+      "key": "hub.next.narwhal",
+      "text": "Next stop: a ride on a narwhal.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Next stop: a ride on a narwhal!"
+    },
+    {
+      "key": "hub.next.coats",
+      "text": "Next stop: the snow is coming.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Next stop: the snow is coming!"
+    },
+    {
+      "key": "hub.next.slide",
+      "text": "Next stop: the bottom of the world.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Next stop: the bottom of the world!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "hub",
+        "next",
+        "floe"
+      ],
+      "text": "Next stop: across the floating ice.",
+      "voice": "sparkle",
+      "key": "hub.next.floe",
+      "part": "hub › next",
+      "when": "",
+      "ms": 3070,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Next stop: across the floating ice!"
+    },
+    {
+      "path": [
+        "hub",
+        "next",
+        "narwhal"
+      ],
+      "text": "Next stop: a ride on a narwhal.",
+      "voice": "sparkle",
+      "key": "hub.next.narwhal",
+      "part": "hub › next",
+      "when": "",
+      "ms": 3969,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Next stop: a ride on a narwhal!"
+    },
+    {
+      "path": [
+        "hub",
+        "next",
+        "coats"
+      ],
+      "text": "Next stop: the snow is coming.",
+      "voice": "sparkle",
+      "key": "hub.next.coats",
+      "part": "hub › next",
+      "when": "",
+      "ms": 3074,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Next stop: the snow is coming!"
+    },
+    {
+      "path": [
+        "hub",
+        "next",
+        "slide"
+      ],
+      "text": "Next stop: the bottom of the world.",
+      "voice": "sparkle",
+      "key": "hub.next.slide",
+      "part": "hub › next",
+      "when": "",
+      "ms": 2830,
+      "flags": [
+        "changed"
+      ],
+      "was": "Next stop: the bottom of the world!"
+    }
+  ]
+}
