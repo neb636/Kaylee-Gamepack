@@ -5,7 +5,7 @@
   "title": "China › Wall › Hiya",
   "intro": "",
   "page": "china-wall-hiya.html",
-  "audio": null,
+  "audio": "china-wall-hiya.mp3",
   "lines": 3,
   "seconds": 4,
   "missing": 0,
@@ -48,6 +48,10 @@
       "ms": 816,
       "flags": [
         "new"
+      ],
+      "span": [
+        0,
+        0.78
       ]
     },
     {
@@ -64,6 +68,10 @@
       "ms": 1968,
       "flags": [
         "new"
+      ],
+      "span": [
+        1.16,
+        3.03
       ]
     },
     {
@@ -80,6 +88,10 @@
       "ms": 1512,
       "flags": [
         "new"
+      ],
+      "span": [
+        3.41,
+        4.85
       ]
     }
   ]
