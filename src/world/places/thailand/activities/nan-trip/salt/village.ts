@@ -58,9 +58,10 @@ export function buildVillage(bag: Bag): Village {
     ...Array.from({ length: 16 }, (_, i) => P.box(0.8, 0.006, 0.07, '#F4F0E8', { at: [-17 + i * 2.3, -0.027, ROAD_Z] })),
     ...[roadN + 0.12, roadF - 0.12].map((z) => P.box(40, 0.05, 0.22, '#7B9C84', { at: [0, -0.07, z] })),
     ...[roadN + 0.03, roadF - 0.03].map((z) => P.box(40, 0.06, 0.05, '#C9C3D6', { at: [0, -0.04, z] })),
-    // The grass verge across the road and the yard in front of the house.
+    // The grass verge across the road and the yard in front of the house: from the wall to the ditch, not under the
+    // road (its top was level with the road's, and the two flickered through each other as the camera moved).
     P.box(40, 0.04, 8, GRASS_DARK, { at: [0, -0.07, roadF - 4.2] }),
-    P.box(5.4, 0.02, 0.9, '#C2B19F', { at: [MURAL.x + 0.2, -0.04, MURAL.z + 0.5] }),
+    P.box(5.4, 0.02, roadF - 0.23 - MURAL.z, '#C2B19F', { at: [MURAL.x + 0.2, -0.04, (MURAL.z + roadF - 0.23) / 2] }),
   ]
   root.add(solid(merge(ground), bag, 0))
   // The wet shine: soft light streaks along the road, and puddles (flat, no lighting: they mirror the pale sky).
@@ -151,11 +152,12 @@ export function buildVillage(bag: Bag): Village {
       .map((x) => P.box(0.025, wallTop - 0.3, 0.02, PLANK_DARK, { at: [hx + x, 0.25 + (wallTop - 0.3) / 2, hz + 1.005] })),
     // The mural's painted frame.
     P.box(MURAL.w + 0.16, MURAL.h + 0.16, 0.02, '#E7A07A', { at: [MURAL.x, MURAL.y, MURAL.z + 0.002] }),
-    // A window with blue shutters on each side, and the door.
+    // A window with blue shutters on each side, and the door. The window stands a little proud of the plank lines
+    // (its face was level with theirs, and they flickered through it).
     ...[-1, 1].flatMap((s) => {
       const x = MURAL.x + s * (MURAL.w / 2 + 0.55)
       return [
-        P.box(0.5, 0.6, 0.03, '#4E4060', { at: [x, 1.45, MURAL.z] }),
+        P.box(0.5, 0.6, 0.03, '#4E4060', { at: [x, 1.45, MURAL.z + 0.015] }),
         ...[-1, 1].map((k) => P.box(0.24, 0.62, 0.04, '#7FB6D9', { at: [x + k * 0.38, 1.45, MURAL.z + 0.01], rot: [0, k * 0.5, 0] })),
         P.box(0.62, 0.05, 0.12, PLANK_DARK, { at: [x, 1.12, MURAL.z + 0.04] }),
       ]
@@ -174,7 +176,7 @@ export function buildVillage(bag: Bag): Village {
   root.add(solid(merge(house), bag, 2))
   const mural = new Group()
   mural.userData.pick = 'mural'
-  mural.position.set(MURAL.x, MURAL.y, MURAL.z + 0.018)
+  mural.position.set(MURAL.x, MURAL.y, MURAL.z + 0.025)
   mural.add(new Mesh(bag.add(new PlaneGeometry(MURAL.w, MURAL.h)), bag.add(new MeshBasicMaterial({ map: muralTexture(bag) }))))
   root.add(mural)
   // ---- The neighbours: a little shop with an awning on the left, a wooden house on stilts on the right ----
