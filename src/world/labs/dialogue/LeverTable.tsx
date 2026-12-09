@@ -8,7 +8,7 @@ export function LeverTable({ provider, speaker, volume }: { provider: Provider; 
     <div className="dl-levers" role="table" aria-label="Voice levers">
       {LEVERS[provider].map((l) => {
         const raw = l.key === 'volume' ? (volume === undefined || volume === 1 ? undefined : volume) : speaker && l.value?.(speaker)
-        const set = raw !== undefined && raw !== '' && raw !== 0
+        const set = raw !== undefined && raw !== ''
         return (
           <div key={l.key} className={`dl-lever ${l.kind}`} role="row">
             <div className="dl-lever-name" role="cell">
