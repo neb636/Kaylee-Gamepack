@@ -3,24 +3,21 @@
 // (`actor`: engine3d/characters/actor.ts) on the same rig, so a film can place him, walk him, hop him, wave and pull faces,
 // and his mouth moves with his voice. The world hands him a pose every frame (`RunPose`) and he eases into it.
 //
-// What the rig has no shape for is built here: his face (the sky-blue mask in a cream ring, the snub nose on a cream
-// muzzle, brown brows, drawn from the puppet's own shapes and lying flush on a wide head), a small golden ruff (tufts
-// above his ears, short ones along his jaw) and the tuft on top, round ears that flop on springs, legs that really run (two bones
-// inside, one smooth tube outside: no joints to see), a long tail on a chain of segments that streams and whips, Ye
-// Ye's red paper lantern on its stick (it swings on a real pendulum and glows with the flame), and little dizzy stars
-// for a bonk. Ye Ye's head is built here too (yeye.ts).
-//
+// lanternRunner.ts sculpts Hou Hou on the rig's pivots. His ears and crest spring as he runs,
+// his two-bone legs and tail bend as smooth tubes, and the lantern swings from his hand.
+// Ye Ye uses the puppet-shaped monkey head below and carries the same lantern in the handoff.
+
 // The run is Subway Surfers fast: a bouncy chibi scamper whose stride follows his speed, arms pumping, the tail streaming
 // behind; a lean and a skip across lanes; a tuck going up and legs reaching down to land; a somersault in a tight ball
 // that stays under the banners; a windmill stumble; a silly bonk with stars (never sad, never hurt); hanging from the
 // dragon kite by one hand. Each pose is a set of numbers; the ones he's in are blended by weights that ease, so he flows
 // from one into the next. The run's feel is on knobs (`?feel=1`).
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, QuadraticBezierCurve3, Quaternion, ShaderMaterial, SphereGeometry, TubeGeometry, Vector3, type Object3D } from 'three'
+import { dressRunner, runnerHead } from './lanternRunner'
 import { bell, clamp, damp, smooth, span } from '../../../../../sdk'
 import { knobs } from '../../../../kit/knobs'
 import { FilmActor } from '../../../../engine3d/characters/actor'
 import type { Rig } from '../../../../engine3d/characters/animal'
-import { raccoonTummy } from '../../../../engine3d/characters/raccoon'
 import type { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid, solidMix, type PartOpts, type V3 } from '../../../../engine3d/geo'
 import { makeHull, outlineMaterial } from '../../../../engine3d/outline'
@@ -470,24 +467,26 @@ export class Lantern {
           P.cyl(0.55 * s, 0.62 * s, capH, C.lanternGold, { at: [0, cy + 1.1 * s + capH / 2 - 0.02 * s, 0] }, 14),
           P.cyl(0.62 * s, 0.55 * s, capH, C.lanternGold, { at: [0, cy - 1.1 * s - capH / 2 + 0.02 * s, 0] }, 14),
           P.cyl(0.08 * s, 0.08 * s, 0.5 * s, C.lanternGold, { at: [0, cy - 1.1 * s - capH - 0.25 * s, 0] }, 6),
-          P.cone(0.22 * s, 0.7 * s, C.lanternRed, { at: [0, cy - 1.1 * s - capH - 0.75 * s, 0], rot: [Math.PI, 0, 0] }, 10),
+          P.cyl(0.12 * s, 0.24 * s, 0.64 * s, C.lanternRed, { at: [0, cy - 1.1 * s - capH - 0.75 * s, 0] }, 16),
         ]),
         bag,
         1.5,
       ),
     )
     // The paper: brightest round its middle where the flame shines through, deeper red at the caps, ribs down it.
-    const paper = P.sphere(s, C.lanternRed, { at: [0, cy, 0], scale: [1, 1.1, 1] }, 28)
+    const paper = P.sphere(s, C.lanternRed, { at: [0, cy, 0], scale: [1, 1.1, 1] }, 64)
     const pos = paper.attributes.position
     const col = paper.attributes.color
-    const deep = new Color('#D42A3A')
-    const bright = new Color('#FF9450')
+    const deep = new Color('#AA203B')
+    const bright = new Color('#FF8B4B')
     const rib = new Color('#B81E30')
     const cc = new Color()
     for (let i = 0; i < pos.count; i++) {
       const y = (pos.getY(i) - cy) / (1.1 * s)
       const lon = Math.atan2(pos.getZ(i), pos.getX(i))
-      cc.copy(deep).lerp(bright, Math.max(0, 1 - y * y) ** 1.6)
+      const pleat = 0.95 + 0.05 * Math.cos(lon * 8)
+      pos.setXYZ(i, pos.getX(i) * pleat, pos.getY(i), pos.getZ(i) * pleat)
+      cc.copy(deep).lerp(bright, Math.max(0, 1 - y * y) ** 2.8)
       cc.lerp(rib, smooth(span(Math.cos(lon * 8), 0.86, 0.98)) * 0.7)
       col.setXYZ(i, cc.r, cc.g, cc.b)
     }
@@ -511,7 +510,7 @@ export class Lantern {
     this.lit = clamp(k)
     const g = 0.42 + 0.58 * this.lit
     this.paper.color.setRGB(g, g * (0.9 + 0.1 * this.lit), g * (0.9 + 0.1 * this.lit))
-    this.glow.uniforms.uK.value = 0.1 + 0.4 * this.lit
+    this.glow.uniforms.uK.value = 0.08 + 0.23 * this.lit
     this.flame.scale.setScalar(this.size * (1.25 + 1.05 * this.lit))
   }
 
@@ -560,27 +559,6 @@ export class Lantern {
   settle() {
     this.fresh = true
   }
-}
-
-/** Takes the rig's little standing legs (baked into its torso, engine3d/characters/animal.ts) away, keeping the round
- *  bottom of the body: every corner that isn't on the torso's capsule shrinks to a point inside it. */
-function dropStubs(rig: Rig, H: number) {
-  const r = 0.155 * H
-  const lo = 0.29 * H
-  const hi = 0.39 * H
-  rig.body.children[0].traverse((o) => {
-    const geo = (o as Mesh).geometry as BufferGeometry | undefined
-    const pos = geo?.attributes.position
-    if (!pos) return
-    for (let i = 0; i < pos.count; i++) {
-      const y = pos.getY(i)
-      const dy = y - clamp(y, lo, hi)
-      const d = Math.hypot(pos.getX(i), dy, pos.getZ(i))
-      if (Math.abs(d - r) > 0.004 * H && y < 0.25 * H) pos.setXYZ(i, 0, 0.3 * H, 0)
-    }
-    pos.needsUpdate = true
-    geo.computeBoundingSphere()
-  })
 }
 
 // ---------------------------------------------------------------- poses
@@ -810,7 +788,7 @@ export class HouHou {
   /** Pretend air streaming past (m/s, along his back): the lab runs him on a treadmill, and the lantern still trails. */
   treadmill = 0
   private lamp: Lantern
-  private head: MonkeyHead
+  private head: ReturnType<typeof runnerHead>
   private t = 0
   private phase = 0
   private w: Record<State, number> = { stand: 1, run: 0, air: 0, roll: 0, kite: 0 }
@@ -853,11 +831,9 @@ export class HouHou {
     this.shadow = rig.root.children[0]
 
     // ---- His own face, ruff and tuft on the rig's head pivot ----
-    this.head = monkeyHead(rig, bag, { fur: C.monkeyFur, cream: C.monkeyCream, sky: C.monkeySky, skyShade: C.monkeySkyShade, brown: C.monkeyBrown, blush: C.monkeyBlush }, { ruffSmall: true, noBlush: true, noShade: true })
+    this.head = runnerHead(rig, bag)
 
-    // ---- Body: the rig's stub legs taken away (his own legs run), a cream tummy ----
-    dropStubs(rig, H)
-    rig.body.add(solidMix([], [raccoonTummy(H, 1, 1, C.monkeyCream)], bag, 0))
+    dressRunner(rig, bag)
 
     // ---- Legs: hip, knee, foot ----
     const standHip = RISE + HIP[1]
@@ -870,7 +846,11 @@ export class HouHou {
       rig.root.add(leg.root)
       this.legHose.push(leg)
       const f = new Group()
-      f.add(solid(P.sphere(0.068 * H, C.monkeyCream, { at: [0, -0.012, 0.024], scale: [0.85, 0.55, 1.3] }, 18), bag, 2.5))
+      const foot = P.sphere(0.061 * H, '#E8A368', { at: [0, -0.011, 0.017], scale: [0.89, 0.53, 1.2] }, 28)
+      const toes = [-1, 0, 1].map(j => P.sphere(0.019 * H, '#F4BB88', {
+        at: [j * 0.024, -0.019, 0.067 - Math.abs(j) * 0.006], scale: [0.87, 0.75, 1.55],
+      }, 20))
+      f.add(solidMix([foot], toes, bag, 1.35))
       rig.root.add(f)
       this.feet.push(f)
     }
