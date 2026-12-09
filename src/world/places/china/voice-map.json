@@ -1281,11 +1281,11 @@
     "file": "b65513c972eb.mp3"
   },
   {
-    "text": "Click two times to jump extra high.",
+    "text": "Click two times to jump high.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3456,
-    "file": "14e56830199a.mp3"
+    "ms": 2760,
+    "file": "b1a61fa37987.mp3"
   },
   {
     "text": "Tap to chop the boards.",
@@ -1295,11 +1295,11 @@
     "file": "02372d545690.mp3"
   },
   {
-    "text": "Click to chop the boards. Or press the up arrow.",
+    "text": "Click to chop the boards.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3960,
-    "file": "c2e3dda165d1.mp3"
+    "ms": 2352,
+    "file": "8aeb84d0312b.mp3"
   },
   {
     "text": "Boing! A bouncy drum!",
