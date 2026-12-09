@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "houhou-after",
+  "title": "Houhou after",
+  "video": "houhou-after.mp4",
+  "gif": "houhou-after.gif",
+  "seconds": 24,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Characters houhou",
+      "where": "#/world/characters/houhou?country=china&spin=1",
+      "seconds": 6,
+      "fps": 47.9,
+      "status": "ok"
+    },
+    {
+      "name": "wall-double-jump",
+      "where": "wall-double-jump",
+      "seconds": 6,
+      "fps": 65.9,
+      "status": "ok"
+    },
+    {
+      "name": "wall-jump-roll",
+      "where": "wall-jump-roll",
+      "seconds": 7,
+      "fps": 66.8,
+      "status": "ok"
+    }
+  ]
+}

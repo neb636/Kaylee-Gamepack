@@ -1,0 +1,74 @@
+{
+  "title": "Hou Hou, rebuilt from scratch",
+  "checkIn": "fix",
+  "kaylee": "The monkey she runs the Great Wall with is a real character now: a golden pompadour, big glossy eyes, a lantern on a bamboo stick that glows and swings, and a tail that waves as he runs.",
+  "questions": [
+    "His face: sky blue (real golden monkeys, and the stamp after the run says so) or peach like your pictures? Blue or peach?",
+    "Keep the red festival scarf? Yes or no?",
+    "Rebuild Ye Ye in the same style next (he still looks like the old Hou Hou)? Yes or later?"
+  ],
+  "reels": [
+    {
+      "name": "houhou-after",
+      "moments": [
+        "#/world/characters/houhou?country=china&spin=1~6",
+        "wall-double-jump",
+        "wall-jump-roll"
+      ]
+    },
+    {
+      "name": "houhou-before",
+      "moments": [
+        "#/world/characters/houhou?country=china&spin=1~6",
+        "wall-double-jump",
+        "wall-jump-roll"
+      ]
+    }
+  ],
+  "pictures": [
+    {
+      "title": "All the way round",
+      "after": "pics/turn.png",
+      "caption": "Front, three-quarter, side, back. Built new from your pictures, none of the old code."
+    },
+    {
+      "title": "His face",
+      "after": "pics/face.png",
+      "caption": "Big glossy amber eyes, a heart-shaped face with fur points, a pink nose, a pompadour of golden fur."
+    },
+    {
+      "title": "Running the wall (what she sees)",
+      "after": "pics/run.png",
+      "caption": "Run, jump, flip, roll, lane hop. The lantern burns out at his side where she can see it."
+    },
+    {
+      "title": "With Ye Ye and the friends",
+      "after": "pics/lineup.png",
+      "caption": "Same size as before. Ye Ye is still the old style."
+    },
+    {
+      "title": "His laugh",
+      "after": "pics/laugh.png",
+      "caption": "In the films: happy eyes when he laughs, sad brows when the lanterns go out."
+    },
+    {
+      "title": "The other face, if you want it",
+      "after": "pics/peach.png",
+      "caption": "Peach, like your pictures. One color to swap."
+    }
+  ],
+  "links": [
+    {
+      "label": "Turn him round in the character lab",
+      "hash": "#/world/characters/houhou?country=china"
+    },
+    {
+      "label": "Run the wall",
+      "hash": "#/world/china/wall/leg1"
+    },
+    {
+      "label": "The story film",
+      "hash": "#/world/china/wall/story"
+    }
+  ]
+}
