@@ -2,22 +2,22 @@
   {
     "text": "Oops. Tap the sparkle to try again.",
     "voice": "sparkle",
-    "sig": "1f292044a7",
-    "ms": 3787,
+    "sig": "a9f6e8f043",
+    "ms": 2964,
     "file": "819d7949cfc9.mp3"
   },
   {
     "text": "Oops. Click the sparkle to try again.",
     "voice": "sparkle",
-    "sig": "1f292044a7",
-    "ms": 2765,
+    "sig": "a9f6e8f043",
+    "ms": 3064,
     "file": "d5fd0c6f38f8.mp3"
   },
   {
     "text": "Hmm, let's try again.",
     "voice": "sparkle",
-    "sig": "1f292044a7",
-    "ms": 1663,
+    "sig": "a9f6e8f043",
+    "ms": 2084,
     "file": "ce68f9895005.mp3"
   }
 ]
