@@ -401,9 +401,9 @@
   "Swipe down to roll under.",
   "Drag down to roll. Or press the down arrow.",
   "Tap two times to jump extra high.",
-  "Click two times to jump extra high.",
+  "Click two times to jump high.",
   "Tap to chop the boards.",
-  "Click to chop the boards. Or press the up arrow.",
+  "Click to chop the boards.",
   {
     "text": "Boing! A bouncy drum!",
     "voice": "houhou"
