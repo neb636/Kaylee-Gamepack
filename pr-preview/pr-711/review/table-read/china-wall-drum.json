@@ -1,0 +1,63 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "wall.drum",
+  "title": "China › Wall › Drum",
+  "intro": "Hou Hou, the first time each move happens (then now and then): off a drum, off the side wall, through the boards.",
+  "page": "china-wall-drum.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 5,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "wall.drum.0",
+      "text": "Boing! A bouncy drum!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "wall.drum.1",
+      "text": "Wheee! So high!",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "wall",
+        "drum",
+        "0"
+      ],
+      "text": "Boing! A bouncy drum!",
+      "voice": "houhou",
+      "key": "wall.drum.0",
+      "part": "wall › drum",
+      "when": "Hou Hou, the first time each move happens (then now and then): off a drum, off the side wall, through the boards.",
+      "ms": 2304,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "drum",
+        "1"
+      ],
+      "text": "Wheee! So high!",
+      "voice": "houhou",
+      "key": "wall.drum.1",
+      "part": "wall › drum",
+      "when": "",
+      "ms": 2640,
+      "flags": [
+        "new"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "wall.double",
+  "title": "China › Wall › Double",
+  "intro": "The kung fu. Sparkle, when the chests and the boards first come up (slow motion):",
+  "page": "china-wall-double.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 6,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "wall.double.touch",
+      "text": "Tap two times to jump extra high.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "wall.double.mouse",
+      "text": "Click two times to jump extra high.",
+      "flags": [
+        "long",
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "wall",
+        "double",
+        "touch"
+      ],
+      "text": "Tap two times to jump extra high.",
+      "voice": "sparkle",
+      "key": "wall.double.touch",
+      "part": "wall › double",
+      "when": "The kung fu. Sparkle, when the chests and the boards first come up (slow motion):",
+      "ms": 2712,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "double",
+        "mouse"
+      ],
+      "text": "Click two times to jump extra high.",
+      "voice": "sparkle",
+      "key": "wall.double.mouse",
+      "part": "wall › double",
+      "when": "",
+      "ms": 3456,
+      "flags": [
+        "long",
+        "new"
+      ]
+    }
+  ]
+}
