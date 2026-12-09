@@ -29,6 +29,17 @@ export const MOVES = knobs('wallMoves', 'Lanes, jumps and rolls', FILE, {
   teachSlow: { value: 0.35, min: 0.1, max: 1, step: 0.05, label: 'Slow motion to teach', unit: '×', note: 'how slow time goes the first time a jump or a roll is needed' },
 }, { sections: RUN_SECTIONS })
 
+export const KUNGFU = knobs('wallKungFu', 'Kung fu moves', FILE, {
+  kickH: { value: 1.5, min: 0.6, max: 2.6, step: 0.05, label: 'Wall kick', unit: 'm', note: 'how high he springs when he kicks off the side wall', main: true },
+  kickT: { value: 0.5, min: 0.2, max: 1, step: 0.01, label: 'Wall kick spin', unit: 's', note: 'how long he takes to dart to the side wall, kick off it and cartwheel back' },
+  kickOut: { value: 0.7, min: 0.2, max: 1, step: 0.05, label: 'Reach to the wall', unit: 'm', note: 'how far out of his lane he darts to kick the side wall' },
+  bounceH: { value: 2.3, min: 1, max: 3.6, step: 0.05, label: 'Drum bounce', unit: 'm', note: 'how high a festival drum throws him (a stack of chests is 1.5 m)', main: true },
+  bounceT: { value: 0.7, min: 0.3, max: 1.2, step: 0.01, label: 'Drum twirl', unit: 's', note: 'how long he twirls with his arms out after a drum' },
+  chopReach: { value: 0.75, min: 0.3, max: 1.5, step: 0.05, label: 'Chop from', unit: 's', note: 'a tap this long before the boards (or less) is a chop, not a jump', main: true },
+  hitStop: { value: 0.09, min: 0, max: 0.25, step: 0.01, label: 'Chop freeze', unit: 's', note: 'how long everything holds still as the boards split' },
+  stompH: { value: 0.75, min: 0.2, max: 1.6, step: 0.05, label: 'Stomp hop', unit: 'm', note: 'how high he hops off a basket he landed on' },
+}, { sections: RUN_SECTIONS })
+
 export const SWIPE = knobs('wallSwipe', 'Swipes', FILE, {
   dist: { value: 1, min: 0.4, max: 2.5, step: 0.05, label: 'Swipe distance', unit: '×', note: 'how far her finger moves before it counts (1 = 4.5% of the screen)', main: true },
   bias: { value: 0.8, min: 0.4, max: 1.5, step: 0.05, label: 'Sideways wins', note: 'lower = a swipe counts as sideways even when it curves up or down a lot' },

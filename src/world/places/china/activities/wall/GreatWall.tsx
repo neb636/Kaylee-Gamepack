@@ -1,6 +1,7 @@
 // 🧱 The Great Wall: Light the Towers (China's one 3D game; world.ts is the world). Ye Ye tells why the wall was built
 // (the way-in film; his memory is a shadow-puppet show, ShadowPlay.tsx), Feng Feng blows the lanterns out, and Hou Hou runs the wall with the last flame while she swipes
-// him round drums, over baskets, under banners and up the hay carts, lighting the towers one by one up to the summit.
+// him round drums, over baskets, under banners and up the hay carts, kicking off the side wall, bouncing drum to drum
+// and chopping through boards, lighting the towers one by one up to the summit.
 // Sparkle in the corner (kit/Guide.tsx) says how to swipe as he sets off and when a new move is needed; Hou Hou counts
 // the towers. The address bar follows him from leg to leg (sections.ts). At the summit: the whole wall glows, her
 // lanterns fly up, and the stamp (onDone).
@@ -53,6 +54,7 @@ export function GreatWall({ onDone, setProgress }: ActivityProps) {
   const guide = useRef<GuideHandle>(null)
   const last = useRef(-Infinity)
   const bonks = useRef(0)
+  const moves = useRef({ bounce: 0, kick: 0, chop: 0, stomp: 0 })
   const now = useRef({ tower: run.tower, lanterns: run.lanterns })
 
   useEffect(() => {
@@ -93,6 +95,16 @@ export function GreatWall({ onDone, setProgress }: ActivityProps) {
       else if (m === 'firework') g?.once('wall:fireworks', W.fireworks)
       else if (m === 'teach-jump') g?.once('wall:jump', W.jump)
       else if (m === 'teach-roll') g?.once('wall:roll', W.roll)
+      else if (m === 'teach-double') g?.once('wall:double', W.double)
+      else if (m === 'teach-chop') g?.once('wall:chop', W.chop)
+      // His kung fu: he calls out the first of each move, then every third (and never over someone).
+      else if (m === 'bounce' || m === 'kick' || m === 'chop' || m === 'stomp') {
+        const n = moves.current[m]++
+        if (n % 3 === 0) {
+          const k = Math.floor(n / 3)
+          houSays(m === 'bounce' ? W.drum[k % W.drum.length] : m === 'kick' ? W.kick[k % W.kick.length] : m === 'chop' ? W.hiya[k % W.hiya.length] : W.stomp)
+        }
+      }
       else if (m === 'bonk') houSays(W.bonk[bonks.current++ % W.bonk.length])
       else if (m === 'stairs') houSays(W.stairs)
     },

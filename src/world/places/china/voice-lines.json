@@ -400,6 +400,42 @@
   "Drag up to jump. Or press the up arrow.",
   "Swipe down to roll under.",
   "Drag down to roll. Or press the down arrow.",
+  "Tap two times to jump extra high.",
+  "Click two times to jump extra high.",
+  "Tap to chop the boards.",
+  "Click to chop the boards. Or press the up arrow.",
+  {
+    "text": "Boing! A bouncy drum!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Wheee! So high!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Kung fu kick!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Off the wall! Hee hee!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Hi-yah!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Chop chop! Hi-yah!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Kung fu monkey!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Stomp! Hee hee!",
+    "voice": "houhou"
+  },
   {
     "text": "Ee! Tower one!",
     "voice": "houhou"

@@ -207,6 +207,14 @@ export const L = {
     swipe: onDevice('Swipe left or right to go around things.', 'Drag left or right, or use the arrow keys.'),
     jump: onDevice('Swipe up to jump.', 'Drag up to jump. Or press the up arrow.'),
     roll: onDevice('Swipe down to roll under.', 'Drag down to roll. Or press the down arrow.'),
+    // The kung fu. Sparkle, when the chests and the boards first come up (slow motion):
+    double: onDevice('Tap two times to jump extra high.', 'Click two times to jump extra high.'),
+    chop: onDevice('Tap to chop the boards.', 'Click to chop the boards. Or press the up arrow.'),
+    // Hou Hou, the first time each move happens (then now and then): off a drum, off the side wall, through the boards.
+    drum: [houhou('Boing! A bouncy drum!'), houhou('Wheee! So high!')],
+    kick: [houhou('Kung fu kick!'), houhou('Off the wall! Hee hee!')],
+    hiya: [houhou('Hi-yah!'), houhou('Chop chop! Hi-yah!'), houhou('Kung fu monkey!')],
+    stomp: houhou('Stomp! Hee hee!'),
     // Hou Hou counts each tower as it lights, in Chinese, then in English.
     count: [
       houhou('Ee! Tower one!'),
