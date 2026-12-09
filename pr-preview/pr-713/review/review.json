@@ -1,6 +1,0 @@
-{
-  "title": "Code review: Codex or Copilot, no edits needed to switch",
-  "checkIn": "fix",
-  "kaylee": "Nothing changes for her. Behind the scenes, PR reviews now work the same with Codex or GitHub Copilot, so you can flip reviewers in GitHub settings without touching the repo.",
-  "questions": []
-}
