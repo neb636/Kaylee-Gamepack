@@ -1,0 +1,67 @@
+{
+  "kind": "table-read",
+  "place": "australia",
+  "group": "croc.hatch",
+  "title": "Australia › Croc › Hatch",
+  "intro": "",
+  "page": "australia-croc-hatch.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 5,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "croc.hatch.touch",
+      "text": "Tap the eggs to help the babies hatch.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the eggs to help the babies hatch!"
+    },
+    {
+      "key": "croc.hatch.mouse",
+      "text": "Click the eggs to help the babies hatch.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the eggs to help the babies hatch!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "croc",
+        "hatch",
+        "touch"
+      ],
+      "text": "Tap the eggs to help the babies hatch.",
+      "voice": "sparkle",
+      "key": "croc.hatch.touch",
+      "part": "croc › hatch",
+      "when": "",
+      "ms": 2546,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the eggs to help the babies hatch!"
+    },
+    {
+      "path": [
+        "croc",
+        "hatch",
+        "mouse"
+      ],
+      "text": "Click the eggs to help the babies hatch.",
+      "voice": "sparkle",
+      "key": "croc.hatch.mouse",
+      "part": "croc › hatch",
+      "when": "",
+      "ms": 2800,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the eggs to help the babies hatch!"
+    }
+  ]
+}

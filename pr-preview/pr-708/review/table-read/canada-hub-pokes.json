@@ -1,0 +1,133 @@
+{
+  "kind": "table-read",
+  "place": "canada",
+  "group": "hub.pokes",
+  "title": "Canada › Hub › Pokes",
+  "intro": "Sparkle, the first time she pokes these on the map (once a visit). The animals' names come from Maple's book.",
+  "page": "canada-hub-pokes.html",
+  "audio": null,
+  "lines": 5,
+  "seconds": 14,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "hub.pokes.balloon",
+      "text": "My balloon. It flies us everywhere.",
+      "flags": [
+        "changed"
+      ],
+      "was": "My balloon! It flies us everywhere."
+    },
+    {
+      "key": "hub.pokes.rockies",
+      "text": "The Rocky Mountains. Big and snowy.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The Rocky Mountains! Big and snowy."
+    },
+    {
+      "key": "hub.pokes.hudson",
+      "text": "Hudson Bay. Its water gets icy.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Hudson Bay! Its water gets icy."
+    },
+    {
+      "key": "hub.pokes.prairie",
+      "text": "The prairie. Fields of wheat for bread.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The prairie! Fields of wheat for bread."
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "hub",
+        "pokes",
+        "balloon"
+      ],
+      "text": "My balloon. It flies us everywhere.",
+      "voice": "sparkle",
+      "key": "hub.pokes.balloon",
+      "part": "hub › pokes",
+      "when": "",
+      "ms": 2739,
+      "flags": [
+        "changed"
+      ],
+      "was": "My balloon! It flies us everywhere."
+    },
+    {
+      "path": [
+        "hub",
+        "pokes",
+        "rockies"
+      ],
+      "text": "The Rocky Mountains. Big and snowy.",
+      "voice": "sparkle",
+      "key": "hub.pokes.rockies",
+      "part": "hub › pokes",
+      "when": "",
+      "ms": 3296,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The Rocky Mountains! Big and snowy."
+    },
+    {
+      "path": [
+        "hub",
+        "pokes",
+        "north"
+      ],
+      "text": "Way up north, it is snowy all year.",
+      "voice": "sparkle",
+      "key": "hub.pokes.north",
+      "part": "hub › pokes",
+      "when": "",
+      "ms": 2685,
+      "flags": []
+    },
+    {
+      "path": [
+        "hub",
+        "pokes",
+        "hudson"
+      ],
+      "text": "Hudson Bay. Its water gets icy.",
+      "voice": "sparkle",
+      "key": "hub.pokes.hudson",
+      "part": "hub › pokes",
+      "when": "",
+      "ms": 2779,
+      "flags": [
+        "changed"
+      ],
+      "was": "Hudson Bay! Its water gets icy."
+    },
+    {
+      "path": [
+        "hub",
+        "pokes",
+        "prairie"
+      ],
+      "text": "The prairie. Fields of wheat for bread.",
+      "voice": "sparkle",
+      "key": "hub.pokes.prairie",
+      "part": "hub › pokes",
+      "when": "",
+      "ms": 2978,
+      "flags": [
+        "changed"
+      ],
+      "was": "The prairie! Fields of wheat for bread."
+    }
+  ]
+}

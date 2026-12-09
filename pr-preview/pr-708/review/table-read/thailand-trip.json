@@ -1,0 +1,989 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "trip",
+  "title": "Thailand › Trip",
+  "intro": "The boat trip's way there (trip/legs/): Mom asks, packing, the goodbye, the airport, the window seat. Each line is said once, for something new (or a hint after a while with nothing done). The officer and the flight attendant are background figures with a line or two each. Kaylee never talks: she giggles.",
+  "page": "thailand-trip.html",
+  "audio": "thailand-trip.mp3",
+  "lines": 51,
+  "seconds": 96,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "trip.goodbye.agong",
+      "text": "Bring Agong a photo of the Nail Island!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "trip.goodbye.gan",
+      "text": "Bye...",
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "key": "trip.goodbye.ken",
+      "text": "Bye...",
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "key": "trip.goodbye.bb",
+      "text": "Bye...",
+      "flags": [
+        "twice"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "trip",
+        "ask",
+        "question"
+      ],
+      "text": "Are you ready to go on a trip?",
+      "voice": "ji",
+      "key": "trip.ask.question",
+      "part": "trip › ask",
+      "when": "",
+      "ms": 1968,
+      "flags": [],
+      "span": [
+        0,
+        1.9
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "ask",
+        "later"
+      ],
+      "text": "OK! Tell me when!",
+      "voice": "ji",
+      "key": "trip.ask.later",
+      "part": "trip › ask",
+      "when": "",
+      "ms": 1531,
+      "flags": [],
+      "span": [
+        2.25,
+        3.78
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "ask",
+        "mall"
+      ],
+      "text": "Shall we go to the mall?",
+      "voice": "ji",
+      "key": "trip.ask.mall",
+      "part": "trip › ask",
+      "when": "The house only offers the mall now (the other trips start on the Thailand map).",
+      "ms": 1692,
+      "flags": [],
+      "span": [
+        4.13,
+        5.82
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "ask",
+        "daddy",
+        "question"
+      ],
+      "text": "Ready for a trip?",
+      "voice": "nick",
+      "key": "trip.ask.daddy.question",
+      "part": "trip › ask › daddy",
+      "when": "Dad on the street, when she taps him (the hub's quick way to a trip).",
+      "ms": 1200,
+      "flags": [],
+      "span": [
+        7.44,
+        8.58
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "ask",
+        "daddy",
+        "where"
+      ],
+      "text": "Where do you want to go?",
+      "voice": "nick",
+      "key": "trip.ask.daddy.where",
+      "part": "trip › ask › daddy",
+      "when": "Dad on the street, when she taps him (the hub's quick way to a trip).",
+      "ms": 1776,
+      "flags": [],
+      "span": [
+        8.93,
+        10.64
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "ask",
+        "daddy",
+        "later",
+        "touch"
+      ],
+      "text": "OK! Just tap me!",
+      "voice": "nick",
+      "key": "trip.ask.daddy.later.touch",
+      "part": "trip › ask › daddy › later",
+      "when": "Dad on the street, when she taps him (the hub's quick way to a trip).",
+      "ms": 1654,
+      "flags": [],
+      "span": [
+        12.26,
+        13.91
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "ask",
+        "daddy",
+        "later",
+        "mouse"
+      ],
+      "text": "OK! Just click me!",
+      "voice": "nick",
+      "key": "trip.ask.daddy.later.mouse",
+      "part": "trip › ask › daddy › later",
+      "when": "",
+      "ms": 2064,
+      "flags": [],
+      "span": [
+        14.26,
+        16.26
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "ask",
+        "daddy",
+        "mall"
+      ],
+      "text": "Want to go to the mall?",
+      "voice": "nick",
+      "key": "trip.ask.daddy.mall",
+      "part": "trip › ask › daddy",
+      "when": "Dad on the street, when she taps him (the hub's quick way to a trip).",
+      "ms": 1912,
+      "flags": [],
+      "span": [
+        17.88,
+        19.79
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "pack",
+        "start",
+        "touch"
+      ],
+      "text": "Tap your things to pack them!",
+      "voice": "ji",
+      "key": "trip.pack.start.touch",
+      "part": "trip › pack › start",
+      "when": "",
+      "ms": 2112,
+      "flags": [],
+      "span": [
+        21.41,
+        23.47
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "pack",
+        "start",
+        "mouse"
+      ],
+      "text": "Click your things to pack them!",
+      "voice": "ji",
+      "key": "trip.pack.start.mouse",
+      "part": "trip › pack › start",
+      "when": "",
+      "ms": 2136,
+      "flags": [],
+      "span": [
+        23.82,
+        25.9
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "pack",
+        "close",
+        "touch"
+      ],
+      "text": "All packed? Tap the suitcase!",
+      "voice": "ji",
+      "key": "trip.pack.close.touch",
+      "part": "trip › pack › close",
+      "when": "",
+      "ms": 2547,
+      "flags": [],
+      "span": [
+        27.52,
+        30.07
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "pack",
+        "close",
+        "mouse"
+      ],
+      "text": "All packed? Click the suitcase!",
+      "voice": "ji",
+      "key": "trip.pack.close.mouse",
+      "part": "trip › pack › close",
+      "when": "",
+      "ms": 2880,
+      "flags": [],
+      "span": [
+        30.42,
+        33.23
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "pack",
+        "hint"
+      ],
+      "text": "It's hot and sunny at the sea!",
+      "voice": "ji",
+      "key": "trip.pack.hint",
+      "part": "trip › pack",
+      "when": "",
+      "ms": 2704,
+      "flags": [],
+      "span": [
+        34.85,
+        37.56
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "pack",
+        "hungry"
+      ],
+      "text": "Pack some more!",
+      "voice": "ji",
+      "key": "trip.pack.hungry",
+      "part": "trip › pack",
+      "when": "",
+      "ms": 1256,
+      "flags": [],
+      "span": [
+        37.91,
+        39.16
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "pack",
+        "full"
+      ],
+      "text": "It's too full! Sit on it!",
+      "voice": "ji",
+      "key": "trip.pack.full",
+      "part": "trip › pack",
+      "when": "",
+      "ms": 2733,
+      "flags": [],
+      "span": [
+        39.51,
+        42.25
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "pack",
+        "gan"
+      ],
+      "text": "Five more minutes...",
+      "voice": "gan",
+      "key": "trip.pack.gan",
+      "part": "trip › pack",
+      "when": "",
+      "ms": 1811,
+      "flags": [],
+      "span": [
+        42.6,
+        44.41
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "pack",
+        "pillow"
+      ],
+      "text": "Yawn... so sleepy!",
+      "voice": "ji",
+      "key": "trip.pack.pillow",
+      "part": "trip › pack",
+      "when": "",
+      "ms": 2668,
+      "flags": [],
+      "span": [
+        44.76,
+        47.42
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "pack",
+        "fan"
+      ],
+      "text": "The fan blew it open!",
+      "voice": "ji",
+      "key": "trip.pack.fan",
+      "part": "trip › pack",
+      "when": "",
+      "ms": 1512,
+      "flags": [],
+      "span": [
+        47.77,
+        49.29
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "pack",
+        "sunscreen"
+      ],
+      "text": "Mom always packs sunscreen!",
+      "voice": "ji",
+      "key": "trip.pack.sunscreen",
+      "part": "trip › pack",
+      "when": "",
+      "ms": 2664,
+      "flags": [],
+      "span": [
+        49.64,
+        52.24
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "pack",
+        "hat"
+      ],
+      "text": "Here's Mom's spare sun hat!",
+      "voice": "ji",
+      "key": "trip.pack.hat",
+      "part": "trip › pack",
+      "when": "",
+      "ms": 2448,
+      "flags": [],
+      "span": [
+        52.59,
+        54.99
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "pack",
+        "goodHat"
+      ],
+      "text": "Good hat!",
+      "voice": "ji",
+      "key": "trip.pack.goodHat",
+      "part": "trip › pack",
+      "when": "Her own shady hat (the cap, the cowboy hat...) is a good sun hat: no spare.",
+      "ms": 1104,
+      "flags": [],
+      "span": [
+        55.34,
+        56.39
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "goodbye",
+        "agong"
+      ],
+      "text": "Bring Agong a photo of the Nail Island!",
+      "voice": "agong",
+      "key": "trip.goodbye.agong",
+      "part": "trip › goodbye",
+      "when": "",
+      "ms": 3114,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        58.01,
+        61.13
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "goodbye",
+        "jum"
+      ],
+      "text": "Snacks for the trip!",
+      "voice": "jum",
+      "key": "trip.goodbye.jum",
+      "part": "trip › goodbye",
+      "when": "",
+      "ms": 1462,
+      "flags": [],
+      "span": [
+        61.48,
+        62.94
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "goodbye",
+        "gan"
+      ],
+      "text": "Bye...",
+      "voice": "gan",
+      "key": "trip.goodbye.gan",
+      "part": "trip › goodbye",
+      "when": "The big cousins, without looking up from their phones.",
+      "ms": 901,
+      "flags": [
+        "twice"
+      ],
+      "span": [
+        63.29,
+        64.19
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "goodbye",
+        "ken"
+      ],
+      "text": "Bye...",
+      "voice": "ken",
+      "key": "trip.goodbye.ken",
+      "part": "trip › goodbye",
+      "when": "",
+      "ms": 1102,
+      "flags": [
+        "twice"
+      ],
+      "span": [
+        64.54,
+        65.64
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "goodbye",
+        "bb"
+      ],
+      "text": "Bye...",
+      "voice": "bb",
+      "key": "trip.goodbye.bb",
+      "part": "trip › goodbye",
+      "when": "",
+      "ms": 1940,
+      "flags": [
+        "twice"
+      ],
+      "span": [
+        65.99,
+        67.93
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "goodbye",
+        "van"
+      ],
+      "text": "Aunty Sri is here! Hop in!",
+      "voice": "nick",
+      "key": "trip.goodbye.van",
+      "part": "trip › goodbye",
+      "when": "",
+      "ms": 2500,
+      "flags": [],
+      "span": [
+        68.28,
+        70.78
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "goodbye",
+        "horn"
+      ],
+      "text": "Beep beep! To the airport!",
+      "voice": "sri",
+      "key": "trip.goodbye.horn",
+      "part": "trip › goodbye",
+      "when": "",
+      "ms": 2057,
+      "flags": [],
+      "span": [
+        71.13,
+        73.19
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "airport",
+        "start"
+      ],
+      "text": "Put your suitcase on the belt!",
+      "voice": "nick",
+      "key": "trip.airport.start",
+      "part": "trip › airport",
+      "when": "",
+      "ms": 2348,
+      "flags": [],
+      "span": [
+        74.81,
+        77.16
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "airport",
+        "laugh"
+      ],
+      "text": "Ha ha! What a suitcase!",
+      "voice": "officer",
+      "key": "trip.airport.laugh",
+      "part": "trip › airport",
+      "when": "",
+      "ms": 2394,
+      "flags": [],
+      "span": [
+        77.51,
+        79.9
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "airport",
+        "gan"
+      ],
+      "text": "A sleeping fox?!",
+      "voice": "officer",
+      "key": "trip.airport.gan",
+      "part": "trip › airport",
+      "when": "",
+      "ms": 1494,
+      "flags": [],
+      "span": [
+        80.25,
+        81.75
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "airport",
+        "fan"
+      ],
+      "text": "A fan? Ha ha!",
+      "voice": "officer",
+      "key": "trip.airport.fan",
+      "part": "trip › airport",
+      "when": "",
+      "ms": 1731,
+      "flags": [],
+      "span": [
+        82.1,
+        83.83
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "airport",
+        "plane",
+        "touch"
+      ],
+      "text": "Our plane! Tap the door!",
+      "voice": "nick",
+      "key": "trip.airport.plane.touch",
+      "part": "trip › airport › plane",
+      "when": "",
+      "ms": 1959,
+      "flags": [],
+      "span": [
+        85.45,
+        87.41
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "airport",
+        "plane",
+        "mouse"
+      ],
+      "text": "Our plane! Click the door!",
+      "voice": "nick",
+      "key": "trip.airport.plane.mouse",
+      "part": "trip › airport › plane",
+      "when": "",
+      "ms": 2400,
+      "flags": [],
+      "span": [
+        87.76,
+        90.11
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "plane",
+        "belt"
+      ],
+      "text": "Seatbelt on!",
+      "voice": "ji",
+      "key": "trip.plane.belt",
+      "part": "trip › plane",
+      "when": "",
+      "ms": 1416,
+      "flags": [],
+      "span": [
+        91.73,
+        93.08
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "plane",
+        "wheee"
+      ],
+      "text": "Whee! Up we go!",
+      "voice": "ji",
+      "key": "trip.plane.wheee",
+      "part": "trip › plane",
+      "when": "",
+      "ms": 1894,
+      "flags": [],
+      "span": [
+        93.43,
+        95.32
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "plane",
+        "tray"
+      ],
+      "text": "Tray down, then press the button!",
+      "voice": "ji",
+      "key": "trip.plane.tray",
+      "part": "trip › plane",
+      "when": "",
+      "ms": 2450,
+      "flags": [],
+      "span": [
+        95.67,
+        98.12
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "plane",
+        "snack"
+      ],
+      "text": "Snacks for you!",
+      "voice": "attendant",
+      "key": "trip.plane.snack",
+      "part": "trip › plane",
+      "when": "",
+      "ms": 1248,
+      "flags": [],
+      "span": [
+        98.47,
+        99.67
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "plane",
+        "more"
+      ],
+      "text": "More snacks?!",
+      "voice": "attendant",
+      "key": "trip.plane.more",
+      "part": "trip › plane",
+      "when": "",
+      "ms": 1214,
+      "flags": [],
+      "span": [
+        100.02,
+        101.23
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "plane",
+        "share"
+      ],
+      "text": "Want some of mine?",
+      "voice": "ji",
+      "key": "trip.plane.share",
+      "part": "trip › plane",
+      "when": "",
+      "ms": 1226,
+      "flags": [],
+      "span": [
+        101.58,
+        102.81
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "plane",
+        "snore"
+      ],
+      "text": "Night night!",
+      "voice": "ji",
+      "key": "trip.plane.snore",
+      "part": "trip › plane",
+      "when": "",
+      "ms": 935,
+      "flags": [],
+      "span": [
+        103.16,
+        104.09
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "plane",
+        "dad"
+      ],
+      "text": "Huh? Are we there yet?",
+      "voice": "nick",
+      "key": "trip.plane.dad",
+      "part": "trip › plane",
+      "when": "",
+      "ms": 2146,
+      "flags": [],
+      "span": [
+        104.44,
+        106.59
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "plane",
+        "land"
+      ],
+      "text": "Seatbelts on! We are landing!",
+      "voice": "ji",
+      "key": "trip.plane.land",
+      "part": "trip › plane",
+      "when": "",
+      "ms": 2309,
+      "flags": [],
+      "span": [
+        106.94,
+        109.25
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "plane",
+        "krabi"
+      ],
+      "text": "Yay! We're in Krabi!",
+      "voice": "nick",
+      "key": "trip.plane.krabi",
+      "part": "trip › plane",
+      "when": "",
+      "ms": 2405,
+      "flags": [],
+      "span": [
+        109.6,
+        112
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "elephant"
+      ],
+      "text": "Thailand looks like an elephant's head.",
+      "voice": "sparkle",
+      "key": "trip.elephant",
+      "part": "trip",
+      "when": "Sparkle: the one fact she sees for herself, and a hint after a while with nothing done.",
+      "ms": 2800,
+      "flags": [],
+      "span": [
+        113.62,
+        116.42
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "hint",
+        "belt",
+        "touch"
+      ],
+      "text": "Tap your suitcase.",
+      "voice": "sparkle",
+      "key": "trip.hint.belt.touch",
+      "part": "trip › hint › belt",
+      "when": "",
+      "ms": 1600,
+      "flags": [],
+      "span": [
+        118.04,
+        119.64
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "hint",
+        "belt",
+        "mouse"
+      ],
+      "text": "Click your suitcase.",
+      "voice": "sparkle",
+      "key": "trip.hint.belt.mouse",
+      "part": "trip › hint › belt",
+      "when": "",
+      "ms": 1442,
+      "flags": [],
+      "span": [
+        119.99,
+        121.43
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "hint",
+        "door",
+        "touch"
+      ],
+      "text": "Tap the plane's door.",
+      "voice": "sparkle",
+      "key": "trip.hint.door.touch",
+      "part": "trip › hint › door",
+      "when": "",
+      "ms": 1533,
+      "flags": [],
+      "span": [
+        123.05,
+        124.59
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "hint",
+        "door",
+        "mouse"
+      ],
+      "text": "Click the plane's door.",
+      "voice": "sparkle",
+      "key": "trip.hint.door.mouse",
+      "part": "trip › hint › door",
+      "when": "",
+      "ms": 1682,
+      "flags": [],
+      "span": [
+        124.94,
+        126.62
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "hint",
+        "tray",
+        "touch"
+      ],
+      "text": "Tap the tray.",
+      "voice": "sparkle",
+      "key": "trip.hint.tray.touch",
+      "part": "trip › hint › tray",
+      "when": "",
+      "ms": 1058,
+      "flags": [],
+      "span": [
+        128.24,
+        129.3
+      ]
+    },
+    {
+      "path": [
+        "trip",
+        "hint",
+        "tray",
+        "mouse"
+      ],
+      "text": "Click the tray.",
+      "voice": "sparkle",
+      "key": "trip.hint.tray.mouse",
+      "part": "trip › hint › tray",
+      "when": "",
+      "ms": 921,
+      "flags": [],
+      "span": [
+        129.65,
+        130.57
+      ]
+    }
+  ]
+}

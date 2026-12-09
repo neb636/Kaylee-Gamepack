@@ -1,0 +1,65 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "hubParty",
+  "title": "China › Hub Party",
+  "intro": "",
+  "page": "china-hubParty.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 4,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "hubParty.touch",
+      "text": "Tap the dragon parade.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the dragon parade!"
+    },
+    {
+      "key": "hubParty.mouse",
+      "text": "Click the dragon parade.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the dragon parade!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "hubParty",
+        "touch"
+      ],
+      "text": "Tap the dragon parade.",
+      "voice": "sparkle",
+      "key": "hubParty.touch",
+      "part": "hubParty",
+      "when": "",
+      "ms": 1839,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the dragon parade!"
+    },
+    {
+      "path": [
+        "hubParty",
+        "mouse"
+      ],
+      "text": "Click the dragon parade.",
+      "voice": "sparkle",
+      "key": "hubParty.mouse",
+      "part": "hubParty",
+      "when": "",
+      "ms": 1732,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the dragon parade!"
+    }
+  ]
+}

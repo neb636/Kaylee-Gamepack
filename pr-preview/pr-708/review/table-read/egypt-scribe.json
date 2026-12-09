@@ -1,0 +1,302 @@
+{
+  "kind": "table-read",
+  "place": "egypt",
+  "group": "scribe",
+  "title": "Egypt › Scribe",
+  "intro": "",
+  "page": "egypt-scribe.html",
+  "audio": null,
+  "lines": 12,
+  "seconds": 34,
+  "missing": 0,
+  "names": 2,
+  "flags": [
+    {
+      "key": "scribe.story",
+      "text": "Let's write your name like a pharaoh, Kaylee!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "scribe.hold.touch",
+      "text": "Press and hold the stamp that matches.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Press and hold the stamp that matches!"
+    },
+    {
+      "key": "scribe.hold.mouse",
+      "text": "Click and hold the stamp that matches.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click and hold the stamp that matches!"
+    },
+    {
+      "key": "scribe.k",
+      "text": "K says kuh. Find the basket.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "K says kuh! Find the basket!"
+    },
+    {
+      "key": "scribe.a",
+      "text": "A says ay. Find the bird.",
+      "flags": [
+        "changed"
+      ],
+      "was": "A says ay! Find the bird!"
+    },
+    {
+      "key": "scribe.y",
+      "text": "Y says yuh. Find the two reeds.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Y says yuh! Find the two reeds!"
+    },
+    {
+      "key": "scribe.l",
+      "text": "L says lll. Find the lion.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "L says lll! Find the lion!"
+    },
+    {
+      "key": "scribe.e",
+      "text": "E says ee. Find the reed.",
+      "flags": [
+        "changed"
+      ],
+      "was": "E says ee! Find the reed!"
+    },
+    {
+      "key": "scribe.e2",
+      "text": "E again. One more reed.",
+      "flags": [
+        "changed"
+      ],
+      "was": "E again! One more reed!"
+    },
+    {
+      "key": "scribe.hint",
+      "text": "Look for the same picture.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Look for the same picture!"
+    },
+    {
+      "key": "scribe.cartouche",
+      "text": "Egyptians wrote with pictures called hieroglyphs.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Egyptians wrote with pictures called hieroglyphs!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "scribe",
+        "story"
+      ],
+      "text": "Let's write your name like a pharaoh, Kaylee!",
+      "voice": "miu",
+      "key": "scribe.story",
+      "part": "scribe",
+      "when": "",
+      "ms": 3364,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "scribe",
+        "hold",
+        "touch"
+      ],
+      "text": "Press and hold the stamp that matches.",
+      "voice": "sparkle",
+      "key": "scribe.hold.touch",
+      "part": "scribe › hold",
+      "when": "",
+      "ms": 2560,
+      "flags": [
+        "changed"
+      ],
+      "was": "Press and hold the stamp that matches!"
+    },
+    {
+      "path": [
+        "scribe",
+        "hold",
+        "mouse"
+      ],
+      "text": "Click and hold the stamp that matches.",
+      "voice": "sparkle",
+      "key": "scribe.hold.mouse",
+      "part": "scribe › hold",
+      "when": "",
+      "ms": 2441,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click and hold the stamp that matches!"
+    },
+    {
+      "path": [
+        "scribe",
+        "k"
+      ],
+      "text": "K says kuh. Find the basket.",
+      "voice": "sparkle",
+      "key": "scribe.k",
+      "part": "scribe",
+      "when": "",
+      "ms": 3309,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "K says kuh! Find the basket!"
+    },
+    {
+      "path": [
+        "scribe",
+        "a"
+      ],
+      "text": "A says ay. Find the bird.",
+      "voice": "sparkle",
+      "key": "scribe.a",
+      "part": "scribe",
+      "when": "",
+      "ms": 2960,
+      "flags": [
+        "changed"
+      ],
+      "was": "A says ay! Find the bird!"
+    },
+    {
+      "path": [
+        "scribe",
+        "y"
+      ],
+      "text": "Y says yuh. Find the two reeds.",
+      "voice": "sparkle",
+      "key": "scribe.y",
+      "part": "scribe",
+      "when": "",
+      "ms": 3280,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Y says yuh! Find the two reeds!"
+    },
+    {
+      "path": [
+        "scribe",
+        "l"
+      ],
+      "text": "L says lll. Find the lion.",
+      "voice": "sparkle",
+      "key": "scribe.l",
+      "part": "scribe",
+      "when": "",
+      "ms": 3270,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "L says lll! Find the lion!"
+    },
+    {
+      "path": [
+        "scribe",
+        "e"
+      ],
+      "text": "E says ee. Find the reed.",
+      "voice": "sparkle",
+      "key": "scribe.e",
+      "part": "scribe",
+      "when": "",
+      "ms": 2867,
+      "flags": [
+        "changed"
+      ],
+      "was": "E says ee! Find the reed!"
+    },
+    {
+      "path": [
+        "scribe",
+        "e2"
+      ],
+      "text": "E again. One more reed.",
+      "voice": "sparkle",
+      "key": "scribe.e2",
+      "part": "scribe",
+      "when": "",
+      "ms": 2288,
+      "flags": [
+        "changed"
+      ],
+      "was": "E again! One more reed!"
+    },
+    {
+      "path": [
+        "scribe",
+        "hint"
+      ],
+      "text": "Look for the same picture.",
+      "voice": "sparkle",
+      "key": "scribe.hint",
+      "part": "scribe",
+      "when": "",
+      "ms": 1614,
+      "flags": [
+        "changed"
+      ],
+      "was": "Look for the same picture!"
+    },
+    {
+      "path": [
+        "scribe",
+        "done"
+      ],
+      "text": "Kaylee! That says Kaylee!",
+      "voice": "miu",
+      "key": "scribe.done",
+      "part": "scribe",
+      "when": "",
+      "ms": 2409,
+      "flags": []
+    },
+    {
+      "path": [
+        "scribe",
+        "cartouche"
+      ],
+      "text": "Egyptians wrote with pictures called hieroglyphs.",
+      "voice": "sparkle",
+      "key": "scribe.cartouche",
+      "part": "scribe",
+      "when": "",
+      "ms": 3569,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Egyptians wrote with pictures called hieroglyphs!"
+    }
+  ]
+}

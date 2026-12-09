@@ -1,0 +1,652 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "mall.race",
+  "title": "Thailand › Mall › Race",
+  "intro": "The boat race (activities/boat-trip/race/): through the rainbow gate in the bay, three laps round a lagoon against the village kids and a cheeky macaque. Sparkle gives the few instructions and the countdown; Mom and Dad cheer in their own voices; the kids tease and cheer; the macaque only chatters. She always wins, and the trophy says so.",
+  "page": "thailand-mall-race.html",
+  "audio": null,
+  "lines": 26,
+  "seconds": 42,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "mall.race.open.touch",
+      "text": "A slide race. Tap the steps to climb.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A slide race! Tap the steps to climb!"
+    },
+    {
+      "key": "mall.race.open.mouse",
+      "text": "A slide race. Click the steps to climb.",
+      "flags": [
+        "changed"
+      ],
+      "was": "A slide race! Click the steps to climb!"
+    },
+    {
+      "key": "mall.race.count.0",
+      "text": "Three.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Three!"
+    },
+    {
+      "key": "mall.race.count.1",
+      "text": "Two.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Two!"
+    },
+    {
+      "key": "mall.race.count.2",
+      "text": "One.",
+      "flags": [
+        "changed"
+      ],
+      "was": "One!"
+    },
+    {
+      "key": "mall.race.count.3",
+      "text": "Go.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Go!"
+    },
+    {
+      "key": "mall.race.scoot.touch",
+      "text": "Tap, tap, tap to go fast.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap, tap, tap to go fast!"
+    },
+    {
+      "key": "mall.race.scoot.mouse",
+      "text": "Click, click, click to go fast.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click, click, click to go fast!"
+    },
+    {
+      "key": "mall.race.bumps.touch",
+      "text": "Now tap at each bump to fly.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Now tap at each bump to fly!"
+    },
+    {
+      "key": "mall.race.bumps.mouse",
+      "text": "Now click at each bump to fly.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Now click at each bump to fly!"
+    },
+    {
+      "key": "mall.race.now.touch",
+      "text": "Tap now.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap now!"
+    },
+    {
+      "key": "mall.race.now.mouse",
+      "text": "Click now.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click now!"
+    },
+    {
+      "key": "mall.race.rings.touch",
+      "text": "Rubber rings. Tap to spin.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Rubber rings! Tap to spin!"
+    },
+    {
+      "key": "mall.race.rings.mouse",
+      "text": "Rubber rings. Click to spin.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Rubber rings! Click to spin!"
+    },
+    {
+      "key": "mall.race.win.0",
+      "text": "You win.",
+      "flags": [
+        "changed"
+      ],
+      "was": "You win!"
+    },
+    {
+      "key": "mall.race.win.1",
+      "text": "You win again.",
+      "flags": [
+        "changed"
+      ],
+      "was": "You win again!"
+    },
+    {
+      "key": "mall.race.win.2",
+      "text": "First place.",
+      "flags": [
+        "changed"
+      ],
+      "was": "First place!"
+    },
+    {
+      "key": "mall.race.allDone",
+      "text": "Three ribbons for you.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Three ribbons for you!"
+    },
+    {
+      "key": "mall.race.hint.climb.touch",
+      "text": "Tap the steps to climb.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the steps to climb!"
+    },
+    {
+      "key": "mall.race.hint.climb.mouse",
+      "text": "Click the steps to climb.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the steps to climb!"
+    },
+    {
+      "key": "mall.race.hint.race.touch",
+      "text": "Tap to scoot faster.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap to scoot faster!"
+    },
+    {
+      "key": "mall.race.hint.race.mouse",
+      "text": "Click to scoot faster.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click to scoot faster!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "mall",
+        "race",
+        "open",
+        "touch"
+      ],
+      "text": "A slide race. Tap the steps to climb.",
+      "voice": "sparkle",
+      "key": "mall.race.open.touch",
+      "part": "mall › race › open",
+      "when": "The Racing Slide (games/race/). Sparkle says what's new each race and counts down; Dad races her and dives into the balls head first; she always wins.",
+      "ms": 3129,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A slide race! Tap the steps to climb!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "open",
+        "mouse"
+      ],
+      "text": "A slide race. Click the steps to climb.",
+      "voice": "sparkle",
+      "key": "mall.race.open.mouse",
+      "part": "mall › race › open",
+      "when": "",
+      "ms": 2924,
+      "flags": [
+        "changed"
+      ],
+      "was": "A slide race! Click the steps to climb!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "raceYou"
+      ],
+      "text": "Race you!",
+      "voice": "nick",
+      "key": "mall.race.raceYou",
+      "part": "mall › race",
+      "when": "The Racing Slide (games/race/). Sparkle says what's new each race and counts down; Dad races her and dives into the balls head first; she always wins.",
+      "ms": 864,
+      "flags": []
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "count",
+        "0"
+      ],
+      "text": "Three.",
+      "voice": "sparkle",
+      "key": "mall.race.count.0",
+      "part": "mall › race › count",
+      "when": "The Racing Slide (games/race/). Sparkle says what's new each race and counts down; Dad races her and dives into the balls head first; she always wins.",
+      "ms": 642,
+      "flags": [
+        "changed"
+      ],
+      "was": "Three!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "count",
+        "1"
+      ],
+      "text": "Two.",
+      "voice": "sparkle",
+      "key": "mall.race.count.1",
+      "part": "mall › race › count",
+      "when": "The count, one number as each hold pops (up to round 3's seven).",
+      "ms": 565,
+      "flags": [
+        "changed"
+      ],
+      "was": "Two!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "count",
+        "2"
+      ],
+      "text": "One.",
+      "voice": "sparkle",
+      "key": "mall.race.count.2",
+      "part": "mall › race › count",
+      "when": "The count as her score climbs (rounds 1 and 3).",
+      "ms": 611,
+      "flags": [
+        "changed"
+      ],
+      "was": "One!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "count",
+        "3"
+      ],
+      "text": "Go.",
+      "voice": "sparkle",
+      "key": "mall.race.count.3",
+      "part": "mall › race › count",
+      "when": "",
+      "ms": 500,
+      "flags": [
+        "changed"
+      ],
+      "was": "Go!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "scoot",
+        "touch"
+      ],
+      "text": "Tap, tap, tap to go fast.",
+      "voice": "sparkle",
+      "key": "mall.race.scoot.touch",
+      "part": "mall › race › scoot",
+      "when": "",
+      "ms": 2369,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap, tap, tap to go fast!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "scoot",
+        "mouse"
+      ],
+      "text": "Click, click, click to go fast.",
+      "voice": "sparkle",
+      "key": "mall.race.scoot.mouse",
+      "part": "mall › race › scoot",
+      "when": "",
+      "ms": 2320,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click, click, click to go fast!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "bumps",
+        "touch"
+      ],
+      "text": "Now tap at each bump to fly.",
+      "voice": "sparkle",
+      "key": "mall.race.bumps.touch",
+      "part": "mall › race › bumps",
+      "when": "",
+      "ms": 2241,
+      "flags": [
+        "changed"
+      ],
+      "was": "Now tap at each bump to fly!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "bumps",
+        "mouse"
+      ],
+      "text": "Now click at each bump to fly.",
+      "voice": "sparkle",
+      "key": "mall.race.bumps.mouse",
+      "part": "mall › race › bumps",
+      "when": "",
+      "ms": 2196,
+      "flags": [
+        "changed"
+      ],
+      "was": "Now click at each bump to fly!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "now",
+        "touch"
+      ],
+      "text": "Tap now.",
+      "voice": "sparkle",
+      "key": "mall.race.now.touch",
+      "part": "mall › race › now",
+      "when": "",
+      "ms": 1038,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap now!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "now",
+        "mouse"
+      ],
+      "text": "Click now.",
+      "voice": "sparkle",
+      "key": "mall.race.now.mouse",
+      "part": "mall › race › now",
+      "when": "",
+      "ms": 1139,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click now!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "rings",
+        "touch"
+      ],
+      "text": "Rubber rings. Tap to spin.",
+      "voice": "sparkle",
+      "key": "mall.race.rings.touch",
+      "part": "mall › race › rings",
+      "when": "",
+      "ms": 2402,
+      "flags": [
+        "changed"
+      ],
+      "was": "Rubber rings! Tap to spin!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "rings",
+        "mouse"
+      ],
+      "text": "Rubber rings. Click to spin.",
+      "voice": "sparkle",
+      "key": "mall.race.rings.mouse",
+      "part": "mall › race › rings",
+      "when": "",
+      "ms": 2405,
+      "flags": [
+        "changed"
+      ],
+      "was": "Rubber rings! Click to spin!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "win",
+        "0"
+      ],
+      "text": "You win.",
+      "voice": "sparkle",
+      "key": "mall.race.win.0",
+      "part": "mall › race › win",
+      "when": "",
+      "ms": 776,
+      "flags": [
+        "changed"
+      ],
+      "was": "You win!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "win",
+        "1"
+      ],
+      "text": "You win again.",
+      "voice": "sparkle",
+      "key": "mall.race.win.1",
+      "part": "mall › race › win",
+      "when": "",
+      "ms": 1363,
+      "flags": [
+        "changed"
+      ],
+      "was": "You win again!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "win",
+        "2"
+      ],
+      "text": "First place.",
+      "voice": "sparkle",
+      "key": "mall.race.win.2",
+      "part": "mall › race › win",
+      "when": "",
+      "ms": 1322,
+      "flags": [
+        "changed"
+      ],
+      "was": "First place!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "dive",
+        "0"
+      ],
+      "text": "Head first! Whee!",
+      "voice": "nick",
+      "key": "mall.race.dive.0",
+      "part": "mall › race › dive",
+      "when": "",
+      "ms": 1898,
+      "flags": []
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "dive",
+        "1"
+      ],
+      "text": "I'm OK! Ha ha!",
+      "voice": "nick",
+      "key": "mall.race.dive.1",
+      "part": "mall › race › dive",
+      "when": "",
+      "ms": 1486,
+      "flags": []
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "goodRace"
+      ],
+      "text": "Good race!",
+      "voice": "kid",
+      "key": "mall.race.goodRace",
+      "part": "mall › race",
+      "when": "",
+      "ms": 1704,
+      "flags": []
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "allDone"
+      ],
+      "text": "Three ribbons for you.",
+      "voice": "sparkle",
+      "key": "mall.race.allDone",
+      "part": "mall › race",
+      "when": "",
+      "ms": 1760,
+      "flags": [
+        "changed"
+      ],
+      "was": "Three ribbons for you!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "hint",
+        "climb",
+        "touch"
+      ],
+      "text": "Tap the steps to climb.",
+      "voice": "sparkle",
+      "key": "mall.race.hint.climb.touch",
+      "part": "mall › race › hint › climb",
+      "when": "",
+      "ms": 1612,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the steps to climb!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "hint",
+        "climb",
+        "mouse"
+      ],
+      "text": "Click the steps to climb.",
+      "voice": "sparkle",
+      "key": "mall.race.hint.climb.mouse",
+      "part": "mall › race › hint › climb",
+      "when": "",
+      "ms": 1682,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the steps to climb!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "hint",
+        "race",
+        "touch"
+      ],
+      "text": "Tap to scoot faster.",
+      "voice": "sparkle",
+      "key": "mall.race.hint.race.touch",
+      "part": "mall › race › hint › race",
+      "when": "",
+      "ms": 1735,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap to scoot faster!"
+    },
+    {
+      "path": [
+        "mall",
+        "race",
+        "hint",
+        "race",
+        "mouse"
+      ],
+      "text": "Click to scoot faster.",
+      "voice": "sparkle",
+      "key": "mall.race.hint.race.mouse",
+      "part": "mall › race › hint › race",
+      "when": "",
+      "ms": 1682,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click to scoot faster!"
+    }
+  ]
+}

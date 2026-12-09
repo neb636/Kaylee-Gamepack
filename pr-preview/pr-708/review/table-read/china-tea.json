@@ -1,0 +1,1315 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "tea",
+  "title": "China › Tea",
+  "intro": "",
+  "page": "china-tea.html",
+  "audio": null,
+  "lines": 68,
+  "seconds": 175,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "tea.film.lastYear",
+      "text": "Last year, I made her birthday tea. All by myself!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "tea.film.best",
+      "text": "This year, I want real tea. Po Po grows the best!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "tea.film.hands",
+      "text": "Ho ho! Real tea is made by hand. I will show you!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "tea.pick",
+      "text": "Pull a bright little tip off the bush.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Pull a bright little tip off the bush!"
+    },
+    {
+      "key": "tea.first",
+      "text": "Two leaves and a bud! The very best part!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "tea.basket",
+      "text": "Now drop it in the basket.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Now drop it in the basket!"
+    },
+    {
+      "key": "tea.bigLeaf",
+      "text": "Not the big leaves! Only baby tips!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "tea.hat",
+      "text": "Ho ho! A leaf for my hat!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "tea.rollFact",
+      "text": "Pangolins roll into a ball when they get a surprise.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Pangolins roll into a ball when they get a surprise!"
+    },
+    {
+      "key": "tea.climb",
+      "text": "Up the hill! The best tips are up high!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "tea.hint",
+      "text": "Pull a bright green tip.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Pull a bright green tip!"
+    },
+    {
+      "key": "tea.factHill",
+      "text": "This is Hangzhou, home of Dragon Well tea.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "This is Hangzhou, home of Dragon Well tea!"
+    },
+    {
+      "key": "tea.factWell",
+      "text": "People say a dragon lives down in this well.",
+      "flags": [
+        "changed"
+      ],
+      "was": "People say a dragon lives down in this well!"
+    },
+    {
+      "key": "tea.nap",
+      "text": "Now the leaves take a nap in the sun!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "tea.toss.touch",
+      "text": "Flick the tray up. Toss the leaves.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Flick the tray up! Toss the leaves!"
+    },
+    {
+      "key": "tea.toss.mouse",
+      "text": "Drag the tray up fast.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Drag the tray up fast!"
+    },
+    {
+      "key": "tea.catch",
+      "text": "Catch them on the tray.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Catch them on the tray!"
+    },
+    {
+      "key": "tea.spread",
+      "text": "All spread out! Sleepy leaves.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "tea.wok",
+      "text": "The hot wok! No spoon, just hands!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "tea.swirl.touch",
+      "text": "Swirl your finger round the wok.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Swirl your finger round the wok!"
+    },
+    {
+      "key": "tea.swirl.mouse",
+      "text": "Hold and swirl round the wok.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Hold and swirl round the wok!"
+    },
+    {
+      "key": "tea.smell",
+      "text": "Mmm! It smells so toasty!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "tea.press.touch",
+      "text": "Hold it down. Squish them flat.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Hold it down! Squish them flat!"
+    },
+    {
+      "key": "tea.press.mouse",
+      "text": "Click and hold. Squish them flat.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click and hold! Squish them flat!"
+    },
+    {
+      "key": "tea.flat",
+      "text": "Flat and crispy! Dragon Well tea!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "tea.hideAll.touch",
+      "text": "Tap everything to hide it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap everything to hide it!"
+    },
+    {
+      "key": "tea.hideAll.mouse",
+      "text": "Click everything to hide it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click everything to hide it!"
+    },
+    {
+      "key": "tea.bush",
+      "text": "Ho ho! And what a fluffy bush.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "tea.pour.touch",
+      "text": "Hold the kettle to pour.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Hold the kettle to pour!"
+    },
+    {
+      "key": "tea.pour.mouse",
+      "text": "Click and hold the kettle to pour.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click and hold the kettle to pour!"
+    },
+    {
+      "key": "tea.dance",
+      "text": "Look. The leaves are dancing.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Look! The leaves are dancing!"
+    },
+    {
+      "key": "tea.surprise",
+      "text": "Surprise! Happy birthday, Nai Nai!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "tea.cups",
+      "text": "Pour a cup for everyone.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Pour a cup for everyone!"
+    },
+    {
+      "key": "tea.slurp",
+      "text": "Sluuurp! Hee hee!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "tea.last",
+      "text": "Now Nai Nai's birthday cup.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Now Nai Nai's birthday cup!"
+    },
+    {
+      "key": "tea.tapToo.touch",
+      "text": "Now you. Tap the table two times.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Now you! Tap the table two times!"
+    },
+    {
+      "key": "tea.tapToo.mouse",
+      "text": "Now you. Click the table two times.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Now you! Click the table two times!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "tea",
+        "film",
+        "hello"
+      ],
+      "text": "Nee how! Today is Nai Nai's birthday!",
+      "voice": "baobao",
+      "key": "tea.film.hello",
+      "part": "tea › film",
+      "when": "Bao Bao hops up the path, waving.",
+      "ms": 2928,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "film",
+        "lastYear"
+      ],
+      "text": "Last year, I made her birthday tea. All by myself!",
+      "voice": "baobao",
+      "key": "tea.film.lastYear",
+      "part": "tea › film",
+      "when": "The page turns to last year (the storybook look). Bao Bao, proud, with a teapot.",
+      "ms": 3864,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "film",
+        "grass"
+      ],
+      "text": "I picked some grass...",
+      "voice": "baobao",
+      "key": "tea.film.grass",
+      "part": "tea › film",
+      "when": "Last year: Bao Bao pulls up a fistful of grass.",
+      "ms": 1584,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "film",
+        "boot"
+      ],
+      "text": "...and I made it in my rain boot!",
+      "voice": "baobao",
+      "key": "tea.film.boot",
+      "part": "tea › film",
+      "when": "Last year: the grass goes in a rain boot full of water.",
+      "ms": 2184,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "film",
+        "sip"
+      ],
+      "text": "Mmm! It is... very special!",
+      "voice": "nainai",
+      "key": "tea.film.sip",
+      "part": "tea › film",
+      "when": "Last year: Nai Nai takes a brave sip from the boot. Her glasses go crooked.",
+      "ms": 2928,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "film",
+        "socks"
+      ],
+      "text": "It tasted like socks!",
+      "voice": "baobao",
+      "key": "tea.film.socks",
+      "part": "tea › film",
+      "when": "The page turns back to now. Bao Bao, hiding her face in her paws.",
+      "ms": 1704,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "film",
+        "best"
+      ],
+      "text": "This year, I want real tea. Po Po grows the best!",
+      "voice": "baobao",
+      "key": "tea.film.best",
+      "part": "tea › film",
+      "when": "Now: Po Po the pangolin pops up from behind a tea bush, basket on her back.",
+      "ms": 4128,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "film",
+        "hands"
+      ],
+      "text": "Ho ho! Real tea is made by hand. I will show you!",
+      "voice": "popo",
+      "key": "tea.film.hands",
+      "part": "tea › film",
+      "when": "Po Po, holding up her two paws.",
+      "ms": 4824,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "film",
+        "ask"
+      ],
+      "text": "Will you help me?",
+      "voice": "baobao",
+      "key": "tea.film.ask",
+      "part": "tea › film",
+      "when": "Bao Bao, to her. The film ends and the first tips glow.",
+      "ms": 1368,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "pick"
+      ],
+      "text": "Pull a bright little tip off the bush.",
+      "voice": "sparkle",
+      "key": "tea.pick",
+      "part": "tea",
+      "when": "Pick. Sparkle, when the first bright tips glow on the bush.",
+      "ms": 2800,
+      "flags": [
+        "changed"
+      ],
+      "was": "Pull a bright little tip off the bush!"
+    },
+    {
+      "path": [
+        "tea",
+        "first"
+      ],
+      "text": "Two leaves and a bud! The very best part!",
+      "voice": "popo",
+      "key": "tea.first",
+      "part": "tea",
+      "when": "Po Po, when her first tip pops off.",
+      "ms": 4008,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "basket"
+      ],
+      "text": "Now drop it in the basket.",
+      "voice": "sparkle",
+      "key": "tea.basket",
+      "part": "tea",
+      "when": "Sparkle, right after, while the tip is in her hand.",
+      "ms": 1922,
+      "flags": [
+        "changed"
+      ],
+      "was": "Now drop it in the basket!"
+    },
+    {
+      "path": [
+        "tea",
+        "bigLeaf"
+      ],
+      "text": "Not the big leaves! Only baby tips!",
+      "voice": "popo",
+      "key": "tea.bigLeaf",
+      "part": "tea",
+      "when": "Po Po, the first time she pulls at a big dark leaf (the bush shakes; it stays on).",
+      "ms": 3240,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "bleh",
+        "0"
+      ],
+      "text": "Bleh! Not yummy yet!",
+      "voice": "baobao",
+      "key": "tea.bleh.0",
+      "part": "tea › bleh",
+      "when": "Bao Bao, when a tip is dropped on her instead: she eats it.",
+      "ms": 1920,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "bleh",
+        "1"
+      ],
+      "text": "Hee hee! Still bleh!",
+      "voice": "baobao",
+      "key": "tea.bleh.1",
+      "part": "tea › bleh",
+      "when": "",
+      "ms": 1824,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "hat"
+      ],
+      "text": "Ho ho! A leaf for my hat!",
+      "voice": "popo",
+      "key": "tea.hat",
+      "part": "tea",
+      "when": "Po Po, when a tip lands on her hat.",
+      "ms": 3072,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "roll",
+        "0"
+      ],
+      "text": "Aiya! Whoa-oa-oa!",
+      "voice": "popo",
+      "key": "tea.roll.0",
+      "part": "tea › roll",
+      "when": "Po Po, poked: she curls into a ball and rolls along the row.",
+      "ms": 2904,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "roll",
+        "1"
+      ],
+      "text": "Wheee! Round and round!",
+      "voice": "popo",
+      "key": "tea.roll.1",
+      "part": "tea › roll",
+      "when": "",
+      "ms": 2448,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "rollFact"
+      ],
+      "text": "Pangolins roll into a ball when they get a surprise.",
+      "voice": "sparkle",
+      "key": "tea.rollFact",
+      "part": "tea",
+      "when": "Sparkle, after Po Po's first roll (an extra).",
+      "ms": 3652,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Pangolins roll into a ball when they get a surprise!"
+    },
+    {
+      "path": [
+        "tea",
+        "climb"
+      ],
+      "text": "Up the hill! The best tips are up high!",
+      "voice": "popo",
+      "key": "tea.climb",
+      "part": "tea",
+      "when": "Po Po, when the first few tips are in. She puts the basket on her back and walks up a row.",
+      "ms": 3696,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "full"
+      ],
+      "text": "A full basket! Good picking!",
+      "voice": "popo",
+      "key": "tea.full",
+      "part": "tea",
+      "when": "Po Po, when the basket is full.",
+      "ms": 2544,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "hint"
+      ],
+      "text": "Pull a bright green tip.",
+      "voice": "sparkle",
+      "key": "tea.hint",
+      "part": "tea",
+      "when": "Sparkle, if she hasn't picked for a while (at most twice).",
+      "ms": 1848,
+      "flags": [
+        "changed"
+      ],
+      "was": "Pull a bright green tip!"
+    },
+    {
+      "path": [
+        "tea",
+        "factHill"
+      ],
+      "text": "This is Hangzhou, home of Dragon Well tea.",
+      "voice": "sparkle",
+      "key": "tea.factHill",
+      "part": "tea",
+      "when": "Sparkle, when she pokes the far hills, and the old stone well (extras).",
+      "ms": 3760,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "This is Hangzhou, home of Dragon Well tea!"
+    },
+    {
+      "path": [
+        "tea",
+        "factWell"
+      ],
+      "text": "People say a dragon lives down in this well.",
+      "voice": "sparkle",
+      "key": "tea.factWell",
+      "part": "tea",
+      "when": "🍵 The Tea Hill (activities/tea): Hangzhou, where Dragon Well green tea grows. One story, \"Nai Nai's birthday tea\", in play order: the film, then pick, toss, roast, hide, pour and the tea party.",
+      "ms": 2849,
+      "flags": [
+        "changed"
+      ],
+      "was": "People say a dragon lives down in this well!"
+    },
+    {
+      "path": [
+        "tea",
+        "nap"
+      ],
+      "text": "Now the leaves take a nap in the sun!",
+      "voice": "popo",
+      "key": "tea.nap",
+      "part": "tea",
+      "when": "Toss. Po Po, as she tips the basket out onto a round bamboo tray.",
+      "ms": 3096,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "toss",
+        "touch"
+      ],
+      "text": "Flick the tray up. Toss the leaves.",
+      "voice": "sparkle",
+      "key": "tea.toss.touch",
+      "part": "tea › toss",
+      "when": "Sparkle, when the tray glows.",
+      "ms": 2676,
+      "flags": [
+        "changed"
+      ],
+      "was": "Flick the tray up! Toss the leaves!"
+    },
+    {
+      "path": [
+        "tea",
+        "toss",
+        "mouse"
+      ],
+      "text": "Drag the tray up fast.",
+      "voice": "sparkle",
+      "key": "tea.toss.mouse",
+      "part": "tea › toss",
+      "when": "",
+      "ms": 1922,
+      "flags": [
+        "changed"
+      ],
+      "was": "Drag the tray up fast!"
+    },
+    {
+      "path": [
+        "tea",
+        "achoo"
+      ],
+      "text": "Ah... ah... achoo!",
+      "voice": "baobao",
+      "key": "tea.achoo",
+      "part": "tea",
+      "when": "Bao Bao, leaning in too close to sniff. The sneeze blows the leaves up in the air.",
+      "ms": 2952,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "catch"
+      ],
+      "text": "Catch them on the tray.",
+      "voice": "sparkle",
+      "key": "tea.catch",
+      "part": "tea",
+      "when": "Sparkle, while the leaves float down.",
+      "ms": 1600,
+      "flags": [
+        "changed"
+      ],
+      "was": "Catch them on the tray!"
+    },
+    {
+      "path": [
+        "tea",
+        "spread"
+      ],
+      "text": "All spread out! Sleepy leaves.",
+      "voice": "popo",
+      "key": "tea.spread",
+      "part": "tea",
+      "when": "Po Po, when the leaves are spread out and soft.",
+      "ms": 3168,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "wok"
+      ],
+      "text": "The hot wok! No spoon, just hands!",
+      "voice": "popo",
+      "key": "tea.wok",
+      "part": "tea",
+      "when": "Roast. Po Po, by the big iron wok.",
+      "ms": 4176,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "swirl",
+        "touch"
+      ],
+      "text": "Swirl your finger round the wok.",
+      "voice": "sparkle",
+      "key": "tea.swirl.touch",
+      "part": "tea › swirl",
+      "when": "Sparkle, when the wok glows.",
+      "ms": 2080,
+      "flags": [
+        "changed"
+      ],
+      "was": "Swirl your finger round the wok!"
+    },
+    {
+      "path": [
+        "tea",
+        "swirl",
+        "mouse"
+      ],
+      "text": "Hold and swirl round the wok.",
+      "voice": "sparkle",
+      "key": "tea.swirl.mouse",
+      "part": "tea › swirl",
+      "when": "",
+      "ms": 2169,
+      "flags": [
+        "changed"
+      ],
+      "was": "Hold and swirl round the wok!"
+    },
+    {
+      "path": [
+        "tea",
+        "hot"
+      ],
+      "text": "Hot hot hot! Keep moving!",
+      "voice": "popo",
+      "key": "tea.hot",
+      "part": "tea",
+      "when": "Po Po, when her hand stays still on the wok (she flaps her paw; nothing is lost).",
+      "ms": 2280,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "smell"
+      ],
+      "text": "Mmm! It smells so toasty!",
+      "voice": "baobao",
+      "key": "tea.smell",
+      "part": "tea",
+      "when": "Bao Bao, sniffing, when the leaves turn deep green.",
+      "ms": 3144,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "press",
+        "touch"
+      ],
+      "text": "Hold it down. Squish them flat.",
+      "voice": "sparkle",
+      "key": "tea.press.touch",
+      "part": "tea › press",
+      "when": "Sparkle, for the last step.",
+      "ms": 2402,
+      "flags": [
+        "changed"
+      ],
+      "was": "Hold it down! Squish them flat!"
+    },
+    {
+      "path": [
+        "tea",
+        "press",
+        "mouse"
+      ],
+      "text": "Click and hold. Squish them flat.",
+      "voice": "sparkle",
+      "key": "tea.press.mouse",
+      "part": "tea › press",
+      "when": "",
+      "ms": 2859,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click and hold! Squish them flat!"
+    },
+    {
+      "path": [
+        "tea",
+        "flat"
+      ],
+      "text": "Flat and crispy! Dragon Well tea!",
+      "voice": "popo",
+      "key": "tea.flat",
+      "part": "tea",
+      "when": "Po Po, holding up one flat leaf.",
+      "ms": 4200,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "coming"
+      ],
+      "text": "Aiya! Nai Nai is coming up the hill!",
+      "voice": "popo",
+      "key": "tea.coming",
+      "part": "tea",
+      "when": "Hide. Po Po, looking down the path.",
+      "ms": 2808,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "hide"
+      ],
+      "text": "Hide! It's a surprise!",
+      "voice": "baobao",
+      "key": "tea.hide",
+      "part": "tea",
+      "when": "Bao Bao, in a panic.",
+      "ms": 2208,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "hideAll",
+        "touch"
+      ],
+      "text": "Tap everything to hide it.",
+      "voice": "sparkle",
+      "key": "tea.hideAll.touch",
+      "part": "tea › hideAll",
+      "when": "Sparkle, when the basket, the wok and Bao Bao glow.",
+      "ms": 1714,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap everything to hide it!"
+    },
+    {
+      "path": [
+        "tea",
+        "hideAll",
+        "mouse"
+      ],
+      "text": "Click everything to hide it.",
+      "voice": "sparkle",
+      "key": "tea.hideAll.mouse",
+      "part": "tea › hideAll",
+      "when": "",
+      "ms": 1984,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click everything to hide it!"
+    },
+    {
+      "path": [
+        "tea",
+        "rock"
+      ],
+      "text": "Hmm! What a round rock.",
+      "voice": "nainai",
+      "key": "tea.rock",
+      "part": "tea",
+      "when": "Nai Nai, walking past: Po Po is a round rock on the wok, Bao Bao's bottom sticks out of a bush.",
+      "ms": 2400,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "bush"
+      ],
+      "text": "Ho ho! And what a fluffy bush.",
+      "voice": "nainai",
+      "key": "tea.bush",
+      "part": "tea",
+      "when": "🍵 The Tea Hill (activities/tea): Hangzhou, where Dragon Well green tea grows. One story, \"Nai Nai's birthday tea\", in play order: the film, then pick, toss, roast, hide, pour and the tea party.",
+      "ms": 3168,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "phew"
+      ],
+      "text": "Hee hee! She didn't see me!",
+      "voice": "baobao",
+      "key": "tea.phew",
+      "part": "tea",
+      "when": "Bao Bao, whispering, when Nai Nai has sat down at the tea table with her back turned.",
+      "ms": 2088,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "wake"
+      ],
+      "text": "Hot water wakes the leaves up!",
+      "voice": "popo",
+      "key": "tea.wake",
+      "part": "tea",
+      "when": "Pour and the tea party. Po Po, with the kettle and a tall glass.",
+      "ms": 2448,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "pour",
+        "touch"
+      ],
+      "text": "Hold the kettle to pour.",
+      "voice": "sparkle",
+      "key": "tea.pour.touch",
+      "part": "tea › pour",
+      "when": "Sparkle, when the kettle glows.",
+      "ms": 1763,
+      "flags": [
+        "changed"
+      ],
+      "was": "Hold the kettle to pour!"
+    },
+    {
+      "path": [
+        "tea",
+        "pour",
+        "mouse"
+      ],
+      "text": "Click and hold the kettle to pour.",
+      "voice": "sparkle",
+      "key": "tea.pour.mouse",
+      "part": "tea › pour",
+      "when": "",
+      "ms": 2119,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click and hold the kettle to pour!"
+    },
+    {
+      "path": [
+        "tea",
+        "dance"
+      ],
+      "text": "Look. The leaves are dancing.",
+      "voice": "sparkle",
+      "key": "tea.dance",
+      "part": "tea",
+      "when": "Sparkle, when the leaves stand up and sink in the glass.",
+      "ms": 2037,
+      "flags": [
+        "changed"
+      ],
+      "was": "Look! The leaves are dancing!"
+    },
+    {
+      "path": [
+        "tea",
+        "surprise"
+      ],
+      "text": "Surprise! Happy birthday, Nai Nai!",
+      "voice": "baobao",
+      "key": "tea.surprise",
+      "part": "tea",
+      "when": "Bao Bao jumps out of the bush. Everyone turns round.",
+      "ms": 3432,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "forMe"
+      ],
+      "text": "Ho ho! For me?",
+      "voice": "nainai",
+      "key": "tea.forMe",
+      "part": "tea",
+      "when": "Nai Nai, paws on her cheeks.",
+      "ms": 2112,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "cups"
+      ],
+      "text": "Pour a cup for everyone.",
+      "voice": "sparkle",
+      "key": "tea.cups",
+      "part": "tea",
+      "when": "Sparkle, when the cups are held out.",
+      "ms": 1743,
+      "flags": [
+        "changed"
+      ],
+      "was": "Pour a cup for everyone!"
+    },
+    {
+      "path": [
+        "tea",
+        "ask",
+        "0"
+      ],
+      "text": "Me first! Fill it up!",
+      "voice": "houhou",
+      "key": "tea.ask.0",
+      "part": "tea › ask",
+      "when": "What each friend asks for when their cup comes up: Hou Hou, Bao Bao, Po Po.",
+      "ms": 2592,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "ask",
+        "1"
+      ],
+      "text": "To the tippy top, please!",
+      "voice": "baobao",
+      "key": "tea.ask.1",
+      "part": "tea › ask",
+      "when": "",
+      "ms": 2184,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "ask",
+        "2"
+      ],
+      "text": "Just a little for me.",
+      "voice": "popo",
+      "key": "tea.ask.2",
+      "part": "tea › ask",
+      "when": "",
+      "ms": 1680,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "thanks",
+        "0"
+      ],
+      "text": "Shyeh shyeh!",
+      "voice": "houhou",
+      "key": "tea.thanks.0",
+      "part": "tea › thanks",
+      "when": "Each friend, with their cup.",
+      "ms": 1872,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "thanks",
+        "1"
+      ],
+      "text": "Yum! Shyeh shyeh!",
+      "voice": "baobao",
+      "key": "tea.thanks.1",
+      "part": "tea › thanks",
+      "when": "",
+      "ms": 1968,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "thanks",
+        "2"
+      ],
+      "text": "Ahh. Just right.",
+      "voice": "popo",
+      "key": "tea.thanks.2",
+      "part": "tea › thanks",
+      "when": "",
+      "ms": 2928,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "slurp"
+      ],
+      "text": "Sluuurp! Hee hee!",
+      "voice": "houhou",
+      "key": "tea.slurp",
+      "part": "tea",
+      "when": "Hou Hou, when a cup is filled past the top: he slurps the extra.",
+      "ms": 3120,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "tea",
+        "last"
+      ],
+      "text": "Now Nai Nai's birthday cup.",
+      "voice": "sparkle",
+      "key": "tea.last",
+      "part": "tea",
+      "when": "Sparkle, when Nai Nai's cup is the only one left.",
+      "ms": 2271,
+      "flags": [
+        "changed"
+      ],
+      "was": "Now Nai Nai's birthday cup!"
+    },
+    {
+      "path": [
+        "tea",
+        "hmm"
+      ],
+      "text": "Hmm...",
+      "voice": "nainai",
+      "key": "tea.hmm",
+      "part": "tea",
+      "when": "Nai Nai takes a sip. A long quiet moment. Then:",
+      "ms": 888,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "bestTea"
+      ],
+      "text": "The best tea I ever had!",
+      "voice": "nainai",
+      "key": "tea.bestTea",
+      "part": "tea",
+      "when": "🍵 The Tea Hill (activities/tea): Hangzhou, where Dragon Well green tea grows. One story, \"Nai Nai's birthday tea\", in play order: the film, then pick, toss, roast, hide, pour and the tea party.",
+      "ms": 2424,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "noSocks"
+      ],
+      "text": "No socks this time!",
+      "voice": "baobao",
+      "key": "tea.noSocks",
+      "part": "tea",
+      "when": "Bao Bao, flopping over with relief.",
+      "ms": 1656,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "tapTap"
+      ],
+      "text": "Knock, knock! That means thank you.",
+      "voice": "nainai",
+      "key": "tea.tapTap",
+      "part": "tea",
+      "when": "Nai Nai taps two fingers on the table.",
+      "ms": 2808,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "tapToo",
+        "touch"
+      ],
+      "text": "Now you. Tap the table two times.",
+      "voice": "sparkle",
+      "key": "tea.tapToo.touch",
+      "part": "tea › tapToo",
+      "when": "Sparkle, when the table glows.",
+      "ms": 2623,
+      "flags": [
+        "changed"
+      ],
+      "was": "Now you! Tap the table two times!"
+    },
+    {
+      "path": [
+        "tea",
+        "tapToo",
+        "mouse"
+      ],
+      "text": "Now you. Click the table two times.",
+      "voice": "sparkle",
+      "key": "tea.tapToo.mouse",
+      "part": "tea › tapToo",
+      "when": "",
+      "ms": 3040,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Now you! Click the table two times!"
+    },
+    {
+      "path": [
+        "tea",
+        "end"
+      ],
+      "text": "Shyeh shyeh, little tea farmer!",
+      "voice": "popo",
+      "key": "tea.end",
+      "part": "tea",
+      "when": "Po Po, curling up and rolling round the table with joy.",
+      "ms": 2712,
+      "flags": []
+    },
+    {
+      "path": [
+        "tea",
+        "birthday"
+      ],
+      "text": "My best birthday ever!",
+      "voice": "nainai",
+      "key": "tea.birthday",
+      "part": "tea",
+      "when": "Nai Nai, last of all.",
+      "ms": 1872,
+      "flags": []
+    }
+  ]
+}

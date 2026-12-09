@@ -1,0 +1,119 @@
+{
+  "kind": "table-read",
+  "place": "australia",
+  "group": "reef.found",
+  "title": "Australia › Reef › Found",
+  "intro": "",
+  "page": "australia-reef-found.html",
+  "audio": null,
+  "lines": 4,
+  "seconds": 9,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "reef.found.turtle",
+      "text": "You found Shelly the sea turtle.",
+      "flags": [
+        "changed"
+      ],
+      "was": "You found Shelly the sea turtle!"
+    },
+    {
+      "key": "reef.found.clownfish",
+      "text": "You found the clownfish.",
+      "flags": [
+        "changed"
+      ],
+      "was": "You found the clownfish!"
+    },
+    {
+      "key": "reef.found.starfish",
+      "text": "You found the starfish.",
+      "flags": [
+        "changed"
+      ],
+      "was": "You found the starfish!"
+    },
+    {
+      "key": "reef.found.octopus",
+      "text": "You found the octopus. It has eight arms.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "You found the octopus! It has eight arms!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "reef",
+        "found",
+        "turtle"
+      ],
+      "text": "You found Shelly the sea turtle.",
+      "voice": "sparkle",
+      "key": "reef.found.turtle",
+      "part": "reef › found",
+      "when": "",
+      "ms": 2345,
+      "flags": [
+        "changed"
+      ],
+      "was": "You found Shelly the sea turtle!"
+    },
+    {
+      "path": [
+        "reef",
+        "found",
+        "clownfish"
+      ],
+      "text": "You found the clownfish.",
+      "voice": "sparkle",
+      "key": "reef.found.clownfish",
+      "part": "reef › found",
+      "when": "",
+      "ms": 1717,
+      "flags": [
+        "changed"
+      ],
+      "was": "You found the clownfish!"
+    },
+    {
+      "path": [
+        "reef",
+        "found",
+        "starfish"
+      ],
+      "text": "You found the starfish.",
+      "voice": "sparkle",
+      "key": "reef.found.starfish",
+      "part": "reef › found",
+      "when": "",
+      "ms": 1840,
+      "flags": [
+        "changed"
+      ],
+      "was": "You found the starfish!"
+    },
+    {
+      "path": [
+        "reef",
+        "found",
+        "octopus"
+      ],
+      "text": "You found the octopus. It has eight arms.",
+      "voice": "sparkle",
+      "key": "reef.found.octopus",
+      "part": "reef › found",
+      "when": "",
+      "ms": 3362,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "You found the octopus! It has eight arms!"
+    }
+  ]
+}

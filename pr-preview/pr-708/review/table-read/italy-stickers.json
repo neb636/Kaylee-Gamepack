@@ -1,0 +1,173 @@
+{
+  "kind": "table-read",
+  "place": "italy",
+  "group": "stickers",
+  "title": "Italy › Stickers",
+  "intro": "",
+  "page": "italy-stickers.html",
+  "audio": null,
+  "lines": 6,
+  "seconds": 27,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "stickers.pizzeria",
+      "text": "Brown bear sticker. Bears live in the mountains of Italy.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Brown bear sticker! Bears live in the mountains of Italy!"
+    },
+    {
+      "key": "stickers.olives",
+      "text": "Porcupine sticker. Crested porcupines live in Italy.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Porcupine sticker! Crested porcupines live in Italy!"
+    },
+    {
+      "key": "stickers.colosseum",
+      "text": "Cat sticker. Lots of cats live in the old ruins of Rome.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Cat sticker! Lots of cats live in the old ruins of Rome!"
+    },
+    {
+      "key": "stickers.trevi",
+      "text": "Wolf sticker. The story says a kind mama wolf took care of the twins who built Rome.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Wolf sticker! The story says a kind mama wolf took care of the twins who built Rome!"
+    },
+    {
+      "key": "stickers.venice",
+      "text": "Pigeon sticker. Lots of pigeons live in Venice.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Pigeon sticker! Lots of pigeons live in Venice!"
+    },
+    {
+      "key": "stickers.etna",
+      "text": "Donkey sticker. Little donkeys live in Sicily.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Donkey sticker! Little donkeys live in Sicily!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "stickers",
+        "pizzeria"
+      ],
+      "text": "Brown bear sticker. Bears live in the mountains of Italy.",
+      "voice": "sparkle",
+      "key": "stickers.pizzeria",
+      "part": "stickers",
+      "when": "",
+      "ms": 3935,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Brown bear sticker! Bears live in the mountains of Italy!"
+    },
+    {
+      "path": [
+        "stickers",
+        "olives"
+      ],
+      "text": "Porcupine sticker. Crested porcupines live in Italy.",
+      "voice": "sparkle",
+      "key": "stickers.olives",
+      "part": "stickers",
+      "when": "",
+      "ms": 4621,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Porcupine sticker! Crested porcupines live in Italy!"
+    },
+    {
+      "path": [
+        "stickers",
+        "colosseum"
+      ],
+      "text": "Cat sticker. Lots of cats live in the old ruins of Rome.",
+      "voice": "sparkle",
+      "key": "stickers.colosseum",
+      "part": "stickers",
+      "when": "",
+      "ms": 4458,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Cat sticker! Lots of cats live in the old ruins of Rome!"
+    },
+    {
+      "path": [
+        "stickers",
+        "trevi"
+      ],
+      "text": "Wolf sticker. The story says a kind mama wolf took care of the twins who built Rome.",
+      "voice": "sparkle",
+      "key": "stickers.trevi",
+      "part": "stickers",
+      "when": "",
+      "ms": 6092,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Wolf sticker! The story says a kind mama wolf took care of the twins who built Rome!"
+    },
+    {
+      "path": [
+        "stickers",
+        "venice"
+      ],
+      "text": "Pigeon sticker. Lots of pigeons live in Venice.",
+      "voice": "sparkle",
+      "key": "stickers.venice",
+      "part": "stickers",
+      "when": "",
+      "ms": 3552,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Pigeon sticker! Lots of pigeons live in Venice!"
+    },
+    {
+      "path": [
+        "stickers",
+        "etna"
+      ],
+      "text": "Donkey sticker. Little donkeys live in Sicily.",
+      "voice": "sparkle",
+      "key": "stickers.etna",
+      "part": "stickers",
+      "when": "",
+      "ms": 4074,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Donkey sticker! Little donkeys live in Sicily!"
+    }
+  ]
+}

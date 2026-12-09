@@ -1,0 +1,67 @@
+{
+  "kind": "table-read",
+  "place": "egypt",
+  "group": "sphinx.rub",
+  "title": "Egypt › Sphinx › Rub",
+  "intro": "",
+  "page": "egypt-sphinx-rub.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 4,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "sphinx.rub.touch",
+      "text": "Rub the sand away.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Rub the sand away!"
+    },
+    {
+      "key": "sphinx.rub.mouse",
+      "text": "Click and wiggle to rub the sand away.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click and wiggle to rub the sand away!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "sphinx",
+        "rub",
+        "touch"
+      ],
+      "text": "Rub the sand away.",
+      "voice": "sparkle",
+      "key": "sphinx.rub.touch",
+      "part": "sphinx › rub",
+      "when": "",
+      "ms": 1388,
+      "flags": [
+        "changed"
+      ],
+      "was": "Rub the sand away!"
+    },
+    {
+      "path": [
+        "sphinx",
+        "rub",
+        "mouse"
+      ],
+      "text": "Click and wiggle to rub the sand away.",
+      "voice": "sparkle",
+      "key": "sphinx.rub.mouse",
+      "part": "sphinx › rub",
+      "when": "",
+      "ms": 2612,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click and wiggle to rub the sand away!"
+    }
+  ]
+}

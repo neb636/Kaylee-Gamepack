@@ -1,0 +1,991 @@
+{
+  "kind": "table-read",
+  "place": "peru",
+  "group": "penguins",
+  "title": "Peru › Penguins",
+  "intro": "---- 2. Pepa's Penguin Cliff (the desert coast at Paracas) ----",
+  "page": "peru-penguins.html",
+  "audio": null,
+  "lines": 49,
+  "seconds": 88,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "penguins.pull.touch",
+      "text": "Pull a penguin back, then let go.",
+      "flags": [
+        "long",
+        "twice",
+        "changed"
+      ],
+      "was": "Pull a penguin back, then let go!"
+    },
+    {
+      "key": "penguins.pull.mouse",
+      "text": "Click a penguin, pull it back, then let go.",
+      "flags": [
+        "long",
+        "twice",
+        "changed"
+      ],
+      "was": "Click a penguin, pull it back, then let go!"
+    },
+    {
+      "key": "penguins.loboTap.2",
+      "text": "Hola!",
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "key": "penguins.fishGo",
+      "text": "Catch fish for the chicks.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Catch fish for the chicks!"
+    },
+    {
+      "key": "penguins.aim",
+      "text": "Land in the gold circle.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Land in the gold circle!"
+    },
+    {
+      "key": "penguins.count.0",
+      "text": "One.",
+      "flags": [
+        "changed"
+      ],
+      "was": "One!"
+    },
+    {
+      "key": "penguins.count.1",
+      "text": "Two.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Two!"
+    },
+    {
+      "key": "penguins.count.2",
+      "text": "Three.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Three!"
+    },
+    {
+      "key": "penguins.yum.2",
+      "text": "Gracias!",
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "key": "penguins.egg",
+      "text": "Look. The egg is wiggling.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Look! The egg is wiggling!"
+    },
+    {
+      "key": "penguins.pelican",
+      "text": "A pelican wants fish too.",
+      "flags": [
+        "changed"
+      ],
+      "was": "A pelican wants fish too!"
+    },
+    {
+      "key": "penguins.swimGo",
+      "text": "The chicks are ready to swim. Pull them back.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The chicks are ready to swim! Pull them back!"
+    },
+    {
+      "key": "penguins.thanks",
+      "text": "Gracias!",
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "key": "penguins.photo",
+      "text": "Click. A picture for Luna's journal.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click! A picture for Luna's journal!"
+    },
+    {
+      "key": "penguins.pepaTap.0",
+      "text": "Hola!",
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "key": "penguins.tern",
+      "text": "These birds have white mustaches.",
+      "flags": [
+        "changed"
+      ],
+      "was": "These birds have white mustaches!"
+    },
+    {
+      "key": "penguins.facts.0",
+      "text": "Peru has penguins.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Peru has penguins!"
+    },
+    {
+      "key": "penguins.facts.1",
+      "text": "The ocean here is cold and full of fish.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The ocean here is cold and full of fish!"
+    },
+    {
+      "key": "penguins.facts.2",
+      "text": "Penguins fly underwater with their wings.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Penguins fly underwater with their wings!"
+    },
+    {
+      "key": "penguins.idle.launch.touch",
+      "text": "Pull a penguin back, then let go.",
+      "flags": [
+        "long",
+        "twice",
+        "changed"
+      ],
+      "was": "Pull a penguin back, then let go!"
+    },
+    {
+      "key": "penguins.idle.launch.mouse",
+      "text": "Click a penguin, pull it back, then let go.",
+      "flags": [
+        "long",
+        "twice",
+        "changed"
+      ],
+      "was": "Click a penguin, pull it back, then let go!"
+    },
+    {
+      "key": "penguins.idle.fish",
+      "text": "Jump onto the fish to catch one.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Jump onto the fish to catch one!"
+    },
+    {
+      "key": "penguins.idle.feed.touch",
+      "text": "Tap a chick to feed it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap a chick to feed it!"
+    },
+    {
+      "key": "penguins.idle.feed.mouse",
+      "text": "Click a chick to feed it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click a chick to feed it!"
+    },
+    {
+      "key": "penguins.idle.swim.touch",
+      "text": "Pull a chick back, then let go.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Pull a chick back, then let go!"
+    },
+    {
+      "key": "penguins.idle.swim.mouse",
+      "text": "Click a chick, pull it back, then let go.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click a chick, pull it back, then let go!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "penguins",
+        "story",
+        "0"
+      ],
+      "text": "Hola! My chicks are hungry!",
+      "voice": "pepa",
+      "key": "penguins.story.0",
+      "part": "penguins › story",
+      "when": "",
+      "ms": 2346,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "pull",
+        "touch"
+      ],
+      "text": "Pull a penguin back, then let go.",
+      "voice": "sparkle",
+      "key": "penguins.pull.touch",
+      "part": "penguins › pull",
+      "when": "",
+      "ms": 3132,
+      "flags": [
+        "long",
+        "twice",
+        "changed"
+      ],
+      "was": "Pull a penguin back, then let go!"
+    },
+    {
+      "path": [
+        "penguins",
+        "pull",
+        "mouse"
+      ],
+      "text": "Click a penguin, pull it back, then let go.",
+      "voice": "sparkle",
+      "key": "penguins.pull.mouse",
+      "part": "penguins › pull",
+      "when": "",
+      "ms": 3346,
+      "flags": [
+        "long",
+        "twice",
+        "changed"
+      ],
+      "was": "Click a penguin, pull it back, then let go!"
+    },
+    {
+      "path": [
+        "penguins",
+        "wheee",
+        "0"
+      ],
+      "text": "Wheee!",
+      "voice": "pingo",
+      "key": "penguins.wheee.0",
+      "part": "penguins › wheee",
+      "when": "A monkey, each time a fruit falls in the water (one of these).",
+      "ms": 1436,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "wheee",
+        "1"
+      ],
+      "text": "Splash!",
+      "voice": "pingo",
+      "key": "penguins.wheee.1",
+      "part": "penguins › wheee",
+      "when": "",
+      "ms": 1058,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "wheee",
+        "2"
+      ],
+      "text": "Yippee!",
+      "voice": "pingo",
+      "key": "penguins.wheee.2",
+      "part": "penguins › wheee",
+      "when": "",
+      "ms": 634,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "whoa"
+      ],
+      "text": "Whoa!",
+      "voice": "pingo",
+      "key": "penguins.whoa",
+      "part": "penguins",
+      "when": "",
+      "ms": 580,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "blip"
+      ],
+      "text": "A teeny splash!",
+      "voice": "pingo",
+      "key": "penguins.blip",
+      "part": "penguins",
+      "when": "",
+      "ms": 1755,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "sock"
+      ],
+      "text": "I found a sock!",
+      "voice": "pingo",
+      "key": "penguins.sock",
+      "part": "penguins",
+      "when": "",
+      "ms": 2151,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "lobo",
+        "0"
+      ],
+      "text": "Hey! You splashed me!",
+      "voice": "lobo",
+      "key": "penguins.lobo.0",
+      "part": "penguins › lobo",
+      "when": "",
+      "ms": 2350,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "lobo",
+        "1"
+      ],
+      "text": "Do it again!",
+      "voice": "lobo",
+      "key": "penguins.lobo.1",
+      "part": "penguins › lobo",
+      "when": "",
+      "ms": 950,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "lobo",
+        "2"
+      ],
+      "text": "Ha ha! Seaweed hat!",
+      "voice": "lobo",
+      "key": "penguins.lobo.2",
+      "part": "penguins › lobo",
+      "when": "",
+      "ms": 2455,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "loboTap",
+        "0"
+      ],
+      "text": "Arf arf!",
+      "voice": "lobo",
+      "key": "penguins.loboTap.0",
+      "part": "penguins › loboTap",
+      "when": "",
+      "ms": 997,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "loboTap",
+        "1"
+      ],
+      "text": "I love splashes!",
+      "voice": "lobo",
+      "key": "penguins.loboTap.1",
+      "part": "penguins › loboTap",
+      "when": "",
+      "ms": 2155,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "loboTap",
+        "2"
+      ],
+      "text": "Hola!",
+      "voice": "lobo",
+      "key": "penguins.loboTap.2",
+      "part": "penguins › loboTap",
+      "when": "",
+      "ms": 888,
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "path": [
+        "penguins",
+        "fishGo"
+      ],
+      "text": "Catch fish for the chicks.",
+      "voice": "sparkle",
+      "key": "penguins.fishGo",
+      "part": "penguins",
+      "when": "",
+      "ms": 1955,
+      "flags": [
+        "changed"
+      ],
+      "was": "Catch fish for the chicks!"
+    },
+    {
+      "path": [
+        "penguins",
+        "aim"
+      ],
+      "text": "Land in the gold circle.",
+      "voice": "sparkle",
+      "key": "penguins.aim",
+      "part": "penguins",
+      "when": "",
+      "ms": 2080,
+      "flags": [
+        "changed"
+      ],
+      "was": "Land in the gold circle!"
+    },
+    {
+      "path": [
+        "penguins",
+        "got",
+        "0"
+      ],
+      "text": "Got one!",
+      "voice": "pingo",
+      "key": "penguins.got.0",
+      "part": "penguins › got",
+      "when": "",
+      "ms": 870,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "got",
+        "1"
+      ],
+      "text": "A fish!",
+      "voice": "pingo",
+      "key": "penguins.got.1",
+      "part": "penguins › got",
+      "when": "",
+      "ms": 773,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "orders",
+        "0"
+      ],
+      "text": "One fish, please!",
+      "voice": "pepa",
+      "key": "penguins.orders.0",
+      "part": "penguins › orders",
+      "when": "",
+      "ms": 1736,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "orders",
+        "1"
+      ],
+      "text": "Two fish, please!",
+      "voice": "pepa",
+      "key": "penguins.orders.1",
+      "part": "penguins › orders",
+      "when": "",
+      "ms": 1667,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "orders",
+        "2"
+      ],
+      "text": "Three fish, please!",
+      "voice": "pepa",
+      "key": "penguins.orders.2",
+      "part": "penguins › orders",
+      "when": "",
+      "ms": 1904,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "count",
+        "0"
+      ],
+      "text": "One.",
+      "voice": "sparkle",
+      "key": "penguins.count.0",
+      "part": "penguins › count",
+      "when": "",
+      "ms": 578,
+      "flags": [
+        "changed"
+      ],
+      "was": "One!"
+    },
+    {
+      "path": [
+        "penguins",
+        "count",
+        "1"
+      ],
+      "text": "Two.",
+      "voice": "sparkle",
+      "key": "penguins.count.1",
+      "part": "penguins › count",
+      "when": "",
+      "ms": 581,
+      "flags": [
+        "changed"
+      ],
+      "was": "Two!"
+    },
+    {
+      "path": [
+        "penguins",
+        "count",
+        "2"
+      ],
+      "text": "Three.",
+      "voice": "sparkle",
+      "key": "penguins.count.2",
+      "part": "penguins › count",
+      "when": "",
+      "ms": 627,
+      "flags": [
+        "changed"
+      ],
+      "was": "Three!"
+    },
+    {
+      "path": [
+        "penguins",
+        "feed"
+      ],
+      "text": "Feed my chicks!",
+      "voice": "pepa",
+      "key": "penguins.feed",
+      "part": "penguins",
+      "when": "",
+      "ms": 1272,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "yum",
+        "0"
+      ],
+      "text": "Yummy!",
+      "voice": "pepa",
+      "key": "penguins.yum.0",
+      "part": "penguins › yum",
+      "when": "",
+      "ms": 720,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "yum",
+        "1"
+      ],
+      "text": "So round and fluffy!",
+      "voice": "pepa",
+      "key": "penguins.yum.1",
+      "part": "penguins › yum",
+      "when": "",
+      "ms": 2061,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "yum",
+        "2"
+      ],
+      "text": "Gracias!",
+      "voice": "pepa",
+      "key": "penguins.yum.2",
+      "part": "penguins › yum",
+      "when": "",
+      "ms": 894,
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "path": [
+        "penguins",
+        "egg"
+      ],
+      "text": "Look. The egg is wiggling.",
+      "voice": "sparkle",
+      "key": "penguins.egg",
+      "part": "penguins",
+      "when": "",
+      "ms": 2162,
+      "flags": [
+        "changed"
+      ],
+      "was": "Look! The egg is wiggling!"
+    },
+    {
+      "path": [
+        "penguins",
+        "hatch"
+      ],
+      "text": "A new baby!",
+      "voice": "pepa",
+      "key": "penguins.hatch",
+      "part": "penguins",
+      "when": "",
+      "ms": 1442,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "pelican"
+      ],
+      "text": "A pelican wants fish too.",
+      "voice": "sparkle",
+      "key": "penguins.pelican",
+      "part": "penguins",
+      "when": "",
+      "ms": 2016,
+      "flags": [
+        "changed"
+      ],
+      "was": "A pelican wants fish too!"
+    },
+    {
+      "path": [
+        "penguins",
+        "swimGo"
+      ],
+      "text": "The chicks are ready to swim. Pull them back.",
+      "voice": "sparkle",
+      "key": "penguins.swimGo",
+      "part": "penguins",
+      "when": "",
+      "ms": 3280,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "The chicks are ready to swim! Pull them back!"
+    },
+    {
+      "path": [
+        "penguins",
+        "firstSwim"
+      ],
+      "text": "Their very first swim!",
+      "voice": "pepa",
+      "key": "penguins.firstSwim",
+      "part": "penguins",
+      "when": "",
+      "ms": 1699,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "thanks"
+      ],
+      "text": "Gracias!",
+      "voice": "pepa",
+      "key": "penguins.thanks",
+      "part": "penguins",
+      "when": "",
+      "ms": 894,
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "path": [
+        "penguins",
+        "photo"
+      ],
+      "text": "Click. A picture for Luna's journal.",
+      "voice": "sparkle",
+      "key": "penguins.photo",
+      "part": "penguins",
+      "when": "",
+      "ms": 2469,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click! A picture for Luna's journal!"
+    },
+    {
+      "path": [
+        "penguins",
+        "pepaTap",
+        "0"
+      ],
+      "text": "Hola!",
+      "voice": "pepa",
+      "key": "penguins.pepaTap.0",
+      "part": "penguins › pepaTap",
+      "when": "",
+      "ms": 576,
+      "flags": [
+        "twice"
+      ]
+    },
+    {
+      "path": [
+        "penguins",
+        "pepaTap",
+        "1"
+      ],
+      "text": "My babies love fish!",
+      "voice": "pepa",
+      "key": "penguins.pepaTap.1",
+      "part": "penguins › pepaTap",
+      "when": "",
+      "ms": 2045,
+      "flags": []
+    },
+    {
+      "path": [
+        "penguins",
+        "tern"
+      ],
+      "text": "These birds have white mustaches.",
+      "voice": "sparkle",
+      "key": "penguins.tern",
+      "part": "penguins",
+      "when": "",
+      "ms": 2528,
+      "flags": [
+        "changed"
+      ],
+      "was": "These birds have white mustaches!"
+    },
+    {
+      "path": [
+        "penguins",
+        "facts",
+        "0"
+      ],
+      "text": "Peru has penguins.",
+      "voice": "sparkle",
+      "key": "penguins.facts.0",
+      "part": "penguins › facts",
+      "when": "",
+      "ms": 1760,
+      "flags": [
+        "changed"
+      ],
+      "was": "Peru has penguins!"
+    },
+    {
+      "path": [
+        "penguins",
+        "facts",
+        "1"
+      ],
+      "text": "The ocean here is cold and full of fish.",
+      "voice": "sparkle",
+      "key": "penguins.facts.1",
+      "part": "penguins › facts",
+      "when": "",
+      "ms": 2869,
+      "flags": [
+        "changed"
+      ],
+      "was": "The ocean here is cold and full of fish!"
+    },
+    {
+      "path": [
+        "penguins",
+        "facts",
+        "2"
+      ],
+      "text": "Penguins fly underwater with their wings.",
+      "voice": "sparkle",
+      "key": "penguins.facts.2",
+      "part": "penguins › facts",
+      "when": "",
+      "ms": 2841,
+      "flags": [
+        "changed"
+      ],
+      "was": "Penguins fly underwater with their wings!"
+    },
+    {
+      "path": [
+        "penguins",
+        "idle",
+        "launch",
+        "touch"
+      ],
+      "text": "Pull a penguin back, then let go.",
+      "voice": "sparkle",
+      "key": "penguins.idle.launch.touch",
+      "part": "penguins › idle › launch",
+      "when": "",
+      "ms": 3132,
+      "flags": [
+        "long",
+        "twice",
+        "changed"
+      ],
+      "was": "Pull a penguin back, then let go!"
+    },
+    {
+      "path": [
+        "penguins",
+        "idle",
+        "launch",
+        "mouse"
+      ],
+      "text": "Click a penguin, pull it back, then let go.",
+      "voice": "sparkle",
+      "key": "penguins.idle.launch.mouse",
+      "part": "penguins › idle › launch",
+      "when": "",
+      "ms": 3346,
+      "flags": [
+        "long",
+        "twice",
+        "changed"
+      ],
+      "was": "Click a penguin, pull it back, then let go!"
+    },
+    {
+      "path": [
+        "penguins",
+        "idle",
+        "fish"
+      ],
+      "text": "Jump onto the fish to catch one.",
+      "voice": "sparkle",
+      "key": "penguins.idle.fish",
+      "part": "penguins › idle",
+      "when": "",
+      "ms": 2320,
+      "flags": [
+        "changed"
+      ],
+      "was": "Jump onto the fish to catch one!"
+    },
+    {
+      "path": [
+        "penguins",
+        "idle",
+        "feed",
+        "touch"
+      ],
+      "text": "Tap a chick to feed it.",
+      "voice": "sparkle",
+      "key": "penguins.idle.feed.touch",
+      "part": "penguins › idle › feed",
+      "when": "",
+      "ms": 1774,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap a chick to feed it!"
+    },
+    {
+      "path": [
+        "penguins",
+        "idle",
+        "feed",
+        "mouse"
+      ],
+      "text": "Click a chick to feed it.",
+      "voice": "sparkle",
+      "key": "penguins.idle.feed.mouse",
+      "part": "penguins › idle › feed",
+      "when": "",
+      "ms": 1794,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click a chick to feed it!"
+    },
+    {
+      "path": [
+        "penguins",
+        "idle",
+        "swim",
+        "touch"
+      ],
+      "text": "Pull a chick back, then let go.",
+      "voice": "sparkle",
+      "key": "penguins.idle.swim.touch",
+      "part": "penguins › idle › swim",
+      "when": "",
+      "ms": 2442,
+      "flags": [
+        "changed"
+      ],
+      "was": "Pull a chick back, then let go!"
+    },
+    {
+      "path": [
+        "penguins",
+        "idle",
+        "swim",
+        "mouse"
+      ],
+      "text": "Click a chick, pull it back, then let go.",
+      "voice": "sparkle",
+      "key": "penguins.idle.swim.mouse",
+      "part": "penguins › idle › swim",
+      "when": "",
+      "ms": 2839,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click a chick, pull it back, then let go!"
+    }
+  ]
+}

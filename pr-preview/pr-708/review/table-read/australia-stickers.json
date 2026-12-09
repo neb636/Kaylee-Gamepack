@@ -1,0 +1,173 @@
+{
+  "kind": "table-read",
+  "place": "australia",
+  "group": "stickers",
+  "title": "Australia › Stickers",
+  "intro": "",
+  "page": "australia-stickers.html",
+  "audio": null,
+  "lines": 6,
+  "seconds": 27,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "stickers.kangaroo",
+      "text": "Kangaroo sticker. Kangaroos can only hop forward, never backward.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Kangaroo sticker! Kangaroos can only hop forward, never backward!"
+    },
+    {
+      "key": "stickers.koala",
+      "text": "Koala sticker. A baby koala is called a joey, just like a kangaroo.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Koala sticker! A baby koala is called a joey, just like a kangaroo!"
+    },
+    {
+      "key": "stickers.turtle",
+      "text": "Sea turtle sticker. Sea turtles lived when the dinosaurs did.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Sea turtle sticker! Sea turtles lived when the dinosaurs did!"
+    },
+    {
+      "key": "stickers.kookaburra",
+      "text": "Kookaburra sticker. Kookaburras sound like they are laughing.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Kookaburra sticker! Kookaburras sound like they are laughing!"
+    },
+    {
+      "key": "stickers.platypus",
+      "text": "Platypus sticker. A platypus has a bill like a duck.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Platypus sticker! A platypus has a bill like a duck!"
+    },
+    {
+      "key": "stickers.croc",
+      "text": "Crocodile sticker. The biggest reptile in the world.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Crocodile sticker! The biggest reptile in the world!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "stickers",
+        "kangaroo"
+      ],
+      "text": "Kangaroo sticker. Kangaroos can only hop forward, never backward.",
+      "voice": "sparkle",
+      "key": "stickers.kangaroo",
+      "part": "stickers",
+      "when": "",
+      "ms": 5662,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Kangaroo sticker! Kangaroos can only hop forward, never backward!"
+    },
+    {
+      "path": [
+        "stickers",
+        "koala"
+      ],
+      "text": "Koala sticker. A baby koala is called a joey, just like a kangaroo.",
+      "voice": "sparkle",
+      "key": "stickers.koala",
+      "part": "stickers",
+      "when": "",
+      "ms": 5522,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Koala sticker! A baby koala is called a joey, just like a kangaroo!"
+    },
+    {
+      "path": [
+        "stickers",
+        "turtle"
+      ],
+      "text": "Sea turtle sticker. Sea turtles lived when the dinosaurs did.",
+      "voice": "sparkle",
+      "key": "stickers.turtle",
+      "part": "stickers",
+      "when": "",
+      "ms": 4137,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Sea turtle sticker! Sea turtles lived when the dinosaurs did!"
+    },
+    {
+      "path": [
+        "stickers",
+        "kookaburra"
+      ],
+      "text": "Kookaburra sticker. Kookaburras sound like they are laughing.",
+      "voice": "sparkle",
+      "key": "stickers.kookaburra",
+      "part": "stickers",
+      "when": "",
+      "ms": 3973,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Kookaburra sticker! Kookaburras sound like they are laughing!"
+    },
+    {
+      "path": [
+        "stickers",
+        "platypus"
+      ],
+      "text": "Platypus sticker. A platypus has a bill like a duck.",
+      "voice": "sparkle",
+      "key": "stickers.platypus",
+      "part": "stickers",
+      "when": "",
+      "ms": 3808,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Platypus sticker! A platypus has a bill like a duck!"
+    },
+    {
+      "path": [
+        "stickers",
+        "croc"
+      ],
+      "text": "Crocodile sticker. The biggest reptile in the world.",
+      "voice": "sparkle",
+      "key": "stickers.croc",
+      "part": "stickers",
+      "when": "",
+      "ms": 4018,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Crocodile sticker! The biggest reptile in the world!"
+    }
+  ]
+}

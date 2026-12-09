@@ -1,0 +1,67 @@
+{
+  "kind": "table-read",
+  "place": "italy",
+  "group": "pizza.toss",
+  "title": "Italy › Pizza › Toss",
+  "intro": "",
+  "page": "italy-pizza-toss.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 4,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "pizza.toss.touch",
+      "text": "Flick the dough up to spin it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Flick the dough up to spin it!"
+    },
+    {
+      "key": "pizza.toss.mouse",
+      "text": "Drag the dough up fast to spin it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Drag the dough up fast to spin it!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "pizza",
+        "toss",
+        "touch"
+      ],
+      "text": "Flick the dough up to spin it.",
+      "voice": "sparkle",
+      "key": "pizza.toss.touch",
+      "part": "pizza › toss",
+      "when": "",
+      "ms": 1831,
+      "flags": [
+        "changed"
+      ],
+      "was": "Flick the dough up to spin it!"
+    },
+    {
+      "path": [
+        "pizza",
+        "toss",
+        "mouse"
+      ],
+      "text": "Drag the dough up fast to spin it.",
+      "voice": "sparkle",
+      "key": "pizza.toss.mouse",
+      "part": "pizza › toss",
+      "when": "",
+      "ms": 2553,
+      "flags": [
+        "changed"
+      ],
+      "was": "Drag the dough up fast to spin it!"
+    }
+  ]
+}

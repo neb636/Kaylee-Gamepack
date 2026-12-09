@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Table read: World › Shelf</title>
+<style>
+:root{--ink:#3b2a4a;--soft:#6f5f7d;--bg:#fff8fc;--card:#fff;--line:#f1e4f2;--pink:#e2468a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;font:16px/1.4 ui-rounded,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding-block:16px 4px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:760px;margin:0 auto}
+.player{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line)}
+.player audio{display:block;max-width:728px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}.sum{color:var(--soft);font-size:14px;margin:0 0 10px}.intro{font-size:14px;margin:0 0 6px}
+audio{width:100%}main{padding-block:4px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:760px;margin:0 auto}
+h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);margin:22px 0 6px}
+.cast{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.cast li{font-size:13px;padding:3px 10px;border-radius:99px;background:hsl(var(--h) 80% 50% / .14)}
+.cast small{color:var(--soft)}
+.line{display:grid;grid-template-columns:88px 1fr;gap:2px 10px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-left:5px solid hsl(var(--h) 75% 58%);border-radius:12px;padding:10px 12px;margin:6px 0;cursor:pointer}
+.line.playing{outline:3px solid var(--pink)}.line.silent{opacity:.6;border-left-style:dashed}
+.who{font-weight:700;font-size:14px;color:hsl(var(--h) 60% 42%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .who{color:hsl(var(--h) 80% 74%)}}:root[data-theme="dark"] .who{color:hsl(var(--h) 80% 74%)}
+.text{font-size:17px}.text s{display:block;color:var(--soft);font-size:14px}
+.when,.meta{grid-column:2;font-size:13px;color:var(--soft)}
+.flag{display:inline-block;font-weight:600;font-size:11.5px;padding:1px 7px;border-radius:99px;margin-left:6px;background:#ffe2a8;color:#5a3d00}
+.flag.name{background:#e9dcff;color:#3d2470}.flag.new,.flag.changed{background:#c9f3dd;color:#0d4a2c}.flag.reused{background:#dbe9ff;color:#173a6b}.flag.name,.flag.not-recorded,.flag.rule-8,.flag.touch-only{background:#ffd0d6;color:#6b0717}
+</style></head><body>
+<header>
+<h1>Table read: World › Shelf</h1>
+<p class="intro">The game shelf (the list view beside the world map, Shelf.tsx): every game as a picture card.</p>
+<p class="sum">82 lines · 1.7 min of talk · her name 0× · 81 flagged</p>
+<ul class="cast"><li style="--h:330"><b>Sparkle</b> 82 lines <small>yGdLldoJFKYrNRKw1FwQ voice</small></li></ul>
+</header>
+<div class="player"><p class="sum">No audio yet (no recorded lines, or no ffmpeg).</p></div>
+<main>
+<h2>shelf</h2><button class="line" data-i="0" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The world map.<s>The world map!</s></span>
+  
+  <span class="meta">1.3 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="1" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">All the games.<s>All the games!</s></span>
+  
+  <span class="meta">1.4 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="2" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Pick any game.<s>Pick any game!</s></span>
+  
+  <span class="meta">1.2 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="3" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Surprise.<s>Surprise!</s></span>
+  
+  <span class="meta">1.2 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="4" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Yay, a favorite.<s>Yay, a favorite!</s></span>
+  
+  <span class="meta">1.6 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="5" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Your favorites.<s>Your favorites!</s></span>
+  
+  <span class="meta">1.4 s<b class="flag changed">changed</b></span>
+</button>
+<h2>shelf › rows</h2><button class="line" data-i="6" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Agong's house.<s>Agong's house!</s></span>
+  
+  <span class="meta">1.1 s<b class="flag twice">twice</b><b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="7" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Mall day.<s>Mall day!</s></span>
+  
+  <span class="meta">1.0 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="8" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Krabi.<s>Krabi!</s></span>
+  
+  <span class="meta">0.9 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="9" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Nan.<s>Nan!</s></span>
+  
+  <span class="meta">0.6 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="10" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Koh Samet.<s>Koh Samet!</s></span>
+  
+  <span class="meta">1.0 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="11" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Australia.<s>Australia!</s></span>
+  
+  <span class="meta">1.0 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="12" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">China.<s>China!</s></span>
+  
+  <span class="meta">0.7 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="13" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Egypt.<s>Egypt!</s></span>
+  
+  <span class="meta">0.7 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="14" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Italy.<s>Italy!</s></span>
+  
+  <span class="meta">0.9 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="15" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Peru.<s>Peru!</s></span>
+  
+  <span class="meta">0.7 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="16" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Canada.<s>Canada!</s></span>
+  
+  <span class="meta">0.6 s<b class="flag changed">changed</b></span>
+</button>
+<h2>shelf › games</h2><button class="line" data-i="17" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Agong's house.<s>Agong's house!</s></span>
+  
+  <span class="meta">1.1 s<b class="flag twice">twice</b><b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="18" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Your room.<s>Your room!</s></span>
+  
+  <span class="meta">0.9 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="19" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Your wardrobe.<s>Your wardrobe!</s></span>
+  
+  <span class="meta">1.0 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="20" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Where should we fly?</span>
+  
+  <span class="meta">1.4 s</span>
+</button>
+<button class="line" data-i="21" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">HarborLand.<s>HarborLand!</s></span>
+  
+  <span class="meta">1.1 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="22" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The vet.<s>The vet!</s></span>
+  
+  <span class="meta">0.7 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="23" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The barber.<s>The barber!</s></span>
+  
+  <span class="meta">0.8 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="24" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The cafe.<s>The cafe!</s></span>
+  
+  <span class="meta">0.9 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="25" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The racing slide.<s>The racing slide!</s></span>
+  
+  <span class="meta">1.4 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="26" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Giant blocks.<s>Giant blocks!</s></span>
+  
+  <span class="meta">1.2 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="27" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The climbing wall.<s>The climbing wall!</s></span>
+  
+  <span class="meta">1.3 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="28" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Muay Thai.<s>Muay Thai!</s></span>
+  
+  <span class="meta">1.0 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="29" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The sky pod.<s>The sky pod!</s></span>
+  
+  <span class="meta">1.2 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="30" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The big frame.<s>The big frame!</s></span>
+  
+  <span class="meta">1.3 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="31" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Pizza time.<s>Pizza time!</s></span>
+  
+  <span class="meta">1.0 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="32" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Feed the elephants.<s>Feed the elephants!</s></span>
+  
+  <span class="meta">1.3 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="33" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The elephant cafe.<s>The elephant cafe!</s></span>
+  
+  <span class="meta">1.7 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="34" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Ribbons on the boat.<s>Ribbons on the boat!</s></span>
+  
+  <span class="meta">1.4 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="35" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The boat ride.<s>The boat ride!</s></span>
+  
+  <span class="meta">1.0 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="36" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Floating football.<s>Floating football!</s></span>
+  
+  <span class="meta">1.2 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="37" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The boat race.<s>The boat race!</s></span>
+  
+  <span class="meta">1.2 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="38" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The mountain road.<s>The mountain road!</s></span>
+  
+  <span class="meta">1.4 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="39" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The mushroom farm.<s>The mushroom farm!</s></span>
+  
+  <span class="meta">1.4 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="40" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The rice farm.<s>The rice farm!</s></span>
+  
+  <span class="meta">1.1 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="41" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The salt wells.<s>The salt wells!</s></span>
+  
+  <span class="meta">1.2 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="42" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The island.<s>The island!</s></span>
+  
+  <span class="meta">0.6 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="43" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The jet ski.<s>The jet ski!</s></span>
+  
+  <span class="meta">1.2 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="44" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The sandcastle.<s>The sandcastle!</s></span>
+  
+  <span class="meta">1.2 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="45" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Snorkeling.<s>Snorkeling!</s></span>
+  
+  <span class="meta">0.9 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="46" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Hide and seek.<s>Hide and seek!</s></span>
+  
+  <span class="meta">1.2 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="47" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The fire show.<s>The fire show!</s></span>
+  
+  <span class="meta">1.2 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="48" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The Red Outback.<s>The Red Outback!</s></span>
+  
+  <span class="meta">1.6 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="49" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The gum tree forest.<s>The gum tree forest!</s></span>
+  
+  <span class="meta">1.6 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="50" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The Great Barrier Reef.<s>The Great Barrier Reef!</s></span>
+  
+  <span class="meta">1.7 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="51" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The starry night.<s>The starry night!</s></span>
+  
+  <span class="meta">1.4 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="52" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Crocodile River.<s>Crocodile River!</s></span>
+  
+  <span class="meta">1.3 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="53" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The beach postcard.<s>The beach postcard!</s></span>
+  
+  <span class="meta">1.5 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="54" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The bamboo forest.<s>The bamboo forest!</s></span>
+  
+  <span class="meta">1.6 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="55" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The Great Wall.<s>The Great Wall!</s></span>
+  
+  <span class="meta">1.2 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="56" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Hotpot night.<s>Hotpot night!</s></span>
+  
+  <span class="meta">1.4 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="57" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The ice castle.<s>The ice castle!</s></span>
+  
+  <span class="meta">1.2 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="58" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The dumpling house.<s>The dumpling house!</s></span>
+  
+  <span class="meta">1.6 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="59" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The tea hill.<s>The tea hill!</s></span>
+  
+  <span class="meta">1.1 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="60" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Build a pyramid.<s>Build a pyramid!</s></span>
+  
+  <span class="meta">1.2 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="61" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The secret passage.<s>The secret passage!</s></span>
+  
+  <span class="meta">1.6 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="62" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Wake the Sphinx.<s>Wake the Sphinx!</s></span>
+  
+  <span class="meta">1.6 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="63" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Sail the Nile.<s>Sail the Nile!</s></span>
+  
+  <span class="meta">1.2 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="64" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Write like a pharaoh.<s>Write like a pharaoh!</s></span>
+  
+  <span class="meta">1.5 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="65" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Miu's market.<s>Miu's market!</s></span>
+  
+  <span class="meta">1.3 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="66" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Make a pizza.<s>Make a pizza!</s></span>
+  
+  <span class="meta">1.1 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="67" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The olive grove.<s>The olive grove!</s></span>
+  
+  <span class="meta">1.4 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="68" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The Colosseum.<s>The Colosseum!</s></span>
+  
+  <span class="meta">1.1 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="69" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Venice.<s>Venice!</s></span>
+  
+  <span class="meta">0.8 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="70" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Snow on a volcano.<s>Snow on a volcano!</s></span>
+  
+  <span class="meta">1.8 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="71" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The Trevi Fountain.<s>The Trevi Fountain!</s></span>
+  
+  <span class="meta">1.4 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="72" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Luna's fluffy day.<s>Luna's fluffy day!</s></span>
+  
+  <span class="meta">1.6 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="73" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The mountain terraces.<s>The mountain terraces!</s></span>
+  
+  <span class="meta">2.0 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="74" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The penguin cliff.<s>The penguin cliff!</s></span>
+  
+  <span class="meta">1.3 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="75" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Swim with Rosa.<s>Swim with Rosa!</s></span>
+  
+  <span class="meta">1.7 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="76" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The snowman parade.<s>The snowman parade!</s></span>
+  
+  <span class="meta">1.6 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="77" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The mountain bike.<s>The mountain bike!</s></span>
+  
+  <span class="meta">1.2 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="78" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The campfire night.<s>The campfire night!</s></span>
+  
+  <span class="meta">1.7 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="79" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">The red canoe.<s>The red canoe!</s></span>
+  
+  <span class="meta">1.4 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="80" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Whale peek-a-boo.<s>Whale peek-a-boo!</s></span>
+  
+  <span class="meta">1.4 s<b class="flag changed">changed</b></span>
+</button>
+<button class="line" data-i="81" style="--h:330">
+  <span class="who">Sparkle</span>
+  <span class="text">Misty's bubble bath.<s>Misty's bubble bath!</s></span>
+  
+  <span class="meta">1.6 s<b class="flag changed">changed</b></span>
+</button>
+</main>
+<script>
+const spans=[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null];const a=document.querySelector('audio');let stop=null,cur=null
+const mark=(el)=>{cur?.classList.remove('playing');cur=el;el?.classList.add('playing')}
+document.querySelectorAll('.line').forEach(el=>el.addEventListener('click',()=>{const s=spans[+el.dataset.i];if(!a||!s)return;a.currentTime=s[0];stop=s[1];mark(el);a.play()}))
+a?.addEventListener('timeupdate',()=>{if(stop!==null&&a.currentTime>=stop){a.pause();stop=null}
+  if(stop===null){const i=spans.findIndex(s=>s&&a.currentTime>=s[0]&&a.currentTime<s[1]);if(i>=0)mark(document.querySelector('.line[data-i="'+i+'"]'))}})
+a?.addEventListener('play',()=>{if(stop===null)mark(null)})
+</script>
+</body></html>

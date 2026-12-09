@@ -1,0 +1,122 @@
+{
+  "kind": "table-read",
+  "place": "poles",
+  "group": "stickers",
+  "title": "Poles › Stickers",
+  "intro": "One sticker per stamp (the plan's sticker table).",
+  "page": "poles-stickers.html",
+  "audio": null,
+  "lines": 5,
+  "seconds": 19,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "stickers.bear",
+      "text": "Polar bears have black skin under their white fur.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "stickers.fox",
+      "text": "Arctic foxes turn white in winter and brown in summer.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "stickers.chick",
+      "text": "Emperor penguin dads keep the egg warm on their feet.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "stickers.narwhal",
+      "text": "Narwhals have a long tooth that grows out like a unicorn horn.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Narwhals have a long tooth that grows out like a unicorn horn!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "stickers",
+        "bear"
+      ],
+      "text": "Polar bears have black skin under their white fur.",
+      "voice": "sparkle",
+      "key": "stickers.bear",
+      "part": "stickers",
+      "when": "",
+      "ms": 3556,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "stickers",
+        "fox"
+      ],
+      "text": "Arctic foxes turn white in winter and brown in summer.",
+      "voice": "sparkle",
+      "key": "stickers.fox",
+      "part": "stickers",
+      "when": "",
+      "ms": 4320,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "stickers",
+        "adelie"
+      ],
+      "text": "Penguins slide on their tummies to go fast.",
+      "voice": "sparkle",
+      "key": "stickers.adelie",
+      "part": "stickers",
+      "when": "",
+      "ms": 2962,
+      "flags": []
+    },
+    {
+      "path": [
+        "stickers",
+        "chick"
+      ],
+      "text": "Emperor penguin dads keep the egg warm on their feet.",
+      "voice": "sparkle",
+      "key": "stickers.chick",
+      "part": "stickers",
+      "when": "",
+      "ms": 4058,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "stickers",
+        "narwhal"
+      ],
+      "text": "Narwhals have a long tooth that grows out like a unicorn horn.",
+      "voice": "sparkle",
+      "key": "stickers.narwhal",
+      "part": "stickers",
+      "when": "",
+      "ms": 4467,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Narwhals have a long tooth that grows out like a unicorn horn!"
+    }
+  ]
+}

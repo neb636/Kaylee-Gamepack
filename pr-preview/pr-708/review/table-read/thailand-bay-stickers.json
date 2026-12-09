@@ -1,0 +1,248 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "bay.stickers",
+  "title": "Thailand › Bay › Stickers",
+  "intro": "The album's nine animal stickers, a fact each.",
+  "page": "thailand-bay-stickers.html",
+  "audio": null,
+  "lines": 9,
+  "seconds": 25,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "bay.stickers.needlefish",
+      "text": "A needlefish. It skips over the water.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A needlefish! It skips over the water!"
+    },
+    {
+      "key": "bay.stickers.eagle",
+      "text": "A sea eagle. It fishes with its feet.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A sea eagle! It fishes with its feet!"
+    },
+    {
+      "key": "bay.stickers.macaque",
+      "text": "A macaque. A cheeky monkey.",
+      "flags": [
+        "changed"
+      ],
+      "was": "A macaque! A cheeky monkey!"
+    },
+    {
+      "key": "bay.stickers.cat",
+      "text": "The village cat lives on a boat.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The village cat lives on a boat!"
+    },
+    {
+      "key": "bay.stickers.crab",
+      "text": "This crab waves its big claw.",
+      "flags": [
+        "changed"
+      ],
+      "was": "This crab waves its big claw!"
+    },
+    {
+      "key": "bay.stickers.mudskipper",
+      "text": "A mudskipper walks on mud.",
+      "flags": [
+        "changed"
+      ],
+      "was": "A mudskipper walks on mud!"
+    },
+    {
+      "key": "bay.stickers.lizard",
+      "text": "A monitor lizard swims like a croc.",
+      "flags": [
+        "changed"
+      ],
+      "was": "A monitor lizard swims like a croc!"
+    },
+    {
+      "key": "bay.stickers.kingfisher",
+      "text": "A kingfisher. A flash of blue.",
+      "flags": [
+        "changed"
+      ],
+      "was": "A kingfisher! A flash of blue!"
+    },
+    {
+      "key": "bay.stickers.porpoise",
+      "text": "This porpoise has no fin on its back.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "This porpoise has no fin on its back!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "bay",
+        "stickers",
+        "needlefish"
+      ],
+      "text": "A needlefish. It skips over the water.",
+      "voice": "sparkle",
+      "key": "bay.stickers.needlefish",
+      "part": "bay › stickers",
+      "when": "",
+      "ms": 3230,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A needlefish! It skips over the water!"
+    },
+    {
+      "path": [
+        "bay",
+        "stickers",
+        "eagle"
+      ],
+      "text": "A sea eagle. It fishes with its feet.",
+      "voice": "sparkle",
+      "key": "bay.stickers.eagle",
+      "part": "bay › stickers",
+      "when": "",
+      "ms": 3040,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A sea eagle! It fishes with its feet!"
+    },
+    {
+      "path": [
+        "bay",
+        "stickers",
+        "macaque"
+      ],
+      "text": "A macaque. A cheeky monkey.",
+      "voice": "sparkle",
+      "key": "bay.stickers.macaque",
+      "part": "bay › stickers",
+      "when": "",
+      "ms": 2560,
+      "flags": [
+        "changed"
+      ],
+      "was": "A macaque! A cheeky monkey!"
+    },
+    {
+      "path": [
+        "bay",
+        "stickers",
+        "cat"
+      ],
+      "text": "The village cat lives on a boat.",
+      "voice": "sparkle",
+      "key": "bay.stickers.cat",
+      "part": "bay › stickers",
+      "when": "",
+      "ms": 2561,
+      "flags": [
+        "changed"
+      ],
+      "was": "The village cat lives on a boat!"
+    },
+    {
+      "path": [
+        "bay",
+        "stickers",
+        "crab"
+      ],
+      "text": "This crab waves its big claw.",
+      "voice": "sparkle",
+      "key": "bay.stickers.crab",
+      "part": "bay › stickers",
+      "when": "",
+      "ms": 2418,
+      "flags": [
+        "changed"
+      ],
+      "was": "This crab waves its big claw!"
+    },
+    {
+      "path": [
+        "bay",
+        "stickers",
+        "mudskipper"
+      ],
+      "text": "A mudskipper walks on mud.",
+      "voice": "sparkle",
+      "key": "bay.stickers.mudskipper",
+      "part": "bay › stickers",
+      "when": "",
+      "ms": 2162,
+      "flags": [
+        "changed"
+      ],
+      "was": "A mudskipper walks on mud!"
+    },
+    {
+      "path": [
+        "bay",
+        "stickers",
+        "lizard"
+      ],
+      "text": "A monitor lizard swims like a croc.",
+      "voice": "sparkle",
+      "key": "bay.stickers.lizard",
+      "part": "bay › stickers",
+      "when": "",
+      "ms": 2852,
+      "flags": [
+        "changed"
+      ],
+      "was": "A monitor lizard swims like a croc!"
+    },
+    {
+      "path": [
+        "bay",
+        "stickers",
+        "kingfisher"
+      ],
+      "text": "A kingfisher. A flash of blue.",
+      "voice": "sparkle",
+      "key": "bay.stickers.kingfisher",
+      "part": "bay › stickers",
+      "when": "",
+      "ms": 2798,
+      "flags": [
+        "changed"
+      ],
+      "was": "A kingfisher! A flash of blue!"
+    },
+    {
+      "path": [
+        "bay",
+        "stickers",
+        "porpoise"
+      ],
+      "text": "This porpoise has no fin on its back.",
+      "voice": "sparkle",
+      "key": "bay.stickers.porpoise",
+      "part": "bay › stickers",
+      "when": "",
+      "ms": 3068,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "This porpoise has no fin on its back!"
+    }
+  ]
+}

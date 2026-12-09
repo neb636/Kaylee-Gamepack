@@ -1,0 +1,65 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "intro",
+  "title": "China › Intro",
+  "intro": "",
+  "page": "china-intro.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 4,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "intro.0",
+      "text": "Nee how.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Nee how!"
+    },
+    {
+      "key": "intro.1",
+      "text": "Nee how means hello in China.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Nee how means hello in China!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "intro",
+        "0"
+      ],
+      "text": "Nee how.",
+      "voice": "sparkle",
+      "key": "intro.0",
+      "part": "intro",
+      "when": "",
+      "ms": 987,
+      "flags": [
+        "changed"
+      ],
+      "was": "Nee how!"
+    },
+    {
+      "path": [
+        "intro",
+        "1"
+      ],
+      "text": "Nee how means hello in China.",
+      "voice": "sparkle",
+      "key": "intro.1",
+      "part": "intro",
+      "when": "",
+      "ms": 2825,
+      "flags": [
+        "changed"
+      ],
+      "was": "Nee how means hello in China!"
+    }
+  ]
+}

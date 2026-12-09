@@ -1,0 +1,202 @@
+{
+  "kind": "table-read",
+  "place": "egypt",
+  "group": "nile",
+  "title": "Egypt › Nile",
+  "intro": "",
+  "page": "egypt-nile.html",
+  "audio": null,
+  "lines": 10,
+  "seconds": 25,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "nile.steer",
+      "text": "Drag the boat to the lotus flowers.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Drag the boat to the lotus flowers!"
+    },
+    {
+      "key": "nile.wheel",
+      "text": "Sail to the water wheel.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Sail to the water wheel!"
+    },
+    {
+      "key": "nile.more",
+      "text": "The hippo has more flowers.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The hippo has more flowers!"
+    },
+    {
+      "key": "nile.hippo",
+      "text": "Bump! Hee hee, hello!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "nile.desert",
+      "text": "Egypt is mostly sandy desert. The Nile makes it green.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Egypt is mostly sandy desert. The Nile makes it green!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "nile",
+        "story"
+      ],
+      "text": "All aboard! Let's sail down the Nile River!",
+      "voice": "miu",
+      "key": "nile.story",
+      "part": "nile",
+      "when": "Miu, before the river (tap anywhere skips).",
+      "ms": 2563,
+      "flags": []
+    },
+    {
+      "path": [
+        "nile",
+        "steer"
+      ],
+      "text": "Drag the boat to the lotus flowers.",
+      "voice": "sparkle",
+      "key": "nile.steer",
+      "part": "nile",
+      "when": "Sparkle, as the first lotus flowers float by.",
+      "ms": 2402,
+      "flags": [
+        "changed"
+      ],
+      "was": "Drag the boat to the lotus flowers!"
+    },
+    {
+      "path": [
+        "nile",
+        "wheel"
+      ],
+      "text": "Sail to the water wheel.",
+      "voice": "sparkle",
+      "key": "nile.wheel",
+      "part": "nile",
+      "when": "Sparkle, when the garland's first five flowers are on and a dry farm comes along (and again at the second farm).",
+      "ms": 1658,
+      "flags": [
+        "changed"
+      ],
+      "was": "Sail to the water wheel!"
+    },
+    {
+      "path": [
+        "nile",
+        "green"
+      ],
+      "text": "Look! The water makes the plants grow!",
+      "voice": "miu",
+      "key": "nile.green",
+      "part": "nile",
+      "when": "Miu, when the first field has turned green.",
+      "ms": 2753,
+      "flags": []
+    },
+    {
+      "path": [
+        "nile",
+        "more"
+      ],
+      "text": "The hippo has more flowers.",
+      "voice": "sparkle",
+      "key": "nile.more",
+      "part": "nile",
+      "when": "Sparkle, as the second sail starts.",
+      "ms": 2129,
+      "flags": [
+        "changed"
+      ],
+      "was": "The hippo has more flowers!"
+    },
+    {
+      "path": [
+        "nile",
+        "hello"
+      ],
+      "text": "Ahlan! A flower for you!",
+      "voice": "hippo",
+      "key": "nile.hello",
+      "part": "nile",
+      "when": "The hippo, the first time she pops up.",
+      "ms": 2232,
+      "flags": []
+    },
+    {
+      "path": [
+        "nile",
+        "hippo"
+      ],
+      "text": "Bump! Hee hee, hello!",
+      "voice": "hippo",
+      "key": "nile.hippo",
+      "part": "nile",
+      "when": "The hippo, the first time the boat bumps her (after that she only giggles).",
+      "ms": 3758,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "nile",
+        "crown"
+      ],
+      "text": "A lotus crown for you!",
+      "voice": "miu",
+      "key": "nile.crown",
+      "part": "nile",
+      "when": "Miu, at the end, as three flowers fly to the hippo's head.",
+      "ms": 1512,
+      "flags": []
+    },
+    {
+      "path": [
+        "nile",
+        "thanks"
+      ],
+      "text": "Shukran! I love it!",
+      "voice": "hippo",
+      "key": "nile.thanks",
+      "part": "nile",
+      "when": "The hippo, wearing it.",
+      "ms": 1872,
+      "flags": []
+    },
+    {
+      "path": [
+        "nile",
+        "desert"
+      ],
+      "text": "Egypt is mostly sandy desert. The Nile makes it green.",
+      "voice": "sparkle",
+      "key": "nile.desert",
+      "part": "nile",
+      "when": "Sparkle, last of all.",
+      "ms": 4254,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Egypt is mostly sandy desert. The Nile makes it green!"
+    }
+  ]
+}

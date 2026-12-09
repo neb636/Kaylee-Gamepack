@@ -1,0 +1,483 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "house",
+  "title": "Thailand › House",
+  "intro": "Sparkle, at Agong's house: at most two lines before her hands are busy, then only when something is new or she seems stuck.",
+  "page": "thailand-house.html",
+  "audio": null,
+  "lines": 18,
+  "seconds": 47,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "house.arrive",
+      "text": "We're at Agong's house in Thailand.",
+      "flags": [
+        "changed"
+      ],
+      "was": "We're at Agong's house in Thailand!"
+    },
+    {
+      "key": "house.door.touch",
+      "text": "Tap the door to go inside.",
+      "flags": [
+        "twice",
+        "changed"
+      ],
+      "was": "Tap the door to go inside!"
+    },
+    {
+      "key": "house.door.mouse",
+      "text": "Click the door to go inside.",
+      "flags": [
+        "twice",
+        "changed"
+      ],
+      "was": "Click the door to go inside!"
+    },
+    {
+      "key": "house.inside.touch",
+      "text": "Tap your family to say hello.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap your family to say hello!"
+    },
+    {
+      "key": "house.inside.mouse",
+      "text": "Click your family to say hello.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click your family to say hello!"
+    },
+    {
+      "key": "house.bathroom",
+      "text": "That door's closed.",
+      "flags": [
+        "changed"
+      ],
+      "was": "That door's closed!"
+    },
+    {
+      "key": "house.stuck.street.touch",
+      "text": "Tap the door to go inside.",
+      "flags": [
+        "twice",
+        "changed"
+      ],
+      "was": "Tap the door to go inside!"
+    },
+    {
+      "key": "house.stuck.street.mouse",
+      "text": "Click the door to go inside.",
+      "flags": [
+        "twice",
+        "changed"
+      ],
+      "was": "Click the door to go inside!"
+    },
+    {
+      "key": "house.stuck.downstairs.touch",
+      "text": "Tap the stairs to go up to your room.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the stairs to go up to your room!"
+    },
+    {
+      "key": "house.stuck.downstairs.mouse",
+      "text": "Click the stairs to go up to your room.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the stairs to go up to your room!"
+    },
+    {
+      "key": "house.stuck.upstairs",
+      "text": "Bounce on the bed.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Bounce on the bed!"
+    },
+    {
+      "key": "house.pokes.spirit-house",
+      "text": "A spirit house. Thai families give it flowers and a drink.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A spirit house! Thai families give it flowers and a drink."
+    },
+    {
+      "key": "house.pokes.altar",
+      "text": "Put your hands together and bow. In Thailand, that is a wai.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Put your hands together and bow. In Thailand, that is a wai!"
+    },
+    {
+      "key": "house.pokes.tuk-tuk",
+      "text": "A tuk-tuk. It goes tuk tuk tuk.",
+      "flags": [
+        "changed"
+      ],
+      "was": "A tuk-tuk! It goes tuk tuk tuk!"
+    },
+    {
+      "key": "house.pokes.rice-cooker",
+      "text": "Thai families eat rice every day.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Thai families eat rice every day!"
+    },
+    {
+      "key": "house.pokes.lucky-cat",
+      "text": "The lucky cat waves for good luck.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The lucky cat waves for good luck!"
+    },
+    {
+      "key": "house.pokes.gecko",
+      "text": "A gecko. It sings took-geh, took-geh.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A gecko! It sings took-geh, took-geh!"
+    },
+    {
+      "key": "house.pokes.motorbike",
+      "text": "Lots of people in Thailand ride motorbikes.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Lots of people in Thailand ride motorbikes!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "house",
+        "arrive"
+      ],
+      "text": "We're at Agong's house in Thailand.",
+      "voice": "sparkle",
+      "key": "house.arrive",
+      "part": "house",
+      "when": "",
+      "ms": 2642,
+      "flags": [
+        "changed"
+      ],
+      "was": "We're at Agong's house in Thailand!"
+    },
+    {
+      "path": [
+        "house",
+        "door",
+        "touch"
+      ],
+      "text": "Tap the door to go inside.",
+      "voice": "sparkle",
+      "key": "house.door.touch",
+      "part": "house › door",
+      "when": "",
+      "ms": 2000,
+      "flags": [
+        "twice",
+        "changed"
+      ],
+      "was": "Tap the door to go inside!"
+    },
+    {
+      "path": [
+        "house",
+        "door",
+        "mouse"
+      ],
+      "text": "Click the door to go inside.",
+      "voice": "sparkle",
+      "key": "house.door.mouse",
+      "part": "house › door",
+      "when": "",
+      "ms": 1840,
+      "flags": [
+        "twice",
+        "changed"
+      ],
+      "was": "Click the door to go inside!"
+    },
+    {
+      "path": [
+        "house",
+        "inside",
+        "touch"
+      ],
+      "text": "Tap your family to say hello.",
+      "voice": "sparkle",
+      "key": "house.inside.touch",
+      "part": "house › inside",
+      "when": "",
+      "ms": 2240,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap your family to say hello!"
+    },
+    {
+      "path": [
+        "house",
+        "inside",
+        "mouse"
+      ],
+      "text": "Click your family to say hello.",
+      "voice": "sparkle",
+      "key": "house.inside.mouse",
+      "part": "house › inside",
+      "when": "",
+      "ms": 2130,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click your family to say hello!"
+    },
+    {
+      "path": [
+        "house",
+        "bathroom"
+      ],
+      "text": "That door's closed.",
+      "voice": "sparkle",
+      "key": "house.bathroom",
+      "part": "house",
+      "when": "",
+      "ms": 1766,
+      "flags": [
+        "changed"
+      ],
+      "was": "That door's closed!"
+    },
+    {
+      "path": [
+        "house",
+        "stuck",
+        "street",
+        "touch"
+      ],
+      "text": "Tap the door to go inside.",
+      "voice": "sparkle",
+      "key": "house.stuck.street.touch",
+      "part": "house › stuck › street",
+      "when": "",
+      "ms": 2000,
+      "flags": [
+        "twice",
+        "changed"
+      ],
+      "was": "Tap the door to go inside!"
+    },
+    {
+      "path": [
+        "house",
+        "stuck",
+        "street",
+        "mouse"
+      ],
+      "text": "Click the door to go inside.",
+      "voice": "sparkle",
+      "key": "house.stuck.street.mouse",
+      "part": "house › stuck › street",
+      "when": "",
+      "ms": 1840,
+      "flags": [
+        "twice",
+        "changed"
+      ],
+      "was": "Click the door to go inside!"
+    },
+    {
+      "path": [
+        "house",
+        "stuck",
+        "downstairs",
+        "touch"
+      ],
+      "text": "Tap the stairs to go up to your room.",
+      "voice": "sparkle",
+      "key": "house.stuck.downstairs.touch",
+      "part": "house › stuck › downstairs",
+      "when": "",
+      "ms": 2692,
+      "flags": [
+        "changed"
+      ],
+      "was": "Tap the stairs to go up to your room!"
+    },
+    {
+      "path": [
+        "house",
+        "stuck",
+        "downstairs",
+        "mouse"
+      ],
+      "text": "Click the stairs to go up to your room.",
+      "voice": "sparkle",
+      "key": "house.stuck.downstairs.mouse",
+      "part": "house › stuck › downstairs",
+      "when": "",
+      "ms": 2498,
+      "flags": [
+        "changed"
+      ],
+      "was": "Click the stairs to go up to your room!"
+    },
+    {
+      "path": [
+        "house",
+        "stuck",
+        "upstairs"
+      ],
+      "text": "Bounce on the bed.",
+      "voice": "sparkle",
+      "key": "house.stuck.upstairs",
+      "part": "house › stuck",
+      "when": "",
+      "ms": 1335,
+      "flags": [
+        "changed"
+      ],
+      "was": "Bounce on the bed!"
+    },
+    {
+      "path": [
+        "house",
+        "pokes",
+        "spirit-house"
+      ],
+      "text": "A spirit house. Thai families give it flowers and a drink.",
+      "voice": "sparkle",
+      "key": "house.pokes.spirit-house",
+      "part": "house › pokes",
+      "when": "The first time she pokes these: something true about Thailand.",
+      "ms": 4150,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A spirit house! Thai families give it flowers and a drink."
+    },
+    {
+      "path": [
+        "house",
+        "pokes",
+        "altar"
+      ],
+      "text": "Put your hands together and bow. In Thailand, that is a wai.",
+      "voice": "sparkle",
+      "key": "house.pokes.altar",
+      "part": "house › pokes",
+      "when": "The first time she pokes these: something true about Thailand.",
+      "ms": 4775,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Put your hands together and bow. In Thailand, that is a wai!"
+    },
+    {
+      "path": [
+        "house",
+        "pokes",
+        "tuk-tuk"
+      ],
+      "text": "A tuk-tuk. It goes tuk tuk tuk.",
+      "voice": "sparkle",
+      "key": "house.pokes.tuk-tuk",
+      "part": "house › pokes",
+      "when": "The first time she pokes these: something true about Thailand.",
+      "ms": 2964,
+      "flags": [
+        "changed"
+      ],
+      "was": "A tuk-tuk! It goes tuk tuk tuk!"
+    },
+    {
+      "path": [
+        "house",
+        "pokes",
+        "rice-cooker"
+      ],
+      "text": "Thai families eat rice every day.",
+      "voice": "sparkle",
+      "key": "house.pokes.rice-cooker",
+      "part": "house › pokes",
+      "when": "The first time she pokes these: something true about Thailand.",
+      "ms": 2759,
+      "flags": [
+        "changed"
+      ],
+      "was": "Thai families eat rice every day!"
+    },
+    {
+      "path": [
+        "house",
+        "pokes",
+        "lucky-cat"
+      ],
+      "text": "The lucky cat waves for good luck.",
+      "voice": "sparkle",
+      "key": "house.pokes.lucky-cat",
+      "part": "house › pokes",
+      "when": "The first time she pokes these: something true about Thailand.",
+      "ms": 2429,
+      "flags": [
+        "changed"
+      ],
+      "was": "The lucky cat waves for good luck!"
+    },
+    {
+      "path": [
+        "house",
+        "pokes",
+        "gecko"
+      ],
+      "text": "A gecko. It sings took-geh, took-geh.",
+      "voice": "sparkle",
+      "key": "house.pokes.gecko",
+      "part": "house › pokes",
+      "when": "The first time she pokes these: something true about Thailand.",
+      "ms": 3668,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "A gecko! It sings took-geh, took-geh!"
+    },
+    {
+      "path": [
+        "house",
+        "pokes",
+        "motorbike"
+      ],
+      "text": "Lots of people in Thailand ride motorbikes.",
+      "voice": "sparkle",
+      "key": "house.pokes.motorbike",
+      "part": "house › pokes",
+      "when": "The first time she pokes these: something true about Thailand.",
+      "ms": 2910,
+      "flags": [
+        "changed"
+      ],
+      "was": "Lots of people in Thailand ride motorbikes!"
+    }
+  ]
+}

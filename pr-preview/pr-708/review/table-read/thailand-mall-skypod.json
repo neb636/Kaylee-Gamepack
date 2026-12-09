@@ -1,0 +1,540 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "mall.skypod",
+  "title": "Thailand › Mall › Skypod",
+  "intro": "The Sky Pod (games/skypod/).",
+  "page": "thailand-mall-skypod.html",
+  "audio": null,
+  "lines": 23,
+  "seconds": 29,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "mall.skypod.slap",
+      "text": "Slap the lights.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Slap the lights!"
+    },
+    {
+      "key": "mall.skypod.count.0",
+      "text": "One.",
+      "flags": [
+        "changed"
+      ],
+      "was": "One!"
+    },
+    {
+      "key": "mall.skypod.count.1",
+      "text": "Two.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Two!"
+    },
+    {
+      "key": "mall.skypod.count.2",
+      "text": "Three.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Three!"
+    },
+    {
+      "key": "mall.skypod.count.3",
+      "text": "Four.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Four!"
+    },
+    {
+      "key": "mall.skypod.count.4",
+      "text": "Five.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Five!"
+    },
+    {
+      "key": "mall.skypod.count.5",
+      "text": "Six.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Six!"
+    },
+    {
+      "key": "mall.skypod.count.6",
+      "text": "Seven.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Seven!"
+    },
+    {
+      "key": "mall.skypod.count.7",
+      "text": "Eight.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Eight!"
+    },
+    {
+      "key": "mall.skypod.count.8",
+      "text": "Nine.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Nine!"
+    },
+    {
+      "key": "mall.skypod.count.9",
+      "text": "Ten.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Ten!"
+    },
+    {
+      "key": "mall.skypod.listen",
+      "text": "Listen.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Listen!"
+    },
+    {
+      "key": "mall.skypod.play",
+      "text": "Now you play it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Now you play it!"
+    },
+    {
+      "key": "mall.skypod.hundred",
+      "text": "A hundred. Super star.",
+      "flags": [
+        "changed"
+      ],
+      "was": "A hundred! Super star!"
+    },
+    {
+      "key": "mall.skypod.hint.lit",
+      "text": "Slap the glowing one.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Slap the glowing one!"
+    },
+    {
+      "key": "mall.skypod.hint.next",
+      "text": "This one next.",
+      "flags": [
+        "changed"
+      ],
+      "was": "This one next!"
+    },
+    {
+      "key": "mall.skypod.thai",
+      "text": "In Thai, one, two, three is nueng, song, saam.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "In Thai, one, two, three is nueng, song, saam!"
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "fast"
+      ],
+      "text": "How fast are you?",
+      "voice": "nick",
+      "key": "mall.skypod.fast",
+      "part": "mall › skypod",
+      "when": "The opening: Dad, then Sparkle.",
+      "ms": 1560,
+      "flags": []
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "slap"
+      ],
+      "text": "Slap the lights.",
+      "voice": "sparkle",
+      "key": "mall.skypod.slap",
+      "part": "mall › skypod",
+      "when": "",
+      "ms": 1293,
+      "flags": [
+        "changed"
+      ],
+      "was": "Slap the lights!"
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "count",
+        "0"
+      ],
+      "text": "One.",
+      "voice": "sparkle",
+      "key": "mall.skypod.count.0",
+      "part": "mall › skypod › count",
+      "when": "The count as her score climbs (rounds 1 and 3).",
+      "ms": 611,
+      "flags": [
+        "changed"
+      ],
+      "was": "One!"
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "count",
+        "1"
+      ],
+      "text": "Two.",
+      "voice": "sparkle",
+      "key": "mall.skypod.count.1",
+      "part": "mall › skypod › count",
+      "when": "",
+      "ms": 565,
+      "flags": [
+        "changed"
+      ],
+      "was": "Two!"
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "count",
+        "2"
+      ],
+      "text": "Three.",
+      "voice": "sparkle",
+      "key": "mall.skypod.count.2",
+      "part": "mall › skypod › count",
+      "when": "",
+      "ms": 642,
+      "flags": [
+        "changed"
+      ],
+      "was": "Three!"
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "count",
+        "3"
+      ],
+      "text": "Four.",
+      "voice": "sparkle",
+      "key": "mall.skypod.count.3",
+      "part": "mall › skypod › count",
+      "when": "",
+      "ms": 880,
+      "flags": [
+        "changed"
+      ],
+      "was": "Four!"
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "count",
+        "4"
+      ],
+      "text": "Five.",
+      "voice": "sparkle",
+      "key": "mall.skypod.count.4",
+      "part": "mall › skypod › count",
+      "when": "",
+      "ms": 686,
+      "flags": [
+        "changed"
+      ],
+      "was": "Five!"
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "count",
+        "5"
+      ],
+      "text": "Six.",
+      "voice": "sparkle",
+      "key": "mall.skypod.count.5",
+      "part": "mall › skypod › count",
+      "when": "",
+      "ms": 744,
+      "flags": [
+        "changed"
+      ],
+      "was": "Six!"
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "count",
+        "6"
+      ],
+      "text": "Seven.",
+      "voice": "sparkle",
+      "key": "mall.skypod.count.6",
+      "part": "mall › skypod › count",
+      "when": "",
+      "ms": 640,
+      "flags": [
+        "changed"
+      ],
+      "was": "Seven!"
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "count",
+        "7"
+      ],
+      "text": "Eight.",
+      "voice": "sparkle",
+      "key": "mall.skypod.count.7",
+      "part": "mall › skypod › count",
+      "when": "",
+      "ms": 588,
+      "flags": [
+        "changed"
+      ],
+      "was": "Eight!"
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "count",
+        "8"
+      ],
+      "text": "Nine.",
+      "voice": "sparkle",
+      "key": "mall.skypod.count.8",
+      "part": "mall › skypod › count",
+      "when": "",
+      "ms": 598,
+      "flags": [
+        "changed"
+      ],
+      "was": "Nine!"
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "count",
+        "9"
+      ],
+      "text": "Ten.",
+      "voice": "sparkle",
+      "key": "mall.skypod.count.9",
+      "part": "mall › skypod › count",
+      "when": "",
+      "ms": 559,
+      "flags": [
+        "changed"
+      ],
+      "was": "Ten!"
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "listen"
+      ],
+      "text": "Listen.",
+      "voice": "sparkle",
+      "key": "mall.skypod.listen",
+      "part": "mall › skypod",
+      "when": "Round 2: before the wall plays, then her turn (the first time).",
+      "ms": 679,
+      "flags": [
+        "changed"
+      ],
+      "was": "Listen!"
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "play"
+      ],
+      "text": "Now you play it.",
+      "voice": "sparkle",
+      "key": "mall.skypod.play",
+      "part": "mall › skypod",
+      "when": "",
+      "ms": 1414,
+      "flags": [
+        "changed"
+      ],
+      "was": "Now you play it!"
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "race"
+      ],
+      "text": "Race you!",
+      "voice": "nick",
+      "key": "mall.skypod.race",
+      "part": "mall › skypod",
+      "when": "Round 3, Dad: the race, she took his light, a miss, a rest, she wins.",
+      "ms": 864,
+      "flags": []
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "mine"
+      ],
+      "text": "Hey! That one's mine!",
+      "voice": "nick",
+      "key": "mall.skypod.mine",
+      "part": "mall › skypod",
+      "when": "",
+      "ms": 1995,
+      "flags": []
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "ow"
+      ],
+      "text": "Ow, ow!",
+      "voice": "nick",
+      "key": "mall.skypod.ow",
+      "part": "mall › skypod",
+      "when": "",
+      "ms": 1519,
+      "flags": []
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "rest"
+      ],
+      "text": "Dad needs a rest!",
+      "voice": "nick",
+      "key": "mall.skypod.rest",
+      "part": "mall › skypod",
+      "when": "",
+      "ms": 1440,
+      "flags": []
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "win"
+      ],
+      "text": "You win!",
+      "voice": "nick",
+      "key": "mall.skypod.win",
+      "part": "mall › skypod",
+      "when": "",
+      "ms": 1224,
+      "flags": []
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "hundred"
+      ],
+      "text": "A hundred. Super star.",
+      "voice": "sparkle",
+      "key": "mall.skypod.hundred",
+      "part": "mall › skypod",
+      "when": "The finale: the score at a hundred.",
+      "ms": 1989,
+      "flags": [
+        "changed"
+      ],
+      "was": "A hundred! Super star!"
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "hint",
+        "lit"
+      ],
+      "text": "Slap the glowing one.",
+      "voice": "sparkle",
+      "key": "mall.skypod.hint.lit",
+      "part": "mall › skypod › hint",
+      "when": "Sparkle, when the finger shows after a while with nothing touched.",
+      "ms": 1560,
+      "flags": [
+        "changed"
+      ],
+      "was": "Slap the glowing one!"
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "hint",
+        "next"
+      ],
+      "text": "This one next.",
+      "voice": "sparkle",
+      "key": "mall.skypod.hint.next",
+      "part": "mall › skypod › hint",
+      "when": "Sparkle, when the finger shows after a while with nothing touched.",
+      "ms": 1600,
+      "flags": [
+        "changed"
+      ],
+      "was": "This one next!"
+    },
+    {
+      "path": [
+        "mall",
+        "skypod",
+        "thai"
+      ],
+      "text": "In Thai, one, two, three is nueng, song, saam.",
+      "voice": "sparkle",
+      "key": "mall.skypod.thai",
+      "part": "mall › skypod",
+      "when": "The fact: the first time she pokes the scoreboard.",
+      "ms": 5840,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "In Thai, one, two, three is nueng, song, saam!"
+    }
+  ]
+}

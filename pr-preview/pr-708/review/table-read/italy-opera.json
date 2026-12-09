@@ -1,0 +1,748 @@
+{
+  "kind": "table-read",
+  "place": "italy",
+  "group": "opera",
+  "title": "Italy › Opera",
+  "intro": "🎭 Opera Night at the Arena (the finale, activities/opera/). Sparkle gives the instructions; the friends react.",
+  "page": "italy-opera.html",
+  "audio": null,
+  "lines": 32,
+  "seconds": 90,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "opera.story.0",
+      "text": "So many people... I'm too shy to sing!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "opera.candles.touch",
+      "text": "Put your finger on the wand and swing it. Lead the band.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Put your finger on the wand and swing it! Lead the band!"
+    },
+    {
+      "key": "opera.candles.mouse",
+      "text": "Click and hold, then swing the wand. Lead the band.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Click and hold, then swing the wand! Lead the band!"
+    },
+    {
+      "key": "opera.forte",
+      "text": "Big swings: forte. Loud.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Big swings: forte! Loud!"
+    },
+    {
+      "key": "opera.piano",
+      "text": "Little swings: piano. Soft.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Little swings: piano. Soft!"
+    },
+    {
+      "key": "opera.owl",
+      "text": "Shh. The baby owl is sleepy. Little swings: piano, soft.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Shh! The baby owl is sleepy. Little swings: piano, soft."
+    },
+    {
+      "key": "opera.dance",
+      "text": "Everyone wants to dance. Big swings: forte, loud.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Everyone wants to dance! Big swings: forte, loud!"
+    },
+    {
+      "key": "opera.solo.touch",
+      "text": "Hold the wand on a friend for a solo.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Hold the wand on a friend for a solo!"
+    },
+    {
+      "key": "opera.solo.mouse",
+      "text": "Keep the wand on a friend for a solo.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Keep the wand on a friend for a solo!"
+    },
+    {
+      "key": "opera.star.touch",
+      "text": "The wishing star. Tap it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The wishing star! Tap it!"
+    },
+    {
+      "key": "opera.star.mouse",
+      "text": "The wishing star. Click it.",
+      "flags": [
+        "changed"
+      ],
+      "was": "The wishing star! Click it!"
+    },
+    {
+      "key": "opera.lupa",
+      "text": "Lupa is singing. Swing bigger and she gets braver.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Lupa is singing! Swing bigger and she gets braver!"
+    },
+    {
+      "key": "opera.high",
+      "text": "Lift the wand up high.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Lift the wand up high!"
+    },
+    {
+      "key": "opera.roses",
+      "text": "Brava. Brava, Lupa. Catch the roses.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Brava! Brava, Lupa! Catch the roses!"
+    },
+    {
+      "key": "opera.sky",
+      "text": "Sweep the wand across the sky.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Sweep the wand across the sky!"
+    },
+    {
+      "key": "opera.picnic.touch",
+      "text": "Picnic time. Tap Lupa for a hug.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Picnic time! Tap Lupa for a hug!"
+    },
+    {
+      "key": "opera.picnic.mouse",
+      "text": "Picnic time. Click Lupa for a hug.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Picnic time! Click Lupa for a hug!"
+    },
+    {
+      "key": "opera.hints.candles",
+      "text": "Swing the wand.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Swing the wand!"
+    },
+    {
+      "key": "opera.hints.dance",
+      "text": "Big, big swings.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Big, big swings!"
+    },
+    {
+      "key": "opera.hints.solo.touch",
+      "text": "Hold the wand still on a friend, or tap one.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Hold the wand still on a friend, or tap one!"
+    },
+    {
+      "key": "opera.hints.solo.mouse",
+      "text": "Keep the wand still on a friend, or click one.",
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Keep the wand still on a friend, or click one!"
+    },
+    {
+      "key": "opera.hints.lupa",
+      "text": "Swing the wand for Lupa.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Swing the wand for Lupa!"
+    },
+    {
+      "key": "opera.hints.high",
+      "text": "Up, up, up.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Up, up, up!"
+    },
+    {
+      "key": "opera.hints.sky",
+      "text": "Swing the wand across the sky.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Swing the wand across the sky!"
+    },
+    {
+      "key": "opera.solos.cesare",
+      "text": "Behold! The emperor's horn!",
+      "flags": [
+        "long"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "opera",
+        "story",
+        "0"
+      ],
+      "text": "So many people... I'm too shy to sing!",
+      "voice": "lupa",
+      "key": "opera.story.0",
+      "part": "opera › story",
+      "when": "",
+      "ms": 3960,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "opera",
+        "candles",
+        "touch"
+      ],
+      "text": "Put your finger on the wand and swing it. Lead the band.",
+      "voice": "sparkle",
+      "key": "opera.candles.touch",
+      "part": "opera › candles",
+      "when": "",
+      "ms": 4211,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Put your finger on the wand and swing it! Lead the band!"
+    },
+    {
+      "path": [
+        "opera",
+        "candles",
+        "mouse"
+      ],
+      "text": "Click and hold, then swing the wand. Lead the band.",
+      "voice": "sparkle",
+      "key": "opera.candles.mouse",
+      "part": "opera › candles",
+      "when": "",
+      "ms": 3842,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Click and hold, then swing the wand! Lead the band!"
+    },
+    {
+      "path": [
+        "opera",
+        "forte"
+      ],
+      "text": "Big swings: forte. Loud.",
+      "voice": "sparkle",
+      "key": "opera.forte",
+      "part": "opera",
+      "when": "",
+      "ms": 3064,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Big swings: forte! Loud!"
+    },
+    {
+      "path": [
+        "opera",
+        "piano"
+      ],
+      "text": "Little swings: piano. Soft.",
+      "voice": "sparkle",
+      "key": "opera.piano",
+      "part": "opera",
+      "when": "",
+      "ms": 3180,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Little swings: piano. Soft!"
+    },
+    {
+      "path": [
+        "opera",
+        "owl"
+      ],
+      "text": "Shh. The baby owl is sleepy. Little swings: piano, soft.",
+      "voice": "sparkle",
+      "key": "opera.owl",
+      "part": "opera",
+      "when": "",
+      "ms": 5920,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Shh! The baby owl is sleepy. Little swings: piano, soft."
+    },
+    {
+      "path": [
+        "opera",
+        "dance"
+      ],
+      "text": "Everyone wants to dance. Big swings: forte, loud.",
+      "voice": "sparkle",
+      "key": "opera.dance",
+      "part": "opera",
+      "when": "",
+      "ms": 5236,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Everyone wants to dance! Big swings: forte, loud!"
+    },
+    {
+      "path": [
+        "opera",
+        "solo",
+        "touch"
+      ],
+      "text": "Hold the wand on a friend for a solo.",
+      "voice": "sparkle",
+      "key": "opera.solo.touch",
+      "part": "opera › solo",
+      "when": "",
+      "ms": 2414,
+      "flags": [
+        "changed"
+      ],
+      "was": "Hold the wand on a friend for a solo!"
+    },
+    {
+      "path": [
+        "opera",
+        "solo",
+        "mouse"
+      ],
+      "text": "Keep the wand on a friend for a solo.",
+      "voice": "sparkle",
+      "key": "opera.solo.mouse",
+      "part": "opera › solo",
+      "when": "",
+      "ms": 2472,
+      "flags": [
+        "changed"
+      ],
+      "was": "Keep the wand on a friend for a solo!"
+    },
+    {
+      "path": [
+        "opera",
+        "star",
+        "touch"
+      ],
+      "text": "The wishing star. Tap it.",
+      "voice": "sparkle",
+      "key": "opera.star.touch",
+      "part": "opera › star",
+      "when": "",
+      "ms": 2080,
+      "flags": [
+        "changed"
+      ],
+      "was": "The wishing star! Tap it!"
+    },
+    {
+      "path": [
+        "opera",
+        "star",
+        "mouse"
+      ],
+      "text": "The wishing star. Click it.",
+      "voice": "sparkle",
+      "key": "opera.star.mouse",
+      "part": "opera › star",
+      "when": "",
+      "ms": 2073,
+      "flags": [
+        "changed"
+      ],
+      "was": "The wishing star! Click it!"
+    },
+    {
+      "path": [
+        "opera",
+        "brave"
+      ],
+      "text": "Oh! I feel brave now!",
+      "voice": "lupa",
+      "key": "opera.brave",
+      "part": "opera",
+      "when": "",
+      "ms": 2616,
+      "flags": []
+    },
+    {
+      "path": [
+        "opera",
+        "lupa"
+      ],
+      "text": "Lupa is singing. Swing bigger and she gets braver.",
+      "voice": "sparkle",
+      "key": "opera.lupa",
+      "part": "opera",
+      "when": "",
+      "ms": 4082,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Lupa is singing! Swing bigger and she gets braver!"
+    },
+    {
+      "path": [
+        "opera",
+        "high"
+      ],
+      "text": "Lift the wand up high.",
+      "voice": "sparkle",
+      "key": "opera.high",
+      "part": "opera",
+      "when": "",
+      "ms": 1671,
+      "flags": [
+        "changed"
+      ],
+      "was": "Lift the wand up high!"
+    },
+    {
+      "path": [
+        "opera",
+        "roses"
+      ],
+      "text": "Brava. Brava, Lupa. Catch the roses.",
+      "voice": "sparkle",
+      "key": "opera.roses",
+      "part": "opera",
+      "when": "",
+      "ms": 3499,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Brava! Brava, Lupa! Catch the roses!"
+    },
+    {
+      "path": [
+        "opera",
+        "sky"
+      ],
+      "text": "Sweep the wand across the sky.",
+      "voice": "sparkle",
+      "key": "opera.sky",
+      "part": "opera",
+      "when": "",
+      "ms": 2173,
+      "flags": [
+        "changed"
+      ],
+      "was": "Sweep the wand across the sky!"
+    },
+    {
+      "path": [
+        "opera",
+        "picnic",
+        "touch"
+      ],
+      "text": "Picnic time. Tap Lupa for a hug.",
+      "voice": "sparkle",
+      "key": "opera.picnic.touch",
+      "part": "opera › picnic",
+      "when": "",
+      "ms": 2892,
+      "flags": [
+        "changed"
+      ],
+      "was": "Picnic time! Tap Lupa for a hug!"
+    },
+    {
+      "path": [
+        "opera",
+        "picnic",
+        "mouse"
+      ],
+      "text": "Picnic time. Click Lupa for a hug.",
+      "voice": "sparkle",
+      "key": "opera.picnic.mouse",
+      "part": "opera › picnic",
+      "when": "",
+      "ms": 3107,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Picnic time! Click Lupa for a hug!"
+    },
+    {
+      "path": [
+        "opera",
+        "bye"
+      ],
+      "text": "Grazie! Ciao for now!",
+      "voice": "lupa",
+      "key": "opera.bye",
+      "part": "opera",
+      "when": "",
+      "ms": 2496,
+      "flags": []
+    },
+    {
+      "path": [
+        "opera",
+        "hints",
+        "candles"
+      ],
+      "text": "Swing the wand.",
+      "voice": "sparkle",
+      "key": "opera.hints.candles",
+      "part": "opera › hints",
+      "when": "",
+      "ms": 1154,
+      "flags": [
+        "changed"
+      ],
+      "was": "Swing the wand!"
+    },
+    {
+      "path": [
+        "opera",
+        "hints",
+        "owl"
+      ],
+      "text": "Little, soft swings.",
+      "voice": "sparkle",
+      "key": "opera.hints.owl",
+      "part": "opera › hints",
+      "when": "",
+      "ms": 1839,
+      "flags": []
+    },
+    {
+      "path": [
+        "opera",
+        "hints",
+        "dance"
+      ],
+      "text": "Big, big swings.",
+      "voice": "sparkle",
+      "key": "opera.hints.dance",
+      "part": "opera › hints",
+      "when": "",
+      "ms": 1754,
+      "flags": [
+        "changed"
+      ],
+      "was": "Big, big swings!"
+    },
+    {
+      "path": [
+        "opera",
+        "hints",
+        "solo",
+        "touch"
+      ],
+      "text": "Hold the wand still on a friend, or tap one.",
+      "voice": "sparkle",
+      "key": "opera.hints.solo.touch",
+      "part": "opera › hints › solo",
+      "when": "",
+      "ms": 2960,
+      "flags": [
+        "changed"
+      ],
+      "was": "Hold the wand still on a friend, or tap one!"
+    },
+    {
+      "path": [
+        "opera",
+        "hints",
+        "solo",
+        "mouse"
+      ],
+      "text": "Keep the wand still on a friend, or click one.",
+      "voice": "sparkle",
+      "key": "opera.hints.solo.mouse",
+      "part": "opera › hints › solo",
+      "when": "",
+      "ms": 3158,
+      "flags": [
+        "long",
+        "changed"
+      ],
+      "was": "Keep the wand still on a friend, or click one!"
+    },
+    {
+      "path": [
+        "opera",
+        "hints",
+        "lupa"
+      ],
+      "text": "Swing the wand for Lupa.",
+      "voice": "sparkle",
+      "key": "opera.hints.lupa",
+      "part": "opera › hints",
+      "when": "",
+      "ms": 1728,
+      "flags": [
+        "changed"
+      ],
+      "was": "Swing the wand for Lupa!"
+    },
+    {
+      "path": [
+        "opera",
+        "hints",
+        "high"
+      ],
+      "text": "Up, up, up.",
+      "voice": "sparkle",
+      "key": "opera.hints.high",
+      "part": "opera › hints",
+      "when": "",
+      "ms": 1493,
+      "flags": [
+        "changed"
+      ],
+      "was": "Up, up, up!"
+    },
+    {
+      "path": [
+        "opera",
+        "hints",
+        "sky"
+      ],
+      "text": "Swing the wand across the sky.",
+      "voice": "sparkle",
+      "key": "opera.hints.sky",
+      "part": "opera › hints",
+      "when": "",
+      "ms": 2227,
+      "flags": [
+        "changed"
+      ],
+      "was": "Swing the wand across the sky!"
+    },
+    {
+      "path": [
+        "opera",
+        "solos",
+        "bruno"
+      ],
+      "text": "Ho ho! My mandolino!",
+      "voice": "bruno",
+      "key": "opera.solos.bruno",
+      "part": "opera › solos",
+      "when": "",
+      "ms": 2208,
+      "flags": []
+    },
+    {
+      "path": [
+        "opera",
+        "solos",
+        "spina"
+      ],
+      "text": "Shake, shake, shake!",
+      "voice": "spina",
+      "key": "opera.solos.spina",
+      "part": "opera › solos",
+      "when": "",
+      "ms": 2016,
+      "flags": []
+    },
+    {
+      "path": [
+        "opera",
+        "solos",
+        "cesare"
+      ],
+      "text": "Behold! The emperor's horn!",
+      "voice": "cesare",
+      "key": "opera.solos.cesare",
+      "part": "opera › solos",
+      "when": "",
+      "ms": 3552,
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "path": [
+        "opera",
+        "solos",
+        "gino"
+      ],
+      "text": "Coo! Accordion time!",
+      "voice": "gino",
+      "key": "opera.solos.gino",
+      "part": "opera › solos",
+      "when": "",
+      "ms": 2520,
+      "flags": []
+    },
+    {
+      "path": [
+        "opera",
+        "solos",
+        "nino"
+      ],
+      "text": "Hee-haw! Piano, piano!",
+      "voice": "nino",
+      "key": "opera.solos.nino",
+      "part": "opera › solos",
+      "when": "",
+      "ms": 2592,
+      "flags": []
+    }
+  ]
+}
