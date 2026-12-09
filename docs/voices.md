@@ -11,7 +11,9 @@ makes the sound effects (`sfx` skill).
   `node scripts/world-voice-lines.mjs` writes `voice-lines.json` from it. Only `src/shell/voice-lines.json` is written
   by hand.
 - **`cast.json`** beside it gives each speaker an OpenAI `voice`, acting `instructions` (age, personality, accent,
-  pace) and `pitch` in semitones (small animals +2..+4). Sparkle's is `src/sdk/cast.json`. An optional `name` is what
+  pace), `pitch` in semitones (small animals +2..+4, ffmpeg after recording) and `speed` (1 normal, 1.1 a touch quicker;
+  sent to the provider, so the voice doesn't rise). The dialogue lab lists every lever each provider has, set or held
+  still, on a character's page and under each provider in the Voices tab (`labs/dialogue/levers.ts`). Sparkle's is `src/sdk/cast.json`. An optional `name` is what
   the lab and the table read call them (renaming records nothing).
 - **ElevenLabs speakers** (the user picks who; Pa Kluea, Bo Kluea's salt aunty, is the first) say `"provider":
   "elevenlabs"`, an ElevenLabs voice id as `voice`, `"model": "eleven_v3"` and `settings` (its voice_settings). Their
