@@ -1,6 +1,6 @@
 ---
 name: ship
-description: Build and publish the review page and open or update the PR for a toy check-in or a fix, so the user judges it in a few minutes on their phone (a reel to watch, a table read to hear, at most three questions) instead of reading a wall of PR text. Use whenever you commit work in this repo and open or update a pull request, and to handle Codex's review.
+description: Build and publish the review page and open or update the PR for a toy check-in or a fix, so the user judges it in a few minutes on their phone (a reel to watch, a table read to hear, at most three questions) instead of reading a wall of PR text. Use whenever you commit work in this repo and open or update a pull request, and to handle the bot review (Codex or Copilot).
 ---
 
 # Ship: the review page is the PR
@@ -14,7 +14,7 @@ user as "you" everywhere (PR, `review.json`, captions, link labels); never "Dad"
 - **A toy:** one branch (`<your GitHub login>/<toy>`) and one PR for its whole life. Nothing reaches Kaylee
   before the user merges it at Ship.
 - **A fix or a guidance/tooling change:** its own small branch and PR.
-- **Every PR opens ready for review, never as a draft:** a draft doesn't trigger the Codex review.
+- **Every PR opens ready for review, never as a draft:** a draft doesn't trigger the bot review.
 - Before pushing a shallow clone's branch, `git fetch origin main` (rebase if needed). Never merge yourself.
 
 ## 2. The review page
@@ -67,12 +67,13 @@ Next: <one line on what comes next, so the next session can pick it up>
 A new PR has no preview yet: write the body, then edit in the links. At Ship the top line says what changed since the
 user played it; a fix's top line is the before and after. If the voices job failed, say so at the top.
 
-## 4. Codex's review (handle it; the user never sees it)
+## 4. The bot review (handle it; the user never sees it)
 
-Codex reviews every PR on open and on each push. Right after a push, run
-`node scripts/watch-codex-review.mjs --pr <n>` (Claude Code: in the background; Codex CLI: with a timeout of 8+
-minutes). It prints `CLEAN`, `FINDINGS`, `NOREVIEW`, `TIMEOUT` or `CLOSED`. For each finding, **verify it first**
-(read the code, reproduce it), then reply on its thread
+A review bot (Codex or GitHub Copilot, whichever the user has switched on in GitHub) reviews every PR on open and on
+each push. Handle both the same way. Right after a push, run `node scripts/watch-review.mjs --pr <n>` (Claude Code:
+in the background; Codex CLI: with a timeout of 8+ minutes): it watches for either reviewer. It prints `CLEAN`,
+`FINDINGS`, `NOREVIEW`, `TIMEOUT` or `CLOSED`. For each finding, **verify it first** (read the code, reproduce it),
+then reply on its thread
 (`gh api repos/neb636/Kaylee-Gamepack/pulls/<n>/comments/<id>/replies -f body=...`):
 
 - **Real:** fix it, `npm run verify`, push, reply `Fixed in <sha>: <what changed>`, react 👍
@@ -83,5 +84,6 @@ minutes). It prints `CLEAN`, `FINDINGS`, `NOREVIEW`, `TIMEOUT` or `CLOSED`. For 
   as built (a line that never plays, a crash, a lost save, a leak) is never nitpicky.
 - **Needs the user** (art, family, what a toy does): one line on the next review page, not in a thread.
 
-After pushing fixes, comment `@codex review: <what changed>` and watch again, until `CLEAN` or a round with nothing
+After pushing fixes, run `node scripts/watch-review.mjs --pr <n> --again "<what changed>"` (it asks the same
+reviewer again: `@codex review` or a re-requested Copilot review) and watch, until `CLEAN` or a round with nothing
 new to push (all `Not an issue` / `Not worth it`). On `TIMEOUT`, ask once more; on `NOREVIEW` or `CLOSED`, stop.
