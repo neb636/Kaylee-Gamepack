@@ -17,7 +17,7 @@
 // that stays under the banners; a windmill stumble; a silly bonk with stars (never sad, never hurt); hanging from the
 // dragon kite by one hand. Each pose is a set of numbers; the ones he's in are blended by weights that ease, so he flows
 // from one into the next. The run's feel is on knobs (`?feel=1`).
-import { AdditiveBlending, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, QuadraticBezierCurve3, Quaternion, ShaderMaterial, SphereGeometry, TubeGeometry, Vector3, type Object3D } from 'three'
+import { AdditiveBlending, Box3, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, QuadraticBezierCurve3, Quaternion, ShaderMaterial, SphereGeometry, TubeGeometry, Vector3, type Object3D } from 'three'
 import { bell, clamp, damp, smooth, span } from '../../../../../sdk'
 import { knobs } from '../../../../kit/knobs'
 import { FilmActor } from '../../../../engine3d/characters/actor'
@@ -445,9 +445,21 @@ export function houHouHead(rig: Rig, bag: Bag): MonkeyHead {
   const surf = Math.sqrt(1 - (eyeX / R / S[0]) ** 2 - (ey / S[1]) ** 2) * S[2]
   const old = Math.sqrt(1 - (eyeX / R) ** 2 - ((was - rig.face.headY) / R) ** 2) + 0.04
   rig.eyes.position.z = (surf + 0.005 - old) * R
+  // Bigger eyes: the eye cluster grows about its own middle. (A plain scale on the merged eye parts would also grow
+  // their baked depth and push them off the mask; the blink owns the group's scale.y, so each part grows in place.)
+  const EYE_K = 1.22
+  const eb = new Box3()
+  for (const ch of rig.eyes.children)
+    ch.traverse((o) => {
+      const geo = (o as Mesh).geometry as BufferGeometry | undefined
+      if (!geo) return
+      geo.computeBoundingBox()
+      eb.union(geo.boundingBox!)
+    })
+  const ec = eb.getCenter(new Vector3())
   for (const ch of rig.eyes.children) {
-    ch.scale.multiplyScalar(1.22)
-    ch.position.x *= 1.06
+    ch.scale.multiplyScalar(EYE_K)
+    ch.position.addScaledVector(ec, 1 - EYE_K)
   }
 
   // The golden cheek ruff, full and fluffy: two rings of tufts fanning round the face, alternating fur and a deeper
