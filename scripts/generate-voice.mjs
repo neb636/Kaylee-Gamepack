@@ -110,7 +110,9 @@ function elevenKey() {
   return line ? line.slice('ELEVENLABS_API_KEY='.length).trim().replace(/^"|"$/g, '') : ''
 }
 const xiKey = jobs.some((j) => isEleven(j.speaker)) ? elevenKey() : ''
-if (jobs.some((j) => !isEleven(j.speaker)) && !key) throw new Error('OPENAI_API_KEY is not set (put it in .env or the environment).')
+// OpenAI also transcribes every new clip to check its words, whoever recorded it.
+if ((jobs.some((j) => !isEleven(j.speaker)) || (jobs.length && verify)) && !key)
+  throw new Error('OPENAI_API_KEY is not set (put it in .env or the environment). It records OpenAI voices and checks every new clip; --no-verify skips the check.')
 if (jobs.some((j) => isEleven(j.speaker)) && !xiKey)
   throw new Error(`ELEVENLABS_API_KEY is not set (put it in .env or the environment): ${[...new Set(jobs.filter((j) => isEleven(j.speaker)).map((j) => j.line.voice))].join(', ')} speak with ElevenLabs.`)
 
