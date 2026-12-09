@@ -12,6 +12,9 @@ for sound effects only (`sfx` skill).
 - **`cast.json`** beside it gives each speaker an OpenAI `voice`, acting `instructions` (age, personality, accent,
   pace) and `pitch` in semitones (small animals +2..+4). Sparkle's is `src/sdk/cast.json`.
 - In code: `say({ text: 'Yum!', voice: 'koko' })`. The character's mouth moves with its clip.
+- **Calm Sparkle:** no "!" in her lines ("." or "?"); a "!" makes her sound over-excited, and `verify` fails on one.
+  Other characters keep theirs. She also plays at 82% volume (`VOLUME` in `src/sdk/speech.ts`, no re-recording;
+  try a level with `?sparkleVolume=0.6`).
 - **Short:** under ~3 seconds a line. Her name only where rule 5 allows; gesture words through `onDevice` (rule 2).
   Kaylee speaks Thai: no "in Thai" or "that means" explainers.
 - **Don't nag.** A stuck hint goes through `spendHint(line)` (`src/sdk/hints.ts`): shown first (glow, finger,
@@ -22,7 +25,7 @@ for sound effects only (`sfx` skill).
 **Recording.** Push: the PR preview's `voices` job records every line without a clip (the `OPENAI_API_KEY` repository
 secret), commits the clips to your branch and re-runs CI; `git pull` to get them. If that job fails, say so at the top
 of the PR: unrecorded lines play silent on her iPad. Locally (needs the key in `.env` and ffmpeg):
-`node scripts/generate-voice.mjs`; `node scripts/voice-audition.mjs <speaker> <voice> <voice>...` compares voices.
+`node scripts/generate-voice.mjs` (`--only=world,china` to try a voice change on a few folders first); `node scripts/voice-audition.mjs <speaker> <voice> <voice>...` compares voices.
 Generation trims silence, matches loudness and transcribes each clip to flag wrong words.
 
 **Hearing it.** The dialogue lab (`#/world/dialogue/<place>/<group>`) shows a script with each voice and plays it.

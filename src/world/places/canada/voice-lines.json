@@ -1,9 +1,9 @@
 [
-  "You did it! You won the Canada Champion trophy!",
-  "Canada Champion! From Canada.",
-  "This is Canada! It goes all the way from one ocean to the other.",
+  "You did it. You won the Canada Champion trophy.",
+  "Canada Champion. From Canada.",
+  "This is Canada. It goes all the way from one ocean to the other.",
   "Canada's flag is red and white, with a red maple leaf in the middle.",
-  "People in Canada speak English and French. In Quebec, hello is Bonjour!",
+  "People in Canada speak English and French. In Quebec, hello is Bonjour.",
   "Canada is the second biggest country in the world.",
   "Canada has long, snowy winters, and red and orange leaves in the fall.",
   "There are lots of beavers in Canada. Their teeth are orange and never stop growing.",
@@ -17,55 +17,55 @@
   "The loon's call sounds like laughing.",
   "Sea otters hold hands so they don't float away.",
   "The spirit bear is a black bear with white fur.",
-  "Real maple taffy on real snow!",
-  "The real Winter Carnival in Quebec City!",
-  "Bikes on the mountain!",
-  "Animals that can see in the dark!",
-  "A real red canoe on Moraine Lake!",
-  "Real animals crossing their bridge!",
-  "Real sea otters holding hands!",
-  "Real spirit bears catching salmon!",
-  "Skating on the real frozen canal!",
-  "Maple's animal book! Tap an animal to hear about it.",
-  "Maple's animal book! Click an animal to hear about it.",
-  "A snowy owl! Quebec's bird.",
-  "Canada geese! They fly in a V.",
-  "A beluga! A white whale that sings.",
-  "A red fox! It hops into the snow.",
-  "A moose! The biggest deer.",
-  "A beaver! It builds with sticks.",
-  "A black bear! It loves berries.",
-  "A chipmunk! Its cheeks are full.",
-  "A porcupine! Prickly quills!",
-  "A raccoon! It washes its food.",
-  "A deer! Look at its white tail.",
-  "A barred owl! Hoo hoo!",
-  "A woodpecker! Tap tap tap!",
-  "A bat! It flies at night.",
-  "A firefly! Its tail lights up.",
-  "A spring peeper! A tiny frog.",
-  "A snowshoe hare! White in winter.",
-  "A mountain goat! It climbs rocks.",
-  "A pika! It says eep!",
-  "A marmot! It whistles.",
-  "A ground squirrel! It stands up tall.",
-  "A loon! It laughs and dives.",
-  "A bald eagle! Its head is white.",
-  "A trout! It likes cold water.",
-  "An orca! Orcas swim in families.",
-  "A humpback whale! It jumps!",
-  "A grey whale! It swims so far.",
-  "A sea otter! Otters hold hands.",
-  "A sea lion! Arf arf!",
-  "A harbour seal! It naps on rocks.",
-  "A puffin! An orange beak.",
-  "A sea star! Five arms.",
-  "A salmon! It swims up the river.",
-  "A spirit bear! A white black bear.",
-  "A banana slug! Slimy and yellow.",
-  "A raven! A clever bird.",
-  "A bison! It rolls in the dust.",
-  "This is Canada! In winter, the water turns to ice.",
+  "Real maple taffy on real snow.",
+  "The real Winter Carnival in Quebec City.",
+  "Bikes on the mountain.",
+  "Animals that can see in the dark.",
+  "A real red canoe on Moraine Lake.",
+  "Real animals crossing their bridge.",
+  "Real sea otters holding hands.",
+  "Real spirit bears catching salmon.",
+  "Skating on the real frozen canal.",
+  "Maple's animal book. Tap an animal to hear about it.",
+  "Maple's animal book. Click an animal to hear about it.",
+  "A snowy owl. Quebec's bird.",
+  "Canada geese. They fly in a V.",
+  "A beluga. A white whale that sings.",
+  "A red fox. It hops into the snow.",
+  "A moose. The biggest deer.",
+  "A beaver. It builds with sticks.",
+  "A black bear. It loves berries.",
+  "A chipmunk. Its cheeks are full.",
+  "A porcupine. Prickly quills.",
+  "A raccoon. It washes its food.",
+  "A deer. Look at its white tail.",
+  "A barred owl. Hoo hoo.",
+  "A woodpecker. Tap tap tap.",
+  "A bat. It flies at night.",
+  "A firefly. Its tail lights up.",
+  "A spring peeper. A tiny frog.",
+  "A snowshoe hare. White in winter.",
+  "A mountain goat. It climbs rocks.",
+  "A pika. It says eep.",
+  "A marmot. It whistles.",
+  "A ground squirrel. It stands up tall.",
+  "A loon. It laughs and dives.",
+  "A bald eagle. Its head is white.",
+  "A trout. It likes cold water.",
+  "An orca. Orcas swim in families.",
+  "A humpback whale. It jumps.",
+  "A grey whale. It swims so far.",
+  "A sea otter. Otters hold hands.",
+  "A sea lion. Arf arf.",
+  "A harbour seal. It naps on rocks.",
+  "A puffin. An orange beak.",
+  "A sea star. Five arms.",
+  "A salmon. It swims up the river.",
+  "A spirit bear. A white black bear.",
+  "A banana slug. Slimy and yellow.",
+  "A raven. A clever bird.",
+  "A bison. It rolls in the dust.",
+  "This is Canada. In winter, the water turns to ice.",
   {
     "text": "Bonjour! I am Maple. I love hockey!",
     "voice": "maple"
@@ -94,8 +94,8 @@
     "text": "My friends live all across Canada. Will you help me find them?",
     "voice": "maple"
   },
-  "Let's go and find Maple's team!",
-  "The big game! The whole team is here.",
+  "Let's go and find Maple's team.",
+  "The big game. The whole team is here.",
   {
     "text": "A team? Honk! Beavers can't beat geese!",
     "voice": "gus"
@@ -105,7 +105,7 @@
     "voice": "maple"
   },
   "Shh. Lulu is singing.",
-  "Maple's team wins the Maple Cup!",
+  "Maple's team wins the Maple Cup.",
   {
     "text": "Good game, little beaver. Honk.",
     "voice": "gus"
@@ -122,19 +122,19 @@
     "text": "We did it together!",
     "voice": "maple"
   },
-  "Tap a friend to go and get them!",
-  "Click a friend to go and get them!",
-  "One friend on the team! Five more to find.",
-  "Two friends! Four more to find.",
-  "Three friends! Three more to find.",
-  "Four friends! Two more to find.",
-  "Five friends! Just one more to find.",
+  "Tap a friend to go and get them.",
+  "Click a friend to go and get them.",
+  "One friend on the team. Five more to find.",
+  "Two friends. Four more to find.",
+  "Three friends. Three more to find.",
+  "Four friends. Two more to find.",
+  "Five friends. Just one more to find.",
   {
     "text": "Our whole team is here! To the ice!",
     "voice": "maple"
   },
-  "Tap the ice rink for the big game!",
-  "Click the ice rink for the big game!",
+  "Tap the ice rink for the big game.",
+  "Click the ice rink for the big game.",
   {
     "text": "We need our whole team first!",
     "voice": "maple"
@@ -207,11 +207,11 @@
     "text": "I brought my big swing.",
     "voice": "bear"
   },
-  "My balloon! It flies us everywhere.",
-  "The Rocky Mountains! Big and snowy.",
+  "My balloon. It flies us everywhere.",
+  "The Rocky Mountains. Big and snowy.",
   "Way up north, it is snowy all year.",
-  "Hudson Bay! Its water gets icy.",
-  "The prairie! Fields of wheat for bread.",
+  "Hudson Bay. Its water gets icy.",
+  "The prairie. Fields of wheat for bread.",
   {
     "text": "Bonjour, Quebec City! It's the Winter Carnival!",
     "voice": "maple"
@@ -232,20 +232,20 @@
     "text": "Let's build a snowman for my team!",
     "voice": "maple"
   },
-  "Push the snowball! Watch it grow!",
-  "Now roll the little ball into the big one!",
-  "Roll a snowball into a box!",
-  "Tap the drum for the parade, or make more snowmen!",
-  "Click the drum for the parade, or make more snowmen!",
-  "Put your finger on the snowball and push!",
-  "Click the snowball and push it!",
-  "Push the little ball into the big one!",
-  "Roll a snowball into the hat box!",
-  "Roll a snowball into the sash box!",
-  "Tap the big drum!",
-  "Click the big drum!",
-  "This castle is really a big hotel!",
-  "A moose made of ice!",
+  "Push the snowball. Watch it grow.",
+  "Now roll the little ball into the big one.",
+  "Roll a snowball into a box.",
+  "Tap the drum for the parade, or make more snowmen.",
+  "Click the drum for the parade, or make more snowmen.",
+  "Put your finger on the snowball and push.",
+  "Click the snowball and push it.",
+  "Push the little ball into the big one.",
+  "Roll a snowball into the hat box.",
+  "Roll a snowball into the sash box.",
+  "Tap the big drum.",
+  "Click the big drum.",
+  "This castle is really a big hotel.",
+  "A moose made of ice.",
   {
     "text": "Wow, a big one!",
     "voice": "maple"
@@ -350,12 +350,12 @@
     "text": "Up we go! Then we ride down to Monty!",
     "voice": "maple"
   },
-  "Hold your finger down and steer the bike!",
-  "Click and hold to steer the bike!",
-  "Two trails! Green or blue?",
+  "Hold your finger down and steer the bike.",
+  "Click and hold to steer the bike.",
+  "Two trails. Green or blue?",
   "The bridge, or splash through the creek?",
-  "Push your finger left or right!",
-  "Hold the click and move left or right!",
+  "Push your finger left or right.",
+  "Hold the click and move left or right.",
   {
     "text": "Wow, so high!",
     "voice": "maple"
@@ -472,9 +472,9 @@
     "text": "Shh! Somebody is watching us from the dark.",
     "voice": "maple"
   },
-  "Move your finger to shine the light!",
-  "Click and hold, then move to shine the light!",
-  "Look for shiny eyes in the dark!",
+  "Move your finger to shine the light.",
+  "Click and hold, then move to shine the light.",
+  "Look for shiny eyes in the dark.",
   {
     "text": "Who cooks for you? Hoo hoo!",
     "voice": "owl"
@@ -499,13 +499,13 @@
     "text": "It's already bright!",
     "voice": "maple"
   },
-  "Somebody is giggling! Catch them in the light!",
-  "Shine the light on the wiggly tail!",
+  "Somebody is giggling. Catch them in the light.",
+  "Shine the light on the wiggly tail.",
   {
     "text": "Three little raccoons! Where is your mama?",
     "voice": "maple"
   },
-  "Roxy is sneaking! Shine the light and she stops!",
+  "Roxy is sneaking. Shine the light and she stops.",
   {
     "text": "I'm a tree.",
     "voice": "raccoon"
@@ -530,8 +530,8 @@
     "text": "Let's roast more!",
     "voice": "maple"
   },
-  "Put a marshmallow on the stick! Toast it like the picture.",
-  "It's on fire!",
+  "Put a marshmallow on the stick. Toast it like the picture.",
+  "It's on fire.",
   "Who wants that one?",
   {
     "text": "Golden! Yummy!",
@@ -569,13 +569,13 @@
     "text": "Best campfire ever!",
     "voice": "maple"
   },
-  "Now tap the flashlight to turn it off!",
-  "Now click the flashlight to turn it off!",
+  "Now tap the flashlight to turn it off.",
+  "Now click the flashlight to turn it off.",
   {
     "text": "Look! The sky is full of stars!",
     "voice": "maple"
   },
-  "The northern lights! They dance over Canada.",
+  "The northern lights. They dance over Canada.",
   {
     "text": "Goodnight, little campsite!",
     "voice": "maple"
@@ -616,11 +616,11 @@
     "text": "Bonjour! Hop in, we go to find Lulu's baby!",
     "voice": "maple"
   },
-  "Hold the water, and Maple paddles there!",
-  "Click and hold the water, and Maple paddles there!",
-  "Touch the water in front of the canoe!",
-  "Click the water in front of the canoe!",
-  "Listen! A little peep, by the milky water!",
+  "Hold the water, and Maple paddles there.",
+  "Click and hold the water, and Maple paddles there.",
+  "Touch the water in front of the canoe.",
+  "Click the water in front of the canoe.",
+  "Listen. A little peep, by the milky water.",
   {
     "text": "Peep peep! Is that the baby?",
     "voice": "maple"
@@ -630,9 +630,9 @@
     "text": "There you are! Hop on, little one!",
     "voice": "maple"
   },
-  "Rock flour from the glacier makes the lake so blue!",
-  "Bubbles! Take the baby to Lulu.",
-  "Paddle to the bubbles!",
+  "Rock flour from the glacier makes the lake so blue.",
+  "Bubbles. Take the baby to Lulu.",
+  "Paddle to the bubbles.",
   {
     "text": "Lulu! Over here!",
     "voice": "maple"
@@ -649,8 +649,8 @@
     "text": "A big hug! Hee hee!",
     "voice": "maple"
   },
-  "Tap Lulu, and she sings!",
-  "Click Lulu, and she sings!",
+  "Tap Lulu, and she sings.",
+  "Click Lulu, and she sings.",
   {
     "text": "Listen! The glacier sings back!",
     "voice": "maple"
@@ -660,7 +660,7 @@
     "voice": "maple"
   },
   "A glacier is a river of ice. It moves very slowly.",
-  "The loon is on Canada's dollar coin. It's called a loonie!",
+  "The loon is on Canada's dollar coin. It's called a loonie.",
   {
     "text": "Whoa! I'm dizzy!",
     "voice": "maple"
@@ -721,15 +721,15 @@
     "text": "Hop on! We'll get it back!",
     "voice": "maple"
   },
-  "Bubbles! Tap them!",
-  "Bubbles! Click them!",
-  "Look for the bubbles!",
+  "Bubbles. Tap them.",
+  "Bubbles. Click them.",
+  "Look for the bubbles.",
   {
     "text": "A whale! A real whale!",
     "voice": "maple"
   },
-  "Tap the whale and see what it does!",
-  "Click the whale and see what it does!",
+  "Tap the whale and see what it does.",
+  "Click the whale and see what it does.",
   {
     "text": "It breathes out of its head!",
     "voice": "maple"
@@ -750,8 +750,8 @@
     "text": "That's a sea star, silly!",
     "voice": "otter"
   },
-  "Hold the whale down, then let go!",
-  "Click and hold the whale, then let go!",
+  "Hold the whale down, then let go.",
+  "Click and hold the whale, then let go.",
   {
     "text": "Wow! It jumped right out!",
     "voice": "maple"
@@ -776,8 +776,8 @@
     "text": "My rock! The baby has it!",
     "voice": "otter"
   },
-  "Peek-a-boo! Tap the baby orca!",
-  "Peek-a-boo! Click the baby orca!",
+  "Peek-a-boo. Tap the baby orca.",
+  "Peek-a-boo. Click the baby orca.",
   {
     "text": "The grandma leads the family!",
     "voice": "maple"
@@ -838,25 +838,25 @@
     "text": "Bath time!",
     "voice": "maple"
   },
-  "Rub the bear to make bubbles!",
-  "Click and wiggle on the bear to make bubbles!",
-  "Rub the muddy spots!",
-  "Click and wiggle on the muddy spots!",
-  "Now the rain! Rub the bubbles away.",
-  "Now the rain! Click and wiggle the bubbles away.",
-  "Look! White fur under all that mud!",
+  "Rub the bear to make bubbles.",
+  "Click and wiggle on the bear to make bubbles.",
+  "Rub the muddy spots.",
+  "Click and wiggle on the muddy spots.",
+  "Now the rain. Rub the bubbles away.",
+  "Now the rain. Click and wiggle the bubbles away.",
+  "Look. White fur under all that mud.",
   {
     "text": "I'm white again!",
     "voice": "bear"
   },
-  "Now the towel! Rub her fluffy.",
-  "Now the towel! Click and wiggle her fluffy.",
+  "Now the towel. Rub her fluffy.",
+  "Now the towel. Click and wiggle her fluffy.",
   {
     "text": "I'm a cloud!",
     "voice": "bear"
   },
-  "Berries! Rub on a color.",
-  "Berries! Click and wiggle on a color.",
+  "Berries. Rub on a color.",
+  "Berries. Click and wiggle on a color.",
   {
     "text": "Ooh, pink!",
     "voice": "bear"
@@ -869,14 +869,14 @@
     "text": "Purple! Fancy!",
     "voice": "bear"
   },
-  "Tap the pool to show her!",
-  "Click the pool to show her!",
+  "Tap the pool to show her.",
+  "Click the pool to show her.",
   {
     "text": "Is that me? I look like a champion!",
     "voice": "bear"
   },
-  "A team sweater! Tap it!",
-  "A team sweater! Click it!",
+  "A team sweater. Tap it.",
+  "A team sweater. Click it.",
   {
     "text": "My paw! On a team sweater!",
     "voice": "bear"
@@ -906,8 +906,8 @@
     "voice": "bear"
   },
   "Salmon jump up the river to go home.",
-  "This cedar tree is taller than a house!",
-  "Rain! It's a rainforest.",
+  "This cedar tree is taller than a house.",
+  "Rain. It's a rainforest.",
   {
     "text": "Bravo!",
     "voice": "maple"
@@ -932,8 +932,8 @@
     "text": "I like this game. I will come!",
     "voice": "bear"
   },
-  "Dress the team! Drag something on.",
-  "Dress the team! Click something to put it on.",
+  "Dress the team. Drag something on.",
+  "Dress the team. Click something to put it on.",
   {
     "text": "Mmm. Fancy.",
     "voice": "moose"
@@ -966,14 +966,14 @@
     "text": "Team photo! Say maple syrup!",
     "voice": "maple"
   },
-  "Flick the puck into the geese's net!",
-  "Drag the puck fast into the geese's net!",
-  "Swipe from the puck to the net!",
-  "Drag from the puck to the net!",
-  "The geese are in the way! Bounce it off the snow!",
-  "One more goal to win!",
-  "The goose saved it! Again!",
-  "So close! Try again!",
+  "Flick the puck into the geese's net.",
+  "Drag the puck fast into the geese's net.",
+  "Swipe from the puck to the net.",
+  "Drag from the puck to the net.",
+  "The geese are in the way. Bounce it off the snow.",
+  "One more goal to win.",
+  "The goose saved it. Again.",
+  "So close. Try again.",
   {
     "text": "Goal!",
     "voice": "maple"
@@ -1014,7 +1014,7 @@
     "text": "Watch my big slap shot!",
     "voice": "bear"
   },
-  "The net is open! Shoot!",
+  "The net is open. Shoot.",
   {
     "text": "Oops. It went under me.",
     "voice": "moose"
@@ -1063,6 +1063,6 @@
     "text": "Mmm, a BeaverTail! Sweet, like my tail!",
     "voice": "maple"
   },
-  "That's Parliament, in Ottawa, Canada's capital!",
-  "In winter, this canal freezes into a giant skating rink!"
+  "That's Parliament, in Ottawa, Canada's capital.",
+  "In winter, this canal freezes into a giant skating rink."
 ]

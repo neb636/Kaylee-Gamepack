@@ -31,13 +31,13 @@ const gus = by('gus')
 
 export const L = {
   // The shell's trophy ceremony and the trophy room speak these.
-  trophyWin: `You did it! You won the Canada Champion trophy!`,
-  trophyRoom: `Canada Champion! From Canada.`,
-  passport: 'This is Canada! It goes all the way from one ocean to the other.',
+  trophyWin: `You did it. You won the Canada Champion trophy.`,
+  trophyRoom: `Canada Champion. From Canada.`,
+  passport: 'This is Canada. It goes all the way from one ocean to the other.',
   // The passport's tap-to-hear facts.
   facts: {
     flag: "Canada's flag is red and white, with a red maple leaf in the middle.",
-    bonjour: 'People in Canada speak English and French. In Quebec, hello is Bonjour!',
+    bonjour: 'People in Canada speak English and French. In Quebec, hello is Bonjour.',
     huge: 'Canada is the second biggest country in the world.',
     winter: 'Canada has long, snowy winters, and red and orange leaves in the fall.',
     beaver: "There are lots of beavers in Canada. Their teeth are orange and never stop growing.",
@@ -57,67 +57,67 @@ export const L = {
   },
   // The Theater's real videos (meta.videos). They wait in the Theater: none interrupts the story after a chapter.
   videos: {
-    taffy: 'Real maple taffy on real snow!',
-    snowman: 'The real Winter Carnival in Quebec City!',
-    bike: 'Bikes on the mountain!',
-    campfire: 'Animals that can see in the dark!',
-    canoe: 'A real red canoe on Moraine Lake!',
-    bridge: 'Real animals crossing their bridge!',
-    whales: 'Real sea otters holding hands!',
-    salmon: 'Real spirit bears catching salmon!',
-    hockey: 'Skating on the real frozen canal!',
+    taffy: 'Real maple taffy on real snow.',
+    snowman: 'The real Winter Carnival in Quebec City.',
+    bike: 'Bikes on the mountain.',
+    campfire: 'Animals that can see in the dark.',
+    canoe: 'A real red canoe on Moraine Lake.',
+    bridge: 'Real animals crossing their bridge.',
+    whales: 'Real sea otters holding hands.',
+    salmon: 'Real spirit bears catching salmon.',
+    hockey: 'Skating on the real frozen canal.',
   },
   book: {
-    open: onDevice('Maple\'s animal book! Tap an animal to hear about it.', 'Maple\'s animal book! Click an animal to hear about it.'),
+    open: onDevice('Maple\'s animal book. Tap an animal to hear about it.', 'Maple\'s animal book. Click an animal to hear about it.'),
     // Quebec City
-    'snowy-owl': "A snowy owl! Quebec's bird.",
-    'canada-goose': 'Canada geese! They fly in a V.',
-    beluga: 'A beluga! A white whale that sings.',
-    'red-fox': 'A red fox! It hops into the snow.',
+    'snowy-owl': "A snowy owl. Quebec's bird.",
+    'canada-goose': 'Canada geese. They fly in a V.',
+    beluga: 'A beluga. A white whale that sings.',
+    'red-fox': 'A red fox. It hops into the snow.',
     // Mont-Sainte-Anne
-    moose: 'A moose! The biggest deer.',
-    beaver: 'A beaver! It builds with sticks.',
-    'black-bear': 'A black bear! It loves berries.',
-    chipmunk: 'A chipmunk! Its cheeks are full.',
-    porcupine: 'A porcupine! Prickly quills!',
-    raccoon: 'A raccoon! It washes its food.',
-    deer: 'A deer! Look at its white tail.',
-    'barred-owl': 'A barred owl! Hoo hoo!',
-    woodpecker: 'A woodpecker! Tap tap tap!',
-    bat: 'A bat! It flies at night.',
-    firefly: 'A firefly! Its tail lights up.',
-    peeper: 'A spring peeper! A tiny frog.',
-    hare: 'A snowshoe hare! White in winter.',
+    moose: 'A moose. The biggest deer.',
+    beaver: 'A beaver. It builds with sticks.',
+    'black-bear': 'A black bear. It loves berries.',
+    chipmunk: 'A chipmunk. Its cheeks are full.',
+    porcupine: 'A porcupine. Prickly quills.',
+    raccoon: 'A raccoon. It washes its food.',
+    deer: 'A deer. Look at its white tail.',
+    'barred-owl': 'A barred owl. Hoo hoo.',
+    woodpecker: 'A woodpecker. Tap tap tap.',
+    bat: 'A bat. It flies at night.',
+    firefly: 'A firefly. Its tail lights up.',
+    peeper: 'A spring peeper. A tiny frog.',
+    hare: 'A snowshoe hare. White in winter.',
     // Banff and the Rockies
-    'mountain-goat': 'A mountain goat! It climbs rocks.',
-    pika: 'A pika! It says eep!',
-    marmot: 'A marmot! It whistles.',
-    'ground-squirrel': 'A ground squirrel! It stands up tall.',
-    loon: 'A loon! It laughs and dives.',
-    'bald-eagle': 'A bald eagle! Its head is white.',
-    trout: 'A trout! It likes cold water.',
+    'mountain-goat': 'A mountain goat. It climbs rocks.',
+    pika: 'A pika. It says eep.',
+    marmot: 'A marmot. It whistles.',
+    'ground-squirrel': 'A ground squirrel. It stands up tall.',
+    loon: 'A loon. It laughs and dives.',
+    'bald-eagle': 'A bald eagle. Its head is white.',
+    trout: 'A trout. It likes cold water.',
     // British Columbia
-    orca: 'An orca! Orcas swim in families.',
-    humpback: 'A humpback whale! It jumps!',
-    'grey-whale': 'A grey whale! It swims so far.',
-    'sea-otter': 'A sea otter! Otters hold hands.',
-    'sea-lion': 'A sea lion! Arf arf!',
-    'harbour-seal': 'A harbour seal! It naps on rocks.',
-    puffin: 'A puffin! An orange beak.',
-    'sea-star': 'A sea star! Five arms.',
-    salmon: 'A salmon! It swims up the river.',
-    'spirit-bear': 'A spirit bear! A white black bear.',
-    'banana-slug': 'A banana slug! Slimy and yellow.',
-    raven: 'A raven! A clever bird.',
+    orca: 'An orca. Orcas swim in families.',
+    humpback: 'A humpback whale. It jumps.',
+    'grey-whale': 'A grey whale. It swims so far.',
+    'sea-otter': 'A sea otter. Otters hold hands.',
+    'sea-lion': 'A sea lion. Arf arf.',
+    'harbour-seal': 'A harbour seal. It naps on rocks.',
+    puffin: 'A puffin. An orange beak.',
+    'sea-star': 'A sea star. Five arms.',
+    salmon: 'A salmon. It swims up the river.',
+    'spirit-bear': 'A spirit bear. A white black bear.',
+    'banana-slug': 'A banana slug. Slimy and yellow.',
+    raven: 'A raven. A clever bird.',
     // On the map
-    bison: 'A bison! It rolls in the dust.',
+    bison: 'A bison. It rolls in the dust.',
   },
   // ---------------------------------------------------------------- the story's own films (story/films/)
   story: {
     // The way in (story/films/intro.ts), on Ottawa's frozen canal. About 40 seconds, hold the button to skip.
     intro: {
       // The canal from high up, Maple skating alone with a puck.
-      top: 'This is Canada! In winter, the water turns to ice.',
+      top: 'This is Canada. In winter, the water turns to ice.',
       // Maple, close: a wave and a twirl.
       hello: maple('Bonjour! I am Maple. I love hockey!'),
       // The golden cup on its stand in the snow.
@@ -133,12 +133,12 @@ export const L = {
       // She points one way, then the other, then to the camera.
       ask: maple('My friends live all across Canada. Will you help me find them?'),
       // Sparkle's balloon comes down behind her.
-      go: "Let's go and find Maple's team!",
+      go: "Let's go and find Maple's team.",
     },
     // The big game's way in (story/films/game.ts): the whole team skates out. Played by the finale before the hockey.
     gameIn: {
       // The canal in the evening, lanterns lit, the team in a row in their pink scarves.
-      here: 'The big game! The whole team is here.',
+      here: 'The big game. The whole team is here.',
       // Gus and his geese across the ice.
       gus: gus("A team? Honk! Beavers can't beat geese!"),
       // Maple, her friends behind her.
@@ -149,7 +149,7 @@ export const L = {
     // After the last goal (story/films/game.ts), before the trophy.
     gameWin: {
       // The Cup, held up between them all.
-      cup: "Maple's team wins the Maple Cup!",
+      cup: "Maple's team wins the Maple Cup.",
       // Gus skates over and bows his long neck.
       gus: gus('Good game, little beaver. Honk.'),
       // Maple looks into the Cup.
@@ -164,12 +164,12 @@ export const L = {
   // friends' reactions), its film out. Keep each line under ~3 seconds; her name is never said. ----
   hub: {
     // Her first look at the map, once (Sparkle).
-    first: onDevice('Tap a friend to go and get them!', 'Click a friend to go and get them!'),
+    first: onDevice('Tap a friend to go and get them.', 'Click a friend to go and get them.'),
     // Back on the map with a new friend on the team (Sparkle counts; said once each).
-    count: ['One friend on the team! Five more to find.', 'Two friends! Four more to find.', 'Three friends! Three more to find.', 'Four friends! Two more to find.', 'Five friends! Just one more to find.'],
+    count: ['One friend on the team. Five more to find.', 'Two friends. Four more to find.', 'Three friends. Three more to find.', 'Four friends. Two more to find.', 'Five friends. Just one more to find.'],
     // The sixth friend is home: the rink lights up.
     all: maple('Our whole team is here! To the ice!'),
-    rink: onDevice('Tap the ice rink for the big game!', 'Click the ice rink for the big game!'),
+    rink: onDevice('Tap the ice rink for the big game.', 'Click the ice rink for the big game.'),
     // She taps the rink before the team is whole.
     locked: maple('We need our whole team first!'),
     // Tap Maple on the rink.
@@ -190,11 +190,11 @@ export const L = {
     },
     // Sparkle, the first time she pokes these on the map (once a visit). The animals' names come from Maple's book.
     pokes: {
-      balloon: 'My balloon! It flies us everywhere.',
-      rockies: 'The Rocky Mountains! Big and snowy.',
+      balloon: 'My balloon. It flies us everywhere.',
+      rockies: 'The Rocky Mountains. Big and snowy.',
       north: 'Way up north, it is snowy all year.',
-      hudson: 'Hudson Bay! Its water gets icy.',
-      prairie: 'The prairie! Fields of wheat for bread.',
+      hudson: 'Hudson Bay. Its water gets icy.',
+      prairie: 'The prairie. Fields of wheat for bread.',
     },
   },
   snowman: {
@@ -209,21 +209,21 @@ export const L = {
     // The game's own hello (Maple, in the park below the castle), only from a link or a replay: after the film in, the
     // game starts with Sparkle's instruction. Then Sparkle's one instruction per part.
     story: [maple('Bonjour! Look at all this snow!'), maple("Let's build a snowman for my team!")],
-    roll: 'Push the snowball! Watch it grow!',
-    stack: 'Now roll the little ball into the big one!',
-    dress: 'Roll a snowball into a box!',
-    ready: onDevice('Tap the drum for the parade, or make more snowmen!', 'Click the drum for the parade, or make more snowmen!'),
+    roll: 'Push the snowball. Watch it grow.',
+    stack: 'Now roll the little ball into the big one.',
+    dress: 'Roll a snowball into a box.',
+    ready: onDevice('Tap the drum for the parade, or make more snowmen.', 'Click the drum for the parade, or make more snowmen.'),
     // Stuck for a while: Sparkle helps (the hand shows it too).
     hint: {
-      roll: onDevice('Put your finger on the snowball and push!', 'Click the snowball and push it!'),
-      stack: 'Push the little ball into the big one!',
-      hat: 'Roll a snowball into the hat box!',
-      sash: 'Roll a snowball into the sash box!',
-      drum: onDevice('Tap the big drum!', 'Click the big drum!'),
+      roll: onDevice('Put your finger on the snowball and push.', 'Click the snowball and push it.'),
+      stack: 'Push the little ball into the big one.',
+      hat: 'Roll a snowball into the hat box.',
+      sash: 'Roll a snowball into the sash box.',
+      drum: onDevice('Tap the big drum.', 'Click the big drum.'),
     },
     // Tap-to-hear facts, the first time she pokes them.
-    castle: 'This castle is really a big hotel!',
-    iceMoose: 'A moose made of ice!',
+    castle: 'This castle is really a big hotel.',
+    iceMoose: 'A moose made of ice.',
     // Maple acting it out.
     big: maple('Wow, a big one!'),
     made: [maple('A snowman! Ta-da!'), maple('Another snowman!'), maple("He's so wobbly!")],
@@ -264,10 +264,10 @@ export const L = {
     // From a link or a replay (no film in): a short hello in her gondola cabin at the bottom, then up they go.
     story: [maple('Up we go! Then we ride down to Monty!')],
     // Sparkle: the one instruction when the bike rolls out of the station, what's new on the way, the stuck hint.
-    steer: onDevice('Hold your finger down and steer the bike!', 'Click and hold to steer the bike!'),
-    split: 'Two trails! Green or blue?',
+    steer: onDevice('Hold your finger down and steer the bike.', 'Click and hold to steer the bike.'),
+    split: 'Two trails. Green or blue?',
     creek: 'The bridge, or splash through the creek?',
-    hint: onDevice('Push your finger left or right!', 'Hold the click and move left or right!'),
+    hint: onDevice('Push your finger left or right.', 'Hold the click and move left or right.'),
     // Maple's whoops and her silly moments.
     high: maple('Wow, so high!'),
     rock: maple('Whoa, wobbly!'),
@@ -308,8 +308,8 @@ export const L = {
     // flashlight. From a link or a replay Maple says hello first; after the film it starts at Sparkle's instruction.
     story: maple('Shh! Somebody is watching us from the dark.'),
     // Sparkle: the game opens (the line at the bottom plays it again), and her hint when nothing new has been lit for 8 s.
-    eyes: onDevice('Move your finger to shine the light!', 'Click and hold, then move to shine the light!'),
-    eyesHint: 'Look for shiny eyes in the dark!',
+    eyes: onDevice('Move your finger to shine the light.', 'Click and hold, then move to shine the light.'),
+    eyesHint: 'Look for shiny eyes in the dark.',
     // Who's out there: the light lands on them (each says it the first time).
     owl: by('owl')('Who cooks for you? Hoo hoo!'),
     // Monty squints in the light; then on go his sunglasses.
@@ -322,12 +322,12 @@ export const L = {
     // The light held on the fire: nothing happens.
     fireBright: maple("It's already bright!"),
     // Giggling starts in the dark (Sparkle): peek-a-boo with Roxy's kits. A kit's tail sticks out after ~8 s.
-    giggle: 'Somebody is giggling! Catch them in the light!',
-    kitHint: 'Shine the light on the wiggly tail!',
+    giggle: 'Somebody is giggling. Catch them in the light.',
+    kitHint: 'Shine the light on the wiggly tail.',
     // Three kits at the fire.
     kits: maple('Three little raccoons! Where is your mama?'),
     // Statues: Roxy sneaks toward the marshmallow bag whenever the light is off her (Sparkle; and her hint).
-    sneak: 'Roxy is sneaking! Shine the light and she stops!',
+    sneak: 'Roxy is sneaking. Shine the light and she stops.',
     // Her statues (one each time she's caught in the beam): the tree, the whistle, the stretch.
     statues: [roxy("I'm a tree."), roxy('Nobody here!'), roxy('Just stretching!')],
     // She reaches the bag.
@@ -339,8 +339,8 @@ export const L = {
     // fire; a marshmallow from the bag toasts on it by itself. Maple, then Sparkle; on fire (Sparkle); her hint when
     // it looks like somebody's picture and is still on the stick.
     roast: maple("Let's roast more!"),
-    marshmallow: 'Put a marshmallow on the stick! Toast it like the picture.',
-    onFire: "It's on fire!",
+    marshmallow: 'Put a marshmallow on the stick. Toast it like the picture.',
+    onFire: "It's on fire.",
     marshmallowHint: 'Who wants that one?',
     // Who gets it: Maple wants golden, a kit squishy (white, straight out of the bag), Roxy and a kit burnt, Monty the giant one (he eats the stick).
     golden: maple('Golden! Yummy!'),
@@ -356,9 +356,9 @@ export const L = {
     // Every order given right.
     best: maple('Best campfire ever!'),
     // The end (Sparkle): the flashlight goes off; the stars come out (Maple), then the northern lights (Sparkle).
-    off: onDevice('Now tap the flashlight to turn it off!', 'Now click the flashlight to turn it off!'),
+    off: onDevice('Now tap the flashlight to turn it off.', 'Now click the flashlight to turn it off.'),
     fullSky: maple('Look! The sky is full of stars!'),
-    lights: 'The northern lights! They dance over Canada.',
+    lights: 'The northern lights. They dance over Canada.',
     // Only when no film follows (a replay).
     goodnight: maple('Goodnight, little campsite!'),
     // The film out: Roxy and her three kits at the fire, a marshmallow each. Maple holds up a puck: a blink, and Roxy
@@ -385,29 +385,29 @@ export const L = {
     // The game's hello, from a link or a replay (after the film it starts on the water with Sparkle's line).
     story: maple("Bonjour! Hop in, we go to find Lulu's baby!"),
     // Sparkle: how to paddle, and the hint when she hasn't paddled for a while (the hand shows it too).
-    go: onDevice('Hold the water, and Maple paddles there!', 'Click and hold the water, and Maple paddles there!'),
-    hint: onDevice('Touch the water in front of the canoe!', 'Click the water in front of the canoe!'),
+    go: onDevice('Hold the water, and Maple paddles there.', 'Click and hold the water, and Maple paddles there.'),
+    hint: onDevice('Touch the water in front of the canoe.', 'Click the water in front of the canoe.'),
     // Find the chick: a tiny peep from the milky water by the glacier stream (louder as she nears).
-    stream: 'Listen! A little peep, by the milky water!',
+    stream: 'Listen. A little peep, by the milky water.',
     streamMaple: maple('Peep peep! Is that the baby?'),
     streamHint: 'Follow the sparkles to the milky water.',
     chickFound: maple('There you are! Hop on, little one!'),
     // Tap-to-hear: the first time she pokes the milky water.
-    found: 'Rock flour from the glacier makes the lake so blue!',
+    found: 'Rock flour from the glacier makes the lake so blue.',
     // Take the chick to Lulu: she dives to look for her baby and pops up nearer the glacier each time.
-    loon: 'Bubbles! Take the baby to Lulu.',
-    loonHint: 'Paddle to the bubbles!',
+    loon: 'Bubbles. Take the baby to Lulu.',
+    loonHint: 'Paddle to the bubbles.',
     loonFound: [maple('Lulu! Over here!'), maple('Lulu! We have your baby!')],
     // The third time she sees her chick: it hops onto her back.
     home: lulu('My baby! Thank you!'),
     chick: maple('A big hug! Hee hee!'),
     // The try-out: tap Lulu and she sings; the glacier sings it back.
-    sing: onDevice('Tap Lulu, and she sings!', 'Click Lulu, and she sings!'),
+    sing: onDevice('Tap Lulu, and she sings.', 'Click Lulu, and she sings.'),
     echo: maple('Listen! The glacier sings back!'),
     family: maple('What a song! Bravo, Lulu!'),
     // Tap-to-hear facts (the first time she pokes the glacier, the second time Lulu).
     glacier: 'A glacier is a river of ice. It moves very slowly.',
-    loonie: "The loon is on Canada's dollar coin. It's called a loonie!",
+    loonie: "The loon is on Canada's dollar coin. It's called a loonie.",
     // Silly moments and pokes.
     dizzy: maple("Whoa! I'm dizzy!"),
     parade: maple('A duck parade!'),
@@ -438,11 +438,11 @@ export const L = {
       hop: maple("Hop on! We'll get it back!"),
     },
     // The game opens (Sparkle): bubbles by the boat. Stuck about 8 s with the bubbles up: the hint.
-    bubbles: onDevice('Bubbles! Tap them!', 'Bubbles! Click them!'),
-    bubblesHint: 'Look for the bubbles!',
+    bubbles: onDevice('Bubbles. Tap them.', 'Bubbles. Click them.'),
+    bubblesHint: 'Look for the bubbles.',
     // The grey whale peeks out (Maple), then Sparkle, once (and again as the hint when she's stuck).
     whaleUp: maple('A whale! A real whale!'),
-    tapWhale: onDevice('Tap the whale and see what it does!', 'Click the whale and see what it does!'),
+    tapWhale: onDevice('Tap the whale and see what it does.', 'Click the whale and see what it does.'),
     // The blowhole: the spout comes down on the boat (the second time, Maple's soaked face in close-up).
     whaleBlow: maple('It breathes out of its head!'),
     sneeze: maple('Hey, you splashed me!'),
@@ -451,7 +451,7 @@ export const L = {
     whaleTail: maple('Look at its tail!'),
     seaStar: ollie("That's a sea star, silly!"),
     // The humpback is up (Sparkle; and the hint).
-    hold: onDevice('Hold the whale down, then let go!', 'Click and hold the whale, then let go!'),
+    hold: onDevice('Hold the whale down, then let go.', 'Click and hold the whale, then let go.'),
     // Its first jump, its second.
     breach: maple('Wow! It jumped right out!'),
     humpback: maple('Look at its long flippers!'),
@@ -462,7 +462,7 @@ export const L = {
     // The orcas come; the baby pops up with the rock on its nose; Sparkle (and the hint on the last pop).
     orcaHello: maple('Orcas! A whole family!'),
     babyHas: ollie('My rock! The baby has it!'),
-    peek: onDevice('Peek-a-boo! Tap the baby orca!', 'Peek-a-boo! Click the baby orca!'),
+    peek: onDevice('Peek-a-boo. Tap the baby orca.', 'Peek-a-boo. Click the baby orca.'),
     // Grandma comes up; the baby flicks the rock to Ollie; everybody jumps.
     grandma: maple('The grandma leads the family!'),
     gotIt: ollie('Got it! Thank you, whales!'),
@@ -498,24 +498,24 @@ export const L = {
     // The hello from a link or a replay (after the film in, the game starts at Sparkle's one instruction).
     story: [maple('Bath time!')],
     // Sparkle: one line as each tool arrives, and a hint when she's stuck for ~8 s.
-    rub: onDevice('Rub the bear to make bubbles!', 'Click and wiggle on the bear to make bubbles!'),
-    rubHint: onDevice('Rub the muddy spots!', 'Click and wiggle on the muddy spots!'),
-    rain: onDevice('Now the rain! Rub the bubbles away.', 'Now the rain! Click and wiggle the bubbles away.'),
+    rub: onDevice('Rub the bear to make bubbles.', 'Click and wiggle on the bear to make bubbles.'),
+    rubHint: onDevice('Rub the muddy spots.', 'Click and wiggle on the muddy spots.'),
+    rain: onDevice('Now the rain. Rub the bubbles away.', 'Now the rain. Click and wiggle the bubbles away.'),
     // White shows through (once): Sparkle, then Misty. (Not the sticker's fact: the stamp screen says that one, and the
     // same line twice in a row sounded like a repeat.)
-    spirit: 'Look! White fur under all that mud!',
+    spirit: 'Look. White fur under all that mud.',
     whiteAgain: misty("I'm white again!"),
-    towel: onDevice('Now the towel! Rub her fluffy.', 'Now the towel! Click and wiggle her fluffy.'),
+    towel: onDevice('Now the towel. Rub her fluffy.', 'Now the towel. Click and wiggle her fluffy.'),
     // Rubbed into a giant puffball.
     cloud: misty("I'm a cloud!"),
-    berries: onDevice('Berries! Rub on a color.', 'Berries! Click and wiggle on a color.'),
+    berries: onDevice('Berries. Rub on a color.', 'Berries. Click and wiggle on a color.'),
     // Her first go with each color.
     color: { pink: misty('Ooh, pink!'), blue: misty('Blue, like a blueberry!'), purple: misty('Purple! Fancy!') },
     // The still pool glows like a mirror.
-    pool: onDevice('Tap the pool to show her!', 'Click the pool to show her!'),
+    pool: onDevice('Tap the pool to show her.', 'Click the pool to show her.'),
     mirror: misty('Is that me? I look like a champion!'),
     // Maple holds up the white team sweater with the red maple leaf.
-    sweater: onDevice('A team sweater! Tap it!', 'A team sweater! Click it!'),
+    sweater: onDevice('A team sweater. Tap it.', 'A team sweater. Click it.'),
     paw: misty('My paw! On a team sweater!'),
     // Silly: her nose, her tummy, suds on Maple, the soap batted over the cedars, the wet-dog shake, the back scratch.
     achoo: misty('Ah... choo!'),
@@ -527,8 +527,8 @@ export const L = {
     // Pokes (Sparkle, the first time; Misty swings at the salmon and misses).
     salmon: 'Salmon jump up the river to go home.',
     miss: misty('Missed again!'),
-    cedar: 'This cedar tree is taller than a house!',
-    rainPoke: "Rain! It's a rainforest.",
+    cedar: 'This cedar tree is taller than a house.',
+    rainPoke: "Rain. It's a rainforest.",
     // Maple, cheering on the bank.
     cheer: [maple('Bravo!'), maple('Youpi!'), maple('Allez, allez!')],
     // The film out: Misty in the look she was given.
@@ -541,7 +541,7 @@ export const L = {
   },
   // The Team Cabin (activities/cabin/): the skate hut beside the canal, where she dresses the team. No stamp, no end.
   cabin: {
-    first: onDevice('Dress the team! Drag something on.', 'Dress the team! Click something to put it on.'),
+    first: onDevice('Dress the team. Drag something on.', 'Dress the team. Click something to put it on.'),
     // A hat a friend loves.
     love: {
       monty: monty('Mmm. Fancy.'),
@@ -559,12 +559,12 @@ export const L = {
   // The finale (activities/party/): the big game on the frozen canal, between story.gameIn and story.gameWin.
   party: {
     // Sparkle, as each round starts (the first goal, the geese in the way, the last goal).
-    rink: onDevice("Flick the puck into the geese's net!", "Drag the puck fast into the geese's net!"),
-    rinkHint: onDevice('Swipe from the puck to the net!', 'Drag from the puck to the net!'),
-    geese: 'The geese are in the way! Bounce it off the snow!',
-    last: 'One more goal to win!',
+    rink: onDevice("Flick the puck into the geese's net.", "Drag the puck fast into the geese's net."),
+    rinkHint: onDevice('Swipe from the puck to the net.', 'Drag from the puck to the net.'),
+    geese: 'The geese are in the way. Bounce it off the snow.',
+    last: 'One more goal to win.',
     // The goose in goal saves one of her shots.
-    saved: ['The goose saved it! Again!', 'So close! Try again!'],
+    saved: ['The goose saved it. Again.', 'So close. Try again.'],
     goal: [maple('Goal!'), maple('Beauty, eh!'), maple('Youpi, a goal!')],
     // She steals the puck off a goose herself (once).
     steal: maple('Got it!'),
@@ -577,7 +577,7 @@ export const L = {
     // The last goal: the geese make a wall, Misty's slap shot knocks it flat, the net is open.
     wall: gus('Honk! The goose wall!'),
     misty: misty('Watch my big slap shot!'),
-    open: 'The net is open! Shoot!',
+    open: 'The net is open. Shoot.',
     // A goose goal (at most two, never two in a row): short and funny, then the puck is hers again.
     against: [monty('Oops. It went under me.'), gus('Honk! A goose goal!')],
     win: maple("We won! We're the champions!"),
@@ -593,8 +593,8 @@ export const L = {
       gus: gus("Honk! You can't catch me!"),
     },
     stand: maple('Mmm, a BeaverTail! Sweet, like my tail!'),
-    parliament: "That's Parliament, in Ottawa, Canada's capital!",
-    canal: 'In winter, this canal freezes into a giant skating rink!',
+    parliament: "That's Parliament, in Ottawa, Canada's capital.",
+    canal: 'In winter, this canal freezes into a giant skating rink.',
   },
   // Maple's hello, anywhere she meets her.
   bonjour: maple('Bonjour!'),

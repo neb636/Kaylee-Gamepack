@@ -34,6 +34,23 @@ for (const [manifest, lines] of Object.entries(manifests)) {
 }
 
 let context: AudioContext | undefined
+
+// Playback volume per speaker (1 = as recorded). Sparkle talks the most, so she sits a little under the others.
+// Set here, not in cast.json: a cast.json change re-records the speaker's clips. Try values with ?sparkleVolume=0.5.
+const VOLUME: Record<string, number> = { sparkle: 0.82 }
+const volumeOf = (voice: string) => {
+  const tryIt = Number(new URLSearchParams(location.search).get(`${voice}Volume`) ?? NaN)
+  return Number.isFinite(tryIt) ? tryIt : (VOLUME[voice] ?? 1)
+}
+/** Where a speaker's clip plays: straight to the speakers, or through a gain node when their volume isn't 1. */
+function output(ctx: AudioContext, voice: string): AudioNode {
+  const volume = volumeOf(voice)
+  if (volume === 1) return ctx.destination
+  const gain = ctx.createGain()
+  gain.gain.value = volume
+  gain.connect(ctx.destination)
+  return gain
+}
 let current: { stop: () => void; voice: string; analyser?: AnalyserNode } | undefined
 let generation = 0
 let tail: Promise<void> = Promise.resolve()
@@ -109,7 +126,9 @@ export function say(line: Line, { interrupt = true }: SayOptions = {}): Promise<
         source.buffer = buffer
         const analyser = ctx.createAnalyser()
         analyser.fftSize = 512
-        source.connect(analyser).connect(ctx.destination)
+        // The mouth reads the clip before the volume, so a quieter speaker's mouth still moves as much.
+        source.connect(analyser)
+        source.connect(output(ctx, voice))
         let finished = false
         const finish = () => {
           if (finished) return
@@ -155,7 +174,7 @@ export function sayAlong(line: Line): void {
       if (gen !== generation) return
       const source = ctx.createBufferSource()
       source.buffer = buffer
-      source.connect(ctx.destination)
+      source.connect(output(ctx, voice))
       along.add(source)
       source.onended = () => along.delete(source)
       source.start()

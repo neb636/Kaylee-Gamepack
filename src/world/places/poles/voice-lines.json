@@ -1,9 +1,9 @@
 [
-  "You did it! You won the Polar Explorer trophy!",
-  "Polar Explorer! From The Poles.",
-  "These are the Poles! The top and the bottom of the world.",
+  "You did it. You won the Polar Explorer trophy.",
+  "Polar Explorer. From The Poles.",
+  "These are the Poles. The top and the bottom of the world.",
   "The North Pole is a frozen ocean. The South Pole is a frozen land.",
-  "Polar bears live in the north, and penguins live in the south. They never meet!",
+  "Polar bears live in the north, and penguins live in the south. They never meet.",
   "When it's summer at the North Pole, it's winter at the South Pole.",
   "At the poles, the sun stays up for months, then stays down for months.",
   "Antarctica is the coldest, windiest place on Earth.",
@@ -14,26 +14,26 @@
   "Arctic foxes turn white in winter and brown in summer.",
   "Penguins slide on their tummies to go fast.",
   "Emperor penguin dads keep the egg warm on their feet.",
-  "Narwhals have a long tooth that grows out like a unicorn horn!",
+  "Narwhals have a long tooth that grows out like a unicorn horn.",
   "Want to see real polar bear cubs on the ice?",
   "Want to see foxes that turn white for winter?",
-  "Let's see penguins zoom out of the sea!",
-  "Let's see the penguin dads huddle!",
+  "Let's see penguins zoom out of the sea.",
+  "Let's see the penguin dads huddle.",
   "Want to see a real iceberg break off?",
-  "Let's see narwhals, the unicorns of the sea!",
-  "Let's take Pebble home! Tap the first picture.",
-  "Let's take Pebble home! Click the first picture.",
-  "Next stop: across the floating ice!",
-  "Next stop: a ride on a narwhal!",
-  "Next stop: the snow is coming!",
-  "Next stop: the bottom of the world!",
-  "Movie time! Let's see the real animals from our story!",
-  "Every stamp! Tap the last picture to fly home!",
-  "Every stamp! Click the last picture to fly home!",
-  "Tap a picture to play!",
-  "Click a picture to play!",
-  "Spin the globe up or down!",
-  "Drag the sun up or down!",
+  "Let's see narwhals, the unicorns of the sea.",
+  "Let's take Pebble home. Tap the first picture.",
+  "Let's take Pebble home. Click the first picture.",
+  "Next stop: across the floating ice.",
+  "Next stop: a ride on a narwhal.",
+  "Next stop: the snow is coming.",
+  "Next stop: the bottom of the world.",
+  "Movie time. Let's see the real animals from our story.",
+  "Every stamp. Tap the last picture to fly home.",
+  "Every stamp. Click the last picture to fly home.",
+  "Tap a picture to play.",
+  "Click a picture to play.",
+  "Spin the globe up or down.",
+  "Drag the sun up or down.",
   {
     "text": "I've never seen a penguin before!",
     "voice": "pola"
@@ -74,17 +74,17 @@
     "text": "Follow me! I know the way!",
     "voice": "terry"
   },
-  "Here comes the sun! Drag it!",
-  "Summer up north, and night down south!",
-  "Summer down south, night up north!",
-  "This is the North Pole, the very top of the world!",
+  "Here comes the sun. Drag it.",
+  "Summer up north, and night down south.",
+  "Summer down south, night up north.",
+  "This is the North Pole, the very top of the world.",
   "Seals pop up through holes in the ice to breathe.",
   "Scientists stay here to learn about the ice.",
   "Whales swim in the cold seas at both poles.",
-  "The red ship! Pebble fell asleep on it.",
-  "My balloon! It will fly Pebble home.",
-  "The northern lights! They dance in the dark winter sky.",
-  "The southern lights! They glow in the long winter night.",
+  "The red ship. Pebble fell asleep on it.",
+  "My balloon. It will fly Pebble home.",
+  "The northern lights. They dance in the dark winter sky.",
+  "The southern lights. They glow in the long winter night.",
   "This is Pola. She lives at the very top of the world.",
   {
     "text": "Whoa! What ARE you?",
@@ -106,7 +106,7 @@
     "text": "I saw a big red ship. I climbed in, and fell asleep!",
     "voice": "pebble"
   },
-  "The ship sailed up the whole world. From the bottom, to the top!",
+  "The ship sailed up the whole world. From the bottom, to the top.",
   {
     "text": "A penguin? Up here?",
     "voice": "terry"
@@ -119,7 +119,7 @@
     "text": "Can you show us the way?",
     "voice": "pola"
   },
-  "My balloon can carry Pebble home. Let's help him!",
+  "My balloon can carry Pebble home. Let's help him.",
   {
     "text": "Mama will know what to do! She's across the ice.",
     "voice": "pola"
@@ -192,7 +192,7 @@
     "text": "But the fox is brown!",
     "voice": "pebble"
   },
-  "Then let's help the winter along!",
+  "Then let's help the winter along.",
   {
     "text": "Snow! White coats everywhere!",
     "voice": "terry"
@@ -230,10 +230,10 @@
     "text": "I just know he's on his way home.",
     "voice": "papa"
   },
-  "Pull Pola back, and let go!",
-  "Click Pola, pull her back, and let go!",
-  "The ice is drifting. Wait, then fling!",
-  "Summer melts the ice. Push floes together!",
+  "Pull Pola back, and let go.",
+  "Click Pola, pull her back, and let go.",
+  "The ice is drifting. Wait, then fling.",
+  "Summer melts the ice. Push floes together.",
   {
     "text": "Wheee!",
     "voice": "pebble"
@@ -286,8 +286,8 @@
     "text": "Keep hopping!",
     "voice": "mama"
   },
-  "This ice is floating on the sea!",
-  "The North Pole is a frozen sea. There is water under the ice!",
+  "This ice is floating on the sea.",
+  "The North Pole is a frozen sea. There is water under the ice.",
   {
     "text": "Don't drop me!",
     "voice": "pebble"
@@ -316,15 +316,15 @@
     "text": "Not one drop on me!",
     "voice": "pebble"
   },
-  "A ringed seal! That hole is how she breathes.",
-  "An iceberg! Most of it hides under the water.",
-  "A snowy owl! She is white like the snow.",
-  "There goes Terry! Terns fly from pole to pole.",
-  "A walrus! His long teeth are called tusks.",
-  "A narwhal! That long horn is really a tooth.",
-  "A puffin! She dives for little fish.",
-  "Beluga whales! They sing like birds.",
-  "A baby seal! Her white fur keeps her warm.",
+  "A ringed seal. That hole is how she breathes.",
+  "An iceberg. Most of it hides under the water.",
+  "A snowy owl. She is white like the snow.",
+  "There goes Terry. Terns fly from pole to pole.",
+  "A walrus. His long teeth are called tusks.",
+  "A narwhal. That long horn is really a tooth.",
+  "A puffin. She dives for little fish.",
+  "Beluga whales. They sing like birds.",
+  "A baby seal. Her white fur keeps her warm.",
   {
     "text": "Whoa! This ice is moving!",
     "voice": "pola"
@@ -345,36 +345,36 @@
     "text": "Mama! Look who I found!",
     "voice": "pola"
   },
-  "You carried Pebble all the way!",
-  "Brr, winter is coming! Rub snow on the fox.",
-  "Brr, winter is coming! Click and wiggle snow on the fox.",
+  "You carried Pebble all the way.",
+  "Brr, winter is coming. Rub snow on the fox.",
+  "Brr, winter is coming. Click and wiggle snow on the fox.",
   "Rub the fox with your finger.",
   "Hold the click and wiggle on the fox.",
-  "Now rub them all white, so they can hide!",
-  "Now click and wiggle them all white, so they can hide!",
+  "Now rub them all white, so they can hide.",
+  "Now click and wiggle them all white, so they can hide.",
   "Rub snow on the brown ones.",
   "Click and wiggle snow on the brown ones.",
-  "Shh! Here comes the polar bear.",
-  "He saw some brown! Make it white.",
-  "He can't find anyone! White hides in the snow.",
+  "Shh. Here comes the polar bear.",
+  "He saw some brown. Make it white.",
+  "He can't find anyone. White hides in the snow.",
   "Tap the sun to bring the summer.",
   "Click the sun to bring the summer.",
-  "Summer is here! Rub the snow away.",
-  "Summer is here! Click and wiggle the snow away.",
+  "Summer is here. Rub the snow away.",
+  "Summer is here. Click and wiggle the snow away.",
   "Rub them brown again.",
   "Click and wiggle them brown again.",
-  "Snowy owls and polar bears stay white all year!",
-  "Brown coats for the summer!",
+  "Snowy owls and polar bears stay white all year.",
+  "Brown coats for the summer.",
   "Arctic hares have black tips on their ears.",
-  "This bird is a ptarmigan. Even its feet go white!",
+  "This bird is a ptarmigan. Even its feet go white.",
   "Lemmings live in tunnels under the snow.",
   "Polar bears are white all year.",
-  "White fur hides in white snow. That's camouflage!",
+  "White fur hides in white snow. That's camouflage.",
   "Lots of animals live on the land around the frozen sea.",
-  "Steer Papa left and right!",
-  "Bumps! Pick a way down the hill!",
-  "Steer Papa to the pink krill!",
-  "Is that Pebble? Steer Papa over to look!",
+  "Steer Papa left and right.",
+  "Bumps. Pick a way down the hill.",
+  "Steer Papa to the pink krill.",
+  "Is that Pebble? Steer Papa over to look.",
   {
     "text": "Pebble? Are you down here?",
     "voice": "papa"
@@ -447,8 +447,8 @@
     "text": "Round and round!",
     "voice": "papa"
   },
-  "Antarctica is land, under a big hill of ice!",
-  "Penguins fly under the water!",
+  "Antarctica is land, under a big hill of ice.",
+  "Penguins fly under the water.",
   {
     "text": "Pebble? Are you in the sea?",
     "voice": "papa"
@@ -469,7 +469,7 @@
     "text": "More for Pebble's supper!",
     "voice": "papa"
   },
-  "Krill are tiny pink sea animals. Penguin food!",
+  "Krill are tiny pink sea animals. Penguin food.",
   {
     "text": "Seal, have you seen Pebble?",
     "voice": "papa"
@@ -482,34 +482,34 @@
     "text": "Pebble! Supper is ready!",
     "voice": "papa"
   },
-  "Emperor penguins are the biggest penguins of all!",
+  "Emperor penguins are the biggest penguins of all.",
   "Gentoo penguins have bright orange beaks.",
   "These little ones are Adelie penguins.",
   "No polar bears live here, so the penguins are not scared.",
-  "An elephant seal! The biggest seal of all.",
-  "Weddell seals sing. It sounds like outer space!",
-  "A skua! A big, bold seabird.",
+  "An elephant seal. The biggest seal of all.",
+  "Weddell seals sing. It sounds like outer space.",
+  "A skua. A big, bold seabird.",
   "Skua chicks are grey and fluffy, just like Pebble.",
   "A woolly hat keeps your head warm.",
   "Scientists stay here to study the ice.",
-  "Nobody lives here for good. Scientists come to visit!",
-  "A humpback whale! It eats krill too.",
-  "A leopard seal! This one just wants to play.",
-  "Under the water, penguins are super fast!",
+  "Nobody lives here for good. Scientists come to visit.",
+  "A humpback whale. It eats krill too.",
+  "A leopard seal. This one just wants to play.",
+  "Under the water, penguins are super fast.",
   "A buoy floats on the sea. It tells the ships the way.",
-  "Silverfish! They shine like little coins.",
-  "Carry the cold penguin into the middle!",
-  "More penguin dads are coming!",
-  "A blizzard! Keep the cold ones moving in.",
-  "The wind turned around!",
+  "Silverfish. They shine like little coins.",
+  "Carry the cold penguin into the middle.",
+  "More penguin dads are coming.",
+  "A blizzard. Keep the cold ones moving in.",
+  "The wind turned around.",
   "Keep Pebble's papa warm in the middle.",
-  "Tuck Pebble back under Papa!",
-  "Whoosh! Carry Pebble back to Papa.",
+  "Tuck Pebble back under Papa.",
+  "Whoosh. Carry Pebble back to Papa.",
   "Shh. Papa is singing to Pebble.",
-  "You kept them all warm!",
-  "Emperor dads keep the egg warm on their feet!",
-  "In winter here, the sun stays away for months!",
-  "Emperor dads don't eat all winter. They just keep the egg warm!",
+  "You kept them all warm.",
+  "Emperor dads keep the egg warm on their feet.",
+  "In winter here, the sun stays away for months.",
+  "Emperor dads don't eat all winter. They just keep the egg warm.",
   {
     "text": "Brrr! So cold!",
     "voice": "papa"
@@ -566,11 +566,11 @@
     "text": "Here we go! Hold on tight!",
     "voice": "nari"
   },
-  "Slide your finger to steer Nari!",
-  "Click and drag to steer Nari!",
-  "Icebergs! Steer Nari around them!",
-  "Steer Nari under the ice!",
-  "Steer Nari to the balloon!",
+  "Slide your finger to steer Nari.",
+  "Click and drag to steer Nari.",
+  "Icebergs. Steer Nari around them.",
+  "Steer Nari under the ice.",
+  "Steer Nari to the balloon.",
   {
     "text": "Follow me! The balloon is this way!",
     "voice": "terry"
@@ -635,7 +635,7 @@
     "text": "Deep breath! Here's your bubble!",
     "voice": "nari"
   },
-  "Look! Most of an iceberg hides under the water.",
+  "Look. Most of an iceberg hides under the water.",
   {
     "text": "I'm in a bubble! I'm still dry!",
     "voice": "pebble"
@@ -656,7 +656,7 @@
     "text": "Whoa! The glacier is cracking!",
     "voice": "pola"
   },
-  "A new iceberg! It broke off the glacier.",
+  "A new iceberg. It broke off the glacier.",
   {
     "text": "Big wave! Surf it!",
     "voice": "nari"
@@ -697,17 +697,17 @@
     "text": "This way!",
     "voice": "terry"
   },
-  "Nari's horn is really a long tooth!",
+  "Nari's horn is really a long tooth.",
   "Narwhals and belugas live only in the Arctic.",
-  "A walrus! He has two long teeth.",
-  "Puffins! They catch fish in their bright beaks.",
+  "A walrus. He has two long teeth.",
+  "Puffins. They catch fish in their bright beaks.",
   "A seal is napping on a little iceberg.",
-  "Belugas! They whistle like little birds.",
-  "An orca! This one is just saying hello.",
-  "Fizz! Old air bubbles pop out of the ice.",
-  "Old ice is packed so tight, it looks blue!",
-  "When ice breaks off, it's called calving!",
-  "The North Pole is a frozen sea. No land under here!",
+  "Belugas. They whistle like little birds.",
+  "An orca. This one is just saying hello.",
+  "Fizz. Old air bubbles pop out of the ice.",
+  "Old ice is packed so tight, it looks blue.",
+  "When ice breaks off, it's called calving.",
+  "The North Pole is a frozen sea. No land under here.",
   {
     "text": "Hello, Thailand!",
     "voice": "terry"
@@ -757,21 +757,21 @@
     "text": "Narwhals stay up north. Say hi for me!",
     "voice": "nari"
   },
-  "All aboard! Next stop, the bottom of the world!",
+  "All aboard. Next stop, the bottom of the world.",
   {
     "text": "I'll wait right here, Pebble.",
     "voice": "papa"
   },
-  "Hold your finger down to fly up!",
-  "Click and hold to fly up!",
+  "Hold your finger down to fly up.",
+  "Click and hold to fly up.",
   {
     "text": "Follow me! The pink wind goes south!",
     "voice": "terry"
   },
-  "Ride the pink wind south!",
-  "Hold your finger down to go up!",
-  "Click and hold to go up!",
-  "Hot air goes up, up, up!",
+  "Ride the pink wind south.",
+  "Hold your finger down to go up.",
+  "Click and hold to go up.",
+  "Hot air goes up, up, up.",
   {
     "text": "This is Papa's song. Hmm hm hmm!",
     "voice": "pebble"
@@ -788,7 +788,7 @@
     "text": "Phew! I'm melting!",
     "voice": "pola"
   },
-  "The middle of the world is the warmest part!",
+  "The middle of the world is the warmest part.",
   {
     "text": "Ahh! A cool shower!",
     "voice": "pola"
@@ -817,11 +817,11 @@
     "text": "Hold on! A big storm!",
     "voice": "terry"
   },
-  "Hold your finger down! Keep the balloon up!",
-  "Click and hold! Keep the balloon up!",
-  "Hot air is light, so it floats up!",
+  "Hold your finger down. Keep the balloon up.",
+  "Click and hold. Keep the balloon up.",
+  "Hot air is light, so it floats up.",
   "Balloons steer by finding the right wind.",
-  "Southern icebergs are flat, like tables!",
+  "Southern icebergs are flat, like tables.",
   {
     "text": "I can't see the way!",
     "voice": "terry"
@@ -846,10 +846,10 @@
     "text": "Then we'll ALL sing it!",
     "voice": "pola"
   },
-  "Hold Pebble to sing!",
-  "Click and hold Pebble to sing!",
-  "Look! The song lights up the dark!",
-  "Pola is white like the snow. Camouflage!",
+  "Hold Pebble to sing.",
+  "Click and hold Pebble to sing.",
+  "Look. The song lights up the dark.",
+  "Pola is white like the snow. Camouflage.",
   {
     "text": "A hat! It fits!",
     "voice": "pebble"
@@ -862,7 +862,7 @@
     "text": "The penguins are singing too!",
     "voice": "pebble"
   },
-  "Humpback whales sing long, long songs!",
+  "Humpback whales sing long, long songs.",
   {
     "text": "Grr-la-la!",
     "voice": "pola"
@@ -871,8 +871,8 @@
     "text": "All together now!",
     "voice": "pola"
   },
-  "Hold Pebble for a long, long time!",
-  "Click and hold Pebble for a long, long time!",
+  "Hold Pebble for a long, long time.",
+  "Click and hold Pebble for a long, long time.",
   {
     "text": "That's Papa! He heard us!",
     "voice": "pebble"
@@ -897,31 +897,31 @@
     "text": "Papa? They all look the same!",
     "voice": "pebble"
   },
-  "Penguins have never seen a polar bear. They're a little shy!",
+  "Penguins have never seen a polar bear. They're a little shy.",
   {
     "text": "Go on, Pebble. You can do it.",
     "voice": "pola"
   },
-  "Pull Pebble along with your finger!",
-  "Click and drag Pebble along!",
-  "Tap Pebble to sing!",
-  "Click Pebble to sing!",
-  "Follow Papa's gold notes!",
+  "Pull Pebble along with your finger.",
+  "Click and drag Pebble along.",
+  "Tap Pebble to sing.",
+  "Click Pebble to sing.",
+  "Follow Papa's gold notes.",
   {
     "text": "Papa, wait!",
     "voice": "pebble"
   },
-  "The dads take turns in the cold!",
+  "The dads take turns in the cold.",
   {
     "text": "Wheee! Tummy slide!",
     "voice": "pebble"
   },
-  "Sing, Pebble! As loud as you can!",
+  "Sing, Pebble. As loud as you can.",
   {
     "text": "Pebble? Is that you?",
     "voice": "papa"
   },
-  "Take Pebble to Papa!",
+  "Take Pebble to Papa.",
   {
     "text": "Pebble! My Pebble!",
     "voice": "papa"
@@ -934,7 +934,7 @@
     "text": "I heard your song. I knew you'd come.",
     "voice": "papa"
   },
-  "The sun! It's back after months of night!",
+  "The sun. It's back after months of night.",
   {
     "text": "Goodness! What is THAT?",
     "voice": "papa"
@@ -983,7 +983,7 @@
     "text": "I'm home! Bye, Pebble!",
     "voice": "pola"
   },
-  "A penguin pebble means I love you!",
+  "A penguin pebble means I love you.",
   "Polar bears live at the top of the world.",
   "Penguins live at the bottom.",
   "They never meet...",

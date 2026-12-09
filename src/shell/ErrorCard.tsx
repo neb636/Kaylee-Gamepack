@@ -4,7 +4,7 @@ import { onDevice } from '../sdk/device'
 import { say } from '../sdk/speech'
 import { SayButton } from '../sdk/components/SayButton'
 
-const TRY_AGAIN = () => onDevice('Oops! Tap the sparkle to try again.', 'Oops! Click the sparkle to try again.')
+const TRY_AGAIN = () => onDevice('Oops. Tap the sparkle to try again.', 'Oops. Click the sparkle to try again.')
 
 function Retry() {
   const line = TRY_AGAIN()
