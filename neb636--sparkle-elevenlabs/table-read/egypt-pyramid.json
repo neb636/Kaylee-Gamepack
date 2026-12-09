@@ -1,0 +1,268 @@
+{
+  "kind": "table-read",
+  "place": "egypt",
+  "group": "pyramid",
+  "title": "Egypt › Pyramid",
+  "intro": "",
+  "page": "egypt-pyramid.html",
+  "audio": "egypt-pyramid.mp3",
+  "lines": 13,
+  "seconds": 30,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "pyramid.story",
+      "text": "I'm Jamal the camel. Let's build a pyramid!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "pyramid.cap",
+      "text": "Last, the golden cap. It is a triangle.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "pyramid.fact",
+      "text": "Long ago, Egyptians built pyramids for their kings, the pharaohs.",
+      "flags": [
+        "long"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "pyramid",
+        "story"
+      ],
+      "text": "I'm Jamal the camel. Let's build a pyramid!",
+      "voice": "jamal",
+      "key": "pyramid.story",
+      "part": "pyramid",
+      "when": "",
+      "ms": 4586,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        0,
+        4.59
+      ]
+    },
+    {
+      "path": [
+        "pyramid",
+        "drag"
+      ],
+      "text": "Drag the stone onto the glowing spot.",
+      "voice": "sparkle",
+      "key": "pyramid.drag",
+      "part": "pyramid",
+      "when": "",
+      "ms": 2800,
+      "flags": [],
+      "span": [
+        4.94,
+        7.74
+      ]
+    },
+    {
+      "path": [
+        "pyramid",
+        "count",
+        "0"
+      ],
+      "text": "One!",
+      "voice": "miu",
+      "key": "pyramid.count.0",
+      "part": "pyramid › count",
+      "when": "",
+      "ms": 508,
+      "flags": [],
+      "span": [
+        9.36,
+        9.86
+      ]
+    },
+    {
+      "path": [
+        "pyramid",
+        "count",
+        "1"
+      ],
+      "text": "Two!",
+      "voice": "miu",
+      "key": "pyramid.count.1",
+      "part": "pyramid › count",
+      "when": "",
+      "ms": 428,
+      "flags": [],
+      "span": [
+        10.21,
+        10.64
+      ]
+    },
+    {
+      "path": [
+        "pyramid",
+        "count",
+        "2"
+      ],
+      "text": "Three!",
+      "voice": "miu",
+      "key": "pyramid.count.2",
+      "part": "pyramid › count",
+      "when": "",
+      "ms": 475,
+      "flags": [],
+      "span": [
+        10.99,
+        11.47
+      ]
+    },
+    {
+      "path": [
+        "pyramid",
+        "bottom"
+      ],
+      "text": "Three big stones on the bottom.",
+      "voice": "sparkle",
+      "key": "pyramid.bottom",
+      "part": "pyramid",
+      "when": "",
+      "ms": 2000,
+      "flags": [],
+      "span": [
+        13.09,
+        15.09
+      ]
+    },
+    {
+      "path": [
+        "pyramid",
+        "small"
+      ],
+      "text": "Pick the small stone.",
+      "voice": "sparkle",
+      "key": "pyramid.small",
+      "part": "pyramid",
+      "when": "",
+      "ms": 1599,
+      "flags": [],
+      "span": [
+        15.44,
+        17.04
+      ]
+    },
+    {
+      "path": [
+        "pyramid",
+        "tooBig"
+      ],
+      "text": "Oof! Too big for up there!",
+      "voice": "jamal",
+      "key": "pyramid.tooBig",
+      "part": "pyramid",
+      "when": "",
+      "ms": 2398,
+      "flags": [],
+      "span": [
+        17.39,
+        19.78
+      ]
+    },
+    {
+      "path": [
+        "pyramid",
+        "middle"
+      ],
+      "text": "Two stones in the middle.",
+      "voice": "sparkle",
+      "key": "pyramid.middle",
+      "part": "pyramid",
+      "when": "",
+      "ms": 1682,
+      "flags": [],
+      "span": [
+        20.13,
+        21.82
+      ]
+    },
+    {
+      "path": [
+        "pyramid",
+        "top"
+      ],
+      "text": "Now one little stone on the very top.",
+      "voice": "sparkle",
+      "key": "pyramid.top",
+      "part": "pyramid",
+      "when": "",
+      "ms": 2800,
+      "flags": [],
+      "span": [
+        22.17,
+        24.97
+      ]
+    },
+    {
+      "path": [
+        "pyramid",
+        "cap"
+      ],
+      "text": "Last, the golden cap. It is a triangle.",
+      "voice": "sparkle",
+      "key": "pyramid.cap",
+      "part": "pyramid",
+      "when": "",
+      "ms": 3362,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        25.32,
+        28.68
+      ]
+    },
+    {
+      "path": [
+        "pyramid",
+        "done"
+      ],
+      "text": "Wow! Our pyramid is shining!",
+      "voice": "miu",
+      "key": "pyramid.done",
+      "part": "pyramid",
+      "when": "",
+      "ms": 2714,
+      "flags": [],
+      "span": [
+        29.03,
+        31.74
+      ]
+    },
+    {
+      "path": [
+        "pyramid",
+        "fact"
+      ],
+      "text": "Long ago, Egyptians built pyramids for their kings, the pharaohs.",
+      "voice": "sparkle",
+      "key": "pyramid.fact",
+      "part": "pyramid",
+      "when": "",
+      "ms": 4828,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        32.09,
+        36.92
+      ]
+    }
+  ]
+}
