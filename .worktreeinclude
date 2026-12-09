@@ -1,0 +1,14 @@
+# Gitignored files copied into each new worktree (gitignore syntax).
+# node_modules is left out: the app sets it up itself.
+
+# API keys (OpenAI voices, ElevenLabs sfx, Tripo)
+.env
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+# Full-size generated art: style refs (e.g. china/ref-kawaii.jpg) and the PNGs `npm run art` makes webp from
+art/source/world/
+
+# Raw ElevenLabs sfx takes kept for re-processing
+art/source/sfx/
