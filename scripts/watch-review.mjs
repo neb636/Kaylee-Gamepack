@@ -29,18 +29,28 @@ const intervalS = Number(arg('interval', 20))
 const run = (...args) => execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
 const gh = (...args) => JSON.parse(run(...args) || 'null')
 const api = (path) => gh('api', '--paginate', '--slurp', path).flat()
-const isCodex = (c) => /codex/i.test(c.user?.login ?? '')
-const isCopilot = (c) => /copilot/i.test(c.user?.login ?? '')
+// The bots' exact logins (a person whose name contains "codex" or "copilot" isn't a reviewer bot)
+const CODEX = new Set(['chatgpt-codex-connector[bot]', 'chatgpt-codex-connector'])
+const COPILOT = new Set(['copilot-pull-request-reviewer[bot]', 'copilot-pull-request-reviewer', 'Copilot'])
+const isCodex = (c) => CODEX.has(c.user?.login ?? c.login)
+const isCopilot = (c) => COPILOT.has(c.user?.login ?? c.login)
 const isBot = (c) => isCodex(c) || isCopilot(c)
 
 const sleep = (s) => new Promise((r) => setTimeout(r, s * 1000))
 
+const isCodexSummary = (c) => isCodex(c) && c.body.includes('codex-pull-request-review-summary')
+
+// With --again, a review only counts if it's newer than the ones already there (the head may not have moved)
+let seenCopilotReviews = new Set()
+let seenCodexSummary = null
 if (again) {
-  // Ask whichever bot has reviewed this PR before; if neither has yet, ask both (one of them is switched on).
+  // Ask whichever bot has reviewed this PR before (a Codex setup notice doesn't count); if neither has yet, ask both
   const reviews = api(`repos/{owner}/{repo}/pulls/${pr}/reviews`)
-  const comments = api(`repos/{owner}/{repo}/issues/${pr}/comments`)
-  const usedCodex = [...reviews, ...comments].some(isCodex)
-  const usedCopilot = reviews.some(isCopilot)
+  const summary = api(`repos/{owner}/{repo}/issues/${pr}/comments`).find(isCodexSummary)
+  seenCopilotReviews = new Set(reviews.filter(isCopilot).map((r) => r.id))
+  seenCodexSummary = summary?.updated_at ?? null
+  const usedCodex = Boolean(summary) || reviews.some(isCodex)
+  const usedCopilot = seenCopilotReviews.size > 0
   if (usedCodex || !usedCopilot) run('pr', 'comment', pr, '--body', `@codex review: ${again}`)
   if (usedCopilot || !usedCodex) {
     try {
@@ -87,11 +97,12 @@ while (true) {
     const issueComments = api(`repos/{owner}/{repo}/issues/${pr}/comments`)
 
     // Codex
-    const summary = issueComments.find((c) => isCodex(c) && c.body.includes('codex-pull-request-review-summary'))
+    const summary = issueComments.find(isCodexSummary)
     const refused = issueComments.find((c) => isCodex(c) && c.body.includes('To use Codex here'))
     const state = summary && JSON.parse(summary.body.match(/codex-review-state:v1 (\{.*?\}) -->/s)?.[1] ?? 'null')
     const codex = state?.code_review
-    if (codex?.status === 'completed' && codex.commit_sha === head.headRefOid) {
+    const codexFresh = !seenCodexSummary || summary.updated_at !== seenCodexSummary
+    if (codex?.status === 'completed' && codex.commit_sha === head.headRefOid && codexFresh) {
       if (!codex.has_any_findings) {
         console.log(`CLEAN Codex reviewed ${short} on PR #${pr}: no findings.`)
         break
@@ -103,7 +114,10 @@ while (true) {
 
     // Copilot
     const copilotReview = api(`repos/{owner}/{repo}/pulls/${pr}/reviews`)
-      .filter((r) => isCopilot(r) && r.commit_id === head.headRefOid && r.state !== 'PENDING')
+      .filter(
+        (r) =>
+          isCopilot(r) && r.commit_id === head.headRefOid && r.state !== 'PENDING' && !seenCopilotReviews.has(r.id),
+      )
       .at(-1)
     if (copilotReview) {
       const all = api(`repos/{owner}/{repo}/pulls/${pr}/comments`)
@@ -117,10 +131,11 @@ while (true) {
     }
 
     if (refused && !summary) {
-      // Codex answered with a setup notice instead of reviewing; Copilot may still be coming, so only stop when it
-      // isn't requested either
+      // Codex answered with a setup notice instead of reviewing. Copilot may still be coming (it can take a minute
+      // to show up as a requested reviewer), so give it a grace period before stopping.
       const requested = gh('api', `repos/{owner}/{repo}/pulls/${pr}/requested_reviewers`)
-      if (!requested?.users?.some((u) => /copilot/i.test(u.login))) {
+      const copilotPending = requested?.users?.some(isCopilot)
+      if (!copilotPending && (Date.now() - started) / 1000 > Math.min(180, timeoutS)) {
         console.log(`NOREVIEW Codex declined to review PR #${pr}: "${refused.body.replace(/\s+/g, ' ').slice(0, 160)}"`)
         break
       }
