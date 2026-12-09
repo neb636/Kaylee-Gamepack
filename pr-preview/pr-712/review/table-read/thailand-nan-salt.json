@@ -7,7 +7,7 @@
   "page": "thailand-nan-salt.html",
   "audio": "thailand-nan-salt.mp3",
   "lines": 51,
-  "seconds": 116,
+  "seconds": 112,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -47,8 +47,8 @@
       ]
     },
     {
-      "key": "nan.salt.story.dusk",
-      "text": "It's dinner time! Quick, salt carrier!",
+      "key": "nan.salt.story.little",
+      "text": "When I was little, my grandma made the salt.",
       "flags": [
         "long"
       ]
@@ -215,7 +215,7 @@
         "long"
       ],
       "span": [
-        19.53,
+        19.52,
         23.5
       ]
     },
@@ -230,11 +230,11 @@
       "key": "nan.salt.hi",
       "part": "nan › salt",
       "when": "Bo Kluea's salt wells (salt/): the salt aunty (a pony) and Dad react, Sparkle says what's new.",
-      "ms": 2710,
+      "ms": 2067,
       "flags": [],
       "span": [
         23.85,
-        26.56
+        25.91
       ]
     },
     {
@@ -248,11 +248,11 @@
       "key": "nan.salt.lit",
       "part": "nan › salt",
       "when": "Bo Kluea's salt wells (salt/): the salt aunty (a pony) and Dad react, Sparkle says what's new.",
-      "ms": 1989,
+      "ms": 1600,
       "flags": [],
       "span": [
-        26.91,
-        28.9
+        26.26,
+        27.86
       ]
     },
     {
@@ -266,11 +266,11 @@
       "key": "nan.salt.white",
       "part": "nan › salt",
       "when": "Bo Kluea's salt wells (salt/): the salt aunty (a pony) and Dad react, Sparkle says what's new.",
-      "ms": 1829,
+      "ms": 1360,
       "flags": [],
       "span": [
-        29.25,
-        31.08
+        28.21,
+        29.57
       ]
     },
     {
@@ -284,11 +284,11 @@
       "key": "nan.salt.bags",
       "part": "nan › salt",
       "when": "Bo Kluea's salt wells (salt/): the salt aunty (a pony) and Dad react, Sparkle says what's new.",
-      "ms": 1442,
+      "ms": 1682,
       "flags": [],
       "span": [
-        31.43,
-        32.87
+        29.92,
+        31.61
       ]
     },
     {
@@ -303,11 +303,11 @@
       "key": "nan.salt.tap.0",
       "part": "nan › salt › tap",
       "when": "Bo Kluea's salt wells (salt/): the salt aunty (a pony) and Dad react, Sparkle says what's new.",
-      "ms": 1478,
+      "ms": 1360,
       "flags": [],
       "span": [
-        34.49,
-        35.97
+        33.23,
+        34.59
       ]
     },
     {
@@ -322,11 +322,11 @@
       "key": "nan.salt.tap.1",
       "part": "nan › salt › tap",
       "when": "",
-      "ms": 1120,
+      "ms": 880,
       "flags": [],
       "span": [
-        36.32,
-        37.44
+        34.94,
+        35.82
       ]
     },
     {
@@ -341,11 +341,11 @@
       "key": "nan.salt.tap.2",
       "part": "nan › salt › tap",
       "when": "Tap a dancer, Mom, Dad (each in turn).",
-      "ms": 1630,
+      "ms": 1276,
       "flags": [],
       "span": [
-        37.79,
-        39.42
+        36.17,
+        37.44
       ]
     },
     {
@@ -362,8 +362,8 @@
       "ms": 2044,
       "flags": [],
       "span": [
-        41.04,
-        43.08
+        39.06,
+        41.11
       ]
     },
     {
@@ -380,8 +380,8 @@
       "ms": 1836,
       "flags": [],
       "span": [
-        43.43,
-        45.26
+        41.46,
+        43.29
       ]
     },
     {
@@ -399,8 +399,8 @@
       "ms": 1392,
       "flags": [],
       "span": [
-        46.88,
-        48.28
+        44.91,
+        46.3
       ]
     },
     {
@@ -418,8 +418,8 @@
       "ms": 1255,
       "flags": [],
       "span": [
-        48.63,
-        49.88
+        46.65,
+        47.91
       ]
     },
     {
@@ -434,13 +434,13 @@
       "key": "nan.salt.story.hello",
       "part": "nan › salt › story",
       "when": "",
-      "ms": 4096,
+      "ms": 3280,
       "flags": [
         "long"
       ],
       "span": [
-        51.5,
-        55.61
+        49.53,
+        52.81
       ]
     },
     {
@@ -458,8 +458,8 @@
       "ms": 2784,
       "flags": [],
       "span": [
-        55.96,
-        58.68
+        53.16,
+        55.89
       ]
     },
     {
@@ -479,8 +479,8 @@
         "long"
       ],
       "span": [
-        59.03,
-        64.54
+        56.24,
+        61.74
       ]
     },
     {
@@ -500,8 +500,8 @@
         "long"
       ],
       "span": [
-        64.89,
-        68.36
+        62.09,
+        65.56
       ]
     },
     {
@@ -521,8 +521,8 @@
         "long"
       ],
       "span": [
-        68.71,
-        72.04
+        65.92,
+        69.25
       ]
     },
     {
@@ -537,11 +537,11 @@
       "key": "nan.salt.story.empty",
       "part": "nan › salt › story",
       "when": "",
-      "ms": 2960,
+      "ms": 2480,
       "flags": [],
       "span": [
-        72.39,
-        75.35
+        69.6,
+        72.08
       ]
     },
     {
@@ -559,8 +559,8 @@
       "ms": 2208,
       "flags": [],
       "span": [
-        75.7,
-        77.85
+        72.43,
+        74.58
       ]
     },
     {
@@ -575,11 +575,13 @@
       "key": "nan.salt.story.little",
       "part": "nan › salt › story",
       "when": "",
-      "ms": 2632,
-      "flags": [],
+      "ms": 3191,
+      "flags": [
+        "long"
+      ],
       "span": [
-        78.2,
-        80.84
+        74.93,
+        78.12
       ]
     },
     {
@@ -594,11 +596,11 @@
       "key": "nan.salt.story.carry",
       "part": "nan › salt › story",
       "when": "",
-      "ms": 2402,
+      "ms": 2220,
       "flags": [],
       "span": [
-        81.19,
-        83.59
+        78.47,
+        80.69
       ]
     },
     {
@@ -613,11 +615,11 @@
       "key": "nan.salt.story.ask",
       "part": "nan › salt › story",
       "when": "",
-      "ms": 2240,
+      "ms": 1910,
       "flags": [],
       "span": [
-        83.94,
-        86.18
+        81.04,
+        82.95
       ]
     },
     {
@@ -635,8 +637,8 @@
       "ms": 1392,
       "flags": [],
       "span": [
-        86.53,
-        87.85
+        83.3,
+        84.63
       ]
     },
     {
@@ -651,11 +653,11 @@
       "key": "nan.salt.story.notYet",
       "part": "nan › salt › story",
       "when": "",
-      "ms": 2156,
+      "ms": 2000,
       "flags": [],
       "span": [
-        88.2,
-        90.36
+        84.98,
+        86.98
       ]
     },
     {
@@ -673,8 +675,8 @@
       "ms": 360,
       "flags": [],
       "span": [
-        90.71,
-        91
+        87.33,
+        87.62
       ]
     },
     {
@@ -689,13 +691,11 @@
       "key": "nan.salt.story.dusk",
       "part": "nan › salt › story",
       "when": "",
-      "ms": 3006,
-      "flags": [
-        "long"
-      ],
+      "ms": 2882,
+      "flags": [],
       "span": [
-        91.35,
-        94.37
+        87.97,
+        90.85
       ]
     },
     {
@@ -713,8 +713,8 @@
       "ms": 2654,
       "flags": [],
       "span": [
-        94.72,
-        97.37
+        91.2,
+        93.86
       ]
     },
     {
@@ -733,8 +733,8 @@
       "ms": 2424,
       "flags": [],
       "span": [
-        98.99,
-        101.35
+        95.48,
+        97.84
       ]
     },
     {
@@ -753,8 +753,8 @@
       "ms": 2088,
       "flags": [],
       "span": [
-        101.7,
-        103.73
+        98.19,
+        100.21
       ]
     },
     {
@@ -773,8 +773,8 @@
       "ms": 2088,
       "flags": [],
       "span": [
-        104.08,
-        106.11
+        100.56,
+        102.59
       ]
     },
     {
@@ -793,8 +793,8 @@
       "ms": 2832,
       "flags": [],
       "span": [
-        107.73,
-        110.51
+        104.21,
+        106.99
       ]
     },
     {
@@ -813,8 +813,8 @@
       "ms": 2088,
       "flags": [],
       "span": [
-        110.86,
-        112.88
+        107.34,
+        109.37
       ]
     },
     {
@@ -833,8 +833,8 @@
       "ms": 2184,
       "flags": [],
       "span": [
-        113.23,
-        115.36
+        109.73,
+        111.86
       ]
     },
     {
@@ -853,8 +853,8 @@
       "ms": 1200,
       "flags": [],
       "span": [
-        116.98,
-        118.13
+        113.48,
+        114.63
       ]
     },
     {
@@ -873,8 +873,8 @@
       "ms": 1872,
       "flags": [],
       "span": [
-        118.48,
-        120.29
+        114.98,
+        116.79
       ]
     },
     {
@@ -893,8 +893,8 @@
       "ms": 1728,
       "flags": [],
       "span": [
-        120.64,
-        122.31
+        117.14,
+        118.8
       ]
     },
     {
@@ -913,8 +913,8 @@
       "ms": 1944,
       "flags": [],
       "span": [
-        123.93,
-        125.82
+        120.42,
+        122.32
       ]
     },
     {
@@ -933,8 +933,8 @@
       "ms": 936,
       "flags": [],
       "span": [
-        126.17,
-        127.04
+        122.67,
+        123.54
       ]
     },
     {
@@ -953,8 +953,8 @@
       "ms": 1680,
       "flags": [],
       "span": [
-        127.39,
-        129.03
+        123.89,
+        125.51
       ]
     },
     {
@@ -969,13 +969,13 @@
       "key": "nan.salt.story.thanks",
       "part": "nan › salt › story",
       "when": "",
-      "ms": 3332,
+      "ms": 3338,
       "flags": [
         "long"
       ],
       "span": [
-        130.65,
-        133.98
+        127.13,
+        130.47
       ]
     },
     {
@@ -993,8 +993,8 @@
       "ms": 2324,
       "flags": [],
       "span": [
-        134.33,
-        136.65
+        130.82,
+        133.14
       ]
     },
     {
@@ -1013,8 +1013,8 @@
       "ms": 2864,
       "flags": [],
       "span": [
-        138.27,
-        141.14
+        134.76,
+        137.63
       ]
     },
     {
@@ -1033,8 +1033,8 @@
       "ms": 2236,
       "flags": [],
       "span": [
-        141.49,
-        143.72
+        137.98,
+        140.21
       ]
     },
     {
@@ -1054,8 +1054,8 @@
         "long"
       ],
       "span": [
-        145.34,
-        148.9
+        141.83,
+        145.39
       ]
     }
   ]
