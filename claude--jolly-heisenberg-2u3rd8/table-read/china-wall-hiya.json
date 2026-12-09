@@ -1,0 +1,98 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "wall.hiya",
+  "title": "China › Wall › Hiya",
+  "intro": "",
+  "page": "china-wall-hiya.html",
+  "audio": "china-wall-hiya.mp3",
+  "lines": 3,
+  "seconds": 4,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "wall.hiya.0",
+      "text": "Hi-yah!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "wall.hiya.1",
+      "text": "Chop chop! Hi-yah!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "wall.hiya.2",
+      "text": "Kung fu monkey!",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "wall",
+        "hiya",
+        "0"
+      ],
+      "text": "Hi-yah!",
+      "voice": "houhou",
+      "key": "wall.hiya.0",
+      "part": "wall › hiya",
+      "when": "🧱 The Great Wall: Light the Towers (activities/wall, 3D). Moon Festival night on the wall; Feng Feng the wind blows every tower's lantern out; Ye Ye the old wall-keeper tells why the wall was built and gives Hou Hou his last flame; she swipes Hou Hou along the wall to light all nine towers. Numbers are said the way they sound.",
+      "ms": 816,
+      "flags": [
+        "new"
+      ],
+      "span": [
+        0,
+        0.78
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "hiya",
+        "1"
+      ],
+      "text": "Chop chop! Hi-yah!",
+      "voice": "houhou",
+      "key": "wall.hiya.1",
+      "part": "wall › hiya",
+      "when": "",
+      "ms": 1968,
+      "flags": [
+        "new"
+      ],
+      "span": [
+        1.16,
+        3.03
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "hiya",
+        "2"
+      ],
+      "text": "Kung fu monkey!",
+      "voice": "houhou",
+      "key": "wall.hiya.2",
+      "part": "wall › hiya",
+      "when": "",
+      "ms": 1512,
+      "flags": [
+        "new"
+      ],
+      "span": [
+        3.41,
+        4.85
+      ]
+    }
+  ]
+}

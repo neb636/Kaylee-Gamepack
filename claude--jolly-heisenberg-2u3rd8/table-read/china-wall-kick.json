@@ -1,0 +1,71 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "wall.kick",
+  "title": "China › Wall › Kick",
+  "intro": "",
+  "page": "china-wall-kick.html",
+  "audio": "china-wall-kick.mp3",
+  "lines": 2,
+  "seconds": 4,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "wall.kick.0",
+      "text": "Kung fu kick!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "wall.kick.1",
+      "text": "Off the wall! Hee hee!",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "wall",
+        "kick",
+        "0"
+      ],
+      "text": "Kung fu kick!",
+      "voice": "houhou",
+      "key": "wall.kick.0",
+      "part": "wall › kick",
+      "when": "🧱 The Great Wall: Light the Towers (activities/wall, 3D). Moon Festival night on the wall; Feng Feng the wind blows every tower's lantern out; Ye Ye the old wall-keeper tells why the wall was built and gives Hou Hou his last flame; she swipes Hou Hou along the wall to light all nine towers. Numbers are said the way they sound.",
+      "ms": 1296,
+      "flags": [
+        "new"
+      ],
+      "span": [
+        0,
+        1.27
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "kick",
+        "1"
+      ],
+      "text": "Off the wall! Hee hee!",
+      "voice": "houhou",
+      "key": "wall.kick.1",
+      "part": "wall › kick",
+      "when": "",
+      "ms": 2784,
+      "flags": [
+        "new"
+      ],
+      "span": [
+        1.65,
+        4.37
+      ]
+    }
+  ]
+}

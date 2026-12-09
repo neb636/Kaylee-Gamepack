@@ -1,0 +1,71 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "wall.chop",
+  "title": "China › Wall › Chop",
+  "intro": "",
+  "page": "china-wall-chop.html",
+  "audio": "china-wall-chop.mp3",
+  "lines": 2,
+  "seconds": 4,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "wall.chop.touch",
+      "text": "Tap to chop the boards.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "wall.chop.mouse",
+      "text": "Click to chop the boards.",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "wall",
+        "chop",
+        "touch"
+      ],
+      "text": "Tap to chop the boards.",
+      "voice": "sparkle",
+      "key": "wall.chop.touch",
+      "part": "wall › chop",
+      "when": "🧱 The Great Wall: Light the Towers (activities/wall, 3D). Moon Festival night on the wall; Feng Feng the wind blows every tower's lantern out; Ye Ye the old wall-keeper tells why the wall was built and gives Hou Hou his last flame; she swipes Hou Hou along the wall to light all nine towers. Numbers are said the way they sound.",
+      "ms": 1776,
+      "flags": [
+        "new"
+      ],
+      "span": [
+        0,
+        1.73
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "chop",
+        "mouse"
+      ],
+      "text": "Click to chop the boards.",
+      "voice": "sparkle",
+      "key": "wall.chop.mouse",
+      "part": "wall › chop",
+      "when": "",
+      "ms": 2352,
+      "flags": [
+        "new"
+      ],
+      "span": [
+        2.12,
+        4.42
+      ]
+    }
+  ]
+}

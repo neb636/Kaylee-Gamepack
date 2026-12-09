@@ -1,0 +1,65 @@
+{
+  "title": "The Great Wall: a kung fu run",
+  "checkIn": "Play it",
+  "kaylee": "Hou Hou does kung fu on the wall: she kicks off the side wall, bounces drum to drum, taps to chop boards in two and double-hops the chests.",
+  "questions": [
+    "Tap to chop: keep it a tap, or should it be its own swipe?",
+    "Hou Hou shouts \"Hi-yah!\" and \"Kung fu kick!\": fun, or too much?",
+    "Chop from the first leg (as built) or save it for the last?"
+  ],
+  "tableReads": [],
+  "reels": [],
+  "links": [
+    {
+      "label": "Play the whole run",
+      "hash": "#/world/china/wall/leg1"
+    },
+    {
+      "label": "Bouncy drums (tower 2)",
+      "hash": "#/world/china/wall/leg1?tower=1"
+    },
+    {
+      "label": "Chop the boards (tower 3)",
+      "hash": "#/world/china/wall/leg1?tower=2"
+    },
+    {
+      "label": "Double-hop the chests (tower 6)",
+      "hash": "#/world/china/wall/leg2?tower=5&lanterns=70"
+    },
+    {
+      "label": "Every move, up to the summit",
+      "hash": "#/world/china/wall/leg3?tower=8&lanterns=130"
+    },
+    {
+      "label": "Feel lab (kick height, bounce height, chop timing)",
+      "hash": "#/world/china/wall/leg1?feel=1"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "Bouncy drums",
+      "after": "pics/drums-row.jpg",
+      "caption": "The second stretch opens with drums right across, so the first one always throws him. No swipe needed."
+    },
+    {
+      "title": "Drum to drum",
+      "after": "pics/drum-bounce.jpg",
+      "caption": "A drum throws him high with a twirl. With another drum ahead, the throw is aimed at it: she swipes across in the air and bounces again."
+    },
+    {
+      "title": "Wall kick",
+      "after": "pics/wall-kick.jpg",
+      "caption": "Swipe at the side wall from an outer lane: a foot off the parapet and a cartwheel back. It used to do nothing."
+    },
+    {
+      "title": "Chop",
+      "after": "pics/chop.jpg",
+      "caption": "A tap close to the boards and his hand comes down through them. The first time is in slow motion."
+    },
+    {
+      "title": "The chests",
+      "after": "pics/chests.jpg",
+      "caption": "Too tall for one jump: tap, then tap again in the air. A drum's bounce clears them too."
+    }
+  ]
+}
