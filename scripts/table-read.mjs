@@ -218,7 +218,8 @@ function stitch(lines, file) {
     if (!list.length) return spans
     const listFile = path.join(tmp, 'list.txt')
     writeFileSync(listFile, list.join('\n'))
-    const r = ffmpeg(['-f', 'concat', '-safe', '0', '-i', listFile, ...fmt, file])
+    // Fixed-size frames: some clip mixes make libmp3lame fail with "inadequate AVFrame plane padding".
+    const r = ffmpeg(['-f', 'concat', '-safe', '0', '-i', listFile, '-af', 'asetnsamples=n=1152:p=1', ...fmt, file])
     if (r.status !== 0) throw new Error(`ffmpeg: ${r.stderr}`)
     // The encoder pads each file a little; scale the spans to the real length so tapping a line lands on it.
     const k = seconds(file) / t
