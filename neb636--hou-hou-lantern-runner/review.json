@@ -1,0 +1,7 @@
+{
+  "title": "Hou Hou carries the last flame",
+  "checkIn": "fix",
+  "kaylee": "A golden monkey with a windswept crest and a red neckerchief races along the Great Wall carrying Ye Ye’s glowing lantern.",
+  "pictures": [{"title":"Meet the lantern runner","before":"pics/before.jpg","after":"pics/after.jpg","caption":"I used the swept crown and warm peach face from your references. The red neckerchief marks him from behind as he runs."}],
+  "links": [{"label":"Turn Hou Hou around","hash":"#/world/characters/houhou"},{"label":"Run the Great Wall","hash":"#/world/china/wall/leg1?seed=7"}]
+}
