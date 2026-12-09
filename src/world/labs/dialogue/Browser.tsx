@@ -1,13 +1,15 @@
-// The dialogue lab's left column: browse by Scenes (each country, its mini-games) or by Characters (everyone with a
-// cast.json voice, grouped by country, Sparkle first), with a search over both. On a narrow screen it slides over.
+// The dialogue lab's left column: browse by Scenes (each country, its mini-games), by Characters (everyone with a
+// cast.json voice, grouped by country, Sparkle first) or by Voices (the catalog: every voice there is to pick from),
+// with a search over all three. On a narrow screen it slides over.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DEVICE } from '../../../sdk/device'
 import { providerOf } from '../../../sdk/voice-request'
 import { Icon, Segmented } from '../ui'
 import { EVERYWHERE, type Character, type Script } from './script'
 import { Avatar, ProviderBadge, voiceLabel } from './parts'
+import { VOICES, voiceKey } from './VoiceCatalog'
 
-export type Mode = 'scenes' | 'characters'
+export type Mode = 'scenes' | 'characters' | 'voices'
 
 export function Browser({
   mode,
@@ -20,6 +22,8 @@ export function Browser({
   character,
   onScene,
   onCharacter,
+  onVoice,
+  voice,
   onDevice,
 }: {
   mode: Mode
@@ -33,6 +37,9 @@ export function Browser({
   character?: string
   onScene: (place: string, group: string) => void
   onCharacter: (c: Character) => void
+  /** The catalog's open voice (`openai:coral`) and how to open one. */
+  voice?: string
+  onVoice: (key: string) => void
   onDevice: (d: string) => void
 }) {
   const [query, setQuery] = useState('')
@@ -53,10 +60,10 @@ export function Browser({
 
   // Keep what's open in view (Nan › Salt sits far down Thailand's list).
   const tree = useRef<HTMLElement>(null)
-  const ready = mode === 'scenes' ? scripts.has(place) : !!characters
+  const ready = mode === 'scenes' ? scripts.has(place) : mode === 'voices' || !!characters
   useEffect(() => {
     tree.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' })
-  }, [mode, place, group, character, ready])
+  }, [mode, place, group, character, voice, ready])
 
   const homes = [{ id: EVERYWHERE, name: '✨ Everywhere' }, ...places]
   return (
@@ -67,12 +74,13 @@ export function Browser({
           options={[
             { id: 'scenes', label: 'Scenes' },
             { id: 'characters', label: 'Characters' },
+            { id: 'voices', label: 'Voices' },
           ]}
           onChange={setMode}
         />
         <label className="dl-search">
           <Icon name="search" size={14} />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={mode === 'scenes' ? 'Find a game' : 'Find a character or voice'} />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={mode === 'scenes' ? 'Find a game' : mode === 'voices' ? 'Find a voice (Thai, child…)' : 'Find a character or voice'} />
           {query && (
             <button onClick={() => setQuery('')} aria-label="Clear">
               <Icon name="x" size={12} />
@@ -138,6 +146,30 @@ export function Browser({
               )
             })
           ))}
+        {mode === 'voices' &&
+          (['openai', 'elevenlabs'] as const).map((p) => {
+            const list = VOICES.filter((v) => v.provider === p && (!q || [v.name, v.voice, v.description ?? '', ...Object.values(v.labels ?? {})].some((t) => t.toLowerCase().includes(q))))
+            if (!list.length) return null
+            const users = (k: string) => (characters ?? []).filter((c) => voiceKey(c.speaker.config) === k).length
+            return (
+              <div key={p} className="dl-branch">
+                <span className="dl-place">
+                  <span>{p === 'openai' ? 'OpenAI' : 'ElevenLabs'}</span>
+                  <span className="cl-sub">{list.length}</span>
+                </span>
+                {list.map((v) => {
+                  const k = voiceKey(v)
+                  const n = users(k)
+                  return (
+                    <button key={k} className="dl-leaf" aria-current={voice === k} onClick={() => onVoice(k)} title={v.description}>
+                      <span className="cm-ellipsis">{v.name}</span>
+                      <span className="cl-sub">{n ? `${n} cast` : ''}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            )
+          })}
       </nav>
 
       <div className="dl-browser-foot">

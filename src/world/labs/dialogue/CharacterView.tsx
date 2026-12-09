@@ -20,6 +20,7 @@ export function CharacterView({
   placeName,
   player,
   onScene,
+  onVoice,
   onCopy,
   browse,
 }: {
@@ -28,6 +29,8 @@ export function CharacterView({
   placeName: (place: string) => string
   player: Player
   onScene: (place: string, group: string) => void
+  /** Open their voice in the catalog (`openai:coral`). */
+  onVoice: (key: string) => void
   onCopy: (text: string, label: string) => void
   browse: React.ReactNode
 }) {
@@ -111,6 +114,10 @@ export function CharacterView({
           <dd>
             <code>{s.voice}</code>
             {eleven && <IconButton icon="copy" label="Copy the voice id" tip="Copy the voice id" small onClick={() => onCopy(s.voice, 'Voice id')} />}
+            <button className="dl-copy small" onClick={() => onVoice(`${provider}:${s.voice}`)} title="Hear the voice plain, next to every other voice">
+              <Icon name="volume" size={13} />
+              In the catalog
+            </button>
           </dd>
           <dt>Model</dt>
           <dd>

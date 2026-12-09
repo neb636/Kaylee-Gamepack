@@ -2,6 +2,7 @@
 //
 //   #/world/dialogue/<place>/<group>        a scene: one mini-game's script in play order, with its cast (SceneView)
 //   #/world/dialogue/<place>/@<speaker>     a character: how their voice is made and every line they say (CharacterView)
+//   #/world/dialogue/voices/<provider:voice> the voice catalog: every voice to pick from, saying one sentence (VoiceCatalog)
 //
 // The left column browses both ways, Scenes or Characters (Browser); on a narrow screen it slides over the page.
 import { useEffect, useMemo, useState } from 'react'
@@ -12,6 +13,7 @@ import { shareLab } from '../share'
 import { Browser, type Mode } from './Browser'
 import { CharacterView } from './CharacterView'
 import { SceneView } from './SceneView'
+import { VoiceCatalog } from './VoiceCatalog'
 import { usePlayer } from './parts'
 import { charactersOf, EVERYWHERE, humanize, loadAllScripts, loadScript, scriptPlaces, type Character, type Script } from './script'
 import '../lab.css'
@@ -26,19 +28,25 @@ export default function DialogueLab({ place = 'thailand', group: section }: { pl
   const timers = useTimers()
   const player = usePlayer()
 
-  const who = section?.startsWith('@') ? section.slice(1) : undefined
-  const group = who ? undefined : section
-  const [mode, setMode] = useState<Mode>(who ? 'characters' : 'scenes')
-  useEffect(() => setMode(who ? 'characters' : 'scenes'), [who])
+  const catalog = place === 'voices'
+  const who = !catalog && section?.startsWith('@') ? section.slice(1) : undefined
+  const group = who || catalog ? undefined : section
+  const kind: Mode = catalog ? 'voices' : who ? 'characters' : 'scenes'
+  const [mode, setMode] = useState<Mode>(kind)
+  useEffect(() => setMode(kind), [kind])
+  // The country the scenes and characters were last on (the catalog isn't one).
+  const [lastPlace, setLastPlace] = useState(catalog ? 'thailand' : place)
+  useEffect(() => void (!catalog && setLastPlace(place)), [catalog, place])
 
   // This country first (the page shows at once), then every other one (the browser's counts, the characters).
   useEffect(() => {
     let live = true
     const add = (list: Script[]) => live && setScripts((m) => new Map([...m, ...list.map((s) => [s.place, s] as const)]))
-    loadScript(place).then(
-      (s) => add([s]),
-      (e) => live && setError(String(e)),
-    )
+    if (!catalog)
+      loadScript(place).then(
+        (s) => add([s]),
+        (e) => live && setError(String(e)),
+      )
     loadAllScripts().then((all) => {
       add(all)
       if (live) setEveryone(true)
@@ -46,7 +54,7 @@ export default function DialogueLab({ place = 'thailand', group: section }: { pl
     return () => {
       live = false
     }
-  }, [place])
+  }, [place, catalog])
   const characters = useMemo(() => (everyone ? charactersOf(places.map((p) => scripts.get(p.id)!).filter(Boolean)) : null), [everyone, scripts, places])
 
   // Stop talking when the page changes or the lab closes.
@@ -75,7 +83,11 @@ export default function DialogueLab({ place = 'thailand', group: section }: { pl
   // A global character (Sparkle) keeps the country you're in; a country's own opens in that country.
   const openCharacter = (c: Character) => {
     setDrawer(false)
-    go.world('dialogue', c.home === EVERYWHERE ? place : c.home, `@${c.speaker.id}`)
+    go.world('dialogue', c.home === EVERYWHERE ? lastPlace : c.home, `@${c.speaker.id}`)
+  }
+  const openVoice = (key: string) => {
+    setDrawer(false)
+    go.world('dialogue', 'voices', key)
   }
   const setDevice = (d: string) => {
     const [page, query = ''] = location.hash.split('?')
@@ -102,24 +114,27 @@ export default function DialogueLab({ place = 'thailand', group: section }: { pl
         places={places}
         scripts={scripts}
         characters={characters}
-        place={place}
+        place={lastPlace}
         group={current?.id}
         character={who && `${home}/${who}`}
         onScene={openScene}
         onCharacter={openCharacter}
+        voice={catalog ? section : undefined}
+        onVoice={openVoice}
         onDevice={setDevice}
       />
       {drawer && <button className="dl-scrim" aria-label="Close" onClick={() => setDrawer(false)} />}
 
       <main className="dl-page">
         {error && <div className="cl-card dl-note">{error}</div>}
-        {!script && !error && <div className="dl-note cl-sub">Loading the script…</div>}
+        {catalog && <VoiceCatalog selected={section} characters={characters} onCharacter={openCharacter} onCopy={copy} browse={browse} />}
+        {!catalog && !script && !error && <div className="dl-note cl-sub">Loading the script…</div>}
         {script && current && (
           <SceneView script={script} group={current} placeName={placeName(place)} player={player} onCharacter={(id) => go.world('dialogue', place, `@${id}`)} onCopy={copy} browse={browse} />
         )}
         {script && who && !speaker && <div className="cl-card dl-note">No one called “{who}” speaks in {placeName(place)}.</div>}
         {script && speaker && !character && <div className="dl-note cl-sub">Gathering their lines from every country…</div>}
-        {character && <CharacterView character={character} scripts={scripts} placeName={placeName} player={player} onScene={openScene} onCopy={copy} browse={browse} />}
+        {character && <CharacterView character={character} scripts={scripts} placeName={placeName} player={player} onScene={openScene} onVoice={openVoice} onCopy={copy} browse={browse} />}
       </main>
       {toast && <div className="dl-toast cl-card">{toast}</div>}
     </div>

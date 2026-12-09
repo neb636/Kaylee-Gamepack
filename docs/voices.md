@@ -37,5 +37,7 @@ Generation trims silence, matches loudness and transcribes each clip to flag wro
 
 **Hearing it.** The dialogue lab browses by scene (`#/world/dialogue/<place>/<group>`: a game's script in play order)
 or by character (`#/world/dialogue/<place>/@<speaker>`: their provider, voice, model, settings, direction, pitch,
-volume, the exact request, and every line they say in every country), and plays any of it.
+volume, the exact request, and every line they say in every country), and plays any of it. Its Voices tab is the catalog: every OpenAI voice and every voice in your ElevenLabs
+collection saying one sentence with no direction, who uses each, and a cast.json entry to copy
+(`node scripts/voice-catalog.mjs` refreshes it after you add voices to the collection; the clips never go on her iPad).
 The table read (`table-read` skill) stitches a group's lines into one mp3 with a script sheet for the user.
