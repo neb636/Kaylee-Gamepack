@@ -56,6 +56,8 @@ for (const folder of folders) {
     const line = typeof entry === 'string' ? { text: entry, voice: globalCast.default } : entry
     if (!line || typeof line.text !== 'string' || !line.text.trim()) throw new Error(`${rel}/voice-lines.json has an empty line: ${JSON.stringify(entry)}`)
     if (!cast[line.voice]) throw new Error(`${rel}/voice-lines.json: unknown speaker "${line.voice}" (add it to cast.json)`)
+    // Sparkle reads "!" as excitement and comes out too energetic: her lines end in "." or "?" (docs/voices.md).
+    if (line.voice === globalCast.default && line.text.includes('!')) throw new Error(`${rel}: "${line.text}" has a "!", which makes Sparkle sound over-excited. End it with "." or "?" in lines.ts.`)
     return { text: line.text, voice: line.voice, sig: signature(cast[line.voice]) }
   })
   const keys = lines.map((l) => `${l.voice}|${l.text}`)

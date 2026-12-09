@@ -4,7 +4,7 @@
   "speakers": {
     "sparkle": {
       "voice": "coral",
-      "pitch": -1,
+      "pitch": -0.25,
       "instructions": "You are a woman who narrates a kids game. Your voice is balanced and calm, warm and quietly fun. Speak naturally at an easy, unhurried pace. Don't over-emphasize words and don't sound overly excited. American accent."
     }
   }
