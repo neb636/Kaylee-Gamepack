@@ -122,6 +122,7 @@
       "instructions": "You are the mushroom farmer aunty at Baan Huanam in Nan, a round, motherly water buffalo in a sun hat and apron. Warm, proud of her mushrooms, laughs easily, a little slow and cozy. English with a northern Thai accent."
     },
     "saltaunty": {
+      "name": "Pa Kluea",
       "provider": "elevenlabs",
       "voice": "HwyeFNPkIU623ovaNV7T",
       "model": "eleven_v3",

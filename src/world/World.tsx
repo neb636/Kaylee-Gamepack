@@ -23,7 +23,7 @@ const CameraLab = lazy(() => import('./labs/camera/CameraLab'))
 // The feel lab (?feel=1 on any section): sliders over the playing game for every knob it declares (kit/knobs.ts).
 const FeelLab = lazy(() => import('./labs/feel/FeelLab'))
 const FeelStart = lazy(() => import('./labs/feel/FeelStart'))
-// The dialogue lab (#/world/dialogue/<place>/<group>): read a mini-game's script and hear every line in its voice.
+// The dialogue lab (#/world/dialogue/<place>/<group> or /@<speaker>): read a scene's script or a character's lines and voice, and hear them.
 const DialogueLab = lazy(() => import('./labs/dialogue/DialogueLab'))
 // The bar over every lab with a tab for each (labs/LabBar.tsx), and #/world/lab (the lab you used last).
 const LabBar = lazy(() => import('./labs/LabBar').then((m) => ({ default: m.LabBar })))

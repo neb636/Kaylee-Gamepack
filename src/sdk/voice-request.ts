@@ -9,6 +9,8 @@
 export type Provider = 'openai' | 'elevenlabs'
 
 export interface CastSpeaker {
+  /** What people call them in the lab and the table read (not sent; else from "You are X," in the instructions). */
+  name?: string
   provider?: Provider
   /** OpenAI: a voice name (coral, ballad...). ElevenLabs: a voice id. */
   voice: string

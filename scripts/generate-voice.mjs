@@ -47,7 +47,9 @@ const globalCast = await readJson(path.join(root, 'src/sdk/cast.json'))
 const isEleven = (speaker) => providerOf(speaker) === 'elevenlabs'
 // Any change to a speaker's settings re-records only that speaker. (OpenAI's model is part of it; ElevenLabs' is in
 // the speaker's own settings.)
-const signature = (speaker) => createHash('sha1').update(JSON.stringify({ MODEL: isEleven(speaker) ? undefined : MODEL, PIPELINE, ...speaker })).digest('hex').slice(0, 10)
+// A `name` is only for people (the lab, the table read): renaming re-records nothing.
+const signature = ({ name: _name, ...speaker }) =>
+  createHash('sha1').update(JSON.stringify({ MODEL: isEleven(speaker) ? undefined : MODEL, PIPELINE, ...speaker })).digest('hex').slice(0, 10)
 
 const jobs = []
 const renames = []
