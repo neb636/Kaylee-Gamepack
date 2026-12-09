@@ -1,5 +1,5 @@
 {
-  "title": "Dialogue lab: characters, and Pa Kluea's new ElevenLabs voice",
+  "title": "Dialogue lab: characters, a voice catalog, and Pa Kluea's new voice",
   "checkIn": "fix",
   "kaylee": "Pa Kluea, Bo Kluea's salt aunty, now has the 'Thai woman character voice 1' you picked. Its Thai accent is much stronger: the word checker misheard 4 of her 15 lines (\"Strong girl\", \"Salt for everyone\", \"Hot, hot fire\", the Sawasdee hello) even after two retakes. Hear her in the salt hut below.",
   "questions": [
@@ -14,6 +14,11 @@
     ]
   ],
   "pictures": [
+    {
+      "title": "The voice catalog",
+      "after": "pics/voices.png",
+      "caption": "The new Voices tab: all 13 OpenAI voices and the 15 in your ElevenLabs collection say the same sentence with no direction. Under each are the characters who use it, and buttons for ElevenLabs' own sample and a cast.json entry to copy. Mali can't be used through the API (ElevenLabs says it isn't fine-tuned), so it only has its own sample."
+    },
     {
       "title": "A character's page",
       "after": "pics/character.png",
@@ -36,6 +41,10 @@
     }
   ],
   "links": [
+    {
+      "label": "The voice catalog",
+      "hash": "#/world/dialogue/voices"
+    },
     {
       "label": "Pa Kluea's page",
       "hash": "#/world/dialogue/thailand/@saltaunty"

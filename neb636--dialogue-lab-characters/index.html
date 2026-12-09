@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dialogue lab: characters, and Pa Kluea's new ElevenLabs voice</title>
+<title>Dialogue lab: characters, a voice catalog, and Pa Kluea's new voice</title>
 <style>
 :root{--ink:#3b2a4a;--soft:#6f5f7d;--bg:#fff8fc;--card:#fff;--line:#f1e4f2;--pink:#e2468a;--lav:#efe6ff;--warn:#b0124f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;--lav:#33264a;--warn:#ff8fb8;color-scheme:dark}}
@@ -36,11 +36,13 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
-<h1>Dialogue lab: characters, and Pa Kluea's new ElevenLabs voice</h1>
+<h1>Dialogue lab: characters, a voice catalog, and Pa Kluea's new voice</h1>
 <p class="kaylee">Pa Kluea, Bo Kluea's salt aunty, now has the 'Thai woman character voice 1' you picked. Its Thai accent is much stronger: the word checker misheard 4 of her 15 lines (&quot;Strong girl&quot;, &quot;Salt for everyone&quot;, &quot;Hot, hot fire&quot;, the Sawasdee hello) even after two retakes. Hear her in the salt hut below.</p>
 
 
-<h2>Pictures</h2><div class="pics"><figure class="solo"><img src="pics/character.png" alt="A character's page" loading="lazy">
+<h2>Pictures</h2><div class="pics"><figure class="solo"><img src="pics/voices.png" alt="The voice catalog" loading="lazy">
+<figcaption><b>The voice catalog</b>: The new Voices tab: all 13 OpenAI voices and the 15 in your ElevenLabs collection say the same sentence with no direction. Under each are the characters who use it, and buttons for ElevenLabs' own sample and a cast.json entry to copy. Mali can't be used through the API (ElevenLabs says it isn't fine-tuned), so it only has its own sample.</figcaption></figure>
+<figure class="solo"><img src="pics/character.png" alt="A character's page" loading="lazy">
 <figcaption><b>A character's page</b>: Click any name. You get the provider, voice, model, settings, direction (sent or not), pitch, volume and the exact request, then every line she says.</figcaption></figure>
 <figure class="solo"><img src="pics/scene.png" alt="Scenes, as before" loading="lazy">
 <figcaption><b>Scenes, as before</b>: The scene view stays. The cast chips and every speaker's name open that character.</figcaption></figure>
@@ -56,7 +58,7 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <h2>Your call</h2><ol><li><p>Can she still understand Pa Kluea?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
 <li><p>Keep this voice, or go back to the first one (HwyeF…)?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
 <li><p>Which voice moves to ElevenLabs next?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
-<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/dialogue/thailand/@saltaunty">Pa Kluea's page</a> <a class="pill" href="../#/world/dialogue/thailand/nan.salt">The salt hut's script</a></p>
+<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/dialogue/voices">The voice catalog</a> <a class="pill" href="../#/world/dialogue/thailand/@saltaunty">Pa Kluea's page</a> <a class="pill" href="../#/world/dialogue/thailand/nan.salt">The salt hut's script</a></p>
 </main>
 <script>
 const qs=["Can she still understand Pa Kluea?","Keep this voice, or go back to the first one (HwyeF…)?","Which voice moves to ElevenLabs next?"],titles=[]
