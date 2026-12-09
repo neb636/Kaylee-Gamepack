@@ -25,8 +25,9 @@ export function offline(): Plugin {
       const out = resolve(config.root, config.build.outDir)
       const files = walk(out)
         .map((f) => relative(out, f).split('\\').join('/'))
-        .filter((f) => f !== 'sw.js' && !f.endsWith('.map') && !f.startsWith('.') && !f.startsWith('review/') && !f.startsWith('docs/'))
+        .filter((f) => f !== 'sw.js' && !f.endsWith('.map') && !f.startsWith('.') && !f.startsWith('review/') && !f.startsWith('docs/') && !f.startsWith('voice-catalog/'))
         .sort()
+      // voice-catalog/ is the dialogue lab's voice samples (scripts/voice-catalog.mjs): for you, never on her iPad.
       // Each file's size: the worker saves a download only when it is exactly this long (a wifi login page or a
       // download cut short never is). closeBundle runs after every plugin's writeBundle, so these are the final files.
       const sizes = Object.fromEntries(files.map((f) => [f, statSync(join(out, f)).size]))

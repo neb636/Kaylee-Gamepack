@@ -59,6 +59,8 @@ jobs:
         if: steps.need.outputs.missing == 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          # For cast.json speakers on ElevenLabs (docs/voices.md); generate-voice.mjs says so if their lines need it unset.
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           : "${OPENAI_API_KEY:?Add the OPENAI_API_KEY repository secret (Settings > Secrets and variables > Actions)}"
           ffmpeg -version | head -1

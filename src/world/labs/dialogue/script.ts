@@ -1,11 +1,12 @@
 // The dialogue lab's script: every spoken line of a country (its lines.ts), grouped the way lines.ts groups them, with
-// who says it, their OpenAI voice (cast.json) and when it plays (the comment above it in lines.ts, the same notes the
+// who says it, how their voice is made (cast.json: OpenAI or ElevenLabs) and when it plays (the comment above it in lines.ts, the same notes the
 // table read shows: scripts/table-read.mjs). Loaded on demand, one country at a time.
 //
 // lines.ts runs in the browser here, so `onDevice` lines come in this device's words only; the lab's iPad/Mac switch
 // reloads with ?device= to show the other ones (sdk/device.ts).
 import globalCast from '../../../sdk/cast.json'
 import type { Line } from '../../../sdk/speech'
+import type { CastSpeaker } from '../../../sdk/voice-request'
 import { findPlace } from '../../registry'
 
 const modules = {
@@ -20,7 +21,7 @@ const casts = import.meta.glob('../../places/*/cast.json', { import: 'default' }
 
 interface CastFile {
   default?: string
-  speakers: Record<string, { voice: string; pitch?: number; instructions?: string }>
+  speakers: Record<string, CastSpeaker>
 }
 
 /** The world map's own lines (src/world/lines.ts) sit beside the countries as "World map". */
@@ -30,10 +31,14 @@ const fileOf = (place: string) => (place === WORLD ? '../../lines.ts' : `../../p
 export interface Speaker {
   id: string
   name: string
-  /** The OpenAI text-to-speech voice (alloy, coral, onyx...). */
+  /** The OpenAI voice (alloy, coral...) or the ElevenLabs voice id. */
   voice: string
   pitch: number
   about: string
+  /** Their cast.json entry as it is: what the recorder builds the request from (sdk/voice-request.ts). */
+  config: CastSpeaker
+  /** In src/sdk/cast.json (Sparkle): they speak in every country. Else in the country's own cast.json. */
+  global: boolean
 }
 
 export interface ScriptLine {
@@ -78,6 +83,7 @@ export function scriptPlaces(): { id: string; name: string }[] {
 }
 
 const DEFAULT_VOICE = (globalCast as CastFile).default ?? 'sparkle'
+const GLOBAL = (globalCast as unknown as CastFile).speakers
 const isLine = (v: unknown): v is { text: string; voice: string } =>
   !!v && typeof v === 'object' && typeof (v as { text?: unknown }).text === 'string' && typeof (v as { voice?: unknown }).voice === 'string'
 
@@ -96,7 +102,8 @@ export function humanize(key: string): string {
 }
 
 /** "You are Agong, a kind Thai grandfather..." → Agong (the table read's rule). */
-function nameOf(id: string, instructions = '') {
+function nameOf(id: string, instructions = '', name?: string) {
+  if (name) return name
   return instructions.match(/You are ([A-Z][^,.]*?)(?:,|\.| a | an | the )/)?.[1]?.trim() ?? humanize(id)
 }
 
@@ -168,9 +175,12 @@ async function build(place: string): Promise<Script> {
   const L = (mod.L ?? mod.WORLD_LINES) as Record<string, unknown> | undefined
   if (!L) throw new Error(`${place}/lines.ts exports no L`)
 
-  const cast = { ...(globalCast as CastFile).speakers, ...own.speakers }
+  const cast = { ...GLOBAL, ...own.speakers }
   const speakers: Record<string, Speaker> = Object.fromEntries(
-    Object.entries(cast).map(([id, s]) => [id, { id, name: nameOf(id, s.instructions), voice: s.voice, pitch: s.pitch ?? 0, about: s.instructions ?? '' }]),
+    Object.entries(cast).map(([id, s]) => [
+      id,
+      { id, name: nameOf(id, s.instructions, s.name), voice: s.voice, pitch: s.pitch ?? 0, about: s.instructions ?? '', config: s, global: id in GLOBAL && !(id in own.speakers) },
+    ]),
   )
 
   const flat = flatten(L)
@@ -228,4 +238,42 @@ async function build(place: string): Promise<Script> {
 export function linesOf(script: Script, group: string): ScriptLine[] {
   const parts = group.split('.')
   return script.lines.filter((l) => parts.every((p, i) => l.path[i] === p))
+}
+
+/** Every place's script, for the character list (a character's lines can span countries: Sparkle's do). */
+export function loadAllScripts(): Promise<Script[]> {
+  return Promise.all(scriptPlaces().map((p) => loadScript(p.id)))
+}
+
+/** A character: a speaker of one country's cast.json, or a global one (Sparkle) who speaks everywhere. */
+export interface Character {
+  /** Where they live: a place id, or EVERYWHERE for src/sdk/cast.json. */
+  home: string
+  speaker: Speaker
+  /** Their lines in every script they speak in, in the places' order. */
+  lines: { place: string; line: ScriptLine }[]
+}
+export const EVERYWHERE = 'everywhere'
+
+/** Every character with a cast.json entry, global ones first, then each place's in cast.json order. */
+export function charactersOf(scripts: Script[]): Character[] {
+  const out = new Map<string, Character>()
+  for (const s of scripts)
+    for (const sp of Object.values(s.speakers)) {
+      const home = sp.global ? EVERYWHERE : s.place
+      const key = `${home}/${sp.id}`
+      if (!out.has(key)) out.set(key, { home, speaker: sp, lines: [] })
+    }
+  for (const s of scripts)
+    for (const l of s.lines) {
+      const sp = s.speakers[l.speaker]
+      out.get(`${sp?.global ? EVERYWHERE : s.place}/${l.speaker}`)?.lines.push({ place: s.place, line: l })
+    }
+  return [...out.values()].sort((a, b) => Number(b.home === EVERYWHERE) - Number(a.home === EVERYWHERE))
+}
+
+/** The group a line belongs to in its script's list: its sub-game if it has one (`mall.barber`), else its game. */
+export function groupOf(script: Script, l: ScriptLine): Group | undefined {
+  const sub = script.groups.find((g) => g.id === `${l.path[0]}.${l.path[1]}`)
+  return sub ?? script.groups.find((g) => g.id === l.path[0])
 }

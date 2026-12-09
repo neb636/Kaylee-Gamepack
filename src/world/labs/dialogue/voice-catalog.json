@@ -1,0 +1,371 @@
+{
+  "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!",
+  "collection": "9ZVkl3sz8y7nRYkRCm6S",
+  "voices": [
+    {
+      "provider": "openai",
+      "voice": "alloy",
+      "name": "Alloy",
+      "file": "openai-alloy.mp3",
+      "ms": 4500,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "openai",
+      "voice": "ash",
+      "name": "Ash",
+      "file": "openai-ash.mp3",
+      "ms": 5636,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "openai",
+      "voice": "ballad",
+      "name": "Ballad",
+      "file": "openai-ballad.mp3",
+      "ms": 5277,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "openai",
+      "voice": "cedar",
+      "name": "Cedar",
+      "file": "openai-cedar.mp3",
+      "ms": 4087,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "openai",
+      "voice": "coral",
+      "name": "Coral",
+      "file": "openai-coral.mp3",
+      "ms": 4768,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "openai",
+      "voice": "echo",
+      "name": "Echo",
+      "file": "openai-echo.mp3",
+      "ms": 4601,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "openai",
+      "voice": "fable",
+      "name": "Fable",
+      "file": "openai-fable.mp3",
+      "ms": 4874,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "openai",
+      "voice": "marin",
+      "name": "Marin",
+      "file": "openai-marin.mp3",
+      "ms": 4719,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "openai",
+      "voice": "nova",
+      "name": "Nova",
+      "file": "openai-nova.mp3",
+      "ms": 4154,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "openai",
+      "voice": "onyx",
+      "name": "Onyx",
+      "file": "openai-onyx.mp3",
+      "ms": 4790,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "openai",
+      "voice": "sage",
+      "name": "Sage",
+      "file": "openai-sage.mp3",
+      "ms": 6009,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "openai",
+      "voice": "shimmer",
+      "name": "Shimmer",
+      "file": "openai-shimmer.mp3",
+      "ms": 4422,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "openai",
+      "voice": "verse",
+      "name": "Verse",
+      "file": "openai-verse.mp3",
+      "ms": 5577,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "elevenlabs",
+      "voice": "HwyeFNPkIU623ovaNV7T",
+      "name": "Bo Kluea salt aunty",
+      "description": "Animated movie character: Thai woman in her late 50s speaking English with a northern Thai accent. Bright, slightly scratchy voice, loves to tease, big belly laugh. Studio-quality recording.",
+      "kind": "generated",
+      "labels": {
+        "language": "en"
+      },
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/e2b09d812e26472eb156a3ca95615930/voices/HwyeFNPkIU623ovaNV7T/f6140f84-9e3d-4301-a335-393f2d3f2c8f.mp3",
+      "file": "elevenlabs-HwyeFNPkIU623ovaNV7T.mp3",
+      "ms": 6080,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "elevenlabs",
+      "voice": "VsFAQYAElaLFfg17wwYV",
+      "name": "Aunt Ja",
+      "description": "Thai woman in her mid 40s speaking English with a  thick Thai accent. Very hoarse voice, like she's been screaming at the top of her lungs all day. Perfect audio quality.",
+      "kind": "generated",
+      "labels": {
+        "language": "en"
+      },
+      "preview": "https://api.us.elevenlabs.io/v1/voices/VsFAQYAElaLFfg17wwYV/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiJlMmIwOWQ4MTJlMjY0NzJlYjE1NmEzY2E5NTYxNTkzMCIsImZpbGVuYW1lIjoiYzVkNTc3NmQtYjFiOS00OTBmLWE1NmItNzRkZGViYmRjYjMxLm1wMyIsInRpbWVzdGFtcCI6MTc5NjgzMjAwMDAwMDAwMH0%3D",
+      "file": "elevenlabs-VsFAQYAElaLFfg17wwYV.mp3",
+      "ms": 5200,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "elevenlabs",
+      "voice": "IDBwmfobioOL72lpzkHF",
+      "name": "Thai woman charater voice 1",
+      "description": "Thai woman in her mid 40s speaking English with a light Thai accent. Loud, fast energetic talker, natural medium-pitched voice. Not a narrator voice. Perfect audio quality.",
+      "kind": "generated",
+      "labels": {
+        "language": "en"
+      },
+      "preview": "https://api.us.elevenlabs.io/v1/voices/IDBwmfobioOL72lpzkHF/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiJlMmIwOWQ4MTJlMjY0NzJlYjE1NmEzY2E5NTYxNTkzMCIsImZpbGVuYW1lIjoiODRmYzJiNTYtNTNlNi00NmI3LWE1MzYtNTVkMTIzZTQzNmI1Lm1wMyIsInRpbWVzdGFtcCI6MTc5NjgzMjAwMDAwMDAwMH0%3D",
+      "file": "elevenlabs-IDBwmfobioOL72lpzkHF.mp3",
+      "ms": 5091,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "elevenlabs",
+      "voice": "yt2zT51QuUIaS9B2SZQ8",
+      "name": "Uncle Bird",
+      "description": "Thai man in his mid 40s speaking English with a Thai accent. Medium-pitched, not deep or booming but loud and fast speaker. Perfect audio quality.",
+      "kind": "generated",
+      "labels": {
+        "language": "en"
+      },
+      "preview": "https://api.us.elevenlabs.io/v1/voices/yt2zT51QuUIaS9B2SZQ8/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiJlMmIwOWQ4MTJlMjY0NzJlYjE1NmEzY2E5NTYxNTkzMCIsImZpbGVuYW1lIjoiNzYyNWM5NTYtYjc1NS00OGQ4LTg4ZDgtZWQyYWE0OGQyYjY4Lm1wMyIsInRpbWVzdGFtcCI6MTc5NjgzMjAwMDAwMDAwMH0%3D",
+      "file": "elevenlabs-yt2zT51QuUIaS9B2SZQ8.mp3",
+      "ms": 5039,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "elevenlabs",
+      "voice": "fjgAVa6FpNYGo4UpjqML",
+      "name": "Ziggy - Cute little Australian character",
+      "description": "Fun, enthusiastic, and slightly quirky.",
+      "kind": "professional",
+      "labels": {
+        "use_case": "characters_animation",
+        "accent": "australian",
+        "descriptive": "excited",
+        "age": "young",
+        "language": "en",
+        "gender": "male"
+      },
+      "preview": "https://api.us.elevenlabs.io/v1/voices/fjgAVa6FpNYGo4UpjqML/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiI0MmQ5M2UzY2U1N2I0ZGE0YWUyOTg2MWVlYWYwNDZiYiIsImZpbGVuYW1lIjoid2s0WTljQkRzYU5wSHkyb1Vac2kubXAzIiwidGltZXN0YW1wIjoxNzk2ODMyMDAwMDAwMDAwfQ%3D%3D",
+      "file": "elevenlabs-fjgAVa6FpNYGo4UpjqML.mp3",
+      "ms": 5887,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "elevenlabs",
+      "voice": "b8gbDO0ybjX1VA89pBdX",
+      "name": "Ruby Roo",
+      "description": "Sweet, sunny Australian voice delivering cheery character-driven narration perfect for children’s stories, animation, and playful creative productions.",
+      "kind": "professional",
+      "labels": {
+        "use_case": "characters_animation",
+        "descriptive": "upbeat",
+        "accent": "australian",
+        "age": "young",
+        "language": "en",
+        "gender": "female"
+      },
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/9858613edd654f5fb93ca9200b0102af/voices/b8gbDO0ybjX1VA89pBdX/n4TX1Zmn0tvo51y5zJNa.mp3",
+      "file": "elevenlabs-b8gbDO0ybjX1VA89pBdX.mp3",
+      "ms": 4802,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "elevenlabs",
+      "voice": "ejl43bbp2vjkAFGSmAMa",
+      "name": "Veronica - Sassy and Energetic",
+      "description": "A young American voice that is energetic and slightly raspy. Her tone is spunky and full of sass, perfect for animated characters, sidekicks or even villains.",
+      "kind": "professional",
+      "labels": {
+        "use_case": "characters_animation",
+        "descriptive": "sassy",
+        "age": "young",
+        "accent": "american",
+        "language": "en",
+        "gender": "female"
+      },
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/176d259c54f844358217ebeeaaa49374/voices/ejl43bbp2vjkAFGSmAMa/femJsdLGQZNrFtjTT9SK.mp3",
+      "file": "elevenlabs-ejl43bbp2vjkAFGSmAMa.mp3",
+      "ms": 6400,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "elevenlabs",
+      "voice": "IR4Yywb88oVWHqzWLjAs",
+      "name": "Veda Sky - Animated Narrator for Kids",
+      "description": "Whimsical Storyteller & Animated Narrator for Kids. Perfect for children, cartoons, & bedtime. Built for fairy tales, folk tales, fables, nursery rhymes, lullabies, picture books, read-alouds, phonics, alphabet and counting lessons, moral lessons, sing-along intros, toy ads, mascot dialogue and festival tales. Ideal for YouTube channels, learning apps, educational videos, preschools, homeschool, classrooms, audiobooks, ebooks, podcast, parenting apps, smart speakers, game studios and web series.",
+      "kind": "professional",
+      "labels": {
+        "use_case": "characters_animation",
+        "descriptive": "modulated",
+        "age": "young",
+        "accent": "american",
+        "language": "en",
+        "gender": "female"
+      },
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/ed9b05e6324c457685490352e9a1ec90/voices/IR4Yywb88oVWHqzWLjAs/wdCJJ6ejCNbR2wqLQb4M.mp3",
+      "file": "elevenlabs-IR4Yywb88oVWHqzWLjAs.mp3",
+      "ms": 5352,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "elevenlabs",
+      "voice": "iukn3a1vSSNFmdi5NZS4",
+      "name": "Paula Paw - Energetic and Adventurous",
+      "description": "A bright, energetic cartoon animal voice full of excitement and heart. Sounds like a loyal companion and best friend, always ready for adventure. Playful, heroic, and expressive, perfect for a cartoon, comic, or game character. Ideal for gaming, kids’ stories, and animated adventures.",
+      "kind": "professional",
+      "labels": {
+        "age": "young",
+        "accent": "american",
+        "descriptive": "excited",
+        "use_case": "characters_animation",
+        "language": "en",
+        "gender": "female"
+      },
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/4af5070bca234973ba91bbc4cc73bf1e/voices/iukn3a1vSSNFmdi5NZS4/04FdSbSiHb7ph0AHKgYs.mp3",
+      "file": "elevenlabs-iukn3a1vSSNFmdi5NZS4.mp3",
+      "ms": 5704,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "elevenlabs",
+      "voice": "IJJySUEVLg9C7TLap4r6",
+      "name": "Olive - Cartoon & 2D / 3D Animation Pro",
+      "description": "A quirky, high-pitched female character voice with vintage cartoon charm, playful energy, and exaggerated emotional expression. Perfect for 2D and 3D animation, cartoons, video games, comedy, children's stories, and memorable animated characters.",
+      "kind": "professional",
+      "labels": {
+        "age": "middle_aged",
+        "descriptive": "cute",
+        "accent": "american",
+        "use_case": "characters_animation",
+        "language": "en",
+        "gender": "female"
+      },
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/89a6470016384209b5ad8688564675aa/voices/IJJySUEVLg9C7TLap4r6/PV4NdudkM3GPtD6KYkiD.mp3",
+      "file": "elevenlabs-IJJySUEVLg9C7TLap4r6.mp3",
+      "ms": 5731,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "elevenlabs",
+      "voice": "gbZNaSxK771GgOTJIKRB",
+      "name": "Mind - Thai Storyteller & Explainer",
+      "description": "Natural Thai female voice for narration, storytelling, explainers and short videos. Trained on news-style reads, stories, tutorials and casual talk, plus excited, spooky, comedic and intense reads.",
+      "kind": "professional",
+      "labels": {
+        "use_case": "narrative_story",
+        "accent": "standard",
+        "age": "young",
+        "descriptive": "casual",
+        "language": "th",
+        "gender": "female"
+      },
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/04bb8894108246859ed7747a2fdae49e/voices/gbZNaSxK771GgOTJIKRB/47eade1d-1068-4d25-8ee7-63607cc9d004.mp3",
+      "file": "elevenlabs-gbZNaSxK771GgOTJIKRB.mp3",
+      "ms": 5762,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "elevenlabs",
+      "voice": "tGGux8xjvENVgMFDc2sw",
+      "name": "Ning - Calm Friendly & Podcast Host",
+      "description": "Native Thai voice, Warm, dynamic, and articulate. Best for product reviews, advertising, narration, and educational content.",
+      "kind": "professional",
+      "labels": {
+        "age": "middle_aged",
+        "accent": "standard",
+        "use_case": "advertisement",
+        "descriptive": "calm",
+        "language": "th",
+        "gender": "female"
+      },
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/0d95ebf59e014015a817adc13a4ac02d/voices/tGGux8xjvENVgMFDc2sw/9bc56a22-52ba-4ec5-a3b9-c53f30addb1f.mp3",
+      "file": "elevenlabs-tGGux8xjvENVgMFDc2sw.mp3",
+      "ms": 6002,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "elevenlabs",
+      "voice": "MYZYcGOqrkYQcwDunXl7",
+      "name": "HammyTH - Warm& friendly",
+      "description": "Warm, friendly, and conversational Thai female voice. Clear articulation, pleasant tone, and engaging style, perfect for narration, tutorials, and storytelling.",
+      "kind": "professional",
+      "labels": {
+        "age": "middle_aged",
+        "accent": "standard",
+        "use_case": "informative_educational",
+        "descriptive": "calm",
+        "language": "th",
+        "gender": "female"
+      },
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/026359382a2d4bc68441eb9366054e0f/voices/MYZYcGOqrkYQcwDunXl7/efe69058-be5d-4def-b576-9bff107dd8ee.mp3",
+      "file": "elevenlabs-MYZYcGOqrkYQcwDunXl7.mp3",
+      "ms": 5680,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    },
+    {
+      "provider": "elevenlabs",
+      "voice": "7XW5JhaNn90bnFojQ5DA",
+      "name": "Mali - Natural & Clear Thai Voice",
+      "description": "Natural Thai female voice with a clear, warm, and friendly tone. Ideal for Thai vocabulary learning, language education, pronunciation practice, educational videos, Thai language lessons, e-learning, tutorials, storytelling, and Thai text-to-speech. Perfect for language learning apps, teachers, content creators, and educational platforms looking for natural Thai speech.",
+      "kind": "professional",
+      "labels": {
+        "age": "young",
+        "accent": "standard",
+        "use_case": "informative_educational",
+        "descriptive": "calm",
+        "language": "th",
+        "gender": "female"
+      },
+      "preview": "https://api.us.elevenlabs.io/v1/voices/7XW5JhaNn90bnFojQ5DA/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiJlY2E3ZTQxZjY1MGQ0YTAxYWExMzNhYWU3ZmMzNmViOCIsImZpbGVuYW1lIjoiRDZIc21GOXZPVDc0WFo1VnhIczQubXAzIiwidGltZXN0YW1wIjoxNzk2ODMyMDAwMDAwMDAwfQ%3D%3D",
+      "error": "ElevenLabs can't speak with it through the API yet (not fine-tuned)."
+    },
+    {
+      "provider": "elevenlabs",
+      "voice": "FaUQoAqt8WX5mfvrvb3A",
+      "name": "Preecha - Patient, Friendly, Clear",
+      "description": "Clear, even, and endlessly patient, Preecha sounds like the customer support agent you actually want to get on the phone. His steady Thai delivery puts mild stress on action words, making instructions easy to follow without ever feeling rushed. Best for IVR scripts, help-center audio, and conversational support flows.",
+      "kind": "generated",
+      "labels": {
+        "use_case": "conversational",
+        "accent": "standard",
+        "language": "th",
+        "gender": "male"
+      },
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/1da06ea679a54975ad96a2221fe6530d/voices/FaUQoAqt8WX5mfvrvb3A/l5KkMSvlhn3PTqUTUC31.mp3",
+      "file": "elevenlabs-FaUQoAqt8WX5mfvrvb3A.mp3",
+      "ms": 4082,
+      "sample": "Hello there! Do you want to help me carry the salt? Ready... let's go!"
+    }
+  ]
+}

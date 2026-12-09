@@ -71,7 +71,7 @@ function speakers(place) {
   const cast = { ...globalCast.speakers, ...readJson(path.join(placeDir(place), 'cast.json'), { speakers: {} }).speakers }
   return Object.fromEntries(
     Object.entries(cast).map(([id, s]) => {
-      const name = s.instructions?.match(/You are ([A-Z][^,.]*?)(?:,|\.| a | an | the )/)?.[1]?.trim() ?? id[0].toUpperCase() + id.slice(1)
+      const name = s.name ?? s.instructions?.match(/You are ([A-Z][^,.]*?)(?:,|\.| a | an | the )/)?.[1]?.trim() ?? id[0].toUpperCase() + id.slice(1)
       return [id, { id, name, voice: s.voice, about: s.instructions ?? '' }]
     }),
   )

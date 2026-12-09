@@ -1,16 +1,22 @@
 # Voices
 
-Every spoken line is recorded ahead of time with OpenAI text-to-speech and played from a file. **Sparkle gives the
+Every spoken line is recorded ahead of time with text-to-speech (OpenAI, or ElevenLabs for a speaker the user moved
+there) and played from a file. **Sparkle gives the
 instructions** (in Thailand from a corner: `activities/hub/Guide.tsx`, `trip/legs/Guide.tsx`); other characters say
-their own story and reaction lines in their own voices, so a child who can't read knows who's talking. ElevenLabs is
-for sound effects only (`sfx` skill).
+their own story and reaction lines in their own voices, so a child who can't read knows who's talking. ElevenLabs also
+makes the sound effects (`sfx` skill).
 
 - **`lines.ts`** in each country holds every phrase that can be spoken, tagged by speaker, in play order with a comment
   above each line saying when it plays (the table read is only as good as that order and those comments).
   `node scripts/world-voice-lines.mjs` writes `voice-lines.json` from it. Only `src/shell/voice-lines.json` is written
   by hand.
 - **`cast.json`** beside it gives each speaker an OpenAI `voice`, acting `instructions` (age, personality, accent,
-  pace) and `pitch` in semitones (small animals +2..+4). Sparkle's is `src/sdk/cast.json`.
+  pace) and `pitch` in semitones (small animals +2..+4). Sparkle's is `src/sdk/cast.json`. An optional `name` is what
+  the lab and the table read call them (renaming records nothing).
+- **ElevenLabs speakers** (the user picks who; Pa Kluea, Bo Kluea's salt aunty, is the first) say `"provider":
+  "elevenlabs"`, an ElevenLabs voice id as `voice`, `"model": "eleven_v3"` and `settings` (its voice_settings). Their
+  `instructions` are notes for people, not sent: the designed voice carries the acting. `src/sdk/voice-request.ts`
+  builds every request for both providers; the recorder sends it and the dialogue lab shows it.
 - In code: `say({ text: 'Yum!', voice: 'koko' })`. The character's mouth moves with its clip.
 - **Calm Sparkle:** no "!" in her lines ("." or "?"); a "!" makes her sound over-excited, and `verify` fails on one.
   Other characters keep theirs. She also plays at 82% volume (`VOLUME` in `src/sdk/speech.ts`, no re-recording;
@@ -24,9 +30,14 @@ for sound effects only (`sfx` skill).
 
 **Recording.** Push: the PR preview's `voices` job records every line without a clip (the `OPENAI_API_KEY` repository
 secret), commits the clips to your branch and re-runs CI; `git pull` to get them. If that job fails, say so at the top
-of the PR: unrecorded lines play silent on her iPad. Locally (needs the key in `.env` and ffmpeg):
+of the PR: unrecorded lines play silent on her iPad. ElevenLabs speakers need the `ELEVENLABS_API_KEY` secret too
+(until it's added, record their changed lines locally and commit the clips). Locally (needs the key in `.env` and ffmpeg):
 `node scripts/generate-voice.mjs` (`--only=world,china` to try a voice change on a few folders first); `node scripts/voice-audition.mjs <speaker> <voice> <voice>...` compares voices.
 Generation trims silence, matches loudness and transcribes each clip to flag wrong words.
 
-**Hearing it.** The dialogue lab (`#/world/dialogue/<place>/<group>`) shows a script with each voice and plays it.
+**Hearing it.** The dialogue lab browses by scene (`#/world/dialogue/<place>/<group>`: a game's script in play order)
+or by character (`#/world/dialogue/<place>/@<speaker>`: their provider, voice, model, settings, direction, pitch,
+volume, the exact request, and every line they say in every country), and plays any of it. Its Voices tab is the catalog: every OpenAI voice and every voice in your ElevenLabs
+collection saying one sentence with no direction, who uses each, and a cast.json entry to copy
+(`node scripts/voice-catalog.mjs` refreshes it after you add voices to the collection; the clips never go on her iPad).
 The table read (`table-read` skill) stitches a group's lines into one mp3 with a script sheet for the user.
