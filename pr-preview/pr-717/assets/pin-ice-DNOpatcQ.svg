@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>The Ice Castle</title>
+  <defs>
+    <clipPath id="round"><circle cx="60" cy="60" r="60"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a57c7"/><stop offset="1" stop-color="#b9a6f5"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.55" r="0.5"><stop offset="0" stop-color="#ffe1ee" stop-opacity="0.75"/><stop offset="1" stop-color="#ffe1ee" stop-opacity="0"/></radialGradient>
+    <linearGradient id="pink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0f2ff"/><stop offset="1" stop-color="#ff8fc0"/></linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0f2ff"/><stop offset="1" stop-color="#8fe3c8"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0f2ff"/><stop offset="1" stop-color="#ffe189"/></linearGradient>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="120" height="120" fill="url(#bg)"/>
+    <!-- stars and falling snow -->
+    <g fill="#fff">
+      <circle cx="16" cy="38" r="1.600"/><circle cx="30" cy="16" r="1.300"/><circle cx="98" cy="20" r="1.600"/><circle cx="108" cy="46" r="1.300"/><circle cx="84" cy="10" r="1.200"/><circle cx="46" cy="30" r="1.200"/>
+      <circle cx="22" cy="60" r="2.200" opacity="0.9"/><circle cx="102" cy="68" r="2.200" opacity="0.9"/><circle cx="10" cy="80" r="1.800" opacity="0.9"/><circle cx="92" cy="40" r="1.800" opacity="0.9"/><circle cx="36" cy="46" r="1.600" opacity="0.9"/>
+    </g>
+    <g fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round" opacity="0.95">
+      <path d="M18 22v9M14 24.500l8 4M14 28.500l8 -4"/>
+      <path d="M103 28v8M99.500 30l7 4M99.500 34l7 -4"/>
+    </g>
+    <circle cx="60" cy="66" r="52" fill="url(#glow)"/>
+    <!-- the snowy ground -->
+    <path d="M-4 96Q30 86 60 92T124 90V124H-4Z" fill="#fff"/>
+    <path d="M-4 108Q40 100 124 106V124H-4Z" fill="#e4ddf6"/>
+    <!-- the castle of ice: lit from inside in pink, gold and mint; each block has a pale top edge -->
+    <!-- side towers -->
+    <rect x="22" y="56" width="20" height="40" rx="2" fill="url(#mint)"/>
+    <rect x="78" y="56" width="20" height="40" rx="2" fill="url(#gold)"/>
+    <path d="M20 57L32 36L44 57Z" fill="#8fe3c8"/>
+    <path d="M32 36L44 57H36Z" fill="#5cc6a6"/>
+    <path d="M76 57L88 36L100 57Z" fill="#ffe189"/>
+    <path d="M88 36L100 57H92Z" fill="#ffc83d"/>
+    <!-- the wall between them, with its gate -->
+    <rect x="34" y="70" width="52" height="26" fill="#c9e9ff"/>
+    <path d="M34 70V64H40V68H46V64H52V68H68V64H74V68H80V64H86V70Z" fill="#e0f2ff"/>
+    <!-- the tall middle tower -->
+    <rect x="47" y="40" width="26" height="56" rx="2" fill="url(#pink)"/>
+    <path d="M44 42L60 14L76 42Z" fill="#ff8fc0"/>
+    <path d="M60 14L76 42H65Z" fill="#ff4f9a"/>
+    <path d="M60 15V6" stroke="#fff6cc" stroke-width="1.800" stroke-linecap="round"/>
+    <path d="M60.500 6L69 9L60.500 12Z" fill="#ffc83d"/>
+    <!-- the blocks' edges, and light on the left of each tower -->
+    <g fill="none" stroke="#fff" stroke-width="1.400" opacity="0.75">
+      <path d="M22 68H42M22 82H42M32 56V68M28 68V82M36 82V96M78 68H98M78 82H98M88 56V68M84 68V82M92 82V96M47 54H73M47 68H73M60 40V54M54 54V68M66 54V68M34 83H47M73 83H86M40 70V83M80 70V83"/>
+    </g>
+    <rect x="23.500" y="58" width="3" height="36" rx="1.500" fill="#fff" opacity="0.7"/>
+    <rect x="48.500" y="42" width="3" height="52" rx="1.500" fill="#fff" opacity="0.7"/>
+    <rect x="79.500" y="58" width="3" height="36" rx="1.500" fill="#fff" opacity="0.7"/>
+    <!-- windows and the glowing gate -->
+    <path d="M56 52V46Q60 41 64 46V52Z" fill="#fff6cc"/>
+    <path d="M29 68V63Q32 59.500 35 63V68ZM85 68V63Q88 59.500 91 63V68Z" fill="#fff"/>
+    <path d="M51 96V82Q60 71 69 82V96Z" fill="#ffc83d"/>
+    <path d="M55 96V84Q60 77.500 65 84V96Z" fill="#fff6cc"/>
+    <!-- snow on the ground in front, and sparkles -->
+    <ellipse cx="24" cy="98" rx="14" ry="4" fill="#fff"/>
+    <ellipse cx="96" cy="98" rx="14" ry="4" fill="#fff"/>
+    <path d="M104 78L105.500 82.500L110 84L105.500 85.500L104 90L102.500 85.500L98 84L102.500 82.500Z" fill="#fff"/>
+    <path d="M14 66L15.200 69.800L19 71L15.200 72.200L14 76L12.800 72.200L9 71L12.800 69.800Z" fill="#fff"/>
+  </g>
+</svg>
