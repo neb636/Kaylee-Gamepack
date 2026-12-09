@@ -43,7 +43,7 @@ One line each; the header comment at the top of every script says how to run it.
 | `reel.mjs` | Films the game being played (a robot finger, title cards) as mp4 and GIF |
 | `table-read.mjs` | A toy's whole script in play order, in the real voices |
 | `pr-links.mjs` | Drafts the PR's "Test this" links from the files it changes |
-| `watch-codex-review.mjs` | Waits for Codex's review of the latest commit and prints it |
+| `watch-review.mjs` | Waits for the bot review (Codex or Copilot) of the latest commit and prints it |
 
 ## Voices, sounds and art
 
