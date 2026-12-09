@@ -227,9 +227,9 @@ export class HouHou {
     const h = r.head.rotation
     // Running, he keeps his face up and ahead (against the lean); in a roll, chin tucked; a bonk knocks it back.
     h.x += -0.24 * wr - 0.1 * wa + 0.6 * rollW - 0.5 * bonk + 0.2 * wk
-    h.y += p.lookBack * 1.9 * this.wRun
+    h.y += p.lookBack * 1.25 * this.wRun
     h.z += Math.sin(t * 9) * 0.12 * bonk * (1 - hitK)
-    b.spin.rotation.y += p.lookBack * 0.45 * this.wRun
+    b.spin.rotation.y += p.lookBack * 0.35 * this.wRun
     // Sad (the film actor droops him): big wet eyes rather than narrowed ones, and the brows' inner ends up.
     const sad = clamp(r.body.rotation.x / 0.12, 0, 1)
     if (sad > 0.01) r.eyes.scale.y = Math.min(1, r.eyes.scale.y / Math.max(0.5, 1 - 0.5 * sad))

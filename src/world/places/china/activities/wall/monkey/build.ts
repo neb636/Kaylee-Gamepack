@@ -191,9 +191,14 @@ function crestLocks(bag: Bag) {
     out.push(lock(v(0.3 * s, 0.7, 0.66), v(0.42 * s, 0.9, -0.34), 0.3, 0.56, bag, 0.07))
     out.push(lock(v(0.56 * s, 0.62, 0.55), v(0.8 * s, 0.62, -0.3), 0.12, 0.5, bag, 0.02))
   }
-  // The crown's fur lies back down the back of his head in long locks (the run's camera sees these all the way).
-  out.push(lock(v(0, 0.97, 0.05), v(0, 0.2, -0.98), 0.16, 0.6, bag, 0))
-  for (const s of [-1, 1]) out.push(lock(v(0.3 * s, 0.9, 0.0), v(0.5 * s, 0.12, -0.86), 0.13, 0.54, bag, 0))
+  return out
+}
+
+/** The crown's fur lying back down the back of his head: soft lighter streaks with no ink (the run's camera sees the
+ *  back of his head all the way; lines there read as scratches). */
+function backLocks(bag: Bag) {
+  const out: BufferGeometry[] = [lock(v(0, 0.97, 0.05), v(0, 0.2, -0.98), 0.1, 0.6, bag, 0)]
+  for (const s of [-1, 1]) out.push(lock(v(0.3 * s, 0.9, 0.0), v(0.5 * s, 0.12, -0.86), 0.08, 0.54, bag, 0))
   return out
 }
 
@@ -323,6 +328,7 @@ export function buildHead(bag: Bag): Head {
   crest.position.set(0, R * 0.8, 0)
   const locks = merge(crestLocks(bag)).translate(0, -R * 0.8, 0)
   crest.add(solidMix([locks], [], bag, 3))
+  skull.add(solidMix([], backLocks(bag), bag, 0))
   skull.add(crest)
   skull.add(solidMix([ball, ...cheekTufts(bag)], face(), bag, 3))
 
@@ -384,35 +390,9 @@ export function buildTorso(bag: Bag, scarf: boolean) {
   const tummyMid: V2 = [0, -0.16]
   const tummy = furry(oval(0, -0.16, 0.56, 0.66, 120), tummyMid, 26, 0.06, (f) => (f > 0.06 && f < 0.44 ? 1 : 0))
   const belly = decal(onTorso, tummyMid, tummy, 0.002, (k) => mix(COL.cream, COL.tip, k * 0.5), { rings: 8 })
-  const lined: BufferGeometry[] = [ball, ...bodyTufts(bag)]
+  const lined: BufferGeometry[] = [ball]
   if (scarf) lined.push(...scarfParts(bag))
   return solidMix(lined, [belly], bag, 3)
-}
-
-/** A little fur at his hips (over where his legs join) and the backs of his shoulders: his body's outline reads furry
- *  too, from behind most of all (the run's camera). */
-function bodyTufts(bag: Bag) {
-  const out: BufferGeometry[] = []
-  const at = (u: number, vv: number, back: boolean) => {
-    const d = v(u, vv, (back ? -1 : 1) * Math.sqrt(Math.max(0.05, 1 - u * u - vv * vv))).normalize()
-    return d.multiplyScalar(torsoR(d)).add(v(0, TORSO.y, 0))
-  }
-  const tuft = (u: number, vv: number, back: boolean, dx: number, dy: number, w: number) => {
-    const a = at(u, vv, back)
-    const n = a.clone().sub(v(0, TORSO.y, 0)).normalize()
-    const b = a.clone().add(v(dx, dy, 0)).addScaledVector(n, 0.02)
-    const m = a.clone().lerp(b, 0.5).addScaledVector(n, 0.008)
-    out.push(blade([a.addScaledVector(n, -0.006), m, b], w, w * 0.35, COL.gold, COL.goldLight, bag, n, 7, 0.7))
-  }
-  for (const s of [-1, 1]) {
-    // Hips: three, pointing down and out.
-    tuft(0.8 * s, -0.5, false, 0.03 * s, -0.05, 0.045)
-    tuft(0.86 * s, -0.42, true, 0.035 * s, -0.05, 0.045)
-    tuft(0.55 * s, -0.7, true, 0.02 * s, -0.055, 0.04)
-    // The backs of the shoulders.
-    tuft(0.78 * s, 0.45, true, 0.03 * s, -0.035, 0.04)
-  }
-  return out
 }
 
 function scarfParts(bag: Bag) {
@@ -501,6 +481,17 @@ export function buildLantern(bag: Bag): LanternParts {
     const rib = 1 - 0.07 * Math.pow(Math.abs(Math.cos(a * 4)), 6)
     p.set(p.x * LR * rib, p.y * LR * 0.82, p.z * LR * rib)
   })
+  // Lit from inside: golden at its heart, deepening to red toward the caps.
+  {
+    const pos = silk.attributes.position
+    const col = silk.attributes.color
+    const cc = new Color()
+    for (let i = 0; i < pos.count; i++) {
+      const k = Math.min(1, Math.abs(pos.getY(i)) / (LR * 0.82))
+      cc.set(mix('#FFC24A', COL.red, Math.pow(k, 1.3) * 1.1))
+      col.setXYZ(i, cc.r, cc.g, cc.b)
+    }
+  }
   const silkMat = bag.add(new MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient(), emissive: new Color('#FF6A3A'), emissiveIntensity: 0.5 }))
   const silkMesh = new Mesh(bag.add(silk), silkMat)
   const trim = solidMix(
@@ -511,7 +502,9 @@ export function buildLantern(bag: Bag): LanternParts {
         P.sphere(0.012, COL.lanternGold, { at: [0, -LR * 0.82 - 0.022, 0] }, 10),
       ]),
       merge([
-        P.cone(0.022, 0.07, COL.red, { at: [0, -LR * 0.82 - 0.065, 0], rot: [Math.PI, 0, 0] }, 12),
+        // The tassel: a cord from the gold bead, then a skirt of red silk threads.
+        P.cyl(0.004, 0.004, 0.025, COL.red, { at: [0, -LR * 0.82 - 0.042, 0] }, 6),
+        P.cone(0.02, 0.06, COL.red, { at: [0, -LR * 0.82 - 0.082, 0] }, 12),
       ]),
     ],
     [],
@@ -523,8 +516,8 @@ export function buildLantern(bag: Bag): LanternParts {
   silkHull.children[0].visible = false
   flame.add(silkMesh, silkHull, trim)
   // The halo: a soft additive disc that always faces the camera.
-  haloTex ??= softTexture(64, 64, [255, 190, 110], (x, y) => radialAlpha(Math.hypot(x - 32, y - 32), 32, [[0, 0.42], [0.3, 0.16], [1, 0]]))
-  const halo = new Mesh(bag.add(new PlaneGeometry(0.3, 0.3)), bag.add(new MeshBasicMaterial({ map: haloTex, transparent: true, depthWrite: false, blending: AdditiveBlending })))
+  haloTex ??= softTexture(64, 64, [255, 190, 110], (x, y) => radialAlpha(Math.hypot(x - 32, y - 32), 32, [[0, 0.42], [0.25, 0.2], [0.6, 0.06], [1, 0]]))
+  const halo = new Mesh(bag.add(new PlaneGeometry(0.4, 0.4)), bag.add(new MeshBasicMaterial({ map: haloTex, transparent: true, depthWrite: false, blending: AdditiveBlending })))
   halo.renderOrder = 3
   halo.raycast = () => {}
   halo.onBeforeRender = (_r, _s, cam) => halo.quaternion.copy(cam.quaternion).premultiply(halo.parent!.getWorldQuaternion(qTmp).invert())
@@ -535,7 +528,7 @@ export function buildLantern(bag: Bag): LanternParts {
     swing,
     flame,
     glow(k, flicker) {
-      silkMat.emissiveIntensity = 0.12 + 0.62 * k * flicker
+      silkMat.emissiveIntensity = 0.1 + 0.42 * k * flicker
       silkMat.emissive.copy(base)
       ;(halo.material as MeshBasicMaterial).opacity = Math.min(1, 0.15 + 0.85 * k) * (0.85 + 0.15 * flicker)
       halo.scale.setScalar(0.75 + 0.35 * k)
