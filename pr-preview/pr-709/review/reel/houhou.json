@@ -1,0 +1,40 @@
+{
+  "kind": "reel",
+  "name": "houhou",
+  "title": "Houhou",
+  "video": "houhou.mp4",
+  "gif": "houhou.gif",
+  "seconds": 40,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "wall-swipe-leg1",
+      "where": "wall-swipe-leg1",
+      "seconds": 6,
+      "fps": 65.2,
+      "status": "ok"
+    },
+    {
+      "name": "wall-jump-roll",
+      "where": "wall-jump-roll",
+      "seconds": 7,
+      "fps": 62.1,
+      "status": "ok"
+    },
+    {
+      "name": "wall-kite",
+      "where": "wall-kite",
+      "seconds": 12,
+      "fps": 61.5,
+      "status": "ok"
+    },
+    {
+      "name": "wall-bonk",
+      "where": "wall-bonk",
+      "seconds": 9,
+      "fps": 61.4,
+      "status": "ok"
+    }
+  ]
+}

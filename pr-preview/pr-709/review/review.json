@@ -1,0 +1,16 @@
+{
+  "title": "Hou Hou's new look",
+  "checkIn": "fix",
+  "kaylee": "Hou Hou the golden monkey is fluffy now: a big cheek ruff, a swept-up crest, the Monkey King's golden circlet, pink ears, rosy cheeks, a cream tail puff, and a fancier glowing lantern.",
+  "questions": ["The golden Monkey King circlet: keep it or lose it?"],
+  "reels": [{ "name": "houhou", "moments": ["wall-swipe-leg1", "wall-jump-roll", "wall-kite", "wall-bonk"] }],
+  "pictures": [
+    { "title": "Hou Hou", "before": "pics/houhou-old.png", "after": "pics/houhou-new-front.png", "caption": "Flat orange cut-out → fluffy golden Monkey King (his sky-blue snub-nosed mask stays: that's the real monkey)" },
+    { "title": "From the side", "after": "pics/houhou-new-angle.png", "caption": "The ruff, crest and circlet in profile" }
+  ],
+  "links": [
+    { "label": "Hou Hou in the character lab", "hash": "#/world/characters/houhou" },
+    { "label": "Watch him run the wall", "hash": "#/world/china/wall/leg1" },
+    { "label": "His run's feel knobs", "hash": "#/world/china/wall/leg1?feel=1" }
+  ]
+}
