@@ -1945,3 +1945,55 @@
     font-size: 17px;
   }
 }
+
+/* every lever for a voice (levers.ts) */
+.dl-levers {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+}
+.dl-lever {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 4px 14px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.dl-lever.fixed {
+  opacity: 0.72;
+}
+.dl-lever-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+.dl-lever-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dl-lever-body .cl-sub {
+  font-size: 11.5px;
+}
+.dl-lever-value code {
+  font: 600 12px/1.45 ui-monospace, 'SF Mono', Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+.dl-levers-more {
+  padding: 8px 14px 4px;
+  border-top: 1px solid var(--line);
+}
+.dl-levers-more summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .dl-lever {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

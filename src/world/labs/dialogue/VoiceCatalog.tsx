@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ELEVEN_MODEL, PROVIDER_NAME, type Provider } from '../../../sdk/voice-request'
 import { Icon, IconButton } from '../ui'
 import catalog from './voice-catalog.json'
+import { LeverTable } from './LeverTable'
 import type { Character } from './script'
 import { Avatar, seconds } from './parts'
 
@@ -206,6 +207,10 @@ export function VoiceCatalog({
                 </div>
               )
             })}
+            <details className="dl-levers-more">
+              <summary>Every lever for {g.title.split(':')[0]} voices</summary>
+              <LeverTable provider={g.provider} />
+            </details>
           </section>
         )
       })}

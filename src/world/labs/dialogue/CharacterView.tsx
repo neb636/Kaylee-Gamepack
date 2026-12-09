@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import { hasClip, lineMs, volumeOf } from '../../../sdk/speech'
 import { ELEVEN_MODEL, OPENAI_MODEL, postProcess, PROVIDER_NAME, providerOf, voiceRequest } from '../../../sdk/voice-request'
 import { Icon, IconButton } from '../ui'
+import { LeverTable } from './LeverTable'
 import { groupOf, humanize, type Character, type Group, type Script, type ScriptLine } from './script'
 import { Avatar, castFile, keyOf, LineRow, lineNote, linesFile, partOf, PlayAll, ProviderBadge, quote, voiceNote, type Player, type Take } from './parts'
 
@@ -148,6 +149,8 @@ export function CharacterView({
           </dd>
           <dt>Pitch</dt>
           <dd>{s.pitch ? `${s.pitch > 0 ? '+' : ''}${s.pitch} semitones (ffmpeg, after recording)` : <span className="cl-sub">as recorded</span>}</dd>
+          <dt>Speed</dt>
+          <dd>{config.speed !== undefined ? `${config.speed}× (sent to ${PROVIDER_NAME[provider]})` : <span className="cl-sub">normal</span>}</dd>
           <dt>Playback</dt>
           <dd>{volume === 1 ? <span className="cl-sub">full volume</span> : `${Math.round(volume * 100)}% volume (speech.ts)`}</dd>
           <dt>Lives in</dt>
@@ -158,6 +161,12 @@ export function CharacterView({
           </dd>
         </dl>
         <Request request={request} pitch={s.pitch} sample={sample} onCopy={onCopy} provider={PROVIDER_NAME[provider]} />
+      </section>
+
+      <section className="cl-card dl-voicecard">
+        <h3 className="dl-card-title">Every lever · {PROVIDER_NAME[provider]}</h3>
+        <p className="dl-sent">Their value, or the normal one. Changing a cast.json lever re-records only their lines; playback needs no recording; held-still ones are the same for everyone.</p>
+        <LeverTable provider={provider} speaker={config} volume={volume} />
       </section>
 
       <section className="cl-card dl-script">

@@ -3,8 +3,8 @@
 // same request), so what the lab shows is what was sent.
 //
 // A speaker is an OpenAI voice with acting `instructions` (the default), or `"provider": "elevenlabs"` with an
-// ElevenLabs voice id, an optional `model` (eleven_v3) and `settings` (voice_settings). `pitch` (semitones) is applied
-// afterwards by ffmpeg for both. Plain TypeScript the recorder runs with Node's type stripping: no imports, no enums.
+// ElevenLabs voice id, an optional `model` (eleven_v3) and `settings` (voice_settings). `speed` is sent to either
+// provider; `pitch` (semitones) is applied afterwards by ffmpeg for both. Plain TypeScript the recorder runs with Node's type stripping: no imports, no enums.
 
 export type Provider = 'openai' | 'elevenlabs'
 
@@ -16,6 +16,9 @@ export interface CastSpeaker {
   voice: string
   /** Semitones, shifted by ffmpeg after recording (small animals +2..+4). */
   pitch?: number
+  /** How fast they talk, 1 = normal (1.1 is a touch quicker). Sent to the provider, which speeds the speech up without
+   *  raising the voice: OpenAI's `speed` (0.25-4), ElevenLabs' voice_settings.speed (0.7-1.2). */
+  speed?: number
   /** OpenAI: how to act the line (sent). ElevenLabs: who the character is, for people (not sent: the voice carries it). */
   instructions?: string
   /** ElevenLabs model, default eleven_v3. */
@@ -43,10 +46,11 @@ export interface VoiceRequest {
 export function voiceRequest(speaker: CastSpeaker, text: string, { ffmpeg = true }: { ffmpeg?: boolean } = {}): VoiceRequest {
   if (providerOf(speaker) === 'elevenlabs') {
     const format = ffmpeg ? 'pcm_24000' : 'mp3_44100_64'
+    const settings = speaker.speed !== undefined ? { ...speaker.settings, speed: speaker.speed } : speaker.settings
     return {
       provider: 'elevenlabs',
       url: `https://api.elevenlabs.io/v1/text-to-speech/${speaker.voice}?output_format=${format}`,
-      body: { text, model_id: speaker.model ?? ELEVEN_MODEL, ...(speaker.settings ? { voice_settings: speaker.settings } : {}) },
+      body: { text, model_id: speaker.model ?? ELEVEN_MODEL, ...(settings ? { voice_settings: settings } : {}) },
       format,
     }
   }
@@ -54,7 +58,14 @@ export function voiceRequest(speaker: CastSpeaker, text: string, { ffmpeg = true
   return {
     provider: 'openai',
     url: 'https://api.openai.com/v1/audio/speech',
-    body: { model: OPENAI_MODEL, voice: speaker.voice, input: text, instructions: speaker.instructions, response_format: format },
+    body: {
+      model: OPENAI_MODEL,
+      voice: speaker.voice,
+      input: text,
+      instructions: speaker.instructions,
+      ...(speaker.speed !== undefined ? { speed: speaker.speed } : {}),
+      response_format: format,
+    },
     format,
   }
 }
