@@ -13,7 +13,8 @@ for sound effects only (`sfx` skill).
   pace) and `pitch` in semitones (small animals +2..+4). Sparkle's is `src/sdk/cast.json`.
 - In code: `say({ text: 'Yum!', voice: 'koko' })`. The character's mouth moves with its clip.
 - **Calm Sparkle:** no "!" in her lines ("." or "?"); a "!" makes her sound over-excited, and `verify` fails on one.
-  Other characters keep theirs.
+  Other characters keep theirs. She also plays at 82% volume (`VOLUME` in `src/sdk/speech.ts`, no re-recording;
+  try a level with `?sparkleVolume=0.6`).
 - **Short:** under ~3 seconds a line. Her name only where rule 5 allows; gesture words through `onDevice` (rule 2).
   Kaylee speaks Thai: no "in Thai" or "that means" explainers.
 - **Don't nag.** A stuck hint goes through `spendHint(line)` (`src/sdk/hints.ts`): shown first (glow, finger,
