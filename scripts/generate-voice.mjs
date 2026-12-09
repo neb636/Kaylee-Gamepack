@@ -1,6 +1,7 @@
 // Pre-renders every spoken line with OpenAI text-to-speech, one voice per character.
 //
 //   node scripts/generate-voice.mjs              generate missing or stale clips (needs OPENAI_API_KEY; .env is read)
+//   node scripts/generate-voice.mjs --only=world,china   only these folders (shell, world or a place), to try a voice change
 //   node scripts/generate-voice.mjs --check      only verify every line has an up-to-date clip (no key needed)
 //   node scripts/generate-voice.mjs --no-verify  skip the transcription check of new clips
 //   node scripts/generate-voice.mjs --verify-all transcribe every existing clip and list ones that may say the wrong words
@@ -25,7 +26,10 @@ const PIPELINE = 2 // bump to regenerate everything after changing the audio pro
 
 // --- Find every folder with spoken lines ---------------------------------------------------------------------------
 const subfolders = async (dir) => (await readdir(path.join(root, dir), { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => path.join(root, dir, e.name))
-const folders = [path.join(root, 'src/shell'), path.join(root, 'src/world'), ...(await subfolders('src/world/places'))]
+const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',')
+const folders = [path.join(root, 'src/shell'), path.join(root, 'src/world'), ...(await subfolders('src/world/places'))].filter(
+  (f) => !only || only.includes(path.basename(f)),
+)
 
 const readJson = async (file, fallback) => {
   try {
