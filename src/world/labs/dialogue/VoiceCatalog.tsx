@@ -31,22 +31,31 @@ function useClips() {
   const [playing, setPlaying] = useState<string | null>(null)
   const audio = useRef<HTMLAudioElement | null>(null)
   const run = useRef(0)
+  // Finishes the clip playing now: pausing fires no event, so whoever awaits it (Play all) would wait forever.
+  const settle = useRef<(() => void) | null>(null)
+  const halt = () => {
+    audio.current?.pause()
+    settle.current?.()
+    settle.current = null
+  }
   const stop = () => {
     run.current++
-    audio.current?.pause()
+    halt()
     setPlaying(null)
   }
   useEffect(() => stop, [])
   const playUrl = (id: string, url: string, mine = ++run.current) =>
     new Promise<void>((resolve) => {
-      audio.current?.pause()
+      halt()
       const a = new Audio(url)
       audio.current = a
       setPlaying(id)
       const done = () => {
+        if (settle.current === done) settle.current = null
         if (run.current === mine) setPlaying(null)
         resolve()
       }
+      settle.current = done
       a.onended = done
       a.onerror = done
       a.play().catch(done)
