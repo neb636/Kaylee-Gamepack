@@ -38,7 +38,7 @@ artist, voice director, QA and producer. The user's attention is the scarcest th
 - **Don't stop to ask** between check-ins: make the reasonable call and say so on the review page. Stop only for
   family facts, anything sacred (rule 8), a new package, spending money (Tripo, paid APIs), or deleting their things.
 - **Real sounds, always:** every new or changed game gets ElevenLabs sound effects (`sfx` skill), without asking.
-  Character voices stay on OpenAI (`docs/voices.md`).
+  Sparkle speaks with ElevenLabs (no "!" in her lines); other character voices stay on OpenAI (`docs/voices.md`).
 - **No grey boxes** for the user or Kaylee. If playing says it isn't fun, change the toy, not the decoration.
 - **Feel numbers are knobs:** when a verb's feel hangs on numbers, declare them with `knobs()` and link `?feel=1`
   (`docs/3d.md`, the feel lab).

@@ -1,7 +1,7 @@
 [
   "Italy",
-  "You did it! You won the Italy Explorer trophy!",
-  "Italy Explorer! From Italy.",
+  "You did it. You won the Italy Explorer trophy.",
+  "Italy Explorer. From Italy.",
   {
     "text": "Ciao! I'm Lupa!",
     "voice": "lupa"
@@ -11,10 +11,10 @@
     "voice": "lupa"
   },
   "Where should we go next?",
-  "This spot opens soon!",
-  "Italy is shaped like a boot! Kick!",
-  "Lupa's opera night is coming soon!",
-  "Help friends to fill up Lupa's band!",
+  "This spot opens soon.",
+  "Italy is shaped like a boot. Kick.",
+  "Lupa's opera night is coming soon.",
+  "Help friends to fill up Lupa's band.",
   {
     "text": "Awooo!",
     "voice": "lupa"
@@ -140,10 +140,10 @@
     "text": "Hello! I would love a pizza, please.",
     "voice": "queen"
   },
-  "Flick the dough up to spin it!",
-  "Drag the dough up fast to spin it!",
-  "Again! Flick it up!",
-  "Again! Drag it up fast!",
+  "Flick the dough up to spin it.",
+  "Drag the dough up fast to spin it.",
+  "Again. Flick it up.",
+  "Again. Drag it up fast.",
   {
     "text": "Bellissimo! A big round pizza!",
     "voice": "bruno"
@@ -152,7 +152,7 @@
     "text": "Bellissimo! A big round pizza!",
     "voice": "raffaele"
   },
-  "Swirl the ladle to spread the sauce!",
+  "Swirl the ladle to spread the sauce.",
   {
     "text": "Perfetto! Red tomato sauce!",
     "voice": "bruno"
@@ -161,21 +161,21 @@
     "text": "Perfetto! Red tomato sauce!",
     "voice": "raffaele"
   },
-  "Tomatoes love the hot, sunny weather in Italy!",
-  "Put three pieces of white mozzarella on the pizza!",
-  "Now three green basil leaves!",
+  "Tomatoes love the hot, sunny weather in Italy.",
+  "Put three pieces of white mozzarella on the pizza.",
+  "Now three green basil leaves.",
   {
     "text": "Red, white and green, like the flag of Italy!",
     "voice": "raffaele"
   },
-  "Slide the pizza into the oven!",
-  "This oven is super hot! Pizza bakes in ninety seconds!",
-  "Tap the pizza to turn it!",
-  "Click the pizza to turn it!",
-  "Turn it again!",
-  "It is golden! Pull the pizza out!",
-  "Tap the pizza to give it to the Queen!",
-  "Click the pizza to give it to the Queen!",
+  "Slide the pizza into the oven.",
+  "This oven is super hot. Pizza bakes in ninety seconds.",
+  "Tap the pizza to turn it.",
+  "Click the pizza to turn it.",
+  "Turn it again.",
+  "It is golden. Pull the pizza out.",
+  "Tap the pizza to give it to the Queen.",
+  "Click the pizza to give it to the Queen.",
   {
     "text": "Buonissima! Red, white and green!",
     "voice": "queen"
@@ -192,37 +192,37 @@
     "text": "Fresh mozzarella, from my family's milk!",
     "voice": "bufala"
   },
-  "Mozzarella is made from milk. Some comes from buffalo!",
+  "Mozzarella is made from milk. Some comes from buffalo.",
   {
     "text": "Five olives on mine, please!",
     "voice": "bufala"
   },
-  "Tap the order to start!",
-  "Click the order to start!",
+  "Tap the order to start.",
+  "Click the order to start.",
   {
     "text": "Mozzarella!",
     "voice": "bruno"
   },
-  "Put five olives on the pizza!",
-  "One!",
-  "Two!",
-  "Three!",
-  "Four!",
-  "Five!",
-  "Six!",
-  "Seven!",
-  "Eight!",
-  "Oops, too many! Drag one off the pizza.",
-  "That's the order!",
-  "Cut it in half! Drag across the pizza.",
-  "Two halves!",
-  "Drag all the way across the pizza!",
+  "Put five olives on the pizza.",
+  "One.",
+  "Two.",
+  "Three.",
+  "Four.",
+  "Five.",
+  "Six.",
+  "Seven.",
+  "Eight.",
+  "Oops, too many. Drag one off the pizza.",
+  "That's the order.",
+  "Cut it in half. Drag across the pizza.",
+  "Two halves.",
+  "Drag all the way across the pizza.",
   {
     "text": "One half for me, one for my baby!",
     "voice": "bufala"
   },
-  "Tap the pizza to serve it!",
-  "Click the pizza to serve it!",
+  "Tap the pizza to serve it.",
+  "Click the pizza to serve it.",
   {
     "text": "Buonissima! Grazie!",
     "voice": "bufala"
@@ -235,12 +235,12 @@
     "text": "I made this one for you. Watch!",
     "voice": "bruno"
   },
-  "Mushrooms go on this half!",
-  "Olives go on that half!",
-  "Put mushrooms on one half and olives on the other!",
-  "Cut it into four slices! Two cuts!",
-  "Now cut the other way!",
-  "Four slices!",
+  "Mushrooms go on this half.",
+  "Olives go on that half.",
+  "Put mushrooms on one half and olives on the other.",
+  "Cut it into four slices. Two cuts.",
+  "Now cut the other way.",
+  "Four slices.",
   {
     "text": "Four slices, for me and my friends!",
     "voice": "gino"
@@ -249,39 +249,39 @@
     "text": "Delizioso! Grazie mille!",
     "voice": "gino"
   },
-  "When someone says grazie, you say prego!",
+  "When someone says grazie, you say prego.",
   {
     "text": "Now make a pizza just for YOU, Chef!",
     "voice": "bruno"
   },
   "Red sauce or pink sauce?",
-  "Red tomato sauce!",
-  "Pink beet sauce! Yum!",
-  "Put on anything you like!",
+  "Red tomato sauce.",
+  "Pink beet sauce. Yum.",
+  "Put on anything you like.",
   {
     "text": "Mmm... mozzarella...",
     "voice": "cesare"
   },
-  "Uh oh! Tap the sneaky cat!",
-  "Uh oh! Click the sneaky cat!",
+  "Uh oh. Tap the sneaky cat.",
+  "Uh oh. Click the sneaky cat.",
   {
     "text": "Oh. Sorry. Here you go.",
     "voice": "cesare"
   },
-  "Tap the check when you like it!",
-  "Click the check when you like it!",
-  "Cut it any way you like!",
+  "Tap the check when you like it.",
+  "Click the check when you like it.",
+  "Cut it any way you like.",
   {
     "text": "Buonissima!",
     "voice": "lupa"
   },
-  "Mozzarella!",
-  "Basil!",
-  "Olive!",
-  "Mushroom!",
-  "Peperoni! In Italy, that means peppers!",
-  "Tomato!",
-  "Great job, Chef!",
+  "Mozzarella.",
+  "Basil.",
+  "Olive.",
+  "Mushroom.",
+  "Peperoni. In Italy, that means peppers.",
+  "Tomato.",
+  "Great job, Chef.",
   {
     "text": "Everybody loves your pizza!",
     "voice": "bruno"
@@ -310,10 +310,10 @@
     "text": "Help me pick them for olive oil!",
     "voice": "spina"
   },
-  "Drag the rake along the glowing branch!",
-  "Now comb this branch!",
-  "One more branch!",
-  "Slide the rake all the way to the end!",
+  "Drag the rake along the glowing branch.",
+  "Now comb this branch.",
+  "One more branch.",
+  "Slide the rake all the way to the end.",
   {
     "text": "Eek! They stuck on my quills!",
     "voice": "spina"
@@ -322,30 +322,30 @@
     "text": "Oops! Again!",
     "voice": "spina"
   },
-  "Tap Spina to shake them off!",
-  "Click Spina to shake them off!",
+  "Tap Spina to shake them off.",
+  "Click Spina to shake them off.",
   {
     "text": "Hee hee! Into the basket!",
     "voice": "spina"
   },
-  "Olives in the net!",
-  "Great combing!",
-  "The net is full!",
-  "Olive trees love hot, dry summers!",
+  "Olives in the net.",
+  "Great combing.",
+  "The net is full.",
+  "Olive trees love hot, dry summers.",
   {
     "text": "Into the basket! Grazie!",
     "voice": "spina"
   },
-  "This olive is green. Tap the sun!",
-  "This olive is green. Click the sun!",
-  "Purple! Tap the sun again!",
-  "Purple! Click the sun again!",
-  "Black! Now it is ripe!",
-  "Green, then purple, then black!",
-  "Green goes in the one sun bowl!",
-  "Purple goes in the two sun bowl!",
-  "Black goes in the three sun bowl!",
-  "Green, purple, black! Well done!",
+  "This olive is green. Tap the sun.",
+  "This olive is green. Click the sun.",
+  "Purple. Tap the sun again.",
+  "Purple. Click the sun again.",
+  "Black. Now it is ripe.",
+  "Green, then purple, then black.",
+  "Green goes in the one sun bowl.",
+  "Purple goes in the two sun bowl.",
+  "Black goes in the three sun bowl.",
+  "Green, purple, black. Well done.",
   {
     "text": "Mmm! Let me try one!",
     "voice": "spina"
@@ -354,34 +354,34 @@
     "text": "Bleh! Bitter!",
     "voice": "spina"
   },
-  "Fresh olives are too bitter!",
+  "Fresh olives are too bitter.",
   "They have to soak first.",
   {
     "text": "Welcome to the frantoio, the olive mill!",
     "voice": "spina"
   },
-  "Drop ten olives in the big funnel!",
-  "Drop an olive in the funnel!",
-  "Nine!",
-  "Ten!",
-  "It takes lots of olives to make oil!",
-  "Here comes the big stone wheel!",
+  "Drop ten olives in the big funnel.",
+  "Drop an olive in the funnel.",
+  "Nine.",
+  "Ten.",
+  "It takes lots of olives to make oil.",
+  "Here comes the big stone wheel.",
   {
     "text": "Squish, squish, squish!",
     "voice": "spina"
   },
-  "Look! Golden olive oil!",
-  "Hold the jug to pour! Fill it all the way!",
-  "Click and hold the jug to pour! Fill it all the way!",
-  "Full! All the way to the top!",
-  "Now fill it halfway!",
-  "A little more, to the line!",
+  "Look. Golden olive oil.",
+  "Hold the jug to pour. Fill it all the way.",
+  "Click and hold the jug to pour. Fill it all the way.",
+  "Full. All the way to the top.",
+  "Now fill it halfway.",
+  "A little more, to the line.",
   {
     "text": "Hee hee! Just a taste!",
     "voice": "spina"
   },
-  "Halfway full!",
-  "Olive oil goes on almost everything in Italy!",
+  "Halfway full.",
+  "Olive oil goes on almost everything in Italy.",
   {
     "text": "Bruschetta for everyone!",
     "voice": "spina"
@@ -394,8 +394,8 @@
     "text": "And my tambourine, for Lupa's band!",
     "voice": "spina"
   },
-  "Tap the tambourine!",
-  "Click the tambourine!",
+  "Tap the tambourine.",
+  "Click the tambourine.",
   {
     "text": "Let's dance the pizzica!",
     "voice": "spina"
@@ -416,19 +416,19 @@
     "text": "Shh! I hear water!",
     "voice": "lupa"
   },
-  "Tap the rocks!",
-  "Click the rocks!",
+  "Tap the rocks.",
+  "Click the rocks.",
   {
     "text": "Acqua! You found water!",
     "voice": "lupa"
   },
-  "Put your finger on the water drop and pull!",
-  "Click and hold the water drop, then pull!",
-  "Water only flows downhill!",
+  "Put your finger on the water drop and pull.",
+  "Click and hold the water drop, then pull.",
+  "Water only flows downhill.",
   "Long ago, a girl helped the Romans find water.",
-  "Today, that girl is YOU!",
-  "Build a water bridge to Rome!",
-  "Pull the water across to Rome!",
+  "Today, that girl is YOU.",
+  "Build a water bridge to Rome.",
+  "Pull the water across to Rome.",
   {
     "text": "It fits!",
     "voice": "lupa"
@@ -441,7 +441,7 @@
     "text": "Brava!",
     "voice": "lupa"
   },
-  "Let go! Make a waterfall!",
+  "Let go. Make a waterfall.",
   {
     "text": "A waterfall! Wheee!",
     "voice": "lupa"
@@ -450,8 +450,8 @@
     "text": "The water is going to Rome!",
     "voice": "lupa"
   },
-  "The Romans called a water bridge an aqueduct!",
-  "Rome is thirsty! Bring everyone water!",
+  "The Romans called a water bridge an aqueduct.",
+  "Rome is thirsty. Bring everyone water.",
   {
     "text": "Ahh! A bath fit for an emperor!",
     "voice": "cesare"
@@ -464,11 +464,11 @@
     "text": "Bellissima! The fountain is full!",
     "voice": "lupa"
   },
-  "The Romans built this water bridge!",
-  "That was 2,000 years ago!",
-  "And it still fills the fountain today!",
-  "Toss a coin in the fountain!",
-  "Now you will come back to Rome one day!",
+  "The Romans built this water bridge.",
+  "That was 2,000 years ago.",
+  "And it still fills the fountain today.",
+  "Toss a coin in the fountain.",
+  "Now you will come back to Rome one day.",
   {
     "text": "Hee hee! That tickles!",
     "voice": "lupa"
@@ -481,7 +481,7 @@
     "text": "I wish I could sing!",
     "voice": "lupa"
   },
-  "A wishing star!",
+  "A wishing star.",
   "It waits for Lupa's big night.",
   "Coins from the fountain help people who need it.",
   {
@@ -496,11 +496,11 @@
     "text": "But it is so hot!",
     "voice": "cesare"
   },
-  "Rome is hot and sunny in summer!",
-  "Pull the rope down to make shade!",
-  "Pull the next rope!",
-  "One more rope!",
-  "Drag the rope handle all the way down!",
+  "Rome is hot and sunny in summer.",
+  "Pull the rope down to make shade.",
+  "Pull the next rope.",
+  "One more rope.",
+  "Drag the rope handle all the way down.",
   {
     "text": "Ahh, shade!",
     "voice": "cesare"
@@ -513,9 +513,9 @@
     "text": "Ahh! Grazie!",
     "voice": "cesare"
   },
-  "Long ago, sailors pulled the shade ropes!",
-  "Under the floor are secret tunnels and elevators!",
-  "Romans wrote numbers with lines!",
+  "Long ago, sailors pulled the shade ropes.",
+  "Under the floor are secret tunnels and elevators.",
+  "Romans wrote numbers with lines.",
   {
     "text": "Door one!",
     "voice": "cesare"
@@ -536,16 +536,16 @@
     "text": "Door five!",
     "voice": "cesare"
   },
-  "Tap the door with the right number!",
-  "Click the door with the right number!",
-  "One line. One!",
-  "One, two lines. Two!",
-  "One, two, three lines. Three!",
-  "Four is one line, then a V!",
-  "Five looks like a V!",
-  "Pull the lever down!",
-  "Drag the lever all the way down!",
-  "Up goes the elevator!",
+  "Tap the door with the right number.",
+  "Click the door with the right number.",
+  "One line. One.",
+  "One, two lines. Two.",
+  "One, two, three lines. Three.",
+  "Four is one line, then a V.",
+  "Five looks like a V.",
+  "Pull the lever down.",
+  "Drag the lever all the way down.",
+  "Up goes the elevator.",
   {
     "text": "Ta-da! Olive juggling!",
     "voice": "spina"
@@ -566,24 +566,24 @@
     "text": "Ta-da! Awoooo!",
     "voice": "lupa"
   },
-  "A very, very slow bow!",
+  "A very, very slow bow.",
   {
     "text": "Now the big doors: four and five!",
     "voice": "cesare"
   },
-  "V is five! Just like you!",
+  "V is five. Just like you.",
   {
     "text": "Everybody, up!",
     "voice": "cesare"
   },
-  "Swipe across the crowd to make a wave!",
-  "Drag across the crowd to make a wave!",
-  "Again! Make a wave!",
+  "Swipe across the crowd to make a wave.",
+  "Drag across the crowd to make a wave.",
+  "Again. Make a wave.",
   {
     "text": "Bravissimi! What a show!",
     "voice": "cesare"
   },
-  "The Colosseum is almost 2,000 years old!",
+  "The Colosseum is almost 2,000 years old.",
   {
     "text": "Grazie. I bow to you.",
     "voice": "cesare"
@@ -592,8 +592,8 @@
     "text": "My Roman horn, for Lupa's band!",
     "voice": "cesare"
   },
-  "Tap the horn!",
-  "Click the horn!",
+  "Tap the horn.",
+  "Click the horn.",
   {
     "text": "Yay! A horn for the band!",
     "voice": "lupa"
@@ -606,7 +606,7 @@
     "text": "Grab my gondola!",
     "voice": "gino"
   },
-  "Pick a boat!",
+  "Pick a boat.",
   {
     "text": "A real gondola! Bellissima!",
     "voice": "gino"
@@ -623,7 +623,7 @@
     "text": "A pizza boat! Delizioso!",
     "voice": "gino"
   },
-  "Pull the boat!",
+  "Pull the boat.",
   {
     "text": "Wheee!",
     "voice": "gino"
@@ -640,11 +640,11 @@
     "text": "Coo coo! That tickles!",
     "voice": "gino"
   },
-  "Look! A friend is waving!",
-  "Two friends! Who goes first?",
-  "Drive close to the door!",
-  "It's to the LEFT!",
-  "It's to the RIGHT!",
+  "Look. A friend is waving.",
+  "Two friends. Who goes first?",
+  "Drive close to the door.",
+  "It's to the LEFT.",
+  "It's to the RIGHT.",
   {
     "text": "To the pink house, please!",
     "voice": "lupa"
@@ -805,7 +805,7 @@
     "text": "Hoo! A ride?",
     "voice": "civetta"
   },
-  "A lantern for the canal!",
+  "A lantern for the canal.",
   {
     "text": "Now take me to the mask shop!",
     "voice": "gino"
@@ -814,13 +814,13 @@
     "text": "The mask shop! Let's make a mask for Carnevale!",
     "voice": "gino"
   },
-  "Paint one side. Watch the other side!",
-  "Now add sparkly gems!",
-  "What a beautiful mask!",
-  "Ooh! So pretty!",
-  "Tap the check when you love it!",
-  "Click the check when you love it!",
-  "Look! The canal is all lit up!",
+  "Paint one side. Watch the other side.",
+  "Now add sparkly gems.",
+  "What a beautiful mask.",
+  "Ooh. So pretty.",
+  "Tap the check when you love it.",
+  "Click the check when you love it.",
+  "Look. The canal is all lit up.",
   {
     "text": "Fireworks for Carnevale!",
     "voice": "gino"
@@ -829,7 +829,7 @@
     "text": "My accordion, for Lupa's band!",
     "voice": "gino"
   },
-  "Even ambulances are boats in Venice!",
+  "Even ambulances are boats in Venice.",
   {
     "text": "Ciao! It's sooo hot!",
     "voice": "nino"
@@ -838,17 +838,17 @@
     "text": "Let's get snow from Etna!",
     "voice": "nino"
   },
-  "Pull Nino up the mountain to get snow!",
-  "Pull Nino down to the beach!",
+  "Pull Nino up the mountain to get snow.",
+  "Pull Nino down to the beach.",
   {
     "text": "Phew! It's so hot!",
     "voice": "nino"
   },
-  "Tap a lemon to pick it!",
-  "Click a lemon to pick it!",
-  "Lemon!",
-  "Orange!",
-  "Sicily grows lemons and oranges!",
+  "Tap a lemon to pick it.",
+  "Click a lemon to pick it.",
+  "Lemon.",
+  "Orange.",
+  "Sicily grows lemons and oranges.",
   {
     "text": "Ouch! Prickly!",
     "voice": "nino"
@@ -869,23 +869,23 @@
     "text": "Brrr! I'm cold!",
     "voice": "nino"
   },
-  "The higher we go, the colder it gets!",
-  "Tap the scarf for Nino!",
-  "Click the scarf for Nino!",
+  "The higher we go, the colder it gets.",
+  "Tap the scarf for Nino.",
+  "Click the scarf for Nino.",
   {
     "text": "Ahh, cozy! Grazie!",
     "voice": "nino"
   },
-  "Snow! Bump Nino into the snow!",
-  "Bump it again!",
-  "The cart is full of snow!",
-  "Now zoom down to the beach!",
+  "Snow. Bump Nino into the snow.",
+  "Bump it again.",
+  "The cart is full of snow.",
+  "Now zoom down to the beach.",
   {
     "text": "Ah-choo!",
     "voice": "nino"
   },
-  "Etna is a volcano! It puffs smoke!",
-  "Etna is the tallest volcano in Europe!",
+  "Etna is a volcano. It puffs smoke.",
+  "Etna is the tallest volcano in Europe.",
   {
     "text": "Wheeeee!",
     "voice": "nino"
@@ -894,16 +894,16 @@
     "text": "Hot again! Bye bye, scarf!",
     "voice": "nino"
   },
-  "Lower down, it gets warmer!",
+  "Lower down, it gets warmer.",
   {
     "text": "Snow! Yay!",
     "voice": "lupa"
   },
-  "Let's make granita!",
-  "Tap the snow to fill the cup!",
-  "Click the snow to fill the cup!",
-  "Tap a cup!",
-  "Click a cup!",
+  "Let's make granita.",
+  "Tap the snow to fill the cup.",
+  "Click the snow to fill the cup.",
+  "Tap a cup.",
+  "Click a cup.",
   {
     "text": "One scoop, please!",
     "voice": "lupa"
@@ -928,10 +928,10 @@
     "text": "Oink! So much snow!",
     "voice": "pina"
   },
-  "Squeeze a lemon or an orange!",
-  "Click and hold a lemon or an orange!",
-  "Press and hold the fruit!",
-  "Click and hold the fruit!",
+  "Squeeze a lemon or an orange.",
+  "Click and hold a lemon or an orange.",
+  "Press and hold the fruit.",
+  "Click and hold the fruit.",
   {
     "text": "Brrr! Brain freeze! Hee hee!",
     "voice": "lupa"
@@ -956,90 +956,90 @@
     "text": "Oink! I'm so hot!",
     "voice": "pina"
   },
-  "Long ago, donkeys carried snow down to make granita!",
+  "Long ago, donkeys carried snow down to make granita.",
   {
     "text": "And my piano, for Lupa's band!",
     "voice": "nino"
   },
-  "Tap the piano!",
-  "Click the piano!",
-  "The piano was invented in Italy!",
+  "Tap the piano.",
+  "Click the piano.",
+  "The piano was invented in Italy.",
   {
     "text": "Yay! A piano for the band!",
     "voice": "lupa"
   },
-  "Brown bear sticker! Bears live in the mountains of Italy!",
-  "Porcupine sticker! Crested porcupines live in Italy!",
-  "Cat sticker! Lots of cats live in the old ruins of Rome!",
-  "Wolf sticker! The story says a kind mama wolf took care of the twins who built Rome!",
-  "Pigeon sticker! Lots of pigeons live in Venice!",
-  "Donkey sticker! Little donkeys live in Sicily!",
-  "Let's see how olive oil is made!",
-  "Let's toss a coin in the real Trevi Fountain!",
-  "Look! A real Roman water bridge!",
-  "Let's see the real Colosseum in Rome!",
-  "Let's watch a real pizza maker in Naples!",
-  "Let's ride a real gondola in Venice!",
-  "Look! The real Mount Etna is puffing!",
-  "Watch the planes paint the flag in the sky!",
-  "Let's fly all over Italy!",
-  "Venice is a city on the water! It has more than four hundred bridges, and the buses and ambulances are boats!",
-  "In Italy, people say ciao! It means hello and goodbye!",
-  "Grazie means thank you!",
-  "One, two, three in Italian: uno, due, tre!",
-  "Italy is shaped like a boot, kicking a ball!",
-  "Italy has hot, sunny summers, and snowy mountains up north!",
-  "Pizza comes from Naples, in Italy!",
-  "Pizza Margherita is red, white and green, like Italy's flag!",
-  "Long ago, the Romans built roads, arenas and water bridges!",
-  "Italy has volcanoes! Etna is the tallest one in Europe!",
-  "Granita is icy lemon snow from Sicily!",
-  "Italy's flag has three stripes: green, white and red!",
-  "Some olive trees in Italy are more than a thousand years old!",
-  "Romans wrote five like this: V!",
-  "The story says a kind mama wolf took care of the twins who built Rome!",
-  "Buongiorno means good morning!",
-  "The piano and the violin were first made in Italy!",
-  "Gelato is Italian ice cream! Yum!",
-  "The Pantheon in Rome has a big hole in its roof. When it rains, rain falls inside!",
-  "This is Italy! Tap a picture to learn more.",
-  "This is Italy! Click a picture to learn more.",
+  "Brown bear sticker. Bears live in the mountains of Italy.",
+  "Porcupine sticker. Crested porcupines live in Italy.",
+  "Cat sticker. Lots of cats live in the old ruins of Rome.",
+  "Wolf sticker. The story says a kind mama wolf took care of the twins who built Rome.",
+  "Pigeon sticker. Lots of pigeons live in Venice.",
+  "Donkey sticker. Little donkeys live in Sicily.",
+  "Let's see how olive oil is made.",
+  "Let's toss a coin in the real Trevi Fountain.",
+  "Look. A real Roman water bridge.",
+  "Let's see the real Colosseum in Rome.",
+  "Let's watch a real pizza maker in Naples.",
+  "Let's ride a real gondola in Venice.",
+  "Look. The real Mount Etna is puffing.",
+  "Watch the planes paint the flag in the sky.",
+  "Let's fly all over Italy.",
+  "Venice is a city on the water. It has more than four hundred bridges, and the buses and ambulances are boats.",
+  "In Italy, people say ciao. It means hello and goodbye.",
+  "Grazie means thank you.",
+  "One, two, three in Italian: uno, due, tre.",
+  "Italy is shaped like a boot, kicking a ball.",
+  "Italy has hot, sunny summers, and snowy mountains up north.",
+  "Pizza comes from Naples, in Italy.",
+  "Pizza Margherita is red, white and green, like Italy's flag.",
+  "Long ago, the Romans built roads, arenas and water bridges.",
+  "Italy has volcanoes. Etna is the tallest one in Europe.",
+  "Granita is icy lemon snow from Sicily.",
+  "Italy's flag has three stripes: green, white and red.",
+  "Some olive trees in Italy are more than a thousand years old.",
+  "Romans wrote five like this: V.",
+  "The story says a kind mama wolf took care of the twins who built Rome.",
+  "Buongiorno means good morning.",
+  "The piano and the violin were first made in Italy.",
+  "Gelato is Italian ice cream. Yum.",
+  "The Pantheon in Rome has a big hole in its roof. When it rains, rain falls inside.",
+  "This is Italy. Tap a picture to learn more.",
+  "This is Italy. Click a picture to learn more.",
   {
     "text": "So many people... I'm too shy to sing!",
     "voice": "lupa"
   },
-  "Put your finger on the wand and swing it! Lead the band!",
-  "Click and hold, then swing the wand! Lead the band!",
-  "Big swings: forte! Loud!",
-  "Little swings: piano. Soft!",
-  "Shh! The baby owl is sleepy. Little swings: piano, soft.",
-  "Everyone wants to dance! Big swings: forte, loud!",
-  "Hold the wand on a friend for a solo!",
-  "Keep the wand on a friend for a solo!",
-  "The wishing star! Tap it!",
-  "The wishing star! Click it!",
+  "Put your finger on the wand and swing it. Lead the band.",
+  "Click and hold, then swing the wand. Lead the band.",
+  "Big swings: forte. Loud.",
+  "Little swings: piano. Soft.",
+  "Shh. The baby owl is sleepy. Little swings: piano, soft.",
+  "Everyone wants to dance. Big swings: forte, loud.",
+  "Hold the wand on a friend for a solo.",
+  "Keep the wand on a friend for a solo.",
+  "The wishing star. Tap it.",
+  "The wishing star. Click it.",
   {
     "text": "Oh! I feel brave now!",
     "voice": "lupa"
   },
-  "Lupa is singing! Swing bigger and she gets braver!",
-  "Lift the wand up high!",
-  "Brava! Brava, Lupa! Catch the roses!",
-  "Sweep the wand across the sky!",
-  "Picnic time! Tap Lupa for a hug!",
-  "Picnic time! Click Lupa for a hug!",
+  "Lupa is singing. Swing bigger and she gets braver.",
+  "Lift the wand up high.",
+  "Brava. Brava, Lupa. Catch the roses.",
+  "Sweep the wand across the sky.",
+  "Picnic time. Tap Lupa for a hug.",
+  "Picnic time. Click Lupa for a hug.",
   {
     "text": "Grazie! Ciao for now!",
     "voice": "lupa"
   },
-  "Swing the wand!",
+  "Swing the wand.",
   "Little, soft swings.",
-  "Big, big swings!",
-  "Hold the wand still on a friend, or tap one!",
-  "Keep the wand still on a friend, or click one!",
-  "Swing the wand for Lupa!",
-  "Up, up, up!",
-  "Swing the wand across the sky!",
+  "Big, big swings.",
+  "Hold the wand still on a friend, or tap one.",
+  "Keep the wand still on a friend, or click one.",
+  "Swing the wand for Lupa.",
+  "Up, up, up.",
+  "Swing the wand across the sky.",
   {
     "text": "Ho ho! My mandolino!",
     "voice": "bruno"

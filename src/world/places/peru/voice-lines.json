@@ -1,7 +1,7 @@
 [
   "Peru",
-  "You did it! You won the Peru Explorer trophy!",
-  "Peru Explorer! From Peru.",
+  "You did it. You won the Peru Explorer trophy.",
+  "Peru Explorer. From Peru.",
   {
     "text": "Hola! I'm Luna!",
     "voice": "luna"
@@ -10,14 +10,14 @@
     "text": "Let's fill my explorer journal!",
     "voice": "luna"
   },
-  "Tap a picture to explore Peru!",
-  "Click a picture to explore Peru!",
+  "Tap a picture to explore Peru.",
+  "Click a picture to explore Peru.",
   {
     "text": "Another discovery!",
     "voice": "luna"
   },
-  "This place opens soon!",
-  "Our balloon trip comes soon!",
+  "This place opens soon.",
+  "Our balloon trip comes soon.",
   {
     "text": "Hee hee!",
     "voice": "luna"
@@ -42,14 +42,14 @@
     "text": "My rainbow river!",
     "voice": "rosa"
   },
-  "By the sea, Peru has a sandy desert!",
-  "The Andes mountains are tall and cold!",
-  "Half of Peru is rainforest!",
+  "By the sea, Peru has a sandy desert.",
+  "The Andes mountains are tall and cold.",
+  "Half of Peru is rainforest.",
   {
     "text": "My fleece is so long, I can't see!",
     "voice": "luna"
   },
-  "Brush Luna's fleece!",
+  "Brush Luna's fleece.",
   {
     "text": "Ouch! Prickly!",
     "voice": "luna"
@@ -74,10 +74,10 @@
     "text": "I can see you!",
     "voice": "luna"
   },
-  "Alpacas hum when they are happy!",
-  "Now the clippers! Snip snip!",
-  "Done? Tap the pond to show Luna!",
-  "Done? Click the pond to show Luna!",
+  "Alpacas hum when they are happy.",
+  "Now the clippers. Snip snip.",
+  "Done? Tap the pond to show Luna.",
+  "Done? Click the pond to show Luna.",
   {
     "text": "Hee hee! A mustache!",
     "voice": "luna"
@@ -106,7 +106,7 @@
     "text": "My turn, dear.",
     "voice": "abuela"
   },
-  "Paco and Abuela want haircuts too!",
+  "Paco and Abuela want haircuts too.",
   {
     "text": "Hee hee! That tickles!",
     "voice": "paco"
@@ -139,12 +139,12 @@
     "text": "Oh my! Brrr!",
     "voice": "abuela"
   },
-  "The wool is yarn now! Tap the cactus!",
-  "The wool is yarn now! Click the cactus!",
-  "A tiny bug makes pink color!",
-  "Drag the pink drop to the yarn!",
-  "Pink yarn! Pink hats!",
-  "Put a warm hat on each alpaca!",
+  "The wool is yarn now. Tap the cactus.",
+  "The wool is yarn now. Click the cactus.",
+  "A tiny bug makes pink color.",
+  "Drag the pink drop to the yarn.",
+  "Pink yarn. Pink hats.",
+  "Put a warm hat on each alpaca.",
   {
     "text": "Cozy!",
     "voice": "luna"
@@ -161,18 +161,18 @@
     "text": "Click! A picture for my journal!",
     "voice": "luna"
   },
-  "Alpacas come in lots of colors!",
-  "Rub the brush on Luna's fleece!",
-  "Drag the brush on Luna's fleece!",
-  "Snip the fluffy puffs!",
-  "Tap the cactus!",
-  "Click the cactus!",
-  "Drag a hat onto an alpaca!",
+  "Alpacas come in lots of colors.",
+  "Rub the brush on Luna's fleece.",
+  "Drag the brush on Luna's fleece.",
+  "Snip the fluffy puffs.",
+  "Tap the cactus.",
+  "Click the cactus.",
+  "Drag a hat onto an alpaca.",
   {
     "text": "Oh no! Our grass steps fell down!",
     "voice": "tika"
   },
-  "Fit the stones back in!",
+  "Fit the stones back in.",
   {
     "text": "Clonk!",
     "voice": "tika"
@@ -189,7 +189,7 @@
     "text": "Perfect!",
     "voice": "tika"
   },
-  "Look for the glowing spot!",
+  "Look for the glowing spot.",
   {
     "text": "Our terrace is back!",
     "voice": "tika"
@@ -219,20 +219,20 @@
     "text": "Flowers!",
     "voice": "tika"
   },
-  "Build the next step!",
+  "Build the next step.",
   {
     "text": "Come on up, friends!",
     "voice": "tika"
   },
-  "This stone has so many corners!",
+  "This stone has so many corners.",
   {
     "text": "So many clouds! I can't see!",
     "voice": "tika"
   },
-  "The last wall! Up in the clouds!",
-  "Look! Machu Picchu!",
-  "Tap the camera for Luna's journal!",
-  "Click the camera for Luna's journal!",
+  "The last wall. Up in the clouds.",
+  "Look. Machu Picchu.",
+  "Tap the camera for Luna's journal.",
+  "Click the camera for Luna's journal.",
   {
     "text": "Me too!",
     "voice": "tika"
@@ -281,26 +281,26 @@
     "text": "Munch munch.",
     "voice": "tika"
   },
-  "A shy spectacled bear!",
-  "Peru has thousands of kinds of potatoes!",
-  "The stones fit together like a puzzle!",
-  "Llamas can carry things up the mountain!",
-  "Drag a stone into a hole!",
-  "Tap a seed bag to plant it!",
-  "Click a seed bag to plant it!",
-  "Tap the camera!",
-  "Click the camera!",
+  "A shy spectacled bear.",
+  "Peru has thousands of kinds of potatoes.",
+  "The stones fit together like a puzzle.",
+  "Llamas can carry things up the mountain.",
+  "Drag a stone into a hole.",
+  "Tap a seed bag to plant it.",
+  "Click a seed bag to plant it.",
+  "Tap the camera.",
+  "Click the camera.",
   {
     "text": "Me at Machu Picchu!",
     "voice": "tika"
   },
-  "Llama sticker! Llamas can carry things up mountains!",
+  "Llama sticker. Llamas can carry things up mountains.",
   {
     "text": "Hola! My chicks are hungry!",
     "voice": "pepa"
   },
-  "Pull a penguin back, then let go!",
-  "Click a penguin, pull it back, then let go!",
+  "Pull a penguin back, then let go.",
+  "Click a penguin, pull it back, then let go.",
   {
     "text": "Wheee!",
     "voice": "pingo"
@@ -349,8 +349,8 @@
     "text": "Hola!",
     "voice": "lobo"
   },
-  "Catch fish for the chicks!",
-  "Land in the gold circle!",
+  "Catch fish for the chicks.",
+  "Land in the gold circle.",
   {
     "text": "Got one!",
     "voice": "pingo"
@@ -371,9 +371,9 @@
     "text": "Three fish, please!",
     "voice": "pepa"
   },
-  "One!",
-  "Two!",
-  "Three!",
+  "One.",
+  "Two.",
+  "Three.",
   {
     "text": "Feed my chicks!",
     "voice": "pepa"
@@ -390,18 +390,18 @@
     "text": "Gracias!",
     "voice": "pepa"
   },
-  "Look! The egg is wiggling!",
+  "Look. The egg is wiggling.",
   {
     "text": "A new baby!",
     "voice": "pepa"
   },
-  "A pelican wants fish too!",
-  "The chicks are ready to swim! Pull them back!",
+  "A pelican wants fish too.",
+  "The chicks are ready to swim. Pull them back.",
   {
     "text": "Their very first swim!",
     "voice": "pepa"
   },
-  "Click! A picture for Luna's journal!",
+  "Click. A picture for Luna's journal.",
   {
     "text": "Hola!",
     "voice": "pepa"
@@ -410,22 +410,22 @@
     "text": "My babies love fish!",
     "voice": "pepa"
   },
-  "These birds have white mustaches!",
-  "Peru has penguins!",
-  "The ocean here is cold and full of fish!",
-  "Penguins fly underwater with their wings!",
-  "Jump onto the fish to catch one!",
-  "Tap a chick to feed it!",
-  "Click a chick to feed it!",
-  "Pull a chick back, then let go!",
-  "Click a chick, pull it back, then let go!",
-  "Penguin sticker! Penguins live in Peru too!",
+  "These birds have white mustaches.",
+  "Peru has penguins.",
+  "The ocean here is cold and full of fish.",
+  "Penguins fly underwater with their wings.",
+  "Jump onto the fish to catch one.",
+  "Tap a chick to feed it.",
+  "Click a chick to feed it.",
+  "Pull a chick back, then let go.",
+  "Click a chick, pull it back, then let go.",
+  "Penguin sticker. Penguins live in Peru too.",
   {
     "text": "The river is in the treetops!",
     "voice": "rosa"
   },
-  "Hold Rosa and swim!",
-  "Click and hold Rosa to swim!",
+  "Hold Rosa and swim.",
+  "Click and hold Rosa to swim.",
   {
     "text": "Hola, capybaras!",
     "voice": "rosa"
@@ -434,7 +434,7 @@
     "text": "Ahh... a swim!",
     "voice": "capy"
   },
-  "Swim up fast to leap!",
+  "Swim up fast to leap.",
   {
     "text": "Ooh... a shower...",
     "voice": "sloth"
@@ -459,7 +459,7 @@
     "text": "You got it!",
     "voice": "monkey"
   },
-  "Some fish eat fruit!",
+  "Some fish eat fruit.",
   {
     "text": "Here! Lower!",
     "voice": "monkey"
@@ -512,26 +512,26 @@
     "text": "Hiiiiii...",
     "voice": "sloth"
   },
-  "This dolphin lives in a river!",
-  "The river grows into the forest!",
-  "Splash the sleepy sloth!",
-  "Leap up to the fruit!",
-  "Swim to the rainbow!",
-  "Pink dolphin sticker! These dolphins live in rivers!",
-  "Alpaca sticker! Alpacas have soft, warm fleece!",
+  "This dolphin lives in a river.",
+  "The river grows into the forest.",
+  "Splash the sleepy sloth.",
+  "Leap up to the fruit.",
+  "Swim to the rainbow.",
+  "Pink dolphin sticker. These dolphins live in rivers.",
+  "Alpaca sticker. Alpacas have soft, warm fleece.",
   "Want to see Machu Picchu?",
   "Want to see real penguins?",
   "Want to see real alpacas?",
   "Want to see river dolphins?",
-  "Peru is in South America!",
-  "Peru has a coast, mountains, and rainforest!",
-  "Hola means hello in Spanish!",
-  "People in Peru also speak Quechua and Aymara!",
-  "Peru has penguins on its desert coast!",
-  "Alpacas live high in the mountains!",
-  "The Inca built Machu Picchu long ago!",
-  "Peru's flag is red, white, red!",
-  "Peru's bird is bright orange!",
-  "This is Peru! Tap a picture to explore.",
-  "This is Peru! Click a picture to explore."
+  "Peru is in South America.",
+  "Peru has a coast, mountains, and rainforest.",
+  "Hola means hello in Spanish.",
+  "People in Peru also speak Quechua and Aymara.",
+  "Peru has penguins on its desert coast.",
+  "Alpacas live high in the mountains.",
+  "The Inca built Machu Picchu long ago.",
+  "Peru's flag is red, white, red.",
+  "Peru's bird is bright orange.",
+  "This is Peru. Tap a picture to explore.",
+  "This is Peru. Click a picture to explore."
 ]

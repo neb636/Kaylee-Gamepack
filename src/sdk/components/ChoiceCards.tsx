@@ -29,7 +29,7 @@ export interface ChoiceCardsProps {
  * A row of big tappable answer cards (numbers, pictures, words, colors...).
  * Wrong answers wiggle gently and can be tried again; the right one bounces.
  */
-export function ChoiceCards({ choices, onCorrect, onWrong, hint = "Hmm, let's try again!", size = 150, color = '#fff' }: ChoiceCardsProps) {
+export function ChoiceCards({ choices, onCorrect, onWrong, hint = "Hmm, let's try again.", size = 150, color = '#fff' }: ChoiceCardsProps) {
   const timers = useTimers()
   const [shaking, setShaking] = useState<Choice['key'] | null>(null)
   const [picked, setPicked] = useState<Choice['key'] | null>(null)

@@ -1,6 +1,8 @@
-// Pre-renders every spoken line with OpenAI text-to-speech, one voice per character.
+// Pre-renders every spoken line with text-to-speech, one voice per character: OpenAI, or ElevenLabs for a speaker whose
+// cast.json entry says "provider": "elevenlabs" (Sparkle).
 //
-//   node scripts/generate-voice.mjs              generate missing or stale clips (needs OPENAI_API_KEY; .env is read)
+//   node scripts/generate-voice.mjs              generate missing or stale clips (needs OPENAI_API_KEY, and
+//                                                ELEVENLABS_API_KEY for ElevenLabs speakers; .env is read)
 //   node scripts/generate-voice.mjs --check      only verify every line has an up-to-date clip (no key needed)
 //   node scripts/generate-voice.mjs --no-verify  skip the transcription check of new clips
 //   node scripts/generate-voice.mjs --verify-all transcribe every existing clip and list ones that may say the wrong words
@@ -11,7 +13,7 @@
 // whose text, speaker or speaker settings changed are regenerated. The iPad only plays the files; it never calls the API.
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
@@ -37,7 +39,8 @@ const readJson = async (file, fallback) => {
 }
 
 const globalCast = await readJson(path.join(root, 'src/sdk/cast.json'))
-const signature = (speaker) => createHash('sha1').update(JSON.stringify({ MODEL, PIPELINE, ...speaker })).digest('hex').slice(0, 10)
+const isEleven = (speaker) => speaker.provider === 'elevenlabs'
+const signature = (speaker) => createHash('sha1').update(JSON.stringify({ MODEL: isEleven(speaker) ? undefined : MODEL, PIPELINE, ...speaker })).digest('hex').slice(0, 10)
 
 const jobs = []
 const renames = []
@@ -52,6 +55,8 @@ for (const folder of folders) {
     const line = typeof entry === 'string' ? { text: entry, voice: globalCast.default } : entry
     if (!line || typeof line.text !== 'string' || !line.text.trim()) throw new Error(`${rel}/voice-lines.json has an empty line: ${JSON.stringify(entry)}`)
     if (!cast[line.voice]) throw new Error(`${rel}/voice-lines.json: unknown speaker "${line.voice}" (add it to cast.json)`)
+    // ElevenLabs reads "!" as shouting: those clips come out too energetic and grating (docs/voices.md).
+    if (isEleven(cast[line.voice]) && line.text.includes('!')) throw new Error(`${rel}: "${line.text}" has a "!", which makes ${line.voice}'s ElevenLabs voice shout. End it with "." or "?" in lines.ts.`)
     return { text: line.text, voice: line.voice, sig: signature(cast[line.voice]) }
   })
   const keys = lines.map((l) => `${l.voice}|${l.text}`)
@@ -87,7 +92,17 @@ if (checkOnly) {
 for (const [from, to] of renames) await rename(from, to)
 if (existsSync(path.join(root, '.env'))) process.loadEnvFile(path.join(root, '.env'))
 const key = process.env.OPENAI_API_KEY
-if (jobs.length && !key) throw new Error('OPENAI_API_KEY is not set (put it in .env or the environment).')
+function elevenKey() {
+  if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY
+  // Worktrees have no .env of their own: fall back to the main checkout's.
+  const main = path.join(os.homedir(), 'repos/Kaylee-Gamepack/.env')
+  if (!existsSync(main)) return ''
+  const line = readFileSync(main, 'utf8').split('\n').reverse().find((l) => l.startsWith('ELEVENLABS_API_KEY='))
+  return line ? line.slice('ELEVENLABS_API_KEY='.length).trim().replace(/^"|"$/g, '') : ''
+}
+const xiKey = jobs.some((j) => isEleven(j.speaker)) ? elevenKey() : ''
+if (jobs.some((j) => !isEleven(j.speaker)) && !key) throw new Error('OPENAI_API_KEY is not set (put it in .env or the environment).')
+if (jobs.some((j) => isEleven(j.speaker)) && !xiKey) throw new Error('ELEVENLABS_API_KEY is not set (put it in .env or the environment).')
 
 const run = (cmd, args) =>
   new Promise((resolve, reject) => {
@@ -104,9 +119,10 @@ if (!hasFfmpeg) console.warn('⚠️  ffmpeg not found: clips keep their silence
 
 async function api(endpoint, body, json = true) {
   for (let attempt = 0; ; attempt++) {
-    const response = await fetch(`https://api.openai.com/v1/${endpoint}`, {
+    const eleven = endpoint.startsWith('eleven:')
+    const response = await fetch(eleven ? `https://api.elevenlabs.io/v1/${endpoint.slice(7)}` : `https://api.openai.com/v1/${endpoint}`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, ...(json ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { ...(eleven ? { 'xi-api-key': xiKey } : { Authorization: `Bearer ${key}` }), ...(json ? { 'Content-Type': 'application/json' } : {}) },
       body: json ? JSON.stringify(body) : body,
     })
     if (response.ok) return response
@@ -189,22 +205,28 @@ if (verifyAll) {
 const tmp = path.join(os.tmpdir(), `kaylee-voice-${process.pid}`)
 await mkdir(tmp, { recursive: true })
 const warnings = []
-console.log(`Generating ${jobs.length} clips with ${MODEL}${hasFfmpeg ? '' : ' (no ffmpeg)'}.`)
+const elevenJobs = jobs.filter((j) => isEleven(j.speaker)).length
+console.log(`Generating ${jobs.length} clips (${jobs.length - elevenJobs} with ${MODEL}, ${elevenJobs} with ElevenLabs)${hasFfmpeg ? '' : ' (no ffmpeg)'}.`)
 
 const failures = []
 async function render(job, base) {
   const { file, line, speaker, entry } = job
-  const response = await api('audio/speech', { model: MODEL, voice: speaker.voice, input: line.text, instructions: speaker.instructions, response_format: hasFfmpeg ? 'wav' : 'mp3' })
+  // ElevenLabs gets the bare text (no instructions: the designed voice carries the acting). Raw 24 kHz PCM with ffmpeg,
+  // so the filters below work the same for both providers.
+  const response = isEleven(speaker)
+    ? await api(`eleven:text-to-speech/${speaker.voice}?output_format=${hasFfmpeg ? 'pcm_24000' : 'mp3_44100_64'}`, { text: line.text, model_id: speaker.model ?? 'eleven_v3', ...(speaker.settings ? { voice_settings: speaker.settings } : {}) })
+    : await api('audio/speech', { model: MODEL, voice: speaker.voice, input: line.text, instructions: speaker.instructions, response_format: hasFfmpeg ? 'wav' : 'mp3' })
   const bytes = Buffer.from(await response.arrayBuffer())
   await mkdir(path.dirname(file), { recursive: true })
   if (!hasFfmpeg) {
     if (bytes.length < 1000) throw new Error('empty audio')
     await writeFile(file, bytes)
-    entry.ms = Math.round((bytes.length * 8) / 128) // 128 kbps
+    entry.ms = Math.round((bytes.length * 8) / (isEleven(speaker) ? 64 : 128)) // 64 or 128 kbps
     return
   }
   await writeFile(`${base}.wav`, bytes)
-  const encode = (af) => run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', `${base}.wav`, '-af', af, '-ac', '1', '-ar', '24000', '-b:a', '64k', `${base}.mp3`])
+  const input = isEleven(speaker) ? ['-f', 's16le', '-ar', '24000', '-ac', '1'] : []
+  const encode = (af) => run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...input, '-i', `${base}.wav`, '-af', af, '-ac', '1', '-ar', '24000', '-b:a', '64k', `${base}.mp3`])
   const duration = async () => parseFloat(await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', `${base}.mp3`]).catch(() => '0')) || 0
   await encode(filters(speaker.pitch)).catch(() => {})
   let seconds = await duration()

@@ -20,7 +20,7 @@ export function WinCeremony({ meta, onPlayAgain, onHome }: { meta: TrophyWin; on
     awardTrophy({ gameId: meta.id, gameTitle: meta.title, trophyTitle: meta.trophyTitle, emoji: meta.emoji })
     sounds.fanfare()
     bigCelebration()
-    void say(`You did it! You won the ${meta.trophyTitle} trophy!`)
+    void say(`You did it. You won the ${meta.trophyTitle} trophy.`)
   }, [meta])
 
   return (

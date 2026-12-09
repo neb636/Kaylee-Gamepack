@@ -1,7 +1,7 @@
 name: PR preview
 
 # Builds every PR and publishes it to .../pr-preview/pr-<number>/ so it can be tried on the iPad. First, the voices job
-# records any spoken line that has no clip yet (OPENAI_API_KEY secret) and commits the clips to the PR's branch, so no
+# records any spoken line that has no clip yet (OPENAI_API_KEY and ELEVENLABS_API_KEY secrets) and commits the clips to the PR's branch, so no
 # agent needs the key and no line reaches main silent.
 on:
   pull_request:
@@ -59,6 +59,8 @@ jobs:
         if: steps.need.outputs.missing == 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          # Sparkle's voice is ElevenLabs (src/sdk/cast.json); generate-voice.mjs fails clearly if her lines need it unset.
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           : "${OPENAI_API_KEY:?Add the OPENAI_API_KEY repository secret (Settings > Secrets and variables > Actions)}"
           ffmpeg -version | head -1
