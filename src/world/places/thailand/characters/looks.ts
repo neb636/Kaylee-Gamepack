@@ -52,13 +52,13 @@ export const LOOKS: Record<string, Look> = {
   // pleated blouse with a collar of pink lace roses, on a fox sculpted in more detail (fox.ts); Bird's short spiky
   // black hair and his black shirt with orange and red flowers. Joy's boys Gan and Ken are the same sculpted fox as
   // their mom (2026-11-23), with white cheeks instead of her pink, and their own cap, glasses and phones.
-  // Joy, Jum and Bird have the new painted eyes (eyes.ts; Bird's, not every buffalo's); everyone else's bead eyes are
-  // redrawn in their own pass.
+  // Joy, Jum, Bird and their kids have the new painted eyes (eyes.ts; theirs, not every fox's and buffalo's); everyone
+  // else's bead eyes are redrawn in their own pass. The kids' are rounder with bigger irises; Ken's sit in his glasses.
   joy: { ...FOX, sculpted: true, height: 1.5, outfit: { kind: 'blouse', color: '#FFF7F3', lace: '#FF9CC0' }, hairdo: { style: 'long', color: '#7A4A38' }, smile: 'teeth', lashes: true, eye: { width: 0.95, height: 0.85, iris: 0.94, tilt: 10, spacing: 0.88, brow: { style: 'soft', color: '#744532', gap: 1.6, thickness: 1.6, length: 1.04, angle: -7 } } },
-  gan: { ...FOX, sculpted: true, cheeks: 'white', height: 1.32, outfit: { kind: 'tee', color: '#8FC9F5', shorts: '#5D7BB0' }, extras: ['cap', 'phone'] },
-  ken: { ...FOX, sculpted: true, cheeks: 'white', height: 1.25, outfit: { kind: 'tee', color: '#8FE3C8' }, extras: ['round-glasses', 'phone'] },
+  gan: { ...FOX, sculpted: true, cheeks: 'white', height: 1.32, outfit: { kind: 'tee', color: '#8FC9F5', shorts: '#5D7BB0' }, extras: ['cap', 'phone'], eye: { width: 0.95, height: 0.92, iris: 1.06, tilt: 6, spacing: 0.93 } },
+  ken: { ...FOX, sculpted: true, cheeks: 'white', height: 1.25, outfit: { kind: 'tee', color: '#8FE3C8' }, extras: ['round-glasses', 'phone'], eye: { width: 0.9, height: 0.9, iris: 1.06, tilt: 5, spacing: 0.9 } },
   bird: { ...BUFFALO, height: 1.65, outfit: { kind: 'shirt', color: '#3A3346', print: ['#FF8A3D', '#FF5A6E', '#FFC845'] }, hairdo: { style: 'spiky', color: '#2F2A3A' }, eye: { color: '#3A2418', width: 1, height: 0.79, iris: 0.97, tilt: 8, spacing: 0.825, brow: { style: 'straight', color: '#2F2A3A', thickness: 1.4, angle: -6 } } },
-  bb: { ...BUFFALO, height: 1.2, outfit: { kind: 'dress', color: '#FF8FB8' }, extras: ['pigtails', 'phone'], lashes: true },
+  bb: { ...BUFFALO, height: 1.2, outfit: { kind: 'dress', color: '#FF8FB8' }, extras: ['pigtails', 'phone'], lashes: true, eye: { width: 1, height: 0.95, iris: 1.08, tilt: 6, spacing: 0.95, lashes: true } },
   ja: { ...PENGUIN, height: 1.45, extras: ['scarf'], lashes: true, open: true },
   putto: { ...PENGUIN, height: 1.0, outfit: { kind: 'tee', color: '#8FE3C8' }, extras: ['tuft'], open: true },
   putter: { ...PENGUIN, height: 0.78, fur: '#B9B4D6', extras: ['bib'] },
