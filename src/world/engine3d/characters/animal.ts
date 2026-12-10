@@ -19,7 +19,7 @@ import { raccoonHead, raccoonTail, raccoonTummy } from './raccoon'
 import { buffaloHead } from './buffalo'
 import { FOX_SOCK, foxHead, foxTail } from './fox'
 import { longHair } from './hair'
-import { addBrows, addEyes, browProps, eyeProps } from './eyes'
+import { addBrows, addEyes, browProps, EYE, eyeProps } from './eyes'
 import { seaOtterBody, seaOtterHead, seaOtterTail } from './seaOtter'
 import { WEARABLES, type Look, type PaintColor, type PaintPart, type Wearable } from './look'
 
@@ -379,6 +379,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const eyesPlain: Parts = []
   /** Painted eyes (eyes.ts), for a look with `eye` props; the rest keep their ink beads until they get theirs. */
   const painted = !!look.eye
+  /** Round painted eyes (EyeProps.style 'round'): bigger, so a panda's patches and a monkey's mask grow round them. */
+  const paintedEye = painted ? eyeProps(look.eye, look.species) : null
+  const roundEyes = paintedEye?.style === 'round' ? paintedEye : null
   const rest: Parts = []
   const beaverBrows: Group[] = []
   /** A unicorn's locks, which swing in the wind (their own group on the head). */
@@ -645,7 +648,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       for (const s of [-1, 1]) {
         head.push(P.sphere(0.27 * R, look.dark, { at: [s * 0.7 * R, headY + 0.7 * R, -0.12 * R] }))
         headPlain.push(P.sphere(0.15 * R, look.ear ?? '#FFB3C7', { at: [s * 0.68 * R, headY + 0.68 * R, 0.08 * R], scale: [1, 1, 0.4] }))
-        head.push(P.sphere(0.3 * R, '#62566A', { at: on(s * eyeX, eyeY - 0.03 * R, -0.12 * R), rot: [0, Math.asin(s * eyeX / R), s * 0.45], scale: [0.85, 1.12, 0.4] }))
+        // The patches round the eyes: round eyes sit in big dark teardrops, leaning out (the reference panda's).
+        if (roundEyes) head.push(P.sphere(eyeSize * EYE.scale * roundEyes.height * 1.42, look.dark, { at: on(s * eyeX, eyeY - 0.06 * R, -0.07 * R), rot: [0, Math.asin(s * eyeX / R), s * 0.5], scale: [0.92, 1.12, 0.36] }))
+        else head.push(P.sphere(0.3 * R, '#62566A', { at: on(s * eyeX, eyeY - 0.03 * R, -0.12 * R), rot: [0, Math.asin(s * eyeX / R), s * 0.45], scale: [0.85, 1.12, 0.4] }))
       }
       head.push(P.sphere(0.42 * R, look.light, { at: [0, headY - 0.33 * R, 0.62 * R], scale: [1.1, 0.72, 0.7] }))
       head.push(P.sphere(0.1 * R, look.dark, { at: [0, headY - 0.17 * R, 0.96 * R], scale: [1.3, 0.8, 0.8] }))
@@ -718,7 +723,11 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       head.push(P.sphere(R, look.fur, { at: [0, headY, 0] }, 26))
       // A big cream heart-shaped face (the eyes sit on it, like a penguin's mask): two rounds over the eyes, meeting in
       // a point on the forehead, and a wide round muzzle with nostrils.
-      for (const s of [-1, 1]) head.push(P.sphere(0.46 * R, look.light, { at: [s * 0.3 * R, headY + 0.07 * R, 0.6 * R], scale: [1, 1.08, 0.78] }))
+      // (Round eyes are bigger: the two rounds grow wider round them.)
+      const maskR = roundEyes ? 0.53 * R : 0.46 * R
+      for (const s of [-1, 1]) head.push(P.sphere(maskR, look.light, { at: [s * (roundEyes ? 0.31 : 0.3) * R, headY + 0.07 * R, 0.6 * R], scale: [1, 1.08, 0.78] }))
+      // (And fill in between them below the forehead's point, so no stripe of fur runs down between the eyes.)
+      if (roundEyes) head.push(P.sphere(0.28 * R, look.light, { at: [0, headY - 0.08 * R, 0.9 * R], scale: [1, 1, 0.5] }))
       head.push(P.sphere(0.52 * R, look.light, { at: [0, headY - 0.36 * R, 0.62 * R], scale: [1.25, 0.8, 0.8] }))
       headPlain.push(...[-1, 1].map((s) => P.sphere(0.04 * R, INK, { at: [s * 0.1 * R, headY - 0.2 * R, 1.03 * R], scale: [1, 0.75, 0.6] })))
       mouth(mouthPoint(-0.52 * R, 1.0 * R))

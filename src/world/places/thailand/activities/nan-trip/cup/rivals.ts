@@ -43,7 +43,7 @@ export const RIVALS: Record<RivalId, Rival> = {
 export const RIVAL_LOOKS: Record<RivalId, Look> = {
   taeng: { species: 'tortoise', height: 1.1, chub: 1.25, fur: '#AFD9A2', light: '#FFF2D2', dark: '#C98B5C', ear: '#E8B987', outfit: { kind: 'blouse', color: '#FFB8D0' }, extras: ['bun', 'glasses'], lashes: true, eye: { color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } },
   pao: { species: 'hornbill', height: 1.18, fur: '#3F3A52', light: '#FFF4E4', dark: '#FF9A3C', extras: ['officer-cap', 'mailbag'], open: true, eye: {} },
-  moon: { species: 'bear', height: 1.3, chub: 1.25, fur: '#6E4F4A', light: '#FFD48A', dark: '#3A2A30', ear: '#FFB8A8', lashes: true, open: true, eye: {} },
+  moon: { species: 'bear', height: 1.3, chub: 1.25, fur: '#6E4F4A', light: '#FFD48A', dark: '#3A2A30', ear: '#FFB8A8', lashes: true, open: true, eye: { style: 'round', brow: { style: 'comma', color: '#2E1E22' } } },
 }
 
 /** Whose home track it is: on the race she loses, this rival wins. */
