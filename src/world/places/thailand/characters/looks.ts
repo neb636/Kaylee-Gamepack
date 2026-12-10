@@ -44,7 +44,7 @@ const PENGUIN = { species: 'penguin' as const, fur: '#3F365F', light: '#FFF6EC',
 export const LOOKS: Record<string, Look> = {
   // Not a toy any more: the size the game's hats, glasses and costumes are built at (avatar.ts, closet/, model-wear.ts).
   kaylee: { species: 'unicorn', height: 1.0, fur: '#CDB9F6', light: '#F4EDFF', dark: '#A88EE8', ear: '#FFB3D1', mane: ['#FF6FAE', '#FBE27A', '#8FE3C8', '#8EC9F5'], hair: 'medium', outfit: { kind: 'dress', color: '#FF5FA2' }, lashes: true },
-  nick: { species: 'unicorn', height: 1.7, fur: '#A9EBD6', light: '#E2FAF1', dark: '#9C86DA', ear: '#FFB3C7', mane: ['#8EC9F5', '#B9A6F5'], hair: 'short', outfit: { kind: 'polo', color: '#FBE78A' }, open: true, eye: { color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, tilt: 7, spacing: 0.825 } },
+  nick: { species: 'unicorn', height: 1.7, fur: '#A9EBD6', light: '#E2FAF1', dark: '#9C86DA', ear: '#FFB3C7', mane: ['#8EC9F5', '#B9A6F5'], hair: 'short', outfit: { kind: 'polo', color: '#FBE78A' }, open: true },
   agong: { species: 'panda', height: 1.45, fur: '#FFF6EE', light: '#FFFDF8', dark: '#4A3F4F', ear: '#FFB3C7', outfit: { kind: 'shirt', color: '#FFF0DA' }, extras: ['glasses', 'moustache', 'cane'], eye: { color: '#3A2418', width: 1, height: 0.76, iris: 0.94, tilt: 16, spacing: 0.825, brow: null } },
   jum: { species: 'elephant', height: 1.5, chub: 1.25, fur: '#FFB3CF', light: '#FFE3EE', dark: '#F28CB3', ear: '#FF94BC', outfit: { kind: 'blouse', color: '#A7EBD0' }, lashes: true, eye: { width: 1.1, height: 0.89, iris: 1, tilt: -3, spacing: 0.945, lashes: true, brow: { style: 'arch', color: '#7A4A38', gap: 1.6 } } },
   // Joy and Bird look a little like themselves (the family's photos, 2026-10-24; Joy again 2026-11-23): Joy's long
@@ -52,9 +52,10 @@ export const LOOKS: Record<string, Look> = {
   // pleated blouse with a collar of pink lace roses, on a fox sculpted in more detail (fox.ts); Bird's short spiky
   // black hair and his black shirt with orange and red flowers. Joy's boys Gan and Ken are the same sculpted fox as
   // their mom (2026-11-23), with white cheeks instead of her pink, and their own cap, glasses and phones.
-  // Everyone in Thailand has the painted eyes (eyes.ts), set on each look (not on FOX, BUFFALO or PENGUIN); Agong, Jum,
-  // Joy, Bird, their kids and Ja were tuned in the lab. Sri keeps her bead eyes (Dad moved her back, 2026-12-10). Ken's
-  // sit inside his glasses.
+  // Thailand's characters have the painted eyes (eyes.ts), set on each look (not on FOX, BUFFALO or PENGUIN); Agong, Jum,
+  // Joy, Bird, their kids and Ja were tuned in the lab. Bead eyes on purpose (2026-12-10): Dad (nick), Sri, the coach,
+  // every monkey and bear, Koh Samet's whole cast, and in Nan Lung Kham, Pao, Moon, Pa Kluea, little Pa Kluea, Pa Kai and
+  // race crowd 1, 3, 4 and 5. Ken's sit inside his glasses.
   joy: { ...FOX, sculpted: true, height: 1.5, outfit: { kind: 'blouse', color: '#FFF7F3', lace: '#FF9CC0' }, hairdo: { style: 'long', color: '#7A4A38' }, smile: 'teeth', lashes: true, eye: { width: 0.95, height: 0.85, iris: 0.94, irisX: 0.2, tilt: 10, spacing: 0.85, brow: { style: 'soft', color: '#744532', gap: 1.6, thickness: 1.6, length: 1.04, angle: -7 } } },
   gan: { ...FOX, sculpted: true, cheeks: 'white', height: 1.32, outfit: { kind: 'tee', color: '#8FC9F5', shorts: '#5D7BB0' }, extras: ['cap', 'phone'], eye: { width: 0.95, height: 0.92, iris: 1.06, tilt: 6, spacing: 0.93 } },
   ken: { ...FOX, sculpted: true, cheeks: 'white', height: 1.25, outfit: { kind: 'tee', color: '#8FE3C8' }, extras: ['round-glasses', 'phone'], eye: { width: 0.9, height: 0.9, iris: 1.06, tilt: 5, spacing: 0.9 } },
@@ -77,4 +78,4 @@ export const PATIENT_LOOKS = {
 /** Muay Thai's coach at HarborLand: the boxer kid from the top of the Big Frame come alive, as a monkey (not a family
  *  animal: the Lopburi monkeys, and Hanuman, the monkey hero Muay Thai's moves are named after). Caramel fur, a cream
  *  heart-shaped face, the boxer's red headband and red gloves, blue Muay Thai shorts. */
-export const COACH_LOOK: Look = { species: 'monkey', height: 1.15, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'tee', color: '#C08A5E', shorts: '#3E6FD8' }, extras: ['mongkhon', 'gloves'], open: true, eye: { color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, tilt: 7, spacing: 0.825 } }
+export const COACH_LOOK: Look = { species: 'monkey', height: 1.15, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'tee', color: '#C08A5E', shorts: '#3E6FD8' }, extras: ['mongkhon', 'gloves'], open: true }

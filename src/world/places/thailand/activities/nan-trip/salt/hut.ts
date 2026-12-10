@@ -52,7 +52,7 @@ export const SALT_WHITE = '#FFFFFF'
 
 /** The salt aunty: a pony in a sun hat and an apron (not family: the village's salt maker, who talks in her own voice,
  *  cast.json's `saltaunty`). */
-export const SALT_AUNTY: Look = { species: 'pony', height: 1.4, chub: 1.12, fur: '#F2C9A0', light: '#FFF1E2', dark: '#7A5A50', ear: '#FFC2C8', mane: ['#6E4E46', '#8A6458'], hair: 'medium', outfit: { kind: 'blouse', color: '#9FD3F7' }, extras: ['sunhat', 'apron'], lashes: true, open: true, eye: { color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, tilt: 7, spacing: 0.825 } }
+export const SALT_AUNTY: Look = { species: 'pony', height: 1.4, chub: 1.12, fur: '#F2C9A0', light: '#FFF1E2', dark: '#7A5A50', ear: '#FFC2C8', mane: ['#6E4E46', '#8A6458'], hair: 'medium', outfit: { kind: 'blouse', color: '#9FD3F7' }, extras: ['sunhat', 'apron'], lashes: true, open: true }
 
 export interface Hut {
   root: Group

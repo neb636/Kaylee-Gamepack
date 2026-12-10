@@ -26,7 +26,7 @@ const DECK = '#C49A72'
 const GREENS = ['#86C9A0', '#5FA886', '#9DD4B0', '#6FB794', '#4E9878']
 
 /** The farmer aunty: a buffalo in a sun hat and an apron (not family: a farm's aunty, like the airport officer). */
-export const FARMER: Look = { species: 'buffalo', height: 1.42, chub: 1.12, fur: '#A99CCB', light: '#E8E2F5', dark: '#5B5578', ear: '#FFB8CC', outfit: { kind: 'blouse', color: '#8FE3C8' }, extras: ['sunhat', 'apron'], lashes: true, open: true, eye: { color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, tilt: 7, spacing: 0.825 } }
+export const FARMER: Look = { species: 'buffalo', height: 1.42, chub: 1.12, fur: '#A99CCB', light: '#E8E2F5', dark: '#5B5578', ear: '#FFB8CC', outfit: { kind: 'blouse', color: '#8FE3C8' }, extras: ['sunhat', 'apron'], lashes: true, open: true, eye: { color: '#3A2418', width: 0.95, height: 0.85, iris: 0.91, irisX: 0.4, tilt: 7, spacing: 0.825 } }
 
 export interface House {
   root: Group
