@@ -47,15 +47,18 @@ pose (lean, settle); never jump between poses in one frame.
 - **New characters should look better than the ones already in the lab**, not match them: put a new one in a lineup
   with the best of the existing cast and fix what looks weaker. Polish within the look (`docs/3d.md`: toon bands,
   ink outlines): silhouette, proportions, shapes, where the bands fall, ink weight, color.
-- **Painted eyes with props** (`engine3d/characters/eyes.ts`, 2026-12-10): painted like the modelled Kaylee's and
-  Mom's (a round eye, a big iris toward the nose, the white as a crescent on the outer side, a thick upper lid line, one
-  shine), laid flush on whatever face the rig builds. A look opts in with `eye` props, like a component's:
-  `eye: { color, width, height, iris, tilt, spacing, lashes }` (`EyeProps` in look.ts; `eye: {}` is the standard eye),
-  each number kept inside `EYE_RANGE` so they differ like people's eyes, never into another style. Joy has them; the
-  rest still have the old ink beads until each gets its own. Try them in the lab's **Eyes** section (Design tab), then
-  **Copy props** into the look. Eyebrows are eye props too (`brow: { style, color, gap, thickness, length, angle }`,
-  soft/arch/straight/bushy; `null`: none): painted above each eye and placed from it, so they follow its props. Don't build eyes per character; a head built over the rig's (Hou Hou's) calls
-  `retraceEyes`.
+- **Eyes and brows: use `engine3d/characters/eyes.ts` for every new character.** Never build eyes or brows per
+  character. Set them on the look: `eye: { color, width, height, iris, tilt, spacing, lashes, brow }` (`EyeProps` in
+  `look.ts`; `eye: {}` is the standard eye). Brows: `brow: { style, color, gap, thickness, length, angle }`, style
+  soft/arch/straight/bushy; leave `brow` unset to keep the head's own brows, `null` for none. Every number is clamped to
+  `EYE_RANGE` / `BROW_RANGE`, so eyes differ like people's without changing style. A look without `eye` still gets the
+  old ink beads; give it `eye` props when you touch it.
+  - The user tunes eyes in the character lab and sends a link like `#/world/characters/<id>?eye=height:0.85,brow.gap:1.6`:
+    copy those values into the look as they are.
+  - If a head replaces the rig's face geometry after the eyes are added, call `retraceEyes` so they sit flush again.
+  - If a new character or design needs something the props can't do (a new brow style, a wider range, a new eye
+    shape), extend `eyes.ts` rather than working around it, but only when you must. When you do, say what you added
+    and why in your end-of-session summary and on the review page, so the user knows the shared eyes changed.
 - What made code-built heads read as less primitive: 36+ segments on anything round, markings flush on the surface
   instead of stuck-on balls, color edges that follow a row of the mesh.
 - Check a character from the front, three-quarter, side and back, in every pose, in the lineup, then in the real

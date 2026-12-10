@@ -143,7 +143,7 @@ export interface Look {
   extras?: Extra[]
   /** Lashes on the eyes: the lid line's wing and two flicks at the outer corner. */
   lashes?: boolean
-  /** Their eyes, like a component's props (eyes.ts, EyeProps): `{ color: '#3F7FD0', width: 1.1, tilt: 4 }`. Unset props
+  /** Their eyes (eyes.ts, EyeProps): `{ color: '#3F7FD0', width: 1.1, tilt: 4 }`. Unset props
    *  are the standard eye's; each number is kept in EYE_RANGE. Try them in the character lab's Eyes section. */
   eye?: Partial<EyeProps>
   /** A plain chest: no species marking on it (a spirit bear is a black bear, so no sun bear's cream crescent). */
