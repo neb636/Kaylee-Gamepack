@@ -210,7 +210,7 @@ export class Studio implements World3D {
       k.place(0, 0, 0, 0)
       char = k
     } else if (entry.kind === 'member') {
-      // The family in their own toys (Mom is her vinyl toy, familyRig), everyone else in their look.
+      // The family in their own toys (Mom and Dad are vinyl toys, familyRig), everyone else in their look.
       const own = entry.group === 'family' ? FAMILY.find((m) => m.id === entry.id) : undefined
       // (Trying eyes: their own look with the lab's eye props over theirs.)
       const look = eye && entry.look ? { ...entry.look, eye: withEye(entry.look.eye, parseEye(eye)) } : undefined

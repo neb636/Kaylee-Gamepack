@@ -10,6 +10,7 @@ import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { stopSpeaking, useTimers } from '../../../../sdk'
 import type { Wearable } from '../characters/looks'
 import { kayleeReady } from '../characters/model'
+import { dadReady } from '../characters/dad-model'
 import { momReady } from '../characters/mom-model'
 import type { Pose } from '../characters/types'
 import { formatEye, parseEye } from '../../../engine3d/characters/look'
@@ -113,6 +114,7 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   const timers = useTimers()
   use(kayleeReady())
   use(momReady())
+  use(dadReady())
   const [view, setView] = useState(() => fromLink(id, params))
   const [mode, setMode] = useState<RenderMode>('webgl')
   const [film, setFilm] = useState<string[]>([])

@@ -409,11 +409,12 @@ export class JetSki implements World3D {
     // (The way-in film ends at the life jacket: it isn't on yet.)
     this.jacket.visible = this.phase !== 'jacket' && this.filmRound !== 'story'
     this.jacketFloat.visible = this.phase === 'jacket'
-    // Dad's cap (it blows off when she pokes him).
+    // Dad's cap (it blows off when she pokes him), sized to his head (the vinyl toy's measured hat size, rig.spots).
     const f = this.nick.rig.face
+    const hat = this.nick.rig.spots?.hat
     this.cap = new Group()
-    this.cap.add(capMesh(bag, f.R))
-    this.cap.position.set(0, f.headY + f.R * 0.72, -f.R * 0.05)
+    this.cap.add(capMesh(bag, hat ? (hat * 1.08) / 0.62 : f.R))
+    this.cap.position.copy(this.capRest(tmp2))
     this.nick.rig.head.add(this.cap)
 
     // Mom on the sand at the water's edge, the jet ski man by his hut (or on his own jet ski in the race).
@@ -1585,8 +1586,7 @@ export class JetSki implements World3D {
     if (this.capT >= 0) {
       this.capT += dt / 1.4
       const k = this.capT
-      const f = this.nick.rig.face
-      const rest = tmp2.set(0, f.headY + f.R * 0.72, -f.R * 0.05)
+      const rest = this.capRest(tmp2)
       this.cap.position.set(rest.x + Math.sin(k * 8) * bellK(k) * 0.4, rest.y + bellK(k) * 1.6, rest.z - bellK(k) * 0.7)
       this.cap.rotation.set(k * 14 * bellK(k), k * 6, 0)
       if (k > 0.85 && k - dt / 1.4 <= 0.85) this.nick.react('hop')
@@ -1972,6 +1972,15 @@ export class JetSki implements World3D {
   }
 
   // ---------------------------------------------------------------- her finger
+
+  /** Where Dad's cap sits on his head (head-local): on his crown under the horn (the vinyl toy's rig.spots), or on a
+   *  code-built round head's top. */
+  private capRest(v: Vector3) {
+    const sp = this.nick.rig.spots
+    if (sp) return v.set(sp.crown[0], sp.crown[1], sp.crown[2] - 0.02)
+    const f = this.nick.rig.face
+    return v.set(0, f.headY + f.R * 0.72, -f.R * 0.05)
+  }
 
   private toScreen(v: Vector3) {
     const p = v.clone().project(this.rig.camera)

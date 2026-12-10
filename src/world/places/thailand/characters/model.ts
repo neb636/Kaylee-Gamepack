@@ -185,8 +185,8 @@ export function paintedToon(map: Texture, parts: PaintPart[], colors: Record<Pai
 /** Her cut caps (the shoulders and the hips, in model meters): no ink on them. */
 const onHerCuts = (x: number, y: number) => (Math.abs(Math.abs(x) - SHOULDER_CUT) < 0.002 && y > 0.34 && y < 0.46) || Math.abs(y - HIP_CUT) < 0.001
 
-/** Where a modelled toy was cut apart in Blender (x, y in the mesh's own model meters): those flat caps get no ink. */
-export type OnCut = (x: number, y: number) => boolean
+/** Where a modelled toy was cut apart in Blender (x, y, z in the mesh's own model meters): those caps get no ink. */
+export type OnCut = (x: number, y: number, z?: number) => boolean
 
 /** The outline hull for a scanned-looking mesh: outline.ts's welded copy, smoothed (Taubin: a shrink step and a
  *  slightly bigger grow step, so it keeps its size). The ink then follows the shape instead of every low-poly zigzag
@@ -237,7 +237,7 @@ function smoothHull(geometry: BufferGeometry, rounds: number, lift: number, onCu
   // No ink on the flat caps where the arms and legs were cut off: at rest the sleeve reads as one piece, and a raised
   // arm shows the shoulder (a leg out in front, the hip) without a line across it.
   if (!onCut) return g
-  const cut = (v: number) => onCut(original[v * 3], original[v * 3 + 1])
+  const cut = (v: number) => onCut(original[v * 3], original[v * 3 + 1], original[v * 3 + 2])
   const kept: number[] = []
   for (let i = 0; i < idx.length; i += 3) {
     if (!(cut(idx[i]) && cut(idx[i + 1]) && cut(idx[i + 2]))) kept.push(idx[i], idx[i + 1], idx[i + 2])
@@ -251,11 +251,11 @@ function smoothHull(geometry: BufferGeometry, rounds: number, lift: number, onCu
 // geometries, so the piece's own geometry is the key. Kept for the session (never in a world's bag: the next world
 // draws the same ones).
 const hulls = new WeakMap<BufferGeometry, BufferGeometry>()
-function hullOf(geometry: BufferGeometry, face: boolean, onCut: OnCut | null) {
+function hullOf(geometry: BufferGeometry, face: boolean, onCut: OnCut | null, lift: number) {
   let h = hulls.get(geometry)
   if (!h) {
     // The face gets extra rounds and stands off: the sculpted mouth's dimples otherwise poke ink ticks through.
-    h = face ? smoothHull(geometry, 18, HULL_LIFT, onCut) : smoothHull(geometry, 6, 0, onCut)
+    h = face ? smoothHull(geometry, 18, lift, onCut) : smoothHull(geometry, 6, 0, onCut)
     hulls.set(geometry, h)
   }
   return h
@@ -263,8 +263,10 @@ function hullOf(geometry: BufferGeometry, face: boolean, onCut: OnCut | null) {
 
 /** The toon look on a modelled toy's pieces (Kaylee's, Mom's): each texture lit with the shared toon bands, and an ink
  *  hull on every piece except the glossy eye domes (names starting with "eye"). `onCut` as in smoothHull; `px` is the
- *  ink's width before TUNE.outline (Kaylee's PX by default). */
-export function inkPieces(meshes: Mesh[], onCut: OnCut | null, px = PX) {
+ *  ink's width before TUNE.outline (Kaylee's PX by default). `faceLift` is how far the face's hull stands off it (model
+ *  meters): that gap is drawn as ink too, so on a face that is the whole head's silhouette (Dad's, ears and all) it
+ *  shows as a heavier line round the head than on the body. */
+export function inkPieces(meshes: Mesh[], onCut: OnCut | null, px = PX, faceLift = HULL_LIFT) {
   for (const m of meshes) {
     const map = (m.material as { map?: Texture | null }).map
     if (map) {
@@ -276,7 +278,7 @@ export function inkPieces(meshes: Mesh[], onCut: OnCut | null, px = PX) {
       // The hair's line is drawn a little nearer, so the bangs keep their line where they rest on the forehead (only
       // the hair: on the face it would bring ink up through the creases around the nose and eyes).
       const bias = m.name.startsWith('hair') ? HULL_BIAS : 0
-      const hull = new Mesh(hullOf(m.geometry, m.name.startsWith('face'), onCut), outlineMaterial(px, undefined, bias))
+      const hull = new Mesh(hullOf(m.geometry, m.name.startsWith('face'), onCut, faceLift), outlineMaterial(px, undefined, bias))
       hull.userData.hull = px
       hull.userData.hullBias = bias
       m.add(hull)
