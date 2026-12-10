@@ -1,0 +1,68 @@
+{
+  "title": "Painted eyes for the family",
+  "checkIn": "fix",
+  "kaylee": "Agong, Jum, Joy, Bird, BB, Gan, Ken and Ja now have warm painted eyes like her own unicorn's and Mom's, each a little different.",
+  "questions": [],
+  "pictures": [
+    {
+      "title": "The family",
+      "after": "pics/family.jpg",
+      "caption": "Before, then after. Sri keeps her old eyes for now"
+    },
+    {
+      "title": "Agong",
+      "before": "pics/agong-before.jpg",
+      "after": "pics/agong-after.jpg",
+      "caption": "His glasses follow his eyes' spacing now"
+    },
+    {
+      "title": "Jum",
+      "before": "pics/jum-before.jpg",
+      "after": "pics/jum-after.jpg",
+      "caption": "Lashes and arched brows"
+    },
+    {
+      "title": "Joy",
+      "before": "pics/joy-before.jpg",
+      "after": "pics/joy-after.jpg",
+      "caption": "Iris eased toward the middle: no longer cross-eyed"
+    },
+    {
+      "title": "Bird",
+      "before": "pics/bird-before.jpg",
+      "after": "pics/bird-after.jpg",
+      "caption": "Straight brows; only his look, not every buffalo's"
+    },
+    {
+      "title": "BB",
+      "before": "pics/bb-before.jpg",
+      "after": "pics/bb-after.jpg"
+    },
+    {
+      "title": "Gan",
+      "before": "pics/gan-before.jpg",
+      "after": "pics/gan-after.jpg"
+    },
+    {
+      "title": "Ken",
+      "before": "pics/ken-before.jpg",
+      "after": "pics/ken-after.jpg",
+      "caption": "His eyes sit inside his glasses (the before caught a blink)"
+    },
+    {
+      "title": "Ja",
+      "before": "pics/ja-before.jpg",
+      "after": "pics/ja-after.jpg"
+    }
+  ],
+  "links": [
+    {
+      "label": "The family in the lab",
+      "hash": "#/world/characters/agong?lineup=agong,jum,joy,bird,bb,gan,ken,ja"
+    },
+    {
+      "label": "Joy's eyes (Eyes section)",
+      "hash": "#/world/characters/joy?shot=face"
+    }
+  ]
+}
