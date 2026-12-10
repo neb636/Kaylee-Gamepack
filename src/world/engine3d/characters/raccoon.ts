@@ -79,7 +79,7 @@ export function raccoonHead(look: Look, f: Frame) {
   const ey = eyeY / R
   const outlined: BufferGeometry[] = [P.sphere(R, look.fur, { at: at(0, 0, 0), scale: S }, 40)]
   const plain: BufferGeometry[] = []
-  /** Round each eye (they blink with it). */
+  /** Round each eye (the painted eyes lie on them: eyes.ts). */
   const eyeRings: BufferGeometry[] = []
   for (const s of [-1, 1]) {
     // Big ears set wide, leaning out: fur outside, dark inside.

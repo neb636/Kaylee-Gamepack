@@ -26,6 +26,7 @@ const DEFAULTS: StudioView = {
   wear: [],
   look: '',
   phone: true,
+  eye: '',
   wind: 0,
   spin: false,
   spinSecs: 8,
@@ -56,6 +57,7 @@ function fromLink(id: string | undefined, p: Record<string, string>): StudioView
     pose: (p.pose as Pose) ?? DEFAULTS.pose,
     wear: list(p.wear) as Wearable[],
     look: p.look ?? '',
+    eye: /^[0-9a-f]{6}$/i.test(p.eye ?? '') ? p.eye.toUpperCase() : '',
     phone: p.phone !== '0',
     wind: num(p.wind, DEFAULTS.wind),
     spin: p.spin === '1',
@@ -82,6 +84,7 @@ function toLink(v: StudioView) {
   if (v.wear.length) p.wear = v.wear.join(',')
   if (v.look) p.look = v.look
   if (!v.phone) p.phone = '0'
+  if (v.eye) p.eye = v.eye
   if (v.wind) p.wind = String(v.wind)
   if (v.spin) p.spin = '1'
   if (v.spinSecs !== DEFAULTS.spinSecs) p.secs = String(v.spinSecs)

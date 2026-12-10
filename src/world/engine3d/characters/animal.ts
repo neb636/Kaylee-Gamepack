@@ -19,6 +19,7 @@ import { raccoonHead, raccoonTail, raccoonTummy } from './raccoon'
 import { buffaloHead } from './buffalo'
 import { FOX_SOCK, foxHead, foxTail } from './fox'
 import { longHair } from './hair'
+import { addEyes, EYE_COLOR } from './eyes'
 import { seaOtterBody, seaOtterHead, seaOtterTail } from './seaOtter'
 import { WEARABLES, type Look, type PaintColor, type PaintPart, type Wearable } from './look'
 
@@ -26,7 +27,8 @@ export interface Rig {
   root: Group
   body: Group
   head: Group
-  /** Both eyes (with their shine and lashes), pivoting at eye height: squash `scale.y` to blink. */
+  /** Both eyes (painted on the face: eyes.ts), pivoting at eye height: squash `scale.y` to blink (the picture squashes,
+   *  the eyes stay on the face). */
   eyes: Group
   /** The mouth at rest (a smile, or a big open grin), and the open talking mouth that grows with their voice. */
   mouth: Group
@@ -369,8 +371,6 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const torsoPlain: Parts = []
   const head: Parts = []
   const headPlain: Parts = []
-  const eyes: Parts = []
-  const eyesPlain: Parts = []
   const rest: Parts = []
   const beaverBrows: Group[] = []
   /** A unicorn's locks, which swing in the wind (their own group on the head). */
@@ -564,20 +564,12 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     }
   }
 
-  // ---- The face: big shiny eyes, blush, a smile (or a big open happy mouth) ----
+  // ---- The face: blush, a smile (or a big open happy mouth); the eyes are painted on it once it's built (eyes.ts) ----
   for (const s of [-1, 1]) {
     const x = s * eyeX
-    eyes.push(P.sphere(eyeSize, INK, { at: on(x, eyeY, lift - 0.03 * R), rot: turnTo(x), scale: [0.78, 1, 0.42] }))
-    eyesPlain.push(P.sphere(eyeSize * 0.3, WHITE, { at: on(x + s * 0.05 * R, eyeY + 0.08 * R, lift + 0.035 * R) }))
-    eyesPlain.push(P.sphere(eyeSize * 0.14, WHITE, { at: on(x - s * 0.05 * R, eyeY - 0.07 * R, lift + 0.035 * R) }))
-    if (look.extras?.includes('lids')) {
-      // Heavy, kind old eyelids: the top of each eye under a lid in the face's color (in the eyes group, so they blink
-      // with them), and two little smile creases at the outer corner.
-      eyes.push(P.sphere(eyeSize * 1.08, look.light, { at: on(x, eyeY + 0.1 * R, lift - 0.005 * R), rot: [-0.15, turnTo(x)[1], s * -0.12], scale: [0.86, 0.62, 0.5] }))
-      for (const k of [-1, 1]) headPlain.push(P.capsule(0.011 * R, 0.08 * R, INK, { at: on(x + s * 0.24 * R, eyeY + k * 0.055 * R, lift + 0.005 * R), rot: [0, turnTo(x + s * 0.24 * R)[1], s * (Math.PI / 2 + k * 0.55)] }))
-    }
+    // Heavy, kind old eyelids (painted over the eyes) have two little smile creases at the outer corner.
+    if (look.extras?.includes('lids')) for (const k of [-1, 1]) headPlain.push(P.capsule(0.011 * R, 0.08 * R, INK, { at: on(x + s * 0.27 * R, eyeY + k * 0.055 * R, lift + 0.005 * R), rot: [0, turnTo(x + s * 0.27 * R)[1], s * (Math.PI / 2 + k * 0.55)] }))
     if (look.extras?.includes('eye-ring')) headPlain.push(P.sphere(eyeSize * 1.55, WHITE, { at: on(x, eyeY, lift - 0.06 * R), rot: turnTo(x), scale: [0.9, 1.05, 0.3] }, 16))
-    if (look.lashes) for (const k of [0, 1]) eyesPlain.push(P.capsule(0.012 * R, 0.07 * R, INK, { at: on(x + s * (0.16 + k * 0.05) * R, eyeY + (0.17 - k * 0.07) * R, lift + 0.01 * R), rot: [0, 0, s * (-0.9 - k * 0.5)] }))
     const blushY = look.species === 'unicorn' || look.species === 'pony' ? -0.08 * R : -0.2 * R
     if (!seaOtter && look.species !== 'raccoon' && !look.sculpted) headPlain.push(P.sphere(0.12 * R, look.species === 'moose' ? '#B77865' : BLUSH, { at: on(s * 0.58 * R, blushY, lift * 0.6 - 0.02 * R), rot: turnTo(s * 0.58 * R), scale: [1.25, 0.65, 0.3] }))
   }
@@ -945,7 +937,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       const face = raccoonHead(look, f)
       head.push(...face.outlined)
       headPlain.push(...face.plain)
-      eyesPlain.push(...face.eyeRings)
+      headPlain.push(...face.eyeRings)
       mouth(face.mouth)
       tailRoot = [0, 0.18 * H, -0.15 * H * round[2]]
       tail.push(raccoonTail(look, tailRoot))
@@ -1055,6 +1047,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       break
     }
   }
+
+  // The face the eyes are painted on: everything on the head so far (not the hair, hats or glasses that go on next).
+  const face = [...head, ...headPlain]
 
   // ---- Their own hair ----
   if (look.hairdo) hairdo(look.hairdo, f, head)
@@ -1184,8 +1179,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   // The eyes pivot at eye height (a blink squashes them flat); the mouths sit at mouthAt.
   const eyeGroup = new Group()
   eyeGroup.position.y = headY + eyeY
-  for (const g of [...eyes, ...eyesPlain]) g.translate(0, -(headY + eyeY), 0)
-  eyeGroup.add(solidMix(eyes, eyesPlain, bag, px))
+  addEyes(eyeGroup, { color: look.eyeColor ?? EYE_COLOR, lashes: !!look.lashes, lid: look.extras?.includes('lids') ? look.light : undefined }, face, { x: eyeX, y: headY + eyeY, size: eyeSize, R, yaw: (x) => turnTo(x)[1] }, bag)
+  // (Where the old bead eyes were, for the silly faces drawn over them: face.ts.)
+  eyeGroup.userData.eyeBox = { size: eyeSize, x: eyeX, z: on(eyeX, eyeY, lift)[2] + 0.07 * R }
   const mouthGroup = new Group()
   const talk = new Group()
   for (const m of [mouthGroup, talk]) m.position.set(...mouthAt)

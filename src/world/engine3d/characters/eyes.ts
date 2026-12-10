@@ -1,0 +1,543 @@
+// The eyes every code-built character has (2026-12-10): painted the way the modelled Kaylee's and Mom's are, and laid
+// flat on the face instead of an ink bead stuck on it.
+//
+// The look, measured off the modelled Kaylee's eye: a round eye a little taller than wide; a big iris pushed toward the
+// nose (its inner edge is the eye's inner edge), so the white shows only as a crescent on the outer side; a thick
+// upper lid line, thickest at the outer top and thinning toward the nose, with a little wing and two lash flicks at the
+// outer corner (`lashes`); no dark line along the bottom, just a soft edge; one big round shine up toward the nose.
+// The iris is darker under the lid and lighter at the bottom, with a soft pupil: any `color` reads as an eye.
+//
+// The picture is drawn pixel by pixel (no canvas: iPad dithers canvas gradients, softTexture.ts) and is the same for
+// every eye of that color; the right eye is the left one mirrored. Each eye is a thin skin traced onto the face it sits
+// on (rays from in front onto the head's own parts, like Mom's glasses), so it lies flush on any head shape: round,
+// squashed, on a mask, a bump or an eye ring. A blink squashes the picture inside the skin (the skin itself stays on the
+// face): squashing `Rig.eyes.scale.y` works as it always did (FaceLife's blink, a squint, wide eyes).
+import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshToonMaterial, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector3, type Group } from 'three'
+import type { Bag } from '../dispose'
+import { toonGradient } from '../toon'
+
+/** The iris when a look doesn't say (a warm brown, between the modelled Kaylee's and Mom's). */
+export const EYE_COLOR = '#633219'
+
+/** The eye's proportions, in eye half-heights (1: from the eye's middle to its top). Outer side at -x, the nose at +x. */
+export const EYE = {
+  /** The eye's half-width (a touch wider than the modelled Kaylee's 0.84: the face curving away narrows it), and how
+   *  far its top leans out (radians). */
+  width: 0.9,
+  tilt: 0.14,
+  /** The iris: half-width and half-height, and its middle (toward the nose and a touch low). */
+  iris: [0.7, 0.92] as const,
+  irisAt: [0.2, -0.07] as const,
+  /** The soft pupil in it (half-width, half-height), from the iris's middle. */
+  pupil: [0.3, 0.37] as const,
+  pupilAt: [0.02, -0.05] as const,
+  /** The shine: its middle and radius. */
+  shine: [0.36, 0.32, 0.2] as const,
+  /** How far the picture reaches from the eye's middle (room for the lashes, and for wide eyes). */
+  reach: 1.5,
+  /** An eye's half-height, in the rig's old eye sizes (Frame.eyeSize). */
+  scale: 1.1,
+  /** How much the picture turns with the face under it (0: laid on from straight in front, so it reads round from the
+   *  front, as the modelled Kaylee's do; 1: square to the face, foreshortened from the front). */
+  turn: 0.15,
+}
+
+export interface EyeLook {
+  /** The iris's color. */
+  color: string
+  /** The lid's wing and two lash flicks at the outer corner. */
+  lashes: boolean
+  /** Heavy, kind old lids in this color (the face's) over the top of the eye. */
+  lid?: string
+}
+
+// ---- The picture ----
+
+type RGB = [number, number, number]
+const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]
+const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
+const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t)
+const smooth = (e0: number, e1: number, x: number) => {
+  const t = clamp01((x - e0) / (e1 - e0))
+  return t * t * (3 - 2 * t)
+}
+
+function toHsl([r, g, b]: RGB): [number, number, number] {
+  r /= 255
+  g /= 255
+  b /= 255
+  const mx = Math.max(r, g, b)
+  const mn = Math.min(r, g, b)
+  const l = (mx + mn) / 2
+  const d = mx - mn
+  if (d < 1e-6) return [0, 0, l]
+  const s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn)
+  const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4
+  return [h / 6, s, l]
+}
+function fromHsl(h: number, s: number, l: number): RGB {
+  if (s < 1e-6) return [l * 255, l * 255, l * 255]
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s
+  const p = 2 * l - q
+  const k = (t: number) => {
+    t = t - Math.floor(t)
+    if (t < 1 / 6) return p + (q - p) * 6 * t
+    if (t < 1 / 2) return q
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6
+    return p
+  }
+  return [k(h + 1 / 3) * 255, k(h) * 255, k(h - 1 / 3) * 255]
+}
+
+/** The lid line and lashes: a warm, very dark brown (the modelled Kaylee's). */
+const LINE = hex('#2E1A16')
+const WHITE: RGB = [255, 255, 255]
+const LID_SHADE = hex('#D6CEE2')
+const EDGE_SHADE = hex('#E4DDEA')
+
+/** A signed distance (negative inside) to the ellipse at (cx, cy) with half-axes (a, b): close enough near its edge. */
+function ellipse(x: number, y: number, cx: number, cy: number, a: number, b: number) {
+  const qx = (x - cx) / a
+  const qy = (y - cy) / b
+  const k = Math.hypot(qx, qy)
+  if (k < 1e-6) return -Math.min(a, b)
+  const g = Math.hypot(qx / a, qy / b) / k
+  return (k - 1) / g
+}
+
+/** Linear between [angle in degrees, value] points (flat past the ends). */
+function profile(pts: readonly (readonly [number, number])[], t: number) {
+  if (t <= pts[0][0]) return pts[0][1]
+  for (let i = 1; i < pts.length; i++) {
+    if (t <= pts[i][0]) {
+      const [t0, v0] = pts[i - 1]
+      const [t1, v1] = pts[i]
+      return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0)
+    }
+  }
+  return pts[pts.length - 1][1]
+}
+
+/** How thick the upper lid line is (inward from the eye's edge) at each angle round the eye: 0° the outer corner, 90°
+ *  the top, 180° the nose's side. */
+const LID: readonly (readonly [number, number])[] = [
+  [-6, 0],
+  [10, 0.17],
+  [35, 0.27],
+  [65, 0.25],
+  [95, 0.18],
+  [125, 0.1],
+  [150, 0.04],
+  [168, 0],
+]
+
+/** A tapered stroke along a quadratic curve (p0 → c → p1), `r0` thick at p0 down to a point at p1: its distance. */
+interface Stroke {
+  pts: [number, number][]
+  r: number[]
+  box: [number, number, number, number]
+}
+function stroke(p0: [number, number], c: [number, number], p1: [number, number], r0: number): Stroke {
+  const pts: [number, number][] = []
+  const r: number[] = []
+  const n = 14
+  for (let i = 0; i <= n; i++) {
+    const t = i / n
+    const u = 1 - t
+    pts.push([u * u * p0[0] + 2 * u * t * c[0] + t * t * p1[0], u * u * p0[1] + 2 * u * t * c[1] + t * t * p1[1]])
+    r.push(r0 * Math.pow(1 - t, 0.85) + 0.004)
+  }
+  const xs = pts.map((p) => p[0])
+  const ys = pts.map((p) => p[1])
+  return { pts, r, box: [Math.min(...xs) - r0, Math.min(...ys) - r0, Math.max(...xs) + r0, Math.max(...ys) + r0] }
+}
+function strokeDistance(s: Stroke, x: number, y: number) {
+  if (x < s.box[0] || x > s.box[2] || y < s.box[1] || y > s.box[3]) return 1
+  let best = 1
+  for (let i = 1; i < s.pts.length; i++) {
+    const [ax, ay] = s.pts[i - 1]
+    const [bx, by] = s.pts[i]
+    const dx = bx - ax
+    const dy = by - ay
+    const t = clamp01(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))
+    const d = Math.hypot(x - ax - dx * t, y - ay - dy * t) - (s.r[i - 1] + (s.r[i] - s.r[i - 1]) * t)
+    if (d < best) best = d
+  }
+  return best
+}
+
+/** A point on the eye's edge at `deg` from the outer corner, and the way out from it there. */
+function edgeAt(deg: number): { at: [number, number]; out: [number, number] } {
+  const a = (deg * Math.PI) / 180
+  const A = EYE.width
+  const n = [-Math.cos(a) / A, Math.sin(a)]
+  const l = Math.hypot(n[0], n[1])
+  return { at: [-A * Math.cos(a), Math.sin(a)], out: [n[0] / l, n[1] / l] }
+}
+
+/** The wing at the end of the lid line, and two lash flicks above it. */
+function lashStrokes(): Stroke[] {
+  const flick = (deg: number, len: number, r0: number, sweep: number) => {
+    const { at, out } = edgeAt(deg)
+    // Leaning out toward the outer side, curling up a little at the tip.
+    const d = [out[0] - sweep, out[1] + 0.1]
+    const l = Math.hypot(d[0], d[1])
+    const dir: [number, number] = [d[0] / l, d[1] / l]
+    const base: [number, number] = [at[0] - out[0] * 0.04, at[1] - out[1] * 0.04]
+    const tip: [number, number] = [base[0] + dir[0] * len, base[1] + dir[1] * len + 0.04]
+    const mid: [number, number] = [base[0] + dir[0] * len * 0.55, base[1] + dir[1] * len * 0.55 - 0.015]
+    return stroke(base, mid, tip, r0)
+  }
+  // The wing: the lid line's outer end drawn out to a point.
+  const { at } = edgeAt(12)
+  const wing = stroke([at[0] + 0.1, at[1] + 0.02], [at[0] - 0.06, at[1] - 0.01], [at[0] - 0.2, at[1] - 0.07], 0.11)
+  return [wing, flick(34, 0.19, 0.075, 0.6), flick(56, 0.15, 0.06, 0.5)]
+}
+
+/** The eye's picture, `size` pixels square, rows from the bottom (as a texture's v): RGBA, see-through round it. */
+export function paintEye(look: EyeLook, size = 512): Uint8Array {
+  const out = new Uint8Array(size * size * 4)
+  const A = EYE.width
+  const [ia, ib] = EYE.iris
+  const [icx, icy] = EYE.irisAt
+  const [pa, pb] = EYE.pupil
+  const pcx = icx + EYE.pupilAt[0]
+  const pcy = icy + EYE.pupilAt[1]
+  const [sx, sy, sr] = EYE.shine
+  const reach = EYE.reach
+  const px = (2 * reach) / size
+  /** Coverage of a shape at signed distance d (antialiased over a pixel). */
+  const cov = (d: number) => clamp01(0.5 - d / px)
+
+  const [h, s, l] = toHsl(hex(look.color))
+  const mid = hex(look.color)
+  const deep = fromHsl(h, Math.min(1, s * 1.05), l * 0.42)
+  const lit = fromHsl(h, Math.min(1, s * 1.08), Math.min(0.8, l + (1 - l) * 0.24))
+  const pupil = fromHsl(h, s * 0.7, l * 0.24)
+  const strokes = look.lashes ? lashStrokes() : []
+  const lidK = look.lashes ? 1 : 0.8
+  const lidColor = look.lid ? hex(look.lid) : null
+
+  const tc = Math.cos(EYE.tilt)
+  const ts = Math.sin(EYE.tilt)
+  for (let j = 0; j < size; j++) {
+    const y0 = ((j + 0.5) / size) * 2 * reach - reach
+    for (let i = 0; i < size; i++) {
+      const x0 = ((i + 0.5) / size) * 2 * reach - reach
+      // (Turned so the top leans out.)
+      const x = x0 * tc + y0 * ts
+      const y = y0 * tc - x0 * ts
+      let c: RGB = LINE
+      let a = 0
+      const over = (col: RGB, alpha: number) => {
+        if (alpha <= 0) return
+        const na = alpha + a * (1 - alpha)
+        c = mix(c, col, a <= 0 ? 1 : alpha / na)
+        a = na
+      }
+      const dE = ellipse(x, y, 0, 0, A, 1)
+      // Round the eye from the outer corner: 0° out, 90° up, 180° toward the nose.
+      const deg = (Math.atan2(y, -x / A) * 180) / Math.PI
+      if (dE < 0.06) {
+        // The white: shaded under the lid and soft at its edge.
+        let w = mix(WHITE, LID_SHADE, smooth(0.25, 0.85, y) * 0.9)
+        w = mix(w, EDGE_SHADE, smooth(-0.14, 0, dE) * 0.8)
+        over(w, cov(dE))
+        // The iris, inside the eye.
+        const dI = ellipse(x, y, icx, icy, ia, ib)
+        if (dI < px) {
+          const qy = (y - icy) / ib
+          const rho = Math.hypot((x - icx) / ia, qy)
+          let col = mix(mid, deep, smooth(-0.2, 0.85, qy) * 0.9)
+          col = mix(col, lit, smooth(-0.35, -0.95, qy) * 0.55 * (1 - smooth(0.9, 1, rho)))
+          col = mix(col, deep, smooth(0.75, 1, rho) * 0.55)
+          col = mix(col, pupil, smooth(0.07, -0.07, ellipse(x, y, pcx, pcy, pa, pb)) * 0.6)
+          over(col, Math.min(cov(dI), cov(dE)))
+        }
+        // The shine.
+        over(WHITE, cov(Math.hypot(x - sx, y - sy) - sr) * cov(dE))
+        // Heavy lids: the face's color over the top of the eye, a line along their edge.
+        if (lidColor) {
+          const edge = 0.16 + 0.1 * (1 - (x / A) ** 2)
+          over(lidColor, cov(edge - y) * cov(dE - 0.02))
+          over(LINE, cov(Math.abs(y - edge) - 0.045 * (0.5 + 0.5 * smooth(0.6, -0.8, x / A))) * cov(dE))
+        }
+        // A thin soft edge all round (where there's no lid line), so the white shows on a white face too.
+        const lidEdge = lidColor ? 0.16 + 0.1 * (1 - (x / A) ** 2) : Infinity
+        over(LINE, cov(Math.abs(dE + 0.004) - 0.016) * 0.32 * cov(y - lidEdge))
+        // The upper lid line: inside the edge, thickest at the outer top.
+        if (!lidColor && deg > 0) {
+          const t = profile(LID, deg) * lidK
+          if (t > 0) over(LINE, Math.min(cov(dE - Math.min(0.035, t * 0.3)), cov(-(dE + t))))
+        }
+      }
+      for (const st of strokes) {
+        const d = strokeDistance(st, x, y)
+        if (d < px) over(LINE, cov(d))
+      }
+      const k = (j * size + i) * 4
+      out[k] = Math.round(c[0])
+      out[k + 1] = Math.round(c[1])
+      out[k + 2] = Math.round(c[2])
+      out[k + 3] = Math.round(a * 255)
+    }
+  }
+  return out
+}
+
+// ---- Textures and materials, one per picture, shared for the whole visit (like the toon materials) ----
+
+const TEX = 512
+const materials = new Map<string, MeshToonMaterial>()
+function eyeMaterial(look: EyeLook) {
+  const key = `${look.color}|${look.lashes ? 1 : 0}|${look.lid ?? ''}`
+  let m = materials.get(key)
+  if (!m) {
+    const tex = new DataTexture(paintEye(look, TEX), TEX, TEX, RGBAFormat, UnsignedByteType)
+    tex.colorSpace = SRGBColorSpace
+    tex.magFilter = LinearFilter
+    tex.minFilter = LinearMipmapLinearFilter
+    tex.generateMipmaps = true
+    tex.anisotropy = 4
+    tex.needsUpdate = true
+    // Lying a hair off the face, drawn after it (see-through round the edge): never into the depth, so nothing hides
+    // behind its clear corners.
+    m = new MeshToonMaterial({ map: tex, gradientMap: toonGradient(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })
+    materials.set(key, m)
+  }
+  return m
+}
+
+// ---- The skin each eye is painted on, traced onto the face ----
+
+/** Where one eye goes: its middle (head-local x, y), which way the face looks there (yaw, radians), its half-height. */
+interface Place {
+  x: number
+  y: number
+  yaw: number
+  b: number
+}
+
+const SKIN = 26
+const CELLS = 10
+
+/** The face under one eye: a grid of `SKIN`² cells over the picture, each corner where a ray from in front first meets
+ *  `face`, a hair (`lift`) out from it, with the face's own normal there (so it shades exactly like the fur round it).
+ *  `mirror` flips the picture (the right eye). Positions are relative to `origin` (the eye group's place). */
+function skin(face: readonly BufferGeometry[], p: Place, lift: number, mirror: boolean, origin: Vector3): BufferGeometry {
+  const half = EYE.reach * p.b
+  const cos = Math.cos(p.yaw)
+  const sin = Math.sin(p.yaw)
+  // The eye's frame: X across the face, Y up, Z out of it, from the eye's middle on the face.
+  const X = new Vector3(cos, 0, -sin)
+  const Z = new Vector3(sin, 0, cos)
+  const O = new Vector3(p.x, p.y, frontAt(face, p.x, p.y))
+  // Every front-ish triangle over the picture, in the frame (u across, v up, w out), sorted into cells.
+  const tris: number[] = []
+  const cells: number[][] = Array.from({ length: CELLS * CELLS }, () => [])
+  const cell = (t: number) => Math.min(CELLS - 1, Math.max(0, Math.floor(((t + half) / (2 * half)) * CELLS)))
+  const q = new Vector3()
+  const n = new Vector3()
+  for (const g of face) {
+    const pos = g.attributes.position
+    const nor = g.attributes.normal
+    if (!pos || !nor) continue
+    const idx = g.index
+    const count = idx ? idx.count : pos.count
+    const corner = new Array<number>(18)
+    for (let t = 0; t + 2 < count; t += 3) {
+      let minU = Infinity
+      let maxU = -Infinity
+      let minV = Infinity
+      let maxV = -Infinity
+      let maxW = -Infinity
+      for (let k = 0; k < 3; k++) {
+        const vi = idx ? idx.getX(t + k) : t + k
+        q.set(pos.getX(vi), pos.getY(vi), pos.getZ(vi)).sub(O)
+        const u = q.dot(X)
+        const v = q.y
+        const w = q.dot(Z)
+        n.set(nor.getX(vi), nor.getY(vi), nor.getZ(vi))
+        corner[k * 6] = u
+        corner[k * 6 + 1] = v
+        corner[k * 6 + 2] = w
+        corner[k * 6 + 3] = n.x
+        corner[k * 6 + 4] = n.y
+        corner[k * 6 + 5] = n.z
+        minU = Math.min(minU, u)
+        maxU = Math.max(maxU, u)
+        minV = Math.min(minV, v)
+        maxV = Math.max(maxV, v)
+        maxW = Math.max(maxW, w)
+      }
+      // (The back of the head, and anything off the picture, can't be the face under it.)
+      if (maxW < -half || maxU < -half || minU > half || maxV < -half || minV > half) continue
+      const id = tris.length / 18
+      tris.push(...corner)
+      for (let cu = cell(minU); cu <= cell(maxU); cu++) for (let cv = cell(minV); cv <= cell(maxV); cv++) cells[cv * CELLS + cu].push(id)
+    }
+  }
+  // Each corner of the skin: the frontmost face under it.
+  const side = SKIN + 1
+  const pos = new Float32Array(side * side * 3)
+  const nor = new Float32Array(side * side * 3)
+  const uv = new Float32Array(side * side * 2)
+  const hit = new Uint8Array(side * side)
+  for (let j = 0; j < side; j++) {
+    for (let i = 0; i < side; i++) {
+      const u = -half + (2 * half * i) / SKIN
+      const v = -half + (2 * half * j) / SKIN
+      let best = -Infinity
+      let nx = 0
+      let ny = 0
+      let nz = 0
+      for (const id of cells[cell(v) * CELLS + cell(u)]) {
+        const o = id * 18
+        const u0 = tris[o]
+        const v0 = tris[o + 1]
+        const u1 = tris[o + 6]
+        const v1 = tris[o + 7]
+        const u2 = tris[o + 12]
+        const v2 = tris[o + 13]
+        const d = (v1 - v2) * (u0 - u2) + (u2 - u1) * (v0 - v2)
+        if (Math.abs(d) < 1e-14) continue
+        const l0 = ((v1 - v2) * (u - u2) + (u2 - u1) * (v - v2)) / d
+        const l1 = ((v2 - v0) * (u - u2) + (u0 - u2) * (v - v2)) / d
+        const l2 = 1 - l0 - l1
+        if (l0 < -1e-7 || l1 < -1e-7 || l2 < -1e-7) continue
+        const w = l0 * tris[o + 2] + l1 * tris[o + 8] + l2 * tris[o + 14]
+        if (w <= best) continue
+        best = w
+        nx = l0 * tris[o + 3] + l1 * tris[o + 9] + l2 * tris[o + 15]
+        ny = l0 * tris[o + 4] + l1 * tris[o + 10] + l2 * tris[o + 16]
+        nz = l0 * tris[o + 5] + l1 * tris[o + 11] + l2 * tris[o + 17]
+      }
+      const k = j * side + i
+      if (best === -Infinity) continue
+      hit[k] = 1
+      q.copy(O).addScaledVector(X, u).addScaledVector(Z, best + lift)
+      q.y += v
+      q.sub(origin)
+      pos.set([q.x, q.y, q.z], k * 3)
+      n.set(nx, ny, nz).normalize()
+      nor.set([n.x, n.y, n.z], k * 3)
+      uv.set([mirror ? 1 - i / SKIN : i / SKIN, j / SKIN], k * 2)
+    }
+  }
+  const index: number[] = []
+  for (let j = 0; j < SKIN; j++)
+    for (let i = 0; i < SKIN; i++) {
+      const a = j * side + i
+      const b = a + 1
+      const c = a + side
+      const d = c + 1
+      if (!(hit[a] && hit[b] && hit[c] && hit[d])) continue
+      index.push(a, b, d, a, d, c)
+    }
+  const g = new BufferGeometry()
+  g.setAttribute('position', new BufferAttribute(pos, 3))
+  g.setAttribute('normal', new BufferAttribute(nor, 3))
+  g.setAttribute('uv', new BufferAttribute(uv, 2))
+  g.setIndex(index)
+  g.computeBoundingSphere()
+  return g
+}
+
+/** How far out the face is (z) straight in front of (x, y): its frontmost triangle there. */
+function frontAt(face: readonly BufferGeometry[], x: number, y: number) {
+  let best = -Infinity
+  for (const g of face) {
+    const pos = g.attributes.position
+    if (!pos) continue
+    const idx = g.index
+    const count = idx ? idx.count : pos.count
+    for (let t = 0; t + 2 < count; t += 3) {
+      const i0 = idx ? idx.getX(t) : t
+      const i1 = idx ? idx.getX(t + 1) : t + 1
+      const i2 = idx ? idx.getX(t + 2) : t + 2
+      const x0 = pos.getX(i0)
+      const y0 = pos.getY(i0)
+      const x1 = pos.getX(i1)
+      const y1 = pos.getY(i1)
+      const x2 = pos.getX(i2)
+      const y2 = pos.getY(i2)
+      if ((x < x0 && x < x1 && x < x2) || (x > x0 && x > x1 && x > x2) || (y < y0 && y < y1 && y < y2) || (y > y0 && y > y1 && y > y2)) continue
+      const d = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
+      if (Math.abs(d) < 1e-14) continue
+      const l0 = ((y1 - y2) * (x - x2) + (x2 - x1) * (y - y2)) / d
+      const l1 = ((y2 - y0) * (x - x2) + (x0 - x2) * (y - y2)) / d
+      const l2 = 1 - l0 - l1
+      if (l0 < -1e-7 || l1 < -1e-7 || l2 < -1e-7) continue
+      best = Math.max(best, l0 * pos.getZ(i0) + l1 * pos.getZ(i1) + l2 * pos.getZ(i2))
+    }
+  }
+  return best === -Infinity ? 0 : best
+}
+
+/** What the eyes keep so they can be traced again onto another face (Hou Hou's own head). */
+interface EyeState {
+  places: Place[]
+  lift: number
+  meshes: Mesh[]
+  bag: Bag
+}
+
+const unsquash = new Matrix4()
+
+/** One painted eye on its skin. A blink (the eye group's `scale.y`) squashes the picture inside the skin, which stays
+ *  on the face. */
+function eyeMesh(eyes: Group, geo: BufferGeometry, material: MeshToonMaterial) {
+  const mesh = new Mesh(geo, material)
+  let squash = 1
+  let base = (geo.attributes.uv.array as Float32Array).slice()
+  mesh.userData.reset = (g: BufferGeometry) => {
+    base = (g.attributes.uv.array as Float32Array).slice()
+    squash = 1
+  }
+  mesh.onBeforeRender = () => {
+    const k = Math.max(0.04, eyes.scale.y)
+    // Undo the group's squash on the skin (it would push the skin into the face or off it)...
+    mesh.matrixWorld.multiplyMatrices(eyes.matrixWorld, unsquash.makeScale(1, 1 / k, 1))
+    // ...and squash the picture instead, round the eye's middle.
+    if (k !== squash) {
+      squash = k
+      const uv = mesh.geometry.attributes.uv as BufferAttribute
+      const a = uv.array as Float32Array
+      for (let i = 1; i < a.length; i += 2) a[i] = 0.5 + (base[i] - 0.5) / k
+      uv.needsUpdate = true
+    }
+  }
+  return mesh
+}
+
+/** The two eyes for a rig, painted for `look` and traced onto `face` (head-local parts, before any hair, hats or
+ *  glasses go on), added to `eyes` (the eye group, already in its place). `x` is the right eye's middle (the left one
+ *  is at -x), `y` both eyes' height and `size` the rig's eye size (Frame.eyeSize), all head-local; `R` the head's
+ *  radius; `yaw(x)` how the face turns at x. */
+export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometry[], o: { x: number; y: number; size: number; R: number; yaw: (x: number) => number }, bag: Bag) {
+  const b = o.size * EYE.scale
+  const places: Place[] = [-1, 1].map((s) => ({ x: s * o.x, y: o.y, yaw: o.yaw(s * o.x) * EYE.turn, b }))
+  const lift = 0.004 * o.R
+  const material = eyeMaterial(look)
+  const meshes = places.map((p, i) => {
+    const mesh = eyeMesh(eyes, bag.add(skin(face, p, lift, i === 1, eyes.position)), material)
+    eyes.add(mesh)
+    return mesh
+  })
+  const state: EyeState = { places, lift, meshes, bag }
+  eyes.userData.painted = state
+}
+
+/** Traces a rig's painted eyes onto another face (`face`: head-local parts or the merged head), where the eye group is
+ *  now (its height moved): for a head built over the rig's own (Hou Hou's). */
+export function retraceEyes(eyes: Group, face: readonly BufferGeometry[]) {
+  const state = eyes.userData.painted as EyeState | undefined
+  if (!state) return
+  state.meshes.forEach((mesh, i) => {
+    const p = { ...state.places[i], y: eyes.position.y }
+    const g = state.bag.add(skin(face, p, state.lift, i === 1, eyes.position))
+    mesh.geometry.dispose()
+    mesh.geometry = g
+    ;(mesh.userData.reset as (g: BufferGeometry) => void)(g)
+  })
+}

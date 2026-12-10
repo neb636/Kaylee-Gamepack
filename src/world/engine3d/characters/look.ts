@@ -64,8 +64,10 @@ export interface Look {
   /** A sculpted fox's ears short and low (the Arctic fox). */
   ears?: 'short'
   extras?: Extra[]
-  /** Lashes on the eyes. */
+  /** Lashes on the eyes: the lid line's wing and two flicks at the outer corner. */
   lashes?: boolean
+  /** The color of their irises (eyes.ts); a warm brown when unset. */
+  eyeColor?: string
   /** A plain chest: no species marking on it (a spirit bear is a black bear, so no sun bear's cream crescent). */
   plainChest?: boolean
   /** A big open happy mouth instead of a small smile. */
