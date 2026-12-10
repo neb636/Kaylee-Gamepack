@@ -1,9 +1,0 @@
-{
-  "title": "The art crew",
-  "checkIn": "fix",
-  "kaylee": "Nothing changes in the game yet. From the next toy on, Fable agents draw every 2D piece and every 3D character, an Opus agent builds 3D props, and a Fable art director writes the briefs and reviews lineups. Every artist looks at one sheet per round, like these.",
-  "pictures": [
-    { "title": "A 3D character's round (Agong)", "after": "pics/agong-sheet.jpg", "caption": "Front, 3/4, side, back, face, an action, and a lineup: one image per polish round" },
-    { "title": "A 2D puppet's round (Pip)", "after": "pics/pip-sheet.jpg", "caption": "Idle and actions frame by frame; reference pictures go first when there are some" }
-  ]
-}
