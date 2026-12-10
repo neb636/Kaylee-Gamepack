@@ -1,11 +1,11 @@
 // The eyes every code-built character has (2026-12-10): painted the way the modelled Kaylee's and Mom's are, and laid
 // flat on the face instead of an ink bead stuck on it.
 //
-// The look, measured off the modelled Kaylee's eye: a round eye a little taller than wide; a big iris pushed toward the
-// nose (its inner edge is the eye's inner edge), so the white shows only as a crescent on the outer side; a thick
-// upper lid line, thickest at the outer top and thinning toward the nose, with a little wing and two lash flicks at the
-// outer corner (`lashes`); no dark line along the bottom, just a soft edge; one big round shine up toward the nose.
-// The iris is darker under the lid and lighter at the bottom, with a soft pupil: any `color` reads as an eye.
+// The look, measured off the modelled Kaylee's eye: a round eye a little taller than wide; a big round iris pushed
+// toward the nose (its inner edge is the eye's inner edge), so the white shows only as a crescent on the outer side; a
+// thick upper lid line, thickest at the outer top and thinning toward the nose, with a little wing and two lash flicks
+// at the outer corner (`lashes`); no dark line along the bottom, just a soft edge; one big round shine up toward the
+// nose. The iris is darker under the lid and lighter at the bottom, with a soft pupil: any `color` reads as an eye.
 //
 // The picture is drawn pixel by pixel (no canvas: iPad dithers canvas gradients, softTexture.ts) and is the same for
 // every eye of that color; the right eye is the left one mirrored. Each eye is a thin skin traced onto the face it sits
@@ -22,11 +22,12 @@ export const EYE = {
   /** The eye's half-width (wider than the modelled Kaylee's 0.84 measured flat: the face curving away narrows it, and
    *  next to her and Mom anything less reads tall). How far its top leans out is EyeProps.tilt. */
   width: 1.02,
-  /** The iris: half-width and half-height, and its middle (toward the nose and a touch low). */
-  iris: [0.78, 0.9] as const,
+  /** The iris: a circle (half-width and half-height, the same area as the modelled Kaylee's slightly tall one), and its
+   *  middle (toward the nose and a touch low). */
+  iris: [0.84, 0.84] as const,
   irisAt: [0.22, -0.07] as const,
-  /** The soft pupil in it (half-width, half-height), from the iris's middle. */
-  pupil: [0.33, 0.36] as const,
+  /** The soft pupil in it (half-width, half-height: round too), from the iris's middle. */
+  pupil: [0.345, 0.345] as const,
   pupilAt: [0.02, -0.05] as const,
   /** The shine: its middle and radius. */
   shine: [0.36, 0.32, 0.2] as const,
