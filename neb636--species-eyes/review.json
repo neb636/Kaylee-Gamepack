@@ -1,11 +1,10 @@
 {
-  "title": "Thailand eyes: every animal gets its own starting eye",
+  "title": "Thailand eyes: a starting eye per animal",
   "checkIn": "fix",
-  "kaylee": "The coach, Moon the sun bear, Pao the hornbill, the Samet captain and Pa Kai have the new painted eyes, and every puppy, pony, buffalo, elephant, raccoon, beaver, otter and gecko eye is fitted to its own head.",
+  "kaylee": "The coach, Moon the sun bear, Pao the hornbill, the Samet captain and Pa Kai have the new painted eyes, each fitted to its animal's head. Everyone who already had painted eyes looks exactly as before.",
   "questions": [
     "Moon's lighter honey eyes on her dark fur: keep them, or dark brown like everyone else?",
-    "Move the rest of the monkeys, bears and Koh Samet's cast onto their animal's eye next: yes or no?",
-    "The gecko's eyes are still the biggest: keep, or smaller?"
+    "Move the rest of the monkeys, bears and Koh Samet's cast onto their animal's eye next: yes or no?"
   ],
   "links": [
     { "label": "The coach in the lab", "hash": "#/world/characters/coach?shot=face" },
@@ -13,8 +12,6 @@
     { "label": "Pao in the lab", "hash": "#/world/characters/pao?shot=face" }
   ],
   "pictures": [
-    { "title": "New: monkey, sun bear, hornbill, pelican", "before": "pics/before-0.jpg", "after": "pics/after-0.jpg", "caption": "Bead eyes before. The monkey's sit inside its mask, the bear's are honey so they show on dark fur, and the hornbill has pale patches round its eyes." },
-    { "title": "Hen, and the copied eyes refitted", "before": "pics/before-1.jpg", "after": "pics/after-1.jpg", "caption": "Pa Kai is new. The puppy, pony and buffalo had small near-black button eyes: now they're bigger, warmer brown, and the iris sits nearer the middle." },
-    { "title": "Raccoon, beaver, otter, elephant", "before": "pics/before-2.jpg", "after": "pics/after-2.jpg", "caption": "Same base, fitted to each head. The characters you tuned in the lab (Agong, Jum, Bird, BB, Lung Kwai, the mushroom farmer) didn't change." }
+    { "title": "New: monkey, sun bear, hornbill, pelican, hen", "before": "pics/before-0.jpg", "after": "pics/after-0.jpg", "caption": "Bead eyes before. The monkey's sit inside its mask, the bear's are honey so they show on dark fur, and the hornbill has pale patches round its eyes." }
   ]
 }
