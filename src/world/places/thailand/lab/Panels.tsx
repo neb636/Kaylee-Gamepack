@@ -632,17 +632,19 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
   // Looks without `eye` props still have the old bead eyes: try the painted ones on them first.
   if (!look.eye && !view.eye)
     return (
-      <Section title="Eyes" aside={<Toggle on={false} onChange={() => set({ eye: formatEye({ width: 1 }) })} label="Try the new painted eyes" />}>
+      <Section title="Eyes" aside={<Toggle on={false} onChange={() => set({ eye: formatEye({ lashes: !!look.lashes }) })} label="Try the new painted eyes" />}>
         <span className="cl-sub">Old bead eyes. Switch on to try the new painted ones.</span>
       </Section>
     )
   const own = withEye(look.eye, tried)
-  const p = eyeProps({ lashes: !!look.lashes, ...own })
+  const p = eyeProps({ lashes: !!look.lashes, ...own }, look.species)
+  // Their animal's starting eye (SPECIES_EYE): what to paste is only what differs from it.
+  const base = eyeProps({}, look.species)
   const brow = browProps(own.brow)
   const put = (patch: Partial<EyeProps>) => set({ eye: formatEye({ ...tried, ...patch }) })
   const putBrow = (patch: Partial<BrowProps> | null) => put({ brow: patch && { ...(tried.brow ?? {}), ...patch } })
   // What to paste into their look: only what differs from the standard (lashes stay the look's own field).
-  const props: Record<string, unknown> = Object.fromEntries(Object.entries(p).filter(([k, v]) => k !== 'lashes' && k !== 'brow' && v !== EYE_DEFAULTS[k as keyof EyeProps]))
+  const props: Record<string, unknown> = Object.fromEntries(Object.entries(p).filter(([k, v]) => k !== 'lashes' && k !== 'brow' && v !== base[k as keyof EyeProps]))
   if (own.brow === null) props.brow = null
   else if (brow) props.brow = { style: brow.style, ...Object.fromEntries(Object.entries(brow).filter(([k, v]) => k !== 'style' && v !== BROW_DEFAULTS[k as keyof BrowProps])) }
   const code = `eye: ${JSON.stringify(props).replace(/"(\w+)":/g, '$1: ').replace(/,/g, ', ').replace(/"/g, "'")}${p.lashes !== !!look.lashes ? `, lashes: ${p.lashes}` : ''}`

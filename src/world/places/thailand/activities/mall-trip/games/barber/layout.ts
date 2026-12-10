@@ -67,7 +67,7 @@ export const ENOUGH_KID = 5
  *  art gate. Whatever she makes: "close enough!". */
 export type Card = 'spiky' | 'pigtails' | 'curly'
 export const CUSTOMERS: { card: Card; look: Look }[] = [
-  { card: 'spiky', look: { species: 'puppy', height: 1.0, fur: '#F2D3A8', light: '#FFF4E4', dark: '#6B4C52', ear: '#D9A877', outfit: { kind: 'tee', color: '#8FE3C8', shorts: '#5D7BB0' }, open: true, eye: { color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, tilt: 6, spacing: 0.825 } } },
-  { card: 'pigtails', look: { species: 'pony', height: 1.05, fur: '#FFE0EC', light: '#FFF6FA', dark: '#B07A8A', ear: '#FFB8CC', mane: ['#B9A6F5', '#FF8FB8'], hair: 'medium', outfit: { kind: 'dress', color: '#FBEA9A' }, lashes: true, eye: { color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, tilt: 6, spacing: 0.825 } } },
-  { card: 'curly', look: { species: 'panda', height: 1.0, fur: '#FFF6EE', light: '#FFFDF8', dark: '#4A3F4F', ear: '#FFB3C7', outfit: { kind: 'tee', color: '#FF8FB8' }, eye: { color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, tilt: 6, spacing: 0.825 } } },
+  { card: 'spiky', look: { species: 'puppy', height: 1.0, fur: '#F2D3A8', light: '#FFF4E4', dark: '#6B4C52', ear: '#D9A877', outfit: { kind: 'tee', color: '#8FE3C8', shorts: '#5D7BB0' }, open: true, eye: { iris: 1.12 } } },
+  { card: 'pigtails', look: { species: 'pony', height: 1.05, fur: '#FFE0EC', light: '#FFF6FA', dark: '#B07A8A', ear: '#FFB8CC', mane: ['#B9A6F5', '#FF8FB8'], hair: 'medium', outfit: { kind: 'dress', color: '#FBEA9A' }, lashes: true, eye: { iris: 1.12 } } },
+  { card: 'curly', look: { species: 'panda', height: 1.0, fur: '#FFF6EE', light: '#FFFDF8', dark: '#4A3F4F', ear: '#FFB3C7', outfit: { kind: 'tee', color: '#FF8FB8' }, eye: { iris: 1.12 } } },
 ]

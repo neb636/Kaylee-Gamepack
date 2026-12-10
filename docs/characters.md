@@ -51,7 +51,9 @@ pose (lean, settle); never jump between poses in one frame.
   character. Set them on the look: `eye: { color, width, height, iris, irisX, tilt, spacing, lashes, brow }` (`EyeProps` in
   `look.ts`; `eye: {}` is the standard eye). Brows: `brow: { style, color, gap, thickness, length, angle }`, style
   soft/arch/straight/bushy; leave `brow` unset to keep the head's own brows, `null` for none. Every number is clamped to
-  `EYE_RANGE` / `BROW_RANGE`, so eyes differ like people's without changing style. A look without `eye` still gets the
+  `EYE_RANGE` / `BROW_RANGE`, so eyes differ like people's without changing style. Each animal has a starting eye
+  under the look's props (`SPECIES_EYE` in `eyes.ts`: size, spacing, iris position, a lighter iris on dark fur), so a
+  new monkey or bear starts from `eye: {}`; when a lab tweak suits every one of that animal, move it there. A look without `eye` still gets the
   old ink beads; give it `eye` props when you touch it.
   - The user tunes eyes in the character lab and sends a link like `#/world/characters/<id>?eye=height:0.85,brow.gap:1.6`:
     copy those values into the look as they are.

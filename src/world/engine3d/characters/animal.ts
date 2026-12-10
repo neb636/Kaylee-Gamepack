@@ -164,7 +164,7 @@ function frameOf(look: Look): Frame {
     // Painted eyes (a look with `eye` props) are set wide, like the modelled Kaylee's and Mom's, times their own
     // spacing: so glasses, patches and brows built round the eyes move with them.
     eyeX: look.eye
-      ? (seaOtter ? 0.47 * R : look.species === 'raccoon' ? 0.46 * R : look.species === 'hornbill' || look.species === 'gecko' ? 0.47 * R : 0.45 * R) * eyeProps(look.eye).spacing
+      ? (seaOtter ? 0.47 * R : look.species === 'raccoon' ? 0.46 * R : look.species === 'hornbill' || look.species === 'gecko' ? 0.47 * R : 0.45 * R) * eyeProps(look.eye, look.species).spacing
       : seaOtter ? 0.47 * R : look.species === 'raccoon' ? 0.43 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.37 * R : look.species === 'hornbill' || look.species === 'gecko' ? 0.46 * R : bird ? 0.42 * R : 0.36 * R,
     eyeY: look.species === 'moose' ? 0.18 * R : seaOtter ? 0.16 * R : look.species === 'beaver' ? 0.19 * R : look.species === 'gecko' ? 0.2 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.12 * R : penguin ? 0.02 * R : bird ? 0.14 * R : 0.05 * R,
     eyeSize: (look.species === 'gecko' ? 0.3 : 0.21) * R,
@@ -1056,7 +1056,14 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     case 'hornbill': {
       mouthAt = [0, headY - 0.45 * R, 0.95 * R]
       head.push(P.sphere(R, look.fur, { at: [0, headY, 0] }, 26))
-      for (const s of [-1, 1]) head.push(P.sphere(0.42 * R, look.light, { at: [s * 0.42 * R, headY + 0.02 * R, 0.62 * R], scale: [1, 1.05, 0.55] }))
+      // The pale patches round the eyes: painted eyes get theirs flush on the face round each eye (the old ones sat
+      // behind the head's curve, so only a sliver showed beside the eye).
+      for (const s of [-1, 1])
+        head.push(
+          painted
+            ? P.sphere(0.3 * R, look.light, { at: on(s * eyeX, eyeY - 0.02 * R, -0.115 * R), rot: turnTo(s * eyeX), scale: [1, 1.12, 0.4] })
+            : P.sphere(0.42 * R, look.light, { at: [s * 0.42 * R, headY + 0.02 * R, 0.62 * R], scale: [1, 1.05, 0.55] }),
+        )
       // The big curved beak (pointing forward and down, narrow, so her face shows) and the casque on top of it.
       head.push(P.cone(0.32 * R, 1.45 * R, look.dark, { at: [0, headY - 0.32 * R, 1.35 * R], rot: [2.05, 0, 0], scale: [0.62, 1, 1.25] }))
       head.push(P.capsule(0.2 * R, 0.55 * R, '#FFD45C', { at: [0, headY + 0.22 * R, 1.0 * R], rot: [Math.PI / 2 + 0.3, 0, 0], scale: [0.65, 1, 0.8] }))
@@ -1199,7 +1206,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const eyeGroup = new Group()
   eyeGroup.position.y = headY + eyeY
   if (painted) {
-    const eye = eyeProps({ lashes: !!look.lashes, ...look.eye })
+    const eye = eyeProps({ lashes: !!look.lashes, ...look.eye }, look.species)
     const eyeLook = { ...eye, lid: look.extras?.includes('lids') ? look.light : undefined }
     const at = { x: eyeX, y: headY + eyeY, size: eyeSize, R, yaw: (x: number) => turnTo(x)[1] }
     addEyes(eyeGroup, eyeLook, face, at, bag)

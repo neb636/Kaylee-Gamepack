@@ -15,7 +15,7 @@
 import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshToonMaterial, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector3, type Group } from 'three'
 import type { Bag } from '../dispose'
 import { toonGradient } from '../toon'
-import type { BrowProps, EyeProps } from './look'
+import type { BrowProps, EyeProps, Species } from './look'
 
 /** The eye's proportions (the standard eye; a look's `eye` props scale them, EyeProps), in eye half-heights (1: from the eye's middle to its top). Outer side at -x, the nose at +x. */
 export const EYE = {
@@ -42,6 +42,30 @@ export const EYE = {
 
 /** The standard eye (every prop at its middle). */
 export const EYE_DEFAULTS: EyeProps = { color: '#633219', width: 1, height: 1, iris: 1, irisX: 0, tilt: 8, spacing: 1, lashes: false }
+
+/** Each animal's starting eye (2026-12-10), under a look's own props: the standard was drawn on the fox and the
+ *  penguin, and on other heads it read as small dark buttons glancing sideways. So most animals get bigger eyes with the
+ *  iris nearer the middle (`irisX`), set where their face has room: the monkey's inside its heart-shaped mask, the
+ *  gecko's smaller (its old eyes were bigger), the hen's and pelican's a little closer. Animals with dark fur round the
+ *  eyes (the sun bear) get a lighter honey iris, or the eye is lost in the fur. Tune one in the lab, then move what
+ *  suits every one of that animal here. */
+export const SPECIES_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
+  monkey: { width: 0.95, height: 0.8, iris: 1.06, irisX: 0.4, spacing: 0.77 },
+  bear: { width: 1.05, height: 0.92, iris: 1.06, irisX: 0.4, spacing: 0.9, color: '#8A5426' },
+  hornbill: { width: 0.95, height: 0.85, iris: 1.06, irisX: 0.4, spacing: 1 },
+  pelican: { width: 0.95, height: 0.85, iris: 1.12, irisX: 0.5, spacing: 0.88 },
+  hen: { width: 0.95, height: 0.85, iris: 1.12, irisX: 0.5, spacing: 0.85, tilt: 2 },
+  puppy: { width: 1.1, height: 1, iris: 1.06, irisX: 0.4, spacing: 0.95, tilt: 4 },
+  pony: { width: 1.1, height: 1, iris: 1.06, irisX: 0.4, spacing: 0.95, tilt: 4 },
+  buffalo: { width: 1.05, height: 0.95, iris: 1.06, irisX: 0.4, spacing: 0.9, tilt: 5 },
+  beaver: { width: 1.1, height: 1, iris: 1.06, irisX: 0.45, spacing: 0.95, tilt: 4 },
+  panda: { width: 1.1, height: 1, iris: 1.06, irisX: 0.4, spacing: 0.92, tilt: 4 },
+  elephant: { width: 1.1, height: 1, iris: 1.06, irisX: 0.4, spacing: 0.945, tilt: 4 },
+  raccoon: { width: 1, height: 0.92, iris: 1.06, irisX: 0.4, spacing: 0.935, tilt: 4 },
+  otter: { width: 1, height: 0.92, iris: 1.06, irisX: 0.4, spacing: 0.88, tilt: 4 },
+  tortoise: { width: 1, height: 0.92, iris: 1.06, irisX: 0.4, spacing: 0.9, tilt: 4 },
+  gecko: { width: 0.9, height: 0.7, iris: 1.06, irisX: 0.4, spacing: 0.98, tilt: 4 },
+}
 
 /** The most each number may go either way (the lab's sliders use the same). */
 export const EYE_RANGE = {
@@ -82,9 +106,10 @@ export function browProps(own?: Partial<BrowProps> | null): BrowProps | null {
   return out
 }
 
-/** The props for a look's eyes: theirs over the standard's, each number kept in its range. */
-export function eyeProps(own?: Partial<EyeProps>): EyeProps {
-  const out: EyeProps = { ...EYE_DEFAULTS, ...own }
+/** The props for a look's eyes: theirs over their animal's (SPECIES_EYE) over the standard's, each number kept in its
+ *  range. */
+export function eyeProps(own?: Partial<EyeProps>, species?: Species): EyeProps {
+  const out: EyeProps = { ...EYE_DEFAULTS, ...(species && SPECIES_EYE[species]), ...own }
   for (const k of Object.keys(EYE_RANGE) as EyeNumber[]) {
     const [lo, hi] = EYE_RANGE[k]
     const v = Number(out[k])

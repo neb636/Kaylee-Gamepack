@@ -2,8 +2,8 @@
 // builds any of them in 3D. Thailand's family are Looks (places/thailand/characters/looks.ts), and so is any country's
 // 3D friend. Pure data (no three.js).
 
-/** One character's eyes, like a component's props: `Look.eye` sets any of these, the rest are the standard eye's
- *  (eyes.ts draws them). Every number but `tilt` is a multiple of the standard (1). `eyeProps()` fills them in and keeps
+/** One character's eyes, like a component's props: `Look.eye` sets any of these, the rest are their animal's
+ *  (eyes.ts SPECIES_EYE), then the standard eye's (eyes.ts draws them). Every number but `tilt` is a multiple of the standard (1). `eyeProps()` fills them in and keeps
  *  each inside EYE_RANGE, so a tweak never breaks the drawing: people's eyes differ a little, not into another style. */
 export interface EyeProps {
   /** The iris's color (`#RRGGBB`). */
