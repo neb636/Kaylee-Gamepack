@@ -74,17 +74,17 @@ export interface EyeLook extends EyeProps {
 function shapes(look: EyeLook) {
   // The width stays as wide when the eye grows taller, and never so wide the lashes run off the picture.
   const A = Math.min(1.4, (EYE.width * look.width) / look.height)
+  // The iris fills the same share of the eye however tall or wide it is (`iris` is that share, 1: the standard's), so
+  // the white shows the same crescent on the outer side; its inner edge is the eye's inner edge (toward the nose).
   const k = look.iris
-  // The iris, as big as asked but always inside the eye with a crescent of white on the outer side; its inner edge is
-  // the eye's inner edge (pushed toward the nose).
-  const ia = Math.min(EYE.iris[0] * k, A * 0.84)
+  const ia = Math.min(EYE.iris[0] * (A / EYE.width) * k, A * 0.86)
   const ib = Math.min(EYE.iris[1] * k, 0.97)
   const icx = A - ia - 0.02
   const icy = EYE.irisAt[1]
   // The pupil and shine go with the iris.
   const pupil = [EYE.pupil[0] * (ia / EYE.iris[0]), EYE.pupil[1] * (ib / EYE.iris[1])] as const
   const pupilAt = [icx + EYE.pupilAt[0], icy + EYE.pupilAt[1]] as const
-  const ks = Math.min(k, ia / EYE.iris[0])
+  const ks = Math.min(k, ia / EYE.iris[0], ib / EYE.iris[1])
   const shine = [icx + (EYE.shine[0] - EYE.irisAt[0]) * ks, icy + (EYE.shine[1] - EYE.irisAt[1]) * ks, EYE.shine[2] * ks] as const
   return { A, ia, ib, icx, icy, pupil, pupilAt, shine, tilt: (look.tilt * Math.PI) / 180, reach: reachOf(A) }
 }

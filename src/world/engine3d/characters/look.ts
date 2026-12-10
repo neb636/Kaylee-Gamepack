@@ -12,7 +12,8 @@ export interface EyeProps {
   width: number
   /** How tall the eye is (1: the standard; the width keeps its size). */
   height: number
-  /** How big the iris is in the eye (less: more white shows on the outer side). */
+  /** How much of the eye the iris fills (1: the standard's share). It grows and shrinks with the eye's width and height
+   *  by itself; less: more white shows on the outer side. */
   iris: number
   /** How far the top of the eye leans out, in degrees (8: the standard; 0: level; less: leaning in, a sleepy look). */
   tilt: number
