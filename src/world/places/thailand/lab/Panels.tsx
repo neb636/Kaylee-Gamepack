@@ -683,6 +683,7 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
       {slider('width', 'Width', 0.05)}
       {slider('height', 'Height', 0.05)}
       {slider('iris', 'Iris', 0.03)}
+      {slider('irisX', 'Iris to middle', 0.05)}
       {slider('tilt', 'Tilt °', 1, 0)}
       {slider('spacing', 'Spacing', 0.02)}
       <Field label="Lashes">

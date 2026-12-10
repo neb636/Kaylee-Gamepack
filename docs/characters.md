@@ -48,7 +48,7 @@ pose (lean, settle); never jump between poses in one frame.
   with the best of the existing cast and fix what looks weaker. Polish within the look (`docs/3d.md`: toon bands,
   ink outlines): silhouette, proportions, shapes, where the bands fall, ink weight, color.
 - **Eyes and brows: use `engine3d/characters/eyes.ts` for every new character.** Never build eyes or brows per
-  character. Set them on the look: `eye: { color, width, height, iris, tilt, spacing, lashes, brow }` (`EyeProps` in
+  character. Set them on the look: `eye: { color, width, height, iris, irisX, tilt, spacing, lashes, brow }` (`EyeProps` in
   `look.ts`; `eye: {}` is the standard eye). Brows: `brow: { style, color, gap, thickness, length, angle }`, style
   soft/arch/straight/bushy; leave `brow` unset to keep the head's own brows, `null` for none. Every number is clamped to
   `EYE_RANGE` / `BROW_RANGE`, so eyes differ like people's without changing style. A look without `eye` still gets the

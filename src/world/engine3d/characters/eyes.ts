@@ -1,11 +1,11 @@
 // The eyes every code-built character has (2026-12-10): painted the way the modelled Kaylee's and Mom's are, and laid
 // flat on the face instead of an ink bead stuck on it.
 //
-// The look, measured off the modelled Kaylee's eye: a round eye a little taller than wide; a big iris pushed toward the
-// nose (its inner edge is the eye's inner edge), so the white shows only as a crescent on the outer side; a thick
-// upper lid line, thickest at the outer top and thinning toward the nose, with a little wing and two lash flicks at the
-// outer corner (`lashes`); no dark line along the bottom, just a soft edge; one big round shine up toward the nose.
-// The iris is darker under the lid and lighter at the bottom, with a soft pupil: any `color` reads as an eye.
+// The look, measured off the modelled Kaylee's eye: a round eye a little taller than wide; a big round iris pushed
+// toward the nose (its inner edge is the eye's inner edge), so the white shows only as a crescent on the outer side; a
+// thick upper lid line, thickest at the outer top and thinning toward the nose, with a little wing and two lash flicks
+// at the outer corner (`lashes`); no dark line along the bottom, just a soft edge; one big round shine up toward the
+// nose. The iris is darker under the lid and lighter at the bottom, with a soft pupil: any `color` reads as an eye.
 //
 // The picture is drawn pixel by pixel (no canvas: iPad dithers canvas gradients, softTexture.ts) and is the same for
 // every eye of that color; the right eye is the left one mirrored. Each eye is a thin skin traced onto the face it sits
@@ -22,11 +22,12 @@ export const EYE = {
   /** The eye's half-width (wider than the modelled Kaylee's 0.84 measured flat: the face curving away narrows it, and
    *  next to her and Mom anything less reads tall). How far its top leans out is EyeProps.tilt. */
   width: 1.02,
-  /** The iris: half-width and half-height, and its middle (toward the nose and a touch low). */
-  iris: [0.78, 0.9] as const,
+  /** The iris: a circle (half-width and half-height, the same area as the modelled Kaylee's slightly tall one), and its
+   *  middle (toward the nose and a touch low). */
+  iris: [0.84, 0.84] as const,
   irisAt: [0.22, -0.07] as const,
-  /** The soft pupil in it (half-width, half-height), from the iris's middle. */
-  pupil: [0.33, 0.36] as const,
+  /** The soft pupil in it (half-width, half-height: round too), from the iris's middle. */
+  pupil: [0.345, 0.345] as const,
   pupilAt: [0.02, -0.05] as const,
   /** The shine: its middle and radius. */
   shine: [0.36, 0.32, 0.2] as const,
@@ -40,15 +41,16 @@ export const EYE = {
 }
 
 /** The standard eye (every prop at its middle). */
-export const EYE_DEFAULTS: EyeProps = { color: '#633219', width: 1, height: 1, iris: 1, tilt: 8, spacing: 1, lashes: false }
+export const EYE_DEFAULTS: EyeProps = { color: '#633219', width: 1, height: 1, iris: 1, irisX: 0, tilt: 8, spacing: 1, lashes: false }
 
 /** The most each number may go either way (the lab's sliders use the same). */
 export const EYE_RANGE = {
   width: [0.85, 1.2],
-  height: [0.85, 1.15],
+  height: [0.685, 1.06],
   iris: [0.85, 1.12],
+  irisX: [0, 1],
   tilt: [-4, 16],
-  spacing: [0.88, 1.1],
+  spacing: [0.77, 1.045],
 } as const satisfies Record<string, readonly [number, number]>
 
 type EyeNumber = keyof typeof EYE_RANGE
@@ -101,18 +103,19 @@ export interface EyeLook extends EyeProps {
 function shapes(look: EyeLook) {
   // The width stays as wide when the eye grows taller, and never so wide the lashes run off the picture.
   const A = Math.min(1.4, (EYE.width * look.width) / look.height)
-  // The iris fills the same share of the eye however tall or wide it is (`iris` is that share, 1: the standard's), so
-  // the white shows the same crescent on the outer side; its inner edge is the eye's inner edge (toward the nose).
-  const k = look.iris
-  const ia = Math.min(EYE.iris[0] * (A / EYE.width) * k, A * 0.86)
-  const ib = Math.min(EYE.iris[1] * k, 0.97)
-  const icx = A - ia - 0.02
+  // The iris keeps its shape however wide or tall the eye is (one scale both ways, so it never stretches): `iris` sizes
+  // it (1: the standard's), a wider eye grows it a little (the square root of how much wider), and it shrinks whole to
+  // stay inside the eye. Its inner edge is the eye's inner edge (toward the nose), or with `irisX` it slides out toward
+  // the eye's middle.
+  const k = Math.min(look.iris * Math.sqrt(A / EYE.width), (A * 0.86) / EYE.iris[0], 0.97 / EYE.iris[1])
+  const ia = EYE.iris[0] * k
+  const ib = EYE.iris[1] * k
+  const icx = (A - ia - 0.02) * (1 - look.irisX)
   const icy = EYE.irisAt[1]
   // The pupil and shine go with the iris.
   const pupil = [EYE.pupil[0] * (ia / EYE.iris[0]), EYE.pupil[1] * (ib / EYE.iris[1])] as const
   const pupilAt = [icx + EYE.pupilAt[0], icy + EYE.pupilAt[1]] as const
-  const ks = Math.min(k, ia / EYE.iris[0], ib / EYE.iris[1])
-  const shine = [icx + (EYE.shine[0] - EYE.irisAt[0]) * ks, icy + (EYE.shine[1] - EYE.irisAt[1]) * ks, EYE.shine[2] * ks] as const
+  const shine = [icx + (EYE.shine[0] - EYE.irisAt[0]) * k, icy + (EYE.shine[1] - EYE.irisAt[1]) * k, EYE.shine[2] * k] as const
   return { A, ia, ib, icx, icy, pupil, pupilAt, shine, tilt: (look.tilt * Math.PI) / 180, reach: reachOf(A) }
 }
 
@@ -414,7 +417,7 @@ export function paintBrow(eye: EyeLook, brow: BrowProps, size = TEX): Uint8Array
 const TEX = 512
 const materials = new Map<string, MeshToonMaterial>()
 function eyeMaterial(look: EyeLook) {
-  return pictureMaterial(['eye', look.color, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.iris, look.tilt].join('|'), () => paintEye(look, TEX))
+  return pictureMaterial(['eye', look.color, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.iris, look.irisX, look.tilt].join('|'), () => paintEye(look, TEX))
 }
 
 function pictureMaterial(key: string, paint: () => Uint8Array) {
@@ -641,12 +644,12 @@ function eyeMesh(eyes: Group, geo: BufferGeometry, material: MeshToonMaterial) {
 
 /** The two eyes for a rig, painted for `look` and traced onto `face` (head-local parts, before any hair, hats or
  *  glasses go on), added to `eyes` (the eye group, already in its place). `x` is the right eye's middle (the left one
- *  is at -x), `y` both eyes' height and `size` the rig's eye size (Frame.eyeSize), all head-local; `R` the head's
- *  radius; `yaw(x)` how the face turns at x. */
+ *  is at -x), with the look's spacing already in it (Frame.eyeX); `y` both eyes' height and `size` the rig's eye size
+ *  (Frame.eyeSize), all head-local; `R` the head's radius; `yaw(x)` how the face turns at x. */
 export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometry[], o: { x: number; y: number; size: number; R: number; yaw: (x: number) => number }, bag: Bag) {
   const b = o.size * EYE.scale * look.height
   const reach = shapes(look).reach
-  const x = o.x * look.spacing
+  const x = o.x
   const places: Place[] = [-1, 1].map((s) => ({ x: s * x, y: o.y, yaw: o.yaw(s * x) * EYE.turn, b, reach }))
   const lift = 0.004 * o.R
   const material = eyeMaterial(look)
@@ -666,7 +669,7 @@ export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometr
 export function addBrows(brows: Group, brow: BrowProps, look: EyeLook, face: readonly BufferGeometry[], o: { x: number; y: number; size: number; R: number; yaw: (x: number) => number }, bag: Bag) {
   const b = o.size * EYE.scale * look.height
   const { up, reach } = browPlace(look, brow)
-  const x = o.x * look.spacing
+  const x = o.x
   const material = pictureMaterial(['brow', brow.style, brow.color, brow.gap, brow.thickness, brow.length, brow.angle, look.width, look.height, look.tilt].join('|'), () => paintBrow(look, brow, TEX))
   for (const [i, s] of [-1, 1].entries()) {
     const p: Place = { x: s * x, y: o.y + up * b, yaw: o.yaw(s * x) * EYE.turn, b, reach }
