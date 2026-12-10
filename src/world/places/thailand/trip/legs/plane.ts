@@ -61,7 +61,7 @@ export const PLANE_ANCHORS: AnchorInfo[] = [
 export type Landing = 'krabi' | 'nan'
 
 /** The flight attendant (a background figure with a line or two): a navy penguin in a pink scarf. */
-export const ATTENDANT: Look = { species: 'penguin', height: 1.32, fur: '#4F5F9E', light: '#FFF6EC', dark: '#FFA640', extras: ['scarf'], lashes: true }
+export const ATTENDANT: Look = { species: 'penguin', height: 1.32, fur: '#4F5F9E', light: '#FFF6EC', dark: '#FFA640', extras: ['scarf'], lashes: true, eye: { color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, tilt: 7, spacing: 0.825 } }
 
 // The cabin (meters; the plane flies toward -x, the window wall is on Kaylee's side at -z, the aisle at +z).
 const WALL_Z = -1.25
