@@ -1,0 +1,17 @@
+{
+  "title": "Painted eyes with props (Joy first)",
+  "checkIn": "fix",
+  "kaylee": "Joy's eyes and brows are now drawn like your unicorn's and Mom's: big warm irises, a lid line with lashes, soft brows.",
+  "questions": [],
+  "links": [
+    { "label": "Joy in the lab (Eyes section, Design tab)", "hash": "#/world/characters/joy?shot=face" },
+    { "label": "Try the new eyes on Bird", "hash": "#/world/characters/bird?shot=face&eye=width:1" }
+  ],
+  "pictures": [
+    { "title": "Joy", "before": "pics/joy-before.jpg", "after": "pics/joy-after.jpg", "caption": "Ink-bead eyes → painted eyes and brows, measured off your unicorn's" },
+    { "title": "Eye shape props", "after": "pics/shapes.jpg", "caption": "height and width; the iris keeps the same share of the eye" },
+    { "title": "Brows on Joy", "after": "pics/brows.jpg", "caption": "soft (hers), arch, straight, bushy; they follow the eye's spacing, height and tilt" },
+    { "title": "Brows tried on others", "after": "pics/brows-species.jpg", "caption": "Tried from the lab only: everyone else is unchanged until their look gets eye props" },
+    { "title": "The lab's Eyes section", "after": "pics/lab.png", "caption": "Sliders with min-max for every prop, then Copy props into the look" }
+  ]
+}
