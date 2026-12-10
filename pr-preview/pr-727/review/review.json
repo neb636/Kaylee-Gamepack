@@ -1,0 +1,68 @@
+{
+  "title": "Thailand: everyone gets the common eyes",
+  "checkIn": "fix",
+  "kaylee": "Every Thailand friend, crowd and passer-by now has the same soft painted eyes as the family, so nobody looks like they came from an older game.",
+  "questions": [
+    "Sri stays on her bead eyes, as you set her this morning. Keep it?",
+    "Crowds got one dark-brown eye for grown-ups and a bigger iris for kids. Fine, or want variety?"
+  ],
+  "links": [
+    {
+      "label": "See them all in the lab",
+      "hash": "#/world/characters/nick"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "nick, putto, putter, coach, officer, attendant",
+      "before": "pics/before-0.png",
+      "after": "pics/after-0.png",
+      "caption": "Left: old bead eyes. Right: the common painted eyes"
+    },
+    {
+      "title": "fisher, grandma, village-kid-1, village-kid-2, village-kid-3, server",
+      "before": "pics/before-1.png",
+      "after": "pics/after-1.png"
+    },
+    {
+      "title": "staff-1, staff-2, hall-kid-1, hall-kid-2, hall-kid-3, patient-puppy",
+      "before": "pics/before-2.png",
+      "after": "pics/after-2.png"
+    },
+    {
+      "title": "patient-pony, patient-elephant, barber-spiky, barber-pigtails, barber-curly, lung",
+      "before": "pics/before-3.png",
+      "after": "pics/after-3.png"
+    },
+    {
+      "title": "taeng, pao, moon, mushroom-farmer, pa-kluea, little-pa-kluea",
+      "before": "pics/before-4.png",
+      "after": "pics/after-4.png"
+    },
+    {
+      "title": "salt-grandma, kwai, kai, nak, jetski-man, samet-captain",
+      "before": "pics/before-5.png",
+      "after": "pics/after-5.png"
+    },
+    {
+      "title": "taxi-driver, beach-puppy, fire-dancer-1, fire-dancer-2, cup-crowd-1, cup-crowd-2",
+      "before": "pics/before-6.png",
+      "after": "pics/after-6.png"
+    },
+    {
+      "title": "cup-crowd-3, cup-crowd-4, cup-crowd-5, road-rider-1, road-rider-2, road-rider-3",
+      "before": "pics/before-7.png",
+      "after": "pics/after-7.png"
+    },
+    {
+      "title": "road-rider-4, road-rider-5, road-kid-1, road-kid-2, sea-folk-1, sea-folk-2",
+      "before": "pics/before-8.png",
+      "after": "pics/after-8.png"
+    },
+    {
+      "title": "sea-folk-3, sea-folk-4, sea-folk-5, sea-folk-6, sea-folk-7, joy",
+      "before": "pics/before-9.png",
+      "after": "pics/after-9.png"
+    }
+  ]
+}
