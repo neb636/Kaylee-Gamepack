@@ -15,7 +15,7 @@
 import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshToonMaterial, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector3, type Group } from 'three'
 import type { Bag } from '../dispose'
 import { toonGradient } from '../toon'
-import type { EyeProps } from './look'
+import type { BrowProps, EyeProps } from './look'
 
 /** The eye's proportions (the standard eye; a look's `eye` props scale them, EyeProps), in eye half-heights (1: from the eye's middle to its top). Outer side at -x, the nose at +x. */
 export const EYE = {
@@ -53,9 +53,36 @@ export const EYE_RANGE = {
 
 type EyeNumber = keyof typeof EYE_RANGE
 
+/** The standard eyebrow (a soft arc in a warm brown). */
+export const BROW_DEFAULTS: BrowProps = { style: 'soft', color: '#7A4A38', gap: 1, thickness: 1, length: 1, angle: 0 }
+
+/** The most each eyebrow number may go either way. */
+export const BROW_RANGE = {
+  gap: [0.6, 1.6],
+  thickness: [0.6, 1.6],
+  length: [0.8, 1.2],
+  angle: [-14, 14],
+} as const satisfies Record<string, readonly [number, number]>
+
+type BrowNumber = keyof typeof BROW_RANGE
+
+/** The props for a look's eyebrows (theirs over the standard's, kept in range), or null for none. */
+export function browProps(own?: Partial<BrowProps> | null): BrowProps | null {
+  if (!own) return null
+  const out = { ...BROW_DEFAULTS, ...own }
+  for (const k of Object.keys(BROW_RANGE) as BrowNumber[]) {
+    const [lo, hi] = BROW_RANGE[k]
+    const v = Number(out[k])
+    out[k] = Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : BROW_DEFAULTS[k]
+  }
+  if (!/^#[0-9a-f]{6}$/i.test(out.color)) out.color = BROW_DEFAULTS.color
+  if (!['soft', 'arch', 'straight', 'bushy'].includes(out.style)) out.style = BROW_DEFAULTS.style
+  return out
+}
+
 /** The props for a look's eyes: theirs over the standard's, each number kept in its range. */
 export function eyeProps(own?: Partial<EyeProps>): EyeProps {
-  const out = { ...EYE_DEFAULTS, ...own }
+  const out: EyeProps = { ...EYE_DEFAULTS, ...own }
   for (const k of Object.keys(EYE_RANGE) as EyeNumber[]) {
     const [lo, hi] = EYE_RANGE[k]
     const v = Number(out[k])
@@ -318,15 +345,82 @@ export function paintEye(look: EyeLook, size = 512): Uint8Array {
   return out
 }
 
+// ---- Eyebrows ----
+
+/** Each style's shape, in eye half-heights: how high the arc rises, how thick it is at its fullest, where along it
+ *  (0: the outer end, 1: the inner end) the arc peaks, and how fluffy its top edge is. */
+const BROWS = {
+  soft: { arch: 0.17, thick: 0.095, peak: 0.45, fluff: 0 },
+  arch: { arch: 0.3, thick: 0.1, peak: 0.36, fluff: 0 },
+  straight: { arch: 0.06, thick: 0.11, peak: 0.5, fluff: 0 },
+  bushy: { arch: 0.12, thick: 0.2, peak: 0.45, fluff: 0.09 },
+}
+
+/** Where a brow goes for these eyes: its middle above the eye's (half-heights), and how far its picture reaches. */
+function browPlace(eye: EyeLook, brow: BrowProps) {
+  const A = shapes(eye).A
+  return { up: 0.98 + 0.28 * brow.gap + BROWS[brow.style].thick * brow.thickness, reach: Math.max(1.3, A * brow.length * 1.08 + 0.4) }
+}
+
+/** One eyebrow's picture (the left one: its outer end at -x), centred on its middle (browPlace), `size` square. A
+ *  tapered arc: pointed at the outer end, rounded at the inner, following the eye's width and tilt. */
+export function paintBrow(eye: EyeLook, brow: BrowProps, size = TEX): Uint8Array {
+  const out = new Uint8Array(size * size * 4)
+  const { A } = shapes(eye)
+  const st = BROWS[brow.style]
+  const { reach } = browPlace(eye, brow)
+  const px = (2 * reach) / size
+  const cov = (d: number) => clamp01(0.5 - d / px)
+  const x0 = -A * brow.length * 1.02
+  const x1 = A * brow.length * 0.72
+  const arch = st.arch
+  const thick = st.thick * brow.thickness
+  // Peak where asked (t ** p is a half at the peak).
+  const p = Math.log(0.5) / Math.log(st.peak)
+  // It leans with the eye (beyond the standard tilt) and its own angle: more lifts the outer end.
+  const lean = Math.tan((((eye.tilt - 8) * 0.6 + brow.angle) * Math.PI) / 180)
+  const col = hex(brow.color)
+  const dark = mix(col, LINE, 0.55)
+  for (let j = 0; j < size; j++) {
+    const y = ((j + 0.5) / size) * 2 * reach - reach
+    for (let i = 0; i < size; i++) {
+      const x = ((i + 0.5) / size) * 2 * reach - reach
+      const t = (x - x0) / (x1 - x0)
+      const k = (j * size + i) * 4
+      if (t < -0.05 || t > 1.05) continue
+      const tc = clamp01(t)
+      const mid = arch * (Math.sin(Math.PI * tc ** p) - 0.5) - lean * x
+      // Pointed at the outer end, full through the middle, rounded off at the inner end.
+      const w = thick * (0.12 + 0.88 * smooth(0, 0.42, tc)) * (1 - 0.35 * smooth(0.82, 1, tc))
+      const fluff = y > mid ? st.fluff * (0.35 + 0.65 * Math.abs(Math.sin(tc * Math.PI * 5.5))) * smooth(0, 0.3, tc) : 0
+      const d = Math.abs(y - mid) - w - fluff
+      // (The ends: soft over a pixel.)
+      const end = cov((t < 0 ? -t : t > 1 ? t - 1 : 0) * (x1 - x0) - 0.001)
+      const a = cov(d) * end
+      if (a <= 0) continue
+      // Bushy brows get a darker edge, so a white one shows on a pale face.
+      const c = st.fluff ? mix(col, dark, smooth(-0.03, 0, d) * 0.8) : col
+      out[k] = Math.round(c[0])
+      out[k + 1] = Math.round(c[1])
+      out[k + 2] = Math.round(c[2])
+      out[k + 3] = Math.round(a * 255)
+    }
+  }
+  return out
+}
+
 // ---- Textures and materials, one per picture, shared for the whole visit (like the toon materials) ----
 
 const TEX = 512
 const materials = new Map<string, MeshToonMaterial>()
 function eyeMaterial(look: EyeLook) {
-  const key = [look.color, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.iris, look.tilt].join('|')
+  return pictureMaterial(['eye', look.color, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.iris, look.tilt].join('|'), () => paintEye(look, TEX))
+}
+
+function pictureMaterial(key: string, paint: () => Uint8Array) {
   let m = materials.get(key)
   if (!m) {
-    const tex = new DataTexture(paintEye(look, TEX), TEX, TEX, RGBAFormat, UnsignedByteType)
+    const tex = new DataTexture(paint(), TEX, TEX, RGBAFormat, UnsignedByteType)
     tex.colorSpace = SRGBColorSpace
     tex.magFilter = LinearFilter
     tex.minFilter = LinearMipmapLinearFilter
@@ -567,6 +661,19 @@ export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometr
 
 /** Traces a rig's painted eyes onto another face (`face`: head-local parts or the merged head), where the eye group is
  *  now (its height moved): for a head built over the rig's own (Hou Hou's). */
+/** The eyebrows for a rig's painted eyes (addEyes, with the same `look` and `o`), added to `brows`: a group where the
+ *  eye group is, which doesn't blink. */
+export function addBrows(brows: Group, brow: BrowProps, look: EyeLook, face: readonly BufferGeometry[], o: { x: number; y: number; size: number; R: number; yaw: (x: number) => number }, bag: Bag) {
+  const b = o.size * EYE.scale * look.height
+  const { up, reach } = browPlace(look, brow)
+  const x = o.x * look.spacing
+  const material = pictureMaterial(['brow', brow.style, brow.color, brow.gap, brow.thickness, brow.length, brow.angle, look.width, look.height, look.tilt].join('|'), () => paintBrow(look, brow, TEX))
+  for (const [i, s] of [-1, 1].entries()) {
+    const p: Place = { x: s * x, y: o.y + up * b, yaw: o.yaw(s * x) * EYE.turn, b, reach }
+    brows.add(new Mesh(bag.add(skin(face, p, 0.004 * o.R, i === 1, brows.position)), material))
+  }
+}
+
 export function retraceEyes(eyes: Group, face: readonly BufferGeometry[]) {
   const state = eyes.userData.painted as EyeState | undefined
   if (!state) return

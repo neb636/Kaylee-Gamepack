@@ -14,7 +14,7 @@ import { FAMILY } from '../characters/family'
 import { Member } from '../characters/member'
 import type { Wearable } from '../characters/looks'
 import { parseLook, type ShowPose } from '../characters/style'
-import { parseEye } from '../../../engine3d/characters/look'
+import { parseEye, withEye } from '../../../engine3d/characters/look'
 import type { Pose } from '../characters/types'
 import { CameraRig, type Shot } from '../../../engine3d/camera'
 import { Bag } from '../../../engine3d/dispose'
@@ -213,7 +213,7 @@ export class Studio implements World3D {
       // The family in their own toys (Mom is her vinyl toy, familyRig), everyone else in their look.
       const own = entry.group === 'family' ? FAMILY.find((m) => m.id === entry.id) : undefined
       // (Trying eyes: their own look with the lab's eye props over theirs.)
-      const look = eye && entry.look ? { ...entry.look, eye: { ...entry.look.eye, ...parseEye(eye) } } : undefined
+      const look = eye && entry.look ? { ...entry.look, eye: withEye(entry.look.eye, parseEye(eye)) } : undefined
       char = own
         ? new Member({ ...own, spot: null }, bag, look, entry.voice)
         : new Member({ id: entry.id, name: entry.name, who: entry.who, height: entry.look!.height, spot: null, pitch: 300 }, bag, look ?? entry.look, entry.voice)

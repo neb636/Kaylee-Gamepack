@@ -53,7 +53,8 @@ pose (lean, settle); never jump between poses in one frame.
   `eye: { color, width, height, iris, tilt, spacing, lashes }` (`EyeProps` in look.ts; `eye: {}` is the standard eye),
   each number kept inside `EYE_RANGE` so they differ like people's eyes, never into another style. Joy has them; the
   rest still have the old ink beads until each gets its own. Try them in the lab's **Eyes** section (Design tab), then
-  **Copy props** into the look. Don't build eyes per character; a head built over the rig's (Hou Hou's) calls
+  **Copy props** into the look. Eyebrows are eye props too (`brow: { style, color, gap, thickness, length, angle }`,
+  soft/arch/straight/bushy; `null`: none): painted above each eye and placed from it, so they follow its props. Don't build eyes per character; a head built over the rig's (Hou Hou's) calls
   `retraceEyes`.
 - What made code-built heads read as less primitive: 36+ segments on anything round, markings flush on the surface
   instead of stuck-on balls, color edges that follow a row of the mesh.

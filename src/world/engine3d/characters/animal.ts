@@ -19,7 +19,7 @@ import { raccoonHead, raccoonTail, raccoonTummy } from './raccoon'
 import { buffaloHead } from './buffalo'
 import { FOX_SOCK, foxHead, foxTail } from './fox'
 import { longHair } from './hair'
-import { addEyes, eyeProps } from './eyes'
+import { addBrows, addEyes, browProps, eyeProps } from './eyes'
 import { seaOtterBody, seaOtterHead, seaOtterTail } from './seaOtter'
 import { WEARABLES, type Look, type PaintColor, type PaintPart, type Wearable } from './look'
 
@@ -1199,7 +1199,17 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   eyeGroup.position.y = headY + eyeY
   if (painted) {
     const eye = eyeProps({ lashes: !!look.lashes, ...look.eye })
-    addEyes(eyeGroup, { ...eye, lid: look.extras?.includes('lids') ? look.light : undefined }, face, { x: eyeX, y: headY + eyeY, size: eyeSize, R, yaw: (x) => turnTo(x)[1] }, bag)
+    const eyeLook = { ...eye, lid: look.extras?.includes('lids') ? look.light : undefined }
+    const at = { x: eyeX, y: headY + eyeY, size: eyeSize, R, yaw: (x: number) => turnTo(x)[1] }
+    addEyes(eyeGroup, eyeLook, face, at, bag)
+    // Their eyebrows, placed from the eyes (they don't blink: their own group where the eyes are).
+    const brow = browProps(look.eye?.brow)
+    if (brow) {
+      const brows = new Group()
+      brows.position.copy(eyeGroup.position)
+      addBrows(brows, brow, eyeLook, face, at, bag)
+      headPivot.add(brows)
+    }
     // (Where bead eyes would be, for the silly faces drawn over them: face.ts.)
     eyeGroup.userData.eyeBox = { size: eyeSize * eye.height, x: eyeX * eye.spacing, z: on(eyeX, eyeY, lift)[2] + 0.07 * R }
   } else {

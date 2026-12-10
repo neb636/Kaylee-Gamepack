@@ -21,13 +21,45 @@ export interface EyeProps {
   spacing: number
   /** The lid's wing and two lash flicks at the outer corner. */
   lashes: boolean
+  /** Their eyebrows, painted on the face above each eye and placed from it (they follow `spacing`, `height`, `width`
+   *  and `tilt`). Unset: the head's own, if it has any (a fox's); null: none at all. */
+  brow?: Partial<BrowProps> | null
+}
+
+/** Eyebrow styles: a thin soft arc, a high arch, a nearly straight one, a thick fluffy one (elders). */
+export type BrowStyle = 'soft' | 'arch' | 'straight' | 'bushy'
+
+/** One character's eyebrows (EyeProps.brow). Numbers are multiples of the standard (1), but `angle`, in degrees;
+ *  BROW_RANGE (eyes.ts) keeps each in reach. */
+export interface BrowProps {
+  style: BrowStyle
+  /** `#RRGGBB` (their hair's, usually). */
+  color: string
+  /** How far above the eye. */
+  gap: number
+  /** How thick. */
+  thickness: number
+  /** How long, along the eye. */
+  length: number
+  /** Degrees: more lifts the outer end (bright, cheeky); less lifts the inner end (kind, worried). */
+  angle: number
+}
+
+/** Every eyebrow style, for the lab. */
+export const BROW_STYLES: readonly BrowStyle[] = ['soft', 'arch', 'straight', 'bushy']
+
+/** Eye props tried over a look's own (the lab): the brow's props over theirs, or none. */
+export function withEye(own: Partial<EyeProps> | undefined, tried: Partial<EyeProps>): Partial<EyeProps> {
+  const brow = tried.brow === null ? null : tried.brow ? { ...own?.brow, ...tried.brow } : own?.brow
+  return { ...own, ...tried, ...(brow !== undefined ? { brow } : {}) }
 }
 
 /** Eye props as a short link code (`color:3F7FD0,width:1.1,lashes:1`), for the character lab's URL. */
 export function formatEye(p: Partial<EyeProps>): string {
-  return Object.entries(p)
+  const brow = p.brow === null ? [['brow', 'none'] as const] : Object.entries(p.brow ?? {}).map(([k, v]) => [`brow.${k}`, v] as const)
+  return [...Object.entries(p).filter(([k]) => k !== 'brow'), ...brow]
     .filter(([, v]) => v !== undefined)
-    .map(([k, v]) => `${k}:${k === 'color' ? String(v).replace('#', '') : typeof v === 'boolean' ? (v ? 1 : 0) : v}`)
+    .map(([k, v]) => `${k}:${k.endsWith('color') ? String(v).replace('#', '') : typeof v === 'boolean' ? (v ? 1 : 0) : v}`)
     .join(',')
 }
 
@@ -39,6 +71,10 @@ export function parseEye(code: string): Partial<EyeProps> {
     if (k === 'color' && /^[0-9a-f]{6}$/i.test(v)) out.color = `#${v.toUpperCase()}`
     else if (k === 'lashes') out.lashes = v === '1'
     else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'tilt' || k === 'spacing') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
+    else if (k === 'brow' && v === 'none') out.brow = null
+    else if (k === 'brow.style' && BROW_STYLES.includes(v as BrowStyle)) out.brow = { ...out.brow, style: v as BrowStyle }
+    else if (k === 'brow.color' && /^[0-9a-f]{6}$/i.test(v)) out.brow = { ...out.brow, color: `#${v.toUpperCase()}` }
+    else if ((k === 'brow.gap' || k === 'brow.thickness' || k === 'brow.length' || k === 'brow.angle') && v !== '' && Number.isFinite(Number(v))) out.brow = { ...out.brow, [k.slice(5)]: Number(v) }
   }
   return out
 }
