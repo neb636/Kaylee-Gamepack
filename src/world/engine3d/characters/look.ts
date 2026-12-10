@@ -12,8 +12,8 @@ export interface EyeProps {
   width: number
   /** How tall the eye is (1: the standard; the width keeps its size). */
   height: number
-  /** How much of the eye the iris fills (1: the standard's share). It grows and shrinks with the eye's width and height
-   *  by itself; less: more white shows on the outer side. */
+  /** How big the iris is (1: the standard's). It keeps its shape whatever the eye's width and height (a wider eye
+   *  grows it a little, and it shrinks whole to fit); less: more white shows on the outer side. */
   iris: number
   /** Where the iris sits across the eye (0: the standard, its inner edge at the nose's side; 1: in the eye's middle).
    *  More: less cross-eyed, more white shows on the nose's side. */
