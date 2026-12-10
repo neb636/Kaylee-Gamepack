@@ -641,12 +641,12 @@ function eyeMesh(eyes: Group, geo: BufferGeometry, material: MeshToonMaterial) {
 
 /** The two eyes for a rig, painted for `look` and traced onto `face` (head-local parts, before any hair, hats or
  *  glasses go on), added to `eyes` (the eye group, already in its place). `x` is the right eye's middle (the left one
- *  is at -x), `y` both eyes' height and `size` the rig's eye size (Frame.eyeSize), all head-local; `R` the head's
- *  radius; `yaw(x)` how the face turns at x. */
+ *  is at -x), with the look's spacing already in it (Frame.eyeX); `y` both eyes' height and `size` the rig's eye size
+ *  (Frame.eyeSize), all head-local; `R` the head's radius; `yaw(x)` how the face turns at x. */
 export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometry[], o: { x: number; y: number; size: number; R: number; yaw: (x: number) => number }, bag: Bag) {
   const b = o.size * EYE.scale * look.height
   const reach = shapes(look).reach
-  const x = o.x * look.spacing
+  const x = o.x
   const places: Place[] = [-1, 1].map((s) => ({ x: s * x, y: o.y, yaw: o.yaw(s * x) * EYE.turn, b, reach }))
   const lift = 0.004 * o.R
   const material = eyeMaterial(look)
@@ -666,7 +666,7 @@ export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometr
 export function addBrows(brows: Group, brow: BrowProps, look: EyeLook, face: readonly BufferGeometry[], o: { x: number; y: number; size: number; R: number; yaw: (x: number) => number }, bag: Bag) {
   const b = o.size * EYE.scale * look.height
   const { up, reach } = browPlace(look, brow)
-  const x = o.x * look.spacing
+  const x = o.x
   const material = pictureMaterial(['brow', brow.style, brow.color, brow.gap, brow.thickness, brow.length, brow.angle, look.width, look.height, look.tilt].join('|'), () => paintBrow(look, brow, TEX))
   for (const [i, s] of [-1, 1].entries()) {
     const p: Place = { x: s * x, y: o.y + up * b, yaw: o.yaw(s * x) * EYE.turn, b, reach }

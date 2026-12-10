@@ -161,9 +161,10 @@ function frameOf(look: Look): Frame {
     R,
     headY,
     shoulder: penguin ? [0.3 * H, 0.5 * H, 0] : look.species === 'tern' ? [0.15 * H, 0.45 * H, -0.01 * H] : [0.155 * H * c, 0.47 * H, 0],
-    // Painted eyes (a look with `eye` props) are set wide, like the modelled Kaylee's and Mom's.
+    // Painted eyes (a look with `eye` props) are set wide, like the modelled Kaylee's and Mom's, times their own
+    // spacing: so glasses, patches and brows built round the eyes move with them.
     eyeX: look.eye
-      ? seaOtter ? 0.47 * R : look.species === 'raccoon' ? 0.46 * R : look.species === 'hornbill' || look.species === 'gecko' ? 0.47 * R : 0.45 * R
+      ? (seaOtter ? 0.47 * R : look.species === 'raccoon' ? 0.46 * R : look.species === 'hornbill' || look.species === 'gecko' ? 0.47 * R : 0.45 * R) * eyeProps(look.eye).spacing
       : seaOtter ? 0.47 * R : look.species === 'raccoon' ? 0.43 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.37 * R : look.species === 'hornbill' || look.species === 'gecko' ? 0.46 * R : bird ? 0.42 * R : 0.36 * R,
     eyeY: look.species === 'moose' ? 0.18 * R : seaOtter ? 0.16 * R : look.species === 'beaver' ? 0.19 * R : look.species === 'gecko' ? 0.2 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.12 * R : penguin ? 0.02 * R : bird ? 0.14 * R : 0.05 * R,
     eyeSize: (look.species === 'gecko' ? 0.3 : 0.21) * R,
@@ -1211,7 +1212,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       headPivot.add(brows)
     }
     // (Where bead eyes would be, for the silly faces drawn over them: face.ts.)
-    eyeGroup.userData.eyeBox = { size: eyeSize * eye.height, x: eyeX * eye.spacing, z: on(eyeX, eyeY, lift)[2] + 0.07 * R }
+    eyeGroup.userData.eyeBox = { size: eyeSize * eye.height, x: eyeX, z: on(eyeX, eyeY, lift)[2] + 0.07 * R }
   } else {
     for (const g of [...eyes, ...eyesPlain]) g.translate(0, -(headY + eyeY), 0)
     eyeGroup.add(solidMix(eyes, eyesPlain, bag, px))
