@@ -624,10 +624,18 @@ const EYE_COLORS: [string, string][] = [
   ['Grey', '#6F7E90'],
 ]
 
-/** The selected character's eyes as props (Look.eye, eyes.ts): try them here, then copy them into their look. */
+/** The selected character's eyes as props (Look.eye, eyes.ts): try them here, then copy them into their look (a look
+ *  with `eye`, even `eye: {}`, has the painted eyes). */
 function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: string, what: string) => void }) {
   const { view, set } = lab
   const tried = parseEye(view.eye)
+  // Looks without `eye` props still have the old bead eyes: try the painted ones on them first.
+  if (!look.eye && !view.eye)
+    return (
+      <Section title="Eyes" aside={<Toggle on={false} onChange={() => set({ eye: formatEye({ width: 1 }) })} label="Try the new painted eyes" />}>
+        <span className="cl-sub">Old bead eyes. Switch on to try the new painted ones.</span>
+      </Section>
+    )
   const p = eyeProps({ lashes: !!look.lashes, ...look.eye, ...tried })
   const put = (patch: Partial<EyeProps>) => set({ eye: formatEye({ ...tried, ...patch }) })
   // What to paste into their look: only what differs from the standard eye (lashes stay the look's own field).

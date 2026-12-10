@@ -47,13 +47,14 @@ pose (lean, settle); never jump between poses in one frame.
 - **New characters should look better than the ones already in the lab**, not match them: put a new one in a lineup
   with the best of the existing cast and fix what looks weaker. Polish within the look (`docs/3d.md`: toon bands,
   ink outlines): silhouette, proportions, shapes, where the bands fall, ink weight, color.
-- **Eyes are one standard with props** (`engine3d/characters/eyes.ts`, 2026-12-10): painted like the modelled
-  Kaylee's and Mom's (a round eye, a big iris toward the nose, the white as a crescent on the outer side, a thick upper
-  lid line, one shine), laid flush on whatever face the rig builds. A Look tweaks them like a component's props:
-  `eye: { color, width, height, iris, tilt, spacing, lashes }` (`EyeProps` in look.ts), each number kept inside
-  `EYE_RANGE` so they differ like people's eyes, never into another style. Try them in the lab's **Eyes** section
-  (Design tab), then **Copy props** into the look. The `lids` extra paints heavy old lids. Don't build eyes per
-  character; a head built over the rig's (Hou Hou's) calls `retraceEyes`.
+- **Painted eyes with props** (`engine3d/characters/eyes.ts`, 2026-12-10): painted like the modelled Kaylee's and
+  Mom's (a round eye, a big iris toward the nose, the white as a crescent on the outer side, a thick upper lid line, one
+  shine), laid flush on whatever face the rig builds. A look opts in with `eye` props, like a component's:
+  `eye: { color, width, height, iris, tilt, spacing, lashes }` (`EyeProps` in look.ts; `eye: {}` is the standard eye),
+  each number kept inside `EYE_RANGE` so they differ like people's eyes, never into another style. Joy has them; the
+  rest still have the old ink beads until each gets its own. Try them in the lab's **Eyes** section (Design tab), then
+  **Copy props** into the look. Don't build eyes per character; a head built over the rig's (Hou Hou's) calls
+  `retraceEyes`.
 - What made code-built heads read as less primitive: 36+ segments on anything round, markings flush on the surface
   instead of stuck-on balls, color edges that follow a row of the mesh.
 - Check a character from the front, three-quarter, side and back, in every pose, in the lineup, then in the real
