@@ -41,26 +41,28 @@ const FOX = { species: 'fox' as const, fur: '#FF9A4D', light: '#FFF1E2', dark: '
 const BUFFALO = { species: 'buffalo' as const, fur: '#94A0C8', light: '#DCD8EE', dark: '#4C4F6B', ear: '#FFB8CC' }
 const PENGUIN = { species: 'penguin' as const, fur: '#3F365F', light: '#FFF6EC', dark: '#FFA640' }
 
+// Each one's eyes differ a little from the standard (`eye`: wider or rounder, a bigger iris on the kids, more or less
+// lift at the outer corner), like people's do. All brown.
 export const LOOKS: Record<string, Look> = {
   // Not a toy any more: the size the game's hats, glasses and costumes are built at (avatar.ts, closet/, model-wear.ts).
   kaylee: { species: 'unicorn', height: 1.0, fur: '#CDB9F6', light: '#F4EDFF', dark: '#A88EE8', ear: '#FFB3D1', mane: ['#FF6FAE', '#FBE27A', '#8FE3C8', '#8EC9F5'], hair: 'medium', outfit: { kind: 'dress', color: '#FF5FA2' }, lashes: true },
-  nick: { species: 'unicorn', height: 1.7, fur: '#A9EBD6', light: '#E2FAF1', dark: '#9C86DA', ear: '#FFB3C7', mane: ['#8EC9F5', '#B9A6F5'], hair: 'short', outfit: { kind: 'polo', color: '#FBE78A' }, open: true },
-  agong: { species: 'panda', height: 1.45, fur: '#FFF6EE', light: '#FFFDF8', dark: '#4A3F4F', ear: '#FFB3C7', outfit: { kind: 'shirt', color: '#FFF0DA' }, extras: ['glasses', 'moustache', 'cane'] },
-  jum: { species: 'elephant', height: 1.5, chub: 1.25, fur: '#FFB3CF', light: '#FFE3EE', dark: '#F28CB3', ear: '#FF94BC', outfit: { kind: 'blouse', color: '#A7EBD0' }, lashes: true },
+  nick: { species: 'unicorn', height: 1.7, fur: '#A9EBD6', light: '#E2FAF1', dark: '#9C86DA', ear: '#FFB3C7', mane: ['#8EC9F5', '#B9A6F5'], hair: 'short', outfit: { kind: 'polo', color: '#FBE78A' }, open: true, eye: { width: 1.1, height: 0.92, iris: 0.94, tilt: 4 } },
+  agong: { species: 'panda', height: 1.45, fur: '#FFF6EE', light: '#FFFDF8', dark: '#4A3F4F', ear: '#FFB3C7', outfit: { kind: 'shirt', color: '#FFF0DA' }, extras: ['glasses', 'moustache', 'cane'], eye: { width: 1.06, tilt: 3 } },
+  jum: { species: 'elephant', height: 1.5, chub: 1.25, fur: '#FFB3CF', light: '#FFE3EE', dark: '#F28CB3', ear: '#FF94BC', outfit: { kind: 'blouse', color: '#A7EBD0' }, lashes: true, eye: { height: 1.08, iris: 1.06 } },
   // Joy and Bird look a little like themselves (the family's photos, 2026-10-24; Joy again 2026-11-23): Joy's long
   // straight brown hair parted in the middle, with lighter strands round her face, her big smile and her white
   // pleated blouse with a collar of pink lace roses, on a fox sculpted in more detail (fox.ts); Bird's short spiky
   // black hair and his black shirt with orange and red flowers. Joy's boys Gan and Ken are the same sculpted fox as
   // their mom (2026-11-23), with white cheeks instead of her pink, and their own cap, glasses and phones.
-  joy: { ...FOX, sculpted: true, height: 1.5, outfit: { kind: 'blouse', color: '#FFF7F3', lace: '#FF9CC0' }, hairdo: { style: 'long', color: '#7A4A38' }, smile: 'teeth', lashes: true },
-  gan: { ...FOX, sculpted: true, cheeks: 'white', height: 1.32, outfit: { kind: 'tee', color: '#8FC9F5', shorts: '#5D7BB0' }, extras: ['cap', 'phone'] },
-  ken: { ...FOX, sculpted: true, cheeks: 'white', height: 1.25, outfit: { kind: 'tee', color: '#8FE3C8' }, extras: ['round-glasses', 'phone'] },
-  bird: { ...BUFFALO, height: 1.65, outfit: { kind: 'shirt', color: '#3A3346', print: ['#FF8A3D', '#FF5A6E', '#FFC845'] }, hairdo: { style: 'spiky', color: '#2F2A3A' } },
-  bb: { ...BUFFALO, height: 1.2, outfit: { kind: 'dress', color: '#FF8FB8' }, extras: ['pigtails', 'phone'], lashes: true },
-  ja: { ...PENGUIN, height: 1.45, extras: ['scarf'], lashes: true, open: true },
-  putto: { ...PENGUIN, height: 1.0, outfit: { kind: 'tee', color: '#8FE3C8' }, extras: ['tuft'], open: true },
-  putter: { ...PENGUIN, height: 0.78, fur: '#B9B4D6', extras: ['bib'] },
-  sri: { species: 'hornbill', height: 1.5, fur: '#4A3F4F', light: '#FFF1DC', dark: '#FFB43C', outfit: { kind: 'blouse', color: '#C9B5F7' }, lashes: true },
+  joy: { ...FOX, sculpted: true, height: 1.5, outfit: { kind: 'blouse', color: '#FFF7F3', lace: '#FF9CC0' }, hairdo: { style: 'long', color: '#7A4A38' }, smile: 'teeth', lashes: true, eye: { width: 0.95, height: 1.04, tilt: 12 } },
+  gan: { ...FOX, sculpted: true, cheeks: 'white', height: 1.32, outfit: { kind: 'tee', color: '#8FC9F5', shorts: '#5D7BB0' }, extras: ['cap', 'phone'], eye: { height: 1.05, iris: 1.08 } },
+  ken: { ...FOX, sculpted: true, cheeks: 'white', height: 1.25, outfit: { kind: 'tee', color: '#8FE3C8' }, extras: ['round-glasses', 'phone'], eye: { width: 0.94, tilt: 5 } },
+  bird: { ...BUFFALO, height: 1.65, outfit: { kind: 'shirt', color: '#3A3346', print: ['#FF8A3D', '#FF5A6E', '#FFC845'] }, hairdo: { style: 'spiky', color: '#2F2A3A' }, eye: { width: 1.12, height: 0.9, tilt: 3 } },
+  bb: { ...BUFFALO, height: 1.2, outfit: { kind: 'dress', color: '#FF8FB8' }, extras: ['pigtails', 'phone'], lashes: true, eye: { height: 1.08, iris: 1.08, tilt: 10 } },
+  ja: { ...PENGUIN, height: 1.45, extras: ['scarf'], lashes: true, open: true, eye: { width: 1.05, tilt: 12 } },
+  putto: { ...PENGUIN, height: 1.0, outfit: { kind: 'tee', color: '#8FE3C8' }, extras: ['tuft'], open: true, eye: { height: 1.06, iris: 1.1 } },
+  putter: { ...PENGUIN, height: 0.78, fur: '#B9B4D6', extras: ['bib'], eye: { height: 1.1, iris: 1.12 } },
+  sri: { species: 'hornbill', height: 1.5, fur: '#4A3F4F', light: '#FFF1DC', dark: '#FFB43C', outfit: { kind: 'blouse', color: '#C9B5F7' }, lashes: true, eye: { width: 0.95, tilt: 14 } },
 }
 
 /** The vet's patients (they don't talk: barks, whinnies, trumpets). A golden puppy with floppy ears, a caramel plush pony

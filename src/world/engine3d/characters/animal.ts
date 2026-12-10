@@ -19,7 +19,7 @@ import { raccoonHead, raccoonTail, raccoonTummy } from './raccoon'
 import { buffaloHead } from './buffalo'
 import { FOX_SOCK, foxHead, foxTail } from './fox'
 import { longHair } from './hair'
-import { addEyes, EYE_COLOR } from './eyes'
+import { addEyes, eyeProps } from './eyes'
 import { seaOtterBody, seaOtterHead, seaOtterTail } from './seaOtter'
 import { WEARABLES, type Look, type PaintColor, type PaintPart, type Wearable } from './look'
 
@@ -1180,9 +1180,10 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   // The eyes pivot at eye height (a blink squashes them flat); the mouths sit at mouthAt.
   const eyeGroup = new Group()
   eyeGroup.position.y = headY + eyeY
-  addEyes(eyeGroup, { color: look.eyeColor ?? EYE_COLOR, lashes: !!look.lashes, lid: look.extras?.includes('lids') ? look.light : undefined }, face, { x: eyeX, y: headY + eyeY, size: eyeSize, R, yaw: (x) => turnTo(x)[1] }, bag)
+  const eye = eyeProps({ lashes: !!look.lashes, ...look.eye })
+  addEyes(eyeGroup, { ...eye, lid: look.extras?.includes('lids') ? look.light : undefined }, face, { x: eyeX, y: headY + eyeY, size: eyeSize, R, yaw: (x) => turnTo(x)[1] }, bag)
   // (Where the old bead eyes were, for the silly faces drawn over them: face.ts.)
-  eyeGroup.userData.eyeBox = { size: eyeSize, x: eyeX, z: on(eyeX, eyeY, lift)[2] + 0.07 * R }
+  eyeGroup.userData.eyeBox = { size: eyeSize * eye.height, x: eyeX * eye.spacing, z: on(eyeX, eyeY, lift)[2] + 0.07 * R }
   const mouthGroup = new Group()
   const talk = new Group()
   for (const m of [mouthGroup, talk]) m.position.set(...mouthAt)

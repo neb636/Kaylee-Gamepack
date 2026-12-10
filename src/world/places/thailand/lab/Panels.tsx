@@ -9,6 +9,8 @@ import { WEARABLES, type Look } from '../characters/looks'
 import { formatLook, ITEMS, PAINT_COLORS, PAINT_PARTS, PAINTS, paintOf, parseLook, SLOTS, withItem, withPaint, type ShowPose } from '../characters/style'
 import type { Pose } from '../characters/types'
 import { TUNE } from '../../../engine3d/tune'
+import { EYE_DEFAULTS, EYE_RANGE, eyeProps } from '../../../engine3d/characters/eyes'
+import { formatEye, parseEye, type EyeProps } from '../../../engine3d/characters/look'
 import { CAST, castIn, COUNTRIES, GROUPS, linesFor, variantsFor, voiceLabel, type CastEntry, type Variant } from './catalog'
 import { POSES, type Action, type Hideable, type Studio, type StudioView } from './studio'
 import { Field, Icon, IconButton, Section, Segmented, Select, Slider, Toggle, type IconName } from '../../../labs/ui'
@@ -545,6 +547,7 @@ function DesignTab({ lab }: { lab: LabApi }) {
         </div>
         {look && <Colors look={look} copy={copy} />}
       </Section>
+      {look && <EyesPanel lab={lab} look={look} copy={copy} />}
       {entry.kind === 'kaylee' && (
         <Section title="Wearables" aside={view.wear.length ? <button className="cl-sub" onClick={() => set({ wear: [] })}>Clear</button> : undefined}>
           <div className="cl-chips">
@@ -608,6 +611,62 @@ function DesignTab({ lab }: { lab: LabApi }) {
         </Field>
       </Section>
     </>
+  )
+}
+
+/** Iris colors to try in one tap (any other from the picker). */
+const EYE_COLORS: [string, string][] = [
+  ['Brown', EYE_DEFAULTS.color],
+  ['Dark', '#3A2418'],
+  ['Hazel', '#8C5A22'],
+  ['Green', '#4E8A4A'],
+  ['Blue', '#3F7FD0'],
+  ['Grey', '#6F7E90'],
+]
+
+/** The selected character's eyes as props (Look.eye, eyes.ts): try them here, then copy them into their look. */
+function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: string, what: string) => void }) {
+  const { view, set } = lab
+  const tried = parseEye(view.eye)
+  const p = eyeProps({ lashes: !!look.lashes, ...look.eye, ...tried })
+  const put = (patch: Partial<EyeProps>) => set({ eye: formatEye({ ...tried, ...patch }) })
+  // What to paste into their look: only what differs from the standard eye (lashes stay the look's own field).
+  const props = Object.fromEntries(Object.entries(p).filter(([k, v]) => k !== 'lashes' && v !== EYE_DEFAULTS[k as keyof EyeProps]))
+  const code = `eye: ${JSON.stringify(props).replace(/"(\w+)":/g, '$1: ').replace(/,/g, ', ').replace(/"/g, "'")}${p.lashes !== !!look.lashes ? `, lashes: ${p.lashes}` : ''}`
+  const slider = (k: keyof typeof EYE_RANGE, label: string, step: number, digits = 2) => (
+    <Slider label={label} value={p[k]} min={EYE_RANGE[k][0]} max={EYE_RANGE[k][1]} step={step} digits={digits} onChange={(v) => put({ [k]: v })} />
+  )
+  return (
+    <Section
+      title="Eyes"
+      aside={
+        <span style={{ display: 'flex', gap: 10 }}>
+          {view.eye && (
+            <button className="cl-sub" onClick={() => set({ eye: '' })}>
+              Reset
+            </button>
+          )}
+          <button className="cl-sub" onClick={() => copy(code, 'Eye props')} title={code}>
+            Copy props
+          </button>
+        </span>
+      }
+    >
+      <div className="cl-colors" style={{ marginBottom: 10, alignItems: 'center' }}>
+        {EYE_COLORS.map(([name, c]) => (
+          <button key={name} className="cl-color" style={{ background: c, boxShadow: p.color.toUpperCase() === c.toUpperCase() ? '0 0 0 2px var(--accent)' : undefined }} title={name} aria-label={`${name} eyes`} onClick={() => put({ color: c })} />
+        ))}
+        <input type="color" value={p.color} onChange={(e) => put({ color: e.target.value.toUpperCase() })} aria-label="Any eye color" style={{ width: 30, height: 28, border: 0, background: 'none', padding: 0 }} />
+      </div>
+      {slider('width', 'Width', 0.05)}
+      {slider('height', 'Height', 0.05)}
+      {slider('iris', 'Iris', 0.03)}
+      {slider('tilt', 'Tilt °', 1, 0)}
+      {slider('spacing', 'Spacing', 0.02)}
+      <Field label="Lashes">
+        <Toggle on={p.lashes} onChange={(lashes) => put({ lashes })} label="Lashes" />
+      </Field>
+    </Section>
   )
 }
 

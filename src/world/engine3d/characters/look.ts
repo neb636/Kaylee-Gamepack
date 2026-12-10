@@ -2,6 +2,46 @@
 // builds any of them in 3D. Thailand's family are Looks (places/thailand/characters/looks.ts), and so is any country's
 // 3D friend. Pure data (no three.js).
 
+/** One character's eyes, like a component's props: `Look.eye` sets any of these, the rest are the standard eye's
+ *  (eyes.ts draws them). Every number but `tilt` is a multiple of the standard (1). `eyeProps()` fills them in and keeps
+ *  each inside EYE_RANGE, so a tweak never breaks the drawing: people's eyes differ a little, not into another style. */
+export interface EyeProps {
+  /** The iris's color (`#RRGGBB`). */
+  color: string
+  /** How wide the eye is (1: the standard; more: wider). */
+  width: number
+  /** How tall the eye is (1: the standard; the width keeps its size). */
+  height: number
+  /** How big the iris is in the eye (less: more white shows on the outer side). */
+  iris: number
+  /** How far the top of the eye leans out, in degrees (8: the standard; 0: level; less: leaning in, a sleepy look). */
+  tilt: number
+  /** How far apart the eyes sit, times the rig's own spacing. */
+  spacing: number
+  /** The lid's wing and two lash flicks at the outer corner. */
+  lashes: boolean
+}
+
+/** Eye props as a short link code (`color:3F7FD0,width:1.1,lashes:1`), for the character lab's URL. */
+export function formatEye(p: Partial<EyeProps>): string {
+  return Object.entries(p)
+    .filter(([, v]) => v !== undefined)
+    .map(([k, v]) => `${k}:${k === 'color' ? String(v).replace('#', '') : typeof v === 'boolean' ? (v ? 1 : 0) : v}`)
+    .join(',')
+}
+
+/** The props in a link code (formatEye); anything unknown is left out. */
+export function parseEye(code: string): Partial<EyeProps> {
+  const out: Partial<EyeProps> = {}
+  for (const part of code.split(',')) {
+    const [k, v = ''] = part.split(':')
+    if (k === 'color' && /^[0-9a-f]{6}$/i.test(v)) out.color = `#${v.toUpperCase()}`
+    else if (k === 'lashes') out.lashes = v === '1'
+    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'tilt' || k === 'spacing') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
+  }
+  return out
+}
+
 export type Species = 'unicorn' | 'panda' | 'elephant' | 'fox' | 'buffalo' | 'penguin' | 'hornbill' | 'puppy' | 'pony' | 'monkey' | 'tortoise' | 'bear' | 'polarbear' | 'tern' | 'beaver' | 'moose' | 'raccoon' | 'otter' | 'sea-otter' | 'pelican' | 'gecko' | 'hen'
 export type Outfit = 'tee' | 'dress' | 'polo' | 'blouse' | 'shirt'
 /** What Kaylee can wear on a trip, from her suitcase (or Mom's spare sun hat if she packed none), or at HarborLand
@@ -66,8 +106,9 @@ export interface Look {
   extras?: Extra[]
   /** Lashes on the eyes: the lid line's wing and two flicks at the outer corner. */
   lashes?: boolean
-  /** The color of their irises (eyes.ts); a warm brown when unset. */
-  eyeColor?: string
+  /** Their eyes, like a component's props (eyes.ts, EyeProps): `{ color: '#3F7FD0', width: 1.1, tilt: 4 }`. Unset props
+   *  are the standard eye's; each number is kept in EYE_RANGE. Try them in the character lab's Eyes section. */
+  eye?: Partial<EyeProps>
   /** A plain chest: no species marking on it (a spirit bear is a black bear, so no sun bear's cream crescent). */
   plainChest?: boolean
   /** A big open happy mouth instead of a small smile. */

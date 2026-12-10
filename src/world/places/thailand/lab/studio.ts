@@ -14,6 +14,7 @@ import { FAMILY } from '../characters/family'
 import { Member } from '../characters/member'
 import type { Wearable } from '../characters/looks'
 import { parseLook, type ShowPose } from '../characters/style'
+import { parseEye } from '../../../engine3d/characters/look'
 import type { Pose } from '../characters/types'
 import { CameraRig, type Shot } from '../../../engine3d/camera'
 import { Bag } from '../../../engine3d/dispose'
@@ -52,8 +53,8 @@ export interface StudioView {
   look: string
   /** The big cousins hold their phones (off: they put them away). */
   phone: boolean
-  /** Everyone's irises in this color instead of their own (`6E3A1C`, no #; empty: their own). Code-built characters
-   *  only (Kaylee's and Mom's are painted on their models). */
+  /** The selected character's eyes tried with these props over their own (look.ts formatEye: `color:3F7FD0,width:1.1`;
+   *  empty: their own). Code-built characters only (Kaylee's and Mom's are painted on their models). */
   eye: string
   wind: number
   spin: boolean
@@ -170,7 +171,7 @@ export class Studio implements World3D {
     }
     // Who's on stage: build the new ones, drop the ones that left, keep the rest as they are.
     const keyOf = (id: string) => {
-      return `${id}|${v.phone ? 'phone' : ''}|${v.eye}`
+      return `${id}|${v.phone ? 'phone' : ''}|${id === v.selected ? v.eye : ''}`
     }
     const keep = new Map(this.actors.map((a) => [a.key, a]))
     const next: Actor[] = []
@@ -180,7 +181,7 @@ export class Studio implements World3D {
       const key = keyOf(id)
       const old = keep.get(key)
       if (old) keep.delete(key)
-      next.push(old ?? this.build(entry, key, v.eye))
+      next.push(old ?? this.build(entry, key, id === v.selected ? v.eye : ''))
     }
     for (const a of keep.values()) this.drop(a)
     this.actors = next
@@ -211,8 +212,8 @@ export class Studio implements World3D {
     } else if (entry.kind === 'member') {
       // The family in their own toys (Mom is her vinyl toy, familyRig), everyone else in their look.
       const own = entry.group === 'family' ? FAMILY.find((m) => m.id === entry.id) : undefined
-      // (Trying an eye color: their own look with it.)
-      const look = eye && entry.look ? { ...entry.look, eyeColor: `#${eye}` } : undefined
+      // (Trying eyes: their own look with the lab's eye props over theirs.)
+      const look = eye && entry.look ? { ...entry.look, eye: { ...entry.look.eye, ...parseEye(eye) } } : undefined
       char = own
         ? new Member({ ...own, spot: null }, bag, look, entry.voice)
         : new Member({ id: entry.id, name: entry.name, who: entry.who, height: entry.look!.height, spot: null, pitch: 300 }, bag, look ?? entry.look, entry.voice)
@@ -361,7 +362,7 @@ export class Studio implements World3D {
       const scene = new Scene()
       scene.background = new Color(this.view?.bg ?? '#F2F2F3')
       const lights = makeLights(scene)
-      const a = this.build(e, 'thumb', this.view?.eye ?? '')
+      const a = this.build(e, 'thumb', '')
       this.scene.remove(a.holder)
       scene.add(a.holder)
       if (a.char instanceof Avatar) a.char.wear(v.wear ?? [])

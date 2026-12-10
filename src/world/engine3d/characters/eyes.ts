@@ -15,16 +15,13 @@
 import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshToonMaterial, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector3, type Group } from 'three'
 import type { Bag } from '../dispose'
 import { toonGradient } from '../toon'
+import type { EyeProps } from './look'
 
-/** The iris when a look doesn't say (a warm brown, between the modelled Kaylee's and Mom's). */
-export const EYE_COLOR = '#633219'
-
-/** The eye's proportions, in eye half-heights (1: from the eye's middle to its top). Outer side at -x, the nose at +x. */
+/** The eye's proportions (the standard eye; a look's `eye` props scale them, EyeProps), in eye half-heights (1: from the eye's middle to its top). Outer side at -x, the nose at +x. */
 export const EYE = {
   /** The eye's half-width (wider than the modelled Kaylee's 0.84 measured flat: the face curving away narrows it, and
-   *  next to her and Mom anything less reads tall), and how far its top leans out (radians). */
+   *  next to her and Mom anything less reads tall). How far its top leans out is EyeProps.tilt. */
   width: 1.02,
-  tilt: 0.14,
   /** The iris: half-width and half-height, and its middle (toward the nose and a touch low). */
   iris: [0.78, 0.9] as const,
   irisAt: [0.22, -0.07] as const,
@@ -42,14 +39,58 @@ export const EYE = {
   turn: 0.15,
 }
 
-export interface EyeLook {
-  /** The iris's color. */
-  color: string
-  /** The lid's wing and two lash flicks at the outer corner. */
-  lashes: boolean
-  /** Heavy, kind old lids in this color (the face's) over the top of the eye. */
+/** The standard eye (every prop at its middle). */
+export const EYE_DEFAULTS: EyeProps = { color: '#633219', width: 1, height: 1, iris: 1, tilt: 8, spacing: 1, lashes: false }
+
+/** The most each number may go either way (the lab's sliders use the same). */
+export const EYE_RANGE = {
+  width: [0.85, 1.2],
+  height: [0.85, 1.15],
+  iris: [0.85, 1.12],
+  tilt: [-4, 16],
+  spacing: [0.88, 1.1],
+} as const satisfies Record<string, readonly [number, number]>
+
+type EyeNumber = keyof typeof EYE_RANGE
+
+/** The props for a look's eyes: theirs over the standard's, each number kept in its range. */
+export function eyeProps(own?: Partial<EyeProps>): EyeProps {
+  const out = { ...EYE_DEFAULTS, ...own }
+  for (const k of Object.keys(EYE_RANGE) as EyeNumber[]) {
+    const [lo, hi] = EYE_RANGE[k]
+    const v = Number(out[k])
+    out[k] = Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : EYE_DEFAULTS[k]
+  }
+  if (!/^#[0-9a-f]{6}$/i.test(out.color)) out.color = EYE_DEFAULTS.color
+  return out
+}
+
+/** What the painter needs: the props, plus heavy, kind old lids in the face's color over the top of the eye. */
+export interface EyeLook extends EyeProps {
   lid?: string
 }
+
+/** The picture's shapes for some props, in eye half-heights (the eye's own: `height` makes the half-height bigger). */
+function shapes(look: EyeLook) {
+  // The width stays as wide when the eye grows taller, and never so wide the lashes run off the picture.
+  const A = Math.min(1.4, (EYE.width * look.width) / look.height)
+  const k = look.iris
+  // The iris, as big as asked but always inside the eye with a crescent of white on the outer side; its inner edge is
+  // the eye's inner edge (pushed toward the nose).
+  const ia = Math.min(EYE.iris[0] * k, A * 0.84)
+  const ib = Math.min(EYE.iris[1] * k, 0.97)
+  const icx = A - ia - 0.02
+  const icy = EYE.irisAt[1]
+  // The pupil and shine go with the iris.
+  const pupil = [EYE.pupil[0] * (ia / EYE.iris[0]), EYE.pupil[1] * (ib / EYE.iris[1])] as const
+  const pupilAt = [icx + EYE.pupilAt[0], icy + EYE.pupilAt[1]] as const
+  const ks = Math.min(k, ia / EYE.iris[0])
+  const shine = [icx + (EYE.shine[0] - EYE.irisAt[0]) * ks, icy + (EYE.shine[1] - EYE.irisAt[1]) * ks, EYE.shine[2] * ks] as const
+  return { A, ia, ib, icx, icy, pupil, pupilAt, shine, tilt: (look.tilt * Math.PI) / 180, reach: reachOf(A) }
+}
+
+/** How far the picture must reach (half its size, in half-heights) for an eye `A` half-heights wide and its lashes. */
+const reachOf = (A: number) => Math.max(EYE.reach, A + 0.42)
 
 // ---- The picture ----
 
@@ -167,18 +208,17 @@ function strokeDistance(s: Stroke, x: number, y: number) {
 }
 
 /** A point on the eye's edge at `deg` from the outer corner, and the way out from it there. */
-function edgeAt(deg: number): { at: [number, number]; out: [number, number] } {
+function edgeAt(A: number, deg: number): { at: [number, number]; out: [number, number] } {
   const a = (deg * Math.PI) / 180
-  const A = EYE.width
   const n = [-Math.cos(a) / A, Math.sin(a)]
   const l = Math.hypot(n[0], n[1])
   return { at: [-A * Math.cos(a), Math.sin(a)], out: [n[0] / l, n[1] / l] }
 }
 
 /** The wing at the end of the lid line, and two lash flicks above it. */
-function lashStrokes(): Stroke[] {
+function lashStrokes(A: number): Stroke[] {
   const flick = (deg: number, len: number, r0: number, sweep: number) => {
-    const { at, out } = edgeAt(deg)
+    const { at, out } = edgeAt(A, deg)
     // Leaning out toward the outer side, curling up a little at the tip.
     const d = [out[0] - sweep, out[1] + 0.1]
     const l = Math.hypot(d[0], d[1])
@@ -189,7 +229,7 @@ function lashStrokes(): Stroke[] {
     return stroke(base, mid, tip, r0)
   }
   // The wing: the lid line's outer end drawn out to a point.
-  const { at } = edgeAt(12)
+  const { at } = edgeAt(A, 12)
   const wing = stroke([at[0] + 0.1, at[1] + 0.02], [at[0] - 0.06, at[1] - 0.01], [at[0] - 0.2, at[1] - 0.07], 0.11)
   return [wing, flick(34, 0.19, 0.075, 0.6), flick(56, 0.15, 0.06, 0.5)]
 }
@@ -197,14 +237,7 @@ function lashStrokes(): Stroke[] {
 /** The eye's picture, `size` pixels square, rows from the bottom (as a texture's v): RGBA, see-through round it. */
 export function paintEye(look: EyeLook, size = 512): Uint8Array {
   const out = new Uint8Array(size * size * 4)
-  const A = EYE.width
-  const [ia, ib] = EYE.iris
-  const [icx, icy] = EYE.irisAt
-  const [pa, pb] = EYE.pupil
-  const pcx = icx + EYE.pupilAt[0]
-  const pcy = icy + EYE.pupilAt[1]
-  const [sx, sy, sr] = EYE.shine
-  const reach = EYE.reach
+  const { A, ia, ib, icx, icy, pupil: [pa, pb], pupilAt: [pcx, pcy], shine: [sx, sy, sr], tilt, reach } = shapes(look)
   const px = (2 * reach) / size
   /** Coverage of a shape at signed distance d (antialiased over a pixel). */
   const cov = (d: number) => clamp01(0.5 - d / px)
@@ -214,12 +247,12 @@ export function paintEye(look: EyeLook, size = 512): Uint8Array {
   const deep = fromHsl(h, Math.min(1, s * 1.05), l * 0.42)
   const lit = fromHsl(h, Math.min(1, s * 1.08), Math.min(0.8, l + (1 - l) * 0.24))
   const pupil = fromHsl(h, s * 0.7, l * 0.24)
-  const strokes = look.lashes ? lashStrokes() : []
+  const strokes = look.lashes ? lashStrokes(A) : []
   const lidK = look.lashes ? 1 : 0.8
   const lidColor = look.lid ? hex(look.lid) : null
 
-  const tc = Math.cos(EYE.tilt)
-  const ts = Math.sin(EYE.tilt)
+  const tc = Math.cos(tilt)
+  const ts = Math.sin(tilt)
   for (let j = 0; j < size; j++) {
     const y0 = ((j + 0.5) / size) * 2 * reach - reach
     for (let i = 0; i < size; i++) {
@@ -290,7 +323,7 @@ export function paintEye(look: EyeLook, size = 512): Uint8Array {
 const TEX = 512
 const materials = new Map<string, MeshToonMaterial>()
 function eyeMaterial(look: EyeLook) {
-  const key = `${look.color}|${look.lashes ? 1 : 0}|${look.lid ?? ''}`
+  const key = [look.color, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.iris, look.tilt].join('|')
   let m = materials.get(key)
   if (!m) {
     const tex = new DataTexture(paintEye(look, TEX), TEX, TEX, RGBAFormat, UnsignedByteType)
@@ -316,6 +349,8 @@ interface Place {
   y: number
   yaw: number
   b: number
+  /** How far the picture reaches from the middle, in half-heights. */
+  reach: number
 }
 
 const SKIN = 26
@@ -325,7 +360,7 @@ const CELLS = 10
  *  `face`, a hair (`lift`) out from it, with the face's own normal there (so it shades exactly like the fur round it).
  *  `mirror` flips the picture (the right eye). Positions are relative to `origin` (the eye group's place). */
 function skin(face: readonly BufferGeometry[], p: Place, lift: number, mirror: boolean, origin: Vector3): BufferGeometry {
-  const half = EYE.reach * p.b
+  const half = p.reach * p.b
   const cos = Math.cos(p.yaw)
   const sin = Math.sin(p.yaw)
   // The eye's frame: X across the face, Y up, Z out of it, from the eye's middle on the face.
@@ -515,8 +550,10 @@ function eyeMesh(eyes: Group, geo: BufferGeometry, material: MeshToonMaterial) {
  *  is at -x), `y` both eyes' height and `size` the rig's eye size (Frame.eyeSize), all head-local; `R` the head's
  *  radius; `yaw(x)` how the face turns at x. */
 export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometry[], o: { x: number; y: number; size: number; R: number; yaw: (x: number) => number }, bag: Bag) {
-  const b = o.size * EYE.scale
-  const places: Place[] = [-1, 1].map((s) => ({ x: s * o.x, y: o.y, yaw: o.yaw(s * o.x) * EYE.turn, b }))
+  const b = o.size * EYE.scale * look.height
+  const reach = shapes(look).reach
+  const x = o.x * look.spacing
+  const places: Place[] = [-1, 1].map((s) => ({ x: s * x, y: o.y, yaw: o.yaw(s * x) * EYE.turn, b, reach }))
   const lift = 0.004 * o.R
   const material = eyeMaterial(look)
   const meshes = places.map((p, i) => {
