@@ -45,7 +45,7 @@ export const EYE_DEFAULTS: EyeProps = { color: '#633219', width: 1, height: 1, i
 /** The most each number may go either way (the lab's sliders use the same). */
 export const EYE_RANGE = {
   width: [0.85, 1.2],
-  height: [0.79, 1.09],
+  height: [0.76, 1.06],
   iris: [0.85, 1.12],
   tilt: [-4, 16],
   spacing: [0.825, 1.045],
