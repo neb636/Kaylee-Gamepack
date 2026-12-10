@@ -1,0 +1,9 @@
+{
+  "title": "Character artist: 3D characters, only when you ask",
+  "checkIn": "fix",
+  "kaylee": "Nothing changes for her yet. You get an agent that builds and polishes one 3D character when you ask for it.",
+  "questions": [],
+  "pictures": [
+    { "title": "What the agent sees each round", "after": "pics/agong-sheet.jpg", "caption": "One sheet per round: front, 3/4, side, back, face, wave, hop, and the lineup in the last round. This one is Agong as he is now." }
+  ]
+}
