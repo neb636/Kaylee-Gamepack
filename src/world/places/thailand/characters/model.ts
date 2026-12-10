@@ -251,11 +251,11 @@ function smoothHull(geometry: BufferGeometry, rounds: number, lift: number, onCu
 // geometries, so the piece's own geometry is the key. Kept for the session (never in a world's bag: the next world
 // draws the same ones).
 const hulls = new WeakMap<BufferGeometry, BufferGeometry>()
-function hullOf(geometry: BufferGeometry, face: boolean, onCut: OnCut | null) {
+function hullOf(geometry: BufferGeometry, face: boolean, onCut: OnCut | null, lift: number) {
   let h = hulls.get(geometry)
   if (!h) {
     // The face gets extra rounds and stands off: the sculpted mouth's dimples otherwise poke ink ticks through.
-    h = face ? smoothHull(geometry, 18, HULL_LIFT, onCut) : smoothHull(geometry, 6, 0, onCut)
+    h = face ? smoothHull(geometry, 18, lift, onCut) : smoothHull(geometry, 6, 0, onCut)
     hulls.set(geometry, h)
   }
   return h
@@ -263,8 +263,10 @@ function hullOf(geometry: BufferGeometry, face: boolean, onCut: OnCut | null) {
 
 /** The toon look on a modelled toy's pieces (Kaylee's, Mom's): each texture lit with the shared toon bands, and an ink
  *  hull on every piece except the glossy eye domes (names starting with "eye"). `onCut` as in smoothHull; `px` is the
- *  ink's width before TUNE.outline (Kaylee's PX by default). */
-export function inkPieces(meshes: Mesh[], onCut: OnCut | null, px = PX) {
+ *  ink's width before TUNE.outline (Kaylee's PX by default). `faceLift` is how far the face's hull stands off it (model
+ *  meters): that gap is drawn as ink too, so on a face that is the whole head's silhouette (Dad's, ears and all) it
+ *  shows as a heavier line round the head than on the body. */
+export function inkPieces(meshes: Mesh[], onCut: OnCut | null, px = PX, faceLift = HULL_LIFT) {
   for (const m of meshes) {
     const map = (m.material as { map?: Texture | null }).map
     if (map) {
@@ -276,7 +278,7 @@ export function inkPieces(meshes: Mesh[], onCut: OnCut | null, px = PX) {
       // The hair's line is drawn a little nearer, so the bangs keep their line where they rest on the forehead (only
       // the hair: on the face it would bring ink up through the creases around the nose and eyes).
       const bias = m.name.startsWith('hair') ? HULL_BIAS : 0
-      const hull = new Mesh(hullOf(m.geometry, m.name.startsWith('face'), onCut), outlineMaterial(px, undefined, bias))
+      const hull = new Mesh(hullOf(m.geometry, m.name.startsWith('face'), onCut, faceLift), outlineMaterial(px, undefined, bias))
       hull.userData.hull = px
       hull.userData.hullBias = bias
       m.add(hull)

@@ -27,6 +27,10 @@ import url from './models/dad.glb?url'
 export const DAD_SIZE = 1.87
 /** His ink width before TUNE.outline: Mom's (mom-model.ts), so they match side by side. */
 const BODY_INK = 1.8 / 0.75
+/** How far his face's ink hull stands off it (model meters; Kaylee's 4 mm). His face piece is his whole head with the
+ *  ears, and that gap is drawn as ink: at 4 mm (7.5 mm at his size) his head wore a line twice as heavy as his body's.
+ *  He has no sculpted mouth dimples for it to clear (his smile is drawn in code). */
+const FACE_LIFT = 0
 
 const SMILE = '#4A2A22'
 const MOUTH = '#7A2745'
@@ -166,7 +170,7 @@ export function buildDadRig(gltf: GLTF, bag: Bag): Rig {
   // (the face's hull drew a heavy black lash over each eye); and none on his brows, which are thin dark shapes already.
   const named = (re: RegExp) => meshes.filter((m) => re.test(m.name))
   inkPieces(named(/^(?!face|brow)/), (x, y, z = 0) => Math.hypot(Math.abs(x) - SHOULDER[0], y - SHOULDER[1], z + SHOULDER[2]) < BALL - 0.002, BODY_INK)
-  inkPieces(named(/^face/), (x, y, z = 0) => z > 0.1 && Math.hypot(Math.abs(x) - EYE_X, y - EYE_Z) < EYE_R + 0.012, BODY_INK)
+  inkPieces(named(/^face/), (x, y, z = 0) => z > 0.1 && Math.hypot(Math.abs(x) - EYE_X, y - EYE_Z) < EYE_R + 0.012, BODY_INK, FACE_LIFT)
   inkPieces(named(/^brow/), () => true, BODY_INK)
 
   const [body, head, eyes, armL, armR, tail, legL, legR] = ['body', 'head', 'eyes', 'armL', 'armR', 'tail', 'legL', 'legR'].map(node)
