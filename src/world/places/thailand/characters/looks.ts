@@ -71,9 +71,9 @@ export const LOOKS: Record<string, Look> = {
 /** The vet's patients (they don't talk: barks, whinnies, trumpets). A golden puppy with floppy ears, a caramel plush pony
  *  with a chocolate mane, and a baby elephant (Thailand's animal), grey-lilac and round. */
 export const PATIENT_LOOKS = {
-  puppy: { species: 'puppy', height: 0.9, chub: 1.1, fur: '#F4C47E', light: '#FFF1DC', dark: '#4A3640', ear: '#D99A55', open: true, eye: { iris: 1.12 } },
-  pony: { species: 'pony', height: 0.98, fur: '#E9B486', light: '#FFF0E0', dark: '#8A5A4A', ear: '#FFC2C8', mane: ['#9A5E4E', '#B87A62'], hair: 'medium', lashes: true, eye: { iris: 1.12 } },
-  elephant: { species: 'elephant', height: 0.92, chub: 1.25, fur: '#B9B3D6', light: '#E4E0F2', dark: '#9C95C4', ear: '#FFB8CC', lashes: true, eye: { iris: 1.12 } },
+  puppy: { species: 'puppy', height: 0.9, chub: 1.1, fur: '#F4C47E', light: '#FFF1DC', dark: '#4A3640', ear: '#D99A55', open: true, eye: { color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, irisX: 0, tilt: 6, spacing: 0.825 } },
+  pony: { species: 'pony', height: 0.98, fur: '#E9B486', light: '#FFF0E0', dark: '#8A5A4A', ear: '#FFC2C8', mane: ['#9A5E4E', '#B87A62'], hair: 'medium', lashes: true, eye: { color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, irisX: 0, tilt: 6, spacing: 0.825 } },
+  elephant: { species: 'elephant', height: 0.92, chub: 1.25, fur: '#B9B3D6', light: '#E4E0F2', dark: '#9C95C4', ear: '#FFB8CC', lashes: true, eye: { color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, irisX: 0, tilt: 6, spacing: 0.825 } },
 } as const satisfies Record<string, Look>
 
 /** Muay Thai's coach at HarborLand: the boxer kid from the top of the Big Frame come alive, as a monkey (not a family
