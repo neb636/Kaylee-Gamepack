@@ -40,13 +40,14 @@ export const EYE = {
 }
 
 /** The standard eye (every prop at its middle). */
-export const EYE_DEFAULTS: EyeProps = { color: '#633219', width: 1, height: 1, iris: 1, tilt: 8, spacing: 1, lashes: false }
+export const EYE_DEFAULTS: EyeProps = { color: '#633219', width: 1, height: 1, iris: 1, irisX: 0, tilt: 8, spacing: 1, lashes: false }
 
 /** The most each number may go either way (the lab's sliders use the same). */
 export const EYE_RANGE = {
   width: [0.85, 1.2],
   height: [0.685, 1.06],
   iris: [0.85, 1.12],
+  irisX: [0, 1],
   tilt: [-4, 16],
   spacing: [0.77, 1.045],
 } as const satisfies Record<string, readonly [number, number]>
@@ -102,11 +103,12 @@ function shapes(look: EyeLook) {
   // The width stays as wide when the eye grows taller, and never so wide the lashes run off the picture.
   const A = Math.min(1.4, (EYE.width * look.width) / look.height)
   // The iris fills the same share of the eye however tall or wide it is (`iris` is that share, 1: the standard's), so
-  // the white shows the same crescent on the outer side; its inner edge is the eye's inner edge (toward the nose).
+  // the white shows the same crescent on the outer side; its inner edge is the eye's inner edge (toward the nose), or
+  // with `irisX` it slides out toward the eye's middle.
   const k = look.iris
   const ia = Math.min(EYE.iris[0] * (A / EYE.width) * k, A * 0.86)
   const ib = Math.min(EYE.iris[1] * k, 0.97)
-  const icx = A - ia - 0.02
+  const icx = (A - ia - 0.02) * (1 - look.irisX)
   const icy = EYE.irisAt[1]
   // The pupil and shine go with the iris.
   const pupil = [EYE.pupil[0] * (ia / EYE.iris[0]), EYE.pupil[1] * (ib / EYE.iris[1])] as const
@@ -414,7 +416,7 @@ export function paintBrow(eye: EyeLook, brow: BrowProps, size = TEX): Uint8Array
 const TEX = 512
 const materials = new Map<string, MeshToonMaterial>()
 function eyeMaterial(look: EyeLook) {
-  return pictureMaterial(['eye', look.color, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.iris, look.tilt].join('|'), () => paintEye(look, TEX))
+  return pictureMaterial(['eye', look.color, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.iris, look.irisX, look.tilt].join('|'), () => paintEye(look, TEX))
 }
 
 function pictureMaterial(key: string, paint: () => Uint8Array) {

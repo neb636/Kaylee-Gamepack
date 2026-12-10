@@ -15,6 +15,9 @@ export interface EyeProps {
   /** How much of the eye the iris fills (1: the standard's share). It grows and shrinks with the eye's width and height
    *  by itself; less: more white shows on the outer side. */
   iris: number
+  /** Where the iris sits across the eye (0: the standard, its inner edge at the nose's side; 1: in the eye's middle).
+   *  More: less cross-eyed, more white shows on the nose's side. */
+  irisX: number
   /** How far the top of the eye leans out, in degrees (8: the standard; 0: level; less: leaning in, a sleepy look). */
   tilt: number
   /** How far apart the eyes sit, times the rig's own spacing. */
@@ -70,7 +73,7 @@ export function parseEye(code: string): Partial<EyeProps> {
     const [k, v = ''] = part.split(':')
     if (k === 'color' && /^[0-9a-f]{6}$/i.test(v)) out.color = `#${v.toUpperCase()}`
     else if (k === 'lashes') out.lashes = v === '1'
-    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'tilt' || k === 'spacing') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
+    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'tilt' || k === 'spacing') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
     else if (k === 'brow' && v === 'none') out.brow = null
     else if (k === 'brow.style' && BROW_STYLES.includes(v as BrowStyle)) out.brow = { ...out.brow, style: v as BrowStyle }
     else if (k === 'brow.color' && /^[0-9a-f]{6}$/i.test(v)) out.brow = { ...out.brow, color: `#${v.toUpperCase()}` }
