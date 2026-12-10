@@ -112,7 +112,15 @@ interface Monkey {
   root: Group
   arm: Group
   s: number
+  /** The side with the rail (where it sits to start). */
   side: number
+  /** Across the road now, and where it's leaping to (the rail, or the verge on the other side). */
+  lat: number
+  to: number
+  /** How high its feet are over the road: up on the rail, or down on the verge. */
+  base: number
+  /** Seconds before it leaps again. */
+  cool: number
   hop: number
   y: number
   vy: number
@@ -120,6 +128,10 @@ interface Monkey {
 }
 
 const LANE = 0.5
+/** A monkey leaps across the road while the Pajero is still far off if it's driving this close (across the road) to
+ *  it, and skips further out when she's near if she's closer than MONKEY_CLEAR (half the car, the monkey, room). */
+const MONKEY_SIDE = 4.2
+const MONKEY_CLEAR = 2.8
 
 /** A water buffalo's big horns (the road's and the rice farm's): each a crescent out from the top of the head, down a
  *  little, then curling up, swept back, with a pointed tip; the left one is the right one mirrored. `root` is where the
@@ -312,6 +324,7 @@ export class Traffic {
       movers: this.movers.map((m) => ({ kind: m.plan.kind, state: m.state, s: Math.round(m.s), lat: Math.round(m.lat * 10) / 10, yielded: m.yielded, replied: m.replied })),
       buffalo: this.buffalo.map((b) => b.state),
       chickens: this.flocks.map((f) => f.fled),
+      monkeys: this.monkeys.map((m) => ({ s: Math.round(m.s), lat: Math.round(m.lat * 10) / 10 })),
       ...this.counts,
     }
   }
@@ -502,17 +515,40 @@ export class Traffic {
 
   private moveMonkey(m: Monkey, dt: number, t: number, her: Her) {
     const gap = m.s - her.s
+    const half = this.road.half
+    const rail = m.side * (half + 0.55)
     if (!m.waved && gap < 10) {
       m.waved = true
       if (m.y <= 0) m.vy = 4
     }
+    // Never in her way: when the Pajero is coming along its side (Mom cutting a bend, or her finger steering at it),
+    // it leaps across the road to the verge on the other side while she's still well back (or back onto the rail if
+    // she's chasing it over there). If she swerves at it once she's close, it skips a little further out instead.
+    m.cool = Math.max(0, m.cool - dt)
+    const verge = -m.side * (half + 1.2)
+    if (m.cool <= 0 && gap > 8 && gap < 20 && Math.abs(her.lat - m.to) < MONKEY_SIDE) {
+      m.to = m.to === rail ? verge : rail
+      m.vy = 6
+      m.cool = 0.8
+    } else if (m.cool <= 0 && gap > -3 && gap <= 8 && Math.abs(her.lat - m.lat) < MONKEY_CLEAR) {
+      // (Just past the rail on its side, where she bounces off; up the bank on the verge's.)
+      const out = Math.sign(m.lat) || m.side
+      m.to = out * (half + (out === m.side ? 1.4 : 2.8))
+      m.vy = 5
+      m.cool = 0.8
+    }
+    m.lat += Math.sign(m.to - m.lat) * Math.min(14 * dt, Math.abs(m.to - m.lat))
+    const onRail = Math.sign(m.lat) === m.side && Math.abs(m.lat) > half + 0.3
+    m.base += ((onRail ? 0.85 : 0) - m.base) * (1 - Math.exp(-dt * 12))
     m.vy -= 16 * dt
     m.y = Math.max(0, m.y + m.vy * dt)
     m.hop = Math.max(0, m.hop - dt * 1.6)
-    const p = this.road.spotAt(m.s, m.side * (this.road.half + 0.55))
-    m.root.position.set(p.x, p.y + 0.85 + m.y, p.z)
+    const p = this.road.spotAt(m.s, m.lat)
+    const g = Math.abs(m.lat) < half + 1.4 ? p.y : this.field.at(p.x, p.z)
+    m.root.position.set(p.x, g + m.base + m.y, p.z)
     // Watching her go by (and a spin when poked).
-    m.root.rotation.y = p.heading + (gap > 0 ? Math.PI : 0) + m.side * 0.6 + m.hop * Math.PI * 2
+    const facing = Math.sign(m.lat) || m.side
+    m.root.rotation.y = p.heading + (gap > 0 ? Math.PI : 0) + facing * 0.6 + m.hop * Math.PI * 2
     m.arm.rotation.z = m.waved && gap > -25 ? -2.2 + Math.sin(t * 10) * 0.5 : -0.3
   }
 
@@ -532,6 +568,7 @@ export class Traffic {
     arm.add(solid(P.capsule(0.06, 0.3, C, { at: [0, -0.2, 0] }), bag, 2))
     root.add(arm)
     this.root.add(root)
-    return { root, arm, s, side, hop: 0, y: 0, vy: 0, waved: false }
+    const lat = side * (this.road.half + 0.55)
+    return { root, arm, s, side, lat, to: lat, base: 0.85, cool: 0, hop: 0, y: 0, vy: 0, waved: false }
   }
 }

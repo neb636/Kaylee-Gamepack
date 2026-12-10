@@ -271,20 +271,22 @@ export function buildDiorama(bag: Bag, net: Net<PlaceId>): Diorama {
     P.cyl(0.032, 0.032, 0.03, '#B8A5D8', { at: [sx + 0.17, sg + 0.015, sz - 0.12] }, 12),
     P.cyl(0.018, 0.015, 0.025, '#9C7250', { at: [sx + 0.17, sg + 0.08, sz - 0.12] }, 10),
   ]
-  // Nan town: pastel houses round the market, its little umbrellas over the stalls.
+  // Nan town: a market street. The road north runs up the middle of it, so the pastel houses and the little umbrellas
+  // over the stalls stand along both sides, and the junction where the Pajero parks (south of them) stays clear: the
+  // little car drives up the street, never through a house.
   const [tx, tz] = at('town')
   const tg = y(tx, tz)
   const town = [
-    ...house(tx - 0.13, tz - 0.12, 0.13, 0.1, 0.09, '#FFE9D9', ROOF, 0.2),
-    ...house(tx + 0.08, tz - 0.16, 0.12, 0.1, 0.12, '#FFD9E6', '#E86A8E', -0.1),
-    ...house(tx + 0.21, tz - 0.02, 0.12, 0.09, 0.08, '#FFF4CF', '#F59E5B', 0.4),
-    ...house(tx - 0.21, tz + 0.06, 0.11, 0.09, 0.08, '#E4F4E8', '#5FBF8F', -0.3),
-    ...house(tx + 0.07, tz + 0.15, 0.13, 0.09, 0.09, '#E7E0FF', '#9C8BE0', 0.1),
-    // The market: little umbrellas over the stalls.
-    ...[[-0.05, 0.03, PAL.pink], [0.06, 0.03, PAL.mint], [0.0, -0.04, PAL.butter]].flatMap(([dx, dz, c]) => [
-      P.rbox(0.05, 0.025, 0.035, 0.006, '#FFF7F0', { at: [tx + (dx as number), tg + 0.0125, tz + (dz as number)] }),
+    ...house(tx - 0.165, tz - 0.2, 0.11, 0.1, 0.09, '#FFE9D9', ROOF, 0.3),
+    ...house(tx - 0.175, tz - 0.05, 0.11, 0.09, 0.08, '#E4F4E8', '#5FBF8F', 0.3),
+    ...house(tx - 0.165, tz + 0.09, 0.11, 0.09, 0.09, '#E7E0FF', '#9C8BE0', 0.25),
+    ...house(tx + 0.165, tz - 0.17, 0.12, 0.1, 0.12, '#FFD9E6', '#E86A8E', -0.3),
+    ...house(tx + 0.175, tz - 0.01, 0.11, 0.09, 0.08, '#FFF4CF', '#F59E5B', -0.3),
+    // The market: little umbrellas over the stalls, at the street's edges.
+    ...[[-0.1, -0.125, PAL.pink], [0.1, -0.09, PAL.mint], [0.1, 0.07, PAL.butter]].flatMap(([dx, dz, c]) => [
+      P.rbox(0.04, 0.025, 0.035, 0.006, '#FFF7F0', { at: [tx + (dx as number), tg + 0.0125, tz + (dz as number)] }),
       P.cyl(0.004, 0.004, 0.07, '#EDEAF2', { at: [tx + (dx as number), tg + 0.035, tz + (dz as number)] }),
-      P.cone(0.05, 0.03, c as string, { at: [tx + (dx as number), tg + 0.08, tz + (dz as number)] }, 10),
+      P.cone(0.04, 0.03, c as string, { at: [tx + (dx as number), tg + 0.08, tz + (dz as number)] }, 10),
     ]),
   ]
   // The airport: a pastel terminal with a pink roof, its control tower and windsock, and the runway with its lights.
