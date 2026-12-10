@@ -114,7 +114,6 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   const timers = useTimers()
   use(kayleeReady())
   use(momReady())
-  // Dad's vinyl toy, on trial here only.
   use(dadReady())
   const [view, setView] = useState(() => fromLink(id, params))
   const [mode, setMode] = useState<RenderMode>('webgl')

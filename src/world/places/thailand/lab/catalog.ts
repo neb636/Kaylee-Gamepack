@@ -92,22 +92,21 @@ export interface CastEntry {
   color: string
   /** Entries that are variations of each other share this. */
   set?: string
-  /** A modelled toy on trial, built instead of their usual one (Dad's vinyl toy, characters/dad-model.ts). */
-  model?: 'dad'
 }
 
 const family: CastEntry[] = [
-  // Kaylee and Mom are modelled vinyl toys from Tripo3D (characters/model.ts, characters/mom-model.ts), so they have no
-  // look of their own here.
+  // Kaylee, Mom and Dad are modelled vinyl toys from Tripo3D (characters/model.ts, mom-model.ts, dad-model.ts), so they
+  // have no look of their own here.
   { id: 'kaylee', name: 'Your unicorn', who: 'Her, a lilac unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'kaylee', src: 'characters/model.ts', color: '#C9B6F0' },
   ...FAMILY.map((m): CastEntry =>
     m.id === 'ji'
       ? { id: m.id, name: m.name, who: 'Your mom, a cream unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'member', voice: 'ji', src: 'characters/mom-model.ts', color: '#FACCA2' }
-
-      : { id: m.id, name: m.name, who: m.who, group: 'family', kind: 'member', look: LOOKS[m.id], voice: m.id, src: 'characters/looks.ts', color: LOOKS[m.id].fur, set: m.id === 'nick' ? 'dads' : undefined },
+      : m.id === 'nick'
+      ? { id: m.id, name: m.name, who: 'Your dad, a mint unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'member', voice: 'nick', src: 'characters/dad-model.ts', color: '#A9C9A4', set: 'dads' }
+      : { id: m.id, name: m.name, who: m.who, group: 'family', kind: 'member', look: LOOKS[m.id], voice: m.id, src: 'characters/looks.ts', color: LOOKS[m.id].fur },
   ),
-  // Dad's vinyl toy, on trial: the game's Dad is still the code-built one above.
-  { id: 'nick-toy', name: 'Dad (vinyl toy)', who: 'Your dad as a vinyl toy (modelled in Tripo3D, on trial: not in the game yet)', group: 'family', kind: 'member', voice: 'nick', src: 'characters/dad-model.ts', color: '#A9C9A4', set: 'dads', model: 'dad' },
+  // The code-built Dad: still the barber shop's (the barber's strands grow on his round head).
+  { id: 'nick-old', name: 'Dad (barber shop)', who: 'Your dad, the code-built unicorn: only at the barber shop now', group: 'family', kind: 'member', look: LOOKS.nick, voice: 'nick', src: 'characters/looks.ts', color: LOOKS.nick.fur, set: 'dads' },
 ]
 
 const toy = (id: string, name: string, who: string, group: CastGroup, src: string, color: string, voice?: string, set?: string): CastEntry => ({ id, name, who, group, kind: 'critter', toy: id as ToyId, voice, src, color, set })

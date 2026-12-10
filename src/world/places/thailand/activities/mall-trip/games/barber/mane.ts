@@ -496,9 +496,11 @@ function bowGeometry(bow: BowId, R: number) {
   return merge([...[-1, 1].map((s) => P.cone(0.13 * k, 0.2 * k, c, { at: [s * 0.11 * k, 0, 0], rot: [0, 0, s * Math.PI / 2], scale: [1, 1, 0.55] })), P.sphere(0.065 * k, c)])
 }
 
-/** Dad keeps his hairdo for the rest of the trip: strands for a `hair` code on any toy (nothing for his own mane). */
+/** Dad keeps his hairdo for the rest of the trip: strands for a `hair` code on any toy (nothing for his own mane).
+ *  A modelled head (one with `spots`: the vinyl-toy Dad outside the barber shop, dad-model.ts) keeps its own hair: the
+ *  strands grow on the code-built round head. */
 export function wearHair(rig: Rig, look: Look, code: string, bag: Bag): Mane | null {
-  if (!code) return null
+  if (!code || rig.spots) return null
   const mane = new Mane(rig, look, bag, code)
   mane.update(0, 0)
   return mane

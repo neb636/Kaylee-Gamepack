@@ -1,7 +1,7 @@
 # Modelled 3D characters (Tripo → Blender → the rig)
 
-Kaylee (`characters/model.ts`) and Mom (`characters/mom-model.ts`) are modelled vinyl toys; Dad's
-(`characters/dad-model.ts`) is on trial in the character lab (`#/world/characters/nick-toy`). Everyone else is code-built
+Kaylee (`characters/model.ts`), Mom (`characters/mom-model.ts`) and Dad (`characters/dad-model.ts`) are modelled vinyl
+toys (the barber shop keeps the code-built Dad, whose round head the barber's strands grow on). Everyone else is code-built
 (`docs/characters.md`), which costs no credits; sculpting a code-built head is often enough. A modelled character must
 plug into the **same `Rig`** (body, head, arms, legs, tail, eyes, mouth on their own pivots) so every walk, wave, wai,
 outfit and voice keeps working. Tripo credits cost money: ask the user first (AGENTS.md).

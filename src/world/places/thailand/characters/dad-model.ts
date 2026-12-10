@@ -2,8 +2,9 @@
 // mint unicorn with short brown hair, a yellow tee and khaki shorts (the user's pick, B), split in Blender into the
 // code-built rig's pivots (body, head at the neck, eyes, arms at the shoulders, legs at the hips, tail).
 //
-// On trial in the character lab only (`nick-toy`, lab/catalog.ts): the game's Dad is still the code-built unicorn
-// (LOOKS.nick). Nothing outside the lab loads this file.
+// He is the game's Dad (familyRig): Place.tsx waits for the GLB (dadReady) before any Thailand scene builds. Only the
+// barber shop keeps the code-built unicorn (LOOKS.nick, salon.ts), because the barber's strands grow on his round head;
+// the lab shows that one as `nick-old`.
 //
 // His shoulders are ball joints. Tripo made each sleeve part of the shirt and each arm a stiff tube, so a sleeve cut
 // off with a flat plane showed two flat caps folding into a wedge at the armpit whenever an arm bent. Each sleeve is
@@ -49,6 +50,8 @@ const EYE_X = 0.074
 const EYE_Z = 0.698
 const EYE_FRONT = 0.205
 const EYE_R = 0.057
+/** The `eyes` pivot's depth in the head pivot's space (model meters; set in Blender). */
+const EYES_PIVOT_Z = 0.1594
 /** The smile: the middle of its arc (z, just under the nose), the arc's radius and how far it opens (radians). */
 const SMILE_Z = 0.638
 const SMILE_R = 0.03
@@ -61,7 +64,7 @@ const BALL = 0.0635
 let model: GLTF | null = null
 let ready: Promise<GLTF> | null = null
 
-/** The loaded model. The character lab waits for dadReady() before it builds anyone. */
+/** The loaded model. Thailand's Place and the character lab wait for dadReady() before they build anything. */
 export function dadModel(): GLTF {
   if (!model) throw new Error('dad.glb is not loaded yet: wait for dadReady() first')
   return model
@@ -98,6 +101,7 @@ const qPose = new Quaternion()
 const qOut = new Quaternion()
 const eIn = new Euler()
 const yAxis = new Vector3(0, 1, 0)
+const UNIT = new Vector3(1, 1, 1)
 /** His arms in the code-built rig's poses, like Mom's reachForward (mom-model.ts): `rotation.x` swings an arm forward
  *  and `rotation.z` raises it out to the side. The more a pose raises an arm out to the side (rather than forward), the
  *  more its swing plane turns forward (up to ARM_TILT); a reach forward comes in toward his middle; and a raise is
@@ -174,6 +178,19 @@ export function buildDadRig(gltf: GLTF, bag: Bag): Rig {
   inkPieces(named(/^brow/), () => true, BODY_INK)
 
   const [body, head, eyes, armL, armR, tail, legL, legR] = ['body', 'head', 'eyes', 'armL', 'armR', 'tail', 'legL', 'legR'].map(node)
+  // His eyeballs ride in `eyes`, so a silly face (face.ts) that hides them hides his; but a scene squashing `eyes` (a nap,
+  // a squint) would bare the dark sockets behind them, so its scale is ignored (he blinks with his lids). The silly
+  // faces are drawn where his eyeballs are (`eyeBox`, in the pivot's space).
+  for (const name of ['eye_L', 'eye_R']) {
+    const ball = node(name)
+    ball.position.sub(eyes.position)
+    eyes.add(ball)
+  }
+  eyes.updateMatrix = function (this: Object3D) {
+    this.matrix.compose(this.position, this.quaternion, UNIT)
+    this.matrixWorldNeedsUpdate = true
+  }
+  eyes.userData.eyeBox = { size: EYE_R * S, x: EYE_X * S, z: (EYE_FRONT + NECK_Y - EYES_PIVOT_Z) * S }
   // His arms take the code-built rig's poses (poseArm), and each holds things at its hoof (`hands`: a group turned like
   // his body at rest).
   const hands = ([[armL, -1], [armR, 1]] as const).map(([arm, s]) => {

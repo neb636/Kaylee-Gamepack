@@ -20,7 +20,8 @@ import { bell, spendHint, wobble, type Line } from '../../../../../../../sdk'
 import type { Avatar } from '../../../../characters/avatar'
 import { LOOKS } from '../../../../characters/looks'
 import { L } from '../../../../lines'
-import type { Member } from '../../../../characters/member'
+import { FAMILY } from '../../../../characters/family'
+import { Member } from '../../../../characters/member'
 import type { AnchorInfo } from '../../../../../../engine3d/Anchors'
 import type { Shot } from '../../../../../../engine3d/camera'
 import { merge, P, solid } from '../../../../../../engine3d/geo'
@@ -141,9 +142,11 @@ export class Salon extends Stage {
     this.room = buildRoom(bag)
     scene.add(this.room.root)
     // ---- Dad in the chair (a cape round him), Kaylee on her stool in her smock, Mom with her phone ----
-    const { kaylee, members } = this.makeFamily(['nick', 'ji'])
+    const { kaylee, members } = this.makeFamily(['ji'])
     this.kaylee = kaylee
-    this.nick = members.get('nick')!
+    // Dad here is still the code-built unicorn (LOOKS.nick): the barber's strands grow on his round head. Everywhere
+    // else he is the vinyl toy (dad-model.ts).
+    this.nick = new Member({ ...FAMILY.find((m) => m.id === 'nick')!, spot: null }, bag, LOOKS.nick)
     this.ji = members.get('ji')!
     kaylee.wear(['smock'])
     scene.add(kaylee.root, this.ji.root)
