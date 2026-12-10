@@ -58,7 +58,7 @@ declare global {
   interface Window {
     /** QA only (under webdriver): the 3D world on screen, so a robot can find a character and photograph it up close
      *  (scripts/qa-mom.mjs). */
-    __kaylee3d?: { scene: Scene; camera: Camera; renderer: WebGLRenderer; render(): void }
+    __kaylee3d?: { scene: Scene; camera: Camera; renderer: WebGLRenderer; render(): void; qa(): Record<string, unknown> }
     __thaiHouseQA?: () => Record<string, unknown>
     __thaiBoatQA?: () => Record<string, unknown>
     __thaiMallQA?: () => Record<string, unknown>
@@ -149,7 +149,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       },
     }
     camLab.attach(lab)
-    const qa3d = { scene: world.scene, camera: world.rig.camera, renderer, render: () => world.render() }
+    const qa3d = { scene: world.scene, camera: world.rig.camera, renderer, render: () => world.render(), qa: () => world.qa() }
     if (automated) window.__kaylee3d = qa3d
 
     // ---- Size: the canvas fills the screen; the camera keeps the framing below the top bar ----
