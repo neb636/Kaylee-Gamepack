@@ -21,22 +21,22 @@ export const EYE_COLOR = '#633219'
 
 /** The eye's proportions, in eye half-heights (1: from the eye's middle to its top). Outer side at -x, the nose at +x. */
 export const EYE = {
-  /** The eye's half-width (a touch wider than the modelled Kaylee's 0.84: the face curving away narrows it), and how
-   *  far its top leans out (radians). */
-  width: 0.9,
+  /** The eye's half-width (wider than the modelled Kaylee's 0.84 measured flat: the face curving away narrows it, and
+   *  next to her and Mom anything less reads tall), and how far its top leans out (radians). */
+  width: 1.02,
   tilt: 0.14,
   /** The iris: half-width and half-height, and its middle (toward the nose and a touch low). */
-  iris: [0.7, 0.92] as const,
-  irisAt: [0.2, -0.07] as const,
+  iris: [0.78, 0.9] as const,
+  irisAt: [0.22, -0.07] as const,
   /** The soft pupil in it (half-width, half-height), from the iris's middle. */
-  pupil: [0.3, 0.37] as const,
+  pupil: [0.33, 0.36] as const,
   pupilAt: [0.02, -0.05] as const,
   /** The shine: its middle and radius. */
   shine: [0.36, 0.32, 0.2] as const,
   /** How far the picture reaches from the eye's middle (room for the lashes, and for wide eyes). */
   reach: 1.5,
   /** An eye's half-height, in the rig's old eye sizes (Frame.eyeSize). */
-  scale: 1.1,
+  scale: 1.04,
   /** How much the picture turns with the face under it (0: laid on from straight in front, so it reads round from the
    *  front, as the modelled Kaylee's do; 1: square to the face, foreshortened from the front). */
   turn: 0.15,
