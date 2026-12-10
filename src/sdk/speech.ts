@@ -37,7 +37,7 @@ let context: AudioContext | undefined
 
 // Playback volume per speaker (1 = as recorded). Sparkle talks the most, so she sits a little under the others.
 // Set here, not in cast.json: a cast.json change re-records the speaker's clips. Try values with ?sparkleVolume=0.5.
-const VOLUME: Record<string, number> = { sparkle: 0.82 }
+const VOLUME: Record<string, number> = { sparkle: 0.82, bird: 1.2 }
 /** A speaker's playback volume (the dialogue lab shows it on their page). */
 export const volumeOf = (voice: string) => {
   const tryIt = Number(new URLSearchParams(location.search).get(`${voice}Volume`) ?? NaN)
