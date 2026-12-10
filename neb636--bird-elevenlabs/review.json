@@ -1,0 +1,113 @@
+{
+  "title": "Uncle Bird: ElevenLabs voice",
+  "checkIn": "fix",
+  "kaylee": "Uncle Bird the water buffalo talks in a new voice: all 9 of his lines, before and after.",
+  "questions": [
+    "Keep the new voice for Uncle Bird?"
+  ],
+  "listens": [
+    {
+      "title": "Before: OpenAI ash",
+      "audio": "listen/bird-old.mp3",
+      "items": [
+        {
+          "text": "Sawasdee krub!",
+          "at": 0,
+          "end": 1.57
+        },
+        {
+          "text": "Want to sit on my motorbike?",
+          "at": 2.17,
+          "end": 4.13
+        },
+        {
+          "text": "Beep beep!",
+          "at": 4.73,
+          "end": 6.22
+        },
+        {
+          "text": "Nice hat!",
+          "at": 6.82,
+          "end": 7.85
+        },
+        {
+          "text": "Nice glasses!",
+          "at": 8.45,
+          "end": 9.78
+        },
+        {
+          "text": "Ho ho! Nice!",
+          "at": 10.38,
+          "end": 12.58
+        },
+        {
+          "text": "Nice outfit!",
+          "at": 13.18,
+          "end": 14.48
+        },
+        {
+          "text": "Nice shoes!",
+          "at": 15.08,
+          "end": 16.44
+        },
+        {
+          "text": "Ho ho! New colors!",
+          "at": 17.04,
+          "end": 19.33
+        }
+      ]
+    },
+    {
+      "title": "After: ElevenLabs yt2zT51QuUIaS9B2SZQ8",
+      "audio": "listen/bird-new.mp3",
+      "items": [
+        {
+          "text": "Sawasdee krub!",
+          "at": 0,
+          "end": 0.74
+        },
+        {
+          "text": "Want to sit on my motorbike?",
+          "at": 1.34,
+          "end": 2.77
+        },
+        {
+          "text": "Beep beep!",
+          "at": 3.37,
+          "end": 3.95
+        },
+        {
+          "text": "Nice hat!",
+          "at": 4.55,
+          "end": 5.19
+        },
+        {
+          "text": "Nice glasses!",
+          "at": 5.79,
+          "end": 6.64
+        },
+        {
+          "text": "Ho ho! Nice!",
+          "at": 7.24,
+          "end": 8.25
+        },
+        {
+          "text": "Nice outfit!",
+          "at": 8.85,
+          "end": 9.59
+        },
+        {
+          "text": "Nice shoes!",
+          "at": 10.19,
+          "end": 11.03
+        },
+        {
+          "text": "Ho ho! New colors!",
+          "at": 11.63,
+          "end": 12.88
+        }
+      ]
+    }
+  ],
+  "links": []
+}
