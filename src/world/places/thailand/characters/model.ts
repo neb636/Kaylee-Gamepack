@@ -185,8 +185,8 @@ export function paintedToon(map: Texture, parts: PaintPart[], colors: Record<Pai
 /** Her cut caps (the shoulders and the hips, in model meters): no ink on them. */
 const onHerCuts = (x: number, y: number) => (Math.abs(Math.abs(x) - SHOULDER_CUT) < 0.002 && y > 0.34 && y < 0.46) || Math.abs(y - HIP_CUT) < 0.001
 
-/** Where a modelled toy was cut apart in Blender (x, y in the mesh's own model meters): those flat caps get no ink. */
-export type OnCut = (x: number, y: number) => boolean
+/** Where a modelled toy was cut apart in Blender (x, y, z in the mesh's own model meters): those caps get no ink. */
+export type OnCut = (x: number, y: number, z?: number) => boolean
 
 /** The outline hull for a scanned-looking mesh: outline.ts's welded copy, smoothed (Taubin: a shrink step and a
  *  slightly bigger grow step, so it keeps its size). The ink then follows the shape instead of every low-poly zigzag
@@ -237,7 +237,7 @@ function smoothHull(geometry: BufferGeometry, rounds: number, lift: number, onCu
   // No ink on the flat caps where the arms and legs were cut off: at rest the sleeve reads as one piece, and a raised
   // arm shows the shoulder (a leg out in front, the hip) without a line across it.
   if (!onCut) return g
-  const cut = (v: number) => onCut(original[v * 3], original[v * 3 + 1])
+  const cut = (v: number) => onCut(original[v * 3], original[v * 3 + 1], original[v * 3 + 2])
   const kept: number[] = []
   for (let i = 0; i < idx.length; i += 3) {
     if (!(cut(idx[i]) && cut(idx[i + 1]) && cut(idx[i + 2]))) kept.push(idx[i], idx[i + 1], idx[i + 2])

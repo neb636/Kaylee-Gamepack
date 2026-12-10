@@ -92,6 +92,8 @@ export interface CastEntry {
   color: string
   /** Entries that are variations of each other share this. */
   set?: string
+  /** A modelled toy on trial, built instead of their usual one (Dad's vinyl toy, characters/dad-model.ts). */
+  model?: 'dad'
 }
 
 const family: CastEntry[] = [
@@ -102,8 +104,10 @@ const family: CastEntry[] = [
     m.id === 'ji'
       ? { id: m.id, name: m.name, who: 'Your mom, a cream unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'member', voice: 'ji', src: 'characters/mom-model.ts', color: '#FACCA2' }
 
-      : { id: m.id, name: m.name, who: m.who, group: 'family', kind: 'member', look: LOOKS[m.id], voice: m.id, src: 'characters/looks.ts', color: LOOKS[m.id].fur },
+      : { id: m.id, name: m.name, who: m.who, group: 'family', kind: 'member', look: LOOKS[m.id], voice: m.id, src: 'characters/looks.ts', color: LOOKS[m.id].fur, set: m.id === 'nick' ? 'dads' : undefined },
   ),
+  // Dad's vinyl toy, on trial: the game's Dad is still the code-built one above.
+  { id: 'nick-toy', name: 'Dad (vinyl toy)', who: 'Your dad as a vinyl toy (modelled in Tripo3D, on trial: not in the game yet)', group: 'family', kind: 'member', voice: 'nick', src: 'characters/dad-model.ts', color: '#A9C9A4', set: 'dads', model: 'dad' },
 ]
 
 const toy = (id: string, name: string, who: string, group: CastGroup, src: string, color: string, voice?: string, set?: string): CastEntry => ({ id, name, who, group, kind: 'critter', toy: id as ToyId, voice, src, color, set })
