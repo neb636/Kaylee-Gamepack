@@ -12,6 +12,7 @@ import type { Wearable } from '../characters/looks'
 import { kayleeReady } from '../characters/model'
 import { momReady } from '../characters/mom-model'
 import type { Pose } from '../characters/types'
+import { formatEye, parseEye } from '../../../engine3d/characters/look'
 import { View3D, type RenderMode } from '../../../engine3d/View3D'
 import { castById, castIn, countryOf, COUNTRIES, type Country } from './catalog'
 import { BACKDROPS, LeftPanel, LineBar, RightPanel, Toolbar, TopRight, type LabApi } from './Panels'
@@ -26,6 +27,7 @@ const DEFAULTS: StudioView = {
   wear: [],
   look: '',
   phone: true,
+  eye: '',
   wind: 0,
   spin: false,
   spinSecs: 8,
@@ -56,6 +58,7 @@ function fromLink(id: string | undefined, p: Record<string, string>): StudioView
     pose: (p.pose as Pose) ?? DEFAULTS.pose,
     wear: list(p.wear) as Wearable[],
     look: p.look ?? '',
+    eye: formatEye(parseEye(p.eye ?? '')),
     phone: p.phone !== '0',
     wind: num(p.wind, DEFAULTS.wind),
     spin: p.spin === '1',
@@ -82,6 +85,7 @@ function toLink(v: StudioView) {
   if (v.wear.length) p.wear = v.wear.join(',')
   if (v.look) p.look = v.look
   if (!v.phone) p.phone = '0'
+  if (v.eye) p.eye = v.eye
   if (v.wind) p.wind = String(v.wind)
   if (v.spin) p.spin = '1'
   if (v.spinSecs !== DEFAULTS.spinSecs) p.secs = String(v.spinSecs)
@@ -124,7 +128,8 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   const canvasRef = useRef<HTMLDivElement>(null)
 
 
-  const set = useCallback((patch: Partial<StudioView>) => setView((v) => ({ ...v, ...patch })), [])
+  // (Picking someone else drops the eyes being tried on the last one.)
+  const set = useCallback((patch: Partial<StudioView>) => setView((v) => ({ ...v, ...(patch.selected && patch.selected !== v.selected ? { eye: '' } : {}), ...patch })), [])
 
   // The address bar follows the view (replaceState: no hashchange, so the route doesn't remount).
   useEffect(() => {
@@ -149,10 +154,10 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   const select = useCallback(
     (to: string) =>
       setView((v) => {
-        if (v.ids.includes(to)) return { ...v, selected: to }
+        if (v.ids.includes(to)) return { ...v, selected: to, eye: to === v.selected ? v.eye : '' }
         // Not on stage: they take the selected one's place (a lineup stays a lineup).
         const ids = v.ids.length > 1 ? v.ids.map((x) => (x === v.selected ? to : x)) : [to]
-        return { ...v, ids, selected: to, zoom: 1 }
+        return { ...v, ids, selected: to, zoom: 1, eye: to === v.selected ? v.eye : '' }
       }),
     [],
   )

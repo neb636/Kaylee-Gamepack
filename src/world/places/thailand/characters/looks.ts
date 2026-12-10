@@ -52,7 +52,8 @@ export const LOOKS: Record<string, Look> = {
   // pleated blouse with a collar of pink lace roses, on a fox sculpted in more detail (fox.ts); Bird's short spiky
   // black hair and his black shirt with orange and red flowers. Joy's boys Gan and Ken are the same sculpted fox as
   // their mom (2026-11-23), with white cheeks instead of her pink, and their own cap, glasses and phones.
-  joy: { ...FOX, sculpted: true, height: 1.5, outfit: { kind: 'blouse', color: '#FFF7F3', lace: '#FF9CC0' }, hairdo: { style: 'long', color: '#7A4A38' }, smile: 'teeth', lashes: true },
+  // Joy has the new painted eyes (eyes.ts); everyone else's bead eyes are redrawn in their own pass.
+  joy: { ...FOX, sculpted: true, height: 1.5, outfit: { kind: 'blouse', color: '#FFF7F3', lace: '#FF9CC0' }, hairdo: { style: 'long', color: '#7A4A38' }, smile: 'teeth', lashes: true, eye: { width: 0.95, height: 0.85, iris: 0.94, tilt: 10, spacing: 0.88, brow: { style: 'soft', color: '#744532', gap: 1.6, thickness: 1.6, length: 1.04, angle: -7 } } },
   gan: { ...FOX, sculpted: true, cheeks: 'white', height: 1.32, outfit: { kind: 'tee', color: '#8FC9F5', shorts: '#5D7BB0' }, extras: ['cap', 'phone'] },
   ken: { ...FOX, sculpted: true, cheeks: 'white', height: 1.25, outfit: { kind: 'tee', color: '#8FE3C8' }, extras: ['round-glasses', 'phone'] },
   bird: { ...BUFFALO, height: 1.65, outfit: { kind: 'shirt', color: '#3A3346', print: ['#FF8A3D', '#FF5A6E', '#FFC845'] }, hairdo: { style: 'spiky', color: '#2F2A3A' } },

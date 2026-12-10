@@ -72,6 +72,9 @@ interface EyeBox {
   z: number
 }
 function measure(rig: Rig): EyeBox {
+  // (The rig's painted eyes say where its old bead eyes were: animal.ts.)
+  const known = rig.eyes.userData.eyeBox as EyeBox | undefined
+  if (known) return known
   const box = new Box3()
   rig.eyes.traverse((o) => {
     const geo = (o as Mesh).geometry

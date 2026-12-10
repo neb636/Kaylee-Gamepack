@@ -2,6 +2,83 @@
 // builds any of them in 3D. Thailand's family are Looks (places/thailand/characters/looks.ts), and so is any country's
 // 3D friend. Pure data (no three.js).
 
+/** One character's eyes, like a component's props: `Look.eye` sets any of these, the rest are the standard eye's
+ *  (eyes.ts draws them). Every number but `tilt` is a multiple of the standard (1). `eyeProps()` fills them in and keeps
+ *  each inside EYE_RANGE, so a tweak never breaks the drawing: people's eyes differ a little, not into another style. */
+export interface EyeProps {
+  /** The iris's color (`#RRGGBB`). */
+  color: string
+  /** How wide the eye is (1: the standard; more: wider). */
+  width: number
+  /** How tall the eye is (1: the standard; the width keeps its size). */
+  height: number
+  /** How much of the eye the iris fills (1: the standard's share). It grows and shrinks with the eye's width and height
+   *  by itself; less: more white shows on the outer side. */
+  iris: number
+  /** How far the top of the eye leans out, in degrees (8: the standard; 0: level; less: leaning in, a sleepy look). */
+  tilt: number
+  /** How far apart the eyes sit, times the rig's own spacing. */
+  spacing: number
+  /** The lid's wing and two lash flicks at the outer corner. */
+  lashes: boolean
+  /** Their eyebrows, painted on the face above each eye and placed from it (they follow `spacing`, `height`, `width`
+   *  and `tilt`). Unset: the head's own, if it has any (a fox's); null: none at all. */
+  brow?: Partial<BrowProps> | null
+}
+
+/** Eyebrow styles: a thin soft arc, a high arch, a nearly straight one, a thick fluffy one (elders). */
+export type BrowStyle = 'soft' | 'arch' | 'straight' | 'bushy'
+
+/** One character's eyebrows (EyeProps.brow). Numbers are multiples of the standard (1), but `angle`, in degrees;
+ *  BROW_RANGE (eyes.ts) keeps each in reach. */
+export interface BrowProps {
+  style: BrowStyle
+  /** `#RRGGBB` (their hair's, usually). */
+  color: string
+  /** How far above the eye. */
+  gap: number
+  /** How thick. */
+  thickness: number
+  /** How long, along the eye. */
+  length: number
+  /** Degrees: more lifts the outer end (bright, cheeky); less lifts the inner end (kind, worried). */
+  angle: number
+}
+
+/** Every eyebrow style, for the lab. */
+export const BROW_STYLES: readonly BrowStyle[] = ['soft', 'arch', 'straight', 'bushy']
+
+/** Eye props tried over a look's own (the lab): the brow's props over theirs, or none. */
+export function withEye(own: Partial<EyeProps> | undefined, tried: Partial<EyeProps>): Partial<EyeProps> {
+  const brow = tried.brow === null ? null : tried.brow ? { ...own?.brow, ...tried.brow } : own?.brow
+  return { ...own, ...tried, ...(brow !== undefined ? { brow } : {}) }
+}
+
+/** Eye props as a short link code (`color:3F7FD0,width:1.1,lashes:1`), for the character lab's URL. */
+export function formatEye(p: Partial<EyeProps>): string {
+  const brow = p.brow === null ? [['brow', 'none'] as const] : Object.entries(p.brow ?? {}).map(([k, v]) => [`brow.${k}`, v] as const)
+  return [...Object.entries(p).filter(([k]) => k !== 'brow'), ...brow]
+    .filter(([, v]) => v !== undefined)
+    .map(([k, v]) => `${k}:${k.endsWith('color') ? String(v).replace('#', '') : typeof v === 'boolean' ? (v ? 1 : 0) : v}`)
+    .join(',')
+}
+
+/** The props in a link code (formatEye); anything unknown is left out. */
+export function parseEye(code: string): Partial<EyeProps> {
+  const out: Partial<EyeProps> = {}
+  for (const part of code.split(',')) {
+    const [k, v = ''] = part.split(':')
+    if (k === 'color' && /^[0-9a-f]{6}$/i.test(v)) out.color = `#${v.toUpperCase()}`
+    else if (k === 'lashes') out.lashes = v === '1'
+    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'tilt' || k === 'spacing') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
+    else if (k === 'brow' && v === 'none') out.brow = null
+    else if (k === 'brow.style' && BROW_STYLES.includes(v as BrowStyle)) out.brow = { ...out.brow, style: v as BrowStyle }
+    else if (k === 'brow.color' && /^[0-9a-f]{6}$/i.test(v)) out.brow = { ...out.brow, color: `#${v.toUpperCase()}` }
+    else if ((k === 'brow.gap' || k === 'brow.thickness' || k === 'brow.length' || k === 'brow.angle') && v !== '' && Number.isFinite(Number(v))) out.brow = { ...out.brow, [k.slice(5)]: Number(v) }
+  }
+  return out
+}
+
 export type Species = 'unicorn' | 'panda' | 'elephant' | 'fox' | 'buffalo' | 'penguin' | 'hornbill' | 'puppy' | 'pony' | 'monkey' | 'tortoise' | 'bear' | 'polarbear' | 'tern' | 'beaver' | 'moose' | 'raccoon' | 'otter' | 'sea-otter' | 'pelican' | 'gecko' | 'hen'
 export type Outfit = 'tee' | 'dress' | 'polo' | 'blouse' | 'shirt'
 /** What Kaylee can wear on a trip, from her suitcase (or Mom's spare sun hat if she packed none), or at HarborLand
@@ -64,8 +141,11 @@ export interface Look {
   /** A sculpted fox's ears short and low (the Arctic fox). */
   ears?: 'short'
   extras?: Extra[]
-  /** Lashes on the eyes. */
+  /** Lashes on the eyes: the lid line's wing and two flicks at the outer corner. */
   lashes?: boolean
+  /** Their eyes (eyes.ts, EyeProps): `{ color: '#3F7FD0', width: 1.1, tilt: 4 }`. Unset props
+   *  are the standard eye's; each number is kept in EYE_RANGE. Try them in the character lab's Eyes section. */
+  eye?: Partial<EyeProps>
   /** A plain chest: no species marking on it (a spirit bear is a black bear, so no sun bear's cream crescent). */
   plainChest?: boolean
   /** A big open happy mouth instead of a small smile. */

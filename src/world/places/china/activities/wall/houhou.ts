@@ -20,6 +20,7 @@ import { bell, clamp, damp, smooth, span } from '../../../../../sdk'
 import { knobs } from '../../../../kit/knobs'
 import { FilmActor } from '../../../../engine3d/characters/actor'
 import type { Rig } from '../../../../engine3d/characters/animal'
+import { retraceEyes } from '../../../../engine3d/characters/eyes'
 import { raccoonTummy } from '../../../../engine3d/characters/raccoon'
 import type { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid, solidMix, type PartOpts, type V3 } from '../../../../engine3d/geo'
@@ -379,7 +380,10 @@ export function monkeyHead(rig: Rig, bag: Bag, c: MonkeyPaint, opts: MonkeyHeadO
     rig.head.add(brows)
   }
 
+  const face = [...lined, ...plain]
   rig.head.add(solidMix(lined, plain, bag, 2.5))
+  // The rig's painted eyes go onto the new face, where they've moved to.
+  retraceEyes(rig.eyes, face)
   // (The new head goes first, where the rig's was.)
   const g = rig.head.children[rig.head.children.length - 1]
   rig.head.children.splice(rig.head.children.length - 1, 1)
