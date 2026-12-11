@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "tasks": {
+    "deps": {
+      "label": "Install packages if needed",
+      "command": ["node", "scripts/ensure-deps.mjs"],
+      "notify": "never"
+    },
+    "dev": {
+      "kind": "service",
+      "label": "Game dev server",
+      "before": ["deps"],
+      "command": ["npm", "run", "dev", "--", "--host", "${host}", "--port", "${port}", "--strictPort"],
+      "ready": { "http": "/" },
+      "lan": true,
+      "agents": true
+    }
+  }
+}
