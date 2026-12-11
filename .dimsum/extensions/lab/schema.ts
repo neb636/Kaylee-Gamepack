@@ -38,6 +38,28 @@ export function string(options: { maxLength?: number; test?: (value: string) => 
   }, { type: "string", ...(options.maxLength ? { maxLength: options.maxLength } : {}), ...(options.description ? { description: options.description } : {}) });
 }
 
+/** A finite number (no NaN or Infinity, which JSON can't carry anyway). */
+export function number(options: { description?: string } = {}) {
+  return schema<number>((value, path) => typeof value === "number" && Number.isFinite(value) ? { value } : fail(path, "Expected a finite number."),
+    { type: "number", ...(options.description ? { description: options.description } : {}) });
+}
+
+/** A list of `inner`, at least one and at most `maxItems`. */
+export function array<T>(inner: Schema<T> & { check: Check<T> }, options: { maxItems: number }) {
+  return schema<T[]>((value, path) => {
+    if (!Array.isArray(value)) return fail(path, "Expected a list.");
+    if (value.length < 1 || value.length > options.maxItems) return fail(path, `Between 1 and ${options.maxItems} items.`);
+    const out: T[] = [];
+    const issues: Issue[] = [];
+    value.forEach((item, i) => {
+      const result = inner.check(item, [...path, i]);
+      if ("issues" in result) issues.push(...result.issues);
+      else out.push(result.value);
+    });
+    return issues.length ? { issues } : { value: out };
+  }, { type: "array", items: inner["~standard"].jsonSchema.input(), minItems: 1, maxItems: options.maxItems });
+}
+
 export function literal<const T extends string>(...choices: readonly T[]) {
   return schema<T>((value, path) => (choices as readonly unknown[]).includes(value) ? { value: value as T } : fail(path, `One of ${choices.join(", ")}.`),
     { type: "string", enum: [...choices] });

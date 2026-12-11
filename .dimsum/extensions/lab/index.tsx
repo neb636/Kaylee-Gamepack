@@ -1,13 +1,15 @@
 // Kaylee's lab inside DimSum: the game's lab (#/world/lab and its tabs) on this worktree's own dev server, with the
 // worktree and branch, the server's state and "Open on iPad" above it. The plan is reports/kaylee-lab-build-plan.md in
-// the main checkout; this is milestone M1 (hosting and the page bridge handshake).
+// the main checkout; M1 built the hosting and the page bridge handshake, M2 the Feel lab end to end.
 //
 // The page talks back over the page bridge (src/world/labs/bridge/): `lab.here` says where it is, and the view keeps
-// that path in its state, so the next time the frame opens (a reload, a restart) it opens there.
+// that path in its state, so the next time the frame opens (a reload, a restart) it opens there. Beside the lab is its
+// own agent session (a child view): the page's "Ask agent" fills in its prompt, a `lab` chip on that prompt says where
+// the lab is, and the person presses Send. The feel lab's Save goes straight into the source (`lab.saveKnobs`).
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { defineExtension, type ExtensionContext, type ServiceState, type ViewComponentProps } from "@dimsum/sdk";
-import { isLabPath, type LabHere } from "../../../src/world/labs/bridge/protocol";
-import { labMethods } from "./methods";
+import { COMPOSER, isLabPath, type LabHere } from "../../../src/world/labs/bridge/protocol";
+import { labMethods, saveKnobs } from "./methods";
 import { object, optional, string } from "./schema";
 
 const VIEW = "lab.view";
@@ -16,7 +18,16 @@ const DEFAULT_PATH = "/#/world/lab";
 interface LabState {
   /** Where the frame opens. Written by the page's `lab.here`; read once, when the frame mounts. */
   path?: string;
+  /** The lab's agent session: a child view, made once. */
+  agent?: string;
+  /** The lab's share of the width beside the agent, in percent. */
+  split?: number;
+  /** The agent pane folded away (the header's Agent button). */
+  agentHidden?: boolean;
 }
+
+/** The lab's share of the width the first time: the game wants the room, the agent a readable terminal. */
+const SPLIT = 64;
 
 const Icon = ({ size = 16 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden="true">
@@ -76,6 +87,7 @@ function LabView({ ctx, props, onMount }: { ctx: ExtensionContext; props: ViewCo
   const [branch, setBranch] = useState<string>();
   const [ipad, setIpad] = useState(false);
   const dev = ctx.services?.use("dev");
+  const agent = useLabAgent(ctx, props);
   useEffect(() => {
     if (dev && dev.state !== "ready" && here && here.path !== framePath) setFramePath(here.path);
   }, [dev?.state]);
@@ -96,22 +108,51 @@ function LabView({ ctx, props, onMount }: { ctx: ExtensionContext; props: ViewCo
   }, [dev?.state, dev?.error]);
   useEffect(() => () => setStatus(undefined), []);
 
-  // The page's calls. Handlers read the latest props through a ref, so the bridge object stays the same.
+  // The `lab` chip on the agent's prompt: where the lab is now, sent along with every prompt until removed (and put back
+  // when the lab moves). So "make this slide floatier" needs no "in the feel lab, on the poles slide".
+  useEffect(() => {
+    if (!agent || !here) return;
+    void ctx.commands.execute("agent.composer.setContext", {
+      workspaceId: workspace.id, viewId: agent, key: "lab",
+      label: clip(`Lab · ${here.label}`, 80),
+      text: labContext(here, dev?.url),
+    }).catch((error: unknown) => console.warn("Lab: the agent's lab chip failed:", error));
+  }, [agent, here?.path, here?.label, dev?.url]);
+
+  // The page's calls. Handlers read the latest props through a ref, so the methods stay the same.
   const latest = useRef({ setState, setHere });
   latest.current = { setState, setHere };
+  const methods = useMemo(() => labMethods({
+    here: (h) => {
+      latest.current.setHere(h);
+      latest.current.setState({ path: h.path });
+    },
+    saveKnobs: (edits) => saveKnobs(ctx.files!, edits),
+  }), []);
+  // `agent` is read for each call and event, so a new session needs no reconnect.
   const bridge = useMemo(() => ({
-    methods: labMethods({
-      here: (h) => {
-        latest.current.setHere(h);
-        latest.current.setState({ path: h.path });
-      },
-    }),
-    host: ["clipboard.writeText", "notify"],
+    methods,
+    agent,
+    host: ["clipboard.writeText", "notify", COMPOSER.setDraft, COMPOSER.focus],
     events: ["service.state"],
     context: () => ({ lab: 1 }),
-  }), []);
+  }), [methods, agent]);
 
   const path = here?.path ?? framePath;
+  const lab = (
+    <div style={styles.body}>
+      <ctx.ui.LocalPreview
+        service="dev"
+        path={framePath}
+        title="Kaylee's lab"
+        allow={["autoplay", "fullscreen", "clipboard-write"]}
+        bridge={bridge}
+        style={styles.frame}
+      />
+      {ipad && dev ? <IpadCard ctx={ctx} dev={dev} path={path} onClose={() => setIpad(false)} /> : null}
+    </div>
+  );
+
   return (
     <div style={styles.root}>
       <header style={styles.header}>
@@ -127,21 +168,65 @@ function LabView({ ctx, props, onMount }: { ctx: ExtensionContext; props: ViewCo
             Open on iPad
           </button>
         ) : null}
+        <button type="button" style={styles.button} aria-pressed={!saved.agentHidden} title={saved.agentHidden ? "Show the lab's agent" : "Hide the lab's agent"}
+          onClick={() => {
+            // Folding the pane moves the frame in the tree, so it opens again: where the lab is now, not where it began.
+            if (here) setFramePath(here.path);
+            setState({ agentHidden: !saved.agentHidden });
+          }}>
+          Agent
+        </button>
       </header>
-      <div style={styles.body}>
-        <ctx.ui.LocalPreview
-          service="dev"
-          path={framePath}
-          title="Kaylee's lab"
-          allow={["autoplay", "fullscreen", "clipboard-write"]}
-          bridge={bridge}
-          style={styles.frame}
-        />
-        {ipad && dev ? <IpadCard ctx={ctx} dev={dev} path={path} onClose={() => setIpad(false)} /> : null}
-      </div>
+      {!saved.agentHidden ? (
+        <ctx.ui.Split size={saved.split ?? SPLIT} minSize={25} onResize={(split) => setState({ split: Math.round(split * 10) / 10 })} label="The lab and its agent" style={styles.split}>
+          {lab}
+          {agent ? <ctx.ui.EmbeddedView viewId={agent} style={styles.agent} /> : <div style={styles.agent} />}
+        </ctx.ui.Split>
+      ) : lab}
     </div>
   );
 }
+
+/**
+ * The lab's own agent session: a child view made once and kept in the view's state, so it comes back after a reload or
+ * a restart and closes with the lab. Closed on its own (its header, or Open in tab and then closed), a new one takes
+ * its place.
+ */
+function useLabAgent(ctx: ExtensionContext, { view, setState }: ViewComponentProps): string | undefined {
+  const agent = ((view.state ?? {}) as LabState).agent;
+  // view.state lags a render behind setState: don't make two.
+  const made = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (agent || made.current) return;
+    try {
+      made.current = ctx.views.create({ type: "agent", title: "Lab agent", parentViewId: view.id });
+      setState({ agent: made.current });
+    } catch (error) {
+      // The lab itself is closing (its children close with it).
+      console.warn("Lab: no agent session:", error);
+    }
+  }, [agent]);
+  useEffect(() => {
+    const closed = ctx.events.on("view.closed", (e) => {
+      if (e.viewId !== agent) return;
+      made.current = undefined;
+      setState({ agent: undefined });
+    });
+    return () => closed.dispose();
+  }, [agent]);
+  return agent ?? made.current;
+}
+
+/** What the `lab` chip tells the agent. */
+function labContext(here: LabHere, url: string | undefined) {
+  return [
+    "The person is looking at Kaylee's lab in DimSum (the Lab view beside this session), on this worktree's own dev server.",
+    `Where: ${here.label}`,
+    `Link: ${url ? new URL(here.path, url).href : here.path}`,
+  ].join("\n");
+}
+
+const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
 
 /** A worktree named after its branch (wb/session-1 → wb-session-1) needs the name only once. */
 const sameName = (branch: string, name: string) => branch.replace(/[/\\]/g, "-") === name;
@@ -212,6 +297,8 @@ const styles = {
   },
   body: { position: "relative", flex: 1, minHeight: 0, display: "flex" },
   frame: { flex: 1, minWidth: 0, border: 0 },
+  split: { flex: 1, minHeight: 0 },
+  agent: { height: "100%", minWidth: 0 },
   card: {
     position: "absolute", top: "var(--wb-space-3)", right: "var(--wb-space-3)", width: 260, padding: "var(--wb-space-4)",
     display: "grid", gap: "var(--wb-space-3)", justifyItems: "center", background: "var(--wb-bg-raised)", border: "1px solid var(--wb-border)",

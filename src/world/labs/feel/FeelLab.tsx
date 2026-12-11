@@ -7,7 +7,13 @@
 // a link that reproduces the feel, and a note listing the changed numbers for an agent to bake in. What changed stays
 // in the address bar (feel.<group>.<knob>=n) and comes along to another scene. Not something Kaylee plays: World.tsx
 // loads it lazily, only when the link asks for it.
+//
+// Inside DimSum (the lab extension, .dimsum/extensions/lab/) two more: Save writes the changed numbers straight into
+// their knobs' `value`s in the source (`lab.saveKnobs`, labs/bake/knobs.ts), and "Ask agent" takes the note to the lab's
+// own agent beside it instead of the clipboard. Deployed and on the iPad they aren't there, and Copy works as before.
 import { shareLab } from '../share'
+import { askAgent, callLabOrThrow, offers, useLabHost } from '../bridge/host'
+import { COMPOSER, LAB_METHODS, type KnobEdit, type SaveKnobsResult } from '../bridge/protocol'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { worldLink } from '../../../router'
 import { feelLab, isFeelParam, type KnobGroup, type KnobSpec } from '../../kit/knobs'
@@ -20,6 +26,8 @@ import '../lab.css'
 const COLORS = ['#ff5fa2', '#7a5cff', '#20a39e', '#f2a541', '#8a8a93', '#3b82f6']
 const SPAN = 6
 const fmt = (n: number, step = 0.01) => String(+n.toFixed(Math.max(0, Math.min(4, Math.ceil(-Math.log10(step))))))
+/** The number as the source will have it (no float noise), so the slider matches the saved value exactly. */
+const asWritten = (n: number) => +n.toPrecision(12)
 const changedIn = (g: KnobGroup) => Object.entries(g.specs).filter(([k, s]) => g.values[k] !== s.value).length
 
 /** A hash's query with its feel params swapped for `feel` (commas stay readable, as in router.worldLink). */
@@ -50,11 +58,16 @@ export default function FeelLab({ place }: { place?: string }) {
   const [notes, setNotes] = useState(true)
   const [toast, setToast] = useState<string | null>(null)
   const toastTimer = useRef(0)
-  const say = (t: string) => {
+  const say = (t: string, ms = 1800) => {
     setToast(t)
     clearTimeout(toastTimer.current)
-    toastTimer.current = window.setTimeout(() => setToast(null), 1800)
+    toastTimer.current = window.setTimeout(() => setToast(null), ms)
   }
+  // Inside DimSum: Save and Ask agent.
+  const framed = useLabHost().status === 'framed'
+  const canSave = framed && offers(LAB_METHODS.saveKnobs)
+  const canAsk = framed && offers(COMPOSER.setDraft)
+  const [saving, setSaving] = useState(false)
 
   // A link the lab didn't write (opened by a link over a game that's already running, pasted, or another feel link):
   // its numbers first, before the address bar is written from the knobs below. (Layout effects run before effects; the
@@ -105,6 +118,38 @@ export default function FeelLab({ place }: { place?: string }) {
     if (!touched.length) lines.push('(nothing changed)')
     lines.push(`Bake the changed numbers into those knobs' \`value\`s. Lab link: ${link()}`)
     return lines.join('\n')
+  }
+
+  const ask = () => {
+    askAgent(forAgent()).then(
+      () => say('In the agent’s prompt: add to it, then Send'),
+      (error: unknown) => say(`Couldn’t reach the agent: ${error instanceof Error ? error.message : String(error)}`, 4000),
+    )
+  }
+  // Every changed number, here or in a scene tuned before this one (like the note), straight into the source.
+  const changed = feelLab.groups().reduce((n, g) => n + changedIn(g), 0)
+  const save = async () => {
+    const edits: KnobEdit[] = feelLab.groups().flatMap((g) =>
+      Object.entries(g.specs)
+        .filter(([k, s]) => g.values[k] !== s.value)
+        .map(([k, s]) => ({ file: g.file, group: g.id, key: k, from: s.value, to: asWritten(g.values[k]) })),
+    )
+    if (!edits.length) return say('Nothing changed to save')
+    setSaving(true)
+    try {
+      const { saved, refused } = await callLabOrThrow<SaveKnobsResult>(LAB_METHODS.saveKnobs, { edits })
+      // The slider keeps the number the source has now; the game's code reloads with it as its own.
+      for (const e of saved) feelLab.set(e.group, e.key, e.to)
+      const files = [...new Set(saved.map((e) => e.file.split('/').pop()))].join(', ')
+      const done = saved.length ? `Saved ${saved.length} into ${files}` : ''
+      const not = refused.map((e) => `${e.group}.${e.key}: ${e.message}`)
+      if (!not.length) say(done)
+      else say([done, `Not saved (Ask agent): ${not.join('; ')}`].filter(Boolean).join('. '), 6000)
+    } catch (error) {
+      say(`Couldn’t save: ${error instanceof Error ? error.message : String(error)}`, 5000)
+    } finally {
+      setSaving(false)
+    }
   }
 
   if (!open)
@@ -174,9 +219,20 @@ export default function FeelLab({ place }: { place?: string }) {
         <button className="cl-btn" onClick={() => copy(link(), 'Link')}>
           Copy link
         </button>
-        <button className="cl-btn" onClick={() => copy(forAgent(), 'Feel lab changes')}>
-          Copy for agent
-        </button>
+        {canAsk ? (
+          <button className="cl-btn" onClick={ask}>
+            Ask agent
+          </button>
+        ) : (
+          <button className="cl-btn" onClick={() => copy(forAgent(), 'Feel lab changes')}>
+            Copy for agent
+          </button>
+        )}
+        {canSave && (
+          <button className="cl-btn primary" disabled={saving || !changed} title="Write the changed numbers into the game's code" onClick={() => void save()}>
+            {saving ? 'Saving…' : 'Save'}
+          </button>
+        )}
       </div>
       {toast && <div className="cl-toast feel-toast">{toast}</div>}
     </aside>

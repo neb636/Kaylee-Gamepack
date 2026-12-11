@@ -7,7 +7,7 @@
 // first lab mount, never at app start.
 import { useEffect, useSyncExternalStore } from 'react'
 import { connect, type Bridge, type BridgeContext } from './page-bridge'
-import { LAB_METHODS, isLabPath, type LabHere, type LabTabId } from './protocol'
+import { COMPOSER, LAB_METHODS, isLabPath, type LabHere, type LabTabId } from './protocol'
 
 export type LabHostState =
   /** Not asked yet, or still waiting for DimSum's answer. */
@@ -79,6 +79,30 @@ export function callLab<T = unknown>(method: string, params?: unknown): Promise<
   })
 }
 
+/** Whether the extension offers `method` to this page (never when the lab isn't inside DimSum). */
+export const offers = (method: string) => Boolean(bridge?.methods.includes(method))
+
+/** Calls the extension's `method`, and throws what it answers wrong (a refused save is the caller's to show). */
+export function callLabOrThrow<T>(method: string, params?: unknown): Promise<T> {
+  if (!bridge || !bridge.methods.includes(method)) return Promise.reject(new Error('Only inside DimSum'))
+  return bridge.call<T>(method, params)
+}
+
+/**
+ * "Ask agent": adds `text` to the lab agent's prompt (below whatever is there) and puts the cursor in it. It never
+ * sends: the person reads it, adds to it, and presses Send. Where the lab is goes first, so the `lab` chip on that
+ * prompt is up to date.
+ */
+export async function askAgent(text: string): Promise<void> {
+  if (!bridge || !offers(COMPOSER.setDraft)) throw new Error('Only inside DimSum')
+  await sendHere?.()
+  await bridge.call(COMPOSER.setDraft, { text, mode: 'append' })
+  if (offers(COMPOSER.focus)) await bridge.call(COMPOSER.focus, {}).catch(() => undefined)
+}
+
+/** Sends `lab.here` now (not after the address bar settles), once following the location has started. */
+let sendHere: (() => Promise<void>) | undefined
+
 /** The lab tab a link opens, if it's a lab link at all (World.tsx decides the same from the route). */
 export function tabOf(hash: string): LabTabId | undefined {
   const [path, query = ''] = hash.replace(/^#/, '').split('?')
@@ -122,16 +146,18 @@ function followLocation(b: Bridge) {
   if (!b.methods.includes(LAB_METHODS.here)) return
   let last = ''
   let timer: ReturnType<typeof setTimeout> | undefined
-  const send = () => {
+  const send = async () => {
+    if (timer !== undefined) clearTimeout(timer)
     timer = undefined
     const here = hereNow()
     if (here.path === last || !isLabPath(here.path)) return
     last = here.path
-    void callLab(LAB_METHODS.here, here)
+    await callLab(LAB_METHODS.here, here)
   }
+  sendHere = send
   const schedule = () => {
     if (timer !== undefined) clearTimeout(timer)
-    timer = setTimeout(send, SETTLE_MS)
+    timer = setTimeout(() => void send(), SETTLE_MS)
   }
   for (const name of ['pushState', 'replaceState'] as const) {
     const original = history[name]

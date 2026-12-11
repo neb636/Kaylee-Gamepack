@@ -1058,6 +1058,8 @@
 .feel-toast {
   top: auto;
   bottom: 64px;
+  width: max-content;
+  max-width: calc(100% - 24px);
 }
 @media (max-height: 500px) {
   .feel-panel .cl-head {
@@ -2021,4 +2023,17 @@
   .dl-lever {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+/* The feel lab's Save inside DimSum: the one dark button. */
+.cl-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: none;
+}
+.cl-btn.primary:disabled {
+  background: var(--soft);
+  border-color: var(--line-strong);
+  color: var(--muted);
+  opacity: 1;
 }
