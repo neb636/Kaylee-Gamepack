@@ -1,0 +1,55 @@
+{
+  "title": "A soft toy look, no outlines (prototype)",
+  "checkIn": "Play it",
+  "kaylee": "The 3D worlds look like soft vinyl toys under a lamp: no black lines, shapes drawn by light and colored shade. It's a switch you can try on your iPad; her app stays inked until you pick it.",
+  "questions": [
+    "Soft look or ink look for the whole game?",
+    "Shade: richer like this, or lighter and flatter?",
+    "Keep a faint glow round edges, or none?"
+  ],
+  "links": [
+    {
+      "label": "Nan map, soft look",
+      "hash": "#/world/thailand/nan-trip/map?look=soft"
+    },
+    {
+      "label": "Salt wells, soft look",
+      "hash": "#/world/thailand/nan-trip/salt?look=soft"
+    },
+    {
+      "label": "Back to the ink look",
+      "hash": "#/world/thailand/nan-trip/salt?look=ink"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "The Nan map",
+      "before": "pics/map-ink.jpg",
+      "after": "pics/map-soft.jpg",
+      "caption": "Ink on the left, soft on the right. Trees and hills get round form from the light instead of a line."
+    },
+    {
+      "title": "The salt wells",
+      "before": "pics/salt-ink.jpg",
+      "after": "pics/salt-soft.jpg",
+      "caption": "No lines cutting through faces, hair or the pan; shade turns rose, orange or teal instead of grey."
+    },
+    {
+      "title": "Up close: Dad at the salt wells",
+      "before": "pics/salt-close-ink.jpg",
+      "after": "pics/salt-close-soft.jpg",
+      "caption": "The vinyl family reads like real toys: no broken lines on the face or ears."
+    },
+    {
+      "title": "Up close: the barber shop",
+      "before": "pics/barber-ink.jpg",
+      "after": "pics/barber-soft.jpg",
+      "caption": "White on white (the cape) keeps its edge with a soft clay shade instead of a line."
+    },
+    {
+      "title": "It's global: every 3D world gets it",
+      "after": "pics/sweep.jpg",
+      "caption": "Thailand map, game table, Koh Samet, Canada's campfire (its moonlit glows stay), the Great Wall, the rice farm."
+    }
+  ]
+}
