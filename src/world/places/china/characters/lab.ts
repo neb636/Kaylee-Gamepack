@@ -5,7 +5,7 @@ import { Group } from 'three'
 import type { Bag } from '../../../engine3d/dispose'
 import type { LabToy } from '../../thailand/lab/toys'
 import { FengFeng } from '../activities/wall/gust'
-import { HouHou, STANDING, type RunPose } from '../activities/wall/houhou'
+import { HouHou, STANDING, type RunPose } from '../activities/wall/monkey/houhou'
 import { YeYe } from '../activities/wall/yeye'
 import { chinaFriend } from './friends'
 
