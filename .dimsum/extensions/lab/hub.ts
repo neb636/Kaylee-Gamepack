@@ -36,8 +36,8 @@ export interface LabEntry {
   runId?: string;
   /** What the agent session is doing, as the view last drew it. */
   activity?: string;
-  /** Saves that wait for the agent's turn to end, oldest first. */
-  queue: (() => Promise<void>)[];
+  /** Saves that wait for the agent's turn to end, oldest first; `drop` answers the page that one won't go in. */
+  queue: { write: () => Promise<void>; drop: (why: string) => void }[];
   /** What finished while nobody looked. */
   unseen?: ViewStatus;
   /** The component's: open a path by reloading the frame there; show the agent pane. */
@@ -122,7 +122,8 @@ export class LabHub {
     failed: (message: string) => T,
   ): Promise<T | Queued> {
     if (!this.busy(e)) return write();
-    e.queue.push(async () => {
+    const drop = (why: string) => e.connection?.notify(PAGE_METHODS.saved, note(failed(why)));
+    e.queue.push({ drop, write: async () => {
       // A write that throws still answers the page (as refused), so it never stays "Waiting…".
       const result = await write().catch((error: unknown) => failed(message(error)));
       e.connection?.notify(PAGE_METHODS.saved, note(result));
@@ -130,18 +131,43 @@ export class LabHub {
       if (refused.length) this.ctx.notifications.show({ title: "Lab: not saved", body: `${refused.join("; ")}. Ask the agent instead.`, tone: "warning", timeout: 8000 });
       // The page says so itself; a notification only when no page heard it (it reloaded, or the Lab is off screen).
       else if (saved.length && !e.connection) this.ctx.notifications.show({ title: "Lab: saved after the agent's turn", body: saved.join(", "), tone: "success", timeout: 5000 });
-    });
+    } });
     return { queued: true };
   }
 
   /** The turn ended (or the session went): the saves that waited go in, one after another. */
   async flush(e: LabEntry): Promise<void> {
     const queued = e.queue.splice(0);
-    for (const write of queued) {
+    for (const { write } of queued) {
       try {
         await write();
       } catch (error) {
         this.ctx.notifications.show({ title: "Lab: a waiting save failed", body: message(error), tone: "error", timeout: 8000 });
+      }
+    }
+  }
+
+  /**
+   * The extension is stopping (DimSum rebuilds it when one of its files changes, which the agent may do mid-turn):
+   * the queue lives only here, so every waiting save is answered as not saved rather than lost without a word.
+   */
+  dropQueued(why = "The lab reloaded before the agent's turn ended: press Save again.") {
+    let dropped = 0;
+    for (const e of this.entries.values()) {
+      for (const { drop } of e.queue.splice(0)) {
+        dropped += 1;
+        try {
+          drop(why);
+        } catch {
+          // the page is already gone; the notification below still says so
+        }
+      }
+    }
+    if (dropped) {
+      try {
+        this.ctx.notifications.show({ title: `Lab: ${plural(dropped, "waiting save")} not written`, body: why, tone: "warning", timeout: 10000 });
+      } catch {
+        // stopping: nothing more to tell
       }
     }
   }

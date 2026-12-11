@@ -45,16 +45,24 @@ export async function planVoice(ctx: ExtensionContext, place: string): Promise<P
 export type LabRun = RunParams | { taskId: "reel"; args: { name: string; moments: string[]; viewport?: string } } | { taskId: "qa.screens" | "verify" | "build"; args: Record<string, string> };
 
 /**
- * `verify` builds dist/ too, so it can't run beside a task that builds first (the reel, the QA sheets): one would
- * overwrite the other's dist/ halfway. Concurrency is per task id in DimSum, so the lab keeps them apart itself.
+ * The tasks that build dist/ (`verify`, and the reel and QA sheets, which build first and then serve it) can't run
+ * beside each other: one would empty and rewrite dist/ under the other's preview server. Concurrency is per task id in
+ * DimSum (a second run of the same task queues behind the first), so the lab keeps different ones apart itself.
  */
+const DIST = new Set<string>([...BUILDS, VERIFY]);
 export function distClash(ctx: ExtensionContext, taskId: string): string | undefined {
-  const builds = (BUILDS as readonly string[]).includes(taskId);
-  if (!builds && taskId !== VERIFY) return undefined;
-  const active = (ctx.tasks?.list() ?? []).filter((r) => isActive(r));
-  const other = active.find((r) => (builds ? r.taskId === VERIFY : (BUILDS as readonly string[]).includes(r.taskId)));
+  if (!DIST.has(taskId)) return undefined;
+  const other = (ctx.tasks?.list() ?? []).find((r) => isActive(r) && DIST.has(r.taskId) && r.taskId !== taskId);
   return other ? `${other.label} is running and builds dist/ too: wait for it (or cancel it) first.` : undefined;
 }
+
+/**
+ * The tasks that write tracked files (voice lines and clips, sound effects, Dad's texture). DimSum counts every change
+ * made during an agent's turn as that turn's, whoever made it, so one of these run mid-turn would be undone by "Undo
+ * turn". The lab refuses them until the turn ends.
+ */
+export const WRITES_TRACKED = new Set(["voice.lines", "voice.plan", "voice.record", "sfx.make", "dad.texture"]);
+export const MID_TURN = "The agent is mid-turn: wait for it to finish (a run now would become part of its Undo).";
 
 /**
  * A task for the lab: every secret it lists must be set (DimSum would only fail the run after its confirm otherwise),

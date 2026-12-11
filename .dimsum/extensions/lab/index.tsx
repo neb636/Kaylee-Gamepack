@@ -31,7 +31,7 @@ import { LabHub, labStatus, type LabEntry, type LastTurn } from "./hub";
 import { labMethods, saveCast, saveColors, saveKnobs, saveLine, savePng } from "./methods";
 import { lanLink, notInPreview, previewLink, type Review } from "./ipad";
 import { object, optional, string } from "./schema";
-import { distClash, followRun, isActive, planVoice, runState, runTask, type LabRun } from "./tasks";
+import { MID_TURN, WRITES_TRACKED, distClash, followRun, isActive, planVoice, runState, runTask, type LabRun } from "./tasks";
 
 const VIEW = "lab.view";
 const DEFAULT_PATH = "/#/world/lab";
@@ -78,6 +78,7 @@ export default defineExtension({
     // Each lab view, also while it's off screen: its queued saves, its status, and the agents' commands (M4).
     const hub = new LabHub(ctx);
     hub.listen();
+    ctx.subscriptions.push({ dispose: () => hub.dropQueued() });
     hub.registerCommands();
     // The lab views open in this workspace, so `lab.open` focuses one instead of opening another.
     const open = new Set<string>();
@@ -228,11 +229,12 @@ function LabView({ ctx, hub, props, onMount }: { ctx: ExtensionContext; hub: Lab
       return hub.ask(entry, text, () => latest.current.chip(h ?? entry.here), { capture, attach });
     },
     baseLines: async (place) => ({ text: (await ctx.sourceControl?.original(linesFileOf(place), "default").catch(() => null)) ?? null }),
-    plan: (place) => planVoice(ctx, place),
+    plan: (place) => (hub.busy(entry) ? Promise.resolve({ error: MID_TURN }) : planVoice(ctx, place)),
     run: (params) => latest.current.run(params),
   }), []);
   // A run for the page or the header: the drawer follows it, and its undo spares what was changed before it.
   const startRun = async (params: LabRun) => {
+    if (WRITES_TRACKED.has(params.taskId) && hub.busy(entry)) return { error: MID_TURN };
     const dirty = await hub.dirtyNow();
     return runTask(ctx, params, (started) => {
       hub.ranFrom(started.id, dirty);
