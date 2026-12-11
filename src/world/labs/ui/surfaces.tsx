@@ -1,6 +1,6 @@
 // What the labs' controls sit on: cards, panel heads, sections, toasts, and what goes around a lab (its bar, the menus
 // under the bar's buttons, the drawer below it). Part of the kit (index.ts): plain React, nothing from the game.
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react'
+import { useEffect, useRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ')
 
@@ -78,9 +78,30 @@ export function ProgressBar({ value, label = 'Progress' }: { value?: number; lab
 }
 
 /** A card that opens under the bar's buttons. */
-export function Popover({ label, width, className, children }: { label: string; width: number; className?: string; children: ReactNode }) {
+export function Popover({ label, width, className, onClose, children }: { label: string; width: number; className?: string; onClose?: () => void; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null)
+  const close = useRef(onClose)
+  close.current = onClose
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && close.current?.()
+    const press = (e: PointerEvent) => {
+      const at = e.target as Element
+      // The button that opened it closes it by itself.
+      if (!box.current?.contains(at) && !at.closest('[aria-expanded="true"]')) close.current?.()
+    }
+    // A press inside a frame (a lab in DimSum) reaches this window only as the focus leaving for it.
+    const blur = () => document.activeElement?.tagName === 'IFRAME' && close.current?.()
+    window.addEventListener('keydown', key)
+    window.addEventListener('pointerdown', press)
+    window.addEventListener('blur', blur)
+    return () => {
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('pointerdown', press)
+      window.removeEventListener('blur', blur)
+    }
+  }, [])
   return (
-    <div className={cx('cl-pop', className)} role="dialog" aria-label={label} style={{ width }}>
+    <div ref={box} className={cx('cl-pop', className)} role="dialog" aria-label={label} style={{ width }}>
       {children}
     </div>
   )
