@@ -316,6 +316,17 @@ async function m4({ page, shot, until }) {
   if (dirty || strays.some((f) => existsSync(f))) return check('M4: src/ is clean and no notes.txt or made.txt', false, dirty)
   try {
     await openSlide(page, until)
+    // Ask agent with the agent pane folded away opens it again, with the note in its prompt (M2 left it invisible).
+    await page.getByRole('button', { name: 'Agent', exact: true }).click()
+    await until(async () => (await page.locator('.embedded-view').count()) === 0, 'the pane to fold', 10_000)
+    const folded = await openSlide(page, until)
+    await folded.getByRole('button', { name: 'Ask agent' }).click()
+    const unfolded = await until(async () => {
+      const v = await prompt(page).inputValue().catch(() => '')
+      return v.includes('Feel for #/world/poles/slide') && v
+    }, 'the pane to open with the draft', 30_000).catch(() => '')
+    check('M4: Ask agent with the pane folded opens it, the note in the prompt', Boolean(unfolded), JSON.stringify(unfolded.slice(0, 60)))
+    await openSlide(page, until)
     await pickModel(page, 'Haiku')
 
     // The agent waits for permission: a Save now waits for the turn to end.
