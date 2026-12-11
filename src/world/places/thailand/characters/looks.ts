@@ -54,9 +54,9 @@ export const LOOKS: Record<string, Look> = {
   // their mom (2026-11-23), with white cheeks instead of her pink, and their own cap, glasses and phones.
   // Thailand's characters have the painted eyes (eyes.ts), set on each look (not on FOX, BUFFALO or PENGUIN); Agong, Jum,
   // Joy, Bird, their kids and Ja were tuned in the lab. `eye: {}` is their animal's starting eye (eyes.ts SPECIES_EYE).
-  // Every bear and every dog has its animal's round eyes (eyes.ts lookEye, 2026-12-11) with no `eye` of its own.
-  // Bead eyes on purpose (2026-12-10): Dad (nick), Sri, the other monkeys, Koh Samet's cast but the captain,
-  // and in Nan Lung Kham, Pa Kluea, little Pa Kluea and race crowd 1, 3, 4 and 5. The coach, Moon, Pao, the captain and
+  // Every bear, dog, elephant and monkey has its animal's round eyes (eyes.ts lookEye, 2026-12-11) with no `eye` of its own.
+  // Bead eyes on purpose (2026-12-10): Dad (nick), Sri, Koh Samet's cast but the captain,
+  // and in Nan Pa Kluea, little Pa Kluea and race crowd 1, 3, 4 and 5. The coach, Moon, Pao, the captain and
   // Pa Kai tried the painted ones again on their animal's eye. Ken's sit inside his glasses. Round storybook eyes
   // (`style: 'round'`, eyes.ts ROUND_EYE, 2026-12-10, from the user's reference pictures): Jum, the coach, Moon, the
   // Samet captain, Pa Kai, the mushroom farmer, a puppy, a panda, a buffalo kid, a raccoon and a gecko.
@@ -82,4 +82,4 @@ export const PATIENT_LOOKS = {
 /** Muay Thai's coach at HarborLand: the boxer kid from the top of the Big Frame come alive, as a monkey (not a family
  *  animal: the Lopburi monkeys, and Hanuman, the monkey hero Muay Thai's moves are named after). Caramel fur, a cream
  *  heart-shaped face, the boxer's red headband and red gloves, blue Muay Thai shorts. */
-export const COACH_LOOK: Look = { species: 'monkey', height: 1.15, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'tee', color: '#C08A5E', shorts: '#3E6FD8' }, extras: ['mongkhon', 'gloves'], open: true, eye: { style: 'round' } }
+export const COACH_LOOK: Look = { species: 'monkey', height: 1.15, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'tee', color: '#C08A5E', shorts: '#3E6FD8' }, extras: ['mongkhon', 'gloves'], open: true }

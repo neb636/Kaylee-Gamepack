@@ -126,7 +126,8 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   gecko: { color: '#A8661E', width: 1, height: 0.8, spacing: 0.98 },
   // Every elephant's (2026-12-11, lookEye, tuned on the vet's elephant patient): the brow color from its fur (elephantEye).
   elephant: { color: '#3A2418', width: 0.95, height: 0.95, iris: 0.89, irisX: 0.2, pupil: 0.58, irisY: -0.3, hood: 0, cheek: 0.14, tilt: 8, spacing: 0.92 },
-  monkey: { color: '#8A4A1A', width: 0.98, height: 1, spacing: 0.8, iris: 0.9 },
+  // Every monkey's (2026-12-11, lookEye, tuned on Muay Thai's coach): the iris and brow colors from its fur (monkeyEye).
+  monkey: { color: '#854B0A', width: 0.85, height: 0.785, iris: 0.86, irisX: 0.4, pupil: 0.49, irisY: -0.2, hood: 0.16, cheek: 0.32, tilt: 0, spacing: 0.77 },
 }
 
 /** Every bear's eyes (2026-12-11, the user's pick, tuned in the lab on Moon): round storybook eyes, small and low
@@ -146,12 +147,32 @@ export const DOG_BROW: Partial<BrowProps> = { style: 'comma', angle: -7, length:
  *  from the fur (elephantEye). */
 export const ELEPHANT_BROW: Partial<BrowProps> = { style: 'comma', length: 1.2, gap: 1.35 }
 
+/** Every monkey's eyes (2026-12-11, the user's pick, tuned in the lab on Muay Thai's coach): round, inside the
+ *  heart-shaped mask, the iris a deep amber looking a little down, a soft cheek, no lashes, short soft brows nearly
+ *  level. Like the bears', every monkey look gets them with no `eye` props of its own (lookEye); the shape is
+ *  ROUND_EYE.monkey, the colors from the fur (monkeyEye). */
+export const MONKEY_BROW: Partial<BrowProps> = { style: 'soft', gap: 0.9, thickness: 1, angle: -1, length: 0.8 }
+
 /** The animals whose every look has painted eyes even without `eye` props (their starting eye from `eyeFor`). */
 const EYE_FOR: Partial<Record<Species, (look: Look) => Partial<EyeProps>>> = {
   bear: (look) => bearEye(look.fur),
   polarbear: (look) => bearEye(look.fur),
   puppy: (look) => dogEye(look.fur),
   elephant: (look) => elephantEye(look.fur),
+  monkey: (look) => monkeyEye(look.fur),
+}
+
+/** A monkey's eyes in its own colors: the iris a deep amber in the fur's hue, the brows the fur's hue darker and a
+ *  little redder (the coach's fur #C08A5E gives the user's picks, iris #854B0A and brow #7A4A38); grey fur keeps the
+ *  coach's amber iris. */
+export function monkeyEye(fur: string): Partial<EyeProps> {
+  const n = parseInt(fur.slice(1), 16)
+  const rgb = [n >> 16, (n >> 8) & 255, n & 255]
+  const [h, s, l] = hsl(fur)
+  const chroma = (Math.max(...rgb) - Math.min(...rgb)) / 255
+  const color = chroma > 0.15 ? hslHex(h + 4.8, 0.86, 0.28) : '#854B0A'
+  const brow = hslHex(h - 10.5, Math.min(0.5, s * 0.85), Math.min(0.36, l * 0.622))
+  return { style: 'round', color, lashes: false, brow: { ...MONKEY_BROW, color: brow } }
 }
 
 /** An elephant's eyes in its own colors: the dark brown iris on every elephant (lilac, blue, grey or pink, it reads on
