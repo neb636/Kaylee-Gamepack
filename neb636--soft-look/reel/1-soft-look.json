@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "soft-look",
+  "title": "Soft look",
+  "video": "1-soft-look.mp4",
+  "gif": "1-soft-look.gif",
+  "seconds": 29,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Thailand nan trip map",
+      "where": "#/world/thailand/nan-trip/map",
+      "seconds": 8,
+      "fps": 53.3,
+      "status": "ok"
+    },
+    {
+      "name": "nan-bucket",
+      "where": "nan-bucket",
+      "seconds": 9,
+      "fps": 40,
+      "status": "ok"
+    },
+    {
+      "name": "nan-scrape",
+      "where": "nan-scrape",
+      "seconds": 7,
+      "fps": 67.5,
+      "status": "ok"
+    }
+  ]
+}

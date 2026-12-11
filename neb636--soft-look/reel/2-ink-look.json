@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "ink-look",
+  "title": "Ink look",
+  "video": "2-ink-look.mp4",
+  "gif": "2-ink-look.gif",
+  "seconds": 29,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Thailand nan trip map",
+      "where": "#/world/thailand/nan-trip/map",
+      "seconds": 8,
+      "fps": 48.2,
+      "status": "ok"
+    },
+    {
+      "name": "nan-bucket",
+      "where": "nan-bucket",
+      "seconds": 9,
+      "fps": 61.9,
+      "status": "ok"
+    },
+    {
+      "name": "nan-scrape",
+      "where": "nan-scrape",
+      "seconds": 7,
+      "fps": 70.4,
+      "status": "ok"
+    }
+  ]
+}
