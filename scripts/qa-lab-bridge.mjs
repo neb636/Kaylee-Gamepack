@@ -10,7 +10,10 @@
 // changed knob (file, group, key, from → to), Ask fills the agent's draft (`composer.setDraft`, appended) and focuses
 // it, and never sends. The dialogue lab (M3) marks lines changed since the table read (`lab.baseLines`), edits a line in
 // place (`lab.saveLine`), offers Ask agent for an onDevice line, Plans (`lab.plan`) and Records (`lab.run`, never
-// `tasks.run`), follows the run's `task.*` events, and then plays the take from before beside the new one.
+// `tasks.run`), follows the run's `task.*` events, and then plays the take from before beside the new one. The agent loop
+// (M4): a Save while the agent works answers `{ queued: true }` and the feel lab says "Saves when the agent finishes"
+// until `lab.saved` comes; Ask goes through `lab.ask` (with where the lab is); `lab.navigate` moves the lab in place and
+// refuses another origin; and a faked `agent.turn.finished` naming a lines.ts makes the dialogue lab load it again.
 // Plain (a normal tab, like Pages or the iPad): no bridge, no DimSum UI, Copy still works, the feel lab keeps "Copy for
 // agent" and has no Save, the dialogue lab has no Edit, Plan or Record, and kid routes still start at the Splash.
 // Screenshots go to qa-output/lab-bridge/.
@@ -63,8 +66,10 @@ const fixture = (src) => `<!doctype html><meta charset="utf-8"><title>DimSum fix
 <style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style>
 <iframe id="lab" src="${src}" sandbox="allow-scripts allow-same-origin allow-forms" allow="autoplay; fullscreen; clipboard-write"></iframe>
 <script>
-  window.heres = []; window.hellos = 0; window.calls = []; window.saves = []; window.drafts = []; window.lines = []; window.runs = []; window.subscribed = [];
+  window.heres = []; window.hellos = 0; window.calls = []; window.saves = []; window.drafts = []; window.lines = []; window.runs = []; window.subscribed = []; window.asks = [];
   window.emit = () => {};
+  // M4: the agent is working (saves wait), and the extension's calls into the page.
+  window.agentWorking = false; window.callPage = () => Promise.reject(new Error('not connected')); window.notifyPage = () => {};
   const frame = document.getElementById('lab');
   addEventListener('message', (event) => {
     const d = event.data;
@@ -72,7 +77,19 @@ const fixture = (src) => `<!doctype html><meta charset="utf-8"><title>DimSum fix
     window.hellos++;
     const { port1, port2 } = new MessageChannel();
     let ready = false;
+    const waiting = new Map();
+    let next = 0;
+    window.callPage = (method, params) => new Promise((resolve, reject) => {
+      const id = 'x' + ++next;
+      waiting.set(id, { resolve, reject });
+      port1.postMessage({ jsonrpc: '2.0', id, method, params });
+    });
+    window.notifyPage = (method, params) => port1.postMessage({ jsonrpc: '2.0', method, params });
     port1.onmessage = ({ data }) => {
+      if (data?.jsonrpc === '2.0' && data.method === undefined && waiting.has(data.id)) {
+        const w = waiting.get(data.id); waiting.delete(data.id);
+        return data.error ? w.reject(new Error(data.error.message)) : w.resolve(data.result);
+      }
       if (data?.jsonrpc !== '2.0' || data.id === undefined) return;
       window.calls.push(data.method);
       const reply = (result) => port1.postMessage({ jsonrpc: '2.0', id: data.id, result });
@@ -81,13 +98,16 @@ const fixture = (src) => `<!doctype html><meta charset="utf-8"><title>DimSum fix
         ready = true;
         let seq = 0;
         window.emit = (name, data) => port1.postMessage({ jsonrpc: '2.0', method: 'event', params: { name, seq: ++seq, data } });
-        return reply({ protocol: 1, methods: ['lab.here', 'lab.saveKnobs', 'lab.saveLine', 'lab.saveCast', 'lab.baseLines', 'lab.plan', 'lab.run', 'clipboard.writeText', 'notify', 'composer.setDraft', 'composer.focus'],
-          events: ['service.state', 'task.started', 'task.progress', 'task.finished', 'files.changed:src/**/lines.ts'],
+        // An M3 extension (no lab.ask) unless the page asks for ?m4.
+        const m4 = new URL(location.href).searchParams.has('m4');
+        return reply({ protocol: 1, methods: ['lab.here', 'lab.saveKnobs', 'lab.saveLine', 'lab.saveCast', 'lab.baseLines', 'lab.plan', 'lab.run', ...(m4 ? ['lab.ask'] : []), 'clipboard.writeText', 'notify', 'composer.setDraft', 'composer.focus'],
+          events: ['service.state', 'task.started', 'task.progress', 'task.finished', ...(m4 ? ['agent.turn.finished'] : []), 'files.changed:src/**/lines.ts'],
           context: { app: 'dimsum', workspace: ${JSON.stringify(WORKSPACE)}, theme: 'light', extension: { lab: 1 } } });
       }
       if (!ready) return error(-32002, 'initialize first');
       if (data.method === 'lab.here') { window.heres.push(data.params); return reply({ ok: true }); }
-      if (data.method === 'lab.saveKnobs') { window.saves.push(data.params); return reply({ saved: data.params.edits, refused: [] }); }
+      if (data.method === 'lab.saveKnobs') { window.saves.push(data.params); return reply(window.agentWorking ? { queued: true } : { saved: data.params.edits, refused: [] }); }
+      if (data.method === 'lab.ask') { window.asks.push(data.params); return reply({ ok: true }); }
       if (data.method === 'composer.setDraft') { window.drafts.push(data.params); return reply(null); }
       if (data.method === 'composer.focus') return reply(null);
       if (data.method === 'lab.saveLine') { window.lines.push(data.params); return reply({ saved: true, changed: true }); }
@@ -131,6 +151,7 @@ try {
       await runFramed(browser, name)
       await runFeelFramed(browser, name)
       await runDialogueFramed(browser, name)
+      await runAgentLoopFramed(browser, name)
       await runPlain(browser, name)
     } finally {
       await browser.close()
@@ -295,6 +316,71 @@ async function runDialogueFramed(browser, name) {
   if (ab) await before.click()
   await page.screenshot({ path: path.join(out, `${name}-dialogue-framed.png`) })
   check(name, 'dialogue framed: no page errors', errors.length === 0, errors.join(' | '))
+  await context.close()
+}
+
+// M4: the agent loop from the page's side.
+async function runAgentLoopFramed(browser, name) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  const fetched = []
+  page.on('request', (r) => fetched.push(r.url()))
+  await page.goto(`http://localhost:${parentPort}/?m4&src=${encodeURIComponent(FEEL)}`)
+  const frame = page.frameLocator('#lab')
+  await frame.getByTestId('lab-where').waitFor({ timeout: 30000 }).catch(() => {})
+  const save = frame.locator('.feel-actions .cl-btn.primary')
+  await save.waitFor({ timeout: 30000 }).catch(() => {})
+
+  // The agent is working: Save waits.
+  await page.evaluate(() => { window.agentWorking = true })
+  const up = frame.locator('.feel-knob').first().getByRole('button', { name: / up$/ })
+  await up.waitFor({ timeout: 30000 }).catch(() => {})
+  await up.click()
+  await save.click()
+  await page.waitForFunction(() => window.saves.length > 0, null, { timeout: 5000 }).catch(() => {})
+  const toast = await frame.locator('.feel-toast').textContent({ timeout: 3000 }).catch(() => '')
+  const label = await save.textContent().catch(() => '')
+  check(name, 'M4 framed: a Save while the agent works says "Saves when the agent finishes" and waits', toast === 'Saves when the agent finishes' && label === 'Waiting…' && (await save.isDisabled()), `${JSON.stringify(toast)} · ${JSON.stringify(label)}`)
+  await page.screenshot({ path: path.join(out, `${name}-m4-queued.png`) })
+  // The turn ends; the extension writes it and tells the page.
+  const edits = await page.evaluate(() => window.saves[0].edits)
+  await page.evaluate((e) => window.notifyPage('lab.saved', { method: 'lab.saveKnobs', result: { saved: e, refused: [] } }), edits)
+  const done = await frame.locator('.feel-toast', { hasText: /^Saved 1 into world\.ts$/ }).textContent({ timeout: 3000 }).catch(() => '')
+  check(name, 'M4 framed: lab.saved after the turn says where it saved, and Save is back', Boolean(done) && (await save.textContent()) === 'Save', JSON.stringify(done))
+
+  // Ask agent goes through lab.ask, with where the lab is; the page itself never touches the composer.
+  await frame.getByRole('button', { name: 'Ask agent' }).click()
+  await page.waitForFunction(() => window.asks.length > 0, null, { timeout: 5000 }).catch(() => {})
+  const ask = await page.evaluate(() => window.asks[0])
+  const calls = await page.evaluate(() => window.calls)
+  check(name, 'M4 framed: Ask agent sends lab.ask with the note and where the lab is (no composer.setDraft)', /^Feel for #\/world\/peru\/river/.test(ask?.text ?? '') && ask?.here?.path?.startsWith('/#/world/peru/river') && ask.here.tab === 'feel' && !calls.includes('composer.setDraft'), JSON.stringify(ask)?.slice(0, 160))
+
+  // lab.show → lab.navigate: in place (no new hello), and nothing off this origin.
+  const hellos = await page.evaluate(() => window.hellos)
+  const shown = await page.evaluate((p) => window.callPage('lab.navigate', { path: p }), DIALOGUE)
+  const f = () => page.frame({ url: (u) => u.port === String(vitePort) })
+  await page.waitForFunction((p) => window.heres.some((h) => h.path === p), DIALOGUE, { timeout: 10000 }).catch(() => {})
+  check(name, 'M4 framed: lab.navigate opens the link in place (no reload)', shown?.ok === true && new URL(f().url()).hash === DIALOGUE.slice(1) && (await page.evaluate(() => window.hellos)) === hellos, `${JSON.stringify(shown)} ${new URL(f().url()).hash}`)
+  const refused = await page.evaluate(() => Promise.all(['//evil.example/#/world', 'https://evil.example/', '/#/world\u0000'].map((p) => window.callPage('lab.navigate', { path: p }))))
+  check(name, 'M4 framed: lab.navigate refuses another origin', refused.every((r) => r?.ok === false) && new URL(f().url()).hash === DIALOGUE.slice(1), JSON.stringify(refused))
+
+  // A turn ends that changed Peru's lines.ts: the dialogue lab loads it again (at a fresh ?t= URL).
+  const soon = frame.locator('.dl-row', { hasText: SOON })
+  await soon.waitFor({ timeout: 30000 }).catch(() => {})
+  await page.waitForFunction(() => window.subscribed.includes('agent.turn.finished'), null, { timeout: 5000 }).catch(() => {})
+  const fresh = () => fetched.filter((u) => /\/places\/peru\/lines\.ts\?(?:import&)?(?:raw&)?t=\d+/.test(u)).length
+  const before = fresh()
+  await page.evaluate(() => window.emit('agent.turn.finished', { id: 'turn-1', index: 1, outcome: 'completed', changedFiles: [{ path: 'src/world/places/peru/lines.ts', kind: 'modified' }] }))
+  await page.waitForTimeout(1500)
+  check(name, 'M4 framed: agent.turn.finished with a lines.ts loads that script again', fresh() > before && (await soon.count()) > 0, `${before} → ${fresh()} fresh loads`)
+  const other = fresh()
+  await page.evaluate(() => window.emit('agent.turn.finished', { id: 'turn-2', index: 2, outcome: 'completed', changedFiles: [{ path: 'README.md', kind: 'modified' }] }))
+  await page.waitForTimeout(800)
+  check(name, 'M4 framed: a turn that changed nothing of the lab reloads nothing', fresh() === other)
+  await page.screenshot({ path: path.join(out, `${name}-m4-turn.png`) })
+  check(name, 'M4 framed: no page errors', errors.length === 0, errors.join(' | '))
   await context.close()
 }
 

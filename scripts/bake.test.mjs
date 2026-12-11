@@ -303,3 +303,43 @@ test("the lab's place lists match the folders and tasks.json (a new country need
   for (const id of ['voice.plan', 'voice.record']) assert.deepEqual([...tasks[id].args.place.enum].sort(), [...VOICE_PLACES].sort(), `${id}'s place enum in .dimsum/tasks.json`)
   for (const place of CAST_PLACES) if (place !== 'sdk') assert.ok(places.includes(place), `${place} in CAST_PLACES`)
 })
+
+// ── M4: the Changes drawer's diff, and knobs declared again after their file changed ──
+
+test("changes: the drawer's line diff keeps a few lines around each change, and splits far-apart changes", async () => {
+  const { lineDiff, isBinaryPath } = await import('../.dimsum/extensions/lab/diff.ts')
+  const before = Array.from({ length: 40 }, (_, i) => `line ${i + 1}`).join('\n') + '\n'
+  const after = before.replace('line 5\n', 'line five\n').replace('line 30\n', 'line 30\nnew line\n')
+  const d = lineDiff(before, after)
+  assert.equal(d.added, 2)
+  assert.equal(d.removed, 1)
+  assert.equal(d.hunks.length, 2, 'two changes far apart are two hunks')
+  const [first, second] = d.hunks
+  assert.deepEqual(first.filter((l) => l.kind !== ' ').map((l) => `${l.kind}${l.text}@${l.a ?? l.b}`), ['-line 5@5', '+line five@5'])
+  assert.equal(first[0].text, 'line 2', 'three lines of context before')
+  assert.deepEqual(second.filter((l) => l.kind !== ' ').map((l) => `${l.kind}${l.text}@${l.b}`), ['+new line@31'])
+  assert.deepEqual(lineDiff('same\n', 'same\n').hunks, [])
+  assert.deepEqual(lineDiff('', 'new\n').hunks[0].filter((l) => l.kind !== ' ').map((l) => l.kind + l.text), ['+new'], 'a new file: its lines added')
+  // An agent's real edit: one knob in slide.ts.
+  const edited = slide.replace(/(slide: \{ value: )[\d.]+/, '$17')
+  const k = lineDiff(slide, edited)
+  assert.equal(k.hunks.length, 1)
+  assert.deepEqual([k.added, k.removed], [1, 1])
+  assert.ok(isBinaryPath('src/world/places/peru/voice/x.mp3') && isBinaryPath('public/models/dad.glb') && !isBinaryPath(SLIDE))
+})
+
+test("knobs: declared again after the file changed, an untouched knob takes the file's number and a tuned one keeps yours", async () => {
+  globalThis.location ??= { hash: '' }
+  const { knobs, feelLab } = await import('../src/world/kit/knobs.ts')
+  const FILE = 'src/world/places/qa/activities/test/test.ts'
+  const spec = (slide, reach) => ({ slide: { value: slide, min: 1, max: 12, step: 0.1, label: 'Slide' }, reach: { value: reach, min: 0, max: 3, step: 0.1, label: 'Reach' } })
+  const live = knobs('qaRedeclare', 'QA', FILE, spec(6.5, 1.2))
+  feelLab.set('qaRedeclare', 'reach', 1.5)
+  // An agent sets slide to 7 and reach to 2 in the file: the hot update declares the group again.
+  const again = knobs('qaRedeclare', 'QA', FILE, spec(7, 2))
+  assert.equal(again, live, 'the game keeps reading the same values object')
+  assert.equal(again.slide, 7, 'an untouched knob follows the file')
+  assert.equal(again.reach, 1.5, 'a tuned knob keeps the number you tuned')
+  // Undo puts the file back: still follows it.
+  assert.equal(knobs('qaRedeclare', 'QA', FILE, spec(6.5, 1.2)).slide, 6.5)
+})
