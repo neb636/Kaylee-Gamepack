@@ -42,6 +42,7 @@ One line each; the header comment at the top of every script says how to run it.
 | Script | What it does |
 |---|---|
 | `review.mjs` | Builds a PR's review page from `review/review.json` |
+| `compare-previews.mjs` | Photographs every 3D section in two PRs' previews at the same moment; `--page` puts the pairs on the review page, side by side |
 | `reel.mjs` | Films the game being played (a robot finger, title cards) as mp4 and GIF |
 | `table-read.mjs` | A toy's whole script in play order, in the real voices |
 | `pr-links.mjs` | Drafts the PR's "Test this" links from the files it changes |

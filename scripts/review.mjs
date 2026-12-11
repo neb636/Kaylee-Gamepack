@@ -24,6 +24,8 @@
 //                                                                      // after (no `before`: one picture, full width, e.g. a storyboard)
 //                    "caption": "Her sun hat sits round her bun" }],   // after, side by side (relative to review/; a fix,
 //                                                                      // a swapped model)
+//     "compare": { "a": {...}, "b": {...}, "scenes": [...] },   // two PRs' looks, scene by scene (lib/review-compare.mjs;
+//                                                                      // scripts/compare-previews.mjs --page writes it)
 //     "listens": [{ "title": "The salt hut", "audio": "sfx/salt.mp3",   // sound effects: one track per stage (made by
 //                   "items": [{ "text": "bucket: the bucket down the well", "at": 0, "end": 1.4 }, "..."] }],
 //                                                   // scripts/sfx-listens.mjs), the items numbered in play order. With
@@ -47,6 +49,7 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { compareHtml, compareScript, compareStyle } from './lib/review-compare.mjs'
 import { changedGroups, scriptOf, tableRead } from './table-read.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
@@ -213,7 +216,7 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 .pair span{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px}.pair figcaption{grid-column:1/-1}
 .solo img{width:100%;border-radius:12px;display:block;background:var(--lav)}
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
-</style></head><body><main>
+${brief.compare ? compareStyle : ''}</style></head><body><main${brief.compare ? ' class="cmp-wide"' : ''}>
 ${brief.checkIn ? `<span class="chip">Check-in ${esc(brief.checkIn)}</span>` : ''}
 <h1>${esc(title)}</h1>
 ${brief.kaylee ? `<p class="kaylee">${esc(brief.kaylee)}</p>` : ''}
@@ -223,6 +226,7 @@ ${picHtml ? `<h2>${(brief.pictures ?? []).some((p) => p.before) ? 'Before and af
 ${readHtml ? `<h2>Hear the script</h2>${readHtml}` : ''}
 ${listenHtml ? `<h2>Listen</h2>${listenHtml}` : ''}
 ${qHtml ? `<h2>Your call</h2><ol>${qHtml}</ol><button id="copy">Copy my answers</button>${prLink ? `<a class="pill" href="${prLink}">Open the PR to paste them</a>` : ''}<p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>` : ''}
+${brief.compare ? `<h2>Every scene, side by side</h2><p class="meta">Tap a pair to see it big. <span id="cmp-tally"></span></p>${compareHtml(brief.compare, esc)}` : ''}
 ${links ? `<h2>Play it yourself (optional)</h2><p>${links}</p>` : ''}
 </main>
 <script>
@@ -240,10 +244,10 @@ document.querySelectorAll('.listen').forEach(card=>{const a=card.querySelector('
   let raf=0;const loop=()=>{mark();if(!a.paused)raf=requestAnimationFrame(loop)}
   a.addEventListener('play',()=>{cancelAnimationFrame(raf);loop()});a.addEventListener('seeked',mark);a.addEventListener('pause',mark)})
 document.getElementById('copy')?.addEventListener('click',async()=>{
-  const a=(picked?picked+'\\n':'')+[...document.querySelectorAll('textarea[data-q]')].map((t,i)=>(i+1)+'. '+qs[i]+'\\n   '+(t.value.trim()||'(no answer)')).join('\\n')
+  const a=(picked?picked+'\\n':'')+[...document.querySelectorAll('textarea[data-q]')].map((t,i)=>(i+1)+'. '+qs[i]+'\\n   '+(t.value.trim()||'(no answer)')).join('\\n')+(window.comparePicks?.().length?'\\n\\nPicks:\\n'+window.comparePicks().join('\\n'):'')
   try{await navigator.clipboard.writeText(a);document.getElementById('done').textContent='Copied. Paste it as a comment on the PR.'}
   catch{const t=document.getElementById('answers');t.value=a;t.style.display='block';t.select();document.getElementById('done').textContent='Copy the text below, then paste it on the PR.'}})
-</script></body></html>
+</script>${brief.compare ? compareScript(brief.compare) : ''}</body></html>
 `
 }
 

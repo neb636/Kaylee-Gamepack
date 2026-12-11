@@ -74,7 +74,7 @@ function reclaim(dir, deadPid) {
  * parallel runs time each other out. Waits for a free slot; a slot left by a dead process is taken over.
  * Returns { slot, release }; the slot number offsets the port so two runs of the same script don't clash.
  */
-async function acquireSlot() {
+export async function acquireSlot() {
   let told = false
   for (;;) {
     let holder = null
