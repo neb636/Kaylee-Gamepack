@@ -37,7 +37,7 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
 <h1>Raccoons: one set of eyes for every raccoon</h1>
-<p class="kaylee">Every raccoon in the game has the big, dark, shiny eyes from your two reference raccoons, sitting right in the bandit mask.</p>
+<p class="kaylee">Every raccoon in the game has the big, dark, shiny eyes from your two reference raccoons, with your lab tweak (iris a little toward the nose and looking a little down).</p>
 
 
 <h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/roxy-before.jpg" alt="Before: Roxy (Canada)" loading="lazy"><span>Before</span></div><div><img src="pics/roxy-after.jpg" alt="After: Roxy (Canada)" loading="lazy"><span>After</span></div>
@@ -45,17 +45,14 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <figure class="pair"><div><img src="pics/rider-before.jpg" alt="Before: Scooter rider (Thailand road)" loading="lazy"><span>Before</span></div><div><img src="pics/rider-after.jpg" alt="After: Scooter rider (Thailand road)" loading="lazy"><span>After</span></div>
 <figcaption><b>Scooter rider (Thailand road)</b>: Red-brown iris and lashes, now the near-black brown with no lashes</figcaption></figure>
 <figure class="pair"><div><img src="pics/kid-before.jpg" alt="Before: Pillion kid (Thailand road)" loading="lazy"><span>Before</span></div><div><img src="pics/kid-after.jpg" alt="After: Pillion kid (Thailand road)" loading="lazy"><span>After</span></div>
-<figcaption><b>Pillion kid (Thailand road)</b>: Painted eyes, now the same raccoon eyes, no cream ring</figcaption></figure>
-<figure class="solo"><img src="pics/sea-after.jpg" alt="Koh Samet boater" loading="lazy">
-<figcaption><b>Koh Samet boater</b>: Heart sunglasses still sit over the new eyes</figcaption></figure></div>
+<figcaption><b>Pillion kid (Thailand road)</b>: Painted eyes, now the same raccoon eyes, no cream ring</figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>The eyes match your pictures: keep them?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Roxy lost her eyelashes (your pictures have none): OK?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/736">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<h2>Your call</h2><ol><li><p>Roxy lost her eyelashes (your pictures have none): OK?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/736">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/characters/raccoon?shot=face&amp;country=canada">Roxy in the lab</a> <a class="pill" href="../#/world/characters/raccoon?country=canada&amp;lineup=raccoon,kit">Both Canada raccoons</a></p>
 </main>
 <script>
-const qs=["The eyes match your pictures: keep them?","Roxy lost her eyelashes (your pictures have none): OK?"],titles=[]
+const qs=["Roxy lost her eyelashes (your pictures have none): OK?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
