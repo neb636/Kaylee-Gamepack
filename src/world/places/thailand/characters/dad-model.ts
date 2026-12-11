@@ -18,20 +18,20 @@
 // dome inside the shorts for the same reason.
 //
 // The concept picture went to Tripo with no mouth: the smile is drawn here, a row of ink beads laid on his muzzle
-// (rays cast at the face mesh), and the open mouth grows with his voice (FaceLife). He blinks with mint lids over his
-// eyeballs (squashing the eyeballs themselves would bare the dark sockets behind them).
-import { BufferGeometry, Euler, Group, Mesh, Quaternion, Raycaster, Vector3, type Object3D } from 'three'
+// (rays cast at the face mesh), and the open mouth grows with his voice (FaceLife). He blinks with mint lids that hug
+// his eyeballs, a lash stroke on the upper one (squashing the eyeballs themselves would bare the dark sockets).
+import { BufferGeometry, CatmullRomCurve3, Euler, Group, Mesh, Quaternion, Raycaster, SphereGeometry, TubeGeometry, Vector3, type Object3D } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { Bag } from '../../../engine3d/dispose'
-import { blobShadow, P, solid, solidMix, type V3 } from '../../../engine3d/geo'
+import { bake, blobShadow, P, solidMix, type V3 } from '../../../engine3d/geo'
 import { toon } from '../../../engine3d/toon'
 import type { Rig } from '../../../engine3d/characters/animal'
 import { inkHull, inkPieces, toonPiece } from './model'
 import url from './models/dad.glb?url'
 
-/** How tall he stands (meters; the 1 m model's top is his horn tip): the code-built Dad's horn tip (LOOKS.nick at 1.7
- *  reaches 1.87), a touch over Mom's 1.85. */
+/** How tall he stands (meters; the 1 m model's top is his horn tip): where the code-built Dad he replaced reached, a
+ *  touch over Mom's 1.85. */
 export const DAD_SIZE = 1.87
 /** His ink width before TUNE.outline: Mom's (mom-model.ts), so they match side by side. */
 const BODY_INK = 1.8 / 0.75
@@ -48,8 +48,23 @@ const BALD_LIFT = 0.001
 const SMILE = '#4A2A22'
 const MOUTH = '#7A2745'
 const TONGUE = '#FF8FA8'
-/** His face's mint around the eyes (the lids that close over them). */
-const LID = '#CDDEC8'
+/** The lids' mint: lighter than his face's texture, so the toon light on their rounder shape lands on the same mint as
+ *  the face round his eyes (measured on screenshots). */
+const LID = '#D4EBD2'
+/** How far his lids stand off the eyeballs (model meters). */
+const LID_GAP = 0.003
+/** Where the lids meet when his eyes are shut: the upper lid's dome turns this far past straight up (radians), so the
+ *  lash line crosses the eye's middle about halfway down its lower half and curves up to its corners. */
+const SHUT_AT = 0.5
+/** The lash stroke's radius in the middle and at its ends (model meters; his smile's beads are 3.8 mm). */
+const LASH = 0.0034
+const LASH_END = 0.0009
+/** The lids are this much wider and taller than the eyeball, and their hinge this far in front of its middle (model
+ *  meters): the dark rim painted round each socket would otherwise ring a shut eye like goggles. */
+const LID_WIDE = 1.15
+const LID_FORWARD = 0.004
+/** How far shut his eyes are (0..1) before the lash shows. */
+const LASH_FROM = 0.45
 
 // Measured on the model in Blender (model meters, Blender axes: z up, the face toward -y).
 /** The head pivot: at the neck (z 0.554), this deep. */
@@ -172,6 +187,38 @@ function traceSmile(face: BufferGeometry): V3[] {
   return pts
 }
 
+/** Eased so a lid starts and lands softly. */
+const ease = (t: number) => t * t * (3 - 2 * t)
+
+/** The lash: a stroke along the front half of the upper lid's rim (the circle where its dome ends, lid-local y = 0),
+ *  sitting on it, thickest in the middle and tapering to a point at each corner of the eye. */
+function lashGeometry(r: number): BufferGeometry {
+  const pts: Vector3[] = []
+  for (let i = 0; i <= 24; i++) {
+    const t = (Math.PI * i) / 24
+    pts.push(new Vector3(r * Math.cos(t), 0, r * Math.sin(t)))
+  }
+  const curve = new CatmullRomCurve3(pts)
+  const TUB = 48
+  const RAD = 8
+  const geo = new TubeGeometry(curve, TUB, 1, RAD, false)
+  const pos = geo.attributes.position
+  const c = new Vector3()
+  const v = new Vector3()
+  for (let i = 0; i <= TUB; i++) {
+    const u = i / TUB
+    curve.getPointAt(u, c)
+    const k = LASH_END + (LASH - LASH_END) * Math.pow(Math.sin(Math.PI * u), 0.6)
+    for (let j = 0; j <= RAD; j++) {
+      const n = i * (RAD + 1) + j
+      v.fromBufferAttribute(pos, n).sub(c).multiplyScalar(k).add(c)
+      pos.setXYZ(n, v.x, v.y, v.z)
+    }
+  }
+  geo.computeVertexNormals()
+  return bake(geo, SMILE, {}, true)
+}
+
 /** A rig like buildAnimal's, from his model.
  *
  *  Like the code-built rig (and Mom's), every pivot sits where it is at full size and only the meshes are scaled up, so
@@ -285,24 +332,34 @@ export function buildDadRig(gltf: GLTF, bag: Bag): Rig {
   talk.visible = false
   face.add(mouth, talk)
 
-  // The lids: a mint cap over each eyeball that grows down from above it as he blinks.
-  const lids: Group[] = []
+  // The lids: shells hugging each eyeball, hinged on its middle. The upper one rolls down over the dome and the lower
+  // one comes up a little to meet it, so a shut eye is a smooth lid with its lash line curving under the middle of the
+  // eye (a contented "‿"), on the eye from every side. The lash is one tapered stroke riding the upper lid's edge.
+  const uppers: Group[] = []
+  const lashes: Mesh[] = []
+  const lowers: Group[] = []
+  const lidSkin = bag.add(bake(new SphereGeometry(EYE_R + LID_GAP, 32, 12, 0, 2 * Math.PI, 0, Math.PI / 2), LID, {}, true))
+  const lowSkin = bag.add(bake(new SphereGeometry(EYE_R + LID_GAP - 0.0005, 32, 12, 0, 2 * Math.PI, Math.PI / 2, Math.PI / 2), LID, {}, true))
+  const lash = bag.add(lashGeometry(EYE_R + LID_GAP))
   for (const s of [-1, 1] as const) {
-    const lid = new Group()
-    lid.position.set(...onHead(s * EYE_X, EYE_Z + EYE_R + 0.004, -EYE_FRONT + 0.03))
-    const r = EYE_R + 0.008
-    lid.add(solid(P.sphere(r, LID, { at: [0, -(EYE_R + 0.004), 0], scale: [1, 1, 0.62] }), bag, 0))
-    // A lash line along the lid's lower edge: a shut eye reads as a sleepy curve, not a blank bump.
-    const lash = []
-    for (let i = 0; i <= 16; i++) {
-      const a = -1.05 + (2.1 * i) / 16
-      lash.push(P.sphere(0.0042, SMILE, { at: [0.8 * r * Math.sin(a), -(EYE_R + 0.004) - 0.8 * r * Math.cos(a), 0.62 * 0.6 * r + 0.02], scale: [1, 1, 0.6] }, 8))
+    const at = onHead(s * EYE_X, EYE_Z, -(EYE_FRONT - EYE_R + LID_FORWARD))
+    const upper = new Group()
+    const line = new Mesh(lash, toon('#ffffff', true))
+    upper.add(new Mesh(lidSkin, toon('#ffffff', true)), line)
+    lashes.push(line)
+    const lower = new Group()
+    lower.add(new Mesh(lowSkin, toon('#ffffff', true)))
+    // (Widened on a group of their own, so they turn as a flattened shell and stay as close over the eye's front.)
+    const wide = new Group()
+    wide.position.set(...at)
+    wide.scale.set(LID_WIDE, LID_WIDE, 1)
+    for (const g of [upper, lower]) {
+      g.visible = false
+      wide.add(g)
     }
-    lid.add(solidMix([], lash, bag, 0))
-    lid.scale.y = 0.001
-    lid.visible = false
-    face.add(lid)
-    lids.push(lid)
+    face.add(wide)
+    uppers.push(upper)
+    lowers.push(lower)
   }
 
   return {
@@ -341,10 +398,20 @@ export function buildDadRig(gltf: GLTF, bag: Bag): Rig {
       tip: hornLong,
     },
     blink(open: number) {
-      const shut = (1 - open) / 0.9
-      for (const lid of lids) {
-        lid.visible = shut > 0.02
-        lid.scale.y = Math.max(0.001, shut)
+      const shut = Math.min(1, Math.max(0, (1 - open) / 0.9))
+      // Each lid's dome turns about the eye's left-right axis: the upper one from straight back (hidden in his head)
+      // down to SHUT_AT past straight up; the lower one from straight forward (its shell behind the eye) up to meet it.
+      const up = -Math.PI / 2 + (Math.PI / 2 + SHUT_AT) * ease(shut)
+      const low = Math.PI / 2 - (Math.PI / 2 - SHUT_AT) * ease(shut)
+      for (const g of uppers) {
+        g.visible = shut > 0.02
+        g.rotation.x = up
+      }
+      // (The lash shows once the lid is over the eye: higher up, the widened lid's edge rides above the socket.)
+      for (const m of lashes) m.visible = shut > LASH_FROM
+      for (const g of lowers) {
+        g.visible = shut > 0.5
+        g.rotation.x = low
       }
     },
   }

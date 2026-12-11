@@ -12,7 +12,7 @@ import { loadWorld, worldLink } from './world-registry.mjs'
 export const root = path.resolve(import.meta.dirname, '..')
 export const out = path.join(root, 'qa-output')
 export const args = process.argv.slice(2)
-export const flag = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1]
+export const flag = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('=').slice(1).join('=')
 export const browserName = args.includes('--chromium') ? 'chromium' : 'webkit'
 const browserType = browserName === 'chromium' ? chromium : webkit
 
