@@ -78,6 +78,9 @@ The family moves by code turning rigid pivots, so cut the mesh into pieces inste
 - **Blink and mouth:** Tripo paints the eyes, so the model draws its own lids (`Rig.blink`). A talking character's mouth
   is drawn in code on the muzzle. Separate eyeball meshes (Dad's) hang on the head, not the `eyes` pivot: squashing
   them bares the dark sockets. Keep the face's ink off the sockets (`inkPieces`' `onCut`), or it draws heavy lashes.
+  Round eyeballs get lids that hug them (Dad's): an upper and a lower shell on the eyeball's middle that turn shut and
+  meet low, the lash one tapered stroke on the upper lid's edge, the lids a little wider than the eye to cover the
+  socket's painted rim, and their mint matched to the face on a screenshot (the toon light lands differently).
 - **Arms:** big hair hides arms raised to the side, so the swing plane tilts forward (`ARM_TILT`). Check a new model's
   arms in the poses the scenes actually use (a reach forward, a wave), not only the lab's buttons.
 - **Glasses go on the face:** trace the rims on the face mesh (rays, pushed out along the normal), no arms.

@@ -33,7 +33,7 @@ export default function Place(props: PlaceProps) {
   const { meta, activity, backToMap, openActivity } = props
   // Kaylee, Mom and Dad are modelled vinyl toys: their GLBs load before any scene builds (PlaceFrame's Suspense shows
   // Sparkle thinking meanwhile), so every Avatar is her, every Mom the cream unicorn and every Dad the mint one from the
-  // first frame (the barber shop's Dad is still the code-built unicorn: salon.ts).
+  // first frame.
   use(kayleeReady())
   use(momReady())
   use(dadReady())

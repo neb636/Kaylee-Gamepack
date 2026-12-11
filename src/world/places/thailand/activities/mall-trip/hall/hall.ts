@@ -18,7 +18,6 @@
 import { Color, Raycaster, Vector3, type Object3D, type WebGLRenderer } from 'three'
 import { clamp, sounds, spendHint, wobble, type Line } from '../../../../../../sdk'
 import type { Avatar } from '../../../characters/avatar'
-import { LOOKS } from '../../../characters/looks'
 import type { Member } from '../../../characters/member'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import type { Roam, Shot } from '../../../../../engine3d/camera'
@@ -178,7 +177,7 @@ export class Hall extends Stage {
     wearSocks(kaylee, SOCK_COLORS[start.socks] ?? SOCK_COLORS.pink, bag)
     this.put(this.ji, BENCH.at[0] - 0.3, 0.5, BENCH.at[1], 'sit', BENCH.face)
     this.daddy = new Racer('nick', bag)
-    wearHair(this.daddy.rig, LOOKS.nick, start.hair ?? '', bag)
+    wearHair(this.daddy.rig, start.hair ?? '', bag)
     this.daddy.root.userData.pick = 'family:nick'
     scene.add(this.daddy.root)
 
