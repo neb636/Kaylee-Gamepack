@@ -397,9 +397,12 @@ async function tabsCheck({ app, page, shot, until, replaced }) {
   const size = (w, h) => app.evaluate(({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0].setContentSize(w, h), [w, h])
   const full = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getContentSize())
   for (const [name, theme, w] of [['dark', 'dark', full[0]], ['narrow', 'light', 1000]]) {
+    // Playwright pins the window to a light scheme, whatever DimSum's theme says.
     await page.evaluate((t) => window.workbench.app.setTheme(t), theme)
+    await page.emulateMedia({ colorScheme: theme })
     await size(w, full[1])
     const cut = []
+    const wrong = []
     for (const kind of Object.keys(LABS)) {
       await showLab(page, until, kind)
       await page.waitForTimeout(1500)
@@ -408,10 +411,14 @@ async function tabsCheck({ app, page, shot, until, replaced }) {
       await page.keyboard.press('Escape')
       const bar = await page.getByRole('button', { name: 'Agent', exact: true }).evaluate((b) => { const f = document.querySelector('iframe').getBoundingClientRect(); const r = b.getBoundingClientRect(); return r.width > 0 && r.right <= f.right + 1 })
       if (!bar) cut.push(kind)
+      // The kit in DimSum's colors: the bar's title is light on dark, dark on light.
+      const ink = await page.locator('.lab-ui.in-dimsum').evaluate((e) => Math.max(...getComputedStyle(e).color.match(/[\d.]+/g).slice(0, 3).map(Number)))
+      if (ink > 128 !== (theme === 'dark')) wrong.push(`${kind} ${ink}`)
     }
-    check(`${name}: every tab's bar fits`, !cut.length, cut.join(', '))
+    check(`${name}: every tab's bar fits, in DimSum's ${theme} colors`, !cut.length && !wrong.length, [...cut, ...wrong].join(', '))
   }
   await page.evaluate(() => window.workbench.app.setTheme('light'))
+  await page.emulateMedia({ colorScheme: 'light' })
   await size(...full)
 
   // A Lab tab from before: it becomes the lab it was left on.
