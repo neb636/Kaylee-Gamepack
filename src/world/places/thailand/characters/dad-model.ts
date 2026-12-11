@@ -37,7 +37,7 @@ const SMILE = '#4A2A22'
 const MOUTH = '#7A2745'
 const TONGUE = '#FF8FA8'
 /** His face's mint around the eyes (the lids that close over them). */
-const LID = '#A9C9A4'
+const LID = '#CDDEC8'
 
 // Measured on the model in Blender (model meters, Blender axes: z up, the face toward -y).
 /** The head pivot: at the neck (z 0.554), this deep. */

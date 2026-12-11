@@ -64,6 +64,9 @@ The family moves by code turning rigid pivots, so cut the mesh into pieces inste
 4. Test a pose and render it.
 5. Export GLB (+Y up, selection only, no animations, `export_image_format='JPEG'` quality 92, or the texture grows to
    PNG) and save the `.blend` beside it.
+6. **Check the colors against the concept picture.** Tripo paints darker and stronger than the picture (Dad's shirt
+   came out orange, his lilac magenta). Shift the texture's color families to colors measured on the picture
+   (`scripts/dad-texture.mjs`, run on the Blender export), not the material or the lights, which every toy shares.
 
 ## 5. Into the game
 
