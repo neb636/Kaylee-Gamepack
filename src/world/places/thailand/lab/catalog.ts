@@ -102,7 +102,7 @@ const family: CastEntry[] = [
     m.id === 'ji'
       ? { id: m.id, name: m.name, who: 'Your mom, a cream unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'member', voice: 'ji', src: 'characters/mom-model.ts', color: '#FACCA2' }
       : m.id === 'nick'
-      ? { id: m.id, name: m.name, who: 'Your dad, a mint unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'member', voice: 'nick', src: 'characters/dad-model.ts', color: '#A9C9A4', set: 'dads' }
+      ? { id: m.id, name: m.name, who: 'Your dad, a mint unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'member', voice: 'nick', src: 'characters/dad-model.ts', color: '#CDDEC8', set: 'dads' }
       : { id: m.id, name: m.name, who: m.who, group: 'family', kind: 'member', look: LOOKS[m.id], voice: m.id, src: 'characters/looks.ts', color: LOOKS[m.id].fur },
   ),
   // The code-built Dad: still the barber shop's (the barber's strands grow on his round head).

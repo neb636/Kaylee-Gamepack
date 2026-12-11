@@ -19,7 +19,7 @@ import url from './models/kaylee.glb?url'
 
 /** The cream around her painted eyes: the lids that sweep down over them when she blinks. */
 const LID = '#F6E2DF'
-/** Her ink width before TUNE.outline (0.75): 1.35 px on screen, under half the code-built toys' line (Dad's pick in the
+/** Her ink width before TUNE.outline (0.6): 1.08 px on screen, under half the code-built toys' line (Dad's pick in the
  *  lab, 0.45 of 3 px), so it stays a fine edge on the scanned shape instead of tracing every crease where her hair and
  *  sleeves meet. */
 const PX = 1.8

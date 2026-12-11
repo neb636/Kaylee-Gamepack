@@ -13,8 +13,8 @@ export const TUNE = {
     [1, 1, 1],
   ] as [number, number, number][],
   /** Outline width multiplier (characters 3 px, props 2 px, trinkets 1.5 px at 1). 0.75: Dad found the full width
-   *  heavy (2026-10-25). */
-  outline: 0.75,
+   *  heavy (2026-10-25); 0.6: finer still beside Dad's vinyl toy (2026-12-10). */
+  outline: 0.6,
   /** The default lens, degrees top to bottom (a world's rig.fov overrides it). */
   fov: 30,
 }
