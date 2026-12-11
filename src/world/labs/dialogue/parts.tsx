@@ -5,6 +5,7 @@ import { hasBefore, hasClip, lineMs, say, sayBefore, stopSpeaking, unlockSpeech,
 import { useTimers } from '../../../sdk/timers'
 import { PROVIDER_NAME, providerOf } from '../../../sdk/voice-request'
 import { Icon, IconButton } from '../ui'
+import { QUEUED_NOTE } from '../bridge/protocol'
 import { humanize, LOOSE, WORLD, type ScriptLine, type Speaker } from './script'
 import type { LineMark } from './studio'
 
@@ -141,6 +142,13 @@ export function LineRow({
   const [draft, setDraft] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  // Waiting for the agent's turn to end (M4): the editor stays open with the new words until they're in the file.
+  const [queued, setQueued] = useState(false)
+  useEffect(() => {
+    if (!queued) return
+    setQueued(false)
+    setDraft(null)
+  }, [line.text])
   const ab = hasBefore(line.line)
   const edit = tools?.edit
   const save = async () => {
@@ -149,7 +157,8 @@ export function LineRow({
     setBusy(true)
     const problem = await edit.save(draft)
     setBusy(false)
-    if (problem) setError(problem)
+    if (problem === QUEUED_NOTE) setQueued(true)
+    else if (problem) setError(problem)
     else {
       setDraft(null)
       setError('')
@@ -190,14 +199,14 @@ export function LineRow({
               }}
             />
             <div className="dl-edit-row">
-              <button type="submit" className="cl-btn primary" disabled={busy || !draft.trim()}>
-                {busy ? 'Saving…' : 'Save'}
+              <button type="submit" className="cl-btn primary" disabled={busy || queued || !draft.trim()}>
+                {busy ? 'Saving…' : queued ? 'Waiting…' : 'Save'}
               </button>
               <button type="button" className="cl-btn" disabled={busy} onClick={() => setDraft(null)}>
                 Cancel
               </button>
               <span className={`cl-sub${error ? ' dl-flag' : ''}`} role={error ? 'alert' : undefined}>
-                {error || `Into ${keyOf(line)}. Then Plan and Record to hear it.`}
+                {error || (queued ? `${QUEUED_NOTE}.` : `Into ${keyOf(line)}. Then Plan and Record to hear it.`)}
               </span>
             </div>
           </form>

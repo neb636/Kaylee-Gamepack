@@ -5,8 +5,8 @@ import { patchCast } from "../../../src/world/labs/bake/cast";
 import { bakeKnobs, type KnobEdit, type KnobRefused } from "../../../src/world/labs/bake/knobs";
 import { bakeLine, MAX_LINE } from "../../../src/world/labs/bake/lines";
 import {
-  CAST_PLACES, LAB_METHODS, LAB_TABS, LINE_PLACES, MAX_KNOB_EDITS, MAX_PATH, RUN_TASKS, VOICE_PLACES, castFileOf, isKnobFile, isKnobName,
-  isLabPath, isLineKey, isSfxFolder, isSfxIds, isSpeakerId, linesFileOf, type LabHere, type LinePlace, type PlanResult, type RunParams,
+  CAST_PLACES, LAB_METHODS, LAB_TABS, LINE_PLACES, MAX_ASK, MAX_KNOB_EDITS, MAX_PATH, RUN_TASKS, VOICE_PLACES, castFileOf, isKnobFile, isKnobName,
+  isLabPath, isLineKey, isSfxFolder, isSfxIds, isSpeakerId, linesFileOf, type AskParams, type LabHere, type LinePlace, type PlanResult, type Queued, type RunParams,
   type RunResult, type SaveCastParams, type SaveCastResult, type SaveKnobsResult, type SaveLineParams, type SaveLineResult,
   type VoicePlace,
 } from "../../../src/world/labs/bridge/protocol";
@@ -47,6 +47,11 @@ export const SaveCastParamsSchema = object({
   speaker: string({ maxLength: 40, test: isSpeakerId, description: "A cast.json speaker id." }),
   patch: Levers,
   from: optional(Levers),
+});
+
+export const AskParamsSchema = object({
+  text: string({ maxLength: MAX_ASK, description: "Words for the lab agent's prompt." }),
+  here: optional(LabHereParams),
 });
 
 export const PlaceParams = object({ place: literal(...VOICE_PLACES) });
@@ -153,12 +158,14 @@ export async function saveKnobs(files: LabFiles, edits: KnobEdit[]): Promise<Sav
 export interface LabHandlers {
   /** The lab moved: keep its place for the next time the frame opens. */
   here(here: LabHere): void;
-  /** The feel lab's Save. */
-  saveKnobs(edits: KnobEdit[]): Promise<SaveKnobsResult>;
-  /** The dialogue lab's Edit. */
-  saveLine(params: SaveLineParams): Promise<SaveLineResult>;
-  /** The dialogue lab's lever Save. */
-  saveCast(params: SaveCastParams): Promise<SaveCastResult>;
+  /** The feel lab's Save (queued while the agent works). */
+  saveKnobs(edits: KnobEdit[]): Promise<SaveKnobsResult | Queued>;
+  /** The dialogue lab's Edit (queued while the agent works). */
+  saveLine(params: SaveLineParams): Promise<SaveLineResult | Queued>;
+  /** The dialogue lab's lever Save (queued while the agent works). */
+  saveCast(params: SaveCastParams): Promise<SaveCastResult | Queued>;
+  /** "Ask agent": the words into the agent's prompt, with the `lab` chip. */
+  ask(params: AskParams): Promise<{ ok: true }>;
   /** A lines.ts where the branch left main (null: it didn't exist there, or no source control). */
   baseLines(place: LinePlace): Promise<{ text: string | null }>;
   /** Runs `voice.plan` and reads its plan. */
@@ -176,6 +183,7 @@ export function labMethods(handlers: LabHandlers) {
     [LAB_METHODS.saveKnobs]: bridgeMethod(SaveKnobsParams, ({ edits }) => handlers.saveKnobs(edits)),
     [LAB_METHODS.saveLine]: bridgeMethod(SaveLineParamsSchema, (params) => handlers.saveLine(params)),
     [LAB_METHODS.saveCast]: bridgeMethod(SaveCastParamsSchema, (params) => handlers.saveCast(params as SaveCastParams)),
+    [LAB_METHODS.ask]: bridgeMethod(AskParamsSchema, (params) => handlers.ask(params)),
     [LAB_METHODS.baseLines]: bridgeMethod(LinePlaceParams, ({ place }) => handlers.baseLines(place)),
     [LAB_METHODS.plan]: bridgeMethod(PlaceParams, ({ place }) => handlers.plan(place)),
     [LAB_METHODS.run]: bridgeMethod(RunParamsSchema, async (params): Promise<RunResult> => {

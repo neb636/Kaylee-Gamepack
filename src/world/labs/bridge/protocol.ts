@@ -9,10 +9,17 @@
 // - `lab.plan`: runs the free `voice.plan` task and answers its plan (how many lines, which, roughly what it costs).
 // - `lab.run`: a paid task (`voice.record`, `sfx.make`): the extension asks for missing keys first, DimSum asks the
 //   person to confirm, and the run shows in the drawer under the frame. The page never gets `tasks.run` itself.
-// The page also calls DimSum's own `composer.setDraft` and `composer.focus` ("Ask agent"), on the lab's agent, and hears
-// `task.*` and `files.changed` for lines, casts and clips.
-// Later milestones add the extension → page calls `lab.reloadAssets`, `lab.navigate` and `lab.snapshot`
-// (reports/kaylee-lab-build-plan.md §3.3).
+// - `lab.ask`: "Ask agent" (M4): the extension fills the lab agent's prompt, puts the `lab` chip on it and shows the
+//   agent pane (unfolding it if it was folded away). Never sent: the person presses Send. Without it (an older
+//   extension) the page calls DimSum's own `composer.setDraft` and `composer.focus`.
+// The page hears `task.*`, `files.changed` for lines, casts and clips, and its agent's `agent.turn.finished` (M4).
+//
+// extension → page (M4):
+// - `lab.navigate` {path}: open another lab link in place (`lab.show`, for the agent to show the person something).
+// - `lab.saved` (a notification): a save that waited for the agent's turn to end went in; its result.
+// A save sent while the agent is working (or waiting for the person) answers `{ queued: true }` and goes in once the
+// turn ends, so the turn's Undo never takes it too.
+// Later milestones add `lab.reloadAssets` and `lab.snapshot` (reports/kaylee-lab-build-plan.md §3.3).
 import type { CastPatch, CastRefusal } from '../bake/cast'
 import type { KnobEdit, KnobRefused } from '../bake/knobs'
 import type { LineRefusal } from '../bake/lines'
@@ -41,14 +48,56 @@ export const LAB_METHODS = {
   baseLines: 'lab.baseLines',
   plan: 'lab.plan',
   run: 'lab.run',
+  ask: 'lab.ask',
 } as const
 
+/** The page's own methods, which the extension calls (M4). */
+export const PAGE_METHODS = {
+  navigate: 'lab.navigate',
+  saved: 'lab.saved',
+} as const
+
+/** `lab.ask`: words to add to the lab agent's prompt (below what's there), and where the lab is now. */
+export interface AskParams {
+  text: string
+  here?: LabHere
+}
+/** The longest Ask the extension takes (a feel note with every knob is a few KB). */
+export const MAX_ASK = 20000
+
+/** A direct save that waits: the agent is working, so it goes in when the turn ends (`lab.saved` says how it went). */
+export interface Queued {
+  queued: true
+}
+export const isQueued = (r: unknown): r is Queued => !!r && typeof r === 'object' && (r as Queued).queued === true
+/** What the lab says about a queued save. */
+export const QUEUED_NOTE = 'Saves when the agent finishes'
+
+/** `lab.saved`: a queued save went in (or was refused), once the agent's turn ended. */
+export type SavedNote =
+  | { method: typeof LAB_METHODS.saveKnobs; result: SaveKnobsResult }
+  | { method: typeof LAB_METHODS.saveLine; params: SaveLineParams; result: SaveLineResult }
+  | { method: typeof LAB_METHODS.saveCast; params: SaveCastParams; result: SaveCastResult }
+
+/** A file an agent turn changed (DimSum's CheckpointChange). */
+export interface TurnFile {
+  path: string
+  kind: 'added' | 'modified' | 'deleted'
+}
+/** What the page needs of DimSum's AgentTurn (`agent.turn.finished` carries the whole turn). */
+export interface LabTurn {
+  id: string
+  index?: number
+  outcome?: 'completed' | 'interrupted' | 'failed'
+  changedFiles?: TurnFile[]
+}
 /** The events the page hears (DimSum's bridge events: runs, and changed lines, casts and clips). */
 export const LAB_EVENTS = {
   taskStarted: 'task.started',
   taskProgress: 'task.progress',
   taskFinished: 'task.finished',
   files: 'files.changed',
+  turnFinished: 'agent.turn.finished',
 } as const
 export const LAB_FILE_GLOBS = ['src/**/lines.ts', 'src/**/cast.json', 'src/**/voice/*.mp3', 'src/**/voice-map.json'] as const
 

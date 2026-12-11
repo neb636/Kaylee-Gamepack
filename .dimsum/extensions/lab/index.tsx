@@ -9,9 +9,16 @@
 // the dialogue lab's line Edit (`lab.saveLine`) and lever Save (`lab.saveCast`). Its Plan runs the free `voice.plan`
 // task (`lab.plan`), and Record a paid one (`lab.run`): keys first, then DimSum's own confirm, then the run's output in a
 // drawer under the frame, with Cancel (M3).
+//
+// M4, the agent loop: when the lab agent's turn ends the drawer shows what it changed (each text file's diff) with Undo
+// turn; a direct save made while the agent works waits for its turn to end (so Undo never takes it too); the tab says
+// what finished while nobody looked; and the agent can see the lab with `dimsum command call lab.capture`,
+// `lab.consoleErrors`, `lab.show` and `lab.here` (hub.ts).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { defineExtension, type ExtensionContext, type ServiceState, type ViewComponentProps } from "@dimsum/sdk";
-import { COMPOSER, LAB_EVENTS, LAB_FILE_GLOBS, isLabPath, linesFileOf, type LabHere } from "../../../src/world/labs/bridge/protocol";
+import { defineExtension, type ExtensionContext, type ServiceState, type TaskRun, type ViewComponentProps } from "@dimsum/sdk";
+import { COMPOSER, LAB_EVENTS, LAB_FILE_GLOBS, LAB_METHODS, isLabPath, linesFileOf, type LabHere } from "../../../src/world/labs/bridge/protocol";
+import { ChangesDrawer } from "./changes";
+import { LabHub, labStatus, type LabEntry, type LastTurn } from "./hub";
 import { labMethods, saveCast, saveKnobs, saveLine } from "./methods";
 import { object, optional, string } from "./schema";
 import { followRun, isActive, planVoice, runPaid, runState } from "./tasks";
@@ -30,8 +37,10 @@ interface LabState {
   agentHidden?: boolean;
   /** The run the drawer under the frame follows (a recording), kept so it comes back after a reload. */
   runId?: string;
-  /** The drawer is open. */
-  drawer?: boolean;
+  /** What the drawer under the frame shows: a run's output, or the agent's last changes (M4). `true` is M3's "task". */
+  drawer?: boolean | "task" | "changes";
+  /** The lab agent's last turn that changed files (M4). */
+  lastTurn?: LastTurn;
 }
 
 /**
@@ -56,6 +65,10 @@ export default defineExtension({
   name: "Kaylee's lab",
   description: "The game's lab (characters, camera, feel, dialogue) on this worktree's own dev server.",
   activate(ctx) {
+    // Each lab view, also while it's off screen: its queued saves, its status, and the agents' commands (M4).
+    const hub = new LabHub(ctx);
+    hub.listen();
+    hub.registerCommands();
     // The lab views open in this workspace, so `lab.open` focuses one instead of opening another.
     const open = new Set<string>();
     ctx.events.on("view.opened", (e) => { if (e.type === VIEW && e.workspaceId === ctx.extension.workspaceId) open.add(e.viewId); });
@@ -69,7 +82,7 @@ export default defineExtension({
       creatable: true,
       listInSidebar: true,
       defaultTitle: "Lab",
-      component: (props) => <LabView ctx={ctx} props={props} onMount={(id) => open.add(id)} />,
+      component: (props) => <LabView ctx={ctx} hub={hub} props={props} onMount={(id) => open.add(id)} />,
     });
 
     ctx.commands.register("lab.open", async ({ workspaceId, path }) => {
@@ -87,13 +100,15 @@ export default defineExtension({
   },
 });
 
-function LabView({ ctx, props, onMount }: { ctx: ExtensionContext; props: ViewComponentProps; onMount: (viewId: string) => void }) {
+function LabView({ ctx, hub, props, onMount }: { ctx: ExtensionContext; hub: LabHub; props: ViewComponentProps; onMount: (viewId: string) => void }) {
   const { view, workspace, setState, setStatus } = props;
   const saved = (view.state ?? {}) as LabState;
   // Read once: feeding the live URL back into LocalPreview's `path` would change the frame's src and reload it. Only
   // while the server is down (sharing on the network restarts it) does the frame's path move to where the lab is, so
   // it comes back there instead of where it first opened.
   const [framePath, setFramePath] = useState(() => (isLabPath(saved.path) ? saved.path : DEFAULT_PATH));
+  // A new key remounts the frame: `lab.show` on a page that can't go there itself.
+  const [frameKey, setFrameKey] = useState(0);
   const [here, setHere] = useState<LabHere | undefined>();
   const [branch, setBranch] = useState<string>();
   const [ipad, setIpad] = useState(false);
@@ -119,42 +134,86 @@ function LabView({ ctx, props, onMount }: { ctx: ExtensionContext; props: ViewCo
   const run = ctx.tasks?.useRun(saved.runId);
   const running = isActive(run);
   const percent = run?.progress?.value !== undefined ? Math.round(run.progress.value * 100) : undefined;
+  // The lab agent: what it's doing, and its turn now.
+  const activity = ctx.agents.useActivity(agent);
+  const turn = ctx.agents.useTurns(agent).at(-1);
+  const agentBusy = activity === "working" || activity === "waiting" || Boolean(turn && !turn.outcome);
 
-  // The tab's status: starting, a run going, and failed; a ready lab needs no badge.
+  // What the hub (hub.ts) needs while this view is off screen, and for the agents' commands.
+  const entry: LabEntry = hub.entry(view.id);
+  Object.assign(entry, { agent, setStatus, setState, path: saved.path, devUrl: dev?.url, runId: saved.runId, activity, here: here ?? entry.here });
+  entry.reopen = (p) => {
+    setFramePath(p);
+    setFrameKey((k) => k + 1);
+  };
+  // "Ask agent" with the pane folded away opens it (a moment after the page's answer: the frame moves, so it reloads).
+  entry.unfold = () => {
+    if (!saved.agentHidden) return false;
+    setTimeout(() => {
+      const h = hub.entry(view.id).here;
+      if (h) setFramePath(h.path);
+      setState({ agentHidden: false });
+    }, 50);
+    return true;
+  };
   useEffect(() => {
-    if (dev?.state === "starting") setStatus({ label: "Starting lab…", tone: "working" });
-    else if (dev?.state === "failed") setStatus({ label: "Lab server failed", tone: "error", detail: dev.error });
-    else if (run && running) setStatus({ label: `${run.label}${percent !== undefined ? ` ${percent}%` : "…"}`, tone: run.state === "awaiting-approval" ? "attention" : "working", detail: runState(run) });
-    else setStatus(undefined);
-  }, [dev?.state, dev?.error, run?.state, run?.label, percent]);
-  useEffect(() => () => setStatus(undefined), []);
+    hub.mounted(entry);
+    return () => hub.unmounted(entry);
+  }, [view.id]);
 
-  // The `lab` chip on the agent's prompt: where the lab is now, sent along with every prompt until removed (and put back
-  // when the lab moves). So "make this slide floatier" needs no "in the feel lab, on the poles slide".
+  // The tab's status: starting, a run going, the agent working or asking, failed; a ready lab needs no badge. On screen
+  // nothing is unseen; off screen the hub keeps it (and marks what finished meanwhile).
   useEffect(() => {
-    if (!agent || !here) return;
-    void ctx.commands.execute("agent.composer.setContext", {
+    setStatus(labStatus({ dev, run, turn, activity, runLabel: runState }));
+  }, [dev?.state, dev?.error, run?.state, run?.label, percent, activity, turn?.id, turn?.outcome, Boolean(turn?.waiting)]);
+
+  // The `lab` chip on the agent's prompt: where the lab is, sent along with every prompt until removed. So "make this
+  // slide floatier" needs no "in the feel lab, on the poles slide". It's put back when the lab goes somewhere else (a
+  // new tab or scene, not every knob in the address bar) and on every Ask.
+  const chip = (h: LabHere | undefined) => {
+    if (!agent || !h) return Promise.resolve();
+    return ctx.commands.execute("agent.composer.setContext", {
       workspaceId: workspace.id, viewId: agent, key: "lab",
-      label: clip(`Lab · ${here.label}`, 80),
-      text: labContext(here, dev?.url),
-    }).catch((error: unknown) => console.warn("Lab: the agent's lab chip failed:", error));
-  }, [agent, here?.path, here?.label, dev?.url]);
+      label: clip(`Lab · ${h.label}`, 80),
+      text: labContext(h, dev?.url),
+    }).then(() => undefined, (error: unknown) => console.warn("Lab: the agent's lab chip failed:", error));
+  };
+  useEffect(() => void chip(here), [agent, here?.label, dev?.url]);
 
   // The page's calls. Handlers read the latest props through a ref, so the methods stay the same.
-  const latest = useRef({ setState, setHere });
-  latest.current = { setState, setHere };
+  const latest = useRef({ setState, setHere, chip });
+  latest.current = { setState, setHere, chip };
   const methods = useMemo(() => labMethods({
     here: (h) => {
       latest.current.setHere(h);
       latest.current.setState({ path: h.path });
+      entry.here = h;
     },
-    saveKnobs: (edits) => saveKnobs(ctx.files!, edits),
-    saveLine: (params) => saveLine(ctx.files!, params),
-    saveCast: (params) => saveCast(ctx.files!, params),
+    // Direct saves: at once, or once the agent's turn ends (hub.save).
+    saveKnobs: (edits) => hub.save(entry, () => saveKnobs(ctx.files!, edits), (result) => ({ method: LAB_METHODS.saveKnobs, result }), (r) => ({
+      saved: r.saved.map((e) => `${e.group}.${e.key} = ${e.to}`),
+      refused: r.refused.map((e) => `${e.group}.${e.key}: ${e.message}`),
+    })),
+    saveLine: (params) => hub.save(entry, () => saveLine(ctx.files!, params), (result) => ({ method: LAB_METHODS.saveLine, params, result }), (r) => ({
+      saved: r.saved ? [`${params.place} line ${params.key}`] : [],
+      refused: r.saved ? [] : [`${params.place} line ${params.key}: ${r.message}`],
+    })),
+    saveCast: (params) => hub.save(entry, () => saveCast(ctx.files!, params), (result) => ({ method: LAB_METHODS.saveCast, params, result }), (r) => ({
+      saved: r.saved ? [`${params.speaker}'s levers`] : [],
+      refused: r.saved ? [] : [`${params.speaker}'s levers: ${r.message}`],
+    })),
+    ask: ({ text, here: h }) => {
+      if (h) {
+        latest.current.setHere(h);
+        latest.current.setState({ path: h.path });
+        entry.here = h;
+      }
+      return hub.ask(entry, text, () => latest.current.chip(h ?? entry.here));
+    },
     baseLines: async (place) => ({ text: (await ctx.sourceControl?.original(linesFileOf(place), "default").catch(() => null)) ?? null }),
     plan: (place) => planVoice(ctx, place),
     run: (params) => runPaid(ctx, params, (started) => {
-      latest.current.setState({ runId: started.id, drawer: true });
+      latest.current.setState({ runId: started.id, drawer: "task" });
       followRun(ctx, started);
     }),
   }), []);
@@ -163,27 +222,36 @@ function LabView({ ctx, props, onMount }: { ctx: ExtensionContext; props: ViewCo
     methods,
     agent,
     host: ["clipboard.writeText", "notify", COMPOSER.setDraft, COMPOSER.focus],
-    events: ["service.state", LAB_EVENTS.taskStarted, LAB_EVENTS.taskProgress, LAB_EVENTS.taskFinished, ...LAB_FILE_GLOBS.map((glob) => `${LAB_EVENTS.files}:${glob}`)],
+    events: ["service.state", LAB_EVENTS.taskStarted, LAB_EVENTS.taskProgress, LAB_EVENTS.taskFinished, LAB_EVENTS.turnFinished, ...LAB_FILE_GLOBS.map((glob) => `${LAB_EVENTS.files}:${glob}`)],
     context: () => ({ lab: 1 }),
   }), [methods, agent]);
 
   const path = here?.path ?? framePath;
+  const drawer = saved.drawer === true ? "task" : saved.drawer || undefined;
   // The drawer is a sibling under the frame, never a Split around it: wrapping the frame in one when the drawer opens
   // would remount it, and the page would reload in the middle of a recording.
   const lab = (
     <div style={styles.body}>
       <div style={styles.stage}>
         <ctx.ui.LocalPreview
+          key={frameKey}
           service="dev"
           path={framePath}
           title="Kaylee's lab"
           allow={["autoplay", "fullscreen", "clipboard-write"]}
           bridge={bridge}
+          onFrame={(frame) => { entry.frame = frame; }}
+          onConnect={(connection) => { entry.connection = connection; }}
           style={styles.frame}
         />
         {ipad && dev ? <IpadCard ctx={ctx} dev={dev} path={path} onClose={() => setIpad(false)} /> : null}
       </div>
-      {saved.drawer && saved.runId ? <TaskDrawer ctx={ctx} runId={saved.runId} onClose={() => setState({ drawer: false })} /> : null}
+      {drawer === "changes" && saved.lastTurn ? (
+        <ChangesDrawer ctx={ctx} agent={agent} last={saved.lastTurn} busy={agentBusy} styles={styles} onClose={() => setState({ drawer: false })} />
+      ) : drawer && saved.runId ? (
+        <TaskDrawer ctx={ctx} runId={saved.runId} onClose={() => setState({ drawer: false })}
+          onUndo={agent ? (r) => void hub.askRestore(entry, r).catch((error: unknown) => console.warn("Lab: couldn't ask the agent:", error)) : undefined} />
+      ) : null}
     </div>
   );
 
@@ -197,8 +265,13 @@ function LabView({ ctx, props, onMount }: { ctx: ExtensionContext; props: ViewCo
         <ServiceDot service={dev} />
         <span style={{ ...styles.muted, ...styles.label }} title={path}>{here?.label ?? ""}</span>
         <span style={{ flex: 1 }} />
-        {saved.runId && !saved.drawer ? (
-          <button type="button" style={styles.button} title={runState(run)} onClick={() => setState({ drawer: true })}>
+        {saved.lastTurn && drawer !== "changes" ? (
+          <button type="button" style={styles.button} title={`What the agent changed in turn ${saved.lastTurn.index}`} onClick={() => setState({ drawer: "changes" })}>
+            Changes
+          </button>
+        ) : null}
+        {saved.runId && drawer !== "task" ? (
+          <button type="button" style={styles.button} title={runState(run)} onClick={() => setState({ drawer: "task" })}>
             {running ? `${run?.label ?? "Task"}${percent !== undefined ? ` ${percent}%` : "…"}` : "Last run"}
           </button>
         ) : null}
@@ -281,8 +354,11 @@ function ServiceDot({ service }: { service: ServiceState | undefined }) {
   );
 }
 
-/** The drawer under the frame: a run's output as it happens, its progress, and Cancel. */
-function TaskDrawer({ ctx, runId, onClose }: { ctx: ExtensionContext; runId: string; onClose: () => void }) {
+/**
+ * The drawer under the frame: a run's output as it happens, its progress, and Cancel. After a run that changed files
+ * (a recording), "Ask agent to undo it": DimSum can't undo a task run (G3), so the agent's prompt asks it to put them back.
+ */
+function TaskDrawer({ ctx, runId, onClose, onUndo }: { ctx: ExtensionContext; runId: string; onClose: () => void; onUndo?: (run: TaskRun) => void }) {
   const run = ctx.tasks?.useRun(runId);
   const active = isActive(run);
   const value = run?.progress?.value;
@@ -304,6 +380,11 @@ function TaskDrawer({ ctx, runId, onClose }: { ctx: ExtensionContext; runId: str
             void ctx.tasks?.cancel(runId).catch(() => setCancelling(false));
           }}>
             {cancelling ? "Cancelling…" : "Cancel"}
+          </button>
+        ) : null}
+        {run && onUndo && run.state === "succeeded" && run.changedFiles?.length ? (
+          <button type="button" style={styles.button} title={`Fills in the agent's prompt: put back the ${run.changedFiles.length} files this run changed (you press Send)`} onClick={() => onUndo(run)}>
+            Ask agent to undo it
           </button>
         ) : null}
         {run ? <button type="button" style={styles.button} onClick={() => ctx.tasks?.open(runId)}>Open in tab</button> : null}

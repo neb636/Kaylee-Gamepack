@@ -10,10 +10,12 @@
 //
 // Inside DimSum (the lab extension, .dimsum/extensions/lab/) two more: Save writes the changed numbers straight into
 // their knobs' `value`s in the source (`lab.saveKnobs`, labs/bake/knobs.ts), and "Ask agent" takes the note to the lab's
-// own agent beside it instead of the clipboard. Deployed and on the iPad they aren't there, and Copy works as before.
+// own agent beside it instead of the clipboard. While that agent is working, Save waits for its turn to end ("Saves when
+// the agent finishes", M4), so the turn's Undo never takes your numbers too. Deployed and on the iPad they aren't there,
+// and Copy works as before.
 import { shareLab } from '../share'
-import { askAgent, callLabOrThrow, offers, useLabHost } from '../bridge/host'
-import { COMPOSER, LAB_METHODS, type KnobEdit, type SaveKnobsResult } from '../bridge/protocol'
+import { askAgent, callLabOrThrow, offers, useLabHost, useLabSaved } from '../bridge/host'
+import { COMPOSER, LAB_METHODS, QUEUED_NOTE, isQueued, type KnobEdit, type Queued, type SaveKnobsResult } from '../bridge/protocol'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { worldLink } from '../../../router'
 import { feelLab, isFeelParam, type KnobGroup, type KnobSpec } from '../../kit/knobs'
@@ -68,6 +70,9 @@ export default function FeelLab({ place }: { place?: string }) {
   const canSave = framed && offers(LAB_METHODS.saveKnobs)
   const canAsk = framed && offers(COMPOSER.setDraft)
   const [saving, setSaving] = useState(false)
+  // The live numbers a save sent, by group.key: a slider that moved since keeps its newer number.
+  const sentRef = useRef(new Map<string, number>())
+  const [waiting, setWaiting] = useState(false)
 
   // A link the lab didn't write (opened by a link over a game that's already running, pasted, or another feel link):
   // its numbers first, before the address bar is written from the knobs below. (Layout effects run before effects; the
@@ -136,24 +141,39 @@ export default function FeelLab({ place }: { place?: string }) {
     )
     if (!edits.length) return say('Nothing changed to save')
     // The live numbers as sent (before rounding).
-    const sent = new Map(feelLab.groups().flatMap((g) => Object.keys(g.specs).map((k) => [`${g.id}.${k}`, g.values[k]] as const)))
+    sentRef.current = new Map(feelLab.groups().flatMap((g) => Object.keys(g.specs).map((k) => [`${g.id}.${k}`, g.values[k]] as const)))
     setSaving(true)
     try {
-      const { saved, refused } = await callLabOrThrow<SaveKnobsResult>(LAB_METHODS.saveKnobs, { edits })
-      // The slider takes the number exactly as the source has it now (the game's code reloads with it as its own),
-      // unless it moved again while the save was on its way: then the newer number stays, still to be saved.
-      for (const e of saved) if (sent.get(`${e.group}.${e.key}`) === feelLab.groups().find((g) => g.id === e.group)?.values[e.key]) feelLab.set(e.group, e.key, e.to)
-      const files = [...new Set(saved.map((e) => e.file.split('/').pop()))].join(', ')
-      const done = saved.length ? `Saved ${saved.length} into ${files}` : ''
-      const not = refused.map((e) => `${e.group}.${e.key}: ${e.message}`)
-      if (!not.length) say(done)
-      else say([done, `Not saved (Ask agent): ${not.join('; ')}`].filter(Boolean).join('. '), 6000)
+      const result = await callLabOrThrow<SaveKnobsResult | Queued>(LAB_METHODS.saveKnobs, { edits })
+      if (isQueued(result)) {
+        setWaiting(true)
+        say(QUEUED_NOTE, 4000)
+      } else saved(result)
     } catch (error) {
       say(`Couldn’t save: ${error instanceof Error ? error.message : String(error)}`, 5000)
     } finally {
       setSaving(false)
     }
   }
+
+  /** What a save put into the source (at once, or after the agent's turn), and what it didn't. */
+  function saved({ saved, refused }: SaveKnobsResult) {
+    const sent = sentRef.current
+    // The slider takes the number exactly as the source has it now (the game's code reloads with it as its own),
+    // unless it moved again while the save was on its way: then the newer number stays, still to be saved.
+    for (const e of saved) if (sent.get(`${e.group}.${e.key}`) === feelLab.groups().find((g) => g.id === e.group)?.values[e.key]) feelLab.set(e.group, e.key, e.to)
+    const files = [...new Set(saved.map((e) => e.file.split('/').pop()))].join(', ')
+    const done = saved.length ? `Saved ${saved.length} into ${files}` : ''
+    const not = refused.map((e) => `${e.group}.${e.key}: ${e.message}`)
+    if (!not.length) say(done)
+    else say([done, `Not saved (Ask agent): ${not.join('; ')}`].filter(Boolean).join('. '), 6000)
+  }
+  // A save that waited for the agent went in.
+  useLabSaved((note) => {
+    if (note.method !== LAB_METHODS.saveKnobs) return
+    setWaiting(false)
+    saved(note.result)
+  })
 
   if (!open)
     return (
@@ -232,8 +252,13 @@ export default function FeelLab({ place }: { place?: string }) {
           </button>
         )}
         {canSave && (
-          <button className="cl-btn primary" disabled={saving || !changed} title="Write the changed numbers into the game's code" onClick={() => void save()}>
-            {saving ? 'Saving…' : 'Save'}
+          <button
+            className="cl-btn primary"
+            disabled={saving || waiting || !changed}
+            title={waiting ? `${QUEUED_NOTE}: then they go into the game's code` : "Write the changed numbers into the game's code"}
+            onClick={() => void save()}
+          >
+            {saving ? 'Saving…' : waiting ? 'Waiting…' : 'Save'}
           </button>
         )}
       </div>

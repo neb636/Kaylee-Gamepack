@@ -4,7 +4,9 @@
 // DimSum asks you to confirm, and the run shows in the drawer under the lab with Cancel). After a recording each new
 // take plays beside the one it replaced (speech.ts keepBefore / sayBefore). Lines that changed since the table read
 // (since this branch left main, like `table-read.mjs --changed`) are marked: heard lines are locked, changed ones go in
-// the next table read. Opened plainly (Pages, the iPad) none of this shows and the lab is as it was.
+// the next table read. While the lab's agent is working, an Edit or a lever Save waits for its turn to end ("Saves when
+// the agent finishes", M4); when a turn ends, the lines, casts and clips it changed load again. Opened plainly (Pages,
+// the iPad) none of this shows and the lab is as it was.
 import { useEffect, useRef, useState } from 'react'
 import { forgetClips, keepBefore, type Line } from '../../../sdk/speech'
 import { findLine, lineProblem } from '../bake/lines'
@@ -14,10 +16,14 @@ import {
   LAB_EVENTS,
   LAB_METHODS,
   LINE_PLACES,
+  QUEUED_NOTE,
+  isQueued,
   type CastPatch,
   type CastPlace,
+  type LabTurn,
   type LinePlace,
   type PlanResult,
+  type Queued,
   type RunResult,
   type SaveCastResult,
   type SaveLineResult,
@@ -127,7 +133,9 @@ export function useStudio(refresh: (place: string) => void, loaded: () => string
     if (problem) return problem.message
     if (!isLinePlace(script.place)) return `${script.place} has no lines.ts`
     try {
-      const r = await callLabOrThrow<SaveLineResult>(LAB_METHODS.saveLine, { place: script.place, key: keyOf(line), from: line.text, to })
+      const r = await callLabOrThrow<SaveLineResult | Queued>(LAB_METHODS.saveLine, { place: script.place, key: keyOf(line), from: line.text, to })
+      // It goes in when the agent's turn ends; files.changed loads the script again then.
+      if (isQueued(r)) return QUEUED_NOTE
       if (!r.saved) return r.found !== undefined ? `It says “${r.found}” in the file now: reload and try again` : r.message
       setPlans((p) => ({ ...p, [script.place]: { busy: false } }))
       refresh(script.place)
@@ -140,7 +148,8 @@ export function useStudio(refresh: (place: string) => void, loaded: () => string
   /** Saves a character's levers into cast.json; resolves an error, or undefined once saved. */
   const saveCast = async (place: CastPlace, speaker: string, patch: CastPatch, from: CastPatch): Promise<string | undefined> => {
     try {
-      const r = await callLabOrThrow<SaveCastResult>(LAB_METHODS.saveCast, { place, speaker, patch, from })
+      const r = await callLabOrThrow<SaveCastResult | Queued>(LAB_METHODS.saveCast, { place, speaker, patch, from })
+      if (isQueued(r)) return QUEUED_NOTE
       if (!r.saved) return r.message
       const touched = place === 'sdk' ? loaded() : [place]
       setPlans((p) => Object.fromEntries(Object.entries(p).filter(([k]) => !touched.includes(k))))
@@ -210,7 +219,7 @@ export function useStudio(refresh: (place: string) => void, loaded: () => string
   useLabEvent<Run>(LAB_EVENTS.taskStarted, heard)
   useLabEvent<Run>(LAB_EVENTS.taskProgress, heard)
   useLabEvent<Run>(LAB_EVENTS.taskFinished, heard)
-  useLabEvent<FileChanges>(LAB_EVENTS.files, ({ changed, deleted, unknown }) => {
+  const filesChanged = ({ changed, deleted, unknown }: FileChanges) => {
     const all = [...changed, ...deleted]
     const clips = changed.filter((f) => f.endsWith('.mp3'))
     if (clips.length) forgetClips(clips)
@@ -219,6 +228,14 @@ export function useStudio(refresh: (place: string) => void, loaded: () => string
     places.delete('sdk')
     for (const p of places) if (loaded().includes(p)) refresh(p)
     if (clips.length || all.some((f) => f.endsWith('voice-map.json'))) bump()
+  }
+  useLabEvent<FileChanges>(LAB_EVENTS.files, filesChanged)
+  // The agent's turn ended (or its Undo ran: that's files.changed): what it changed loads again, the same way. A turn
+  // can change what files.changed didn't report to this page (a reload in between, or a file it doesn't watch).
+  useLabEvent<LabTurn>(LAB_EVENTS.turnFinished, (turn) => {
+    const files = turn.changedFiles ?? []
+    if (!files.length) return
+    filesChanged({ changed: files.filter((f) => f.kind !== 'deleted').map((f) => f.path), deleted: files.filter((f) => f.kind === 'deleted').map((f) => f.path) })
   })
 
   // A new page (after a reload) learns its bases again.

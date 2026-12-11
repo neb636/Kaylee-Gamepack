@@ -7,7 +7,7 @@
 // first lab mount, never at app start.
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { connect, type Bridge, type BridgeContext } from './page-bridge'
-import { COMPOSER, LAB_METHODS, isLabPath, type LabHere, type LabTabId } from './protocol'
+import { COMPOSER, LAB_METHODS, PAGE_METHODS, isLabPath, type LabHere, type LabTabId, type SavedNote } from './protocol'
 
 export type LabHostState =
   /** Not asked yet, or still waiting for DimSum's answer. */
@@ -38,6 +38,10 @@ export function labHost(): Promise<Bridge | undefined> {
     bridge = b
     set({ status: 'framed', context: b.context })
     b.onContextChanged((context) => set({ status: 'framed', context }))
+    b.handle(PAGE_METHODS.navigate, (params) => navigate(params))
+    b.handle(PAGE_METHODS.saved, (note) => {
+      if (note && typeof note === 'object') savedListeners.forEach((l) => l(note as SavedNote))
+    })
     followLocation(b)
     return b
   })()
@@ -90,14 +94,46 @@ export function callLabOrThrow<T>(method: string, params?: unknown): Promise<T> 
 
 /**
  * "Ask agent": adds `text` to the lab agent's prompt (below whatever is there) and puts the cursor in it. It never
- * sends: the person reads it, adds to it, and presses Send. Where the lab is goes first, so the `lab` chip on that
- * prompt is up to date.
+ * sends: the person reads it, adds to it, and presses Send. Where the lab is goes along, so the `lab` chip on that
+ * prompt is up to date, and a folded agent pane opens (`lab.ask`, M4).
  */
 export async function askAgent(text: string): Promise<void> {
+  if (bridge && offers(LAB_METHODS.ask)) {
+    const here = hereNow()
+    await bridge.call(LAB_METHODS.ask, { text, ...(isLabPath(here.path) ? { here } : {}) })
+    return
+  }
   if (!bridge || !offers(COMPOSER.setDraft)) throw new Error('Only inside DimSum')
   await sendHere?.()
   await bridge.call(COMPOSER.setDraft, { text, mode: 'append' })
   if (offers(COMPOSER.focus)) await bridge.call(COMPOSER.focus, {}).catch(() => undefined)
+}
+
+/** The extension's `lab.show` (an agent showing the person something): another lab link, in place when it can be. */
+function navigate(params: unknown): { ok: boolean } {
+  const path = (params as { path?: unknown } | null)?.path
+  if (!isLabPath(path)) return { ok: false }
+  const url = new URL(path, location.href)
+  if (url.origin !== location.origin) return { ok: false }
+  // Same page, another hash: the router follows without a reload.
+  if (url.pathname === location.pathname && url.search === location.search) location.hash = url.hash
+  else location.assign(url.href)
+  return { ok: true }
+}
+
+const savedListeners = new Set<(note: SavedNote) => void>()
+/**
+ * A save that waited for the agent's turn to end went in (`lab.saved`): its result, for the lab that made it. The
+ * listener may change every render; the subscription doesn't.
+ */
+export function useLabSaved(listener: (note: SavedNote) => void): void {
+  const latest = useRef(listener)
+  latest.current = listener
+  useEffect(() => {
+    const l = (note: SavedNote) => latest.current(note)
+    savedListeners.add(l)
+    return () => void savedListeners.delete(l)
+  }, [])
 }
 
 /** Whether the extension lets the page hear `event`: named, by a family (`task.*`) or for some files (`files.changed:<glob>`). */
