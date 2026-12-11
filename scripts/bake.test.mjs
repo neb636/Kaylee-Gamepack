@@ -66,6 +66,7 @@ test('unknown groups and keys, map cameras and expressions are refused', () => {
   assert.equal(bakeKnob(slide, 'swim', 'nope', 1, 2).reason, 'no-key')
   const map = "const CAM = mapCamKnobs('krabiMap', 'Map camera', FILE, { yaw: 4 })\n"
   assert.equal(bakeKnob(map, 'krabiMap', 'yaw', 4, 6).reason, 'no-group')
+  assert.match(bakeKnob(map, 'krabiMap', 'yaw', 4, 6).message, /map camera/)
   const expr = "const K = knobs('g', 'G', FILE, { a: { value: BASE * 2, min: 0, max: 9, label: 'A' } })\n"
   assert.equal(bakeKnob(expr, 'g', 'a', 2, 3).reason, 'not-literal')
   assert.equal(bakeKnob(slide, 'swim', 'slide', 5.5, Number.NaN).reason, 'not-literal')

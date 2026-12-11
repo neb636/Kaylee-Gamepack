@@ -135,8 +135,15 @@ export function findKnob(src: string, group: string, key: string): KnobFound {
     const [id] = partsAt(src, open)
     if (id && stringOf(src, src.slice(id.start, id.end)) === group) calls.push(open)
   }
-  if (calls.length !== 1)
-    return { ok: false, reason: 'no-group', message: calls.length ? `knobs('${group}') is declared ${calls.length} times in this file` : `no knobs('${group}', ...) in this file` }
+  if (calls.length !== 1) {
+    const map = new RegExp(`mapCamKnobs\\(\\s*(['"\`])${group.replace(/\$/g, '\\$')}\\1`).test(src)
+    const message = map
+      ? `a map camera: its numbers come from where the map calls mapCamKnobs()`
+      : calls.length
+        ? `knobs('${group}') is declared ${calls.length} times in this file`
+        : `no knobs('${group}', ...) in this file`
+    return { ok: false, reason: 'no-group', message }
+  }
   const args = partsAt(src, calls[0])
   const specs = args[3] && src.slice(args[3].start, args[3].end)
   const open = specs?.startsWith('{') ? args[3].start : specs && IDENT.test(specs) ? objectOf(src, specs) : undefined
