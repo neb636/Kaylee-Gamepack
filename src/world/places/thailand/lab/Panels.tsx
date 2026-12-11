@@ -639,8 +639,12 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
     )
   const own = withEye(start, tried)
   const p = eyeProps({ lashes: !!look.lashes, ...own }, look.species)
-  // Their animal's starting eye for this style (SPECIES_EYE, ROUND_EYE): what to paste is only what differs from it.
-  const base = eyeProps({ style: p.style }, look.species)
+  // The eye every look of their animal gets (eyes.ts EYE_FOR: every bear, dog, elephant, monkey), which lookEye puts
+  // back under whatever is pasted; without one, their animal's starting eye for this style (SPECIES_EYE, ROUND_EYE).
+  // What to paste is only what differs from that.
+  const inherited = lookEye({ ...look, eye: undefined })
+  const base = eyeProps({ lashes: !!look.lashes, ...withEye(inherited, { style: p.style }) }, look.species)
+  const browBase = browProps(inherited?.brow) ?? BROW_DEFAULTS
   const brow = browProps(own.brow)
   const put = (patch: Partial<EyeProps>) => set({ eye: formatEye({ ...tried, ...patch }) })
   // Another style starts from their animal's eye in it (their own numbers were set for the other one).
@@ -650,10 +654,12 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
   }
   const putBrow = (patch: Partial<BrowProps> | null) => put({ brow: patch && { ...(tried.brow ?? {}), ...patch } })
   // What to paste into their look: only what differs from the standard (lashes stay the look's own field).
-  const props: Record<string, unknown> = { ...(p.style !== EYE_DEFAULTS.style ? { style: p.style } : {}), ...Object.fromEntries(Object.entries(p).filter(([k, v]) => k !== 'lashes' && k !== 'brow' && k !== 'style' && v !== base[k as keyof EyeProps])) }
+  const props: Record<string, unknown> = { ...(p.style !== (inherited?.style ?? EYE_DEFAULTS.style) ? { style: p.style } : {}), ...Object.fromEntries(Object.entries(p).filter(([k, v]) => k !== 'lashes' && k !== 'brow' && k !== 'style' && v !== base[k as keyof EyeProps])) }
+  // An inherited eye sets its own lashes, so a change to them goes inside `eye`, not on the look.
+  if (inherited && p.lashes !== base.lashes) props.lashes = p.lashes
   if (own.brow === null) props.brow = null
-  else if (brow) props.brow = { style: brow.style, ...Object.fromEntries(Object.entries(brow).filter(([k, v]) => k !== 'style' && v !== BROW_DEFAULTS[k as keyof BrowProps])) }
-  const code = `eye: ${JSON.stringify(props).replace(/"(\w+)":/g, '$1: ').replace(/,/g, ', ').replace(/"/g, "'")}${p.lashes !== !!look.lashes ? `, lashes: ${p.lashes}` : ''}`
+  else if (brow) props.brow = { ...(!inherited?.brow || brow.style !== browBase.style ? { style: brow.style } : {}), ...Object.fromEntries(Object.entries(brow).filter(([k, v]) => k !== 'style' && v !== browBase[k as keyof BrowProps])) }
+  const code = `eye: ${JSON.stringify(props).replace(/"(\w+)":/g, '$1: ').replace(/,/g, ', ').replace(/"/g, "'")}${!inherited && p.lashes !== !!look.lashes ? `, lashes: ${p.lashes}` : ''}`
   const browSlider = (k: keyof typeof BROW_RANGE, label: string, step: number, digits = 2) =>
     brow && <Slider label={label} value={brow[k]} min={BROW_RANGE[k][0]} max={BROW_RANGE[k][1]} step={step} digits={digits} onChange={(v) => putBrow({ [k]: v })} />
   const browColors: [string, string][] = [

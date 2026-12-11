@@ -59,11 +59,12 @@ export const ROUND = {
   glint: [0.4, -0.44, 0.1] as const,
   /** How strong the shine and glint are (0.8, 2026-12-10: at full white the round eyes read too reflective). */
   shineK: 0.8,
-  /** The outline: a faint line along the bottom, the lid's heavy one along the top. */
-  line: [0.03, 0.2] as const,
-  /** The lid's shadow over the top of the eye: how far down it reaches, and how dark. */
-  shadow: 0.5,
-  shadowK: 0.42,
+  /** The outline: a faint line along the bottom, the lid's heavier one along the top (0.15, 2026-12-11: at 0.2 with
+   *  the near-black line it read as a thick dark band). */
+  line: [0.03, 0.15] as const,
+  /** The lid's shadow over the top of the eye: how far down it reaches, and how dark (softened 2026-12-11). */
+  shadow: 0.4,
+  shadowK: 0.32,
   /** The socket: a soft shadow on the face round the eye, how far out it reaches and how dark. */
   socket: [0.24, 0.2] as const,
 }
@@ -362,6 +363,8 @@ function fromHsl(h: number, s: number, l: number): RGB {
 
 /** The lid line and lashes: a warm, very dark brown (the modelled Kaylee's). */
 const LINE = hex('#2E1A16')
+/** The round eye's lid line: a softer warm brown than LINE (2026-12-11, the user's note: more subtle at the top). */
+const ROUND_LINE = hex('#5A3A34')
 const WHITE: RGB = [255, 255, 255]
 const LID_SHADE = hex('#D6CEE2')
 const EDGE_SHADE = hex('#E4DDEA')
@@ -569,7 +572,7 @@ function paintRound(look: EyeLook, size: number, flip = false): Uint8Array {
         if (lidColor) over(lidColor, cov(0.2 + 0.08 * (1 - (x / A) ** 2) - y) * cov(d))
         // The outline: heavy along the top (the lid), a faint warm line along the bottom.
         const ring = Math.min(cov(-d - 0.004), cov(d - line))
-        over(mix(LOWER_LINE, LINE, smooth(0.15, 0.55, up)), ring * (0.5 + 0.5 * smooth(0, 0.4, up)))
+        over(mix(LOWER_LINE, ROUND_LINE, smooth(0.15, 0.55, up)), ring * (0.5 + 0.5 * smooth(0, 0.4, up)))
       }
       // (Lashes grow out of the lid line: none of their root shows on the white.)
       for (const st of strokes) {
