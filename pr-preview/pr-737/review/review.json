@@ -1,0 +1,43 @@
+{
+  "title": "Dad's blink: new lids and lash",
+  "checkIn": "fix",
+  "kaylee": "When Dad blinks, squints or naps, his eyes close into a soft mint lid with one clean lash curve, instead of a pale disc ringed with dots.",
+  "questions": [
+    "Is one plain lash line right for Dad, or should it have a little flick at the outer corner?"
+  ],
+  "links": [
+    {
+      "label": "Dad in the character lab (face)",
+      "hash": "#/world/characters/nick?shot=face"
+    },
+    {
+      "label": "Dad in the barber's chair",
+      "hash": "#/world/thailand/mall-trip/barber"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "A blink",
+      "after": "pics/blink.gif",
+      "caption": "Before on the left, now on the right"
+    },
+    {
+      "title": "Eyes shut",
+      "before": "pics/shut-before.jpg",
+      "after": "pics/shut-after.jpg",
+      "caption": "The lid hugs the eye and covers the dark socket ring"
+    },
+    {
+      "title": "Eyes shut, from the side",
+      "before": "pics/shut3-before.jpg",
+      "after": "pics/shut3-after.jpg",
+      "caption": "The lash sits on the lid instead of floating off the face"
+    },
+    {
+      "title": "A squint (the silly pose)",
+      "before": "pics/squint-before.jpg",
+      "after": "pics/squint-after.jpg",
+      "caption": "Heavy sleepy lids instead of a dotted line across the eye"
+    }
+  ]
+}
