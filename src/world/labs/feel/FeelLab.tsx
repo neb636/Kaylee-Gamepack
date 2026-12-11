@@ -116,7 +116,7 @@ export default function FeelLab({ place }: { place?: string }) {
       if (same.length) lines.push(`  unchanged: ${same.map(([k, s]) => `${k} ${fmt(s.value, s.step)}`).join(', ')}`)
     }
     if (!touched.length) lines.push('(nothing changed)')
-    lines.push(`Bake the changed numbers into those knobs' \`value\`s. Lab link: ${link()}`)
+    lines.push(touched.length ? `Bake the changed numbers into those knobs' \`value\`s. Lab link: ${link()}` : `Lab link: ${link()}`)
     return lines.join('\n')
   }
 

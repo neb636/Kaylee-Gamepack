@@ -6,7 +6,7 @@
 // that path in its state, so the next time the frame opens (a reload, a restart) it opens there. Beside the lab is its
 // own agent session (a child view): the page's "Ask agent" fills in its prompt, a `lab` chip on that prompt says where
 // the lab is, and the person presses Send. The feel lab's Save goes straight into the source (`lab.saveKnobs`).
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { defineExtension, type ExtensionContext, type ServiceState, type ViewComponentProps } from "@dimsum/sdk";
 import { COMPOSER, isLabPath, type LabHere } from "../../../src/world/labs/bridge/protocol";
 import { labMethods, saveKnobs } from "./methods";
@@ -26,8 +26,11 @@ interface LabState {
   agentHidden?: boolean;
 }
 
-/** The lab's share of the width the first time: the game wants the room, the agent a readable terminal. */
-const SPLIT = 64;
+/**
+ * The lab's share of the width until the person drags the handle: the game wants the room, the agent a terminal wide
+ * enough to read (a permission prompt at about 55 columns), so the agent gets 420 px, between a third and a half.
+ */
+const defaultSplit = (width: number) => Math.round(100 - Math.min(50, Math.max(33, (420 / Math.max(1, width)) * 100)));
 
 const Icon = ({ size = 16 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden="true">
@@ -88,6 +91,10 @@ function LabView({ ctx, props, onMount }: { ctx: ExtensionContext; props: ViewCo
   const [ipad, setIpad] = useState(false);
   const dev = ctx.services?.use("dev");
   const agent = useLabAgent(ctx, props);
+  // The view's width, read before the first paint, for the split's first size (Split reads its size once).
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState<number>();
+  useLayoutEffect(() => { setWidth(rootRef.current?.clientWidth ?? 1000); }, []);
   useEffect(() => {
     if (dev && dev.state !== "ready" && here && here.path !== framePath) setFramePath(here.path);
   }, [dev?.state]);
@@ -154,7 +161,7 @@ function LabView({ ctx, props, onMount }: { ctx: ExtensionContext; props: ViewCo
   );
 
   return (
-    <div style={styles.root}>
+    <div ref={rootRef} style={styles.root}>
       <header style={styles.header}>
         <span style={styles.where} title={workspace.path}>
           <strong>{workspace.name}</strong>
@@ -177,8 +184,8 @@ function LabView({ ctx, props, onMount }: { ctx: ExtensionContext; props: ViewCo
           Agent
         </button>
       </header>
-      {!saved.agentHidden ? (
-        <ctx.ui.Split size={saved.split ?? SPLIT} minSize={25} onResize={(split) => setState({ split: Math.round(split * 10) / 10 })} label="The lab and its agent" style={styles.split}>
+      {width === undefined ? null : !saved.agentHidden ? (
+        <ctx.ui.Split size={saved.split ?? defaultSplit(width)} minSize={25} onResize={(split) => setState({ split: Math.round(split * 10) / 10 })} label="The lab and its agent" style={styles.split}>
           {lab}
           {agent ? <ctx.ui.EmbeddedView viewId={agent} style={styles.agent} /> : <div style={styles.agent} />}
         </ctx.ui.Split>
