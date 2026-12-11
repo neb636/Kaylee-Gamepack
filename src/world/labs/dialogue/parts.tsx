@@ -5,7 +5,8 @@ import { hasBefore, hasClip, lineMs, say, sayBefore, stopSpeaking, unlockSpeech,
 import { useTimers } from '../../../sdk/timers'
 import { PROVIDER_NAME, providerOf } from '../../../sdk/voice-request'
 import { Icon, IconButton } from '../ui'
-import { QUEUED_NOTE } from '../bridge/protocol'
+import { useLabSaved } from '../bridge/host'
+import { LAB_METHODS, QUEUED_NOTE } from '../bridge/protocol'
 import { humanize, LOOSE, WORLD, type ScriptLine, type Speaker } from './script'
 import type { LineMark } from './studio'
 
@@ -149,6 +150,12 @@ export function LineRow({
     setQueued(false)
     setDraft(null)
   }, [line.text])
+  // Refused once the turn ended (the agent changed this line meanwhile): say why, and keep the words to try again.
+  useLabSaved((note) => {
+    if (!queued || note.method !== LAB_METHODS.saveLine || note.params.key !== keyOf(line) || note.result.saved) return
+    setQueued(false)
+    setError(note.result.found !== undefined ? `It says “${note.result.found}” in the file now: reload and try again` : note.result.message)
+  })
   const ab = hasBefore(line.line)
   const edit = tools?.edit
   const save = async () => {
