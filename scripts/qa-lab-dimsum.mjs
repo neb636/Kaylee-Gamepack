@@ -28,9 +28,16 @@
 //   QA_REAL_AGENT=1 then relaunches with the real Claude Code (haiku, low effort) for ONE prompt: "set slideSteer.slide
 //   to 7" and a lab.capture; the knob reloads in the lab, the drawer shows the diff, Undo restores. slide.ts is put back.
 //   --only=m4 runs just this part.
+// - (M5) the character lab: Save writes qa-output/lab/nick-wave.png; Attach and Ask agent put the studio's PNG on the
+//   agent's prompt (Ask with the note and the `lab` chip naming dad-model.ts); Dad's Colors writes one line into
+//   dad-colors.json and Recolor runs the real dad.texture (free, local): dad.glb changes, the old Dad stands beside the
+//   new one in the same pose, and the drawer shows qa-output/lab/dad-colors.png. Contact sheet runs the real
+//   qa.art-pass (a build first); while it builds, the Run menu's verify is off (dist/ clash), then the drawer shows the
+//   sheet. The camera lab's Ask agent attaches a capture. dad.glb and dad-colors.json are put back. --only=m5 runs just
+//   this part (after M2's checks of the frame).
 // With --second=<folder> (another worktree of this repo), both run side by side on different ports.
 //
-//   node scripts/qa-lab-dimsum.mjs [--dimsum=~/repos/dimsum] [--folder=/path/to/worktree] [--second=/path/to/worktree] [--only=m3|m4]
+//   node scripts/qa-lab-dimsum.mjs [--dimsum=~/repos/dimsum] [--folder=/path/to/worktree] [--second=/path/to/worktree] [--only=m3|m4|m5]
 //
 // Needs a built DimSum checkout (`npm run build` there). Screenshots go to qa-output/lab-dimsum/.
 import { _electron as electron } from '@playwright/test'
@@ -52,6 +59,7 @@ const profile = mkdtempSync(path.join(tmpdir(), 'kaylee-lab-dimsum-'))
 const executablePath = createRequire(path.join(dimsum, 'package.json'))('electron')
 const onlyM3 = arg('only') === 'm3'
 const onlyM4 = arg('only') === 'm4'
+const onlyM5 = arg('only') === 'm5'
 // DimSum's simulated Claude Code (M4): every launch but the real agent run uses it, so nothing reaches a model.
 const fixtureCli = path.join(profile, 'fixture-claude')
 const agentLog = path.join(profile, 'agent-fixture.jsonl')
@@ -474,6 +482,115 @@ async function m4({ page, shot, until }) {
   }
 }
 
+// ── M5: the character lab and the camera lab ──
+const MODELS_DIR = path.join(root, 'src/world/places/thailand/characters/models')
+async function m5({ page, shot, until }) {
+  const files = ['dad.glb', 'dad-colors.json'].map((f) => path.join(MODELS_DIR, f))
+  const originals = files.map((f) => readFileSync(f))
+  const pngs = ['nick-wave.png', 'dad-colors.png'].map((f) => path.join(root, 'qa-output/lab', f))
+  for (const f of pngs) rmSync(f, { force: true })
+  if (!existsSync(path.join(root, 'art/source/models/dad/dad-rig.glb'))) check('M5: art/source/models/dad/dad-rig.glb is here (.worktreeinclude)', false)
+  const tiles = () => page.locator('.embedded-view .attachment-tile')
+  try {
+    const open = async (hash, ready) => {
+      const at = async () => {
+        const f = await liveFrame(page)
+        if (f && new URL(f.url()).hash !== hash) await f.evaluate((h) => { location.hash = h }, hash).catch(() => {})
+        return f && (await ready(f)) && f
+      }
+      return until(at, hash, 120_000)
+    }
+    let f = await open('#/world/characters/nick?pose=wave', async (fr) => (await fr.getByRole('button', { name: 'Save a PNG' }).count()) === 1 && (await fr.evaluate(() => window.__thaiCastQA?.()?.selected === 'nick')))
+    await page.waitForTimeout(1500)
+    const chip = await until(async () => {
+      const t = await page.locator('.embedded-view .composer-context-chip').first().getAttribute('title')
+      return t?.includes('/#/world/characters/nick') && t
+    }, 'the lab chip on the character lab', 15_000).catch(() => '')
+    check('M5: the lab chip carries the character link and his source file', chip.includes('src/world/places/thailand/characters/dad-model.ts'), JSON.stringify(chip))
+
+    // Save: a PNG in the worktree.
+    await f.getByRole('button', { name: 'Save a PNG' }).click()
+    const saved = await until(async () => existsSync(pngs[0]) && readFileSync(pngs[0]).subarray(1, 4).toString() === 'PNG', 'qa-output/lab/nick-wave.png', 15_000).catch(() => false)
+    check('M5: Save writes the studio as qa-output/lab/nick-wave.png', saved)
+    // Attach, then Ask agent: two pictures on the prompt, the note in its draft.
+    const before = await tiles().count()
+    await f.getByRole('button', { name: 'Attach a PNG' }).click()
+    const attached = await until(async () => (await tiles().count()) === before + 1 && (await tiles().last().getAttribute('title')), 'the attachment', 15_000).catch(() => '')
+    check('M5: Attach puts the studio PNG on the agent\'s prompt', /^nick-wave\.png · /.test(attached), JSON.stringify(attached))
+    await f.getByRole('button', { name: 'Ask agent' }).click()
+    const draft = await until(async () => {
+      const v = await prompt(page).inputValue()
+      return v.includes('Character lab: Dad (nick), wave') && v
+    }, 'the character note', 15_000).catch(() => '')
+    const asked = await until(async () => (await tiles().count()) === before + 2 && 'yes', 'the second attachment', 10_000).catch(() => '')
+    check('M5: Ask agent puts the note (his files) and the studio PNG on the prompt', draft.includes('model src/world/places/thailand/characters/models/dad.glb') && Boolean(asked), JSON.stringify(draft.slice(0, 160)))
+    await shot('30-m5-ask')
+    // Clear the prompt for what follows (the drafts and attachments were only to look at).
+    await prompt(page).fill('')
+    for (let i = await tiles().count(); i > 0; i--) await tiles().first().getByRole('button', { name: /^Remove / }).click({ force: true }).catch(() => {})
+
+    // Dad's Colors: a pink shirt, Save and recolor → dad-colors.json (one line), dad.texture, the old Dad beside.
+    f = await liveFrame(page)
+    if ((await f.getByRole('button', { name: 'Show the controls' }).count()) === 1) await f.getByRole('button', { name: 'Show the controls' }).click()
+    await f.getByRole('radio', { name: 'Design' }).or(f.getByRole('button', { name: 'Design', exact: true })).first().click({ timeout: 5000 }).catch(() => {})
+    const shirt = f.getByLabel("Dad's shirt color")
+    await shirt.waitFor({ timeout: 20_000 })
+    await shirt.fill('#ff9ec8')
+    await f.getByRole('button', { name: 'Save and recolor' }).click()
+    const colors = await until(async () => {
+      const now = readFileSync(files[1], 'utf8')
+      return now !== originals[1].toString() && now
+    }, 'dad-colors.json', 20_000).catch(() => '')
+    check('M5: Colors saves one line into dad-colors.json', JSON.stringify(changedLines(originals[1].toString(), colors)) === '["\\"shirt\\": \\"#FF9EC8\\","]', JSON.stringify(changedLines(originals[1].toString(), colors)))
+    const glb = await until(async () => !readFileSync(files[0]).equals(originals[0]) && 'changed', 'dad.texture to rewrite dad.glb', 120_000).catch(() => '')
+    check('M5: Recolor runs dad.texture, which rewrites dad.glb', Boolean(glb))
+    const both = await until(async () => {
+      const fr = await liveFrame(page)
+      const q = await fr?.evaluate(() => window.__thaiCastQA?.())
+      return q?.before?.includes('nick') && (await fr.locator('.cl-before').count()) === 1 && q
+    }, 'the old Dad beside the new one', 90_000).catch(() => undefined)
+    check('M5: the new Dad loads beside the old one, same pose', both?.pose === 'wave' && both.selected === 'nick', JSON.stringify(both && { pose: both.pose, before: both.before, lineup: both.lineup }))
+    const sheet = await until(async () => (await page.locator('section[aria-label="Task output"] img[alt="qa-output/lab/dad-colors.png"]').count()) === 1 && existsSync(pngs[1]), 'the recolor sheet in the drawer', 30_000).catch(() => false)
+    check('M5: the drawer shows qa-output/lab/dad-colors.png (before and now)', sheet)
+    await page.waitForTimeout(1500)
+    await shot('31-m5-recolor')
+
+    // Contact sheet: qa.art-pass (a build first). While it builds, verify is off in the Run menu.
+    f = await liveFrame(page)
+    await f.getByRole('button', { name: 'Contact sheet' }).click()
+    const building = await until(async () => {
+      const t = await page.locator('section[aria-label="Task output"]').textContent().catch(() => '')
+      return /build|art-pass|Contact/i.test(t ?? '') && t
+    }, 'the run in the drawer', 30_000).catch(() => '')
+    await page.getByRole('button', { name: 'Run…' }).click()
+    const verify = page.getByRole('dialog', { name: 'Run' }).getByRole('button', { name: /npm run verify/ })
+    const off = await verify.isDisabled().catch(() => false)
+    check('M5: while the contact sheet builds, the Run menu\'s verify is off (dist/ clash)', off && Boolean(building), `${JSON.stringify(await verify.getAttribute('title').catch(() => ''))} · ${JSON.stringify((building || '').slice(0, 80))}`)
+    await shot('32-m5-run-menu')
+    await page.getByRole('dialog', { name: 'Run' }).getByRole('button', { name: 'Close' }).click()
+    const art = await until(async () => (await page.locator('section[aria-label="Task output"] img[alt="qa-output/art-pass/nick.jpg"]').count()) === 1, 'the contact sheet in the drawer', 600_000).catch(() => false)
+    check('M5: Contact sheet runs qa.art-pass from the lab and the drawer shows qa-output/art-pass/nick.jpg', art)
+    await shot('33-m5-contact-sheet')
+
+    // The camera lab: Ask agent attaches a capture of the lab.
+    f = await open('#/world/poles/slide/top?cam=1', async (fr) => (await fr.locator('.cm-actions .cl-btn.primary:not([disabled])').count()) === 1)
+    const n = await tiles().count()
+    await f.locator('.cm-actions').getByRole('button', { name: 'Ask agent' }).click()
+    const cam = await until(async () => {
+      const v = await prompt(page).inputValue()
+      return v.includes('Camera for #/world/poles/slide/top') && (await tiles().count()) === n + 1 && v
+    }, 'the camera note and its capture', 20_000).catch(() => '')
+    const capName = await tiles().last().getAttribute('title').catch(() => '')
+    check('M5: the camera lab\'s Ask agent puts the note and a capture on the prompt', Boolean(cam) && /^lab-camera/.test(capName ?? ''), JSON.stringify(capName))
+    await shot('34-m5-camera-ask')
+    await prompt(page).fill('')
+    for (let i = await tiles().count(); i > 0; i--) await tiles().first().getByRole('button', { name: /^Remove / }).click({ force: true }).catch(() => {})
+  } finally {
+    files.forEach((f, i) => writeFileSync(f, originals[i]))
+  }
+  check('M5: dad.glb and dad-colors.json put back', files.every((f, i) => readFileSync(f).equals(originals[i])))
+}
+
 /** The one real agent run (QA_REAL_AGENT=1): Claude Code, haiku, low effort. */
 async function m4Real({ page, shot, until }) {
   const original = readFileSync(SLIDE_FILE, 'utf8')
@@ -604,6 +721,10 @@ try {
   check('audio runs in the frame with no gesture (autoplay)', audio.state === 'running' && audio.advanced > 0.3, JSON.stringify(audio))
   if (onlyM3) throw Object.assign(new Error('only m3'), { onlyM3: true, dev })
   if (onlyM4) throw Object.assign(new Error('only m4'), { onlyM4: true, dev })
+  if (onlyM5) {
+    await until(async () => (await viewState(page, 'lab'))?.agent, 'the lab agent', 60_000)
+    throw Object.assign(new Error('only m5'), { onlyM5: true, dev })
+  }
 
   // #/world/lab opens the last lab (the character lab the first time); lab.here writes where it landed.
   const landed = await until(async () => {
@@ -749,6 +870,7 @@ try {
   }
   await m3({ app, page, shot, until, devUrl })
   await m4({ page, shot, until })
+  await m5({ page, shot, until })
   // Back where the restart check expects the lab.
   // (The frame may be opening again after the pane came back: try until it takes.)
   await until(async () => {
@@ -778,9 +900,10 @@ try {
 
   check('no errors in the DimSum window', windowErrors.length === 0, windowErrors.join('\n'))
 } catch (e) {
-  if (!e.onlyM3 && !e.onlyM4) throw e
+  if (!e.onlyM3 && !e.onlyM4 && !e.onlyM5) throw e
   if (e.onlyM3) await m3({ app, page, shot, until, devUrl: e.dev.url })
-  else await m4({ page, shot, until })
+  else if (e.onlyM4) await m4({ page, shot, until })
+  else await m5({ page, shot, until })
   check('no errors in the DimSum window', windowErrors.length === 0, windowErrors.join('\n'))
 } finally {
   await app.close()
@@ -809,7 +932,7 @@ if (process.env.QA_REAL_AGENT === '1') {
 }
 
 // A restart: the Lab view opens where it was.
-const restart = !onlyM3 && !onlyM4
+const restart = !onlyM3 && !onlyM4 && !onlyM5
 if (restart) ({ app, page, shot, until } = await launch())
 if (restart) try {
   const dev = await until(async () => {
