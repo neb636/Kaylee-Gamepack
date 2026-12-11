@@ -11,13 +11,22 @@
 //   a permission prompt; the feel lab's Save writes poles/slide's slide.ts (one line) and HMR keeps the slider; Ask
 //   agent fills the agent's draft and the `lab` chip, focuses the prompt, and nothing is sent (no CLI starts). slide.ts
 //   is put back afterwards.
+// - (M3) the dialogue lab: Edit writes Peru's `soon` line into lines.ts (one line) and marks it "changed since table
+//   read"; Plan runs voice.plan and counts it (1 line, about a cent); Record asks for the missing keys in DimSum's own
+//   Settings field, and a "no" in DimSum's confirm runs nothing. A fake voice.record (.dimsum/tasks.local.json, free)
+//   then shows its progress on the page and in the drawer under the lab, and the drawer's Cancel stops it. Last, the
+//   real voice.record records that ONE line with OpenAI (transcription check on, about a cent) and the line plays its
+//   Before and After takes. lines.ts, voice-lines.json, the voice map and the clips are put back afterwards. Needs
+//   OPENAI_API_KEY and ELEVENLABS_API_KEY in the environment (`set -a; source .env; set +a`); typed into the throwaway
+//   profile's Settings field, which is deleted at the end. --only=m3 runs just this part.
 // With --second=<folder> (another worktree of this repo), both run side by side on different ports.
 //
-//   node scripts/qa-lab-dimsum.mjs [--dimsum=~/repos/dimsum] [--folder=/path/to/worktree] [--second=/path/to/worktree]
+//   node scripts/qa-lab-dimsum.mjs [--dimsum=~/repos/dimsum] [--folder=/path/to/worktree] [--second=/path/to/worktree] [--only=m3]
 //
 // Needs a built DimSum checkout (`npm run build` there). Screenshots go to qa-output/lab-dimsum/.
 import { _electron as electron } from '@playwright/test'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { homedir, networkInterfaces, tmpdir } from 'node:os'
 import path from 'node:path'
@@ -32,6 +41,7 @@ const out = path.join(repo, 'qa-output', 'lab-dimsum')
 mkdirSync(out, { recursive: true })
 const profile = mkdtempSync(path.join(tmpdir(), 'kaylee-lab-dimsum-'))
 const executablePath = createRequire(path.join(dimsum, 'package.json'))('electron')
+const onlyM3 = arg('only') === 'm3'
 const hasLan = Object.values(networkInterfaces()).flat().some((i) => i && i.family === 'IPv4' && !i.internal)
 
 const workspaces = [
@@ -62,6 +72,8 @@ async function launch() {
     dialog.showMessageBox = async (...args) => {
       const options = args.length > 1 ? args[1] : args[0]
       globalThis.qaDialogs.push({ title: options.title, message: options.message, detail: options.detail })
+      // Recording (M3): the answers the check queued, else Cancel, so nothing paid ever runs by accident.
+      if (options.title === 'Run task?' && /^Run Record voice lines/.test(options.message)) return { response: globalThis.qaRecordAnswers?.shift() ?? 1, checkboxChecked: false }
       // Run task? and Share on your network?: yes (0). The trust question: Trust (1).
       if (options.title === 'Run task?' || options.title === 'Share on your network?') return { response: 0, checkboxChecked: false }
       return { response: 1, checkboxChecked: false }
@@ -86,6 +98,156 @@ async function launch() {
     throw new Error(`Timed out waiting for ${what}`)
   }
   return { app, page, shot, until }
+}
+
+// ── M3: the dialogue lab's Edit, Plan and Record, the cost gate and the drawer ──
+const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' })
+async function m3({ app, page, shot, until, devUrl }) {
+  const LINES = path.join(root, 'src/world/places/peru/lines.ts')
+  const LOCAL = path.join(root, '.dimsum/tasks.local.json')
+  const MARK = path.join(out, 'fake-record-ticks')
+  const OLD = 'This place opens soon.'
+  const NEW = 'This place opens very soon.'
+  const KEYS = ['OPENAI_API_KEY', 'ELEVENLABS_API_KEY']
+  if (KEYS.some((k) => !process.env[k])) return check('M3: keys in the environment', false, `set ${KEYS.join(' and ')} (source .env)`)
+  const clean = git('status', '--porcelain', '--', 'src').trim()
+  if (clean) return check('M3: src/ is clean before the recording check', false, clean)
+  const original = readFileSync(LINES, 'utf8')
+  const definitions = () => page.evaluate((r) => window.workbench.tasks.definitions(r), root)
+  const runs = async () => (await page.evaluate(() => window.workbench.tasks.list())).filter((r) => r.taskId === 'voice.record' && r.root === root)
+  // The fake recording: free, slow, writes how far it got, shows DimSum's progress (OSC 9;4) and a label (OSC 2).
+  const fake = {
+    label: 'Record voice lines',
+    description: 'QA fake (scripts/qa-lab-dimsum.mjs): counts to 20, records nothing.',
+    command: ['node', '-e', "const fs=require('fs');let i=0;const t=setInterval(()=>{i++;fs.writeFileSync(process.argv[1],String(i));process.stdout.write('\\x1b]9;4;1;'+i*5+'\\x07\\x1b]2;Recorded '+i+' of 20\\x07line '+i+' of 20\\n');if(i===20)clearInterval(t)},600)", MARK.replace(root + '/', ''), '${place}'],
+    args: { place: { type: 'string', pattern: '[a-z]+' } },
+    secrets: KEYS,
+    confirm: { reason: 'QA fake: spends nothing.' },
+    concurrency: 'queue',
+  }
+  rmSync(MARK, { force: true })
+  writeFileSync(LOCAL, JSON.stringify({ version: 1, tasks: { 'voice.record': fake } }, null, 2))
+  try {
+    const layered = await until(async () => (await definitions()).tasks.find((t) => t.id === 'voice.record')?.layer === 'local', 'the fake voice.record', 20_000).catch(() => false)
+    check('M3: tasks.local.json replaces voice.record (the free fake)', layered)
+    let lab = frameOn(page, devUrl)
+    await lab.evaluate(() => { location.hash = '#/world/dialogue/peru/_other' })
+    const row = (text) => frameOn(page, devUrl).locator('.dl-row', { hasText: text }).first()
+    await row(OLD).waitFor({ timeout: 60_000 })
+    await until(async () => (await frameOn(page, devUrl).locator('[data-testid="dl-studio"]').count()) === 1, 'the Plan bar', 20_000).catch(() => {})
+    check('M3: a line as heard has no mark', (await row(OLD).locator('.dl-flag.changed').count()) === 0)
+
+    // Edit in place.
+    await row(OLD).hover()
+    await row(OLD).getByRole('button', { name: `Edit this line: ${OLD}` }).click()
+    const box = frameOn(page, devUrl).getByRole('textbox', { name: "The line's new words" })
+    await box.fill(NEW)
+    await shot('12-dialogue-edit')
+    await box.press('Enter')
+    const written = await until(async () => readFileSync(LINES, 'utf8') !== original && readFileSync(LINES, 'utf8'), 'lines.ts to change', 15_000).catch(() => '')
+    const diff = written ? written.split('\n').filter((l, i) => l !== original.split('\n')[i]).map((l) => l.trim()) : []
+    check('M3: Edit writes the line into lines.ts (one line)', diff.length === 1 && diff[0] === `soon: '${NEW}',`, JSON.stringify(diff))
+    const mark = await until(async () => (await row(NEW).locator('.dl-flag.changed').textContent().catch(() => '')) || undefined, 'the changed mark', 20_000).catch(() => '')
+    check('M3: the edited line shows its new words, "changed since table read"', mark === 'changed since table read', JSON.stringify(mark))
+
+    // Plan: the free voice.plan task against the stale line.
+    await frameOn(page, devUrl).getByRole('button', { name: 'Plan', exact: true }).click()
+    const plan = await until(async () => (await frameOn(page, devUrl).getByTestId('dl-plan').textContent().catch(() => '')) || undefined, 'the plan', 60_000).catch(() => '')
+    check('M3: Plan counts the stale line and its cost (voice.plan)', /^1 line to record in Peru · 1 OpenAI · about \$0\.01$/.test(plan), JSON.stringify(plan))
+    const file = path.join(root, 'qa-output/lab/voice-plan-peru.json')
+    const planned = existsSync(file) && JSON.parse(readFileSync(file, 'utf8'))
+    check('M3: the plan file names the line, why and which run wrote it', planned?.lines?.[0]?.text === NEW && planned.lines[0].why === 'new' && Boolean(planned.run), JSON.stringify(planned?.lines?.[0]))
+    await shot('13-dialogue-plan')
+
+    // Record with no keys set: DimSum's own field asks for each, then DimSum's confirm: "no" runs nothing.
+    await app.evaluate(() => { globalThis.qaRecordAnswers = [1] })
+    const record = () => frameOn(page, devUrl).getByRole('button', { name: 'Record 1 line' })
+    await record().click()
+    for (const key of KEYS) {
+      const dialog = page.getByRole('dialog', { name: `Set ${key}` })
+      const asked = await dialog.waitFor({ timeout: 15_000 }).then(() => true, () => false)
+      check(`M3: Record asks for ${key} in DimSum's Settings field`, asked)
+      if (!asked) break
+      if (key === KEYS[0]) await shot('14-secret-field')
+      await dialog.getByLabel('Value').fill(process.env[key])
+      await dialog.getByRole('button', { name: 'Save' }).click()
+      await dialog.waitFor({ state: 'detached', timeout: 10_000 }).catch(() => {})
+    }
+    await page.keyboard.press('Escape')
+    const declined = await until(async () => {
+      const t = await frameOn(page, devUrl).getByTestId('dl-run').textContent().catch(() => '')
+      return t === 'Not recorded: you said no' && t
+    }, 'the declined run', 30_000).catch(() => '')
+    const no = (await runs()).at(-1)
+    check('M3: a "no" in DimSum\'s confirm runs nothing', Boolean(declined) && no?.state === 'cancelled' && no.error === 'Not allowed to run.' && !existsSync(MARK), `${JSON.stringify(declined)} · ${no?.state} ${no?.error}`)
+    const asked = (await app.evaluate(() => globalThis.qaDialogs)).filter((d) => /^Run Record voice lines/.test(d.message ?? ''))
+    check('M3: the confirm says why and which secrets', asked.length === 1 && asked[0].detail.includes('QA fake: spends nothing.') && asked[0].detail.includes('OPENAI_API_KEY'), asked[0]?.detail?.split('\n').slice(0, 3).join(' / '))
+
+    // Yes: the fake runs; its progress shows on the page and in the drawer; Cancel stops it.
+    await app.evaluate(() => { globalThis.qaRecordAnswers = [0] })
+    await record().click()
+    const going = await until(async () => {
+      const t = await frameOn(page, devUrl).getByTestId('dl-run').textContent().catch(() => '')
+      return /^Recorded \d+ of 20 \d+%$/.test(t) && t
+    }, 'progress on the page', 30_000).catch(() => '')
+    check('M3: progress shows on the page (task.progress)', Boolean(going), JSON.stringify(going))
+    const drawer = page.locator('section[aria-label="Task output"]')
+    const bar = Number(await drawer.getByRole('progressbar').getAttribute('aria-valuenow').catch(() => '0'))
+    const output = await until(async () => /line \d+ of 20/.test(await drawer.textContent().catch(() => '')), 'the output in the drawer', 10_000).catch(() => false)
+    check('M3: the drawer under the lab shows the run, its progress and output', (await drawer.count()) === 1 && bar > 0 && output, `bar ${bar}%`)
+    const frameBox = await page.locator('iframe').first().boundingBox()
+    const drawerBox = await drawer.boundingBox()
+    check('M3: the drawer sits under the frame (the frame stays mounted)', Boolean(frameBox && drawerBox) && drawerBox.y >= frameBox.y + frameBox.height - 2)
+    await shot('15-record-progress')
+    await drawer.getByRole('button', { name: 'Cancel' }).click()
+    const cancelled = await until(async () => (await runs()).at(-1)?.state === 'cancelled', 'the cancel', 20_000).catch(() => false)
+    const ticks = Number(readFileSync(MARK, 'utf8'))
+    await page.waitForTimeout(2000)
+    const after = Number(readFileSync(MARK, 'utf8'))
+    const said = await frameOn(page, devUrl).getByTestId('dl-run').textContent().catch(() => '')
+    check('M3: Cancel stops the run (no more ticks) and the page says so', cancelled && ticks === after && ticks < 20 && said === 'Cancelled', `stopped at ${ticks}/20 · ${JSON.stringify(said)}`)
+    await shot('16-record-cancelled')
+
+    // The real recording: ONE line, OpenAI, transcription check on.
+    unlinkSync(LOCAL)
+    const real = await until(async () => (await definitions()).tasks.find((t) => t.id === 'voice.record')?.layer === 'workspace', 'the real voice.record', 20_000).catch(() => false)
+    check('M3: without tasks.local.json voice.record is the real one again', real)
+    if (real) {
+      await app.evaluate(() => { globalThis.qaRecordAnswers = [0] })
+      await record().click()
+      const done = await until(async () => {
+        const r = (await runs()).at(-1)
+        if (r && ['failed', 'cancelled'].includes(r.state)) return r
+        return r?.state === 'succeeded' && r
+      }, 'the recording', 180_000).catch(() => undefined)
+      const changed = done?.changedFiles ?? []
+      check('M3: the real voice.record records the one line (one new clip, the map, voice-lines.json)', done?.state === 'succeeded' && changed.filter((f) => f.endsWith('.mp3')).length >= 1, `${done?.state} ${done?.error ?? ''} ${JSON.stringify(changed)}`)
+      const ab = await until(async () => (await row(NEW).getByRole('button', { name: 'Before' }).count()) === 1, 'Before and After', 30_000).catch(() => false)
+      check('M3: the line plays Before and After', ab)
+      if (ab) {
+        await row(NEW).getByRole('button', { name: 'Before' }).click()
+        const before = await until(async () => (await row(NEW).locator('.dl-chip.on').textContent().catch(() => ''))?.includes('Before'), 'Before to play', 5000).catch(() => false)
+        await shot('17-before-after')
+        await page.waitForTimeout(2500)
+        await row(NEW).getByRole('button', { name: 'After' }).click()
+        const afterPlays = await until(async () => (await row(NEW).locator('.dl-chip.on').textContent().catch(() => ''))?.includes('After'), 'After to play', 5000).catch(() => false)
+        check('M3: Before plays the old take, After the new one', before && afterPlays)
+      }
+      const plain = await frameOn(page, devUrl).getByTestId('dl-run').textContent().catch(() => '')
+      console.log('  page says:', plain)
+    }
+  } finally {
+    rmSync(LOCAL, { force: true })
+    writeFileSync(LINES, original)
+    // Put back what the recording changed: tracked files from git, new clips deleted.
+    for (const line of git('status', '--porcelain', '--', 'src').split('\n').filter(Boolean)) {
+      const file = line.slice(3)
+      if (line.startsWith('??')) rmSync(path.join(root, file), { recursive: true, force: true })
+      else git('checkout', '--', file)
+    }
+    const left = git('status', '--porcelain', '--', 'src').trim()
+    check('M3: lines.ts, the clips and the maps are put back', !left, left)
+  }
 }
 
 const services = (page) => page.evaluate(() => window.workbench.services.list())
@@ -143,6 +305,7 @@ try {
     return result
   })
   check('audio runs in the frame with no gesture (autoplay)', audio.state === 'running' && audio.advanced > 0.3, JSON.stringify(audio))
+  if (onlyM3) throw Object.assign(new Error('only m3'), { onlyM3: true, dev })
 
   // #/world/lab opens the last lab (the character lab the first time); lab.here writes where it landed.
   const landed = await until(async () => {
@@ -286,6 +449,7 @@ try {
   } finally {
     writeFileSync(SLIDE, original)
   }
+  await m3({ app, page, shot, until, devUrl })
   // Back where the restart check expects the lab.
   // (The frame may be opening again after the pane came back: try until it takes.)
   await until(async () => {
@@ -314,13 +478,17 @@ try {
   }
 
   check('no errors in the DimSum window', windowErrors.length === 0, windowErrors.join('\n'))
+} catch (e) {
+  if (!e.onlyM3) throw e
+  await m3({ app, page, shot, until, devUrl: e.dev.url })
+  check('no errors in the DimSum window', windowErrors.length === 0, windowErrors.join('\n'))
 } finally {
   await app.close()
 }
 
 // A restart: the Lab view opens where it was.
-;({ app, page, shot, until } = await launch())
-try {
+if (!onlyM3) ({ app, page, shot, until } = await launch())
+if (!onlyM3) try {
   const dev = await until(async () => {
     const s = await serviceIn(page, root)
     return s?.state === 'ready' && s
@@ -336,6 +504,8 @@ try {
   await app.close()
 }
 
+// The profile holds the keys M3 typed in (encrypted): throw it away.
+rmSync(profile, { recursive: true, force: true })
 const failed = results.filter((r) => !r.ok)
 console.log(`\n${results.length - failed.length}/${results.length} passed · profile ${profile} · shots ${path.relative(repo, out)}/`)
 process.exit(failed.length ? 1 : 0)

@@ -82,7 +82,7 @@ const fixture = (src) => `<!doctype html><meta charset="utf-8"><title>DimSum fix
         let seq = 0;
         window.emit = (name, data) => port1.postMessage({ jsonrpc: '2.0', method: 'event', params: { name, seq: ++seq, data } });
         return reply({ protocol: 1, methods: ['lab.here', 'lab.saveKnobs', 'lab.saveLine', 'lab.saveCast', 'lab.baseLines', 'lab.plan', 'lab.run', 'clipboard.writeText', 'notify', 'composer.setDraft', 'composer.focus'],
-          events: ['service.state', 'task.started', 'task.progress', 'task.finished', 'files.changed'],
+          events: ['service.state', 'task.started', 'task.progress', 'task.finished', 'files.changed:src/**/lines.ts'],
           context: { app: 'dimsum', workspace: ${JSON.stringify(WORKSPACE)}, theme: 'light', extension: { lab: 1 } } });
       }
       if (!ready) return error(-32002, 'initialize first');

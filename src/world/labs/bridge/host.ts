@@ -100,6 +100,10 @@ export async function askAgent(text: string): Promise<void> {
   if (offers(COMPOSER.focus)) await bridge.call(COMPOSER.focus, {}).catch(() => undefined)
 }
 
+/** Whether the extension lets the page hear `event`: named, by a family (`task.*`) or for some files (`files.changed:<glob>`). */
+const allows = (events: string[], event: string) =>
+  events.some((e) => e === event || e.startsWith(`${event}:`) || (e.endsWith('.*') && event.startsWith(e.slice(0, -1))))
+
 /**
  * Hears one of DimSum's events (`task.finished`, `files.changed`...) while the lab is inside DimSum and the extension lets
  * the page hear it. The listener may change every render; the subscription doesn't.
@@ -109,7 +113,7 @@ export function useLabEvent<T = unknown>(event: string, listener: (data: T) => v
   const latest = useRef(listener)
   latest.current = listener
   useEffect(() => {
-    if (!framed || !bridge || !bridge.events.includes(event)) return undefined
+    if (!framed || !bridge || !allows(bridge.events, event)) return undefined
     return bridge.on(event, (data) => latest.current(data as T))
   }, [framed, event])
 }
