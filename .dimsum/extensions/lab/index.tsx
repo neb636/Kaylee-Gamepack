@@ -378,7 +378,7 @@ const styles = {
   },
   runLabel: { flex: "0 0 auto" },
   runState: { flex: "1 1 120px", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" },
-  bar: { position: "relative", flex: "1 1 80px", maxWidth: 220, height: 6, borderRadius: 3, background: "var(--wb-bg-raised)", overflow: "hidden" },
+  bar: { position: "relative", flex: "1 1 80px", maxWidth: 220, height: 6, borderRadius: 3, background: "var(--wb-border)", overflow: "hidden" },
   fill: { position: "absolute", left: 0, top: 0, bottom: 0, borderRadius: 3, background: "var(--wb-accent)" },
   output: { flex: 1, minHeight: 0, position: "relative" },
   split: { flex: 1, minHeight: 0 },
