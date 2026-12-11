@@ -1,0 +1,45 @@
+{
+  "title": "Lab in DimSum (M5): Characters and Camera",
+  "checkIn": "fix",
+  "kaylee": "Nothing changes for her. For you, in DimSum's Lab: recolor Dad and see the new Dad next to the old one, send the agent a character or a camera shot with its picture, and run a contact sheet without leaving the lab.",
+  "questions": [
+    "In DimSum, Lab → Characters → Dad → Design → Colors: pick a shirt and press Save and recolor. Did the new Dad show up next to the old one? (Yes / No)"
+  ],
+  "links": [
+    { "label": "Dad in the character lab", "hash": "#/world/characters/nick?pose=wave" },
+    { "label": "The camera lab on the penguin slide", "hash": "#/world/poles/slide/top?cam=1" }
+  ],
+  "pictures": [
+    {
+      "title": "Recolor Dad, see both",
+      "after": "pics/colors.png",
+      "caption": "Dad's Colors (Design tab, only inside DimSum): pick a color, press Save and recolor. It writes dad-colors.json and recolors his texture (free, on your Mac). The new Dad then loads in the same pose, next to the old one, until you press Hide before."
+    },
+    {
+      "title": "What the recolor changed",
+      "after": "pics/dad-colors.png",
+      "caption": "The drawer under the lab shows his texture before and now, with each color. Only the shirt changed here."
+    },
+    {
+      "title": "Contact sheet, before and after",
+      "before": "pics/sheet-before.jpg",
+      "after": "pics/sheet-after.jpg",
+      "caption": "Contact sheet (the grid button) builds, then photographs him from every side. Here: today's Dad, then the pink-shirt test. The test was put back afterwards: dad.glb is unchanged in this PR."
+    },
+    {
+      "title": "Ask the agent, with a picture",
+      "after": "pics/ask.png",
+      "caption": "Ask agent fills in the agent's prompt with who's on stage, his files and a link, and attaches the studio's picture. You press Send. Export is now Save (a PNG in qa-output/lab) and Attach (onto the prompt)."
+    },
+    {
+      "title": "The camera lab too",
+      "after": "pics/camera.png",
+      "caption": "The camera lab's Ask agent sends its camera note with a picture of the lab. Save and Attach work the same way as in Characters."
+    },
+    {
+      "title": "Run…",
+      "after": "pics/run-menu.png",
+      "caption": "Run… above the lab: a contact sheet, a reel of this view, screenshots on every screen, or npm run verify. Verify waits while a build is running, because they both write the same build folder."
+    }
+  ]
+}
