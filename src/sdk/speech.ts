@@ -65,7 +65,9 @@ function audio(): AudioContext | undefined {
 async function bufferFor(url: string, ctx: AudioContext): Promise<AudioBuffer> {
   let pending = decoded.get(url)
   if (!pending) {
-    pending = fetch(url)
+    // A clip recorded over in the dialogue lab keeps its URL: fetch it past the cache once (forgetClips).
+    const fresh = lab?.stale.delete(url)
+    pending = fetch(url, fresh ? { cache: 'no-store' } : undefined)
       .then((response) => {
         if (!response.ok) throw new Error(`Audio download failed: ${response.status}`)
         return response.arrayBuffer()
@@ -150,6 +152,100 @@ export function say(line: Line, { interrupt = true }: SayOptions = {}): Promise<
   const result = interrupt ? run() : tail.then(run)
   tail = result.catch(() => {})
   return result
+}
+
+/** Plays `buffer` as `voice` (its volume, the mouth's analyser), stopping what's being said. */
+async function playBuffer(buffer: AudioBuffer, voice: string): Promise<void> {
+  generation++
+  current?.stop()
+  current = undefined
+  const ctx = audio()
+  if (!ctx) return
+  if (ctx.state === 'suspended') await ctx.resume()
+  await new Promise<void>((resolve) => {
+    const source = ctx.createBufferSource()
+    source.buffer = buffer
+    const analyser = ctx.createAnalyser()
+    analyser.fftSize = 512
+    source.connect(analyser)
+    source.connect(output(ctx, voice))
+    const stop = () => {
+      source.stop()
+      resolve()
+    }
+    current = { stop, voice, analyser }
+    source.onended = () => {
+      if (current?.stop === stop) current = undefined
+      resolve()
+    }
+    source.start()
+  })
+}
+
+// ---------------------------------------------------------------- the dialogue lab's before and after (dev only)
+// Inside DimSum the dialogue lab records lines again (Record) and plays each new take beside the one it replaced. A
+// recording changes voice-map.json, which Vite hot-updates by running this module again (no page reload, measured):
+// so the old takes live on `globalThis`, not in this module, and survive it. A clip recorded over under the same name
+// (a settings change) keeps its URL, so it's also fetched past the cache once. In a build, none of this exists.
+interface LabClips {
+  /** The take each line had before its recording, by `voice|text` of the line now. */
+  before: Map<string, AudioBuffer>
+  /** URLs to fetch past the cache once. */
+  stale: Set<string>
+}
+const lab: LabClips | undefined = import.meta.env.DEV
+  ? ((globalThis as { __kayleeLabClips?: LabClips }).__kayleeLabClips ??= { before: new Map(), stale: new Set() })
+  : undefined
+
+/** The clip's URL for a repo path (`src/world/places/peru/voice/ab12.mp3`), if this build has it. */
+const urlOfPath = (path: string) => files[`../${path.replace(/^src\//, '')}`]
+
+/**
+ * Keeps the take each line has now, to play beside its next one: `from` is the line it replaces when the words changed
+ * (its old words' clip), else the line itself (a settings change records over the same clip). Resolves how many it kept.
+ */
+export async function keepBefore(pairs: { line: Line; from?: Line }[]): Promise<number> {
+  const ctx = audio()
+  if (!lab || !ctx) return 0
+  let kept = 0
+  await Promise.all(
+    pairs.map(async ({ line, from = line }) => {
+      const url = clips.get(keyOf(lineVoice(from), lineText(from)))?.url
+      if (!url) return
+      const buffer = await bufferFor(url, ctx).catch(() => undefined)
+      if (!buffer) return
+      lab.before.set(keyOf(lineVoice(line), lineText(line)), buffer)
+      kept++
+    }),
+  )
+  return kept
+}
+
+/**
+ * Forgets the decoded clips at these repo paths (a recording just wrote them), so the next play fetches the new take.
+ * A line whose take was decoded and isn't kept yet keeps it as its "before".
+ */
+export function forgetClips(paths: string[]): void {
+  if (!lab) return
+  for (const path of paths) {
+    const url = urlOfPath(path)
+    if (!url) continue
+    const old = decoded.get(url)
+    if (old)
+      for (const [key, clip] of clips)
+        if (clip.url === url && !lab.before.has(key)) void old.then((buffer) => lab.before.has(key) || lab.before.set(key, buffer), () => undefined)
+    decoded.delete(url)
+    lab.stale.add(url)
+  }
+}
+
+/** Whether the line has a take from before its last recording (the dialogue lab's A/B). */
+export const hasBefore = (line: Line) => Boolean(lab?.before.has(keyOf(lineVoice(line), lineText(line))))
+
+/** Plays the line's take from before its last recording. */
+export function sayBefore(line: Line): Promise<void> {
+  const buffer = lab?.before.get(keyOf(lineVoice(line), lineText(line)))
+  return buffer ? playBuffer(buffer, lineVoice(line)) : Promise.resolve()
 }
 
 /** Plays a line at the same time as whatever is being said (two friends saying it together, one at each end of the

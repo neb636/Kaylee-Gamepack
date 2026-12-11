@@ -1,13 +1,15 @@
 // One character's page: how their voice is made (provider, voice, model, settings, acting direction, pitch, playback
 // volume, and the exact request the recorder sends, from sdk/voice-request.ts) and every line they say, in every game
 // and country, grouped by scene. Play all reads their part through; a scene's heading opens that scene.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { hasClip, lineMs, volumeOf } from '../../../sdk/speech'
 import { ELEVEN_MODEL, OPENAI_MODEL, postProcess, PROVIDER_NAME, providerOf, voiceRequest } from '../../../sdk/voice-request'
 import { Icon, IconButton } from '../ui'
 import { LeverTable } from './LeverTable'
 import { groupOf, humanize, type Character, type Group, type Script, type ScriptLine } from './script'
 import { Avatar, castFile, keyOf, LineRow, lineNote, linesFile, partOf, PlayAll, ProviderBadge, quote, voiceNote, type Player, type Take } from './parts'
+import { LeverEditor, StudioBar } from './StudioBar'
+import { toolsFor, type Studio } from './studio'
 
 interface Block {
   place: string
@@ -24,6 +26,8 @@ export function CharacterView({
   onVoice,
   onCopy,
   browse,
+  studio,
+  toast,
 }: {
   character: Character
   scripts: Map<string, Script>
@@ -34,8 +38,16 @@ export function CharacterView({
   onVoice: (key: string) => void
   onCopy: (text: string, label: string) => void
   browse: React.ReactNode
+  /** Inside DimSum: Edit, levers, Plan and Record (studio.ts). */
+  studio: Studio
+  toast: (message: string) => void
 }) {
   const { speaker: s, home } = character
+  const { wantBase, framed } = studio
+  const placesKey = [...new Set(character.lines.map((l) => l.place))].join()
+  useEffect(() => {
+    for (const p of placesKey.split(',')) if (p) wantBase(p)
+  }, [placesKey, framed])
   const config = s.config
   const provider = providerOf(config)
   const eleven = provider === 'elevenlabs'
@@ -102,6 +114,7 @@ export function CharacterView({
           {total ? ` · ${Math.round(total / 1000)}s spoken` : ''}
           {missing ? <span className="dl-flag"> · {missing} not recorded yet</span> : ''}
         </div>
+        {!s.global && scripts.get(home) && <StudioBar studio={studio} place={home} placeName={placeName(home)} scripts={[...scripts.values()]} />}
       </section>
 
       <section className="cl-card dl-voicecard">
@@ -161,6 +174,7 @@ export function CharacterView({
           </dd>
         </dl>
         <Request request={request} pitch={s.pitch} sample={sample} onCopy={onCopy} provider={PROVIDER_NAME[provider]} />
+        <LeverEditor key={`${home}/${s.id}/${JSON.stringify(config)}`} studio={studio} speaker={s} home={home} />
       </section>
 
       <section className="cl-card dl-voicecard">
@@ -185,6 +199,7 @@ export function CharacterView({
             {b.lines.map((l) => {
               const take = takes.find((t) => t.key === `${b.place}:${l.path.join('.')}`)!
               const part = b.group ? partOf(l, b.group.id) : ''
+              const note = () => lineNote(l, s, { place: b.place, placeName: placeName(b.place), game: b.group?.label ?? '', part })
               return (
                 <div key={take.key}>
                   {part && <span className="dl-part-tag">{part}</span>}
@@ -192,7 +207,8 @@ export function CharacterView({
                     take={take}
                     line={l}
                     player={player}
-                    onCopy={() => onCopy(lineNote(l, s, { place: b.place, placeName: placeName(b.place), game: b.group?.label ?? '', part }), 'Line')}
+                    onCopy={() => onCopy(note(), 'Line')}
+                    tools={toolsFor(studio, scripts.get(b.place)!, l, note, toast)}
                   />
                 </div>
               )

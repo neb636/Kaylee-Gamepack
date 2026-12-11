@@ -1,11 +1,12 @@
 // The dialogue lab's shared pieces: the player (one line, or a run of lines read through like a table read), a line's
 // row, a speaker's color and voice label, and the notes the copy buttons put on the clipboard for an agent.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { hasClip, lineMs, say, stopSpeaking, unlockSpeech, type Line } from '../../../sdk/speech'
+import { hasBefore, hasClip, lineMs, say, sayBefore, stopSpeaking, unlockSpeech, type Line } from '../../../sdk/speech'
 import { useTimers } from '../../../sdk/timers'
 import { PROVIDER_NAME, providerOf } from '../../../sdk/voice-request'
 import { Icon, IconButton } from '../ui'
 import { humanize, LOOSE, WORLD, type ScriptLine, type Speaker } from './script'
+import type { LineMark } from './studio'
 
 // ---------------------------------------------------------------- who
 const COLORS = ['#ff5fa2', '#7b61ff', '#18a0fb', '#14ae5c', '#f24822', '#ffa629', '#9747ff', '#0fa958', '#e2558f', '#5b8def', '#c2410c', '#0891b2']
@@ -62,13 +63,14 @@ export function usePlayer() {
   }, [])
   useEffect(() => stop, [stop])
 
-  async function playOne(take: Take) {
-    if (playing === take.key) return stop()
+  async function playOne(take: Take, before = false) {
+    const key = before ? `${take.key}:before` : take.key
+    if (playing === key) return stop()
     unlockSpeech()
     const mine = ++run.current
     setRunning(false)
-    setPlaying(take.key)
-    await say(take.line)
+    setPlaying(key)
+    await (before ? sayBefore(take.line) : say(take.line))
     if (run.current === mine) setPlaying(null)
   }
 
@@ -110,12 +112,20 @@ export function PlayAll({ player, takes }: { player: Player; takes: Take[] }) {
 }
 
 // ---------------------------------------------------------------- a line
+/** Inside DimSum (studio.ts): whether the line changed since the table read, and Edit, or Ask agent when the lab can't
+ *  write it itself (onDevice, a template, a line built in code). */
+export interface LineTools {
+  mark?: LineMark
+  edit: { ok: true; save: (to: string) => Promise<string | undefined> } | { ok: false; why: string; ask?: () => void }
+}
+
 export function LineRow({
   take,
   line,
   who,
   player,
   onCopy,
+  tools,
 }: {
   take: Take
   line: ScriptLine
@@ -123,37 +133,127 @@ export function LineRow({
   who?: { id: string; speaker?: Speaker; onOpen: () => void }
   player: Player
   onCopy: () => void
+  tools?: LineTools
 }) {
   const recorded = hasClip(line.line)
   const ms = lineMs(line.line)
   const on = player.playing === take.key
+  const [draft, setDraft] = useState<string | null>(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const ab = hasBefore(line.line)
+  const edit = tools?.edit
+  const save = async () => {
+    if (!edit?.ok || draft === null) return
+    if (draft.trim() === line.text) return setDraft(null)
+    setBusy(true)
+    const problem = await edit.save(draft)
+    setBusy(false)
+    if (problem) setError(problem)
+    else {
+      setDraft(null)
+      setError('')
+    }
+  }
   return (
-    <div className={`dl-row${who ? '' : ' no-who'}`} ref={player.rowRef(take.key)}>
+    <div className={`dl-row${who ? '' : ' no-who'}${tools ? ' tools' : ''}`} ref={player.rowRef(take.key)}>
       {who && (
         <button className="dl-who" style={{ color: colorOf(who.id) }} onClick={who.onOpen} title="Open this character">
           {nameOf(who.speaker, who.id)}
           <span className="dl-voice">{voiceLabel(who.speaker)}</span>
         </button>
       )}
-      <button className={`dl-line${on ? ' on' : ''}${recorded ? '' : ' mute'}`} onClick={() => void player.playOne(take)} disabled={!recorded}>
-        <span className="dl-text">
-          {line.text}
-          {line.note && <span className="dl-when">{line.note}</span>}
-        </span>
-        <span className="dl-meta">
-          {recorded ? (
-            <>
-              <Icon name={on ? 'volume' : 'play'} size={13} fill={!on} />
-              <span className={ms > 3000 ? 'dl-long' : ''}>{seconds(ms)}</span>
-            </>
-          ) : (
-            <span className="dl-flag">not recorded</span>
+      <div className="dl-body">
+        {draft !== null ? (
+          <form
+            className="dl-edit"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void save()
+            }}
+          >
+            <textarea
+              aria-label="The line's new words"
+              value={draft}
+              rows={Math.min(4, Math.ceil(draft.length / 70) + 1)}
+              autoFocus
+              disabled={busy}
+              onChange={(e) => {
+                setDraft(e.target.value)
+                setError('')
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault()
+                  void save()
+                } else if (e.key === 'Escape') setDraft(null)
+              }}
+            />
+            <div className="dl-edit-row">
+              <button type="submit" className="cl-btn primary" disabled={busy || !draft.trim()}>
+                {busy ? 'Saving…' : 'Save'}
+              </button>
+              <button type="button" className="cl-btn" disabled={busy} onClick={() => setDraft(null)}>
+                Cancel
+              </button>
+              <span className={`cl-sub${error ? ' dl-flag' : ''}`} role={error ? 'alert' : undefined}>
+                {error || `Into ${keyOf(line)}. Then Plan and Record to hear it.`}
+              </span>
+            </div>
+          </form>
+        ) : (
+          <button className={`dl-line${on ? ' on' : ''}${recorded ? '' : ' mute'}`} onClick={() => void player.playOne(take)} disabled={!recorded}>
+            <span className="dl-text">
+              {line.text}
+              {line.note && <span className="dl-when">{line.note}</span>}
+            </span>
+            <span className="dl-meta">
+              {tools?.mark && (
+                <span className="dl-flag changed" title={tools.mark.was ? `The table read heard: “${tools.mark.was}”` : 'Not in the last table read'}>
+                  {tools.mark.kind === 'new' ? 'new' : 'changed'} since table read
+                </span>
+              )}
+              {recorded ? (
+                <>
+                  <Icon name={on ? 'volume' : 'play'} size={13} fill={!on} />
+                  <span className={ms > 3000 ? 'dl-long' : ''}>{seconds(ms)}</span>
+                </>
+              ) : (
+                <span className="dl-flag">not recorded</span>
+              )}
+            </span>
+          </button>
+        )}
+        {ab && draft === null && (
+          <div className="dl-ab" role="group" aria-label="Before and after">
+            <span className="cl-sub">Re-recorded:</span>
+            <button className={`dl-chip${player.playing === `${take.key}:before` ? ' on' : ''}`} onClick={() => void player.playOne(take, true)}>
+              <Icon name="play" size={11} fill /> Before
+            </button>
+            <button className={`dl-chip${on ? ' on' : ''}`} onClick={() => void player.playOne(take)} disabled={!recorded}>
+              <Icon name="play" size={11} fill /> After
+            </button>
+          </div>
+        )}
+      </div>
+      {draft === null && (
+        <span className="dl-copy-line">
+          {edit?.ok && (
+            <IconButton
+              icon="pen"
+              label={`Edit this line: ${line.text}`}
+              tip="Edit the words"
+              small
+              onClick={() => {
+                setDraft(line.text)
+                setError('')
+              }}
+            />
           )}
+          {edit && !edit.ok && edit.ask && <IconButton icon="sparkles" label={`Ask the agent to change this line: ${line.text}`} tip={`Ask agent (${edit.why})`} small onClick={edit.ask} />}
+          <IconButton icon="copy" label={`Copy this line for an agent: ${line.text}`} tip="Copy for an agent" small onClick={onCopy} />
         </span>
-      </button>
-      <span className="dl-copy-line">
-        <IconButton icon="copy" label={`Copy this line for an agent: ${line.text}`} tip="Copy for an agent" small onClick={onCopy} />
-      </span>
+      )}
     </div>
   )
 }

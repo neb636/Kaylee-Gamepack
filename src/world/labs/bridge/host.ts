@@ -5,7 +5,7 @@
 //
 // Lab chunks only: LabBar is its one caller, so the kid routes never load this or wait on it. It connects lazily, on the
 // first lab mount, never at app start.
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { connect, type Bridge, type BridgeContext } from './page-bridge'
 import { COMPOSER, LAB_METHODS, isLabPath, type LabHere, type LabTabId } from './protocol'
 
@@ -98,6 +98,20 @@ export async function askAgent(text: string): Promise<void> {
   await sendHere?.()
   await bridge.call(COMPOSER.setDraft, { text, mode: 'append' })
   if (offers(COMPOSER.focus)) await bridge.call(COMPOSER.focus, {}).catch(() => undefined)
+}
+
+/**
+ * Hears one of DimSum's events (`task.finished`, `files.changed`...) while the lab is inside DimSum and the extension lets
+ * the page hear it. The listener may change every render; the subscription doesn't.
+ */
+export function useLabEvent<T = unknown>(event: string, listener: (data: T) => void): void {
+  const framed = useLabHost().status === 'framed'
+  const latest = useRef(listener)
+  latest.current = listener
+  useEffect(() => {
+    if (!framed || !bridge || !bridge.events.includes(event)) return undefined
+    return bridge.on(event, (data) => latest.current(data as T))
+  }, [framed, event])
 }
 
 /** Sends `lab.here` now (not after the address bar settles), once following the location has started. */

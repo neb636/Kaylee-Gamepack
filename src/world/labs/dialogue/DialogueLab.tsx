@@ -5,7 +5,7 @@
 //   #/world/dialogue/voices/<provider:voice> the voice catalog: every voice to pick from, saying one sentence (VoiceCatalog)
 //
 // The left column browses both ways, Scenes or Characters (Browser); on a narrow screen it slides over the page.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { go } from '../../../router'
 import { useTimers } from '../../../sdk/timers'
 import { Icon } from '../ui'
@@ -15,7 +15,8 @@ import { CharacterView } from './CharacterView'
 import { SceneView } from './SceneView'
 import { VoiceCatalog } from './VoiceCatalog'
 import { usePlayer } from './parts'
-import { charactersOf, EVERYWHERE, humanize, loadAllScripts, loadScript, scriptPlaces, type Character, type Script } from './script'
+import { charactersOf, EVERYWHERE, humanize, loadAllScripts, loadScript, reloadScript, scriptPlaces, type Character, type Script } from './script'
+import { useStudio } from './studio'
 import '../lab.css'
 
 export default function DialogueLab({ place = 'thailand', group: section }: { place?: string; group?: string }) {
@@ -56,6 +57,17 @@ export default function DialogueLab({ place = 'thailand', group: section }: { pl
     }
   }, [place, catalog])
   const characters = useMemo(() => (everyone ? charactersOf(places.map((p) => scripts.get(p.id)!).filter(Boolean)) : null), [everyone, scripts, places])
+
+  // Inside DimSum: Edit, levers, Plan and Record (studio.ts). A saved line or lever, or anyone's change to a lines.ts or a
+  // cast.json, loads that place's script again.
+  const loaded = useRef<string[]>([])
+  loaded.current = [...scripts.keys()]
+  const refresh = (p: string) =>
+    void reloadScript(p).then(
+      (s) => setScripts((m) => new Map([...m, [p, s] as const])),
+      (e) => setError(String(e)),
+    )
+  const studio = useStudio(refresh, () => loaded.current)
 
   // Stop talking when the page changes or the lab closes.
   useEffect(() => player.stop, [place, section]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -130,11 +142,40 @@ export default function DialogueLab({ place = 'thailand', group: section }: { pl
         {catalog && <VoiceCatalog selected={section} characters={characters} onCharacter={openCharacter} onCopy={copy} browse={browse} />}
         {!catalog && !script && !error && <div className="dl-note cl-sub">Loading the script…</div>}
         {script && current && (
-          <SceneView script={script} group={current} placeName={placeName(place)} player={player} onCharacter={(id) => go.world('dialogue', place, `@${id}`)} onCopy={copy} browse={browse} />
+          <SceneView
+            script={script}
+            group={current}
+            placeName={placeName(place)}
+            player={player}
+            onCharacter={(id) => go.world('dialogue', place, `@${id}`)}
+            onCopy={copy}
+            browse={browse}
+            studio={studio}
+            toast={(t) => {
+              setToast(t)
+              timers.later(() => setToast(null), 2400)
+            }}
+          />
         )}
         {script && who && !speaker && <div className="cl-card dl-note">No one called “{who}” speaks in {placeName(place)}.</div>}
         {script && speaker && !character && <div className="dl-note cl-sub">Gathering their lines from every country…</div>}
-        {character && <CharacterView character={character} scripts={scripts} placeName={placeName} player={player} onScene={openScene} onVoice={openVoice} onCopy={copy} browse={browse} />}
+        {character && (
+          <CharacterView
+            character={character}
+            scripts={scripts}
+            placeName={placeName}
+            player={player}
+            onScene={openScene}
+            onVoice={openVoice}
+            onCopy={copy}
+            browse={browse}
+            studio={studio}
+            toast={(t) => {
+              setToast(t)
+              timers.later(() => setToast(null), 2400)
+            }}
+          />
+        )}
       </main>
       {toast && <div className="dl-toast cl-card">{toast}</div>}
     </div>

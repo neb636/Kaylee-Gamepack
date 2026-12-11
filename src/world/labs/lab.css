@@ -2037,3 +2037,105 @@
   color: var(--muted);
   opacity: 1;
 }
+/* The dialogue lab inside DimSum (dialogue/studio.ts): Edit, the before/after takes, Plan and Record, the levers. */
+.dl-body {
+  min-width: 0;
+}
+.dl-row.tools .dl-line {
+  padding-right: 84px;
+}
+.dl-copy-line {
+  display: inline-flex;
+  gap: 2px;
+}
+.dl-flag.changed {
+  color: #0d6b3f;
+  background: #dff6ea;
+  border-radius: 6px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+.dl-edit {
+  display: grid;
+  gap: 8px;
+  padding: 8px 14px 10px;
+}
+.dl-edit textarea,
+.dl-levers textarea,
+.dl-levers input {
+  width: 100%;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: #fff;
+  resize: vertical;
+}
+.dl-edit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.dl-ab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px 8px;
+}
+.dl-ab .dl-chip {
+  gap: 5px;
+  font-size: 12px;
+}
+.dl-ab .dl-chip.on {
+  background: #fff0f6;
+  border-color: var(--pinkish);
+}
+.dl-studio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.dl-plan,
+.dl-run {
+  font-size: 13px;
+  font-weight: 600;
+}
+.dl-plan-lines {
+  flex-basis: 100%;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.dl-plan-lines ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.dl-levers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin-top: 12px;
+}
+.dl-levers label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.dl-levers .wide,
+.dl-levers .dl-edit-row,
+.dl-levers p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .dl-levers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -8,13 +8,16 @@
 // Framed: the worktree·branch badge shows, `lab.here` fires (also on history.replaceState, which fires no hashchange),
 // and the lab opens without the Splash. The feel lab shows Save and Ask agent: Save sends `lab.saveKnobs` with the
 // changed knob (file, group, key, from → to), Ask fills the agent's draft (`composer.setDraft`, appended) and focuses
-// it, and never sends. Plain (a normal tab, like Pages or the iPad): no bridge, no DimSum UI,
-// Copy still works, the feel lab keeps "Copy for agent" and has no Save, and kid routes still start at the Splash.
+// it, and never sends. The dialogue lab (M3) marks lines changed since the table read (`lab.baseLines`), edits a line in
+// place (`lab.saveLine`), offers Ask agent for an onDevice line, Plans (`lab.plan`) and Records (`lab.run`, never
+// `tasks.run`), follows the run's `task.*` events, and then plays the take from before beside the new one.
+// Plain (a normal tab, like Pages or the iPad): no bridge, no DimSum UI, Copy still works, the feel lab keeps "Copy for
+// agent" and has no Save, the dialogue lab has no Edit, Plan or Record, and kid routes still start at the Splash.
 // Screenshots go to qa-output/lab-bridge/.
 import { chromium, webkit } from '@playwright/test'
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import net from 'node:net'
 import path from 'node:path'
 import { assertCanLaunchBrowser, root } from './qa-lib.mjs'
@@ -26,6 +29,11 @@ const LAB = '/#/world/dialogue/thailand'
 // A 2D game with knobs, so the feel lab has something to save in a headless browser.
 const FEEL = '/#/world/peru/river?feel=1'
 const WORKSPACE = { name: 'wb-lab-test', branch: 'lab/bridge-check', worktree: true }
+// The dialogue lab's loose Peru lines: `soon` is a plain Sparkle line, `hub` an onDevice one.
+const DIALOGUE = '/#/world/dialogue/peru/_other'
+const SOON = 'This place opens soon.'
+// Main's lines.ts as the fixture's `lab.baseLines` gives it: `soon` said something else when the table read heard it.
+const BASE = readFileSync(path.join(root, 'src/world/places/peru/lines.ts'), 'utf8').replace(`soon: '${SOON}'`, "soon: 'Coming soon.'")
 
 const freePort = () =>
   new Promise((resolve) => {
@@ -48,13 +56,15 @@ async function waitFor(url, ms = 60000) {
   throw new Error(`${url} never answered`)
 }
 
-// The parent page: DimSum's half of protocol 1, offering what the lab extension does (M2): `lab.here`, `lab.saveKnobs`
-// (it answers that every edit was saved) and the composer's `setDraft` and `focus`.
+// The parent page: DimSum's half of protocol 1, offering what the lab extension does: `lab.here`, `lab.saveKnobs` (it
+// answers that every edit was saved) and the composer's `setDraft` and `focus` (M2); `lab.saveLine`, `lab.baseLines`,
+// `lab.plan` (one line to record) and `lab.run` (a run whose events `window.emit` sends) (M3).
 const fixture = (src) => `<!doctype html><meta charset="utf-8"><title>DimSum fixture</title>
 <style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style>
 <iframe id="lab" src="${src}" sandbox="allow-scripts allow-same-origin allow-forms" allow="autoplay; fullscreen; clipboard-write"></iframe>
 <script>
-  window.heres = []; window.hellos = 0; window.calls = []; window.saves = []; window.drafts = [];
+  window.heres = []; window.hellos = 0; window.calls = []; window.saves = []; window.drafts = []; window.lines = []; window.runs = []; window.subscribed = [];
+  window.emit = () => {};
   const frame = document.getElementById('lab');
   addEventListener('message', (event) => {
     const d = event.data;
@@ -69,7 +79,10 @@ const fixture = (src) => `<!doctype html><meta charset="utf-8"><title>DimSum fix
       const error = (code, message) => port1.postMessage({ jsonrpc: '2.0', id: data.id, error: { code, message } });
       if (data.method === 'initialize') {
         ready = true;
-        return reply({ protocol: 1, methods: ['lab.here', 'lab.saveKnobs', 'clipboard.writeText', 'notify', 'composer.setDraft', 'composer.focus'], events: ['service.state'],
+        let seq = 0;
+        window.emit = (name, data) => port1.postMessage({ jsonrpc: '2.0', method: 'event', params: { name, seq: ++seq, data } });
+        return reply({ protocol: 1, methods: ['lab.here', 'lab.saveKnobs', 'lab.saveLine', 'lab.saveCast', 'lab.baseLines', 'lab.plan', 'lab.run', 'clipboard.writeText', 'notify', 'composer.setDraft', 'composer.focus'],
+          events: ['service.state', 'task.started', 'task.progress', 'task.finished', 'files.changed'],
           context: { app: 'dimsum', workspace: ${JSON.stringify(WORKSPACE)}, theme: 'light', extension: { lab: 1 } } });
       }
       if (!ready) return error(-32002, 'initialize first');
@@ -77,7 +90,13 @@ const fixture = (src) => `<!doctype html><meta charset="utf-8"><title>DimSum fix
       if (data.method === 'lab.saveKnobs') { window.saves.push(data.params); return reply({ saved: data.params.edits, refused: [] }); }
       if (data.method === 'composer.setDraft') { window.drafts.push(data.params); return reply(null); }
       if (data.method === 'composer.focus') return reply(null);
-      if (data.method === 'events.subscribe' || data.method === 'events.unsubscribe') return reply(null);
+      if (data.method === 'lab.saveLine') { window.lines.push(data.params); return reply({ saved: true, changed: true }); }
+      if (data.method === 'lab.baseLines') return reply({ text: data.params.place === 'peru' ? ${JSON.stringify(BASE)} : null });
+      if (data.method === 'lab.plan') return reply({ runId: 'plan-1', plan: { run: 'plan-1', only: [data.params.place], count: 1, openai: 1, elevenlabs: 0, seconds: 2, usd: 0.0006, elevenCredits: 0, transcribe: true, renamed: 0, removed: 0,
+        lines: [{ folder: 'src/world/places/peru', voice: 'sparkle', provider: 'openai', text: ${JSON.stringify(SOON)}, file: 'src/world/places/peru/voice/x.mp3', why: 'settings', was: 'src/world/places/peru/voice/x.mp3' }] } });
+      if (data.method === 'lab.run') { window.runs.push(data.params); return reply({ runId: 'run-1', state: 'awaiting-approval' }); }
+      if (data.method === 'events.subscribe') { window.subscribed.push(...data.params.names); return reply({ names: data.params.names }); }
+      if (data.method === 'events.unsubscribe') return reply(null);
       error(-32601, 'not offered: ' + data.method);
     };
     event.source.postMessage({ dimsum: 'local-preview.connect', protocol: 1 }, '*', [port2]);
@@ -111,6 +130,7 @@ try {
     try {
       await runFramed(browser, name)
       await runFeelFramed(browser, name)
+      await runDialogueFramed(browser, name)
       await runPlain(browser, name)
     } finally {
       await browser.close()
@@ -208,6 +228,76 @@ async function runFeelFramed(browser, name) {
   await context.close()
 }
 
+async function runDialogueFramed(browser, name) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto(`http://localhost:${parentPort}/?src=${encodeURIComponent(DIALOGUE)}`)
+  const frame = page.frameLocator('#lab')
+  await frame.getByTestId('lab-where').waitFor({ timeout: 30000 }).catch(() => {})
+  const soon = frame.locator('.dl-row', { hasText: SOON })
+  await soon.waitFor({ timeout: 30000 }).catch(() => {})
+  const flag = await soon.locator('.dl-flag.changed').textContent({ timeout: 10000 }).catch(() => '')
+  const was = await soon.locator('.dl-flag.changed').getAttribute('title').catch(() => '')
+  check(name, 'dialogue framed: a line reworded since the table read is marked, with the words heard', flag === 'changed since table read' && was.includes('Coming soon.'), `${JSON.stringify(flag)} ${JSON.stringify(was)}`)
+  const unchanged = await frame.locator('.dl-row', { hasText: 'This is Peru' }).first().locator('.dl-flag.changed').count().catch(() => -1)
+  check(name, 'dialogue framed: lines as heard are not marked', unchanged === 0)
+
+  // Edit in place: the pencil, new words, Enter.
+  await soon.hover()
+  await soon.getByRole('button', { name: `Edit this line: ${SOON}` }).click({ timeout: 5000 }).catch(() => {})
+  const box = frame.getByRole('textbox', { name: "The line's new words" })
+  await box.fill('This place opens very soon.').catch(() => {})
+  await page.screenshot({ path: path.join(out, `${name}-dialogue-edit.png`) })
+  await box.press('Enter').catch(() => {})
+  await page.waitForFunction(() => window.lines.length > 0, null, { timeout: 5000 }).catch(() => {})
+  const saved = await page.evaluate(() => window.lines[0])
+  check(name, 'dialogue framed: Edit sends lab.saveLine (place, key, from, to)', JSON.stringify(saved) === JSON.stringify({ place: 'peru', key: 'soon', from: SOON, to: 'This place opens very soon.' }), JSON.stringify(saved))
+  // A Sparkle line with a "!" never leaves the page.
+  await soon.hover()
+  await soon.getByRole('button', { name: `Edit this line: ${SOON}` }).click({ timeout: 5000 }).catch(() => {})
+  await box.fill('Soon!').catch(() => {})
+  await box.press('Enter').catch(() => {})
+  const bang = await frame.getByRole('alert').textContent({ timeout: 3000 }).catch(() => '')
+  check(name, "dialogue framed: Sparkle's '!' is refused on the page", /over-excited/.test(bang) && (await page.evaluate(() => window.lines.length)) === 1, JSON.stringify(bang))
+  await box.press('Escape').catch(() => {})
+
+  // An onDevice line can't be written by the lab: Ask agent instead of Edit.
+  const hub = frame.locator('.dl-row', { hasText: /a picture to explore Peru/ }).first()
+  check(name, 'dialogue framed: an onDevice line offers Ask agent, not Edit', (await hub.getByRole('button', { name: /^Ask the agent to change this line/ }).count()) === 1 && (await hub.getByRole('button', { name: /^Edit this line/ }).count()) === 0)
+
+  // Plan, then Record: lab.run (never tasks.run), and the run's events.
+  await frame.getByRole('button', { name: 'Plan', exact: true }).click({ timeout: 10000 }).catch(() => {})
+  const plan = await frame.getByTestId('dl-plan').textContent({ timeout: 5000 }).catch(() => '')
+  check(name, 'dialogue framed: Plan shows the count and the cost', /^1 line to record in Peru · 1 OpenAI · about \$0\.01$/.test(plan), JSON.stringify(plan))
+  await frame.getByRole('button', { name: 'Record 1 line' }).click({ timeout: 5000 }).catch(() => {})
+  await page.waitForFunction(() => window.runs.length > 0, null, { timeout: 5000 }).catch(() => {})
+  const run = await page.evaluate(() => window.runs[0])
+  const calls = await page.evaluate(() => window.calls)
+  check(name, 'dialogue framed: Record asks lab.run for voice.record (the page has no tasks.run)', JSON.stringify(run) === JSON.stringify({ taskId: 'voice.record', args: { place: 'peru' } }) && !calls.includes('tasks.run'), JSON.stringify(run))
+  const status = () => frame.getByTestId('dl-run').textContent({ timeout: 3000 }).catch(() => '')
+  const asking = await status()
+  const r = { id: 'run-1', taskId: 'voice.record', args: { place: 'peru' } }
+  await page.evaluate((x) => window.emit('task.progress', { ...x, state: 'running', progress: { value: 0.5, state: 'normal', label: 'Recorded 1 of 2' } }), r)
+  await page.waitForTimeout(300)
+  const halfway = await status()
+  await page.evaluate((x) => window.emit('task.finished', { ...x, state: 'succeeded', changedFiles: ['src/world/places/peru/voice/x.mp3'] }), r)
+  await page.waitForTimeout(500)
+  const done = await status()
+  check(name, 'dialogue framed: the run follows its events (confirm → progress → done)', /Confirm in DimSum|Checking/.test(asking) && halfway === 'Recorded 1 of 2 50%' && /^Recorded/.test(done), `${JSON.stringify(asking)} → ${JSON.stringify(halfway)} → ${JSON.stringify(done)}`)
+  const subscribed = await page.evaluate(() => window.subscribed)
+  check(name, 'dialogue framed: hears task.* and files.changed', ['task.progress', 'task.finished', 'files.changed'].every((e) => subscribed.includes(e)), subscribed.join(', '))
+  // The take from before the recording was kept: Before and After on that line.
+  const before = soon.getByRole('button', { name: 'Before' })
+  const ab = await before.waitFor({ timeout: 5000 }).then(() => true, () => false)
+  check(name, 'dialogue framed: Before and After on the re-recorded line', ab && (await soon.getByRole('button', { name: 'After' }).count()) === 1, done)
+  if (ab) await before.click()
+  await page.screenshot({ path: path.join(out, `${name}-dialogue-framed.png`) })
+  check(name, 'dialogue framed: no page errors', errors.length === 0, errors.join(' | '))
+  await context.close()
+}
+
 async function runPlain(browser, name) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
   if (name === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: game })
@@ -223,6 +313,7 @@ async function runPlain(browser, name) {
   await copy.click({ timeout: 10000 })
   const toast = await page.getByText(/copied|Copy the text from the dialog/i).first().textContent({ timeout: 5000 }).catch(() => '')
   check(name, 'plain: Copy still works', Boolean(toast), JSON.stringify(toast))
+  check(name, 'plain: the dialogue lab has no Edit, Plan or Record', (await page.getByRole('button', { name: /^Edit this line/ }).count()) === 0 && (await page.getByTestId('dl-studio').count()) === 0 && (await page.locator('.dl-flag.changed').count()) === 0)
   await page.screenshot({ path: path.join(out, `${name}-plain.png`) })
 
   const feel = await context.newPage()
