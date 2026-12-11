@@ -15,7 +15,7 @@
 import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshToonMaterial, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector3, type Group } from 'three'
 import type { Bag } from '../dispose'
 import { toonGradient } from '../toon'
-import { BROW_STYLES, EYE_STYLES, type BrowProps, type EyeProps, type Species } from './look'
+import { BROW_STYLES, EYE_STYLES, withEye, type BrowProps, type EyeProps, type Look, type Species } from './look'
 
 /** The eye's proportions (the standard eye; a look's `eye` props scale them, EyeProps), in eye half-heights (1: from the eye's middle to its top). Outer side at -x, the nose at +x. */
 export const EYE = {
@@ -59,11 +59,12 @@ export const ROUND = {
   glint: [0.4, -0.44, 0.1] as const,
   /** How strong the shine and glint are (0.8, 2026-12-10: at full white the round eyes read too reflective). */
   shineK: 0.8,
-  /** The outline: a faint line along the bottom, the lid's heavy one along the top. */
-  line: [0.03, 0.2] as const,
-  /** The lid's shadow over the top of the eye: how far down it reaches, and how dark. */
-  shadow: 0.5,
-  shadowK: 0.42,
+  /** The outline: a faint line along the bottom, the lid's heavier one along the top (0.15, 2026-12-11: at 0.2 with
+   *  the near-black line it read as a thick dark band). */
+  line: [0.03, 0.15] as const,
+  /** The lid's shadow over the top of the eye: how far down it reaches, and how dark (softened 2026-12-11). */
+  shadow: 0.4,
+  shadowK: 0.32,
   /** The socket: a soft shadow on the face round the eye, how far out it reaches and how dark. */
   socket: [0.24, 0.2] as const,
 }
@@ -109,20 +110,131 @@ export const SPECIES_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
 export const ROUND_DEFAULTS: Partial<EyeProps> = { width: 1, height: 0.95, iris: 1, irisX: 0.75, pupil: 0.5, irisY: 0, hood: 0.12, cheek: 0, tilt: 2 }
 
 /** Each animal's round eye (2026-12-10, from the user's reference picture for that animal), under a look's own props.
- *  Iris colors are the pictures': the elephant's olive, the stork's teal (the pelican's), the raccoon's red-brown, the
+ *  Iris colors are the pictures': the stork's teal (the pelican's), the raccoon's red-brown, the
  *  gecko's amber. The monkey's stay inside its heart-shaped mask; the gecko's head has big eye sockets already
  *  (Frame.eyeSize), so its eyes are flatter. */
 export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
-  puppy: { color: '#6B3A1E', spacing: 0.95 },
+  // Every dog's (2026-12-11, lookEye, tuned on the barber's spiky-hair pup): the iris and brow colors from its fur (dogEye).
+  puppy: { color: '#6B3A1E', width: 0.85, height: 0.785, iris: 1.04, irisX: 0.15, pupil: 0.52, irisY: -0.28, hood: 0.2, cheek: 0, tilt: 11, spacing: 0.83 },
   panda: { color: '#5E3418', spacing: 0.95, tilt: 4 },
-  bear: { color: '#3F6FB0', width: 0.95, height: 0.9, spacing: 0.92 },
+  // Every bear's, polar bears too (2026-12-11, lookEye): the iris and brow colors come from each bear's fur (bearEye).
+  bear: { width: 0.85, height: 0.835, iris: 0.83, irisX: 0.2, pupil: 0.46, irisY: -0.3, hood: 0.1, cheek: 0.06, tilt: 5, spacing: 0.85 },
+  polarbear: { width: 0.85, height: 0.835, iris: 0.83, irisX: 0.2, pupil: 0.46, irisY: -0.3, hood: 0.1, cheek: 0.06, tilt: 5, spacing: 0.85 },
   buffalo: { color: '#5E3418', spacing: 0.92 },
   hen: { color: '#9A4A16', spacing: 0.88 },
   pelican: { color: '#23807E', height: 1, spacing: 0.84 },
   raccoon: { color: '#9A3A32', spacing: 0.94 },
   gecko: { color: '#A8661E', width: 1, height: 0.8, spacing: 0.98 },
-  elephant: { color: '#6E7A34', spacing: 0.92 },
-  monkey: { color: '#8A4A1A', width: 0.98, height: 1, spacing: 0.8, iris: 0.9 },
+  // Every elephant's (2026-12-11, lookEye, tuned on the vet's elephant patient): the brow color from its fur (elephantEye).
+  elephant: { color: '#3A2418', width: 0.95, height: 0.95, iris: 0.89, irisX: 0.2, pupil: 0.58, irisY: -0.3, hood: 0, cheek: 0.14, tilt: 8, spacing: 0.92 },
+  // Every monkey's (2026-12-11, lookEye, tuned on Muay Thai's coach): the iris and brow colors from its fur (monkeyEye).
+  monkey: { color: '#854B0A', width: 0.85, height: 0.785, iris: 0.86, irisX: 0.4, pupil: 0.49, irisY: -0.2, hood: 0.16, cheek: 0.32, tilt: 0, spacing: 0.77 },
+}
+
+/** Every bear's eyes (2026-12-11, the user's pick, tuned in the lab on Moon): round storybook eyes, small and low
+ *  with the iris looking a little down, lashes, and big soft brows tilted kind. Every look of a bear or polar bear gets
+ *  them with no `eye` props of its own (lookEye), anywhere in the game: a new bear needs nothing. Its iris and brow
+ *  colors come from its fur (bearEye); a look's own `eye` props go over all of it. The shape is ROUND_EYE.bear. */
+export const BEAR_BROW: Partial<BrowProps> = { style: 'soft', angle: -6, length: 1.12, thickness: 1.6, gap: 1.6 }
+
+/** Every dog's eyes (2026-12-11, the user's pick, tuned in the lab on the barber's spiky-hair pup): round, small and
+ *  low, the iris looking a little down, no lashes, short comma brows. Like the bears', every puppy look gets them with
+ *  no `eye` props of its own (lookEye); the shape is ROUND_EYE.puppy, the colors from the fur (dogEye). */
+export const DOG_BROW: Partial<BrowProps> = { style: 'comma', angle: -7, length: 1.2, thickness: 1.05, gap: 1.1 }
+
+/** Every elephant's eyes (2026-12-11, the user's pick, tuned in the lab on the vet's elephant patient): round, the
+ *  iris dark brown and looking a little down, a touch of cheek, no lashes, comma brows set wide. Like the bears', every
+ *  elephant look gets them with no `eye` props of its own (lookEye); the shape is ROUND_EYE.elephant, the brow color
+ *  from the fur (elephantEye). */
+export const ELEPHANT_BROW: Partial<BrowProps> = { style: 'comma', length: 1.2, gap: 1.35 }
+
+/** Every monkey's eyes (2026-12-11, the user's pick, tuned in the lab on Muay Thai's coach): round, inside the
+ *  heart-shaped mask, the iris a deep amber looking a little down, a soft cheek, no lashes, short soft brows nearly
+ *  level. Like the bears', every monkey look gets them with no `eye` props of its own (lookEye); the shape is
+ *  ROUND_EYE.monkey, the colors from the fur (monkeyEye). */
+export const MONKEY_BROW: Partial<BrowProps> = { style: 'soft', gap: 0.9, thickness: 1, angle: -1, length: 0.8 }
+
+/** The animals whose every look has painted eyes even without `eye` props (their starting eye from `eyeFor`). */
+const EYE_FOR: Partial<Record<Species, (look: Look) => Partial<EyeProps>>> = {
+  bear: (look) => bearEye(look.fur),
+  polarbear: (look) => bearEye(look.fur),
+  puppy: (look) => dogEye(look.fur),
+  elephant: (look) => elephantEye(look.fur),
+  monkey: (look) => monkeyEye(look.fur),
+}
+
+/** A monkey's eyes in its own colors: the iris a deep amber in the fur's hue, the brows the fur's hue darker and a
+ *  little redder (the coach's fur #C08A5E gives the user's picks, iris #854B0A and brow #7A4A38); grey fur keeps the
+ *  coach's amber iris. */
+export function monkeyEye(fur: string): Partial<EyeProps> {
+  const n = parseInt(fur.slice(1), 16)
+  const rgb = [n >> 16, (n >> 8) & 255, n & 255]
+  const [h, s, l] = hsl(fur)
+  const chroma = (Math.max(...rgb) - Math.min(...rgb)) / 255
+  const color = chroma > 0.15 ? hslHex(h + 4.8, 0.86, 0.28) : '#854B0A'
+  const brow = hslHex(h - 10.5, Math.min(0.5, s * 0.85), Math.min(0.36, l * 0.622))
+  return { style: 'round', color, lashes: false, brow: { ...MONKEY_BROW, color: brow } }
+}
+
+/** An elephant's eyes in its own colors: the dark brown iris on every elephant (lilac, blue, grey or pink, it reads on
+ *  all of them); the brows a deep, muted shade of the fur's own hue (the patient's lilac fur #B9B3D6 gives the user's
+ *  pick #3D3446). */
+export function elephantEye(fur: string): Partial<EyeProps> {
+  const [h, s] = hsl(fur)
+  const brow = hslHex(h + 20, Math.min(0.2, s * 0.5), 0.24)
+  return { style: 'round', color: '#3A2418', lashes: false, brow: { ...ELEPHANT_BROW, color: brow } }
+}
+
+/** A dog's eyes in its own colors: the brows its fur's hue, muted and darker; the iris a warm brown a little redder
+ *  than the fur (the spiky pup's fur #F2D3A8 gives the user's picks, brow #A9855B and iris #6B3A1E); grey or white fur
+ *  keeps that brown iris. */
+export function dogEye(fur: string): Partial<EyeProps> {
+  const n = parseInt(fur.slice(1), 16)
+  const rgb = [n >> 16, (n >> 8) & 255, n & 255]
+  const [h, s, l] = hsl(fur)
+  const chroma = (Math.max(...rgb) - Math.min(...rgb)) / 255
+  const color = chroma > 0.15 ? hslHex(h - 13, Math.min(0.62, s * 0.75), 0.27) : '#6B3A1E'
+  const brow = hslHex(h - 3, Math.min(0.5, s * 0.42), Math.max(0.22, l * 0.64))
+  return { style: 'round', color, lashes: false, brow: { ...DOG_BROW, color: brow } }
+}
+
+/** A bear's eyes in its own colors: the brows its fur a shade darker (on pale fur, dark enough to show), the iris a
+ *  deep warm brown in a brown bear's own hue (Moon's fur #8A5232 gives about the user's picks #634017 and #613424); grey,
+ *  cream or white fur keeps Moon's brown iris. */
+export function bearEye(fur: string): Partial<EyeProps> {
+  const n = parseInt(fur.slice(1), 16)
+  const rgb = [n >> 16, (n >> 8) & 255, n & 255]
+  const [h, s, l] = hsl(fur)
+  const chroma = (Math.max(...rgb) - Math.min(...rgb)) / 255
+  const color = chroma > 0.15 ? hslHex(h + 8, Math.min(0.62, Math.max(0.3, s * 1.3)), 0.24) : '#634017'
+  const k = Math.min(0.7, 0.42 / Math.max(l, 0.01))
+  const brow = '#' + rgb.map((v) => Math.round(v * k).toString(16).padStart(2, '0')).join('').toUpperCase()
+  return { style: 'round', color, lashes: true, brow: { ...BEAR_BROW, color: brow } }
+}
+
+/** A look's eye props as the rig draws them: its own, over its animal's starting eye if every look of that animal has
+ *  one (EYE_FOR: every bear). Undefined: the old bead eyes. */
+export function lookEye(look: Look): Partial<EyeProps> | undefined {
+  const start = EYE_FOR[look.species]?.(look)
+  return start ? withEye(start, look.eye ?? {}) : look.eye
+}
+
+function hsl(c: string): [number, number, number] {
+  const n = parseInt(c.slice(1), 16)
+  const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min
+  if (!d) return [0, 0, l]
+  const s = d / (1 - Math.abs(2 * l - 1))
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+  return [(h * 60 + 360) % 360, s, l]
+}
+
+function hslHex(h: number, s: number, l: number): string {
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12
+    return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))))
+  }
+  return '#' + [f(0), f(8), f(4)].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()
 }
 
 /** The most each number may go either way (the lab's sliders use the same). */
@@ -251,6 +363,8 @@ function fromHsl(h: number, s: number, l: number): RGB {
 
 /** The lid line and lashes: a warm, very dark brown (the modelled Kaylee's). */
 const LINE = hex('#2E1A16')
+/** The round eye's lid line: a softer warm brown than LINE (2026-12-11, the user's note: more subtle at the top). */
+const ROUND_LINE = hex('#5A3A34')
 const WHITE: RGB = [255, 255, 255]
 const LID_SHADE = hex('#D6CEE2')
 const EDGE_SHADE = hex('#E4DDEA')
@@ -458,7 +572,7 @@ function paintRound(look: EyeLook, size: number, flip = false): Uint8Array {
         if (lidColor) over(lidColor, cov(0.2 + 0.08 * (1 - (x / A) ** 2) - y) * cov(d))
         // The outline: heavy along the top (the lid), a faint warm line along the bottom.
         const ring = Math.min(cov(-d - 0.004), cov(d - line))
-        over(mix(LOWER_LINE, LINE, smooth(0.15, 0.55, up)), ring * (0.5 + 0.5 * smooth(0, 0.4, up)))
+        over(mix(LOWER_LINE, ROUND_LINE, smooth(0.15, 0.55, up)), ring * (0.5 + 0.5 * smooth(0, 0.4, up)))
       }
       // (Lashes grow out of the lid line: none of their root shows on the white.)
       for (const st of strokes) {

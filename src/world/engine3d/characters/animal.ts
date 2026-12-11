@@ -19,7 +19,7 @@ import { raccoonHead, raccoonTail, raccoonTummy } from './raccoon'
 import { buffaloHead } from './buffalo'
 import { FOX_SOCK, foxHead, foxTail } from './fox'
 import { longHair } from './hair'
-import { addBrows, addEyes, browProps, EYE, eyeProps } from './eyes'
+import { addBrows, addEyes, browProps, EYE, eyeProps, lookEye } from './eyes'
 import { seaOtterBody, seaOtterHead, seaOtterTail } from './seaOtter'
 import { WEARABLES, type Look, type PaintColor, type PaintPart, type Wearable } from './look'
 
@@ -163,8 +163,8 @@ function frameOf(look: Look): Frame {
     shoulder: penguin ? [0.3 * H, 0.5 * H, 0] : look.species === 'tern' ? [0.15 * H, 0.45 * H, -0.01 * H] : [0.155 * H * c, 0.47 * H, 0],
     // Painted eyes (a look with `eye` props) are set wide, like the modelled Kaylee's and Mom's, times their own
     // spacing: so glasses, patches and brows built round the eyes move with them.
-    eyeX: look.eye
-      ? (seaOtter ? 0.47 * R : look.species === 'raccoon' ? 0.46 * R : look.species === 'hornbill' || look.species === 'gecko' ? 0.47 * R : 0.45 * R) * eyeProps(look.eye, look.species).spacing
+    eyeX: lookEye(look)
+      ? (seaOtter ? 0.47 * R : look.species === 'raccoon' ? 0.46 * R : look.species === 'hornbill' || look.species === 'gecko' ? 0.47 * R : 0.45 * R) * eyeProps(lookEye(look), look.species).spacing
       : seaOtter ? 0.47 * R : look.species === 'raccoon' ? 0.43 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.37 * R : look.species === 'hornbill' || look.species === 'gecko' ? 0.46 * R : bird ? 0.42 * R : 0.36 * R,
     eyeY: look.species === 'moose' ? 0.18 * R : seaOtter ? 0.16 * R : look.species === 'beaver' ? 0.19 * R : look.species === 'gecko' ? 0.2 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.12 * R : penguin ? 0.02 * R : bird ? 0.14 * R : 0.05 * R,
     eyeSize: (look.species === 'gecko' ? 0.3 : 0.21) * R,
@@ -378,9 +378,10 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const eyes: Parts = []
   const eyesPlain: Parts = []
   /** Painted eyes (eyes.ts), for a look with `eye` props; the rest keep their ink beads until they get theirs. */
-  const painted = !!look.eye
+  const ownEye = lookEye(look)
+  const painted = !!ownEye
   /** Round painted eyes (EyeProps.style 'round'): bigger, so a panda's patches and a monkey's mask grow round them. */
-  const paintedEye = painted ? eyeProps(look.eye, look.species) : null
+  const paintedEye = painted ? eyeProps(ownEye, look.species) : null
   const roundEyes = paintedEye?.style === 'round' ? paintedEye : null
   const rest: Parts = []
   const beaverBrows: Group[] = []
@@ -1227,12 +1228,12 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const eyeGroup = new Group()
   eyeGroup.position.y = headY + eyeY
   if (painted) {
-    const eye = eyeProps({ lashes: !!look.lashes, ...look.eye }, look.species)
+    const eye = eyeProps({ lashes: !!look.lashes, ...ownEye }, look.species)
     const eyeLook = { ...eye, lid: look.extras?.includes('lids') ? look.light : undefined }
     const at = { x: eyeX, y: headY + eyeY, size: eyeSize, R, yaw: (x: number) => turnTo(x)[1] }
     addEyes(eyeGroup, eyeLook, face, at, bag)
     // Their eyebrows, placed from the eyes (they don't blink: their own group where the eyes are).
-    const brow = browProps(look.eye?.brow)
+    const brow = browProps(ownEye?.brow)
     if (brow) {
       const brows = new Group()
       brows.position.copy(eyeGroup.position)

@@ -46,7 +46,7 @@ export const LOOKS: Record<string, Look> = {
   kaylee: { species: 'unicorn', height: 1.0, fur: '#CDB9F6', light: '#F4EDFF', dark: '#A88EE8', ear: '#FFB3D1', mane: ['#FF6FAE', '#FBE27A', '#8FE3C8', '#8EC9F5'], hair: 'medium', outfit: { kind: 'dress', color: '#FF5FA2' }, lashes: true },
   nick: { species: 'unicorn', height: 1.7, fur: '#A9EBD6', light: '#E2FAF1', dark: '#9C86DA', ear: '#FFB3C7', mane: ['#8EC9F5', '#B9A6F5'], hair: 'short', outfit: { kind: 'polo', color: '#FBE78A' }, open: true },
   agong: { species: 'panda', height: 1.45, fur: '#FFF6EE', light: '#FFFDF8', dark: '#4A3F4F', ear: '#FFB3C7', outfit: { kind: 'shirt', color: '#FFF0DA' }, extras: ['glasses', 'moustache', 'cane'], eye: { color: '#3A2418', width: 1, height: 0.76, iris: 0.94, irisX: 0, tilt: 16, spacing: 0.825, brow: null } },
-  jum: { species: 'elephant', height: 1.5, chub: 1.25, fur: '#FFB3CF', light: '#FFE3EE', dark: '#F28CB3', ear: '#FF94BC', outfit: { kind: 'blouse', color: '#A7EBD0' }, lashes: true, eye: { style: 'round', lashes: true, brow: { style: 'arch', color: '#7A4A38', gap: 1.6 } } },
+  jum: { species: 'elephant', height: 1.5, chub: 1.25, fur: '#FFB3CF', light: '#FFE3EE', dark: '#F28CB3', ear: '#FF94BC', outfit: { kind: 'blouse', color: '#A7EBD0' }, lashes: true },
   // Joy and Bird look a little like themselves (the family's photos, 2026-10-24; Joy again 2026-11-23): Joy's long
   // straight brown hair parted in the middle, with lighter strands round her face, her big smile and her white
   // pleated blouse with a collar of pink lace roses, on a fox sculpted in more detail (fox.ts); Bird's short spiky
@@ -54,8 +54,9 @@ export const LOOKS: Record<string, Look> = {
   // their mom (2026-11-23), with white cheeks instead of her pink, and their own cap, glasses and phones.
   // Thailand's characters have the painted eyes (eyes.ts), set on each look (not on FOX, BUFFALO or PENGUIN); Agong, Jum,
   // Joy, Bird, their kids and Ja were tuned in the lab. `eye: {}` is their animal's starting eye (eyes.ts SPECIES_EYE).
-  // Bead eyes on purpose (2026-12-10): Dad (nick), Sri, the other monkeys and bears, Koh Samet's cast but the captain,
-  // and in Nan Lung Kham, Pa Kluea, little Pa Kluea and race crowd 1, 3, 4 and 5. The coach, Moon, Pao, the captain and
+  // Every bear, dog, elephant and monkey has its animal's round eyes (eyes.ts lookEye, 2026-12-11) with no `eye` of its own.
+  // Bead eyes on purpose (2026-12-10): Dad (nick), Sri, Koh Samet's cast but the captain,
+  // and in Nan Pa Kluea, little Pa Kluea and race crowd 1, 3, 4 and 5. The coach, Moon, Pao, the captain and
   // Pa Kai tried the painted ones again on their animal's eye. Ken's sit inside his glasses. Round storybook eyes
   // (`style: 'round'`, eyes.ts ROUND_EYE, 2026-12-10, from the user's reference pictures): Jum, the coach, Moon, the
   // Samet captain, Pa Kai, the mushroom farmer, a puppy, a panda, a buffalo kid, a raccoon and a gecko.
@@ -73,12 +74,12 @@ export const LOOKS: Record<string, Look> = {
 /** The vet's patients (they don't talk: barks, whinnies, trumpets). A golden puppy with floppy ears, a caramel plush pony
  *  with a chocolate mane, and a baby elephant (Thailand's animal), grey-lilac and round. */
 export const PATIENT_LOOKS = {
-  puppy: { species: 'puppy', height: 0.9, chub: 1.1, fur: '#F4C47E', light: '#FFF1DC', dark: '#4A3640', ear: '#D99A55', open: true, eye: { color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, irisX: 0, tilt: 6, spacing: 0.825 } },
+  puppy: { species: 'puppy', height: 0.9, chub: 1.1, fur: '#F4C47E', light: '#FFF1DC', dark: '#4A3640', ear: '#D99A55', open: true },
   pony: { species: 'pony', height: 0.98, fur: '#E9B486', light: '#FFF0E0', dark: '#8A5A4A', ear: '#FFC2C8', mane: ['#9A5E4E', '#B87A62'], hair: 'medium', lashes: true, eye: { color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, irisX: 0, tilt: 6, spacing: 0.825 } },
-  elephant: { species: 'elephant', height: 0.92, chub: 1.25, fur: '#B9B3D6', light: '#E4E0F2', dark: '#9C95C4', ear: '#FFB8CC', lashes: true, eye: { color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, irisX: 0, tilt: 6, spacing: 0.825 } },
+  elephant: { species: 'elephant', height: 0.92, chub: 1.25, fur: '#B9B3D6', light: '#E4E0F2', dark: '#9C95C4', ear: '#FFB8CC', lashes: true },
 } as const satisfies Record<string, Look>
 
 /** Muay Thai's coach at HarborLand: the boxer kid from the top of the Big Frame come alive, as a monkey (not a family
  *  animal: the Lopburi monkeys, and Hanuman, the monkey hero Muay Thai's moves are named after). Caramel fur, a cream
  *  heart-shaped face, the boxer's red headband and red gloves, blue Muay Thai shorts. */
-export const COACH_LOOK: Look = { species: 'monkey', height: 1.15, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'tee', color: '#C08A5E', shorts: '#3E6FD8' }, extras: ['mongkhon', 'gloves'], open: true, eye: { style: 'round' } }
+export const COACH_LOOK: Look = { species: 'monkey', height: 1.15, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'tee', color: '#C08A5E', shorts: '#3E6FD8' }, extras: ['mongkhon', 'gloves'], open: true }
