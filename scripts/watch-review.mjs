@@ -113,12 +113,17 @@ while (true) {
     }
 
     // Copilot
-    const copilotReview = api(`repos/{owner}/{repo}/pulls/${pr}/reviews`)
-      .filter(
-        (r) =>
-          isCopilot(r) && r.commit_id === head.headRefOid && r.state !== 'PENDING' && !seenCopilotReviews.has(r.id),
-      )
-      .at(-1)
+    // A Copilot "review" can be only a notice that it didn't review (out of quota): that's no review, not CLEAN.
+    const copilotReviews = api(`repos/{owner}/{repo}/pulls/${pr}/reviews`).filter(
+      (r) => isCopilot(r) && r.commit_id === head.headRefOid && r.state !== 'PENDING' && !seenCopilotReviews.has(r.id),
+    )
+    const declinedCopilot = (r) => /unable to review/i.test(r.body ?? '')
+    const copilotReview = copilotReviews.filter((r) => !declinedCopilot(r)).at(-1)
+    const copilotDeclined = copilotReviews.find(declinedCopilot)
+    if (copilotDeclined && !copilotReview && !summary && (Date.now() - started) / 1000 > Math.min(180, timeoutS)) {
+      console.log(`NOREVIEW Copilot declined to review PR #${pr}: "${copilotDeclined.body.replace(/\s+/g, ' ').slice(0, 160)}"`)
+      break
+    }
     if (copilotReview) {
       const all = api(`repos/{owner}/{repo}/pulls/${pr}/comments`)
       const open = openThreads(all)
