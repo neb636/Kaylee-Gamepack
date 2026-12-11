@@ -1,0 +1,16 @@
+{
+  "title": "Raccoons: one set of eyes for every raccoon",
+  "checkIn": "fix",
+  "kaylee": "Every raccoon in the game has the big, dark, shiny eyes from your two reference raccoons, sitting right in the bandit mask.",
+  "questions": ["The eyes match your pictures: keep them?", "Roxy lost her eyelashes (your pictures have none): OK?"],
+  "pictures": [
+    { "title": "Roxy (Canada)", "before": "pics/roxy-before.jpg", "after": "pics/roxy-after.jpg", "caption": "Old bead eyes, now the shared raccoon eyes; the mask wraps round them" },
+    { "title": "Scooter rider (Thailand road)", "before": "pics/rider-before.jpg", "after": "pics/rider-after.jpg", "caption": "Red-brown iris and lashes, now the near-black brown with no lashes" },
+    { "title": "Pillion kid (Thailand road)", "before": "pics/kid-before.jpg", "after": "pics/kid-after.jpg", "caption": "Painted eyes, now the same raccoon eyes, no cream ring" },
+    { "title": "Koh Samet boater", "after": "pics/sea-after.jpg", "caption": "Heart sunglasses still sit over the new eyes" }
+  ],
+  "links": [
+    { "label": "Roxy in the lab", "hash": "#/world/characters/raccoon?shot=face&country=canada" },
+    { "label": "Both Canada raccoons", "hash": "#/world/characters/raccoon?country=canada&lineup=raccoon,kit" }
+  ]
+}
