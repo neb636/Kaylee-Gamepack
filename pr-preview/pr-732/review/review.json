@@ -1,0 +1,21 @@
+{
+  "title": "The Barber Salon: the new Dad in the chair",
+  "checkIn": "fix",
+  "kaylee": "The Dad in the barber's chair is now the same Dad as everywhere else. His real hair is what she grows, snips, combs, sprays and poofs, and he keeps the hairdo round the mall.",
+  "questions": [
+    "A snip on hair that is already his own length shaves a stripe down to his mint scalp (the tonic grows it back). Keep the shaving, or should scissors stop at his normal haircut?",
+    "Long hair grows as thick brown locks out of his own haircut. Thick enough, or thicker still?"
+  ],
+  "reels": [
+    { "name": "dad-barber-after", "moments": ["barber-grow-snip", "barber-comb-color", "barber-mirror"] },
+    { "name": "dad-barber-before", "moments": ["barber-grow-snip", "barber-comb-color", "barber-mirror"] }
+  ],
+  "pictures": [
+    { "title": "His own hair, long and red, and shaved bald", "before": "pics/dad-before.jpg", "after": "pics/dad-after.jpg", "caption": "Top to bottom: as he sits down, hair=k.r, hair=0. He starts out looking exactly like himself; before, he started with tufts over a blue cap." }
+  ],
+  "links": [
+    { "label": "Play it: grow and snip", "hash": "#/world/thailand/mall-trip/barber" },
+    { "label": "Colors, dryer and bows", "hash": "#/world/thailand/mall-trip/barber?round=2" },
+    { "label": "Rainbow Dad in the hall", "hash": "#/world/thailand/mall-trip/hall?from=barber&hair=k.roygbvproygbvproygbvproyg.s" }
+  ]
+}

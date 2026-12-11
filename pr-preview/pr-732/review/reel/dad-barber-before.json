@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "dad-barber-before",
+  "title": "Dad barber before",
+  "video": "dad-barber-before.mp4",
+  "gif": "dad-barber-before.gif",
+  "seconds": 27,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "barber-grow-snip",
+      "where": "barber-grow-snip",
+      "seconds": 6,
+      "fps": 49.8,
+      "status": "ok"
+    },
+    {
+      "name": "barber-comb-color",
+      "where": "barber-comb-color",
+      "seconds": 6,
+      "fps": 45.1,
+      "status": "ok"
+    },
+    {
+      "name": "barber-mirror",
+      "where": "barber-mirror",
+      "seconds": 10,
+      "fps": 45.2,
+      "status": "ok"
+    }
+  ]
+}
