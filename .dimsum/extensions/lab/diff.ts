@@ -20,8 +20,8 @@ export interface LineDiff {
 const MAX_CELLS = 2_000_000;
 
 export function lineDiff(before: string, after: string, context = 3): LineDiff {
-  const a = before.split("\n");
-  const b = after.split("\n");
+  const a = linesOf(before);
+  const b = linesOf(after);
   let pre = 0;
   while (pre < a.length && pre < b.length && a[pre] === b[pre]) pre++;
   let suf = 0;
@@ -54,6 +54,9 @@ export function lineDiff(before: string, after: string, context = 3): LineDiff {
   if (start >= 0) hunks.push(ops.slice(start, end + 1));
   return { hunks, added: ops.filter((o) => o.kind === "+").length, removed: ops.filter((o) => o.kind === "-").length };
 }
+
+/** A file's lines: none for an empty (or missing) file, and no phantom empty line after the last newline. */
+const linesOf = (text: string) => (text === "" ? [] : (text.endsWith("\n") ? text.slice(0, -1) : text).split("\n"));
 
 /** The middle: indexes into `am` (a) and `bm` (b), from 0. */
 function middle(am: string[], bm: string[]): DiffLine[] {
