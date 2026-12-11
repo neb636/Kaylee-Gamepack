@@ -48,6 +48,8 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <figcaption><b>Finished while you looked away</b>: With another tab open, the Lab row says “Agent working”, then “Agent finished” with an unseen dot until you look.</figcaption></figure>
 <figure class="solo"><img src="pics/agent-capture.png" alt="What the agent sees" loading="lazy">
 <figcaption><b>What the agent sees</b>: The agent can take a picture of the lab (dimsum command call lab.capture), read its console errors, ask where it is, and show you a lab link. This is the picture that agent took.</figcaption></figure>
+<figure class="solo"><img src="pics/undo-recording.png" alt="Undo a recording" loading="lazy">
+<figcaption><b>Undo a recording</b>: DimSum can't undo a recording itself, so Ask agent to undo it fills in the agent's prompt (you press Send). Files with no other changes go back with git. A file that already had changes you hadn't committed (here the voice map, from an earlier recording) is listed apart: the agent takes out only this run's part, or asks you.</figcaption></figure>
 <figure class="solo"><img src="pics/undo-gone.png" alt="Undo lasts while the agent session runs" loading="lazy">
 <figcaption><b>Undo lasts while the agent session runs</b>: DimSum keeps a turn only while its agent session runs. After a restart the drawer still lists what changed, says Undo is gone, and offers none. Git still has the change: ask the agent.</figcaption></figure></div>
 
