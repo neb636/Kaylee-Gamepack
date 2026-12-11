@@ -68,6 +68,28 @@ interface FileChanges {
 
 const kept: Record<string, RunView> = import.meta.env.DEV ? ((globalThis as { __kayleeLabRuns?: Record<string, RunView> }).__kayleeLabRuns ??= {}) : {}
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
+/**
+ * The words each line was last recorded with in this lab (place:key → text), so a second rewording (A → B → C) keeps
+ * B's take as C's Before, not A's (the table read's), whose clip the first recording pruned. Kept for the browser
+ * session, so a hot update or a reload of the frame keeps it.
+ */
+const TAKEN = 'kaylee.lab.taken'
+const taken = (): Record<string, string> => {
+  try {
+    return JSON.parse(sessionStorage.getItem(TAKEN) ?? '{}') as Record<string, string>
+  } catch {
+    return {}
+  }
+}
+const remember = (words: Record<string, string>) => {
+  try {
+    sessionStorage.setItem(TAKEN, JSON.stringify({ ...taken(), ...words }))
+  } catch {
+    // no storage: the Before falls back to the table read's words
+  }
+}
+/** The recording each place is making: the words it takes for each line, remembered once it succeeds. */
+const recording: Record<string, Record<string, string>> = {}
 const isLinePlace = (place: string): place is LinePlace => (LINE_PLACES as readonly string[]).includes(place)
 /** Which place a lines.ts or a cast.json belongs to: `world`, a country, or `sdk` (Sparkle's, every place). */
 function placeOfFile(path: string): string | undefined {
@@ -181,17 +203,23 @@ export function useStudio(refresh: (place: string) => void, loaded: () => string
   const record = async (place: string, scripts: Script[]) => {
     const planned = plans[place]?.plan
     if (!planned?.count) return
+    const last = taken()
+    const words: Record<string, string> = {}
     const pairs: { line: Line; from?: Line }[] = planned.lines.map((l) => {
       const line = { text: l.text, voice: l.voice }
       if (l.why !== 'new') return { line }
       for (const s of scripts)
         for (const sl of s.lines) {
           if (sl.text !== l.text || sl.speaker !== l.voice) continue
-          const m = mark(s, sl)
-          if (m?.kind === 'changed' && m.was) return { line, from: { text: m.was, voice: l.voice } }
+          const k = `${s.place}:${keyOf(sl)}`
+          words[k] = sl.text
+          // Its last take in this lab, else the words the table read heard.
+          const was = last[k] ?? mark(s, sl)?.was
+          if (was && was !== sl.text) return { line, from: { text: was, voice: l.voice } }
         }
       return { line }
     })
+    recording[place] = words
     const kept = await keepBefore(pairs).catch(() => 0)
     setRuns((r) => ({ ...r, [place]: { id: '', state: 'asking', kept } }))
     try {
@@ -215,6 +243,8 @@ export function useStudio(refresh: (place: string) => void, loaded: () => string
     if (run.state === 'succeeded') {
       // The plan is spent; the new takes are in (voice-map.json hot-updates speech.ts).
       setPlans((p) => ({ ...p, [place]: { busy: false } }))
+      if (recording[place]) remember(recording[place])
+      delete recording[place]
       forgetClips((run.changedFiles ?? []).filter((f) => f.endsWith('.mp3')))
       bump()
     }

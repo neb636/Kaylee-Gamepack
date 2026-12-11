@@ -227,8 +227,14 @@ export class LabHub {
       }),
       ctx.events.on("view.closed", ({ viewId }) => {
         this.entries.delete(viewId);
-        // The agent session closed: nothing will end its turn now.
-        for (const e of this.entries.values()) if (e.agent === viewId) void this.flush(e);
+        // The agent session closed: nothing will end its turn now. Forget it here too, since the Lab may be off screen
+        // (its own listener unmounted), so it makes a new one when it's shown again.
+        for (const e of this.entries.values()) {
+          if (e.agent !== viewId) continue;
+          e.agent = undefined;
+          e.setState?.({ agent: undefined });
+          void this.flush(e);
+        }
       }),
     ];
   }
