@@ -174,7 +174,7 @@ export function CharacterView({
           </dd>
         </dl>
         <Request request={request} pitch={s.pitch} sample={sample} onCopy={onCopy} provider={PROVIDER_NAME[provider]} />
-        <LeverEditor key={`${home}/${s.id}/${JSON.stringify(config)}`} studio={studio} speaker={s} home={home} />
+        <LeverEditor key={`${home}/${s.id}`} studio={studio} speaker={s} home={home} />
       </section>
 
       <section className="cl-card dl-voicecard">

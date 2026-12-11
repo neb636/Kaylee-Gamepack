@@ -84,6 +84,10 @@ export function LeverEditor({ studio, speaker, home }: { studio: Studio; speaker
   const start = { name: c.name ?? '', pitch: c.pitch === undefined ? '' : String(c.pitch), speed: c.speed === undefined ? '' : String(c.speed), instructions: c.instructions ?? '' }
   const [open, setOpen] = useState(false)
   const [v, setV] = useState(start)
+  // The levers as the form showed them when it opened: a save changes only what you changed, and is refused if the
+  // file has moved on since (the agent's edit) rather than undoing it. A cast refresh doesn't reset an open form.
+  const wasOf = () => ({ name: c.name ?? null, pitch: c.pitch ?? null, speed: c.speed ?? null, instructions: c.instructions ?? null })
+  const [base, setBase] = useState(wasOf)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
   // A save waiting for the agent's turn to end (M4): the form stays open until the extension says how it went.
@@ -105,6 +109,7 @@ export function LeverEditor({ studio, speaker, home }: { studio: Studio; speaker
         className="cl-btn"
         onClick={() => {
           setV(start)
+          setBase(wasOf())
           setNote('')
           setOpen(true)
         }}
@@ -116,7 +121,7 @@ export function LeverEditor({ studio, speaker, home }: { studio: Studio; speaker
   const text = (s: string) => (s.trim() === '' ? null : s.trim())
   const save = async () => {
     const now = { name: text(v.name), pitch: num(v.pitch), speed: num(v.speed), instructions: text(v.instructions) }
-    const was = { name: c.name ?? null, pitch: c.pitch ?? null, speed: c.speed ?? null, instructions: c.instructions ?? null }
+    const was = base
     const keys = (Object.keys(now) as (keyof typeof now)[]).filter((k) => now[k] !== was[k])
     if (!keys.length) return setOpen(false)
     if (keys.some((k) => typeof now[k] === 'number' && !Number.isFinite(now[k]))) return setNote('Pitch and speed are numbers')
