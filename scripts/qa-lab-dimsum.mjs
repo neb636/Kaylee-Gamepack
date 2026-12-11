@@ -420,9 +420,12 @@ async function m4Real({ page, shot, until }) {
   try {
     await openSlide(page, until)
     // The last session's turn (the simulated one, before this restart) is gone: the drawer says so and offers no Undo.
+    // (The drawer may still be open on it from before the restart.)
+    await page.waitForTimeout(1500)
     const stale = page.getByRole('button', { name: 'Changes', exact: true })
-    if (await stale.count()) {
-      await stale.click()
+    const staleHead = (await drawerOf(page).count()) ? await drawerOf(page).locator('strong').first().textContent() : undefined
+    if (staleHead || (await stale.count())) {
+      if (!staleHead) await stale.click()
       const note = await drawerOf(page).getByRole('status').textContent({ timeout: 5000 }).catch(() => '')
       check('M4: after a restart the last turn\'s record is gone: the drawer says so, no Undo', /^Undo is gone/.test(note) && (await drawerOf(page).getByRole('button', { name: 'Undo turn' }).count()) === 0, JSON.stringify(note))
       await shot('26-m4-undo-gone')
@@ -431,7 +434,9 @@ async function m4Real({ page, shot, until }) {
     const before = await slider(page)
     const { picked, efforts } = await pickModel(page, /^Haiku/i, 'low')
     console.log(`  real agent: model picked ${picked}, effort low ${efforts}`)
-    await send(page, 'set slideSteer.slide to 7. Then run `dimsum command call lab.capture \'{"name":"m4-agent"}\'` and tell me the path it prints.')
+    // "In the source": told only "set slideSteer.slide to 7", haiku set the live knob through lab.show (a feel link with
+    // feel.slideSteer.slide=7) and changed no file, a fair reading now that the agent can drive the lab.
+    await send(page, 'In the source code, set slideSteer.slide to 7. Then run `dimsum command call lab.capture \'{"name":"m4-agent"}\'` and tell me the path it prints.')
     // Answer its permission questions (edit slide.ts, run dimsum) with Enter: the first choice, Yes.
     let answered = 0
     const done = await until(async () => {
@@ -444,8 +449,11 @@ async function m4Real({ page, shot, until }) {
         await page.waitForTimeout(1500)
         return false
       }
-      return (await drawerOf(page).count()) === 1 && status !== 'Agent working' && existsSync(capture) && true
+      // Its own turn in the drawer (a new session: not the one from before the restart), and it's done.
+      const head = await drawerOf(page).locator('strong').first().textContent().catch(() => '')
+      return /slide\.ts/.test(await drawerOf(page).textContent().catch(() => '')) && head && status !== 'Agent working' && existsSync(capture) && head
     }, 'the real turn', 300_000).catch(() => false)
+    await page.waitForTimeout(1000)
     const now = readFileSync(SLIDE_FILE, 'utf8')
     const diff = changedLines(original, now)
     check('M4 real: the agent sets slideSteer.slide to 7 (one line)', diff.length === 1 && /^slide: \{ value: 7,/.test(diff[0]) && now.indexOf('value: 7,') < now.indexOf("knobs('slide'"), `${JSON.stringify(diff)} · ${answered} permission answers · ${Math.round((Date.now() - started) / 1000)} s`)
