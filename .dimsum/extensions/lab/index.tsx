@@ -20,6 +20,9 @@
 // dad-colors.json (`lab.saveColors`) and Regenerate runs `dad.texture` (`lab.run`), whose before/now sheet shows in the
 // drawer; Contact sheet runs `qa.art-pass`. The header's Run menu films a reel of the view, takes every screen's
 // screenshots, or runs `npm run verify` (never beside a task that builds dist/ too).
+//
+// M6, the iPad: Open on iPad shows a QR of this exact view, from this Mac (the dev server shared on the network, live)
+// or, while the branch has an open PR, its preview on GitHub Pages (what was last pushed; ipad.ts).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { defineExtension, type ExtensionContext, type ServiceState, type TaskRun, type ViewComponentProps } from "@dimsum/sdk";
 import { BUILDS, COMPOSER, LAB_EVENTS, LAB_FILE_GLOBS, LAB_METHODS, VERIFY, isLabPath, linesFileOf, type LabHere, type RunResult } from "../../../src/world/labs/bridge/protocol";
