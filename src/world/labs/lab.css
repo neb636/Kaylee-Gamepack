@@ -807,6 +807,11 @@
     top: auto;
     bottom: 128px;
   }
+  /* Share and Ask agent sit low here: the before/now bar goes under the toolbar. */
+  .cl-before {
+    top: 60px;
+    bottom: auto;
+  }
 }
 @media (max-width: 900px) {
   .cast-lab:not(.no-left) .cl-panel.left,
