@@ -9,7 +9,7 @@
 import { Group, Mesh, MeshBasicMaterial } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { blobShadow, merge, P, solid, solidMix, type V3 } from '../../../../engine3d/geo'
-import { makeHull } from '../../../../engine3d/outline'
+import { glowLine, makeHull } from '../../../../engine3d/outline'
 import { PAL } from '../../../../engine3d/toon'
 import { mapleTree, spruce } from '../../story/sets/campfire'
 
@@ -176,6 +176,8 @@ export function kitTail(bag: Bag) {
   rings.push(P.sphere(0.064, '#5E5872', { at: [0.42, 0, 0], scale: [1.25, 1, 1] }, 12))
   const geo = bag.add(merge(rings))
   g.add(new Mesh(geo, bag.add(new MeshBasicMaterial({ vertexColors: true }))))
+  // (A hint, so it glows in the soft look too.)
+  glowLine('#E8F06A')
   const hull = makeHull(geo, 2.5, '#E8F06A')
   bag.add(hull.geometry)
   g.add(hull)

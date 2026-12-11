@@ -3,6 +3,7 @@
 //   fps=N     frame-rate cap (0 = uncapped)
 //   perf=1    frame-time overlay with a slow-frame log to copy (perf.ts)
 //   dpr=N     fixed pixel ratio, no slow-device drop (View3D.tsx)
+//   look=soft the soft toy look, no outlines (look.ts; remembered on the device, look=ink goes back)
 // Put them before the # (./?perf=1#/world/...): a section link rewrites the hash and drops its query.
 export function flag(name: string): string | null {
   const fromSearch = new URLSearchParams(location.search).get(name)
