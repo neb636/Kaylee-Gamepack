@@ -61,6 +61,11 @@ function toonFor(map: Texture) {
   }
   return m
 }
+/** The character lab, done with a model it loaded again: drops (and frees) the toon material made for its texture. */
+export function forgetTexture(map: Texture) {
+  materials.get(map)?.dispose()
+  materials.delete(map)
+}
 
 // ---------------------------------------------------------------- painting her (the wardrobe's paint pots)
 //

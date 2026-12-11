@@ -2,8 +2,9 @@
 // design and animation controls (right) and the line bar (bottom). CharacterLab.tsx owns the state; these only draw it
 // and call back.
 import { shareLab } from '../../../labs/share'
-import { askAgent, callLabOrThrow, offers, useLabEvent, useLabHost, useLabSaved } from '../../../labs/bridge/host'
-import { DAD_COLORS_FILE, DAD_FAMILIES, LAB_EVENTS, LAB_METHODS, QUEUED_NOTE, isHexColor, isQueued, type DadColors, type DadFamily, type LabTurn, type Queued, type RunResult, type SaveColorsResult } from '../../../labs/bridge/protocol'
+import { askAgent, offers, useLabHost } from '../../../labs/bridge/host'
+import { DAD_FAMILIES, LAB_METHODS, type DadFamily } from '../../../labs/bridge/protocol'
+import { editedColors, useDadColors, type DadColorsStore } from './dadColors'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { go } from '../../../../router'
 import { lineText, stopSpeaking, type Line, useTimers } from '../../../../sdk'
@@ -28,20 +29,8 @@ export interface LabApi {
   entry: CastEntry
   studio: RefObject<Studio | null>
   toast: (text: string) => void
-  /** State that outlives a panel built again by a hot update (CharacterLab keeps it): a save or a recolor in flight. */
-  kept: Map<string, unknown>
-}
-
-/** Like useState, but kept in the lab (`lab.kept`): a hot update of these panels (a model or a file changed) remounts
- *  them, and a save waiting for the agent must still know what to do next. */
-function useKept<T>(lab: LabApi, key: string, initial: T): [T, (next: T | ((was: T) => T)) => void] {
-  const [, bump] = useState(0)
-  const read = () => (lab.kept.has(key) ? (lab.kept.get(key) as T) : initial)
-  const set = (next: T | ((was: T) => T)) => {
-    lab.kept.set(key, typeof next === 'function' ? (next as (was: T) => T)(read()) : next)
-    bump((n) => n + 1)
-  }
-  return [read(), set]
+  /** Dad's colors inside DimSum (dadColors.ts): the lab owns the store, so a save or a recolor outlives the panel. */
+  dadColors: DadColorsStore
 }
 
 export const BACKDROPS = [
@@ -838,122 +827,26 @@ function Colors({ look, copy }: { look: Look; copy: (text: string, what: string)
 const PICTURE_MINT = '#D5E6D1'
 const FAMILY_LABEL: Record<DadFamily, string> = { mint: 'Fur', shirt: 'Shirt', lilac: 'Hooves', khaki: 'Shorts', hair: 'Hair', pink: 'Blush', cream: 'Muzzle', horn: 'Horn' }
 
-/** dad-colors.json as it is now, from the dev server (not imported: a save would hot-update these panels). */
-async function readDadColors(): Promise<DadColors> {
-  const res = await fetch(`${import.meta.env.BASE_URL}${DAD_COLORS_FILE}?t=${Date.now()}`, { cache: 'no-store' })
-  if (!res.ok) throw new Error(`${DAD_COLORS_FILE}: ${res.status}`)
-  const json = (await res.json()) as Record<string, unknown>
-  return Object.fromEntries(DAD_FAMILIES.flatMap((k) => (isHexColor(json[k]) ? [[k, json[k].toUpperCase()]] : [])))
-}
-
 /**
  * Dad's texture colors (dad-colors.json): pick a family's color, Save writes the file (straight in, or once the agent's
  * turn ends), and Recolor runs `dad.texture` (scripts/dad-texture.mjs): his GLB is rewritten, the studio shows the new
- * Dad beside the old one, and DimSum's drawer shows the texture before and now.
+ * Dad beside the old one, and DimSum's drawer shows the texture before and now. The state lives in the lab's store.
  */
 function DadColorsPanel({ lab }: { lab: LabApi }) {
-  // The file as the lab last read it; the draft (what the pickers show); what a save is doing.
-  const [file, setFile] = useKept<DadColors | null>(lab, 'dad-colors.file', null)
-  const [draft, setDraft] = useKept<DadColors>(lab, 'dad-colors.draft', {})
-  const [busy, setBusy] = useKept<'' | 'saving' | 'waiting' | 'running'>(lab, 'dad-colors.busy', '')
-  const [note, setNote] = useKept(lab, 'dad-colors.note', '')
-  // Read at the moment (not from this render): the answer to a save comes back to the closure that sent it.
-  const recolorAfter = {
-    get current() {
-      return lab.kept.get('dad-colors.recolor-after') === true
-    },
-    set current(on: boolean) {
-      lab.kept.set('dad-colors.recolor-after', on)
-    },
-  }
-  // Read the file again; an untouched draft follows it (your Save, the agent's edit, Undo).
-  const reread = () =>
-    void readDadColors().then((now) => {
-      const was = lab.kept.get('dad-colors.file') as DadColors | null
-      const d = lab.kept.get('dad-colors.draft') as DadColors | undefined
-      if (!d || !was || DAD_FAMILIES.every((k) => d[k] === was[k])) setDraft(now)
-      setFile(now)
-    }, (error: unknown) => setNote(`Couldn’t read the colors: ${error instanceof Error ? error.message : String(error)}`))
+  const store = lab.dadColors
+  const s = useDadColors(store)
   useEffect(() => {
-    if (!file) reread()
-  }, [])
-  const mine = (files: string[]) => files.includes(DAD_COLORS_FILE)
-  useLabEvent<{ changed: string[]; unknown?: boolean }>(LAB_EVENTS.files, ({ changed, unknown }) => (unknown || mine(changed)) && reread())
-  useLabEvent<LabTurn>(LAB_EVENTS.turnFinished, (turn) => mine((turn.changedFiles ?? []).map((f) => f.path)) && reread())
-  const from = file ?? {}
-  const changed = file ? DAD_FAMILIES.filter((k) => draft[k] !== file[k]) : []
-
-  const recolor = () => {
-    setBusy('running')
-    setNote('Recoloring… (the drawer below shows it)')
-    callLabOrThrow<RunResult>(LAB_METHODS.run, { taskId: 'dad.texture', args: {} }).then(
-      (r) => {
-        if ('error' in r || 'refused' in r) {
-          setBusy('')
-          setNote('error' in r ? `Not recolored: ${r.error}` : `Not recolored: missing ${r.missing.join(', ')}`)
-        }
-      },
-      (error: unknown) => {
-        setBusy('')
-        setNote(`Not recolored: ${error instanceof Error ? error.message : String(error)}`)
-      },
-    )
-  }
-  const saved = (r: SaveColorsResult) => {
-    if (!r.saved) {
-      recolorAfter.current = false
-      setBusy('')
-      setNote(`Not saved: ${r.message}`)
-      return
-    }
-    lab.toast('Saved into dad-colors.json')
-    reread()
-    if (recolorAfter.current) {
-      recolorAfter.current = false
-      recolor()
-    } else {
-      setBusy('')
-      setNote('Saved. Recolor to see him in them.')
-    }
-  }
-  const save = (thenRecolor: boolean) => {
-    if (!changed.length) return thenRecolor ? recolor() : undefined
-    recolorAfter.current = thenRecolor
-    setBusy('saving')
-    setNote('')
-    const to = Object.fromEntries(changed.map((k) => [k, draft[k]]))
-    const was = Object.fromEntries(changed.map((k) => [k, from[k]]))
-    callLabOrThrow<SaveColorsResult | Queued>(LAB_METHODS.saveColors, { to, from: was }).then(
-      (r) => {
-        if (isQueued(r)) {
-          setBusy('waiting')
-          setNote(`${QUEUED_NOTE}.`)
-        } else saved(r)
-      },
-      (error: unknown) => {
-        recolorAfter.current = false
-        setBusy('')
-        setNote(`Not saved: ${error instanceof Error ? error.message : String(error)}`)
-      },
-    )
-  }
-  useLabSaved((n) => {
-    if (n.method === LAB_METHODS.saveColors && lab.kept.get('dad-colors.busy') === 'waiting') saved(n.result)
-  })
-  // The recolor's end (ours, or one the agent ran).
-  useLabEvent<{ taskId: string; state: string; error?: string }>(LAB_EVENTS.taskFinished, (run) => {
-    if (run.taskId !== 'dad.texture') return
-    setBusy('')
-    setNote(run.state === 'succeeded' ? 'Recolored: the new Dad stands beside the old one.' : `Not recolored: ${run.error ?? run.state}`)
-  })
+    if (!store.get().file) void store.reread()
+  }, [store])
+  const { file, draft, busy, note } = s
   if (!file) return null
-
+  const edited = editedColors(s)
   return (
     <Section
       title="Colors"
       aside={
-        changed.length ? (
-          <button className="cl-sub" onClick={() => setDraft(file)} disabled={!!busy}>
+        edited.length ? (
+          <button className="cl-sub" onClick={() => store.reset()} disabled={!!busy}>
             Reset
           </button>
         ) : undefined
@@ -965,12 +858,12 @@ function DadColorsPanel({ lab }: { lab: LabApi }) {
       <div className="cl-kv" style={{ alignItems: 'center' }}>
         {DAD_FAMILIES.map((k) => (
           <label key={k} style={{ display: 'contents' }}>
-            <span style={{ fontWeight: draft[k] !== file[k] ? 700 : undefined }}>{FAMILY_LABEL[k]}</span>
+            <span style={{ fontWeight: edited.includes(k) ? 700 : undefined }}>{FAMILY_LABEL[k]}</span>
             <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <input
                 type="color"
                 value={(draft[k] ?? '#000000').toLowerCase()}
-                onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.value.toUpperCase() }))}
+                onChange={(e) => store.pick(k, e.target.value)}
                 aria-label={`Dad's ${k} color`}
                 disabled={!!busy}
                 style={{ width: 36, height: 26, border: 0, background: 'none', padding: 0 }}
@@ -986,11 +879,11 @@ function DadColorsPanel({ lab }: { lab: LabApi }) {
         </div>
       )}
       <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
-        <button className="cl-btn" onClick={() => save(false)} disabled={!!busy || !changed.length}>
+        <button className="cl-btn" onClick={() => store.save(false)} disabled={!!busy || !edited.length}>
           {busy === 'saving' ? 'Saving…' : busy === 'waiting' ? 'Waiting…' : 'Save'}
         </button>
-        <button className="cl-btn primary" onClick={() => save(true)} disabled={!!busy}>
-          {busy === 'running' ? 'Recoloring…' : changed.length ? 'Save and recolor' : 'Recolor'}
+        <button className="cl-btn primary" onClick={() => store.save(true)} disabled={!!busy}>
+          {busy === 'running' ? 'Recoloring…' : edited.length ? 'Save and recolor' : 'Recolor'}
         </button>
       </div>
       {note && (

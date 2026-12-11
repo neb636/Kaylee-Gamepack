@@ -17,6 +17,7 @@
 // --sheet: a picture of Tripo's texture, the texture <out.glb> had before (when there is one) and the new one, with each
 // family's colors under them.
 import fs from 'node:fs'
+import path from 'node:path'
 import sharp from 'sharp'
 
 const [input, output] = process.argv.slice(2).filter((a) => !a.startsWith('--') && a !== sheetArg())
@@ -258,6 +259,7 @@ async function contactSheet(file) {
       })
       .join('')}
   </svg>`
+  fs.mkdirSync(path.dirname(file), { recursive: true })
   await sharp({ create: { width, height: head + S + strip, channels: 3, background: '#ffffff' } })
     .composite([{ input: Buffer.from(svg), left: 0, top: 0 }, ...panels.map((p, i) => ({ input: p.img, left: i * (S + GAP), top: head }))])
     .png()

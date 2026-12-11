@@ -1,11 +1,12 @@
 // The modelled characters' GLBs in the character lab (Kaylee, Mom and Dad: characters/glb.ts), for the lab inside
 // DimSum (M5): when one changes on disk (an agent's turn, Dad's recolor), the lab loads it again past every cache and
 // keeps the copy it showed, so the old and the new can stand side by side. Only the lab calls this, and only framed.
+import type { Mesh, Texture } from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { GlbModel } from '../characters/glb'
 import { dadGlb } from '../characters/dad-model'
 import { momGlb } from '../characters/mom-model'
-import { kayleeGlb } from '../characters/model'
+import { forgetTexture, kayleeGlb } from '../characters/model'
 
 const DIR = 'src/world/places/thailand/characters/models'
 /** By cast id: the GLB and its file in the repo. */
@@ -57,4 +58,24 @@ export async function reloadModel(id: string, shown: Shown | undefined): Promise
   const gltf = await new GLTFLoader().parseAsync(buf, m.glb.url.slice(0, m.glb.url.lastIndexOf('/') + 1))
   m.glb.set(gltf)
   return { gltf, hash }
+}
+
+/**
+ * Frees a model no rig shows any more (a before replaced or hidden): its textures, the toon materials made for them
+ * (model.ts keeps one per texture) and its geometry. Recolor after recolor would otherwise keep every texture.
+ */
+export function releaseModel(gltf: GLTF) {
+  gltf.scene.traverse((o) => {
+    const mesh = o as Mesh
+    if (!mesh.isMesh) return
+    mesh.geometry.dispose()
+    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      const map = (m as { map?: Texture | null }).map
+      if (map) {
+        forgetTexture(map)
+        map.dispose()
+      }
+      m.dispose()
+    }
+  })
 }

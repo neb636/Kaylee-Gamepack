@@ -513,6 +513,29 @@ async function runCharactersFramed(browser, name) {
   const recolor = await ready('lab.run (dad.texture)', () => page.evaluate(() => window.runs.find((r) => r.taskId === 'dad.texture')), 5000)
   check(name, 'characters framed: Colors saves the new shirt (from what the file had), then runs dad.texture', panel && JSON.stringify(colors) === JSON.stringify({ to: { shirt: '#FF9EC8' }, from: { shirt: '#FDD558' } }) && JSON.stringify(recolor) === JSON.stringify({ taskId: 'dad.texture', args: {} }), `${JSON.stringify(colors)} ${JSON.stringify(recolor)}`)
   await page.screenshot({ path: path.join(out, `${name}-characters-colors.png`) })
+  // The agent changes the fur while your shirt is unsaved: the fur follows the file, and Save sends only the shirt.
+  const COLORS = path.join(root, 'src/world/places/thailand/characters/models/dad-colors.json')
+  const colorsWas = readFileSync(COLORS, 'utf8')
+  try {
+    await page.evaluate(() => window.emit('task.finished', { id: 'run-dad-0', taskId: 'dad.texture', state: 'succeeded', args: {}, changedFiles: [] }))
+    await shirt.fill('#a0c4ff').catch(() => {})
+    writeFileSync(COLORS, colorsWas.replace('"mint": "#D5E6D1"', '"mint": "#C8E0F0"'))
+    await page.evaluate(() => window.emit('files.changed', { changed: ['src/world/places/thailand/characters/models/dad-colors.json'], deleted: [] }))
+    const fur = await ready('the fur to follow the file', async () => (await frame.getByLabel("Dad's mint color").inputValue()) === '#c8e0f0' && 'followed', 5000)
+    await frame.getByRole('button', { name: 'Save', exact: true }).click({ timeout: 5000 }).catch(() => {})
+    const second = await ready('the second lab.saveColors', () => page.evaluate(() => window.colors[1]), 5000)
+    check(name, 'characters framed: the agent\'s new fur follows the file while your shirt waits, and Save sends only the shirt', Boolean(fur) && JSON.stringify(second) === JSON.stringify({ to: { shirt: '#A0C4FF' }, from: { shirt: '#FDD558' } }), JSON.stringify(second))
+  } finally {
+    writeFileSync(COLORS, colorsWas)
+  }
+  // The recolor ends while the Colors panel is closed (the Animation tab): it's heard anyway, and the panel shows it.
+  const tab = (t) => frame.getByRole('radio', { name: t }).or(frame.getByRole('button', { name: t, exact: true })).first().click({ timeout: 5000 }).catch(() => {})
+  await tab('Animation')
+  await page.evaluate(() => window.emit('task.finished', { id: 'run-dad', taskId: 'dad.texture', state: 'succeeded', args: {}, changedFiles: [] }))
+  await page.waitForTimeout(300)
+  await tab('Design')
+  const after = await frame.getByRole('button', { name: /^(Recolor|Save and recolor)$/ }).waitFor({ timeout: 5000 }).then(async () => ({ enabled: await frame.getByRole('button', { name: /^(Recolor|Save and recolor)$/ }).isEnabled(), note: await frame.locator('.cl-panel [role="status"]').last().textContent() }), () => undefined)
+  check(name, 'characters framed: a recolor that ends while the Colors panel is closed still lands (buttons back, it says so)', after?.enabled === true && /^Recolored/.test(after.note ?? ''), JSON.stringify(after))
   const light = frame.locator('.cl-panel').getByRole('button', { name: 'Ask agent to save' }).last()
   await light.click({ timeout: 5000 }).catch(() => {})
   const lit = await ready('lab.ask (light)', () => page.evaluate(() => window.asks.find((a) => a.text?.includes('engine3d/tune.ts'))), 5000)

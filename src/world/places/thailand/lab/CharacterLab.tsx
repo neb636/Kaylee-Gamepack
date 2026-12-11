@@ -13,8 +13,8 @@
 // the lab's own code or a look (a hot update) builds it again too.
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { shareLab } from '../../../labs/share'
-import { askAgent, callLabOrThrow, dataUrlBytes, offers, savePng, setHereFile, useLabEvent, useLabHost } from '../../../labs/bridge/host'
-import { COMPOSER, LAB_EVENTS, LAB_METHODS, type LabTurn, type RunResult } from '../../../labs/bridge/protocol'
+import { askAgent, callLabOrThrow, dataUrlBytes, offers, savePng, setHereFile, useLabEvent, useLabHost, useLabSaved } from '../../../labs/bridge/host'
+import { COMPOSER, LAB_EVENTS, LAB_METHODS, type LabTurn, type RunResult, type SavedNote } from '../../../labs/bridge/protocol'
 import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { stopSpeaking, useTimers } from '../../../../sdk'
 import type { Wearable } from '../characters/looks'
@@ -25,7 +25,8 @@ import type { Pose } from '../characters/types'
 import { formatEye, parseEye } from '../../../engine3d/characters/look'
 import { View3D, type RenderMode } from '../../../engine3d/View3D'
 import { castById, castIn, countryOf, COUNTRIES, sourceOf, type Country } from './catalog'
-import { MODELS, modelAt, reloadModel, shownNow, type Shown } from './models'
+import { MODELS, modelAt, releaseModel, reloadModel, shownNow, type Shown } from './models'
+import { DadColorsStore } from './dadColors'
 import { BACKDROPS, LeftPanel, LineBar, RightPanel, Toolbar, TopRight, type LabApi } from './Panels'
 import { Studio, type Hideable, type ShotKind, type StudioView, type Tool } from './studio'
 import { IconButton } from '../../../labs/ui'
@@ -131,6 +132,7 @@ interface FileChanges {
 interface RunEvent {
   taskId: string
   state: string
+  error?: string
   changedFiles?: (string | { path: string })[]
 }
 
@@ -165,6 +167,11 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   beforesRef.current = befores
   const shown = useRef(new Map<string, Shown>())
   const generation = useRef(GENERATION)
+  /** Models no longer shown (a before replaced or hidden): their textures go once the studio has let them go. */
+  const retired = useRef<GLTF[]>([])
+  // Dad's colors: one store for as long as the lab is open, fed the events here (the panel comes and goes).
+  const toastRef = useRef<(text: string) => void>(() => undefined)
+  const [dadColors] = useState(() => new DadColorsStore((text) => toastRef.current(text)))
 
 
   // (Picking someone else drops the eyes being tried on the last one.)
@@ -214,6 +221,9 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
         })
         if (!now) continue
         shown.current.set(id, now)
+        // The before it replaces (two changes in a row) is no longer shown.
+        const gone = next.get(id)
+        if (gone) retired.current.push(gone)
         if (was) next.set(id, was.gltf)
         changed.push(id)
       }
@@ -227,20 +237,33 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   useLabEvent<FileChanges>(LAB_EVENTS.files, ({ changed, unknown }) => {
     const ids = unknown ? Object.keys(MODELS) : modelsIn(changed)
     if (ids.length) reloadModels(ids)
+    dadColors.filesChanged(changed, unknown)
   })
   // The agent's turn or a run ended: what it changed loads again (files.changed may not have reached this page).
   useLabEvent<LabTurn>(LAB_EVENTS.turnFinished, (turn) => {
-    const ids = modelsIn((turn.changedFiles ?? []).filter((f) => f.kind !== 'deleted').map((f) => f.path))
+    const files = (turn.changedFiles ?? []).filter((f) => f.kind !== 'deleted').map((f) => f.path)
+    const ids = modelsIn(files)
     if (ids.length) reloadModels(ids)
+    dadColors.filesChanged(files)
   })
   useLabEvent<RunEvent>(LAB_EVENTS.taskFinished, (run) => {
     const ids = run.state === 'succeeded' ? modelsIn((run.changedFiles ?? []).map((f) => (typeof f === 'string' ? f : f.path))) : []
     if (ids.length) reloadModels(ids)
+    if (run.taskId === 'dad.texture') dadColors.recolored(run)
+  })
+  useLabSaved((n: SavedNote) => {
+    if (n.method === LAB_METHODS.saveColors) dadColors.saved(n.result)
   })
   const hideBefore = () => {
+    retired.current.push(...befores.values())
     setBefores(new Map())
     studio.current?.setBefore(new Map())
   }
+  // Once the studio has let them go (built again, or the befores hidden), retired models free their textures.
+  useEffect(() => {
+    const shownNow = new Set([...befores.values(), ...[...shown.current.values()].map((s) => s.gltf)])
+    for (const gltf of retired.current.splice(0)) if (!shownNow.has(gltf)) releaseModel(gltf)
+  }, [befores, studioKey])
 
   const toastTimer = useRef(0)
   const showToast = useCallback((text: string) => {
@@ -248,6 +271,7 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
     clearTimeout(toastTimer.current)
     toastTimer.current = timers.later(() => setToast(null), 1800)
   }, [])
+  toastRef.current = showToast
 
   const select = useCallback(
     (to: string) =>
@@ -294,8 +318,7 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   }
 
   const entry = castById(view.selected) ?? castIn('all')[0]
-  const kept = useRef(new Map<string, unknown>())
-  const lab: LabApi = useMemo(() => ({ view, set, select, toggleLineup, step, setCountry, entry, studio, toast: showToast, kept: kept.current }), [view, set, select, toggleLineup, step, setCountry, entry, showToast])
+  const lab: LabApi = useMemo(() => ({ view, set, select, toggleLineup, step, setCountry, entry, studio, toast: showToast, dadColors }), [view, set, select, toggleLineup, step, setCountry, entry, showToast, dadColors])
 
   // Keys: ⌘K searches, ← → step through the cast.
   useEffect(() => {
