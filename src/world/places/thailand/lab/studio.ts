@@ -151,6 +151,16 @@ export class Studio implements World3D {
   private last: { kind: Action; t: number } | null = null
   /** Repeat the last action. */
   loop = false
+  /** The last action played (a studio built again carries it on: `resume`). */
+  get lastAction(): Action | undefined {
+    return this.last?.kind
+  }
+  /** Carry on from a studio this one replaces: its last action (played again now when looping). */
+  resume(kind: Action | undefined, loop: boolean) {
+    this.loop = loop
+    if (kind && loop) this.act(kind, false)
+    else if (kind) this.last = { kind, t: 0 }
+  }
   private film: { frames: string[]; t: number; every: number; next: number } | null = null
   private disposed = false
 
@@ -562,7 +572,8 @@ export class Studio implements World3D {
     this.stats.calls = r.info.render.calls
     this.stats.tris = r.info.render.triangles
     const f = this.film
-    if (f && f.t >= f.next) {
+    // (A canvas with no size yet, or one being let go as the studio is built again, has no frame to give.)
+    if (f && f.t >= f.next && r.domElement.width > 0 && r.domElement.height > 0) {
       f.frames.push(this.grab())
       f.next += f.every
       if (f.frames.length >= 6) {
@@ -672,7 +683,7 @@ export class Studio implements World3D {
 
   qa() {
     const v = this.view
-    return { selected: v?.selected, lineup: this.actors.filter((a) => !a.before).map((a) => a.entry.id), before: this.beforeIds, pose: v?.pose, wear: v?.wear, look: v?.look, tool: v?.tool, shot: v?.shot, hide: v?.hide, yaw: this.yaw, pitch: this.pitch, zoom: this.zoom }
+    return { selected: v?.selected, lineup: this.actors.filter((a) => !a.before).map((a) => a.entry.id), before: this.beforeIds, loop: this.loop, last: this.last?.kind, pose: v?.pose, wear: v?.wear, look: v?.look, tool: v?.tool, shot: v?.shot, hide: v?.hide, yaw: this.yaw, pitch: this.pitch, zoom: this.zoom }
   }
   memory() {
     return { ...this.renderer.info.memory }

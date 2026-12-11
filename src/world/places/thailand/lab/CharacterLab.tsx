@@ -28,7 +28,7 @@ import { castById, castIn, countryOf, COUNTRIES, sourceOf, type Country } from '
 import { MODELS, modelAt, releaseModel, reloadModel, shownNow, type Shown } from './models'
 import { DadColorsStore } from './dadColors'
 import { BACKDROPS, LeftPanel, LineBar, RightPanel, Toolbar, TopRight, type LabApi } from './Panels'
-import { Studio, type Hideable, type ShotKind, type StudioView, type Tool } from './studio'
+import { Studio, type Action, type Hideable, type ShotKind, type StudioView, type Tool } from './studio'
 import { IconButton } from '../../../labs/ui'
 import '../../../labs/lab.css'
 
@@ -146,6 +146,14 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   const [mode, setMode] = useState<RenderMode>('webgl')
   const [film, setFilm] = useState<string[]>([])
   const [loop, setLoopState] = useState(false)
+  const loopRef = useRef(loop)
+  loopRef.current = loop
+  /** The last action, kept when the studio is built again. */
+  const lastAction = useRef<Action | undefined>(undefined)
+  const rebuild = () => {
+    lastAction.current = studio.current?.lastAction
+    setStudioKey((k) => k + 1)
+  }
   const [left, setLeft] = useState(wide)
   const [right, setRight] = useState(wide)
   const [toast, setToast] = useState<string | null>(null)
@@ -200,7 +208,7 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   useEffect(() => {
     if (generation.current === GENERATION) return
     generation.current = GENERATION
-    setStudioKey((k) => k + 1)
+    rebuild()
   })
   // The models as shown (and the bytes they came from), so a change on disk is told from a second report of it.
   useEffect(() => {
@@ -229,7 +237,7 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
       }
       if (!changed.length) return
       setBefores(next)
-      setStudioKey((k) => k + 1)
+      rebuild()
       showToast(`${changed.map((id) => castById(id)?.name ?? id).join(', ')}: the new model${changed.length > 1 ? 's' : ''}, beside the one before`)
     })
   }
@@ -385,6 +393,8 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
       const s = new Studio(renderer)
       s.setBefore(beforesRef.current)
       s.apply(viewRef.current)
+      // Built again (a model reloaded, the code changed): Repeat and the last action carry on.
+      s.resume(lastAction.current, loopRef.current)
       s.onOrbit = (o) => setView((v) => ({ ...v, ...o }))
       s.onFilm = setFilm
       s.onPick = select

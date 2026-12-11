@@ -550,6 +550,10 @@ async function runCharactersFramed(browser, name) {
       writeFileSync(json, JSON.stringify({ shirt: '#FF9EC8' }))
       execFileSync('node', ['scripts/dad-texture.mjs', DAD_SOURCE, pink, `--colors=${json}`], { cwd: root, stdio: 'ignore' })
     }
+    // Wave on a loop, so the rebuilt studio has to carry Repeat and the last action on.
+    await tab('Animation')
+    await frame.locator('[data-action="wave"]').click({ timeout: 5000 }).catch(() => {})
+    await frame.getByRole('switch', { name: 'Repeat the last action' }).click({ timeout: 5000 }).catch(() => {})
     const before = await qa()
     copyFileSync(pink, DAD_GLB)
     await page.evaluate(() => window.emit('files.changed', { changed: ['src/world/places/thailand/characters/models/dad.glb'], deleted: [] }))
@@ -557,7 +561,7 @@ async function runCharactersFramed(browser, name) {
       const q = await qa()
       return q?.before?.includes('nick') && q
     }, 60000)
-    check(name, 'characters framed: a rewritten dad.glb loads again, the old Dad beside the new one, same pose and camera', both?.selected === 'nick' && both.pose === 'wave' && both.yaw === 35 && JSON.stringify(both.lineup) === '["nick"]' && (await frame.locator('.cl-before').count()) === 1, `${JSON.stringify(before)} → ${JSON.stringify(both)}`)
+    check(name, 'characters framed: a rewritten dad.glb loads again, the old Dad beside the new one, same pose and camera, still waving on a loop', before?.loop === true && both?.loop === true && both.last === 'wave' && both?.selected === 'nick' && both.pose === 'wave' && both.yaw === 35 && JSON.stringify(both.lineup) === '["nick"]' && (await frame.locator('.cl-before').count()) === 1, `${JSON.stringify(before)} → ${JSON.stringify(both)}`)
     await page.waitForTimeout(2500)
     await page.screenshot({ path: path.join(out, `${name}-characters-before-now.png`) })
     // A second report of the same bytes (the turn's end after the file watcher) loads nothing.
