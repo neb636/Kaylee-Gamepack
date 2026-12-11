@@ -69,6 +69,10 @@ pose (lean, settle); never jump between poses in one frame.
   - **Every dog (`puppy`) has the dogs' eyes the same way** (2026-12-11, the user's pick, tuned on the barber's
     spiky-hair pup): round, small and low, iris looking a little down, no lashes, short comma brows. The shape is
     `ROUND_EYE.puppy`, the brows `DOG_BROW`, the colors from the fur (`dogEye`).
+  - **Every elephant has the elephants' eyes the same way** (2026-12-11, the user's pick, tuned on the vet's elephant
+    patient): round, dark brown iris looking a little down, a touch of cheek, no lashes, comma brows set wide. The shape
+    is `ROUND_EYE.elephant`, the brows `ELEPHANT_BROW`, the brow color from the fur (`elephantEye`). Baan Chang's
+    hand-built elephants (`chang/elephant.ts`) aren't on the rig and keep their own eyes.
   - The user tunes eyes in the character lab and sends a link like `#/world/characters/<id>?eye=height:0.85,brow.gap:1.6`:
     copy those values into the look as they are.
   - If a head replaces the rig's face geometry after the eyes are added, call `retraceEyes` so they sit flush again.

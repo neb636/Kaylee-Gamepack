@@ -109,7 +109,7 @@ export const SPECIES_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
 export const ROUND_DEFAULTS: Partial<EyeProps> = { width: 1, height: 0.95, iris: 1, irisX: 0.75, pupil: 0.5, irisY: 0, hood: 0.12, cheek: 0, tilt: 2 }
 
 /** Each animal's round eye (2026-12-10, from the user's reference picture for that animal), under a look's own props.
- *  Iris colors are the pictures': the elephant's olive, the stork's teal (the pelican's), the raccoon's red-brown, the
+ *  Iris colors are the pictures': the stork's teal (the pelican's), the raccoon's red-brown, the
  *  gecko's amber. The monkey's stay inside its heart-shaped mask; the gecko's head has big eye sockets already
  *  (Frame.eyeSize), so its eyes are flatter. */
 export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
@@ -124,7 +124,8 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   pelican: { color: '#23807E', height: 1, spacing: 0.84 },
   raccoon: { color: '#9A3A32', spacing: 0.94 },
   gecko: { color: '#A8661E', width: 1, height: 0.8, spacing: 0.98 },
-  elephant: { color: '#6E7A34', spacing: 0.92 },
+  // Every elephant's (2026-12-11, lookEye, tuned on the vet's elephant patient): the brow color from its fur (elephantEye).
+  elephant: { color: '#3A2418', width: 0.95, height: 0.95, iris: 0.89, irisX: 0.2, pupil: 0.58, irisY: -0.3, hood: 0, cheek: 0.14, tilt: 8, spacing: 0.92 },
   monkey: { color: '#8A4A1A', width: 0.98, height: 1, spacing: 0.8, iris: 0.9 },
 }
 
@@ -139,11 +140,27 @@ export const BEAR_BROW: Partial<BrowProps> = { style: 'soft', angle: -6, length:
  *  no `eye` props of its own (lookEye); the shape is ROUND_EYE.puppy, the colors from the fur (dogEye). */
 export const DOG_BROW: Partial<BrowProps> = { style: 'comma', angle: -7, length: 1.2, thickness: 1.05, gap: 1.1 }
 
+/** Every elephant's eyes (2026-12-11, the user's pick, tuned in the lab on the vet's elephant patient): round, the
+ *  iris dark brown and looking a little down, a touch of cheek, no lashes, comma brows set wide. Like the bears', every
+ *  elephant look gets them with no `eye` props of its own (lookEye); the shape is ROUND_EYE.elephant, the brow color
+ *  from the fur (elephantEye). */
+export const ELEPHANT_BROW: Partial<BrowProps> = { style: 'comma', length: 1.2, gap: 1.35 }
+
 /** The animals whose every look has painted eyes even without `eye` props (their starting eye from `eyeFor`). */
 const EYE_FOR: Partial<Record<Species, (look: Look) => Partial<EyeProps>>> = {
   bear: (look) => bearEye(look.fur),
   polarbear: (look) => bearEye(look.fur),
   puppy: (look) => dogEye(look.fur),
+  elephant: (look) => elephantEye(look.fur),
+}
+
+/** An elephant's eyes in its own colors: the dark brown iris on every elephant (lilac, blue, grey or pink, it reads on
+ *  all of them); the brows a deep, muted shade of the fur's own hue (the patient's lilac fur #B9B3D6 gives the user's
+ *  pick #3D3446). */
+export function elephantEye(fur: string): Partial<EyeProps> {
+  const [h, s] = hsl(fur)
+  const brow = hslHex(h + 20, Math.min(0.2, s * 0.5), 0.24)
+  return { style: 'round', color: '#3A2418', lashes: false, brow: { ...ELEPHANT_BROW, color: brow } }
 }
 
 /** A dog's eyes in its own colors: the brows its fur's hue, muted and darker; the iris a warm brown a little redder
