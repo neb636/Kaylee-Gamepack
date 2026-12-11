@@ -15,10 +15,10 @@ const WALL_SECTIONS = defineSections('china', 'wall', {
   sections: [
     { id: 'story', name: 'Ye Ye tells why the wall was built (film)' },
     { id: 'riders', name: 'The riders from the north (the film from its shadow-puppet show)', params: ['from'], links: [{ label: 'The riders from the north (the film from its shadow-puppet show)', also: [{ label: 'its ending: the horses meet the wall', params: { from: 'race' } }] }] },
-    { id: 'leg1', name: 'Run! Change lanes (towers 1-3)', params: ['seed'], links: [{ label: 'Run! Change lanes (towers 1-3)', also: [{ label: 'feel lab', flags: { feel: '1' } }] }] },
-    { id: 'leg2', name: 'Jumps and cart roofs (towers 4-6)', params: ['tower', 'lanterns', 'seed'], links: [{ label: 'Jumps and cart roofs (towers 4-6)', params: { tower: '3', lanterns: '40' } }] },
+    { id: 'leg1', name: 'Run! Lanes, wall kicks, bouncy drums and boards to chop (towers 1-3)', params: ['tower', 'seed'], links: [{ label: 'Run! Lanes, wall kicks, bouncy drums and boards to chop (towers 1-3)', also: [{ label: 'the bouncy drums (from tower 2)', params: { tower: '1' } }, { label: 'the boards: the chop (tower 3)', params: { tower: '2' } }, { label: 'feel lab', flags: { feel: '1' } }] }] },
+    { id: 'leg2', name: 'Jumps, cart roofs and the chests (towers 4-6)', params: ['tower', 'lanterns', 'seed'], links: [{ label: 'Jumps, cart roofs and the chests (towers 4-6)', params: { tower: '3', lanterns: '40' }, also: [{ label: 'the chests: the second jump (tower 6)', params: { tower: '5', lanterns: '70' } }] }] },
     { id: 'kite', name: 'The dragon kite', params: ['lanterns', 'seed'], links: [{ label: 'The dragon kite', params: { lanterns: '60' } }] },
-    { id: 'leg3', name: 'Rolls, doors and the summit stairs (towers 7-9)', params: ['tower', 'lanterns', 'seed'], links: [{ label: 'Rolls, doors and the summit stairs (towers 7-9)', params: { tower: '6', lanterns: '90' } }] },
+    { id: 'leg3', name: 'Rolls, then every move up the summit stairs (towers 7-9)', params: ['tower', 'lanterns', 'seed'], links: [{ label: 'Rolls, then every move up the summit stairs (towers 7-9)', params: { tower: '6', lanterns: '90' }, also: [{ label: 'every move, up to the summit (tower 9)', params: { tower: '8', lanterns: '130' } }] }] },
     { id: 'summit', name: 'The whole wall lights up (film)', params: ['lanterns'], links: [{ label: 'The whole wall lights up (film)', params: { lanterns: '150' } }] },
     { id: 'sky', name: 'Send the sky lanterns up', params: ['lanterns'], links: [{ label: 'Send the sky lanterns up', params: { lanterns: '150' } }] },
     { id: 'party', name: 'Moon Festival party (film)' },

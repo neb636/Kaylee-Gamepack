@@ -2,7 +2,7 @@
 // he scoops a lantern, oranges and bits when he bonks a basket, the beacon fires and smoke columns of Ye Ye's memory,
 // fireworks, and her sky lanterns floating up at the end. Each kind is one instanced mesh (engine3d/floaters.ts,
 // particles.ts), so all of it costs a handful of draws.
-import { AdditiveBlending, DynamicDrawUsage, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, OctahedronGeometry, Quaternion, SphereGeometry, Vector3 } from 'three'
+import { AdditiveBlending, BoxGeometry, DynamicDrawUsage, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, OctahedronGeometry, Quaternion, SphereGeometry, Vector3 } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { Floaters } from '../../../../engine3d/floaters'
 import { Particles } from '../../../../engine3d/particles'
@@ -47,6 +47,8 @@ export class WallFx {
   readonly oranges: Floaters
   /** Bits: hay, bamboo, brick crumbs, drum flakes. */
   readonly bits: Floaters
+  /** Boards flying apart when he chops a gate, and chest lids. */
+  readonly planks: Floaters
   /** Beacon fire flickers (the memory's signal fires and the summit beacon). */
   readonly fire: Floaters
   /** Smoke columns (the memory's signals). */
@@ -67,10 +69,11 @@ export class WallFx {
     this.sparkles = new Floaters(twinkle, GOLD, 80, bag, -0.6, 2.2)
     this.oranges = new Floaters(new SphereGeometry(0.5, 10, 8), ['#FF9B36', '#FFAD4A'], 40, bag, 11, 0.4, { roll: true })
     this.bits = new Floaters(new IcosahedronGeometry(0.5, 0), ['#F4D36E', '#B8CF6A', '#C98E6A', '#E8483F'], 60, bag, 9, 0.6)
+    this.planks = new Floaters(new BoxGeometry(1.5, 0.45, 0.12), ['#F6E1B4', '#EDD3A0', '#E2C48C'], 30, bag, 12, 0.5, { roll: true })
     this.fire = new Floaters(new IcosahedronGeometry(0.5, 0), FIRE, 140, bag, -3.2, 1.2)
     this.smoke = new Floaters(new IcosahedronGeometry(0.5, 1), ['#E9E4F0', '#D8D2E2', '#F4EFF6'], 160, bag, -1.4, 0.6, { roll: false, opacity: 0.8, grow: 1.8 })
     this.fireworks = new Particles({ kind: 'spray', count: 420, colors: ['#FF8FC8', '#FFD45E', '#B79CFF', '#7FE0C4', '#FF6B6B', '#FFFFFF'], gravity: 2.2 }, bag)
-    this.root.add(this.sparkles.mesh, this.oranges.mesh, this.bits.mesh, this.fire.mesh, this.smoke.mesh, this.fireworks.mesh)
+    this.root.add(this.sparkles.mesh, this.oranges.mesh, this.bits.mesh, this.planks.mesh, this.fire.mesh, this.smoke.mesh, this.fireworks.mesh)
 
     // The fireball: a hot core in a soft glow.
     this.ballMesh = new Mesh(bag.add(new SphereGeometry(0.32, 16, 12)), bag.add(new MeshBasicMaterial({ color: '#FF9A3C', transparent: true, opacity: 0.55, blending: AdditiveBlending, depthWrite: false })))
@@ -107,10 +110,23 @@ export class WallFx {
     this.sparkles.burst(at, 3, 1.6, 1.2, 0.45, 0.11)
   }
 
+  /** The boards split under his hand: halves fly apart, a ring of sparkles where he struck. */
+  chop(at: Vector3) {
+    this.planks.burst(at, 10, 5, 4.5, 1.1, 0.5)
+    this.sparkles.ring(at, 12, 3.4, 0.5, 0.16)
+    this.bits.burst(at, 6, 3, 3, 0.7, 0.1, 0)
+  }
+
+  /** A drum threw him: a ring of sparkles off its skin. */
+  boing(at: Vector3) {
+    this.sparkles.ring(at, 10, 2.6, 0.45, 0.14)
+  }
+
   /** A bonk popped this (by look): oranges, hay, bamboo, bricks. */
   pop(look: string, at: Vector3) {
+    if (look === 'boards') this.planks.burst(at, 5, 2.4, 3, 0.9, 0.5)
     if (look === 'oranges' || look === 'baskets') this.oranges.burst(at, look === 'oranges' ? 9 : 6, 3.2, 4.2, 1.4, 0.24)
-    const c = look === 'cart' ? 0 : look === 'bamboo' ? 1 : look === 'bricks' ? 2 : look === 'drum' || look === 'banner' || look === 'lanterns' ? 3 : 0
+    const c = look === 'cart' ? 0 : look === 'bamboo' ? 1 : look === 'bricks' ? 2 : look === 'drum' || look === 'banner' || look === 'lanterns' || look === 'chests' ? 3 : 0
     this.bits.burst(at, 8, 2.6, 3.2, 0.9, 0.13, c)
   }
 
@@ -199,6 +215,7 @@ export class WallFx {
     this.sparkles.update(dt)
     this.oranges.update(dt)
     this.bits.update(dt)
+    this.planks.update(dt)
     this.fire.update(dt)
     this.smoke.update(dt)
     this.fireworks.update(dt)

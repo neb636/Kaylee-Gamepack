@@ -1,5 +1,6 @@
 // The Great Wall's QA scenarios (scripts/qa-screens.mjs, qa-pacing.mjs and qa-motion.mjs pick them up next to China's
-// own qa.mjs): each section's screen, the auto-played run, and the moves (swipes, the arrow keys, a bonk, a tower).
+// own qa.mjs): each section's screen, the auto-played run, and the moves (swipes, the arrow keys, the kung fu, a bonk,
+// a tower).
 // Not part of the app: Node runs it, Vite never sees it. The game answers on window.__chinaWallQA() (world.ts `qa`).
 import { vp } from '../../../../../../scripts/qa-lib.mjs'
 
@@ -102,6 +103,67 @@ export const motion = [
       }
       const c = await page.evaluate(() => window.__chinaWallQA().counts)
       if (c.doubles < 2) throw new Error(`expected two double jumps, got ${c.doubles}`)
+    },
+  },
+  // Kung fu. A swipe at the side wall from the outer lane: he kicks off the parapet and cartwheels back.
+  {
+    name: 'wall-kick',
+    seconds: 5,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/wall/leg1?seed=7`)
+      await running(page)
+    },
+    act: async (page) => {
+      await page.waitForTimeout(500)
+      await swipe(page, 'R')
+      await page.waitForTimeout(450)
+      await swipe(page, 'R')
+      await page.waitForTimeout(1500)
+      const c = await page.evaluate(() => window.__chinaWallQA().counts)
+      if (c.kicks < 1) throw new Error(`expected a wall kick, got ${c.kicks}`)
+    },
+  },
+  // The second stretch opens with a row of festival drums right across: no hands, and the first one throws him.
+  {
+    name: 'wall-drum-bounce',
+    seconds: 7,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/wall/leg1?seed=7&tower=1`)
+      await running(page)
+    },
+    act: (page) => page.waitForFunction(() => window.__chinaWallQA?.().counts.bounces >= 1, null, { timeout: 30000 }).then(() => page.waitForTimeout(1800)),
+  },
+  // The third stretch opens with boards right across, in slow motion: a tap, and his hand comes down through them.
+  {
+    name: 'wall-chop',
+    seconds: 8,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/wall/leg1?seed=7&tower=2`)
+      await running(page)
+    },
+    act: async (page) => {
+      await page.waitForFunction(() => { const n = window.__chinaWallQA?.().next; return n?.kind === 'K' && n.ds < 6 }, null, { timeout: 30000, polling: 30 })
+      await page.mouse.click(vp.width / 2, vp.height * 0.6)
+      await page.waitForFunction(() => window.__chinaWallQA().kungFu.chopped >= 1, null, { timeout: 10000 })
+      await page.waitForTimeout(2000)
+    },
+  },
+  // The sixth stretch opens with the chests, in slow motion: two taps, and he goes over with room to spare.
+  {
+    name: 'wall-chests',
+    seconds: 8,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/wall/leg2?seed=7&tower=5`)
+      await running(page)
+    },
+    act: async (page) => {
+      await page.waitForFunction(() => { const n = window.__chinaWallQA?.().next; return n?.kind === 'D' && n.ds < 6.5 }, null, { timeout: 30000, polling: 30 })
+      await page.mouse.click(vp.width / 2, vp.height * 0.6)
+      await page.waitForTimeout(260)
+      await page.mouse.click(vp.width / 2, vp.height * 0.6)
+      await page.waitForTimeout(2500)
+      const q = await page.evaluate(() => window.__chinaWallQA())
+      if (q.counts.doubles < 1) throw new Error(`expected a second jump, got ${q.counts.doubles}`)
     },
   },
   // No hands: he runs into things, bonks (silly, never sorry), and the wall quietly eases off.

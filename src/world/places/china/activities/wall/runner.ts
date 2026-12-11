@@ -10,21 +10,29 @@
 //   lands it's the early jump instead, so tapping along still runs and hops.
 // - Roll: a swipe down on the ground is a somersault that keeps him low for `rollT`; in the air it drops him fast and
 //   he rolls as he lands. A jump ends a roll.
+// - Wall kick: a swipe at the side wall from an outer lane darts him to the parapet; he kicks off it, springs up
+//   `kickH` and cartwheels back to his lane (once per time in the air, and from the ground). It clears what a jump does.
+// - Drum bounce (from the world): a festival drum throws him up with a twirl; his second jump is fresh again.
+// - Chop (from the world, when boards are close ahead): his hand comes down as he reaches them, `chopAt` s from now.
 // - Bumps (from the world): a stumble wobbles him back to the lane he came from; a bonk knocks him back, dizzy for a
 //   moment, and nothing can hit him again until he's going.
 import { LANES } from './course'
-import { MOVES } from './feel'
+import { KUNGFU, MOVES } from './feel'
 
 export type Act = 'left' | 'right' | 'up' | 'down'
 export type Hit = 'none' | 'stumble' | 'bonk'
 /** What an act did (for the sound and the world's reactions). */
-export type Did = 'lane' | 'wall' | 'jump' | 'double' | 'buffered' | 'roll' | 'drop' | null
+export type Did = 'lane' | 'wall' | 'kick' | 'jump' | 'double' | 'buffered' | 'roll' | 'drop' | null
 
 /** How tall he is for bumps (m above his feet): running, and curled up in a roll. */
 export const TALL = 0.95
 export const LOW = 0.5
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3
+/** Gravity going up (m/s²): from how high and how long a jump is. */
+export const gravity = () => (8 * MOVES.jumpH) / (MOVES.jumpT * MOVES.jumpT)
+/** The speed that takes him `h` m up. */
+export const launch = (h: number) => Math.sqrt(2 * gravity() * Math.max(0, h))
 
 export class Runner {
   /** Along the wall and across it (m). */
@@ -43,6 +51,16 @@ export class Runner {
   /** Used his second jump on this one, and seconds since it (for the flip; -1 none). */
   doubled = false
   flipT = -1
+  /** A wall kick: seconds since it (-1 none), which side wall (-1 left, 1 right), and whether this time in the air has
+   *  had one. */
+  kickT = -1
+  kickDir = 0
+  kicked = false
+  /** Seconds since a drum threw him (for the twirl; -1 none). */
+  spinT = -1
+  /** A chop: seconds since he wound up (-1 none) and when his hand comes down (s after that). */
+  chopT = -1
+  chopAt = 0
   /** How high what's under him is (m), last step. */
   private sup = 0
   /** Seconds left curled up in a roll, and whether a swipe down in the air is bringing him down. */
@@ -58,7 +76,7 @@ export class Runner {
   v = 0
   /** Seconds he has been running (for his stride). */
   time = 0
-  readonly counts = { lanes: 0, walls: 0, jumps: 0, doubles: 0, buffered: 0, coyote: 0, rolls: 0, drops: 0 }
+  readonly counts = { lanes: 0, walls: 0, kicks: 0, jumps: 0, doubles: 0, buffered: 0, coyote: 0, rolls: 0, drops: 0, bounces: 0, chops: 0 }
 
   constructor(s: number, lane = 1) {
     this.s = s
@@ -80,7 +98,10 @@ export class Runner {
       const to = this.lane + (a === 'left' ? -1 : 1)
       if (to < 0 || to >= LANES.length) {
         this.counts.walls++
-        return 'wall'
+        // The side wall: kick off it (one kick each time in the air; not while one is still going, or dizzy).
+        if (this.kickT >= 0 || (this.air && this.kicked) || this.hit === 'bonk') return 'wall'
+        this.kick(a === 'left' ? -1 : 1)
+        return 'kick'
       }
       this.prevLane = this.lane
       this.lane = to
@@ -130,13 +151,64 @@ export class Runner {
     this.counts.jumps++
   }
 
+  /** Off the side wall: up `kickH` from where he is, a cartwheel back to his lane. His second jump is still his. */
+  kick(dir: number) {
+    if (!this.air) this.doubled = false
+    this.vy = Math.max(this.vy, launch(KUNGFU.kickH))
+    this.air = true
+    this.roll = 0
+    this.drop = false
+    this.coyoteT = 0
+    this.bufferT = 0
+    this.flipT = -1
+    this.spinT = -1
+    this.kicked = true
+    this.kickT = 0
+    this.kickDir = dir
+    this.counts.kicks++
+  }
+  /** How far through a wall kick he is (0 none .. 1 done). */
+  get kickK() {
+    return this.kickT < 0 ? 0 : Math.min(1, this.kickT / Math.max(0.05, KUNGFU.kickT))
+  }
+
+  /** Thrown up `h` m by a drum (with a twirl) or a hop off something he landed on (`twirl` false). */
+  bounce(h: number, twirl = true) {
+    this.vy = launch(h)
+    this.air = true
+    this.roll = 0
+    this.drop = false
+    this.coyoteT = 0
+    this.bufferT = 0
+    this.doubled = false
+    this.kicked = false
+    this.flipT = -1
+    this.spinT = twirl ? 0 : -1
+    if (twirl) this.counts.bounces++
+  }
+  /** How far through a drum's twirl he is (0 none .. 1 done). */
+  get spin() {
+    return this.spinT < 0 ? 0 : Math.min(1, this.spinT / Math.max(0.05, KUNGFU.bounceT))
+  }
+
+  /** A chop: his hand comes down `at` s from now (when he reaches the boards). */
+  chop(at: number) {
+    this.chopT = 0
+    this.chopAt = Math.max(0.06, at)
+    this.counts.chops++
+  }
+  /** Seconds before (negative) or after his hand comes down; null when he isn't chopping. */
+  get chopping(): number | null {
+    return this.chopT < 0 ? null : this.chopT - this.chopAt
+  }
+
   /** The second jump: `jump2H` higher than he'd have gone (rising) or than he is (falling), with a flip. */
   double() {
-    const g = (8 * MOVES.jumpH) / (MOVES.jumpT * MOVES.jumpT)
-    const v2 = Math.sqrt(2 * g * MOVES.jump2H)
+    const v2 = launch(MOVES.jump2H)
     this.vy = Math.sqrt(Math.max(0, this.vy) ** 2 + v2 * v2)
     this.doubled = true
-    this.flipT = 0
+    // (Mid cartwheel or mid twirl he's turning already: no somersault on top.)
+    this.flipT = this.kickT >= 0 || this.spinT >= 0 ? -1 : 0
     this.drop = false
     this.bufferT = 0
     this.counts.doubles++
@@ -170,6 +242,12 @@ export class Runner {
       this.laneK = Math.min(1, this.laneK + h / Math.max(0.02, MOVES.laneT))
       this.lat = this.from + (LANES[this.lane] - this.from) * easeOut(this.laneK)
     } else this.lat = LANES[this.lane]
+    // A wall kick: out to the parapet quickly, a touch, and back.
+    if (this.kickT >= 0) {
+      const k = this.kickK
+      const out = k < 0.3 ? easeOut(k / 0.3) : 1 - ((k - 0.3) / 0.7) ** 2 * (3 - (2 * (k - 0.3)) / 0.7)
+      this.lat += this.kickDir * KUNGFU.kickOut * out
+    }
   }
 
   /** Up and down, one small step (call `across` first). */
@@ -190,6 +268,7 @@ export class Runner {
         this.air = false
         landed = true
         this.doubled = false
+        this.kicked = false
         this.flipT = -1
         if (this.drop) {
           this.drop = false
@@ -205,6 +284,9 @@ export class Runner {
     } else this.y = sup
     this.sup = sup
     if (this.flipT >= 0) this.flipT = this.flipT + h >= MOVES.flipT ? -1 : this.flipT + h
+    if (this.kickT >= 0) this.kickT = this.kickT + h >= KUNGFU.kickT ? -1 : this.kickT + h
+    if (this.spinT >= 0) this.spinT = this.spinT + h >= KUNGFU.bounceT ? -1 : this.spinT + h
+    if (this.chopT >= 0) this.chopT = this.chopT + h >= this.chopAt + 0.28 ? -1 : this.chopT + h
     this.roll = Math.max(0, this.roll - h)
     this.bufferT -= h
     this.coyoteT -= h

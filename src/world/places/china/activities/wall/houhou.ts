@@ -12,7 +12,8 @@
 //
 // The run is Subway Surfers fast: a bouncy chibi scamper whose stride follows his speed, arms pumping, the tail streaming
 // behind; a lean and a skip across lanes; a tuck going up and legs reaching down to land; a somersault in a tight ball
-// that stays under the banners; a windmill stumble; a silly bonk with stars (never sad, never hurt); hanging from the
+// that stays under the banners; the kung fu (a foot off the side wall and a cartwheel back, a twirl with his arms out
+// off a drum, his free hand up high and down through the boards); a windmill stumble; a silly bonk with stars (never sad, never hurt); hanging from the
 // dragon kite by one hand. Each pose is a set of numbers; the ones he's in are blended by weights that ease, so he flows
 // from one into the next. The run's feel is on knobs (`?feel=1`).
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, QuadraticBezierCurve3, Quaternion, ShaderMaterial, SphereGeometry, TubeGeometry, Vector3, type Object3D } from 'three'
@@ -41,6 +42,13 @@ export interface RunPose {
   roll: number
   /** How far through a second jump's flip he is (0 none .. 1 done). Optional: films and the lab leave it out. */
   flip?: number
+  /** A wall kick: how far through (0 none .. 1 done) and which side wall (-1 left, 1 right). */
+  kick?: number
+  kickDir?: number
+  /** A drum threw him: how far through the twirl (0 none .. 1 done). */
+  spin?: number
+  /** A chop: seconds before (negative) or after his hand comes down (null or left out: not chopping). */
+  chop?: number | null
   /** A lane hop: which way (-1 left, 1 right, 0 none) and how far through (0..1). */
   hop: number
   hopK: number
@@ -82,6 +90,8 @@ const BALL: V3 = [0, 0.34, 0.29]
 /** ...and its radius (he shrinks a little into it, so the whole somersault stays under a banner at 0.68 m). */
 const BALL_R = 0.39
 const BALL_SHRINK = 0.2
+/** The middle of him (root-local): a cartwheel turns about it. */
+const WHEEL: V3 = [0, 0.46, 0]
 
 const tv = new Vector3()
 const tv2 = new Vector3()
@@ -1025,6 +1035,58 @@ export class HouHou {
       o.pz += 0.1 * Math.sin(k * Math.PI * 5) * wob
       stars = smooth(span(k, 0.04, 0.16)) * (1 - smooth(span(k, 0.8, 1)))
     }
+    // ---- Kung fu, on top of whatever he's doing ----
+    const kick = p.mode === 'run' ? (p.kick ?? 0) : 0
+    const spin = p.mode === 'run' ? (p.spin ?? 0) : 0
+    // (The side wall's side of him: looking along +z, the wall's right is his -x.)
+    const sx = -(p.kickDir ?? 0)
+    if (kick > 0) {
+      // A foot out to the parapet as he leans away from it, then arms and legs wide through the cartwheel.
+      const touch = bell(span(kick, 0, 0.55))
+      const wheel = smooth(span(kick, 0.25, 0.45)) * (1 - smooth(span(kick, 0.85, 1)))
+      o.pz += sx * 0.45 * touch
+      o.hz -= sx * 0.2 * touch
+      if (sx < 0) {
+        o.ax += 0.13 * touch
+        o.ay += 0.09 * touch
+      } else {
+        o.bx += 0.13 * touch
+        o.by += 0.09 * touch
+      }
+      o.rz += (1.9 - o.rz) * wheel
+      o.lz += (-1.7 - o.lz) * wheel
+      o.rx += (0 - o.rx) * wheel
+      o.ax += 0.07 * wheel
+      o.bx += 0.07 * wheel
+      o.px += (0 - o.px) * wheel
+    }
+    if (spin > 0) {
+      // Thrown by a drum: a star, arms and legs flung wide, chin up, twirling.
+      const star = Math.sqrt(bell(spin))
+      o.rz += (1.75 - o.rz) * star
+      o.rx += (0 - o.rx) * star
+      o.lz += (-1.55 - o.lz) * star
+      o.ax += 0.08 * star
+      o.bx += 0.08 * star
+      o.ay += (0.02 - o.ay) * star
+      o.by += (0.02 - o.by) * star
+      o.px += (-0.1 - o.px) * star
+      o.hx -= 0.2 * star
+      o.sq -= 0.06 * star
+    }
+    if (p.mode === 'run' && p.chop != null) {
+      // His free hand high behind his head, then straight down through the boards as he lunges; a held finish.
+      const c = p.chop
+      const wind = smooth(span(c, -0.42, -0.16)) * (1 - smooth(span(c, -0.06, 0)))
+      const hit = smooth(span(c, -0.06, 0)) * (1 - smooth(span(c, 0.14, 0.28)))
+      o.rx += (0.55 - o.rx) * wind + (-1.5 - o.rx) * hit
+      o.rz += (2.75 - o.rz) * wind + (0.2 - o.rz) * hit
+      o.px += -0.2 * wind + 0.28 * hit
+      o.py += -0.45 * wind + 0.4 * hit
+      o.hy += 0.25 * wind - 0.2 * hit
+      o.z += 0.05 * hit
+      o.sq += -0.05 * wind + 0.07 * hit
+    }
     const lb = clamp(p.lookBack)
     o.hy += 1.25 * lb
     o.py += 0.32 * lb
@@ -1052,6 +1114,12 @@ export class HouHou {
       const k = this.w.roll
       const sc = 1 - BALL_SHRINK * k
       this.pivot(BALL, ang, 0, sc, sc * (BALL[1] + (BALL_R - BALL[1]) * k))
+    } else if (kick > 0.25) {
+      // The cartwheel back from the side wall: once round, his head going away from the wall first.
+      this.pivot(WHEEL, 0, sx * Math.PI * 2 * smooth(span(kick, 0.25, 1)))
+    } else if (spin > 0) {
+      // The twirl off a drum: once round on the spot.
+      rig.root.rotation.y = Math.PI * 2 * smooth(spin)
     } else if (p.mode === 'run' && p.air && (p.flip ?? 0) > 0) {
       // The second jump's flip: a forward somersault, tucked a little at the top.
       const f = p.flip!
