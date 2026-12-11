@@ -688,8 +688,13 @@ async function m6({ page, shot, until }) {
   // The lab goes to a feel link with state in it; view.state.path follows.
   const there = '/#/world/peru/river?feel=1&qa=m6'
   await (await lab()).evaluate((hash) => { location.hash = hash }, there.slice(1))
-  const landed = await until(async () => (await viewState(page, 'lab'))?.path === there && there, 'the feel path in view.state', 30_000).catch(() => undefined)
-  check('M6: the lab is at a feel link with state (view.state.path)', landed === there, String((await viewState(page, 'lab'))?.path))
+  // The feel lab writes the params back in its own order (FeelLab withFeel: the game's first), so match, don't compare.
+  const atFeel = (p) => typeof p === 'string' && p.startsWith('/#/world/peru/river') && /[?&]feel=1(&|$)/.test(p) && /[?&]qa=m6(&|$)/.test(p)
+  const landed = await until(async () => {
+    const p = (await viewState(page, 'lab'))?.path
+    return atFeel(p) && p
+  }, 'the feel path in view.state', 30_000).catch(() => undefined)
+  check('M6: the lab is at a feel link with state (view.state.path)', Boolean(landed), String((await viewState(page, 'lab'))?.path))
   const review = pr
     ? await until(async () => {
       const w = (await page.evaluate(async () => (await window.workbench.persistence.load()).workspaces)).find((x) => x.id === 'kg')
@@ -707,8 +712,13 @@ async function m6({ page, shot, until }) {
     const tab = card.getByRole('tab', { name: `PR #${pr.number}` })
     if (!shared) check('M6: the PR preview is shown first (no network share needed)', (await tab.getAttribute('aria-selected').catch(() => null)) === 'true')
     await tab.click().catch(() => {})
+    // Where the lab is when the card shows it: by now the game may have moved on to its section and its own state.
+    const shown = await until(async () => {
+      const p = (await viewState(page, 'lab'))?.path
+      return p?.startsWith('/#/world/peru/river') && /[?&]feel=1(&|$)/.test(p) && (await linkIn()) === `${base}${p.slice(1)}` && p
+    }, 'the preview link of where the lab is', 15_000).catch(() => undefined)
     const link = await linkIn()
-    check('M6: the PR preview link is this exact view', link === `${base}${there.slice(1)}`, link)
+    check('M6: the PR preview link is this exact view', Boolean(shown), link)
     check('M6: a QR code of it', (await card.locator('svg, canvas, img').count()) > 0)
     const note = await card.getByText(/^Not in it yet/).textContent().catch(() => '')
     console.log('  preview note:', note || '(none: everything here is pushed)')
