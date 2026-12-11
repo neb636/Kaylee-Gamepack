@@ -30,7 +30,7 @@ const WICKER = '#D9A066'
 /** Nan folk on the road (toy animals, nobody in the family). */
 export const FOLK: Look[] = [
   { species: 'monkey', height: 1.05, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'tee', color: '#8FC9F5' }, open: true },
-  { species: 'raccoon', height: 1.05, fur: '#A9A3B8', light: '#F4F0FA', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'shirt', color: '#FBE78A' }, lashes: true, open: true, eye: { style: 'round' } },
+  { species: 'raccoon', height: 1.05, fur: '#A9A3B8', light: '#F4F0FA', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'shirt', color: '#FBE78A' }, open: true },
   { species: 'beaver', height: 1.1, chub: 1.15, fur: '#B07A55', light: '#F6DCC0', dark: '#6E4A3A', ear: '#FFC2B0', outfit: { kind: 'polo', color: '#A7EBD0' }, open: true, eye: { color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } },
   { species: 'gecko', height: 1.0, fur: '#9BDB8A', light: '#E8F8D8', dark: '#5AA06A', ear: '#FFD48A', outfit: { kind: 'tee', color: '#FFB8D0' }, lashes: true, open: true, eye: { style: 'round' } },
   { species: 'bear', height: 1.15, chub: 1.2, fur: '#5E4440', light: '#FFD48A', dark: '#3A2A30', ear: '#FFB8A8', outfit: { kind: 'shirt', color: '#C9B5F7' }, open: true },
@@ -38,7 +38,7 @@ export const FOLK: Look[] = [
 /** The little ones riding pillion. */
 export const KIDS: Look[] = [
   { species: 'monkey', height: 0.75, fur: '#D49A6A', light: '#FFEEDB', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'dress', color: '#FF9CC8' }, lashes: true, open: true },
-  { species: 'raccoon', height: 0.75, fur: '#B9B3C8', light: '#F8F5FC', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'tee', color: '#8FE3C8' }, open: true, eye: { color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, irisX: 0, tilt: 6, spacing: 0.935 } },
+  { species: 'raccoon', height: 0.75, fur: '#B9B3C8', light: '#F8F5FC', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'tee', color: '#8FE3C8' }, open: true },
 ]
 
 /** A rider: their rig, how they sit and what their arms do. */
