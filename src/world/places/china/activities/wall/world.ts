@@ -10,7 +10,7 @@
 // are the sky lanterns of the ending.
 //
 // One world for the run and its films (like the Nan rice farm): the course is course.ts, the land land.ts, Hou Hou
-// houhou.ts, the things on the wall obstacles.ts, the lanterns lanterns.ts. The feel is on knobs (feel.ts, ?feel=1).
+// lanternKeeper.ts, the things on the wall obstacles.ts, the lanterns lanterns.ts. The feel is on knobs (feel.ts, ?feel=1).
 import { Scene, Vector3, type WebGLRenderer } from 'three'
 import { clamp, damp, say, speakingVoice, TO_DEG, wrapAngle } from '../../../../../sdk'
 import { watch } from '../../../../kit/knobs'
@@ -33,7 +33,7 @@ import { LANES, TOWER_N, wallCourse, type Course, type Sample } from './course'
 import { CAM, HELP, MOVES, RUN, SWIPE } from './feel'
 import { WallFx } from './fx'
 import { FengFeng } from './gust'
-import { HouHou, KITE_GRIP, STANDING, type RunPose } from './houhou'
+import { HouHou, KITE_GRIP, STANDING, type RunPose } from './lanternKeeper'
 import { Kite } from './kite'
 import { buildLand, type Land } from './land'
 import { Lanterns } from './lanterns'
@@ -501,8 +501,8 @@ export class WallWorld implements World3D {
     const running = this.mode === 'run' || this.mode === 'ready'
     if (running) this.place(dt)
     else this.hou.update(dt, STANDING)
-    // (In films and at the summit he has the rig's own shadow; the run's is for when he jumps.)
-    this.shadow.visible = running
+    // (While standing, in films and at the summit he has the rig's own shadow; the run's is for when he jumps.)
+    this.shadow.visible = this.mode === 'run'
     this.yeye.update(dt, t)
     if (this.bao.root.visible) this.bao.update(dt, t)
     if (this.dou.root.visible) this.dou.update(dt, t)
