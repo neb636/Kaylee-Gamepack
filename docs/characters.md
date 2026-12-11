@@ -78,7 +78,7 @@ pose (lean, settle); never jump between poses in one frame.
     The shape is `ROUND_EYE.monkey`, the brows `MONKEY_BROW`, the colors from the fur (`monkeyEye`). The boat race's
     macaque (`boat-trip/race/boats.ts`) isn't on the rig and keeps its own eyes.
   - **Every raccoon has the raccoons' eyes the same way** (2026-12-11, matched to the user's two reference raccoons):
-    round and big, a near-black brown iris that is mostly pupil, looking straight out, white round its sides, no lashes,
+    round and big, a near-black brown iris that is mostly pupil, looking a little down, white round its sides, no lashes,
     no painted brows (the head's white brow fur is the brow). The shape and color are `ROUND_EYE.raccoon`, the rest
     `RACCOON_EYE`; painted eyes lie straight on the mask (no cream ring), which wraps a little higher round them
     (`raccoon.ts`).

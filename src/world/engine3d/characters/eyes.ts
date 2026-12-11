@@ -123,8 +123,9 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   buffalo: { color: '#5E3418', spacing: 0.92 },
   hen: { color: '#9A4A16', spacing: 0.88 },
   pelican: { color: '#23807E', height: 1, spacing: 0.84 },
-  // Every raccoon's (2026-12-11, lookEye, from the user's two reference raccoons): big, the iris looking straight out.
-  raccoon: { color: '#3E2416', width: 1, height: 0.97, iris: 1, irisX: 0.85, pupil: 0.72, irisY: 0, hood: 0.05, cheek: 0, tilt: 2, spacing: 0.92 },
+  // Every raccoon's (2026-12-11, lookEye, from the user's two reference raccoons, then tuned by the user in the lab):
+  // big, the iris a little toward the nose and looking a little down.
+  raccoon: { color: '#3E2416', width: 1, height: 0.97, iris: 0.98, irisX: 0.5, pupil: 0.72, irisY: -0.18, hood: 0.05, cheek: 0, tilt: 2, spacing: 0.92 },
   gecko: { color: '#A8661E', width: 1, height: 0.8, spacing: 0.98 },
   // Every elephant's (2026-12-11, lookEye, tuned on the vet's elephant patient): the brow color from its fur (elephantEye).
   elephant: { color: '#3A2418', width: 0.95, height: 0.95, iris: 0.89, irisX: 0.2, pupil: 0.58, irisY: -0.3, hood: 0, cheek: 0.14, tilt: 8, spacing: 0.92 },
@@ -156,7 +157,7 @@ export const ELEPHANT_BROW: Partial<BrowProps> = { style: 'comma', length: 1.2, 
 export const MONKEY_BROW: Partial<BrowProps> = { style: 'soft', gap: 0.9, thickness: 1, angle: -1, length: 0.8 }
 
 /** Every raccoon's eyes (2026-12-11, matched to the user's two reference raccoons): round and big, a near-black brown
- *  iris that is mostly pupil, looking straight out with white round its sides, a big shine, no lashes, and no painted
+ *  iris that is mostly pupil, looking a little down, with white round its sides, a big shine, no lashes, and no painted
  *  brows (the head's white brow fur is the brow). They lie straight on the dark mask, which wraps a little higher round
  *  painted eyes (raccoon.ts). Every raccoon look gets them with no `eye` props of its own (lookEye); the shape and
  *  color are ROUND_EYE.raccoon, the same on any fur (the white round the iris keeps it off the dark mask). */
