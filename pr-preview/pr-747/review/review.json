@@ -15,6 +15,11 @@
   ],
   "pictures": [
     {
+      "title": "In DimSum: Open on iPad",
+      "after": "pics/dimsum-preview.jpg",
+      "caption": "With an open PR there are two tabs: This Mac (live, shared on your network) and PR #747 (what was last pushed). The QR is this exact view with all its state (here the feel lab on Rosa's treetops section), and it follows the lab while the card is open."
+    },
+    {
       "title": "This Mac",
       "after": "pics/dimsum-lan.jpg",
       "caption": "Share on the network, scan, and the iPad opens the same feel link (DimSum asks before sharing)."
