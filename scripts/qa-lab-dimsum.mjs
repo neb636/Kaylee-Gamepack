@@ -231,9 +231,18 @@ async function m3({ app, page, shot, until, devUrl }) {
     await shot('16-record-cancelled')
 
     // "Ask agent to undo it" after a run: git restore only what had no changes before the run. Another free fake adds
-    // a clip (new) and a line to lines.ts, which already had the Edit above, so that one must not be git-restored.
+    // a clip (new) and changes Peru's voice map, which already had uncommitted changes (an earlier recording, faked
+    // here), so the map must not be git-restored. A run lists only files matching its task's `outputs`.
     const CLIP = 'src/world/places/peru/voice/qa-undo-fake.mp3'
-    const undoFake = { ...fake, description: 'QA fake (qa-undo): a new clip and one line in lines.ts.', command: ['node', '-e', "const fs=require('fs');fs.appendFileSync(process.argv[1],'// qa-undo\\n');fs.writeFileSync(process.argv[2],'qa')", LINES.replace(root + '/', ''), CLIP, '${place}'] }
+    const MAP = 'src/world/places/peru/voice-map.json'
+    const mapBefore = readFileSync(path.join(root, MAP), 'utf8')
+    writeFileSync(path.join(root, MAP), mapBefore + '\n')
+    const undoFake = {
+      ...fake,
+      description: 'QA fake (qa-undo): a new clip, and the voice map changed again.',
+      command: ['node', '-e', "const fs=require('fs');fs.appendFileSync(process.argv[1],'\\n');fs.writeFileSync(process.argv[2],'qa')", MAP, CLIP, '${place}'],
+      outputs: ['src/world/places/*/voice/*.mp3', 'src/world/places/*/voice-map.json'],
+    }
     writeFileSync(LOCAL, JSON.stringify({ version: 1, tasks: { 'voice.record': undoFake } }, null, 2))
     await until(async () => (await definitions()).tasks.find((t) => t.id === 'voice.record')?.description?.includes('qa-undo'), 'the undo fake', 20_000).catch(() => {})
     const planAgain = async () => {
@@ -242,9 +251,11 @@ async function m3({ app, page, shot, until, devUrl }) {
     }
     await planAgain()
     await app.evaluate(() => { globalThis.qaRecordAnswers = [0] })
+    const earlier = (await runs()).length
     await record().click()
     const undone = await until(async () => {
-      const r = (await runs()).at(-1)
+      const all = await runs()
+      const r = all.length > earlier && all.at(-1)
       return r && ['succeeded', 'failed', 'cancelled'].includes(r.state) && r
     }, 'the undo fake run', 30_000).catch(() => undefined)
     await drawer.getByRole('button', { name: 'Ask agent to undo it' }).click({ timeout: 10_000 }).catch(() => {})
@@ -254,14 +265,14 @@ async function m3({ app, page, shot, until, devUrl }) {
     }, 'the undo draft', 15_000).catch(() => '')
     const [restore = '', spare = ''] = ask.split("don't `git restore` them")
     check(
-      'M3/M4: Ask agent to undo it restores the new clip with git and spares lines.ts (changed before the run)',
-      undone?.state === 'succeeded' && restore.includes(`- ${CLIP}`) && !restore.includes('lines.ts') && spare.includes('- src/world/places/peru/lines.ts'),
+      'M3/M4: Ask agent to undo it git-restores the new clip and spares the voice map (changed before the run)',
+      undone?.state === 'succeeded' && restore.includes(`- ${CLIP}`) && !restore.includes(MAP) && spare.includes(`- ${MAP}`),
       `${undone?.state} ${JSON.stringify(undone?.changedFiles)} · ${JSON.stringify(ask.slice(0, 400))}`,
     )
     await shot('16b-undo-recording-ask')
     await prompt(page).fill('')
     rmSync(path.join(root, CLIP), { force: true })
-    writeFileSync(LINES, written)
+    writeFileSync(path.join(root, MAP), mapBefore)
     writeFileSync(LOCAL, JSON.stringify({ version: 1, tasks: { 'voice.record': fake } }, null, 2))
     await planAgain().catch(() => {})
 
@@ -405,8 +416,14 @@ async function m4({ page, shot, until }) {
 
     // A turn that edits files: the Changes drawer, a diff, and Undo turn.
     await until(async () => (await prompt(page).count()) === 1, 'the composer back', 30_000)
+    // The drawer may still show an earlier turn: wait for this one's.
+    const earlierHead = (await drawerOf(page).locator('strong').first().textContent({ timeout: 1000 }).catch(() => '')) ?? ''
+    if (earlierHead) console.log('  (the drawer already showed', JSON.stringify(earlierHead), JSON.stringify((await drawerOf(page).textContent().catch(() => '')).slice(0, 200)) + ')')
     await send(page, 'EDIT the notes')
-    const head = await until(async () => (await drawerOf(page).locator('strong').first().textContent().catch(() => '')) || undefined, 'the Changes drawer', 20_000).catch(() => '')
+    const head = await until(async () => {
+      const t = await drawerOf(page).locator('strong').first().textContent().catch(() => '')
+      return t && t !== earlierHead ? t : undefined
+    }, 'the Changes drawer', 20_000).catch(() => '')
     check('M4: the turn ends and the drawer shows its changes', /^Turn \d+: 2 files changed$/.test(head), JSON.stringify(head))
     await drawerOf(page).getByRole('button', { name: /notes\.txt/ }).click()
     const shown = await until(async () => {
