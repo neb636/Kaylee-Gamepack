@@ -120,6 +120,8 @@ export class LabHub {
     if (!e.mounted) return e.setState?.({ path });
     const asked = e.connection ? await e.connection.call<{ ok: boolean }>(PAGE_METHODS.navigate, { path }).then((r) => r?.ok === true, () => false) : false;
     if (!asked) e.reopen?.(path);
+    // Kept now: shown another tab a moment later, this page never gets to say it moved.
+    if (labOf(path) === e.kind) e.setState?.({ path });
   }
 
   /** The lab an agent's command means: the one on screen, else the one opened last. */
