@@ -9,7 +9,7 @@ import { WEARABLES, type Look } from '../characters/looks'
 import { formatLook, ITEMS, PAINT_COLORS, PAINT_PARTS, PAINTS, paintOf, parseLook, SLOTS, withItem, withPaint, type ShowPose } from '../characters/style'
 import type { Pose } from '../characters/types'
 import { TUNE } from '../../../engine3d/tune'
-import { BROW_DEFAULTS, BROW_RANGE, browProps, EYE_DEFAULTS, EYE_RANGE, eyeProps } from '../../../engine3d/characters/eyes'
+import { BROW_DEFAULTS, BROW_RANGE, browProps, EYE_DEFAULTS, EYE_RANGE, eyeProps, lookEye } from '../../../engine3d/characters/eyes'
 import { BROW_STYLES, EYE_STYLES, formatEye, parseEye, withEye, type BrowProps, type EyeProps } from '../../../engine3d/characters/look'
 import { CAST, castIn, COUNTRIES, GROUPS, linesFor, variantsFor, voiceLabel, type CastEntry, type Variant } from './catalog'
 import { POSES, type Action, type Hideable, type Studio, type StudioView } from './studio'
@@ -630,13 +630,14 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
   const { view, set } = lab
   const tried = parseEye(view.eye)
   // Looks without `eye` props still have the old bead eyes: try the painted ones on them first.
-  if (!look.eye && !view.eye)
+  const start = lookEye(look)
+  if (!start && !view.eye)
     return (
       <Section title="Eyes" aside={<Toggle on={false} onChange={() => set({ eye: formatEye({ lashes: !!look.lashes }) })} label="Try the new painted eyes" />}>
         <span className="cl-sub">Old bead eyes. Switch on to try the new painted ones.</span>
       </Section>
     )
-  const own = withEye(look.eye, tried)
+  const own = withEye(start, tried)
   const p = eyeProps({ lashes: !!look.lashes, ...own }, look.species)
   // Their animal's starting eye for this style (SPECIES_EYE, ROUND_EYE): what to paste is only what differs from it.
   const base = eyeProps({ style: p.style }, look.species)

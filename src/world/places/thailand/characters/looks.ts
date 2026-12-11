@@ -54,7 +54,8 @@ export const LOOKS: Record<string, Look> = {
   // their mom (2026-11-23), with white cheeks instead of her pink, and their own cap, glasses and phones.
   // Thailand's characters have the painted eyes (eyes.ts), set on each look (not on FOX, BUFFALO or PENGUIN); Agong, Jum,
   // Joy, Bird, their kids and Ja were tuned in the lab. `eye: {}` is their animal's starting eye (eyes.ts SPECIES_EYE).
-  // Bead eyes on purpose (2026-12-10): Dad (nick), Sri, the other monkeys and bears, Koh Samet's cast but the captain,
+  // Every bear has the bears' round eyes (eyes.ts lookEye, 2026-12-11) with no `eye` of its own.
+  // Bead eyes on purpose (2026-12-10): Dad (nick), Sri, the other monkeys, Koh Samet's cast but the captain,
   // and in Nan Lung Kham, Pa Kluea, little Pa Kluea and race crowd 1, 3, 4 and 5. The coach, Moon, Pao, the captain and
   // Pa Kai tried the painted ones again on their animal's eye. Ken's sit inside his glasses. Round storybook eyes
   // (`style: 'round'`, eyes.ts ROUND_EYE, 2026-12-10, from the user's reference pictures): Jum, the coach, Moon, the

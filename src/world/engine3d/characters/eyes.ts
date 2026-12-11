@@ -15,7 +15,7 @@
 import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshToonMaterial, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector3, type Group } from 'three'
 import type { Bag } from '../dispose'
 import { toonGradient } from '../toon'
-import { BROW_STYLES, EYE_STYLES, type BrowProps, type EyeProps, type Species } from './look'
+import { BROW_STYLES, EYE_STYLES, withEye, type BrowProps, type EyeProps, type Look, type Species } from './look'
 
 /** The eye's proportions (the standard eye; a look's `eye` props scale them, EyeProps), in eye half-heights (1: from the eye's middle to its top). Outer side at -x, the nose at +x. */
 export const EYE = {
@@ -115,7 +115,9 @@ export const ROUND_DEFAULTS: Partial<EyeProps> = { width: 1, height: 0.95, iris:
 export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   puppy: { color: '#6B3A1E', spacing: 0.95 },
   panda: { color: '#5E3418', spacing: 0.95, tilt: 4 },
-  bear: { color: '#3F6FB0', width: 0.95, height: 0.9, spacing: 0.92 },
+  // Every bear's, polar bears too (2026-12-11, lookEye): the iris and brow colors come from each bear's fur (bearEye).
+  bear: { width: 0.85, height: 0.835, iris: 0.83, irisX: 0.2, pupil: 0.46, irisY: -0.3, hood: 0.1, cheek: 0.06, tilt: 5, spacing: 0.85 },
+  polarbear: { width: 0.85, height: 0.835, iris: 0.83, irisX: 0.2, pupil: 0.46, irisY: -0.3, hood: 0.1, cheek: 0.06, tilt: 5, spacing: 0.85 },
   buffalo: { color: '#5E3418', spacing: 0.92 },
   hen: { color: '#9A4A16', spacing: 0.88 },
   pelican: { color: '#23807E', height: 1, spacing: 0.84 },
@@ -123,6 +125,57 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   gecko: { color: '#A8661E', width: 1, height: 0.8, spacing: 0.98 },
   elephant: { color: '#6E7A34', spacing: 0.92 },
   monkey: { color: '#8A4A1A', width: 0.98, height: 1, spacing: 0.8, iris: 0.9 },
+}
+
+/** Every bear's eyes (2026-12-11, the user's pick, tuned in the lab on Moon): round storybook eyes, small and low
+ *  with the iris looking a little down, lashes, and big soft brows tilted kind. Every look of a bear or polar bear gets
+ *  them with no `eye` props of its own (lookEye), anywhere in the game: a new bear needs nothing. Its iris and brow
+ *  colors come from its fur (bearEye); a look's own `eye` props go over all of it. The shape is ROUND_EYE.bear. */
+export const BEAR_BROW: Partial<BrowProps> = { style: 'soft', angle: -6, length: 1.12, thickness: 1.6, gap: 1.6 }
+
+/** The animals whose every look has painted eyes even without `eye` props (their starting eye from `eyeFor`). */
+const EYE_FOR: Partial<Record<Species, (look: Look) => Partial<EyeProps>>> = {
+  bear: (look) => bearEye(look.fur),
+  polarbear: (look) => bearEye(look.fur),
+}
+
+/** A bear's eyes in its own colors: the brows its fur a shade darker (on pale fur, dark enough to show), the iris a
+ *  deep warm brown in a brown bear's own hue (Moon's fur #8A5232 gives about the user's picks #634017 and #613424); grey,
+ *  cream or white fur keeps Moon's brown iris. */
+export function bearEye(fur: string): Partial<EyeProps> {
+  const n = parseInt(fur.slice(1), 16)
+  const rgb = [n >> 16, (n >> 8) & 255, n & 255]
+  const [h, s, l] = hsl(fur)
+  const chroma = (Math.max(...rgb) - Math.min(...rgb)) / 255
+  const color = chroma > 0.15 ? hslHex(h + 8, Math.min(0.62, Math.max(0.3, s * 1.3)), 0.24) : '#634017'
+  const k = Math.min(0.7, 0.42 / Math.max(l, 0.01))
+  const brow = '#' + rgb.map((v) => Math.round(v * k).toString(16).padStart(2, '0')).join('').toUpperCase()
+  return { style: 'round', color, lashes: true, brow: { ...BEAR_BROW, color: brow } }
+}
+
+/** A look's eye props as the rig draws them: its own, over its animal's starting eye if every look of that animal has
+ *  one (EYE_FOR: every bear). Undefined: the old bead eyes. */
+export function lookEye(look: Look): Partial<EyeProps> | undefined {
+  const start = EYE_FOR[look.species]?.(look)
+  return start ? withEye(start, look.eye ?? {}) : look.eye
+}
+
+function hsl(c: string): [number, number, number] {
+  const n = parseInt(c.slice(1), 16)
+  const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min
+  if (!d) return [0, 0, l]
+  const s = d / (1 - Math.abs(2 * l - 1))
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+  return [(h * 60 + 360) % 360, s, l]
+}
+
+function hslHex(h: number, s: number, l: number): string {
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12
+    return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))))
+  }
+  return '#' + [f(0), f(8), f(4)].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()
 }
 
 /** The most each number may go either way (the lab's sliders use the same). */

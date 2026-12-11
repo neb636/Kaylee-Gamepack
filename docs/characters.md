@@ -59,8 +59,13 @@ pose (lean, settle); never jump between poses in one frame.
   soft/arch/straight/bushy/comma (a short thick dash, for round eyes); leave `brow` unset to keep the head's own brows, `null` for none. Every number is clamped to
   `EYE_RANGE` / `BROW_RANGE`, so eyes differ like people's without changing style. Each animal has a starting eye
   under the look's props (`SPECIES_EYE` in `eyes.ts`: size, spacing, iris position, a lighter iris on dark fur), so a
-  new monkey or bear starts from `eye: {}`; when a lab tweak suits every one of that animal, move it there. A look without `eye` still gets the
+  new monkey starts from `eye: {}`; when a lab tweak suits every one of that animal, move it there. A look without `eye` still gets the
   old ink beads; give it `eye` props when you touch it.
+  - **Every bear (and polar bear) has the bears' eyes, with no `eye` of its own** (2026-12-11, the user's pick, tuned
+    on Moon): round, small and low, iris looking a little down, lashes, big soft brows. `lookEye` in `eyes.ts` adds
+    them; the shape is `ROUND_EYE.bear`, the brows `BEAR_BROW`, and the iris and brow colors come from the bear's fur
+    (`bearEye`). A new bear needs nothing. Its own `eye` props go over the bears' eyes, so only set what differs (Moon
+    sets the user's exact browns). To give another animal one eye for every look, add it to `EYE_FOR`.
   - The user tunes eyes in the character lab and sends a link like `#/world/characters/<id>?eye=height:0.85,brow.gap:1.6`:
     copy those values into the look as they are.
   - If a head replaces the rig's face geometry after the eyes are added, call `retraceEyes` so they sit flush again.
