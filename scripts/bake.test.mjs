@@ -376,3 +376,22 @@ test("tasks: what the lab runs is declared, verify and the build-backed tasks ar
     for (const [name, arg] of Object.entries(t.args ?? {}))
       if (arg.type === 'array') assert.deepEqual(Object.keys(arg.items).filter((k) => !['type', 'pattern', 'enum'].includes(k)), [], `${id}.${name}: an array item takes only type, pattern, enum`)
 })
+
+test("ipad: the QR opens this exact view, on this Mac's network or on the PR's preview; none for a closed PR", async () => {
+  const { lanLink, previewLink, notInPreview } = await import('../.dimsum/extensions/lab/ipad.ts')
+  const path = '/#/world/peru/river?feel=1&feel.river.speed=1.4'
+  assert.equal(lanLink('http://192.168.1.20:5173/', path), `http://192.168.1.20:5173${path}`)
+  assert.equal(lanLink(undefined, path), undefined)
+  const review = { provider: 'github', number: 747, state: 'open', url: 'https://github.com/neb636/Kaylee-Gamepack/pull/747' }
+  assert.equal(previewLink(review, path), `https://neb636.github.io/Kaylee-Gamepack/pr-preview/pr-747/${path.slice(1)}`)
+  assert.equal(previewLink({ ...review, state: 'draft' }, '/?x=1#/world/lab'), 'https://neb636.github.io/Kaylee-Gamepack/pr-preview/pr-747/?x=1#/world/lab', 'a query before the hash is kept')
+  assert.equal(previewLink({ ...review, url: 'https://github.com/Neb636/Kaylee-Gamepack/pull/747' }, '/#/world/lab'), 'https://neb636.github.io/Kaylee-Gamepack/pr-preview/pr-747/#/world/lab', "Pages' host is lower case")
+  for (const state of ['merged', 'closed']) assert.equal(previewLink({ ...review, state }, path), undefined, `a ${state} PR has no preview`)
+  assert.equal(previewLink(undefined, path), undefined)
+  assert.equal(previewLink({ ...review, provider: 'gitlab' }, path), undefined)
+  assert.equal(previewLink({ ...review, number: 12 }, path), undefined, 'the URL and the number must agree')
+  assert.equal(previewLink({ ...review, url: 'https://evil.example/neb636/Kaylee-Gamepack/pull/747' }, path), undefined)
+  assert.equal(notInPreview({ ahead: 0, changes: [], upstream: 'origin/x' }), undefined)
+  assert.equal(notInPreview({ ahead: 2, changes: [{}], upstream: 'origin/x' }), "Not in it yet: 2 commits aren't pushed, and changes aren't committed.")
+  assert.equal(notInPreview({ ahead: 0, changes: [] }), "Not in it yet: this branch isn't pushed.")
+})

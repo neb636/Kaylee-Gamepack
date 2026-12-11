@@ -26,6 +26,7 @@ import { BUILDS, COMPOSER, LAB_EVENTS, LAB_FILE_GLOBS, LAB_METHODS, VERIFY, isLa
 import { ChangesDrawer } from "./changes";
 import { LabHub, labStatus, type LabEntry, type LastTurn } from "./hub";
 import { labMethods, saveCast, saveColors, saveKnobs, saveLine, savePng } from "./methods";
+import { lanLink, notInPreview, previewLink, type Review } from "./ipad";
 import { object, optional, string } from "./schema";
 import { distClash, followRun, isActive, planVoice, runState, runTask, type LabRun } from "./tasks";
 
@@ -247,6 +248,8 @@ function LabView({ ctx, hub, props, onMount }: { ctx: ExtensionContext; hub: Lab
   }), [methods, agent]);
 
   const path = here?.path ?? framePath;
+  // The PR's preview of this view, while the branch has an open pull request (M6).
+  const preview = previewLink(workspace.review, path);
   const drawer = saved.drawer === true ? "task" : saved.drawer || undefined;
   // The drawer is a sibling under the frame, never a Split around it: wrapping the frame in one when the drawer opens
   // would remount it, and the page would reload in the middle of a recording.
@@ -264,7 +267,7 @@ function LabView({ ctx, hub, props, onMount }: { ctx: ExtensionContext; hub: Lab
           onConnect={(connection) => { entry.connection = connection; }}
           style={styles.frame}
         />
-        {ipad && dev ? <IpadCard ctx={ctx} dev={dev} path={path} onClose={() => setIpad(false)} /> : null}
+        {ipad && (dev?.lanAllowed || preview) ? <IpadCard ctx={ctx} dev={dev} review={workspace.review} path={path} onClose={() => setIpad(false)} /> : null}
         {menu ? <RunCard ctx={ctx} here={here} path={path} onRun={startRun} onClose={() => setMenu(false)} /> : null}
       </div>
       {drawer === "changes" && saved.lastTurn ? (
@@ -300,8 +303,8 @@ function LabView({ ctx, hub, props, onMount }: { ctx: ExtensionContext; hub: Lab
         <button type="button" style={styles.button} aria-expanded={menu} title="A reel of this view, a character's contact sheet, every screen's screenshots, npm run verify" onClick={() => { setMenu(!menu); setIpad(false); }}>
           Run…
         </button>
-        {dev?.lanAllowed ? (
-          <button type="button" style={styles.button} aria-expanded={ipad} onClick={() => { setIpad(!ipad); setMenu(false); }}>
+        {dev?.lanAllowed || preview ? (
+          <button type="button" style={styles.button} aria-expanded={ipad} title="A QR code of this exact view for the iPad: from this Mac, or the PR's preview" onClick={() => { setIpad(!ipad); setMenu(false); }}>
             Open on iPad
           </button>
         ) : null}
@@ -436,10 +439,26 @@ function TaskDrawer({ ctx, runId, onClose, onUndo, onAttach }: {
   );
 }
 
-/** "Open on iPad": shares the dev server on the local network (DimSum asks first) and shows a QR of this exact view. */
-function IpadCard({ ctx, dev, path, onClose }: { ctx: ExtensionContext; dev: ServiceState; path: string; onClose: () => void }) {
+/**
+ * "Open on iPad" (M1, M6): a QR of this exact view (the lab's live path, every bit of its state included) two ways. On
+ * this Mac: the dev server shared on the local network (DimSum asks first), live. The PR's preview: what was last
+ * pushed, on GitHub Pages, offered while the branch has an open pull request (DimSum's `workspace.review`).
+ */
+function IpadCard({ ctx, dev, review, path, onClose }: { ctx: ExtensionContext; dev: ServiceState | undefined; review: Review | undefined; path: string; onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const preview = previewLink(review, path);
+  const lanOk = Boolean(dev?.lanAllowed);
+  const [via, setVia] = useState<"lan" | "preview">(() => (lanOk && (dev?.lan || !preview) ? "lan" : "preview"));
+  const shown = !preview ? "lan" : !lanOk ? "preview" : via;
+  // What the preview lacks: asked when it's shown (a push or a commit since then shows on the next open).
+  const [missing, setMissing] = useState<string>();
+  useEffect(() => {
+    if (shown !== "preview") return;
+    let live = true;
+    void ctx.sourceControl?.status().then((s) => { if (live) setMissing(notInPreview(s)); }, () => undefined);
+    return () => { live = false; };
+  }, [shown]);
   const share = async (on: boolean) => {
     setBusy(true);
     setError(undefined);
@@ -447,13 +466,31 @@ function IpadCard({ ctx, dev, path, onClose }: { ctx: ExtensionContext; dev: Ser
     catch (e) { setError(e instanceof Error ? e.message : String(e)); }
     finally { setBusy(false); }
   };
-  const link = dev.lan && dev.lanUrl ? new URL(path, dev.lanUrl).href : undefined;
+  const lan = dev?.lan ? lanLink(dev.lanUrl, path) : undefined;
   return (
     <div style={styles.card} role="dialog" aria-label="Open on iPad">
-      {link ? (
+      {preview && lanOk ? (
+        <div style={styles.row} role="tablist" aria-label="Where the iPad opens it">
+          <button type="button" role="tab" aria-selected={shown === "lan"} style={{ ...styles.button, ...(shown === "lan" ? styles.chosen : {}) }}
+            title="Live from this Mac: every change shows at once" onClick={() => setVia("lan")}>This Mac</button>
+          <button type="button" role="tab" aria-selected={shown === "preview"} style={{ ...styles.button, ...(shown === "preview" ? styles.chosen : {}) }}
+            title="The PR's preview on GitHub Pages: what was last pushed" onClick={() => setVia("preview")}>PR #{review!.number}</button>
+        </div>
+      ) : null}
+      {shown === "preview" && preview ? (
         <>
-          <ctx.ui.QrCode value={link} size={200} label="Scan with the iPad's camera" />
-          <code style={styles.link}>{link}</code>
+          <ctx.ui.QrCode value={preview} size={200} label="Scan with the iPad's camera" />
+          <code style={styles.link}>{preview}</code>
+          <p style={styles.text}>The PR's preview: what was last pushed, a few minutes after each push. No Mac needed.</p>
+          {missing ? <p style={{ ...styles.text, color: "var(--wb-status-warning)" }}>{missing}</p> : null}
+          <div style={styles.row}>
+            <button type="button" style={styles.button} onClick={onClose}>Done</button>
+          </div>
+        </>
+      ) : lan ? (
+        <>
+          <ctx.ui.QrCode value={lan} size={200} label="Scan with the iPad's camera" />
+          <code style={styles.link}>{lan}</code>
           <div style={styles.row}>
             <button type="button" style={styles.button} disabled={busy} onClick={() => void share(false)}>Stop sharing</button>
             <button type="button" style={styles.button} onClick={onClose}>Done</button>
@@ -463,7 +500,7 @@ function IpadCard({ ctx, dev, path, onClose }: { ctx: ExtensionContext; dev: Ser
         <>
           <p style={styles.text}>Share this worktree's dev server on the local network, then scan the code with the iPad.</p>
           <div style={styles.row}>
-            <button type="button" style={styles.button} disabled={busy || dev.state === "starting"} onClick={() => void share(true)}>
+            <button type="button" style={styles.button} disabled={busy || !dev || dev.state === "starting"} onClick={() => void share(true)}>
               {busy ? "Sharing…" : "Share on the network"}
             </button>
             <button type="button" style={styles.button} onClick={onClose}>Cancel</button>
@@ -520,6 +557,7 @@ const styles = {
   },
   link: { fontSize: "var(--wb-font-size-xs)", wordBreak: "break-all", color: "var(--wb-text-secondary)", userSelect: "all" },
   row: { display: "flex", gap: "var(--wb-space-2)" },
+  chosen: { background: "var(--wb-accent)", borderColor: "var(--wb-accent)", color: "var(--wb-accent-text)" },
   text: { margin: 0, color: "var(--wb-text-secondary)", whiteSpace: "normal" },
 } satisfies Record<string, CSSProperties>;
 
