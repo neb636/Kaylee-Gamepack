@@ -1,0 +1,146 @@
+// The lab's side of DimSum (.dimsum/extensions/lab/): when the lab is shown inside DimSum, this connects over the page
+// bridge (page-bridge.ts, DimSum's own client, copied in) and tells the extension where the lab is, so a reload or a
+// restart opens it there again. Deployed (Pages, the iPad) there's no DimSum: `connect()` gives up after 300 ms and the
+// lab works exactly as it always has.
+//
+// Lab chunks only: LabBar is its one caller, so the kid routes never load this or wait on it. It connects lazily, on the
+// first lab mount, never at app start.
+import { useEffect, useSyncExternalStore } from 'react'
+import { connect, type Bridge, type BridgeContext } from './page-bridge'
+import { LAB_METHODS, isLabPath, type LabHere, type LabTabId } from './protocol'
+
+export type LabHostState =
+  /** Not asked yet, or still waiting for DimSum's answer. */
+  | { status: 'idle' | 'connecting' }
+  /** Shown inside DimSum. */
+  | { status: 'framed'; context: BridgeContext }
+  /** Opened plainly (a browser tab, the deployed lab, the iPad). */
+  | { status: 'plain' }
+
+let state: LabHostState = { status: 'idle' }
+let bridge: Bridge | undefined
+let started: Promise<Bridge | undefined> | undefined
+const listeners = new Set<() => void>()
+const set = (next: LabHostState) => {
+  state = next
+  listeners.forEach((l) => l())
+}
+
+/** Connects once (the first call), and resolves with the bridge, or undefined when the page isn't inside DimSum. */
+export function labHost(): Promise<Bridge | undefined> {
+  started ??= (async () => {
+    set({ status: 'connecting' })
+    const b = await connectPatiently()
+    if (!b) {
+      set({ status: 'plain' })
+      return undefined
+    }
+    bridge = b
+    set({ status: 'framed', context: b.context })
+    b.onContextChanged((context) => set({ status: 'framed', context }))
+    followLocation(b)
+    return b
+  })()
+  return started
+}
+
+/**
+ * `connect()` answers undefined at once in a page that isn't framed (Pages, the iPad, a browser tab), so only a framed
+ * lab ever waits here, and nothing waits on it. Framed, the 300 ms default is too short while the frame's thread is
+ * busy loading a lab chunk: the timer can run before DimSum's answer (seen on a cold Vite start in WebKit). So it asks
+ * again with longer waits; each hello replaces DimSum's previous connection.
+ */
+async function connectPatiently(): Promise<Bridge | undefined> {
+  for (const timeout of [1000, 2500, 5000]) {
+    const b = await connect({ timeout, client: { name: 'kaylee-lab', version: '1' } }).catch(() => undefined)
+    if (b || window.parent === window) return b
+  }
+  return undefined
+}
+
+/** Where the lab stands with DimSum. Mounting it is what starts the connection. */
+export function useLabHost(): LabHostState {
+  useEffect(() => void labHost(), [])
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l)
+      return () => listeners.delete(l)
+    },
+    () => state,
+  )
+}
+
+/** Calls the extension's `method` when framed; does nothing otherwise. A refused call is logged, never thrown at the lab. */
+export function callLab<T = unknown>(method: string, params?: unknown): Promise<T | undefined> {
+  if (!bridge || !bridge.methods.includes(method)) return Promise.resolve(undefined)
+  return bridge.call<T>(method, params).catch((error: unknown) => {
+    console.warn(`Lab bridge: ${method} failed:`, error)
+    return undefined
+  })
+}
+
+/** The lab tab a link opens, if it's a lab link at all (World.tsx decides the same from the route). */
+export function tabOf(hash: string): LabTabId | undefined {
+  const [path, query = ''] = hash.replace(/^#/, '').split('?')
+  const [, first, second] = path.split('/')
+  if (first !== 'world') return undefined
+  if (second === 'characters' || second === 'dialogue') return second
+  const params = new URLSearchParams(query)
+  if (second && second !== 'lab' && params.has('cam')) return 'camera'
+  if (params.has('feel')) return 'feel'
+  return undefined
+}
+
+const LABEL: Record<LabTabId, string> = { characters: 'Characters', camera: 'Camera', feel: 'Feel', dialogue: 'Dialogue' }
+
+/** `lab.here` for the address bar as it is now. */
+export function hereNow(loc: Pick<Location, 'pathname' | 'search' | 'hash'> = location): LabHere {
+  const path = `${loc.pathname}${loc.search}${loc.hash}`
+  const tab = tabOf(loc.hash)
+  const [route] = loc.hash.replace(/^#\/world\/?/, '').split('?')
+  const where = tab === 'characters' || tab === 'dialogue' ? route.split('/').slice(1).join('/') : route
+  const label = tab ? (where ? `${LABEL[tab]} · ${decodeSafe(where)}` : LABEL[tab]) : where ? decodeSafe(where) : 'World map'
+  return { path, ...(tab ? { tab } : {}), label }
+}
+
+const decodeSafe = (s: string) => {
+  try {
+    return decodeURIComponent(s)
+  } catch {
+    return s
+  }
+}
+
+/** How long the address bar must sit still before `lab.here` goes: a game writes its state with replaceState as she plays. */
+const SETTLE_MS = 250
+
+/**
+ * Tells the extension where the lab is whenever the address changes. The labs and the games write the URL with
+ * `history.replaceState` (no hashchange fires), so both history methods are wrapped too.
+ */
+function followLocation(b: Bridge) {
+  if (!b.methods.includes(LAB_METHODS.here)) return
+  let last = ''
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const send = () => {
+    timer = undefined
+    const here = hereNow()
+    if (here.path === last || !isLabPath(here.path)) return
+    last = here.path
+    void callLab(LAB_METHODS.here, here)
+  }
+  const schedule = () => {
+    if (timer !== undefined) clearTimeout(timer)
+    timer = setTimeout(send, SETTLE_MS)
+  }
+  for (const name of ['pushState', 'replaceState'] as const) {
+    const original = history[name]
+    history[name] = function (this: History, ...args: Parameters<History['pushState']>) {
+      original.apply(this, args)
+      schedule()
+    }
+  }
+  window.addEventListener('hashchange', schedule)
+  window.addEventListener('popstate', schedule)
+  schedule()
+}

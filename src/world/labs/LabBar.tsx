@@ -6,6 +6,7 @@ import { useEffect } from 'react'
 import { go, worldLink } from '../../router'
 import { isFeelParam } from '../kit/knobs'
 import { firstScene, sceneHere } from './ScenePicker'
+import { useLabHost } from './bridge/host'
 import './lab.css'
 
 export type LabTab = 'characters' | 'camera' | 'feel' | 'dialogue'
@@ -175,8 +176,11 @@ export function LabBar({ active, place, activity, section }: { active: LabTab; p
   }, [active, place, activity, section])
 
   const here = { place, activity }
+  // Inside DimSum the bar says which worktree and branch this lab is (each worktree runs its own dev server).
+  const host = useLabHost()
+  const ws = host.status === 'framed' ? host.context.workspace : undefined
   return (
-    <header className="lab-bar">
+    <header className={ws ? 'lab-bar framed' : 'lab-bar'}>
       <button
         className="lab-home"
         aria-label="Back to the world map"
@@ -213,6 +217,19 @@ export function LabBar({ active, place, activity, section }: { active: LabTab; p
           </a>
         ))}
       </nav>
+      {ws && (
+        <span className="lab-where" data-testid="lab-where" title={`DimSum: ${ws.worktree ? 'worktree' : 'checkout'} ${ws.name}${ws.branch ? ` on ${ws.branch}` : ''}`}>
+          {/* A worktree named after its branch (wb/session-1 → wb-session-1) shows the branch alone. */}
+          {ws.branch && ws.branch.replace(/[/\\]/g, '-') === ws.name ? (
+            ws.branch
+          ) : (
+            <>
+              {ws.name}
+              {ws.branch ? <span className="lab-where-branch"> · {ws.branch}</span> : null}
+            </>
+          )}
+        </span>
+      )}
     </header>
   )
 }

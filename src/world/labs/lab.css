@@ -1922,7 +1922,32 @@
   width: 78px;
   flex: none;
 }
+/* Inside DimSum: which worktree and branch this lab is, where the spacer was. */
+.lab-bar.framed::after {
+  display: none;
+}
+.lab-where {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 240px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lab-where-branch {
+  font-weight: 500;
+}
 @media (max-width: 620px) {
+  .lab-where {
+    display: none;
+  }
   .lab-name,
   .lab-bar::after {
     display: none;
