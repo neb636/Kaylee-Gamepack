@@ -30,7 +30,7 @@ import {
   type VoicePlan,
 } from '../bridge/protocol'
 import { keyOf, type LineTools } from './parts'
-import type { Script, ScriptLine } from './script'
+import { straighten, type Script, type ScriptLine } from './script'
 
 /** A recording (or another voice.record run) of one place, as the page last heard it. */
 export interface RunView {
@@ -69,8 +69,6 @@ interface FileChanges {
 const kept: Record<string, RunView> = import.meta.env.DEV ? ((globalThis as { __kayleeLabRuns?: Record<string, RunView> }).__kayleeLabRuns ??= {}) : {}
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
 const isLinePlace = (place: string): place is LinePlace => (LINE_PLACES as readonly string[]).includes(place)
-/** Straight quotes only (curly ones fail the transcription check); a Mac may type curly ones. */
-export const straighten = (text: string) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
 /** Which place a lines.ts or a cast.json belongs to: `world`, a country, or `sdk` (Sparkle's, every place). */
 function placeOfFile(path: string): string | undefined {
   if (path === 'src/world/lines.ts') return 'world'
@@ -96,6 +94,8 @@ export function useStudio(refresh: (place: string) => void, loaded: () => string
   const [, setVersion] = useState(0)
   const bump = () => setVersion((v) => v + 1)
   const asked = useRef(new Set<string>())
+  // Each place's words changed this many times (lines.ts or cast.json): a plan asked before a change is stale.
+  const revs = useRef(new Map<string, number>())
 
   /** A lines.ts where the branch left main, fetched once per place. */
   const wantBase = (place: string) => {
@@ -163,8 +163,11 @@ export function useStudio(refresh: (place: string) => void, loaded: () => string
   /** What Record would record in `place`. */
   const plan = async (place: string) => {
     setPlans((p) => ({ ...p, [place]: { busy: true } }))
+    const rev = revs.current.get(place) ?? 0
     try {
       const r = await callLabOrThrow<PlanResult>(LAB_METHODS.plan, { place })
+      // The words changed while it counted: Plan again.
+      if ((revs.current.get(place) ?? 0) !== rev) return setPlans((p) => ({ ...p, [place]: { busy: false } }))
       setPlans((p) => ({ ...p, [place]: 'plan' in r ? { busy: false, plan: r.plan } : { busy: false, error: r.error } }))
     } catch (error) {
       setPlans((p) => ({ ...p, [place]: { busy: false, error: message(error) } }))
@@ -229,6 +232,8 @@ export function useStudio(refresh: (place: string) => void, loaded: () => string
     for (const p of places) if (loaded().includes(p)) refresh(p)
     // A plan counted the words and voices as they were: a changed lines.ts or cast.json (a save that waited for the
     // agent's turn, or the agent's own edit) makes it stale, and Record records from the files, so Plan again.
+    // A plan still counting is dropped when it answers.
+    for (const p of places) revs.current.set(p, (revs.current.get(p) ?? 0) + 1)
     if (places.size) setPlans((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !places.has(k) || x[k].busy)))
     if (clips.length || all.some((f) => f.endsWith('voice-map.json'))) bump()
   }

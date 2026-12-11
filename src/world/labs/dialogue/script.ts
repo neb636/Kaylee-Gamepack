@@ -63,6 +63,9 @@ export interface Group {
 /** The country's single top-level lines (trophy, passport...), gathered into one group. */
 export const LOOSE = '_other'
 
+/** Straight quotes only (curly ones fail the transcription check); a Mac may type curly ones. */
+export const straighten = (text: string) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+
 export interface Script {
   place: string
   speakers: Record<string, Speaker>

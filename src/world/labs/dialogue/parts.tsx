@@ -7,7 +7,7 @@ import { PROVIDER_NAME, providerOf } from '../../../sdk/voice-request'
 import { Icon, IconButton } from '../ui'
 import { useLabSaved } from '../bridge/host'
 import { LAB_METHODS, QUEUED_NOTE } from '../bridge/protocol'
-import { humanize, LOOSE, WORLD, type ScriptLine, type Speaker } from './script'
+import { humanize, LOOSE, straighten, WORLD, type ScriptLine, type Speaker } from './script'
 import type { LineMark } from './studio'
 
 // ---------------------------------------------------------------- who
@@ -143,25 +143,23 @@ export function LineRow({
   const [draft, setDraft] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  // Waiting for the agent's turn to end (M4): the editor stays open with the new words until they're in the file.
-  const [queued, setQueued] = useState(false)
-  useEffect(() => {
-    if (!queued) return
-    setQueued(false)
-    setDraft(null)
-  }, [line.text])
-  // Refused once the turn ended (the agent changed this line meanwhile): say why, and keep the words to try again.
+  // Waiting for the agent's turn to end (M4): the editor stays open with the new words until the extension says how
+  // that save went (lab.saved). The line's text changing meanwhile may be the agent's own edit, so it doesn't count.
+  const [queued, setQueued] = useState<string | null>(null)
   useLabSaved((note) => {
-    if (!queued || note.method !== LAB_METHODS.saveLine || note.params.key !== keyOf(line) || note.result.saved) return
-    setQueued(false)
-    setError(note.result.found !== undefined ? `It says “${note.result.found}” in the file now: reload and try again` : note.result.message)
+    if (queued === null || note.method !== LAB_METHODS.saveLine || note.params.key !== keyOf(line) || note.params.to !== queued) return
+    setQueued(null)
+    if (note.result.saved) {
+      setDraft(null)
+      setError('')
+    } else setError(note.result.found !== undefined ? `It says “${note.result.found}” in the file now: reload and try again` : note.result.message)
   })
   const ab = hasBefore(line.line)
   const edit = tools?.edit
   // Closing the editor doesn't take back a save that waits: it still goes in when the turn ends.
   const close = () => {
     setDraft(null)
-    setQueued(false)
+    setQueued(null)
   }
   const save = async () => {
     if (!edit?.ok || draft === null) return
@@ -169,7 +167,7 @@ export function LineRow({
     setBusy(true)
     const problem = await edit.save(draft)
     setBusy(false)
-    if (problem === QUEUED_NOTE) setQueued(true)
+    if (problem === QUEUED_NOTE) setQueued(straighten(draft.trim()))
     else if (problem) setError(problem)
     else {
       setDraft(null)
@@ -211,14 +209,14 @@ export function LineRow({
               }}
             />
             <div className="dl-edit-row">
-              <button type="submit" className="cl-btn primary" disabled={busy || queued || !draft.trim()}>
-                {busy ? 'Saving…' : queued ? 'Waiting…' : 'Save'}
+              <button type="submit" className="cl-btn primary" disabled={busy || queued !== null || !draft.trim()}>
+                {busy ? 'Saving…' : queued !== null ? 'Waiting…' : 'Save'}
               </button>
               <button type="button" className="cl-btn" disabled={busy} onClick={close}>
                 Cancel
               </button>
               <span className={`cl-sub${error ? ' dl-flag' : ''}`} role={error ? 'alert' : undefined}>
-                {error || (queued ? `${QUEUED_NOTE}.` : `Into ${keyOf(line)}. Then Plan and Record to hear it.`)}
+                {error || (queued !== null ? `${QUEUED_NOTE}.` : `Into ${keyOf(line)}. Then Plan and Record to hear it.`)}
               </span>
             </div>
           </form>

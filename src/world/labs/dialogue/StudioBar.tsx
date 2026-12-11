@@ -4,7 +4,8 @@
 // into the character's cast.json.
 import { useState } from 'react'
 import { PROVIDER_NAME, providerOf } from '../../../sdk/voice-request'
-import type { CastPlace } from '../bridge/protocol'
+import { useLabSaved } from '../bridge/host'
+import { LAB_METHODS, QUEUED_NOTE, type CastPlace } from '../bridge/protocol'
 import type { Script, Speaker } from './script'
 import type { RunView, Studio } from './studio'
 
@@ -85,8 +86,18 @@ export function LeverEditor({ studio, speaker, home }: { studio: Studio; speaker
   const [v, setV] = useState(start)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
-  if (!studio.canCast) return null
+  // A save waiting for the agent's turn to end (M4): the form stays open until the extension says how it went.
+  const [queued, setQueued] = useState(false)
   const place = (speaker.global ? 'sdk' : home) as CastPlace
+  useLabSaved((n) => {
+    if (!queued || n.method !== LAB_METHODS.saveCast || n.params.speaker !== speaker.id || n.params.place !== place) return
+    setQueued(false)
+    if (n.result.saved) {
+      setNote('')
+      setOpen(false)
+    } else setNote(n.result.message)
+  })
+  if (!studio.canCast) return null
   const eleven = providerOf(c) === 'elevenlabs'
   if (!open)
     return (
@@ -112,7 +123,8 @@ export function LeverEditor({ studio, speaker, home }: { studio: Studio; speaker
     setBusy(true)
     const problem = await studio.saveCast(place, speaker.id, Object.fromEntries(keys.map((k) => [k, now[k]])), Object.fromEntries(keys.map((k) => [k, was[k]])))
     setBusy(false)
-    if (problem) setNote(problem)
+    if (problem === QUEUED_NOTE) setQueued(true)
+    else if (problem) setNote(problem)
     else setOpen(false)
   }
   return (
@@ -141,13 +153,24 @@ export function LeverEditor({ studio, speaker, home }: { studio: Studio; speaker
         <span className="cl-sub">{eleven ? 'Notes for people: ElevenLabs doesn’t hear it.' : 'Sent with every line.'}</span>
       </label>
       <div className="dl-edit-row">
-        <button type="submit" className="cl-btn primary" disabled={busy}>
-          {busy ? 'Saving…' : 'Save levers'}
+        <button type="submit" className="cl-btn primary" disabled={busy || queued}>
+          {busy ? 'Saving…' : queued ? 'Waiting…' : 'Save levers'}
         </button>
-        <button type="button" className="cl-btn" disabled={busy} onClick={() => setOpen(false)}>
+        {/* Cancel doesn't take back a save that waits: it still goes in when the turn ends. */}
+        <button
+          type="button"
+          className="cl-btn"
+          disabled={busy}
+          onClick={() => {
+            setOpen(false)
+            setQueued(false)
+          }}
+        >
           Cancel
         </button>
-        <span className={note ? 'dl-flag' : 'cl-sub'}>{note || 'A change (except the name) re-records only their lines: Plan, then Record.'}</span>
+        <span className={note ? 'dl-flag' : 'cl-sub'} role={note ? 'alert' : undefined}>
+          {note || (queued ? `${QUEUED_NOTE}.` : 'A change (except the name) re-records only their lines: Plan, then Record.')}
+        </span>
       </div>
     </form>
   )

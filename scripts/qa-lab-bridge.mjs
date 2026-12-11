@@ -110,6 +110,7 @@ const fixture = (src) => `<!doctype html><meta charset="utf-8"><title>DimSum fix
       if (data.method === 'lab.ask') { window.asks.push(data.params); return reply({ ok: true }); }
       if (data.method === 'composer.setDraft') { window.drafts.push(data.params); return reply(null); }
       if (data.method === 'composer.focus') return reply(null);
+      if (data.method === 'lab.saveCast') { (window.casts ??= []).push(data.params); return reply(window.agentWorking ? { queued: true } : { saved: true, changed: true }); }
       if (data.method === 'lab.saveLine') { window.lines.push(data.params); return reply(window.agentWorking ? { queued: true } : { saved: true, changed: true }); }
       if (data.method === 'lab.baseLines') return reply({ text: data.params.place === 'peru' ? ${JSON.stringify(BASE)} : null });
       if (data.method === 'lab.plan') return reply({ runId: 'plan-1', plan: { run: 'plan-1', only: [data.params.place], count: 1, openai: 1, elevenlabs: 0, seconds: 2, usd: 0.0006, elevenCredits: 0, transcribe: true, renamed: 0, removed: 0,
@@ -394,13 +395,23 @@ async function runAgentLoopFramed(browser, name) {
   }
   const lineSave = frame.locator('.dl-edit-row .cl-btn.primary')
   await editSoon('This place opens very soon.')
+  await frame.locator('.dl-edit-row', { hasText: 'Saves when the agent finishes.' }).waitFor({ timeout: 5000 }).catch(() => {})
   const waits = await frame.locator('.dl-edit-row').textContent({ timeout: 3000 }).catch(() => '')
   check(name, 'M4 framed: an Edit while the agent works waits ("Saves when the agent finishes.")', waits.includes('Saves when the agent finishes.') && (await lineSave.textContent()) === 'Waiting…' && (await lineSave.isDisabled()), JSON.stringify(waits))
   const sent = await page.evaluate(() => window.lines.at(-1))
   await page.evaluate((params) => window.notifyPage('lab.saved', { method: 'lab.saveLine', params, result: { saved: false, reason: 'failed', message: 'Disk full' } }), sent)
   const why = await frame.locator('.dl-edit-row [role="alert"]').textContent({ timeout: 3000 }).catch(() => '')
   check(name, 'M4 framed: refused after the turn, it says why and Save comes back (the words stay)', why === 'Disk full' && (await lineSave.textContent()) === 'Save' && !(await lineSave.isDisabled()) && (await box.inputValue()) === 'This place opens very soon.', JSON.stringify(why))
-  await box.press('Escape').catch(() => {})
+  // Saved after the turn: the editor closes (only on its own save's answer, not on the line changing meanwhile).
+  await box.press('Enter').catch(() => {})
+  await page.waitForFunction(() => window.lines.length >= 2, null, { timeout: 5000 }).catch(() => {})
+  const again = await page.evaluate(() => window.lines.at(-1))
+  await page.evaluate((params) => window.notifyPage('lab.saved', { method: 'lab.saveLine', params: { ...params, to: 'Something else.' }, result: { saved: true, changed: true } }), again)
+  await page.waitForTimeout(300)
+  const stillOpen = (await box.count()) === 1
+  await page.evaluate((params) => window.notifyPage('lab.saved', { method: 'lab.saveLine', params, result: { saved: true, changed: true } }), again)
+  const closed = await box.waitFor({ state: 'detached', timeout: 3000 }).then(() => true, () => false)
+  check(name, 'M4 framed: the waiting Edit closes when its own save goes in (another save of that line leaves it open)', stillOpen && closed)
   await editSoon('This place opens very very soon.')
   await frame.getByRole('button', { name: 'Cancel', exact: true }).click({ timeout: 3000 }).catch(() => {})
   await soon.hover()
@@ -408,6 +419,20 @@ async function runAgentLoopFramed(browser, name) {
   await box.fill('Again.').catch(() => {})
   check(name, 'M4 framed: Cancel while it waits closes the editor; opened again, Save works', (await lineSave.textContent()) === 'Save' && !(await lineSave.isDisabled()))
   await box.press('Escape').catch(() => {})
+
+  // A character's levers while the agent works: Waiting…, then a refusal says why and Save levers comes back.
+  await page.evaluate(() => window.callPage('lab.navigate', { path: '/#/world/dialogue/peru/@pepa' }))
+  await frame.getByRole('button', { name: 'Edit levers' }).click({ timeout: 15000 }).catch(() => {})
+  await frame.getByRole('spinbutton', { name: /Pitch/ }).fill('1.5').catch(() => {})
+  const saveLevers = frame.locator('.dl-levers .cl-btn.primary')
+  await saveLevers.click({ timeout: 5000 }).catch(() => {})
+  await frame.locator('.dl-levers .dl-edit-row', { hasText: 'Saves when the agent finishes.' }).waitFor({ timeout: 5000 }).catch(() => {})
+  const leverWait = await frame.locator('.dl-levers .dl-edit-row').textContent({ timeout: 3000 }).catch(() => '')
+  check(name, 'M4 framed: Save levers while the agent works waits', leverWait.includes('Saves when the agent finishes.') && (await saveLevers.textContent()) === 'Waiting…', JSON.stringify(leverWait))
+  const cast = await page.evaluate(() => window.casts?.at(-1))
+  await page.evaluate((params) => window.notifyPage('lab.saved', { method: 'lab.saveCast', params, result: { saved: false, reason: 'changed', message: 'pitch changed since you opened it' } }), cast)
+  const leverWhy = await frame.locator('.dl-levers [role="alert"]').textContent({ timeout: 3000 }).catch(() => '')
+  check(name, 'M4 framed: refused after the turn, the levers say why and Save levers comes back', leverWhy === 'pitch changed since you opened it' && (await saveLevers.textContent()) === 'Save levers', JSON.stringify(leverWhy))
   await page.screenshot({ path: path.join(out, `${name}-m4-turn.png`) })
   check(name, 'M4 framed: no page errors', errors.length === 0, errors.join(' | '))
   await context.close()
