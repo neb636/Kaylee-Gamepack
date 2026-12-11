@@ -106,7 +106,8 @@ export class LabHub {
       e.connection?.notify(PAGE_METHODS.saved, note(result));
       const { saved, refused } = what(result);
       if (refused.length) this.ctx.notifications.show({ title: "Lab: not saved", body: `${refused.join("; ")}. Ask the agent instead.`, tone: "warning", timeout: 8000 });
-      else if (saved.length) this.ctx.notifications.show({ title: "Lab: saved after the agent's turn", body: saved.join(", "), tone: "success", timeout: 5000 });
+      // The page says so itself; a notification only when no page heard it (it reloaded, or the Lab is off screen).
+      else if (saved.length && !e.connection) this.ctx.notifications.show({ title: "Lab: saved after the agent's turn", body: saved.join(", "), tone: "success", timeout: 5000 });
     });
     return { queued: true };
   }
@@ -194,7 +195,9 @@ export class LabHub {
     };
     const link = (e: LabEntry, path: string) => (e.devUrl ? new URL(path, e.devUrl).href : path);
 
-    ctx.commands.register("lab.capture", async ({ name }) => {
+    // `dimsum command call lab.here` with no JSON sends no arguments: the commands that need none take none too.
+    ctx.commands.register("lab.capture", async (args) => {
+      const name = args?.name;
       const e = onScreen();
       const files = ctx.files;
       if (!files) throw new Error("Only a workspace extension can save files.");
@@ -208,7 +211,7 @@ export class LabHub {
     }, {
       title: "Picture of the lab",
       description: "Saves a PNG of the lab as it is on screen to qa-output/lab/<name>.png and answers its path. Read the file to see it.",
-      args: object({ name: optional(string({ maxLength: 80, test: isName, description: "A file name without .png: letters, digits, - and _." })) }),
+      args: optional(object({ name: optional(string({ maxLength: 80, test: isName, description: "A file name without .png: letters, digits, - and _." })) })),
       agents: true,
     });
 
@@ -218,7 +221,7 @@ export class LabHub {
     }, {
       title: "The lab's console errors",
       description: "The lab page's recent console errors and uncaught exceptions (at most 100), oldest first.",
-      args: object({}),
+      args: optional(object({})),
       agents: true,
     });
 
@@ -248,7 +251,7 @@ export class LabHub {
     }, {
       title: "Where the lab is",
       description: "The Lab's tab, label and deep link right now (the same as the `lab` chip on your prompt).",
-      args: object({}),
+      args: optional(object({})),
       agents: true,
     });
   }

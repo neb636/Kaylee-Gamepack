@@ -20,14 +20,22 @@
 //   OPENAI_API_KEY and ELEVENLABS_API_KEY in the environment (`set -a; source .env; set +a`); typed into the throwaway
 //   profile's Settings field, which is deleted at the end. --only=m3 runs just this part; QA_NO_PAID=1 skips the real
 //   recording.
+// - (M4) the agent loop, on DimSum's own simulated Claude Code (its scripts/fixtures/claude-hooks-cli.mjs: no model, no
+//   network): a Save while the agent waits for permission says "Saves when the agent finishes" and writes slide.ts only
+//   once the turn ends (so the turn didn't change it); a turn that ends while another tab is shown marks the Lab tab
+//   unseen; a turn that edits files opens the Changes drawer with each file's diff, and Undo turn (DimSum's dialog)
+//   puts them back; `dimsum command call lab.capture | lab.here | lab.consoleErrors | lab.show` work from that session.
+//   QA_REAL_AGENT=1 then relaunches with the real Claude Code (haiku, low effort) for ONE prompt: "set slideSteer.slide
+//   to 7" and a lab.capture; the knob reloads in the lab, the drawer shows the diff, Undo restores. slide.ts is put back.
+//   --only=m4 runs just this part.
 // With --second=<folder> (another worktree of this repo), both run side by side on different ports.
 //
-//   node scripts/qa-lab-dimsum.mjs [--dimsum=~/repos/dimsum] [--folder=/path/to/worktree] [--second=/path/to/worktree] [--only=m3]
+//   node scripts/qa-lab-dimsum.mjs [--dimsum=~/repos/dimsum] [--folder=/path/to/worktree] [--second=/path/to/worktree] [--only=m3|m4]
 //
 // Needs a built DimSum checkout (`npm run build` there). Screenshots go to qa-output/lab-dimsum/.
 import { _electron as electron } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { homedir, networkInterfaces, tmpdir } from 'node:os'
 import path from 'node:path'
@@ -43,10 +51,20 @@ mkdirSync(out, { recursive: true })
 const profile = mkdtempSync(path.join(tmpdir(), 'kaylee-lab-dimsum-'))
 const executablePath = createRequire(path.join(dimsum, 'package.json'))('electron')
 const onlyM3 = arg('only') === 'm3'
+const onlyM4 = arg('only') === 'm4'
+// DimSum's simulated Claude Code (M4): every launch but the real agent run uses it, so nothing reaches a model.
+const fixtureCli = path.join(profile, 'fixture-claude')
+const agentLog = path.join(profile, 'agent-fixture.jsonl')
+writeFileSync(fixtureCli, `#!/bin/sh\nexec '${process.execPath}' '${path.join(dimsum, 'scripts/fixtures/claude-hooks-cli.mjs')}' "$@"\n`, { mode: 0o755 })
+writeFileSync(agentLog, '')
+mkdirSync(path.join(profile, 'claude-config'), { recursive: true })
+mkdirSync(path.join(profile, 'usage-fixtures'), { recursive: true })
+writeFileSync(path.join(profile, 'usage-fixtures', 'claude.json'), JSON.stringify({ status: 401 }))
 const hasLan = Object.values(networkInterfaces()).flat().some((i) => i && i.family === 'IPv4' && !i.internal)
 
 const workspaces = [
-  { id: 'kg', name: path.basename(root), path: root, activeViewId: 'lab', views: [{ id: 'lab', workspaceId: 'kg', type: 'lab.view', title: 'Lab', state: {} }] },
+  // (M4) "Other": a second tab, to look away from the Lab while its agent works.
+  { id: 'kg', name: path.basename(root), path: root, activeViewId: 'lab', views: [{ id: 'lab', workspaceId: 'kg', type: 'lab.view', title: 'Lab', state: {} }, { id: 'other', workspaceId: 'kg', type: 'agent', title: 'Other', state: {} }] },
   ...(second ? [{ id: 'kg2', name: path.basename(second), path: second, activeViewId: 'lab2', views: [{ id: 'lab2', workspaceId: 'kg2', type: 'lab.view', title: 'Lab', state: { path: '/#/world/dialogue/thailand' } }] }] : []),
 ]
 writeFileSync(path.join(profile, 'workbench-state.json'), JSON.stringify({
@@ -64,8 +82,9 @@ const env = (extra = {}) => ({
   DIMSUM_WORKTREES: path.join(profile, 'worktrees'), WORKBENCH_QA_HIDDEN: process.env.QA_VISIBLE === '1' ? '0' : '1', ...extra,
 })
 
-async function launch() {
-  const app = await electron.launch({ executablePath, args: [dimsum], cwd: dimsum, env: env() })
+async function launch({ realAgent = false } = {}) {
+  const fixture = realAgent ? {} : { WORKBENCH_CLAUDE_PATH: fixtureCli, CLAUDE_CONFIG_DIR: path.join(profile, 'claude-config'), WORKBENCH_AI_USAGE_FIXTURES: path.join(profile, 'usage-fixtures'), LIFECYCLE_QA_LOG: agentLog }
+  const app = await electron.launch({ executablePath, args: [dimsum], cwd: dimsum, env: env(fixture) })
   const page = await app.firstWindow()
   page.setDefaultTimeout(20_000)
   await app.evaluate(({ dialog }) => {
@@ -254,6 +273,209 @@ async function m3({ app, page, shot, until, devUrl }) {
   }
 }
 
+// ── M4: the agent loop (Changes, Undo, queued saves, unseen, the agents' commands) ──
+const SLIDE_FILE = path.join(root, 'src/world/places/poles/activities/slide/slide.ts')
+const labRow = (page) => page.locator('.session-row').filter({ has: page.locator('.session-title', { hasText: /^Lab$/ }) })
+const rowStatus = async (page) => ((await labRow(page).locator('.session-status').textContent({ timeout: 1000 }).catch(() => '')) ?? '').trim()
+const rowUnseen = async (page) => (await labRow(page).locator('.status-dot.is-unseen').count()) > 0
+const liveFrame = async (page) => frameOn(page, (await serviceIn(page, root))?.url)
+const prompt = (page) => page.locator('.embedded-view textarea[aria-label="Prompt"]')
+const drawerOf = (page) => page.locator('section[aria-label="Changes in the agent\'s last turn"]')
+async function send(page, text) {
+  await prompt(page).fill(text)
+  // ⌘/Ctrl+Enter, as a person would (a notification in the corner may sit over the Send button).
+  await prompt(page).press('ControlOrMeta+Enter')
+}
+async function pickModel(page, model, effort) {
+  const pane = page.locator('.embedded-view')
+  const picked = await pane.getByRole('button', { name: /Model/ }).click({ timeout: 5000 }).then(async () => {
+    await page.getByRole('option', { name: model }).first().click({ timeout: 10_000 })
+    return true
+  }, () => false)
+  const efforts = picked && effort ? await pane.getByRole('button', { name: /Effort/ }).click({ timeout: 3000 }).then(async () => {
+    await page.getByRole('option', { name: effort, exact: true }).click({ timeout: 5000 })
+    return true
+  }, () => false) : false
+  return { picked, efforts }
+}
+async function openSlide(page, until) {
+  const f = await until(() => liveFrame(page), 'the lab frame', 120_000)
+  await f.evaluate(() => { location.hash = '#/world/poles/slide/top?feel=1' })
+  return until(async () => {
+    const g = await liveFrame(page)
+    return g && (await g.getByRole('button', { name: 'Slide speed up' }).count()) > 0 && g
+  }, 'the slide feel lab', 120_000)
+}
+const slider = async (page) => (await (await liveFrame(page))?.getByRole('slider', { name: 'Slide speed' }).first().inputValue().catch(() => '')) ?? ''
+const changedLines = (a, b) => { const x = a.split('\n'); return b.split('\n').flatMap((l, i) => (l === x[i] ? [] : [l.trim()])) }
+
+async function m4({ page, shot, until }) {
+  const original = readFileSync(SLIDE_FILE, 'utf8')
+  const strays = ['notes.txt', 'made.txt'].map((f) => path.join(root, f))
+  const dirty = git('status', '--porcelain', '--', 'src').trim()
+  if (dirty || strays.some((f) => existsSync(f))) return check('M4: src/ is clean and no notes.txt or made.txt', false, dirty)
+  try {
+    await openSlide(page, until)
+    await pickModel(page, 'Haiku')
+
+    // The agent waits for permission: a Save now waits for the turn to end.
+    await send(page, 'PERMISSION please')
+    const asking = await until(async () => (await rowStatus(page)) === 'Agent needs you', 'the Lab tab to say the agent needs you', 20_000).catch(() => false)
+    check('M4: the Lab tab says "Agent needs you" while the agent waits', asking, await rowStatus(page))
+    let f = await liveFrame(page)
+    await f.getByRole('button', { name: 'Slide speed up' }).first().click()
+    await f.locator('.feel-actions .cl-btn.primary').click()
+    const said = await until(async () => (await (await liveFrame(page)).locator('.feel-toast').textContent().catch(() => '')) || undefined, 'the toast', 5000).catch(() => '')
+    await page.waitForTimeout(1500)
+    check('M4: a Save while the agent works waits ("Saves when the agent finishes"), slide.ts untouched', said === 'Saves when the agent finishes' && readFileSync(SLIDE_FILE, 'utf8') === original, JSON.stringify(said))
+    await shot('20-m4-save-waits')
+    // The person answers in the terminal; the turn ends; the save goes in.
+    await page.locator('.embedded-view .xterm-helper-textarea').focus()
+    await page.waitForTimeout(150)
+    await page.keyboard.press('1')
+    const written = await until(async () => readFileSync(SLIDE_FILE, 'utf8') !== original && readFileSync(SLIDE_FILE, 'utf8'), 'the waiting save', 20_000).catch(() => '')
+    const diff = written ? changedLines(original, written) : []
+    const toast = await until(async () => {
+      const t = await (await liveFrame(page))?.locator('.feel-toast').textContent().catch(() => '')
+      return /^Saved 1 into slide\.ts$/.test(t ?? '') && t
+    }, 'the page to hear lab.saved', 10_000).catch(() => '')
+    check('M4: the turn ends, then the waiting save goes in (one line) and the page says so', diff.length === 1 && diff[0].startsWith('slide: { value: 6.6,') && Boolean(toast), `${JSON.stringify(diff)} ${JSON.stringify(toast)}`)
+    await page.waitForTimeout(1000)
+    check('M4: the turn changed no file (the save went in after it), so no Changes drawer', (await drawerOf(page).count()) === 0 && (await page.getByRole('button', { name: 'Changes', exact: true }).count()) === 0)
+    writeFileSync(SLIDE_FILE, original)
+    const back = await until(async () => (await slider(page)) === '6.5' && '6.5', 'the slider to follow the file back', 20_000).catch(async () => slider(page))
+    check('M4: an untouched knob follows its file (slide.ts put back → 6.5)', back === '6.5', back)
+
+    // A turn that ends while another tab is shown: the Lab tab says so, unseen.
+    await send(page, 'QUIET please')
+    await page.getByRole('tab', { name: /^Other/ }).click()
+    const working = await until(async () => (await rowStatus(page)) === 'Agent working' && 'Agent working', 'the hub to keep the status', 5000).catch(async () => rowStatus(page))
+    const finished = await until(async () => /^Agent finished/.test(await rowStatus(page)) && (await rowUnseen(page)) && rowStatus(page), 'the unseen status', 20_000).catch(async () => rowStatus(page))
+    check('M4: off screen, the Lab tab says "Agent working", then "Agent finished" marked unseen', working === 'Agent working' && /^Agent finished/.test(finished), `${working} → ${finished}`)
+    await shot('21-m4-unseen')
+    await page.getByRole('tab', { name: /^Lab/ }).first().click()
+    const seen = await until(async () => !(await rowUnseen(page)) && (await liveFrame(page)) && true, 'the Lab to be seen', 60_000).catch(() => false)
+    check('M4: showing the Lab clears unseen', seen, await rowStatus(page))
+
+    // A turn that edits files: the Changes drawer, a diff, and Undo turn.
+    await until(async () => (await prompt(page).count()) === 1, 'the composer back', 30_000)
+    await send(page, 'EDIT the notes')
+    const head = await until(async () => (await drawerOf(page).locator('strong').first().textContent().catch(() => '')) || undefined, 'the Changes drawer', 20_000).catch(() => '')
+    check('M4: the turn ends and the drawer shows its changes', /^Turn \d+: 2 files changed$/.test(head), JSON.stringify(head))
+    await drawerOf(page).getByRole('button', { name: /notes\.txt/ }).click()
+    const shown = await until(async () => {
+      const t = await drawerOf(page).locator('pre').first().textContent().catch(() => '')
+      return t?.includes('+ edited by the agent') && t
+    }, 'the diff of notes.txt', 10_000).catch(() => '')
+    check('M4: a file\'s diff shows what the turn added', Boolean(shown), JSON.stringify(shown))
+    await shot('22-m4-changes')
+
+    // The agents' commands, run the way the agent would (its channel and token, dimsum on its PATH).
+    const launched = readFileSync(agentLog, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((e) => e.type === 'launch').at(-1)
+    const dim = (...a) => {
+      try {
+        return { out: execFileSync('dimsum', a, { encoding: 'utf8', cwd: root, env: { ...process.env, PATH: launched.env.path, DIMSUM_AGENT_CHANNEL: launched.env.channel, DIMSUM_AGENT_TOKEN: launched.env.token } }) }
+      } catch (error) {
+        return { error: `${error.stderr ?? ''}${error.stdout ?? ''}`.trim() || String(error) }
+      }
+    }
+    const listed = dim('command', 'list')
+    check('M4: dimsum command list offers lab.capture, lab.consoleErrors, lab.here and lab.show', ['lab.capture', 'lab.consoleErrors', 'lab.here', 'lab.show'].every((id) => listed.out?.includes(id)), listed.error ?? '')
+    const cap = dim('command', 'call', 'lab.capture', '{"name":"m4-fixture"}')
+    const capped = cap.out && JSON.parse(cap.out)
+    const png = capped?.path && path.join(root, capped.path)
+    const isPng = png && existsSync(png) && readFileSync(png).subarray(1, 4).toString() === 'PNG'
+    check('M4: lab.capture saves a PNG of the lab and answers its path', capped?.path === 'qa-output/lab/m4-fixture.png' && isPng, cap.out?.trim() ?? cap.error)
+    const bad = dim('command', 'call', 'lab.capture', '{"name":"../escape"}')
+    check('M4: lab.capture refuses a name that climbs out', Boolean(bad.error) && !existsSync(path.join(root, 'qa-output/escape.png')), bad.error?.split('\n')[0])
+    const here = dim('command', 'call', 'lab.here')
+    const where = here.out && JSON.parse(here.out)
+    check('M4: lab.here says where the lab is, with its link', where?.onScreen === true && where.path?.startsWith('/#/world/poles/slide') && where.link?.startsWith('http://127.0.0.1:'), here.out?.trim() ?? here.error)
+    const errs = dim('command', 'call', 'lab.consoleErrors')
+    check('M4: lab.consoleErrors answers the frame\'s errors', Array.isArray(errs.out && JSON.parse(errs.out).errors), (errs.out ?? errs.error)?.slice(0, 160))
+    const show = dim('command', 'call', 'lab.show', '{"path":"/#/world/dialogue/peru"}')
+    const moved = await until(async () => new URL((await liveFrame(page))?.url() ?? 'http://x/').hash === '#/world/dialogue/peru', 'lab.show', 15_000).catch(() => false)
+    check('M4: lab.show opens a lab link in the frame', moved && show.out?.includes('"shown":true'), show.out?.trim() ?? show.error)
+
+    // Undo turn: DimSum asks, then the files go back (both were new: deleted).
+    await drawerOf(page).getByRole('button', { name: 'Undo turn' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Undo turn' }).click({ timeout: 10_000 })
+    const undone = await until(async () => strays.every((f) => !existsSync(f)), 'Undo to put the files back', 20_000).catch(() => false)
+    const note = await drawerOf(page).getByRole('status').textContent().catch(() => '')
+    check('M4: Undo turn asks in DimSum\'s dialog, then the files go back and the drawer says so', undone && /^Undone/.test(note), JSON.stringify(note))
+    await shot('23-m4-undone')
+  } finally {
+    writeFileSync(SLIDE_FILE, original)
+    for (const f of strays) rmSync(f, { force: true })
+    rmSync(path.join(root, 'qa-output/lab/m4-fixture.png'), { force: true })
+  }
+}
+
+/** The one real agent run (QA_REAL_AGENT=1): Claude Code, haiku, low effort. */
+async function m4Real({ page, shot, until }) {
+  const original = readFileSync(SLIDE_FILE, 'utf8')
+  const capture = path.join(root, 'qa-output/lab/m4-agent.png')
+  rmSync(capture, { force: true })
+  const started = Date.now()
+  try {
+    await openSlide(page, until)
+    // The last session's turn (the simulated one, before this restart) is gone: the drawer says so and offers no Undo.
+    const stale = page.getByRole('button', { name: 'Changes', exact: true })
+    if (await stale.count()) {
+      await stale.click()
+      const note = await drawerOf(page).getByRole('status').textContent({ timeout: 5000 }).catch(() => '')
+      check('M4: after a restart the last turn\'s record is gone: the drawer says so, no Undo', /^Undo is gone/.test(note) && (await drawerOf(page).getByRole('button', { name: 'Undo turn' }).count()) === 0, JSON.stringify(note))
+      await shot('26-m4-undo-gone')
+      await drawerOf(page).getByRole('button', { name: 'Close the changes' }).click()
+    }
+    const before = await slider(page)
+    const { picked, efforts } = await pickModel(page, /^Haiku/i, 'low')
+    console.log(`  real agent: model picked ${picked}, effort low ${efforts}`)
+    await send(page, 'set slideSteer.slide to 7. Then run `dimsum command call lab.capture \'{"name":"m4-agent"}\'` and tell me the path it prints.')
+    // Answer its permission questions (edit slide.ts, run dimsum) with Enter: the first choice, Yes.
+    let answered = 0
+    const done = await until(async () => {
+      const status = await rowStatus(page)
+      if (status === 'Agent needs you') {
+        await page.locator('.embedded-view .xterm-helper-textarea').focus()
+        await page.waitForTimeout(300)
+        await page.keyboard.press('Enter')
+        answered++
+        await page.waitForTimeout(1500)
+        return false
+      }
+      return (await drawerOf(page).count()) === 1 && status !== 'Agent working' && existsSync(capture) && true
+    }, 'the real turn', 300_000).catch(() => false)
+    const now = readFileSync(SLIDE_FILE, 'utf8')
+    const diff = changedLines(original, now)
+    check('M4 real: the agent sets slideSteer.slide to 7 (one line)', diff.length === 1 && /^slide: \{ value: 7,/.test(diff[0]) && now.indexOf('value: 7,') < now.indexOf("knobs('slide'"), `${JSON.stringify(diff)} · ${answered} permission answers · ${Math.round((Date.now() - started) / 1000)} s`)
+    const seven = await until(async () => (await slider(page)) === '7' && '7', 'the slider to show 7', 30_000).catch(async () => slider(page))
+    check('M4 real: the knob reloads in the lab (no Save, nothing left "changed")', seven === '7' && before === '6.5', `${before} → ${seven}`)
+    const ok = existsSync(capture) && statSync(capture).mtimeMs >= started && readFileSync(capture).subarray(1, 4).toString() === 'PNG'
+    check('M4 real: dimsum command call lab.capture from that session returns a PNG path', ok, ok ? path.relative(root, capture) : 'no picture')
+    const head = await drawerOf(page).locator('strong').first().textContent().catch(() => '')
+    await drawerOf(page).getByRole('button', { name: /slide\.ts/ }).click().catch(() => {})
+    const shown = await until(async () => {
+      const t = await drawerOf(page).locator('pre').first().textContent().catch(() => '')
+      return /- .*slide: \{ value: 6\.5/.test(t ?? '') && /\+ .*slide: \{ value: 7,/.test(t ?? '') && t
+    }, 'the diff of slide.ts', 10_000).catch(() => '')
+    check('M4 real: the drawer shows slide.ts with its diff (6.5 → 7)', done && Boolean(shown), JSON.stringify(head))
+    await shot('24-m4-real-changes')
+    await drawerOf(page).getByRole('button', { name: 'Undo turn' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Undo turn' }).click({ timeout: 10_000 })
+    const restored = await until(async () => readFileSync(SLIDE_FILE, 'utf8') === original, 'Undo to restore slide.ts', 20_000).catch(() => false)
+    const back = await until(async () => (await slider(page)) === '6.5' && '6.5', 'the slider back at 6.5', 30_000).catch(async () => slider(page))
+    check('M4 real: Undo turn restores slide.ts and the knob goes back to 6.5', restored && back === '6.5', back)
+    await shot('25-m4-real-undone')
+    const screen = await page.locator('.embedded-view .xterm-rows').textContent().catch(() => '')
+    console.log('  the agent said:', (screen.match(/qa-output\/lab\/m4-agent\.png/) ? 'the capture path' : 'no path on screen'))
+  } finally {
+    writeFileSync(SLIDE_FILE, original)
+    const left = git('status', '--porcelain', '--', 'src').trim()
+    check('M4 real: src/ is put back', !left, left)
+  }
+}
+
 const services = (page) => page.evaluate(() => window.workbench.services.list())
 const serviceIn = async (page, folder) => (await services(page)).find((s) => s.root === folder && s.serviceId === 'dev')
 const frameOn = (page, url) => page.frames().find((f) => url && f.url().startsWith(url))
@@ -310,6 +532,7 @@ try {
   })
   check('audio runs in the frame with no gesture (autoplay)', audio.state === 'running' && audio.advanced > 0.3, JSON.stringify(audio))
   if (onlyM3) throw Object.assign(new Error('only m3'), { onlyM3: true, dev })
+  if (onlyM4) throw Object.assign(new Error('only m4'), { onlyM4: true, dev })
 
   // #/world/lab opens the last lab (the character lab the first time); lab.here writes where it landed.
   const landed = await until(async () => {
@@ -454,6 +677,7 @@ try {
     writeFileSync(SLIDE, original)
   }
   await m3({ app, page, shot, until, devUrl })
+  await m4({ page, shot, until })
   // Back where the restart check expects the lab.
   // (The frame may be opening again after the pane came back: try until it takes.)
   await until(async () => {
@@ -483,16 +707,40 @@ try {
 
   check('no errors in the DimSum window', windowErrors.length === 0, windowErrors.join('\n'))
 } catch (e) {
-  if (!e.onlyM3) throw e
-  await m3({ app, page, shot, until, devUrl: e.dev.url })
+  if (!e.onlyM3 && !e.onlyM4) throw e
+  if (e.onlyM3) await m3({ app, page, shot, until, devUrl: e.dev.url })
+  else await m4({ page, shot, until })
   check('no errors in the DimSum window', windowErrors.length === 0, windowErrors.join('\n'))
 } finally {
   await app.close()
 }
 
+// The one real agent run (M4): the same profile, the real Claude Code.
+if (process.env.QA_REAL_AGENT === '1') {
+  // A fresh agent session for the real CLI (the old one's conversation was the simulated CLI's): the lab makes a new one.
+  const state = JSON.parse(readFileSync(path.join(profile, 'workbench-state.json'), 'utf8'))
+  for (const w of state.workspaces) {
+    const lab = w.views.find((v) => v.id === 'lab')
+    if (lab?.state?.agent) w.views = w.views.filter((v) => v.id !== lab.state.agent && v.parentViewId !== 'lab')
+    if (lab?.state) delete lab.state.agent
+  }
+  writeFileSync(path.join(profile, 'workbench-state.json'), JSON.stringify(state))
+  ;({ app, page, shot, until } = await launch({ realAgent: true }))
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.stack ?? e.message))
+  try {
+    await until(async () => (await serviceIn(page, root))?.state === 'ready', 'the dev service (real agent run)', 180_000)
+    await m4Real({ page, shot, until })
+    check('M4 real: no errors in the DimSum window', errors.length === 0, errors.join('\n'))
+  } finally {
+    await app.close()
+  }
+}
+
 // A restart: the Lab view opens where it was.
-if (!onlyM3) ({ app, page, shot, until } = await launch())
-if (!onlyM3) try {
+const restart = !onlyM3 && !onlyM4
+if (restart) ({ app, page, shot, until } = await launch())
+if (restart) try {
   const dev = await until(async () => {
     const s = await serviceIn(page, root)
     return s?.state === 'ready' && s
