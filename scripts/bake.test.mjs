@@ -17,20 +17,29 @@ function changedLines(a, b) {
   return x.flatMap((line, i) => (line === y[i] ? [] : [{ line: i + 1, before: line, after: y[i] }]))
 }
 
+/** A knob's number in slide.ts as it is now: the tests follow the source, so a Save from the lab never breaks them. */
+const now = (group, key) => {
+  const k = findKnob(slide, group, key)
+  assert.ok(k.ok, `${group}.${key}: ${k.message}`)
+  return k.value
+}
+
 test('slide.ts: each `slide:` and `speed:` bakes into its own group (one key name, three groups)', () => {
   // `slide` is a key of slideSteer and of swim, and a group of its own; `speed` is a key of slide and of swim.
-  for (const [group, key, from, to] of [
-    ['slideSteer', 'slide', 6.5, 7.2],
-    ['swim', 'slide', 5.5, 6],
-    ['slide', 'speed', 17.5, 18],
-    ['swim', 'speed', 11, 12.5],
+  for (const [group, key] of [
+    ['slideSteer', 'slide'],
+    ['swim', 'slide'],
+    ['slide', 'speed'],
+    ['swim', 'speed'],
   ]) {
+    const from = now(group, key)
+    const to = Number(numberText(from + 0.7))
     const r = bakeKnob(slide, group, key, from, to)
     assert.ok(r.ok && r.changed, `${group}.${key}: ${r.message ?? ''}`)
     const diff = changedLines(slide, r.text)
     assert.equal(diff.length, 1, `${group}.${key} changes one line`)
     assert.match(diff[0].before, new RegExp(`^\\s*${key}: \\{ value: ${from},`))
-    assert.equal(diff[0].after, diff[0].before.replace(`value: ${from},`, `value: ${to},`))
+    assert.equal(diff[0].after, diff[0].before.replace(`value: ${from},`, `value: ${numberText(to)},`))
     // That line is inside the group's own knobs() call.
     const call = slide.indexOf(`knobs('${group}'`)
     const next = slide.indexOf('knobs(', call + 1)
@@ -42,23 +51,27 @@ test('slide.ts: each `slide:` and `speed:` bakes into its own group (one key nam
 })
 
 test('a literal that is neither from nor to is refused, and the file is left alone', () => {
-  const r = bakeKnob(slide, 'swim', 'slide', 5, 6)
+  const slideNow = now('swim', 'slide')
+  const leapNow = now('swim', 'leap')
+  const stale = slideNow - 0.5
+  const r = bakeKnob(slide, 'swim', 'slide', stale, slideNow + 1)
   assert.equal(r.ok, false)
   assert.equal(r.reason, 'conflict')
-  assert.equal(r.found, 5.5)
+  assert.equal(r.found, slideNow)
   const all = bakeKnobs(slide, [
-    { file: SLIDE, group: 'swim', key: 'slide', from: 5, to: 6 },
-    { file: SLIDE, group: 'swim', key: 'leap', from: 3.5, to: 4 },
+    { file: SLIDE, group: 'swim', key: 'slide', from: stale, to: slideNow + 1 },
+    { file: SLIDE, group: 'swim', key: 'leap', from: leapNow, to: leapNow + 0.5 },
   ])
   assert.deepEqual(all.saved.map((e) => e.key), ['leap'])
-  assert.deepEqual(all.refused.map((e) => [e.key, e.reason, e.found]), [['slide', 'conflict', 5.5]])
+  assert.deepEqual(all.refused.map((e) => [e.key, e.reason, e.found]), [['slide', 'conflict', slideNow]])
   assert.equal(changedLines(slide, all.text).length, 1)
 })
 
 test('already at `to`: saved, nothing to write', () => {
-  const r = bakeKnob(slide, 'swim', 'slide', 4, 5.5)
+  const v = now('swim', 'slide')
+  const r = bakeKnob(slide, 'swim', 'slide', v - 1, v)
   assert.ok(r.ok && !r.changed && r.text === slide)
-  assert.equal(bakeKnobs(slide, [{ file: SLIDE, group: 'swim', key: 'slide', from: 4, to: 5.5 }]).text, undefined)
+  assert.equal(bakeKnobs(slide, [{ file: SLIDE, group: 'swim', key: 'slide', from: v - 1, to: v }]).text, undefined)
 })
 
 test('unknown groups and keys, map cameras and expressions are refused', () => {

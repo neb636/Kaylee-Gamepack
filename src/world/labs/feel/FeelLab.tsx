@@ -135,11 +135,14 @@ export default function FeelLab({ place }: { place?: string }) {
         .map(([k, s]) => ({ file: g.file, group: g.id, key: k, from: s.value, to: asWritten(g.values[k]) })),
     )
     if (!edits.length) return say('Nothing changed to save')
+    // The live numbers as sent (before rounding).
+    const sent = new Map(feelLab.groups().flatMap((g) => Object.keys(g.specs).map((k) => [`${g.id}.${k}`, g.values[k]] as const)))
     setSaving(true)
     try {
       const { saved, refused } = await callLabOrThrow<SaveKnobsResult>(LAB_METHODS.saveKnobs, { edits })
-      // The slider keeps the number the source has now; the game's code reloads with it as its own.
-      for (const e of saved) feelLab.set(e.group, e.key, e.to)
+      // The slider takes the number exactly as the source has it now (the game's code reloads with it as its own),
+      // unless it moved again while the save was on its way: then the newer number stays, still to be saved.
+      for (const e of saved) if (sent.get(`${e.group}.${e.key}`) === feelLab.groups().find((g) => g.id === e.group)?.values[e.key]) feelLab.set(e.group, e.key, e.to)
       const files = [...new Set(saved.map((e) => e.file.split('/').pop()))].join(', ')
       const done = saved.length ? `Saved ${saved.length} into ${files}` : ''
       const not = refused.map((e) => `${e.group}.${e.key}: ${e.message}`)
