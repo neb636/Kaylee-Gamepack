@@ -71,7 +71,7 @@ const tmp2 = new Vector3()
 /** Lung Kwai: a big jolly water buffalo uncle in a sky-blue tee and an apron (the noodle soup). */
 export const KWAI: Look = { species: 'buffalo', height: 1.38, chub: 1.22, fur: '#77708A', light: '#CFC6D6', dark: '#45405A', ear: '#FFC2C8', outfit: { kind: 'tee', color: '#8FC6F2' }, extras: ['apron'], open: true, lashes: true, eye: { color: '#3A2418', width: 0.9, height: 0.785, iris: 0.88, irisX: 0.2, tilt: 2, spacing: 0.81, brow: { style: 'soft', color: '#2E1A16' } } }
 /** Pa Kai: a plump cream hen auntie in a lilac blouse (the salty eggs). */
-export const KAI: Look = { species: 'hen', height: 1.12, chub: 1.18, fur: '#FFF1DE', light: '#FFFFFF', dark: '#FFC83D', ear: '#FFB45C', outfit: { kind: 'blouse', color: '#C9B6F5' }, lashes: true, open: true, eye: {} }
+export const KAI: Look = { species: 'hen', height: 1.12, chub: 1.18, fur: '#FFF1DE', light: '#FFFFFF', dark: '#FFC83D', ear: '#FFB45C', outfit: { kind: 'blouse', color: '#C9B6F5' }, lashes: true, open: true, eye: { style: 'round', brow: { style: 'comma', color: '#8A5A3A' } } }
 /** Yai Nak: a little old otter grandma with round glasses and a white bun (the grilled fish). */
 export const NAK: Look = { species: 'otter', height: 1.08, chub: 1.12, fur: '#9A7A66', light: '#EAD9C8', dark: '#5A4436', outfit: { kind: 'blouse', color: '#FFC2A8' }, extras: ['round-glasses', 'bun'], lashes: true, eye: { color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } }
 /** In the memory: little Pa Kluea (a filly in a pink dress, no hat yet) and her grandma (a grey-maned pony in Pa

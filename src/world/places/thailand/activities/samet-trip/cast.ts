@@ -10,7 +10,7 @@ import type { Look } from '../../../../engine3d/characters/look'
 
 export const JETSKI_MAN: Look = { species: 'otter', height: 1.3, chub: 1.05, fur: '#9A6744', light: '#F4DFC4', dark: '#3B2A26', ear: '#6E4630', outfit: { kind: 'tee', color: '#FF8A2E', shorts: '#3F6FB8' }, extras: ['cap'], open: true }
 
-export const CAPTAIN: Look = { species: 'pelican', height: 1.3, fur: '#FBF8F4', light: '#EDE6F2', dark: '#FFCDB8', ear: '#FFA94D', outfit: { kind: 'polo', color: '#4A6AB8', shorts: '#F2E6C8' }, extras: ['officer-cap'], open: true, eye: {} }
+export const CAPTAIN: Look = { species: 'pelican', height: 1.3, fur: '#FBF8F4', light: '#EDE6F2', dark: '#FFCDB8', ear: '#FFA94D', outfit: { kind: 'polo', color: '#4A6AB8', shorts: '#F2E6C8' }, extras: ['officer-cap'], open: true, eye: { style: 'round', brow: { style: 'soft', color: '#5A4A4A', thickness: 1.4 } } }
 
 export const TAXI_DRIVER: Look = { species: 'bear', height: 1.3, chub: 1.1, fur: '#5B4A52', light: '#F2D49A', dark: '#3A2E34', ear: '#C9A0A8', outfit: { kind: 'shirt', color: '#5FC48A', shorts: '#3F6FB8' }, open: true }
 
