@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "keeper-before",
+  "title": "Keeper before",
+  "video": "keeper-before.mp4",
+  "gif": "keeper-before.gif",
+  "seconds": 13,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Characters houhou",
+      "where": "#/world/characters/houhou",
+      "seconds": 5,
+      "fps": 14.8,
+      "status": "ok"
+    },
+    {
+      "name": "China wall leg1",
+      "where": "#/world/china/wall/leg1?seed=7",
+      "seconds": 5,
+      "fps": 29.2,
+      "status": "ok"
+    }
+  ]
+}
