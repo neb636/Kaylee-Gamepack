@@ -84,6 +84,10 @@ pose (lean, settle); never jump between poses in one frame.
     no painted brows (the head's white brow fur is the brow). The shape and color are `ROUND_EYE.raccoon`, the rest
     `RACCOON_EYE`; painted eyes lie straight on the mask (no cream ring), which wraps a little higher round them
     (`raccoon.ts`).
+  - **Every sea otter and every moose has its animal's eyes the same way** (2026-12-11, matched to the user's reference
+    pictures). Sea otters: big and bright, a warm brown iris glancing up and out, thin brows arched high and kind
+    (`SEA_OTTER_BROW`). Moose: big, a bright green iris, a slightly heavy lid, thick bushy brows close above it
+    (`MOOSE_BROW`), sized so the muzzle doesn't clip them. Shapes in `ROUND_EYE`, brow colors a shade darker than the fur.
   - The user tunes eyes in the character lab and sends a link like `#/world/characters/<id>?eye=height:0.85,brow.gap:1.6`:
     copy those values into the look as they are.
   - If a head replaces the rig's face geometry after the eyes are added, call `retraceEyes` so they sit flush again.

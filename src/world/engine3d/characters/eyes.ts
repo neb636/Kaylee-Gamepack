@@ -131,6 +131,12 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   elephant: { color: '#3A2418', width: 0.95, height: 0.95, iris: 0.89, irisX: 0.2, pupil: 0.58, irisY: -0.3, hood: 0, cheek: 0.14, tilt: 8, spacing: 0.92 },
   // Every monkey's (2026-12-11, lookEye, tuned on Muay Thai's coach): the iris and brow colors from its fur (monkeyEye).
   monkey: { color: '#854B0A', width: 0.85, height: 0.785, iris: 0.86, irisX: 0.4, pupil: 0.49, irisY: -0.2, hood: 0.16, cheek: 0.32, tilt: 0, spacing: 0.77 },
+  // Every sea otter's (2026-12-11, lookEye, from the user's reference otter): big and bright, a warm brown iris glancing
+  // up and out, white all round it.
+  'sea-otter': { color: '#5A3016', width: 1, height: 1, iris: 0.94, irisX: 0.3, pupil: 0.6, irisY: 0.1, hood: 0.02, cheek: 0, tilt: 4, spacing: 0.9 },
+  // Every moose's (2026-12-11, lookEye, from the user's reference moose): big, a bright green iris looking straight
+  // out, white round it, the lid a little heavy.
+  moose: { color: '#2F8F4E', width: 1, height: 0.9, iris: 0.92, irisX: 0.55, pupil: 0.55, irisY: 0, hood: 0.18, cheek: 0, tilt: 2, spacing: 0.9 },
 }
 
 /** Every bear's eyes (2026-12-11, the user's pick, tuned in the lab on Moon): round storybook eyes, small and low
@@ -163,6 +169,15 @@ export const MONKEY_BROW: Partial<BrowProps> = { style: 'soft', gap: 0.9, thickn
  *  color are ROUND_EYE.raccoon, the same on any fur (the white round the iris keeps it off the dark mask). */
 export const RACCOON_EYE: Partial<EyeProps> = { style: 'round', lashes: false, brow: null }
 
+/** Every sea otter's eyes (2026-12-11, matched to the user's reference otter): round, big and bright, a warm brown iris
+ *  glancing up and out with white all round, no lashes, and thin arched brows a shade darker than the fur. Every sea
+ *  otter look gets them with no `eye` props of its own (lookEye); the shape and iris are ROUND_EYE['sea-otter']. */
+export const SEA_OTTER_BROW: Partial<BrowProps> = { style: 'arch', thickness: 0.85, length: 1, gap: 1.45, angle: -6 }
+
+/** Every moose's eyes (2026-12-11, matched to the user's reference moose): round and big, a bright green iris, a
+ *  heavy lid, no lashes, and thick dark brows tilted kind (the inner end up). The shape and iris are ROUND_EYE.moose. */
+export const MOOSE_BROW: Partial<BrowProps> = { style: 'bushy', thickness: 1.3, length: 1.15, gap: 0.75, angle: -8 }
+
 /** The animals whose every look has painted eyes even without `eye` props (their starting eye from `eyeFor`). */
 const EYE_FOR: Partial<Record<Species, (look: Look) => Partial<EyeProps>>> = {
   bear: (look) => bearEye(look.fur),
@@ -171,6 +186,14 @@ const EYE_FOR: Partial<Record<Species, (look: Look) => Partial<EyeProps>>> = {
   elephant: (look) => elephantEye(look.fur),
   monkey: (look) => monkeyEye(look.fur),
   raccoon: () => RACCOON_EYE,
+  'sea-otter': (look) => ({ style: 'round', lashes: false, brow: { ...SEA_OTTER_BROW, color: shade(look.fur, 0.6) } }),
+  moose: (look) => ({ style: 'round', lashes: false, brow: { ...MOOSE_BROW, color: shade(look.dark, 0.85) } }),
+}
+
+/** A color a shade darker (each channel times k). */
+function shade(c: string, k: number): string {
+  const n = parseInt(c.slice(1), 16)
+  return '#' + [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v * k).toString(16).padStart(2, '0')).join('').toUpperCase()
 }
 
 /** A monkey's eyes in its own colors: the iris a deep amber in the fur's hue, the brows the fur's hue darker and a
