@@ -60,6 +60,7 @@ interface FileChanges {
   unknown?: boolean
 }
 
+const kept: Record<string, RunView> = import.meta.env.DEV ? ((globalThis as { __kayleeLabRuns?: Record<string, RunView> }).__kayleeLabRuns ??= {}) : {}
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
 const isLinePlace = (place: string): place is LinePlace => (LINE_PLACES as readonly string[]).includes(place)
 /** Straight quotes only (curly ones fail the transcription check); a Mac may type curly ones. */
@@ -83,7 +84,9 @@ export function useStudio(refresh: (place: string) => void, loaded: () => string
   const canAsk = framed && offers(COMPOSER.setDraft)
   const [bases, setBases] = useState<Record<string, string | null>>({})
   const [plans, setPlans] = useState<Record<string, PlanView>>({})
-  const [runs, setRuns] = useState<Record<string, RunView>>({})
+  // Recordings outlive a hot update (a recording rewrites voice-map.json, which Vite hot-updates, remounting the lab).
+  const [runs, setRuns] = useState<Record<string, RunView>>(() => ({ ...kept }))
+  useEffect(() => void Object.assign(kept, runs), [runs])
   const [, setVersion] = useState(0)
   const bump = () => setVersion((v) => v + 1)
   const asked = useRef(new Set<string>())

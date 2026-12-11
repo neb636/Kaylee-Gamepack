@@ -206,13 +206,13 @@ export function LineRow({
             <span className="dl-text">
               {line.text}
               {line.note && <span className="dl-when">{line.note}</span>}
-            </span>
-            <span className="dl-meta">
               {tools?.mark && (
                 <span className="dl-flag changed" title={tools.mark.was ? `The table read heard: “${tools.mark.was}”` : 'Not in the last table read'}>
                   {tools.mark.kind === 'new' ? 'new' : 'changed'} since table read
                 </span>
               )}
+            </span>
+            <span className="dl-meta">
               {recorded ? (
                 <>
                   <Icon name={on ? 'volume' : 'play'} size={13} fill={!on} />

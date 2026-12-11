@@ -291,14 +291,13 @@ function TaskDrawer({ ctx, runId, onClose }: { ctx: ExtensionContext; runId: str
   return (
     <section style={styles.drawer} aria-label="Task output">
       <div style={styles.drawerHead}>
-        <strong style={styles.label}>{run?.label ?? "Task"}</strong>
-        <span style={{ ...styles.muted, ...styles.label }} role="status" title={run?.error ?? ""}>{runState(run)}</span>
+        <strong style={styles.runLabel}>{run?.label ?? "Task"}</strong>
+        <span style={{ ...styles.muted, ...styles.runState }} role="status" title={run?.error ?? ""}>{runState(run)}</span>
         {active ? (
           <span style={styles.bar} role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={100} {...(value !== undefined ? { "aria-valuenow": Math.round(value * 100) } : {})}>
             <span style={{ ...styles.fill, width: value !== undefined ? `${Math.round(value * 100)}%` : "35%", opacity: value !== undefined ? 1 : 0.5 }} />
           </span>
         ) : null}
-        <span style={{ flex: 1 }} />
         {active ? (
           <button type="button" style={styles.button} disabled={cancelling} onClick={() => {
             setCancelling(true);
@@ -371,12 +370,15 @@ const styles = {
   body: { flex: 1, minHeight: 0, minWidth: 0, display: "flex", flexDirection: "column" },
   stage: { position: "relative", flex: 1, minHeight: 0, display: "flex" },
   frame: { flex: 1, minWidth: 0, border: 0 },
-  drawer: { flex: "0 0 min(260px, 40%)", minHeight: 0, display: "flex", flexDirection: "column", borderTop: "1px solid var(--wb-border)" },
+  drawer: { flex: "0 0 min(220px, 36%)", minHeight: 0, display: "flex", flexDirection: "column", borderTop: "1px solid var(--wb-border)" },
+  // A narrow lab column wraps the head: what runs and how it's going first, then the bar and the buttons.
   drawerHead: {
-    display: "flex", alignItems: "center", gap: "var(--wb-space-3)", minHeight: "var(--wb-control-lg)", padding: "0 var(--wb-space-3)",
+    display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--wb-space-2) var(--wb-space-3)", padding: "var(--wb-space-2) var(--wb-space-3)",
     fontSize: "var(--wb-font-size-sm)", whiteSpace: "nowrap", borderBottom: "1px solid var(--wb-border)",
   },
-  bar: { position: "relative", width: 120, height: 6, borderRadius: 3, background: "var(--wb-bg-raised)", overflow: "hidden", flex: "0 0 auto" },
+  runLabel: { flex: "0 0 auto" },
+  runState: { flex: "1 1 120px", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" },
+  bar: { position: "relative", flex: "1 1 80px", maxWidth: 220, height: 6, borderRadius: 3, background: "var(--wb-bg-raised)", overflow: "hidden" },
   fill: { position: "absolute", left: 0, top: 0, bottom: 0, borderRadius: 3, background: "var(--wb-accent)" },
   output: { flex: 1, minHeight: 0, position: "relative" },
   split: { flex: 1, minHeight: 0 },

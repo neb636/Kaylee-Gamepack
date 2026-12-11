@@ -18,7 +18,8 @@
 //   real voice.record records that ONE line with OpenAI (transcription check on, about a cent) and the line plays its
 //   Before and After takes. lines.ts, voice-lines.json, the voice map and the clips are put back afterwards. Needs
 //   OPENAI_API_KEY and ELEVENLABS_API_KEY in the environment (`set -a; source .env; set +a`); typed into the throwaway
-//   profile's Settings field, which is deleted at the end. --only=m3 runs just this part.
+//   profile's Settings field, which is deleted at the end. --only=m3 runs just this part; QA_NO_PAID=1 skips the real
+//   recording.
 // With --second=<folder> (another worktree of this repo), both run side by side on different ports.
 //
 //   node scripts/qa-lab-dimsum.mjs [--dimsum=~/repos/dimsum] [--folder=/path/to/worktree] [--second=/path/to/worktree] [--only=m3]
@@ -173,7 +174,9 @@ async function m3({ app, page, shot, until, devUrl }) {
       await dialog.getByRole('button', { name: 'Save' }).click()
       await dialog.waitFor({ state: 'detached', timeout: 10_000 }).catch(() => {})
     }
-    await page.keyboard.press('Escape')
+    // Settings stays open on Secrets: Done closes it.
+    await page.locator('.settings-done').click({ timeout: 5000 }).catch(() => page.keyboard.press('Escape'))
+    await page.locator('.settings-overlay').waitFor({ state: 'detached', timeout: 10_000 }).catch(() => {})
     const declined = await until(async () => {
       const t = await frameOn(page, devUrl).getByTestId('dl-run').textContent().catch(() => '')
       return t === 'Not recorded: you said no' && t
@@ -212,7 +215,8 @@ async function m3({ app, page, shot, until, devUrl }) {
     unlinkSync(LOCAL)
     const real = await until(async () => (await definitions()).tasks.find((t) => t.id === 'voice.record')?.layer === 'workspace', 'the real voice.record', 20_000).catch(() => false)
     check('M3: without tasks.local.json voice.record is the real one again', real)
-    if (real) {
+    if (real && process.env.QA_NO_PAID === '1') console.log('  (QA_NO_PAID=1: the real recording is skipped)')
+    else if (real) {
       await app.evaluate(() => { globalThis.qaRecordAnswers = [0] })
       await record().click()
       const done = await until(async () => {

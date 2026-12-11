@@ -294,3 +294,12 @@ test('cast: a stale lever, an unknown speaker, a lever the lab does not write an
   assert.equal(patchCast(peru, 'luna', { instructions: '' }).reason, 'bad-value')
   assert.equal(patchCast('{ nope', 'luna', { pitch: 1 }).reason, 'not-json')
 })
+
+test("the lab's place lists match the folders and tasks.json (a new country needs all three)", async () => {
+  const { VOICE_PLACES, CAST_PLACES } = await import('../src/world/labs/bridge/protocol.ts')
+  const places = readdirSync('src/world/places', { withFileTypes: true }).filter((e) => e.isDirectory() && readdirSync(`src/world/places/${e.name}`).includes('lines.ts')).map((e) => e.name)
+  assert.deepEqual([...VOICE_PLACES].sort(), ['shell', 'world', ...places].sort(), 'VOICE_PLACES in src/world/labs/bridge/protocol.ts')
+  const tasks = JSON.parse(readFileSync('.dimsum/tasks.json', 'utf8')).tasks
+  for (const id of ['voice.plan', 'voice.record']) assert.deepEqual([...tasks[id].args.place.enum].sort(), [...VOICE_PLACES].sort(), `${id}'s place enum in .dimsum/tasks.json`)
+  for (const place of CAST_PLACES) if (place !== 'sdk') assert.ok(places.includes(place), `${place} in CAST_PLACES`)
+})

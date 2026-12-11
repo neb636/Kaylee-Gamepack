@@ -2049,6 +2049,9 @@
   gap: 2px;
 }
 .dl-flag.changed {
+  display: table;
+  margin-top: 4px;
+  font-size: 11.5px;
   color: #0d6b3f;
   background: #dff6ea;
   border-radius: 6px;
