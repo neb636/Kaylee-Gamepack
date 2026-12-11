@@ -1,0 +1,14 @@
+{
+  "title": "Sea otter and moose eyes",
+  "checkIn": "fix",
+  "kaylee": "Ollie the sea otter and Monty the moose get big, shiny storybook eyes like your two pictures: Ollie's warm brown and bright, Monty's green under bushy brows.",
+  "questions": ["Monty's brows: keep them bushy, or thinner like Ollie's?"],
+  "links": [
+    { "label": "Ollie in the lab", "hash": "#/world/characters/otter?country=canada&shot=face" },
+    { "label": "Monty in the lab", "hash": "#/world/characters/moose?country=canada&shot=face" }
+  ],
+  "pictures": [
+    { "title": "Ollie the sea otter", "before": "pics/before-0.jpg", "after": "pics/after-0.jpg", "caption": "Warm brown eyes glancing up, white all round, soft arched brows" },
+    { "title": "Monty the moose", "before": "pics/before-1.jpg", "after": "pics/after-1.jpg", "caption": "Bright green eyes, a slightly heavy lid, bushy brows close above" }
+  ]
+}
