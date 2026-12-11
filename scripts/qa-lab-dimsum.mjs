@@ -287,8 +287,12 @@ try {
     writeFileSync(SLIDE, original)
   }
   // Back where the restart check expects the lab.
-  await frameOn(page, devUrl)?.evaluate((hash) => { location.hash = hash }, replaced.slice(1))
-  await until(async () => (await viewState(page, 'lab'))?.path === replaced, 'the dialogue path again', 15_000).catch(() => {})
+  // (The frame may be opening again after the pane came back: try until it takes.)
+  await until(async () => {
+    const f = frameOn(page, devUrl)
+    if (f && (await f.locator('.lab-bar').count()) === 1 && new URL(f.url()).hash !== replaced.slice(1)) await f.evaluate((hash) => { location.hash = hash }, replaced.slice(1))
+    return (await viewState(page, 'lab'))?.path === replaced
+  }, 'the dialogue path again', 60_000).catch(() => {})
 
   if (second) {
     // Show the second worktree, as the person would: its Lab view mounts and holds its own server.
