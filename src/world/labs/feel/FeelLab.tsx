@@ -22,7 +22,7 @@ import { feelLab, isFeelParam, type KnobGroup, type KnobSpec } from '../../kit/k
 import { sectionsFor } from '../../registry'
 import { ScenePicker, sceneHere } from '../ScenePicker'
 import { TUNED } from './tuned.gen'
-import { IconButton, Section } from '../ui'
+import { Button, Card, Chip, IconButton, PanelHead, Section, Toast } from '../ui'
 import '../lab.css'
 
 const COLORS = ['#ff5fa2', '#7a5cff', '#20a39e', '#f2a541', '#8a8a93', '#3b82f6']
@@ -185,16 +185,11 @@ export default function FeelLab({ place }: { place?: string }) {
     )
 
   return (
-    <aside className="cam-panel cl-card cl-panel feel-panel" onPointerDown={(e) => e.stopPropagation()}>
-      <div className="cl-head">
-        <div className="cl-logo">🎛️</div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="cl-title">Feel lab</div>
-          <div className="cl-sub">Play with one hand, tune with the other</div>
-        </div>
+    <Card as="aside" className="cam-panel cl-panel feel-panel" onPointerDown={(e) => e.stopPropagation()}>
+      <PanelHead logo="🎛️" title="Feel lab" sub="Play with one hand, tune with the other">
         <IconButton icon="panelR" label="Hide the panel" small onClick={() => setOpen(false)} />
         <IconButton icon="x" label="Close the feel lab" small onClick={() => (location.hash = withFeel(location.hash, {}))} />
-      </div>
+      </PanelHead>
       <div className="cl-panel-scroll">
         {place && <ScenePicker place={place} open={go} mark={mark} openPlace={(pl, act, sec) => (location.hash = worldLink(pl, act, sec, { feel: '1', ...feelLab.params() }))} />}
         {watchers.length > 0 && groups.length > 0 && (
@@ -211,9 +206,9 @@ export default function FeelLab({ place }: { place?: string }) {
                 <div className="cl-sub">This part has no feel numbers. The tuning is in:</div>
                 <div className="cl-chips feel-elsewhere">
                   {elsewhere.map((s) => (
-                    <button key={s.id} className="cl-chip" onClick={() => go(activity!, s.id)}>
+                    <Chip key={s.id} onClick={() => go(activity!, s.id)}>
                       {s.name.split(':')[0]}
-                    </button>
+                    </Chip>
                   ))}
                 </div>
               </>
@@ -227,43 +222,41 @@ export default function FeelLab({ place }: { place?: string }) {
         ))}
       </div>
       <div className="cm-actions feel-actions">
-        <button className="cl-chip" aria-pressed={notes} onClick={() => setNotes((n) => !n)}>
+        <Chip aria-pressed={notes} onClick={() => setNotes((n) => !n)}>
           Notes
-        </button>
-        <button
-          className="cl-btn"
+        </Chip>
+        <Button
           onClick={() => {
             feelLab.reset()
             say('Back to the game’s numbers')
           }}
         >
           Reset
-        </button>
-        <button className="cl-btn" onClick={() => copy(link(), 'Link')}>
+        </Button>
+        <Button onClick={() => copy(link(), 'Link')}>
           Copy link
-        </button>
+        </Button>
         {canAsk ? (
-          <button className="cl-btn" onClick={ask}>
+          <Button onClick={ask}>
             Ask agent
-          </button>
+          </Button>
         ) : (
-          <button className="cl-btn" onClick={() => copy(forAgent(), 'Feel lab changes')}>
+          <Button onClick={() => copy(forAgent(), 'Feel lab changes')}>
             Copy for agent
-          </button>
+          </Button>
         )}
         {canSave && (
-          <button
-            className="cl-btn primary"
+          <Button primary
             disabled={saving || waiting || !changed}
             title={waiting ? `${QUEUED_NOTE}: then they go into the game's code` : "Write the changed numbers into the game's code"}
             onClick={() => void save()}
           >
             {saving ? 'Saving…' : waiting ? 'Waiting…' : 'Save'}
-          </button>
+          </Button>
         )}
       </div>
-      {toast && <div className="cl-toast feel-toast">{toast}</div>}
-    </aside>
+      {toast && <Toast className="feel-toast">{toast}</Toast>}
+    </Card>
   )
 }
 

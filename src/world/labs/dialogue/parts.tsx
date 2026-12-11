@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { hasBefore, hasClip, lineMs, say, sayBefore, stopSpeaking, unlockSpeech, type Line } from '../../../sdk/speech'
 import { useTimers } from '../../../sdk/timers'
 import { PROVIDER_NAME, providerOf } from '../../../sdk/voice-request'
-import { Icon, IconButton } from '../ui'
+import { Button, Icon, IconButton } from '../ui'
 import { useLabSaved } from '../bridge/host'
 import { LAB_METHODS, QUEUED_NOTE } from '../bridge/protocol'
 import { humanize, LOOSE, straighten, WORLD, type ScriptLine, type Speaker } from './script'
@@ -210,12 +210,12 @@ export function LineRow({
               }}
             />
             <div className="dl-edit-row">
-              <button type="submit" className="cl-btn primary" disabled={busy || queued !== null || !draft.trim()}>
+              <Button type="submit" primary disabled={busy || queued !== null || !draft.trim()}>
                 {busy ? 'Saving…' : queued !== null ? 'Waiting…' : 'Save'}
-              </button>
-              <button type="button" className="cl-btn" disabled={busy} onClick={close}>
+              </Button>
+              <Button disabled={busy} onClick={close}>
                 Cancel
-              </button>
+              </Button>
               <span className={`cl-sub${error ? ' dl-flag' : ''}`} role={error ? 'alert' : undefined}>
                 {error || (queued !== null ? `${QUEUED_NOTE}.` : `Into ${keyOf(line)}. Then Plan and Record to hear it.`)}
               </span>

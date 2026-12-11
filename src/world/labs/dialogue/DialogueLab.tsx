@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { go } from '../../../router'
 import { useTimers } from '../../../sdk/timers'
-import { Icon } from '../ui'
+import { Card, Icon } from '../ui'
 import { shareLab } from '../share'
 import { Browser, type Mode } from './Browser'
 import { CharacterView } from './CharacterView'
@@ -138,7 +138,7 @@ export default function DialogueLab({ place = 'thailand', group: section }: { pl
       {drawer && <button className="dl-scrim" aria-label="Close" onClick={() => setDrawer(false)} />}
 
       <main className="dl-page">
-        {error && <div className="cl-card dl-note">{error}</div>}
+        {error && <Card className="dl-note">{error}</Card>}
         {catalog && <VoiceCatalog selected={section} characters={characters} onCharacter={openCharacter} onCopy={copy} browse={browse} />}
         {!catalog && !script && !error && <div className="dl-note cl-sub">Loading the script…</div>}
         {script && current && (
@@ -157,7 +157,7 @@ export default function DialogueLab({ place = 'thailand', group: section }: { pl
             }}
           />
         )}
-        {script && who && !speaker && <div className="cl-card dl-note">No one called “{who}” speaks in {placeName(place)}.</div>}
+        {script && who && !speaker && <Card className="dl-note">No one called “{who}” speaks in {placeName(place)}.</Card>}
         {script && speaker && !character && <div className="dl-note cl-sub">Gathering their lines from every country…</div>}
         {character && (
           <CharacterView
@@ -177,7 +177,7 @@ export default function DialogueLab({ place = 'thailand', group: section }: { pl
           />
         )}
       </main>
-      {toast && <div className="dl-toast cl-card">{toast}</div>}
+      {toast && <Card className="dl-toast">{toast}</Card>}
     </div>
   )
 }

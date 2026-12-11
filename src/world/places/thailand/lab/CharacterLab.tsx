@@ -29,7 +29,7 @@ import { MODELS, modelAt, releaseModel, reloadModel, shownNow, type Shown } from
 import { DadColorsStore } from './dadColors'
 import { BACKDROPS, LeftPanel, LineBar, RightPanel, Toolbar, TopRight, type LabApi } from './Panels'
 import { Studio, type Action, type Hideable, type ShotKind, type StudioView, type Tool } from './studio'
-import { IconButton } from '../../../labs/ui'
+import { Card, IconButton, Toast } from '../../../labs/ui'
 import '../../../labs/lab.css'
 
 const DEFAULTS: StudioView = {
@@ -471,23 +471,23 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
           )}
         </div>
         {!left && (
-          <div style={{ position: 'absolute', top: 0, left: 0, zIndex: 6 }} className="cl-card">
+          <Card style={{ position: 'absolute', top: 0, left: 0, zIndex: 6 }}>
             <IconButton icon="panel" label="Show the cast" onClick={() => setLeft(true)} />
-          </div>
+          </Card>
         )}
         <Toolbar lab={lab} onExport={onExport} framed={canSave ? { onSave, onAttach: canAsk ? onAttach : undefined, onSheet: canSheet ? onSheet : undefined } : undefined} />
         <TopRight lab={lab} onShare={onShare} onAsk={canAsk ? onAsk : undefined} panelHidden={!right} openPanel={() => setRight(true)} />
         {befores.size > 0 && (
-          <div className="cl-card cl-before" role="status">
+          <Card className="cl-before" role="status">
             <span>
               <b>Before</b> on the left · <b>now</b> on the right
             </span>
             <button className="cl-sub" onClick={hideBefore}>
               Hide before
             </button>
-          </div>
+          </Card>
         )}
-        {toast && <div className="cl-toast">{toast}</div>}
+        {toast && <Toast>{toast}</Toast>}
         <div className="cl-hint">{hint}</div>
         <LineBar lab={lab} />
       </main>

@@ -12,7 +12,7 @@ import { ScenePicker } from '../ScenePicker'
 import { camLab } from '../../engine3d/camLab'
 import { cinemaOn } from '../../engine3d/cinema'
 import { TUNE } from '../../engine3d/tune'
-import { IconButton, Section, Segmented, Slider, Toggle, Field } from '../ui'
+import { Button, Card, Chip, Field, IconButton, PanelHead, Section, Segmented, Slider, Toggle } from '../ui'
 import { camParams, FRAMES, STATE_KEYS, frameById, freshCamera, GUIDES, untouched, withoutCam, type CamView } from './link'
 
 export interface PanelProps {
@@ -144,16 +144,11 @@ export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen,
   }
 
   return (
-    <aside className="cl-card cl-panel cam-panel cm-panel">
-      <div className="cl-head">
-        <div className="cl-logo">🎥</div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="cl-title">Camera lab</div>
-          <div className="cl-sub">Find the best camera for this scene</div>
-        </div>
+    <Card as="aside" className="cl-panel cam-panel cm-panel">
+      <PanelHead logo="🎥" title="Camera lab" sub="Find the best camera for this scene">
         <IconButton icon="panelR" label="Hide the panel" small onClick={onHide} />
         <IconButton icon="x" label="Close the camera lab" small onClick={() => (location.hash = withoutCam(location.hash))} />
-      </div>
+      </PanelHead>
       <div className="cl-panel-scroll">
         <ScenePicker place={place} open={open}>
           {state.length > 0 && <div className="cl-sub cm-mono">{state.join(' · ')}</div>}
@@ -162,9 +157,9 @@ export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen,
         <Section title="Screen" aside={<span className="cl-sub">{`${screen.w} × ${screen.h} · ${tall ? 'tall' : 'wide'}`}</span>}>
           <div className="cm-frames">
             {FRAMES.map((fr) => (
-              <button key={fr.id} className="cl-chip" aria-pressed={view.frame === fr.id} title={fr.label} onClick={() => set({ frame: fr.id })}>
+              <Chip key={fr.id} aria-pressed={view.frame === fr.id} title={fr.label} onClick={() => set({ frame: fr.id })}>
                 {fr.short}
-              </button>
+              </Chip>
             ))}
           </div>
         </Section>
@@ -173,9 +168,9 @@ export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen,
           title="Camera"
           aside={
             <span style={{ display: 'flex', gap: 2 }}>
-              <button className="cl-chip cm-ab" aria-pressed={ab} title="Hold to see the game's own camera" onPointerDown={() => setAb(true)} onPointerUp={() => setAb(false)} onPointerLeave={() => setAb(false)}>
+              <Chip className="cm-ab" aria-pressed={ab} title="Hold to see the game's own camera" onPointerDown={() => setAb(true)} onPointerUp={() => setAb(false)} onPointerLeave={() => setAb(false)}>
                 A/B
-              </button>
+              </Chip>
               <IconButton icon="rotate" label="Back to the game's camera" small onClick={reset} />
             </span>
           }
@@ -236,9 +231,9 @@ export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen,
         <Section title="Guides">
           <div className="cl-chips">
             {GUIDES.map((g) => (
-              <button key={g.id} className="cl-chip" aria-pressed={view.guides.includes(g.id)} onClick={() => set({ guides: view.guides.includes(g.id) ? view.guides.filter((x) => x !== g.id) : [...view.guides, g.id] })}>
+              <Chip key={g.id} aria-pressed={view.guides.includes(g.id)} onClick={() => set({ guides: view.guides.includes(g.id) ? view.guides.filter((x) => x !== g.id) : [...view.guides, g.id] })}>
                 {g.label}
-              </button>
+              </Chip>
             ))}
           </div>
           <div className="cl-sub" style={{ marginTop: 6 }}>
@@ -266,33 +261,33 @@ export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen,
         </Section>
       </div>
       <div className="cm-actions">
-        <button className="cl-btn" onClick={() => copy(`${location.origin}${location.pathname}${location.hash}`, 'Link')}>
+        <Button onClick={() => copy(`${location.origin}${location.pathname}${location.hash}`, 'Link')}>
           Copy link
-        </button>
+        </Button>
         {canAsk ? (
-          <button className="cl-btn primary" disabled={!shot} onClick={ask} title="The camera note and a picture of the lab, into the lab agent's prompt (you press Send)">
+          <Button primary disabled={!shot} onClick={ask} title="The camera note and a picture of the lab, into the lab agent's prompt (you press Send)">
             Ask agent
-          </button>
+          </Button>
         ) : (
-          <button className="cl-btn" disabled={!shot} onClick={() => copy(forAgent(), 'Camera lab changes')}>
+          <Button disabled={!shot} onClick={() => copy(forAgent(), 'Camera lab changes')}>
             Copy for agent
-          </button>
+          </Button>
         )}
         {canSave ? (
           <>
-            <button className="cl-btn" disabled={!world} onClick={savePicture} title="A PNG of the game's view into qa-output/lab/">
+            <Button disabled={!world} onClick={savePicture} title="A PNG of the game's view into qa-output/lab/">
               Save
-            </button>
+            </Button>
             {canAsk && (
-              <button className="cl-btn" disabled={!world} onClick={attachPicture} title="The PNG onto the lab agent's prompt">
+              <Button disabled={!world} onClick={attachPicture} title="The PNG onto the lab agent's prompt">
                 Attach
-              </button>
+              </Button>
             )}
           </>
         ) : (
           <IconButton icon="download" label="Save a PNG" onClick={png} disabled={!world} />
         )}
       </div>
-    </aside>
+    </Card>
   )
 }

@@ -16,7 +16,7 @@ import { BROW_DEFAULTS, BROW_RANGE, browProps, EYE_DEFAULTS, EYE_RANGE, eyeProps
 import { BROW_STYLES, EYE_STYLES, formatEye, parseEye, withEye, type BrowProps, type EyeProps } from '../../../engine3d/characters/look'
 import { CAST, castIn, COUNTRIES, GROUPS, linesFor, sourceOf, variantsFor, voiceLabel, type CastEntry, type Variant } from './catalog'
 import { POSES, type Action, type Hideable, type Studio, type StudioView } from './studio'
-import { Field, Icon, IconButton, Section, Segmented, Select, Slider, Toggle, type IconName } from '../../../labs/ui'
+import { Button, Card, Chip, Field, Icon, IconButton, PanelHead, SearchField, Section, Segmented, Select, Slider, Toggle, type IconName } from '../../../labs/ui'
 
 export interface LabApi {
   view: StudioView
@@ -78,17 +78,18 @@ export function LeftPanel({ lab, onClose, onPicked, searchRef }: { lab: LabApi; 
   }, [lab.view.selected])
 
   return (
-    <aside className="cl-card cl-panel left" aria-label="Cast">
-      <div className="cl-head">
-        <button className="cl-logo" aria-label="Back to the world map" title="Back to the world map" onClick={() => go.world()}>
-          🦄
-        </button>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="cl-title">{country === 'all' ? 'Characters' : `${countryName} characters`}</div>
-          <div className="cl-sub">3D cast · {inCountry.length} characters</div>
-        </div>
+    <Card as="aside" className="cl-panel left" aria-label="Cast">
+      <PanelHead
+        logo={
+          <button className="cl-logo" aria-label="Back to the world map" title="Back to the world map" onClick={() => go.world()}>
+            🦄
+          </button>
+        }
+        title={country === 'all' ? 'Characters' : `${countryName} characters`}
+        sub={`3D cast · ${inCountry.length} characters`}
+      >
         <IconButton icon="panel" label="Hide panel" small onClick={onClose} />
-      </div>
+      </PanelHead>
       <div className="cl-country" style={{ padding: '0 12px 8px' }} data-country={country}>
         <Select
           value={country}
@@ -171,29 +172,29 @@ export function LeftPanel({ lab, onClose, onPicked, searchRef }: { lab: LabApi; 
           <SceneList lab={lab} />
         )}
       </div>
-      <label className="cl-search">
-        <Icon name="search" size={15} />
-        <input
-          ref={searchRef}
-          value={q}
-          placeholder="Search..."
-          aria-label="Search the cast"
-          onChange={(e) => {
-            setQ(e.target.value)
-            setTab('cast')
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && shown[0]) lab.select(shown[0].id)
-            if (e.key === 'Escape') {
-              setQ('')
-              e.currentTarget.blur()
-            }
-          }}
-        />
+      <SearchField
+        className="cl-search"
+        iconSize={15}
+        inputRef={searchRef}
+        value={q}
+        placeholder="Search..."
+        aria-label="Search the cast"
+        onChange={(text) => {
+          setQ(text)
+          setTab('cast')
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && shown[0]) lab.select(shown[0].id)
+          if (e.key === 'Escape') {
+            setQ('')
+            e.currentTarget.blur()
+          }
+        }}
+      >
         <span className="cl-kbd">⌘ K</span>
-      </label>
+      </SearchField>
       {popover && <Variations lab={lab} id={popover.id} at={popover} onClose={() => setPopover(null)} />}
-    </aside>
+    </Card>
   )
 }
 
@@ -289,7 +290,7 @@ function Variations({ lab, id, at, onClose }: { lab: LabApi; id: string; at: { t
   const left = Math.min(at.left, window.innerWidth - 206)
   const top = Math.max(8, Math.min(at.top, window.innerHeight - 380))
   return (
-    <div className="cl-card cl-popover" style={{ position: 'fixed', left: Math.max(8, left), top }} role="dialog" aria-label="Variations">
+    <Card className="cl-popover" style={{ position: 'fixed', left: Math.max(8, left), top }} role="dialog" aria-label="Variations">
       <div className="cl-section-head" style={{ marginBottom: 10 }}>
         <span>{entry.kind === 'kaylee' ? 'Outfits' : 'Variations'}</span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -307,7 +308,7 @@ function Variations({ lab, id, at, onClose }: { lab: LabApi; id: string; at: { t
           </button>
         ))}
       </div>
-    </div>
+    </Card>
   )
 }
 
@@ -332,7 +333,7 @@ export function Toolbar({ lab, onExport, framed }: { lab: LabApi; onExport: () =
   }
   const zoomLabel = `${Math.round(view.zoom * 100)}%`
   return (
-    <div className="cl-card cl-toolbar" role="toolbar" aria-label="Studio tools">
+    <Card className="cl-toolbar" role="toolbar" aria-label="Studio tools">
       <IconButton icon="pointer" label="Select" tip="Tap to react · drag to orbit" pressed={view.tool === 'select'} onClick={() => set({ tool: 'select' })} />
       <IconButton icon="hand" label="Pan" tip="Drag to pan" pressed={view.tool === 'pan'} onClick={() => set({ tool: 'pan' })} />
       <IconButton icon="face" label="Look at me" tip="Eyes follow the pointer" pressed={view.tool === 'look'} onClick={() => set({ tool: view.tool === 'look' ? 'select' : 'look' })} />
@@ -355,11 +356,11 @@ export function Toolbar({ lab, onExport, framed }: { lab: LabApi; onExport: () =
           {framed.onSheet && <IconButton icon="grid" label="Contact sheet" tip="Contact sheet (qa.art-pass): every side and the face" onClick={framed.onSheet} />}
         </>
       ) : (
-        <button className="cl-btn" onClick={onExport}>
+        <Button onClick={onExport}>
           Export
-        </button>
+        </Button>
       )}
-    </div>
+    </Card>
   )
 }
 
@@ -375,13 +376,13 @@ export function TopRight({ lab, onShare, onAsk, panelHidden, openPanel }: { lab:
           </span>
         ))}
       </div>
-      <button className="cl-btn" onClick={onShare}>
+      <Button onClick={onShare}>
         Share
-      </button>
+      </Button>
       {onAsk && (
-        <button className="cl-btn primary" onClick={onAsk} title="Who's on stage, their files and the studio's picture, into the lab agent's prompt (you press Send)">
+        <Button primary onClick={onAsk} title="Who's on stage, their files and the studio's picture, into the lab agent's prompt (you press Send)">
           Ask agent
-        </button>
+        </Button>
       )}
       {panelHidden && <IconButton icon="panelR" label="Show the controls" onClick={openPanel} />}
     </div>
@@ -398,7 +399,7 @@ function lum(hex: string) {
 export function RightPanel({ lab, film, loop, setLoop, onClose }: { lab: LabApi; film: string[]; loop: boolean; setLoop: (on: boolean) => void; onClose: () => void }) {
   const [tab, setTab] = useState<'design' | 'animation'>('animation')
   return (
-    <aside className="cl-card cl-panel right" aria-label="Controls">
+    <Card as="aside" className="cl-panel right" aria-label="Controls">
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 12px 10px' }}>
         <div style={{ flex: 1 }}>
           <Segmented
@@ -415,7 +416,7 @@ export function RightPanel({ lab, film, loop, setLoop, onClose }: { lab: LabApi;
       <div className="cl-panel-scroll" style={{ borderTop: '1px solid var(--line)' }}>
         {tab === 'animation' ? <AnimationTab lab={lab} film={film} loop={loop} setLoop={setLoop} /> : <DesignTab lab={lab} />}
       </div>
-    </aside>
+    </Card>
   )
 }
 
@@ -436,9 +437,9 @@ function AnimationTab({ lab, film, loop, setLoop }: { lab: LabApi; film: string[
         {can.length > 0 && (
           <div className="cl-chips">
             {ALL_POSES.filter((p) => entry.kind === 'kaylee' || can.includes(p)).map((p) => (
-              <button key={p} className="cl-chip" aria-pressed={view.pose === p || (!can.includes(view.pose) && p === 'stand')} disabled={!can.includes(p)} onClick={() => set({ pose: p })}>
+              <Chip key={p} aria-pressed={view.pose === p || (!can.includes(view.pose) && p === 'stand')} disabled={!can.includes(p)} onClick={() => set({ pose: p })}>
                 {POSE_LABEL[p]}
-              </button>
+              </Chip>
             ))}
           </div>
         )}
@@ -446,9 +447,9 @@ function AnimationTab({ lab, film, loop, setLoop }: { lab: LabApi; film: string[
       <Section title="Actions" aside={<span className="cl-sub">{view.ids.length > 1 ? 'Everyone on stage' : ''}</span>}>
         <div className="cl-chips">
           {ACTIONS.map((a) => (
-            <button key={a.id} className="cl-chip" data-action={a.id} onClick={() => play(a.id)} disabled={entry.kind === 'critter' && ['cheer', 'heart', 'silly'].includes(a.id)}>
+            <Chip key={a.id} data-action={a.id} onClick={() => play(a.id)} disabled={entry.kind === 'critter' && ['cheer', 'heart', 'silly'].includes(a.id)}>
               {a.label}
-            </button>
+            </Chip>
           ))}
         </div>
       </Section>
@@ -456,9 +457,9 @@ function AnimationTab({ lab, film, loop, setLoop }: { lab: LabApi; film: string[
         <Section title="Show off" aside={<span className="cl-sub">Her pose when a thing goes on</span>}>
           <div className="cl-chips">
             {SHOW_POSES.map((p) => (
-              <button key={p} className="cl-chip" data-show={p} title={ITEMS.filter((i) => i.pose === p).map((i) => i.name).join(', ')} onClick={() => lab.studio.current?.showOff(p)}>
+              <Chip key={p} data-show={p} title={ITEMS.filter((i) => i.pose === p).map((i) => i.name).join(', ')} onClick={() => lab.studio.current?.showOff(p)}>
                 {p[0].toUpperCase() + p.slice(1)}
-              </button>
+              </Chip>
             ))}
           </div>
         </Section>
@@ -495,10 +496,10 @@ function AnimationTab({ lab, film, loop, setLoop }: { lab: LabApi; film: string[
               ]}
             />
           </div>
-          <button className="cl-chip" title="Seconds per turn" onClick={() => set({ spinSecs: view.spinSecs === 4 ? 8 : view.spinSecs === 8 ? 16 : 4, spin: true })}>
+          <Chip title="Seconds per turn" onClick={() => set({ spinSecs: view.spinSecs === 4 ? 8 : view.spinSecs === 8 ? 16 : 4, spin: true })}>
             <Icon name="clock" size={14} />
             {view.spinSecs}s
-          </button>
+          </Chip>
         </div>
       </Section>
       {(maned || phoneOwner) && (
@@ -585,9 +586,9 @@ function DesignTab({ lab }: { lab: LabApi }) {
         <Section title="Wearables" aside={view.wear.length ? <button className="cl-sub" onClick={() => set({ wear: [] })}>Clear</button> : undefined}>
           <div className="cl-chips">
             {WEARABLES.map((w) => (
-              <button key={w} className="cl-chip" aria-pressed={view.wear.includes(w)} onClick={() => set({ wear: view.wear.includes(w) ? view.wear.filter((x) => x !== w) : [...view.wear, w] })}>
+              <Chip key={w} aria-pressed={view.wear.includes(w)} onClick={() => set({ wear: view.wear.includes(w) ? view.wear.filter((x) => x !== w) : [...view.wear, w] })}>
                 {w}
-              </button>
+              </Chip>
             ))}
           </div>
         </Section>
@@ -879,12 +880,12 @@ function DadColorsPanel({ lab }: { lab: LabApi }) {
         </div>
       )}
       <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
-        <button className="cl-btn" onClick={() => store.save(false)} disabled={!!busy || !edited.length}>
+        <Button onClick={() => store.save(false)} disabled={!!busy || !edited.length}>
           {busy === 'saving' ? 'Saving…' : busy === 'waiting' ? 'Waiting…' : 'Save'}
-        </button>
-        <button className="cl-btn primary" onClick={() => store.save(true)} disabled={!!busy}>
+        </Button>
+        <Button primary onClick={() => store.save(true)} disabled={!!busy}>
           {busy === 'running' ? 'Recoloring…' : edited.length ? 'Save and recolor' : 'Recolor'}
-        </button>
+        </Button>
       </div>
       {note && (
         <div className="cl-sub" role="status" style={{ marginTop: 6 }}>
@@ -913,7 +914,7 @@ export function LineBar({ lab }: { lab: LabApi }) {
   const play = () => chosen && lab.studio.current?.speak(lineText(chosen))
   const placeholder = entry.kind === 'kaylee' ? "Your unicorn doesn't talk (she giggles)" : !entry.voice ? `${entry.name} has no voice` : mute ? `No lines for ${entry.name} yet` : `Pick a line for ${entry.name} to say...`
   return (
-    <div className="cl-card cl-linebar">
+    <Card className="cl-linebar">
       <div className="cl-linebar-text">
         <input
           value={text}
@@ -942,7 +943,7 @@ export function LineBar({ lab }: { lab: LabApi }) {
           <Icon name="up" size={17} />
         </button>
       </div>
-    </div>
+    </Card>
   )
 }
 
@@ -958,9 +959,9 @@ function LookPanel({ look, set }: { look: string; set: (look: string) => void })
           {ITEMS.filter((i) => i.slot === slot).map((i) => {
             const on = style.on[slot] === i.id
             return (
-              <button key={i.id} className="cl-chip" aria-pressed={on} onClick={() => set(formatLook(withItem(style, i.id, !on)))}>
+              <Chip key={i.id} aria-pressed={on} onClick={() => set(formatLook(withItem(style, i.id, !on)))}>
                 {i.id}
-              </button>
+              </Chip>
             )
           })}
         </div>
@@ -969,9 +970,9 @@ function LookPanel({ look, set }: { look: string; set: (look: string) => void })
         <div key={part} className="cl-chips" style={{ marginBottom: 6 }}>
           <span className="cl-sub" style={{ width: 48, textTransform: 'capitalize' }}>{part}</span>
           {PAINT_COLORS.map((c) => (
-            <button key={c} className="cl-chip" aria-pressed={paintOf(style, part) === c} aria-label={`${part} ${c}`} title={PAINTS[c].name} onClick={() => set(formatLook(withPaint(style, part, c)))} style={{ background: PAINTS[c].hex, minWidth: 28, color: 'transparent' }}>
+            <Chip key={c} aria-pressed={paintOf(style, part) === c} aria-label={`${part} ${c}`} title={PAINTS[c].name} onClick={() => set(formatLook(withPaint(style, part, c)))} style={{ background: PAINTS[c].hex, minWidth: 28, color: 'transparent' }}>
               {c}
-            </button>
+            </Chip>
           ))}
         </div>
       ))}

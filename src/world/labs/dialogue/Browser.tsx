@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DEVICE } from '../../../sdk/device'
 import { providerOf } from '../../../sdk/voice-request'
-import { Icon, Segmented } from '../ui'
+import { Card, Icon, SearchField, Segmented } from '../ui'
 import { EVERYWHERE, type Character, type Script } from './script'
 import { Avatar, ProviderBadge, voiceLabel } from './parts'
 import { VOICES, voiceKey } from './VoiceCatalog'
@@ -67,7 +67,7 @@ export function Browser({
 
   const homes = [{ id: EVERYWHERE, name: '✨ Everywhere' }, ...places]
   return (
-    <aside className="cl-card dl-browser">
+    <Card as="aside" className="dl-browser">
       <div className="dl-browser-head">
         <Segmented
           value={mode}
@@ -78,15 +78,13 @@ export function Browser({
           ]}
           onChange={setMode}
         />
-        <label className="dl-search">
-          <Icon name="search" size={14} />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={mode === 'scenes' ? 'Find a game' : mode === 'voices' ? 'Find a voice (Thai, child…)' : 'Find a character or voice'} />
+        <SearchField className="dl-search" value={query} onChange={setQuery} placeholder={mode === 'scenes' ? 'Find a game' : mode === 'voices' ? 'Find a voice (Thai, child…)' : 'Find a character or voice'}>
           {query && (
             <button onClick={() => setQuery('')} aria-label="Clear">
               <Icon name="x" size={12} />
             </button>
           )}
-        </label>
+        </SearchField>
       </div>
 
       <nav className="dl-tree" ref={tree}>
@@ -183,6 +181,6 @@ export function Browser({
           onChange={(d) => d !== DEVICE && onDevice(d)}
         />
       </div>
-    </aside>
+    </Card>
   )
 }

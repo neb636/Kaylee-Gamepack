@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { PROVIDER_NAME, providerOf } from '../../../sdk/voice-request'
 import { useLabSaved } from '../bridge/host'
 import { LAB_METHODS, QUEUED_NOTE, type CastPlace } from '../bridge/protocol'
+import { Button } from '../ui'
 import type { Script, Speaker } from './script'
 import type { RunView, Studio } from './studio'
 
@@ -41,9 +42,9 @@ export function StudioBar({ studio, place, placeName, scripts }: { studio: Studi
   const cost = plan && [plan.openai ? `about $${Math.max(0.01, plan.usd).toFixed(2)}` : '', plan.elevenlabs ? `about ${plan.elevenCredits} ElevenLabs credits` : ''].filter(Boolean).join(' + ')
   return (
     <div className="dl-studio" data-testid="dl-studio">
-      <button className="cl-btn" onClick={() => void studio.plan(place)} disabled={p?.busy || active} title={`Count what Record would record in ${placeName} (free)`}>
+      <Button onClick={() => void studio.plan(place)} disabled={p?.busy || active} title={`Count what Record would record in ${placeName} (free)`}>
         {p?.busy ? 'Planning…' : 'Plan'}
-      </button>
+      </Button>
       {plan && (
         <span className="dl-plan" data-testid="dl-plan">
           {plan.count
@@ -52,9 +53,9 @@ export function StudioBar({ studio, place, placeName, scripts }: { studio: Studi
         </span>
       )}
       {plan?.count ? (
-        <button className="cl-btn primary" onClick={() => void studio.record(place, scripts)} disabled={active}>
+        <Button primary onClick={() => void studio.record(place, scripts)} disabled={active}>
           Record {plural(plan.count, 'line')}
-        </button>
+        </Button>
       ) : null}
       {p?.error && <span className="dl-flag">{p.error}</span>}
       {r && (
@@ -105,8 +106,7 @@ export function LeverEditor({ studio, speaker, home }: { studio: Studio; speaker
   const eleven = providerOf(c) === 'elevenlabs'
   if (!open)
     return (
-      <button
-        className="cl-btn"
+      <Button
         onClick={() => {
           setV(start)
           setBase(wasOf())
@@ -115,7 +115,7 @@ export function LeverEditor({ studio, speaker, home }: { studio: Studio; speaker
         }}
       >
         Edit levers
-      </button>
+      </Button>
     )
   const num = (s: string) => (s.trim() === '' ? null : Number(s))
   const text = (s: string) => (s.trim() === '' ? null : s.trim())
@@ -158,13 +158,11 @@ export function LeverEditor({ studio, speaker, home }: { studio: Studio; speaker
         <span className="cl-sub">{eleven ? 'Notes for people: ElevenLabs doesn’t hear it.' : 'Sent with every line.'}</span>
       </label>
       <div className="dl-edit-row">
-        <button type="submit" className="cl-btn primary" disabled={busy || queued}>
+        <Button type="submit" primary disabled={busy || queued}>
           {busy ? 'Saving…' : queued ? 'Waiting…' : 'Save levers'}
-        </button>
+        </Button>
         {/* Cancel doesn't take back a save that waits: it still goes in when the turn ends. */}
-        <button
-          type="button"
-          className="cl-btn"
+        <Button
           disabled={busy}
           onClick={() => {
             setOpen(false)
@@ -172,7 +170,7 @@ export function LeverEditor({ studio, speaker, home }: { studio: Studio; speaker
           }}
         >
           Cancel
-        </button>
+        </Button>
         <span className={note ? 'dl-flag' : 'cl-sub'} role={note ? 'alert' : undefined}>
           {note || (queued ? `${QUEUED_NOTE}.` : 'A change (except the name) re-records only their lines: Plan, then Record.')}
         </span>
