@@ -335,6 +335,7 @@ function labContext(here: LabHere, url: string | undefined) {
     "The person is looking at Kaylee's lab in DimSum (the Lab view beside this session), on this worktree's own dev server.",
     `Where: ${here.label}`,
     `Link: ${url ? new URL(here.path, url).href : here.path}`,
+    "To see it: `dimsum command call lab.capture '{\"name\":\"x\"}'` (a PNG in qa-output/lab), `lab.consoleErrors`, `lab.here`, and `lab.show '{\"path\":\"/#/world/...\"}'` to show the person a link.",
   ].join("\n");
 }
 

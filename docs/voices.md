@@ -51,4 +51,5 @@ and direction into cast.json, and lines whose words changed since this branch le
 (they go in the next table read). **Plan** runs the free `voice.plan` task (`generate-voice.mjs --plan`: which lines,
 why, about how much) and **Record** runs `voice.record`: the lab asks for a missing key in DimSum's Settings ▸ Secrets,
 DimSum asks you before every run, and the run shows in a drawer under the lab with Cancel. A re-recorded line then plays
-**Before** and **After**. The same tasks (and `sfx.plan` / `sfx.make`) are in `.dimsum/tasks.json` for agents.
+**Before** and **After**, and the drawer's **Ask agent to undo it** puts a recording's files back through the agent
+(DimSum can't undo a task run). An Edit made while the lab's agent works waits for its turn to end. The same tasks (and `sfx.plan` / `sfx.make`) are in `.dimsum/tasks.json` for agents.
