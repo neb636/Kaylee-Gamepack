@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "keeper-after",
+  "title": "Keeper after",
+  "video": "keeper-after.mp4",
+  "gif": "keeper-after.gif",
+  "seconds": 13,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Characters houhou",
+      "where": "#/world/characters/houhou",
+      "seconds": 5,
+      "fps": 14.1,
+      "status": "ok"
+    },
+    {
+      "name": "China wall leg1",
+      "where": "#/world/china/wall/leg1?seed=7",
+      "seconds": 5,
+      "fps": 21,
+      "status": "ok"
+    }
+  ]
+}
