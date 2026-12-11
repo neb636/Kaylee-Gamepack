@@ -1,12 +1,13 @@
 // The Barber Salon in Harbor Town (plan: planning/around-the-world/thailand/mall-trip.md (retired; in git history), "★ 2. The Barber Salon"),
-// greybox: shapes and sounds, with the voices (lines.ts L.mall.barber). Dad sits in the big chair facing her, a cape
+// with the voices (lines.ts L.mall.barber). Dad (the vinyl toy, dad-model.ts) sits in the big chair facing her, a cape
 // round him; Kaylee stands on her step stool beside him; Mom waits on the bench with her phone.
 //
 // The toy: grab a tool from the trolley and work it on his mane (mane.ts: strands, each with its own length and
 // color). The tool's working end sits just above her finger, and it works on the strands under it on screen:
 //   - grow tonic: squirt it and the hair there grows long and wild (on his eyebrows: big bushy brows)
 //   - scissors: snip where she drags, and the tufts fall (every strand the sweep crosses, so a quick swipe on an iPhone
-//     still cuts); snip his horn and it boings back
+//     still cuts); on Dad a snip trims long hair back to his own, and a snip on his own hair shaves a stripe down to
+//     his scalp (the tonic grows it back); snip his horn and it boings back
 //   - comb: drag up for spikes, down to smooth it flat
 //   - dryer: a big poof; held on for a while it goes to full and blows everyone's mane
 //   - color spray: the color goes round the rainbow as she sprays, so a sweep paints stripes
@@ -20,8 +21,8 @@ import { bell, spendHint, wobble, type Line } from '../../../../../../../sdk'
 import type { Avatar } from '../../../../characters/avatar'
 import { LOOKS } from '../../../../characters/looks'
 import { L } from '../../../../lines'
-import { FAMILY } from '../../../../characters/family'
-import { Member } from '../../../../characters/member'
+import { DAD_HAIR } from '../../../../characters/dad-model'
+import type { Member } from '../../../../characters/member'
 import type { AnchorInfo } from '../../../../../../engine3d/Anchors'
 import type { Shot } from '../../../../../../engine3d/camera'
 import { merge, P, solid } from '../../../../../../engine3d/geo'
@@ -64,6 +65,10 @@ export const BARBER_ANCHORS: AnchorInfo[] = [
   { id: 'family:nick', label: 'Dad', kind: 'family' },
 ]
 
+/** Dad's cape, in his body's space (meters; he is the vinyl toy, 1.87 to his horn tip): where its top sits at his
+ *  neck, how far down it hangs, its radius at the top and at the bottom, how far forward of his middle, and its
+ *  collar's radius. */
+const CAPE = { neck: 1.06, long: 0.82, top: 0.17, wide: 0.6, z: 0.03, collar: 0.17 }
 /** Tools are toy-sized, bigger than life so they're easy to see and grab. */
 const TOOL_SCALE = 1.45
 type Phase = 'play' | 'reveal' | 'swap' | 'done'
@@ -74,7 +79,7 @@ const B = L.mall.barber
 
 const tmp = new Vector3()
 const right = new Vector3()
-const FALL_COLORS = [...new Set([...(LOOKS.nick.mane ?? []), ...Object.values(HAIR_COLORS), ...CUSTOMERS.flatMap((c) => c.look.mane ?? [c.look.dark])])]
+const FALL_COLORS = [...new Set([...DAD_HAIR, ...Object.values(HAIR_COLORS), ...CUSTOMERS.flatMap((c) => c.look.mane ?? [c.look.dark])])]
 
 export class Salon extends Stage {
   private room: Room
@@ -113,7 +118,7 @@ export class Salon extends Stage {
   private falls: Floaters
   private sparkles: Floaters
   private mist: Floaters
-  private horn: { g: Object3D; k: number }
+  private horn: { g: Object3D; long: number; k: number }
   private cape: Object3D
   private spinGoal = 0
   private spinFrom = 0
@@ -142,11 +147,9 @@ export class Salon extends Stage {
     this.room = buildRoom(bag)
     scene.add(this.room.root)
     // ---- Dad in the chair (a cape round him), Kaylee on her stool in her smock, Mom with her phone ----
-    const { kaylee, members } = this.makeFamily(['ji'])
+    const { kaylee, members } = this.makeFamily(['ji', 'nick'])
     this.kaylee = kaylee
-    // Dad here is still the code-built unicorn (LOOKS.nick): the barber's strands grow on his round head. Everywhere
-    // else he is the vinyl toy (dad-model.ts).
-    this.nick = new Member({ ...FAMILY.find((m) => m.id === 'nick')!, spot: null }, bag, LOOKS.nick)
+    this.nick = members.get('nick')!
     this.ji = members.get('ji')!
     kaylee.wear(['smock'])
     scene.add(kaylee.root, this.ji.root)
@@ -155,21 +158,19 @@ export class Salon extends Stage {
     this.room.chair.spin.add(this.nick.root)
     this.put(this.nick, 0, CHAIR.seat, 0, 'sit', 0)
     const nr = this.nick.rig
-    const H = nr.height
-    // The barber's cape (it comes off when he leaves the chair, or it looks like a dress).
+    // The barber's cape (it comes off when he leaves the chair, or it looks like a dress): a cone from his neck down
+    // over his shoulders and arms, a pink collar and three buttons down its front.
+    const c = CAPE
+    const front = (y: number) => c.z + c.top + ((c.wide - c.top) * (c.neck - y)) / c.long
     this.cape = solid(merge([
-      P.cone(0.36 * H, 0.42 * H, '#FFFFFF', { at: [0, 0.27 * H, 0.02 * H] }, 24),
-      P.torus(0.07 * H, 0.018 * H, PAL.hotpink, { at: [0, 0.47 * H, 0.02 * H], rot: [Math.PI / 2, 0, 0] }),
-      ...[-1, 0, 1].map((s) => P.sphere(0.022 * H, PAL.pink, { at: [s * 0.12 * H, 0.28 * H, 0.26 * H], scale: [1, 1, 0.4] })),
+      P.cyl(c.top, c.wide, c.long, '#FFFFFF', { at: [0, c.neck - c.long / 2, c.z] }, 24),
+      P.torus(c.collar, 0.034, PAL.hotpink, { at: [0, c.neck - 0.02, c.z], rot: [Math.PI / 2, 0, 0] }),
+      ...[-1, 0, 1].map((s) => P.sphere(0.04, PAL.pink, { at: [s * 0.2, c.neck - 0.36, front(c.neck - 0.36) * Math.cos(s * 0.42)], scale: [1, 1, 0.4] })),
     ]), bag, 2.5)
     nr.body.add(this.cape)
-    // His horn, on its own (a snip makes it boing): a copy sitting just over the toy's own.
-    const R = nr.face.R
-    const horn = solid(P.cone(0.155 * R, 0.8 * R, '#FFC83D', { at: [0, 0.4 * R, 0] }), bag, 2.5)
-    horn.position.set(0, nr.face.headY + 0.72 * R, 0.14 * R)
-    horn.rotation.x = 0.28
-    nr.head.add(horn)
-    this.horn = { g: horn, k: 1 }
+    // His horn (a snip makes it boing): it stretches along itself on its own pivot.
+    if (!nr.barber) throw new Error("the barber's Dad needs a head it can work on (Rig.barber)")
+    this.horn = { g: nr.barber.horn, long: nr.barber.tip, k: 1 }
     this.mane = new Mane(nr, LOOKS.nick, bag, start.hair)
     // ---- Effects ----
     this.falls = new Floaters(new CapsuleGeometry(0.22, 0.6, 3, 6), FALL_COLORS, 140, bag, 3.5, 1.2)
@@ -546,6 +547,8 @@ export class Salon extends Stage {
     this.stroke = { hit: false, t: 0 }
     this.tip.set(NaN, NaN)
     this.prevTip.set(NaN, NaN)
+    // (The next stroke may shave what this one trimmed back to his own length.)
+    this.mane.stroke++
     this.onHair = false
     this.dryT = 0
   }
@@ -608,13 +611,13 @@ export class Salon extends Stage {
         // His horn: snip it and it boings back.
         const r = this.clientRig
         if (r && daddy) {
-          const hornTip = this.toScreenPx(this.horn.g.localToWorld(tmp.set(0, 0.6 * r.face.R, 0)), 0)
+          const hornTip = this.toScreenPx(this.horn.g.localToWorld(tmp.set(0, 0.75 * this.horn.long, 0)), 0)
           if (hornTip && Math.hypot(hornTip.x - x, hornTip.y - y) < Math.max(34, rPx * 0.8) && this.ready('horn', 1.6)) {
             this.horn.k = 0
             this.play(sfx.horn)
             this.after(0.35, () => sfx.haha())
             this.sillySays(B.horn)
-            this.sparkles.burst(this.horn.g.localToWorld(new Vector3(0, 0.5 * r.face.R, 0)), 8, 1, 1.4, 0.7, 0.04)
+            this.sparkles.burst(this.horn.g.localToWorld(new Vector3(0, this.horn.long, 0)), 8, 1, 1.4, 0.7, 0.04)
           }
         }
         break

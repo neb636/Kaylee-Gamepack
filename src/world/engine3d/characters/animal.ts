@@ -10,7 +10,7 @@
 //
 // Sizes are fractions of the character's height H, so the same recipe makes Agong and little Putter; `chub` makes the
 // body rounder (Mom, and Jum the elephant).
-import { Color, CurvePath, Euler, Group, LineCurve3, Matrix4, Quaternion, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
+import { Color, CurvePath, Euler, Group, LineCurve3, Matrix4, Quaternion, TubeGeometry, Vector3, type BufferGeometry, type Mesh, type Object3D } from 'three'
 import type { Bag } from '../dispose'
 import { bake, blobShadow, P, solidMix, type PartOpts, type V3 } from '../geo'
 import { mooseAntler } from './moose'
@@ -80,18 +80,17 @@ export interface Rig {
   /** Where things sit on a modelled head whose shape isn't the code-built ball (the modelled Mom's), head-local meters:
    *  the top of the head under the hair (a hat's middle, with the hat's inner radius `hat`), the tip of the nose (a dab
    *  of cream), between the eyes on the face (sunglasses). */
-  spots?: { crown: V3; hat: number; nose: V3; eyes: V3; brow?: V3; horn?: V3 }
+  spots?: { crown: V3; hat: number; nose: V3; eyes: V3 }
   /** A modelled toy's own ears (the modelled Mom's stick out at her temples): a hat tucks them under it. */
   ears?: Object3D[]
-  /** A modelled toy's own hairdo (the modelled Dad's), a group on the head: the barber's strands replace it and the
-   *  vet's suds fluff it up. Unlike `mane`, the wind leaves it be. `hairColors`: its browns, dark to light (the
-   *  barber's strands start out in them). `brows`: his eyebrows (the barber's strands grow new ones over them).
-   *  `horn`: his horn (the barber's horn, one a snip can boing, stands in for it). `spots.brow` is the middle of the
-   *  left brow and `spots.horn` the tip of the horn (head-local meters). */
-  hair?: Group
-  hairColors?: string[]
-  brows?: Group
-  horn?: Object3D
+  /** A modelled head the barber can work on (the modelled Dad's, dad-model.ts; games/barber/mane.ts wears it). His own
+   *  hair is the outside of his head painted brown, so the barber swaps `own` (his face and hair as they come) for
+   *  `bald` (the same face with a scalp) and `cap` (his hair as a surface whose points move between its own shape and
+   *  the `down` morph target, sunk under the scalp: games/barber/cap.ts). `colors`: his hair's browns (the strands and
+   *  the cap start out in them). `dome`: the hair's middle and half-sizes (head-local meters). `brows`: the middle of
+   *  each eyebrow on his face (left, right). `horn`: his horn on a pivot at its root, +y along it, `tip` meters long
+   *  (a snip makes it boing). */
+  barber?: { own: Object3D[]; bald: Object3D; cap: Mesh; colors: string[]; dome: { c: V3; r: V3 }; brows: [V3, V3]; horn: Object3D; tip: number }
   /** A modelled leg below the shorts, in its hip pivot's space (meters, the left leg; the right is mirrored): its
    *  middle across and front to back, how thick it is, and the heights of the sole and of the hem it goes up under. */
   shin?: { x: number; z: number; r: number; sole: number; hem: number }

@@ -106,7 +106,7 @@ const family: CastEntry[] = [
       : { id: m.id, name: m.name, who: m.who, group: 'family', kind: 'member', look: LOOKS[m.id], voice: m.id, src: 'characters/looks.ts', color: LOOKS[m.id].fur },
   ),
   // The code-built Dad: still the barber shop's (the barber's strands grow on his round head).
-  { id: 'nick-old', name: 'Dad (barber shop)', who: 'Your dad, the code-built unicorn: only at the barber shop now', group: 'family', kind: 'member', look: LOOKS.nick, voice: 'nick', src: 'characters/looks.ts', color: LOOKS.nick.fur, set: 'dads' },
+  { id: 'nick-old', name: 'Dad (old)', who: 'Your dad as the code-built unicorn, from before the vinyl toy: not in the game any more', group: 'family', kind: 'member', look: LOOKS.nick, voice: 'nick', src: 'characters/looks.ts', color: LOOKS.nick.fur, set: 'dads' },
 ]
 
 const toy = (id: string, name: string, who: string, group: CastGroup, src: string, color: string, voice?: string, set?: string): CastEntry => ({ id, name, who, group, kind: 'critter', toy: id as ToyId, voice, src, color, set })

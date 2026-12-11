@@ -6,6 +6,11 @@
 // with their length, curl when poofed, stand up when spiked, lie down when combed flat, and blow in the dryer's wind,
 // never going into the head.
 //
+// Dad is a modelled vinyl toy whose own hair is a sculpted cap (`Rig.barber`, dad-model.ts). On him the strands are
+// only what grows out past his own hair: at his own length nothing sticks out and he looks like himself. The cap
+// under them (cap.ts) follows the strands rooted in it: the spray colors it, the dryer poofs it, and a snip on hair
+// that is already at his own length shaves that patch down to his mint scalp (the tonic grows it back).
+//
 // Her tools work on what's under her finger on screen (Salon): `nearest` finds the strands there, `cut` snips every
 // strand a finger's sweep crosses (on an iPhone too: it tests the whole sweep, not just where the finger is now).
 import { CylinderGeometry, SphereGeometry, Color, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Quaternion, Vector2, Vector3, type BufferGeometry } from 'three'
@@ -16,11 +21,19 @@ import { merge, P, solid } from '../../../../../../engine3d/geo'
 import { toon } from '../../../../../../engine3d/toon'
 import { BOW_COLORS, decodeHair, encodeHair, HAIR_COLORS, LEN_STEPS, NATURAL, TUFTS, type BowId, type ColorId, type Hairdo, type Style } from './hair'
 import { instancedOutlineMaterial } from '../../../../../../engine3d/outline'
+import { Cap } from './cap'
 
 /** Segments per strand, strands per tuft, strands per eyebrow. */
 const SEG = 5
 const PER = 4
 const BROW = 4
+/** Over a hair cap (a modelled head): how many steps a combed-up spike sticks out of hair at his own length. */
+const SPIKE = 3
+/** Over a hair cap: how near the scissors' sweep a patch of hair at his own length is shaved (a fraction of their
+ *  reach on long strands: a swipe shaves a narrow stripe, not half his head), and how much thicker the strands are
+ *  than on a code-built head (they grow out of solid hair, so they read as locks of it rather than twigs). */
+const SHAVE = 0.55
+const THICK = 1.3
 
 export interface Strand {
   /** Its tuft (TUFTS, TUFTS+1 are the eyebrows). */
@@ -42,6 +55,8 @@ export interface Strand {
   axis: Vector3
   /** Head-local joints, SEG + 1 of them (root first). */
   joints: Vector3[]
+  /** The stroke that last trimmed it back to his own length (a modelled head: the same stroke doesn't shave it too). */
+  trimmed: number
 }
 
 interface Scalp {
@@ -53,6 +68,8 @@ interface Scalp {
   avoid: { c: Vector3; r: Vector3 }[]
   brows: Vector3[]
   browN: Vector3
+  /** A modelled head (Dad's): which tufts' colors are his own hair's. */
+  own?: string[]
 }
 
 const tmp = new Vector3()
@@ -74,6 +91,14 @@ function rand(seed: number) {
 }
 
 function scalpOf(rig: Rig, look: Look): Scalp {
+  const b = rig.barber
+  if (b) {
+    // A modelled head: the hair's own dome (the strands root where a ray from its middle leaves the hair cap), and
+    // strands stay out of a dome a little smaller, so they lie on his hair instead of floating over it.
+    const c = new Vector3(...b.dome.c)
+    const r = new Vector3(...b.dome.r)
+    return { c, r, low: -0.55, avoid: [{ c: c.clone(), r: r.clone().multiplyScalar(0.93) }], brows: b.brows.map((p) => new Vector3(...p)), browN: new Vector3(0, 0.3, 1).normalize(), own: b.colors }
+  }
   const { R, headY } = rig.face
   const head = { c: new Vector3(0, headY, 0), r: new Vector3(R, R, R).multiplyScalar(look.species === 'elephant' || look.species === 'puppy' ? 1.08 : 1.02) }
   const eyeX = 0.37 * R
@@ -118,6 +143,14 @@ export class Mane {
   private colors = new Map<string, Color>()
   private bows: { tuft: number; bow: BowId; g: Group; k: number }[] = []
   private bowShapes = new Map<BowId, BufferGeometry>()
+  /** A modelled head's own hair under the strands (Dad's, cap.ts), and what it was last shaped from. */
+  private cap: Cap | null = null
+  private capRise = new Float32Array(0)
+  private capPuff = new Float32Array(0)
+  private capColors: Color[] = []
+  /** The stroke going on (Salon counts them): a snip that trims long hair back to his own length doesn't also shave
+   *  it in the same stroke. */
+  stroke = 0
 
   constructor(rig: Rig, private look: Look, private bag: Bag, hairdo: Hairdo | string = '') {
     this.scalp = scalpOf(rig, look)
@@ -137,7 +170,21 @@ export class Mane {
     }
     this.tubes = pair(bag.add(segmentGeometry()))
     this.knots = pair(bag.add(new SphereGeometry(1, 10, 7)))
+    // A modelled head swaps its own face and hair for the bald head and the hair cap.
+    const b = rig.barber
+    if (b) {
+      for (const o of b.own) o.visible = false
+      b.bald.visible = true
+      b.cap.visible = true
+      this.cap = new Cap(b.cap, bag, px)
+    }
     this.makeStrands()
+    if (this.cap) {
+      const roots = this.strands.filter((s) => s.tuft < TUFTS)
+      this.cap.bind(roots.map((s) => s.root))
+      this.capRise = new Float32Array(roots.length)
+      this.capPuff = new Float32Array(roots.length)
+    }
     this.set(typeof hairdo === 'string' ? decodeHair(hairdo) : hairdo)
     rig.head.add(this.root)
     // The toy's own back locks give way to the strands.
@@ -148,13 +195,20 @@ export class Mane {
   meters(step: number) {
     return (step / LEN_STEPS) * 1.55 * this.R
   }
+  /** How many steps of a strand show. Over a hair cap, only what has grown past his own length (the cap is the rest),
+   *  plus a little spike where it was combed up, so a comb has something to pull out of short hair. */
+  private shown(s: Strand) {
+    if (!this.cap || s.tuft >= TUFTS) return s.len
+    return Math.max(0, s.len - NATURAL) + (s.len > NATURAL - 1 ? SPIKE * Math.max(0, s.spike) : 0)
+  }
 
   private makeStrands() {
     const { c, r, low, brows, browN } = this.scalp
     const golden = Math.PI * (3 - Math.sqrt(5))
-    const root = (d: Vector3) => new Vector3(d.x * r.x, d.y * r.y, d.z * r.z).add(c)
+    // (On a modelled head: where the ray that way leaves his hair, or nowhere if there is none there.)
+    const root = (d: Vector3) => (this.cap ? this.cap.hit(c, tmp.set(d.x * r.x, d.y * r.y, d.z * r.z).normalize()) : new Vector3(d.x * r.x, d.y * r.y, d.z * r.z).add(c))
     // Not on the face: the hairline is high on the forehead (long hair still falls over it as bangs).
-    const shows = (d: Vector3) => d.dot(FACE) < 0.52
+    const shows = (d: Vector3) => d.dot(FACE) < 0.52 && (!this.cap || !!root(d))
     // Tufts spread evenly over the scalp: a golden spiral from the crown down to `low`, as many points as it takes for
     // TUFTS of them to show.
     let dirs: Vector3[] = []
@@ -178,7 +232,7 @@ export class Mane {
           d.copy(dir)
         }
         const n = new Vector3(d.x / r.x, d.y / r.y, d.z / r.z).normalize()
-        this.strands.push(this.strand(t, root(d), n, seed))
+        this.strands.push(this.strand(t, root(d)!, n, seed))
       }
     })
     brows.forEach((at, b) => {
@@ -202,6 +256,7 @@ export class Mane {
       jit: new Vector3(rand(seed + 3) - 0.5, rand(seed + 4) - 0.5, rand(seed + 5) - 0.5).normalize(),
       axis: new Vector3().crossVectors(n, tmp.set(rand(seed + 6) - 0.5, 1, rand(seed + 7) - 0.5)).normalize(),
       joints: Array.from({ length: SEG + 1 }, () => root.clone()),
+      trimmed: -1,
     }
   }
 
@@ -261,7 +316,10 @@ export class Mane {
   }
 
   colorOf(s: Strand) {
-    return s.color === 'n' ? (s.tuft >= TUFTS ? this.look.dark : ownColor(this.look, s.tuft)) : HAIR_COLORS[s.color]
+    if (s.color !== 'n') return HAIR_COLORS[s.color]
+    const own = this.scalp.own
+    if (own) return own[s.tuft >= TUFTS ? 0 : s.tuft % own.length]
+    return s.tuft >= TUFTS ? this.look.dark : ownColor(this.look, s.tuft)
   }
 
   // ---------------------------------------------------------------- bows and clips
@@ -337,6 +395,15 @@ export class Mane {
     const stub = 0.6
     for (const s of this.strands) {
       if (s.len <= stub + 0.2) continue
+      if (this.cap && s.tuft < TUFTS && this.shown(s) < 0.2) {
+        // Nothing sticks out here: a snip shaves the patch down to his scalp (but not the stroke that trimmed it).
+        const p = s.trimmed === this.stroke ? null : toPx(s.root)
+        if (!p || distToSeg(p.x, p.y, a, b) > rPx * SHAVE) continue
+        fell.push({ at: s.root.clone(), color: this.colorOf(s), size: 0.07 * this.R })
+        s.len = stub
+        s.spike = s.curl = 0
+        continue
+      }
       const pts = s.joints.map(toPx)
       let cutAt = -1
       for (let j = 1; j < pts.length && cutAt < 0; j++) {
@@ -347,7 +414,17 @@ export class Mane {
         if (f >= 0) cutAt = j - 1 + f
       }
       if (cutAt < 0) continue
-      const keep = Math.max(stub, (cutAt / SEG) * s.len)
+      let keep = Math.max(stub, (cutAt / SEG) * s.len)
+      if (this.cap && s.tuft < TUFTS) {
+        // Over his hair cap a strand is only what grew past his own length: a snip trims it back toward that, and one
+        // near the root takes a combed-up spike off too.
+        keep = Math.max(NATURAL, NATURAL + (cutAt / SEG) * (s.len - NATURAL))
+        if (cutAt < 1.5 && s.spike > 0) {
+          s.spike = 0
+          if (keep > s.len - 0.4) keep = s.len - 0.4
+        }
+        s.trimmed = this.stroke
+      }
       if (keep > s.len - 0.4) continue
       // The bit that falls: from the cut to the tip.
       const from = Math.floor(cutAt)
@@ -363,13 +440,14 @@ export class Mane {
   update(dt: number, t: number) {
     for (const b of this.bows) b.k = Math.min(1, b.k + dt / 0.3)
     if (!this.dirty && this.wind.k < 0.01) return
+    if (this.dirty) this.shapeCap()
     this.dirty = false
     const R = this.R
     let i = 0
     for (const s of this.strands) {
       this.shape(s, t)
-      const L = this.meters(s.len)
-      const base = (s.tuft >= TUFTS ? 0.055 : 0.105) * R
+      const L = this.meters(this.shown(s))
+      const base = (s.tuft >= TUFTS ? 0.055 : this.cap ? 0.105 * THICK : 0.105) * R
       const color = this.color(this.colorOf(s))
       // Thick at the root, thin at the tip; short hair stays a little chunkier.
       let rr = base * (0.8 + 0.2 * Math.min(1, 6 / Math.max(1, s.len)))
@@ -422,7 +500,7 @@ export class Mane {
 
   /** Where each joint of a strand is now: out of the scalp, then bending with gravity, curl, wildness and wind. */
   private shape(s: Strand, t: number) {
-    const L = this.meters(s.len)
+    const L = this.meters(this.shown(s))
     const seg = L / SEG
     const brow = s.tuft >= TUFTS
     // As it falls: out of the scalp, leaning down. Spiky: straight out. Combed flat: along the scalp, down and back.
@@ -453,6 +531,22 @@ export class Mane {
       if (seg > 1e-5) d.subVectors(next, p).normalize()
       p.copy(next)
     }
+  }
+
+  /** A modelled head's hair cap, from the strands rooted in it: up where they are his own length or longer and sunk
+   *  where they were shaved, in their colors, standing out a little under long hair and a lot when poofed. */
+  private shapeCap() {
+    const cap = this.cap
+    if (!cap) return
+    let i = 0
+    for (const s of this.strands) {
+      if (s.tuft >= TUFTS) continue
+      this.capRise[i] = Math.max(0, Math.min(1, (s.len - 1) / (NATURAL - 2)))
+      this.capPuff[i] = this.R * (0.1 * s.curl + 0.05 * Math.min(1, Math.max(0, s.len - NATURAL) / 10) + 0.03 * Math.max(0, s.spike))
+      // (His own hair is one brown on the cap; only the strands take its two browns in turn.)
+      this.capColors[i++] = this.color(s.color === 'n' ? this.scalp.own![0] : this.colorOf(s))
+    }
+    cap.shape(this.capRise, this.capPuff, this.capColors)
   }
 
   private pushOut(p: Vector3) {
@@ -496,11 +590,9 @@ function bowGeometry(bow: BowId, R: number) {
   return merge([...[-1, 1].map((s) => P.cone(0.13 * k, 0.2 * k, c, { at: [s * 0.11 * k, 0, 0], rot: [0, 0, s * Math.PI / 2], scale: [1, 1, 0.55] })), P.sphere(0.065 * k, c)])
 }
 
-/** Dad keeps his hairdo for the rest of the trip: strands for a `hair` code on any toy (nothing for his own mane).
- *  A modelled head (one with `spots`: the vinyl-toy Dad outside the barber shop, dad-model.ts) keeps its own hair: the
- *  strands grow on the code-built round head. */
+/** Dad keeps his hairdo for the rest of the trip: strands for a `hair` code on any toy (nothing for his own mane). */
 export function wearHair(rig: Rig, look: Look, code: string, bag: Bag): Mane | null {
-  if (!code || rig.spots) return null
+  if (!code) return null
   const mane = new Mane(rig, look, bag, code)
   mane.update(0, 0)
   return mane

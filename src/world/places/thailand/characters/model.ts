@@ -266,13 +266,27 @@ function hullOf(geometry: BufferGeometry, face: boolean, onCut: OnCut | null, li
  *  ink's width before TUNE.outline (Kaylee's PX by default). `faceLift` is how far the face's hull stands off it (model
  *  meters): that gap is drawn as ink too, so on a face that is the whole head's silhouette (Dad's, ears and all) it
  *  shows as a heavier line round the head than on the body. */
+/** One smoothed ink hull for `geometry` (a `face`'s gets the extra rounds and `lift`): for a shape made of several
+ *  pieces that should share one line (Dad's bald head: his face and his scalp, dad-model.ts). */
+export function inkHull(geometry: BufferGeometry, face: boolean, onCut: OnCut | null, px = PX, lift = HULL_LIFT) {
+  const hull = new Mesh(hullOf(geometry, face, onCut, lift), outlineMaterial(px))
+  hull.userData.hull = px
+  hull.userData.hullBias = 0
+  return hull
+}
+
+/** A modelled piece's texture, lit with the shared toon bands. */
+export function toonPiece(m: Mesh) {
+  const map = (m.material as { map?: Texture | null }).map
+  if (map) {
+    m.material = toonFor(map)
+    m.userData.map = map
+  }
+}
+
 export function inkPieces(meshes: Mesh[], onCut: OnCut | null, px = PX, faceLift = HULL_LIFT) {
   for (const m of meshes) {
-    const map = (m.material as { map?: Texture | null }).map
-    if (map) {
-      m.material = toonFor(map)
-      m.userData.map = map
-    }
+    toonPiece(m)
     // The eye domes are glossy pieces sitting in the face: no ink ring around them.
     if (!m.name.startsWith('eye')) {
       // The hair's line is drawn a little nearer, so the bangs keep their line where they rest on the forehead (only
