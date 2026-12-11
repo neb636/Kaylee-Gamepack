@@ -1,0 +1,27 @@
+{
+  "title": "Round eyes: not bug-eyed, not flat",
+  "checkIn": "fix",
+  "kaylee": "The round-eyed animals look like your polar bear and monkey pictures: the lid sits over the top of the iris, so they look friendly instead of startled, and each eye is shaded like a shiny glass ball.",
+  "questions": [
+    "Better than before: yes, or still off?",
+    "Should some of them smile with their eyes (the Smile lever, last picture): yes or no?"
+  ],
+  "links": [
+    { "label": "The coach in the lab (Design tab: Eyes has the new Lid down and Smile sliders)", "hash": "#/world/characters/coach?shot=face&zoom=2" },
+    { "label": "Moon in the lab", "hash": "#/world/characters/moon?shot=face&zoom=2" }
+  ],
+  "pictures": [
+    { "title": "The coach (monkey)", "before": "pics/coach-before.jpg", "after": "pics/coach-after.jpg", "caption": "Lid over the iris, shaded white, a glow in the iris; the fur stripe between the eyes is gone" },
+    { "title": "Moon (bear)", "before": "pics/moon-before.jpg", "after": "pics/moon-after.jpg", "caption": "Smaller, the iris fills more of the eye, a soft shadow round it" },
+    { "title": "Pa Kai (hen)", "before": "pics/kai-before.jpg", "after": "pics/kai-after.jpg", "caption": "Both eyes lit from the same side now" },
+    { "title": "Jum (elephant)", "before": "pics/jum-before.jpg", "after": "pics/jum-after.jpg", "caption": "A heavy lid line; a faint warm line along the bottom instead of a dark ring" },
+    { "title": "Scooter rider 4 (gecko)", "before": "pics/road-rider-4-before.jpg", "after": "pics/road-rider-4-after.jpg", "caption": "Much smaller: the gecko was the most bug-eyed" },
+    { "title": "Panda (barber customer)", "before": "pics/barber-curly-before.jpg", "after": "pics/barber-curly-after.jpg", "caption": "The patches shrink with the eyes" },
+    { "title": "The mushroom farmer (buffalo)", "before": "pics/mushroom-farmer-before.jpg", "after": "pics/mushroom-farmer-after.jpg", "caption": "" },
+    { "title": "Puppy (barber customer)", "before": "pics/barber-spiky-before.jpg", "after": "pics/barber-spiky-after.jpg", "caption": "" },
+    { "title": "The Samet captain (pelican)", "before": "pics/samet-captain-before.jpg", "after": "pics/samet-captain-after.jpg", "caption": "" },
+    { "title": "Scooter rider 2 (raccoon)", "before": "pics/road-rider-2-before.jpg", "after": "pics/road-rider-2-after.jpg", "caption": "" },
+    { "title": "Village kid 1 (buffalo)", "before": "pics/village-kid-1-before.jpg", "after": "pics/village-kid-1-after.jpg", "caption": "" },
+    { "title": "The new levers", "after": "pics/levers.jpg", "caption": "Top: the coach as he is, Lid down 0.4, Smile 0.5, both. Bottom: Moon, Moon with both, Pa Kai smiling, the panda with the lid well down" }
+  ]
+}
