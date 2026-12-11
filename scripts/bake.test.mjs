@@ -371,4 +371,8 @@ test("tasks: what the lab runs is declared, verify and the build-backed tasks ar
   assert.ok(tasks['dad.texture'].command.includes(`--colors=${DAD_COLORS_FILE}`))
   assert.ok(!tasks['dad.texture'].secrets && !tasks['dad.texture'].confirm, 'recoloring is free: no secrets, no confirm')
   for (const id of BUILDS) assert.ok(!tasks[id].secrets, `${id} gets no secrets`)
+  // DimSum's schema is strict: one unknown key (an array item's maxLength) and no task loads, the dev server included.
+  for (const [id, t] of Object.entries(tasks))
+    for (const [name, arg] of Object.entries(t.args ?? {}))
+      if (arg.type === 'array') assert.deepEqual(Object.keys(arg.items).filter((k) => !['type', 'pattern', 'enum'].includes(k)), [], `${id}.${name}: an array item takes only type, pattern, enum`)
 })
