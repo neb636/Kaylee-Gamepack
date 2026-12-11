@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 486 468">
+  <title>A tambourine with ribbons</title>
+  <!-- the ribbons, tied on at the lower left -->
+  <path d="M112 330C84 366 96 408 70 452L104 458C126 420 124 380 146 350Z" fill="#FF8FB8" stroke="#6E3B24" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M132 348C120 388 140 418 128 460L162 458C172 420 160 388 168 362Z" fill="#B9A6F5" stroke="#6E3B24" stroke-width="10" stroke-linejoin="round"/>
+  <!-- the wooden hoop and the skin -->
+  <circle cx="243" cy="214" r="188" fill="#E2A066" stroke="#6E3B24" stroke-width="11"/>
+  <path d="M55 214A188 188 0 0 0 431 214A218 218 0 0 1 55 214Z" fill="#CC8650" transform="rotate(-30 243 214)"/>
+  <path d="M96 118A176 176 0 0 1 210 44" fill="none" stroke="#EDB57C" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="243" cy="214" r="140" fill="#FFF7F0" stroke="#6E3B24" stroke-width="10"/>
+  <path d="M103 214A140 140 0 0 0 383 214A174 174 0 0 1 103 214Z" fill="#F3E2D2" transform="rotate(-30 243 214)"/>
+  <!-- a painted olive sprig -->
+  <path d="M186 262C214 232 250 208 300 180" fill="none" stroke="#8A9A4E" stroke-width="8" stroke-linecap="round"/>
+  <path d="M214 236Q204 196 234 180Q246 212 214 236ZM252 210Q250 170 284 162Q288 194 252 210ZM226 228Q262 240 276 268Q240 268 226 228Z" fill="#9DAA4E" stroke="#6E3B24" stroke-width="7" stroke-linejoin="round"/>
+  <ellipse cx="300" cy="212" rx="17" ry="21" fill="#4A2B3F" stroke="#6E3B24" stroke-width="7" transform="rotate(30 300 212)"/>
+  <ellipse cx="294" cy="204" rx="4" ry="7" fill="#9C7A92" transform="rotate(30 294 204)"/>
+  <!-- the jingles -->
+  <g transform="translate(243.0 50.0) rotate(0)"><rect x="-34" y="-15" width="68" height="30" rx="15" fill="#8A5B3D" stroke="#6E3B24" stroke-width="8"/><ellipse cx="-11" cy="0" rx="19" ry="22" fill="#FFC83D" stroke="#6E3B24" stroke-width="8"/><ellipse cx="13" cy="0" rx="19" ry="22" fill="#FFD75E" stroke="#6E3B24" stroke-width="8"/><ellipse cx="9" cy="-7" rx="6" ry="8" fill="#FFF0B3"/></g>
+  <g transform="translate(385.0 132.0) rotate(60)"><rect x="-34" y="-15" width="68" height="30" rx="15" fill="#8A5B3D" stroke="#6E3B24" stroke-width="8"/><ellipse cx="-11" cy="0" rx="19" ry="22" fill="#FFC83D" stroke="#6E3B24" stroke-width="8"/><ellipse cx="13" cy="0" rx="19" ry="22" fill="#FFD75E" stroke="#6E3B24" stroke-width="8"/><ellipse cx="9" cy="-7" rx="6" ry="8" fill="#FFF0B3"/></g>
+  <g transform="translate(385.0 296.0) rotate(120)"><rect x="-34" y="-15" width="68" height="30" rx="15" fill="#8A5B3D" stroke="#6E3B24" stroke-width="8"/><ellipse cx="-11" cy="0" rx="19" ry="22" fill="#FFC83D" stroke="#6E3B24" stroke-width="8"/><ellipse cx="13" cy="0" rx="19" ry="22" fill="#FFD75E" stroke="#6E3B24" stroke-width="8"/><ellipse cx="9" cy="-7" rx="6" ry="8" fill="#FFF0B3"/></g>
+  <g transform="translate(243.0 378.0) rotate(180)"><rect x="-34" y="-15" width="68" height="30" rx="15" fill="#8A5B3D" stroke="#6E3B24" stroke-width="8"/><ellipse cx="-11" cy="0" rx="19" ry="22" fill="#FFC83D" stroke="#6E3B24" stroke-width="8"/><ellipse cx="13" cy="0" rx="19" ry="22" fill="#FFD75E" stroke="#6E3B24" stroke-width="8"/><ellipse cx="9" cy="-7" rx="6" ry="8" fill="#FFF0B3"/></g>
+  <g transform="translate(101.0 296.0) rotate(240)"><rect x="-34" y="-15" width="68" height="30" rx="15" fill="#8A5B3D" stroke="#6E3B24" stroke-width="8"/><ellipse cx="-11" cy="0" rx="19" ry="22" fill="#FFC83D" stroke="#6E3B24" stroke-width="8"/><ellipse cx="13" cy="0" rx="19" ry="22" fill="#FFD75E" stroke="#6E3B24" stroke-width="8"/><ellipse cx="9" cy="-7" rx="6" ry="8" fill="#FFF0B3"/></g>
+  <g transform="translate(101.0 132.0) rotate(300)"><rect x="-34" y="-15" width="68" height="30" rx="15" fill="#8A5B3D" stroke="#6E3B24" stroke-width="8"/><ellipse cx="-11" cy="0" rx="19" ry="22" fill="#FFC83D" stroke="#6E3B24" stroke-width="8"/><ellipse cx="13" cy="0" rx="19" ry="22" fill="#FFD75E" stroke="#6E3B24" stroke-width="8"/><ellipse cx="9" cy="-7" rx="6" ry="8" fill="#FFF0B3"/></g>
+  <path d="M106 322Q124 318 140 334Q150 348 142 358Q122 356 110 344Q102 334 106 322Z" fill="#FF4F9A" stroke="#6E3B24" stroke-width="9" stroke-linejoin="round"/>
+</svg>
