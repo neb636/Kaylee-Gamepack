@@ -43,7 +43,7 @@ pose (lean, settle); never jump between poses in one frame.
   `buffalo.ts`, `hair.ts`).
 - **The character lab** `#/world/characters/<id>` (`thailand/lab/`): poses, slow-motion actions, every line, outfits,
   lineups, light and a PNG export, for every 3D country (`?country=`). A new Look goes in `lab/catalog.ts`; a
-  hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`. Inside DimSum (+ → Lab), Export is
+  hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`. Inside DimSum (+ → Characters), Export is
   Save and Attach, Ask agent sends who's on stage with a picture, Contact sheet runs `qa.art-pass`, eyes and light have
   "Ask agent to save", and a changed Kaylee, Mom or Dad GLB loads again beside the one before (`lab/models.ts`).
 - **New characters should look better than the ones already in the lab**, not match them: put a new one in a lineup

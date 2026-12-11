@@ -303,6 +303,10 @@ async function runSolo(browser, name) {
   await page.waitForFunction((n) => window.hellos > n, hellos, { timeout: 15000 }).catch(() => {})
   await page.frameLocator('#lab').locator('.dialogue-lab').waitFor({ timeout: 30000 }).catch(() => {})
   check(name, 'solo: a reload stays alone', (await page.frameLocator('#lab').locator('.dialogue-lab').count()) === 1 && (await page.frameLocator('#lab').locator('.lab-bar').count()) === 0)
+  // Outside every lab from the start (a reload after wandering off): DimSum still hears where the page is.
+  await page.goto(`http://localhost:${parentPort}/?m4&src=${encodeURIComponent('/?lab=solo#/world')}`)
+  const outside = await page.waitForFunction(() => window.heres.at(-1), null, { timeout: 15000 }).then((h) => h.jsonValue(), () => undefined)
+  check(name, 'solo: a page that loads outside the labs still says where it is', outside?.path === '/#/world' && !outside.tab, JSON.stringify(outside))
   check(name, 'solo: no page errors', errors.length === 0, errors.join(' | '))
   await context.close()
 }
