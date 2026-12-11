@@ -693,8 +693,8 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
       {slider('height', 'Height', 0.05)}
       {slider('iris', 'Iris', 0.03)}
       {slider('irisX', 'Iris to middle', 0.05)}
+      {slider('irisY', 'Iris up / down', 0.02)}
       {p.style === 'round' && slider('pupil', 'Pupil', 0.03)}
-      {p.style === 'round' && slider('irisY', 'Look up', 0.02)}
       {p.style === 'round' && slider('hood', 'Lid down', 0.02)}
       {p.style === 'round' && slider('cheek', 'Smile', 0.02)}
       {slider('tilt', 'Tilt °', 1, 0)}

@@ -57,6 +57,8 @@ export const ROUND = {
    *  half-height; the small glint, low on the other side, and its radius. */
   shine: [0.3, 0.36, 0.29, 0.25] as const,
   glint: [0.4, -0.44, 0.1] as const,
+  /** How strong the shine and glint are (0.8, 2026-12-10: at full white the round eyes read too reflective). */
+  shineK: 0.8,
   /** The outline: a faint line along the bottom, the lid's heavy one along the top. */
   line: [0.03, 0.2] as const,
   /** The lid's shadow over the top of the eye: how far down it reaches, and how dark. */
@@ -130,7 +132,7 @@ export const EYE_RANGE = {
   iris: [0.8, 1.2],
   irisX: [0, 1],
   pupil: [0.4, 0.85],
-  irisY: [-0.15, 0.25],
+  irisY: [-0.3, 0.3],
   hood: [0, 0.6],
   cheek: [0, 0.6],
   tilt: [-4, 16],
@@ -193,12 +195,12 @@ function shapes(look: EyeLook) {
   // The iris keeps its shape however wide or tall the eye is (one scale both ways, so it never stretches): `iris` sizes
   // it (1: the standard's), a wider eye grows it a little (the square root of how much wider), and it shrinks whole to
   // stay inside the eye. Its inner edge is the eye's inner edge (toward the nose), or with `irisX` it slides out toward
-  // the eye's middle.
+  // the eye's middle; `irisY` moves it up or down (the white clips it).
   const k = Math.min(look.iris * Math.sqrt(A / EYE.width), (A * 0.86) / EYE.iris[0], 0.97 / EYE.iris[1])
   const ia = EYE.iris[0] * k
   const ib = EYE.iris[1] * k
   const icx = (A - ia - 0.02) * (1 - look.irisX)
-  const icy = EYE.irisAt[1]
+  const icy = EYE.irisAt[1] + look.irisY
   // The pupil and shine go with the iris.
   const pupil = [EYE.pupil[0] * (ia / EYE.iris[0]), EYE.pupil[1] * (ib / EYE.iris[1])] as const
   const pupilAt = [icx + EYE.pupilAt[0], icy + EYE.pupilAt[1]] as const
@@ -450,8 +452,8 @@ function paintRound(look: EyeLook, size: number, flip = false): Uint8Array {
         // The lid's shadow over the top of the eye, the white and the iris alike.
         over(LID_SHADOW, smooth(-ROUND.shadow, 0, Math.max(dE, dTop)) * smooth(-0.2, 0.55, y) * ROUND.shadowK * cov(d))
         // The shine (an oval, leaning with the light) and the glint.
-        over(WHITE, cov(ellipse(x, y, sx, sy, sa, sb)) * cov(d))
-        over(WHITE, cov(Math.hypot(x - gx, y - gy) - gr) * cov(d) * 0.95)
+        over(WHITE, cov(ellipse(x, y, sx, sy, sa, sb)) * cov(d) * ROUND.shineK)
+        over(WHITE, cov(Math.hypot(x - gx, y - gy) - gr) * cov(d) * 0.95 * ROUND.shineK)
         // Heavy lids: the face's color over the top of the eye.
         if (lidColor) over(lidColor, cov(0.2 + 0.08 * (1 - (x / A) ** 2) - y) * cov(d))
         // The outline: heavy along the top (the lid), a faint warm line along the bottom.

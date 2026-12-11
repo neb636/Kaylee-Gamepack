@@ -25,7 +25,8 @@ export interface EyeProps {
   irisX: number
   /** How big the pupil is, as a share of the iris (round eyes only: the painted eye's pupil is a soft shadow). */
   pupil: number
-  /** How far the iris looks up (round eyes only; 0: a touch above the eye's middle, its top under the lid). */
+  /** How far the iris sits up (more) or down (less) in the eye, in eye half-heights (0: where each style puts it: the
+   *  painted eye's a touch low, the round eye's a touch high, its top under the lid). */
   irisY: number
   /** How far the upper lid comes down over the eye (round eyes only; 0: a round top; more: hooded, calm, sleepy). */
   hood: number
@@ -172,6 +173,11 @@ export interface Look {
   plainChest?: boolean
   /** A big open happy mouth instead of a small smile. */
   open?: boolean
+  /** false: no pink blush on the cheeks (a furry cub whose whole face is fur, like Moon). */
+  blush?: boolean
+  /** A bear cub (Moon, from the user's picture of a cub): bigger ears, a round muzzle standing out from the face with
+   *  the nose on top of it, and paws in its fur with light pads instead of dark ones. */
+  cub?: boolean
 }
 
 /** What a pot of paint can change on the modelled Kaylee (Rig.paint; her wardrobe, places/thailand/characters/style.ts). */
