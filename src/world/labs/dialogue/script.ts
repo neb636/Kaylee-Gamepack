@@ -63,11 +63,16 @@ export interface Group {
 /** The country's single top-level lines (trophy, passport...), gathered into one group. */
 export const LOOSE = '_other'
 
+/** Straight quotes only (curly ones fail the transcription check); a Mac may type curly ones. */
+export const straighten = (text: string) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+
 export interface Script {
   place: string
   speakers: Record<string, Speaker>
   groups: Group[]
   lines: ScriptLine[]
+  /** lines.ts as written (the lab's Edit finds a line's literal in it: bake/lines.ts). */
+  source: string
 }
 
 /** Places with a lines.ts, world map first, in the registry's order. */
@@ -83,7 +88,7 @@ export function scriptPlaces(): { id: string; name: string }[] {
 }
 
 const DEFAULT_VOICE = (globalCast as CastFile).default ?? 'sparkle'
-const GLOBAL = (globalCast as unknown as CastFile).speakers
+let GLOBAL = (globalCast as unknown as CastFile).speakers
 const isLine = (v: unknown): v is { text: string; voice: string } =>
   !!v && typeof v === 'object' && typeof (v as { text?: unknown }).text === 'string' && typeof (v as { voice?: unknown }).voice === 'string'
 
@@ -163,14 +168,43 @@ export function loadScript(place: string): Promise<Script> {
   return pending
 }
 
-async function build(place: string): Promise<Script> {
+/**
+ * The place's script again, from the files as they are now (dev only): after the lab saved a line or a lever, or anyone
+ * changed a lines.ts or a cast.json. Vite hot-updates those files, but the import() of a module already loaded gives
+ * back the old one, so these load each file at a new URL (`?t=`), which Vite serves fresh. In a build it's loadScript.
+ */
+export function reloadScript(place: string): Promise<Script> {
+  if (!import.meta.env.DEV) return loadScript(place)
+  const at = Date.now()
+  const url = (rel: string, query: string) => `${new URL(rel, import.meta.url).pathname}?${query}t=${at}`
+  const fresh = <T>(rel: string, query = '') => import(/* @vite-ignore */ url(rel, query)) as Promise<T>
+  const castRel = `../../places/${place}/cast.json`
+  const pending = Promise.all([fresh<{ default: CastFile }>('../../../sdk/cast.json', 'import&'), casts[castRel] ? fresh<{ default: CastFile }>(castRel, 'import&') : undefined]).then(
+    ([global, own]) => {
+      GLOBAL = global.default.speakers
+      return build(place, {
+        mod: fresh(fileOf(place)),
+        source: fresh<{ default: string }>(fileOf(place), 'raw&').then((m) => m.default),
+        own: Promise.resolve(own?.default ?? { speakers: {} }),
+      })
+    },
+  )
+  cache.set(place, pending)
+  pending.catch(() => cache.delete(place))
+  return pending
+}
+
+async function build(
+  place: string,
+  from?: { mod: Promise<Record<string, unknown>>; source: Promise<string>; own: Promise<CastFile> },
+): Promise<Script> {
   const file = fileOf(place)
   const load = modules[file]
   if (!load) throw new Error(`No lines.ts for ${place}`)
   const [mod, source, own] = await Promise.all([
-    load(),
-    sources[file]?.() ?? Promise.resolve(''),
-    casts[`../../places/${place}/cast.json`]?.() ?? Promise.resolve({ speakers: {} } as CastFile),
+    from?.mod ?? load(),
+    from?.source ?? sources[file]?.() ?? Promise.resolve(''),
+    from?.own ?? casts[`../../places/${place}/cast.json`]?.() ?? Promise.resolve({ speakers: {} } as CastFile),
   ])
   const L = (mod.L ?? mod.WORLD_LINES) as Record<string, unknown> | undefined
   if (!L) throw new Error(`${place}/lines.ts exports no L`)
@@ -231,7 +265,7 @@ async function build(place: string): Promise<Script> {
   }
   if (loose.length) groups.push({ id: LOOSE, label: 'Other lines (trophy, passport…)', count: loose.length, note: '' })
   for (const l of lines) if (loose.includes(l.path[0])) l.path = [LOOSE, ...l.path]
-  return { place, speakers, groups, lines }
+  return { place, speakers, groups, lines, source }
 }
 
 /** The lines of one group (`mall` or `mall.barber`), in lines.ts order (play order). */

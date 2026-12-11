@@ -43,3 +43,13 @@ volume, the exact request, and every line they say in every country), and plays 
 collection saying one sentence with no direction, who uses each, and a cast.json entry to copy
 (`node scripts/voice-catalog.mjs` refreshes it after you add voices to the collection; the clips never go on her iPad).
 The table read (`table-read` skill) stitches a group's lines into one mp3 with a script sheet for the user.
+
+**Inside DimSum (+ → Lab).** The dialogue lab also writes and records (`labs/dialogue/studio.ts`, the extension in
+`.dimsum/extensions/lab/`): a line's pencil edits its words in lines.ts (one plain string or `<speaker>('…')`;
+`onDevice`, templates and lines built in code go to the agent), a character's **Edit levers** writes name, pitch, speed
+and direction into cast.json, and lines whose words changed since this branch left main say "changed since table read"
+(they go in the next table read). **Plan** runs the free `voice.plan` task (`generate-voice.mjs --plan`: which lines,
+why, about how much) and **Record** runs `voice.record`: the lab asks for a missing key in DimSum's Settings ▸ Secrets,
+DimSum asks you before every run, and the run shows in a drawer under the lab with Cancel. A re-recorded line then plays
+**Before** and **After**, and the drawer's **Ask agent to undo it** puts a recording's files back through the agent
+(DimSum can't undo a task run). An Edit made while the lab's agent works waits for its turn to end. The same tasks (and `sfx.plan` / `sfx.make`) are in `.dimsum/tasks.json` for agents.

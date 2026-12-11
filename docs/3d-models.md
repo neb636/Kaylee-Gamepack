@@ -67,6 +67,11 @@ The family moves by code turning rigid pivots, so cut the mesh into pieces inste
 6. **Check the colors against the concept picture.** Tripo paints darker and stronger than the picture (Dad's shirt
    came out orange, his lilac magenta). Shift the texture's color families to colors measured on the picture
    (`scripts/dad-texture.mjs`, run on the Blender export), not the material or the lights, which every toy shares.
+   Dad's targets are `models/dad-colors.json`; his Blender export (`dad-rig.glb`, with the barber head) lives in
+   `art/source/models/dad/` (gitignored, copied into new worktrees by `.worktreeinclude`). The recolor is the last
+   step, and it shifts the scalp's vertex color with the mint. Inside DimSum, the character lab's Colors (Dad, Design
+   tab) saves that file and Recolor runs it (`dad.texture`), showing the new Dad beside the old one; his lids' mint
+   (`LID` in `dad-model.ts`) is matched by eye, so match it after a new mint.
 
 ## 5. Into the game
 

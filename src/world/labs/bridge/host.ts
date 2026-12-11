@@ -5,9 +5,9 @@
 //
 // Lab chunks only: LabBar is its one caller, so the kid routes never load this or wait on it. It connects lazily, on the
 // first lab mount, never at app start.
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { connect, type Bridge, type BridgeContext } from './page-bridge'
-import { LAB_METHODS, isLabPath, type LabHere, type LabTabId } from './protocol'
+import { COMPOSER, LAB_METHODS, PAGE_METHODS, isLabPath, pngName, type LabHere, type LabTabId, type SavedNote, type SavePngResult } from './protocol'
 
 export type LabHostState =
   /** Not asked yet, or still waiting for DimSum's answer. */
@@ -38,6 +38,10 @@ export function labHost(): Promise<Bridge | undefined> {
     bridge = b
     set({ status: 'framed', context: b.context })
     b.onContextChanged((context) => set({ status: 'framed', context }))
+    b.handle(PAGE_METHODS.navigate, (params) => navigate(params))
+    b.handle(PAGE_METHODS.saved, (note) => {
+      if (note && typeof note === 'object') savedListeners.forEach((l) => l(note as SavedNote))
+    })
     followLocation(b)
     return b
   })()
@@ -79,6 +83,112 @@ export function callLab<T = unknown>(method: string, params?: unknown): Promise<
   })
 }
 
+/** Whether the extension offers `method` to this page (never when the lab isn't inside DimSum). */
+export const offers = (method: string) => Boolean(bridge?.methods.includes(method))
+
+/** Calls the extension's `method`, and throws what it answers wrong (a refused save is the caller's to show). */
+export function callLabOrThrow<T>(method: string, params?: unknown): Promise<T> {
+  if (!bridge || !bridge.methods.includes(method)) return Promise.reject(new Error('Only inside DimSum'))
+  return bridge.call<T>(method, params)
+}
+
+/** A picture to go with an Ask (M5): the lab's own PNG (`attach`), or the frame as it's shown (`capture`). */
+export interface AskPicture {
+  capture?: boolean
+  attach?: { name: string; data: Uint8Array }
+}
+
+/**
+ * "Ask agent": adds `text` to the lab agent's prompt (below whatever is there) and puts the cursor in it. It never
+ * sends: the person reads it, adds to it, and presses Send. Where the lab is goes along, so the `lab` chip on that
+ * prompt is up to date, and a folded agent pane opens (`lab.ask`, M4). A picture goes along too when given (M5); with
+ * no words, only the picture is attached (Export's Attach).
+ */
+export async function askAgent(text: string, picture: AskPicture = {}): Promise<void> {
+  if (bridge && offers(LAB_METHODS.ask)) {
+    const here = hereNow()
+    const attach = picture.attach && { name: pngName(picture.attach.name), data: picture.attach.data }
+    await bridge.call(LAB_METHODS.ask, { text, ...(isLabPath(here.path) ? { here } : {}), ...(picture.capture ? { capture: true } : {}), ...(attach ? { attach } : {}) })
+    return
+  }
+  if (!bridge || !offers(COMPOSER.setDraft)) throw new Error('Only inside DimSum')
+  await sendHere?.()
+  await bridge.call(COMPOSER.setDraft, { text, mode: 'append' })
+  if (offers(COMPOSER.focus)) await bridge.call(COMPOSER.focus, {}).catch(() => undefined)
+}
+
+/** A PNG into the worktree's qa-output/lab/<name>.png (M5): the lab's Save inside DimSum. Answers the path. */
+export async function savePng(name: string, data: Uint8Array): Promise<string> {
+  const result = await callLabOrThrow<SavePngResult>(LAB_METHODS.savePng, { name: pngName(name), data })
+  if ('error' in result) throw new Error(result.error)
+  return result.path
+}
+
+/** A data: URL's bytes (a canvas's toDataURL). */
+export function dataUrlBytes(url: string): Uint8Array {
+  const bin = atob(url.slice(url.indexOf(',') + 1))
+  const out = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
+  return out
+}
+
+/** The source file of what the lab shows, for the agent's `lab` chip (the character lab sets it as you pick someone). */
+let hereFile: string | undefined
+export function setHereFile(file: string | undefined): void {
+  if (file === hereFile) return
+  hereFile = file
+  void sendHere?.(true)
+}
+
+/** The extension's `lab.show` (an agent showing the person something): another lab link, in place when it can be. */
+function navigate(params: unknown): { ok: boolean } {
+  const path = (params as { path?: unknown } | null)?.path
+  if (!isLabPath(path)) return { ok: false }
+  const url = new URL(path, location.href)
+  if (url.origin !== location.origin) return { ok: false }
+  // Same page, another hash: the router follows without a reload.
+  if (url.pathname === location.pathname && url.search === location.search) location.hash = url.hash
+  else location.assign(url.href)
+  return { ok: true }
+}
+
+const savedListeners = new Set<(note: SavedNote) => void>()
+/**
+ * A save that waited for the agent's turn to end went in (`lab.saved`): its result, for the lab that made it. The
+ * listener may change every render; the subscription doesn't.
+ */
+export function useLabSaved(listener: (note: SavedNote) => void): void {
+  const latest = useRef(listener)
+  latest.current = listener
+  useEffect(() => {
+    const l = (note: SavedNote) => latest.current(note)
+    savedListeners.add(l)
+    return () => void savedListeners.delete(l)
+  }, [])
+}
+
+/** Whether the extension lets the page hear `event`: named, by a family (`task.*`) or for some files (`files.changed:<glob>`). */
+const allows = (events: string[], event: string) =>
+  events.some((e) => e === event || e.startsWith(`${event}:`) || (e.endsWith('.*') && event.startsWith(e.slice(0, -1))))
+
+/**
+ * Hears one of DimSum's events (`task.finished`, `files.changed`...) while the lab is inside DimSum and the extension lets
+ * the page hear it. The listener may change every render; the subscription doesn't.
+ */
+export function useLabEvent<T = unknown>(event: string, listener: (data: T) => void): void {
+  const framed = useLabHost().status === 'framed'
+  const latest = useRef(listener)
+  latest.current = listener
+  useEffect(() => {
+    if (!framed || !bridge || !allows(bridge.events, event)) return undefined
+    return bridge.on(event, (data) => latest.current(data as T))
+  }, [framed, event])
+}
+
+/** Sends `lab.here` now (not after the address bar settles), once following the location has started (`force`: even
+ *  at the same address, because what it says about it changed). */
+let sendHere: ((force?: boolean) => Promise<void>) | undefined
+
 /** The lab tab a link opens, if it's a lab link at all (World.tsx decides the same from the route). */
 export function tabOf(hash: string): LabTabId | undefined {
   const [path, query = ''] = hash.replace(/^#/, '').split('?')
@@ -100,7 +210,7 @@ export function hereNow(loc: Pick<Location, 'pathname' | 'search' | 'hash'> = lo
   const [route] = loc.hash.replace(/^#\/world\/?/, '').split('?')
   const where = tab === 'characters' || tab === 'dialogue' ? route.split('/').slice(1).join('/') : route
   const label = tab ? (where ? `${LABEL[tab]} · ${decodeSafe(where)}` : LABEL[tab]) : where ? decodeSafe(where) : 'World map'
-  return { path, ...(tab ? { tab } : {}), label }
+  return { path, ...(tab ? { tab } : {}), label, ...(hereFile && tab === 'characters' ? { file: hereFile } : {}) }
 }
 
 const decodeSafe = (s: string) => {
@@ -122,16 +232,18 @@ function followLocation(b: Bridge) {
   if (!b.methods.includes(LAB_METHODS.here)) return
   let last = ''
   let timer: ReturnType<typeof setTimeout> | undefined
-  const send = () => {
+  const send = async (force = false) => {
+    if (timer !== undefined) clearTimeout(timer)
     timer = undefined
     const here = hereNow()
-    if (here.path === last || !isLabPath(here.path)) return
+    if ((here.path === last && !force) || !isLabPath(here.path)) return
     last = here.path
-    void callLab(LAB_METHODS.here, here)
+    await callLab(LAB_METHODS.here, here)
   }
+  sendHere = send
   const schedule = () => {
     if (timer !== undefined) clearTimeout(timer)
-    timer = setTimeout(send, SETTLE_MS)
+    timer = setTimeout(() => void send(), SETTLE_MS)
   }
   for (const name of ['pushState', 'replaceState'] as const) {
     const original = history[name]

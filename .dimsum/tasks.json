@@ -14,6 +14,131 @@
       "ready": { "http": "/" },
       "lan": true,
       "agents": true
+    },
+
+    "voice.lines": {
+      "label": "Rewrite voice-lines.json",
+      "description": "Writes each folder's voice-lines.json from its lines.ts (free; runs before a plan or a recording).",
+      "command": ["node", "scripts/world-voice-lines.mjs"],
+      "outputs": ["src/world/voice-lines.json", "src/world/places/*/voice-lines.json"],
+      "agents": true,
+      "notify": "never"
+    },
+    "voice.plan": {
+      "label": "Count lines to record",
+      "description": "What Record would record in one place and roughly what it costs (free: no key, writes only qa-output/lab/voice-plan-<place>.json).",
+      "before": ["voice.lines"],
+      "command": ["node", "scripts/generate-voice.mjs", "--plan", "--only=${place}"],
+      "args": {
+        "place": { "type": "string", "enum": ["shell", "world", "australia", "canada", "china", "egypt", "italy", "peru", "poles", "thailand"] }
+      },
+      "outputs": ["qa-output/lab/voice-plan-*.json"],
+      "concurrency": "queue",
+      "agents": true,
+      "notify": "never"
+    },
+    "voice.record": {
+      "label": "Record voice lines",
+      "description": "Records one place's new and changed lines (OpenAI, or ElevenLabs for its speakers), checks each clip's words by transcription, and prunes clips no line uses.",
+      "before": ["voice.lines"],
+      "command": ["node", "scripts/generate-voice.mjs", "--only=${place}"],
+      "args": {
+        "place": { "type": "string", "enum": ["shell", "world", "australia", "canada", "china", "egypt", "italy", "peru", "poles", "thailand"] }
+      },
+      "secrets": ["OPENAI_API_KEY", "ELEVENLABS_API_KEY"],
+      "inputs": ["src/sdk/voice-request.ts", "scripts/task-progress.mjs"],
+      "confirm": { "reason": "Spends money: OpenAI speech and transcription, and ElevenLabs credits for its speakers. The lab's Plan shows how many lines first." },
+      "outputs": ["src/{shell,world}/voice/*.mp3", "src/world/places/*/voice/*.mp3", "src/{shell,world}/voice-map.json", "src/world/places/*/voice-map.json"],
+      "concurrency": "queue",
+      "agents": true
+    },
+
+    "sfx.plan": {
+      "label": "List sound effects to make",
+      "description": "What sfx.make would make in a folder (generate-sfx --dry: free, writes nothing).",
+      "command": ["node", "scripts/generate-sfx.mjs", "${folder}", "--only=${ids}", "--dry"],
+      "args": {
+        "folder": { "type": "string", "pattern": "src/world/places/[a-z0-9/-]+" },
+        "ids": { "type": "string", "pattern": "[a-z0-9_-]+(,[a-z0-9_-]+)*", "optional": true }
+      },
+      "agents": true,
+      "notify": "never"
+    },
+    "sfx.make": {
+      "label": "Make sound effects",
+      "description": "Makes a folder's missing sound effects from its sfx.json with ElevenLabs (only these ids, when given).",
+      "command": ["node", "scripts/generate-sfx.mjs", "${folder}", "--only=${ids}"],
+      "args": {
+        "folder": { "type": "string", "pattern": "src/world/places/[a-z0-9/-]+" },
+        "ids": { "type": "string", "pattern": "[a-z0-9_-]+(,[a-z0-9_-]+)*", "optional": true }
+      },
+      "secrets": ["ELEVENLABS_API_KEY"],
+      "inputs": ["scripts/task-progress.mjs"],
+      "confirm": { "reason": "Spends ElevenLabs credits (about 20-40 per second of sound). sfx.plan lists what it would make first." },
+      "outputs": ["src/world/places/**/*.mp3", "art/source/sfx/**/*.mp3"],
+      "concurrency": "queue",
+      "agents": true
+    },
+    "dad.texture": {
+      "label": "Recolor Dad's texture",
+      "description": "Shifts Dad's texture colors to dad-colors.json (scripts/dad-texture.mjs on the Blender export in art/source/models/dad/) and rewrites dad.glb, with a before/now sheet in qa-output/lab/dad-colors.png. Free.",
+      "command": ["node", "scripts/dad-texture.mjs", "art/source/models/dad/dad-rig.glb", "src/world/places/thailand/characters/models/dad.glb",
+                  "--colors=src/world/places/thailand/characters/models/dad-colors.json", "--sheet", "qa-output/lab/dad-colors.png"],
+      "outputs": ["src/world/places/thailand/characters/models/dad.glb", "qa-output/lab/dad-colors.png"],
+      "agents": true
+    },
+
+    "build": {
+      "label": "Build",
+      "description": "npm run build (dist/), which the reel and the QA tasks film.",
+      "command": ["npm", "run", "build"],
+      "notify": "never"
+    },
+    "reel": {
+      "label": "Film a reel",
+      "description": "scripts/reel.mjs: qa.mjs moments or #/world/... links (~seconds) filmed into review/reel/<name>.mp4 and .gif, after a build.",
+      "before": ["build"],
+      "command": ["node", "scripts/reel.mjs", "${name}", "${moments}", "--viewport=${viewport}"],
+      "args": {
+        "name": { "type": "string", "pattern": "[a-z0-9-]+", "maxLength": 80 },
+        "moments": { "type": "array", "items": { "type": "string", "pattern": "[A-Za-z0-9#/?=&.,~_%:+@-]+" }, "minItems": 1, "maxItems": 12 },
+        "viewport": { "type": "string", "enum": ["ipad-portrait", "ipad-landscape", "ipadpro-portrait", "ipadpro-landscape", "iphone-portrait", "iphone-landscape", "iphonemax-portrait", "desktop", "laptop"], "default": "ipad-landscape" }
+      },
+      "outputs": ["review/reel/*"],
+      "concurrency": "queue",
+      "agents": true
+    },
+    "qa.art-pass": {
+      "label": "Character contact sheet",
+      "description": "scripts/qa-art-pass.mjs: one character from every side, its face, actions and an optional lineup, in qa-output/art-pass/<id>.jpg (the last one kept as <id>-prev.jpg), after a build.",
+      "before": ["build"],
+      "command": ["node", "scripts/qa-art-pass.mjs", "${id}", "--lineup=${lineup}", "--actions=${actions}"],
+      "args": {
+        "id": { "type": "string", "pattern": "[a-z0-9-]+", "maxLength": 60 },
+        "lineup": { "type": "string", "pattern": "[a-z0-9,-]+", "maxLength": 400, "optional": true },
+        "actions": { "type": "string", "pattern": "[a-z0-9,-]+", "maxLength": 200, "optional": true }
+      },
+      "outputs": ["qa-output/art-pass/*"],
+      "concurrency": "queue",
+      "agents": true
+    },
+    "qa.screens": {
+      "label": "Screenshots on every screen",
+      "description": "scripts/qa-screens.mjs: every Around the World screen at iPad and iPhone sizes (or only these viewports and routes) in qa-output/<browser>-<viewport>/, after a build. Up to 20 minutes.",
+      "before": ["build"],
+      "command": ["node", "scripts/qa-screens.mjs", "--only=${viewports}", "--routes=${routes}"],
+      "args": {
+        "viewports": { "type": "string", "pattern": "[a-z,-]+", "maxLength": 200, "optional": true },
+        "routes": { "type": "string", "pattern": "[A-Za-z0-9,_-]+", "maxLength": 400, "optional": true }
+      },
+      "outputs": ["qa-output/**/*.png"],
+      "agents": true
+    },
+    "verify": {
+      "label": "npm run verify",
+      "description": "Every check a PR needs (rules, voice lines, heavy imports, timers, knobs, the code map, typecheck and build).",
+      "command": ["npm", "run", "verify"],
+      "agents": true
     }
   }
 }
