@@ -1,7 +1,7 @@
 {
   "kind": "reel",
   "name": "keeper-after",
-  "title": "Keeper after",
+  "title": "After · The new Hou Hou",
   "video": "keeper-after.mp4",
   "gif": "keeper-after.gif",
   "seconds": 13,
@@ -12,14 +12,14 @@
       "name": "Characters houhou",
       "where": "#/world/characters/houhou",
       "seconds": 5,
-      "fps": 14.1,
+      "fps": 12.5,
       "status": "ok"
     },
     {
       "name": "China wall leg1",
       "where": "#/world/china/wall/leg1?seed=7",
-      "seconds": 5,
-      "fps": 21,
+      "seconds": 8,
+      "fps": 32.1,
       "status": "ok"
     }
   ]
