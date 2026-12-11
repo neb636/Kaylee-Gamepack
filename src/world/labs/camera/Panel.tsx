@@ -4,7 +4,7 @@
 // is saved into the worktree's qa-output/lab or attached to that prompt instead of downloaded.
 import { shareLab } from '../share'
 import { askAgent, dataUrlBytes, offers, savePng, useLabHost } from '../bridge/host'
-import { COMPOSER, LAB_METHODS } from '../bridge/protocol'
+import { COMPOSER, LAB_METHODS, isSolo } from '../bridge/protocol'
 import { useEffect, useState } from 'react'
 import type { Vector3 } from 'three'
 import { worldLink } from '../../../router'
@@ -147,7 +147,7 @@ export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen,
     <Card as="aside" className="cl-panel cam-panel cm-panel">
       <PanelHead logo="🎥" title="Camera lab" sub="Find the best camera for this scene">
         <IconButton icon="panelR" label="Hide the panel" small onClick={onHide} />
-        <IconButton icon="x" label="Close the camera lab" small onClick={() => (location.hash = withoutCam(location.hash))} />
+        {!isSolo() && <IconButton icon="x" label="Close the camera lab" small onClick={() => (location.hash = withoutCam(location.hash))} />}
       </PanelHead>
       <div className="cl-panel-scroll">
         <ScenePicker place={place} open={open}>

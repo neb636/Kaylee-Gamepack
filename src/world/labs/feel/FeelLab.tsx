@@ -15,7 +15,7 @@
 // and Copy works as before.
 import { shareLab } from '../share'
 import { askAgent, callLabOrThrow, offers, useLabHost, useLabSaved } from '../bridge/host'
-import { COMPOSER, LAB_METHODS, QUEUED_NOTE, isQueued, type KnobEdit, type Queued, type SaveKnobsResult } from '../bridge/protocol'
+import { COMPOSER, LAB_METHODS, QUEUED_NOTE, isQueued, isSolo, type KnobEdit, type Queued, type SaveKnobsResult } from '../bridge/protocol'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { worldLink } from '../../../router'
 import { feelLab, isFeelParam, type KnobGroup, type KnobSpec } from '../../kit/knobs'
@@ -68,7 +68,7 @@ export default function FeelLab({ place }: { place?: string }) {
   // Inside DimSum: Save and Ask agent.
   const framed = useLabHost().status === 'framed'
   const canSave = framed && offers(LAB_METHODS.saveKnobs)
-  const canAsk = framed && offers(COMPOSER.setDraft)
+  const canAsk = framed && (offers(LAB_METHODS.ask) || offers(COMPOSER.setDraft))
   const [saving, setSaving] = useState(false)
   // The live numbers a save sent, by group.key: a slider that moved since keeps its newer number.
   const sentRef = useRef(new Map<string, number>())
@@ -188,7 +188,7 @@ export default function FeelLab({ place }: { place?: string }) {
     <Card as="aside" className="cam-panel cl-panel feel-panel" onPointerDown={(e) => e.stopPropagation()}>
       <PanelHead logo="🎛️" title="Feel lab" sub="Play with one hand, tune with the other">
         <IconButton icon="panelR" label="Hide the panel" small onClick={() => setOpen(false)} />
-        <IconButton icon="x" label="Close the feel lab" small onClick={() => (location.hash = withFeel(location.hash, {}))} />
+        {!isSolo() && <IconButton icon="x" label="Close the feel lab" small onClick={() => (location.hash = withFeel(location.hash, {}))} />}
       </PanelHead>
       <div className="cl-panel-scroll">
         {place && <ScenePicker place={place} open={go} mark={mark} openPlace={(pl, act, sec) => (location.hash = worldLink(pl, act, sec, { feel: '1', ...feelLab.params() }))} />}

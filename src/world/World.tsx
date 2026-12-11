@@ -29,6 +29,9 @@ const DialogueLab = lazy(() => import('./labs/dialogue/DialogueLab'))
 const LabBar = lazy(() => import('./labs/LabBar').then((m) => ({ default: m.LabBar })))
 const LabStart = lazy(() => import('./labs/LabBar').then((m) => ({ default: m.LabStart })))
 
+/** `?lab=solo` (labs/bridge/protocol.ts `isSolo`; read here so the kid routes load nothing of the labs). */
+const SOLO = new URLSearchParams(location.search).get('lab') === 'solo'
+
 /** The labs' own params (?cam=1, cam.*, ?feel=1, feel.*): never part of the game's state. */
 const isLab = (k: string) => k === 'cam' || k.startsWith('cam.') || isFeelParam(k)
 
@@ -44,7 +47,7 @@ export function World({ place, activity, section, params = {} }: { place?: strin
   if (place === 'lab')
     screen = (
       <Suspense fallback={null}>
-        <LabStart />
+        <LabStart tab={activity} />
       </Suspense>
     )
   else if (place === 'passport') screen = <Passport />
@@ -92,7 +95,8 @@ export function World({ place, activity, section, params = {} }: { place?: strin
       style={{
         position: 'absolute',
         inset: 0,
-        ['--lab-bar-h' as string]: 'calc(env(safe-area-inset-top, 0px) + 52px)',
+        // Alone in its DimSum tab (?lab=solo) a lab has no bar.
+        ['--lab-bar-h' as string]: SOLO ? '0px' : 'calc(env(safe-area-inset-top, 0px) + 52px)',
       }}
     >
       {tab && (

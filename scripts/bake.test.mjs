@@ -395,3 +395,15 @@ test("ipad: the QR opens this exact view, on this Mac's network or on the PR's p
   assert.equal(notInPreview({ ahead: 2, changes: [{}], upstream: 'origin/x' }), "Not in it yet: 2 commits aren't pushed, and changes aren't committed.")
   assert.equal(notInPreview({ ahead: 0, changes: [] }), "Not in it yet: this branch isn't pushed.")
 })
+
+test('labs/ui: the kit imports only React and itself (DimSum bundles it into the lab extension)', () => {
+  const dir = new URL('../src/world/labs/ui/', import.meta.url)
+  const own = readdirSync(dir).map((f) => `./${f.replace(/\.\w+$/, '')}`)
+  for (const file of readdirSync(dir).filter((f) => /\.tsx?$/.test(f))) {
+    const text = readFileSync(new URL(file, dir), 'utf8')
+    for (const [, from] of text.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) {
+      assert.ok(from === 'react' || own.includes(from), `${file} imports ${from}`)
+    }
+  }
+  assert.doesNotMatch(readFileSync(new URL('ui.css', dir), 'utf8'), /@import|url\(/, 'ui.css stands alone: DimSum mounts it as text')
+})

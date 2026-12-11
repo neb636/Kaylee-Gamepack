@@ -34,6 +34,42 @@ export type { CastPatch, KnobEdit, KnobRefused }
 export const LAB_TABS = ['characters', 'camera', 'feel', 'dialogue'] as const
 export type LabTabId = (typeof LAB_TABS)[number]
 
+/** The lab tab a link opens, if it's a lab link at all (World.tsx decides the same from the route). */
+export function tabOf(hash: string): LabTabId | undefined {
+  const [path, query = ''] = hash.replace(/^#/, '').split('?')
+  const [, first, second] = path.split('/')
+  if (first !== 'world') return undefined
+  if (second === 'characters' || second === 'dialogue') return second
+  const params = new URLSearchParams(query)
+  if (second && second !== 'lab' && params.has('cam')) return 'camera'
+  if (params.has('feel')) return 'feel'
+  return undefined
+}
+
+/**
+ * One lab on its own, without the lab bar: `?lab=solo` before the #, where hash changes and reloads keep it. DimSum's
+ * lab tabs open the page this way (each lab is its own tab there). Only the frame's address has it: `lab.here`, and so
+ * every link, QR code and note made from it, is the plain path.
+ */
+export const SOLO = 'lab=solo'
+export const isSolo = (search: string = location.search) => new URLSearchParams(search).get('lab') === 'solo'
+export function soloPath(path: string): string {
+  const [page, hash] = split(plainPath(path))
+  return `${page}${page.includes('?') ? '&' : '?'}${SOLO}${hash}`
+}
+export function plainPath(path: string): string {
+  const [page, hash] = split(path)
+  const [name, query = ''] = page.split('?')
+  const rest = query.split('&').filter((q) => q && q !== SOLO).join('&')
+  return `${name}${rest ? `?${rest}` : ''}${hash}`
+}
+const split = (path: string): [page: string, hash: string] => {
+  const at = path.indexOf('#')
+  return at < 0 ? [path, ''] : [path.slice(0, at), path.slice(at)]
+}
+/** Where a lab opens when nothing says where: the place you last had it (labs/LabBar.tsx `LabStart`). */
+export const labStart = (tab: LabTabId) => `/#/world/lab/${tab}`
+
 /** `lab.here`: the page moved. `path` is what LocalPreview's `path` would open (`/#/world/characters/kaylee?pose=wave`). */
 export interface LabHere {
   path: string

@@ -3,7 +3,7 @@
 // and call back.
 import { shareLab } from '../../../labs/share'
 import { askAgent, offers, useLabHost } from '../../../labs/bridge/host'
-import { DAD_FAMILIES, LAB_METHODS, type DadFamily } from '../../../labs/bridge/protocol'
+import { DAD_FAMILIES, LAB_METHODS, isSolo, type DadFamily } from '../../../labs/bridge/protocol'
 import { editedColors, useDadColors, type DadColorsStore } from './dadColors'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { go } from '../../../../router'
@@ -80,11 +80,11 @@ export function LeftPanel({ lab, onClose, onPicked, searchRef }: { lab: LabApi; 
   return (
     <Card as="aside" className="cl-panel left" aria-label="Cast">
       <PanelHead
-        logo={
+        logo={isSolo() ? '🦄' : (
           <button className="cl-logo" aria-label="Back to the world map" title="Back to the world map" onClick={() => go.world()}>
             🦄
           </button>
-        }
+        )}
         title={country === 'all' ? 'Characters' : `${countryName} characters`}
         sub={`3D cast · ${inCountry.length} characters`}
       >

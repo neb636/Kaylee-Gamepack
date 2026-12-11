@@ -5,6 +5,7 @@
 //   node scripts/qa-lab-bridge.mjs            # WebKit and Chromium
 //   node scripts/qa-lab-bridge.mjs --webkit   # one of them
 //   node scripts/qa-lab-bridge.mjs --m5       # only the character and camera labs (and the plain page)
+//   node scripts/qa-lab-bridge.mjs --solo    # only one lab alone in its DimSum tab (?lab=solo)
 //   node scripts/qa-lab-bridge.mjs --deployed # the deployed lab: a Pages build, plainly and on an iPad (M6)
 //
 // Framed: the worktree·branch badge shows, `lab.here` fires (also on history.replaceState, which fires no hashchange),
@@ -23,6 +24,8 @@
 // lab's Ask agent (with a capture of the frame), Save and Attach.
 // Plain (a normal tab, like Pages or the iPad): no bridge, no DimSum UI, Copy still works, the feel lab keeps "Copy for
 // agent" and has no Save, the dialogue lab has no Edit, Plan or Record, and kid routes still start at the Splash.
+// Solo (?lab=solo, how DimSum's lab tabs open the page): `#/world/lab/<tab>` opens each lab with no lab bar and no way out
+// of it (× or 🦄), `lab.here` and lab.navigate speak plain paths, and the flag survives both a move and a reload.
 // Deployed (M6, --deployed): a Pages-like build (BASE_PATH=/Kaylee-Gamepack/, into qa-output/lab-deployed; --no-build
 // reuses it) under `vite preview`. The plain checks above, then an iPad in WebKit (touch, iPad-sized, both ways round)
 // with what a LAN http page lacks taken away (`navigator.clipboard`, the service worker, storage, `crypto.subtle`): every
@@ -198,9 +201,14 @@ try {
         }
         continue
       }
+      if (process.argv.includes('--solo')) {
+        await runSolo(browser, name)
+        continue
+      }
       // --m5: only the character and camera labs (and the plain page).
       if (!process.argv.includes('--m5')) {
         await runFramed(browser, name)
+        await runSolo(browser, name)
         await runFeelFramed(browser, name)
         await runDialogueFramed(browser, name)
         await runAgentLoopFramed(browser, name)
@@ -264,6 +272,38 @@ async function runFramed(browser, name) {
   console.log(`  [${name}] a new AudioContext in the frame before any gesture: ${audio} (headless; DimSum's frame is the real test)`)
   await page.screenshot({ path: path.join(out, `${name}-framed.png`) })
   check(name, 'framed: no page errors', errors.length === 0, errors.join(' | '))
+  await context.close()
+}
+
+async function runSolo(browser, name) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  const READY = { characters: '.cast-lab', camera: '.cam-panel', feel: '.feel-panel', dialogue: '.dialogue-lab' }
+  for (const [tab, ready] of Object.entries(READY)) {
+    await page.goto(`http://localhost:${parentPort}/?m4&src=${encodeURIComponent(`/?lab=solo#/world/lab/${tab}`)}`)
+    const frame = page.frameLocator('#lab')
+    const shown = await frame.locator(ready).first().waitFor({ timeout: 60000 }).then(() => true, () => false)
+    const here = await page.waitForFunction((t) => window.heres.findLast((h) => h.tab === t), tab, { timeout: 10000 }).then((h) => h.jsonValue(), () => undefined)
+    check(name, `solo: #/world/lab/${tab} opens that lab, no lab bar`, shown && (await frame.locator('.lab-bar').count()) === 0, JSON.stringify(here))
+    check(name, `solo: ${tab} reports its plain path`, Boolean(here) && here.path.startsWith('/#/world') && !here.path.includes('lab=solo'))
+    check(name, `solo: ${tab} has no button out of the lab`, (await frame.getByRole('button', { name: /^(Close the (feel|camera) lab|Back to the world map)$/ }).count()) === 0)
+    await page.screenshot({ path: path.join(out, `${name}-solo-${tab}.png`) })
+  }
+  // A move from DimSum (a plain link) keeps the lab alone without reloading, and a reload keeps it too.
+  const f = page.frame({ url: (u) => u.port === String(vitePort) })
+  await f.evaluate(() => { window.qaSame = true })
+  const moved = await page.evaluate(() => window.callPage('lab.navigate', { path: '/#/world/dialogue/peru' })).catch((e) => String(e))
+  await page.waitForFunction(() => window.heres.at(-1)?.path === '/#/world/dialogue/peru', null, { timeout: 10000 }).catch(() => {})
+  const url = new URL(f.url())
+  check(name, 'solo: lab.navigate moves in place and stays alone', moved?.ok === true && url.search === '?lab=solo' && url.hash === '#/world/dialogue/peru' && (await f.evaluate(() => window.qaSame === true)), `${JSON.stringify(moved)} ${url.search}${url.hash}`)
+  const hellos = await page.evaluate(() => window.hellos)
+  await f.evaluate(() => location.reload())
+  await page.waitForFunction((n) => window.hellos > n, hellos, { timeout: 15000 }).catch(() => {})
+  await page.frameLocator('#lab').locator('.dialogue-lab').waitFor({ timeout: 30000 }).catch(() => {})
+  check(name, 'solo: a reload stays alone', (await page.frameLocator('#lab').locator('.dialogue-lab').count()) === 1 && (await page.frameLocator('#lab').locator('.lab-bar').count()) === 0)
+  check(name, 'solo: no page errors', errors.length === 0, errors.join(' | '))
   await context.close()
 }
 

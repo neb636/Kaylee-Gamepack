@@ -534,6 +534,11 @@
   border-radius: var(--lab-radius);
   box-shadow: var(--lab-pop-shadow);
 }
+.cl-pop.center {
+  justify-items: center;
+  gap: 12px;
+  padding: 16px;
+}
 .cl-menu-item {
   display: grid;
   gap: 2px;

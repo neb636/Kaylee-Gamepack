@@ -1,12 +1,15 @@
 // The labs' shared top bar: one strip across every lab (characters, camera, feel, dialogue) with a tab for each, so the
 // four feel like one place instead of four links. Each tab keeps your place: camera and feel open on the scene you're
 // on (the game keeps running: World.tsx keeps its element), dialogue opens that game's script, characters the last one
-// you looked at. #/world/lab opens the lab you used last. For you, not for Kaylee.
+// you looked at. #/world/lab opens the lab you used last, #/world/lab/<tab> that one. In DimSum each lab is a tab of its
+// own, so there (`?lab=solo`) this draws nothing: it only remembers where you are and connects to DimSum. For you, not
+// for Kaylee.
 import { useEffect } from 'react'
 import { go, worldLink } from '../../router'
 import { isFeelParam } from '../kit/knobs'
 import { firstScene, sceneHere } from './ScenePicker'
 import { useLabHost } from './bridge/host'
+import { LAB_TABS, isSolo } from './bridge/protocol'
 import './lab.css'
 
 export type LabTab = 'characters' | 'camera' | 'feel' | 'dialogue'
@@ -179,6 +182,7 @@ export function LabBar({ active, place, activity, section }: { active: LabTab; p
   // Inside DimSum the bar says which worktree and branch this lab is (each worktree runs its own dev server).
   const host = useLabHost()
   const ws = host.status === 'framed' ? host.context.workspace : undefined
+  if (isSolo()) return null
   return (
     <header className={ws ? 'lab-bar framed' : 'lab-bar'}>
       <button
@@ -234,11 +238,11 @@ export function LabBar({ active, place, activity, section }: { active: LabTab; p
   )
 }
 
-/** #/world/lab: the lab you used last (the character lab the first time). */
-export function LabStart() {
+/** #/world/lab: the lab you used last (the character lab the first time); #/world/lab/<tab>: that one, where you left it. */
+export function LabStart({ tab: asked }: { tab?: string }) {
   useEffect(() => {
-    const tab = recall().tab ?? 'characters'
+    const tab = LAB_TABS.find((t) => t === asked) ?? recall().tab ?? 'characters'
     location.replace(labLink(tab, {}))
-  }, [])
+  }, [asked])
   return null
 }
