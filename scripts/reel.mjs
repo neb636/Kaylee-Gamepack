@@ -3,6 +3,7 @@
 // and a title card names each moment. Like a studio's dailies: show the work moving, every time.
 //
 //   npm run build && node scripts/reel.mjs <name> <moment>... [--chromium] [--viewport=ipad-landscape] [--out=review/reel]
+//   --look=soft|ink films the 3D worlds in that look (engine3d/look.ts), for a before and after from one build
 //
 //   node scripts/reel.mjs barber barber-grow-snip barber-comb-color barber-mirror
 //   node scripts/reel.mjs bath canada-bath-story '#/world/canada/party/hockey'
@@ -132,6 +133,8 @@ try {
   for (const m of moments) {
     const context = await device(browser, vp, { deviceScaleFactor: 1 })
     await context.addInitScript(finger)
+    const look = flag('look')
+    if (look) await context.addInitScript((l) => localStorage.setItem('kaylee-look-3d', l), look)
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
