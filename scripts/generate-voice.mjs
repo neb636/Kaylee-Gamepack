@@ -6,6 +6,9 @@
 //                                                ELEVENLABS_API_KEY for ElevenLabs speakers; .env is read)
 //   node scripts/generate-voice.mjs --only=world,china   only these folders (shell, world or a place), to try a voice change
 //   node scripts/generate-voice.mjs --check      only verify every line has an up-to-date clip (no key needed)
+//   node scripts/generate-voice.mjs --plan       what a run would record and roughly what it costs, as
+//                                                qa-output/lab/voice-plan[-<only>].json (no key; nothing else is written).
+//                                                The lab inside DimSum shows it before you press Record.
 //   node scripts/generate-voice.mjs --no-verify  skip the transcription check of new clips
 //   node scripts/generate-voice.mjs --verify-all transcribe every existing clip and list ones that may say the wrong words
 //
@@ -13,6 +16,7 @@
 // default speaker (Sparkle); `{ "text": "...", "voice": "pip" }` picks a speaker. Speakers live in src/sdk/cast.json,
 // plus an optional cast.json in the folder. voice-map.json records each line's clip (voice/<hash>.mp3), so only lines
 // whose text, speaker or speaker settings changed are regenerated. The iPad only plays the files; it never calls the API.
+// Run as a DimSum task (the lab's Record), it shows its progress in the task's drawer (task-progress.mjs).
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
@@ -20,9 +24,11 @@ import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/p
 import os from 'node:os'
 import path from 'node:path'
 import { OPENAI_MODEL as MODEL, postProcess, providerOf, voiceRequest } from '../src/sdk/voice-request.ts'
+import { progress } from './task-progress.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const checkOnly = process.argv.includes('--check')
+const planOnly = process.argv.includes('--plan')
 const verify = !process.argv.includes('--no-verify')
 const verifyAll = process.argv.includes('--verify-all')
 const PIPELINE = 2 // bump to regenerate everything after changing the audio processing below
@@ -81,11 +87,14 @@ for (const folder of folders) {
     const old = recorded[index]
     // Older catalogs named clips by position (000.mp3); those get renamed.
     const oldFile = old && path.join(folder, 'voice', old.file ?? `${String(index).padStart(3, '0')}.mp3`)
-    let ok = old?.sig === line.sig && (await stat(oldFile).then((s) => s.size > 1000, () => false))
+    const there = old ? await stat(oldFile).then((s) => s.size > 1000, () => false) : false
+    let ok = old?.sig === line.sig && there
     if (ok && oldFile !== file) renames.push([oldFile, file])
     const entry = ok ? { text: line.text, voice: line.voice, sig: line.sig, ms: old.ms, file: name } : { ...line, ms: 0, file: name }
     map.push(entry)
-    if (!ok) jobs.push({ file, line, speaker: cast[line.voice], entry, rel })
+    // Why it records (for --plan): a new line (or new words), its speaker's settings changed, or its clip is missing.
+    const why = !old ? 'new' : old.sig !== line.sig ? 'settings' : 'missing'
+    if (!ok) jobs.push({ file, line, speaker: cast[line.voice], entry, rel, why, was: there ? oldFile : undefined })
   }
   if (JSON.stringify(recorded) !== JSON.stringify(map)) stale++
   catalogs.push({ folder, map })
@@ -97,7 +106,55 @@ if (checkOnly) {
   process.exit(0)
 }
 
+if (planOnly) {
+  // Rough prices (December 2026): gpt-4o-mini-tts about $0.015 a minute of speech, the transcription check about $0.003 a
+  // minute; ElevenLabs bills credits, about one per character. Speech runs about 14 characters a second.
+  const seconds = (text) => 0.4 + text.length / 14
+  const lines = jobs.map((j) => ({
+    folder: j.rel,
+    voice: j.line.voice,
+    provider: providerOf(j.speaker),
+    text: j.line.text,
+    file: path.relative(root, j.file),
+    why: j.why,
+    ...(j.was ? { was: path.relative(root, j.was) } : {}),
+  }))
+  const openai = lines.filter((l) => l.provider === 'openai')
+  const eleven = lines.filter((l) => l.provider === 'elevenlabs')
+  const minutes = (list) => list.reduce((n, l) => n + seconds(l.text), 0) / 60
+  const usd = minutes(openai) * 0.015 + (verify ? minutes(lines) * 0.003 : 0)
+  let removed = 0
+  for (const { folder, map } of catalogs) {
+    const used = new Set(map.map((m) => m.file))
+    const renamedHere = new Set(renames.filter(([from]) => path.dirname(from) === path.join(folder, 'voice')).map(([from]) => path.basename(from)))
+    for (const name of await readdir(path.join(folder, 'voice')).catch(() => [])) if (!used.has(name) && !renamedHere.has(name)) removed++
+  }
+  const plan = {
+    run: process.env.DIMSUM_TASK_RUN ?? null,
+    only: only ?? null,
+    count: lines.length,
+    openai: openai.length,
+    elevenlabs: eleven.length,
+    seconds: Math.round(minutes(lines) * 600) / 10,
+    usd: Math.round(usd * 10000) / 10000,
+    elevenCredits: eleven.reduce((n, l) => n + l.text.length, 0),
+    transcribe: verify,
+    renamed: renames.length,
+    removed,
+    lines,
+  }
+  const out = path.join(root, 'qa-output/lab', `voice-plan${only ? `-${only.join('-')}` : ''}.json`)
+  await mkdir(path.dirname(out), { recursive: true })
+  await writeFile(out, `${JSON.stringify(plan, null, 2)}\n`)
+  const cost = [openai.length ? `about $${Math.max(0.01, usd).toFixed(2)}` : '', eleven.length ? `about ${plan.elevenCredits} ElevenLabs credits` : ''].filter(Boolean).join(' and ')
+  console.log(lines.length ? `${lines.length} line${lines.length === 1 ? '' : 's'} to record (${openai.length} OpenAI, ${eleven.length} ElevenLabs): ${cost}.` : 'Nothing to record: every line has an up-to-date clip.')
+  for (const l of lines) console.log(`  ${l.folder} [${l.voice}] ${l.why}: ${l.text}`)
+  console.log(`Plan: ${path.relative(root, out)}`)
+  process.exit(0)
+}
+
 // --- Generate -------------------------------------------------------------------------------------------------------
+progress.busy(jobs.length ? `Recording ${jobs.length} line${jobs.length === 1 ? '' : 's'}` : 'Tidying the voice maps')
 for (const [from, to] of renames) await rename(from, to)
 if (existsSync(path.join(root, '.env'))) process.loadEnvFile(path.join(root, '.env'))
 const key = process.env.OPENAI_API_KEY
@@ -191,6 +248,7 @@ async function transcribe(file) {
 if (verifyAll) {
   const all = catalogs.flatMap(({ folder, map }) => map.map((line) => ({ line, file: path.join(folder, 'voice', line.file) })))
   let n = 0
+  let checked = 0
   const bad = []
   await Promise.all(
     Array.from({ length: 6 }, async () => {
@@ -198,9 +256,11 @@ if (verifyAll) {
         const { line, file } = all[n++]
         const heard = await transcribe(file)
         if (heard !== null && similarity(line.text, heard) < 0.75) bad.push(`${path.relative(root, file)} [${line.voice}] expected "${line.text}" but heard "${heard}"`)
+        progress.step(++checked, all.length, `Checking ${checked} of ${all.length}`)
       }
     }),
   )
+  progress.done()
   console.log(bad.length ? `${bad.length} of ${all.length} clips may be wrong:\n${bad.map((b) => `  - ${b}`).join('\n')}` : `All ${all.length} clips say the right words.`)
   process.exit(0)
 }
@@ -242,6 +302,8 @@ async function render(job, base) {
 }
 
 let next = 0
+let finished = 0
+const tick = () => progress.step(++finished, jobs.length, `Recorded ${finished} of ${jobs.length}`)
 async function worker() {
   while (next < jobs.length) {
     const job = jobs[next++]
@@ -259,6 +321,7 @@ async function worker() {
     }
     if (error) {
       failures.push(`${rel}/${path.basename(file)} [${line.voice}] "${line.text}": ${error.message.split('\n')[0]}`)
+      tick()
       continue
     }
     Object.assign(entry, { text: line.text, voice: line.voice, sig: line.sig })
@@ -272,6 +335,7 @@ async function worker() {
       }
     }
     console.log(`${path.relative(root, file)} [${line.voice}] ${(entry.ms / 1000).toFixed(1)}s${note}`)
+    tick()
   }
 }
 try {
@@ -289,6 +353,8 @@ try {
   await rm(tmp, { recursive: true, force: true })
 }
 
+if (failures.length) progress.failed(`${failures.length} clip(s) failed`)
+else progress.done(`Recorded ${jobs.length} line${jobs.length === 1 ? '' : 's'}`)
 if (failures.length) {
   console.error(`\n❌ ${failures.length} clip(s) could not be generated (rerun to retry):`)
   for (const f of failures) console.error(`  - ${f}`)

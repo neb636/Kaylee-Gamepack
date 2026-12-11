@@ -14,6 +14,70 @@
       "ready": { "http": "/" },
       "lan": true,
       "agents": true
+    },
+
+    "voice.lines": {
+      "label": "Rewrite voice-lines.json",
+      "description": "Writes each folder's voice-lines.json from its lines.ts (free; runs before a plan or a recording).",
+      "command": ["node", "scripts/world-voice-lines.mjs"],
+      "outputs": ["src/world/voice-lines.json", "src/world/places/*/voice-lines.json"],
+      "agents": true,
+      "notify": "never"
+    },
+    "voice.plan": {
+      "label": "Count lines to record",
+      "description": "What Record would record in one place and roughly what it costs (free: no key, writes only qa-output/lab/voice-plan-<place>.json).",
+      "before": ["voice.lines"],
+      "command": ["node", "scripts/generate-voice.mjs", "--plan", "--only=${place}"],
+      "args": {
+        "place": { "type": "string", "enum": ["shell", "world", "australia", "canada", "china", "egypt", "italy", "peru", "poles", "thailand"] }
+      },
+      "outputs": ["qa-output/lab/voice-plan-*.json"],
+      "concurrency": "queue",
+      "agents": true,
+      "notify": "never"
+    },
+    "voice.record": {
+      "label": "Record voice lines",
+      "description": "Records one place's new and changed lines (OpenAI, or ElevenLabs for its speakers), checks each clip's words by transcription, and prunes clips no line uses.",
+      "before": ["voice.lines"],
+      "command": ["node", "scripts/generate-voice.mjs", "--only=${place}"],
+      "args": {
+        "place": { "type": "string", "enum": ["shell", "world", "australia", "canada", "china", "egypt", "italy", "peru", "poles", "thailand"] }
+      },
+      "secrets": ["OPENAI_API_KEY", "ELEVENLABS_API_KEY"],
+      "inputs": ["src/sdk/voice-request.ts", "scripts/task-progress.mjs"],
+      "confirm": { "reason": "Spends money: OpenAI speech and transcription, and ElevenLabs credits for its speakers. The lab's Plan shows how many lines first." },
+      "outputs": ["src/{shell,world}/voice/*.mp3", "src/world/places/*/voice/*.mp3", "src/{shell,world}/voice-map.json", "src/world/places/*/voice-map.json"],
+      "concurrency": "queue",
+      "agents": true
+    },
+
+    "sfx.plan": {
+      "label": "List sound effects to make",
+      "description": "What sfx.make would make in a folder (generate-sfx --dry: free, writes nothing).",
+      "command": ["node", "scripts/generate-sfx.mjs", "${folder}", "--only=${ids}", "--dry"],
+      "args": {
+        "folder": { "type": "string", "pattern": "src/world/places/[a-z0-9/-]+" },
+        "ids": { "type": "string", "pattern": "[a-z0-9_-]+(,[a-z0-9_-]+)*", "optional": true }
+      },
+      "agents": true,
+      "notify": "never"
+    },
+    "sfx.make": {
+      "label": "Make sound effects",
+      "description": "Makes a folder's missing sound effects from its sfx.json with ElevenLabs (only these ids, when given).",
+      "command": ["node", "scripts/generate-sfx.mjs", "${folder}", "--only=${ids}"],
+      "args": {
+        "folder": { "type": "string", "pattern": "src/world/places/[a-z0-9/-]+" },
+        "ids": { "type": "string", "pattern": "[a-z0-9_-]+(,[a-z0-9_-]+)*", "optional": true }
+      },
+      "secrets": ["ELEVENLABS_API_KEY"],
+      "inputs": ["scripts/task-progress.mjs"],
+      "confirm": { "reason": "Spends ElevenLabs credits (about 20-40 per second of sound). sfx.plan lists what it would make first." },
+      "outputs": ["src/world/places/**/*.mp3", "art/source/sfx/**/*.mp3"],
+      "concurrency": "queue",
+      "agents": true
     }
   }
 }
