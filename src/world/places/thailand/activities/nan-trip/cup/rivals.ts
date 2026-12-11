@@ -33,17 +33,18 @@ export const RIVALS: Record<RivalId, Rival> = {
   // Pao, the hornbill postman: knows every bend by heart, takes the inside line.
   pao: { id: 'pao', label: 'Pao', icon: '🐦', color: '#FF9A3C', kart: { body: '#FF9A3C', trim: '#FFFFFF', seat: '#5E5468' }, pace: 1.04, lane: 2.6, bends: 0.5 },
   // Moon, the sun bear honey seller: very fast on the straights, slow in the bends.
-  moon: { id: 'moon', label: 'Moon', icon: '🐻', color: '#8A6450', kart: { body: '#FFC83D', trim: '#FFFFFF', seat: '#8A6450' }, pace: 1.06, lane: -2.4, bends: 1.7 },
+  moon: { id: 'moon', label: 'Moon', icon: '🐻', color: '#8A5232', kart: { body: '#FFC83D', trim: '#FFFFFF', seat: '#8A5232' }, pace: 1.06, lane: -2.4, bends: 1.7 },
 }
 
 /** The rivals as toy animals (the shared chibi rig, engine3d/characters/animal.ts). Grandma Taeng: a soft green tortoise
  *  with a caramel shell, white hair in a bun, gold glasses and a pink blouse. Pao: a black-and-white hornbill with an
- *  orange beak, the postman's navy cap and his mailbag. Moon: a big, round chocolate sun bear with a honey-colored face
- *  and the cream crescent on her chest, beaming. */
+ *  orange beak, the postman's navy cap and his mailbag. Moon: a big, round sun bear cub (2026-12-10, from the user's
+ *  picture of a cub): warm red-brown fur, a round golden muzzle with the nose on it, no blush, paws with
+ *  light pads, the crescent on her chest, beaming; every bear's eyes (eyes.ts BEAR_BROW and ROUND_EYE.bear, tuned on her in the lab, 2026-12-11) in her own browns. */
 export const RIVAL_LOOKS: Record<RivalId, Look> = {
-  taeng: { species: 'tortoise', height: 1.1, chub: 1.25, fur: '#AFD9A2', light: '#FFF2D2', dark: '#C98B5C', ear: '#E8B987', outfit: { kind: 'blouse', color: '#FFB8D0' }, extras: ['bun', 'glasses'], lashes: true, eye: { color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, tilt: 7, spacing: 0.825 } },
-  pao: { species: 'hornbill', height: 1.18, fur: '#3F3A52', light: '#FFF4E4', dark: '#FF9A3C', extras: ['officer-cap', 'mailbag'], open: true },
-  moon: { species: 'bear', height: 1.3, chub: 1.25, fur: '#6E4F4A', light: '#FFD48A', dark: '#3A2A30', ear: '#FFB8A8', lashes: true, open: true },
+  taeng: { species: 'tortoise', height: 1.1, chub: 1.25, fur: '#AFD9A2', light: '#FFF2D2', dark: '#C98B5C', ear: '#E8B987', outfit: { kind: 'blouse', color: '#FFB8D0' }, extras: ['bun', 'glasses'], lashes: true, eye: { color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } },
+  pao: { species: 'hornbill', height: 1.18, fur: '#3F3A52', light: '#FFF4E4', dark: '#FF9A3C', extras: ['officer-cap', 'mailbag'], open: true, eye: {} },
+  moon: { species: 'bear', height: 1.3, chub: 1.25, fur: '#8A5232', light: '#D9A266', dark: '#3E2418', ear: '#6A3A22', blush: false, cub: true, open: true, eye: { color: '#634017', brow: { color: '#613424' } } },
 }
 
 /** Whose home track it is: on the race she loses, this rival wins. */

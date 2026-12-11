@@ -2,10 +2,15 @@
 // builds any of them in 3D. Thailand's family are Looks (places/thailand/characters/looks.ts), and so is any country's
 // 3D friend. Pure data (no three.js).
 
-/** One character's eyes, like a component's props: `Look.eye` sets any of these, the rest are the standard eye's
- *  (eyes.ts draws them). Every number but `tilt` is a multiple of the standard (1). `eyeProps()` fills them in and keeps
+/** One character's eyes, like a component's props: `Look.eye` sets any of these, the rest are their animal's
+ *  (eyes.ts SPECIES_EYE), then the standard eye's (eyes.ts draws them). Every number but `tilt` is a multiple of the standard (1). `eyeProps()` fills them in and keeps
  *  each inside EYE_RANGE, so a tweak never breaks the drawing: people's eyes differ a little, not into another style. */
 export interface EyeProps {
+  /** How the eye is drawn: `painted`, the modelled Kaylee's (a big iris pushed toward the nose, white only as an outer
+   *  crescent, a thick upper lid line); `round`, a storybook animal's (2026-12-10, from the user's reference pictures: a
+   *  big iris tucked under a heavy lid line, white round its sides and a little below, a glossy shaded ball lit from one
+   *  side with a big shine and a glint, sunk into a soft socket). */
+  style: EyeStyle
   /** The iris's color (`#RRGGBB`). */
   color: string
   /** How wide the eye is (1: the standard; more: wider). */
@@ -18,6 +23,15 @@ export interface EyeProps {
   /** Where the iris sits across the eye (0: the standard, its inner edge at the nose's side; 1: in the eye's middle).
    *  More: less cross-eyed, more white shows on the nose's side. */
   irisX: number
+  /** How big the pupil is, as a share of the iris (round eyes only: the painted eye's pupil is a soft shadow). */
+  pupil: number
+  /** How far the iris sits up (more) or down (less) in the eye, in eye half-heights (0: where each style puts it: the
+   *  painted eye's a touch low, the round eye's a touch high, its top under the lid). */
+  irisY: number
+  /** How far the upper lid comes down over the eye (round eyes only; 0: a round top; more: hooded, calm, sleepy). */
+  hood: number
+  /** How far the lower lid pushes up in the middle (round eyes only; 0: a round bottom; more: a smile in the eyes). */
+  cheek: number
   /** How far the top of the eye leans out, in degrees (8: the standard; 0: level; less: leaning in, a sleepy look). */
   tilt: number
   /** How far apart the eyes sit, times the rig's own spacing. */
@@ -29,8 +43,13 @@ export interface EyeProps {
   brow?: Partial<BrowProps> | null
 }
 
-/** Eyebrow styles: a thin soft arc, a high arch, a nearly straight one, a thick fluffy one (elders). */
-export type BrowStyle = 'soft' | 'arch' | 'straight' | 'bushy'
+/** The two ways an eye is drawn (EyeProps.style). */
+export type EyeStyle = 'painted' | 'round'
+export const EYE_STYLES: readonly EyeStyle[] = ['painted', 'round']
+
+/** Eyebrow styles: a thin soft arc, a high arch, a nearly straight one, a thick fluffy one (elders), a short thick
+ *  comma (round-eyed bears, pandas and hens). */
+export type BrowStyle = 'soft' | 'arch' | 'straight' | 'bushy' | 'comma'
 
 /** One character's eyebrows (EyeProps.brow). Numbers are multiples of the standard (1), but `angle`, in degrees;
  *  BROW_RANGE (eyes.ts) keeps each in reach. */
@@ -49,7 +68,7 @@ export interface BrowProps {
 }
 
 /** Every eyebrow style, for the lab. */
-export const BROW_STYLES: readonly BrowStyle[] = ['soft', 'arch', 'straight', 'bushy']
+export const BROW_STYLES: readonly BrowStyle[] = ['soft', 'arch', 'straight', 'bushy', 'comma']
 
 /** Eye props tried over a look's own (the lab): the brow's props over theirs, or none. */
 export function withEye(own: Partial<EyeProps> | undefined, tried: Partial<EyeProps>): Partial<EyeProps> {
@@ -73,7 +92,8 @@ export function parseEye(code: string): Partial<EyeProps> {
     const [k, v = ''] = part.split(':')
     if (k === 'color' && /^[0-9a-f]{6}$/i.test(v)) out.color = `#${v.toUpperCase()}`
     else if (k === 'lashes') out.lashes = v === '1'
-    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'tilt' || k === 'spacing') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
+    else if (k === 'style' && EYE_STYLES.includes(v as EyeStyle)) out.style = v as EyeStyle
+    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'irisY' || k === 'hood' || k === 'cheek' || k === 'pupil' || k === 'tilt' || k === 'spacing') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
     else if (k === 'brow' && v === 'none') out.brow = null
     else if (k === 'brow.style' && BROW_STYLES.includes(v as BrowStyle)) out.brow = { ...out.brow, style: v as BrowStyle }
     else if (k === 'brow.color' && /^[0-9a-f]{6}$/i.test(v)) out.brow = { ...out.brow, color: `#${v.toUpperCase()}` }
@@ -153,6 +173,11 @@ export interface Look {
   plainChest?: boolean
   /** A big open happy mouth instead of a small smile. */
   open?: boolean
+  /** false: no pink blush on the cheeks (a furry cub whose whole face is fur, like Moon). */
+  blush?: boolean
+  /** A bear cub (Moon, from the user's picture of a cub): bigger ears, a round muzzle standing out from the face with
+   *  the nose on top of it, and paws in its fur with light pads instead of dark ones. */
+  cub?: boolean
 }
 
 /** What a pot of paint can change on the modelled Kaylee (Rig.paint; her wardrobe, places/thailand/characters/style.ts). */

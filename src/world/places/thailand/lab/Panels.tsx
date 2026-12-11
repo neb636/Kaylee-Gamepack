@@ -9,8 +9,8 @@ import { WEARABLES, type Look } from '../characters/looks'
 import { formatLook, ITEMS, PAINT_COLORS, PAINT_PARTS, PAINTS, paintOf, parseLook, SLOTS, withItem, withPaint, type ShowPose } from '../characters/style'
 import type { Pose } from '../characters/types'
 import { TUNE } from '../../../engine3d/tune'
-import { BROW_DEFAULTS, BROW_RANGE, browProps, EYE_DEFAULTS, EYE_RANGE, eyeProps } from '../../../engine3d/characters/eyes'
-import { BROW_STYLES, formatEye, parseEye, withEye, type BrowProps, type EyeProps } from '../../../engine3d/characters/look'
+import { BROW_DEFAULTS, BROW_RANGE, browProps, EYE_DEFAULTS, EYE_RANGE, eyeProps, lookEye } from '../../../engine3d/characters/eyes'
+import { BROW_STYLES, EYE_STYLES, formatEye, parseEye, withEye, type BrowProps, type EyeProps } from '../../../engine3d/characters/look'
 import { CAST, castIn, COUNTRIES, GROUPS, linesFor, variantsFor, voiceLabel, type CastEntry, type Variant } from './catalog'
 import { POSES, type Action, type Hideable, type Studio, type StudioView } from './studio'
 import { Field, Icon, IconButton, Section, Segmented, Select, Slider, Toggle, type IconName } from '../../../labs/ui'
@@ -630,22 +630,36 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
   const { view, set } = lab
   const tried = parseEye(view.eye)
   // Looks without `eye` props still have the old bead eyes: try the painted ones on them first.
-  if (!look.eye && !view.eye)
+  const start = lookEye(look)
+  if (!start && !view.eye)
     return (
-      <Section title="Eyes" aside={<Toggle on={false} onChange={() => set({ eye: formatEye({ width: 1 }) })} label="Try the new painted eyes" />}>
+      <Section title="Eyes" aside={<Toggle on={false} onChange={() => set({ eye: formatEye({ lashes: !!look.lashes }) })} label="Try the new painted eyes" />}>
         <span className="cl-sub">Old bead eyes. Switch on to try the new painted ones.</span>
       </Section>
     )
-  const own = withEye(look.eye, tried)
-  const p = eyeProps({ lashes: !!look.lashes, ...own })
+  const own = withEye(start, tried)
+  const p = eyeProps({ lashes: !!look.lashes, ...own }, look.species)
+  // The eye every look of their animal gets (eyes.ts EYE_FOR: every bear, dog, elephant, monkey), which lookEye puts
+  // back under whatever is pasted; without one, their animal's starting eye for this style (SPECIES_EYE, ROUND_EYE).
+  // What to paste is only what differs from that.
+  const inherited = lookEye({ ...look, eye: undefined })
+  const base = eyeProps({ lashes: !!look.lashes, ...withEye(inherited, { style: p.style }) }, look.species)
+  const browBase = browProps(inherited?.brow) ?? BROW_DEFAULTS
   const brow = browProps(own.brow)
   const put = (patch: Partial<EyeProps>) => set({ eye: formatEye({ ...tried, ...patch }) })
+  // Another style starts from their animal's eye in it (their own numbers were set for the other one).
+  const restyle = (style: EyeProps['style']) => {
+    const b = eyeProps({ style }, look.species)
+    return { color: b.color, width: b.width, height: b.height, iris: b.iris, irisX: b.irisX, pupil: b.pupil, irisY: b.irisY, hood: b.hood, cheek: b.cheek, tilt: b.tilt, spacing: b.spacing }
+  }
   const putBrow = (patch: Partial<BrowProps> | null) => put({ brow: patch && { ...(tried.brow ?? {}), ...patch } })
   // What to paste into their look: only what differs from the standard (lashes stay the look's own field).
-  const props: Record<string, unknown> = Object.fromEntries(Object.entries(p).filter(([k, v]) => k !== 'lashes' && k !== 'brow' && v !== EYE_DEFAULTS[k as keyof EyeProps]))
+  const props: Record<string, unknown> = { ...(p.style !== (inherited?.style ?? EYE_DEFAULTS.style) ? { style: p.style } : {}), ...Object.fromEntries(Object.entries(p).filter(([k, v]) => k !== 'lashes' && k !== 'brow' && k !== 'style' && v !== base[k as keyof EyeProps])) }
+  // An inherited eye sets its own lashes, so a change to them goes inside `eye`, not on the look.
+  if (inherited && p.lashes !== base.lashes) props.lashes = p.lashes
   if (own.brow === null) props.brow = null
-  else if (brow) props.brow = { style: brow.style, ...Object.fromEntries(Object.entries(brow).filter(([k, v]) => k !== 'style' && v !== BROW_DEFAULTS[k as keyof BrowProps])) }
-  const code = `eye: ${JSON.stringify(props).replace(/"(\w+)":/g, '$1: ').replace(/,/g, ', ').replace(/"/g, "'")}${p.lashes !== !!look.lashes ? `, lashes: ${p.lashes}` : ''}`
+  else if (brow) props.brow = { ...(!inherited?.brow || brow.style !== browBase.style ? { style: brow.style } : {}), ...Object.fromEntries(Object.entries(brow).filter(([k, v]) => k !== 'style' && v !== browBase[k as keyof BrowProps])) }
+  const code = `eye: ${JSON.stringify(props).replace(/"(\w+)":/g, '$1: ').replace(/,/g, ', ').replace(/"/g, "'")}${!inherited && p.lashes !== !!look.lashes ? `, lashes: ${p.lashes}` : ''}`
   const browSlider = (k: keyof typeof BROW_RANGE, label: string, step: number, digits = 2) =>
     brow && <Slider label={label} value={brow[k]} min={BROW_RANGE[k][0]} max={BROW_RANGE[k][1]} step={step} digits={digits} onChange={(v) => putBrow({ [k]: v })} />
   const browColors: [string, string][] = [
@@ -680,10 +694,16 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
         ))}
         <input type="color" value={p.color} onChange={(e) => put({ color: e.target.value.toUpperCase() })} aria-label="Any eye color" style={{ width: 30, height: 28, border: 0, background: 'none', padding: 0 }} />
       </div>
+      <Segmented value={p.style} onChange={(style) => put({ ...restyle(style), style })} options={EYE_STYLES.map((id) => ({ id, label: id === 'painted' ? 'Painted (Kaylee’s)' : 'Round' }))} />
+      <div style={{ height: 10 }} />
       {slider('width', 'Width', 0.05)}
       {slider('height', 'Height', 0.05)}
       {slider('iris', 'Iris', 0.03)}
       {slider('irisX', 'Iris to middle', 0.05)}
+      {slider('irisY', 'Iris up / down', 0.02)}
+      {p.style === 'round' && slider('pupil', 'Pupil', 0.03)}
+      {p.style === 'round' && slider('hood', 'Lid down', 0.02)}
+      {p.style === 'round' && slider('cheek', 'Smile', 0.02)}
       {slider('tilt', 'Tilt °', 1, 0)}
       {slider('spacing', 'Spacing', 0.02)}
       <Field label="Lashes">
@@ -692,11 +712,16 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
       <div className="cl-sub" style={{ margin: '14px 0 8px' }}>
         Brows{own.brow === undefined && brow === null ? ' (the head’s own, if any)' : ''}
       </div>
-      <Segmented
-        value={brow?.style ?? 'none'}
-        onChange={(style) => putBrow(style === 'none' ? null : { style })}
-        options={[{ id: 'none' as const, label: 'None' }, ...BROW_STYLES.map((id) => ({ id, label: id === 'straight' ? 'Flat' : id[0].toUpperCase() + id.slice(1) }))]}
-      />
+      {/* (Two rows of three: six don't fit across the panel.) */}
+      {[0, 3].map((from) => (
+        <div key={from} style={{ marginTop: from ? 6 : 0 }}>
+          <Segmented
+            value={brow?.style ?? 'none'}
+            onChange={(style) => putBrow(style === 'none' ? null : { style })}
+            options={[{ id: 'none' as const, label: 'None' }, ...BROW_STYLES.map((id) => ({ id, label: id === 'straight' ? 'Flat' : id[0].toUpperCase() + id.slice(1) }))].slice(from, from + 3)}
+          />
+        </div>
+      ))}
       {brow && (
         <>
           <div className="cl-colors" style={{ margin: '10px 0', alignItems: 'center' }}>

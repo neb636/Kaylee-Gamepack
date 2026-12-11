@@ -17,8 +17,8 @@ import type { RacerId } from './layout'
 
 /** The two kids racing beside her: plain placeholders (a puppy and a pony) until the art gate. */
 export const KID_LOOKS: Record<'kidA' | 'kidB', Look> = {
-  kidA: { species: 'puppy', height: 1.05, fur: '#E9B486', light: '#FFF1DC', dark: '#5A4148', ear: '#C98A5A', outfit: { kind: 'tee', color: '#8EC9F5', shorts: '#5D7BB0' }, open: true, eye: { color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, tilt: 6, spacing: 0.825 } },
-  kidB: { species: 'pony', height: 1.1, fur: '#FFE0EC', light: '#FFF6FA', dark: '#B07A8A', ear: '#FFB8CC', mane: ['#B9A6F5', '#FF8FB8'], hair: 'medium', outfit: { kind: 'dress', color: '#FBEA9A' }, lashes: true, eye: { color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, tilt: 6, spacing: 0.825 } },
+  kidA: { species: 'puppy', height: 1.05, fur: '#E9B486', light: '#FFF1DC', dark: '#5A4148', ear: '#C98A5A', outfit: { kind: 'tee', color: '#8EC9F5', shorts: '#5D7BB0' }, open: true },
+  kidB: { species: 'pony', height: 1.1, fur: '#FFE0EC', light: '#FFF6FA', dark: '#B07A8A', ear: '#FFB8CC', mane: ['#B9A6F5', '#FF8FB8'], hair: 'medium', outfit: { kind: 'dress', color: '#FBEA9A' }, lashes: true, eye: { color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, irisX: 0, tilt: 6, spacing: 0.825 } },
 }
 
 export type Arms = 'down' | 'race' | 'up' | 'cheer'
