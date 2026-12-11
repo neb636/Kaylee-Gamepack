@@ -645,7 +645,7 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
   // Another style starts from their animal's eye in it (their own numbers were set for the other one).
   const restyle = (style: EyeProps['style']) => {
     const b = eyeProps({ style }, look.species)
-    return { color: b.color, width: b.width, height: b.height, iris: b.iris, irisX: b.irisX, pupil: b.pupil, irisY: b.irisY, tilt: b.tilt, spacing: b.spacing }
+    return { color: b.color, width: b.width, height: b.height, iris: b.iris, irisX: b.irisX, pupil: b.pupil, irisY: b.irisY, hood: b.hood, cheek: b.cheek, tilt: b.tilt, spacing: b.spacing }
   }
   const putBrow = (patch: Partial<BrowProps> | null) => put({ brow: patch && { ...(tried.brow ?? {}), ...patch } })
   // What to paste into their look: only what differs from the standard (lashes stay the look's own field).
@@ -695,6 +695,8 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
       {slider('irisX', 'Iris to middle', 0.05)}
       {p.style === 'round' && slider('pupil', 'Pupil', 0.03)}
       {p.style === 'round' && slider('irisY', 'Look up', 0.02)}
+      {p.style === 'round' && slider('hood', 'Lid down', 0.02)}
+      {p.style === 'round' && slider('cheek', 'Smile', 0.02)}
       {slider('tilt', 'Tilt °', 1, 0)}
       {slider('spacing', 'Spacing', 0.02)}
       <Field label="Lashes">

@@ -8,8 +8,8 @@
 export interface EyeProps {
   /** How the eye is drawn: `painted`, the modelled Kaylee's (a big iris pushed toward the nose, white only as an outer
    *  crescent, a thick upper lid line); `round`, a storybook animal's (2026-12-10, from the user's reference pictures: a
-   *  round white eye with white all round the iris, a big black pupil in a thin colored ring, a big shine and a small
-   *  one, a thin dark outline thickest along the top). */
+   *  big iris tucked under a heavy lid line, white round its sides and a little below, a glossy shaded ball lit from one
+   *  side with a big shine and a glint, sunk into a soft socket). */
   style: EyeStyle
   /** The iris's color (`#RRGGBB`). */
   color: string
@@ -25,8 +25,12 @@ export interface EyeProps {
   irisX: number
   /** How big the pupil is, as a share of the iris (round eyes only: the painted eye's pupil is a soft shadow). */
   pupil: number
-  /** How far the iris looks up (round eyes only; 0: level with the eye's middle). */
+  /** How far the iris looks up (round eyes only; 0: a touch above the eye's middle, its top under the lid). */
   irisY: number
+  /** How far the upper lid comes down over the eye (round eyes only; 0: a round top; more: hooded, calm, sleepy). */
+  hood: number
+  /** How far the lower lid pushes up in the middle (round eyes only; 0: a round bottom; more: a smile in the eyes). */
+  cheek: number
   /** How far the top of the eye leans out, in degrees (8: the standard; 0: level; less: leaning in, a sleepy look). */
   tilt: number
   /** How far apart the eyes sit, times the rig's own spacing. */
@@ -88,7 +92,7 @@ export function parseEye(code: string): Partial<EyeProps> {
     if (k === 'color' && /^[0-9a-f]{6}$/i.test(v)) out.color = `#${v.toUpperCase()}`
     else if (k === 'lashes') out.lashes = v === '1'
     else if (k === 'style' && EYE_STYLES.includes(v as EyeStyle)) out.style = v as EyeStyle
-    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'irisY' || k === 'pupil' || k === 'tilt' || k === 'spacing') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
+    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'irisY' || k === 'hood' || k === 'cheek' || k === 'pupil' || k === 'tilt' || k === 'spacing') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
     else if (k === 'brow' && v === 'none') out.brow = null
     else if (k === 'brow.style' && BROW_STYLES.includes(v as BrowStyle)) out.brow = { ...out.brow, style: v as BrowStyle }
     else if (k === 'brow.color' && /^[0-9a-f]{6}$/i.test(v)) out.brow = { ...out.brow, color: `#${v.toUpperCase()}` }

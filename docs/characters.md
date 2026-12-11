@@ -48,11 +48,13 @@ pose (lean, settle); never jump between poses in one frame.
   with the best of the existing cast and fix what looks weaker. Polish within the look (`docs/3d.md`: toon bands,
   ink outlines): silhouette, proportions, shapes, where the bands fall, ink weight, color.
 - **Eyes and brows: use `engine3d/characters/eyes.ts` for every new character.** Never build eyes or brows per
-  character. Set them on the look: `eye: { style, color, width, height, iris, irisX, pupil, irisY, tilt, spacing, lashes, brow }` (`EyeProps` in
+  character. Set them on the look: `eye: { style, color, width, height, iris, irisX, pupil, irisY, hood, cheek, tilt, spacing, lashes, brow }` (`EyeProps` in
   `look.ts`; `eye: {}` is the standard eye). Two styles: `painted` (the default, the modelled Kaylee's: iris toward
   the nose, white as an outer crescent, heavy lid line) and `round` (a storybook animal's, from the user's reference
-  pictures: white all round, a big black pupil in a thin colored ring, a big shine, thin outline; `pupil` and `irisY`
-  are for it). Round eyes start from their animal's `ROUND_EYE` (`eyes.ts`), so `eye: { style: 'round' }` is enough;
+  pictures: a big iris tucked under a heavy lid line, white round its sides and a little below, never above it (white
+  all round read bug-eyed), a glossy ball lit from one side for both eyes, with the lid's shadow, a glowing iris, a big
+  shine and a glint, sunk in a soft socket; `pupil`, `irisY`, `hood` (the lid down: calm, sleepy) and `cheek` (the lower
+  lid pushed up: a smile in the eyes) are for it). Round eyes start from their animal's `ROUND_EYE` (`eyes.ts`), so `eye: { style: 'round' }` is enough;
   a panda's patches and a monkey's mask grow round them. Brows: `brow: { style, color, gap, thickness, length, angle }`, style
   soft/arch/straight/bushy/comma (a short thick dash, for round eyes); leave `brow` unset to keep the head's own brows, `null` for none. Every number is clamped to
   `EYE_RANGE` / `BROW_RANGE`, so eyes differ like people's without changing style. Each animal has a starting eye
