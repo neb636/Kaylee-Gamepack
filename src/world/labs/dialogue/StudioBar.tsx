@@ -137,19 +137,19 @@ export function LeverEditor({ studio, speaker, home }: { studio: Studio; speaker
     >
       {speaker.global && <p className="dl-flag">Sparkle lives in src/sdk/cast.json: a change re-records her lines in every country.</p>}
       <label>
-        Name <input value={v.name} placeholder="from the direction" onChange={(e) => setV({ ...v, name: e.target.value })} />
+        Name <input value={v.name} disabled={queued} placeholder="from the direction" onChange={(e) => setV({ ...v, name: e.target.value })} />
       </label>
       <label>
-        Pitch <input type="number" step={0.25} min={-6} max={6} value={v.pitch} placeholder="0" onChange={(e) => setV({ ...v, pitch: e.target.value })} />
+        Pitch <input type="number" step={0.25} min={-6} max={6} value={v.pitch} disabled={queued} placeholder="0" onChange={(e) => setV({ ...v, pitch: e.target.value })} />
         <span className="cl-sub">semitones, after recording</span>
       </label>
       <label>
-        Speed <input type="number" step={0.05} min={0.7} max={1.5} value={v.speed} placeholder="1" onChange={(e) => setV({ ...v, speed: e.target.value })} />
+        Speed <input type="number" step={0.05} min={0.7} max={1.5} value={v.speed} disabled={queued} placeholder="1" onChange={(e) => setV({ ...v, speed: e.target.value })} />
         <span className="cl-sub">sent to {PROVIDER_NAME[providerOf(c)]}</span>
       </label>
       <label className="wide">
         Direction
-        <textarea rows={4} value={v.instructions} onChange={(e) => setV({ ...v, instructions: e.target.value })} />
+        <textarea rows={4} value={v.instructions} disabled={queued} onChange={(e) => setV({ ...v, instructions: e.target.value })} />
         <span className="cl-sub">{eleven ? 'Notes for people: ElevenLabs doesn’t hear it.' : 'Sent with every line.'}</span>
       </label>
       <div className="dl-edit-row">

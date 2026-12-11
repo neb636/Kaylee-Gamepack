@@ -196,7 +196,8 @@ export function LineRow({
               value={draft}
               rows={Math.min(4, Math.ceil(draft.length / 70) + 1)}
               autoFocus
-              disabled={busy}
+              // The words that wait are the ones that go in: no changing them meanwhile (Cancel lets them go).
+              disabled={busy || queued !== null}
               onChange={(e) => {
                 setDraft(e.target.value)
                 setError('')

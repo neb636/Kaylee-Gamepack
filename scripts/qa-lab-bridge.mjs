@@ -397,7 +397,7 @@ async function runAgentLoopFramed(browser, name) {
   await editSoon('This place opens very soon.')
   await frame.locator('.dl-edit-row', { hasText: 'Saves when the agent finishes.' }).waitFor({ timeout: 5000 }).catch(() => {})
   const waits = await frame.locator('.dl-edit-row').textContent({ timeout: 3000 }).catch(() => '')
-  check(name, 'M4 framed: an Edit while the agent works waits ("Saves when the agent finishes.")', waits.includes('Saves when the agent finishes.') && (await lineSave.textContent()) === 'Waiting…' && (await lineSave.isDisabled()), JSON.stringify(waits))
+  check(name, 'M4 framed: an Edit while the agent works waits ("Saves when the agent finishes."), its words locked', waits.includes('Saves when the agent finishes.') && (await lineSave.textContent()) === 'Waiting…' && (await lineSave.isDisabled()) && (await box.isDisabled()), JSON.stringify(waits))
   const sent = await page.evaluate(() => window.lines.at(-1))
   await page.evaluate((params) => window.notifyPage('lab.saved', { method: 'lab.saveLine', params, result: { saved: false, reason: 'failed', message: 'Disk full' } }), sent)
   const why = await frame.locator('.dl-edit-row [role="alert"]').textContent({ timeout: 3000 }).catch(() => '')
