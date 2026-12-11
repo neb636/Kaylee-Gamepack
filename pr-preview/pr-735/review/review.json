@@ -1,0 +1,11 @@
+{
+  "title": "Bears: Moon's new eyes on every bear",
+  "checkIn": "fix",
+  "kaylee": "Every bear she meets has Moon's soft round eyes and brows, in its own fur's colors: Moon, Koh Samet's taxi driver, Misty in Canada, Pola and Mama Bear at the Poles, and the bears riding along in Thailand.",
+  "questions": ["Do the polar bears' grey brows look right on white fur?"],
+  "pictures": [{ "title": "Every bear", "before": "pics/before.jpg", "after": "pics/after.jpg", "caption": "Moon, the taxi driver, Misty, Pola, Mama Bear: before (top) and after" }],
+  "links": [
+    { "label": "Moon in the lab", "hash": "#/world/characters/moon?shot=face&zoom=0.84&yaw=-1&pitch=4" },
+    { "label": "Misty in the lab", "hash": "#/world/characters/spirit?shot=face&zoom=0.84&yaw=-1&pitch=4" }
+  ]
+}
