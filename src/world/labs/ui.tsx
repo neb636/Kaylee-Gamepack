@@ -42,6 +42,8 @@ const PATHS = {
   rotate: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
   zoomOut: 'M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM21 21l-4.3-4.3M8 11h6',
   slow: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 12l-4-3',
+  clip: 'm21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48',
+  grid: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',
 } as const
 export type IconName = keyof typeof PATHS
 

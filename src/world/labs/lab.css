@@ -493,7 +493,7 @@
 /* Inside DimSum: a reloaded model stands beside the one before it (CharacterLab.tsx). */
 .cl-before {
   position: absolute;
-  top: 58px;
+  bottom: 122px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 5;

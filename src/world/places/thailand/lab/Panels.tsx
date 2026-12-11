@@ -361,19 +361,9 @@ export function Toolbar({ lab, onExport, framed }: { lab: LabApi; onExport: () =
       <span className="cl-divider" />
       {framed ? (
         <>
-          <button className="cl-btn" onClick={framed.onSave} title="A PNG of the studio into qa-output/lab/">
-            Save
-          </button>
-          {framed.onAttach && (
-            <button className="cl-btn" onClick={framed.onAttach} title="The studio's PNG onto the lab agent's prompt">
-              Attach
-            </button>
-          )}
-          {framed.onSheet && (
-            <button className="cl-btn" onClick={framed.onSheet} title="qa.art-pass: every side, the face (and the lineup), after a build">
-              Contact sheet
-            </button>
-          )}
+          <IconButton icon="download" label="Save a PNG" tip="Save a PNG into qa-output/lab" onClick={framed.onSave} />
+          {framed.onAttach && <IconButton icon="clip" label="Attach a PNG" tip="Attach a PNG to the agent's prompt" onClick={framed.onAttach} />}
+          {framed.onSheet && <IconButton icon="grid" label="Contact sheet" tip="Contact sheet (qa.art-pass): every side and the face" onClick={framed.onSheet} />}
         </>
       ) : (
         <button className="cl-btn" onClick={onExport}>
@@ -846,7 +836,7 @@ function Colors({ look, copy }: { look: Look; copy: (text: string, what: string)
 
 /** The mint his eyelids (dad-model.ts LID) were matched to. */
 const PICTURE_MINT = '#D5E6D1'
-const FAMILY_LABEL: Record<DadFamily, string> = { mint: 'Mint (fur)', shirt: 'Shirt', lilac: 'Lilac (hooves, tail)', khaki: 'Khaki (shorts)', hair: 'Hair', pink: 'Pink (blush)', cream: 'Cream (muzzle)', horn: 'Horn' }
+const FAMILY_LABEL: Record<DadFamily, string> = { mint: 'Fur', shirt: 'Shirt', lilac: 'Hooves', khaki: 'Shorts', hair: 'Hair', pink: 'Blush', cream: 'Muzzle', horn: 'Horn' }
 
 /** dad-colors.json as it is now, from the dev server (not imported: a save would hot-update these panels). */
 async function readDadColors(): Promise<DadColors> {
@@ -867,8 +857,15 @@ function DadColorsPanel({ lab }: { lab: LabApi }) {
   const [draft, setDraft] = useKept<DadColors>(lab, 'dad-colors.draft', {})
   const [busy, setBusy] = useKept<'' | 'saving' | 'waiting' | 'running'>(lab, 'dad-colors.busy', '')
   const [note, setNote] = useKept(lab, 'dad-colors.note', '')
-  const [after, setAfter] = useKept(lab, 'dad-colors.recolor-after', false)
-  const recolorAfter = { get current() { return after }, set current(on: boolean) { setAfter(on) } }
+  // Read at the moment (not from this render): the answer to a save comes back to the closure that sent it.
+  const recolorAfter = {
+    get current() {
+      return lab.kept.get('dad-colors.recolor-after') === true
+    },
+    set current(on: boolean) {
+      lab.kept.set('dad-colors.recolor-after', on)
+    },
+  }
   // Read the file again; an untouched draft follows it (your Save, the agent's edit, Undo).
   const reread = () =>
     void readDadColors().then((now) => {
@@ -941,7 +938,7 @@ function DadColorsPanel({ lab }: { lab: LabApi }) {
     )
   }
   useLabSaved((n) => {
-    if (n.method === LAB_METHODS.saveColors && busy === 'waiting') saved(n.result)
+    if (n.method === LAB_METHODS.saveColors && lab.kept.get('dad-colors.busy') === 'waiting') saved(n.result)
   })
   // The recolor's end (ours, or one the agent ran).
   useLabEvent<{ taskId: string; state: string; error?: string }>(LAB_EVENTS.taskFinished, (run) => {

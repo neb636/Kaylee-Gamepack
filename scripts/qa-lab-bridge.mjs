@@ -14,13 +14,19 @@
 // (M4): a Save while the agent works answers `{ queued: true }` and the feel lab says "Saves when the agent finishes"
 // until `lab.saved` comes; Ask goes through `lab.ask` (with where the lab is); `lab.navigate` moves the lab in place and
 // refuses another origin; and a faked `agent.turn.finished` naming a lines.ts makes the dialogue lab load it again.
+// Characters and camera (M5): the character lab's Save (`lab.savePng`, a real PNG), Attach and Ask agent (`lab.ask` with
+// the studio's PNG, the source file in `lab.here`), Contact sheet (`lab.run` qa.art-pass), Dad's Colors (`lab.saveColors`
+// then `lab.run` dad.texture), Ask agent to save the light; a dad.glb rewritten on disk (a recolored copy) reloads him
+// in the same pose and camera with the old Dad beside the new one, and the same bytes again reload nothing; the camera
+// lab's Ask agent (with a capture of the frame), Save and Attach.
 // Plain (a normal tab, like Pages or the iPad): no bridge, no DimSum UI, Copy still works, the feel lab keeps "Copy for
 // agent" and has no Save, the dialogue lab has no Edit, Plan or Record, and kid routes still start at the Splash.
 // Screenshots go to qa-output/lab-bridge/.
 import { chromium, webkit } from '@playwright/test'
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import net from 'node:net'
 import path from 'node:path'
 import { assertCanLaunchBrowser, root } from './qa-lib.mjs'
@@ -31,6 +37,10 @@ const only = process.argv.includes('--webkit') ? ['webkit'] : process.argv.inclu
 const LAB = '/#/world/dialogue/thailand'
 // A 2D game with knobs, so the feel lab has something to save in a headless browser.
 const FEEL = '/#/world/peru/river?feel=1'
+const CHARACTER = '/#/world/characters/nick?pose=wave&yaw=35'
+const CAMERA = '/#/world/poles/slide/top?cam=1'
+const DAD_GLB = path.join(root, 'src/world/places/thailand/characters/models/dad.glb')
+const DAD_SOURCE = path.join(root, 'art/source/models/dad/dad-rig.glb')
 const WORKSPACE = { name: 'wb-lab-test', branch: 'lab/bridge-check', worktree: true }
 // The dialogue lab's loose Peru lines: `soon` is a plain Sparkle line, `hub` an onDevice one.
 const DIALOGUE = '/#/world/dialogue/peru/_other'
@@ -67,6 +77,8 @@ const fixture = (src) => `<!doctype html><meta charset="utf-8"><title>DimSum fix
 <iframe id="lab" src="${src}" sandbox="allow-scripts allow-same-origin allow-forms" allow="autoplay; fullscreen; clipboard-write"></iframe>
 <script>
   window.heres = []; window.hellos = 0; window.calls = []; window.saves = []; window.drafts = []; window.lines = []; window.runs = []; window.subscribed = []; window.asks = [];
+  window.pngs = []; window.colors = [];
+  const png = (d) => d instanceof Uint8Array && d[0] === 0x89 && d[1] === 0x50 && d[2] === 0x4e && d[3] === 0x47;
   window.emit = () => {};
   // M4: the agent is working (saves wait), and the extension's calls into the page.
   window.agentWorking = false; window.callPage = () => Promise.reject(new Error('not connected')); window.notifyPage = () => {};
@@ -99,15 +111,18 @@ const fixture = (src) => `<!doctype html><meta charset="utf-8"><title>DimSum fix
         let seq = 0;
         window.emit = (name, data) => port1.postMessage({ jsonrpc: '2.0', method: 'event', params: { name, seq: ++seq, data } });
         // An M3 extension (no lab.ask) unless the page asks for ?m4.
-        const m4 = new URL(location.href).searchParams.has('m4');
-        return reply({ protocol: 1, methods: ['lab.here', 'lab.saveKnobs', 'lab.saveLine', 'lab.saveCast', 'lab.baseLines', 'lab.plan', 'lab.run', ...(m4 ? ['lab.ask'] : []), 'clipboard.writeText', 'notify', 'composer.setDraft', 'composer.focus'],
-          events: ['service.state', 'task.started', 'task.progress', 'task.finished', ...(m4 ? ['agent.turn.finished'] : []), 'files.changed:src/**/lines.ts'],
+        const m4 = new URL(location.href).searchParams.has('m4') || new URL(location.href).searchParams.has('m5');
+        const m5 = new URL(location.href).searchParams.has('m5');
+        return reply({ protocol: 1, methods: ['lab.here', 'lab.saveKnobs', 'lab.saveLine', 'lab.saveCast', 'lab.baseLines', 'lab.plan', 'lab.run', ...(m4 ? ['lab.ask'] : []), ...(m5 ? ['lab.savePng', 'lab.saveColors'] : []), 'clipboard.writeText', 'notify', 'composer.setDraft', 'composer.focus'],
+          events: ['service.state', 'task.started', 'task.progress', 'task.finished', ...(m4 ? ['agent.turn.finished'] : []), 'files.changed:src/**/lines.ts', ...(m5 ? ['files.changed:src/**/*.glb', 'files.changed:src/world/places/thailand/characters/models/dad-colors.json'] : [])],
           context: { app: 'dimsum', workspace: ${JSON.stringify(WORKSPACE)}, theme: 'light', extension: { lab: 1 } } });
       }
       if (!ready) return error(-32002, 'initialize first');
       if (data.method === 'lab.here') { window.heres.push(data.params); return reply({ ok: true }); }
       if (data.method === 'lab.saveKnobs') { window.saves.push(data.params); return reply(window.agentWorking ? { queued: true } : { saved: data.params.edits, refused: [] }); }
-      if (data.method === 'lab.ask') { window.asks.push(data.params); return reply({ ok: true }); }
+      if (data.method === 'lab.ask') { window.asks.push({ ...data.params, ...(data.params.attach ? { attach: { name: data.params.attach.name, png: png(data.params.attach.data), bytes: data.params.attach.data.length } } : {}) }); return reply({ ok: true }); }
+      if (data.method === 'lab.savePng') { window.pngs.push({ name: data.params.name, png: png(data.params.data), bytes: data.params.data?.length }); return reply({ path: 'qa-output/lab/' + data.params.name + '.png' }); }
+      if (data.method === 'lab.saveColors') { window.colors.push(data.params); return reply(window.agentWorking ? { queued: true } : { saved: true, changed: true }); }
       if (data.method === 'composer.setDraft') { window.drafts.push(data.params); return reply(null); }
       if (data.method === 'composer.focus') return reply(null);
       if (data.method === 'lab.saveCast') { (window.casts ??= []).push(data.params); return reply(window.agentWorking ? { queued: true } : { saved: true, changed: true }); }
@@ -149,10 +164,15 @@ try {
   for (const name of only) {
     const browser = await (name === 'webkit' ? webkit : chromium).launch()
     try {
-      await runFramed(browser, name)
-      await runFeelFramed(browser, name)
-      await runDialogueFramed(browser, name)
-      await runAgentLoopFramed(browser, name)
+      // --m5: only the character and camera labs (and the plain page).
+      if (!process.argv.includes('--m5')) {
+        await runFramed(browser, name)
+        await runFeelFramed(browser, name)
+        await runDialogueFramed(browser, name)
+        await runAgentLoopFramed(browser, name)
+      }
+      await runCharactersFramed(browser, name)
+      await runCameraFramed(browser, name)
       await runPlain(browser, name)
     } finally {
       await browser.close()
@@ -438,6 +458,130 @@ async function runAgentLoopFramed(browser, name) {
   await context.close()
 }
 
+// M5: the character lab and the camera lab inside DimSum.
+async function runCharactersFramed(browser, name) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto(`http://localhost:${parentPort}/?m5&src=${encodeURIComponent(CHARACTER)}`)
+  const frame = page.frameLocator('#lab')
+  const f = () => page.frame({ url: (u) => u.port === String(vitePort) })
+  await frame.getByTestId('lab-where').waitFor({ timeout: 60000 }).catch(() => {})
+  const qa = () => f().evaluate(() => window.__thaiCastQA?.()).catch(() => undefined)
+  const ready = async (what, test, ms = 60000) => {
+    const end = Date.now() + ms
+    while (Date.now() < end) {
+      const v = await test().catch(() => undefined)
+      if (v) return v
+      await page.waitForTimeout(250)
+    }
+    console.log(`  [${name}] (timed out waiting for ${what})`)
+    return undefined
+  }
+  await ready('the studio', async () => (await qa())?.selected === 'nick')
+  await frame.getByRole('button', { name: 'Save a PNG' }).waitFor({ timeout: 20000 }).catch(() => {})
+  const toolbar = frame.locator('.cl-toolbar')
+  await page.waitForTimeout(1500)
+  await page.screenshot({ path: path.join(out, `${name}-characters-framed.png`) })
+  check(name, 'characters framed: Save, Attach and Contact sheet instead of Export, and Ask agent', (await toolbar.getByRole('button', { name: 'Save a PNG' }).count()) === 1 && (await toolbar.getByRole('button', { name: 'Attach a PNG' }).count()) === 1 && (await toolbar.getByRole('button', { name: 'Contact sheet' }).count()) === 1 && (await toolbar.getByRole('button', { name: 'Export' }).count()) === 0 && (await frame.getByRole('button', { name: 'Ask agent' }).count()) === 1)
+  const here = await ready('lab.here with the file', () => page.evaluate(() => window.heres.findLast((h) => h.path.startsWith('/#/world/characters/nick') && h.file)))
+  check(name, 'characters framed: lab.here names his source file (for the agent\'s chip)', here?.file === 'src/world/places/thailand/characters/dad-model.ts' && here.tab === 'characters', JSON.stringify(here))
+
+  await toolbar.getByRole('button', { name: 'Save a PNG' }).click()
+  const saved = await ready('lab.savePng', () => page.evaluate(() => window.pngs[0]), 5000)
+  const toast = await frame.locator('.cl-toast').textContent({ timeout: 3000 }).catch(() => '')
+  check(name, 'characters framed: Save sends the studio as a PNG (lab.savePng) and says where it went', saved?.name === 'nick-wave' && saved.png && saved.bytes > 1000 && toast === 'Saved qa-output/lab/nick-wave.png', `${JSON.stringify(saved)} ${JSON.stringify(toast)}`)
+  await toolbar.getByRole('button', { name: 'Attach a PNG' }).click()
+  const attached = await ready('lab.ask (attach)', () => page.evaluate(() => window.asks.find((a) => a.attach && !a.text)), 5000)
+  check(name, 'characters framed: Attach puts the PNG on the agent\'s prompt (lab.ask, no words)', attached?.attach?.name === 'nick-wave' && attached.attach.png && !attached.capture, JSON.stringify(attached))
+  await frame.getByRole('button', { name: 'Ask agent' }).click()
+  const asked = await ready('lab.ask (Ask)', () => page.evaluate(() => window.asks.find((a) => a.text)), 5000)
+  check(name, 'characters framed: Ask agent sends who\'s on stage, his files and the studio\'s picture', /^Character lab: Dad \(nick\), wave, turned 35°\./.test(asked?.text ?? '') && asked.text.includes('Source: src/world/places/thailand/characters/dad-model.ts · model src/world/places/thailand/characters/models/dad.glb') && asked.attach?.png && asked.here?.file?.endsWith('dad-model.ts'), JSON.stringify(asked)?.slice(0, 260))
+  await toolbar.getByRole('button', { name: 'Contact sheet' }).click()
+  const sheet = await ready('lab.run (qa.art-pass)', () => page.evaluate(() => window.runs.find((r) => r.taskId === 'qa.art-pass')), 5000)
+  check(name, 'characters framed: Contact sheet runs qa.art-pass for him (lab.run)', JSON.stringify(sheet) === JSON.stringify({ taskId: 'qa.art-pass', args: { id: 'nick' } }), JSON.stringify(sheet))
+
+  // Dad's colors: a new shirt, Save and recolor → lab.saveColors, then lab.run dad.texture.
+  await frame.getByRole('radio', { name: 'Design' }).or(frame.getByRole('button', { name: 'Design', exact: true })).first().click({ timeout: 5000 }).catch(() => {})
+  const shirt = frame.getByLabel("Dad's shirt color")
+  const panel = await shirt.waitFor({ timeout: 10000 }).then(() => true, () => false)
+  await shirt.fill('#ff9ec8').catch(() => {})
+  await frame.getByRole('button', { name: 'Save and recolor' }).click({ timeout: 5000 }).catch(() => {})
+  const colors = await ready('lab.saveColors', () => page.evaluate(() => window.colors[0]), 5000)
+  const recolor = await ready('lab.run (dad.texture)', () => page.evaluate(() => window.runs.find((r) => r.taskId === 'dad.texture')), 5000)
+  check(name, 'characters framed: Colors saves the new shirt (from what the file had), then runs dad.texture', panel && JSON.stringify(colors) === JSON.stringify({ to: { shirt: '#FF9EC8' }, from: { shirt: '#FDD558' } }) && JSON.stringify(recolor) === JSON.stringify({ taskId: 'dad.texture', args: {} }), `${JSON.stringify(colors)} ${JSON.stringify(recolor)}`)
+  await page.screenshot({ path: path.join(out, `${name}-characters-colors.png`) })
+  const light = frame.locator('.cl-panel').getByRole('button', { name: 'Ask agent to save' }).last()
+  await light.click({ timeout: 5000 }).catch(() => {})
+  const lit = await ready('lab.ask (light)', () => page.evaluate(() => window.asks.find((a) => a.text?.includes('engine3d/tune.ts'))), 5000)
+  check(name, 'characters framed: the light\'s Ask agent to save names tune.ts and its numbers', /set TUNE \{ambient: [\d.]+, sun: [\d.]+, outline: [\d.]+\}/.test(lit?.text ?? ''), JSON.stringify(lit?.text))
+
+  // His GLB rewritten on disk (a recolored copy): he loads again in the same pose and camera, the old Dad beside him.
+  const original = readFileSync(DAD_GLB)
+  const pink = path.join(out, 'dad-pink.glb')
+  try {
+    if (!existsSync(pink)) {
+      const json = path.join(out, 'dad-pink.json')
+      writeFileSync(json, JSON.stringify({ shirt: '#FF9EC8' }))
+      execFileSync('node', ['scripts/dad-texture.mjs', DAD_SOURCE, pink, `--colors=${json}`], { cwd: root, stdio: 'ignore' })
+    }
+    const before = await qa()
+    copyFileSync(pink, DAD_GLB)
+    await page.evaluate(() => window.emit('files.changed', { changed: ['src/world/places/thailand/characters/models/dad.glb'], deleted: [] }))
+    const both = await ready('the old Dad beside the new one', async () => {
+      const q = await qa()
+      return q?.before?.includes('nick') && q
+    }, 60000)
+    check(name, 'characters framed: a rewritten dad.glb loads again, the old Dad beside the new one, same pose and camera', both?.selected === 'nick' && both.pose === 'wave' && both.yaw === 35 && JSON.stringify(both.lineup) === '["nick"]' && (await frame.locator('.cl-before').count()) === 1, `${JSON.stringify(before)} → ${JSON.stringify(both)}`)
+    await page.waitForTimeout(2500)
+    await page.screenshot({ path: path.join(out, `${name}-characters-before-now.png`) })
+    // A second report of the same bytes (the turn's end after the file watcher) loads nothing.
+    await frame.getByRole('button', { name: 'Hide before' }).click({ timeout: 5000 }).catch(() => {})
+    await ready('before hidden', async () => (await qa())?.before?.length === 0, 5000)
+    await page.evaluate(() => window.emit('agent.turn.finished', { id: 'turn-9', index: 9, outcome: 'completed', changedFiles: [{ path: 'src/world/places/thailand/characters/models/dad.glb', kind: 'modified' }] }))
+    await page.waitForTimeout(3000)
+    const again = await qa()
+    check(name, 'characters framed: the same bytes reported again reload nothing', again?.before?.length === 0 && again.pose === 'wave', JSON.stringify(again))
+  } finally {
+    writeFileSync(DAD_GLB, original)
+  }
+  check(name, 'characters framed: dad.glb put back', readFileSync(DAD_GLB).equals(original))
+  check(name, 'characters framed: no page errors', errors.length === 0, errors.join(' | '))
+  await context.close()
+}
+
+async function runCameraFramed(browser, name) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto(`http://localhost:${parentPort}/?m5&src=${encodeURIComponent(CAMERA)}`)
+  const frame = page.frameLocator('#lab')
+  await frame.getByTestId('lab-where').waitFor({ timeout: 60000 }).catch(() => {})
+  const actions = frame.locator('.cm-actions')
+  const ask = actions.getByRole('button', { name: 'Ask agent' })
+  await ask.waitFor({ timeout: 60000 }).catch(() => {})
+  await page.waitForFunction(() => true)
+  const enabled = await frame.locator('.cm-actions .cl-btn.primary:not([disabled])').waitFor({ timeout: 60000 }).then(() => true, () => false)
+  check(name, 'camera framed: Ask agent, Save and Attach instead of Copy for agent and the download', enabled && (await actions.getByRole('button', { name: 'Copy for agent' }).count()) === 0 && (await actions.getByRole('button', { name: 'Save', exact: true }).count()) === 1 && (await actions.getByRole('button', { name: 'Attach' }).count()) === 1)
+  await ask.click().catch(() => {})
+  await page.waitForFunction(() => window.asks.length > 0, null, { timeout: 5000 }).catch(() => {})
+  const asked = await page.evaluate(() => window.asks[0])
+  check(name, 'camera framed: Ask agent sends the camera note with a capture of the lab', /^Camera for #\/world\/poles\/slide/.test(asked?.text ?? '') && asked.capture === true && asked.here?.tab === 'camera', JSON.stringify(asked)?.slice(0, 200))
+  await actions.getByRole('button', { name: 'Save', exact: true }).click().catch(() => {})
+  await page.waitForFunction(() => window.pngs.length > 0, null, { timeout: 5000 }).catch(() => {})
+  const saved = await page.evaluate(() => window.pngs[0])
+  check(name, 'camera framed: Save sends the game\'s view as a PNG (lab.savePng)', Boolean(saved?.png && saved.bytes > 1000 && /^slide/.test(saved.name)), JSON.stringify(saved))
+  await actions.getByRole('button', { name: 'Attach' }).click().catch(() => {})
+  await page.waitForFunction(() => window.asks.some((a) => a.attach), null, { timeout: 5000 }).catch(() => {})
+  const attached = await page.evaluate(() => window.asks.find((a) => a.attach))
+  check(name, 'camera framed: Attach puts the PNG on the agent\'s prompt', attached?.attach?.png === true && attached.text === '', JSON.stringify(attached))
+  await page.screenshot({ path: path.join(out, `${name}-camera-framed.png`) })
+  check(name, 'camera framed: no page errors', errors.length === 0, errors.join(' | '))
+  await context.close()
+}
+
 async function runPlain(browser, name) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
   if (name === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: game })
@@ -461,6 +605,17 @@ async function runPlain(browser, name) {
   await feel.locator('.feel-panel').waitFor({ timeout: 30000 }).catch(() => {})
   await feel.waitForTimeout(700)
   check(name, 'plain: the feel lab keeps Copy for agent, no Save or Ask', (await feel.getByRole('button', { name: 'Copy for agent' }).count()) === 1 && (await feel.getByRole('button', { name: 'Save', exact: true }).count()) === 0 && (await feel.getByRole('button', { name: 'Ask agent' }).count()) === 0)
+
+  const chars = await context.newPage()
+  await chars.goto(game + CHARACTER)
+  await chars.locator('.cl-toolbar').waitFor({ timeout: 60000 }).catch(() => {})
+  await chars.waitForTimeout(700)
+  check(name, 'plain: the character lab keeps Export, no Save, Attach, Contact sheet or Ask agent', (await chars.getByRole('button', { name: 'Export' }).count()) === 1 && (await chars.getByRole('button', { name: /^(Save a PNG|Attach a PNG|Contact sheet|Ask agent)$/ }).count()) === 0)
+  const cam = await context.newPage()
+  await cam.goto(game + CAMERA)
+  await cam.locator('.cm-actions').waitFor({ timeout: 60000 }).catch(() => {})
+  await cam.waitForTimeout(700)
+  check(name, 'plain: the camera lab keeps Copy for agent and the download, no Ask, Save or Attach', (await cam.locator('.cm-actions').getByRole('button', { name: 'Copy for agent' }).count()) === 1 && (await cam.getByRole('button', { name: 'Save a PNG' }).count()) === 1 && (await cam.locator('.cm-actions').getByRole('button', { name: /^(Ask agent|Save|Attach)$/ }).count()) === 0)
 
   const kid = await context.newPage()
   await kid.goto(`${game}/#/world`)
