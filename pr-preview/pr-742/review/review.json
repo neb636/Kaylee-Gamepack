@@ -1,0 +1,17 @@
+{
+  "title": "The lab inside DimSum (M1)",
+  "checkIn": "fix",
+  "kaylee": "Nothing changes for her: kid links still start at the Splash. For you, the lab opens as a Lab tab in DimSum, on each worktree's own dev server, and keeps its place.",
+  "questions": [
+    "In DimSum, open + → Lab in this worktree. Does it open, and does sound play? (Yes / No)"
+  ],
+  "links": [
+    { "label": "The lab as deployed (unchanged)", "hash": "#/world/lab" }
+  ],
+  "pictures": [
+    { "title": "The Lab tab in DimSum", "after": "pics/dimsum-2-ready.png", "caption": "Worktree · branch, the dev server's state and port, where the lab is, and Open on iPad. The LabBar badge (top right) says which worktree this is" },
+    { "title": "Open on iPad", "after": "pics/dimsum-5-ipad-qr.png", "caption": "Share asks first (DimSum's own dialog), then a QR of this exact view. The frame comes back in the same place after the server restarts on the network" },
+    { "title": "Two worktrees side by side", "after": "pics/dimsum-7-second-worktree.png", "caption": "A fresh worktree installed its packages by itself (the deps task) and runs its own server on its own port" },
+    { "title": "The same lab opened plainly", "after": "pics/plain-webkit.png", "caption": "Pages and the iPad: no DimSum UI, Copy still works" }
+  ]
+}
