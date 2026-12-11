@@ -501,8 +501,8 @@ export class WallWorld implements World3D {
     const running = this.mode === 'run' || this.mode === 'ready'
     if (running) this.place(dt)
     else this.hou.update(dt, STANDING)
-    // (In films and at the summit he has the rig's own shadow; the run's is for when he jumps.)
-    this.shadow.visible = running
+    // (While standing, in films and at the summit he has the rig's own shadow; the run's is for when he jumps.)
+    this.shadow.visible = this.mode === 'run'
     this.yeye.update(dt, t)
     if (this.bao.root.visible) this.bao.update(dt, t)
     if (this.dou.root.visible) this.dou.update(dt, t)
