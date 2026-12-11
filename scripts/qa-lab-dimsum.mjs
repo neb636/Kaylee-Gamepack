@@ -35,9 +35,13 @@
 //   qa.art-pass (a build first); while it builds, the Run menu's verify is off (dist/ clash), then the drawer shows the
 //   sheet. The camera lab's Ask agent attaches a capture. dad.glb and dad-colors.json are put back. --only=m5 runs just
 //   this part (after M2's checks of the frame).
+// - (M6) Open on iPad, this exact view: the lab moves to a feel link with state, and the card's QR carries it (and
+//   follows the lab while open). With an open PR for this branch (DimSum's own lookup, `workspace.review`, the same PR
+//   `gh` finds), the card offers its preview at that path, and the preview answers; with none, no preview tab. Then
+//   This Mac: share, lanUrl + the same path, stop sharing. --only=m6 runs just this part.
 // With --second=<folder> (another worktree of this repo), both run side by side on different ports.
 //
-//   node scripts/qa-lab-dimsum.mjs [--dimsum=~/repos/dimsum] [--folder=/path/to/worktree] [--second=/path/to/worktree] [--only=m3|m4|m5]
+//   node scripts/qa-lab-dimsum.mjs [--dimsum=~/repos/dimsum] [--folder=/path/to/worktree] [--second=/path/to/worktree] [--only=m3|m4|m5|m6]
 //
 // Needs a built DimSum checkout (`npm run build` there). Screenshots go to qa-output/lab-dimsum/.
 import { _electron as electron } from '@playwright/test'
@@ -60,6 +64,7 @@ const executablePath = createRequire(path.join(dimsum, 'package.json'))('electro
 const onlyM3 = arg('only') === 'm3'
 const onlyM4 = arg('only') === 'm4'
 const onlyM5 = arg('only') === 'm5'
+const onlyM6 = arg('only') === 'm6'
 // DimSum's simulated Claude Code (M4): every launch but the real agent run uses it, so nothing reaches a model.
 const fixtureCli = path.join(profile, 'fixture-claude')
 const agentLog = path.join(profile, 'agent-fixture.jsonl')
@@ -666,6 +671,79 @@ async function m4Real({ page, shot, until }) {
   }
 }
 
+// ── M6: Open on iPad, this exact view: on this Mac's network, or the PR's preview ──
+async function m6({ page, shot, until }) {
+  const devUrl = () => serviceIn(page, root).then((s) => s?.url)
+  const lab = async () => frameOn(page, await devUrl())
+  const card = page.getByRole('dialog', { name: 'Open on iPad' })
+  const linkIn = () => card.locator('code').first().textContent().catch(() => '')
+  // The PR `gh` finds for this branch (open or draft): what DimSum's own lookup should find too.
+  let pr
+  try {
+    pr = JSON.parse(execFileSync('gh', ['pr', 'view', '--json', 'number,url,state,isDraft'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))
+  } catch {
+    pr = undefined
+  }
+  if (pr && pr.state !== 'OPEN') pr = undefined
+  // The lab goes to a feel link with state in it; view.state.path follows.
+  const there = '/#/world/peru/river?feel=1&qa=m6'
+  await (await lab()).evaluate((hash) => { location.hash = hash }, there.slice(1))
+  const landed = await until(async () => (await viewState(page, 'lab'))?.path === there && there, 'the feel path in view.state', 30_000).catch(() => undefined)
+  check('M6: the lab is at a feel link with state (view.state.path)', landed === there, String((await viewState(page, 'lab'))?.path))
+  const review = pr
+    ? await until(async () => {
+      const w = (await page.evaluate(async () => (await window.workbench.persistence.load()).workspaces)).find((x) => x.id === 'kg')
+      return w?.review?.number === pr.number && w.review
+    }, "DimSum's lookup of this branch's PR", 60_000).catch(() => undefined)
+    : undefined
+  if (pr) check(`M6: DimSum found this branch's PR (#${pr.number}) like gh does`, Boolean(review), JSON.stringify(review))
+  await page.getByRole('button', { name: 'Open on iPad' }).click()
+  await card.waitFor({ timeout: 10_000 })
+  const shared = (await serviceIn(page, root))?.lan
+  if (pr) {
+    const owner = new URL(pr.url).pathname.split('/')[1].toLowerCase()
+    const repoName = new URL(pr.url).pathname.split('/')[2]
+    const base = `https://${owner}.github.io/${repoName}/pr-preview/pr-${pr.number}/`
+    const tab = card.getByRole('tab', { name: `PR #${pr.number}` })
+    if (!shared) check('M6: the PR preview is shown first (no network share needed)', (await tab.getAttribute('aria-selected').catch(() => null)) === 'true')
+    await tab.click().catch(() => {})
+    const link = await linkIn()
+    check('M6: the PR preview link is this exact view', link === `${base}${there.slice(1)}`, link)
+    check('M6: a QR code of it', (await card.locator('svg, canvas, img').count()) > 0)
+    const note = await card.getByText(/^Not in it yet/).textContent().catch(() => '')
+    console.log('  preview note:', note || '(none: everything here is pushed)')
+    await shot('m6-1-preview-qr')
+    // The QR follows the lab while the card is open.
+    const next = '/#/world/peru/river?feel=1&qa=m6b'
+    await (await lab()).evaluate((hash) => history.replaceState(null, '', hash), next.slice(1))
+    const followed = await until(async () => (await linkIn()) === `${base}${next.slice(1)}` && true, 'the preview link to follow the lab', 15_000).catch(() => false)
+    check('M6: the preview link follows the lab while the card is open', followed, await linkIn())
+    const status = await fetch(base).then((r) => r.status, () => 0)
+    check('M6: the PR preview answers', status === 200, `${base} → ${status}`)
+  } else {
+    check('M6: no open PR, so no preview tab', (await card.getByRole('tab').count()) === 0)
+  }
+  const now = (await viewState(page, 'lab'))?.path
+  if (hasLan) {
+    if (pr) await card.getByRole('tab', { name: 'This Mac' }).click()
+    if (!(await serviceIn(page, root))?.lan) await card.getByRole('button', { name: 'Share on the network' }).click()
+    const lan = await until(async () => {
+      const s = await serviceIn(page, root)
+      return s?.state === 'ready' && s.lan && s.lanUrl && s
+    }, 'the LAN URL', 60_000).catch(() => undefined)
+    const link = await until(async () => {
+      const t = await linkIn()
+      return t?.startsWith('http://') && t
+    }, 'the LAN link', 30_000).catch(() => '')
+    const path_ = (await viewState(page, 'lab'))?.path ?? now
+    check('M6: This Mac: lanUrl + this exact view', Boolean(lan) && link === new URL(path_, lan.lanUrl).href, link)
+    await shot('m6-2-lan-qr')
+    await card.getByRole('button', { name: 'Stop sharing' }).click()
+    await until(async () => (await serviceIn(page, root))?.lan === false && (await serviceIn(page, root))?.state === 'ready', 'sharing to stop', 60_000).catch(() => {})
+  } else console.log('  (no LAN interface: skipped sharing)')
+  await card.getByRole('button', { name: /Cancel|Done/ }).first().click({ timeout: 5000 }).catch(() => {})
+}
+
 const services = (page) => page.evaluate(() => window.workbench.services.list())
 const serviceIn = async (page, folder) => (await services(page)).find((s) => s.root === folder && s.serviceId === 'dev')
 const frameOn = (page, url) => page.frames().find((f) => url && f.url().startsWith(url))
@@ -727,6 +805,7 @@ try {
     await until(async () => (await viewState(page, 'lab'))?.agent, 'the lab agent', 60_000)
     throw Object.assign(new Error('only m5'), { onlyM5: true, dev })
   }
+  if (onlyM6) throw Object.assign(new Error('only m6'), { onlyM6: true, dev })
 
   // #/world/lab opens the last lab (the character lab the first time); lab.here writes where it landed.
   const landed = await until(async () => {
@@ -902,9 +981,10 @@ try {
 
   check('no errors in the DimSum window', windowErrors.length === 0, windowErrors.join('\n'))
 } catch (e) {
-  if (!e.onlyM3 && !e.onlyM4 && !e.onlyM5) throw e
+  if (!e.onlyM3 && !e.onlyM4 && !e.onlyM5 && !e.onlyM6) throw e
   if (e.onlyM3) await m3({ app, page, shot, until, devUrl: e.dev.url })
   else if (e.onlyM4) await m4({ page, shot, until })
+  else if (e.onlyM6) await m6({ page, shot, until })
   else await m5({ page, shot, until })
   check('no errors in the DimSum window', windowErrors.length === 0, windowErrors.join('\n'))
 } finally {
@@ -934,7 +1014,7 @@ if (process.env.QA_REAL_AGENT === '1') {
 }
 
 // A restart: the Lab view opens where it was.
-const restart = !onlyM3 && !onlyM4 && !onlyM5
+const restart = !onlyM3 && !onlyM4 && !onlyM5 && !onlyM6
 if (restart) ({ app, page, shot, until } = await launch())
 if (restart) try {
   const dev = await until(async () => {
