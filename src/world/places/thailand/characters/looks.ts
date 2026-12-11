@@ -54,7 +54,7 @@ export const LOOKS: Record<string, Look> = {
   // their mom (2026-11-23), with white cheeks instead of her pink, and their own cap, glasses and phones.
   // Thailand's characters have the painted eyes (eyes.ts), set on each look (not on FOX, BUFFALO or PENGUIN); Agong, Jum,
   // Joy, Bird, their kids and Ja were tuned in the lab. `eye: {}` is their animal's starting eye (eyes.ts SPECIES_EYE).
-  // Every bear has the bears' round eyes (eyes.ts lookEye, 2026-12-11) with no `eye` of its own.
+  // Every bear and every dog has its animal's round eyes (eyes.ts lookEye, 2026-12-11) with no `eye` of its own.
   // Bead eyes on purpose (2026-12-10): Dad (nick), Sri, the other monkeys, Koh Samet's cast but the captain,
   // and in Nan Lung Kham, Pa Kluea, little Pa Kluea and race crowd 1, 3, 4 and 5. The coach, Moon, Pao, the captain and
   // Pa Kai tried the painted ones again on their animal's eye. Ken's sit inside his glasses. Round storybook eyes
@@ -74,7 +74,7 @@ export const LOOKS: Record<string, Look> = {
 /** The vet's patients (they don't talk: barks, whinnies, trumpets). A golden puppy with floppy ears, a caramel plush pony
  *  with a chocolate mane, and a baby elephant (Thailand's animal), grey-lilac and round. */
 export const PATIENT_LOOKS = {
-  puppy: { species: 'puppy', height: 0.9, chub: 1.1, fur: '#F4C47E', light: '#FFF1DC', dark: '#4A3640', ear: '#D99A55', open: true, eye: { color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, irisX: 0, tilt: 6, spacing: 0.825 } },
+  puppy: { species: 'puppy', height: 0.9, chub: 1.1, fur: '#F4C47E', light: '#FFF1DC', dark: '#4A3640', ear: '#D99A55', open: true },
   pony: { species: 'pony', height: 0.98, fur: '#E9B486', light: '#FFF0E0', dark: '#8A5A4A', ear: '#FFC2C8', mane: ['#9A5E4E', '#B87A62'], hair: 'medium', lashes: true, eye: { color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, irisX: 0, tilt: 6, spacing: 0.825 } },
   elephant: { species: 'elephant', height: 0.92, chub: 1.25, fur: '#B9B3D6', light: '#E4E0F2', dark: '#9C95C4', ear: '#FFB8CC', lashes: true, eye: { color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, irisX: 0, tilt: 6, spacing: 0.825 } },
 } as const satisfies Record<string, Look>

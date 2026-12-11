@@ -113,7 +113,8 @@ export const ROUND_DEFAULTS: Partial<EyeProps> = { width: 1, height: 0.95, iris:
  *  gecko's amber. The monkey's stay inside its heart-shaped mask; the gecko's head has big eye sockets already
  *  (Frame.eyeSize), so its eyes are flatter. */
 export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
-  puppy: { color: '#6B3A1E', spacing: 0.95 },
+  // Every dog's (2026-12-11, lookEye, tuned on the barber's spiky-hair pup): the iris and brow colors from its fur (dogEye).
+  puppy: { color: '#6B3A1E', width: 0.85, height: 0.785, iris: 1.04, irisX: 0.15, pupil: 0.52, irisY: -0.28, hood: 0.2, cheek: 0, tilt: 11, spacing: 0.83 },
   panda: { color: '#5E3418', spacing: 0.95, tilt: 4 },
   // Every bear's, polar bears too (2026-12-11, lookEye): the iris and brow colors come from each bear's fur (bearEye).
   bear: { width: 0.85, height: 0.835, iris: 0.83, irisX: 0.2, pupil: 0.46, irisY: -0.3, hood: 0.1, cheek: 0.06, tilt: 5, spacing: 0.85 },
@@ -133,10 +134,29 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
  *  colors come from its fur (bearEye); a look's own `eye` props go over all of it. The shape is ROUND_EYE.bear. */
 export const BEAR_BROW: Partial<BrowProps> = { style: 'soft', angle: -6, length: 1.12, thickness: 1.6, gap: 1.6 }
 
+/** Every dog's eyes (2026-12-11, the user's pick, tuned in the lab on the barber's spiky-hair pup): round, small and
+ *  low, the iris looking a little down, no lashes, short comma brows. Like the bears', every puppy look gets them with
+ *  no `eye` props of its own (lookEye); the shape is ROUND_EYE.puppy, the colors from the fur (dogEye). */
+export const DOG_BROW: Partial<BrowProps> = { style: 'comma', angle: -7, length: 1.2, thickness: 1.05, gap: 1.1 }
+
 /** The animals whose every look has painted eyes even without `eye` props (their starting eye from `eyeFor`). */
 const EYE_FOR: Partial<Record<Species, (look: Look) => Partial<EyeProps>>> = {
   bear: (look) => bearEye(look.fur),
   polarbear: (look) => bearEye(look.fur),
+  puppy: (look) => dogEye(look.fur),
+}
+
+/** A dog's eyes in its own colors: the brows its fur's hue, muted and darker; the iris a warm brown a little redder
+ *  than the fur (the spiky pup's fur #F2D3A8 gives the user's picks, brow #A9855B and iris #6B3A1E); grey or white fur
+ *  keeps that brown iris. */
+export function dogEye(fur: string): Partial<EyeProps> {
+  const n = parseInt(fur.slice(1), 16)
+  const rgb = [n >> 16, (n >> 8) & 255, n & 255]
+  const [h, s, l] = hsl(fur)
+  const chroma = (Math.max(...rgb) - Math.min(...rgb)) / 255
+  const color = chroma > 0.15 ? hslHex(h - 13, Math.min(0.62, s * 0.75), 0.27) : '#6B3A1E'
+  const brow = hslHex(h - 3, Math.min(0.5, s * 0.42), Math.max(0.22, l * 0.64))
+  return { style: 'round', color, lashes: false, brow: { ...DOG_BROW, color: brow } }
 }
 
 /** A bear's eyes in its own colors: the brows its fur a shade darker (on pale fur, dark enough to show), the iris a

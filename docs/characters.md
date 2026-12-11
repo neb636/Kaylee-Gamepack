@@ -66,6 +66,9 @@ pose (lean, settle); never jump between poses in one frame.
     them; the shape is `ROUND_EYE.bear`, the brows `BEAR_BROW`, and the iris and brow colors come from the bear's fur
     (`bearEye`). A new bear needs nothing. Its own `eye` props go over the bears' eyes, so only set what differs (Moon
     sets the user's exact browns). To give another animal one eye for every look, add it to `EYE_FOR`.
+  - **Every dog (`puppy`) has the dogs' eyes the same way** (2026-12-11, the user's pick, tuned on the barber's
+    spiky-hair pup): round, small and low, iris looking a little down, no lashes, short comma brows. The shape is
+    `ROUND_EYE.puppy`, the brows `DOG_BROW`, the colors from the fur (`dogEye`).
   - The user tunes eyes in the character lab and sends a link like `#/world/characters/<id>?eye=height:0.85,brow.gap:1.6`:
     copy those values into the look as they are.
   - If a head replaces the rig's face geometry after the eyes are added, call `retraceEyes` so they sit flush again.
