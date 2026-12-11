@@ -1,0 +1,18 @@
+{
+  "title": "Lab in DimSum (M4): agent loop and undo",
+  "checkIn": "fix",
+  "kaylee": "Nothing changes for her. For you, in DimSum's Lab: ask the agent beside it for a change, watch the lab reload with it, see exactly what it changed, and Undo the whole turn if you don't like it.",
+  "questions": [
+    "In DimSum, Lab → Feel: ask the agent to change a knob. Did the slider follow, and did Undo turn put it back? (Yes / No)"
+  ],
+  "links": [
+    { "label": "The feel lab on the penguin slide", "hash": "#/world/poles/slide/top?feel=1" }
+  ],
+  "pictures": [
+    { "title": "Ask, watch, undo", "after": "pics/changes.png", "caption": "A real agent (Claude Code, Haiku, low effort) was asked to set the slide speed to 7 in the code. When its turn ended, the drawer under the lab showed what it changed (slide.ts, 6.5 → 7) with Undo turn, and the slider moved to 7 by itself. Undo turn (DimSum asks first) put it back to 6.5." },
+    { "title": "Your Save waits for the agent", "after": "pics/save-waits.png", "caption": "Save while the agent is working (here it waits for your answer) says “Saves when the agent finishes”, and the number goes in once its turn ends. So Undo turn never takes your numbers with it." },
+    { "title": "Finished while you looked away", "after": "pics/unseen.png", "caption": "With another tab open, the Lab row says “Agent working”, then “Agent finished” with an unseen dot until you look." },
+    { "title": "What the agent sees", "after": "pics/agent-capture.png", "caption": "The agent can take a picture of the lab (dimsum command call lab.capture), read its console errors, ask where it is, and show you a lab link. This is the picture that agent took." },
+    { "title": "Undo lasts while the agent session runs", "after": "pics/undo-gone.png", "caption": "DimSum keeps a turn only while its agent session runs. After a restart the drawer still lists what changed, says Undo is gone, and offers none. Git still has the change: ask the agent." }
+  ]
+}
