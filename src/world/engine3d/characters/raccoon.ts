@@ -12,6 +12,9 @@ export const RACCOON_HEAD: V3 = [1.18, 0.95, 1]
 const S = RACCOON_HEAD
 const BLUSH = '#FF9DB8'
 const NOSE = '#3A2F40'
+/** Where the mask's middle sits under painted eyes (head radii below the eye), and how tall it is. */
+const MASK_UP = 0.02
+const MASK_TALL = 0.3
 
 /** A flat patch lying on the head: it spreads from (cx, cy) on the face out to `radius(angle)`, `off` above the fur.
  *  `side` -1 mirrors it onto the other half of the face. */
@@ -72,14 +75,15 @@ function teardrop(color: string, o: PartOpts, point = 0.62, flat = 0.4) {
   return bake(g, color, o, true)
 }
 
-export function raccoonHead(look: Look, f: Frame) {
+/** `painted`: the look has painted eyes (eyes.ts), so the mask wraps round them a little higher. */
+export function raccoonHead(look: Look, f: Frame, painted = false) {
   const { R, headY, eyeX, eyeY, eyeSize } = f
   const at = (x: number, y: number, z: number): V3 => [R * x, headY + R * y, R * z]
   const ex = eyeX / R
   const ey = eyeY / R
   const outlined: BufferGeometry[] = [P.sphere(R, look.fur, { at: at(0, 0, 0), scale: S }, 40)]
   const plain: BufferGeometry[] = []
-  /** Round each eye (the painted eyes lie on them: eyes.ts). */
+  /** Round each bead eye (painted eyes go without them: animal.ts). */
   const eyeRings: BufferGeometry[] = []
   for (const s of [-1, 1]) {
     // Big ears set wide, leaning out: fur outside, dark inside.
@@ -92,7 +96,9 @@ export function raccoonHead(look: Look, f: Frame) {
     }
     // The white brow sweeps from the forehead out to the ruff; the dark mask lies on it, round the eye.
     plain.push(patch(f, look.light, s, ex + 0.16, ey + 0.08, egg(0.6, 0.37, -0.42, 0.1), 0.006))
-    plain.push(patch(f, look.dark, s, ex + 0.1, ey - 0.06, egg(0.43, 0.27, -0.42, 0.18), 0.012))
+    // With painted eyes it sits higher and a touch taller, so the eye is in the middle of it with dark above it too,
+    // as in the user's reference pictures (2026-12-11); bead eyes keep the old mask.
+    plain.push(patch(f, look.dark, s, ex + 0.1, ey - (painted ? MASK_UP : 0.06), egg(0.43, painted ? MASK_TALL : 0.27, -0.42, 0.18), 0.012))
     eyeRings.push(patch(f, look.light, s, ex, ey, egg(eyeSize / R * 0.92, eyeSize / R * 1.14, 0), 0.018))
     plain.push(patch(f, BLUSH, s, 0.6, -0.42, egg(0.13, 0.075, 0), 0.016))
   }

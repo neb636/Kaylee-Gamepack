@@ -973,11 +973,12 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     }
     case 'raccoon': {
       // (raccoon.ts: the wide head, ears, cheek ruffs, mask and ringed tail.)
-      const face = raccoonHead(look, f)
+      const face = raccoonHead(look, f, painted)
       head.push(...face.outlined)
       headPlain.push(...face.plain)
-      // (Rings round bead eyes blink with them; painted eyes lie on them.)
-      ;(painted ? headPlain : eyesPlain).push(...face.eyeRings)
+      // (Rings round bead eyes blink with them. Painted eyes lie straight on the dark mask, as in the user's reference
+      // pictures (2026-12-11): a cream ring round them showed as a pale halo, and through a blink.)
+      if (!painted) eyesPlain.push(...face.eyeRings)
       mouth(face.mouth)
       tailRoot = [0, 0.18 * H, -0.15 * H * round[2]]
       tail.push(raccoonTail(look, tailRoot))

@@ -45,7 +45,7 @@ export const CANADA_LOOKS: Record<CanadaFriend, Look> = {
   /** Monty the moose: a gentle giant, always chewing. He fills the whole net. */
   moose: { species: 'moose', height: 1.7, chub: 1.15, fur: C.mooseFur, light: C.mooseLight, dark: C.mooseDark, ear: C.mooseLight },
   /** Roxy the raccoon: a little bandit in a mask, a mama. */
-  raccoon: { species: 'raccoon', height: 0.75, chub: 1.1, fur: C.raccoonFur, light: C.raccoonLight, dark: C.raccoonDark, lashes: true },
+  raccoon: { species: 'raccoon', height: 0.75, chub: 1.1, fur: C.raccoonFur, light: C.raccoonLight, dark: C.raccoonDark },
   /** One of Roxy's three kits: the team's fans. */
   kit: { species: 'raccoon', height: 0.42, chub: 1.15, fur: '#A9A4B6', light: C.raccoonLight, dark: C.raccoonDark },
   /** Ollie the sea otter: floats on her back, spins like a top. */

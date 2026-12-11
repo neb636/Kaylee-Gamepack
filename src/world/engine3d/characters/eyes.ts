@@ -110,7 +110,7 @@ export const SPECIES_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
 export const ROUND_DEFAULTS: Partial<EyeProps> = { width: 1, height: 0.95, iris: 1, irisX: 0.75, pupil: 0.5, irisY: 0, hood: 0.12, cheek: 0, tilt: 2 }
 
 /** Each animal's round eye (2026-12-10, from the user's reference picture for that animal), under a look's own props.
- *  Iris colors are the pictures': the stork's teal (the pelican's), the raccoon's red-brown, the
+ *  Iris colors are the pictures': the stork's teal (the pelican's), the raccoon's near-black brown, the
  *  gecko's amber. The monkey's stay inside its heart-shaped mask; the gecko's head has big eye sockets already
  *  (Frame.eyeSize), so its eyes are flatter. */
 export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
@@ -123,7 +123,8 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   buffalo: { color: '#5E3418', spacing: 0.92 },
   hen: { color: '#9A4A16', spacing: 0.88 },
   pelican: { color: '#23807E', height: 1, spacing: 0.84 },
-  raccoon: { color: '#9A3A32', spacing: 0.94 },
+  // Every raccoon's (2026-12-11, lookEye, from the user's two reference raccoons): big, the iris looking straight out.
+  raccoon: { color: '#3E2416', width: 1, height: 0.97, iris: 1, irisX: 0.85, pupil: 0.72, irisY: 0, hood: 0.05, cheek: 0, tilt: 2, spacing: 0.92 },
   gecko: { color: '#A8661E', width: 1, height: 0.8, spacing: 0.98 },
   // Every elephant's (2026-12-11, lookEye, tuned on the vet's elephant patient): the brow color from its fur (elephantEye).
   elephant: { color: '#3A2418', width: 0.95, height: 0.95, iris: 0.89, irisX: 0.2, pupil: 0.58, irisY: -0.3, hood: 0, cheek: 0.14, tilt: 8, spacing: 0.92 },
@@ -154,6 +155,13 @@ export const ELEPHANT_BROW: Partial<BrowProps> = { style: 'comma', length: 1.2, 
  *  ROUND_EYE.monkey, the colors from the fur (monkeyEye). */
 export const MONKEY_BROW: Partial<BrowProps> = { style: 'soft', gap: 0.9, thickness: 1, angle: -1, length: 0.8 }
 
+/** Every raccoon's eyes (2026-12-11, matched to the user's two reference raccoons): round and big, a near-black brown
+ *  iris that is mostly pupil, looking straight out with white round its sides, a big shine, no lashes, and no painted
+ *  brows (the head's white brow fur is the brow). They lie straight on the dark mask, which wraps a little higher round
+ *  painted eyes (raccoon.ts). Every raccoon look gets them with no `eye` props of its own (lookEye); the shape and
+ *  color are ROUND_EYE.raccoon, the same on any fur (the white round the iris keeps it off the dark mask). */
+export const RACCOON_EYE: Partial<EyeProps> = { style: 'round', lashes: false, brow: null }
+
 /** The animals whose every look has painted eyes even without `eye` props (their starting eye from `eyeFor`). */
 const EYE_FOR: Partial<Record<Species, (look: Look) => Partial<EyeProps>>> = {
   bear: (look) => bearEye(look.fur),
@@ -161,6 +169,7 @@ const EYE_FOR: Partial<Record<Species, (look: Look) => Partial<EyeProps>>> = {
   puppy: (look) => dogEye(look.fur),
   elephant: (look) => elephantEye(look.fur),
   monkey: (look) => monkeyEye(look.fur),
+  raccoon: () => RACCOON_EYE,
 }
 
 /** A monkey's eyes in its own colors: the iris a deep amber in the fur's hue, the brows the fur's hue darker and a
