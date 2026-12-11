@@ -101,7 +101,7 @@
       "command": ["node", "scripts/reel.mjs", "${name}", "${moments}", "--viewport=${viewport}"],
       "args": {
         "name": { "type": "string", "pattern": "[a-z0-9-]+", "maxLength": 80 },
-        "moments": { "type": "array", "items": { "type": "string", "pattern": "[A-Za-z0-9#/?=&.,~_%:+@-]+", "maxLength": 2000 } },
+        "moments": { "type": "array", "items": { "type": "string", "pattern": "[A-Za-z0-9#/?=&.,~_%:+@-]+" }, "minItems": 1, "maxItems": 12 },
         "viewport": { "type": "string", "enum": ["ipad-portrait", "ipad-landscape", "ipadpro-portrait", "ipadpro-landscape", "iphone-portrait", "iphone-landscape", "iphonemax-portrait", "desktop", "laptop"], "default": "ipad-landscape" }
       },
       "outputs": ["review/reel/*"],
