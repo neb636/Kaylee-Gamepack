@@ -80,7 +80,8 @@ function LabView({ ctx, props, onMount }: { ctx: ExtensionContext; props: ViewCo
     if (dev && dev.state !== "ready" && here && here.path !== framePath) setFramePath(here.path);
   }, [dev?.state]);
 
-  useEffect(() => onMount(view.id), [view.id]);
+  // A block body: `open.add` returns the Set, and an effect must return nothing or a clean-up function.
+  useEffect(() => { onMount(view.id); }, [view.id]);
   useEffect(() => {
     let live = true;
     void ctx.sourceControl?.status().then((s) => { if (live) setBranch(s?.branch); }, () => undefined);

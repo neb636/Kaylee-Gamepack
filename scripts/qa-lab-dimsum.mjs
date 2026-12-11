@@ -9,7 +9,7 @@
 // - "Open on iPad" shares the server and shows a QR of lanUrl + the current path.
 // With --second=<folder> (another worktree of this repo), both run side by side on different ports.
 //
-//   node scripts/qa-lab-dimsum.mjs [--dimsum=~/repos/dimsum] [--second=/path/to/worktree]
+//   node scripts/qa-lab-dimsum.mjs [--dimsum=~/repos/dimsum] [--folder=/path/to/worktree] [--second=/path/to/worktree]
 //
 // Needs a built DimSum checkout (`npm run build` there). Screenshots go to qa-output/lab-dimsum/.
 import { _electron as electron } from '@playwright/test'
@@ -18,11 +18,13 @@ import { createRequire } from 'node:module'
 import { homedir, networkInterfaces, tmpdir } from 'node:os'
 import path from 'node:path'
 
-const root = path.resolve(import.meta.dirname, '..')
+const repo = path.resolve(import.meta.dirname, '..')
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=').slice(1).join('=')
 const dimsum = path.resolve((arg('dimsum') ?? '~/repos/dimsum').replace(/^~/, homedir()))
 const second = arg('second') && path.resolve(arg('second'))
-const out = path.join(root, 'qa-output', 'lab-dimsum')
+// The folder DimSum opens: this checkout, or another worktree (--folder=, a fresh one tests `deps`).
+const root = arg('folder') ? path.resolve(arg('folder')) : repo
+const out = path.join(repo, 'qa-output', 'lab-dimsum')
 mkdirSync(out, { recursive: true })
 const profile = mkdtempSync(path.join(tmpdir(), 'kaylee-lab-dimsum-'))
 const executablePath = createRequire(path.join(dimsum, 'package.json'))('electron')
@@ -88,15 +90,20 @@ const frameOn = (page, url) => page.frames().find((f) => url && f.url().startsWi
 const viewState = (page, viewId) => page.evaluate(async (id) => (await window.workbench.persistence.load()).workspaces.flatMap((w) => w.views).find((v) => v.id === id)?.state, viewId)
 
 let { app, page, shot, until } = await launch()
+const windowErrors = []
+page.on('pageerror', (e) => windowErrors.push(e.stack ?? e.message))
 try {
+  // The tab's status can come and go quickly on a warm start: watch for it from the first frame.
+  await page.evaluate(() => {
+    window.qaSawStarting = false
+    const look = () => { if (document.body.innerText.includes('Starting lab…')) window.qaSawStarting = true }
+    new MutationObserver(look).observe(document.body, { subtree: true, childList: true, characterData: true })
+    look()
+  })
   // Trust the workspace (the throwaway profile has never seen it); the Lab view then asks for the dev server.
   await page.locator('.extensions-panel').getByRole('button', { name: 'Trust workspace' }).first().click()
-  if (second) await page.locator('.extensions-panel').getByRole('button', { name: 'Trust workspace' }).first().click().catch(() => {})
-  const starting = await until(async () => {
-    const s = await page.getByText(/Starting lab…|Starting Game dev server|Waiting for you to allow/).first().isVisible()
-    return s && 'seen'
-  }, 'the starting state', 30_000).catch(() => 'not seen')
-  check('Lab tab shows the server starting', starting === 'seen')
+  const starting = await until(() => page.evaluate(() => window.qaSawStarting), 'the starting state', 30_000).catch(() => false)
+  check('Lab tab shows "Starting lab…" while the server starts', Boolean(starting))
   await shot('1-starting')
 
   const dev = await until(async () => {
@@ -183,14 +190,25 @@ try {
   } else console.log('  (no LAN interface: skipped sharing)')
 
   if (second) {
+    // Show the second worktree, as the person would: its Lab view mounts and holds its own server.
+    await page.locator('.sidebar, nav, aside').getByText(path.basename(second), { exact: true }).first().click()
+    await page.locator('.extensions-panel').getByRole('button', { name: 'Trust workspace' }).first().click({ timeout: 5000 }).catch(() => {})
     const other = await until(async () => {
       const s = await serviceIn(page, second)
       if (s?.state === 'failed') throw new Error(s.error)
       return s?.state === 'ready' && s
     }, 'the second worktree’s dev service', 240_000).catch((e) => ({ error: String(e) }))
     check('second worktree runs its own server on its own port', other.port && other.port !== (await serviceIn(page, root)).port, `${other.url ?? other.error} vs ${dev.url}`)
+    const f2 = other.url && (await until(async () => frameOn(page, other.url), 'the second frame', 30_000).catch(() => undefined))
+    const b2 = f2 && (await until(async () => (await f2.getByTestId('lab-where').textContent().catch(() => '')) || undefined, 'the second badge', 60_000).catch(() => ''))
+    check('second worktree’s lab shows its own badge', Boolean(b2) && b2 !== badge, JSON.stringify(b2))
+    await shot('7-second-worktree')
+    check('the first worktree’s server keeps running beside it', (await serviceIn(page, root))?.state === 'ready')
+    await page.getByText(path.basename(root), { exact: true }).first().click()
+    await page.waitForTimeout(1000)
   }
 
+  check('no errors in the DimSum window', windowErrors.length === 0, windowErrors.join('\n'))
 } finally {
   await app.close()
 }
@@ -212,5 +230,5 @@ try {
 }
 
 const failed = results.filter((r) => !r.ok)
-console.log(`\n${results.length - failed.length}/${results.length} passed · profile ${profile} · shots ${path.relative(root, out)}/`)
+console.log(`\n${results.length - failed.length}/${results.length} passed · profile ${profile} · shots ${path.relative(repo, out)}/`)
 process.exit(failed.length ? 1 : 0)
