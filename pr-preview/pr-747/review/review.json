@@ -1,0 +1,43 @@
+{
+  "title": "Lab in DimSum (M6): open on the iPad",
+  "checkIn": "fix",
+  "kaylee": "Nothing changes for her. For you: the Lab's Open on iPad shows a QR of the exact view you're tuning, from this Mac or the PR's preview, so you judge feel with a finger in one scan.",
+  "questions": [],
+  "links": [
+    {
+      "label": "The feel lab on this preview (try it on the iPad)",
+      "hash": "#/world/peru/river?feel=1"
+    },
+    {
+      "label": "The lab",
+      "hash": "#/world/lab"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "This Mac",
+      "after": "pics/dimsum-lan.jpg",
+      "caption": "Share on the network, scan, and the iPad opens the same feel link (DimSum asks before sharing)."
+    },
+    {
+      "title": "On the iPad: the feel lab",
+      "after": "pics/ipad-landscape-feel.jpg",
+      "caption": "The deployed lab on an iPad with no clipboard (LAN http): Copy opens a box to copy from. No DimSum buttons (Save, Ask agent)."
+    },
+    {
+      "title": "On the iPad: characters, upright",
+      "after": "pics/ipad-portrait-characters.jpg",
+      "caption": "Share falls back the same way; Export stays, Save/Attach/Contact sheet/Ask agent don't show."
+    },
+    {
+      "title": "On the iPad: the camera lab",
+      "after": "pics/ipad-landscape-camera.jpg",
+      "caption": "Copy link and Copy for agent both fall back; the download stays."
+    },
+    {
+      "title": "Her routes",
+      "after": "pics/ipad-portrait-kid.jpg",
+      "caption": "Kid links still start at the Splash and never load the lab's DimSum code."
+    }
+  ]
+}
