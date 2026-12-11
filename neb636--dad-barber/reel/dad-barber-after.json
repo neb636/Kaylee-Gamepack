@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "dad-barber-after",
+  "title": "Dad barber after",
+  "video": "dad-barber-after.mp4",
+  "gif": "dad-barber-after.gif",
+  "seconds": 27,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "barber-grow-snip",
+      "where": "barber-grow-snip",
+      "seconds": 6,
+      "fps": 40.4,
+      "status": "ok"
+    },
+    {
+      "name": "barber-comb-color",
+      "where": "barber-comb-color",
+      "seconds": 6,
+      "fps": 45,
+      "status": "ok"
+    },
+    {
+      "name": "barber-mirror",
+      "where": "barber-mirror",
+      "seconds": 10,
+      "fps": 45.5,
+      "status": "ok"
+    }
+  ]
+}
