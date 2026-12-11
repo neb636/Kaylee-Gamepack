@@ -39,6 +39,11 @@ const BODY_INK = 1.8 / 0.75
  *  ears, and that gap is drawn as ink: at 4 mm (7.5 mm at his size) his head wore a line twice as heavy as his body's.
  *  He has no sculpted mouth dimples for it to clear (his smile is drawn in code). */
 const FACE_LIFT = 0
+/** How far the bald head's ink hull stands off it (model meters). It is smoothed like a face's (the extra rounds), and
+ *  the 1 mm keeps it under the dips Blender left in his scalp (the sunk hairline ridge, the old sideburns' edges): a hull
+ *  on the surface came up through them as black scribbles over his shaved head. 2 mm already thickens the line round
+ *  his head. */
+const BALD_LIFT = 0.001
 
 const SMILE = '#4A2A22'
 const MOUTH = '#7A2745'
@@ -209,7 +214,7 @@ export function buildDadRig(gltf: GLTF, bag: Bag): Rig {
     skull = mergeGeometries(skins.map((m) => new BufferGeometry().setAttribute('position', m.geometry.attributes.position).setIndex(m.geometry.index)))
     skulls.set(skins[0].geometry, skull)
   }
-  const baldInk = inkHull(skull, false, (x, y, z = 0) => z > 0.1 && Math.hypot(Math.abs(x) - EYE_X, y - EYE_Z) < EYE_R + 0.012, BODY_INK, FACE_LIFT)
+  const baldInk = inkHull(skull, true, (x, y, z = 0) => z > 0.1 && Math.hypot(Math.abs(x) - EYE_X, y - EYE_Z) < EYE_R + 0.012, BODY_INK, BALD_LIFT)
   baldInk.scale.setScalar(S)
   bald.add(baldInk)
   bald.visible = false
