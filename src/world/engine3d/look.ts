@@ -3,7 +3,8 @@
 //   soft  the soft toy look: no outlines. Shapes read by their light instead, like vinyl toys under a soft lamp: a wide
 //         soft shade that turns lavender (never grey), sky light from above and a cooler bounce from below, and a soft
 //         contour: each edge deepens toward its own shade color, which keeps a shape apart from what's behind it (green
-//         tree, green land) the way the ink line used to.
+//         tree, green land) the way the ink line used to. And a contact shade (softPass.ts): where things meet or one
+//         stands in front of another, a soft lilac shadow, like a clay toy under a soft lamp.
 // Pick it with ?look=soft or ?look=ink (before the # or after it); the choice is remembered on the device, so a
 // section link that drops the query keeps it. Read once at load: switching reloads the page.
 //
@@ -72,6 +73,19 @@ export const SOFT_LOOK = {
   /** Top light: faces pointing up get the full light and sides a little less, so things that stand up (trees, walls,
    *  characters) read against the floor they stand on. How much darker a wall is than a floor (0 = none). */
   upright: 0.14,
+  /** The contact shade (softPass.ts): where things meet or one stands in front of another, the one behind gets a soft
+   *  shadow in its own deeper hue, like a clay toy under a soft lamp. How strong (0 = off, and no extra pass). */
+  ao: 1.3,
+  /** How far it reaches, as a share of the screen's height. */
+  aoRadius: 0.02,
+  /** How much nearer something has to be (in sample-circle sizes) before its halo fades to faint: higher keeps a halo
+   *  behind things standing well in front. */
+  aoFar: 4,
+  /** The shade's color, multiplied on the screen's color (lilac), and how much it deepens in the color's own hue. */
+  aoTint: [0.62, 0.52, 0.84] as [number, number, number],
+  aoRich: 0.5,
+  /** 1 shows the contact shade alone, in grey (?soft=aoDebug:1), to tune it. */
+  aoDebug: 0,
 }
 
 /** Dev overrides for the numbers above, to compare by eye: ?soft=contour:0.5,upright:0.15 (look.ts, flags.ts). */
