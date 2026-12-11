@@ -30,6 +30,8 @@ jobs:
         with:
           ref: main
           sparse-checkout: scripts
+          # The scripts send their own token (cigit); a second one stored by checkout makes GitHub answer 400.
+          persist-credentials: false
       - env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.head_ref }}
@@ -56,6 +58,8 @@ jobs:
         with:
           ref: main
           sparse-checkout: scripts
+          # The scripts send their own token (cigit); a second one stored by checkout makes GitHub answer 400.
+          persist-credentials: false
       - env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/ci-preview-sweep.sh
