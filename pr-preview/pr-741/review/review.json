@@ -1,0 +1,26 @@
+{
+  "title": "Soft look: a soft contact shadow, like your pictures",
+  "checkIn": "fix",
+  "kaylee": "Like the clay houses on the cloud and the vinyl unicorn in your pictures: wherever two things meet or one stands in front of another, the one behind gets a soft shadow in its own deeper color. Trees, characters and houses stand apart from the land, with no lines.",
+  "questions": [
+    "Lighter, this much, or stronger? (try the three links)"
+  ],
+  "reels": [{ "name": "contact-shade", "moments": ["#/world/thailand/nan-trip/salt~6", "#/world/thailand~6", "#/world/thailand/hub/street~5"] }],
+  "links": [
+    { "label": "Thailand map, new shade", "hash": "#/world/thailand?look=soft" },
+    { "label": "Lighter", "hash": "#/world/thailand?look=soft&soft=ao:0.8" },
+    { "label": "Stronger", "hash": "#/world/thailand?look=soft&soft=ao:2,aoRadius:0.03" },
+    { "label": "No shade (before)", "hash": "#/world/thailand?look=soft&soft=ao:0" },
+    { "label": "Salt wells, new shade", "hash": "#/world/thailand/nan-trip/salt?look=soft" }
+  ],
+  "pictures": [
+    { "title": "The salt wells", "before": "pics/salt-old.jpg", "after": "pics/salt-new.jpg",
+      "caption": "Before on the left. Mom, Dad and the friends now sit apart from the hut behind them, and the well and the stove sit on the ground." },
+    { "title": "The Thailand map", "before": "pics/map-old.jpg", "after": "pics/map-new.jpg",
+      "caption": "The trees keep their own shapes on the green land, and the cliffs and rocks sit in the sea." },
+    { "title": "Stronger, if you want more", "after": "pics/map-strong.jpg",
+      "caption": "The 'Stronger' link: a wider, deeper shadow. It starts to look hazy, so I picked the middle." },
+    { "title": "In front of Agong's house", "before": "pics/street-old.jpg", "after": "pics/street-new.jpg",
+      "caption": "The windows, sign and balcony stand off the walls; the characters stand on the street." }
+  ]
+}
