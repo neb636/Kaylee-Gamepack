@@ -25,8 +25,8 @@ const tmp = new Vector3()
 const PLAY_VOICES = new Set(['bb', 'gan', 'ken'])
 
 /** A family member's toy: Mom and Dad are modelled vinyl toys (mom-model.ts, dad-model.ts), everyone else the
- *  code-built animal of their look (looks.ts). `look` dresses them as someone else instead (the character lab's extras;
- *  the barber shop's Dad, who is still the code-built unicorn: LOOKS.nick). The mall race's racers use it too. */
+ *  code-built animal of their look (looks.ts). `look` dresses them as someone else instead (the character lab's extras).
+ *  The mall race's racers use it too. */
 export function familyRig(id: string, bag: Bag, look?: Look): Rig {
   const rig = look ? buildAnimal(look, bag) : id === 'ji' ? buildMomRig(momModel(), bag) : id === 'nick' ? buildDadRig(dadModel(), bag) : buildAnimal(LOOKS[id], bag)
   // QA robots find family members by this (scripts/qa-mom.mjs), and under webdriver their rig too.

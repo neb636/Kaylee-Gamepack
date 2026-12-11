@@ -2,9 +2,14 @@
 // mint unicorn with short brown hair, a yellow tee and khaki shorts (the user's pick, B), split in Blender into the
 // code-built rig's pivots (body, head at the neck, eyes, arms at the shoulders, legs at the hips, tail).
 //
-// He is the game's Dad (familyRig): Place.tsx waits for the GLB (dadReady) before any Thailand scene builds. Only the
-// barber shop keeps the code-built unicorn (LOOKS.nick, salon.ts), because the barber's strands grow on his round head;
-// the lab shows that one as `nick-old`.
+// He is the game's Dad (familyRig): Place.tsx waits for the GLB (dadReady) before any Thailand scene builds.
+//
+// The barber shop works on his real head (`Rig.barber`; games/barber/mane.ts). Tripo's hair is the outside of his head
+// painted brown, so with the hair piece off there is a hole. Two more pieces come in the GLB for that, hidden until the
+// barber's hair is worn (scripts/dad-barber-head.py builds them in Blender): `head_bald`, his face and a smooth scalp
+// as one skin (the scalp colored by its vertices, the face's own mint spread over the top), and `hair_cap`, his hair
+// as a finer surface with a `down` shape under the scalp, which the code raises, sinks, puffs and colors patch by patch
+// (games/barber/cap.ts). His horn is on a pivot of its own (a snip makes it boing).
 //
 // His shoulders are ball joints. Tripo made each sleeve part of the shirt and each arm a stiff tube, so a sleeve cut
 // off with a flat plane showed two flat caps folding into a wedge at the armpit whenever an arm bent. Each sleeve is
@@ -15,12 +20,14 @@
 // The concept picture went to Tripo with no mouth: the smile is drawn here, a row of ink beads laid on his muzzle
 // (rays cast at the face mesh), and the open mouth grows with his voice (FaceLife). He blinks with mint lids over his
 // eyeballs (squashing the eyeballs themselves would bare the dark sockets behind them).
-import { Euler, Group, Mesh, Quaternion, Raycaster, Vector3, type BufferGeometry, type Object3D } from 'three'
+import { BufferGeometry, Euler, Group, Mesh, Quaternion, Raycaster, Vector3, type Object3D } from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { Bag } from '../../../engine3d/dispose'
 import { blobShadow, P, solid, solidMix, type V3 } from '../../../engine3d/geo'
+import { toon } from '../../../engine3d/toon'
 import type { Rig } from '../../../engine3d/characters/animal'
-import { inkPieces } from './model'
+import { inkHull, inkPieces, toonPiece } from './model'
 import url from './models/dad.glb?url'
 
 /** How tall he stands (meters; the 1 m model's top is his horn tip): the code-built Dad's horn tip (LOOKS.nick at 1.7
@@ -60,6 +67,14 @@ const SMILE_ARC = 0.8
  *  the ball there (4 mm), and those hidden triangles get no ink. */
 const SHOULDER: V3 = [0.1652, 0.4776, 0.0033]
 const BALL = 0.0635
+/** For the barber (Blender axes: x, y toward the back, z up). His hair's browns on the recolored texture; the hair as
+ *  an ellipsoid (its middle and half-sizes, fitted to hair_cap); the middle of his left eyebrow on the face; his horn's
+ *  root (the middle of its open rim) and tip. */
+export const DAD_HAIR = ['#9A7B68', '#8F7160']
+const DOME = { c: [0, -0.024, 0.728], r: [0.185, 0.205, 0.181] }
+const BROW = [0.0937, -0.205, 0.763]
+const HORN_ROOT = [0, -0.1158, 0.8815]
+const HORN_TIP = [0, -0.1707, 1]
 
 let model: GLTF | null = null
 let ready: Promise<GLTF> | null = null
@@ -127,6 +142,9 @@ function poseArm(arm: Object3D, s: -1 | 1) {
 /** A point of the model (three.js axes: x, y up, z forward) in the head pivot's space. */
 const toHead = (p: Vector3): V3 => [p.x, p.y - NECK_Z, p.z + NECK_Y]
 
+// The bald head's two pieces as one shape for its ink hull, once per model (clones share its geometries).
+const skulls = new WeakMap<BufferGeometry, BufferGeometry>()
+
 // The smile's beads, traced once per face mesh (clones share its geometry) and kept for the session.
 const traced = new WeakMap<BufferGeometry, V3[]>()
 /** The smile as head-local points along a gentle arc under his nose, each on his muzzle and stood 1 mm off it. */
@@ -173,11 +191,32 @@ export function buildDadRig(gltf: GLTF, bag: Bag): Rig {
   // The ink, piece by piece. No ink on the bit of shirt tucked inside each sleeve's ball; none round his eye sockets
   // (the face's hull drew a heavy black lash over each eye); and none on his brows, which are thin dark shapes already.
   const named = (re: RegExp) => meshes.filter((m) => re.test(m.name))
-  inkPieces(named(/^(?!face|brow)/), (x, y, z = 0) => Math.hypot(Math.abs(x) - SHOULDER[0], y - SHOULDER[1], z + SHOULDER[2]) < BALL - 0.002, BODY_INK)
+  inkPieces(named(/^(?!face|brow|head_bald|hair_cap)/), (x, y, z = 0) => Math.hypot(Math.abs(x) - SHOULDER[0], y - SHOULDER[1], z + SHOULDER[2]) < BALL - 0.002, BODY_INK)
   inkPieces(named(/^face/), (x, y, z = 0) => z > 0.1 && Math.hypot(Math.abs(x) - EYE_X, y - EYE_Z) < EYE_R + 0.012, BODY_INK, FACE_LIFT)
   inkPieces(named(/^brow/), () => true, BODY_INK)
+  // The barber's pieces, hidden until his strands are worn: the bald head (its face part textured like the face, its
+  // scalp colored by its vertices, one ink hull round both) and the hair cap (cap.ts gives it its material and ink).
+  const bald = scene.getObjectByName('head_bald')
+  const cap = scene.getObjectByName('hair_cap')
+  const skins = named(/^head_bald/)
+  if (!bald || skins.length !== 2 || !(cap instanceof Mesh)) throw new Error('dad.glb has no head_bald or hair_cap')
+  for (const m of skins) {
+    if ((m.material as { map?: unknown }).map) toonPiece(m)
+    else m.material = toon('#ffffff', true)
+  }
+  let skull = skulls.get(skins[0].geometry)
+  if (!skull) {
+    skull = mergeGeometries(skins.map((m) => new BufferGeometry().setAttribute('position', m.geometry.attributes.position).setIndex(m.geometry.index)))
+    skulls.set(skins[0].geometry, skull)
+  }
+  const baldInk = inkHull(skull, false, (x, y, z = 0) => z > 0.1 && Math.hypot(Math.abs(x) - EYE_X, y - EYE_Z) < EYE_R + 0.012, BODY_INK, FACE_LIFT)
+  baldInk.scale.setScalar(S)
+  bald.add(baldInk)
+  bald.visible = false
+  cap.visible = false
 
   const [body, head, eyes, armL, armR, tail, legL, legR] = ['body', 'head', 'eyes', 'armL', 'armR', 'tail', 'legL', 'legR'].map(node)
+  const [ownFace, ownHair, hornMesh] = ['face_mesh', 'hair_mesh', 'horn'].map(node)
   // His eyeballs ride in `eyes`, so a silly face (face.ts) that hides them hides his; but a scene squashing `eyes` (a nap,
   // a squint) would bare the dark sockets behind them, so its scale is ignored (he blinks with his lids). The silly
   // faces are drawn where his eyeballs are (`eyeBox`, in the pivot's space).
@@ -212,6 +251,21 @@ export function buildDadRig(gltf: GLTF, bag: Bag): Rig {
   const onHead = (x: number, z: number, y: number): V3 => [x, z - NECK_Z, -y + NECK_Y]
   /** A model-meter point at his size. */
   const sc = (p: V3): V3 => [p[0] * S, p[1] * S, p[2] * S]
+
+  // His horn on a pivot at its root, +y along it, so the barber's snip can squash and stretch it along itself. (An
+  // inner group undoes the pivot, so the horn's own mesh stays where the model has it.)
+  const hornAt = new Vector3(...sc(onHead(HORN_ROOT[0], HORN_ROOT[2], HORN_ROOT[1])))
+  const hornUp = new Vector3(...sc(onHead(HORN_TIP[0], HORN_TIP[2], HORN_TIP[1]))).sub(hornAt)
+  const hornLong = hornUp.length()
+  const horn = new Group()
+  horn.position.copy(hornAt)
+  horn.quaternion.setFromUnitVectors(yAxis, hornUp.normalize())
+  const unhorn = new Group()
+  unhorn.quaternion.copy(horn.quaternion).invert()
+  unhorn.position.copy(hornAt).negate().applyQuaternion(unhorn.quaternion)
+  horn.add(unhorn)
+  head.add(horn)
+  unhorn.add(hornMesh)
 
   // The smile: little ink beads along a gentle curve under his nose, each sitting on the muzzle.
   const smile = traceSmile((head.getObjectByName('face_mesh') as Mesh).geometry)
@@ -271,6 +325,16 @@ export function buildDadRig(gltf: GLTF, bag: Bag): Rig {
     // Measured on the face mesh (model meters, Blender z up and -y forward as onHead takes them): a hat goes round his
     // head where it is 0.38 wide (z 0.84, behind the horn), the nose tip, and the face between his eyes.
     spots: { crown: sc(onHead(0, 0.84, -0.03)), hat: 0.19 * S, nose: sc(onHead(0, 0.655, -0.246)), eyes: sc(onHead(0, 0.7, -0.218)) },
+    barber: {
+      own: [ownFace, ownHair],
+      bald,
+      cap,
+      colors: DAD_HAIR,
+      dome: { c: sc(onHead(DOME.c[0], DOME.c[2], DOME.c[1])), r: [DOME.r[0] * S, DOME.r[2] * S, DOME.r[1] * S] },
+      brows: [sc(onHead(-BROW[0], BROW[2], BROW[1])), sc(onHead(BROW[0], BROW[2], BROW[1]))],
+      horn,
+      tip: hornLong,
+    },
     blink(open: number) {
       const shut = (1 - open) / 0.9
       for (const lid of lids) {

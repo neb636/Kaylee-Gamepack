@@ -1,7 +1,7 @@
 # Modelled 3D characters (Tripo → Blender → the rig)
 
 Kaylee (`characters/model.ts`), Mom (`characters/mom-model.ts`) and Dad (`characters/dad-model.ts`) are modelled vinyl
-toys (the barber shop keeps the code-built Dad, whose round head the barber's strands grow on). Everyone else is code-built
+toys. Everyone else is code-built
 (`docs/characters.md`), which costs no credits; sculpting a code-built head is often enough. A modelled character must
 plug into the **same `Rig`** (body, head, arms, legs, tail, eyes, mouth on their own pivots) so every walk, wave, wai,
 outfit and voice keeps working. Tripo credits cost money: ask the user first (AGENTS.md).
@@ -85,5 +85,22 @@ The family moves by code turning rigid pivots, so cut the mesh into pieces inste
   `nose`, `eyes`), `Rig.wardrobe` (outfits fitted to the model's measured shape in `model-wear.ts`).
 - **QA:** the lab (`#/world/characters/<id>`) from every side, then `node scripts/qa-mom.mjs --who=<id>` (after a
   build) for every Thailand section with the character outlined and close-ups.
+
+## A head the barber can work on (Dad)
+
+Tripo's hair is the outside of the head painted brown: take the hair piece off and there is a hole. For the Barber
+Salon, `scripts/dad-barber-head.py` (run in Blender on `dad-rig.blend`, before the export) adds two pieces under `head`,
+hidden until the barber's hair is worn (`Rig.barber`, `games/barber/mane.ts`):
+
+- `head_bald`: the face and a scalp as one welded skin. The scalp is the hair's surface smoothed and sunk 9 mm, and the
+  ridge the fringe sat on is smoothed away. The scalp is a second material with vertex colors (the forehead's mint
+  measured on the recolored texture), so no seam shows.
+- `hair_cap`: the hair, finer and welded (no UVs, so no split vertices), with a skirt round its edge and a `down` shape
+  key just under the scalp. `games/barber/cap.ts` moves every point between the two, colors it and puffs it, following
+  the strands rooted nearest: at his own length no strands show and he looks like himself, a snip on hair at his own
+  length shaves that patch, the tonic grows it back.
+
+Export with `export_morph=True, export_morph_normal=False, export_vertex_color='MATERIAL'`. Other scenes are untouched:
+they show `face_mesh` and `hair_mesh` as before unless he wears a hairdo from the barber (`hair` param).
 
 Open: the wai's hands don't meet with tilted arms; the painted mouth looks a little toothy close up.
