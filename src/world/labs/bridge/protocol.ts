@@ -12,7 +12,12 @@
 // - `lab.ask`: "Ask agent" (M4): the extension fills the lab agent's prompt, puts the `lab` chip on it and shows the
 //   agent pane (unfolding it if it was folded away). Never sent: the person presses Send. Without it (an older
 //   extension) the page calls DimSum's own `composer.setDraft` and `composer.focus`.
-// The page hears `task.*`, `files.changed` for lines, casts and clips, and its agent's `agent.turn.finished` (M4).
+// - `lab.saveColors` (M5): Dad's texture colors into dad-colors.json (the character lab's Colors), queued like the
+//   other saves. `lab.run` then takes `dad.texture` to recolor his GLB, and `qa.art-pass` for a contact sheet.
+// - `lab.savePng` (M5): a PNG from the page (the character lab's Export, the camera lab's picture) into qa-output/lab/.
+// - `lab.ask` (M5) also attaches a picture: the page's own (`attach`) or the frame as shown (`capture`).
+// The page hears `task.*`, `files.changed` for lines, casts, clips and models, and its agent's `agent.turn.finished`
+// (M4).
 //
 // extension → page (M4):
 // - `lab.navigate` {path}: open another lab link in place (`lab.show`, for the agent to show the person something).
@@ -35,6 +40,8 @@ export interface LabHere {
   tab?: LabTabId
   /** A short name for where it is, for people ("Feel · thailand/boat-trip"). */
   label: string
+  /** The source file of what's shown, when the lab knows it (a character's look or model code), for the agent (M5). */
+  file?: string
 }
 
 /** The longest `path` the extension keeps: a deep link with every knob in it stays well under this. */
@@ -49,6 +56,8 @@ export const LAB_METHODS = {
   plan: 'lab.plan',
   run: 'lab.run',
   ask: 'lab.ask',
+  saveColors: 'lab.saveColors',
+  savePng: 'lab.savePng',
 } as const
 
 /** The page's own methods, which the extension calls (M4). */
@@ -57,11 +66,29 @@ export const PAGE_METHODS = {
   saved: 'lab.saved',
 } as const
 
-/** `lab.ask`: words to add to the lab agent's prompt (below what's there), and where the lab is now. */
+/** `lab.ask`: words to add to the lab agent's prompt (below what's there; none: only the picture), where the lab is
+ *  now, and a picture to attach: the page's own (`attach`, a PNG) or the frame as it's shown (`capture`) (M5). */
 export interface AskParams {
   text: string
   here?: LabHere
+  capture?: boolean
+  attach?: PngParams
 }
+/** A PNG from the page: `name` without `.png` (letters, digits, - and _), and its bytes. */
+export interface PngParams {
+  name: string
+  data: Uint8Array
+}
+/** The most a PNG from the page may weigh (a 2x iPad canvas is a few MB). */
+export const MAX_PNG = 25 * 1024 * 1024
+/** A file name the lab may write into qa-output/lab (no path, nothing that climbs out). */
+export const isPngName = (name: unknown): name is string => typeof name === 'string' && /^[A-Za-z0-9][\w-]{0,79}$/.test(name)
+/** A name made safe for `isPngName` (the lab's export names come from cast ids, poses and screen sizes). */
+export const pngName = (name: string) => (name.replace(/[^\w-]+/g, '-').replace(/^[^A-Za-z0-9]+/, '').slice(0, 80) || 'lab')
+/** Whether `bytes` start like a PNG. */
+export const isPngBytes = (bytes: unknown): bytes is Uint8Array =>
+  bytes instanceof Uint8Array && bytes.length > 8 && bytes.length <= MAX_PNG && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47
+export type SavePngResult = { path: string } | { error: string }
 /** The longest Ask the extension takes (a feel note with every knob is a few KB). */
 export const MAX_ASK = 20000
 
@@ -78,6 +105,7 @@ export type SavedNote =
   | { method: typeof LAB_METHODS.saveKnobs; result: SaveKnobsResult }
   | { method: typeof LAB_METHODS.saveLine; params: SaveLineParams; result: SaveLineResult }
   | { method: typeof LAB_METHODS.saveCast; params: SaveCastParams; result: SaveCastResult }
+  | { method: typeof LAB_METHODS.saveColors; params: SaveColorsParams; result: SaveColorsResult }
 
 /** A file an agent turn changed (DimSum's CheckpointChange). */
 export interface TurnFile {
@@ -99,7 +127,7 @@ export const LAB_EVENTS = {
   files: 'files.changed',
   turnFinished: 'agent.turn.finished',
 } as const
-export const LAB_FILE_GLOBS = ['src/**/lines.ts', 'src/**/cast.json', 'src/**/voice/*.mp3', 'src/**/voice-map.json'] as const
+export const LAB_FILE_GLOBS = ['src/**/lines.ts', 'src/**/cast.json', 'src/**/voice/*.mp3', 'src/**/voice-map.json', 'src/**/*.glb'] as const
 
 /** DimSum's composer methods the page may call: it fills in the lab agent's prompt and puts the cursor there; only the
  *  person sends it. (The `lab` chip is the extension's: it follows `lab.here`.) */
@@ -195,11 +223,38 @@ export interface VoicePlan {
 }
 export type PlanResult = { plan: VoicePlan; runId: string } | { error: string; runId?: string }
 
-/** The paid tasks the page may ask for, through `lab.run` only. */
-export const RUN_TASKS = ['voice.record', 'sfx.make'] as const
+/** The tasks the page may ask for, through `lab.run` only: the paid ones (DimSum confirms each), Dad's recolor and a
+ *  character's contact sheet (M5). */
+export const RUN_TASKS = ['voice.record', 'sfx.make', 'dad.texture', 'qa.art-pass'] as const
 export type RunTaskId = (typeof RUN_TASKS)[number]
-export type RunParams = { taskId: 'voice.record'; args: { place: VoicePlace } } | { taskId: 'sfx.make'; args: { folder: string; ids?: string } }
+export type RunParams =
+  | { taskId: 'voice.record'; args: { place: VoicePlace } }
+  | { taskId: 'sfx.make'; args: { folder: string; ids?: string } }
+  | { taskId: 'dad.texture'; args: Record<string, never> }
+  | { taskId: 'qa.art-pass'; args: { id: string; lineup?: string; actions?: string } }
 export type RunResult = { runId: string; state: string } | { refused: 'secrets'; missing: string[] } | { error: string }
+
+/** The tasks that build dist/ first (`before: build`) and `verify`, which builds it too: one at a time in a worktree. */
+export const BUILDS = ['build', 'reel', 'qa.art-pass', 'qa.screens'] as const
+export const VERIFY = 'verify'
+/** A cast id (the character lab's), as qa.art-pass takes it. */
+export const isCastId = (id: unknown): id is string => typeof id === 'string' && /^[a-z0-9-]{1,60}$/.test(id)
+export const isCastIds = (ids: unknown): ids is string => typeof ids === 'string' && ids.length <= 400 && /^[a-z0-9-]+(,[a-z0-9-]+)*$/.test(ids)
+
+// ---------------------------------------------------------------- characters: Dad's colors (M5)
+
+/** dad-colors.json: the color each of Dad's texture families goes to (scripts/dad-texture.mjs --colors). */
+export const DAD_COLORS_FILE = 'src/world/places/thailand/characters/models/dad-colors.json'
+export const DAD_FAMILIES = ['mint', 'shirt', 'lilac', 'khaki', 'hair', 'pink', 'cream', 'horn'] as const
+export type DadFamily = (typeof DAD_FAMILIES)[number]
+export type DadColors = Partial<Record<DadFamily, string>>
+export const isHexColor = (c: unknown): c is string => typeof c === 'string' && /^#[0-9A-Fa-f]{6}$/.test(c)
+/** `lab.saveColors`: the families to change (`to`) and what the lab showed for them (`from`; a family changed since is refused). */
+export interface SaveColorsParams {
+  to: DadColors
+  from: DadColors
+}
+export type SaveColorsResult = { saved: true; changed: boolean } | { saved: false; reason: 'changed' | 'not-json' | 'no-file' | 'failed'; message: string }
 
 /** A sound-effects folder `sfx.make` may run in (tasks.json's pattern). */
 export const isSfxFolder = (folder: unknown): folder is string =>

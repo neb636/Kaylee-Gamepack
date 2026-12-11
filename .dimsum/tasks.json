@@ -78,6 +78,67 @@
       "outputs": ["src/world/places/**/*.mp3", "art/source/sfx/**/*.mp3"],
       "concurrency": "queue",
       "agents": true
+    },
+    "dad.texture": {
+      "label": "Recolor Dad's texture",
+      "description": "Shifts Dad's texture colors to dad-colors.json (scripts/dad-texture.mjs on the Blender export in art/source/models/dad/) and rewrites dad.glb, with a before/now sheet in qa-output/lab/dad-colors.png. Free.",
+      "command": ["node", "scripts/dad-texture.mjs", "art/source/models/dad/dad-rig.glb", "src/world/places/thailand/characters/models/dad.glb",
+                  "--colors=src/world/places/thailand/characters/models/dad-colors.json", "--sheet", "qa-output/lab/dad-colors.png"],
+      "outputs": ["src/world/places/thailand/characters/models/dad.glb", "qa-output/lab/dad-colors.png"],
+      "agents": true
+    },
+
+    "build": {
+      "label": "Build",
+      "description": "npm run build (dist/), which the reel and the QA tasks film.",
+      "command": ["npm", "run", "build"],
+      "notify": "never"
+    },
+    "reel": {
+      "label": "Film a reel",
+      "description": "scripts/reel.mjs: qa.mjs moments or #/world/... links (~seconds) filmed into review/reel/<name>.mp4 and .gif, after a build.",
+      "before": ["build"],
+      "command": ["node", "scripts/reel.mjs", "${name}", "${moments}", "--viewport=${viewport}"],
+      "args": {
+        "name": { "type": "string", "pattern": "[a-z0-9-]+", "maxLength": 80 },
+        "moments": { "type": "array", "items": { "type": "string", "pattern": "[A-Za-z0-9#/?=&.,~_%:+@-]+", "maxLength": 2000 } },
+        "viewport": { "type": "string", "enum": ["ipad-portrait", "ipad-landscape", "ipadpro-portrait", "ipadpro-landscape", "iphone-portrait", "iphone-landscape", "iphonemax-portrait", "desktop", "laptop"], "default": "ipad-landscape" }
+      },
+      "outputs": ["review/reel/*"],
+      "concurrency": "queue",
+      "agents": true
+    },
+    "qa.art-pass": {
+      "label": "Character contact sheet",
+      "description": "scripts/qa-art-pass.mjs: one character from every side, its face, actions and an optional lineup, in qa-output/art-pass/<id>.jpg (the last one kept as <id>-prev.jpg), after a build.",
+      "before": ["build"],
+      "command": ["node", "scripts/qa-art-pass.mjs", "${id}", "--lineup=${lineup}", "--actions=${actions}"],
+      "args": {
+        "id": { "type": "string", "pattern": "[a-z0-9-]+", "maxLength": 60 },
+        "lineup": { "type": "string", "pattern": "[a-z0-9,-]+", "maxLength": 400, "optional": true },
+        "actions": { "type": "string", "pattern": "[a-z0-9,-]+", "maxLength": 200, "optional": true }
+      },
+      "outputs": ["qa-output/art-pass/*"],
+      "concurrency": "queue",
+      "agents": true
+    },
+    "qa.screens": {
+      "label": "Screenshots on every screen",
+      "description": "scripts/qa-screens.mjs: every Around the World screen at iPad and iPhone sizes (or only these viewports and routes) in qa-output/<browser>-<viewport>/, after a build. Up to 20 minutes.",
+      "before": ["build"],
+      "command": ["node", "scripts/qa-screens.mjs", "--only=${viewports}", "--routes=${routes}"],
+      "args": {
+        "viewports": { "type": "string", "pattern": "[a-z,-]+", "maxLength": 200, "optional": true },
+        "routes": { "type": "string", "pattern": "[A-Za-z0-9,_-]+", "maxLength": 400, "optional": true }
+      },
+      "outputs": ["qa-output/**/*.png"],
+      "agents": true
+    },
+    "verify": {
+      "label": "npm run verify",
+      "description": "Every check a PR needs (rules, voice lines, heavy imports, timers, knobs, the code map, typecheck and build).",
+      "command": ["npm", "run", "verify"],
+      "agents": true
     }
   }
 }

@@ -14,14 +14,20 @@
 // turn; a direct save made while the agent works waits for its turn to end (so Undo never takes it too); the tab says
 // what finished while nobody looked; and the agent can see the lab with `dimsum command call lab.capture`,
 // `lab.consoleErrors`, `lab.show` and `lab.here` (hub.ts).
+//
+// M5, characters and camera: Ask attaches a picture (the studio's, or the frame as shown) and the `lab` chip names the
+// character's source file; Export saves a PNG into qa-output/lab (`lab.savePng`) or attaches it; Dad's Colors save into
+// dad-colors.json (`lab.saveColors`) and Regenerate runs `dad.texture` (`lab.run`), whose before/now sheet shows in the
+// drawer; Contact sheet runs `qa.art-pass`. The header's Run menu films a reel of the view, takes every screen's
+// screenshots, or runs `npm run verify` (never beside a task that builds dist/ too).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { defineExtension, type ExtensionContext, type ServiceState, type TaskRun, type ViewComponentProps } from "@dimsum/sdk";
-import { COMPOSER, LAB_EVENTS, LAB_FILE_GLOBS, LAB_METHODS, isLabPath, linesFileOf, type LabHere } from "../../../src/world/labs/bridge/protocol";
+import { BUILDS, COMPOSER, LAB_EVENTS, LAB_FILE_GLOBS, LAB_METHODS, VERIFY, isLabPath, linesFileOf, type LabHere, type RunResult } from "../../../src/world/labs/bridge/protocol";
 import { ChangesDrawer } from "./changes";
 import { LabHub, labStatus, type LabEntry, type LastTurn } from "./hub";
-import { labMethods, saveCast, saveKnobs, saveLine } from "./methods";
+import { labMethods, saveCast, saveColors, saveKnobs, saveLine, savePng } from "./methods";
 import { object, optional, string } from "./schema";
-import { followRun, isActive, planVoice, runPaid, runState } from "./tasks";
+import { distClash, followRun, isActive, planVoice, runState, runTask, type LabRun } from "./tasks";
 
 const VIEW = "lab.view";
 const DEFAULT_PATH = "/#/world/lab";
@@ -112,6 +118,7 @@ function LabView({ ctx, hub, props, onMount }: { ctx: ExtensionContext; hub: Lab
   const [here, setHere] = useState<LabHere | undefined>();
   const [branch, setBranch] = useState<string>();
   const [ipad, setIpad] = useState(false);
+  const [menu, setMenu] = useState(false);
   const dev = ctx.services?.use("dev");
   const agent = useLabAgent(ctx, props);
   // The view's width, read before the first paint, for the split's first size (Split reads its size once).
@@ -181,8 +188,8 @@ function LabView({ ctx, hub, props, onMount }: { ctx: ExtensionContext; hub: Lab
   useEffect(() => void chip(here), [agent, here?.label, dev?.url]);
 
   // The page's calls. Handlers read the latest props through a ref, so the methods stay the same.
-  const latest = useRef({ setState, setHere, chip });
-  latest.current = { setState, setHere, chip };
+  const latest = useRef({ setState, setHere, chip, run: (_: LabRun): Promise<RunResult> => Promise.resolve({ error: "not ready" }) });
+  Object.assign(latest.current, { setState, setHere, chip });
   const methods = useMemo(() => labMethods({
     here: (h) => {
       latest.current.setHere(h);
@@ -202,25 +209,34 @@ function LabView({ ctx, hub, props, onMount }: { ctx: ExtensionContext; hub: Lab
       saved: r.saved ? [`${params.speaker}'s levers`] : [],
       refused: r.saved ? [] : [`${params.speaker}'s levers: ${r.message}`],
     }), (message) => ({ saved: false, reason: "failed", message })),
-    ask: ({ text, here: h }) => {
+    saveColors: (params) => hub.save(entry, () => saveColors(ctx.files!, params), (result) => ({ method: LAB_METHODS.saveColors, params, result }), (r) => ({
+      saved: r.saved ? ["Dad's colors"] : [],
+      refused: r.saved ? [] : [`Dad's colors: ${r.message}`],
+    }), (message) => ({ saved: false, reason: "failed", message })),
+    // qa-output is gitignored: a turn never counts it, so a picture never waits for the agent.
+    savePng: (params) => savePng(ctx.files!, params),
+    ask: ({ text, here: h, capture, attach }) => {
       if (h) {
         latest.current.setHere(h);
         latest.current.setState({ path: h.path });
         entry.here = h;
       }
-      return hub.ask(entry, text, () => latest.current.chip(h ?? entry.here));
+      return hub.ask(entry, text, () => latest.current.chip(h ?? entry.here), { capture, attach });
     },
     baseLines: async (place) => ({ text: (await ctx.sourceControl?.original(linesFileOf(place), "default").catch(() => null)) ?? null }),
     plan: (place) => planVoice(ctx, place),
-    run: async (params) => {
-      const dirty = await hub.dirtyNow();
-      return runPaid(ctx, params, (started) => {
-        hub.ranFrom(started.id, dirty);
-        latest.current.setState({ runId: started.id, drawer: "task" });
-        followRun(ctx, started);
-      });
-    },
+    run: (params) => latest.current.run(params),
   }), []);
+  // A run for the page or the header: the drawer follows it, and its undo spares what was changed before it.
+  const startRun = async (params: LabRun) => {
+    const dirty = await hub.dirtyNow();
+    return runTask(ctx, params, (started) => {
+      hub.ranFrom(started.id, dirty);
+      latest.current.setState({ runId: started.id, drawer: "task" });
+      followRun(ctx, started);
+    });
+  };
+  latest.current.run = startRun;
   // `agent` is read for each call and event, so a new session needs no reconnect.
   const bridge = useMemo(() => ({
     methods,
@@ -249,12 +265,14 @@ function LabView({ ctx, hub, props, onMount }: { ctx: ExtensionContext; hub: Lab
           style={styles.frame}
         />
         {ipad && dev ? <IpadCard ctx={ctx} dev={dev} path={path} onClose={() => setIpad(false)} /> : null}
+        {menu ? <RunCard ctx={ctx} here={here} path={path} onRun={startRun} onClose={() => setMenu(false)} /> : null}
       </div>
       {drawer === "changes" && saved.lastTurn ? (
         <ChangesDrawer ctx={ctx} agent={agent} last={saved.lastTurn} busy={agentBusy} styles={styles} onClose={() => setState({ drawer: false })} />
       ) : drawer && saved.runId ? (
         <TaskDrawer ctx={ctx} runId={saved.runId} onClose={() => setState({ drawer: false })}
-          onUndo={agent ? (r) => void hub.askRestore(entry, r).catch((error: unknown) => console.warn("Lab: couldn't ask the agent:", error)) : undefined} />
+          onUndo={agent ? (r) => void hub.askRestore(entry, r).catch((error: unknown) => console.warn("Lab: couldn't ask the agent:", error)) : undefined}
+          onAttach={agent ? (name, bytes) => void hub.ask(entry, "", () => latest.current.chip(entry.here), { attach: { name, data: bytes } }).catch((error: unknown) => console.warn("Lab: couldn't attach:", error)) : undefined} />
       ) : null}
     </div>
   );
@@ -279,8 +297,11 @@ function LabView({ ctx, hub, props, onMount }: { ctx: ExtensionContext; hub: Lab
             {running ? `${run?.label ?? "Task"}${percent !== undefined ? ` ${percent}%` : "…"}` : "Last run"}
           </button>
         ) : null}
+        <button type="button" style={styles.button} aria-expanded={menu} title="A reel of this view, a character's contact sheet, every screen's screenshots, npm run verify" onClick={() => { setMenu(!menu); setIpad(false); }}>
+          Run…
+        </button>
         {dev?.lanAllowed ? (
-          <button type="button" style={styles.button} aria-expanded={ipad} onClick={() => setIpad(!ipad)}>
+          <button type="button" style={styles.button} aria-expanded={ipad} onClick={() => { setIpad(!ipad); setMenu(false); }}>
             Open on iPad
           </button>
         ) : null}
@@ -339,6 +360,7 @@ function labContext(here: LabHere, url: string | undefined) {
     "The person is looking at Kaylee's lab in DimSum (the Lab view beside this session), on this worktree's own dev server.",
     `Where: ${here.label}`,
     `Link: ${url ? new URL(here.path, url).href : here.path}`,
+    ...(here.file ? [`Source: ${here.file}`] : []),
     "To see it: `dimsum command call lab.capture '{\"name\":\"x\"}'` (a PNG in qa-output/lab), `lab.consoleErrors`, `lab.here`, and `lab.show '{\"path\":\"/#/world/...\"}'` to show the person a link.",
   ].join("\n");
 }
@@ -363,8 +385,11 @@ function ServiceDot({ service }: { service: ServiceState | undefined }) {
  * The drawer under the frame: a run's output as it happens, its progress, and Cancel. After a run that changed files
  * (a recording), "Ask agent to undo it": DimSum can't undo a task run (G3), so the agent's prompt asks it to put them back.
  */
-function TaskDrawer({ ctx, runId, onClose, onUndo }: { ctx: ExtensionContext; runId: string; onClose: () => void; onUndo?: (run: TaskRun) => void }) {
+function TaskDrawer({ ctx, runId, onClose, onUndo, onAttach }: {
+  ctx: ExtensionContext; runId: string; onClose: () => void; onUndo?: (run: TaskRun) => void; onAttach?: (name: string, bytes: Uint8Array) => void;
+}) {
   const run = ctx.tasks?.useRun(runId);
+  const picture = useRunPicture(ctx, run);
   const active = isActive(run);
   const value = run?.progress?.value;
   const [cancelling, setCancelling] = useState(false);
@@ -395,7 +420,18 @@ function TaskDrawer({ ctx, runId, onClose, onUndo }: { ctx: ExtensionContext; ru
         {run ? <button type="button" style={styles.button} onClick={() => ctx.tasks?.open(runId)}>Open in tab</button> : null}
         <button type="button" style={styles.button} aria-label="Close the task output" onClick={onClose}>Close</button>
       </div>
-      <div style={styles.output}>{run ? <ctx.ui.TaskOutput runId={runId} /> : null}</div>
+      <div style={styles.drawerBody}>
+        <div style={styles.output}>{run ? <ctx.ui.TaskOutput runId={runId} /> : null}</div>
+        {picture ? (
+          <figure style={styles.picture}>
+            <img src={picture.url} alt={picture.file} title={picture.file} style={styles.pictureImg} />
+            <figcaption style={styles.pictureCaption}>
+              <span style={{ ...styles.muted, ...styles.runState }} title={picture.file}>{picture.file}</span>
+              {onAttach ? <button type="button" style={styles.button} title="Adds this picture to the agent's prompt" onClick={() => onAttach(picture.name, picture.bytes)}>Attach to agent</button> : null}
+            </figcaption>
+          </figure>
+        ) : null}
+      </div>
     </section>
   );
 }
@@ -466,7 +502,15 @@ const styles = {
   runState: { flex: "1 1 120px", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" },
   bar: { position: "relative", flex: "1 1 80px", maxWidth: 220, height: 6, borderRadius: 3, background: "var(--wb-border)", overflow: "hidden" },
   fill: { position: "absolute", left: 0, top: 0, bottom: 0, borderRadius: 3, background: "var(--wb-accent)" },
-  output: { flex: 1, minHeight: 0, position: "relative" },
+  output: { flex: 1, minHeight: 0, minWidth: 0, position: "relative" },
+  drawerBody: { flex: 1, minHeight: 0, display: "flex" },
+  picture: { flex: "0 1 45%", minWidth: 0, margin: 0, display: "flex", flexDirection: "column", borderLeft: "1px solid var(--wb-border)", background: "var(--wb-bg-raised)" },
+  pictureImg: { flex: 1, minHeight: 0, width: "100%", objectFit: "contain" },
+  pictureCaption: { display: "flex", alignItems: "center", gap: "var(--wb-space-2)", padding: "var(--wb-space-1) var(--wb-space-2)", fontSize: "var(--wb-font-size-xs)" },
+  menuItem: {
+    display: "grid", gap: 2, width: "100%", textAlign: "left", padding: "var(--wb-space-2) var(--wb-space-3)", borderRadius: "var(--wb-radius-sm)",
+    border: "1px solid var(--wb-border)", background: "var(--wb-bg-panel)", color: "var(--wb-text-primary)", font: "inherit", cursor: "pointer",
+  },
   split: { flex: 1, minHeight: 0 },
   agent: { height: "100%", minWidth: 0 },
   card: {
@@ -478,3 +522,89 @@ const styles = {
   row: { display: "flex", gap: "var(--wb-space-2)" },
   text: { margin: 0, color: "var(--wb-text-secondary)", whiteSpace: "normal" },
 } satisfies Record<string, CSSProperties>;
+
+/** The picture a finished run made, shown beside its output: Dad's before/now sheet, a character's contact sheet. */
+const RUN_PICTURES: Record<string, (run: TaskRun) => string | undefined> = {
+  "dad.texture": () => "qa-output/lab/dad-colors.png",
+  "qa.art-pass": (run) => (typeof run.args?.id === "string" && /^[a-z0-9-]+$/.test(run.args.id) ? `qa-output/art-pass/${run.args.id}.jpg` : undefined),
+};
+
+function useRunPicture(ctx: ExtensionContext, run: TaskRun | undefined) {
+  const file = run?.state === "succeeded" ? RUN_PICTURES[run.taskId]?.(run) : undefined;
+  const [picture, setPicture] = useState<{ file: string; name: string; url: string; bytes: Uint8Array }>();
+  useEffect(() => {
+    setPicture(undefined);
+    if (!file || !ctx.files) return;
+    let live = true;
+    // DimSum's window allows data: pictures (not blob:).
+    ctx.files.readBytes(file).then(({ bytes }) => {
+      if (!live) return;
+      const type = file.endsWith(".jpg") ? "image/jpeg" : "image/png";
+      setPicture({ file, name: file.split("/").pop()!.replace(/\.\w+$/, ""), bytes, url: `data:${type};base64,${base64(bytes)}` });
+    }, () => undefined);
+    return () => { live = false; };
+  }, [file, run?.id, run?.endedAt]);
+  return picture;
+}
+
+function base64(bytes: Uint8Array) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+/** The cast id (and the rest of the lineup) a character lab link shows: `/#/world/characters/<id>?lineup=a,b`. */
+function castOf(path: string): { id: string; lineup?: string } | undefined {
+  const m = /^\/#\/world\/characters\/([a-z0-9-]+)(?:\?(.*))?$/.exec(path);
+  if (!m) return undefined;
+  const lineup = new URLSearchParams(m[2] ?? "").get("lineup")?.split(",").filter((x) => /^[a-z0-9-]+$/.test(x) && x !== m[1]) ?? [];
+  return { id: m[1], ...(lineup.length ? { lineup: lineup.join(",") } : {}) };
+}
+
+/** A reel's name and its one moment from where the lab is: the view as a link, watched for six seconds. */
+function reelOf(here: LabHere | undefined, path: string) {
+  const moment = `${path.replace(/^\//, "")}~6`;
+  const name = `lab-${(here?.label ?? "view").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`.slice(0, 80).replace(/-+$/, "");
+  return /^#\/[A-Za-z0-9#/?=&.,~_%:+@-]+$/.test(moment) ? { name, moments: [moment] } : undefined;
+}
+
+/**
+ * The header's Run menu: a reel of the view, a character's contact sheet, every screen's screenshots, `npm run verify`.
+ * They run in DimSum (the drawer follows them). `verify` builds dist/ like the others build it first, so it waits
+ * for them and they for it.
+ */
+function RunCard({ ctx, here, path, onRun, onClose }: { ctx: ExtensionContext; here: LabHere | undefined; path: string; onRun: (params: LabRun) => Promise<RunResult>; onClose: () => void }) {
+  ctx.tasks?.useRuns();
+  const [error, setError] = useState<string>();
+  const cast = castOf(path);
+  const reel = reelOf(here, path);
+  const go = async (params: LabRun) => {
+    setError(undefined);
+    const result = await onRun(params);
+    if ("error" in result) setError(result.error);
+    else if ("refused" in result) setError(`Missing ${result.missing.join(", ")}`);
+    else onClose();
+  };
+  const item = (label: string, detail: string, params: LabRun | undefined, why?: string) => {
+    const clash = params ? distClash(ctx, params.taskId) : undefined;
+    const off = !params || Boolean(clash);
+    return (
+      <button key={label} type="button" style={{ ...styles.menuItem, ...(off ? { opacity: 0.55, cursor: "default" } : {}) }} disabled={off} title={clash ?? why ?? detail} onClick={() => params && void go(params)}>
+        <strong>{label}</strong>
+        <span style={styles.muted}>{clash ?? (params ? detail : why)}</span>
+      </button>
+    );
+  };
+  return (
+    <div style={{ ...styles.card, width: 300, justifyItems: "stretch" }} role="dialog" aria-label="Run">
+      {item(cast ? `Contact sheet: ${cast.id}` : "Contact sheet", `Every side, the face${cast?.lineup ? " and the lineup" : ""}, after a build (qa-output/art-pass/${cast?.id ?? "<id>"}.jpg).`,
+        cast ? { taskId: "qa.art-pass", args: { id: cast.id, ...(cast.lineup ? { lineup: cast.lineup } : {}) } } : undefined, "Open a character in the Characters tab first.")}
+      {item("Reel of this view", `Films this view for six seconds on an iPad (review/reel/${reel?.name ?? "lab"}.mp4).`,
+        reel ? { taskId: "reel", args: { name: reel.name, moments: reel.moments, viewport: "ipad-landscape" } } : undefined, "This link has characters a reel can't take.")}
+      {item("Screenshots on every screen", "Every Around the World screen on iPads and iPhones, after a build (up to 20 minutes).", { taskId: "qa.screens", args: {} })}
+      {item("npm run verify", "Every check a PR needs, then a build.", { taskId: VERIFY, args: {} })}
+      {error ? <p style={{ ...styles.text, color: "var(--wb-status-error)" }}>{error}</p> : null}
+      <button type="button" style={styles.button} onClick={onClose}>Close</button>
+    </div>
+  );
+}

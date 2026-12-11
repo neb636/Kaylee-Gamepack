@@ -4,7 +4,7 @@
 // (`dimsum command call lab.capture` and the rest) live here too.
 import type { AgentTurn, ExtensionContext, LocalPreviewConnection, LocalPreviewFrame, ServiceState, TaskRun, ViewStatus } from "@dimsum/sdk";
 import {
-  LAB_METHODS, PAGE_METHODS, isLabPath, type LabHere, type Queued, type SavedNote, type TurnFile,
+  LAB_METHODS, PAGE_METHODS, isLabPath, pngName, type LabHere, type PngParams, type Queued, type SavedNote, type TurnFile,
 } from "../../../src/world/labs/bridge/protocol";
 import { object, optional, string } from "./schema";
 import { isActive } from "./tasks";
@@ -281,12 +281,19 @@ export class LabHub {
   /**
    * "Ask agent" from the page: the words go below what's in the lab agent's prompt, the `lab` chip says where the lab is
    * now, and the cursor goes there. A folded agent pane opens (after the answer: folding moves the frame, which reloads).
+   * A picture goes along when asked (M5): the page's own (`attach`, the character lab's studio), or the frame as it's
+   * shown (`capture`, taken first: unfolding the pane reloads the frame). No words: only the picture (Attach).
    */
-  async ask(e: LabEntry, text: string, chip: () => Promise<void>): Promise<{ ok: true }> {
+  async ask(e: LabEntry, text: string, chip: () => Promise<void>, picture: { capture?: boolean; attach?: PngParams } = {}): Promise<{ ok: true }> {
     const workspaceId = this.ctx.extension.workspaceId;
     if (!e.agent || !workspaceId) throw new Error("The lab has no agent session yet.");
+    const shot = picture.capture ? await e.frame?.capture().catch(() => undefined) : undefined;
+    if (picture.capture && !shot) throw new Error("Couldn't take a picture of the lab: show the Lab tab and try again.");
     await chip();
-    await this.ctx.commands.execute("agent.composer.setDraft", { workspaceId, viewId: e.agent, text, mode: "append" });
+    const attach = (name: string, bytes: Uint8Array) => this.ctx.commands.execute("agent.composer.attachBytes", { workspaceId, viewId: e.agent, name, bytes });
+    if (shot) await attach(`${pngName(`lab-${e.here?.label ?? "view"}`.toLowerCase())}.png`, shot);
+    if (picture.attach) await attach(`${picture.attach.name}.png`, picture.attach.data);
+    if (text) await this.ctx.commands.execute("agent.composer.setDraft", { workspaceId, viewId: e.agent, text, mode: "append" });
     const unfolded = e.unfold?.() ?? false;
     const focus = () => void this.ctx.commands.execute("agent.composer.focus", { workspaceId, viewId: e.agent }).catch(() => undefined);
     if (unfolded) setTimeout(focus, 400);
@@ -320,4 +327,4 @@ export class LabHub {
 /** A capture's name: one file in qa-output/lab, nothing that climbs out. */
 const isName = (name: string) => /^[A-Za-z0-9][\w-]{0,79}$/.test(name);
 
-export const LAB_SAVES = [LAB_METHODS.saveKnobs, LAB_METHODS.saveLine, LAB_METHODS.saveCast] as const;
+export const LAB_SAVES = [LAB_METHODS.saveKnobs, LAB_METHODS.saveLine, LAB_METHODS.saveCast, LAB_METHODS.saveColors] as const;

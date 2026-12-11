@@ -108,3 +108,15 @@ export function range(min: number, max: number, options: { description?: string 
   return schema<number>((value, path) => typeof value === "number" && Number.isFinite(value) && value >= min && value <= max ? { value } : fail(path, `A number from ${min} to ${max}.`),
     { type: "number", minimum: min, maximum: max, ...(options.description ? { description: options.description } : {}) });
 }
+
+/** Bytes from the page (a `Uint8Array`, which the bridge carries as it is), checked by `test` (a PNG's signature). */
+export function bytes(options: { test: (value: Uint8Array) => boolean; description: string }) {
+  return schema<Uint8Array>((value, path) => value instanceof Uint8Array && options.test(value) ? { value } : fail(path, options.description),
+    { type: "object", description: options.description });
+}
+
+/** `true` or `false`. */
+export function boolean(options: { description?: string } = {}) {
+  return schema<boolean>((value, path) => typeof value === "boolean" ? { value } : fail(path, "Expected true or false."),
+    { type: "boolean", ...(options.description ? { description: options.description } : {}) });
+}

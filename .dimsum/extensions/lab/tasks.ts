@@ -3,7 +3,7 @@
 // to confirm a paid run in its own dialog, every time, showing the command and the secret names; nothing here can
 // answer that. The page never gets `tasks.run`: this is the only way it starts one.
 import type { ExtensionContext, NotificationHandle, TaskRun } from "@dimsum/sdk";
-import type { PlanResult, RunParams, RunResult, VoicePlan } from "../../../src/world/labs/bridge/protocol";
+import { BUILDS, VERIFY, type PlanResult, type RunParams, type RunResult, type VoicePlan } from "../../../src/world/labs/bridge/protocol";
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 const planFile = (place: string) => `qa-output/lab/voice-plan-${place}.json`;
@@ -41,13 +41,30 @@ export async function planVoice(ctx: ExtensionContext, place: string): Promise<P
   return { plan, runId: run.id };
 }
 
+/** A lab button's run: a task id and its arguments (the page's `lab.run`, or the header's Run menu). */
+export type LabRun = RunParams | { taskId: "reel"; args: { name: string; moments: string[]; viewport?: string } } | { taskId: "qa.screens" | "verify" | "build"; args: Record<string, string> };
+
 /**
- * A paid task for the page: every secret it lists must be set (DimSum would only fail the run after its confirm
- * otherwise), so a missing one opens Settings ▸ Secrets on its masked field first. Then DimSum's own confirm.
+ * `verify` builds dist/ too, so it can't run beside a task that builds first (the reel, the QA sheets): one would
+ * overwrite the other's dist/ halfway. Concurrency is per task id in DimSum, so the lab keeps them apart itself.
  */
-export async function runPaid(ctx: ExtensionContext, params: RunParams, onRun: (run: TaskRun) => void): Promise<RunResult> {
+export function distClash(ctx: ExtensionContext, taskId: string): string | undefined {
+  const builds = (BUILDS as readonly string[]).includes(taskId);
+  if (!builds && taskId !== VERIFY) return undefined;
+  const active = (ctx.tasks?.list() ?? []).filter((r) => isActive(r));
+  const other = active.find((r) => (builds ? r.taskId === VERIFY : (BUILDS as readonly string[]).includes(r.taskId)));
+  return other ? `${other.label} is running and builds dist/ too: wait for it (or cancel it) first.` : undefined;
+}
+
+/**
+ * A task for the lab: every secret it lists must be set (DimSum would only fail the run after its confirm otherwise),
+ * so a missing one opens Settings ▸ Secrets on its masked field first. Then DimSum's own confirm for a paid one.
+ */
+export async function runTask(ctx: ExtensionContext, params: LabRun, onRun: (run: TaskRun) => void): Promise<RunResult> {
   const { tasks, secrets } = ctx;
   if (!tasks) return { error: "Only a workspace extension can run tasks." };
+  const clash = distClash(ctx, params.taskId);
+  if (clash) return { error: clash };
   const { tasks: declared, errors } = await tasks.definitions();
   const task = declared.find((t) => t.id === params.taskId);
   if (!task) return { error: `${params.taskId} isn't declared${errors[0] ? `: ${errors[0].error}` : " in .dimsum/tasks.json"}` };

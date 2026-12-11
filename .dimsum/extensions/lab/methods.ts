@@ -4,18 +4,24 @@ import { bridgeMethod } from "@dimsum/sdk";
 import { patchCast } from "../../../src/world/labs/bake/cast";
 import { bakeKnobs, type KnobEdit, type KnobRefused } from "../../../src/world/labs/bake/knobs";
 import { bakeLine, MAX_LINE } from "../../../src/world/labs/bake/lines";
+import { patchDadColors } from "../../../src/world/labs/bake/colors";
 import {
-  CAST_PLACES, LAB_METHODS, LAB_TABS, LINE_PLACES, MAX_ASK, MAX_KNOB_EDITS, MAX_PATH, RUN_TASKS, VOICE_PLACES, castFileOf, isKnobFile, isKnobName,
-  isLabPath, isLineKey, isSfxFolder, isSfxIds, isSpeakerId, linesFileOf, type AskParams, type LabHere, type LinePlace, type PlanResult, type Queued, type RunParams,
-  type RunResult, type SaveCastParams, type SaveCastResult, type SaveKnobsResult, type SaveLineParams, type SaveLineResult,
+  CAST_PLACES, DAD_COLORS_FILE, LAB_METHODS, LAB_TABS, LINE_PLACES, MAX_ASK, MAX_KNOB_EDITS, MAX_PATH, RUN_TASKS, VOICE_PLACES, castFileOf, isCastId,
+  isCastIds, isHexColor, isKnobFile, isKnobName, isLabPath, isLineKey, isPngBytes, isPngName, isSfxFolder, isSfxIds, isSpeakerId, linesFileOf,
+  type AskParams, type LabHere, type LinePlace, type PlanResult, type PngParams, type Queued, type RunParams, type RunResult, type SaveCastParams,
+  type SaveCastResult, type SaveColorsParams, type SaveColorsResult, type SaveKnobsResult, type SaveLineParams, type SaveLineResult, type SavePngResult,
   type VoicePlace,
 } from "../../../src/world/labs/bridge/protocol";
-import { array, literal, nullable, number, object, optional, range, string } from "./schema";
+import { array, boolean, bytes, literal, nullable, number, object, optional, range, string } from "./schema";
+
+/** A game source file the lab names for the agent (a character's look or model code): `src/...`, nothing that climbs out. */
+export const isSourceFile = (file: string) => file.length <= 300 && /^src\/[\w./-]+$/.test(file) && !file.split("/").some((p) => p === ".." || p === "." || p === "");
 
 export const LabHereParams = object({
   path: string({ maxLength: MAX_PATH, test: isLabPath, description: "A path on the dev server, such as /#/world/characters/kaylee." }),
   tab: optional(literal(...LAB_TABS)),
   label: string({ maxLength: 200 }),
+  file: optional(string({ maxLength: 300, test: isSourceFile, description: "The source file of what's shown, such as src/world/places/thailand/characters/dad-model.ts." })),
 });
 
 const KnobEditParams = object({
@@ -49,10 +55,21 @@ export const SaveCastParamsSchema = object({
   from: optional(Levers),
 });
 
-export const AskParamsSchema = object({
-  text: string({ maxLength: MAX_ASK, description: "Words for the lab agent's prompt." }),
-  here: optional(LabHereParams),
+export const PngParamsSchema = object({
+  name: string({ maxLength: 80, test: isPngName, description: "A file name without .png: letters, digits, - and _." }),
+  data: bytes({ test: isPngBytes, description: "A PNG's bytes (at most 25 MB)." }),
 });
+
+export const AskParamsSchema = object({
+  text: string({ maxLength: MAX_ASK, description: "Words for the lab agent's prompt (empty: only the picture)." }),
+  here: optional(LabHereParams),
+  capture: optional(boolean({ description: "Attach a picture of the lab as it is shown." })),
+  attach: optional(PngParamsSchema),
+});
+
+const hex = optional(string({ maxLength: 7, test: isHexColor, description: "A color like #FDD558." }));
+const DadColorsSchema = object({ mint: hex, shirt: hex, lilac: hex, khaki: hex, hair: hex, pink: hex, cream: hex, horn: hex });
+export const SaveColorsParamsSchema = object({ to: DadColorsSchema, from: DadColorsSchema });
 
 export const PlaceParams = object({ place: literal(...VOICE_PLACES) });
 export const LinePlaceParams = object({ place: literal(...LINE_PLACES) });
@@ -63,6 +80,9 @@ export const RunParamsSchema = object({
     place: optional(literal(...VOICE_PLACES)),
     folder: optional(string({ maxLength: 200, test: isSfxFolder, description: "A sound-effects folder under src/world/places/." })),
     ids: optional(string({ maxLength: 400, test: isSfxIds, description: "Sound ids, comma-separated." })),
+    id: optional(string({ maxLength: 60, test: isCastId, description: "A character lab cast id (qa.art-pass)." })),
+    lineup: optional(string({ maxLength: 400, test: isCastIds, description: "Cast ids for the lineup tiles, comma-separated." })),
+    actions: optional(string({ maxLength: 200, test: isCastIds, description: "The lab's actions to film (wave, hop...), comma-separated." })),
   }),
 });
 
@@ -117,11 +137,67 @@ export async function saveCast(files: LabFiles, { place, speaker, patch, from }:
   return result;
 }
 
-/** A paid run's arguments, checked for its task (the schema lets each task's fields through). */
-export function runArgs(params: { taskId: RunParams["taskId"]; args: { place?: string; folder?: string; ids?: string } }): RunParams | string {
+/** A run's arguments, checked for its task (the schema lets each task's fields through). */
+export function runArgs(params: { taskId: RunParams["taskId"]; args: { place?: string; folder?: string; ids?: string; id?: string; lineup?: string; actions?: string } }): RunParams | string {
   const { taskId, args } = params;
-  if (taskId === "voice.record") return args.place && !args.folder && !args.ids ? { taskId, args: { place: args.place as VoicePlace } } : "voice.record takes a place, only";
-  return args.folder && !args.place ? { taskId, args: { folder: args.folder, ...(args.ids ? { ids: args.ids } : {}) } } : "sfx.make takes a folder (and ids), only";
+  const only = (...keys: string[]) => Object.keys(args).every((k) => keys.includes(k));
+  switch (taskId) {
+    case "voice.record":
+      return args.place && only("place") ? { taskId, args: { place: args.place as VoicePlace } } : "voice.record takes a place, only";
+    case "sfx.make":
+      return args.folder && only("folder", "ids") ? { taskId, args: { folder: args.folder, ...(args.ids ? { ids: args.ids } : {}) } } : "sfx.make takes a folder (and ids), only";
+    case "dad.texture":
+      return only() ? { taskId, args: {} } : "dad.texture takes nothing (it reads dad-colors.json)";
+    case "qa.art-pass":
+      return args.id && only("id", "lineup", "actions")
+        ? { taskId, args: { id: args.id, ...(args.lineup ? { lineup: args.lineup } : {}), ...(args.actions ? { actions: args.actions } : {}) } }
+        : "qa.art-pass takes a cast id (and lineup, actions), only";
+  }
+}
+
+/** The character lab's Colors: Dad's texture colors into dad-colors.json (bake/colors.ts). */
+export async function saveColors(files: LabFiles, params: SaveColorsParams): Promise<SaveColorsResult> {
+  let result: SaveColorsResult = { saved: false, reason: "failed", message: "nothing happened" };
+  try {
+    await files.update(DAD_COLORS_FILE, (current) => {
+      if (current === null) {
+        result = { saved: false, reason: "no-file", message: `${DAD_COLORS_FILE} doesn't exist` };
+        return undefined;
+      }
+      const patched = patchDadColors(current, params);
+      if (!patched.ok) {
+        result = { saved: false, reason: patched.reason, message: patched.message };
+        return undefined;
+      }
+      result = { saved: true, changed: patched.changed };
+      return patched.changed ? patched.text : undefined;
+    });
+  } catch (error) {
+    result = { saved: false, reason: "failed", message: error instanceof Error ? error.message : String(error) };
+  }
+  return result;
+}
+
+/** The workspace's files for a PNG: `writeBytes` over what's there (by its hash), into a folder made first. */
+export interface PngFiles {
+  mkdir(path: string): Promise<unknown>;
+  stat(path: string): Promise<{ hash?: string } | null>;
+  writeBytes(path: string, bytes: Uint8Array, expectedHash: string | null): Promise<{ ok: boolean }>;
+}
+
+/** A PNG from the page (the character lab's Export, the camera lab's picture) into qa-output/lab/<name>.png. */
+export async function savePng(files: PngFiles, { name, data }: PngParams): Promise<SavePngResult> {
+  const file = `qa-output/lab/${name}.png`;
+  try {
+    await files.mkdir("qa-output/lab");
+    for (let tries = 0; tries < 3; tries++) {
+      const before = await files.stat(file);
+      if ((await files.writeBytes(file, data, before?.hash ?? null)).ok) return { path: file };
+    }
+    return { error: `${file} kept changing while it was being saved; try again.` };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : String(error) };
+  }
 }
 
 /**
@@ -164,13 +240,18 @@ export interface LabHandlers {
   saveLine(params: SaveLineParams): Promise<SaveLineResult | Queued>;
   /** The dialogue lab's lever Save (queued while the agent works). */
   saveCast(params: SaveCastParams): Promise<SaveCastResult | Queued>;
-  /** "Ask agent": the words into the agent's prompt, with the `lab` chip. */
+  /** The character lab's Colors (queued while the agent works). */
+  saveColors(params: SaveColorsParams): Promise<SaveColorsResult | Queued>;
+  /** A PNG into qa-output/lab (gitignored, so never part of an agent's turn: not queued). */
+  savePng(params: PngParams): Promise<SavePngResult>;
+  /** "Ask agent": the words into the agent's prompt, with the `lab` chip, and a picture attached. */
   ask(params: AskParams): Promise<{ ok: true }>;
   /** A lines.ts where the branch left main (null: it didn't exist there, or no source control). */
   baseLines(place: LinePlace): Promise<{ text: string | null }>;
   /** Runs `voice.plan` and reads its plan. */
   plan(place: string): Promise<PlanResult>;
-  /** A paid task, after the secrets check; DimSum asks the person to confirm. */
+  /** A task for the page: a paid one after the secrets check (DimSum asks the person to confirm), Dad's recolor, a
+   *  contact sheet. */
   run(params: RunParams): Promise<RunResult>;
 }
 
@@ -183,6 +264,8 @@ export function labMethods(handlers: LabHandlers) {
     [LAB_METHODS.saveKnobs]: bridgeMethod(SaveKnobsParams, ({ edits }) => handlers.saveKnobs(edits)),
     [LAB_METHODS.saveLine]: bridgeMethod(SaveLineParamsSchema, (params) => handlers.saveLine(params)),
     [LAB_METHODS.saveCast]: bridgeMethod(SaveCastParamsSchema, (params) => handlers.saveCast(params as SaveCastParams)),
+    [LAB_METHODS.saveColors]: bridgeMethod(SaveColorsParamsSchema, (params) => handlers.saveColors(params)),
+    [LAB_METHODS.savePng]: bridgeMethod(PngParamsSchema, (params) => handlers.savePng(params)),
     [LAB_METHODS.ask]: bridgeMethod(AskParamsSchema, (params) => handlers.ask(params)),
     [LAB_METHODS.baseLines]: bridgeMethod(LinePlaceParams, ({ place }) => handlers.baseLines(place)),
     [LAB_METHODS.plan]: bridgeMethod(PlaceParams, ({ place }) => handlers.plan(place)),
