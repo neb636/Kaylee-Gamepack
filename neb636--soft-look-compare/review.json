@@ -1,0 +1,706 @@
+{
+  "title": "Soft look: #740 or #741, scene by scene",
+  "checkIn": "fix",
+  "kaylee": "76 scenes in both looks, at the same moment. Left is #740 (soft contour). Right is #741 (the same, plus a contact shadow where things meet). Not photographed yet: most of Nan, Koh Samet, and the toys in Canada and the Poles.",
+  "questions": [
+    "Which look wins overall: #740 or #741?",
+    "Any scene where the winner looks wrong?"
+  ],
+  "compare": {
+    "a": {
+      "label": "#740 contour",
+      "pr": 740
+    },
+    "b": {
+      "label": "#741 + shadow",
+      "pr": 741
+    },
+    "query": "look=soft",
+    "scenes": [
+      {
+        "name": "china-wall-story",
+        "place": "China",
+        "activity": "The Great Wall",
+        "label": "Ye Ye tells why the wall was built (film)",
+        "hash": "#/world/china/wall/story",
+        "a": "compare/a/china-wall-story.webp",
+        "b": "compare/b/china-wall-story.webp"
+      },
+      {
+        "name": "china-wall-riders",
+        "place": "China",
+        "activity": "The Great Wall",
+        "label": "The riders from the north (the film from its shadow-puppet show)",
+        "hash": "#/world/china/wall/riders",
+        "a": "compare/a/china-wall-riders.webp",
+        "b": "compare/b/china-wall-riders.webp"
+      },
+      {
+        "name": "china-wall-leg1",
+        "place": "China",
+        "activity": "The Great Wall",
+        "label": "Run! Change lanes (towers 1-3)",
+        "hash": "#/world/china/wall/leg1",
+        "a": "compare/a/china-wall-leg1.webp",
+        "b": "compare/b/china-wall-leg1.webp"
+      },
+      {
+        "name": "china-wall-leg2-3-40",
+        "place": "China",
+        "activity": "The Great Wall",
+        "label": "Jumps and cart roofs (towers 4-6)",
+        "hash": "#/world/china/wall/leg2?tower=3&lanterns=40",
+        "a": "compare/a/china-wall-leg2-3-40.webp",
+        "b": "compare/b/china-wall-leg2-3-40.webp"
+      },
+      {
+        "name": "china-wall-kite-60",
+        "place": "China",
+        "activity": "The Great Wall",
+        "label": "The dragon kite",
+        "hash": "#/world/china/wall/kite?lanterns=60",
+        "a": "compare/a/china-wall-kite-60.webp",
+        "b": "compare/b/china-wall-kite-60.webp"
+      },
+      {
+        "name": "china-wall-leg3-6-90",
+        "place": "China",
+        "activity": "The Great Wall",
+        "label": "Rolls, doors and the summit stairs (towers 7-9)",
+        "hash": "#/world/china/wall/leg3?tower=6&lanterns=90",
+        "a": "compare/a/china-wall-leg3-6-90.webp",
+        "b": "compare/b/china-wall-leg3-6-90.webp"
+      },
+      {
+        "name": "china-wall-summit-150",
+        "place": "China",
+        "activity": "The Great Wall",
+        "label": "The whole wall lights up (film)",
+        "hash": "#/world/china/wall/summit?lanterns=150",
+        "a": "compare/a/china-wall-summit-150.webp",
+        "b": "compare/b/china-wall-summit-150.webp"
+      },
+      {
+        "name": "china-wall-sky-150",
+        "place": "China",
+        "activity": "The Great Wall",
+        "label": "Send the sky lanterns up",
+        "hash": "#/world/china/wall/sky?lanterns=150",
+        "a": "compare/a/china-wall-sky-150.webp",
+        "b": "compare/b/china-wall-sky-150.webp"
+      },
+      {
+        "name": "china-wall-party",
+        "place": "China",
+        "activity": "The Great Wall",
+        "label": "Moon Festival party (film)",
+        "hash": "#/world/china/wall/party",
+        "a": "compare/a/china-wall-party.webp",
+        "b": "compare/b/china-wall-party.webp"
+      },
+      {
+        "name": "thailand-boat-trip-invite",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "Mom asks: ready for a trip?",
+        "hash": "#/world/thailand/boat-trip/invite",
+        "a": "compare/a/thailand-boat-trip-invite.webp",
+        "b": "compare/b/thailand-boat-trip-invite.webp"
+      },
+      {
+        "name": "thailand-boat-trip-pack",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "Pack the suitcase",
+        "hash": "#/world/thailand/boat-trip/pack",
+        "a": "compare/a/thailand-boat-trip-pack.webp",
+        "b": "compare/b/thailand-boat-trip-pack.webp"
+      },
+      {
+        "name": "thailand-boat-trip-airport",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "The x-ray belt",
+        "hash": "#/world/thailand/boat-trip/airport",
+        "a": "compare/a/thailand-boat-trip-airport.webp",
+        "b": "compare/b/thailand-boat-trip-airport.webp"
+      },
+      {
+        "name": "thailand-boat-trip-takeoff",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "Window seat: seatbelt and takeoff",
+        "hash": "#/world/thailand/boat-trip/takeoff",
+        "a": "compare/a/thailand-boat-trip-takeoff.webp",
+        "b": "compare/b/thailand-boat-trip-takeoff.webp"
+      },
+      {
+        "name": "thailand-boat-trip-fly",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "Window seat: tray, snacks, the elephant below",
+        "hash": "#/world/thailand/boat-trip/fly",
+        "a": "compare/a/thailand-boat-trip-fly.webp",
+        "b": "compare/b/thailand-boat-trip-fly.webp"
+      },
+      {
+        "name": "thailand-boat-trip-land",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "Landing in Krabi, then the Krabi map",
+        "hash": "#/world/thailand/boat-trip/land",
+        "a": "compare/a/thailand-boat-trip-land.webp",
+        "b": "compare/b/thailand-boat-trip-land.webp"
+      },
+      {
+        "name": "thailand-boat-trip-map",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "The Krabi map: tap the elephant pin or the boat pin (from the Thailand map)",
+        "hash": "#/world/thailand/boat-trip/map",
+        "a": "compare/a/thailand-boat-trip-map.webp",
+        "b": "compare/b/thailand-boat-trip-map.webp"
+      },
+      {
+        "name": "thailand-boat-trip-map-chang",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "Back from Baan Chang: its stamp lands, the plane's pin pops up",
+        "hash": "#/world/thailand/boat-trip/map?been=chang",
+        "a": "compare/a/thailand-boat-trip-map-chang.webp",
+        "b": "compare/b/thailand-boat-trip-map-chang.webp"
+      },
+      {
+        "name": "thailand-boat-trip-map-chang_bay",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "Both done: the stamps, and the plane's pin home",
+        "hash": "#/world/thailand/boat-trip/map?been=chang,bay",
+        "a": "compare/a/thailand-boat-trip-map-chang_bay.webp",
+        "b": "compare/b/thailand-boat-trip-map-chang_bay.webp"
+      },
+      {
+        "name": "thailand-boat-trip-sign",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "Baan Chang: the bamboo sign wall and a photo",
+        "hash": "#/world/thailand/boat-trip/sign",
+        "a": "compare/a/thailand-boat-trip-sign.webp",
+        "b": "compare/b/thailand-boat-trip-sign.webp"
+      },
+      {
+        "name": "thailand-boat-trip-drinks",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "Baan Chang: the cafe, her chocolate milk (and an iced coffee for Dad)",
+        "hash": "#/world/thailand/boat-trip/drinks",
+        "a": "compare/a/thailand-boat-trip-drinks.webp",
+        "b": "compare/b/thailand-boat-trip-drinks.webp"
+      },
+      {
+        "name": "thailand-boat-trip-feed",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "Baan Chang: bananas and sugarcane for Mali and Khanom",
+        "hash": "#/world/thailand/boat-trip/feed",
+        "a": "compare/a/thailand-boat-trip-feed.webp",
+        "b": "compare/b/thailand-boat-trip-feed.webp"
+      },
+      {
+        "name": "thailand-boat-trip-favorites",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "Baan Chang: everyone's favorite food",
+        "hash": "#/world/thailand/boat-trip/favorites",
+        "a": "compare/a/thailand-boat-trip-favorites.webp",
+        "b": "compare/b/thailand-boat-trip-favorites.webp"
+      },
+      {
+        "name": "thailand-boat-trip-pier",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "Tie ribbons on the longtail at the pier",
+        "hash": "#/world/thailand/boat-trip/pier",
+        "a": "compare/a/thailand-boat-trip-pier.webp",
+        "b": "compare/b/thailand-boat-trip-pier.webp"
+      },
+      {
+        "name": "thailand-boat-trip-village",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "Koh Panyee: the floating football field",
+        "hash": "#/world/thailand/boat-trip/village",
+        "a": "compare/a/thailand-boat-trip-village.webp",
+        "b": "compare/b/thailand-boat-trip-village.webp"
+      },
+      {
+        "name": "thailand-boat-trip-hong",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "The hong, a secret lagoon inside the island",
+        "hash": "#/world/thailand/boat-trip/hong",
+        "a": "compare/a/thailand-boat-trip-hong.webp",
+        "b": "compare/b/thailand-boat-trip-hong.webp"
+      },
+      {
+        "name": "thailand-boat-trip-race",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "The boat race: three laps against the village kids and the macaque",
+        "hash": "#/world/thailand/boat-trip/race",
+        "a": "compare/a/thailand-boat-trip-race.webp",
+        "b": "compare/b/thailand-boat-trip-race.webp"
+      },
+      {
+        "name": "thailand-boat-trip-podium",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "The race podium and the trophy",
+        "hash": "#/world/thailand/boat-trip/podium",
+        "a": "compare/a/thailand-boat-trip-podium.webp",
+        "b": "compare/b/thailand-boat-trip-podium.webp"
+      },
+      {
+        "name": "thailand-boat-trip-nail",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "The Nail Island and the photo",
+        "hash": "#/world/thailand/boat-trip/nail",
+        "a": "compare/a/thailand-boat-trip-nail.webp",
+        "b": "compare/b/thailand-boat-trip-nail.webp"
+      },
+      {
+        "name": "thailand-boat-trip-sunset",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "The ride back at sunset, and the porpoise (then 🗺️ back to the Krabi map)",
+        "hash": "#/world/thailand/boat-trip/sunset",
+        "a": "compare/a/thailand-boat-trip-sunset.webp",
+        "b": "compare/b/thailand-boat-trip-sunset.webp"
+      },
+      {
+        "name": "thailand-boat-trip-home",
+        "place": "Thailand",
+        "activity": "The Captain's Boat Trip",
+        "label": "Home: the photo for Agong's wall, and the stamp",
+        "hash": "#/world/thailand/boat-trip/home",
+        "a": "compare/a/thailand-boat-trip-home.webp",
+        "b": "compare/b/thailand-boat-trip-home.webp"
+      },
+      {
+        "name": "thailand-hub-map-boat-trip",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "Home from a trip: the stamp lands on Krabi",
+        "hash": "#/world/thailand/hub/map?stamp=boat-trip",
+        "a": "compare/a/thailand-hub-map-boat-trip.webp",
+        "b": "compare/b/thailand-hub-map-boat-trip.webp"
+      },
+      {
+        "name": "thailand-hub-bangkok",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "The Bangkok map",
+        "hash": "#/world/thailand/hub/bangkok",
+        "a": "compare/a/thailand-hub-bangkok.webp",
+        "b": "compare/b/thailand-hub-bangkok.webp"
+      },
+      {
+        "name": "thailand-hub-bangkok-mall-trip",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "Back from the mall day: the stamp lands beside ICONSIAM's pin",
+        "hash": "#/world/thailand/hub/bangkok?stamp=mall-trip",
+        "a": "compare/a/thailand-hub-bangkok-mall-trip.webp",
+        "b": "compare/b/thailand-hub-bangkok-mall-trip.webp"
+      },
+      {
+        "name": "thailand-hub-arrive",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "Arrive by tuk-tuk",
+        "hash": "#/world/thailand/hub/arrive",
+        "a": "compare/a/thailand-hub-arrive.webp",
+        "b": "compare/b/thailand-hub-arrive.webp"
+      },
+      {
+        "name": "thailand-hub-street",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "In front of Agong's house",
+        "hash": "#/world/thailand/hub/street",
+        "a": "compare/a/thailand-hub-street.webp",
+        "b": "compare/b/thailand-hub-street.webp"
+      },
+      {
+        "name": "thailand-hub-downstairs",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "Downstairs",
+        "hash": "#/world/thailand/hub/downstairs",
+        "a": "compare/a/thailand-hub-downstairs.webp",
+        "b": "compare/b/thailand-hub-downstairs.webp"
+      },
+      {
+        "name": "thailand-hub-upstairs",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "Your room upstairs",
+        "hash": "#/world/thailand/hub/upstairs",
+        "a": "compare/a/thailand-hub-upstairs.webp",
+        "b": "compare/b/thailand-hub-upstairs.webp"
+      },
+      {
+        "name": "thailand-hub-wardrobe",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "Her wardrobe: doors open (any link takes ?look=crown,hearts,fairy,tutu,sneakers,dress-mint,hair-pink,fur-sky)",
+        "hash": "#/world/thailand/hub/wardrobe",
+        "a": "compare/a/thailand-hub-wardrobe.webp",
+        "b": "compare/b/thailand-hub-wardrobe.webp"
+      },
+      {
+        "name": "thailand-hub-wardrobe-head",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "Her wardrobe: the hats drawer out",
+        "hash": "#/world/thailand/hub/wardrobe?drawer=head",
+        "a": "compare/a/thailand-hub-wardrobe-head.webp",
+        "b": "compare/b/thailand-hub-wardrobe-head.webp"
+      },
+      {
+        "name": "thailand-hub-wardrobe-paint",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "Her wardrobe: the paint drawer out",
+        "hash": "#/world/thailand/hub/wardrobe?drawer=paint",
+        "a": "compare/a/thailand-hub-wardrobe-paint.webp",
+        "b": "compare/b/thailand-hub-wardrobe-paint.webp"
+      },
+      {
+        "name": "thailand-hub-wardrobe-head-crown_hearts_tutu_bow_fairy_dress-m",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "Her wardrobe: four pictures of looks on the door",
+        "hash": "#/world/thailand/hub/wardrobe?drawer=head&door=crown,hearts,tutu%3Bbow,fairy,dress-mint%3Bcap,stars,cape%3Boveralls,boots,hair-pink,fur-sky",
+        "a": "compare/a/thailand-hub-wardrobe-head-crown_hearts_tutu_bow_fairy_dress-m.webp",
+        "b": "compare/b/thailand-hub-wardrobe-head-crown_hearts_tutu_bow_fairy_dress-m.webp"
+      },
+      {
+        "name": "thailand-hub-family",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "Family photo",
+        "hash": "#/world/thailand/hub/family",
+        "a": "compare/a/thailand-hub-family.webp",
+        "b": "compare/b/thailand-hub-family.webp"
+      },
+      {
+        "name": "thailand-hub-table",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "Sitting at the table: pick a game and a cousin (BB ready)",
+        "hash": "#/world/thailand/hub/table",
+        "a": "compare/a/thailand-hub-table.webp",
+        "b": "compare/b/thailand-hub-table.webp"
+      },
+      {
+        "name": "thailand-hub-table-gan",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "The picker with Gan picked",
+        "hash": "#/world/thailand/hub/table?vs=gan",
+        "a": "compare/a/thailand-hub-table-gan.webp",
+        "b": "compare/b/thailand-hub-table-gan.webp"
+      },
+      {
+        "name": "thailand-hub-colors",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "After ▶ in the Unicorn game: pick your unicorn's color (pink picked)",
+        "hash": "#/world/thailand/hub/colors",
+        "a": "compare/a/thailand-hub-colors.webp",
+        "b": "compare/b/thailand-hub-colors.webp"
+      },
+      {
+        "name": "thailand-hub-colors-gan-lavender",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "Lavender picked, playing Gan",
+        "hash": "#/world/thailand/hub/colors?vs=gan&piece=lavender",
+        "a": "compare/a/thailand-hub-colors-gan-lavender.webp",
+        "b": "compare/b/thailand-hub-colors-gan-lavender.webp"
+      },
+      {
+        "name": "thailand-hub-unicorn",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "Unicorn Dice Game with BB, from the start",
+        "hash": "#/world/thailand/hub/unicorn",
+        "a": "compare/a/thailand-hub-unicorn.webp",
+        "b": "compare/b/thailand-hub-unicorn.webp"
+      },
+      {
+        "name": "thailand-hub-unicorn-ken-7-9-4_3_2",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "She is on 7 and rolls a 4: a rest, Ken rolls, then her turn as usual",
+        "hash": "#/world/thailand/hub/unicorn?vs=ken&me=7&them=9&rolls=4,3,2",
+        "a": "compare/a/thailand-hub-unicorn-ken-7-9-4_3_2.webp",
+        "b": "compare/b/thailand-hub-unicorn-ken-7-9-4_3_2.webp"
+      },
+      {
+        "name": "thailand-hub-candy",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "Candy Land with BB, from the start",
+        "hash": "#/world/thailand/hub/candy",
+        "a": "compare/a/thailand-hub-candy.webp",
+        "b": "compare/b/thailand-hub-candy.webp"
+      },
+      {
+        "name": "thailand-hub-candy-10-8-green",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "A single green card: to the next green space",
+        "hash": "#/world/thailand/hub/candy?me=10&them=8&deck=green",
+        "a": "compare/a/thailand-hub-candy-10-8-green.webp",
+        "b": "compare/b/thailand-hub-candy-10-8-green.webp"
+      },
+      {
+        "name": "thailand-hub-chutes",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "Chutes and Ladders with BB, from the start",
+        "hash": "#/world/thailand/hub/chutes",
+        "a": "compare/a/thailand-hub-chutes.webp",
+        "b": "compare/b/thailand-hub-chutes.webp"
+      },
+      {
+        "name": "thailand-hub-chutes-2",
+        "place": "Thailand",
+        "activity": "Home base",
+        "label": "She rolls a 2 from the start: up the ladder from 2 to 14",
+        "hash": "#/world/thailand/hub/chutes?rolls=2",
+        "a": "compare/a/thailand-hub-chutes-2.webp",
+        "b": "compare/b/thailand-hub-chutes-2.webp"
+      },
+      {
+        "name": "thailand-mall-trip-invite",
+        "place": "Thailand",
+        "activity": "Mall Day at ICONSIAM",
+        "label": "Mom asks: where shall we go? (🚤 or 🛝🍕)",
+        "hash": "#/world/thailand/mall-trip/invite",
+        "a": "compare/a/thailand-mall-trip-invite.webp",
+        "b": "compare/b/thailand-mall-trip-invite.webp"
+      },
+      {
+        "name": "thailand-mall-trip-goodbye",
+        "place": "Thailand",
+        "activity": "Mall Day at ICONSIAM",
+        "label": "Goodbye at Agong's house (hugs), into Mom's grey Veloz",
+        "hash": "#/world/thailand/mall-trip/goodbye",
+        "a": "compare/a/thailand-mall-trip-goodbye.webp",
+        "b": "compare/b/thailand-mall-trip-goodbye.webp"
+      },
+      {
+        "name": "thailand-mall-trip-arrive",
+        "place": "Thailand",
+        "activity": "Mall Day at ICONSIAM",
+        "label": "ICONSIAM: pull up by the river, the lift to 6, shoes off, socks on, the height chart",
+        "hash": "#/world/thailand/mall-trip/arrive",
+        "a": "compare/a/thailand-mall-trip-arrive.webp",
+        "b": "compare/b/thailand-mall-trip-arrive.webp"
+      },
+      {
+        "name": "thailand-mall-trip-hall",
+        "place": "Thailand",
+        "activity": "Mall Day at ICONSIAM",
+        "label": "HarborLand: walk the hall and pick a mini game",
+        "hash": "#/world/thailand/mall-trip/hall",
+        "a": "compare/a/thailand-mall-trip-hall.webp",
+        "b": "compare/b/thailand-mall-trip-hall.webp"
+      },
+      {
+        "name": "thailand-mall-trip-vet",
+        "place": "Thailand",
+        "activity": "Mall Day at ICONSIAM",
+        "label": "The Vet Clinic: heal the puppy, the pony and the baby elephant",
+        "hash": "#/world/thailand/mall-trip/vet",
+        "a": "compare/a/thailand-mall-trip-vet.webp",
+        "b": "compare/b/thailand-mall-trip-vet.webp"
+      },
+      {
+        "name": "thailand-mall-trip-barber",
+        "place": "Thailand",
+        "activity": "Mall Day at ICONSIAM",
+        "label": "The Barber Salon: Dad's new look, grow and snip",
+        "hash": "#/world/thailand/mall-trip/barber",
+        "a": "compare/a/thailand-mall-trip-barber.webp",
+        "b": "compare/b/thailand-mall-trip-barber.webp"
+      },
+      {
+        "name": "thailand-mall-trip-barber-2",
+        "place": "Thailand",
+        "activity": "Mall Day at ICONSIAM",
+        "label": "The Barber Salon: colors, the dryer and bows",
+        "hash": "#/world/thailand/mall-trip/barber?round=2",
+        "a": "compare/a/thailand-mall-trip-barber-2.webp",
+        "b": "compare/b/thailand-mall-trip-barber-2.webp"
+      },
+      {
+        "name": "thailand-mall-trip-barber-3",
+        "place": "Thailand",
+        "activity": "Mall Day at ICONSIAM",
+        "label": "The Barber Salon: kids come in with picture cards",
+        "hash": "#/world/thailand/mall-trip/barber?round=3",
+        "a": "compare/a/thailand-mall-trip-barber-3.webp",
+        "b": "compare/b/thailand-mall-trip-barber-3.webp"
+      },
+      {
+        "name": "thailand-mall-trip-cafe",
+        "place": "Thailand",
+        "activity": "Mall Day at ICONSIAM",
+        "label": "Cafe & Cake: blend, pour and serve drinks to Dad and Mom",
+        "hash": "#/world/thailand/mall-trip/cafe",
+        "a": "compare/a/thailand-mall-trip-cafe.webp",
+        "b": "compare/b/thailand-mall-trip-cafe.webp"
+      },
+      {
+        "name": "thailand-mall-trip-race",
+        "place": "Thailand",
+        "activity": "Mall Day at ICONSIAM",
+        "label": "The Racing Slide: climb, 3-2-1, scoot down into the balls",
+        "hash": "#/world/thailand/mall-trip/race",
+        "a": "compare/a/thailand-mall-trip-race.webp",
+        "b": "compare/b/thailand-mall-trip-race.webp"
+      },
+      {
+        "name": "thailand-mall-trip-blocks",
+        "place": "Thailand",
+        "activity": "Mall Day at ICONSIAM",
+        "label": "Little Land: stack the giant foam bricks, copy the card, build taller than Dad",
+        "hash": "#/world/thailand/mall-trip/blocks",
+        "a": "compare/a/thailand-mall-trip-blocks.webp",
+        "b": "compare/b/thailand-mall-trip-blocks.webp"
+      },
+      {
+        "name": "thailand-mall-trip-mountain",
+        "place": "Thailand",
+        "activity": "Mall Day at ICONSIAM",
+        "label": "The Golden Mountain: climb hold by hold, counting, ring the bell, zoom down the steel slide, then race Dad",
+        "hash": "#/world/thailand/mall-trip/mountain",
+        "a": "compare/a/thailand-mall-trip-mountain.webp",
+        "b": "compare/b/thailand-mall-trip-mountain.webp"
+      },
+      {
+        "name": "thailand-mall-trip-boxing",
+        "place": "Thailand",
+        "activity": "Mall Day at ICONSIAM",
+        "label": "Muay Thai: the bow, then punch Dad and the super punch",
+        "hash": "#/world/thailand/mall-trip/boxing",
+        "a": "compare/a/thailand-mall-trip-boxing.webp",
+        "b": "compare/b/thailand-mall-trip-boxing.webp"
+      },
+      {
+        "name": "thailand-mall-trip-boxing-2",
+        "place": "Thailand",
+        "activity": "Mall Day at ICONSIAM",
+        "label": "Muay Thai: Dad swings back (pop his big mitt)",
+        "hash": "#/world/thailand/mall-trip/boxing?round=2",
+        "a": "compare/a/thailand-mall-trip-boxing-2.webp",
+        "b": "compare/b/thailand-mall-trip-boxing-2.webp"
+      },
+      {
+        "name": "thailand-mall-trip-boxing-3",
+        "place": "Thailand",
+        "activity": "Mall Day at ICONSIAM",
+        "label": "Muay Thai: Dad's guard, the big kick and the belt",
+        "hash": "#/world/thailand/mall-trip/boxing?round=3",
+        "a": "compare/a/thailand-mall-trip-boxing-3.webp",
+        "b": "compare/b/thailand-mall-trip-boxing-3.webp"
+      },
+      {
+        "name": "thailand-mall-trip-skypod",
+        "place": "Thailand",
+        "activity": "Mall Day at ICONSIAM",
+        "label": "The Sky Pod: slap the lights, copy the tune, race Dad to ten",
+        "hash": "#/world/thailand/mall-trip/skypod",
+        "a": "compare/a/thailand-mall-trip-skypod.webp",
+        "b": "compare/b/thailand-mall-trip-skypod.webp"
+      },
+      {
+        "name": "thailand-mall-trip-frame",
+        "place": "Thailand",
+        "activity": "Mall Day at ICONSIAM",
+        "label": "The Big Frame: climb up, slide down (the mask, the dragons, the roller, the donut, the zip line), the cannon at Dad",
+        "hash": "#/world/thailand/mall-trip/frame",
+        "a": "compare/a/thailand-mall-trip-frame.webp",
+        "b": "compare/b/thailand-mall-trip-frame.webp"
+      },
+      {
+        "name": "thailand-nan-trip-map",
+        "place": "Thailand",
+        "activity": "Road Trip to Nan",
+        "label": "The Nan map: pick a stop, or drag the little Pajero there",
+        "hash": "#/world/thailand/nan-trip/map",
+        "a": "compare/a/thailand-nan-trip-map.webp",
+        "b": "compare/b/thailand-nan-trip-map.webp"
+      },
+      {
+        "name": "thailand-nan-trip-map-mushrooms_rice",
+        "place": "Thailand",
+        "activity": "Road Trip to Nan",
+        "label": "The Nan map after two stops (stamps, the airport opens)",
+        "hash": "#/world/thailand/nan-trip/map?stops=mushrooms,rice",
+        "a": "compare/a/thailand-nan-trip-map-mushrooms_rice.webp",
+        "b": "compare/b/thailand-nan-trip-map-mushrooms_rice.webp"
+      },
+      {
+        "name": "thailand-nan-trip-map-mushrooms_cup-1",
+        "place": "Thailand",
+        "activity": "Road Trip to Nan",
+        "label": "The Nan map with the Cup's stamp on Nan town",
+        "hash": "#/world/thailand/nan-trip/map?stops=mushrooms,cup&cup=1",
+        "a": "compare/a/thailand-nan-trip-map-mushrooms_cup-1.webp",
+        "b": "compare/b/thailand-nan-trip-map-mushrooms_cup-1.webp"
+      },
+      {
+        "name": "poles-hub-globe",
+        "place": "The Poles",
+        "activity": "Home base",
+        "label": "The globe and the trail",
+        "hash": "#/world/poles/hub/globe",
+        "a": "compare/a/poles-hub-globe.webp",
+        "b": "compare/b/poles-hub-globe.webp"
+      },
+      {
+        "name": "poles-hub-sun",
+        "place": "The Poles",
+        "activity": "Home base",
+        "label": "Drag the sun",
+        "hash": "#/world/poles/hub/sun",
+        "a": "compare/a/poles-hub-sun.webp",
+        "b": "compare/b/poles-hub-sun.webp"
+      },
+      {
+        "name": "canada-hub-map-none",
+        "place": "Canada",
+        "activity": "Home base",
+        "label": "Nobody on the team yet",
+        "hash": "#/world/canada/hub/map?team=none",
+        "a": "compare/a/canada-hub-map-none.webp",
+        "b": "compare/b/canada-hub-map-none.webp"
+      },
+      {
+        "name": "canada-hub-map-snowman_bike_canoe",
+        "place": "Canada",
+        "activity": "Home base",
+        "label": "Three friends at the rink",
+        "hash": "#/world/canada/hub/map?team=snowman,bike,canoe",
+        "a": "compare/a/canada-hub-map-snowman_bike_canoe.webp",
+        "b": "compare/b/canada-hub-map-snowman_bike_canoe.webp"
+      }
+    ]
+  }
+}
