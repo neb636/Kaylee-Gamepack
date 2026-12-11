@@ -716,7 +716,11 @@ async function m6({ page, shot, until }) {
     // The QR follows the lab while the card is open.
     const next = '/#/world/peru/river?feel=1&qa=m6b'
     await (await lab()).evaluate((hash) => history.replaceState(null, '', hash), next.slice(1))
-    const followed = await until(async () => (await linkIn()) === `${base}${next.slice(1)}` && true, 'the preview link to follow the lab', 15_000).catch(() => false)
+    // The game writes its params back in its own order: compare with where the lab says it is.
+    const followed = await until(async () => {
+      const p = (await viewState(page, 'lab'))?.path
+      return p?.includes('qa=m6b') && (await linkIn()) === `${base}${p.slice(1)}`
+    }, 'the preview link to follow the lab', 15_000).catch(() => false)
     check('M6: the preview link follows the lab while the card is open', followed, await linkIn())
     const status = await fetch(base).then((r) => r.status, () => 0)
     check('M6: the PR preview answers', status === 200, `${base} → ${status}`)
