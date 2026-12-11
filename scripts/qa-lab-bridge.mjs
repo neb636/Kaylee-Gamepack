@@ -5,6 +5,7 @@
 //   node scripts/qa-lab-bridge.mjs            # WebKit and Chromium
 //   node scripts/qa-lab-bridge.mjs --webkit   # one of them
 //   node scripts/qa-lab-bridge.mjs --m5       # only the character and camera labs (and the plain page)
+//   node scripts/qa-lab-bridge.mjs --deployed # the deployed lab: a Pages build, plainly and on an iPad (M6)
 //
 // Framed: the worktree·branch badge shows, `lab.here` fires (also on history.replaceState, which fires no hashchange),
 // and the lab opens without the Splash. The feel lab shows Save and Ask agent: Save sends `lab.saveKnobs` with the
@@ -22,12 +23,18 @@
 // lab's Ask agent (with a capture of the frame), Save and Attach.
 // Plain (a normal tab, like Pages or the iPad): no bridge, no DimSum UI, Copy still works, the feel lab keeps "Copy for
 // agent" and has no Save, the dialogue lab has no Edit, Plan or Record, and kid routes still start at the Splash.
+// Deployed (M6, --deployed): a Pages-like build (BASE_PATH=/Kaylee-Gamepack/, into qa-output/lab-deployed; --no-build
+// reuses it) under `vite preview`. The plain checks above, then an iPad in WebKit (touch, iPad-sized, both ways round)
+// with what a LAN http page lacks taken away (`navigator.clipboard`, the service worker, storage, `crypto.subtle`): every
+// Copy falls back to the prompt with the right text, no DimSum button shows in any lab, lab links skip the Splash and kid
+// routes keep it, and a kid route never loads the bridge's chunk (also checked in the build: it's outside the entry's
+// static imports, and the offline worker precaches it for the iPad).
 // Screenshots go to qa-output/lab-bridge/.
 import { chromium, webkit } from '@playwright/test'
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import net from 'node:net'
 import path from 'node:path'
 import { assertCanLaunchBrowser, root } from './qa-lib.mjs'
@@ -146,12 +153,29 @@ const check = (browser, name, ok, detail = '') => {
   console.log(`${ok ? '✓' : '✗'} [${browser}] ${name}${detail ? `: ${detail}` : ''}`)
 }
 
+const deployed = process.argv.includes('--deployed')
+// The deployed lab's base, as on GitHub Pages (deploy.yml's BASE_PATH).
+const PAGES_BASE = '/Kaylee-Gamepack/'
+const DEPLOYED = path.join(root, 'qa-output', 'lab-deployed')
+/** Found once (bridgeChunk()): the main run below starts before the functions' file-level state would be set. */
+let bridgeChunks
+if (deployed && !process.argv.includes('--no-build')) {
+  console.log(`Building with BASE_PATH=${PAGES_BASE} into qa-output/lab-deployed…`)
+  execFileSync(path.join(root, 'node_modules/.bin/vite'), ['build', '--outDir', DEPLOYED, '--emptyOutDir', '--logLevel', 'error'], {
+    cwd: root,
+    stdio: ['ignore', 'ignore', 'inherit'],
+    env: { ...process.env, BASE_PATH: PAGES_BASE },
+  })
+}
 const vitePort = await freePort()
-const vite = spawn(path.join(root, 'node_modules/.bin/vite'), ['--host', '127.0.0.1', '--port', String(vitePort), '--strictPort'], {
-  cwd: root,
-  stdio: ['ignore', 'ignore', 'inherit'],
-})
-const game = `http://127.0.0.1:${vitePort}`
+const vite = spawn(
+  path.join(root, 'node_modules/.bin/vite'),
+  [...(deployed ? ['preview', '--outDir', DEPLOYED] : []), '--host', '127.0.0.1', '--port', String(vitePort), '--strictPort'],
+  { cwd: root, stdio: ['ignore', 'ignore', 'inherit'], env: deployed ? { ...process.env, BASE_PATH: PAGES_BASE } : process.env },
+)
+// Every link below is `game + '/#/world/…'`: on the deployed build, under its base.
+const game = `http://127.0.0.1:${vitePort}${deployed ? PAGES_BASE.replace(/\/$/, '') : ''}`
+const gameOrigin = new URL(game).origin
 // The fixture on `localhost`, the game on `127.0.0.1`: two origins, like DimSum's window and its frame.
 const parentPort = await freePort()
 const parent = createServer((req, res) => {
@@ -161,10 +185,19 @@ const parent = createServer((req, res) => {
 
 try {
   await waitFor(`${game}/`)
+  if (deployed) checkDeployedBuild()
   assertCanLaunchBrowser()
   for (const name of only) {
     const browser = await (name === 'webkit' ? webkit : chromium).launch()
     try {
+      if (deployed) {
+        await runPlain(browser, name)
+        if (name === 'webkit') {
+          await runIpad(browser, name, 'landscape')
+          await runIpad(browser, name, 'portrait')
+        }
+        continue
+      }
       // --m5: only the character and camera labs (and the plain page).
       if (!process.argv.includes('--m5')) {
         await runFramed(browser, name)
@@ -612,7 +645,7 @@ async function runCameraFramed(browser, name) {
 
 async function runPlain(browser, name) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
-  if (name === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: game })
+  if (name === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: gameOrigin })
   const page = await context.newPage()
   page.on('dialog', (d) => void d.accept())
   const start = Date.now()
@@ -626,7 +659,7 @@ async function runPlain(browser, name) {
   const toast = await page.getByText(/copied|Copy the text from the dialog/i).first().textContent({ timeout: 5000 }).catch(() => '')
   check(name, 'plain: Copy still works', Boolean(toast), JSON.stringify(toast))
   check(name, 'plain: the dialogue lab has no Edit, Plan or Record', (await page.getByRole('button', { name: /^Edit this line/ }).count()) === 0 && (await page.getByTestId('dl-studio').count()) === 0 && (await page.locator('.dl-flag.changed').count()) === 0)
-  await page.screenshot({ path: path.join(out, `${name}-plain.png`) })
+  await page.screenshot({ path: path.join(out, `${name}-${deployed ? 'deployed-' : ''}plain.png`) })
 
   const feel = await context.newPage()
   await feel.goto(game + FEEL)
@@ -650,6 +683,162 @@ async function runPlain(browser, name) {
   const splash = await kid.getByRole('button', { name: /let's play/i }).waitFor({ timeout: 15000 }).then(() => true, () => false)
   check(name, 'plain: kid route still starts at the Splash', splash)
   await context.close()
+}
+
+/** The chunks with the page bridge in them (its client name, `kaylee-lab`), in the deployed build. */
+function bridgeChunk() {
+  const assets = path.join(DEPLOYED, 'assets')
+  bridgeChunks ??= readdirSync(assets).filter((f) => f.endsWith('.js') && /[`'"]kaylee-lab[`'"]/.test(readFileSync(path.join(assets, f), 'utf8')))
+  return bridgeChunks
+}
+
+/**
+ * The build itself: the bridge is in a chunk of its own that the entry never imports statically (index.html's script,
+ * its modulepreloads and everything they import), so a kid route doesn't load it; and the offline worker lists it, so
+ * the lab still opens on her iPad offline.
+ */
+function checkDeployedBuild() {
+  const html = readFileSync(path.join(DEPLOYED, 'index.html'), 'utf8')
+  const name = 'build'
+  const hits = bridgeChunk()
+  check(name, 'deployed: the page bridge is in one chunk', hits.length === 1, hits.join(', '))
+  const entry = [...html.matchAll(/(?:src|href)="[^"]*\/assets\/([^"]+\.js)"/g)].map((m) => m[1])
+  const seen = new Set()
+  const walk = (f) => {
+    if (seen.has(f)) return
+    seen.add(f)
+    const js = readFileSync(path.join(DEPLOYED, 'assets', f), 'utf8')
+    // Static imports only (`import … from "./x.js"`, `import "./x.js"`); dynamic ones are in `__vite__mapDeps` lists.
+    for (const m of js.matchAll(/(?:\bfrom|\bimport)\s*["']\.\/([^"']+\.js)["']/g)) walk(m[1])
+  }
+  entry.forEach(walk)
+  check(name, "deployed: the entry's static imports leave the bridge out", entry.length > 0 && hits.every((h) => !seen.has(h)), `${seen.size} chunks load at start`)
+  const sw = readFileSync(path.join(DEPLOYED, 'sw.js'), 'utf8')
+  check(name, 'deployed: the offline worker precaches the bridge chunk (the lab opens offline on the iPad)', hits.length > 0 && hits.every((h) => sw.includes(`"assets/${h}"`)))
+}
+
+/**
+ * The deployed lab on an iPad (WebKit with touch, iPad-sized), opened from a LAN http link: no `navigator.clipboard` (not
+ * a secure context), and no service worker, storage manager or `crypto.subtle` either.
+ */
+async function runIpad(browser, name, orientation) {
+  const size = orientation === 'landscape' ? { width: 1180, height: 820 } : { width: 820, height: 1180 }
+  const tag = `ipad ${orientation}`
+  const context = await browser.newContext({
+    viewport: size,
+    deviceScaleFactor: 2,
+    hasTouch: true,
+    isMobile: true,
+    userAgent: 'Mozilla/5.0 (iPad; CPU OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+  })
+  await context.addInitScript(() => {
+    for (const [proto, key] of [[Navigator.prototype, 'clipboard'], [Navigator.prototype, 'serviceWorker'], [Navigator.prototype, 'storage'], [Crypto.prototype, 'subtle'], [Crypto.prototype, 'randomUUID']]) {
+      try {
+        delete proto[key]
+      } catch {
+        /* not there */
+      }
+    }
+  })
+  const prompts = []
+  const errors = []
+  const hits = bridgeChunk()
+  context.on('dialog', (d) => {
+    prompts.push({ type: d.type(), message: d.message(), value: d.defaultValue() })
+    void d.accept()
+  })
+  const page = await context.newPage()
+  page.on('pageerror', (e) => errors.push(e.message))
+  const shot = (p, what) => p.screenshot({ path: path.join(out, `ipad-${orientation}-${what}.png`) })
+  // Copy something and read back what the prompt offered: `text` is what should be in it (a string, a RegExp or a test).
+  const copies = async (p, what, button, text) => {
+    const before = prompts.length
+    await button.tap({ timeout: 10000 }).catch((e) => errors.push(`${what}: ${e.message.split('\n')[0]}`))
+    const end = Date.now() + 5000
+    while (prompts.length === before && Date.now() < end) await p.waitForTimeout(100)
+    const got = prompts[before]
+    const toast = await p.getByText('Copy the text from the dialog').first().isVisible().catch(() => false)
+    const value = got?.value ?? ''
+    const ok = got?.type === 'prompt' && (typeof text === 'string' ? value === text : typeof text === 'function' ? text(value) : text.test(value)) && toast
+    check(name, `${tag}: ${what} falls back to the prompt`, ok, ok ? '' : JSON.stringify({ got, toast }))
+  }
+  // No DimSum button: `names` are what each lab shows only inside DimSum.
+  const noDimSum = async (p, what, names) => {
+    const shown = []
+    for (const b of await p.getByRole('button').all()) {
+      const n = ((await b.getAttribute('aria-label')) ?? (await b.textContent()) ?? '').trim()
+      if (names.test(n) && (await b.isVisible())) shown.push(n)
+    }
+    const badge = await p.locator('.lab-bar.framed, [data-testid="lab-where"]').count()
+    check(name, `${tag}: ${what} shows no DimSum button`, shown.length === 0 && badge === 0, shown.join(' | '))
+  }
+
+  // The secure-context gaps are in place.
+  await page.goto(`${game}/#/world/lab`)
+  await page.locator('.lab-bar').waitFor({ timeout: 30000 })
+  const gaps = await page.evaluate(() => ({ clipboard: 'clipboard' in navigator, sw: 'serviceWorker' in navigator, subtle: Boolean(crypto.subtle) }))
+  check(name, `${tag}: no clipboard, service worker or crypto.subtle (like LAN http)`, !gaps.clipboard && !gaps.sw && !gaps.subtle, JSON.stringify(gaps))
+  check(name, `${tag}: #/world/lab opens without the Splash`, (await page.getByRole('button', { name: /let's play/i }).count()) === 0)
+
+  // Dialogue: a line's copy, the voice id; no Edit, Ask, Plan, Record or levers.
+  await page.goto(`${game}${DIALOGUE}`)
+  await page.locator('.dl-copy').first().waitFor({ timeout: 30000 }).catch(() => {})
+  check(name, `${tag}: the dialogue lab opens without the Splash`, (await page.getByRole('button', { name: /let's play/i }).count()) === 0)
+  await noDimSum(page, 'the dialogue lab', /^(Edit this line|Ask the agent|Ask agent|Plan|Record|Voice levers|Before and after|Save)/)
+  await copies(page, "the dialogue lab's line Copy", page.locator('.dl-copy').first(), /\S/)
+  await shot(page, 'dialogue')
+
+  // Feel: Copy link and Copy for agent; no Save or Ask agent.
+  await page.goto(`${game}${FEEL}`)
+  await page.locator('.feel-panel').waitFor({ timeout: 30000 }).catch(() => {})
+  await page.waitForTimeout(700)
+  check(name, `${tag}: the feel lab opens without the Splash`, (await page.getByRole('button', { name: /let's play/i }).count()) === 0 && (await page.locator('.feel-panel').count()) === 1)
+  await noDimSum(page, 'the feel lab', /^(Save|Ask agent|Saves when)/)
+  await copies(page, "the feel lab's Copy link", page.getByRole('button', { name: 'Copy link' }), (v) => v.startsWith(`${game}/#/world/peru/river`) && v.includes('feel=1'))
+  await copies(page, "the feel lab's Copy for agent", page.getByRole('button', { name: 'Copy for agent' }), /Feel lab|feel/i)
+  await shot(page, 'feel')
+
+  // Characters: Share (the link) and the source path; Export stays, no Save/Attach/Contact sheet/Ask/Colors.
+  await page.goto(`${game}${CHARACTER}`)
+  await page.locator('.cl-toolbar').waitFor({ timeout: 60000 }).catch(() => {})
+  await page.waitForTimeout(1500)
+  check(name, `${tag}: the character lab keeps Export`, (await page.getByRole('button', { name: 'Export' }).count()) === 1)
+  await noDimSum(page, 'the character lab', /^(Save a PNG|Attach a PNG|Contact sheet|Ask agent|Save and recolor|Colors)$/)
+  await copies(page, "the character lab's link", page.locator('.cl-btn').filter({ hasText: /share|link/i }).first(), (v) => v.startsWith(`${game}/#/world/characters/nick`))
+  await shot(page, 'characters')
+
+  // Camera: Copy link and Copy for agent, the download stays; no Ask, Save or Attach.
+  await page.goto(`${game}${CAMERA}`)
+  await page.locator('.cm-actions').waitFor({ timeout: 60000 }).catch(() => {})
+  await page.waitForTimeout(1500)
+  await noDimSum(page, 'the camera lab', /^(Ask agent|Save|Attach)$/)
+  check(name, `${tag}: the camera lab keeps its download`, (await page.getByRole('button', { name: 'Save a PNG' }).count()) === 1)
+  await copies(page, "the camera lab's Copy link", page.getByRole('button', { name: 'Copy link' }), (v) => v.startsWith(`${game}/#/world/poles/slide`) && v.includes('cam=1'))
+  await copies(page, "the camera lab's Copy for agent", page.locator('.cm-actions').getByRole('button', { name: 'Copy for agent' }), /\S/)
+  await shot(page, 'camera')
+  check(name, `${tag}: the labs made no page errors`, errors.length === 0, errors.join(' | '))
+  await context.close()
+
+  // Kid routes, in a fresh tab: the Splash, and the bridge's chunk never loads (not even after she taps Let's play).
+  const kidContext = await browser.newContext({ viewport: size, hasTouch: true, isMobile: true })
+  const bridgeLoads = []
+  let scripts = 0
+  kidContext.on('request', (r) => {
+    if (r.url().endsWith('.js')) scripts++
+    if (hits.some((h) => r.url().endsWith(`/assets/${h}`))) bridgeLoads.push(r.url())
+  })
+  const kid = await kidContext.newPage()
+  for (const route of ['/#/world', '/#/world/peru/river', '/#/world/thailand']) {
+    await kid.goto(`${game}${route}`)
+    const splash = await kid.getByRole('button', { name: /let's play/i }).waitFor({ timeout: 15000 }).then(() => true, () => false)
+    check(name, `${tag}: kid route ${route} starts at the Splash`, splash)
+  }
+  await kid.goto(`${game}/#/world`)
+  await kid.getByRole('button', { name: /let's play/i }).tap({ timeout: 15000 }).catch(() => {})
+  await kid.waitForTimeout(3000)
+  check(name, `${tag}: a kid route never loads the bridge chunk`, scripts > 0 && bridgeLoads.length === 0, bridgeLoads.length ? bridgeLoads.join(', ') : `${scripts} scripts loaded, none of them it`)
+  await kid.screenshot({ path: path.join(out, `ipad-${orientation}-kid.png`) })
+  await kidContext.close()
 }
 
 const failed = results.filter((r) => !r.ok)
