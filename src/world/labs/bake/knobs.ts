@@ -78,7 +78,7 @@ export function partsAt(src: string, open: number): { start: number; end: number
 export const parts = (text: string) => partsAt(text, 0).map(({ start, end }) => text.slice(start, end))
 
 /** Comments dropped from the front of a part (`// the slide\n speed: {...}`). */
-function skipComments(src: string, at: number, end: number) {
+export function skipComments(src: string, at: number, end: number) {
   for (;;) {
     while (at < end && /\s/.test(src[at])) at++
     if (src.startsWith('//', at)) at = src.indexOf('\n', at) < 0 ? end : src.indexOf('\n', at) + 1

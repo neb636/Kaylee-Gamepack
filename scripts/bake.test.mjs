@@ -1,9 +1,13 @@
-// The feel lab's Save inside DimSum (src/world/labs/bake/knobs.ts): a tuned knob goes back into its `value` literal and
-// nothing else in the file moves. Run by `npm run verify` (node --test).
+// The labs' Saves inside DimSum (src/world/labs/bake/): a tuned knob goes back into its `value` literal (the feel lab),
+// an edited line into its string in lines.ts and a voice lever into cast.json (the dialogue lab), and nothing else in
+// the file moves. Run by `npm run verify` (node --test).
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { pathToFileURL } from 'node:url'
+import { patchCast } from '../src/world/labs/bake/cast.ts'
 import { bakeKnob, bakeKnobs, findKnob, numberText } from '../src/world/labs/bake/knobs.ts'
+import { bakeLine, findLine, readLine, writeLiteral } from '../src/world/labs/bake/lines.ts'
 import { scanKnobs } from './knobs-scan.mjs'
 
 const SLIDE = 'src/world/places/poles/activities/slide/slide.ts'
@@ -126,4 +130,167 @@ test('every knob in the game can be found and baked', () => {
     }
   }
   assert.ok(n > 300, `found ${n} knobs`)
+})
+
+// ---------------------------------------------------------------- lines (the dialogue lab's Edit)
+
+const LINES = [
+  "import { onDevice } from '../../../sdk/device.ts'",
+  'const as = (voice: string) => (text: string) => ({ text, voice })',
+  "const luna = as('luna')",
+  "const by = (voice: string) => (text: string) => ({ text, voice })",
+  'export const L = {',
+  "  name: 'Peru',",
+  '  // Luna, when the map opens.',
+  '  intro: [luna(`Hola! I\'m Luna!`), luna("Let\'s go!")],',
+  "  hub: onDevice('Tap a picture.', 'Click a picture.'),",
+  "  soon: 'This place opens soon.', // a note at the end",
+  '  win: `You did it, ${"x"}.`,',
+  "  staff: [by('staff')(`Sawasdee ka!`), by('staff')('Have fun!')],",
+  "  obj: { text: 'Hi there.', voice: 'pepa' },",
+  "  'quoted-key': { deep: ['zero', \"one\"] },",
+  '  spread: [...MORE, \'after\'],',
+  '}',
+  '',
+].join('\n')
+
+test('lines: a plain string, a speaker helper, a curried one and { text } bake in place', () => {
+  for (const [key, from, to, after] of [
+    ['soon', 'This place opens soon.', 'This opens soon.', "  soon: 'This opens soon.', // a note at the end"],
+    ['intro.1', "Let's go!", "Let's fly!", '  intro: [luna(`Hola! I\'m Luna!`), luna("Let\'s fly!")],'],
+    ['intro.0', "Hola! I'm Luna!", 'Hola, friend!', '  intro: [luna(`Hola, friend!`), luna("Let\'s go!")],'],
+    ['staff.1', 'Have fun!', 'Have a great day!', "  staff: [by('staff')(`Sawasdee ka!`), by('staff')('Have a great day!')],"],
+    ['obj', 'Hi there.', 'Hello there.', "  obj: { text: 'Hello there.', voice: 'pepa' },"],
+    ['quoted-key.deep.1', 'one', 'uno', "  'quoted-key': { deep: ['zero', \"uno\"] },"],
+  ]) {
+    assert.equal(readLine(LINES, key), from, key)
+    const r = bakeLine(LINES, { key, from, to })
+    assert.ok(r.ok && r.changed, `${key}: ${r.message ?? ''}`)
+    assert.deepEqual(changedLines(LINES, r.text).map((d) => d.after), [after])
+    assert.equal(readLine(r.text, key), to)
+  }
+})
+
+test("lines: quotes swap when the new words need them, and escapes survive", () => {
+  const r = bakeLine(LINES, { key: 'soon', from: 'This place opens soon.', to: "It's opening soon." })
+  assert.ok(r.ok && r.text.includes(`soon: "It's opening soon."`))
+  assert.equal(writeLiteral(`She said "hi" and it's fine.`, "'"), `'She said "hi" and it\\'s fine.'`)
+  assert.equal(writeLiteral('a ${b} \\ c', '`'), '`a \\${b} \\\\ c`')
+  const both = bakeLine(LINES, { key: 'soon', from: 'This place opens soon.', to: `"Wow," it's soon.` })
+  assert.ok(both.ok)
+  assert.equal(readLine(both.text, 'soon'), `"Wow," it's soon.`)
+})
+
+test('lines: onDevice, templates, spreads, unknown keys and conflicts are refused; the file is left alone', () => {
+  const refused = (key, from, to = 'New words.') => bakeLine(LINES, { key, from, to })
+  assert.equal(refused('hub', 'Tap a picture.').reason, 'on-device')
+  assert.equal(findLine(LINES, 'hub.touch').reason, 'on-device')
+  assert.equal(refused('win', 'You did it, x.').reason, 'template')
+  assert.equal(refused('spread.0', 'after').reason, 'spread')
+  assert.equal(refused('nope', 'x').reason, 'no-key')
+  assert.equal(refused('intro.5', 'x').reason, 'no-key')
+  const stale = refused('soon', 'Something older.')
+  assert.equal(stale.reason, 'conflict')
+  assert.equal(stale.found, 'This place opens soon.')
+  // Already says `to`: saved, nothing to write.
+  const same = bakeLine(LINES, { key: 'soon', from: 'Older.', to: 'This place opens soon.' })
+  assert.ok(same.ok && !same.changed && same.text === LINES)
+  assert.equal(findLine('const L = {}', 'a').reason, 'no-root')
+})
+
+test("lines: Sparkle never gets a '!', and a line is one line of straight quotes", () => {
+  assert.equal(bakeLine(LINES, { key: 'soon', from: 'This place opens soon.', to: 'Soon!' }).reason, 'sparkle-bang')
+  assert.ok(bakeLine(LINES, { key: 'intro.1', from: "Let's go!", to: 'Vamos!' }).ok, 'other speakers keep their "!"')
+  for (const to of ['', ' padded', 'two\nlines', 'curly ’ quote', 'x'.repeat(401)])
+    assert.equal(bakeLine(LINES, { key: 'soon', from: 'This place opens soon.', to }).reason, 'bad-text', JSON.stringify(to.slice(0, 20)))
+})
+
+const isLine = (v) => v && typeof v === 'object' && typeof v.text === 'string' && typeof v.voice === 'string'
+const flatten = (n, at = []) =>
+  typeof n === 'string' ? [{ key: at.join('.'), text: n }] : isLine(n) ? [{ key: at.join('.'), text: n.text }] : Array.isArray(n) ? n.flatMap((v, i) => flatten(v, [...at, String(i)])) : n && typeof n === 'object' ? Object.entries(n).flatMap(([k, v]) => flatten(v, [...at, k])) : []
+
+test('every line in the game is found with its words, or refused for a reason the agent handles', async () => {
+  const files = ['src/world/lines.ts', ...readdirSync('src/world/places').map((p) => `src/world/places/${p}/lines.ts`)]
+  const reasons = {}
+  let baked = 0
+  let seen = 0
+  for (const file of files) {
+    const mod = await import(pathToFileURL(file).href)
+    const src = readFileSync(file, 'utf8')
+    for (const { key, text } of flatten(mod.L ?? mod.WORLD_LINES)) {
+      const found = findLine(src, key)
+      if (!found.ok) {
+        // In Node, onDevice gives both versions ({ touch, mouse }); a line built by a function or a .map is the agent's.
+        assert.ok(['on-device', 'template', 'not-literal', 'spread'].includes(found.reason), `${file}: ${key}: ${found.reason} ${found.message}`)
+        reasons[found.reason] = (reasons[found.reason] ?? 0) + 1
+        continue
+      }
+      assert.equal(found.text, text, `${file}: ${key} reads as it says`)
+      // Baking walks the whole file again: every third line is plenty (and keeps verify quick).
+      if (seen++ % 3) continue
+      const to = `${text.replace(/!/g, '.')} Again.`
+      const r = bakeLine(src, { key, from: text, to })
+      assert.ok(r.ok && r.changed, `${file}: ${key}: ${r.message ?? ''}`)
+      assert.equal(changedLines(src, r.text).length, 1, `${file}: ${key} changes one line`)
+      assert.equal(readLine(r.text, key), to)
+      baked++
+    }
+  }
+  assert.ok(seen > 2500 && baked > 800, `found ${seen}, baked ${baked} lines (refused: ${JSON.stringify(reasons)})`)
+})
+
+// ---------------------------------------------------------------- cast.json (the dialogue lab's levers)
+
+const CASTS = ['src/sdk/cast.json', ...readdirSync('src/world/places').flatMap((p) => (readdirSync(`src/world/places/${p}`).includes('cast.json') ? [`src/world/places/${p}/cast.json`] : []))]
+
+test('every speaker in every cast.json: a lever changes its one line (or adds or takes out one), the rest keeps its formatting', () => {
+  let n = 0
+  for (const file of CASTS) {
+    const text = readFileSync(file, 'utf8')
+    for (const [id, s] of Object.entries(JSON.parse(text).speakers)) {
+      const to = (s.pitch ?? 0) + 0.5
+      const r = patchCast(text, id, { pitch: to }, { pitch: s.pitch ?? null })
+      assert.ok(r.ok && r.changed, `${file} ${id}: ${r.message ?? ''}`)
+      if (s.pitch === undefined) assert.equal(r.text.split('\n').length, text.split('\n').length + 1, `${file} ${id}: one line added`)
+      else assert.deepEqual(changedLines(text, r.text).map((d) => d.after.trim().replace(/,$/, '')), [`"pitch": ${to}`], `${file} ${id}`)
+      assert.equal(JSON.parse(r.text).speakers[id].pitch, to)
+      const back = patchCast(r.text, id, { pitch: s.pitch ?? null })
+      assert.ok(back.ok && back.text === text, `${file} ${id}: and back again`)
+      n++
+    }
+  }
+  assert.ok(n > 80, `patched ${n} speakers`)
+})
+
+test('cast: a lever changes its one line, null takes it out, a new one goes at the end', () => {
+  const peru = readFileSync('src/world/places/peru/cast.json', 'utf8')
+  const luna = JSON.parse(peru).speakers.luna
+  const pitch = patchCast(peru, 'luna', { pitch: luna.pitch + 0.5 }, { pitch: luna.pitch })
+  assert.ok(pitch.ok && pitch.changed)
+  assert.deepEqual(changedLines(peru, pitch.text).map((d) => d.after.trim()), [`"pitch": ${luna.pitch + 0.5},`])
+  const out = patchCast(peru, 'luna', { pitch: null }, { pitch: luna.pitch })
+  assert.ok(out.ok && !('pitch' in JSON.parse(out.text).speakers.luna))
+  assert.equal(out.text.split('\n').length, peru.split('\n').length - 1)
+  // The last member out: the comma before it goes too.
+  const last = Object.keys(luna).at(-1)
+  const cut = patchCast(peru, 'luna', { [last]: null })
+  assert.ok(cut.ok && JSON.parse(cut.text).speakers.luna[last] === undefined)
+  const speed = patchCast(peru, 'luna', { speed: 1.1 })
+  assert.ok(speed.ok)
+  assert.deepEqual(Object.keys(JSON.parse(speed.text).speakers.luna).slice(-1), ['speed'])
+  const same = patchCast(peru, 'luna', { pitch: luna.pitch })
+  assert.ok(same.ok && !same.changed && same.text === peru)
+})
+
+test('cast: a stale lever, an unknown speaker, a lever the lab does not write and a wild value are refused', () => {
+  const peru = readFileSync('src/world/places/peru/cast.json', 'utf8')
+  const luna = JSON.parse(peru).speakers.luna
+  assert.equal(patchCast(peru, 'luna', { pitch: 1.5 }, { pitch: luna.pitch + 3 }).reason, 'conflict')
+  assert.equal(patchCast(peru, 'nobody', { pitch: 1 }).reason, 'no-speaker')
+  assert.equal(patchCast(peru, 'toString', { pitch: 1 }).reason, 'no-speaker')
+  assert.equal(patchCast(peru, 'luna', { voice: 'alloy' }).reason, 'bad-value')
+  assert.equal(patchCast(peru, 'luna', { pitch: 40 }).reason, 'bad-value')
+  assert.equal(patchCast(peru, 'luna', { speed: 0 }).reason, 'bad-value')
+  assert.equal(patchCast(peru, 'luna', { instructions: '' }).reason, 'bad-value')
+  assert.equal(patchCast('{ nope', 'luna', { pitch: 1 }).reason, 'not-json')
 })
