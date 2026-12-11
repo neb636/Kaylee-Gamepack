@@ -5,12 +5,16 @@
 // The page talks back over the page bridge (src/world/labs/bridge/): `lab.here` says where it is, and the view keeps
 // that path in its state, so the next time the frame opens (a reload, a restart) it opens there. Beside the lab is its
 // own agent session (a child view): the page's "Ask agent" fills in its prompt, a `lab` chip on that prompt says where
-// the lab is, and the person presses Send. The feel lab's Save goes straight into the source (`lab.saveKnobs`).
+// the lab is, and the person presses Send. The feel lab's Save goes straight into the source (`lab.saveKnobs`); so do
+// the dialogue lab's line Edit (`lab.saveLine`) and lever Save (`lab.saveCast`). Its Plan runs the free `voice.plan`
+// task (`lab.plan`), and Record a paid one (`lab.run`): keys first, then DimSum's own confirm, then the run's output in a
+// drawer under the frame, with Cancel (M3).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { defineExtension, type ExtensionContext, type ServiceState, type ViewComponentProps } from "@dimsum/sdk";
-import { COMPOSER, isLabPath, type LabHere } from "../../../src/world/labs/bridge/protocol";
-import { labMethods, saveKnobs } from "./methods";
+import { COMPOSER, LAB_EVENTS, LAB_FILE_GLOBS, isLabPath, linesFileOf, type LabHere } from "../../../src/world/labs/bridge/protocol";
+import { labMethods, saveCast, saveKnobs, saveLine } from "./methods";
 import { object, optional, string } from "./schema";
+import { followRun, isActive, planVoice, runPaid, runState } from "./tasks";
 
 const VIEW = "lab.view";
 const DEFAULT_PATH = "/#/world/lab";
@@ -24,6 +28,10 @@ interface LabState {
   split?: number;
   /** The agent pane folded away (the header's Agent button). */
   agentHidden?: boolean;
+  /** The run the drawer under the frame follows (a recording), kept so it comes back after a reload. */
+  runId?: string;
+  /** The drawer is open. */
+  drawer?: boolean;
 }
 
 /**
@@ -107,12 +115,18 @@ function LabView({ ctx, props, onMount }: { ctx: ExtensionContext; props: ViewCo
     return () => { live = false; };
   }, [workspace.id]);
 
-  // The tab's status: starting and failed only; a ready lab needs no badge.
+  // The run the drawer follows (a recording): it outlives a reload of the window, so the drawer finds it again.
+  const run = ctx.tasks?.useRun(saved.runId);
+  const running = isActive(run);
+  const percent = run?.progress?.value !== undefined ? Math.round(run.progress.value * 100) : undefined;
+
+  // The tab's status: starting, a run going, and failed; a ready lab needs no badge.
   useEffect(() => {
     if (dev?.state === "starting") setStatus({ label: "Starting lab…", tone: "working" });
     else if (dev?.state === "failed") setStatus({ label: "Lab server failed", tone: "error", detail: dev.error });
+    else if (run && running) setStatus({ label: `${run.label}${percent !== undefined ? ` ${percent}%` : "…"}`, tone: run.state === "awaiting-approval" ? "attention" : "working", detail: runState(run) });
     else setStatus(undefined);
-  }, [dev?.state, dev?.error]);
+  }, [dev?.state, dev?.error, run?.state, run?.label, percent]);
   useEffect(() => () => setStatus(undefined), []);
 
   // The `lab` chip on the agent's prompt: where the lab is now, sent along with every prompt until removed (and put back
@@ -135,28 +149,41 @@ function LabView({ ctx, props, onMount }: { ctx: ExtensionContext; props: ViewCo
       latest.current.setState({ path: h.path });
     },
     saveKnobs: (edits) => saveKnobs(ctx.files!, edits),
+    saveLine: (params) => saveLine(ctx.files!, params),
+    saveCast: (params) => saveCast(ctx.files!, params),
+    baseLines: async (place) => ({ text: (await ctx.sourceControl?.original(linesFileOf(place), "default").catch(() => null)) ?? null }),
+    plan: (place) => planVoice(ctx, place),
+    run: (params) => runPaid(ctx, params, (started) => {
+      latest.current.setState({ runId: started.id, drawer: true });
+      followRun(ctx, started);
+    }),
   }), []);
   // `agent` is read for each call and event, so a new session needs no reconnect.
   const bridge = useMemo(() => ({
     methods,
     agent,
     host: ["clipboard.writeText", "notify", COMPOSER.setDraft, COMPOSER.focus],
-    events: ["service.state"],
+    events: ["service.state", LAB_EVENTS.taskStarted, LAB_EVENTS.taskProgress, LAB_EVENTS.taskFinished, ...LAB_FILE_GLOBS.map((glob) => `${LAB_EVENTS.files}:${glob}`)],
     context: () => ({ lab: 1 }),
   }), [methods, agent]);
 
   const path = here?.path ?? framePath;
+  // The drawer is a sibling under the frame, never a Split around it: wrapping the frame in one when the drawer opens
+  // would remount it, and the page would reload in the middle of a recording.
   const lab = (
     <div style={styles.body}>
-      <ctx.ui.LocalPreview
-        service="dev"
-        path={framePath}
-        title="Kaylee's lab"
-        allow={["autoplay", "fullscreen", "clipboard-write"]}
-        bridge={bridge}
-        style={styles.frame}
-      />
-      {ipad && dev ? <IpadCard ctx={ctx} dev={dev} path={path} onClose={() => setIpad(false)} /> : null}
+      <div style={styles.stage}>
+        <ctx.ui.LocalPreview
+          service="dev"
+          path={framePath}
+          title="Kaylee's lab"
+          allow={["autoplay", "fullscreen", "clipboard-write"]}
+          bridge={bridge}
+          style={styles.frame}
+        />
+        {ipad && dev ? <IpadCard ctx={ctx} dev={dev} path={path} onClose={() => setIpad(false)} /> : null}
+      </div>
+      {saved.drawer && saved.runId ? <TaskDrawer ctx={ctx} runId={saved.runId} onClose={() => setState({ drawer: false })} /> : null}
     </div>
   );
 
@@ -170,6 +197,11 @@ function LabView({ ctx, props, onMount }: { ctx: ExtensionContext; props: ViewCo
         <ServiceDot service={dev} />
         <span style={{ ...styles.muted, ...styles.label }} title={path}>{here?.label ?? ""}</span>
         <span style={{ flex: 1 }} />
+        {saved.runId && !saved.drawer ? (
+          <button type="button" style={styles.button} title={runState(run)} onClick={() => setState({ drawer: true })}>
+            {running ? `${run?.label ?? "Task"}${percent !== undefined ? ` ${percent}%` : "…"}` : "Last run"}
+          </button>
+        ) : null}
         {dev?.lanAllowed ? (
           <button type="button" style={styles.button} aria-expanded={ipad} onClick={() => setIpad(!ipad)}>
             Open on iPad
@@ -249,6 +281,40 @@ function ServiceDot({ service }: { service: ServiceState | undefined }) {
   );
 }
 
+/** The drawer under the frame: a run's output as it happens, its progress, and Cancel. */
+function TaskDrawer({ ctx, runId, onClose }: { ctx: ExtensionContext; runId: string; onClose: () => void }) {
+  const run = ctx.tasks?.useRun(runId);
+  const active = isActive(run);
+  const value = run?.progress?.value;
+  const [cancelling, setCancelling] = useState(false);
+  useEffect(() => { if (!active) setCancelling(false); }, [active]);
+  return (
+    <section style={styles.drawer} aria-label="Task output">
+      <div style={styles.drawerHead}>
+        <strong style={styles.label}>{run?.label ?? "Task"}</strong>
+        <span style={{ ...styles.muted, ...styles.label }} role="status" title={run?.error ?? ""}>{runState(run)}</span>
+        {active ? (
+          <span style={styles.bar} role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={100} {...(value !== undefined ? { "aria-valuenow": Math.round(value * 100) } : {})}>
+            <span style={{ ...styles.fill, width: value !== undefined ? `${Math.round(value * 100)}%` : "35%", opacity: value !== undefined ? 1 : 0.5 }} />
+          </span>
+        ) : null}
+        <span style={{ flex: 1 }} />
+        {active ? (
+          <button type="button" style={styles.button} disabled={cancelling} onClick={() => {
+            setCancelling(true);
+            void ctx.tasks?.cancel(runId).catch(() => setCancelling(false));
+          }}>
+            {cancelling ? "Cancelling…" : "Cancel"}
+          </button>
+        ) : null}
+        {run ? <button type="button" style={styles.button} onClick={() => ctx.tasks?.open(runId)}>Open in tab</button> : null}
+        <button type="button" style={styles.button} aria-label="Close the task output" onClick={onClose}>Close</button>
+      </div>
+      <div style={styles.output}>{run ? <ctx.ui.TaskOutput runId={runId} /> : null}</div>
+    </section>
+  );
+}
+
 /** "Open on iPad": shares the dev server on the local network (DimSum asks first) and shows a QR of this exact view. */
 function IpadCard({ ctx, dev, path, onClose }: { ctx: ExtensionContext; dev: ServiceState; path: string; onClose: () => void }) {
   const [busy, setBusy] = useState(false);
@@ -302,8 +368,17 @@ const styles = {
     height: "var(--wb-control-sm)", padding: "0 var(--wb-space-3)", borderRadius: "var(--wb-radius-sm)", border: "1px solid var(--wb-border)",
     background: "var(--wb-bg-raised)", color: "var(--wb-text-primary)", font: "inherit", cursor: "pointer",
   },
-  body: { position: "relative", flex: 1, minHeight: 0, display: "flex" },
+  body: { flex: 1, minHeight: 0, minWidth: 0, display: "flex", flexDirection: "column" },
+  stage: { position: "relative", flex: 1, minHeight: 0, display: "flex" },
   frame: { flex: 1, minWidth: 0, border: 0 },
+  drawer: { flex: "0 0 min(260px, 40%)", minHeight: 0, display: "flex", flexDirection: "column", borderTop: "1px solid var(--wb-border)" },
+  drawerHead: {
+    display: "flex", alignItems: "center", gap: "var(--wb-space-3)", minHeight: "var(--wb-control-lg)", padding: "0 var(--wb-space-3)",
+    fontSize: "var(--wb-font-size-sm)", whiteSpace: "nowrap", borderBottom: "1px solid var(--wb-border)",
+  },
+  bar: { position: "relative", width: 120, height: 6, borderRadius: 3, background: "var(--wb-bg-raised)", overflow: "hidden", flex: "0 0 auto" },
+  fill: { position: "absolute", left: 0, top: 0, bottom: 0, borderRadius: 3, background: "var(--wb-accent)" },
+  output: { flex: 1, minHeight: 0, position: "relative" },
   split: { flex: 1, minHeight: 0 },
   agent: { height: "100%", minWidth: 0 },
   card: {

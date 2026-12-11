@@ -1,11 +1,16 @@
 // The lab page's calls into the extension (the page side is src/world/labs/bridge/). Every param is checked against a
 // schema before its handler runs: the page is untrusted, like anything a frame sends.
 import { bridgeMethod } from "@dimsum/sdk";
+import { patchCast } from "../../../src/world/labs/bake/cast";
 import { bakeKnobs, type KnobEdit, type KnobRefused } from "../../../src/world/labs/bake/knobs";
+import { bakeLine, MAX_LINE } from "../../../src/world/labs/bake/lines";
 import {
-  LAB_METHODS, LAB_TABS, MAX_KNOB_EDITS, MAX_PATH, isKnobFile, isKnobName, isLabPath, type LabHere, type SaveKnobsResult,
+  CAST_PLACES, LAB_METHODS, LAB_TABS, LINE_PLACES, MAX_KNOB_EDITS, MAX_PATH, RUN_TASKS, VOICE_PLACES, castFileOf, isKnobFile, isKnobName,
+  isLabPath, isLineKey, isSfxFolder, isSfxIds, isSpeakerId, linesFileOf, type LabHere, type LinePlace, type PlanResult, type RunParams,
+  type RunResult, type SaveCastParams, type SaveCastResult, type SaveKnobsResult, type SaveLineParams, type SaveLineResult,
+  type VoicePlace,
 } from "../../../src/world/labs/bridge/protocol";
-import { array, literal, number, object, optional, string } from "./schema";
+import { array, literal, nullable, number, object, optional, range, string } from "./schema";
 
 export const LabHereParams = object({
   path: string({ maxLength: MAX_PATH, test: isLabPath, description: "A path on the dev server, such as /#/world/characters/kaylee." }),
@@ -23,9 +28,95 @@ const KnobEditParams = object({
 
 export const SaveKnobsParams = object({ edits: array(KnobEditParams, { maxItems: MAX_KNOB_EDITS }) });
 
+const lineText = (description: string) => string({ maxLength: MAX_LINE, description });
+export const SaveLineParamsSchema = object({
+  place: literal(...LINE_PLACES),
+  key: string({ maxLength: 200, test: isLineKey, description: "The line's dotted key in that lines.ts (mall.barber.open)." }),
+  from: lineText("The words the lab showed."),
+  to: lineText("The new words."),
+});
+
+const Levers = object({
+  name: optional(nullable(string({ maxLength: 40 }))),
+  pitch: optional(nullable(range(-6, 6, { description: "Semitones." }))),
+  speed: optional(nullable(range(0.7, 1.5))),
+  instructions: optional(nullable(string({ maxLength: 1500 }))),
+});
+export const SaveCastParamsSchema = object({
+  place: literal(...CAST_PLACES),
+  speaker: string({ maxLength: 40, test: isSpeakerId, description: "A cast.json speaker id." }),
+  patch: Levers,
+  from: optional(Levers),
+});
+
+export const PlaceParams = object({ place: literal(...VOICE_PLACES) });
+export const LinePlaceParams = object({ place: literal(...LINE_PLACES) });
+
+export const RunParamsSchema = object({
+  taskId: literal(...RUN_TASKS),
+  args: object({
+    place: optional(literal(...VOICE_PLACES)),
+    folder: optional(string({ maxLength: 200, test: isSfxFolder, description: "A sound-effects folder under src/world/places/." })),
+    ids: optional(string({ maxLength: 400, test: isSfxIds, description: "Sound ids, comma-separated." })),
+  }),
+});
+
 /** The workspace's files, as `ctx.files` gives them: only `update` is needed. */
 export interface LabFiles {
   update(path: string, change: (current: string | null) => string | undefined): Promise<{ changed: boolean }>;
+}
+
+/** The dialogue lab's Edit: one line's words into its lines.ts, or why not (bake/lines.ts). */
+export async function saveLine(files: LabFiles, { place, key, from, to }: SaveLineParams): Promise<SaveLineResult> {
+  let result: SaveLineResult = { saved: false, reason: "failed", message: "nothing happened" };
+  try {
+    await files.update(linesFileOf(place), (current) => {
+      if (current === null) {
+        result = { saved: false, reason: "no-file", message: `${linesFileOf(place)} doesn't exist` };
+        return undefined;
+      }
+      const baked = bakeLine(current, { key, from, to });
+      if (!baked.ok) {
+        result = { saved: false, reason: baked.reason, message: baked.message, ...(baked.found !== undefined ? { found: baked.found } : {}) };
+        return undefined;
+      }
+      result = { saved: true, changed: baked.changed };
+      return baked.changed ? baked.text : undefined;
+    });
+  } catch (error) {
+    result = { saved: false, reason: "failed", message: error instanceof Error ? error.message : String(error) };
+  }
+  return result;
+}
+
+/** The dialogue lab's lever Save: one speaker's levers into its cast.json (bake/cast.ts). */
+export async function saveCast(files: LabFiles, { place, speaker, patch, from }: SaveCastParams): Promise<SaveCastResult> {
+  let result: SaveCastResult = { saved: false, reason: "failed", message: "nothing happened" };
+  try {
+    await files.update(castFileOf(place), (current) => {
+      if (current === null) {
+        result = { saved: false, reason: "no-file", message: `${castFileOf(place)} doesn't exist` };
+        return undefined;
+      }
+      const patched = patchCast(current, speaker, patch, from);
+      if (!patched.ok) {
+        result = { saved: false, reason: patched.reason, message: patched.message };
+        return undefined;
+      }
+      result = { saved: true, changed: patched.changed };
+      return patched.changed ? patched.text : undefined;
+    });
+  } catch (error) {
+    result = { saved: false, reason: "failed", message: error instanceof Error ? error.message : String(error) };
+  }
+  return result;
+}
+
+/** A paid run's arguments, checked for its task (the schema lets each task's fields through). */
+export function runArgs(params: { taskId: RunParams["taskId"]; args: { place?: string; folder?: string; ids?: string } }): RunParams | string {
+  const { taskId, args } = params;
+  if (taskId === "voice.record") return args.place && !args.folder && !args.ids ? { taskId, args: { place: args.place as VoicePlace } } : "voice.record takes a place, only";
+  return args.folder && !args.place ? { taskId, args: { folder: args.folder, ...(args.ids ? { ids: args.ids } : {}) } } : "sfx.make takes a folder (and ids), only";
 }
 
 /**
@@ -64,6 +155,16 @@ export interface LabHandlers {
   here(here: LabHere): void;
   /** The feel lab's Save. */
   saveKnobs(edits: KnobEdit[]): Promise<SaveKnobsResult>;
+  /** The dialogue lab's Edit. */
+  saveLine(params: SaveLineParams): Promise<SaveLineResult>;
+  /** The dialogue lab's lever Save. */
+  saveCast(params: SaveCastParams): Promise<SaveCastResult>;
+  /** A lines.ts where the branch left main (null: it didn't exist there, or no source control). */
+  baseLines(place: LinePlace): Promise<{ text: string | null }>;
+  /** Runs `voice.plan` and reads its plan. */
+  plan(place: string): Promise<PlanResult>;
+  /** A paid task, after the secrets check; DimSum asks the person to confirm. */
+  run(params: RunParams): Promise<RunResult>;
 }
 
 export function labMethods(handlers: LabHandlers) {
@@ -73,5 +174,13 @@ export function labMethods(handlers: LabHandlers) {
       return { ok: true };
     }),
     [LAB_METHODS.saveKnobs]: bridgeMethod(SaveKnobsParams, ({ edits }) => handlers.saveKnobs(edits)),
+    [LAB_METHODS.saveLine]: bridgeMethod(SaveLineParamsSchema, (params) => handlers.saveLine(params)),
+    [LAB_METHODS.saveCast]: bridgeMethod(SaveCastParamsSchema, (params) => handlers.saveCast(params as SaveCastParams)),
+    [LAB_METHODS.baseLines]: bridgeMethod(LinePlaceParams, ({ place }) => handlers.baseLines(place)),
+    [LAB_METHODS.plan]: bridgeMethod(PlaceParams, ({ place }) => handlers.plan(place)),
+    [LAB_METHODS.run]: bridgeMethod(RunParamsSchema, async (params): Promise<RunResult> => {
+      const checked = runArgs(params);
+      return typeof checked === "string" ? { error: checked } : handlers.run(checked);
+    }),
   };
 }

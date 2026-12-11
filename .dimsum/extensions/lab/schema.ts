@@ -95,3 +95,16 @@ export function object<S extends Shape>(shape: S) {
     ...(required.length ? { required } : {}),
   });
 }
+
+/** `inner`, or null (a lever taken out). */
+export function nullable<T>(inner: Schema<T> & { check: Check<T> }) {
+  const json = inner["~standard"].jsonSchema.input();
+  return schema<T | null>((value, path) => value === null ? { value: null } : inner.check(value, path),
+    { anyOf: [json, { type: "null" }] });
+}
+
+/** A number between `min` and `max`. */
+export function range(min: number, max: number, options: { description?: string } = {}) {
+  return schema<number>((value, path) => typeof value === "number" && Number.isFinite(value) && value >= min && value <= max ? { value } : fail(path, `A number from ${min} to ${max}.`),
+    { type: "number", minimum: min, maximum: max, ...(options.description ? { description: options.description } : {}) });
+}

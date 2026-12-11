@@ -4,11 +4,19 @@
 // page → extension:
 // - `lab.here`: where the lab is, so a reload or a restart opens it there again (and the agent's `lab` chip says so).
 // - `lab.saveKnobs`: the feel lab's Save, baked into the source (bake/knobs.ts).
-// The page also calls DimSum's own `composer.setDraft` and `composer.focus` ("Ask agent"), on the lab's agent.
-// Later milestones add `lab.saveLine`, `lab.plan`, `lab.run` here, and the extension → page calls `lab.reloadAssets`,
-// `lab.navigate` and `lab.snapshot` (reports/kaylee-lab-build-plan.md §3.3).
+// - `lab.saveLine`, `lab.saveCast`: the dialogue lab's Edit and lever Save (bake/lines.ts, bake/cast.ts).
+// - `lab.baseLines`: a lines.ts as it was where the branch left main, so the lab marks lines changed since the table read.
+// - `lab.plan`: runs the free `voice.plan` task and answers its plan (how many lines, which, roughly what it costs).
+// - `lab.run`: a paid task (`voice.record`, `sfx.make`): the extension asks for missing keys first, DimSum asks the
+//   person to confirm, and the run shows in the drawer under the frame. The page never gets `tasks.run` itself.
+// The page also calls DimSum's own `composer.setDraft` and `composer.focus` ("Ask agent"), on the lab's agent, and hears
+// `task.*` and `files.changed` for lines, casts and clips.
+// Later milestones add the extension → page calls `lab.reloadAssets`, `lab.navigate` and `lab.snapshot`
+// (reports/kaylee-lab-build-plan.md §3.3).
+import type { CastPatch, CastRefusal } from '../bake/cast'
 import type { KnobEdit, KnobRefused } from '../bake/knobs'
-export type { KnobEdit, KnobRefused }
+import type { LineRefusal } from '../bake/lines'
+export type { CastPatch, KnobEdit, KnobRefused }
 
 /** The lab's tabs (labs/LabBar.tsx). */
 export const LAB_TABS = ['characters', 'camera', 'feel', 'dialogue'] as const
@@ -25,7 +33,24 @@ export interface LabHere {
 /** The longest `path` the extension keeps: a deep link with every knob in it stays well under this. */
 export const MAX_PATH = 4000
 
-export const LAB_METHODS = { here: 'lab.here', saveKnobs: 'lab.saveKnobs' } as const
+export const LAB_METHODS = {
+  here: 'lab.here',
+  saveKnobs: 'lab.saveKnobs',
+  saveLine: 'lab.saveLine',
+  saveCast: 'lab.saveCast',
+  baseLines: 'lab.baseLines',
+  plan: 'lab.plan',
+  run: 'lab.run',
+} as const
+
+/** The events the page hears (DimSum's bridge events: runs, and changed lines, casts and clips). */
+export const LAB_EVENTS = {
+  taskStarted: 'task.started',
+  taskProgress: 'task.progress',
+  taskFinished: 'task.finished',
+  files: 'files.changed',
+} as const
+export const LAB_FILE_GLOBS = ['src/**/lines.ts', 'src/**/cast.json', 'src/**/voice/*.mp3', 'src/**/voice-map.json'] as const
 
 /** DimSum's composer methods the page may call: it fills in the lab agent's prompt and puts the cursor there; only the
  *  person sends it. (The `lab` chip is the extension's: it follows `lab.here`.) */
@@ -52,3 +77,82 @@ export const isKnobName = (name: unknown): name is string => typeof name === 'st
 export function isLabPath(path: unknown): path is string {
   return typeof path === 'string' && path.length <= MAX_PATH && /^\/(?![/\\])/.test(path) && !/[\u0000-\u001f\u007f]/.test(path)
 }
+
+// ---------------------------------------------------------------- dialogue: lines, casts, plans and recordings
+
+/** The folders with spoken lines generate-voice records, one at a time (`--only=`): the shell, the world map and every
+ *  country. scripts/bake.test.mjs checks this against the folders and .dimsum/tasks.json. */
+export const VOICE_PLACES = ['shell', 'world', 'australia', 'canada', 'china', 'egypt', 'italy', 'peru', 'poles', 'thailand'] as const
+export type VoicePlace = (typeof VOICE_PLACES)[number]
+/** The ones with a lines.ts (the shell's voice-lines.json is written by hand). */
+export const LINE_PLACES = VOICE_PLACES.filter((p) => p !== 'shell') as Exclude<VoicePlace, 'shell'>[]
+export type LinePlace = (typeof LINE_PLACES)[number]
+export const linesFileOf = (place: LinePlace) => (place === 'world' ? 'src/world/lines.ts' : `src/world/places/${place}/lines.ts`)
+/** `sdk` is src/sdk/cast.json (Sparkle): she speaks in every folder, so a change there re-records her everywhere. */
+export type CastPlace = Exclude<LinePlace, 'world'> | 'sdk'
+export const CAST_PLACES = ['sdk', ...LINE_PLACES.filter((p) => p !== 'world')] as CastPlace[]
+export const castFileOf = (place: CastPlace) => (place === 'sdk' ? 'src/sdk/cast.json' : `src/world/places/${place}/cast.json`)
+
+/** A line's key in its lines.ts: dotted names and list positions (`mall.barber.open`, `race.count.2`). */
+export const isLineKey = (key: unknown): key is string => typeof key === 'string' && key.length <= 200 && /^[\w$-]+(\.[\w$-]+)*$/.test(key)
+/** A cast.json speaker id. */
+export const isSpeakerId = (id: unknown): id is string => typeof id === 'string' && /^[a-z][a-z0-9_-]{0,39}$/i.test(id)
+
+/** `lab.saveLine`: line `key` of `place`'s lines.ts goes from `from` (the words the lab showed) to `to`. */
+export interface SaveLineParams {
+  place: LinePlace
+  key: string
+  from: string
+  to: string
+}
+export type SaveLineResult = { saved: true; changed: boolean } | { saved: false; reason: LineRefusal | 'no-file' | 'failed'; message: string; found?: string }
+
+/** `lab.saveCast`: `speaker`'s levers in `place`'s cast.json; `from` is what the lab showed (a lever changed since is refused). */
+export interface SaveCastParams {
+  place: CastPlace
+  speaker: string
+  patch: CastPatch
+  from?: CastPatch
+}
+export type SaveCastResult = { saved: true; changed: boolean } | { saved: false; reason: CastRefusal | 'no-file' | 'failed'; message: string }
+
+/** One line `voice.record` would record (scripts/generate-voice.mjs --plan). */
+export interface PlannedLine {
+  folder: string
+  voice: string
+  provider: 'openai' | 'elevenlabs'
+  text: string
+  /** Its clip-to-be, from the repo's root. */
+  file: string
+  /** New words (or a new line), its speaker's settings changed, or its clip is missing. */
+  why: 'new' | 'settings' | 'missing'
+  /** Its clip now, when it has one (a settings change records over it). */
+  was?: string
+}
+/** What `voice.plan` found: generate-voice's qa-output/lab/voice-plan-<place>.json. */
+export interface VoicePlan {
+  run: string | null
+  only: string[] | null
+  count: number
+  openai: number
+  elevenlabs: number
+  seconds: number
+  usd: number
+  elevenCredits: number
+  transcribe: boolean
+  renamed: number
+  removed: number
+  lines: PlannedLine[]
+}
+export type PlanResult = { plan: VoicePlan; runId: string } | { error: string; runId?: string }
+
+/** The paid tasks the page may ask for, through `lab.run` only. */
+export const RUN_TASKS = ['voice.record', 'sfx.make'] as const
+export type RunTaskId = (typeof RUN_TASKS)[number]
+export type RunParams = { taskId: 'voice.record'; args: { place: VoicePlace } } | { taskId: 'sfx.make'; args: { folder: string; ids?: string } }
+export type RunResult = { runId: string; state: string } | { refused: 'secrets'; missing: string[] } | { error: string }
+
+/** A sound-effects folder `sfx.make` may run in (tasks.json's pattern). */
+export const isSfxFolder = (folder: unknown): folder is string =>
+  typeof folder === 'string' && folder.length <= 200 && /^src\/world\/places\/[a-z0-9/-]+$/.test(folder) && !folder.split('/').some((p) => p === '' || p === '..')
+export const isSfxIds = (ids: unknown): ids is string => typeof ids === 'string' && ids.length <= 400 && /^[a-z0-9_-]+(,[a-z0-9_-]+)*$/.test(ids)
