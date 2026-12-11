@@ -4,6 +4,7 @@
 //
 //   node scripts/qa-lab-bridge.mjs            # WebKit and Chromium
 //   node scripts/qa-lab-bridge.mjs --webkit   # one of them
+//   node scripts/qa-lab-bridge.mjs --m5       # only the character and camera labs (and the plain page)
 //
 // Framed: the worktree·branch badge shows, `lab.here` fires (also on history.replaceState, which fires no hashchange),
 // and the lab opens without the Splash. The feel lab shows Save and Ask agent: Save sends `lab.saveKnobs` with the
