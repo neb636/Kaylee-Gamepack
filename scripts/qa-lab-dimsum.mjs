@@ -230,6 +230,41 @@ async function m3({ app, page, shot, until, devUrl }) {
     check('M3: Cancel stops the run (no more ticks) and the page says so', cancelled && ticks === after && ticks < 20 && said === 'Cancelled', `stopped at ${ticks}/20 · ${JSON.stringify(said)}`)
     await shot('16-record-cancelled')
 
+    // "Ask agent to undo it" after a run: git restore only what had no changes before the run. Another free fake adds
+    // a clip (new) and a line to lines.ts, which already had the Edit above, so that one must not be git-restored.
+    const CLIP = 'src/world/places/peru/voice/qa-undo-fake.mp3'
+    const undoFake = { ...fake, description: 'QA fake (qa-undo): a new clip and one line in lines.ts.', command: ['node', '-e', "const fs=require('fs');fs.appendFileSync(process.argv[1],'// qa-undo\\n');fs.writeFileSync(process.argv[2],'qa')", LINES.replace(root + '/', ''), CLIP, '${place}'] }
+    writeFileSync(LOCAL, JSON.stringify({ version: 1, tasks: { 'voice.record': undoFake } }, null, 2))
+    await until(async () => (await definitions()).tasks.find((t) => t.id === 'voice.record')?.description?.includes('qa-undo'), 'the undo fake', 20_000).catch(() => {})
+    const planAgain = async () => {
+      await frameOn(page, devUrl).getByRole('button', { name: 'Plan', exact: true }).click()
+      await record().waitFor({ timeout: 60_000 })
+    }
+    await planAgain()
+    await app.evaluate(() => { globalThis.qaRecordAnswers = [0] })
+    await record().click()
+    const undone = await until(async () => {
+      const r = (await runs()).at(-1)
+      return r && ['succeeded', 'failed', 'cancelled'].includes(r.state) && r
+    }, 'the undo fake run', 30_000).catch(() => undefined)
+    await drawer.getByRole('button', { name: 'Ask agent to undo it' }).click({ timeout: 10_000 }).catch(() => {})
+    const ask = await until(async () => {
+      const v = await prompt(page).inputValue().catch(() => '')
+      return v.includes('Undo the "Record voice lines" run') && v
+    }, 'the undo draft', 15_000).catch(() => '')
+    const [restore = '', spare = ''] = ask.split("don't `git restore` them")
+    check(
+      'M3/M4: Ask agent to undo it restores the new clip with git and spares lines.ts (changed before the run)',
+      undone?.state === 'succeeded' && restore.includes(`- ${CLIP}`) && !restore.includes('lines.ts') && spare.includes('- src/world/places/peru/lines.ts'),
+      `${undone?.state} ${JSON.stringify(undone?.changedFiles)} · ${JSON.stringify(ask.slice(0, 400))}`,
+    )
+    await shot('16b-undo-recording-ask')
+    await prompt(page).fill('')
+    rmSync(path.join(root, CLIP), { force: true })
+    writeFileSync(LINES, written)
+    writeFileSync(LOCAL, JSON.stringify({ version: 1, tasks: { 'voice.record': fake } }, null, 2))
+    await planAgain().catch(() => {})
+
     // The real recording: ONE line, OpenAI, transcription check on.
     unlinkSync(LOCAL)
     const real = await until(async () => (await definitions()).tasks.find((t) => t.id === 'voice.record')?.layer === 'workspace', 'the real voice.record', 20_000).catch(() => false)

@@ -158,6 +158,11 @@ export function LineRow({
   })
   const ab = hasBefore(line.line)
   const edit = tools?.edit
+  // Closing the editor doesn't take back a save that waits: it still goes in when the turn ends.
+  const close = () => {
+    setDraft(null)
+    setQueued(false)
+  }
   const save = async () => {
     if (!edit?.ok || draft === null) return
     if (draft.trim() === line.text) return setDraft(null)
@@ -202,14 +207,14 @@ export function LineRow({
                 if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault()
                   void save()
-                } else if (e.key === 'Escape') setDraft(null)
+                } else if (e.key === 'Escape') close()
               }}
             />
             <div className="dl-edit-row">
               <button type="submit" className="cl-btn primary" disabled={busy || queued || !draft.trim()}>
                 {busy ? 'Saving…' : queued ? 'Waiting…' : 'Save'}
               </button>
-              <button type="button" className="cl-btn" disabled={busy} onClick={() => setDraft(null)}>
+              <button type="button" className="cl-btn" disabled={busy} onClick={close}>
                 Cancel
               </button>
               <span className={`cl-sub${error ? ' dl-flag' : ''}`} role={error ? 'alert' : undefined}>

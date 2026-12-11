@@ -227,6 +227,9 @@ export function useStudio(refresh: (place: string) => void, loaded: () => string
     if (unknown || places.has('sdk')) for (const p of loaded()) places.add(p)
     places.delete('sdk')
     for (const p of places) if (loaded().includes(p)) refresh(p)
+    // A plan counted the words and voices as they were: a changed lines.ts or cast.json (a save that waited for the
+    // agent's turn, or the agent's own edit) makes it stale, and Record records from the files, so Plan again.
+    if (places.size) setPlans((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !places.has(k) || x[k].busy)))
     if (clips.length || all.some((f) => f.endsWith('voice-map.json'))) bump()
   }
   useLabEvent<FileChanges>(LAB_EVENTS.files, filesChanged)

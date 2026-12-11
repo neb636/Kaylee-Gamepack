@@ -66,7 +66,22 @@ export function labStatus(s: { dev?: ServiceState; run?: TaskRun; turn?: AgentTu
 export class LabHub {
   readonly entries = new Map<string, LabEntry>();
 
+  /** Files with uncommitted changes when each run started (null: no git to ask), so its undo spares what came before. */
+  private readonly dirtyBefore = new Map<string, Set<string> | null>();
+
   constructor(private readonly ctx: ExtensionContext) {}
+
+  /** The files git has uncommitted changes in now (null when it can't say). */
+  async dirtyNow(): Promise<Set<string> | null> {
+    const status = await this.ctx.sourceControl?.status().catch(() => null);
+    if (!status || status.truncated) return null;
+    return new Set(status.changes.flatMap((c) => [c.path, ...(c.originalPath ? [c.originalPath] : [])]));
+  }
+
+  /** A run started: what was already changed before it. */
+  ranFrom(runId: string, dirty: Set<string> | null) {
+    this.dirtyBefore.set(runId, dirty);
+  }
 
   entry(viewId: string): LabEntry {
     let e = this.entries.get(viewId);
@@ -99,10 +114,17 @@ export class LabHub {
    * A direct save from the page (`lab.saveKnobs`, `lab.saveLine`, `lab.saveCast`): now, or once the agent's turn ends.
    * A queued one answers `{ queued: true }`; when it goes in, the page hears `lab.saved` with its result.
    */
-  async save<T>(e: LabEntry, write: () => Promise<T>, note: (result: T) => SavedNote, what: (result: T) => { saved: string[]; refused: string[] }): Promise<T | Queued> {
+  async save<T>(
+    e: LabEntry,
+    write: () => Promise<T>,
+    note: (result: T) => SavedNote,
+    what: (result: T) => { saved: string[]; refused: string[] },
+    failed: (message: string) => T,
+  ): Promise<T | Queued> {
     if (!this.busy(e)) return write();
     e.queue.push(async () => {
-      const result = await write();
+      // A write that throws still answers the page (as refused), so it never stays "Waiting…".
+      const result = await write().catch((error: unknown) => failed(message(error)));
       e.connection?.notify(PAGE_METHODS.saved, note(result));
       const { saved, refused } = what(result);
       if (refused.length) this.ctx.notifications.show({ title: "Lab: not saved", body: `${refused.join("; ")}. Ask the agent instead.`, tone: "warning", timeout: 8000 });
@@ -276,10 +298,21 @@ export class LabHub {
   async askRestore(e: LabEntry, run: TaskRun): Promise<void> {
     const files = run.changedFiles ?? [];
     if (!files.length) return;
-    const text = [
-      `Undo the "${run.label}" run (${run.id}): put these files back as they were before it, with git (\`git restore\` the tracked ones, delete the new clips git doesn't track), then tell me what you put back:`,
-      ...files.map((f) => `- ${f}`),
-    ].join("\n");
+    // git restore goes back to the last commit, not to before this run: a file that already had changes (an earlier
+    // recording not yet committed, the shared voice map) would lose them too. Those get undone by hand, or asked about.
+    const dirty = this.dirtyBefore.get(run.id);
+    const spare = dirty ? files.filter((f) => dirty.has(f)) : [];
+    const clean = dirty ? files.filter((f) => !dirty.has(f)) : files;
+    const text = dirty
+      ? [
+          `Undo the "${run.label}" run (${run.id}). Then tell me what you put back.`,
+          ...(clean.length ? [`These had no uncommitted changes before the run: put them back with git (\`git restore\` the tracked ones, delete the new files git doesn't track):`, ...clean.map((f) => `- ${f}`)] : []),
+          ...(spare.length ? [`These already had uncommitted changes before the run, so don't \`git restore\` them (that would lose the earlier changes too). Take out only what this run added (for example the new clips' entries), or ask me if you can't tell:`, ...spare.map((f) => `- ${f}`)] : []),
+        ].join("\n")
+      : [
+          `Undo the "${run.label}" run (${run.id}): put these files back as they were before it, then tell me what you put back. First check \`git diff\`: \`git restore\` only a file whose changes are all from this run. A file that also has earlier uncommitted changes (an earlier recording) keeps them: take out only this run's part, or ask me.`,
+          ...files.map((f) => `- ${f}`),
+        ].join("\n");
     await this.ask(e, text, async () => undefined);
   }
 }

@@ -110,7 +110,7 @@ const fixture = (src) => `<!doctype html><meta charset="utf-8"><title>DimSum fix
       if (data.method === 'lab.ask') { window.asks.push(data.params); return reply({ ok: true }); }
       if (data.method === 'composer.setDraft') { window.drafts.push(data.params); return reply(null); }
       if (data.method === 'composer.focus') return reply(null);
-      if (data.method === 'lab.saveLine') { window.lines.push(data.params); return reply({ saved: true, changed: true }); }
+      if (data.method === 'lab.saveLine') { window.lines.push(data.params); return reply(window.agentWorking ? { queued: true } : { saved: true, changed: true }); }
       if (data.method === 'lab.baseLines') return reply({ text: data.params.place === 'peru' ? ${JSON.stringify(BASE)} : null });
       if (data.method === 'lab.plan') return reply({ runId: 'plan-1', plan: { run: 'plan-1', only: [data.params.place], count: 1, openai: 1, elevenlabs: 0, seconds: 2, usd: 0.0006, elevenCredits: 0, transcribe: true, renamed: 0, removed: 0,
         lines: [{ folder: 'src/world/places/peru', voice: 'sparkle', provider: 'openai', text: ${JSON.stringify(SOON)}, file: 'src/world/places/peru/voice/x.mp3', why: 'settings', was: 'src/world/places/peru/voice/x.mp3' }] } });
@@ -371,14 +371,43 @@ async function runAgentLoopFramed(browser, name) {
   await soon.waitFor({ timeout: 30000 }).catch(() => {})
   await page.waitForFunction(() => window.subscribed.includes('agent.turn.finished'), null, { timeout: 5000 }).catch(() => {})
   const fresh = () => fetched.filter((u) => /\/places\/peru\/lines\.ts\?(?:import&)?(?:raw&)?t=\d+/.test(u)).length
+  // A plan made before the turn counted the old words.
+  await frame.getByRole('button', { name: 'Plan', exact: true }).click({ timeout: 5000 }).catch(() => {})
+  const planned = await frame.getByTestId('dl-plan').waitFor({ timeout: 5000 }).then(() => true, () => false)
   const before = fresh()
   await page.evaluate(() => window.emit('agent.turn.finished', { id: 'turn-1', index: 1, outcome: 'completed', changedFiles: [{ path: 'src/world/places/peru/lines.ts', kind: 'modified' }] }))
   await page.waitForTimeout(1500)
   check(name, 'M4 framed: agent.turn.finished with a lines.ts loads that script again', fresh() > before && (await soon.count()) > 0, `${before} → ${fresh()} fresh loads`)
+  check(name, 'M4 framed: ...and drops the plan made before it (Plan again)', planned && (await frame.getByTestId('dl-plan').count()) === 0 && (await frame.getByRole('button', { name: 'Plan', exact: true }).count()) === 1)
   const other = fresh()
   await page.evaluate(() => window.emit('agent.turn.finished', { id: 'turn-2', index: 2, outcome: 'completed', changedFiles: [{ path: 'README.md', kind: 'modified' }] }))
   await page.waitForTimeout(800)
   check(name, 'M4 framed: a turn that changed nothing of the lab reloads nothing', fresh() === other)
+
+  // An Edit while the agent works waits; refused after the turn, it says why and Save comes back. Cancel lets it go.
+  const box = frame.getByRole('textbox', { name: "The line's new words" })
+  const editSoon = async (words) => {
+    await soon.hover()
+    await soon.getByRole('button', { name: `Edit this line: ${SOON}` }).click({ timeout: 5000 }).catch(() => {})
+    await box.fill(words).catch(() => {})
+    await box.press('Enter').catch(() => {})
+  }
+  const lineSave = frame.locator('.dl-edit-row .cl-btn.primary')
+  await editSoon('This place opens very soon.')
+  const waits = await frame.locator('.dl-edit-row').textContent({ timeout: 3000 }).catch(() => '')
+  check(name, 'M4 framed: an Edit while the agent works waits ("Saves when the agent finishes.")', waits.includes('Saves when the agent finishes.') && (await lineSave.textContent()) === 'Waiting…' && (await lineSave.isDisabled()), JSON.stringify(waits))
+  const sent = await page.evaluate(() => window.lines.at(-1))
+  await page.evaluate((params) => window.notifyPage('lab.saved', { method: 'lab.saveLine', params, result: { saved: false, reason: 'failed', message: 'Disk full' } }), sent)
+  const why = await frame.locator('.dl-edit-row [role="alert"]').textContent({ timeout: 3000 }).catch(() => '')
+  check(name, 'M4 framed: refused after the turn, it says why and Save comes back (the words stay)', why === 'Disk full' && (await lineSave.textContent()) === 'Save' && !(await lineSave.isDisabled()) && (await box.inputValue()) === 'This place opens very soon.', JSON.stringify(why))
+  await box.press('Escape').catch(() => {})
+  await editSoon('This place opens very very soon.')
+  await frame.getByRole('button', { name: 'Cancel', exact: true }).click({ timeout: 3000 }).catch(() => {})
+  await soon.hover()
+  await soon.getByRole('button', { name: `Edit this line: ${SOON}` }).click({ timeout: 5000 }).catch(() => {})
+  await box.fill('Again.').catch(() => {})
+  check(name, 'M4 framed: Cancel while it waits closes the editor; opened again, Save works', (await lineSave.textContent()) === 'Save' && !(await lineSave.isDisabled()))
+  await box.press('Escape').catch(() => {})
   await page.screenshot({ path: path.join(out, `${name}-m4-turn.png`) })
   check(name, 'M4 framed: no page errors', errors.length === 0, errors.join(' | '))
   await context.close()

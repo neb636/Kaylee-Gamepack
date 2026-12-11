@@ -193,15 +193,15 @@ function LabView({ ctx, hub, props, onMount }: { ctx: ExtensionContext; hub: Lab
     saveKnobs: (edits) => hub.save(entry, () => saveKnobs(ctx.files!, edits), (result) => ({ method: LAB_METHODS.saveKnobs, result }), (r) => ({
       saved: r.saved.map((e) => `${e.group}.${e.key} = ${e.to}`),
       refused: r.refused.map((e) => `${e.group}.${e.key}: ${e.message}`),
-    })),
+    }), (message) => ({ saved: [], refused: edits.map((e) => ({ ...e, reason: "failed" as const, message })) })),
     saveLine: (params) => hub.save(entry, () => saveLine(ctx.files!, params), (result) => ({ method: LAB_METHODS.saveLine, params, result }), (r) => ({
       saved: r.saved ? [`${params.place} line ${params.key}`] : [],
       refused: r.saved ? [] : [`${params.place} line ${params.key}: ${r.message}`],
-    })),
+    }), (message) => ({ saved: false, reason: "failed", message })),
     saveCast: (params) => hub.save(entry, () => saveCast(ctx.files!, params), (result) => ({ method: LAB_METHODS.saveCast, params, result }), (r) => ({
       saved: r.saved ? [`${params.speaker}'s levers`] : [],
       refused: r.saved ? [] : [`${params.speaker}'s levers: ${r.message}`],
-    })),
+    }), (message) => ({ saved: false, reason: "failed", message })),
     ask: ({ text, here: h }) => {
       if (h) {
         latest.current.setHere(h);
@@ -212,10 +212,14 @@ function LabView({ ctx, hub, props, onMount }: { ctx: ExtensionContext; hub: Lab
     },
     baseLines: async (place) => ({ text: (await ctx.sourceControl?.original(linesFileOf(place), "default").catch(() => null)) ?? null }),
     plan: (place) => planVoice(ctx, place),
-    run: (params) => runPaid(ctx, params, (started) => {
-      latest.current.setState({ runId: started.id, drawer: "task" });
-      followRun(ctx, started);
-    }),
+    run: async (params) => {
+      const dirty = await hub.dirtyNow();
+      return runPaid(ctx, params, (started) => {
+        hub.ranFrom(started.id, dirty);
+        latest.current.setState({ runId: started.id, drawer: "task" });
+        followRun(ctx, started);
+      });
+    },
   }), []);
   // `agent` is read for each call and event, so a new session needs no reconnect.
   const bridge = useMemo(() => ({
