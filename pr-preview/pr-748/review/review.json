@@ -1,0 +1,24 @@
+{
+  "title": "Lab in DimSum: the whole thing (M1–M6)",
+  "checkIn": "fix",
+  "kaylee": "Nothing changes for her. For you: the lab is a Lab tab in DimSum with its own agent beside it. Tune, save, record, recolor, ask, see what changed, undo, and open the exact view on the iPad.",
+  "questions": [
+    "In DimSum, open + → Lab here and tune a feel knob, then Save. Did it land? (Yes / No)"
+  ],
+  "links": [
+    { "label": "The lab", "hash": "#/world/lab" },
+    { "label": "The feel lab (Penguin Slide)", "hash": "#/world/poles/slide/top?feel=1" }
+  ],
+  "pictures": [
+    { "title": "The Lab tab", "after": "pics/2-ready.jpg", "caption": "This worktree's own dev server, the lab inside, no Splash." },
+    { "title": "Feel: Save", "after": "pics/10-feel-saved.jpg", "caption": "Tune a slider, Save: the number goes straight into the game's code, and the slider stays." },
+    { "title": "Feel: Ask agent", "after": "pics/11-ask-agent.jpg", "caption": "The note lands in the agent's prompt beside the lab, with a chip saying where you are. You press Send." },
+    { "title": "Dialogue: Plan", "after": "pics/13-dialogue-plan.jpg", "caption": "Edit a line in place, then Plan: how many lines to record and about what it costs, before any money." },
+    { "title": "Dialogue: Record", "after": "pics/15-record-progress.jpg", "caption": "DimSum asks you first, every time. Then progress, Cancel, and old and new takes side by side." },
+    { "title": "After the agent's turn", "after": "pics/22-m4-changes.jpg", "caption": "What it changed, each file's diff, and Undo turn (while its session runs)." },
+    { "title": "Dad's colors", "after": "pics/31-m5-recolor.jpg", "caption": "Pick colors, Recolor: the new Dad stands beside the old one in the same pose, and the texture sheet shows below." },
+    { "title": "Camera: Ask agent", "after": "pics/34-m5-camera-ask.jpg", "caption": "The camera note goes to the agent with a picture of the frame." },
+    { "title": "Open on iPad", "after": "pics/5-ipad-qr.jpg", "caption": "A QR of the exact view you're on, from this Mac (or the PR's preview once it's pushed)." },
+    { "title": "On the iPad", "after": "pics/ipad-landscape-feel.jpg", "caption": "The deployed lab is unchanged: Copy still works with no clipboard, and no DimSum buttons show." }
+  ]
+}
