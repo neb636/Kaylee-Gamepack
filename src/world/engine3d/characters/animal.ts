@@ -369,7 +369,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const tern = look.species === 'tern'
   const polar = look.species === 'polarbear'
   /** Paws and hooves in the dark color (a polar bear's are furry and light, like its fur). */
-  const darkPaws = look.species === 'unicorn' || look.species === 'buffalo' || look.species === 'panda' || look.species === 'pony' || look.species === 'bear' || look.species === 'moose' || look.species === 'raccoon' || look.species === 'beaver'
+  const darkPaws = look.species === 'unicorn' || look.species === 'buffalo' || look.species === 'panda' || look.species === 'pony' || (look.species === 'bear' && !look.cub) || look.species === 'moose' || look.species === 'raccoon' || look.species === 'beaver'
 
   const torso: Parts = []
   const torsoPlain: Parts = []
@@ -435,7 +435,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     torso.push(...seaOtterBody(look, round))
   } else {
     const legColor = look.species === 'panda' ? look.dark : look.fur
-    const feetColor = look.sculpted ? (look.paws ?? FOX_SOCK) : darkPaws ? look.dark : look.species === 'tortoise' ? look.fur : look.light
+    const feetColor = look.sculpted ? (look.paws ?? FOX_SOCK) : darkPaws ? look.dark : look.species === 'tortoise' || look.cub ? look.fur : look.light
     const legX = 0.085 * H * (1 + (c - 1) * 0.7)
     const legR = 0.07 * H * (1 + (c - 1) * 0.6)
     for (const s of [-1, 1]) {
@@ -568,6 +568,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       const hand = look.sculpted ? (look.paws ?? FOX_SOCK) : (darkPaws || seaOtter) ? look.dark : look.species === 'fox' || look.species === 'puppy' || look.species === 'monkey' || look.species === 'otter' || polar ? look.light : look.fur
       parts.push(P.capsule(0.052 * H, 0.09 * H, armColor, { at: [s * 0.025 * H, -0.075 * H, 0], rot: [0, 0, s * 0.35] }))
       parts.push(P.sphere(0.054 * H, hand, { at: [s * 0.05 * H, -0.14 * H, 0.005 * H], scale: seaOtter ? [0.84, 1.2, 0.67] : undefined }))
+      // (A cub's paw has a light pad on its palm.)
+      if (look.cub) parts.push(P.sphere(0.03 * H, look.light, { at: [s * 0.05 * H, -0.15 * H, 0.046 * H], scale: [1, 1.1, 0.4] }))
       if (o) parts.push(P.sphere(0.068 * H, o.color, { at: [s * 0.004 * H, -0.015 * H, 0] }))
       // (The lace blouse's short sleeves have a pink edge.)
       if (o?.lace) parts.push(P.torus(0.054 * H, 0.01 * H, o.lace, { at: [s * 0.021 * H, -0.062 * H, 0], rot: [Math.PI / 2, s * 0.35, 0] }))
@@ -592,7 +594,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     if (look.extras?.includes('lids')) for (const k of [-1, 1]) headPlain.push(P.capsule(0.011 * R, 0.08 * R, INK, { at: on(x + s * crease, eyeY + k * 0.055 * R, lift + 0.005 * R), rot: [0, turnTo(x + s * crease)[1], s * (Math.PI / 2 + k * 0.55)] }))
     if (look.extras?.includes('eye-ring')) headPlain.push(P.sphere(eyeSize * 1.55, WHITE, { at: on(x, eyeY, lift - 0.06 * R), rot: turnTo(x), scale: [0.9, 1.05, 0.3] }, 16))
     const blushY = look.species === 'unicorn' || look.species === 'pony' ? -0.08 * R : -0.2 * R
-    if (!seaOtter && look.species !== 'raccoon' && !look.sculpted) headPlain.push(P.sphere(0.12 * R, look.species === 'moose' ? '#B77865' : BLUSH, { at: on(s * 0.58 * R, blushY, lift * 0.6 - 0.02 * R), rot: turnTo(s * 0.58 * R), scale: [1.25, 0.65, 0.3] }))
+    if (!seaOtter && look.species !== 'raccoon' && !look.sculpted && look.blush !== false) headPlain.push(P.sphere(0.12 * R, look.species === 'moose' ? '#B77865' : BLUSH, { at: on(s * 0.58 * R, blushY, lift * 0.6 - 0.02 * R), rot: turnTo(s * 0.58 * R), scale: [1.25, 0.65, 0.3] }))
   }
   const mouthPoint = (y: number, z?: number): V3 => (z === undefined ? on(0, y, 0.005 * R) : [0, headY + y, z])
   /** The resting mouth, built around the origin (its group sits at `mouthAt`). */
@@ -848,13 +850,21 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     case 'bear': {
       // Small round ears on top, a big cream muzzle with a dark round nose (a sun bear's honey-colored face), a stubby tail.
       head.push(P.sphere(R, look.fur, { at: [0, headY, 0], scale: [1.08, 1, 1] }, 26))
+      const ear = look.cub ? 1.15 : 1
       for (const s of [-1, 1]) {
-        head.push(P.sphere(0.3 * R, look.fur, { at: [s * 0.74 * R, headY + 0.7 * R, -0.08 * R], scale: [1, 1, 0.7] }))
-        headPlain.push(P.sphere(0.17 * R, look.ear ?? look.light, { at: [s * 0.74 * R, headY + 0.69 * R, 0.07 * R], scale: [1, 1, 0.4] }))
+        head.push(P.sphere(0.3 * R * ear, look.fur, { at: [s * 0.74 * R, headY + 0.7 * R, -0.08 * R], scale: [1, 1, 0.7] }))
+        headPlain.push(P.sphere(0.17 * R * ear, look.ear ?? look.light, { at: [s * 0.74 * R, headY + 0.69 * R, (0.07 + (ear - 1) * 0.14) * R], scale: [1, 1, 0.4] }))
       }
-      head.push(P.sphere(0.5 * R, look.light, { at: [0, headY - 0.33 * R, 0.6 * R], scale: [1.25, 0.8, 0.78] }))
-      head.push(P.sphere(0.14 * R, look.dark, { at: [0, headY - 0.16 * R, 0.99 * R], scale: [1.4, 0.9, 0.8] }))
-      mouth(mouthPoint(-0.52 * R, 0.92 * R))
+      if (look.cub) {
+        // A cub's muzzle: round, standing out from the face, the nose sitting on its top and the mouth under it.
+        head.push(P.sphere(0.4 * R, look.light, { at: [0, headY - 0.34 * R, 0.7 * R], scale: [1.12, 0.82, 0.9] }))
+        head.push(P.sphere(0.12 * R, look.dark, { at: [0, headY - 0.2 * R, 1.04 * R], scale: [1.35, 0.95, 0.8] }))
+        mouth(mouthPoint(-0.5 * R, 0.95 * R))
+      } else {
+        head.push(P.sphere(0.5 * R, look.light, { at: [0, headY - 0.33 * R, 0.6 * R], scale: [1.25, 0.8, 0.78] }))
+        head.push(P.sphere(0.14 * R, look.dark, { at: [0, headY - 0.16 * R, 0.99 * R], scale: [1.4, 0.9, 0.8] }))
+        mouth(mouthPoint(-0.52 * R, 0.92 * R))
+      }
       tailRoot = [0, 0.2 * H, -0.15 * H * round[2]]
       tail.push(P.sphere(0.05 * H, look.fur, { at: [0, 0.2 * H, -0.17 * H * round[2]] }))
       break
