@@ -5,7 +5,16 @@
 // their own voice, dress Kaylee, change the light, the backdrop and the lens, and export a PNG. Everything you set is
 // in the address bar, so a link opens the same view. Not something Kaylee plays: World.tsx loads it lazily, so only
 // this route downloads three.js.
+//
+// Inside DimSum (M5, src/world/labs/bridge/): Export becomes Save (a PNG in qa-output/lab) and Attach (on the lab
+// agent's prompt); Ask agent fills that prompt with who's on stage and attaches the studio's picture; Contact sheet runs
+// `qa.art-pass` for the selected character. When a modelled character's GLB changes (an agent's turn, Dad's recolor),
+// the studio is built again in the same pose and camera with the old model on the left of the new one. A change to
+// the lab's own code or a look (a hot update) builds it again too.
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { shareLab } from '../../../labs/share'
+import { askAgent, callLabOrThrow, dataUrlBytes, offers, savePng, setHereFile, useLabEvent, useLabHost } from '../../../labs/bridge/host'
+import { COMPOSER, LAB_EVENTS, LAB_METHODS, type LabTurn, type RunResult } from '../../../labs/bridge/protocol'
 import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { stopSpeaking, useTimers } from '../../../../sdk'
 import type { Wearable } from '../characters/looks'
@@ -15,7 +24,8 @@ import { momReady } from '../characters/mom-model'
 import type { Pose } from '../characters/types'
 import { formatEye, parseEye } from '../../../engine3d/characters/look'
 import { View3D, type RenderMode } from '../../../engine3d/View3D'
-import { castById, castIn, countryOf, COUNTRIES, type Country } from './catalog'
+import { castById, castIn, countryOf, COUNTRIES, sourceOf, type Country } from './catalog'
+import { MODELS, modelAt, reloadModel, shownNow, type Shown } from './models'
 import { BACKDROPS, LeftPanel, LineBar, RightPanel, Toolbar, TopRight, type LabApi } from './Panels'
 import { Studio, type Hideable, type ShotKind, type StudioView, type Tool } from './studio'
 import { IconButton } from '../../../labs/ui'
@@ -109,6 +119,21 @@ function toLink(v: StudioView) {
 
 const wide = () => typeof window === 'undefined' || window.matchMedia('(min-width: 901px)').matches
 
+/** New each time this file runs again (a hot update of it or of anything it uses: a look, the studio, a model). */
+const GENERATION = Symbol('character lab code')
+
+/** DimSum's `files.changed` and a run's end, as the page hears them. */
+interface FileChanges {
+  changed: string[]
+  deleted: string[]
+  unknown?: boolean
+}
+interface RunEvent {
+  taskId: string
+  state: string
+  changedFiles?: (string | { path: string })[]
+}
+
 export default function CharacterLab({ id, params = {} }: { id?: string; params?: Record<string, string> }) {
   // Kaylee and Mom are modelled vinyl toys: their GLBs load before the studio builds anyone (World.tsx's Suspense).
   const timers = useTimers()
@@ -128,6 +153,18 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   const written = useRef('')
   const searchRef = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLDivElement>(null)
+  // Inside DimSum: Save, Attach, Ask agent, Contact sheet, and models that reload.
+  const framed = useLabHost().status === 'framed'
+  const canSave = framed && offers(LAB_METHODS.savePng)
+  const canAsk = framed && (offers(LAB_METHODS.ask) || offers(COMPOSER.setDraft))
+  const canSheet = framed && offers(LAB_METHODS.run)
+  // A new key builds the studio again (a model reloaded, the code changed); the models from before a change stand beside.
+  const [studioKey, setStudioKey] = useState(0)
+  const [befores, setBefores] = useState<Map<string, GLTF>>(() => new Map())
+  const beforesRef = useRef(befores)
+  beforesRef.current = befores
+  const shown = useRef(new Map<string, Shown>())
+  const generation = useRef(GENERATION)
 
 
   // (Picking someone else drops the eyes being tried on the last one.)
@@ -140,11 +177,70 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
     if (location.hash !== hash) history.replaceState(history.state, '', hash)
     written.current = location.hash
   }, [view])
+  // The agent's `lab` chip names the selected character's source file.
+  const source = sourceOf(castById(view.selected) ?? castIn('all')[0])
+  useEffect(() => {
+    if (framed) setHereFile(source)
+  }, [framed, source])
+  useEffect(() => () => setHereFile(undefined), [])
   // A link opened while the lab is up (typed, or from another tab): start over from it.
   useEffect(() => {
     if (written.current && location.hash !== written.current) setView(fromLink(id, params))
   }, [id, JSON.stringify(params)])
   useEffect(() => () => stopSpeaking(), [])
+
+  // The code changed under the lab (a hot update): build the studio again from the new code, in the same view.
+  useEffect(() => {
+    if (generation.current === GENERATION) return
+    generation.current = GENERATION
+    setStudioKey((k) => k + 1)
+  })
+  // The models as shown (and the bytes they came from), so a change on disk is told from a second report of it.
+  useEffect(() => {
+    if (!framed) return
+    for (const id of Object.keys(MODELS)) if (!shown.current.has(id)) void shownNow(id).then((s) => void (shown.current.has(id) || shown.current.set(id, s)), () => undefined)
+  }, [framed])
+  const reloading = useRef(Promise.resolve())
+  /** Loads these characters' GLBs again; any that changed stand beside the model they replace. */
+  const reloadModels = (ids: string[]) => {
+    reloading.current = reloading.current.then(async () => {
+      const changed: string[] = []
+      const next = new Map(beforesRef.current)
+      for (const id of ids) {
+        const was = shown.current.get(id)
+        const now = await reloadModel(id, was).catch((error: unknown) => {
+          console.warn(`Character lab: ${id}'s model didn't load again:`, error)
+          return null
+        })
+        if (!now) continue
+        shown.current.set(id, now)
+        if (was) next.set(id, was.gltf)
+        changed.push(id)
+      }
+      if (!changed.length) return
+      setBefores(next)
+      setStudioKey((k) => k + 1)
+      showToast(`${changed.map((id) => castById(id)?.name ?? id).join(', ')}: the new model${changed.length > 1 ? 's' : ''}, beside the one before`)
+    })
+  }
+  const modelsIn = (files: string[]) => [...new Set(files.map(modelAt).filter((id): id is string => !!id))]
+  useLabEvent<FileChanges>(LAB_EVENTS.files, ({ changed, unknown }) => {
+    const ids = unknown ? Object.keys(MODELS) : modelsIn(changed)
+    if (ids.length) reloadModels(ids)
+  })
+  // The agent's turn or a run ended: what it changed loads again (files.changed may not have reached this page).
+  useLabEvent<LabTurn>(LAB_EVENTS.turnFinished, (turn) => {
+    const ids = modelsIn((turn.changedFiles ?? []).filter((f) => f.kind !== 'deleted').map((f) => f.path))
+    if (ids.length) reloadModels(ids)
+  })
+  useLabEvent<RunEvent>(LAB_EVENTS.taskFinished, (run) => {
+    const ids = run.state === 'succeeded' ? modelsIn((run.changedFiles ?? []).map((f) => (typeof f === 'string' ? f : f.path))) : []
+    if (ids.length) reloadModels(ids)
+  })
+  const hideBefore = () => {
+    setBefores(new Map())
+    studio.current?.setBefore(new Map())
+  }
 
   const toastTimer = useRef(0)
   const showToast = useCallback((text: string) => {
@@ -198,7 +294,8 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   }
 
   const entry = castById(view.selected) ?? castIn('all')[0]
-  const lab: LabApi = useMemo(() => ({ view, set, select, toggleLineup, step, setCountry, entry, studio, toast: showToast }), [view, set, select, toggleLineup, step, setCountry, entry, showToast])
+  const kept = useRef(new Map<string, unknown>())
+  const lab: LabApi = useMemo(() => ({ view, set, select, toggleLineup, step, setCountry, entry, studio, toast: showToast, kept: kept.current }), [view, set, select, toggleLineup, step, setCountry, entry, showToast])
 
   // Keys: ⌘K searches, ← → step through the cast.
   useEffect(() => {
@@ -263,14 +360,56 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   const make = useCallback(
     (renderer: ConstructorParameters<typeof Studio>[0]) => {
       const s = new Studio(renderer)
+      s.setBefore(beforesRef.current)
       s.apply(viewRef.current)
       s.onOrbit = (o) => setView((v) => ({ ...v, ...o }))
       s.onFilm = setFilm
       s.onPick = select
       return s
     },
-    [select],
+    [select, studioKey],
   )
+
+  const pngName = () => `${view.ids.length > 1 ? view.ids.join('-') : view.selected}-${view.pose}`
+  // Inside DimSum: the PNG into qa-output/lab, or onto the agent's prompt.
+  const onSave = () => {
+    const url = studio.current?.snapshot()
+    if (!url) return
+    savePng(pngName(), dataUrlBytes(url)).then((path) => showToast(`Saved ${path}`), (error: unknown) => showToast(`Couldn’t save: ${error instanceof Error ? error.message : String(error)}`))
+  }
+  const onAttach = () => {
+    const url = studio.current?.snapshot()
+    if (!url) return
+    askAgent('', { attach: { name: pngName(), data: dataUrlBytes(url) } }).then(
+      () => showToast('Attached to the agent’s prompt'),
+      (error: unknown) => showToast(`Couldn’t attach: ${error instanceof Error ? error.message : String(error)}`),
+    )
+  }
+  // Ask agent: who's on stage and how, their files, and the studio's picture. The `lab` chip carries the link.
+  const onAsk = () => {
+    const url = studio.current?.snapshot()
+    const who = view.ids.map((id) => castById(id)).filter((e) => !!e)
+    const sel = castById(view.selected) ?? who[0]
+    const angle = view.yaw ? `, turned ${Math.round(view.yaw)}°` : ''
+    const lines = [
+      `Character lab: ${who.length > 1 ? `${who.map((e) => `${e.name} (${e.id})`).join(', ')}, ${sel ? `${sel.name} selected` : ''}` : sel ? `${sel.name} (${sel.id})` : view.selected}, ${view.pose}${angle}${view.shot === 'face' ? ', the face' : ''}.`,
+      `Source: ${sel ? sourceOf(sel) : '?'}${MODELS[view.selected] ? ` · model ${MODELS[view.selected].file}` : ''}`,
+      `Lab link: ${location.origin}${location.pathname}${location.hash}`,
+      ...(url ? ['(The studio as it is now is attached.)'] : []),
+    ]
+    askAgent(lines.join('\n'), url ? { attach: { name: pngName(), data: dataUrlBytes(url) } } : {}).then(
+      () => showToast('In the agent’s prompt: add to it, then Send'),
+      (error: unknown) => showToast(`Couldn’t reach the agent: ${error instanceof Error ? error.message : String(error)}`),
+    )
+  }
+  // A contact sheet of the selected character (and the lineup): every side, the face; it shows in DimSum's drawer.
+  const onSheet = () => {
+    const lineup = view.ids.filter((id) => id !== view.selected)
+    callLabOrThrow<RunResult>(LAB_METHODS.run, { taskId: 'qa.art-pass', args: { id: view.selected, ...(lineup.length ? { lineup: lineup.join(',') } : {}) } }).then(
+      (r) => showToast('error' in r ? `No contact sheet: ${r.error}` : 'refused' in r ? `No contact sheet: missing ${r.missing.join(', ')}` : 'Contact sheet: building first, then photos (in the drawer below)'),
+      (error: unknown) => showToast(`No contact sheet: ${error instanceof Error ? error.message : String(error)}`),
+    )
+  }
 
   const onExport = () => {
     const url = studio.current?.snapshot()
@@ -293,7 +432,7 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
       <main className="cl-stage">
         <div className="cl-canvas" ref={canvasRef} style={{ background: view.bg }}>
           {mode === 'webgl' ? (
-            <View3D make={make} name="The character lab" qaKey="__thaiCastQA" onMode={setMode} worldRef={studio} anchors={() => null} />
+            <View3D key={studioKey} make={make} name="The character lab" qaKey="__thaiCastQA" onMode={setMode} worldRef={studio} anchors={() => null} />
           ) : (
             <div className="cl-empty">The 3D view stopped (the iPad took the GPU back). Reload the page to wake it.</div>
           )}
@@ -303,8 +442,18 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
             <IconButton icon="panel" label="Show the cast" onClick={() => setLeft(true)} />
           </div>
         )}
-        <Toolbar lab={lab} onExport={onExport} />
-        <TopRight lab={lab} onShare={onShare} panelHidden={!right} openPanel={() => setRight(true)} />
+        <Toolbar lab={lab} onExport={onExport} framed={canSave ? { onSave, onAttach: canAsk ? onAttach : undefined, onSheet: canSheet ? onSheet : undefined } : undefined} />
+        <TopRight lab={lab} onShare={onShare} onAsk={canAsk ? onAsk : undefined} panelHidden={!right} openPanel={() => setRight(true)} />
+        {befores.size > 0 && (
+          <div className="cl-card cl-before" role="status">
+            <span>
+              <b>Before</b> on the left · <b>now</b> on the right
+            </span>
+            <button className="cl-sub" onClick={hideBefore}>
+              Hide before
+            </button>
+          </div>
+        )}
         {toast && <div className="cl-toast">{toast}</div>}
         <div className="cl-hint">{hint}</div>
         <LineBar lab={lab} />

@@ -1,6 +1,10 @@
 // The camera lab's side panel: which scene, which screen, the camera itself (nudge the game's camera or lock your own),
 // freeze and orbit, the guides, what the camera is doing now, and the hand-off (a link, a note for an agent, a PNG).
+// Inside DimSum (M5): "Ask agent" puts the note in the lab agent's prompt with a picture of the lab as shown, and the PNG
+// is saved into the worktree's qa-output/lab or attached to that prompt instead of downloaded.
 import { shareLab } from '../share'
+import { askAgent, dataUrlBytes, offers, savePng, useLabHost } from '../bridge/host'
+import { COMPOSER, LAB_METHODS } from '../bridge/protocol'
 import { useEffect, useState } from 'react'
 import type { Vector3 } from 'three'
 import { worldLink } from '../../../router'
@@ -110,14 +114,33 @@ export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen,
     return lines.join('\n')
   }
 
+  const pngName = () => [here?.activity, here?.id, frame.id === 'fill' ? `${screen.w}x${screen.h}` : frame.id].filter(Boolean).join('-')
   const png = () => {
     const url = world?.snapshot()
     if (!url) return
     const a = document.createElement('a')
     a.href = url
-    a.download = `${[here?.activity, here?.id, frame.id === 'fill' ? `${screen.w}x${screen.h}` : frame.id].filter(Boolean).join('-')}.png`
+    a.download = `${pngName()}.png`
     a.click()
     toast('PNG saved')
+  }
+
+  // Inside DimSum: Ask agent (the note, a picture of the lab, the `lab` chip), and the PNG into the worktree or onto the
+  // agent's prompt.
+  const framedHost = useLabHost().status === 'framed'
+  const canAsk = framedHost && (offers(LAB_METHODS.ask) || offers(COMPOSER.setDraft))
+  const canSave = framedHost && offers(LAB_METHODS.savePng)
+  const failed = (what: string) => (error: unknown) => toast(`Couldn’t ${what}: ${error instanceof Error ? error.message : String(error)}`)
+  const ask = () => {
+    askAgent(forAgent(), { capture: true }).then(() => toast('In the agent’s prompt: add to it, then Send'), failed('reach the agent'))
+  }
+  const savePicture = () => {
+    const url = world?.snapshot()
+    if (url) savePng(pngName(), dataUrlBytes(url)).then((path) => toast(`Saved ${path}`), failed('save'))
+  }
+  const attachPicture = () => {
+    const url = world?.snapshot()
+    if (url) askAgent('', { attach: { name: pngName(), data: dataUrlBytes(url) } }).then(() => toast('Attached to the agent’s prompt'), failed('attach'))
   }
 
   return (
@@ -246,10 +269,29 @@ export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen,
         <button className="cl-btn" onClick={() => copy(`${location.origin}${location.pathname}${location.hash}`, 'Link')}>
           Copy link
         </button>
-        <button className="cl-btn" disabled={!shot} onClick={() => copy(forAgent(), 'Camera lab changes')}>
-          Copy for agent
-        </button>
-        <IconButton icon="download" label="Save a PNG" onClick={png} disabled={!world} />
+        {canAsk ? (
+          <button className="cl-btn primary" disabled={!shot} onClick={ask} title="The camera note and a picture of the lab, into the lab agent's prompt (you press Send)">
+            Ask agent
+          </button>
+        ) : (
+          <button className="cl-btn" disabled={!shot} onClick={() => copy(forAgent(), 'Camera lab changes')}>
+            Copy for agent
+          </button>
+        )}
+        {canSave ? (
+          <>
+            <button className="cl-btn" disabled={!world} onClick={savePicture} title="A PNG of the game's view into qa-output/lab/">
+              Save
+            </button>
+            {canAsk && (
+              <button className="cl-btn" disabled={!world} onClick={attachPicture} title="The PNG onto the lab agent's prompt">
+                Attach
+              </button>
+            )}
+          </>
+        ) : (
+          <IconButton icon="download" label="Save a PNG" onClick={png} disabled={!world} />
+        )}
       </div>
     </aside>
   )

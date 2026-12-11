@@ -2,6 +2,8 @@
 // design and animation controls (right) and the line bar (bottom). CharacterLab.tsx owns the state; these only draw it
 // and call back.
 import { shareLab } from '../../../labs/share'
+import { askAgent, callLabOrThrow, offers, useLabEvent, useLabHost, useLabSaved } from '../../../labs/bridge/host'
+import { DAD_COLORS_FILE, DAD_FAMILIES, LAB_EVENTS, LAB_METHODS, QUEUED_NOTE, isHexColor, isQueued, type DadColors, type DadFamily, type LabTurn, type Queued, type RunResult, type SaveColorsResult } from '../../../labs/bridge/protocol'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { go } from '../../../../router'
 import { lineText, stopSpeaking, type Line, useTimers } from '../../../../sdk'
@@ -11,7 +13,7 @@ import type { Pose } from '../characters/types'
 import { TUNE } from '../../../engine3d/tune'
 import { BROW_DEFAULTS, BROW_RANGE, browProps, EYE_DEFAULTS, EYE_RANGE, eyeProps, lookEye } from '../../../engine3d/characters/eyes'
 import { BROW_STYLES, EYE_STYLES, formatEye, parseEye, withEye, type BrowProps, type EyeProps } from '../../../engine3d/characters/look'
-import { CAST, castIn, COUNTRIES, GROUPS, linesFor, variantsFor, voiceLabel, type CastEntry, type Variant } from './catalog'
+import { CAST, castIn, COUNTRIES, GROUPS, linesFor, sourceOf, variantsFor, voiceLabel, type CastEntry, type Variant } from './catalog'
 import { POSES, type Action, type Hideable, type Studio, type StudioView } from './studio'
 import { Field, Icon, IconButton, Section, Segmented, Select, Slider, Toggle, type IconName } from '../../../labs/ui'
 
@@ -26,6 +28,20 @@ export interface LabApi {
   entry: CastEntry
   studio: RefObject<Studio | null>
   toast: (text: string) => void
+  /** State that outlives a panel built again by a hot update (CharacterLab keeps it): a save or a recolor in flight. */
+  kept: Map<string, unknown>
+}
+
+/** Like useState, but kept in the lab (`lab.kept`): a hot update of these panels (a model or a file changed) remounts
+ *  them, and a save waiting for the agent must still know what to do next. */
+function useKept<T>(lab: LabApi, key: string, initial: T): [T, (next: T | ((was: T) => T)) => void] {
+  const [, bump] = useState(0)
+  const read = () => (lab.kept.has(key) ? (lab.kept.get(key) as T) : initial)
+  const set = (next: T | ((was: T) => T)) => {
+    lab.kept.set(key, typeof next === 'function' ? (next as (was: T) => T)(read()) : next)
+    bump((n) => n + 1)
+  }
+  return [read(), set]
 }
 
 export const BACKDROPS = [
@@ -312,7 +328,14 @@ const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.l
 
 const ZOOMS = [0.5, 0.75, 1, 1.5, 2, 3]
 
-export function Toolbar({ lab, onExport }: { lab: LabApi; onExport: () => void }) {
+/** Inside DimSum, Export is Save (into the worktree) and Attach (onto the lab agent's prompt), and a contact sheet. */
+export interface FramedExport {
+  onSave: () => void
+  onAttach?: () => void
+  onSheet?: () => void
+}
+
+export function Toolbar({ lab, onExport, framed }: { lab: LabApi; onExport: () => void; framed?: FramedExport }) {
   const { view, set } = lab
   const cycleShot = () => {
     const order: StudioView['shot'][] = view.ids.length > 1 ? ['body', 'face', 'lineup'] : ['body', 'face']
@@ -336,15 +359,33 @@ export function Toolbar({ lab, onExport }: { lab: LabApi; onExport: () => void }
       <IconButton icon="left" label="Previous character" tip="Previous  ←" onClick={() => lab.step(-1)} />
       <IconButton icon="right" label="Next character" tip="Next  →" onClick={() => lab.step(1)} />
       <span className="cl-divider" />
-      <button className="cl-btn" onClick={onExport}>
-        Export
-      </button>
+      {framed ? (
+        <>
+          <button className="cl-btn" onClick={framed.onSave} title="A PNG of the studio into qa-output/lab/">
+            Save
+          </button>
+          {framed.onAttach && (
+            <button className="cl-btn" onClick={framed.onAttach} title="The studio's PNG onto the lab agent's prompt">
+              Attach
+            </button>
+          )}
+          {framed.onSheet && (
+            <button className="cl-btn" onClick={framed.onSheet} title="qa.art-pass: every side, the face (and the lineup), after a build">
+              Contact sheet
+            </button>
+          )}
+        </>
+      ) : (
+        <button className="cl-btn" onClick={onExport}>
+          Export
+        </button>
+      )}
     </div>
   )
 }
 
 /** Who's in the lineup (their colors), and Share. */
-export function TopRight({ lab, onShare, panelHidden, openPanel }: { lab: LabApi; onShare: () => void; panelHidden: boolean; openPanel: () => void }) {
+export function TopRight({ lab, onShare, onAsk, panelHidden, openPanel }: { lab: LabApi; onShare: () => void; onAsk?: () => void; panelHidden: boolean; openPanel: () => void }) {
   const people = lab.view.ids.map((id) => CAST.find((c) => c.id === id)!).slice(0, 5)
   return (
     <div className="cl-topright">
@@ -358,6 +399,11 @@ export function TopRight({ lab, onShare, panelHidden, openPanel }: { lab: LabApi
       <button className="cl-btn" onClick={onShare}>
         Share
       </button>
+      {onAsk && (
+        <button className="cl-btn primary" onClick={onAsk} title="Who's on stage, their files and the studio's picture, into the lab agent's prompt (you press Send)">
+          Ask agent
+        </button>
+      )}
       {panelHidden && <IconButton icon="panelR" label="Show the controls" onClick={openPanel} />}
     </div>
   )
@@ -502,6 +548,13 @@ function DesignTab({ lab }: { lab: LabApi }) {
   const copy = (text: string, what: string) => {
     void shareLab(text, what).then(lab.toast, error => lab.toast(String(error)))
   }
+  // Inside DimSum, "copy this for an agent" becomes "ask the agent to save it" (the lab agent's prompt; you press Send).
+  const framed = useLabHost().status === 'framed'
+  const ask = framed && (offers(LAB_METHODS.ask) || offers('composer.setDraft'))
+    ? (text: string) => void askAgent(text).then(() => lab.toast('In the agent’s prompt: add to it, then Send'), (error: unknown) => lab.toast(`Couldn’t reach the agent: ${error instanceof Error ? error.message : String(error)}`))
+    : undefined
+  const source = sourceOf(entry)
+  const light = { ambient: TUNE.ambient, sun: TUNE.sun, outline: TUNE.outline }
   return (
     <>
       <Section title={entry.name} aside={<span className="cl-sub">{entry.who}</span>}>
@@ -540,14 +593,15 @@ function DesignTab({ lab }: { lab: LabApi }) {
           <span>Voice</span>
           <span>{entry.voice ? `${entry.voice} (${voiceLabel(entry) ?? '?'})` : 'none'}</span>
           <span>File</span>
-          <button style={{ textAlign: 'left', display: 'flex', gap: 4, alignItems: 'center', overflow: 'hidden' }} onClick={() => copy(`src/world/places/thailand/${entry.src}`, 'Path')} title="Copy the path">
-            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.src}</span>
+          <button style={{ textAlign: 'left', display: 'flex', gap: 4, alignItems: 'center', overflow: 'hidden' }} onClick={() => copy(source, 'Path')} title={`Copy the path: ${source}`}>
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{source.replace(/^src\/world\/places\//, '')}</span>
             <Icon name="copy" size={13} />
           </button>
         </div>
         {look && <Colors look={look} copy={copy} />}
       </Section>
-      {look && <EyesPanel lab={lab} look={look} copy={copy} />}
+      {entry.id === 'nick' && framed && offers(LAB_METHODS.saveColors) && <DadColorsPanel lab={lab} />}
+      {look && <EyesPanel lab={lab} look={look} copy={copy} ask={ask && ((code) => ask(`Save these eye props into ${entry.name}'s look (${entry.id}) in ${source} (its \`eye\`, merged over what the look has now; Look.eye in engine3d/characters/eyes.ts):\n${code}`))} />}
       {entry.kind === 'kaylee' && (
         <Section title="Wearables" aside={view.wear.length ? <button className="cl-sub" onClick={() => set({ wear: [] })}>Clear</button> : undefined}>
           <div className="cl-chips">
@@ -560,7 +614,20 @@ function DesignTab({ lab }: { lab: LabApi }) {
         </Section>
       )}
       {entry.kind === 'kaylee' && <LookPanel look={view.look} set={(look) => set({ look })} />}
-      <Section title="Light" aside={<button className="cl-sub" onClick={() => copy(JSON.stringify({ ambient: TUNE.ambient, sun: TUNE.sun, outline: TUNE.outline }), 'Values')}>Copy values</button>}>
+      <Section
+        title="Light"
+        aside={
+          ask ? (
+            <button className="cl-sub" onClick={() => ask(`Save the character lab's light as the game's: in src/world/engine3d/tune.ts set TUNE ${JSON.stringify(light).replace(/"/g, '').replace(/,/g, ', ').replace(/:/g, ': ')} (every 3D scene uses it).`)}>
+              Ask agent to save
+            </button>
+          ) : (
+            <button className="cl-sub" onClick={() => copy(JSON.stringify(light), 'Values')}>
+              Copy values
+            </button>
+          )
+        }
+      >
         <Slider label="Ambient" value={TUNE.ambient} min={0} max={1} step={0.01} onChange={(v) => tune('ambient', v)} />
         <Slider label="Sun" value={TUNE.sun} min={0} max={1} step={0.01} onChange={(v) => tune('sun', v)} />
         <Slider label="Outline" value={TUNE.outline} min={0} max={3} step={0.05} onChange={(v) => tune('outline', v)} />
@@ -626,7 +693,7 @@ const EYE_COLORS: [string, string][] = [
 
 /** The selected character's eyes as props (Look.eye, eyes.ts): try them here, then copy them into their look (a look
  *  with `eye`, even `eye: {}`, has the painted eyes). */
-function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: string, what: string) => void }) {
+function EyesPanel({ lab, look, copy, ask }: { lab: LabApi; look: Look; copy: (text: string, what: string) => void; ask?: (code: string) => void }) {
   const { view, set } = lab
   const tried = parseEye(view.eye)
   // Looks without `eye` props still have the old bead eyes: try the painted ones on them first.
@@ -682,9 +749,15 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
               Reset
             </button>
           )}
-          <button className="cl-sub" onClick={() => copy(code, 'Eye props')} title={code}>
-            Copy props
-          </button>
+          {ask ? (
+            <button className="cl-sub" onClick={() => ask(code)} title={code}>
+              Ask agent to save
+            </button>
+          ) : (
+            <button className="cl-sub" onClick={() => copy(code, 'Eye props')} title={code}>
+              Copy props
+            </button>
+          )}
         </span>
       }
     >
@@ -766,6 +839,169 @@ function Colors({ look, copy }: { look: Look; copy: (text: string, what: string)
         <button key={name} className="cl-color" style={{ background: c }} title={`${name} ${c}`} aria-label={`${name} ${c}`} onClick={() => copy(c, `${name} ${c}`)} />
       ))}
     </div>
+  )
+}
+
+// ---------------------------------------------------------------- Dad's colors (inside DimSum)
+
+/** The mint his eyelids (dad-model.ts LID) were matched to. */
+const PICTURE_MINT = '#D5E6D1'
+const FAMILY_LABEL: Record<DadFamily, string> = { mint: 'Mint (fur)', shirt: 'Shirt', lilac: 'Lilac (hooves, tail)', khaki: 'Khaki (shorts)', hair: 'Hair', pink: 'Pink (blush)', cream: 'Cream (muzzle)', horn: 'Horn' }
+
+/** dad-colors.json as it is now, from the dev server (not imported: a save would hot-update these panels). */
+async function readDadColors(): Promise<DadColors> {
+  const res = await fetch(`${import.meta.env.BASE_URL}${DAD_COLORS_FILE}?t=${Date.now()}`, { cache: 'no-store' })
+  if (!res.ok) throw new Error(`${DAD_COLORS_FILE}: ${res.status}`)
+  const json = (await res.json()) as Record<string, unknown>
+  return Object.fromEntries(DAD_FAMILIES.flatMap((k) => (isHexColor(json[k]) ? [[k, json[k].toUpperCase()]] : [])))
+}
+
+/**
+ * Dad's texture colors (dad-colors.json): pick a family's color, Save writes the file (straight in, or once the agent's
+ * turn ends), and Recolor runs `dad.texture` (scripts/dad-texture.mjs): his GLB is rewritten, the studio shows the new
+ * Dad beside the old one, and DimSum's drawer shows the texture before and now.
+ */
+function DadColorsPanel({ lab }: { lab: LabApi }) {
+  // The file as the lab last read it; the draft (what the pickers show); what a save is doing.
+  const [file, setFile] = useKept<DadColors | null>(lab, 'dad-colors.file', null)
+  const [draft, setDraft] = useKept<DadColors>(lab, 'dad-colors.draft', {})
+  const [busy, setBusy] = useKept<'' | 'saving' | 'waiting' | 'running'>(lab, 'dad-colors.busy', '')
+  const [note, setNote] = useKept(lab, 'dad-colors.note', '')
+  const [after, setAfter] = useKept(lab, 'dad-colors.recolor-after', false)
+  const recolorAfter = { get current() { return after }, set current(on: boolean) { setAfter(on) } }
+  // Read the file again; an untouched draft follows it (your Save, the agent's edit, Undo).
+  const reread = () =>
+    void readDadColors().then((now) => {
+      const was = lab.kept.get('dad-colors.file') as DadColors | null
+      const d = lab.kept.get('dad-colors.draft') as DadColors | undefined
+      if (!d || !was || DAD_FAMILIES.every((k) => d[k] === was[k])) setDraft(now)
+      setFile(now)
+    }, (error: unknown) => setNote(`Couldn’t read the colors: ${error instanceof Error ? error.message : String(error)}`))
+  useEffect(() => {
+    if (!file) reread()
+  }, [])
+  const mine = (files: string[]) => files.includes(DAD_COLORS_FILE)
+  useLabEvent<{ changed: string[]; unknown?: boolean }>(LAB_EVENTS.files, ({ changed, unknown }) => (unknown || mine(changed)) && reread())
+  useLabEvent<LabTurn>(LAB_EVENTS.turnFinished, (turn) => mine((turn.changedFiles ?? []).map((f) => f.path)) && reread())
+  const from = file ?? {}
+  const changed = file ? DAD_FAMILIES.filter((k) => draft[k] !== file[k]) : []
+
+  const recolor = () => {
+    setBusy('running')
+    setNote('Recoloring… (the drawer below shows it)')
+    callLabOrThrow<RunResult>(LAB_METHODS.run, { taskId: 'dad.texture', args: {} }).then(
+      (r) => {
+        if ('error' in r || 'refused' in r) {
+          setBusy('')
+          setNote('error' in r ? `Not recolored: ${r.error}` : `Not recolored: missing ${r.missing.join(', ')}`)
+        }
+      },
+      (error: unknown) => {
+        setBusy('')
+        setNote(`Not recolored: ${error instanceof Error ? error.message : String(error)}`)
+      },
+    )
+  }
+  const saved = (r: SaveColorsResult) => {
+    if (!r.saved) {
+      recolorAfter.current = false
+      setBusy('')
+      setNote(`Not saved: ${r.message}`)
+      return
+    }
+    lab.toast('Saved into dad-colors.json')
+    reread()
+    if (recolorAfter.current) {
+      recolorAfter.current = false
+      recolor()
+    } else {
+      setBusy('')
+      setNote('Saved. Recolor to see him in them.')
+    }
+  }
+  const save = (thenRecolor: boolean) => {
+    if (!changed.length) return thenRecolor ? recolor() : undefined
+    recolorAfter.current = thenRecolor
+    setBusy('saving')
+    setNote('')
+    const to = Object.fromEntries(changed.map((k) => [k, draft[k]]))
+    const was = Object.fromEntries(changed.map((k) => [k, from[k]]))
+    callLabOrThrow<SaveColorsResult | Queued>(LAB_METHODS.saveColors, { to, from: was }).then(
+      (r) => {
+        if (isQueued(r)) {
+          setBusy('waiting')
+          setNote(`${QUEUED_NOTE}.`)
+        } else saved(r)
+      },
+      (error: unknown) => {
+        recolorAfter.current = false
+        setBusy('')
+        setNote(`Not saved: ${error instanceof Error ? error.message : String(error)}`)
+      },
+    )
+  }
+  useLabSaved((n) => {
+    if (n.method === LAB_METHODS.saveColors && busy === 'waiting') saved(n.result)
+  })
+  // The recolor's end (ours, or one the agent ran).
+  useLabEvent<{ taskId: string; state: string; error?: string }>(LAB_EVENTS.taskFinished, (run) => {
+    if (run.taskId !== 'dad.texture') return
+    setBusy('')
+    setNote(run.state === 'succeeded' ? 'Recolored: the new Dad stands beside the old one.' : `Not recolored: ${run.error ?? run.state}`)
+  })
+  if (!file) return null
+
+  return (
+    <Section
+      title="Colors"
+      aside={
+        changed.length ? (
+          <button className="cl-sub" onClick={() => setDraft(file)} disabled={!!busy}>
+            Reset
+          </button>
+        ) : undefined
+      }
+    >
+      <div className="cl-sub" style={{ marginBottom: 8 }}>
+        His texture’s colors (dad-colors.json). Recolor rewrites dad.glb.
+      </div>
+      <div className="cl-kv" style={{ alignItems: 'center' }}>
+        {DAD_FAMILIES.map((k) => (
+          <label key={k} style={{ display: 'contents' }}>
+            <span style={{ fontWeight: draft[k] !== file[k] ? 700 : undefined }}>{FAMILY_LABEL[k]}</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <input
+                type="color"
+                value={(draft[k] ?? '#000000').toLowerCase()}
+                onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.value.toUpperCase() }))}
+                aria-label={`Dad's ${k} color`}
+                disabled={!!busy}
+                style={{ width: 36, height: 26, border: 0, background: 'none', padding: 0 }}
+              />
+              <code style={{ fontSize: 11, color: 'var(--muted)' }}>{draft[k]}</code>
+            </span>
+          </label>
+        ))}
+      </div>
+      {draft.mint !== PICTURE_MINT && (
+        <div className="cl-sub" style={{ marginTop: 8 }}>
+          His eyelids are a color in code (dad-model.ts LID), matched by eye to the mint {PICTURE_MINT}: ask the agent to match them to the new one.
+        </div>
+      )}
+      <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+        <button className="cl-btn" onClick={() => save(false)} disabled={!!busy || !changed.length}>
+          {busy === 'saving' ? 'Saving…' : busy === 'waiting' ? 'Waiting…' : 'Save'}
+        </button>
+        <button className="cl-btn primary" onClick={() => save(true)} disabled={!!busy}>
+          {busy === 'running' ? 'Recoloring…' : changed.length ? 'Save and recolor' : 'Recolor'}
+        </button>
+      </div>
+      {note && (
+        <div className="cl-sub" role="status" style={{ marginTop: 6 }}>
+          {note}
+        </div>
+      )}
+    </Section>
   )
 }
 

@@ -236,6 +236,16 @@ export const CAST: CastEntry[] = [...family, ...trip, ...mall, ...nan, ...samet,
 /** Everyone in a country (`all`: everyone). */
 export const castIn = (country: Country | 'all') => (country === 'all' ? CAST : CAST.filter((c) => countryOf(c) === country))
 export const castById = (id: string | undefined) => CAST.find((c) => c.id === id)
+/** The file a character is defined in, from the repo's root: `src` is relative to thailand/ (`../poles/...` for the
+ *  other countries), so this resolves the `..`. */
+export function sourceOf(entry: CastEntry): string {
+  const out: string[] = []
+  for (const part of `src/world/places/thailand/${entry.src}`.split('/')) {
+    if (part === '..') out.pop()
+    else if (part && part !== '.') out.push(part)
+  }
+  return out.join('/')
+}
 
 /** Kaylee's outfits (what she wears on each trip and at each HarborLand game). */
 export const OUTFITS: Variant[] = [

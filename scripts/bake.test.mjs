@@ -343,3 +343,32 @@ test("knobs: declared again after the file changed, an untouched knob takes the 
   // Undo puts the file back: still follows it.
   assert.equal(knobs('qaRedeclare', 'QA', FILE, spec(6.5, 1.2)).slide, 6.5)
 })
+
+// ── M5: Dad's colors, and the tasks the lab runs ──
+
+test("colors: dad-colors.json takes the families changed, refuses one changed since, and stays 2-space JSON", async () => {
+  const { patchDadColors } = await import('../src/world/labs/bake/colors.ts')
+  const { DAD_COLORS_FILE, DAD_FAMILIES } = await import('../src/world/labs/bridge/protocol.ts')
+  const text = readFileSync(DAD_COLORS_FILE, 'utf8')
+  const file = JSON.parse(text)
+  assert.deepEqual(Object.keys(file), [...DAD_FAMILIES], 'every family, in order')
+  const same = patchDadColors(text, { to: { shirt: file.shirt }, from: { shirt: file.shirt } })
+  assert.ok(same.ok && !same.changed && same.text === text, 'the file as it is: nothing to write (and the file is what the patch writes)')
+  const pink = patchDadColors(text, { to: { shirt: '#ff9ec8' }, from: { shirt: file.shirt } })
+  assert.ok(pink.ok && pink.changed)
+  assert.deepEqual(changedLines(text, pink.text).map((l) => l.after.trim()), ['"shirt": "#FF9EC8",'])
+  const stale = patchDadColors(text, { to: { shirt: '#FF9EC8' }, from: { shirt: '#000000' } })
+  assert.ok(!stale.ok && stale.reason === 'changed', 'a family changed since the lab read it is refused')
+  assert.ok(!patchDadColors('{ not json', { to: { mint: '#FFFFFF' }, from: {} }).ok)
+})
+
+test("tasks: what the lab runs is declared, verify and the build-backed tasks are the ones it keeps apart, dad.texture reads dad-colors.json", async () => {
+  const { RUN_TASKS, BUILDS, VERIFY, DAD_COLORS_FILE } = await import('../src/world/labs/bridge/protocol.ts')
+  const tasks = JSON.parse(readFileSync('.dimsum/tasks.json', 'utf8')).tasks
+  for (const id of [...RUN_TASKS, ...BUILDS, VERIFY]) assert.ok(tasks[id], `${id} in .dimsum/tasks.json`)
+  for (const id of BUILDS) if (id !== 'build') assert.deepEqual(tasks[id].before, ['build'], `${id} builds first`)
+  assert.deepEqual(tasks[VERIFY].command, ['npm', 'run', 'verify'])
+  assert.ok(tasks['dad.texture'].command.includes(`--colors=${DAD_COLORS_FILE}`))
+  assert.ok(!tasks['dad.texture'].secrets && !tasks['dad.texture'].confirm, 'recoloring is free: no secrets, no confirm')
+  for (const id of BUILDS) assert.ok(!tasks[id].secrets, `${id} gets no secrets`)
+})

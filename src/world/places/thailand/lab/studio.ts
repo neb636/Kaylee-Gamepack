@@ -5,6 +5,10 @@
 //
 // CharacterLab.tsx owns the state (it lives in the URL) and pushes it here with apply(); the studio reports the camera
 // back after a drag (onOrbit) so a shared link opens on the same view.
+//
+// Inside DimSum (M5), when a modelled character's GLB changes (an agent's turn, Dad's recolor), the lab builds a new
+// studio and hands it the model from before (setBefore): that character then stands twice, the old one on the left,
+// both framed together, doing the same pose and actions.
 import { Box3, CircleGeometry, Color, Group, Mesh, MeshBasicMaterial, Plane, Raycaster, Scene, Vector2, Vector3, type Object3D, type WebGLRenderer } from 'three'
 import { clamp, say } from '../../../../sdk'
 import { applyPose, clearPose } from '../activities/boat-trip/bay/poses'
@@ -25,6 +29,8 @@ import { photoCamera, snapPhoto } from '../../../engine3d/photo'
 import { applyBands, makeLights } from '../../../engine3d/toon'
 import { TUNE } from '../../../engine3d/tune'
 import type { World3D } from '../../../engine3d/View3D'
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MODELS } from './models'
 import { sfx } from '../sfx'
 import { castById, linesFor, type CastEntry, type Country, type Variant } from './catalog'
 import { TOYS, type LabToy } from './toys'
@@ -85,6 +91,8 @@ interface CritterRig {
 interface Actor {
   entry: CastEntry
   key: string
+  /** Built from the model as it was before its GLB changed (side by side with the new one, on its left). */
+  before?: boolean
   /** Studio-owned: its x in the lineup and the turntable's spin. */
   holder: Group
   bag: Bag
@@ -125,6 +133,8 @@ export class Studio implements World3D {
   private floor: Mesh
   private floorMat = new MeshBasicMaterial({ color: '#E7E7EA' })
   private actors: Actor[] = []
+  /** Models from before a change, by cast id (setBefore). */
+  private olds = new Map<string, GLTF>()
   private view: StudioView | null = null
   private w = 1
   private h = 1
@@ -179,10 +189,19 @@ export class Studio implements World3D {
     for (const id of v.ids) {
       const entry = castById(id)
       if (!entry) continue
+      const eye = id === v.selected ? v.eye : ''
+      // The model from before a change, first (on the left), built from the old GLTF for the moment it takes.
+      const was = this.olds.get(id)
+      if (was && MODELS[id]) {
+        const key = `before|${was.scene.uuid}|${keyOf(id)}`
+        const old = keep.get(key)
+        if (old) keep.delete(key)
+        next.push(old ?? { ...MODELS[id].glb.using(was, () => this.build(entry, key, eye)), before: true })
+      }
       const key = keyOf(id)
       const old = keep.get(key)
       if (old) keep.delete(key)
-      next.push(old ?? this.build(entry, key, id === v.selected ? v.eye : ''))
+      next.push(old ?? this.build(entry, key, eye))
     }
     for (const a of keep.values()) this.drop(a)
     this.actors = next
@@ -190,6 +209,22 @@ export class Studio implements World3D {
     for (const a of this.actors) this.pose(a, v)
     if (!v.spin && prev?.spin) this.spinT = 0
     this.applyHidden(v.hide)
+  }
+
+  /** The models from before a change, by cast id (empty: none shown). */
+  setBefore(olds: Map<string, GLTF>) {
+    this.olds = new Map(olds)
+    if (this.view) this.apply(this.view)
+  }
+
+  /** The cast ids shown twice (before and now). */
+  get beforeIds(): string[] {
+    return this.actors.filter((a) => a.before).map((a) => a.entry.id)
+  }
+
+  /** The selected character (the new one, when it stands twice). */
+  private selected(): Actor | undefined {
+    return this.actors.find((a) => !a.before && a.entry.id === this.view?.selected) ?? this.actors.find((a) => !a.before) ?? this.actors[0]
   }
 
   /** Builds one character (or critter) into its own bag, standing at the origin facing the camera. */
@@ -481,7 +516,8 @@ export class Studio implements World3D {
   /** Where the camera looks: one character's whole body or face, or the whole lineup. */
   private shot(): Shot {
     const v = this.view
-    const sel = this.actors.find((a) => a.entry.id === v?.selected) ?? this.actors[0]
+    const sel = this.selected()
+    const was = sel && this.actors.find((a) => a.before && a.entry.id === sel.entry.id)
     const z = this.zoom
     let center: Vector3
     let half: Vector3
@@ -506,6 +542,13 @@ export class Studio implements World3D {
       // A critter's face: the top half of it.
       center = new Vector3(sel.holder.position.x, sel.height * 0.6, sel.depth * 0.2)
       half = new Vector3(sel.width * 0.4, sel.height * 0.45, sel.depth * 0.35)
+    } else if (was) {
+      // Before and now, framed together.
+      const first = was.holder.position.x - was.width / 2
+      const last = sel.holder.position.x + sel.width / 2
+      const h = Math.max(was.height, sel.height)
+      center = new Vector3((first + last) / 2, h / 2, 0)
+      half = new Vector3((last - first) / 2 + 0.1, h / 2 + 0.05, Math.max(was.depth, sel.depth) / 2).multiplyScalar(1.12)
     } else {
       center = new Vector3(sel.holder.position.x, sel.height / 2, 0)
       half = new Vector3(Math.max(sel.width / 2, sel.height * 0.3), sel.height / 2, sel.depth / 2).multiplyScalar(1.18)
@@ -532,7 +575,7 @@ export class Studio implements World3D {
   /** A small square around the selected character (a filmstrip frame). */
   private grab(): string {
     const src = this.renderer.domElement
-    const sel = this.actors.find((a) => a.entry.id === this.view?.selected) ?? this.actors[0]
+    const sel = this.selected()
     const cam = this.rig.camera
     let cx = src.width / 2
     let cy = src.height / 2
@@ -618,7 +661,7 @@ export class Studio implements World3D {
 
   /** A point a little in front of the selected character's head, under the finger (the "look at me" tool). */
   private lookTarget(x: number, y: number): Vector3 | null {
-    const sel = this.actors.find((a) => a.entry.id === this.view?.selected) ?? this.actors[0]
+    const sel = this.selected()
     if (!sel?.char) return null
     const head = sel.char.rig.head.getWorldPosition(new Vector3())
     const toCam = tmp2.copy(this.rig.camera.position).sub(head).normalize()
@@ -629,7 +672,7 @@ export class Studio implements World3D {
 
   qa() {
     const v = this.view
-    return { selected: v?.selected, lineup: this.actors.map((a) => a.entry.id), pose: v?.pose, wear: v?.wear, look: v?.look, tool: v?.tool, shot: v?.shot, hide: v?.hide, yaw: this.yaw, pitch: this.pitch, zoom: this.zoom }
+    return { selected: v?.selected, lineup: this.actors.filter((a) => !a.before).map((a) => a.entry.id), before: this.beforeIds, pose: v?.pose, wear: v?.wear, look: v?.look, tool: v?.tool, shot: v?.shot, hide: v?.hide, yaw: this.yaw, pitch: this.pitch, zoom: this.zoom }
   }
   memory() {
     return { ...this.renderer.info.memory }

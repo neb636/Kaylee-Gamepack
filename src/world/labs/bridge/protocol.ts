@@ -127,7 +127,7 @@ export const LAB_EVENTS = {
   files: 'files.changed',
   turnFinished: 'agent.turn.finished',
 } as const
-export const LAB_FILE_GLOBS = ['src/**/lines.ts', 'src/**/cast.json', 'src/**/voice/*.mp3', 'src/**/voice-map.json', 'src/**/*.glb'] as const
+export const LAB_FILE_GLOBS = ['src/**/lines.ts', 'src/**/cast.json', 'src/**/voice/*.mp3', 'src/**/voice-map.json', 'src/**/*.glb', 'src/world/places/thailand/characters/models/dad-colors.json'] as const
 
 /** DimSum's composer methods the page may call: it fills in the lab agent's prompt and puts the cursor there; only the
  *  person sends it. (The `lab` chip is the extension's: it follows `lab.here`.) */

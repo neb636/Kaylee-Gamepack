@@ -7,7 +7,7 @@
 // first lab mount, never at app start.
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { connect, type Bridge, type BridgeContext } from './page-bridge'
-import { COMPOSER, LAB_METHODS, PAGE_METHODS, isLabPath, type LabHere, type LabTabId, type SavedNote } from './protocol'
+import { COMPOSER, LAB_METHODS, PAGE_METHODS, isLabPath, pngName, type LabHere, type LabTabId, type SavedNote, type SavePngResult } from './protocol'
 
 export type LabHostState =
   /** Not asked yet, or still waiting for DimSum's answer. */
@@ -92,21 +92,52 @@ export function callLabOrThrow<T>(method: string, params?: unknown): Promise<T> 
   return bridge.call<T>(method, params)
 }
 
+/** A picture to go with an Ask (M5): the lab's own PNG (`attach`), or the frame as it's shown (`capture`). */
+export interface AskPicture {
+  capture?: boolean
+  attach?: { name: string; data: Uint8Array }
+}
+
 /**
  * "Ask agent": adds `text` to the lab agent's prompt (below whatever is there) and puts the cursor in it. It never
  * sends: the person reads it, adds to it, and presses Send. Where the lab is goes along, so the `lab` chip on that
- * prompt is up to date, and a folded agent pane opens (`lab.ask`, M4).
+ * prompt is up to date, and a folded agent pane opens (`lab.ask`, M4). A picture goes along too when given (M5); with
+ * no words, only the picture is attached (Export's Attach).
  */
-export async function askAgent(text: string): Promise<void> {
+export async function askAgent(text: string, picture: AskPicture = {}): Promise<void> {
   if (bridge && offers(LAB_METHODS.ask)) {
     const here = hereNow()
-    await bridge.call(LAB_METHODS.ask, { text, ...(isLabPath(here.path) ? { here } : {}) })
+    const attach = picture.attach && { name: pngName(picture.attach.name), data: picture.attach.data }
+    await bridge.call(LAB_METHODS.ask, { text, ...(isLabPath(here.path) ? { here } : {}), ...(picture.capture ? { capture: true } : {}), ...(attach ? { attach } : {}) })
     return
   }
   if (!bridge || !offers(COMPOSER.setDraft)) throw new Error('Only inside DimSum')
   await sendHere?.()
   await bridge.call(COMPOSER.setDraft, { text, mode: 'append' })
   if (offers(COMPOSER.focus)) await bridge.call(COMPOSER.focus, {}).catch(() => undefined)
+}
+
+/** A PNG into the worktree's qa-output/lab/<name>.png (M5): the lab's Save inside DimSum. Answers the path. */
+export async function savePng(name: string, data: Uint8Array): Promise<string> {
+  const result = await callLabOrThrow<SavePngResult>(LAB_METHODS.savePng, { name: pngName(name), data })
+  if ('error' in result) throw new Error(result.error)
+  return result.path
+}
+
+/** A data: URL's bytes (a canvas's toDataURL). */
+export function dataUrlBytes(url: string): Uint8Array {
+  const bin = atob(url.slice(url.indexOf(',') + 1))
+  const out = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
+  return out
+}
+
+/** The source file of what the lab shows, for the agent's `lab` chip (the character lab sets it as you pick someone). */
+let hereFile: string | undefined
+export function setHereFile(file: string | undefined): void {
+  if (file === hereFile) return
+  hereFile = file
+  void sendHere?.(true)
 }
 
 /** The extension's `lab.show` (an agent showing the person something): another lab link, in place when it can be. */
@@ -154,8 +185,9 @@ export function useLabEvent<T = unknown>(event: string, listener: (data: T) => v
   }, [framed, event])
 }
 
-/** Sends `lab.here` now (not after the address bar settles), once following the location has started. */
-let sendHere: (() => Promise<void>) | undefined
+/** Sends `lab.here` now (not after the address bar settles), once following the location has started (`force`: even
+ *  at the same address, because what it says about it changed). */
+let sendHere: ((force?: boolean) => Promise<void>) | undefined
 
 /** The lab tab a link opens, if it's a lab link at all (World.tsx decides the same from the route). */
 export function tabOf(hash: string): LabTabId | undefined {
@@ -178,7 +210,7 @@ export function hereNow(loc: Pick<Location, 'pathname' | 'search' | 'hash'> = lo
   const [route] = loc.hash.replace(/^#\/world\/?/, '').split('?')
   const where = tab === 'characters' || tab === 'dialogue' ? route.split('/').slice(1).join('/') : route
   const label = tab ? (where ? `${LABEL[tab]} · ${decodeSafe(where)}` : LABEL[tab]) : where ? decodeSafe(where) : 'World map'
-  return { path, ...(tab ? { tab } : {}), label }
+  return { path, ...(tab ? { tab } : {}), label, ...(hereFile && tab === 'characters' ? { file: hereFile } : {}) }
 }
 
 const decodeSafe = (s: string) => {
@@ -200,11 +232,11 @@ function followLocation(b: Bridge) {
   if (!b.methods.includes(LAB_METHODS.here)) return
   let last = ''
   let timer: ReturnType<typeof setTimeout> | undefined
-  const send = async () => {
+  const send = async (force = false) => {
     if (timer !== undefined) clearTimeout(timer)
     timer = undefined
     const here = hereNow()
-    if (here.path === last || !isLabPath(here.path)) return
+    if ((here.path === last && !force) || !isLabPath(here.path)) return
     last = here.path
     await callLab(LAB_METHODS.here, here)
   }

@@ -10,11 +10,12 @@
 // rim and the bridge follow the face's own surface a few millimetres off it (rays cast at the face mesh), so they sit
 // on her from every side instead of floating as flat rings. She blinks with cream lids over her painted eyes.
 import { CatmullRomCurve3, Euler, Group, Mesh, Quaternion, Raycaster, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
-import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { Bag } from '../../../engine3d/dispose'
 import { bake, blobShadow, merge, P, solid, solidMix, type V3 } from '../../../engine3d/geo'
 import type { Rig } from '../../../engine3d/characters/animal'
 import { inkPieces } from './model'
+import { glbModel } from './glb'
 import url from './models/mom.glb?url'
 
 /** How tall she stands (meters; the 1 m model's top is her horn tip). 1.85 puts her horn tip just under Dad's (1.87,
@@ -52,25 +53,17 @@ const EYE_YAW = 0.43
  *  and the wire's thickness. Round, like the concept picture. */
 const RIM = { rx: 0.057, ry: 0.057, lift: 0.007, wire: 0.0042 }
 
-let model: GLTF | null = null
-let ready: Promise<GLTF> | null = null
+/** The GLB, loaded once (glb.ts); the character lab can load it again when the file changes. */
+export const momGlb = glbModel(url, 'mom.glb', 'momReady')
 
 /** The loaded model. Thailand's Place and the character lab wait for momReady() before they build anything. */
 export function momModel(): GLTF {
-  if (!model) throw new Error('mom.glb is not loaded yet: wait for momReady() first')
-  return model
+  return momGlb.get()
 }
 
 /** Resolves once she's loaded. If the GLB can't be fetched it rejects, and the next call tries again. */
 export function momReady(): Promise<GLTF> {
-  ready ??= new GLTFLoader().loadAsync(url).then(
-    (g) => (model = g),
-    (e) => {
-      ready = null
-      throw e
-    },
-  )
-  return ready
+  return momGlb.ready()
 }
 
 /** The middle of her right hoof from the shoulder pivot (model meters, three.js axes; the left is mirrored): her arms

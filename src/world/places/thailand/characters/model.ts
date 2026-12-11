@@ -6,7 +6,7 @@
 // She is the game's Kaylee: Place.tsx waits for the GLB (kayleeReady) before any Thailand scene builds, and every
 // Kaylee after that clones it. She is the only Kaylee there is (the code-built unicorn she used to be is gone).
 import { Group, Mesh, MeshToonMaterial, Vector3, Vector4, type BufferGeometry, type Object3D, type Texture } from 'three'
-import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { Bag } from '../../../engine3d/dispose'
 import { blobShadow, P, solid } from '../../../engine3d/geo'
 import { hullGeometry, outlineMaterial } from '../../../engine3d/outline'
@@ -15,6 +15,7 @@ import type { Rig } from '../../../engine3d/characters/animal'
 import { buildClosetItem } from './closet'
 import { along, HOOF, modelWardrobe, onTunic } from './model-wear'
 import { DEFAULT_PAINT, PAINTS, type PaintColor, type PaintPart } from './style'
+import { glbModel } from './glb'
 import url from './models/kaylee.glb?url'
 
 /** The cream around her painted eyes: the lids that sweep down over them when she blinks. */
@@ -37,25 +38,17 @@ const HIP_CUT = 0.17
 /** Meters the ink is drawn nearer the camera than the hull really is (outlineMaterial's bias). */
 const HULL_BIAS = 0.007
 
-let model: GLTF | null = null
-let ready: Promise<GLTF> | null = null
+/** The GLB, loaded once (glb.ts); the character lab can load it again when the file changes. */
+export const kayleeGlb = glbModel(url, 'kaylee.glb', 'kayleeReady')
 
 /** The loaded model. Thailand's Place and the character lab wait for kayleeReady() before they build anything. */
 export function kayleeModel(): GLTF {
-  if (!model) throw new Error('kaylee.glb is not loaded yet: wait for kayleeReady() first')
-  return model
+  return kayleeGlb.get()
 }
 
 /** Resolves once she's loaded. If the GLB can't be fetched it rejects, and the next call tries again. */
 export function kayleeReady(): Promise<GLTF> {
-  ready ??= new GLTFLoader().loadAsync(url).then(
-    (g) => (model = g),
-    (e) => {
-      ready = null
-      throw e
-    },
-  )
-  return ready
+  return kayleeGlb.ready()
 }
 
 const materials = new Map<Texture, MeshToonMaterial>()

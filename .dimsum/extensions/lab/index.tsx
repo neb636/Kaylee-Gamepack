@@ -185,7 +185,7 @@ function LabView({ ctx, hub, props, onMount }: { ctx: ExtensionContext; hub: Lab
       text: labContext(h, dev?.url),
     }).then(() => undefined, (error: unknown) => console.warn("Lab: the agent's lab chip failed:", error));
   };
-  useEffect(() => void chip(here), [agent, here?.label, dev?.url]);
+  useEffect(() => void chip(here), [agent, here?.label, here?.file, dev?.url]);
 
   // The page's calls. Handlers read the latest props through a ref, so the methods stay the same.
   const latest = useRef({ setState, setHere, chip, run: (_: LabRun): Promise<RunResult> => Promise.resolve({ error: "not ready" }) });
