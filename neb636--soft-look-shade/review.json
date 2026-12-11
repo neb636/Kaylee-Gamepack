@@ -1,0 +1,24 @@
+{
+  "title": "Soft look: shapes stand apart again",
+  "checkIn": "fix",
+  "kaylee": "Without outlines, a green tree on green land or a lavender elephant on a lavender rock blurred together. Now every edge softly deepens into its own color, and walls get a little less light than floors, so things pop without any lines.",
+  "questions": [
+    "This much, lighter, or stronger? (try the three links)"
+  ],
+  "reels": [{ "name": "soft-shade", "moments": ["#/world/thailand", "#/world/thailand/nan-trip/salt"] }],
+  "links": [
+    { "label": "Thailand map, new shading", "hash": "#/world/thailand?look=soft" },
+    { "label": "Lighter", "hash": "#/world/thailand?look=soft&soft=contour:0.42,contourPower:2.2,upright:0.1" },
+    { "label": "Stronger", "hash": "#/world/thailand?look=soft&soft=contour:0.8,contourPower:1.6,upright:0.22" }
+  ],
+  "pictures": [
+    { "title": "The Thailand map", "before": "pics/fm-old.jpg", "after": "pics/fm-new.jpg",
+      "caption": "Before on the left. The trees, the panda, the otter and the elephant now keep a soft edge against the land." },
+    { "title": "Stronger, if you want more", "after": "pics/fm-strong.jpg",
+      "caption": "The 'Stronger' link: deeper edges. The palms start to go dark, so I picked the middle." },
+    { "title": "The salt wells", "before": "pics/fs-old.jpg", "after": "pics/fs-new.jpg",
+      "caption": "Characters read as round toys; the well and the pan keep their edges." },
+    { "title": "The barber shop", "before": "pics/fb-old.jpg", "after": "pics/fb-new.jpg",
+      "caption": "The white cape keeps its edge on the white chair; the walls sit back a little." }
+  ]
+}
