@@ -18,7 +18,6 @@
 import { Color, Group, IcosahedronGeometry, OctahedronGeometry, Vector3, type Mesh, type MeshBasicMaterial, type Object3D, type WebGLRenderer } from 'three'
 import { bell, clamp, sounds, span, wobble } from '../../../../../../../sdk'
 import type { Avatar } from '../../../../characters/avatar'
-import { LOOKS } from '../../../../characters/looks'
 import type { AnchorInfo } from '../../../../../../engine3d/Anchors'
 import type { Shot } from '../../../../../../engine3d/camera'
 import { PAL } from '../../../../../../engine3d/toon'
@@ -157,7 +156,7 @@ export class Golden extends Stage {
     kaylee.tuck = true
     wearSocks(kaylee, SOCK_COLORS[start.socks] ?? SOCK_COLORS.pink, bag)
     this.daddy = new Racer('nick', bag)
-    wearHair(this.daddy.rig, LOOKS.nick, start.hair, bag)
+    wearHair(this.daddy.rig, start.hair, bag)
     this.daddy.root.userData.pick = 'family:nick'
     scene.add(kaylee.root, this.daddy.root)
     // The slide is the Big Frame's (it needs no ring or zip handle here).

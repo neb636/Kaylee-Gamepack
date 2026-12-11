@@ -90,7 +90,8 @@ function rand(seed: number) {
   return x - Math.floor(x)
 }
 
-function scalpOf(rig: Rig, look: Look): Scalp {
+/** Where strands grow: a modelled head's own hair dome (`Rig.barber`, Dad), or a code-built toy's head from its look. */
+function scalpOf(rig: Rig, look: Look | null): Scalp {
   const b = rig.barber
   if (b) {
     // A modelled head: the hair's own dome (the strands root where a ray from its middle leaves the hair cap), and
@@ -99,6 +100,7 @@ function scalpOf(rig: Rig, look: Look): Scalp {
     const r = new Vector3(...b.dome.r)
     return { c, r, low: -0.55, avoid: [{ c: c.clone(), r: r.clone().multiplyScalar(0.93) }], brows: b.brows.map((p) => new Vector3(...p)), browN: new Vector3(0, 0.3, 1).normalize(), own: b.colors }
   }
+  if (!look) throw new Error('a code-built head needs its look for the barber')
   const { R, headY } = rig.face
   const head = { c: new Vector3(0, headY, 0), r: new Vector3(R, R, R).multiplyScalar(look.species === 'elephant' || look.species === 'puppy' ? 1.08 : 1.02) }
   const eyeX = 0.37 * R
@@ -152,11 +154,12 @@ export class Mane {
    *  it in the same stroke. */
   stroke = 0
 
-  constructor(rig: Rig, private look: Look, private bag: Bag, hairdo: Hairdo | string = '') {
+  /** `look` is a code-built toy's (the barber's kids); a modelled head (Dad's) brings its own hair and colors. */
+  constructor(rig: Rig, private look: Look | null, private bag: Bag, hairdo: Hairdo | string = '') {
     this.scalp = scalpOf(rig, look)
     this.R = rig.face.R
     const n = (TUFTS * PER + 2 * BROW) * SEG
-    const px = look.height >= 1 ? 1.6 : 1.3
+    const px = (look?.height ?? rig.height) >= 1 ? 1.6 : 1.3
     // The house's ink line, instanced (shared and cached by the engine: not the bag's to dispose).
     const ink = instancedOutlineMaterial(px)
     const pair = (geo: BufferGeometry): [InstancedMesh, InstancedMesh] => {
@@ -318,7 +321,7 @@ export class Mane {
   colorOf(s: Strand) {
     if (s.color !== 'n') return HAIR_COLORS[s.color]
     const own = this.scalp.own
-    if (own) return own[s.tuft >= TUFTS ? 0 : s.tuft % own.length]
+    if (own || !this.look) return own![s.tuft >= TUFTS ? 0 : s.tuft % own!.length]
     return s.tuft >= TUFTS ? this.look.dark : ownColor(this.look, s.tuft)
   }
 
@@ -590,10 +593,11 @@ function bowGeometry(bow: BowId, R: number) {
   return merge([...[-1, 1].map((s) => P.cone(0.13 * k, 0.2 * k, c, { at: [s * 0.11 * k, 0, 0], rot: [0, 0, s * Math.PI / 2], scale: [1, 1, 0.55] })), P.sphere(0.065 * k, c)])
 }
 
-/** Dad keeps his hairdo for the rest of the trip: strands for a `hair` code on any toy (nothing for his own mane). */
-export function wearHair(rig: Rig, look: Look, code: string, bag: Bag): Mane | null {
+/** Dad keeps his hairdo for the rest of the trip: strands for a `hair` code on his modelled head (nothing for his own
+ *  hair). */
+export function wearHair(rig: Rig, code: string, bag: Bag): Mane | null {
   if (!code) return null
-  const mane = new Mane(rig, look, bag, code)
+  const mane = new Mane(rig, null, bag, code)
   mane.update(0, 0)
   return mane
 }

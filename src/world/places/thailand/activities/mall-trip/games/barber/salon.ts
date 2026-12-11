@@ -19,7 +19,6 @@
 import { CapsuleGeometry, Color, IcosahedronGeometry, OctahedronGeometry, Vector2, Vector3, type Object3D, type WebGLRenderer } from 'three'
 import { bell, spendHint, wobble, type Line } from '../../../../../../../sdk'
 import type { Avatar } from '../../../../characters/avatar'
-import { LOOKS } from '../../../../characters/looks'
 import { L } from '../../../../lines'
 import { DAD_HAIR } from '../../../../characters/dad-model'
 import type { Member } from '../../../../characters/member'
@@ -171,7 +170,7 @@ export class Salon extends Stage {
     // His horn (a snip makes it boing): it stretches along itself on its own pivot.
     if (!nr.barber) throw new Error("the barber's Dad needs a head it can work on (Rig.barber)")
     this.horn = { g: nr.barber.horn, long: nr.barber.tip, k: 1 }
-    this.mane = new Mane(nr, LOOKS.nick, bag, start.hair)
+    this.mane = new Mane(nr, null, bag, start.hair)
     // ---- Effects ----
     this.falls = new Floaters(new CapsuleGeometry(0.22, 0.6, 3, 6), FALL_COLORS, 140, bag, 3.5, 1.2)
     this.sparkles = new Floaters(new OctahedronGeometry(0.5), [PAL.gold, PAL.hotpink, '#FFFFFF', PAL.mint], 80, bag, 1.2, 1.2)
