@@ -10,7 +10,7 @@
 // are the sky lanterns of the ending.
 //
 // One world for the run and its films (like the Nan rice farm): the course is course.ts, the land land.ts, Hou Hou
-// houhou.ts, the things on the wall obstacles.ts, the lanterns lanterns.ts. The feel is on knobs (feel.ts, ?feel=1).
+// lanternKeeper.ts, the things on the wall obstacles.ts, the lanterns lanterns.ts. The feel is on knobs (feel.ts, ?feel=1).
 import { Scene, Vector3, type WebGLRenderer } from 'three'
 import { clamp, damp, say, speakingVoice, TO_DEG, wrapAngle } from '../../../../../sdk'
 import { watch } from '../../../../kit/knobs'
@@ -33,7 +33,7 @@ import { LANES, TOWER_N, wallCourse, type Course, type Sample } from './course'
 import { CAM, HELP, MOVES, RUN, SWIPE } from './feel'
 import { WallFx } from './fx'
 import { FengFeng } from './gust'
-import { HouHou, KITE_GRIP, STANDING, type RunPose } from './houhou'
+import { HouHou, KITE_GRIP, STANDING, type RunPose } from './lanternKeeper'
 import { Kite } from './kite'
 import { buildLand, type Land } from './land'
 import { Lanterns } from './lanterns'

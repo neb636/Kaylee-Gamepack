@@ -63,9 +63,9 @@ export class FilmActor {
 
   /** `look`: what they look like; `voice`: their speaker in cast.json (null or left out: a silent extra); `height`
    *  overrides the look's (film sizes are often a little bigger than life, so small faces read). */
-  constructor(readonly look: Look, private faceBag: Bag, opts: { height?: number; voice?: string | null; flutter?: boolean } = {}) {
+  constructor(readonly look: Look, private faceBag: Bag, opts: { height?: number; voice?: string | null; flutter?: boolean; rig?: Rig } = {}) {
     this.height = opts.height ?? look.height
-    this.rig = buildAnimal({ ...look, height: this.height }, faceBag)
+    this.rig = opts.rig ?? buildAnimal({ ...look, height: this.height }, faceBag)
     this.pose.add(this.rig.root)
     this.root.add(this.pose)
     this.root.visible = false

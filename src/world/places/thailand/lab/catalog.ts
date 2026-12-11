@@ -217,7 +217,7 @@ const canadaWild: CastEntry[] = [
 // China's friends are hand-built on the rig (their faces, Hou Hou's running legs, Ye Ye's beard, Feng Feng is a cloud):
 // toys, built by ../china/characters/lab.ts.
 const china: CastEntry[] = [
-  toy('houhou', 'Hou Hou', 'China: the golden snub-nosed monkey who lights the Great Wall (wiggle: he runs)', 'china', '../china/activities/wall/houhou.ts', CHINA_COLORS.monkeyFur, 'houhou'),
+  toy('houhou', 'Hou Hou', 'China: the golden snub-nosed monkey who lights the Great Wall (wiggle: he runs)', 'china', '../china/activities/wall/lanternKeeper.ts', CHINA_COLORS.monkeyFur, 'houhou'),
   toy('yeye', 'Ye Ye', "China: Hou Hou's great-grandpa, who keeps the Great Wall (wiggle: he holds out his lantern)", 'china', '../china/activities/wall/yeye.ts', CHINA_COLORS.oldFur, 'yeye'),
   toy('fengfeng', 'Feng Feng', 'China: the wind, a giggly little cloud (hop: she giggles, wave: she blows, wiggle: sorry)', 'china', '../china/activities/wall/gust.ts', '#EDE4FB', 'fengfeng'),
   toy('baobao', 'Bao Bao', 'China: the baby panda girl, at the party on the Great Wall', 'china', '../china/characters/friends.ts', CHINA_COLORS.pandaCream, 'baobao'),
