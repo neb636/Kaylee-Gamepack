@@ -42,6 +42,8 @@ artist, voice director, QA and producer. The user's attention is the scarcest th
 - **No grey boxes** for the user or Kaylee. If playing says it isn't fun, change the toy, not the decoration.
 - **Feel numbers are knobs:** when a verb's feel hangs on numbers, declare them with `knobs()` and link `?feel=1`
   (`docs/3d.md`, the feel lab).
+- **Don't look at closed PRs** (closed without merging: the PR, its branch or its code) unless the user asks. Closed
+  usually means they didn't like the result and want to try again, so start fresh.
 - **Every PR has a review page and a bot review** (Codex or Copilot) you handle yourself (`ship` skill). End the PR
   body with what's next, so the next session can pick it up.
 
@@ -124,5 +126,6 @@ has clips, heavy libraries (three, perfect-freehand) only inside a country folde
 | Checking your work | `docs/qa.md` |
 | Finding out what she plays | `docs/play-data.md` |
 
-**Skills** (`.agents/skills/`, shared by Claude Code and Codex): `table-read`, `reel`, `ship`, `sfx`. **Agent:**
-`fresh-eyes` reviews a toy it hasn't seen before Play it and Ship.
+**Skills** (`.agents/skills/`, shared by Claude Code and Codex): `table-read`, `reel`, `ship`, `sfx`. **Agents**
+(briefs in `.claude/agents/`; `.codex/agents/` points Codex at them): `fresh-eyes` reviews a toy it hasn't seen before
+Play it and Ship; `character-artist` builds one 3D character, only when the user asks for it by name.

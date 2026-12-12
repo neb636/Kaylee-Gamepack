@@ -83,7 +83,10 @@ export function knobs<K extends string>(id: string, title: string, file: string,
   if (old && old.file !== file) console.error(`knobs('${id}') is declared in ${old.file} and ${file}: ids must be unique`)
   const link = linkValues()
   const values = (old?.values ?? {}) as Record<string, number>
-  for (const [k, s] of Object.entries<KnobSpec>(specs)) values[k] = link.get(`${id}.${k}`) ?? (old && k in old.values ? old.values[k] : s.value)
+  // Declared again (a hot update after its file changed): a knob you tuned keeps your number; one you didn't takes the
+  // file's new number (an agent or Undo changed it), so the slider shows what the game now plays.
+  const tuned = (k: string) => !!old && k in old.values && old.values[k] !== old.specs[k]?.value
+  for (const [k, s] of Object.entries<KnobSpec>(specs)) values[k] = link.get(`${id}.${k}`) ?? (tuned(k) ? old!.values[k] : s.value)
   const place = file.match(/\/places\/([^/]+)\//)?.[1]
   const activity = scope.activity ?? file.match(/\/places\/[^/]+\/activities\/([^/]+)\//)?.[1]
   groups.set(id, { id, title, file, specs, values, place, activity, sections: scope.sections, shared: !!scope.shared })

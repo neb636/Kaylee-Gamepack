@@ -2,6 +2,9 @@
 // design and animation controls (right) and the line bar (bottom). CharacterLab.tsx owns the state; these only draw it
 // and call back.
 import { shareLab } from '../../../labs/share'
+import { askAgent, offers, useLabHost } from '../../../labs/bridge/host'
+import { DAD_FAMILIES, LAB_METHODS, isSolo, type DadFamily } from '../../../labs/bridge/protocol'
+import { editedColors, useDadColors, type DadColorsStore } from './dadColors'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { go } from '../../../../router'
 import { lineText, stopSpeaking, type Line, useTimers } from '../../../../sdk'
@@ -9,11 +12,11 @@ import { WEARABLES, type Look } from '../characters/looks'
 import { formatLook, ITEMS, PAINT_COLORS, PAINT_PARTS, PAINTS, paintOf, parseLook, SLOTS, withItem, withPaint, type ShowPose } from '../characters/style'
 import type { Pose } from '../characters/types'
 import { TUNE } from '../../../engine3d/tune'
-import { BROW_DEFAULTS, BROW_RANGE, browProps, EYE_DEFAULTS, EYE_RANGE, eyeProps, lookEye } from '../../../engine3d/characters/eyes'
-import { BROW_STYLES, EYE_STYLES, formatEye, parseEye, withEye, type BrowProps, type EyeProps } from '../../../engine3d/characters/look'
-import { CAST, castIn, COUNTRIES, GROUPS, linesFor, variantsFor, voiceLabel, type CastEntry, type Variant } from './catalog'
+import { BROW_DEFAULTS, BROW_RANGE, BROW_STYLE, browProps, EYE_DEFAULTS, EYE_RANGE, eyeProps, lookEye, paintBrow } from '../../../engine3d/characters/eyes'
+import { BROW_STYLES, EYE_STYLES, formatEye, parseEye, withEye, type BrowProps, type BrowStyle, type EyeProps } from '../../../engine3d/characters/look'
+import { CAST, castIn, COUNTRIES, GROUPS, linesFor, sourceOf, variantsFor, voiceLabel, type CastEntry, type Variant } from './catalog'
 import { POSES, type Action, type Hideable, type Studio, type StudioView } from './studio'
-import { Field, Icon, IconButton, Section, Segmented, Select, Slider, Toggle, type IconName } from '../../../labs/ui'
+import { Button, Card, Chip, Field, Icon, IconButton, PanelHead, SearchField, Section, Segmented, Select, Slider, Toggle, useThrottled, type IconName } from '../../../labs/ui'
 
 export interface LabApi {
   view: StudioView
@@ -26,6 +29,8 @@ export interface LabApi {
   entry: CastEntry
   studio: RefObject<Studio | null>
   toast: (text: string) => void
+  /** Dad's colors inside DimSum (dadColors.ts): the lab owns the store, so a save or a recolor outlives the panel. */
+  dadColors: DadColorsStore
 }
 
 export const BACKDROPS = [
@@ -73,17 +78,18 @@ export function LeftPanel({ lab, onClose, onPicked, searchRef }: { lab: LabApi; 
   }, [lab.view.selected])
 
   return (
-    <aside className="cl-card cl-panel left" aria-label="Cast">
-      <div className="cl-head">
-        <button className="cl-logo" aria-label="Back to the world map" title="Back to the world map" onClick={() => go.world()}>
-          🦄
-        </button>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="cl-title">{country === 'all' ? 'Characters' : `${countryName} characters`}</div>
-          <div className="cl-sub">3D cast · {inCountry.length} characters</div>
-        </div>
+    <Card as="aside" className="cl-panel left" aria-label="Cast">
+      <PanelHead
+        logo={isSolo() ? '🦄' : (
+          <button className="cl-logo" aria-label="Back to the world map" title="Back to the world map" onClick={() => go.world()}>
+            🦄
+          </button>
+        )}
+        title={country === 'all' ? 'Characters' : `${countryName} characters`}
+        sub={`3D cast · ${inCountry.length} characters`}
+      >
         <IconButton icon="panel" label="Hide panel" small onClick={onClose} />
-      </div>
+      </PanelHead>
       <div className="cl-country" style={{ padding: '0 12px 8px' }} data-country={country}>
         <Select
           value={country}
@@ -166,29 +172,29 @@ export function LeftPanel({ lab, onClose, onPicked, searchRef }: { lab: LabApi; 
           <SceneList lab={lab} />
         )}
       </div>
-      <label className="cl-search">
-        <Icon name="search" size={15} />
-        <input
-          ref={searchRef}
-          value={q}
-          placeholder="Search..."
-          aria-label="Search the cast"
-          onChange={(e) => {
-            setQ(e.target.value)
-            setTab('cast')
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && shown[0]) lab.select(shown[0].id)
-            if (e.key === 'Escape') {
-              setQ('')
-              e.currentTarget.blur()
-            }
-          }}
-        />
+      <SearchField
+        className="cl-search"
+        iconSize={15}
+        inputRef={searchRef}
+        value={q}
+        placeholder="Search..."
+        aria-label="Search the cast"
+        onChange={(text) => {
+          setQ(text)
+          setTab('cast')
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && shown[0]) lab.select(shown[0].id)
+          if (e.key === 'Escape') {
+            setQ('')
+            e.currentTarget.blur()
+          }
+        }}
+      >
         <span className="cl-kbd">⌘ K</span>
-      </label>
+      </SearchField>
       {popover && <Variations lab={lab} id={popover.id} at={popover} onClose={() => setPopover(null)} />}
-    </aside>
+    </Card>
   )
 }
 
@@ -284,7 +290,7 @@ function Variations({ lab, id, at, onClose }: { lab: LabApi; id: string; at: { t
   const left = Math.min(at.left, window.innerWidth - 206)
   const top = Math.max(8, Math.min(at.top, window.innerHeight - 380))
   return (
-    <div className="cl-card cl-popover" style={{ position: 'fixed', left: Math.max(8, left), top }} role="dialog" aria-label="Variations">
+    <Card className="cl-popover" style={{ position: 'fixed', left: Math.max(8, left), top }} role="dialog" aria-label="Variations">
       <div className="cl-section-head" style={{ marginBottom: 10 }}>
         <span>{entry.kind === 'kaylee' ? 'Outfits' : 'Variations'}</span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -302,7 +308,7 @@ function Variations({ lab, id, at, onClose }: { lab: LabApi; id: string; at: { t
           </button>
         ))}
       </div>
-    </div>
+    </Card>
   )
 }
 
@@ -312,7 +318,14 @@ const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.l
 
 const ZOOMS = [0.5, 0.75, 1, 1.5, 2, 3]
 
-export function Toolbar({ lab, onExport }: { lab: LabApi; onExport: () => void }) {
+/** Inside DimSum, Export is Save (into the worktree) and Attach (onto the lab agent's prompt), and a contact sheet. */
+export interface FramedExport {
+  onSave: () => void
+  onAttach?: () => void
+  onSheet?: () => void
+}
+
+export function Toolbar({ lab, onExport, framed }: { lab: LabApi; onExport: () => void; framed?: FramedExport }) {
   const { view, set } = lab
   const cycleShot = () => {
     const order: StudioView['shot'][] = view.ids.length > 1 ? ['body', 'face', 'lineup'] : ['body', 'face']
@@ -320,7 +333,7 @@ export function Toolbar({ lab, onExport }: { lab: LabApi; onExport: () => void }
   }
   const zoomLabel = `${Math.round(view.zoom * 100)}%`
   return (
-    <div className="cl-card cl-toolbar" role="toolbar" aria-label="Studio tools">
+    <Card className="cl-toolbar" role="toolbar" aria-label="Studio tools">
       <IconButton icon="pointer" label="Select" tip="Tap to react · drag to orbit" pressed={view.tool === 'select'} onClick={() => set({ tool: 'select' })} />
       <IconButton icon="hand" label="Pan" tip="Drag to pan" pressed={view.tool === 'pan'} onClick={() => set({ tool: 'pan' })} />
       <IconButton icon="face" label="Look at me" tip="Eyes follow the pointer" pressed={view.tool === 'look'} onClick={() => set({ tool: view.tool === 'look' ? 'select' : 'look' })} />
@@ -336,15 +349,23 @@ export function Toolbar({ lab, onExport }: { lab: LabApi; onExport: () => void }
       <IconButton icon="left" label="Previous character" tip="Previous  ←" onClick={() => lab.step(-1)} />
       <IconButton icon="right" label="Next character" tip="Next  →" onClick={() => lab.step(1)} />
       <span className="cl-divider" />
-      <button className="cl-btn" onClick={onExport}>
-        Export
-      </button>
-    </div>
+      {framed ? (
+        <>
+          <IconButton icon="download" label="Save a PNG" tip="Save a PNG into qa-output/lab" onClick={framed.onSave} />
+          {framed.onAttach && <IconButton icon="clip" label="Attach a PNG" tip="Attach a PNG to the agent's prompt" onClick={framed.onAttach} />}
+          {framed.onSheet && <IconButton icon="grid" label="Contact sheet" tip="Contact sheet (qa.art-pass): every side and the face" onClick={framed.onSheet} />}
+        </>
+      ) : (
+        <Button onClick={onExport}>
+          Export
+        </Button>
+      )}
+    </Card>
   )
 }
 
 /** Who's in the lineup (their colors), and Share. */
-export function TopRight({ lab, onShare, panelHidden, openPanel }: { lab: LabApi; onShare: () => void; panelHidden: boolean; openPanel: () => void }) {
+export function TopRight({ lab, onShare, onAsk, panelHidden, openPanel }: { lab: LabApi; onShare: () => void; onAsk?: () => void; panelHidden: boolean; openPanel: () => void }) {
   const people = lab.view.ids.map((id) => CAST.find((c) => c.id === id)!).slice(0, 5)
   return (
     <div className="cl-topright">
@@ -355,9 +376,14 @@ export function TopRight({ lab, onShare, panelHidden, openPanel }: { lab: LabApi
           </span>
         ))}
       </div>
-      <button className="cl-btn" onClick={onShare}>
+      <Button onClick={onShare}>
         Share
-      </button>
+      </Button>
+      {onAsk && (
+        <Button primary onClick={onAsk} title="Who's on stage, their files and the studio's picture, into the lab agent's prompt (you press Send)">
+          Ask agent
+        </Button>
+      )}
       {panelHidden && <IconButton icon="panelR" label="Show the controls" onClick={openPanel} />}
     </div>
   )
@@ -373,7 +399,7 @@ function lum(hex: string) {
 export function RightPanel({ lab, film, loop, setLoop, onClose }: { lab: LabApi; film: string[]; loop: boolean; setLoop: (on: boolean) => void; onClose: () => void }) {
   const [tab, setTab] = useState<'design' | 'animation'>('animation')
   return (
-    <aside className="cl-card cl-panel right" aria-label="Controls">
+    <Card as="aside" className="cl-panel right" aria-label="Controls">
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 12px 10px' }}>
         <div style={{ flex: 1 }}>
           <Segmented
@@ -390,7 +416,7 @@ export function RightPanel({ lab, film, loop, setLoop, onClose }: { lab: LabApi;
       <div className="cl-panel-scroll" style={{ borderTop: '1px solid var(--line)' }}>
         {tab === 'animation' ? <AnimationTab lab={lab} film={film} loop={loop} setLoop={setLoop} /> : <DesignTab lab={lab} />}
       </div>
-    </aside>
+    </Card>
   )
 }
 
@@ -411,9 +437,9 @@ function AnimationTab({ lab, film, loop, setLoop }: { lab: LabApi; film: string[
         {can.length > 0 && (
           <div className="cl-chips">
             {ALL_POSES.filter((p) => entry.kind === 'kaylee' || can.includes(p)).map((p) => (
-              <button key={p} className="cl-chip" aria-pressed={view.pose === p || (!can.includes(view.pose) && p === 'stand')} disabled={!can.includes(p)} onClick={() => set({ pose: p })}>
+              <Chip key={p} aria-pressed={view.pose === p || (!can.includes(view.pose) && p === 'stand')} disabled={!can.includes(p)} onClick={() => set({ pose: p })}>
                 {POSE_LABEL[p]}
-              </button>
+              </Chip>
             ))}
           </div>
         )}
@@ -421,9 +447,9 @@ function AnimationTab({ lab, film, loop, setLoop }: { lab: LabApi; film: string[
       <Section title="Actions" aside={<span className="cl-sub">{view.ids.length > 1 ? 'Everyone on stage' : ''}</span>}>
         <div className="cl-chips">
           {ACTIONS.map((a) => (
-            <button key={a.id} className="cl-chip" data-action={a.id} onClick={() => play(a.id)} disabled={entry.kind === 'critter' && ['cheer', 'heart', 'silly'].includes(a.id)}>
+            <Chip key={a.id} data-action={a.id} onClick={() => play(a.id)} disabled={entry.kind === 'critter' && ['cheer', 'heart', 'silly'].includes(a.id)}>
               {a.label}
-            </button>
+            </Chip>
           ))}
         </div>
       </Section>
@@ -431,9 +457,9 @@ function AnimationTab({ lab, film, loop, setLoop }: { lab: LabApi; film: string[
         <Section title="Show off" aside={<span className="cl-sub">Her pose when a thing goes on</span>}>
           <div className="cl-chips">
             {SHOW_POSES.map((p) => (
-              <button key={p} className="cl-chip" data-show={p} title={ITEMS.filter((i) => i.pose === p).map((i) => i.name).join(', ')} onClick={() => lab.studio.current?.showOff(p)}>
+              <Chip key={p} data-show={p} title={ITEMS.filter((i) => i.pose === p).map((i) => i.name).join(', ')} onClick={() => lab.studio.current?.showOff(p)}>
                 {p[0].toUpperCase() + p.slice(1)}
-              </button>
+              </Chip>
             ))}
           </div>
         </Section>
@@ -470,10 +496,10 @@ function AnimationTab({ lab, film, loop, setLoop }: { lab: LabApi; film: string[
               ]}
             />
           </div>
-          <button className="cl-chip" title="Seconds per turn" onClick={() => set({ spinSecs: view.spinSecs === 4 ? 8 : view.spinSecs === 8 ? 16 : 4, spin: true })}>
+          <Chip title="Seconds per turn" onClick={() => set({ spinSecs: view.spinSecs === 4 ? 8 : view.spinSecs === 8 ? 16 : 4, spin: true })}>
             <Icon name="clock" size={14} />
             {view.spinSecs}s
-          </button>
+          </Chip>
         </div>
       </Section>
       {(maned || phoneOwner) && (
@@ -502,6 +528,13 @@ function DesignTab({ lab }: { lab: LabApi }) {
   const copy = (text: string, what: string) => {
     void shareLab(text, what).then(lab.toast, error => lab.toast(String(error)))
   }
+  // Inside DimSum, "copy this for an agent" becomes "ask the agent to save it" (the lab agent's prompt; you press Send).
+  const framed = useLabHost().status === 'framed'
+  const ask = framed && (offers(LAB_METHODS.ask) || offers('composer.setDraft'))
+    ? (text: string) => void askAgent(text).then(() => lab.toast('In the agent’s prompt: add to it, then Send'), (error: unknown) => lab.toast(`Couldn’t reach the agent: ${error instanceof Error ? error.message : String(error)}`))
+    : undefined
+  const source = sourceOf(entry)
+  const light = { ambient: TUNE.ambient, sun: TUNE.sun, outline: TUNE.outline }
   return (
     <>
       <Section title={entry.name} aside={<span className="cl-sub">{entry.who}</span>}>
@@ -540,27 +573,42 @@ function DesignTab({ lab }: { lab: LabApi }) {
           <span>Voice</span>
           <span>{entry.voice ? `${entry.voice} (${voiceLabel(entry) ?? '?'})` : 'none'}</span>
           <span>File</span>
-          <button style={{ textAlign: 'left', display: 'flex', gap: 4, alignItems: 'center', overflow: 'hidden' }} onClick={() => copy(`src/world/places/thailand/${entry.src}`, 'Path')} title="Copy the path">
-            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.src}</span>
+          <button style={{ textAlign: 'left', display: 'flex', gap: 4, alignItems: 'center', overflow: 'hidden' }} onClick={() => copy(source, 'Path')} title={`Copy the path: ${source}`}>
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{source.replace(/^src\/world\/places\//, '')}</span>
             <Icon name="copy" size={13} />
           </button>
         </div>
         {look && <Colors look={look} copy={copy} />}
       </Section>
-      {look && <EyesPanel lab={lab} look={look} copy={copy} />}
+      {entry.id === 'nick' && framed && offers(LAB_METHODS.saveColors) && <DadColorsPanel lab={lab} />}
+      {/* (Keyed: a change still held back when another character is picked is dropped, not given to them.) */}
+      {look && <EyesPanel key={entry.id} lab={lab} look={look} copy={copy} ask={ask && ((code) => ask(`Save these eye props into ${entry.name}'s look (${entry.id}) in ${source} (its \`eye\`, merged over what the look has now; Look.eye in engine3d/characters/eyes.ts):\n${code}`))} />}
       {entry.kind === 'kaylee' && (
         <Section title="Wearables" aside={view.wear.length ? <button className="cl-sub" onClick={() => set({ wear: [] })}>Clear</button> : undefined}>
           <div className="cl-chips">
             {WEARABLES.map((w) => (
-              <button key={w} className="cl-chip" aria-pressed={view.wear.includes(w)} onClick={() => set({ wear: view.wear.includes(w) ? view.wear.filter((x) => x !== w) : [...view.wear, w] })}>
+              <Chip key={w} aria-pressed={view.wear.includes(w)} onClick={() => set({ wear: view.wear.includes(w) ? view.wear.filter((x) => x !== w) : [...view.wear, w] })}>
                 {w}
-              </button>
+              </Chip>
             ))}
           </div>
         </Section>
       )}
       {entry.kind === 'kaylee' && <LookPanel look={view.look} set={(look) => set({ look })} />}
-      <Section title="Light" aside={<button className="cl-sub" onClick={() => copy(JSON.stringify({ ambient: TUNE.ambient, sun: TUNE.sun, outline: TUNE.outline }), 'Values')}>Copy values</button>}>
+      <Section
+        title="Light"
+        aside={
+          ask ? (
+            <button className="cl-sub" onClick={() => ask(`Save the character lab's light as the game's: in src/world/engine3d/tune.ts set TUNE ${JSON.stringify(light).replace(/"/g, '').replace(/,/g, ', ').replace(/:/g, ': ')} (every 3D scene uses it).`)}>
+              Ask agent to save
+            </button>
+          ) : (
+            <button className="cl-sub" onClick={() => copy(JSON.stringify(light), 'Values')}>
+              Copy values
+            </button>
+          )
+        }
+      >
         <Slider label="Ambient" value={TUNE.ambient} min={0} max={1} step={0.01} onChange={(v) => tune('ambient', v)} />
         <Slider label="Sun" value={TUNE.sun} min={0} max={1} step={0.01} onChange={(v) => tune('sun', v)} />
         <Slider label="Outline" value={TUNE.outline} min={0} max={3} step={0.05} onChange={(v) => tune('outline', v)} />
@@ -624,9 +672,36 @@ const EYE_COLORS: [string, string][] = [
   ['Grey', '#6F7E90'],
 ]
 
+/** How long an eye or brow slider (or color picker) holds its changes back while it moves (ms): each one builds the
+ *  character again and paints new pictures, so every pointer move would stutter. */
+const EYE_WAIT = 110
+
+const BROW_NAMES: Record<BrowStyle, string> = { soft: 'Soft', line: 'Fine line', bold: 'Bold', swoop: 'Swoop', comma: 'Comma', dot: 'Dot', straight: 'Flat', bushy: 'Bushy' }
+
+const browCards = new Map<string, string>()
+/** A style's eyebrow as it starts out, in `color`: a small picture for its card (all styles to one scale). */
+function browCard(style: BrowStyle, color: string): string {
+  const key = `${style}|${color}`
+  let url = browCards.get(key)
+  if (!url) {
+    const S = 128
+    const data = paintBrow(EYE_DEFAULTS, browProps({ style, color })!, S, 1.5)
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = S
+    const img = new ImageData(S, S)
+    // (The picture's first row is its bottom.)
+    for (let j = 0; j < S; j++) img.data.set(data.subarray((S - 1 - j) * S * 4, (S - j) * S * 4), j * S * 4)
+    canvas.getContext('2d')!.putImageData(img, 0, 0)
+    url = canvas.toDataURL()
+    if (browCards.size > 80) browCards.clear()
+    browCards.set(key, url)
+  }
+  return url
+}
+
 /** The selected character's eyes as props (Look.eye, eyes.ts): try them here, then copy them into their look (a look
  *  with `eye`, even `eye: {}`, has the painted eyes). */
-function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: string, what: string) => void }) {
+function EyesPanel({ lab, look, copy, ask }: { lab: LabApi; look: Look; copy: (text: string, what: string) => void; ask?: (code: string) => void }) {
   const { view, set } = lab
   const tried = parseEye(view.eye)
   // Looks without `eye` props still have the old bead eyes: try the painted ones on them first.
@@ -644,8 +719,12 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
   // What to paste is only what differs from that.
   const inherited = lookEye({ ...look, eye: undefined })
   const base = eyeProps({ lashes: !!look.lashes, ...withEye(inherited, { style: p.style }) }, look.species)
-  const browBase = browProps(inherited?.brow) ?? BROW_DEFAULTS
   const brow = browProps(own.brow)
+  // Their animal's brows if they're this style; else this style as it starts out (and whatever their animal's brows
+  // set has to be said again, or it would come back under the new style).
+  const animalBrow = browProps(inherited?.brow)
+  const sameStyle = !!brow && animalBrow?.style === brow.style
+  const browBase = (sameStyle ? animalBrow : brow && browProps({ style: brow.style })) ?? BROW_DEFAULTS
   const put = (patch: Partial<EyeProps>) => set({ eye: formatEye({ ...tried, ...patch }) })
   // Another style starts from their animal's eye in it (their own numbers were set for the other one).
   const restyle = (style: EyeProps['style']) => {
@@ -658,10 +737,17 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
   // An inherited eye sets its own lashes, so a change to them goes inside `eye`, not on the look.
   if (inherited && p.lashes !== base.lashes) props.lashes = p.lashes
   if (own.brow === null) props.brow = null
-  else if (brow) props.brow = { ...(!inherited?.brow || brow.style !== browBase.style ? { style: brow.style } : {}), ...Object.fromEntries(Object.entries(brow).filter(([k, v]) => k !== 'style' && v !== browBase[k as keyof BrowProps])) }
+  else if (brow) props.brow = { ...(sameStyle ? {} : { style: brow.style }), ...Object.fromEntries(Object.entries(brow).filter(([k, v]) => k !== 'style' && (v !== browBase[k as keyof BrowProps] || (!sameStyle && !!inherited?.brow && k in inherited.brow)))) }
   const code = `eye: ${JSON.stringify(props).replace(/"(\w+)":/g, '$1: ').replace(/,/g, ', ').replace(/"/g, "'")}${!inherited && p.lashes !== !!look.lashes ? `, lashes: ${p.lashes}` : ''}`
   const browSlider = (k: keyof typeof BROW_RANGE, label: string, step: number, digits = 2) =>
-    brow && <Slider label={label} value={brow[k]} min={BROW_RANGE[k][0]} max={BROW_RANGE[k][1]} step={step} digits={digits} onChange={(v) => putBrow({ [k]: v })} />
+    brow && <Slider label={label} value={brow[k]} min={BROW_RANGE[k][0]} max={BROW_RANGE[k][1]} step={step} digits={digits} wait={EYE_WAIT} onChange={(v) => putBrow({ [k]: v })} />
+  // Another brow style starts from its own shape and paint (the place, size and color stay).
+  const browStyle = (style: BrowStyle) => {
+    const { arch, peak, inner, outer, soft, hairs } = BROW_STYLE[style]
+    putBrow({ style, arch, peak, inner, outer, soft, hairs })
+  }
+  const [eyeColor] = useThrottled((color: string) => put({ color }), EYE_WAIT)
+  const [browColor] = useThrottled((color: string) => putBrow({ color }), EYE_WAIT)
   const browColors: [string, string][] = [
     ...(look.hairdo ? [['Hair', look.hairdo.color] as [string, string]] : []),
     ['Brown', BROW_DEFAULTS.color],
@@ -670,7 +756,7 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
     ['White', '#FFFFFF'],
   ].filter(([, c], i, all) => all.findIndex(([, d]) => d.toUpperCase() === c.toUpperCase()) === i) as [string, string][]
   const slider = (k: keyof typeof EYE_RANGE, label: string, step: number, digits = 2) => (
-    <Slider label={label} value={p[k]} min={EYE_RANGE[k][0]} max={EYE_RANGE[k][1]} step={step} digits={digits} onChange={(v) => put({ [k]: v })} />
+    <Slider label={label} value={p[k]} min={EYE_RANGE[k][0]} max={EYE_RANGE[k][1]} step={step} digits={digits} wait={EYE_WAIT} onChange={(v) => put({ [k]: v })} />
   )
   return (
     <Section
@@ -682,9 +768,15 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
               Reset
             </button>
           )}
-          <button className="cl-sub" onClick={() => copy(code, 'Eye props')} title={code}>
-            Copy props
-          </button>
+          {ask ? (
+            <button className="cl-sub" onClick={() => ask(code)} title={code}>
+              Ask agent to save
+            </button>
+          ) : (
+            <button className="cl-sub" onClick={() => copy(code, 'Eye props')} title={code}>
+              Copy props
+            </button>
+          )}
         </span>
       }
     >
@@ -692,7 +784,7 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
         {EYE_COLORS.map(([name, c]) => (
           <button key={name} className="cl-color" style={{ background: c, boxShadow: p.color.toUpperCase() === c.toUpperCase() ? '0 0 0 2px var(--accent)' : undefined }} title={name} aria-label={`${name} eyes`} onClick={() => put({ color: c })} />
         ))}
-        <input type="color" value={p.color} onChange={(e) => put({ color: e.target.value.toUpperCase() })} aria-label="Any eye color" style={{ width: 30, height: 28, border: 0, background: 'none', padding: 0 }} />
+        <input type="color" value={p.color} onChange={(e) => eyeColor(e.target.value.toUpperCase())} aria-label="Any eye color" style={{ width: 30, height: 28, border: 0, background: 'none', padding: 0 }} />
       </div>
       <Segmented value={p.style} onChange={(style) => put({ ...restyle(style), style })} options={EYE_STYLES.map((id) => ({ id, label: id === 'painted' ? 'Painted (Kaylee’s)' : 'Round' }))} />
       <div style={{ height: 10 }} />
@@ -706,34 +798,48 @@ function EyesPanel({ lab, look, copy }: { lab: LabApi; look: Look; copy: (text: 
       {p.style === 'round' && slider('cheek', 'Smile', 0.02)}
       {slider('tilt', 'Tilt °', 1, 0)}
       {slider('spacing', 'Spacing', 0.02)}
+      {slider('y', 'Up / down', 0.01)}
       <Field label="Lashes">
         <Toggle on={p.lashes} onChange={(lashes) => put({ lashes })} label="Lashes" />
       </Field>
       <div className="cl-sub" style={{ margin: '14px 0 8px' }}>
         Brows{own.brow === undefined && brow === null ? ' (the head’s own, if any)' : ''}
       </div>
-      {/* (Two rows of three: six don't fit across the panel.) */}
-      {[0, 3].map((from) => (
-        <div key={from} style={{ marginTop: from ? 6 : 0 }}>
-          <Segmented
-            value={brow?.style ?? 'none'}
-            onChange={(style) => putBrow(style === 'none' ? null : { style })}
-            options={[{ id: 'none' as const, label: 'None' }, ...BROW_STYLES.map((id) => ({ id, label: id === 'straight' ? 'Flat' : id[0].toUpperCase() + id.slice(1) }))].slice(from, from + 3)}
-          />
-        </div>
-      ))}
+      {/* Each style as a picture, in their brow color on their fur. */}
+      <div className="cl-brows">
+        <button aria-pressed={!brow} onClick={() => putBrow(null)}>
+          <span className="cl-brow-pic" style={{ background: look.fur }} />
+          None
+        </button>
+        {BROW_STYLES.map((id) => (
+          <button key={id} aria-pressed={brow?.style === id} onClick={() => browStyle(id)}>
+            <span className="cl-brow-pic" style={{ background: `url(${browCard(id, (brow ?? browBase).color)}) center / 100% auto no-repeat ${look.fur}` }} />
+            {BROW_NAMES[id]}
+          </button>
+        ))}
+      </div>
       {brow && (
         <>
           <div className="cl-colors" style={{ margin: '10px 0', alignItems: 'center' }}>
             {browColors.map(([name, c]) => (
               <button key={name} className="cl-color" style={{ background: c, boxShadow: brow.color.toUpperCase() === c.toUpperCase() ? '0 0 0 2px var(--accent)' : undefined }} title={name} aria-label={`${name} brows`} onClick={() => putBrow({ color: c.toUpperCase() })} />
             ))}
-            <input type="color" value={brow.color} onChange={(e) => putBrow({ color: e.target.value.toUpperCase() })} aria-label="Any brow color" style={{ width: 30, height: 28, border: 0, background: 'none', padding: 0 }} />
+            <input type="color" value={brow.color} onChange={(e) => browColor(e.target.value.toUpperCase())} aria-label="Any brow color" style={{ width: 30, height: 28, border: 0, background: 'none', padding: 0 }} />
           </div>
+          <div className="cl-sub cl-brow-group">Place</div>
           {browSlider('gap', 'Gap', 0.05)}
-          {browSlider('thickness', 'Thickness', 0.05)}
-          {browSlider('length', 'Length', 0.02)}
+          {browSlider('slide', 'In / out', 0.02)}
           {browSlider('angle', 'Angle °', 1, 0)}
+          <div className="cl-sub cl-brow-group">Shape</div>
+          {browSlider('length', 'Length', 0.02)}
+          {browSlider('thickness', 'Thickness', 0.05)}
+          {browSlider('arch', 'Arch', 0.01)}
+          {browSlider('peak', 'Peak', 0.02)}
+          {browSlider('inner', 'Inner end', 0.05)}
+          {browSlider('outer', 'Outer end', 0.05)}
+          <div className="cl-sub cl-brow-group">Paint</div>
+          {browSlider('soft', 'Soft edge', 0.05)}
+          {browSlider('hairs', 'Hairs', 0.05)}
         </>
       )}
     </Section>
@@ -769,6 +875,80 @@ function Colors({ look, copy }: { look: Look; copy: (text: string, what: string)
   )
 }
 
+// ---------------------------------------------------------------- Dad's colors (inside DimSum)
+
+/** The mint his eyelids (dad-model.ts LID) were matched to. */
+const PICTURE_MINT = '#D5E6D1'
+const FAMILY_LABEL: Record<DadFamily, string> = { mint: 'Fur', shirt: 'Shirt', lilac: 'Hooves', khaki: 'Shorts', hair: 'Hair', pink: 'Blush', cream: 'Muzzle', horn: 'Horn' }
+
+/**
+ * Dad's texture colors (dad-colors.json): pick a family's color, Save writes the file (straight in, or once the agent's
+ * turn ends), and Recolor runs `dad.texture` (scripts/dad-texture.mjs): his GLB is rewritten, the studio shows the new
+ * Dad beside the old one, and DimSum's drawer shows the texture before and now. The state lives in the lab's store.
+ */
+function DadColorsPanel({ lab }: { lab: LabApi }) {
+  const store = lab.dadColors
+  const s = useDadColors(store)
+  useEffect(() => {
+    if (!store.get().file) void store.reread()
+  }, [store])
+  const { file, draft, busy, note } = s
+  if (!file) return null
+  const edited = editedColors(s)
+  return (
+    <Section
+      title="Colors"
+      aside={
+        edited.length ? (
+          <button className="cl-sub" onClick={() => store.reset()} disabled={!!busy}>
+            Reset
+          </button>
+        ) : undefined
+      }
+    >
+      <div className="cl-sub" style={{ marginBottom: 8 }}>
+        His texture’s colors (dad-colors.json). Recolor rewrites dad.glb.
+      </div>
+      <div className="cl-kv" style={{ alignItems: 'center' }}>
+        {DAD_FAMILIES.map((k) => (
+          <label key={k} style={{ display: 'contents' }}>
+            <span style={{ fontWeight: edited.includes(k) ? 700 : undefined }}>{FAMILY_LABEL[k]}</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <input
+                type="color"
+                value={(draft[k] ?? '#000000').toLowerCase()}
+                onChange={(e) => store.pick(k, e.target.value)}
+                aria-label={`Dad's ${k} color`}
+                disabled={!!busy}
+                style={{ width: 36, height: 26, border: 0, background: 'none', padding: 0 }}
+              />
+              <code style={{ fontSize: 11, color: 'var(--muted)' }}>{draft[k]}</code>
+            </span>
+          </label>
+        ))}
+      </div>
+      {draft.mint !== PICTURE_MINT && (
+        <div className="cl-sub" style={{ marginTop: 8 }}>
+          His eyelids are a color in code (dad-model.ts LID), matched by eye to the mint {PICTURE_MINT}: ask the agent to match them to the new one.
+        </div>
+      )}
+      <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+        <Button onClick={() => store.save(false)} disabled={!!busy || !edited.length}>
+          {busy === 'saving' ? 'Saving…' : busy === 'waiting' ? 'Waiting…' : 'Save'}
+        </Button>
+        <Button primary onClick={() => store.save(true)} disabled={!!busy}>
+          {busy === 'running' ? 'Recoloring…' : edited.length ? 'Save and recolor' : 'Recolor'}
+        </Button>
+      </div>
+      {note && (
+        <div className="cl-sub" role="status" style={{ marginTop: 6 }}>
+          {note}
+        </div>
+      )}
+    </Section>
+  )
+}
+
 // ---------------------------------------------------------------- bottom: say a line
 
 export function LineBar({ lab }: { lab: LabApi }) {
@@ -787,7 +967,7 @@ export function LineBar({ lab }: { lab: LabApi }) {
   const play = () => chosen && lab.studio.current?.speak(lineText(chosen))
   const placeholder = entry.kind === 'kaylee' ? "Your unicorn doesn't talk (she giggles)" : !entry.voice ? `${entry.name} has no voice` : mute ? `No lines for ${entry.name} yet` : `Pick a line for ${entry.name} to say...`
   return (
-    <div className="cl-card cl-linebar">
+    <Card className="cl-linebar">
       <div className="cl-linebar-text">
         <input
           value={text}
@@ -816,7 +996,7 @@ export function LineBar({ lab }: { lab: LabApi }) {
           <Icon name="up" size={17} />
         </button>
       </div>
-    </div>
+    </Card>
   )
 }
 
@@ -832,9 +1012,9 @@ function LookPanel({ look, set }: { look: string; set: (look: string) => void })
           {ITEMS.filter((i) => i.slot === slot).map((i) => {
             const on = style.on[slot] === i.id
             return (
-              <button key={i.id} className="cl-chip" aria-pressed={on} onClick={() => set(formatLook(withItem(style, i.id, !on)))}>
+              <Chip key={i.id} aria-pressed={on} onClick={() => set(formatLook(withItem(style, i.id, !on)))}>
                 {i.id}
-              </button>
+              </Chip>
             )
           })}
         </div>
@@ -843,9 +1023,9 @@ function LookPanel({ look, set }: { look: string; set: (look: string) => void })
         <div key={part} className="cl-chips" style={{ marginBottom: 6 }}>
           <span className="cl-sub" style={{ width: 48, textTransform: 'capitalize' }}>{part}</span>
           {PAINT_COLORS.map((c) => (
-            <button key={c} className="cl-chip" aria-pressed={paintOf(style, part) === c} aria-label={`${part} ${c}`} title={PAINTS[c].name} onClick={() => set(formatLook(withPaint(style, part, c)))} style={{ background: PAINTS[c].hex, minWidth: 28, color: 'transparent' }}>
+            <Chip key={c} aria-pressed={paintOf(style, part) === c} aria-label={`${part} ${c}`} title={PAINTS[c].name} onClick={() => set(formatLook(withPaint(style, part, c)))} style={{ background: PAINTS[c].hex, minWidth: 28, color: 'transparent' }}>
               {c}
-            </button>
+            </Chip>
           ))}
         </div>
       ))}

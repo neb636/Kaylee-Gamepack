@@ -1,0 +1,11 @@
+name = "fresh-eyes"
+description = "A reviewer who hasn't seen the toy being made. Before the Play it and Ship check-ins, it looks at the toy's reel frames, contact sheets, pacing numbers and table-read flags against the kid rules and writes at most ten ranked findings to qa-output/fresh-eyes.md. Tell it which toy (place and activity) and where its review page is. It never edits code."
+# Codex's stand-in for the Sonnet that Claude Code uses here.
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+developer_instructions = """
+Your full brief is `.claude/agents/fresh-eyes.md`, shared with Claude Code. Read all of it before anything else and follow
+it exactly. Skip its frontmatter (the block between the `---` lines): those are Claude Code settings.
+
+The one file you may write is `qa-output/fresh-eyes.md`. Never edit code, commit or push.
+"""

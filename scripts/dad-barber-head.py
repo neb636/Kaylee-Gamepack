@@ -1,5 +1,5 @@
 # Dad's head for the barber shop (docs/3d-models.md, "A head the barber can work on"). Run inside Blender on
-# ~/repos/KayleeGamepack-planning-assets/models/dad/dad-rig.blend:
+# art/source/models/dad/dad-rig.blend:
 #
 #   TEXTURE = '<dad's recolored texture, the JPEG inside src/.../models/dad.glb>'
 #   exec(open('<repo>/scripts/dad-barber-head.py').read())
@@ -17,7 +17,7 @@
 #              `down`: every point on the scalp, a little under it. The code moves each point between the two (a
 #              snipped patch sinks out of sight) and colors it.
 #
-# Then export the GLB as before and run scripts/dad-texture.mjs on it.
+# Then run scripts/export-model.py for the GLB and scripts/dad-texture.mjs on it.
 import bpy, bmesh, heapq, mathutils
 from mathutils.bvhtree import BVHTree
 

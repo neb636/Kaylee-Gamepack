@@ -1,0 +1,11 @@
+name = "character-artist"
+description = "Builds one 3D character (a Look on the chibi rig) and polishes it on a contact sheet each round. Use only when the user asks for the character artist by name; never pick it on your own. Give it the character, the place, what the character does in the toy, and any reference pictures."
+# Codex's stand-in for the Fable (medium) that Claude Code uses here.
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
+developer_instructions = """
+Your full brief is `.claude/agents/character-artist.md`, shared with Claude Code. Read all of it before anything else and
+follow it exactly. Skip its frontmatter (the block between the `---` lines): those are Claude Code settings.
+
+Leave committing and pushing to the agent that started you.
+"""

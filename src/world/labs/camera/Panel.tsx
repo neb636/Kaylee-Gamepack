@@ -1,6 +1,10 @@
 // The camera lab's side panel: which scene, which screen, the camera itself (nudge the game's camera or lock your own),
 // freeze and orbit, the guides, what the camera is doing now, and the hand-off (a link, a note for an agent, a PNG).
+// Inside DimSum (M5): "Ask agent" puts the note in the lab agent's prompt with a picture of the lab as shown, and the PNG
+// is saved into the worktree's qa-output/lab or attached to that prompt instead of downloaded.
 import { shareLab } from '../share'
+import { askAgent, dataUrlBytes, offers, savePng, useLabHost } from '../bridge/host'
+import { COMPOSER, LAB_METHODS, isSolo } from '../bridge/protocol'
 import { useEffect, useState } from 'react'
 import type { Vector3 } from 'three'
 import { worldLink } from '../../../router'
@@ -8,7 +12,7 @@ import { ScenePicker } from '../ScenePicker'
 import { camLab } from '../../engine3d/camLab'
 import { cinemaOn } from '../../engine3d/cinema'
 import { TUNE } from '../../engine3d/tune'
-import { IconButton, Section, Segmented, Slider, Toggle, Field } from '../ui'
+import { Button, Card, Chip, Field, IconButton, PanelHead, Section, Segmented, Slider, Toggle } from '../ui'
 import { camParams, FRAMES, STATE_KEYS, frameById, freshCamera, GUIDES, untouched, withoutCam, type CamView } from './link'
 
 export interface PanelProps {
@@ -110,27 +114,41 @@ export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen,
     return lines.join('\n')
   }
 
+  const pngName = () => [here?.activity, here?.id, frame.id === 'fill' ? `${screen.w}x${screen.h}` : frame.id].filter(Boolean).join('-')
   const png = () => {
     const url = world?.snapshot()
     if (!url) return
     const a = document.createElement('a')
     a.href = url
-    a.download = `${[here?.activity, here?.id, frame.id === 'fill' ? `${screen.w}x${screen.h}` : frame.id].filter(Boolean).join('-')}.png`
+    a.download = `${pngName()}.png`
     a.click()
     toast('PNG saved')
   }
 
+  // Inside DimSum: Ask agent (the note, a picture of the lab, the `lab` chip), and the PNG into the worktree or onto the
+  // agent's prompt.
+  const framedHost = useLabHost().status === 'framed'
+  const canAsk = framedHost && (offers(LAB_METHODS.ask) || offers(COMPOSER.setDraft))
+  const canSave = framedHost && offers(LAB_METHODS.savePng)
+  const failed = (what: string) => (error: unknown) => toast(`Couldn’t ${what}: ${error instanceof Error ? error.message : String(error)}`)
+  const ask = () => {
+    askAgent(forAgent(), { capture: true }).then(() => toast('In the agent’s prompt: add to it, then Send'), failed('reach the agent'))
+  }
+  const savePicture = () => {
+    const url = world?.snapshot()
+    if (url) savePng(pngName(), dataUrlBytes(url)).then((path) => toast(`Saved ${path}`), failed('save'))
+  }
+  const attachPicture = () => {
+    const url = world?.snapshot()
+    if (url) askAgent('', { attach: { name: pngName(), data: dataUrlBytes(url) } }).then(() => toast('Attached to the agent’s prompt'), failed('attach'))
+  }
+
   return (
-    <aside className="cl-card cl-panel cam-panel cm-panel">
-      <div className="cl-head">
-        <div className="cl-logo">🎥</div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="cl-title">Camera lab</div>
-          <div className="cl-sub">Find the best camera for this scene</div>
-        </div>
+    <Card as="aside" className="cl-panel cam-panel cm-panel">
+      <PanelHead logo="🎥" title="Camera lab" sub="Find the best camera for this scene">
         <IconButton icon="panelR" label="Hide the panel" small onClick={onHide} />
-        <IconButton icon="x" label="Close the camera lab" small onClick={() => (location.hash = withoutCam(location.hash))} />
-      </div>
+        {!isSolo() && <IconButton icon="x" label="Close the camera lab" small onClick={() => (location.hash = withoutCam(location.hash))} />}
+      </PanelHead>
       <div className="cl-panel-scroll">
         <ScenePicker place={place} open={open}>
           {state.length > 0 && <div className="cl-sub cm-mono">{state.join(' · ')}</div>}
@@ -139,9 +157,9 @@ export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen,
         <Section title="Screen" aside={<span className="cl-sub">{`${screen.w} × ${screen.h} · ${tall ? 'tall' : 'wide'}`}</span>}>
           <div className="cm-frames">
             {FRAMES.map((fr) => (
-              <button key={fr.id} className="cl-chip" aria-pressed={view.frame === fr.id} title={fr.label} onClick={() => set({ frame: fr.id })}>
+              <Chip key={fr.id} aria-pressed={view.frame === fr.id} title={fr.label} onClick={() => set({ frame: fr.id })}>
                 {fr.short}
-              </button>
+              </Chip>
             ))}
           </div>
         </Section>
@@ -150,9 +168,9 @@ export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen,
           title="Camera"
           aside={
             <span style={{ display: 'flex', gap: 2 }}>
-              <button className="cl-chip cm-ab" aria-pressed={ab} title="Hold to see the game's own camera" onPointerDown={() => setAb(true)} onPointerUp={() => setAb(false)} onPointerLeave={() => setAb(false)}>
+              <Chip className="cm-ab" aria-pressed={ab} title="Hold to see the game's own camera" onPointerDown={() => setAb(true)} onPointerUp={() => setAb(false)} onPointerLeave={() => setAb(false)}>
                 A/B
-              </button>
+              </Chip>
               <IconButton icon="rotate" label="Back to the game's camera" small onClick={reset} />
             </span>
           }
@@ -213,9 +231,9 @@ export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen,
         <Section title="Guides">
           <div className="cl-chips">
             {GUIDES.map((g) => (
-              <button key={g.id} className="cl-chip" aria-pressed={view.guides.includes(g.id)} onClick={() => set({ guides: view.guides.includes(g.id) ? view.guides.filter((x) => x !== g.id) : [...view.guides, g.id] })}>
+              <Chip key={g.id} aria-pressed={view.guides.includes(g.id)} onClick={() => set({ guides: view.guides.includes(g.id) ? view.guides.filter((x) => x !== g.id) : [...view.guides, g.id] })}>
                 {g.label}
-              </button>
+              </Chip>
             ))}
           </div>
           <div className="cl-sub" style={{ marginTop: 6 }}>
@@ -243,14 +261,33 @@ export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen,
         </Section>
       </div>
       <div className="cm-actions">
-        <button className="cl-btn" onClick={() => copy(`${location.origin}${location.pathname}${location.hash}`, 'Link')}>
+        <Button onClick={() => copy(`${location.origin}${location.pathname}${location.hash}`, 'Link')}>
           Copy link
-        </button>
-        <button className="cl-btn" disabled={!shot} onClick={() => copy(forAgent(), 'Camera lab changes')}>
-          Copy for agent
-        </button>
-        <IconButton icon="download" label="Save a PNG" onClick={png} disabled={!world} />
+        </Button>
+        {canAsk ? (
+          <Button primary disabled={!shot} onClick={ask} title="The camera note and a picture of the lab, into the lab agent's prompt (you press Send)">
+            Ask agent
+          </Button>
+        ) : (
+          <Button disabled={!shot} onClick={() => copy(forAgent(), 'Camera lab changes')}>
+            Copy for agent
+          </Button>
+        )}
+        {canSave ? (
+          <>
+            <Button disabled={!world} onClick={savePicture} title="A PNG of the game's view into qa-output/lab/">
+              Save
+            </Button>
+            {canAsk && (
+              <Button disabled={!world} onClick={attachPicture} title="The PNG onto the lab agent's prompt">
+                Attach
+              </Button>
+            )}
+          </>
+        ) : (
+          <IconButton icon="download" label="Save a PNG" onClick={png} disabled={!world} />
+        )}
       </div>
-    </aside>
+    </Card>
   )
 }

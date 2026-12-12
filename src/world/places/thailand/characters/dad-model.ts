@@ -22,12 +22,13 @@
 // his eyeballs, a lash stroke on the upper one (squashing the eyeballs themselves would bare the dark sockets).
 import { BufferGeometry, CatmullRomCurve3, Euler, Group, Mesh, Quaternion, Raycaster, SphereGeometry, TubeGeometry, Vector3, type Object3D } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { Bag } from '../../../engine3d/dispose'
 import { bake, blobShadow, P, solidMix, type V3 } from '../../../engine3d/geo'
 import { toon } from '../../../engine3d/toon'
 import type { Rig } from '../../../engine3d/characters/animal'
 import { inkHull, inkPieces, toonPiece } from './model'
+import { glbModel } from './glb'
 import url from './models/dad.glb?url'
 
 /** How tall he stands (meters; the 1 m model's top is his horn tip): where the code-built Dad he replaced reached, a
@@ -96,25 +97,17 @@ const BROW = [0.0937, -0.205, 0.763]
 const HORN_ROOT = [0, -0.1158, 0.8815]
 const HORN_TIP = [0, -0.1707, 1]
 
-let model: GLTF | null = null
-let ready: Promise<GLTF> | null = null
+/** The GLB, loaded once (glb.ts); the character lab can load it again when the file changes. */
+export const dadGlb = glbModel(url, 'dad.glb', 'dadReady')
 
 /** The loaded model. Thailand's Place and the character lab wait for dadReady() before they build anything. */
 export function dadModel(): GLTF {
-  if (!model) throw new Error('dad.glb is not loaded yet: wait for dadReady() first')
-  return model
+  return dadGlb.get()
 }
 
 /** Resolves once he's loaded. If the GLB can't be fetched it rejects, and the next call tries again. */
 export function dadReady(): Promise<GLTF> {
-  ready ??= new GLTFLoader().loadAsync(url).then(
-    (g) => (model = g),
-    (e) => {
-      ready = null
-      throw e
-    },
-  )
-  return ready
+  return dadGlb.ready()
 }
 
 /** The middle of his right hoof from the shoulder pivot (model meters, three.js axes; the left is mirrored). */

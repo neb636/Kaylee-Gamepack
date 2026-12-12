@@ -36,6 +36,9 @@ export interface EyeProps {
   tilt: number
   /** How far apart the eyes sit, times the rig's own spacing. */
   spacing: number
+  /** How far up (more) or down (less) the eyes sit on the face, in head radii (0: where the rig puts them). Patches,
+   *  masks, glasses and brows built round the eyes move with them. */
+  y: number
   /** The lid's wing and two lash flicks at the outer corner. */
   lashes: boolean
   /** Their eyebrows, painted on the face above each eye and placed from it (they follow `spacing`, `height`, `width`
@@ -47,28 +50,50 @@ export interface EyeProps {
 export type EyeStyle = 'painted' | 'round'
 export const EYE_STYLES: readonly EyeStyle[] = ['painted', 'round']
 
-/** Eyebrow styles: a thin soft arc, a high arch, a nearly straight one, a thick fluffy one (elders), a short thick
- *  comma (round-eyed bears, pandas and hens). */
-export type BrowStyle = 'soft' | 'arch' | 'straight' | 'bushy' | 'comma'
+/** Eyebrow styles: each a starting shape (eyes.ts BROW_STYLE) that the shape props then bend. `soft`: a thin gentle
+ *  arc; `line`: a long fine line with a few hairs (the user's elephant picture); `bold`: thick and dark, pointed at
+ *  both ends (the fox picture); `swoop`: a thick round inner end sweeping out to a point (the golden dog picture);
+ *  `comma`: a short thick dash (bears, pandas, hens); `dot`: a tiny round dash (the little fox picture); `straight`:
+ *  nearly flat; `bushy`: thick and furry (elders). */
+export type BrowStyle = 'soft' | 'line' | 'bold' | 'swoop' | 'comma' | 'dot' | 'straight' | 'bushy'
 
-/** One character's eyebrows (EyeProps.brow). Numbers are multiples of the standard (1), but `angle`, in degrees;
- *  BROW_RANGE (eyes.ts) keeps each in reach. */
+/** One character's eyebrows (EyeProps.brow). Where they sit (`gap`, `slide`, `angle`), how big (`length` and
+ *  `thickness`: multiples of the style's own), their shape (`arch`, `peak`, `inner`, `outer`) and how they're painted
+ *  (`soft`, `hairs`). Unset shape and paint props are the style's (eyes.ts BROW_STYLE); BROW_RANGE keeps each number
+ *  in reach. */
 export interface BrowProps {
   style: BrowStyle
   /** `#RRGGBB` (their hair's, usually). */
   color: string
   /** How far above the eye. */
   gap: number
-  /** How thick. */
-  thickness: number
-  /** How long, along the eye. */
-  length: number
+  /** How far along the eye, in eye half-widths: more slides it toward the nose, less toward the ear. */
+  slide: number
   /** Degrees: more lifts the outer end (bright, cheeky); less lifts the inner end (kind, worried). */
   angle: number
+  /** How long, along the eye. */
+  length: number
+  /** How thick. */
+  thickness: number
+  /** How high the curve rises, in eye half-heights (0: a straight bar; less than 0: it sags, a soft sad curve). */
+  arch: number
+  /** Where along it the curve peaks (0: at the outer end, 1: at the inner end). */
+  peak: number
+  /** How full the inner end is, by the nose (0: a point; 1: as thick as the middle, a round end). */
+  inner: number
+  /** How full the outer end is, by the ear (0: a point; 1: a round end). */
+  outer: number
+  /** How soft the edge is (0: a crisp painted edge; 1: feathered into the fur). */
+  soft: number
+  /** How furry (0: smooth; 1: frayed into slanted hairs, with hair streaks inside). */
+  hairs: number
 }
 
 /** Every eyebrow style, for the lab. */
-export const BROW_STYLES: readonly BrowStyle[] = ['soft', 'arch', 'straight', 'bushy', 'comma']
+export const BROW_STYLES: readonly BrowStyle[] = ['soft', 'line', 'bold', 'swoop', 'comma', 'dot', 'straight', 'bushy']
+
+/** Every eyebrow number (BrowProps but `style` and `color`). */
+export const BROW_NUMBERS = ['gap', 'slide', 'angle', 'length', 'thickness', 'arch', 'peak', 'inner', 'outer', 'soft', 'hairs'] as const satisfies readonly (keyof BrowProps)[]
 
 /** Eye props tried over a look's own (the lab): the brow's props over theirs, or none. */
 export function withEye(own: Partial<EyeProps> | undefined, tried: Partial<EyeProps>): Partial<EyeProps> {
@@ -93,11 +118,11 @@ export function parseEye(code: string): Partial<EyeProps> {
     if (k === 'color' && /^[0-9a-f]{6}$/i.test(v)) out.color = `#${v.toUpperCase()}`
     else if (k === 'lashes') out.lashes = v === '1'
     else if (k === 'style' && EYE_STYLES.includes(v as EyeStyle)) out.style = v as EyeStyle
-    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'irisY' || k === 'hood' || k === 'cheek' || k === 'pupil' || k === 'tilt' || k === 'spacing') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
+    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'irisY' || k === 'hood' || k === 'cheek' || k === 'pupil' || k === 'tilt' || k === 'spacing' || k === 'y') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
     else if (k === 'brow' && v === 'none') out.brow = null
     else if (k === 'brow.style' && BROW_STYLES.includes(v as BrowStyle)) out.brow = { ...out.brow, style: v as BrowStyle }
     else if (k === 'brow.color' && /^[0-9a-f]{6}$/i.test(v)) out.brow = { ...out.brow, color: `#${v.toUpperCase()}` }
-    else if ((k === 'brow.gap' || k === 'brow.thickness' || k === 'brow.length' || k === 'brow.angle') && v !== '' && Number.isFinite(Number(v))) out.brow = { ...out.brow, [k.slice(5)]: Number(v) }
+    else if (k.startsWith('brow.') && (BROW_NUMBERS as readonly string[]).includes(k.slice(5)) && v !== '' && Number.isFinite(Number(v))) out.brow = { ...out.brow, [k.slice(5)]: Number(v) }
   }
   return out
 }
