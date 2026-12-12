@@ -21,8 +21,16 @@ export function stage() {
     case 'boat-trip/pack':
     case 'boat-trip/goodbye':
       return 'home'
+    case 'boat-trip/pier':
+    case 'boat-trip/bay':
+    case 'boat-trip/village':
+    case 'boat-trip/cave':
+    case 'boat-trip/hong':
+    case 'boat-trip/nail':
+    case 'boat-trip/sunset':
+      return 'bay'
     default:
-      return path?.startsWith('boat-trip/') ? 'bay' : null
+      return null
   }
 }
 

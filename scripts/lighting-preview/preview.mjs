@@ -130,13 +130,17 @@ function zoom(look) {
 function start(look, reload = false) {
   const href = link(scene[0], look)
   const swapping = frame && !reload && ['moon', 'sun'].includes(live) && ['moon', 'sun'].includes(look)
-  if (swapping && frame.contentDocument?.querySelector('canvas')) {
+  const w = frame?.contentWindow
+  // A player can follow a pin outside the study. Reopen the selected scene unless the renderer accepts the swap.
+  if (
+    swapping &&
+    frame.contentDocument?.querySelector('canvas') &&
+    !w.dispatchEvent(new w.CustomEvent('light-study', { detail: look, cancelable: true }))
+  ) {
     // Keep the exact pose, camera, speech and activity while switching between the prototypes.
-    const w = frame.contentWindow
     const url = new URL(w.location.href)
     url.searchParams.set('study', look)
     w.history.replaceState(w.history.state, '', url)
-    w.dispatchEvent(new w.CustomEvent('light-study', { detail: look }))
   } else {
     frame = document.createElement('iframe')
     frame.title = 'Play ' + scene[1]

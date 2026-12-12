@@ -101,7 +101,9 @@ export function releaseRenderer(renderer: WebGLRenderer) {
 
 /** After a lost context the renderer can't be reused: the next mount makes a new one. */
 export function dropRenderer(renderer: WebGLRenderer) {
-  if (shared?.renderer === renderer) shared = null
+  if (shared?.renderer !== renderer) return
+  if (lighting) shared.unsoft?.()
+  shared = null
 }
 
 /**

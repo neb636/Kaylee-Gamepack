@@ -50,7 +50,10 @@ export function createStudio(renderer: WebGLRenderer, reversed: boolean) {
   const moon = { value: Number(new URLSearchParams(location.search).get('study') === 'moon') }
   const switchLight = (e: Event) => {
     const id = (e as CustomEvent).detail
-    if (id === 'sun' || id === 'moon') moon.value = Number(id === 'moon')
+    if (!where || where !== stage() || (id !== 'sun' && id !== 'moon')) return
+    moon.value = Number(id === 'moon')
+    // Tell the gallery that this scene handled the change without a reload.
+    e.preventDefault()
   }
   window.addEventListener('light-study', switchLight)
   const sun = new OrthographicCamera()
@@ -58,6 +61,7 @@ export function createStudio(renderer: WebGLRenderer, reversed: boolean) {
   const mirrored = new PerspectiveCamera()
   mirrored.layers.set(REFLECT)
   mirrored.matrixAutoUpdate = false
+  ;(mirrored as Camera & { _reversedDepth?: boolean })._reversedDepth = reversed
   const flip = new Matrix4().makeScale(1, -1, 1)
   const pool = new WebGLRenderTarget(352, 224)
   let water = false
@@ -184,6 +188,9 @@ export function createStudio(renderer: WebGLRenderer, reversed: boolean) {
           // Mirror only the big scenery meshes and the key light. A rippled reflection needs very few pixels.
           if (camera.parent === null) camera.updateMatrixWorld()
           mirrored.projectionMatrix.copy(camera.projectionMatrix)
+          // The water flips its texture vertically. Reflect the HUD's off-axis projection too.
+          mirrored.projectionMatrix.elements[9] *= -1
+          mirrored.projectionMatrixInverse.copy(mirrored.projectionMatrix).invert()
           mirrored.matrix.multiplyMatrices(flip, camera.matrixWorld).multiply(flip)
           mirrored.matrixWorldNeedsUpdate = true
           renderer.setRenderTarget(pool)

@@ -68,7 +68,7 @@ try {
         qa.pos || qa.yaw || qa.work || qa.planted || qa.grown || qa.touches,
       )
       if (errors.length || !delta.length) throw Error(errors.slice(0, 2).join(' ') || 'No rendered frames')
-      if (before.width !== viewport.width * dpr || before.height !== viewport.height * dpr)
+      if (before.width !== Math.floor(viewport.width * dpr) || before.height !== Math.floor(viewport.height * dpr))
         throw Error(JSON.stringify(before).slice(0, 220))
       report.gpu = before.gpu
       report.records.push(rec)
