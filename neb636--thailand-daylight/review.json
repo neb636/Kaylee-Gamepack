@@ -1,0 +1,14 @@
+{
+  "title": "Thailand in daylight",
+  "checkIn": "fix",
+  "kaylee": "Tap the sun at the top right to switch between 75% and 60% while you play. Both keep the same close shadows. Your device remembers the last setting.",
+  "questions": ["Which looks better as you move around, 60% or 75%?"],
+  "reels": [
+    {"name":"daylight-before","moments":["#/world/thailand/hub/upstairs?at=pillows~5","#/world/thailand/boat-trip/map~5"]},
+    {"name":"daylight-after","moments":["daylight-upstairs","daylight-krabi"]}
+  ],
+  "links": [
+    {"label":"See the family upstairs","hash":"#/world/thailand/hub/upstairs?at=pillows"},
+    {"label":"Turn the Krabi map","hash":"#/world/thailand/boat-trip/map"}
+  ]
+}
