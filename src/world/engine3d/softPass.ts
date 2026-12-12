@@ -29,6 +29,9 @@ import {
   type WebGLRenderer,
 } from 'three'
 import { SOFT_LOOK } from './look'
+import { lighting } from './study/mode'
+import { createStudio } from './study/studio'
+import { FINISH, OCCLUSION } from './study/lens'
 
 const DEPTH = /* glsl */ `
 uniform sampler2D tDepth;
@@ -147,6 +150,7 @@ void main() {
 export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean): () => void {
   const L = SOFT_LOOK
   const render = renderer.render.bind(renderer)
+  const studio = lighting ? createStudio(renderer, reversedDepth) : null
 
   const scene = new WebGLRenderTarget(1, 1, { samples: 4, depthBuffer: true })
   scene.depthTexture = new DepthTexture(1, 1, FloatType)
@@ -159,6 +163,7 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
   const ao = new WebGLRenderTarget(1, 1, { depthBuffer: false })
 
   const depthU = {
+    ...studio?.uniforms,
     tDepth: { value: scene.depthTexture },
     uInvProj: { value: new Matrix4() },
     uZ01: { value: reversedDepth },
@@ -189,6 +194,7 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
     depthWrite: false,
   })
   const quad = new Mesh(new PlaneGeometry(2, 2))
+  let inStudy = false
   quad.frustumCulled = false
   const quadScene = new Scene()
   quadScene.add(quad)
@@ -221,8 +227,17 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
     scene.scissor.copy(cut)
     scene.scissorTest = renderer.getScissorTest()
 
+    studio?.shadows(s, camera, render)
+    // A game link can leave the comparison scenes while keeping the same renderer.
+    if (studio && studio.active !== inStudy) {
+      inStudy = studio.active
+      aoMat.fragmentShader = inStudy ? DEPTH + OCCLUSION : AO_FRAG
+      compMat.fragmentShader = inStudy ? DEPTH + FINISH : COMPOSITE_FRAG
+      aoMat.needsUpdate = compMat.needsUpdate = true
+    }
     renderer.setRenderTarget(scene)
     render(s, camera)
+    studio?.project(camera)
 
     depthU.uInvProj.value.copy(cam.projectionMatrixInverse)
     depthU.uViewport.value.copy(view)
@@ -247,6 +262,7 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
   }
 
   return () => {
+    studio?.dispose()
     renderer.render = render
     scene.depthTexture?.dispose()
     scene.dispose()

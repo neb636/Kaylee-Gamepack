@@ -12,12 +12,14 @@
 // app, the shared toon() ones and each world's own), and the outline materials stop drawing. No world changes.
 import { ShaderChunk } from 'three'
 import { flag } from './flags'
+import { preview } from './study/mode'
 import { TUNE } from './tune'
 
 export type Look = 'ink' | 'soft'
 const KEY = 'kaylee-look-3d'
 
 function readLook(): Look {
+  if (preview) return preview === 'ink' ? 'ink' : 'soft'
   const asked = typeof location === 'undefined' ? null : flag('look')
   if (asked === 'soft' || asked === 'ink') {
     try {

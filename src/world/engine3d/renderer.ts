@@ -8,6 +8,8 @@ import { NoToneMapping, SRGBColorSpace, WebGLRenderer, type Camera, type Object3
 import { automated } from './flags'
 import { SOFT, SOFT_LOOK } from './look'
 import { installSoftPass } from './softPass'
+import { lighting } from './study/mode'
+import { prepareStudy } from './study/studio'
 
 let shared: { renderer: WebGLRenderer; users: number; timer?: ReturnType<typeof setTimeout>; unsoft?: () => void } | null = null
 
@@ -138,6 +140,7 @@ function revealForCompile(root: Object3D): () => void {
  * which can land in the middle of the next section's. A disposed material has nothing left to wait for, so it's dropped.
  */
 export function warmUp(renderer: WebGLRenderer, scene: Object3D, camera: Camera, lightsFrom: Scene | null = null): Promise<void> {
+  if (lighting) prepareStudy(renderer, scene)
   // three.js only compiles what's visible, so a thing hidden at the start (a steer marker, an aim ring, the next room)
   // would compile the first time it shows, mid-play: a stutter. Everything shows for the compile (nothing is drawn).
   const restore = revealForCompile(scene)
