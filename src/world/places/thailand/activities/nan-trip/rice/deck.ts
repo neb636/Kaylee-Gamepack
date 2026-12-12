@@ -3,9 +3,11 @@
 // rice she threshed, and the wind chime. Built deck-local (its railing toward -z), placed and turned on the hill by DECK.
 import { Group, Mesh, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
-import { merge, P, solid } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
+import { FARM_KIT } from './golden/palette'
 import { CHIME, DECK, HIGH_TABLE, RAIL_Z, STOOLS } from './layout'
+
+const { P, merge, solid } = FARM_KIT
 
 const WOOD = '#B98A64'
 const WOOD_DARK = '#8C6248'

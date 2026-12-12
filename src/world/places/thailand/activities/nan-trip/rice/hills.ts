@@ -7,7 +7,10 @@ import { Color, InstancedMesh, Matrix4, Quaternion, ShaderMaterial, Vector3, typ
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P } from '../../../../../engine3d/geo'
 import { hullGeometry, outlineMaterial } from '../../../../../engine3d/outline'
+import { leafToon } from '../../../../../engine3d/foliage'
+import { GOLDEN } from '../../../../../engine3d/look'
 import { toon } from '../../../../../engine3d/toon'
+import { riceBlades, riceHeads, riceStubble } from './golden/plants'
 
 // The outline of an instanced shape: the engine's inverted hull, moved by each instance's matrix.
 const hullVertex = /* glsl */ `
@@ -47,19 +50,27 @@ function instancedHull(geo: BufferGeometry, count: number, px: number, bag: Bag)
 export class Instanced {
   readonly mesh: InstancedMesh
   readonly hull: InstancedMesh
+  private some = false
+  private drawn = false
   constructor(geo: BufferGeometry, count: number, px: number, bag: Bag) {
-    this.mesh = new InstancedMesh(bag.add(geo), toon('#ffffff', true), count)
+    this.mesh = new InstancedMesh(bag.add(geo), GOLDEN ? leafToon() : toon('#ffffff', true), count)
     this.mesh.frustumCulled = false
     this.hull = instancedHull(geo, count, px, bag)
-    this.hull.visible = px > 0
+    // (The golden look has no ink.)
+    this.hull.visible = px > 0 && !GOLDEN
     for (let i = 0; i < count; i++) this.mesh.setColorAt(i, new Color('#ffffff'))
   }
   set(i: number, m: Matrix4, c?: Color) {
     this.mesh.setMatrixAt(i, m)
     this.hull.setMatrixAt(i, m)
+    if (m.elements[0] || m.elements[2]) this.some = true
     if (c) this.mesh.setColorAt(i, c)
   }
   done() {
+    // (Nothing up yet, or all cut: not drawn at all. The first frame draws it once, so its shader is ready.)
+    if (GOLDEN) this.mesh.visible = this.some || !this.drawn
+    this.drawn = true
+    this.some = false
     this.mesh.instanceMatrix.needsUpdate = true
     this.hull.instanceMatrix.needsUpdate = true
     if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true
@@ -72,6 +83,7 @@ export class Instanced {
 
 /** A clump of leaf blades, 1 m tall (scaled down to a seedling): flat tapering leaves fanning out from the base. */
 export function bladesGeometry() {
+  if (GOLDEN) return riceBlades()
   const parts: BufferGeometry[] = []
   const n = 11
   for (let i = 0; i < n; i++) {
@@ -88,6 +100,7 @@ export function bladesGeometry() {
 /** The grain heads on a 1 m clump: three panicles rising out of the top and bending over, fat beads of grain along
  *  them. */
 export function headsGeometry() {
+  if (GOLDEN) return riceHeads()
   const parts: BufferGeometry[] = []
   for (let k = 0; k < 3; k++) {
     const turn = (k / 3) * Math.PI * 2 + 0.5
@@ -107,6 +120,7 @@ export function headsGeometry() {
 
 /** What's left after the sickle: a ring of short cut stalks, 1 m tall (scaled to a few centimeters). */
 export function stubbleGeometry() {
+  if (GOLDEN) return riceStubble()
   const parts: BufferGeometry[] = []
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2

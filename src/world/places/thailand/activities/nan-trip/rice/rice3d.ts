@@ -458,6 +458,9 @@ export class RiceFarm extends Stage {
     this.heads = new Instanced(headsGeometry(), this.hills.length, 0.8, bag)
     this.stubble = new Instanced(stubbleGeometry(), this.hills.length, 1, bag)
     for (const x of [this.blades, this.heads, this.stubble]) scene.add(x.mesh, x.hull)
+    // (In the golden look: the leaves' shadows are enough, and the sun's shadows stay sharp round the farm.)
+    this.heads.mesh.userData.castShadow = false
+    scene.userData.sunReach = { at: new Vector3(0, 0.5, -0.6), r: 11.5 }
     this.paddies = PADDIES.map((p) => ({ p, lvl: 0, lvlGoal: 0, open: false, gateK: 0, wiggle: 1, planted: 0, done: false, cut: 0, cutDone: false, tall: 1, entered: false }))
     // One of the back three grows extra tall (never A: she starts there).
     this.paddies[1 + Math.floor(Math.random() * 3)].tall = 1.45

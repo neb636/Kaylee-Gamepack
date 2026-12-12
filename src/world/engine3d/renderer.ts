@@ -6,7 +6,9 @@
 // smoke tests fail on any console error) and WebGL1 isn't supported any more. Every iPad has WebGL2.
 import { NoToneMapping, SRGBColorSpace, WebGLRenderer, type Camera, type Object3D, type Scene } from 'three'
 import { automated } from './flags'
-import { SOFT, SOFT_LOOK } from './look'
+import { LOOK, SOFT_LOOK, GOLDEN } from './look'
+import { installLookPass } from './lookPass'
+import { aimShadows } from './shadows'
 import { installSoftPass } from './softPass'
 
 let shared: { renderer: WebGLRenderer; users: number; timer?: ReturnType<typeof setTimeout>; unsoft?: () => void } | null = null
@@ -21,13 +23,13 @@ export function acquireRenderer(): WebGLRenderer {
   // preserveDrawingBuffer only for automated screenshots (it costs a copy every frame on a real device).
   // The soft look's contact shade draws each frame into its own smoothed (multisampled) texture first, so the screen
   // itself needn't be.
-  const softPass = SOFT && SOFT_LOOK.ao > 0
+  const softPass = GOLDEN || (LOOK === 'soft' && SOFT_LOOK.ao > 0)
   const context = canvas.getContext('webgl2', { antialias: !softPass, alpha: false, stencil: false, depth: true, powerPreference: 'high-performance', preserveDrawingBuffer: automated })
   if (!context) throw new Error('WebGL2 is not available')
   const renderer = new WebGLRenderer({ canvas, context, reversedDepthBuffer: true })
   const reversed = renderer.state.buffers.depth.getReversed()
   // (Inside the reversed-depth wrapper: cameras are already reversed when the contact shade reads them.)
-  const unsoft = softPass ? installSoftPass(renderer, reversed) : undefined
+  const unsoft = GOLDEN ? installLookPass(renderer, reversed) : softPass ? installSoftPass(renderer, reversed) : undefined
   if (reversed) reverseDepthQuietly(renderer, context)
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = NoToneMapping
@@ -141,6 +143,8 @@ export function warmUp(renderer: WebGLRenderer, scene: Object3D, camera: Camera,
   // three.js only compiles what's visible, so a thing hidden at the start (a steer marker, an aim ring, the next room)
   // would compile the first time it shows, mid-play: a stutter. Everything shows for the compile (nothing is drawn).
   const restore = revealForCompile(scene)
+  // (The sun's shadows are part of every shader that takes them: set up before the compile, not on the first frame.)
+  if (GOLDEN && (scene as Scene).isScene) aimShadows(renderer, scene as Scene, camera)
   let pending: ReturnType<WebGLRenderer['compile']>
   try {
     pending = renderer.compile(scene, camera, lightsFrom)

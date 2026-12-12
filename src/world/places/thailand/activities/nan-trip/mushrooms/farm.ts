@@ -135,7 +135,10 @@ export function buildHouse(bag: Bag): House {
     // Moss and grass where the damp floor meets the walls, and by the door.
     ...[[-2.9, -0.2], [-1.95, -0.3], [1.35, -0.32], [2.5, -0.3], [3.0, 0.9], [-3.0, 1.2]].flatMap(([x, z], i) => tuft(x, z, 1 + 0.4 * rnd(i + 90), i % 2 ? '#7FB98A' : '#93C996', i)),
   ]
-  root.add(solid(merge(shed), bag, 2))
+  // (The shed casts no shadow: under its roof the sun would never get in, shadows.ts. What stands in it still does.)
+  const shell = solid(merge(shed), bag, 2)
+  shell.userData.castShadow = false
+  root.add(shell)
   // Damp darker patches on the earth floor (no ink: they're stains, not things).
   root.add(solid(merge(Array.from({ length: 7 }, (_, i) => P.cyl(0.35 + 0.3 * rnd(i + 70), 0.35 + 0.3 * rnd(i + 70), 0.006, FLOOR_DARK, { at: [-2.6 + i * 0.9, 0.003, 0.35 + 1.4 * rnd(i + 80)], scale: [1.6, 1, 0.7] }, 16))), bag, 0))
   root.add(solid(merge(bagsGeo(BAGS)), bag, 2))
