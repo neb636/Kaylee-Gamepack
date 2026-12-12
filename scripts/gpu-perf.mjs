@@ -4,7 +4,9 @@
 //
 //   npm run build && node scripts/gpu-perf.mjs                                    # this build alone
 //   node scripts/gpu-perf.mjs --builds=before:../before/dist,after:dist           # side by side (name:folder)
+//   node scripts/gpu-perf.mjs "--builds=msaa:dist?aa=msaa,fxaa:dist?aa=fxaa"       # one build, two sets of flags
 //                            [--only=map,barber] [--rounds=2] [--out=qa-output/gpu-perf]
+//                            [--size=390x844] [--dpr=2]                            # a phone (default: an iPad, 1180x820)
 //
 // Every build opens the same scene on a fake clock with the same random numbers, settles for 3 s of game time, then
 // plays 3 s with the same slow drag. At five moments the game is held still and that frame is drawn 24 times; the time
@@ -37,10 +39,15 @@ const dir = path.resolve(flag('out') ?? path.join(out, 'gpu-perf'))
 const scenes = SCENES.filter(([name]) => !only || only.some((o) => name.includes(o)))
 const builds = (flag('builds') ?? 'now:dist').split(',').map((b, i) => {
   const at = b.indexOf(':')
-  const folder = path.resolve(b.slice(at + 1))
+  const [where, query = ''] = b.slice(at + 1).split('?')
+  const folder = path.resolve(where)
   if (at < 1 || !existsSync(path.join(folder, 'index.html'))) throw new Error(`No build at "${b}" (name:folder, after npm run build)`)
-  return { name: b.slice(0, at), folder, port: 4860 + i }
+  return { name: b.slice(0, at), folder, query: query && `&${query}`, port: 4860 + i }
 })
+const [width, height] = (flag('size') ?? '1180x820').split('x').map(Number)
+const dpr = Number(flag('dpr')) || 2
+const dragX = Math.round(width * 0.44)
+const dragY = Math.round(height * 0.57)
 const real = (ms) => new Promise((r) => setTimeout(r, ms))
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)]
 
@@ -89,14 +96,14 @@ function bench(n) {
 }
 
 async function open(browser, build, hash) {
-  const context = await browser.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, serviceWorkers: 'block' })
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: dpr, serviceWorkers: 'block' })
   await context.addInitScript(prepare)
   await context.route(/posthog/, (r) => r.abort())
   const page = await context.newPage()
   page.on('pageerror', (e) => console.log(`  ${build.name}: ${e.message.split('\n')[0]}`))
   page.on('console', (m) => m.type() === 'error' && !/ERR_FAILED/.test(m.text()) && console.log(`  ${build.name}: ${m.text().slice(0, 300)}`))
   await page.clock.install({ time: new Date('2026-12-11T10:00:00') })
-  await page.goto(`http://localhost:${build.port}/?dpr=2&fps=0${hash}`, { waitUntil: 'load', timeout: 60000 })
+  await page.goto(`http://localhost:${build.port}/?dpr=${dpr}&fps=0${build.query}${hash}`, { waitUntil: 'load', timeout: 60000 })
   await page.clock.pauseAt(new Date('2026-12-11T12:00:00'))
   const since = Date.now()
   const drawn = () => page.evaluate(() => window.__kaylee3d?.renderer.info.render.frame ?? -1)
@@ -123,6 +130,12 @@ let browser
 const results = {}
 try {
   for (const b of builds) {
+    // (Two entries for one folder, told apart by their flags, share its server.)
+    const same = builds.find((o) => o.folder === b.folder)
+    if (same !== b) {
+      b.port = same.port
+      continue
+    }
     servers.push(spawn('npx', ['vite', 'preview', '--outDir', b.folder, '--port', String(b.port), '--strictPort'], { stdio: 'ignore' }))
     for (let i = 0; ; i++) {
       await real(250)
@@ -141,10 +154,10 @@ try {
       for (let m = 0; m < MOMENTS; m++) {
         for (const { page } of pages) {
           if (m === 1) {
-            await page.mouse.move(520, 470)
+            await page.mouse.move(dragX, dragY)
             await page.mouse.down()
           }
-          if (m >= 1 && m <= 3) await page.mouse.move(520 + m * 45, 470 - m * 12, { steps: 4 })
+          if (m >= 1 && m <= 3) await page.mouse.move(dragX + m * 45, dragY - m * 12, { steps: 4 })
           if (m === 4) await page.mouse.up()
           await page.clock.runFor(STEP)
         }
