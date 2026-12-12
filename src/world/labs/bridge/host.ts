@@ -7,7 +7,7 @@
 // first lab mount, never at app start.
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { connect, type Bridge, type BridgeContext } from './page-bridge'
-import { COMPOSER, LAB_METHODS, PAGE_METHODS, isLabPath, pngName, type LabHere, type LabTabId, type SavedNote, type SavePngResult } from './protocol'
+import { COMPOSER, LAB_METHODS, PAGE_METHODS, isLabPath, isSolo, plainPath, pngName, soloPath, tabOf, type LabHere, type LabTabId, type SavedNote, type SavePngResult } from './protocol'
 
 export type LabHostState =
   /** Not asked yet, or still waiting for DimSum's answer. */
@@ -144,7 +144,8 @@ export function setHereFile(file: string | undefined): void {
 function navigate(params: unknown): { ok: boolean } {
   const path = (params as { path?: unknown } | null)?.path
   if (!isLabPath(path)) return { ok: false }
-  const url = new URL(path, location.href)
+  // A lab shown alone stays alone (links never carry the flag).
+  const url = new URL(isSolo() ? soloPath(path) : path, location.href)
   if (url.origin !== location.origin) return { ok: false }
   // Same page, another hash: the router follows without a reload.
   if (url.pathname === location.pathname && url.search === location.search) location.hash = url.hash
@@ -189,23 +190,11 @@ export function useLabEvent<T = unknown>(event: string, listener: (data: T) => v
  *  at the same address, because what it says about it changed). */
 let sendHere: ((force?: boolean) => Promise<void>) | undefined
 
-/** The lab tab a link opens, if it's a lab link at all (World.tsx decides the same from the route). */
-export function tabOf(hash: string): LabTabId | undefined {
-  const [path, query = ''] = hash.replace(/^#/, '').split('?')
-  const [, first, second] = path.split('/')
-  if (first !== 'world') return undefined
-  if (second === 'characters' || second === 'dialogue') return second
-  const params = new URLSearchParams(query)
-  if (second && second !== 'lab' && params.has('cam')) return 'camera'
-  if (params.has('feel')) return 'feel'
-  return undefined
-}
-
 const LABEL: Record<LabTabId, string> = { characters: 'Characters', camera: 'Camera', feel: 'Feel', dialogue: 'Dialogue' }
 
 /** `lab.here` for the address bar as it is now. */
 export function hereNow(loc: Pick<Location, 'pathname' | 'search' | 'hash'> = location): LabHere {
-  const path = `${loc.pathname}${loc.search}${loc.hash}`
+  const path = plainPath(`${loc.pathname}${loc.search}${loc.hash}`)
   const tab = tabOf(loc.hash)
   const [route] = loc.hash.replace(/^#\/world\/?/, '').split('?')
   const where = tab === 'characters' || tab === 'dialogue' ? route.split('/').slice(1).join('/') : route

@@ -5,18 +5,18 @@ import { useEffect, useState, type CSSProperties } from "react";
 import type { ExtensionContext } from "@dimsum/sdk";
 import { isBinaryPath, lineDiff, type LineDiff } from "./diff";
 import type { LastTurn } from "./hub";
+import { Button, Drawer } from "../../../src/world/labs/ui";
 
 type Shown = { path: string; diff: LineDiff } | { path: string; note: string } | { path: string; loading: true };
 const KIND = { added: "A", modified: "M", deleted: "D" } as const;
 const KIND_LABEL = { added: "added", modified: "changed", deleted: "deleted" } as const;
 
-export function ChangesDrawer({ ctx, agent, last, busy, onClose, styles }: {
+export function ChangesDrawer({ ctx, agent, last, busy, onClose }: {
   ctx: ExtensionContext;
   agent: string | undefined;
   last: LastTurn;
   busy: boolean;
   onClose: () => void;
-  styles: Record<string, CSSProperties>;
 }) {
   const turns = ctx.agents.useTurns(agent);
   const turn = turns.find((t) => t.id === last.id);
@@ -54,21 +54,20 @@ export function ChangesDrawer({ ctx, agent, last, busy, onClose, styles }: {
     : undo === "no" ? "Not undone." : undo === "failed" ? "Undo failed." : "";
 
   return (
-    <section style={styles.drawer} aria-label="Changes in the agent's last turn">
-      <div style={styles.drawerHead}>
-        <strong style={styles.runLabel}>Turn {last.index}: {last.files.length} file{last.files.length === 1 ? "" : "s"} changed</strong>
-        <span style={{ ...styles.muted, ...styles.runState }} role="status" title={state}>{state}</span>
+    <Drawer label="Changes in the agent's last turn" title={`Turn ${last.index}: ${last.files.length} file${last.files.length === 1 ? "" : "s"} changed`} state={state} hint={state} actions={
+      <>
         {turn && !reverted ? (
-          <button type="button" style={styles.button} disabled={busy || undo === "asking"} title="Put the files back as they were before this turn (DimSum asks first)"
+          <Button disabled={busy || undo === "asking"} title="Put the files back as they were before this turn (DimSum asks first)"
             onClick={() => {
               setUndo("asking");
               ctx.agents.revert(turn.id).then((ok) => setUndo(ok ? "idle" : "no"), () => setUndo("failed"));
             }}>
             {undo === "asking" ? "Undoing…" : "Undo turn"}
-          </button>
+          </Button>
         ) : null}
-        <button type="button" style={styles.button} aria-label="Close the changes" onClick={onClose}>Close</button>
-      </div>
+        <Button aria-label="Close the changes" onClick={onClose}>Close</Button>
+      </>
+    }>
       <div style={changes.body}>
         <ul style={changes.files} aria-label="Files changed">
           {last.files.map((f) => (
@@ -89,7 +88,7 @@ export function ChangesDrawer({ ctx, agent, last, busy, onClose, styles }: {
             : <DiffView diff={shown.diff} />}
         </div>
       </div>
-    </section>
+    </Drawer>
   );
 }
 

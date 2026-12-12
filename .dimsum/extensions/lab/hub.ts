@@ -1,12 +1,13 @@
-// The lab views of this workspace, as the extension sees them outside React (M4). DimSum draws only the view on screen,
+// The lab tabs of this workspace (one per lab, labs.ts), as the extension sees them outside React (M4). DimSum draws only the view on screen,
 // so a Lab tab the person left keeps going here: its agent's turns end, its queued saves go in, its tab says what
 // finished while nobody looked (`unseen`), and an agent can still ask where the lab is. The commands agents run
 // (`dimsum command call lab.capture` and the rest) live here too.
 import type { AgentTurn, ExtensionContext, LocalPreviewConnection, LocalPreviewFrame, ServiceState, TaskRun, ViewStatus } from "@dimsum/sdk";
 import {
-  LAB_METHODS, PAGE_METHODS, isLabPath, pngName, type LabHere, type PngParams, type Queued, type SavedNote, type TurnFile,
+  LAB_METHODS, LAB_TABS, PAGE_METHODS, isLabPath, labStart, pngName, type LabHere, type LabTabId, type PngParams, type Queued, type SavedNote, type TurnFile,
 } from "../../../src/world/labs/bridge/protocol";
-import { object, optional, string } from "./schema";
+import { LABS, labInfo, labOf } from "./labs";
+import { literal, object, optional, string } from "./schema";
 import { isActive } from "./tasks";
 
 /** The last turn of the lab's agent that changed files, kept in the view's state so the Changes drawer outlives a reload. */
@@ -20,8 +21,11 @@ export interface LastTurn {
 
 export interface LabEntry {
   viewId: string;
-  /** The lab's agent session (a child view). */
+  /** Which lab it is. */
+  kind?: LabTabId;
+  /** The lab's agent session (a child view), once something needed one; `makeAgent` makes it then. */
   agent?: string;
+  makeAgent?: () => string;
   /** Drawn now: the view on screen. DimSum draws only that one, so mounted means seen. */
   mounted: boolean;
   setStatus?: (status: ViewStatus | undefined) => void;
@@ -66,6 +70,22 @@ export function labStatus(s: { dev?: ServiceState; run?: TaskRun; turn?: AgentTu
 export class LabHub {
   readonly entries = new Map<string, LabEntry>();
 
+  /** Lab tabs not drawn yet (just opened, or from before a restart), by view id: they have no entry until they are. */
+  private readonly opened = new Map<string, LabTabId>();
+  /** Where such a tab should open, when a link asked for it. */
+  private readonly starts = new Map<string, string>();
+
+  /** An open lab tab, drawn or not (DimSum asks every one for its idle status). */
+  saw(viewId: string, kind: LabTabId) {
+    if (!this.entries.has(viewId)) this.opened.set(viewId, kind);
+  }
+  /** The link a tab drawn for the first time was asked to open at. */
+  takeStart(viewId: string): string | undefined {
+    const path = this.starts.get(viewId);
+    this.starts.delete(viewId);
+    return path;
+  }
+
   /** Files with uncommitted changes when each run started (null: no git to ask), so its undo spares what came before. */
   private readonly dirtyBefore = new Map<string, Set<string> | null>();
 
@@ -87,6 +107,35 @@ export class LabHub {
     let e = this.entries.get(viewId);
     if (!e) this.entries.set(viewId, (e = { viewId, mounted: false, queue: [] }));
     return e;
+  }
+
+  /** A lab's tab: the one on screen, else the one opened last. */
+  private tab(kind: LabTabId): string | undefined {
+    const drawn = [...this.entries.values()].filter((e) => e.kind === kind);
+    return (drawn.find((e) => e.mounted) ?? drawn.at(-1))?.viewId ?? [...this.opened].findLast(([, k]) => k === kind)?.[0];
+  }
+
+  /** Shows a lab's tab (a new one when there's none), at `path` when given. */
+  async open(kind: LabTabId, path?: string): Promise<{ viewId: string; opened: boolean }> {
+    const viewId = this.tab(kind);
+    if (!viewId) {
+      const { view, label } = labInfo(kind);
+      return { viewId: this.ctx.views.create({ type: view, title: label, ...(path ? { state: { path } } : {}) }), opened: true };
+    }
+    const e = this.entries.get(viewId);
+    if (path && e) await this.goTo(e, path);
+    else if (path) this.starts.set(viewId, path);
+    if (!e?.mounted) await this.ctx.commands.execute("view.activate", { workspaceId: this.ctx.extension.workspaceId, viewId });
+    return { viewId, opened: false };
+  }
+
+  /** Moves a lab: the page goes there itself (no reload); an older page, or one not connected, opens there by reloading. */
+  async goTo(e: LabEntry, path: string): Promise<void> {
+    if (!e.mounted) return e.setState?.({ path });
+    const asked = e.connection ? await e.connection.call<{ ok: boolean }>(PAGE_METHODS.navigate, { path }).then((r) => r?.ok === true, () => false) : false;
+    if (!asked) e.reopen?.(path);
+    // Kept now: shown another tab a moment later, this page never gets to say it moved.
+    if (labOf(path) === e.kind) e.setState?.({ path });
   }
 
   /** The lab an agent's command means: the one on screen, else the one opened last. */
@@ -190,6 +239,7 @@ export class LabHub {
   /** The view is on screen: whatever finished has been seen. */
   mounted(e: LabEntry) {
     e.mounted = true;
+    this.opened.delete(e.viewId);
     e.unseen = undefined;
   }
 
@@ -225,14 +275,20 @@ export class LabHub {
           this.publish(e);
         }
       }),
+      ctx.events.on("view.opened", ({ viewId, type, workspaceId }) => {
+        const lab = LABS.find((l) => l.view === type);
+        if (lab && workspaceId === ctx.extension.workspaceId && !this.entries.has(viewId)) this.opened.set(viewId, lab.id);
+      }),
       ctx.events.on("view.closed", ({ viewId }) => {
+        this.opened.delete(viewId);
+        this.starts.delete(viewId);
         this.entries.delete(viewId);
-        // The agent session closed: nothing will end its turn now. Forget it here too, since the Lab may be off screen
-        // (its own listener unmounted), so it makes a new one when it's shown again.
+        // The agent session closed: nothing will end its turn now. Forget it here too, since the lab may be off screen
+        // (its own listener unmounted), so the next Ask makes a new one.
         for (const e of this.entries.values()) {
           if (e.agent !== viewId) continue;
           e.agent = undefined;
-          e.setState?.({ agent: undefined });
+          e.setState?.({ agent: undefined, agentOpen: false });
           void this.flush(e);
         }
       }),
@@ -244,10 +300,10 @@ export class LabHub {
     const { ctx } = this;
     const onScreen = () => {
       const e = this.current();
-      if (!e?.mounted || !e.frame) throw new Error("The lab isn't on screen (another tab is shown). Ask the person to show the Lab tab, then try again.");
+      if (!e?.mounted || !e.frame) throw new Error("No lab is on screen (another tab is shown). Ask the person to show one, or call lab.open, then try again.");
       return e as LabEntry & { frame: LocalPreviewFrame };
     };
-    const link = (e: LabEntry, path: string) => (e.devUrl ? new URL(path, e.devUrl).href : path);
+    const link = (e: LabEntry | undefined, path: string) => (e?.devUrl ? new URL(path, e.devUrl).href : path);
 
     // `dimsum command call lab.here` with no JSON sends no arguments: the commands that need none take none too.
     ctx.commands.register("lab.capture", async (args) => {
@@ -279,20 +335,36 @@ export class LabHub {
       agents: true,
     });
 
+    ctx.commands.register("lab.open", async (args) => {
+      const { lab, path } = args ?? {};
+      const kind = labOf(path) ?? lab;
+      if (path && !labOf(path)) throw new Error(`${path} isn't a lab's link (they have cam= or feel=, or start with /#/world/characters or /#/world/dialogue).`);
+      return this.open(kind ?? this.current()?.kind ?? "characters", path);
+    }, {
+      title: "Open a lab",
+      description: "Shows a lab's tab in this worktree (characters, camera, feel or dialogue), or opens one; with a lab link, at that place.",
+      args: optional(object({
+        lab: optional(literal(...LAB_TABS)),
+        path: optional(string({ maxLength: 4000, test: isLabPath, description: "A lab link, such as /#/world/poles/slide/top?feel=1." })),
+      })),
+      agents: true,
+    });
+
     ctx.commands.register("lab.show", async ({ path }) => {
+      // Another lab's link goes to that lab's tab; any other (a game's, with no lab) to the lab that's there.
+      const kind = labOf(path);
       const e = this.current();
-      if (!e) throw new Error("No Lab view is open in this workspace.");
-      if (!e.mounted) {
-        e.setState?.({ path });
-        return { shown: false, path, link: link(e, path), note: "The Lab tab isn't on screen: it opens there next time it is shown." };
+      if (kind && e?.kind !== kind) {
+        const { viewId } = await this.open(kind, path);
+        return { shown: true, lab: kind, path, link: link(this.entries.get(viewId) ?? e, path) };
       }
-      // The page goes there itself (no reload); an older page, or one not connected, opens there by reloading.
-      const asked = e.connection ? await e.connection.call<{ ok: boolean }>(PAGE_METHODS.navigate, { path }).then((r) => r?.ok === true, () => false) : false;
-      if (!asked) e.reopen?.(path);
-      return { shown: true, path, link: link(e, path) };
+      if (!e) throw new Error("No lab is open in this workspace: give a lab's link (with ?feel=1 or ?cam=1, say), or call lab.open.");
+      await this.goTo(e, path);
+      if (!e.mounted) return { shown: false, lab: e.kind, path, link: link(e, path), note: "That lab's tab isn't on screen: it opens there next time it is shown." };
+      return { shown: true, lab: e.kind, path, link: link(e, path) };
     }, {
       title: "Show a lab link",
-      description: "Opens a lab deep link in the Lab beside you, so the person sees what you changed (#/world/... paths, such as /#/world/poles/slide/top?feel=1).",
+      description: "Opens a lab deep link in that lab's tab, so the person sees what you changed (#/world/... paths, such as /#/world/poles/slide/top?feel=1).",
       args: object({ path: string({ maxLength: 4000, test: isLabPath, description: "A path on the lab's dev server starting with /, such as /#/world/dialogue/peru." }) }),
       agents: true,
     });
@@ -300,7 +372,7 @@ export class LabHub {
     ctx.commands.register("lab.here", async () => {
       const e = this.current();
       if (!e) return { open: false };
-      const path = e.here?.path ?? e.path ?? "/#/world/lab";
+      const path = e.here?.path ?? e.path ?? labStart(e.kind ?? "characters");
       return { open: true, onScreen: e.mounted, path, link: link(e, path), ...(e.here ? { tab: e.here.tab, label: e.here.label } : {}) };
     }, {
       title: "Where the lab is",
@@ -312,22 +384,26 @@ export class LabHub {
 
   /**
    * "Ask agent" from the page: the words go below what's in the lab agent's prompt, the `lab` chip says where the lab is
-   * now, and the cursor goes there. A folded agent pane opens (after the answer: folding moves the frame, which reloads).
+   * now, and the cursor goes there. The session is made if this is the first Ask, and a folded agent pane opens.
    * A picture goes along when asked (M5): the page's own (`attach`, the character lab's studio), or the frame as it's
-   * shown (`capture`, taken first: unfolding the pane reloads the frame). No words: only the picture (Attach).
+   * shown (`capture`, taken first, before the pane opens over part of it). No words: only the picture (Attach).
    */
   async ask(e: LabEntry, text: string, chip: () => Promise<void>, picture: { capture?: boolean; attach?: PngParams } = {}): Promise<{ ok: true }> {
     const workspaceId = this.ctx.extension.workspaceId;
-    if (!e.agent || !workspaceId) throw new Error("The lab has no agent session yet.");
+    if (!workspaceId) throw new Error("Only a workspace extension has an agent.");
     const shot = picture.capture ? await e.frame?.capture().catch(() => undefined) : undefined;
-    if (picture.capture && !shot) throw new Error("Couldn't take a picture of the lab: show the Lab tab and try again.");
+    if (picture.capture && !shot) throw new Error("Couldn't take a picture of the lab: show its tab and try again.");
+    const agent = e.agent ?? e.makeAgent?.();
+    if (!agent) throw new Error("The lab has no agent session: show its tab and try again.");
+    e.agent = agent;
+    // Opened before the prompt is filled in: if that fails, the person still sees the agent they asked for.
+    const unfolded = e.unfold?.() ?? false;
     await chip();
-    const attach = (name: string, bytes: Uint8Array) => this.ctx.commands.execute("agent.composer.attachBytes", { workspaceId, viewId: e.agent, name, bytes });
+    const attach = (name: string, bytes: Uint8Array) => this.ctx.commands.execute("agent.composer.attachBytes", { workspaceId, viewId: agent, name, bytes });
     if (shot) await attach(`${pngName(`lab-${e.here?.label ?? "view"}`.toLowerCase())}.png`, shot);
     if (picture.attach) await attach(`${picture.attach.name}.png`, picture.attach.data);
-    if (text) await this.ctx.commands.execute("agent.composer.setDraft", { workspaceId, viewId: e.agent, text, mode: "append" });
-    const unfolded = e.unfold?.() ?? false;
-    const focus = () => void this.ctx.commands.execute("agent.composer.focus", { workspaceId, viewId: e.agent }).catch(() => undefined);
+    if (text) await this.ctx.commands.execute("agent.composer.setDraft", { workspaceId, viewId: agent, text, mode: "append" });
+    const focus = () => void this.ctx.commands.execute("agent.composer.focus", { workspaceId, viewId: agent }).catch(() => undefined);
     if (unfolded) setTimeout(focus, 400);
     else focus();
     return { ok: true };

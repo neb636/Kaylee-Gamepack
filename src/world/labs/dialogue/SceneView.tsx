@@ -2,7 +2,7 @@
 // character to open their page), then every line. Tap a line to hear it; Play all reads the scene through.
 import { useEffect, useMemo } from 'react'
 import { hasClip, lineMs } from '../../../sdk/speech'
-import { Icon } from '../ui'
+import { Card, Icon } from '../ui'
 import { linesOf, type Group, type Script } from './script'
 import { Avatar, LineRow, linesFile, lineNote, nameOf, partOf, PlayAll, ProviderBadge, quote, keyOf, voiceLabel, voiceNote, type Player, type Take } from './parts'
 import { StudioBar } from './StudioBar'
@@ -56,7 +56,7 @@ export function SceneView({
   let lastPart = ''
   return (
     <>
-      <section className="cl-card dl-head">
+      <Card as="section" className="dl-head">
         <div className="dl-head-top">
           {browse}
           <div className="dl-title">
@@ -92,9 +92,9 @@ export function SceneView({
             )
           })}
         </div>
-      </section>
+      </Card>
 
-      <section className="cl-card dl-script">
+      <Card as="section" className="dl-script">
         {lines.map((l, i) => {
           const part = partOf(l, group.id)
           const head = part !== lastPart ? part : null
@@ -114,7 +114,7 @@ export function SceneView({
             </div>
           )
         })}
-      </section>
+      </Card>
     </>
   )
 }

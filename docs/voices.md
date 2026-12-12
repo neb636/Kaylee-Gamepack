@@ -44,7 +44,7 @@ collection saying one sentence with no direction, who uses each, and a cast.json
 (`node scripts/voice-catalog.mjs` refreshes it after you add voices to the collection; the clips never go on her iPad).
 The table read (`table-read` skill) stitches a group's lines into one mp3 with a script sheet for the user.
 
-**Inside DimSum (+ → Lab).** The dialogue lab also writes and records (`labs/dialogue/studio.ts`, the extension in
+**Inside DimSum (+ → Dialogue).** The dialogue lab also writes and records (`labs/dialogue/studio.ts`, the extension in
 `.dimsum/extensions/lab/`): a line's pencil edits its words in lines.ts (one plain string or `<speaker>('…')`;
 `onDevice`, templates and lines built in code go to the agent), a character's **Edit levers** writes name, pitch, speed
 and direction into cast.json, and lines whose words changed since this branch left main say "changed since table read"

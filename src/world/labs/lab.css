@@ -1,3 +1,5 @@
+@import './ui/ui.css';
+
 /* The character lab (#/world/characters): a plain studio for Dad, not a screen for Kaylee. Light grey canvas, white
    floating cards, small neutral type, grey segmented tabs with a white pill, dark toggles. Everything is scoped here.
    The camera lab (?cam=1, camera/) uses the same cards and controls in its panel (.cam-panel): its tokens stay off the
@@ -6,20 +8,21 @@
 .cam-panel,
 .dialogue-lab,
 .lab-bar {
+  /* The kit's tokens (ui/ui.css) by the names this file uses, and the labs' own. */
+  --card: var(--lab-card);
+  --line: var(--lab-line);
+  --line-strong: var(--lab-line-strong);
+  --text: var(--lab-text);
+  --muted: var(--lab-muted);
+  --soft: var(--lab-soft);
+  --hover: var(--lab-hover);
+  --active: var(--lab-active);
+  --accent: var(--lab-accent);
+  --radius: var(--lab-radius);
+  --radius-sm: var(--lab-radius-sm);
+  --shadow: var(--lab-shadow);
   --studio: #f2f2f3;
-  --card: #ffffff;
-  --line: #ececee;
-  --line-strong: #dcdce0;
-  --text: #1f1f23;
-  --muted: #8a8a93;
-  --soft: #f4f4f6;
-  --hover: #f0f0f2;
-  --active: #e9e9ec;
-  --accent: #2b2b30;
   --pinkish: #ff5fa2;
-  --radius: 16px;
-  --radius-sm: 10px;
-  --shadow: 0 1px 2px rgba(20, 20, 30, 0.04), 0 8px 24px rgba(20, 20, 30, 0.06);
   --left: 244px;
   --right: 280px;
   --gutter: 10px;
@@ -72,157 +75,6 @@
   .cast-lab.no-right .cl-stage {
     margin-right: calc(-1 * var(--gutter));
   }
-}
-.cast-lab button,
-.cam-panel button,
-.dialogue-lab button {
-  font: inherit;
-  color: inherit;
-}
-.cast-lab input,
-.cam-panel input {
-  font: inherit;
-  color: inherit;
-  border: none;
-  outline: none;
-  background: transparent;
-  min-width: 0;
-  user-select: text;
-  -webkit-user-select: text;
-}
-
-/* ---------------------------------------------------------------- cards */
-.cl-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-.cl-panel {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  min-width: 0;
-  overflow: hidden;
-}
-.cl-panel-scroll {
-  flex: 1;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-}
-.cl-section {
-  padding: 14px 12px;
-  border-top: 1px solid var(--line);
-}
-.cl-section:first-child {
-  border-top: none;
-}
-.cl-section-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-weight: 600;
-  font-size: 12.5px;
-  margin-bottom: 10px;
-}
-.cl-section-head:last-child {
-  margin-bottom: 0;
-}
-.cl-sub {
-  color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 500;
-}
-.cl-label {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 12px 8px 4px;
-}
-
-/* ---------------------------------------------------------------- header */
-.cl-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 14px 12px 12px;
-}
-.cl-logo {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  display: grid;
-  place-items: center;
-  flex: none;
-  background: linear-gradient(135deg, #ffd1e3, #d9ccff);
-  font-size: 17px;
-}
-.cl-title {
-  font-weight: 700;
-  font-size: 14px;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-/* ---------------------------------------------------------------- tabs, segments, chips */
-.cl-seg {
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  background: var(--soft);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-.cl-seg > button {
-  flex: 1;
-  min-height: 30px;
-  padding: 4px 8px;
-  border-radius: 9px;
-  color: var(--muted);
-  font-weight: 600;
-  white-space: nowrap;
-}
-.cl-seg > button[aria-pressed='true'] {
-  background: var(--card);
-  color: var(--text);
-  box-shadow: 0 1px 2px rgba(20, 20, 30, 0.08), 0 0 0 1px var(--line);
-}
-.cl-seg > button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-.cl-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.cl-chip {
-  min-height: 32px;
-  padding: 5px 11px;
-  border-radius: 9px;
-  background: var(--soft);
-  border: 1px solid var(--line);
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.cl-chip:hover {
-  background: var(--hover);
-}
-.cl-chip[aria-pressed='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-.cl-chip:disabled {
-  opacity: 0.35;
-  cursor: default;
 }
 
 /* ---------------------------------------------------------------- rows (the cast and scene lists) */
@@ -295,36 +147,6 @@
     opacity: 1;
   }
 }
-
-/* ---------------------------------------------------------------- icon buttons, toolbar */
-.cl-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  color: #3a3a42;
-}
-.cl-icon.sm {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  color: var(--muted);
-}
-.cl-icon:hover {
-  background: var(--hover);
-  color: var(--text);
-}
-.cl-icon[aria-pressed='true'] {
-  background: var(--active);
-  color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-.cl-icon:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
 .cl-toolbar {
   position: absolute;
   top: 0;
@@ -338,99 +160,6 @@
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
-}
-.cl-divider {
-  width: 1px;
-  align-self: stretch;
-  margin: 4px 4px;
-  background: var(--line);
-}
-.cl-btn {
-  min-height: 34px;
-  padding: 6px 16px;
-  border-radius: 10px;
-  font-weight: 600;
-  background: linear-gradient(#fafafa, #ececee);
-  border: 1px solid var(--line-strong);
-  box-shadow: 0 1px 0 #fff inset, 0 1px 2px rgba(20, 20, 30, 0.08);
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.cl-btn:hover {
-  background: linear-gradient(#ffffff, #f0f0f2);
-}
-.cl-btn:active {
-  background: #e7e7ea;
-}
-.cl-select {
-  position: relative;
-}
-.cl-select > button {
-  min-height: 34px;
-  padding: 6px 8px 6px 12px;
-  border-radius: 9px;
-  background: var(--soft);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.cl-menu {
-  position: absolute;
-  z-index: 30;
-  min-width: 150px;
-  max-height: min(60vh, 380px);
-  overflow-y: auto;
-  padding: 5px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(20, 20, 30, 0.14);
-}
-.cl-menu > button {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  text-align: left;
-}
-.cl-menu > button:hover {
-  background: var(--hover);
-}
-.cl-menu > button[aria-pressed='true'] {
-  background: var(--active);
-}
-
-/* Tooltip: dark pill under a toolbar button (with its shortcut). */
-.cl-tip {
-  position: relative;
-}
-.cl-tip[data-tip]:hover::after {
-  content: attr(data-tip);
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: #1f1f23;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 600;
-  pointer-events: none;
-  z-index: 40;
-}
-@media (hover: none) {
-  .cl-tip[data-tip]:hover::after {
-    display: none;
-  }
 }
 
 /* ---------------------------------------------------------------- the stage (center column) */
@@ -475,20 +204,6 @@
 }
 .cl-stack > span:first-child {
   margin-left: 0;
-}
-.cl-toast {
-  position: absolute;
-  top: 64px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 20;
-  padding: 6px 12px;
-  border-radius: 8px;
-  background: #1f1f23;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-  pointer-events: none;
 }
 /* Inside DimSum: a reloaded model stands beside the one before it (CharacterLab.tsx). */
 .cl-before {
@@ -647,62 +362,6 @@
   flex: 1;
   display: grid;
   place-items: center;
-  color: var(--muted);
-  font-size: 11.5px;
-}
-
-/* ---------------------------------------------------------------- form bits */
-.cl-toggle {
-  width: 38px;
-  height: 22px;
-  border-radius: 999px;
-  background: #d6d6db;
-  position: relative;
-  flex: none;
-  transition: background 0.15s;
-}
-.cl-toggle::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-  transition: transform 0.15s;
-}
-.cl-toggle[aria-checked='true'] {
-  background: var(--accent);
-}
-.cl-toggle[aria-checked='true']::after {
-  transform: translateX(16px);
-}
-.cl-field {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 34px;
-}
-.cl-field + .cl-field {
-  margin-top: 4px;
-}
-.cl-slider {
-  display: grid;
-  grid-template-columns: 64px 1fr 34px;
-  align-items: center;
-  gap: 8px;
-  min-height: 30px;
-}
-.cl-slider input[type='range'] {
-  width: 100%;
-  accent-color: var(--accent);
-}
-.cl-slider output {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
   color: var(--muted);
   font-size: 11.5px;
 }
@@ -933,7 +592,7 @@
   justify-content: center;
   padding: 6px 10px;
 }
-.cm-actions .cl-btn:disabled {
+.cm-actions .cl-btn:not(.primary):disabled {
   opacity: 0.4;
 }
 @media (max-width: 760px) {
@@ -2043,19 +1702,6 @@
   .dl-lever {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-/* The feel lab's Save inside DimSum: the one dark button. */
-.cl-btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-  box-shadow: none;
-}
-.cl-btn.primary:disabled {
-  background: var(--soft);
-  border-color: var(--line-strong);
-  color: var(--muted);
-  opacity: 1;
 }
 /* The dialogue lab inside DimSum (dialogue/studio.ts): Edit, the before/after takes, Plan and Record, the levers. */
 .dl-body {

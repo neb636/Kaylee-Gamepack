@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { hasClip, lineMs, volumeOf } from '../../../sdk/speech'
 import { ELEVEN_MODEL, OPENAI_MODEL, postProcess, PROVIDER_NAME, providerOf, voiceRequest } from '../../../sdk/voice-request'
-import { Icon, IconButton } from '../ui'
+import { Card, Icon, IconButton } from '../ui'
 import { LeverTable } from './LeverTable'
 import { groupOf, humanize, type Character, type Group, type Script, type ScriptLine } from './script'
 import { Avatar, castFile, keyOf, LineRow, lineNote, linesFile, partOf, PlayAll, ProviderBadge, quote, voiceNote, type Player, type Take } from './parts'
@@ -92,7 +92,7 @@ export function CharacterView({
 
   return (
     <>
-      <section className="cl-card dl-head">
+      <Card as="section" className="dl-head">
         <div className="dl-head-top">
           {browse}
           <Avatar id={s.id} speaker={s} size={44} />
@@ -115,9 +115,9 @@ export function CharacterView({
           {missing ? <span className="dl-flag"> · {missing} not recorded yet</span> : ''}
         </div>
         {!s.global && scripts.get(home) && <StudioBar studio={studio} place={home} placeName={placeName(home)} scripts={[...scripts.values()]} />}
-      </section>
+      </Card>
 
-      <section className="cl-card dl-voicecard">
+      <Card as="section" className="dl-voicecard">
         <h3 className="dl-card-title">Voice</h3>
         <dl className="dl-kv">
           <dt>Provider</dt>
@@ -175,15 +175,15 @@ export function CharacterView({
         </dl>
         <Request request={request} pitch={s.pitch} sample={sample} onCopy={onCopy} provider={PROVIDER_NAME[provider]} />
         <LeverEditor key={`${home}/${s.id}`} studio={studio} speaker={s} home={home} />
-      </section>
+      </Card>
 
-      <section className="cl-card dl-voicecard">
+      <Card as="section" className="dl-voicecard">
         <h3 className="dl-card-title">Every lever · {PROVIDER_NAME[provider]}</h3>
         <p className="dl-sent">Their value, or the normal one. Changing a cast.json lever re-records only their lines; playback needs no recording; held-still ones are the same for everyone.</p>
         <LeverTable provider={provider} speaker={config} volume={volume} />
-      </section>
+      </Card>
 
-      <section className="cl-card dl-script">
+      <Card as="section" className="dl-script">
         {!blocks.length && <div className="dl-note cl-sub">No lines yet.</div>}
         {blocks.map((b, bi) => (
           <div key={`${b.place}:${b.group?.id}:${bi}`}>
@@ -215,7 +215,7 @@ export function CharacterView({
             })}
           </div>
         ))}
-      </section>
+      </Card>
     </>
   )
 }
