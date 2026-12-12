@@ -5,8 +5,12 @@
 //         contour: each edge deepens toward its own shade color, which keeps a shape apart from what's behind it (green
 //         tree, green land) the way the ink line used to. And a contact shade (softPass.ts): where things meet or one
 //         stands in front of another, a soft lilac shadow, like a clay toy under a soft lamp.
-// Pick it with ?look=soft or ?look=ink (before the # or after it); the choice is remembered on the device, so a
-// section link that drops the query keeps it. Read once at load: switching reloads the page.
+//   sunny and clay  two directions to choose between (toyLook.ts): no outlines, and the sun casts real shadows
+//         (shadows.ts). `sunny` is a bright afternoon: a warm low sun, crisp cool shadows, rich color. `clay` is a
+//         handmade toy set under a big soft lamp: wide soft shadows, pastel shade that glows in its own color, a haze of
+//         light round bright things.
+// Pick it with ?look=soft, ?look=sunny, ?look=clay or ?look=ink (before the # or after it); the choice is remembered on
+// the device, so a section link that drops the query keeps it. Read once at load: switching reloads the page.
 //
 // It works on every material at once: the soft look rewrites three.js's toon shading (every MeshToonMaterial in the
 // app, the shared toon() ones and each world's own), and the outline materials stop drawing. No world changes.
@@ -14,12 +18,14 @@ import { ShaderChunk } from 'three'
 import { flag } from './flags'
 import { TUNE } from './tune'
 
-export type Look = 'ink' | 'soft'
+export const LOOKS = ['ink', 'soft', 'sunny', 'clay'] as const
+export type Look = (typeof LOOKS)[number]
+const isLook = (v: string | null): v is Look => (LOOKS as readonly string[]).includes(v ?? '')
 const KEY = 'kaylee-look-3d'
 
 function readLook(): Look {
   const asked = typeof location === 'undefined' ? null : flag('look')
-  if (asked === 'soft' || asked === 'ink') {
+  if (isLook(asked)) {
     try {
       localStorage.setItem(KEY, asked)
     } catch {}
@@ -27,14 +33,16 @@ function readLook(): Look {
   }
   try {
     const kept = localStorage.getItem(KEY)
-    if (kept === 'soft' || kept === 'ink') return kept
+    if (isLook(kept)) return kept
   } catch {}
   return 'ink'
 }
 
 export const LOOK: Look = readLook()
-/** True in the soft toy look: no outlines, soft light (see the top of this file). */
-export const SOFT = LOOK === 'soft'
+/** True in every look without ink: no outlines, light draws the shapes (see the top of this file). */
+export const SOFT = LOOK !== 'ink'
+/** True in the two new directions: the sun casts shadows and the frame is finished in lookPass.ts (toyLook.ts). */
+export const TOY = LOOK === 'sunny' || LOOK === 'clay'
 
 /**
  * The soft look's numbers. The sun's share and the ambient share still add to 1 (tune.ts), so a face square to the sun
@@ -88,15 +96,19 @@ export const SOFT_LOOK = {
   aoDebug: 0,
 }
 
-/** Dev overrides for the numbers above, to compare by eye: ?soft=contour:0.5,upright:0.15 (look.ts, flags.ts). */
-function override() {
+/** Dev overrides for a look's numbers, to compare by eye: ?soft=contour:0.5,upright:0.15, and a color or a pair as
+ *  ?soft=shade:0.5/0.5/0.8 (look.ts, flags.ts). */
+export function override(numbers: object) {
   const asked = typeof location === 'undefined' ? null : flag('soft')
   if (!asked) return
-  const L = SOFT_LOOK as unknown as Record<string, unknown>
+  const L = numbers as Record<string, unknown>
   for (const pair of asked.split(',')) {
     const [k, v] = pair.split(':')
-    const n = Number(v)
-    if (typeof L[k] === 'number' && Number.isFinite(n)) L[k] = n
+    const old = L[k]
+    const ns = (v ?? '').split('/').map(Number)
+    if (!ns.every(Number.isFinite)) continue
+    if (typeof old === 'number' && ns.length === 1) L[k] = ns[0]
+    else if (Array.isArray(old) && old.length === ns.length) L[k] = ns
   }
 }
 
@@ -177,8 +189,8 @@ void RE_IndirectDiffuse_Toon( const in vec3 irradiance, const in vec3 geometryPo
 `
 }
 
-if (SOFT) {
-  override()
+if (LOOK === 'soft') {
+  override(SOFT_LOOK)
   softenToon()
   TUNE.sun = SOFT_LOOK.sun
   TUNE.ambient = 1 - SOFT_LOOK.sun

@@ -8,13 +8,16 @@
 // (a mirrored copy of them below the surface, places/canada/activities/canoe/).
 import { Color, Mesh, PlaneGeometry, ShaderMaterial, type ColorRepresentation } from 'three'
 import type { Bag } from './dispose'
+import { TOY_SHADOW, toyShadowUniforms } from './toyLook'
 
 const vertexShader = /* glsl */ `
   varying vec3 vWorld;
+  ${TOY_SHADOW.vertexPars}
   void main() {
     vec4 w = modelMatrix * vec4(position, 1.0);
     vWorld = w.xyz;
     gl_Position = projectionMatrix * viewMatrix * w;
+    ${TOY_SHADOW.vertex('w')}
   }
 `
 const fragmentShader = /* glsl */ `
@@ -27,6 +30,7 @@ const fragmentShader = /* glsl */ `
   uniform float uHazeFar;
   uniform float uAlpha;
   varying vec3 vWorld;
+  ${TOY_SHADOW.fragmentPars}
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   void main() {
     vec2 p = vWorld.xz;
@@ -43,7 +47,7 @@ const fragmentShader = /* glsl */ `
     float dist = distance(cameraPosition.xz, p);
     // Dashes thin out with distance (no shimmering far away).
     dash *= 1.0 - smoothstep(14.0, 42.0, dist);
-    col = mix(col, uDash, dash * 0.7);
+    col = toyShadowed(mix(col, uDash, dash * 0.7));
     float haze = smoothstep(uHazeNear, uHazeFar, dist);
     col = mix(col, uHaze, haze);
     // (Far off it turns solid, so the haze matches the sky's; dashes are never see-through.)
@@ -71,7 +75,9 @@ export class Water {
   constructor(o: WaterOpts, bag: Bag) {
     this.mat = bag.add(
       new ShaderMaterial({
+        lights: true,
         uniforms: {
+          ...toyShadowUniforms(),
           uDeep: { value: new Color(o.deep) },
           uShallow: { value: new Color(o.shallow) },
           uDash: { value: new Color('#FFFFFF') },

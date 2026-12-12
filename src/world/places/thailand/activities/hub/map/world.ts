@@ -93,7 +93,8 @@ export class ThaiMapWorld implements World3D {
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   private bag = new Bag()
-  private lights = makeLights(this.scene)
+  // (The camera looks from the left here: with the sun on the left too, shadows fall across the open land, in sight.)
+  private lights = makeLights(this.scene, -1)
   private field: Field
   private land: Mesh
   private sea: Sea

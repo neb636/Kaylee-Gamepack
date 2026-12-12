@@ -6,6 +6,7 @@ import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DataTexture, Dat
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, solid } from '../../../../../engine3d/geo'
 import { toonGradient } from '../../../../../engine3d/toon'
+import { TOY_SHADOW, toyShadowUniforms } from '../../../../../engine3d/toyLook'
 import type { Field } from './field'
 import { trayParts } from '../../../trip/sky'
 import { BOARD, LEVEL, PINS, toX, toZ } from './geo'
@@ -264,10 +265,12 @@ function paint(field: Field) {
 
 const seaVertex = /* glsl */ `
   varying vec3 vWorld;
+  ${TOY_SHADOW.vertexPars}
   void main() {
     vec4 w = modelMatrix * vec4(position, 1.0);
     vWorld = w.xyz;
     gl_Position = projectionMatrix * viewMatrix * w;
+    ${TOY_SHADOW.vertex('w')}
   }
 `
 // (No variable is called "patch" or "sample": reserved in WebGL2, and the shader would silently fail.)
@@ -282,6 +285,7 @@ const seaFragment = /* glsl */ `
   uniform float uRings;
   uniform float uDashes;
   varying vec3 vWorld;
+  ${TOY_SHADOW.fragmentPars}
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   void main() {
     vec2 p = vWorld.xz;
@@ -306,7 +310,7 @@ const seaFragment = /* glsl */ `
     vec2 f = fract(q);
     float dash = step(0.9, hash(cell)) * step(0.2, f.x) * step(f.x, 0.75) * step(0.4, f.y) * step(f.y, 0.62) * step(0.3, d);
     foam = max(foam, dash * 0.75 * uDashes);
-    gl_FragColor = vec4(mix(col, vec3(1.0), foam), 1.0);
+    gl_FragColor = vec4(toyShadowed(mix(col, vec3(1.0), foam)), 1.0);
     #include <colorspace_fragment>
   }
 `
@@ -354,7 +358,9 @@ export class Sea {
     tex.needsUpdate = true
     this.mat = bag.add(
       new ShaderMaterial({
+        lights: true,
         uniforms: {
+          ...toyShadowUniforms(),
           uSea: { value: tex },
           uMap: { value: [s.x0, s.z0, 1 / (s.x1 - s.x0), 1 / (s.z1 - s.z0)] },
           uTime: { value: 0 },
