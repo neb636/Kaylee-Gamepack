@@ -1,0 +1,7 @@
+{
+  "title": "Kaylee, Mom and Dad: their Blender files now live in the repo",
+  "checkIn": "fix",
+  "kaylee": "Nothing changes in the game. Next time you want to tweak one of them, the source is right beside the game.",
+  "questions": [],
+  "pictures": [{ "title": "The three sources", "after": "pics/sources.jpg", "caption": "Drawn from the new files. Exporting each one gives exactly the model already in the game." }]
+}
