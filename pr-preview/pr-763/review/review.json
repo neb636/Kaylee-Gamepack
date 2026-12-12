@@ -3,9 +3,9 @@
   "checkIn": "Hear",
   "kaylee": "When Dad plays hide and seek on Koh Samet, he sounds like her real dad.",
   "questions": [
-    "Which sounds most like you: A, B, C or D?",
-    "Is the accent gone in A: yes, a bit or no?",
-    "Move the rest of Dad's lines to the one you pick?"
+    "Which is the best Dad: A, B, C, D or E?",
+    "Will you re-record close to the mic first (about 5 minutes)?",
+    "Once it's right, move all of Dad's lines to it?"
   ],
   "tableReads": [
     [
@@ -28,6 +28,61 @@
     }
   ],
   "listens": [
+    {
+      "title": "A, now: your clone as it is in the game",
+      "audio": "sfx/dad-opt-now0.mp3",
+      "items": [
+        {
+          "text": "The same hide and seek lines",
+          "at": 0,
+          "end": 12.88
+        }
+      ]
+    },
+    {
+      "title": "B, tone fix: the same take with more low end, less boxy",
+      "audio": "sfx/dad-opt-eq0.mp3",
+      "items": [
+        {
+          "text": "The same hide and seek lines",
+          "at": 0,
+          "end": 12.88
+        }
+      ]
+    },
+    {
+      "title": "C, remix: \"clean, close studio sound\"",
+      "audio": "sfx/dad-opt-clean2.mp3",
+      "items": [
+        {
+          "text": "The same hide and seek lines",
+          "at": 0,
+          "end": 14.92
+        }
+      ]
+    },
+    {
+      "title": "D, remix: \"warm, playful cartoon dad\"",
+      "audio": "sfx/dad-opt-warm1.mp3",
+      "items": [
+        {
+          "text": "The same hide and seek lines",
+          "at": 0,
+          "end": 15.57
+        }
+      ]
+    },
+    {
+      "title": "E, remix: \"goofy, bouncy unicorn dad\"",
+      "audio": "sfx/dad-opt-goofy1.mp3",
+      "items": [
+        {
+          "text": "The same hide and seek lines",
+          "at": 0,
+          "end": 16.27
+        }
+      ]
+    },
     {
       "title": "Your voice on four ElevenLabs models",
       "audio": "sfx/dad-models.mp3",
