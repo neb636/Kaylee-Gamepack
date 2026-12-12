@@ -21,8 +21,9 @@ const LEGS_SIT = { drop: 0.04, legs: -1.35 }
 const ON_THE_WHEEL = 1.1
 const tmp = new Vector3()
 
-/** The family members who also have a game-table voice (`<id>play` in cast.json). */
-const PLAY_VOICES = new Set(['bb', 'gan', 'ken'])
+/** The family members with a second voice in cast.json: the big cousins' cheerful one at the game table, and Dad's real
+ *  voice (hide and seek so far). Their mouth moves with either. */
+const SECOND_VOICE: Record<string, string> = { bb: 'bbplay', gan: 'ganplay', ken: 'kenplay', nick: 'nickreal' }
 
 /** A family member's toy: Mom and Dad are modelled vinyl toys (mom-model.ts, dad-model.ts), everyone else the
  *  code-built animal of their look (looks.ts). `look` dresses them as someone else instead (the character lab's extras).
@@ -66,8 +67,7 @@ export class Member implements Character {
     this.chibi = rig ?? familyRig(member.id, bag, look)
     this.root = this.chibi.root
     this.height = this.chibi.height
-    // (The big cousins also talk at the game table, in a cheerful voice of their own: cast.json's bbplay, ganplay, kenplay.)
-    this.life = new FaceLife(this.chibi, voice && PLAY_VOICES.has(voice) ? [voice, `${voice}play`] : voice)
+    this.life = new FaceLife(this.chibi, voice && SECOND_VOICE[voice] ? [voice, SECOND_VOICE[voice]] : voice)
     this.onPhone = !!(look ?? LOOKS[member.id])?.extras?.includes('phone')
     if (this.onPhone) {
       this.chibi.armL.rotation.set(-1.2, 0, 0.75)

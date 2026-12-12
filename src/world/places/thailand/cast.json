@@ -16,6 +16,14 @@
       "pitch": 0,
       "instructions": "You are Nick, Kaylee's cheerful daddy, a goofy unicorn. Big friendly grin in the voice, playful and upbeat. American accent."
     },
+    "nickreal": {
+      "name": "Dad (real voice)",
+      "provider": "elevenlabs",
+      "voice": "MbIt9PDo5V6P3MeVXjME",
+      "model": "eleven_v3",
+      "settings": { "stability": 0.5, "similarity_boost": 0.75, "style": 0, "speed": 1, "use_speaker_boost": true },
+      "instructions": "You are Dad in his own cloned voice, a goofy unicorn. Big friendly grin, playful and upbeat. Only in Koh Samet's hide and seek while it's being tried."
+    },
     "jum": {
       "voice": "coral",
       "pitch": 1,

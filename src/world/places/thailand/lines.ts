@@ -10,6 +10,8 @@ type Line = string | { text: string; voice: string }
 const by = (voice: string) => (text: string) => ({ text, voice })
 
 const nick = by('nick')
+/** Dad in his real voice (cast.json `nickreal`): so far only in hide and seek, to try it next to his old one. */
+const nickReal = by('nickreal')
 const ji = by('ji')
 const lung = by('lung')
 const kids = by('kids')
@@ -903,14 +905,14 @@ export const L = {
       // Hide and seek's firefly, Peekaboo (hideseek/): a green light peeking round the driftwood tree, found.
       // @samet-story-hideseek
       hideseek: {
-        saw: nick('Did you see that? A green light!'),
+        saw: nickReal('Did you see that? A green light!'),
         playing: ji('She is playing hide and seek!'),
-        too: nick("Then let's play too!"),
+        too: nickReal("Then let's play too!"),
         // Sparkle: Peekaboo twinkling near where Dad hides; hiding beside your unicorn on her turn.
         knows: 'The green light knows where Dad is.',
         shh: 'Shh. She is hiding with you.',
         // Found (she wins her turn to hide): Peekaboo lands on Dad's nose.
-        nose: nick('Hey! That tickles my nose!'),
+        nose: nickReal('Hey! That tickles my nose!'),
         found: 'You found Peekaboo.',
       },
       // All four found (island/story.ts, film `all`): the fireflies swirl, then Dad calls the sunset (island.sunset).
@@ -1137,36 +1139,36 @@ export const L = {
     hideseek: {
       // Dad says what's happening and plays it up in his own voice; Sparkle counts with Kaylee (her eyes shut), says
       // what to do once a round, and after a while with nothing done; Kaylee never talks (she giggles).
-      close: by('nick')('Close your eyes and count!'),
+      close: nickReal('Close your eyes and count!'),
       // Sparkle counting with her (round 1 and 2), Dad counting in her turn (up to his count knob's most).
       count: ['One.', 'Two.', 'Three.', 'Four.', 'Five.', 'Six.', 'Seven.', 'Eight.', 'Nine.', 'Ten.'],
-      dadCount: ['One!', 'Two!', 'Three!', 'Four!', 'Five!', 'Six!', 'Seven!', 'Eight!', 'Nine!', 'Ten!', 'Eleven!', 'Twelve!'].map(by('nick')),
+      dadCount: ['One!', 'Two!', 'Three!', 'Four!', 'Five!', 'Six!', 'Seven!', 'Eight!', 'Nine!', 'Ten!', 'Eleven!', 'Twelve!'].map(nickReal),
       find: 'Find Dad.',
       tricky: 'Dad hides better now.',
       notHere: ['Not here.', 'Hmm, not there.'],
       // Dad found (in turn), giving himself away (a sneeze, a giggle).
-      found: [by('nick')('You found me!'), by('nick')('Ha ha! Found!'), by('nick')('Good finding!')],
-      achoo: by('nick')('Ah... ah... choo!'),
-      hehe: by('nick')('Hee hee hee!'),
+      found: [nickReal('You found me!'), nickReal('Ha ha! Found!'), nickReal('Good finding!')],
+      achoo: nickReal('Ah... ah... choo!'),
+      hehe: nickReal('Hee hee hee!'),
       // Stuck a long time: he jumps out and waves; then he runs over to her (it counts as found).
-      here: by('nick')('Here I am!'),
+      here: nickReal('Here I am!'),
       // (Not "Peekaboo": that's the green firefly's name.)
-      came: by('nick')('Boo! You found me!'),
+      came: nickReal('Boo! You found me!'),
       // Her turn: Dad counts at the tree (tap him: he peeks), searches the wrong places, gives up.
-      myTurn: by('nick')('My turn to count! Go hide!'),
+      myTurn: nickReal('My turn to count! Go hide!'),
       hide: 'Hide in a glowing spot.',
-      peek: by('nick')('Oops! No peeking!'),
-      ready: by('nick')('Ready or not!'),
-      look: [by('nick')('Is she here?'), by('nick')('Not here!'), by('nick')('Hmm, where is she?')],
-      mommy: by('nick')('Behind Mom?'),
+      peek: nickReal('Oops! No peeking!'),
+      ready: nickReal('Ready or not!'),
+      look: [nickReal('Is she here?'), nickReal('Not here!'), nickReal('Hmm, where is she?')],
+      mommy: nickReal('Behind Mom?'),
       // Mom, when she hides somewhere silly (a thin palm, the sea), in turn.
       silly: [ji('Hee hee! I can see your tail!'), ji("Shh! Dad won't look!")],
-      wrongWay: by('nick')('Hmm... not here!'),
-      giveUp: by('nick')('Where is she? I give up!'),
-      win: by('nick')('You win! Super hider!'),
+      wrongWay: nickReal('Hmm... not here!'),
+      giveUp: nickReal('Where is she? I give up!'),
+      win: nickReal('You win! Super hider!'),
       first: `You win hide and seek.`,
-      spotted: [by('nick')('Found you!'), by('nick')('I see you!')],
-      boo: by('nick')('Waah! You scared me!'),
+      spotted: [nickReal('Found you!'), nickReal('I see you!')],
+      boo: nickReal('Waah! You scared me!'),
       hint: {
         seek: 'Where is Dad? Listen.',
         hide: 'Walk to a hiding place.',

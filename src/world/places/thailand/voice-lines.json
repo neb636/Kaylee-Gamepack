@@ -2066,7 +2066,7 @@
   "You found Bubbles.",
   {
     "text": "Did you see that? A green light!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "She is playing hide and seek!",
@@ -2074,13 +2074,13 @@
   },
   {
     "text": "Then let's play too!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   "The green light knows where Dad is.",
   "Shh. She is hiding with you.",
   {
     "text": "Hey! That tickles my nose!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   "You found Peekaboo.",
   {
@@ -2516,7 +2516,7 @@
   "Click the mango sticky rice.",
   {
     "text": "Close your eyes and count!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   "Four.",
   "Five.",
@@ -2527,51 +2527,51 @@
   "Ten.",
   {
     "text": "One!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Two!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Three!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Four!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Five!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Six!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Seven!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Eight!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Nine!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Ten!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Eleven!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Twelve!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   "Find Dad.",
   "Dad hides better now.",
@@ -2579,56 +2579,60 @@
   "Hmm, not there.",
   {
     "text": "You found me!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Ha ha! Found!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Good finding!",
-    "voice": "nick"
+    "voice": "nickreal"
+  },
+  {
+    "text": "Ah... ah... choo!",
+    "voice": "nickreal"
   },
   {
     "text": "Hee hee hee!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Here I am!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Boo! You found me!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "My turn to count! Go hide!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   "Hide in a glowing spot.",
   {
     "text": "Oops! No peeking!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Ready or not!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Is she here?",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Not here!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Hmm, where is she?",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Behind Mom?",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Hee hee! I can see your tail!",
@@ -2640,28 +2644,28 @@
   },
   {
     "text": "Hmm... not here!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Where is she? I give up!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "You win! Super hider!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   "You win hide and seek.",
   {
     "text": "Found you!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "I see you!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   {
     "text": "Waah! You scared me!",
-    "voice": "nick"
+    "voice": "nickreal"
   },
   "Where is Dad? Listen.",
   "Walk to a hiding place.",
