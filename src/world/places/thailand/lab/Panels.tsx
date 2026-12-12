@@ -581,7 +581,8 @@ function DesignTab({ lab }: { lab: LabApi }) {
         {look && <Colors look={look} copy={copy} />}
       </Section>
       {entry.id === 'nick' && framed && offers(LAB_METHODS.saveColors) && <DadColorsPanel lab={lab} />}
-      {look && <EyesPanel lab={lab} look={look} copy={copy} ask={ask && ((code) => ask(`Save these eye props into ${entry.name}'s look (${entry.id}) in ${source} (its \`eye\`, merged over what the look has now; Look.eye in engine3d/characters/eyes.ts):\n${code}`))} />}
+      {/* (Keyed: a change still held back when another character is picked is dropped, not given to them.) */}
+      {look && <EyesPanel key={entry.id} lab={lab} look={look} copy={copy} ask={ask && ((code) => ask(`Save these eye props into ${entry.name}'s look (${entry.id}) in ${source} (its \`eye\`, merged over what the look has now; Look.eye in engine3d/characters/eyes.ts):\n${code}`))} />}
       {entry.kind === 'kaylee' && (
         <Section title="Wearables" aside={view.wear.length ? <button className="cl-sub" onClick={() => set({ wear: [] })}>Clear</button> : undefined}>
           <div className="cl-chips">
