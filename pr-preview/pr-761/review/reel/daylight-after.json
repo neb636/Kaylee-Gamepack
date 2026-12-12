@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "daylight-after",
+  "title": "Daylight after",
+  "video": "daylight-after.mp4",
+  "gif": "daylight-after.gif",
+  "seconds": 13,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "daylight-upstairs",
+      "where": "daylight-upstairs",
+      "seconds": 5,
+      "fps": 48.7,
+      "status": "ok"
+    },
+    {
+      "name": "daylight-krabi",
+      "where": "daylight-krabi",
+      "seconds": 5,
+      "fps": 39.6,
+      "status": "ok"
+    }
+  ]
+}

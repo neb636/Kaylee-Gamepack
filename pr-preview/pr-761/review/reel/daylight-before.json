@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "daylight-before",
+  "title": "Daylight before",
+  "video": "daylight-before.mp4",
+  "gif": "daylight-before.gif",
+  "seconds": 13,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Thailand hub upstairs",
+      "where": "#/world/thailand/hub/upstairs?at=pillows",
+      "seconds": 5,
+      "fps": 25.6,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand boat trip map",
+      "where": "#/world/thailand/boat-trip/map",
+      "seconds": 5,
+      "fps": 50.4,
+      "status": "ok"
+    }
+  ]
+}
