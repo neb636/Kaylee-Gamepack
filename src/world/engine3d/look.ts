@@ -1,8 +1,10 @@
 // Which look the 3D worlds draw in, for the whole page:
 //   ink   the toon look: flat light bands and an inked outline round every shape (toon.ts, outline.ts)
 //   soft  the soft toy look: no outlines. Shapes read by their light instead, like vinyl toys under a soft lamp: a wide
-//         soft shade that turns lavender (never grey), sky light from above and a cooler bounce from below, and a
-//         warm glow round every edge that separates a shape from what's behind it the way the ink line used to.
+//         soft shade that turns lavender (never grey), sky light from above and a cooler bounce from below, and a soft
+//         contour: each edge deepens toward its own shade color, which keeps a shape apart from what's behind it (green
+//         tree, green land) the way the ink line used to. And a contact shade (softPass.ts): where things meet or one
+//         stands in front of another, a soft lilac shadow, like a clay toy under a soft lamp.
 // Pick it with ?look=soft or ?look=ink (before the # or after it); the choice is remembered on the device, so a
 // section link that drops the query keeps it. Read once at load: switching reloads the page.
 //
@@ -57,15 +59,45 @@ export const SOFT_LOOK = {
   /** The ambient light by which way a face points: from the sky (up) and the bounce from below (down). */
   sky: [1.04, 1.03, 1.0] as [number, number, number],
   ground: [0.84, 0.8, 0.93] as [number, number, number],
-  /** The glow round every edge: how strong, how tight (higher = a thinner rim) and how white (0 = the shape's color). */
-  rim: 0.6,
-  rimPower: 3,
-  rimWhite: 0.4,
-  /** Edges turning away from the eye are a little darker in the ambient light, like soft clay: how much on any color,
-   *  and how much more on near-white ones (a white cape against a white wall keeps its edge; the rim can't brighten
-   *  white). */
-  edgeShade: 0.16,
-  edgeShadeWhite: 0.22,
+  /** The glow round every edge: how strong, how tight (higher = a thinner rim) and how white (0 = the shape's color).
+   *  Kept faint: a white rim lightens an edge into a light background, which blurs shapes together. */
+  rim: 0.3,
+  rimPower: 4,
+  rimWhite: 0.25,
+  /** The soft contour that keeps shapes apart without a line: an edge turning away from the eye deepens toward its own
+   *  shade color (green toward teal, pink toward rose), so a green tree keeps its edge on green land. How strong, how
+   *  tight (higher = a thinner band), and how much more on near-white colors (a white cape on a white wall). */
+  contour: 0.6,
+  contourPower: 1.8,
+  contourWhite: 0.2,
+  /** Top light: faces pointing up get the full light and sides a little less, so things that stand up (trees, walls,
+   *  characters) read against the floor they stand on. How much darker a wall is than a floor (0 = none). */
+  upright: 0.14,
+  /** The contact shade (softPass.ts): where things meet or one stands in front of another, the one behind gets a soft
+   *  shadow in its own deeper hue, like a clay toy under a soft lamp. How strong (0 = off, and no extra pass). */
+  ao: 1.3,
+  /** How far it reaches, as a share of the screen's height. */
+  aoRadius: 0.02,
+  /** How much nearer something has to be (in sample-circle sizes) before its halo fades to faint: higher keeps a halo
+   *  behind things standing well in front. */
+  aoFar: 4,
+  /** The shade's color, multiplied on the screen's color (lilac), and how much it deepens in the color's own hue. */
+  aoTint: [0.62, 0.52, 0.84] as [number, number, number],
+  aoRich: 0.5,
+  /** 1 shows the contact shade alone, in grey (?soft=aoDebug:1), to tune it. */
+  aoDebug: 0,
+}
+
+/** Dev overrides for the numbers above, to compare by eye: ?soft=contour:0.5,upright:0.15 (look.ts, flags.ts). */
+function override() {
+  const asked = typeof location === 'undefined' ? null : flag('soft')
+  if (!asked) return
+  const L = SOFT_LOOK as unknown as Record<string, unknown>
+  for (const pair of asked.split(',')) {
+    const [k, v] = pair.split(':')
+    const n = Number(v)
+    if (typeof L[k] === 'number' && Number.isFinite(n)) L[k] = n
+  }
 }
 
 const f = (n: number) => n.toFixed(4)
@@ -97,6 +129,15 @@ vec3 softRich( vec3 c, float k ) {
   return mix( vec3( 1.0 ), c / top, k );
 }
 
+// The soft contour (SOFT_LOOK.contour): a multiplier that deepens an edge turning away from the eye toward the color's
+// own shade, faded on floors and table tops (a low camera would darken a whole floor).
+vec3 softContour( vec3 normal, vec3 viewDir, vec3 c ) {
+  float edge = pow( 1.0 - saturate( dot( normal, viewDir ) ), ${f(L.contourPower)} );
+  edge *= 1.0 - smoothstep( 0.45, 0.9, dot( normal, softUp() ) );
+  float k = edge * ( ${f(L.contour)} + ${f(L.contourWhite)} * softWhite( c ) );
+  return mix( vec3( 1.0 ), ${v3(L.shade)} * softRich( c, ${f(L.rich)} ), saturate( k ) );
+}
+
 void RE_Direct_Toon( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in ToonMaterial material, inout ReflectedLight reflectedLight ) {
   float dotNL = dot( geometryNormal, directLight.direction );
   float lit = smoothstep( ${f(L.edge[0])}, ${f(L.edge[1])}, dotNL );
@@ -104,6 +145,7 @@ void RE_Direct_Toon( const in IncidentLight directLight, const in vec3 geometryP
   // Light through soft vinyl: a warm band just where the light turns to shade.
   float band = smoothstep( ${f(L.edge[0])}, 0.15, dotNL ) * ( 1.0 - smoothstep( 0.15, ${f(L.edge[1])}, dotNL ) );
   shade += band * ${v3(L.blush)};
+  shade *= softContour( geometryNormal, geometryViewDir, material.diffuseColor );
   reflectedLight.directDiffuse += shade * directLight.color * BRDF_Lambert( material.diffuseColor );
 
   // A broad, faint satin sheen (no glossy spot).
@@ -125,8 +167,8 @@ void RE_Direct_Toon( const in IncidentLight directLight, const in vec3 geometryP
 void RE_IndirectDiffuse_Toon( const in vec3 irradiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in ToonMaterial material, inout ReflectedLight reflectedLight ) {
   float up = dot( geometryNormal, softUp() ) * 0.5 + 0.5;
   vec3 hemi = mix( ${v3(L.ground)} * softRich( material.diffuseColor, ${f(L.rich * 0.5)} ), ${v3(L.sky)}, up );
-  float edge = pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 2.5 );
-  hemi *= 1.0 - edge * ( ${f(L.edgeShade)} + ${f(L.edgeShadeWhite)} * softWhite( material.diffuseColor ) );
+  hemi *= mix( 1.0 - ${f(L.upright)}, 1.0, smoothstep( 0.2, 0.85, dot( geometryNormal, softUp() ) ) );
+  hemi *= softContour( geometryNormal, geometryViewDir, material.diffuseColor );
   reflectedLight.indirectDiffuse += irradiance * hemi * BRDF_Lambert( material.diffuseColor );
 }
 
@@ -136,6 +178,7 @@ void RE_IndirectDiffuse_Toon( const in vec3 irradiance, const in vec3 geometryPo
 }
 
 if (SOFT) {
+  override()
   softenToon()
   TUNE.sun = SOFT_LOOK.sun
   TUNE.ambient = 1 - SOFT_LOOK.sun
