@@ -1,0 +1,5 @@
+{
+  "title": "A new rule: leave closed PRs alone",
+  "checkIn": "fix",
+  "kaylee": "Nothing changes in the game. New sessions start fresh instead of building on a PR you closed, unless you ask them to look at it."
+}
