@@ -12,7 +12,7 @@
 // on (rays from in front onto the head's own parts, like Mom's glasses), so it lies flush on any head shape: round,
 // squashed, on a mask, a bump or an eye ring. A blink squashes the picture inside the skin (the skin itself stays on the
 // face): squashing `Rig.eyes.scale.y` works as it always did (FaceLife's blink, a squint, wide eyes).
-import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshToonMaterial, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector3, type Group } from 'three'
+import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshToonMaterial, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector3, Group } from 'three'
 import type { Bag } from '../dispose'
 import { toonGradient } from '../toon'
 import { BROW_NUMBERS, BROW_STYLES, EYE_STYLES, withEye, type BrowProps, type BrowStyle, type EyeProps, type Look, type Species } from './look'
@@ -114,6 +114,18 @@ export const ROUND_DEFAULTS: Partial<EyeProps> = { width: 1, height: 0.95, iris:
  *  gecko's amber. The monkey's stay inside its heart-shaped mask; the gecko's head has big eye sockets already
  *  (Frame.eyeSize), so its eyes are flatter. */
 export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
+  // Keep the lower lid above the muzzle. A little cheek makes the otters and beaver smile even in silence.
+  beaver: { color: '#69351B', width: 0.94, height: 0.9, iris: 0.97, irisX: 0.35, pupil: 0.64, irisY: -0.2, hood: 0.09, cheek: 0.21, tilt: 9, spacing: 0.92, y: 0.01 },
+  moose: { color: '#79411E', width: 0.91, height: 0.91, iris: 0.94, irisX: 0.29, pupil: 0.56, irisY: -0.22, hood: 0.29, cheek: 0.09, tilt: 3, spacing: 0.98, y: 0.04 },
+  otter: { color: '#542C1E', width: 0.91, height: 0.84, iris: 0.96, irisX: 0.37, pupil: 0.66, irisY: -0.2, hood: 0.13, cheek: 0.22, tilt: 6, spacing: 0.87, y: -0.015 },
+  'sea-otter': { color: '#49302B', width: 0.89, height: 0.86, iris: 1.03, irisX: 0.36, pupil: 0.72, irisY: -0.21, cheek: 0.17, tilt: 5, spacing: 0.94 },
+  // Birds: leave room between the eyes for a bill or casque.
+  penguin: { color: '#573522', width: 0.89, height: 0.85, iris: 1, irisX: 0.36, pupil: 0.66, irisY: -0.2, hood: 0.08, cheek: 0.14, tilt: 6, spacing: 0.9, y: -0.025 },
+  hornbill: { color: '#934818', width: 0.91, height: 0.89, iris: 0.95, irisX: 0.49, pupil: 0.61, irisY: -0.17, hood: 0.14, cheek: 0.13, tilt: 10, spacing: 0.98, y: -0.02 },
+  tern: { color: '#394E69', width: 0.87, height: 0.8, iris: 0.98, irisX: 0.32, pupil: 0.65, irisY: -0.17, hood: 0.09, cheek: 0.15, tilt: 9, spacing: 0.92, y: -0.03 },
+  fox: { color: '#914711', width: 0.93, height: 0.83, iris: 0.97, irisX: 0.36, pupil: 0.62, irisY: -0.18, hood: 0.16, cheek: 0.21, tilt: 12, spacing: 0.9, y: -0.025 },
+  pony: { color: '#663321', width: 0.93, height: 0.87, iris: 0.99, irisX: 0.32, pupil: 0.59, irisY: -0.19, hood: 0.13, cheek: 0.16, tilt: 9, spacing: 0.89 },
+  tortoise: { color: '#76461B', width: 0.89, height: 0.84, iris: 0.93, irisX: 0.3, pupil: 0.57, irisY: -0.22, hood: 0.32, cheek: 0.11, tilt: 1, spacing: 0.88, y: -0.035 },
   // Every dog's (2026-12-11, lookEye, tuned on the barber's spiky-hair pup): the iris and brow colors from its fur (dogEye).
   puppy: { color: '#6B3A1E', width: 0.85, height: 0.785, iris: 1.04, irisX: 0.15, pupil: 0.52, irisY: -0.28, hood: 0.2, cheek: 0, tilt: 11, spacing: 0.83 },
   panda: { color: '#5E3418', spacing: 0.95, tilt: 4 },
@@ -163,8 +175,25 @@ export const MONKEY_BROW: Partial<BrowProps> = { style: 'soft', gap: 0.9, thickn
  *  color are ROUND_EYE.raccoon, the same on any fur (the white round the iris keeps it off the dark mask). */
 export const RACCOON_EYE: Partial<EyeProps> = { style: 'round', lashes: false, brow: null }
 
-/** The animals whose every look has painted eyes even without `eye` props (their starting eye from `eyeFor`). */
-const EYE_FOR: Partial<Record<Species, (look: Look) => Partial<EyeProps>>> = {
+/** Every species starts with a shared pair. Look.eye contains only individual changes, including an explicit
+ *  'painted' for faces tuned in that style. A new species must choose its eyes here too. */
+const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
+  unicorn: () => ({ style: 'painted', brow: { style: 'soft', color: '#805178' } }),
+  pony: ({ mane }) => ({ style: 'round', brow: { style: 'soft', color: mane?.[0] ?? '#804A35', angle: -4, length: 0.82, arch: 0.22, thickness: 1.18, soft: 0.32 } }),
+  fox: () => ({ style: 'round', brow: { style: 'comma', color: '#80412B', angle: -4, gap: 1.15 } }),
+  panda: ({ dark }) => ({ style: 'round', brow: { style: 'comma', color: dark } }),
+  buffalo: ({ dark }) => ({ style: 'round', brow: { style: 'soft', color: dark } }),
+  beaver: ({ dark }) => ({ style: 'round', brow: { style: 'swoop', color: dark, gap: 1.3, angle: -5, length: 0.95, peak: 0.46, hairs: 0.43 } }),
+  moose: () => ({ style: 'round', brow: { style: 'bushy', color: '#4C3027', angle: -2, gap: 1.45, length: 1.04, arch: 0.21, inner: 0.86, outer: 0.32, soft: 0.48 } }),
+  otter: ({ dark }) => ({ style: 'round', brow: { style: 'comma', color: dark, angle: -5, gap: 1.35, length: 1.25, thickness: 1.12 } }),
+  'sea-otter': () => ({ style: 'round', brow: { style: 'soft', color: '#594142', length: 0.8, gap: 1.18, angle: -4, thickness: 1.3, hairs: 0.4 } }),
+  penguin: () => ({ style: 'round', brow: { style: 'dot', color: '#615169', angle: -1, gap: 0.75, thickness: 0.84 } }),
+  tern: () => ({ style: 'round', brow: { style: 'comma', color: '#454054', angle: 4, gap: 1.05, slide: 0.12, thickness: 0.91 } }),
+  hornbill: () => ({ style: 'round', brow: { style: 'soft', color: '#302235', angle: -6, gap: 0.7, length: 0.72, thickness: 1.12 } }),
+  hen: () => ({ style: 'round', brow: { style: 'comma', color: '#8A5A3A' } }),
+  pelican: () => ({ style: 'round', brow: { style: 'soft', color: '#5A4A4A', thickness: 1.4 } }),
+  tortoise: () => ({ style: 'round', brow: { style: 'swoop', color: '#52653B', angle: -7, length: 0.83, thickness: 0.88, soft: 0.57 } }),
+  gecko: ({ dark }) => ({ style: 'round', brow: { style: 'dot', color: dark, gap: 0.7, slide: 0.22, length: 0.88, angle: 9 } }),
   bear: (look) => bearEye(look.fur),
   polarbear: (look) => bearEye(look.fur),
   puppy: (look) => dogEye(look.fur),
@@ -222,11 +251,9 @@ export function bearEye(fur: string): Partial<EyeProps> {
   return { style: 'round', color, lashes: true, brow: { ...BEAR_BROW, color: brow } }
 }
 
-/** A look's eye props as the rig draws them: its own, over its animal's starting eye if every look of that animal has
- *  one (EYE_FOR: every bear). Undefined: the old bead eyes. */
-export function lookEye(look: Look): Partial<EyeProps> | undefined {
-  const start = EYE_FOR[look.species]?.(look)
-  return start ? withEye(start, look.eye ?? {}) : look.eye
+/** The same starting point for the lab and the game. */
+export function lookEye(look: Look): Partial<EyeProps> {
+  return withEye(EYE_FOR[look.species](look), look.eye ?? {})
 }
 
 function hsl(c: string): [number, number, number] {
@@ -879,20 +906,21 @@ const TEX = 512
 /** How many eye and brow pictures are kept at once. */
 const PICTURES = 96
 const materials = new Map<string, MeshToonMaterial>()
-function eyeMaterial(look: EyeLook, right: boolean) {
+function eyeMaterial(look: EyeLook, right: boolean, size: number) {
   // (Painted eyes are the same picture both sides, mirrored; round ones have their light on one side.)
   const flip = right && look.style === 'round'
-  return pictureMaterial(['eye', look.style, look.color, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.iris, look.irisX, look.irisY, look.pupil, look.hood, look.cheek, look.tilt, flip ? 1 : 0].join('|'), () => paintEye(look, TEX, flip))
+  return pictureMaterial(['eye', look.style, look.color, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.iris, look.irisX, look.irisY, look.pupil, look.hood, look.cheek, look.tilt, flip ? 1 : 0].join('|'), size, () => paintEye(look, size, flip))
 }
 
-function pictureMaterial(key: string, paint: () => Uint8Array) {
+function pictureMaterial(key: string, size: number, paint: () => Uint8Array) {
+  key = size + '|' + key
   let m = materials.get(key)
   if (m) {
     // (Used again: the last to go.)
     materials.delete(key)
     materials.set(key, m)
   } else {
-    const tex = new DataTexture(paint(), TEX, TEX, RGBAFormat, UnsignedByteType)
+    const tex = new DataTexture(paint(), size, size, RGBAFormat, UnsignedByteType)
     tex.colorSpace = SRGBColorSpace
     tex.magFilter = LinearFilter
     tex.minFilter = LinearMipmapLinearFilter
@@ -909,6 +937,7 @@ function pictureMaterial(key: string, paint: () => Uint8Array) {
       const [oldest, old] = materials.entries().next().value!
       materials.delete(oldest)
       old.map?.dispose()
+      old.dispose()
     }
   }
   return m
@@ -1084,12 +1113,17 @@ function frontAt(face: readonly BufferGeometry[], x: number, y: number) {
 
 /** What the eyes keep so they can be traced again onto another face (Hou Hou's own head). */
 interface EyeState {
+  radius: number
   places: Place[]
   lift: number
   meshes: Mesh[]
+  brows: Group | null
+  browPlaces: Place[]
   bag: Bag
 }
 
+// Keep render state outside Object3D.userData: static copies (a rolled snowman) clone userData as JSON.
+const states = new WeakMap<Group, EyeState>()
 const unsquash = new Matrix4()
 
 /** One painted eye on its skin. A blink (the eye group's `scale.y`) squashes the picture inside the skin, which stays
@@ -1122,44 +1156,74 @@ function eyeMesh(eyes: Group, geo: BufferGeometry, material: MeshToonMaterial) {
  *  glasses go on), added to `eyes` (the eye group, already in its place). `x` is the right eye's middle (the left one
  *  is at -x), with the look's spacing already in it (Frame.eyeX); `y` both eyes' height and `size` the rig's eye size
  *  (Frame.eyeSize), all head-local; `R` the head's radius; `yaw(x)` how the face turns at x. */
-export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometry[], o: { x: number; y: number; size: number; R: number; yaw: (x: number) => number }, bag: Bag) {
+export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometry[], o: { x: number; y: number; size: number; R: number; yaw: (x: number) => number }, bag: Bag, texSize = TEX) {
   const b = o.size * EYE.scale * look.height
   const reach = shapes(look).reach
   const x = o.x
-  const places: Place[] = [-1, 1].map((s) => ({ x: s * x, y: o.y, yaw: o.yaw(s * x) * EYE.turn, b, reach }))
+  const places: Place[] = [-1, 1].map((s) => ({ x: s * x, y: o.y, yaw: o.yaw(s * x), b, reach }))
   const lift = 0.004 * o.R
   const meshes = places.map((p, i) => {
-    const mesh = eyeMesh(eyes, bag.add(skin(face, p, lift, i === 1, eyes.position)), eyeMaterial(look, i === 1))
+    const mesh = eyeMesh(eyes, bag.add(skin(face, p, lift, i === 1, eyes.position)), eyeMaterial(look, i === 1, texSize))
     eyes.add(mesh)
     return mesh
   })
-  const state: EyeState = { places, lift, meshes, bag }
-  eyes.userData.painted = state
-}
-
-/** Traces a rig's painted eyes onto another face (`face`: head-local parts or the merged head), where the eye group is
- *  now (its height moved): for a head built over the rig's own (Hou Hou's). */
-/** The eyebrows for a rig's painted eyes (addEyes, with the same `look` and `o`), added to `brows`: a group where the
- *  eye group is, which doesn't blink. */
-export function addBrows(brows: Group, brow: BrowProps, look: EyeLook, face: readonly BufferGeometry[], o: { x: number; y: number; size: number; R: number; yaw: (x: number) => number }, bag: Bag) {
-  const b = o.size * EYE.scale * look.height
-  const { up, reach } = browShape(look, brow)
-  const x = o.x
-  const material = pictureMaterial(['brow', brow.style, brow.color, ...BROW_NUMBERS.map((k) => brow[k]), look.width, look.height, look.tilt].join('|'), () => paintBrow(look, brow, TEX))
-  for (const [i, s] of [-1, 1].entries()) {
-    const p: Place = { x: s * x, y: o.y + up * b, yaw: o.yaw(s * x) * EYE.turn, b, reach }
-    brows.add(new Mesh(bag.add(skin(face, p, 0.004 * o.R, i === 1, brows.position)), material))
+  const brow = browProps(look.brow)
+  const brows = brow ? new Group() : null
+  const browPlaces: Place[] = []
+  if (brow && brows) {
+    // A sibling, so the brows stay put in a blink.
+    brows.position.copy(eyes.position)
+    const { up, reach } = browShape(look, brow)
+    const material = pictureMaterial(['brow', brow.style, brow.color, ...BROW_NUMBERS.map((k) => brow[k]), look.width, look.height, look.tilt].join('|'), texSize, () => paintBrow(look, brow, texSize))
+    for (const [i, eye] of places.entries()) {
+      const p = { ...eye, y: eye.y + up * b, reach }
+      browPlaces.push(p)
+      const mesh = new Mesh(bag.add(skin(face, p, lift, i === 1, brows.position)), material)
+      mesh.userData.span = 2 * b * reach
+      brows.add(mesh)
+    }
   }
+  const state: EyeState = { radius: Math.max(o.R, 2 * x), places, lift, meshes, bag, brows, browPlaces }
+  states.set(eyes, state)
+  return brows
 }
 
-export function retraceEyes(eyes: Group, face: readonly BufferGeometry[]) {
-  const state = eyes.userData.painted as EyeState | undefined
+/** The lab frames even a tiny bird by the middle of its eyes, independent of its wingspan or tail length. */
+export function eyePortrait(group: Group) {
+  const state = states.get(group)
   if (!state) return
-  state.meshes.forEach((mesh, i) => {
-    const p = { ...state.places[i], y: eyes.position.y }
+  const pos = state.meshes[0].geometry.attributes.position
+  const R = state.radius
+  return { group, R, z: pos.getZ((pos.count - 1) / 2) - R * 0.7 }
+}
+
+/** Slide a brow up the skin by a head-local distance. The skin itself mustn't leave the face when Maple talks. */
+export function liftBrow(brows: Group, side: 0 | 1, up: number) {
+  const mesh = brows.children[side] as Mesh
+  const uv = mesh.geometry.attributes.uv as BufferAttribute
+  const offset = up / mesh.userData.span
+  if (offset === mesh.userData.offset) return
+  mesh.userData.offset = offset
+  const base: Float32Array = mesh.userData.base ??= uv.array.slice()
+  for (let i = 0; i < uv.count; i++) uv.setY(i, base[2 * i + 1] - offset)
+  uv.needsUpdate = true
+}
+
+/** Lay both eyes and brows on a replacement head (Hou Hou and Ye Ye), keeping the lab's vertical offset. */
+export function retraceEyes(eyes: Group, face: readonly BufferGeometry[]) {
+  const state = states.get(eyes)
+  if (!state) return
+  const dy = eyes.position.y - state.places[0].y
+  state.brows?.position.copy(eyes.position)
+  const trace = (mesh: Mesh, p: Place, i: number) => {
+    p.y += dy
     const g = state.bag.add(skin(face, p, state.lift, i === 1, eyes.position))
     mesh.geometry.dispose()
     mesh.geometry = g
-    ;(mesh.userData.reset as (g: BufferGeometry) => void)(g)
-  })
+    mesh.userData.reset?.(g)
+    delete mesh.userData.base
+    delete mesh.userData.offset
+  }
+  state.meshes.forEach((mesh, i) => trace(mesh, state.places[i], i))
+  state.brows?.children.forEach((mesh, i) => trace(mesh as Mesh, state.browPlaces[i], i))
 }

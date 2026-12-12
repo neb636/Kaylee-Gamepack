@@ -1,10 +1,11 @@
-// Feng Feng, the wind: a puffy white-and-lilac cloud toy, about 0.9 m across, with rosy cheeks, two shiny dot eyes, a
+// Feng Feng, the wind: a puffy white-and-lilac cloud toy, about 0.9 m across, with rosy cheeks, violet eyes, a
 // little mouth and a wispy tail curling behind. Giggly, never scary: she blows the festival lanterns out for fun (puffed
 // cheeks, pursed lips, swirls of air rushing out ahead of her), and at the summit she's sorry (she droops, shrinks and
 // looks down). She faces +z like every film actor (a film turns her with root.rotation.y) and blows along +z. Her mouth
 // moves with her voice ('fengfeng', the way engine3d/characters/face.ts moves everyone's).
 import { CatmullRomCurve3, Group, TubeGeometry, Vector3, type BufferGeometry } from 'three'
 import { bell, clamp, damp, smooth, span, speechLevel } from '../../../../../sdk'
+import { toyEyes, type EyePatch } from '../../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid, solidMix, type V3 } from '../../../../engine3d/geo'
 import { Tail } from './houhou'
@@ -59,7 +60,7 @@ export class FengFeng {
   private body = new Group()
   private puffs: Group[] = []
   private eyes = new Group()
-  private eyeDots: Group[] = []
+  private openEyes: Group
   private happy: Group[] = []
   private cheekPuffs: Group[] = []
   private smile: Group
@@ -79,7 +80,7 @@ export class FengFeng {
   private blinkAt = 2.4
   private time = 0
 
-  constructor(bag: Bag) {
+  constructor(bag: Bag, eye?: EyePatch) {
     this.root.visible = false
     this.root.add(this.body)
 
@@ -100,25 +101,13 @@ export class FengFeng {
       this.cheekPuffs.push(g)
     }
 
-    // The eyes: shiny dots (two highlights each), and happy arcs for a giggle.
-    this.eyes.position.set(0, EYE_Y, 0)
-    this.body.add(this.eyes)
+    // Paint on the middle puff, so her face breathes with it. A giggle swaps the eyes for happy arcs.
+    this.puffs[0].add(this.eyes)
+    this.openEyes = toyEyes(this.eyes, bag, 'fengfeng', { R: 0.3, x: EYE_X, y: EYE_Y, size: 0.065, face: [P.sphere(0.3, WHITE, {}, 28)] }, eye)
     for (const s of [-1, 1]) {
-      const [x, , z] = onBall(s * EYE_X, EYE_Y, 0.302)
-      const dot = new Group()
-      dot.position.set(x, 0, z)
-      dot.add(
-        solidMix(
-          [],
-          [P.sphere(0.064, INK, { scale: [0.86, 1.12, 0.42] }, 20), P.sphere(0.023, WHITE, { at: [0.018, 0.03, 0.024], scale: [1, 1, 0.5] }, 12), P.sphere(0.011, WHITE, { at: [-0.021, -0.024, 0.025], scale: [1, 1, 0.5] }, 8)],
-          bag,
-          0,
-        ),
-      )
-      this.eyes.add(dot)
-      this.eyeDots.push(dot)
+      const [x, y, z] = onBall(s * EYE_X, EYE_Y, 0.302)
       const arc = new Group()
-      arc.position.set(x, -0.005, z + 0.004)
+      arc.position.set(x, y - 0.005, z + 0.004)
       arc.add(solidMix([], [P.torus(0.042, 0.011, INK, { rot: [0, 0, 0.15] }, Math.PI * 0.8)], bag, 0))
       arc.rotation.z = Math.PI * 0.1
       arc.visible = false
@@ -208,12 +197,9 @@ export class FengFeng {
       if (k >= 1) this.blinkAt = this.time + 2.2 + ((Math.sin(this.time * 12.9898) * 43758.5453) % 1 + 1) % 1 * 2.5
     }
     const happy = gk > 0.15
-    for (let i = 0; i < 2; i++) {
-      this.eyeDots[i].visible = !happy
-      this.happy[i].visible = happy
-      this.eyeDots[i].scale.set(1, lid * (1 - 0.45 * pk) * (1 - 0.2 * sk), 1)
-    }
-    this.eyes.position.y = EYE_Y - 0.022 * sk
+    this.openEyes.visible = !happy
+    this.openEyes.scale.y = lid * (1 - 0.45 * pk) * (1 - 0.2 * sk)
+    for (const arc of this.happy) arc.visible = happy
     this.eyes.rotation.x = 0.12 * sk
 
     // Mouth: her voice opens it (like everyone's face, engine3d/characters/face.ts).

@@ -4,6 +4,7 @@
 // ink outlines (engine3d/geo.ts), built into a caller's Bag.
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DoubleSide, ExtrudeGeometry, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, PlaneGeometry, Points, PointsMaterial, ShaderMaterial, Shape, Vector2, Vector3 } from 'three'
 import { speechLevel } from '../../../../sdk'
+import { toyEyes, type EyePatch } from '../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../engine3d/dispose'
 import { bake, merge, P, solid, solidMix } from '../../../engine3d/geo'
 import { smoothstep } from '../../../../sdk/math'
@@ -148,7 +149,7 @@ export class Narwhal {
   /** Dives under (meters down, eased by the caller). */
   dive = 0
 
-  constructor(bag: Bag, size = 1) {
+  constructor(bag: Bag, size = 1, eye?: EyePatch) {
     const s = size
     this.length = 3.4 * s
     const skin = '#AFC3DE'
@@ -169,8 +170,6 @@ export class Narwhal {
     }
     // Her face, on the front: eyes with a shine, pink cheeks, a smile.
     for (const side of [-1, 1]) {
-      plain.push(P.sphere(0.085 * s, PAL.ink, { at: [side * 0.36 * s, 0.14 * s, 1.08 * s] }, 10))
-      plain.push(P.sphere(0.03 * s, '#FFFFFF', { at: [side * 0.34 * s, 0.18 * s, 1.15 * s] }, 8))
       plain.push(P.sphere(0.11 * s, '#FFB3CF', { at: [side * 0.46 * s, -0.04 * s, 0.98 * s], scale: [1, 0.6, 0.5] }, 8))
     }
     plain.push(P.torus(0.14 * s, 0.025 * s, PAL.ink, { at: [0, -0.02 * s, 1.3 * s], rot: [0.5, 0, 0] }, Math.PI).rotateZ(Math.PI).translate(0, -0.04 * s, 0))
@@ -183,6 +182,7 @@ export class Narwhal {
       plain.push(P.sphere(0.022 * s, PAL.gold, { at: [Math.sin(a) * rr, 0.19 * s + k * 1.42 * s * 0.16 + Math.cos(a) * rr, 1.32 * s + k * 1.4 * s] }, 6))
     }
     this.body.add(solidMix(parts, plain, bag, 3))
+    toyEyes(this.body, bag, 'nari', { R: 0.74 * s, x: 0.333 * s, y: 0.121 * s, size: 0.139 * s, yaw: 0.46 }, eye)
     // Flippers, each on a hinge at her side.
     for (const side of [-1, 1]) {
       const f = new Group()

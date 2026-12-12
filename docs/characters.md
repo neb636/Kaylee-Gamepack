@@ -51,7 +51,7 @@ pose (lean, settle); never jump between poses in one frame.
   ink outlines): silhouette, proportions, shapes, where the bands fall, ink weight, color.
 - **Eyes and brows: use `engine3d/characters/eyes.ts` for every new character.** Never build eyes or brows per
   character. Set them on the look: `eye: { style, color, width, height, iris, irisX, pupil, irisY, hood, cheek, tilt, spacing, lashes, brow }` (`EyeProps` in
-  `look.ts`; `eye: {}` is the standard eye). Two styles: `painted` (the default, the modelled Kaylee's: iris toward
+  `look.ts`, `eye: {}` inherits the species default). The two styles are `painted` (the modelled Kaylee's, iris toward
   the nose, white as an outer crescent, heavy lid line) and `round` (a storybook animal's, from the user's reference
   pictures: a big iris tucked under a heavy lid line, white round its sides and a little below, never above it (white
   all round read bug-eyed), a glossy ball lit from one side for both eyes, with the lid's shadow, a glowing iris, a big
@@ -63,11 +63,14 @@ pose (lean, settle); never jump between poses in one frame.
   `bold` (thick, pointed both ends), `swoop` (a round inner end sweeping out to a point), `comma` (a short thick dash),
   `dot` (a tiny round dash), `straight`, `bushy`. Then bend it: `arch` and `peak` (how high the curve is and where),
   `inner` and `outer` (each end from a point to a round end), `soft` (a feathered edge) and `hairs` (frayed, furry);
-  set only what differs from the style. Leave `brow` unset to keep the head's own brows, `null` for none. Every number is clamped to
-  `EYE_RANGE` / `BROW_RANGE`, so eyes differ like people's without changing style. Each animal has a starting eye
-  under the look's props (`SPECIES_EYE` in `eyes.ts`: size, spacing, iris position, a lighter iris on dark fur), so a
-  new monkey starts from `eye: {}`; when a lab tweak suits every one of that animal, move it there. A look without `eye` still gets the
-  old ink beads; give it `eye` props when you touch it.
+  set only what differs from the style. Leave `brow` unset to inherit the species brows, or set it to `null` for none.
+  Every number is clamped to `EYE_RANGE` / `BROW_RANGE`. Each species has a starting style and brows in `EYE_FOR`,
+  with the shape in `ROUND_EYE` or `SPECIES_EYE`. A new rig character gets them automatically. When a lab tweak
+  suits every member of that species, move it there.
+  - For a hand-built head, put its starting props in `pairs` in `engine3d/characters/toyEyes.ts`. Call `toyEyes`
+    after adding the head's solids and before attaching moving parts. It returns the group to blink. Pass the lab's
+    eye overrides through the real builder. The lab's Face camera uses the eye positions even on a long-necked bird.
+    The three modelled unicorns keep their eyes in the models.
   - **Every bear (and polar bear) has the bears' eyes, with no `eye` of its own** (2026-12-11, the user's pick, tuned
     on Moon): round, small and low, iris looking a little down, lashes, big soft brows. `lookEye` in `eyes.ts` adds
     them; the shape is `ROUND_EYE.bear`, the brows `BEAR_BROW`, and the iris and brow colors come from the bear's fur
@@ -81,11 +84,11 @@ pose (lean, settle); never jump between poses in one frame.
     patient): round, dark brown iris looking a little down, a touch of cheek, no lashes, fine `line` brows set high
     (2026-12-12, from the user's elephant picture). The shape
     is `ROUND_EYE.elephant`, the brows `ELEPHANT_BROW`, the brow color from the fur (`elephantEye`). Baan Chang's
-    hand-built elephants (`chang/elephant.ts`) aren't on the rig and keep their own eyes.
+    hand-built elephants (`chang/elephant.ts`) use the same starting props with small individual adjustments.
   - **Every monkey has the monkeys' eyes the same way** (2026-12-11, the user's pick, tuned on Muay Thai's coach):
     round, inside the heart-shaped mask, amber iris looking a little down, a soft cheek, no lashes, short soft brows.
     The shape is `ROUND_EYE.monkey`, the brows `MONKEY_BROW`, the colors from the fur (`monkeyEye`). The boat race's
-    macaque (`boat-trip/race/boats.ts`) isn't on the rig and keeps its own eyes.
+    macaque uses these too, through the bay's `buildMacaque`.
   - **Every raccoon has the raccoons' eyes the same way** (2026-12-11, matched to the user's two reference raccoons):
     round and big, a near-black brown iris that is mostly pupil, looking a little down, white round its sides, no lashes,
     no painted brows (the head's white brow fur is the brow). The shape and color are `ROUND_EYE.raccoon`, the rest
@@ -93,7 +96,8 @@ pose (lean, settle); never jump between poses in one frame.
     (`raccoon.ts`).
   - The user tunes eyes in the character lab and sends a link like `#/world/characters/<id>?eye=height:0.85,brow.gap:1.6`:
     copy those values into the look as they are.
-  - If a head replaces the rig's face geometry after the eyes are added, call `retraceEyes` so they sit flush again.
+  - If a head replaces the rig's face geometry after the eyes are added, call `retraceEyes` so both eyes and brows
+    sit flush again. Use `liftBrow` to raise a brow along the skin and `measureEyes` to fit glasses or eye glints.
   - If a new character or design needs something the props can't do (a new brow style, a wider range, a new eye
     shape), extend `eyes.ts` rather than working around it, but only when you must. When you do, say what you added
     and why in your end-of-session summary and on the review page, so the user knows the shared eyes changed.

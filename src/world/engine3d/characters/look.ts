@@ -42,7 +42,7 @@ export interface EyeProps {
   /** The lid's wing and two lash flicks at the outer corner. */
   lashes: boolean
   /** Their eyebrows, painted on the face above each eye and placed from it (they follow `spacing`, `height`, `width`
-   *  and `tilt`). Unset: the head's own, if it has any (a fox's); null: none at all. */
+   *  and `tilt`). Omit to inherit the species default, or pass null to skip painted brows. */
   brow?: Partial<BrowProps> | null
 }
 

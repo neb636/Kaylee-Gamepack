@@ -58,12 +58,12 @@ export type ChinaFriend = 'houhou' | 'yeye' | 'baobao' | 'doudou'
 export const CHINA_LOOKS: Record<ChinaFriend, Look> = {
   /** Hou Hou: a cheeky little golden monkey boy, cream hands, feet and tummy. houhou.ts gives him his sky-blue face, snub
    *  nose, small golden ruff and tuft, smooth running legs, a long whippy tail and Ye Ye's lantern. */
-  houhou: { species: 'monkey', height: 0.92, fur: C.monkeyFur, light: C.monkeyCream, dark: C.monkeyBrown, ear: C.monkeyCream, eye: { brow: null } },
+  houhou: { species: 'monkey', height: 0.92, fur: C.monkeyFur, light: C.monkeyCream, dark: C.monkeyBrown, ear: C.monkeyCream, eye: { brow: { style: 'bold', color: C.monkeyBrown, gap: 1.65, angle: 3, length: 0.99, thickness: 1.22, arch: 0.31, inner: 0.64 } } },
   /** Ye Ye: Hou Hou's great-grandpa, the wall-keeper: the same monkey, old and pale gold, a cane in one hand (the rig's
    *  own, in his left), a little stooped. yeye.ts gives him his face, the long white beard, bushy brows and the lantern. */
-  yeye: { species: 'monkey', height: 1.0, chub: 1.06, fur: C.oldFur, light: C.oldCream, dark: C.monkeyBrown, ear: C.oldCream, extras: ['cane'], eye: { brow: null } },
+  yeye: { species: 'monkey', height: 1.0, chub: 1.06, fur: C.oldFur, light: C.oldCream, dark: C.monkeyBrown, ear: C.oldCream, extras: ['cane'], eye: { brow: { style: 'bushy', color: C.beard, thickness: 2.05, gap: 1.62, angle: -5, length: 1.31, arch: 0.36, peak: 0.42, hairs: 1, soft: 0.4 } } },
   /** Bao Bao: a round baby panda girl with a big happy open mouth and lashes; friends.ts ties her pink bow on. */
-  baobao: { species: 'panda', height: 0.8, chub: 1.22, fur: C.pandaCream, light: C.pandaFluff, dark: C.pandaDark, ear: C.pandaSoft, lashes: true, open: true },
+  baobao: { species: 'panda', height: 0.8, chub: 1.22, fur: C.pandaCream, light: C.pandaFluff, dark: C.pandaDark, ear: C.pandaSoft, lashes: true, open: true, eye: { width: 0.93, height: 0.91, spacing: 0.88, pupil: 0.67, irisX: 0.39, irisY: -0.2, cheek: 0.16, y: -0.035, brow: { angle: -4, length: 0.88, gap: 1.3 } } },
   /** Dou Dou: a fluffy golden Pekingese girl in her red vest, long floppy ears a shade darker, a big happy open mouth;
    *  friends.ts adds the vest's gold frog buttons and the pink bow on her ear. */
   doudou: { species: 'puppy', height: 0.8, chub: 1.12, fur: C.pupFur, light: C.pupCream, dark: C.pupNose, ear: C.pupShade, outfit: { kind: 'tee', color: C.vest }, lashes: true, open: true },

@@ -4,12 +4,9 @@
 // camera and wear a heart pin or the team's scarf), so nobody takes one for a friend. Hand-built toys face +z with their
 // moving parts in their own groups; world.ts brings them to life.
 import { Group } from 'three'
+import { toyEyes, type EyePatch } from '../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../engine3d/dispose'
 import { merge, P, solid } from '../../../engine3d/geo'
-
-const INK = '#2E2233'
-
-const eyes = (x: number, y: number, z: number, r: number) => [P.sphere(r, INK, { at: [x, y, z] }, 6), P.sphere(r, INK, { at: [-x, y, z] }, 6)]
 
 export interface Owl {
   root: Group
@@ -28,7 +25,7 @@ const flecks = (cx: number, cy: number, cz: number, rx: number, ry: number, n: n
 
 /** A snowy owl on a snowy rock: a round white body flecked with black, big yellow eyes, a little dark beak. About 0.55
  *  tall, rock and all. */
-export function snowyOwl(bag: Bag): Owl {
+export function snowyOwl(bag: Bag, eye?: EyePatch): Owl {
   const root = new Group()
   const head = new Group()
   root.add(
@@ -61,14 +58,13 @@ export function snowyOwl(bag: Bag): Owl {
       merge([
         P.sphere(0.1, '#FFFFFF', { scale: [1.1, 0.95, 1] }, 14),
         ...flecks(0, 0.05, -0.08, 0.06, 0.02, 4, 2.1),
-        // Big yellow eyes with black middles, and a little dark beak.
-        ...[-1, 1].flatMap((s) => [P.sphere(0.034, '#FFD23F', { at: [s * 0.042, 0.012, 0.082], scale: [1, 1, 0.5] }, 10), P.sphere(0.018, INK, { at: [s * 0.042, 0.012, 0.098], scale: [1, 1, 0.5] }, 8)]),
         P.cone(0.016, 0.04, '#4A3F55', { at: [0, -0.025, 0.1], rot: [Math.PI / 2 + 0.6, 0, 0] }, 6),
       ]),
       bag,
       1.4,
     ),
   )
+  toyEyes(head, bag, 'snowy-owl', { R: 0.1, x: 0.042, y: 0.009, size: 0.033 }, eye)
   root.add(head)
   return { root, head, wings }
 }
@@ -82,7 +78,7 @@ export interface Bison {
 
 /** A bison: low and wide, a big dark shaggy hump over the shoulders, the head hung low with a beard and two little
  *  pale horns, four short legs. About 0.45 tall: much smaller than any friend. */
-export function bison(bag: Bag): Bison {
+export function bison(bag: Bag, eye?: EyePatch): Bison {
   const root = new Group()
   const body = new Group()
   const head = new Group()
@@ -113,12 +109,12 @@ export function bison(bag: Bag): Bison {
         P.cone(0.05, 0.11, HUMP, { at: [0, -0.11, 0.0], rot: [Math.PI, 0, 0] }, 6),
         // Two little pale horns curving up.
         ...[-1, 1].map((s) => P.cone(0.02, 0.07, '#F3E3C4', { at: [s * 0.1, 0.07, 0.0], rot: [0, 0, s * -0.7] }, 6)),
-        ...eyes(0.055, 0.02, 0.085, 0.014),
       ]),
       bag,
       1.5,
     ),
   )
+  toyEyes(head, bag, 'bison', { R: 0.1, x: 0.052, y: 0.026, size: 0.021 }, eye)
   body.add(head)
   root.add(body)
   return { root, body, head }
@@ -131,7 +127,7 @@ export interface Swimmer {
 }
 
 /** A beluga: a round white whale with a big melon head and a smile. */
-export function beluga(bag: Bag): Swimmer {
+export function beluga(bag: Bag, eye?: EyePatch): Swimmer {
   const root = new Group()
   const body = new Group()
   const tail = new Group()
@@ -141,13 +137,13 @@ export function beluga(bag: Bag): Swimmer {
         P.sphere(0.16, '#F7F9FF', { scale: [0.85, 0.7, 1.6] }, 14),
         P.sphere(0.12, '#FFFFFF', { at: [0, 0.04, 0.2], scale: [1, 0.9, 1] }, 12),
         ...[-1, 1].map((s) => P.sphere(0.05, '#E9EEFA', { at: [s * 0.13, -0.05, 0.08], scale: [1.2, 0.3, 0.8] }, 8)),
-        ...eyes(0.07, 0.05, 0.27, 0.014),
         P.torus(0.035, 0.007, '#C9A8C8', { at: [0, -0.01, 0.31], rot: [0.2, 0, Math.PI] }, Math.PI),
       ]),
       bag,
       1.5,
     ),
   )
+  toyEyes(body, bag, 'beluga', { R: 0.12, x: 0.056, y: 0.046, size: 0.024, yaw: 0.39 }, eye)
   tail.position.set(0, 0, -0.24)
   tail.add(solid(merge([-1, 1].map((s) => P.sphere(0.07, '#EEF2FC', { at: [s * 0.06, 0, -0.04], scale: [1, 0.22, 0.6] }, 8))), bag, 1.4))
   body.add(tail)
@@ -156,7 +152,7 @@ export function beluga(bag: Bag): Swimmer {
 }
 
 /** An orca: black, white eye patches and belly, a tall fin. */
-export function orca(bag: Bag): Swimmer {
+export function orca(bag: Bag, eye?: EyePatch): Swimmer {
   const root = new Group()
   const body = new Group()
   const tail = new Group()
@@ -167,12 +163,12 @@ export function orca(bag: Bag): Swimmer {
         P.sphere(0.15, '#FFFFFF', { at: [0, -0.05, 0.08], scale: [0.7, 0.45, 1.6] }, 12),
         ...[-1, 1].map((s) => P.sphere(0.04, '#FFFFFF', { at: [s * 0.12, 0.05, 0.16], scale: [0.5, 0.6, 1.2] }, 8)),
         P.cone(0.06, 0.24, '#2B2638', { at: [0, 0.2, -0.04], rot: [-0.25, 0, 0], scale: [0.35, 1, 1] }, 8),
-        ...eyes(0.09, 0.07, 0.24, 0.012),
       ]),
       bag,
       1.5,
     ),
   )
+  toyEyes(body, bag, 'orca', { R: 0.14, x: 0.069, y: 0.04, size: 0.023, yaw: 0.24 }, eye)
   tail.position.set(0, 0, -0.3)
   tail.add(solid(merge([-1, 1].map((s) => P.sphere(0.08, '#2B2638', { at: [s * 0.07, 0, -0.04], scale: [1, 0.2, 0.55] }, 8))), bag, 1.4))
   body.add(tail)

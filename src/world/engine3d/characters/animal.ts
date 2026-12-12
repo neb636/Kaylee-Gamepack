@@ -19,7 +19,7 @@ import { raccoonHead, raccoonTail, raccoonTummy } from './raccoon'
 import { buffaloHead } from './buffalo'
 import { FOX_SOCK, foxHead, foxTail } from './fox'
 import { longHair } from './hair'
-import { addBrows, addEyes, browProps, EYE, eyeProps, lookEye } from './eyes'
+import { addEyes, liftBrow, EYE, eyeProps, lookEye } from './eyes'
 import { seaOtterBody, seaOtterHead, seaOtterTail } from './seaOtter'
 import { WEARABLES, type Look, type PaintColor, type PaintPart, type Wearable } from './look'
 
@@ -27,8 +27,7 @@ export interface Rig {
   root: Group
   body: Group
   head: Group
-  /** Both eyes, pivoting at eye height: squash `scale.y` to blink. Ink beads with a shine and lashes, or, for a look
-   *  with `eye` props, painted on the face (eyes.ts: the picture squashes, the eyes stay on the face). */
+  /** Squash scale.y to blink. The painted eyes stay flush on the face. */
   eyes: Group
   /** The mouth at rest (a smile, or a big open grin), and the open talking mouth that grows with their voice. */
   mouth: Group
@@ -147,7 +146,7 @@ export interface Frame {
   turnTo(x: number): V3
 }
 
-function frameOf(look: Look): Frame {
+function frameOf(look: Look, eye = eyeProps(lookEye(look), look.species)): Frame {
   const H = look.height
   const seaOtter = look.species === 'sea-otter'
   const penguin = look.species === 'penguin'
@@ -155,19 +154,14 @@ function frameOf(look: Look): Frame {
   const R = (penguin ? 0.27 : look.species === 'panda' || look.species === 'elephant' || look.species === 'bear' || look.species === 'polarbear' || look.species === 'beaver' || look.species === 'moose' || look.species === 'raccoon' ? 0.26 : bird ? 0.22 : look.species === 'puppy' || look.species === 'tortoise' ? 0.25 : 0.24) * H
   const c = look.chub ?? 1
   const headY = penguin ? 0.2 * H : R * 0.92
-  const ownEye = lookEye(look)
   return {
     H,
     R,
     headY,
     shoulder: penguin ? [0.3 * H, 0.5 * H, 0] : look.species === 'tern' ? [0.15 * H, 0.45 * H, -0.01 * H] : [0.155 * H * c, 0.47 * H, 0],
-    // Painted eyes (a look with `eye` props) are set wide, like the modelled Kaylee's and Mom's, times their own
-    // spacing: so glasses, patches and brows built round the eyes move with them.
-    eyeX: lookEye(look)
-      ? (seaOtter ? 0.47 * R : look.species === 'raccoon' ? 0.46 * R : look.species === 'hornbill' || look.species === 'gecko' ? 0.47 * R : 0.45 * R) * eyeProps(lookEye(look), look.species).spacing
-      : seaOtter ? 0.47 * R : look.species === 'raccoon' ? 0.43 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.37 * R : look.species === 'hornbill' || look.species === 'gecko' ? 0.46 * R : bird ? 0.42 * R : 0.36 * R,
-    // (And up or down by their own `y`.)
-    eyeY: (ownEye ? eyeProps(ownEye, look.species).y * R : 0) + (look.species === 'moose' ? 0.18 * R : seaOtter ? 0.16 * R : look.species === 'beaver' ? 0.19 * R : look.species === 'gecko' ? 0.2 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.12 * R : penguin ? 0.02 * R : bird ? 0.14 * R : 0.05 * R),
+    // Glasses, patches and brows follow the eye controls.
+    eyeX: (seaOtter || look.species === 'hornbill' || look.species === 'gecko' ? 0.47 : look.species === 'raccoon' ? 0.46 : 0.45) * R * eye.spacing,
+    eyeY: eye.y * R + (look.species === 'moose' ? 0.18 * R : seaOtter ? 0.16 * R : look.species === 'beaver' ? 0.19 * R : look.species === 'gecko' ? 0.2 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.12 * R : penguin ? 0.02 * R : bird ? 0.14 * R : 0.05 * R),
     eyeSize: (look.species === 'gecko' ? 0.3 : 0.21) * R,
     lift: penguin ? 0.12 * R : seaOtter ? 0.045 * R : look.species === 'raccoon' ? 0.015 * R : look.species === 'monkey' ? 0.07 * R : 0,
     on: (x, y, lift = 0) => [x, headY + y, Math.sqrt(Math.max(0, R * R - x * x - y * y)) + lift],
@@ -228,14 +222,14 @@ function wornParts(id: Wearable, f: Frame, look: Look): WornParts {
     const heart = (x: number, k: number, c: string, dz: number, parts: Parts) => {
       const rot = turnTo(x)
       for (const s of [-1, 1]) parts.push(P.sphere(0.12 * R * k, c, { at: on(x + s * 0.085 * R * k, eyeY + 0.04 * R, lift + dz), rot, scale: [1, 1, 0.3] }, 14))
-      parts.push(P.cone(0.19 * R * k, 0.22 * R * k, c, { at: on(x, eyeY - 0.1 * R * k, lift + dz), rot: [Math.PI, rot[1], 0], scale: [1, 1, 0.3] }, 14))
+      parts.push(P.cone(0.19 * R * k, 0.22 * R * k, c, { at: on(x, eyeY - 0.1 * R * k, lift + dz), rot: [0, rot[1], Math.PI], scale: [1, 1, 0.3] }, 14))
     }
     for (const s of [-1, 1]) {
       const x = s * eyeX
-      heart(x, 1.22, '#FF4F9A', 0, out.head)
-      heart(x, 0.9, '#5A3F66', 0.012 * R, out.head)
-      out.headPlain.push(P.sphere(0.05 * R, '#FFFFFF', { at: on(x - s * 0.07 * R, eyeY + 0.08 * R, lift + 0.05 * R), rot: turnTo(x), scale: [1, 0.7, 0.3] }))
-      out.headPlain.push(P.sphere(0.022 * R, '#FFFFFF', { at: on(x + s * 0.05 * R, eyeY - 0.04 * R, lift + 0.05 * R), rot: turnTo(x), scale: [1, 1, 0.3] }))
+      heart(x, 1.38, '#FF4F9A', 0, out.head)
+      heart(x, 1.05, '#5A3F66', 0.041 * R, out.head)
+      out.headPlain.push(P.sphere(0.05 * R, '#FFFFFF', { at: on(x - s * 0.07 * R, eyeY + 0.08 * R, lift + 0.083 * R), rot: turnTo(x), scale: [1, 0.7, 0.3] }))
+      out.headPlain.push(P.sphere(0.022 * R, '#FFFFFF', { at: on(x + s * 0.05 * R, eyeY - 0.04 * R, lift + 0.083 * R), rot: turnTo(x), scale: [1, 1, 0.3] }))
     }
     out.head.push(P.capsule(0.035 * R, eyeX * 2 - 0.5 * R, '#FF4F9A', { at: on(0, eyeY + 0.07 * R, lift + 0.02 * R), rot: [0, 0, Math.PI / 2] }))
   }
@@ -361,7 +355,8 @@ export function sitBack(rig: Rig, lean = 0.6) {
 }
 
 export function buildAnimal(look: Look, bag: Bag): Rig {
-  const f = frameOf(look)
+  const eye = eyeProps({ lashes: !!look.lashes, ...lookEye(look) }, look.species)
+  const f = frameOf(look, eye)
   const { H, R, headY, shoulder, eyeX, eyeY, eyeSize, lift, on, turnTo } = f
   const seaOtter = look.species === 'sea-otter'
   const px = seaOtter ? 1.5 : H >= 1 ? 3 : 2.5
@@ -376,16 +371,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const torsoPlain: Parts = []
   const head: Parts = []
   const headPlain: Parts = []
-  const eyes: Parts = []
-  const eyesPlain: Parts = []
-  /** Painted eyes (eyes.ts), for a look with `eye` props; the rest keep their ink beads until they get theirs. */
-  const ownEye = lookEye(look)
-  const painted = !!ownEye
-  /** Round painted eyes (EyeProps.style 'round'): bigger, so a panda's patches and a monkey's mask grow round them. */
-  const paintedEye = painted ? eyeProps(ownEye, look.species) : null
-  const roundEyes = paintedEye?.style === 'round' ? paintedEye : null
+  const roundEyes = eye.style === 'round' ? eye : null
   const rest: Parts = []
-  const beaverBrows: Group[] = []
   /** A unicorn's locks, which swing in the wind (their own group on the head). */
   const locks: Parts = []
   /** Where the mouth is (head-local): the resting mouth and the talking one are built around it. */
@@ -582,19 +569,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   // ---- The face: eyes (painted ones go on once the face is built), blush, a smile (or a big open happy mouth) ----
   for (const s of [-1, 1]) {
     const x = s * eyeX
-    if (!painted) {
-      eyes.push(P.sphere(eyeSize, INK, { at: on(x, eyeY, lift - 0.03 * R), rot: turnTo(x), scale: [0.78, 1, 0.42] }))
-      eyesPlain.push(P.sphere(eyeSize * 0.3, WHITE, { at: on(x + s * 0.05 * R, eyeY + 0.08 * R, lift + 0.035 * R) }))
-      eyesPlain.push(P.sphere(eyeSize * 0.14, WHITE, { at: on(x - s * 0.05 * R, eyeY - 0.07 * R, lift + 0.035 * R) }))
-      // Heavy, kind old eyelids: the top of each eye under a lid in the face's color (in the eyes group, so they blink
-      // with them). (Painted eyes paint their own.)
-      if (look.extras?.includes('lids')) eyes.push(P.sphere(eyeSize * 1.08, look.light, { at: on(x, eyeY + 0.1 * R, lift - 0.005 * R), rot: [-0.15, turnTo(x)[1], s * -0.12], scale: [0.86, 0.62, 0.5] }))
-      if (look.lashes) for (const k of [0, 1]) eyesPlain.push(P.capsule(0.012 * R, 0.07 * R, INK, { at: on(x + s * (0.16 + k * 0.05) * R, eyeY + (0.17 - k * 0.07) * R, lift + 0.01 * R), rot: [0, 0, s * (-0.9 - k * 0.5)] }))
-    }
     // Heavy lids have two little smile creases at the outer corner.
-    const crease = (painted ? 0.27 : 0.24) * R
+    const crease = 0.27 * R
     if (look.extras?.includes('lids')) for (const k of [-1, 1]) headPlain.push(P.capsule(0.011 * R, 0.08 * R, INK, { at: on(x + s * crease, eyeY + k * 0.055 * R, lift + 0.005 * R), rot: [0, turnTo(x + s * crease)[1], s * (Math.PI / 2 + k * 0.55)] }))
-    if (look.extras?.includes('eye-ring')) headPlain.push(P.sphere(eyeSize * 1.55, WHITE, { at: on(x, eyeY, lift - 0.06 * R), rot: turnTo(x), scale: [0.9, 1.05, 0.3] }, 16))
     const blushY = look.species === 'unicorn' || look.species === 'pony' ? -0.08 * R : -0.2 * R
     if (!seaOtter && look.species !== 'raccoon' && !look.sculpted && look.blush !== false) headPlain.push(P.sphere(0.12 * R, look.species === 'moose' ? '#B77865' : BLUSH, { at: on(s * 0.58 * R, blushY, lift * 0.6 - 0.02 * R), rot: turnTo(s * 0.58 * R), scale: [1.25, 0.65, 0.3] }))
   }
@@ -767,7 +744,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     }
     case 'fox': {
       if (look.sculpted) {
-        const face = foxHead(look, f, look.hairdo?.color ?? FOX_SOCK)
+        const face = foxHead(look, f)
         head.push(...face.outlined)
         headPlain.push(...face.plain)
         mouth(face.mouth)
@@ -820,6 +797,14 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       // stays dark all over, with white rings round the eyes).
       const mask = look.extras?.includes('eye-ring') ? top : look.light
       for (const s of [-1, 1]) head.push(P.sphere(0.62 * R, mask, { at: [s * 0.28 * R, headY - 0.16 * R, 0.48 * R], scale: [1, 1.02, 0.95] }))
+      // Adélie's thin white rings sit on the two mask ovals, which slope away in both directions.
+      if (look.extras?.includes('eye-ring')) {
+        const dx = (eyeX / R - 0.28) / 0.62
+        const dy = (eyeY / R + 0.16) / (0.62 * 1.02)
+        const dz = Math.sqrt(Math.max(0, 1 - dx * dx - dy * dy))
+        const z = (0.48 + 0.62 * 0.95 * dz - 0.043) * R
+        for (const s of [-1, 1]) headPlain.push(P.sphere(eyeSize * 1.12, WHITE, { at: [s * eyeX, headY + eyeY, z], rot: [-Math.atan2(dy, dz), s * Math.atan2(dx, dz), 0], scale: [0.95, 1.03, 0.26] }, 28))
+      }
       // Talking happens just under the beak.
       mouthAt = [0, headY - (look.open ? 0.25 : 0.33) * R, (look.open ? 1.08 : 1.04) * R]
       if (look.open) {
@@ -921,11 +906,6 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         const ear: V3 = [s * 0.79 * R, headY + 0.67 * R, -0.04 * R]
         head.push(P.sphere(0.21 * R, look.fur, { at: ear, scale: [1, 1.07, 0.65] }, 26))
         headPlain.push(P.sphere(0.135 * R, '#87563E', { at: [ear[0], ear[1], 0.062 * R], scale: [1, 1.06, 0.32] }, 24))
-        const bx = s * eyeX
-        const brow = new Group()
-        brow.position.set(...on(bx, 0.39 * R, 0.035 * R))
-        brow.add(solidMix([], [P.torus(0.148 * R, 0.033 * R, look.dark, { rot: [-0.46, turnTo(bx)[1], 0.52 - s * 0.18] }, Math.PI - 1.04)], bag, 0))
-        beaverBrows.push(brow)
         // The muzzle pads stay put on the face (only the grin and, a little, the brows move when she talks).
         headPlain.push(P.sphere(0.26 * R, look.light, { at: [s * 0.165 * R, headY - 0.175 * R, 0.97 * R], rot: [0, s * 0.23, s * 0.16], scale: [1.03, 0.85, 0.69] }, 32))
       }
@@ -959,7 +939,6 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
 
       for (const s of [-1, 1]) {
         headPlain.push(P.sphere(0.085 * R, look.dark, { at: [s * 0.255 * R, headY - 0.26 * R, 1.34 * R], rot: [-0.15, s * 0.52, -s * 0.20], scale: [0.78, 1.28, 0.36] }))
-        headPlain.push(P.sphere(0.15 * R, '#70482F', { at: on(s * eyeX, eyeY + 0.35 * R), rot: turnTo(s * eyeX), scale: [1, 0.25, 0.35] }))
         const earRotation: V3 = [0, -s * 0.18, -s * 1.22]
         head.push(P.sphere(R, look.fur, { at: [s * 0.93 * R, headY + 0.47 * R, -0.10 * R], rot: earRotation, scale: [0.17, 0.33, 0.13] }))
         headPlain.push(P.sphere(R, look.ear ?? look.light, { at: [s * 0.96 * R, headY + 0.48 * R, 0.01 * R], rot: earRotation, scale: [0.10, 0.22, 0.055] }))
@@ -975,12 +954,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     }
     case 'raccoon': {
       // (raccoon.ts: the wide head, ears, cheek ruffs, mask and ringed tail.)
-      const face = raccoonHead(look, f, painted)
+      const face = raccoonHead(look, f)
       head.push(...face.outlined)
       headPlain.push(...face.plain)
-      // (Rings round bead eyes blink with them. Painted eyes lie straight on the dark mask, as in the user's reference
-      // pictures (2026-12-11): a cream ring round them showed as a pale halo, and through a blink.)
-      if (!painted) eyesPlain.push(...face.eyeRings)
       mouth(face.mouth)
       tailRoot = [0, 0.18 * H, -0.15 * H * round[2]]
       tail.push(raccoonTail(look, tailRoot))
@@ -1054,7 +1030,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         headPlain.push(P.sphere(0.03 * R, INK, { at: [s * 0.14 * R, headY - 0.05 * R, 1.06 * R] }))
       }
       const spot = look.ear ?? '#FF9A3C'
-      for (const [x, y] of [[0, 0.78], [-0.38, 0.62], [0.42, 0.55], [-0.7, 0.2], [0.72, 0.15], [0.1, 0.45]]) headPlain.push(P.sphere(0.09 * R, spot, { at: [x * R * 1.12, headY + y * R * 0.9, Math.sqrt(Math.max(0.05, 1 - x * x - y * y)) * R * 1.05], scale: [1, 1, 0.4] }))
+      for (const [x, y] of [[0, 0.78], [-0.51, 0.65], [0.52, 0.64], [-0.78, 0.19], [0.78, 0.14], [0.1, 0.45]]) headPlain.push(P.sphere(0.09 * R, spot, { at: [x * R * 1.12, headY + y * R * 0.9, Math.sqrt(Math.max(0.05, 1 - x * x - y * y)) * R * 1.05], scale: [1, 1, 0.4] }))
       for (const [a, y] of [[0.9, 0.4], [-0.9, 0.42], [2.4, 0.36], [-2.4, 0.3], [3.14, 0.42], [0.5, 0.28], [-0.4, 0.24]]) torsoPlain.push(P.sphere(0.022 * H, spot, { at: [Math.sin(a) * 0.158 * H * round[0], y * H, Math.cos(a) * 0.158 * H * round[2]], scale: [1, 1, 0.45] }))
       mouthAt = on(0, -0.32 * R, 0.02 * R)
       rest.push(P.torus(0.2 * R, 0.02 * R, MOUTH, { rot: [0, 0, Math.PI] }, Math.PI))
@@ -1080,14 +1056,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     case 'hornbill': {
       mouthAt = [0, headY - 0.45 * R, 0.95 * R]
       head.push(P.sphere(R, look.fur, { at: [0, headY, 0] }, 26))
-      // The pale patches round the eyes: painted eyes get theirs flush on the face round each eye (the old ones sat
-      // behind the head's curve, so only a sliver showed beside the eye).
-      for (const s of [-1, 1])
-        head.push(
-          painted
-            ? P.sphere(0.3 * R, look.light, { at: on(s * eyeX, eyeY - 0.02 * R, -0.115 * R), rot: turnTo(s * eyeX), scale: [1, 1.12, 0.4] })
-            : P.sphere(0.42 * R, look.light, { at: [s * 0.42 * R, headY + 0.02 * R, 0.62 * R], scale: [1, 1.05, 0.55] }),
-        )
+      // A cream patch flush with the face under each eye.
+      for (const s of [-1, 1]) head.push(P.sphere(0.24 * R, look.light, { at: on(s * eyeX, eyeY, -0.065 * R), rot: [-eyeY / R, turnTo(s * eyeX)[1], 0], scale: [1, 1.06, 0.33] }, 28))
       // The big curved beak (pointing forward and down, narrow, so her face shows) and the casque on top of it.
       head.push(P.cone(0.32 * R, 1.45 * R, look.dark, { at: [0, headY - 0.32 * R, 1.35 * R], rot: [2.05, 0, 0], scale: [0.62, 1, 1.25] }))
       head.push(P.capsule(0.2 * R, 0.55 * R, '#FFD45C', { at: [0, headY + 0.22 * R, 1.0 * R], rot: [Math.PI / 2 + 0.3, 0, 0], scale: [0.65, 1, 0.8] }))
@@ -1150,9 +1120,11 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     if (e === 'moustache') for (const s of [-1, 1]) head.push(P.capsule(0.08 * R, 0.24 * R, '#F4EFF4', { at: [s * 0.18 * R, headY - 0.33 * R, 0.95 * R], rot: [0, 0, s * 1.15] }))
     if (e === 'cap') {
       // A cap worn backwards: the dome over the top of the head, the brim sticking out at the back.
-      head.push(P.sphere(1.0 * R, '#8FC9F5', { at: [0, headY + 0.32 * R, -0.06 * R], rot: [-0.3, 0, 0], scale: [1.12, 0.72, 1.06] }))
+      // The beaver's eyes are set high. Tip the cap back to keep the edge above the brows.
+      const high = look.species === 'beaver'
+      head.push(P.sphere(R, '#8FC9F5', { at: [0, headY + (high ? 0.66 : 0.46) * R, -0.06 * R], rot: [high ? -0.53 : -0.4, 0, 0], scale: [1.12, 0.72, 1.06] }))
       head.push(P.cyl(0.5 * R, 0.5 * R, 0.06 * R, '#6FB0E6', { at: [0, headY + 0.42 * R, -1.0 * R], rot: [0.35, 0, 0], scale: [1, 1, 1.3] }))
-      head.push(P.box(0.5 * R, 0.08 * R, 0.06 * R, '#6FB0E6', { at: [0, headY + 0.5 * R, 0.86 * R], rot: [-0.55, 0, 0] }))
+      head.push(P.box(0.5 * R, 0.08 * R, 0.06 * R, '#6FB0E6', { at: [0, headY + (high ? 0.68 : 0.55) * R, 0.86 * R], rot: [-0.55, 0, 0] }))
     }
     if (e === 'officer-cap') {
       // A small navy peaked cap high on the crown (the face stays clear): band, flat top, a short brim and a gold badge.
@@ -1229,25 +1201,12 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   // The eyes pivot at eye height (a blink squashes them flat); the mouths sit at mouthAt.
   const eyeGroup = new Group()
   eyeGroup.position.y = headY + eyeY
-  if (painted) {
-    const eye = eyeProps({ lashes: !!look.lashes, ...ownEye }, look.species)
-    const eyeLook = { ...eye, lid: look.extras?.includes('lids') ? look.light : undefined }
-    const at = { x: eyeX, y: headY + eyeY, size: eyeSize, R, yaw: (x: number) => turnTo(x)[1] }
-    addEyes(eyeGroup, eyeLook, face, at, bag)
-    // Their eyebrows, placed from the eyes (they don't blink: their own group where the eyes are).
-    const brow = browProps(ownEye?.brow)
-    if (brow) {
-      const brows = new Group()
-      brows.position.copy(eyeGroup.position)
-      addBrows(brows, brow, eyeLook, face, at, bag)
-      headPivot.add(brows)
-    }
-    // (Where bead eyes would be, for the silly faces drawn over them: face.ts.)
-    eyeGroup.userData.eyeBox = { size: eyeSize * eye.height, x: eyeX, z: on(eyeX, eyeY, lift)[2] + 0.07 * R }
-  } else {
-    for (const g of [...eyes, ...eyesPlain]) g.translate(0, -(headY + eyeY), 0)
-    eyeGroup.add(solidMix(eyes, eyesPlain, bag, px))
-  }
+  const eyeLook = { ...eye, lid: look.extras?.includes('lids') ? look.light : undefined }
+  const at = { x: eyeX, y: headY + eyeY, size: eyeSize, R, yaw: (x: number) => turnTo(x)[1] * EYE.turn }
+  const brows = addEyes(eyeGroup, eyeLook, face, at, bag)
+  if (brows) headPivot.add(brows)
+  // Sized for silly faces (face.ts).
+  eyeGroup.userData.eyeBox = { size: eyeSize * eye.height, x: eyeX, z: on(eyeX, eyeY, lift)[2] + 0.07 * R }
   const mouthGroup = new Group()
   const talk = new Group()
   for (const m of [mouthGroup, talk]) m.position.set(...mouthAt)
@@ -1259,21 +1218,16 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   if (look.species === 'moose') mouthGroup.rotation.x = talk.rotation.x = 0.36
   headPivot.add(eyeGroup, mouthGroup, talk)
   let expression: Rig['expression']
-  if (beaverBrows.length) {
-    headPivot.add(...beaverBrows)
-    const browHeight = beaverBrows[0].position.y
+  if (look.species === 'beaver') {
     expression = (level) => {
       // One smile, anchored at the upper lip: it opens only a little (wide open read as yelling, 2026-11-21). The
       // muzzle stays still; the brows lift just a touch on accented vowels and when she raises a paw.
       const accent = Math.sqrt(level)
       mouthGroup.scale.set(1 - 0.08 * level, 0.86 + 0.38 * level, 1)
-      for (let i = 0; i < beaverBrows.length; i++) {
-        const side = i === 0 ? -1 : 1
-        const gesture = Math.min(1, Math.abs((i === 0 ? armL : armR).rotation.z) / 2.3)
-        const lift = accent * (i === 0 ? 0.022 : 0.016) + gesture * 0.04
-        beaverBrows[i].position.y = browHeight + lift * R
-        beaverBrows[i].position.z = on(side * eyeX, 0.39 * R + lift * R, 0.035 * R)[2]
-        beaverBrows[i].rotation.z = side * (-0.04 * accent - 0.08 * gesture)
+      if (brows) {
+        const gesture = (arm: Group) => Math.min(1, Math.abs(arm.rotation.z) / 2.3)
+        liftBrow(brows, 0, (accent * 0.022 + gesture(armL) * 0.04) * R)
+        liftBrow(brows, 1, (accent * 0.016 + gesture(armR) * 0.04) * R)
       }
     }
   }

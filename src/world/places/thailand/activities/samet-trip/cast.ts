@@ -15,8 +15,8 @@ export const CAPTAIN: Look = { species: 'pelican', height: 1.3, fur: '#FBF8F4', 
 export const TAXI_DRIVER: Look = { species: 'bear', height: 1.3, chub: 1.1, fur: '#5B4A52', light: '#F2D49A', dark: '#3A2E34', ear: '#C9A0A8', outfit: { kind: 'shirt', color: '#5FC48A', shorts: '#3F6FB8' }, open: true }
 
 export const FIRE_DANCERS: Look[] = [
-  { species: 'gecko', height: 1.2, fur: '#86A8E8', light: '#E2ECFF', dark: '#3E5A8A', ear: '#FF9A3C', outfit: { kind: 'tee', color: '#FF7A45', shorts: '#7A3FA8' }, open: true },
-  { species: 'gecko', height: 1.15, fur: '#7FD3B0', light: '#E4FAF0', dark: '#2F7A5E', ear: '#FF7FB0', outfit: { kind: 'tee', color: '#FFC83D', shorts: '#E8403F' }, open: true },
+  { species: 'gecko', height: 1.2, fur: '#86A8E8', light: '#E2ECFF', dark: '#3E5A8A', ear: '#FF9A3C', outfit: { kind: 'tee', color: '#FF7A45', shorts: '#7A3FA8' }, open: true, eye: { width: 0.94, height: 0.76, irisX: 0.47, irisY: -0.19, pupil: 0.57, cheek: 0.21, tilt: 7, y: -0.03, brow: { style: 'bold', length: 0.56, thickness: 0.81, angle: 2 } } },
+  { species: 'gecko', height: 1.15, fur: '#7FD3B0', light: '#E4FAF0', dark: '#2F7A5E', ear: '#FF7FB0', outfit: { kind: 'tee', color: '#FFC83D', shorts: '#E8403F' }, open: true, eye: { color: '#B65726', width: 0.95, height: 0.81, irisX: 0.46, irisY: -0.17, pupil: 0.65, cheek: 0.14, tilt: 9, y: -0.025, lashes: true, brow: { angle: 1, gap: 0.95, length: 1.15 } } },
 ]
 
 /** The beach puppy (#357 way-finding): a cream island dog with brown floppy ears and a pink bandana, smaller than
