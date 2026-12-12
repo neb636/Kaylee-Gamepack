@@ -7,6 +7,10 @@
   "tableReads": [],
   "links": [
     {
+      "label": "Compare Round and Painted",
+      "hash": "review/eyes/"
+    },
+    {
       "label": "Try Maple",
       "hash": "#/world/characters/maple?shot=face&zoom=1.35"
     },
