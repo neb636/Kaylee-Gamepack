@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Thailand in daylight</title>
+<title>60% daylight across the game</title>
 <style>
 :root{--ink:#3b2a4a;--soft:#6f5f7d;--bg:#fff8fc;--card:#fff;--line:#f1e4f2;--pink:#e2468a;--lav:#efe6ff;--warn:#b0124f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;--lav:#33264a;--warn:#ff8fb8;color-scheme:dark}}
@@ -36,21 +36,21 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
-<h1>Thailand in daylight</h1>
-<p class="kaylee">Tap the sun at the top right to switch between 75% and 60% while you play. Both keep the same close shadows. Your device remembers the last setting.</p>
+<h1>60% daylight across the game</h1>
+<p class="kaylee">Characters stand out against similar colors, with close shadows underfoot. Thailand, Canada, the Poles and the Great Wall all use the same 60% setting, with no switch.</p>
 
 <h2>Watch</h2><figure><video src="reel/daylight-after.mp4" poster="" controls playsinline muted autoplay loop></video>
-<figcaption>Daylight after · 13 s</figcaption></figure>
+<figcaption>Daylight after · 23 s</figcaption></figure>
 <figure><video src="reel/daylight-before.mp4" poster="" controls playsinline muted autoplay loop></video>
-<figcaption>Daylight before · 13 s</figcaption></figure>
+<figcaption>Daylight before · 23 s</figcaption></figure>
 
 
 
-<h2>Your call</h2><ol><li><p>Which looks better as you move around, 60% or 75%?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/761">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
-<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/hub/upstairs?at=pillows">See the family upstairs</a> <a class="pill" href="../#/world/thailand/boat-trip/map">Turn the Krabi map</a></p>
+
+<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/hub/upstairs?at=pillows">Visit the family upstairs</a> <a class="pill" href="../#/world/canada/hub/map">Explore Canada</a></p>
 </main>
 <script>
-const qs=["Which looks better as you move around, 60% or 75%?"],titles=[]
+const qs=[],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
