@@ -1,0 +1,66 @@
+{
+  "title": "Nan's rice farm: the golden look",
+  "checkIn": "Play it",
+  "kaylee": "The rice farm looks like a sunny animated film: leafy trees, turquoise water, real shadows. The farm plays the same.",
+  "questions": [
+    "Is this close enough to your two pictures: yes, softer, or brighter?",
+    "On the café deck the family sits in shade with the sun behind them: cozy, or brighter?",
+    "Should another place get this next? Say which one."
+  ],
+  "reels": [
+    {
+      "name": "rice-golden",
+      "moments": [
+        "nan-plant",
+        "nan-shoo",
+        "nan-thresh"
+      ]
+    },
+    {
+      "name": "rice-ink",
+      "moments": [
+        "nan-plant",
+        "nan-shoo",
+        "nan-thresh"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Plant the rice",
+      "hash": "?look=golden#/world/thailand/nan-trip/rice?round=plant"
+    },
+    {
+      "label": "Cut the golden rice",
+      "hash": "?look=golden#/world/thailand/nan-trip/rice?round=harvest"
+    },
+    {
+      "label": "The café deck",
+      "hash": "?look=golden#/world/thailand/nan-trip/rice?round=deck"
+    },
+    {
+      "label": "Back to the look she has now",
+      "hash": "?look=ink#/world/thailand/nan-trip/rice?round=plant"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "The farm",
+      "before": "pics/nan-rice-ink.jpg",
+      "after": "pics/nan-rice-golden.jpg",
+      "caption": "The same moment, before and after"
+    },
+    {
+      "title": "Golden rice",
+      "before": "pics/nan-rice-golden-ink.jpg",
+      "after": "pics/nan-rice-golden-golden.jpg",
+      "caption": "Ready to cut"
+    },
+    {
+      "title": "The café deck",
+      "before": "pics/nan-rice-deck-ink.jpg",
+      "after": "pics/nan-rice-deck-golden.jpg",
+      "caption": "The family is in the shade here"
+    }
+  ]
+}
