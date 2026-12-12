@@ -95,6 +95,12 @@ The family moves by code turning rigid pivots, so cut the mesh into pieces inste
    Inside DimSum, the character lab's Colors (Dad, Design tab) saves that file and Recolor runs it (`dad.texture`),
    showing the new Dad beside the old one; his lids' mint (`LID` in `dad-model.ts`) is matched by eye, so match it
    after a new mint.
+7. **A cleaner texture (Dad).** Tripo's texture is 1024 px cut into hundreds of scraps, with fuzzy, haloed edges
+   between colors and eyes a few dozen pixels across. `scripts/dad-atlas.py` (run once; Dad's source files are its
+   output) gave him new UVs (each piece a front and a back, the face one island, more texels on the eyes and face),
+   baked the old texture onto them and drew every hard color edge again as a clean line, at 2048 px. Soft fades (the
+   blush) stay soft. So paint on `dad-texture.png` as a picture now: the face is in one piece. A generic upscaler on
+   Tripo's own atlas can't do this: the scraps' borders are not edges of anything.
 
 ## 5. Into the game
 
