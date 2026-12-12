@@ -4,6 +4,7 @@
 // water bottle on its stool, the board with three stars and the lamps that fill with her super punch, Dad's sparring
 // gear (two fat blue mitts and a belly pad), and the gold champion's belt. Pure shapes: the world (ring.ts) moves them.
 import { Group, Mesh, SphereGeometry, Vector3, type BufferGeometry } from 'three'
+import { textured } from '../../../../surfaces'
 import type { Bag } from '../../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../../engine3d/geo'
 import { PAL, toon } from '../../../../../../engine3d/toon'
@@ -144,13 +145,13 @@ export function buildGym(bag: Bag): Built {
   floor.push(P.rbox(mw, 0.08, md, 0.03, '#6F9BE8', { at: mc }))
   // A big pale circle in the middle of the mat.
   floor.push(P.cyl(0.95, 0.95, 0.012, '#8DB3F0', { at: [0.1, 0.085, 0.1] }, 32))
-  add(solid(merge(floor), bag, 0))
+  add(textured('paint', merge(floor), bag, 0))
   const back: BufferGeometry[] = [P.box(14, 5, 0.2, '#EBDDFF', { at: [0, 2.5, WALL_Z - 0.1] })]
   // A red and blue band along the wall (Muay Thai's corner colors), and a painted gold Thai pattern of diamonds.
   back.push(P.box(14, 0.22, 0.04, '#FF8F8F', { at: [0, 1.25, WALL_Z + 0.02] }))
   back.push(P.box(14, 0.12, 0.04, '#8EB2F0', { at: [0, 1.06, WALL_Z + 0.02] }))
   for (let i = -6; i <= 6; i++) back.push(P.box(0.14, 0.14, 0.04, PAL.gold, { at: [i * 0.6 + 0.3, 1.25, WALL_Z + 0.05], rot: [0, 0, Math.PI / 4] }))
-  add(solid(merge(back), bag, 2))
+  add(textured('paint', merge(back), bag, 2))
 
   // ---- The ring's posts (red and blue corner pads) ----
   const posts: BufferGeometry[] = []

@@ -7,6 +7,7 @@
 // three on at the pier (setRibbons, setGarland), and they stream back and flutter faster the faster she goes. What
 // rides along (the football, the coconut, the duck's string) sits in `cargo`, at the CARGO spots.
 import { Group, Vector3, type BufferGeometry } from 'three'
+import { textured } from '../../surfaces'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
@@ -91,7 +92,7 @@ export function buildLongtail(bag: Bag, paint: LongtailPaint = FAMILY_PAINT): Lo
     // The engine's post at the stern.
     P.cyl(0.09, 0.12, 0.5, POLE, { at: [0, 0.62, -L / 2 + 0.35] }),
   ]
-  body.add(solid(merge(parts), bag, 2))
+  body.add(textured('woodZ', merge(parts), bag, 2))
 
   // The tail: the engine on its pivot, the long tiller forward to Kaylee's hands, the long pole back into the water and
   // the propeller, all swinging together round the post.

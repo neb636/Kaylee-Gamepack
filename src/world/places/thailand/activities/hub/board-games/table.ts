@@ -21,7 +21,7 @@ export function buildGameTable(kit: Kit): Group {
 
   // ---- The table (a poke: tap it and it wobbles, and she comes to sit) ----
   const legs = [-1, 1].flatMap((sx) => [-1, 1].map((sz) => P.cyl(0.028, 0.034, h - 0.04, WOOD_DARK, { at: [sx * (w / 2 - 0.07), (h - 0.04) / 2, sz * (d / 2 - 0.08)] }, 10)))
-  const table = poke(kit, 'game-table', [P.rbox(w, 0.05, d, 0.022, WOOD, { at: [0, h - 0.025, 0] }), P.rbox(w + 0.02, 0.025, d + 0.02, 0.012, PAL.pink, { at: [0, h - 0.06, 0] }), ...legs], [t.x, U, t.z])
+  const table = poke(kit, 'game-table', [P.rbox(w, 0.05, d, 0.022, WOOD, { at: [0, h - 0.025, 0] }), P.rbox(w + 0.02, 0.025, d + 0.02, 0.012, PAL.pink, { at: [0, h - 0.06, 0] }), ...legs], [t.x, U, t.z], { finish: 'woodX' })
   // What's on it when nobody plays: a folded board, a die and three pieces.
   const idle = part(
     kit,

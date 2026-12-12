@@ -3,6 +3,7 @@
 // its three stars, the foam ball and the foam rocking elephant, round 3's ribbon at Dad's height, the chedi's gold
 // spire and the elephant's face. The bricks are the hall's (hall/build.ts): the same rounded box in the same colors.
 import { Color, Group, Mesh, MeshBasicMaterial, type BufferGeometry } from 'three'
+import { textured } from '../../../../surfaces'
 import type { Bag } from '../../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../../engine3d/geo'
 import { PAL } from '../../../../../../engine3d/toon'
@@ -97,12 +98,12 @@ export function buildLittleLand(bag: Bag): Built {
     }
     floor.push(P.cyl(0.06, 0.06, 0.016, PAL.gold, { at: [fx, 0.008, fz] }, 10))
   }
-  add(solid(merge(floor), bag, 0))
+  add(textured('paint', merge(floor), bag, 0))
   const back: BufferGeometry[] = [P.box(14, 5, 0.2, '#EBDDFF', { at: [0, 2.5, WALL.z - 0.45] })]
   // A painted sun and clouds, flat like the hall's.
   back.push(P.cyl(0.42, 0.42, 0.04, PAL.gold, { at: [2.2, 3.1, WALL.z - 0.33], rot: [Math.PI / 2, 0, 0] }, 24))
   for (const [cx, cy] of [[-1.2, 3.2], [-0.5, 3.35], [4.0, 2.9], [4.6, 3.05]] as [number, number][]) back.push(P.sphere(0.32, '#FFFFFF', { at: [cx, cy, WALL.z - 0.34], scale: [1.4, 0.8, 0.12] }, 14))
-  add(solid(merge(back), bag, 2))
+  add(textured('paint', merge(back), bag, 2))
 
   // ---- The low foam wall along the back: two rows, staggered, paler than her bricks ----
   const wallParts: BufferGeometry[] = []

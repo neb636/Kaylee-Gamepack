@@ -18,6 +18,7 @@
 //   ring of round mountains comes up under the plane, and after the claps it goes on to the Nan map.
 // Every part moves on by itself (about 35 s in all), whatever she does, and the ⏩ button skips ahead (`skip`).
 import { CanvasTexture, CatmullRomCurve3, Color, ConeGeometry, ExtrudeGeometry, Fog, Group, Matrix4, Mesh, MeshBasicMaterial, Path, PlaneGeometry, Shape, ShapeGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, TubeGeometry, Vector3, type Object3D, type WebGLRenderer } from 'three'
+import { textured } from '../../surfaces'
 import { bell, clamp, sounds, spendHint } from '../../../../../sdk'
 import type { Avatar } from '../../characters/avatar'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
@@ -284,12 +285,12 @@ export class PlaneRide extends Stage {
     for (const id of WHO) {
       const g = this.seats[id]
       g.position.set(0, 0, SEATS[id])
-      g.add(solid(merge(seat(0, 0)), bag, 2))
+      g.add(textured('paint', merge(seat(0, 0)), bag, 2))
       cabin.add(g)
     }
     // The row in front, cut low like the house's walls so the camera sees in: their seat backs with the trays and
     // the seat-back screens on top.
-    cabin.add(solid(merge(Object.values(SEATS).flatMap((z) => [P.rbox(0.2, TRAY_Y + 0.02, 0.6, 0.07, '#A792EE', { at: [FRONT_X - 0.1, (TRAY_Y + 0.02) / 2, z] }), P.box(0.03, 0.12, 0.4, '#8E7FC9', { at: [FRONT_X + 0.005, TRAY_Y - 0.15, z] })])), bag, 2))
+    cabin.add(textured('paint', merge(Object.values(SEATS).flatMap((z) => [P.rbox(0.2, TRAY_Y + 0.02, 0.6, 0.07, '#A792EE', { at: [FRONT_X - 0.1, (TRAY_Y + 0.02) / 2, z] }), P.box(0.03, 0.12, 0.4, '#8E7FC9', { at: [FRONT_X + 0.005, TRAY_Y - 0.15, z] })])), bag, 2))
     cabin.add(solid(merge([P.rbox(span * 2, 0.5, 0.72, 0.1, '#EFEAFB', { at: [mid, 2.32, WALL_Z + 0.36] })]), bag, 0))
     // The overhead bins along the window wall, their latches, the panel above Kaylee, the stripe and the window frames.
     cabin.add(

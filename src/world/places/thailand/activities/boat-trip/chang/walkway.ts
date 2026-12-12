@@ -4,6 +4,7 @@
 // the way: a gecko on a post of the near rail ("to-kay!", it scurries up and back), and a palm that shakes when she taps
 // it, so a frond floats down. Mom and Dad tag along behind her (Tagalong).
 import { Group, Vector3 } from 'three'
+import { textured } from '../../../surfaces'
 import type { Member } from '../../../characters/member'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../engine3d/geo'
@@ -33,9 +34,9 @@ export function buildWalkway(bag: Bag): Walkway {
   const near = z + w / 2
   const far = z - w / 2
   // ---- Sand under it ----
-  root.add(solid(merge([P.box(len + 6, 0.012, 7, '#E6DCC6', { at: [mid, 0.007, z] }), ...groundScatter(xs, xe, z - 3.2, z + 3, 5, 0, 36)]), bag, 0))
+  root.add(textured('earth', merge([P.box(len + 6, 0.012, 7, '#E6DCC6', { at: [mid, 0.007, z] }), ...groundScatter(xs, xe, z - 3.2, z + 3, 5, 0, 36)]), bag, 0))
   // (Green patches in the sand, where the grass grows back.)
-  root.add(solid(merge(Array.from({ length: 7 }, (_, i) => P.cyl(0.7 + (i % 3) * 0.3, 0.7 + (i % 3) * 0.3, 0.01, i % 2 ? '#B9D98F' : '#A9CF84', { at: [xs + 1 + i * 2.1, 0.015, z - 2.2 - (i % 2) * 1.6 + (i % 3 ? 0 : 4.4)], scale: [1.6, 1, 0.8] }, 12))), bag, 0))
+  root.add(textured('earth', merge(Array.from({ length: 7 }, (_, i) => P.cyl(0.7 + (i % 3) * 0.3, 0.7 + (i % 3) * 0.3, 0.01, i % 2 ? '#B9D98F' : '#A9CF84', { at: [xs + 1 + i * 2.1, 0.015, z - 2.2 - (i % 2) * 1.6 + (i % 3 ? 0 : 4.4)], scale: [1.6, 1, 0.8] }, 12))), bag, 0))
   // ---- The planks, the posts under them, and the steps down ----
   const deck = [
     P.box(len, 0.1, w, PLANK_LIGHT, { at: [mid, y - 0.05, z] }),
@@ -47,7 +48,7 @@ export function buildWalkway(bag: Bag): Walkway {
     const sy = (y * (i + 1)) / WALK.steps
     deck.push(P.box((xs - x0) / WALK.steps + 0.02, sy, w, i % 2 ? PLANK : PLANK_LIGHT, { at: [sx, sy / 2, z] }))
   }
-  root.add(solid(merge(deck), bag, 1.5))
+  root.add(textured('woodZ', merge(deck), bag, 1.5))
   // ---- The rails: dark steel posts and handrails both sides, mesh panels along the far side ----
   const rail = []
   for (let x = xs; x <= xe + 0.01; x += 1.6)

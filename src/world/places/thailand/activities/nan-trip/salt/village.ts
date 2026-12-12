@@ -5,6 +5,7 @@
 // mountains with low cloud lying on them (a painted ring all the way round, and soft clouds that drift). A scooter (the
 // one on the Nan roads) putters past now and then, on the far lane (Thailand drives on the left).
 import { BackSide, CanvasTexture, CylinderGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, RingGeometry, SRGBColorSpace } from 'three'
+import { textured } from '../../../surfaces'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
@@ -63,7 +64,7 @@ export function buildVillage(bag: Bag): Village {
     P.box(40, 0.04, 8, GRASS_DARK, { at: [0, -0.07, roadF - 4.2] }),
     P.box(5.4, 0.02, roadF - 0.23 - MURAL.z, '#C2B19F', { at: [MURAL.x + 0.2, -0.04, (MURAL.z + roadF - 0.23) / 2] }),
   ]
-  root.add(solid(merge(ground), bag, 0))
+  root.add(textured('earth', merge(ground), bag, 0))
   // The wet shine: soft light streaks along the road, and puddles (flat, no lighting: they mirror the pale sky).
   const sheen = new MeshBasicMaterial({ color: ROAD_WET, transparent: true, opacity: 0.55, depthWrite: false })
   bag.add(sheen)
@@ -173,7 +174,7 @@ export function buildVillage(bag: Bag): Village {
       return [P.cyl(0.16, 0.12, 0.28, '#D98E6E', { at: [x, 0.14, MURAL.z + 0.35] }, 10), P.sphere(0.26, '#5FAE6E', { at: [x, 0.42, MURAL.z + 0.35], scale: [1, 0.9, 1] }, 10)]
     }),
   ]
-  root.add(solid(merge(house), bag, 2))
+  root.add(textured('paint', merge(house), bag, 2))
   const mural = new Group()
   mural.userData.pick = 'mural'
   mural.position.set(MURAL.x, MURAL.y, MURAL.z + 0.025)

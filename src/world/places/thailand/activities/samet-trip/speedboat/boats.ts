@@ -1,6 +1,7 @@
 // The boats on the way to Koh Samet (speedboat.ts films them): the family's speedboat, the boats coming the other way
 // and the flying fish. Each faces +z.
 import { Group } from 'three'
+import { textured } from '../../../surfaces'
 import { buildAnimal, hipsOf, sitBack, type Rig } from '../../../../../engine3d/characters/animal'
 import { FaceLife } from '../../../../../engine3d/characters/face'
 import type { Look } from '../../../../../engine3d/characters/look'
@@ -107,7 +108,7 @@ export function buildBoat(bag: Bag, stripe: string = PAL.hotpink) {
     // Two outboard motors at the stern.
     ...[-0.5, 0.5].flatMap((x) => [P.rbox(0.42, 0.75, 0.55, 0.12, '#5C5468', { at: [x, 0.95, STERN_Z - 0.35] }), P.box(0.12, 0.9, 0.16, '#3E3848', { at: [x, 0.2, STERN_Z - 0.45] })]),
   ]
-  body.add(solid(merge(parts), bag, 2.5))
+  body.add(textured('paint', merge(parts), bag, 2.5))
   // The pink flag at the stern (it flutters). Its pole stands in a socket on the back corner of the left gunwale, out
   // past the end of the back bench, so it clears Mom's head and reaches all the way down to the boat.
   const flag = new Group()
@@ -239,7 +240,7 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
       ...[-1, 1].flatMap((s) => [-4.6, -0.4, 3.4].map((z) => P.torus(0.24, 0.1, '#3A3140', { at: [s * 2.12, 1.0, z], rot: [0, Math.PI / 2, 0] }))),
       ...[-1, 1].flatMap((s) => [-6.2, 1.6].flatMap((z) => [P.torus(0.26, 0.07, '#FF8A2E', { at: [s * 2.0, 2.3, z], rot: [0, Math.PI / 2, 0] }), ...[0, 1, 2, 3].map((k) => P.torus(0.26, 0.075, '#FFFFFF', { at: [s * 2.0, 2.3, z], rot: [(k * Math.PI) / 2, Math.PI / 2, 0] }, 0.45))])),
     ]
-    root.add(solid(merge(parts), bag, 2.5))
+    root.add(textured('woodZ', merge(parts), bag, 2.5))
     // The Thai flag: red, white, a wide blue middle, white, red.
     const flag = new Group()
     flag.position.set(-1.4, G + 2.3, -6.9)
@@ -284,7 +285,7 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
       P.box(0.4, 0.06, 0.06, '#9AA0AE', { at: [0, 0.06, -6.0] }),
       P.cyl(0.03, 0.03, 0.8, '#5C5468', { at: [0, 1.3, -3.2], rot: [-0.9, 0, 0] }, 6),
     ]
-    root.add(solid(merge(parts), bag, 2))
+    root.add(textured('woodZ', merge(parts), bag, 2))
     stand(0, 0.18, -2.75, 0, SEA_FOLK[6])
     sit(0, 0.56, 0.6, 0, SEA_FOLK[0])
     sit(0, 0.56, -0.9, 0, SEA_FOLK[4])

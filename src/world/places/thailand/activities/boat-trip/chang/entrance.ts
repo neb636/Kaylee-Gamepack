@@ -4,6 +4,7 @@
 // wall of upright bamboo poles under a thick thatched band. "Baan Chang Café" and the smaller line under it are canvas
 // text on the wall (the way the shop sign is in hub/build/street.ts), never generated. Oil palms stand behind.
 import { BackSide, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshToonMaterial, SRGBColorSpace } from 'three'
+import { textured } from '../../../surfaces'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { bake, merge, P, solid } from '../../../../../engine3d/geo'
 import { PAL, toonGradient } from '../../../../../engine3d/toon'
@@ -214,7 +215,8 @@ export function buildEntrance(bag: Bag): Entrance {
   const z = ENTRY.z
   // ---- The ground: a gravel lot, the road along the front, sand under the deck ----
   root.add(
-    solid(
+    textured(
+      'earth',
       merge([
         P.box(60, 0.1, 40, EARTH, { at: [0, -0.05, z - 6] }),
         ...grassPatches(-28, 28, z - 24, z + 2.3, 6, 30, [-5.5, 5.5, z - 2, z + 2.6]),
@@ -232,7 +234,8 @@ export function buildEntrance(bag: Bag): Entrance {
   const deckD = DECK.z1 - DECK.z0
   const deckZ = (DECK.z0 + DECK.z1) / 2
   root.add(
-    solid(
+    textured(
+      'woodX',
       merge([
         P.box(deckW, DECK.y, deckD, PLANK, { at: [0, DECK.y / 2, deckZ] }),
         ...Array.from({ length: 6 }, (_, i) => P.box(deckW, 0.006, 0.025, '#B7865C', { at: [0, DECK.y + 0.002, DECK.z0 + 0.4 + i * 0.4] })),

@@ -14,6 +14,7 @@
 // - The waterfall pours off the big rock inside the hairpin at the heart's point.
 // - Hot-air balloons drift overhead; the far towers stand in the haze beyond the ring.
 import { CanvasTexture, DoubleSide, ExtrudeGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, RingGeometry, Shape, ShapeGeometry, SphereGeometry, Vector3, type BufferGeometry } from 'three'
+import { textured } from '../../../surfaces'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { bake, merge, P, solid, solidMix } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
@@ -306,7 +307,7 @@ export function buildRaceScenery(bag: Bag): RaceScenery {
       if (i % 2) ra.push(P.cyl(0.07, 0.05, 2.4 + (i % 3) * 0.8, JUNGLE_DARK, { at: [x, top - 1.8 - (i % 3) * 0.4, 1.4] }, 4))
       else glow.push(bake(new SphereGeometry(1, 5, 3), crystal[(i / 2 + n + 8) % crystal.length], { at: [ap.x + Math.cos(ap.heading) * x, top - 2.4, ap.z - Math.sin(ap.heading) * x], scale: [0.4, 1.4, 0.4] }))
     }
-    rockArch.add(solid(merge(ra), bag, 2.5))
+    rockArch.add(textured('earth', merge(ra), bag, 2.5))
     root.add(rockArch)
     for (const s of [-1, 1]) towers.push({ x: ap.x + Math.cos(ap.heading) * s * pillar, z: ap.z - Math.sin(ap.heading) * s * pillar, r: 2.8, h: top })
   })
@@ -332,7 +333,7 @@ export function buildRaceScenery(bag: Bag): RaceScenery {
     tw.push(P.prism([[-0.45, 0], [0.45, 0], [0, -0.9]], 0.04, RAINBOW[k % RAINBOW.length], { at: [0, y, z] }))
   }
   tw.push(P.box(0.06, 0.06, 13, '#FFF7F0', { at: [0, 20, 0], rot: [0.13, 0, 0] }))
-  islet.add(solid(merge(tw), bag, 2))
+  islet.add(textured('earth', merge(tw), bag, 2))
   root.add(islet)
 
   // ---- The Heart Gate at the dip: a pink and white inflatable arch, a big puffy heart floating over it ----

@@ -78,9 +78,9 @@ export function buildStreet(kit: Kit): Street {
   // ---- Ground: road, curb, sidewalk, lane dashes ----
   const dashes = Array.from({ length: 9 }, (_, i) => P.box(1.4, 0.01, 0.16, PAL.butter, { at: [-16 + i * 4, 0.005, (DIM.curb + DIM.roadFar) / 2] }))
   ground.add(
-    scenery(kit, [P.box(60, 0.1, DIM.roadFar - DIM.curb + 14, ROAD, { at: [0, -0.06, (DIM.curb + DIM.roadFar) / 2 + 7] }), ...dashes], 0),
+    scenery(kit, [P.box(60, 0.1, DIM.roadFar - DIM.curb + 14, ROAD, { at: [0, -0.06, (DIM.curb + DIM.roadFar) / 2 + 7] }), ...dashes], 0, 'paint'),
     // (The sidewalk stops where the curb starts: with their tops in one plane over each other, the colors flickered.)
-    scenery(kit, [P.box(36, 0.16, DIM.curb - 0.14, WALK, { at: [0, -0.07, (DIM.curb - 0.14) / 2] }), P.box(36, 0.16, 0.14, CURB, { at: [0, -0.07, DIM.curb - 0.07] })], 2),
+    scenery(kit, [P.box(36, 0.16, DIM.curb - 0.14, WALK, { at: [0, -0.07, (DIM.curb - 0.14) / 2] }), P.box(36, 0.16, 0.14, CURB, { at: [0, -0.07, DIM.curb - 0.07] })], 2, 'paint'),
   )
   // The turquoise step along the whole row. In Agong's doorway it's only a painted sill, so feet don't sink into it.
   const rowHalf = (DIM.row[4] - DIM.row[0]) / 2 + 2.7
@@ -115,7 +115,7 @@ export function buildStreet(kit: Kit): Street {
       parts.push(P.box(5.4 - 0.8, 0.1, 0.5, PAL.cream, { at: [n.x, y + 0.6, 0.25] }))
     }
     parts.push(P.box(5.4 - 1.0, 0.5, 0.1, n.sign, { at: [n.x, 3.25, 0.06] }))
-    tall.add(scenery(kit, parts, 2))
+    tall.add(scenery(kit, parts, 2, 'paint'))
     // Their shutter (the left one is pokeable).
     const slats = Array.from({ length: 9 }, (_, i) => P.box(5.4 - 0.7, 0.025, 0.02, PAL.ink, { at: [0, 0.3 + i * 0.3, 0.06] }))
     const shutter = [P.box(5.4 - 0.6, 2.9, 0.08, n.shutter, { at: [0, 1.45, 0.02] }), ...slats]

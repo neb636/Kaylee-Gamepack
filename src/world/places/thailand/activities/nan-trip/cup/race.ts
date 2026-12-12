@@ -32,6 +32,7 @@
 // the bounce, the mud, the cloud and the blossoms, the rivals' rubber band; the lab's graph shows her finger across the
 // road against the kart.
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, Scene, Vector3, type WebGLRenderer } from 'three'
+import { textured } from '../../../surfaces'
 import { clamp, firstTime, sounds, spendHint, Timers, type Line } from '../../../../../../sdk'
 import { L } from '../../../lines'
 import { knobs, watch } from '../../../../../kit/knobs'
@@ -574,7 +575,7 @@ export class KartRace implements World3D {
     }
     const top = road.spotAt(st.s, side * (this.track.edge + 4.2))
     rocks.push(P.sphere(2.4, '#A7A1BD', { at: [top.x, y0 + 6, top.z], scale: [1.2, 0.8, 1.2] }, 10))
-    g.add(solid(merge(rocks), this.bag, 2))
+    g.add(textured('earth', merge(rocks), this.bag, 2))
     // The falling water down the rocks' face: a tall strip facing the road.
     const fallTex = this.waterTexture()
     const fallMat = this.bag.add(new MeshBasicMaterial({ map: fallTex, transparent: true, opacity: 0.9, side: DoubleSide, depthWrite: false }))

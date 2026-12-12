@@ -8,6 +8,7 @@
 // and a real render of the scene drops into her trip album. As many as she likes. If she packed her bucket, Kaylee's
 // sandcastle goes up beside her on the sand.
 import { Group, Vector3, type BufferGeometry, type PerspectiveCamera } from 'three'
+import { textured } from '../../../surfaces'
 import { clamp } from '../../../../../../sdk'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import type { Shot } from '../../../../../engine3d/camera'
@@ -54,7 +55,8 @@ export class NailStop implements BayPart {
     const n = NAIL
     // ---- Ko Tapu: thin at the waterline (the sea nibbled it), wider at the top, a tuft of green ----
     scene.add(
-      solid(
+      textured(
+        'earth',
         merge([
           P.cyl(n.r * 0.85, n.r * 0.8, 1.4, NOTCH, { at: [n.x, 0.5, n.z] }, 12),
           P.cyl(n.r * 1.25, n.r, n.h * 0.45, ROCK, { at: [n.x, 1.2 + n.h * 0.225, n.z] }, 12),
@@ -84,7 +86,7 @@ export class NailStop implements BayPart {
     // ---- Khao Phing Kan: two cliffs leaning against each other, the dark split between them ----
     const out = new Vector3(BEACH_OUT[0], 0, BEACH_OUT[1])
     CLIFFS.forEach((c, i) => {
-      const g = solid(merge(tower({ ...c, x: 0, z: 0 })), bag, 2.5)
+      const g = textured('earth', merge(tower({ ...c, x: 0, z: 0 })), bag, 2.5)
       g.position.set(c.x, 0, c.z)
       // Turning about the beach's outward axis tips the tops sideways: each top toward the other.
       g.setRotationFromAxisAngle(out, (i === 0 ? -1 : 1) * 0.13)
@@ -96,7 +98,8 @@ export class NailStop implements BayPart {
     split.rotation.y = Math.atan2(BEACH_OUT[0], BEACH_OUT[1])
     scene.add(split)
     // ---- The beach, facing Ko Tapu, with a few palms and rocks ----
-    const beach = solid(
+    const beach = textured(
+      'earth',
       merge([
         P.rbox(BEACH.w, 0.5, BEACH.d, 0.2, SAND, { at: [0, 0.05, 0] }),
         P.rbox(BEACH.w * 0.7, 0.6, BEACH.d * 0.6, 0.2, SAND, { at: [0, 0.2, -BEACH.d * 0.25] }),

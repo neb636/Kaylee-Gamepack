@@ -8,6 +8,7 @@
 //   Dad snaps a photo with the kids cheering behind (it drops into the album).
 // - Drive straight at a house and a grandma comes out on her porch, waving her broom.
 import { Color, Euler, Group, Quaternion, Vector3, type BufferGeometry, type PerspectiveCamera } from 'three'
+import { textured } from '../../../surfaces'
 import { bell, clamp } from '../../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
 import { FaceLife } from '../../../../../engine3d/characters/face'
@@ -254,7 +255,7 @@ export class VillageStop implements BayPart {
       parts.push(...[-1, 1].map((k) => P.cyl(0.07, 0.07, 1.3, '#FFFFFF', { at: [F.x + k * 1.4, 1.1, gz] }, 8)), P.cyl(0.07, 0.07, 2.9, '#FFFFFF', { at: [F.x, 1.75, gz], rot: [0, 0, Math.PI / 2] }, 8))
       parts.push(P.box(2.8, 1.25, 0.04, '#E5DDFB', { at: [F.x, 1.1, gz + s * 0.55] }), P.box(2.8, 0.04, 0.6, '#E5DDFB', { at: [F.x, 1.72, gz + s * 0.28] }))
     }
-    scene.add(solid(merge(parts), bag, 2))
+    scene.add(textured('paint', merge(parts), bag, 2))
 
     // ---- Laundry lines across the lane (they flap) ----
     LINES.forEach((z, li) => {

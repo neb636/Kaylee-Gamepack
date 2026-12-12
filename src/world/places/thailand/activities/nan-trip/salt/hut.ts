@@ -7,6 +7,7 @@
 // the water jar, the salt aunty, the cat by the fire, the stack of baskets and the rooster outside. The street and the
 // house with the painted couple across it are village.ts.
 import { CanvasTexture, CylinderGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from 'three'
+import { textured } from '../../../surfaces'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
 import type { Look } from '../../../characters/looks'
 import type { Bag } from '../../../../../engine3d/dispose'
@@ -139,7 +140,7 @@ export function buildHut(bag: Bag): Hut {
     P.cyl(0.17, 0.2, 0.1, '#9E5E4C', { at: [-3.25, 0.66, 0.75] }, 14),
     P.torus(0.17, 0.03, '#C98670', { at: [-3.25, 0.71, 0.75], rot: [Math.PI / 2, 0, 0] }),
   ]
-  root.add(solid(merge(hut), bag, 2))
+  root.add(textured('earth', merge(hut), bag, 2))
   // The round woven drying trays hung on the back posts.
   const trays = ([[-2.75, 1.95, -1.27, 0.34], [-2.45, 1.45, -1.29, 0.3], [2.85, 2.0, -1.27, 0.32]] as [number, number, number, number][]).flatMap(([x, y, z, r], i) => [
     P.cyl(r, r, 0.04, i % 2 ? '#C99A5E' : WICKER, { at: [x, y, z], rot: [Math.PI / 2 - 0.12, 0, 0] }, 20),
@@ -228,7 +229,7 @@ export function buildHut(bag: Bag): Hut {
   const logs = []
   // Ends toward us, stacked three, two, one.
   for (let row = 0; row < 3; row++) for (let k = 0; k < 3 - row; k++) logs.push(logGeo().rotateY(Math.PI / 2 + 0.06 * (k - 1)).translate((k - (2 - row) / 2) * 0.115, 0.055 + row * 0.1, 0))
-  wood.add(solid(merge(logs), bag, 2))
+  wood.add(textured('woodX', merge(logs), bag, 2))
   wood.add(blobShadow(0.35, bag))
   root.add(wood)
   // ---- Kaylee's salt basket: wicker, and the heap of salt in it ----

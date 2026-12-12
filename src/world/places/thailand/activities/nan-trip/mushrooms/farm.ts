@@ -8,6 +8,7 @@
 // going down, the table with its mats, plates and a flower, the pizza board, the clay oven on its stone stand with the
 // woodpile and the peel, and the farmer aunty.
 import { CanvasTexture, CircleGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry, SRGBColorSpace, type BufferGeometry } from 'three'
+import { textured } from '../../../surfaces'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
 import type { Look } from '../../../characters/looks'
 import type { Bag } from '../../../../../engine3d/dispose'
@@ -135,7 +136,7 @@ export function buildHouse(bag: Bag): House {
     // Moss and grass where the damp floor meets the walls, and by the door.
     ...[[-2.9, -0.2], [-1.95, -0.3], [1.35, -0.32], [2.5, -0.3], [3.0, 0.9], [-3.0, 1.2]].flatMap(([x, z], i) => tuft(x, z, 1 + 0.4 * rnd(i + 90), i % 2 ? '#7FB98A' : '#93C996', i)),
   ]
-  root.add(solid(merge(shed), bag, 2))
+  root.add(textured('woodY', merge(shed), bag, 2))
   // Damp darker patches on the earth floor (no ink: they're stains, not things).
   root.add(solid(merge(Array.from({ length: 7 }, (_, i) => P.cyl(0.35 + 0.3 * rnd(i + 70), 0.35 + 0.3 * rnd(i + 70), 0.006, FLOOR_DARK, { at: [-2.6 + i * 0.9, 0.003, 0.35 + 1.4 * rnd(i + 80)], scale: [1.6, 1, 0.7] }, 16))), bag, 0))
   root.add(solid(merge(bagsGeo(BAGS)), bag, 2))
@@ -372,7 +373,7 @@ export function buildTable(bag: Bag): Table {
       ...[0, 1, 2, 3].map((k) => P.sphere(0.055, k % 2 ? PAL.pink : '#FFD3E6', { at: [x + Math.cos(k * 1.7) * 0.14, 0.44, RAIL_Z + 0.3 + Math.sin(k * 1.7) * 0.12] }, 8)),
     ]),
   ]
-  root.add(solid(merge(deck), bag, 2))
+  root.add(textured('woodX', merge(deck), bag, 2))
   // A little vase with a pink flower on the table (it nods in the breeze).
   const flower = solid(merge([P.cyl(0.03, 0.04, 0.09, '#BFE2FA', { at: [0, 0.045, 0] }, 10), P.cyl(0.005, 0.005, 0.12, '#5FA886', { at: [0, 0.14, 0] }, 5), ...[0, 1, 2, 3, 4].map((k) => P.sphere(0.022, PAL.pink, { at: [Math.cos(k * 1.256) * 0.026, 0.2, Math.sin(k * 1.256) * 0.026] }, 8)), P.sphere(0.016, PAL.gold, { at: [0, 0.205, 0] }, 8)]), bag, 1)
   flower.position.set(TX + 0.84, TABLE.top, -0.44)
@@ -409,7 +410,7 @@ export function buildTable(bag: Bag): Table {
     ...tree(TX - 4.4, -1.0, -5.6, 1.0, 4),
     ...tree(TX + 4.6, -1.2, -6.0, 1.0, 1),
   ]
-  view.add(solid(merge([...steps, ...hills]), bag, 2))
+  view.add(textured('earth', merge([...steps, ...hills]), bag, 2))
   const far = new Mesh(bag.add(new PlaneGeometry(40, 15)), bag.add(new MeshBasicMaterial({ map: hillsTexture(bag), depthWrite: false })))
   far.position.set(TX, 2.4, -20)
   view.add(far)

@@ -2,6 +2,7 @@
 // branches, the peaked roof, two tall stools, a high table with the pink milk, Dad's coffee and the kratip of sticky
 // rice she threshed, and the wind chime. Built deck-local (its railing toward -z), placed and turned on the hill by DECK.
 import { Group, Mesh, type BufferGeometry } from 'three'
+import { textured } from '../../../surfaces'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
@@ -102,7 +103,7 @@ export function buildDeck(bag: Bag): Deck {
     P.cyl(0.09, 0.07, 0.14, '#E59A6E', { at: [-1.85, 1.07, RAIL_Z] }, 10),
     ...[0, 1, 2].map((k) => P.sphere(0.05, k === 1 ? PAL.hotpink : '#E8A6F2', { at: [-1.85 + (k - 1) * 0.06, 1.22 + (k % 2) * 0.05, RAIL_Z + 0.02], scale: [1, 0.7, 0.5] }, 8)),
   ]
-  root.add(solid(merge(parts), bag, 2))
+  root.add(textured('woodX', merge(parts), bag, 2))
   // ---- The wind chime, hanging from the roof's edge ----
   const chime = new Group()
   chime.position.set(...CHIME)

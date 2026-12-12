@@ -5,6 +5,7 @@
 // moves (the shop doors, the barber's pole, the bricks, the bags, the crocodile's jaw, the sign bulbs, the Sky Pod's
 // buttons) comes back as its own group. The slides come back as curves the kids ride.
 import { CatmullRomCurve3, Group, Mesh, TubeGeometry, Vector3, type BufferGeometry, type Curve } from 'three'
+import { textured } from '../../../surfaces'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { bake, merge, P, solid, type V3 } from '../../../../../engine3d/geo'
 import { PAL, toon } from '../../../../../engine3d/toon'
@@ -72,7 +73,7 @@ export function buildHall(bag: Bag, playFrame = false): HallBuilt {
     for (let k = 0; k < 5; k++) tiles.push(P.sphere(0.2, c, { at: [x + Math.cos((k * 2 * Math.PI) / 5) * 0.2, 0.004, z + Math.sin((k * 2 * Math.PI) / 5) * 0.2], scale: [1, 0.02, 1] }, 10))
     tiles.push(P.sphere(0.11, '#FFFFFF', { at: [x, 0.008, z], scale: [1, 0.02, 1] }, 10))
   }
-  add(solid(merge(tiles), bag, 0))
+  add(textured('paint', merge(tiles), bag, 0))
   add(
     solid(
       merge([

@@ -3,6 +3,7 @@
 // are HTML, laid over it by wall.ts); the springy mat in front; the big speaker; the rocket on top. Two of everything
 // that depends on the screen (the wall is wide with an arch of pods, or tall with a three-by-three): wall.ts shows one.
 import { Group, type BufferGeometry } from 'three'
+import { textured } from '../../../../surfaces'
 import type { Bag } from '../../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../../engine3d/geo'
 import { PAL } from '../../../../../../engine3d/toon'
@@ -70,7 +71,7 @@ function layer(tall: boolean, bag: Bag): Layer {
   ]
   // Each pod sits in a lilac socket on the wall.
   for (const [x, y] of podSpots(tall)) parts.push(P.cyl(BEZEL_R + 0.05, BEZEL_R + 0.05, 0.05, '#4E4583', { at: [x, y, 0.0], rot: [Math.PI / 2, 0, 0] }, 24))
-  root.add(solid(merge(parts), bag, 2.4))
+  root.add(textured('paint', merge(parts), bag, 2.4))
   // ---- Little painted stars where there are no pods (no outline: they're paint) ----
   const spots = podSpots(tall)
   const stars: BufferGeometry[] = []
@@ -145,7 +146,8 @@ export function buildSkyPod(bag: Bag): Built {
   const root = new Group()
   // ---- The hall around it: the flower mats and the dark back ----
   root.add(
-    solid(
+    textured(
+      'paint',
       merge([
         P.box(18, 0.05, 9, '#EBDDFF', { at: [0, -0.025, 1.0] }),
         ...[-6, -3, 0, 3, 6].flatMap((x) => [-1, 1.6].map((z) => P.cyl(0.32, 0.32, 0.004, (x + z * 2) % 2 ? '#FFD6E7' : '#D9F5EA', { at: [x + (z > 0 ? 1.5 : 0), 0.003, z + 1.2] }, 18))),

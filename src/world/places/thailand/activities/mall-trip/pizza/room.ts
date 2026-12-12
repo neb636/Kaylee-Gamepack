@@ -3,6 +3,7 @@
 // the things to poke: the soda with its straw, the onion rings, the chili shaker, the napkin box, the server. Greybox:
 // shapes only.
 import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace } from 'three'
+import { textured } from '../../../surfaces'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
 import type { Look } from '../../../characters/looks'
 import type { Bag } from '../../../../../engine3d/dispose'
@@ -32,12 +33,12 @@ export function buildRoom(bag: Bag): Room {
   const add = <T extends Group | Mesh>(o: T) => (root.add(o), o)
   const z = BACK_Z
   // ---- Floor and the back wall round the window ----
-  add(solid(merge([
+  add(textured('paint', merge([
     P.box(7, 0.1, 4.2, '#F3E6FF', { at: [0, -0.05, z + 2.1] }),
     ...Array.from({ length: 9 }, (_, i) => P.box(0.03, 0.004, 4.2, '#E4D6F5', { at: [-3.2 + i * 0.8, 0.002, z + 2.1] })),
   ]), bag, 0))
   const wall = (x0: number, x1: number, y0: number, y1: number) => P.box(x1 - x0, y1 - y0, 0.2, WALL, { at: [(x0 + x1) / 2, (y0 + y1) / 2, z - 0.1] })
-  add(solid(merge([
+  add(textured('paint', merge([
     wall(-3.5, WINDOW.x0, 0, 5),
     wall(WINDOW.x1, 3.5, 0, 5),
     wall(WINDOW.x0, WINDOW.x1, 0, WINDOW.y0),
@@ -110,7 +111,7 @@ export function buildRoom(bag: Bag): Room {
   ]), bag, 2))
 
   // ---- The table ----
-  add(solid(merge([
+  add(textured('paint', merge([
     P.rbox(TABLE.w, 0.06, TABLE.d, 0.025, '#FFFDF8', { at: [0, TABLE.top - 0.03, TABLE.z] }),
     P.box(TABLE.w - 0.04, 0.03, 0.02, GREEN, { at: [0, TABLE.top - 0.035, TABLE.z + TABLE.d / 2 + 0.002] }),
     ...[-1, 1].map((s) => P.cyl(0.07, 0.07, TABLE.top - 0.06, '#C9C3DA', { at: [s * 1.0, (TABLE.top - 0.06) / 2, TABLE.z] })),

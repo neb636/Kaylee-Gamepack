@@ -3,6 +3,7 @@
 // splats, and the things to poke: the fridge (its door swings, the bottles clink), the coffee machine (it steams),
 // the bread baskets (the pretzels bounce), the cake stand (it spins) and the tea set (she pours Mom a cup).
 import { Group, Mesh, MeshBasicMaterial, type ShaderMaterial } from 'three'
+import { textured } from '../../../../surfaces'
 import type { Bag } from '../../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../../engine3d/geo'
 import { PAL } from '../../../../../../engine3d/toon'
@@ -30,11 +31,11 @@ export function buildKitchen(bag: Bag): Kitchen {
   const z = ROOM.back
   const W = ROOM.x1 - ROOM.x0
   // ---- Floor (checks), the white-tiled wall and a peach band above it ----
-  add(solid(merge([
+  add(textured('paint', merge([
     P.box(W, 0.1, 3.4, '#F6F0FF', { at: [0, -0.05, z + 1.7] }),
     ...Array.from({ length: 14 }, (_, i) => P.box(0.42, 0.004, 0.42, '#EADFFB', { at: [ROOM.x0 + 0.21 + i * 0.84 * 0.5 * 2, 0.002, z + 0.6 + (i % 2) * 0.84] })),
   ]), bag, 0))
-  add(solid(merge([
+  add(textured('paint', merge([
     P.box(W, 1.75, 0.12, TILE, { at: [0, 0.875, z - 0.06] }),
     P.box(W, ROOM.height - 1.75, 0.12, '#FFE3D6', { at: [0, (ROOM.height + 1.75) / 2, z - 0.06] }),
     // Grout lines: the white tiles.
@@ -65,7 +66,7 @@ export function buildKitchen(bag: Bag): Kitchen {
     P.rbox(SHELF.step * SHELF.max + 0.16, 0.04, 0.2, 0.015, WOOD, { at: [SHELF.x0 + (SHELF.step * (SHELF.max - 1)) / 2, SHELF.y - 0.02, SHELF.z + 0.02] }),
     ...[0, 1].map((i) => P.box(0.03, 0.12, 0.16, WOOD_DARK, { at: [SHELF.x0 - 0.02 + i * SHELF.step * (SHELF.max - 1) + i * 0.04, SHELF.y - 0.09, SHELF.z + 0.01] })),
   ]), bag, 2))
-  add(solid(merge([
+  add(textured('paint', merge([
     P.rbox(COUNTER.x1 - COUNTER.x0, COUNTER.top - 0.04, COUNTER.d, 0.03, PAL.pink, { at: [(COUNTER.x0 + COUNTER.x1) / 2, (COUNTER.top - 0.04) / 2, COUNTER.z] }),
     P.rbox(COUNTER.x1 - COUNTER.x0 + 0.06, 0.05, COUNTER.d + 0.06, 0.02, '#FFFFFF', { at: [(COUNTER.x0 + COUNTER.x1) / 2, COUNTER.top - 0.025, COUNTER.z] }),
     // Scalloped awning trim along the counter's front, and white stripes.

@@ -135,7 +135,7 @@ export function buildWardrobe(kit: Kit): Group {
       P.sphere(0.022, '#FFFFFF', { at: [-0.04, H + 0.15, 0.125] }, 10),
     ],
     [DIM.left + D / 2, DIM.g0, DIM.wardrobe.z],
-    { rotY: Math.PI / 2 },
+    { rotY: Math.PI / 2, finish: 'woodY' },
   )
   // The doors: hinged at the outside edges, a heart on each. Inside the right one, a long mirror: when the doors are
   // open it faces the room, and she sees herself.

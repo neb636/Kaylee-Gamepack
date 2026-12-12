@@ -10,6 +10,7 @@
 // (forest.ts), cleared fields on the far slopes, paddies cut into fields with green bunds, villages with tin roofs in
 // pink and blue (village.ts), and layer after layer of blue ridges going pale into the haze (far.ts).
 import { BoxGeometry, BufferAttribute, BufferGeometry, Color, Group, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Vector3 } from 'three'
+import { surfaceMaterial } from '../../surfaces'
 import type { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid, type V3 } from '../../../../engine3d/geo'
 import { fbm, hash, rng } from '../../../../engine3d/noise'
@@ -232,7 +233,7 @@ export class HeightField {
     g.setAttribute('color', new BufferAttribute(col, 3))
     g.setIndex(idx)
     g.computeVertexNormals()
-    return new Mesh(bag.add(g), toon('#ffffff', true))
+    return new Mesh(bag.add(g), surfaceMaterial('earth'))
   }
 
   /** The Nan look's ground: a grass shoulder along the road, the dark floor under the forest (its gaps read as shade
@@ -576,7 +577,7 @@ function paddyFields(field: HeightField, look: RoadLook, clears: Clear[], bag: B
   g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3))
   g.setAttribute('color', new BufferAttribute(new Float32Array(col), 3))
   g.computeVertexNormals()
-  return new Mesh(bag.add(g), toon('#ffffff', true))
+  return new Mesh(bag.add(g), surfaceMaterial('earth'))
 }
 
 /** Along the road (the Nan look): concrete power poles on one side with three sagging wires, and a white kilometer stone
@@ -675,7 +676,7 @@ function ribbon(road: Road, look: RoadLook, bag: Bag) {
   g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3))
   g.setAttribute('color', new BufferAttribute(new Float32Array(col), 3))
   g.computeVertexNormals()
-  const m = new Mesh(bag.add(g), toon('#ffffff', true))
+  const m = new Mesh(bag.add(g), surfaceMaterial('paint'))
   m.renderOrder = 1
   return m
 }

@@ -7,6 +7,7 @@
 // pale promenade along both banks, a long afternoon shadow behind every tower and a soft one under every toy. The river is the
 // Thailand map's Sea in the Chao Phraya's own teal, foaming a thin white line along both banks.
 import { BufferAttribute, BufferGeometry, CanvasTexture, Mesh, MeshToonMaterial, SRGBColorSpace } from 'three'
+import { addGrain } from '../../../surfaces'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { toonGradient } from '../../../../../engine3d/toon'
 import { smoothstep } from '../../../../../../sdk/math'
@@ -402,7 +403,7 @@ export function buildGround(bag: Bag, input: GroundInput) {
   tex.colorSpace = SRGBColorSpace
   tex.anisotropy = 4
   const mat = bag.add(new MeshToonMaterial({ map: tex, gradientMap: toonGradient() }))
-  return new Mesh(geo, mat)
+  return new Mesh(geo, addGrain(mat, 'paper'))
 }
 
 /** The districts' paper: creams and peaches close together (a map's print, not a quilt), and the orchard's greens. */

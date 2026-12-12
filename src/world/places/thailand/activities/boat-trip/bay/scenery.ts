@@ -4,8 +4,9 @@
 // away, islands stand in three layers of flat silhouettes fading into the haze, so the bay feels endless. The stops
 // build their own (village.ts, cave.ts, nail.ts).
 import { CylinderGeometry, DoubleSide, Euler, Group, Mesh, Quaternion, Vector3, MeshBasicMaterial, RingGeometry, Shape, ShapeGeometry, type BufferGeometry } from 'three'
+import { textured } from '../../../surfaces'
 import type { Bag } from '../../../../../engine3d/dispose'
-import { merge, P, solid } from '../../../../../engine3d/geo'
+import { merge, P } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
 import { palmGeo, rng } from '../../../trip/plants'
 import { longtail, type LongtailColors } from '../../../trip/vehicles/boats'
@@ -82,7 +83,7 @@ export function buildScenery(bag: Bag): Scenery {
   const root = new Group()
 
   // ---- Rock towers out in the bay, each with its foam ring ----
-  root.add(solid(merge(ROCKS.flatMap((r) => tower(r))), bag, 2.5))
+  root.add(textured('earth', merge(ROCKS.flatMap((r) => tower(r))), bag, 2.5))
   const foam = new Mesh(bag.add(merge(ROCKS.map(foamRing))), bag.add(new MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })))
   root.add(foam)
 
@@ -125,10 +126,12 @@ export function buildScenery(bag: Bag): Scenery {
   // ---- The pier, the south shore behind it, and the raft where the canoe waits ----
   const shore: BufferGeometry[] = [
     P.box(700, 1.2, 160, SAND, { at: [0, 0.2, SHORE_Z + 80] }),
+  ]
+  root.add(textured('woodX', merge([
     P.box(PIER.w, 0.16, PIER.z1 - PIER.z0, WOOD, { at: [PIER.x, 0.95, (PIER.z0 + PIER.z1) / 2] }),
     // Planks across the pier, and its rail posts.
     ...Array.from({ length: Math.floor((PIER.z1 - PIER.z0) / 0.6) }, (_, i) => P.box(PIER.w + 0.02, 0.02, 0.05, '#B97E55', { at: [PIER.x, 1.035, PIER.z0 + 0.3 + i * 0.6] })),
-  ]
+  ]), bag))
   for (let z = PIER.z0 + 0.5; z < PIER.z1; z += 3) for (const s of [-1, 1]) shore.push(P.cyl(0.13, 0.13, 1.4, POST, { at: [PIER.x + s * (PIER.w / 2 - 0.2), 0.3, z] }, 6))
   // A little roofed shelter at the land end of the pier, with a sign board (no letters).
   shore.push(
@@ -167,7 +170,7 @@ export function buildScenery(bag: Bag): Scenery {
     for (const g of boat) shore.push(g.applyQuaternion(turn).translate(at.x, at.y, at.z))
   }
   shore.push(P.rbox(2.6, 0.3, 3.4, 0.1, WOOD, { at: [RAFT.x + 2.0, 0.12, RAFT.z + 0.6] }))
-  root.add(solid(merge(shore), bag, 2))
+  root.add(textured('earth', merge(shore), bag, 2))
 
   // ---- Glowing stops ----
   const glows: Record<GlowId, Group> = {

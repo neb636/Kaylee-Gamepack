@@ -159,9 +159,9 @@ const serial = (n: number) => {
  * pixels wide (0 = none), in ink unless `line` says another color. Returns a Group so callers can move/squash it as one
  * thing.
  */
-export function solid(geometry: BufferGeometry, bag: Bag, px = 2, line?: string): Group {
+export function solid(geometry: BufferGeometry, bag: Bag, px = 2, line?: string, material = toon('#ffffff', true)): Group {
   const g = new Group()
-  const mesh = new Mesh(bag.add(geometry), toon('#ffffff', true))
+  const mesh = new Mesh(bag.add(geometry), material)
   g.add(mesh)
   if (px > 0) {
     const hull = makeHull(geometry, px, line)

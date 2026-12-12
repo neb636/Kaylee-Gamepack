@@ -12,6 +12,7 @@
 // - ☁️ The Cloud Top Climb: a ring of pennant flags on tall poles round the summit, just past the finish, flying in
 //   the wind (the cloud, the lanterns, the blossom trees and the mirrors are the race's own, race.ts).
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, RepeatWrapping } from 'three'
+import { textured } from '../../../surfaces'
 import { bell, clamp } from '../../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
 import type { Look } from '../../../../../engine3d/characters/look'
@@ -459,7 +460,7 @@ export class Scenery {
         }
     }
     const deckG = new Group()
-    deckG.add(solid(merge(deck), this.bag, 1.5), solid(merge(floor), this.bag, 0))
+    deckG.add(textured('woodX', merge(deck), this.bag, 1.5), textured('woodX', merge(floor), this.bag, 0))
     const railG = new Group()
     railG.add(solid(merge(rails), this.bag, 1.5))
     g.add(deckG, railG)

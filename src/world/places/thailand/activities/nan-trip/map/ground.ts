@@ -4,6 +4,7 @@
 // spills over the edge onto the paper), cream roads with a dashed middle, a soft shadow under every tree and toy. On
 // the paper: little hills doodled like an old picture map and the border with Laos dashed in lilac.
 import { BufferAttribute, BufferGeometry, CanvasTexture, Mesh, MeshToonMaterial, ShaderMaterial, SRGBColorSpace } from 'three'
+import { addGrain } from '../../../surfaces'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { toonGradient } from '../../../../../engine3d/toon'
 import { BOARD, CLIFF_W, heightAt, hillAt, inNan, LAOS_X, PADDIES, wobble, type XZ } from './layout'
@@ -68,7 +69,7 @@ export function buildGround(bag: Bag, input: GroundInput) {
   tex.colorSpace = SRGBColorSpace
   tex.anisotropy = 4
   const mat = bag.add(new MeshToonMaterial({ map: tex, gradientMap: toonGradient() }))
-  return new Mesh(geo, mat)
+  return new Mesh(geo, addGrain(mat, 'paper'))
 }
 
 function paint({ river, roads, shadows, keep }: GroundInput) {

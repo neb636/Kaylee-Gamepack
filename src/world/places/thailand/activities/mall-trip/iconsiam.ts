@@ -10,6 +10,7 @@
 // And the drop-off in front (buildDropOff): the road with its markings, Thai painted kerbs (red and white; yellow and
 // white where a car may stop to let people out), a zebra crossing, a turning circle by the river, lamps, hedges.
 import { ExtrudeGeometry, Group, Path, Shape, Vector2, type BufferGeometry } from 'three'
+import { textured } from '../../surfaces'
 import type { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
@@ -355,7 +356,7 @@ export function buildDropOff(bag: Bag): Group {
   // The railing along the river walk.
   for (let i = 0; i < 15; i++) ground.push(P.box(0.06, 0.8, 0.06, WHITE, { at: [16.2, 0.4, -9 + i * 1.6] }))
   ground.push(P.box(0.08, 0.06, 23, WHITE, { at: [16.2, 0.8, 2.2] }))
-  root.add(solid(merge(ground), bag, 1.5))
+  root.add(textured('paint', merge(ground), bag, 1.5))
 
   // The paint (no outlines): edge lines, the drop-off bay's short dashes, the lane line, the zebra crossing with its
   // stop line, and arrows pointing the way the cars go.

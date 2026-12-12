@@ -4,6 +4,7 @@
 // pink mat, the monkeys' rock and ledge, and a flag on the rail for each round. The holds are made one by one
 // (golden.ts places them for each round).
 import { CatmullRomCurve3, Group, MeshBasicMaterial, Mesh, TubeGeometry, Vector3, type BufferGeometry, type Curve } from 'three'
+import { textured } from '../../../../surfaces'
 import type { Bag } from '../../../../../../engine3d/dispose'
 import { bake, merge, P, solid } from '../../../../../../engine3d/geo'
 import { PAL } from '../../../../../../engine3d/toon'
@@ -73,13 +74,13 @@ export function buildGolden(bag: Bag): Built {
     }
     floor.push(P.cyl(0.065, 0.065, 0.016, PAL.gold, { at: [fx, 0.008, fz] }, 10))
   }
-  add(solid(merge(floor), bag, 0))
+  add(textured('paint', merge(floor), bag, 0))
   const wall: BufferGeometry[] = [P.box(16, 7, 0.2, '#EBDDFF', { at: [0, 3.5, WALL_Z - 0.1] })]
   // A green hill, a sun and clouds, flat like the hall's.
   wall.push(dab(0, 0.4, 6.2, 2.6, '#CFF3E3'), dab(-4.4, 0.2, 2.4, 1.6, '#BDEBD5', WALL_Z + 0.04), dab(4.6, 0.3, 2.6, 1.8, '#BDEBD5', WALL_Z + 0.04))
   wall.push(dab(4.4, 5.0, 0.7, 0.7, '#FFE680'))
   for (const [cx, cy, s] of [[-2.6, 5.2, 1], [1.8, 5.6, 0.8], [-5.4, 4.6, 0.7]] as [number, number, number][]) wall.push(dab(cx, cy, 0.9 * s, 0.38 * s, '#FFFFFF'), dab(cx - 0.6 * s, cy - 0.08 * s, 0.55 * s, 0.3 * s, '#FFFFFF', WALL_Z + 0.06), dab(cx + 0.6 * s, cy - 0.06 * s, 0.5 * s, 0.28 * s, '#FFFFFF', WALL_Z + 0.06))
-  add(solid(merge(wall), bag, 0))
+  add(textured('paint', merge(wall), bag, 0))
 
   // ---- The painted elephants with kids riding (flat, inked); their trunks on their own pivots ----
   const trunks: Group[] = []

@@ -93,6 +93,7 @@ export function buildGround(kit: Kit): Ground {
         ].map(([dx, dz, c]) => P.sphere(0.07, c as string, { at: [0.05 + (dx as number), 0.9, -0.5 + (dz as number)] })),
       ],
       [-2.075, 0, -2.6],
+      { finish: 'woodZ' },
     ),
   )
   const stool = (x: number, z: number) => [P.cyl(0.17, 0.2, 0.06, STOOL, { at: [x, 0.42, z] }), P.cyl(0.13, 0.19, 0.4, STOOL, { at: [x, 0.2, z] })]
@@ -131,7 +132,7 @@ export function buildGround(kit: Kit): Ground {
       P.box(0.025, 0.09, 0.02, BRASS, { at: [0.33, 0.32, -0.355] }),
     ],
     [DIM.right - 0.36, 0, -4.45],
-    { rotY: Math.PI / 2 },
+    { rotY: Math.PI / 2, finish: 'woodX' },
   )
   // On the desk (they hop when she taps it), like on his: a big thermos, a jar, water bottles, a pot with blue and
   // white teacups on its lid, his golden piggy bank and the electric kettle.

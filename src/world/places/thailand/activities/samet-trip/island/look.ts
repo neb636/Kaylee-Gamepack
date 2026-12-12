@@ -4,6 +4,7 @@
 //   - twinkles: the crystal sand (anything near-white on the ground) glints here and there as she walks,
 // all from one shared clock (`LOOK.uTime`), set by whoever owns the scene each frame.
 import { MeshToonMaterial, type Material } from 'three'
+import { addGrain } from '../../../surfaces'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { toonGradient } from '../../../../../engine3d/toon'
 
@@ -79,5 +80,6 @@ export function lookMaterial(bag: Bag, o: { ground?: boolean; plants?: boolean; 
   }
   const key = m.customProgramCacheKey?.() ?? ''
   m.customProgramCacheKey = () => `${key}|look${o.ground ? 'g' : ''}${o.plants ? 'p' : ''}`
+  if (o.ground) addGrain(m, 'earth')
   return bag.add(m) as Material
 }

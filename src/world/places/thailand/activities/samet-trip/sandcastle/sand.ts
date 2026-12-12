@@ -13,6 +13,7 @@
 // waterline). The island's terrain under the patch is sunk out of sight (sinkGround) and the lagoon leaves the
 // inland part to this patch's water (Lagoon.setCut).
 import { BufferAttribute, BufferGeometry, Color, Mesh, MeshBasicMaterial, MeshToonMaterial } from 'three'
+import { addGrain } from '../../../surfaces'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { toonGradient } from '../../../../../engine3d/toon'
 import type { Terrain } from '../../../../../engine3d/terrain'
@@ -126,7 +127,7 @@ export class Sand {
     this.refresh(0, 0, nx - 1, nz - 1)
     this.geo.computeBoundingSphere()
     const mat = bag.add(new MeshToonMaterial({ color: '#ffffff', vertexColors: true, gradientMap: toonGradient() }))
-    this.mesh = new Mesh(bag.add(this.geo), mat)
+    this.mesh = new Mesh(bag.add(this.geo), addGrain(mat, 'earth'))
 
     // The water on top: the same grid, its points sunk under the sand where it's dry.
     this.wgeo = new BufferGeometry()

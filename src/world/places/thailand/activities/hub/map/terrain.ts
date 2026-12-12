@@ -3,6 +3,7 @@
 // places), the sea that foams along every shore, and the toy tray it all sits in. Everything here is still; world.ts
 // makes things move.
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DataTexture, DataUtils, Group, HalfFloatType, LinearFilter, Mesh, MeshToonMaterial, PlaneGeometry, RedFormat, ShaderMaterial, SRGBColorSpace } from 'three'
+import { addGrain } from '../../../surfaces'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, solid } from '../../../../../engine3d/geo'
 import { toonGradient } from '../../../../../engine3d/toon'
@@ -70,7 +71,7 @@ export function buildLand(field: Field, bag: Bag) {
   tex.colorSpace = SRGBColorSpace
   tex.anisotropy = 4
   const mat = bag.add(new MeshToonMaterial({ map: tex, gradientMap: toonGradient() }))
-  return new Mesh(geo, mat)
+  return new Mesh(geo, addGrain(mat, 'paper'))
 }
 
 /** A cheap wobble (about -1..1) so painted edges aren't ruler-straight. */

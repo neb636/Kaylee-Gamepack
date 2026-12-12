@@ -2,6 +2,7 @@
 // into the waiting room (healed patients sit on its bench), and the things to poke: the x-ray box (the patient's bones
 // wag), the parrot on its perch, the cat in its carrier, the treat jar and the scale. Greybox: shapes only.
 import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from 'three'
+import { textured } from '../../../../surfaces'
 import type { Bag } from '../../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../../engine3d/geo'
 import { PAL } from '../../../../../../engine3d/toon'
@@ -25,13 +26,13 @@ export function buildRoom(bag: Bag): Room {
   const add = <T extends Group | Mesh>(o: T) => (root.add(o), o)
   const z = ROOM.back
   // ---- Floor, walls and the waiting room behind the window ----
-  add(solid(merge([
+  add(textured('paint', merge([
     P.box(ROOM.x1 - ROOM.x0, 0.1, ROOM.front - z, '#F6F0FF', { at: [0, -0.05, (ROOM.front + z) / 2] }),
     ...Array.from({ length: 7 }, (_, i) => P.box(0.03, 0.004, ROOM.front - z, '#E4DAF7', { at: [ROOM.x0 + 0.85 + i * 0.85, 0.002, (ROOM.front + z) / 2] })),
     P.cyl(0.9, 0.9, 0.012, '#FFD6E6', { at: [0, 0.006, 0.55], scale: [1.5, 1, 0.7] }, 32),
   ]), bag, 0))
   const wall = (x0: number, x1: number, y0: number, y1: number) => P.box(x1 - x0, y1 - y0, 0.2, MINT_WALL, { at: [(x0 + x1) / 2, (y0 + y1) / 2, z - 0.1] })
-  add(solid(merge([
+  add(textured('paint', merge([
     wall(ROOM.x0, WINDOW.x0, 0, ROOM.height),
     wall(WINDOW.x1, ROOM.x1, 0, ROOM.height),
     wall(WINDOW.x0, WINDOW.x1, 0, WINDOW.y0),

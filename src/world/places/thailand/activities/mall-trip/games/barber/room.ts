@@ -2,6 +2,7 @@
 // big mirror in its bulb frame, the big chair (it pumps up and down and spins round), Kaylee's step stool, the waiting
 // bench, and the things to poke: the striped pole (it spins) and the jar of comb water (it bubbles). Greybox: shapes only.
 import { BufferGeometry, Color, Float32BufferAttribute, Group } from 'three'
+import { textured } from '../../../../surfaces'
 import type { Bag } from '../../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../../engine3d/geo'
 import { PAL } from '../../../../../../engine3d/toon'
@@ -60,8 +61,8 @@ export function buildRoom(bag: Bag): Room {
   // ---- The checkered floor and the walls ----
   const tiles = []
   for (let x = ROOM.x0; x < ROOM.x1; x += 0.5) for (let zz = z; zz < ROOM.front; zz += 0.5) tiles.push(P.box(0.5, 0.02, 0.5, (Math.round((x - ROOM.x0) / 0.5) + Math.round((zz - z) / 0.5)) % 2 ? '#2E2748' : '#FFFFFF', { at: [x + 0.25, -0.01, zz + 0.25] }))
-  add(solid(merge(tiles), bag, 0))
-  add(solid(merge([
+  add(textured('paint', merge(tiles), bag, 0))
+  add(textured('paint', merge([
     P.box(ROOM.x1 - ROOM.x0, ROOM.height, 0.2, WALL, { at: [(ROOM.x0 + ROOM.x1) / 2, ROOM.height / 2, z - 0.1] }),
     // A white skirting and a blue stripe of little combs along the wall.
     P.box(ROOM.x1 - ROOM.x0, 0.14, 0.03, '#FFFFFF', { at: [(ROOM.x0 + ROOM.x1) / 2, 0.07, z + 0.01] }),

@@ -5,9 +5,10 @@
 // the cuttlefish lives, hugging the bubble Bubbles the firefly is in (story.ts). Ko Kudi itself (a green hump with a
 // white beach and palms) sits on the horizon ahead.
 import { AdditiveBlending, BufferAttribute, CatmullRomCurve3, CircleGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RingGeometry, TubeGeometry, Vector3, type BufferGeometry, type Material } from 'three'
+import { surfaceMaterial } from '../../../surfaces'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { bake, merge, P, solid, solidMix } from '../../../../../engine3d/geo'
-import { PAL, toon } from '../../../../../engine3d/toon'
+import { PAL } from '../../../../../engine3d/toon'
 import { coralModel, urchinModel, type Model } from '../book/models'
 import { longtail, SNORKEL_BOAT } from '../../../trip/vehicles/boats'
 import { palmGeo, rng } from '../island/scenery'
@@ -100,7 +101,7 @@ export function bed(bag: Bag) {
   g.translate(0, 0, -18)
   g.setAttribute('color', new BufferAttribute(col, 3))
   g.computeVertexNormals()
-  const m = new Mesh(bag.add(g), toon('#ffffff', true))
+  const m = new Mesh(bag.add(g), surfaceMaterial('earth'))
   return m
 }
 export function bedHeight(x: number, z: number) {

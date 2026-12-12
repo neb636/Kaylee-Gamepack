@@ -24,6 +24,7 @@
 // first time), the home rival is a good sport on gold and the winner gives her their gift on silver, Mom and Dad
 // cheer. After a while with nothing done Sparkle says what to do (spendHint: glow first, then twice a visit at most).
 import { CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3, type BufferGeometry, type Object3D, type WebGLRenderer } from 'three'
+import { textured } from '../../../surfaces'
 import { bell, clamp, firstTime, sounds, spendHint, type Line } from '../../../../../../sdk'
 import { L } from '../../../lines'
 import type { Avatar } from '../../../characters/avatar'
@@ -945,7 +946,7 @@ export class CupGround extends Stage {
     ]
     for (const [x, z, r, h] of [[-26, -34, 14, 9], [-6, -40, 16, 12], [16, -38, 15, 10], [34, -30, 12, 8]]) parts.push(P.sphere(r, '#7FCB8F', { at: [x, 0, z], scale: [1, h / r, 0.7] }, 16))
     for (const [x, z, k] of [[-14, -12, 1.2], [-17, -6, 1], [15, -13, 1.1], [17, -5, 0.9], [-13, 2, 0.8], [14, 3, 0.9]]) parts.push(P.cyl(0.25 * k, 0.32 * k, 2.4 * k, '#A07A63', { at: [x, 1.2 * k, z] }, 8), P.sphere(1.7 * k, ['#5FAE7E', '#6FBF86'][Math.round(x) & 1], { at: [x, 3.2 * k, z] }, 10))
-    return solid(merge(parts), this.bag, 2)
+    return textured('earth', merge(parts), this.bag, 2)
   }
 
   /** The board on its posts: a checkered band on top, the three track tiles (each with a little picture of its track),

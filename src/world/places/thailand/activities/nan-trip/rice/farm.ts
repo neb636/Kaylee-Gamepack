@@ -7,6 +7,7 @@
 // Stop Time Cafe up on it, Sapan's rice steps on the valley's sides (what the deck looks out at), low clouds drifting
 // round them, and the far mountains all the way round. Lung Kham, the farmer, is built here too (his look and his ngob).
 import { BackSide, BufferAttribute, CanvasTexture, Color, CylinderGeometry, Euler, ExtrudeGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, Path, PlaneGeometry, Quaternion, RepeatWrapping, RingGeometry, Shape, SRGBColorSpace, Vector2, Vector3, type BufferGeometry } from 'three'
+import { textured } from '../../../surfaces'
 import type { Bag } from '../../../../../engine3d/dispose'
 import type { Look } from '../../../characters/looks'
 import { bake, blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
@@ -246,7 +247,7 @@ export function buildFarm(bag: Bag): Farm {
       ground.push(P.cyl(0.008, 0.008, 0.05, '#5FB47E', { at: [x, top + 0.025, z] }, 4))
     } else for (let k = 0; k < 3; k++) ground.push(P.cone(0.035, 0.14 + k * 0.03, k ? '#6FBF6A' : '#5FAE60', { at: [x + (k - 1) * 0.04, top + 0.06, z + (k % 2) * 0.03], rot: [(k - 1) * 0.25, 0, (k - 1) * 0.3] }, 4))
   }
-  root.add(solid(merge(ground), bag, 2))
+  root.add(textured('earth', merge(ground), bag, 2))
   // Soft patches of lighter and darker grass round the farm, so the flat ground isn't all one green (paint: no outline).
   const patches: BufferGeometry[] = []
   for (let i = 0; i < 46; i++) {
@@ -257,7 +258,7 @@ export function buildFarm(bag: Bag): Farm {
     const top = z < RISER_Z ? RISE : 0
     patches.push(P.cyl(r, r, 0.01, ['#93D586', '#7CC470', '#8FD27F', '#80C977'][i % 4], { at: [x, top + 0.004, z], rot: [0, rnd(i, 44) * 3, 0], scale: [1.5, 1, 0.8] }, 16))
   }
-  root.add(solid(merge(patches), bag, 0))
+  root.add(textured('earth', merge(patches), bag, 0))
 
   // ---- The water: each paddy's, the channel's, the fall down the step, the stream out of the pipe ----
   const water = new FarmWater(bag)
@@ -322,14 +323,16 @@ export function buildFarm(bag: Bag): Farm {
   for (let x = bw.x0; x < bw.x1 - 0.1; x += 0.23) wood.push(P.rbox(0.2, 0.06, bw.z1 - bw.z0, 0.012, rnd(x * 7) > 0.5 ? WOOD : WOOD_LIGHT, { at: [x + 0.1, bw.y - 0.03, (bw.z0 + bw.z1) / 2] }))
   for (const z of [bw.z0 + 0.06, bw.z1 - 0.06]) wood.push(P.box(bw.x1 - bw.x0, 0.06, 0.08, WOOD_DARK, { at: [(bw.x0 + bw.x1) / 2, bw.y - 0.08, z] }))
   for (let x = bw.x0 + 0.3; x < bw.x1; x += 1.8) wood.push(P.cyl(0.05, 0.05, 0.3, WOOD_DARK, { at: [x, bw.y - 0.18, bw.z1 - 0.05] }, 8))
+  root.add(textured('woodZ', merge(wood), bag))
+  const steps: BufferGeometry[] = []
   const [pz0, pz1] = BRIDGES[0]
-  for (let z = pz0; z < pz1 - 0.05; z += 0.2) wood.push(P.rbox(0.82, 0.05, 0.17, 0.01, rnd(z * 5) > 0.5 ? WOOD : WOOD_LIGHT, { at: [0, 0.035, z + 0.09] }))
-  for (const s of [-1, 1]) wood.push(P.box(0.06, 0.06, pz1 - pz0, WOOD_DARK, { at: [s * 0.36, 0.0, (pz0 + pz1) / 2] }))
+  for (let z = pz0; z < pz1 - 0.05; z += 0.2) steps.push(P.rbox(0.82, 0.05, 0.17, 0.01, rnd(z * 5) > 0.5 ? WOOD : WOOD_LIGHT, { at: [0, 0.035, z + 0.09] }))
+  for (const s of [-1, 1]) steps.push(P.box(0.06, 0.06, pz1 - pz0, WOOD_DARK, { at: [s * 0.36, 0.0, (pz0 + pz1) / 2] }))
   for (const sx of STAIRS) {
-    for (let k = 0; k < 3; k++) wood.push(P.rbox(0.76, 0.06, 0.2, 0.012, k % 2 ? WOOD_LIGHT : WOOD, { at: [sx, 0.12 + k * 0.14, RISER_Z + 0.42 - k * 0.17] }))
-    for (const s of [-1, 1]) wood.push(P.box(0.06, 0.5, 0.62, WOOD_DARK, { at: [sx + s * 0.4, 0.2, RISER_Z + 0.24], rot: [-0.62, 0, 0] }))
+    for (let k = 0; k < 3; k++) steps.push(P.rbox(0.76, 0.06, 0.2, 0.012, k % 2 ? WOOD_LIGHT : WOOD, { at: [sx, 0.12 + k * 0.14, RISER_Z + 0.42 - k * 0.17] }))
+    for (const s of [-1, 1]) steps.push(P.box(0.06, 0.5, 0.62, WOOD_DARK, { at: [sx + s * 0.4, 0.2, RISER_Z + 0.24], rot: [-0.62, 0, 0] }))
   }
-  root.add(solid(merge(wood), bag, 2))
+  root.add(textured('woodX', merge(steps), bag))
 
   // ---- The scarecrow, in a blue shirt and its floppy straw hat ----
   const scare = new Group()
@@ -370,7 +373,8 @@ export function buildFarm(bag: Bag): Farm {
   const bl = BENCH.len
   const by = BENCH.seat
   bench.add(
-    solid(
+    textured(
+      'woodX',
       merge([
         ...[-0.075, 0.075].map((z, k) => P.rbox(bl, 0.05, 0.14, 0.018, k ? WOOD_LIGHT : WOOD, { at: [0, by - 0.025, z] })),
         ...[-1, 1].flatMap((s) => [
@@ -616,7 +620,7 @@ function buildHill(bag: Bag) {
     parts.push(P.sphere(0.45 * s, TREES[(i + 1) % 4], { at: [x + 0.32 * s, y + 0.85 * s, z + 0.18 * s] }, 10))
     parts.push(P.sphere(0.4 * s, TREES[(i + 2) % 4], { at: [x - 0.25 * s, y + 1.35 * s, z - 0.1 * s] }, 10))
   }
-  return solid(merge(parts), bag, 2)
+  return textured('earth', merge(parts), bag, 2)
 }
 
 /** Sapan's rice steps (TERRACES), climbing the front of a round green hill: sandy risers under grass lips, each step
@@ -687,7 +691,7 @@ function terraces(bag: Bag) {
     }
   }
   const g = new Group()
-  g.add(solid(merge(allSides), bag, 2), solid(merge(allFlat), bag, 0))
+  g.add(textured('earth', merge(allSides), bag, 2), textured('earth', merge(allFlat), bag, 0))
   return g
 }
 

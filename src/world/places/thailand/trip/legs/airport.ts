@@ -5,6 +5,7 @@
 // and the family hop up the stairs, the wind on the apron blowing Kaylee's mane. The hall has a departure board, a row
 // of lounge chairs, orchids and the Thai flag; Kaylee wears what she packed (sunglasses up on her hat indoors).
 import { CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3, type Object3D, type WebGLRenderer } from 'three'
+import { textured } from '../../surfaces'
 import { bell, clamp, spendHint, wobble } from '../../../../../sdk'
 import type { Avatar } from '../../characters/avatar'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
@@ -91,8 +92,8 @@ export class Airport extends Stage {
     this.rig.fov = 34
     // ---- The hall: floor, back wall, the belt and the x-ray, the screen on its stand ----
     scene.add(
-      solid(merge([P.box(10.5, 0.1, 14, '#F4EEFF', { at: [-1.6, -0.05, 3.5] }), ...Array.from({ length: 10 }, (_, i) => P.box(0.03, 0.005, 13.9, '#E2DAF6', { at: [-6.6 + i * 1.05, 0.002, 3.5] }))]), bag, 0),
-      solid(merge([P.box(10.5, 3.4, 0.2, '#FFF7F0', { at: [-1.6, 1.7, -3.45] }), P.box(10.5, 0.3, 0.22, PAL.lavender, { at: [-1.6, 3.2, -3.44] }), P.rbox(2.2, 0.6, 0.08, 0.06, PAL.sky, { at: [-3.6, 2.5, -3.34] }), P.rbox(2.2, 0.6, 0.08, 0.06, PAL.mint, { at: [0.8, 2.5, -3.34] })]), bag, 2),
+      textured('paint', merge([P.box(10.5, 0.1, 14, '#F4EEFF', { at: [-1.6, -0.05, 3.5] }), ...Array.from({ length: 10 }, (_, i) => P.box(0.03, 0.005, 13.9, '#E2DAF6', { at: [-6.6 + i * 1.05, 0.002, 3.5] }))]), bag, 0),
+      textured('paint', merge([P.box(10.5, 3.4, 0.2, '#FFF7F0', { at: [-1.6, 1.7, -3.45] }), P.box(10.5, 0.3, 0.22, PAL.lavender, { at: [-1.6, 3.2, -3.44] }), P.rbox(2.2, 0.6, 0.08, 0.06, PAL.sky, { at: [-3.6, 2.5, -3.34] }), P.rbox(2.2, 0.6, 0.08, 0.06, PAL.mint, { at: [0.8, 2.5, -3.34] })]), bag, 2),
       solid(
         merge([
           // The departure board: a dark panel with bright rows and little planes on it (no words), a clock beside it.
@@ -112,7 +113,7 @@ export class Airport extends Stage {
         2,
       ),
       // The apron outside: a lavender-grey tarmac with yellow lines.
-      solid(merge([P.box(30, 0.1, 22, '#C9C4DE', { at: [GLASS_X + 15, -0.06, 1] }), ...Array.from({ length: 6 }, (_, i) => P.box(1.6, 0.01, 0.16, PAL.butter, { at: [GLASS_X + 2 + i * 3, 0.002, 2.4] }))]), bag, 0),
+      textured('paint', merge([P.box(30, 0.1, 22, '#C9C4DE', { at: [GLASS_X + 15, -0.06, 1] }), ...Array.from({ length: 6 }, (_, i) => P.box(1.6, 0.01, 0.16, PAL.butter, { at: [GLASS_X + 2 + i * 3, 0.002, 2.4] }))]), bag, 0),
     )
     scene.add(
       solid(

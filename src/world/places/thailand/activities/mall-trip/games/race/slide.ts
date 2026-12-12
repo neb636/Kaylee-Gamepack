@@ -4,9 +4,10 @@
 // ribbon board, and the dark hall behind (HarborLand's ceiling with its strip lights). Still things are merged into a
 // few meshes; what moves (the rail, the flags, the lamps, the bump stripes in her lane) comes back as its own piece.
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, PlaneGeometry, TubeGeometry, Vector3 } from 'three'
+import { addGrain } from '../../../../surfaces'
 import type { Bag } from '../../../../../../engine3d/dispose'
 import { bake, merge, P, solid, type V3 } from '../../../../../../engine3d/geo'
-import { PAL, toon, toonGradient } from '../../../../../../engine3d/toon'
+import { PAL, toonGradient } from '../../../../../../engine3d/toon'
 import { BOARD, CRESTS, DECK, FLAG_COLORS, FLAG_H, LAMPS, LANE_W, LANES, laneSlope, laneY, laneZ, PIT, RAIL_X, SLIDE, STEPS, stepAt } from './layout'
 
 export const RC = {
@@ -60,7 +61,7 @@ export function buildSlide(bag: Bag): Built {
   }
 
   // ---- The hall: the floor mats, and the dark back wall with its strip lights ----
-  const floor = new Mesh(bag.add(new PlaneGeometry(60, 60)), toon(RC.floor))
+  const floor = new Mesh(bag.add(new PlaneGeometry(60, 60)), addGrain(bag.add(new MeshToonMaterial({ color: RC.floor, gradientMap: toonGradient() })), 'paint'))
   floor.rotation.x = -Math.PI / 2
   root.add(floor)
   add(solid(merge([

@@ -5,6 +5,7 @@
 // of sea, rock and beach. The sea (the Thailand map's Sea, in Krabi's own emerald greens) foams along every shore and
 // round every rock tower, and goes pale over the sandbars (layout.ts SHOALS). It's a calm sea: no foam rings.
 import { BufferAttribute, BufferGeometry, CanvasTexture, Mesh, MeshToonMaterial, SRGBColorSpace } from 'three'
+import { addGrain } from '../../../surfaces'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { toonGradient } from '../../../../../engine3d/toon'
 import { smoothstep } from '../../../../../../sdk/math'
@@ -326,7 +327,7 @@ export function buildGround(bag: Bag, input: GroundInput) {
   tex.colorSpace = SRGBColorSpace
   tex.anisotropy = 4
   const mat = bag.add(new MeshToonMaterial({ map: tex, gradientMap: toonGradient() }))
-  return new Mesh(geo, mat)
+  return new Mesh(geo, addGrain(mat, 'paper'))
 }
 
 /** Ao Phang Nga's mangroves: along the top of the bay, where the creeks come out. */

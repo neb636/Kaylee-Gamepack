@@ -4,6 +4,7 @@
 // round (nature.ts). Each layer is merged into one mesh (two draw calls with its outline). And the cafe at the top of
 // the boardwalk (buildCafe).
 import { Group } from 'three'
+import { textured } from '../../../surfaces'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../engine3d/geo'
 import { BENCH, BOULDERS, CAFE, COUNTER, LAMYAI_BACK, MILK, RAIL, TROUGH } from './layout'
@@ -59,7 +60,7 @@ export function buildYard(bag: Bag) {
   // Tan dirt where the elephants have scuffed the gravel, and pebbles; the family's side is sandier.
   ground.push(...groundScatter(-9, 9, -12, -0.4, 3, 14, 30), ...groundScatter(-7, 8, 0.9, 6, 7, 4, 26))
   ground.push(P.box(16, 0.028, 4.5, '#E6DCC6', { at: [0, 0, 2.6] }))
-  root.add(solid(merge(ground), bag, 0))
+  root.add(textured('earth', merge(ground), bag, 0))
   // ---- The rail: galvanized pipes on posts, a thick one on top, a thinner one lower down ----
   const rail = []
   for (let x = RAIL.x0; x <= RAIL.x1 + 0.01; x += RAIL.posts) rail.push(P.cyl(0.065, 0.075, RAIL.top + 0.05, PIPE, { at: [x, (RAIL.top + 0.05) / 2, RAIL.z] }, 8), P.sphere(0.08, PIPE, { at: [x, RAIL.top + 0.05, RAIL.z] }, 8))
@@ -142,7 +143,7 @@ export function buildYard(bag: Bag) {
 export function buildCafe(bag: Bag) {
   const root = new Group()
   const z = CAFE.z
-  root.add(solid(merge([P.box(70, 0.1, 40, EARTH, { at: [0, -0.9, z - 18] }), P.box(70, 0.1, 6, '#E6DCC6', { at: [0, -0.85, z + 3] }), ...grassPatches(-30, 30, z - 36, z - 3, 4, 26).map((g) => g.translate(0, -0.85, 0))]), bag, 0))
+  root.add(textured('earth', merge([P.box(70, 0.1, 40, EARTH, { at: [0, -0.9, z - 18] }), P.box(70, 0.1, 6, '#E6DCC6', { at: [0, -0.85, z + 3] }), ...grassPatches(-30, 30, z - 36, z - 3, 4, 26).map((g) => g.translate(0, -0.85, 0))]), bag, 0))
   const sala = [
     // The deck, its planks and its edge.
     P.box(7.2, 0.14, 4.2, '#C99A6E', { at: [0, -0.07, z - 0.4] }),
@@ -164,7 +165,7 @@ export function buildCafe(bag: Bag) {
     P.cyl(0.13, 0.1, 0.2, '#E58E6C', { at: [0.35, 0.8, z - 1.3] }, 12),
     ...[0, 1, 2, 3, 4].map((i) => P.sphere(0.16, i % 2 ? FROND : FROND_DARK, { at: [0.35 + Math.sin(i * 1.3) * 0.12, 1.02 + (i % 2) * 0.06, z - 1.3 + Math.cos(i * 1.3) * 0.08], scale: [1.4, 0.5, 0.8], rot: [0, i, 0.3] }, 8)),
   ]
-  root.add(solid(merge(sala), bag, 2))
+  root.add(textured('woodX', merge(sala), bag, 2))
   root.add(meshPanel(bag, 6.2, 0.75, [0, 0.47, z - 2.35]))
   // The oil palms below, beyond the rail.
   const palms = []

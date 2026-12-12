@@ -9,6 +9,7 @@
 //   the mud, a monitor lizard swims past like a little crocodile, a kingfisher flashes blue. Dad snaps a photo.
 // - Paddle back out and everyone hops back into the longtail.
 import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3, type BufferGeometry, type PerspectiveCamera } from 'three'
+import { textured } from '../../../surfaces'
 import { bell, clamp } from '../../../../../../sdk'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import type { Shot } from '../../../../../engine3d/camera'
@@ -136,7 +137,7 @@ export class CaveStop implements BayPart {
   constructor(private bay: Bay) {
     const { bag, scene } = bay
     // ---- The hong's ring of cliffs ----
-    scene.add(solid(merge(RING.flatMap((r) => tower(r))), bag, 2.5))
+    scene.add(textured('earth', merge(RING.flatMap((r) => tower(r))), bag, 2.5))
     // ---- The tunnel: a ceiling that comes down low (drips hang from it), dark walls, dark water ----
     const ceiling: BufferGeometry[] = []
     // The rock block is wider than the walls under it (0.2 past their outer faces) and the walls stop short of its top
@@ -161,7 +162,7 @@ export class CaveStop implements BayPart {
     // Smooth dark walls (the columns behind them are lumpy).
     const wallH = top - 0.5
     for (const s of [-1, 1]) ceiling.push(P.box(0.4, wallH, TUNNEL.z0 - TUNNEL.z1 - 0.2, CAVE, { at: [TUNNEL.x + s * (TUNNEL.half + 0.2), wallH / 2, (TUNNEL.z0 + TUNNEL.z1) / 2] }))
-    scene.add(solid(merge(ceiling), bag, 2))
+    scene.add(textured('earth', merge(ceiling), bag, 2))
     const dark = new Mesh(bag.add(new PlaneGeometry(TUNNEL.half * 2, TUNNEL.z0 - TUNNEL.z1)), bag.add(new MeshBasicMaterial({ color: '#3F5E66', polygonOffset: true, polygonOffsetFactor: -2 })))
     dark.rotation.x = -Math.PI / 2
     dark.position.set(TUNNEL.x, 0.01, (TUNNEL.z0 + TUNNEL.z1) / 2)
