@@ -1,0 +1,40 @@
+{
+  "title": "New eyes across the cast",
+  "checkIn": "fix",
+  "kaylee": "59 more friends have expressive eyes and brows. Try Design → Eyes on any of the 121 code-built characters. The three unicorns keep the eyes in their models.",
+  "questions": [],
+  "reels": [],
+  "tableReads": [],
+  "links": [
+    {
+      "label": "Try Maple",
+      "hash": "#/world/characters/maple?shot=face&zoom=1.35"
+    },
+    {
+      "label": "Try the village cat",
+      "hash": "#/world/characters/cat?shot=face&zoom=1.4"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "Thailand",
+      "caption": "The hornbill’s eyes clear her beak. The cap sits high enough to show the brows.",
+      "after": "pics/cast-0.jpg"
+    },
+    {
+      "title": "The Poles",
+      "caption": "Look for Papa’s thick brows, the tiny dots on the Arctic fox and the sleepy lids on the elephant seal.",
+      "after": "pics/cast-1.jpg"
+    },
+    {
+      "title": "Canada",
+      "caption": "Lulu keeps her ruby irises. Her chick has big brown eyes. Watch Maple’s brow lift as she waves at the end of the reel.",
+      "after": "pics/cast-2.jpg"
+    },
+    {
+      "title": "China",
+      "caption": "The brows follow each face, including Ye Ye’s white tufts.",
+      "after": "pics/cast-3.jpg"
+    }
+  ]
+}
