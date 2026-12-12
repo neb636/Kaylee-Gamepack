@@ -7,7 +7,7 @@
   "page": "thailand-samet-hideseek.html",
   "audio": "thailand-samet-hideseek.mp3",
   "lines": 53,
-  "seconds": 64,
+  "seconds": 67,
   "missing": 0,
   "names": 0,
   "flags": [],
@@ -23,11 +23,11 @@
       "key": "samet.hideseek.close",
       "part": "samet › hideseek",
       "when": "Dad says what's happening and plays it up in his own voice; Sparkle counts with Kaylee (her eyes shut), says what to do once a round, and after a while with nothing done; Kaylee never talks (she giggles).",
-      "ms": 1814,
+      "ms": 1837,
       "flags": [],
       "span": [
         0,
-        1.81
+        1.84
       ]
     },
     {
@@ -45,8 +45,8 @@
       "ms": 1744,
       "flags": [],
       "span": [
-        3.43,
-        5.18
+        3.46,
+        5.2
       ]
     },
     {
@@ -64,8 +64,8 @@
       "ms": 467,
       "flags": [],
       "span": [
-        5.53,
-        5.99
+        5.55,
+        6.02
       ]
     },
     {
@@ -83,8 +83,8 @@
       "ms": 648,
       "flags": [],
       "span": [
-        6.34,
-        6.99
+        6.37,
+        7.02
       ]
     },
     {
@@ -102,8 +102,8 @@
       "ms": 679,
       "flags": [],
       "span": [
-        7.34,
-        8.02
+        7.37,
+        8.04
       ]
     },
     {
@@ -121,8 +121,8 @@
       "ms": 882,
       "flags": [],
       "span": [
-        8.37,
-        9.25
+        8.39,
+        9.28
       ]
     },
     {
@@ -140,8 +140,8 @@
       "ms": 765,
       "flags": [],
       "span": [
-        9.6,
-        10.37
+        9.63,
+        10.39
       ]
     },
     {
@@ -159,8 +159,8 @@
       "ms": 710,
       "flags": [],
       "span": [
-        10.72,
-        11.43
+        10.74,
+        11.46
       ]
     },
     {
@@ -178,8 +178,8 @@
       "ms": 527,
       "flags": [],
       "span": [
-        11.78,
-        12.3
+        11.81,
+        12.34
       ]
     },
     {
@@ -197,8 +197,8 @@
       "ms": 749,
       "flags": [],
       "span": [
-        12.65,
-        13.4
+        12.69,
+        13.44
       ]
     },
     {
@@ -216,8 +216,8 @@
       "ms": 568,
       "flags": [],
       "span": [
-        13.75,
-        14.32
+        13.79,
+        14.35
       ]
     },
     {
@@ -232,11 +232,11 @@
       "key": "samet.hideseek.dadCount.0",
       "part": "samet › hideseek › dadCount",
       "when": "",
-      "ms": 722,
+      "ms": 616,
       "flags": [],
       "span": [
-        15.94,
-        16.66
+        15.97,
+        16.59
       ]
     },
     {
@@ -251,11 +251,11 @@
       "key": "samet.hideseek.dadCount.1",
       "part": "samet › hideseek › dadCount",
       "when": "",
-      "ms": 516,
+      "ms": 582,
       "flags": [],
       "span": [
-        17.01,
-        17.53
+        16.94,
+        17.52
       ]
     },
     {
@@ -270,11 +270,11 @@
       "key": "samet.hideseek.dadCount.2",
       "part": "samet › hideseek › dadCount",
       "when": "",
-      "ms": 463,
+      "ms": 607,
       "flags": [],
       "span": [
-        17.88,
-        18.34
+        17.87,
+        18.48
       ]
     },
     {
@@ -289,11 +289,11 @@
       "key": "samet.hideseek.dadCount.3",
       "part": "samet › hideseek › dadCount",
       "when": "",
-      "ms": 640,
+      "ms": 805,
       "flags": [],
       "span": [
-        18.69,
-        19.33
+        18.83,
+        19.63
       ]
     },
     {
@@ -308,11 +308,11 @@
       "key": "samet.hideseek.dadCount.4",
       "part": "samet › hideseek › dadCount",
       "when": "",
-      "ms": 640,
+      "ms": 687,
       "flags": [],
       "span": [
-        19.69,
-        20.33
+        19.98,
+        20.67
       ]
     },
     {
@@ -327,11 +327,11 @@
       "key": "samet.hideseek.dadCount.5",
       "part": "samet › hideseek › dadCount",
       "when": "",
-      "ms": 560,
+      "ms": 732,
       "flags": [],
       "span": [
-        20.68,
-        21.24
+        21.02,
+        21.75
       ]
     },
     {
@@ -346,11 +346,11 @@
       "key": "samet.hideseek.dadCount.6",
       "part": "samet › hideseek › dadCount",
       "when": "",
-      "ms": 560,
+      "ms": 678,
       "flags": [],
       "span": [
-        21.59,
-        22.15
+        22.1,
+        22.78
       ]
     },
     {
@@ -365,11 +365,11 @@
       "key": "samet.hideseek.dadCount.7",
       "part": "samet › hideseek › dadCount",
       "when": "",
-      "ms": 560,
+      "ms": 539,
       "flags": [],
       "span": [
-        22.5,
-        23.06
+        23.13,
+        23.67
       ]
     },
     {
@@ -384,11 +384,11 @@
       "key": "samet.hideseek.dadCount.8",
       "part": "samet › hideseek › dadCount",
       "when": "",
-      "ms": 698,
+      "ms": 711,
       "flags": [],
       "span": [
-        23.41,
-        24.11
+        24.02,
+        24.73
       ]
     },
     {
@@ -403,11 +403,11 @@
       "key": "samet.hideseek.dadCount.9",
       "part": "samet › hideseek › dadCount",
       "when": "",
-      "ms": 708,
+      "ms": 585,
       "flags": [],
       "span": [
-        24.46,
-        25.17
+        25.08,
+        25.66
       ]
     },
     {
@@ -422,11 +422,11 @@
       "key": "samet.hideseek.dadCount.10",
       "part": "samet › hideseek › dadCount",
       "when": "",
-      "ms": 962,
+      "ms": 723,
       "flags": [],
       "span": [
-        25.52,
-        26.48
+        26.01,
+        26.74
       ]
     },
     {
@@ -441,11 +441,11 @@
       "key": "samet.hideseek.dadCount.11",
       "part": "samet › hideseek › dadCount",
       "when": "",
-      "ms": 640,
+      "ms": 728,
       "flags": [],
       "span": [
-        26.83,
-        27.47
+        27.09,
+        27.82
       ]
     },
     {
@@ -462,8 +462,8 @@
       "ms": 1571,
       "flags": [],
       "span": [
-        29.09,
-        30.66
+        29.44,
+        31.01
       ]
     },
     {
@@ -480,8 +480,8 @@
       "ms": 1678,
       "flags": [],
       "span": [
-        31.01,
-        32.69
+        31.36,
+        33.04
       ]
     },
     {
@@ -499,8 +499,8 @@
       "ms": 1331,
       "flags": [],
       "span": [
-        34.31,
-        35.64
+        34.67,
+        36
       ]
     },
     {
@@ -518,8 +518,8 @@
       "ms": 1719,
       "flags": [],
       "span": [
-        35.99,
-        37.71
+        36.35,
+        38.07
       ]
     },
     {
@@ -534,11 +534,11 @@
       "key": "samet.hideseek.found.0",
       "part": "samet › hideseek › found",
       "when": "",
-      "ms": 1040,
+      "ms": 1068,
       "flags": [],
       "span": [
-        39.33,
-        40.37
+        39.69,
+        40.75
       ]
     },
     {
@@ -553,11 +553,11 @@
       "key": "samet.hideseek.found.1",
       "part": "samet › hideseek › found",
       "when": "",
-      "ms": 1617,
+      "ms": 1759,
       "flags": [],
       "span": [
-        40.72,
-        42.34
+        41.1,
+        42.86
       ]
     },
     {
@@ -572,11 +572,11 @@
       "key": "samet.hideseek.found.2",
       "part": "samet › hideseek › found",
       "when": "",
-      "ms": 1120,
+      "ms": 990,
       "flags": [],
       "span": [
-        42.69,
-        43.81
+        43.21,
+        44.2
       ]
     },
     {
@@ -590,11 +590,11 @@
       "key": "samet.hideseek.achoo",
       "part": "samet › hideseek",
       "when": "",
-      "ms": 2158,
+      "ms": 2133,
       "flags": [],
       "span": [
-        45.43,
-        47.58
+        45.82,
+        47.96
       ]
     },
     {
@@ -608,11 +608,11 @@
       "key": "samet.hideseek.hehe",
       "part": "samet › hideseek",
       "when": "",
-      "ms": 875,
+      "ms": 1360,
       "flags": [],
       "span": [
-        47.93,
-        48.81
+        48.31,
+        49.67
       ]
     },
     {
@@ -626,11 +626,11 @@
       "key": "samet.hideseek.here",
       "part": "samet › hideseek",
       "when": "",
-      "ms": 960,
+      "ms": 933,
       "flags": [],
       "span": [
-        49.16,
-        50.12
+        50.02,
+        50.95
       ]
     },
     {
@@ -644,11 +644,11 @@
       "key": "samet.hideseek.came",
       "part": "samet › hideseek",
       "when": "",
-      "ms": 1515,
+      "ms": 1881,
       "flags": [],
       "span": [
-        50.47,
-        51.98
+        51.3,
+        53.18
       ]
     },
     {
@@ -662,11 +662,11 @@
       "key": "samet.hideseek.myTurn",
       "part": "samet › hideseek",
       "when": "",
-      "ms": 1778,
+      "ms": 2051,
       "flags": [],
       "span": [
-        52.33,
-        54.11
+        53.53,
+        55.59
       ]
     },
     {
@@ -683,8 +683,8 @@
       "ms": 1673,
       "flags": [],
       "span": [
-        54.46,
-        56.13
+        55.94,
+        57.61
       ]
     },
     {
@@ -698,11 +698,11 @@
       "key": "samet.hideseek.peek",
       "part": "samet › hideseek",
       "when": "",
-      "ms": 1598,
+      "ms": 1721,
       "flags": [],
       "span": [
-        56.48,
-        58.08
+        57.96,
+        59.68
       ]
     },
     {
@@ -716,11 +716,11 @@
       "key": "samet.hideseek.ready",
       "part": "samet › hideseek",
       "when": "",
-      "ms": 1202,
+      "ms": 1044,
       "flags": [],
       "span": [
-        58.43,
-        59.64
+        60.03,
+        61.08
       ]
     },
     {
@@ -735,11 +735,11 @@
       "key": "samet.hideseek.look.0",
       "part": "samet › hideseek › look",
       "when": "",
-      "ms": 1120,
+      "ms": 858,
       "flags": [],
       "span": [
-        61.26,
-        62.38
+        62.7,
+        63.56
       ]
     },
     {
@@ -754,11 +754,11 @@
       "key": "samet.hideseek.look.1",
       "part": "samet › hideseek › look",
       "when": "",
-      "ms": 880,
+      "ms": 940,
       "flags": [],
       "span": [
-        62.73,
-        63.61
+        63.91,
+        64.85
       ]
     },
     {
@@ -773,11 +773,11 @@
       "key": "samet.hideseek.look.2",
       "part": "samet › hideseek › look",
       "when": "",
-      "ms": 1508,
+      "ms": 2036,
       "flags": [],
       "span": [
-        63.96,
-        65.47
+        65.2,
+        67.23
       ]
     },
     {
@@ -791,11 +791,11 @@
       "key": "samet.hideseek.mommy",
       "part": "samet › hideseek",
       "when": "",
-      "ms": 1043,
+      "ms": 951,
       "flags": [],
       "span": [
-        67.09,
-        68.14
+        68.85,
+        69.8
       ]
     },
     {
@@ -813,8 +813,8 @@
       "ms": 2664,
       "flags": [],
       "span": [
-        69.76,
-        72.36
+        71.42,
+        74.03
       ]
     },
     {
@@ -832,8 +832,8 @@
       "ms": 2784,
       "flags": [],
       "span": [
-        72.71,
-        75.44
+        74.38,
+        77.11
       ]
     },
     {
@@ -847,11 +847,11 @@
       "key": "samet.hideseek.wrongWay",
       "part": "samet › hideseek",
       "when": "",
-      "ms": 1822,
+      "ms": 2026,
       "flags": [],
       "span": [
-        77.06,
-        78.89
+        78.74,
+        80.77
       ]
     },
     {
@@ -865,11 +865,11 @@
       "key": "samet.hideseek.giveUp",
       "part": "samet › hideseek",
       "when": "",
-      "ms": 2435,
+      "ms": 2374,
       "flags": [],
       "span": [
-        79.24,
-        81.67
+        81.12,
+        83.49
       ]
     },
     {
@@ -883,11 +883,11 @@
       "key": "samet.hideseek.win",
       "part": "samet › hideseek",
       "when": "",
-      "ms": 2291,
+      "ms": 2283,
       "flags": [],
       "span": [
-        82.02,
-        84.31
+        83.84,
+        86.12
       ]
     },
     {
@@ -904,8 +904,8 @@
       "ms": 1485,
       "flags": [],
       "span": [
-        84.66,
-        86.15
+        86.47,
+        87.96
       ]
     },
     {
@@ -920,11 +920,11 @@
       "key": "samet.hideseek.spotted.0",
       "part": "samet › hideseek › spotted",
       "when": "",
-      "ms": 960,
+      "ms": 823,
       "flags": [],
       "span": [
-        87.77,
-        88.73
+        89.58,
+        90.4
       ]
     },
     {
@@ -939,11 +939,11 @@
       "key": "samet.hideseek.spotted.1",
       "part": "samet › hideseek › spotted",
       "when": "",
-      "ms": 941,
+      "ms": 1360,
       "flags": [],
       "span": [
-        89.08,
-        90.02
+        90.75,
+        92.11
       ]
     },
     {
@@ -957,11 +957,11 @@
       "key": "samet.hideseek.boo",
       "part": "samet › hideseek",
       "when": "",
-      "ms": 1469,
+      "ms": 1967,
       "flags": [],
       "span": [
-        91.64,
-        93.11
+        93.73,
+        95.7
       ]
     },
     {
@@ -979,8 +979,8 @@
       "ms": 2332,
       "flags": [],
       "span": [
-        94.73,
-        97.06
+        97.32,
+        99.66
       ]
     },
     {
@@ -998,8 +998,8 @@
       "ms": 1658,
       "flags": [],
       "span": [
-        97.41,
-        99.08
+        100.01,
+        101.67
       ]
     }
   ]
