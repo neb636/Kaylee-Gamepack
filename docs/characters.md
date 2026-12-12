@@ -57,8 +57,13 @@ pose (lean, settle); never jump between poses in one frame.
   all round read bug-eyed), a glossy ball lit from one side for both eyes, with the lid's shadow, a glowing iris, a big
   shine and a glint (at 80% white), sunk in a soft socket; `pupil`, `hood` (the lid down: calm, sleepy) and `cheek` (the lower
   lid pushed up: a smile in the eyes) are for it). Round eyes start from their animal's `ROUND_EYE` (`eyes.ts`), so `eye: { style: 'round' }` is enough;
-  a panda's patches and a monkey's mask grow round them. Brows: `brow: { style, color, gap, thickness, length, angle }`, style
-  soft/arch/straight/bushy/comma (a short thick dash, for round eyes); leave `brow` unset to keep the head's own brows, `null` for none. Every number is clamped to
+  a panda's patches and a monkey's mask grow round them. `y` moves both eyes up or down the face a little (patches,
+  glasses and brows follow). Brows: `brow: { style, color, gap, slide, angle, length, thickness, arch, peak, inner, outer, soft, hairs }`.
+  The style is a starting shape (`BROW_STYLE` in `eyes.ts`): `soft` (a thin arc), `line` (long and fine, a few hairs),
+  `bold` (thick, pointed both ends), `swoop` (a round inner end sweeping out to a point), `comma` (a short thick dash),
+  `dot` (a tiny round dash), `straight`, `bushy`. Then bend it: `arch` and `peak` (how high the curve is and where),
+  `inner` and `outer` (each end from a point to a round end), `soft` (a feathered edge) and `hairs` (frayed, furry);
+  set only what differs from the style. Leave `brow` unset to keep the head's own brows, `null` for none. Every number is clamped to
   `EYE_RANGE` / `BROW_RANGE`, so eyes differ like people's without changing style. Each animal has a starting eye
   under the look's props (`SPECIES_EYE` in `eyes.ts`: size, spacing, iris position, a lighter iris on dark fur), so a
   new monkey starts from `eye: {}`; when a lab tweak suits every one of that animal, move it there. A look without `eye` still gets the
@@ -69,10 +74,12 @@ pose (lean, settle); never jump between poses in one frame.
     (`bearEye`). A new bear needs nothing. Its own `eye` props go over the bears' eyes, so only set what differs (Moon
     sets the user's exact browns). To give another animal one eye for every look, add it to `EYE_FOR`.
   - **Every dog (`puppy`) has the dogs' eyes the same way** (2026-12-11, the user's pick, tuned on the barber's
-    spiky-hair pup): round, small and low, iris looking a little down, no lashes, short comma brows. The shape is
+    spiky-hair pup): round, small and low, iris looking a little down, no lashes, `swoop` brows (2026-12-12, from the
+    user's golden dog picture). The shape is
     `ROUND_EYE.puppy`, the brows `DOG_BROW`, the colors from the fur (`dogEye`).
   - **Every elephant has the elephants' eyes the same way** (2026-12-11, the user's pick, tuned on the vet's elephant
-    patient): round, dark brown iris looking a little down, a touch of cheek, no lashes, comma brows set wide. The shape
+    patient): round, dark brown iris looking a little down, a touch of cheek, no lashes, fine `line` brows set high
+    (2026-12-12, from the user's elephant picture). The shape
     is `ROUND_EYE.elephant`, the brows `ELEPHANT_BROW`, the brow color from the fur (`elephantEye`). Baan Chang's
     hand-built elephants (`chang/elephant.ts`) aren't on the rig and keep their own eyes.
   - **Every monkey has the monkeys' eyes the same way** (2026-12-11, the user's pick, tuned on Muay Thai's coach):
