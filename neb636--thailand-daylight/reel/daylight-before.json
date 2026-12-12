@@ -4,22 +4,43 @@
   "title": "Daylight before",
   "video": "daylight-before.mp4",
   "gif": "daylight-before.gif",
-  "seconds": 13,
+  "seconds": 23,
   "browser": "webkit",
   "viewport": "ipad-landscape",
   "moments": [
     {
       "name": "Thailand hub upstairs",
       "where": "#/world/thailand/hub/upstairs?at=pillows",
-      "seconds": 5,
-      "fps": 25.6,
+      "seconds": 3,
+      "fps": 42.1,
+      "status": "ok"
+    },
+    {
+      "name": "Canada hub map",
+      "where": "#/world/canada/hub/map",
+      "seconds": 3,
+      "fps": 59.8,
+      "status": "ok"
+    },
+    {
+      "name": "Poles slide top",
+      "where": "#/world/poles/slide/top",
+      "seconds": 3,
+      "fps": 57.8,
+      "status": "ok"
+    },
+    {
+      "name": "China wall leg1",
+      "where": "#/world/china/wall/leg1?seed=7",
+      "seconds": 3,
+      "fps": 53.8,
       "status": "ok"
     },
     {
       "name": "Thailand boat trip map",
       "where": "#/world/thailand/boat-trip/map",
-      "seconds": 5,
-      "fps": 50.4,
+      "seconds": 3,
+      "fps": 68.3,
       "status": "ok"
     }
   ]
