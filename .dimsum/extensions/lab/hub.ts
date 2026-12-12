@@ -396,12 +396,13 @@ export class LabHub {
     const agent = e.agent ?? e.makeAgent?.();
     if (!agent) throw new Error("The lab has no agent session: show its tab and try again.");
     e.agent = agent;
+    // Opened before the prompt is filled in: if that fails, the person still sees the agent they asked for.
+    const unfolded = e.unfold?.() ?? false;
     await chip();
     const attach = (name: string, bytes: Uint8Array) => this.ctx.commands.execute("agent.composer.attachBytes", { workspaceId, viewId: agent, name, bytes });
     if (shot) await attach(`${pngName(`lab-${e.here?.label ?? "view"}`.toLowerCase())}.png`, shot);
     if (picture.attach) await attach(`${picture.attach.name}.png`, picture.attach.data);
     if (text) await this.ctx.commands.execute("agent.composer.setDraft", { workspaceId, viewId: agent, text, mode: "append" });
-    const unfolded = e.unfold?.() ?? false;
     const focus = () => void this.ctx.commands.execute("agent.composer.focus", { workspaceId, viewId: agent }).catch(() => undefined);
     if (unfolded) setTimeout(focus, 400);
     else focus();

@@ -66,9 +66,8 @@ export function useLab(kind: LabTabId, props: LabViewProps) {
     setFrameKey((k) => k + 1);
   };
   entry.unfold = () => {
-    if (saved.agentOpen && agent) return false;
     setState({ agentOpen: true });
-    return true;
+    return !(saved.agentOpen && agent);
   };
   // A block body: an effect must return nothing or a clean-up function.
   useEffect(() => {
