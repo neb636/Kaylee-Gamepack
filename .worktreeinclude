@@ -12,6 +12,3 @@ art/source/world/
 
 # Raw ElevenLabs sfx takes kept for re-processing
 art/source/sfx/
-
-# Dad's Blender export, the source scripts/dad-texture.mjs recolors (the lab's Colors → dad.texture)
-art/source/models/
