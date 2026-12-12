@@ -54,21 +54,21 @@
       "name": "boat soft",
       "where": "boat",
       "seconds": 2.65,
-      "fps": 18.5,
+      "fps": 29.6,
       "status": "ok"
     },
     {
       "name": "boat sun",
       "where": "boat",
       "seconds": 2.65,
-      "fps": 18.3,
+      "fps": 17.1,
       "status": "ok"
     },
     {
       "name": "boat moon",
       "where": "boat",
       "seconds": 2.65,
-      "fps": 10.3,
+      "fps": 19.5,
       "status": "ok"
     }
   ]
