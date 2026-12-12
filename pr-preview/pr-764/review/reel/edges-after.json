@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "edges-after",
+  "title": "Edges after",
+  "video": "edges-after.mp4",
+  "gif": "edges-after.gif",
+  "seconds": 20,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Thailand hub street",
+      "where": "#/world/thailand/hub/street",
+      "seconds": 5,
+      "fps": 31.5,
+      "status": "ok"
+    },
+    {
+      "name": "Canada bike green",
+      "where": "#/world/canada/bike/green",
+      "seconds": 5,
+      "fps": 54.2,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand samet trip snorkel",
+      "where": "#/world/thailand/samet-trip/snorkel?round=float",
+      "seconds": 5,
+      "fps": 38.4,
+      "status": "ok"
+    }
+  ]
+}

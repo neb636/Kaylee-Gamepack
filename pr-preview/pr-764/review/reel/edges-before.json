@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "edges-before",
+  "title": "Edges before",
+  "video": "edges-before.mp4",
+  "gif": "edges-before.gif",
+  "seconds": 20,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Thailand hub street",
+      "where": "#/world/thailand/hub/street",
+      "seconds": 5,
+      "fps": 30.3,
+      "status": "ok"
+    },
+    {
+      "name": "Canada bike green",
+      "where": "#/world/canada/bike/green",
+      "seconds": 5,
+      "fps": 47.9,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand samet trip snorkel",
+      "where": "#/world/thailand/samet-trip/snorkel?round=float",
+      "seconds": 5,
+      "fps": 35.6,
+      "status": "ok"
+    }
+  ]
+}
