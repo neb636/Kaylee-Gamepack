@@ -1,0 +1,24 @@
+{
+  "title": "Thailand: a little texture everywhere",
+  "checkIn": "fix",
+  "kaylee": "Every 3D scene and map looks a little less flat: wooden things have faint grain, and grass, earth and sand have soft patches. Nothing plays differently.",
+  "questions": [
+    "Wood grain: right, fainter, or stronger?",
+    "Ground patches: right, fainter, or stronger?",
+    "Is this enough for a quick pass, or should water get a small touch too?"
+  ],
+  "pictures": [
+    { "title": "Rice farm, close up", "before": "pics/rice-close-before.jpg", "after": "pics/rice-close-after.jpg", "caption": "Each plank has its own tone and a faint grain. The lawn has soft patches. Same light, same water, same layout." },
+    { "title": "Rice farm", "before": "pics/rice-before.jpg", "after": "pics/rice-after.jpg", "caption": "The whole scene: the hut, fence, benches and boardwalk." },
+    { "title": "The pier", "before": "pics/pier-before.jpg", "after": "pics/pier-after.jpg", "caption": "Pier planks and sand. The water is untouched." },
+    { "title": "Salt wells", "before": "pics/salt-before.jpg", "after": "pics/salt-after.jpg", "caption": "The earth floor and the wooden hut." },
+    { "title": "The café deck", "before": "pics/rice-deck-before.jpg", "after": "pics/rice-deck-after.jpg", "caption": "Deck boards and posts." },
+    { "title": "The boardwalk", "before": "pics/boardwalk-before.jpg", "after": "pics/boardwalk-after.jpg", "caption": "Tree trunks, the walkway and the sand." },
+    { "title": "Nan map", "before": "pics/nan-map-before.jpg", "after": "pics/nan-map-after.jpg", "caption": "Maps get a fine speckle on the land. It stays calm." }
+  ],
+  "links": [
+    { "label": "Rice farm", "hash": "#/world/thailand/nan-trip/rice?round=plant" },
+    { "label": "The pier", "hash": "#/world/thailand/boat-trip/pier" },
+    { "label": "Thailand map", "hash": "#/world/thailand/hub/map" }
+  ]
+}
