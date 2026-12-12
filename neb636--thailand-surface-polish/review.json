@@ -1,0 +1,12 @@
+{
+  "title":"A lighter touch across Thailand",
+  "checkIn":"fix",
+  "kaylee":"Follow the wood grain along the boardwalk and look for tiny flowers on the four maps. The light, shadows and water are the same as before.",
+  "links":[{"label":"Turn the map","hash":"#/world/thailand/hub/map"},{"label":"Cross the boardwalk","hash":"#/world/thailand/boat-trip/boardwalk"},{"label":"Plant rice","hash":"#/world/thailand/nan-trip/rice?round=plant"}],
+  "pictures":[
+    {"title":"Grain on the boards at Baan Chang","before":"pics/boardwalk-before.jpg","after":"pics/boardwalk-after.jpg"},
+    {"title":"Paper, gold trim and flowers on all four maps","before":"pics/thailand-map-before.jpg","after":"pics/thailand-map-after.jpg"},
+    {"title":"Grass and the paths between paddies in Nan","before":"pics/rice-before.jpg","after":"pics/rice-after.jpg"},
+    {"title":"A finer finish on painted walls","before":"pics/barber-before.jpg","after":"pics/barber-after.jpg"}
+  ]
+}
