@@ -10,6 +10,7 @@ import { BoxGeometry, BufferAttribute, CapsuleGeometry, Color, ConeGeometry, Cyl
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Bag } from './dispose'
+import { GOLDEN } from './look'
 import { makeHull } from './outline'
 import { radialAlpha, softTexture } from './softTexture'
 import { toon } from './toon'
@@ -204,4 +205,5 @@ export function blobShadow(r: number, bag: Bag) {
   return m
 }
 let blobMat: MeshBasicMaterial | null = null
-const blobMaterial = () => (blobMat ??= new MeshBasicMaterial({ map: blobTexture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }))
+// (Not drawn where the sun casts real shadows: goldenLook.ts.)
+const blobMaterial = () => (blobMat ??= new MeshBasicMaterial({ map: blobTexture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, visible: !GOLDEN }))

@@ -6,10 +6,11 @@
 // threshing basket and the straw pile, the buffalo in its wallow, ducks and a frog, the hill behind with its trees and
 // Stop Time Cafe up on it, Sapan's rice steps on the valley's sides (what the deck looks out at), low clouds drifting
 // round them, and the far mountains all the way round. Lung Kham, the farmer, is built here too (his look and his ngob).
-import { BackSide, BufferAttribute, CanvasTexture, Color, CylinderGeometry, Euler, ExtrudeGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, Path, PlaneGeometry, Quaternion, RepeatWrapping, RingGeometry, Shape, SRGBColorSpace, Vector2, Vector3, type BufferGeometry } from 'three'
+import { BackSide, BufferAttribute, CanvasTexture, Color, CylinderGeometry, Euler, ExtrudeGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, Path, PlaneGeometry, Quaternion, RepeatWrapping, RingGeometry, Shape, SRGBColorSpace, Vector2, Vector3, type BufferGeometry, type Object3D } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import type { Look } from '../../../characters/looks'
-import { bake, blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
+import { blobShadow } from '../../../../../engine3d/geo'
+import { GOLDEN } from '../../../../../engine3d/look'
 import { PAL } from '../../../../../engine3d/toon'
 import {
   BAMBOO,
@@ -41,7 +42,14 @@ import {
   type V3,
 } from './layout'
 import { buffaloHorns } from '../../../trip/road/traffic'
+import { FARM_KIT } from './golden/palette'
+import { bambooLeaves, bananaPlant, farmPlants, seedlings as nurserySeedlings } from './golden/plants'
+import { lane, roundSlab, thatchRoof } from './golden/props'
+import { clouds, farValley, LOW_CLOUDS, SKY_CLOUDS } from './golden/view'
 import { FarmWater } from './water'
+
+// (In the golden look the same parts are made of grass, earth, wood and straw: golden/palette.ts.)
+const { P, bake, merge, solid } = FARM_KIT
 
 export const GRASS = '#86CF78'
 const GRASS_LIP = '#7DC873'
@@ -58,8 +66,8 @@ const NGOB = '#EBCB86'
 const NGOB_DARK = '#C9A05E'
 const TREES = ['#6CC08A', '#5FB47E', '#7FCB8C', '#8AD18A']
 
-/** Overhang of the grass lip over the sandy cut sides. */
-const LIP = 0.045
+/** Overhang of the grass lip over the sandy cut sides (the golden look's plump lips bulge out by themselves). */
+const LIP = GOLDEN ? 0.02 : 0.045
 const BOTTOM = -1.2
 /** Where the hill starts rising, behind the back paddies. */
 export const HILL_Z = CHANNEL.z0
@@ -72,6 +80,8 @@ export function hillY(x: number, z: number) {
     const k = Math.min(1, Math.max(0, (v - a) / (b - a)))
     return k * k * (3 - 2 * k)
   }
+  // (The golden look's hill is a low brow that falls away behind, so the valley and the sky show over it.)
+  if (GOLDEN) return RISE + 0.8 * s(0, 5, d) + 1.2 * s(3, 11, Math.abs(x - 0.4)) * s(0, 7, d) + 0.12 * Math.sin(x * 0.7 + z * 0.3) * s(1, 4, d) - 9 * s(7, 22, d)
   return RISE + 2.4 * s(0, 7, d) + 2.2 * s(6, 18, d) + 0.55 * Math.sin(x * 0.33 + 1) * s(1, 6, d) + 0.25 * Math.sin(x * 0.9 + z * 0.4) * s(2, 8, d)
 }
 
@@ -108,13 +118,14 @@ export interface Farm {
   /** The café's middle (for its tap target). */
   cafeAt: V3
   /** Low clouds along the valley (rice3d.ts drifts them). */
-  mist: Group[]
+  mist: Object3D[]
 }
 
 // ---------------------------------------------------------------- shapes
 
 /** A flat outline (x, z) with holes, from y0 up to y1. */
 function slab(outer: [number, number][], holes: [number, number][][], y0: number, y1: number, color: string): BufferGeometry {
+  if (GOLDEN) return color === GRASS_LIP ? roundSlab(outer, holes, y0 - 0.035, y1, color, 0.045) : roundSlab(outer, holes, y0, y1, color)
   const shape = new Shape(outer.map(([x, z]) => new Vector2(x, z)))
   for (const h of holes) shape.holes.push(new Path(h.map(([x, z]) => new Vector2(x, z))))
   const g = new ExtrudeGeometry(shape, { depth: y1 - y0, bevelEnabled: false, curveSegments: 1 })
@@ -207,7 +218,7 @@ export function buildFarm(bag: Bag): Farm {
     const w = p.x1 - p.x0
     const d = p.z1 - p.z0
     ground.push(P.box(w, 0.1, d, MUD, { at: [p.mid[0], p.top - MUD_DOWN - 0.05, p.mid[2]] }))
-    for (let k = 0; k < 16; k++) {
+    for (let k = 0; k < (GOLDEN ? 0 : 16); k++) {
       // Short dark cracks in a loose net, each a thin strip lying on the mud.
       const x = p.x0 + 0.25 + rnd(p.i * 31 + k, 3) * (w - 0.5)
       const z = p.z0 + 0.2 + rnd(p.i * 31 + k, 4) * (d - 0.4)
@@ -216,10 +227,11 @@ export function buildFarm(bag: Bag): Farm {
     }
   }
   // ---- The dirt path along the step (the front level), and the rows of fields far in front ----
-  for (const [x0, x1] of [[-FARM.x - 1.2, -cx - 0.06], [cx + 0.06, FARM.x + 1.6]]) ground.push(P.rbox(x1 - x0, 0.02, 0.78, 0.01, DIRT, { at: [(x0 + x1) / 2, 0.006, -0.02] }))
+  for (const [x0, x1] of [[-FARM.x - 1.2, -cx - 0.06], [cx + 0.06, FARM.x + 1.6]]) ground.push(GOLDEN ? lane(x0, x1, -0.02, 0.72, DIRT, x0 < 0 ? 3 : 4) : P.rbox(x1 - x0, 0.02, 0.78, 0.01, DIRT, { at: [(x0 + x1) / 2, 0.006, -0.02] }))
   // In front of the boardwalk: a dirt lane, and a hedge of bushes beyond it.
-  ground.push(P.rbox(40, 0.02, 0.9, 0.01, DIRT, { at: [0, 0.006, 6.1] }))
-  for (let i = 0; i < 22; i++) {
+  ground.push(GOLDEN ? lane(-20, 20, 6.1, 0.84, DIRT, 5) : P.rbox(40, 0.02, 0.9, 0.01, DIRT, { at: [0, 0.006, 6.1] }))
+  // (The golden look grows its own hedges, grass, flowers and trees: golden/plants.ts.)
+  for (let i = 0; i < (GOLDEN ? 0 : 22); i++) {
     const x = -13 + i * 1.25 + (rnd(i, 31) - 0.5) * 0.5
     if (Math.abs(x) < 0.8 || inTerrace(x, 7.5, 0.5)) continue
     const r = 0.38 + rnd(i, 32) * 0.22
@@ -227,7 +239,7 @@ export function buildFarm(bag: Bag): Farm {
     if (i % 4 === 1) for (let k = 0; k < 3; k++) ground.push(P.sphere(0.06, ['#FF8FB8', '#FFFFFF', '#FFE27A'][(i + k) % 3], { at: [x - 0.25 + k * 0.25, r * 1.05, 7.3 + r * 0.6] }, 6))
   }
   // Grass tufts and little flowers on the grass round about.
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < (GOLDEN ? 0 : 70); i++) {
     const x = -7.5 + rnd(i, 5) * 15
     const z = HILL_Z + 0.2 + rnd(i, 6) * (6.2 - HILL_Z)
     if (Math.abs(x) < FARM.x + 0.15 && z > FARM.back - 0.1 && z < BOARDWALK.z1 + 0.15) {
@@ -257,7 +269,8 @@ export function buildFarm(bag: Bag): Farm {
     const top = z < RISER_Z ? RISE : 0
     patches.push(P.cyl(r, r, 0.01, ['#93D586', '#7CC470', '#8FD27F', '#80C977'][i % 4], { at: [x, top + 0.004, z], rot: [0, rnd(i, 44) * 3, 0], scale: [1.5, 1, 0.8] }, 16))
   }
-  root.add(solid(merge(patches), bag, 0))
+  if (!GOLDEN) root.add(solid(merge(patches), bag, 0))
+  else for (const g of patches) g.dispose()
 
   // ---- The water: each paddy's, the channel's, the fall down the step, the stream out of the pipe ----
   const water = new FarmWater(bag)
@@ -397,7 +410,8 @@ export function buildFarm(bag: Bag): Farm {
   // eaves, a ridge along the top, and the gable ends open (a triangle of wood).
   const thatch: BufferGeometry[] = []
   const slope = 0.6
-  for (const s of [-1, 1]) {
+  if (GOLDEN) thatch.push(...thatchRoof(slope))
+  else for (const s of [-1, 1]) {
     const side: BufferGeometry[] = [P.rbox(2.15, 0.14, 1.2, 0.05, '#DDB874', { at: [0, 0, 0] })]
     for (let k = 0; k < 4; k++) side.push(P.box(2.17, 0.02, 0.05, '#C49A58', { at: [0, 0.072, -0.42 + k * 0.26] }))
     for (let k = 0; k < 15; k++) side.push(P.cone(0.07, 0.16, k % 2 ? '#D3AB64' : '#DDB874', { at: [-1.0 + k * 0.143, -0.06, 0.6], rot: [Math.PI / 2 + 0.6, 0, 0] }, 5))
@@ -405,7 +419,7 @@ export function buildFarm(bag: Bag): Farm {
     if (s < 0) m.multiply(new Matrix4().makeRotationY(Math.PI))
     for (const g of side) thatch.push(g.applyMatrix4(m))
   }
-  thatch.push(P.cyl(0.08, 0.08, 2.2, '#C49A58', { at: [0, 2.33, 0], rot: [0, 0, Math.PI / 2] }, 8))
+  if (!GOLDEN) thatch.push(P.cyl(0.08, 0.08, 2.2, '#C49A58', { at: [0, 2.33, 0], rot: [0, 0, Math.PI / 2] }, 8))
   for (const x of [-0.95, 0.95]) thatch.push(P.prism([[-0.8, 0], [0.8, 0], [0, 0.5]], 0.04, WOOD, { at: [x, 1.82, 0], rot: [0, Math.PI / 2, 0] }))
   hut.add(
     solid(
@@ -435,19 +449,22 @@ export function buildFarm(bag: Bag): Farm {
   const banana = new Group()
   banana.position.set(...BANANA)
   banana.userData.pick = 'banana'
-  const leaves: BufferGeometry[] = [P.cyl(0.09, 0.14, 1.2, '#A3C46A', { at: [0, 0.6, 0] }, 10), P.cyl(0.08, 0.1, 0.6, '#93B85E', { at: [0.18, 0.3, 0.1] }, 8)]
-  for (let k = 0; k < 6; k++) {
-    // Each leaf: a long wide blade arching up and out of the top, then drooping at the tip.
-    const a = (k / 6) * Math.PI * 2 + 0.3
-    const c = k % 2 ? '#7CCB6A' : '#8FD878'
-    const lift = 0.55 - (k % 3) * 0.18
-    const leaf = [P.sphere(0.5, c, { at: [0, 0, 0.5], scale: [0.34, 0.045, 1] }, 12), P.sphere(0.36, c, { at: [0, -0.14, 1.12], rot: [0.5, 0, 0], scale: [0.34, 0.045, 0.85] }, 10)]
-    const m = new Matrix4().makeRotationY(a).multiply(new Matrix4().makeRotationX(-lift)).setPosition(Math.sin(a) * 0.1, 1.3, Math.cos(a) * 0.1)
-    for (const g of leaf) leaves.push(g.applyMatrix4(m))
+  if (GOLDEN) banana.add(bananaPlant(bag))
+  else {
+    const leaves: BufferGeometry[] = [P.cyl(0.09, 0.14, 1.2, '#A3C46A', { at: [0, 0.6, 0] }, 10), P.cyl(0.08, 0.1, 0.6, '#93B85E', { at: [0.18, 0.3, 0.1] }, 8)]
+    for (let k = 0; k < 6; k++) {
+      // Each leaf: a long wide blade arching up and out of the top, then drooping at the tip.
+      const a = (k / 6) * Math.PI * 2 + 0.3
+      const c = k % 2 ? '#7CCB6A' : '#8FD878'
+      const lift = 0.55 - (k % 3) * 0.18
+      const leaf = [P.sphere(0.5, c, { at: [0, 0, 0.5], scale: [0.34, 0.045, 1] }, 12), P.sphere(0.36, c, { at: [0, -0.14, 1.12], rot: [0.5, 0, 0], scale: [0.34, 0.045, 0.85] }, 10)]
+      const m = new Matrix4().makeRotationY(a).multiply(new Matrix4().makeRotationX(-lift)).setPosition(Math.sin(a) * 0.1, 1.3, Math.cos(a) * 0.1)
+      for (const g of leaf) leaves.push(g.applyMatrix4(m))
+    }
+    leaves.push(P.sphere(0.11, '#9C4F7A', { at: [0.25, 1.0, 0.25], scale: [1, 1.6, 1] }, 10))
+    for (let k = 0; k < 5; k++) leaves.push(P.capsule(0.03, 0.09, '#B6D86A', { at: [0.2 + (k % 3) * 0.05, 1.18 - Math.floor(k / 3) * 0.08, 0.2 + (k % 2) * 0.04], rot: [0.5, 0, -0.4] }))
+    banana.add(solid(merge(leaves), bag, 2))
   }
-  leaves.push(P.sphere(0.11, '#9C4F7A', { at: [0.25, 1.0, 0.25], scale: [1, 1.6, 1] }, 10))
-  for (let k = 0; k < 5; k++) leaves.push(P.capsule(0.03, 0.09, '#B6D86A', { at: [0.2 + (k % 3) * 0.05, 1.18 - Math.floor(k / 3) * 0.08, 0.2 + (k % 2) * 0.04], rot: [0.5, 0, -0.4] }))
-  banana.add(solid(merge(leaves), bag, 2))
   banana.add(blobShadow(0.5, bag))
   root.add(banana)
 
@@ -456,6 +473,7 @@ export function buildFarm(bag: Bag): Farm {
   bamboo.position.set(...BAMBOO)
   bamboo.userData.pick = 'bamboo'
   const stalks: BufferGeometry[] = []
+  const tops: { at: V3; h: number }[] = []
   for (let k = 0; k < 7; k++) {
     const a = (k / 7) * Math.PI * 2
     const h = 2.6 + rnd(k, 3) * 1.6
@@ -464,14 +482,16 @@ export function buildFarm(bag: Bag): Farm {
     const bz = Math.cos(a) * 0.22
     const top: V3 = [bx + Math.sin(a) * h * lean, h, bz + Math.cos(a) * h * lean]
     const rot: V3 = [Math.cos(a) * lean, 0, -Math.sin(a) * lean]
+    tops.push({ at: top, h })
     stalks.push(P.cyl(0.045, 0.055, h, '#A6CC6A', { at: [(bx + top[0]) / 2, h / 2, (bz + top[2]) / 2], rot }, 8))
     for (let n = 1; n < 6; n++) stalks.push(P.cyl(0.06, 0.06, 0.03, '#86AE52', { at: [bx + (top[0] - bx) * (n / 6), (h * n) / 6, bz + (top[2] - bz) * (n / 6)], rot }, 8))
-    for (let n = 0; n < 4; n++) {
+    for (let n = 0; n < (GOLDEN ? 0 : 4); n++) {
       const la = a + n * 1.6
       stalks.push(P.sphere(0.32, n % 2 ? '#7DC873' : '#6FBF6A', { at: [top[0] + Math.sin(la) * 0.25, h - 0.3 - n * 0.28, top[2] + Math.cos(la) * 0.25], rot: [0.3, la, 0], scale: [0.3, 0.08, 1] }, 8))
     }
   }
   bamboo.add(solid(merge(stalks), bag, 2))
+  if (GOLDEN) bamboo.add(bambooLeaves(bag, tops))
   bamboo.add(blobShadow(0.6, bag))
   root.add(bamboo)
 
@@ -480,7 +500,8 @@ export function buildFarm(bag: Bag): Farm {
   nursery.position.set(NURSERY.x, 0, NURSERY.z)
   nursery.userData.pick = 'nursery'
   const bed: BufferGeometry[] = [P.rbox(NURSERY.w, 0.16, NURSERY.d, 0.05, SAND, { at: [0, 0.06, 0] }), P.box(NURSERY.w - 0.14, 0.02, NURSERY.d - 0.14, '#8E7458', { at: [0, 0.14, 0] })]
-  for (let i = 0; i < 5; i++)
+  if (GOLDEN) nursery.add(nurserySeedlings(bag))
+  else for (let i = 0; i < 5; i++)
     for (let j = 0; j < 9; j++) {
       const x = -0.34 + i * 0.17 + (rnd(i, j) - 0.5) * 0.04
       const z = -0.7 + j * 0.175 + (rnd(j, i) - 0.5) * 0.04
@@ -555,7 +576,7 @@ export function buildFarm(bag: Bag): Farm {
     for (let x = x0; x <= x1 + 1e-3; x += 0.9) fence.push(P.cyl(0.04, 0.045, 0.62, '#B9A26A', { at: [x, RISE + 0.3, HILL_Z + 0.12] }, 7), P.cyl(0.05, 0.05, 0.03, '#9C8752', { at: [x, RISE + 0.62, HILL_Z + 0.12] }, 7))
     for (const y of [0.26, 0.48]) fence.push(stick([x0, RISE + y, HILL_Z + 0.16], [x1, RISE + y, HILL_Z + 0.16], 0.028, '#C9B57A', 6))
   }
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < (GOLDEN ? 0 : 16); i++) {
     const x = -9 + i * 1.2 + (rnd(i, 21) - 0.5) * 0.6
     if (Math.abs(x) < 1.0) continue
     const z = HILL_Z - 0.55 - rnd(i, 22) * 0.6
@@ -568,9 +589,10 @@ export function buildFarm(bag: Bag): Farm {
 
   // ---- The hill behind, its trees, and the far mountains all round ----
   root.add(buildHill(bag))
-  root.add(panorama(bag))
+  root.add(GOLDEN ? farValley(bag) : panorama(bag))
   root.add(terraces(bag))
-  const mist = lowClouds(bag)
+  if (GOLDEN) root.add(farmPlants(bag, hillY, HILL_Z))
+  const mist: Object3D[] = GOLDEN ? [...clouds(bag, SKY_CLOUDS), ...clouds(bag, LOW_CLOUDS.map(([x, y, z], i) => [x, y, z, 5 + (i % 3)]), 0.8)] : lowClouds(bag)
   for (const m of mist) root.add(m)
   const cafeAt: V3 = [DECK.x, DECK.y + 1.4, DECK.z]
   return { root, water, paddyWater, channel, fall, stream, gates, scarecrow: { root: scare, hat, perches: [[-0.5, 1.22, 0], [0.5, 1.22, 0], [0, 1.72, 0]] }, bench, hut: { root: hut, chime, perch: [0, 2.32, 0] }, banana, nursery, rack: { root: rack, bundles, perch: [0, RACK.y + 0.06, 0] }, basket: { root: basketRoot, heap, board }, straw, buffalo, ducks, frog, bamboo, cafeAt, mist }
@@ -596,7 +618,8 @@ function buildHill(bag: Bag) {
   const p = g.attributes.position
   const c = new Color()
   const greens = ['#8ACF7E', '#7FC774', '#94D486', '#79BE70'].map((h) => new Color(h))
-  for (let i = 0; i < p.count; i += 3) {
+  // (The golden look's grass has its own patches.)
+  for (let i = 0; i < (GOLDEN ? 0 : p.count); i += 3) {
     const x = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3
     const z = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3
     const n = Math.sin(x * 0.45 + z * 0.2) + Math.sin(z * 0.6 - x * 0.15)
@@ -605,7 +628,7 @@ function buildHill(bag: Bag) {
   }
   const parts: BufferGeometry[] = [g]
   // Trees on the hill, round and bushy, avoiding the café's spot and the pipe.
-  for (let i = 0; i < 34; i++) {
+  for (let i = 0; i < (GOLDEN ? 0 : 34); i++) {
     const x = -14 + rnd(i, 11) * 28
     const z = HILL_Z - 1.6 - rnd(i, 12) * 12
     if ((x < -4.5 && z > -13 && z < -3) || (Math.abs(x) < 1.4 && z > HILL_Z - 4)) continue
@@ -616,7 +639,10 @@ function buildHill(bag: Bag) {
     parts.push(P.sphere(0.45 * s, TREES[(i + 1) % 4], { at: [x + 0.32 * s, y + 0.85 * s, z + 0.18 * s] }, 10))
     parts.push(P.sphere(0.4 * s, TREES[(i + 2) % 4], { at: [x - 0.25 * s, y + 1.35 * s, z - 0.1 * s] }, 10))
   }
-  return solid(merge(parts), bag, 2)
+  const hill = solid(merge(parts), bag, 2)
+  // (A hill shading itself costs the shadow picture its sharpness; its trees still cast.)
+  if (GOLDEN) hill.userData.castShadow = false
+  return hill
 }
 
 /** Sapan's rice steps (TERRACES), climbing the front of a round green hill: sandy risers under grass lips, each step
@@ -659,7 +685,7 @@ function terraces(bag: Bag) {
     // Trees on the crown.
     const top = 0.32 + (t.steps - 1) * 0.42
     const shift = dr * 0.7 * (t.steps - 1)
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < (GOLDEN ? 0 : 4); i++) {
       const a = (i / 4) * Math.PI * 2 + n
       const x = t.x + bx * shift + Math.cos(a) * crown * 0.45
       const z = t.z + bz * shift + Math.sin(a) * crown * 0.45
@@ -753,10 +779,18 @@ function stripesTexture(bag: Bag) {
   c.width = 32
   c.height = 64
   const g = c.getContext('2d')!
-  g.fillStyle = '#CDEBFA'
+  g.fillStyle = GOLDEN ? '#8FDCE8' : '#CDEBFA'
   g.fillRect(0, 0, 32, 64)
+  // (The golden look's falling water: many thin threads, some pale, some bright, all the way down.)
+  if (GOLDEN)
+    for (let x = 0; x < 32; x++)
+      for (let y = 0; y < 64; y++) {
+        const k = 0.5 + 0.5 * Math.sin(x * 2.1 + 3 * Math.sin((y / 64) * Math.PI * 2 + x * 0.9))
+        g.fillStyle = `rgb(${Math.round(150 + 100 * k * rnd(x, 3))}, ${Math.round(220 + 33 * k)}, ${Math.round(232 + 20 * k)})`
+        g.fillRect(x, y, 1, 1)
+      }
   g.fillStyle = '#FFFFFF'
-  for (const [x, y, h] of [[4, 4, 18], [14, 30, 22], [24, 10, 16], [8, 44, 14], [26, 48, 12]]) g.fillRect(x, y, 3, h)
+  if (!GOLDEN) for (const [x, y, h] of [[4, 4, 18], [14, 30, 22], [24, 10, 16], [8, 44, 14], [26, 48, 12]]) g.fillRect(x, y, 3, h)
   stripes = bag.add(new CanvasTexture(c))
   stripes.colorSpace = SRGBColorSpace
   stripes.wrapS = stripes.wrapT = RepeatWrapping

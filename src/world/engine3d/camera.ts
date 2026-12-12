@@ -369,12 +369,15 @@ export class CameraRig {
       }
       this.camera.position.copy(c.eye)
       this.camera.lookAt(c.look)
+      this.camera.userData.focus = c.eye.distanceTo(c.look)
       if (c.roll) this.camera.rotateZ(c.roll)
       return
     }
     const { center, yaw, pitch, dist } = this.cur
     this.camera.position.copy(center).add(offset(yaw, pitch, dist))
     this.camera.lookAt(center)
+    // (How far away what it looks at is: the looks fade and soften far things by it, lookPass.ts.)
+    this.camera.userData.focus = dist
   }
 
   /** The part of the (extended) view below the top bar, in normalized device coordinates (its middle is 0, 0). */

@@ -2,8 +2,13 @@
 // brown while a paddy fills, then shiny sky blue with a lighter rim along its banks (Animal Crossing's paddies), short
 // white glints that twinkle (drifting downstream in the channel), and the ripple rings Kaylee leaves as she wades
 // (shared by every water surface: a ring she starts in one paddy spreads only where there's water to draw it on).
-import { Color, Mesh, PlaneGeometry, ShaderMaterial, Vector4, type ColorRepresentation } from 'three'
+import { Color, Mesh, PlaneGeometry, ShaderMaterial, Vector3, Vector4, type ColorRepresentation } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
+import { WIND } from '../../../../../engine3d/foliage'
+import { GOLDEN_LOOK, sunShadowUniforms } from '../../../../../engine3d/goldenLook'
+import { GOLDEN } from '../../../../../engine3d/look'
+import { noiseTexture } from '../../../../../engine3d/surface'
+import { goldenWaterFragment, goldenWaterVertex } from './golden/water'
 
 const RIPPLES = 12
 
@@ -71,7 +76,9 @@ export class FarmWater {
   surface(x: number, z: number, w: number, d: number, o: { mud?: ColorRepresentation; shiny?: ColorRepresentation; rim?: ColorRepresentation; shine?: number; flow?: [number, number] } = {}) {
     const mat = this.bag.add(
       new ShaderMaterial({
+        lights: GOLDEN,
         uniforms: {
+          ...(GOLDEN && { ...sunShadowUniforms(), tNoise: { value: noiseTexture() }, uSun: { value: new Vector3(...GOLDEN_LOOK.sunAt).normalize() } }),
           uMud: { value: new Color(o.mud ?? '#A88F74') },
           uShiny: { value: new Color(o.shiny ?? '#9FD8F5') },
           uRim: { value: new Color(o.rim ?? '#D4F0FC') },
@@ -81,8 +88,8 @@ export class FarmWater {
           uFlow: { value: o.flow ?? [0, 0] },
           uRip: this.rip,
         },
-        vertexShader,
-        fragmentShader,
+        vertexShader: GOLDEN ? goldenWaterVertex : vertexShader,
+        fragmentShader: GOLDEN ? goldenWaterFragment(RIPPLES) : fragmentShader,
       }),
     )
     const mesh = new Mesh(this.bag.add(new PlaneGeometry(w, d).rotateX(-Math.PI / 2)), mat)
@@ -106,5 +113,6 @@ export class FarmWater {
 
   update(t: number) {
     this.time.value = t
+    WIND.value = t
   }
 }
