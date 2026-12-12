@@ -5258,10 +5258,10 @@
   },
   {
     "text": "Did you see that? A green light!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 2400,
-    "file": "2418a2c54edd.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 1824,
+    "file": "f45b9bb0105b.mp3"
   },
   {
     "text": "She is playing hide and seek!",
@@ -5272,10 +5272,10 @@
   },
   {
     "text": "Then let's play too!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 1872,
-    "file": "cf4bb593a371.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 1372,
+    "file": "a204b862edb9.mp3"
   },
   {
     "text": "The green light knows where Dad is.",
@@ -5293,10 +5293,10 @@
   },
   {
     "text": "Hey! That tickles my nose!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 2208,
-    "file": "b7009098cf98.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 2163,
+    "file": "2f9c5ac2eedb.mp3"
   },
   {
     "text": "You found Peekaboo.",
@@ -6476,10 +6476,10 @@
   },
   {
     "text": "Close your eyes and count!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 2376,
-    "file": "a5e7060758ae.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 1814,
+    "file": "7ba87eb95c3f.mp3"
   },
   {
     "text": "Four.",
@@ -6532,87 +6532,87 @@
   },
   {
     "text": "One!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 576,
-    "file": "1777aa5c745a.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 722,
+    "file": "321dbfe03460.mp3"
   },
   {
     "text": "Two!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 576,
-    "file": "0417fac7dd52.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 516,
+    "file": "b9c5391d5c1d.mp3"
   },
   {
     "text": "Three!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 768,
-    "file": "faae323586f4.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 463,
+    "file": "e5e9ee186f65.mp3"
   },
   {
     "text": "Four!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 768,
-    "file": "03a16475924a.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 640,
+    "file": "859e490fb1bf.mp3"
   },
   {
     "text": "Five!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 720,
-    "file": "1bab5a7604ba.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 640,
+    "file": "d0ac2df04d6f.mp3"
   },
   {
     "text": "Six!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 792,
-    "file": "7c36b7583f40.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 560,
+    "file": "c3118924308f.mp3"
   },
   {
     "text": "Seven!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 696,
-    "file": "6377aa6157b1.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 560,
+    "file": "804955e67094.mp3"
   },
   {
     "text": "Eight!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 360,
-    "file": "2588aa735faf.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 560,
+    "file": "4bde8b531925.mp3"
   },
   {
     "text": "Nine!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 864,
-    "file": "75b0a35a2da6.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 698,
+    "file": "a7ad948567fd.mp3"
   },
   {
     "text": "Ten!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 696,
-    "file": "48c567b655a1.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 708,
+    "file": "8c988029217c.mp3"
   },
   {
     "text": "Eleven!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 864,
-    "file": "4cd81985de5f.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 962,
+    "file": "90680f41bb1b.mp3"
   },
   {
     "text": "Twelve!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 768,
-    "file": "aa95be126a8d.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 640,
+    "file": "7284023a07c8.mp3"
   },
   {
     "text": "Find Dad.",
@@ -6644,52 +6644,59 @@
   },
   {
     "text": "You found me!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 1008,
-    "file": "1e5fade082d9.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 1040,
+    "file": "2c3bdc35e3d2.mp3"
   },
   {
     "text": "Ha ha! Found!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 2664,
-    "file": "4c8377d76e5c.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 1617,
+    "file": "f2a5a1ca75dd.mp3"
   },
   {
     "text": "Good finding!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 1128,
-    "file": "451e16b2455c.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 1120,
+    "file": "3af04587196e.mp3"
+  },
+  {
+    "text": "Ah... ah... choo!",
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 2158,
+    "file": "a879d866e760.mp3"
   },
   {
     "text": "Hee hee hee!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 768,
-    "file": "81f08127f64a.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 875,
+    "file": "2ba8956bdaa3.mp3"
   },
   {
     "text": "Here I am!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 864,
-    "file": "ba538d2ab124.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 960,
+    "file": "58aac3c9d14b.mp3"
   },
   {
     "text": "Boo! You found me!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 1968,
-    "file": "6487261036dc.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 1515,
+    "file": "a31832193c36.mp3"
   },
   {
     "text": "My turn to count! Go hide!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 2712,
-    "file": "868aa3abc0b2.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 1778,
+    "file": "6e256f1d5b48.mp3"
   },
   {
     "text": "Hide in a glowing spot.",
@@ -6700,45 +6707,45 @@
   },
   {
     "text": "Oops! No peeking!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 1704,
-    "file": "3258921a2eaa.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 1598,
+    "file": "001cfd8fe842.mp3"
   },
   {
     "text": "Ready or not!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 1584,
-    "file": "5f5bef17e8a5.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 1202,
+    "file": "404881d6fd4c.mp3"
   },
   {
     "text": "Is she here?",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 864,
-    "file": "2011260c15a6.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 1120,
+    "file": "869f18f24e00.mp3"
   },
   {
     "text": "Not here!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 1056,
-    "file": "349279547c1f.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 880,
+    "file": "9e6cdf1d39d4.mp3"
   },
   {
     "text": "Hmm, where is she?",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 1584,
-    "file": "f2cf8a0e9a29.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 1508,
+    "file": "da98405e1e0f.mp3"
   },
   {
     "text": "Behind Mom?",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 1080,
-    "file": "b706a3d2ec6b.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 1043,
+    "file": "3b354f51a4b9.mp3"
   },
   {
     "text": "Hee hee! I can see your tail!",
@@ -6756,24 +6763,24 @@
   },
   {
     "text": "Hmm... not here!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 2904,
-    "file": "c6db1c0da9f3.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 1822,
+    "file": "02e674029ce3.mp3"
   },
   {
     "text": "Where is she? I give up!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 2088,
-    "file": "e1fb503860e7.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 2435,
+    "file": "bf8f9e141621.mp3"
   },
   {
     "text": "You win! Super hider!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 2496,
-    "file": "b2eff2037709.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 2291,
+    "file": "236d09384c12.mp3"
   },
   {
     "text": "You win hide and seek.",
@@ -6784,24 +6791,24 @@
   },
   {
     "text": "Found you!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 1032,
-    "file": "0a02e7d1fb99.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 960,
+    "file": "cc09f7f508ce.mp3"
   },
   {
     "text": "I see you!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 1128,
-    "file": "265ebe171426.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 941,
+    "file": "5880dab1ea00.mp3"
   },
   {
     "text": "Waah! You scared me!",
-    "voice": "nick",
-    "sig": "a2881bb105",
-    "ms": 2616,
-    "file": "1cce8598f33d.mp3"
+    "voice": "nickreal",
+    "sig": "f29301551a",
+    "ms": 1469,
+    "file": "166b6cd44148.mp3"
   },
   {
     "text": "Where is Dad? Listen.",
