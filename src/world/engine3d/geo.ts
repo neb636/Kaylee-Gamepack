@@ -12,6 +12,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Bag } from './dispose'
 import { makeHull } from './outline'
 import { radialAlpha, softTexture } from './softTexture'
+import { matchGrain, noGrain, woodGrain, woody } from './surface'
 import { toon } from './toon'
 
 export type V3 = [number, number, number]
@@ -32,10 +33,12 @@ export const placeMatrix = (o: PartOpts = {}) =>
 const color = new Color()
 /** A part with its color and place baked in. Plain triangles (no index), so a caller can paint it a triangle at a time;
  *  `indexed` keeps the shape's own index instead (the primitives below: drawn the same, a third of the corners). */
-export function bake(g: BufferGeometry, c: ColorRepresentation, o: PartOpts = {}, indexed = false): BufferGeometry {
+export function bake(g: BufferGeometry, c: ColorRepresentation, o: PartOpts = {}, indexed = false, grain?: 0 | 1 | 2): BufferGeometry {
   const geo = g.index && !indexed ? g.toNonIndexed() : g
   if (geo !== g) g.dispose()
   for (const name of Object.keys(geo.attributes)) if (name !== 'position' && name !== 'normal') geo.deleteAttribute(name)
+  // A brown plank, post or beam is wood: faint grain along it (surface.ts).
+  if (grain !== undefined && woody(c)) woodGrain(geo, grain)
   geo.applyMatrix4(placeMatrix(o))
   color.set(c)
   const n = geo.attributes.position.count
@@ -45,12 +48,19 @@ export function bake(g: BufferGeometry, c: ColorRepresentation, o: PartOpts = {}
   return geo
 }
 
+/** The way a box's grain runs: along its longest side. Not for a path or a floor's painted patch (very long, or
+ *  paper-thin and wide): those are ground, not a plank. */
+const longest = (w: number, h: number, d: number) => {
+  const [thin, mid, long] = [w, h, d].sort((a, b) => a - b)
+  if (long > 6 || (thin < 0.03 && mid > 0.4)) return undefined
+  return w >= h && w >= d ? 0 : h >= d ? 1 : 2
+}
 /** Primitive parts, each with a color and an optional place. Sizes in meters. */
 export const P = {
-  box: (w: number, h: number, d: number, c: ColorRepresentation, o?: PartOpts) => bake(new BoxGeometry(w, h, d), c, o, true),
+  box: (w: number, h: number, d: number, c: ColorRepresentation, o?: PartOpts) => bake(new BoxGeometry(w, h, d), c, o, true, longest(w, h, d)),
   /** A box with rounded edges: furniture and props look like toys. */
-  rbox: (w: number, h: number, d: number, r: number, c: ColorRepresentation, o?: PartOpts) => bake(new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2, h / 2, d / 2) * 0.999), c, o, true),
-  cyl: (top: number, bottom: number, h: number, c: ColorRepresentation, o?: PartOpts, seg = 16) => bake(new CylinderGeometry(top, bottom, h, seg), c, o, true),
+  rbox: (w: number, h: number, d: number, r: number, c: ColorRepresentation, o?: PartOpts) => bake(new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2, h / 2, d / 2) * 0.999), c, o, true, longest(w, h, d)),
+  cyl: (top: number, bottom: number, h: number, c: ColorRepresentation, o?: PartOpts, seg = 16) => bake(new CylinderGeometry(top, bottom, h, seg), c, o, true, h > Math.max(top, bottom) * 2.4 ? 1 : undefined),
   cone: (r: number, h: number, c: ColorRepresentation, o?: PartOpts, seg = 16) => bake(new ConeGeometry(r, h, seg), c, o, true),
   sphere: (r: number, c: ColorRepresentation, o?: PartOpts, seg = 18) => bake(new SphereGeometry(r, seg, Math.round(seg * 0.7)), c, o, true),
   /** Upright capsule: `len` is the straight middle part, total height len + 2r. */
@@ -141,6 +151,7 @@ export function merge(parts: BufferGeometry[]): BufferGeometry {
   // The primitives (P) come indexed: each corner shaded once, not once per triangle that shares it. A plain-triangle
   // part (one baked by hand, an extrusion) gets the simple index that draws it the same, so every part matches.
   if (parts.some((p) => p.index)) for (const p of parts) if (!p.index) p.setIndex(serial(p.attributes.position.count))
+  matchGrain(parts)
   const merged = mergeGeometries(parts, false)
   for (const p of parts) p.dispose()
   if (!merged) throw new Error('merge: parts have different attributes')
@@ -178,7 +189,8 @@ export function solid(geometry: BufferGeometry, bag: Bag, px = 2, line?: string)
 export function solidMix(outlined: BufferGeometry[], plain: BufferGeometry[], bag: Bag, px = 2): Group {
   const g = new Group()
   const lined = px > 0 && outlined.length ? merge(outlined.map((p) => p.clone())) : null
-  const all = merge([...outlined, ...plain])
+  // (Faces, critters and worn things are built this way: a brown one is fur or cloth, not wood.)
+  const all = merge([...outlined, ...plain].map(noGrain))
   g.add(new Mesh(bag.add(all), toon('#ffffff', true)))
   if (lined) {
     const hull = makeHull(lined, px)

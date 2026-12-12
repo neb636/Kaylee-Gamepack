@@ -1,4 +1,5 @@
-import { DirectionalLight, Mesh, MeshToonMaterial, Vector3, type Camera, type Object3D, type Scene, type WebGLRenderer } from 'three'
+import { DirectionalLight, Mesh, MeshToonMaterial, Vector3, Vector4, type Camera, type Object3D, type Scene, type WebGLRenderer } from 'three'
+import { SURFACE, surfaceFragment, surfaceFragmentPars, surfaceNoise, surfaceVertex, surfaceVertexPars } from './surface'
 
 // The study blended two finished sRGB pictures. Shade the same surface both ways in one draw,
 // then blend in display space before fog and the shared contact pass. No second world or camera.
@@ -100,6 +101,9 @@ const board = { value: false }
 const defaultSun = new Vector3(5, 10, 7)
 const softSun = { value: defaultSun.clone() }
 const shaded = new WeakSet<MeshToonMaterial>()
+// Wood grain and ground patches (surface.ts). A map is a miniature, so its patches are smaller.
+const surface = { value: new Vector4(SURFACE.wood, SURFACE.plank, SURFACE.patches, SURFACE.speckle) }
+const surfaceScale = { value: 1 }
 
 function shade(m: MeshToonMaterial) {
   if (shaded.has(m)) return
@@ -111,7 +115,13 @@ function shade(m: MeshToonMaterial) {
     compile.call(m, shader, renderer)
     shader.uniforms.uBoard = board
     shader.uniforms.uSoftSun = softSun
+    shader.uniforms.tSurface = { value: surfaceNoise() }
+    shader.uniforms.uSurface = surface
+    shader.uniforms.uSurfaceScale = surfaceScale
+    shader.vertexShader = shader.vertexShader.replace('void main() {', `${surfaceVertexPars}\nvoid main() {`).replace(/}\s*$/, `${surfaceVertex}}`)
     shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', `${surfaceFragmentPars}\nvoid main() {`)
+      .replace('#include <lights_toon_fragment>', `${surfaceFragment}\n#include <lights_toon_fragment>`)
       .replace('#include <lights_toon_pars_fragment>', shading)
       .replace('#include <colorspace_fragment>', blend)
   }
@@ -129,6 +139,7 @@ const aboveBoard = new WeakMap<Mesh, boolean>()
  * the floating board games upstairs, put a second sun on a separate camera layer. */
 export function prepareDaylight(world: Object3D, camera: Camera) {
   board.value = !!world.userData.daylightBoard
+  surfaceScale.value = board.value ? 5 : 1
   softSun.value.copy(defaultSun)
   world.traverseVisible((o) => {
     if (o instanceof DirectionalLight && o.layers.test(camera.layers)) {

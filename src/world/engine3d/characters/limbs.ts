@@ -4,6 +4,7 @@
 import { Group, Vector3, type BufferGeometry, type Mesh } from 'three'
 import type { Bag } from '../dispose'
 import { merge, P, solid } from '../geo'
+import { noGrain } from '../surface'
 import type { Rig } from './animal'
 
 const Y = new Vector3(0, 1, 0)
@@ -13,7 +14,7 @@ const tv2 = new Vector3()
 export class Bone {
   readonly g = new Group()
   constructor(bag: Bag, r: number, c: string, parent: Group) {
-    this.g.add(solid(merge([P.cyl(r, r * 0.9, 1, c, { at: [0, 0.5, 0] }, 10)]), bag, 2.5))
+    this.g.add(solid(merge([noGrain(P.cyl(r, r * 0.9, 1, c, { at: [0, 0.5, 0] }, 10))]), bag, 2.5))
     parent.add(this.g)
   }
   set(a: Vector3, b: Vector3) {
