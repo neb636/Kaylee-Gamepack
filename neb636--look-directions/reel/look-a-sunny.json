@@ -1,0 +1,40 @@
+{
+  "kind": "reel",
+  "name": "look-a-sunny",
+  "title": "A · Sunny",
+  "video": "look-a-sunny.mp4",
+  "gif": "look-a-sunny.gif",
+  "seconds": 26,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Thailand nan trip rice",
+      "where": "#/world/thailand/nan-trip/rice?round=plant",
+      "seconds": 5,
+      "fps": 33.9,
+      "status": "ok"
+    },
+    {
+      "name": "barber-grow-snip",
+      "where": "barber-grow-snip",
+      "seconds": 6,
+      "fps": 39.3,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand hub map",
+      "where": "#/world/thailand/hub/map",
+      "seconds": 4,
+      "fps": 54.1,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand boat trip bay",
+      "where": "#/world/thailand/boat-trip/bay",
+      "seconds": 5,
+      "fps": 30.7,
+      "status": "ok"
+    }
+  ]
+}
