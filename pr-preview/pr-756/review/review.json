@@ -1,0 +1,193 @@
+{
+  "title": "Two looks to choose from: Sunny or Clay",
+  "checkIn": "Play it",
+  "kaylee": "Her 3D worlds get real light: the sun casts shadows, colors are richer, and things stand apart without outlines. You pick which of two looks she gets.",
+  "questions": [
+    "Which look: A (Sunny) or B (Clay)? Or \"A with B's soft shadows\", and so on: every part is a number.",
+    "B blurs far things a little, like a photo of a toy set. Keep or drop?",
+    "Both smooth edges the cheap way, so they cost about what the old outlines did. Thin lines (the mall's netting) are a touch softer. Fine, or crisper for more frame time?"
+  ],
+  "reels": [
+    {
+      "name": "look-a-sunny",
+      "moments": [
+        "#/world/thailand/nan-trip/rice?round=plant~5",
+        "barber-grow-snip",
+        "#/world/thailand/hub/map~4",
+        "#/world/thailand/boat-trip/bay~5"
+      ]
+    },
+    {
+      "name": "look-b-clay",
+      "moments": [
+        "#/world/thailand/nan-trip/rice?round=plant~5",
+        "barber-grow-snip",
+        "#/world/thailand/hub/map~4",
+        "#/world/thailand/boat-trip/bay~5"
+      ]
+    },
+    {
+      "name": "look-now-soft",
+      "moments": [
+        "#/world/thailand/nan-trip/rice?round=plant~5",
+        "barber-grow-snip",
+        "#/world/thailand/hub/map~4",
+        "#/world/thailand/boat-trip/bay~5"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "▶ Play A · Sunny",
+      "hash": "?look=sunny#/world/thailand/hub/map"
+    },
+    {
+      "label": "▶ Play B · Clay",
+      "hash": "?look=clay#/world/thailand/hub/map"
+    },
+    {
+      "label": "Back to now (soft)",
+      "hash": "?look=soft#/world/thailand/hub/map"
+    },
+    {
+      "label": "Old outlines",
+      "hash": "?look=ink#/world/thailand/hub/map"
+    },
+    {
+      "label": "A · Thailand map",
+      "hash": "?look=sunny#/world/thailand/hub/map"
+    },
+    {
+      "label": "B · Thailand map",
+      "hash": "?look=clay#/world/thailand/hub/map"
+    },
+    {
+      "label": "A · Bangkok map",
+      "hash": "?look=sunny#/world/thailand/hub/bangkok"
+    },
+    {
+      "label": "B · Bangkok map",
+      "hash": "?look=clay#/world/thailand/hub/bangkok"
+    },
+    {
+      "label": "A · Mall hall",
+      "hash": "?look=sunny#/world/thailand/mall-trip/hall"
+    },
+    {
+      "label": "B · Mall hall",
+      "hash": "?look=clay#/world/thailand/mall-trip/hall"
+    },
+    {
+      "label": "A · Barber",
+      "hash": "?look=sunny#/world/thailand/mall-trip/barber"
+    },
+    {
+      "label": "B · Barber",
+      "hash": "?look=clay#/world/thailand/mall-trip/barber"
+    },
+    {
+      "label": "A · Krabi map",
+      "hash": "?look=sunny#/world/thailand/boat-trip/map"
+    },
+    {
+      "label": "B · Krabi map",
+      "hash": "?look=clay#/world/thailand/boat-trip/map"
+    },
+    {
+      "label": "A · Pier",
+      "hash": "?look=sunny#/world/thailand/boat-trip/pier"
+    },
+    {
+      "label": "B · Pier",
+      "hash": "?look=clay#/world/thailand/boat-trip/pier"
+    },
+    {
+      "label": "A · Open water",
+      "hash": "?look=sunny#/world/thailand/boat-trip/bay"
+    },
+    {
+      "label": "B · Open water",
+      "hash": "?look=clay#/world/thailand/boat-trip/bay"
+    },
+    {
+      "label": "A · Rice farm",
+      "hash": "?look=sunny#/world/thailand/nan-trip/rice?round=plant"
+    },
+    {
+      "label": "B · Rice farm",
+      "hash": "?look=clay#/world/thailand/nan-trip/rice?round=plant"
+    },
+    {
+      "label": "A · Mushroom farm",
+      "hash": "?look=sunny#/world/thailand/nan-trip/mushrooms"
+    },
+    {
+      "label": "B · Mushroom farm",
+      "hash": "?look=clay#/world/thailand/nan-trip/mushrooms"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "A · Sunny, on the rice farm",
+      "before": "pics/nan-rice-soft.jpg",
+      "after": "pics/nan-rice-sunny.jpg",
+      "caption": "A bright afternoon: a low warm sun from the side, crisp cool shadows, rich color."
+    },
+    {
+      "title": "B · Clay, on the rice farm",
+      "before": "pics/nan-rice-soft.jpg",
+      "after": "pics/nan-rice-clay.jpg",
+      "caption": "A toy set under a big soft lamp: light that wraps, wide soft shadows in each color's own hue, far things in soft focus."
+    },
+    {
+      "title": "What they cost",
+      "after": "pics/frame-times.jpg",
+      "caption": "Both cost about what the old outlines did (A 5.0 ms, B 5.1 ms, outlines 4.8 ms on average) and a third less than the look now (7.5 ms). A 60-a-second frame has 16.7 ms. Same route in every look, on this Mac's GPU, not her iPad."
+    },
+    {
+      "title": "The Thailand map",
+      "after": "pics/thailand-map.jpg",
+      "caption": "Same moment, same camera: the old outlines, the look now, A and B."
+    },
+    {
+      "title": "The Bangkok map",
+      "after": "pics/bangkok-map.jpg",
+      "caption": "Same moment, same camera: the old outlines, the look now, A and B."
+    },
+    {
+      "title": "HarborLand's hall",
+      "after": "pics/mall-hall.jpg",
+      "caption": "Same moment, same camera: the old outlines, the look now, A and B."
+    },
+    {
+      "title": "The Barber Salon",
+      "after": "pics/mall-barber.jpg",
+      "caption": "Same moment, same camera: the old outlines, the look now, A and B."
+    },
+    {
+      "title": "The boat trip: the Krabi map",
+      "after": "pics/boat-krabi-map.jpg",
+      "caption": "Same moment, same camera: the old outlines, the look now, A and B."
+    },
+    {
+      "title": "The boat trip: the pier",
+      "after": "pics/boat-pier.jpg",
+      "caption": "Same moment, same camera: the old outlines, the look now, A and B."
+    },
+    {
+      "title": "The boat trip: open water",
+      "after": "pics/boat-bay.jpg",
+      "caption": "Same moment, same camera: the old outlines, the look now, A and B."
+    },
+    {
+      "title": "Nan: the rice farm",
+      "after": "pics/nan-rice.jpg",
+      "caption": "Same moment, same camera: the old outlines, the look now, A and B."
+    },
+    {
+      "title": "Nan: the mushroom farm",
+      "after": "pics/nan-mushrooms.jpg",
+      "caption": "Same moment, same camera: the old outlines, the look now, A and B."
+    }
+  ]
+}

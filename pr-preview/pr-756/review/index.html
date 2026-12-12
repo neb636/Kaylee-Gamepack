@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two looks to choose from: Sunny or Clay</title>
+<style>
+:root{--ink:#3b2a4a;--soft:#6f5f7d;--bg:#fff8fc;--card:#fff;--line:#f1e4f2;--pink:#e2468a;--lav:#efe6ff;--warn:#b0124f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;--lav:#33264a;--warn:#ff8fb8;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;--lav:#33264a;--warn:#ff8fb8;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;font:17px/1.45 ui-rounded,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:720px;margin:0 auto;padding-block:16px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}h1{font-size:24px;line-height:1.2;margin:4px 0 6px}
+h2{font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);margin:28px 0 8px}h3{margin:0 0 4px;font-size:17px}
+.chip{display:inline-block;background:var(--lav);border-radius:99px;padding:2px 12px;font-size:14px;font-weight:600}
+.kaylee{font-size:19px;margin:10px 0 0}
+figure{margin:0 0 14px}video{width:100%;border-radius:16px;background:#000;display:block}figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.card audio{width:100%;margin:8px 0 0}.meta{font-size:14px;color:var(--soft);margin:0}.warn{color:var(--warn)}
+#answers{display:none;margin-top:8px}
+.listen ol{margin-top:8px}.listen li::marker{font-variant-numeric:tabular-nums}
+.cue{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border-radius:10px;padding:5px 8px;margin:1px 0;color:var(--soft)}
+.cue:hover{background:var(--lav)}.cue:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+.cue .t{font-variant-numeric:tabular-nums;font-size:13px;opacity:.8;margin-right:4px}
+.cue.on{background:var(--lav);color:var(--ink);font-weight:700;box-shadow:inset 3px 0 0 var(--pink)}
+ol{padding-left:22px}li p{margin:0 0 6px;font-weight:600}textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card);color:inherit}
+button,.pill{font:inherit;font-weight:700;border:0;border-radius:99px;padding:10px 18px;background:var(--pink);color:var(--bg);text-decoration:none;display:inline-block;margin:4px 6px 4px 0;cursor:pointer}
+button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.pill{background:var(--lav);color:var(--ink)}a{color:var(--pink)}
+.pitch{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:0 0 16px}
+.pitch img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--lav)}.pbody{padding:14px 16px}
+.pitch:has(.pick.on){outline:3px solid var(--pink)}.pick.on{background:var(--ink)}
+.pitch h3{font-size:20px}.finger{font-size:18px;font-weight:600;margin:6px 0}.pitch p{margin:6px 0}
+.grows{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;counter-reset:g}
+.grows li{background:var(--lav);border-radius:12px;padding:8px;font-size:14px;text-align:center}.grows span{display:block;font-size:28px}
+.also{font-size:15px;color:var(--soft)}.also span{font-size:18px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pair>div{position:relative}.pair img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;background:var(--lav)}
+.pair span{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px}.pair figcaption{grid-column:1/-1}
+.solo img{width:100%;border-radius:12px;display:block;background:var(--lav)}
+@media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
+</style></head><body><main>
+<span class="chip">Check-in Play it</span>
+<h1>Two looks to choose from: Sunny or Clay</h1>
+<p class="kaylee">Her 3D worlds get real light: the sun casts shadows, colors are richer, and things stand apart without outlines. You pick which of two looks she gets.</p>
+
+<h2>Watch</h2><figure><video src="reel/look-a-sunny.mp4" poster="" controls playsinline muted autoplay loop></video>
+<figcaption>A · Sunny · 26 s</figcaption></figure>
+<figure><video src="reel/look-b-clay.mp4" poster="" controls playsinline muted autoplay loop></video>
+<figcaption>B · Clay · 26 s</figcaption></figure>
+<figure><video src="reel/look-now-soft.mp4" poster="" controls playsinline muted autoplay loop></video>
+<figcaption>The look now (soft), for comparison · 26 s</figcaption></figure>
+<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/nan-rice-soft.jpg" alt="Before: A · Sunny, on the rice farm" loading="lazy"><span>Before</span></div><div><img src="pics/nan-rice-sunny.jpg" alt="After: A · Sunny, on the rice farm" loading="lazy"><span>After</span></div>
+<figcaption><b>A · Sunny, on the rice farm</b>: A bright afternoon: a low warm sun from the side, crisp cool shadows, rich color.</figcaption></figure>
+<figure class="pair"><div><img src="pics/nan-rice-soft.jpg" alt="Before: B · Clay, on the rice farm" loading="lazy"><span>Before</span></div><div><img src="pics/nan-rice-clay.jpg" alt="After: B · Clay, on the rice farm" loading="lazy"><span>After</span></div>
+<figcaption><b>B · Clay, on the rice farm</b>: A toy set under a big soft lamp: light that wraps, wide soft shadows in each color's own hue, far things in soft focus.</figcaption></figure>
+<figure class="solo"><img src="pics/frame-times.jpg" alt="What they cost" loading="lazy">
+<figcaption><b>What they cost</b>: Both cost about what the old outlines did (A 5.0 ms, B 5.1 ms, outlines 4.8 ms on average) and a third less than the look now (7.5 ms). A 60-a-second frame has 16.7 ms. Same route in every look, on this Mac's GPU, not her iPad.</figcaption></figure>
+<figure class="solo"><img src="pics/thailand-map.jpg" alt="The Thailand map" loading="lazy">
+<figcaption><b>The Thailand map</b>: Same moment, same camera: the old outlines, the look now, A and B.</figcaption></figure>
+<figure class="solo"><img src="pics/bangkok-map.jpg" alt="The Bangkok map" loading="lazy">
+<figcaption><b>The Bangkok map</b>: Same moment, same camera: the old outlines, the look now, A and B.</figcaption></figure>
+<figure class="solo"><img src="pics/mall-hall.jpg" alt="HarborLand's hall" loading="lazy">
+<figcaption><b>HarborLand's hall</b>: Same moment, same camera: the old outlines, the look now, A and B.</figcaption></figure>
+<figure class="solo"><img src="pics/mall-barber.jpg" alt="The Barber Salon" loading="lazy">
+<figcaption><b>The Barber Salon</b>: Same moment, same camera: the old outlines, the look now, A and B.</figcaption></figure>
+<figure class="solo"><img src="pics/boat-krabi-map.jpg" alt="The boat trip: the Krabi map" loading="lazy">
+<figcaption><b>The boat trip: the Krabi map</b>: Same moment, same camera: the old outlines, the look now, A and B.</figcaption></figure>
+<figure class="solo"><img src="pics/boat-pier.jpg" alt="The boat trip: the pier" loading="lazy">
+<figcaption><b>The boat trip: the pier</b>: Same moment, same camera: the old outlines, the look now, A and B.</figcaption></figure>
+<figure class="solo"><img src="pics/boat-bay.jpg" alt="The boat trip: open water" loading="lazy">
+<figcaption><b>The boat trip: open water</b>: Same moment, same camera: the old outlines, the look now, A and B.</figcaption></figure>
+<figure class="solo"><img src="pics/nan-rice.jpg" alt="Nan: the rice farm" loading="lazy">
+<figcaption><b>Nan: the rice farm</b>: Same moment, same camera: the old outlines, the look now, A and B.</figcaption></figure>
+<figure class="solo"><img src="pics/nan-mushrooms.jpg" alt="Nan: the mushroom farm" loading="lazy">
+<figcaption><b>Nan: the mushroom farm</b>: Same moment, same camera: the old outlines, the look now, A and B.</figcaption></figure></div>
+
+
+<h2>Your call</h2><ol><li><p>Which look: A (Sunny) or B (Clay)? Or &quot;A with B's soft shadows&quot;, and so on: every part is a number.</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>B blurs far things a little, like a photo of a toy set. Keep or drop?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>Both smooth edges the cheap way, so they cost about what the old outlines did. Thin lines (the mall's netting) are a touch softer. Fine, or crisper for more frame time?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/756">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<h2>Play it yourself (optional)</h2><p><a class="pill" href="../?look=sunny#/world/thailand/hub/map">▶ Play A · Sunny</a> <a class="pill" href="../?look=clay#/world/thailand/hub/map">▶ Play B · Clay</a> <a class="pill" href="../?look=soft#/world/thailand/hub/map">Back to now (soft)</a> <a class="pill" href="../?look=ink#/world/thailand/hub/map">Old outlines</a> <a class="pill" href="../?look=sunny#/world/thailand/hub/map">A · Thailand map</a> <a class="pill" href="../?look=clay#/world/thailand/hub/map">B · Thailand map</a> <a class="pill" href="../?look=sunny#/world/thailand/hub/bangkok">A · Bangkok map</a> <a class="pill" href="../?look=clay#/world/thailand/hub/bangkok">B · Bangkok map</a> <a class="pill" href="../?look=sunny#/world/thailand/mall-trip/hall">A · Mall hall</a> <a class="pill" href="../?look=clay#/world/thailand/mall-trip/hall">B · Mall hall</a> <a class="pill" href="../?look=sunny#/world/thailand/mall-trip/barber">A · Barber</a> <a class="pill" href="../?look=clay#/world/thailand/mall-trip/barber">B · Barber</a> <a class="pill" href="../?look=sunny#/world/thailand/boat-trip/map">A · Krabi map</a> <a class="pill" href="../?look=clay#/world/thailand/boat-trip/map">B · Krabi map</a> <a class="pill" href="../?look=sunny#/world/thailand/boat-trip/pier">A · Pier</a> <a class="pill" href="../?look=clay#/world/thailand/boat-trip/pier">B · Pier</a> <a class="pill" href="../?look=sunny#/world/thailand/boat-trip/bay">A · Open water</a> <a class="pill" href="../?look=clay#/world/thailand/boat-trip/bay">B · Open water</a> <a class="pill" href="../?look=sunny#/world/thailand/nan-trip/rice?round=plant">A · Rice farm</a> <a class="pill" href="../?look=clay#/world/thailand/nan-trip/rice?round=plant">B · Rice farm</a> <a class="pill" href="../?look=sunny#/world/thailand/nan-trip/mushrooms">A · Mushroom farm</a> <a class="pill" href="../?look=clay#/world/thailand/nan-trip/mushrooms">B · Mushroom farm</a></p>
+</main>
+<script>
+const qs=["Which look: A (Sunny) or B (Clay)? Or \"A with B's soft shadows\", and so on: every part is a number.","B blurs far things a little, like a photo of a toy set. Keep or drop?","Both smooth edges the cheap way, so they cost about what the old outlines did. Thin lines (the mall's netting) are a touch softer. Fine, or crisper for more frame time?"],titles=[]
+let picked=''
+document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
+  document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
+  try{await navigator.clipboard.writeText(t);document.getElementById('picked').textContent='Copied “'+t+'”. Paste it on the PR, or just say it in chat.'}catch{document.getElementById('picked').textContent=t+': say it on the PR or in chat.'}}))
+document.querySelectorAll('.listen').forEach(card=>{const a=card.querySelector('audio'),cues=[...card.querySelectorAll('.cue')]
+  if(!a||!cues.length)return
+  const mark=()=>{const t=a.currentTime,on=t>0||!a.paused?cues.filter(c=>+c.dataset.at<=t+0.05).pop():null;cues.forEach(c=>c.classList.toggle('on',c===on))}
+  const seek=(t)=>{a.currentTime=t;mark()}
+  cues.forEach(c=>c.addEventListener('click',()=>{const t=+c.dataset.at;a.play().catch(()=>{});if(a.readyState>=1)seek(t);else a.addEventListener('loadedmetadata',()=>seek(t),{once:true})}))
+  a.addEventListener('play',()=>document.querySelectorAll('.listen audio').forEach(o=>o!==a&&o.pause()))
+  let raf=0;const loop=()=>{mark();if(!a.paused)raf=requestAnimationFrame(loop)}
+  a.addEventListener('play',()=>{cancelAnimationFrame(raf);loop()});a.addEventListener('seeked',mark);a.addEventListener('pause',mark)})
+document.getElementById('copy')?.addEventListener('click',async()=>{
+  const a=(picked?picked+'\n':'')+[...document.querySelectorAll('textarea[data-q]')].map((t,i)=>(i+1)+'. '+qs[i]+'\n   '+(t.value.trim()||'(no answer)')).join('\n')
+  try{await navigator.clipboard.writeText(a);document.getElementById('done').textContent='Copied. Paste it as a comment on the PR.'}
+  catch{const t=document.getElementById('answers');t.value=a;t.style.display='block';t.select();document.getElementById('done').textContent='Copy the text below, then paste it on the PR.'}})
+</script></body></html>

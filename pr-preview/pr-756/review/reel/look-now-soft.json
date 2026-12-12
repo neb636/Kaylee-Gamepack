@@ -1,0 +1,40 @@
+{
+  "kind": "reel",
+  "name": "look-now-soft",
+  "title": "The look now (soft), for comparison",
+  "video": "look-now-soft.mp4",
+  "gif": "look-now-soft.gif",
+  "seconds": 26,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Thailand nan trip rice",
+      "where": "#/world/thailand/nan-trip/rice?round=plant",
+      "seconds": 5,
+      "fps": 63.7,
+      "status": "ok"
+    },
+    {
+      "name": "barber-grow-snip",
+      "where": "barber-grow-snip",
+      "seconds": 6,
+      "fps": 50.1,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand hub map",
+      "where": "#/world/thailand/hub/map",
+      "seconds": 4,
+      "fps": 62.3,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand boat trip bay",
+      "where": "#/world/thailand/boat-trip/bay",
+      "seconds": 5,
+      "fps": 58.8,
+      "status": "ok"
+    }
+  ]
+}
