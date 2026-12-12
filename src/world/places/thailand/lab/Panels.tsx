@@ -12,11 +12,11 @@ import { WEARABLES, type Look } from '../characters/looks'
 import { formatLook, ITEMS, PAINT_COLORS, PAINT_PARTS, PAINTS, paintOf, parseLook, SLOTS, withItem, withPaint, type ShowPose } from '../characters/style'
 import type { Pose } from '../characters/types'
 import { TUNE } from '../../../engine3d/tune'
-import { BROW_DEFAULTS, BROW_RANGE, browProps, EYE_DEFAULTS, EYE_RANGE, eyeProps, lookEye } from '../../../engine3d/characters/eyes'
-import { BROW_STYLES, EYE_STYLES, formatEye, parseEye, withEye, type BrowProps, type EyeProps } from '../../../engine3d/characters/look'
+import { BROW_DEFAULTS, BROW_RANGE, BROW_STYLE, browProps, EYE_DEFAULTS, EYE_RANGE, eyeProps, lookEye, paintBrow } from '../../../engine3d/characters/eyes'
+import { BROW_STYLES, EYE_STYLES, formatEye, parseEye, withEye, type BrowProps, type BrowStyle, type EyeProps } from '../../../engine3d/characters/look'
 import { CAST, castIn, COUNTRIES, GROUPS, linesFor, sourceOf, variantsFor, voiceLabel, type CastEntry, type Variant } from './catalog'
 import { POSES, type Action, type Hideable, type Studio, type StudioView } from './studio'
-import { Button, Card, Chip, Field, Icon, IconButton, PanelHead, SearchField, Section, Segmented, Select, Slider, Toggle, type IconName } from '../../../labs/ui'
+import { Button, Card, Chip, Field, Icon, IconButton, PanelHead, SearchField, Section, Segmented, Select, Slider, Toggle, useThrottled, type IconName } from '../../../labs/ui'
 
 export interface LabApi {
   view: StudioView
@@ -671,6 +671,33 @@ const EYE_COLORS: [string, string][] = [
   ['Grey', '#6F7E90'],
 ]
 
+/** How long an eye or brow slider (or color picker) holds its changes back while it moves (ms): each one builds the
+ *  character again and paints new pictures, so every pointer move would stutter. */
+const EYE_WAIT = 110
+
+const BROW_NAMES: Record<BrowStyle, string> = { soft: 'Soft', line: 'Fine line', bold: 'Bold', swoop: 'Swoop', comma: 'Comma', dot: 'Dot', straight: 'Flat', bushy: 'Bushy' }
+
+const browCards = new Map<string, string>()
+/** A style's eyebrow as it starts out, in `color`: a small picture for its card (all styles to one scale). */
+function browCard(style: BrowStyle, color: string): string {
+  const key = `${style}|${color}`
+  let url = browCards.get(key)
+  if (!url) {
+    const S = 128
+    const data = paintBrow(EYE_DEFAULTS, browProps({ style, color })!, S, 1.5)
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = S
+    const img = new ImageData(S, S)
+    // (The picture's first row is its bottom.)
+    for (let j = 0; j < S; j++) img.data.set(data.subarray((S - 1 - j) * S * 4, (S - j) * S * 4), j * S * 4)
+    canvas.getContext('2d')!.putImageData(img, 0, 0)
+    url = canvas.toDataURL()
+    if (browCards.size > 80) browCards.clear()
+    browCards.set(key, url)
+  }
+  return url
+}
+
 /** The selected character's eyes as props (Look.eye, eyes.ts): try them here, then copy them into their look (a look
  *  with `eye`, even `eye: {}`, has the painted eyes). */
 function EyesPanel({ lab, look, copy, ask }: { lab: LabApi; look: Look; copy: (text: string, what: string) => void; ask?: (code: string) => void }) {
@@ -691,8 +718,12 @@ function EyesPanel({ lab, look, copy, ask }: { lab: LabApi; look: Look; copy: (t
   // What to paste is only what differs from that.
   const inherited = lookEye({ ...look, eye: undefined })
   const base = eyeProps({ lashes: !!look.lashes, ...withEye(inherited, { style: p.style }) }, look.species)
-  const browBase = browProps(inherited?.brow) ?? BROW_DEFAULTS
   const brow = browProps(own.brow)
+  // Their animal's brows if they're this style; else this style as it starts out (and whatever their animal's brows
+  // set has to be said again, or it would come back under the new style).
+  const animalBrow = browProps(inherited?.brow)
+  const sameStyle = !!brow && animalBrow?.style === brow.style
+  const browBase = (sameStyle ? animalBrow : brow && browProps({ style: brow.style })) ?? BROW_DEFAULTS
   const put = (patch: Partial<EyeProps>) => set({ eye: formatEye({ ...tried, ...patch }) })
   // Another style starts from their animal's eye in it (their own numbers were set for the other one).
   const restyle = (style: EyeProps['style']) => {
@@ -705,10 +736,17 @@ function EyesPanel({ lab, look, copy, ask }: { lab: LabApi; look: Look; copy: (t
   // An inherited eye sets its own lashes, so a change to them goes inside `eye`, not on the look.
   if (inherited && p.lashes !== base.lashes) props.lashes = p.lashes
   if (own.brow === null) props.brow = null
-  else if (brow) props.brow = { ...(!inherited?.brow || brow.style !== browBase.style ? { style: brow.style } : {}), ...Object.fromEntries(Object.entries(brow).filter(([k, v]) => k !== 'style' && v !== browBase[k as keyof BrowProps])) }
+  else if (brow) props.brow = { ...(sameStyle ? {} : { style: brow.style }), ...Object.fromEntries(Object.entries(brow).filter(([k, v]) => k !== 'style' && (v !== browBase[k as keyof BrowProps] || (!sameStyle && !!inherited?.brow && k in inherited.brow)))) }
   const code = `eye: ${JSON.stringify(props).replace(/"(\w+)":/g, '$1: ').replace(/,/g, ', ').replace(/"/g, "'")}${!inherited && p.lashes !== !!look.lashes ? `, lashes: ${p.lashes}` : ''}`
   const browSlider = (k: keyof typeof BROW_RANGE, label: string, step: number, digits = 2) =>
-    brow && <Slider label={label} value={brow[k]} min={BROW_RANGE[k][0]} max={BROW_RANGE[k][1]} step={step} digits={digits} onChange={(v) => putBrow({ [k]: v })} />
+    brow && <Slider label={label} value={brow[k]} min={BROW_RANGE[k][0]} max={BROW_RANGE[k][1]} step={step} digits={digits} wait={EYE_WAIT} onChange={(v) => putBrow({ [k]: v })} />
+  // Another brow style starts from its own shape and paint (the place, size and color stay).
+  const browStyle = (style: BrowStyle) => {
+    const { arch, peak, inner, outer, soft, hairs } = BROW_STYLE[style]
+    putBrow({ style, arch, peak, inner, outer, soft, hairs })
+  }
+  const [eyeColor] = useThrottled((color: string) => put({ color }), EYE_WAIT)
+  const [browColor] = useThrottled((color: string) => putBrow({ color }), EYE_WAIT)
   const browColors: [string, string][] = [
     ...(look.hairdo ? [['Hair', look.hairdo.color] as [string, string]] : []),
     ['Brown', BROW_DEFAULTS.color],
@@ -717,7 +755,7 @@ function EyesPanel({ lab, look, copy, ask }: { lab: LabApi; look: Look; copy: (t
     ['White', '#FFFFFF'],
   ].filter(([, c], i, all) => all.findIndex(([, d]) => d.toUpperCase() === c.toUpperCase()) === i) as [string, string][]
   const slider = (k: keyof typeof EYE_RANGE, label: string, step: number, digits = 2) => (
-    <Slider label={label} value={p[k]} min={EYE_RANGE[k][0]} max={EYE_RANGE[k][1]} step={step} digits={digits} onChange={(v) => put({ [k]: v })} />
+    <Slider label={label} value={p[k]} min={EYE_RANGE[k][0]} max={EYE_RANGE[k][1]} step={step} digits={digits} wait={EYE_WAIT} onChange={(v) => put({ [k]: v })} />
   )
   return (
     <Section
@@ -745,7 +783,7 @@ function EyesPanel({ lab, look, copy, ask }: { lab: LabApi; look: Look; copy: (t
         {EYE_COLORS.map(([name, c]) => (
           <button key={name} className="cl-color" style={{ background: c, boxShadow: p.color.toUpperCase() === c.toUpperCase() ? '0 0 0 2px var(--accent)' : undefined }} title={name} aria-label={`${name} eyes`} onClick={() => put({ color: c })} />
         ))}
-        <input type="color" value={p.color} onChange={(e) => put({ color: e.target.value.toUpperCase() })} aria-label="Any eye color" style={{ width: 30, height: 28, border: 0, background: 'none', padding: 0 }} />
+        <input type="color" value={p.color} onChange={(e) => eyeColor(e.target.value.toUpperCase())} aria-label="Any eye color" style={{ width: 30, height: 28, border: 0, background: 'none', padding: 0 }} />
       </div>
       <Segmented value={p.style} onChange={(style) => put({ ...restyle(style), style })} options={EYE_STYLES.map((id) => ({ id, label: id === 'painted' ? 'Painted (Kaylee’s)' : 'Round' }))} />
       <div style={{ height: 10 }} />
@@ -759,34 +797,48 @@ function EyesPanel({ lab, look, copy, ask }: { lab: LabApi; look: Look; copy: (t
       {p.style === 'round' && slider('cheek', 'Smile', 0.02)}
       {slider('tilt', 'Tilt °', 1, 0)}
       {slider('spacing', 'Spacing', 0.02)}
+      {slider('y', 'Up / down', 0.01)}
       <Field label="Lashes">
         <Toggle on={p.lashes} onChange={(lashes) => put({ lashes })} label="Lashes" />
       </Field>
       <div className="cl-sub" style={{ margin: '14px 0 8px' }}>
         Brows{own.brow === undefined && brow === null ? ' (the head’s own, if any)' : ''}
       </div>
-      {/* (Two rows of three: six don't fit across the panel.) */}
-      {[0, 3].map((from) => (
-        <div key={from} style={{ marginTop: from ? 6 : 0 }}>
-          <Segmented
-            value={brow?.style ?? 'none'}
-            onChange={(style) => putBrow(style === 'none' ? null : { style })}
-            options={[{ id: 'none' as const, label: 'None' }, ...BROW_STYLES.map((id) => ({ id, label: id === 'straight' ? 'Flat' : id[0].toUpperCase() + id.slice(1) }))].slice(from, from + 3)}
-          />
-        </div>
-      ))}
+      {/* Each style as a picture, in their brow color on their fur. */}
+      <div className="cl-brows">
+        <button aria-pressed={!brow} onClick={() => putBrow(null)}>
+          <span className="cl-brow-pic" style={{ background: look.fur }} />
+          None
+        </button>
+        {BROW_STYLES.map((id) => (
+          <button key={id} aria-pressed={brow?.style === id} onClick={() => browStyle(id)}>
+            <span className="cl-brow-pic" style={{ background: `url(${browCard(id, (brow ?? browBase).color)}) center / 100% auto no-repeat ${look.fur}` }} />
+            {BROW_NAMES[id]}
+          </button>
+        ))}
+      </div>
       {brow && (
         <>
           <div className="cl-colors" style={{ margin: '10px 0', alignItems: 'center' }}>
             {browColors.map(([name, c]) => (
               <button key={name} className="cl-color" style={{ background: c, boxShadow: brow.color.toUpperCase() === c.toUpperCase() ? '0 0 0 2px var(--accent)' : undefined }} title={name} aria-label={`${name} brows`} onClick={() => putBrow({ color: c.toUpperCase() })} />
             ))}
-            <input type="color" value={brow.color} onChange={(e) => putBrow({ color: e.target.value.toUpperCase() })} aria-label="Any brow color" style={{ width: 30, height: 28, border: 0, background: 'none', padding: 0 }} />
+            <input type="color" value={brow.color} onChange={(e) => browColor(e.target.value.toUpperCase())} aria-label="Any brow color" style={{ width: 30, height: 28, border: 0, background: 'none', padding: 0 }} />
           </div>
+          <div className="cl-sub cl-brow-group">Place</div>
           {browSlider('gap', 'Gap', 0.05)}
-          {browSlider('thickness', 'Thickness', 0.05)}
-          {browSlider('length', 'Length', 0.02)}
+          {browSlider('slide', 'In / out', 0.02)}
           {browSlider('angle', 'Angle °', 1, 0)}
+          <div className="cl-sub cl-brow-group">Shape</div>
+          {browSlider('length', 'Length', 0.02)}
+          {browSlider('thickness', 'Thickness', 0.05)}
+          {browSlider('arch', 'Arch', 0.01)}
+          {browSlider('peak', 'Peak', 0.02)}
+          {browSlider('inner', 'Inner end', 0.05)}
+          {browSlider('outer', 'Outer end', 0.05)}
+          <div className="cl-sub cl-brow-group">Paint</div>
+          {browSlider('soft', 'Soft edge', 0.05)}
+          {browSlider('hairs', 'Hairs', 0.05)}
         </>
       )}
     </Section>

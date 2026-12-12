@@ -385,6 +385,37 @@
   border-radius: 8px;
   border: 1px solid rgba(0, 0, 0, 0.12);
 }
+/* The eyebrow styles: a card each, three across. */
+.cl-brows {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.cl-brows > button {
+  display: grid;
+  gap: 3px;
+  padding: 4px 4px 3px;
+  border: 1px solid var(--lab-line);
+  border-radius: 10px;
+  background: var(--lab-soft);
+  font-size: 11.5px;
+  color: var(--lab-muted);
+  cursor: pointer;
+}
+.cl-brows > button[aria-pressed='true'] {
+  border-color: var(--lab-accent);
+  box-shadow: 0 0 0 1px var(--lab-accent);
+  color: var(--lab-text);
+}
+.cl-brow-pic {
+  display: block;
+  height: 34px;
+  border-radius: 7px;
+}
+.cl-brow-group {
+  margin: 10px 0 2px;
+  font-weight: 600;
+}
 .cl-search {
   display: flex;
   align-items: center;
