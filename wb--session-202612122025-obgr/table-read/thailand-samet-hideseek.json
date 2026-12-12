@@ -1,0 +1,1006 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "samet.hideseek",
+  "title": "Thailand › Samet › Hideseek",
+  "intro": "",
+  "page": "thailand-samet-hideseek.html",
+  "audio": "thailand-samet-hideseek.mp3",
+  "lines": 53,
+  "seconds": 64,
+  "missing": 0,
+  "names": 0,
+  "flags": [],
+  "script": [
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "close"
+      ],
+      "text": "Close your eyes and count!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.close",
+      "part": "samet › hideseek",
+      "when": "Dad says what's happening and plays it up in his own voice; Sparkle counts with Kaylee (her eyes shut), says what to do once a round, and after a while with nothing done; Kaylee never talks (she giggles).",
+      "ms": 1814,
+      "flags": [],
+      "span": [
+        0,
+        1.81
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "count",
+        "0"
+      ],
+      "text": "One.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.count.0",
+      "part": "samet › hideseek › count",
+      "when": "Sparkle counting with her (round 1 and 2), Dad counting in her turn (up to his count knob's most).",
+      "ms": 1744,
+      "flags": [],
+      "span": [
+        3.43,
+        5.18
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "count",
+        "1"
+      ],
+      "text": "Two.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.count.1",
+      "part": "samet › hideseek › count",
+      "when": "The Racing Slide (games/race/). Sparkle says what's new each race and counts down; Dad races her and dives into the balls head first; she always wins.",
+      "ms": 467,
+      "flags": [],
+      "span": [
+        5.53,
+        5.99
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "count",
+        "2"
+      ],
+      "text": "Three.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.count.2",
+      "part": "samet › hideseek › count",
+      "when": "The count, one number as each hold pops (up to round 3's seven).",
+      "ms": 648,
+      "flags": [],
+      "span": [
+        6.34,
+        6.99
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "count",
+        "3"
+      ],
+      "text": "Four.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.count.3",
+      "part": "samet › hideseek › count",
+      "when": "The count as her score climbs (rounds 1 and 3).",
+      "ms": 679,
+      "flags": [],
+      "span": [
+        7.34,
+        8.02
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "count",
+        "4"
+      ],
+      "text": "Five.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.count.4",
+      "part": "samet › hideseek › count",
+      "when": "",
+      "ms": 882,
+      "flags": [],
+      "span": [
+        8.37,
+        9.25
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "count",
+        "5"
+      ],
+      "text": "Six.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.count.5",
+      "part": "samet › hideseek › count",
+      "when": "",
+      "ms": 765,
+      "flags": [],
+      "span": [
+        9.6,
+        10.37
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "count",
+        "6"
+      ],
+      "text": "Seven.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.count.6",
+      "part": "samet › hideseek › count",
+      "when": "",
+      "ms": 710,
+      "flags": [],
+      "span": [
+        10.72,
+        11.43
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "count",
+        "7"
+      ],
+      "text": "Eight.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.count.7",
+      "part": "samet › hideseek › count",
+      "when": "",
+      "ms": 527,
+      "flags": [],
+      "span": [
+        11.78,
+        12.3
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "count",
+        "8"
+      ],
+      "text": "Nine.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.count.8",
+      "part": "samet › hideseek › count",
+      "when": "",
+      "ms": 749,
+      "flags": [],
+      "span": [
+        12.65,
+        13.4
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "count",
+        "9"
+      ],
+      "text": "Ten.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.count.9",
+      "part": "samet › hideseek › count",
+      "when": "",
+      "ms": 568,
+      "flags": [],
+      "span": [
+        13.75,
+        14.32
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "dadCount",
+        "0"
+      ],
+      "text": "One!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.dadCount.0",
+      "part": "samet › hideseek › dadCount",
+      "when": "",
+      "ms": 722,
+      "flags": [],
+      "span": [
+        15.94,
+        16.66
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "dadCount",
+        "1"
+      ],
+      "text": "Two!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.dadCount.1",
+      "part": "samet › hideseek › dadCount",
+      "when": "",
+      "ms": 516,
+      "flags": [],
+      "span": [
+        17.01,
+        17.53
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "dadCount",
+        "2"
+      ],
+      "text": "Three!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.dadCount.2",
+      "part": "samet › hideseek › dadCount",
+      "when": "",
+      "ms": 463,
+      "flags": [],
+      "span": [
+        17.88,
+        18.34
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "dadCount",
+        "3"
+      ],
+      "text": "Four!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.dadCount.3",
+      "part": "samet › hideseek › dadCount",
+      "when": "",
+      "ms": 640,
+      "flags": [],
+      "span": [
+        18.69,
+        19.33
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "dadCount",
+        "4"
+      ],
+      "text": "Five!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.dadCount.4",
+      "part": "samet › hideseek › dadCount",
+      "when": "",
+      "ms": 640,
+      "flags": [],
+      "span": [
+        19.69,
+        20.33
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "dadCount",
+        "5"
+      ],
+      "text": "Six!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.dadCount.5",
+      "part": "samet › hideseek › dadCount",
+      "when": "",
+      "ms": 560,
+      "flags": [],
+      "span": [
+        20.68,
+        21.24
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "dadCount",
+        "6"
+      ],
+      "text": "Seven!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.dadCount.6",
+      "part": "samet › hideseek › dadCount",
+      "when": "",
+      "ms": 560,
+      "flags": [],
+      "span": [
+        21.59,
+        22.15
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "dadCount",
+        "7"
+      ],
+      "text": "Eight!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.dadCount.7",
+      "part": "samet › hideseek › dadCount",
+      "when": "",
+      "ms": 560,
+      "flags": [],
+      "span": [
+        22.5,
+        23.06
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "dadCount",
+        "8"
+      ],
+      "text": "Nine!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.dadCount.8",
+      "part": "samet › hideseek › dadCount",
+      "when": "",
+      "ms": 698,
+      "flags": [],
+      "span": [
+        23.41,
+        24.11
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "dadCount",
+        "9"
+      ],
+      "text": "Ten!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.dadCount.9",
+      "part": "samet › hideseek › dadCount",
+      "when": "",
+      "ms": 708,
+      "flags": [],
+      "span": [
+        24.46,
+        25.17
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "dadCount",
+        "10"
+      ],
+      "text": "Eleven!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.dadCount.10",
+      "part": "samet › hideseek › dadCount",
+      "when": "",
+      "ms": 962,
+      "flags": [],
+      "span": [
+        25.52,
+        26.48
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "dadCount",
+        "11"
+      ],
+      "text": "Twelve!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.dadCount.11",
+      "part": "samet › hideseek › dadCount",
+      "when": "",
+      "ms": 640,
+      "flags": [],
+      "span": [
+        26.83,
+        27.47
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "find"
+      ],
+      "text": "Find Dad.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.find",
+      "part": "samet › hideseek",
+      "when": "",
+      "ms": 1571,
+      "flags": [],
+      "span": [
+        29.09,
+        30.66
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "tricky"
+      ],
+      "text": "Dad hides better now.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.tricky",
+      "part": "samet › hideseek",
+      "when": "",
+      "ms": 1678,
+      "flags": [],
+      "span": [
+        31.01,
+        32.69
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "notHere",
+        "0"
+      ],
+      "text": "Not here.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.notHere.0",
+      "part": "samet › hideseek › notHere",
+      "when": "",
+      "ms": 1331,
+      "flags": [],
+      "span": [
+        34.31,
+        35.64
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "notHere",
+        "1"
+      ],
+      "text": "Hmm, not there.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.notHere.1",
+      "part": "samet › hideseek › notHere",
+      "when": "",
+      "ms": 1719,
+      "flags": [],
+      "span": [
+        35.99,
+        37.71
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "found",
+        "0"
+      ],
+      "text": "You found me!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.found.0",
+      "part": "samet › hideseek › found",
+      "when": "",
+      "ms": 1040,
+      "flags": [],
+      "span": [
+        39.33,
+        40.37
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "found",
+        "1"
+      ],
+      "text": "Ha ha! Found!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.found.1",
+      "part": "samet › hideseek › found",
+      "when": "",
+      "ms": 1617,
+      "flags": [],
+      "span": [
+        40.72,
+        42.34
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "found",
+        "2"
+      ],
+      "text": "Good finding!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.found.2",
+      "part": "samet › hideseek › found",
+      "when": "",
+      "ms": 1120,
+      "flags": [],
+      "span": [
+        42.69,
+        43.81
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "achoo"
+      ],
+      "text": "Ah... ah... choo!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.achoo",
+      "part": "samet › hideseek",
+      "when": "",
+      "ms": 2158,
+      "flags": [],
+      "span": [
+        45.43,
+        47.58
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "hehe"
+      ],
+      "text": "Hee hee hee!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.hehe",
+      "part": "samet › hideseek",
+      "when": "",
+      "ms": 875,
+      "flags": [],
+      "span": [
+        47.93,
+        48.81
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "here"
+      ],
+      "text": "Here I am!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.here",
+      "part": "samet › hideseek",
+      "when": "",
+      "ms": 960,
+      "flags": [],
+      "span": [
+        49.16,
+        50.12
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "came"
+      ],
+      "text": "Boo! You found me!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.came",
+      "part": "samet › hideseek",
+      "when": "",
+      "ms": 1515,
+      "flags": [],
+      "span": [
+        50.47,
+        51.98
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "myTurn"
+      ],
+      "text": "My turn to count! Go hide!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.myTurn",
+      "part": "samet › hideseek",
+      "when": "",
+      "ms": 1778,
+      "flags": [],
+      "span": [
+        52.33,
+        54.11
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "hide"
+      ],
+      "text": "Hide in a glowing spot.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.hide",
+      "part": "samet › hideseek",
+      "when": "",
+      "ms": 1673,
+      "flags": [],
+      "span": [
+        54.46,
+        56.13
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "peek"
+      ],
+      "text": "Oops! No peeking!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.peek",
+      "part": "samet › hideseek",
+      "when": "",
+      "ms": 1598,
+      "flags": [],
+      "span": [
+        56.48,
+        58.08
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "ready"
+      ],
+      "text": "Ready or not!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.ready",
+      "part": "samet › hideseek",
+      "when": "",
+      "ms": 1202,
+      "flags": [],
+      "span": [
+        58.43,
+        59.64
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "look",
+        "0"
+      ],
+      "text": "Is she here?",
+      "voice": "nickreal",
+      "key": "samet.hideseek.look.0",
+      "part": "samet › hideseek › look",
+      "when": "",
+      "ms": 1120,
+      "flags": [],
+      "span": [
+        61.26,
+        62.38
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "look",
+        "1"
+      ],
+      "text": "Not here!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.look.1",
+      "part": "samet › hideseek › look",
+      "when": "",
+      "ms": 880,
+      "flags": [],
+      "span": [
+        62.73,
+        63.61
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "look",
+        "2"
+      ],
+      "text": "Hmm, where is she?",
+      "voice": "nickreal",
+      "key": "samet.hideseek.look.2",
+      "part": "samet › hideseek › look",
+      "when": "",
+      "ms": 1508,
+      "flags": [],
+      "span": [
+        63.96,
+        65.47
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "mommy"
+      ],
+      "text": "Behind Mom?",
+      "voice": "nickreal",
+      "key": "samet.hideseek.mommy",
+      "part": "samet › hideseek",
+      "when": "",
+      "ms": 1043,
+      "flags": [],
+      "span": [
+        67.09,
+        68.14
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "silly",
+        "0"
+      ],
+      "text": "Hee hee! I can see your tail!",
+      "voice": "ji",
+      "key": "samet.hideseek.silly.0",
+      "part": "samet › hideseek › silly",
+      "when": "",
+      "ms": 2664,
+      "flags": [],
+      "span": [
+        69.76,
+        72.36
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "silly",
+        "1"
+      ],
+      "text": "Shh! Dad won't look!",
+      "voice": "ji",
+      "key": "samet.hideseek.silly.1",
+      "part": "samet › hideseek › silly",
+      "when": "",
+      "ms": 2784,
+      "flags": [],
+      "span": [
+        72.71,
+        75.44
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "wrongWay"
+      ],
+      "text": "Hmm... not here!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.wrongWay",
+      "part": "samet › hideseek",
+      "when": "",
+      "ms": 1822,
+      "flags": [],
+      "span": [
+        77.06,
+        78.89
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "giveUp"
+      ],
+      "text": "Where is she? I give up!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.giveUp",
+      "part": "samet › hideseek",
+      "when": "",
+      "ms": 2435,
+      "flags": [],
+      "span": [
+        79.24,
+        81.67
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "win"
+      ],
+      "text": "You win! Super hider!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.win",
+      "part": "samet › hideseek",
+      "when": "",
+      "ms": 2291,
+      "flags": [],
+      "span": [
+        82.02,
+        84.31
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "first"
+      ],
+      "text": "You win hide and seek.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.first",
+      "part": "samet › hideseek",
+      "when": "",
+      "ms": 1485,
+      "flags": [],
+      "span": [
+        84.66,
+        86.15
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "spotted",
+        "0"
+      ],
+      "text": "Found you!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.spotted.0",
+      "part": "samet › hideseek › spotted",
+      "when": "",
+      "ms": 960,
+      "flags": [],
+      "span": [
+        87.77,
+        88.73
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "spotted",
+        "1"
+      ],
+      "text": "I see you!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.spotted.1",
+      "part": "samet › hideseek › spotted",
+      "when": "",
+      "ms": 941,
+      "flags": [],
+      "span": [
+        89.08,
+        90.02
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "boo"
+      ],
+      "text": "Waah! You scared me!",
+      "voice": "nickreal",
+      "key": "samet.hideseek.boo",
+      "part": "samet › hideseek",
+      "when": "",
+      "ms": 1469,
+      "flags": [],
+      "span": [
+        91.64,
+        93.11
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "hint",
+        "seek"
+      ],
+      "text": "Where is Dad? Listen.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.hint.seek",
+      "part": "samet › hideseek › hint",
+      "when": "",
+      "ms": 2332,
+      "flags": [],
+      "span": [
+        94.73,
+        97.06
+      ]
+    },
+    {
+      "path": [
+        "samet",
+        "hideseek",
+        "hint",
+        "hide"
+      ],
+      "text": "Walk to a hiding place.",
+      "voice": "sparkle",
+      "key": "samet.hideseek.hint.hide",
+      "part": "samet › hideseek › hint",
+      "when": "",
+      "ms": 1658,
+      "flags": [],
+      "span": [
+        97.41,
+        99.08
+      ]
+    }
+  ]
+}

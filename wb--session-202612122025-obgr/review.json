@@ -1,0 +1,128 @@
+{
+  "title": "Dad's hide and seek: your voice",
+  "checkIn": "Hear",
+  "kaylee": "When Dad plays hide and seek on Koh Samet, he sounds like her real dad.",
+  "questions": [
+    "Does it sound like you: yes, close or no?",
+    "Is he playful enough, or should he be sillier?",
+    "Move the rest of Dad's lines to this voice too?"
+  ],
+  "tableReads": [
+    [
+      "thailand",
+      "samet.hideseek"
+    ],
+    [
+      "thailand",
+      "samet.story.hideseek"
+    ]
+  ],
+  "links": [
+    {
+      "label": "Play hide and seek",
+      "hash": "#/world/thailand/samet-trip/hideseek?round=1"
+    },
+    {
+      "label": "Your turn to hide: Dad counts",
+      "hash": "#/world/thailand/samet-trip/hideseek?round=hide"
+    }
+  ],
+  "listens": [
+    {
+      "title": "The old Dad, then you",
+      "audio": "sfx/dad-old-new.mp3",
+      "items": [
+        {
+          "text": "Old: Did you see that? A green light!",
+          "at": 0,
+          "end": 2.33
+        },
+        {
+          "text": "You: Did you see that? A green light!",
+          "at": 3.23,
+          "end": 5.06
+        },
+        {
+          "text": "Old: Close your eyes and count!",
+          "at": 5.96,
+          "end": 8.28
+        },
+        {
+          "text": "You: Close your eyes and count!",
+          "at": 9.18,
+          "end": 11.0
+        },
+        {
+          "text": "Old: You found me!",
+          "at": 11.9,
+          "end": 12.84
+        },
+        {
+          "text": "You: You found me!",
+          "at": 13.74,
+          "end": 14.78
+        },
+        {
+          "text": "Old: Ah... ah... choo!",
+          "at": 15.68,
+          "end": 19.38
+        },
+        {
+          "text": "You: Ah... ah... choo!",
+          "at": 20.28,
+          "end": 22.43
+        },
+        {
+          "text": "Old: My turn to count! Go hide!",
+          "at": 23.33,
+          "end": 25.99
+        },
+        {
+          "text": "You: My turn to count! Go hide!",
+          "at": 26.89,
+          "end": 28.67
+        },
+        {
+          "text": "Old: Hmm, where is she?",
+          "at": 29.57,
+          "end": 31.09
+        },
+        {
+          "text": "You: Hmm, where is she?",
+          "at": 31.99,
+          "end": 33.5
+        },
+        {
+          "text": "Old: Where is she? I give up!",
+          "at": 34.4,
+          "end": 36.43
+        },
+        {
+          "text": "You: Where is she? I give up!",
+          "at": 37.33,
+          "end": 39.76
+        },
+        {
+          "text": "Old: You win! Super hider!",
+          "at": 40.66,
+          "end": 43.09
+        },
+        {
+          "text": "You: You win! Super hider!",
+          "at": 43.99,
+          "end": 46.28
+        },
+        {
+          "text": "Old: Waah! You scared me!",
+          "at": 47.18,
+          "end": 49.72
+        },
+        {
+          "text": "You: Waah! You scared me!",
+          "at": 50.62,
+          "end": 52.09
+        }
+      ]
+    }
+  ]
+}
