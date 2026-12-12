@@ -27,6 +27,7 @@ One line each; the header comment at the top of every script says how to run it.
 | `qa-art-pass.mjs` | One sheet per polish round of a 3D character: turntable, face, actions, references and the last round (`character-artist` agent) |
 | `qa-motion.mjs` | Filmstrips and GIFs of puppet actions and play moments |
 | `export-model.py` | Blender, headless: Kaylee's, Mom's or Dad's source in `art/source/models/` to a GLB (`docs/3d-models.md`) |
+| `dad-atlas.py` | Run once, in Blender: Dad's new UVs and his cleaned-up 2048 px texture from Tripo's (`docs/3d-models.md`) |
 | `dad-texture.mjs` | Shifts Dad's Tripo texture to the colors of his concept picture and writes a new GLB (`docs/3d-models.md`) |
 | `qa-mom.mjs` | A 3D character (`--who=<id>`) outlined in every Thailand section, with close-ups (`docs/3d-models.md`) |
 | `film-strip.mjs` | A contact sheet of any film link, to check its shots without a reel (`docs/films.md`) |
