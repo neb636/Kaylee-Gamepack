@@ -3,9 +3,9 @@
   "checkIn": "Hear",
   "kaylee": "When Dad plays hide and seek on Koh Samet, he sounds like her real dad.",
   "questions": [
-    "Does it sound like you: yes, close or no?",
-    "Is he playful enough, or should he be sillier?",
-    "Move the rest of Dad's lines to this voice too?"
+    "Which sounds most like you: A, B, C or D?",
+    "Is the accent gone in A: yes, a bit or no?",
+    "Move the rest of Dad's lines to the one you pick?"
   ],
   "tableReads": [
     [
@@ -29,6 +29,72 @@
   ],
   "listens": [
     {
+      "title": "Your voice on four ElevenLabs models",
+      "audio": "sfx/dad-models.mp3",
+      "items": [
+        {
+          "text": "A, Eleven v4 (in the game now): Close your eyes and count!",
+          "at": 0,
+          "end": 1.91
+        },
+        {
+          "text": "B, Eleven v3 (what you heard before): Close your eyes and count!",
+          "at": 2.61,
+          "end": 4.37
+        },
+        {
+          "text": "C, Multilingual v2: Close your eyes and count!",
+          "at": 5.07,
+          "end": 6.35
+        },
+        {
+          "text": "D, Turbo v2.5: Close your eyes and count!",
+          "at": 7.05,
+          "end": 8.19
+        },
+        {
+          "text": "A, Eleven v4 (in the game now): My turn to count! Go hide!",
+          "at": 8.89,
+          "end": 10.96
+        },
+        {
+          "text": "B, Eleven v3 (what you heard before): My turn to count! Go hide!",
+          "at": 11.66,
+          "end": 13.82
+        },
+        {
+          "text": "C, Multilingual v2: My turn to count! Go hide!",
+          "at": 14.52,
+          "end": 15.81
+        },
+        {
+          "text": "D, Turbo v2.5: My turn to count! Go hide!",
+          "at": 16.51,
+          "end": 18.02
+        },
+        {
+          "text": "A, Eleven v4 (in the game now): I love this beach! Let's build a sandcastle...",
+          "at": 18.72,
+          "end": 28.41
+        },
+        {
+          "text": "B, Eleven v3 (what you heard before): I love this beach! Let's build a sandcastle...",
+          "at": 29.11,
+          "end": 37.37
+        },
+        {
+          "text": "C, Multilingual v2: I love this beach! Let's build a sandcastle...",
+          "at": 38.07,
+          "end": 44.94
+        },
+        {
+          "text": "D, Turbo v2.5: I love this beach! Let's build a sandcastle...",
+          "at": 45.64,
+          "end": 52.85
+        }
+      ]
+    },
+    {
       "title": "The old Dad, then you",
       "audio": "sfx/dad-old-new.mp3",
       "items": [
@@ -40,87 +106,87 @@
         {
           "text": "You: Did you see that? A green light!",
           "at": 3.23,
-          "end": 5.06
+          "end": 5.58
         },
         {
           "text": "Old: Close your eyes and count!",
-          "at": 5.96,
-          "end": 8.28
+          "at": 6.48,
+          "end": 8.8
         },
         {
           "text": "You: Close your eyes and count!",
-          "at": 9.18,
-          "end": 11.0
+          "at": 9.7,
+          "end": 11.54
         },
         {
           "text": "Old: You found me!",
-          "at": 11.9,
-          "end": 12.84
+          "at": 12.44,
+          "end": 13.39
         },
         {
           "text": "You: You found me!",
-          "at": 13.74,
-          "end": 14.78
+          "at": 14.29,
+          "end": 15.36
         },
         {
           "text": "Old: Ah... ah... choo!",
-          "at": 15.68,
-          "end": 19.38
+          "at": 16.26,
+          "end": 19.95
         },
         {
           "text": "You: Ah... ah... choo!",
-          "at": 20.28,
-          "end": 22.43
+          "at": 20.85,
+          "end": 22.98
         },
         {
           "text": "Old: My turn to count! Go hide!",
-          "at": 23.33,
-          "end": 25.99
+          "at": 23.88,
+          "end": 26.54
         },
         {
           "text": "You: My turn to count! Go hide!",
-          "at": 26.89,
-          "end": 28.67
+          "at": 27.44,
+          "end": 29.49
         },
         {
           "text": "Old: Hmm, where is she?",
-          "at": 29.57,
-          "end": 31.09
+          "at": 30.39,
+          "end": 31.91
         },
         {
           "text": "You: Hmm, where is she?",
-          "at": 31.99,
-          "end": 33.5
+          "at": 32.81,
+          "end": 34.85
         },
         {
           "text": "Old: Where is she? I give up!",
-          "at": 34.4,
-          "end": 36.43
+          "at": 35.75,
+          "end": 37.77
         },
         {
           "text": "You: Where is she? I give up!",
-          "at": 37.33,
-          "end": 39.76
+          "at": 38.67,
+          "end": 41.05
         },
         {
           "text": "Old: You win! Super hider!",
-          "at": 40.66,
-          "end": 43.09
+          "at": 41.95,
+          "end": 44.37
         },
         {
           "text": "You: You win! Super hider!",
-          "at": 43.99,
-          "end": 46.28
+          "at": 45.27,
+          "end": 47.56
         },
         {
           "text": "Old: Waah! You scared me!",
-          "at": 47.18,
-          "end": 49.72
+          "at": 48.46,
+          "end": 51.0
         },
         {
           "text": "You: Waah! You scared me!",
-          "at": 50.62,
-          "end": 52.09
+          "at": 51.9,
+          "end": 53.87
         }
       ]
     }

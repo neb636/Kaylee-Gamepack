@@ -931,7 +931,7 @@
       "key": "samet.story.hideseek.saw",
       "part": "samet › story › hideseek",
       "when": "Hide and seek's firefly, Peekaboo (hideseek/): a green light peeking round the driftwood tree, found. @samet-story-hideseek",
-      "ms": 1824,
+      "ms": 2346,
       "flags": [
         "changed"
       ],
@@ -966,7 +966,7 @@
       "key": "samet.story.hideseek.too",
       "part": "samet › story › hideseek",
       "when": "Hide and seek's firefly, Peekaboo (hideseek/): a green light peeking round the driftwood tree, found. @samet-story-hideseek",
-      "ms": 1372,
+      "ms": 1366,
       "flags": [
         "changed"
       ],
@@ -1016,7 +1016,7 @@
       "key": "samet.story.hideseek.nose",
       "part": "samet › story › hideseek",
       "when": "Found (she wins her turn to hide): Peekaboo lands on Dad's nose.",
-      "ms": 2163,
+      "ms": 2207,
       "flags": [
         "changed"
       ],

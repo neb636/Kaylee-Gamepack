@@ -7,7 +7,7 @@
   "page": "thailand-samet-story-hideseek.html",
   "audio": "thailand-samet-story-hideseek.mp3",
   "lines": 7,
-  "seconds": 16,
+  "seconds": 17,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -39,11 +39,11 @@
       "key": "samet.story.hideseek.saw",
       "part": "samet › story › hideseek",
       "when": "Hide and seek's firefly, Peekaboo (hideseek/): a green light peeking round the driftwood tree, found. @samet-story-hideseek",
-      "ms": 1824,
+      "ms": 2346,
       "flags": [],
       "span": [
         0,
-        1.82
+        2.35
       ]
     },
     {
@@ -63,8 +63,8 @@
         "long"
       ],
       "span": [
-        2.17,
-        5.15
+        2.7,
+        5.66
       ]
     },
     {
@@ -79,11 +79,11 @@
       "key": "samet.story.hideseek.too",
       "part": "samet › story › hideseek",
       "when": "Hide and seek's firefly, Peekaboo (hideseek/): a green light peeking round the driftwood tree, found. @samet-story-hideseek",
-      "ms": 1372,
+      "ms": 1366,
       "flags": [],
       "span": [
-        5.5,
-        6.88
+        6.01,
+        7.37
       ]
     },
     {
@@ -101,8 +101,8 @@
       "ms": 2862,
       "flags": [],
       "span": [
-        7.23,
-        10.09
+        7.72,
+        10.59
       ]
     },
     {
@@ -122,8 +122,8 @@
         "long"
       ],
       "span": [
-        10.44,
-        13.68
+        10.94,
+        14.18
       ]
     },
     {
@@ -138,11 +138,11 @@
       "key": "samet.story.hideseek.nose",
       "part": "samet › story › hideseek",
       "when": "Found (she wins her turn to hide): Peekaboo lands on Dad's nose.",
-      "ms": 2163,
+      "ms": 2207,
       "flags": [],
       "span": [
-        14.03,
-        16.21
+        14.53,
+        16.74
       ]
     },
     {
@@ -160,8 +160,8 @@
       "ms": 1587,
       "flags": [],
       "span": [
-        16.56,
-        18.14
+        17.09,
+        18.67
       ]
     }
   ]
