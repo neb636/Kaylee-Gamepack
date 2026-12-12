@@ -1,0 +1,35 @@
+{
+  "kind": "reel",
+  "name": "thailand",
+  "title": "Before and after across five stops",
+  "seconds": 20,
+  "video": "thailand.mp4",
+  "gif": "thailand.gif",
+  "moments": [
+    {
+      "name": "Baan Chang boardwalk",
+      "status": "ok",
+      "seconds": 4
+    },
+    {
+      "name": "Thailand map",
+      "status": "ok",
+      "seconds": 4
+    },
+    {
+      "name": "Nan rice farm",
+      "status": "ok",
+      "seconds": 4
+    },
+    {
+      "name": "Barber salon",
+      "status": "ok",
+      "seconds": 4
+    },
+    {
+      "name": "Koh Samet",
+      "status": "ok",
+      "seconds": 4
+    }
+  ]
+}
