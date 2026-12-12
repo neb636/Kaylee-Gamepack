@@ -5,8 +5,8 @@
 //
 //   node scripts/dad-texture.mjs <in.glb> <out.glb> [--colors=colors.json] [--sheet before-after.png]
 //
-// Run it on the Blender export (art/source/models/dad/dad-rig.glb, gitignored: a copy of the planning repo's
-// models/dad/dad-rig.glb), never on its own output: the shift is not meant to be applied twice. The Blender export
+// Run it on the Blender export (art/source/models/dad/dad-rig.glb, written by scripts/export-model.py), never on its
+// own output: the shift is not meant to be applied twice. The Blender export
 // already has the barber's head (scripts/dad-barber-head.py runs before it), so this is the last step.
 //
 // --colors: the color each family goes to, as JSON (`{ "shirt": "#FDD558", ... }`, any of mint, shirt, lilac, khaki,
@@ -29,7 +29,7 @@ const sheet = sheetArg() ?? null
 const colorsFile = process.argv.find((a) => a.startsWith('--colors='))?.slice('--colors='.length)
 if (!input || !output) throw new Error('usage: node scripts/dad-texture.mjs <in.glb> <out.glb> [--colors=colors.json] [--sheet out.png]')
 if (!fs.existsSync(input))
-  throw new Error(`${input} is missing. It's the Blender export of Dad: copy ~/repos/KayleeGamepack-planning-assets/models/dad/dad-rig.glb to art/source/models/dad/ (docs/3d-models.md).`)
+  throw new Error(`${input} is missing. It's the Blender export of Dad: export it with scripts/export-model.py (docs/3d-models.md).`)
 
 /** Each family: its color on Tripo's texture (median), and the color on the concept picture (median of flat-lit
  *  patches). Families with the same color twice are anchors: pixels near them stay as they are. */

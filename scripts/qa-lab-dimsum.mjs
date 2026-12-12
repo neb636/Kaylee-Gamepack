@@ -632,7 +632,7 @@ async function m5({ page, shot, until }) {
   const originals = files.map((f) => readFileSync(f))
   const pngs = ['nick-wave.png', 'dad-colors.png'].map((f) => path.join(root, 'qa-output/lab', f))
   for (const f of pngs) rmSync(f, { force: true })
-  if (!existsSync(path.join(root, 'art/source/models/dad/dad-rig.glb'))) check('M5: art/source/models/dad/dad-rig.glb is here (.worktreeinclude)', false)
+  if (!existsSync(path.join(root, 'art/source/models/dad/dad-rig.glb'))) check('M5: art/source/models/dad/dad-rig.glb is here', false)
   const tiles = () => page.locator('.embedded-view .attachment-tile')
   try {
     const open = async (hash, ready) => {
