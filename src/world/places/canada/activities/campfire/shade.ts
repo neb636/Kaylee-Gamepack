@@ -10,7 +10,7 @@ import { AdditiveBlending, Box3, Color, Group, Mesh, MeshBasicMaterial, MeshToon
 import type { Rig } from '../../../../engine3d/characters/animal'
 import type { Bag } from '../../../../engine3d/dispose'
 import { P, type V3 } from '../../../../engine3d/geo'
-import { outlineMaterial } from '../../../../engine3d/outline'
+import { glowLine, outlineMaterial } from '../../../../engine3d/outline'
 import { PAL } from '../../../../engine3d/toon'
 import type { Shine } from '../../characters/critters'
 import { glowTexture } from '../../story/sets/campfire'
@@ -20,6 +20,8 @@ const DARK = new Color('#36346A')
 /** The outline round an unlit animal: moonlight, or the fire's glow when it's near the fire. */
 export const RIM_MOON = '#8D86DA'
 export const RIM_FIRE = '#F29A62'
+// (Light, not ink: they still show in the soft look.)
+glowLine(RIM_MOON, RIM_FIRE)
 /** Seconds to come to full color. */
 const ON_S = 0.15
 

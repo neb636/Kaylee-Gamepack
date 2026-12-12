@@ -6,8 +6,10 @@
 // smoke tests fail on any console error) and WebGL1 isn't supported any more. Every iPad has WebGL2.
 import { NoToneMapping, SRGBColorSpace, WebGLRenderer, type Camera, type Object3D, type Scene } from 'three'
 import { automated } from './flags'
+import { SOFT, SOFT_LOOK } from './look'
+import { installSoftPass } from './softPass'
 
-let shared: { renderer: WebGLRenderer; users: number; timer?: ReturnType<typeof setTimeout> } | null = null
+let shared: { renderer: WebGLRenderer; users: number; timer?: ReturnType<typeof setTimeout>; unsoft?: () => void } | null = null
 
 export function acquireRenderer(): WebGLRenderer {
   if (shared) {
@@ -17,17 +19,23 @@ export function acquireRenderer(): WebGLRenderer {
   }
   const canvas = document.createElement('canvas')
   // preserveDrawingBuffer only for automated screenshots (it costs a copy every frame on a real device).
-  const context = canvas.getContext('webgl2', { antialias: true, alpha: false, stencil: false, depth: true, powerPreference: 'high-performance', preserveDrawingBuffer: automated })
+  // The soft look's contact shade draws each frame into its own smoothed (multisampled) texture first, so the screen
+  // itself needn't be.
+  const softPass = SOFT && SOFT_LOOK.ao > 0
+  const context = canvas.getContext('webgl2', { antialias: !softPass, alpha: false, stencil: false, depth: true, powerPreference: 'high-performance', preserveDrawingBuffer: automated })
   if (!context) throw new Error('WebGL2 is not available')
   const renderer = new WebGLRenderer({ canvas, context, reversedDepthBuffer: true })
-  if (renderer.state.buffers.depth.getReversed()) reverseDepthQuietly(renderer, context)
+  const reversed = renderer.state.buffers.depth.getReversed()
+  // (Inside the reversed-depth wrapper: cameras are already reversed when the contact shade reads them.)
+  const unsoft = softPass ? installSoftPass(renderer, reversed) : undefined
+  if (reversed) reverseDepthQuietly(renderer, context)
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = NoToneMapping
   renderer.debug.checkShaderErrors = import.meta.env.DEV
   // (Materials with their own clippingPlanes, like the lake reflections in canada/activities/canoe, cut themselves off.)
   renderer.localClippingEnabled = true
   canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;-webkit-tap-highlight-color:transparent;outline:none'
-  shared = { renderer, users: 1 }
+  shared = { renderer, users: 1, unsoft }
   return renderer
 }
 
@@ -83,6 +91,7 @@ export function releaseRenderer(renderer: WebGLRenderer) {
   s.timer = setTimeout(() => {
     if (shared !== s || s.users > 0) return
     shared = null
+    s.unsoft?.()
     s.renderer.dispose()
     s.renderer.forceContextLoss()
   }, 60_000)

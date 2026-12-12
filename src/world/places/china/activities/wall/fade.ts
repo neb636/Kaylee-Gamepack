@@ -44,5 +44,5 @@ export function fadingInk(px: number, color: string, bag: Bag): ShaderMaterial {
   const vertexShader = base.vertexShader.replace(/float w = [^\n]*;/, fade).replace('void main() {', `varying vec2 vWallXZ;\n${NEAR_K}\nvoid main() {`)
   const fragmentShader = base.fragmentShader.replace('void main() {', `varying vec2 vWallXZ;\n${DITHER}\n${NEAR_K}\nvoid main() {\n    if (wallNearK(vWallXZ) <= dissolveAt(gl_FragCoord.xy)) discard;`)
   if (!vertexShader.includes('wallNearK(wallXZ)') || fragmentShader === base.fragmentShader) throw new Error("outline shader changed: the wall's ink fade needs updating")
-  return bag.add(new ShaderMaterial({ uniforms: base.uniforms, vertexShader, fragmentShader, side: base.side, fog: true }))
+  return bag.add(new ShaderMaterial({ uniforms: base.uniforms, vertexShader, fragmentShader, side: base.side, fog: true, visible: base.visible }))
 }
