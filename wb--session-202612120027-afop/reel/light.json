@@ -1,0 +1,75 @@
+{
+  "kind": "reel",
+  "name": "light",
+  "title": "Soft, A and B on the same route",
+  "video": "light.mp4",
+  "gif": "light.gif",
+  "seconds": 27,
+  "browser": "chromium",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "map soft",
+      "where": "map",
+      "seconds": 2.65,
+      "fps": 21.7,
+      "status": "ok"
+    },
+    {
+      "name": "map sun",
+      "where": "map",
+      "seconds": 2.65,
+      "fps": 19.3,
+      "status": "ok"
+    },
+    {
+      "name": "map moon",
+      "where": "map",
+      "seconds": 2.65,
+      "fps": 11.2,
+      "status": "ok"
+    },
+    {
+      "name": "barber soft",
+      "where": "barber",
+      "seconds": 2.65,
+      "fps": 8.2,
+      "status": "ok"
+    },
+    {
+      "name": "barber sun",
+      "where": "barber",
+      "seconds": 2.65,
+      "fps": 12,
+      "status": "ok"
+    },
+    {
+      "name": "barber moon",
+      "where": "barber",
+      "seconds": 2.65,
+      "fps": 20.2,
+      "status": "ok"
+    },
+    {
+      "name": "boat soft",
+      "where": "boat",
+      "seconds": 2.65,
+      "fps": 18.5,
+      "status": "ok"
+    },
+    {
+      "name": "boat sun",
+      "where": "boat",
+      "seconds": 2.65,
+      "fps": 18.3,
+      "status": "ok"
+    },
+    {
+      "name": "boat moon",
+      "where": "boat",
+      "seconds": 2.65,
+      "fps": 10.3,
+      "status": "ok"
+    }
+  ]
+}
