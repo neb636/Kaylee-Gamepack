@@ -1,15 +1,5 @@
-// The soft look's contact shade (look.ts): where two things meet or one stands in front of another, the one behind gets
-// a soft lilac shadow, the way a clay or vinyl toy photographed under a soft lamp does. It's what keeps a green tree
-// apart from the green hill behind it, a house apart from the cloud it sits in, a character's arm apart from its body,
-// with no outline.
-//
-// How: every frame drawn to the screen is drawn into a texture first (with its depth), then put on the screen through
-// one full-screen pass that darkens each pixel by how much nearby things sit in front of it (a depth-only ambient
-// occlusion, at half size, softened on the way up). One extra pass, no second draw of the scene: it works on every 3D
-// world at once, with no changes to any of them.
-//
-// Only in the soft look, and only for frames drawn to the screen with a perspective camera; anything a world draws into
-// its own texture (reflections, photos) is left alone. ?soft=ao:0 turns it off.
+// Tight contact shade for every 3D world. Draw geometry once with depth, estimate occlusion
+// at half resolution, then upsample without blending across silhouettes.
 import {
   DepthTexture,
   FloatType,
@@ -28,7 +18,9 @@ import {
   type PerspectiveCamera,
   type WebGLRenderer,
 } from 'three'
-import { SOFT_LOOK } from './look'
+import { prepareDaylight } from './look'
+
+const radius = 0.008
 
 const DEPTH = /* glsl */ `
 uniform sampler2D tDepth;
@@ -36,11 +28,12 @@ uniform mat4 uInvProj;
 uniform bool uZ01;
 uniform float uBg;
 uniform vec4 uViewport;
+uniform vec4 uBounds;
 
 // Distance from the eye (view-space depth) at a pixel of the full-size buffer; < 0 for the cleared background.
 float softZ( vec2 px ) {
   // (The texel under the point, and its center: rounding the same way for every sample keeps pairs symmetric.)
-  px = floor( clamp( px, uViewport.xy, uViewport.xy + uViewport.zw - 1.0 ) ) + 0.5;
+  px = floor( clamp( px, uBounds.xy, uBounds.zw ) ) + 0.5;
   float d = texelFetch( tDepth, ivec2( px ), 0 ).r;
   if ( d == uBg ) return -1.0;
   vec2 ndc = ( px - uViewport.xy ) / uViewport.zw * 2.0 - 1.0;
@@ -60,7 +53,6 @@ const AO_FRAG = /* glsl */ `
 ${DEPTH}
 uniform float uRadius;
 uniform float uScale;
-uniform float uFar;
 
 void main() {
   vec2 px = floor( gl_FragCoord.xy ) * 2.0 + 0.5;
@@ -82,8 +74,8 @@ void main() {
       float zs = softZ( px + float( s ) * o );
       // How much nearer the sample is, as a share of the distance (> 0: it's in front).
       float d = zs > 0.0 ? ( z / zs - 1.0 ) / uScale : -1.0;
-      // Something far in front (a character against the distant hills) casts only a faint halo.
-      float w = 1.0 - 0.7 * smoothstep( 1.0, uFar, abs( d ) );
+      // Something far in front (a character against the distant hills) contributes nothing.
+      float w = 1.0 - smoothstep( 0.6, 2.15, abs( d ) );
       sum += clamp( d, -1.0, 1.0 ) * w;
     }
   }
@@ -98,10 +90,6 @@ ${DEPTH}
 uniform sampler2D tColor;
 uniform sampler2D tAO;
 uniform vec2 uAOSize;
-uniform float uStrength;
-uniform vec3 uTint;
-uniform float uRich;
-uniform bool uDebug;
 
 void main() {
   vec2 px = floor( gl_FragCoord.xy ) + 0.5;
@@ -126,28 +114,17 @@ void main() {
     }
   }
   ao /= max( wsum, 1e-4 );
-  float k = clamp( ao * uStrength, 0.0, 1.0 );
-  if ( uDebug ) {
-    gl_FragColor = vec4( vec3( 1.0 - k ), 1.0 );
-    return;
-  }
+  float k = clamp( ao * 1.03, 0.0, 1.0 );
   // The shade deepens toward the color's own hue (green toward teal, pink toward rose), lilac on whites and greys.
   float top = max( max( c.r, c.g ), max( c.b, 1e-3 ) );
-  vec3 tint = uTint * mix( vec3( 1.0 ), c / top, uRich );
+  vec3 tint = vec3( 0.53, 0.49, 0.57 ) * mix( vec3( 1.0 ), c / top, 0.2 );
   c *= mix( vec3( 1.0 ), tint, k );
   gl_FragColor = vec4( c, 1.0 );
 }
 `
 
-/**
- * Puts the contact shade on every perspective frame `renderer` draws to the screen. Call before anything else wraps
- * `renderer.render` (the reversed-depth wrapper goes outside this one, so cameras are already reversed in here).
- * Returns how to take it off and free its textures.
- */
-export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean): () => void {
-  const L = SOFT_LOOK
+export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean) {
   const render = renderer.render.bind(renderer)
-
   const scene = new WebGLRenderTarget(1, 1, { samples: 4, depthBuffer: true })
   scene.depthTexture = new DepthTexture(1, 1, FloatType)
   // Draw into the texture exactly as onto the screen: three.js compiles shaders for a render target with linear output,
@@ -164,11 +141,12 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
     uZ01: { value: reversedDepth },
     uBg: { value: reversedDepth ? 0 : 1 },
     uViewport: { value: new Vector4() },
+    uBounds: { value: new Vector4() },
   }
   const aoMat = new ShaderMaterial({
     vertexShader: VERT,
     fragmentShader: AO_FRAG,
-    uniforms: { ...depthU, uRadius: { value: L.aoRadius }, uScale: { value: 0.05 }, uFar: { value: L.aoFar } },
+    uniforms: { ...depthU, uRadius: { value: radius }, uScale: { value: 0.05 } },
     depthTest: false,
     depthWrite: false,
   })
@@ -180,15 +158,11 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
       tColor: { value: scene.texture },
       tAO: { value: ao.texture },
       uAOSize: { value: new Vector2() },
-      uStrength: { value: L.ao },
-      uTint: { value: L.aoTint },
-      uRich: { value: L.aoRich },
-      uDebug: { value: L.aoDebug > 0 },
     },
     depthTest: false,
     depthWrite: false,
   })
-  const quad = new Mesh(new PlaneGeometry(2, 2))
+  const quad = new Mesh(new PlaneGeometry(2, 2), aoMat)
   quad.frustumCulled = false
   const quadScene = new Scene()
   quadScene.add(quad)
@@ -208,9 +182,10 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
     compMat.uniforms.uAOSize.value.set(ao.width, ao.height)
   }
 
-  renderer.render = (s, camera: Camera) => {
+  renderer.render = (world, camera: Camera) => {
+    prepareDaylight(world, camera)
     const cam = camera as PerspectiveCamera
-    if (L.ao <= 0 || renderer.getRenderTarget() !== null || !cam.isPerspectiveCamera) return render(s, camera)
+    if (renderer.getRenderTarget() !== null || !cam.isPerspectiveCamera) return render(world, camera)
     const pr = renderer.getPixelRatio()
     renderer.getDrawingBufferSize(size)
     fit(size.x, size.y)
@@ -221,20 +196,26 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
     scene.scissor.copy(cut)
     scene.scissorTest = renderer.getScissorTest()
 
-    renderer.setRenderTarget(scene)
-    render(s, camera)
-
+    // The two halves of the snorkelling scene share a target. Never sample across the waterline.
+    const bounds = depthU.uBounds.value
+    bounds.set(view.x, view.y, view.x + view.z - 1, view.y + view.w - 1)
+    if (scene.scissorTest) {
+      bounds.x = Math.max(bounds.x, cut.x)
+      bounds.y = Math.max(bounds.y, cut.y)
+      bounds.z = Math.min(bounds.z, cut.x + cut.z - 1)
+      bounds.w = Math.min(bounds.w, cut.y + cut.w - 1)
+    }
     depthU.uInvProj.value.copy(cam.projectionMatrixInverse)
     depthU.uViewport.value.copy(view)
     // How deep the shade reaches, as a share of the distance: the sample circle's own size in the world.
-    aoMat.uniforms.uScale.value = (2 * L.aoRadius) / cam.projectionMatrix.elements[5]
-    aoMat.uniforms.uRadius.value = L.aoRadius
-    aoMat.uniforms.uFar.value = L.aoFar
-    compMat.uniforms.uStrength.value = L.ao
+    aoMat.uniforms.uScale.value = (2 * radius) / cam.projectionMatrix.elements[5]
 
-    // The two passes add their draws to the world's count instead of replacing it.
-    renderer.info.autoReset = false
+    const reset = renderer.info.autoReset
     try {
+      renderer.setRenderTarget(scene)
+      render(world, camera)
+      // Count the full-screen passes alongside the world.
+      renderer.info.autoReset = false
       quad.material = aoMat
       renderer.setRenderTarget(ao)
       render(quadScene, quadCam)
@@ -242,7 +223,8 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
       renderer.setRenderTarget(null)
       render(quadScene, quadCam)
     } finally {
-      renderer.info.autoReset = true
+      renderer.info.autoReset = reset
+      if (renderer.getRenderTarget()) renderer.setRenderTarget(null)
     }
   }
 

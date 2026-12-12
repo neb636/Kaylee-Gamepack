@@ -122,6 +122,7 @@ export class NanMap extends Stage {
 
   constructor(renderer: WebGLRenderer, private ev: MapEvents, start: { stops: Stop[]; from?: PlaceId | null }) {
     super(renderer, ev)
+    this.scene.userData.daylightBoard = 4.35
     this.bag.add({ dispose: mapBed() })
     const { scene, bag } = this
     this.scene.background = skyTexture(bag)

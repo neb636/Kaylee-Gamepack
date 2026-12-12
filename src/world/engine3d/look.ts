@@ -1,185 +1,187 @@
-// Which look the 3D worlds draw in, for the whole page:
-//   ink   the toon look: flat light bands and an inked outline round every shape (toon.ts, outline.ts)
-//   soft  the soft toy look: no outlines. Shapes read by their light instead, like vinyl toys under a soft lamp: a wide
-//         soft shade that turns lavender (never grey), sky light from above and a cooler bounce from below, and a soft
-//         contour: each edge deepens toward its own shade color, which keeps a shape apart from what's behind it (green
-//         tree, green land) the way the ink line used to. And a contact shade (softPass.ts): where things meet or one
-//         stands in front of another, a soft lilac shadow, like a clay toy under a soft lamp.
-// Pick it with ?look=soft or ?look=ink (before the # or after it); the choice is remembered on the device, so a
-// section link that drops the query keeps it. Read once at load: switching reloads the page.
-//
-// It works on every material at once: the soft look rewrites three.js's toon shading (every MeshToonMaterial in the
-// app, the shared toon() ones and each world's own), and the outline materials stop drawing. No world changes.
-import { ShaderChunk } from 'three'
-import { flag } from './flags'
-import { TUNE } from './tune'
+import { DirectionalLight, Mesh, MeshToonMaterial, Vector3, type Camera, type Object3D, type Scene, type WebGLRenderer } from 'three'
 
-export type Look = 'ink' | 'soft'
-const KEY = 'kaylee-look-3d'
-
-function readLook(): Look {
-  const asked = typeof location === 'undefined' ? null : flag('look')
-  if (asked === 'soft' || asked === 'ink') {
-    try {
-      localStorage.setItem(KEY, asked)
-    } catch {}
-    return asked
-  }
-  try {
-    const kept = localStorage.getItem(KEY)
-    if (kept === 'soft' || kept === 'ink') return kept
-  } catch {}
-  return 'ink'
-}
-
-export const LOOK: Look = readLook()
-/** True in the soft toy look: no outlines, soft light (see the top of this file). */
-export const SOFT = LOOK === 'soft'
-
-/**
- * The soft look's numbers. The sun's share and the ambient share still add to 1 (tune.ts), so a face square to the sun
- * shows its exact palette color: the art's colors don't drift.
- */
-export const SOFT_LOOK = {
-  /** The sun's share of the light (the rest is ambient): more than the ink look's 0.4, since light now draws the form. */
-  sun: 0.5,
-  /** Where the shade begins and ends, as the cosine between a face and the sun: soft, and most of what faces her is
-   *  fully lit (its exact color). */
-  edge: [-0.25, 0.6] as [number, number],
-  /** The sun's light on the shaded side, as RGB: a little lavender, so shade is a color, never grey... */
-  shade: [0.52, 0.44, 0.74] as [number, number, number],
-  /** ...and deeper in the shape's own hue (0 = none): yellow shades toward orange, pink toward rose, mint toward teal,
-   *  instead of every color going grey-violet. White and grey keep the lavender. */
-  rich: 0.55,
-  /** A warm blush where the light turns to shade (light through soft vinyl), as RGB added on that band. */
-  blush: [0.16, 0.07, 0.03] as [number, number, number],
-  /** A broad satin sheen toward the sun: how strong and how wide (lower = wider). 0 for none. */
-  sheen: 0.06,
-  sheenPower: 10,
-  /** The ambient light by which way a face points: from the sky (up) and the bounce from below (down). */
-  sky: [1.04, 1.03, 1.0] as [number, number, number],
-  ground: [0.84, 0.8, 0.93] as [number, number, number],
-  /** The glow round every edge: how strong, how tight (higher = a thinner rim) and how white (0 = the shape's color).
-   *  Kept faint: a white rim lightens an edge into a light background, which blurs shapes together. */
-  rim: 0.3,
-  rimPower: 4,
-  rimWhite: 0.25,
-  /** The soft contour that keeps shapes apart without a line: an edge turning away from the eye deepens toward its own
-   *  shade color (green toward teal, pink toward rose), so a green tree keeps its edge on green land. How strong, how
-   *  tight (higher = a thinner band), and how much more on near-white colors (a white cape on a white wall). */
-  contour: 0.6,
-  contourPower: 1.8,
-  contourWhite: 0.2,
-  /** Top light: faces pointing up get the full light and sides a little less, so things that stand up (trees, walls,
-   *  characters) read against the floor they stand on. How much darker a wall is than a floor (0 = none). */
-  upright: 0.14,
-  /** The contact shade (softPass.ts): where things meet or one stands in front of another, the one behind gets a soft
-   *  shadow in its own deeper hue, like a clay toy under a soft lamp. How strong (0 = off, and no extra pass). */
-  ao: 1.3,
-  /** How far it reaches, as a share of the screen's height. */
-  aoRadius: 0.02,
-  /** How much nearer something has to be (in sample-circle sizes) before its halo fades to faint: higher keeps a halo
-   *  behind things standing well in front. */
-  aoFar: 4,
-  /** The shade's color, multiplied on the screen's color (lilac), and how much it deepens in the color's own hue. */
-  aoTint: [0.62, 0.52, 0.84] as [number, number, number],
-  aoRich: 0.5,
-  /** 1 shows the contact shade alone, in grey (?soft=aoDebug:1), to tune it. */
-  aoDebug: 0,
-}
-
-/** Dev overrides for the numbers above, to compare by eye: ?soft=contour:0.5,upright:0.15 (look.ts, flags.ts). */
-function override() {
-  const asked = typeof location === 'undefined' ? null : flag('soft')
-  if (!asked) return
-  const L = SOFT_LOOK as unknown as Record<string, unknown>
-  for (const pair of asked.split(',')) {
-    const [k, v] = pair.split(':')
-    const n = Number(v)
-    if (typeof L[k] === 'number' && Number.isFinite(n)) L[k] = n
-  }
-}
-
-const f = (n: number) => n.toFixed(4)
-const v3 = (c: [number, number, number]) => `vec3(${c.map(f).join(', ')})`
-
-/** Rewrites three's toon shading into the soft look. Runs once, before any shader compiles (toon.ts imports it). */
-function softenToon() {
-  const L = SOFT_LOOK
-  ShaderChunk.lights_toon_pars_fragment = /* glsl */ `
+// The study blended two finished sRGB pictures. Shade the same surface both ways in one draw,
+// then blend in display space before fog and the shared contact pass. No second world or camera.
+const shading = /* glsl */ `
 varying vec3 vViewPosition;
+struct ToonMaterial { vec3 diffuseColor; };
+uniform bool uBoard;
+uniform vec3 uSoftSun;
+vec3 softLight = vec3(0.0);
 
-struct ToonMaterial {
-  vec3 diffuseColor;
-};
+vec3 dayShade() { return uBoard ? vec3(0.29, 0.29, 0.50) : vec3(0.39, 0.33, 0.45); }
+vec3 daySun() { return uBoard ? vec3(1.0, 0.982, 0.944) : vec3(1.0, 1.0, 0.972); }
+vec3 dayAmbient() { return uBoard ? vec3(0.956, 1.028, 1.148) : vec3(1.0, 1.028, 1.067); }
 
-// Which way is up, in view space (faces pointing up get the sky; floors get no rim).
-vec3 softUp() {
-  return normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
+// Deepen colors toward their own hue. White and grey keep the lavender shade.
+vec3 rich(vec3 c, float k) {
+  return mix(vec3(1.0), c / max(max(c.r, c.g), max(c.b, 0.001)), k);
+}
+float whiteAmount(vec3 c) {
+  return smoothstep(0.72, 0.95, min(min(c.r, c.g), c.b));
+}
+vec3 tint(vec3 c, bool day) {
+  return day ? dayShade() * rich(c, 0.41) : vec3(0.52, 0.44, 0.74) * rich(c, 0.55);
+}
+// A darker contour where a shape turns away from the eye. Fade it out across floors and tables.
+vec3 contour(vec3 c, float edge, float up, bool day) {
+  float k = day ? 0.32 + 0.09 * whiteAmount(c) : 0.60 + 0.20 * whiteAmount(c);
+  k *= pow(edge, 1.8) * (1.0 - smoothstep(0.45, 0.9, up));
+  return mix(vec3(1.0), tint(c, day), k);
 }
 
-// How near white a color is (0 below a light pastel, 1 at white).
-float softWhite( vec3 c ) {
-  return smoothstep( 0.72, 0.95, min( min( c.r, c.g ), c.b ) );
+vec3 directToy(vec3 c, vec3 n, vec3 eye, vec3 sun, bool day) {
+  float up = dot(n, viewMatrix[1].xyz);
+  float edge = 1.0 - saturate(dot(n, eye));
+  float d = dot(n, sun);
+  vec2 ramp = day ? vec2(-0.24, 0.97) : vec2(-0.25, 0.6);
+  float lit = smoothstep(ramp.x, ramp.y, d);
+  vec3 shade = mix(tint(c, day), vec3(1.0), lit);
+  float band = smoothstep(ramp.x, 0.15, d) * (1.0 - smoothstep(0.15, ramp.y, d));
+  shade += band * (day ? vec3(0.085, 0.025, 0.018) : vec3(0.16, 0.07, 0.03));
+  shade *= contour(c, edge, up, day);
+  float sheen = pow(saturate(dot(n, normalize(sun + eye))), day ? 30.0 : 10.0) * lit;
+  float rim = pow(edge, day ? 3.5 : 4.0) * (1.0 - smoothstep(0.35, 0.85, up));
+  rim *= mix(0.3, 1.0, lit) * (1.0 - 0.8 * whiteAmount(c));
+  vec3 rimColor = mix(c, vec3(1.0), day ? 0.5 : 0.25);
+  return shade * c + sheen * (day ? 0.14 : 0.06) + rim * (day ? 0.21 : 0.3) * rimColor;
 }
 
-// A light multiplier that deepens a color in its own hue: 1 for white and greys, toward the color's chroma for the rest.
-vec3 softRich( vec3 c, float k ) {
-  float top = max( max( c.r, c.g ), max( c.b, 1e-3 ) );
-  return mix( vec3( 1.0 ), c / top, k );
+vec3 ambientToy(vec3 c, vec3 n, vec3 eye, bool day) {
+  float up = dot(n, viewMatrix[1].xyz);
+  vec3 ground = day ? vec3(0.78, 0.80, 1.03) : vec3(0.84, 0.80, 0.93);
+  vec3 sky = day ? vec3(1.0, 1.04, 1.11) : vec3(1.04, 1.03, 1.0);
+  vec3 hemi = mix(ground * rich(c, day ? 0.205 : 0.275), sky, up * 0.5 + 0.5);
+  hemi *= mix(day ? 0.82 : 0.86, 1.0, smoothstep(0.2, 0.85, up));
+  return hemi * contour(c, 1.0 - saturate(dot(n, eye)), up, day) * c;
 }
 
-// The soft contour (SOFT_LOOK.contour): a multiplier that deepens an edge turning away from the eye toward the color's
-// own shade, faded on floors and table tops (a low camera would darken a whole floor).
-vec3 softContour( vec3 normal, vec3 viewDir, vec3 c ) {
-  float edge = pow( 1.0 - saturate( dot( normal, viewDir ) ), ${f(L.contourPower)} );
-  edge *= 1.0 - smoothstep( 0.45, 0.9, dot( normal, softUp() ) );
-  float k = edge * ( ${f(L.contour)} + ${f(L.contourWhite)} * softWhite( c ) );
-  return mix( vec3( 1.0 ), ${v3(L.shade)} * softRich( c, ${f(L.rich)} ), saturate( k ) );
+// makeLights supplies one sun and ambient at 40/60. Scale their current colors so authored
+// changes (sunset, the fire show) carry through both looks. Only daylight gets a cast shadow.
+void directDaylight(const in IncidentLight light, const in vec3 pos, const in vec3 n, const in vec3 eye,
+  const in vec3 clearcoat, const in ToonMaterial toy, inout ReflectedLight result) {
+  #if NUM_DIR_LIGHTS > 0
+    #if NUM_POINT_LIGHTS > 0 || NUM_SPOT_LIGHTS > 0
+      // Keep the lanterns, firelight and flashlight local. They contribute once, at the same
+      // brightness in both pictures, and must never add another copy of the sun.
+      if (any(notEqual(light.direction, directionalLights[0].direction))) {
+        vec3 local = directToy(toy.diffuseColor, n, eye, light.direction, false) * light.color * RECIPROCAL_PI;
+        softLight += local;
+        result.directDiffuse += local;
+        return;
+      }
+    #endif
+    vec3 softDir = normalize(mat3(viewMatrix) * uSoftSun);
+    softLight += directToy(toy.diffuseColor, n, eye, softDir, false)
+      * directionalLights[0].color * (0.50 / 0.40) * RECIPROCAL_PI;
+  #endif
+  result.directDiffuse += directToy(toy.diffuseColor, n, eye, light.direction, true)
+    * light.color * daySun() * (0.66 / 0.40) * RECIPROCAL_PI;
 }
-
-void RE_Direct_Toon( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in ToonMaterial material, inout ReflectedLight reflectedLight ) {
-  float dotNL = dot( geometryNormal, directLight.direction );
-  float lit = smoothstep( ${f(L.edge[0])}, ${f(L.edge[1])}, dotNL );
-  vec3 shade = mix( ${v3(L.shade)} * softRich( material.diffuseColor, ${f(L.rich)} ), vec3( 1.0 ), lit );
-  // Light through soft vinyl: a warm band just where the light turns to shade.
-  float band = smoothstep( ${f(L.edge[0])}, 0.15, dotNL ) * ( 1.0 - smoothstep( 0.15, ${f(L.edge[1])}, dotNL ) );
-  shade += band * ${v3(L.blush)};
-  shade *= softContour( geometryNormal, geometryViewDir, material.diffuseColor );
-  reflectedLight.directDiffuse += shade * directLight.color * BRDF_Lambert( material.diffuseColor );
-
-  // A broad, faint satin sheen (no glossy spot).
-  vec3 halfDir = normalize( directLight.direction + geometryViewDir );
-  float sheen = pow( saturate( dot( geometryNormal, halfDir ) ), ${f(L.sheenPower)} ) * lit;
-  reflectedLight.directDiffuse += sheen * ${f(L.sheen)} * directLight.color * RECIPROCAL_PI;
-
-  // The edge glow: strongest where a face turns away from the eye, faded on floors and table tops (they'd glow at a
-  // low camera) and dimmer on the shaded side.
-  float facing = saturate( dot( geometryNormal, geometryViewDir ) );
-  float rim = pow( 1.0 - facing, ${f(L.rimPower)} );
-  rim *= 1.0 - smoothstep( 0.35, 0.85, dot( geometryNormal, softUp() ) );
-  rim *= mix( 0.3, 1.0, lit );
-  rim *= 1.0 - 0.8 * softWhite( material.diffuseColor );
-  vec3 rimColor = mix( material.diffuseColor, vec3( 1.0 ), ${f(L.rimWhite)} );
-  reflectedLight.directDiffuse += rim * ${f(L.rim)} * rimColor * directLight.color * RECIPROCAL_PI;
+void indirectDaylight(const in vec3 irradiance, const in vec3 pos, const in vec3 n, const in vec3 eye,
+  const in vec3 clearcoat, const in ToonMaterial toy, inout ReflectedLight result) {
+  softLight += ambientToy(toy.diffuseColor, n, eye, false) * irradiance * (0.50 / 0.60) * RECIPROCAL_PI;
+  result.indirectDiffuse += ambientToy(toy.diffuseColor, n, eye, true)
+    * irradiance * dayAmbient() * (0.34 / 0.60) * RECIPROCAL_PI;
 }
-
-void RE_IndirectDiffuse_Toon( const in vec3 irradiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in ToonMaterial material, inout ReflectedLight reflectedLight ) {
-  float up = dot( geometryNormal, softUp() ) * 0.5 + 0.5;
-  vec3 hemi = mix( ${v3(L.ground)} * softRich( material.diffuseColor, ${f(L.rich * 0.5)} ), ${v3(L.sky)}, up );
-  hemi *= mix( 1.0 - ${f(L.upright)}, 1.0, smoothstep( 0.2, 0.85, dot( geometryNormal, softUp() ) ) );
-  hemi *= softContour( geometryNormal, geometryViewDir, material.diffuseColor );
-  reflectedLight.indirectDiffuse += irradiance * hemi * BRDF_Lambert( material.diffuseColor );
-}
-
-#define RE_Direct RE_Direct_Toon
-#define RE_IndirectDiffuse RE_IndirectDiffuse_Toon
+#define RE_Direct directDaylight
+#define RE_IndirectDiffuse indirectDaylight
 `
+
+const blend = /* glsl */ `
+#include <colorspace_fragment>
+vec3 softPixel = linearToOutputTexel(vec4(softLight + totalEmissiveRadiance, 1.0)).rgb;
+gl_FragColor.rgb = mix(saturate(softPixel), saturate(gl_FragColor.rgb), 0.60);
+`
+
+// The renderer draws one world at a time. A cached material can travel between a board and a
+// walking scene, so update these uniforms at draw time, without recompiling or retaining a scene.
+const board = { value: false }
+const defaultSun = new Vector3(5, 10, 7)
+const softSun = { value: defaultSun.clone() }
+const shaded = new WeakSet<MeshToonMaterial>()
+
+function shade(m: MeshToonMaterial) {
+  if (shaded.has(m)) return
+  shaded.add(m)
+  // Chain the world's own shader (costumes, snow glints, waving plants).
+  const compile = m.onBeforeCompile
+  const key = m.customProgramCacheKey()
+  m.onBeforeCompile = (shader, renderer) => {
+    compile.call(m, shader, renderer)
+    shader.uniforms.uBoard = board
+    shader.uniforms.uSoftSun = softSun
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <lights_toon_pars_fragment>', shading)
+      .replace('#include <colorspace_fragment>', blend)
+  }
+  m.customProgramCacheKey = () => key + '|daylight'
+  m.needsUpdate = true
 }
 
-if (SOFT) {
-  override()
-  softenToon()
-  TUNE.sun = SOFT_LOOK.sun
-  TUNE.ambient = 1 - SOFT_LOOK.sun
+const walkingSun = new Vector3(3.6, 10, 7.8)
+const mapSun = new Vector3(-7.3, 10, 2.8)
+const offset = new Vector3()
+const position = new Vector3()
+const aboveBoard = new WeakMap<Mesh, boolean>()
+
+/** Before warmup and each draw, include new actors and material swaps. Some scenes, such as
+ * the floating board games upstairs, put a second sun on a separate camera layer. */
+export function prepareDaylight(world: Object3D, camera: Camera) {
+  board.value = !!world.userData.daylightBoard
+  softSun.value.copy(defaultSun)
+  world.traverseVisible((o) => {
+    if (o instanceof DirectionalLight && o.layers.test(camera.layers)) {
+      // makeLights.follow moves the target every frame. Keep authored angles on the road, at sea and at night.
+      const direction = board.value ? mapSun : walkingSun
+      offset.subVectors(o.position, o.target.position)
+      if (offset.distanceToSquared(defaultSun) < 1e-8) o.position.copy(o.target.position).add(direction)
+      else if (offset.distanceToSquared(direction) > 1e-8) softSun.value.copy(offset)
+      return
+    }
+    if (!(o instanceof Mesh)) return
+    const m = o.material
+    let opaque = false
+    if (Array.isArray(m)) {
+      let toon = false
+      for (const part of m) {
+        if (!(part instanceof MeshToonMaterial) || part.userData.ownLighting) continue
+        shade(part)
+        toon = true
+        if (!part.transparent) opaque = true
+      }
+      if (!toon) return
+    } else {
+      if (!(m instanceof MeshToonMaterial) || m.userData.ownLighting) return
+      shade(m)
+      opaque = !m.transparent
+    }
+    o.receiveShadow = true
+    // Clouds floating above a miniature board should never shade the entire map.
+    if (board.value && !aboveBoard.has(o)) aboveBoard.set(o, o.getWorldPosition(position).y >= 1.2)
+    o.castShadow = opaque && !(board.value && aboveBoard.get(o))
+  })
+}
+
+/** Allocate shadow maps only for the live world. Small offscreen portraits need only the soft shading. */
+export function installDaylight(renderer: WebGLRenderer, scene: Scene) {
+  const suns: DirectionalLight[] = []
+  const half = scene.userData.daylightBoard
+  const size = half ?? 4.8
+  scene.traverse((sun) => {
+    if (!(sun instanceof DirectionalLight)) return
+    suns.push(sun)
+    const shadow = sun.shadow
+    shadow.mapSize.set(1536, 1536)
+    Object.assign(shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: 0.1, far: 30 })
+    shadow.camera.updateProjectionMatrix()
+    shadow.intensity = half ? 0.48 : 0.54
+    shadow.radius = half ? 3.5 : 6
+    shadow.bias = renderer.state.buffers.depth.getReversed() ? 0.00015 : -0.00015
+    shadow.normalBias = half ? 0.007 : 0.018
+    sun.castShadow = true
+  })
+  return () => {
+    for (const sun of suns) sun.shadow.dispose()
+  }
 }

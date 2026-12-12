@@ -4,7 +4,6 @@
 // scene's fog like the shapes they outline (the bay's far rock towers).
 import { BackSide, Color, Mesh, ShaderMaterial, UniformsLib, UniformsUtils, type BufferGeometry } from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { SOFT } from './look'
 import { PAL } from './toon'
 import { TUNE } from './tune'
 
@@ -68,7 +67,7 @@ export function outlineMaterial(px: number, color: string = PAL.ink, bias = 0) {
       side: BackSide,
       fog: true,
       // The soft look draws no ink (look.ts): every hull stays in place but is never drawn, except a glow.
-      visible: !SOFT || glows.has(color.toLowerCase()),
+      visible: glows.has(color.toLowerCase()),
     })
     materials.set(key, m)
   }
@@ -115,7 +114,7 @@ export function instancedOutlineMaterial(px: number) {
   let m = instanced.get(px)
   if (!m) {
     const base = outlineMaterial(px)
-    m = new ShaderMaterial({ uniforms: { ...base.uniforms }, vertexShader: instancedVertexShader, fragmentShader, side: BackSide, fog: true, visible: !SOFT })
+    m = new ShaderMaterial({ uniforms: { ...base.uniforms }, vertexShader: instancedVertexShader, fragmentShader, side: BackSide, fog: true, visible: false })
     instanced.set(px, m)
   }
   return m
