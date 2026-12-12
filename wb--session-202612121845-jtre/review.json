@@ -1,0 +1,21 @@
+{
+  "title": "Eyebrows you can shape, eyes up and down, faster sliders",
+  "checkIn": "fix",
+  "kaylee": "Her friends' eyebrows look hand-painted now: dogs get a soft swoop, elephants a fine line, Joy a bold fox brow.",
+  "questions": [
+    "Dogs with the swoop brow: keep, or back to the short comma?",
+    "Elephants' fine line brow: keep, lighter, or thicker?",
+    "Joy's bold brow: keep, or her old soft one?"
+  ],
+  "pictures": [
+    { "title": "The eight styles", "after": "pics/styles.jpg", "caption": "Soft, Fine line, Bold, Swoop / Comma, Dot, Flat, Bushy. Fine line, Bold, Swoop and Dot are from your four pictures. Each is a starting shape the sliders bend." },
+    { "title": "The lab's brow panel", "after": "pics/panel.png", "caption": "A card per style in their brow color on their fur, then Place (gap, in / out, angle), Shape (length, thickness, arch, peak, inner end, outer end) and Paint (soft edge, hairs). Eyes got an Up / down slider." },
+    { "title": "Every dog", "before": "pics/barber-spiky-before.jpg", "after": "pics/barber-spiky-after.jpg", "caption": "Comma to swoop (your golden dog picture). Same color as before." },
+    { "title": "Every elephant", "before": "pics/patient-elephant-before.jpg", "after": "pics/patient-elephant-after.jpg", "caption": "Comma to a fine line with a few hairs, set high (your elephant picture)." },
+    { "title": "Joy", "before": "pics/joy-before.jpg", "after": "pics/joy-after.jpg", "caption": "Soft to bold: pointed both ends, a soft furry edge (your fox picture). Same height and tilt as you set." }
+  ],
+  "links": [
+    { "label": "Try it on the barber's pup", "hash": "#/world/characters/barber-spiky?shot=face" },
+    { "label": "Joy", "hash": "#/world/characters/joy?shot=face" }
+  ]
+}
