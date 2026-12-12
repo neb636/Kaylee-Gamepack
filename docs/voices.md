@@ -16,7 +16,8 @@ makes the sound effects (`sfx` skill).
   still, on a character's page and under each provider in the Voices tab (`labs/dialogue/levers.ts`). Sparkle's is `src/sdk/cast.json`. An optional `name` is what
   the lab and the table read call them (renaming records nothing).
 - **ElevenLabs speakers** (the user picks who; Pa Kluea, Bo Kluea's salt aunty, is the first) say `"provider":
-  "elevenlabs"`, an ElevenLabs voice id as `voice`, `"model": "eleven_v3"` and `settings` (its voice_settings). Their
+  "elevenlabs"`, an ElevenLabs voice id as `voice`, `"model": "eleven_v3"` and `settings` (its voice_settings). A cloned
+  voice can sound like someone else on another model: use the one it was liked on (Dad's clone is on `eleven_v4`). Their
   `instructions` are notes for people, not sent: the designed voice carries the acting. `src/sdk/voice-request.ts`
   builds every request for both providers; the recorder sends it and the dialogue lab shows it.
 - In code: `say({ text: 'Yum!', voice: 'koko' })`. The character's mouth moves with its clip.

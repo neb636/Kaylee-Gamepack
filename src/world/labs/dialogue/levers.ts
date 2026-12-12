@@ -129,8 +129,8 @@ const elevenlabs: Lever[] = [
   {
     key: 'model',
     label: 'Model',
-    what: 'eleven_v3 is the most expressive and understands [laughs]-style tags; v2 is steadier; flash and turbo are faster and plainer.',
-    range: 'eleven_v3, eleven_multilingual_v2, eleven_flash_v2_5, eleven_turbo_v2_5',
+    what: 'eleven_v4 is the newest (Dad’s cloned voice uses it); eleven_v3 is the most expressive and understands [laughs]-style tags; v2 is steadier; flash and turbo are faster and plainer.',
+    range: 'eleven_v4, eleven_v3, eleven_multilingual_v2, eleven_flash_v2_5, eleven_turbo_v2_5',
     normal: ELEVEN_MODEL,
     kind: 'cast',
     where: 'cast.json "model"',
