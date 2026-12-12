@@ -10,6 +10,7 @@ import type { Camera, InstancedMesh, Mesh, Scene, WebGLRenderer } from 'three'
 import type { CameraRig } from './camera'
 import { camLab, type LabWorld } from './camLab'
 import { automated, flag } from './flags'
+import { installDaylight } from './look'
 import { frameLoop } from './loop'
 import { PerfHud } from './perf'
 import { acquireRenderer, dropRenderer, releaseRenderer, warmUp } from './renderer'
@@ -133,6 +134,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       releaseRenderer(renderer)
       throw new Error(`${name} could not be built`, { cause: e })
     }
+    const releaseDaylight = installDaylight(renderer, world.scene)
     worldRef.current = world
     world.setAnchorElements(anchorEls.current)
     const canvas = renderer.domElement
@@ -493,7 +495,10 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       gone = true
       world.timers?.dispose()
       // Left before the shaders finished compiling (a quick section link, a leg swap): free it once they have.
-      const dispose = () => world.dispose()
+      const dispose = () => {
+        releaseDaylight()
+        world.dispose()
+      }
       if (compiled) dispose()
       else ready.then(dispose, dispose)
       worldRef.current = null

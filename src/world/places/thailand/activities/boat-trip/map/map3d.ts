@@ -159,6 +159,7 @@ export class KrabiMap extends Stage {
 
   constructor(renderer: WebGLRenderer, private ev: MapEvents, start: { been: Stop[]; from?: PlaceId | null }) {
     super(renderer, ev)
+    this.scene.userData.daylightBoard = 4.35
     this.bag.add({ dispose: mapBed() })
     const { scene, bag } = this
     this.scene.background = skyTexture(bag)
