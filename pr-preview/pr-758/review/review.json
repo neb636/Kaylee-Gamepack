@@ -1,0 +1,15 @@
+{
+  "title": "Dad: a sharper, cleaner texture",
+  "checkIn": "fix",
+  "kaylee": "Dad looks crisp up close: clear eyes and brows, clean lines where his hair, hooves and ears meet his mint, no fuzzy green glow.",
+  "questions": [
+    "The patchy light and dark on his face and shirt is the toon light on his lumpy shape, not the texture. Smooth that next?",
+    "Same cleanup for Kaylee and Mom?"
+  ],
+  "pictures": [
+    { "title": "His face", "before": "pics/dad-face-old.jpg", "after": "pics/dad-face-new.jpg", "caption": "Eyes, brows and hairline are drawn at four times the detail; the fur speckle and the pale halo are gone" },
+    { "title": "All of him", "before": "pics/dad-whole-old.jpg", "after": "pics/dad-whole-new.jpg", "caption": "Clean lines where hooves meet legs" },
+    { "title": "From behind", "before": "pics/dad-back-old.jpg", "after": "pics/dad-back-new.jpg", "caption": "Hair and tail without the grain" }
+  ],
+  "links": [{ "label": "Dad in the character lab", "hash": "#/world/characters/nick" }]
+}
