@@ -1,6 +1,10 @@
 // Tight contact shade for every 3D world. Draw geometry once with depth, estimate occlusion
-// at half resolution, then upsample without blending across silhouettes. The same last step smooths the edges (FXAA):
-// a 4x multisampled frame cost about 3 ms at an iPad's size (scripts/gpu-perf.mjs).
+// at half resolution, then upsample without blending across silhouettes.
+//
+// Smooth edges, two ways. The frame is drawn 4x multisampled: the only way that keeps small things (a map's trees, a
+// board's long straight rim) steady while they move, which shows most on a phone. It costs about a third of a frame on a
+// big screen (scripts/gpu-perf.mjs), so a device that can't keep up drops to one sample and the last step smooths the
+// edges instead (FXAA), before it draws fewer pixels (View3D's slow-device steps). `?aa=msaa` or `?aa=fxaa` holds one.
 import {
   DepthTexture,
   FloatType,
@@ -21,6 +25,7 @@ import {
   type PerspectiveCamera,
   type WebGLRenderer,
 } from 'three'
+import { flag } from './flags'
 import { prepareDaylight } from './look'
 
 const radius = 0.008
@@ -92,6 +97,7 @@ uniform sampler2D tColor;
 uniform sampler2D tAO;
 uniform vec4 uAOBounds;
 uniform vec2 uTexel;
+uniform bool uSmooth;
 
 vec3 colorAt( vec2 px ) {
   return texture2D( tColor, clamp( px, uBounds.xy + 0.5, uBounds.zw + 0.5 ) * uTexel ).rgb;
@@ -100,29 +106,79 @@ vec3 colorAt( vec2 px ) {
 float edgeTone( vec3 c ) {
   return dot( c, vec3( 0.35, 0.5, 0.15 ) ) + 0.25 * abs( c.r - c.b );
 }
-// FXAA (Timothy Lottes' short version): find an edge from the four corners and blend along it.
+float toneAt( vec2 px ) {
+  return edgeTone( colorAt( px ) );
+}
+// FXAA 3.11 (Timothy Lottes' quality version): find which way the edge runs, walk along it both ways to its ends, and
+// shift the pixel toward the edge by how far along the stair step it sits. Long, nearly level edges come out as even
+// ramps instead of steps.
 vec3 smoothed( vec2 px ) {
   vec3 m = texelFetch( tColor, ivec2( px ), 0 ).rgb;
-  float nw = edgeTone( colorAt( px + vec2( -1.0, -1.0 ) ) );
-  float ne = edgeTone( colorAt( px + vec2( 1.0, -1.0 ) ) );
-  float sw = edgeTone( colorAt( px + vec2( -1.0, 1.0 ) ) );
-  float se = edgeTone( colorAt( px + vec2( 1.0, 1.0 ) ) );
   float mid = edgeTone( m );
-  float lo = min( mid, min( min( nw, ne ), min( sw, se ) ) );
-  float hi = max( mid, max( max( nw, ne ), max( sw, se ) ) );
-  if ( hi - lo < max( 0.02, hi * 0.06 ) ) return m;
-  vec2 dir = vec2( ( sw + se ) - ( nw + ne ), ( nw + sw ) - ( ne + se ) );
-  float least = max( ( nw + ne + sw + se ) * 0.03125, 0.0078125 );
-  dir = clamp( dir / ( min( abs( dir.x ), abs( dir.y ) ) + least ), -8.0, 8.0 );
-  vec3 a = 0.5 * ( colorAt( px - dir / 6.0 ) + colorAt( px + dir / 6.0 ) );
-  vec3 b = 0.5 * a + 0.25 * ( colorAt( px - dir * 0.5 ) + colorAt( px + dir * 0.5 ) );
-  float tone = edgeTone( b );
-  return tone < lo || tone > hi ? a : b;
+  float n = toneAt( px + vec2( 0.0, -1.0 ) );
+  float s = toneAt( px + vec2( 0.0, 1.0 ) );
+  float w = toneAt( px + vec2( -1.0, 0.0 ) );
+  float e = toneAt( px + vec2( 1.0, 0.0 ) );
+  float hi = max( mid, max( max( n, s ), max( w, e ) ) );
+  float lo = min( mid, min( min( n, s ), min( w, e ) ) );
+  float range = hi - lo;
+  if ( range < max( 0.0312, hi * 0.125 ) ) return m;
+  float nw = toneAt( px + vec2( -1.0, -1.0 ) );
+  float ne = toneAt( px + vec2( 1.0, -1.0 ) );
+  float sw = toneAt( px + vec2( -1.0, 1.0 ) );
+  float se = toneAt( px + vec2( 1.0, 1.0 ) );
+  float level = abs( nw + sw - 2.0 * w ) + 2.0 * abs( n + s - 2.0 * mid ) + abs( ne + se - 2.0 * e );
+  float upright = abs( nw + ne - 2.0 * n ) + 2.0 * abs( w + e - 2.0 * mid ) + abs( sw + se - 2.0 * s );
+  bool flat_ = level >= upright;
+  // The two neighbors across the edge, and which of them the edge lies toward.
+  float a = flat_ ? n : w;
+  float b = flat_ ? s : e;
+  float ga = abs( a - mid );
+  float gb = abs( b - mid );
+  bool first = ga >= gb;
+  float side = first ? -1.0 : 1.0;
+  float gradient = 0.25 * max( ga, gb );
+  float pairTone = 0.5 * ( ( first ? a : b ) + mid );
+  bool below = mid < pairTone;
+  vec2 across = flat_ ? vec2( 0.0, side ) : vec2( side, 0.0 );
+  vec2 along = flat_ ? vec2( 1.0, 0.0 ) : vec2( 0.0, 1.0 );
+  // Walk the line between the two rows (the bilinear read averages them) until the tone leaves the edge's.
+  vec2 start = px + across * 0.5;
+  float dn = 0.0;
+  float dp = 0.0;
+  float en = 0.0;
+  float ep = 0.0;
+  bool doneN = false;
+  bool doneP = false;
+  for ( int i = 0; i < 8; i++ ) {
+    float stepBy = i < 1 ? 1.0 : i < 2 ? 1.5 : i < 6 ? 2.0 : i < 7 ? 4.0 : 8.0;
+    if ( !doneN ) {
+      dn += stepBy;
+      en = toneAt( start - along * dn ) - pairTone;
+      doneN = abs( en ) >= gradient;
+    }
+    if ( !doneP ) {
+      dp += stepBy;
+      ep = toneAt( start + along * dp ) - pairTone;
+      doneP = abs( ep ) >= gradient;
+    }
+    if ( doneN && doneP ) break;
+  }
+  bool nearN = dn < dp;
+  bool good = ( ( nearN ? en : ep ) < 0.0 ) != below;
+  float shift = good ? 0.5 - min( dn, dp ) / ( dn + dp ) : 0.0;
+  // A lone speck or a line thinner than a pixel: blend it with its neighbors by how much it stands out.
+  float speck = clamp( abs( ( 2.0 * ( n + s + w + e ) + nw + ne + sw + se ) / 12.0 - mid ) / range, 0.0, 1.0 );
+  speck = speck * speck * ( 3.0 - 2.0 * speck );
+  shift = max( shift, speck * speck * 0.75 );
+  return colorAt( px + across * shift );
 }
 
 void main() {
   vec2 px = floor( gl_FragCoord.xy ) + 0.5;
-  vec3 c = smoothed( px );
+  vec3 c;
+  if ( uSmooth ) c = smoothed( px );
+  else c = texelFetch( tColor, ivec2( px ), 0 ).rgb;
   float z = softZ( px );
   if ( z <= 0.0 ) {
     gl_FragColor = vec4( c, 1.0 );
@@ -153,7 +209,9 @@ void main() {
 
 export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean) {
   const render = renderer.render.bind(renderer)
-  const scene = new WebGLRenderTarget(1, 1, { depthBuffer: true })
+  const held = flag('aa')
+  let multisampled = held !== 'fxaa'
+  const scene = new WebGLRenderTarget(1, 1, { samples: multisampled ? 4 : 0, depthBuffer: true })
   scene.depthTexture = new DepthTexture(1, 1, FloatType)
   // Draw into the texture exactly as onto the screen: three.js compiles shaders for a render target with linear output,
   // which would mean a second set of every world's shaders (a stall) and the wrong colors from the ones that write their
@@ -186,6 +244,7 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
       tAO: { value: ao.texture },
       uAOBounds: { value: new Vector4() },
       uTexel: { value: new Vector2() },
+      uSmooth: { value: !multisampled },
     },
     depthTest: false,
     depthWrite: false,
@@ -200,8 +259,12 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
   const view = new Vector4()
   const cut = new Vector4()
 
+  let stale = false
   function fit(w: number, h: number) {
-    if (scene.width === w && scene.height === h) return
+    if (scene.width === w && scene.height === h && !stale) return
+    stale = false
+    scene.dispose()
+    scene.samples = multisampled ? 4 : 0
     scene.texture.colorSpace = NoColorSpace
     scene.setSize(w, h)
     renderer.initRenderTarget(scene)
@@ -260,13 +323,23 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
     }
   }
 
-  return () => {
-    renderer.render = render
-    scene.depthTexture?.dispose()
-    scene.dispose()
-    ao.dispose()
-    aoMat.dispose()
-    compMat.dispose()
-    quad.geometry.dispose()
+  return {
+    /** 4x multisampling (true) or FXAA (false); the frame's texture is made again at the next draw. Returns what it is now. */
+    multisample(on: boolean) {
+      if (held === 'msaa' || held === 'fxaa' || on === multisampled) return multisampled
+      multisampled = on
+      compMat.uniforms.uSmooth.value = !on
+      stale = true
+      return multisampled
+    },
+    dispose() {
+      renderer.render = render
+      scene.depthTexture?.dispose()
+      scene.dispose()
+      ao.dispose()
+      aoMat.dispose()
+      compMat.dispose()
+      quad.geometry.dispose()
+    },
   }
 }

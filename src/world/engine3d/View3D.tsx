@@ -13,7 +13,7 @@ import { automated, flag } from './flags'
 import { installDaylight } from './look'
 import { frameLoop } from './loop'
 import { PerfHud } from './perf'
-import { acquireRenderer, dropRenderer, releaseRenderer, warmUp } from './renderer'
+import { acquireRenderer, dropRenderer, multisample, releaseRenderer, warmUp } from './renderer'
 import { ROAM, ROAM_ID, type Roamable } from './roam'
 import { feelLab } from '../kit/knobs'
 import { RoamPad, type RoamPadHandle } from './RoamPad'
@@ -151,7 +151,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       },
     }
     camLab.attach(lab)
-    const qa3d = { scene: world.scene, camera: world.rig.camera, renderer, render: () => world.render(), qa: () => world.qa() }
+    const qa3d = { scene: world.scene, camera: world.rig.camera, renderer, render: () => world.render(), qa: () => world.qa(), multisample: (on: boolean) => multisample(renderer, on) }
     if (automated) window.__kaylee3d = qa3d
 
     // ---- Size: the canvas fills the screen; the camera keeps the framing below the top bar ----
@@ -160,6 +160,9 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     const dprParam = Number(flag('dpr'))
     const fixedDpr = dprParam > 0 ? dprParam : 0
     let dpr = fixedDpr || Math.min(window.devicePixelRatio || 1, 2)
+    // Every world starts with the best edges (4x multisampling); a slow device gives that up first, below.
+    let msaa = multisample(renderer, true)
+    const msaaHeld = flag('aa') === 'msaa'
     const perf = PerfHud.on ? new PerfHud(el) : null
     // (Drawing has begun, after the shaders compiled; the view is going away.)
     let started = false
@@ -191,7 +194,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     window.addEventListener('orientationchange', onOrient)
     window.visualViewport?.addEventListener('resize', onOrient)
 
-    // ---- Frame loop, frame-time stats and a gentle pixel-ratio drop on a slow device ----
+    // ---- Frame loop, frame-time stats, and on a slow device: cheaper edges, then a gentle pixel-ratio drop ----
     const times: number[] = []
     const sorted: number[] = []
     let nTimes = 0
@@ -240,7 +243,12 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
           // (Not in the Studio: its 30 fps cap would read as a slow device.)
           if (!automated && !world.calm) {
             slow = dt > 0.02 ? slow + 1 : Math.max(0, slow - 2)
-            if (slow > 90 && dpr > 1 && !fixedDpr) {
+            if (slow > 90 && msaa && !msaaHeld) {
+              // First the cheaper way to smooth edges (about a third less to draw, every pixel still there).
+              perf?.event('edges msaa→fxaa')
+              msaa = multisample(renderer, false)
+              slow = 0
+            } else if (slow > 90 && dpr > 1 && !fixedDpr) {
               perf?.event(`dpr ${dpr}→${Math.max(1, dpr - 0.25)}`)
               dpr = Math.max(1, dpr - 0.25)
               slow = 0
@@ -465,7 +473,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       })
       return n
     }
-    window[qaKey] = () => ({ mode: 'webgl', ...world.qa(), stats: { ...world.stats, dpr, programs: renderer.info.programs?.length ?? 0, vertices: vertices() }, memory: world.memory() })
+    window[qaKey] = () => ({ mode: 'webgl', ...world.qa(), stats: { ...world.stats, dpr, msaa, programs: renderer.info.programs?.length ?? 0, vertices: vertices() }, memory: world.memory() })
 
     return () => {
       stop()
