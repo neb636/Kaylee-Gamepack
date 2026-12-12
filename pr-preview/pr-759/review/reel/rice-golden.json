@@ -1,0 +1,47 @@
+{
+  "kind": "reel",
+  "name": "rice-golden",
+  "title": "After: the golden look",
+  "video": "rice-golden.mp4",
+  "gif": "rice-golden.gif",
+  "seconds": 42,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "nan-plant",
+      "where": "nan-plant",
+      "seconds": 9,
+      "fps": 27.6,
+      "status": "ok"
+    },
+    {
+      "name": "nan-shoo",
+      "where": "nan-shoo",
+      "seconds": 8,
+      "fps": 29.7,
+      "status": "ok"
+    },
+    {
+      "name": "nan-thresh",
+      "where": "nan-thresh",
+      "seconds": 8,
+      "fps": 31.4,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand nan trip rice",
+      "where": "#/world/thailand/nan-trip/rice?round=harvest",
+      "seconds": 4,
+      "fps": 16.7,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand nan trip rice",
+      "where": "#/world/thailand/nan-trip/rice?round=deck",
+      "seconds": 5,
+      "fps": 24.2,
+      "status": "ok"
+    }
+  ]
+}

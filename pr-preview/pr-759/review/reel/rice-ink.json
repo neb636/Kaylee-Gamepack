@@ -1,0 +1,47 @@
+{
+  "kind": "reel",
+  "name": "rice-ink",
+  "title": "Before: the look she has now",
+  "video": "rice-ink.mp4",
+  "gif": "rice-ink.gif",
+  "seconds": 42,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "nan-plant",
+      "where": "nan-plant",
+      "seconds": 9,
+      "fps": 33.6,
+      "status": "ok"
+    },
+    {
+      "name": "nan-shoo",
+      "where": "nan-shoo",
+      "seconds": 8,
+      "fps": 33.5,
+      "status": "ok"
+    },
+    {
+      "name": "nan-thresh",
+      "where": "nan-thresh",
+      "seconds": 8,
+      "fps": 34.1,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand nan trip rice",
+      "where": "#/world/thailand/nan-trip/rice?round=harvest",
+      "seconds": 4,
+      "fps": 26.5,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand nan trip rice",
+      "where": "#/world/thailand/nan-trip/rice?round=deck",
+      "seconds": 5,
+      "fps": 29.9,
+      "status": "ok"
+    }
+  ]
+}
