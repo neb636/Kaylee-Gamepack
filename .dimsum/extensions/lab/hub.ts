@@ -70,8 +70,21 @@ export function labStatus(s: { dev?: ServiceState; run?: TaskRun; turn?: AgentTu
 export class LabHub {
   readonly entries = new Map<string, LabEntry>();
 
-  /** Lab tabs opened but not drawn yet, by view id: they have no entry until they are. */
+  /** Lab tabs not drawn yet (just opened, or from before a restart), by view id: they have no entry until they are. */
   private readonly opened = new Map<string, LabTabId>();
+  /** Where such a tab should open, when a link asked for it. */
+  private readonly starts = new Map<string, string>();
+
+  /** An open lab tab, drawn or not (DimSum asks every one for its idle status). */
+  saw(viewId: string, kind: LabTabId) {
+    if (!this.entries.has(viewId)) this.opened.set(viewId, kind);
+  }
+  /** The link a tab drawn for the first time was asked to open at. */
+  takeStart(viewId: string): string | undefined {
+    const path = this.starts.get(viewId);
+    this.starts.delete(viewId);
+    return path;
+  }
 
   /** Files with uncommitted changes when each run started (null: no git to ask), so its undo spares what came before. */
   private readonly dirtyBefore = new Map<string, Set<string> | null>();
@@ -111,6 +124,7 @@ export class LabHub {
     }
     const e = this.entries.get(viewId);
     if (path && e) await this.goTo(e, path);
+    else if (path) this.starts.set(viewId, path);
     if (!e?.mounted) await this.ctx.commands.execute("view.activate", { workspaceId: this.ctx.extension.workspaceId, viewId });
     return { viewId, opened: false };
   }
@@ -267,6 +281,7 @@ export class LabHub {
       }),
       ctx.events.on("view.closed", ({ viewId }) => {
         this.opened.delete(viewId);
+        this.starts.delete(viewId);
         this.entries.delete(viewId);
         // The agent session closed: nothing will end its turn now. Forget it here too, since the lab may be off screen
         // (its own listener unmounted), so the next Ask makes a new one.

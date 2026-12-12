@@ -283,10 +283,13 @@ async function m3({ app, page, shot, until, devUrl }) {
         return false
       }, 'a plan to record', 60_000)
     }
-    await planAgain()
     await app.evaluate(() => { globalThis.qaRecordAnswers = [0] })
     const earlier = (await runs()).length
-    await record().click()
+    // The map's change can reach the lab late and drop the plan as Record is pressed: plan and press again.
+    for (let i = 0; i < 5; i++) {
+      await planAgain()
+      if (await record().click({ timeout: 3000 }).then(() => true, () => false)) break
+    }
     const undone = await until(async () => {
       const all = await runs()
       const r = all.length > earlier && all.at(-1)
@@ -601,9 +604,10 @@ async function m4({ page, shot, until }) {
     const moved = await until(async () => new URL((await liveFrame(page))?.url() ?? 'http://x/').hash === '#/world/dialogue/peru', 'lab.show', 15_000).catch(() => false)
     const selected = async (title) => (await page.getByRole('tab', { name: title, exact: true }).getAttribute('aria-selected').catch(() => null)) === 'true'
     check("M4: lab.show with a dialogue link goes to the Dialogue tab (no new one), Feel stays where it was", moved && show.out?.includes('"shown":true') && (await selected('Dialogue')) && (await viewState(page, 'feel'))?.path?.startsWith('/#/world/peru/river') && (await views(page)).filter((v) => v.type?.startsWith('lab.')).length === tabsBefore, show.out?.trim() ?? show.error)
-    const opened = dim('command', 'call', 'lab.open', '{"lab":"camera"}')
-    const cam = await until(async () => (await selected('Camera')) && labOf(new URL((await liveFrame(page))?.url() ?? 'http://x/').hash) === 'camera', 'lab.open', 60_000).catch(() => false)
-    check('M4: lab.open {"lab":"camera"} shows the Camera tab', cam, opened.out?.trim() ?? opened.error)
+    const opened = dim('command', 'call', 'lab.open', '{"path":"/#/world/poles/slide/top?cam=1"}')
+    const cam = await until(async () => (await selected('Camera')) && new URL((await liveFrame(page))?.url() ?? 'http://x/').hash.startsWith('#/world/poles/slide/top?cam=1'), 'lab.open', 60_000).catch(() => false)
+    // With --only=m4 that tab hasn't been shown since DimSum started, as after a restart.
+    check('M4: lab.open with a camera link shows the Camera tab there (no new one)', cam && (await views(page)).filter((v) => v.type?.startsWith('lab.')).length === tabsBefore, opened.out?.trim() ?? opened.error)
     await showLab(page, until, 'feel')
     await drawerOf(page).waitFor({ timeout: 20_000 }).catch(() => {})
 

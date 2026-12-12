@@ -40,7 +40,7 @@ export function useLab(kind: LabTabId, props: LabViewProps) {
   // Read once: feeding the live URL back into LocalPreview's `path` would change the frame's src and reload it. Only
   // while the server is down (sharing on the network restarts it) does the frame's path move to where the lab is, so
   // it comes back there instead of where it first opened.
-  const [framePath, setFramePath] = useState(start);
+  const [framePath, setFramePath] = useState(() => hub.takeStart(view.id) ?? start);
   // A new key remounts the frame: `lab.show` on a page that can't go there itself.
   const [frameKey, setFrameKey] = useState(0);
   const [here, setHere] = useState<LabHere | undefined>();

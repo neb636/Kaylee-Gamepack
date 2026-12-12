@@ -37,6 +37,8 @@ export default defineExtension({
       const Lab = VIEWS[id];
       ctx.views.register({
         id: view, label, description, defaultTitle: label, creatable: true, listInSidebar: true,
+        // Asked for every open tab, so `lab.open` finds one that hasn't been shown since a restart.
+        idleStatus: (open) => { hub.saw(open.id, id); return undefined; },
         icon: ({ size = 16 }) => <Icon name={icon} size={size} />,
         component: (props) => <Lab ctx={ctx} hub={hub} {...props} />,
       });
