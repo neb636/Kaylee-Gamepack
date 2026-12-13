@@ -150,12 +150,22 @@ const mapSun = new Vector3(-7.3, 10, 2.8)
 const offset = new Vector3()
 const position = new Vector3()
 const aboveBoard = new WeakMap<Mesh, boolean>()
+const casters = new WeakSet<Object3D>()
+
+/** Only these (and what they hold) cast the sun's shadow in this world. For a wide view that follows one thing, like a
+ *  drive: the shadow map covers only a few meters round it, so the hills and trees would cast shadows cut off in odd
+ *  shapes at its edge. Everything still receives the caster's shadow. */
+export function onlyCasters(world: Object3D, ...roots: Object3D[]) {
+  world.userData.daylightCasters = roots
+}
 
 /** Before warmup and each draw, include new actors and material swaps. Some scenes, such as
  * the floating board games upstairs, put a second sun on a separate camera layer. */
 export function prepareDaylight(world: Object3D, camera: Camera) {
   board.value = !!world.userData.daylightBoard
   softSun.value.copy(defaultSun)
+  const only = world.userData.daylightCasters as Object3D[] | undefined
+  if (only) for (const root of only) root.traverse((o) => casters.add(o))
   world.traverseVisible((o) => {
     if (o instanceof DirectionalLight && o.layers.test(camera.layers)) {
       // makeLights.follow moves the target every frame. Keep authored angles on the road, at sea and at night.
@@ -186,7 +196,7 @@ export function prepareDaylight(world: Object3D, camera: Camera) {
     o.receiveShadow = true
     // Clouds floating above a miniature board should never shade the entire map.
     if (board.value && !aboveBoard.has(o)) aboveBoard.set(o, o.getWorldPosition(position).y >= 1.2)
-    o.castShadow = opaque && !(board.value && aboveBoard.get(o))
+    o.castShadow = opaque && !(board.value && aboveBoard.get(o)) && (!only || casters.has(o))
   })
 }
 

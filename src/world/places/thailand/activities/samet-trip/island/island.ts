@@ -865,6 +865,15 @@ export class SametIsland implements World3D {
     const cz = cine ? cine.look.z : this.mode === 'ski' ? this.d.z : k.z
     lag.update(t, cx, cz)
     this.lights.follow(cx, 0, cz)
+    if (cine) {
+      // In a film the sun stands high, a little behind the camera: the shadows stay short, under everyone's feet. (The
+      // walking sun threw them out toward the low camera, where only the heads' showed, a step below the feet: they
+      // looked like they were floating.)
+      const dx = cine.eye.x - cine.look.x
+      const dz = cine.eye.z - cine.look.z
+      const l = Math.hypot(dx, dz) || 1
+      this.lights.sun.position.set(cx + ((dx - dz * 0.4) / l) * 3, 10, cz + ((dz + dx * 0.4) / l) * 3)
+    }
     this.isl.update(dt, t, this.rig.camera.position.x, this.rig.camera.position.z, this.lights)
     this.props.setLamps(this.isl.lamps, t)
     this.dancers.update(dt, t, this.isl.lamps)

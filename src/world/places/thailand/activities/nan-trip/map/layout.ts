@@ -95,7 +95,8 @@ export const PLACES: Record<PlaceId, { at: XZ; road: 'city' | 'valley' | 'sky' |
   airport: { at: [-1.6, 1.35], road: 'three', label: 'The airport' },
   town: { at: [-0.22, 0.95], road: 'city', label: 'Nan town' },
   mushrooms: { at: [-1.4, -1.15], road: 'valley', label: 'The mushroom farm' },
-  rice: { at: [1.12, -1.55], road: 'sky', label: 'Stop Time Cafe' },
+  // (The rice steps are wider than the other toys: the Pajero parks well out in front of them, not on their bottom step.)
+  rice: { at: [1.36, -1.38], road: 'sky', label: 'Stop Time Cafe', model: [-0.24, -0.41] },
   salt: { at: [1.62, -0.55], road: 'sky', label: 'Bo Kluea salt wells' },
   // (Its deck stands up the hillside to the west of the bend, not behind it: clear of the salt hut, so their tap targets
   // don't overlap on an iPhone.)
@@ -118,7 +119,7 @@ export const HOME_AFTER = 2
 export const ROADS: { from: PlaceId; to: PlaceId; via: XZ[] }[] = [
   { from: 'airport', to: 'town', via: [[-1.2, 1.3], [-0.85, 1.18], [-0.55, 1.05]] },
   { from: 'town', to: 'mushrooms', via: [[-0.2, 0.35], [-0.35, -0.3], [-0.68, -0.5], [-1.05, -0.8]] },
-  { from: 'mushrooms', to: 'rice', via: [[-0.95, -1.55], [-0.4, -1.75], [0.2, -1.95], [0.7, -1.82]] },
+  { from: 'mushrooms', to: 'rice', via: [[-0.95, -1.55], [-0.4, -1.75], [0.2, -1.95], [0.66, -1.8], [0.74, -1.4]] },
   { from: 'rice', to: 'salt', via: [[1.42, -1.25], [1.55, -0.9]] },
   // Down the "number 3" road (a little 3 of hairpins), past the lookout on its top bend, to Santi Suk and back into town.
   { from: 'salt', to: 'lookout', via: [[1.32, -0.32]] },

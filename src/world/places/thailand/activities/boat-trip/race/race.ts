@@ -133,7 +133,14 @@ interface Racer {
   sway: number
   bumpCool: number
   padCool: number
+  /** Up a ramp: how high its deck is under the boat (it rides up the slope, not through it), falling off the lip. */
+  deck: { y: number; vy: number; slope: number }
 }
+
+/** How fast a boat falls off a ramp's lip (the drive's own gravity, so it meets the jump's arc). */
+const RAMP_G = 18
+/** About half a boat's width: hanging this far over a ramp's side, it still rides up on it. */
+const HULL_HALF = 1
 
 interface Rider {
   id: 'kaylee' | 'ji' | 'nick'
@@ -298,7 +305,7 @@ export class Race implements World3D {
     const monkey = buildMonkeyCrew(banana, bag)
     const racer = (id: RacerId, v: Vehicle, crew: Crew | null, top: number): Racer => {
       const feel = { ...RACE_FEEL, top }
-      const r: Racer = { id, v, d: new Driver(feel), feel, base: top, crew, roll: { x: 0, v: 0 }, pitch: { x: 0, v: 0 }, squash: 1, travelled: 0, i: 0, s: 0, lat: 0, laps: -1, half: true, progress: 0, done: -1, spin: 0, spinFor: 1, star: 0, aura: buildAura(bag), coins: 0, wet: 0, drift: 0, lane: 0, sway: Math.random() * 6, bumpCool: 0, padCool: 0 }
+      const r: Racer = { id, v, d: new Driver(feel), feel, base: top, crew, roll: { x: 0, v: 0 }, pitch: { x: 0, v: 0 }, squash: 1, travelled: 0, i: 0, s: 0, lat: 0, laps: -1, half: true, progress: 0, done: -1, spin: 0, spinFor: 1, star: 0, aura: buildAura(bag), coins: 0, wet: 0, drift: 0, lane: 0, sway: Math.random() * 6, bumpCool: 0, padCool: 0, deck: { y: 0, vy: 0, slope: 0 } }
       v.root.add(r.aura.mesh)
       scene.add(v.root)
       return r
@@ -763,6 +770,19 @@ export class Race implements World3D {
       this.splash(r, r.v.stern, 12)
     }
     const on = this.course.onRamp(r.s, r.lat)
+    // Up the slope, not through it: the boat rides the ramp's deck, then falls off the lip (the jump's arc, higher, wins).
+    const deck = r.deck
+    const under = this.course.onRamp(r.s, r.lat, HULL_HALF)
+    const top = under ? 0.05 + under.up * (under.ramp.lip - 0.05) : 0
+    if (under && top >= deck.y) {
+      deck.y = top
+      deck.vy = 0
+      deck.slope = Math.atan2(under.ramp.lip - 0.05, under.ramp.len)
+    } else if (deck.y > 0) {
+      deck.vy -= RAMP_G * dt
+      deck.y = Math.max(0, deck.y + deck.vy * dt)
+      deck.slope = 0
+    }
     if (on && on.up > 0.55 && !d.airborne && d.speed > 5) {
       d.jump((5.4 + d.speed * 0.12) * on.ramp.kick)
       if (r === this.k) {
@@ -1078,11 +1098,12 @@ export class Race implements World3D {
       s.x += s.v * dt
     }
     spring(r.roll, 0, 60, 5)
-    const bowUp = (d.boostT > 0 ? 0.1 : 0) + 0.014 * Math.max(0, sp) + (d.airborne ? clamp(d.vy * 0.03, -0.12, 0.12) : 0)
+    const onDeck = r.deck.y > d.y
+    const bowUp = (d.boostT > 0 ? 0.1 : 0) + 0.014 * Math.max(0, sp) + (onDeck ? r.deck.slope : d.airborne ? clamp(d.vy * 0.03, -0.12, 0.12) : 0)
     spring(r.pitch, -bowUp, 40, 7)
     r.squash = Math.min(1, r.squash + dt / 0.45)
     const spin = r.spin > 0 ? (1 - r.spin / r.spinFor) * Math.PI * 2 : 0
-    v.root.position.set(d.x, swell(d.x, d.z, t) + d.y, d.z)
+    v.root.position.set(d.x, swell(d.x, d.z, t) + Math.max(d.y, r.deck.y), d.z)
     v.root.rotation.set(0, d.heading + spin, 0)
     v.body.rotation.set(r.pitch.x + Math.sin(t * 1.3 + d.x) * 0.012, 0, d.roll + r.roll.x * 0.12 + Math.sin(t * 1.1 + d.z) * 0.015)
     const s = r.squash < 1 ? Math.cos(r.squash * Math.PI * 3) * (1 - r.squash) ** 2 : 0
