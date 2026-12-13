@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>Hotpot Night</title>
+  <defs>
+    <clipPath id="round"><circle cx="60" cy="60" r="60"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b78e6"/><stop offset="1" stop-color="#ffc2a8"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.55" r="0.5"><stop offset="0" stop-color="#fff6cc" stop-opacity="0.8"/><stop offset="1" stop-color="#fff6cc" stop-opacity="0"/></radialGradient>
+    <clipPath id="soup"><ellipse cx="60" cy="68" rx="36" ry="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="120" height="120" fill="url(#bg)"/>
+    <!-- the evening's first stars -->
+    <g fill="#fff6cc"><circle cx="18" cy="40" r="1.500"/><circle cx="104" cy="44" r="1.500"/><circle cx="44" cy="8" r="1.300"/><circle cx="80" cy="34" r="1.200"/><circle cx="34" cy="50" r="1.100"/></g>
+    <circle cx="60" cy="62" r="54" fill="url(#glow)"/>
+    <!-- a string of red lanterns -->
+    <path d="M-4 6Q30 22 60 12Q90 2 124 18" fill="none" stroke="#6a57c7" stroke-width="1.600"/>
+    <g>
+      <path d="M27 15.500V19M61 12V15.500M95 9.500V13" stroke="#6a57c7" stroke-width="1.400"/>
+      <g transform="translate(27 29)"><rect x="-4.500" y="-11" width="9" height="3" rx="1" fill="#ffc83d"/><ellipse rx="9.500" ry="9" fill="#ff6b6b"/><path d="M0 -9C6 -9 9.500 -5 9.500 0C9.500 5 6 9 0 9C4 6 5 3 5 0C5 -3 4 -6 0 -9Z" fill="#d9485e"/><ellipse cx="-4" cy="-3" rx="2" ry="3.500" fill="#ffa3a3"/><rect x="-4.500" y="8" width="9" height="3" rx="1" fill="#ffc83d"/><path d="M0 11V17" stroke="#ffc83d" stroke-width="2" stroke-linecap="round"/></g>
+      <g transform="translate(61 26)"><rect x="-4.500" y="-11" width="9" height="3" rx="1" fill="#ffc83d"/><ellipse rx="9.500" ry="9" fill="#ff6b6b"/><path d="M0 -9C6 -9 9.500 -5 9.500 0C9.500 5 6 9 0 9C4 6 5 3 5 0C5 -3 4 -6 0 -9Z" fill="#d9485e"/><ellipse cx="-4" cy="-3" rx="2" ry="3.500" fill="#ffa3a3"/><rect x="-4.500" y="8" width="9" height="3" rx="1" fill="#ffc83d"/><path d="M0 11V17" stroke="#ffc83d" stroke-width="2" stroke-linecap="round"/></g>
+      <g transform="translate(95 23)"><rect x="-4.500" y="-11" width="9" height="3" rx="1" fill="#ffc83d"/><ellipse rx="9.500" ry="9" fill="#ff6b6b"/><path d="M0 -9C6 -9 9.500 -5 9.500 0C9.500 5 6 9 0 9C4 6 5 3 5 0C5 -3 4 -6 0 -9Z" fill="#d9485e"/><ellipse cx="-4" cy="-3" rx="2" ry="3.500" fill="#ffa3a3"/><rect x="-4.500" y="8" width="9" height="3" rx="1" fill="#ffc83d"/><path d="M0 11V17" stroke="#ffc83d" stroke-width="2" stroke-linecap="round"/></g>
+    </g>
+    <!-- the table -->
+    <path d="M-4 98H124V124H-4Z" fill="#a46e4b"/>
+    <path d="M-4 98H124V102H-4Z" fill="#c99266"/>
+    <ellipse cx="62" cy="103" rx="40" ry="5" fill="#4b3a8c" opacity="0.2"/>
+    <!-- steam -->
+    <g fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity="0.85">
+      <path d="M44 54Q39 48 44 42Q49 36 44 30"/>
+      <path d="M60 50Q55 44 60 38Q65 32 60 26"/>
+      <path d="M76 54Q71 48 76 42Q81 36 76 30"/>
+    </g>
+    <!-- the pot: copper, lit on the left, two handles -->
+    <path d="M18 66Q10 66 10 72Q10 78 19 78" fill="none" stroke="#e57a35" stroke-width="4" stroke-linecap="round"/>
+    <path d="M102 66Q110 66 110 72Q110 78 101 78" fill="none" stroke="#c9601f" stroke-width="4" stroke-linecap="round"/>
+    <path d="M20 68C20 92 36 104 60 104C84 104 100 92 100 68Z" fill="#ff9c57"/>
+    <path d="M100 68C100 92 84 104 60 104C76 98 86 86 88 68Z" fill="#e57a35"/>
+    <path d="M27 78C29 88 35 94 43 98" fill="none" stroke="#ffc595" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="60" cy="68" rx="40" ry="16.500" fill="#ffc83d"/>
+    <ellipse cx="60" cy="68" rx="36" ry="14" fill="#fff6cc"/>
+    <!-- two soups, side by side: spicy red and mild white -->
+    <g clip-path="url(#soup)">
+      <path d="M20 50H62C52 56 70 64 60 70C50 76 66 82 58 88H20Z" fill="#ff6b6b"/>
+      <path d="M62 50C52 56 70 64 60 70C50 76 66 82 58 88" fill="none" stroke="#ffc83d" stroke-width="3.500"/>
+    </g>
+    <!-- what is cooking: chillies and spring onion in the red, a mushroom, tofu, corn and greens in the white -->
+    <path d="M32 64Q37 59 43 62Q38 62 34 67Z" fill="#d9485e"/>
+    <path d="M40 74Q46 71 50 75Q45 74 42 78Z" fill="#d9485e"/>
+    <circle cx="48" cy="64" r="2.200" fill="#aee8b7"/><circle cx="33" cy="72" r="2" fill="#aee8b7"/><circle cx="50" cy="70" r="1.600" fill="#fff6cc"/>
+    <path d="M70 62C70 58 74 56 77.500 56C81 56 85 58 85 62Z" fill="#c99266"/>
+    <rect x="75.500" y="62" width="4" height="4.500" rx="1.500" fill="#fff"/>
+    <rect x="67" y="70" width="8" height="6.500" rx="1.500" fill="#fff"/>
+    <circle cx="84" cy="72" r="4" fill="#ffc83d"/><circle cx="84" cy="72" r="1.600" fill="#fff6cc"/>
+    <path d="M78 78Q83 74 88 77Q84 81 78 78Z" fill="#73cf86"/>
+    <!-- chopsticks, lifting a noodle -->
+    <path d="M118 30L72 62M124 38L76 65" fill="none" stroke="#ff8fb8" stroke-width="3.200" stroke-linecap="round"/>
+    <path d="M118 30L104 39.700M124 38L109.500 46.200" fill="none" stroke="#e7699c" stroke-width="3.200" stroke-linecap="round"/>
+    <path d="M74 62Q70 66 73 69Q76 72 72 75" fill="none" stroke="#fbea9a" stroke-width="2.600" stroke-linecap="round"/>
+  </g>
+</svg>
