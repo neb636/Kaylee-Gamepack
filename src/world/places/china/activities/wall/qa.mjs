@@ -32,7 +32,8 @@ export const screens = [
 export const pacing = [
   // Sparkle's one line as he sets off, then every touch steers him. (The bare link opens with the way-in film, which
   // runs past "talk short" on purpose and holds ⏭ to skip; the film runs below watch it.)
-  { name: 'china great wall', id: 'wall', hash: '#/world/china/wall/leg1', reset: true },
+  // Keep the hash stable when the game records its seed, so the pacing watcher sees the canvas.
+  { name: 'china great wall', id: 'wall', hash: '#/world/china/wall/leg1?seed=4', reset: true },
 ]
 
 /** Waits until a film has played to its end (or was skipped). */
@@ -46,6 +47,23 @@ async function holdSkip(page) {
   await page.mouse.down()
   await page.waitForTimeout(900)
   await page.mouse.up()
+}
+
+/** Tap the actual projected pad. The second route picks the next landing before touching down. */
+async function chain(page, early) {
+  const targets = early ? [['K', 1, 0, 18], ['T', 0, 1, 15], ['K', 1, 2, 15]] : [['K', 1, 0, 7.4], ['T', 2, 2, 7.4], ['K', 1, 3, 7.4]]
+  for (const target of targets) {
+    const at = await page.waitForFunction(([kind, lane, count, reach]) => {
+      const q = window.__chinaWallQA()
+      return q.kungFu.chain === count && q.ahead.find((o) => o.kind === kind && o.lane === lane && o.ds > 3 && o.ds < reach)?.at
+    }, target, { timeout: 12000 })
+    const { x, y } = await at.jsonValue()
+    await page.mouse.click(x, y)
+  }
+  await page.waitForFunction(() => window.__chinaWallQA().kungFu.best >= 5, null, { timeout: 7000 })
+  const q = await page.evaluate(() => window.__chinaWallQA())
+  if (q.kungFu.chopped !== 2 || q.counts.bounces !== 3 || q.hits.bonks || q.hits.stumbles) throw new Error('Expected two clean chops and three springs')
+  await page.waitForTimeout(900)
 }
 
 export const motion = [
@@ -164,6 +182,44 @@ export const motion = [
       await page.waitForTimeout(2500)
       const q = await page.evaluate(() => window.__chinaWallQA())
       if (q.counts.doubles < 1) throw new Error(`expected a second jump, got ${q.counts.doubles}`)
+    },
+  },
+  // Chop, choose a side in midair, cut back in. Test both the direct and buffered routes.
+  ...[false, true].map((early) => ({
+    name: early ? 'wall-early' : 'wall-chain',
+    seconds: 9,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/wall/leg1?seed=7&tower=2`)
+      await running(page)
+    },
+    act: (page) => chain(page, early),
+  })),
+  {
+    name: 'wall-breeze',
+    seconds: 5,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/wall/sky?lanterns=80`)
+      await page.waitForFunction(() => window.__chinaWallQA?.().mode === 'sky', null, { timeout: 30000 })
+    },
+    act: async (page) => {
+      for (let i = 0; i < 4; i++) {
+        await page.mouse.click(vp.width * 0.52, vp.height * 0.46)
+        await page.waitForTimeout(1030)
+      }
+      const sky = await page.evaluate(() => window.__chinaWallQA().sky)
+      if (sky.taps !== 4 || !sky.up) throw new Error('Four gusts should send up four groups of lanterns')
+    },
+  },
+  {
+    name: 'wall-cloud',
+    seconds: 6,
+    setup: async (page, base) => {
+      await page.goto(`${base}#/world/china/wall/leg1?seed=4`)
+      await running(page)
+    },
+    act: async (page) => {
+      await page.waitForFunction(() => window.__chinaWallQA().chase > 0, null, { timeout: 16000 })
+      await page.waitForTimeout(2500)
     },
   },
   // No hands: he runs into things, bonks (silly, never sorry), and the wall quietly eases off.

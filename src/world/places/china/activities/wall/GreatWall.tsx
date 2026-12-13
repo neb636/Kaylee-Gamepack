@@ -93,6 +93,7 @@ export function GreatWall({ onDone, setProgress }: ActivityProps) {
       else if (m === 'kite') houSays(W.kite)
       else if (m === 'sky') g?.speak(W.sky)
       else if (m === 'firework') g?.once('wall:fireworks', W.fireworks)
+      else if (m === 'teach-pad') g?.once('wall:pad', W.pad)
       else if (m === 'teach-jump') g?.once('wall:jump', W.jump)
       else if (m === 'teach-roll') g?.once('wall:roll', W.roll)
       else if (m === 'teach-double') g?.once('wall:double', W.double)

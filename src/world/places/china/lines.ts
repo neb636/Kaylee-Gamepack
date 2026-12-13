@@ -210,6 +210,8 @@ export const L = {
     // The kung fu. Sparkle, when the chests and the boards first come up (slow motion):
     double: onDevice('Tap two times to jump extra high.', 'Click two times to jump high.'),
     chop: onDevice('Tap to chop the boards.', 'Click to chop the boards.'),
+    // Sparkle as the first blossom drum comes into reach. She can steer to it in the air.
+    pad: onDevice('Tap the big drum.', 'Click the big drum.'),
     // Hou Hou, the first time each move happens (then now and then): off a drum, off the side wall, through the boards.
     drum: [houhou('Boing! A bouncy drum!'), houhou('Wheee! So high!')],
     kick: [houhou('Kung fu kick!'), houhou('Off the wall! Hee hee!')],
