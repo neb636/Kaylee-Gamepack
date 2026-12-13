@@ -229,7 +229,15 @@ try {
       for (const [ms, n] of runs) for (let i = 0; i < n; i++) s.add(ms, 2, 3, 100, 200_000)
       return s.summary()
     }
-    return { sixty: play([1000 / 60, 600]), thirty: play([1000 / 30, 300]), hitch: play([1000 / 60, 300], [200, 1], [1000 / 60, 300]), rough: play([17, 279], [110, 18], [500, 3]), fading: play([1000 / 60, 3600], [25.5, 2400]) }
+    return { sixty: play([1000 / 60, 600]), thirty: play([1000 / 30, 300]), hitch: play([1000 / 60, 300], [200, 1], [1000 / 60, 300]), rough: play([17, 279], [110, 18], [500, 3]), fading: play([1000 / 60, 3600], [25.5, 2400]),
+      stutter: play([1000 / 60, 600], [50, 12], [1000 / 60, 600]),
+      lag: (() => {
+        const s = new window.FrameStats()
+        for (let i = 0; i < 600; i++) s.add(1000 / 60, 1, 1, 10, 1000)
+        for (let i = 0; i < 20; i++) s.delay(40, i < 10 ? 70 : undefined)
+        s.add(180, 1, 1, 10, 1000, true)
+        return s.summary()
+      })() }
   })
   assert.equal(measured.sixty.fps, 60)
   assert.deepEqual([measured.sixty.seconds, measured.sixty.slow_pct, measured.sixty.hitches, measured.sixty.frame_p95_ms, measured.sixty.update_ms, measured.sixty.tris_k], [10, 0, 0, 17, 2, 200])
@@ -240,6 +248,9 @@ try {
   assert.deepEqual([measured.rough.frame_p95_ms, measured.rough.worst_ms], [110, 500], 'p95 is not the worst frame')
   assert.equal(measured.fading.fps_first, 60)
   assert.equal(measured.fading.fps_last, 39.2)
+  assert.ok(measured.stutter.fps > 57 && measured.stutter.fps_low < 45, `half a second of stutter shows in fps_low: ${JSON.stringify(measured.stutter)}`)
+  assert.ok(!('gpu_ms' in measured.sixty) && !('touch_worst_ms' in measured.sixty), 'nothing measured, nothing claimed')
+  assert.deepEqual([measured.lag.gpu_ms, measured.lag.touch_ms, measured.lag.touch_worst_ms], [40, 70, 180])
   console.log('PASS frame counters: steady, slow, a hitch, fading')
 
   // 6. A report per section; idle, paused and settling frames aren't in it.
@@ -248,9 +259,13 @@ try {
     const r = new window.PerfReport(2)
     let now = 0
     const frames = (n, ms, counts = true) => { for (let i = 0; i < n; i++) r.frame((now += ms), counts, 1, 1, 10, 1000) }
-    frames(61, 1000 / 60) // the first second settles
+    frames(30, 1000 / 60) // the first second settles
+    frames(1, 400) // a stall in it
+    frames(10, 1000 / 60)
     frames(600, 1000 / 60)
     frames(300, 1000 / 30, false) // idle
+    frames(1, 300) // a stall as her finger wakes it
+    frames(60, 1000 / 60)
     r.skip()
     now += 60_000 // paused
     frames(60, 1000 / 60)
@@ -267,8 +282,8 @@ try {
   })
   assert.equal(drawn.length, 2, 'one report per visit')
   assert.ok(drawn[1].ended === 'away' && drawn[1].link.endsWith('#/world/qa/toy/one'), `the link is the scene it measured: ${drawn[1].link}`)
-  assert.deepEqual([drawn[0].place, drawn[0].activity, drawn[0].section, drawn[0].fps, drawn[0].worst_ms, drawn[0].quality_drops, drawn[0].dpr_end, drawn[0].ended], ['qa', 'toy', 'one', 60, 17, 1, 1.75, 'next'])
-  assert.ok(Math.abs(drawn[0].seconds - 11) < 0.1, `only the counted time: ${drawn[0].seconds}`)
+  assert.deepEqual([drawn[0].place, drawn[0].activity, drawn[0].section, drawn[0].start_worst_ms, drawn[0].worst_ms, drawn[0].quality_drops, drawn[0].dpr_end, drawn[0].ended], ['qa', 'toy', 'one', 400, 300, 1, 1.75, 'next'])
+  assert.ok(Math.abs(drawn[0].seconds - 12.3) < 0.1, `only the counted time: ${drawn[0].seconds}`)
   assert.notEqual(drawn[0].verdict, 'smooth', 'a blurrier picture is never smooth')
   console.log('PASS one report per visit, without idle or paused time')
   await lab.context.close()

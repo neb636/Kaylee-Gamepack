@@ -15,10 +15,20 @@ test('the PR on its own is enough', () => {
 })
 
 test('says how the PR compares with live', () => {
-  assert.equal(say(visit('pr-7', 52), visit('main', 60)), '8 slower')
-  assert.equal(say(visit('pr-7', 60), visit('main', 50)), '10 faster')
-  assert.equal(say(visit('pr-7', 58), visit('main', 60)), 'same speed')
-  assert.equal(say(visit('pr-7', 60, { drops: 2 }), visit('main', 60)), 'same speed, picture got blurrier to keep up')
+  assert.equal(say(visit('pr-7', 52), visit('main', 60)), '8 fps slower')
+  assert.equal(say(visit('pr-7', 60), visit('main', 50)), '10 fps faster')
+  assert.equal(say(visit('pr-7', 58), visit('main', 60)), 'same frame rate')
+  assert.equal(say(visit('pr-7', 60, { drops: 2 }), visit('main', 60)), 'same frame rate, picture got blurrier to keep up')
+})
+
+test('the same frame rate can still lag', () => {
+  const pr = (more) => visit('pr-7', 59, { touch: 45, gpu: 6, freeze: 40, ...more })
+  const live = visit('main', 60, { touch: 42, gpu: 5, freeze: 50 })
+  assert.equal(say(pr(), live), 'same frame rate, same touch delay')
+  assert.equal(say(pr({ touch: 80, gpu: 14 }), live), 'same frame rate, laggier to the touch (42 → 80 ms), the GPU works harder (5 → 14 ms)')
+  assert.equal(say(pr({ freeze: 240 }), live), 'same frame rate, same touch delay, froze for 0.2 s under your finger')
+  assert.ok(compareScene([pr({ touch: 80 }), live], HASH, 'pr-7').worse)
+  assert.equal(say(pr({ touch: 80 }), visit('main', 60)), 'same frame rate', 'a live report from before the touch was measured')
 })
 
 test('a link matches however the browser escapes it', () => {
@@ -41,7 +51,7 @@ test('Low Power Mode is not a regression', () => {
 
 test('a number from before the last push is not compared', () => {
   const entries = [visit('pr-7', 52, { commit: 'aaaaaaaaa' }), visit('main', 60)]
-  assert.equal(compareScene(entries, HASH, 'pr-7', 'aaaaaaaaa1111').say, '8 slower')
+  assert.equal(compareScene(entries, HASH, 'pr-7', 'aaaaaaaaa1111').say, '8 fps slower')
   const old = compareScene(entries, HASH, 'pr-7', 'bbbbbbbbb1111')
   assert.equal(old.pr, undefined)
   assert.match(old.say, /play new again/)

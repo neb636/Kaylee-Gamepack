@@ -10,6 +10,7 @@ import type { Camera, InstancedMesh, Mesh, Scene, WebGLRenderer } from 'three'
 import type { CameraRig } from './camera'
 import { camLab, type LabWorld } from './camLab'
 import { automated, flag } from './flags'
+import { GpuWatch } from './gpuWatch'
 import { frameLoop } from './loop'
 import { PerfHud } from './perf'
 import { PerfReport } from './perfReport'
@@ -162,7 +163,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     let dpr = fixedDpr || Math.min(window.devicePixelRatio || 1, 2)
     const perf = PerfHud.on ? new PerfHud(el) : null
     // (How smooth it ran, to PostHog and the PR's review page. Not from a robot: it draws at 30 fps, in software.)
-    const report = automated ? null : new PerfReport(dpr, since)
+    const report = automated ? null : new PerfReport(dpr, since, new GpuWatch(renderer, el))
     // (Drawing has begun, after the shaders compiled; the view is going away.)
     let started = false
     let gone = false

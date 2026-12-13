@@ -21,6 +21,15 @@ export interface PerfSummary {
   slow_pct: number
   hitches: number
   worst_ms: number
+  /** The slowest single second: a short stutter hardly moves `fps`. */
+  fps_low?: number
+  /** From asking for a frame to the GPU finishing it, and from her finger to that (engine3d/gpuWatch.ts). */
+  gpu_ms?: number
+  gpu_p95_ms?: number
+  touch_ms?: number
+  touch_p95_ms?: number
+  /** The longest frame with a finger on the world or just off it. */
+  touch_worst_ms?: number
   fps_first?: number
   fps_last?: number
   quality_drops: number
@@ -31,6 +40,8 @@ export interface PerfSummary {
   calls: number
   tris_k: number
   ready_ms?: number
+  /** The longest frame of the first second, which the other numbers leave out. */
+  start_worst_ms?: number
   overrides?: string
   ended: 'next' | 'away' | 'hidden' | 'gpu_lost'
   link: string
@@ -50,9 +61,15 @@ export interface PerfEntry {
   seconds: number
   fps: number
   drops: number
+  gpu?: number
+  touch?: number
+  freeze?: number
   verdict: Verdict | null
   hz: number
 }
+
+/** Two frames: the picture on screen is old by then, however many a second we ask for. */
+const GPU_BEHIND_MS = 33
 
 export type Verdict = 'smooth' | 'ok' | 'rough'
 
@@ -86,10 +103,10 @@ if (!navigator.webdriver) requestAnimationFrame(sample)
 
 /** Was it smooth? Null when the numbers say nothing about the build: Low Power Mode, or a link that fixes the frame
  *  rate or the picture's quality. */
-export function verdictOf(s: Pick<PerfSummary, 'fps' | 'slow_pct' | 'quality_drops' | 'overrides'>, refresh: number): Verdict | null {
+export function verdictOf(s: Pick<PerfSummary, 'fps' | 'slow_pct' | 'quality_drops' | 'gpu_ms' | 'overrides'>, refresh: number): Verdict | null {
   if ((refresh > 0 && refresh <= 32) || /\b(fps|dpr|aa|cam|cine)=/.test(s.overrides ?? '')) return null
   if (s.fps < 45 || s.slow_pct >= 15) return 'rough'
-  return s.fps >= 55 && s.slow_pct < 5 && s.quality_drops === 0 ? 'smooth' : 'ok'
+  return s.fps >= 55 && s.slow_pct < 5 && s.quality_drops === 0 && (s.gpu_ms ?? 0) < GPU_BEHIND_MS ? 'smooth' : 'ok'
 }
 
 const device = () => {
@@ -126,6 +143,7 @@ export function logPerf(s: PerfSummary) {
   keep({
     build, commit, entry, run, n: sent++, at: Date.now(), verdict, hz,
     scene: `${s.place}/${s.activity}/${s.section}`, seconds: s.seconds, fps: s.fps, drops: s.quality_drops,
+    gpu: s.gpu_ms, touch: s.touch_ms, freeze: s.touch_worst_ms,
   })
   if (!sendsPerf) return
   posthog.capture('perf_report', {
