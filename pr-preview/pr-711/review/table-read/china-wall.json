@@ -1361,7 +1361,7 @@
       "voice": "houhou",
       "key": "wall.poke.1",
       "part": "wall › poke",
-      "when": "🧱 The 2D Great Wall (activities/wall/classic): everyone plays it until the 3D runner's flag ships, then it goes.",
+      "when": "",
       "ms": 798,
       "flags": []
     },
