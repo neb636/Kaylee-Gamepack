@@ -402,7 +402,13 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     place.push(P.rbox(2.6, 0.12, 3.0, 0.05, '#FFFFFF', { at: [e.x, PIER.y + 2.58, e.z], rot: [0, yaw, 0] }))
     // (Its ramp onto the sand: long and gentle, and wider than the pier at its foot, so coming at it from a side
     // still finds the way up.)
-    decks.push({ x: mid.x, z: mid.z, t, n, hw: PIER.w / 2 - 0.25, hd: len / 2 + 1.2, y: PIER.y, ramp: 4.5, rw: PIER.w / 2 + 0.5 })
+    const deck = { x: mid.x, z: mid.z, t, n, hw: PIER.w / 2 - 0.25, hd: len / 2 + 1.2, y: PIER.y, ramp: 4.5, rw: PIER.w / 2 + 0.5 }
+    decks.push(deck)
+    // The ramp itself, drawn where she walks up it: a landing at the pier's height, then the slope down into the sand.
+    // (Without it the way-in film's family stood on nothing beside the pier's end, a step up off the sand.)
+    const foot = deck.hd + deck.ramp
+    const footY = Math.max(0, yOf({ x: mid.x - n.x * foot, z: mid.z - n.z * foot }))
+    place.push(P.prism([[-len / 2, PIER.y], [-deck.hd, PIER.y], [-foot, footY], [-foot, footY - 0.4], [-len / 2, -0.6]], deck.rw * 2, '#E2DACB', { at: [mid.x, 0, mid.z], rot: [0, yaw - Math.PI / 2, 0] }))
   }
   // The shops by Na Dan pier and a beach bar on every beach: little houses with pastel walls and tin or thatch roofs,
   // fairy lights along the front (they glow at night).

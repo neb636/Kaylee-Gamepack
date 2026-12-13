@@ -125,11 +125,12 @@ export class Course {
     return this.pads.on(s, lat)
   }
 
-  /** Going up a ramp at (s, lat): which one, and how far up it (0 bottom .. 1 the lip), or null when not on one. */
-  onRamp(s: number, lat: number): { ramp: Ramp; up: number } | null {
+  /** Going up a ramp at (s, lat): which one, and how far up it (0 bottom .. 1 the lip), or null when not on one.
+   *  `edge`: meters past its sides that still count (a boat's hull hanging over the edge rides on it too). */
+  onRamp(s: number, lat: number, edge = 0): { ramp: Ramp; up: number } | null {
     for (const ramp of RAMPS) {
       const d = ahead(ramp.s - ramp.len / 2, s)
-      if (d < 0 || d > ramp.len || Math.abs(lat - ramp.lat) > ramp.half) continue
+      if (d < 0 || d > ramp.len || Math.abs(lat - ramp.lat) > ramp.half + edge) continue
       return { ramp, up: d / ramp.len }
     }
     return null

@@ -354,6 +354,10 @@ export class IslandStory {
     const h = this.h
     const y = (p: XZ) => h.heightAt(p.x, p.z)
     const v3 = (p: XZ, up: number): V3 => [p.x, y(p) + up, p.z]
+    // (The pier shot hangs over the sea: its heights are from the pier's deck, not from the sea floor under the camera,
+    // which put the camera under the deck looking up at them, as if they stood on the sky.)
+    const deck = y(STAGE.pier.kaylee)
+    const onDeck = (p: XZ, up: number): V3 => [p.x, deck + up, p.z]
     const { kaylee, nick, ji, pup } = h
     const { tuk, kae } = this
     // The two groups face each other across the lantern, each turned about a third of the way toward the camera.
@@ -373,7 +377,7 @@ export class IslandStory {
         {
           // The pier: they have just stepped off the boat, the island behind them.
           id: 'here',
-          shot: { eye: v3(nd(4.6, 24.5), 2.3), look: v3(nd(-4, 16.6), 1.5), fov: 40, to: { eye: v3(nd(1.4, 21.4), 1.9), look: v3(nd(-4, 17.6), 1.2) }, move: 3.6, tall: { eye: v3(nd(7.5, 28.5), 3.2), to: { eye: v3(nd(4, 24.5), 2.6) } } },
+          shot: { eye: onDeck(nd(4.6, 24.5), 1.6), look: onDeck(nd(-4, 16.6), 0.8), fov: 40, to: { eye: onDeck(nd(1.4, 21.4), 1.3), look: onDeck(nd(-4, 17.6), 0.6) }, move: 3.6, tall: { eye: onDeck(nd(7.5, 28.5), 2.4), to: { eye: onDeck(nd(4, 24.5), 1.8) } } },
           start: () => {
             this.stopMusic?.()
             this.stopMusic = storyMusic()

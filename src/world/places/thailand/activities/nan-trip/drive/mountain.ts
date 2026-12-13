@@ -43,6 +43,7 @@ import { Bag } from '../../../../../engine3d/dispose'
 import { setOutlineResolution } from '../../../../../engine3d/outline'
 import { Particles } from '../../../../../engine3d/particles'
 import { applyBands, makeLights } from '../../../../../engine3d/toon'
+import { onlyCasters } from '../../../../../engine3d/look'
 import type { World3D } from '../../../../../engine3d/View3D'
 import { Driver, type Feel } from '../../../../../engine3d/drive'
 import { put } from '../../../trip/legs/stage'
@@ -407,6 +408,9 @@ export class NanDrive implements World3D {
     this.car = buildPajero(bag)
     this.car.root.userData.pick = 'car'
     scene.add(this.car.root)
+    // Only the Pajero (and the family in it) casts the sun's shadow: the hillside and the trees would cast theirs cut off
+    // in odd shapes at the edge of the few meters the shadow covers round the car.
+    onlyCasters(scene, this.car.root)
     // The family inside: Mom at the wheel, Dad beside her, Kaylee behind Mom.
     this.kaylee = new Avatar(bag)
     const member = (id: string) => new Member({ ...FAMILY.find((f) => f.id === id)!, spot: null }, bag)
