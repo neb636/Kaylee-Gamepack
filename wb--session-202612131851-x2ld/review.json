@@ -1,0 +1,14 @@
+{
+  "title": "The Great Wall tortoise, rebuilt from your picture",
+  "checkIn": "fix",
+  "kaylee": "The little tortoise has a new look: a wide gentle face, big amber eyes, pebbly green skin and a proper ringed shell.",
+  "questions": ["Is this the tortoise you want the others built from?", "Should Grandma Taeng move onto it next?"],
+  "reels": [{ "name": "tortoise", "moments": ["#/world/characters/wall-tortoise?spin=1~9"] }],
+  "links": [{ "label": "Turn it round", "hash": "#/world/characters/wall-tortoise" }],
+  "scenes": [{ "label": "The tortoise in the character lab", "hash": "#/world/characters/wall-tortoise" }],
+  "pictures": [
+    { "title": "Before and after", "before": "pics/tortoise-old.jpg", "after": "pics/tortoise-new.jpg", "caption": "Your picture's head, skin and shell, without the dress" },
+    { "title": "Every side", "after": "pics/tortoise-angles.jpg", "caption": "Front, three-quarter, side and back" },
+    { "title": "Dressed, as a test", "after": "pics/tortoise-dress.jpg", "caption": "A game dress on the bare body, so the others can wear their own clothes" }
+  ]
+}
