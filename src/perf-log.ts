@@ -33,6 +33,7 @@ export interface PerfSummary {
   ready_ms?: number
   overrides?: string
   ended: 'next' | 'away' | 'hidden' | 'gpu_lost'
+  link: string
 }
 
 /** One line of the phone's own copy: the newest visit per build, link and scene. scripts/review-scenes.mjs reads it. */
@@ -130,7 +131,6 @@ export function logPerf(s: PerfSummary) {
     build,
     commit: import.meta.env.VITE_COMMIT?.slice(0, 9),
     ...(reviewOf ? { review: reviewOf } : {}),
-    link: location.href,
     device: device(),
     screen: `${screen.width}x${screen.height}`,
     standalone: matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true,

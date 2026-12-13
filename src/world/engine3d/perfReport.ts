@@ -97,6 +97,8 @@ const overrides = () => ['fps', 'dpr', 'aa', 'look', 'cam', 'cine', 'debug', 'pe
 export class PerfReport {
   private stats = new FrameStats()
   private scene = sceneNow()
+  /** The address while the scene was on screen: by the time a report ends, the page may already say where she went. */
+  private link = location.href
   private prev = NaN
   private settleUntil = NaN
   private drops = 0
@@ -111,9 +113,13 @@ export class PerfReport {
     this.offScene = onScene(() => {
       const now = sceneNow()
       const old = this.scene
-      if (now.place === old.place && now.activity === old.activity && now.section === old.section) return
+      if (now.place === old.place && now.activity === old.activity && now.section === old.section) {
+        this.link = location.href
+        return
+      }
       this.end(now.place === old.place && now.activity === old.activity ? 'next' : 'away')
       this.scene = now
+      this.link = location.href
     })
     document.addEventListener('visibilitychange', this.onHide)
     window.addEventListener('pagehide', this.onLeave)
@@ -167,6 +173,7 @@ export class PerfReport {
       ...(ready ? { ready_ms: ready } : {}),
       ...(this.switches ? { overrides: this.switches } : {}),
       ended,
+      link: this.link,
     })
   }
 

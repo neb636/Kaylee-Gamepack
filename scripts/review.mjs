@@ -224,7 +224,7 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 .also{font-size:15px;color:var(--soft)}.also span{font-size:18px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pair>div{position:relative}.pair img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;background:var(--lav)}
 .pair span{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px}.pair figcaption{grid-column:1/-1}
-.two{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.two .pill{margin:4px 0}.fps:not(:empty){margin-left:8px;color:var(--pink);font-variant-numeric:tabular-nums}.say:not(:empty){margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;margin-top:8px}.two .pill{margin:0;padding:10px 6px;text-align:center;font-size:16px}h2+.meta:has(+.scene){margin-bottom:10px}.fps:not(:empty){margin-left:6px;white-space:nowrap;color:var(--pink);font-variant-numeric:tabular-nums}.say:not(:empty){margin-top:6px}
 .solo img{width:100%;border-radius:12px;display:block;background:var(--lav)}
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body><main>

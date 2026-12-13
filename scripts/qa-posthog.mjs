@@ -256,10 +256,16 @@ try {
     r.quality(1.75)
     r.end('next')
     frames(60, 1000 / 60) // too short to report
-    r.dispose()
-    return window.events.filter(e => e.event === 'perf_report').map(e => e.properties)
+    r.end('next')
+    frames(400, 1000 / 60)
+    location.hash = '#/world/qa/other'
+    return new Promise(done => setTimeout(() => {
+      r.dispose()
+      done(window.events.filter(e => e.event === 'perf_report').map(e => e.properties))
+    }, 100))
   })
-  assert.equal(drawn.length, 1, 'one report')
+  assert.equal(drawn.length, 2, 'one report per visit')
+  assert.ok(drawn[1].ended === 'away' && drawn[1].link.endsWith('#/world/qa/toy/one'), `the link is the scene it measured: ${drawn[1].link}`)
   assert.deepEqual([drawn[0].place, drawn[0].activity, drawn[0].section, drawn[0].fps, drawn[0].worst_ms, drawn[0].quality_drops, drawn[0].dpr_end, drawn[0].ended], ['qa', 'toy', 'one', 60, 17, 1, 1.75, 'next'])
   assert.ok(Math.abs(drawn[0].seconds - 11) < 0.1, `only the counted time: ${drawn[0].seconds}`)
   assert.notEqual(drawn[0].verdict, 'smooth', 'a blurrier picture is never smooth')
