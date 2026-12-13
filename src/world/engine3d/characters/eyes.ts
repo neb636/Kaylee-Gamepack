@@ -135,7 +135,10 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   bear: { width: 0.85, height: 0.835, iris: 0.83, irisX: 0.2, pupil: 0.46, irisY: -0.3, hood: 0.1, cheek: 0.06, tilt: 5, spacing: 0.85 },
   polarbear: { width: 0.85, height: 0.835, iris: 0.83, irisX: 0.2, pupil: 0.46, irisY: -0.3, hood: 0.1, cheek: 0.06, tilt: 5, spacing: 0.85 },
   buffalo: { color: '#5E3418', spacing: 0.92 },
-  hen: { color: '#9A4A16', spacing: 0.88 },
+  // Every hen's (2026-12-13, lookEye, from the user's reference hen, tuned on Pa Kai): big and round, close together
+  // over the beak, a small brown iris with a big pupil looking in toward the beak (white on the outer side and below,
+  // never above), the outer top lifted, lashes, and fine arched brows tilted kind (EYE_FOR).
+  hen: { color: '#7A4220', width: 0.94, height: 0.94, iris: 0.86, irisX: 0.1, pupil: 0.64, irisY: -0.12, hood: 0.26, cheek: 0, tilt: 11, spacing: 0.8 },
   pelican: { color: '#23807E', height: 1, spacing: 0.84 },
   // Every raccoon's (2026-12-11, lookEye, from the user's two reference raccoons, then tuned by the user in the lab):
   // big, the iris a little toward the nose and looking a little down.
@@ -197,7 +200,7 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   penguin: () => ({ style: 'round', brow: { style: 'dot', color: '#615169', angle: -1, gap: 0.75, thickness: 0.84 } }),
   tern: () => ({ style: 'round', brow: { style: 'comma', color: '#454054', angle: 4, gap: 1.05, slide: 0.12, thickness: 0.91 } }),
   hornbill: () => ({ style: 'round', brow: { style: 'soft', color: '#302235', angle: -6, gap: 0.7, length: 0.72, thickness: 1.12 } }),
-  hen: () => ({ style: 'round', brow: { style: 'comma', color: '#8A5A3A' } }),
+  hen: () => ({ style: 'round', lashes: true, brow: { style: 'line', color: '#A9794F', gap: 0.6, angle: -9, arch: 0.3, thickness: 1.15 } }),
   pelican: () => ({ style: 'round', brow: { style: 'soft', color: '#5A4A4A', thickness: 1.4 } }),
   tortoise: () => ({ style: 'round', brow: { style: 'swoop', color: '#3E2A22', angle: -11, gap: 2.1, length: 1.1, thickness: 0.65, arch: 0.36, peak: 0.65, soft: 0.2, hairs: 0.05 } }),
   gecko: ({ dark }) => ({ style: 'round', brow: { style: 'dot', color: dark, gap: 0.7, slide: 0.22, length: 0.88, angle: 9 } }),
