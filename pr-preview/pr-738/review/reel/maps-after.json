@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "maps-after",
+  "title": "Maps after",
+  "video": "maps-after.mp4",
+  "gif": "maps-after.gif",
+  "seconds": 13,
+  "browser": "webkit",
+  "viewport": "iphone-landscape",
+  "moments": [
+    {
+      "name": "thai-map-touch",
+      "where": "thai-map-touch",
+      "seconds": 5,
+      "fps": 128.6,
+      "status": "ok"
+    },
+    {
+      "name": "bangkok-map-touch",
+      "where": "bangkok-map-touch",
+      "seconds": 5,
+      "fps": 126.3,
+      "status": "ok"
+    }
+  ]
+}
