@@ -40,7 +40,10 @@ pose (lean, settle); never jump between poses in one frame.
 
 - Thailand's family are described in `places/thailand/characters/looks.ts`. **Kaylee and Mom are modelled** vinyl toys
   split into the same rig (`docs/3d-models.md`); the rest are code-built, some with sculpted heads (`fox.ts`,
-  `buffalo.ts`, `hair.ts`).
+  `buffalo.ts`, `hair.ts`). The pelican and the hornbill are whole builds of their own (`pelican.ts`, `hornbill.ts`,
+  2026-12-13, from the user's pictures): body, wings, tail and clothes cut to fit, so the generic outfit code skips
+  them (a hornbill wears a fitted top in `outfit.color`; the pelican a polo and shorts), and their bills open on the
+  rig's `beak` hinge when they talk, resting a little open on a look with `open: true`.
 - **The character lab** `#/world/characters/<id>` (`thailand/lab/`): poses, slow-motion actions, every line, outfits,
   lineups, light and a PNG export, for every 3D country (`?country=`). A new Look goes in `lab/catalog.ts`; a
   hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`. Inside DimSum (+ → Characters), Export is
