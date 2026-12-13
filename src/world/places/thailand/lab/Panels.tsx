@@ -749,7 +749,7 @@ function EyesPanel({ lab, start, copy, ask }: { lab: LabApi; start: Partial<EyeP
     ['White', '#FFFFFF'],
   ].filter(([, c], i, all) => all.findIndex(([, d]) => d.toUpperCase() === c.toUpperCase()) === i) as [string, string][]
   const slider = (k: keyof typeof EYE_RANGE, label: string, step: number, digits = 2) => (
-    <Slider label={label} value={p[k]} min={EYE_RANGE[k][0]} max={EYE_RANGE[k][1]} step={step} digits={digits} wait={EYE_WAIT} onChange={(v) => put({ [k]: v })} />
+    <Slider label={label} value={p[k] ?? EYE_DEFAULTS[k] ?? 0} min={EYE_RANGE[k][0]} max={EYE_RANGE[k][1]} step={step} digits={digits} wait={EYE_WAIT} onChange={(v) => put({ [k]: v })} />
   )
   return (
     <Section
@@ -789,12 +789,19 @@ function EyesPanel({ lab, start, copy, ask }: { lab: LabApi; start: Partial<EyeP
       {p.style === 'round' && slider('pupil', 'Pupil', 0.03)}
       {p.style === 'round' && slider('hood', 'Lid down', 0.02)}
       {p.style === 'round' && slider('cheek', 'Smile', 0.02)}
+      {p.style === 'round' && slider('lidLine', 'Lid line', 0.05)}
+      {p.style === 'round' && slider('rim', 'Line all round', 0.05)}
+      {p.style === 'round' && slider('shine', 'Shine', 0.05)}
+      {p.style === 'round' && slider('lidShow', 'Lid shows', 0.05)}
       {slider('tilt', 'Tilt °', 1, 0)}
       {slider('spacing', 'Spacing', 0.02)}
       {slider('y', 'Up / down', 0.01)}
+      {p.style === 'round' && look?.species === 'panda' && slider('patch', 'Eye patch', 0.02)}
       <Field label="Lashes">
         <Toggle on={p.lashes} onChange={(lashes) => put({ lashes })} label="Lashes" />
       </Field>
+      {p.style === 'round' && p.lashes && slider('lashCount', 'How many', 1, 0)}
+      {p.style === 'round' && p.lashes && slider('lashLength', 'Lash length', 0.05)}
       <div className="cl-sub" style={{ margin: '14px 0 8px' }}>
         Brows
       </div>

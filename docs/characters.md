@@ -40,7 +40,10 @@ pose (lean, settle); never jump between poses in one frame.
 
 - Thailand's family are described in `places/thailand/characters/looks.ts`. **Kaylee and Mom are modelled** vinyl toys
   split into the same rig (`docs/3d-models.md`); the rest are code-built, some with sculpted heads (`fox.ts`,
-  `buffalo.ts`, `hair.ts`).
+  `buffalo.ts`, `hair.ts`). The pelican and the hornbill are whole builds of their own (`pelican.ts`, `hornbill.ts`,
+  2026-12-13, from the user's pictures): body, wings, tail and clothes cut to fit, so the generic outfit code skips
+  them (a hornbill wears a fitted top in `outfit.color`; the pelican a polo and shorts), and their bills open on the
+  rig's `beak` hinge when they talk, resting a little open on a look with `open: true`.
 - **The character lab** `#/world/characters/<id>` (`thailand/lab/`): poses, slow-motion actions, every line, outfits,
   lineups, light and a PNG export, for every 3D country (`?country=`). A new Look goes in `lab/catalog.ts`; a
   hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`. Inside DimSum (+ → Characters), Export is
@@ -50,13 +53,16 @@ pose (lean, settle); never jump between poses in one frame.
   with the best of the existing cast and fix what looks weaker. Polish within the look (`docs/3d.md`: toon bands,
   ink outlines): silhouette, proportions, shapes, where the bands fall, ink weight, color.
 - **Eyes and brows: use `engine3d/characters/eyes.ts` for every new character.** Never build eyes or brows per
-  character. Set them on the look: `eye: { style, color, width, height, iris, irisX, pupil, irisY, hood, cheek, tilt, spacing, lashes, brow }` (`EyeProps` in
+  character. Set them on the look: `eye: { style, color, width, height, iris, irisX, pupil, irisY, hood, cheek, tilt, spacing, y, lashes, brow }` (`EyeProps` in
   `look.ts`, `eye: {}` inherits the species default). The two styles are `painted` (the modelled Kaylee's, iris toward
   the nose, white as an outer crescent, heavy lid line) and `round` (a storybook animal's, from the user's reference
   pictures: a big iris tucked under a heavy lid line, white round its sides and a little below, never above it (white
   all round read bug-eyed), a glossy ball lit from one side for both eyes, with the lid's shadow, a glowing iris, a big
   shine and a glint (at 80% white), sunk in a soft socket; `pupil`, `hood` (the lid down: calm, sleepy) and `cheek` (the lower
-  lid pushed up: a smile in the eyes) are for it). Round eyes start from their animal's `ROUND_EYE` (`eyes.ts`), so `eye: { style: 'round' }` is enough;
+  lid pushed up: a smile in the eyes) are for it, and so are the levers added on 2026-12-13 for the user's pictures:
+  `lidLine` (the lid line near black and heavier), `rim` (that line all the way round), `shine` (small: one crisp dot,
+  no glint), `lidShow` (the hooded part drawn as a lid in the face's color), `lashCount` and `lashLength` (a fan of
+  finer lashes), and `patch` (a panda's eye patch, bigger or smaller than its eye); all default to the old look). Round eyes start from their animal's `ROUND_EYE` (`eyes.ts`), so `eye: { style: 'round' }` is enough;
   a panda's patches and a monkey's mask grow round them. `y` moves both eyes up or down the face a little (patches,
   glasses and brows follow). Brows: `brow: { style, color, gap, slide, angle, length, thickness, arch, peak, inner, outer, soft, hairs }`.
   The style is a starting shape (`BROW_STYLE` in `eyes.ts`): `soft` (a thin arc), `line` (long and fine, a few hairs),
@@ -75,11 +81,11 @@ pose (lean, settle); never jump between poses in one frame.
     deer, bison, beluga and orca. Don't move them to `toyEyes`.
   - **Every buffalo has Uncle Bird's eyes, or BB's on a look with `lashes`** (2026-12-12, the user's pick): painted,
     with no `eye` of its own (`BUFFALO_EYE` and `BUFFALO_LASH_EYE` in `eyes.ts`).
-  - **Every bear (and polar bear) has the bears' eyes, with no `eye` of its own** (2026-12-11, the user's pick, tuned
-    on Moon): round, small and low, iris looking a little down, lashes, big soft brows. `lookEye` in `eyes.ts` adds
+  - **Every bear (and polar bear) has the bears' eyes, with no `eye` of its own** (tuned on Moon; 2026-12-13, matched
+    to the user's brown bear cub picture): round, close together, a golden amber iris by the nose, a dark outline all
+    round, one crisp shine, short thick furry brows; lashes only on a look with `lashes`; pale bears get a fainter outline. `lookEye` in `eyes.ts` adds
     them; the shape is `ROUND_EYE.bear`, the brows `BEAR_BROW`, and the iris and brow colors come from the bear's fur
-    (`bearEye`). A new bear needs nothing. Its own `eye` props go over the bears' eyes, so only set what differs (Moon
-    sets the user's exact browns). To give another animal one eye for every look, add it to `EYE_FOR`.
+    (`bearEye`). A new bear needs nothing. Its own `eye` props go over the bears' eyes, so only set what differs. To give another animal one eye for every look, add it to `EYE_FOR`.
   - **Every dog (`puppy`) has the dogs' eyes the same way** (2026-12-11, the user's pick, tuned on the barber's
     spiky-hair pup): round, small and low, iris looking a little down, no lashes, `swoop` brows (2026-12-12, from the
     user's golden dog picture). The shape is
@@ -89,10 +95,18 @@ pose (lean, settle); never jump between poses in one frame.
     (2026-12-12, from the user's elephant picture). The shape
     is `ROUND_EYE.elephant`, the brows `ELEPHANT_BROW`, the brow color from the fur (`elephantEye`). Baan Chang's
     hand-built elephants (`chang/elephant.ts`) use the same starting props with small individual adjustments.
-  - **Every monkey has the monkeys' eyes the same way** (2026-12-11, the user's pick, tuned on Muay Thai's coach):
-    round, inside the heart-shaped mask, amber iris looking a little down, a soft cheek, no lashes, short soft brows.
+  - **Every monkey has the monkeys' eyes the same way** (tuned on Muay Thai's coach; 2026-12-13,
+    matched to the user's monkey picture): round, big and wide apart inside the heart-shaped mask, a dark olive-brown
+    iris that is mostly pupil, the lid over its top, no lashes, pale feathered brows.
     The shape is `ROUND_EYE.monkey`, the brows `MONKEY_BROW`, the colors from the fur (`monkeyEye`). The boat race's
     macaque uses these too, through the bay's `buildMacaque`.
+  - **Matched to the user's pictures on 2026-12-13, one animal each, and shared by every look of that animal with no
+    `eye` of its own:** the pony (green iris, a fan of five fine lashes on a look with `lashes`, dark `bold` brows from
+    the mane, `ponyBrow`), the panda (a small button eye that is nearly all iris in a big patch, no brows,
+    `PANDA_EYE`), the hen (big white eyeballs, a small iris looking in to the beak under a shown lid, fine lashes), the
+    otter (amber-brown, long `bold` brows), the gecko (wide apart, amber, a fold of skin for a brow in the skin's own
+    color, `geckoEye`) and the tortoise (wide open, red-brown, a heavy dark lid line, thin high brows). Looks that
+    set `style: 'painted'` themselves (Taeng, Yai Nak, Agong) keep their own eyes and take only the brows.
   - **Every raccoon has the raccoons' eyes the same way** (2026-12-11, matched to the user's two reference raccoons):
     round and big, a near-black brown iris that is mostly pupil, looking a little down, white round its sides, no lashes,
     no painted brows (the head's white brow fur is the brow). The shape and color are `ROUND_EYE.raccoon`, the rest

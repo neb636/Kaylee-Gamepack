@@ -39,8 +39,29 @@ export interface EyeProps {
   /** How far up (more) or down (less) the eyes sit on the face, in head radii (0: where the rig puts them). Patches,
    *  masks, glasses and brows built round the eyes move with them. */
   y: number
+  /** How big the dark fur patch round each eye is, times its own size (1). Only for animals that grow one round their
+   *  round eyes (a panda's): a small eye can keep a big patch. */
+  patch: number
   /** The lid's wing and two lash flicks at the outer corner. */
   lashes: boolean
+  /** How many lashes sweep out from the outer top of the lid (round eyes only; 3: the standard's three thick ones;
+   *  more: a fan of finer ones, like the user's donkey picture). */
+  lashCount?: number
+  /** How long those lashes are (round eyes only; 1: the standard's). */
+  lashLength?: number
+  /** How dark and heavy the upper lid line is (round eyes only; 0: the standard's soft brown; 1: near black and half
+   *  again as thick, like the user's 2026-12-13 pictures). */
+  lidLine?: number
+  /** How much of that lid line carries on round the bottom of the eye (round eyes only; 0: the standard's faint lower
+   *  line; 1: one outline all the way round). */
+  rim?: number
+  /** How big the shine is (round eyes only; 1: the standard's big soft one with a glint; small: one crisp dot, and
+   *  the glint fades out). */
+  shine?: number
+  /** How much the upper lid itself shows (round eyes only; 0: the standard, `hood` just lowers the eye's top edge; 1:
+   *  the part of the eyeball the hood covers is drawn as a lid, the face's own color a shade darker with a fine crease
+   *  along its top, like the user's hen picture: a big eye with its top covered reads cheerful, not starey). */
+  lidShow?: number
   /** Their eyebrows, painted on the face above each eye and placed from it (they follow `spacing`, `height`, `width`
    *  and `tilt`). Omit to inherit the species default, or pass null to skip painted brows. */
   brow?: Partial<BrowProps> | null
@@ -118,7 +139,7 @@ export function parseEye(code: string): Partial<EyeProps> {
     if (k === 'color' && /^[0-9a-f]{6}$/i.test(v)) out.color = `#${v.toUpperCase()}`
     else if (k === 'lashes') out.lashes = v === '1'
     else if (k === 'style' && EYE_STYLES.includes(v as EyeStyle)) out.style = v as EyeStyle
-    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'irisY' || k === 'hood' || k === 'cheek' || k === 'pupil' || k === 'tilt' || k === 'spacing' || k === 'y') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
+    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'irisY' || k === 'hood' || k === 'cheek' || k === 'pupil' || k === 'tilt' || k === 'spacing' || k === 'y' || k === 'lashCount' || k === 'lashLength' || k === 'lidLine' || k === 'rim' || k === 'shine' || k === 'lidShow' || k === 'patch') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
     else if (k === 'brow' && v === 'none') out.brow = null
     else if (k === 'brow.style' && BROW_STYLES.includes(v as BrowStyle)) out.brow = { ...out.brow, style: v as BrowStyle }
     else if (k === 'brow.color' && /^[0-9a-f]{6}$/i.test(v)) out.brow = { ...out.brow, color: `#${v.toUpperCase()}` }
