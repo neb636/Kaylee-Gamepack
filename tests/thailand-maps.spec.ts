@@ -15,14 +15,16 @@ const MAPS = [
   { name: 'the Nan map', link: 'nan-trip/map', key: '__thaiNanQA' },
 ] as const
 
-// (Three 3D boards on the CI's software renderer: each frame is slow, so each test gets three times as long.)
+// CI draws these four maps in software. Keep the full viewport and all the touch targets, but shade
+// fewer pixels so the camera can finish its move. Visual comparisons use the full resolution.
+const query = process.env.CI ? '?dpr=0.5' : ''
 test.beforeEach(() => test.slow())
 
 const qa = (page: Page, key: string) => page.evaluate((k) => (window as unknown as Record<string, () => MapQA | undefined>)[k]?.(), key)
 
 async function open(page: Page, link: string, key: string) {
   await page.goto('about:blank')
-  await page.goto(`./#/world/thailand/${link}`)
+  await page.goto(`./${query}#/world/thailand/${link}`)
   await page.getByRole('button', { name: /let's play/i }).click()
   await expect.poll(async () => (await qa(page, key))?.mode, { timeout: 20_000 }).toBe('webgl')
   // (The entrance settles first: its camera moves on its own.)
@@ -80,6 +82,8 @@ test('the Bangkok map: a poke answers, and a tap on a pin opens its place', asyn
   await page.locator('[data-anchor="spot:asiatique"]').click({ force: true })
   await expect.poll(async () => (await qa(page, '__thaiBangkokQA'))?.poked ?? []).toContain('spot:asiatique')
   await page.locator('[data-anchor="pin:house"]').click({ force: true })
+  // Check that the pin answered separately from waiting for the camera to dive into the house.
+  expect((await qa(page, '__thaiBangkokQA'))?.arrived).toBe('house')
   await expect(page).toHaveURL(/#\/world\/thailand\/hub\/(arrive|street)/, { timeout: 20_000 })
 })
 
