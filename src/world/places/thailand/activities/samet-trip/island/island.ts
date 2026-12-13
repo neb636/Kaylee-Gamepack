@@ -1120,6 +1120,8 @@ export class SametIsland implements World3D {
       { side: 7.5, fwd: -3, up: 4.2 },
       { side: 5.5, fwd: 5.5, up: 3.6 },
       { side: 5.5, fwd: -5.5, up: 3.6 },
+      // (Up over the bushes, for a stretch of road with forest right beside it on the family's side.)
+      { side: 6, fwd: 2, up: 7 },
     ]
     let cam = CAMS[0]
     const at = (road: Route, sAt: number, d: 1 | -1, c: (typeof CAMS)[number]) => {
@@ -1138,7 +1140,12 @@ export class SametIsland implements World3D {
             const x = p.x + (e.x - p.x) * k
             const z = p.z + (e.z - p.z) * k
             for (const [bx, bz, br] of this.isl.blockers.near(x, z)) if (Math.hypot(x - bx, z - bz) < br + 0.4) n++
+            // The forest's crowns aren't blockers, but a camera low behind them filmed the taxi through a bush (the
+            // see-through hole round her dithering it), 2026-12-13. Up high it looks over them.
+            if (this.isl.ground.surfaceAt(x, z) === 'forest') n += c.up > 6 ? 0.3 : k > 0.8 ? 3 : 1.5
           }
+          // (The high one only when the low ones are all in the trees.)
+          if (c.up > 6) n += 2
         }
         return n
       }

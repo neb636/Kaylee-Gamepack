@@ -24,6 +24,11 @@ interface Props {
   onSkip: () => void
 }
 
+/** Just above the letterbox's bottom bar (cinema.ts Letterbox: 9% of the height, at most 96 px). The words' pill is the
+ *  bar's own dark colour, so where it overlapped the bar (a phone held upright) its lower half vanished into it and
+ *  read as cut off (2026-12-13). */
+const ABOVE_BARS = 'calc(min(9%, 96px) + 10px)'
+
 /** Seconds the ⏭ has to be held. */
 const HOLD_S = 0.7
 
@@ -87,7 +92,7 @@ export function FilmOverlay({ state, line, speaker, onSkip }: Props) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            style={{ position: 'absolute', left: '50%', translate: '-50% 0', bottom: 'calc(var(--safe-bottom) + clamp(10px, 2.2vh, 26px))', maxWidth: 'min(86%, 880px)', display: 'flex', alignItems: 'center', gap: 10, background: 'rgba(27,22,34,.72)', color: '#FFF', borderRadius: 999, padding: who ? '6px 18px 6px 6px' : '8px 18px', pointerEvents: 'none' }}
+            style={{ position: 'absolute', left: '50%', translate: '-50% 0', bottom: `max(calc(var(--safe-bottom) + clamp(10px, 2.2vh, 26px)), ${ABOVE_BARS})`, maxWidth: 'min(86%, 880px)', display: 'flex', alignItems: 'center', gap: 10, background: 'rgba(27,22,34,.72)', color: '#FFF', borderRadius: 999, padding: who ? '6px 18px 6px 6px' : '8px 18px', pointerEvents: 'none' }}
           >
             {who && <span title={who.name} style={{ flexShrink: 0, display: 'grid', placeItems: 'center', width: 40, height: 40, borderRadius: 20, background: who.color, fontSize: 21, border: '2px solid #fff' }}>{who.icon}</span>}
             <span style={{ fontSize: 'clamp(15px, min(2.6vw, 3.2vh), 25px)', fontWeight: 700, lineHeight: 1.2, textAlign: 'center' }}>{lineText(line)}</span>
@@ -136,7 +141,7 @@ function SkipButton({ onSkip }: { onSkip: () => void }) {
       onLostPointerCapture={up}
       onClick={(e) => e.stopPropagation()}
       onContextMenu={(e) => e.preventDefault()}
-      style={{ position: 'absolute', right: 'calc(var(--safe-right, 0px) + 12px)', bottom: 'calc(var(--safe-bottom) + 12px)', width: 'clamp(64px, 11vmin, 92px)', height: 'clamp(64px, 11vmin, 92px)', borderRadius: '50%', border: 'none', padding: 0, background: 'rgba(255,255,255,.88)', boxShadow: 'var(--shadow)', display: 'grid', placeItems: 'center', touchAction: 'none', WebkitTouchCallout: 'none', opacity: held ? 1 : 0.8, transform: held ? 'scale(1.08)' : 'scale(1)', transition: 'transform .15s, opacity .15s' }}
+      style={{ position: 'absolute', right: 'calc(var(--safe-right, 0px) + 12px)', bottom: `max(calc(var(--safe-bottom) + 12px), ${ABOVE_BARS})`, width: 'clamp(64px, 11vmin, 92px)', height: 'clamp(64px, 11vmin, 92px)', borderRadius: '50%', border: 'none', padding: 0, background: 'rgba(255,255,255,.88)', boxShadow: 'var(--shadow)', display: 'grid', placeItems: 'center', touchAction: 'none', WebkitTouchCallout: 'none', opacity: held ? 1 : 0.8, transform: held ? 'scale(1.08)' : 'scale(1)', transition: 'transform .15s, opacity .15s' }}
     >
       <svg viewBox="0 0 100 100" aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
         <circle cx="50" cy="50" r={R} fill="none" stroke="#FF4F9A" strokeWidth="8" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={held ? 0 : C} style={{ transition: held ? `stroke-dashoffset ${HOLD_S}s linear` : 'stroke-dashoffset .2s' }} />

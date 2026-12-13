@@ -24,7 +24,7 @@ import { toonGradient } from '../../../../../engine3d/toon'
 import { palmGeo, recolor, rng, stick, xf } from '../../../trip/plants'
 import { LOOK, lookMaterial } from './look'
 import { groundAt, groundColor, noise, SAND_W, surfaceAt, type Surface } from './ground'
-import { BAN_PHE, BEACHES, KO_KUDI, POKES, STOPS, type XZ } from './layout'
+import { BAN_PHE, BEACHES, KO_KUDI, POKES, STOPS, TAXI_STOPS, WAYS, type XZ } from './layout'
 
 /** The play area the fine ground covers (on the coarse grid's cell lines). */
 export const FINE = { x0: -235, z0: -125, x1: 75, z1: 195 }
@@ -344,6 +344,11 @@ export function buildIsland(bag: Bag): Island {
   // Keep the pokeable things' spots (and the stops) clear: those are built on their own.
   const kept = [...POKES.map((p) => ({ ...p.at, r: p.kind === 'palm' || p.kind === 'samet' ? 3 : 2.2 })), ...Object.values(STOPS).map((s) => ({ ...s.at, r: 5 }))]
   const clear = (x: number, z: number) => kept.every((k) => Math.hypot(x - k.x, z - k.z) > k.r)
+  // The green taxi's way: a palm at the back of the sand leans out over the road where it meets the beach, and the
+  // taxi drove through its trunk (Ao Wong Duan, 2026-12-13). No palm within a truck's width of a road, or of a stop.
+  const roadPts = WAYS.filter((w) => w.kind === 'road').flatMap((w) => w.pts.map((p) => ({ ...p, r: w.width / 2 + 3.8 })))
+  for (const s of TAXI_STOPS) roadPts.push({ ...s.at, r: 8 })
+  const offRoad = (x: number, z: number) => roadPts.every((k) => Math.hypot(x - k.x, z - k.z) > k.r)
   const surf = (x: number, z: number) => ground.surfaceAt(x, z)
   // Coconut palms along every beach, at the back of the sand, leaning out to sea.
   for (const b of BEACHES) {
@@ -372,7 +377,13 @@ export function buildIsland(bag: Bag): Island {
         const su = surf(px, pz)
         if (su === 'road' || su === 'path') continue
         const base = new Vector3(px, ground.heightAt(px, pz) - 0.2, pz)
-        put(px, pz, palmGeo(R, base, 6 + R() * 3, out.clone().multiplyScalar(0.7 + R() * 0.6)))
+        const palm = palmGeo(R, base, 6 + R() * 3, out.clone().multiplyScalar(0.7 + R() * 0.6))
+        // (Built either way, so the island's other plants come out of the same random numbers as before.)
+        if (!offRoad(px, pz)) {
+          for (const g of palm) g.dispose()
+          continue
+        }
+        put(px, pz, palm)
         blockers.add(px, pz, 0.38)
       }
     }
