@@ -22,7 +22,7 @@ import type { EyeProps, Look } from './look'
 export const TORTOISE = {
   R: 0.225,
   headY: 0.291,
-  eyeX: 0.5,
+  eyeX: 0.475,
   eyeY: 0.06,
   eyeSize: 0.27,
   glasses: 1.62,
@@ -324,14 +324,29 @@ function headShape(p: Vector3) {
   const { x, y, z } = p
   const hy = y > 0 ? 0.84 * (y + 0.45 * y * (1 - y)) : 0.86 * (y + 0.1 * y * (1 + y))
   const cheek = Math.exp(-(((hy + 0.2) / 0.6) ** 2))
-  const hx = x * (1.06 + 0.12 * cheek)
-  // (The front is broad and flattish, so the eyes look forward; it turns the corner at the cheeks.)
-  let hz = z > 0 ? 0.97 * (z + 0.36 * z * (1 - z)) : 0.92 * z
+  const hx = x * (0.98 + 0.1 * cheek)
+  // (The front is broad, so the eyes look forward; it turns the corner at the cheeks.)
+  let hz = z > 0 ? 0.97 * (z + 0.12 * z * (1 - z)) : 0.92 * z
   // (A blunt snout: flat across its front, not a point.)
   const snout = Math.exp(-(((hx / 0.6) ** 2 + ((hy + 0.41) / 0.5) ** 2) ** 1.8)) * smooth(0, 0.7, z)
-  hz += 0.38 * snout
+  hz += 0.31 * snout
   hz -= 0.05 * smooth(-0.6, -0.8, hy) * smooth(0.2, 0.7, z)
-  return p.set(hx, hy, hz)
+  return eyeballs(p.set(hx, hy, hz))
+}
+
+/** The eyes' own roundness (head radii): the face swells into a ball under each painted eye, so from the side the eye
+ *  curves round under its lids instead of lying flat on a face that slopes away. `at` the ball's frontmost point,
+ *  `drop` how fast it falls back toward the nose (hardly: a dip there pinches the iris), outward, up and down,
+ *  `blend` how softly it runs into the face. */
+const EYEBALL = { at: [0.42, 0.07, 1.03], drop: [0.5, 2.7, 1.9, 1.3], blend: 0.05 } as const
+function eyeballs(p: Vector3) {
+  if (p.z <= 0.3) return p
+  const dx = Math.abs(p.x) - EYEBALL.at[0]
+  const dy = p.y - EYEBALL.at[1]
+  const ball = EYEBALL.at[2] - EYEBALL.drop[dx < 0 ? 0 : 1] * dx * dx - EYEBALL.drop[dy > 0 ? 2 : 3] * dy * dy
+  // (The further out of the two, rounded where they meet.)
+  const d = ball - p.z
+  return p.setZ(p.z + (d + Math.sqrt(d * d + 4 * EYEBALL.blend ** 2)) / 2 * smooth(-0.5, -0.1, d) * smooth(0.3, 0.6, p.z))
 }
 
 /** The face straight in front of (x, y), in head radii: how far forward the head is there. */
@@ -402,8 +417,10 @@ export function tortoiseHead(look: Look, f: Frame) {
   const skinC = new Color(look.fur)
   const outlined: BufferGeometry[] = []
   const plain: BufferGeometry[] = []
-  outlined.push(sculpt(look.fur, 52, (p) => {
-    headShape(p)
+  // (The ball's points crowd to the front, so the mesh is fine enough there to stay under the painted eyes.)
+  outlined.push(sculpt(look.fur, 64, (p) => {
+    p.z += 0.5
+    headShape(p.normalize())
     p.set(p.x * R, headY + p.y * R, p.z * R)
   }))
 
