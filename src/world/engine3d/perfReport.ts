@@ -18,8 +18,8 @@ const GAP_MS = 3000
 const BLOCK_MS = 10_000
 const BLOCKS = 3
 const LONG_S = 90
-/** Frame times in whole ms; the last bucket is everything slower. */
-const BUCKETS = 101
+/** Frame times in whole ms, up to the longest one counted. */
+const BUCKETS = GAP_MS + 1
 
 const LABS = new Set(['lab', 'characters', 'dialogue', 'puppets', 'sections'])
 const round = (x: number, to = 10) => Math.round(x * to) / to

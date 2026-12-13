@@ -229,7 +229,7 @@ try {
       for (const [ms, n] of runs) for (let i = 0; i < n; i++) s.add(ms, 2, 3, 100, 200_000)
       return s.summary()
     }
-    return { sixty: play([1000 / 60, 600]), thirty: play([1000 / 30, 300]), hitch: play([1000 / 60, 300], [200, 1], [1000 / 60, 300]), fading: play([1000 / 60, 3600], [25.5, 2400]) }
+    return { sixty: play([1000 / 60, 600]), thirty: play([1000 / 30, 300]), hitch: play([1000 / 60, 300], [200, 1], [1000 / 60, 300]), rough: play([17, 279], [110, 18], [500, 3]), fading: play([1000 / 60, 3600], [25.5, 2400]) }
   })
   assert.equal(measured.sixty.fps, 60)
   assert.deepEqual([measured.sixty.seconds, measured.sixty.slow_pct, measured.sixty.hitches, measured.sixty.frame_p95_ms, measured.sixty.update_ms, measured.sixty.tris_k], [10, 0, 0, 17, 2, 200])
@@ -237,6 +237,7 @@ try {
   assert.equal(measured.thirty.fps, 30)
   assert.equal(measured.thirty.slow_pct, 100)
   assert.deepEqual([measured.hitch.hitches, measured.hitch.worst_ms, measured.hitch.frame_p95_ms], [1, 200, 17])
+  assert.deepEqual([measured.rough.frame_p95_ms, measured.rough.worst_ms], [110, 500], 'p95 is not the worst frame')
   assert.equal(measured.fading.fps_first, 60)
   assert.equal(measured.fading.fps_last, 39.2)
   console.log('PASS frame counters: steady, slow, a hitch, fading')
