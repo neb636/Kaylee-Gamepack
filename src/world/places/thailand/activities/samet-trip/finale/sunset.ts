@@ -54,10 +54,13 @@ const SUN = knobs('sunsetSun', 'Pulling the sun down', FILE, {
   dusk: { value: 3, min: 1, max: 8, step: 0.25, label: 'Night falls in', unit: 's', note: 'after it touches the sea' },
   size: { value: 9, min: 4, max: 20, step: 0.5, label: 'Sun size', unit: 'm', note: 'its radius, 260 m out to sea', main: true },
 }, { sections: SUNSET })
+/** On a tall screen the camera looks from a little along the beach (degrees): straight up the beach it stood behind
+ *  the resort deck's posts and a palm, and filmed the three of them through them (2026-12-13). */
+const TALL_YAW = 25
 const CAM = knobs('sunsetCam', 'The sunset camera', FILE, {
   pitch: { value: 9, min: 0, max: 40, step: 1, label: 'Looks down', unit: '°' },
   box: { value: 4.2, min: 2, max: 12, step: 0.1, label: 'Shows across', unit: 'm' },
-  tallBox: { value: 2.5, min: 2, max: 10, step: 0.1, label: '…on a tall screen', unit: 'm' },
+  tallBox: { value: 3.4, min: 2, max: 10, step: 0.1, label: '…on a tall screen', unit: 'm' },
 }, { sections: SUNSET })
 
 export interface SunsetStart {
@@ -250,7 +253,11 @@ export class Sunset implements World3D {
   /** Where the sun sits now: out to sea, `elev` above the horizon, seen from the camera. */
   private sunAt(elev: number, out = new Vector3()) {
     const c = this.rig.camera.position
-    return out.set(c.x + this.sea.x * SUN_DIST * Math.cos(elev), SUN_DIST * Math.sin(elev), c.z + this.sea.z * SUN_DIST * Math.cos(elev))
+    // (Straight out to sea, or on a tall screen where the camera looks, a little along the beach: TALL_YAW.)
+    const a = this.tall ? (TALL_YAW * Math.PI) / 180 : 0
+    const sx = this.sea.x * Math.cos(a) + this.sea.z * Math.sin(a)
+    const sz = -this.sea.x * Math.sin(a) + this.sea.z * Math.cos(a)
+    return out.set(c.x + sx * SUN_DIST * Math.cos(elev), SUN_DIST * Math.sin(elev), c.z + sz * SUN_DIST * Math.cos(elev))
   }
 
   setSize(w: number, h: number, top: number) {
@@ -540,9 +547,7 @@ export class Sunset implements World3D {
   private shot(): Shot {
     const b = this.tall ? CAM.tallBox : CAM.box
     const half = this.tall ? new Vector3(b, 2.2, 1.5) : new Vector3(b, 1.6, 1.5)
-    // (A tall screen: no further back than this, or the camera stood behind the resort deck's posts and a palm,
-    // filming the three of them through them, 2026-12-13.)
-    return { center: this.camCenter(), half, yaw: (this.seaYaw + Math.PI) * TO_DEG, pitch: CAM.pitch, follow: true, minDist: 5, maxDist: this.tall ? 10 : 40 }
+    return { center: this.camCenter(), half, yaw: (this.seaYaw + Math.PI) * TO_DEG + (this.tall ? TALL_YAW : 0), pitch: CAM.pitch, follow: true, minDist: 5, maxDist: 40 }
   }
 
   render() {
