@@ -41,7 +41,7 @@ export const EYE = {
 }
 
 /** The standard eye (every prop at its middle). */
-export const EYE_DEFAULTS: EyeProps = { style: 'painted', color: '#633219', width: 1, height: 1, iris: 1, irisX: 0, pupil: 0.62, irisY: 0, hood: 0, cheek: 0, tilt: 8, spacing: 1, y: 0, patch: 1, lashes: false, lashCount: 3, lashLength: 1 }
+export const EYE_DEFAULTS: EyeProps = { style: 'painted', color: '#633219', width: 1, height: 1, iris: 1, irisX: 0, pupil: 0.62, irisY: 0, hood: 0, cheek: 0, tilt: 8, spacing: 1, y: 0, patch: 1, lashes: false, lashCount: 3, lashLength: 1, lidLine: 0, rim: 0, shine: 1 }
 
 /** The round eye's proportions (EyeProps.style 'round'), in eye half-heights like EYE: measured off the user's
  *  reference pictures (2026-12-10: a polar bear cub and a monkey, Pixar-like: the lid always over the top of the
@@ -329,7 +329,7 @@ function hslHex(h: number, s: number, l: number): string {
 export const EYE_RANGE = {
   width: [0.75, 1.3],
   height: [0.685, 1.3],
-  iris: [0.8, 1.2],
+  iris: [0.6, 1.2],
   irisX: [0, 1],
   pupil: [0.4, 0.85],
   irisY: [-0.3, 0.3],
@@ -341,6 +341,9 @@ export const EYE_RANGE = {
   lashCount: [2, 7],
   lashLength: [0.6, 1.8],
   patch: [0.7, 1.6],
+  lidLine: [0, 1],
+  rim: [0, 1],
+  shine: [0.3, 1.3],
 } as const satisfies Record<string, readonly [number, number]>
 
 type EyeNumber = keyof typeof EYE_RANGE
@@ -654,8 +657,15 @@ function paintRound(look: EyeLook, size: number, flip = false): Uint8Array {
   const pr = r * look.pupil
   // The light comes from the nose's side of the left eye (+x) and the outer side of the right one.
   const lx = flip ? -1 : 1
-  const [sx, sy, sa, sb] = [cx + lx * ROUND.shine[0] * r, cy + ROUND.shine[1] * r, ROUND.shine[2] * r, ROUND.shine[3] * r]
+  // (A small shine is one crisp dot: brighter, and the glint fades out with it.)
+  const shine = look.shine ?? 1
+  const shineK = ROUND.shineK + (1 - ROUND.shineK) * clamp01((1 - shine) / 0.5)
+  const glintK = smooth(0.5, 0.85, shine)
+  const [sx, sy, sa, sb] = [cx + lx * ROUND.shine[0] * r, cy + ROUND.shine[1] * r, ROUND.shine[2] * r * shine, ROUND.shine[3] * r * shine]
   const [gx, gy, gr] = [cx - lx * ROUND.glint[0] * r, cy + ROUND.glint[1] * r, ROUND.glint[2] * r]
+  const lidLine = look.lidLine ?? 0
+  const rimK = look.rim ?? 0
+  const lineColor = mix(ROUND_LINE, LINE, lidLine)
   const strokes = look.lashes ? roundLashes(A, 1 - ROUND.hoodDrop * look.hood, look.lashCount ?? 3, look.lashLength ?? 1) : []
   const lidColor = look.lid ? hex(look.lid) : null
   const tc = Math.cos(tilt)
@@ -687,8 +697,8 @@ function paintRound(look: EyeLook, size: number, flip = false): Uint8Array {
       const d = Math.max(dE, dTop, dBot)
       // Round the eye from the outer corner (0° out, 90° up, 180° toward the nose), for the outline's weight: 1 along
       // the lid, none along the bottom.
-      const up = profile(ROUND_LID, (Math.atan2(y, -x / A) * 180) / Math.PI)
-      const line = ROUND.line[0] + (ROUND.line[1] - ROUND.line[0]) * up
+      const up = Math.max(rimK * 0.8, profile(ROUND_LID, (Math.atan2(y, -x / A) * 180) / Math.PI))
+      const line = (ROUND.line[0] + (ROUND.line[1] - ROUND.line[0]) * up) * (1 + 0.5 * lidLine)
       // The socket: a soft shadow on the face round the eye, deepest above it (the brow bone over the lid).
       if (d > 0 && d < ROUND.socket[0]) over(SOCKET, ROUND.socket[1] * (1 - smooth(0, ROUND.socket[0], d)) * (0.55 + 0.45 * smooth(-0.6, 0.9, y)))
       if (d < line) {
@@ -713,13 +723,13 @@ function paintRound(look: EyeLook, size: number, flip = false): Uint8Array {
         // The lid's shadow over the top of the eye, the white and the iris alike.
         over(LID_SHADOW, smooth(-ROUND.shadow, 0, Math.max(dE, dTop)) * smooth(-0.2, 0.55, y) * ROUND.shadowK * cov(d))
         // The shine (an oval, leaning with the light) and the glint.
-        over(WHITE, cov(ellipse(x, y, sx, sy, sa, sb)) * cov(d) * ROUND.shineK)
-        over(WHITE, cov(hyp(x - gx, y - gy) - gr) * cov(d) * 0.95 * ROUND.shineK)
+        over(WHITE, cov(ellipse(x, y, sx, sy, sa, sb)) * cov(d) * shineK)
+        over(WHITE, cov(hyp(x - gx, y - gy) - gr) * cov(d) * 0.95 * ROUND.shineK * glintK)
         // Heavy lids: the face's color over the top of the eye.
         if (lidColor) over(lidColor, cov(0.2 + 0.08 * (1 - (x / A) ** 2) - y) * cov(d))
         // The outline: heavy along the top (the lid), a faint warm line along the bottom.
         const ring = Math.min(cov(-d - 0.004), cov(d - line))
-        over(mix(LOWER_LINE, ROUND_LINE, smooth(0.15, 0.55, up)), ring * (0.5 + 0.5 * smooth(0, 0.4, up)))
+        over(mix(LOWER_LINE, lineColor, smooth(0.15, 0.55, up)), ring * (0.5 + 0.5 * smooth(0, 0.4, up)))
       }
       // (Lashes grow out of the lid line: none of their root shows on the white.)
       for (const st of strokes) {
@@ -971,7 +981,7 @@ const materials = new Map<string, MeshToonMaterial>()
 function eyeMaterial(look: EyeLook, right: boolean, size: number) {
   // (Painted eyes are the same picture both sides, mirrored; round ones have their light on one side.)
   const flip = right && look.style === 'round'
-  return pictureMaterial(['eye', look.style, look.color, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.iris, look.irisX, look.irisY, look.pupil, look.hood, look.cheek, look.tilt, look.lashCount ?? 3, look.lashLength ?? 1, flip ? 1 : 0].join('|'), size, () => paintEye(look, size, flip))
+  return pictureMaterial(['eye', look.style, look.color, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.iris, look.irisX, look.irisY, look.pupil, look.hood, look.cheek, look.tilt, look.lashCount ?? 3, look.lashLength ?? 1, look.lidLine ?? 0, look.rim ?? 0, look.shine ?? 1, flip ? 1 : 0].join('|'), size, () => paintEye(look, size, flip))
 }
 
 function pictureMaterial(key: string, size: number, paint: () => Uint8Array) {
