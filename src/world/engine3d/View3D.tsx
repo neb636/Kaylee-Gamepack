@@ -255,6 +255,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
               // First the cheaper way to smooth edges (about a third less to draw, every pixel still there).
               perf?.event('edges msaa→fxaa')
               msaa = multisample(renderer, false)
+              report?.quality(dpr)
               slow = 0
             } else if (slow > 90 && dpr > 1 && !fixedDpr) {
               perf?.event(`dpr ${dpr}→${Math.max(1, dpr - 0.25)}`)
