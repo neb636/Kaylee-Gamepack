@@ -5,15 +5,15 @@ favorites shape the next ideas (she loved the haircut game, so the snowman becam
 keeps leaving is the next fix, and a toy untouched for three weeks comes off her map (the code stays). Nobody records
 her: no names, no pictures. This page is the whole of what we learn from her play.
 
-Only the main site sends anything (`src/posthog.ts`: `VITE_POSTHOG_ENABLED` is set only by `deploy.yml`). PR previews
-and local builds send nothing. Read it with the PostHog MCP.
+Only the main site sends play (`src/posthog.ts`: `VITE_POSTHOG_ENABLED=true` is set only by `deploy.yml`). PR previews
+send performance reports and nothing else (`=perf`, `preview.yml`); local builds send nothing. Read it with the PostHog MCP.
 
 ## Who is who
 
 | Who | How it's tagged | What it sends |
 |---|---|---|
 | **Her** (the target audience) | `target_audience: true` on every event, and one identified person, `target-audience`, for all her devices | everything |
-| **The user** (a tester) | `?tester=1` once per browser (`?tester=0` undoes it), before the `#` or after it (`…/#/world?tester=1`); `tester: true` on its events | errors (`$exception`) and logs only |
+| **The user** (a tester) | `?tester=1` once per browser (`?tester=0` undoes it), before the `#` or after it (`…/#/world?tester=1`); `tester: true` on its events | errors (`$exception`), performance reports (`perf_report`) and logs only |
 | Anyone else on the public site | nothing | everything, untagged: leave it out |
 
 - **Her iPad** was found in the data on 2026-11-21: an 820×1180 screen that reports itself as "Mac OS X / Safari"
@@ -22,7 +22,7 @@ and local builds send nothing. Read it with the PostHog MCP.
   `distinct_id`:
   - `01a17bf5-be61-78c6-96d3-10f54e01ffb3`: Safari, 2026-10-27 to 2026-11-12
   - `01a1d15e-e84c-7f57-9643-727cd59f29e5`: the Home Screen app, since 2026-11-12
-- **A tester's browser goes quiet**: it sends no play at all, so it's absent from the data rather than tagged. Each
+- **A tester's browser goes quiet**: it sends no play at all, only errors and performance. Each
   browser keeps its own tag: Safari and Chrome each need `?tester=1` once. A Home Screen app has no address bar and
   its own storage, so the link can't reach it: find its anonymous id (`standalone: true` on `app_storage`, the screen
   size) and add it to `TESTER_IDS` in `src/posthog.ts`, which tags it on its next launch (`?tester=0` lasts one launch).
@@ -39,6 +39,7 @@ and local builds send nothing. Read it with the PostHog MCP.
 | `world_activity_started` / `world_activity_completed` | `place_id`, `activity_id` (+ `stamp_count` on complete) | `src/world/PlaceFrame.tsx` |
 | `world_place_opened`, `world_trophy_won` | `place_id` | `PlaceFrame.tsx` |
 | `world_shelf_play` | `game`, `favorite` | `src/world/Shelf.tsx` |
+| `perf_report` | one per visit to a 3D scene, from every device and PR previews (Frame rates, below) | `src/perf-log.ts` |
 | `game_restarted`, `chunk_reload` | | `src/shell/WinCeremony.tsx`, `src/chunk-recovery.ts` |
 | `app_storage` | `usage_mb`, `quota_mb`, `persisted`, `standalone`, `offline_ready`, `cache_count` (once a day) | `src/storage-report.ts` |
 | `offline_save_failed` | `error` (`QuotaExceededError` = out of space), `build`, `usage_mb`, `quota_mb` (once per build) | `src/offline/sw.js` → `register.ts` |
@@ -47,6 +48,40 @@ and local builds send nothing. Read it with the PostHog MCP.
 `hints` is a soft sign she was stuck: most hints come after a while with nothing touched, but a few are scripted (one
 plays right after she boards the boat), so compare a section with itself over weeks. A `$rageclick` in a game is often
 just fast play.
+
+## Frame rates
+
+Every visit of 5 s or more to a 3D scene sends one `perf_report`: from her iPad, testers and PR previews alike, with
+nothing to switch on. `src/world/engine3d/perfReport.ts` measures, `src/perf-log.ts` sends. 2D games aren't measured.
+
+| Question | Properties |
+|---|---|
+| Which play? | `run` (one launch), `build` (`main`, `pr-767`), `commit`, `link` (opens the same scene), `review` (on `main`: the PR it was compared with), `overrides` (the link's switches: `fps=30 dpr=2`) |
+| Where? | `place`, `activity`, `section`, `seconds`, `run_minute` (minutes since the app opened: a warm device is slower) |
+| What device? | `device` (`ipad`, `iphone`, `mac`, `other`), `screen`, `standalone`, `refresh_hz` (30 = Low Power Mode) |
+| Was it smooth? | `verdict`, `fps`, `frame_p95_ms`, `slow_pct` (frames over 25 ms), `hitches` (over 100 ms), `worst_ms` |
+| Did it get worse? | `quality_drops`, `dpr_start`, `dpr_end`; `fps_first` and `fps_last` (30 s each, visits over 90 s) |
+| Why? | `update_ms`, `render_ms` (our JavaScript; low with a low `fps` = the GPU), `calls`, `tris_k`, `ready_ms` (building the scene), `ended` (`gpu_lost` = iOS took the GPU back) |
+
+- `verdict`: `smooth` is 55+ fps, under 5% slow frames and no quality drop; `rough` is under 45 fps or 15%+ slow frames;
+  otherwise `ok`. It's empty when the numbers say nothing about the build: Low Power Mode, or a link with `fps=`, `dpr=`...
+- **Read `quality_drops` with `fps`.** A slow device gets a lower resolution, so a regression can hold 60 fps and look blurrier.
+- The first second, idle time (the 30 fps cap), pauses and hidden time aren't counted.
+- **A PR against the live app:** its review page has a "New vs live" card when it touches 3D rendering
+  (`scripts/review-scenes.mjs`). **Play new** and **Play live** open the same scene in each, and the card fills in from
+  this phone's storage, which previews, review pages and the live site share. A Home Screen app has its own storage, so its
+  plays reach PostHog but not the card. Play live carries `?review=<pr>`: that tab sends what a tester's does.
+
+```sql
+SELECT properties.build AS build, properties.place AS place, properties.activity AS activity, properties.section AS section,
+       properties.device AS device, round(median(toFloat(properties.fps)), 1) AS fps,
+       round(avg(toFloat(properties.slow_pct)), 1) AS slow_pct, sum(toInt(properties.quality_drops)) AS drops, count() AS visits
+FROM events
+WHERE timestamp >= now() - INTERVAL 14 DAY AND event = 'perf_report' AND properties.verdict IS NOT NULL
+  AND properties.build IN ('main', 'pr-767')
+GROUP BY build, place, activity, section, device
+ORDER BY place, activity, section, device, build
+```
 
 ## Offline play
 
@@ -75,7 +110,7 @@ Unfinished work can merge to main behind a PostHog feature flag, so the live sit
   iPad, often offline, never sees something half-built.
 - **On in previews.** Builds without PostHog (PR previews, local builds) show every flag as on, so a preview shows
   the work it's for. Only the main deploy has PostHog.
-- **On for testers.** Each flag is released to the person property `tester = true`. Testers send no events, so a
+- **On for testers.** Each flag is released to the person property `tester = true`. Testers send no play, so a
   `?tester=1` browser sends `tester: true` with its flags request instead (`posthog.ts`, `setPersonPropertiesForFlags`).
 - **A place behind a flag:** `featureFlag` in its `meta.ts` keeps it off the world map and the game shelf until the
   flag is on. Its links still work, and `?all=1` shows it anywhere.
