@@ -54,6 +54,10 @@ just fast play.
 Every visit of 5 s or more to a 3D scene sends one `perf_report`: from her iPad, testers and PR previews alike, with
 nothing to switch on. `src/world/engine3d/perfReport.ts` measures, `src/perf-log.ts` sends. 2D games aren't measured.
 
+**Start at the [Frame rates dashboard](https://us.posthog.com/project/627364/dashboard/2498106)** (PostHog sign-in): each PR
+against the live app, the live app's roughest scenes, its frame rate per day, and the newest 30 reports with their links.
+Check the visit counts: one short visit can look slow by chance.
+
 | Question | Properties |
 |---|---|
 | Which play? | `run` (one launch), `build` (`main`, `pr-767`), `commit`, `link` (opens the same scene), `review` (on `main`: the PR it was compared with), `overrides` (the link's switches: `fps=30 dpr=2`) |
