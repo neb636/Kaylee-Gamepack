@@ -40,5 +40,31 @@
       "caption": "The brows follow each face, including Ye Ye’s white tufts.",
       "after": "pics/cast-3.jpg"
     }
+  ],
+  "scenes": [
+    {
+      "label": "Campfire: eyes in the dark",
+      "hash": "#/world/canada/campfire/eyes"
+    },
+    {
+      "label": "Penguin Slide: the bumps",
+      "hash": "#/world/poles/slide/bumps"
+    },
+    {
+      "label": "The fishing village",
+      "hash": "#/world/thailand/boat-trip/village"
+    },
+    {
+      "label": "The Cup race",
+      "hash": "#/world/thailand/nan-trip/cup"
+    },
+    {
+      "label": "The mall hall",
+      "hash": "#/world/thailand/mall-trip/hall"
+    },
+    {
+      "label": "Koh Samet: hide and seek",
+      "hash": "#/world/thailand/samet-trip/hideseek?round=1"
+    }
   ]
 }
