@@ -60,7 +60,7 @@ export const LOOKS: Record<string, Look> = {
   ja: { ...PENGUIN, height: 1.45, extras: ['scarf'], lashes: true, open: true, eye: { style: 'painted', color: '#371606', width: 0.95, height: 0.785, iris: 1.12, irisX: 0.2, tilt: -4, spacing: 0.91 } },
   putto: { ...PENGUIN, height: 1.0, outfit: { kind: 'tee', color: '#8FE3C8' }, extras: ['tuft'], open: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, tilt: 6, spacing: 0.825 } },
   putter: { ...PENGUIN, height: 0.78, fur: '#B9B4D6', extras: ['bib'], eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, tilt: 6, spacing: 0.825 } },
-  sri: { species: 'hornbill', height: 1.5, fur: '#4A3F4F', light: '#FFF1DC', dark: '#FFB43C', outfit: { kind: 'blouse', color: '#C9B5F7' }, lashes: true },
+  sri: { species: 'hornbill', height: 1.5, fur: '#453D58', light: '#FFF7EC', dark: '#FF8A3D', outfit: { kind: 'blouse', color: '#C9B5F7' }, lashes: true },
 }
 
 /** The vet's patients (they don't talk: barks, whinnies, trumpets). A golden puppy with floppy ears, a caramel plush pony

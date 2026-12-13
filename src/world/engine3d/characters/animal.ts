@@ -16,6 +16,7 @@ import { bake, blobShadow, P, solidMix, type PartOpts, type V3 } from '../geo'
 import { mooseAntler } from './moose'
 import { bellyPatch, beaverTail } from './beaver'
 import { raccoonHead, raccoonTail, raccoonTummy } from './raccoon'
+import { HORNBILL_SHOULDER, HORNBILL_TAIL, hornbillBody, hornbillHead, hornbillTail, hornbillWing } from './hornbill'
 import { buffaloHead } from './buffalo'
 import { FOX_SOCK, foxHead, foxTail } from './fox'
 import { longHair } from './hair'
@@ -161,9 +162,9 @@ function frameOf(look: Look, eye = eyeProps(lookEye(look), look.species)): Frame
     H,
     R,
     headY,
-    shoulder: pelican ? [PELICAN.shoulder[0] * H, PELICAN.shoulder[1] * H, PELICAN.shoulder[2] * H] : penguin ? [0.3 * H, 0.5 * H, 0] : look.species === 'tern' ? [0.15 * H, 0.45 * H, -0.01 * H] : [0.155 * H * c, 0.47 * H, 0],
+    shoulder: pelican ? [PELICAN.shoulder[0] * H, PELICAN.shoulder[1] * H, PELICAN.shoulder[2] * H] : penguin ? [0.3 * H, 0.5 * H, 0] : look.species === 'hornbill' ? [HORNBILL_SHOULDER[0] * H, HORNBILL_SHOULDER[1] * H, HORNBILL_SHOULDER[2] * H] : look.species === 'tern' ? [0.15 * H, 0.45 * H, -0.01 * H] : [0.155 * H * c, 0.47 * H, 0],
     // Glasses, patches and brows follow the eye controls.
-    eyeX: (seaOtter || look.species === 'hornbill' || look.species === 'gecko' ? 0.47 : look.species === 'raccoon' ? 0.46 : 0.45) * R * eye.spacing,
+    eyeX: (look.species === 'hornbill' ? 0.53 : seaOtter || look.species === 'gecko' ? 0.47 : look.species === 'raccoon' ? 0.46 : 0.45) * R * eye.spacing,
     eyeY: eye.y * R + (look.species === 'moose' ? 0.18 * R : seaOtter ? 0.16 * R : look.species === 'beaver' ? 0.19 * R : look.species === 'gecko' ? 0.2 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.12 * R : penguin ? 0.02 * R : pelican ? PELICAN.eyeY * R : bird ? 0.14 * R : 0.05 * R),
     eyeSize: (look.species === 'gecko' ? 0.3 : pelican ? PELICAN.eyeSize : 0.21) * R,
     lift: penguin ? 0.12 * R : seaOtter ? 0.045 * R : look.species === 'raccoon' ? 0.015 * R : look.species === 'monkey' ? 0.07 * R : 0,
@@ -418,6 +419,11 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     const b = pelicanBody(look)
     torso.push(...b.outlined)
     torsoPlain.push(...b.plain)
+  } else if (look.species === 'hornbill') {
+    // (hornbill.ts: the pear-shaped body, its bib, legs and feet, and her blouse cut to fit it.)
+    const b = hornbillBody(look)
+    torso.push(...b.outlined)
+    torsoPlain.push(...b.plain)
   } else if (bird) {
     // A tern is a pale grey back with a white chest that wraps right round the front, on short red legs.
     // A hen is plump: a round body that sits low, its chest puffed out front.
@@ -504,7 +510,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
 
   // ---- Clothes ----
   const o = look.outfit
-  if (o && !pelican) {
+  // (A pelican's clothes and a hornbill's top are cut to their own bodies, in pelican.ts and hornbill.ts.)
+  if (o && !pelican && look.species !== 'hornbill') {
     if (penguin) torso.push(frustum(0.3 * H, 0.335 * H, 0.18 * H, o.color, { at: [0, 0.43 * H, 0] }))
     else {
       const long = o.kind === 'shirt'
@@ -561,6 +568,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       parts.push(P.sphere(0.06 * H, WING_TIP, { at: [s * 0.035 * H, -0.25 * H, -0.08 * H], rot: [0.45, 0, s * 0.1], scale: [0.36, 1.7, 0.7] }))
     } else if (pelican) {
       parts.push(...pelicanWing(look, s))
+    } else if (look.species === 'hornbill') {
+      parts.push(...hornbillWing(look, s))
     } else if (bird) {
       parts.push(P.sphere(0.08 * H, look.fur, { at: [s * 0.02 * H, -0.09 * H, 0], rot: [0, 0, s * 0.3], scale: [0.5, 1.35, 0.95] }))
       parts.push(P.sphere(0.04 * H, look.light, { at: [s * 0.05 * H, -0.18 * H, 0.02 * H], scale: [0.6, 1, 0.9] }))
@@ -586,7 +595,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     const crease = 0.27 * R
     if (look.extras?.includes('lids')) for (const k of [-1, 1]) headPlain.push(P.capsule(0.011 * R, 0.08 * R, INK, { at: on(x + s * crease, eyeY + k * 0.055 * R, lift + 0.005 * R), rot: [0, turnTo(x + s * crease)[1], s * (Math.PI / 2 + k * 0.55)] }))
     const blushY = look.species === 'unicorn' || look.species === 'pony' ? -0.08 * R : -0.2 * R
-    if (!seaOtter && !pelican && look.species !== 'raccoon' && !look.sculpted && look.blush !== false) headPlain.push(P.sphere(0.12 * R, look.species === 'moose' ? '#B77865' : BLUSH, { at: on(s * 0.58 * R, blushY, lift * 0.6 - 0.02 * R), rot: turnTo(s * 0.58 * R), scale: [1.25, 0.65, 0.3] }))
+    if (!seaOtter && !pelican && look.species !== 'hornbill' && look.species !== 'raccoon' && !look.sculpted && look.blush !== false) headPlain.push(P.sphere(0.12 * R, look.species === 'moose' ? '#B77865' : BLUSH, { at: on(s * 0.58 * R, blushY, lift * 0.6 - 0.02 * R), rot: turnTo(s * 0.58 * R), scale: [1.25, 0.65, 0.3] }))
   }
   const mouthPoint = (y: number, z?: number): V3 => (z === undefined ? on(0, y, 0.005 * R) : [0, headY + y, z])
   /** The resting mouth, built around the origin (its group sits at `mouthAt`). */
@@ -1054,16 +1063,20 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       break
     }
     case 'hornbill': {
-      mouthAt = [0, headY - 0.45 * R, 0.95 * R]
-      head.push(P.sphere(R, look.fur, { at: [0, headY, 0] }, 26))
-      // A cream patch flush with the face under each eye.
-      for (const s of [-1, 1]) head.push(P.sphere(0.24 * R, look.light, { at: on(s * eyeX, eyeY, -0.065 * R), rot: [-eyeY / R, turnTo(s * eyeX)[1], 0], scale: [1, 1.06, 0.33] }, 28))
-      // The big curved beak (pointing forward and down, narrow, so her face shows) and the casque on top of it.
-      head.push(P.cone(0.32 * R, 1.45 * R, look.dark, { at: [0, headY - 0.32 * R, 1.35 * R], rot: [2.05, 0, 0], scale: [0.62, 1, 1.25] }))
-      head.push(P.capsule(0.2 * R, 0.55 * R, '#FFD45C', { at: [0, headY + 0.22 * R, 1.0 * R], rot: [Math.PI / 2 + 0.3, 0, 0], scale: [0.65, 1, 0.8] }))
-      head.push(P.sphere(0.6 * R, look.light, { at: [0, headY - 0.75 * R, 0.1 * R], scale: [1.15, 0.55, 1] }))
-      head.push(...[-0.2, 0.15].map((x) => P.sphere(0.22 * R, look.fur, { at: [x * R, headY + 0.9 * R, -0.15 * R], scale: [1.2, 0.7, 1] })))
-      for (const [i, a] of [-0.9, -0.45, 0, 0.45, 0.9].entries()) tail.push(P.sphere(0.07 * H, i % 2 ? look.light : '#EADFCB', { at: [Math.sin(a) * 0.1 * H, 0.2 * H, -0.2 * H - Math.cos(a) * 0.05 * H], rot: [-0.9, a, 0], scale: [0.55, 1.6, 0.3] }))
+      // (hornbill.ts: the round head, crest, white throat and the big bill, which opens on its hinge when she talks.)
+      const face = hornbillHead(look, f, !!look.extras?.some((e) => e === 'officer-cap' || e === 'cap'))
+      head.push(...face.outlined)
+      headPlain.push(...face.plain)
+      beakTop.push(...face.beakTop)
+      beakTopPlain.push(...face.beakTopPlain)
+      jaw.push(...face.jaw)
+      jawPlain.push(...face.jawPlain)
+      jawAt = face.jawAt
+      mouthAt = face.mouth
+      // (Her bill is so big that it only needs to open a little; an `open` look rests it ajar, a happy gape.)
+      beakSwing = look.open ? { rest: [0.03, 0.102], talk: [0.07, 0.238] } : { rest: [0, 0], talk: [0.1, 0.34] }
+      tailRoot = [HORNBILL_TAIL[0] * H, HORNBILL_TAIL[1] * H, HORNBILL_TAIL[2] * H]
+      tail.push(...hornbillTail(look, tailRoot))
       break
     }
   }

@@ -123,7 +123,7 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   'sea-otter': { color: '#49302B', width: 0.89, height: 0.86, iris: 1.03, irisX: 0.36, pupil: 0.72, irisY: -0.21, cheek: 0.17, tilt: 5, spacing: 0.94 },
   // Birds: leave room between the eyes for a bill or casque.
   penguin: { color: '#573522', width: 0.89, height: 0.85, iris: 1, irisX: 0.36, pupil: 0.66, irisY: -0.2, hood: 0.08, cheek: 0.14, tilt: 6, spacing: 0.9, y: -0.025 },
-  hornbill: { color: '#934818', width: 0.91, height: 0.89, iris: 0.95, irisX: 0.49, pupil: 0.61, irisY: -0.17, hood: 0.14, cheek: 0.13, tilt: 10, spacing: 0.98, y: -0.02 },
+  hornbill: { color: '#8E4A1C', width: 1.18, height: 1.22, iris: 0.84, irisX: 0.62, pupil: 0.6, irisY: -0.1, hood: 0.05, cheek: 0.06, tilt: 4, spacing: 1.045, y: 0.07 },
   tern: { color: '#394E69', width: 0.87, height: 0.8, iris: 0.98, irisX: 0.32, pupil: 0.65, irisY: -0.17, hood: 0.09, cheek: 0.15, tilt: 9, spacing: 0.92, y: -0.03 },
   fox: { color: '#914711', width: 0.93, height: 0.83, iris: 0.97, irisX: 0.36, pupil: 0.62, irisY: -0.18, hood: 0.16, cheek: 0.21, tilt: 12, spacing: 0.9, y: -0.025 },
   // Every pony's (2026-12-13, matched to the user's donkey foal picture): round and wide-set, a green iris with a big
