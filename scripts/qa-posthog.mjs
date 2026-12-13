@@ -360,7 +360,7 @@ try {
     return {
       lag: window.timesLag,
       events: window.events.map(e => [e.event, e.properties.build, e.properties.tester, e.properties.distinct_id]),
-      flag: window.flagOn('great-wall-runner'),
+      flag: window.flagOn('qa-flag'),
       outbox: window.outbox().map(e => e.uuid),
       saved: localStorage.getItem('ph_phc_local_qa_only_posthog'),
       kept: JSON.parse(localStorage.getItem('gamepack.perf')).map(e => [e.build, e.scene]),

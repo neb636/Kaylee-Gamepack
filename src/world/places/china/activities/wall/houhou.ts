@@ -12,16 +12,18 @@
 //
 // The run is Subway Surfers fast: a bouncy chibi scamper whose stride follows his speed, arms pumping, the tail streaming
 // behind; a lean and a skip across lanes; a tuck going up and legs reaching down to land; a somersault in a tight ball
-// that stays under the banners; a windmill stumble; a silly bonk with stars (never sad, never hurt); hanging from the
+// that stays under the banners; the kung fu (a foot off the side wall and a cartwheel back, a twirl with his arms out
+// off a drum, his free hand up high and down through the boards); a windmill stumble; a silly bonk with stars (never sad, never hurt); hanging from the
 // dragon kite by one hand. Each pose is a set of numbers; the ones he's in are blended by weights that ease, so he flows
 // from one into the next. The run's feel is on knobs (`?feel=1`).
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, QuadraticBezierCurve3, Quaternion, ShaderMaterial, SphereGeometry, TubeGeometry, Vector3, type Object3D } from 'three'
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, Quaternion, ShaderMaterial, SphereGeometry, Vector3, type Object3D } from 'three'
 import { bell, clamp, damp, smooth, span } from '../../../../../sdk'
 import { knobs } from '../../../../kit/knobs'
 import { FilmActor } from '../../../../engine3d/characters/actor'
 import type { Rig } from '../../../../engine3d/characters/animal'
 import { retraceEyes } from '../../../../engine3d/characters/eyes'
 import { raccoonTummy } from '../../../../engine3d/characters/raccoon'
+import { withEye, type EyeProps } from '../../../../engine3d/characters/look'
 import type { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid, solidMix, type PartOpts, type V3 } from '../../../../engine3d/geo'
 import { makeHull, outlineMaterial } from '../../../../engine3d/outline'
@@ -41,6 +43,13 @@ export interface RunPose {
   roll: number
   /** How far through a second jump's flip he is (0 none .. 1 done). Optional: films and the lab leave it out. */
   flip?: number
+  /** A wall kick: how far through (0 none .. 1 done) and which side wall (-1 left, 1 right). */
+  kick?: number
+  kickDir?: number
+  /** A drum threw him: how far through the twirl (0 none .. 1 done). */
+  spin?: number
+  /** A chop: seconds before (negative) or after his hand comes down (null or left out: not chopping). */
+  chop?: number | null
   /** A lane hop: which way (-1 left, 1 right, 0 none) and how far through (0..1). */
   hop: number
   hopK: number
@@ -82,6 +91,8 @@ const BALL: V3 = [0, 0.34, 0.29]
 /** ...and its radius (he shrinks a little into it, so the whole somersault stays under a banner at 0.68 m). */
 const BALL_R = 0.39
 const BALL_SHRINK = 0.2
+/** The middle of him (root-local): a cartwheel turns about it. */
+const WHEEL: V3 = [0, 0.46, 0]
 
 const tv = new Vector3()
 const tv2 = new Vector3()
@@ -131,8 +142,6 @@ export const MONKEY_HEAD: V3 = [1.1, 0.95, 1.0]
 const S = MONKEY_HEAD
 /** How big the puppet's face is drawn on the 3D head. */
 const FACE_K = 0.9
-/** How far the brows sit above the puppet's (viewBox units). */
-const BROW_UP = 8
 
 /** A puppet point (viewBox) to the head's face, in head radii from the head's middle. `xs` widens it like the puppet
  *  widens its face ring (scale 1.08 about x 200). */
@@ -240,8 +249,6 @@ export interface MonkeyHead {
   ears: [Group, Group]
   /** The tuft on top, pivoting at its root (rotation.x, + = back). */
   tuft: Group
-  /** The brows (lifted by position.y), when the face has them. */
-  brows: Group | null
   /** The middle of the head (head-local y) and the radius. */
   center: number
   R: number
@@ -254,8 +261,6 @@ export interface MonkeyHead {
 
 /** How a monkey's head differs from Ye Ye's (the old way: the whole ruff, rosy cheeks, a darker blue under the muzzle). */
 export interface MonkeyHeadOpts {
-  /** The puppet's brown brows (Ye Ye has bushy white ones of his own). */
-  brows?: boolean
   /** How big the ruff's tufts are (1). */
   ruff?: number
   /** A small, quiet ruff: the tufts above the ears, and a few short ones along the jaw that stay clear of the ears. */
@@ -267,8 +272,7 @@ export interface MonkeyHeadOpts {
 }
 
 /** Takes the rig's monkey head off and builds the puppet's in its place, on the same head pivot: the rig's eyes and
- *  mouth stay (they blink and talk) and move onto the new face. `brows`: the puppet's brown brows (Ye Ye has bushy
- *  white ones of his own). */
+ *  mouth stay (they blink and talk) and move onto the new face. */
 export function monkeyHead(rig: Rig, bag: Bag, c: MonkeyPaint, opts: MonkeyHeadOpts = {}): MonkeyHead {
   const { R, headY } = rig.face
   /** (The head ball sits a little higher than the rig's, so the eyes are low on the face like the puppet's.) */
@@ -308,7 +312,7 @@ export function monkeyHead(rig: Rig, bag: Bag, c: MonkeyPaint, opts: MonkeyHeadO
   const [ex, ey] = fromPuppet(242, 168)
   const eyeX = rig.face.R * 0.36
   const was = rig.eyes.position.y
-  rig.eyes.position.y = hc + ey * R
+  rig.eyes.position.y = hc + ey * R + (was - rig.face.headY - 0.05 * R)
   const surf = Math.sqrt(1 - (eyeX / R / S[0]) ** 2 - (ey / S[1]) ** 2) * S[2]
   const old = Math.sqrt(1 - (eyeX / R) ** 2 - ((was - rig.face.headY) / R) ** 2) + 0.04
   rig.eyes.position.z = (surf + 0.005 - old) * R
@@ -364,22 +368,6 @@ export function monkeyHead(rig: Rig, bag: Bag, c: MonkeyPaint, opts: MonkeyHeadO
   tuft.add(solid(merge([flick(-0.13, 0.3 * R, -0.5), flick(0.02, 0.42 * R, 0.05), flick(0.16, 0.28 * R, 0.55)]), bag, 2.5))
   rig.head.add(tuft)
 
-  // The brows: brown arcs over the eyes, like the puppet's.
-  let brows: Group | null = null
-  if (opts.brows !== false) {
-    brows = new Group()
-    for (const s of [-1, 1]) {
-      // (A little higher than the puppet's, clear of his eyes.)
-      const pts = [fromPuppet(200 + s * 60, 143 - BROW_UP), fromPuppet(200 + s * 43, 131 - BROW_UP), fromPuppet(200 + s * 26, 141 - BROW_UP)].map(([x, y]) => {
-        const z = Math.sqrt(Math.max(0, 1 - (x / S[0]) ** 2 - (y / S[1]) ** 2)) * S[2] + 0.03
-        return new Vector3(x * R, hc + y * R, z * R)
-      })
-      const tube = new TubeGeometry(new QuadraticBezierCurve3(pts[0], pts[1], pts[2]), 12, 0.035 * R, 8, false)
-      brows.add(solidMix([], [bake(tube, c.brown, {}, true), ...[pts[0], pts[2]].map((p) => P.sphere(0.035 * R, c.brown, { at: [p.x, p.y, p.z] }, 8))], bag, 0))
-    }
-    rig.head.add(brows)
-  }
-
   const face = [...lined, ...plain]
   rig.head.add(solidMix(lined, plain, bag, 2.5))
   // The rig's painted eyes go onto the new face, where they've moved to.
@@ -394,7 +382,7 @@ export function monkeyHead(rig: Rig, bag: Bag, c: MonkeyPaint, opts: MonkeyHeadO
     return [x * R, hc + y * R, z * R + lift]
   }
   const chin = at(0, my - mr[1] * 0.75, mz + mr[2] * 0.6)
-  return { ears, tuft, brows, center: hc, R, onFace, chin }
+  return { ears, tuft, center: hc, R, onFace, chin }
 }
 
 // ---------------------------------------------------------------- the lantern
@@ -849,8 +837,8 @@ export class HouHou {
   private walkPhase = 0
   private standLast = new Vector3()
 
-  constructor(bag: Bag) {
-    this.actor = new FilmActor(LOOK, bag, { voice: 'houhou' })
+  constructor(bag: Bag, eye?: Partial<EyeProps>) {
+    this.actor = new FilmActor(eye ? { ...LOOK, eye: withEye(LOOK.eye, eye) } : LOOK, bag, { voice: 'houhou' })
     this.actor.place(0, 0, 0, 0)
     this.root = this.actor.root
     const rig = (this.rig = this.actor.rig)
@@ -1025,6 +1013,58 @@ export class HouHou {
       o.pz += 0.1 * Math.sin(k * Math.PI * 5) * wob
       stars = smooth(span(k, 0.04, 0.16)) * (1 - smooth(span(k, 0.8, 1)))
     }
+    // ---- Kung fu, on top of whatever he's doing ----
+    const kick = p.mode === 'run' ? (p.kick ?? 0) : 0
+    const spin = p.mode === 'run' ? (p.spin ?? 0) : 0
+    // (The side wall's side of him: looking along +z, the wall's right is his -x.)
+    const sx = -(p.kickDir ?? 0)
+    if (kick > 0) {
+      // A foot out to the parapet as he leans away from it, then arms and legs wide through the cartwheel.
+      const touch = bell(span(kick, 0, 0.55))
+      const wheel = smooth(span(kick, 0.25, 0.45)) * (1 - smooth(span(kick, 0.85, 1)))
+      o.pz += sx * 0.45 * touch
+      o.hz -= sx * 0.2 * touch
+      if (sx < 0) {
+        o.ax += 0.13 * touch
+        o.ay += 0.09 * touch
+      } else {
+        o.bx += 0.13 * touch
+        o.by += 0.09 * touch
+      }
+      o.rz += (1.9 - o.rz) * wheel
+      o.lz += (-1.7 - o.lz) * wheel
+      o.rx += (0 - o.rx) * wheel
+      o.ax += 0.07 * wheel
+      o.bx += 0.07 * wheel
+      o.px += (0 - o.px) * wheel
+    }
+    if (spin > 0) {
+      // Thrown by a drum: a star, arms and legs flung wide, chin up, twirling.
+      const star = Math.sqrt(bell(spin))
+      o.rz += (1.75 - o.rz) * star
+      o.rx += (0 - o.rx) * star
+      o.lz += (-1.55 - o.lz) * star
+      o.ax += 0.08 * star
+      o.bx += 0.08 * star
+      o.ay += (0.02 - o.ay) * star
+      o.by += (0.02 - o.by) * star
+      o.px += (-0.1 - o.px) * star
+      o.hx -= 0.2 * star
+      o.sq -= 0.06 * star
+    }
+    if (p.mode === 'run' && p.chop != null) {
+      // His free hand high behind his head, then straight down through the boards as he lunges; a held finish.
+      const c = p.chop
+      const wind = smooth(span(c, -0.42, -0.16)) * (1 - smooth(span(c, -0.06, 0)))
+      const hit = smooth(span(c, -0.06, 0)) * (1 - smooth(span(c, 0.14, 0.28)))
+      o.rx += (0.55 - o.rx) * wind + (-1.5 - o.rx) * hit
+      o.rz += (2.75 - o.rz) * wind + (0.2 - o.rz) * hit
+      o.px += -0.2 * wind + 0.28 * hit
+      o.py += -0.45 * wind + 0.4 * hit
+      o.hy += 0.25 * wind - 0.2 * hit
+      o.z += 0.05 * hit
+      o.sq += -0.05 * wind + 0.07 * hit
+    }
     const lb = clamp(p.lookBack)
     o.hy += 1.25 * lb
     o.py += 0.32 * lb
@@ -1052,6 +1092,12 @@ export class HouHou {
       const k = this.w.roll
       const sc = 1 - BALL_SHRINK * k
       this.pivot(BALL, ang, 0, sc, sc * (BALL[1] + (BALL_R - BALL[1]) * k))
+    } else if (kick > 0.25) {
+      // The cartwheel back from the side wall: once round, his head going away from the wall first.
+      this.pivot(WHEEL, 0, sx * Math.PI * 2 * smooth(span(kick, 0.25, 1)))
+    } else if (spin > 0) {
+      // The twirl off a drum: once round on the spot.
+      rig.root.rotation.y = Math.PI * 2 * smooth(spin)
     } else if (p.mode === 'run' && p.air && (p.flip ?? 0) > 0) {
       // The second jump's flip: a forward somersault, tucked a little at the top.
       const f = p.flip!

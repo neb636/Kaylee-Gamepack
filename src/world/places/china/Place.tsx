@@ -17,8 +17,6 @@ import { IceCastle } from './activities/ice/IceCastle'
 import { Hotpot } from './activities/hotpot/Hotpot'
 import { Parade } from './activities/parade/Parade'
 import { TeaHill } from './activities/tea/TeaHill'
-import { GreatWallClassic } from './activities/wall/classic/GreatWallClassic'
-import { flagOn, FLAGS } from '../../../flags'
 import { art } from './art'
 import { BundScene } from './BundScene'
 import { ChinaMap, MAP_RATIO } from './ChinaMap'
@@ -32,11 +30,7 @@ export type { ActivityProps } from '../../kit/stampFlow'
 // The Great Wall is China's one 3D game: loaded on its own, so three.js only downloads when she opens it.
 const GreatWall = lazy(() => import('./activities/wall/GreatWall').then((m) => ({ default: m.GreatWall })))
 
-/** The 3D runner is behind the `great-wall-runner` flag (testers only) until it ships; everyone else plays the 2D wall.
- *  Decided once when the wall opens, so flags loading mid-game never swap it. Ship it: delete this and wallClassic. */
-function WallGate(p: ActivityProps) {
-  const [runner] = useState(() => flagOn(FLAGS.greatWallRunner))
-  if (!runner) return <GreatWallClassic {...p} />
+function GreatWallLoader(p: ActivityProps) {
   return (
     <Suspense fallback={<div style={{ position: 'absolute', inset: 0, background: '#F6D9B8' }} />}>
       <GreatWall {...p} />
@@ -46,7 +40,7 @@ function WallGate(p: ActivityProps) {
 
 const ACTIVITIES: Record<string, ComponentType<ActivityProps>> = {
   bamboo: BambooForest,
-  wall: WallGate,
+  wall: GreatWallLoader,
   hotpot: Hotpot,
   ice: IceCastle,
   dumplings: DumplingHouse,

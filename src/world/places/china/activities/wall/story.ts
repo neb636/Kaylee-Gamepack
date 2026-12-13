@@ -32,10 +32,10 @@ import { SHADOW_T, type ShadowNow, type ShadowScene } from './ShadowPlay'
 /** How far the beacon's bowl sits above the roof deck (towers.ts). */
 const DECK_BEACON = 2.02
 /** The sky lanterns' staging on the summit roof (deck coordinates: c along, a across, up). */
-const SKY_A = { houC: -3.9, houA: 1.0, fengC: -6.2, fengA: 0.6, fengUp: 2.6, eyeC: 0.9, eyeA: 1.9, eyeUp: 1.9, lookA: 14, lookUp: -2 }
+const SKY_A = { houC: -4.15, houA: 1.0, fengC: -6.2, fengA: 0.91, fengUp: 2.52, eyeC: 0.9, eyeA: 1.9, eyeUp: 1.64, lookA: 14, lookUp: -3.8 }
 /** On a tall screen: from right behind him (in front of the pavilion's eaves, beside the brazier), straight out, so he,
  *  Feng Feng and the lanterns all fit across. */
-const SKY_TALL = { eyeC: -0.9, eyeA: 1.35, eyeUp: 1.7, lookA: 0, lookUp: -2, fromA: 1.2 }
+const SKY_TALL = { eyeC: -0.9, eyeA: 1.35, eyeUp: 1.27, lookA: 0, lookUp: -4.5, fromA: 2.42 }
 import type { WallFx } from './fx'
 import type { Land } from './land'
 
@@ -225,6 +225,7 @@ export class WallStory {
     const { hou, yeye, feng } = h
     const sO = c.towers[0].sOut
     const HOU = sO + 4
+    let whoosh = 0
     const YE_FROM = sO - 2.5
     /** Ye Ye ends up beside Hou Hou, across the wall (left of him), the camera in front of them both. */
     const YE = HOU - 0.3
@@ -319,8 +320,12 @@ export class WallStory {
         {
           // Feng Feng swoops off along the wall, giggling, and blows: the lanterns go out in a wave along the wall.
           id: 'whoosh',
-          // (From out over the valley beside him, looking along the wall at the towers going dark.)
-          shot: { eye: this.v3(HOU + 1, -8, 5), look: this.v3(HOU + 40, 0, 3), fov: 46, to: { eye: this.v3(HOU + 5, -7, 6.5), look: this.v3(sTower(1), 0, 4) }, move: 5, sway: 0.02 },
+          // Begin beside her cheek, then draw back to see the wind race up the wall.
+          shot: {
+            eye: () => this.spot(HOU + 5 + 2 * whoosh, -7.8 - 4 * whoosh, 3.5 + 4 * whoosh),
+            look: () => this.spot(HOU + 2.65 + whoosh * 34, 1.3 - whoosh, 2.05 + whoosh * 5),
+            fov: 44, sway: 0.015,
+          },
           start: () => {
             feng.root.visible = true
             feng.giggle()
@@ -329,8 +334,9 @@ export class WallStory {
           tick: (k) => {
             const from = this.spot(HOU + 0.9, 1.45, 1.9)
             const to = this.spot(HOU + 34, 0, 7)
-            feng.root.position.lerpVectors(from, to, Math.min(1, k * 1.2))
-            feng.root.rotation.y = this.facing(HOU) / TO_DEG
+            whoosh = Math.min(1, k * k * 1.25)
+            feng.root.position.lerpVectors(from, to, whoosh)
+            feng.root.rotation.y = this.facing(HOU) / TO_DEG + 0.38 * (1 - smoothstep(0.2, 0.6, k))
             feng.puff(k > 0.15 && k < 0.85 ? 1 : 0)
             // The wave: each tower's lantern out in turn, from his tower outward.
             const wave = (k - 0.2) / 0.7
@@ -752,7 +758,7 @@ export class WallStory {
     feng.root.visible = true
     feng.sorry(0)
     this.deck(SKY_A.fengC, SKY_A.fengA, SKY_A.fengUp, feng.root.position)
-    const fT = this.between(feng.root.position, far, eye, 0.65)
+    const fT = this.between(feng.root.position, this.deck(-6.9, 4.15), eye, 0.55)
     feng.root.rotation.y = Math.atan2(fT.x - feng.root.position.x, fT.z - feng.root.position.z)
   }
   /** A point to face from `p`: `k` of the way from facing `a` round to facing `b`. */
@@ -766,10 +772,9 @@ export class WallStory {
     const k = tall ? SKY_TALL : SKY_A
     return { eye: this.deck(k.eyeC, k.eyeA, k.eyeUp), look: this.deck(-80, k.lookA, k.lookUp) }
   }
-  /** Where her lanterns float up from (just past the parapet, between them). */
-  skyFrom(tall = false) {
-    // (On the camera's line of sight, out in the open air past the parapet, so they rise up the middle of the view.)
-    return this.deck(-9, tall ? SKY_TALL.fromA : 3.2, 0.4)
+  /** Where the breeze catches a group of lanterns, just past the parapet. */
+  skyFrom(tall = false, side = 0) {
+    return this.deck(-9, tall ? SKY_TALL.fromA - side * 0.47 : 4.46 - side * 1.4, 0.85)
   }
 
   // ---------------------------------------------------------------- the party

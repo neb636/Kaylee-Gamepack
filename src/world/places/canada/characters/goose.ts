@@ -8,6 +8,7 @@
 // (soaked), or one squeezed shut under pink foam (sudsy). Gus pulls them at the rink as the team grows.
 import { Group, Vector3, type Object3D } from 'three'
 import type { Silly } from '../../../engine3d/characters/face'
+import { toyEyes, type EyePatch } from '../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../engine3d/geo'
 import { stickParts } from '../story/props'
@@ -22,6 +23,7 @@ const BLACK = '#2B2330'
 const WHITE = '#FFFFFF'
 
 export interface GooseOpts {
+  eye?: EyePatch
   height?: number
   /** Their speaker in cast.json ('gus'); none for the rest of the team. */
   voice?: string
@@ -95,23 +97,11 @@ export class Goose extends ToyActor {
     ]
     if (o.captain) neckParts.push(P.torus(0.075 * H, 0.028 * H, CANADA_COLORS.geese, { at: [0, 0.1 * H, 0.012 * H], rot: [Math.PI / 2 - 0.12, 0, 0] }))
     this.neck.add(solid(merge(neckParts), bag, px))
+    this.eyes = toyEyes(this.neck, bag, o.captain ? 'gus' : 'goose', { R, x: 0.075 * H, y: headY + 0.041 * H, size: 0.039 * H }, o.eye)
     // The lower bill, on its hinge.
     this.bill.position.set(0, headY - 0.03 * H, 0.13 * H)
     this.bill.add(solid(P.cone(0.05 * H, 0.14 * H, '#3A3140', { at: [0, -0.012 * H, 0.06 * H], rot: [Math.PI / 2, 0, 0], scale: [1.2, 1, 0.4] }, 8), bag, 1.4))
     this.neck.add(this.bill)
-    // Eyes: white with a big dark middle and a shine, so they read on the black head.
-    this.eyes = new Group()
-    this.eyes.position.set(0, headY + 0.035 * H, 0.03 * H)
-    const eye: ReturnType<typeof P.sphere>[] = []
-    for (const s of [-1, 1]) {
-      const x = s * 0.075 * H
-      const z = 0.118 * H
-      eye.push(P.sphere(0.042 * H, WHITE, { at: [x, 0, z], scale: [1, 1.15, 0.45] }, 10))
-      eye.push(P.sphere(0.027 * H, BLACK, { at: [x, -0.002 * H, z + 0.014 * H], scale: [1, 1.15, 0.4] }, 8))
-      eye.push(P.sphere(0.01 * H, WHITE, { at: [x + 0.008 * H, 0.012 * H, z + 0.024 * H] }, 6))
-    }
-    this.eyes.add(solidMix([], eye, bag, 0))
-    this.neck.add(this.eyes)
     this.body.add(this.neck)
     this.spots.hat.position.copy(this.headAt)
     this.spots.hat.userData = { R }
@@ -177,6 +167,7 @@ export class Goose extends ToyActor {
       root.add(solidMix([white(-1, 1.2), white(1, 1.2)], [...pupil(-1, 1.2, 0.5, -0.3, 0.55), ...pupil(1, 1.2, -0.5, -0.3, 0.55)], this.bag, 1.6))
     }
     root.position.copy(this.eyes.position)
+    root.position.z += 0.03 * H
     root.visible = false
     this.neck.add(root)
     return { root, spin }

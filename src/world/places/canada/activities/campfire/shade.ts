@@ -6,7 +6,8 @@
 // How: each animal gets its own copies of its materials (the toon materials are shared by everything), whose color is
 // lerped from a deep blue-black to white (white = its own colors), and its outlines swap color; its eyes are two small
 // glowing discs with a soft halo, on its own eyes, that fade as the light comes on.
-import { AdditiveBlending, Box3, Color, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, Sprite, SpriteMaterial, type Material, type Object3D } from 'three'
+import { AdditiveBlending, Color, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, Sprite, SpriteMaterial, type Material, type Object3D } from 'three'
+import { measureEyes } from '../../../../engine3d/characters/face'
 import type { Rig } from '../../../../engine3d/characters/animal'
 import type { Bag } from '../../../../engine3d/dispose'
 import { P, type V3 } from '../../../../engine3d/geo'
@@ -29,20 +30,6 @@ interface Owned {
   mat: MeshToonMaterial | MeshBasicMaterial
   base: Color
   dark: Color
-}
-
-/** Where a rig's eyes are, the way face.ts measures them: half an eye's height, the middle of each eye out from the
- *  nose, and the front of the eyes (eyes-local). */
-function rigEyes(rig: Rig): { size: number; x: number; z: number } {
-  const box = new Box3()
-  rig.eyes.traverse((o) => {
-    const geo = (o as Mesh).geometry
-    if (!geo) return
-    geo.computeBoundingBox()
-    if (geo.boundingBox) box.union(geo.boundingBox)
-  })
-  const size = (box.max.y - box.min.y) / 2
-  return { size, x: Math.max(size * 0.9, box.max.x - size * 0.78), z: box.max.z }
 }
 
 export interface ShadeOpts {
@@ -86,7 +73,7 @@ export class NightShade {
     this.coreMat = bag.add(new MeshBasicMaterial({ color: '#FFFFF4', transparent: true, depthWrite: false, fog: false }))
     this.haloMat = bag.add(new SpriteMaterial({ map: glowTexture(bag), color: opts.glow, transparent: true, blending: AdditiveBlending, depthWrite: false, fog: false }))
     if (eyes && 'rig' in eyes) {
-      const e = rigEyes(eyes.rig)
+      const e = measureEyes(eyes.rig)
       // (Beside the rig's eyes, not inside them: the silly faces and props measure what's in there.)
       const g = new Group()
       g.position.copy(eyes.rig.eyes.position)

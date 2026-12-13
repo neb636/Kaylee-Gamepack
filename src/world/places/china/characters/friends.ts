@@ -4,6 +4,7 @@
 import { Group, Raycaster, Vector3, type Object3D } from 'three'
 import { FilmActor } from '../../../engine3d/characters/actor'
 import type { Rig } from '../../../engine3d/characters/animal'
+import { withEye, type EyeProps } from '../../../engine3d/characters/look'
 import type { Bag } from '../../../engine3d/dispose'
 import { P, solid, solidMix } from '../../../engine3d/geo'
 import { CHINA_COLORS as C, CHINA_LOOKS } from './looks'
@@ -36,8 +37,9 @@ function frontAt(rig: Rig, y: number): number {
 
 /** Bao Bao or Dou Dou as a film actor (voice 'baobao' / 'doudou'), bows and buttons on. Hidden until a film places
  *  her, like every actor. */
-export function chinaFriend(id: 'baobao' | 'doudou', bag: Bag): FilmActor {
-  const a = new FilmActor(CHINA_LOOKS[id], bag, { voice: id })
+export function chinaFriend(id: 'baobao' | 'doudou', bag: Bag, eye?: Partial<EyeProps>): FilmActor {
+  const look = CHINA_LOOKS[id]
+  const a = new FilmActor(eye ? { ...look, eye: withEye(look.eye, eye) } : look, bag, { voice: id })
   const rig = a.rig
   const { R, headY } = rig.face
   if (id === 'baobao') {

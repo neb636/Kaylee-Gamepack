@@ -1,11 +1,19 @@
 // The Great Wall's sounds. Each is a recorded clip (sfx/sfx.json, made by scripts/generate-sfx.mjs) with a synth sound
 // behind it for tests and slow downloads. The lanterns he scoops keep the kit's tuned notes (a rising scale).
 import { sounds } from '../../../../../sdk'
-import { bed, clip, cue, held } from '../../../../kit/clips'
+import { bed, clip, cue, held, playClip } from '../../../../kit/clips'
 import { noise, sfx as kit, tone } from '../../../../kit/sfx'
 
 const urls = import.meta.glob<string>('./sfx/*.mp3', { eager: true, query: '?url', import: 'default' })
 const u = (id: string) => urls[`./sfx/${id}.mp3`] ?? ''
+
+/** A little higher on each consecutive landing. Preload via clip, retaining the synth fallback. */
+function linked(id: string, synth: () => void) {
+  const fallback = clip(u(id), synth)
+  return (chain: number) => {
+    if (!playClip(u(id), { rate: 1 + Math.min(4, chain - 1) * 0.065, vol: 0.85 })) fallback()
+  }
+}
 
 export const wsfx = {
   /** The ridge at golden hour (the run), or the summit at night (the sky lanterns, the party), until stop(). */
@@ -28,6 +36,21 @@ export const wsfx = {
   hop: clip(u('hop'), () => tone(380, 720, 0.12, 0.12, 'sine')),
   /** The second jump in the air: a springier hop with a twirl. */
   double: clip(u('double'), () => tone(520, 1200, 0.18, 0.12, 'sine')),
+  /** The kung fu moves: his foot off the side wall, a drum throwing him, his hand through the air and the boards
+   *  splitting. */
+  kick: clip(u('kick'), () => {
+    kit.thump()
+    tone(300, 900, 0.16, 0.1, 'sine')
+  }),
+  boing: linked('boing', () => {
+    tone(110, 70, 0.35, 0.2, 'sine')
+    tone(260, 620, 0.22, 0.1, 'sine')
+  }),
+  swing: clip(u('swing'), () => noise(0.18, 0.1, 'bandpass', 1400, 500), { vol: 0.8 }),
+  chop: linked('chop', () => {
+    noise(0.09, 0.2, 'highpass', 1800, 4200)
+    ;[0, 0.05, 0.11].forEach((d) => tone(620 - d * 1500, 360, 0.05, 0.12, 'triangle', d))
+  }),
   land: clip(u('land'), () => kit.thump(), { vol: 0.6 }),
   roll: clip(u('roll'), () => noise(0.3, 0.1, 'bandpass', 700, 300)),
   drop: clip(u('drop'), () => tone(800, 300, 0.18, 0.1, 'sine')),
@@ -47,6 +70,8 @@ export const wsfx = {
     lanterns: clip(u('banner'), () => kit.fwip()),
     cart: clip(u('hay'), () => kit.fwip()),
     ox: clip(u('ox'), () => tone(160, 130, 0.5, 0.12, 'sawtooth')),
+    chests: clip(u('chests'), () => kit.thump()),
+    boards: clip(u('boards'), () => [0, 0.08].forEach((d) => tone(420, 380, 0.05, 0.12, 'triangle', d))),
   } as Record<string, () => void>,
   ramp: clip(u('ramp'), () => [0, 0.1, 0.2].forEach((d) => tone(300, 280, 0.05, 0.1, 'triangle', d))),
   ox: clip(u('ox'), () => tone(160, 130, 0.5, 0.12, 'sawtooth'), { vol: 0.6 }),

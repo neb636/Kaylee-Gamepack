@@ -127,11 +127,7 @@ Unfinished work can merge to main behind a PostHog feature flag, so the live sit
   100%), add the key to `FLAGS`, check it with `useFlag()`. **Shipping it:** delete the check and the `FLAGS`
   entry, then delete the flag in PostHog.
 
-Flags in use right now:
-
-- `great-wall-runner`: China's Great Wall as the 3D runner (PR #672). Off, she plays the 2D wall
-  (`activities/wall/classic/`). Shipping it: delete `WallGate` in China's `Place.tsx`, the `classic/` folder,
-  `L.wallClassic` and `art.bgWall`/`art.beaconTower`.
+No flags are in use right now.
 
 ## Asking it
 
