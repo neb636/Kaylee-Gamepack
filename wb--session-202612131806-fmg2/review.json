@@ -1,0 +1,14 @@
+{
+  "title": "The vet's pony, rebuilt from your picture",
+  "checkIn": "fix",
+  "kaylee": "The muddy pony at the vet is now a real little foal: big soft muzzle, brown eyes, a cream blaze and a swept forelock.",
+  "questions": ["Does the face look enough like your picture?", "Should the other ponies move onto this one next?"],
+  "reels": [{ "name": "pony", "moments": ["vet-soap"] }],
+  "links": [{ "label": "Turn it round", "hash": "#/world/characters/patient-pony" }, { "label": "Wash it at the vet", "hash": "#/world/thailand/mall-trip/vet?patient=pony" }],
+  "scenes": [{ "label": "The pony at the vet", "hash": "#/world/thailand/mall-trip/vet?patient=pony" }],
+  "pictures": [
+    { "title": "Before and after", "before": "pics/pony-old.jpg", "after": "pics/pony-new.jpg", "caption": "Same upright body, a new head" },
+    { "title": "Every side", "after": "pics/pony-angles.jpg", "caption": "Front, three-quarter, side and back" },
+    { "title": "At the vet", "after": "pics/pony-vet.jpg", "caption": "Muddy, soapy, rinsed, brushed, with its bow, and giggling" }
+  ]
+}
