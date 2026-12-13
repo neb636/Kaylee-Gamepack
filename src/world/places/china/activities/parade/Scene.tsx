@@ -5,9 +5,10 @@
 // It is drawn from the parade's own numbers (the plaza's top edge and the dragon's loop), so the houses stand where
 // the game thinks the ground starts at every screen size. The lanterns, lamps, blossom trees and the moon answer a
 // tap; none of it is an answer to anything.
-import { motion, useAnimationControls, type TargetAndTransition } from 'motion/react'
-import { memo, type CSSProperties, type ReactNode } from 'react'
+import type { TargetAndTransition } from 'motion/react'
+import { memo, type CSSProperties } from 'react'
 import { clamp } from '../../../../../sdk/math'
+import { Poke } from '../../../../kit/Poke'
 import { psfx } from './sfx'
 
 /** What the scene needs from the parade's layout (Parade.tsx, makeGeo). */
@@ -69,32 +70,6 @@ function layout({ W, ground, short }: SquareGeo) {
 }
 
 // ---- pokes ----
-
-/** A finger-sized place to press for a thing drawn smaller than that: at least 88px each way on an iPad or a Mac,
- *  64px on a phone. */
-const MIN = typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) < 500 ? 64 : 88
-const PAD = `min(0px, (100% - ${MIN}px) / 2)`
-const HIT: CSSProperties = { position: 'absolute', top: PAD, bottom: PAD, left: PAD, right: PAD }
-
-/** Something in the scene she can poke: it plays `sound` and does `move`. Its own layer, so the scene never redraws. */
-function Poke({ name, sound, move, style, children }: { name: string; sound: () => void; move: TargetAndTransition; style: CSSProperties; children: ReactNode }) {
-  const c = useAnimationControls()
-  return (
-    <motion.div
-      animate={c}
-      data-poke={name}
-      onClick={(e) => {
-        e.stopPropagation()
-        sound()
-        void c.start(move)
-      }}
-      style={{ position: 'absolute', willChange: 'transform', pointerEvents: 'auto', cursor: 'pointer', ...style }}
-    >
-      {children}
-      <div style={HIT} />
-    </motion.div>
-  )
-}
 
 const SWING: TargetAndTransition = { rotate: [0, 18, -12, 7, -3, 0], transition: { duration: 1.3, ease: 'easeOut' } }
 const TWINKLE: TargetAndTransition = { scale: [1, 1.16, 0.96, 1], rotate: [0, -6, 4, 0], transition: { duration: 0.6 } }
