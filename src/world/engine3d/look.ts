@@ -1,5 +1,5 @@
 import {
-  DirectionalLight, FloatType, Mesh, NearestFilter, RedFormat, ShaderChunk, ShaderLib, MeshToonMaterial, Vector3,
+  BackSide, DirectionalLight, FloatType, Mesh, NearestFilter, RedFormat, ShaderChunk, ShaderLib, MeshToonMaterial, Vector3,
   WebGLRenderTarget, type Camera, type Material, type Object3D, type Scene, type WebGLRenderer,
 } from 'three'
 
@@ -109,8 +109,14 @@ const writeDepth: Material['onBeforeCompile'] = (shader, renderer) => {
   if (floatShadows(renderer)) shader.fragmentShader = shader.fragmentShader.replace(pack, 'vec4( fragCoordZ )')
 }
 // Let three select the right depth material for cutouts, clipping and displacement before changing its output.
-const prepareDepth: Mesh['onBeforeShadow'] = (_renderer, _scene, _camera, _sun, _geometry, material) => {
+const prepareDepth: Mesh['onBeforeShadow'] = (_renderer, _scene, _camera, sun, geometry, material) => {
   material.onBeforeCompile = writeDepth
+  // A painted board's gentle faces all point toward a sun within 45° of vertical. Only
+  // back faces cast shadows. The board restores its full index range in onAfterShadow.
+  const steep = geometry.userData.steepIndices
+  if (steep !== undefined && material.side === BackSide && sun.matrixWorld.elements[9] > Math.SQRT1_2) {
+    geometry.setDrawRange(0, steep)
+  }
 }
 
 // The renderer draws one world at a time. A cached material can travel between a board and a
