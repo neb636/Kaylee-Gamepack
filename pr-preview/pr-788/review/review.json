@@ -1,0 +1,62 @@
+{
+  "title": "New otters, from your picture",
+  "checkIn": "fix",
+  "kaylee": "The jet ski man, Yai Nak and a boat passenger are proper otters now: creamy cheeks, little ears, chocolate paws and a long swishy tail.",
+  "questions": [
+    "Is the jet ski man the otter you pictured?",
+    "His cap now faces forward so his face shows. Keep it, or turn it backwards again?",
+    "Yai Nak now wears a purple Thai skirt. Does it suit her?"
+  ],
+  "reels": [
+    {
+      "name": "otters"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "The jet ski man",
+      "before": "pics/jetski-man-before.jpg",
+      "after": "pics/jetski-man-after.jpg"
+    },
+    {
+      "title": "From the side",
+      "before": "pics/jetski-man-side-before.jpg",
+      "after": "pics/jetski-man-side-after.jpg"
+    },
+    {
+      "title": "Yai Nak",
+      "before": "pics/nak-before.jpg",
+      "after": "pics/nak-after.jpg"
+    },
+    {
+      "title": "The boat passenger",
+      "before": "pics/sea-folk-1-before.jpg",
+      "after": "pics/sea-folk-1-after.jpg"
+    },
+    {
+      "title": "Under the clothes",
+      "after": "pics/bare.jpg",
+      "caption": "The base body with no outfit, so any otter can wear anything"
+    }
+  ],
+  "links": [
+    {
+      "label": "Spin the jet ski man",
+      "hash": "#/world/characters/jetski-man"
+    },
+    {
+      "label": "Spin Yai Nak",
+      "hash": "#/world/characters/nak"
+    }
+  ],
+  "scenes": [
+    {
+      "label": "The jet skis",
+      "hash": "#/world/thailand/samet-trip/jetski?round=race"
+    },
+    {
+      "label": "The salt village cooks",
+      "hash": "#/world/thailand/nan-trip/salt?round=story"
+    }
+  ]
+}
