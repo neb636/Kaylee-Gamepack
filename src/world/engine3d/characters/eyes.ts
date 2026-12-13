@@ -116,7 +116,7 @@ export const ROUND_DEFAULTS: Partial<EyeProps> = { width: 1, height: 0.95, iris:
 export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   // Keep the lower lid above the muzzle. A little cheek makes the otters and beaver smile even in silence.
   beaver: { color: '#69351B', width: 0.94, height: 0.9, iris: 0.97, irisX: 0.35, pupil: 0.64, irisY: -0.2, hood: 0.09, cheek: 0.21, tilt: 9, spacing: 0.92, y: 0.01 },
-  moose: { color: '#79411E', width: 0.91, height: 0.91, iris: 0.94, irisX: 0.29, pupil: 0.56, irisY: -0.22, hood: 0.29, cheek: 0.09, tilt: 3, spacing: 0.98, y: 0.04 },
+  moose: { color: '#79411E', width: 0.91, height: 0.91, iris: 0.94, irisX: 0.29, pupil: 0.56, irisY: -0.22, hood: 0.29, cheek: 0.09, tilt: 3, spacing: 0.83, y: 0.07 },
   // Every otter's (2026-12-13, from the user's reference otter, tuned on Koh Samet's jet ski man): nearly round, a warm
   // amber-brown iris in the middle under the lid, white at its sides and a little below, sat low enough for a cap's brim.
   otter: { color: '#7A4424', width: 0.92, height: 0.92, iris: 1, irisX: 0.5, pupil: 0.6, irisY: -0.05, hood: 0.12, cheek: 0.1, tilt: 4, spacing: 0.88, y: -0.035 },
@@ -153,7 +153,7 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   hen: { color: '#6A3818', width: 1, height: 1, iris: 0.64, irisX: 0.15, pupil: 0.62, irisY: -0.3, hood: 1, cheek: 0, tilt: 10, spacing: 0.8, lidShow: 1, lidLine: 0.35, rim: 0.3, shine: 0.5, lashCount: 5, lashLength: 1.3 },
   // The pelican's (2026-12-13, the user's reference pelican): big and bright, set close over the bill, a warm brown
   // iris with white all round its sides and below.
-  pelican: { color: '#8A4A1C', width: 0.98, height: 1, iris: 0.86, irisX: 0.62, pupil: 0.56, irisY: -0.12, hood: 0.02, cheek: 0.1, tilt: 5, spacing: 0.95 },
+  pelican: { color: '#8A4A1C', width: 0.85, height: 0.785, iris: 0.93, irisX: 0.35, pupil: 0.67, irisY: -0.18, hood: 0.36, cheek: 0.1, tilt: 5, spacing: 0.93, y: -0.06 },
   // Every raccoon's (2026-12-11, lookEye, from the user's two reference raccoons, then tuned by the user in the lab):
   // big, the iris a little toward the nose and looking a little down.
   raccoon: { color: '#3E2416', width: 1, height: 0.97, iris: 0.98, irisX: 0.5, pupil: 0.72, irisY: -0.18, hood: 0.05, cheek: 0, tilt: 2, spacing: 0.92 },
@@ -165,7 +165,7 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   elephant: { color: '#3A2418', width: 0.95, height: 0.95, iris: 0.89, irisX: 0.2, pupil: 0.58, irisY: -0.3, hood: 0, cheek: 0.14, tilt: 8, spacing: 0.92 },
   // Every monkey's (2026-12-13, lookEye, matched on Muay Thai's coach to the user's reference monkey): big and wide
   // apart, a dark iris that is mostly pupil, white at its sides only. The iris and brow colors come from its fur (monkeyEye).
-  monkey: { color: '#4E3714', width: 1.05, height: 0.9, iris: 1, irisX: 0.6, pupil: 0.66, irisY: -0.12, hood: 0.2, cheek: 0.1, tilt: 0, spacing: 0.87 },
+  monkey: { color: '#4E3714', width: 0.9, height: 0.785, iris: 1, irisX: 0.6, pupil: 0.66, irisY: -0.12, hood: 0.2, cheek: 0.1, tilt: 0, spacing: 0.81 },
 }
 
 /** Every bear's eyes (2026-12-13, matched to the user's picture of a brown bear cub, tuned in the lab on Moon):
