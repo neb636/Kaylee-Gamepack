@@ -94,7 +94,7 @@ export class Patient {
     this.life = new FaceLife(this.rig)
     this.needs = NEEDS[id]
     this.pawUp = id === 'puppy'
-    const { body, head, armL, armR, tail, face } = this.rig
+    const { body, head, armL, armR, tail, face, skull } = this.rig
     const { R, headY } = face
     const H = this.H
     const c = 'chub' in look ? look.chub : 1
@@ -105,8 +105,9 @@ export class Patient {
     zone('belly', body, [0, 0.26 * H, 0.16 * H * c], 0.13 * H)
     zone('paw', armR, [0.05 * H, -0.15 * H, 0.02 * H], 0.075 * H)
     zone('hand', armL, [-0.05 * H, -0.15 * H, 0.02 * H], 0.07 * H)
-    if (tail) zone('tail', tail, [0, 0.1 * H, -0.06 * H], 0.08 * H)
-    if (id === 'pony') for (const s of [-1, 1]) zone('ear', head, [s * 0.5 * R, headY + 0.98 * R, -0.05 * R], 0.28 * R)
+    // (The sculpted pony's tail sweeps out to its side and down, and its ears stand where its own head puts them.)
+    if (tail) zone('tail', tail, skull ? [-0.2 * H, -0.12 * H, -0.12 * H] : [0, 0.1 * H, -0.06 * H], skull ? 0.11 * H : 0.08 * H)
+    if (id === 'pony') for (const [i, s] of [-1, 1].entries()) zone('ear', head, skull ? skull.ears[i] : [s * 0.5 * R, headY + 0.98 * R, -0.05 * R], (skull ? 0.34 : 0.28) * R)
     if (id === 'elephant') zone('nose', head, [0, headY - 0.62 * R, 1.5 * R], 0.32 * R)
     if (id === 'puppy') for (const s of [-1, 1]) zone('ear', head, [s * 0.94 * R, headY - 0.05 * R, 0], 0.3 * R)
 
@@ -114,8 +115,16 @@ export class Patient {
     // Two red glows on the cheeks (the thermometer).
     for (const s of [-1, 1]) {
       const g = new Mesh(bag.add(P.sphere(0.16 * R, '#fff', { scale: [1.3, 0.75, 0.35] })), bag.add(new MeshBasicMaterial({ color: '#FF3B5C', transparent: true, opacity: 0, depthWrite: false })))
-      g.position.set(s * 0.56 * R, headY - (id === 'pony' ? 0.08 : 0.2) * R, Math.sqrt(R * R - (0.56 * R) ** 2) + 0.03 * R)
-      g.rotation.y = Math.asin(s * 0.56)
+      if (skull) {
+        // (On a sculpted head the glow lies on the cheek's own blush, facing the way the cheek does.)
+        const cheek = skull.skin(...(skull.cheeks[s < 0 ? 0 : 1].slice(0, 2) as [number, number]))
+        g.position.set(cheek.at[0] + cheek.out[0] * 0.03 * R, cheek.at[1] + cheek.out[1] * 0.03 * R, cheek.at[2] + cheek.out[2] * 0.03 * R)
+        g.quaternion.setFromUnitVectors(tmp.set(0, 0, 1), new Vector3(...cheek.out))
+        g.scale.setScalar(1.35)
+      } else {
+        g.position.set(s * 0.56 * R, headY - (id === 'pony' ? 0.08 : 0.2) * R, Math.sqrt(R * R - (0.56 * R) ** 2) + 0.03 * R)
+        g.rotation.y = Math.asin(s * 0.56)
+      }
       head.add(g)
       this.glow.push(g)
     }
@@ -139,7 +148,9 @@ export class Patient {
       const bodyMud = new Blobs('#8A6248', 16, body, bag, 0)
       const headMud = new Blobs('#8A6248', 8, head, bag, 0)
       for (const [x, y, z, r] of [[-0.09, 0.38, 0.15, 0.05], [0.1, 0.3, 0.15, 0.06], [-0.02, 0.22, 0.17, 0.05], [0.13, 0.45, 0.08, 0.04], [-0.14, 0.27, 0.07, 0.05], [-0.09, 0.1, 0.06, 0.045], [0.1, 0.06, 0.06, 0.05], [0.05, 0.47, 0.13, 0.035]]) bodyMud.add(new Vector3(x * H, y * H, z * H), r * H)
-      for (const [x, y, z, r] of [[-0.55, 0.15, 0.75, 0.2], [0.6, -0.1, 0.72, 0.18], [0.2, 0.55, 0.8, 0.16], [-0.25, -0.5, 0.9, 0.15]]) headMud.add(new Vector3(x * R, headY + y * R, z * R), r * R)
+      // (A sculpted head's mud sits on its own face: a temple, a cheek, the forehead, the side of the muzzle; clear of the eyes.)
+      if (skull) for (const [x, y, r] of [[-0.82, 0.42, 0.19], [0.66, -0.42, 0.18], [0.22, 0.6, 0.15], [-0.3, -0.62, 0.15]]) headMud.add(new Vector3(...skull.skin(x * R, headY + y * R).at), r * R)
+      else for (const [x, y, z, r] of [[-0.55, 0.15, 0.75, 0.2], [0.6, -0.1, 0.72, 0.18], [0.2, 0.55, 0.8, 0.16], [-0.25, -0.5, 0.9, 0.15]]) headMud.add(new Vector3(x * R, headY + y * R, z * R), r * R)
       this.mud.push(bodyMud, headMud)
     }
     if (id === 'elephant') {
@@ -186,8 +197,9 @@ export class Patient {
     if (this.bow) this.bow.removeFromParent()
     const { R, headY } = this.rig.face
     const b = solid(buildBowGeometry(color, 0.9), bag, 2)
-    b.position.set(0.35 * R, headY + 0.92 * R, 0.25 * R)
-    b.rotation.set(0.1, 0, -0.35)
+    const spot = this.rig.skull?.bow
+    b.position.set(...(spot?.at ?? [0.35 * R, headY + 0.92 * R, 0.25 * R]))
+    b.rotation.set(...(spot?.rot ?? [0.1, 0, -0.35]))
     this.rig.head.add(b)
     this.bow = b
   }

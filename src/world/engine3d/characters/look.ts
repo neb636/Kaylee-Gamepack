@@ -201,8 +201,12 @@ export interface Look {
   /** A big smile showing the top teeth (Joy): it stretches when they talk. */
   smile?: 'teeth'
   /** A fox sculpted in more detail (every fox in the game: fox.ts): cupped pointed ears, a white snout, puffy pink cheeks, brows, brown paws and
-   *  a big bushy tail. Without it, the plain fox. */
+   *  a big bushy tail. Without it, the plain fox. On a pony: the foal from the user's picture (pony.ts): a foal's head with a big
+   *  soft muzzle, a blaze, leaf ears, a swept forelock, a flowing tail and hooves. Without it, the plain pony. */
   sculpted?: boolean
+  /** A sculpted pony's muzzle (a soft grey-mauve unless set); it fades into the coat. `light` is its blaze and chest, `dark` its
+   *  hooves, `ear` the hollow of its ears. */
+  muzzle?: string
   /** A sculpted fox's puffy cheeks in its light fur instead of pink (Gan and Ken). */
   cheeks?: 'white'
   /** A sculpted fox's paws in another color than its brown socks (the Arctic fox's, its own fur). */

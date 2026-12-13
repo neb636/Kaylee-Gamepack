@@ -105,7 +105,7 @@ pose (lean, settle); never jump between poses in one frame.
     `EYE_FOR`.
   - **Matched to the user's pictures on 2026-12-13, one animal each, and shared by every look of that animal with no
     `eye` of its own:** the pony (green iris, a fan of five fine lashes on a look with `lashes`, dark `bold` brows from
-    the mane, `ponyBrow`), the panda (a small button eye that is nearly all iris in a big patch, no brows,
+    the mane, `ponyBrow`; the sculpted foal has its own brown `eye`, see `PATIENT_LOOKS.pony`), the panda (a small button eye that is nearly all iris in a big patch, no brows,
     `PANDA_EYE`), the hen (big white eyeballs, a small iris looking in to the beak under a shown lid, fine lashes), the
     otter (amber-brown, long `bold` brows), the gecko (wide apart, amber, a fold of skin for a brow in the skin's own
     color, `geckoEye`) and the tortoise (wide open, red-brown, a heavy dark lid line, thin high brows). Looks that

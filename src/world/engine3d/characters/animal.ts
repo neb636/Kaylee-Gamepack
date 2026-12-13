@@ -24,6 +24,7 @@ import { longHair } from './hair'
 import { addEyes, liftBrow, EYE, eyeProps, lookEye } from './eyes'
 import { seaOtterBody, seaOtterHead, seaOtterTail } from './seaOtter'
 import { officerCap } from './officer-cap'
+import { ponyArm, ponyBody, ponyHead, ponyTail, type PonySkull } from './pony'
 import { PELICAN, pelicanBody, pelicanHead, pelicanTail, pelicanWing, type BeakSwing } from './pelican'
 import { WEARABLES, type Look, type PaintColor, type PaintPart, type Wearable } from './look'
 
@@ -84,6 +85,9 @@ export interface Rig {
    *  the top of the head under the hair (a hat's middle, with the hat's inner radius `hat`), the tip of the nose (a dab
    *  of cream), between the eyes on the face (sunglasses). */
   spots?: { crown: V3; hat: number; nose: V3; eyes: V3 }
+  /** Where things sit on a code-built head that isn't a ball (the sculpted pony's, pony.ts): its face under any point,
+   *  its ears, its cheeks and where a bow goes (the vet pins mud, a glow and a bow to these). */
+  skull?: PonySkull
   /** A modelled toy's own ears (the modelled Mom's stick out at her temples): a hat tucks them under it. */
   ears?: Object3D[]
   /** A modelled head the barber can work on (the modelled Dad's, dad-model.ts; games/barber/mane.ts wears it). His own
@@ -371,6 +375,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const bird = look.species === 'hornbill' || look.species === 'tern' || look.species === 'hen'
   const tern = look.species === 'tern'
   const polar = look.species === 'polarbear'
+  /** The sculpted pony (pony.ts): its own head, legs, arms and tail on the rig's body. */
+  const foal = look.species === 'pony' && !!look.sculpted
+  let skull: PonySkull | undefined
   /** Paws and hooves in the dark color (a polar bear's are furry and light, like its fur). */
   const darkPaws = look.species === 'unicorn' || look.species === 'buffalo' || look.species === 'panda' || look.species === 'pony' || (look.species === 'bear' && !look.cub) || look.species === 'moose' || look.species === 'raccoon' || look.species === 'beaver'
 
@@ -443,6 +450,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     }
   } else if (seaOtter) {
     torso.push(...seaOtterBody(look, round))
+  } else if (foal) {
+    // (pony.ts: the tummy with its cream chest, and legs that end in hooves. Clothes go over it as on anyone.)
+    torso.push(...ponyBody(look, c, round))
   } else {
     const legColor = look.species === 'panda' ? look.dark : look.fur
     const feetColor = look.sculpted ? (look.paws ?? FOX_SOCK) : darkPaws ? look.dark : look.species === 'tortoise' || look.cub ? look.fur : look.light
@@ -574,6 +584,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       parts.push(...pelicanWing(look, s))
     } else if (look.species === 'hornbill') {
       parts.push(...hornbillWing(look, s))
+    } else if (foal) {
+      parts.push(...ponyArm(look, s))
+      if (o) parts.push(P.sphere(0.068 * H, o.color, { at: [s * 0.004 * H, -0.015 * H, 0] }))
     } else if (bird) {
       parts.push(P.sphere(0.08 * H, look.fur, { at: [s * 0.02 * H, -0.09 * H, 0], rot: [0, 0, s * 0.3], scale: [0.5, 1.35, 0.95] }))
       parts.push(P.sphere(0.04 * H, look.light, { at: [s * 0.05 * H, -0.18 * H, 0.02 * H], scale: [0.6, 1, 0.9] }))
@@ -709,6 +722,19 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       break
     }
     case 'pony': {
+      if (look.sculpted) {
+        // (pony.ts: the foal's head, its smile, its forelock and mane, and the tail.)
+        const face = ponyHead(look, f)
+        head.push(...face.outlined)
+        headPlain.push(...face.plain)
+        mouthAt = face.mouth
+        rest.push(...face.smile)
+        locks.push(...face.locks)
+        skull = face.skull
+        tailRoot = [0, 0.26 * H, -0.13 * H * round[2]]
+        tail.push(ponyTail(look, tailRoot))
+        break
+      }
       const mane = look.mane ?? [look.dark]
       const m = (i: number) => mane[i % mane.length]
       head.push(P.sphere(R, look.fur, { at: [0, headY, 0] }, 26))
@@ -1233,7 +1259,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const brows = addEyes(eyeGroup, eyeLook, face, at, bag)
   if (brows) headPivot.add(brows)
   // Sized for silly faces (face.ts).
-  eyeGroup.userData.eyeBox = { size: eyeSize * eye.height, x: eyeX, z: on(eyeX, eyeY, lift)[2] + 0.07 * R }
+  eyeGroup.userData.eyeBox = { size: eyeSize * eye.height, x: eyeX, z: (skull ? skull.skin(eyeX, headY + eyeY).at[2] : on(eyeX, eyeY, lift)[2]) + 0.07 * R }
   const mouthGroup = new Group()
   const talk = new Group()
   for (const m of [mouthGroup, talk]) m.position.set(...mouthAt)
@@ -1256,6 +1282,13 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         liftBrow(brows, 0, (accent * 0.022 + gesture(armL) * 0.04) * R)
         liftBrow(brows, 1, (accent * 0.016 + gesture(armR) * 0.04) * R)
       }
+    }
+  }
+  if (foal) {
+    // Its small open smile opens a little more with its voice, and comes forward so it stays on the lips.
+    expression = (level) => {
+      mouthGroup.scale.set(1 + 0.1 * level, 1 + 0.8 * level, 1)
+      mouthGroup.position.z = mouthAt[2] + 0.04 * R * level
     }
   }
   let beak: Rig['beak']
@@ -1282,7 +1315,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   // pony's mane grows from the top of its head (a brush fluffs it up).
   let maneGroup: Group | null = null
   if (locks.length) {
-    maneGroup = pivoted(locks, look.species === 'pony' ? [0, headY + 0.6 * R, 0] : [0, headY + 0.5 * R, -0.6 * R], bag, px)
+    // (The sculpted pony's forelock sits higher: from a lower pivot it fluffs up off the brow, not down over the eyes.)
+    maneGroup = pivoted(locks, foal ? [0, headY + 0.8 * R, 0] : look.species === 'pony' ? [0, headY + 0.6 * R, 0] : [0, headY + 0.5 * R, -0.6 * R], bag, px)
     headPivot.add(maneGroup)
   }
   armL.add(solidMix(arm.L, [], bag, px))
@@ -1292,7 +1326,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     tailGroup = pivoted(tail, look.species === 'unicorn' ? [0, 0.29 * H, -0.15 * H] : tailRoot, bag, px, tailPlain)
     body.add(tailGroup)
   }
-  return { root, body, head: headPivot, eyes: eyeGroup, mouth: mouthGroup, talk, expression, open: (!!look.open || look.smile === 'teeth') && rest.length > 0, beak, armL, armR, tail: tailGroup, mane: maneGroup, height: H, radius: penguin ? 0.3 * H : 0.16 * H * c, phone: phoneGroup, face: { R, headY, mouth: mouthAt } }
+  return { root, body, head: headPivot, eyes: eyeGroup, mouth: mouthGroup, talk, expression, open: (!!look.open || look.smile === 'teeth') && rest.length > 0, beak, armL, armR, tail: tailGroup, mane: maneGroup, height: H, radius: penguin ? 0.3 * H : 0.16 * H * c, phone: phoneGroup, face: { R, headY, mouth: mouthAt }, skull }
 }
 
 /** A five-petal flower (with two leaves behind it) printed on a surface at `at`, turned by `rot` to face out. */

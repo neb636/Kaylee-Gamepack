@@ -67,7 +67,13 @@ export const LOOKS: Record<string, Look> = {
  *  with a chocolate mane, and a baby elephant (Thailand's animal), grey-lilac and round. */
 export const PATIENT_LOOKS = {
   puppy: { species: 'puppy', height: 0.9, chub: 1.1, fur: '#F4C47E', light: '#FFF1DC', dark: '#4A3640', ear: '#D99A55', open: true },
-  pony: { species: 'pony', height: 0.98, fur: '#E9B486', light: '#FFF0E0', dark: '#8A5A4A', ear: '#FFC2C8', mane: ['#9A5E4E', '#B87A62'], hair: 'medium', lashes: true },
+  // The foal from the user's picture (2026-12-13, pony.ts): honey-tan with a cream blaze, a grey-mauve muzzle, a chestnut
+  // forelock, and the picture's eyes (big and wide-set, a warm brown iris by the nose with a big pupil, one shine, short
+  // fine lashes, thin taupe brows set high).
+  pony: {
+    species: 'pony', sculpted: true, height: 0.98, fur: '#EDB682', light: '#FFF2E0', dark: '#8A6A5B', ear: '#96675E', muzzle: '#C2B1AA', mane: ['#8C5E47', '#B4866A'], hair: 'medium', lashes: true,
+    eye: { color: '#8A4E28', width: 1.12, height: 1.04, iris: 1.02, irisX: 0.08, pupil: 0.6, irisY: -0.16, hood: 0.3, cheek: 0.1, tilt: 5, spacing: 1.2, y: 0.09, lashCount: 7, lashLength: 0.7, lidLine: 0.3, shine: 0.6, brow: { style: 'soft', color: '#A27E66', gap: 1.45, angle: -5, length: 0.62, thickness: 1.6, arch: 0.28, inner: 0.8, outer: 0.5, soft: 0.6 } },
+  },
   elephant: { species: 'elephant', height: 0.92, chub: 1.25, fur: '#B9B3D6', light: '#E4E0F2', dark: '#9C95C4', ear: '#FFB8CC', lashes: true },
 } as const satisfies Record<string, Look>
 
