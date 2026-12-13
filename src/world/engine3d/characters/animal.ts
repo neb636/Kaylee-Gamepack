@@ -12,11 +12,12 @@
 // body rounder (Mom, and Jum the elephant).
 import { Color, CurvePath, Euler, Group, LineCurve3, Matrix4, Quaternion, TubeGeometry, Vector3, type BufferGeometry, type Mesh, type Object3D } from 'three'
 import type { Bag } from '../dispose'
-import { bake, blobShadow, P, solidMix, type PartOpts, type V3 } from '../geo'
+import { bake, blobShadow, P, solid, solidMix, type PartOpts, type V3 } from '../geo'
+import { outlineMaterial } from '../outline'
 import { mooseAntler } from './moose'
 import { bellyPatch, beaverTail } from './beaver'
 import { raccoonHead, raccoonTail, raccoonTummy } from './raccoon'
-import { HORNBILL_SHOULDER, HORNBILL_TAIL, hornbillBody, hornbillHead, hornbillTail, hornbillWing } from './hornbill'
+import { HORNBILL_SHOULDER, HORNBILL_TAIL, hornbillBody, hornbillHead, hornbillSatchel, hornbillTail, hornbillWing, STRAP_SINK } from './hornbill'
 import { buffaloHead } from './buffalo'
 import { FOX_SOCK, foxHead, foxTail } from './fox'
 import { longHair } from './hair'
@@ -395,6 +396,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const tailPlain: Parts = []
   /** Where the tail pivots (body-local): it wags from its root. */
   let tailRoot: V3 = [0, 0, 0]
+  /** A satchel's strap lying on the body (its outline only shows round the body's edge). */
+  let strap: BufferGeometry | null = null
   const phone: Parts = []
   const phonePlain: Parts = []
 
@@ -1096,7 +1099,13 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       for (const s of [-1, 1]) head.push(P.torus(rr, 0.03 * R, c, { at: on(s * eyeX, eyeY, 0.06 * R), rot: turnTo(s * eyeX) }))
       head.push(P.capsule(0.025 * R, eyeX * 2 - rr * 2, c, { at: on(0, eyeY + 0.03 * R, 0.08 * R), rot: [0, 0, Math.PI / 2] }))
     }
-    if (e === 'mailbag') {
+    if (e === 'mailbag' && look.species === 'hornbill') {
+      // (Cut to its own body, in hornbill.ts.)
+      const b = hornbillSatchel(look)
+      torso.push(...b.outlined)
+      torsoPlain.push(...b.plain)
+      strap = b.strap
+    } else if (e === 'mailbag') {
       // A postman's satchel: a strap across the chest from the right shoulder to the left hip, and the bag on that hip
       // with its flap, a letter peeking out and a pink stamp on it.
       const tan = '#C98A55'
@@ -1206,6 +1215,13 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   armR.position.set(shoulder[0], shoulder[1], shoulder[2])
   root.add(blobShadow((penguin ? 0.3 : 0.2 * c) * H * 1.3, bag), body)
   body.add(solidMix(torso, torsoPlain, bag, px), headPivot, armL, armR)
+  if (strap) {
+    const g = solid(strap, bag, px)
+    const hull = g.children[1] as Mesh
+    hull.userData.hullBias = -STRAP_SINK * H
+    hull.material = outlineMaterial(px, undefined, -STRAP_SINK * H)
+    body.add(g)
+  }
   const phoneGroup = phone.length ? solidMix(phone, phonePlain, bag, px) : null
   if (phoneGroup) body.add(phoneGroup)
   headPivot.add(solidMix(head, headPlain, bag, px))
