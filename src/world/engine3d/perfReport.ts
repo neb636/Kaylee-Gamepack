@@ -2,11 +2,14 @@
 // and roughly why (src/perf-log.ts sends it). View3D feeds it each drawn frame; a new section, leaving, hiding the page or
 // a lost GPU ends the report. Counters and one small histogram: nothing is allocated per frame.
 //
-// Left out, so the numbers mean "while she played": the first second (shaders, first uploads), idle time at the 30 fps
-// cap, paused and hidden time. Visits under 5 s aren't reported.
+// Left out, so the numbers mean "while she played": idle time at the 30 fps cap, paused and hidden time, and the first
+// second (shaders, first uploads), which has its own number. Visits under 5 s aren't reported.
+//
+// Frame times say how often we asked for a frame, not when it was ready: gpuWatch.ts times the GPU and the touch.
 import { logPerf, runMinute, type PerfSummary } from '../../perf-log'
 import { onScene, sceneNow } from '../diary'
 import { flag } from './flags'
+import { takeShadows, type DelaySink, type GpuWatch } from './gpuWatch'
 
 const MIN_S = 5
 const SETTLE_MS = 1000
@@ -20,14 +23,40 @@ const BLOCKS = 3
 const LONG_S = 90
 /** Frame times in whole ms, up to the longest one counted. */
 const BUCKETS = GAP_MS + 1
+/** The frame that ends idling comes 33 ms after the one before it; longer than this and it was late. */
+const WAKE_MS = 50
+/** Fewer samples than this is luck, not a measurement. */
+const MIN_SAMPLES = 5
 
 const LABS = new Set(['lab', 'characters', 'dialogue', 'puppets', 'sections'])
 const round = (x: number, to = 10) => Math.round(x * to) / to
 
-export class FrameStats {
+/** How long things took, in whole ms. */
+class Times {
+  private hist = new Uint32Array(BUCKETS)
+  n = 0
+  add(ms: number) {
+    this.n++
+    this.hist[Math.max(0, Math.min(BUCKETS - 1, Math.round(ms)))]++
+  }
+  /** The time that `share` of them stayed within. */
+  within(share: number) {
+    let left = this.n * share
+    for (let i = 0; i < BUCKETS - 1; i++) if ((left -= this.hist[i]) <= 0) return i
+    return BUCKETS - 1
+  }
+}
+
+export class FrameStats implements DelaySink {
   frames = 0
   ms = 0
-  private hist = new Uint32Array(BUCKETS)
+  private times = new Times()
+  private gpu = new Times()
+  private touch = new Times()
+  private touchWorst = 0
+  private low = Infinity
+  private secondMs = 0
+  private secondFrames = 0
   private slow = 0
   private hitches = 0
   private worst = 0
@@ -41,13 +70,20 @@ export class FrameStats {
   private blockMs = new Float64Array(BLOCKS)
   private block = 0
 
-  add(ms: number, update: number, render: number, calls: number, tris: number) {
+  add(ms: number, update: number, render: number, calls: number, tris: number, touching = false) {
     this.frames++
     this.ms += ms
-    this.hist[Math.min(BUCKETS - 1, Math.round(ms))]++
+    this.times.add(ms)
+    if (touching && ms > this.touchWorst) this.touchWorst = ms
     if (ms > SLOW_MS) this.slow++
     if (ms > HITCH_MS) this.hitches++
     if (ms > this.worst) this.worst = ms
+    this.secondMs += ms
+    this.secondFrames++
+    if (this.secondMs >= 1000) {
+      this.low = Math.min(this.low, (this.secondFrames * 1000) / this.secondMs)
+      this.secondMs = this.secondFrames = 0
+    }
     this.update += update
     this.render += render
     this.calls += calls
@@ -64,10 +100,9 @@ export class FrameStats {
     this.blockFrames[this.block]++
   }
 
-  private p95() {
-    let left = this.frames * 0.95
-    for (let i = 0; i < BUCKETS - 1; i++) if ((left -= this.hist[i]) <= 0) return i
-    return Math.round(this.worst)
+  delay(gpu: number, touch?: number) {
+    this.gpu.add(gpu)
+    if (touch !== undefined) this.touch.add(touch)
   }
 
   summary() {
@@ -78,11 +113,15 @@ export class FrameStats {
     return {
       seconds: round(seconds),
       fps: round((this.frames * 1000) / Math.max(1, this.ms)),
-      frame_p95_ms: this.p95(),
+      ...(this.low < Infinity ? { fps_low: round(this.low) } : {}),
+      frame_p95_ms: this.times.within(0.95),
       slow_pct: round((this.slow / n) * 100),
       hitches: this.hitches,
       worst_ms: Math.round(this.worst),
       ...(seconds >= LONG_S ? { fps_first: round((this.firstFrames * 1000) / this.firstMs), fps_last: round((lastFrames * 1000) / lastMs) } : {}),
+      ...(this.gpu.n >= MIN_SAMPLES ? { gpu_ms: this.gpu.within(0.5), gpu_p95_ms: this.gpu.within(0.95) } : {}),
+      ...(this.touch.n >= MIN_SAMPLES ? { touch_ms: this.touch.within(0.5), touch_p95_ms: this.touch.within(0.95) } : {}),
+      ...(this.touchWorst ? { touch_worst_ms: Math.round(this.touchWorst) } : {}),
       update_ms: round(this.update / n, 100),
       render_ms: round(this.render / n, 100),
       calls: Math.round(this.calls / n),
@@ -100,15 +139,19 @@ export class PerfReport {
   /** The address while the scene was on screen: by the time a report ends, the page may already say where she went. */
   private link = location.href
   private prev = NaN
+  /** The last frame at the idle cap: the next full-rate one answers her finger, and a stall there is felt. */
+  private idled = NaN
+  private startWorst = 0
   private settleUntil = NaN
   private drops = 0
   private dprStart: number
-  private readyMs: number | undefined
+  /** Null once it has been reported: only the first report says how long the world took to build. */
+  private readyMs: number | null | undefined
   private switches = overrides()
   private offScene: () => void
 
   /** `since`: when the world began to be built (performance.now()), for how long it took to show. */
-  constructor(private dpr: number, private since = performance.now()) {
+  constructor(private dpr: number, private since = performance.now(), private gpu?: GpuWatch) {
     this.dprStart = dpr
     this.offScene = onScene(() => {
       const now = sceneNow()
@@ -136,14 +179,28 @@ export class PerfReport {
       this.readyMs = Math.round(performance.now() - this.since)
       this.settleUntil = now + SETTLE_MS
     }
-    const ms = now - this.prev
+    const { prev, idled } = this
     this.prev = counts ? now : NaN
-    if (counts && ms < GAP_MS && now > this.settleUntil) this.stats.add(ms, update, render, calls, tris)
+    this.idled = counts ? NaN : now
+    const shadow = takeShadows()
+    if (!counts) {
+      this.gpu?.forget()
+      return
+    }
+    const woke = now - idled > WAKE_MS
+    const from = woke ? idled : prev
+    const ms = now - from
+    if (from < this.settleUntil) {
+      if (ms < GAP_MS) this.startWorst = Math.max(this.startWorst, ms)
+    } else if (ms < GAP_MS) this.stats.add(ms, update, render, calls + shadow.calls, tris + shadow.tris, this.gpu?.touchedSince(from))
+    if (now > this.settleUntil) this.gpu?.drawn(this.stats)
+    else this.gpu?.forget()
   }
 
   /** Nothing is being drawn (paused): the next frame starts a fresh interval. */
   skip() {
-    this.prev = NaN
+    this.prev = this.idled = NaN
+    this.gpu?.forget()
   }
 
   /** The engine gave up some of the picture to keep up (a lower pixel ratio, cheaper edges). */
@@ -155,14 +212,15 @@ export class PerfReport {
   /** Sends what was measured, if it's enough to mean something, and starts again. */
   end(ended: PerfSummary['ended']) {
     const { stats, scene, drops, dprStart } = this
-    this.prev = NaN
+    this.prev = this.idled = NaN
+    if (ended === 'hidden' || ended === 'gpu_lost') this.gpu?.drop()
     if (stats.frames === 0) return
     this.stats = new FrameStats()
     this.drops = 0
     this.dprStart = this.dpr
     if (stats.ms < MIN_S * 1000 || LABS.has(scene.place)) return
     const ready = this.readyMs
-    this.readyMs = 0 // only the first report says how long the world took to build
+    this.readyMs = null
     logPerf({
       ...scene,
       ...stats.summary(),
@@ -170,7 +228,7 @@ export class PerfReport {
       quality_drops: drops,
       dpr_start: dprStart,
       dpr_end: this.dpr,
-      ...(ready ? { ready_ms: ready } : {}),
+      ...(typeof ready === 'number' ? { ready_ms: ready, start_worst_ms: Math.round(this.startWorst) } : {}),
       ...(this.switches ? { overrides: this.switches } : {}),
       ended,
       link: this.link,
@@ -179,6 +237,7 @@ export class PerfReport {
 
   dispose() {
     this.end('away')
+    this.gpu?.dispose()
     this.offScene()
     document.removeEventListener('visibilitychange', this.onHide)
     window.removeEventListener('pagehide', this.onLeave)

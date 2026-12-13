@@ -109,7 +109,7 @@ export function postHogLink(project, pr, host = 'https://us.posthog.com') {
     source: {
       kind: 'EventsQuery',
       event: 'perf_report',
-      select: ['timestamp', ...['build', 'verdict', 'fps', 'slow_pct', 'quality_drops', 'place', 'activity', 'section', 'device', 'run', 'link'].map(p)],
+      select: ['timestamp', ...['build', 'verdict', 'fps', 'slow_pct', 'gpu_ms', 'touch_ms', 'touch_worst_ms', 'quality_drops', 'place', 'activity', 'section', 'device', 'run', 'link'].map(p)],
       where: [`properties.build = 'pr-${pr}' or toString(properties.review) = '${pr}'`],
       orderBy: ['timestamp DESC'],
       after: '-30d',
@@ -145,13 +145,20 @@ export function compareScene(entries, hash, build, commit) {
     const words = []
     if (live) {
       const d = Math.round(pr.fps) - Math.round(live.fps)
-      words.push(Math.abs(d) < 3 ? 'same speed' : `${Math.abs(d)} ${d < 0 ? 'slower' : 'faster'}`)
+      words.push(Math.abs(d) < 3 ? 'same frame rate' : `${Math.abs(d)} fps ${d < 0 ? 'slower' : 'faster'}`)
+      // A frame rate can be the same while the GPU runs behind her finger. (A report from before this was measured has neither.)
+      if (pr.touch && live.touch) {
+        const t = pr.touch - live.touch
+        words.push(Math.abs(t) < 15 ? 'same touch delay' : `${t > 0 ? 'laggier' : 'quicker'} to the touch (${live.touch} → ${pr.touch} ms)`)
+      }
+      if (pr.gpu && live.gpu && pr.gpu - live.gpu >= 4 && pr.gpu >= live.gpu * 1.5) words.push(`the GPU works harder (${live.gpu} → ${pr.gpu} ms)`)
       if (pr.drops > live.drops) words.push('picture got blurrier to keep up')
       else if (pr.drops < live.drops) words.push('picture stays sharper')
     } else if (pr.drops) words.push('picture got blurrier to keep up')
+    if (pr.freeze >= 150 && pr.freeze - (live?.freeze ?? 0) >= 75) words.push(`froze for ${(pr.freeze / 1000).toFixed(1)} s under your finger`)
     say = words.join(', ')
   }
-  return { pr, live, say, worse: /slower|blurrier/.test(say) }
+  return { pr, live, say, worse: /slower|blurrier|laggier|harder|froze/.test(say) }
 }
 
 /** The card: `scenes` from reviewScenes(). */
@@ -163,7 +170,7 @@ export function scenesCard({ scenes, pr, project, esc }) {
 <div class="two"><a class="pill" href="../${esc(s.hash)}">Play new<b class="fps" data-side="pr"></b></a>${s.live ? `<a class="pill" href="../../../?review=${esc(pr)}${esc(s.hash)}">Play live<b class="fps" data-side="live"></b></a>` : '<span class="meta">Not in the live app yet</span>'}</div>
 <p class="meta say"></p></div>`)
     .join('\n')
-  return `<h2>New vs live</h2><p class="meta">Play a scene for 5 seconds or more, then come back: its frame rate shows here. Live is optional.</p>
+  return `<h2>New vs live</h2><p class="meta">Play a scene for 5 seconds or more, with some dragging and tapping, then come back: how it ran shows here. Live is optional.</p>
 ${rows}${more ? `<p><a href="${esc(more)}">More in PostHog</a></p>` : ''}`
 }
 

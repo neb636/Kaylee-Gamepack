@@ -109,6 +109,9 @@ const taggedTester = perfOnly ? hasTag('gamepack.tester') : isPostHogEnabled && 
 const knownTester = sendsPerf && !taggedTester && !cleared.has('tester') && TESTER_IDS.has(savedDistinctId() ?? '')
 if (knownTester && !perfOnly) saveTag('gamepack.tester')
 export const isTester = taggedTester || knownTester
+/** Also time the GPU and the touch (src/world/engine3d/gpuWatch.ts)? Only where a build is being judged: a PR preview, the
+ *  live site opened from a review page, a tester's browser. It's a little extra work, so never while she plays. */
+export const timesLag = perfOnly || reviewOf !== null || isTester
 let isTargetAudience = !isTester && (perfOnly ? hasTag('gamepack.target-audience') : isPostHogEnabled && tag('gamepack.target-audience', 'target_audience'))
 /** No play data from this tab. */
 const quiet = isTester || reviewOf !== null
