@@ -6,7 +6,7 @@
 // waves and curls, the crest of fur lags and bounces, the ears flick, the brows move with his eyes, and the lantern
 // swings on its cord from the tip of its stick.
 import { Euler, Group, Quaternion, Vector3 } from 'three'
-import { bell, clamp, damp, smooth } from '../../../../../../sdk'
+import { bell, clamp, damp, lerp, smooth, smoothstep } from '../../../../../../sdk'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { FilmActor } from '../../../../../engine3d/characters/actor'
 import type { Hit } from '../runner'
@@ -23,6 +23,12 @@ export interface RunPose {
   roll: number
   /** How far through the second jump's flip (0 none .. 1 done). */
   flip: number
+  /** Cartwheel, open-arm drum turn, and signed time around a palm strike. */
+  kick?: number
+  kickDir?: number
+  spin?: number
+  chop?: number | null
+  squash?: number
   /** A lane hop's way (-1 left, 1 right, 0 none) and how far through it (0..1). */
   hop: number
   hopK: number
@@ -153,15 +159,30 @@ export class HouHou {
     const hitK = p.hit === 'none' ? 0 : p.hitK
     const stumble = p.hit === 'stumble' ? bell(hitK) : 0
     const bonk = p.hit === 'bonk' ? bell(Math.min(1, hitK * 1.6)) * (1 - hitK * 0.4) : 0
+    const kick = p.kick ?? 0
+    // He faces away from us. His left leg is on the right of the screen.
+    const side = -(p.kickDir ?? 0)
+    const plant = bell(clamp(kick / 0.57))
+    const wheel = smoothstep(0.23, 1, kick)
+    const spin = p.spin ?? 0
+    const star = Math.sqrt(Math.max(0, bell(spin)))
+    const c = p.chop ?? 1
+    const swing = smoothstep(-0.18, 0.055, c)
+    const strike = smoothstep(-0.54, -0.26, c) * (1 - smoothstep(0.07, 0.26, c))
+    const gather = (1 - swing) * strike
+    const cut = swing * strike
+    const squash = p.squash ?? 0
+    const spring = Math.sin(squash * Math.PI * 2) * squash
     const runBob = Math.abs(Math.sin(ph)) * 0.035 * wr
     b.spin.rotation.set(
-      0.2 * wr + 0.08 * wa + TAU * flip + TAU * smooth(roll) + 0.55 * stumble - 0.35 * bonk + KITE_TIP * wk,
-      Math.sin(ph) * 0.1 * wr,
-      hopLean * this.wRun + Math.sin(ph) * 0.05 * wr + Math.sin(t * 2.1) * 0.06 * wk,
+      0.2 * wr + 0.08 * wa - 0.24 * gather + 0.58 * cut + TAU * flip + TAU * smooth(roll) + 0.55 * stumble - 0.35 * bonk + KITE_TIP * wk,
+      Math.sin(ph) * 0.1 * wr + TAU * smooth(spin) + 0.8 * gather - 0.8 * cut,
+      side * (0.38 * plant + TAU * wheel) + 0.35 * gather - 0.4 * cut + hopLean * this.wRun + Math.sin(ph) * 0.05 * wr + Math.sin(t * 2.1) * 0.06 * wk,
     )
-    b.spin.position.y = SPIN_Y + runBob - 0.12 * rollW
+    b.spin.position.y = SPIN_Y + runBob - 0.12 * rollW + spring * 0.065
     // (Curled into a ball, he shrinks round his middle.)
-    b.spin.scale.setScalar(1 - 0.12 * rollW)
+    const scale = 1 - 0.12 * rollW
+    b.spin.scale.set(scale - 0.13 * spring, scale + 0.22 * spring, scale - 0.13 * spring)
 
     // ---- Legs ------------------------------------------------------------------------------------------------------
     for (let i = 0; i < 2; i++) {
@@ -183,7 +204,12 @@ export class HouHou {
       knee = knee * (1 - wk) + wk * (0.5 + Math.sin(t * 5 + i * 2.2 + 1) * 0.3)
       // A stumble kicks one leg out; a bonk sits him back.
       hipX += -0.6 * stumble * (i === 0 ? 1 : -0.3) + 0.5 * bonk
-      const splay = 0.06 * s + 0.12 * s * wk + (p.hop ? -p.hop * 0.15 * bell(p.hopK) : 0) * this.wRun
+      // One foot plants on the battlement, the other knee drives through. Split the legs
+      // in the drum turn and pull the leading knee up into the palm strike.
+      const extend = s === side ? plant : 0
+      hipX = lerp(hipX, 0, extend) + s * (0.68 * star + 0.85 * strike)
+      knee = lerp(knee, 0.05, Math.max(extend, star))
+      const splay = s * (extend * 1.35 + 0.72 * star) + 0.06 * s + 0.12 * s * wk + (p.hop ? -p.hop * 0.15 * bell(p.hopK) : 0) * this.wRun
       this.legPath(i, hipX, knee, splay)
     }
 
@@ -202,7 +228,12 @@ export class HouHou {
     frX = frX * (1 - rollW) + rollW * -1.2
     frZ = frZ * (1 - rollW) + rollW * 0.35
     frZ += stumble * 1.4 * Math.sin(t * 18) * 0.5 + bonk * 0.9
+    // Gather high beside his ear, then lead the turn with the free hand.
+    frX = lerp(frX, -1.55, cut)
+    frZ = lerp(frZ, 1.55, Math.max(star, plant))
+    frZ = lerp(frZ, 2.62 - swing * 2.27, strike)
     aR.set(frX, 0, frZ)
+    b.hands[1].scale.setScalar(1 + 0.55 * strike)
     // The lantern arm: held out in front when he holds it (so she sees it), steadier when running.
     const hold = this.wHold
     let lnX = aL.x + hold * -0.5 * (1 - Math.min(1, Math.abs(aL.z) / 1.4))
@@ -217,17 +248,18 @@ export class HouHou {
     lnX = lnX * (1 - rollW) + rollW * -1.2
     lnZ = lnZ * (1 - rollW) + rollW * -0.35
     lnZ -= stumble * 1.2 + bonk * 0.7
-    aL.set(lnX, 0, lnZ)
+    lnZ = lerp(lnZ, -1.64, Math.max(star, strike))
+    aL.set(lnX + cut * 0.95, 0, lnZ)
     const elbowR = (0.35 + 1.0 * wr * (0.6 + 0.4 * Math.max(0, -pump))) * (1 - wk) + wk * KITE_ARM.elbow + 0.9 * rollW
     const elbowL = (0.5 * hold + 0.25) * (1 - wk) + wk * 0.4 + 0.5 * wr + 0.9 * rollW
-    this.armPath(1, elbowR)
+    this.armPath(1, lerp(elbowR, 0.12, Math.max(cut, star)))
     this.armPath(0, elbowL)
 
     // ---- Head ------------------------------------------------------------------------------------------------------
     const h = r.head.rotation
     // Running, he keeps his face up and ahead (against the lean); in a roll, chin tucked; a bonk knocks it back.
     h.x += -0.24 * wr - 0.1 * wa + 0.6 * rollW - 0.5 * bonk + 0.2 * wk
-    h.y += p.lookBack * 1.25 * this.wRun
+    h.y += p.lookBack * 1.25 * this.wRun - 0.6 * gather + 0.52 * cut
     h.z += Math.sin(t * 9) * 0.12 * bonk * (1 - hitK)
     b.spin.rotation.y += p.lookBack * 0.35 * this.wRun
     // Sad (the film actor droops him): big wet eyes rather than narrowed ones, and the brows' inner ends up.

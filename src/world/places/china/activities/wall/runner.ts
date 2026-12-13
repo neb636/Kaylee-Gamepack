@@ -13,9 +13,12 @@
 // - Wall kick: a swipe at the side wall from an outer lane darts him to the parapet; he kicks off it, springs up
 //   `kickH` and cartwheels back to his lane (once per time in the air, and from the ground). It clears what a jump does.
 // - Drum bounce (from the world): a festival drum throws him up with a twirl; his second jump is fresh again.
-// - Chop (from the world, when boards are close ahead): his hand comes down as he reaches them, `chopAt` s from now.
+// - A flying chop is a short jump into a gate, then a spring out of it. The arc follows the stones underfoot.
+//   Horizontal steering stays live. A jump, drop or kick can break out of a linked flight at any point.
 // - Bumps (from the world): a stumble wobbles him back to the lane he came from; a bonk knocks him back, dizzy for a
 //   moment, and nothing can hit him again until he's going.
+import { clamp } from '../../../../../sdk/math'
+import { arcY, DRUM_TOP, STRIKE_Y, type Thing } from './patterns'
 import { LANES } from './course'
 import { KUNGFU, MOVES } from './feel'
 
@@ -58,9 +61,14 @@ export class Runner {
   kicked = false
   /** Seconds since a drum threw him (for the twirl; -1 none). */
   spinT = -1
-  /** A chop: seconds since he wound up (-1 none) and when his hand comes down (s after that). */
-  chopT = -1
-  chopAt = 0
+  /** Distance-based arc to a springboard or into the boards. The lane is always hers. */
+  private flight: { s: number; y: number; end: number; top: number; h: number } | null = null
+  gate = -1
+  private follow = -1
+  chain = 0
+  bestChain = 0
+  /** A small squash and release after each landing. */
+  squash = 0
   /** How high what's under him is (m), last step. */
   private sup = 0
   /** Seconds left curled up in a roll, and whether a swipe down in the air is bringing him down. */
@@ -103,11 +111,7 @@ export class Runner {
         this.kick(a === 'left' ? -1 : 1)
         return 'kick'
       }
-      this.prevLane = this.lane
-      this.lane = to
-      this.from = this.lat
-      this.laneK = 0
-      this.counts.lanes++
+      this.steer(to)
       return 'lane'
     }
     if (a === 'up') {
@@ -127,6 +131,8 @@ export class Runner {
       return 'buffered'
     }
     if (this.air) {
+      this.flight = null
+      this.gate = -1
       this.drop = true
       this.vy = Math.min(this.vy, -MOVES.dropV)
       this.counts.drops++
@@ -137,7 +143,30 @@ export class Runner {
     return 'roll'
   }
 
+  steer(to: number) {
+    if (this.lane === to) return
+    this.prevLane = this.lane
+    this.lane = to
+    // A mid-kick change starts at his actual foot, without adding the kick offset twice.
+    this.from = this.lat - this.kickOffset
+    this.laneK = 0
+    this.counts.lanes++
+  }
+
+  /** A drum tapped directly. Keep the current parabola when she only needs to change lanes. */
+  aimDrum(s: number) {
+    if (this.flight?.end === s) return
+    const h = MOVES.jumpH * clamp((s - this.s) / 7) * clamp(1 - this.y / 2.5)
+    this.flight = { s: this.s, y: this.y, end: s, top: DRUM_TOP, h }
+    this.air = true
+    this.drop = false
+    this.roll = this.bufferT = this.coyoteT = 0
+    this.gate = -1
+    this.counts.jumps++
+  }
+
   jump(boost = 1) {
+    this.flight = null
     const H = MOVES.jumpH * boost
     const T = MOVES.jumpT
     this.vy = (4 * H) / T
@@ -153,6 +182,8 @@ export class Runner {
 
   /** Off the side wall: up `kickH` from where he is, a cartwheel back to his lane. His second jump is still his. */
   kick(dir: number) {
+    this.flight = null
+    this.gate = -1
     if (!this.air) this.doubled = false
     this.vy = Math.max(this.vy, launch(KUNGFU.kickH))
     this.air = true
@@ -172,8 +203,14 @@ export class Runner {
     return this.kickT < 0 ? 0 : Math.min(1, this.kickT / Math.max(0.05, KUNGFU.kickT))
   }
 
-  /** Thrown up `h` m by a drum (with a twirl) or a hop off something he landed on (`twirl` false). */
-  bounce(h: number, twirl = true) {
+  /** Spring away instantly. Only shape the arc for an actual next landing. */
+  bounce(h: number, th: Thing) {
+    const twirl = th.kind === 'T'
+    this.gate = -1
+    this.follow = th.kind === 'K' ? 0 : -1
+    this.bestChain = Math.max(this.bestChain, ++this.chain)
+    this.squash = 1
+    this.flight = th.link ? { s: this.s, y: this.y, end: th.link.s, top: th.link.y, h } : null
     this.vy = launch(h)
     this.air = true
     this.roll = 0
@@ -191,19 +228,35 @@ export class Runner {
     return this.spinT < 0 ? 0 : Math.min(1, this.spinT / Math.max(0.05, KUNGFU.bounceT))
   }
 
-  /** A chop: his hand comes down `at` s from now (when he reaches the boards). */
-  chop(at: number) {
-    this.chopT = 0
-    this.chopAt = Math.max(0.06, at)
+  /** A tap on approach launches him at once. Meet the boards with the hand, just before his feet.
+   *  The final swing is tied to the remaining distance, even when teaching slow motion ends. */
+  chop(s: number) {
+    const end = Math.max(this.s + 0.1, s - 0.4)
+    const rise = clamp((end - this.s) / 7) * clamp(1 - this.y / 2.5) * MOVES.jumpH * 0.8
+    this.flight = { s: this.s, y: this.y, end, top: STRIKE_Y, h: rise }
+    this.gate = s
+    this.follow = -1
+    this.air = true
+    this.roll = this.bufferT = this.coyoteT = 0
+    this.drop = false
     this.counts.chops++
   }
-  /** Seconds before (negative) or after his hand comes down; null when he isn't chopping. */
+
   get chopping(): number | null {
-    return this.chopT < 0 ? null : this.chopT - this.chopAt
+    if (this.gate >= 0) return -Math.max(0, this.gate - this.s - 0.4) / Math.max(4, this.v)
+    return this.follow >= 0 ? this.follow : null
+  }
+
+  /** A small surge under the strike, carrying out of the gate on the rebound. */
+  get surge() {
+    if (this.gate >= 0) return clamp(1 - (this.gate - this.s) / 10)
+    return this.follow >= 0 ? clamp(1 - this.follow / 0.24) : 0
   }
 
   /** The second jump: `jump2H` higher than he'd have gone (rising) or than he is (falling), with a flip. */
   double() {
+    this.flight = null
+    this.gate = -1
     const v2 = launch(MOVES.jump2H)
     this.vy = Math.sqrt(Math.max(0, this.vy) ** 2 + v2 * v2)
     this.doubled = true
@@ -221,6 +274,9 @@ export class Runner {
 
   /** A bump. A stumble sends him back to the lane he came from. */
   bump(kind: Exclude<Hit, 'none'>, length: number, safe: number) {
+    this.flight = null
+    this.gate = -1
+    this.chain = 0
     this.hit = kind
     this.hitT = length
     this.invuln = Math.max(this.invuln, safe)
@@ -242,12 +298,14 @@ export class Runner {
       this.laneK = Math.min(1, this.laneK + h / Math.max(0.02, MOVES.laneT))
       this.lat = this.from + (LANES[this.lane] - this.from) * easeOut(this.laneK)
     } else this.lat = LANES[this.lane]
-    // A wall kick: out to the parapet quickly, a touch, and back.
-    if (this.kickT >= 0) {
-      const k = this.kickK
-      const out = k < 0.3 ? easeOut(k / 0.3) : 1 - ((k - 0.3) / 0.7) ** 2 * (3 - (2 * (k - 0.3)) / 0.7)
-      this.lat += this.kickDir * KUNGFU.kickOut * out
-    }
+    this.lat += this.kickOffset
+  }
+
+  private get kickOffset() {
+    if (this.kickT < 0) return 0
+    const k = this.kickK
+    const out = k < 0.3 ? easeOut(k / 0.3) : 1 - ((k - 0.3) / 0.7) ** 2 * (3 - (2 * (k - 0.3)) / 0.7)
+    return this.kickDir * KUNGFU.kickOut * out
   }
 
   /** Up and down, one small step (call `across` first). */
@@ -257,16 +315,24 @@ export class Runner {
     let landed = false
     const sup = support(this.lat, this.y)
     if (this.air) {
-      const H = MOVES.jumpH
-      const T = MOVES.jumpT
-      const g = (8 * H) / (T * T)
-      this.vy -= g * (this.vy < 0 ? MOVES.fallK : 1) * h
-      this.y += this.vy * h
+      const f = this.flight
+      if (f) {
+        const u = clamp((this.s - f.s) / (f.end - f.s))
+        this.y = arcY(f.y, f.top, f.h, u)
+        this.vy = clamp((f.top - f.y + 4 * f.h * (1 - 2 * u)) * this.v / (f.end - f.s), -MOVES.dropV, launch(3.5))
+        if (u === 1) this.flight = null
+      } else {
+        this.vy -= gravity() * (this.vy < 0 ? MOVES.fallK : 1) * h
+        this.y += this.vy * h
+      }
       if (this.y <= sup && this.vy <= 0) {
         this.y = sup
         this.vy = 0
         this.air = false
         landed = true
+        this.flight = null
+        this.squash = 1
+        this.chain = 0
         this.doubled = false
         this.kicked = false
         this.flipT = -1
@@ -286,7 +352,9 @@ export class Runner {
     if (this.flipT >= 0) this.flipT = this.flipT + h >= MOVES.flipT ? -1 : this.flipT + h
     if (this.kickT >= 0) this.kickT = this.kickT + h >= KUNGFU.kickT ? -1 : this.kickT + h
     if (this.spinT >= 0) this.spinT = this.spinT + h >= KUNGFU.bounceT ? -1 : this.spinT + h
-    if (this.chopT >= 0) this.chopT = this.chopT + h >= this.chopAt + 0.28 ? -1 : this.chopT + h
+    if (this.s > this.gate + 0.4) this.gate = -1
+    if (this.follow >= 0) this.follow = this.follow + h >= 0.26 ? -1 : this.follow + h
+    this.squash = Math.max(0, this.squash - h * 5)
     this.roll = Math.max(0, this.roll - h)
     this.bufferT -= h
     this.coyoteT -= h

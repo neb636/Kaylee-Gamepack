@@ -1302,6 +1302,20 @@
     "file": "8aeb84d0312b.mp3"
   },
   {
+    "text": "Tap the big drum.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1552,
+    "file": "b4302f9cd845.mp3"
+  },
+  {
+    "text": "Click the big drum.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2351,
+    "file": "9069409ef980.mp3"
+  },
+  {
     "text": "Boing! A bouncy drum!",
     "voice": "houhou",
     "sig": "52d59a76fc",

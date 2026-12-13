@@ -6,6 +6,8 @@ import { AdditiveBlending, BoxGeometry, DynamicDrawUsage, Group, IcosahedronGeom
 import type { Bag } from '../../../../engine3d/dispose'
 import { Floaters } from '../../../../engine3d/floaters'
 import { Particles } from '../../../../engine3d/particles'
+import { damp } from '../../../../../sdk/math'
+import { Stroke } from './stroke'
 import { lanternShape } from './lanterns'
 
 const FIRE = ['#FFD45E', '#FFA63D', '#FF7B39']
@@ -55,16 +57,27 @@ export class WallFx {
   readonly smoke: Floaters
   /** Fireworks in the night sky. */
   readonly fireworks: Particles
+  private ribbons: Stroke[]
+  private trailK = 0
+  private slash = new Group()
+  private cuts: Stroke[]
+  private cutT = 1
   private balls: Ball[] = []
   private ballMesh: Mesh
   private ballCore: Mesh
   /** The beacons burning now (the memory), and how long each has burned. */
   private beacons: { at: Vector3; t: number; smoke: boolean }[] = []
   private sky: Sky[] = []
+  private lead?: Sky
+  readonly windTarget = new Vector3()
   private skyMesh: InstancedMesh
   private time = 0
 
   constructor(bag: Bag) {
+    this.ribbons = [new Stroke(bag, '#FF729D', 10), new Stroke(bag, '#FFE98F', 10)]
+    this.cuts = [new Stroke(bag, '#FF972B'), new Stroke(bag, '#FFFBC8')]
+    this.slash.add(...this.cuts.map((line) => line.mesh))
+    this.root.add(this.slash, ...this.ribbons.map((line) => line.mesh))
     const twinkle = new OctahedronGeometry(0.5, 0)
     this.sparkles = new Floaters(twinkle, GOLD, 80, bag, -0.6, 2.2)
     this.oranges = new Floaters(new SphereGeometry(0.5, 10, 8), ['#FF9B36', '#FFAD4A'], 40, bag, 11, 0.4, { roll: true })
@@ -110,11 +123,53 @@ export class WallFx {
     this.sparkles.burst(at, 3, 1.6, 1.2, 0.45, 0.11)
   }
 
-  /** The boards split under his hand: halves fly apart, a ring of sparkles where he struck. */
-  chop(at: Vector3) {
-    this.planks.burst(at, 10, 5, 4.5, 1.1, 0.5)
-    this.sparkles.ring(at, 12, 3.4, 0.5, 0.16)
-    this.bits.burst(at, 6, 3, 3, 0.7, 0.1, 0)
+  /** Two strokes of silk trail the moving lantern, growing longer with each landing. */
+  trail(dt: number, hand: Vector3, chain: number, surge: number) {
+    const goal = Math.max(surge, Math.min(1, chain * 0.28))
+    this.trailK += (goal - this.trailK) * damp(dt, goal ? 16 : 9)
+    for (let j = 0; j < this.ribbons.length; j++) {
+      const line = this.ribbons[j]
+      const p = line.path
+      const front = p[0]
+      if (this.trailK < 0.015 || front.distanceToSquared(hand) > 6) {
+        line.mesh.visible = false
+        for (const v of p) v.copy(hand)
+        continue
+      }
+      // Propagate the sample gradually down the strip, at the same speed at 30 and 60 Hz.
+      const steps = Math.max(1, Math.ceil(dt * 90))
+      const rate = Math.min(1, dt * line.n / ((0.09 + this.trailK * 0.11 + j * 0.03) * steps))
+      for (let k = 0; k < steps; k++) {
+        for (let i = line.n; i > 0; i--) p[i].lerp(p[i - 1], rate)
+        front.lerp(hand, 1 / (steps - k))
+      }
+      line.draw((j === 0 ? 0.073 : 0.034) * (0.5 + this.trailK), (j === 0 ? 0.68 : 0.96) * this.trailK)
+    }
+  }
+
+  /** A single sweeping brush mark timed to his hand, followed by a fan of gold sparks. */
+  chop(at: Vector3, heading: number) {
+    this.slash.position.copy(at)
+    this.slash.rotation.y = heading
+    this.cutT = 0
+    this.sparkles.ring(at, 18, 4.7, 0.48, 0.21)
+    this.bits.burst(at, 8, 3.8, 3, 0.55, 0.12, 0)
+  }
+
+  private slashFrame(dt: number) {
+    if (this.cutT >= 1) return
+    this.cutT = Math.min(1, this.cutT + dt / 0.26)
+    const k = this.cutT
+    for (let j = 0; j < this.cuts.length; j++) {
+      const line = this.cuts[j]
+      for (let i = 0; i <= line.n; i++) {
+        const u = (i / line.n) * 2 - 1
+        const a = u * 1.35 + (1 - k) * 0.55 - 0.65
+        const r = 0.78 + k * 0.68 + 0.04 * j
+        line.path[i].set(Math.cos(a) * r - 0.62, Math.sin(a) * r + 0.15, 0.29 - 0.45 * k)
+      }
+      line.draw(j ? 0.058 : 0.118, (1 - k * k) * (j ? 1 : 0.85))
+    }
   }
 
   /** A drum threw him: a ring of sparkles off its skin. */
@@ -152,11 +207,24 @@ export class WallFx {
   }
 
   /** `n` sky lanterns rising from round `at` (spread `r` m). */
-  launch(at: Vector3, n: number, r = 2.2) {
+  launch(at: Vector3, n: number, r = 2.2, bigPuff = false) {
+    // Keep room for fresh lanterns even after a very rich run or eight rapid taps.
+    n = Math.min(n, 20)
+    if (this.sky.length + n > SKY_MAX) this.sky.splice(0, this.sky.length + n - SKY_MAX)
     for (let i = 0; i < n && this.sky.length < SKY_MAX; i++) {
       const a = Math.random() * Math.PI * 2
-      const d = Math.sqrt(Math.random()) * r
-      this.sky.push({ x: at.x + Math.cos(a) * d, y: at.y + Math.random() * 0.6, z: at.z + Math.sin(a) * d, t: -i * 0.12, rise: 1.6 + Math.random() * 0.8, sway: 0.4 + Math.random() * 0.5, phase: Math.random() * 6, scale: 0.8 + Math.random() * 0.4 })
+      const d = i ? Math.sqrt(Math.random()) * r : 0
+      const lantern = {
+        x: at.x + Math.cos(a) * d, y: at.y + Math.random() * 0.3, z: at.z + Math.sin(a) * d,
+        t: -i * Math.min(0.12, 0.96 / n), rise: (bigPuff ? 2.6 : 1.7) + Math.random() * 0.7,
+        sway: i ? 0.4 + Math.random() * 0.5 : 0.1, phase: Math.random() * 6,
+        scale: i ? 0.33 + Math.random() * 0.55 : 0.87,
+      }
+      if (!i) {
+        this.lead = lantern
+        this.windTarget.copy(at)
+      }
+      this.sky.push(lantern)
     }
   }
   get skyCount() {
@@ -167,6 +235,7 @@ export class WallFx {
   }
 
   update(dt: number) {
+    this.slashFrame(dt)
     const t = (this.time += dt)
     // Fireballs: an arc up and over, trailing fire.
     let shown = false
@@ -202,8 +271,11 @@ export class WallFx {
     for (const s of this.sky) {
       s.t += dt
       if (s.t < 0) continue
-      const y = s.y + s.rise * s.t * (1 - Math.exp(-s.t * 0.9)) + s.t * 0.25
+      // The breath catches them as it reaches the parapet, then they drift up on their own.
+      const lift = Math.max(0, s.t - 0.19)
+      const y = s.y + s.rise * s.t + 0.8 * (1 - Math.exp(-lift * 5))
       v.set(s.x + Math.sin(t * 0.7 + s.phase) * s.sway, y, s.z + Math.cos(t * 0.6 + s.phase) * s.sway * 0.6 + s.t * 0.5)
+      if (this.lead === s) this.windTarget.copy(v)
       q.setFromAxisAngle(up, t * 0.3 + s.phase)
       sc.setScalar(s.scale * Math.min(1, s.t * 3))
       m4.compose(v, q, sc)
