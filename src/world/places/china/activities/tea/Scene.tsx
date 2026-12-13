@@ -5,9 +5,9 @@
 // base, a shade and a light tone, lit from the top left. The near row is left empty: the game stands the bushes she
 // picks from on it (layout.ts is shared). Nearly everything answers a tap; none of it is an answer to anything.
 import { motion, useAnimationControls, type TargetAndTransition } from 'motion/react'
-import { useId, useState, type CSSProperties, type ReactNode } from 'react'
+import { useId, useState, type CSSProperties } from 'react'
 import { sounds, useLandscape } from '../../../../../sdk'
-import { HIT } from '../bamboo/hit'
+import { Poke, TapPad } from '../../../../kit/Poke'
 import { HOUSE, NEAR, TERRACES, WELL } from './layout'
 
 const pct = (v: number) => `${(v * 100).toFixed(2)}cqh`
@@ -15,30 +15,6 @@ const f1 = (v: number) => v.toFixed(1)
 const rnd = (i: number, n: number) => {
   const v = Math.sin((i + 1) * 12.9898 * n) * 43758.5453
   return v - Math.floor(v)
-}
-
-/** Something in the scene she can poke: it plays `sound` and does `move`. Its own layer, so the scene never redraws. */
-function Poke({ name, sound, move, still, style, children }: { name: string; sound: () => void; move: TargetAndTransition; still?: boolean; style: CSSProperties; children: ReactNode }) {
-  const c = useAnimationControls()
-  return (
-    <motion.div
-      animate={c}
-      data-poke={name}
-      onClick={
-        still
-          ? undefined
-          : (e) => {
-              e.stopPropagation()
-              sound()
-              void c.start(move)
-            }
-      }
-      style={{ position: 'absolute', willChange: 'transform', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer', ...style }}
-    >
-      {children}
-      {!still && <div style={HIT} />}
-    </motion.div>
-  )
 }
 
 const pop = () => sounds.pop()
@@ -252,7 +228,7 @@ function Well({ still, onTap }: { still?: boolean; onTap?: () => void }) {
       }
       style={{ position: 'absolute', left: `${WELL.x * 100}cqw`, top: pct(WELL.y), translate: '-50% -100%', height: '11cqmin', aspectRatio: '150 / 120', transformOrigin: '50% 100%', willChange: 'transform', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer' }}
     >
-      {!still && <div style={HIT} />}
+      {!still && <TapPad />}
       <svg viewBox="0 0 150 120" aria-hidden style={{ width: '100%', height: '100%', display: 'block', overflow: 'visible', pointerEvents: 'none' }}>
         <ellipse cx="74" cy="116" rx="66" ry="6" fill="#2F6B4C" opacity="0.22" />
         {/* the stone ring */}
@@ -327,7 +303,7 @@ function Flutter({ still }: { still?: boolean }) {
         }
         style={{ position: 'relative', width: '5cqmin', willChange: 'transform', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer' }}
       >
-        {!still && <div style={HIT} />}
+        {!still && <TapPad />}
         <svg viewBox="0 0 60 44" aria-hidden style={{ width: '100%', display: 'block', overflow: 'visible', pointerEvents: 'none' }}>
           <motion.g animate={{ scaleX: [1, 0.35, 1] }} transition={{ duration: 0.45, repeat: Infinity }} style={{ transformOrigin: '30px 22px', transformBox: 'view-box' }}>
             <path d="M30 22 C20 0 0 2 4 18 C6 26 20 26 30 22Z M30 22 C40 0 60 2 56 18 C54 26 40 26 30 22Z" fill="#FF8FB8" />

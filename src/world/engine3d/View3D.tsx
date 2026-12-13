@@ -13,6 +13,7 @@ import { automated, flag } from './flags'
 import { installDaylight } from './look'
 import { frameLoop } from './loop'
 import { PerfHud } from './perf'
+import { PerfReport } from './perfReport'
 import { acquireRenderer, dropRenderer, multisample, releaseRenderer, warmUp } from './renderer'
 import { ROAM, ROAM_ID, type Roamable } from './roam'
 import { feelLab } from '../kit/knobs'
@@ -126,6 +127,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
 
   useEffect(() => {
     const el = host.current!
+    const since = performance.now()
     const renderer = acquireRenderer()
     let world: W
     try {
@@ -164,6 +166,8 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     let msaa = multisample(renderer, true)
     const msaaHeld = flag('aa') === 'msaa'
     const perf = PerfHud.on ? new PerfHud(el) : null
+    // (How smooth it ran, to PostHog and the PR's review page. Not from a robot: it draws at 30 fps, in software.)
+    const report = automated ? null : new PerfReport(dpr, since)
     // (Drawing has begun, after the shaders compiled; the view is going away.)
     let started = false
     let gone = false
@@ -206,16 +210,20 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       if (started || gone) return
       started = true
       stop = frameLoop(
-        (now, dt) => {
-          if (pausedRef.current) return
+        (now, dt, idle) => {
+          if (pausedRef.current) {
+            report?.skip()
+            return
+          }
           // Frozen in the camera lab: the moment holds, only the camera moves.
-          const t0 = perf ? performance.now() : 0
+          const t0 = performance.now()
           if (camLab.frozen) world.rig.update(dt)
           else world.update(dt)
-          const t1 = perf ? performance.now() : 0
+          const t1 = performance.now()
           world.render()
+          const t2 = performance.now()
+          report?.frame(now, !idle && !camLab.frozen, t1 - t0, t2 - t1, world.stats.calls, world.stats.tris)
           if (perf) {
-            const t2 = performance.now()
             perf.frame(now, { update: t1 - t0, render: t2 - t1, calls: world.stats.calls, tris: world.stats.tris, dpr, programs: renderer.info.programs?.length ?? 0, finger: fingers.size > 0, note: world.perfNote?.() ?? '' }, { m: world.rig.camera.matrixWorld.elements, focus: world.perfFocus?.() ?? null })
           }
           world.placeAnchors()
@@ -247,10 +255,12 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
               // First the cheaper way to smooth edges (about a third less to draw, every pixel still there).
               perf?.event('edges msaa→fxaa')
               msaa = multisample(renderer, false)
+              report?.quality(dpr)
               slow = 0
             } else if (slow > 90 && dpr > 1 && !fixedDpr) {
               perf?.event(`dpr ${dpr}→${Math.max(1, dpr - 0.25)}`)
               dpr = Math.max(1, dpr - 0.25)
+              report?.quality(dpr)
               slow = 0
               measure()
             }
@@ -458,6 +468,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     const onLost = (e: Event) => {
       e.preventDefault()
       stop()
+      report?.end('gpu_lost')
       dropRenderer(renderer)
       modeRef.current('lost')
     }
@@ -477,6 +488,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
 
     return () => {
       stop()
+      report?.dispose()
       perf?.dispose()
       unclaimRoam?.()
       camLab.detach(lab)
