@@ -125,7 +125,9 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   tern: { color: '#394E69', width: 0.87, height: 0.8, iris: 0.98, irisX: 0.32, pupil: 0.65, irisY: -0.17, hood: 0.09, cheek: 0.15, tilt: 9, spacing: 0.92, y: -0.03 },
   fox: { color: '#914711', width: 0.93, height: 0.83, iris: 0.97, irisX: 0.36, pupil: 0.62, irisY: -0.18, hood: 0.16, cheek: 0.21, tilt: 12, spacing: 0.9, y: -0.025 },
   pony: { color: '#663321', width: 0.93, height: 0.87, iris: 0.99, irisX: 0.32, pupil: 0.59, irisY: -0.19, hood: 0.13, cheek: 0.16, tilt: 9, spacing: 0.89 },
-  tortoise: { color: '#76461B', width: 0.89, height: 0.84, iris: 0.93, irisX: 0.3, pupil: 0.57, irisY: -0.22, hood: 0.32, cheek: 0.11, tilt: 1, spacing: 0.88, y: -0.035 },
+  // Every tortoise's (2026-12-13, from the user's reference tortoise, tuned on the Great Wall's): big and wide open, a
+  // red-brown iris that is mostly pupil tucked toward the nose and the lower lid, the white an outer crescent.
+  tortoise: { color: '#8A4A1E', width: 1.15, height: 0.98, iris: 1, irisX: 0.04, pupil: 0.66, irisY: -0.22, hood: 0.08, cheek: 0.1, tilt: 9, spacing: 0.95, y: 0.01 },
   // Every dog's (2026-12-11, lookEye, tuned on the barber's spiky-hair pup): the iris and brow colors from its fur (dogEye).
   puppy: { color: '#6B3A1E', width: 0.85, height: 0.785, iris: 1.04, irisX: 0.15, pupil: 0.52, irisY: -0.28, hood: 0.2, cheek: 0, tilt: 11, spacing: 0.83 },
   panda: { color: '#5E3418', spacing: 0.95, tilt: 4 },
@@ -197,7 +199,7 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   hornbill: () => ({ style: 'round', brow: { style: 'soft', color: '#302235', angle: -6, gap: 0.7, length: 0.72, thickness: 1.12 } }),
   hen: () => ({ style: 'round', brow: { style: 'comma', color: '#8A5A3A' } }),
   pelican: () => ({ style: 'round', brow: { style: 'soft', color: '#5A4A4A', thickness: 1.4 } }),
-  tortoise: () => ({ style: 'round', brow: { style: 'swoop', color: '#52653B', angle: -7, length: 0.83, thickness: 0.88, soft: 0.57 } }),
+  tortoise: () => ({ style: 'round', brow: { style: 'swoop', color: '#3E2A22', angle: -11, gap: 2.1, length: 1.1, thickness: 0.65, arch: 0.36, peak: 0.65, soft: 0.2, hairs: 0.05 } }),
   gecko: ({ dark }) => ({ style: 'round', brow: { style: 'dot', color: dark, gap: 0.7, slide: 0.22, length: 0.88, angle: 9 } }),
   bear: (look) => bearEye(look.fur),
   polarbear: (look) => bearEye(look.fur),
