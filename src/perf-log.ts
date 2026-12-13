@@ -101,9 +101,6 @@ const sample = (now: number) => {
 }
 if (!navigator.webdriver) requestAnimationFrame(sample)
 
-/** The browser's launch cadence, before it has a 3D scene to draw. Zero until the sample is ready. */
-export const refreshHz = () => hz
-
 /** Was it smooth? Null when the numbers say nothing about the build: Low Power Mode, or a link that fixes the frame
  *  rate or the picture's quality. */
 export function verdictOf(s: Pick<PerfSummary, 'fps' | 'slow_pct' | 'quality_drops' | 'gpu_ms' | 'overrides'>, refresh: number): Verdict | null {

@@ -8,11 +8,6 @@
 // Plain TypeScript, no three.js: View3D and RoamPad import it.
 import { knobs } from '../kit/knobs'
 
-export const MAP_TOUCH_ID = 'mapTouch'
-export const MAP_TOUCH = knobs('mapTouch', 'Map gestures', 'src/world/engine3d/roam.ts', {
-  lag: { value: 0.045, min: 0.01, max: 0.1, step: 0.005, label: 'Touch smoothing', unit: 's', note: 'how closely the map follows a turn or pinch', main: true },
-}, { shared: true })
-
 export const ROAM_ID = 'roam'
 /** Shared: the feel lab shows them only while a scene lets her walk with the stick (View3D claims them). */
 export const ROAM = knobs(ROAM_ID, 'Roblox controls', 'src/world/engine3d/roam.ts', {

@@ -46,13 +46,6 @@ const fragmentShader = /* glsl */ `
   }
 `
 
-/** Lines that are a glow, not ink: they still draw in the soft look, which has no ink (look.ts). The hover highlight is
- *  one; a world adds its own (a moonlit rim, a hint) with `glowLine` before it builds. */
-const glows = new Set<string>([PAL.hotpink.toLowerCase()])
-export function glowLine(...colors: string[]) {
-  for (const c of colors) glows.add(c.toLowerCase())
-}
-
 const materials = new Map<string, ShaderMaterial>()
 /** One outline material per width, color and bias (meters the line is drawn nearer the camera), shared by every hull
  *  that uses it. */
@@ -66,8 +59,6 @@ export function outlineMaterial(px: number, color: string = PAL.ink, bias = 0) {
       fragmentShader,
       side: BackSide,
       fog: true,
-      // The soft look draws no ink (look.ts): every hull stays in place but is never drawn, except a glow.
-      visible: glows.has(color.toLowerCase()),
     })
     materials.set(key, m)
   }
@@ -114,7 +105,7 @@ export function instancedOutlineMaterial(px: number) {
   let m = instanced.get(px)
   if (!m) {
     const base = outlineMaterial(px)
-    m = new ShaderMaterial({ uniforms: { ...base.uniforms }, vertexShader: instancedVertexShader, fragmentShader, side: BackSide, fog: true, visible: false })
+    m = new ShaderMaterial({ uniforms: { ...base.uniforms }, vertexShader: instancedVertexShader, fragmentShader, side: BackSide, fog: true })
     instanced.set(px, m)
   }
   return m

@@ -6,8 +6,9 @@
 // and out toward the edges), Bang Mot's one orchard in soft striped green, Bang Krachao's jungle inside the loop, a
 // pale promenade along both banks, a long afternoon shadow behind every tower and a soft one under every toy. The river is the
 // Thailand map's Sea in the Chao Phraya's own teal, foaming a thin white line along both banks.
+import { BufferAttribute, BufferGeometry, CanvasTexture, Mesh, MeshToonMaterial, SRGBColorSpace } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
-import { paintedGround } from '../../../trip/ground'
+import { toonGradient } from '../../../../../engine3d/toon'
 import { smoothstep } from '../../../../../../sdk/math'
 import { distance } from '../map/field'
 import { Sea } from '../map/terrain'
@@ -378,12 +379,30 @@ export function buildGround(bag: Bag, input: GroundInput) {
       uv.set([c / nx, 1 - r / nz], i * 2)
     }
   }
+  const index = new Uint32Array(nx * nz * 6)
+  let k = 0
+  for (let r = 0; r < nz; r++)
+    for (let c = 0; c < nx; c++) {
+      const a = r * (nx + 1) + c
+      const b = a + nx + 1
+      index.set([a, b, a + 1, a + 1, b, b + 1], k)
+      k += 6
+    }
+  const geo = bag.add(new BufferGeometry())
+  geo.setAttribute('position', new BufferAttribute(pos, 3))
+  geo.setAttribute('uv', new BufferAttribute(uv, 2))
+  geo.setIndex(new BufferAttribute(index, 1))
+  geo.computeVertexNormals()
   const key = `${input.shadows.length}/${input.plazas.length}/${input.casts.length}/${input.basins.length}`
   if (!painted || paintedFor !== key) {
     painted = paint(f, input)
     paintedFor = key
   }
-  return paintedGround(bag, nx, nz, pos, uv, painted)
+  const tex = bag.add(new CanvasTexture(painted))
+  tex.colorSpace = SRGBColorSpace
+  tex.anisotropy = 4
+  const mat = bag.add(new MeshToonMaterial({ map: tex, gradientMap: toonGradient() }))
+  return new Mesh(geo, mat)
 }
 
 /** The districts' paper: creams and peaches close together (a map's print, not a quilt), and the orchard's greens. */

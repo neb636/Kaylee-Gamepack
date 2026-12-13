@@ -7,10 +7,8 @@
 import { NoToneMapping, SRGBColorSpace, WebGLRenderer, type Camera, type Object3D, type Scene } from 'three'
 import { automated } from './flags'
 import { countShadows } from './gpuWatch'
-import { prepareDaylight } from './look'
-import { installSoftPass } from './softPass'
 
-let shared: { renderer: WebGLRenderer; users: number; timer?: ReturnType<typeof setTimeout>; pass: ReturnType<typeof installSoftPass> } | null = null
+let shared: { renderer: WebGLRenderer; users: number; timer?: ReturnType<typeof setTimeout> } | null = null
 
 export function acquireRenderer(): WebGLRenderer {
   if (shared) {
@@ -20,16 +18,10 @@ export function acquireRenderer(): WebGLRenderer {
   }
   const canvas = document.createElement('canvas')
   // preserveDrawingBuffer only for automated screenshots (it costs a copy every frame on a real device).
-  // The soft look's contact shade draws each frame into its own texture first and smooths the edges there
-  // (softPass.ts), so the screen itself needn't be multisampled.
-  const context = canvas.getContext('webgl2', { antialias: false, alpha: false, stencil: false, depth: true, powerPreference: 'high-performance', preserveDrawingBuffer: automated })
+  const context = canvas.getContext('webgl2', { antialias: true, alpha: false, stencil: false, depth: true, powerPreference: 'high-performance', preserveDrawingBuffer: automated })
   if (!context) throw new Error('WebGL2 is not available')
   const renderer = new WebGLRenderer({ canvas, context, reversedDepthBuffer: true })
-  const reversed = renderer.state.buffers.depth.getReversed()
-  // (Inside the reversed-depth wrapper: cameras are already reversed when the contact shade reads them.)
-  const pass = installSoftPass(renderer, reversed)
-  renderer.shadowMap.enabled = true
-  if (reversed) reverseDepthQuietly(renderer, context)
+  if (renderer.state.buffers.depth.getReversed()) reverseDepthQuietly(renderer, context)
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = NoToneMapping
   countShadows(renderer)
@@ -37,7 +29,7 @@ export function acquireRenderer(): WebGLRenderer {
   // (Materials with their own clippingPlanes, like the lake reflections in canada/activities/canoe, cut themselves off.)
   renderer.localClippingEnabled = true
   canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;-webkit-tap-highlight-color:transparent;outline:none'
-  shared = { renderer, users: 1, pass }
+  shared = { renderer, users: 1 }
   return renderer
 }
 
@@ -85,14 +77,6 @@ function reverseDepthQuietly(renderer: WebGLRenderer, gl: WebGL2RenderingContext
   }
 }
 
-/**
- * How the 3D worlds' edges are smoothed: 4x multisampling (true, the best picture) or FXAA (false, about a third less
- * work for the GPU on a big screen). Returns what it is now: `?aa=msaa` or `?aa=fxaa` holds one.
- */
-export function multisample(renderer: WebGLRenderer, on: boolean): boolean {
-  return shared?.renderer === renderer ? shared.pass.multisample(on) : on
-}
-
 export function releaseRenderer(renderer: WebGLRenderer) {
   if (!shared || shared.renderer !== renderer) return
   shared.users--
@@ -101,7 +85,6 @@ export function releaseRenderer(renderer: WebGLRenderer) {
   s.timer = setTimeout(() => {
     if (shared !== s || s.users > 0) return
     shared = null
-    s.pass.dispose()
     s.renderer.dispose()
     s.renderer.forceContextLoss()
   }, 60_000)
@@ -153,7 +136,6 @@ export function warmUp(renderer: WebGLRenderer, scene: Object3D, camera: Camera,
   const restore = revealForCompile(scene)
   let pending: ReturnType<WebGLRenderer['compile']>
   try {
-    prepareDaylight(scene, camera)
     pending = renderer.compile(scene, camera, lightsFrom)
   } finally {
     restore()

@@ -1,11 +1,13 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { makeDie, parseRolls, startTurns } from '../src/world/places/thailand/activities/hub/board-games/rules/turns'
 import { UNICORN_END, unicornRoll } from '../src/world/places/thailand/activities/hub/board-games/rules/unicorn'
 import { CHUTES, CHUTES_END, chutesRoll, LADDERS, square } from '../src/world/places/thailand/activities/hub/board-games/rules/chutes'
 import { CANDY_FINISH, candyDraw, colorOf, destination, fullDeck, newDeck, parseDeck } from '../src/world/places/thailand/activities/hub/board-games/rules/candy'
 
-// The rules of the games on the table in Kaylee's room (game-table.md in git history), without a page: Kaylee's Unicorn
-// Dice Game exactly as she agreed to it.
+// The game table in Kaylee's room (game-table.md in git history). The rules are pure, so most of
+// this runs without a page: Kaylee's Unicorn Dice Game exactly as she agreed to it. The page tests check that a turn
+// can't be taken twice and that leaving or starting over mid-move leaves nothing behind, through section links and
+// window.__thaiHouseQA() (no jump hooks).
 
 test.describe("Kaylee's Unicorn Dice Game rules", () => {
   test('a 4 keeps the piece where it is and passes the turn, with no extra skipped turn later', () => {
@@ -212,5 +214,49 @@ test.describe('Chutes and Ladders rules', () => {
   })
 })
 
-// These check turns and cards, not the picture. CI draws in software, and below 10 frames a second game time runs slow (the
-// frame loop's longest step is 0.1 s), so a full-quality picture can outlast the timeouts: draw fewer pixels, cheaper edges.
+async function open(page: Page, hash: string) {
+  await page.goto(`./${hash}`)
+  await page.getByRole('button', { name: /let's play/i }).click()
+  await page.waitForFunction(() => !!window.__thaiHouseQA?.()?.table, null, { timeout: 15000 })
+}
+const table = (page: Page) => page.evaluate(() => (window.__thaiHouseQA?.() as { table: Record<string, unknown> }).table)
+
+test.describe('the game table', () => {
+  test('Candy Land: a tap draws one card, it shows big, and the piece goes to that color', async ({ page }) => {
+    test.setTimeout(90000)
+    await open(page, '#/world/thailand/hub/candy?me=10&them=8&deck=green,blue2')
+    const deck = page.getByRole('button', { name: 'Cards', exact: true })
+    for (let i = 0; i < 3; i++) await deck.click({ force: true })
+    await expect(page.getByRole('img', { name: 'green card' })).toBeVisible({ timeout: 20000 })
+    await expect.poll(() => table(page), { timeout: 60000 }).toMatchObject({ phase: 'awaiting', turn: 'kaylee', me: 16, them: 17 })
+  })
+
+  test('Again during the cousin turn starts a clean game, and leaving mid-move puts everyone back', async ({ page }) => {
+    test.setTimeout(60000)
+    await open(page, '#/world/thailand/hub/unicorn?vs=gan&me=3&them=4&turn=cousin&rolls=6,6,6')
+    await page.getByRole('button', { name: 'Games' }).click()
+    await page.getByRole('button', { name: 'Play', exact: true }).click({ force: true })
+    // The Unicorn game asks her unicorn's color first (its own step, with its own Play).
+    await expect.poll(() => table(page)).toMatchObject({ picking: true, step: 'color' })
+    await page.getByRole('button', { name: 'lavender unicorn' }).click({ force: true })
+    await expect.poll(() => table(page)).toMatchObject({ piece: 'lavender' })
+    await page.getByRole('button', { name: 'Play', exact: true }).click({ force: true })
+    // The old cousin turn can't move anything in the new game.
+    await page.waitForTimeout(3000)
+    expect(await table(page)).toMatchObject({ phase: 'awaiting', me: 0, them: 0, turn: 'kaylee', seated: 'gan' })
+    await page.getByRole('button', { name: 'Die', exact: true }).click({ force: true })
+    await page.waitForTimeout(500)
+    await page.getByRole('button', { name: 'Leave the table' }).click()
+    await expect.poll(() => table(page)).toMatchObject({ open: false, seated: null, phase: 'off', stage: false, curtain: false })
+    await expect(page).toHaveURL(/hub\/upstairs/)
+  })
+
+  test('from her room: she sits at the table, the screen fades, and the picker opens on the floating board', async ({ page }) => {
+    test.setTimeout(90000)
+    await open(page, '#/world/thailand/hub/upstairs?at=couch')
+    expect(await table(page)).toMatchObject({ open: false, stage: false })
+    // (The table's own tap target: Enter on it, like a keyboard tap.)
+    await page.getByRole('button', { name: 'Game table', exact: true }).evaluate((el: HTMLElement) => el.click())
+    await expect.poll(() => table(page), { timeout: 60000 }).toMatchObject({ open: true, stage: true, curtain: false, picking: true })
+  })
+})

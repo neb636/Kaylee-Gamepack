@@ -5,14 +5,9 @@
 //   after a test doesn't keep a CPU core busy.
 // - `?fps=N` overrides the cap (0 = uncapped).
 import { automated, flag } from './flags'
-import { refreshHz } from '../../perf-log'
 
 const fpsParam = flag('fps')
 const CAP = fpsParam !== null && !isNaN(+fpsParam) ? +fpsParam : automated ? 30 : 60
-
-// Keep the 20% margin (20 ms at 60 Hz) at 30 Hz, too. Safari can offer just 30 frames a second even on
-// an empty page. Lowering the resolution can't buy back those missing frames. Never infer the limit from play.
-export const slowFrame = (dt: number, hz = refreshHz()) => dt > 1.2 / Math.min(60, CAP > 0 ? CAP : 60, Math.max(30, hz || 60))
 
 let lastInput = performance.now()
 for (const t of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(t, () => (lastInput = performance.now()), { capture: true, passive: true })
