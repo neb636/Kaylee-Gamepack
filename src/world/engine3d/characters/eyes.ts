@@ -91,7 +91,7 @@ export const SPECIES_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   monkey: { width: 0.95, height: 0.8, iris: 1.06, irisX: 0.4, spacing: 0.77 },
   bear: { width: 1.05, height: 0.92, iris: 1.06, irisX: 0.4, spacing: 0.9, color: '#8A5426' },
   hornbill: { width: 0.95, height: 0.85, iris: 1.06, irisX: 0.4, spacing: 1 },
-  pelican: { width: 0.95, height: 0.85, iris: 1.12, irisX: 0.5, spacing: 0.88 },
+  pelican: { color: '#8A4A1C', width: 0.95, height: 0.95, iris: 1.0, irisX: 0.5, spacing: 0.95 },
   hen: { width: 0.95, height: 0.85, iris: 1.12, irisX: 0.5, spacing: 0.85, tilt: 2 },
   puppy: { width: 1.1, height: 1, iris: 1.06, irisX: 0.4, spacing: 0.95, tilt: 4 },
   pony: { width: 1.1, height: 1, iris: 1.06, irisX: 0.4, spacing: 0.95, tilt: 4 },
@@ -110,7 +110,7 @@ export const SPECIES_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
 export const ROUND_DEFAULTS: Partial<EyeProps> = { width: 1, height: 0.95, iris: 1, irisX: 0.75, pupil: 0.5, irisY: 0, hood: 0.12, cheek: 0, tilt: 2 }
 
 /** Each animal's round eye (2026-12-10, from the user's reference picture for that animal), under a look's own props.
- *  Iris colors are the pictures': the stork's teal (the pelican's), the raccoon's near-black brown, the
+ *  Iris colors are the pictures': the pelican's warm brown, the raccoon's near-black brown, the
  *  gecko's amber. The monkey's stay inside its heart-shaped mask; the gecko's head has big eye sockets already
  *  (Frame.eyeSize), so its eyes are flatter. */
 export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
@@ -151,7 +151,9 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   // over the top of the eye (hood + lidShow: no white above the iris, so it reads cheerful, not starey), a dark outline
   // all round, one crisp shine, a fan of fine lashes, and pale fine brows (EYE_FOR).
   hen: { color: '#6A3818', width: 1, height: 1, iris: 0.64, irisX: 0.15, pupil: 0.62, irisY: -0.3, hood: 1, cheek: 0, tilt: 10, spacing: 0.8, lidShow: 1, lidLine: 0.35, rim: 0.3, shine: 0.5, lashCount: 5, lashLength: 1.3 },
-  pelican: { color: '#23807E', height: 1, spacing: 0.84 },
+  // The pelican's (2026-12-13, the user's reference pelican): big and bright, set close over the bill, a warm brown
+  // iris with white all round its sides and below.
+  pelican: { color: '#8A4A1C', width: 0.98, height: 1, iris: 0.86, irisX: 0.62, pupil: 0.56, irisY: -0.12, hood: 0.02, cheek: 0.1, tilt: 5, spacing: 0.95 },
   // Every raccoon's (2026-12-11, lookEye, from the user's two reference raccoons, then tuned by the user in the lab):
   // big, the iris a little toward the nose and looking a little down.
   raccoon: { color: '#3E2416', width: 1, height: 0.97, iris: 0.98, irisX: 0.5, pupil: 0.72, irisY: -0.18, hood: 0.05, cheek: 0, tilt: 2, spacing: 0.92 },
@@ -227,7 +229,7 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   tern: () => ({ style: 'round', brow: { style: 'comma', color: '#454054', angle: 4, gap: 1.05, slide: 0.12, thickness: 0.91 } }),
   hornbill: () => ({ style: 'round', brow: { style: 'soft', color: '#302235', angle: -6, gap: 0.7, length: 0.72, thickness: 1.12 } }),
   hen: () => ({ style: 'round', lashes: true, brow: { style: 'line', color: '#D9B48C', gap: 0.9, angle: -9, arch: 0.3, thickness: 0.8 } }),
-  pelican: () => ({ style: 'round', brow: { style: 'soft', color: '#5A4A4A', thickness: 1.4 } }),
+  pelican: () => ({ style: 'round', brow: { style: 'soft', color: '#5C3A2A', thickness: 1.25, gap: 1.05, angle: -8, length: 0.8, arch: 0.3 } }),
   tortoise: () => ({ style: 'round', brow: { style: 'swoop', color: '#3E2A22', angle: -11, gap: 2.1, length: 1.1, thickness: 0.65, arch: 0.36, peak: 0.65, soft: 0.2, hairs: 0.05 } }),
   gecko: (look) => geckoEye(look.fur),
   bear: (look) => bearEye(look.fur),
