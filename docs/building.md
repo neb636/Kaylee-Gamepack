@@ -23,8 +23,9 @@ review/                  # (not in git) review pages; published to the review-pa
 
 - **Reuse before you write.** Number helpers are `src/sdk/math.ts`, the sound context is `audio()`
   (`src/sdk/sounds.ts`; never `new AudioContext()`), the stamp → video → map flow is `useStampFlow`
-  (`kit/stampFlow.tsx`), 3D has `engine3d/`. A private copy at the top of a file drifts (one file's `DEG` meant
-  radians-to-degrees, another's the reverse).
+  (`kit/stampFlow.tsx`), scenery she can poke is `<Poke>` (`kit/Poke.tsx`; `<TapPad />` gives a tappable thing of your
+  own the same finger-sized target, `tapMin()` is the 64/88 px rule), 3D has `engine3d/`. A private copy at the top of
+  a file drifts (one file's `DEG` meant radians-to-degrees, another's the reverse).
 - **Delays end with their game.** Never `setTimeout`/`setInterval` in a game: they kept firing after she left.
   Components use `const timers = useTimers(); timers.later(fn, ms)`; a 3D world or class owns `new Timers()` and
   disposes it (a `Stage` subclass has `this.timers`). `scripts/check-timers.mjs`.

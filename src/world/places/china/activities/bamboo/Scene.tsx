@@ -3,11 +3,11 @@
 // meadow, and tall bamboo standing at both edges of the screen. Scenery has the game shelf's flat look: no outlines,
 // a base, a shade and a light tone, lit from the top left. The frog and the butterfly keep China's brown ink line
 // (critters.tsx), like Bao Bao. Nearly everything answers a tap; none of it is an answer to anything.
-import { motion, useAnimationControls, type TargetAndTransition } from 'motion/react'
-import { useId, useState, type CSSProperties, type ReactNode } from 'react'
+import { motion, type TargetAndTransition } from 'motion/react'
+import { useId, useState, type CSSProperties } from 'react'
 import { useLandscape } from '../../../../../sdk'
+import { Poke } from '../../../../kit/Poke'
 import { Butterfly, Frog } from './critters'
-import { HIT } from './hit'
 import { bsfx } from './sfx'
 
 /** How high the horizon is, from the bottom of the screen. */
@@ -21,30 +21,6 @@ const rnd = (i: number, n: number) => {
   return v - Math.floor(v)
 }
 const f1 = (v: number) => v.toFixed(1)
-
-/** Something in the scene she can poke: it plays `sound` and does `move`. Its own layer, so the scene never redraws. */
-function Poke({ name, sound, move, still, style, children }: { name: string; sound: () => void; move: TargetAndTransition; still?: boolean; style: CSSProperties; children: ReactNode }) {
-  const c = useAnimationControls()
-  return (
-    <motion.div
-      animate={c}
-      data-poke={name}
-      onClick={
-        still
-          ? undefined
-          : (e) => {
-              e.stopPropagation()
-              sound()
-              void c.start(move)
-            }
-      }
-      style={{ position: 'absolute', willChange: 'transform', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer', ...style }}
-    >
-      {children}
-      {!still && <div style={HIT} />}
-    </motion.div>
-  )
-}
 
 const SWAY: TargetAndTransition = { rotate: [0, -1.6, 1.3, -0.7, 0], transition: { duration: 1.1, ease: 'easeOut' } }
 const WOBBLE: TargetAndTransition = { rotate: [0, -8, 7, -3, 0], scaleY: [1, 0.92, 1.04, 1], transition: { duration: 0.6 } }
