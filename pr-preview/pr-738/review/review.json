@@ -1,7 +1,7 @@
 {
   "title": "Soft daylight and faster map turns",
   "checkIn": "fix",
-  "kaylee": "The map starts turning as soon as a drag clears the tap threshold. It keeps the soft shadows and smooth edges, even when the browser limits play to 30 frames a second. These clips were recorded in WebKit on a Mac.",
+  "kaylee": "The map starts turning sooner. The latest build draws the same hills, coastlines and shadows with fewer triangles. These clips were recorded in WebKit on a Mac.",
   "questions": [
     "Does the map keep up with your finger on the iPhone?"
   ],
