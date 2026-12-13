@@ -749,7 +749,7 @@ function EyesPanel({ lab, start, copy, ask }: { lab: LabApi; start: Partial<EyeP
     ['White', '#FFFFFF'],
   ].filter(([, c], i, all) => all.findIndex(([, d]) => d.toUpperCase() === c.toUpperCase()) === i) as [string, string][]
   const slider = (k: keyof typeof EYE_RANGE, label: string, step: number, digits = 2) => (
-    <Slider label={label} value={p[k]} min={EYE_RANGE[k][0]} max={EYE_RANGE[k][1]} step={step} digits={digits} wait={EYE_WAIT} onChange={(v) => put({ [k]: v })} />
+    <Slider label={label} value={p[k] ?? EYE_DEFAULTS[k] ?? 0} min={EYE_RANGE[k][0]} max={EYE_RANGE[k][1]} step={step} digits={digits} wait={EYE_WAIT} onChange={(v) => put({ [k]: v })} />
   )
   return (
     <Section
@@ -795,6 +795,8 @@ function EyesPanel({ lab, start, copy, ask }: { lab: LabApi; start: Partial<EyeP
       <Field label="Lashes">
         <Toggle on={p.lashes} onChange={(lashes) => put({ lashes })} label="Lashes" />
       </Field>
+      {p.style === 'round' && p.lashes && slider('lashCount', 'How many', 1, 0)}
+      {p.style === 'round' && p.lashes && slider('lashLength', 'Lash length', 0.05)}
       <div className="cl-sub" style={{ margin: '14px 0 8px' }}>
         Brows
       </div>

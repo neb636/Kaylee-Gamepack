@@ -41,7 +41,7 @@ export const EYE = {
 }
 
 /** The standard eye (every prop at its middle). */
-export const EYE_DEFAULTS: EyeProps = { style: 'painted', color: '#633219', width: 1, height: 1, iris: 1, irisX: 0, pupil: 0.62, irisY: 0, hood: 0, cheek: 0, tilt: 8, spacing: 1, y: 0, lashes: false }
+export const EYE_DEFAULTS: EyeProps = { style: 'painted', color: '#633219', width: 1, height: 1, iris: 1, irisX: 0, pupil: 0.62, irisY: 0, hood: 0, cheek: 0, tilt: 8, spacing: 1, y: 0, lashes: false, lashCount: 3, lashLength: 1 }
 
 /** The round eye's proportions (EyeProps.style 'round'), in eye half-heights like EYE: measured off the user's
  *  reference pictures (2026-12-10: a polar bear cub and a monkey, Pixar-like: the lid always over the top of the
@@ -124,7 +124,9 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   hornbill: { color: '#934818', width: 0.91, height: 0.89, iris: 0.95, irisX: 0.49, pupil: 0.61, irisY: -0.17, hood: 0.14, cheek: 0.13, tilt: 10, spacing: 0.98, y: -0.02 },
   tern: { color: '#394E69', width: 0.87, height: 0.8, iris: 0.98, irisX: 0.32, pupil: 0.65, irisY: -0.17, hood: 0.09, cheek: 0.15, tilt: 9, spacing: 0.92, y: -0.03 },
   fox: { color: '#914711', width: 0.93, height: 0.83, iris: 0.97, irisX: 0.36, pupil: 0.62, irisY: -0.18, hood: 0.16, cheek: 0.21, tilt: 12, spacing: 0.9, y: -0.025 },
-  pony: { color: '#663321', width: 0.93, height: 0.87, iris: 0.99, irisX: 0.32, pupil: 0.59, irisY: -0.19, hood: 0.13, cheek: 0.16, tilt: 9, spacing: 0.89 },
+  // Every pony's (2026-12-13, matched to the user's donkey foal picture): round and wide-set, a green iris with a big
+  // pupil looking a little down and in, white at its sides and below, and a fan of five fine lashes on a look with `lashes`.
+  pony: { color: '#4C9A50', width: 0.9, height: 0.94, iris: 1.08, irisX: 0.45, pupil: 0.56, irisY: -0.1, hood: 0.16, cheek: 0, tilt: 12, spacing: 0.98, y: 0.04, lashCount: 5, lashLength: 1.15 },
   // Every tortoise's (2026-12-13, from the user's reference tortoise, tuned on the Great Wall's): big and wide open, a
   // red-brown iris that is mostly pupil tucked toward the nose and the lower lid, the white an outer crescent.
   tortoise: { color: '#8A4A1E', width: 1.15, height: 0.98, iris: 1, irisX: 0.04, pupil: 0.66, irisY: -0.22, hood: 0.08, cheek: 0.1, tilt: 9, spacing: 0.95, y: 0.01 },
@@ -189,7 +191,7 @@ export const BUFFALO_LASH_EYE: Partial<EyeProps> = { style: 'painted', color: '#
  *  'painted' for faces tuned in that style. A new species must choose its eyes here too. */
 const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   unicorn: () => ({ style: 'painted', brow: { style: 'soft', color: '#805178' } }),
-  pony: ({ mane }) => ({ style: 'round', brow: { style: 'soft', color: mane?.[0] ?? '#804A35', angle: -4, length: 0.82, arch: 0.22, thickness: 1.18, soft: 0.32 } }),
+  pony: ({ mane }) => ({ style: 'round', brow: { style: 'bold', color: ponyBrow(mane?.[0] ?? '#804A35'), angle: -12, gap: 1.6, length: 0.85, thickness: 1.1, arch: 0.28 } }),
   fox: () => ({ style: 'round', brow: { style: 'comma', color: '#80412B', angle: -4, gap: 1.15 } }),
   panda: ({ dark }) => ({ style: 'round', brow: { style: 'comma', color: dark } }),
   buffalo: ({ lashes }) => (lashes ? BUFFALO_LASH_EYE : BUFFALO_EYE),
@@ -210,6 +212,13 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   elephant: (look) => elephantEye(look.fur),
   monkey: (look) => monkeyEye(look.fur),
   raccoon: () => RACCOON_EYE,
+}
+
+/** A pony's brows: its mane's color, a good deal darker (the picture's are as dark as the foal's forelock, and a mane's
+ *  own color was too faint on the face). */
+function ponyBrow(mane: string): string {
+  const [h, s, l] = hsl(mane)
+  return hslHex(h, Math.min(0.5, s), Math.min(0.3, l * 0.62))
 }
 
 /** A monkey's eyes in its own colors: the iris a deep amber in the fur's hue, the brows the fur's hue darker and a
@@ -297,6 +306,8 @@ export const EYE_RANGE = {
   tilt: [-4, 16],
   spacing: [0.77, 1.045],
   y: [-0.1, 0.1],
+  lashCount: [2, 7],
+  lashLength: [0.6, 1.8],
 } as const satisfies Record<string, readonly [number, number]>
 
 type EyeNumber = keyof typeof EYE_RANGE
@@ -362,8 +373,9 @@ export function eyeProps(own?: Partial<EyeProps>, species?: Species): EyeProps {
   for (const k of Object.keys(EYE_RANGE) as EyeNumber[]) {
     const [lo, hi] = EYE_RANGE[k]
     const v = Number(out[k])
-    out[k] = Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : EYE_DEFAULTS[k]
+    out[k] = Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : (EYE_DEFAULTS[k] as number)
   }
+  out.lashCount = Math.round(out.lashCount ?? 3)
   if (!/^#[0-9a-f]{6}$/i.test(out.color)) out.color = EYE_DEFAULTS.color
   if (!EYE_STYLES.includes(out.style)) out.style = EYE_DEFAULTS.style
   return out
@@ -391,11 +403,12 @@ function shapes(look: EyeLook) {
   const pupil = [EYE.pupil[0] * (ia / EYE.iris[0]), EYE.pupil[1] * (ib / EYE.iris[1])] as const
   const pupilAt = [icx + EYE.pupilAt[0], icy + EYE.pupilAt[1]] as const
   const shine = [icx + (EYE.shine[0] - EYE.irisAt[0]) * k, icy + (EYE.shine[1] - EYE.irisAt[1]) * k, EYE.shine[2] * k] as const
-  return { A, ia, ib, icx, icy, pupil, pupilAt, shine, tilt: (look.tilt * Math.PI) / 180, reach: reachOf(A) }
+  return { A, ia, ib, icx, icy, pupil, pupilAt, shine, tilt: (look.tilt * Math.PI) / 180, reach: reachOf(A, look) }
 }
 
-/** How far the picture must reach (half its size, in half-heights) for an eye `A` half-heights wide and its lashes. */
-const reachOf = (A: number) => Math.max(EYE.reach, A + 0.42)
+/** How far the picture must reach (half its size, in half-heights) for an eye `A` half-heights wide and its lashes
+ *  (longer round lashes need more room). */
+const reachOf = (A: number, look: EyeLook) => Math.max(EYE.reach, A + 0.42) + (look.style === 'round' && look.lashes ? 0.45 * Math.max(0, (look.lashLength ?? 1) - 1) : 0)
 
 // ---- The picture ----
 
@@ -585,7 +598,7 @@ function roundShapes(look: EyeLook) {
   const [ca, cb] = [A * 1.35, 0.75]
   const cheekY = -1 - cb + ROUND.cheekRise * look.cheek
   const cheekTo = (x: number, y: number) => (look.cheek > 0 ? -ellipse(x, y, 0, cheekY, ca, cb) : -Infinity)
-  return { A, r, cx, cy, lidTo, cheekTo, tilt: (look.tilt * Math.PI) / 180, reach: reachOf(A) }
+  return { A, r, cx, cy, lidTo, cheekTo, tilt: (look.tilt * Math.PI) / 180, reach: reachOf(A, look) }
 }
 
 /** The round eye's picture (paintEye for EyeProps.style 'round'), lit from one side for both eyes (`flip` paints the
@@ -610,7 +623,7 @@ function paintRound(look: EyeLook, size: number, flip = false): Uint8Array {
   const lx = flip ? -1 : 1
   const [sx, sy, sa, sb] = [cx + lx * ROUND.shine[0] * r, cy + ROUND.shine[1] * r, ROUND.shine[2] * r, ROUND.shine[3] * r]
   const [gx, gy, gr] = [cx - lx * ROUND.glint[0] * r, cy + ROUND.glint[1] * r, ROUND.glint[2] * r]
-  const strokes = look.lashes ? roundLashes(A, 1 - ROUND.hoodDrop * look.hood) : []
+  const strokes = look.lashes ? roundLashes(A, 1 - ROUND.hoodDrop * look.hood, look.lashCount ?? 3, look.lashLength ?? 1) : []
   const lidColor = look.lid ? hex(look.lid) : null
   const tc = Math.cos(tilt)
   const ts = Math.sin(tilt)
@@ -691,8 +704,9 @@ function paintRound(look: EyeLook, size: number, flip = false): Uint8Array {
 }
 
 /** The round eye's lashes: three sweeping out from the outer top of the lid line, wide at the lid and curling up to a
- *  fine point (the elephant calf's, the stork's). */
-function roundLashes(A: number, lidB: number): Stroke[] {
+ *  fine point (the elephant calf's, the stork's). With another `count`, a fan of finer ones from the outer corner to
+ *  the top of the lid, longest in the middle (the donkey foal's); `length` makes any of them longer. */
+function roundLashes(A: number, lidB: number, count = 3, length = 1): Stroke[] {
   const lash = (deg: number, len: number, r0: number, lean: number) => {
     const e = edgeAt(A, deg)
     // (On the lid's edge, wherever `hood` brought it down to.)
@@ -705,7 +719,12 @@ function roundLashes(A: number, lidB: number): Stroke[] {
     const tip: [number, number] = [mid[0] + (out[0] + side[0] * lean * 0.2) * len * 0.45, mid[1] + (out[1] + side[1] * lean * 0.2) * len * 0.45 + len * 0.3]
     return stroke(base, mid, tip, r0)
   }
-  return [lash(12, 0.34, 0.12, 0.55), lash(32, 0.42, 0.13, 0.6), lash(54, 0.34, 0.11, 0.65)]
+  if (count === 3) return [lash(12, 0.34 * length, 0.12, 0.55), lash(32, 0.42 * length, 0.13, 0.6), lash(54, 0.34 * length, 0.11, 0.65)]
+  const thick = 0.125 * Math.sqrt(3 / count)
+  return Array.from({ length: count }, (_, i) => {
+    const t = i / (count - 1)
+    return lash(14 + 56 * t, (0.32 + 0.1 * Math.sin(Math.PI * Math.min(1, t * 1.25))) * length, thick * (1 - 0.15 * t), 0.5 + 0.2 * t)
+  })
 }
 
 /** The eye's picture, `size` pixels square, rows from the bottom (as a texture's v): RGBA, see-through round it.
@@ -919,7 +938,7 @@ const materials = new Map<string, MeshToonMaterial>()
 function eyeMaterial(look: EyeLook, right: boolean, size: number) {
   // (Painted eyes are the same picture both sides, mirrored; round ones have their light on one side.)
   const flip = right && look.style === 'round'
-  return pictureMaterial(['eye', look.style, look.color, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.iris, look.irisX, look.irisY, look.pupil, look.hood, look.cheek, look.tilt, flip ? 1 : 0].join('|'), size, () => paintEye(look, size, flip))
+  return pictureMaterial(['eye', look.style, look.color, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.iris, look.irisX, look.irisY, look.pupil, look.hood, look.cheek, look.tilt, look.lashCount ?? 3, look.lashLength ?? 1, flip ? 1 : 0].join('|'), size, () => paintEye(look, size, flip))
 }
 
 function pictureMaterial(key: string, size: number, paint: () => Uint8Array) {
