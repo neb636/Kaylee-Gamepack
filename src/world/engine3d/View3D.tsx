@@ -11,6 +11,7 @@ import type { CameraRig } from './camera'
 import { camLab, type LabWorld } from './camLab'
 import { automated, flag } from './flags'
 import { GpuWatch } from './gpuWatch'
+import { shadowTaps } from './sunFilter'
 import { installDaylight } from './look'
 import { frameLoop, slowFrame } from './loop'
 import { PerfHud } from './perf'
@@ -500,7 +501,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       })
       return n
     }
-    window[qaKey] = () => ({ mode: 'webgl', ...world.qa(), stats: { ...world.stats, dpr, msaa, programs: renderer.info.programs?.length ?? 0, vertices: vertices() }, memory: world.memory() })
+    window[qaKey] = () => ({ mode: 'webgl', ...world.qa(), stats: { ...world.stats, dpr, msaa, shadowTaps, programs: renderer.info.programs?.length ?? 0, vertices: vertices() }, memory: world.memory() })
 
     return () => {
       stop()

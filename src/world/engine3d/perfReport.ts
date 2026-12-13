@@ -8,7 +8,7 @@
 // Frame times say how often we asked for a frame, not when it was ready: gpuWatch.ts times the GPU and the touch.
 import { logPerf, runMinute, type PerfSummary } from '../../perf-log'
 import { onScene, sceneNow } from '../diary'
-import { flag } from './flags'
+import { flag, shadowTapsOverride } from './flags'
 import { takeShadows, type DelaySink, type GpuWatch } from './gpuWatch'
 
 const MIN_S = 5
@@ -131,7 +131,10 @@ export class FrameStats implements DelaySink {
 }
 
 /** The link's switches that change what's measured or drawn, e.g. `fps=30 dpr=2`. */
-const overrides = () => ['fps', 'dpr', 'aa', 'look', 'cam', 'cine', 'debug', 'perf', 'feel'].flatMap((k) => (flag(k) === null ? [] : [`${k}=${flag(k)}`])).join(' ')
+const overrides = () => ['fps', 'dpr', 'aa', 'shadowTaps', 'look', 'cam', 'cine', 'debug', 'perf', 'feel'].flatMap((k) => {
+  const value = k === 'shadowTaps' ? shadowTapsOverride : flag(k)
+  return value === null ? [] : [`${k}=${value}`]
+}).join(' ')
 
 export class PerfReport {
   private stats = new FrameStats()
