@@ -1,0 +1,28 @@
+{
+  "title": "Maps on your iPhone: each piece stands apart",
+  "checkIn": "fix",
+  "kaylee": "On a phone she can pick out every tree, house and friend on a map.",
+  "questions": ["On your iPhone, how strong should the line be: softer, this, or bolder?", "While you turn a map, do the lines stay steady?"],
+  "pictures": [
+    { "title": "Nan", "before": "pics/nan-before.jpg", "after": "pics/nan-now.jpg", "caption": "each tree has a thin dark-green line, not a black one" },
+    { "title": "Bangkok", "before": "pics/bangkok-before.jpg", "after": "pics/bangkok-now.jpg", "caption": "houses, towers and the train stand out, and the river stays calm" },
+    { "title": "Thailand", "before": "pics/thailand-before.jpg", "after": "pics/thailand-now.jpg", "caption": "the palms and forest no longer melt into the grass" },
+    { "title": "Krabi", "before": "pics/krabi-before.jpg", "after": "pics/krabi-now.jpg" },
+    { "title": "Canada", "before": "pics/canada-before.jpg", "after": "pics/canada-now.jpg" },
+    { "title": "Softer, this, bolder", "after": "pics/options.jpg", "caption": "three strengths on the Nan map" }
+  ],
+  "links": [
+    { "label": "Nan", "hash": "#/world/thailand/nan-trip/map" },
+    { "label": "Nan, softer line", "hash": "#/world/thailand/nan-trip/map?feel.mapLine.dark=0.5" },
+    { "label": "Nan, bolder line", "hash": "#/world/thailand/nan-trip/map?feel.mapLine.dark=1&feel.mapLine.width=1.6" },
+    { "label": "Bangkok", "hash": "#/world/thailand/hub/bangkok" },
+    { "label": "Krabi", "hash": "#/world/thailand/boat-trip/map" },
+    { "label": "Thailand", "hash": "#/world/thailand/hub/map" },
+    { "label": "Canada", "hash": "#/world/canada/hub/map" }
+  ],
+  "scenes": [
+    { "label": "Nan map", "hash": "#/world/thailand/nan-trip/map" },
+    { "label": "Bangkok map", "hash": "#/world/thailand/hub/bangkok" },
+    { "label": "Canada map", "hash": "#/world/canada/hub/map" }
+  ]
+}
