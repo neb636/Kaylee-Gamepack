@@ -1324,7 +1324,16 @@ export class HideSeek implements World3D {
           // The other side, close: her face and her glow.
           id: 'other',
           dur: 3.3,
-          shot: { eye: this.upBeach(B, 2.5, 0.1, -0.22), look: [B.x, B.y, B.z], fov: 30, to: { eye: this.upBeach(B, 2.1, 0.08, -0.22) }, ease: 'out' },
+          shot: {
+            eye: this.upBeach(B, 2.5, 0.1, -0.22),
+            look: [B.x, B.y, B.z],
+            fov: 30,
+            to: { eye: this.upBeach(B, 2.1, 0.08, -0.22) },
+            ease: 'out',
+            // (A tall screen: closer in with a wider lens. Backed off to fit, the camera was among the tree's branches,
+            // one across half the picture, 2026-12-13.)
+            tall: { eye: this.upBeach(B, 1.9, 0.12, -0.22), fov: 52, to: { eye: this.upBeach(B, 1.6, 0.1, -0.22) } },
+          },
           start: () => {
             p.place(hidB)
             p.snap(FILM.size * 1.15, FILM.glow, FILM.cloud)

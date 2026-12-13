@@ -232,7 +232,7 @@ export function introFilm(s: Stage): Film {
     look: [BOAT.x - 0.02, 1.38, BOAT.z - 2.8] as V3,
     fov,
     to: { eye: [BOAT.x - 0.05, 1.3, BOAT.z + zTo] as V3 },
-    tall: { eye: [BOAT.x - 0.04, 1.45, BOAT.z + z + 0.7] as V3, look: [BOAT.x - 0.04, 1.3, BOAT.z - 2.9] as V3, fov: fov + 26, to: { eye: [BOAT.x - 0.02, 1.45, BOAT.z + zTo + 0.7] as V3 } },
+    tall: { eye: [BOAT.x - 0.04, 1.34, BOAT.z + z + 0.7] as V3, look: [BOAT.x - 0.04, 1.28, BOAT.z - 2.9] as V3, fov: fov + 22, to: { eye: [BOAT.x - 0.02, 1.34, BOAT.z + zTo + 0.7] as V3 } },
   })
   return {
     id: 'intro',

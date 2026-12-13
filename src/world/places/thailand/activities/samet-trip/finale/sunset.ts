@@ -540,7 +540,9 @@ export class Sunset implements World3D {
   private shot(): Shot {
     const b = this.tall ? CAM.tallBox : CAM.box
     const half = this.tall ? new Vector3(b, 2.2, 1.5) : new Vector3(b, 1.6, 1.5)
-    return { center: this.camCenter(), half, yaw: (this.seaYaw + Math.PI) * TO_DEG, pitch: CAM.pitch, follow: true, minDist: 5, maxDist: 40 }
+    // (A tall screen: no further back than this, or the camera stood behind the resort deck's posts and a palm,
+    // filming the three of them through them, 2026-12-13.)
+    return { center: this.camCenter(), half, yaw: (this.seaYaw + Math.PI) * TO_DEG, pitch: CAM.pitch, follow: true, minDist: 5, maxDist: this.tall ? 10 : 40 }
   }
 
   render() {
