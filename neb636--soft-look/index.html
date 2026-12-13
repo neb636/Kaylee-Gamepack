@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Soft daylight and faster map turns</title>
+<title>Soft daylight and smoother map turns</title>
 <style>
 :root{--ink:#3b2a4a;--soft:#6f5f7d;--bg:#fff8fc;--card:#fff;--line:#f1e4f2;--pink:#e2468a;--lav:#efe6ff;--warn:#b0124f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;--lav:#33264a;--warn:#ff8fb8;color-scheme:dark}}
@@ -37,8 +37,8 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
-<h1>Soft daylight and faster map turns</h1>
-<p class="kaylee">The map starts turning sooner. The latest build draws the same hills, coastlines and shadows with fewer triangles. These clips were recorded in WebKit on a Mac.</p>
+<h1>Soft daylight and smoother map turns</h1>
+<p class="kaylee">The map still moves on the first swipe. Turns and pinches now ease in more gently with 45 ms of touch smoothing. The clips were filmed in WebKit on a Mac.</p>
 
 <h2>Watch</h2><figure><video src="reel/maps-after.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Maps after · 13 s</figcaption></figure>
@@ -47,7 +47,7 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 
 
 
-<h2>Your call</h2><ol><li><p>Does the map keep up with your finger on the iPhone?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/738">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+
 <h2>New vs live</h2><p class="meta">Play a scene for 5 seconds or more, with some dragging and tapping, then come back: how it ran shows here. Live is optional.</p>
 <div class="card scene" data-hash="#/world/thailand/hub/map"><h3>Thailand map</h3>
 <div class="two"><a class="pill" href="../#/world/thailand/hub/map">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=738#/world/thailand/hub/map">Play live<b class="fps" data-side="live"></b></a></div>
@@ -67,10 +67,10 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <div class="card scene" data-hash="#/world/thailand/samet-trip/island?at=saikaew"><h3>Koh Samet: the beach</h3>
 <div class="two"><a class="pill" href="../#/world/thailand/samet-trip/island?at=saikaew">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=738#/world/thailand/samet-trip/island?at=saikaew">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div>
-<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/hub/map">Thailand map</a> <a class="pill" href="../#/world/thailand/hub/bangkok">Bangkok map</a> <a class="pill" href="../#/world/thailand/nan-trip/map">Nan map</a> <a class="pill" href="../#/world/thailand/boat-trip/map">Krabi map</a> <a class="pill" href="../#/world/thailand/hub/map?feel=1">Tune touch smoothing</a> <a class="pill" href="../#/world/thailand/hub/street">The street</a> <a class="pill" href="../#/world/thailand/samet-trip/island?at=saikaew">Koh Samet: the beach</a> <a class="pill" href="../#/world/canada/bike/green">The bike ride</a> <a class="pill" href="../#/world/canada/campfire/roast">Campfire: marshmallows</a> <a class="pill" href="../#/world/china/wall/leg1">The Great Wall</a></p>
+<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/hub/map">Thailand · 45 ms default</a> <a class="pill" href="../#/world/thailand/hub/map?feel.mapTouch.lag=0.025">Thailand · 25 ms</a> <a class="pill" href="../#/world/thailand/hub/map?feel.mapTouch.lag=0.060">Thailand · 60 ms</a> <a class="pill" href="../#/world/thailand/hub/bangkok">Bangkok map</a> <a class="pill" href="../#/world/thailand/nan-trip/map">Nan map</a> <a class="pill" href="../#/world/thailand/boat-trip/map">Krabi map</a> <a class="pill" href="../#/world/thailand/hub/map?feel=1">Tune touch smoothing</a> <a class="pill" href="../#/world/thailand/hub/street">The street</a> <a class="pill" href="../#/world/thailand/samet-trip/island?at=saikaew">Koh Samet: the beach</a> <a class="pill" href="../#/world/canada/bike/green">The bike ride</a> <a class="pill" href="../#/world/canada/campfire/roast">Campfire: marshmallows</a> <a class="pill" href="../#/world/china/wall/leg1">The Great Wall</a></p>
 </main>
 <script>
-const qs=["Does the map keep up with your finger on the iPhone?"],titles=[]
+const qs=[],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})

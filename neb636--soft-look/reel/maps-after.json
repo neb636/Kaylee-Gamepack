@@ -12,14 +12,14 @@
       "name": "thai-map-touch",
       "where": "thai-map-touch",
       "seconds": 5,
-      "fps": 83.5,
+      "fps": 117.2,
       "status": "ok"
     },
     {
       "name": "bangkok-map-touch",
       "where": "bangkok-map-touch",
       "seconds": 5,
-      "fps": 73.3,
+      "fps": 108.4,
       "status": "ok"
     }
   ]

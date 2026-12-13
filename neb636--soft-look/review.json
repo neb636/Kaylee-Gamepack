@@ -1,14 +1,20 @@
 {
-  "title": "Soft daylight and faster map turns",
+  "title": "Soft daylight and smoother map turns",
   "checkIn": "fix",
-  "kaylee": "The map starts turning sooner. The latest build draws the same hills, coastlines and shadows with fewer triangles. These clips were recorded in WebKit on a Mac.",
-  "questions": [
-    "Does the map keep up with your finger on the iPhone?"
-  ],
+  "kaylee": "The map still moves on the first swipe. Turns and pinches now ease in more gently with 45 ms of touch smoothing. The clips were filmed in WebKit on a Mac.",
+  "questions": [],
   "links": [
     {
-      "label": "Thailand map",
+      "label": "Thailand · 45 ms default",
       "hash": "#/world/thailand/hub/map"
+    },
+    {
+      "label": "Thailand · 25 ms",
+      "hash": "#/world/thailand/hub/map?feel.mapTouch.lag=0.025"
+    },
+    {
+      "label": "Thailand · 60 ms",
+      "hash": "#/world/thailand/hub/map?feel.mapTouch.lag=0.060"
     },
     {
       "label": "Bangkok map",
