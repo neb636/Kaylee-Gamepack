@@ -4,7 +4,7 @@ import { motion, useAnimationControls, type TargetAndTransition } from 'motion/r
 import type { CSSProperties, ReactNode } from 'react'
 import { tapMin } from './tapMin'
 
-/** A finger-sized place to press, put inside a positioned thing she taps: it grows the hit box to at least `tapMin()`
+/** A finger-sized place to press, put first inside a positioned thing she taps: it grows the hit box to at least `tapMin()`
  *  each way, and is nothing when the thing is already bigger. `Poke` has one; use this in a tappable thing of your own. */
 export function TapPad() {
   return <div style={{ position: 'absolute', inset: `min(0px, (100% - ${tapMin()}px) / 2)` }} />
@@ -48,8 +48,9 @@ export function Poke({ name, sound, move, onPoke, still, label, style, children 
       }
       style={{ position: 'absolute', willChange: 'transform', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer', ...style }}
     >
-      {children}
+      {/* first, so it sits behind anything inside that answers its own tap (the galah in the gum tree) */}
       {!still && <TapPad />}
+      {children}
     </motion.div>
   )
 }
