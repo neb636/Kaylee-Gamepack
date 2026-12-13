@@ -383,9 +383,11 @@ export class KartRace implements World3D {
   private bales() {
     const { road } = this.track
     const field = this.world.field
+    // Keep 16 pairs together so the camera and the sun can each skip whole stretches of road.
+    const rows = new Group()
     const parts: BufferGeometry[] = []
     const edge = this.track.edge + 0.45
-    for (let s = 2; s < road.length - 1; s += 2.4)
+    for (let s = 2; s < road.length - 1; s += 2.4) {
       for (const side of [1, -1]) {
         const p = road.spotAt(s, side * edge)
         const y = field.at(p.x, p.z)
@@ -395,7 +397,10 @@ export class KartRace implements World3D {
         g.translate(p.x, y, p.z)
         parts.push(g)
       }
-    return solid(merge(parts), this.bag, 2)
+      if (parts.length === 32) rows.add(solid(merge(parts.splice(0)), this.bag, 2))
+    }
+    if (parts.length) rows.add(solid(merge(parts), this.bag, 2))
+    return rows
   }
 
   /** Little pink and white mushrooms in the grass outside the bales (the forest floor). */
