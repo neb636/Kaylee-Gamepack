@@ -1818,7 +1818,8 @@ export class TripHouse implements HousePlugin {
       return { center: new Vector3(0.65, U + (short ? -0.05 : 0.35), -19.7), half: tall ? new Vector3(1.3, 1.6, 0.8) : new Vector3(1.6, short ? 1.65 : 1.25, 0.8), yaw: 14, pitch: 14, minDist: 2.5 }
     }
     if (ph === 'opening' || ph === 'pack' || ph === 'sitting' || ph === 'closed') {
-      return { center: new Vector3(tall ? -0.45 : -0.2, U + 0.35, tall ? -19.05 : -18.95), half: tall ? new Vector3(2.0, 0.55, 1.35) : new Vector3(2.45, 0.55, 1.4), yaw: tall ? 6 : 16, pitch: tall ? 50 : 46, minDist: 3 }
+      // (Tall: the right edge clear of Mom at the bed's end. Further left she stood half off it, 2026-12-13.)
+      return { center: new Vector3(tall ? -0.1 : -0.2, U + 0.35, tall ? -19.05 : -18.95), half: tall ? new Vector3(2.2, 0.55, 1.35) : new Vector3(2.45, 0.55, 1.4), yaw: tall ? 6 : 16, pitch: tall ? 50 : 46, minDist: 3 }
     }
     if (ph === 'flight' && this.flight) return this.flight.shot(tall)
     if (ph === 'arrive' || ph === 'pick' || ph === 'give' || ph === 'pizza' || (ph === 'hang' && this.held === 'agong' && !this.stroll)) {
