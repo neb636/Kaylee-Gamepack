@@ -1,4 +1,7 @@
-import { DirectionalLight, Mesh, MeshToonMaterial, Vector3, type Camera, type Object3D, type Scene, type WebGLRenderer } from 'three'
+import {
+  DirectionalLight, FloatType, Mesh, NearestFilter, RedFormat, ShaderChunk, ShaderLib, MeshToonMaterial, Vector3,
+  WebGLRenderTarget, type Camera, type Material, type Object3D, type Scene, type WebGLRenderer,
+} from 'three'
 
 // The study blended two finished sRGB pictures. Shade the same surface both ways in one draw,
 // then blend in display space before fog and the shared contact pass. No second world or camera.
@@ -94,6 +97,22 @@ vec3 softPixel = linearToOutputTexel(vec4(softLight + totalEmissiveRadiance, 1.0
 gl_FragColor.rgb = mix(saturate(softPixel), saturate(gl_FragColor.rgb), 0.60);
 `
 
+// Three packs the sun's depth into four bytes, then unpacks it at each of the 17 shadow samples per pixel.
+// A single float takes the same space and keeps the depth directly. Keep the original kernel, bias and filtering.
+// Fall back to three's packed format as a pair if either shader changes or the GPU can't draw to R32F.
+const pack = 'packDepthToRGBA( fragCoordZ )'
+const unpack = 'unpackRGBAToDepth( texture2D( depths, uv ) )'
+const shadows = ShaderChunk.shadowmap_pars_fragment.replace(unpack, 'texture2D( depths, uv ).r')
+const canUseFloat = ShaderLib.depth.fragmentShader.includes(pack) && shadows !== ShaderChunk.shadowmap_pars_fragment
+const floatShadows = (renderer: WebGLRenderer) => canUseFloat && renderer.extensions.has('EXT_color_buffer_float')
+const writeDepth: Material['onBeforeCompile'] = (shader, renderer) => {
+  if (floatShadows(renderer)) shader.fragmentShader = shader.fragmentShader.replace(pack, 'vec4( fragCoordZ )')
+}
+// Let three select the right depth material for cutouts, clipping and displacement before changing its output.
+const prepareDepth: Mesh['onBeforeShadow'] = (_renderer, _scene, _camera, _sun, _geometry, material) => {
+  material.onBeforeCompile = writeDepth
+}
+
 // The renderer draws one world at a time. A cached material can travel between a board and a
 // walking scene, so update these uniforms at draw time, without recompiling or retaining a scene.
 const board = { value: false }
@@ -111,6 +130,7 @@ function shade(m: MeshToonMaterial) {
     compile.call(m, shader, renderer)
     shader.uniforms.uBoard = board
     shader.uniforms.uSoftSun = softSun
+    if (floatShadows(renderer)) shader.fragmentShader = shader.fragmentShader.replace('#include <shadowmap_pars_fragment>', shadows)
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <lights_toon_pars_fragment>', shading)
       .replace('#include <colorspace_fragment>', blend)
@@ -156,6 +176,7 @@ export function prepareDaylight(world: Object3D, camera: Camera) {
       shade(m)
       opaque = !m.transparent
     }
+    o.onBeforeShadow = prepareDepth
     o.receiveShadow = true
     // Clouds floating above a miniature board should never shade the entire map.
     if (board.value && !aboveBoard.has(o)) aboveBoard.set(o, o.getWorldPosition(position).y >= 1.2)
@@ -173,6 +194,11 @@ export function installDaylight(renderer: WebGLRenderer, scene: Scene) {
     suns.push(sun)
     const shadow = sun.shadow
     shadow.mapSize.set(1536, 1536)
+    if (floatShadows(renderer)) {
+      shadow.map = new WebGLRenderTarget(shadow.mapSize.x, shadow.mapSize.y, {
+        type: FloatType, format: RedFormat, minFilter: NearestFilter, magFilter: NearestFilter,
+      })
+    }
     Object.assign(shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: 0.1, far: 30 })
     shadow.camera.updateProjectionMatrix()
     shadow.intensity = half ? 0.48 : 0.54

@@ -6,14 +6,14 @@
 //   node scripts/gpu-perf.mjs --builds=before:../before/dist,after:dist           # side by side (name:folder)
 //   node scripts/gpu-perf.mjs "--builds=msaa:dist?aa=msaa,fxaa:dist?aa=fxaa"       # one build, two sets of flags
 //                            [--only=map,barber] [--rounds=2] [--out=qa-output/gpu-perf]
-//                            [--size=390x844] [--dpr=2]                            # a phone (default: an iPad, 1180x820)
+//                            [--size=390x844] [--dpr=2] [--webkit]                 # a phone (default: an iPad, 1180x820)
 //
 // Every build opens the same scene on a fake clock with the same random numbers, settles for 3 s of game time, then
 // plays 3 s with the same slow drag. At five moments the game is held still and that frame is drawn 24 times; the time
 // until the GPU has finished them all, divided by 24, is the frame's cost, without the browser's 60-a-second wait. The
 // builds take turns at each moment, so other work on the Mac lands on all of them: trust the ratio more than the
 // milliseconds. It is not her iPad: time that one with `?perf=1&dpr=2` before the #.
-import { chromium } from '@playwright/test'
+import { chromium, webkit } from '@playwright/test'
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -21,6 +21,9 @@ import { flag, out } from './qa-lib.mjs'
 
 const SCENES = [
   ['thailand-map', '#/world/thailand/hub/map'],
+  ['bangkok-map', '#/world/thailand/hub/bangkok'],
+  ['nan-map', '#/world/thailand/nan-trip/map'],
+  ['krabi-map', '#/world/thailand/boat-trip/map'],
   ['house', '#/world/thailand/hub/downstairs'],
   ['street', '#/world/thailand/hub/street'],
   ['barber', '#/world/thailand/mall-trip/barber'],
@@ -76,7 +79,8 @@ function bench(n) {
   const tex = (window.__benchTex ??= gl.createTexture())
   state.activeTexture(gl.TEXTURE0)
   state.bindTexture(gl.TEXTURE_2D, tex)
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+  // The game uses an opaque canvas. WebGL rejects a copy from RGB into a texture with an alpha channel.
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, null)
   // (Copying one pixel off the screen makes the GPU finish each frame, as showing it would, without waiting for it.)
   const frame = () => {
     k.render()
@@ -91,6 +95,8 @@ function bench(n) {
   for (let i = 0; i < n; i++) frame()
   finish()
   const ms = (window.__realNow() - t0) / n
+  const error = gl.getError()
+  if (error !== gl.NO_ERROR) throw new Error(`WebGL error ${error} while measuring the frame`)
   k.render()
   return ms
 }
@@ -144,13 +150,14 @@ try {
       if (i > 80) throw new Error(`${b.name}'s server did not start`)
     }
   }
-  browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] })
+  browser = process.argv.includes('--webkit') ? await webkit.launch()
+    : await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] })
   mkdirSync(dir, { recursive: true })
   for (const [scene, hash] of scenes) {
     const ms = Object.fromEntries(builds.map((b) => [b.name, []]))
     for (let round = 0; round < rounds; round++) {
       const pages = []
-      for (const b of builds) pages.push(await open(browser, b, hash))
+      for (const b of round % 2 ? [...builds].reverse() : builds) pages.push(await open(browser, b, hash))
       for (let m = 0; m < MOMENTS; m++) {
         for (const { page } of pages) {
           if (m === 1) {
@@ -160,9 +167,15 @@ try {
           if (m >= 1 && m <= 3) await page.mouse.move(dragX + m * 45, dragY - m * 12, { steps: 4 })
           if (m === 4) await page.mouse.up()
           await page.clock.runFor(STEP)
+          // Drain the burst of frames from the fake clock before timing either page. Otherwise whichever
+          // build goes first can end up waiting for another context's queue on the same GPU.
+          await page.evaluate(() => {
+            const gl = window.__kaylee3d.renderer.getContext()
+            gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
+          })
         }
         for (let k = 0; k < pages.length; k++) {
-          const p = pages[(k + m + round) % pages.length]
+          const p = pages[(k + m) % pages.length]
           ms[p.name].push(await p.page.evaluate(`(${bench})(${REPEAT})`))
         }
         if (round === 0 && m === 0) {

@@ -21,7 +21,8 @@ import { outbox } from '/src/analytics-outbox.ts'
 import { flagOn } from '/src/flags.ts'
 import { FrameStats, PerfReport } from '/src/world/engine3d/perfReport.ts'
 import { GpuWatch } from '/src/world/engine3d/gpuWatch.ts'
-Object.assign(window, { flagOn, FrameStats, PerfReport, GpuWatch })
+import { slowFrame } from '/src/world/engine3d/loop.ts'
+Object.assign(window, { flagOn, FrameStats, PerfReport, GpuWatch, slowFrame })
 window.outbox = outbox
 window.posthog = posthog
 import { reactErrorHandlers } from '/src/react-errors.ts'
@@ -235,6 +236,13 @@ try {
 
   // 5. The frame counters (src/world/engine3d/perfReport.ts), on made-up frame times.
   const lab = await open()
+  // 30 fps is healthy at a 30 Hz launch cadence. A missed frame still counts there and at 60 Hz.
+  const slow = await lab.page.evaluate(() => [
+    window.slowFrame(1 / 30, 30), window.slowFrame(2 / 30, 30),
+    window.slowFrame(1 / 60, 60), window.slowFrame(2 / 60, 60),
+    window.slowFrame(1 / 60, 120), window.slowFrame(1 / 30, 0),
+  ])
+  assert.deepEqual(slow, [false, true, false, true, false, true])
   const measured = await lab.page.evaluate(() => {
     const play = (...runs) => {
       const s = new window.FrameStats()
