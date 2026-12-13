@@ -14,7 +14,7 @@ export default defineConfig({
     { name: 'chromium', use: { browserName: 'chromium', viewport: { width: 820, height: 1180 } } }, // iPad Air, portrait
   ],
   webServer: {
-    command: 'npx vite preview --port 4173 --strictPort',
+    command: 'npx vite preview --port 4173 --strictPort --bypass-lock',
     url: 'http://localhost:4173/',
     reuseExistingServer: !process.env.CI,
   },

@@ -138,7 +138,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       releaseRenderer(renderer)
       throw new Error(`${name} could not be built`, { cause: e })
     }
-    const releaseDaylight = installDaylight(renderer, world.scene)
+    const releaseDaylight = installDaylight(world.scene)
     worldRef.current = world
     world.setAnchorElements(anchorEls.current)
     const canvas = renderer.domElement

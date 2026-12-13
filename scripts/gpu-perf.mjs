@@ -142,7 +142,7 @@ try {
       b.port = same.port
       continue
     }
-    servers.push(spawn('npx', ['vite', 'preview', '--outDir', b.folder, '--port', String(b.port), '--strictPort'], { stdio: 'ignore' }))
+    servers.push(spawn('npx', ['vite', 'preview', '--outDir', b.folder, '--port', String(b.port), '--strictPort', '--bypass-lock'], { stdio: 'ignore' }))
     for (let i = 0; ; i++) {
       await real(250)
       if (servers.at(-1).exitCode !== null) throw new Error(`Port ${b.port} is taken`)

@@ -173,7 +173,7 @@ if (deployed && !process.argv.includes('--no-build')) {
 const vitePort = await freePort()
 const vite = spawn(
   path.join(root, 'node_modules/.bin/vite'),
-  [...(deployed ? ['preview', '--outDir', DEPLOYED] : []), '--host', '127.0.0.1', '--port', String(vitePort), '--strictPort'],
+  [...(deployed ? ['preview', '--outDir', DEPLOYED] : []), '--host', '127.0.0.1', '--port', String(vitePort), '--strictPort', '--bypass-lock'],
   { cwd: root, stdio: ['ignore', 'ignore', 'inherit'], env: deployed ? { ...process.env, BASE_PATH: PAGES_BASE } : process.env },
 )
 // Every link below is `game + '/#/world/…'`: on the deployed build, under its base.

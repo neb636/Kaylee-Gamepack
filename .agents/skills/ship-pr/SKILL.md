@@ -1,5 +1,5 @@
 ---
-name: ship
+name: ship-pr
 description: Build and publish the review page and open or update the PR for a toy check-in or a fix, so the user judges it in a few minutes on their phone (a reel to watch, a table read to hear, at most three questions) instead of reading a wall of PR text. Use whenever you commit work in this repo and open or update a pull request, and to handle the bot review (Codex or Copilot).
 ---
 

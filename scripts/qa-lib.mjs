@@ -119,7 +119,7 @@ export async function serve(basePort) {
   const ours = readFileSync(path.join(root, 'dist/index.html'), 'utf8')
   for (let tries = 0; tries < 8; tries++) {
     const port = basePort + slot * 100 + tries * 7
-    const server = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort'], { cwd: root, stdio: 'ignore' })
+    const server = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort', '--bypass-lock'], { cwd: root, stdio: 'ignore' })
     let exited = false
     server.on('exit', () => (exited = true))
     const stop = () => {

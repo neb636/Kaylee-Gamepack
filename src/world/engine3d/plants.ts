@@ -61,12 +61,12 @@ export function tintedToon() {
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float tint;').replace(
       '#include <color_vertex>',
-      `vColor = vec3(1.0);
+      `vColor = vec4(1.0);
       #ifdef USE_COLOR
-        vColor *= color;
+        vColor.rgb *= color;
       #endif
       #ifdef USE_INSTANCING_COLOR
-        vColor *= mix(vec3(1.0), instanceColor.rgb, tint);
+        vColor.rgb *= mix(vec3(1.0), instanceColor.rgb, tint);
       #endif`,
     )
   }
