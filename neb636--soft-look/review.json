@@ -1,26 +1,85 @@
 {
-  "title": "3D look: soft daylight, no drawn outlines",
-  "checkIn": "Ship",
-  "kaylee": "Every 3D world looks like soft vinyl toys in daylight: no black lines, shapes drawn by light, colored shade and tight shadows. Merging turns it on in her app, with no switch back to ink.",
+  "title": "Soft daylight and faster map turns",
+  "checkIn": "fix",
+  "kaylee": "The map starts turning as soon as a drag clears the tap threshold. It keeps the soft shadows and smooth edges, even when the browser limits play to 30 frames a second. These clips were recorded in WebKit on a Mac.",
   "questions": [
-    "Does it look good on your iPad?",
-    "Does it run smoothly on your iPad?"
+    "Does the map keep up with your finger on the iPhone?"
   ],
   "links": [
-    { "label": "Thailand map", "hash": "#/world/thailand/hub/map" },
-    { "label": "The street", "hash": "#/world/thailand/hub/street" },
-    { "label": "The Bangkok map", "hash": "#/world/thailand/hub/bangkok" },
-    { "label": "Koh Samet: the beach", "hash": "#/world/thailand/samet-trip/island?at=saikaew" },
-    { "label": "The bike ride", "hash": "#/world/canada/bike/green" },
-    { "label": "Campfire: marshmallows", "hash": "#/world/canada/campfire/roast" },
-    { "label": "The Great Wall", "hash": "#/world/china/wall/leg1" }
+    {
+      "label": "Thailand map",
+      "hash": "#/world/thailand/hub/map"
+    },
+    {
+      "label": "Bangkok map",
+      "hash": "#/world/thailand/hub/bangkok"
+    },
+    {
+      "label": "Nan map",
+      "hash": "#/world/thailand/nan-trip/map"
+    },
+    {
+      "label": "Krabi map",
+      "hash": "#/world/thailand/boat-trip/map"
+    },
+    {
+      "label": "Tune touch smoothing",
+      "hash": "#/world/thailand/hub/map?feel=1"
+    },
+    {
+      "label": "The street",
+      "hash": "#/world/thailand/hub/street"
+    },
+    {
+      "label": "Koh Samet: the beach",
+      "hash": "#/world/thailand/samet-trip/island?at=saikaew"
+    },
+    {
+      "label": "The bike ride",
+      "hash": "#/world/canada/bike/green"
+    },
+    {
+      "label": "Campfire: marshmallows",
+      "hash": "#/world/canada/campfire/roast"
+    },
+    {
+      "label": "The Great Wall",
+      "hash": "#/world/china/wall/leg1"
+    }
   ],
   "scenes": [
-    { "label": "The Thailand map", "hash": "#/world/thailand/hub/map" },
-    { "label": "The street at Agong's house", "hash": "#/world/thailand/hub/street" },
-    { "label": "The Bangkok map", "hash": "#/world/thailand/hub/bangkok" },
-    { "label": "Koh Samet: the beach", "hash": "#/world/thailand/samet-trip/island?at=saikaew" },
-    { "label": "Mountain Bike: the green trail", "hash": "#/world/canada/bike/green" },
-    { "label": "Campfire: marshmallows", "hash": "#/world/canada/campfire/roast" }
+    {
+      "label": "Thailand map",
+      "hash": "#/world/thailand/hub/map"
+    },
+    {
+      "label": "Bangkok map",
+      "hash": "#/world/thailand/hub/bangkok"
+    },
+    {
+      "label": "Nan map",
+      "hash": "#/world/thailand/nan-trip/map"
+    },
+    {
+      "label": "Krabi map",
+      "hash": "#/world/thailand/boat-trip/map"
+    },
+    {
+      "label": "The street at Agong's house",
+      "hash": "#/world/thailand/hub/street"
+    },
+    {
+      "label": "Koh Samet: the beach",
+      "hash": "#/world/thailand/samet-trip/island?at=saikaew"
+    }
+  ],
+  "reels": [
+    {
+      "name": "maps-after",
+      "moments": [
+        "thai-map-touch",
+        "bangkok-map-touch"
+      ]
+    }
   ]
 }
