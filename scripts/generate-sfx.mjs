@@ -11,28 +11,31 @@
 // Existing clips are skipped, so re-running only makes what's new.
 //
 //   node scripts/generate-sfx.mjs src/world/places/thailand/activities/nan-trip/sfx
-//   node scripts/generate-sfx.mjs <folder> --only drive-moo,rice-croak --force    (re-make some)
+//   node scripts/generate-sfx.mjs <folder> --only drive-moo,rice-croak --force    (re-make some; also --only=a,b)
 //   node scripts/generate-sfx.mjs <folder> --dry                                    (list what it would make)
 //   node scripts/generate-sfx.mjs <folder> --reprocess                              (redo the trim and levels from the
 //                                                                                    raw takes, no new credits)
 //
 // Needs ELEVENLABS_API_KEY (the shell, this checkout's .env, or ~/repos/Kaylee-Gamepack/.env) and ffmpeg. Every clip
-// spends ElevenLabs credits: about 20-40 per second of sound.
+// spends ElevenLabs credits: about 20-40 per second of sound. Run as a DimSum task (`sfx.make`), it shows its progress in
+// the task's drawer (task-progress.mjs).
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, join, relative, resolve } from 'node:path'
+import { progress } from './task-progress.mjs'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const args = process.argv.slice(2)
-const folder = args.find((a) => !a.startsWith('--'))
+const folder = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--only')
 if (!folder) {
   console.error('usage: node scripts/generate-sfx.mjs <folder with sfx.json> [--only a,b] [--force] [--dry]')
   process.exit(1)
 }
 const flag = (name) => args.includes(`--${name}`)
-const onlyArg = args[args.indexOf('--only') + 1]
-const only = args.includes('--only') && onlyArg ? new Set(onlyArg.split(',')) : undefined
+// `--only a,b` or `--only=a,b` (the DimSum task's form: an optional argument drops out as one token).
+const onlyArg = args.find((a) => a.startsWith('--only='))?.slice('--only='.length) ?? (args.includes('--only') ? args[args.indexOf('--only') + 1] : undefined)
+const only = onlyArg ? new Set(onlyArg.split(',').filter(Boolean)) : undefined
 
 function key() {
   if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY
@@ -114,7 +117,9 @@ function processTake(s) {
 }
 
 let failed = 0
+let finished = 0
 const queue = [...todo]
+progress.busy(`Making ${todo.length} sound${todo.length === 1 ? '' : 's'}`)
 async function worker() {
   for (let s = queue.shift(); s; s = queue.shift()) {
     try {
@@ -125,8 +130,12 @@ async function worker() {
       failed++
       console.error(`  FAILED ${s.id}: ${e.message}`)
     }
+    finished++
+    progress.step(finished, todo.length, `Made ${finished} of ${todo.length}`)
   }
 }
 await Promise.all([worker(), worker(), worker()])
+if (failed) progress.failed(`${failed} failed`)
+else progress.done(`Made ${todo.length}`)
 console.log(failed ? `${failed} failed (run again to retry them)` : `done: ${basename(dir)}/*.mp3`)
 process.exit(failed ? 1 : 0)

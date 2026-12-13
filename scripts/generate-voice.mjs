@@ -1,8 +1,14 @@
-// Pre-renders every spoken line with OpenAI text-to-speech, one voice per character.
+// Pre-renders every spoken line with text-to-speech, one voice per character: OpenAI, or ElevenLabs for a speaker whose
+// cast.json entry says "provider": "elevenlabs". The requests are built in src/sdk/voice-request.ts, which the dialogue
+// lab also reads to show each character's settings.
 //
-//   node scripts/generate-voice.mjs              generate missing or stale clips (needs OPENAI_API_KEY; .env is read)
+//   node scripts/generate-voice.mjs              generate missing or stale clips (needs OPENAI_API_KEY, and
+//                                                ELEVENLABS_API_KEY for ElevenLabs speakers; .env is read)
 //   node scripts/generate-voice.mjs --only=world,china   only these folders (shell, world or a place), to try a voice change
 //   node scripts/generate-voice.mjs --check      only verify every line has an up-to-date clip (no key needed)
+//   node scripts/generate-voice.mjs --plan       what a run would record and roughly what it costs, as
+//                                                qa-output/lab/voice-plan[-<only>].json (no key; nothing else is written).
+//                                                The lab inside DimSum shows it before you press Record.
 //   node scripts/generate-voice.mjs --no-verify  skip the transcription check of new clips
 //   node scripts/generate-voice.mjs --verify-all transcribe every existing clip and list ones that may say the wrong words
 //
@@ -10,18 +16,21 @@
 // default speaker (Sparkle); `{ "text": "...", "voice": "pip" }` picks a speaker. Speakers live in src/sdk/cast.json,
 // plus an optional cast.json in the folder. voice-map.json records each line's clip (voice/<hash>.mp3), so only lines
 // whose text, speaker or speaker settings changed are regenerated. The iPad only plays the files; it never calls the API.
+// Run as a DimSum task (the lab's Record), it shows its progress in the task's drawer (task-progress.mjs).
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
+import { OPENAI_MODEL as MODEL, postProcess, providerOf, voiceRequest } from '../src/sdk/voice-request.ts'
+import { progress } from './task-progress.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const checkOnly = process.argv.includes('--check')
+const planOnly = process.argv.includes('--plan')
 const verify = !process.argv.includes('--no-verify')
 const verifyAll = process.argv.includes('--verify-all')
-const MODEL = 'gpt-4o-mini-tts'
 const PIPELINE = 2 // bump to regenerate everything after changing the audio processing below
 
 // --- Find every folder with spoken lines ---------------------------------------------------------------------------
@@ -41,7 +50,12 @@ const readJson = async (file, fallback) => {
 }
 
 const globalCast = await readJson(path.join(root, 'src/sdk/cast.json'))
-const signature = (speaker) => createHash('sha1').update(JSON.stringify({ MODEL, PIPELINE, ...speaker })).digest('hex').slice(0, 10)
+const isEleven = (speaker) => providerOf(speaker) === 'elevenlabs'
+// Any change to a speaker's settings re-records only that speaker. (OpenAI's model is part of it; ElevenLabs' is in
+// the speaker's own settings.)
+// A `name` is only for people (the lab, the table read): renaming re-records nothing.
+const signature = ({ name: _name, ...speaker }) =>
+  createHash('sha1').update(JSON.stringify({ MODEL: isEleven(speaker) ? undefined : MODEL, PIPELINE, ...speaker })).digest('hex').slice(0, 10)
 
 const jobs = []
 const renames = []
@@ -73,11 +87,14 @@ for (const folder of folders) {
     const old = recorded[index]
     // Older catalogs named clips by position (000.mp3); those get renamed.
     const oldFile = old && path.join(folder, 'voice', old.file ?? `${String(index).padStart(3, '0')}.mp3`)
-    let ok = old?.sig === line.sig && (await stat(oldFile).then((s) => s.size > 1000, () => false))
+    const there = old ? await stat(oldFile).then((s) => s.size > 1000, () => false) : false
+    let ok = old?.sig === line.sig && there
     if (ok && oldFile !== file) renames.push([oldFile, file])
     const entry = ok ? { text: line.text, voice: line.voice, sig: line.sig, ms: old.ms, file: name } : { ...line, ms: 0, file: name }
     map.push(entry)
-    if (!ok) jobs.push({ file, line, speaker: cast[line.voice], entry, rel })
+    // Why it records (for --plan): a new line (or new words), its speaker's settings changed, or its clip is missing.
+    const why = !old ? 'new' : old.sig !== line.sig ? 'settings' : 'missing'
+    if (!ok) jobs.push({ file, line, speaker: cast[line.voice], entry, rel, why, was: there ? oldFile : undefined })
   }
   if (JSON.stringify(recorded) !== JSON.stringify(map)) stale++
   catalogs.push({ folder, map })
@@ -89,11 +106,72 @@ if (checkOnly) {
   process.exit(0)
 }
 
+if (planOnly) {
+  // Rough prices (December 2026): gpt-4o-mini-tts about $0.015 a minute of speech, the transcription check about $0.003 a
+  // minute; ElevenLabs bills credits, about one per character. Speech runs about 14 characters a second.
+  const seconds = (text) => 0.4 + text.length / 14
+  const lines = jobs.map((j) => ({
+    folder: j.rel,
+    voice: j.line.voice,
+    provider: providerOf(j.speaker),
+    text: j.line.text,
+    file: path.relative(root, j.file),
+    why: j.why,
+    ...(j.was ? { was: path.relative(root, j.was) } : {}),
+  }))
+  const openai = lines.filter((l) => l.provider === 'openai')
+  const eleven = lines.filter((l) => l.provider === 'elevenlabs')
+  const minutes = (list) => list.reduce((n, l) => n + seconds(l.text), 0) / 60
+  const usd = minutes(openai) * 0.015 + (verify ? minutes(lines) * 0.003 : 0)
+  let removed = 0
+  for (const { folder, map } of catalogs) {
+    const used = new Set(map.map((m) => m.file))
+    const renamedHere = new Set(renames.filter(([from]) => path.dirname(from) === path.join(folder, 'voice')).map(([from]) => path.basename(from)))
+    for (const name of await readdir(path.join(folder, 'voice')).catch(() => [])) if (!used.has(name) && !renamedHere.has(name)) removed++
+  }
+  const plan = {
+    run: process.env.DIMSUM_TASK_RUN ?? null,
+    only: only ?? null,
+    count: lines.length,
+    openai: openai.length,
+    elevenlabs: eleven.length,
+    seconds: Math.round(minutes(lines) * 600) / 10,
+    usd: Math.round(usd * 10000) / 10000,
+    elevenCredits: eleven.reduce((n, l) => n + l.text.length, 0),
+    transcribe: verify,
+    renamed: renames.length,
+    removed,
+    lines,
+  }
+  const out = path.join(root, 'qa-output/lab', `voice-plan${only ? `-${only.join('-')}` : ''}.json`)
+  await mkdir(path.dirname(out), { recursive: true })
+  await writeFile(out, `${JSON.stringify(plan, null, 2)}\n`)
+  const cost = [openai.length ? `about $${Math.max(0.01, usd).toFixed(2)}` : '', eleven.length ? `about ${plan.elevenCredits} ElevenLabs credits` : ''].filter(Boolean).join(' and ')
+  console.log(lines.length ? `${lines.length} line${lines.length === 1 ? '' : 's'} to record (${openai.length} OpenAI, ${eleven.length} ElevenLabs): ${cost}.` : 'Nothing to record: every line has an up-to-date clip.')
+  for (const l of lines) console.log(`  ${l.folder} [${l.voice}] ${l.why}: ${l.text}`)
+  console.log(`Plan: ${path.relative(root, out)}`)
+  process.exit(0)
+}
+
 // --- Generate -------------------------------------------------------------------------------------------------------
+progress.busy(jobs.length ? `Recording ${jobs.length} line${jobs.length === 1 ? '' : 's'}` : 'Tidying the voice maps')
 for (const [from, to] of renames) await rename(from, to)
 if (existsSync(path.join(root, '.env'))) process.loadEnvFile(path.join(root, '.env'))
 const key = process.env.OPENAI_API_KEY
-if (jobs.length && !key) throw new Error('OPENAI_API_KEY is not set (put it in .env or the environment).')
+function elevenKey() {
+  if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY
+  // Worktrees have no .env of their own: fall back to the main checkout's.
+  const main = path.join(os.homedir(), 'repos/Kaylee-Gamepack/.env')
+  if (!existsSync(main)) return ''
+  const line = readFileSync(main, 'utf8').split('\n').reverse().find((l) => l.startsWith('ELEVENLABS_API_KEY='))
+  return line ? line.slice('ELEVENLABS_API_KEY='.length).trim().replace(/^"|"$/g, '') : ''
+}
+const xiKey = jobs.some((j) => isEleven(j.speaker)) ? elevenKey() : ''
+// OpenAI also transcribes every new clip to check its words, whoever recorded it.
+if ((jobs.some((j) => !isEleven(j.speaker)) || (jobs.length && verify)) && !key)
+  throw new Error('OPENAI_API_KEY is not set (put it in .env or the environment). It records OpenAI voices and checks every new clip; --no-verify skips the check.')
+if (jobs.some((j) => isEleven(j.speaker)) && !xiKey)
+  throw new Error(`ELEVENLABS_API_KEY is not set (put it in .env or the environment): ${[...new Set(jobs.filter((j) => isEleven(j.speaker)).map((j) => j.line.voice))].join(', ')} speak with ElevenLabs.`)
 
 const run = (cmd, args) =>
   new Promise((resolve, reject) => {
@@ -110,9 +188,11 @@ if (!hasFfmpeg) console.warn('⚠️  ffmpeg not found: clips keep their silence
 
 async function api(endpoint, body, json = true) {
   for (let attempt = 0; ; attempt++) {
-    const response = await fetch(`https://api.openai.com/v1/${endpoint}`, {
+    const url = endpoint.startsWith('https://') ? endpoint : `https://api.openai.com/v1/${endpoint}`
+    const eleven = url.startsWith('https://api.elevenlabs.io/')
+    const response = await fetch(url, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, ...(json ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { ...(eleven ? { 'xi-api-key': xiKey } : { Authorization: `Bearer ${key}` }), ...(json ? { 'Content-Type': 'application/json' } : {}) },
       body: json ? JSON.stringify(body) : body,
     })
     if (response.ok) return response
@@ -122,18 +202,8 @@ async function api(endpoint, body, json = true) {
   }
 }
 
-// Trim the silence OpenAI pads around each clip (dead air feels slow to a 5-year-old), shift the pitch for small
-// characters, even out loudness so every speaker is equally loud, and encode small mono MP3s.
-function filters(pitch = 0) {
-  const f = []
-  if (pitch) {
-    const r = 2 ** (pitch / 12)
-    f.push(`asetrate=${Math.round(24000 * r)}`, 'aresample=24000', `atempo=${(1 / r).toFixed(4)}`)
-  }
-  const trim = 'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.06'
-  f.push(trim, 'areverse', trim, 'areverse', 'loudnorm=I=-16:TP=-1.5:LRA=11', 'aresample=24000')
-  return f.join(',')
-}
+// Pitch, trimmed silence and even loudness (src/sdk/voice-request.ts), encoded as small mono MP3s.
+const filters = (pitch = 0) => postProcess(pitch).join(',')
 
 const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 // The transcriber writes lone numbers as numerals in other scripts (三) and hears homophones; treat those as matches.
@@ -178,6 +248,7 @@ async function transcribe(file) {
 if (verifyAll) {
   const all = catalogs.flatMap(({ folder, map }) => map.map((line) => ({ line, file: path.join(folder, 'voice', line.file) })))
   let n = 0
+  let checked = 0
   const bad = []
   await Promise.all(
     Array.from({ length: 6 }, async () => {
@@ -185,9 +256,11 @@ if (verifyAll) {
         const { line, file } = all[n++]
         const heard = await transcribe(file)
         if (heard !== null && similarity(line.text, heard) < 0.75) bad.push(`${path.relative(root, file)} [${line.voice}] expected "${line.text}" but heard "${heard}"`)
+        progress.step(++checked, all.length, `Checking ${checked} of ${all.length}`)
       }
     }),
   )
+  progress.done()
   console.log(bad.length ? `${bad.length} of ${all.length} clips may be wrong:\n${bad.map((b) => `  - ${b}`).join('\n')}` : `All ${all.length} clips say the right words.`)
   process.exit(0)
 }
@@ -195,22 +268,26 @@ if (verifyAll) {
 const tmp = path.join(os.tmpdir(), `kaylee-voice-${process.pid}`)
 await mkdir(tmp, { recursive: true })
 const warnings = []
-console.log(`Generating ${jobs.length} clips with ${MODEL}${hasFfmpeg ? '' : ' (no ffmpeg)'}.`)
+const elevenJobs = jobs.filter((j) => isEleven(j.speaker)).length
+console.log(`Generating ${jobs.length} clips (${jobs.length - elevenJobs} with ${MODEL}, ${elevenJobs} with ElevenLabs)${hasFfmpeg ? '' : ' (no ffmpeg)'}.`)
 
 const failures = []
 async function render(job, base) {
   const { file, line, speaker, entry } = job
-  const response = await api('audio/speech', { model: MODEL, voice: speaker.voice, input: line.text, instructions: speaker.instructions, response_format: hasFfmpeg ? 'wav' : 'mp3' })
+  const request = voiceRequest(speaker, line.text, { ffmpeg: hasFfmpeg })
+  const response = await api(request.url, request.body)
   const bytes = Buffer.from(await response.arrayBuffer())
   await mkdir(path.dirname(file), { recursive: true })
   if (!hasFfmpeg) {
     if (bytes.length < 1000) throw new Error('empty audio')
     await writeFile(file, bytes)
-    entry.ms = Math.round((bytes.length * 8) / 128) // 128 kbps
+    entry.ms = Math.round((bytes.length * 8) / (isEleven(speaker) ? 64 : 128)) // 64 or 128 kbps
     return
   }
   await writeFile(`${base}.wav`, bytes)
-  const encode = (af) => run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', `${base}.wav`, '-af', af, '-ac', '1', '-ar', '24000', '-b:a', '64k', `${base}.mp3`])
+  // ElevenLabs sends headerless 16-bit PCM: tell ffmpeg what it is.
+  const input = request.format.startsWith('pcm_') ? ['-f', 's16le', '-ar', '24000', '-ac', '1'] : []
+  const encode = (af) => run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...input, '-i', `${base}.wav`, '-af', af, '-ac', '1', '-ar', '24000', '-b:a', '64k', `${base}.mp3`])
   const duration = async () => parseFloat(await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', `${base}.mp3`]).catch(() => '0')) || 0
   await encode(filters(speaker.pitch)).catch(() => {})
   let seconds = await duration()
@@ -225,6 +302,8 @@ async function render(job, base) {
 }
 
 let next = 0
+let finished = 0
+const tick = () => progress.step(++finished, jobs.length, `Recorded ${finished} of ${jobs.length}`)
 async function worker() {
   while (next < jobs.length) {
     const job = jobs[next++]
@@ -242,6 +321,7 @@ async function worker() {
     }
     if (error) {
       failures.push(`${rel}/${path.basename(file)} [${line.voice}] "${line.text}": ${error.message.split('\n')[0]}`)
+      tick()
       continue
     }
     Object.assign(entry, { text: line.text, voice: line.voice, sig: line.sig })
@@ -255,6 +335,7 @@ async function worker() {
       }
     }
     console.log(`${path.relative(root, file)} [${line.voice}] ${(entry.ms / 1000).toFixed(1)}s${note}`)
+    tick()
   }
 }
 try {
@@ -272,6 +353,8 @@ try {
   await rm(tmp, { recursive: true, force: true })
 }
 
+if (failures.length) progress.failed(`${failures.length} clip(s) failed`)
+else progress.done(`Recorded ${jobs.length} line${jobs.length === 1 ? '' : 's'}`)
 if (failures.length) {
   console.error(`\n❌ ${failures.length} clip(s) could not be generated (rerun to retry):`)
   for (const f of failures) console.error(`  - ${f}`)

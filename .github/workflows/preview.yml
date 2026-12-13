@@ -59,6 +59,8 @@ jobs:
         if: steps.need.outputs.missing == 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          # For cast.json speakers on ElevenLabs (docs/voices.md); generate-voice.mjs says so if their lines need it unset.
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           : "${OPENAI_API_KEY:?Add the OPENAI_API_KEY repository secret (Settings > Secrets and variables > Actions)}"
           ffmpeg -version | head -1
@@ -118,8 +120,15 @@ jobs:
       - if: github.event.action != 'closed'
         run: |
           npm ci && npm run build
+          # Which push this preview is: the review page drops frame rates measured on an earlier one.
+          echo "$VITE_COMMIT" > dist/commit.txt
         env:
           BASE_PATH: /${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.number }}/
+          # A preview sends performance reports and nothing else (src/posthog.ts). A fork's PR has no key and sends nothing.
+          VITE_POSTHOG_ENABLED: perf
+          VITE_POSTHOG_KEY: ${{ vars.VITE_POSTHOG_KEY }}
+          VITE_POSTHOG_HOST: ${{ vars.VITE_POSTHOG_HOST }}
+          VITE_COMMIT: ${{ github.event.pull_request.head.sha }}
       # The review page the user opens from the PR (scripts/review.mjs), at <preview>/review/: what the agent published for
       # this branch to the review-pages branch (reels, table reads, questions), plus the script sheet of every group of
       # spoken lines this PR changes. Only this branch's folder is downloaded (scripts/ci-review-page.sh). A failure
@@ -131,6 +140,7 @@ jobs:
         timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
+          POSTHOG_PROJECT_ID: ${{ vars.POSTHOG_PROJECT_ID }}
         run: scripts/ci-review-page.sh "${{ github.head_ref }}" dist/review "${{ github.event.number }}"
       - uses: rossjrw/pr-preview-action@v1
         with:

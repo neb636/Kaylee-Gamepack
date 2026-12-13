@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import sharp from 'sharp'
 import { args, browserName, device, flag, launch, loadScenarios, openApp, root, serve, vp, VIEWPORTS } from './qa-lib.mjs'
+import { progress } from './task-progress.mjs'
 
 const PORT = 4187
 const TITLE_SECONDS = 1.2
@@ -129,7 +130,9 @@ const save = async (buf, seconds) => {
 const { base, stop } = await serve(PORT)
 try {
   const browser = await launch()
-  for (const m of moments) {
+  for (const [i, m] of moments.entries()) {
+    // The last step is the encoding.
+    progress.step(i, moments.length + 1, `Filming ${m.name} (${i + 1} of ${moments.length})`)
     const context = await device(browser, vp, { deviceScaleFactor: 1 })
     await context.addInitScript(finger)
     const page = await context.newPage()
@@ -170,7 +173,11 @@ try {
 
 // --- Encode ------------------------------------------------------------------------------------------------------------
 try {
-  if (!list.length) throw new Error('Nothing was filmed.')
+  if (!list.length) {
+    progress.failed('Nothing was filmed')
+    throw new Error('Nothing was filmed.')
+  }
+  progress.step(moments.length, moments.length + 1, 'Encoding the reel')
   // The concat demuxer needs the last file twice for its duration to count.
   list.push(list.at(-2))
   const listFile = path.join(tmp, 'list.txt')
@@ -187,6 +194,7 @@ try {
   const seconds = Number(spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4], { encoding: 'utf8' }).stdout.trim())
   const summary = { kind: 'reel', name, title: pretty(name), video: `${name}.mp4`, gif: `${name}.gif`, seconds: Math.round(seconds), browser: browserName, viewport: vp.name, moments: report }
   writeFileSync(path.join(out, `${name}.json`), JSON.stringify(summary, null, 2))
+  progress.done(`Reel: ${summary.seconds} s`)
   console.log(`Reel: ${path.relative(process.cwd(), mp4)} (${summary.seconds} s, ${(statSync(mp4).size / 1e6).toFixed(1)} MB), GIF ${(statSync(gif).size / 1e6).toFixed(1)} MB`)
 } finally {
   rmSync(tmp, { recursive: true, force: true })

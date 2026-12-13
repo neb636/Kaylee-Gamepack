@@ -23,11 +23,14 @@ const CameraLab = lazy(() => import('./labs/camera/CameraLab'))
 // The feel lab (?feel=1 on any section): sliders over the playing game for every knob it declares (kit/knobs.ts).
 const FeelLab = lazy(() => import('./labs/feel/FeelLab'))
 const FeelStart = lazy(() => import('./labs/feel/FeelStart'))
-// The dialogue lab (#/world/dialogue/<place>/<group>): read a mini-game's script and hear every line in its voice.
+// The dialogue lab (#/world/dialogue/<place>/<group> or /@<speaker>): read a scene's script or a character's lines and voice, and hear them.
 const DialogueLab = lazy(() => import('./labs/dialogue/DialogueLab'))
 // The bar over every lab with a tab for each (labs/LabBar.tsx), and #/world/lab (the lab you used last).
 const LabBar = lazy(() => import('./labs/LabBar').then((m) => ({ default: m.LabBar })))
 const LabStart = lazy(() => import('./labs/LabBar').then((m) => ({ default: m.LabStart })))
+
+/** `?lab=solo` (labs/bridge/protocol.ts `isSolo`; read here so the kid routes load nothing of the labs). */
+const SOLO = new URLSearchParams(location.search).get('lab') === 'solo'
 
 /** The labs' own params (?cam=1, cam.*, ?feel=1, feel.*): never part of the game's state. */
 const isLab = (k: string) => k === 'cam' || k.startsWith('cam.') || isFeelParam(k)
@@ -44,7 +47,7 @@ export function World({ place, activity, section, params = {} }: { place?: strin
   if (place === 'lab')
     screen = (
       <Suspense fallback={null}>
-        <LabStart />
+        <LabStart tab={activity} />
       </Suspense>
     )
   else if (place === 'passport') screen = <Passport />
@@ -92,7 +95,8 @@ export function World({ place, activity, section, params = {} }: { place?: strin
       style={{
         position: 'absolute',
         inset: 0,
-        ['--lab-bar-h' as string]: 'calc(env(safe-area-inset-top, 0px) + 52px)',
+        // Alone in its DimSum tab (?lab=solo) a lab has no bar.
+        ['--lab-bar-h' as string]: SOLO ? '0px' : 'calc(env(safe-area-inset-top, 0px) + 52px)',
       }}
     >
       {tab && (

@@ -52,9 +52,9 @@ export function foxHead(look: Look, f: Frame, brow: string) {
     const tall = look.ears === 'short' ? 0.62 : 1
     outlined.push(sculpt(look.fur, 36, earShape, { at: at(s * 0.64, 0.9 - 0.54 * (1 - tall) * 0.6, -0.1), rot: lean, scale: [0.4 * R, 0.54 * tall * R, 0.4 * R] }))
     plain.push(sculpt(inner, 28, earShape, { at: at(s * 0.628, 0.83 - 0.54 * (1 - tall) * 0.6, -0.02), rot: lean, scale: [0.23 * R, 0.36 * tall * R, 0.24 * R] }))
-    // A soft arched brow over each eye.
+    // A soft arched brow over each eye (unless their eye props paint their own: eyes.ts).
     const bx = s * (eyeX + 0.02 * R)
-    plain.push(P.torus(0.2 * R, 0.02 * R, brow, { at: on(bx, eyeY + 0.18 * R, 0.004 * R), rot: [0, turnTo(bx)[1], Math.PI / 2 - 0.45 + s * 0.06], scale: [1, 1, 0.5] }, 0.9))
+    if (look.eye?.brow === undefined) plain.push(P.torus(0.2 * R, 0.02 * R, brow, { at: on(bx, eyeY + 0.18 * R, 0.004 * R), rot: [0, turnTo(bx)[1], Math.PI / 2 - 0.45 + s * 0.06], scale: [1, 1, 0.5] }, 0.9))
     // A puffy pink cheek: a low soft mound lying on the face (turned to face out where it sits), a little way out
     // from the snout. Much flatter than the plain fox's cheek balls, and it is her blush too.
     const n: V3 = [s * 0.5, -0.43, 0.75]

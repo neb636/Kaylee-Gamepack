@@ -23,7 +23,6 @@ import { Color, Euler, IcosahedronGeometry, OctahedronGeometry, PlaneGeometry, Q
 import { bell, clamp, spendHint, wobble, type Line } from '../../../../../../sdk'
 import type { Avatar } from '../../../characters/avatar'
 import { FaceLife } from '../../../../../engine3d/characters/face'
-import { LOOKS } from '../../../characters/looks'
 import type { Member } from '../../../characters/member'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import type { Shot } from '../../../../../engine3d/camera'
@@ -193,7 +192,7 @@ export class PizzaTable extends Stage {
     this.ji = members.get('ji')!
     this.nick = members.get('nick')!
     // Dad keeps the hairdo she gave him at the barber's.
-    wearHair(this.nick.rig, LOOKS.nick, start.hair ?? '', bag)
+    wearHair(this.nick.rig, start.hair ?? '', bag)
     this.people = { ji: this.ji, kaylee, nick: this.nick }
     kaylee.root.userData.pick = 'family:kaylee'
     for (const e of EATERS) {

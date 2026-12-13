@@ -4,10 +4,10 @@
 // gate on the right opens onto the path up the hill (Nai Nai comes in there). Scenery has the game shelf's flat look:
 // no outlines, a base, a shade and a light tone, lit from the top left. The playthings (tray, wok, basket, bush, tea
 // table) are stood on the yard by Yard.tsx. Nearly everything here answers a tap; none of it is an answer.
-import { motion, useAnimationControls, type TargetAndTransition } from 'motion/react'
-import { useId, type CSSProperties, type ReactNode } from 'react'
+import { motion, type TargetAndTransition } from 'motion/react'
+import { useId } from 'react'
 import { sounds, useLandscape } from '../../../../../sdk'
-import { HIT } from '../bamboo/hit'
+import { Poke } from '../../../../kit/Poke'
 import { ysfx } from './yardSfx'
 
 /** Where the wall's foot is (the yard's far edge), as a part of the stage's height. */
@@ -17,26 +17,6 @@ const f1 = (v: number) => v.toFixed(1)
 const rnd = (i: number, n: number) => {
   const v = Math.sin((i + 1) * 12.9898 * n) * 43758.5453
   return v - Math.floor(v)
-}
-
-/** Something in the yard she can poke: it plays `sound` and does `move`. Its own layer, so the scene never redraws. */
-function Poke({ name, sound, move, style, children }: { name: string; sound: () => void; move: TargetAndTransition; style: CSSProperties; children: ReactNode }) {
-  const c = useAnimationControls()
-  return (
-    <motion.div
-      animate={c}
-      data-poke={name}
-      onClick={(e) => {
-        e.stopPropagation()
-        sound()
-        void c.start(move)
-      }}
-      style={{ position: 'absolute', willChange: 'transform', cursor: 'pointer', ...style }}
-    >
-      {children}
-      <div style={HIT} />
-    </motion.div>
-  )
 }
 
 const pop = () => sounds.pop()

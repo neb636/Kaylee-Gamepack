@@ -25,6 +25,15 @@ function parseRoute(hash: string): Route {
   return { name: 'home' }
 }
 
+/** Lab links (#/world/lab, #/world/characters/..., #/world/dialogue/..., ?cam=1, ?feel=1) open without the Splash, so a
+ *  reload inside DimSum keeps its place. Kid routes always start at the Splash. */
+export function isLabLink(hash: string): boolean {
+  const route = parse(hash)
+  if (route.name !== 'world') return false
+  if (route.place === 'lab' || route.place === 'characters' || route.place === 'dialogue') return true
+  return 'cam' in route.params || 'feel' in route.params
+}
+
 let current = parse(location.hash)
 // An activity that handles the browser's Back inside itself (kit/innerBack.ts) keeps the route as it is: the hash it
 // pops back to is one of its own sections, so the activity mustn't start again from that link.

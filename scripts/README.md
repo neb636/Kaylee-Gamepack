@@ -24,7 +24,10 @@ One line each; the header comment at the top of every script says how to run it.
 |---|---|
 | `qa-screens.mjs` | Every screen at 4 iPad and 3 iPhone sizes (`--routes`, `--only`) |
 | `qa-sheets.mjs` | Tiles those screenshots onto captioned contact sheets |
+| `qa-art-pass.mjs` | One sheet per polish round of a 3D character: turntable, face, actions, references and the last round (`character-artist` agent) |
 | `qa-motion.mjs` | Filmstrips and GIFs of puppet actions and play moments |
+| `export-model.py` | Blender, headless: Kaylee's, Mom's or Dad's source in `art/source/models/` to a GLB (`docs/3d-models.md`) |
+| `dad-texture.mjs` | Shifts Dad's Tripo texture to the colors of his concept picture and writes a new GLB (`docs/3d-models.md`) |
 | `qa-mom.mjs` | A 3D character (`--who=<id>`) outlined in every Thailand section, with close-ups (`docs/3d-models.md`) |
 | `film-strip.mjs` | A contact sheet of any film link, to check its shots without a reel (`docs/films.md`) |
 | `qa-samet-walk.mjs` | Koh Samet: does Mom or Dad get stuck following her through the tight spots |
@@ -32,7 +35,7 @@ One line each; the header comment at the top of every script says how to run it.
 | `qa-art.mjs` (+ `qa-art-reviewed.json`) | White patches left inside sprite cutouts; `clear-white.mjs` fixes one in place |
 | `qa-perf.mjs` | How hard each heavy 3D section works: draw calls, triangles, GPU bytes, late shader compiles |
 | `qa-sparkle.mjs` | Sparkle's Safari review and her reference pose exports (`--export-reference`) |
-| `qa-posthog.mjs` | The play-diary events, without sending anything to PostHog (CI) |
+| `qa-posthog.mjs` | The play-diary events, the performance reports and what a tester or a preview may send, without sending anything to PostHog (CI) |
 | `qa-oddities.mjs` (+ `oddities/`) | Opt-in: Jev (TypeSafe) boxes 3D oddities in the screenshots (sunk into the ground, a pale water edge, detached props, ghost rings); `--eval` scores it on known bugs. Paid API, cents a run, $0.75 cap; only when asked |
 
 ## Review tools (the `ship`, `reel` and `table-read` skills)
@@ -43,7 +46,7 @@ One line each; the header comment at the top of every script says how to run it.
 | `reel.mjs` | Films the game being played (a robot finger, title cards) as mp4 and GIF |
 | `table-read.mjs` | A toy's whole script in play order, in the real voices |
 | `pr-links.mjs` | Drafts the PR's "Test this" links from the files it changes |
-| `watch-codex-review.mjs` | Waits for Codex's review of the latest commit and prints it |
+| `watch-review.mjs` | Waits for the bot review (Codex or Copilot) of the latest commit and prints it |
 
 ## Voices, sounds and art
 

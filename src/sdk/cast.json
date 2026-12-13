@@ -1,5 +1,5 @@
 {
-  "_about": "Who speaks in the app and how they sound. Plain strings in any voice-lines.json are spoken by the default speaker. Folders (games, countries) can add their own speakers in a cast.json next to their voice-lines.json. Changing a speaker regenerates only that speaker's clips. Audition options with: node scripts/voice-audition.mjs <speaker> <voice> [<voice>...]",
+  "_about": "Who speaks in the app and how they sound. Plain strings in any voice-lines.json are spoken by the default speaker. Folders (games, countries) can add their own speakers in a cast.json next to their voice-lines.json. A speaker is an OpenAI voice with acting instructions, or \"provider\": \"elevenlabs\" with an ElevenLabs voice id (optional \"model\", default eleven_v3, and \"settings\", its voice_settings); \"name\" is what people call them; src/sdk/voice-request.ts builds the request. Changing a speaker regenerates only that speaker's clips. Audition options with: node scripts/voice-audition.mjs <speaker> <voice> [<voice>...]",
   "default": "sparkle",
   "speakers": {
     "sparkle": {

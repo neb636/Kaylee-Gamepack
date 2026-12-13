@@ -4,47 +4,7 @@
 // (scripts/sections-readme.mjs).
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-
-/** The text from `open` (an index of `(`, `{` or `[`) to its matching close, strings and comments skipped. */
-function balanced(src, open) {
-  const pairs = { '(': ')', '{': '}', '[': ']' }
-  const stack = []
-  for (let i = open; i < src.length; i++) {
-    const c = src[i]
-    if (c === '/' && src[i + 1] === '/') i = src.indexOf('\n', i)
-    else if (c === '/' && src[i + 1] === '*') i = src.indexOf('*/', i) + 1
-    else if (c === "'" || c === '"' || c === '`') {
-      for (i++; i < src.length && src[i] !== c; i++) if (src[i] === '\\') i++
-    } else if (pairs[c]) stack.push(pairs[c])
-    else if (c === ')' || c === '}' || c === ']') {
-      stack.pop()
-      if (!stack.length) return src.slice(open, i + 1)
-    }
-  }
-  return src.slice(open)
-}
-
-/** Top-level comma-separated parts of a bracketed text (its brackets dropped). */
-function parts(text) {
-  const inner = text.slice(1, -1)
-  const out = []
-  let depth = 0
-  let start = 0
-  for (let i = 0; i < inner.length; i++) {
-    const c = inner[i]
-    if (c === "'" || c === '"' || c === '`') {
-      for (i++; i < inner.length && inner[i] !== c; i++) if (inner[i] === '\\') i++
-    } else if ('({['.includes(c)) depth++
-    else if (')}]'.includes(c)) depth--
-    else if (c === ',' && depth === 0) {
-      out.push(inner.slice(start, i).trim())
-      start = i + 1
-    }
-  }
-  const last = inner.slice(start).trim()
-  if (last) out.push(last)
-  return out
-}
+import { balanced, parts } from '../src/world/labs/bake/knobs.ts'
 
 const str = (t) => t?.match(/^(['"`])(.*)\1$/s)?.[2]
 /** A literal, or a `const NAME = <literal>` in the same file. */
