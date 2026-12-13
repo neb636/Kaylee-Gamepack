@@ -298,7 +298,7 @@ export function otterBody(look: Look, round: V3) {
   const shade = new Color()
   const outlined: BufferGeometry[] = []
   const plain: BufferGeometry[] = []
-  outlined.push(shell(H, round, BODY_Y[1], BODY_Y[0], 0, 60, 96, (p, y) => {
+  outlined.push(shell(H, round, BODY_Y[1], BODY_Y[0], 0, 42, 80, (p, y) => {
     // (The bottom, under the shorts' legs, is cloth too: it shows between them when the body leans back on a seat.)
     if (look.outfit?.shorts && y < 0.135) return look.outfit.shorts
     // (How far inside the edge, measured square to it, so the edge is as soft along the bottom as down the sides.)
@@ -315,7 +315,7 @@ export function otterBody(look: Look, round: V3) {
     // The top: from the neck to its hem on the tummy (a long shirt's lower, a dress's a skirt to the knees).
     const hem = o.kind === 'dress' ? 0.125 : o.kind === 'shirt' ? 0.215 : o.skirt ? 0.272 : 0.248
     const flare = (y: number) => (o.kind === 'dress' ? 0.075 * smoothstep(0.34, 0.125, y) : 0.004 * smoothstep(hem + 0.06, hem, y))
-    outlined.push(shell(H, round, 0.584, hem, cloth, 32, 64, () => o.color, flare))
+    outlined.push(shell(H, round, 0.584, hem, cloth, 20, 64, () => o.color, flare))
     const chest = (y: number, x = 0, lift = 0.004): V3 => {
       const z = (FRONT(y) + cloth + flare(y)) * Math.sqrt(Math.max(0, 1 - (x / (WIDE(y) + cloth)) ** 2))
       return [x * round[0] * H, y * H, (z + lift) * round[2] * H]
@@ -362,7 +362,7 @@ export function otterArm(look: Look, s: number) {
     const d = Math.atan2(Math.sin(a - thumbAt), Math.cos(a - thumbAt))
     return 1 + 0.3 * Math.exp(-((d / 0.5) ** 2) - ((t - 0.8) / 0.075) ** 2)
   }
-  const parts = [limb(path, radius, 34, 36, { from: look.fur, to: pawsOf(look), edge: 0.66, fade: 0.1, upright: true }, thumb)]
+  const parts = [limb(path, radius, 24, 36, { from: look.fur, to: pawsOf(look), edge: 0.66, fade: 0.1, upright: true }, thumb)]
   const o = look.outfit
   if (o) {
     // (Its end tucks in under the arm, so the cuff is a real edge.)
@@ -383,7 +383,7 @@ export function otterTail(look: Look, round: V3) {
   const pts = [[x0, y0, z0], [-0.015, 0.158, -0.235], [-0.065, 0.12, -0.36], [-0.14, 0.098, -0.47], [-0.225, 0.092, -0.565], [-0.31, 0.104, -0.645], [-0.385, 0.135, -0.705]]
   const curve = new CatmullRomCurve3(pts.map(([x, y, z]) => new Vector3(x * H, y * H, z * H * round[2])))
   const thick = through([[0, 0.086], [0.25, 0.079], [0.5, 0.063], [0.75, 0.043], [1, 0.02]])
-  return limb((t) => curve.getPoint(t), (t) => thick(t) * H * cap(1 - t, 0.045) * cap(t, 0.05), 52, 40, { from: look.fur }, undefined, 1.07)
+  return limb((t) => curve.getPoint(t), (t) => thick(t) * H * cap(1 - t, 0.045) * cap(t, 0.05), 34, 36, { from: look.fur }, undefined, 1.07)
 }
 
 // ---- The head ----
@@ -460,9 +460,9 @@ export function otterHead(look: Look, f: { R: number; headY: number }, round: V3
     for (let j = 0; j < around; j++) r.push(at((j / around) * Math.PI * 2))
     rings.push(r)
   }
-  for (let i = 1; i <= 40; i++) ring((turn) => headAt((Math.PI / 2) * (i / 40), turn))
+  for (let i = 1; i <= 24; i++) ring((turn) => headAt((Math.PI / 2) * (i / 24), turn))
   // (The neck ends well inside the shoulders.)
-  for (let i = 1; i <= 60; i++) ring((turn) => jawAt((NECK_END * i) / 60, turn, round))
+  for (let i = 1; i <= 46; i++) ring((turn) => jawAt((NECK_END * i) / 46, turn, round))
   const face = skin(rings, (p) => {
     const turn = Math.atan2(Math.abs(p.x), p.z + 0.12)
     const slope = (MASK(turn + 0.02) - MASK(turn - 0.02)) / 0.04 / 0.9
@@ -482,8 +482,8 @@ export function otterHead(look: Look, f: { R: number; headY: number }, round: V3
   for (const s of [-1, 1]) {
     // Tiny round ears low on the sides, cupped forward: fur outside, darker inside.
     const turn: V3 = [0, s * 0.5, -s * 0.2]
-    outlined.push(sculpt(look.fur, 40, (p) => p.set(p.x * 0.17, p.y * 0.175, p.z * 0.085), { at: at(s * 0.9, 0.25, -0.04), rot: turn, scale: [R, R, R] }))
-    plain.push(sculpt(inner, 28, (p) => p.set(p.x * 0.1, p.y * 0.108, p.z * 0.04), { at: at(s * 0.92, 0.25, 0.035), rot: turn, scale: [R, R, R] }))
+    outlined.push(sculpt(look.fur, 28, (p) => p.set(p.x * 0.17, p.y * 0.175, p.z * 0.085), { at: at(s * 0.9, 0.25, -0.04), rot: turn, scale: [R, R, R] }))
+    plain.push(sculpt(inner, 20, (p) => p.set(p.x * 0.1, p.y * 0.108, p.z * 0.04), { at: at(s * 0.92, 0.25, 0.035), rot: turn, scale: [R, R, R] }))
     // Whisker spots on the muzzle.
     for (const [x, y] of [[0.21, -0.32], [0.32, -0.345], [0.255, -0.39]]) plain.push(P.sphere(0.017 * R, mix(look.light, look.fur, 0.5), { at: on(s * x, y, -0.006), scale: [1, 1, 0.5] }, 10))
   }
@@ -491,7 +491,7 @@ export function otterHead(look: Look, f: { R: number; headY: number }, round: V3
     // The tuft on the crown: one small soft lick of fur growing out of the skull, swept back and to one side, and a
     // smaller one tucked beside it.
     for (const [x, z, k, lean] of [[0.02, 0.05, 1, -0.5], [-0.09, -0.03, 0.66, 0.4]]) {
-      outlined.push(sculpt(look.fur, 32, (p) => {
+      outlined.push(sculpt(look.fur, 24, (p) => {
         const t = (p.y + 1) / 2
         const thin = 1 - 0.7 * t ** 1.3
         p.set(p.x * 0.17 * thin + 0.07 * t * t, t * 0.13, p.z * 0.2 * thin - 0.17 * t * t)
@@ -501,7 +501,7 @@ export function otterHead(look: Look, f: { R: number; headY: number }, round: V3
   // The nose on top of the muzzle: wide, rounded, narrowing underneath, with a soft shine.
   const noseY = -0.25
   const noseZ = otterFront(0, noseY)
-  outlined.push(sculpt(look.dark, 40, (p) => p.set(p.x * 0.225 * (1 + 0.25 * p.y), p.y * 0.125, p.z * 0.11), { at: at(0, noseY, noseZ - 0.035), rot: [0.5, 0, 0], scale: [R, R, R] }))
+  outlined.push(sculpt(look.dark, 32, (p) => p.set(p.x * 0.225 * (1 + 0.25 * p.y), p.y * 0.125, p.z * 0.11), { at: at(0, noseY, noseZ - 0.035), rot: [0.5, 0, 0], scale: [R, R, R] }))
   plain.push(P.sphere(0.04 * R, mix(look.dark, '#FFFFFF', 0.32), { at: at(-0.05, noseY + 0.062, noseZ + 0.03), rot: [0.55, 0, 0.2], scale: [1.6, 0.6, 0.4] }, 12))
 
   // The mouth: a short line down from the nose to a gentle closed smile, its corners lifted.
@@ -523,8 +523,8 @@ const crownAt = (k: number, rim: number, part: number, turn: number) => headAt(r
 /** A shell over the top of the head (R, head-middle origin): `k` times the head's size, down to `rim(turn)` radians
  *  from the crown, the edge tucked in. `band`: the last rows in another color (a cap's band). */
 function crown(f: { R: number; headY: number }, k: number, rim: (turn: number) => number, color: ColorRepresentation, band?: ColorRepresentation, spin = 0) {
-  const rows = 26
-  const around = 96
+  const rows = 18
+  const around = 80
   const rings: Vector3[][] = []
   for (let i = 1; i <= rows + 1; i++) {
     const ring: Vector3[] = []
@@ -588,7 +588,7 @@ export function otterCap(look: Look, f: { R: number; headY: number }) {
   outlined.push(P.sphere(0.075 * R, CAP_DARK, { at: [0, headY + (0.1 + (top.y - 0.1) * k + 0.02) * R, -0.02 * R], scale: [1, 0.55, 1] }, 20))
   // The brim: a flat rounded tongue, bowed across, out from the rim in front and tipped up.
   const front = headAt(rim(0), 0)
-  const brim = sculpt(CAP_DARK, 40, (p) => {
+  const brim = sculpt(CAP_DARK, 36, (p) => {
     const t = (1 + p.z) / 2
     p.set(p.x * 0.66 * (1 - 0.2 * t * t), p.y * 0.035 - 0.22 * p.x * p.x, 0.7 * t)
   })
@@ -665,19 +665,19 @@ export function otterSunHat(f: { R: number; headY: number }, straw: ColorReprese
   const place = new Matrix4().makeBasis(x, y, z).setPosition(at)
   if (bow) {
     for (const s of [-1, 1]) {
-      const loop = sculpt(band, 36, (p) => {
+      const loop = sculpt(band, 24, (p) => {
         const t = (p.x + 1) / 2
         p.set(s * (0.02 + 0.27 * t), p.y * 0.15 * (0.4 + 0.8 * t), p.z * 0.07 * (0.6 + 0.5 * t) + 0.035)
       })
       outlined.push(loop.rotateZ(s * 0.28).applyMatrix4(place))
     }
-    outlined.push(sculpt(band, 36, (p) => p.set(p.x * 0.075, p.y * 0.088, p.z * 0.07 + 0.045)).applyMatrix4(place))
+    outlined.push(sculpt(band, 24, (p) => p.set(p.x * 0.075, p.y * 0.088, p.z * 0.07 + 0.045)).applyMatrix4(place))
   } else {
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2 + Math.PI / 2
-      outlined.push(sculpt('#FFFFFF', 36, (p) => p.set(p.x * 0.075 + Math.cos(a) * 0.085, p.y * 0.075 + Math.sin(a) * 0.085, p.z * 0.03 + 0.012)).applyMatrix4(place))
+      outlined.push(sculpt('#FFFFFF', 20, (p) => p.set(p.x * 0.075 + Math.cos(a) * 0.085, p.y * 0.075 + Math.sin(a) * 0.085, p.z * 0.03 + 0.012)).applyMatrix4(place))
     }
-    plain.push(sculpt('#FFC83D', 36, (p) => p.set(p.x * 0.058, p.y * 0.058, p.z * 0.035 + 0.03)).applyMatrix4(place))
+    plain.push(sculpt('#FFC83D', 20, (p) => p.set(p.x * 0.058, p.y * 0.058, p.z * 0.035 + 0.03)).applyMatrix4(place))
   }
   for (const g of [...outlined, ...plain]) g.scale(f.R, f.R, f.R).translate(0, f.headY, 0)
   return { outlined, plain }
@@ -702,8 +702,8 @@ const BUN_FRONT = new Vector3(0, Math.sin(BUN_TILT), Math.cos(BUN_TILT))
  *  and its locks are soft ridges that run from the hairline to the bun. */
 export function otterHair(f: { R: number; headY: number }, color: string) {
   const { R, headY } = f
-  const rows = 48
-  const around = 240
+  const rows = 34
+  const around = 150
   const low = new Color(mix(color, '#B5A3CC', 0.32))
   const high = new Color(color)
   const d = new Vector3()
@@ -739,7 +739,7 @@ export function otterHair(f: { R: number; headY: number }, color: string) {
   const hair = skin(rings, (_p, i, j) => shade.copy(low).lerp(high, smoothstep(-1, 0, lift[i][j]))).scale(R, R, R).translate(0, headY, 0)
   // The bun: a round coil, its hair wound round in a spiral.
   const at = new Vector3(0, 0.1, -0.02).addScaledVector(BUN_AXIS, 0.99)
-  const bun = sculpt(color, 48, (p) => {
+  const bun = sculpt(color, 36, (p) => {
     const round = Math.atan2(p.x, p.z)
     const up = Math.acos(Math.max(-1, Math.min(1, p.y)))
     p.multiplyScalar(1 + 0.024 * Math.sin(up) * Math.cos(2 * round + 6 * up))
