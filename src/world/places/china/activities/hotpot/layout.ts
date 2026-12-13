@@ -5,6 +5,7 @@
 // the turning tray, the pot's rim and every plate are circles seen at the same tilt (an ellipse `K` times as tall as
 // it is wide). A friend at the side of a round table is a little nearer, so they sit a little lower on the screen.
 import { clamp } from '../../../../../sdk'
+import { tapMin } from '../../../../kit/tapMin'
 
 /** The tilt: how tall a circle on the table looks, as a share of its width. */
 export const K = 0.38
@@ -46,7 +47,7 @@ const edgeDrop = (t: Geo['table'], cx: number, x: number) => t.ry * (1 - Math.sq
 
 export function layout(W: number, H: number): Geo {
   const wide = W >= H
-  const min = Math.min(W, H) < 500 ? 64 : 88
+  const min = tapMin(W, H)
   const cx = W / 2
   const bubble = clamp(H * 0.115, 54, 96)
   const fH = wide ? Math.min(H * 0.47, W * 0.27) : Math.min(H * 0.3, W * 0.4)

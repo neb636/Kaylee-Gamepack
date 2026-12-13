@@ -3,8 +3,9 @@
 // ghost gums, spinifex, termite mounds and paper daisies on it. Scenery has the game shelf's flat look: no outlines,
 // a base, a shade and a light tone, lit from the sun's side (the right, like Pip). The animals keep the puppets' ink
 // line (critters.tsx). Nearly everything answers a tap; none of it is an answer to anything.
-import { motion, useAnimationControls, type TargetAndTransition } from 'motion/react'
-import { useId, type CSSProperties, type ReactNode } from 'react'
+import { motion, type TargetAndTransition } from 'motion/react'
+import { useId, type CSSProperties } from 'react'
+import { Poke } from '../../../../kit/Poke'
 import { Galah, Lizard } from './critters'
 import { osfx } from './sfx'
 
@@ -17,29 +18,6 @@ const layer: CSSProperties = { position: 'absolute', left: 0, width: '100%', dis
 const rnd = (i: number, n: number) => {
   const v = Math.sin((i + 1) * 12.9898 * n) * 43758.5453
   return v - Math.floor(v)
-}
-
-/** Something in the scene she can poke: it plays `sound` and does `move`. Its own layer, so the scene never redraws. */
-function Poke({ name, sound, move, still, style, children }: { name: string; sound: () => void; move: TargetAndTransition; still?: boolean; style: CSSProperties; children: ReactNode }) {
-  const c = useAnimationControls()
-  return (
-    <motion.div
-      animate={c}
-      data-poke={name}
-      onClick={
-        still
-          ? undefined
-          : (e) => {
-              e.stopPropagation()
-              sound()
-              void c.start(move)
-            }
-      }
-      style={{ position: 'absolute', willChange: 'transform', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer', ...style }}
-    >
-      {children}
-    </motion.div>
-  )
 }
 
 const SWAY: TargetAndTransition = { rotate: [0, -4, 3, -2, 0], transition: { duration: 0.9, ease: 'easeOut' } }

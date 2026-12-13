@@ -33,6 +33,21 @@ declare global {
 }
 
 let open: Open | null = null
+/** Told when a section begins or the page's link changes (engine3d/perfReport.ts). */
+const listeners = new Set<() => void>()
+const changed = () => listeners.forEach((fn) => fn())
+export function onScene(fn: () => void): () => void {
+  listeners.add(fn)
+  return () => void listeners.delete(fn)
+}
+
+/** What's on screen: the open section, or (for a map or an activity without sections) what the link says. */
+export function sceneNow(): { place: string; activity: string; section: string } {
+  if (open) return { place: open.place, activity: open.activity, section: open.section }
+  const [, , place = '', activity = '', section = ''] = location.hash.split('?')[0].split('/')
+  return { place: place || 'world-map', activity: activity || 'hub', section }
+}
+
 let away: Open | null = null // the section she was in when the iPad went to sleep
 
 function send(e: DiaryEvent) {
@@ -58,6 +73,7 @@ export function diaryEnter(place: string, activity: string, section: string) {
   close('next')
   open = { place, activity, section, at: performance.now(), taps: 0, hints: 0 }
   send({ event: 'world_section_entered', place, activity, section })
+  changed()
 }
 
 if (typeof window !== 'undefined') {
@@ -67,6 +83,7 @@ if (typeof window !== 'undefined') {
   // Leaving the activity for the map, the shelf or another country ends the section.
   addEventListener('hashchange', () => {
     if (open && !location.hash.startsWith(`#/world/${open.place}/${open.activity}`) && !(open.activity === 'hub' && location.hash.split('?')[0] === `#/world/${open.place}`)) close('away')
+    changed()
   })
   // The iPad went to the home screen or the screen locked: the section ends there (PostHog sends it on the way out),
   // and starts again if she comes back to it.

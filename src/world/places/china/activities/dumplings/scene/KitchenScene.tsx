@@ -8,8 +8,8 @@
 import { motion } from 'motion/react'
 import { memo, useRef, useState, type ReactNode } from 'react'
 import { clamp, useElementSize } from '../../../../../../sdk'
+import { TapPad } from '../../../../../kit/Poke'
 import { dsfx } from '../sfx'
-import { HIT } from '../../bamboo/hit'
 import { BAMBOO, DARKWOOD, FILL, GLOW, GOLD, JADE, LEAF, PaperLantern, PINK, RED, SceneSvg, WOOD, rand, sceneBox, type Box, type Tone } from './look'
 import { PudongView } from './Skyline'
 
@@ -423,7 +423,7 @@ function Swinger({ left, top, width, height, label, sway = 3, period = 3.4, dela
         }}
         style={{ position: 'absolute', inset: 0, background: 'none', border: 'none', padding: 0, transformOrigin: '50% 0%', cursor: 'pointer' }}
       >
-        <div style={HIT} />
+        <TapPad />
         {children}
       </motion.button>
     </motion.div>
