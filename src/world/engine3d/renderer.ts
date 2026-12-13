@@ -6,6 +6,7 @@
 // smoke tests fail on any console error) and WebGL1 isn't supported any more. Every iPad has WebGL2.
 import { NoToneMapping, SRGBColorSpace, WebGLRenderer, type Camera, type Object3D, type Scene } from 'three'
 import { automated } from './flags'
+import { countShadows } from './gpuWatch'
 import { prepareDaylight } from './look'
 import { installSoftPass } from './softPass'
 
@@ -31,6 +32,7 @@ export function acquireRenderer(): WebGLRenderer {
   if (reversed) reverseDepthQuietly(renderer, context)
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = NoToneMapping
+  countShadows(renderer)
   renderer.debug.checkShaderErrors = import.meta.env.DEV
   // (Materials with their own clippingPlanes, like the lake reflections in canada/activities/canoe, cut themselves off.)
   renderer.localClippingEnabled = true

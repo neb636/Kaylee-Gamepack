@@ -10,12 +10,14 @@ import type { Camera, InstancedMesh, Mesh, Scene, WebGLRenderer } from 'three'
 import type { CameraRig } from './camera'
 import { camLab, type LabWorld } from './camLab'
 import { automated, flag } from './flags'
+import { GpuWatch } from './gpuWatch'
 import { installDaylight } from './look'
 import { frameLoop } from './loop'
 import { PerfHud } from './perf'
 import { PerfReport } from './perfReport'
 import { acquireRenderer, dropRenderer, multisample, releaseRenderer, warmUp } from './renderer'
 import { ROAM, ROAM_ID, type Roamable } from './roam'
+import { timesLag } from '../../posthog'
 import { feelLab } from '../kit/knobs'
 import { RoamPad, type RoamPadHandle } from './RoamPad'
 import { useTimers, type Timers } from '../../sdk'
@@ -167,7 +169,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     const msaaHeld = flag('aa') === 'msaa'
     const perf = PerfHud.on ? new PerfHud(el) : null
     // (How smooth it ran, to PostHog and the PR's review page. Not from a robot: it draws at 30 fps, in software.)
-    const report = automated ? null : new PerfReport(dpr, since)
+    const report = automated ? null : new PerfReport(dpr, since, timesLag ? new GpuWatch(renderer, el) : undefined)
     // (Drawing has begun, after the shaders compiled; the view is going away.)
     let started = false
     let gone = false
