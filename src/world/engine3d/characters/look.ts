@@ -201,7 +201,11 @@ export interface Look {
   /** A big smile showing the top teeth (Joy): it stretches when they talk. */
   smile?: 'teeth'
   /** A fox sculpted in more detail (every fox in the game: fox.ts): cupped pointed ears, a white snout, puffy pink cheeks, brows, brown paws and
-   *  a big bushy tail. Without it, the plain fox. */
+   *  a big bushy tail. Without it, the plain fox.
+   *  A gecko with it is the whole gecko of gecko.ts (Tuk the fire dancer, from the user's picture): a snouted head on a
+   *  slim neck, a jaw that opens to talk, a pear body with a cream belly, clawed toes and a long curling tail. Its
+   *  `light` is the jaw, throat, belly and under the tail, `dark` the freckles and claws, `cap` the crown of the head,
+   *  `mane` the top of the tail from root to tip and `ear` the tail's bars. Without it, the plain gecko. */
   sculpted?: boolean
   /** A sculpted fox's puffy cheeks in its light fur instead of pink (Gan and Ken). */
   cheeks?: 'white'

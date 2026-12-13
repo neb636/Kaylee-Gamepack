@@ -255,7 +255,7 @@ function ponyBrow(mane: string): string {
 export const GECKO_BROW: Partial<BrowProps> = { style: 'soft', gap: 0.3, angle: -10, length: 1.1, thickness: 0.7, arch: 0.4, peak: 0.5, inner: 0.2, outer: 0.2, soft: 0.3 }
 
 /** A gecko's eyes in its own colors: the amber iris on every gecko; the fold over the eye its skin a shade darker and
- *  a little muted (Tuk's blue #86A8E8 gives about #5F80C8). */
+ *  a little muted (a blue #86A8E8 gives about #5F80C8). */
 export function geckoEye(fur: string): Partial<EyeProps> {
   const [h, s, l] = hsl(fur)
   return { style: 'round', brow: { ...GECKO_BROW, color: hslHex(h, s * 0.72, l * 0.8) } }

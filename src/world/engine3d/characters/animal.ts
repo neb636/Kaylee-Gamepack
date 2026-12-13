@@ -24,6 +24,7 @@ import { longHair } from './hair'
 import { addEyes, liftBrow, EYE, eyeProps, lookEye } from './eyes'
 import { seaOtterBody, seaOtterHead, seaOtterTail } from './seaOtter'
 import { officerCap } from './officer-cap'
+import { GECKO, geckoArm, geckoBody, geckoHead, geckoTail } from './gecko'
 import { PELICAN, pelicanBody, pelicanHead, pelicanTail, pelicanWing, type BeakSwing } from './pelican'
 import { WEARABLES, type Look, type PaintColor, type PaintPart, type Wearable } from './look'
 
@@ -38,8 +39,8 @@ export interface Rig {
   talk: Group
   /** Their resting mouth is already open (Dad, Ja, Putto): it stretches when they talk instead. */
   open: boolean
-  /** A bird whose beak opens to talk (the pelican): the top and bottom bill, each on a hinge at the bill's root.
-   *  `open(k)` opens it (0 shut .. 1 wide); the talking mouth stays hidden. */
+  /** A bird whose beak opens to talk (the pelican), or a sculpted gecko's jaw: the top and bottom bill, each on a hinge
+   *  at the bill's root. `open(k)` opens it (0 shut .. 1 wide); the talking mouth stays hidden. */
   beak?: { top: Group; bottom: Group; open(k: number): void; k: number }
   armL: Group
   armR: Group
@@ -156,19 +157,21 @@ function frameOf(look: Look, eye = eyeProps(lookEye(look), look.species)): Frame
   const penguin = look.species === 'penguin'
   const pelican = look.species === 'pelican'
   const bird = look.species === 'hornbill' || look.species === 'tern' || look.species === 'hen'
-  const R = (pelican ? PELICAN.R : penguin ? 0.27 : look.species === 'panda' || look.species === 'elephant' || look.species === 'bear' || look.species === 'polarbear' || look.species === 'beaver' || look.species === 'moose' || look.species === 'raccoon' ? 0.26 : bird ? 0.22 : look.species === 'puppy' || look.species === 'tortoise' ? 0.25 : 0.24) * H
+  /** The sculpted gecko (gecko.ts): a whole build of its own, like the pelican. */
+  const lizard = look.species === 'gecko' && !!look.sculpted
+  const R = (pelican ? PELICAN.R : lizard ? GECKO.R : penguin ? 0.27 : look.species === 'panda' || look.species === 'elephant' || look.species === 'bear' || look.species === 'polarbear' || look.species === 'beaver' || look.species === 'moose' || look.species === 'raccoon' ? 0.26 : bird ? 0.22 : look.species === 'puppy' || look.species === 'tortoise' ? 0.25 : 0.24) * H
   const c = look.chub ?? 1
   // (A pelican's head is high on its neck: the pivot is the neck's bottom.)
-  const headY = pelican ? PELICAN.headY * H : penguin ? 0.2 * H : R * 0.92
+  const headY = pelican ? PELICAN.headY * H : lizard ? GECKO.headY * H : penguin ? 0.2 * H : R * 0.92
   return {
     H,
     R,
     headY,
-    shoulder: pelican ? [PELICAN.shoulder[0] * H, PELICAN.shoulder[1] * H, PELICAN.shoulder[2] * H] : penguin ? [0.3 * H, 0.5 * H, 0] : look.species === 'hornbill' ? [HORNBILL_SHOULDER[0] * H, HORNBILL_SHOULDER[1] * H, HORNBILL_SHOULDER[2] * H] : look.species === 'tern' ? [0.15 * H, 0.45 * H, -0.01 * H] : [0.155 * H * c, 0.47 * H, 0],
+    shoulder: pelican ? [PELICAN.shoulder[0] * H, PELICAN.shoulder[1] * H, PELICAN.shoulder[2] * H] : lizard ? [GECKO.shoulder[0] * H, GECKO.shoulder[1] * H, GECKO.shoulder[2] * H] : penguin ? [0.3 * H, 0.5 * H, 0] : look.species === 'hornbill' ? [HORNBILL_SHOULDER[0] * H, HORNBILL_SHOULDER[1] * H, HORNBILL_SHOULDER[2] * H] : look.species === 'tern' ? [0.15 * H, 0.45 * H, -0.01 * H] : [0.155 * H * c, 0.47 * H, 0],
     // Glasses, patches and brows follow the eye controls.
-    eyeX: (look.species === 'hornbill' ? 0.53 : seaOtter || look.species === 'gecko' ? 0.47 : look.species === 'raccoon' ? 0.46 : 0.45) * R * eye.spacing,
-    eyeY: eye.y * R + (look.species === 'moose' ? 0.18 * R : seaOtter ? 0.16 * R : look.species === 'beaver' ? 0.19 * R : look.species === 'gecko' ? 0.2 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.12 * R : penguin ? 0.02 * R : pelican ? PELICAN.eyeY * R : bird ? 0.14 * R : 0.05 * R),
-    eyeSize: (look.species === 'gecko' ? 0.3 : pelican ? PELICAN.eyeSize : 0.21) * R,
+    eyeX: (lizard ? GECKO.eyeX : look.species === 'hornbill' ? 0.53 : seaOtter || look.species === 'gecko' ? 0.47 : look.species === 'raccoon' ? 0.46 : 0.45) * R * eye.spacing,
+    eyeY: eye.y * R + (lizard ? GECKO.eyeY * R : look.species === 'moose' ? 0.18 * R : seaOtter ? 0.16 * R : look.species === 'beaver' ? 0.19 * R : look.species === 'gecko' ? 0.2 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.12 * R : penguin ? 0.02 * R : pelican ? PELICAN.eyeY * R : bird ? 0.14 * R : 0.05 * R),
+    eyeSize: (lizard ? GECKO.eyeSize : look.species === 'gecko' ? 0.3 : pelican ? PELICAN.eyeSize : 0.21) * R,
     lift: penguin ? 0.12 * R : seaOtter ? 0.045 * R : look.species === 'raccoon' ? 0.015 * R : look.species === 'monkey' ? 0.07 * R : 0,
     on: (x, y, lift = 0) => [x, headY + y, Math.sqrt(Math.max(0, R * R - x * x - y * y)) + lift],
     turnTo: (x) => [0, Math.asin(Math.max(-1, Math.min(1, x / R))), 0],
@@ -370,6 +373,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const pelican = look.species === 'pelican'
   const bird = look.species === 'hornbill' || look.species === 'tern' || look.species === 'hen'
   const tern = look.species === 'tern'
+  const lizard = look.species === 'gecko' && !!look.sculpted
   const polar = look.species === 'polarbear'
   /** Paws and hooves in the dark color (a polar bear's are furry and light, like its fur). */
   const darkPaws = look.species === 'unicorn' || look.species === 'buffalo' || look.species === 'panda' || look.species === 'pony' || (look.species === 'bear' && !look.cub) || look.species === 'moose' || look.species === 'raccoon' || look.species === 'beaver'
@@ -392,6 +396,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const jawPlain: Parts = []
   let jawAt: V3 | null = null
   const arm: { L: Parts; R: Parts } = { L: [], R: [] }
+  /** Markings lying on an arm (a sculpted gecko's freckles). */
+  const armPlain: { L: Parts; R: Parts } = { L: [], R: [] }
   const tail: Parts = []
   const tailPlain: Parts = []
   /** Where the tail pivots (body-local): it wags from its root. */
@@ -443,6 +449,11 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     }
   } else if (seaOtter) {
     torso.push(...seaOtterBody(look, round))
+  } else if (lizard) {
+    // (gecko.ts: the pear body, its cream belly, legs and clawed feet, and any outfit cut to fit them.)
+    const b = geckoBody(look)
+    torso.push(...b.outlined)
+    torsoPlain.push(...b.plain)
   } else {
     const legColor = look.species === 'panda' ? look.dark : look.fur
     const feetColor = look.sculpted ? (look.paws ?? FOX_SOCK) : darkPaws ? look.dark : look.species === 'tortoise' || look.cub ? look.fur : look.light
@@ -514,8 +525,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
 
   // ---- Clothes ----
   const o = look.outfit
-  // (A pelican's clothes and a hornbill's top are cut to their own bodies, in pelican.ts and hornbill.ts.)
-  if (o && !pelican && look.species !== 'hornbill') {
+  // (A pelican's clothes, a hornbill's top and a sculpted gecko's outfit are cut to their own bodies, in pelican.ts,
+  // hornbill.ts and gecko.ts.)
+  if (o && !pelican && !lizard && look.species !== 'hornbill') {
     if (penguin) torso.push(frustum(0.3 * H, 0.335 * H, 0.18 * H, o.color, { at: [0, 0.43 * H, 0] }))
     else {
       const long = o.kind === 'shirt'
@@ -574,6 +586,10 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       parts.push(...pelicanWing(look, s))
     } else if (look.species === 'hornbill') {
       parts.push(...hornbillWing(look, s))
+    } else if (lizard) {
+      const a = geckoArm(look, s)
+      parts.push(...a.outlined)
+      armPlain[side].push(...a.plain)
     } else if (bird) {
       parts.push(P.sphere(0.08 * H, look.fur, { at: [s * 0.02 * H, -0.09 * H, 0], rot: [0, 0, s * 0.3], scale: [0.5, 1.35, 0.95] }))
       parts.push(P.sphere(0.04 * H, look.light, { at: [s * 0.05 * H, -0.18 * H, 0.02 * H], scale: [0.6, 1, 0.9] }))
@@ -1034,6 +1050,24 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       break
     }
     case 'gecko': {
+      if (look.sculpted) {
+        // (gecko.ts: the head, its raised eye sockets, the neck, the smile along the lip, and the jaw on its hinge.)
+        const face = geckoHead(look, f)
+        head.push(...face.outlined)
+        headPlain.push(...face.plain)
+        beakTop.push(...face.top)
+        beakTopPlain.push(...face.topPlain)
+        jaw.push(...face.jaw)
+        jawPlain.push(...face.jawPlain)
+        jawAt = face.hinge
+        beakSwing = face.swing
+        mouthAt = face.mouth
+        tailRoot = [GECKO.tail[0] * H, GECKO.tail[1] * H, GECKO.tail[2] * H]
+        const t = geckoTail(look)
+        tail.push(t.tail)
+        tailPlain.push(...t.bars)
+        break
+      }
       // A tokay gecko (the island's "tukkae", the one that calls its name at night): a wide flat head with big round
       // eyes up on top, a wide smile, bright spots all over, and a long curling tail with bands.
       head.push(P.sphere(R, look.fur, { at: [0, headY, 0], scale: [1.18, 0.9, 1.08] }, 26))
@@ -1229,7 +1263,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const eyeGroup = new Group()
   eyeGroup.position.y = headY + eyeY
   const eyeLook = { ...eye, lid: look.extras?.includes('lids') ? look.light : undefined }
-  const at = { x: eyeX, y: headY + eyeY, size: eyeSize, R, yaw: (x: number) => turnTo(x)[1] * EYE.turn }
+  // (A sculpted gecko's eyes are on the front corners of its head: each picture is laid on from its own side.)
+  const at = { x: eyeX, y: headY + eyeY, size: eyeSize, R, yaw: lizard ? (x: number) => Math.sign(x) * GECKO.eyeYaw : (x: number) => turnTo(x)[1] * EYE.turn }
   const brows = addEyes(eyeGroup, eyeLook, face, at, bag)
   if (brows) headPivot.add(brows)
   // Sized for silly faces (face.ts).
@@ -1285,8 +1320,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     maneGroup = pivoted(locks, look.species === 'pony' ? [0, headY + 0.6 * R, 0] : [0, headY + 0.5 * R, -0.6 * R], bag, px)
     headPivot.add(maneGroup)
   }
-  armL.add(solidMix(arm.L, [], bag, px))
-  armR.add(solidMix(arm.R, [], bag, px))
+  armL.add(solidMix(arm.L, armPlain.L, bag, px))
+  armR.add(solidMix(arm.R, armPlain.R, bag, px))
   let tailGroup: Group | null = null
   if (tail.length) {
     tailGroup = pivoted(tail, look.species === 'unicorn' ? [0, 0.29 * H, -0.15 * H] : tailRoot, bag, px, tailPlain)

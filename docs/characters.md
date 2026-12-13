@@ -43,7 +43,10 @@ pose (lean, settle); never jump between poses in one frame.
   `buffalo.ts`, `hair.ts`). The pelican and the hornbill are whole builds of their own (`pelican.ts`, `hornbill.ts`,
   2026-12-13, from the user's pictures): body, wings, tail and clothes cut to fit, so the generic outfit code skips
   them (a hornbill wears a fitted top in `outfit.color`; the pelican a polo and shorts), and their bills open on the
-  rig's `beak` hinge when they talk, resting a little open on a look with `open: true`.
+  rig's `beak` hinge when they talk, resting a little open on a look with `open: true`. A gecko with `sculpted`
+  (`gecko.ts`, 2026-12-13, from the user's picture; Tuk the fire dancer is the first, the other geckos are still the
+  plain one) is a whole build too: a bare body colored from the look, a jaw on the same hinge, and any `outfit` cut
+  to fit it.
 - **The character lab** `#/world/characters/<id>` (`thailand/lab/`): poses, slow-motion actions, every line, outfits,
   lineups, light and a PNG export, for every 3D country (`?country=`). A new Look goes in `lab/catalog.ts`; a
   hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`. Inside DimSum (+ → Characters), Export is

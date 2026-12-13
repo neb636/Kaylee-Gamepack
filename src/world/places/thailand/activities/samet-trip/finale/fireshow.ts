@@ -463,7 +463,7 @@ export class FireShow implements World3D {
       scene.add(m.root)
     }
 
-    // ---- The fire dancers: Tuk (blue, the big brother) and Kae (mint, his little sister), the same two as in the
+    // ---- The fire dancers: Tuk (orange, the big brother) and Kae (mint, his little sister), the same two as in the
     // films. Each poi burns in the color of the firefly that lit it (story.ts POI_LOOK), if she found it.
     const wickGeo = bag.add(new SphereGeometry(0.075, 10, 8))
     const wickMat = bag.add(new MeshBasicMaterial({ color: '#4A3230' }))
