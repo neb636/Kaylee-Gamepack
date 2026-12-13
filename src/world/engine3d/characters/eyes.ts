@@ -175,6 +175,11 @@ export const MONKEY_BROW: Partial<BrowProps> = { style: 'soft', gap: 0.9, thickn
  *  color are ROUND_EYE.raccoon, the same on any fur (the white round the iris keeps it off the dark mask). */
 export const RACCOON_EYE: Partial<EyeProps> = { style: 'round', lashes: false, brow: null }
 
+/** Every buffalo's eyes and brows (2026-12-12, the user's pick): Uncle Bird's, or BB's on a look with `lashes`. Both
+ *  were tuned in the lab, so a buffalo look gets them with no `eye` props of its own (lookEye). */
+export const BUFFALO_EYE: Partial<EyeProps> = { style: 'painted', color: '#3A2418', width: 0.85, height: 0.785, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825, brow: { style: 'straight', color: '#2F2A3A', thickness: 1.4, angle: -6 } }
+export const BUFFALO_LASH_EYE: Partial<EyeProps> = { style: 'painted', color: '#3A2418', width: 1, height: 0.885, iris: 1, irisX: 0.15, tilt: 7, spacing: 0.93, lashes: true, brow: { style: 'comma', angle: -10, gap: 1.4, color: '#53476F' } }
+
 /** Every species starts with a shared pair. Look.eye contains only individual changes, including an explicit
  *  'painted' for faces tuned in that style. A new species must choose its eyes here too. */
 const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
@@ -182,7 +187,7 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   pony: ({ mane }) => ({ style: 'round', brow: { style: 'soft', color: mane?.[0] ?? '#804A35', angle: -4, length: 0.82, arch: 0.22, thickness: 1.18, soft: 0.32 } }),
   fox: () => ({ style: 'round', brow: { style: 'comma', color: '#80412B', angle: -4, gap: 1.15 } }),
   panda: ({ dark }) => ({ style: 'round', brow: { style: 'comma', color: dark } }),
-  buffalo: ({ dark }) => ({ style: 'round', brow: { style: 'soft', color: dark } }),
+  buffalo: ({ lashes }) => (lashes ? BUFFALO_LASH_EYE : BUFFALO_EYE),
   beaver: ({ dark }) => ({ style: 'round', brow: { style: 'swoop', color: dark, gap: 1.3, angle: -5, length: 0.95, peak: 0.46, hairs: 0.43 } }),
   moose: () => ({ style: 'round', brow: { style: 'bushy', color: '#4C3027', angle: -2, gap: 1.45, length: 1.04, arch: 0.21, inner: 0.86, outer: 0.32, soft: 0.48 } }),
   otter: ({ dark }) => ({ style: 'round', brow: { style: 'comma', color: dark, angle: -5, gap: 1.35, length: 1.25, thickness: 1.12 } }),

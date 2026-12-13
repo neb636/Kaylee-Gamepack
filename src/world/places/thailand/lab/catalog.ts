@@ -30,7 +30,7 @@ import canadaCast from '../../canada/cast.json'
 import { CANADA_LOOKS } from '../../canada/characters/looks'
 import { L as chinaLines } from '../../china/lines'
 import chinaCast from '../../china/cast.json'
-import type { ToyFace } from '../../../engine3d/characters/toyEyes'
+import { isToyFace, type ToyFace } from '../../../engine3d/characters/toyEyes'
 import { CHINA_COLORS, CHINA_LOOKS, WALL_TORTOISE } from '../../china/characters/looks'
 import { COACH_LOOK, LOOKS, PATIENT_LOOKS, type Look, type Wearable } from '../characters/looks'
 import cast from '../cast.json'
@@ -85,7 +85,7 @@ export interface CastEntry {
   critter?: CritterId
   /** Hand-built by their own game (toys.ts): no rig poses, their own moves. */
   toy?: ToyId
-  /** Eye preset on a hand-built head, when there is no Look. */
+  /** Eye preset on a hand-built head, when there is no Look (none: its own simple ink eyes, nothing to tune). */
   toyFace?: ToyFace
   /** Their cast.json speaker (none: they don't talk). */
   voice?: string
@@ -112,7 +112,7 @@ const family: CastEntry[] = [
 
 const toy = (id: ToyId, name: string, who: string, group: CastGroup, src: string, color: string, voice?: string, set?: string): CastEntry => ({
   id, name, who, group, kind: 'critter', toy: id, voice, src, color, set,
-  ...(id === 'houhou' || id === 'yeye' || id === 'baobao' || id === 'doudou' ? { look: CHINA_LOOKS[id] } : { toyFace: id }),
+  ...(id === 'houhou' || id === 'yeye' || id === 'baobao' || id === 'doudou' ? { look: CHINA_LOOKS[id] } : isToyFace(id) ? { toyFace: id } : {}),
 })
 
 const person = (id: string, name: string, who: string, group: CastGroup, look: Look, src: string, voice?: string, set?: string): CastEntry => ({ id, name, who, group, kind: 'member', look, voice, src, color: look.fur, set })
@@ -192,7 +192,7 @@ const CRITTER_INFO: Record<CritterId, { name: string; color: string }> = {
   kingfisher: { name: 'Kingfisher', color: '#3FA8F0' },
   porpoise: { name: 'Porpoise', color: '#A9B4CC' },
 }
-const critters: CastEntry[] = CRITTERS.map((id) => ({ id, name: CRITTER_INFO[id].name, who: 'Phang Nga Bay sticker', group: 'critters', kind: 'critter', critter: id, toyFace: id, src: 'activities/boat-trip/bay/critters.ts', color: CRITTER_INFO[id].color }))
+const critters: CastEntry[] = CRITTERS.map((id) => ({ id, name: CRITTER_INFO[id].name, who: 'Phang Nga Bay sticker', group: 'critters', kind: 'critter', critter: id, src: 'activities/boat-trip/bay/critters.ts', color: CRITTER_INFO[id].color }))
 
 const canada: CastEntry[] = [
   person('maple', 'Maple', "Canada: the beaver who captains Maple's Team", 'canada', CANADA_LOOKS.maple, '../canada/characters/looks.ts', 'maple', 'beavers'),

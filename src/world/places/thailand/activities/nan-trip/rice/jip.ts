@@ -9,7 +9,6 @@
 // the sounds the world plays (story.ts wires them to the recorded clips).
 import { Group, Object3D, Vector3 } from 'three'
 import { bell, clamp } from '../../../../../../sdk'
-import { toyEyes, type EyePatch } from '../../../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
@@ -61,7 +60,7 @@ export class Jip {
   private tuft = new Group()
   private wings: [Group, Group]
   private tail = new Group()
-  private eyes: Group
+  private eyes = new Group()
   /** Under his feet: what he carries (a hat) goes here. */
   readonly claws = new Group()
   private move: Move | null = null
@@ -83,7 +82,7 @@ export class Jip {
   /** Seconds he's been flying (QA). */
   flying = false
 
-  constructor(bag: Bag, eye?: EyePatch) {
+  constructor(bag: Bag) {
     const { root, body, head } = this
     body.add(
       solid(
@@ -102,13 +101,19 @@ export class Jip {
       solid(
         merge([
           P.sphere(0.09, DARK, {}, 14),
+          // The white brow: one eyebrow higher than the other (cheeky).
+          P.capsule(0.009, 0.04, '#FFFFFF', { at: [-0.045, 0.045, 0.067], rot: [0, 0, 1.2] }),
+          P.capsule(0.009, 0.04, '#FFFFFF', { at: [0.048, 0.055, 0.066], rot: [0, 0, -1.5] }),
           ...[-1, 1].map((s) => P.sphere(0.022, '#FFC1D6', { at: [s * 0.062, -0.025, 0.055], scale: [1, 0.6, 0.4] }, 6)),
         ]),
         bag,
         1.5,
       ),
     )
-    this.eyes = toyEyes(head, bag, 'jip', { R: 0.09, x: 0.041, y: 0.013, size: 0.022, raise: 0.004 }, eye)
+    // Eyes (they blink: squash y).
+    this.eyes.position.set(0, 0.018, 0.064)
+    this.eyes.add(solid(merge([...[-1, 1].flatMap((s) => [P.sphere(0.02, PAL.ink, { at: [s * 0.042, 0, 0] }, 8), P.sphere(0.007, '#FFFFFF', { at: [s * 0.046, 0.008, 0.016] }, 5)])]), bag, 0))
+    head.add(this.eyes)
     // The beak: a top half and a jaw that opens.
     this.beak.position.set(0, -0.012, 0.085)
     this.beak.add(solid(P.cone(0.034, 0.06, BEAK, { at: [0, 0.008, 0.025], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.55] }, 8), bag, 1.2))

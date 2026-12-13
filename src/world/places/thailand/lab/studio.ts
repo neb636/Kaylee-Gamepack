@@ -19,7 +19,7 @@ import { Member } from '../characters/member'
 import type { Wearable } from '../characters/looks'
 import { parseLook, type ShowPose } from '../characters/style'
 import { eyePortrait, lookEye } from '../../../engine3d/characters/eyes'
-import { parseEye, withEye, type EyeProps } from '../../../engine3d/characters/look'
+import { parseEye, withEye } from '../../../engine3d/characters/look'
 import type { Pose } from '../characters/types'
 import { CameraRig, type Shot } from '../../../engine3d/camera'
 import { Bag } from '../../../engine3d/dispose'
@@ -266,7 +266,7 @@ export class Studio implements World3D {
         ? new Member({ ...own, spot: null }, bag, look, entry.voice)
         : new Member({ id: entry.id, name: entry.name, who: entry.who, height: entry.look!.height, spot: null, pitch: 300 }, bag, look ?? entry.look, entry.voice)
       char.place(0, 0, 0, 0)
-    } else if (entry.critter) critter = buildCritter(entry.critter, bag, tried)
+    } else if (entry.critter) critter = buildCritter(entry.critter, bag)
     const root = char?.root ?? critter!.root
     holder.add(root)
     if (critter && !hasBlob(root)) root.add(blobShadow(0.35, bag))
@@ -716,35 +716,35 @@ function stepped(laps: number) {
   return (i + f * f * (3 - 2 * f)) * (Math.PI / 2)
 }
 
-function buildCritter(id: CritterId, bag: Bag, tried?: Partial<EyeProps>): CritterRig {
+function buildCritter(id: CritterId, bag: Bag): CritterRig {
   switch (id) {
     case 'crab': {
-      const c = buildCrab(bag, undefined, true, tried)
+      const c = buildCrab(bag)
       return { root: c.root, blink: c.blink, wavers: [{ g: c.claw, axis: 'z', amp: 0.5, base: c.claw.rotation.z }] }
     }
     case 'eagle':
     case 'kingfisher': {
-      const b = buildBird(bag, id, tried)
+      const b = buildBird(bag, id)
       return { root: b.root, blink: b.blink, wavers: [{ g: b.wingL, axis: 'z', amp: -0.7, base: 0 }, { g: b.wingR, axis: 'z', amp: 0.7, base: 0 }] }
     }
     case 'macaque': {
-      const m = buildMacaque(bag, tried)
+      const m = buildMacaque(bag)
       return { root: m.root, blink: m.blink, wavers: [{ g: m.armR, axis: 'z', amp: 1.6, base: 0 }] }
     }
     case 'cat': {
-      const c = buildCat(bag, tried)
+      const c = buildCat(bag)
       return { root: c.root, blink: c.blink, wavers: [{ g: c.tail, axis: 'y', amp: 0.6, base: 0 }] }
     }
     case 'lizard': {
-      const l = buildLizard(bag, tried)
+      const l = buildLizard(bag)
       return { root: l.root, blink: l.blink, wavers: [{ g: l.tail, axis: 'y', amp: 0.5, base: 0 }] }
     }
     case 'mudskipper':
-      return { ...buildMudskipper(bag, tried), wavers: [] }
+      return { ...buildMudskipper(bag), wavers: [] }
     case 'needlefish':
-      return { ...buildNeedlefish(bag, tried), wavers: [] }
+      return { ...buildNeedlefish(bag), wavers: [] }
     case 'porpoise':
-      return { ...buildPorpoise(bag, tried), wavers: [] }
+      return { ...buildPorpoise(bag), wavers: [] }
   }
 }
 

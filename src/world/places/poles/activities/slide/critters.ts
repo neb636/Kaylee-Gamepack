@@ -4,7 +4,6 @@
 // each owns its little actions, the world plays the sounds.
 import { Group, InstancedMesh, Matrix4, Quaternion, SphereGeometry, Vector3 } from 'three'
 import { bell, clamp } from '../../../../../sdk'
-import { toyEyes, type EyePatch } from '../../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../engine3d/geo'
 import { PAL, toon } from '../../../../engine3d/toon'
@@ -13,6 +12,14 @@ import { Penguin } from './penguin'
 
 const GREY = '#A9AEBB'
 const FLUFF = '#BDB9B6'
+
+/** Two ink eyes and a little smile on a face that looks down +z, `r` across. */
+function face(r: number, y: number, z: number) {
+  return [
+    P.sphere(r * 0.13, PAL.ink, { at: [r * 0.38, y, z] }, 8),
+    P.sphere(r * 0.13, PAL.ink, { at: [-r * 0.38, y, z] }, 8),
+  ]
+}
 
 // ---------------------------------------------------------------- seals on the ice
 
@@ -24,12 +31,13 @@ export class IceSeal {
   private body: Group
   private front = new Group()
   private eyes: Group
+  private eyeY: number
   private actT = -1
   private phase = Math.random() * 6
   asleep = false
   readonly height: number
 
-  constructor(bag: Bag, readonly kind: 'weddell' | 'elephant', size = 1, eye?: EyePatch) {
+  constructor(bag: Bag, readonly kind: 'weddell' | 'elephant', size = 1) {
     const big = kind === 'elephant'
     const c = big ? '#A99783' : GREY
     const pale = big ? '#C9BAA6' : '#D5D9E2'
@@ -62,7 +70,9 @@ export class IceSeal {
         2.5,
       ),
     )
-    this.eyes = toyEyes(this.front, bag, big ? 'elephant-seal' : 'weddell-seal', { R: hr, x: 0.48 * hr, y: 0.51 * hr, size: 0.19 * hr }, eye)
+    this.eyeY = hr * 0.45
+    this.eyes = solid(merge(face(hr, this.eyeY, hr * 1.5)), bag, 0)
+    this.front.add(this.eyes)
     this.root.add(this.body, this.front)
   }
 
@@ -88,6 +98,7 @@ export class IceSeal {
     this.front.rotation.y = (1 - sleep) * (1 - up) * 0.25 * Math.sin(t * 0.6 + this.phase)
     // (Shut eyes: squashed flat about their own height.)
     this.eyes.scale.y = this.asleep ? 0.15 : 1
+    this.eyes.position.y = this.asleep ? this.eyeY * 0.85 : 0
   }
 }
 
@@ -105,7 +116,7 @@ export class Skua {
   tucked = 0
   readonly height: number
 
-  constructor(bag: Bag, readonly chick = false, eye?: EyePatch) {
+  constructor(bag: Bag, readonly chick = false) {
     const c = chick ? FLUFF : '#7C604C'
     const dark = chick ? '#A39E9A' : '#5E4636'
     const r = chick ? 0.3 : 0.24
@@ -131,8 +142,8 @@ export class Skua {
     this.head.position.set(0, chick ? by + r * 0.7 : by + 0.22, chick ? r * 0.55 : 0.26)
     this.head.add(
       solid(merge([P.sphere(hr, c, { at: [0, hr * 0.4, 0] }, 14), P.cone(hr * 0.36, hr * 1.1, chick ? '#6A6F80' : '#3F3A3A', { at: [0, hr * 0.3, hr * 1.15], rot: [Math.PI / 2, 0, 0] }, 8)]), bag, 2),
+      solid(merge(face(hr, hr * 0.6, hr * 0.82)), bag, 0),
     )
-    toyEyes(this.head, bag, chick ? 'skua-chick' : 'skua', { R: hr, x: 0.47 * hr, y: 0.57 * hr, size: (chick ? 0.23 : 0.19) * hr }, eye)
     for (const side of [1, -1]) {
       const w = new Group()
       w.position.set(side * r * 0.8, by + r * 0.3, 0)
@@ -182,7 +193,7 @@ export class Humpback {
   private flippers: Group[] = []
   private singT = -1
 
-  constructor(bag: Bag, size = 1, eye?: EyePatch) {
+  constructor(bag: Bag, size = 1) {
     const c = '#4F6A92'
     const pale = '#DCE8F5'
     const R = 1.25 * size
@@ -192,11 +203,12 @@ export class Humpback {
         P.sphere(R * 0.9, pale, { at: [0, -R * 0.28, R * 0.9], scale: [0.95, 0.75, 2.2] }),
         P.cone(R * 0.5, R * 2.4, c, { at: [0, 0, -R * 3.6], rot: [-Math.PI / 2, 0, 0], scale: [1, 1, 0.8] }, 10),
         P.sphere(R * 0.22, c, { at: [0, R * 0.95, -R * 1.2], scale: [0.5, 1, 1.4] }, 8),
+        P.sphere(R * 0.07, PAL.ink, { at: [R * 0.8, R * 0.05, R * 2.1] }, 8),
+        P.sphere(R * 0.07, PAL.ink, { at: [-R * 0.8, R * 0.05, R * 2.1] }, 8),
       ]),
       bag,
       3,
     )
-    toyEyes(this.body, bag, 'humpback', { R, x: 0.54 * R, y: 0.1 * R, size: 0.17 * R, yaw: 0.45 }, eye)
     this.fluke.position.set(0, 0, -R * 4.6)
     this.fluke.add(solid(merge([1, -1].map((s) => P.sphere(R * 0.8, c, { at: [s * R * 0.7, 0, -R * 0.2], scale: [1, 0.12, 0.55], rot: [0, s * 0.5, 0] }, 10))), bag, 3))
     for (const s of [1, -1]) {

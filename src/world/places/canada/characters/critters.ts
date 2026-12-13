@@ -267,7 +267,7 @@ export class Deer extends Critter {
   private graze = 0
   private nextLook = 3
   readonly shine: Shine
-  constructor(bag: Bag, eye?: EyePatch) {
+  constructor(bag: Bag) {
     super()
     const fur = '#C98E5A'
     const light = '#F3E2C8'
@@ -314,6 +314,7 @@ export class Deer extends Critter {
           // A pale throat patch and a pale muzzle, both on her (not floating in front).
           P.sphere(0.09, light, { at: [0, 0.3, 0.2], scale: [0.75, 0.55, 0.4], rot: [0.6, 0, 0] }),
           P.sphere(0.09, light, { at: [0, 0.35, 0.34], scale: [0.85, 0.5, 0.9] }),
+          ...eyes(0.088, 0.5, 0.29, 0.042),
           P.sphere(0.045, PAL.ink, { at: [0, 0.42, 0.41], scale: [1.25, 0.9, 0.8] }),
           ...cheeks(0.13, 0.42, 0.25, 0.038),
         ],
@@ -321,7 +322,6 @@ export class Deer extends Critter {
         2.5,
       ),
     )
-    toyEyes(this.neck, bag, 'deer', { R: 0.19, x: 0.088, y: 0.504, size: 0.044, yaw: 0.28 }, eye)
     // Her ears: big, soft and pink inside, pointing up and out, their bases tucked into the top of her head. Each group's
     // pivot sits on the head, so a twitch swings the ear from where it joins.
     for (const s of [1, -1]) {

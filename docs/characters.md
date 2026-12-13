@@ -67,10 +67,14 @@ pose (lean, settle); never jump between poses in one frame.
   Every number is clamped to `EYE_RANGE` / `BROW_RANGE`. Each species has a starting style and brows in `EYE_FOR`,
   with the shape in `ROUND_EYE` or `SPECIES_EYE`. A new rig character gets them automatically. When a lab tweak
   suits every member of that species, move it there.
-  - For a hand-built head, put its starting props in `pairs` in `engine3d/characters/toyEyes.ts`. Call `toyEyes`
+  - For a new hand-built head, put its starting props in `pairs` in `engine3d/characters/toyEyes.ts`. Call `toyEyes`
     after adding the head's solids and before attaching moving parts. It returns the group to blink. Pass the lab's
     eye overrides through the real builder. The lab's Face camera uses the eye positions even on a long-necked bird.
-    The three modelled unicorns keep their eyes in the models.
+    The three modelled unicorns keep their eyes in the models. **These keep their own simple ink eyes** (the user's
+    pick, 2026-12-12): the bay's nine stickers, Jip, Nari, the seals, skuas and humpback of Penguin Slide, and Canada's
+    deer, bison, beluga and orca. Don't move them to `toyEyes`.
+  - **Every buffalo has Uncle Bird's eyes, or BB's on a look with `lashes`** (2026-12-12, the user's pick): painted,
+    with no `eye` of its own (`BUFFALO_EYE` and `BUFFALO_LASH_EYE` in `eyes.ts`).
   - **Every bear (and polar bear) has the bears' eyes, with no `eye` of its own** (2026-12-11, the user's pick, tuned
     on Moon): round, small and low, iris looking a little down, lashes, big soft brows. `lookEye` in `eyes.ts` adds
     them; the shape is `ROUND_EYE.bear`, the brows `BEAR_BROW`, and the iris and brow colors come from the bear's fur

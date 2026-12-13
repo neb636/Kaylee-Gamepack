@@ -87,8 +87,8 @@ export const TOYS: Record<ToyId, (bag: Bag, eye?: EyePatch) => LabToy> = {
   mali: (bag, eye) => elephant('mali', bag, eye),
   khanom: (bag, eye) => elephant('khanom', bag, eye),
   lamyai: (bag, eye) => elephant('lamyai', bag, eye),
-  jip: (bag, eye) => {
-    const j = new Jip(bag, eye)
+  jip: (bag) => {
+    const j = new Jip(bag)
     j.place(new Vector3(0, 0, 0), 0)
     return {
       root: j.root,
@@ -101,32 +101,32 @@ export const TOYS: Record<ToyId, (bag: Bag, eye?: EyePatch) => LabToy> = {
       },
     }
   },
-  nari: (bag, eye) => {
-    const n = new Narwhal(bag, 1, eye)
+  nari: (bag) => {
+    const n = new Narwhal(bag)
     return trick(n.root, (dt, t) => n.update(dt, t))
   },
-  'leopard-seal': (bag, eye) => {
-    const s = new Seal(bag, eye)
+  'leopard-seal': (bag) => {
+    const s = new Seal(bag)
     return trick(s.root, (dt, t) => s.update(dt, t), () => s.spin())
   },
-  'weddell-seal': (bag, eye) => {
-    const s = new IceSeal(bag, 'weddell', 1, eye)
+  'weddell-seal': (bag) => {
+    const s = new IceSeal(bag, 'weddell')
     return trick(s.root, (dt, t) => s.update(dt, t), () => s.act())
   },
-  'elephant-seal': (bag, eye) => {
-    const s = new IceSeal(bag, 'elephant', 1, eye)
+  'elephant-seal': (bag) => {
+    const s = new IceSeal(bag, 'elephant')
     return trick(s.root, (dt, t) => s.update(dt, t), () => s.act())
   },
-  skua: (bag, eye) => {
-    const s = new Skua(bag, false, eye)
+  skua: (bag) => {
+    const s = new Skua(bag)
     return trick(s.root, (dt, t) => s.update(dt, t), () => s.flap())
   },
-  'skua-chick': (bag, eye) => {
-    const s = new Skua(bag, true, eye)
+  'skua-chick': (bag) => {
+    const s = new Skua(bag, true)
     return trick(s.root, (dt, t) => s.update(dt, t), () => s.flap())
   },
-  humpback: (bag, eye) => {
-    const h = new Humpback(bag, 1, eye)
+  humpback: (bag) => {
+    const h = new Humpback(bag)
     return trick(h.root, (dt, t) => h.update(dt, t), () => h.sing())
   },
   gus: (bag, eye) => performer(new Goose(bag, { eye, height: 0.95, voice: 'gus', captain: true, stick: true })),
@@ -143,8 +143,8 @@ export const TOYS: Record<ToyId, (bag: Bag, eye?: EyePatch) => LabToy> = {
     // (Poked, he jumps: his bubble trick holds until a flashlight leaves him.)
     return trick(c.root, (dt, t) => c.update(dt, t), () => c.poke())
   },
-  deer: (bag, eye) => {
-    const c = new Deer(bag, eye)
+  deer: (bag) => {
+    const c = new Deer(bag)
     // (Her poke bounds off through the trees, out of the studio: freezing, ears up, is her trick here.)
     return trick(c.root, (dt, t) => c.update(dt, t), () => c.freeze())
   },
@@ -157,7 +157,7 @@ export const TOYS: Record<ToyId, (bag: Bag, eye?: EyePatch) => LabToy> = {
     return trick(c.root, (dt, t) => c.update(dt, t), () => c.yawn())
   },
   'snowy-owl': (bag, eye) => still(snowyOwl(bag, eye).root),
-  bison: (bag, eye) => still(bison(bag, eye).root),
-  beluga: (bag, eye) => still(beluga(bag, eye).root),
-  orca: (bag, eye) => still(orca(bag, eye).root),
+  bison: (bag) => still(bison(bag).root),
+  beluga: (bag) => still(beluga(bag).root),
+  orca: (bag) => still(orca(bag).root),
 }

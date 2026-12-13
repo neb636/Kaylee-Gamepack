@@ -2,10 +2,9 @@
 // blink): Kaylee's nine stickers (needlefish, sea eagle, macaque, the village cat, fiddler crab, mudskipper, monitor
 // lizard, kingfisher, finless porpoise) and the little rock crab that scuttles out of a notch. Each builder returns the
 // pieces its owner moves (a claw that waves, wings that flap, a tail that swishes); the owner does the acting.
-import { Group } from 'three'
-import { toyEyes, type EyePatch } from '../../../../../engine3d/characters/toyEyes'
+import { Group, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
-import { blobShadow, merge, P, solid, type V3 } from '../../../../../engine3d/geo'
+import { blobShadow, merge, P, solid, solidMix, type V3 } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
 
 const INK = '#2E2233'
@@ -18,6 +17,19 @@ export type CritterId = (typeof CRITTERS)[number]
 /** The trip album's stickers: the bay's nine, then Baan Chang's baby elephant (Khanom, chang/). */
 export const STICKERS = [...CRITTERS, 'elephant'] as const
 export type StickerId = (typeof STICKERS)[number]
+
+/** Two big shiny eyes (ink, with a white shine), as their own group so they can blink (squash scale.y). */
+function eyes(at: V3[], r: number, bag: Bag, px = 1.5): Group {
+  const g = new Group()
+  const ink: BufferGeometry[] = []
+  const shine: BufferGeometry[] = []
+  for (const [x, y, z] of at) {
+    ink.push(P.sphere(r, INK, { at: [x, y, z] }, 10))
+    shine.push(P.sphere(r * 0.38, WHITE, { at: [x + r * 0.3, y + r * 0.35, z + r * 0.62] }, 6))
+  }
+  g.add(solidMix(ink, shine, bag, px))
+  return g
+}
 
 /** Blinks a group of eyes now and then. */
 export class Blink {
@@ -47,7 +59,7 @@ export interface Crab {
 }
 
 /** A fiddler crab: a round shell, one huge claw (it waves it) and one tiny one, eyes on stalks. `big` = fiddler. */
-export function buildCrab(bag: Bag, shell = '#FF7F6E', big = true, eye?: EyePatch): Crab {
+export function buildCrab(bag: Bag, shell = '#FF7F6E', big = true): Crab {
   const root = new Group()
   const parts = [
     P.sphere(0.2, shell, { at: [0, 0.14, 0], scale: [1.3, 0.62, 1] }, 14),
@@ -55,8 +67,7 @@ export function buildCrab(bag: Bag, shell = '#FF7F6E', big = true, eye?: EyePatc
     ...[-1, 1].flatMap((s) => [0, 1, 2].map((i) => P.capsule(0.022, 0.12, shell, { at: [s * (0.24 + i * 0.02), 0.07, -0.08 + i * 0.07], rot: [0, 0, s * 1.1] }))),
     // The little claw.
     P.sphere(0.05, shell, { at: [-0.25, 0.14, 0.14] }, 8),
-    // The little round tops of the stalks give the eyes a surface even in a blink.
-    ...[-1, 1].map((s) => P.sphere(0.047, '#FFCFAD', { at: [s * 0.07, 0.35, 0.1] }, 24)),
+    // Eye stalks.
     ...[-1, 1].map((s) => P.cyl(0.018, 0.018, 0.14, shell, { at: [s * 0.07, 0.26, 0.1] }, 6)),
     ...[-1, 1].map((s) => P.sphere(0.03, BLUSH, { at: [s * 0.14, 0.16, 0.17] }, 6)),
   ]
@@ -66,7 +77,8 @@ export function buildCrab(bag: Bag, shell = '#FF7F6E', big = true, eye?: EyePatc
   claw.add(solid(merge([P.capsule(0.03, 0.12, shell, { at: [0.05, 0.05, 0], rot: [0, 0, -0.8] }), P.sphere(0.11, big ? '#FFE9A8' : shell, { at: [0.15, 0.13, 0], scale: [1, 0.75, 0.55] }, 12)]), bag, 1.5))
   if (!big) claw.scale.setScalar(0.45)
   root.add(claw)
-  const e = toyEyes(root, bag, 'crab', { R: 0.047, x: 0.07, y: 0.35, size: 0.037 }, eye)
+  const e = eyes([[-0.07, 0.35, 0.1], [0.07, 0.35, 0.1]], 0.04, bag, 1)
+  root.add(e)
   root.add(blobShadow(0.3, bag))
   return { root, claw, blink: new Blink(e) }
 }
@@ -77,7 +89,7 @@ export interface Fish {
 }
 
 /** A mudskipper: a long grey-brown fish with spots, big eyes up on top, fins it walks on. */
-export function buildMudskipper(bag: Bag, eye?: EyePatch): Fish {
+export function buildMudskipper(bag: Bag): Fish {
   const root = new Group()
   const c = '#9C8FA8'
   root.add(
@@ -86,7 +98,6 @@ export function buildMudskipper(bag: Bag, eye?: EyePatch): Fish {
         P.capsule(0.12, 0.32, c, { at: [0, 0.12, 0], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.85] }),
         P.cone(0.12, 0.2, c, { at: [0, 0.12, -0.32], rot: [-Math.PI / 2, 0, 0], scale: [0.35, 1, 1] }, 8),
         ...[-1, 1].map((s) => P.sphere(0.07, '#B6AAC2', { at: [s * 0.12, 0.05, 0.12], scale: [1, 0.4, 1.3] }, 8)),
-        ...[-1, 1].map((s) => P.sphere(0.056, c, { at: [s * 0.057, 0.25, 0.17] }, 24)),
         P.box(0.02, 0.1, 0.22, '#8DB7E8', { at: [0, 0.27, -0.05] }),
         ...[[0.06, 0.2, -0.08], [-0.05, 0.22, 0.02], [0.04, 0.2, 0.12]].map((at) => P.sphere(0.025, '#6FC3E8', { at: at as V3 }, 6)),
         ...[-1, 1].map((s) => P.sphere(0.03, BLUSH, { at: [s * 0.1, 0.1, 0.22] }, 6)),
@@ -95,7 +106,8 @@ export function buildMudskipper(bag: Bag, eye?: EyePatch): Fish {
       1.5,
     ),
   )
-  const e = toyEyes(root, bag, 'mudskipper', { R: 0.056, x: 0.057, y: 0.25, size: 0.043 }, eye)
+  const e = eyes([[-0.05, 0.26, 0.17], [0.05, 0.26, 0.17]], 0.045, bag, 1)
+  root.add(e)
   root.add(blobShadow(0.25, bag))
   return { root, blink: new Blink(e) }
 }
@@ -109,7 +121,7 @@ export interface Lizard {
 }
 
 /** A water monitor: long and low, dark with butter-yellow spots, a long tail it swims with, a pink forked tongue. */
-export function buildLizard(bag: Bag, eye?: EyePatch): Lizard {
+export function buildLizard(bag: Bag): Lizard {
   const root = new Group()
   const c = '#6F7A8E'
   const spot = '#F6E08A'
@@ -127,7 +139,8 @@ export function buildLizard(bag: Bag, eye?: EyePatch): Lizard {
   const head = new Group()
   head.position.set(0, 0.22, 0.7)
   head.add(solid(merge([P.capsule(0.13, 0.22, c, { at: [0, 0, 0.15], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.75] }), ...[-1, 1].map((s) => P.sphere(0.035, BLUSH, { at: [s * 0.09, -0.02, 0.27] }, 6))]), bag, 2))
-  const e = toyEyes(head, bag, 'lizard', { R: 0.13, x: 0.068, y: 0.027, size: 0.027, yaw: 0.24 }, eye)
+  const e = eyes([[-0.08, 0.06, 0.18], [0.08, 0.06, 0.18]], 0.04, bag, 1)
+  head.add(e)
   const tongue = new Group()
   tongue.position.set(0, -0.02, 0.4)
   tongue.add(solid(merge([P.box(0.02, 0.01, 0.16, PAL.hotpink, { at: [0, 0, 0.08] }), ...[-1, 1].map((s) => P.box(0.015, 0.01, 0.07, PAL.hotpink, { at: [s * 0.02, 0, 0.18], rot: [0, s * 0.5, 0] }))]), bag, 0))
@@ -150,7 +163,7 @@ export interface Bird {
 
 /** A white-bellied sea eagle (big, white head and belly, grey wings) or a kingfisher (tiny, bright blue, orange tummy).
  *  Built facing +z, wings out along x; flapping turns them about z. */
-export function buildBird(bag: Bag, kind: 'eagle' | 'kingfisher', eye?: EyePatch): Bird {
+export function buildBird(bag: Bag, kind: 'eagle' | 'kingfisher'): Bird {
   const root = new Group()
   const eagle = kind === 'eagle'
   const s = eagle ? 1 : 0.32
@@ -171,7 +184,8 @@ export function buildBird(bag: Bag, kind: 'eagle' | 'kingfisher', eye?: EyePatch
       eagle ? 2 : 1.5,
     ),
   )
-  const e = toyEyes(root, bag, kind, { R: 0.2 * s, x: 0.096 * s, y: 0.239 * s, size: 0.048 * s, yaw: 0.32 }, eye)
+  const e = eyes([[-0.1 * s, 0.26 * s, 0.48 * s], [0.1 * s, 0.26 * s, 0.48 * s]], 0.05 * s, bag, 1)
+  root.add(e)
   const wing = (side: number) => {
     const g = new Group()
     g.position.set(side * 0.18 * s, 0.08 * s, 0)
@@ -191,7 +205,7 @@ export interface Monkey {
 }
 
 /** A long-tailed macaque sitting on a ledge: grey-brown fur, a pink face, round ears, a long curly tail. */
-export function buildMacaque(bag: Bag, eye?: EyePatch): Monkey {
+export function buildMacaque(bag: Bag): Monkey {
   const root = new Group()
   const body = new Group()
   root.add(body)
@@ -213,7 +227,8 @@ export function buildMacaque(bag: Bag, eye?: EyePatch): Monkey {
       2,
     ),
   )
-  const e = toyEyes(body, bag, 'macaque', { R: 0.2, x: 0.086, y: 0.618, size: 0.046 }, eye)
+  const e = eyes([[-0.055, 0.63, 0.21], [0.055, 0.63, 0.21]], 0.035, bag, 1)
+  body.add(e)
   const arm = (side: number) => {
     const g = new Group()
     g.position.set(side * 0.2, 0.4, 0.02)
@@ -233,7 +248,7 @@ export interface Cat {
 }
 
 /** The village cat: a round ginger-and-cream cat sitting on the bow of a fishing boat. */
-export function buildCat(bag: Bag, eye?: EyePatch): Cat {
+export function buildCat(bag: Bag): Cat {
   const root = new Group()
   const fur = '#FFB66E'
   const light = '#FFF1DC'
@@ -254,7 +269,8 @@ export function buildCat(bag: Bag, eye?: EyePatch): Cat {
       2,
     ),
   )
-  const e = toyEyes(head, bag, 'cat', { R: 0.17, x: 0.071, y: 0.024, size: 0.037 }, eye)
+  const e = eyes([[-0.06, 0.03, 0.14], [0.06, 0.03, 0.14]], 0.035, bag, 1)
+  head.add(e)
   root.add(head)
   const tail = new Group()
   tail.position.set(0, 0.08, -0.2)
@@ -264,15 +280,16 @@ export function buildCat(bag: Bag, eye?: EyePatch): Cat {
 }
 
 /** A needlefish: thin, long, silver-green, a long pointy beak. */
-export function buildNeedlefish(bag: Bag, eye?: EyePatch): Fish {
+export function buildNeedlefish(bag: Bag): Fish {
   const root = new Group()
-  root.add(solid(merge([...[-1, 1].map((s) => P.sphere(0.031, '#7FCDB5', { at: [s * 0.043, 0.023, 0.316] }, 20)), P.capsule(0.06, 0.6, '#B8E6D8', { rot: [Math.PI / 2, 0, 0] }), P.box(0.13, 0.02, 0.5, '#7FCDB5', { at: [0, 0.05, -0.05] }), P.cone(0.03, 0.35, '#7FCDB5', { at: [0, 0, 0.5], rot: [Math.PI / 2, 0, 0] }, 6), P.cone(0.08, 0.14, '#7FCDB5', { at: [0, 0, -0.42], rot: [-Math.PI / 2, 0, 0], scale: [0.2, 1, 1] }, 6)]), bag, 1.5))
-  const e = toyEyes(root, bag, 'needlefish', { R: 0.06, x: 0.047, y: 0.024, size: 0.02, yaw: 0.36 }, eye)
+  root.add(solid(merge([P.capsule(0.06, 0.6, '#B8E6D8', { rot: [Math.PI / 2, 0, 0] }), P.box(0.13, 0.02, 0.5, '#7FCDB5', { at: [0, 0.05, -0.05] }), P.cone(0.03, 0.35, '#7FCDB5', { at: [0, 0, 0.5], rot: [Math.PI / 2, 0, 0] }, 6), P.cone(0.08, 0.14, '#7FCDB5', { at: [0, 0, -0.42], rot: [-Math.PI / 2, 0, 0], scale: [0.2, 1, 1] }, 6)]), bag, 1.5))
+  const e = eyes([[-0.045, 0.03, 0.22], [0.045, 0.03, 0.22]], 0.025, bag, 1)
+  root.add(e)
   return { root, blink: new Blink(e) }
 }
 
 /** A finless porpoise: round grey head, a smiley mouth, no fin on its back. */
-export function buildPorpoise(bag: Bag, eye?: EyePatch): Fish {
+export function buildPorpoise(bag: Bag): Fish {
   const root = new Group()
   const c = '#A9B4CC'
   root.add(
@@ -283,12 +300,13 @@ export function buildPorpoise(bag: Bag, eye?: EyePatch): Fish {
         P.cone(0.3, 0.6, c, { at: [0, 0, -0.95], rot: [-Math.PI / 2, 0, 0], scale: [1, 1, 0.35] }, 10),
         P.box(0.9, 0.06, 0.28, c, { at: [0, 0, -1.25] }),
         P.torus(0.1, 0.018, INK, { at: [0, -0.06, 0.74], rot: [0.4, 0, Math.PI] }, Math.PI),
-        ...[-1, 1].map((x) => P.sphere(0.06, BLUSH, { at: [x * 0.273, -0.02, 0.61] }, 6)),
+        ...[-1, 1].map((x) => P.sphere(0.06, BLUSH, { at: [x * 0.26, -0.02, 0.62] }, 6)),
       ]),
       bag,
       2,
     ),
   )
-  const e = toyEyes(root, bag, 'porpoise', { R: 0.46, x: 0.206, y: 0.126, size: 0.074, yaw: 0.28 }, eye)
+  const e = eyes([[-0.2, 0.12, 0.62], [0.2, 0.12, 0.62]], 0.06, bag, 1.5)
+  root.add(e)
   return { root, blink: new Blink(e) }
 }

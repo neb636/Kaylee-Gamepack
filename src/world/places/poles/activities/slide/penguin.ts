@@ -7,7 +7,6 @@ import { Group, type Vector3 } from 'three'
 import { bell, span } from '../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
 import { FaceLife } from '../../../../engine3d/characters/face'
-import { toyEyes, type EyePatch } from '../../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../../engine3d/dispose'
 import { P, solidMix } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
@@ -174,7 +173,7 @@ export class Seal {
   private spinT = -1
   readonly length = 2.6
 
-  constructor(bag: Bag, eye?: EyePatch) {
+  constructor(bag: Bag) {
     const SEAL = '#9AA3B5'
     this.body.add(
       solidMix(
@@ -193,6 +192,8 @@ export class Seal {
             [-0.3, 0.15, 0.4],
             [0, 0.38, -0.2],
           ].map(([x, y, z]) => P.sphere(0.07, '#5D6577', { at: [x, y, z], scale: [1, 0.5, 1] })),
+          P.sphere(0.045, PAL.ink, { at: [0.15, 0.25, 1.48] }),
+          P.sphere(0.045, PAL.ink, { at: [-0.15, 0.25, 1.48] }),
           P.torus(0.13, 0.02, PAL.ink, { at: [0, 0.0, 1.5], rot: [0, 0, Math.PI] }, Math.PI),
           P.sphere(0.05, PAL.pink, { at: [0.25, 0.08, 1.42], scale: [1, 0.6, 0.4] }),
           P.sphere(0.05, PAL.pink, { at: [-0.25, 0.08, 1.42], scale: [1, 0.6, 0.4] }),
@@ -201,7 +202,6 @@ export class Seal {
         2.5,
       ),
     )
-    toyEyes(this.body, bag, 'leopard-seal', { R: 0.4, x: 0.162, y: 0.188, size: 0.08 }, eye)
     this.root.add(this.body)
   }
 
