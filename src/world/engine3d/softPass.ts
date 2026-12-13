@@ -203,12 +203,13 @@ vec4 pieceAt( vec2 px ) {
 // A floating map's small pieces (trees, houses, friends) each get a thin line just outside their edge, in their own
 // deep color. It is drawn where something stands in front of this pixel: pairs of samples opposite each other cancel on
 // any flat surface, as in the shade above.
-vec3 lined( vec2 px, vec3 c ) {
-  float here = nearness( px );
+vec3 lined( vec2 px, float here, vec3 c ) {
   float hits = 0.0;
   vec2 toward = vec2( 0.0 );
   for ( int i = 0; i < 6; i++ ) {
-    float turn = ( float( i ) + 0.25 ) * 0.5235988;
+    // Three pairs 60° apart never miss an edge: most of the board stops there. Three more between them round it off.
+    if ( i == 3 && hits == 0.0 ) return c;
+    float turn = float( i ) * 1.0471976 + ( i < 3 ? 0.13 : 0.6535988 );
     vec2 o = vec2( cos( turn ), sin( turn ) );
     float a = nearness( px + o * uLine.y );
     float b = nearness( px - o * uLine.y );
@@ -262,7 +263,7 @@ void main() {
   float top = max( max( c.r, c.g ), max( c.b, 1e-3 ) );
   vec3 tint = vec3( 0.53, 0.49, 0.57 ) * mix( vec3( 1.0 ), c / top, 0.2 );
   c *= mix( vec3( 1.0 ), tint, k );
-  if ( uLine.x > 0.0 ) c = lined( px, c );
+  if ( uLine.x > 0.0 ) c = lined( px, 1.0 / z, c );
   gl_FragColor = vec4( c, 1.0 );
 }
 `
