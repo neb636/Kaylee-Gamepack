@@ -15,7 +15,8 @@ const html = `<html><body><button id="rage">Play</button><div id="root"></div>
 <script type="module">
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import posthog from '/src/posthog.ts'
+import posthog, { timesLag } from '/src/posthog.ts'
+window.timesLag = timesLag
 import { outbox } from '/src/analytics-outbox.ts'
 import { flagOn } from '/src/flags.ts'
 import { FrameStats, PerfReport } from '/src/world/engine3d/perfReport.ts'
@@ -222,6 +223,16 @@ try {
   console.log('PASS ?target_audience=0 clears the tag and her identity')
   await target.context.close()
 
+  // 4b. The GPU and the touch are timed only where a build is being judged, never while she plays.
+  const lag = {}
+  for (const query of ['', '?target_audience=1', '?tester=1', '?review=767']) {
+    const p = await open(query)
+    lag[query] = await p.page.evaluate(() => window.timesLag)
+    await p.context.close()
+  }
+  assert.deepEqual(lag, { '': false, '?target_audience=1': false, '?tester=1': true, '?review=767': true })
+  console.log('PASS lag is timed for testers and review links, not for her')
+
   // 5. The frame counters (src/world/engine3d/perfReport.ts), on made-up frame times.
   const lab = await open()
   const measured = await lab.page.evaluate(() => {
@@ -339,6 +350,7 @@ try {
     for (let i = 0; i < 500; i++) r.frame(i * 17, true, 1, 1, 10, 1000)
     r.dispose()
     return {
+      lag: window.timesLag,
       events: window.events.map(e => [e.event, e.properties.build, e.properties.tester, e.properties.distinct_id]),
       flag: window.flagOn('great-wall-runner'),
       outbox: window.outbox().map(e => e.uuid),
@@ -347,6 +359,7 @@ try {
     }
   })
   assert.deepEqual(sentByPreview, {
+    lag: true,
     events: [['perf_report', 'pr-767', true, 'saved-id']],
     flag: true,
     outbox: ['hers'],

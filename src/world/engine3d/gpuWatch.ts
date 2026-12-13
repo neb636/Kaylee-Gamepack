@@ -6,7 +6,7 @@
 // - Touch delay: from her finger (the event's own timestamp) to the GPU finishing the first frame that knew about it.
 //   The screen adds a little more that no browser tells us, the same for every build.
 //
-// Only some frames, because in Safari asking about a fence makes the page wait for the GPU's process for a moment.
+// Not on Kaylee's devices (`timesLag`, src/posthog.ts). And only some frames, because in Safari asking about a fence makes the page wait for the GPU's process for a moment.
 import type { WebGLRenderer } from 'three'
 
 /** Frames between two samples: about two a second, and ten a second while a finger is moving. */

@@ -71,6 +71,8 @@ nothing to switch on. `src/world/engine3d/perfReport.ts` measures, `src/perf-log
   trails her finger. `gpu_ms` and `touch_ms` (`src/world/engine3d/gpuWatch.ts`) are medians of a few frames a second.
   Compare them between builds on one device, not with a target: the screen adds time no browser reports, and a phone
   slows its GPU down when there's little to draw.
+  **Only PR previews, the live site opened from a review page, and testers have the "Did it lag?" numbers** (`timesLag` in
+  `src/posthog.ts`): asking the GPU is a little extra work, so her iPad never does it.
 - `calls` and `tris_k` include shadows since 2026-12-13.
 - The first second, idle time (the 30 fps cap), pauses and hidden time aren't counted.
 - **A PR against the live app:** its review page has a "New vs live" card when it touches 3D rendering
