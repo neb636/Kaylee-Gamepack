@@ -133,9 +133,11 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   // Every dog's (2026-12-11, lookEye, tuned on the barber's spiky-hair pup): the iris and brow colors from its fur (dogEye).
   puppy: { color: '#6B3A1E', width: 0.85, height: 0.785, iris: 1.04, irisX: 0.15, pupil: 0.52, irisY: -0.28, hood: 0.2, cheek: 0, tilt: 11, spacing: 0.83 },
   panda: { color: '#5E3418', spacing: 0.95, tilt: 4 },
-  // Every bear's, polar bears too (2026-12-11, lookEye): the iris and brow colors come from each bear's fur (bearEye).
-  bear: { width: 0.85, height: 0.835, iris: 0.83, irisX: 0.2, pupil: 0.46, irisY: -0.3, hood: 0.1, cheek: 0.06, tilt: 5, spacing: 0.85 },
-  polarbear: { width: 0.85, height: 0.835, iris: 0.83, irisX: 0.2, pupil: 0.46, irisY: -0.3, hood: 0.1, cheek: 0.06, tilt: 5, spacing: 0.85 },
+  // Every bear's, polar bears too (2026-12-13, lookEye, from the user's picture of a brown bear cub): big and as tall
+  // as wide, the iris a little toward the nose with its top under the lid. The iris and brow colors come from each
+  // bear's fur (bearEye).
+  bear: { width: 0.98, height: 0.98, iris: 0.88, irisX: 0.22, pupil: 0.6, irisY: -0.04, hood: 0.05, cheek: 0.09, tilt: 4, spacing: 0.92 },
+  polarbear: { width: 0.98, height: 0.98, iris: 0.88, irisX: 0.22, pupil: 0.6, irisY: -0.04, hood: 0.05, cheek: 0.09, tilt: 4, spacing: 0.92 },
   buffalo: { color: '#5E3418', spacing: 0.92 },
   // Every hen's (2026-12-13, lookEye, from the user's reference hen, tuned on Pa Kai): big and round, close together
   // over the beak, a small brown iris with a big pupil looking in toward the beak (white on the outer side and below,
@@ -153,11 +155,13 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   monkey: { color: '#4E3714', width: 1.05, height: 0.9, iris: 1, irisX: 0.6, pupil: 0.66, irisY: -0.12, hood: 0.2, cheek: 0.1, tilt: 0, spacing: 0.87 },
 }
 
-/** Every bear's eyes (2026-12-11, the user's pick, tuned in the lab on Moon): round storybook eyes, small and low
- *  with the iris looking a little down, lashes, and big soft brows tilted kind. Every look of a bear or polar bear gets
- *  them with no `eye` props of its own (lookEye), anywhere in the game: a new bear needs nothing. Its iris and brow
- *  colors come from its fur (bearEye); a look's own `eye` props go over all of it. The shape is ROUND_EYE.bear. */
-export const BEAR_BROW: Partial<BrowProps> = { style: 'soft', angle: -6, length: 1.12, thickness: 1.6, gap: 1.6 }
+/** Every bear's eyes (2026-12-13, matched to the user's picture of a brown bear cub, tuned in the lab on Moon): big
+ *  round storybook eyes with a golden amber iris a little toward the nose, a big pupil, and short, thick, furry brows
+ *  arched high above them, the inner end a touch up (kind). Lashes only on a look that asks for them (`lashes`: Mama
+ *  Bear, Misty). Every look of a bear or polar bear gets them with no `eye` props of its own (lookEye), anywhere in
+ *  the game: a new bear needs nothing. Its iris and brow colors come from its fur (bearEye); a look's own `eye` props
+ *  go over all of it. The shape is ROUND_EYE.bear. */
+export const BEAR_BROW: Partial<BrowProps> = { style: 'soft', angle: -9, gap: 1.5, length: 0.9, thickness: 2.1, arch: 0.36, soft: 0.45, hairs: 0.5 }
 
 /** Every dog's eyes (2026-12-11, the user's pick, tuned in the lab on the barber's spiky-hair pup): round, small and
  *  low, the iris looking a little down, no lashes, swoop brows (the user's golden dog picture). Like the bears', every puppy look gets them with
@@ -259,17 +263,17 @@ export function dogEye(fur: string): Partial<EyeProps> {
 }
 
 /** A bear's eyes in its own colors: the brows its fur a shade darker (on pale fur, dark enough to show), the iris a
- *  deep warm brown in a brown bear's own hue (Moon's fur #8A5232 gives about the user's picks #634017 and #613424); grey,
- *  cream or white fur keeps Moon's brown iris. */
+ *  golden amber in a brown bear's own hue (Moon's fur #8A5232 gives about the picture's amber); grey, cream or white
+ *  fur keeps a warm brown iris. */
 export function bearEye(fur: string): Partial<EyeProps> {
   const n = parseInt(fur.slice(1), 16)
   const rgb = [n >> 16, (n >> 8) & 255, n & 255]
   const [h, s, l] = hsl(fur)
   const chroma = (Math.max(...rgb) - Math.min(...rgb)) / 255
-  const color = chroma > 0.15 ? hslHex(h + 8, Math.min(0.62, Math.max(0.3, s * 1.3)), 0.24) : '#634017'
-  const k = Math.min(0.7, 0.42 / Math.max(l, 0.01))
+  const color = chroma > 0.15 ? hslHex(h + 10, Math.min(0.76, Math.max(0.5, s * 1.6)), 0.44) : '#8A5220'
+  const k = Math.min(0.6, 0.42 / Math.max(l, 0.01))
   const brow = '#' + rgb.map((v) => Math.round(v * k).toString(16).padStart(2, '0')).join('').toUpperCase()
-  return { style: 'round', color, lashes: true, brow: { ...BEAR_BROW, color: brow } }
+  return { style: 'round', color, brow: { ...BEAR_BROW, color: brow } }
 }
 
 /** The same starting point for the lab and the game. */
