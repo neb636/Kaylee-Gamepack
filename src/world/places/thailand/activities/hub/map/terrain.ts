@@ -4,10 +4,9 @@
 // makes things move.
 import { Color, DataTexture, DataUtils, Group, HalfFloatType, LinearFilter, Mesh, PlaneGeometry, RedFormat, ShaderMaterial } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
-import { merge, solid } from '../../../../../engine3d/geo'
 import { paintedGround } from '../../../trip/ground'
 import type { Field } from './field'
-import { trayParts } from '../../../trip/sky'
+import { mapTray } from '../../../trip/sky'
 import { BOARD, LEVEL, PINS, toX, toZ } from './geo'
 import { OTHERS, THAI, type LonLat } from './land'
 
@@ -372,5 +371,5 @@ export class Sea {
 export function buildTray(bag: Bag): Group {
   const w = toX(BOARD.lon1) - toX(BOARD.lon0)
   const d = toZ(BOARD.lat0) - toZ(BOARD.lat1)
-  return solid(merge(trayParts(w, d, LEVEL.paper + 0.1)), bag, 2)
+  return mapTray(bag, w, d, LEVEL.paper + 0.1)
 }

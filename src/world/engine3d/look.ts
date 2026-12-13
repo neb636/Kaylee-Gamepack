@@ -129,6 +129,8 @@ const shaded = new WeakSet<MeshToonMaterial>()
 function shade(m: MeshToonMaterial) {
   if (shaded.has(m)) return
   shaded.add(m)
+  // A map's ground, tray and clouds say so in alpha, so the line round its small pieces leaves them out (softPass.ts).
+  const backdrop = !!m.userData.backdrop
   // Chain the world's own shader (costumes, snow glints, waving plants).
   const compile = m.onBeforeCompile
   const key = m.customProgramCacheKey()
@@ -139,9 +141,9 @@ function shade(m: MeshToonMaterial) {
     if (floatShadows(renderer)) shader.fragmentShader = shader.fragmentShader.replace('#include <shadowmap_pars_fragment>', shadows)
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <lights_toon_pars_fragment>', shading)
-      .replace('#include <colorspace_fragment>', blend)
+      .replace('#include <colorspace_fragment>', backdrop ? blend + 'gl_FragColor.a = 0.0;\n' : blend)
   }
-  m.customProgramCacheKey = () => key + '|daylight'
+  m.customProgramCacheKey = () => key + (backdrop ? '|daylight|backdrop' : '|daylight')
   m.needsUpdate = true
 }
 

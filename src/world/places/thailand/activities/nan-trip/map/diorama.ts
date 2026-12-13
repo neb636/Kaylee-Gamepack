@@ -13,7 +13,7 @@ import { Group, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
-import { trayParts } from '../../../trip/sky'
+import { hillCloud, mapTray } from '../../../trip/sky'
 import { mountainParts, treeParts } from '../../hub/map/toys'
 import { buildPajero, type Pajero } from '../../../trip/vehicles/pajero'
 import {
@@ -123,7 +123,7 @@ export function buildDiorama(bag: Bag, net: Net<PlaceId>): Diorama {
   // ---- The toy tray round the board (the Thailand map's); Nan's ground is built below, once the trees are planted ----
   const W = BOARD.x1 - BOARD.x0
   const D = BOARD.z1 - BOARD.z0
-  root.add(solid(merge(trayParts(W, D, PAPER_Y + 0.07, 0.2, 0.55)), bag, 2))
+  root.add(mapTray(bag, W, D, PAPER_Y + 0.07, 0.2, 0.55))
   const river = smoothLine(RIVER)
   // A bridge wherever a road crosses the river.
   const bridges: ReturnType<typeof P.box>[] = []
@@ -396,12 +396,7 @@ export function buildDiorama(bag: Bag, net: Net<PlaceId>): Diorama {
   const clouds = CLOUDS.map(([x, cy, z], i) => {
     const g = new Group()
     g.position.set(x, cy, z)
-    g.add(solid(merge([
-      P.sphere(0.16, '#FFFFFF', { scale: [1.3, 0.7, 1] }),
-      P.sphere(0.12, '#FFFFFF', { at: [0.16, -0.02, 0.03], scale: [1.2, 0.75, 1] }),
-      P.sphere(0.11, '#F4F1FA', { at: [-0.17, -0.03, -0.02], scale: [1.2, 0.75, 1] }),
-      P.sphere(0.1, '#FFFFFF', { at: [0.04, 0.07, -0.05 + i * 0.01] }),
-    ]), bag, 2))
+    g.add(hillCloud(bag, i))
     root.add(g)
     return g
   })

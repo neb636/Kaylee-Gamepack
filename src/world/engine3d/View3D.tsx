@@ -17,6 +17,7 @@ import { PerfHud } from './perf'
 import { PerfReport } from './perfReport'
 import { acquireRenderer, dropRenderer, multisample, releaseRenderer, warmUp } from './renderer'
 import { MAP_TOUCH_ID, ROAM, ROAM_ID, type Roamable } from './roam'
+import { MAP_LINE_ID } from './softPass'
 import { timesLag } from '../../posthog'
 import { feelLab } from '../kit/knobs'
 import { RoamPad, type RoamPadHandle } from './RoamPad'
@@ -213,6 +214,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     // The feel lab shows the controls for this shot, including turn-only maps.
     let controls: string | undefined
     let unclaimRoam: (() => void) | null = null
+    const unclaimLine = world.scene.userData.daylightBoard ? feelLab.claim(MAP_LINE_ID) : null
     const begin = () => {
       if (started || gone) return
       started = true
@@ -507,6 +509,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       report?.dispose()
       perf?.dispose()
       unclaimRoam?.()
+      unclaimLine?.()
       camLab.detach(lab)
       if (window.__kaylee3d === qa3d) delete window.__kaylee3d
       ro.disconnect()

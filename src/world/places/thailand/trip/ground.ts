@@ -77,6 +77,7 @@ export function paintedGround(bag: Bag, nx: number, nz: number, pos: Float32Arra
   tex.colorSpace = SRGBColorSpace
   tex.anisotropy = 4
   const mat = bag.add(new MeshToonMaterial({ map: tex, gradientMap: toonGradient() }))
+  mat.userData.backdrop = true
   const mesh = new Mesh(geo, mat)
   mesh.onAfterShadow = () => geo.setDrawRange(0, Infinity)
   return mesh

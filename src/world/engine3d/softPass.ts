@@ -19,16 +19,31 @@ import {
   ShaderMaterial,
   SRGBColorSpace,
   Vector2,
+  Vector3,
   Vector4,
   WebGLRenderTarget,
   type Camera,
   type PerspectiveCamera,
   type WebGLRenderer,
 } from 'three'
+import { smoothstep } from '../../sdk/math'
 import { flag } from './flags'
 import { prepareDaylight } from './look'
+import { knobs } from '../kit/knobs'
 
 const radius = 0.008
+
+export const MAP_LINE_ID = 'mapLine'
+/** The thin line round a floating map's small pieces (trees, houses, friends): on a phone they are too small for
+ *  shading alone to tell apart. */
+const MAP_LINE = knobs(MAP_LINE_ID, 'Map lines', 'src/world/engine3d/softPass.ts', {
+  dark: { value: 0.8, min: 0, max: 1, step: 0.05, label: 'Strength', note: 'how dark the line round each tree, house and friend is (0: none)', main: true },
+  width: { value: 1.1, min: 0.5, max: 2.5, step: 0.05, label: 'Width', unit: 'px', note: 'how thick the line is', main: true },
+}, { shared: true })
+/** It goes by how wide half the board is on screen (px): the whole line up to `full`, none from `none`. An iPhone shows
+ *  220-380, an iPad or a Mac 530 or more, where the pieces are big enough without it. So it also fades as she pinches
+ *  closer. */
+const LINE_FOR = { full: 440, none: 520 }
 
 const DEPTH = /* glsl */ `
 uniform sampler2D tDepth;
@@ -36,13 +51,18 @@ uniform vec2 uUnproject;
 uniform float uBg;
 uniform vec4 uBounds;
 
-// Distance from the eye (view-space depth) at a pixel of the full-size buffer; < 0 for the cleared background.
-float softZ( vec2 px ) {
+// 1 / distance from the eye (view-space depth) at a pixel of the full-size buffer: a straight line across any flat
+// surface on screen, and 0 for the cleared background.
+float nearness( vec2 px ) {
   // (The texel under the point, and its center: rounding the same way for every sample keeps pairs symmetric.)
   px = floor( clamp( px, uBounds.xy, uBounds.zw ) ) + 0.5;
   float d = texelFetch( tDepth, ivec2( px ), 0 ).r;
-  if ( d == uBg ) return -1.0;
-  return 1.0 / ( uUnproject.x * d + uUnproject.y );
+  return d == uBg ? 0.0 : uUnproject.x * d + uUnproject.y;
+}
+// The distance itself; < 0 for the cleared background.
+float softZ( vec2 px ) {
+  float n = nearness( px );
+  return n == 0.0 ? -1.0 : 1.0 / n;
 }
 `
 
@@ -98,6 +118,8 @@ uniform sampler2D tAO;
 uniform vec4 uAOBounds;
 uniform vec2 uTexel;
 uniform bool uSmooth;
+// (How dark, how wide in buffer pixels, and how far in front something must stand: from, to.)
+uniform vec4 uLine;
 
 vec3 colorAt( vec2 px ) {
   return texture2D( tColor, clamp( px, uBounds.xy + 0.5, uBounds.zw + 0.5 ) * uTexel ).rgb;
@@ -174,6 +196,43 @@ vec3 smoothed( vec2 px ) {
   return colorAt( px + across * shift );
 }
 
+vec4 pieceAt( vec2 px ) {
+  return texelFetch( tColor, ivec2( clamp( px, uBounds.xy, uBounds.zw ) ), 0 );
+}
+
+// A floating map's small pieces (trees, houses, friends) each get a thin line just outside their edge, in their own
+// deep color. It is drawn where something stands in front of this pixel: pairs of samples opposite each other cancel on
+// any flat surface, as in the shade above.
+vec3 lined( vec2 px, vec3 c ) {
+  float here = nearness( px );
+  float hits = 0.0;
+  vec2 toward = vec2( 0.0 );
+  for ( int i = 0; i < 6; i++ ) {
+    float turn = ( float( i ) + 0.25 ) * 0.5235988;
+    vec2 o = vec2( cos( turn ), sin( turn ) );
+    float a = nearness( px + o * uLine.y );
+    float b = nearness( px - o * uLine.y );
+    float front = max( a, b );
+    float hit = smoothstep( uLine.z * front, uLine.w * front, ( a + b - 2.0 * here ) / front );
+    hits += hit;
+    toward += a > b ? o * hit : -o * hit;
+  }
+  if ( hits < 0.5 ) return c;
+  // The piece itself, a little further in. Anything thinner than that (a bridge's cables) stays as it is, and so do
+  // the board and its sky, which the world's shader marks in alpha (look.ts).
+  toward /= max( length( toward ), 1e-3 );
+  vec2 at = px + toward * ( uLine.y + 0.5 );
+  float front = max( nearness( at ), 1e-6 );
+  // (Two spots along the edge, so a tower's striped windows don't make a dashed line.)
+  vec2 beside = vec2( -toward.y, toward.x ) * 1.5;
+  vec4 piece = 0.5 * ( pieceAt( at + beside ) + pieceAt( at - beside ) );
+  float line = uLine.x * smoothstep( 0.5, 4.0, hits ) * smoothstep( 0.4, 0.9, piece.a );
+  line *= smoothstep( uLine.z * front, uLine.w * front, 1.0 - here / front );
+  float top = max( max( piece.r, piece.g ), max( piece.b, 1e-3 ) );
+  vec3 deep = top * pow( piece.rgb / top, vec3( 1.8 ) ) * vec3( 0.45, 0.42, 0.52 );
+  return mix( c, deep, line );
+}
+
 void main() {
   vec2 px = floor( gl_FragCoord.xy ) + 0.5;
   vec3 c;
@@ -203,6 +262,7 @@ void main() {
   float top = max( max( c.r, c.g ), max( c.b, 1e-3 ) );
   vec3 tint = vec3( 0.53, 0.49, 0.57 ) * mix( vec3( 1.0 ), c / top, 0.2 );
   c *= mix( vec3( 1.0 ), tint, k );
+  if ( uLine.x > 0.0 ) c = lined( px, c );
   gl_FragColor = vec4( c, 1.0 );
 }
 `
@@ -245,6 +305,7 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
       uAOBounds: { value: new Vector4() },
       uTexel: { value: new Vector2() },
       uSmooth: { value: !multisampled },
+      uLine: { value: new Vector4() },
     },
     depthTest: false,
     depthWrite: false,
@@ -258,6 +319,7 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
   const size = new Vector2()
   const view = new Vector4()
   const cut = new Vector4()
+  const middle = new Vector3()
 
   let stale = false
   function fit(w: number, h: number) {
@@ -304,6 +366,15 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
     aoMat.uniforms.uHeight.value = view.w
     // How deep the shade reaches, as a share of the distance: the sample circle's own size in the world.
     aoMat.uniforms.uScale.value = (2 * radius) / cam.projectionMatrix.elements[5]
+    const half = world.userData.daylightBoard as number | undefined
+    const line = compMat.uniforms.uLine.value
+    line.x = 0
+    if (half) {
+      const away = Math.max(0.1, -middle.setFromMatrixPosition(world.matrixWorld).applyMatrix4(cam.matrixWorldInverse).z)
+      const px = ((view.w / pr / 2) * cam.projectionMatrix.elements[5] * half) / away
+      // (How far one thing must stand in front of another: the trip maps' smallest trees and up.)
+      line.set(MAP_LINE.dark * (1 - smoothstep(LINE_FOR.full, LINE_FOR.none, px)), MAP_LINE.width * pr, 0.006 * half, 0.02 * half)
+    }
 
     const reset = renderer.info.autoReset
     try {

@@ -8,11 +8,12 @@
 // Every floating map turns like the Thailand map: she swings the board round with a one-finger drag (or the mouse) and
 // pinches it closer, within MAP_ROAM. A map gets that by framing its board with boardShot(); a Stage-based map turns
 // whenever its shot allows it (Thailand's trip/legs/stage.ts), the Thailand map opts in with its own roam().
-import { CanvasTexture, Group, SRGBColorSpace, Vector3, type BufferGeometry } from 'three'
+import { CanvasTexture, MeshToonMaterial, SRGBColorSpace, Vector3, type BufferGeometry, type Group, type Mesh } from 'three'
 import { clamp } from '../../sdk'
 import type { Roam, Shot } from './camera'
 import type { Bag } from './dispose'
 import { merge, P, solid } from './geo'
+import { toonGradient } from './toon'
 import { knobs, type KnobScope } from '../kit/knobs'
 
 /** The sky behind the board: soft blue up top, pink down low. */
@@ -34,10 +35,21 @@ export function skyTexture(bag: Bag) {
 /** The page color behind the canvas, before the first frame (the sky's top). */
 export const SKY_TOP = '#CFE9FF'
 
+let backdrop: MeshToonMaterial | null = null
+/** The board itself and the clouds round it: no line on a phone (softPass.ts), so the places and friends stand out. */
+function behind(toy: Group) {
+  if (!backdrop) {
+    backdrop = new MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() })
+    backdrop.userData.backdrop = true
+  }
+  ;(toy.children[0] as Mesh).material = backdrop
+  return toy
+}
+
 /** A puffy cloud (`rain`: a little greyer). */
 export function puffCloud(bag: Bag, s = 1, rain = false): Group {
   const c = rain ? '#EEF0FF' : '#FFFFFF'
-  return solid(
+  return behind(solid(
     merge([
       P.sphere(0.26 * s, c, { at: [0, 0, 0], scale: [1, 0.72, 0.9] }, 12),
       P.sphere(0.2 * s, c, { at: [-0.27 * s, -0.04 * s, 0.02 * s], scale: [1, 0.72, 0.9] }, 11),
@@ -47,12 +59,26 @@ export function puffCloud(bag: Bag, s = 1, rain = false): Group {
     ]),
     bag,
     1.5,
-  )
+  ))
+}
+
+/** A little cloud resting on a trip map's hills or city (the `i`th: each a touch different). */
+export function hillCloud(bag: Bag, i: number): Group {
+  return behind(solid(
+    merge([
+      P.sphere(0.16, '#FFFFFF', { scale: [1.3, 0.7, 1] }),
+      P.sphere(0.12, '#FFFFFF', { at: [0.16, -0.02, 0.03], scale: [1.2, 0.75, 1] }),
+      P.sphere(0.11, '#F4F1FA', { at: [-0.17, -0.03, -0.02], scale: [1.2, 0.75, 1] }),
+      P.sphere(0.1, '#FFFFFF', { at: [0.04, 0.07, -0.05 + i * 0.01] }),
+    ]),
+    bag,
+    2,
+  ))
 }
 
 /** The toy tray round a w × d board centered on (cx, cz): a cream rim `rim` wide whose top is at `top`, a pink edge
  *  and a lavender base below it. `k` scales the rim's height and the layers (the Thailand map is 1). */
-export function trayParts(w: number, d: number, top: number, rim = 0.34, k = 1, cx = 0, cz = 0): BufferGeometry[] {
+export function mapTray(bag: Bag, w: number, d: number, top: number, rim = 0.34, k = 1, cx = 0, cz = 0): Group {
   const parts: BufferGeometry[] = []
   const h = 0.8 * k
   for (const s of [-1, 1]) {
@@ -61,11 +87,11 @@ export function trayParts(w: number, d: number, top: number, rim = 0.34, k = 1, 
   }
   parts.push(P.rbox(w + rim * 2 + 0.3 * k, 0.6 * k, d + rim * 2 + 0.3 * k, 0.2 * k, '#FFA8C9', { at: [cx, top - 0.8 * k, cz] }))
   parts.push(P.rbox(w + rim * 2 + 0.05 * k, 0.6 * k, d + rim * 2 + 0.05 * k, 0.2 * k, '#CDBBF7', { at: [cx, top - 1.3 * k, cz] }))
-  return parts
+  return behind(solid(merge(parts), bag, 2))
 }
 
 /** The box a floating map's camera frames (a Shot with `objectFit`, engine3d/camera.ts): the board and its tray (the
- *  same `w`, `d`, `top`, `rim`, `k`, `cx`, `cz` as trayParts), from the base's underside up to `high`, the tallest
+ *  same `w`, `d`, `top`, `rim`, `k`, `cx`, `cz` as mapTray), from the base's underside up to `high`, the tallest
  *  thing standing on the board. The camera centers this box's picture on every screen shape, so the map floats in the
  *  middle of the sky on an iPad either way round, an iPhone and a wide Mac window alike: don't hand-tune a center per
  *  screen shape. */

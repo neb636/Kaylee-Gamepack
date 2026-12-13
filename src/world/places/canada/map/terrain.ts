@@ -4,7 +4,7 @@
 // peaks, the neighbours as low cream paper, the sea that foams softly along every shore, and the toy tray it sits in.
 // world.ts makes things move. (The sea's shader is the Thailand map's idea, kept here so Canada stands on its own.)
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, ConeGeometry, DataTexture, DataUtils, Group, HalfFloatType, LinearFilter, Mesh, MeshToonMaterial, PlaneGeometry, RedFormat, ShaderMaterial, SRGBColorSpace } from 'three'
-import { trayParts } from '../../../engine3d/board'
+import { mapTray } from '../../../engine3d/board'
 import type { Bag } from '../../../engine3d/dispose'
 import { bake, merge, P, solid } from '../../../engine3d/geo'
 import { toonGradient } from '../../../engine3d/toon'
@@ -78,7 +78,9 @@ export function buildLand(field: Field, bag: Bag) {
   const tex = bag.add(new CanvasTexture(top))
   tex.colorSpace = SRGBColorSpace
   tex.anisotropy = 4
-  return new Mesh(geo, bag.add(new MeshToonMaterial({ map: tex, gradientMap: toonGradient() })))
+  const mat = bag.add(new MeshToonMaterial({ map: tex, gradientMap: toonGradient() }))
+  mat.userData.backdrop = true
+  return new Mesh(geo, mat)
 }
 
 function paint(field: Field) {
@@ -317,7 +319,7 @@ export const TRAY = { w: BOARD.x1 - BOARD.x0, d: BOARD.z1 - BOARD.z0, top: LEVEL
 
 /** The toy tray the map sits in: a cream rim with a pink edge on a lavender base. */
 export function buildTray(bag: Bag): Group {
-  return solid(merge(trayParts(TRAY.w, TRAY.d, TRAY.top, TRAY.rim, TRAY.k)), bag, 2)
+  return mapTray(bag, TRAY.w, TRAY.d, TRAY.top, TRAY.rim, TRAY.k)
 }
 
 /** A chunky spruce, `s` tall, standing on (x, y, z): three drooping tiers, each a shade lighter going up; `snow` dusts

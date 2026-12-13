@@ -20,7 +20,7 @@ import { Group, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
-import { trayParts } from '../../../trip/sky'
+import { hillCloud, mapTray } from '../../../trip/sky'
 import * as T from '../../hub/map/toys'
 import type { Sea } from '../../hub/map/terrain'
 import { buildField, buildGround, buildRocks, buildSea } from './ground'
@@ -111,7 +111,7 @@ export function buildDiorama(bag: Bag): Diorama {
   const W = BOARD.x1 - BOARD.x0
   const D = BOARD.z1 - BOARD.z0
   // ---- The toy tray round the board (the Thailand map's), the sea in it ----
-  root.add(solid(merge(trayParts(W, D, 0.07, 0.2, 0.55)), bag, 2))
+  root.add(mapTray(bag, W, D, 0.07, 0.2, 0.55))
   const sea = buildSea(bag)
   root.add(sea.mesh)
 
@@ -393,12 +393,7 @@ export function buildDiorama(bag: Bag): Diorama {
     const g = new Group()
     const [x, z] = ll(lon, lat)
     g.position.set(x, cy, z)
-    g.add(solid(merge([
-      P.sphere(0.16, '#FFFFFF', { scale: [1.3, 0.7, 1] }),
-      P.sphere(0.12, '#FFFFFF', { at: [0.16, -0.02, 0.03], scale: [1.2, 0.75, 1] }),
-      P.sphere(0.11, '#F4F1FA', { at: [-0.17, -0.03, -0.02], scale: [1.2, 0.75, 1] }),
-      P.sphere(0.1, '#FFFFFF', { at: [0.04, 0.07, -0.05 + i * 0.01] }),
-    ]), bag, 2))
+    g.add(hillCloud(bag, i))
     root.add(g)
     return g
   })
