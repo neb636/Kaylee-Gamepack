@@ -16,6 +16,9 @@ export const HALF_W = 1.2
 export const FLOOR = 0.72
 export const BENCH = 1.14
 export const STERN_Z = -3.3
+/** The helm: the wheel's middle, how far it leans away at the top (radians) and its size; and where whoever steers
+ *  stands behind it, with room for the captain's bill over the top of the wheel. */
+export const HELM = { x: 0.45, y: FLOOR + 0.46, z: 1.06, tilt: 0.6, r: 0.2, stand: 0.58 }
 /** The top of its sides (the gunwales), at the stern; they rise toward the bow. */
 const GUN = FLOOR + 0.42
 
@@ -92,22 +95,33 @@ export function buildBoat(bag: Bag, stripe: string = PAL.hotpink) {
     P.rbox(0.36, 0.06, 0.08, 0.03, '#D8DEEA', { at: [0, 1.38, 3.75] }),
     P.sphere(0.06, '#FF5C7A', { at: [-0.5, 1.33, 3.5] }, 8),
     P.sphere(0.06, '#5FD48A', { at: [0.5, 1.33, 3.5] }, 8),
-    // The console with its windscreen and wheel.
-    P.rbox(1.0, 0.95, 0.8, 0.14, '#F6F3FA', { at: [0.45, FLOOR + 0.47, 1.3] }),
-    P.rbox(1.1, 0.42, 0.07, 0.03, '#9FD5F2', { at: [0.45, FLOOR + 1.12, 1.66], rot: [-0.45, 0, 0] }),
-    P.torus(0.17, 0.035, '#5C5468', { at: [0.45, FLOOR + 1.05, 0.88], rot: [0.9, 0, 0] }),
-    // The back bench (Mom and Dad) and the side benches (Kaylee).
+    // The console, low and up against the foredeck (room behind it for the captain and his long bill, who looks out
+    // over its windscreen), and the column its wheel sits on.
+    P.rbox(1.0, 0.72, 0.62, 0.12, '#F6F3FA', { at: [HELM.x, FLOOR + 0.36, 1.7] }),
+    P.rbox(1.1, 0.36, 0.06, 0.03, '#9FD5F2', { at: [HELM.x, FLOOR + 0.86, 1.88], rot: [-0.45, 0, 0] }),
+    P.cyl(0.035, 0.05, 0.5, '#D8DEEA', { at: [HELM.x, HELM.y - Math.sin(HELM.tilt) * 0.25, HELM.z + Math.cos(HELM.tilt) * 0.25], rot: [Math.PI / 2 + HELM.tilt, 0, 0] }, 12),
+    // The back bench (Mom and Dad) and the side benches (Kaylee; hers stops short of where the captain stands).
     P.rbox(2.0, 0.42, 0.62, 0.1, cushion, { at: [0, BENCH - 0.2, -2.55] }),
     P.rbox(2.0, 0.55, 0.14, 0.06, cushion, { at: [0, BENCH + 0.16, -2.9] }),
-    ...[-1, 1].map((s) => P.rbox(0.5, 0.38, 2.6, 0.08, cushion, { at: [s * 0.8, BENCH - 0.2, -0.45] })),
-    // A little blue sun top over the console, on two posts (the camera sees the family from behind, so it stays forward).
-    ...[-1, 1].map((s) => P.cyl(0.035, 0.035, 1.5, '#D8DEEA', { at: [0.45 + s * 0.55, FLOOR + 1.45, 0.95] }, 6)),
+    P.rbox(0.5, 0.38, 2.6, 0.08, cushion, { at: [-0.8, BENCH - 0.2, -0.45] }),
+    P.rbox(0.5, 0.38, 1.95, 0.08, cushion, { at: [0.8, BENCH - 0.2, -0.775] }),
+    // A little blue sun top over the console, on two posts down its sides, clear of the captain's face (the camera sees
+    // the family from behind, so it stays forward).
+    ...[-1, 1].map((s) => P.cyl(0.035, 0.035, 2.16, '#D8DEEA', { at: [HELM.x + s * 0.54, FLOOR + 1.08, 1.5] }, 8)),
     P.rbox(1.5, 0.1, 1.4, 0.04, '#3F8FE8', { at: [0.45, FLOOR + 2.2, 1.2] }),
     P.rbox(1.52, 0.04, 1.42, 0.02, '#FFFFFF', { at: [0.45, FLOOR + 2.14, 1.2] }),
     // Two outboard motors at the stern.
     ...[-0.5, 0.5].flatMap((x) => [P.rbox(0.42, 0.75, 0.55, 0.12, '#5C5468', { at: [x, 0.95, STERN_Z - 0.35] }), P.box(0.12, 0.9, 0.16, '#3E3848', { at: [x, 0.2, STERN_Z - 0.45] })]),
   ]
   body.add(solid(merge(parts), bag, 2.5))
+  // The wheel: `wheel.rotation.z` turns it on its column.
+  const mount = new Group()
+  mount.position.set(HELM.x, HELM.y, HELM.z)
+  mount.rotation.x = HELM.tilt
+  const wheel = new Group()
+  wheel.add(solid(merge([P.torus(HELM.r, 0.03, '#5C5468'), P.sphere(0.055, '#5C5468', { scale: [1, 1, 0.6] }, 14), ...[0, 1, 2].map((k) => P.cyl(0.018, 0.018, HELM.r, '#D8DEEA', { at: [Math.sin((k * Math.PI * 2) / 3) * HELM.r * 0.5, -Math.cos((k * Math.PI * 2) / 3) * HELM.r * 0.5, 0], rot: [0, 0, (k * Math.PI * 2) / 3] }, 8))]), bag, 2))
+  mount.add(wheel)
+  body.add(mount)
   // The pink flag at the stern (it flutters). Its pole stands in a socket on the back corner of the left gunwale, out
   // past the end of the back bench, so it clears Mom's head and reaches all the way down to the boat.
   const flag = new Group()
@@ -123,7 +137,7 @@ export function buildBoat(bag: Bag, stripe: string = PAL.hotpink) {
   ring.position.set(HALF_W + 0.02, FLOOR + 0.25, -1.6)
   ring.add(solid(merge([P.torus(0.28, 0.08, '#FF8A2E', { rot: [0, Math.PI / 2, 0] }), ...[0, 1, 2, 3].map((k) => P.torus(0.28, 0.085, '#FFFFFF', { rot: [(k * Math.PI) / 2, Math.PI / 2, 0] }, 0.45))]), bag, 2))
   body.add(ring)
-  return { root, tilt, body, flag, cloth, ring }
+  return { root, tilt, body, flag, cloth, ring, wheel }
 }
 
 /** The people out on the water (toy animals, nobody in the family): ferry passengers, a longtail's driver, a jet
@@ -133,10 +147,13 @@ export const SEA_FOLK: Look[] = [
   { species: 'raccoon', height: 1.05, fur: '#A9A3B8', light: '#F4F0FA', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'shirt', color: '#8FD3FF' }, extras: ['sunglasses'], open: true },
   { species: 'monkey', height: 1.0, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'dress', color: '#FFE07A' }, lashes: true, open: true },
   { species: 'beaver', height: 1.1, chub: 1.15, fur: '#9C6B4E', light: '#F6DCC0', dark: '#5E3E30', ear: '#FFC2B0', outfit: { kind: 'polo', color: '#9EE6B8' }, extras: ['cap'], open: true },
-  { species: 'fox', sculpted: true, height: 1.0, fur: '#F29A5C', light: '#FFF1E0', dark: '#6E4A3A', ear: '#FFC2B0', outfit: { kind: 'blouse', color: '#C9B5F7' }, extras: ['sunglasses'], lashes: true, open: true },
+  { species: 'fox', sculpted: true, height: 1.0, fur: '#F29A5C', light: '#FFF1E0', dark: '#6E4A3A', ear: '#FFC2B0', outfit: { kind: 'blouse', color: '#C9B5F7' }, extras: ['sunglasses'], eye: { height: 0.71, width: 0.85, tilt: 4, brow: { gap: 1.8 } }, open: true },
   { species: 'gecko', height: 1.0, fur: '#9BDB8A', light: '#E8F8D8', dark: '#5AA06A', ear: '#FFD48A', outfit: { kind: 'tee', color: '#FFB36B' }, open: true },
   { species: 'bear', height: 1.15, chub: 1.2, fur: '#7A5A4E', light: '#FFD9A8', dark: '#3A2A30', ear: '#FFB8A8', outfit: { kind: 'shirt', color: '#FFFFFF', shorts: '#3F6FB8' }, extras: ['cap'], open: true },
 ]
+
+/** How far forward the arms reach to a wheel or a tiller (radians). */
+const HOLD = -1.1
 
 interface Rider {
   rig: Rig
@@ -183,6 +200,7 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
     rig.root.children[0].visible = false
     rig.root.position.set(x, y, z)
     rig.root.rotation.y = face
+    rig.armL.rotation.x = rig.armR.rotation.x = HOLD
     crew.add(rig.root)
     riders.push({ rig, life: new FaceLife(rig), arm: 1, phase: (n * 0.37) % 1, holds: true })
     n++
@@ -225,12 +243,16 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
       P.rbox(4.4, 0.16, 11.2, 0.06, '#F06A6A', { at: [0, ROOF + 0.06, -1.3] }),
       P.rbox(4.46, 0.07, 11.26, 0.03, '#FFFFFF', { at: [0, ROOF - 0.04, -1.3] }),
       P.rbox(2.6, 0.16, 10.4, 0.06, '#FF8A8A', { at: [0, ROOF + 0.2, -1.3] }),
-      // The wheelhouse: a low white wall, corner posts, glass in front, its own blue roof, the wheel.
-      P.rbox(2.6, 1.0, 1.7, 0.08, '#FFFFFF', { at: [0, F + 0.5, 4.75] }),
-      ...[-1, 1].flatMap((s) => [-1, 1].map((e) => P.box(0.1, ROOF - F - 1, 0.1, '#FFFFFF', { at: [s * 1.25, (ROOF + F + 1) / 2, 4.75 + e * 0.8] }))),
-      P.box(2.4, 0.9, 0.05, '#9FD5F2', { at: [0, F + 1.6, 5.58], rot: [-0.12, 0, 0] }),
+      // The wheelhouse: low white walls in front and down both sides (open at the back, so the captain stands on the
+      // floor inside), corner posts, glass over his head's height in front, its own blue roof, the wheel on its column.
+      P.rbox(2.6, 0.86, 0.12, 0.04, '#FFFFFF', { at: [0, F + 0.43, 5.54] }),
+      ...[-1, 1].map((s) => P.rbox(0.12, 0.86, 1.7, 0.04, '#FFFFFF', { at: [s * 1.24, F + 0.43, 4.75] })),
+      ...[-1, 1].flatMap((s) => [-1, 1].map((e) => P.box(0.1, ROOF - F - 0.8, 0.1, '#FFFFFF', { at: [s * 1.25, (ROOF + F + 0.8) / 2, 4.75 + e * 0.8] }))),
+      P.box(2.4, 0.6, 0.05, '#9FD5F2', { at: [0, F + 2.0, 5.56], rot: [-0.12, 0, 0] }),
       P.rbox(3.0, 0.16, 2.2, 0.06, '#3F8FE8', { at: [0, ROOF + 0.06, 4.75] }),
-      P.torus(0.22, 0.04, '#7A5340', { at: [0.5, F + 1.2, 5.25], rot: [1.2, 0, 0] }),
+      P.torus(0.24, 0.04, '#7A5340', { at: [0.5, F + 0.72, 5.1], rot: [0.5, 0, 0] }),
+      P.cyl(0.04, 0.06, 0.5, '#7A5340', { at: [0.5, F + 0.6, 5.32], rot: [Math.PI / 2 + 0.5, 0, 0] }, 10),
+      P.sphere(0.07, '#7A5340', { at: [0.5, F + 0.72, 5.1] }, 12),
       // The engine box at the stern, its exhaust, and the flag pole.
       P.rbox(1.4, 0.7, 1.0, 0.1, '#5C5468', { at: [0, G + 0.3, -6.7] }),
       P.cyl(0.08, 0.08, 1.6, '#3E3848', { at: [0.5, G + 1.2, -6.8] }, 8),
@@ -251,7 +273,7 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
       const look = SEA_FOLK[n % SEA_FOLK.length]
       sit(s * 0.42, 1.45, z, (s * Math.PI) / 2, { ...look, height: look.height * 1.3 })
     }
-    stand(0.5, F, 4.5, 0, SEA_FOLK[6])
+    stand(0.5, F, 4.56, 0, { ...SEA_FOLK[6], height: SEA_FOLK[6].height * 1.3 })
   } else if (id === 'longtail') {
     // A longtail boat: a long narrow wooden hull whose bow sweeps up high, a blue band, a striped sun canopy on four
     // poles, and the big engine on its pivot at the stern with the long shaft out behind into the water.
@@ -282,10 +304,12 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
       P.rbox(0.5, 0.42, 0.7, 0.08, '#5C5468', { at: [0, 0.98, -3.55] }),
       P.cyl(0.04, 0.04, 2.6, '#9AA0AE', { at: [0, 0.4, -4.75], rot: [Math.PI / 2 + 0.26, 0, 0] }, 6),
       P.box(0.4, 0.06, 0.06, '#9AA0AE', { at: [0, 0.06, -6.0] }),
-      P.cyl(0.03, 0.03, 0.8, '#5C5468', { at: [0, 1.3, -3.2], rot: [-0.9, 0, 0] }, 6),
+      // (Its tiller comes forward past the driver's right side, into his hand.)
+      P.cyl(0.03, 0.03, 1.0, '#5C5468', { at: [0.32, 0.8, -2.86], rot: [Math.PI / 2 + 0.2, 0, 0] }, 8),
+      P.cyl(0.03, 0.03, 0.3, '#5C5468', { at: [0.2, 0.9, -3.34], rot: [0, 0, Math.PI / 2] }, 8),
     ]
     root.add(solid(merge(parts), bag, 2))
-    stand(0, 0.18, -2.75, 0, SEA_FOLK[6])
+    stand(0, 0.18, -2.6, 0, SEA_FOLK[6])
     sit(0, 0.56, 0.6, 0, SEA_FOLK[0])
     sit(0, 0.56, -0.9, 0, SEA_FOLK[4])
   } else if (id === 'ski') {
@@ -296,7 +320,7 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
   } else {
     const b = buildBoat(bag, PAL.mint)
     root.add(b.root)
-    stand(0.45, FLOOR, 0.62, 0, SEA_FOLK[3])
+    stand(HELM.x, FLOOR, HELM.stand + 0.1, 0, SEA_FOLK[3])
     sit(-0.5, BENCH, -2.55, 0, SEA_FOLK[2])
     sit(0.5, BENCH, -2.55, 0, SEA_FOLK[5])
   }
@@ -310,7 +334,7 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
         const { armL, armR, head } = r.rig
         const ease = Math.min(1, dt * 8)
         const flap = Math.sin(t * 13 + r.phase * 6) * 0.35
-        const rest = r.holds ? -1.1 : -0.2
+        const rest = r.holds ? HOLD : -0.2
         const waveR = waving && r.arm === 1
         const waveL = waving && r.arm === -1
         armR.rotation.x += ((waveR ? -0.2 : rest) - armR.rotation.x) * ease

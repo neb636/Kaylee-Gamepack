@@ -4,6 +4,7 @@
 // camera and wear a heart pin or the team's scarf), so nobody takes one for a friend. Hand-built toys face +z with their
 // moving parts in their own groups; world.ts brings them to life.
 import { Group } from 'three'
+import { toyEyes, type EyePatch } from '../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../engine3d/dispose'
 import { merge, P, solid } from '../../../engine3d/geo'
 
@@ -28,7 +29,7 @@ const flecks = (cx: number, cy: number, cz: number, rx: number, ry: number, n: n
 
 /** A snowy owl on a snowy rock: a round white body flecked with black, big yellow eyes, a little dark beak. About 0.55
  *  tall, rock and all. */
-export function snowyOwl(bag: Bag): Owl {
+export function snowyOwl(bag: Bag, eye?: EyePatch): Owl {
   const root = new Group()
   const head = new Group()
   root.add(
@@ -61,14 +62,13 @@ export function snowyOwl(bag: Bag): Owl {
       merge([
         P.sphere(0.1, '#FFFFFF', { scale: [1.1, 0.95, 1] }, 14),
         ...flecks(0, 0.05, -0.08, 0.06, 0.02, 4, 2.1),
-        // Big yellow eyes with black middles, and a little dark beak.
-        ...[-1, 1].flatMap((s) => [P.sphere(0.034, '#FFD23F', { at: [s * 0.042, 0.012, 0.082], scale: [1, 1, 0.5] }, 10), P.sphere(0.018, INK, { at: [s * 0.042, 0.012, 0.098], scale: [1, 1, 0.5] }, 8)]),
         P.cone(0.016, 0.04, '#4A3F55', { at: [0, -0.025, 0.1], rot: [Math.PI / 2 + 0.6, 0, 0] }, 6),
       ]),
       bag,
       1.4,
     ),
   )
+  toyEyes(head, bag, 'snowy-owl', { R: 0.1, x: 0.042, y: 0.009, size: 0.033 }, eye)
   root.add(head)
   return { root, head, wings }
 }

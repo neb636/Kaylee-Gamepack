@@ -30,7 +30,8 @@ import canadaCast from '../../canada/cast.json'
 import { CANADA_LOOKS } from '../../canada/characters/looks'
 import { L as chinaLines } from '../../china/lines'
 import chinaCast from '../../china/cast.json'
-import { CHINA_COLORS, WALL_TORTOISE } from '../../china/characters/looks'
+import { isToyFace, type ToyFace } from '../../../engine3d/characters/toyEyes'
+import { CHINA_COLORS, CHINA_LOOKS, WALL_TORTOISE } from '../../china/characters/looks'
 import { COACH_LOOK, LOOKS, PATIENT_LOOKS, type Look, type Wearable } from '../characters/looks'
 import cast from '../cast.json'
 import { L } from '../lines'
@@ -82,8 +83,10 @@ export interface CastEntry {
   /** What they're built from (people and their pets). */
   look?: Look
   critter?: CritterId
-  /** Hand-built by their own game (toys.ts): no look, no poses, their own moves. */
+  /** Hand-built by their own game (toys.ts): no rig poses, their own moves. */
   toy?: ToyId
+  /** Eye preset on a hand-built head, when there is no Look (none: its own simple ink eyes, nothing to tune). */
+  toyFace?: ToyFace
   /** Their cast.json speaker (none: they don't talk). */
   voice?: string
   /** Where their look is defined (for Dad and the next agent). */
@@ -107,7 +110,10 @@ const family: CastEntry[] = [
   ),
 ]
 
-const toy = (id: string, name: string, who: string, group: CastGroup, src: string, color: string, voice?: string, set?: string): CastEntry => ({ id, name, who, group, kind: 'critter', toy: id as ToyId, voice, src, color, set })
+const toy = (id: ToyId, name: string, who: string, group: CastGroup, src: string, color: string, voice?: string, set?: string): CastEntry => ({
+  id, name, who, group, kind: 'critter', toy: id, voice, src, color, set,
+  ...(id === 'yeye' || id === 'baobao' || id === 'doudou' ? { look: CHINA_LOOKS[id] } : isToyFace(id) ? { toyFace: id } : {}),
+})
 
 const person = (id: string, name: string, who: string, group: CastGroup, look: Look, src: string, voice?: string, set?: string): CastEntry => ({ id, name, who, group, kind: 'member', look, voice, src, color: look.fur, set })
 

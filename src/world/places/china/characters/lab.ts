@@ -2,6 +2,7 @@
 // it, with its own moves for the lab's buttons. Hop and wave are the actor's; "wiggle" plays their big move: Hou Hou
 // runs on the spot (the Great Wall's run, his lantern streaming), Ye Ye holds his lantern out, Feng Feng says sorry.
 import { Group } from 'three'
+import type { EyePatch } from '../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../engine3d/dispose'
 import type { LabToy } from '../../thailand/lab/toys'
 import { FengFeng } from '../activities/wall/gust'
@@ -36,8 +37,8 @@ function houhou(bag: Bag): LabToy {
   }
 }
 
-function yeye(bag: Bag): LabToy {
-  const y = new YeYe(bag)
+function yeye(bag: Bag, eye?: EyePatch): LabToy {
+  const y = new YeYe(bag, eye)
   y.actor.place(0, 0, 0, 0)
   let hold = 0
   return {
@@ -56,8 +57,8 @@ function yeye(bag: Bag): LabToy {
   }
 }
 
-function fengfeng(bag: Bag): LabToy {
-  const f = new FengFeng(bag)
+function fengfeng(bag: Bag, eye?: EyePatch): LabToy {
+  const f = new FengFeng(bag, eye)
   f.root.visible = true
   // (She floats: lifted off the floor in a holder the studio places.)
   const root = new Group()
@@ -83,8 +84,8 @@ function fengfeng(bag: Bag): LabToy {
   }
 }
 
-function friend(id: 'baobao' | 'doudou', bag: Bag): LabToy {
-  const a = chinaFriend(id, bag)
+function friend(id: 'baobao' | 'doudou', bag: Bag, eye?: EyePatch): LabToy {
+  const a = chinaFriend(id, bag, eye)
   a.place(0, 0, 0, 0)
   return {
     root: a.root,
@@ -98,10 +99,10 @@ function friend(id: 'baobao' | 'doudou', bag: Bag): LabToy {
   }
 }
 
-export const CHINA_TOYS: Record<ChinaToyId, (bag: Bag) => LabToy> = {
+export const CHINA_TOYS: Record<ChinaToyId, (bag: Bag, eye?: EyePatch) => LabToy> = {
   houhou,
   yeye,
   fengfeng,
-  baobao: (bag) => friend('baobao', bag),
-  doudou: (bag) => friend('doudou', bag),
+  baobao: (bag, eye) => friend('baobao', bag, eye),
+  doudou: (bag, eye) => friend('doudou', bag, eye),
 }
