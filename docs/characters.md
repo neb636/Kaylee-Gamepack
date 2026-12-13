@@ -44,6 +44,13 @@ pose (lean, settle); never jump between poses in one frame.
   2026-12-13, from the user's pictures): body, wings, tail and clothes cut to fit, so the generic outfit code skips
   them (a hornbill wears a fitted top in `outfit.color`; the pelican a polo and shorts), and their bills open on the
   rig's `beak` hinge when they talk, resting a little open on a look with `open: true`.
+- **The otter is a whole build too** (`otter.ts`, 2026-12-13, from the user's reference otter): an egg-shaped head on a
+  thick neck with the cream mask painted on, a pear body with a cream chest and tummy, arms ending in mitten paws, bare
+  feet and a long tail that sweeps to one side. It is a base body, complete with no `outfit`; every color is the
+  Look's (`fur`, `light` the mask and tummy, `dark` the nose, `paws` the mittens and feet, `ear`). Its tee, polo,
+  blouse, shirt, dress and shorts are cut to it there (a `print` shirt has no flowers yet), and so are its `cap` and
+  the hair under a `bun`. Its mouth is always the closed smile (`open` is ignored), its wave goes out clear of the
+  cheeks (`Rig.wave`), and `otterRide(rig, k, t)` lifts the tail and reaches the paws forward on a jet ski.
 - **The character lab** `#/world/characters/<id>` (`thailand/lab/`): poses, slow-motion actions, every line, outfits,
   lineups, light and a PNG export, for every 3D country (`?country=`). A new Look goes in `lab/catalog.ts`; a
   hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`. Inside DimSum (+ → Characters), Export is

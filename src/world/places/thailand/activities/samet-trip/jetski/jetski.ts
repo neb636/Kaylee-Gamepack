@@ -39,6 +39,7 @@ import { clamp, spendHint, type Line, Timers } from '../../../../../../sdk'
 import { knobs, watch } from '../../../../../kit/knobs'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../../engine3d/camera'
+import { otterRide } from '../../../../../engine3d/characters/otter'
 import { Letterbox } from '../../../../../engine3d/cinema'
 import { FilmPlayer, type FilmState } from '../../../../../engine3d/film'
 import { Bag } from '../../../../../engine3d/dispose'
@@ -1170,6 +1171,8 @@ export class JetSki implements World3D {
     }
   }
   private manWalk: { from: Vector3; to: Vector3; t: number } | null = null
+  /** 1: the jet ski man is on his jet ski (0: on the sand). */
+  private manRide = 0
   private walkMan(x: number, z: number) {
     this.manWalk = { from: this.man.root.position.clone(), to: new Vector3(x, this.groundY(x, z), z), t: 0 }
   }
@@ -1515,6 +1518,9 @@ export class JetSki implements World3D {
     this.ji.lookAt(d.x, 1, d.z)
     this.ji.update(dt, t)
     this.man.update(dt, t)
+    // On his jet ski his long tail streams out behind, clear of the seat, and his paws reach for the handlebars.
+    this.manRide += ((this.man.root.parent !== this.scene ? 1 : 0) - this.manRide) * Math.min(1, dt * 8)
+    otterRide(this.man.rig, this.manRide, t)
     if (!this.films.on && this.phase !== 'racing' && this.phase !== 'raceEnd' && this.phase !== 'countdown' && this.man.root.parent === this.scene) this.man.lookAt(d.x, 1, d.z)
     // Terns: wheeling; in the waves round they dive near her now and then.
     this.ternT -= dt
