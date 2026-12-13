@@ -57,7 +57,7 @@ const SUN = knobs('sunsetSun', 'Pulling the sun down', FILE, {
 const CAM = knobs('sunsetCam', 'The sunset camera', FILE, {
   pitch: { value: 9, min: 0, max: 40, step: 1, label: 'Looks down', unit: '°' },
   box: { value: 4.2, min: 2, max: 12, step: 0.1, label: 'Shows across', unit: 'm' },
-  tallBox: { value: 3.4, min: 2, max: 10, step: 0.1, label: '…on a tall screen', unit: 'm' },
+  tallBox: { value: 2.5, min: 2, max: 10, step: 0.1, label: '…on a tall screen', unit: 'm' },
 }, { sections: SUNSET })
 
 export interface SunsetStart {

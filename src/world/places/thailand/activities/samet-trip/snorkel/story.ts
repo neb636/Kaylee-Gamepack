@@ -225,13 +225,14 @@ export function introFilm(s: Stage): Film {
     bub.cheer(false)
     s.hold(SINK_YAW, 1)
   }
-  // (A tall screen is too narrow for both: it frames the captain, with Kaylee's ear and horn at its edge.)
+  // (A tall screen: a wider lens from a step further back, centred between them, so she is in the picture with the
+  // captain; framed on the captain alone she was cut in half at the edge, 2026-12-13.)
   const twoShot = (z: number, zTo: number, fov: number) => ({
     eye: [BOAT.x - 0.08, 1.3, BOAT.z + z] as V3,
     look: [BOAT.x - 0.02, 1.38, BOAT.z - 2.8] as V3,
     fov,
     to: { eye: [BOAT.x - 0.05, 1.3, BOAT.z + zTo] as V3 },
-    tall: { eye: [BOAT.x + 0.18, 1.3, BOAT.z + z + 0.5] as V3, look: [BOAT.x + 0.22, 1.36, BOAT.z - 2.9] as V3, fov: fov + 14, to: { eye: [BOAT.x + 0.2, 1.3, BOAT.z + zTo + 0.5] as V3 } },
+    tall: { eye: [BOAT.x - 0.04, 1.45, BOAT.z + z + 0.7] as V3, look: [BOAT.x - 0.04, 1.3, BOAT.z - 2.9] as V3, fov: fov + 26, to: { eye: [BOAT.x - 0.02, 1.45, BOAT.z + zTo + 0.7] as V3 } },
   })
   return {
     id: 'intro',

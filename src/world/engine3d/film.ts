@@ -104,6 +104,11 @@ const MS_PER_CHAR = 62
 const MS_EXTRA = 500
 /** If a line's audio stalls, the beat goes on anyway this long after it should have ended. */
 const STALL_S = 3
+/** On a tall screen, how much of the extra room comes from backing the camera off (the rest from a wider lens), as a
+ *  power of the whole: 0 is all lens, 1 all backing off. */
+const TALL_BACK = 0.25
+/** The widest a tall screen's lens gets (degrees, up and down). */
+const TALL_FOV_MAX = 84
 import { TURN_S } from './filmTurn'
 export { TURN_S }
 
@@ -295,9 +300,15 @@ export class FilmPlayer {
     if (s.to?.eye) o.eye.lerp(at(s.to.eye, tmpA), k)
     if (s.to?.look) o.look.lerp(at(s.to.look, tmpA), k)
     o.fov = lerp(s.fov ?? 40, s.to?.fov ?? s.fov ?? 40, k)
-    // A tall screen shows less across with the same lens: back off along the line of sight (unless the beat framed
-    // its own tall shot).
-    if (aspect < 1.2 && !(aspect < 1 && s0.tall)) o.eye.sub(o.look).multiplyScalar(Math.pow(1.2 / Math.max(0.3, aspect), 0.85)).add(o.look)
+    // A tall screen shows less across with the same lens (unless the beat framed its own tall shot): mostly a wider
+    // lens, and only a little backing off along the line of sight. (Backing off all the way, 2.3 times as far on a
+    // phone held upright, put the camera inside the driftwood tree, behind palms and under roofs, 2026-12-13: the
+    // shot's eye is a spot someone checked is clear, so stay near it.)
+    if (aspect < 1.2 && !(aspect < 1 && s0.tall)) {
+      const f = Math.pow(1.2 / Math.max(0.3, aspect), 0.85)
+      o.eye.sub(o.look).multiplyScalar(Math.pow(f, TALL_BACK)).add(o.look)
+      o.fov = Math.min(TALL_FOV_MAX, 2 * Math.atan(Math.tan((o.fov * Math.PI) / 360) * Math.pow(f, 1 - TALL_BACK)) * (180 / Math.PI))
+    }
     // Handheld: a slow wander.
     const w = s.sway ?? 0.025
     if (w > 0) {
