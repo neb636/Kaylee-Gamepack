@@ -23,7 +23,7 @@ import { FOX_SOCK, foxHead, foxTail } from './fox'
 import { longHair } from './hair'
 import { addEyes, liftBrow, EYE, eyeProps, lookEye } from './eyes'
 import { seaOtterBody, seaOtterHead, seaOtterTail } from './seaOtter'
-import { OTTER, otterArm, otterBody, otterCap, otterFront, otterGlasses, otterHair, otterHead, otterTail } from './otter'
+import { OTTER, otterArm, otterBody, otterCap, otterFront, otterGlasses, otterHair, otterHead, otterSunHat, otterTail } from './otter'
 import { officerCap } from './officer-cap'
 import { PELICAN, pelicanBody, pelicanHead, pelicanTail, pelicanWing, type BeakSwing } from './pelican'
 import { WEARABLES, type Look, type PaintColor, type PaintPart, type Wearable } from './look'
@@ -196,7 +196,12 @@ export const SCRUBS_DARK = '#5D8FD6'
 function wornParts(id: Wearable, f: Frame, look: Look): WornParts {
   const { H, R, headY, eyeX, eyeY, on, turnTo } = f
   const out: WornParts = { head: [], headPlain: [], armL: [], armR: [], body: [], bodyPlain: [] }
-  if (id === 'sunhat' || id === 'spare-hat') {
+  if ((id === 'sunhat' || id === 'spare-hat') && look.species === 'otter') {
+    // An otter's sun hat is cut to its egg of a head (otter.ts): hers in straw with a pink bow, Mom's spare with a daisy.
+    const hat = otterSunHat(f, id === 'sunhat' ? '#FBEA9A' : '#FFC2A8', id === 'sunhat' ? '#FF4F9A' : '#B9A6F5', id === 'sunhat')
+    out.head.push(...hat.outlined)
+    out.headPlain.push(...hat.plain)
+  } else if (id === 'sunhat' || id === 'spare-hat') {
     const mine = id === 'sunhat'
     const straw = mine ? '#FBEA9A' : '#FFC2A8'
     const band = mine ? '#FF4F9A' : '#B9A6F5'

@@ -10,7 +10,7 @@
 //
 // Body coordinates are in heights H (body-local, feet at 0), head coordinates in head radii R from the head's middle
 // (head-local: the head pivot is OTTER.headY below it, inside the neck), arm coordinates in H from the shoulder pivot.
-import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, TubeGeometry, Vector3, type ColorRepresentation } from 'three'
+import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Matrix4, TubeGeometry, Vector3, type ColorRepresentation } from 'three'
 import { smoothstep } from '../../../sdk/math'
 import { bake, P, sculpt, type V3 } from '../geo'
 import type { Rig } from './animal'
@@ -299,6 +299,8 @@ export function otterBody(look: Look, round: V3) {
   const outlined: BufferGeometry[] = []
   const plain: BufferGeometry[] = []
   outlined.push(shell(H, round, BODY_Y[1], BODY_Y[0], 0, 60, 96, (p, y) => {
+    // (The bottom, under the shorts' legs, is cloth too: it shows between them when the body leans back on a seat.)
+    if (look.outfit?.shorts && y < 0.135) return look.outfit.shorts
     // (How far inside the edge, measured square to it, so the edge is as soft along the bottom as down the sides.)
     const slope = (BIB(y + 0.004) - BIB(y - 0.004)) / 0.008
     const cream = p.z > 0 ? smoothstep(-0.009, 0.009, (BIB(y) - Math.abs(p.x) / (H * round[0])) / Math.hypot(1, slope)) : 0
@@ -592,6 +594,92 @@ export function otterCap(look: Look, f: { R: number; headY: number }) {
   })
   brim.rotateX(-0.3).translate(0, 0.1 + (front.y - 0.1) * k + 0.01, (front.z + 0.02) * k - 0.26).rotateY(spin).scale(R, R, R).translate(0, headY, 0)
   outlined.push(brim)
+  return { outlined, plain }
+}
+
+/** The sun hats' fit on this head (R): the crown's size over the head's, where its rim sits (radians down from the
+ *  top of the head, in front and at the back: lower behind, so the hat tips back off the brows), and the brim's width. */
+const SUNHAT = { k: 1.085, front: 0.77, back: 1.08, brim: 0.52, thick: 0.05, ribbon: 0.16 }
+
+/** A sun hat on this head (the rig's `sunhat` and `spare-hat`): a soft straw crown that follows the egg of the head,
+ *  worn low and tipped back so the brows, the ears and the whole face show under it, a ribbon round it, and a wide
+ *  brim that dips a little and curls up at its edge. `bow`: a bow on the ribbon (or a daisy). */
+export function otterSunHat(f: { R: number; headY: number }, straw: ColorRepresentation, band: ColorRepresentation, bow: boolean) {
+  const { k, front, back, brim, thick, ribbon } = SUNHAT
+  const rim = (turn: number) => front + (back - front) * (1 - Math.cos(turn)) / 2
+  const around = 96
+  const turnOf = (j: number) => (j / around) * Math.PI * 2
+  // The crown, the ribbon round its foot on a ring of its own (a crisp edge), and its end tucked in under the brim.
+  // (Each row: how far down it is, as a part of the way to the ribbon's top edge, then of the ribbon's own width.)
+  const parts: [number, number][] = []
+  for (let i = 1; i <= 22; i++) parts.push([i / 22, 0])
+  const edge = parts.length
+  for (let i = 0; i <= 6; i++) parts.push([1, i / 6])
+  const crownRings = parts.map(([t, b]) => {
+    const ring: Vector3[] = []
+    for (let j = 0; j < around; j++) {
+      const r = rim(turnOf(j))
+      ring.push(crownAt(k, r, ((r - ribbon) * t + ribbon * b) / r, turnOf(j)))
+    }
+    return ring
+  })
+  // (Straight in under the brim, inside the head, so no edge of it shows below.)
+  crownRings.push(crownRings[crownRings.length - 1].map((p) => new Vector3(p.x * 0.9, p.y - 0.015, p.z * 0.9)))
+  const outlined: BufferGeometry[] = [skin(crownRings, (_p, i) => (i >= edge && i < parts.length ? band : straw))]
+
+  // The brim, in the plane of the rim: out from just inside the crown, round its edge, and back underneath.
+  const foot: Vector3[] = []
+  for (let j = 0; j < around; j++) foot.push(crownAt(k, rim(turnOf(j)), 1, turnOf(j)))
+  const middle = foot.reduce((s, p) => s.add(p), new Vector3()).multiplyScalar(1 / around)
+  const lean = new Vector3().subVectors(foot[0], foot[around / 2])
+  const up = new Vector3(0, lean.z, -lean.y).normalize()
+  const spokes = foot.map((p) => {
+    const d = new Vector3().subVectors(p, middle)
+    const h = d.dot(up)
+    d.addScaledVector(up, -h)
+    return { out: d.clone().normalize(), r: d.length(), h }
+  })
+  // (How far a point of the brim is from the crown, 0 to 1, and its height: it dips, then its edge curls up.)
+  const dip = (u: number) => -0.2 * u + 0.12 * u ** 4
+  const section: [number, number][] = []
+  section.push([-0.1, 0])
+  for (let i = 0; i <= 14; i++) section.push([i / 14, 0])
+  for (let i = 1; i < 8; i++) {
+    const a = (Math.PI * i) / 8
+    section.push([1 + (Math.sin(a) * thick) / 2 / brim, -(1 - Math.cos(a)) * thick / 2])
+  }
+  for (let i = 14; i >= 0; i--) section.push([i / 14, -thick])
+  section.push([-0.25, -thick])
+  const brimRings = section.map(([u, under]) =>
+    spokes.map((s) => new Vector3().copy(middle).addScaledVector(s.out, s.r + brim * u).addScaledVector(up, s.h * (1 - smoothstep(0, 0.45, u)) + dip(Math.max(0, u)) + under)),
+  )
+  outlined.push(skin(brimRings, () => straw))
+
+  // The bow (or the daisy) on the ribbon, at the front of one side, lying on the crown.
+  const plain: BufferGeometry[] = []
+  const turn = 0.72
+  const at = crownAt(k * 1.012, rim(turn), 0.88, turn)
+  const z = new Vector3().subVectors(crownAt(k, rim(turn), 0.87, turn), crownAt(0.6, rim(turn), 0.87, turn)).normalize()
+  const x = new Vector3().crossVectors(new Vector3(0, 1, 0), z).normalize()
+  const y = new Vector3().crossVectors(z, x)
+  const place = new Matrix4().makeBasis(x, y, z).setPosition(at)
+  if (bow) {
+    for (const s of [-1, 1]) {
+      const loop = sculpt(band, 36, (p) => {
+        const t = (p.x + 1) / 2
+        p.set(s * (0.02 + 0.27 * t), p.y * 0.15 * (0.4 + 0.8 * t), p.z * 0.07 * (0.6 + 0.5 * t) + 0.035)
+      })
+      outlined.push(loop.rotateZ(s * 0.28).applyMatrix4(place))
+    }
+    outlined.push(sculpt(band, 36, (p) => p.set(p.x * 0.075, p.y * 0.088, p.z * 0.07 + 0.045)).applyMatrix4(place))
+  } else {
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + Math.PI / 2
+      outlined.push(sculpt('#FFFFFF', 36, (p) => p.set(p.x * 0.075 + Math.cos(a) * 0.085, p.y * 0.075 + Math.sin(a) * 0.085, p.z * 0.03 + 0.012)).applyMatrix4(place))
+    }
+    plain.push(sculpt('#FFC83D', 36, (p) => p.set(p.x * 0.058, p.y * 0.058, p.z * 0.035 + 0.03)).applyMatrix4(place))
+  }
+  for (const g of [...outlined, ...plain]) g.scale(f.R, f.R, f.R).translate(0, f.headY, 0)
   return { outlined, plain }
 }
 
