@@ -22,6 +22,7 @@ import { FOX_SOCK, foxHead, foxTail } from './fox'
 import { longHair } from './hair'
 import { addEyes, liftBrow, EYE, eyeProps, lookEye } from './eyes'
 import { seaOtterBody, seaOtterHead, seaOtterTail } from './seaOtter'
+import { officerCap } from './officer-cap'
 import { PELICAN, pelicanBody, pelicanHead, pelicanTail, pelicanWing, type BeakSwing } from './pelican'
 import { WEARABLES, type Look, type PaintColor, type PaintPart, type Wearable } from './look'
 
@@ -1140,11 +1141,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       head.push(P.box(0.5 * R, 0.08 * R, 0.06 * R, '#6FB0E6', { at: [0, headY + (high ? 0.68 : 0.55) * R, 0.86 * R], rot: [-0.55, 0, 0] }))
     }
     if (e === 'officer-cap') {
-      // A small navy peaked cap high on the crown (the face stays clear): band, flat top, a short brim and a gold badge.
-      head.push(P.cyl(0.66 * R, 0.72 * R, 0.3 * R, '#3E4C8A', { at: [0, headY + 0.84 * R, -0.04 * R], rot: [-0.12, 0, 0] }, 24))
-      head.push(P.cyl(0.8 * R, 0.72 * R, 0.12 * R, '#4A5A9C', { at: [0, headY + 1.03 * R, -0.07 * R], rot: [-0.12, 0, 0] }, 24))
-      head.push(P.cyl(0.52 * R, 0.52 * R, 0.05 * R, '#2B3566', { at: [0, headY + 0.72 * R, 0.62 * R], rot: [0.3, 0, 0], scale: [1, 1, 0.55] }, 20))
-      head.push(P.sphere(0.11 * R, '#FFC83D', { at: [0, headY + 0.88 * R, 0.66 * R], scale: [1, 1, 0.5] }))
+      // A small navy peaked cap high on the crown (the face stays clear).
+      head.push(...officerCap(R, headY))
     }
     if (e === 'scarf' && look.species === 'beaver') {
       // Close around the neck with the loose end over her sternum. Her raised

@@ -23,10 +23,10 @@ export const BOAT: XZ = { x: 3.3, z: 3.2 }
 /** The boat's deck (m over the water), and where on it the captain stands (boat-local: x to starboard, z to the
  *  stern): out on the bow in the open, where the swimmer and the camera can see her face. `BOW_PLAY` while she
  *  swims (the port side, inside the swimmer's camera however far she is from the boat); `BOW` in a film (starboard,
- *  with room beside her for who she talks to). */
+ *  with room beside her for who she talks to). Both leave room for her wide body and folded wings inside the hull. */
 export const DECK_Y = 0.55
-export const BOW = { x: 0.4, z: -2.95 }
-export const BOW_PLAY = { x: -0.38, z: -3.05 }
+export const BOW = { x: 0.35, z: -2.87 }
+export const BOW_PLAY = { x: -0.37, z: -2.88 }
 /** The bubble Bubbles is in: its size (m), and where the cuttlefish holds it (the cuttlefish's own space: in front of
  *  its arms). */
 export const BUBBLE_R = 0.38
