@@ -37,7 +37,7 @@ import { HALF, LANES, TOWER_N, wallCourse, type Course, type Sample } from './co
 import { CAM, HELP, KUNGFU, MOVES, RUN, SWIPE } from './feel'
 import { WallFx } from './fx'
 import { FengFeng } from './gust'
-import { HouHou, KITE_GRIP, STANDING, type RunPose } from './houhou'
+import { HouHou, KITE_GRIP, STANDING, type RunPose } from './monkey/houhou'
 import { Kite } from './kite'
 import { buildLand, type Land } from './land'
 import { Lanterns } from './lanterns'

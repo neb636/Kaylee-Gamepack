@@ -49,7 +49,7 @@ pieces fit together is `docs/building.md` (2D) and `docs/3d.md` (3D). Shared cod
 | Activity | Kind | Code | Sections | QA |
 |---|---|---|---|---|
 | 🎋 Bamboo Forest (`bamboo`) | live | [activities/bamboo/](../src/world/places/china/activities/bamboo) | [activities/bamboo/sections.ts](../src/world/places/china/activities/bamboo/sections.ts) (8) | country qa.mjs |
-| 🧱 The Great Wall (`wall`) | live | [activities/wall/](../src/world/places/china/activities/wall): [classic](../src/world/places/china/activities/wall/classic) | [activities/wall/sections.ts](../src/world/places/china/activities/wall/sections.ts) (9) | [qa.mjs](../src/world/places/china/activities/wall/qa.mjs) |
+| 🧱 The Great Wall (`wall`) | live | [activities/wall/](../src/world/places/china/activities/wall): [classic](../src/world/places/china/activities/wall/classic), [monkey](../src/world/places/china/activities/wall/monkey) | [activities/wall/sections.ts](../src/world/places/china/activities/wall/sections.ts) (9) | [qa.mjs](../src/world/places/china/activities/wall/qa.mjs) |
 | 🍲 Hotpot Night (`hotpot`) | live | [activities/hotpot/](../src/world/places/china/activities/hotpot) | [activities/hotpot/sections.ts](../src/world/places/china/activities/hotpot/sections.ts) (9) | country qa.mjs |
 | ❄️ The Ice Castle (`ice`) | live | [activities/ice/](../src/world/places/china/activities/ice) | [activities/ice/sections.ts](../src/world/places/china/activities/ice/sections.ts) (6) | country qa.mjs |
 | 🥟 Dumpling House (`dumplings`) | live | [activities/dumplings/](../src/world/places/china/activities/dumplings): [scene](../src/world/places/china/activities/dumplings/scene) | [activities/dumplings/sections.ts](../src/world/places/china/activities/dumplings/sections.ts) (11) | country qa.mjs |
