@@ -8,8 +8,14 @@ const enabledForBuild = import.meta.env.VITE_POSTHOG_ENABLED === 'true'
 
 export const isPostHogEnabled = enabledForBuild && Boolean(apiKey && apiHost)
 
+/** PR previews (`VITE_POSTHOG_ENABLED=perf`) send `perf_report` and nothing else: no play, no errors, no flags. For
+ *  everything else here a preview still counts as a build without PostHog (`isPostHogEnabled` is false). */
+const perfOnly = import.meta.env.VITE_POSTHOG_ENABLED === 'perf' && Boolean(apiKey && apiHost)
+/** This build sends performance reports (src/perf-log.ts). */
+export const sendsPerf = isPostHogEnabled || perfOnly
+
 // Who is playing (docs/play-data.md). The game is built for one child: her devices are the target audience, and their
-// play data decides what gets built, fixed or retired. Testers (the user's own devices) send errors only.
+// play data decides what gets built, fixed or retired. Testers (the user's own devices) send errors and performance reports only.
 //   ?target_audience=1 / ?target_audience=0   tags or untags this browser as hers
 //   ?tester=1 / ?tester=0                      tags or untags this browser as a tester's
 // Her iPad was found in the data before there was a tag (2026-11-21): its anonymous ids tag it on its next launch.
@@ -75,14 +81,41 @@ const saveTag = (key: string) => {
   }
 }
 
-const taggedTester = isPostHogEnabled && tag('gamepack.tester', 'tester')
-const knownTester = isPostHogEnabled && !taggedTester && !cleared.has('tester') && TESTER_IDS.has(savedDistinctId() ?? '')
-if (knownTester) saveTag('gamepack.tester')
-export const isTester = taggedTester || knownTester
-let isTargetAudience = isPostHogEnabled && !isTester && tag('gamepack.target-audience', 'target_audience')
+/**
+ * The live site opened from a PR's review page to compare with (`?review=767`, the card's "Play live"): that tab is
+ * judging a PR, not playing, so it sends what a tester's browser does. For this tab only, and it never tags the browser.
+ */
+function reviewTab(): string | null {
+  try {
+    const pr = new URLSearchParams(location.search).get('review')
+    if (pr && /^\d+$/.test(pr)) sessionStorage.setItem('gamepack.review', pr)
+    return sessionStorage.getItem('gamepack.review')
+  } catch {
+    return null
+  }
+}
+export const reviewOf = isPostHogEnabled ? reviewTab() : null
 
-/** Testers send nothing but errors. */
-const errorsOnlyForTesters: BeforeSendFn = (cr) => (!isTester || cr.event === '$exception' ? cr : null)
+/** A preview shares the live site's storage (one web address), so it only reads the tags and never changes them. */
+const hasTag = (key: string) => {
+  try {
+    return localStorage.getItem(key) === '1'
+  } catch {
+    return false
+  }
+}
+
+const taggedTester = perfOnly ? hasTag('gamepack.tester') : isPostHogEnabled && tag('gamepack.tester', 'tester')
+const knownTester = sendsPerf && !taggedTester && !cleared.has('tester') && TESTER_IDS.has(savedDistinctId() ?? '')
+if (knownTester && !perfOnly) saveTag('gamepack.tester')
+export const isTester = taggedTester || knownTester
+let isTargetAudience = !isTester && (perfOnly ? hasTag('gamepack.target-audience') : isPostHogEnabled && tag('gamepack.target-audience', 'target_audience'))
+/** No play data from this tab. */
+const quiet = isTester || reviewOf !== null
+
+/** What a tester's browser may send: what's broken and what's slow, never play. */
+const TESTER_EVENTS = new Set(['$exception', 'perf_report'])
+const noPlayFromTesters: BeforeSendFn = (cr) => (!quiet || TESTER_EVENTS.has(cr.event) ? cr : null)
 
 /** Every event from her devices says so, from the very first pageview. */
 const markTargetAudience: BeforeSendFn = (cr) => {
@@ -103,9 +136,9 @@ if (enabledForBuild) {
     posthog.init(apiKey, {
       api_host: apiHost,
       defaults: '2026-05-30',
-      autocapture: !isTester,
-      rageclick: !isTester,
-      ...(isTester ? { capture_pageview: false, capture_pageleave: false, disable_session_recording: true } : {}),
+      autocapture: !quiet,
+      rageclick: !quiet,
+      ...(quiet ? { capture_pageview: false, capture_pageleave: false, disable_session_recording: true } : {}),
       capture_exceptions: {
         capture_unhandled_errors: true,
         capture_unhandled_rejections: true,
@@ -115,7 +148,7 @@ if (enabledForBuild) {
         serviceName: 'kaylee-gamepack-web',
         environment: import.meta.env.MODE,
       },
-      before_send: [errorsOnlyForTesters, markTargetAudience, keepOffline],
+      before_send: [noPlayFromTesters, markTargetAudience, keepOffline],
       // A tester's flags wait for `tester: true` below, so the first request already carries it (src/flags.ts).
       advanced_disable_feature_flags_on_first_load: isTester,
     })
@@ -139,10 +172,36 @@ if (enabledForBuild) {
       posthog.register({ target_audience: true })
       if (posthog.get_distinct_id() !== TARGET_AUDIENCE_ID) posthog.identify(TARGET_AUDIENCE_ID, { target_audience: true })
     }
-    // Events saved offline before this browser became a tester's follow today's rule: errors only, marked as a tester's.
-    startOutbox(apiHost, apiKey, (e) => (!isTester ? e : e.event === '$exception' ? { ...e, properties: { ...e.properties, tester: true } } : null))
+    // Events saved offline before this browser became a tester's follow today's rule, marked as a tester's.
+    // (By the browser's tag, not `quiet`: a review tab must still send the play her browser saved.)
+    startOutbox(apiHost, apiKey, (e) => (!isTester ? e : TESTER_EVENTS.has(e.event) ? { ...e, properties: { ...e.properties, tester: true } } : null))
     void reportStorage((event, props) => posthog.capture(event, props))
   }
+}
+
+if (perfOnly) {
+  // In memory, under the browser's own id: nothing a preview does can reach the live site's saved PostHog state, and the
+  // play saved offline (src/analytics-outbox.ts) is the live site's to send. Offline, a preview's report is dropped.
+  const id = savedDistinctId()
+  posthog.init(apiKey, {
+    api_host: apiHost,
+    defaults: '2026-05-30',
+    persistence: 'memory',
+    ...(id ? { bootstrap: { distinctID: id } } : {}),
+    autocapture: false,
+    rageclick: false,
+    capture_pageview: false,
+    capture_pageleave: false,
+    capture_exceptions: false,
+    capture_performance: false,
+    capture_dead_clicks: false,
+    capture_heatmaps: false,
+    disable_session_recording: true,
+    disable_surveys: true,
+    disable_external_dependency_loading: true,
+    advanced_disable_flags: true,
+    before_send: [(cr) => (cr.event === 'perf_report' && navigator.onLine !== false ? cr : null), markTargetAudience],
+  })
 }
 
 export default posthog

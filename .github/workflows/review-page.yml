@@ -40,6 +40,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ inputs.branch }}
+          POSTHOG_PROJECT_ID: ${{ vars.POSTHOG_PROJECT_ID }}
         run: |
           # main's copies of the scripts: a PR made before they existed doesn't have them.
           ci="$RUNNER_TEMP/ci" && mkdir -p "$ci" && cp scripts/ci-*.sh "$ci/"

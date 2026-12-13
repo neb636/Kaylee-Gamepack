@@ -155,6 +155,7 @@ function frameOf(look: Look): Frame {
   const R = (penguin ? 0.27 : look.species === 'panda' || look.species === 'elephant' || look.species === 'bear' || look.species === 'polarbear' || look.species === 'beaver' || look.species === 'moose' || look.species === 'raccoon' ? 0.26 : bird ? 0.22 : look.species === 'puppy' || look.species === 'tortoise' ? 0.25 : 0.24) * H
   const c = look.chub ?? 1
   const headY = penguin ? 0.2 * H : R * 0.92
+  const ownEye = lookEye(look)
   return {
     H,
     R,
@@ -165,7 +166,8 @@ function frameOf(look: Look): Frame {
     eyeX: lookEye(look)
       ? (seaOtter ? 0.47 * R : look.species === 'raccoon' ? 0.46 * R : look.species === 'hornbill' || look.species === 'gecko' ? 0.47 * R : 0.45 * R) * eyeProps(lookEye(look), look.species).spacing
       : seaOtter ? 0.47 * R : look.species === 'raccoon' ? 0.43 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.37 * R : look.species === 'hornbill' || look.species === 'gecko' ? 0.46 * R : bird ? 0.42 * R : 0.36 * R,
-    eyeY: look.species === 'moose' ? 0.18 * R : seaOtter ? 0.16 * R : look.species === 'beaver' ? 0.19 * R : look.species === 'gecko' ? 0.2 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.12 * R : penguin ? 0.02 * R : bird ? 0.14 * R : 0.05 * R,
+    // (And up or down by their own `y`.)
+    eyeY: (ownEye ? eyeProps(ownEye, look.species).y * R : 0) + (look.species === 'moose' ? 0.18 * R : seaOtter ? 0.16 * R : look.species === 'beaver' ? 0.19 * R : look.species === 'gecko' ? 0.2 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.12 * R : penguin ? 0.02 * R : bird ? 0.14 * R : 0.05 * R),
     eyeSize: (look.species === 'gecko' ? 0.3 : 0.21) * R,
     lift: penguin ? 0.12 * R : seaOtter ? 0.045 * R : look.species === 'raccoon' ? 0.015 * R : look.species === 'monkey' ? 0.07 * R : 0,
     on: (x, y, lift = 0) => [x, headY + y, Math.sqrt(Math.max(0, R * R - x * x - y * y)) + lift],
