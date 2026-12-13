@@ -59,13 +59,21 @@ nothing to switch on. `src/world/engine3d/perfReport.ts` measures, `src/perf-log
 | Which play? | `run` (one launch), `build` (`main`, `pr-767`), `commit`, `link` (opens the same scene), `review` (on `main`: the PR it was compared with), `overrides` (the link's switches: `fps=30 dpr=2`) |
 | Where? | `place`, `activity`, `section`, `seconds`, `run_minute` (minutes since the app opened: a warm device is slower) |
 | What device? | `device` (`ipad`, `iphone`, `mac`, `other`), `screen`, `standalone`, `refresh_hz` (30 = Low Power Mode) |
-| Was it smooth? | `verdict`, `fps`, `frame_p95_ms`, `slow_pct` (frames over 25 ms), `hitches` (over 100 ms), `worst_ms` |
+| Was it smooth? | `verdict`, `fps`, `fps_low` (the slowest single second), `frame_p95_ms`, `slow_pct` (frames over 25 ms), `hitches` (over 100 ms), `worst_ms` |
+| Did it lag? | `gpu_ms`, `gpu_p95_ms` (from asking for a frame to the GPU finishing it), `touch_ms`, `touch_p95_ms` (from her finger to that), `touch_worst_ms` (the longest frame with a finger down or just lifted) |
 | Did it get worse? | `quality_drops`, `dpr_start`, `dpr_end`; `fps_first` and `fps_last` (30 s each, visits over 90 s) |
-| Why? | `update_ms`, `render_ms` (our JavaScript; low with a low `fps` = the GPU), `calls`, `tris_k`, `ready_ms` (building the scene), `ended` (`gpu_lost` = iOS took the GPU back) |
+| Why? | `update_ms`, `render_ms` (our JavaScript; low with a low `fps` = the GPU), `calls`, `tris_k`, `ready_ms` (building the scene), `start_worst_ms` (the longest frame of its first second), `ended` (`gpu_lost` = iOS took the GPU back) |
 
-- `verdict`: `smooth` is 55+ fps, under 5% slow frames and no quality drop; `rough` is under 45 fps or 15%+ slow frames;
+- `verdict`: `smooth` is 55+ fps, under 5% slow frames, no quality drop and `gpu_ms` under 33; `rough` is under 45 fps or 15%+ slow frames;
   otherwise `ok`. It's empty when the numbers say nothing about the build: Low Power Mode, or a link with `fps=`, `dpr=`...
 - **Read `quality_drops` with `fps`.** A slow device gets a lower resolution, so a regression can hold 60 fps and look blurrier.
+- **The same `fps` can feel different.** `fps` counts the frames we asked for; the GPU can be behind, and then the world
+  trails her finger. `gpu_ms` and `touch_ms` (`src/world/engine3d/gpuWatch.ts`) are medians of a few frames a second.
+  Compare them between builds on one device, not with a target: the screen adds time no browser reports, and a phone
+  slows its GPU down when there's little to draw.
+  **Only PR previews, the live site opened from a review page, and testers have the "Did it lag?" numbers** (`timesLag` in
+  `src/posthog.ts`): asking the GPU is a little extra work, so her iPad never does it.
+- `calls` and `tris_k` include shadows since 2026-12-13.
 - The first second, idle time (the 30 fps cap), pauses and hidden time aren't counted.
 - **A PR against the live app:** its review page has a "New vs live" card when it touches 3D rendering
   (`scripts/review-scenes.mjs`). **Play new** and **Play live** open the same scene in each, and the card fills in from
@@ -75,6 +83,7 @@ nothing to switch on. `src/world/engine3d/perfReport.ts` measures, `src/perf-log
 ```sql
 SELECT properties.build AS build, properties.place AS place, properties.activity AS activity, properties.section AS section,
        properties.device AS device, round(median(toFloat(properties.fps)), 1) AS fps,
+       round(median(toFloat(properties.gpu_ms))) AS gpu_ms, round(median(toFloat(properties.touch_ms))) AS touch_ms,
        round(avg(toFloat(properties.slow_pct)), 1) AS slow_pct, sum(toInt(properties.quality_drops)) AS drops, count() AS visits
 FROM events
 WHERE timestamp >= now() - INTERVAL 14 DAY AND event = 'perf_report' AND properties.verdict IS NOT NULL

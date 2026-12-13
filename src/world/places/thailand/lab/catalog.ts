@@ -112,7 +112,7 @@ const family: CastEntry[] = [
 
 const toy = (id: ToyId, name: string, who: string, group: CastGroup, src: string, color: string, voice?: string, set?: string): CastEntry => ({
   id, name, who, group, kind: 'critter', toy: id, voice, src, color, set,
-  ...(id === 'houhou' || id === 'yeye' || id === 'baobao' || id === 'doudou' ? { look: CHINA_LOOKS[id] } : isToyFace(id) ? { toyFace: id } : {}),
+  ...(id === 'yeye' || id === 'baobao' || id === 'doudou' ? { look: CHINA_LOOKS[id] } : isToyFace(id) ? { toyFace: id } : {}),
 })
 
 const person = (id: string, name: string, who: string, group: CastGroup, look: Look, src: string, voice?: string, set?: string): CastEntry => ({ id, name, who, group, kind: 'member', look, voice, src, color: look.fur, set })

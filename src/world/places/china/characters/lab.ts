@@ -6,7 +6,7 @@ import type { EyePatch } from '../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../engine3d/dispose'
 import type { LabToy } from '../../thailand/lab/toys'
 import { FengFeng } from '../activities/wall/gust'
-import { HouHou, STANDING, type RunPose } from '../activities/wall/houhou'
+import { HouHou, STANDING, type RunPose } from '../activities/wall/monkey/houhou'
 import { YeYe } from '../activities/wall/yeye'
 import { chinaFriend } from './friends'
 
@@ -14,8 +14,8 @@ export type ChinaToyId = 'houhou' | 'yeye' | 'fengfeng' | 'baobao' | 'doudou'
 
 const RUN_S = 3.2
 
-function houhou(bag: Bag, eye?: EyePatch): LabToy {
-  const h = new HouHou(bag, eye)
+function houhou(bag: Bag): LabToy {
+  const h = new HouHou(bag)
   let run = 0
   const pose: RunPose = { ...STANDING }
   return {
