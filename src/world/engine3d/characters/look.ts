@@ -58,6 +58,10 @@ export interface EyeProps {
   /** How big the shine is (round eyes only; 1: the standard's big soft one with a glint; small: one crisp dot, and
    *  the glint fades out). */
   shine?: number
+  /** How much the upper lid itself shows (round eyes only; 0: the standard, `hood` just lowers the eye's top edge; 1:
+   *  the part of the eyeball the hood covers is drawn as a lid, the face's own color a shade darker with a fine crease
+   *  along its top, like the user's hen picture: a big eye with its top covered reads cheerful, not starey). */
+  lidShow?: number
   /** Their eyebrows, painted on the face above each eye and placed from it (they follow `spacing`, `height`, `width`
    *  and `tilt`). Omit to inherit the species default, or pass null to skip painted brows. */
   brow?: Partial<BrowProps> | null
@@ -135,7 +139,7 @@ export function parseEye(code: string): Partial<EyeProps> {
     if (k === 'color' && /^[0-9a-f]{6}$/i.test(v)) out.color = `#${v.toUpperCase()}`
     else if (k === 'lashes') out.lashes = v === '1'
     else if (k === 'style' && EYE_STYLES.includes(v as EyeStyle)) out.style = v as EyeStyle
-    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'irisY' || k === 'hood' || k === 'cheek' || k === 'pupil' || k === 'tilt' || k === 'spacing' || k === 'y' || k === 'lashCount' || k === 'lashLength' || k === 'lidLine' || k === 'rim' || k === 'shine' || k === 'patch') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
+    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'irisY' || k === 'hood' || k === 'cheek' || k === 'pupil' || k === 'tilt' || k === 'spacing' || k === 'y' || k === 'lashCount' || k === 'lashLength' || k === 'lidLine' || k === 'rim' || k === 'shine' || k === 'lidShow' || k === 'patch') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
     else if (k === 'brow' && v === 'none') out.brow = null
     else if (k === 'brow.style' && BROW_STYLES.includes(v as BrowStyle)) out.brow = { ...out.brow, style: v as BrowStyle }
     else if (k === 'brow.color' && /^[0-9a-f]{6}$/i.test(v)) out.brow = { ...out.brow, color: `#${v.toUpperCase()}` }

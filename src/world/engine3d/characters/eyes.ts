@@ -41,7 +41,7 @@ export const EYE = {
 }
 
 /** The standard eye (every prop at its middle). */
-export const EYE_DEFAULTS: EyeProps = { style: 'painted', color: '#633219', width: 1, height: 1, iris: 1, irisX: 0, pupil: 0.62, irisY: 0, hood: 0, cheek: 0, tilt: 8, spacing: 1, y: 0, patch: 1, lashes: false, lashCount: 3, lashLength: 1, lidLine: 0, rim: 0, shine: 1 }
+export const EYE_DEFAULTS: EyeProps = { style: 'painted', color: '#633219', width: 1, height: 1, iris: 1, irisX: 0, pupil: 0.62, irisY: 0, hood: 0, cheek: 0, tilt: 8, spacing: 1, y: 0, patch: 1, lashes: false, lashCount: 3, lashLength: 1, lidLine: 0, rim: 0, shine: 1, lidShow: 0 }
 
 /** The round eye's proportions (EyeProps.style 'round'), in eye half-heights like EYE: measured off the user's
  *  reference pictures (2026-12-10: a polar bear cub and a monkey, Pixar-like: the lid always over the top of the
@@ -146,10 +146,11 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   bear: { width: 0.88, height: 0.88, iris: 0.8, irisX: 0.08, pupil: 0.6, irisY: -0.08, hood: 0.2, cheek: 0.08, tilt: 4, spacing: 0.84, lidLine: 0.6, rim: 0.6, shine: 0.5 },
   polarbear: { width: 0.88, height: 0.88, iris: 0.8, irisX: 0.08, pupil: 0.6, irisY: -0.08, hood: 0.2, cheek: 0.08, tilt: 4, spacing: 0.84, lidLine: 0.6, rim: 0.6, shine: 0.5 },
   buffalo: { color: '#5E3418', spacing: 0.92 },
-  // Every hen's (2026-12-13, lookEye, from the user's reference hen, tuned on Pa Kai): big and round, close together
-  // over the beak, a small brown iris with a big pupil looking in toward the beak (white on the outer side and below,
-  // never above), the outer top lifted, lashes, and fine arched brows tilted kind (EYE_FOR).
-  hen: { color: '#7A4220', width: 0.94, height: 0.94, iris: 0.86, irisX: 0.1, pupil: 0.64, irisY: -0.12, hood: 0.26, cheek: 0, tilt: 11, spacing: 0.8 },
+  // Every hen's (2026-12-13, lookEye, from the user's reference hen, tuned on Pa Kai): big round white eyeballs close
+  // together over the beak, a small dark-brown iris looking in toward the beak and a little down, the upper lid shown
+  // over the top of the eye (hood + lidShow: no white above the iris, so it reads cheerful, not starey), a dark outline
+  // all round, one crisp shine, a fan of fine lashes, and pale fine brows (EYE_FOR).
+  hen: { color: '#6A3818', width: 1, height: 1, iris: 0.64, irisX: 0.15, pupil: 0.62, irisY: -0.3, hood: 1, cheek: 0, tilt: 10, spacing: 0.8, lidShow: 1, lidLine: 0.35, rim: 0.3, shine: 0.5, lashCount: 5, lashLength: 1.3 },
   pelican: { color: '#23807E', height: 1, spacing: 0.84 },
   // Every raccoon's (2026-12-11, lookEye, from the user's two reference raccoons, then tuned by the user in the lab):
   // big, the iris a little toward the nose and looking a little down.
@@ -225,7 +226,7 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   penguin: () => ({ style: 'round', brow: { style: 'dot', color: '#615169', angle: -1, gap: 0.75, thickness: 0.84 } }),
   tern: () => ({ style: 'round', brow: { style: 'comma', color: '#454054', angle: 4, gap: 1.05, slide: 0.12, thickness: 0.91 } }),
   hornbill: () => ({ style: 'round', brow: { style: 'soft', color: '#302235', angle: -6, gap: 0.7, length: 0.72, thickness: 1.12 } }),
-  hen: () => ({ style: 'round', lashes: true, brow: { style: 'line', color: '#A9794F', gap: 0.6, angle: -9, arch: 0.3, thickness: 1.15 } }),
+  hen: () => ({ style: 'round', lashes: true, brow: { style: 'line', color: '#D9B48C', gap: 0.9, angle: -9, arch: 0.3, thickness: 0.8 } }),
   pelican: () => ({ style: 'round', brow: { style: 'soft', color: '#5A4A4A', thickness: 1.4 } }),
   tortoise: () => ({ style: 'round', brow: { style: 'swoop', color: '#3E2A22', angle: -11, gap: 2.1, length: 1.1, thickness: 0.65, arch: 0.36, peak: 0.65, soft: 0.2, hairs: 0.05 } }),
   gecko: (look) => geckoEye(look.fur),
@@ -338,7 +339,7 @@ export const EYE_RANGE = {
   irisX: [0, 1],
   pupil: [0.4, 0.85],
   irisY: [-0.3, 0.3],
-  hood: [0, 0.6],
+  hood: [0, 1.2],
   cheek: [0, 0.6],
   tilt: [-4, 16],
   spacing: [0.77, 1.3],
@@ -349,6 +350,7 @@ export const EYE_RANGE = {
   lidLine: [0, 1],
   rim: [0, 1],
   shine: [0.3, 1.3],
+  lidShow: [0, 1],
 } as const satisfies Record<string, readonly [number, number]>
 
 type EyeNumber = keyof typeof EYE_RANGE
@@ -504,6 +506,8 @@ const EYE_WHITE = hex('#FDFBFF')
 const LID_SHADOW = hex('#5B4A78')
 const SOCKET = hex('#3A2438')
 const LOWER_LINE = hex('#6E4E58')
+/** The shown upper lid's shade over the face (EyeProps.lidShow). */
+const LID_SKIN = hex('#8A5230')
 
 /** A quick test for a pixel that can't be within `margin` of the eye (the ellipse `A` wide, 1 tall) or in a lash's
  *  box: most of a picture is empty, and the full sums for those pixels were most of the time a slider step took.
@@ -671,6 +675,7 @@ function paintRound(look: EyeLook, size: number, flip = false): Uint8Array {
   const lidLine = look.lidLine ?? 0
   const rimK = look.rim ?? 0
   const lineColor = mix(ROUND_LINE, LINE, lidLine)
+  const lidShow = look.hood > 0 ? (look.lidShow ?? 0) : 0
   const strokes = look.lashes ? roundLashes(A, 1 - ROUND.hoodDrop * look.hood, look.lashCount ?? 3, look.lashLength ?? 1) : []
   const lidColor = look.lid ? hex(look.lid) : null
   const tc = Math.cos(tilt)
@@ -706,6 +711,12 @@ function paintRound(look: EyeLook, size: number, flip = false): Uint8Array {
       const line = (ROUND.line[0] + (ROUND.line[1] - ROUND.line[0]) * up) * (1 + 0.5 * lidLine)
       // The socket: a soft shadow on the face round the eye, deepest above it (the brow bone over the lid).
       if (d > 0 && d < ROUND.socket[0]) over(SOCKET, ROUND.socket[1] * (1 - smooth(0, ROUND.socket[0], d)) * (0.55 + 0.45 * smooth(-0.6, 0.9, y)))
+      // The lid itself (`lidShow`): the part of the ball the hood covers, the face a shade darker (a see-through warm
+      // shadow, so it suits any fur), deeper toward the lid's edge, with a fine crease along its top.
+      if (lidShow > 0 && dTop > 0 && dE < 0.05 && dBot <= 0) {
+        over(LID_SKIN, lidShow * (0.2 + 0.14 * smooth(0.3, 0, dTop)) * cov(dE))
+        over(lineColor, lidShow * 0.45 * cov(Math.abs(dE + 0.012) - 0.014) * smooth(0, 0.25, y))
+      }
       if (d < line) {
         // The white: a ball, rounded off toward its edge and lit a little from below.
         let w = mix(EYE_WHITE, EDGE_SHADE, smooth(-0.42, 0, dE) * 0.8)
@@ -986,7 +997,7 @@ const materials = new Map<string, MeshToonMaterial>()
 function eyeMaterial(look: EyeLook, right: boolean, size: number) {
   // (Painted eyes are the same picture both sides, mirrored; round ones have their light on one side.)
   const flip = right && look.style === 'round'
-  return pictureMaterial(['eye', look.style, look.color, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.iris, look.irisX, look.irisY, look.pupil, look.hood, look.cheek, look.tilt, look.lashCount ?? 3, look.lashLength ?? 1, look.lidLine ?? 0, look.rim ?? 0, look.shine ?? 1, flip ? 1 : 0].join('|'), size, () => paintEye(look, size, flip))
+  return pictureMaterial(['eye', look.style, look.color, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.iris, look.irisX, look.irisY, look.pupil, look.hood, look.cheek, look.tilt, look.lashCount ?? 3, look.lashLength ?? 1, look.lidLine ?? 0, look.rim ?? 0, look.shine ?? 1, look.lidShow ?? 0, flip ? 1 : 0].join('|'), size, () => paintEye(look, size, flip))
 }
 
 function pictureMaterial(key: string, size: number, paint: () => Uint8Array) {
