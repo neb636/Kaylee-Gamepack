@@ -1,0 +1,33 @@
+{
+  "title": "Eyes from your pictures, and a new captain and Sri",
+  "checkIn": "fix",
+  "kaylee": "Eight animals have eyes matched to your pictures, and the pelican captain and Aunt Sri are rebuilt from scratch.",
+  "questions": [
+    "Jum: no elephant picture came through. Send it, or leave her as she is?",
+    "Each new eye goes to every animal of its kind (Bao Bao, Kae, Pola, the pink pony). Keep that, or only the ones you named?",
+    "Pao got Sri's new body too. Keep?"
+  ],
+  "pictures": [
+    { "title": "Monkey (the coach)", "after": "pics/monkey.jpg", "caption": "Bigger and wider apart, a dark olive-brown iris, pale feathered brows" },
+    { "title": "Pony (the vet's patient)", "after": "pics/pony.jpg", "caption": "Green eyes, a fan of fine lashes on ponies with lashes, dark brows from the mane" },
+    { "title": "Panda (the curly-hair customer)", "after": "pics/panda.jpg", "caption": "Small button eyes in big patches, no brows" },
+    { "title": "Bear (Moon)", "after": "pics/bear.jpg", "caption": "Closer together, golden amber by the nose, a dark outline, one crisp shine" },
+    { "title": "Hen (Pa Kai)", "after": "pics/hen.jpg", "caption": "Big white eyeballs, a small iris looking in to the beak under a lid, fine lashes" },
+    { "title": "Otter (the jet ski man)", "after": "pics/otter.jpg", "caption": "Rounder, warm amber-brown, long thick brows that clear his cap" },
+    { "title": "Gecko (Tuk)", "after": "pics/gecko.jpg", "caption": "Wide apart and amber, a fold of skin for a brow" },
+    { "title": "Tortoise (the Great Wall's)", "after": "pics/tortoise.jpg", "caption": "Wide open, a heavy dark lid line, thin high brows" },
+    { "title": "The captain, rebuilt", "after": "pics/captain.jpg", "caption": "A long neck, a big bill with a pouch that opens when he talks, feathered wings, webbed feet" },
+    { "title": "Sri, rebuilt", "after": "pics/sri.jpg", "caption": "A big curved bill that opens when she talks, a crest, a white bib, her blouse cut to fit" },
+    { "title": "Bao Bao shares the panda's eyes", "after": "pics/baobao.jpg", "caption": "Her own eye settings came off; say if she should go back" },
+    { "title": "Pao shares Sri's build", "after": "pics/pao.jpg", "caption": "His own colours, cap and mailbag" }
+  ],
+  "links": [
+    { "label": "Sri in the lab", "hash": "#/world/characters/sri" },
+    { "label": "The captain in the lab", "hash": "#/world/characters/samet-captain" },
+    { "label": "Pa Kai's eyes", "hash": "#/world/characters/kai?shot=face" }
+  ],
+  "scenes": [
+    { "label": "The speedboat (the captain)", "hash": "#/world/thailand/samet-trip/speedboat" },
+    { "label": "The Nan Mountain Cup (Pao, Moon)", "hash": "#/world/thailand/nan-trip/cup" }
+  ]
+}
