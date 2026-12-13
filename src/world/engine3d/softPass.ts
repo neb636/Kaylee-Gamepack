@@ -204,6 +204,17 @@ vec4 pieceAt( vec2 px ) {
 // deep color. It is drawn where something stands in front of this pixel: pairs of samples opposite each other cancel on
 // any flat surface, as in the shade above.
 vec3 lined( vec2 px, float here, vec3 c ) {
+  // A pixel on a piece's edge is part piece, part ground: how much shows in alpha (0 on the ground, up to a third under
+  // a soft shadow, 1 on a piece). The ground's share takes the line, or a pale gap would come and go along the edge.
+  float share = pieceAt( px ).a;
+  bool edge = share > 0.35 && share < 0.98;
+  share = edge ? share : 0.0;
+  if ( edge ) {
+    for ( int i = 0; i < 4; i++ ) {
+      float turn = float( i ) * 1.5707963 + 0.3;
+      here = min( here, nearness( px + vec2( cos( turn ), sin( turn ) ) * uLine.y ) );
+    }
+  }
   float hits = 0.0;
   vec2 toward = vec2( 0.0 );
   for ( int i = 0; i < 6; i++ ) {
@@ -231,7 +242,7 @@ vec3 lined( vec2 px, float here, vec3 c ) {
   line *= smoothstep( uLine.z * front, uLine.w * front, 1.0 - here / front );
   float top = max( max( piece.r, piece.g ), max( piece.b, 1e-3 ) );
   vec3 deep = top * pow( piece.rgb / top, vec3( 1.8 ) ) * vec3( 0.45, 0.42, 0.52 );
-  return mix( c, deep, line );
+  return mix( c, mix( deep, piece.rgb, share ), line );
 }
 
 void main() {
