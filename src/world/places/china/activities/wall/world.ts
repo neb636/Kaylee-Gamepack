@@ -1,11 +1,15 @@
 // The Great Wall: Light the Towers (China's one 3D game). On Moon Festival night the wind blew out every watchtower's
 // lantern; Hou Hou runs the wall with Ye Ye's last flame and lights them, tower by tower, up to the summit.
 //
-// The toy (core verb): Subway Surfers on the Great Wall. Hou Hou runs by himself; a swipe left or right changes lane,
+// The toy (core verb): a kung fu run along the Great Wall. Hou Hou runs by himself; a swipe left or right changes lane,
 // up jumps, down rolls (in the air: a fast drop), a tap jumps too; on the Mac a mouse drag or the arrow keys. Each swipe
 // fires the moment her finger has gone far enough (engine3d/swipe.ts), so he answers while her finger is still moving.
-// It deepens three times, a leg of three towers each (patterns.ts): lanes round drums and baskets, then jumps and hay
-// carts to run along, then banners to roll under and oxen. He never fails: a bump is a silly bonk or a stumble, the
+// The kung fu is the same four swipes and a tap meeting the wall's things: a swipe at the side wall is a wall kick (up
+// and a cartwheel back); a festival drum lying flat throws him high, drum to drum across the lanes; a second tap in the
+// air clears a stack of chests; a tap close to a gate of boards chops it in two; coming down on a basket stomps it.
+// It deepens three times, a leg of three towers each (patterns.ts): lanes round drums and baskets and the bouncing
+// drums and the boards, then jumps, hay carts and the chests, then banners to roll under and oxen, and every move
+// together up to the summit. He never fails: a bump is a silly bonk or a stumble, the
 // flame dips and comes back, and after a couple of bumps the wall quietly eases off. The lanterns she gathers on the way
 // are the sky lanterns of the ending.
 //
@@ -29,16 +33,16 @@ import { chinaFriend } from '../../characters/friends'
 import { L } from '../../lines'
 import type { Line } from '../../../../../sdk'
 import { Timers } from '../../../../../sdk/timers'
-import { LANES, TOWER_N, wallCourse, type Course, type Sample } from './course'
-import { CAM, HELP, MOVES, RUN, SWIPE } from './feel'
+import { HALF, LANES, TOWER_N, wallCourse, type Course, type Sample } from './course'
+import { CAM, HELP, KUNGFU, MOVES, RUN, SWIPE } from './feel'
 import { WallFx } from './fx'
 import { FengFeng } from './gust'
 import { HouHou, KITE_GRIP, STANDING, type RunPose } from './monkey/houhou'
 import { Kite } from './kite'
 import { buildLand, type Land } from './land'
 import { Lanterns } from './lanterns'
-import { collide, lookOf, Obstacles, type Live } from './obstacles'
-import { generateStretch, type Teach } from './patterns'
+import { collide, lookOf, Obstacles, SIZE, type Live } from './obstacles'
+import { BEAT, generateStretch, TEACH_AT, type Teach } from './patterns'
 import { wsfx } from './sfx'
 import { WallStory } from './story'
 import { YeYe } from './yeye'
@@ -46,7 +50,7 @@ import { Runner, type Act } from './runner'
 import type { WallSection } from './sections'
 
 export type WallMode = 'ready' | 'run' | 'film' | 'sky' | 'done'
-export type WallMoment = 'go' | 'teach-jump' | 'teach-roll' | 'bonk' | 'stumble' | 'wall' | 'kite' | 'stairs' | 'summit' | 'sky' | 'firework'
+export type WallMoment = 'go' | 'teach-pad' | 'teach-jump' | 'teach-roll' | 'teach-double' | 'teach-chop' | 'kick' | 'bounce' | 'chop' | 'stomp' | 'bonk' | 'stumble' | 'wall' | 'kite' | 'stairs' | 'summit' | 'sky' | 'firework'
 
 export interface WallStart {
   section: WallSection
@@ -94,7 +98,7 @@ const FIRE_S = 0.55
 /** The sky lanterns: how many taps send them all up, and how many go up at least. */
 const SKY_TAPS = 8
 const SKY_MIN = 24
-/** Feng Feng after a bonk: how long he puffs at the flame behind Hou Hou (s). */
+/** Feng Feng after a bonk: how long he puffs at the flame beside Hou Hou (s). */
 const CHASE_S = 2.6
 
 const tmp = new Vector3()
@@ -144,11 +148,15 @@ export class WallWorld implements World3D {
   /** Feng Feng chasing after a bonk: seconds left (0: not), and how many times. */
   private chase = 0
   private chases = 0
+  private cloudSide = 1
   private things: Live[] = []
   private runner: Runner
   private swipe = new SwipePad()
   private wheelEl: HTMLElement | null = null
-  private queue: Act[] = []
+  private queue: (Act | Live)[] = []
+  private pressed?: Live
+  private planned?: Live
+  private showedPad = false
   private unwatch: () => void
   private offKeys: () => void
   private w = 1
@@ -172,7 +180,10 @@ export class WallWorld implements World3D {
   private lit: number[]
   private stretches = new Set<number>()
   private taught = new Set<Teach>()
+  private warned = new Set<Teach>()
   private slow = 1
+  /** This wall kick's foot has touched the parapet (its sparkle and sound are done). */
+  private kickHit = false
   private bonkK = 1
   private flame = 1
   /** The camera's eased follow: across, up, and its heading. */
@@ -185,7 +196,7 @@ export class WallWorld implements World3D {
   private stopMusic: (() => void) | null = null
   private heard = new Set<Live>()
   private support = 0
-  private readonly counts = { taps: 0, keys: 0, bonks: 0, stumbles: 0 }
+  private readonly counts = { taps: 0, keys: 0, bonks: 0, stumbles: 0, stomps: 0, chopped: 0 }
 
   constructor(
     private renderer: WebGLRenderer,
@@ -359,13 +370,19 @@ export class WallWorld implements World3D {
   }
 
   /** A tap in the sky: Feng Feng blows a bunch of her lanterns up; every third tap, a firework too. */
-  private skyTap() {
+  private skyTap(x: number, y: number) {
     if (this.mode !== 'sky' || this.skyLeft <= 0) return
     this.skyTaps++
     this.skyIdle = 0
-    const n = Math.min(this.skyLeft, Math.ceil(Math.max(SKY_MIN, this.lanterns.got) / SKY_TAPS))
+    // Share the last few lanterns evenly so even a small haul gets all eight gusts.
+    const n = Math.ceil(this.skyLeft / (SKY_TAPS - this.skyTaps + 1))
     this.skyLeft -= n
-    this.fx.launch(this.story.skyFrom(this.tall), n)
+    const face = this.toScreen(this.feng.root.position)
+    const tickle = Math.hypot(x - face.x, y - face.y) < Math.max(48, Math.min(this.w, this.h) * 0.18)
+    if (tickle) this.feng.giggle()
+    // Aim the breeze with a finger. Tickle Feng Feng herself for a big puff.
+    const side = tickle ? 0 : clamp(x / this.w * 2 - 1, -1, 1)
+    this.fx.launch(this.story.skyFrom(this.tall, side), n, this.tall ? 1.55 : 2.1, tickle)
     this.feng.puff(1)
     this.fengPuffT = 0.7
     wsfx.gust()
@@ -396,15 +413,14 @@ export class WallWorld implements World3D {
     if (this.stretches.has(k) || k < 1 || k > TOWER_N) return
     this.stretches.add(k)
     const t = this.course.towers[k]
-    const first = (t.leg - 1) * 3 + 1
     const st = generateStretch(this.course, this.seed, {
       tower: k,
-      leg: t.leg,
-      through: (k - first + 0.5) / 3,
       ease: this.ease,
       speed: this.speedAt(t.sIn),
       laneT: MOVES.laneT,
-      teach: k === 4 ? 'jump' : k === 7 ? 'roll' : undefined,
+      teach: TEACH_AT[k],
+      easeDensity: HELP.easeDensity,
+      heights: { drum: KUNGFU.bounceH, chop: KUNGFU.rebound, stomp: KUNGFU.stompH },
       skip: k === KITE_TOWER + 1 ? [this.kiteS[0] - 4, this.kiteS[1] + 10] : undefined,
     })
     for (const th of st.things) this.things.push({ ...th, ds: 0, popped: -1, wobble: 0 })
@@ -483,7 +499,8 @@ export class WallWorld implements World3D {
       this.setMode('run')
       // The quiet spell that eases the wall back starts now, so a link's easing gets its full 30 s.
       this.lastHitT = this.time
-      this.events.moment('go')
+      // Opening a later tower from a link starts with its actual move.
+      if (!this.things[0]?.teach && this.things[0]?.kind !== 'T') this.events.moment('go')
       this.stopMusic ??= wsfx.runMusic()
     }
     if (this.mode === 'run' && !r.air && r.roll <= 0 && this.kiteK < 0) wsfx.steps(r.v)
@@ -513,8 +530,9 @@ export class WallWorld implements World3D {
     const s0 = r.s - 12
     // (The run's things only show for the run: not in a film, the memory or the sky.)
     this.obstacles.root.visible = this.lanterns.root.visible = this.runShown && (this.mode === 'run' || this.mode === 'ready')
-    this.obstacles.sync(this.course, this.things, s0, r.s + 140, t)
+    this.obstacles.sync(this.course, this.things, s0, r.s + 140, t, r.s, this.planned)
     this.hou.flameAt(hand)
+    this.fx.trail(dt, hand, running ? r.chain : 0, running ? r.surge : 0)
     this.lanterns.sync(this.course, s0, r.s + 140, t, dt, hand)
     const p = this.course.at(r.s)
     this.lights.follow(p.x, p.y, p.z)
@@ -542,14 +560,37 @@ export class WallWorld implements World3D {
   /** The run, in small steps (fast enough that he can't pass through a basket between two frames). */
   private run(dt: number) {
     const r = this.runner
-    for (const a of this.queue) this.act(a)
+    for (const a of this.queue) {
+      this.planned = undefined
+      if (typeof a === 'string') this.act(a)
+      else this.aim(a)
+    }
     this.queue.length = 0
-    // Teaching a jump or a roll: time slows as the first one comes up, until he does it or is past.
+    if (this.planned && this.planned.s - r.s <= BEAT + 0.4 && !this.beforePad(this.planned)) {
+      const pad = this.planned
+      this.planned = undefined
+      this.aim(pad)
+    }
+    const next = this.things.find((th) => th.popped < 0 && th.s + th.ds > r.s + 0.4)
+    // Say the move while there's still time to find the landing. Slow down only on approach.
+    if (next && next.s - r.s < 23) {
+      if (next.teach && !this.warned.has(next.teach)) {
+        this.warned.add(next.teach)
+        this.events.moment(`teach-${next.teach}`)
+      }
+      if (!this.showedPad && next.kind === 'T') {
+        this.showedPad = true
+        this.events.moment('teach-pad')
+      }
+    }
+    // Teaching a move (a jump, a second jump, a roll, a chop): time slows as the first one comes up, until he does it
+    // or is past.
     const teach = this.things.find((th) => th.teach && !this.taught.has(th.teach) && th.s > r.s - 1 && th.s - r.s < 9)
     if (teach && teach.s - r.s < 7 && !this.taught.has(teach.teach!)) {
-      if (this.slow === 1) this.events.moment(teach.teach === 'jump' ? 'teach-jump' : 'teach-roll')
+      const m = teach.teach!
       this.slow = Math.max(MOVES.teachSlow, this.slow - dt * 3)
-      if ((teach.teach === 'jump' && r.air) || (teach.teach === 'roll' && r.roll > 0)) this.taught.add(teach.teach!)
+      // Give control back on input, so the first chop has the same snap as every later one.
+      if (m === 'jump' ? r.air : m === 'roll' ? r.roll > 0 : m === 'double' ? r.doubled : r.gate >= 0) this.taught.add(m)
     } else {
       if (teach === undefined) this.things.filter((th) => th.teach && th.s < r.s - 1).forEach((th) => this.taught.add(th.teach!))
       this.slow = Math.min(1, this.slow + dt * 4)
@@ -580,7 +621,7 @@ export class WallWorld implements World3D {
     r.v = r.v < want ? Math.min(want, r.v + RUN.ramp * 4 * h) : want
     const sPrev = r.s
     const latPrev = r.lat
-    r.s += r.v * h
+    r.s += r.v * h * (1 + (KUNGFU.dash - 1) * r.surge)
     r.across(h)
     // The ox plods on once he's close.
     for (const th of this.things) {
@@ -596,9 +637,25 @@ export class WallWorld implements World3D {
       if (th.popped >= 0) th.popped += h
       if (th.wobble > 0) th.wobble = Math.max(0, th.wobble - h)
     }
-    const contact = collide(this.things, sPrev, r.s, r.lat, latPrev, r.y, r.top, HELP.hitbox + this.ease * 0.04)
+    // A wall kick: his foot on the parapet.
+    if (r.kickT < 0) this.kickHit = false
+    else if (!this.kickHit && r.kickK >= 0.26) {
+      this.kickHit = true
+      c.pos(r.s, r.kickDir * (HALF - 0.1), r.y + 0.35, pt)
+      this.fx.boing(tmp.set(pt[0], pt[1], pt[2]))
+      wsfx.kick()
+    }
+    const contact = collide(this.things, sPrev, r.s, r.lat, latPrev, r.y, r.top, HELP.hitbox + this.ease * 0.04, r.air ? r.vy : 0, r.gate, KUNGFU.catch)
     const landed = r.step(h, () => contact.support)
-    if (landed) wsfx.land()
+    if (landed && !contact.bounce && !contact.stomp) {
+      if (r.air) wsfx.hop()
+      else wsfx.land()
+    }
+    if (this.kiteK < 0) {
+      if (contact.bounce) this.bounced(contact.bounce)
+      if (contact.stomp) this.stomped(contact.stomp)
+      if (contact.chopped) this.split(contact.chopped)
+    }
     // Up a cart's ramp: wooden knocks.
     if (contact.support > 0.05 && this.support <= 0.05 && !r.air) wsfx.ramp()
     this.support = contact.support
@@ -669,6 +726,50 @@ export class WallWorld implements World3D {
     this.events.section(this.section, i, this.lanterns.got)
   }
 
+  /** A drum and a gate both lead into the next flight. A fast drop adds height. */
+  private bounced(th: Live) {
+    const r = this.runner
+    const top = SIZE.T.top
+    r.y = top
+    r.bounce(KUNGFU.bounceH * (r.drop ? 1.18 : 1), th)
+    th.wobble = 0.5
+    this.course.pos(th.s, LANES[th.lane], top + 0.1, pt)
+    this.fx.boing(tmp.set(pt[0], pt[1], pt[2]))
+    wsfx.boing(r.chain)
+    this.events.moment('bounce')
+  }
+
+  /** He came down on a low thing: it pops and he hops off it. */
+  private stomped(th: Live) {
+    th.popped = 0
+    this.course.pos(th.s, LANES[th.lane], SIZE[th.kind].top, pt)
+    this.fx.pop(lookOf(th), tmp.set(pt[0], pt[1], pt[2]))
+    this.runner.y = SIZE[th.kind].top
+    this.runner.bounce(KUNGFU.stompH, th)
+    this.counts.stomps++
+    wsfx.thing[lookOf(th)]?.()
+    wsfx.hop()
+    this.events.moment('stomp')
+  }
+
+  /** Carry the swing out the other side with a fresh jump and wall kick. */
+  private split(th: Live) {
+    th.popped = 0
+    this.course.pos(th.s, LANES[th.lane], 1.055, pt)
+    this.fx.chop(tmp.set(pt[0], pt[1], pt[2]), this.course.at(th.s).h)
+    this.runner.bounce(KUNGFU.rebound, th)
+    this.counts.chopped++
+    wsfx.chop(this.runner.chain)
+    this.events.moment('chop')
+  }
+
+  /** Target a row, never a single plank. She can finish the swing in a different lane. */
+  private boardsAhead(): Live | undefined {
+    const r = this.runner
+    const reach = Math.max(8, r.v) * KUNGFU.chopReach
+    return this.things.find((th) => th.kind === 'K' && th.popped < 0 && th.lane === r.lane && th.s - r.s > -0.2 && th.s - r.s < reach)
+  }
+
   private bumped(th: Live, kind: 'bonk' | 'stumble') {
     const r = this.runner
     if (kind === 'bonk') {
@@ -684,6 +785,9 @@ export class WallWorld implements World3D {
       if (this.chase <= 0) {
         this.chase = CHASE_S
         this.chases++
+        // Enter on the unoccupied side. Otherwise a drum in the next lane can hide her face.
+        const next = this.things.find((t) => t.s > th.s && t.popped < 0)
+        this.cloudSide = Math.abs(r.lat) > 0.4 ? -Math.sign(r.lat) : next?.lane === 2 ? -1 : 1
         this.feng.giggle()
         if (this.chases % 2 === 1 && !speakingVoice()) void say(L.wall.puff[(this.chases >> 1) % L.wall.puff.length])
       }
@@ -705,8 +809,23 @@ export class WallWorld implements World3D {
   private act(a: Act) {
     // Hanging from the kite: only left and right.
     if (this.kiteK >= 0 && (a === 'up' || a === 'down')) return
+    // Jump into the boards, or dive through them from a drum. Changing lanes mid-swing is free.
+    const r = this.runner
+    if (a === 'up' || (a === 'down' && r.air)) {
+      const k = this.boardsAhead()
+      if (k) {
+        if (r.gate !== k.s) {
+          r.chop(k.s)
+          wsfx.swing()
+        }
+        return
+      }
+    }
+    // (Hanging from the kite there's no wall to kick.)
+    if (this.kiteK >= 0 && ((a === 'left' && this.runner.lane === 0) || (a === 'right' && this.runner.lane === 2))) return
     const did = this.runner.act(a)
-    if (did === 'lane') wsfx.swish()
+    if (did === 'kick') this.events.moment('kick')
+    else if (did === 'lane') wsfx.swish()
     else if (did === 'jump') wsfx.hop()
     else if (did === 'double') wsfx.double()
     else if (did === 'roll') wsfx.roll()
@@ -716,34 +835,39 @@ export class WallWorld implements World3D {
 
   // ---------------------------------------------------------------- where everything is
 
-  /** Feng Feng during the run: after a bonk he pops up behind Hou Hou, puffs at the flame, and drifts off again (the
-   *  chaser who never catches him). In the sky, he floats beside Hou Hou and puffs when she taps. */
+  /** Feng Feng during the run: after a bonk she pops up beside Hou Hou, puffs at the flame, and drifts off again (the
+   *  chaser who never catches him). In the sky, she floats beside Hou Hou and puffs when she taps. */
   private updateFeng(dt: number, t: number) {
-    this.feng.update(dt, t)
-    // (Film-size in the films and the sky, where she's a character in the shot; her own size chasing him, so she never
-    // hides the lane.)
-    this.feng.root.scale.setScalar(this.mode === 'run' || this.mode === 'ready' ? 1 : 1.7)
+    const f = this.feng
+    const root = f.root
+    const sky = this.mode === 'sky'
+    root.scale.setScalar(this.mode === 'run' || this.mode === 'ready' ? 1 : sky && this.tall ? 1.26 : 1.7)
     if (this.mode === 'sky') {
       this.fengPuffT -= dt
-      this.feng.puff(this.fengPuffT > 0 ? 1 : 0)
+      f.puff(this.fengPuffT > 0 ? 1 : 0)
+      // Keep the curls on our side of the lanterns while aiming at the leading light.
+      f.update(dt, t, tmp.copy(this.fx.windTarget).lerp(this.rig.camera.position, 0.31))
       return
     }
-    if (this.mode !== 'run') return
-    const r = this.runner
-    if (this.chase > 0) {
-      this.chase -= dt
+    if (this.mode === 'run' && this.chase > 0) {
+      const r = this.runner
+      this.chase = Math.max(0, this.chase - dt)
       const k = 1 - this.chase / CHASE_S
-      // In from above and behind, close behind him, then back up and away.
-      const near = Math.min(1, k * 4) * Math.min(1, this.chase * 2)
-      // (Up and off to one side of his lane, so she never hides what's coming.)
-      this.course.pos(r.s - 2 - (1 - near) * 6, r.lat * 0.5 + (r.lat > 0.5 ? -1.5 : 1.5), r.y + 1.9 + (1 - near) * 3, pt)
-      this.feng.root.visible = true
-      this.feng.root.position.set(pt[0], pt[1], pt[2])
-      this.feng.root.rotation.y = this.course.at(r.s).h + Math.PI
-      this.feng.puff(k > 0.25 && k < 0.8 ? 1 : 0)
-      if (k > 0.25 && k < 0.8) this.flame = Math.min(this.flame, 0.45)
-      if (this.chase <= 0) this.feng.root.visible = false
+      const near = Math.min(1, k * 4, this.chase * 1.9)
+      // Face in from the side of the path. Stay on the same side when she swipes past.
+      const x = this.cloudSide * ((this.tall ? 1.72 : 2.13) + (1 - near) * 3) + r.lat * 0.3
+      this.course.pos(r.s + 0.55, x, r.y * 0.52 + 1.5 + (1 - near) * 1.65, pt)
+      root.visible = this.chase > 0
+      root.position.set(...pt)
+      root.rotation.y = this.course.at(r.s).h - this.cloudSide * (0.75 + 0.28 * near)
+      const puff = k > 0.22 && k < 0.77
+      f.puff(puff ? 1 : 0)
+      if (puff && k > 0.3) this.flame = Math.min(this.flame, 0.45)
+      if (puff && k - dt / CHASE_S <= 0.22) wsfx.gust()
+      f.update(dt, t, this.hou.flameAt(hand))
+      return
     }
+    f.update(dt, t)
   }
 
 
@@ -792,6 +916,11 @@ export class WallWorld implements World3D {
       vy: r.vy,
       roll: r.roll > 0 ? 1 - r.roll / Math.max(0.05, MOVES.rollT) : 0,
       flip: r.flip,
+      kick: r.kickK,
+      kickDir: r.kickDir,
+      spin: r.spin,
+      chop: r.chopping,
+      squash: r.squash,
       hop: hop.k < 1 ? hop.dir : 0,
       hopK: hop.k,
       hit: r.hit,
@@ -818,7 +947,7 @@ export class WallWorld implements World3D {
     const tun = c.tunnelK(r.s + 1)
     const grade = c.at(r.s + 6).grade
     const center = tmp.set(pt[0], pt[1] + 0.9 + this.camY, pt[2])
-    const half = this.tall ? tmp2.set(2.3, 1.1, 4.2) : tmp2.set(3.4, 1.2, 5)
+    const half = this.tall ? tmp2.set(2.48, 1.1, 4.2) : tmp2.set(3.4, 1.2, 5)
     // (On the kite: wider and looking down more, so she sees the wall snaking over the mountains below.)
     half.multiplyScalar(1 + this.kiteCam * 0.35)
     // (Going down steep steps, the steps behind him rise up toward the camera: it must look down at least as steeply
@@ -845,7 +974,65 @@ export class WallWorld implements World3D {
 
   // ---------------------------------------------------------------- her finger and the keys
 
+  /** The next two beats are directly playable. Hit-test on press, before the pad moves
+   *  under her finger, and let any swipe override it. A tap elsewhere still jumps. */
+  private onPad(x: number, y: number): Live | undefined {
+    const r = this.runner
+    let best: Live | undefined
+    let distance = Infinity
+    for (const th of this.things) {
+      if ((th.kind !== 'K' && th.kind !== 'T') || th.popped >= 0 || th.s - r.s < 0.45 || th.s - r.s > BEAT * 2) continue
+      const center = this.padCenter(th)
+      const edge = this.padCenter(th, 0.78)
+      const radius = Math.max(this.w >= 768 && this.h >= 700 ? 44 : 36, Math.abs(edge.x - center.x))
+      const d = Math.hypot(x - center.x, (y - center.y) * (th.kind === 'K' ? 0.71 : 1))
+      if (d < radius && d < distance) {
+        best = th
+        distance = d
+      }
+    }
+    return best
+  }
+
+  private padCenter(th: Live, offset = 0) {
+    this.course.pos(th.s, LANES[th.lane] + offset, th.kind === 'K' ? 1.055 : SIZE.T.top, pt)
+    return this.toScreen(tmp.set(...pt))
+  }
+
+  /** Preserve the current landing when she picks the one after it. */
+  private beforePad(th: Live) {
+    return this.things.some((t) => t.s < th.s && t.popped < 0 && t.s > this.runner.s)
+  }
+
+  private aim(th: Live) {
+    const r = this.runner
+    if (this.kiteK >= 0 || th.popped >= 0 || th.s < r.s + 0.45) return this.act('up')
+    if (th.s - r.s > BEAT + 0.4 || this.beforePad(th)) {
+      this.planned = th
+      this.course.pos(th.s, LANES[th.lane], SIZE[th.kind].top, pt)
+      this.fx.twinkle(tmp.set(...pt))
+      wsfx.swish()
+      return
+    }
+    r.steer(th.lane)
+    if (th.kind === 'K') {
+      if (r.gate === th.s) return
+      r.chop(th.s)
+      wsfx.swing()
+    } else {
+      const airborne = r.air
+      r.aimDrum(th.s)
+      if (airborne) wsfx.swish()
+      else wsfx.hop()
+    }
+  }
+
+  private skyX = 0
+  private skyY = 0
   pointerDown(x: number, y: number) {
+    this.skyX = x
+    this.skyY = y
+    this.pressed = this.mode === 'run' && this.kiteK < 0 ? this.onPad(x, y) : undefined
     this.swipe.press(x, y, this.time)
   }
   pointerMove(x: number, y: number) {
@@ -855,12 +1042,13 @@ export class WallWorld implements World3D {
   pointerUp() {
     if (this.mode === 'sky') {
       this.swipe.release(this.time, SWIPE)
-      this.skyTap()
+      this.skyTap(this.skyX, this.skyY)
       return
     }
     if (this.swipe.release(this.time, SWIPE) === 'tap') {
       this.counts.taps++
-      this.ask('up')
+      if (this.pressed && this.mode === 'run') this.queue.push(this.pressed)
+      else this.ask('up')
     }
   }
   /** The screen's hold-to-skip (FilmOverlay). */
@@ -911,7 +1099,7 @@ export class WallWorld implements World3D {
       lane: r.lane,
       y: +r.y.toFixed(2),
       v: +r.v.toFixed(1),
-      state: { air: r.air, roll: r.roll > 0, drop: r.drop, stumble: r.hit === 'stumble', bonk: r.hit === 'bonk', invuln: r.invuln > 0 },
+      state: { air: r.air, roll: r.roll > 0, drop: r.drop, kick: r.kickT >= 0, spin: r.spinT >= 0, chop: r.chopping !== null, stumble: r.hit === 'stumble', bonk: r.hit === 'bonk', invuln: r.invuln > 0 },
       towersLit: this.lit.filter((k, i) => i > 0 && k > 0).length,
       lanterns: { got: this.lanterns.got, missed: this.lanterns.missed },
       ease: this.ease,
@@ -932,9 +1120,12 @@ export class WallWorld implements World3D {
       },
       fireballs: this.fx.flying,
       hits: { bonks: this.counts.bonks, stumbles: this.counts.stumbles },
+      kungFu: { chain: r.chain, best: r.bestChain, stomps: this.counts.stomps, chopped: this.counts.chopped, slow: +this.slow.toFixed(2) },
       counts: { swipes: { l: this.swipe.counts.left, r: this.swipe.counts.right, u: this.swipe.counts.up, d: this.swipe.counts.down }, keys: this.counts.keys, taps: this.counts.taps, ...r.counts },
       seed: this.seed,
       patterns: this.patterns,
+      ahead: this.things.filter((th) => th.popped < 0 && th.s + th.ds > r.s && th.s + th.ds < r.s + 36)
+        .map((th) => ({ kind: th.kind, look: lookOf(th), lane: th.lane, at: this.padCenter(th), ds: +(th.s + th.ds - r.s).toFixed(2) })),
       next: next ? { kind: next.kind, lane: next.lane, ds: +(next.s + next.ds - r.s).toFixed(1) } : null,
       hou: this.toScreen(this.hou.root.position),
       lanes: LANES,

@@ -1,6 +1,4 @@
 import baobao from './assets/baobao.webp'
-import beaconTower from './assets/beacon-tower.webp'
-import bgWall from './assets/bg-great-wall-wide.webp'
 import bunnies from './assets/bunny-twins.webp'
 import cheffu from './assets/cheffu.webp'
 import doudou from './assets/doudou.webp'
@@ -37,8 +35,6 @@ export const art = {
   colorShanghai,
   colorWall,
   baobao,
-  beaconTower,
-  bgWall,
   bunnies,
   cheffu,
   doudou,

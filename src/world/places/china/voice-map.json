@@ -1274,6 +1274,104 @@
     "file": "314f2ae9ee61.mp3"
   },
   {
+    "text": "Tap two times to jump extra high.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2712,
+    "file": "b65513c972eb.mp3"
+  },
+  {
+    "text": "Click two times to jump high.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2760,
+    "file": "b1a61fa37987.mp3"
+  },
+  {
+    "text": "Tap to chop the boards.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1776,
+    "file": "02372d545690.mp3"
+  },
+  {
+    "text": "Click to chop the boards.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2352,
+    "file": "8aeb84d0312b.mp3"
+  },
+  {
+    "text": "Tap the big drum.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1552,
+    "file": "b4302f9cd845.mp3"
+  },
+  {
+    "text": "Click the big drum.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2351,
+    "file": "9069409ef980.mp3"
+  },
+  {
+    "text": "Boing! A bouncy drum!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2304,
+    "file": "d117bdf72992.mp3"
+  },
+  {
+    "text": "Wheee! So high!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2640,
+    "file": "32036e1d5919.mp3"
+  },
+  {
+    "text": "Kung fu kick!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 1296,
+    "file": "96ce5077d5a3.mp3"
+  },
+  {
+    "text": "Off the wall! Hee hee!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 2784,
+    "file": "cb8e3ae2a936.mp3"
+  },
+  {
+    "text": "Hi-yah!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 816,
+    "file": "bc4e3a0aed86.mp3"
+  },
+  {
+    "text": "Chop chop! Hi-yah!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 1968,
+    "file": "72b8d13c6a65.mp3"
+  },
+  {
+    "text": "Kung fu monkey!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 1512,
+    "file": "6859548c495e.mp3"
+  },
+  {
+    "text": "Stomp! Hee hee!",
+    "voice": "houhou",
+    "sig": "52d59a76fc",
+    "ms": 1968,
+    "file": "6a7186ecaee9.mp3"
+  },
+  {
     "text": "Ee! Tower one!",
     "voice": "houhou",
     "sig": "52d59a76fc",
@@ -1545,125 +1643,6 @@
     "sig": "cee9bc9484",
     "ms": 2064,
     "file": "13714ba16141.mp3"
-  },
-  {
-    "text": "Oops! I knocked bricks off the Great Wall!",
-    "voice": "houhou",
-    "sig": "52d59a76fc",
-    "ms": 3801,
-    "file": "ad467c479c3e.mp3"
-  },
-  {
-    "text": "The wall is so long. Slide it to see more.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 3929,
-    "file": "344276260d46.mp3"
-  },
-  {
-    "text": "Slide the wall, or tap the arrow.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 3226,
-    "file": "3b64ba6a31ae.mp3"
-  },
-  {
-    "text": "Drag the wall, or click the arrow.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 2909,
-    "file": "293e4b711d11.mp3"
-  },
-  {
-    "text": "Hou Hou ran ahead. Follow him.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 3078,
-    "file": "8071fba29c91.mp3"
-  },
-  {
-    "text": "Red, gold, red, gold... what comes next?",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 4591,
-    "file": "560396bda99b.mp3"
-  },
-  {
-    "text": "Red, gold, gold, red, gold... what comes next?",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 6314,
-    "file": "50d6fff4bc38.mp3"
-  },
-  {
-    "text": "Red, gold, jade, red... what comes next?",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 4779,
-    "file": "f503aeb45044.mp3"
-  },
-  {
-    "text": "One more. What comes next?",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 3480,
-    "file": "c6bf1bd089eb.mp3"
-  },
-  {
-    "text": "Try the glowing brick.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 1618,
-    "file": "845db5aec613.mp3"
-  },
-  {
-    "text": "Yay! Thank you!",
-    "voice": "houhou",
-    "sig": "52d59a76fc",
-    "ms": 2280,
-    "file": "9b5b70b06cef.mp3"
-  },
-  {
-    "text": "Hee hee! The wall is getting strong!",
-    "voice": "houhou",
-    "sig": "52d59a76fc",
-    "ms": 2769,
-    "file": "a81010576e12.mp3"
-  },
-  {
-    "text": "Hooray! The whole wall is fixed!",
-    "voice": "houhou",
-    "sig": "52d59a76fc",
-    "ms": 3002,
-    "file": "1752ca43c660.mp3"
-  },
-  {
-    "text": "Tap the tower to light the signal fire.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 3143,
-    "file": "aa3653df600b.mp3"
-  },
-  {
-    "text": "Click the tower to light the signal fire.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 3011,
-    "file": "8d6eaef91c44.mp3"
-  },
-  {
-    "text": "Soldiers sent smoke signals tower to tower.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 3545,
-    "file": "58e051fe4bbf.mp3"
-  },
-  {
-    "text": "The message zoomed along the wall.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 2839,
-    "file": "fb43ae8a1044.mp3"
   },
   {
     "text": "Nee how! This is Chong-ching!",
