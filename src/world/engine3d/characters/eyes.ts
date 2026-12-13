@@ -151,7 +151,10 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   // Every raccoon's (2026-12-11, lookEye, from the user's two reference raccoons, then tuned by the user in the lab):
   // big, the iris a little toward the nose and looking a little down.
   raccoon: { color: '#3E2416', width: 1, height: 0.97, iris: 0.98, irisX: 0.5, pupil: 0.72, irisY: -0.18, hood: 0.05, cheek: 0, tilt: 2, spacing: 0.92 },
-  gecko: { color: '#A8661E', width: 1, height: 0.8, spacing: 0.98 },
+  // Every gecko's (2026-12-13, lookEye, matched to the user's reference gecko on Tuk the fire dancer): big and set wide
+  // apart, an amber iris that is mostly pupil, pushed toward the nose and tucked under both lids, so the white shows
+  // only as a crescent on the outer side.
+  gecko: { color: '#C26A1A', width: 1, height: 0.92, iris: 1.04, irisX: 0.14, pupil: 0.74, irisY: -0.27, hood: 0.24, cheek: 0.12, tilt: 4, spacing: 1.18 },
   // Every elephant's (2026-12-11, lookEye, tuned on the vet's elephant patient): the brow color from its fur (elephantEye).
   elephant: { color: '#3A2418', width: 0.95, height: 0.95, iris: 0.89, irisX: 0.2, pupil: 0.58, irisY: -0.3, hood: 0, cheek: 0.14, tilt: 8, spacing: 0.92 },
   // Every monkey's (2026-12-13, lookEye, matched on Muay Thai's coach to the user's reference monkey): big and wide
@@ -222,7 +225,7 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   hen: () => ({ style: 'round', lashes: true, brow: { style: 'line', color: '#A9794F', gap: 0.6, angle: -9, arch: 0.3, thickness: 1.15 } }),
   pelican: () => ({ style: 'round', brow: { style: 'soft', color: '#5A4A4A', thickness: 1.4 } }),
   tortoise: () => ({ style: 'round', brow: { style: 'swoop', color: '#3E2A22', angle: -11, gap: 2.1, length: 1.1, thickness: 0.65, arch: 0.36, peak: 0.65, soft: 0.2, hairs: 0.05 } }),
-  gecko: ({ dark }) => ({ style: 'round', brow: { style: 'dot', color: dark, gap: 0.7, slide: 0.22, length: 0.88, angle: 9 } }),
+  gecko: (look) => geckoEye(look.fur),
   bear: (look) => bearEye(look.fur),
   polarbear: (look) => bearEye(look.fur),
   puppy: (look) => dogEye(look.fur),
@@ -236,6 +239,18 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
 function ponyBrow(mane: string): string {
   const [h, s, l] = hsl(mane)
   return hslHex(h, Math.min(0.5, s), Math.min(0.3, l * 0.62))
+}
+
+/** Every gecko's eyes (2026-12-13, matched to the user's reference gecko, tuned in the lab on Tuk): round (lashes are each look's own),
+ *  and no hair brows: a thin soft arc in the skin's own hue a shade darker, close over the eye, reads as the fold of
+ *  skin over a gecko's eye. The shape is ROUND_EYE.gecko. */
+export const GECKO_BROW: Partial<BrowProps> = { style: 'soft', gap: 0.3, angle: -10, length: 1.1, thickness: 0.7, arch: 0.4, peak: 0.5, inner: 0.2, outer: 0.2, soft: 0.3 }
+
+/** A gecko's eyes in its own colors: the amber iris on every gecko; the fold over the eye its skin a shade darker and
+ *  a little muted (Tuk's blue #86A8E8 gives about #5F80C8). */
+export function geckoEye(fur: string): Partial<EyeProps> {
+  const [h, s, l] = hsl(fur)
+  return { style: 'round', brow: { ...GECKO_BROW, color: hslHex(h, s * 0.72, l * 0.8) } }
 }
 
 /** A monkey's eyes in its own colors: the iris a dark olive brown a little yellower than the fur, the brows the fur a
@@ -321,7 +336,7 @@ export const EYE_RANGE = {
   hood: [0, 0.6],
   cheek: [0, 0.6],
   tilt: [-4, 16],
-  spacing: [0.77, 1.045],
+  spacing: [0.77, 1.3],
   y: [-0.1, 0.1],
   lashCount: [2, 7],
   lashLength: [0.6, 1.8],
