@@ -1,0 +1,10 @@
+{
+  "title": "Frame-rate reports: lag and stalls",
+  "checkIn": "fix",
+  "kaylee": "Nothing changes in the game. The reports now catch a scene that holds 60 fps but trails your finger.",
+  "questions": [],
+  "scenes": [
+    { "label": "The Thailand map", "hash": "#/world/thailand/hub/map" },
+    { "label": "Nan: the map", "hash": "#/world/thailand/nan-trip/map" }
+  ]
+}
