@@ -14,7 +14,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import type { WebGLRenderer } from 'three'
 import type { Line } from '../../../../../sdk'
-import { LOOKS } from '../../characters/looks'
 import { Anchors } from '../../../../engine3d/Anchors'
 import { View3D, type RenderMode, type World3D } from '../../../../engine3d/View3D'
 import { ANCHORS as HOUSE_ANCHORS, House } from '../hub/house'
@@ -127,7 +126,7 @@ export function MallLoop({ section, socks, hair, pizza, photos, replay, covered,
     trip.setGift(box.root, box.lid)
     const nick = house.family.get('nick')
     if (leg === 'home' && nick && st.hair) {
-      wearHair(nick.rig, LOOKS.nick, st.hair, house.kit.bag)
+      wearHair(nick.rig, st.hair, house.kit.bag)
       trip.daddyHair = true
     }
     return house

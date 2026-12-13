@@ -18,7 +18,6 @@
 import { Color, Raycaster, Vector3, type Object3D, type WebGLRenderer } from 'three'
 import { clamp, sounds, spendHint, type Line } from '../../../../../../sdk'
 import type { Avatar } from '../../../characters/avatar'
-import { LOOKS } from '../../../characters/looks'
 import type { Member } from '../../../characters/member'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import type { Roam, Shot } from '../../../../../engine3d/camera'
@@ -181,7 +180,7 @@ export class BigFrame extends Stage {
     scene.add(kaylee.root, this.ji.root)
     wearSocks(kaylee, SOCK_COLORS[start.socks] ?? SOCK_COLORS.pink, bag)
     // Dad keeps the hairdo she gave him at the barber's.
-    wearHair(this.nick.rig, LOOKS.nick, start.hair ?? '', bag)
+    wearHair(this.nick.rig, start.hair ?? '', bag)
     this.put(this.ji, MOMMY.at[0], 0.5, MOMMY.at[1], 'sit', MOMMY.face)
     this.toys = new FrameToys(this.f, this.pool, this.nick, scene, bag, { giggle: () => sfx.giggle(), bonk: (big) => this.bonk(big) })
     this.marker = new TapMarker(bag)

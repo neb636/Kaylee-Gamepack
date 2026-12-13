@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { camLab } from '../../engine3d/camLab'
-import { IconButton } from '../ui'
+import { Card, IconButton, Toast } from '../ui'
 import { Guides } from './Guides'
 import { frameById, freshCamera, STATE_KEYS, fromParams, toOverride, untouched, writeHash, type CamView, type Frame } from './link'
 import { CamPanel } from './Panel'
@@ -214,11 +214,11 @@ export default function CameraLab({ place, params, host }: { place: string; para
           host,
         )}
         {!panel && (
-          <div className="cam-panel cl-card cm-open">
+          <Card className="cam-panel cm-open">
             <IconButton icon="panelR" label="Show the camera lab" onClick={() => setPanel(true)} />
-          </div>
+          </Card>
         )}
-        {toast && <div className="cl-toast cm-toast">{toast}</div>}
+        {toast && <Toast className="cm-toast">{toast}</Toast>}
       </main>
       {panel && <CamPanel place={place} view={view} set={set} ab={ab} setAb={setAb} orbit={orbit} setOrbit={setOrbit} frozen={frozen} onHide={() => setPanel(false)} toast={showToast} screen={screen} />}
     </div>

@@ -12,6 +12,7 @@ import { burst, clamp, damp, say, spendHint, useAlive, useElementSize, useLandsc
 import { afterTalk } from '../../../../kit/Guide'
 import { knobs } from '../../../../kit/knobs'
 import { PromptBubble } from '../../../../kit/Stage'
+import { tapMin } from '../../../../kit/tapMin'
 import { L } from '../../lines'
 import { BaoBao } from '../../puppets/BaoBao'
 import { HouHou } from '../../puppets/HouHou'
@@ -99,7 +100,7 @@ export function Party({ start, onSection, onDone, setProgress }: ActivityProps &
 
   // --- layout, from the field's size ---------------------------------------------------------------------------
   const ready = fw > 0 && fh > 0
-  const target = Math.min(fw, fh) < 500 ? 64 : 88
+  const target = tapMin(fw, fh)
   const tableTop = fh * 0.7
   const tableL = fw * 0.04
   const tableW = fw * 0.92

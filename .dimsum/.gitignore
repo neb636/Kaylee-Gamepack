@@ -1,0 +1,4 @@
+*.local.*
+.status.json
+.sdk/
+node_modules/

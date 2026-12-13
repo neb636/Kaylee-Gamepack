@@ -7,19 +7,29 @@
 // a link that reproduces the feel, and a note listing the changed numbers for an agent to bake in. What changed stays
 // in the address bar (feel.<group>.<knob>=n) and comes along to another scene. Not something Kaylee plays: World.tsx
 // loads it lazily, only when the link asks for it.
+//
+// Inside DimSum (the lab extension, .dimsum/extensions/lab/) two more: Save writes the changed numbers straight into
+// their knobs' `value`s in the source (`lab.saveKnobs`, labs/bake/knobs.ts), and "Ask agent" takes the note to the lab's
+// own agent beside it instead of the clipboard. While that agent is working, Save waits for its turn to end ("Saves when
+// the agent finishes", M4), so the turn's Undo never takes your numbers too. Deployed and on the iPad they aren't there,
+// and Copy works as before.
 import { shareLab } from '../share'
+import { askAgent, callLabOrThrow, offers, useLabHost, useLabSaved } from '../bridge/host'
+import { COMPOSER, LAB_METHODS, QUEUED_NOTE, isQueued, isSolo, type KnobEdit, type Queued, type SaveKnobsResult } from '../bridge/protocol'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { worldLink } from '../../../router'
 import { feelLab, isFeelParam, type KnobGroup, type KnobSpec } from '../../kit/knobs'
 import { sectionsFor } from '../../registry'
 import { ScenePicker, sceneHere } from '../ScenePicker'
 import { TUNED } from './tuned.gen'
-import { IconButton, Section } from '../ui'
+import { Button, Card, Chip, IconButton, PanelHead, Section, Toast } from '../ui'
 import '../lab.css'
 
 const COLORS = ['#ff5fa2', '#7a5cff', '#20a39e', '#f2a541', '#8a8a93', '#3b82f6']
 const SPAN = 6
 const fmt = (n: number, step = 0.01) => String(+n.toFixed(Math.max(0, Math.min(4, Math.ceil(-Math.log10(step))))))
+/** The number as the source will have it (no float noise), so the slider matches the saved value exactly. */
+const asWritten = (n: number) => +n.toPrecision(12)
 const changedIn = (g: KnobGroup) => Object.entries(g.specs).filter(([k, s]) => g.values[k] !== s.value).length
 
 /** A hash's query with its feel params swapped for `feel` (commas stay readable, as in router.worldLink). */
@@ -50,11 +60,19 @@ export default function FeelLab({ place }: { place?: string }) {
   const [notes, setNotes] = useState(true)
   const [toast, setToast] = useState<string | null>(null)
   const toastTimer = useRef(0)
-  const say = (t: string) => {
+  const say = (t: string, ms = 1800) => {
     setToast(t)
     clearTimeout(toastTimer.current)
-    toastTimer.current = window.setTimeout(() => setToast(null), 1800)
+    toastTimer.current = window.setTimeout(() => setToast(null), ms)
   }
+  // Inside DimSum: Save and Ask agent.
+  const framed = useLabHost().status === 'framed'
+  const canSave = framed && offers(LAB_METHODS.saveKnobs)
+  const canAsk = framed && (offers(LAB_METHODS.ask) || offers(COMPOSER.setDraft))
+  const [saving, setSaving] = useState(false)
+  // The live numbers a save sent, by group.key: a slider that moved since keeps its newer number.
+  const sentRef = useRef(new Map<string, number>())
+  const [waiting, setWaiting] = useState(false)
 
   // A link the lab didn't write (opened by a link over a game that's already running, pasted, or another feel link):
   // its numbers first, before the address bar is written from the knobs below. (Layout effects run before effects; the
@@ -103,9 +121,59 @@ export default function FeelLab({ place }: { place?: string }) {
       if (same.length) lines.push(`  unchanged: ${same.map(([k, s]) => `${k} ${fmt(s.value, s.step)}`).join(', ')}`)
     }
     if (!touched.length) lines.push('(nothing changed)')
-    lines.push(`Bake the changed numbers into those knobs' \`value\`s. Lab link: ${link()}`)
+    lines.push(touched.length ? `Bake the changed numbers into those knobs' \`value\`s. Lab link: ${link()}` : `Lab link: ${link()}`)
     return lines.join('\n')
   }
+
+  const ask = () => {
+    askAgent(forAgent()).then(
+      () => say('In the agent’s prompt: add to it, then Send'),
+      (error: unknown) => say(`Couldn’t reach the agent: ${error instanceof Error ? error.message : String(error)}`, 4000),
+    )
+  }
+  // Every changed number, here or in a scene tuned before this one (like the note), straight into the source.
+  const changed = feelLab.groups().reduce((n, g) => n + changedIn(g), 0)
+  const save = async () => {
+    const edits: KnobEdit[] = feelLab.groups().flatMap((g) =>
+      Object.entries(g.specs)
+        .filter(([k, s]) => g.values[k] !== s.value)
+        .map(([k, s]) => ({ file: g.file, group: g.id, key: k, from: s.value, to: asWritten(g.values[k]) })),
+    )
+    if (!edits.length) return say('Nothing changed to save')
+    // The live numbers as sent (before rounding).
+    sentRef.current = new Map(feelLab.groups().flatMap((g) => Object.keys(g.specs).map((k) => [`${g.id}.${k}`, g.values[k]] as const)))
+    setSaving(true)
+    try {
+      const result = await callLabOrThrow<SaveKnobsResult | Queued>(LAB_METHODS.saveKnobs, { edits })
+      if (isQueued(result)) {
+        setWaiting(true)
+        say(QUEUED_NOTE, 4000)
+      } else saved(result)
+    } catch (error) {
+      say(`Couldn’t save: ${error instanceof Error ? error.message : String(error)}`, 5000)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  /** What a save put into the source (at once, or after the agent's turn), and what it didn't. */
+  function saved({ saved, refused }: SaveKnobsResult) {
+    const sent = sentRef.current
+    // The slider takes the number exactly as the source has it now (the game's code reloads with it as its own),
+    // unless it moved again while the save was on its way: then the newer number stays, still to be saved.
+    for (const e of saved) if (sent.get(`${e.group}.${e.key}`) === feelLab.groups().find((g) => g.id === e.group)?.values[e.key]) feelLab.set(e.group, e.key, e.to)
+    const files = [...new Set(saved.map((e) => e.file.split('/').pop()))].join(', ')
+    const done = saved.length ? `Saved ${saved.length} into ${files}` : ''
+    const not = refused.map((e) => `${e.group}.${e.key}: ${e.message}`)
+    if (!not.length) say(done)
+    else say([done, `Not saved (Ask agent): ${not.join('; ')}`].filter(Boolean).join('. '), 6000)
+  }
+  // A save that waited for the agent went in.
+  useLabSaved((note) => {
+    if (note.method !== LAB_METHODS.saveKnobs) return
+    setWaiting(false)
+    saved(note.result)
+  })
 
   if (!open)
     return (
@@ -117,16 +185,11 @@ export default function FeelLab({ place }: { place?: string }) {
     )
 
   return (
-    <aside className="cam-panel cl-card cl-panel feel-panel" onPointerDown={(e) => e.stopPropagation()}>
-      <div className="cl-head">
-        <div className="cl-logo">🎛️</div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="cl-title">Feel lab</div>
-          <div className="cl-sub">Play with one hand, tune with the other</div>
-        </div>
+    <Card as="aside" className="cam-panel cl-panel feel-panel" onPointerDown={(e) => e.stopPropagation()}>
+      <PanelHead logo="🎛️" title="Feel lab" sub="Play with one hand, tune with the other">
         <IconButton icon="panelR" label="Hide the panel" small onClick={() => setOpen(false)} />
-        <IconButton icon="x" label="Close the feel lab" small onClick={() => (location.hash = withFeel(location.hash, {}))} />
-      </div>
+        {!isSolo() && <IconButton icon="x" label="Close the feel lab" small onClick={() => (location.hash = withFeel(location.hash, {}))} />}
+      </PanelHead>
       <div className="cl-panel-scroll">
         {place && <ScenePicker place={place} open={go} mark={mark} openPlace={(pl, act, sec) => (location.hash = worldLink(pl, act, sec, { feel: '1', ...feelLab.params() }))} />}
         {watchers.length > 0 && groups.length > 0 && (
@@ -143,9 +206,9 @@ export default function FeelLab({ place }: { place?: string }) {
                 <div className="cl-sub">This part has no feel numbers. The tuning is in:</div>
                 <div className="cl-chips feel-elsewhere">
                   {elsewhere.map((s) => (
-                    <button key={s.id} className="cl-chip" onClick={() => go(activity!, s.id)}>
+                    <Chip key={s.id} onClick={() => go(activity!, s.id)}>
                       {s.name.split(':')[0]}
-                    </button>
+                    </Chip>
                   ))}
                 </div>
               </>
@@ -159,27 +222,41 @@ export default function FeelLab({ place }: { place?: string }) {
         ))}
       </div>
       <div className="cm-actions feel-actions">
-        <button className="cl-chip" aria-pressed={notes} onClick={() => setNotes((n) => !n)}>
+        <Chip aria-pressed={notes} onClick={() => setNotes((n) => !n)}>
           Notes
-        </button>
-        <button
-          className="cl-btn"
+        </Chip>
+        <Button
           onClick={() => {
             feelLab.reset()
             say('Back to the game’s numbers')
           }}
         >
           Reset
-        </button>
-        <button className="cl-btn" onClick={() => copy(link(), 'Link')}>
+        </Button>
+        <Button onClick={() => copy(link(), 'Link')}>
           Copy link
-        </button>
-        <button className="cl-btn" onClick={() => copy(forAgent(), 'Feel lab changes')}>
-          Copy for agent
-        </button>
+        </Button>
+        {canAsk ? (
+          <Button onClick={ask}>
+            Ask agent
+          </Button>
+        ) : (
+          <Button onClick={() => copy(forAgent(), 'Feel lab changes')}>
+            Copy for agent
+          </Button>
+        )}
+        {canSave && (
+          <Button primary
+            disabled={saving || waiting || !changed}
+            title={waiting ? `${QUEUED_NOTE}: then they go into the game's code` : "Write the changed numbers into the game's code"}
+            onClick={() => void save()}
+          >
+            {saving ? 'Saving…' : waiting ? 'Waiting…' : 'Save'}
+          </Button>
+        )}
       </div>
-      {toast && <div className="cl-toast feel-toast">{toast}</div>}
-    </aside>
+      {toast && <Toast className="feel-toast">{toast}</Toast>}
+    </Card>
   )
 }
 

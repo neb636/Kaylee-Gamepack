@@ -13,6 +13,8 @@
 import { motion, useAnimationControls, useMotionValue, type MotionValue, type TargetAndTransition } from 'motion/react'
 import { memo, useEffect, useId, useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
 import { lerp, say, sounds, useElementSize } from '../../../../../sdk'
+import { Poke } from '../../../../kit/Poke'
+import { tapMin } from '../../../../kit/tapMin'
 import { L } from '../../lines'
 import { INK } from '../../puppets/ink'
 import { isfx } from '../ice/sfx'
@@ -100,36 +102,6 @@ export function cityLayout(W: number, H: number) {
   }
 }
 export type CityLayout = ReturnType<typeof cityLayout>
-
-/** A finger-sized place to press for a thing drawn smaller than that: at least 88px each way on an iPad or a Mac,
- *  64px on a phone. */
-const MIN = typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) < 500 ? 64 : 88
-const PAD = `min(0px, (100% - ${MIN}px) / 2)`
-const HIT: CSSProperties = { position: 'absolute', top: PAD, bottom: PAD, left: PAD, right: PAD }
-
-/** Something in the scene she can poke: it plays `sound` and does `move`. Its own layer, so the scene never redraws. */
-function Poke({ name, sound, move, still, style, children }: { name: string; sound: () => void; move: TargetAndTransition; still?: boolean; style: CSSProperties; children?: ReactNode }) {
-  const c = useAnimationControls()
-  return (
-    <motion.div
-      animate={c}
-      data-poke={name}
-      onClick={
-        still
-          ? undefined
-          : (e) => {
-              e.stopPropagation()
-              sound()
-              void c.start(move)
-            }
-      }
-      style={{ position: 'absolute', willChange: 'transform', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer', ...style }}
-    >
-      {children}
-      {!still && <div style={HIT} />}
-    </motion.div>
-  )
-}
 
 const TWINKLE: TargetAndTransition = { scale: [1, 1.16, 0.95, 1], rotate: [0, -6, 4, 0], transition: { duration: 0.6 } }
 const SWING: TargetAndTransition = { rotate: [0, 16, -11, 6, -3, 0], transition: { duration: 1.3, ease: 'easeOut' } }
@@ -701,7 +673,7 @@ function CableCar({ lay, x, y, riders, glow, onTap, still }: { lay: CityLayout; 
     }
     void c.start(SWAY)
   }, [riders, c])
-  const pad = Math.max(0, (MIN - lay.cw) / 2)
+  const pad = Math.max(0, (tapMin() - lay.cw) / 2)
   return (
     <motion.div style={{ position: 'absolute', left: 0, top: 0, width: lay.cw, height: lay.ch, x, y, willChange: 'transform', zIndex: 3 }}>
       <motion.div animate={c} style={{ position: 'absolute', inset: 0, transformOrigin: '50% 2%' }}>
@@ -728,8 +700,8 @@ function CableCar({ lay, x, y, riders, glow, onTap, still }: { lay: CityLayout; 
 function Door({ lay, open, glow, onTap, still }: { lay: CityLayout; open?: boolean; glow?: boolean; onTap?: () => void; still?: boolean }) {
   const { door: d, s } = lay
   const id = useId().replace(/:/g, '')
-  const padX = Math.max(0, (MIN - d.w) / 2) + d.w * 0.15
-  const padY = Math.max(0, (MIN - d.h) / 2) + d.h * 0.06
+  const padX = Math.max(0, (tapMin() - d.w) / 2) + d.w * 0.15
+  const padY = Math.max(0, (tapMin() - d.h) / 2) + d.h * 0.06
   return (
     <div style={{ position: 'absolute', left: d.x, top: d.y, width: d.w, height: d.h, perspective: d.w * 6, zIndex: 2 }}>
       {/* the light inside, and spilling out over the deck */}

@@ -173,7 +173,10 @@ export class OpenWater implements BayPart {
     const R = 0.24 * nick.height
     this.shades = new Group()
     this.shades.add(solid(merge([...[-1, 1].flatMap((s) => [P.rbox(0.19, 0.13, 0.04, 0.04, '#3A3350', { at: [s * 0.37 * R, 0, 0], rot: [0, s * 0.35, 0] }), P.box(0.05, 0.03, 0.03, PAL.hotpink, { at: [s * 0.48 * R, 0.05, -0.02] })]), P.box(0.1, 0.03, 0.03, PAL.hotpink, { at: [0, 0.03, 0.01] })]), bag, 1.5))
-    this.shades.position.set(0, R * 0.92 + 0.12 * R, R * 0.93)
+    // Over his eyes: the vinyl toy says where they are (rig.spots), a code-built head has them at 1.04 R.
+    const eyes = nick.rig.spots?.eyes
+    if (eyes) this.shades.position.set(eyes[0], eyes[1], eyes[2] + 0.04)
+    else this.shades.position.set(0, R * 0.92 + 0.12 * R, R * 0.93)
     nick.rig.head.add(this.shades)
     const ji = bay.rider('ji').char
     // Mom says where her head is under her bun (rig.spots).

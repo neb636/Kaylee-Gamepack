@@ -85,7 +85,7 @@ Fixes go faster: you ask, the AI fixes it with a short before-and-after clip, yo
 - `scripts/table-read.mjs`, `scripts/reel.mjs`, `scripts/review.mjs`: the review tools (hear the script, watch the
   game, one review page per PR).
 - `art/STYLE.md`: the art style prompt. `art/source/`: full-size art (per-country originals are git-ignored scratch;
-  the app uses small webp copies).
+  the app uses small webp copies), and the final Blender files of the modelled characters (`art/source/models/`).
 - `.github/workflows/`:
   - `ci.yml`: `npm run check` (verify + every Playwright spec) and the analytics check
   - `preview.yml`: PR previews (records new voice lines), with the review page at `<preview>/review/`

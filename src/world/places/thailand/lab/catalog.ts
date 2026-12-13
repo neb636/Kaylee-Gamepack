@@ -95,13 +95,14 @@ export interface CastEntry {
 }
 
 const family: CastEntry[] = [
-  // Kaylee and Mom are modelled vinyl toys from Tripo3D (characters/model.ts, characters/mom-model.ts), so they have no
-  // look of their own here.
+  // Kaylee, Mom and Dad are modelled vinyl toys from Tripo3D (characters/model.ts, mom-model.ts, dad-model.ts), so they
+  // have no look of their own here.
   { id: 'kaylee', name: 'Your unicorn', who: 'Her, a lilac unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'kaylee', src: 'characters/model.ts', color: '#C9B6F0' },
   ...FAMILY.map((m): CastEntry =>
     m.id === 'ji'
       ? { id: m.id, name: m.name, who: 'Your mom, a cream unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'member', voice: 'ji', src: 'characters/mom-model.ts', color: '#FACCA2' }
-
+      : m.id === 'nick'
+      ? { id: m.id, name: m.name, who: 'Your dad, a mint unicorn (the vinyl toy, modelled in Tripo3D)', group: 'family', kind: 'member', voice: 'nick', src: 'characters/dad-model.ts', color: '#CDDEC8' }
       : { id: m.id, name: m.name, who: m.who, group: 'family', kind: 'member', look: LOOKS[m.id], voice: m.id, src: 'characters/looks.ts', color: LOOKS[m.id].fur },
   ),
 ]
@@ -235,6 +236,16 @@ export const CAST: CastEntry[] = [...family, ...trip, ...mall, ...nan, ...samet,
 /** Everyone in a country (`all`: everyone). */
 export const castIn = (country: Country | 'all') => (country === 'all' ? CAST : CAST.filter((c) => countryOf(c) === country))
 export const castById = (id: string | undefined) => CAST.find((c) => c.id === id)
+/** The file a character is defined in, from the repo's root: `src` is relative to thailand/ (`../poles/...` for the
+ *  other countries), so this resolves the `..`. */
+export function sourceOf(entry: CastEntry): string {
+  const out: string[] = []
+  for (const part of `src/world/places/thailand/${entry.src}`.split('/')) {
+    if (part === '..') out.pop()
+    else if (part && part !== '.') out.push(part)
+  }
+  return out.join('/')
+}
 
 /** Kaylee's outfits (what she wears on each trip and at each HarborLand game). */
 export const OUTFITS: Variant[] = [

@@ -1,11 +1,15 @@
 // The labs' shared top bar: one strip across every lab (characters, camera, feel, dialogue) with a tab for each, so the
 // four feel like one place instead of four links. Each tab keeps your place: camera and feel open on the scene you're
 // on (the game keeps running: World.tsx keeps its element), dialogue opens that game's script, characters the last one
-// you looked at. #/world/lab opens the lab you used last. For you, not for Kaylee.
+// you looked at. #/world/lab opens the lab you used last, #/world/lab/<tab> that one. In DimSum each lab is a tab of its
+// own, so there (`?lab=solo`) this draws nothing: it only remembers where you are and connects to DimSum. For you, not
+// for Kaylee.
 import { useEffect } from 'react'
 import { go, worldLink } from '../../router'
 import { isFeelParam } from '../kit/knobs'
 import { firstScene, sceneHere } from './ScenePicker'
+import { useLabHost } from './bridge/host'
+import { LAB_TABS, isSolo } from './bridge/protocol'
 import './lab.css'
 
 export type LabTab = 'characters' | 'camera' | 'feel' | 'dialogue'
@@ -175,8 +179,12 @@ export function LabBar({ active, place, activity, section }: { active: LabTab; p
   }, [active, place, activity, section])
 
   const here = { place, activity }
+  // Inside DimSum the bar says which worktree and branch this lab is (each worktree runs its own dev server).
+  const host = useLabHost()
+  const ws = host.status === 'framed' ? host.context.workspace : undefined
+  if (isSolo()) return null
   return (
-    <header className="lab-bar">
+    <header className={ws ? 'lab-bar framed' : 'lab-bar'}>
       <button
         className="lab-home"
         aria-label="Back to the world map"
@@ -213,15 +221,28 @@ export function LabBar({ active, place, activity, section }: { active: LabTab; p
           </a>
         ))}
       </nav>
+      {ws && (
+        <span className="lab-where" data-testid="lab-where" title={`DimSum: ${ws.worktree ? 'worktree' : 'checkout'} ${ws.name}${ws.branch ? ` on ${ws.branch}` : ''}`}>
+          {/* A worktree named after its branch (wb/session-1 → wb-session-1) shows the branch alone. */}
+          {ws.branch && ws.branch.replace(/[/\\]/g, '-') === ws.name ? (
+            ws.branch
+          ) : (
+            <>
+              {ws.name}
+              {ws.branch ? <span className="lab-where-branch"> · {ws.branch}</span> : null}
+            </>
+          )}
+        </span>
+      )}
     </header>
   )
 }
 
-/** #/world/lab: the lab you used last (the character lab the first time). */
-export function LabStart() {
+/** #/world/lab: the lab you used last (the character lab the first time); #/world/lab/<tab>: that one, where you left it. */
+export function LabStart({ tab: asked }: { tab?: string }) {
   useEffect(() => {
-    const tab = recall().tab ?? 'characters'
+    const tab = LAB_TABS.find((t) => t === asked) ?? recall().tab ?? 'characters'
     location.replace(labLink(tab, {}))
-  }, [])
+  }, [asked])
   return null
 }

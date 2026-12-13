@@ -1,8 +1,8 @@
 // Who lives in the Bamboo Forest besides Bao Bao: a frog on a rock and a butterfly. Both wear China's brown ink line,
 // like the puppets, and each is its own small layer, so a hop or a flutter never redraws the big scene (docs/art.md).
 import { motion, useAnimationControls } from 'motion/react'
+import { TapPad } from '../../../../kit/Poke'
 import { EYE, INK } from '../../puppets/ink'
-import { HIT } from './hit'
 import { bsfx } from './sfx'
 
 const ink = { stroke: INK, strokeWidth: 4, strokeLinejoin: 'round', strokeLinecap: 'round' } as const
@@ -25,7 +25,7 @@ export function Frog({ size, still }: { size: string; still?: boolean }) {
       }
       style={{ position: 'relative', width: size, transformOrigin: '50% 100%', willChange: 'transform', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer' }}
     >
-      {!still && <div style={HIT} />}
+      {!still && <TapPad />}
       <svg viewBox="0 0 100 80" aria-hidden style={{ width: '100%', display: 'block', overflow: 'visible', pointerEvents: 'none' }}>
       {/* back legs */}
       <path d="M22 62 C8 60 4 70 12 74 H34Z M78 62 C92 60 96 70 88 74 H66Z" fill="#6CC36E" {...ink} />
@@ -65,7 +65,7 @@ export function Butterfly({ still }: { still?: boolean }) {
         }
         style={{ position: 'relative', width: '7cqmin', minWidth: 44, padding: '1.5cqmin', boxSizing: 'content-box', willChange: 'transform', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer' }}
       >
-        {!still && <div style={HIT} />}
+        {!still && <TapPad />}
         <motion.svg viewBox="0 0 80 64" aria-hidden animate={{ scaleX: [1, 0.35, 1] }} transition={{ duration: 0.4, repeat: Infinity }} style={{ width: '100%', display: 'block', overflow: 'visible', willChange: 'transform' }}>
           <path d="M40 30 C30 6 6 2 6 20 C6 32 22 36 40 34Z M40 30 C50 6 74 2 74 20 C74 32 58 36 40 34Z" fill="#FF9CC2" {...ink} />
           <path d="M40 34 C26 34 14 42 18 52 C22 62 36 54 40 40Z M40 34 C54 34 66 42 62 52 C58 62 44 54 40 40Z" fill="#D9CCFF" {...ink} />
