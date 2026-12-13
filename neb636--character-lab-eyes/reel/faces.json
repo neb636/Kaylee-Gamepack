@@ -1,10 +1,10 @@
 {
   "kind": "reel",
   "name": "faces",
-  "title": "12 faces, before and after",
+  "title": "10 faces, before and after",
   "video": "faces.mp4",
   "gif": "faces.gif",
-  "seconds": 22,
+  "seconds": 19,
   "browser": "webkit",
   "viewport": "studio",
   "moments": [
@@ -27,63 +27,51 @@
       "seconds": 1.6
     },
     {
-      "name": "Village cat",
-      "status": "ok",
-      "start": 4.800000000000001,
-      "seconds": 1.6
-    },
-    {
       "name": "Pebble",
       "status": "ok",
-      "start": 6.4,
+      "start": 4.8,
       "seconds": 1.6
     },
     {
       "name": "Monty",
       "status": "ok",
-      "start": 8,
+      "start": 6.4,
       "seconds": 1.6
     },
     {
       "name": "Lulu's chick",
       "status": "ok",
-      "start": 9.600000000000001,
+      "start": 8.0,
       "seconds": 1.6
     },
     {
       "name": "Arctic fox (winter)",
       "status": "ok",
-      "start": 11.200000000000001,
-      "seconds": 1.6
-    },
-    {
-      "name": "Jip",
-      "status": "ok",
-      "start": 12.8,
+      "start": 9.6,
       "seconds": 1.6
     },
     {
       "name": "Bao Bao",
       "status": "ok",
-      "start": 14.4,
+      "start": 11.2,
       "seconds": 1.6
     },
     {
       "name": "Ye Ye",
       "status": "ok",
-      "start": 16,
+      "start": 12.8,
       "seconds": 1.6
     },
     {
       "name": "Feng Feng",
       "status": "ok",
-      "start": 17.6,
+      "start": 14.4,
       "seconds": 1.6
     },
     {
       "name": "Maple waves",
       "status": "ok",
-      "start": 19.2,
+      "start": 16.0,
       "seconds": 3
     }
   ]

@@ -1,7 +1,7 @@
 {
   "title": "New eyes across the cast",
   "checkIn": "fix",
-  "kaylee": "59 more friends have expressive eyes and brows. Try Design → Eyes on any of the 121 code-built characters. The three unicorns keep the eyes in their models.",
+  "kaylee": "37 more friends have expressive eyes and brows. 21 animals are back to their own simple eyes, and every buffalo has Bird's or BB's.",
   "questions": [],
   "reels": [],
   "tableReads": [],
@@ -15,25 +15,20 @@
       "hash": "#/world/characters/maple?shot=face&zoom=1.35"
     },
     {
-      "label": "Try the village cat",
-      "hash": "#/world/characters/cat?shot=face&zoom=1.4"
+      "label": "Try Lung Kwai",
+      "hash": "#/world/characters/kwai?shot=face"
     }
   ],
   "pictures": [
     {
-      "title": "Thailand",
-      "caption": "The hornbill’s eyes clear her beak. The cap sits high enough to show the brows.",
-      "after": "pics/cast-0.jpg"
+      "title": "Back to their old eyes",
+      "caption": "The beluga, Weddell seal and elephant seal have no eyes showing from here. That is how they were before.",
+      "after": "pics/animals.jpg"
     },
     {
-      "title": "The Poles",
-      "caption": "Look for Papa’s thick brows, the tiny dots on the Arctic fox and the sleepy lids on the elephant seal.",
-      "after": "pics/cast-1.jpg"
-    },
-    {
-      "title": "Canada",
-      "caption": "Lulu keeps her ruby irises. Her chick has big brown eyes. Watch Maple’s brow lift as she waves at the end of the reel.",
-      "after": "pics/cast-2.jpg"
+      "title": "Every buffalo",
+      "caption": "The mushroom farmer has BB’s eyes. The others have Bird’s.",
+      "after": "pics/buffalos.jpg"
     },
     {
       "title": "China",
