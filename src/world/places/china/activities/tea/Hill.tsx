@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { burst, clamp, say, spendHint, useAlive, useElementSize, useLandscape, usePointerDrag, useTimers, wait, type Line, type PuppetHandle } from '../../../../../sdk'
 import { knobs } from '../../../../kit/knobs'
 import { PromptBubble } from '../../../../kit/Stage'
+import { tapMin } from '../../../../kit/tapMin'
 import { L } from '../../lines'
 import { BaoBao } from '../../puppets/BaoBao'
 import { PoPo } from '../../puppets/PoPo'
@@ -100,7 +101,7 @@ export function Hill({ start, onSection, onDone, setProgress }: ActivityProps & 
   const bushFoot = fh * NEAR + bushH * 0.3
   const sprigH = Math.max(bushH * 0.42, 54)
   const sprigW = (sprigH * SPRIG_W) / SPRIG_H
-  const target = Math.min(fw, fh) < 500 ? 64 : 88
+  const target = tapMin(fw, fh)
   const who = Math.min(fh * (landscape ? 0.34 : 0.26), fw * 0.3)
   const ground = fh * PATH
   const baoX = fw * (landscape ? 0.09 : 0.14)

@@ -4,9 +4,10 @@
 // look (no outlines; a base, a shade and a light tone; lit from the top left). When `night` comes the sky turns deep
 // blue, the stars come out and the far city lights up: the night sky and the blue over the snow are second layers that
 // fade in, never a CSS filter. Nearly everything answers a tap; none of it is an answer to anything.
-import { motion, useAnimationControls, type TargetAndTransition } from 'motion/react'
-import type { CSSProperties, ReactNode } from 'react'
+import { motion, type TargetAndTransition } from 'motion/react'
+import type { CSSProperties } from 'react'
 import { say } from '../../../../../sdk'
+import { Poke } from '../../../../kit/Poke'
 import { L } from '../../lines'
 import { isfx } from './sfx'
 
@@ -15,38 +16,9 @@ const HORIZON = '38cqh'
 const FADE = { duration: 2.4, ease: 'easeInOut' } as const
 
 const layer: CSSProperties = { position: 'absolute', left: 0, width: '100%', display: 'block', overflow: 'visible', pointerEvents: 'none' }
-/** A finger-sized place to press for a thing drawn smaller than that: at least 88px each way on an iPad or a Mac,
- *  64px on a phone. */
-const MIN = typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) < 500 ? 64 : 88
-const PAD = `min(0px, (100% - ${MIN}px) / 2)`
-const HIT: CSSProperties = { position: 'absolute', top: PAD, bottom: PAD, left: PAD, right: PAD }
 const rnd = (i: number, n: number) => {
   const v = Math.sin((i + 1) * 12.9898 * n) * 43758.5453
   return v - Math.floor(v)
-}
-
-/** Something in the scene she can poke: it plays `sound` and does `move`. Its own layer, so the scene never redraws. */
-function Poke({ name, sound, move, still, style, children }: { name: string; sound: () => void; move: TargetAndTransition; still?: boolean; style: CSSProperties; children: ReactNode }) {
-  const c = useAnimationControls()
-  return (
-    <motion.div
-      animate={c}
-      data-poke={name}
-      onClick={
-        still
-          ? undefined
-          : (e) => {
-              e.stopPropagation()
-              sound()
-              void c.start(move)
-            }
-      }
-      style={{ position: 'absolute', willChange: 'transform', pointerEvents: still ? 'none' : 'auto', cursor: still ? undefined : 'pointer', ...style }}
-    >
-      {children}
-      {!still && <div style={HIT} />}
-    </motion.div>
-  )
 }
 
 const SHAKE: TargetAndTransition = { rotate: [0, -5, 4, -2, 0], scaleY: [1, 0.95, 1.03, 1], transition: { duration: 0.6 } }

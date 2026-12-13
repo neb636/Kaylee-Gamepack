@@ -7,6 +7,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { burst, say, sample, shuffle, sounds, useAlive, useLandscape, wait, type PuppetHandle, useTimers } from '../../../../../sdk'
+import { Poke } from '../../../../kit/Poke'
 import { Stage, WIGGLE } from '../../../../kit/Stage'
 import { StoryBeat } from '../../../../kit/StoryBeat'
 import { useSections } from '../../../../kit/sections'
@@ -15,7 +16,7 @@ import type { ActivityProps } from '../../Place'
 import { Ibis } from '../../puppets/Ibis'
 import { Miu } from '../../puppets/Miu'
 import { ALL_GLYPHS, Glyph, GLYPH_INK, NAME_GLYPHS, type GlyphId } from './glyphs'
-import { Knob, Lamp, PenPot, Poke, Roller, ScrollStack, Shelf, StampArt, Table, WaterPot } from './props'
+import { Knob, Lamp, PenPot, Roller, ScrollStack, Shelf, StampArt, Table, WaterPot } from './props'
 import { ScribeRoom } from './Room'
 import SECTIONS from './sections'
 import { ssfx } from './sfx'
@@ -224,16 +225,16 @@ export function Scribe({ onDone, setProgress }: ActivityProps) {
         </div>
 
         {/* Things on the table to poke. */}
-        <Poke name="lamp" onPoke={() => poke('lamp')} sound={ssfx.lamp} move={{ scale: [1, 1.06, 1], transition: { duration: 0.3 } }} style={{ left: landscape ? '1cqw' : '2cqw', bottom: `${table - 3}cqh`, height: landscape ? '11cqh' : 'min(8cqh, 11cqw)' }}>
+        <Poke name="lamp" label="lamp" onPoke={() => poke('lamp')} sound={ssfx.lamp} move={{ scale: [1, 1.06, 1], transition: { duration: 0.3 } }} style={{ transformOrigin: '50% 100%', left: landscape ? '1cqw' : '2cqw', bottom: `${table - 3}cqh`, height: landscape ? '11cqh' : 'min(8cqh, 11cqw)' }}>
           <Lamp flare={pokes.lamp} />
         </Poke>
-        <Poke name="pens" onPoke={() => poke('pens')} sound={ssfx.brushes} move={ROCK} style={{ left: landscape ? '9.5cqw' : '14cqw', bottom: `${table - 3}cqh`, height: landscape ? '14cqh' : 'min(10cqh, 14cqw)' }}>
+        <Poke name="pens" label="pens" onPoke={() => poke('pens')} sound={ssfx.brushes} move={ROCK} style={{ transformOrigin: '50% 100%', left: landscape ? '9.5cqw' : '14cqw', bottom: `${table - 3}cqh`, height: landscape ? '14cqh' : 'min(10cqh, 14cqw)' }}>
           <PenPot jiggle={pokes.pens} />
         </Poke>
-        <Poke name="scrolls" onPoke={() => poke('basket')} sound={ssfx.rustle} move={BOB} style={{ right: landscape ? '9cqw' : undefined, left: landscape ? undefined : '25cqw', bottom: `${table - 3.2}cqh`, height: landscape ? '11cqh' : 'min(7cqh, 13cqw)' }}>
+        <Poke name="scrolls" label="scrolls" onPoke={() => poke('basket')} sound={ssfx.rustle} move={BOB} style={{ transformOrigin: '50% 100%', right: landscape ? '9cqw' : undefined, left: landscape ? undefined : '25cqw', bottom: `${table - 3.2}cqh`, height: landscape ? '11cqh' : 'min(7cqh, 13cqw)' }}>
           <ScrollStack hop={pokes.basket} />
         </Poke>
-        <Poke name="pot" sound={ssfx.pot} move={ROCK} style={{ right: landscape ? '1.5cqw' : undefined, left: landscape ? undefined : '39cqw', bottom: `${table - 3}cqh`, height: landscape ? '11cqh' : 'min(8cqh, 11cqw)' }}>
+        <Poke name="pot" label="pot" sound={ssfx.pot} move={ROCK} style={{ transformOrigin: '50% 100%', right: landscape ? '1.5cqw' : undefined, left: landscape ? undefined : '39cqw', bottom: `${table - 3}cqh`, height: landscape ? '11cqh' : 'min(8cqh, 11cqw)' }}>
           <WaterPot />
         </Poke>
 

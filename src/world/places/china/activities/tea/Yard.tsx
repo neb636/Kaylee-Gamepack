@@ -15,6 +15,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as R
 import { burst, clamp, say, sounds, spendHint, useAlive, useElementSize, useGameLoop, useLandscape, usePointerDrag, useTimers, type DragInfo, type Line, type PuppetHandle } from '../../../../../sdk'
 import { knobs } from '../../../../kit/knobs'
 import { PromptBubble } from '../../../../kit/Stage'
+import { tapMin } from '../../../../kit/tapMin'
 import { L } from '../../lines'
 import { BaoBao } from '../../puppets/BaoBao'
 import { NaiNai } from '../../puppets/NaiNai'
@@ -177,7 +178,7 @@ export function Yard({ start, onSection, onDone, setProgress }: ActivityProps & 
   }
 
   // ---- where everything stands (px in the field) ----
-  const target = Math.min(fw, fh) < 500 ? 64 : 88
+  const target = tapMin(fw, fh)
   const F = fh * 0.955
   const B = fh * (landscape ? 0.8 : 0.7)
   const who = Math.min(fh * (landscape ? (fh < 500 ? 0.4 : 0.3) : 0.2), fw * 0.28)
