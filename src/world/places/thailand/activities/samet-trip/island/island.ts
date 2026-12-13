@@ -902,6 +902,9 @@ export class SametIsland implements World3D {
     }
     // See through whatever stands between the camera and her (or her ride, or what a film looks at).
     SEE.uEye.value.copy(this.rig.camera.position)
+    // (In the taxi the hole is wide enough for the whole truck: at her size it cut a bush's crown across the family's
+    // bench, 2026-12-13.)
+    SEE.uSeeR.value = this.riding3d ? 3.2 : 1.7
     if (cine) SEE.uFocus.value.copy(cine.look)
     else if (this.mode === 'ski') SEE.uFocus.value.set(this.d.x, 0.8, this.d.z)
     else SEE.uFocus.value.set(k.x, k.y + 0.7, k.z)
@@ -1116,10 +1119,10 @@ export class SametIsland implements World3D {
     // The camera runs alongside, on the side the family face (the truck's local +z): a little ahead or behind, or round
     // toward its front or back corner, whichever has least (a shop, a palm) between it and the taxi along this leg of the road.
     const CAMS = [
-      { side: 7.5, fwd: 3, up: 4.2 },
-      { side: 7.5, fwd: -3, up: 4.2 },
-      { side: 5.5, fwd: 5.5, up: 3.6 },
-      { side: 5.5, fwd: -5.5, up: 3.6 },
+      { side: 7.5, fwd: 3, up: 5 },
+      { side: 7.5, fwd: -3, up: 5 },
+      { side: 5.5, fwd: 5.5, up: 4.4 },
+      { side: 5.5, fwd: -5.5, up: 4.4 },
       // (Up over the bushes, for a stretch of road with forest right beside it on the family's side.)
       { side: 6, fwd: 2, up: 7 },
     ]
