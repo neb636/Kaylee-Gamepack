@@ -1,0 +1,63 @@
+{
+  "kind": "table-read",
+  "place": "china",
+  "group": "wall.pad",
+  "title": "China › Wall › Pad",
+  "intro": "Sparkle as the first blossom drum comes into reach. She can steer to it in the air.",
+  "page": "china-wall-pad.html",
+  "audio": null,
+  "lines": 2,
+  "seconds": 4,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "wall.pad.touch",
+      "text": "Tap the big drum.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "wall.pad.mouse",
+      "text": "Click the big drum.",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "wall",
+        "pad",
+        "touch"
+      ],
+      "text": "Tap the big drum.",
+      "voice": "sparkle",
+      "key": "wall.pad.touch",
+      "part": "wall › pad",
+      "when": "Sparkle as the first blossom drum comes into reach. She can steer to it in the air.",
+      "ms": 1552,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "wall",
+        "pad",
+        "mouse"
+      ],
+      "text": "Click the big drum.",
+      "voice": "sparkle",
+      "key": "wall.pad.mouse",
+      "part": "wall › pad",
+      "when": "",
+      "ms": 2351,
+      "flags": [
+        "new"
+      ]
+    }
+  ]
+}
