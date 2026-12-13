@@ -1,5 +1,0 @@
-{
-  "title": "Frame rates: new vs live",
-  "checkIn": "fix",
-  "kaylee": "Nothing changes for her. When a PR touches 3D rendering, its review page now has this \"New vs live\" card, and the frame rates fill in from what you play."
-}
