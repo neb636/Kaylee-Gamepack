@@ -731,7 +731,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       const maskR = roundEyes ? 0.53 * R : 0.46 * R
       for (const s of [-1, 1]) head.push(P.sphere(maskR, look.light, { at: [s * (roundEyes ? 0.31 : 0.3) * R, headY + 0.07 * R, 0.6 * R], scale: [1, 1.08, 0.78] }))
       // (And fill in between them below the forehead's point, so no stripe of fur runs down between the eyes.)
-      if (roundEyes) head.push(P.sphere(0.28 * R, look.light, { at: [0, headY - 0.08 * R, 0.9 * R], scale: [1, 1, 0.5] }))
+      if (roundEyes) head.push(P.sphere(0.28 * R, look.light, { at: [0, headY - 0.08 * R, 0.9 * R], scale: [1.3, 1, 0.5] }))
       // (And up to the brows, so the fur's point on the forehead stops above the eyes, the reference monkey's.)
       if (roundEyes) head.push(P.sphere(0.2 * R, look.light, { at: [0, headY + 0.2 * R, 0.92 * R], scale: [1.5, 1, 0.4] }))
       head.push(P.sphere(0.52 * R, look.light, { at: [0, headY - 0.36 * R, 0.62 * R], scale: [1.25, 0.8, 0.8] }))
