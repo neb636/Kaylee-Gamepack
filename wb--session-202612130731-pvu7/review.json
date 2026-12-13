@@ -1,0 +1,27 @@
+{
+  "title": "Smaller bills, a solid cap, and your eye settings",
+  "checkIn": "fix",
+  "kaylee": "Sri and Pao have smaller bills, the captain steers his boat without his bill in the wheel, and the monkeys, Monty and the captain have the eyes you set.",
+  "questions": ["Gecko eyes: your note had no link with it. Can you paste the gecko's lab link?"],
+  "reels": [{ "name": "boat", "moments": ["thailand-samet-speedboat-ride"] }],
+  "links": [
+    { "label": "Sri", "hash": "#/world/characters/sri?yaw=-35" },
+    { "label": "Pao", "hash": "#/world/characters/pao?yaw=-35" },
+    { "label": "The captain", "hash": "#/world/characters/samet-captain?shot=face" },
+    { "label": "The speedboat", "hash": "#/world/thailand/samet-trip/speedboat" },
+    { "label": "Coach", "hash": "#/world/characters/coach?shot=face" },
+    { "label": "Monty", "hash": "#/world/characters/moose?shot=face" }
+  ],
+  "scenes": [{ "label": "The speedboat", "hash": "#/world/thailand/samet-trip/speedboat" }],
+  "pictures": [
+    { "title": "Sri", "before": "pics/srif-old.jpg", "after": "pics/srif-new.jpg", "caption": "The bill is about 30% smaller, and the line stops on it" },
+    { "title": "Pao", "before": "pics/paof-old.jpg", "after": "pics/paof-new.jpg", "caption": "The strap lies on his chest, all the way to the bag" },
+    { "title": "The captain at the wheel", "before": "pics/boat-old.jpg", "after": "pics/boat-new.jpg", "caption": "The console is lower, and he steers with his wingtips" },
+    { "title": "The captain's cap", "before": "pics/cap-old.jpg", "after": "pics/cap-new.jpg", "caption": "One solid brim, no gap (he's mid-blink in the second)" },
+    { "title": "The captain's eyes", "before": "pics/captain-old.jpg", "after": "pics/captain-new.jpg", "caption": "Your numbers" },
+    { "title": "The airport officer", "before": "pics/officer-old.jpg", "after": "pics/officer-new.jpg", "caption": "The same cap, so the same fix" },
+    { "title": "Coach", "before": "pics/coach-old.jpg", "after": "pics/coach-new.jpg", "caption": "Your numbers, now every monkey's" },
+    { "title": "Lung Kham", "before": "pics/lung-old.jpg", "after": "pics/lung-new.jpg", "caption": "He keeps his sleepy lids" },
+    { "title": "Monty", "before": "pics/moose-old.jpg", "after": "pics/moose-new.jpg", "caption": "Your numbers, now every moose's" }
+  ]
+}
