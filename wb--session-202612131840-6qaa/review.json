@@ -1,0 +1,13 @@
+{
+  "title": "Tuk the gecko, rebuilt from your picture",
+  "checkIn": "fix",
+  "kaylee": "Tuk the fire dancer is now the orange gecko from your picture: purple freckles, teal eyes, and a big curling tail.",
+  "questions": ["Does Tuk look enough like your picture?", "Should Tuk stay bare, or wear a tee and shorts in the game?", "Should Kae keep mint colors on this new body?"],
+  "reels": [{ "name": "tuk", "moments": ["#/world/characters/fire-dancer-1"] }],
+  "pictures": [
+    { "title": "Tuk", "before": "pics/tuk-old.jpg", "after": "pics/tuk-new.jpg", "caption": "No clothes built in, so any gecko can wear its own" },
+    { "title": "In a tee and shorts", "after": "pics/tuk-tee.jpg", "caption": "Just a test that clothes fit; the game has Tuk bare for now" }
+  ],
+  "links": [{ "label": "Turn Tuk around", "hash": "#/world/characters/fire-dancer-1" }, { "label": "Tuk in the story", "hash": "#/world/thailand/samet-trip/island?at=nadan&story=intro" }],
+  "scenes": [{ "label": "The story at the pier", "hash": "#/world/thailand/samet-trip/island?at=nadan&story=intro" }, { "label": "The fire show", "hash": "#/world/thailand/samet-trip/fireshow?round=twirl&flags=all" }]
+}
