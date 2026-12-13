@@ -1,0 +1,40 @@
+{
+  "kind": "reel",
+  "name": "wall-after",
+  "title": "New · Three taps, five landings",
+  "video": "wall-after.mp4",
+  "gif": "wall-after.gif",
+  "seconds": 31,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "wall-chain",
+      "where": "wall-chain",
+      "seconds": 9,
+      "fps": 36.5,
+      "status": "ok"
+    },
+    {
+      "name": "wall-cloud",
+      "where": "wall-cloud",
+      "seconds": 6,
+      "fps": 43.5,
+      "status": "ok"
+    },
+    {
+      "name": "wall-breeze",
+      "where": "wall-breeze",
+      "seconds": 5,
+      "fps": 44.4,
+      "status": "ok"
+    },
+    {
+      "name": "wall-kick",
+      "where": "wall-kick",
+      "seconds": 5,
+      "fps": 54.5,
+      "status": "ok"
+    }
+  ]
+}
