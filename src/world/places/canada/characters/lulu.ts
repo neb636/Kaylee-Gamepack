@@ -2,7 +2,7 @@
 // proud mama. Built by hand, in the look of the team's rig animals (smooth sculpted shapes, their big shiny eyes, soft
 // blush): a long low charcoal body that lifts to a fan of tail feathers, a loon's white checks painted down her back, a
 // white tummy and bib, folded wings with feather tips and white flecks, a short neck with the striped white necklace,
-// a round deep-green head with a flick of feathers at the back, a thin ruby rim round each eye (a real loon's red eye,
+// a round deep-green head with a flick of feathers at the back, a ruby iris in each eye (a real loon's red eye,
 // made sweet) and a long dark bill in two halves that opens when she talks or calls. `chick: true` builds her chick
 // instead: a ball of light grey down, most of it head, with fluffy cheeks, a pale chin, a curl of down on top, stubby
 // wings and a tiny bill that pops wide open when it squeaks; it rides on her back (`chick.ride(lulu.body, ...)`).
@@ -10,6 +10,7 @@
 // (Her body, head and neck keep the sizes the Team Cabin's clothes are fitted to: `spots`, characters/worn.ts.)
 import { Group, Matrix4, RingGeometry, Vector3, type BufferGeometry } from 'three'
 import { clamp } from '../../../../sdk'
+import { toyEyes, type EyePatch } from '../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../engine3d/dispose'
 import { bake, merge, P, placeMatrix, sculpt, solid, solidMix, type V3 } from '../../../engine3d/geo'
 import { CANADA_COLORS } from './looks'
@@ -21,8 +22,6 @@ const BLACK = '#2F3443'
 const FEATHER = '#353B4C'
 const HEAD = '#294A50'
 const WHITE = '#FFFFFF'
-const RED = '#E2384B'
-const INK = '#1C1820'
 const BLUSH = '#FF9DBB'
 const BILL = '#454058'
 const BILL_SHINE = '#8580A0'
@@ -105,24 +104,6 @@ function mandible(len: number, wide: number, tall: number, color: string, upper:
   })
 }
 
-/** The cast's eyes (engine3d/characters/animal.ts) on a head (`on`, radius R), `drop` below where their own group
- *  pivots: tall shiny dark ovals with two sparkles, turned to lie on the head; `rim` adds a thin ring of color round
- *  each. Split into the parts that take an ink line and the parts that don't. */
-function eyeParts(on: On, drop: V3, R: number, eyeX: number, eyeY: number, size: number, rim?: string) {
-  const dark: BufferGeometry[] = []
-  const plain: BufferGeometry[] = []
-  for (const s of [-1, 1]) {
-    const x = s * eyeX
-    const rot: V3 = [0, Math.asin(x / R), 0]
-    if (rim) plain.push(P.sphere(size * 1.13, rim, { at: on(x, eyeY, -0.05 * R), rot, scale: [0.8, 1, 0.34] }, 18))
-    dark.push(P.sphere(size, INK, { at: on(x, eyeY, -0.03 * R), rot, scale: [0.78, 1, 0.42] }, 18))
-    plain.push(P.sphere(size * 0.3, WHITE, { at: on(x + s * 0.05 * R, eyeY + 0.085 * R, 0.04 * R) }, 10))
-    plain.push(P.sphere(size * 0.14, WHITE, { at: on(x - s * 0.05 * R, eyeY - 0.075 * R, 0.04 * R) }, 8))
-  }
-  for (const g of [...dark, ...plain]) g.translate(-drop[0], -drop[1], -drop[2])
-  return { dark, plain }
-}
-
 /** Her body's shape, on a unit ball: the back end narrows and lifts toward the tail, the chest swells up to the neck. */
 function loonBody(p: Vector3) {
   const t = clamp((-p.z - 0.45) / 0.55)
@@ -147,15 +128,15 @@ export class Lulu extends ToyActor {
    *  goes, her body and her wings (a jersey's sleeves). The chick has none. */
   spots: ToySpots | null = null
 
-  constructor(bag: Bag, o: { height?: number; voice?: string | null; chick?: boolean } = {}) {
+  constructor(bag: Bag, o: { height?: number; voice?: string | null; chick?: boolean; eye?: EyePatch } = {}) {
     super(o.height ?? (o.chick ? 0.26 : 0.62), o.chick || o.voice === null ? undefined : (o.voice ?? 'loon'))
     this.baby = !!o.chick
-    if (o.chick) this.buildChick(bag)
-    else this.buildLoon(bag)
+    if (o.chick) this.buildChick(bag, o.eye)
+    else this.buildLoon(bag, o.eye)
     this.body.add(this.neck)
   }
 
-  private buildLoon(bag: Bag) {
+  private buildLoon(bag: Bag, eye?: EyePatch) {
     const H = this.height
     const px = 2.2
     // The body: long and low, the back end lifting to a little fan of tail feathers, the white tummy under it. (A
@@ -214,6 +195,7 @@ export class Lulu extends ToyActor {
       neckPlain.push(P.sphere(0.12 * R, BLUSH, { at: face.on(x, -0.2 * R, -0.012 * R), rot: [0, Math.asin(x / (1.08 * R)), 0], scale: [1.25, 0.65, 0.3] }, 14))
     }
     this.neck.add(solidMix(neck, neckPlain, bag, px))
+    this.eyes = toyEyes(this.neck, bag, 'lulu', { R, x: 0.43 * R, y: headY + 0.12 * R, size: 0.228 * R }, eye)
     // A flick of feathers at the back of her head, one over the next. (A hat from the Team Cabin goes on instead.)
     const crest = solid(merge([[0.42, 1, HEAD], [0.74, 0.86, CREST], [1.04, 0.7, HEAD]].map(([turn, k, color]) => {
       const t = turn as number, size = k as number
@@ -227,12 +209,6 @@ export class Lulu extends ToyActor {
     this.jaw.add(solidMix([mandible(0.82 * R, 0.19 * R, 0.11 * R, BILL, false, 0.72)], [P.sphere(0.1 * R, TONGUE, { at: [0, 0.004 * R, 0.2 * R], scale: [1.05, 0.14, 2.5] }, 10)], bag, 1.4))
     this.bill.add(this.jaw)
     this.neck.add(this.bill)
-    // Big shiny eyes like the rest of the team's, each with a thin ruby rim (a real loon's red eye, made sweet).
-    const eyeY = 0.12 * R
-    const eye = eyeParts(face.on, [0, headY + eyeY, 0.02 * H], R, 0.41 * R, eyeY, 0.235 * R, RED)
-    this.eyes.position.set(0, headY + eyeY, 0.02 * H)
-    this.eyes.add(solidMix(eye.dark, eye.plain, bag, 0))
-    this.neck.add(this.eyes)
     // The team's pink scarf (hidden until she joins): a ring at the bottom of her neck with a short tail.
     this.team = solid(merge([P.torus(0.14 * H, 0.04 * H, CANADA_COLORS.scarf, { at: [0, 0.03 * H, 0.0], rot: [Math.PI / 2 - 0.15, 0, 0] }), P.rbox(0.07 * H, 0.16 * H, 0.03 * H, 0.012 * H, CANADA_COLORS.scarf, { at: [0.09 * H, -0.03 * H, 0.15 * H], rot: [0.5, 0, -0.2] })]), bag, 1.8)
     this.team.visible = false
@@ -289,7 +265,7 @@ export class Lulu extends ToyActor {
   /** The chick: a round ball of light grey fluff, most of it head (that's what makes a baby read as a baby): fluffy
    *  cheeks, a pale chin, the team's big shiny eyes, a curl of down on top, stubby wings and a tiny bill in two halves
    *  so it can open wide. */
-  private buildChick(bag: Bag) {
+  private buildChick(bag: Bag, eye?: EyePatch) {
     const H = this.height
     const px = 1.6
     this.body.add(
@@ -349,17 +325,13 @@ export class Lulu extends ToyActor {
       headPlain.push(P.sphere(0.12 * R, BLUSH, { at: face.on(x, -0.2 * R, -0.004 * R), rot: [0, Math.asin(x / (1.07 * R)), 0], scale: [1.2, 0.65, 0.3] }, 14))
     }
     this.neck.add(solidMix(head, headPlain, bag, px))
+    this.eyes = toyEyes(this.neck, bag, 'loon-chick', { R, x: 0.405 * R, y: headY + 0.08 * R, size: 0.239 * R }, eye)
     // The bill: a tiny round upper half and a lower half (the jaw) that drops open on a squeak.
     this.bill.position.set(0, headY - 0.22 * R, 0.02 * H + 0.95 * R)
     this.bill.add(solidMix([mandible(0.36 * R, 0.14 * R, 0.11 * R, CHICK_BILL, true, 0.5)], [P.sphere(0.03 * R, BILL_SHINE, { at: [-0.035 * R, 0.085 * R, 0.07 * R], scale: [1, 0.35, 1.6] }, 8)], bag, 1))
     this.jaw.add(solidMix([mandible(0.29 * R, 0.12 * R, 0.07 * R, CHICK_BILL, false, 0.5)], [P.sphere(0.07 * R, TONGUE, { at: [0, 0.004 * R, 0.07 * R], scale: [1.05, 0.14, 1.5] }, 10)], bag, 1))
     this.bill.add(this.jaw)
     this.neck.add(this.bill)
-    const eyeY = 0.08 * R
-    const eye = eyeParts(face.on, [0, headY + eyeY, 0.02 * H], R, 0.4 * R, eyeY, 0.25 * R)
-    this.eyes.position.set(0, headY + eyeY, 0.02 * H)
-    this.eyes.add(solidMix(eye.dark, eye.plain, bag, 0))
-    this.neck.add(this.eyes)
   }
 
   /** The team's pink scarf: on when she joins. */

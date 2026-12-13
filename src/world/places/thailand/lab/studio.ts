@@ -18,7 +18,7 @@ import { FAMILY } from '../characters/family'
 import { Member } from '../characters/member'
 import type { Wearable } from '../characters/looks'
 import { parseLook, type ShowPose } from '../characters/style'
-import { lookEye } from '../../../engine3d/characters/eyes'
+import { eyePortrait, lookEye } from '../../../engine3d/characters/eyes'
 import { parseEye, withEye } from '../../../engine3d/characters/look'
 import type { Pose } from '../characters/types'
 import { CameraRig, type Shot } from '../../../engine3d/camera'
@@ -100,6 +100,7 @@ interface Actor {
   critter: CritterRig | null
   /** A hand-built character (toys.ts), inside `critter.root` (which takes the studio's plain hop and wiggle). */
   toy: LabToy | null
+  portrait: ReturnType<typeof eyePortrait>
   height: number
   width: number
   depth: number
@@ -244,8 +245,9 @@ export class Studio implements World3D {
     let char: Member | Avatar | null = null
     let critter: CritterRig | null = null
     let toy: LabToy | null = null
+    const tried = eye ? parseEye(eye) : undefined
     if (entry.toy) {
-      toy = TOYS[entry.toy](bag)
+      toy = TOYS[entry.toy](bag, tried)
       const wrap = new Group()
       wrap.add(toy.root)
       toy.update(1 / 60, 0)
@@ -259,7 +261,7 @@ export class Studio implements World3D {
       // The family in their own toys (Mom and Dad are vinyl toys, familyRig), everyone else in their look.
       const own = entry.group === 'family' ? FAMILY.find((m) => m.id === entry.id) : undefined
       // (Trying eyes: their own look with the lab's eye props over theirs.)
-      const look = eye && entry.look ? { ...entry.look, eye: withEye(lookEye(entry.look), parseEye(eye)) } : undefined
+      const look = tried && entry.look ? { ...entry.look, eye: withEye(lookEye(entry.look), tried) } : undefined
       char = own
         ? new Member({ ...own, spot: null }, bag, look, entry.voice)
         : new Member({ id: entry.id, name: entry.name, who: entry.who, height: entry.look!.height, spot: null, pitch: 300 }, bag, look ?? entry.look, entry.voice)
@@ -272,7 +274,9 @@ export class Studio implements World3D {
     // Measure standing (without the blob shadow, which is wider than they are).
     holder.updateMatrixWorld(true)
     box.makeEmpty()
+    let portrait: ReturnType<typeof eyePortrait>
     root.traverse((o) => {
+      if (critter && o instanceof Group) portrait ??= eyePortrait(o)
       if (o instanceof Mesh && !isBlob(o) && o.userData.hull === undefined) box.expandByObject(o)
     })
     const lift = critter ? Math.max(0, -box.min.y) : 0
@@ -286,6 +290,7 @@ export class Studio implements World3D {
       char,
       critter,
       toy,
+      portrait,
       height: box.max.y - box.min.y,
       width: Math.max(0.25, box.max.x - box.min.x),
       depth: Math.max(0.25, box.max.z - box.min.z),
@@ -548,6 +553,10 @@ export class Studio implements World3D {
       center = rig.head.localToWorld(tmp.set(0, rig.face.headY, 0)).clone()
       const R = rig.face.R
       half = new Vector3(R * 1.9, R * 1.7, R)
+    } else if (v?.shot === 'face' && sel.portrait) {
+      const { group, R, z } = sel.portrait
+      center = group.localToWorld(new Vector3(0, 0, z))
+      half = new Vector3(1.9, 1.7, 1).multiplyScalar(R * group.getWorldScale(tmp).x)
     } else if (v?.shot === 'face') {
       // A critter's face: the top half of it.
       center = new Vector3(sel.holder.position.x, sel.height * 0.6, sel.depth * 0.2)

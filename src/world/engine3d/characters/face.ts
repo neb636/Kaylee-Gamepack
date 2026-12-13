@@ -71,8 +71,8 @@ interface EyeBox {
   x: number
   z: number
 }
-function measure(rig: Rig): EyeBox {
-  // (The rig's painted eyes say where its old bead eyes were: animal.ts.)
+export function measureEyes(rig: Rig): EyeBox {
+  // The painted mesh includes transparent corners. Use the actual eye size and spacing for props and glints.
   const known = rig.eyes.userData.eyeBox as EyeBox | undefined
   if (known) return known
   const box = new Box3()
@@ -101,7 +101,7 @@ function eye(e: EyeBox, s: number, white: number, dx: number, dy: number, r = 1)
 }
 
 function build(kind: Silly, rig: Rig, bag: Bag): { root: Group; spin: Object3D[] } {
-  const e = measure(rig)
+  const e = measureEyes(rig)
   const { size, x, z } = e
   const root = new Group()
   const spin: Object3D[] = []

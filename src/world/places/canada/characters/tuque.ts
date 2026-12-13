@@ -9,6 +9,7 @@
 // balls she rolled herself.
 import { Group, Vector3, type BufferGeometry } from 'three'
 import { span, wobble } from '../../../../sdk'
+import { toyEyes, type EyePatch } from '../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../engine3d/geo'
 import { CANADA_COLORS } from './looks'
@@ -41,18 +42,6 @@ export function tuqueCapGeo(): BufferGeometry[] {
 }
 export const tuqueCap = (bag: Bag, px = 2) => solid(merge(tuqueCapGeo()), bag, px)
 
-/** His eyes (big coal ovals with a shine each), with the middle of the eyes at the origin: they blink by squashing y. */
-const EYE_Y = 0.06
-function eyesGeo(): { lined: BufferGeometry[]; plain: BufferGeometry[] } {
-  const lined: BufferGeometry[] = []
-  const plain: BufferGeometry[] = []
-  for (const s of [-1, 1]) {
-    const [x, , z] = on(s * 0.33, EYE_Y)
-    lined.push(P.sphere(0.17, COAL, { at: [x, 0, z - 0.02], scale: [0.9, 1.2, 0.5] }, 12))
-    plain.push(P.sphere(0.055, SNOW, { at: [x + 0.05, 0.08, z + 0.07] }, 6))
-  }
-  return { lined, plain }
-}
 /** His nose and his rosy cheeks. */
 function noseGeo(): { lined: BufferGeometry[]; plain: BufferGeometry[] } {
   return {
@@ -70,15 +59,13 @@ const mouthAt = () => on(0, MOUTH_Y)
  *  stretched. */
 export function tuqueFace(bag: Bag) {
   const face = new Group()
-  const e = eyesGeo()
   const n = noseGeo()
-  e.lined.forEach((g) => g.translate(0, EYE_Y, 0))
-  e.plain.forEach((g) => g.translate(0, EYE_Y, 0))
-  face.add(solidMix([...e.lined, ...n.lined], [...e.plain, ...n.plain], bag, 1.4))
+  face.add(solidMix(n.lined, n.plain, bag, 1.4))
   const mouth = new Group()
   mouth.position.set(...mouthAt())
   mouth.add(solidMix([], [...smileGeo(), P.sphere(0.2, MOUTH, { at: [0, 0.02, -0.06], scale: [1.3, 0.45, 0.3] }, 10)], bag, 0))
   face.add(mouth)
+  toyEyes(face, bag, 'tuque', { R: 1, x: 0.36, y: 0.028, size: 0.176, face: [P.sphere(1, SNOW, {}, 18)] })
   return face
 }
 
@@ -127,7 +114,7 @@ export class Tuque extends ToyActor {
    *  goes, his middle ball, and the floppy tip of his tuque (it droops to the side when another hat goes on top). */
   readonly spots: ToySpots
 
-  constructor(bag: Bag, o: { height?: number; voice?: string | null } = {}) {
+  constructor(bag: Bag, o: { height?: number; voice?: string | null; eye?: EyePatch } = {}) {
     super(o.height ?? 1.25, o.voice === null ? undefined : (o.voice ?? 'snowman'))
     const H = this.height
     const px = 2.4
@@ -174,6 +161,7 @@ export class Tuque extends ToyActor {
     const n = noseGeo()
     const [cap, brim, tip, pom] = tuqueCapGeo()
     this.top.add(solidMix([...sized([P.sphere(1, SNOW, {}, 18), cap, brim], R, hy), ...sized(n.lined, R, hy)], sized(n.plain, R, hy), bag, px))
+    this.eyes = toyEyes(this.top, bag, 'tuque', { R, x: 0.36 * R, y: hy + 0.028 * R, size: 0.176 * R }, o.eye)
     // (The floppy tip on its own pivot at its root, so it can droop out from under a second hat.)
     const flop = new Group()
     flop.position.set(0.06 * R, hy + 0.95 * R, -0.05 * R)
@@ -192,10 +180,6 @@ export class Tuque extends ToyActor {
       belly: spot(this.body, 0, 0.57 * H, 0, { r: MID, sx: 1.04, sy: 0.9 }),
       flop,
     }
-    this.eyes = new Group()
-    this.eyes.position.set(0, hy + EYE_Y * R, 0)
-    const e = eyesGeo()
-    this.eyes.add(solidMix(sized(e.lined, R, 0), sized(e.plain, R, 0), bag, 1.2))
     // The coal smile; it opens (a dark oval) when he talks.
     const [mx, my, mz] = mouthAt()
     this.mouth = new Group()
@@ -204,7 +188,7 @@ export class Tuque extends ToyActor {
     this.talkHole = solidMix([], [P.sphere(R * 0.2, MOUTH, { scale: [1.15, 1, 0.3] }, 10)], bag, 0)
     this.talkHole.position.set(mx * R, hy + (my - 0.03) * R, (mz + 0.01) * R)
     this.talkHole.visible = false
-    this.top.add(this.eyes, this.mouth, this.talkHole)
+    this.top.add(this.mouth, this.talkHole)
     this.body.add(this.top)
   }
 

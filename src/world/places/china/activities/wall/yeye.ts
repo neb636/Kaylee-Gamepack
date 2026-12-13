@@ -6,6 +6,7 @@
 import { Group, Quaternion, Vector3 } from 'three'
 import { clamp, damp, smooth } from '../../../../../sdk'
 import { FilmActor } from '../../../../engine3d/characters/actor'
+import { withEye, type EyeProps } from '../../../../engine3d/characters/look'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, solid, type V3 } from '../../../../engine3d/geo'
 import { CHINA_COLORS as C, CHINA_LOOKS } from '../../characters/looks'
@@ -42,21 +43,12 @@ export class YeYe {
   private standLast = new Vector3()
   private q = new Quaternion()
 
-  constructor(bag: Bag) {
-    this.actor = new FilmActor(LOOK, bag, { voice: 'yeye' })
+  constructor(bag: Bag, eye?: Partial<EyeProps>) {
+    this.actor = new FilmActor(eye ? { ...LOOK, eye: withEye(LOOK.eye, eye) } : LOOK, bag, { voice: 'yeye' })
     this.root = this.actor.root
     const rig = this.actor.rig
-    const head = (this.head = monkeyHead(rig, bag, { fur: C.oldFur, cream: C.oldCream, sky: C.oldSky, skyShade: C.oldSkyShade, brown: C.monkeyBrown, blush: C.monkeyBlush }, { brows: false, ruff: 0.9, ruffSmall: true, noBlush: true }))
+    const head = (this.head = monkeyHead(rig, bag, { fur: C.oldFur, cream: C.oldCream, sky: C.oldSky, skyShade: C.oldSkyShade, brown: C.monkeyBrown, blush: C.monkeyBlush }, { ruff: 0.9, ruffSmall: true, noBlush: true }))
     const R = head.R
-
-    // Bushy white brows sweeping out above his eyes (high enough to keep clear of them).
-    const brows = []
-    for (const s of [-1, 1]) {
-      brows.push(tuftAt(C.beard, head.onFace(200 + s * 22, 124, 0.01 * R), [s * 1, 0.42, 0.42], 0.44 * R, 0.17 * R, 0.6, 0.7))
-      brows.push(tuftAt(C.beard, head.onFace(200 + s * 44, 122, 0.01 * R), [s * 1, 0.05, 0.25], 0.36 * R, 0.14 * R, 0.66, 0.7))
-      brows.push(tuftAt(C.beard, head.onFace(200 + s * 58, 130, 0), [s * 0.8, -1, 0.15], 0.36 * R, 0.13 * R, 0.7, 0.7))
-    }
-    rig.head.add(solid(merge(brows), bag, 2))
 
     // The beard: from under his mouth down over his chest, a soft point at the end, on two pivots so it sways.
     // (A little below the chin, so his mouth shows.)

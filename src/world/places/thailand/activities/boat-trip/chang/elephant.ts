@@ -6,9 +6,9 @@
 // moustache on the tip of his trunk. Faces +z, the family.
 import { Group, Vector3, type Object3D } from 'three'
 import { clamp } from '../../../../../../sdk'
+import { toyEyes, type EyePatch } from '../../../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../../engine3d/geo'
-import { PAL } from '../../../../../engine3d/toon'
 import { CHANG_FEEL } from './feel'
 import { floorAt, type ElephantSpot } from './layout'
 import { drawTrunk, makeTrunk, stepTrunk, type Floor, type Trunk } from './trunk'
@@ -35,7 +35,7 @@ export class Elephant {
   private body = new Group()
   private belly = new Group()
   private head = new Group()
-  private eyes = new Group()
+  private eyes: Group
   private ears: Group[]
   /** Where it stands now (Lamyai walks), which way it faces (radians, 0 = the family) and how hard it's walking. */
   x: number
@@ -64,7 +64,7 @@ export class Elephant {
   constructor(
     bag: Bag,
     readonly spot: ElephantSpot,
-    private o: { space?: Object3D; floor?: Floor } = {},
+    private o: { space?: Object3D; floor?: Floor; eye?: EyePatch } = {},
   ) {
     this.id = spot.id
     const c = LOOK[spot.id]
@@ -120,19 +120,7 @@ export class Elephant {
         2.5,
       ),
     )
-    // The eyes: their own group, so they can blink (squash) without the head.
-    this.eyes.position.set(0, 0.14, 0)
-    this.eyes.add(
-      solid(
-        merge([
-          ...[-1, 1].map((s) => P.sphere(0.13, PAL.ink, { at: [s * 0.4, 0, 0.82], scale: [1, 1.3, 0.6] }, 10)),
-          ...[-1, 1].map((s) => P.sphere(0.045, '#FFFFFF', { at: [s * 0.37, 0.06, 0.9] }, 6)),
-        ]),
-        bag,
-        0,
-      ),
-    )
-    this.head.add(this.eyes)
+    this.eyes = toyEyes(this.head, bag, spot.id, { R: 1, x: 0.455, y: 0.123, size: 0.187 }, o.eye)
     // Big ears on their own pivots, pink inside, with a few freckles round the edge.
     this.ears = [-1, 1].map((s) => {
       const g = new Group()
