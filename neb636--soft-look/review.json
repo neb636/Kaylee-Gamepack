@@ -1,80 +1,26 @@
 {
   "title": "3D look: soft daylight, no drawn outlines",
-  "checkIn": "Play it",
+  "checkIn": "Ship",
   "kaylee": "Every 3D world looks like soft vinyl toys in daylight: no black lines, shapes drawn by light, colored shade and tight shadows. Merging turns it on in her app, with no switch back to ink.",
   "questions": [
     "Does it look good on your iPad?",
     "Does it run smoothly on your iPad?"
   ],
   "links": [
-    {
-      "label": "Thailand map",
-      "hash": "#/world/thailand/hub/map"
-    },
-    {
-      "label": "The street",
-      "hash": "#/world/thailand/hub/street"
-    },
-    {
-      "label": "The bike ride",
-      "hash": "#/world/canada/bike/green"
-    }
-  ],
-  "pictures": [
-    {
-      "title": "The Nan map (first prototype)",
-      "before": "pics/map-ink.jpg",
-      "after": "pics/map-soft.jpg",
-      "caption": "Ink on the left, soft on the right. Trees and hills get round form from the light instead of a line."
-    },
-    {
-      "title": "The salt wells (first prototype)",
-      "before": "pics/salt-ink.jpg",
-      "after": "pics/salt-soft.jpg",
-      "caption": "No lines cutting through faces, hair or the pan; shade turns rose, orange or teal instead of grey."
-    },
-    {
-      "title": "Up close: Dad at the salt wells (first prototype)",
-      "before": "pics/salt-close-ink.jpg",
-      "after": "pics/salt-close-soft.jpg",
-      "caption": "The vinyl family reads like real toys: no broken lines on the face or ears."
-    },
-    {
-      "title": "Up close: the barber shop (first prototype)",
-      "before": "pics/barber-ink.jpg",
-      "after": "pics/barber-soft.jpg",
-      "caption": "White on white (the cape) keeps its edge with a soft clay shade instead of a line."
-    },
-    {
-      "title": "It's global: every 3D world gets it (first prototype)",
-      "after": "pics/sweep.jpg",
-      "caption": "Thailand map, game table, Koh Samet, Canada's campfire (its moonlit glows stay), the Great Wall, the rice farm."
-    }
+    { "label": "Thailand map", "hash": "#/world/thailand/hub/map" },
+    { "label": "The street", "hash": "#/world/thailand/hub/street" },
+    { "label": "The Bangkok map", "hash": "#/world/thailand/hub/bangkok" },
+    { "label": "Koh Samet: the beach", "hash": "#/world/thailand/samet-trip/island?at=saikaew" },
+    { "label": "The bike ride", "hash": "#/world/canada/bike/green" },
+    { "label": "Campfire: marshmallows", "hash": "#/world/canada/campfire/roast" },
+    { "label": "The Great Wall", "hash": "#/world/china/wall/leg1" }
   ],
   "scenes": [
-    {
-      "label": "The Thailand map",
-      "hash": "#/world/thailand/hub/map"
-    },
-    {
-      "label": "The street at Agong's house",
-      "hash": "#/world/thailand/hub/street"
-    },
-    {
-      "label": "The Bangkok map",
-      "hash": "#/world/thailand/hub/bangkok"
-    },
-    {
-      "label": "Koh Samet: the beach",
-      "hash": "#/world/thailand/samet-trip/island?at=saikaew"
-    },
-    {
-      "label": "Mountain Bike: the green trail",
-      "hash": "#/world/canada/bike/green"
-    },
-    {
-      "label": "Campfire: marshmallows",
-      "hash": "#/world/canada/campfire/roast"
-    }
+    { "label": "The Thailand map", "hash": "#/world/thailand/hub/map" },
+    { "label": "The street at Agong's house", "hash": "#/world/thailand/hub/street" },
+    { "label": "The Bangkok map", "hash": "#/world/thailand/hub/bangkok" },
+    { "label": "Koh Samet: the beach", "hash": "#/world/thailand/samet-trip/island?at=saikaew" },
+    { "label": "Mountain Bike: the green trail", "hash": "#/world/canada/bike/green" },
+    { "label": "Campfire: marshmallows", "hash": "#/world/canada/campfire/roast" }
   ]
 }
