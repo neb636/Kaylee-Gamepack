@@ -100,8 +100,9 @@ pose (lean, settle); never jump between poses in one frame.
     heart-shaped mask, a dark olive-brown iris that is mostly pupil, the lid over its top, no lashes, pale feathered brows.
     The shape is `ROUND_EYE.monkey`, the brows `MONKEY_BROW`, the colors from the fur (`monkeyEye`). Hou Hou
     (his own sculpted eyes) and the bay's macaque (simple ink eyes) are the two that don't use them.
-  - **Every moose has Monty's eyes and every pelican the captain's, with no `eye` of their own** (2026-12-13, the
-    user's numbers from the lab): `ROUND_EYE.moose` and `ROUND_EYE.pelican`, the brows in `EYE_FOR`.
+  - **Every moose has Monty's eyes, every pelican the captain's and every hornbill Aunt Sri's, with no `eye` of their
+    own** (2026-12-13, the user's numbers from the lab): `ROUND_EYE.moose`, `.pelican` and `.hornbill`, the brows in
+    `EYE_FOR`.
   - **Matched to the user's pictures on 2026-12-13, one animal each, and shared by every look of that animal with no
     `eye` of its own:** the pony (green iris, a fan of five fine lashes on a look with `lashes`, dark `bold` brows from
     the mane, `ponyBrow`), the panda (a small button eye that is nearly all iris in a big patch, no brows,
