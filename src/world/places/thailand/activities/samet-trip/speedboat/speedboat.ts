@@ -37,7 +37,7 @@ import { Avatar } from '../../../characters/avatar'
 import { FAMILY } from '../../../characters/family'
 import { Member } from '../../../characters/member'
 import { wearing } from '../../../trip/packing'
-import { BENCH, buildBoat, buildFlyFish, buildPasser, FLOOR, flyFish, HALF_W, type FlyFishParts, type PassId } from './boats'
+import { BENCH, buildBoat, buildFlyFish, buildPasser, FLOOR, flyFish, HALF_W, HELM, type FlyFishParts, type PassId } from './boats'
 import { at as atFrame, BAN_PHE, FRAMES, PIER, SPEEDBOAT_DOCK } from '../island/layout'
 import { buildProps } from '../island/props'
 import { buildIsland, DAY, palmGeo, rng, type Island, type TimeOfDay } from '../island/scenery'
@@ -118,6 +118,8 @@ const SCENES: Beat[] = [
 
 /** The captain: a pelican in a navy captain's cap (cast.ts). */
 const CAPTAIN_LOOK = CAPTAIN
+/** Seconds his wing is up for the horn. */
+const HORN_S = 1.1
 
 export type BoatPhase = 'pier' | 'ride' | 'dock' | 'off'
 
@@ -279,6 +281,8 @@ export class SametSpeedboat implements World3D {
   private wildT = 0
   private hissT = 0
   private captainLife: FaceLife
+  /** Seconds into his wing going up for the horn; -1: both on the wheel. */
+  private hornT = -1
   private talk = { captain: 0, nick: 0, ji: 0, hello: false, fish: false, jump: false }
   private splash: Particles
   private sparkle: Particles
@@ -332,7 +336,7 @@ export class SametSpeedboat implements World3D {
     this.shadow.scale.set(1, 1, 2.6)
     this.shadow.visible = false
     this.captain = buildAnimal(CAPTAIN_LOOK, bag)
-    this.captain.root.position.set(0.45, FLOOR, 0.62)
+    this.captain.root.position.set(HELM.x, FLOOR, HELM.stand)
     this.boat.body.add(this.captain.root)
     this.captainLife = new FaceLife(this.captain, 'pelican')
     const fam = (id: string) => new Member({ ...FAMILY.find((m) => m.id === id)!, spot: null }, bag)
@@ -785,10 +789,16 @@ export class SametSpeedboat implements World3D {
         this.ji.rig.armL.rotation.set(0, 0, 0)
       }
     }
-    // The captain at the wheel, turning it a little with the bends.
-    this.captain.root.rotation.y = Math.sin(t * 0.7) * 0.08
-    this.captain.armL.rotation.x = -1.1 + Math.sin(t * 1.3) * 0.08
-    this.captain.armR.rotation.x = -1.1 - Math.sin(t * 1.3) * 0.08
+    // The captain at the wheel, turning it a little with the bends: his wingtips stay on its rim as it goes round, and
+    // his chin is up, so his bill stays over the top of it. Tapped, his right wing goes up for the horn and comes back.
+    const turn = Math.sin(t * 1.3) * 0.3
+    const toot = this.hornT < 0 ? 0 : Math.sin(Math.PI * clamp(this.hornT / HORN_S, 0, 1)) ** 0.6
+    if (this.hornT >= 0 && (this.hornT += dt) > HORN_S) this.hornT = -1
+    this.boat.wheel.rotation.z = turn
+    this.captain.root.rotation.y = Math.sin(t * 0.7) * 0.06
+    this.captain.head.rotation.set(-0.1, Math.sin(t * 0.45) * 0.14, 0)
+    this.captain.armL.rotation.set(-1.25 + turn * 0.45, 0, 0.2)
+    this.captain.armR.rotation.set((-1.25 - turn * 0.45) * (1 - toot) - 0.3 * toot, 0, -0.2 * (1 - toot) + 2.3 * toot)
     // Look where the boats are coming from, or at the island ahead.
     const near = this.passers.find((p) => p.root.visible)
     if (near) this.kaylee.lookAt(near.root.position.x, near.h + 1, near.root.position.z)
@@ -838,7 +848,7 @@ export class SametSpeedboat implements World3D {
       // The horn, and a wiggle on the water.
       S.horn()
       if (this.phase === 'ride' && this.wiggleT < 0) this.wiggleT = 0
-      this.captain.armR.rotation.z = -2
+      this.hornT = 0
       this.events.say?.(B.captain[this.talk.captain++ % B.captain.length])
     } else if (id === 'flag') {
       S.fwip()
@@ -930,7 +940,7 @@ export class SametSpeedboat implements World3D {
       if (id === 'kaylee') place(el, off ? null : this.kaylee.root.getWorldPosition(v), this.kaylee.height, 0.8, 64)
       else if (id === 'family:nick') place(el, off ? null : this.nick.root.getWorldPosition(v), this.nick.height * 0.9, 0.7, 64)
       else if (id === 'family:ji') place(el, off ? null : this.ji.root.getWorldPosition(v), this.ji.height * 0.9, 0.7, 64)
-      else if (id === 'captain') place(el, this.captain.root.getWorldPosition(v), 1.3, 0.7, 64)
+      else if (id === 'captain') place(el, this.captain.root.getWorldPosition(v).setY(v.y + 0.45), 0.9, 1, 64)
       else if (id === 'flag') place(el, this.boat.cloth.getWorldPosition(v).setY(v.y - 0.3), 0.6, 1, 64)
       else if (id === 'ring') place(el, this.boat.ring.getWorldPosition(v).setY(v.y - 0.3), 0.6, 1, 64)
       else if (id.startsWith('pass:')) {

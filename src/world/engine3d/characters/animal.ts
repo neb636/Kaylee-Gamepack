@@ -12,16 +12,18 @@
 // body rounder (Mom, and Jum the elephant).
 import { Color, CurvePath, Euler, Group, LineCurve3, Matrix4, Quaternion, TubeGeometry, Vector3, type BufferGeometry, type Mesh, type Object3D } from 'three'
 import type { Bag } from '../dispose'
-import { bake, blobShadow, P, solidMix, type PartOpts, type V3 } from '../geo'
+import { bake, blobShadow, P, solid, solidMix, type PartOpts, type V3 } from '../geo'
+import { outlineMaterial } from '../outline'
 import { mooseAntler } from './moose'
 import { bellyPatch, beaverTail } from './beaver'
 import { raccoonHead, raccoonTail, raccoonTummy } from './raccoon'
-import { HORNBILL_SHOULDER, HORNBILL_TAIL, hornbillBody, hornbillHead, hornbillTail, hornbillWing } from './hornbill'
+import { HORNBILL_SHOULDER, HORNBILL_TAIL, hornbillBody, hornbillHead, hornbillSatchel, hornbillTail, hornbillWing, STRAP_SINK } from './hornbill'
 import { buffaloHead } from './buffalo'
 import { FOX_SOCK, foxHead, foxTail } from './fox'
 import { longHair } from './hair'
 import { addEyes, liftBrow, EYE, eyeProps, lookEye } from './eyes'
 import { seaOtterBody, seaOtterHead, seaOtterTail } from './seaOtter'
+import { officerCap } from './officer-cap'
 import { PELICAN, pelicanBody, pelicanHead, pelicanTail, pelicanWing, type BeakSwing } from './pelican'
 import { WEARABLES, type Look, type PaintColor, type PaintPart, type Wearable } from './look'
 
@@ -394,6 +396,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const tailPlain: Parts = []
   /** Where the tail pivots (body-local): it wags from its root. */
   let tailRoot: V3 = [0, 0, 0]
+  /** A satchel's strap lying on the body (its outline only shows round the body's edge). */
+  let strap: BufferGeometry | null = null
   const phone: Parts = []
   const phonePlain: Parts = []
 
@@ -731,7 +735,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       const maskR = roundEyes ? 0.53 * R : 0.46 * R
       for (const s of [-1, 1]) head.push(P.sphere(maskR, look.light, { at: [s * (roundEyes ? 0.31 : 0.3) * R, headY + 0.07 * R, 0.6 * R], scale: [1, 1.08, 0.78] }))
       // (And fill in between them below the forehead's point, so no stripe of fur runs down between the eyes.)
-      if (roundEyes) head.push(P.sphere(0.28 * R, look.light, { at: [0, headY - 0.08 * R, 0.9 * R], scale: [1, 1, 0.5] }))
+      if (roundEyes) head.push(P.sphere(0.28 * R, look.light, { at: [0, headY - 0.08 * R, 0.9 * R], scale: [1.3, 1, 0.5] }))
       // (And up to the brows, so the fur's point on the forehead stops above the eyes, the reference monkey's.)
       if (roundEyes) head.push(P.sphere(0.2 * R, look.light, { at: [0, headY + 0.2 * R, 0.92 * R], scale: [1.5, 1, 0.4] }))
       head.push(P.sphere(0.52 * R, look.light, { at: [0, headY - 0.36 * R, 0.62 * R], scale: [1.25, 0.8, 0.8] }))
@@ -1095,7 +1099,13 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       for (const s of [-1, 1]) head.push(P.torus(rr, 0.03 * R, c, { at: on(s * eyeX, eyeY, 0.06 * R), rot: turnTo(s * eyeX) }))
       head.push(P.capsule(0.025 * R, eyeX * 2 - rr * 2, c, { at: on(0, eyeY + 0.03 * R, 0.08 * R), rot: [0, 0, Math.PI / 2] }))
     }
-    if (e === 'mailbag') {
+    if (e === 'mailbag' && look.species === 'hornbill') {
+      // (Cut to its own body, in hornbill.ts.)
+      const b = hornbillSatchel(look)
+      torso.push(...b.outlined)
+      torsoPlain.push(...b.plain)
+      strap = b.strap
+    } else if (e === 'mailbag') {
       // A postman's satchel: a strap across the chest from the right shoulder to the left hip, and the bag on that hip
       // with its flap, a letter peeking out and a pink stamp on it.
       const tan = '#C98A55'
@@ -1140,11 +1150,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       head.push(P.box(0.5 * R, 0.08 * R, 0.06 * R, '#6FB0E6', { at: [0, headY + (high ? 0.68 : 0.55) * R, 0.86 * R], rot: [-0.55, 0, 0] }))
     }
     if (e === 'officer-cap') {
-      // A small navy peaked cap high on the crown (the face stays clear): band, flat top, a short brim and a gold badge.
-      head.push(P.cyl(0.66 * R, 0.72 * R, 0.3 * R, '#3E4C8A', { at: [0, headY + 0.84 * R, -0.04 * R], rot: [-0.12, 0, 0] }, 24))
-      head.push(P.cyl(0.8 * R, 0.72 * R, 0.12 * R, '#4A5A9C', { at: [0, headY + 1.03 * R, -0.07 * R], rot: [-0.12, 0, 0] }, 24))
-      head.push(P.cyl(0.52 * R, 0.52 * R, 0.05 * R, '#2B3566', { at: [0, headY + 0.72 * R, 0.62 * R], rot: [0.3, 0, 0], scale: [1, 1, 0.55] }, 20))
-      head.push(P.sphere(0.11 * R, '#FFC83D', { at: [0, headY + 0.88 * R, 0.66 * R], scale: [1, 1, 0.5] }))
+      // A small navy peaked cap high on the crown (the face stays clear).
+      head.push(...officerCap(R, headY))
     }
     if (e === 'scarf' && look.species === 'beaver') {
       // Close around the neck with the loose end over her sternum. Her raised
@@ -1208,6 +1215,13 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   armR.position.set(shoulder[0], shoulder[1], shoulder[2])
   root.add(blobShadow((penguin ? 0.3 : 0.2 * c) * H * 1.3, bag), body)
   body.add(solidMix(torso, torsoPlain, bag, px), headPivot, armL, armR)
+  if (strap) {
+    const g = solid(strap, bag, px)
+    const hull = g.children[1] as Mesh
+    hull.userData.hullBias = -STRAP_SINK * H
+    hull.material = outlineMaterial(px, undefined, -STRAP_SINK * H)
+    body.add(g)
+  }
   const phoneGroup = phone.length ? solidMix(phone, phonePlain, bag, px) : null
   if (phoneGroup) body.add(phoneGroup)
   headPivot.add(solidMix(head, headPlain, bag, px))
