@@ -629,8 +629,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       for (const s of [-1, 1]) {
         head.push(P.sphere(0.27 * R, look.dark, { at: [s * 0.7 * R, headY + 0.7 * R, -0.12 * R] }))
         headPlain.push(P.sphere(0.15 * R, look.ear ?? '#FFB3C7', { at: [s * 0.68 * R, headY + 0.68 * R, 0.08 * R], scale: [1, 1, 0.4] }))
-        // The patches round the eyes: round eyes sit in big dark teardrops, leaning out (the reference panda's).
-        if (roundEyes) head.push(P.sphere(eyeSize * EYE.scale * roundEyes.height * 1.42, look.dark, { at: on(s * eyeX, eyeY - 0.06 * R, -0.07 * R), rot: [0, Math.asin(s * eyeX / R), s * 0.5], scale: [0.92, 1.12, 0.36] }))
+        // The patches round the eyes: round eyes sit low and toward the nose in big dark ovals, leaning out (the
+        // reference panda's; EyeProps.patch sizes them).
+        if (roundEyes) head.push(P.sphere(eyeSize * EYE.scale * roundEyes.height * 1.42 * roundEyes.patch, look.dark, { at: on(s * (eyeX + 0.02 * R), eyeY + 0.005 * R, -0.07 * R), rot: [0, Math.asin(s * eyeX / R), s * 0.5], scale: [0.92, 1.12, 0.36] }))
         else head.push(P.sphere(0.3 * R, '#62566A', { at: on(s * eyeX, eyeY - 0.03 * R, -0.12 * R), rot: [0, Math.asin(s * eyeX / R), s * 0.45], scale: [0.85, 1.12, 0.4] }))
       }
       head.push(P.sphere(0.42 * R, look.light, { at: [0, headY - 0.33 * R, 0.62 * R], scale: [1.1, 0.72, 0.7] }))

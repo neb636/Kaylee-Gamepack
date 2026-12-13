@@ -41,7 +41,7 @@ export const EYE = {
 }
 
 /** The standard eye (every prop at its middle). */
-export const EYE_DEFAULTS: EyeProps = { style: 'painted', color: '#633219', width: 1, height: 1, iris: 1, irisX: 0, pupil: 0.62, irisY: 0, hood: 0, cheek: 0, tilt: 8, spacing: 1, y: 0, lashes: false, lashCount: 3, lashLength: 1 }
+export const EYE_DEFAULTS: EyeProps = { style: 'painted', color: '#633219', width: 1, height: 1, iris: 1, irisX: 0, pupil: 0.62, irisY: 0, hood: 0, cheek: 0, tilt: 8, spacing: 1, y: 0, patch: 1, lashes: false, lashCount: 3, lashLength: 1 }
 
 /** The round eye's proportions (EyeProps.style 'round'), in eye half-heights like EYE: measured off the user's
  *  reference pictures (2026-12-10: a polar bear cub and a monkey, Pixar-like: the lid always over the top of the
@@ -132,7 +132,9 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   tortoise: { color: '#8A4A1E', width: 1.15, height: 0.98, iris: 1, irisX: 0.04, pupil: 0.66, irisY: -0.22, hood: 0.08, cheek: 0.1, tilt: 9, spacing: 0.95, y: 0.01 },
   // Every dog's (2026-12-11, lookEye, tuned on the barber's spiky-hair pup): the iris and brow colors from its fur (dogEye).
   puppy: { color: '#6B3A1E', width: 0.85, height: 0.785, iris: 1.04, irisX: 0.15, pupil: 0.52, irisY: -0.28, hood: 0.2, cheek: 0, tilt: 11, spacing: 0.83 },
-  panda: { color: '#5E3418', spacing: 0.95, tilt: 4 },
+  // Every panda's (2026-12-13, lookEye, from the user's reference panda, tuned on the barber's curly-hair customer): a
+  // small round button eye in a big patch, nearly all iris, so the white is a thin ring.
+  panda: { color: '#33201A', width: 0.8, height: 0.8, iris: 1.2, irisX: 1, pupil: 0.72, irisY: -0.15, hood: 0, cheek: 0, tilt: 0, spacing: 0.94, y: -0.02, patch: 1.25 },
   // Every bear's, polar bears too (2026-12-13, lookEye, from the user's picture of a brown bear cub): big and as tall
   // as wide, the iris a little toward the nose with its top under the lid. The iris and brow colors come from each
   // bear's fur (bearEye).
@@ -188,6 +190,13 @@ export const MONKEY_BROW: Partial<BrowProps> = { style: 'soft', gap: 1.2, thickn
  *  color are ROUND_EYE.raccoon, the same on any fur (the white round the iris keeps it off the dark mask). */
 export const RACCOON_EYE: Partial<EyeProps> = { style: 'round', lashes: false, brow: null }
 
+/** Every panda's eyes (2026-12-13, matched to the user's reference panda): small round button eyes, a near-black
+ *  brown iris that is mostly pupil and fills the eye (the white is a thin ring round it), level, looking straight
+ *  ahead, a big shine, and no painted brows. Each sits low and toward the nose in a big dark patch (`patch`,
+ *  animal.ts). Every panda look gets them with no `eye` props of its own (lookEye); the shape and color are
+ *  ROUND_EYE.panda. Lashes stay the look's own. */
+export const PANDA_EYE: Partial<EyeProps> = { style: 'round', brow: null }
+
 /** Every buffalo's eyes and brows (2026-12-12, the user's pick): Uncle Bird's, or BB's on a look with `lashes`. Both
  *  were tuned in the lab, so a buffalo look gets them with no `eye` props of its own (lookEye). */
 export const BUFFALO_EYE: Partial<EyeProps> = { style: 'painted', color: '#3A2418', width: 0.85, height: 0.785, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825, brow: { style: 'straight', color: '#2F2A3A', thickness: 1.4, angle: -6 } }
@@ -199,7 +208,7 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   unicorn: () => ({ style: 'painted', brow: { style: 'soft', color: '#805178' } }),
   pony: ({ mane }) => ({ style: 'round', brow: { style: 'bold', color: ponyBrow(mane?.[0] ?? '#804A35'), angle: -12, gap: 1.6, length: 0.85, thickness: 1.1, arch: 0.28 } }),
   fox: () => ({ style: 'round', brow: { style: 'comma', color: '#80412B', angle: -4, gap: 1.15 } }),
-  panda: ({ dark }) => ({ style: 'round', brow: { style: 'comma', color: dark } }),
+  panda: () => PANDA_EYE,
   buffalo: ({ lashes }) => (lashes ? BUFFALO_LASH_EYE : BUFFALO_EYE),
   beaver: ({ dark }) => ({ style: 'round', brow: { style: 'swoop', color: dark, gap: 1.3, angle: -5, length: 0.95, peak: 0.46, hairs: 0.43 } }),
   moose: () => ({ style: 'round', brow: { style: 'bushy', color: '#4C3027', angle: -2, gap: 1.45, length: 1.04, arch: 0.21, inner: 0.86, outer: 0.32, soft: 0.48 } }),
@@ -301,7 +310,7 @@ function hslHex(h: number, s: number, l: number): string {
 
 /** The most each number may go either way (the lab's sliders use the same). */
 export const EYE_RANGE = {
-  width: [0.85, 1.3],
+  width: [0.75, 1.3],
   height: [0.685, 1.3],
   iris: [0.8, 1.2],
   irisX: [0, 1],
@@ -314,6 +323,7 @@ export const EYE_RANGE = {
   y: [-0.1, 0.1],
   lashCount: [2, 7],
   lashLength: [0.6, 1.8],
+  patch: [0.7, 1.6],
 } as const satisfies Record<string, readonly [number, number]>
 
 type EyeNumber = keyof typeof EYE_RANGE

@@ -792,6 +792,7 @@ function EyesPanel({ lab, start, copy, ask }: { lab: LabApi; start: Partial<EyeP
       {slider('tilt', 'Tilt °', 1, 0)}
       {slider('spacing', 'Spacing', 0.02)}
       {slider('y', 'Up / down', 0.01)}
+      {p.style === 'round' && look?.species === 'panda' && slider('patch', 'Eye patch', 0.02)}
       <Field label="Lashes">
         <Toggle on={p.lashes} onChange={(lashes) => put({ lashes })} label="Lashes" />
       </Field>

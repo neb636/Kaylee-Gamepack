@@ -39,6 +39,9 @@ export interface EyeProps {
   /** How far up (more) or down (less) the eyes sit on the face, in head radii (0: where the rig puts them). Patches,
    *  masks, glasses and brows built round the eyes move with them. */
   y: number
+  /** How big the dark fur patch round each eye is, times its own size (1). Only for animals that grow one round their
+   *  round eyes (a panda's): a small eye can keep a big patch. */
+  patch: number
   /** The lid's wing and two lash flicks at the outer corner. */
   lashes: boolean
   /** How many lashes sweep out from the outer top of the lid (round eyes only; 3: the standard's three thick ones;
@@ -123,7 +126,7 @@ export function parseEye(code: string): Partial<EyeProps> {
     if (k === 'color' && /^[0-9a-f]{6}$/i.test(v)) out.color = `#${v.toUpperCase()}`
     else if (k === 'lashes') out.lashes = v === '1'
     else if (k === 'style' && EYE_STYLES.includes(v as EyeStyle)) out.style = v as EyeStyle
-    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'irisY' || k === 'hood' || k === 'cheek' || k === 'pupil' || k === 'tilt' || k === 'spacing' || k === 'y' || k === 'lashCount' || k === 'lashLength') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
+    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'irisY' || k === 'hood' || k === 'cheek' || k === 'pupil' || k === 'tilt' || k === 'spacing' || k === 'y' || k === 'lashCount' || k === 'lashLength' || k === 'patch') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
     else if (k === 'brow' && v === 'none') out.brow = null
     else if (k === 'brow.style' && BROW_STYLES.includes(v as BrowStyle)) out.brow = { ...out.brow, style: v as BrowStyle }
     else if (k === 'brow.color' && /^[0-9a-f]{6}$/i.test(v)) out.brow = { ...out.brow, color: `#${v.toUpperCase()}` }

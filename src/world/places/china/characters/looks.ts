@@ -63,7 +63,7 @@ export const CHINA_LOOKS: Record<ChinaFriend, Look> = {
    *  own, in his left), a little stooped. yeye.ts gives him his face, the long white beard, bushy brows and the lantern. */
   yeye: { species: 'monkey', height: 1.0, chub: 1.06, fur: C.oldFur, light: C.oldCream, dark: C.monkeyBrown, ear: C.oldCream, extras: ['cane'], eye: { brow: { style: 'bushy', color: C.beard, thickness: 2.05, gap: 1.62, angle: -5, length: 1.31, arch: 0.36, peak: 0.42, hairs: 1, soft: 0.4 } } },
   /** Bao Bao: a round baby panda girl with a big happy open mouth and lashes; friends.ts ties her pink bow on. */
-  baobao: { species: 'panda', height: 0.8, chub: 1.22, fur: C.pandaCream, light: C.pandaFluff, dark: C.pandaDark, ear: C.pandaSoft, lashes: true, open: true, eye: { width: 0.93, height: 0.91, spacing: 0.88, pupil: 0.67, irisX: 0.39, irisY: -0.2, cheek: 0.16, y: -0.035, brow: { angle: -4, length: 0.88, gap: 1.3 } } },
+  baobao: { species: 'panda', height: 0.8, chub: 1.22, fur: C.pandaCream, light: C.pandaFluff, dark: C.pandaDark, ear: C.pandaSoft, lashes: true, open: true },
   /** Dou Dou: a fluffy golden Pekingese girl in her red vest, long floppy ears a shade darker, a big happy open mouth;
    *  friends.ts adds the vest's gold frog buttons and the pink bow on her ear. */
   doudou: { species: 'puppy', height: 0.8, chub: 1.12, fur: C.pupFur, light: C.pupCream, dark: C.pupNose, ear: C.pupShade, outfit: { kind: 'tee', color: C.vest }, lashes: true, open: true },
