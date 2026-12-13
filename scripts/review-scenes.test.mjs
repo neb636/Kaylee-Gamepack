@@ -39,6 +39,14 @@ test('Low Power Mode is not a regression', () => {
   assert.match(say(visit('pr-7', 30, { verdict: null, hz: 30 }), visit('main', 60)), /Low Power Mode/)
 })
 
+test('a number from before the last push is not compared', () => {
+  const entries = [visit('pr-7', 52, { commit: 'aaaaaaaaa' }), visit('main', 60)]
+  assert.equal(compareScene(entries, HASH, 'pr-7', 'aaaaaaaaa1111').say, '8 slower')
+  const old = compareScene(entries, HASH, 'pr-7', 'bbbbbbbbb1111')
+  assert.equal(old.pr, undefined)
+  assert.match(old.say, /play new again/)
+})
+
 test('which files draw in 3D', () => {
   const three = () => "import { Mesh } from 'three'"
   assert.ok(drawsIn3D('src/world/engine3d/loop.ts', () => ''))

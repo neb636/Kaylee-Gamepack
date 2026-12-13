@@ -39,6 +39,8 @@ export interface PerfSummary {
 /** One line of the phone's own copy: the newest visit per build, link and scene. scripts/review-scenes.mjs reads it. */
 export interface PerfEntry {
   build: string
+  /** The PR's commit this build came from: a newer push makes the number old (scripts/review-scenes.mjs). */
+  commit?: string
   entry: string
   scene: string
   run: string
@@ -58,6 +60,7 @@ export type Verdict = 'smooth' | 'ok' | 'rough'
 export const buildOf = (base: string, pathname = '/') =>
   base.match(/\/pr-preview\/(pr-\d+)\/$/)?.[1] ?? (base !== '/' && pathname.startsWith(base) ? 'main' : 'local')
 
+const commit = import.meta.env.VITE_COMMIT?.slice(0, 9)
 const build = buildOf(import.meta.env.BASE_URL, location.pathname)
 const run = Math.random().toString(36).slice(2, 8)
 const entry = location.hash
@@ -104,7 +107,7 @@ function keep(e: PerfEntry) {
     let list = Array.isArray(saved) ? (saved as PerfEntry[]) : []
     const same = (o: PerfEntry) => o.build === e.build && o.entry === e.entry && o.scene === e.scene
     const old = list.find(same)
-    if (old?.run === e.run) {
+    if (old && old.run === e.run) {
       // Back in the same scene in the same launch: the longer visit says more, in the first one's place.
       if (old.seconds > e.seconds) return
       e = { ...e, n: old.n }
@@ -121,7 +124,7 @@ function keep(e: PerfEntry) {
 export function logPerf(s: PerfSummary) {
   const verdict = verdictOf(s, hz)
   keep({
-    build, entry, run, n: sent++, at: Date.now(), verdict, hz,
+    build, commit, entry, run, n: sent++, at: Date.now(), verdict, hz,
     scene: `${s.place}/${s.activity}/${s.section}`, seconds: s.seconds, fps: s.fps, drops: s.quality_drops,
   })
   if (!sendsPerf) return
@@ -129,7 +132,7 @@ export function logPerf(s: PerfSummary) {
     ...s,
     run,
     build,
-    commit: import.meta.env.VITE_COMMIT?.slice(0, 9),
+    commit,
     ...(reviewOf ? { review: reviewOf } : {}),
     device: device(),
     screen: `${screen.width}x${screen.height}`,

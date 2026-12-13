@@ -120,6 +120,8 @@ jobs:
       - if: github.event.action != 'closed'
         run: |
           npm ci && npm run build
+          # Which push this preview is: the review page drops frame rates measured on an earlier one.
+          echo "$VITE_COMMIT" > dist/commit.txt
         env:
           BASE_PATH: /${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.number }}/
           # A preview sends performance reports and nothing else (src/posthog.ts). A fork's PR has no key and sends nothing.

@@ -126,6 +126,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
 
   useEffect(() => {
     const el = host.current!
+    const since = performance.now()
     const renderer = acquireRenderer()
     let world: W
     try {
@@ -161,7 +162,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     let dpr = fixedDpr || Math.min(window.devicePixelRatio || 1, 2)
     const perf = PerfHud.on ? new PerfHud(el) : null
     // (How smooth it ran, to PostHog and the PR's review page. Not from a robot: it draws at 30 fps, in software.)
-    const report = automated ? null : new PerfReport(dpr)
+    const report = automated ? null : new PerfReport(dpr, since)
     // (Drawing has begun, after the shaders compiled; the view is going away.)
     let started = false
     let gone = false

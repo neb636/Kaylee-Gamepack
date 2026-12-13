@@ -106,9 +106,9 @@ export class PerfReport {
   private readyMs: number | undefined
   private switches = overrides()
   private offScene: () => void
-  private built = performance.now()
 
-  constructor(private dpr: number) {
+  /** `since`: when the world began to be built (performance.now()), for how long it took to show. */
+  constructor(private dpr: number, private since = performance.now()) {
     this.dprStart = dpr
     this.offScene = onScene(() => {
       const now = sceneNow()
@@ -133,7 +133,7 @@ export class PerfReport {
   /** A frame was drawn at `now` (the frame loop's timestamp). `counts`: it ran at full rate, with nothing held still. */
   frame(now: number, counts: boolean, update: number, render: number, calls: number, tris: number) {
     if (this.readyMs === undefined) {
-      this.readyMs = Math.round(performance.now() - this.built)
+      this.readyMs = Math.round(performance.now() - this.since)
       this.settleUntil = now + SETTLE_MS
     }
     const ms = now - this.prev

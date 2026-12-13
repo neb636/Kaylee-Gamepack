@@ -119,8 +119,8 @@ export function postHogLink(project, pr, host = 'https://us.posthog.com') {
 }
 
 /** Reads one scene's two numbers out of the saved reports (src/perf-log.ts, PerfEntry) and says how they compare.
- *  Runs in the review page, so it uses nothing from outside. */
-export function compareScene(entries, hash, build) {
+ *  `commit`: what the preview is built from now; a number from an earlier push isn't compared. Runs in the review page, so it uses nothing from outside. */
+export function compareScene(entries, hash, build, commit) {
   const plain = (h) => {
     try {
       return decodeURIComponent(h)
@@ -134,6 +134,7 @@ export function compareScene(entries, hash, build) {
     return all.filter((e) => e.run === all[0].run).sort((x, y) => x.n - y.n)[0]
   }
   const pr = opened(build)
+  if (pr && commit && pr.commit !== commit.slice(0, 9)) return { live: opened('main'), say: 'this PR changed since you played it: play new again', worse: false }
   let live = opened('main')
   // The link went on to another scene in one of them, or live was never opened from here: any live visit to that scene.
   if (pr && live?.scene !== pr.scene) live = entries.filter((e) => e.build === 'main' && e.scene === pr.scene).sort((x, y) => y.at - x.at)[0]
@@ -168,9 +169,11 @@ ${rows}${more ? `<p><a href="${esc(more)}">More in PostHog</a></p>` : ''}`
 
 export const scenesScript = (pr) => `
 {const compareScene=${compareScene.toString()}
+let commit=''
 const fill=()=>{let all=[];try{const v=JSON.parse(localStorage.getItem('gamepack.perf')||'[]');if(Array.isArray(v))all=v}catch{}
-  document.querySelectorAll('.scene').forEach(c=>{const r=compareScene(all,c.dataset.hash,${JSON.stringify(`pr-${pr}`)})
+  document.querySelectorAll('.scene').forEach(c=>{const r=compareScene(all,c.dataset.hash,${JSON.stringify(`pr-${pr}`)},commit)
     for(const side of ['pr','live']){const b=c.querySelector('[data-side='+side+']');if(b)b.textContent=r[side]?Math.round(r[side].fps)+' fps':''}
     const old=r.live&&Date.now()-r.live.at>864e5?' (live from '+new Date(r.live.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})+')':''
     const p=c.querySelector('.say');p.textContent=r.say?r.say[0].toUpperCase()+r.say.slice(1)+old:'';p.classList.toggle('warn',r.worse)})}
-fill();addEventListener('pageshow',fill);addEventListener('storage',fill);document.addEventListener('visibilitychange',fill)}`
+const check=()=>fetch('../commit.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{commit=/^[0-9a-f]{9,40}\\s*$/.test(t)?t.trim():'';fill()}).catch(()=>{})
+fill();check();addEventListener('pageshow',e=>e.persisted&&check());addEventListener('pageshow',fill);addEventListener('storage',fill);document.addEventListener('visibilitychange',fill)}`
