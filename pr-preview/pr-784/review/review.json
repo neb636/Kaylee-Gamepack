@@ -1,0 +1,14 @@
+{
+  "title": "Nan Mountain Cup",
+  "checkIn": "fix",
+  "kaylee": "The same hay bales line all three tracks. The game can skip distant rows as you steer. Compare the races on your phone below.",
+  "questions": [],
+  "tableReads": [],
+  "reels": [{"name":"nan-before","moments":["nan-kart"]},{"name":"nan-after","moments":["nan-kart"]}],
+  "scenes": [
+    {"label":"Forest","hash":"#/world/thailand/nan-trip/race?track=forest"},
+    {"label":"Rice Steps","hash":"#/world/thailand/nan-trip/race?track=steps"},
+    {"label":"Cloud","hash":"#/world/thailand/nan-trip/race?track=cloud"}
+  ],
+  "links": [{"label":"Steer through the forest","hash":"#/world/thailand/nan-trip/race?track=forest"}]
+}
