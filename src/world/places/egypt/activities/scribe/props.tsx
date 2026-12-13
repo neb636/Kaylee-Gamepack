@@ -2,8 +2,8 @@
 // stamps, the little wall shelves they sit on when the screen is tall, and the things she can poke for fun (the oil
 // lamp, the pot of reed pens, the basket of scrolls and the water pot). Things she plays with get the puppets' ink line
 // (kit/ink); the table is scenery, so it's flat tones only.
-import { motion, useAnimationControls, type TargetAndTransition } from 'motion/react'
-import { useId, type CSSProperties, type ReactNode } from 'react'
+import { motion } from 'motion/react'
+import { useId, type CSSProperties } from 'react'
 import { INK } from '../../../../kit/ink'
 import { Glyph, type GlyphId } from './glyphs'
 
@@ -27,31 +27,6 @@ export function Table() {
         <path d="M0 10 C20 8 40 12 60 10 S90 8 100 11 M0 24 C24 22 46 26 70 23 S92 22 100 25 M8 34 C30 32 50 35 74 33" stroke={WOOD_SHADE} strokeWidth="2" fill="none" vectorEffect="non-scaling-stroke" opacity="0.6" />
       </svg>
     </div>
-  )
-}
-
-/** Something on the table she can poke: it plays `sound` and does `move`. */
-/** `onPoke` runs on every poke (the drawing's own reaction: a flame flaring, pens rattling). */
-export function Poke({ name, sound, move, onPoke, style, children }: { name: string; sound: () => void; move: TargetAndTransition; onPoke?: () => void; style: CSSProperties; children: ReactNode }) {
-  const c = useAnimationControls()
-  return (
-    <motion.div
-      animate={c}
-      data-poke={name}
-      aria-label={name}
-      role="button"
-      onClick={(e) => {
-        e.stopPropagation()
-        sound()
-        onPoke?.()
-        void c.start(move)
-      }}
-      style={{ position: 'absolute', transformOrigin: '50% 100%', pointerEvents: 'auto', cursor: 'pointer', willChange: 'transform', ...style }}
-    >
-      {children}
-      {/* a finger-sized place to press (88px on an iPad, 64px on a phone), whatever the size of the drawing */}
-      <div style={{ position: 'absolute', top: 'min(0px, (100% - var(--poke)) / 2)', bottom: 'min(0px, (100% - var(--poke)) / 2)', left: 'min(0px, (100% - var(--poke)) / 2)', right: 'min(0px, (100% - var(--poke)) / 2)', ['--poke' as string]: 'max(64px, calc(var(--target) * 0.92))' }} />
-    </motion.div>
   )
 }
 
