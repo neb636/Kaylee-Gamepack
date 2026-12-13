@@ -2183,7 +2183,10 @@ export class HideSeek implements World3D {
     const half = this.tall ? new Vector3(b, 0.6, b * 1.15) : new Vector3(b, 0.6, b * 0.6)
     const box = this.seekBox()
     if (box) half.set(Math.max(half.x, box.hu), 1.1, Math.max(half.z * 0.6, box.hv))
-    return { center, half, yaw: (this.seaYaw + Math.PI) * TO_DEG, pitch: CAM.pitch, follow: true, minDist: 6, maxDist: 60 }
+    // (A tall screen backs far up the beach to fit the beach across it: looking down more steeply keeps the forest on
+    // the slope behind out of the bottom of the picture, where a crown filled a corner, 2026-12-13.)
+    const pitch = this.tall ? CAM.pitch + 10 : CAM.pitch
+    return { center, half, yaw: (this.seaYaw + Math.PI) * TO_DEG, pitch, follow: true, minDist: 6, maxDist: 60 }
   }
 
   render() {
