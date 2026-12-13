@@ -150,6 +150,7 @@ export class ThaiMapWorld implements World3D {
     private events: MapEvents,
   ) {
     const began = performance.now()
+    this.scene.userData.daylightBoard = 10
     this.scene.background = skyTexture(this.bag)
     this.rig.fov = 30
     this.rig.lag = 0.5

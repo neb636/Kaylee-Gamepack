@@ -353,7 +353,7 @@ function brownOutline(bag: Bag) {
       const fade = `float w = uPx * uScale * clamp(14.0 / max(clip.w, 1.0), 0.55, 1.0) * (1.0 - smoothstep(${(INK - 15).toFixed(1)}, ${INK.toFixed(1)}, distance(m[3].xz, cameraPosition.xz)));`
       const vertexShader = base.vertexShader.replace(/float w = [^\n]*;/, fade)
       if (vertexShader === base.vertexShader) throw new Error('outline shader changed: the trees\' ink fade needs updating')
-      m = bag.add(new ShaderMaterial({ uniforms: { ...base.uniforms, uColor: { value: new Color('#4E3A22') } }, vertexShader, fragmentShader: base.fragmentShader, side: BackSide, fog: true }))
+      m = bag.add(new ShaderMaterial({ uniforms: { ...base.uniforms, uColor: { value: new Color('#4E3A22') } }, vertexShader, fragmentShader: base.fragmentShader, side: BackSide, fog: true, visible: base.visible }))
       made.set(px, m)
     }
     return m

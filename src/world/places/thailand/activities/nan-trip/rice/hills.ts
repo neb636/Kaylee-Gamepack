@@ -37,7 +37,7 @@ const hullFragment = /* glsl */ `
 
 function instancedHull(geo: BufferGeometry, count: number, px: number, bag: Bag) {
   const base = outlineMaterial(px)
-  const mat = bag.add(new ShaderMaterial({ uniforms: { uRes: base.uniforms.uRes, uScale: base.uniforms.uScale, uPx: { value: px }, uColor: base.uniforms.uColor }, vertexShader: hullVertex, fragmentShader: hullFragment, side: base.side }))
+  const mat = bag.add(new ShaderMaterial({ uniforms: { uRes: base.uniforms.uRes, uScale: base.uniforms.uScale, uPx: { value: px }, uColor: base.uniforms.uColor }, vertexShader: hullVertex, fragmentShader: hullFragment, side: base.side, visible: base.visible }))
   const hull = new InstancedMesh(bag.add(hullGeometry(geo)), mat, count)
   hull.frustumCulled = false
   return hull

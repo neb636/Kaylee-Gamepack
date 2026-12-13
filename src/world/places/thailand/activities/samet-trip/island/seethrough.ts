@@ -96,6 +96,7 @@ export function seeOutline(px: number, bag: Bag) {
       fragmentShader: base.fragmentShader.replace('uniform vec3 uColor;', `uniform vec3 uColor;\n${pars}`).replace('void main() {', `void main() {\n${cutHull}`),
       side: BackSide,
       fog: true,
+      visible: base.visible,
     }),
   )
   cache.set(px, m)

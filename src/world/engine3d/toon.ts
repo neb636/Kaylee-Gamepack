@@ -1,5 +1,4 @@
-// The flat toon look: one shared gradient map (2-4 light bands, the shadow band tinted lavender instead of grey),
-// a uniform ambient light plus one sun, and the art/STYLE.md palette. A lit face shows its exact palette color.
+// Shared colors, materials and lights. The daylight shader (look.ts) shades the toys in their own hues.
 import { AmbientLight, Color, DataTexture, DirectionalLight, MeshToonMaterial, NearestFilter, RGBAFormat, type ColorRepresentation, type Object3D } from 'three'
 import { TUNE } from './tune'
 
