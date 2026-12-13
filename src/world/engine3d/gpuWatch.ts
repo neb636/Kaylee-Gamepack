@@ -29,7 +29,7 @@ export class GpuWatch {
   private waiting: { sync: WebGLSync; at: number; touch: number; sink: DelaySink }[] = []
   private timer = 0
   private since = EVERY
-  /** The first thing the finger did since the last frame, and whether it was a new touch. */
+  /** The first thing the finger did since the last frame, and whether it was a press or a release. */
   private touched = NaN
   private tapped = false
   private down = new Set<number>()
@@ -52,16 +52,20 @@ export class GpuWatch {
     if (this.down.has(e.pointerId)) this.mark(e)
   }
   private onUp = (e: PointerEvent) => {
-    if (this.down.delete(e.pointerId)) this.lifted = performance.now()
+    if (!this.down.delete(e.pointerId)) return
+    this.lifted = performance.now()
+    // (A tap is answered when the finger lifts, so that frame is the one to time.)
+    this.tapped = true
+    this.mark(e)
   }
   private mark(e: PointerEvent) {
     const ago = performance.now() - e.timeStamp
     if (isNaN(this.touched) && ago >= 0 && ago < GIVE_UP_MS) this.touched = e.timeStamp
   }
 
-  /** Is a finger on the world, or only just off it? */
-  get touching() {
-    return this.down.size > 0 || performance.now() - this.lifted < AFTER_MS
+  /** Was a finger on the world, or only just off it, at any time since `start`? */
+  touchedSince(start: number) {
+    return this.down.size > 0 || this.lifted + AFTER_MS > start
   }
 
   /** A frame was just drawn. */

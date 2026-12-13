@@ -188,10 +188,11 @@ export class PerfReport {
       return
     }
     const woke = now - idled > WAKE_MS
-    const ms = now - (woke ? idled : prev)
-    if ((woke ? idled : prev) < this.settleUntil) {
+    const from = woke ? idled : prev
+    const ms = now - from
+    if (from < this.settleUntil) {
       if (ms < GAP_MS) this.startWorst = Math.max(this.startWorst, ms)
-    } else if (ms < GAP_MS) this.stats.add(ms, update, render, calls + shadow.calls, tris + shadow.tris, this.gpu?.touching)
+    } else if (ms < GAP_MS) this.stats.add(ms, update, render, calls + shadow.calls, tris + shadow.tris, this.gpu?.touchedSince(from))
     if (now > this.settleUntil) this.gpu?.drawn(this.stats)
     else this.gpu?.forget()
   }

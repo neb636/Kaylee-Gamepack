@@ -19,7 +19,8 @@ import posthog from '/src/posthog.ts'
 import { outbox } from '/src/analytics-outbox.ts'
 import { flagOn } from '/src/flags.ts'
 import { FrameStats, PerfReport } from '/src/world/engine3d/perfReport.ts'
-Object.assign(window, { flagOn, FrameStats, PerfReport })
+import { GpuWatch } from '/src/world/engine3d/gpuWatch.ts'
+Object.assign(window, { flagOn, FrameStats, PerfReport, GpuWatch })
 window.outbox = outbox
 window.posthog = posthog
 import { reactErrorHandlers } from '/src/react-errors.ts'
@@ -252,6 +253,25 @@ try {
   assert.ok(!('gpu_ms' in measured.sixty) && !('touch_worst_ms' in measured.sixty), 'nothing measured, nothing claimed')
   assert.deepEqual([measured.lag.gpu_ms, measured.lag.touch_ms, measured.lag.touch_worst_ms], [40, 70, 180])
   console.log('PASS frame counters: steady, slow, a hitch, fading')
+
+  // 5b. A tap is timed when it's pressed and when it's let go, and a long freeze after it still counts as under her finger.
+  const tap = await lab.page.evaluate(async () => {
+    const gl = document.createElement('canvas').getContext('webgl2')
+    const host = document.body
+    const w = new window.GpuWatch({ getContext: () => gl }, host)
+    const touches = []
+    const sink = { delay: (gpu, touch) => touch !== undefined && touches.push(touch) }
+    const send = (type) => host.dispatchEvent(new PointerEvent(type, { pointerId: 5, bubbles: true }))
+    send('pointerdown'); w.drawn(sink); w.drawn(sink)
+    send('pointerup'); w.drawn(sink)
+    const lifted = performance.now()
+    await new Promise(r => setTimeout(r, 700))
+    const out = { touches: touches.length, froze: w.touchedSince(lifted), later: w.touchedSince(performance.now()) }
+    w.dispose()
+    return out
+  })
+  assert.deepEqual(tap, { touches: 2, froze: true, later: false })
+  console.log('PASS a tap is timed at press and release')
 
   // 6. A report per section; idle, paused and settling frames aren't in it.
   const drawn = await lab.page.evaluate(() => {
