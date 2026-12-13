@@ -1,8 +1,0 @@
-{
-  "title": "Scenery that's easier to poke",
-  "checkIn": "fix",
-  "kaylee": "Small things in the Outback, Bamboo Forest and Tea Hill (a tuft of grass, a hen, a snail) now answer her finger even when she lands a little off.",
-  "questions": [],
-  "pictures": [{ "title": "What she can tap in the Outback (pink boxes drawn on for you)", "before": "pics/outback-before.jpg", "after": "pics/outback-after.jpg", "caption": "The pictures themselves didn't change, only how close her finger has to be" }],
-  "links": [{ "label": "Poke the Outback", "hash": "#/world/australia/outback/pack" }, { "label": "Poke Tea Hill", "hash": "#/world/china/tea/pick" }]
-}
