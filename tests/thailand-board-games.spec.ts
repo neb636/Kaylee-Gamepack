@@ -214,8 +214,10 @@ test.describe('Chutes and Ladders rules', () => {
   })
 })
 
+// These check turns and cards, not the picture. CI draws in software, and below 10 frames a second game time runs slow (the
+// frame loop's longest step is 0.1 s), so a full-quality picture can outlast the timeouts: draw fewer pixels, cheaper edges.
 async function open(page: Page, hash: string) {
-  await page.goto(`./${hash}`)
+  await page.goto(`./?dpr=0.5&aa=fxaa${hash}`)
   await page.getByRole('button', { name: /let's play/i }).click()
   await page.waitForFunction(() => !!window.__thaiHouseQA?.()?.table, null, { timeout: 15000 })
 }
