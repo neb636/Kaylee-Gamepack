@@ -245,6 +245,50 @@ function leg(look: Look, s: number, x: number, k: number) {
 
 const legX = (c: number) => 0.088 * (1 + (c - 1) * 0.7)
 
+/** A phaa sin, the tube skirt of the north, under the top's hem: round the hips, then straight down, narrowing a
+ *  little to a hem at the ankles that clears the legs, so the toes show under it; the tail comes out through its
+ *  back. Woven in one color with two fine pale stripes, and a hem band (the tin sin) under a thin gold line.
+ *  `x`, `k`: where the legs are and how thick (otterBody). */
+function skirt(H: number, round: V3, cloth: { color: string; band: string }, x: number, k: number) {
+  const hip = 0.215
+  const hem = 0.06
+  const off = 0.008
+  // (The hem's half-width, front and back, in the body's own measure: close round the legs, and short of the toes.)
+  const end = [Math.max(0.9 * (WIDE(hip) + off), (x + 0.071 * k + 0.014) / round[0]), Math.max(0.7 * (FRONT(hip) + off), (0.077 * k + 0.03) / round[2]), Math.max(0.8 * (BACK(hip) + off), (0.067 * k + 0.02) / round[2])]
+  const at = (y: number, turn: number) => {
+    const s = Math.sin(turn)
+    const c = Math.cos(turn)
+    const yy = Math.max(y, hip)
+    // (Below the hips the cloth hangs: straight at first, then in a little toward the hem.)
+    const t = y >= hip ? 0 : ((hip - y) / (hip - hem)) ** 1.4
+    const wide = WIDE(yy) + off + (end[0] - WIDE(hip) - off) * t
+    const deep = (c > 0 ? FRONT(yy) : BACK(yy)) + off + (end[c > 0 ? 1 : 2] - (c > 0 ? FRONT(hip) : BACK(hip)) - off) * t
+    return new Vector3(s * wide * round[0] * H, y * H, c * deep * round[2] * H)
+  }
+  const stripe = mix(cloth.color, '#FFFFFF', 0.6)
+  const bands: [number, number, string][] = [[0.3, 0.196, cloth.color], [0.196, 0.189, stripe], [0.189, 0.172, cloth.color], [0.172, 0.165, stripe], [0.165, 0.121, cloth.color], [0.121, 0.114, '#FFE7A8'], [0.114, hem, cloth.band]]
+  const around = 72
+  const rings: Vector3[][] = []
+  const colors: string[] = []
+  const ring = (y: number, color: string, tuck = 1) => {
+    const r: Vector3[] = []
+    for (let j = 0; j < around; j++) {
+      const p = at(y, (j / around) * Math.PI * 2)
+      r.push(p.set(p.x * tuck, p.y, p.z * tuck))
+    }
+    rings.push(r)
+    colors.push(color)
+  }
+  ring(bands[0][0], cloth.color, 0.9)
+  for (const [from, to, color] of bands) {
+    const rows = Math.max(1, Math.round((from - to) / 0.007))
+    for (let i = 0; i <= rows; i++) ring(from + ((to - from) * i) / rows, color)
+  }
+  // (The hem turns in underneath, so it is a real edge.)
+  ring(hem, cloth.band, 0.86)
+  return skin(rings, (_p, i) => colors[i])
+}
+
 /** The body: the pear with its cream chest and tummy, the legs and bare feet, and the clothes cut to fit (`outfit`). */
 export function otterBody(look: Look, round: V3) {
   const H = look.height
@@ -267,7 +311,7 @@ export function otterBody(look: Look, round: V3) {
   if (o) {
     const cloth = 0.011
     // The top: from the neck to its hem on the tummy (a long shirt's lower, a dress's a skirt to the knees).
-    const hem = o.kind === 'dress' ? 0.125 : o.kind === 'shirt' ? 0.215 : 0.248
+    const hem = o.kind === 'dress' ? 0.125 : o.kind === 'shirt' ? 0.215 : o.skirt ? 0.272 : 0.248
     const flare = (y: number) => (o.kind === 'dress' ? 0.075 * smoothstep(0.34, 0.125, y) : 0.004 * smoothstep(hem + 0.06, hem, y))
     outlined.push(shell(H, round, 0.584, hem, cloth, 32, 64, () => o.color, flare))
     const chest = (y: number, x = 0, lift = 0.004): V3 => {
@@ -282,6 +326,7 @@ export function otterBody(look: Look, round: V3) {
         outlined.push(limb((t) => new Vector3(s * (legX(c) + 0.004) * H, (0.215 - 0.127 * t) * H, 0.016 * H), (t) => (0.096 + 0.006 * t) * k * H, 12, 40, { from: o.shorts, to: hemmed, edge: 0.84, tuck: 0.022 * H, upright: true }, undefined, 0.9))
       }
     }
+    if (o.skirt) outlined.push(skirt(H, round, o.skirt, legX(c), k))
     const trim = o.lace ?? (o.kind === 'blouse' ? '#FFFFFF' : null)
     if (o.kind === 'polo' || (o.kind === 'shirt' && o.print)) {
       // A soft collar: two flaps lying open at the neck, and buttons down the front.
@@ -550,9 +595,114 @@ export function otterCap(look: Look, f: { R: number; headY: number }) {
   return { outlined, plain }
 }
 
-/** A bun's hair fitted to this head (the rig's `bun`): a soft cap of hair over the crown, behind the ears. */
+/** The head's whole surface `down` radians from the crown at a turn (R): the egg above its middle, the cheeks and the
+ *  nape below it. */
+function scalpAt(down: number, turn: number, out = new Vector3()) {
+  return down <= Math.PI / 2 ? headAt(down, turn, out) : jawAt(Math.PI / 2 - down, turn, [1, 1, 1], out)
+}
+
+/** A bun's hairline by the turn round the head from the nose (radians from the crown): parted in the middle and
+ *  swept down over the temples, a soft lobe in front of each ear, up over the ear, then down behind it to the nape. */
+const HAIRLINE = through([[0, 0.7], [0.14, 0.76], [0.5, 0.92], [0.9, 1.05], [1.2, 1.14], [1.42, 1.11], [1.6, 1.07], [1.8, 1.13], [2, 1.36], [2.3, 1.66], [2.7, 1.82], [Math.PI, 1.86]])
+/** Where the bun sits: up and back from the head's middle. */
+const BUN_TILT = 0.52
+const BUN_AXIS = new Vector3(0, Math.cos(BUN_TILT), -Math.sin(BUN_TILT))
+const BUN_FRONT = new Vector3(0, Math.sin(BUN_TILT), Math.cos(BUN_TILT))
+
+/** A bun's hair fitted to this head (the rig's `bun`): hair combed back from a middle parting into a coiled bun high
+ *  on the back of the head, a pink pin through it. It lies thin at the hairline, which frames the face and the ears,
+ *  and its locks are soft ridges that run from the hairline to the bun. */
 export function otterHair(f: { R: number; headY: number }, color: string) {
-  return crown(f, 1.05, (turn) => 0.86 + 0.42 * (1 - Math.cos(turn)) / 2, color)
+  const { R, headY } = f
+  const rows = 48
+  const around = 240
+  const low = new Color(mix(color, '#B5A3CC', 0.32))
+  const high = new Color(color)
+  const d = new Vector3()
+  // How high a lock stands at a point of the head (-1: between two locks; 1: on top of one), all of them running to
+  // the bun, with the parting down the middle of the front.
+  const comb = (p: Vector3) => {
+    d.copy(p).sub(CROWN_MIDDLE).normalize()
+    const from = Math.acos(Math.max(-1, Math.min(1, d.dot(BUN_AXIS))))
+    const a = Math.atan2(d.x, d.dot(BUN_FRONT))
+    const locks = 0.4 * Math.cos(6 * a + Math.PI) + 0.35 * Math.cos(11 * a + 1.3) + 0.25 * Math.cos(17 * a + 0.5)
+    const parting = d.z > 0 ? 1.1 * Math.exp(-((a / 0.07) ** 2)) : 0
+    return (locks - parting) * smoothstep(0.3, 0.75, from)
+  }
+  const rings: Vector3[][] = []
+  const lift: number[][] = []
+  for (let i = 1; i <= rows + 1; i++) {
+    const ring: Vector3[] = []
+    const lifts: number[] = []
+    const part = Math.min(i, rows) / rows
+    for (let j = 0; j < around; j++) {
+      const turn = (j / around) * Math.PI * 2
+      const p = scalpAt(HAIRLINE(Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)))) * part, turn)
+      const g = comb(p)
+      // (Thick over the crown, thin at the hairline; the last ring tucks in under it.)
+      const k = i > rows ? 0.992 : 1.014 + 0.034 * smoothstep(1, 0.55, part) + 0.008 * g * smoothstep(1, 0.85, part)
+      ring.push(p.sub(CROWN_MIDDLE).multiplyScalar(k).add(CROWN_MIDDLE))
+      lifts.push(g)
+    }
+    rings.push(ring)
+    lift.push(lifts)
+  }
+  const shade = new Color()
+  const hair = skin(rings, (_p, i, j) => shade.copy(low).lerp(high, smoothstep(-1, 0, lift[i][j]))).scale(R, R, R).translate(0, headY, 0)
+  // The bun: a round coil, its hair wound round in a spiral.
+  const at = new Vector3(0, 0.1, -0.02).addScaledVector(BUN_AXIS, 0.99)
+  const bun = sculpt(color, 48, (p) => {
+    const round = Math.atan2(p.x, p.z)
+    const up = Math.acos(Math.max(-1, Math.min(1, p.y)))
+    p.multiplyScalar(1 + 0.024 * Math.sin(up) * Math.cos(2 * round + 6 * up))
+    p.y *= 0.96
+  }, { at: [at.x * R, headY + at.y * R, at.z * R], rot: [-BUN_TILT, 0, 0], scale: [0.35 * R, 0.35 * R, 0.35 * R] })
+  // The pin: a pink stick through the bun from side to side, a round bead on its high end.
+  const pin = 1.2
+  const along = new Vector3(-Math.sin(pin), Math.cos(pin), 0)
+  const mid = at.clone().addScaledVector(BUN_AXIS, 0.08)
+  const bead = mid.clone().addScaledVector(along, 0.5)
+  const outlined = [hair, bun, P.capsule(0.032 * R, 0.86 * R, '#FF6FAE', { at: [mid.x * R, headY + mid.y * R, mid.z * R], rot: [0, 0, pin] })]
+  const plain = [P.sphere(0.085 * R, '#FF9CC8', { at: [bead.x * R, headY + bead.y * R, bead.z * R] }, 20)]
+  return { outlined, plain }
+}
+
+/** Round glasses fitted to this face (the rig's `round-glasses`): two thin rims that sit close on the cheeks round the
+ *  eyes at (`x`, `y`) (R), a bridge over the nose, and arms that follow the head back to the ears. */
+export function otterGlasses(f: { R: number; headY: number }, color: string, x: number, y: number) {
+  const { R, headY } = f
+  const rim = 0.25
+  const wire = 0.021
+  const place = (g: BufferGeometry) => g.scale(R, R, R).translate(0, headY, 0)
+  const parts: BufferGeometry[] = []
+  const yaw = Math.atan((otterFront(x - 0.05, y) - otterFront(x + 0.05, y)) / 0.1) * 0.8
+  const z = otterFront(x, y) + 0.05
+  for (const s of [-1, 1]) {
+    // (Where the muzzle swells out under an eye, the rim rides over it instead of sinking in.)
+    const ring = Array.from({ length: 56 }, (_, i) => {
+      const a = (i / 56) * Math.PI * 2
+      const across = rim * Math.cos(a)
+      const px = x + across * Math.cos(yaw)
+      const py = y + rim * Math.sin(a)
+      return new Vector3(s * px, py, Math.max(z - across * Math.sin(yaw), otterFront(px, py) + wire * 1.3))
+    })
+    parts.push(place(bake(new TubeGeometry(new CatmullRomCurve3(ring, true), 72, wire, 10, true), color, {}, true)))
+    // The arm: from the rim's outer edge back along the side of the head into the ear.
+    const from = new Vector3(s * (x + rim * Math.cos(yaw)), y + 0.02, z - rim * Math.sin(yaw))
+    const a0 = Math.atan2(Math.abs(from.x), from.z)
+    const pts = [from]
+    for (let i = 1; i <= 5; i++) {
+      const t = i / 5
+      const p = headAt(Math.acos(y + 0.02 + 0.05 * t), s * (a0 + (1.5 - a0) * t))
+      pts.push(p.set(p.x * 1.02, p.y, (p.z + 0.02) * 1.02 - 0.02))
+    }
+    parts.push(place(bake(new TubeGeometry(new CatmullRomCurve3(pts), 20, wire * 0.8, 8, false), color, {}, true)))
+  }
+  // (The bridge arches a little over the nose.)
+  const gap = x - rim * Math.cos(yaw)
+  const bridge = new CatmullRomCurve3([-1, 0, 1].map((s) => new Vector3(s * gap, y + 0.04 + (s ? 0 : 0.035), s ? z + rim * Math.sin(yaw) : otterFront(0, y + 0.07) + 0.06)))
+  parts.push(place(bake(new TubeGeometry(bridge, 12, wire * 0.9, 8, false), color, {}, true)))
+  return parts
 }
 
 /** On a jet ski (`k` 1; 0: standing): the long tail lifts to stream out behind, clear of the seat, and the paws reach

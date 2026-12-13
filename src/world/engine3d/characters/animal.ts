@@ -23,7 +23,7 @@ import { FOX_SOCK, foxHead, foxTail } from './fox'
 import { longHair } from './hair'
 import { addEyes, liftBrow, EYE, eyeProps, lookEye } from './eyes'
 import { seaOtterBody, seaOtterHead, seaOtterTail } from './seaOtter'
-import { OTTER, otterArm, otterBody, otterCap, otterFront, otterHair, otterHead, otterTail } from './otter'
+import { OTTER, otterArm, otterBody, otterCap, otterFront, otterGlasses, otterHair, otterHead, otterTail } from './otter'
 import { officerCap } from './officer-cap'
 import { PELICAN, pelicanBody, pelicanHead, pelicanTail, pelicanWing, type BeakSwing } from './pelican'
 import { WEARABLES, type Look, type PaintColor, type PaintPart, type Wearable } from './look'
@@ -1097,7 +1097,10 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
 
   // ---- Extras ----
   for (const e of look.extras ?? []) {
-    if (e === 'glasses' || e === 'round-glasses') {
+    if (e === 'round-glasses' && otter) {
+      // (Fitted to its own face, in otter.ts: thin rims close on the cheeks, and arms back to the ears.)
+      head.push(...otterGlasses(f, '#5FBFA0', eyeX / R, eyeY / R))
+    } else if (e === 'glasses' || e === 'round-glasses') {
       const c = e === 'glasses' ? '#E8A92A' : '#5FBFA0'
       const rr = (e === 'glasses' ? 0.2 : 0.26) * R
       for (const s of [-1, 1]) head.push(P.torus(rr, 0.03 * R, c, { at: on(s * eyeX, eyeY, 0.06 * R), rot: turnTo(s * eyeX) }))
@@ -1122,11 +1125,17 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     if (e === 'bun') {
       // White hair: a soft cap over the top of the head, a round bun on top with a pink pin through it.
       const w = '#F4F0F6'
-      // (An otter's head is an egg: its hair follows it.)
-      head.push(otter ? otterHair(f, w) : P.sphere(R, w, { at: [0, headY + 0.4 * R, -0.12 * R], scale: [1.08, 0.7, 1.04] }, 26))
-      head.push(P.sphere(0.34 * R, w, { at: [0, headY + 1.08 * R, -0.3 * R] }, 18))
-      head.push(P.capsule(0.035 * R, 0.62 * R, '#FF6FAE', { at: [0.05 * R, headY + 1.12 * R, -0.3 * R], rot: [0, 0, 1.25] }))
-      headPlain.push(P.sphere(0.08 * R, '#FF9CC8', { at: [0.4 * R, headY + 1.23 * R, -0.3 * R] }))
+      if (otter) {
+        // (An otter's head is an egg: its hair, bun and pin are cut to it, in otter.ts.)
+        const hair = otterHair(f, w)
+        head.push(...hair.outlined)
+        headPlain.push(...hair.plain)
+      } else {
+        head.push(P.sphere(R, w, { at: [0, headY + 0.4 * R, -0.12 * R], scale: [1.08, 0.7, 1.04] }, 26))
+        head.push(P.sphere(0.34 * R, w, { at: [0, headY + 1.08 * R, -0.3 * R] }, 18))
+        head.push(P.capsule(0.035 * R, 0.62 * R, '#FF6FAE', { at: [0.05 * R, headY + 1.12 * R, -0.3 * R], rot: [0, 0, 1.25] }))
+        headPlain.push(P.sphere(0.08 * R, '#FF9CC8', { at: [0.4 * R, headY + 1.23 * R, -0.3 * R] }))
+      }
     }
     if (e === 'pakama') {
       // The pakama, the checked cotton cloth northern farmers tie round their waist: a flat band of small checks in two
