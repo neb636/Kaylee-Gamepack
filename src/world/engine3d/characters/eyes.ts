@@ -117,7 +117,9 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   // Keep the lower lid above the muzzle. A little cheek makes the otters and beaver smile even in silence.
   beaver: { color: '#69351B', width: 0.94, height: 0.9, iris: 0.97, irisX: 0.35, pupil: 0.64, irisY: -0.2, hood: 0.09, cheek: 0.21, tilt: 9, spacing: 0.92, y: 0.01 },
   moose: { color: '#79411E', width: 0.91, height: 0.91, iris: 0.94, irisX: 0.29, pupil: 0.56, irisY: -0.22, hood: 0.29, cheek: 0.09, tilt: 3, spacing: 0.98, y: 0.04 },
-  otter: { color: '#542C1E', width: 0.91, height: 0.84, iris: 0.96, irisX: 0.37, pupil: 0.66, irisY: -0.2, hood: 0.13, cheek: 0.22, tilt: 6, spacing: 0.87, y: -0.015 },
+  // Every otter's (2026-12-13, from the user's reference otter, tuned on Koh Samet's jet ski man): nearly round, a warm
+  // amber-brown iris in the middle under the lid, white at its sides and a little below, sat low enough for a cap's brim.
+  otter: { color: '#7A4424', width: 0.92, height: 0.92, iris: 1, irisX: 0.5, pupil: 0.6, irisY: -0.05, hood: 0.12, cheek: 0.1, tilt: 4, spacing: 0.88, y: -0.035 },
   'sea-otter': { color: '#49302B', width: 0.89, height: 0.86, iris: 1.03, irisX: 0.36, pupil: 0.72, irisY: -0.21, cheek: 0.17, tilt: 5, spacing: 0.94 },
   // Birds: leave room between the eyes for a bill or casque.
   penguin: { color: '#573522', width: 0.89, height: 0.85, iris: 1, irisX: 0.36, pupil: 0.66, irisY: -0.2, hood: 0.08, cheek: 0.14, tilt: 6, spacing: 0.9, y: -0.025 },
@@ -212,7 +214,7 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   buffalo: ({ lashes }) => (lashes ? BUFFALO_LASH_EYE : BUFFALO_EYE),
   beaver: ({ dark }) => ({ style: 'round', brow: { style: 'swoop', color: dark, gap: 1.3, angle: -5, length: 0.95, peak: 0.46, hairs: 0.43 } }),
   moose: () => ({ style: 'round', brow: { style: 'bushy', color: '#4C3027', angle: -2, gap: 1.45, length: 1.04, arch: 0.21, inner: 0.86, outer: 0.32, soft: 0.48 } }),
-  otter: ({ dark }) => ({ style: 'round', brow: { style: 'comma', color: dark, angle: -5, gap: 1.35, length: 1.25, thickness: 1.12 } }),
+  otter: ({ dark }) => ({ style: 'round', brow: { style: 'bold', color: dark, angle: -11, gap: 1.05, length: 1.15, thickness: 1.25, arch: 0.3 } }),
   'sea-otter': () => ({ style: 'round', brow: { style: 'soft', color: '#594142', length: 0.8, gap: 1.18, angle: -4, thickness: 1.3, hairs: 0.4 } }),
   penguin: () => ({ style: 'round', brow: { style: 'dot', color: '#615169', angle: -1, gap: 0.75, thickness: 0.84 } }),
   tern: () => ({ style: 'round', brow: { style: 'comma', color: '#454054', angle: 4, gap: 1.05, slide: 0.12, thickness: 0.91 } }),
