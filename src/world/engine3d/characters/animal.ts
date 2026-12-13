@@ -25,6 +25,7 @@ import { addEyes, liftBrow, EYE, eyeProps, lookEye } from './eyes'
 import { seaOtterBody, seaOtterHead, seaOtterTail } from './seaOtter'
 import { officerCap } from './officer-cap'
 import { PELICAN, pelicanBody, pelicanHead, pelicanTail, pelicanWing, type BeakSwing } from './pelican'
+import { TORTOISE, TORTOISE_TAIL, tortoiseArm, tortoiseBody, tortoiseFrame, tortoiseHead, tortoiseTail } from './tortoise'
 import { WEARABLES, type Look, type PaintColor, type PaintPart, type Wearable } from './look'
 
 export interface Rig {
@@ -151,6 +152,8 @@ export interface Frame {
 }
 
 function frameOf(look: Look, eye = eyeProps(lookEye(look), look.species)): Frame {
+  // (tortoise.ts: a sculpted tortoise's head is wide and low on a neck, so its frame follows its real face.)
+  if (look.species === 'tortoise' && look.sculpted) return tortoiseFrame(look, eye)
   const H = look.height
   const seaOtter = look.species === 'sea-otter'
   const penguin = look.species === 'penguin'
@@ -371,6 +374,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const bird = look.species === 'hornbill' || look.species === 'tern' || look.species === 'hen'
   const tern = look.species === 'tern'
   const polar = look.species === 'polarbear'
+  /** A tortoise built whole in tortoise.ts (`sculpted`): its own body, shell, arms and head; the clothes are the rig's. */
+  const shelled = look.species === 'tortoise' && !!look.sculpted
   /** Paws and hooves in the dark color (a polar bear's are furry and light, like its fur). */
   const darkPaws = look.species === 'unicorn' || look.species === 'buffalo' || look.species === 'panda' || look.species === 'pony' || (look.species === 'bear' && !look.cub) || look.species === 'moose' || look.species === 'raccoon' || look.species === 'beaver'
 
@@ -392,6 +397,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const jawPlain: Parts = []
   let jawAt: V3 | null = null
   const arm: { L: Parts; R: Parts } = { L: [], R: [] }
+  const armPlain: { L: Parts; R: Parts } = { L: [], R: [] }
   const tail: Parts = []
   const tailPlain: Parts = []
   /** Where the tail pivots (body-local): it wags from its root. */
@@ -443,6 +449,11 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     }
   } else if (seaOtter) {
     torso.push(...seaOtterBody(look, round))
+  } else if (shelled) {
+    // (tortoise.ts: the trunk, plastron, legs and shell. The clothes below are the rig's own.)
+    const b = tortoiseBody(look)
+    torso.push(...b.outlined)
+    torsoPlain.push(...b.plain)
   } else {
     const legColor = look.species === 'panda' ? look.dark : look.fur
     const feetColor = look.sculpted ? (look.paws ?? FOX_SOCK) : darkPaws ? look.dark : look.species === 'tortoise' || look.cub ? look.fur : look.light
@@ -574,6 +585,14 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       parts.push(...pelicanWing(look, s))
     } else if (look.species === 'hornbill') {
       parts.push(...hornbillWing(look, s))
+    } else if (shelled) {
+      // (tortoise.ts: a flipper in one skin; the sleeve is the rig's own.)
+      const a = tortoiseArm(look, s)
+      parts.push(...a.outlined)
+      armPlain[side].push(...a.plain)
+      if (o) parts.push(P.sphere(0.068 * H, o.color, { at: [s * 0.004 * H, -0.015 * H, 0] }))
+      if (o?.lace) parts.push(P.torus(0.054 * H, 0.01 * H, o.lace, { at: [s * 0.021 * H, -0.062 * H, 0], rot: [Math.PI / 2, s * 0.35, 0] }))
+      if (o?.print) flower(parts, [s * 0.035 * H, -0.01 * H, 0.058 * H], [0, s * 0.55, 0], 0.024 * H, o.print[side === 'L' ? 1 : 0], 0)
     } else if (bird) {
       parts.push(P.sphere(0.08 * H, look.fur, { at: [s * 0.02 * H, -0.09 * H, 0], rot: [0, 0, s * 0.3], scale: [0.5, 1.35, 0.95] }))
       parts.push(P.sphere(0.04 * H, look.light, { at: [s * 0.05 * H, -0.18 * H, 0.02 * H], scale: [0.6, 1, 0.9] }))
@@ -844,6 +863,16 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       break
     }
     case 'tortoise': {
+      if (shelled) {
+        // (tortoise.ts: the wide low head on its neck, the smile, the scales and the pointed tail.)
+        const face = tortoiseHead(look, f)
+        head.push(...face.outlined)
+        headPlain.push(...face.plain)
+        mouthAt = face.mouth
+        tailRoot = [TORTOISE_TAIL[0] * H, TORTOISE_TAIL[1] * H, TORTOISE_TAIL[2] * H * round[2]]
+        tail.push(tortoiseTail(look, tailRoot))
+        break
+      }
       // A round, slightly long head with a cream chin and snout, two nostrils, no ears; three soft darker spots on top
       // (a tortoise's head plates), and a little rounded tail.
       head.push(P.sphere(R, look.fur, { at: [0, headY, 0], scale: [1, 0.96, 1.04] }, 26))
@@ -1095,7 +1124,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   for (const e of look.extras ?? []) {
     if (e === 'glasses' || e === 'round-glasses') {
       const c = e === 'glasses' ? '#E8A92A' : '#5FBFA0'
-      const rr = (e === 'glasses' ? 0.2 : 0.26) * R
+      const rr = (e === 'glasses' ? 0.2 : 0.26) * R * (shelled ? TORTOISE.glasses : 1)
       for (const s of [-1, 1]) head.push(P.torus(rr, 0.03 * R, c, { at: on(s * eyeX, eyeY, 0.06 * R), rot: turnTo(s * eyeX) }))
       head.push(P.capsule(0.025 * R, eyeX * 2 - rr * 2, c, { at: on(0, eyeY + 0.03 * R, 0.08 * R), rot: [0, 0, Math.PI / 2] }))
     }
@@ -1285,8 +1314,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     maneGroup = pivoted(locks, look.species === 'pony' ? [0, headY + 0.6 * R, 0] : [0, headY + 0.5 * R, -0.6 * R], bag, px)
     headPivot.add(maneGroup)
   }
-  armL.add(solidMix(arm.L, [], bag, px))
-  armR.add(solidMix(arm.R, [], bag, px))
+  armL.add(solidMix(arm.L, armPlain.L, bag, px))
+  armR.add(solidMix(arm.R, armPlain.R, bag, px))
   let tailGroup: Group | null = null
   if (tail.length) {
     tailGroup = pivoted(tail, look.species === 'unicorn' ? [0, 0.29 * H, -0.15 * H] : tailRoot, bag, px, tailPlain)

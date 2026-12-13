@@ -44,6 +44,10 @@ pose (lean, settle); never jump between poses in one frame.
   2026-12-13, from the user's pictures): body, wings, tail and clothes cut to fit, so the generic outfit code skips
   them (a hornbill wears a fitted top in `outfit.color`; the pelican a polo and shorts), and their bills open on the
   rig's `beak` hinge when they talk, resting a little open on a look with `open: true`.
+  A tortoise look with `sculpted: true` is built whole in `tortoise.ts` (2026-12-13, from the user's picture; only the
+  Great Wall's tortoise so far, Grandma Taeng keeps the plain one until the user approves it): a bare body that wears
+  the rig's own outfits with the shell outside them, colored by the look (`fur`, `light`, `dark`, `ear`), with its own
+  `eye` props on the look.
 - **The character lab** `#/world/characters/<id>` (`thailand/lab/`): poses, slow-motion actions, every line, outfits,
   lineups, light and a PNG export, for every 3D country (`?country=`). A new Look goes in `lab/catalog.ts`; a
   hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`. Inside DimSum (+ → Characters), Export is
