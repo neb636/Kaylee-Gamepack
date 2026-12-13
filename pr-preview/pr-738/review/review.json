@@ -1,55 +1,80 @@
 {
-  "title": "A soft toy look, no outlines (prototype)",
+  "title": "3D look: soft daylight, no drawn outlines",
   "checkIn": "Play it",
-  "kaylee": "The 3D worlds look like soft vinyl toys under a lamp: no black lines, shapes drawn by light and colored shade. It's a switch you can try on your iPad; her app stays inked until you pick it.",
+  "kaylee": "Every 3D world looks like soft vinyl toys in daylight: no black lines, shapes drawn by light, colored shade and tight shadows. Merging turns it on in her app, with no switch back to ink.",
   "questions": [
-    "Soft look or ink look for the whole game?",
-    "Shade: richer like this, or lighter and flatter?",
-    "Keep a faint glow round edges, or none?"
+    "Does it look good on your iPad?",
+    "Does it run smoothly on your iPad?"
   ],
   "links": [
     {
-      "label": "Nan map, soft look",
-      "hash": "#/world/thailand/nan-trip/map?look=soft"
+      "label": "Thailand map",
+      "hash": "#/world/thailand/hub/map"
     },
     {
-      "label": "Salt wells, soft look",
-      "hash": "#/world/thailand/nan-trip/salt?look=soft"
+      "label": "The street",
+      "hash": "#/world/thailand/hub/street"
     },
     {
-      "label": "Back to the ink look",
-      "hash": "#/world/thailand/nan-trip/salt?look=ink"
+      "label": "The bike ride",
+      "hash": "#/world/canada/bike/green"
     }
   ],
   "pictures": [
     {
-      "title": "The Nan map",
+      "title": "The Nan map (first prototype)",
       "before": "pics/map-ink.jpg",
       "after": "pics/map-soft.jpg",
       "caption": "Ink on the left, soft on the right. Trees and hills get round form from the light instead of a line."
     },
     {
-      "title": "The salt wells",
+      "title": "The salt wells (first prototype)",
       "before": "pics/salt-ink.jpg",
       "after": "pics/salt-soft.jpg",
       "caption": "No lines cutting through faces, hair or the pan; shade turns rose, orange or teal instead of grey."
     },
     {
-      "title": "Up close: Dad at the salt wells",
+      "title": "Up close: Dad at the salt wells (first prototype)",
       "before": "pics/salt-close-ink.jpg",
       "after": "pics/salt-close-soft.jpg",
       "caption": "The vinyl family reads like real toys: no broken lines on the face or ears."
     },
     {
-      "title": "Up close: the barber shop",
+      "title": "Up close: the barber shop (first prototype)",
       "before": "pics/barber-ink.jpg",
       "after": "pics/barber-soft.jpg",
       "caption": "White on white (the cape) keeps its edge with a soft clay shade instead of a line."
     },
     {
-      "title": "It's global: every 3D world gets it",
+      "title": "It's global: every 3D world gets it (first prototype)",
       "after": "pics/sweep.jpg",
       "caption": "Thailand map, game table, Koh Samet, Canada's campfire (its moonlit glows stay), the Great Wall, the rice farm."
+    }
+  ],
+  "scenes": [
+    {
+      "label": "The Thailand map",
+      "hash": "#/world/thailand/hub/map"
+    },
+    {
+      "label": "The street at Agong's house",
+      "hash": "#/world/thailand/hub/street"
+    },
+    {
+      "label": "The Bangkok map",
+      "hash": "#/world/thailand/hub/bangkok"
+    },
+    {
+      "label": "Koh Samet: the beach",
+      "hash": "#/world/thailand/samet-trip/island?at=saikaew"
+    },
+    {
+      "label": "Mountain Bike: the green trail",
+      "hash": "#/world/canada/bike/green"
+    },
+    {
+      "label": "Campfire: marshmallows",
+      "hash": "#/world/canada/campfire/roast"
     }
   ]
 }

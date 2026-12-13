@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A soft toy look, no outlines (prototype)</title>
+<title>3D look: soft daylight, no drawn outlines</title>
 <style>
 :root{--ink:#3b2a4a;--soft:#6f5f7d;--bg:#fff8fc;--card:#fff;--line:#f1e4f2;--pink:#e2468a;--lav:#efe6ff;--warn:#b0124f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;--lav:#33264a;--warn:#ff8fb8;color-scheme:dark}}
@@ -32,36 +32,55 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 .also{font-size:15px;color:var(--soft)}.also span{font-size:18px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pair>div{position:relative}.pair img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;background:var(--lav)}
 .pair span{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px}.pair figcaption{grid-column:1/-1}
+.two{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;margin-top:8px}.two .pill{margin:0;padding:10px 6px;text-align:center;font-size:16px}h2+.meta:has(+.scene){margin-bottom:10px}.fps:not(:empty){margin-left:6px;white-space:nowrap;color:var(--pink);font-variant-numeric:tabular-nums}.say:not(:empty){margin-top:6px}
 .solo img{width:100%;border-radius:12px;display:block;background:var(--lav)}
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body><main>
 <span class="chip">Check-in Play it</span>
-<h1>A soft toy look, no outlines (prototype)</h1>
-<p class="kaylee">The 3D worlds look like soft vinyl toys under a lamp: no black lines, shapes drawn by light and colored shade. It's a switch you can try on your iPad; her app stays inked until you pick it.</p>
+<h1>3D look: soft daylight, no drawn outlines</h1>
+<p class="kaylee">Every 3D world looks like soft vinyl toys in daylight: no black lines, shapes drawn by light, colored shade and tight shadows. Merging turns it on in her app, with no switch back to ink.</p>
 
 <h2>Watch</h2><figure><video src="reel/1-soft-look.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Soft look · 29 s</figcaption></figure>
 <figure><video src="reel/2-ink-look.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Ink look · 29 s</figcaption></figure>
-<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/map-ink.jpg" alt="Before: The Nan map" loading="lazy"><span>Before</span></div><div><img src="pics/map-soft.jpg" alt="After: The Nan map" loading="lazy"><span>After</span></div>
-<figcaption><b>The Nan map</b>: Ink on the left, soft on the right. Trees and hills get round form from the light instead of a line.</figcaption></figure>
-<figure class="pair"><div><img src="pics/salt-ink.jpg" alt="Before: The salt wells" loading="lazy"><span>Before</span></div><div><img src="pics/salt-soft.jpg" alt="After: The salt wells" loading="lazy"><span>After</span></div>
-<figcaption><b>The salt wells</b>: No lines cutting through faces, hair or the pan; shade turns rose, orange or teal instead of grey.</figcaption></figure>
-<figure class="pair"><div><img src="pics/salt-close-ink.jpg" alt="Before: Up close: Dad at the salt wells" loading="lazy"><span>Before</span></div><div><img src="pics/salt-close-soft.jpg" alt="After: Up close: Dad at the salt wells" loading="lazy"><span>After</span></div>
-<figcaption><b>Up close: Dad at the salt wells</b>: The vinyl family reads like real toys: no broken lines on the face or ears.</figcaption></figure>
-<figure class="pair"><div><img src="pics/barber-ink.jpg" alt="Before: Up close: the barber shop" loading="lazy"><span>Before</span></div><div><img src="pics/barber-soft.jpg" alt="After: Up close: the barber shop" loading="lazy"><span>After</span></div>
-<figcaption><b>Up close: the barber shop</b>: White on white (the cape) keeps its edge with a soft clay shade instead of a line.</figcaption></figure>
-<figure class="solo"><img src="pics/sweep.jpg" alt="It's global: every 3D world gets it" loading="lazy">
-<figcaption><b>It's global: every 3D world gets it</b>: Thailand map, game table, Koh Samet, Canada's campfire (its moonlit glows stay), the Great Wall, the rice farm.</figcaption></figure></div>
+<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/map-ink.jpg" alt="Before: The Nan map (first prototype)" loading="lazy"><span>Before</span></div><div><img src="pics/map-soft.jpg" alt="After: The Nan map (first prototype)" loading="lazy"><span>After</span></div>
+<figcaption><b>The Nan map (first prototype)</b>: Ink on the left, soft on the right. Trees and hills get round form from the light instead of a line.</figcaption></figure>
+<figure class="pair"><div><img src="pics/salt-ink.jpg" alt="Before: The salt wells (first prototype)" loading="lazy"><span>Before</span></div><div><img src="pics/salt-soft.jpg" alt="After: The salt wells (first prototype)" loading="lazy"><span>After</span></div>
+<figcaption><b>The salt wells (first prototype)</b>: No lines cutting through faces, hair or the pan; shade turns rose, orange or teal instead of grey.</figcaption></figure>
+<figure class="pair"><div><img src="pics/salt-close-ink.jpg" alt="Before: Up close: Dad at the salt wells (first prototype)" loading="lazy"><span>Before</span></div><div><img src="pics/salt-close-soft.jpg" alt="After: Up close: Dad at the salt wells (first prototype)" loading="lazy"><span>After</span></div>
+<figcaption><b>Up close: Dad at the salt wells (first prototype)</b>: The vinyl family reads like real toys: no broken lines on the face or ears.</figcaption></figure>
+<figure class="pair"><div><img src="pics/barber-ink.jpg" alt="Before: Up close: the barber shop (first prototype)" loading="lazy"><span>Before</span></div><div><img src="pics/barber-soft.jpg" alt="After: Up close: the barber shop (first prototype)" loading="lazy"><span>After</span></div>
+<figcaption><b>Up close: the barber shop (first prototype)</b>: White on white (the cape) keeps its edge with a soft clay shade instead of a line.</figcaption></figure>
+<figure class="solo"><img src="pics/sweep.jpg" alt="It's global: every 3D world gets it (first prototype)" loading="lazy">
+<figcaption><b>It's global: every 3D world gets it (first prototype)</b>: Thailand map, game table, Koh Samet, Canada's campfire (its moonlit glows stay), the Great Wall, the rice farm.</figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>Soft look or ink look for the whole game?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Shade: richer like this, or lighter and flatter?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Keep a faint glow round edges, or none?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/738">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
-<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/nan-trip/map?look=soft">Nan map, soft look</a> <a class="pill" href="../#/world/thailand/nan-trip/salt?look=soft">Salt wells, soft look</a> <a class="pill" href="../#/world/thailand/nan-trip/salt?look=ink">Back to the ink look</a></p>
+<h2>Your call</h2><ol><li><p>Does it look good on your iPad?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>Does it run smoothly on your iPad?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/738">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<h2>New vs live</h2><p class="meta">Play a scene for 5 seconds or more, then come back: its frame rate shows here. Live is optional.</p>
+<div class="card scene" data-hash="#/world/thailand/hub/map"><h3>The Thailand map</h3>
+<div class="two"><a class="pill" href="../#/world/thailand/hub/map">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=738#/world/thailand/hub/map">Play live<b class="fps" data-side="live"></b></a></div>
+<p class="meta say"></p></div>
+<div class="card scene" data-hash="#/world/thailand/hub/street"><h3>The street at Agong's house</h3>
+<div class="two"><a class="pill" href="../#/world/thailand/hub/street">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=738#/world/thailand/hub/street">Play live<b class="fps" data-side="live"></b></a></div>
+<p class="meta say"></p></div>
+<div class="card scene" data-hash="#/world/thailand/hub/bangkok"><h3>The Bangkok map</h3>
+<div class="two"><a class="pill" href="../#/world/thailand/hub/bangkok">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=738#/world/thailand/hub/bangkok">Play live<b class="fps" data-side="live"></b></a></div>
+<p class="meta say"></p></div>
+<div class="card scene" data-hash="#/world/thailand/samet-trip/island?at=saikaew"><h3>Koh Samet: the beach</h3>
+<div class="two"><a class="pill" href="../#/world/thailand/samet-trip/island?at=saikaew">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=738#/world/thailand/samet-trip/island?at=saikaew">Play live<b class="fps" data-side="live"></b></a></div>
+<p class="meta say"></p></div>
+<div class="card scene" data-hash="#/world/canada/bike/green"><h3>Mountain Bike: the green trail</h3>
+<div class="two"><a class="pill" href="../#/world/canada/bike/green">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=738#/world/canada/bike/green">Play live<b class="fps" data-side="live"></b></a></div>
+<p class="meta say"></p></div>
+<div class="card scene" data-hash="#/world/canada/campfire/roast"><h3>Campfire: marshmallows</h3>
+<div class="two"><a class="pill" href="../#/world/canada/campfire/roast">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=738#/world/canada/campfire/roast">Play live<b class="fps" data-side="live"></b></a></div>
+<p class="meta say"></p></div><p><a href="https://us.posthog.com/project/627364/activity/explore#q=%7B%22kind%22%3A%22DataTableNode%22%2C%22full%22%3Atrue%2C%22source%22%3A%7B%22kind%22%3A%22EventsQuery%22%2C%22event%22%3A%22perf_report%22%2C%22select%22%3A%5B%22timestamp%22%2C%22properties.build%22%2C%22properties.verdict%22%2C%22properties.fps%22%2C%22properties.slow_pct%22%2C%22properties.quality_drops%22%2C%22properties.place%22%2C%22properties.activity%22%2C%22properties.section%22%2C%22properties.device%22%2C%22properties.run%22%2C%22properties.link%22%5D%2C%22where%22%3A%5B%22properties.build%20%3D%20'pr-738'%20or%20toString(properties.review)%20%3D%20'738'%22%5D%2C%22orderBy%22%3A%5B%22timestamp%20DESC%22%5D%2C%22after%22%3A%22-30d%22%7D%7D">More in PostHog</a></p>
+<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/hub/map">Thailand map</a> <a class="pill" href="../#/world/thailand/hub/street">The street</a> <a class="pill" href="../#/world/canada/bike/green">The bike ride</a></p>
 </main>
 <script>
-const qs=["Soft look or ink look for the whole game?","Shade: richer like this, or lighter and flatter?","Keep a faint glow round edges, or none?"],titles=[]
+const qs=["Does it look good on your iPad?","Does it run smoothly on your iPad?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
@@ -78,4 +97,46 @@ document.getElementById('copy')?.addEventListener('click',async()=>{
   const a=(picked?picked+'\n':'')+[...document.querySelectorAll('textarea[data-q]')].map((t,i)=>(i+1)+'. '+qs[i]+'\n   '+(t.value.trim()||'(no answer)')).join('\n')
   try{await navigator.clipboard.writeText(a);document.getElementById('done').textContent='Copied. Paste it as a comment on the PR.'}
   catch{const t=document.getElementById('answers');t.value=a;t.style.display='block';t.select();document.getElementById('done').textContent='Copy the text below, then paste it on the PR.'}})
+
+{const compareScene=function compareScene(entries, hash, build, commit) {
+  const plain = (h) => {
+    try {
+      return decodeURIComponent(h)
+    } catch {
+      return h
+    }
+  }
+  // What the link opened: the newest launch from it, and the first scene measured in that launch.
+  const opened = (b) => {
+    const all = entries.filter((e) => e.build === b && plain(e.entry) === plain(hash)).sort((x, y) => y.at - x.at)
+    return all.filter((e) => e.run === all[0].run).sort((x, y) => x.n - y.n)[0]
+  }
+  const pr = opened(build)
+  if (pr && commit && pr.commit !== commit.slice(0, 9)) return { live: opened('main'), say: 'this PR changed since you played it: play new again', worse: false }
+  let live = opened('main')
+  // The link went on to another scene in one of them, or live was never opened from here: any live visit to that scene.
+  if (pr && live?.scene !== pr.scene) live = entries.filter((e) => e.build === 'main' && e.scene === pr.scene).sort((x, y) => y.at - x.at)[0]
+  const off = (e) => e && e.verdict === null
+  let say = ''
+  if (off(pr) || off(live)) say = (off(pr) ? pr : live).hz <= 32 ? 'Low Power Mode was on: turn it off and play again' : 'the link fixes the frame rate or quality'
+  else if (pr) {
+    const words = []
+    if (live) {
+      const d = Math.round(pr.fps) - Math.round(live.fps)
+      words.push(Math.abs(d) < 3 ? 'same speed' : `${Math.abs(d)} ${d < 0 ? 'slower' : 'faster'}`)
+      if (pr.drops > live.drops) words.push('picture got blurrier to keep up')
+      else if (pr.drops < live.drops) words.push('picture stays sharper')
+    } else if (pr.drops) words.push('picture got blurrier to keep up')
+    say = words.join(', ')
+  }
+  return { pr, live, say, worse: /slower|blurrier/.test(say) }
+}
+let commit=''
+const fill=()=>{let all=[];try{const v=JSON.parse(localStorage.getItem('gamepack.perf')||'[]');if(Array.isArray(v))all=v}catch{}
+  document.querySelectorAll('.scene').forEach(c=>{const r=compareScene(all,c.dataset.hash,"pr-738",commit)
+    for(const side of ['pr','live']){const b=c.querySelector('[data-side='+side+']');if(b)b.textContent=r[side]?Math.round(r[side].fps)+' fps':''}
+    const old=r.live&&Date.now()-r.live.at>864e5?' (live from '+new Date(r.live.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})+')':''
+    const p=c.querySelector('.say');p.textContent=r.say?r.say[0].toUpperCase()+r.say.slice(1)+old:'';p.classList.toggle('warn',r.worse)})}
+const check=()=>fetch('../commit.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{commit=/^[0-9a-f]{9,40}\s*$/.test(t)?t.trim():'';fill()}).catch(()=>{})
+fill();check();addEventListener('pageshow',e=>e.persisted&&check());addEventListener('pageshow',fill);addEventListener('storage',fill);document.addEventListener('visibilitychange',fill)}
 </script></body></html>
