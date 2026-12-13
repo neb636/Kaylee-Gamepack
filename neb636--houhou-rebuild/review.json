@@ -70,5 +70,23 @@
       "label": "The story film",
       "hash": "#/world/china/wall/story"
     }
+  ],
+  "scenes": [
+    {
+      "label": "The Great Wall: Run! Change lanes",
+      "hash": "#/world/china/wall/leg1?seed=7"
+    },
+    {
+      "label": "The Great Wall: Jumps and cart roofs",
+      "hash": "#/world/china/wall/leg2?tower=3&lanterns=40&seed=7"
+    },
+    {
+      "label": "The Great Wall: The dragon kite",
+      "hash": "#/world/china/wall/kite?lanterns=60&seed=7"
+    },
+    {
+      "label": "The Great Wall: Rolls, doors and the summit stairs",
+      "hash": "#/world/china/wall/leg3?tower=6&lanterns=90&seed=7"
+    }
   ]
 }
