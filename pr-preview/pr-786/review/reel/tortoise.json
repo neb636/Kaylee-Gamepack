@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "tortoise",
+  "title": "Tortoise",
+  "video": "tortoise.mp4",
+  "gif": "tortoise.gif",
+  "seconds": 11,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Characters wall tortoise",
+      "where": "#/world/characters/wall-tortoise?spin=1",
+      "seconds": 9,
+      "fps": 7.8,
+      "status": "ok"
+    }
+  ]
+}
