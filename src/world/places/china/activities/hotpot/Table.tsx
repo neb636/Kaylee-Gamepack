@@ -8,6 +8,7 @@
 import { AnimatePresence, motion, useAnimationControls } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { burst, say, shuffle, sounds, spendHint, useAlive, useElementSize, usePointerDrag, useTimers, wait, type DragInfo, type Line, type PuppetHandle } from '../../../../../sdk'
+import { Poke, TapPad } from '../../../../kit/Poke'
 import { knobs } from '../../../../kit/knobs'
 import { PromptBubble } from '../../../../kit/Stage'
 import { L } from '../../lines'
@@ -612,26 +613,26 @@ export function Table({ start, onSection, onDone, setProgress }: ActivityProps &
           <>
             {/* the wall: the window on the city and the lanterns */}
             <Window g={g} />
-            <Poke
-              name="the cable car"
-              style={{ left: g.cx - g.fH * 0.5, top: g.friends[2].top + g.fH * 0.2, width: g.fH * 0.2, height: g.fH * 0.2, zIndex: 1 }}
-              animate={{ x: car % 2 ? g.fH * 0.8 : 0 }}
-              transition={{ duration: 2.6, ease: 'easeInOut' }}
-              onPoke={() => {
-                touch()
-                setCar((c) => c + 1)
-                hsfx.cable()
-                once('city', H.factCity)
-              }}
-              min={g.min}
-            >
-              <CableCar />
-            </Poke>
+            <motion.div style={{ position: 'absolute', left: g.cx - g.fH * 0.5, top: g.friends[2].top + g.fH * 0.2, width: g.fH * 0.2, height: g.fH * 0.2, zIndex: 1 }} animate={{ x: car % 2 ? g.fH * 0.8 : 0 }} transition={{ duration: 2.6, ease: 'easeInOut' }}>
+              <Poke
+                name="car"
+                label="the cable car"
+                sound={hsfx.cable}
+                onPoke={() => {
+                  touch()
+                  setCar((c) => c + 1)
+                  once('city', H.factCity)
+                }}
+                style={{ inset: 0 }}
+              >
+                <CableCar />
+              </Poke>
+            </motion.div>
             {[0, 1].map((i) => {
               const x = (g.friends[i].x + g.cx) / 2
               const h = Math.max(g.min, g.fH * 0.42)
               return (
-                <Swing key={i} name="a lantern" x={x} top={-g.bubble * 0.12} w={h * 0.53} h={h} nudge={party ? 1 : 0} onPoke={() => (touch(), hsfx.lantern(), once('lantern', H.factLantern))} min={g.min}>
+                <Swing key={i} name="a lantern" x={x} top={-g.bubble * 0.12} w={h * 0.53} h={h} nudge={party ? 1 : 0} onPoke={() => (touch(), hsfx.lantern(), once('lantern', H.factLantern))}>
                   <Lantern lit={party} />
                 </Swing>
               )
@@ -649,7 +650,7 @@ export function Table({ start, onSection, onDone, setProgress }: ActivityProps &
             </div>
 
             {/* on the table: the jug of plum juice, and the bowls each friend has emptied */}
-            <Poke name="the plum juice" style={{ left: g.cx - g.rx * 1.5 - item * 0.4, top: g.tableY + g.ry * 1.5 - item, width: item * 0.8, height: item, zIndex: 4 }} tap={{ rotate: [0, 24, 24, 0], transition: { duration: 1.1 } }} onPoke={() => (touch(), hsfx.pour(), once('juice', H.factJuice))} min={g.min}>
+            <Poke name="juice" label="the plum juice" sound={hsfx.pour} style={{ transformOrigin: '50% 90%', left: g.cx - g.rx * 1.5 - item * 0.4, top: g.tableY + g.ry * 1.5 - item, width: item * 0.8, height: item, zIndex: 4 }} move={{ rotate: [0, 24, 24, 0], transition: { duration: 1.1 } }} onPoke={() => (touch(), once('juice', H.factJuice))}>
               <Jug />
             </Poke>
             {bowls.map((n, who) => {
@@ -769,29 +770,8 @@ export function Table({ start, onSection, onDone, setProgress }: ActivityProps &
   )
 }
 
-/** Something in the room she can poke: it does `tap` (or the `animate` it is given changes) and calls `onPoke`. */
-function Poke({ name, style, tap, animate, transition, onPoke, min, children }: { name: string; style: CSSProperties; tap?: Parameters<ReturnType<typeof useAnimationControls>['start']>[0]; animate?: { x: number }; transition?: object; onPoke: () => void; min: number; children: ReactNode }) {
-  const c = useAnimationControls()
-  return (
-    <motion.div
-      role="button"
-      aria-label={name}
-      animate={animate ?? c}
-      transition={transition}
-      onClick={() => {
-        if (tap) void c.start(tap)
-        onPoke()
-      }}
-      style={{ position: 'absolute', cursor: 'pointer', willChange: 'transform', transformOrigin: '50% 90%', ...style }}
-    >
-      {children}
-      <div style={{ position: 'absolute', inset: `min(0px, (100% - ${min}px) / 2)` }} />
-    </motion.div>
-  )
-}
-
 /** A lantern on its string: it swings from the top when poked (and when the party starts). */
-function Swing({ name, x, top, w, h, nudge, onPoke, min, children }: { name: string; x: number; top: number; w: number; h: number; nudge: number; onPoke: () => void; min: number; children: ReactNode }) {
+function Swing({ name, x, top, w, h, nudge, onPoke, children }: { name: string; x: number; top: number; w: number; h: number; nudge: number; onPoke: () => void; children: ReactNode }) {
   const c = useAnimationControls()
   const swing = () => void c.start({ rotate: [0, 14, -10, 6, -3, 0], transition: { duration: 1.4, ease: 'easeInOut' } })
   useEffect(() => {
@@ -809,7 +789,7 @@ function Swing({ name, x, top, w, h, nudge, onPoke, min, children }: { name: str
       style={{ position: 'absolute', left: x - w / 2, top, width: w, height: h, transformOrigin: '50% 0%', zIndex: 1, cursor: 'pointer', willChange: 'transform' }}
     >
       {children}
-      <div style={{ position: 'absolute', inset: `min(0px, (100% - ${min}px) / 2)` }} />
+      <TapPad />
     </motion.div>
   )
 }

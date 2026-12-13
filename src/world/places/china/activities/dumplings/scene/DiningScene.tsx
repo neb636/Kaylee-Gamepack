@@ -7,8 +7,8 @@
 import { motion } from 'motion/react'
 import { memo, useRef, useState, type ReactNode } from 'react'
 import { useElementSize } from '../../../../../../sdk'
+import { TapPad } from '../../../../../kit/Poke'
 import { dsfx } from '../sfx'
-import { HIT } from '../../bamboo/hit'
 import { BAMBOO, DARKWOOD, FILL, GLOW, GLOW_IN, GOLD, LEAF, PaperLantern, PINK, RED, SceneSvg, WOOD, sceneBox, type Box, type Tone } from './look'
 import { PudongView } from './Skyline'
 
@@ -317,7 +317,7 @@ function BeamLantern({ left, top, size, drop, delay, onTap }: { left: number; to
         }}
         style={{ position: 'absolute', inset: 0, background: 'none', border: 'none', padding: 0, transformOrigin: '50% 0%', cursor: 'pointer' }}
       >
-        <div style={HIT} />
+        <TapPad />
         <svg viewBox={`-100 -4 200 ${170 + drop}`} style={FILL}>
           <PaperLantern drop={drop} />
         </svg>

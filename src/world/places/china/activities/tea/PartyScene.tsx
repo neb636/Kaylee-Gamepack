@@ -3,9 +3,9 @@
 // for the birthday; a little bird sits on it. A tap on the branch shakes petals down, a lantern swings, the bird hops.
 // Scenery keeps the flat look (no outlines); everything here is its own small layer, nothing is redrawn per frame.
 import { motion, useAnimationControls } from 'motion/react'
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useLandscape, useTimers } from '../../../../../sdk'
-import { HIT } from '../bamboo/hit'
+import { Poke } from '../../../../kit/Poke'
 import { PaperLantern } from './partyProps'
 import { psfx } from './partySfx'
 import { TeaScene } from './Scene'
@@ -13,22 +13,6 @@ import { TeaScene } from './Scene'
 const rnd = (i: number, n: number) => {
   const v = Math.sin((i + 1) * 12.9898 * n) * 43758.5453
   return v - Math.floor(v)
-}
-
-function Poke({ name, onPoke, children, style }: { name: string; onPoke: () => void; children: ReactNode; style: CSSProperties }) {
-  return (
-    <div
-      data-poke={name}
-      onClick={(e) => {
-        e.stopPropagation()
-        onPoke()
-      }}
-      style={{ position: 'absolute', cursor: 'pointer', ...style }}
-    >
-      {children}
-      <div style={HIT} />
-    </div>
-  )
 }
 
 /** The plum branch reaching in from the top right: viewBox 0 0 600 220. */
