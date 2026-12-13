@@ -12,7 +12,7 @@
       "name": "Characters wall tortoise",
       "where": "#/world/characters/wall-tortoise?spin=1",
       "seconds": 9,
-      "fps": 7.8,
+      "fps": 9.1,
       "status": "ok"
     }
   ]
