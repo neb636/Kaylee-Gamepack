@@ -47,6 +47,10 @@ pose (lean, settle); never jump between poses in one frame.
   (`gecko.ts`, 2026-12-13, from the user's picture; Tuk the fire dancer is the first, the other geckos are still the
   plain one) is a whole build too: a bare body colored from the look, a jaw on the same hinge, and any `outfit` cut
   to fit it.
+  A tortoise look with `sculpted: true` is built whole in `tortoise.ts` (2026-12-13, from the user's picture; only the
+  Great Wall's tortoise so far, Grandma Taeng keeps the plain one until the user approves it): a bare body that wears
+  the rig's own outfits with the shell outside them, colored by the look (`fur`, `light`, `dark`, `ear`), with its own
+  `eye` props on the look.
 - **The otter is a whole build too** (`otter.ts`, 2026-12-13, from the user's reference otter): a round head on a
   thick neck with a cream mask and fine white whiskers, a pear body with a cream chest and tummy, arms ending in mitten paws, bare
   feet and a sweeping tail. Ollie shares this build with a short swimming tail. The base coat uses the
