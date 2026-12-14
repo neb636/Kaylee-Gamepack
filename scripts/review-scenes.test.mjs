@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { compareScene, drawsIn3D } from './review-scenes.mjs'
+import { compareScene, drawsIn3D, reviewScenes } from './review-scenes.mjs'
 
 const HASH = '#/world/thailand/hub/wardrobe?drawer=a,b'
 let at = 0
@@ -64,4 +64,8 @@ test('which files draw in 3D', () => {
   assert.ok(!drawsIn3D('src/world/places/italy/Place.tsx', () => ''))
   assert.ok(!drawsIn3D('src/world/labs/feel/FeelLab.tsx', three))
   assert.ok(!drawsIn3D('docs/3d.md', three))
+})
+
+test('"scenes": false is no card, whatever the PR changed', async () => {
+  assert.deepEqual(await reviewScenes({ root: '.', scenes: false, base: 'HEAD' }), [])
 })

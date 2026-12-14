@@ -24,7 +24,9 @@
 //                                                   // a PR that touches 3D rendering: the "New vs live" card (a link
 //                                                   // into the preview and one into the live app, with the frame rate
 //                                                   // each ran at on your phone). Left out, the page picks up to six
-//                                                   // from the changed files (scripts/review-scenes.mjs)
+//                                                   // from the changed files (scripts/review-scenes.mjs). Play new has
+//                                                   // no URL switches: if the change is off by default, write
+//                                                   // "scenes": false for no card (ship-pr skill)
 //     "pictures": [{ "title": "On the boat", "before": "pics/bay-old.jpg", "after": "pics/bay-new.jpg",   // before and
 //                                                                      // after (no `before`: one picture, full width, e.g. a storyboard)
 //                    "caption": "Her sun hat sits round her bun" }],   // after, side by side (relative to review/; a fix,

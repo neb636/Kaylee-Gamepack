@@ -21,5 +21,8 @@ say what you skipped.
 6. **A laptop is a quick look, not a phone.** Neither is the iOS Simulator: it runs on the Mac's own chip. Never report
    either as iPhone or iPad speed. The verdict is the user playing **New vs live** on the review page (`ship-pr` skill)
    on a real device; label it pending until then.
+7. **Only ask for that play when it can answer the question.** Play new opens with no URL switches, so a saving behind a
+   switch is off there. Make it the default in the PR first, or leave the card out (`"scenes": false`). If step 4 said
+   it isn't worth keeping, don't ask the user to play it at all.
 
 Report the saving in ms and %, the noise, the minutes used and what's still untested.

@@ -27,9 +27,16 @@ user as "you" everywhere (PR, `review.json`, captions, link labels); never "Dad"
    - `scenes`: for a PR that touches 3D rendering, the scenes it changes most. The page then shows **New vs live**: a
      link into the preview and one into the live app per scene, and the frame rates fill in from what the user plays.
      Left out, it picks up to six itself. Never ask the user to add a URL switch or report a number.
+     **Play new must run the thing being judged.** It opens the PR's build with no URL switches, so a change behind a
+     switch is off there and both buttons play the same game. Pick one:
+     - The user is judging the change: make it the default in this PR, so Play new has it.
+     - It stays off, or the tests said it isn't worth keeping: `"scenes": false` (no card), and say so in `kaylee`.
+     - It's on but should look and feel the same (a refactor): one or two scenes, and `kaylee` says "Nothing should look
+       or feel different" and what to watch for.
    - A guidance or tooling change needs only a short page: no reel or table read unless play or lines changed.
 2. `npm run build && node scripts/review.mjs --reels` (`--chromium` where WebKit isn't installed; film 3D on the Mac,
-   `reel` skill). Open `review/index.html` at phone width: does it make sense in ten seconds?
+   `reel` skill). Open `review/index.html` at phone width: does it make sense in ten seconds? With a New vs live card,
+   open a Play new link on the preview once it's up and confirm the change is running (what you see, or the QA state).
 3. `node scripts/review.mjs --publish` (to the `review-pages` branch, never main), **then** push. The preview copies
    the page to `<preview>/review/` and adds the script sheet of changed lines. Publishing again later updates it in a
    minute or two; a closed PR's page is removed by itself.
