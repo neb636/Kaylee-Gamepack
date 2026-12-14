@@ -176,10 +176,11 @@ try {
       b.port = same.port
       continue
     }
-    servers.push(spawn('npx', ['vite', 'preview', '--outDir', b.folder, '--port', String(b.port), '--strictPort'], { stdio: 'ignore' }))
+    // (--bypass-lock: Vite allows one preview per project, and comparing builds needs one each.)
+    servers.push(spawn('npx', ['vite', 'preview', '--outDir', b.folder, '--port', String(b.port), '--strictPort', '--bypass-lock'], { stdio: 'ignore' }))
     for (let i = 0; ; i++) {
       await real(250)
-      if (servers.at(-1).exitCode !== null) throw new Error(`Port ${b.port} is taken`)
+      if (servers.at(-1).exitCode !== null) throw new Error(`${b.name}'s server stopped (is port ${b.port} taken?)`)
       if (await fetch(`http://localhost:${b.port}/`).then((r) => r.ok, () => false)) break
       if (i > 80) throw new Error(`${b.name}'s server did not start`)
     }
