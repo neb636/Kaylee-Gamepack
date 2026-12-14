@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "pony-before",
+  "title": "Pony before",
+  "video": "pony-before.mp4",
+  "gif": "pony-before.gif",
+  "seconds": 8,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Characters patient pony",
+      "where": "#/world/characters/patient-pony?spin=1&secs=5",
+      "seconds": 6,
+      "fps": 17.1,
+      "status": "ok"
+    }
+  ]
+}
