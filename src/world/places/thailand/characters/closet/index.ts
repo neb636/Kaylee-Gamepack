@@ -1,5 +1,5 @@
 // Her own things from the wardrobe (style.ts), fitted to the modelled Kaylee's measured shape like model-wear.ts's
-// costumes (the scrubs, the mongkhon): one file per drawer, in the house's toon look with her fine ink line.
+// costumes (the scrubs, the mongkhon): one file per drawer, in the house's toon look.
 //
 // Every hat stays under the tip of her horn (head-local y 0.56: kaylee.glb's horn tops out at 1.0 m, her head pivot is
 // at 0.44), so every roof in the game that clears her horn clears her hats (the plan's horn rule; closetCheck below).

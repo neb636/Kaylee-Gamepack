@@ -63,7 +63,6 @@ export function buildTripFrame(bag: Bag): TripFrame {
         P.cone(0.062, 0.07, PAL.pink, { at: [0, fh / 2 + 0.0, 0.01], rot: [0, 0, Math.PI], scale: [1, 1, 0.5] }),
       ]),
       bag,
-      1.5,
     ),
   )
   const mat = bag.add(new MeshBasicMaterial({ color: '#FFFFFF' }))

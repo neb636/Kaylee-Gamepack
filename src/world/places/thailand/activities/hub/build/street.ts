@@ -78,9 +78,9 @@ export function buildStreet(kit: Kit): Street {
   // ---- Ground: road, curb, sidewalk, lane dashes ----
   const dashes = Array.from({ length: 9 }, (_, i) => P.box(1.4, 0.01, 0.16, PAL.butter, { at: [-16 + i * 4, 0.005, (DIM.curb + DIM.roadFar) / 2] }))
   ground.add(
-    scenery(kit, [P.box(60, 0.1, DIM.roadFar - DIM.curb + 14, ROAD, { at: [0, -0.06, (DIM.curb + DIM.roadFar) / 2 + 7] }), ...dashes], 0),
+    scenery(kit, [P.box(60, 0.1, DIM.roadFar - DIM.curb + 14, ROAD, { at: [0, -0.06, (DIM.curb + DIM.roadFar) / 2 + 7] }), ...dashes]),
     // (The sidewalk stops where the curb starts: with their tops in one plane over each other, the colors flickered.)
-    scenery(kit, [P.box(36, 0.16, DIM.curb - 0.14, WALK, { at: [0, -0.07, (DIM.curb - 0.14) / 2] }), P.box(36, 0.16, 0.14, CURB, { at: [0, -0.07, DIM.curb - 0.07] })], 2),
+    scenery(kit, [P.box(36, 0.16, DIM.curb - 0.14, WALK, { at: [0, -0.07, (DIM.curb - 0.14) / 2] }), P.box(36, 0.16, 0.14, CURB, { at: [0, -0.07, DIM.curb - 0.07] })]),
   )
   // The turquoise step along the whole row. In Agong's doorway it's only a painted sill, so feet don't sink into it.
   const rowHalf = (DIM.row[4] - DIM.row[0]) / 2 + 2.7
@@ -115,16 +115,16 @@ export function buildStreet(kit: Kit): Street {
       parts.push(P.box(5.4 - 0.8, 0.1, 0.5, PAL.cream, { at: [n.x, y + 0.6, 0.25] }))
     }
     parts.push(P.box(5.4 - 1.0, 0.5, 0.1, n.sign, { at: [n.x, 3.25, 0.06] }))
-    tall.add(scenery(kit, parts, 2))
+    tall.add(scenery(kit, parts))
     // Their shutter (the left one is pokeable).
     const slats = Array.from({ length: 9 }, (_, i) => P.box(5.4 - 0.7, 0.025, 0.02, PAL.ink, { at: [0, 0.3 + i * 0.3, 0.06] }))
     const shutter = [P.box(5.4 - 0.6, 2.9, 0.08, n.shutter, { at: [0, 1.45, 0.02] }), ...slats]
     if (n.x === DIM.row[1]) tall.add(poke(kit, 'neighbor-left', shutter, [n.x, 0, 0]))
-    else tall.add(scenery(kit, shutter.map((g) => g.translate(n.x, 0, 0)), 1.5))
+    else tall.add(scenery(kit, shutter.map((g) => g.translate(n.x, 0, 0))))
   }
   // The right neighbor's shop awning (pokeable).
   tall.add(
-    poke(kit, 'neighbor-right', [P.rbox(4.4, 0.12, 1.1, 0.05, PAL.hotpink, { at: [0, 0, 0.45], rot: [0.28, 0, 0] }), ...[-1.5, 0, 1.5].map((dx) => P.sphere(0.12, PAL.butter, { at: [dx, -0.16, 0.95] }))], [DIM.row[3], 2.75, 0], { px: 2 }),
+    poke(kit, 'neighbor-right', [P.rbox(4.4, 0.12, 1.1, 0.05, PAL.hotpink, { at: [0, 0, 0.45], rot: [0.28, 0, 0] }), ...[-1.5, 0, 1.5].map((dx) => P.sphere(0.12, PAL.butter, { at: [dx, -0.16, 0.95] }))], [DIM.row[3], 2.75, 0]),
   )
 
   // ---- Agong's house front: pillars, header, sign board, tube lights, folding gates ----
@@ -163,13 +163,13 @@ export function buildStreet(kit: Kit): Street {
     ]),
   )
   // The balcony doors (the front room's, so they stay shut).
-  upperFront.add(scenery(kit, [-1, 1].flatMap((side) => [P.box(0.98, 2.28, 0.06, '#BFE0F5', { at: [side * 0.5, U + 1.15, -0.075] }), P.box(0.6, 1.4, 0.02, '#E6F4FF', { at: [side * 0.5, U + 1.35, -0.035] })]), 1.5))
+  upperFront.add(scenery(kit, [-1, 1].flatMap((side) => [P.box(0.98, 2.28, 0.06, '#BFE0F5', { at: [side * 0.5, U + 1.15, -0.075] }), P.box(0.6, 1.4, 0.02, '#E6F4FF', { at: [side * 0.5, U + 1.35, -0.035] })])))
   // Balcony slab + railing.
   const rail: ReturnType<typeof P.box>[] = []
   const bw = DIM.houseW - 0.4
   for (let i = 0; i <= 15; i++) rail.push(P.box(0.05, 0.9, 0.05, PAL.cream, { at: [-bw / 2 + 0.05 + (i * (bw - 0.1)) / 15, U + 0.45, BALCONY - 0.04] }))
   rail.push(P.box(bw, 0.08, 0.1, PAL.cream, { at: [0, U + 0.92, BALCONY - 0.04] }), P.box(0.08, 0.08, BALCONY, PAL.cream, { at: [-bw / 2 + 0.02, U + 0.92, BALCONY / 2] }), P.box(0.08, 0.08, BALCONY, PAL.cream, { at: [bw / 2 - 0.02, U + 0.92, BALCONY / 2] }))
-  balcony.add(scenery(kit, [P.box(bw + 0.2, 0.18, BALCONY + 0.04, AGONG_WALL, { at: [0, U - 0.09, BALCONY / 2] })]), scenery(kit, rail, 1.5))
+  balcony.add(scenery(kit, [P.box(bw + 0.2, 0.18, BALCONY + 0.04, AGONG_WALL, { at: [0, U - 0.09, BALCONY / 2] })]), scenery(kit, rail))
   balcony.add(scenery(kit, [P.cyl(0.18, 0.13, 0.3, POT, { at: [1.9, U + 0.15, 0.36] }), P.sphere(0.24, LEAF, { at: [1.9, U + 0.45, 0.36] }), ...[0, 2, 4].map((a) => P.sphere(0.06, PAL.hotpink, { at: [1.9 + Math.cos(a) * 0.18, U + 0.55, 0.36 + Math.sin(a) * 0.18] }))]))
 
   // ---- Roof: slab, parapet, water tank ----
@@ -185,7 +185,7 @@ export function buildStreet(kit: Kit): Street {
 
   // ---- Poles, wires and the birds on them ----
   const poles = [-8.1, 8.1]
-  tall.add(scenery(kit, poles.map((x) => P.cyl(0.11, 0.14, 7.4, '#D8D2E6', { at: [x, 3.7, 2.35] })), 1.5))
+  tall.add(scenery(kit, poles.map((x) => P.cyl(0.11, 0.14, 7.4, '#D8D2E6', { at: [x, 3.7, 2.35] }))))
   const wireMat = toon(PAL.ink)
   for (const [y0, sag] of [
     [6.6, 0.55],
@@ -199,7 +199,7 @@ export function buildStreet(kit: Kit): Street {
   // Birds sit on the lowest wire near the right pole.
   const birds = poke(kit, 'birds', [], [6.3, 5.75, 2.35])
   ;[-0.55, 0, 0.5].forEach((dx, i) => {
-    const b = part(kit, `birds.bird${i}`, [P.sphere(0.13, i === 1 ? PAL.sky : PAL.lavenderDark, { scale: [1.15, 1, 0.9] }), P.sphere(0.085, i === 1 ? PAL.sky : PAL.lavenderDark, { at: [0.11, 0.1, 0] }), P.cone(0.03, 0.08, PAL.gold, { at: [0.2, 0.1, 0], rot: [0, 0, -Math.PI / 2] }), P.sphere(0.02, PAL.ink, { at: [0.15, 0.14, 0.06] })], [dx, 0.12, 0], 1.5)
+    const b = part(kit, `birds.bird${i}`, [P.sphere(0.13, i === 1 ? PAL.sky : PAL.lavenderDark, { scale: [1.15, 1, 0.9] }), P.sphere(0.085, i === 1 ? PAL.sky : PAL.lavenderDark, { at: [0.11, 0.1, 0] }), P.cone(0.03, 0.08, PAL.gold, { at: [0.2, 0.1, 0], rot: [0, 0, -Math.PI / 2] }), P.sphere(0.02, PAL.ink, { at: [0.15, 0.14, 0.06] })], [dx, 0.12, 0])
     b.rotation.y = i === 1 ? Math.PI : 0
     birds.add(b)
   })
@@ -229,17 +229,17 @@ function gateLeaf(kit: Kit, side: number) {
   const tier = h / 3
   // u runs from the outer edge (0) to the middle (w).
   const x = (u: number) => -side * u
-  const lined: BufferGeometry[] = [P.box(w, h, 0.02, GATE_BACK, { at: [x(w / 2), h / 2, -0.05] }), P.box(w, 0.06, 0.06, GATE, { at: [x(w / 2), h - 0.03, 0.01] }), P.box(w, 0.06, 0.06, GATE, { at: [x(w / 2), 0.03, 0.01] })]
-  for (let i = 0; i <= n; i++) lined.push(P.box(0.04, h, 0.045, GATE, { at: [x(i * bay), h / 2, 0] }))
+  const main: BufferGeometry[] = [P.box(w, h, 0.02, GATE_BACK, { at: [x(w / 2), h / 2, -0.05] }), P.box(w, 0.06, 0.06, GATE, { at: [x(w / 2), h - 0.03, 0.01] }), P.box(w, 0.06, 0.06, GATE, { at: [x(w / 2), 0.03, 0.01] })]
+  for (let i = 0; i <= n; i++) main.push(P.box(0.04, h, 0.045, GATE, { at: [x(i * bay), h / 2, 0] }))
   // A little gold padlock where the leaves meet (on the left one).
-  if (side < 0) lined.push(P.rbox(0.09, 0.11, 0.05, 0.02, PAL.gold, { at: [x(w - 0.06), 1.05, 0.05] }))
+  if (side < 0) main.push(P.rbox(0.09, 0.11, 0.05, 0.02, PAL.gold, { at: [x(w - 0.06), 1.05, 0.05] }))
   const lattice: BufferGeometry[] = []
   const len = Math.hypot(bay, tier)
   const ang = Math.atan2(tier, bay)
   for (let i = 0; i < n; i++)
     for (let t = 0; t < 3; t++) for (const a of [ang, -ang]) lattice.push(P.box(len, 0.026, 0.02, GATE, { at: [x((i + 0.5) * bay), (t + 0.5) * tier, -0.005], rot: [0, 0, a] }))
   const leaf = part(kit, `shutter.${side < 0 ? 'left' : 'right'}`, [], [side * w, 0, 0])
-  leaf.add(solidMix(lined, lattice, kit.bag, 1.5))
+  leaf.add(solidMix(main, lattice, kit.bag))
   return leaf
 }
 
@@ -341,7 +341,7 @@ function motorbike(kit: Kit) {
     [-4.5, 0, 1.7],
     { rotY: Math.PI / 2 },
   )
-  g.add(part(kit, 'motorbike.light', [P.sphere(0.085, LAMP, { scale: [1.2, 1, 0.5] })], SCOOTER_LAMP, 1.5))
+  g.add(part(kit, 'motorbike.light', [P.sphere(0.085, LAMP, { scale: [1.2, 1, 0.5] })], SCOOTER_LAMP))
   return g
 }
 
@@ -375,7 +375,6 @@ function cat(kit: Kit) {
       ...[-1, 1].map((s) => P.sphere(0.055, CREAM, { at: [0.32, 0.04, s * 0.07], scale: [1.4, 0.7, 1] }, 10)),
     ],
     [0, 0, 0],
-    2,
   )
   // The head, resting low on her paws: round with fat cheeks, a cream muzzle, a pink nose, pointy ears.
   const head = part(
@@ -394,17 +393,16 @@ function cat(kit: Kit) {
       ...[-0.035, 0, 0.035].map((z) => P.box(0.06, 0.012, 0.016, STRIPE, { at: [0.06, 0.115, z], rot: [0, 0, -0.5] })),
     ],
     [0.3, 0.24, 0],
-    2,
   )
   // Her eyes: shut (two little sleepy curves) until she's poked, then open, big and shiny.
-  const shut = part(kit, 'cat.eyesShut', [-1, 1].map((s) => P.torus(0.028, 0.008, PAL.ink, { at: [0.137, 0.02, s * 0.058], rot: [0, Math.PI / 2 + s * 0.35, Math.PI] }, Math.PI)), [0, 0, 0], 0)
-  const open = part(kit, 'cat.eyesOpen', [-1, 1].flatMap((s) => [P.sphere(0.03, PAL.ink, { at: [0.128, 0.025, s * 0.058], scale: [0.6, 1.2, 1] }, 10), P.sphere(0.01, '#FFFFFF', { at: [0.148, 0.04, s * 0.064] }, 6)]), [0, 0, 0], 0)
+  const shut = part(kit, 'cat.eyesShut', [-1, 1].map((s) => P.torus(0.028, 0.008, PAL.ink, { at: [0.137, 0.02, s * 0.058], rot: [0, Math.PI / 2 + s * 0.35, Math.PI] }, Math.PI)), [0, 0, 0], false)
+  const open = part(kit, 'cat.eyesOpen', [-1, 1].flatMap((s) => [P.sphere(0.03, PAL.ink, { at: [0.128, 0.025, s * 0.058], scale: [0.6, 1.2, 1] }, 10), P.sphere(0.01, '#FFFFFF', { at: [0.148, 0.04, s * 0.064] }, 6)]), [0, 0, 0], false)
   open.visible = false
   head.add(shut, open)
   body.add(head)
   // The tail, curled along the floor round her front (toward the street) to her paws, its tip a little darker.
   const curve = new CatmullRomCurve3([[0, 0, 0], [0.02, -0.01, -0.15], [0.2, -0.015, -0.25], [0.42, -0.015, -0.25], [0.56, -0.01, -0.17]].map(([x, y, z]) => new Vector3(x, y, z)))
-  const tail = part(kit, 'cat.tail', [bake(new TubeGeometry(curve, 24, 0.038, 8), FUR), P.sphere(0.04, STRIPE, { at: [0.56, -0.01, -0.17] }, 10)], [-0.32, 0.05, 0], 1.5)
+  const tail = part(kit, 'cat.tail', [bake(new TubeGeometry(curve, 24, 0.038, 8), FUR), P.sphere(0.04, STRIPE, { at: [0.56, -0.01, -0.17] }, 10)], [-0.32, 0.05, 0])
   g.add(body, tail)
   return g
 }

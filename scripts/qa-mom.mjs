@@ -104,7 +104,7 @@ function shoot([who, side]) {
     renderer.render(scene, cam)
     shots.push(renderer.domElement.toDataURL('image/jpeg', 0.85))
   }
-  // Everyone else steps out of the close-ups (a clipped neighbour's ink hull shows black from inside).
+  // Everyone else steps out of the close-ups.
   const others = []
   scene.traverse((o) => {
     if (o !== root && o.visible && ((o.userData?.family && o.userData.family !== who) || o.userData?.pick === 'kaylee')) others.push(o)

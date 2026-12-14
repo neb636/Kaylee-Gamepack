@@ -28,7 +28,6 @@ import type { AnchorInfo } from '../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { Bag } from '../../../../engine3d/dispose'
 import { blobShadow, merge, P, solid } from '../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { Particles } from '../../../../engine3d/particles'
 import { applyBands, makeLights, PAL, toon } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
@@ -334,7 +333,7 @@ export class PenguinSlide implements World3D {
       const r = 0.6 + rand() * 1.6
       rocks.push(P.sphere(r, rand() < 0.5 ? '#8B97B3' : '#717D9C', { at: [cx(s) + (rand() - 0.5) * 30, -9 + r * 0.3, -s], scale: [1.3, 0.7, 1] }, 10))
     }
-    scene.add(solid(merge(rocks), bag, 2))
+    scene.add(solid(merge(rocks), bag))
     scene.add(buildFloor(bag, -9), buildSea(bag, (g) => this.ocean.skirt(g, bag)))
     this.shafts = buildShafts(bag)
     scene.add(this.shafts.mesh)
@@ -346,7 +345,7 @@ export class PenguinSlide implements World3D {
     scene.add(this.buildFlags())
     scene.add(buildLand(bag))
     // The ice edge at the end, rising out of the sea.
-    this.shelf = solid(P.rbox(30, 5, 44, 0.4, '#F4F8FF', { at: [cx(HOME), SHELF_Y - 2.5, -(SHELF + 22)] }), bag, 2.5)
+    this.shelf = solid(P.rbox(30, 5, 44, 0.4, '#F4F8FF', { at: [cx(HOME), SHELF_Y - 2.5, -(SHELF + 22)] }), bag)
     scene.add(this.shelf)
     // The science station up on the right bank, its scientist at the top of the snowbank.
     const on = (o: Object3D, [s, lat]: [number, number], yaw: number, lift = 0) => {
@@ -384,7 +383,7 @@ export class PenguinSlide implements World3D {
       l.root.position.set(cx(d.s) + d.lat, sea ? depth(d.s) : ground(d.s, d.lat), -d.s)
       scene.add(l.root)
       this.looks.push(l)
-      const star = solid(merge([P.cone(0.2, 0.3, PAL.gold, { at: [0, 0.15, 0] }, 4), P.cone(0.2, 0.3, PAL.gold, { at: [0, -0.15, 0], rot: [Math.PI, 0, 0] }, 4)]), bag, 2)
+      const star = solid(merge([P.cone(0.2, 0.3, PAL.gold, { at: [0, 0.15, 0] }, 4), P.cone(0.2, 0.3, PAL.gold, { at: [0, -0.15, 0], rot: [Math.PI, 0, 0] }, 4)]), bag)
       star.position.copy(l.root.position)
       scene.add(star)
       this.stars.push(star)
@@ -393,13 +392,13 @@ export class PenguinSlide implements World3D {
         this.passed.add(i)
       }
     })
-    this.papaHat = solid(hatGeo(), bag, 2.5)
+    this.papaHat = solid(hatGeo(), bag)
     const f = this.papa.rig.face
     this.papaHat.scale.setScalar(f.R * 1.7)
     this.papaHat.position.set(0, f.headY + f.R * 0.62, 0)
     this.papaHat.visible = false
     this.papa.rig.head.add(this.papaHat)
-    this.lostHat = solid(hatGeo(), bag, 2.5)
+    this.lostHat = solid(hatGeo(), bag)
     this.lostHat.scale.setScalar(0.6)
     this.lostHat.visible = false
     scene.add(this.lostHat)
@@ -430,7 +429,7 @@ export class PenguinSlide implements World3D {
     }
     // Humpbacks: two backs at the top of the sea that blow, and one swimming along under it.
     for (const [s, lat] of SPOTS.spouts) {
-      const root = solid(merge([P.sphere(1.6, '#4F6A92', { at: [0, -0.5, 0], scale: [1, 0.6, 2.4] }), P.sphere(0.3, '#4F6A92', { at: [0, 0.5, -1.6], scale: [0.5, 1, 1.4] }, 8)]), bag, 3)
+      const root = solid(merge([P.sphere(1.6, '#4F6A92', { at: [0, -0.5, 0], scale: [1, 0.6, 2.4] }), P.sphere(0.3, '#4F6A92', { at: [0, 0.5, -1.6], scale: [0.5, 1, 1.4] }, 8)]), bag)
       root.position.set(cx(s) + lat, 0, -s)
       root.rotation.y = 0.6
       scene.add(root)
@@ -586,7 +585,7 @@ export class PenguinSlide implements World3D {
         P.rbox(r * 1.9, h, 4.2, 0.35, (s / 3.2) % 2 < 1 ? '#8E95A8' : '#7F879B', { at: [cx(s), base(s) + h * 0.35, -s], rot: [-Math.atan(0.2), Math.atan(dcx(s)), (Math.sin(s) * 0.08)] }),
       )
     }
-    return solid(merge(parts), this.bag, 2.5)
+    return solid(merge(parts), this.bag)
   }
 
   /** Little flags along both snowbanks (they stream past: speed), pink at the ridge's nose where the runs split. */
@@ -607,7 +606,7 @@ export class PenguinSlide implements World3D {
       const y = base(s)
       parts.push(P.cyl(0.05, 0.05, 2.2, '#FFFFFF', { at: [x, y + 1.1, -s] }), P.prism([[0, 0], [0.7, 0.25], [0, 0.5]], 0.03, PAL.hotpink, { at: [x, y + 1.7, -s], rot: [0, side < 0 ? Math.PI : 0, 0] }))
     }
-    return solid(merge(parts), this.bag, 1.5)
+    return solid(merge(parts), this.bag)
   }
 
   // ---------------------------------------------------------------- World3D
@@ -618,7 +617,6 @@ export class PenguinSlide implements World3D {
     this.tall = h > w
     this.wheel.setSize(w, h)
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {

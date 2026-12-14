@@ -261,20 +261,20 @@ export class SaltStory {
       scene.add(c.root)
     }
     // Kwai's bowl of soup, in his right hand.
-    this.bowl = solid(merge([P.cyl(0.09, 0.055, 0.06, '#FFFFFF', { at: [0, 0.03, 0] }), P.cyl(0.08, 0.08, 0.01, '#F2A04E', { at: [0, 0.055, 0] })]), bag, 2)
+    this.bowl = solid(merge([P.cyl(0.09, 0.055, 0.06, '#FFFFFF', { at: [0, 0.03, 0] }), P.cyl(0.08, 0.08, 0.01, '#F2A04E', { at: [0, 0.055, 0] })]), bag)
     const kr = this.cooks[0].m.rig
     this.bowl.position.set(0.07 * KWAI.height, -0.17 * KWAI.height, 0.08)
     kr.armR.add(this.bowl)
     this.bowl.visible = false
     // The filly's little basket of salt, in her left hand.
-    this.tinyBasket = solid(merge([P.cyl(0.08, 0.06, 0.07, '#D2A56C', { at: [0, 0.035, 0] }), P.sphere(0.065, '#FFFFFF', { at: [0, 0.07, 0], scale: [1, 0.5, 1] })]), bag, 2)
+    this.tinyBasket = solid(merge([P.cyl(0.08, 0.06, 0.07, '#D2A56C', { at: [0, 0.035, 0] }), P.sphere(0.065, '#FFFFFF', { at: [0, 0.07, 0], scale: [1, 0.5, 1] })]), bag)
     this.tinyBasket.position.set(-0.05 * FILLY.height, -0.17 * FILLY.height, 0.06)
     this.filly.m.rig.armL.add(this.tinyBasket)
     // Pa Kluea's big salt jar, beside her.
     const jar = new Group()
     jar.position.set(...SALT_JAR)
-    jar.add(solid(merge([P.cyl(0.2, 0.16, 0.42, '#C98A6A', { at: [0, 0.21, 0] }), P.sphere(0.21, '#C98A6A', { at: [0, 0.38, 0], scale: [1, 0.4, 1] }), P.torus(0.12, 0.025, '#B87A5C', { at: [0, 0.46, 0], rot: [Math.PI / 2, 0, 0] })]), bag, 2))
-    const lid = solid(merge([P.cyl(0.14, 0.14, 0.04, '#D2A56C', { at: [0, 0, 0] }), P.sphere(0.035, '#B8884F', { at: [0, 0.035, 0] })]), bag, 2)
+    jar.add(solid(merge([P.cyl(0.2, 0.16, 0.42, '#C98A6A', { at: [0, 0.21, 0] }), P.sphere(0.21, '#C98A6A', { at: [0, 0.38, 0], scale: [1, 0.4, 1] }), P.torus(0.12, 0.025, '#B87A5C', { at: [0, 0.46, 0], rot: [Math.PI / 2, 0, 0] })]), bag))
+    const lid = solid(merge([P.cyl(0.14, 0.14, 0.04, '#D2A56C', { at: [0, 0, 0] }), P.sphere(0.035, '#B8884F', { at: [0, 0.035, 0] })]), bag)
     lid.position.set(0, 0.49, 0)
     jar.add(lid)
     jar.userData.pick = 'jar'
@@ -283,7 +283,7 @@ export class SaltStory {
     // The dinner set, and her basket for it.
     this.dinner = buildDinner(bag)
     scene.add(this.dinner.root)
-    this.basket = solid(merge([P.cyl(0.13, 0.1, 0.12, '#D2A56C', { at: [0, 0.06, 0] }), P.torus(0.13, 0.02, '#FF8FB8', { at: [0, 0.12, 0], rot: [Math.PI / 2, 0, 0] }), P.sphere(0.12, '#FFFFFF', { at: [0, 0.13, 0], scale: [1, 0.45, 1] })]), bag, 2)
+    this.basket = solid(merge([P.cyl(0.13, 0.1, 0.12, '#D2A56C', { at: [0, 0.06, 0] }), P.torus(0.13, 0.02, '#FF8FB8', { at: [0, 0.12, 0], rot: [Math.PI / 2, 0, 0] }), P.sphere(0.12, '#FFFFFF', { at: [0, 0.13, 0], scale: [1, 0.45, 1] })]), bag)
     this.basket.visible = false
     scene.add(this.basket)
     for (const [i, s] of this.dinner.stalls.entries()) s.food.userData.pick = `food${i}`
@@ -294,7 +294,7 @@ export class SaltStory {
       P.cyl(0.085, 0.085, 0.05, '#FF8FB8', { at: [0, 0.1, 0] }),
       P.sphere(0.08, '#FF8FB8', { at: [0, 0.125, 0], scale: [1, 0.35, 1] }),
       ...[[0, 0], [0.035, 0.02], [-0.035, 0.02], [0.02, -0.035], [-0.02, -0.035]].map(([x, z]) => P.sphere(0.011, '#7E5A4C', { at: [x, 0.15, z] })),
-    ]), bag, 2)
+    ]), bag)
     this.shaker.scale.setScalar(SHAKER_SIZE)
     this.shaker.visible = false
     scene.add(this.shaker)

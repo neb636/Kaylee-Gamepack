@@ -199,7 +199,6 @@ export class Seal {
           P.sphere(0.05, PAL.pink, { at: [-0.25, 0.08, 1.42], scale: [1, 0.6, 0.4] }),
         ],
         bag,
-        2.5,
       ),
     )
     this.root.add(this.body)

@@ -8,7 +8,6 @@
 import { Group, InstancedMesh, Matrix4, Mesh, Quaternion, Vector3, type BufferGeometry, type Object3D } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../engine3d/geo'
-import { hullGeometry, instancedOutlineMaterial } from '../../../../engine3d/outline'
 import { toon } from '../../../../engine3d/toon'
 
 const RED = '#E8483F'
@@ -72,9 +71,8 @@ const sc = new Vector3()
 export class Kite {
   readonly root = new Group()
   private head: Object3D
-  /** The discs: one shape drawn SEGS times (and its outline), each a little smaller toward the tail. */
+  /** The discs: one shape drawn SEGS times, each a little smaller toward the tail. */
   private discs: InstancedMesh
-  private discHull: InstancedMesh
   private tail: Object3D
   private string: Mesh
   /** Where each part is (head first, then the discs, then the tail). */
@@ -84,15 +82,13 @@ export class Kite {
   private placed = false
 
   constructor(bag: Bag) {
-    this.head = solid(headShape(), bag, 1.5)
+    this.head = solid(headShape(), bag)
     this.root.add(this.head)
     const disc = bag.add(discShape())
     this.discs = bag.add(new InstancedMesh(disc, toon('#ffffff', true), SEGS))
-    this.discHull = bag.add(new InstancedMesh(bag.add(hullGeometry(disc)), instancedOutlineMaterial(1.2), SEGS))
-    this.discHull.instanceMatrix = this.discs.instanceMatrix
-    this.discs.frustumCulled = this.discHull.frustumCulled = false
-    this.root.add(this.discs, this.discHull)
-    this.tail = solid(merge([P.cone(0.22, 0.9, GOLD, { rot: [-Math.PI / 2, 0, 0], at: [0, 0, -0.45] }, 8), P.cone(0.14, 0.6, RED, { rot: [-Math.PI / 2, 0, 0], at: [0, 0.15, -0.75] }, 6)]), bag, 1.2)
+    this.discs.frustumCulled = false
+    this.root.add(this.discs)
+    this.tail = solid(merge([P.cone(0.22, 0.9, GOLD, { rot: [-Math.PI / 2, 0, 0], at: [0, 0, -0.45] }, 8), P.cone(0.14, 0.6, RED, { rot: [-Math.PI / 2, 0, 0], at: [0, 0.15, -0.75] }, 6)]), bag)
     this.root.add(this.tail)
     this.string = new Mesh(bag.add(P.cyl(0.012, 0.012, 1, '#F7EEDC', { at: [0, 0.5, 0] }, 4)), toon('#ffffff', true))
     this.root.add(this.string)

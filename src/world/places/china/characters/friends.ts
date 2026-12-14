@@ -20,7 +20,6 @@ function bow(bag: Bag, w: number, color: string, dark: string): Group {
       [lobe(-1), lobe(1), tail(-1), tail(1), P.sphere(0.2 * s, color, { at: [0, 0, 0.08 * s], scale: [1, 1, 0.7] }, 14)],
       [P.sphere(0.2 * s, dark, { at: [-0.6 * s, 0.04 * s, 0.17 * s], scale: [1, 0.55, 0.2] }, 12), P.sphere(0.2 * s, dark, { at: [0.6 * s, 0.04 * s, 0.17 * s], scale: [1, 0.55, 0.2] }, 12)],
       bag,
-      2,
     ),
   )
   return g
@@ -61,9 +60,9 @@ export function chinaFriend(id: 'baobao' | 'doudou', bag: Bag, eye?: Partial<Eye
       const f = new Group()
       f.position.set(0.004 * H * i, y * H, z + 0.002)
       const w = 0.07 * H
-      f.add(solid(P.torus(0.2 * w, 0.055 * w, C.gold, { at: [-0.22 * w, 0, 0], scale: [1.25, 0.75, 1] }), bag, 1.5))
-      f.add(solid(P.torus(0.2 * w, 0.055 * w, C.gold, { at: [0.22 * w, 0, 0], scale: [1.25, 0.75, 1] }), bag, 1.5))
-      f.add(solid(P.sphere(0.1 * w, C.gold, {}, 10), bag, 1.5))
+      f.add(solid(P.torus(0.2 * w, 0.055 * w, C.gold, { at: [-0.22 * w, 0, 0], scale: [1.25, 0.75, 1] }), bag))
+      f.add(solid(P.torus(0.2 * w, 0.055 * w, C.gold, { at: [0.22 * w, 0, 0], scale: [1.25, 0.75, 1] }), bag))
+      f.add(solid(P.sphere(0.1 * w, C.gold, {}, 10), bag))
       rig.body.add(f)
     }
   }

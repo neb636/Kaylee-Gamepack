@@ -43,14 +43,13 @@ export class Chipmunk extends Critter {
           ...eyes(0.04, 0.29, 0.23, 0.022),
         ],
         bag,
-        1.5,
       ),
     )
-    this.cheeks = solid(merge([P.sphere(0.055, '#E6B07A', { at: [0.07, 0.24, 0.2] }), P.sphere(0.055, '#E6B07A', { at: [-0.07, 0.24, 0.2] })]), bag, 1.5)
+    this.cheeks = solid(merge([P.sphere(0.055, '#E6B07A', { at: [0.07, 0.24, 0.2] }), P.sphere(0.055, '#E6B07A', { at: [-0.07, 0.24, 0.2] })]), bag)
     this.cheeks.scale.setScalar(0.4)
     this.body.add(this.cheeks)
     this.tail.position.set(0, 0.16, -0.14)
-    this.tail.add(solid(merge([P.capsule(0.035, 0.18, brown, { at: [0, 0.1, -0.02], rot: [-0.4, 0, 0] })]), bag, 1.5))
+    this.tail.add(solid(merge([P.capsule(0.035, 0.18, brown, { at: [0, 0.1, -0.02], rot: [-0.4, 0, 0] })]), bag))
     this.body.add(this.tail)
   }
   update(dt: number, t: number) {
@@ -92,7 +91,7 @@ export class Moose extends Critter {
     this.root.add(this.rig.root)
     const { R, mouth } = this.rig.face
     // Pond weed hanging out of his mouth when he comes up.
-    this.weed = solid(merge([-0.12, 0, 0.1].map((x, i) => P.capsule(0.022, 0.22 + i * 0.05, '#5FA65A', { at: [x * R, -0.14 - i * 0.02, 0.02], rot: [0.15, 0, x * 1.6] }))), bag, 1.5)
+    this.weed = solid(merge([-0.12, 0, 0.1].map((x, i) => P.capsule(0.022, 0.22 + i * 0.05, '#5FA65A', { at: [x * R, -0.14 - i * 0.02, 0.02], rot: [0.15, 0, x * 1.6] }))), bag)
     this.weed.position.set(mouth[0], mouth[1] - 0.02, mouth[2] + 0.02)
     this.rig.head.add(this.weed)
   }
@@ -157,7 +156,6 @@ export class Woodpecker extends Critter {
         ],
         [...eyes(0.07, 0.45, 0.09, 0.022), ...cheeks(0.09, 0.4, 0.07, 0.03)],
         bag,
-        1.5,
       ),
     )
   }
@@ -193,7 +191,7 @@ export class Bear extends Critter {
     const fur = '#3C3440'
     const muzzle = '#C9A27E'
     this.root.add(this.body)
-    this.body.add(solidMix([P.sphere(0.5, fur, { at: [0, 0.5, 0], scale: [1, 1.05, 0.95] }), P.sphere(0.22, fur, { at: [0.28, 0.12, 0.25], scale: [1, 0.6, 1.4] }), P.sphere(0.22, fur, { at: [-0.28, 0.12, 0.25], scale: [1, 0.6, 1.4] })], [], bag, 2.5))
+    this.body.add(solidMix([P.sphere(0.5, fur, { at: [0, 0.5, 0], scale: [1, 1.05, 0.95] }), P.sphere(0.22, fur, { at: [0.28, 0.12, 0.25], scale: [1, 0.6, 1.4] }), P.sphere(0.22, fur, { at: [-0.28, 0.12, 0.25], scale: [1, 0.6, 1.4] })], [], bag))
     this.head.position.set(0, 1.0, 0.12)
     this.body.add(this.head)
     this.head.add(
@@ -201,7 +199,6 @@ export class Bear extends Critter {
         [P.sphere(0.32, fur, { at: [0, 0.12, 0] }), ...[1, -1].map((s) => P.sphere(0.1, fur, { at: [s * 0.24, 0.38, -0.02] })), P.sphere(0.15, muzzle, { at: [0, 0.03, 0.26], scale: [1.15, 0.85, 1] })],
         [...eyes(0.12, 0.2, 0.27, 0.035), P.sphere(0.05, PAL.ink, { at: [0, 0.08, 0.4], scale: [1.3, 0.9, 0.8] }), ...[1, -1].map((s) => P.sphere(0.055, '#6A5A70', { at: [s * 0.24, 0.38, 0.05], scale: [1, 1, 0.4] })), ...cheeks(0.18, 0.06, 0.22, 0.04)],
         bag,
-        2.5,
       ),
     )
     for (const [g, s] of [
@@ -209,7 +206,7 @@ export class Bear extends Critter {
       [this.pawB, -1],
     ] as const) {
       g.position.set(s * 0.36, 0.72, 0.15)
-      g.add(solid(merge([P.capsule(0.11, 0.3, fur, { at: [0, -0.2, 0] }), P.sphere(0.11, muzzle, { at: [0, -0.4, 0.04], scale: [1, 0.6, 1] })]), bag, 2))
+      g.add(solid(merge([P.capsule(0.11, 0.3, fur, { at: [0, -0.2, 0] }), P.sphere(0.11, muzzle, { at: [0, -0.4, 0.04], scale: [1, 0.6, 1] })]), bag))
       this.body.add(g)
     }
   }
@@ -254,16 +251,15 @@ export class Hare extends Critter {
         ],
         [...eyes(0.07, 0.42, 0.25, 0.026), ...cheeks(0.09, 0.35, 0.24, 0.03), P.sphere(0.06, '#F3E7DA', { at: [0, 0.33, 0.24], scale: [1, 0.7, 0.6] })],
         bag,
-        2,
       ),
     )
-    this.nose = solid(P.sphere(0.022, '#F28BA8'), bag, 0)
+    this.nose = solid(P.sphere(0.022, '#F28BA8'), bag)
     this.nose.position.set(0, 0.37, 0.28)
     this.body.add(this.nose)
     for (const s of [1, -1]) {
       const e = new Group()
       e.position.set(s * 0.05, 0.48, 0.1)
-      e.add(solidMix([P.capsule(0.04, 0.22, fur, { at: [0, 0.14, 0], scale: [1, 1, 0.45] })], [P.capsule(0.022, 0.18, '#FFD0D8', { at: [0, 0.14, 0.012], scale: [1, 1, 0.3] }), P.sphere(0.04, '#5A4334', { at: [0, 0.27, 0], scale: [1, 0.7, 0.5] })], bag, 1.5))
+      e.add(solidMix([P.capsule(0.04, 0.22, fur, { at: [0, 0.14, 0], scale: [1, 1, 0.45] })], [P.capsule(0.022, 0.18, '#FFD0D8', { at: [0, 0.14, 0.012], scale: [1, 1, 0.3] }), P.sphere(0.04, '#5A4334', { at: [0, 0.27, 0], scale: [1, 0.7, 0.5] })], bag))
       this.body.add(e)
       this.ears.push(e)
     }

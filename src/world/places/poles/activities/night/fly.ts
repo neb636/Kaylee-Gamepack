@@ -31,7 +31,6 @@ import type { AnchorInfo } from '../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { Particles } from '../../../../engine3d/particles'
 import { applyBands, makeLights, PAL } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
@@ -42,7 +41,7 @@ import { mixSea, PolarSea, roundSkirt, SEA, type SeaColors } from '../../look/se
 import { MOODS, PolarSky, type Mood } from '../../look/sky'
 import { glowTexture, NOTE_COLORS, noteTexture } from '../../look/sprites'
 import { Actor, openBeak } from '../../story/actor'
-import { Aurora, Balloon, bergGeo, floeGeo, ICE_LINE, makeShip, Narwhal, rng, tableBergGeo } from '../../story/props'
+import { Aurora, Balloon, bergGeo, floeGeo, makeShip, Narwhal, rng, tableBergGeo } from '../../story/props'
 import { Humpback } from '../slide/critters'
 import { sing, TUNES } from '../party/sounds'
 import type { TalkKind } from './chorus'
@@ -378,8 +377,8 @@ export class FlyWorld implements World3D {
   private buildWay() {
     const { scene, bag } = this
     const r = rng(9)
-    const add = (geo: BufferGeometry, x: number, y: number, z: number, px = 2, line?: string) => {
-      const o = solid(geo, bag, px, line)
+    const add = (geo: BufferGeometry, x: number, y: number, z: number) => {
+      const o = solid(geo, bag)
       o.position.set(x, y, z)
       scene.add(o)
       return o
@@ -391,15 +390,15 @@ export class FlyWorld implements World3D {
       const z = -6 - r() * 40
       floes.push(floeGeo(1.4 + r() * 3, 60 + i, 0.15, 0.3).rotateY(r() * 6).translate(x, 0, z))
     }
-    add(merge(floes), 0, 0, 0, 0)
+    add(merge(floes), 0, 0, 0)
     for (let i = 0; i < 12; i++) {
       const s = 2.5 + r() * 5
-      const o = add(bergGeo(s, 20 + i), -20 + i * 19 + r() * 8, 0, -22 - r() * 50, 2.5, ICE_LINE)
+      const o = add(bergGeo(s, 20 + i), -20 + i * 19 + r() * 8, 0, -22 - r() * 50)
       o.add(this.sea.skirt(roundSkirt(s * 0.95, Math.min(4, s * 0.45)), bag))
     }
     for (const [x, s, seed] of [[70, 2.6, 3], [160, 3, 7]] as const) {
       // (A berg's top is about 1.3 × its size over the water.)
-      const o = add(bergGeo(s, seed), x, 0, 0, 2.5, ICE_LINE)
+      const o = add(bergGeo(s, seed), x, 0, 0)
       o.add(this.sea.skirt(roundSkirt(s * 0.95, Math.min(4, s * 0.45)), bag))
       this.blocks.push({ x, half: s * 0.75, top: s * 1.35, bumped: 0 })
     }
@@ -421,8 +420,8 @@ export class FlyWorld implements World3D {
         for (let f = 0; f < 5; f++) palms.push(P.sphere(0.9, '#4DB36A', { at: [px + Math.cos(f * 1.26) * 0.8 - (k - 1) * 0.2, ph - 0.1, z + 1 + Math.sin(f * 1.26) * 0.8], scale: [1.4, 0.25, 0.6], rot: [0, -f * 1.26, Math.sin(f * 1.26) * 0.4] }, 8))
       }
     }
-    add(merge(isl), 0, 0, 0, 2.5)
-    add(merge(palms), 0, 0, 0, 2)
+    add(merge(isl), 0, 0, 0)
+    add(merge(palms), 0, 0, 0)
     this.ship = makeShip(bag)
     this.ship.position.set(this.shipX, 0, -7)
     scene.add(this.ship)
@@ -438,18 +437,18 @@ export class FlyWorld implements World3D {
       heap.push(P.sphere(2.2 + (i % 3) * 0.5, i % 2 ? '#8E86C8' : '#A49DD6', { at: [Math.cos(a) * 2.4, 13 + Math.sin(a) * 2.2, (i % 3) - 1.5] }, 14))
     }
     heap.push(P.sphere(3.3, '#B4AEE0', { at: [0, 15.5, 0] }, 16), P.sphere(2.6, '#7D75BA', { at: [0, 10.8, 0], scale: [1.5, 0.6, 1] }, 14))
-    this.thunder.add(solid(merge(heap), bag, 2.5, '#5E5694'))
+    this.thunder.add(solid(merge(heap), bag))
     this.thunder.position.set(this.thunderX, 0, -0.5)
     scene.add(this.thunder)
 
     // The southern sea: huge flat table bergs, some low in the way (the balloon boings off their tops).
     for (const [x, z, w, d, hh] of [[505, -30, 30, 14, 5], [560, -48, 40, 18, 6], [610, -26, 22, 12, 4], [660, -60, 46, 20, 7], [700, -24, 26, 12, 4.5]] as const) {
-      const o = add(tableBergGeo(w, d, hh), x, -0.5, z, 2.5, ICE_LINE)
+      const o = add(tableBergGeo(w, d, hh), x, -0.5, z)
       o.add(this.sea.skirt(roundSkirt(w / 2, 3, 32, d / w), bag))
       this.bergNear.push(new Vector3(x, hh * 0.6, z))
     }
     for (const [x, w, hh] of [[530, 9, 4.2], [585, 11, 4.6]] as const) {
-      const o = add(tableBergGeo(w, 5, hh), x, -0.5, 0.5, 2.5, ICE_LINE)
+      const o = add(tableBergGeo(w, 5, hh), x, -0.5, 0.5)
       o.add(this.sea.skirt(roundSkirt(w / 2, 2.5, 28, 5 / w), bag))
       this.blocks.push({ x, half: w / 2, top: hh - 0.5, bumped: 0 })
       this.bergNear.push(new Vector3(x, hh * 0.6, 0.5))
@@ -457,10 +456,10 @@ export class FlyWorld implements World3D {
     // The albatross: a long-winged white bird who glides alongside for a while.
     const wing = (s: number) => {
       const g = new Group()
-      g.add(solid(merge([P.sphere(1, '#FFFFFF', { at: [s * 1.1, 0, 0], scale: [1.25, 0.08, 0.32] }, 10), P.sphere(0.7, '#3E3A4C', { at: [s * 2.3, 0, -0.02], scale: [0.9, 0.07, 0.24] }, 8)]), bag, 1.5))
+      g.add(solid(merge([P.sphere(1, '#FFFFFF', { at: [s * 1.1, 0, 0], scale: [1.25, 0.08, 0.32] }, 10), P.sphere(0.7, '#3E3A4C', { at: [s * 2.3, 0, -0.02], scale: [0.9, 0.07, 0.24] }, 8)]), bag))
       return g
     }
-    this.albatross.add(solid(merge([P.sphere(0.45, '#FFFFFF', { scale: [1, 0.9, 2] }, 12), P.sphere(0.3, '#FFFFFF', { at: [0, 0.18, 0.75] }, 10), P.cone(0.09, 0.5, '#FFC75E', { at: [0, 0.12, 1.15], rot: [Math.PI / 2, 0, 0] }, 6), P.sphere(0.05, PAL.ink, { at: [0.16, 0.25, 0.9] }, 6), P.sphere(0.05, PAL.ink, { at: [-0.16, 0.25, 0.9] }, 6)]), bag, 1.5))
+    this.albatross.add(solid(merge([P.sphere(0.45, '#FFFFFF', { scale: [1, 0.9, 2] }, 12), P.sphere(0.3, '#FFFFFF', { at: [0, 0.18, 0.75] }, 10), P.cone(0.09, 0.5, '#FFC75E', { at: [0, 0.12, 1.15], rot: [Math.PI / 2, 0, 0] }, 6), P.sphere(0.05, PAL.ink, { at: [0.16, 0.25, 0.9] }, 6), P.sphere(0.05, PAL.ink, { at: [-0.16, 0.25, 0.9] }, 6)]), bag))
     for (const s of [1, -1]) {
       const wgt = wing(s)
       this.albWings.push(wgt)
@@ -478,7 +477,7 @@ export class FlyWorld implements World3D {
         puffs.push(P.sphere(s, '#FFFFFF', { at: [i * 3.4 + R(), 21.6 + R() * 1.2, -1 - R() * 3], scale: [1.3, 0.8, 1] }, 12))
         puffs.push(P.sphere(s * 0.8, '#E6DEFA', { at: [i * 3.4 + 1.6, 20.6, -0.4 - R() * 2], scale: [1.4, 0.55, 1] }, 10))
       }
-      const g = solid(merge(puffs), bag, 1.5, '#B9AEE4')
+      const g = solid(merge(puffs), bag)
       scene.add(g)
       this.clouds.push(g)
     }
@@ -871,7 +870,6 @@ export class FlyWorld implements World3D {
     this.h = h
     this.tall = h > w * 1.05
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {

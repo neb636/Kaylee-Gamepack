@@ -148,7 +148,6 @@ export class IslandStory {
           ...[0, 1, 2, 3].map((i) => P.box(0.03, 0.54, 0.03, '#FFFFFF', { at: [Math.cos((i * Math.PI) / 2 + 0.78) * 0.2, 0.37, Math.sin((i * Math.PI) / 2 + 0.78) * 0.2] })),
         ]),
         bag,
-        2,
       ),
     )
     scene.add(this.lantern)

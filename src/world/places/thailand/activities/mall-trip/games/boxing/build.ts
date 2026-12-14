@@ -64,7 +64,7 @@ const star = (r: number, color: string, depth: number, at: [number, number, numb
 export const starGeometry = () => star(0.5, '#FFFFFF', 0.12)
 
 /** A rope piece: a thin tube one meter long (stretched between two points each frame: `setPiece`). */
-const piece = (color: string, bag: Bag) => solid(merge([P.cyl(0.024, 0.024, 1, color, {}, 8)]), bag, 1.5)
+const piece = (color: string, bag: Bag) => solid(merge([P.cyl(0.024, 0.024, 1, color, {}, 8)]), bag)
 const UP = new Vector3(0, 1, 0)
 const dir = new Vector3()
 /** Stretches a rope piece from a to b. */
@@ -92,7 +92,6 @@ function swinger(s: { x: number; z: number; pivot: number; y0: number; y1: numbe
         }),
       ]),
       bag,
-      1.5,
     ),
   )
   const body = new Group()
@@ -108,7 +107,6 @@ function swinger(s: { x: number; z: number; pivot: number; y0: number; y1: numbe
         P.cyl(s.r * 0.85, s.r * 0.95, 0.05, colors.trim, { at: [0, len / 2 - s.r * 0.25, 0] }, 20),
       ]),
       bag,
-      2,
     ),
   )
   pivot.add(body)
@@ -144,13 +142,13 @@ export function buildGym(bag: Bag): Built {
   floor.push(P.rbox(mw, 0.08, md, 0.03, '#6F9BE8', { at: mc }))
   // A big pale circle in the middle of the mat.
   floor.push(P.cyl(0.95, 0.95, 0.012, '#8DB3F0', { at: [0.1, 0.085, 0.1] }, 32))
-  add(solid(merge(floor), bag, 0))
+  add(solid(merge(floor), bag))
   const back: BufferGeometry[] = [P.box(14, 5, 0.2, '#EBDDFF', { at: [0, 2.5, WALL_Z - 0.1] })]
   // A red and blue band along the wall (Muay Thai's corner colors), and a painted gold Thai pattern of diamonds.
   back.push(P.box(14, 0.22, 0.04, '#FF8F8F', { at: [0, 1.25, WALL_Z + 0.02] }))
   back.push(P.box(14, 0.12, 0.04, '#8EB2F0', { at: [0, 1.06, WALL_Z + 0.02] }))
   for (let i = -6; i <= 6; i++) back.push(P.box(0.14, 0.14, 0.04, PAL.gold, { at: [i * 0.6 + 0.3, 1.25, WALL_Z + 0.05], rot: [0, 0, Math.PI / 4] }))
-  add(solid(merge(back), bag, 2))
+  add(solid(merge(back), bag))
 
   // ---- The ring's posts (red and blue corner pads) ----
   const posts: BufferGeometry[] = []
@@ -159,7 +157,7 @@ export function buildGym(bag: Bag): Built {
     posts.push(P.rbox(0.2, 0.9, 0.2, 0.06, i === 1 ? '#5D7BB0' : '#E8403F', { at: [x, 0.78, z] }))
     posts.push(P.sphere(0.08, PAL.gold, { at: [x, POST_H + 0.04, z] }, 10))
   })
-  add(solid(merge(posts), bag, 2))
+  add(solid(merge(posts), bag))
   // ---- The ropes: along the back, and down the right side (each two pieces, so they can bow in the middle) ----
   const rope = (from: Vector3, to: Vector3, color: string, pick: string): Rope => {
     const a = add(piece(color, bag), pick)
@@ -181,7 +179,7 @@ export function buildGym(bag: Bag): Built {
     brackets.push(P.box(0.24, 0.24, 0.06, '#5D5478', { at: [s.x, s.pivot + 0.05, WALL_Z + 0.03] }))
     brackets.push(P.sphere(0.05, '#8D86A8', { at: [s.x, s.pivot - 0.01, s.z] }, 8))
   }
-  add(solid(merge(brackets), bag, 2))
+  add(solid(merge(brackets), bag))
 
   // ---- The bags ----
   const big = swinger(BAG, { body: '#E8403F', band: '#FFFFFF', trim: PAL.gold }, bag)
@@ -211,12 +209,11 @@ export function buildGym(bag: Bag): Built {
         }),
       ]),
       bag,
-      2,
     ),
     'drum',
   )
   drum.position.set(DRUM.x, 0, DRUM.z)
-  const skin = solid(merge([P.cyl(DRUM.r * 0.94, DRUM.r * 0.94, 0.03, '#FFF1DC', {}, 24)]), bag, 1.5)
+  const skin = solid(merge([P.cyl(DRUM.r * 0.94, DRUM.r * 0.94, 0.03, '#FFF1DC', {}, 24)]), bag)
   skin.position.y = DRUM.h * 1.0
   drum.add(skin)
 
@@ -233,14 +230,13 @@ export function buildGym(bag: Bag): Built {
         P.sphere(0.03, '#E8403F', { at: [0.18, 0.15, 0.1] }, 8),
       ]),
       bag,
-      2,
     ),
     'bell',
   )
   bell.position.set(BELL.x, BELL.y, BELL.z)
 
   // ---- The water bottle on a little stool ----
-  const stool = add(solid(merge([P.cyl(0.2, 0.18, 0.06, '#FFC2A8', { at: [0, BOTTLE.stool, 0] }, 16), ...[0, 1, 2].map((i) => P.cyl(0.025, 0.025, BOTTLE.stool, '#B07A4A', { at: [Math.cos(i * 2.1) * 0.13, BOTTLE.stool / 2, Math.sin(i * 2.1) * 0.13] }, 6))]), bag, 2))
+  const stool = add(solid(merge([P.cyl(0.2, 0.18, 0.06, '#FFC2A8', { at: [0, BOTTLE.stool, 0] }, 16), ...[0, 1, 2].map((i) => P.cyl(0.025, 0.025, BOTTLE.stool, '#B07A4A', { at: [Math.cos(i * 2.1) * 0.13, BOTTLE.stool / 2, Math.sin(i * 2.1) * 0.13] }, 6))]), bag))
   stool.position.set(BOTTLE.x, 0, BOTTLE.z)
   const bottle = add(
     solid(
@@ -251,7 +247,6 @@ export function buildGym(bag: Bag): Built {
         P.cyl(0.03, 0.03, 0.05, '#8FE3C8', { at: [0, 0.31, 0] }, 10),
       ]),
       bag,
-      2,
     ),
     'bottle',
   )
@@ -266,13 +261,12 @@ export function buildGym(bag: Bag): Built {
         ...[-1, 0, 1].map((i) => star(0.13, '#6C5FA0', 0.02, [i * 0.34, 0.1, 0.045])),
       ]),
       bag,
-      2,
     ),
     'board',
   )
   board.position.set(BOARD.x, BOARD.y, BOARD.z)
   const stars = [-1, 0, 1].map((i) => {
-    const g = solid(merge([star(0.15, PAL.gold, 0.05)]), bag, 1.5)
+    const g = solid(merge([star(0.15, PAL.gold, 0.05)]), bag)
     g.position.set(i * 0.34, 0.1, 0.07)
     g.visible = false
     board.add(g)
@@ -295,7 +289,6 @@ export function buildGym(bag: Bag): Built {
       star(0.045, '#FF4F9A', 0.02, [0, 0, 0.192]),
     ]),
     bag,
-    2,
   )
   belt.visible = false
 
@@ -327,7 +320,6 @@ export function buildGear(H: number, bag: Bag): Gear {
           P.cyl(r * 0.28, r * 0.28, 0.016 * H, '#FF4F9A', { at: [0, -r * 0.2, r * 1.11], rot: [Math.PI / 2, 0, 0] }, 14),
         ]),
         bag,
-        2,
       ),
     )
     g.userData.pick = 'mitt'
@@ -340,7 +332,6 @@ export function buildGear(H: number, bag: Bag): Gear {
       star(0.07 * H, PAL.gold, 0.02 * H, [0, 0, 0.062 * H]),
     ]),
     bag,
-    2,
   )
   belly.userData.pick = 'dad'
   return { mitts: [mitt(-1), mitt(1)], belly }
@@ -348,5 +339,5 @@ export function buildGear(H: number, bag: Bag): Gear {
 
 /** A gold shell that fits over one of her gloves when the super punch is ready (it pulses). */
 export function goldGlove(bag: Bag) {
-  return solid(merge([P.sphere(0.074, PAL.gold, { scale: [1, 1.1, 1.12] }), star(0.05, '#FFFFFF', 0.016, [0, 0, 0.08])]), bag, 1.5)
+  return solid(merge([P.sphere(0.074, PAL.gold, { scale: [1, 1.1, 1.12] }), star(0.05, '#FFFFFF', 0.016, [0, 0, 0.08])]), bag)
 }

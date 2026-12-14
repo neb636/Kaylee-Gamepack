@@ -1,7 +1,7 @@
 // The things in the Poles' story (story/stage.ts builds its sets from these; the games can use them too, so the
 // balloon she flies in the finale is the one in the films): Sparkle's balloon, the scientists' red ship and its fish
-// crate, Nari the narwhal, sea ice, icebergs, snowy mountains, the stars and the polar lights. All toon shapes with
-// ink outlines (engine3d/geo.ts), built into a caller's Bag.
+// crate, Nari the narwhal, sea ice, icebergs, snowy mountains, the stars and the polar lights. All toon shapes
+// (engine3d/geo.ts), built into a caller's Bag.
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DoubleSide, ExtrudeGeometry, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, PlaneGeometry, Points, PointsMaterial, ShaderMaterial, Shape, Vector2, Vector3 } from 'three'
 import { speechLevel } from '../../../../sdk'
 import type { Bag } from '../../../engine3d/dispose'
@@ -58,7 +58,7 @@ export class Balloon {
       const a = (i / 4) * Math.PI * 2 + Math.PI / 4
       plain.push(P.cyl(0.02, 0.02, 0.62, '#8A6A4A', { at: [Math.sin(a) * 0.5, 0.92, Math.cos(a) * 0.5], rot: [Math.cos(a) * 0.12, 0, -Math.sin(a) * 0.12] }, 5))
     }
-    this.sway.add(solidMix(parts, plain, bag, 3))
+    this.sway.add(solidMix(parts, plain, bag))
     this.root.add(this.sway)
   }
 
@@ -99,13 +99,13 @@ export function makeShip(bag: Bag) {
   ]
   const plain = [-2.3, -1.5, -0.7].map((x) => P.sphere(0.2, '#8FD0F5', { at: [x, 2.05, 0.86], scale: [1, 1, 0.2] }, 10))
   const g = new Group()
-  g.add(solidMix(parts, plain, bag, 3))
+  g.add(solidMix(parts, plain, bag))
   return g
 }
 
 /** The ship's ramp: a plank from the foredeck down to the ice. */
 export function makeRamp(bag: Bag) {
-  return solid(merge([P.rbox(0.9, 0.08, 3.0, 0.03, '#E0A868'), ...[-1, -0.3, 0.4, 1.1].map((z) => P.box(0.9, 0.05, 0.08, '#C98B4B', { at: [0, 0.06, z] }))]), bag, 2)
+  return solid(merge([P.rbox(0.9, 0.08, 3.0, 0.03, '#E0A868'), ...[-1, -0.3, 0.4, 1.1].map((z) => P.box(0.9, 0.05, 0.08, '#C98B4B', { at: [0, 0.06, z] }))]), bag)
 }
 
 /** A wooden fish crate (a fish painted on the side), open at the top: someone small fits inside. */
@@ -125,7 +125,7 @@ export function makeCrate(bag: Bag) {
   // The fish: a body and a tail, flat on the front.
   const plain = [P.sphere(0.2, '#7CC4F2', { at: [-0.04, s * 0.42, s / 2 + 0.035], scale: [1.25, 0.7, 0.08] }, 10), P.cone(0.13, 0.2, '#7CC4F2', { at: [0.26, s * 0.42, s / 2 + 0.035], rot: [0, 0, Math.PI / 2], scale: [1, 1, 0.1] }, 3)]
   const g = new Group()
-  g.add(solidMix(parts, plain, bag, 2.5))
+  g.add(solidMix(parts, plain, bag))
   return g
 }
 
@@ -182,18 +182,18 @@ export class Narwhal {
       const rr = 0.07 * s * (1 - k)
       plain.push(P.sphere(0.022 * s, PAL.gold, { at: [Math.sin(a) * rr, 0.19 * s + k * 1.42 * s * 0.16 + Math.cos(a) * rr, 1.32 * s + k * 1.4 * s] }, 6))
     }
-    this.body.add(solidMix(parts, plain, bag, 3))
+    this.body.add(solidMix(parts, plain, bag))
     // Flippers, each on a hinge at her side.
     for (const side of [-1, 1]) {
       const f = new Group()
-      f.add(solid(P.sphere(0.3 * s, skin, { at: [side * 0.22 * s, 0, 0], scale: [1, 0.16, 0.6] }, 12), bag, 2.5))
+      f.add(solid(P.sphere(0.3 * s, skin, { at: [side * 0.22 * s, 0, 0], scale: [1, 0.16, 0.6] }, 12), bag))
       f.position.set(side * 0.62 * s, -0.3 * s, 0.35 * s)
       this.body.add(f)
       this.flips.push(f)
     }
     // The tail: a stalk and two flukes, on a hinge behind her.
     this.tail = new Group()
-    this.tail.add(solid(merge([P.sphere(0.3 * s, skin, { at: [0, 0, -0.3 * s], scale: [0.7, 0.6, 1.5] }, 12), ...[-1, 1].map((side) => P.sphere(0.34 * s, skin, { at: [side * 0.3 * s, 0, -0.78 * s], scale: [1, 0.16, 0.62], rot: [0, side * 0.5, 0] }, 12))]), bag, 2.5))
+    this.tail.add(solid(merge([P.sphere(0.3 * s, skin, { at: [0, 0, -0.3 * s], scale: [0.7, 0.6, 1.5] }, 12), ...[-1, 1].map((side) => P.sphere(0.34 * s, skin, { at: [side * 0.3 * s, 0, -0.78 * s], scale: [1, 0.16, 0.62], rot: [0, side * 0.5, 0] }, 12))]), bag))
     this.tail.position.set(0, 0.02 * s, -1.2 * s)
     this.body.add(this.tail)
     this.root.add(this.body)
@@ -223,11 +223,8 @@ export class Narwhal {
 
 // ---------------------------------------------------------------- ice, snow and mountains
 // (The look pass of 2026-11-16: floes with a cushion of snow on top and turquoise sides going down into the water,
-// faceted icebergs and mountains sculpted from a lumpy ball instead of cones, soft blue-grey lines on the ice instead
-// of ink. The polar sea's skirts, look/sea.ts, give each its glow under the water.)
+// faceted icebergs and mountains sculpted from a lumpy ball instead of cones. The polar sea's skirts, look/sea.ts, give each its glow under the water.)
 
-/** The soft line round ice and snow (ink would draw black scribbles across a field of snow). */
-export const ICE_LINE = '#7F9CC8'
 /** The ice's colors, top to bottom: snow, the rim of the slab, its side, the waterline, under the water. */
 const ICE_COLS = { snow: '#FFFFFF', rim: '#EAF5FF', side: '#CBEBFA', water: '#7FD6EE', under: '#3FA9D8' }
 

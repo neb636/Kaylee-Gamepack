@@ -139,14 +139,14 @@ export function buildHut(bag: Bag): Hut {
     P.cyl(0.17, 0.2, 0.1, '#9E5E4C', { at: [-3.25, 0.66, 0.75] }, 14),
     P.torus(0.17, 0.03, '#C98670', { at: [-3.25, 0.71, 0.75], rot: [Math.PI / 2, 0, 0] }),
   ]
-  root.add(solid(merge(hut), bag, 2))
+  root.add(solid(merge(hut), bag))
   // The round woven drying trays hung on the back posts.
   const trays = ([[-2.75, 1.95, -1.27, 0.34], [-2.45, 1.45, -1.29, 0.3], [2.85, 2.0, -1.27, 0.32]] as [number, number, number, number][]).flatMap(([x, y, z, r], i) => [
     P.cyl(r, r, 0.04, i % 2 ? '#C99A5E' : WICKER, { at: [x, y, z], rot: [Math.PI / 2 - 0.12, 0, 0] }, 20),
     P.torus(r, 0.025, '#B5854E', { at: [x, y, z + 0.02], rot: [-0.12, 0, 0] }),
     ...[0.35, 0.65].map((k) => P.torus(r * k, 0.008, '#B5854E', { at: [x, y, z + 0.025], rot: [-0.12, 0, 0] })),
   ])
-  root.add(solid(merge(trays), bag, 2))
+  root.add(solid(merge(trays), bag))
   // The roof and the bamboo beam on its two posts (with rings where the bamboo's joints are): their own group, hidden
   // while the camera looks down into the pan from above them. The roof is cut away like a doll's house: the back slope
   // is rusty tin on its rafters (seen from below), and over the front there's nothing, so the camera sees in and the
@@ -171,7 +171,6 @@ export function buildHut(bag: Bag): Hut {
       ...[BEAM.x0 - 0.08, BEAM.post1].map((x) => P.cyl(0.06, 0.07, BEAM.y + 0.1, BAMBOO_DARK, { at: [x, (BEAM.y + 0.1) / 2, -0.06] }, 8)),
     ]),
     bag,
-    2,
   )
   root.add(overhead)
   // The dark inside of the well and the brine far down in it.
@@ -228,7 +227,7 @@ export function buildHut(bag: Bag): Hut {
   const logs = []
   // Ends toward us, stacked three, two, one.
   for (let row = 0; row < 3; row++) for (let k = 0; k < 3 - row; k++) logs.push(logGeo().rotateY(Math.PI / 2 + 0.06 * (k - 1)).translate((k - (2 - row) / 2) * 0.115, 0.055 + row * 0.1, 0))
-  wood.add(solid(merge(logs), bag, 2))
+  wood.add(solid(merge(logs), bag))
   wood.add(blobShadow(0.35, bag))
   root.add(wood)
   // ---- Kaylee's salt basket: wicker, and the heap of salt in it ----
@@ -245,7 +244,6 @@ export function buildHut(bag: Bag): Hut {
         ...[1, -1].map((s) => P.torus(0.06, 0.015, '#D9A86C', { at: [s * BASKET_R, BASKET_RIM - 0.02, 0], rot: [0, Math.PI / 2, 0] }, Math.PI)),
       ]),
       bag,
-      2,
     ),
   )
   const bHeap = new Mesh(bag.add(P.sphere(BASKET_R * 0.92, SALT_WHITE, { scale: [1, 0.5, 1] }, 16)), toon('#ffffff', true))
@@ -257,7 +255,7 @@ export function buildHut(bag: Bag): Hut {
   // ---- The paddle: a flat wooden blade (across local x), with a little heap of salt on it; the handle is its own
   // stick, from the blade up to Kaylee's hands (it stretches as she reaches) ----
   const paddle = new Group()
-  paddle.add(solid(merge([P.rbox(BLADE.w, 0.025, 0.09, 0.01, '#D8B07E', {}), P.box(0.05, 0.03, 0.06, '#B98A64', { at: [0, 0.02, 0.06] })]), bag, 2))
+  paddle.add(solid(merge([P.rbox(BLADE.w, 0.025, 0.09, 0.01, '#D8B07E', {}), P.box(0.05, 0.03, 0.06, '#B98A64', { at: [0, 0.02, 0.06] })]), bag))
   const load = new Mesh(bag.add(P.sphere(0.1, SALT_WHITE, { scale: [1.3, 0.5, 0.7] }, 12)), toon('#ffffff', true))
   load.position.set(0, 0.03, -0.02)
   load.scale.setScalar(0.001)
@@ -270,7 +268,7 @@ export function buildHut(bag: Bag): Hut {
   // ---- The bucket: a wooden bucket with two bands and a handle; brine inside it (it rises as it fills) ----
   const bucket = new Group()
   bucket.userData.pick = 'bucket'
-  // Open at the top, so the brine shows rising inside it (the outer wall, its bands and handle, outlined).
+  // Open at the top, so the brine shows rising inside it (the outer wall, its bands and handle).
   bucket.add(
     solid(
       merge([
@@ -280,10 +278,9 @@ export function buildHut(bag: Bag): Hut {
         P.torus(BUCKET.r * 0.95, 0.012, '#7E6A86', { at: [0, BUCKET.h / 2, 0] }, Math.PI),
       ]),
       bag,
-      2,
     ),
   )
-  // The inside: a darker wall facing in (mirrored, so its faces point inward) and the bottom, both without outlines.
+  // The inside: a darker wall facing in (mirrored, so its faces point inward) and the bottom.
   const inner = new Mesh(
     bag.add(merge([bake(new CylinderGeometry(BUCKET.r - 0.012, BUCKET.r * 0.86 - 0.012, BUCKET.h - 0.004, 16, 1, true), '#9C6E45', { scale: [-1, 1, 1] }), P.cyl(BUCKET.r * 0.86 - 0.012, BUCKET.r * 0.86 - 0.012, 0.01, '#6E4E46', { at: [0, -BUCKET.h / 2 + 0.02, 0] }, 16)])),
     toon('#ffffff', true),
@@ -296,12 +293,12 @@ export function buildHut(bag: Bag): Hut {
   // The rope (from the beam's little ring down to the bucket's handle, its length set each frame) and the ring.
   const rope = new Mesh(bag.add(new CylinderGeometry(0.009, 0.009, 1, 6).translate(0, 0.5, 0)), toon('#E8D7B0'))
   root.add(rope)
-  const trolley = solid(merge([P.torus(0.07, 0.02, BAMBOO_DARK, { rot: [0, Math.PI / 2, 0] }), P.sphere(0.03, '#8E6A5C', { at: [0, -0.07, 0] }, 8)]), bag, 2)
+  const trolley = solid(merge([P.torus(0.07, 0.02, BAMBOO_DARK, { rot: [0, Math.PI / 2, 0] }), P.sphere(0.03, '#8E6A5C', { at: [0, -0.07, 0] }, 8)]), bag)
   root.add(trolley)
   // ---- The salt bags that go on the shelf at the end (hidden until then) ----
   const bags: Group[] = []
   for (let i = 0; i < BAGS; i++) {
-    const b = solid(merge([P.rbox(0.2, 0.26, 0.16, 0.06, SALT_WHITE, { at: [0, 0.13, 0] }), P.cyl(0.035, 0.05, 0.06, '#F4F0E8', { at: [0, 0.28, 0] }, 10), P.torus(0.04, 0.012, PAL.hotpink, { at: [0, 0.27, 0], rot: [Math.PI / 2, 0, 0] })]), bag, 2)
+    const b = solid(merge([P.rbox(0.2, 0.26, 0.16, 0.06, SALT_WHITE, { at: [0, 0.13, 0] }), P.cyl(0.035, 0.05, 0.06, '#F4F0E8', { at: [0, 0.28, 0] }, 10), P.torus(0.04, 0.012, PAL.hotpink, { at: [0, 0.27, 0], rot: [Math.PI / 2, 0, 0] })]), bag)
     const row = i < 2 ? 0 : 1
     b.position.set(SHELF.x0 + 0.22 + (i % 2) * 0.42, SHELF.ys[row] + 0.02, SHELF.z)
     b.scale.setScalar(0.001)
@@ -322,7 +319,7 @@ export function buildHut(bag: Bag): Hut {
   const baskets = new Group()
   baskets.position.set(...BASKETS)
   baskets.userData.pick = 'baskets'
-  baskets.add(solid(merge([0, 1, 2].map((k) => P.cyl(0.2 - k * 0.012, 0.13 - k * 0.01, 0.16, k % 2 ? '#C99A5E' : WICKER, { at: [0.02 * (k % 2), 0.08 + k * 0.11, 0] }, 14))), bag, 2))
+  baskets.add(solid(merge([0, 1, 2].map((k) => P.cyl(0.2 - k * 0.012, 0.13 - k * 0.01, 0.16, k % 2 ? '#C99A5E' : WICKER, { at: [0.02 * (k % 2), 0.08 + k * 0.11, 0] }, 14))), bag))
   baskets.add(blobShadow(0.3, bag))
   root.add(baskets)
   // ---- The rooster, outside the hut ----
@@ -339,7 +336,6 @@ export function buildHut(bag: Bag): Hut {
         P.sphere(0.07, '#E5A15A', { at: [0.02, 0.24, 0], scale: [1.3, 0.9, 1.25] }),
       ]),
       bag,
-      2,
     ),
   )
   const rHead = new Group()
@@ -354,7 +350,6 @@ export function buildHut(bag: Bag): Hut {
         ...[1, -1].map((s) => P.sphere(0.011, PAL.ink, { at: [0.035, 0.015, s * 0.05] }, 8)),
       ]),
       bag,
-      2,
     ),
   )
   rRoot.add(rHead)

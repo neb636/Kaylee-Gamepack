@@ -88,7 +88,7 @@ export class UnicornBoard {
         else if (k === 2) base.push(P.cyl(0.006, 0.008, 0.016, PAL.cream, { at: [x, thick + 0.008, zz] }, 8), P.sphere(0.016, c, { at: [x, thick + 0.018, zz], scale: [1, 0.62, 1] }, 10), ...[0, 2.1, 4.2].map((a) => P.sphere(0.0035, '#FFFFFF', { at: [x + Math.cos(a) * 0.009, thick + 0.026, zz + Math.sin(a) * 0.009] }, 5)))
         else base.push(...[0, 1, 2, 3, 4].map((j) => P.sphere(0.007, c, { at: [x + Math.cos(j * 1.257) * 0.008, thick + 0.004, zz + Math.sin(j * 1.257) * 0.008], scale: [1, 0.5, 1] }, 6)), P.sphere(0.005, PAL.gold, { at: [x, thick + 0.006, zz] }, 6))
       }
-    this.root.add(toy(base, bag, 1.2))
+    this.root.add(toy(base, bag))
     // The painted meadow, and over the stones' tops their numbers.
     const pw = w - 0.03
     const pd = d - 0.03
@@ -198,7 +198,7 @@ function buildCastle(bag: Bag) {
     P.cyl(0.002, 0.002, 0.05, '#B58A6A', { at: [0, 0.295, -0.02] }, 6),
     ...RAINBOW.slice(0, 4).map((c, i) => P.box(0.028, 0.006, 0.003, c, { at: [0.015, 0.315 - i * 0.006, -0.02] })),
   ]
-  g.add(toy(parts, bag, 1.2))
+  g.add(toy(parts, bag))
   g.add(shadows(bag, [[0, 0, 0.13, 0.05, 0.001]]))
   return g
 }

@@ -26,7 +26,7 @@ function stadium(w: number, h: number): [number, number][] {
 }
 
 /** A comb's outline, teeth down with their tips at y = 0: a rounded spine on top and tapering teeth with round tips,
- *  all one shape (so there's one ink line round it, not one per tooth). */
+ *  all one shape. */
 function combShape(teeth: number, pitch: number, base: number, tip: number, spine: [number, number], round: number) {
   const [y0, y1] = spine
   const span = ((teeth - 1) * pitch) / 2
@@ -76,7 +76,7 @@ export function buildTool(item: TrayItem, bag: Bag): Tool {
         P.cyl(0.035, 0.05, 0.05, '#FFFFFF', { at: [0, 0.08, 0] }),
         P.sphere(0.1, '#B98CF2', { at: [0, 0.19, 0], scale: [1, 1.15, 0.9] }),
         P.sphere(0.035, PAL.gold, { at: [0, 0.2, 0.085], scale: [1, 1, 0.35] }),
-      ]), bag, 2))
+      ]), bag))
       tool.lift = 0.06
     },
     scissors: () => {
@@ -107,21 +107,21 @@ export function buildTool(item: TrayItem, bag: Bag): Tool {
           cutout(ring, 0.022, PAL.hotpink, [0, 0, z]),
           // A shine along the cutting edge.
           P.prism([[X(-0.02), -0.02], [X(-0.012), -0.02], [X(0.001), -0.14], [X(-0.003), -0.14]], 0.004, '#FFFFFF', { at: [0, 0, front + 0.002] }),
-        ]), bag, 1.6))
+        ]), bag))
       }
       tool.blades = [half(1, -0.012), half(-1, 0.012)]
       // The gold screw where they cross, in front of both.
       add(solid(merge([
         P.cyl(0.03, 0.03, 0.014, PAL.gold, { at: [0, 0, 0.034], rot: [Math.PI / 2, 0, 0] }, 18),
         P.cyl(0.011, 0.011, 0.018, '#E0A31F', { at: [0, 0, 0.036], rot: [Math.PI / 2, 0, 0] }, 12),
-      ]), bag, 1.5))
+      ]), bag))
       // Standing on its two tips.
       tool.lift = 0.17
       tool.lean = 0
     },
     comb: () => {
-      // A chunky pink comb standing on its teeth: one rounded shape (a spine with a shine, six tapering teeth with
-      // gaps wide enough that the ink line doesn't close them).
+      // A chunky pink comb standing on its teeth: one rounded shape (a spine with a shine, six tapering
+      // teeth).
       const shape = combShape(6, 0.0475, 0.0125, 0.0095, [0.068, 0.132], 0.03)
       const k = 0.034
       const heart = new Shape()
@@ -133,7 +133,7 @@ export function buildTool(item: TrayItem, bag: Bag): Tool {
         // A soft shine along the spine, and a heart.
         P.prism(stadium(0.11, 0.014), 0.004, '#FFD6E6', { at: [-0.045, 0.113, 0.0185] }),
         cutout(heart, 0.004, PAL.hotpink, [0.085, 0.099, 0.0185], 0.0015),
-      ]), bag, 1.6))
+      ]), bag))
       tool.lift = 0.012
       tool.lean = 0
     },
@@ -144,7 +144,7 @@ export function buildTool(item: TrayItem, bag: Bag): Tool {
         P.sphere(0.04, '#FFFFFF', { at: [0, 0.05, 0], scale: [1, 0.5, 1] }),
         ...['#FF6B6B', '#FFA94D', '#FFE066', '#8CE99A', '#74C0FC', '#B197FC'].map((c, i) => P.cyl(0.055, 0.055, 0.032, c, { at: [0, 0.08 + i * 0.032, 0] })),
         P.sphere(0.055, '#FFFFFF', { at: [0, 0.27, 0], scale: [1, 0.5, 1] }),
-      ]), bag, 2))
+      ]), bag))
       tool.lift = 0.04
     },
     dryer: () => {
@@ -155,17 +155,17 @@ export function buildTool(item: TrayItem, bag: Bag): Tool {
         P.sphere(0.085, PAL.lavenderDark, { at: [0, 0.26, 0] }),
         P.capsule(0.03, 0.12, PAL.lavender, { at: [0.11, 0.24, 0], rot: [0, 0, 1.2] }),
         P.sphere(0.03, PAL.hotpink, { at: [0.05, 0.2, 0.08] }),
-      ]), bag, 2))
+      ]), bag))
       tool.lift = 0.06
     },
     bow: () => {
       const c = BOW_COLORS[item.color ?? 'p']
-      add(solid(merge([...[-1, 1].map((s) => P.cone(0.07, 0.11, c, { at: [s * 0.06, 0, 0], rot: [0, 0, s * Math.PI / 2], scale: [1, 1, 0.55] })), P.sphere(0.035, c)]), bag, 2))
+      add(solid(merge([...[-1, 1].map((s) => P.cone(0.07, 0.11, c, { at: [s * 0.06, 0, 0], rot: [0, 0, s * Math.PI / 2], scale: [1, 1, 0.55] })), P.sphere(0.035, c)]), bag))
       tool.lean = 0
     },
     clip: () => {
       const c = BOW_COLORS[item.color ?? 'y']
-      add(solid(merge([P.rbox(0.15, 0.04, 0.03, 0.018, c, { rot: [0, 0, 0.3] }), P.sphere(0.04, '#FFFFFF', { at: [0, 0, 0.02], scale: [1, 1, 0.5] })]), bag, 2))
+      add(solid(merge([P.rbox(0.15, 0.04, 0.03, 0.018, c, { rot: [0, 0, 0.3] }), P.sphere(0.04, '#FFFFFF', { at: [0, 0, 0.02], scale: [1, 1, 0.5] })]), bag))
       tool.lean = 0
     },
   }

@@ -91,13 +91,12 @@ export class Porcupine extends Critter {
         ],
         [...cheeks(0.12, 0.23, 0.34, 0.035), ...[1, -1].map((s) => P.sphere(0.035, '#F2B8C0', { at: [s * 0.15, 0.37, 0.205], scale: [1, 1, 0.4] }))],
         bag,
-        2,
       ),
     )
     // The snout and nose on their own, so they twitch (sniff sniff).
     this.nose.position.set(0, 0.22, 0.36)
     toyEyes(this.body, bag, 'porcupine', { R: 0.18, x: 0.075, y: 0.307, size: 0.036 }, eye)
-    this.nose.add(solidMix([P.sphere(0.085, snout, { at: [0, 0, 0.02], scale: [1.05, 0.85, 0.9] })], [P.sphere(0.036, PAL.ink, { at: [0, 0.025, 0.09], scale: [1.3, 0.95, 0.8] })], bag, 1.6))
+    this.nose.add(solidMix([P.sphere(0.085, snout, { at: [0, 0, 0.02], scale: [1.05, 0.85, 0.9] })], [P.sphere(0.036, PAL.ink, { at: [0, 0.025, 0.09], scale: [1.3, 0.95, 0.8] })], bag))
     this.body.add(this.nose)
     // His quills: cream with a dark tip, standing out of his back and sides (not his face or tummy). Two coats from the
     // same spots: lying back along him (resting), and standing straight out (puffed), so a poke can pop him up.
@@ -129,7 +128,7 @@ export class Porcupine extends Critter {
         spikes.push(P.cyl(0.009, 0.024, len * 0.7, '#EFE4D4', { at: mid(0.35), rot: [e.x, e.y, e.z] }, 6))
         spikes.push(P.cone(0.009, len * 0.3, '#3A2C26', { at: mid(0.85), rot: [e.x, e.y, e.z] }, 6))
       }
-      const g = solid(merge(spikes), bag, 1)
+      const g = solid(merge(spikes), bag)
       g.position.set(...C)
       this.body.add(g)
       return g
@@ -193,11 +192,10 @@ export class Peeper extends Critter {
           P.box(0.12, 0.012, 0.02, dark, { at: [0, 0.255, 0.07], rot: [0.3, 0, 0] }),
         ],
         bag,
-        1.5,
       ),
     )
     toyEyes(this.body, bag, 'peeper', { R: 0.07, x: 0.08, y: 0.255, size: 0.039 }, eye)
-    this.throat = solid(merge([P.sphere(0.075, '#FFF0C8', { at: [0, 0.07, 0.15] }, 14)]), bag, 1)
+    this.throat = solid(merge([P.sphere(0.075, '#FFF0C8', { at: [0, 0.07, 0.15] }, 14)]), bag)
     this.body.add(this.throat)
     this.shine = shineOf(this.body, 0.08, 0.27, 0.135, 0.034)
   }
@@ -284,7 +282,6 @@ export class Deer extends Critter {
         ],
         [P.sphere(0.24, light, { at: [0, -0.1, 0.02], scale: [0.85, 0.6, 1.4] })],
         bag,
-        2.5,
       ),
     )
     // Slim legs (a little thicker at the top), dark hooves.
@@ -296,7 +293,7 @@ export class Deer extends Critter {
     ]) {
       const g = new Group()
       g.position.set(x, -0.08, z)
-      g.add(solid(merge([P.capsule(0.058, 0.3, fur, { at: [0, -0.2, 0] }), P.capsule(0.04, 0.28, fur, { at: [0, -0.5, 0.0] }), P.cyl(0.038, 0.05, 0.08, dark, { at: [0, -0.665, 0.01] }, 12)]), bag, 2))
+      g.add(solid(merge([P.capsule(0.058, 0.3, fur, { at: [0, -0.2, 0] }), P.capsule(0.04, 0.28, fur, { at: [0, -0.5, 0.0] }), P.cyl(0.038, 0.05, 0.08, dark, { at: [0, -0.665, 0.01] }, 12)]), bag))
       this.body.add(g)
       this.legs.push(g)
     }
@@ -319,7 +316,6 @@ export class Deer extends Critter {
           ...cheeks(0.13, 0.42, 0.25, 0.038),
         ],
         bag,
-        2.5,
       ),
     )
     // Her ears: big, soft and pink inside, pointing up and out, their bases tucked into the top of her head. Each group's
@@ -328,18 +324,18 @@ export class Deer extends Critter {
       const e = new Group()
       e.position.set(s * 0.1, 0.59, 0.1)
       const at = (k: number, z = 0): V3 => [s * Math.cos(0.5) * k, Math.sin(0.5) * k, z]
-      e.add(solidMix([P.sphere(0.1, fur, { at: at(0.09), rot: [0, 0, s * 0.5], scale: [1.45, 0.62, 0.32] })], [P.sphere(0.07, '#FFD0D8', { at: at(0.1, 0.022), rot: [0, 0, s * 0.5], scale: [1.4, 0.55, 0.2] })], bag, 1.5))
+      e.add(solidMix([P.sphere(0.1, fur, { at: at(0.09), rot: [0, 0, s * 0.5], scale: [1.45, 0.62, 0.32] })], [P.sphere(0.07, '#FFD0D8', { at: at(0.1, 0.022), rot: [0, 0, s * 0.5], scale: [1.4, 0.55, 0.2] })], bag))
       this.neck.add(e)
       this.ears.push(e)
     }
     // A mouthful of leaves, sticking out each side of her mouth (only while she's frozen mid-chew).
     const leaf = (x: number, y: number, z: number, ry: number, rz: number, col: string) => P.sphere(0.06, col, { at: [x, y, z], rot: [0, ry, rz], scale: [1.5, 0.22, 0.75] }, 8)
-    this.leaves = solid(merge([leaf(0.1, 0.33, 0.37, 0.5, -0.5, '#7DBA5C'), leaf(-0.09, 0.325, 0.38, -0.4, 0.45, '#9CCB62'), leaf(0.02, 0.31, 0.41, 0.1, 0.1, '#E2603F')]), bag, 1.2)
+    this.leaves = solid(merge([leaf(0.1, 0.33, 0.37, 0.5, -0.5, '#7DBA5C'), leaf(-0.09, 0.325, 0.38, -0.4, 0.45, '#9CCB62'), leaf(0.02, 0.31, 0.41, 0.1, 0.1, '#E2603F')]), bag)
     this.leaves.visible = false
     this.neck.add(this.leaves)
     // The tail: brown on top, white underneath (it flips up and the white shows).
     this.tail.position.set(0, 0.12, -0.46)
-    this.tail.add(solidMix([P.sphere(0.09, fur, { at: [0, -0.06, -0.04], scale: [1, 1.5, 0.6] })], [P.sphere(0.085, '#FFFFFF', { at: [0, -0.06, -0.075], scale: [1, 1.45, 0.4] })], bag, 1.5))
+    this.tail.add(solidMix([P.sphere(0.09, fur, { at: [0, -0.06, -0.04], scale: [1, 1.5, 0.6] })], [P.sphere(0.085, '#FFFFFF', { at: [0, -0.06, -0.075], scale: [1, 1.45, 0.4] })], bag))
     this.body.add(this.tail)
     this.shine = shineOf(this.neck, 0.088, 0.5, 0.31, 0.045)
   }
@@ -435,14 +431,13 @@ export class Owl extends Critter {
           ...[1, -1].flatMap((s) => [0.025, 0.05].map((dx) => P.capsule(0.012, 0.03, '#E8B84A', { at: [s * dx, 0.012, 0.055], rot: [Math.PI / 2 - 0.4, 0, 0] }))),
         ],
         bag,
-        1.8,
       ),
     )
-    this.body.add(solid(P.cone(0.09, 0.14, fur, { at: [0, 0.07, -0.16], rot: [-2.4, 0, 0] }, 8), bag, 1.4))
+    this.body.add(solid(P.cone(0.09, 0.14, fur, { at: [0, 0.07, -0.16], rot: [-2.4, 0, 0] }, 8), bag))
     for (const s of [1, -1]) {
       const w = new Group()
       w.position.set(s * 0.15, 0.32, -0.02)
-      w.add(solidMix([P.sphere(0.1, '#7A6858', { at: [s * 0.015, -0.1, -0.01], rot: [0, 0, s * 0.12], scale: [0.5, 1.3, 1.05] })], [...[0, 1].map((i) => P.sphere(0.02, bar, { at: [s * 0.058, -0.06 - i * 0.07, 0.02], scale: [0.4, 1.4, 1] }, 8))], bag, 1.6))
+      w.add(solidMix([P.sphere(0.1, '#7A6858', { at: [s * 0.015, -0.1, -0.01], rot: [0, 0, s * 0.12], scale: [0.5, 1.3, 1.05] })], [...[0, 1].map((i) => P.sphere(0.02, bar, { at: [s * 0.058, -0.06 - i * 0.07, 0.02], scale: [0.4, 1.4, 1] }, 8))], bag))
       this.body.add(w)
       this.wings.push(w)
     }
@@ -460,7 +455,6 @@ export class Owl extends Critter {
           ...[-1, 0, 1].map((k) => P.box(0.05, 0.012, 0.02, bar, { at: [k * 0.05, 0.19 - Math.abs(k) * 0.02, 0.07], rot: [-0.6, 0, k * 0.4] })),
         ],
         bag,
-        1.8,
       ),
     )
     this.eyes = toyEyes(this.head, bag, 'barred-owl', { R: 0.16, x: 0.06, y: 0.075, size: 0.048 }, eye)
@@ -529,7 +523,6 @@ export class Bat extends Critter {
           ...cheeks(0.06, -0.27, 0.07, 0.02),
         ],
         bag,
-        1.6,
       ),
     )
     // Turn the drawing with his head so the brows point down, towards his ears.
@@ -539,7 +532,7 @@ export class Bat extends Critter {
     this.body.add(face)
     this.eyesG = toyEyes(face, bag, 'bat', { R: 0.095, x: 0.04, y: 0.027, size: 0.023, face: [P.sphere(0.095, fur, { at: [0, 0, 0.01] })] }, eye)
     // The yawning mouth: a pink open oval under his nose (above it, upside down).
-    this.mouth = solid(merge([P.sphere(0.035, '#B84A6A', { at: [0, 0, 0], scale: [1, 1, 0.4] }), P.sphere(0.018, '#FF8FB0', { at: [0, -0.01, 0.006], scale: [1, 0.7, 0.4] })]), bag, 0.8)
+    this.mouth = solid(merge([P.sphere(0.035, '#B84A6A', { at: [0, 0, 0], scale: [1, 1, 0.4] }), P.sphere(0.018, '#FF8FB0', { at: [0, -0.01, 0.006], scale: [1, 0.7, 0.4] })]), bag)
     this.mouth.position.set(0, -0.225, 0.085)
     this.mouth.scale.setScalar(0.01)
     this.body.add(this.mouth)
@@ -548,7 +541,7 @@ export class Bat extends Critter {
     for (const s of [1, -1]) {
       const w = new Group()
       w.position.set(s * 0.07, -0.24, 0.01)
-      w.add(solid(merge([P.sphere(0.14, wing, { at: [s * 0.03, 0.1, 0.02], scale: [0.42, 1.15, 0.55] }), ...[0, 1, 2].map((i) => P.capsule(0.009, 0.18, '#3A2A30', { at: [s * (0.035 + i * 0.02), 0.1, 0.07 - i * 0.005], rot: [0, 0, s * (0.2 - i * 0.18)] }))]), bag, 1.6))
+      w.add(solid(merge([P.sphere(0.14, wing, { at: [s * 0.03, 0.1, 0.02], scale: [0.42, 1.15, 0.55] }), ...[0, 1, 2].map((i) => P.capsule(0.009, 0.18, '#3A2A30', { at: [s * (0.035 + i * 0.02), 0.1, 0.07 - i * 0.005], rot: [0, 0, s * (0.2 - i * 0.18)] }))]), bag))
       this.body.add(w)
       this.wings.push(w)
     }

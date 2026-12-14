@@ -102,7 +102,7 @@ export interface StorySfx {
 /** A chibi with a prop on its head (a lookout's red helmet). */
 function helmet(bag: Bag, a: FilmActor) {
   const h = a.height
-  const g = solid(merge([P.cone(0.24 * h, 0.2 * h, '#E8483F', {}, 12), P.cyl(0.25 * h, 0.25 * h, 0.03 * h, '#F6C445', { at: [0, -0.09 * h, 0] }, 14), P.sphere(0.035 * h, '#F6C445', { at: [0, 0.1 * h, 0] }, 8)]), bag, 1.2)
+  const g = solid(merge([P.cone(0.24 * h, 0.2 * h, '#E8483F', {}, 12), P.cyl(0.25 * h, 0.25 * h, 0.03 * h, '#F6C445', { at: [0, -0.09 * h, 0] }, 14), P.sphere(0.035 * h, '#F6C445', { at: [0, 0.1 * h, 0] }, 8)]), bag)
   g.position.set(0, a.rig.face.headY + 0.2 * h, 0)
   a.rig.head.add(g)
 }
@@ -139,7 +139,7 @@ export class WallStory {
       helmet(bag, a)
       return a
     })
-    this.bricks = solid(merge([0, 1, 2].flatMap((k) => [0, 1, 2 - k].slice(0, 3 - k).map((i) => P.rbox(0.42, 0.18, 0.6, 0.03, k % 2 ? '#C98E6A' : '#BC7F5C', { at: [(i - (2 - k) / 2) * 0.44, 0.09 + k * 0.19, 0] })))), bag, 1.2)
+    this.bricks = solid(merge([0, 1, 2].flatMap((k) => [0, 1, 2 - k].slice(0, 3 - k).map((i) => P.rbox(0.42, 0.18, 0.6, 0.03, k % 2 ? '#C98E6A' : '#BC7F5C', { at: [(i - (2 - k) / 2) * 0.44, 0.09 + k * 0.19, 0] })))), bag)
     // Mooncakes: golden round cakes with a pattern on top, on a red plate.
     this.plate = solid(
       merge([
@@ -148,7 +148,6 @@ export class WallStory {
         ...[0, 1, 2, 3, 4].map((i) => P.sphere(0.03, '#C17E2E', { at: [Math.cos(i * 1.257) * (i === 4 ? 0 : 0.16), 0.095 + (i === 4 ? 0.07 : 0), Math.sin(i * 1.257) * (i === 4 ? 0 : 0.16)], scale: [1, 0.4, 1] }, 8)),
       ]),
       bag,
-      1.2,
     )
     for (const a of [...this.builders, ...this.lookouts]) h.scene.add(a.root)
     h.scene.add(this.bricks)

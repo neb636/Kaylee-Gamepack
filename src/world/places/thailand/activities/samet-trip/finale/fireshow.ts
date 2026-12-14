@@ -41,7 +41,6 @@ import { Letterbox } from '../../../../../engine3d/cinema'
 import { Bag } from '../../../../../engine3d/dispose'
 import { FilmPlayer, type FilmState } from '../../../../../engine3d/film'
 import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../../engine3d/outline'
 import { Particles } from '../../../../../engine3d/particles'
 import { applyBands, makeLights, PAL } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
@@ -408,17 +407,17 @@ export class FireShow implements World3D {
       const p = this.L(u, ROPE_V)
       rope.push(P.cyl(0.05, 0.06, 0.7, '#E8DCC8', { at: [p.x, p.y + 0.35, p.z] }, 6))
     }
-    scene.add(solid(merge(rope), bag, 1.5))
+    scene.add(solid(merge(rope), bag))
     const a = this.L(-14, ROPE_V)
     const b = this.L(3, ROPE_V)
     const mid = a.clone().lerp(b, 0.5)
     const len = a.distanceTo(b)
-    const ropeMesh = solid(merge([P.box(len, 0.05, 0.05, '#FF8FC8', { at: [0, 0, 0] })]), bag, 1)
+    const ropeMesh = solid(merge([P.box(len, 0.05, 0.05, '#FF8FC8', { at: [0, 0, 0] })]), bag)
     ropeMesh.position.set(mid.x, mid.y + 0.6, mid.z)
     ropeMesh.rotation.y = Math.atan2(-BAY.t.z, BAY.t.x)
     scene.add(ropeMesh)
     this.drumG = new Group()
-    this.drumG.add(solid(merge([P.cyl(0.34, 0.3, 0.6, '#C8553D', { at: [0, 0.3, 0] }, 14), P.cyl(0.35, 0.35, 0.04, '#F6E8CE', { at: [0, 0.61, 0] }, 14)]), bag, 1.5))
+    this.drumG.add(solid(merge([P.cyl(0.34, 0.3, 0.6, '#C8553D', { at: [0, 0.3, 0] }, 14), P.cyl(0.35, 0.35, 0.04, '#F6E8CE', { at: [0, 0.61, 0] }, 14)]), bag))
     this.drumG.position.copy(this.L(DRUM.u, DRUM.v))
     scene.add(this.drumG)
 
@@ -618,7 +617,6 @@ export class FireShow implements World3D {
     this.top = top
     this.tall = h > w
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
     // (The screen turned: the shape she's drawing moves to the new sky.)
     if (this.phase === 'trace' && this.guideId !== 'ring') {
@@ -1100,7 +1098,7 @@ export class FireShow implements World3D {
       // The jet ski man rides by with lights on.
       const rider = buildAnimal(JETSKI_MAN, bag)
       const ski = new Group()
-      ski.add(solid(merge([P.box(0.9, 0.35, 2.1, '#FFFFFF', { at: [0, 0.18, 0] }), P.box(0.7, 0.18, 0.9, PAL.hotpink, { at: [0, 0.42, -0.2] })]), bag, 1.5))
+      ski.add(solid(merge([P.box(0.9, 0.35, 2.1, '#FFFFFF', { at: [0, 0.18, 0] }), P.box(0.7, 0.18, 0.9, PAL.hotpink, { at: [0, 0.42, -0.2] })]), bag))
       for (const [x, z, c] of [
         [-0.4, 1, '#7FF0FF'],
         [0.4, 1, '#7FF0FF'],
@@ -1136,7 +1134,7 @@ export class FireShow implements World3D {
         [0.55, 0.6, 0.15],
       ]
       parts.push(P.cyl(0.22, 0.26, 0.6, sand, { at: [0, 0.75, 0] }, 10), P.cyl(0.16, 0.2, 0.5, sand, { at: [-0.55, 0.3, 0.15] }, 10), P.cyl(0.16, 0.2, 0.5, sand, { at: [0.55, 0.3, 0.15] }, 10))
-      root.add(solid(merge(parts), bag, 1.5))
+      root.add(solid(merge(parts), bag))
       for (const [x, y, z] of tops) {
         const c = new Mesh(this.ballA.geometry, glowMaterial(bag, '#FFD27A'))
         c.scale.setScalar(0.6)
@@ -1159,7 +1157,7 @@ export class FireShow implements World3D {
         ['#4FD6C8', '#7FFFE8', 4.4, 0.5],
       ] as const) {
         const f = new Group()
-        f.add(solid(merge([P.sphere(0.32, c, { at: [0, 0, 0], scale: [0.55, 0.5, 1] }, 10), P.cone(0.2, 0.3, c, { at: [0, 0, -0.38], rot: [Math.PI / 2, 0, 0] }, 6)]), bag, 1.2))
+        f.add(solid(merge([P.sphere(0.32, c, { at: [0, 0, 0], scale: [0.55, 0.5, 1] }, 10), P.cone(0.2, 0.3, c, { at: [0, 0, -0.38], rot: [Math.PI / 2, 0, 0] }, 6)]), bag))
         const g = new Mesh(this.ballA.geometry, glowMaterial(bag, glow))
         ;(g.material as MeshBasicMaterial).opacity = 0.7
         g.scale.setScalar(2.4)

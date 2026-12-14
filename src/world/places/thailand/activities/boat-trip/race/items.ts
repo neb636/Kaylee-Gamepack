@@ -74,7 +74,7 @@ export class Course {
     for (const f of floats) for (const z of [-r.len * 0.25, r.len * 0.25]) parts.push(P.cyl(0.45, 0.45, 1.1, '#5FA7E8', { at: [f * (r.half - 0.6), 0, z], rot: [Math.PI / 2, 0, 0] }, 10))
     // The big one has gold stars on its sides.
     if (r.big) for (const s of [-1, 1]) parts.push(P.prism(star(0.7), 0.12, PAL.gold, { at: [s * (r.half + 0.12), r.lip * 0.4, r.len * 0.2], rot: [0, Math.PI / 2, 0] }))
-    ramp.add(solid(merge(parts), this.bag, 2))
+    ramp.add(solid(merge(parts), this.bag))
     return ramp
   }
 
@@ -98,7 +98,7 @@ export class Course {
       }
       parts.push(P.sphere(0.26, PAL.gold, { at: [x, y, -0.75] }, 8))
     }
-    g.add(solid(merge(parts), this.bag, 2))
+    g.add(solid(merge(parts), this.bag))
     return g
   }
 
@@ -110,7 +110,7 @@ export class Course {
       const a = (k / 3) * Math.PI * 2
       parts.push(P.capsule(0.13, 0.5, k % 2 ? '#FFE15A' : '#F2C24C', { at: [Math.sin(a) * 0.38, 0.1, Math.cos(a) * 0.38], rot: [Math.cos(a) * 1.25, 0, -Math.sin(a) * 1.25] }))
     }
-    g.add(solid(merge(parts), this.bag, 2))
+    g.add(solid(merge(parts), this.bag))
     g.scale.setScalar(1.4)
     return g
   }

@@ -16,7 +16,7 @@ export function wearSocks(kaylee: { rig: Rig; height: number; dress?: Pick<Dress
   // The socks take her feet: her own shoes are in the cubby at the counter (arrive.ts), so they just aren't on her.
   kaylee.dress?.claim('socks', ['feet'], true)
   return ([[rig.legL!, -1], [rig.legR!, 1]] as const).map(([leg, s]) => {
-    const sock = solid(merge([P.sphere(0.075, color, { at: [s * 0.015, -0.12, 0.027], scale: [1, 0.66, 1.3] }), P.cyl(0.066, 0.066, 0.04, '#FFFFFF', { at: [s * 0.006, -0.06, 0.01], scale: [1, 1, 1.08] })]), bag, 1.5)
+    const sock = solid(merge([P.sphere(0.075, color, { at: [s * 0.015, -0.12, 0.027], scale: [1, 0.66, 1.3] }), P.cyl(0.066, 0.066, 0.04, '#FFFFFF', { at: [s * 0.006, -0.06, 0.01], scale: [1, 1, 1.08] })]), bag)
     leg.add(sock)
     return sock
   })

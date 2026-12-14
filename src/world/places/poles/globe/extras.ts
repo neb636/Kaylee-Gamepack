@@ -28,8 +28,8 @@ export interface GlobeHost {
   /** The scene's root (puffs and snowflakes fly free of the globe). */
   world: Object3D
   camera: PerspectiveCamera
-  /** A shape in the globe's light with an ink outline. */
-  prop(geometry: BufferGeometry, px?: number): Group
+  /** A shape in the globe's light. */
+  prop(geometry: BufferGeometry): Group
   /** How far from the center the ground is at this latitude (Antarctica's ice stands high). */
   ground(lat: number): number
 }
@@ -112,7 +112,7 @@ export class GlobeExtras {
     for (let i = 0; i < n; i++) parts.push(P.cyl(0.009, 0.009, h / n, i % 2 ? '#FFFFFF' : '#FF6B8A', { at: [0, (h / n) * (i + 0.5), 0] }))
     parts.push(P.sphere(0.016, PAL.gold, { at: [0, h + 0.012, 0] }))
     parts.push(P.prism([[0, 0], [0.06, -0.014], [0, -0.03]], 0.004, '#FF9EC4', { at: [0.008, h - 0.006, 0] }))
-    this.markerTip.add(this.host.prop(merge(parts), 1.5))
+    this.markerTip.add(this.host.prop(merge(parts)))
     this.marker.add(this.markerTip)
     standOn(this.marker, 90, 0, 1.02)
     this.host.spin.add(this.marker)
@@ -133,7 +133,6 @@ export class GlobeExtras {
           P.sphere(0.005, PAL.ink, { at: [0.01, 0.062, 0.017] }),
           P.sphere(0.005, PAL.ink, { at: [-0.01, 0.062, 0.017] }),
         ]),
-        1.5,
       ),
     )
     this.sealHead.position.y = -0.07
@@ -153,11 +152,10 @@ export class GlobeExtras {
         P.sphere(0.005, '#FF6B8A', { at: [0.03, 0.106, -0.01] }),
         P.box(0.016, 0.012, 0.002, '#BDE6FF', { at: [0.022, 0.028, 0.026] }),
       ]),
-      1.5,
     )
     // The door hinges on its left edge.
     this.door.position.set(-0.024, 0, 0.026)
-    this.door.add(this.host.prop(P.box(0.018, 0.032, 0.003, '#FFD84D', { at: [0.009, 0.016, 0] }), 1.2))
+    this.door.add(this.host.prop(P.box(0.018, 0.032, 0.003, '#FFD84D', { at: [0.009, 0.016, 0] })))
     const coat = '#FF4F7B'
     this.scientist.add(
       this.host.prop(
@@ -168,11 +166,10 @@ export class GlobeExtras {
           P.sphere(0.0025, PAL.ink, { at: [0.004, 0.039, 0.008] }),
           P.sphere(0.0025, PAL.ink, { at: [-0.004, 0.039, 0.008] }),
         ]),
-        1.2,
       ),
     )
     this.sciArm.position.set(0.009, 0.026, 0)
-    this.sciArm.add(this.host.prop(P.capsule(0.0035, 0.01, coat, { at: [0, -0.008, 0] }), 1))
+    this.sciArm.add(this.host.prop(P.capsule(0.0035, 0.01, coat, { at: [0, -0.008, 0] })))
     this.scientist.add(this.sciArm)
     this.scientist.position.set(-0.015, 0, 0.01)
     this.scientist.visible = false
@@ -193,10 +190,9 @@ export class GlobeExtras {
           P.sphere(0.0045, PAL.ink, { at: [0.042, 0.004, 0.028] }),
           P.sphere(0.0045, PAL.ink, { at: [0.042, 0.004, -0.028] }),
         ]),
-        1.5,
       ),
     )
-    this.tail.add(this.host.prop(merge([P.cyl(0.006, 0.01, 0.04, blue, { at: [0, 0.02, 0] }), P.sphere(0.03, blue, { at: [0, 0.042, 0], scale: [0.35, 0.3, 1.1] })]), 1.5))
+    this.tail.add(this.host.prop(merge([P.cyl(0.006, 0.01, 0.04, blue, { at: [0, 0.02, 0] }), P.sphere(0.03, blue, { at: [0, 0.042, 0], scale: [0.35, 0.3, 1.1] })])))
     this.tail.position.set(-0.07, -0.06, 0)
     this.whale.add(this.whaleBody, this.tail)
     this.whaleBody.position.y = -0.04
@@ -217,7 +213,6 @@ export class GlobeExtras {
           P.box(0.07, 0.06, 0.06, '#FFFDF7', { at: [-0.035, 0.095, 0] }),
           P.cyl(0.014, 0.014, 0.05, '#FFC83D', { at: [-0.05, 0.15, 0] }, 6),
         ]),
-        1.5,
       ),
     )
     this.ship.add(this.shipBody)

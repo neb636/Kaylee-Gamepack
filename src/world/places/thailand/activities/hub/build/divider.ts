@@ -235,9 +235,9 @@ export function buildDivider(kit: Kit): Divider {
   )
 
   const lowG = new Group()
-  lowG.add(scenery(kit, low, 2))
+  lowG.add(scenery(kit, low))
   const highG = new Group()
   const glassMat = kit.bag.add(new MeshBasicMaterial({ color: '#CFEFFF', transparent: true, opacity: 0.28, depthWrite: false }))
-  highG.add(scenery(kit, high, 2), scenery(kit, things, 1), new Mesh(kit.bag.add(merge(glass)), glassMat))
+  highG.add(scenery(kit, high), scenery(kit, things), new Mesh(kit.bag.add(merge(glass)), glassMat))
   return { low: lowG, high: highG }
 }

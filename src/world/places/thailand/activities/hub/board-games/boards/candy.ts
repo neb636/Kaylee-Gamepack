@@ -65,7 +65,7 @@ export class CandyBoard {
       ground.push(P.sphere(0.022, '#FFF6DF', { at: [x, 0.017, 0.395], scale: [1, 0.55, 0.7] }, 8))
       ground.push(P.sphere(0.022, '#FFF6DF', { at: [x, 0.017, -0.515], scale: [1, 0.55, 0.7] }, 8))
     }
-    this.root.add(toy((ground), bag, 1))
+    this.root.add(toy((ground), bag))
     // The cake's top is iced: swirls of lighter icing, sprinkles, sugar, and the trail's shade.
     const icing = new Mesh(bag.add(new PlaneGeometry(ICING.w, ICING.d)), paintedMaterial(bag, paintIcing()))
     icing.rotation.x = -Math.PI / 2
@@ -90,7 +90,6 @@ export class CandyBoard {
           ...Array.from({ length: 9 }, (_, i) => P.sphere(0.024, '#A56B53', { at: [0.055 + Math.sin(i * 0.7) * 0.014, FLOOR + 0.001, 0.03 + i * 0.019], scale: [1, 0.07, 1] }, 12)),
         ]),
         bag,
-        0,
       ),
     )
     // One merged mesh for all the thick, rounded stepping sweets and their cream undersides.
@@ -139,7 +138,7 @@ export class CandyBoard {
       icon.position.set(p.x, p.y + 0.001, p.z)
       this.root.add(icon)
     }
-    this.root.add(toy((tiles), bag, 0.65))
+    this.root.add(toy((tiles), bag))
     // Landmarks inside the bends, tall enough to read, placed behind their nearby trail.
     const places: [Landmark, number, number][] = [
       ['gumdrop', 0.18, 0.21],
@@ -162,7 +161,7 @@ export class CandyBoard {
       if (Array.from({ length: 38 }, (_, j) => candySpace(j)).some((p) => Math.hypot(p.x - x, p.z - z) < 0.065)) continue
       sweets.push(P.sphere(0.013, CANDY_HEX[colorOf(i + 1)], { at: [x, FLOOR + 0.009, z], scale: [1, 1.1, 1] }, 8))
     }
-    if (sweets.length) this.root.add(toy((sweets), bag, 0.6))
+    if (sweets.length) this.root.add(toy((sweets), bag))
     // Shade: the cake's on the grass, and on the cake the landmarks' and the house's.
     this.root.add(
       shadows(bag, [
@@ -314,7 +313,7 @@ function buildHouse(bag: Bag) {
     for (let j = 0; j < 3; j++) parts.push(P.torus(0.03, 0.005, '#F6B7D0', { at: [x, 0.026 + j * 0.034, -0.015], rot: [Math.PI / 2, 0, 0] }))
   }
   for (const x of [-0.055, 0.055]) parts.push(P.sphere(0.012, '#A7DCF8', { at: [x, 0.07, 0.044], scale: [0.8, 1, 0.25] }, 10))
-  return toy((parts), bag, 1)
+  return toy((parts), bag)
 }
 
 function buildLandmark(key: Landmark, bag: Bag) {
@@ -359,7 +358,7 @@ function buildLandmark(key: Landmark, bag: Bag) {
   // Keep the chocolate cliff below the sightline to the trail behind it. Bake the height
   // into its geometry so its tap animation can still use an unscaled root.
   if (key === 'chocolate') for (const part of parts) part.scale(1, 0.62, 1)
-  return toy((parts), bag, 0.85)
+  return toy((parts), bag)
 }
 
 /** The same picture on a special card and its destination tile: no reading needed. */

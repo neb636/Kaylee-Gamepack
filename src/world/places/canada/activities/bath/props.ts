@@ -45,7 +45,7 @@ export function makeSponge(bag: Bag): Prop {
     [0.015, 0.0],
   ].map(([x, y]) => P.sphere(0.014, '#E86FA0', { at: [x, y, 0.046], scale: [1, 1, 0.4] }, 8))
   const g = new Group()
-  g.add(solidMix([P.rbox(0.2, 0.13, 0.09, 0.04, '#FF9EC6')], [...holes, P.sphere(0.035, '#FFFFFF', { at: [-0.04, 0.075, 0.01] }, 10), P.sphere(0.028, '#FFE3F0', { at: [0.0, 0.08, -0.01] }, 10)], bag, 2.4))
+  g.add(solidMix([P.rbox(0.2, 0.13, 0.09, 0.04, '#FF9EC6')], [...holes, P.sphere(0.035, '#FFFFFF', { at: [-0.04, 0.075, 0.01] }, 10), P.sphere(0.028, '#FFE3F0', { at: [0.0, 0.08, -0.01] }, 10)], bag))
   return wrap(g)
 }
 
@@ -61,7 +61,7 @@ export function makeCloud(bag: Bag): Prop {
     [-0.2, -0.02, -0.01, 0.07],
     [0.2, -0.02, -0.01, 0.07],
   ]
-  const lined = [...puffs.map(([x, y, z, r]) => P.sphere(r, '#FFFFFF', { at: [x, y, z] }, 16)), P.sphere(0.2, '#E3DAFB', { at: [0, -0.03, 0], scale: [1.25, 0.42, 0.7] }, 18)]
+  const main = [...puffs.map(([x, y, z, r]) => P.sphere(r, '#FFFFFF', { at: [x, y, z] }, 16)), P.sphere(0.2, '#E3DAFB', { at: [0, -0.03, 0], scale: [1.25, 0.42, 0.7] }, 18)]
   const face = [
     P.torus(0.018, 0.006, INK, { at: [-0.045, 0.06, 0.122], rot: [0, 0, 0] }, Math.PI),
     P.torus(0.018, 0.006, INK, { at: [0.045, 0.06, 0.122], rot: [0, 0, 0] }, Math.PI),
@@ -70,7 +70,7 @@ export function makeCloud(bag: Bag): Prop {
     P.sphere(0.022, '#FFB3CC', { at: [0.085, 0.035, 0.105], scale: [1.2, 0.7, 0.3] }, 8),
   ]
   const g = new Group()
-  g.add(solidMix(lined, face, bag, 2.4))
+  g.add(solidMix(main, face, bag))
   return wrap(g)
 }
 
@@ -87,7 +87,6 @@ export function makeTowel(bag: Bag): Prop {
         ...Array.from({ length: 7 }, (_, i) => P.box(0.012, 0.012, 0.03, '#FFFFFF', { at: [0.132, -0.04 + (i % 2) * 0.01, -0.07 + i * 0.023] })),
       ],
       bag,
-      2.4,
     ),
   )
   return wrap(g)
@@ -97,7 +96,7 @@ export function makeTowel(bag: Bag): Prop {
 export function makeComb(bag: Bag): Prop {
   const teeth = Array.from({ length: 9 }, (_, i) => P.rbox(0.014, 0.07, 0.018, 0.006, '#FF6FAE', { at: [-0.08 + i * 0.02, -0.045, 0] }))
   const g = new Group()
-  g.add(solidMix([P.rbox(0.22, 0.045, 0.026, 0.02, '#FF8FB8', { at: [0, 0.0, 0] }), ...teeth], [P.sphere(0.012, '#FFFFFF', { at: [-0.07, 0.006, 0.014] }, 8), P.sphere(0.012, '#FFE3F0', { at: [0.07, 0.006, 0.014] }, 8)], bag, 2.2))
+  g.add(solidMix([P.rbox(0.22, 0.045, 0.026, 0.02, '#FF8FB8', { at: [0, 0.0, 0] }), ...teeth], [P.sphere(0.012, '#FFFFFF', { at: [-0.07, 0.006, 0.014] }, 8), P.sphere(0.012, '#FFE3F0', { at: [0.07, 0.006, 0.014] }, 8)], bag))
   return wrap(g)
 }
 
@@ -109,10 +108,10 @@ const SHAPE: Record<Berry, BerryShape> = { pink: 'bumpy', blue: 'crown', purple:
 export function makeBerry(berry: Berry, bag: Bag): Prop {
   const c = BERRIES[berry]
   const g = new Group()
-  const out: BerryParts = { lined: [], plain: [] }
+  const out: BerryParts = { main: [], plain: [] }
   berry3d(SHAPE[berry], c, 0.085, [0, 0, 0], out, 9)
-  out.lined.push(P.sphere(0.03, c, { at: [0.03, -0.1, 0.02], scale: [1, 1.4, 1] }, 10))
-  g.add(solidMix(out.lined, out.plain, bag, 2.4))
+  out.main.push(P.sphere(0.03, c, { at: [0.03, -0.1, 0.02], scale: [1, 1.4, 1] }, 10))
+  g.add(solidMix(out.main, out.plain, bag))
   return wrap(g)
 }
 
@@ -120,7 +119,7 @@ export function makeBerry(berry: Berry, bag: Bag): Prop {
 export function makeBush(berry: Berry, bag: Bag): Prop {
   const c = BERRIES[berry]
   const out: BerryParts = {
-    lined: [P.sphere(0.11, MOSS_DARK, { at: [0, 0.0, 0] }, 14), P.sphere(0.085, '#4E8F4A', { at: [-0.09, -0.02, 0.02] }, 12), P.sphere(0.085, '#4E8F4A', { at: [0.09, -0.02, 0.02] }, 12)],
+    main: [P.sphere(0.11, MOSS_DARK, { at: [0, 0.0, 0] }, 14), P.sphere(0.085, '#4E8F4A', { at: [-0.09, -0.02, 0.02] }, 12), P.sphere(0.085, '#4E8F4A', { at: [0.09, -0.02, 0.02] }, 12)],
     plain: [],
   }
   // Leaves all over the mound, pointing out.
@@ -134,13 +133,13 @@ export function makeBush(berry: Berry, bag: Bag): Prop {
   const spots: [number, number, number][] = [[-0.1, 0.05, 0.07], [-0.085, 0.0, 0.1], [0.0, 0.08, 0.09], [0.03, 0.03, 0.12], [-0.03, 0.02, 0.12], [0.1, 0.05, 0.07], [0.085, -0.005, 0.1], [0.02, 0.12, 0.03]]
   for (const at of spots) berry3d(SHAPE[berry], c, 0.03, at, out, 6)
   const g = new Group()
-  g.add(solidMix(out.lined, out.plain, bag, 2.2))
+  g.add(solidMix(out.main, out.plain, bag))
   return wrap(g)
 }
 
 /** A decoration as it lies on the log, ready to go on her. */
 export function makeDecoProp(id: Deco, bag: Bag): Prop {
-  const m = decoModel(id, 0.36, bag, 2.2)
+  const m = decoModel(id, 0.36, bag)
   // (Built standing on the origin: lift it so it sits about its middle, and turn its face to the camera.)
   m.position.y = -0.11
   if (id === 'flower' || id === 'bow') m.rotation.x = Math.PI / 2 - 0.35
@@ -157,12 +156,12 @@ export function makeLog(bag: Bag): Group {
     ...[-0.5, 0.5].map((x) => P.cyl(0.095, 0.095, 0.012, '#D9A77F', { at: [x, 0, 0], rot: [0, 0, Math.PI / 2] }, 18)),
     ...[-0.38, -0.12, 0.15, 0.4].map((x, i) => P.sphere(0.1, i % 2 ? MOSS : MOSS_DARK, { at: [x, 0.07, 0.01], scale: [1.5, 0.45, 1.05] }, 12)),
   ]
-  return solid(merge(parts), bag, 2.4)
+  return solid(merge(parts), bag)
 }
 
 /** The bar of pink soap, with its own bubble. */
 export function makeSoap(bag: Bag): Group {
-  return solidMix([P.rbox(0.2, 0.08, 0.12, 0.035, '#FFB3D1')], [P.sphere(0.03, '#FFFFFF', { at: [0.05, 0.05, 0.02] }, 10), P.sphere(0.02, '#FFE3F0', { at: [0.0, 0.05, -0.02] }, 8), P.rbox(0.08, 0.008, 0.05, 0.004, '#FF8FB8', { at: [-0.03, 0.041, 0] })], bag, 2)
+  return solidMix([P.rbox(0.2, 0.08, 0.12, 0.035, '#FFB3D1')], [P.sphere(0.03, '#FFFFFF', { at: [0.05, 0.05, 0.02] }, 10), P.sphere(0.02, '#FFE3F0', { at: [0.0, 0.05, -0.02] }, 8), P.rbox(0.08, 0.008, 0.05, 0.004, '#FF8FB8', { at: [-0.03, 0.041, 0] })], bag)
 }
 
 /** A pink rubber duck with a little gold unicorn horn, floating in the pool: round body, round head, an orange beak,
@@ -189,7 +188,6 @@ export function makeDuck(bag: Bag) {
         ...[-1, 1].map((s) => P.sphere(0.012, '#FF6FA8', { at: [0.12, 0.125, s * 0.06], scale: [1, 0.6, 0.5] }, 6)),
       ],
       bag,
-      1.6,
     ),
   )
   root.add(body)
@@ -198,7 +196,7 @@ export function makeDuck(bag: Bag) {
 
 /** The flat mossy rock the soap sits on. */
 export function makeSoapRock(bag: Bag): Group {
-  return solid(merge([P.rbox(0.62, 0.26, 0.5, 0.11, '#9A93A3', { at: [0, 0.13, 0] }), P.sphere(0.28, MOSS, { at: [0, 0.255, 0], scale: [1.1, 0.16, 0.85] }, 12)]), bag, 1.8)
+  return solid(merge([P.rbox(0.62, 0.26, 0.5, 0.11, '#9A93A3', { at: [0, 0.13, 0] }), P.sphere(0.28, MOSS, { at: [0, 0.255, 0], scale: [1.1, 0.16, 0.85] }, 12)]), bag)
 }
 
 /** A banana slug: long and bright yellow with a few brown spots; its two eye stalks are their own group (`stalks`) so
@@ -209,11 +207,10 @@ export function makeSlug(bag: Bag) {
     [P.capsule(0.05, 0.22, '#FFD94A', { at: [0, 0.045, 0], rot: [0, 0, Math.PI / 2], scale: [1, 1, 0.8] }), P.sphere(0.055, '#FFD94A', { at: [0.15, 0.06, 0], scale: [1, 0.9, 0.8] }, 12)],
     [...[-0.08, -0.02, 0.05].map((x, i) => P.sphere(0.012, '#B58A2E', { at: [x, 0.08 - (i % 2) * 0.01, 0.025], scale: [1.3, 1, 0.5] }, 6)), P.sphere(0.01, INK, { at: [0.2, 0.06, 0.025] }, 6), P.torus(0.012, 0.004, INK, { at: [0.2, 0.045, 0.02], rot: [0, 0.8, Math.PI] }, Math.PI)],
     bag,
-    1.6,
   )
   const stalks = new Group()
   stalks.position.set(0.17, 0.09, 0)
-  stalks.add(solidMix([-1, 1].map((s) => P.capsule(0.009, 0.06, '#FFD94A', { at: [0, 0.035, s * 0.018], rot: [s * 0.35, 0, -0.4] })), [-1, 1].map((s) => P.sphere(0.013, INK, { at: [-0.02, 0.075, s * 0.03] }, 6)), bag, 1.4))
+  stalks.add(solidMix([-1, 1].map((s) => P.capsule(0.009, 0.06, '#FFD94A', { at: [0, 0.035, s * 0.018], rot: [s * 0.35, 0, -0.4] })), [-1, 1].map((s) => P.sphere(0.013, INK, { at: [-0.02, 0.075, s * 0.03] }, 6)), bag))
   root.add(body, stalks)
   return { root, stalks }
 }
@@ -227,7 +224,6 @@ export function makeRaven(bag: Bag) {
     [P.sphere(0.13, BLACK, { at: [0, 0.14, 0], scale: [0.95, 1.1, 1.3] }, 16), P.cone(0.07, 0.2, BLACK, { at: [0, 0.07, -0.19], rot: [-Math.PI / 2 - 0.5, 0, 0], scale: [1.3, 1, 0.4] }, 8), ...[-1, 1].map((s) => P.capsule(0.012, 0.04, '#6B6080', { at: [s * 0.04, 0.025, 0.02] }))],
     [P.sphere(0.06, SHEEN, { at: [0, 0.18, 0.08], scale: [1, 1.2, 0.6] }, 10)],
     bag,
-    1.8,
   )
   const head = new Group()
   head.position.set(0, 0.27, 0.07)
@@ -236,13 +232,12 @@ export function makeRaven(bag: Bag) {
       [P.sphere(0.085, BLACK, {}, 16), P.cone(0.035, 0.12, '#4A4458', { at: [0, -0.01, 0.12], rot: [Math.PI / 2, 0, 0] }, 8), P.cone(0.02, 0.06, BLACK, { at: [0, 0.09, -0.02], rot: [-0.4, 0, 0] }, 6)],
       [-1, 1].flatMap((s) => [P.sphere(0.02, '#FFFFFF', { at: [s * 0.05, 0.025, 0.05] }, 8), P.sphere(0.011, INK, { at: [s * 0.056, 0.025, 0.062] }, 6)]),
       bag,
-      1.8,
     ),
   )
   const wings = [-1, 1].map((s) => {
     const w = new Group()
     w.position.set(s * 0.11, 0.2, 0)
-    w.add(solid(P.sphere(0.1, BLACK, { at: [s * 0.02, -0.06, -0.04], rot: [0.3, 0, s * 0.2], scale: [0.35, 1, 1.4] }, 12), bag, 1.6))
+    w.add(solid(P.sphere(0.1, BLACK, { at: [s * 0.02, -0.06, -0.04], rot: [0.3, 0, s * 0.2], scale: [0.35, 1, 1.4] }, 12), bag))
     return w
   })
   root.add(body, head, ...wings)
@@ -265,7 +260,7 @@ export function heldSweater(w: number, bag: Bag) {
       const a = Math.PI + (i / n) * Math.PI
       return [Math.cos(a) * rx, Math.sin(a) * ry] as [number, number]
     })
-  const lined: BufferGeometry[] = [
+  const main: BufferGeometry[] = [
     // The body, a soft rounded panel, and the sleeves out to each side, a little down.
     P.rbox(w, h, d, w * 0.14, SWEATER, { at: [0, -h / 2, 0] }),
     ...[-1, 1].map((s) => P.rbox(w * 0.5, w * 0.3, d * 0.9, w * 0.12, SWEATER, { at: [s * w * 0.62, -w * 0.2, 0], rot: [0, 0, s * -0.55] })),
@@ -292,7 +287,7 @@ export function heldSweater(w: number, bag: Bag) {
     ),
     P.prism(mapleLeaf(w * 0.28), 0.004, SWEATER_RED, { at: [0, -h * 0.42, front + 0.005] }),
   ]
-  root.add(solidMix(lined, plain, bag, 2.4))
+  root.add(solidMix(main, plain, bag))
   /** Where her paw print goes (local), and the group it's built into. */
   const printAt: V3 = [0, -h * 0.66, front + 0.006]
   const print = new Group()
@@ -313,6 +308,6 @@ export function pawPrint(colors: Berry[], s: number, bag: Bag): Group {
   pad(0, -0.1, 0.34, 0.27, cols[0])
   ;[[-0.4, 0.2], [-0.15, 0.38], [0.15, 0.38], [0.4, 0.2]].forEach(([x, y], i) => pad(x, y, 0.12, 0.145, cols[(i + 1) % cols.length]))
   const g = new Group()
-  g.add(solid(merge(parts), bag, 0))
+  g.add(solid(merge(parts), bag))
   return g
 }

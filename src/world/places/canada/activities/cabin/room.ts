@@ -133,7 +133,7 @@ export function buildRoom(bag: Bag, layout: Layout, row?: number, narrow = false
   const wz = p.wallZ
   const r = 0.15
   const z = wz - r * 0.2
-  const lined: ReturnType<typeof P.box>[] = []
+  const main: ReturnType<typeof P.box>[] = []
   const plain: ReturnType<typeof P.box>[] = []
 
   // ---- The back wall: logs from the floor up, cut round the window.
@@ -141,22 +141,22 @@ export function buildRoom(bag: Bag, layout: Layout, row?: number, narrow = false
   for (let i = 0, y = r; y < p.wallTop + 0.3; i++, y += r * 1.9) {
     const inWin = y > win.y - win.hh - r * 0.6 && y < win.y + win.hh + r * 0.6
     if (inWin) {
-      log(lined, -W, win.x - win.hw - 0.12, y, z, r, i)
-      log(lined, win.x + win.hw + 0.12, W, y, z, r, i)
-    } else log(lined, -W, W, y, z, r, i)
+      log(main, -W, win.x - win.hw - 0.12, y, z, r, i)
+      log(main, win.x + win.hw + 0.12, W, y, z, r, i)
+    } else log(main, -W, W, y, z, r, i)
   }
   // The side walls: the log ends of the back wall poke out at the corners, and the sides run toward you.
   for (const s of [-1, 1]) {
     for (let i = 0, y = r; y < p.wallTop; i++, y += r * 1.9) {
-      lined.push(P.capsule(r, 3.4, i % 2 ? LOG_DARK : LOG, { at: [s * (W + r * 0.4), y, wz + 1.7], rot: [Math.PI / 2, 0, 0] }))
+      main.push(P.capsule(r, 3.4, i % 2 ? LOG_DARK : LOG, { at: [s * (W + r * 0.4), y, wz + 1.7], rot: [Math.PI / 2, 0, 0] }))
       plain.push(P.cyl(r * 0.8, r * 0.8, 0.02, LOG_END, { at: [s * (W + r * 0.4), y, wz + 1.7 + 1.7 + r + 0.005], rot: [Math.PI / 2, 0, 0] }, 12))
     }
   }
   // Two beams overhead (the roof above is in the dark: the scene's background).
-  for (const bz of [wz + 0.55, wz + 2.4]) lined.push(P.rbox(W * 2 + 0.4, 0.22, 0.24, 0.04, LOG_DARK, { at: [0, p.wallTop + 0.15, bz] }))
+  for (const bz of [wz + 0.55, wz + 2.4]) main.push(P.rbox(W * 2 + 0.4, 0.22, 0.24, 0.04, LOG_DARK, { at: [0, p.wallTop + 0.15, bz] }))
 
   // ---- The floor: planks running toward you, and a braided rug.
-  for (let x = -W, i = 0; x < W; x += 0.34, i++) lined.push(P.box(0.33, 0.06, 9, i % 3 === 1 ? PLANK_DARK : PLANK, { at: [x + 0.17, -0.03, wz + 4.5] }))
+  for (let x = -W, i = 0; x < W; x += 0.34, i++) main.push(P.box(0.33, 0.06, 9, i % 3 === 1 ? PLANK_DARK : PLANK, { at: [x + 0.17, -0.03, wz + 4.5] }))
   const rugZ = layout === 'tall' ? 1.45 : 0.85
   for (const [k, c] of [
     [1, PINK],
@@ -169,13 +169,13 @@ export function buildRoom(bag: Bag, layout: Layout, row?: number, narrow = false
 
   // ---- The window: a cream frame round the opening, a sill, the snowy outside behind it.
   const fw = 0.09
-  lined.push(
+  main.push(
     P.rbox(win.hw * 2 + fw * 2, fw, 0.14, 0.02, CREAM, { at: [win.x, win.y + win.hh + fw / 2, wz + 0.05] }),
     P.rbox(win.hw * 2 + fw * 4, fw * 1.2, 0.26, 0.03, CREAM, { at: [win.x, win.y - win.hh - fw * 0.6, wz + 0.1] }),
     ...[-1, 1].map((s) => P.rbox(fw, win.hh * 2, 0.14, 0.02, CREAM, { at: [win.x + s * (win.hw + fw / 2), win.y, wz + 0.05] })),
   )
   // Little curtains tied back at each side.
-  for (const s of [-1, 1]) lined.push(P.rbox(0.16, win.hh * 2 + 0.2, 0.05, 0.05, PINK, { at: [win.x + s * (win.hw + 0.17), win.y + 0.04, wz + 0.16], rot: [0, 0, s * 0.05] }))
+  for (const s of [-1, 1]) main.push(P.rbox(0.16, win.hh * 2 + 0.2, 0.05, 0.05, PINK, { at: [win.x + s * (win.hw + 0.17), win.y + 0.04, wz + 0.16], rot: [0, 0, s * 0.05] }))
   for (const s of [-1, 1]) plain.push(P.torus(0.06, 0.02, CREAM, { at: [win.x + s * (win.hw + 0.17), win.y - 0.1, wz + 0.2], rot: [0, Math.PI / 2, 0] }))
   // Outside: sky, a snowy bank, pines.
   const out = new Group()
@@ -193,7 +193,6 @@ export function buildRoom(bag: Bag, layout: Layout, row?: number, narrow = false
         ]),
       ]),
       bag,
-      1.6,
     ),
   )
   root.add(out)
@@ -210,7 +209,7 @@ export function buildRoom(bag: Bag, layout: Layout, row?: number, narrow = false
       P.rbox(0.05, win.hh * 2, 0.04, 0.01, CREAM, { at: [-s * (pw - 0.025), 0, 0] }),
       P.rbox(pw, 0.035, 0.03, 0.01, CREAM, { at: [-s * pw / 2, 0, 0] }),
     ]
-    hinge.add(solid(merge(g), bag, 1.4))
+    hinge.add(solid(merge(g), bag))
     root.add(hinge)
     panes.push(hinge)
   }
@@ -224,7 +223,6 @@ export function buildRoom(bag: Bag, layout: Layout, row?: number, narrow = false
       [P.torus(1, 0.09, PINK, { scale: [m.hw, m.hh, 1] }), P.sphere(0.06, PINK, { at: [0, m.hh + 0.06, 0] }), P.cyl(0.97, 0.97, 0.03, '#DCE3FA', { rot: [Math.PI / 2, 0, 0], scale: [m.hw, 1, m.hh] }, 40)],
       [P.capsule(0.03, 0.4, '#FFFFFF', { at: [-m.hw * 0.35, m.hh * 0.25, 0.03], rot: [0, 0, -0.6] }), P.capsule(0.018, 0.22, '#FFFFFF', { at: [-m.hw * 0.12, m.hh * 0.42, 0.03], rot: [0, 0, -0.6] }), P.sphere(0.06, '#FFD6E6', { at: [0, -m.hh - 0.07, 0.02] })],
       bag,
-      2,
     ),
   )
   root.add(mirror)
@@ -245,17 +243,17 @@ export function buildRoom(bag: Bag, layout: Layout, row?: number, narrow = false
     plain.push(P.sphere(0.012, PAL.ink, { at: [x, top - Math.sin(a * Math.PI) * 0.18 + 0.005, wz + 0.22] }, 5))
   }
   const [shelfX, shelfY] = p.shelf
-  lined.push(P.rbox(1.5, 0.07, 0.34, 0.02, BENCH, { at: [shelfX, shelfY, wz + 0.2] }), ...[-1, 1].map((s) => P.rbox(0.05, 0.22, 0.24, 0.02, BENCH, { at: [shelfX + s * 0.55, shelfY - 0.14, wz + 0.15] })))
-  for (const [i, dx] of [-0.55, -0.42].entries()) lined.push(P.cyl(0.09, 0.09, 0.05, '#2E2A3A', { at: [shelfX + dx, shelfY + 0.06 + i * 0.002, wz + 0.22 + i * 0.04] }, 16))
-  lined.push(P.cyl(0.09, 0.09, 0.05, '#2E2A3A', { at: [shelfX - 0.49, shelfY + 0.11, wz + 0.24] }, 16))
-  lined.push(P.cyl(0.08, 0.08, 0.2, '#FFD6E6', { at: [shelfX + 0.5, shelfY + 0.14, wz + 0.22] }, 14), P.cyl(0.085, 0.085, 0.04, LAV, { at: [shelfX + 0.5, shelfY + 0.26, wz + 0.22] }, 14))
+  main.push(P.rbox(1.5, 0.07, 0.34, 0.02, BENCH, { at: [shelfX, shelfY, wz + 0.2] }), ...[-1, 1].map((s) => P.rbox(0.05, 0.22, 0.24, 0.02, BENCH, { at: [shelfX + s * 0.55, shelfY - 0.14, wz + 0.15] })))
+  for (const [i, dx] of [-0.55, -0.42].entries()) main.push(P.cyl(0.09, 0.09, 0.05, '#2E2A3A', { at: [shelfX + dx, shelfY + 0.06 + i * 0.002, wz + 0.22 + i * 0.04] }, 16))
+  main.push(P.cyl(0.09, 0.09, 0.05, '#2E2A3A', { at: [shelfX - 0.49, shelfY + 0.11, wz + 0.24] }, 16))
+  main.push(P.cyl(0.08, 0.08, 0.2, '#FFD6E6', { at: [shelfX + 0.5, shelfY + 0.14, wz + 0.22] }, 14), P.cyl(0.085, 0.085, 0.04, LAV, { at: [shelfX + 0.5, shelfY + 0.26, wz + 0.22] }, 14))
   plain.push(leafGeo(0.09).translate(shelfX + 0.5, shelfY + 0.14, wz + 0.3))
   const cup = makeCup(bag, 0.42)
   cup.position.set(shelfX + 0.05, shelfY + 0.035, wz + 0.22)
   root.add(cup)
   // The pegs with a pair of skates hanging by their laces (they swing when poked).
   const [pegX, pegY] = p.pegs
-  lined.push(P.cyl(0.03, 0.03, 0.16, BENCH, { at: [pegX, pegY, wz + 0.1], rot: [Math.PI / 2, 0, 0] }, 8))
+  main.push(P.cyl(0.03, 0.03, 0.16, BENCH, { at: [pegX, pegY, wz + 0.1], rot: [Math.PI / 2, 0, 0] }, 8))
   const skates = new Group()
   skates.position.set(pegX, pegY, wz + 0.17)
   const sk: ReturnType<typeof P.box>[] = []
@@ -269,7 +267,7 @@ export function buildRoom(bag: Bag, layout: Layout, row?: number, narrow = false
       P.rbox(0.115, 0.03, 0.12, 0.01, PINK, { at: [x, -0.26, 0.04] }),
     )
   }
-  skates.add(solid(merge(sk), bag, 1.6))
+  skates.add(solid(merge(sk), bag))
   root.add(skates)
 
   // ---- The benches: built-in boxes painted lavender, with a thick honey-wood seat board on top that overhangs the
@@ -278,8 +276,8 @@ export function buildRoom(bag: Bag, layout: Layout, row?: number, narrow = false
   const bench = (b: { y: number; front: number; depth: number; half: number }, color: string, board: string) => {
     const t = 0.1
     const cz = b.front - b.depth / 2
-    lined.push(P.rbox(b.half * 2, b.y - t, b.depth - 0.06, 0.02, color, { at: [0, (b.y - t) / 2, cz - 0.03] }))
-    lined.push(P.rbox(b.half * 2 + 0.12, t, b.depth + 0.06, 0.04, board, { at: [0, b.y - t / 2, cz] }))
+    main.push(P.rbox(b.half * 2, b.y - t, b.depth - 0.06, 0.02, color, { at: [0, (b.y - t) / 2, cz - 0.03] }))
+    main.push(P.rbox(b.half * 2 + 0.12, t, b.depth + 0.06, 0.04, board, { at: [0, b.y - t / 2, cz] }))
     // The seat board's front edge, a shade darker, and the painted front's boards and kick strip.
     plain.push(P.box(b.half * 2 + 0.1, 0.022, 0.012, SEAT_EDGE, { at: [0, b.y - t + 0.012, b.front + 0.032] }))
     for (let x = -b.half + 0.3; x < b.half - 0.1; x += 0.6) plain.push(P.box(0.02, b.y - t - 0.06, 0.01, BENCH_LINE, { at: [x, (b.y - t) / 2, b.front - 0.055] }))
@@ -298,10 +296,10 @@ export function buildRoom(bag: Bag, layout: Layout, row?: number, narrow = false
     ...[0, 1, 2].map((i) => P.cyl(0.035, 0.045, 0.2, IRON, { at: [Math.sin(i * 2.1) * 0.24, 0.1, Math.cos(i * 2.1) * 0.24] }, 8)),
     P.torus(0.17, 0.03, '#7A6E8E', { at: [0, 0.48, 0.33] }),
   ]
-  stove.add(solidMix(S, [P.cyl(0.16, 0.16, 0.02, '#FFC86B', { at: [0, 0.48, 0.33], rot: [Math.PI / 2, 0, 0] }, 20), P.sphere(0.04, '#FFD86B', { at: [0.25, 0.68, 0.22] }, 8)], bag, 2.2))
+  stove.add(solidMix(S, [P.cyl(0.16, 0.16, 0.02, '#FFC86B', { at: [0, 0.48, 0.33], rot: [Math.PI / 2, 0, 0] }, 20), P.sphere(0.04, '#FFD86B', { at: [0.25, 0.68, 0.22] }, 8)], bag))
   const flames = new Group()
   flames.position.set(0, 0.42, 0.345)
-  flames.add(solidMix([], [P.cone(0.09, 0.2, GLOW, { at: [0, 0.07, 0], scale: [1, 1, 0.3] }, 10), P.cone(0.06, 0.14, '#FFD86B', { at: [0.05, 0.05, 0.01], scale: [1, 1, 0.3] }, 8), P.cone(0.05, 0.12, '#FFD86B', { at: [-0.06, 0.04, 0.01], scale: [1, 1, 0.3] }, 8)], bag, 0))
+  flames.add(solidMix([], [P.cone(0.09, 0.2, GLOW, { at: [0, 0.07, 0], scale: [1, 1, 0.3] }, 10), P.cone(0.06, 0.14, '#FFD86B', { at: [0.05, 0.05, 0.01], scale: [1, 1, 0.3] }, 8), P.cone(0.05, 0.12, '#FFD86B', { at: [-0.06, 0.04, 0.01], scale: [1, 1, 0.3] }, 8)], bag))
   stove.add(flames)
   root.add(stove)
   // A stack of split logs beside it (they move with it).
@@ -315,7 +313,6 @@ export function buildRoom(bag: Bag, layout: Layout, row?: number, narrow = false
         ].map(([dx, dy], i) => P.cyl(0.08, 0.08, 0.5, i % 2 ? LOG : LOG_DARK, { at: [dx, dy, 0.62], rot: [0, Math.PI / 2, 0] }, 10)),
       ),
       bag,
-      2,
     ),
   )
 
@@ -327,15 +324,14 @@ export function buildRoom(bag: Bag, layout: Layout, row?: number, narrow = false
       [P.cyl(0.006, 0.006, 0.5, PAL.ink, { at: [0, -0.25, 0] }, 4), P.cyl(0.12, 0.1, 0.05, IRON, { at: [0, -0.52, 0] }, 12), P.cyl(0.1, 0.12, 0.05, IRON, { at: [0, -0.8, 0] }, 12), P.torus(0.05, 0.012, IRON, { at: [0, -0.48, 0] }), ...[0, 1, 2, 3].map((i) => P.cyl(0.012, 0.012, 0.24, IRON, { at: [Math.sin(i * 1.57 + 0.78) * 0.095, -0.66, Math.cos(i * 1.57 + 0.78) * 0.095] }, 4))],
       [P.cyl(0.085, 0.085, 0.22, '#FFE9A8', { at: [0, -0.66, 0] }, 12), P.sphere(0.045, '#FFC86B', { at: [0, -0.66, 0] }, 8)],
       bag,
-      1.6,
     ),
   )
   root.add(lantern)
   // Hung near the wall, it hangs from an iron bracket on it.
   const [lx, ly, lz] = p.lantern
-  if (lz < wz + 0.6) lined.push(P.cyl(0.018, 0.018, lz - wz, IRON, { at: [lx, ly, (lz + wz) / 2], rot: [Math.PI / 2, 0, 0] }, 6), P.rbox(0.1, 0.16, 0.03, 0.01, IRON, { at: [lx, ly - 0.03, wz + 0.02] }))
+  if (lz < wz + 0.6) main.push(P.cyl(0.018, 0.018, lz - wz, IRON, { at: [lx, ly, (lz + wz) / 2], rot: [Math.PI / 2, 0, 0] }, 6), P.rbox(0.1, 0.16, 0.03, 0.01, IRON, { at: [lx, ly - 0.03, wz + 0.02] }))
 
-  root.add(solidMix(lined, plain, bag, 2))
+  root.add(solidMix(main, plain, bag))
 
   // ---- Snow past the window (outside, behind the wall: only the window shows it).
   const snow = new InstancedMesh(bag.add(new SphereGeometry(0.03, 6, 4)), toon('#FFFFFF'), 26)

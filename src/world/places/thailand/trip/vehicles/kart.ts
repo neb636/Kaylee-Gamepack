@@ -57,7 +57,7 @@ export function buildKart(bag: Bag, colors: KartColors = PINK_KART, o: { horn?: 
     // The steering column: up out of the dash and back toward her, ending at the wheel's hub.
     P.cyl(0.03, 0.035, 0.46, '#5E5468', { at: [0, R + 0.45, 0.275], rot: [-0.86, 0, 0] }, 8),
   ]
-  body.add(solid(merge(parts), bag, 2))
+  body.add(solid(merge(parts), bag))
 
   // The steering wheel, at the top of the column and facing her (square to the column): a round rim, three spokes, a
   // pink hub and two pale grips. It turns on its own axle as she steers (the inner pivot).
@@ -74,7 +74,7 @@ export function buildKart(bag: Bag, colors: KartColors = PINK_KART, o: { horn?: 
     P.sphere(0.035, PAL.hotpink, { at: [0, 0, -0.025], scale: [1, 1, 0.5] }, 10),
     P.torus(0.16, 0.036, '#EDE6F2', { rot: [0, 0, Math.PI * 0.75] }, Math.PI * 0.35),
     P.torus(0.16, 0.036, '#EDE6F2', { rot: [0, 0, -Math.PI * 0.1] }, Math.PI * 0.35),
-  ]), bag, 1))
+  ]), bag))
   wheel.add(spinner)
   body.add(wheel)
 
@@ -83,7 +83,7 @@ export function buildKart(bag: Bag, colors: KartColors = PINK_KART, o: { horn?: 
   if (o.horn !== false) {
     horn = new Group()
     horn.position.set(0.32, R + 0.36, L * 0.42)
-    horn.add(solid(merge([P.cone(0.09, 0.22, PAL.gold, { at: [0, 0, 0.1], rot: [Math.PI / 2, 0, 0] }, 10), P.sphere(0.1, PAL.pink, { at: [0, 0, -0.06] }, 10)]), bag, 1))
+    horn.add(solid(merge([P.cone(0.09, 0.22, PAL.gold, { at: [0, 0, 0.1], rot: [Math.PI / 2, 0, 0] }, 10), P.sphere(0.1, PAL.pink, { at: [0, 0, -0.06] }, 10)]), bag))
     body.add(horn)
   }
 
@@ -94,7 +94,7 @@ export function buildKart(bag: Bag, colors: KartColors = PINK_KART, o: { horn?: 
     steer.position.set(x, R, z)
     const spin = new Group()
     const tyre = merge([P.cyl(R, R, 0.3, TYRE, { rot: [0, 0, Math.PI / 2] }, 14), P.cyl(R * 0.5, R * 0.5, 0.32, HUB, { rot: [0, 0, Math.PI / 2] }, 10), P.box(0.33, R * 0.25, R * 1.1, HUB)])
-    spin.add(solid(tyre, bag, 2))
+    spin.add(solid(tyre, bag))
     steer.add(spin)
     root.add(steer)
     wheels.push({ spin, steer: front ? steer : null })

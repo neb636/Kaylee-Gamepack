@@ -2,7 +2,7 @@ import { ExtrudeGeometry, Shape } from 'three'
 import { bake } from '../geo'
 
 /** A paddle-shaped palm with three short tines. Both broad faces are planar so their
- * ink silhouette stays at the edge as the head turns. The bevel rounds the rim. */
+ * silhouette stays at the edge as the head turns. The bevel rounds the rim. */
 export function mooseAntler(side: number, R: number, headY: number) {
   const palm = new Shape()
   palm.moveTo(side * 0.46, 0.82)

@@ -1,5 +1,5 @@
 // ?debug=1: a tuning panel for Dad's iPad and for me. Live frame time and draw calls, where Kaylee is, sliders for the
-// camera, the light bands and the outlines, and a button that copies the tuned numbers (paste the look's into
+// camera, the light bands, and a button that copies the tuned numbers (paste the look's into
 // engine3d/tune.ts and the house's into ../../tune.ts).
 import { useEffect, useState, type RefObject } from 'react'
 import { TUNE } from '../../../../engine3d/tune'
@@ -21,7 +21,6 @@ const SLIDERS: [Nums, string, number, number, number][] = [
   [LOOK, 'fov', 15, 60, 1],
   [LOOK, 'ambient', 0, 1, 0.01],
   [LOOK, 'sun', 0, 1, 0.01],
-  [LOOK, 'outline', 0, 3, 0.05],
   [THAI_TUNE, 'walkSpeed', 0.5, 4, 0.1],
   [THAI_TUNE, 'stepsPerSecond', 1, 6, 0.1],
   [THAI_TUNE, 'hop', 0, 0.2, 0.01],

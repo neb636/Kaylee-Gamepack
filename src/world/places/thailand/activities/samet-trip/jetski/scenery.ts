@@ -40,7 +40,7 @@ export function buildScenery(bag: Bag): Scenery {
     const g = new Group()
     const parts = [P.sphere(r, c, { at: [0, r * 0.35, 0] }, 16), P.torus(r * 0.98, r * 0.12, '#FFFFFF', { at: [0, r * 0.5, 0], rot: [Math.PI / 2, 0, 0] })]
     if (flag) parts.push(P.cyl(0.04, 0.04, 2.2, '#FFFFFF', { at: [0, r + 1.0, 0] }, 6), P.prism([[0, 0], [0.9, -0.3], [0, -0.6]], 0.03, flag, { at: [0.03, r + 2.05, 0] }))
-    g.add(solid(merge(parts), bag, 2))
+    g.add(solid(merge(parts), bag))
     return g
   }
   const farBuoy = buoy('#FF8A2E', 1.4, PAL.hotpink)

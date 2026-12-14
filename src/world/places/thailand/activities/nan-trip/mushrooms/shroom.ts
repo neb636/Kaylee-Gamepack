@@ -7,7 +7,6 @@
 import { Color, Euler, Group, Mesh, Quaternion, SphereGeometry, Vector3, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { bake, merge, P, solid, type PartOpts, type V3 } from '../../../../../engine3d/geo'
-import { makeHull } from '../../../../../engine3d/outline'
 import { toon } from '../../../../../engine3d/toon'
 import { BAG_LEN, BAG_R, BASKET_R, type ShroomColor } from './layout'
 
@@ -102,23 +101,16 @@ function oneGeo(c: ShroomColor) {
   ])
 }
 
-/** Builds each shape once per color and hands out toy copies (one mesh and one outline each, sharing the geometry). */
+/** Builds each shape once per color and hands out toy copies (one mesh each, sharing the geometry). */
 export class ShroomKit {
-  private shapes = new Map<string, { geo: BufferGeometry; hull: Mesh }>()
+  private shapes = new Map<string, BufferGeometry>()
   constructor(private bag: Bag) {}
 
   private get(key: string, build: () => BufferGeometry) {
-    let s = this.shapes.get(key)
-    if (!s) {
-      const geo = this.bag.add(build())
-      const hull = makeHull(geo, 2)
-      this.bag.add(hull.geometry)
-      s = { geo, hull }
-      this.shapes.set(key, s)
-    }
+    let geo = this.shapes.get(key)
+    if (!geo) this.shapes.set(key, (geo = this.bag.add(build())))
     const g = new Group()
-    g.add(new Mesh(s.geo, toon('#ffffff', true)))
-    g.add(new Mesh(s.hull.geometry, s.hull.material))
+    g.add(new Mesh(geo, toon('#ffffff', true)))
     return g
   }
   /** A bag's clump of fans. */
@@ -156,7 +148,7 @@ export function bagsGeo(mouths: V3[]): BufferGeometry[] {
 
 /** A bag's collar ring at its mouth. */
 export function collar(bag: Bag) {
-  return solid(P.torus(0.066, 0.026, COLLAR, {}), bag, 1)
+  return solid(P.torus(0.066, 0.026, COLLAR, {}), bag)
 }
 
 /** A woven basket with a handle, its rim at y = h (local), and where things heap inside it. */
@@ -170,7 +162,7 @@ export function buildBasket(bag: Bag, r = BASKET_R, h = 0.2) {
     P.cyl(r * 0.9, r * 0.9, 0.006, '#7A5236', { at: [0, h + 0.002, 0] }, 20),
     P.torus(r * 0.85, 0.018, '#A8763F', { at: [0, h, 0], rot: [0, 0, 0] }, Math.PI),
   ]
-  const g = solid(merge(parts), bag, 2)
+  const g = solid(merge(parts), bag)
   return { root: g, rim: h, r }
 }
 

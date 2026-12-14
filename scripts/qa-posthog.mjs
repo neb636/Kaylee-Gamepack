@@ -99,7 +99,8 @@ try {
     // Fail closed if a future SDK change tries another PostHog domain.
     await page.route(/https:\/\/[^/]*posthog\.com\//, route => route.abort())
     await page.goto(url + query)
-    await page.waitForFunction((preview) => window.qaReady && (preview || window.__PosthogExtensions__?.errorWrappingFunctions), url !== qaUrl)
+    // Error capture is ready (posthog-js 1.458+ bundles it; older versions lazy-loaded exception-autocapture.js).
+    await page.waitForFunction((preview) => window.qaReady && (preview || window.posthog?.exceptionObserver?.isEnabled), url !== qaUrl)
     return { context, page }
   }
 

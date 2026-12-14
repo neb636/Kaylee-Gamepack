@@ -119,16 +119,16 @@ export class OpenWater implements BayPart {
     this.eagle.root.scale.setScalar(1.5)
     scene.add(this.eagle.root)
     this.eagleFish = new Group()
-    this.eagleFish.add(solid(merge([P.capsule(0.07, 0.25, '#B8E6D8', { rot: [Math.PI / 2, 0, 0] }), P.cone(0.08, 0.12, '#7FCDB5', { at: [0, 0, -0.22], rot: [-Math.PI / 2, 0, 0], scale: [0.2, 1, 1] }, 6)]), bag, 1.5))
+    this.eagleFish.add(solid(merge([P.capsule(0.07, 0.25, '#B8E6D8', { rot: [Math.PI / 2, 0, 0] }), P.cone(0.08, 0.12, '#7FCDB5', { at: [0, 0, -0.22], rot: [-Math.PI / 2, 0, 0], scale: [0.2, 1, 1] }, 6)]), bag))
     this.eagleFish.position.set(0, -0.3, 0.1)
     this.eagleFish.visible = false
     this.eagle.root.add(this.eagleFish)
     // ---- The coconut ----
     this.coconut = new Group()
-    this.coconut.add(solid(merge([P.sphere(0.32, '#8C5E3C', { scale: [1, 0.9, 1.05] }, 14), ...[0, 1, 2].map((i) => P.sphere(0.05, '#5A3A26', { at: [Math.sin(i * 2.1) * 0.12, 0.27, Math.cos(i * 2.1) * 0.12] }, 6))]), bag, 2))
+    this.coconut.add(solid(merge([P.sphere(0.32, '#8C5E3C', { scale: [1, 0.9, 1.05] }, 14), ...[0, 1, 2].map((i) => P.sphere(0.05, '#5A3A26', { at: [Math.sin(i * 2.1) * 0.12, 0.27, Math.cos(i * 2.1) * 0.12] }, 6))]), bag))
     scene.add(this.coconut)
     // ---- The macaques on their ledge ----
-    const ledge = solid(P.cyl(1.9, 1.5, 0.5, '#B3A8C6', { at: [LEDGE.x, LEDGE.y - 0.25, LEDGE.z], scale: [1, 1, 0.75] }, 12), bag, 2)
+    const ledge = solid(P.cyl(1.9, 1.5, 0.5, '#B3A8C6', { at: [LEDGE.x, LEDGE.y - 0.25, LEDGE.z], scale: [1, 1, 0.75] }, 12), bag)
     scene.add(ledge)
     this.monkeys = [0, 1, 2].map((i) => {
       const m = buildMacaque(bag)
@@ -146,18 +146,18 @@ export class OpenWater implements BayPart {
     this.snack.position.set(...CARGO.mango)
     bay.rides.longtail.v.cargo.add(this.snack)
     // ---- The fisherman in his little boat, and his net ----
-    this.fishingBoat.add(solid(merge([P.rbox(1.3, 0.5, 3.8, 0.2, '#7FB2E8', { at: [0, 0.15, 0] }), P.box(1.34, 0.08, 3.3, PAL.butter, { at: [0, 0.38, 0] }), P.box(1.1, 0.06, 3, '#F6D3AE', { at: [0, 0.42, 0] }), P.rbox(0.36, 0.5, 0.36, 0.08, '#FFFFFF', { at: [0, 0.5, -1.2] })]), bag, 2))
+    this.fishingBoat.add(solid(merge([P.rbox(1.3, 0.5, 3.8, 0.2, '#7FB2E8', { at: [0, 0.15, 0] }), P.box(1.34, 0.08, 3.3, PAL.butter, { at: [0, 0.38, 0] }), P.box(1.1, 0.06, 3, '#F6D3AE', { at: [0, 0.42, 0] }), P.rbox(0.36, 0.5, 0.36, 0.08, '#FFFFFF', { at: [0, 0.5, -1.2] })]), bag))
     this.fisher = buildAnimal(FISHER, bag)
     this.fisher.root.position.set(0.1, 0.45, 0.6)
     this.fisher.root.rotation.y = Math.PI / 2
     // His straw hat (a flat cone).
-    this.fisher.head.add(solid(P.cone(0.55, 0.32, '#F2D38B', { at: [0, 0.75, 0] }, 16), bag, 2))
+    this.fisher.head.add(solid(P.cone(0.55, 0.32, '#F2D38B', { at: [0, 0.75, 0] }, 16), bag))
     this.fishingBoat.add(this.fisher.root)
     this.net = new Group()
     const mesh = []
     for (let i = 0; i <= 4; i++) mesh.push(P.box(1.4, 0.03, 0.03, '#E8E0F4', { at: [0, i * 0.3, 0] }), P.box(0.03, 1.2, 0.03, '#E8E0F4', { at: [-0.7 + i * 0.35, 0.6, 0] }))
     mesh.push(...[-0.3, 0.1, 0.4].map((x, i) => P.capsule(0.08, 0.25, ['#FFB3C7', '#B8E6D8', '#FFD27A'][i], { at: [x, 0.25, 0.08], rot: [0, 0, Math.PI / 2] })))
-    this.net.add(solid(merge(mesh), bag, 1.5))
+    this.net.add(solid(merge(mesh), bag))
     this.net.position.set(1.2, -1.4, 0.4)
     this.fishingBoat.add(this.net)
     this.fishingBoat.position.set(FISHING.x, 0, FISHING.z)
@@ -172,7 +172,7 @@ export class OpenWater implements BayPart {
     const nick = bay.rider('nick').char
     const R = 0.24 * nick.height
     this.shades = new Group()
-    this.shades.add(solid(merge([...[-1, 1].flatMap((s) => [P.rbox(0.19, 0.13, 0.04, 0.04, '#3A3350', { at: [s * 0.37 * R, 0, 0], rot: [0, s * 0.35, 0] }), P.box(0.05, 0.03, 0.03, PAL.hotpink, { at: [s * 0.48 * R, 0.05, -0.02] })]), P.box(0.1, 0.03, 0.03, PAL.hotpink, { at: [0, 0.03, 0.01] })]), bag, 1.5))
+    this.shades.add(solid(merge([...[-1, 1].flatMap((s) => [P.rbox(0.19, 0.13, 0.04, 0.04, '#3A3350', { at: [s * 0.37 * R, 0, 0], rot: [0, s * 0.35, 0] }), P.box(0.05, 0.03, 0.03, PAL.hotpink, { at: [s * 0.48 * R, 0.05, -0.02] })]), P.box(0.1, 0.03, 0.03, PAL.hotpink, { at: [0, 0.03, 0.01] })]), bag))
     // Over his eyes: the vinyl toy says where they are (rig.spots), a code-built head has them at 1.04 R.
     const eyes = nick.rig.spots?.eyes
     if (eyes) this.shades.position.set(eyes[0], eyes[1], eyes[2] + 0.04)
@@ -183,7 +183,7 @@ export class OpenWater implements BayPart {
     const spot = ji.rig.spots!
     const Rj = spot.hat / 0.74
     this.hat = new Group()
-    this.hat.add(solid(merge([P.cyl(Rj * 1.4, Rj * 1.4, 0.03, PAL.butter, {}, 24), P.cyl(Rj * 0.7, Rj * 0.78, 0.2, PAL.butter, { at: [0, 0.1, 0] }, 20), P.cyl(Rj * 0.79, Rj * 0.79, 0.05, PAL.hotpink, { at: [0, 0.04, 0] }, 20), P.sphere(0.07, '#FFFFFF', { at: [Rj * 0.7, 0.1, 0.1] }, 8)]), bag, 1.5))
+    this.hat.add(solid(merge([P.cyl(Rj * 1.4, Rj * 1.4, 0.03, PAL.butter, {}, 24), P.cyl(Rj * 0.7, Rj * 0.78, 0.2, PAL.butter, { at: [0, 0.1, 0] }, 20), P.cyl(Rj * 0.79, Rj * 0.79, 0.05, PAL.hotpink, { at: [0, 0.04, 0] }, 20), P.sphere(0.07, '#FFFFFF', { at: [Rj * 0.7, 0.1, 0.1] }, 8)]), bag))
     this.hat.position.set(spot.crown[0], spot.crown[1], spot.crown[2] - 0.03)
     this.hat.rotation.x = -0.12
     ji.rig.head.add(this.hat)
@@ -221,7 +221,7 @@ export class OpenWater implements BayPart {
 
   private banana() {
     const g = new Group()
-    g.add(solid(merge([P.torus(0.12, 0.035, '#FFD84D', { at: [0, 0.05, 0], rot: [Math.PI / 2, 0, 0.4] }, Math.PI * 0.8), P.cyl(0.012, 0.012, 0.05, '#7A5A3A', { at: [0.11, 0.06, 0.05] }, 5)]), this.bay.bag, 1.5))
+    g.add(solid(merge([P.torus(0.12, 0.035, '#FFD84D', { at: [0, 0.05, 0], rot: [Math.PI / 2, 0, 0.4] }, Math.PI * 0.8), P.cyl(0.012, 0.012, 0.05, '#7A5A3A', { at: [0.11, 0.06, 0.05] }, 5)]), this.bay.bag))
     return g
   }
 

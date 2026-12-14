@@ -254,7 +254,7 @@ export class VillageStop implements BayPart {
       parts.push(...[-1, 1].map((k) => P.cyl(0.07, 0.07, 1.3, '#FFFFFF', { at: [F.x + k * 1.4, 1.1, gz] }, 8)), P.cyl(0.07, 0.07, 2.9, '#FFFFFF', { at: [F.x, 1.75, gz], rot: [0, 0, Math.PI / 2] }, 8))
       parts.push(P.box(2.8, 1.25, 0.04, '#E5DDFB', { at: [F.x, 1.1, gz + s * 0.55] }), P.box(2.8, 0.04, 0.6, '#E5DDFB', { at: [F.x, 1.72, gz + s * 0.28] }))
     }
-    scene.add(solid(merge(parts), bag, 2))
+    scene.add(solid(merge(parts), bag))
 
     // ---- Laundry lines across the lane (they flap) ----
     LINES.forEach((z, li) => {
@@ -267,11 +267,11 @@ export class VillageStop implements BayPart {
         if (k % 2) clothes.push(P.cone(0.4, 0.9, c, { at: [x, -0.5, 0] }, 10))
         else clothes.push(P.box(0.8, 0.7, 0.05, c, { at: [x, -0.4, 0] }), P.box(0.24, 0.3, 0.05, c, { at: [x - 0.45, -0.18, 0], rot: [0, 0, 0.5] }), P.box(0.24, 0.3, 0.05, c, { at: [x + 0.45, -0.18, 0], rot: [0, 0, -0.5] }))
       }
-      pivot.add(solid(merge(clothes), bag, 1.5))
+      pivot.add(solid(merge(clothes), bag))
       scene.add(pivot)
       this.lines.push(pivot)
       // The poles holding it, on the porches either side.
-      scene.add(solid(merge([-1, 1].map((s) => P.cyl(0.07, 0.07, 2.4, POST, { at: [VILLAGE.lane + s * (VILLAGE.laneHalf + 0.25), 3.4, z] }, 6))), bag, 1.5))
+      scene.add(solid(merge([-1, 1].map((s) => P.cyl(0.07, 0.07, 2.4, POST, { at: [VILLAGE.lane + s * (VILLAGE.laneHalf + 0.25), 3.4, z] }, 6))), bag))
     })
     // ---- Squid drying on a rack on a porch ----
     this.squid = new Group()
@@ -281,10 +281,10 @@ export class VillageStop implements BayPart {
       const z = -1.1 + k * 0.37
       sq.push(P.capsule(0.09, 0.3, '#FFF1F4', { at: [0, -0.35, z] }), P.cone(0.12, 0.16, '#FFE1EA', { at: [0, -0.1, z] }, 8), ...[-1, 0, 1].map((t) => P.box(0.02, 0.28, 0.02, '#FFD6E0', { at: [t * 0.05, -0.72, z] })))
     }
-    this.squid.add(solid(merge(sq), bag, 1.5))
-    scene.add(this.squid, solid(merge([-1, 1].map((s) => P.cyl(0.05, 0.05, 1.7, POST, { at: [SQUID.x, SQUID.y + 0.8, SQUID.z + s * 1.3] }, 6))), bag, 1.5))
+    this.squid.add(solid(merge(sq), bag))
+    scene.add(this.squid, solid(merge([-1, 1].map((s) => P.cyl(0.05, 0.05, 1.7, POST, { at: [SQUID.x, SQUID.y + 0.8, SQUID.z + s * 1.3] }, 6))), bag))
     // ---- The cat's fishing boat, moored in the lane ----
-    this.catBoat.add(solid(merge([P.rbox(1.1, 0.45, 3.4, 0.18, '#7FB2E8', { at: [0, 0.12, 0] }), P.box(1.14, 0.08, 3, PAL.butter, { at: [0, 0.32, 0] }), P.box(0.9, 0.05, 2.7, '#F6D3AE', { at: [0, 0.36, 0] }), P.rbox(0.9, 0.3, 0.6, 0.1, '#FFFFFF', { at: [0, 0.5, -0.6] })]), bag, 2))
+    this.catBoat.add(solid(merge([P.rbox(1.1, 0.45, 3.4, 0.18, '#7FB2E8', { at: [0, 0.12, 0] }), P.box(1.14, 0.08, 3, PAL.butter, { at: [0, 0.32, 0] }), P.box(0.9, 0.05, 2.7, '#F6D3AE', { at: [0, 0.36, 0] }), P.rbox(0.9, 0.3, 0.6, 0.1, '#FFFFFF', { at: [0, 0.5, -0.6] })]), bag))
     this.catBoat.position.set(CAT_BOAT.x, 0, CAT_BOAT.z)
     this.cat = buildCat(bag)
     this.cat.root.position.set(0, 0.4, 1.1)
@@ -307,7 +307,7 @@ export class VillageStop implements BayPart {
     scene.add(this.gift)
     // ---- The grandma (inside until a boat bumps her house) ----
     this.grandma = buildAnimal(GRANDMA, bag)
-    this.grandma.armR.add(solid(merge([P.cyl(0.03, 0.03, 1.1, '#B07A4A', { at: [0, -0.1, 0.2], rot: [1.2, 0, 0] }, 6), P.cone(0.16, 0.36, '#F2D38B', { at: [0, -0.38, 0.65], rot: [1.2 + Math.PI, 0, 0] }, 10)]), bag, 1.5))
+    this.grandma.armR.add(solid(merge([P.cyl(0.03, 0.03, 1.1, '#B07A4A', { at: [0, -0.1, 0.2], rot: [1.2, 0, 0] }, 6), P.cone(0.16, 0.36, '#F2D38B', { at: [0, -0.38, 0.65], rot: [1.2 + Math.PI, 0, 0] }, 10)]), bag))
     this.grandma.root.visible = false
     scene.add(this.grandma.root)
     // She's been here before (a link with stops=village): the football is hers already, the kids play on.
@@ -316,7 +316,7 @@ export class VillageStop implements BayPart {
 
   private makeBall() {
     const g = new Group()
-    g.add(solid(merge([P.sphere(BALL_R, '#FFFFFF', {}, 16), ...[0, 1, 2, 3, 4].map((i) => P.sphere(BALL_R * 0.32, i % 2 ? PAL.hotpink : PAL.ink, { at: [Math.sin(i * 1.26) * BALL_R * 0.85, Math.cos(i * 2.1) * BALL_R * 0.5, Math.cos(i * 1.26) * BALL_R * 0.85], scale: [1, 1, 0.5] }, 8))]), this.bay.bag, 1.5))
+    g.add(solid(merge([P.sphere(BALL_R, '#FFFFFF', {}, 16), ...[0, 1, 2, 3, 4].map((i) => P.sphere(BALL_R * 0.32, i % 2 ? PAL.hotpink : PAL.ink, { at: [Math.sin(i * 1.26) * BALL_R * 0.85, Math.cos(i * 2.1) * BALL_R * 0.5, Math.cos(i * 1.26) * BALL_R * 0.85], scale: [1, 1, 0.5] }, 8))]), this.bay.bag))
     return g
   }
 

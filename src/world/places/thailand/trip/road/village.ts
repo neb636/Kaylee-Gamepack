@@ -108,6 +108,6 @@ export function buildVillages(road: Road, field: HeightField, villages: Village[
     }
   }
   const root = new Group()
-  if (parts.length) root.add(solid(merge(parts), bag, 2))
+  if (parts.length) root.add(solid(merge(parts), bag))
   return { root, clears }
 }

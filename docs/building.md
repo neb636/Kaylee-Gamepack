@@ -37,7 +37,7 @@ review/                  # (not in git) review pages; published to the review-pa
 - **Heavy libraries** (`three`, `perfect-freehand`) only inside a country folder or `src/world/engine3d/`, never from
   a file that loads at startup (`meta.ts`, `*sections.ts`, `puppets/index.ts`), so only that country downloads them
   (`scripts/check-heavy-imports.mjs`).
-- **Dependencies:** installed are `three` (3D: toon bands, ink outlines, blob shadows, no post-processing) and
+- **Dependencies:** installed are `three` (3D: toon bands, blob shadows, no post-processing) and
   `perfect-freehand` (finger strokes). Anything else: ask the user first, with what it enables that the SDK can't and
   what it costs.
 
@@ -123,7 +123,7 @@ map pins on the art), `MapPin`, and `Theater`/`VideoBreak` for real-world YouTub
    (`WORLD_LINES.shelf.games['<place>/<id>']`); then `node scripts/world-voice-lines.mjs`.
 5. A shelf icon `src/world/shelf/icons/<place>/<id>.svg` (`shelf/STYLE.md`); its 2D art drawn by hand (`docs/art.md`).
 6. A QA motion scenario for its core verb (`docs/qa.md`).
-7. `npm run sections-readme`, `npm run verify`, then the `ship` skill.
+7. `npm run sections-readme`, `npm run verify`, then the `ship-pr` skill.
 
 **Adding a country:** the same, plus its pin on the globe (`globe` in `meta.ts`, its picture in `WINDOWS` in
 `src/world/globe/Medallion.tsx`), a shelf banner, its friends' puppets and voices.

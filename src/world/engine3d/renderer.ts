@@ -20,7 +20,7 @@ export function acquireRenderer(): WebGLRenderer {
   }
   const canvas = document.createElement('canvas')
   // preserveDrawingBuffer only for automated screenshots (it costs a copy every frame on a real device).
-  // The soft look's contact shade draws each frame into its own texture first and smooths the edges there
+  // The contact shade draws each frame into its own texture first and smooths the edges there
   // (softPass.ts), so the screen itself needn't be multisampled.
   const context = canvas.getContext('webgl2', { antialias: false, alpha: false, stencil: false, depth: true, powerPreference: 'high-performance', preserveDrawingBuffer: automated })
   if (!context) throw new Error('WebGL2 is not available')

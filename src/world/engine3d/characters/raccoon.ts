@@ -1,6 +1,6 @@
 // A raccoon for the shared chibi rig: a wide head with fluffy cheek ruffs, big round-tipped ears, the bandit mask as two
 // dark patches that sweep out to the cheeks under white brows, a short white muzzle, and a fat ringed tail that curls
-// up beside the body so it shows from the front. The markings lie flush on the head (no lumps, no ink round them), like
+// up beside the body so it shows from the front. The markings lie flush on the head (no lumps), like
 // the beaver's. Head coordinates are in head radii R, the tail's in body heights H.
 import { BufferAttribute, BufferGeometry, Color, SphereGeometry, Vector3 } from 'three'
 import { bake, P, type PartOpts, type V3 } from '../geo'
@@ -80,16 +80,16 @@ export function raccoonHead(look: Look, f: Frame) {
   const at = (x: number, y: number, z: number): V3 => [R * x, headY + R * y, R * z]
   const ex = eyeX / R
   const ey = eyeY / R
-  const outlined: BufferGeometry[] = [P.sphere(R, look.fur, { at: at(0, 0, 0), scale: S }, 40)]
+  const main: BufferGeometry[] = [P.sphere(R, look.fur, { at: at(0, 0, 0), scale: S }, 40)]
   const plain: BufferGeometry[] = []
   for (const s of [-1, 1]) {
     // Big ears set wide, leaning out: fur outside, dark inside.
     const lean: V3 = [-0.1, s * 0.3, -s * 0.52]
-    outlined.push(teardrop(look.fur, { at: at(s * 0.83, 0.78, -0.06), rot: lean, scale: [0.46 * R, 0.5 * R, 0.46 * R] }, 0.4))
+    main.push(teardrop(look.fur, { at: at(s * 0.83, 0.78, -0.06), rot: lean, scale: [0.46 * R, 0.5 * R, 0.46 * R] }, 0.4))
     plain.push(teardrop(look.ear ?? look.dark, { at: at(s * 0.82, 0.76, 0.075), rot: lean, scale: [0.28 * R, 0.32 * R, 0.28 * R] }, 0.4, 0.3))
     // Cheek ruffs: three soft tufts fanning out and down from each cheek.
     for (const [x, y, turn, k] of [[1.0, -0.2, 0.25, 1], [0.93, -0.46, 0.75, 0.9]]) {
-      outlined.push(teardrop(look.light, { at: at(s * x, y, 0.16), rot: [0, s * 0.3, -s * (Math.PI / 2 + turn)], scale: [0.27 * R * k, 0.4 * R * k, 0.42 * R * k] }, 0.5))
+      main.push(teardrop(look.light, { at: at(s * x, y, 0.16), rot: [0, s * 0.3, -s * (Math.PI / 2 + turn)], scale: [0.27 * R * k, 0.4 * R * k, 0.42 * R * k] }, 0.5))
     }
     // The white brow sweeps from the forehead out to the ruff; the dark mask lies on it, round the eye.
     plain.push(patch(f, look.light, s, ex + 0.16, ey + 0.08, egg(0.6, 0.37, -0.42, 0.1), 0.006))
@@ -97,13 +97,13 @@ export function raccoonHead(look: Look, f: Frame) {
     plain.push(patch(f, BLUSH, s, 0.6, -0.42, egg(0.13, 0.075, 0), 0.016))
   }
   // A little tuft between the ears.
-  for (const [x, tilt] of [[-0.1, 0.5], [0.08, -0.25]]) outlined.push(P.sphere(0.16 * R, look.fur, { at: at(x, 0.9, 0.3), rot: [0.7, 0, tilt], scale: [0.5, 1.3, 0.6] }))
+  for (const [x, tilt] of [[-0.1, 0.5], [0.08, -0.25]]) main.push(P.sphere(0.16 * R, look.fur, { at: at(x, 0.9, 0.3), rot: [0.7, 0, tilt], scale: [0.5, 1.3, 0.6] }))
   // The white lower face, the short muzzle on it, a small dark nose with a shine.
   plain.push(patch(f, look.light, 1, 0, -0.5, egg(0.62, 0.34, 0), 0.008))
-  outlined.push(P.sphere(0.36 * R, look.light, { at: at(0, -0.36, 0.68), scale: [1.25, 0.72, 0.85] }, 28))
+  main.push(P.sphere(0.36 * R, look.light, { at: at(0, -0.36, 0.68), scale: [1.25, 0.72, 0.85] }, 28))
   plain.push(P.sphere(0.1 * R, NOSE, { at: at(0, -0.225, 0.965), scale: [1.35, 0.9, 0.8] }, 20))
   plain.push(P.sphere(0.026 * R, '#B9A9C0', { at: at(-0.04, -0.185, 1.03), scale: [1.5, 0.6, 0.4] }))
-  return { outlined, plain, mouth: at(0, -0.47, 0.962) }
+  return { main, plain, mouth: at(0, -0.47, 0.962) }
 }
 
 /** The white tummy, flush on the front of the body from the chest down. */

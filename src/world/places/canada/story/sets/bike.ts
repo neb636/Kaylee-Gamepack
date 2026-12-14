@@ -142,7 +142,7 @@ export const MOUNTAIN: FilmSet<MountainSet> = {
     const reach = 4.6
     parts.push(P.cyl(0.07, 0.12, reach, '#7E553E', { at: [-reach / 2, 4.1, 0], rot: [0, 0, Math.PI / 2 + 0.08] }, 6))
     for (let i = 0; i < 6; i++) parts.push(P.cone(0.55 - i * 0.05, 0.9, i % 2 ? '#4FA474' : '#46986A', { at: [-0.7 - i * 0.68, 3.95 - i * 0.03, (i % 2 ? 0.18 : -0.18)], rot: [0, 0, Math.PI / 2 + 0.25] }, 7))
-    tree.add(solid(merge(parts), s.bag, 1.8))
+    tree.add(solid(merge(parts), s.bag))
     tree.position.set(bx, by, bz)
     // (Its local -x points at the middle of the pool's near water.)
     const [mx, mz] = pool.xz(1.4, 9.6)
@@ -160,7 +160,7 @@ export const MOUNTAIN: FilmSet<MountainSet> = {
       const [lx, lz] = pool.xz(-6 + ((i * 3.7) % 11), 2 + ((i * 2.3) % 8))
       leaves.push(P.cyl(0.16, 0.16, 0.02, [FALL.red, FALL.gold, FALL.orange][i % 3], { at: [lx, course.poolY + 0.02, lz], scale: [1.3, 1, 0.8], rot: [0, i, 0] }, 7))
     }
-    root.add(solid(merge(leaves), s.bag, 0))
+    root.add(solid(merge(leaves), s.bag))
 
     return { mtn, course, top, pool, bike, ride: null, cone, coneAt, lookout, poolAt, monty: null }
   },
