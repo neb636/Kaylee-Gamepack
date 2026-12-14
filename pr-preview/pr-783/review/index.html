@@ -36,36 +36,18 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 .solo img{width:100%;border-radius:12px;display:block;background:var(--lav)}
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body><main>
-<span class="chip">Check-in Play it</span>
+<span class="chip">Check-in fix</span>
 <h1>Nan's rice farm: a golden, sunny look</h1>
-<p class="kaylee">Nan's rice farm gets a warm, animated-film look, with moving rice, leafy trees, turquoise water, and sunlit shadows.</p>
-
-<h2>Watch</h2><figure><video src="reel/nan-rice-golden.mp4" poster="" controls playsinline muted autoplay loop></video>
-<figcaption>Nan rice golden · 30 s</figcaption></figure>
+<p class="kaylee">Up to date with today's game. The golden look is still a switch you turn on (Golden look, below); without it the farm looks and plays as it does now.</p>
 
 
+<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/rice-day.jpg" alt="Before: The rice farm" loading="lazy"><span>Before</span></div><div><img src="pics/rice-golden.jpg" alt="After: The rice farm" loading="lazy"><span>After</span></div>
+<figcaption><b>The rice farm</b>: Left: today's look. Right: the golden look.</figcaption></figure></div>
 
 
-<h2>New vs live</h2><p class="meta">Play a scene for 5 seconds or more, with some dragging and tapping, then come back: how it ran shows here. Live is optional.</p>
-<div class="card scene" data-hash="#/world/thailand/hub/map"><h3>Thailand: The Thailand map</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/hub/map">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=783#/world/thailand/hub/map">Play live<b class="fps" data-side="live"></b></a></div>
-<p class="meta say"></p></div>
-<div class="card scene" data-hash="#/world/thailand/hub/wardrobe"><h3>Thailand: Your wardrobe</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/hub/wardrobe">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=783#/world/thailand/hub/wardrobe">Play live<b class="fps" data-side="live"></b></a></div>
-<p class="meta say"></p></div>
-<div class="card scene" data-hash="#/world/thailand/mall-trip/invite"><h3>Mall Day at ICONSIAM: Mom asks</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/mall-trip/invite">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=783#/world/thailand/mall-trip/invite">Play live<b class="fps" data-side="live"></b></a></div>
-<p class="meta say"></p></div>
-<div class="card scene" data-hash="#/world/thailand/mall-trip/blocks"><h3>Mall Day at ICONSIAM: Little Land</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/mall-trip/blocks">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=783#/world/thailand/mall-trip/blocks">Play live<b class="fps" data-side="live"></b></a></div>
-<p class="meta say"></p></div>
-<div class="card scene" data-hash="#/world/thailand/nan-trip/invite"><h3>Road Trip to Nan: Mom asks</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/nan-trip/invite">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=783#/world/thailand/nan-trip/invite">Play live<b class="fps" data-side="live"></b></a></div>
-<p class="meta say"></p></div>
-<div class="card scene" data-hash="#/world/thailand/nan-trip/mushrooms"><h3>Road Trip to Nan: Baan Huanam Mushroom Farm</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/nan-trip/mushrooms">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=783#/world/thailand/nan-trip/mushrooms">Play live<b class="fps" data-side="live"></b></a></div>
-<p class="meta say"></p></div><p><a href="https://us.posthog.com/project/627364/activity/explore#q=%7B%22kind%22%3A%22DataTableNode%22%2C%22full%22%3Atrue%2C%22source%22%3A%7B%22kind%22%3A%22EventsQuery%22%2C%22event%22%3A%22perf_report%22%2C%22select%22%3A%5B%22timestamp%22%2C%22properties.build%22%2C%22properties.verdict%22%2C%22properties.fps%22%2C%22properties.slow_pct%22%2C%22properties.gpu_ms%22%2C%22properties.touch_ms%22%2C%22properties.touch_worst_ms%22%2C%22properties.quality_drops%22%2C%22properties.place%22%2C%22properties.activity%22%2C%22properties.section%22%2C%22properties.device%22%2C%22properties.run%22%2C%22properties.link%22%5D%2C%22where%22%3A%5B%22properties.build%20%3D%20'pr-783'%20or%20toString(properties.review)%20%3D%20'783'%22%5D%2C%22orderBy%22%3A%5B%22timestamp%20DESC%22%5D%2C%22after%22%3A%22-30d%22%7D%7D">More in PostHog</a></p>
-<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/nan-trip/rice?round=plant&amp;look=golden">Plant</a> <a class="pill" href="../#/world/thailand/nan-trip/rice?round=harvest&amp;look=golden">Harvest</a></p>
+
+
+<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/nan-trip/rice?round=plant&amp;look=golden">Golden look</a> <a class="pill" href="../#/world/thailand/nan-trip/rice?round=harvest&amp;look=golden">Golden rice to cut</a> <a class="pill" href="../#/world/thailand/nan-trip/rice?round=plant&amp;look=day">Today's look</a></p>
 </main>
 <script>
 const qs=[],titles=[]
@@ -86,52 +68,4 @@ document.getElementById('copy')?.addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(a);document.getElementById('done').textContent='Copied. Paste it as a comment on the PR.'}
   catch{const t=document.getElementById('answers');t.value=a;t.style.display='block';t.select();document.getElementById('done').textContent='Copy the text below, then paste it on the PR.'}})
 
-{const compareScene=function compareScene(entries, hash, build, commit) {
-  const plain = (h) => {
-    try {
-      return decodeURIComponent(h)
-    } catch {
-      return h
-    }
-  }
-  // What the link opened: the newest launch from it, and the first scene measured in that launch.
-  const opened = (b) => {
-    const all = entries.filter((e) => e.build === b && plain(e.entry) === plain(hash)).sort((x, y) => y.at - x.at)
-    return all.filter((e) => e.run === all[0].run).sort((x, y) => x.n - y.n)[0]
-  }
-  const pr = opened(build)
-  if (pr && commit && pr.commit !== commit.slice(0, 9)) return { live: opened('main'), say: 'this PR changed since you played it: play new again', worse: false }
-  let live = opened('main')
-  // The link went on to another scene in one of them, or live was never opened from here: any live visit to that scene.
-  if (pr && live?.scene !== pr.scene) live = entries.filter((e) => e.build === 'main' && e.scene === pr.scene).sort((x, y) => y.at - x.at)[0]
-  const off = (e) => e && e.verdict === null
-  let say = ''
-  if (off(pr) || off(live)) say = (off(pr) ? pr : live).hz <= 32 ? 'Low Power Mode was on: turn it off and play again' : 'the link fixes the frame rate or quality'
-  else if (pr) {
-    const words = []
-    if (live) {
-      const d = Math.round(pr.fps) - Math.round(live.fps)
-      words.push(Math.abs(d) < 3 ? 'same frame rate' : `${Math.abs(d)} fps ${d < 0 ? 'slower' : 'faster'}`)
-      // A frame rate can be the same while the GPU runs behind her finger. (A report from before this was measured has neither.)
-      if (pr.touch && live.touch) {
-        const t = pr.touch - live.touch
-        words.push(Math.abs(t) < 15 ? 'same touch delay' : `${t > 0 ? 'laggier' : 'quicker'} to the touch (${live.touch} → ${pr.touch} ms)`)
-      }
-      if (pr.gpu && live.gpu && pr.gpu - live.gpu >= 4 && pr.gpu >= live.gpu * 1.5) words.push(`the GPU works harder (${live.gpu} → ${pr.gpu} ms)`)
-      if (pr.drops > live.drops) words.push('picture got blurrier to keep up')
-      else if (pr.drops < live.drops) words.push('picture stays sharper')
-    } else if (pr.drops) words.push('picture got blurrier to keep up')
-    if (pr.freeze >= 150 && pr.freeze - (live?.freeze ?? 0) >= 75) words.push(`froze for ${(pr.freeze / 1000).toFixed(1)} s under your finger`)
-    say = words.join(', ')
-  }
-  return { pr, live, say, worse: /slower|blurrier|laggier|harder|froze/.test(say) }
-}
-let commit=''
-const fill=()=>{let all=[];try{const v=JSON.parse(localStorage.getItem('gamepack.perf')||'[]');if(Array.isArray(v))all=v}catch{}
-  document.querySelectorAll('.scene').forEach(c=>{const r=compareScene(all,c.dataset.hash,"pr-783",commit)
-    for(const side of ['pr','live']){const b=c.querySelector('[data-side='+side+']');if(b)b.textContent=r[side]?Math.round(r[side].fps)+' fps':''}
-    const old=r.live&&Date.now()-r.live.at>864e5?' (live from '+new Date(r.live.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})+')':''
-    const p=c.querySelector('.say');p.textContent=r.say?r.say[0].toUpperCase()+r.say.slice(1)+old:'';p.classList.toggle('warn',r.worse)})}
-const check=()=>fetch('../commit.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{commit=/^[0-9a-f]{9,40}\s*$/.test(t)?t.trim():'';fill()}).catch(()=>{})
-fill();check();addEventListener('pageshow',e=>e.persisted&&check());addEventListener('pageshow',fill);addEventListener('storage',fill);document.addEventListener('visibilitychange',fill)}
 </script></body></html>

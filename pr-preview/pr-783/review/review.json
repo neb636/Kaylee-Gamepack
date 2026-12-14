@@ -1,17 +1,15 @@
 {
   "title": "Nan's rice farm: a golden, sunny look",
-  "checkIn": "Play it",
-  "kaylee": "Nan's rice farm gets a warm, animated-film look, with moving rice, leafy trees, turquoise water, and sunlit shadows.",
+  "checkIn": "fix",
+  "kaylee": "Up to date with today's game. The golden look is still a switch you turn on (Golden look, below); without it the farm looks and plays as it does now.",
   "questions": [],
-  "tableReads": [],
-  "reels": [
-    {
-      "name": "nan-rice-golden",
-      "moments": ["nan-plant", "nan-shoo", "nan-thresh"]
-    }
-  ],
   "links": [
-    { "label": "Plant", "hash": "#/world/thailand/nan-trip/rice?round=plant&look=golden" },
-    { "label": "Harvest", "hash": "#/world/thailand/nan-trip/rice?round=harvest&look=golden" }
-  ]
+    { "label": "Golden look", "hash": "#/world/thailand/nan-trip/rice?round=plant&look=golden" },
+    { "label": "Golden rice to cut", "hash": "#/world/thailand/nan-trip/rice?round=harvest&look=golden" },
+    { "label": "Today's look", "hash": "#/world/thailand/nan-trip/rice?round=plant&look=day" }
+  ],
+  "pictures": [
+    { "title": "The rice farm", "before": "pics/rice-day.jpg", "after": "pics/rice-golden.jpg", "caption": "Left: today's look. Right: the golden look." }
+  ],
+  "scenes": false
 }
