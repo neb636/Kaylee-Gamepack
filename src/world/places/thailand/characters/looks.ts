@@ -70,10 +70,7 @@ export const PATIENT_LOOKS = {
   pony: {
     species: 'pony', sculpted: true, height: 0.98, fur: '#ECA47E', light: '#FFF0DC', dark: '#814D48', ear: '#FA9798',
     mane: ['#783D3D', '#AC5C48'], hair: 'medium', lashes: true,
-    eye: {
-      color: '#864533', width: 0.95, height: 0.885, irisX: 0.3, iris: 0.84, irisY: -0.22, pupil: 0.61,
-      hood: 0.2, cheek: 0, shine: 0.8, tilt: -4, y: -0.095, lashCount: 3, lashLength: 0.85, brow: { gap: 1.35 },
-    },
+    eye: { color: '#864533', width: 1.12, height: 1.2, iris: 1, pupil: 0.73, irisX: 0.32, irisY: -0.13, y: -0.095, tilt: 5, lashCount: 3, lashLength: 0.85, brow: { gap: 1.35 } },
   },
   elephant: { species: 'elephant', height: 0.92, chub: 1.25, fur: '#B9B3D6', light: '#E4E0F2', dark: '#9C95C4', ear: '#FFB8CC', lashes: true },
 } as const satisfies Record<string, Look>
