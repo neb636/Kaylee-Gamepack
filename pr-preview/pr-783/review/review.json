@@ -1,7 +1,7 @@
 {
   "title": "Nan's rice farm: rainy season",
   "checkIn": "Play it",
-  "kaylee": "Nan as it usually is: a bright white overcast, cloud lying on the green ridges, mist in the valley, lush wet greens, and paddies that mirror the sky. It's still behind the switch (Rainy-season farm, below); without it the farm looks and plays as it does now. The old reel showed the sunny look, so it's gone; the pictures compare the two.",
+  "kaylee": "Nan as it usually is: a bright white overcast, cloud lying on the green ridges, mist in the valley, lush wet greens, and paddies that mirror the sky. The water is no longer pool blue anywhere: silvery-pink in the rainy look, silty grey-green in the everyday look Kaylee plays now. The rest is still behind the switch (Rainy-season farm, below).",
   "questions": [
     "Bright white sky like this, or greyer and moodier?",
     "A light drizzle now and then, or keep rain for the little rain cloud?"
@@ -20,7 +20,7 @@
       "hash": "#/world/thailand/nan-trip/rice?round=deck&look=golden"
     },
     {
-      "label": "Today's look",
+      "label": "Everyday look's new water",
       "hash": "#/world/thailand/nan-trip/rice?round=plant&look=day"
     }
   ],
@@ -30,6 +30,12 @@
       "before": "pics/rice-sunny.jpg",
       "after": "pics/rice-rainy.jpg",
       "caption": "Left: the sunny golden look you saw. Right: rainy season."
+    },
+    {
+      "title": "The water, in the everyday look",
+      "before": "pics/water-blue.jpg",
+      "after": "pics/water-silty.jpg",
+      "caption": "Pool blue before; now a silty grey-green like the paddies in your photos. This one is what Kaylee plays without the switch."
     },
     {
       "title": "Ripe rice",
