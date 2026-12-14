@@ -15,7 +15,7 @@ import { installDaylight } from './look'
 import { frameLoop, slowFrame } from './loop'
 import { PerfHud } from './perf'
 import { PerfReport } from './perfReport'
-import { acquireRenderer, dropRenderer, multisample, releaseRenderer, warmUp } from './renderer'
+import { acquireRenderer, dropRenderer, multisample, prime, releaseRenderer, warmUp } from './renderer'
 import { MAP_TOUCH_ID, ROAM, ROAM_ID, type Roamable } from './roam'
 import { timesLag } from '../../posthog'
 import { feelLab } from '../kit/knobs'
@@ -163,7 +163,9 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     // `?dpr=N` fixes the pixel ratio (and turns off the slow-device drop below), to test whether it causes a stutter.
     const dprParam = Number(flag('dpr'))
     const fixedDpr = dprParam > 0 ? dprParam : 0
-    let dpr = fixedDpr || Math.min(window.devicePixelRatio || 1, 2)
+    // A phone draws at 1.75x: 23% fewer pixels than 2x, and its own screen is so fine (3x) that you can't tell.
+    const finest = window.devicePixelRatio >= 3 && Math.min(screen.width, screen.height) < 600 ? 1.75 : 2
+    let dpr = fixedDpr || Math.min(window.devicePixelRatio || 1, finest)
     // Every world starts with the best edges (4x multisampling); a slow device gives that up first, below.
     let msaa = multisample(renderer, true)
     const msaaHeld = flag('aa') === 'msaa'
@@ -229,6 +231,8 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
           const t1 = performance.now()
           world.render()
           const t2 = performance.now()
+          // (Hidden since the first drawing out of sight, below.)
+          if (canvas.style.visibility) canvas.style.visibility = ''
           report?.frame(now, !idle && !camLab.frozen, t1 - t0, t2 - t1, world.stats.calls, world.stats.tris)
           if (perf) {
             perf.frame(now, { update: t1 - t0, render: t2 - t1, calls: world.stats.calls, tris: world.stats.tris, dpr, programs: renderer.info.programs?.length ?? 0, finger: fingers.size > 0, note: world.perfNote?.() ?? '' }, { m: world.rig.camera.matrixWorld.elements, focus: world.perfFocus?.() ?? null })
@@ -280,7 +284,9 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     let compiled = false
     const ready = warmUp(renderer, world.scene, world.rig.camera)
     ready.then(() => (compiled = true), () => (compiled = true))
-    ready.then(begin, begin)
+    // Then draw it all once out of sight, or the first frame does that work with the game already moving (renderer.ts).
+    canvas.style.visibility = 'hidden'
+    ready.then(() => (gone ? undefined : prime(renderer, world.scene, world.rig.camera))).then(begin, begin)
 
     // ---- Taps and drags (the anchors call the same tracker) ----
     // In screen pixels of the world (the camera lab can show it scaled down, as an iPad inside a desktop window).
