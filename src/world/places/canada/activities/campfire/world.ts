@@ -36,12 +36,12 @@ import { knobs, watch } from '../../../../kit/knobs'
 import type { AnchorInfo } from '../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { flag } from '../../../../engine3d/flags'
+import { measureEyes } from '../../../../engine3d/characters/face'
 import type { FilmActor } from '../../../../engine3d/characters/actor'
 import { Letterbox, type CineFrame } from '../../../../engine3d/cinema'
 import { Bag } from '../../../../engine3d/dispose'
 import { FilmPlayer, lineSeconds, type FilmShot, type FilmState } from '../../../../engine3d/film'
 import { blobShadow, merge, P, solid } from '../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { Particles } from '../../../../engine3d/particles'
 import { applyBands, makeLights } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
@@ -430,7 +430,7 @@ export class FlashlightStatues implements World3D {
     this.mallow = new Mallow(bag)
     scene.add(this.spit.root, this.mallow.root)
     // (Monty's giant one waits on top of the bag.)
-    this.giantOnBag = solid(P.cyl(0.085 * GIANT, 0.085 * GIANT, 0.14 * GIANT, '#FFFDF8', { rot: [0.2, 0, 0.12] }, 18), bag, 1.8)
+    this.giantOnBag = solid(P.cyl(0.085 * GIANT, 0.085 * GIANT, 0.14 * GIANT, '#FFFDF8', { rot: [0.2, 0, 0.12] }, 18), bag)
     this.bagTop(this.giantOnBag.position).y += 0.06
     this.giantOnBag.visible = false
     scene.add(this.giantOnBag)
@@ -1482,7 +1482,6 @@ export class FlashlightStatues implements World3D {
     this.h = h
     this.tall = h > w
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
     this.light.corner = this.tall ? { x: 0.56, y: -0.76, d: 2.3 } : { x: 0.7, y: -0.64, d: 1.75 }
     if (!this.finger) {
@@ -2082,18 +2081,11 @@ function denEyes(bag: Bag) {
 function sunglasses(a: FilmActor, bag: Bag) {
   const r = a.rig
   const g = new Group()
-  const box = new Vector3()
-  r.eyes.traverse((o) => {
-    const geo = (o as Mesh).geometry
-    if (!geo) return
-    geo.computeBoundingBox()
-    if (geo.boundingBox) box.max(geo.boundingBox.max)
-  })
-  const ex = Math.max(0.05, box.x * 0.8)
+  const { x: ex, z } = measureEyes(r)
   const rr = ex * 0.62
-  const lens = (s: number) => P.cyl(rr, rr, 0.02, '#2B2340', { at: [s * ex, 0, box.z + 0.015], rot: [Math.PI / 2, 0, 0] }, 18)
-  const frame = (s: number) => P.torus(rr, rr * 0.16, '#FF6FA6', { at: [s * ex, 0, box.z + 0.02] })
-  const geo = merge([lens(-1), lens(1), frame(-1), frame(1), P.capsule(rr * 0.12, ex * 0.5, '#FF6FA6', { at: [0, rr * 0.2, box.z + 0.03], rot: [0, 0, Math.PI / 2] }), P.sphere(rr * 0.2, '#FFFFFF', { at: [-ex + rr * 0.35, rr * 0.35, box.z + 0.035], scale: [1, 1, 0.3] }), P.sphere(rr * 0.2, '#FFFFFF', { at: [ex + rr * 0.35, rr * 0.35, box.z + 0.035], scale: [1, 1, 0.3] })])
+  const lens = (s: number) => P.cyl(rr, rr, 0.02, '#2B2340', { at: [s * ex, 0, z + 0.015], rot: [Math.PI / 2, 0, 0] }, 18)
+  const frame = (s: number) => P.torus(rr, rr * 0.16, '#FF6FA6', { at: [s * ex, 0, z + 0.02] })
+  const geo = merge([lens(-1), lens(1), frame(-1), frame(1), P.capsule(rr * 0.12, ex * 0.5, '#FF6FA6', { at: [0, rr * 0.2, z + 0.03], rot: [0, 0, Math.PI / 2] }), P.sphere(rr * 0.2, '#FFFFFF', { at: [-ex + rr * 0.35, rr * 0.35, z + 0.035], scale: [1, 1, 0.3] }), P.sphere(rr * 0.2, '#FFFFFF', { at: [ex + rr * 0.35, rr * 0.35, z + 0.035], scale: [1, 1, 0.3] })])
   const mesh = new Mesh(bag.add(geo), bag.add(new MeshBasicMaterial({ vertexColors: true })))
   g.add(mesh)
   g.position.copy(r.eyes.position)

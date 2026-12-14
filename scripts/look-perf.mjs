@@ -1,7 +1,7 @@
 // What each look (engine3d/look.ts) costs to draw, on the same route through the same scenes: milliseconds per frame
 // on this Mac's real GPU, plus draw calls and triangles.
 //
-//   npm run build && node scripts/look-perf.mjs [--looks=ink,soft,golden] [--only=map,barber] [--rounds=2]
+//   npm run build && node scripts/look-perf.mjs [--looks=day,golden] [--only=map,barber] [--rounds=2]
 //                                              [--variant=cheap:golden:shadowEvery:2] [--out=qa-output/look-perf]
 //
 // The route: every look opens the same scene on a fake clock with the same random numbers, settles for 3 s of game
@@ -25,7 +25,7 @@ const variants = args.filter((a) => a.startsWith('--variant=')).map((a) => {
   const [name, look, ...soft] = a.slice(10).split(':')
   return { name, look, soft: soft.join(':') }
 })
-const LOOKS = [...(flag('looks') ?? (variants.length ? '' : 'ink,soft,golden')).split(',').filter(Boolean).map((look) => ({ name: look, look, soft: '' })), ...variants]
+const LOOKS = [...(flag('looks') ?? (variants.length ? '' : 'day,golden')).split(',').filter(Boolean).map((look) => ({ name: look, look, soft: '' })), ...variants]
 const looks = LOOKS.map((l) => l.name)
 const only = flag('only')?.split(',')
 const ROUNDS = Number(flag('rounds')) || 2

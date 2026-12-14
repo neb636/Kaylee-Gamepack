@@ -58,10 +58,10 @@ export type ChinaFriend = 'houhou' | 'yeye' | 'baobao' | 'doudou'
 export const CHINA_LOOKS: Record<ChinaFriend, Look> = {
   /** Hou Hou: a cheeky little golden monkey boy, cream hands, feet and tummy. houhou.ts gives him his sky-blue face, snub
    *  nose, small golden ruff and tuft, smooth running legs, a long whippy tail and Ye Ye's lantern. */
-  houhou: { species: 'monkey', height: 0.92, fur: C.monkeyFur, light: C.monkeyCream, dark: C.monkeyBrown, ear: C.monkeyCream, eye: { brow: null } },
+  houhou: { species: 'monkey', height: 0.92, fur: C.monkeyFur, light: C.monkeyCream, dark: C.monkeyBrown, ear: C.monkeyCream, eye: { brow: { style: 'bold', color: C.monkeyBrown, gap: 1.65, angle: 3, length: 0.99, thickness: 1.22, arch: 0.31, inner: 0.64 } } },
   /** Ye Ye: Hou Hou's great-grandpa, the wall-keeper: the same monkey, old and pale gold, a cane in one hand (the rig's
    *  own, in his left), a little stooped. yeye.ts gives him his face, the long white beard, bushy brows and the lantern. */
-  yeye: { species: 'monkey', height: 1.0, chub: 1.06, fur: C.oldFur, light: C.oldCream, dark: C.monkeyBrown, ear: C.oldCream, extras: ['cane'], eye: { brow: null } },
+  yeye: { species: 'monkey', height: 1.0, chub: 1.06, fur: C.oldFur, light: C.oldCream, dark: C.monkeyBrown, ear: C.oldCream, extras: ['cane'], eye: { brow: { style: 'bushy', color: C.beard, thickness: 2.05, gap: 1.62, angle: -5, length: 1.31, arch: 0.36, peak: 0.42, hairs: 1, soft: 0.4 } } },
   /** Bao Bao: a round baby panda girl with a big happy open mouth and lashes; friends.ts ties her pink bow on. */
   baobao: { species: 'panda', height: 0.8, chub: 1.22, fur: C.pandaCream, light: C.pandaFluff, dark: C.pandaDark, ear: C.pandaSoft, lashes: true, open: true },
   /** Dou Dou: a fluffy golden Pekingese girl in her red vest, long floppy ears a shade darker, a big happy open mouth;
@@ -69,9 +69,8 @@ export const CHINA_LOOKS: Record<ChinaFriend, Look> = {
   doudou: { species: 'puppy', height: 0.8, chub: 1.12, fur: C.pupFur, light: C.pupCream, dark: C.pupNose, ear: C.pupShade, outfit: { kind: 'tee', color: C.vest }, lashes: true, open: true },
 }
 
-/** The tortoise in Ye Ye's memory (the Great Wall's story film): a little green tortoise who'd need a year to walk the
- *  whole wall. Pure data, so the film (activities/wall/story.ts) and the character lab build the same one. */
-export const WALL_TORTOISE: Look = { species: 'tortoise', height: 0.55, fur: '#9CCB78', light: '#F6EDC6', dark: '#8E5A34', ear: '#DDA25E' }
+/** The Great Wall tortoise in the character lab. */
+export const WALL_TORTOISE: Look = { species: 'tortoise', sculpted: true, height: 0.55, chub: 1.18, fur: '#9CCB78', light: '#F6EDC6', dark: '#8E5A34', ear: '#DDA25E', lashes: true }
 
 /** Their voices (cast.json). */
 export const CHINA_VOICES: Record<ChinaFriend, string> = { houhou: 'houhou', yeye: 'yeye', baobao: 'baobao', doudou: 'doudou' }

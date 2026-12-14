@@ -1,28 +1,24 @@
 // Kaylee as a modelled vinyl toy (docs/3d-models.md): a Tripo3D mesh split in Blender into the same pivots the
 // code-built toys have (body, head at the neck, arms at the shoulders, tail at its root, eyes), plus a leg at each hip,
-// so every walk, wave and pose in avatar.ts works on it. What she wears is fitted to her shape (model-wear.ts). The model's own texture is lit with the shared toon bands and
-// every piece gets the usual ink outline.
+// so every walk, wave and pose in avatar.ts works on it. What she wears is fitted to her shape (model-wear.ts). The model's own texture is lit with the shared toon bands.
 //
 // She is the game's Kaylee: Place.tsx waits for the GLB (kayleeReady) before any Thailand scene builds, and every
 // Kaylee after that clones it. She is the only Kaylee there is (the code-built unicorn she used to be is gone).
 import { Group, Mesh, MeshToonMaterial, Vector3, Vector4, type BufferGeometry, type Object3D, type Texture } from 'three'
-import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { Bag } from '../../../engine3d/dispose'
 import { blobShadow, P, solid } from '../../../engine3d/geo'
-import { hullGeometry, outlineMaterial } from '../../../engine3d/outline'
+import { canGlow, weldedHull } from '../../../engine3d/glow'
 import { toonGradient } from '../../../engine3d/toon'
 import type { Rig } from '../../../engine3d/characters/animal'
 import { buildClosetItem } from './closet'
 import { along, HOOF, modelWardrobe, onTunic } from './model-wear'
 import { DEFAULT_PAINT, PAINTS, type PaintColor, type PaintPart } from './style'
+import { glbModel } from './glb'
 import url from './models/kaylee.glb?url'
 
 /** The cream around her painted eyes: the lids that sweep down over them when she blinks. */
 const LID = '#F6E2DF'
-/** Her ink width before TUNE.outline (0.6): 1.08 px on screen, under half the code-built toys' line (Dad's pick in the
- *  lab, 0.45 of 3 px), so it stays a fine edge on the scanned shape instead of tracing every crease where her hair and
- *  sleeves meet. */
-const PX = 1.8
 /** How far each arm's swing plane turns forward (radians; see buildModelRig). */
 const ARM_TILT = 2.0
 /** Meters the face's smoothed hull stands off the surface (smoothHull). */
@@ -30,32 +26,21 @@ const HULL_LIFT = 0.004
 /** How much bigger she stands than the 1 m model (Dad, 2026-10-25: she looked small next to the family). Everything
  *  on her (outfits, socks, what she holds) is inside the scaled root, so it grows with her. */
 export const KAYLEE_SIZE = 1.25
-/** Where the arms were cut off the body in Blender (|x|, meters; docs/3d-models.md step 2). */
-const SHOULDER_CUT = 0.105
-/** And the legs, under the skirt (y). */
-const HIP_CUT = 0.17
-/** Meters the ink is drawn nearer the camera than the hull really is (outlineMaterial's bias). */
+/** Meters the hair's glow is drawn nearer the camera than its hull really is, so the bangs keep their line where they
+ *  rest on the forehead. */
 const HULL_BIAS = 0.007
 
-let model: GLTF | null = null
-let ready: Promise<GLTF> | null = null
+/** The GLB, loaded once (glb.ts); the character lab can load it again when the file changes. */
+export const kayleeGlb = glbModel(url, 'kaylee.glb', 'kayleeReady')
 
 /** The loaded model. Thailand's Place and the character lab wait for kayleeReady() before they build anything. */
 export function kayleeModel(): GLTF {
-  if (!model) throw new Error('kaylee.glb is not loaded yet: wait for kayleeReady() first')
-  return model
+  return kayleeGlb.get()
 }
 
 /** Resolves once she's loaded. If the GLB can't be fetched it rejects, and the next call tries again. */
 export function kayleeReady(): Promise<GLTF> {
-  ready ??= new GLTFLoader().loadAsync(url).then(
-    (g) => (model = g),
-    (e) => {
-      ready = null
-      throw e
-    },
-  )
-  return ready
+  return kayleeGlb.ready()
 }
 
 const materials = new Map<Texture, MeshToonMaterial>()
@@ -67,6 +52,11 @@ function toonFor(map: Texture) {
     materials.set(map, m)
   }
   return m
+}
+/** The character lab, done with a model it loaded again: drops (and frees) the toon material made for its texture. */
+export function forgetTexture(map: Texture) {
+  materials.get(map)?.dispose()
+  materials.delete(map)
 }
 
 // ---------------------------------------------------------------- painting her (the wardrobe's paint pots)
@@ -182,17 +172,14 @@ export function paintedToon(map: Texture, parts: PaintPart[], colors: Record<Pai
   return m
 }
 
-/** Her cut caps (the shoulders and the hips, in model meters): no ink on them. */
-const onHerCuts = (x: number, y: number) => (Math.abs(Math.abs(x) - SHOULDER_CUT) < 0.002 && y > 0.34 && y < 0.46) || Math.abs(y - HIP_CUT) < 0.001
-
-/** Where a modelled toy was cut apart in Blender (x, y, z in the mesh's own model meters): those caps get no ink. */
+/** Where a modelled toy was cut apart in Blender (x, y, z in the mesh's own model meters): those caps get no glow. */
 export type OnCut = (x: number, y: number, z?: number) => boolean
 
-/** The outline hull for a scanned-looking mesh: outline.ts's welded copy, smoothed (Taubin: a shrink step and a
- *  slightly bigger grow step, so it keeps its size). The ink then follows the shape instead of every low-poly zigzag
+/** The glow's hull for a scanned-looking mesh: glow.ts's welded copy, smoothed (Taubin: a shrink step and a
+ *  slightly bigger grow step, so it keeps its size). The line then follows the shape instead of every low-poly zigzag
  *  on the hair tips and bangs, and its normals stop pointing every which way in tight creases. */
 function smoothHull(geometry: BufferGeometry, rounds: number, lift: number, onCut: OnCut | null) {
-  const g = hullGeometry(geometry)
+  const g = weldedHull(geometry)
   const pos = g.attributes.position.array as Float32Array
   const original = pos.slice()
   const idx = g.index!.array
@@ -225,8 +212,8 @@ function smoothHull(geometry: BufferGeometry, rounds: number, lift: number, onCu
   }
   g.computeVertexNormals()
   if (lift) {
-    // Smoothing sinks the hull into the surface at bumps and tips (and the ink with it): stand it back off. The face
-    // wants that: its sculpted dimples and eye sockets stay ink-free.
+    // Smoothing sinks the hull into the surface at bumps and tips (and the line with it): stand it back off. The face
+    // wants that: its sculpted dimples and eye sockets stay clear.
     const nor = g.attributes.normal.array as Float32Array
     for (let i = 0; i < pos.length; i++) pos[i] += nor[i] * lift
   } else {
@@ -234,7 +221,7 @@ function smoothHull(geometry: BufferGeometry, rounds: number, lift: number, onCu
     // under the bangs, where a smoothed hull sags below them) and is pushed out along directions that don't zigzag.
     pos.set(original)
   }
-  // No ink on the flat caps where the arms and legs were cut off: at rest the sleeve reads as one piece, and a raised
+  // No line on the flat caps where the arms and legs were cut off: at rest the sleeve reads as one piece, and a raised
   // arm shows the shoulder (a leg out in front, the hip) without a line across it.
   if (!onCut) return g
   const cut = (v: number) => onCut(original[v * 3], original[v * 3 + 1], original[v * 3 + 2])
@@ -246,35 +233,6 @@ function smoothHull(geometry: BufferGeometry, rounds: number, lift: number, onCu
   return g
 }
 
-// The smoothed hulls, worked out once per piece of the model: the house builds her on every section link, and the
-// smoothing (a neighbour set per vertex, then 12 to 36 passes) is the slow part. Clones of the model share its
-// geometries, so the piece's own geometry is the key. Kept for the session (never in a world's bag: the next world
-// draws the same ones).
-const hulls = new WeakMap<BufferGeometry, BufferGeometry>()
-function hullOf(geometry: BufferGeometry, face: boolean, onCut: OnCut | null, lift: number) {
-  let h = hulls.get(geometry)
-  if (!h) {
-    // The face gets extra rounds and stands off: the sculpted mouth's dimples otherwise poke ink ticks through.
-    h = face ? smoothHull(geometry, 18, lift, onCut) : smoothHull(geometry, 6, 0, onCut)
-    hulls.set(geometry, h)
-  }
-  return h
-}
-
-/** The toon look on a modelled toy's pieces (Kaylee's, Mom's): each texture lit with the shared toon bands, and an ink
- *  hull on every piece except the glossy eye domes (names starting with "eye"). `onCut` as in smoothHull; `px` is the
- *  ink's width before TUNE.outline (Kaylee's PX by default). `faceLift` is how far the face's hull stands off it (model
- *  meters): that gap is drawn as ink too, so on a face that is the whole head's silhouette (Dad's, ears and all) it
- *  shows as a heavier line round the head than on the body. */
-/** One smoothed ink hull for `geometry` (a `face`'s gets the extra rounds and `lift`): for a shape made of several
- *  pieces that should share one line (Dad's bald head: his face and his scalp, dad-model.ts). */
-export function inkHull(geometry: BufferGeometry, face: boolean, onCut: OnCut | null, px = PX, lift = HULL_LIFT) {
-  const hull = new Mesh(hullOf(geometry, face, onCut, lift), outlineMaterial(px))
-  hull.userData.hull = px
-  hull.userData.hullBias = 0
-  return hull
-}
-
 /** A modelled piece's texture, lit with the shared toon bands. */
 export function toonPiece(m: Mesh) {
   const map = (m.material as { map?: Texture | null }).map
@@ -284,19 +242,21 @@ export function toonPiece(m: Mesh) {
   }
 }
 
-export function inkPieces(meshes: Mesh[], onCut: OnCut | null, px = PX, faceLift = HULL_LIFT) {
-  for (const m of meshes) {
-    toonPiece(m)
-    // The eye domes are glossy pieces sitting in the face: no ink ring around them.
-    if (!m.name.startsWith('eye')) {
-      // The hair's line is drawn a little nearer, so the bangs keep their line where they rest on the forehead (only
-      // the hair: on the face it would bring ink up through the creases around the nose and eyes).
-      const bias = m.name.startsWith('hair') ? HULL_BIAS : 0
-      const hull = new Mesh(hullOf(m.geometry, m.name.startsWith('face'), onCut, faceLift), outlineMaterial(px, undefined, bias))
-      hull.userData.hull = px
-      hull.userData.hullBias = bias
-      m.add(hull)
-    }
+/** The toon look on a modelled toy's pieces: each texture lit with the shared toon bands. */
+export function toonPieces(meshes: Mesh[]) {
+  for (const m of meshes) toonPiece(m)
+}
+
+/** Lets a modelled toy's pieces light up (Mom's and Dad's, when the mouse is over them in the house), except the glossy
+ *  eye domes (names starting with "eye"). `onCut` as in smoothHull; `faceLift` is how far the face's hull stands off it
+ *  (model meters). The smoothing is slow (a neighbour set per vertex, then 12 to 36 passes), so it waits for the first
+ *  glow; clones of the model share its geometries, so it happens once. */
+export function glowPieces(meshes: Mesh[], onCut: OnCut | null, faceLift = HULL_LIFT) {
+  for (const { geometry, name } of meshes) {
+    if (name.startsWith('eye')) continue
+    // The face gets extra rounds and stands off: the sculpted mouth's dimples otherwise poke through.
+    const hull = () => (name.startsWith('face') ? smoothHull(geometry, 18, faceLift, onCut) : smoothHull(geometry, 6, 0, onCut))
+    canGlow(geometry, { hull, bias: name.startsWith('hair') ? HULL_BIAS : 0 })
   }
 }
 
@@ -329,7 +289,7 @@ export function buildModelRig(gltf: GLTF, bag: Bag): Rig {
   scene.traverse((o: Object3D) => {
     if (o instanceof Mesh) meshes.push(o)
   })
-  inkPieces(meshes, onHerCuts)
+  toonPieces(meshes)
 
   const root = new Group()
   const [body, head, eyes, armL, armR, tail, legL, legR] = ['body', 'head', 'eyes', 'armL', 'armR', 'tail', 'legL', 'legR'].map(node)
@@ -353,7 +313,7 @@ export function buildModelRig(gltf: GLTF, bag: Bag): Rig {
   for (const s of [-1, 1]) {
     const lid = new Group()
     lid.position.set(s * 0.109, 0.047, 0.006)
-    lid.add(solid(P.sphere(0.058, LID, { at: [0, -0.05, 0], scale: [1, 0.95, 0.6] }), bag, PX))
+    lid.add(solid(P.sphere(0.058, LID, { at: [0, -0.05, 0], scale: [1, 0.95, 0.6] }), bag))
     lid.scale.y = 0.001
     lid.visible = false
     lids.push(lid)

@@ -39,12 +39,12 @@ import { clamp, spendHint, type Line, Timers } from '../../../../../../sdk'
 import { knobs, watch } from '../../../../../kit/knobs'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../../engine3d/camera'
+import { otterRide } from '../../../../../engine3d/characters/otter'
 import { Letterbox } from '../../../../../engine3d/cinema'
 import { FilmPlayer, type FilmState } from '../../../../../engine3d/film'
 import { Bag } from '../../../../../engine3d/dispose'
-import { Driver, type Feel } from '../../../../../engine3d/drive'
+import { Driver, RIVAL_TURN, type Feel } from '../../../../../engine3d/drive'
 import { bake, blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
-import { hullGeometry, instancedOutlineMaterial, setOutlineResolution } from '../../../../../engine3d/outline'
 import { Particles } from '../../../../../engine3d/particles'
 import { applyBands, makeLights, PAL, toon } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
@@ -72,12 +72,12 @@ const HELM = knobs('jetHelm', 'Steering the jet ski', FILE, {
   top: { value: 9.5, min: 4, max: 18, step: 0.25, label: 'Top speed', unit: 'm/s', note: 'cruising speed with her finger far ahead', main: true },
   accel: { value: 7, min: 1, max: 16, step: 0.25, label: 'Speeding up', unit: 'm/s²', note: 'how quickly it gets going (slowing down is a little quicker)' },
   coast: { value: 0.55, min: 0.05, max: 2, step: 0.05, label: 'Gliding drag', unit: '/s', note: 'how fast it slows when she lets go (lower = glides further)' },
-  turn: { value: 2.0, min: 0.5, max: 4, step: 0.05, label: 'Turn rate', unit: 'rad/s', note: 'how fast it swings round at speed (slow, it turns half as fast)', main: true },
+  turn: { value: 2.0, min: 1.2, max: 4, step: 0.05, label: 'Turn rate', unit: 'rad/s', note: 'how fast it swings round at speed (slow, it turns half as fast)', main: true },
   grip: { value: 2.0, min: 0.4, max: 10, step: 0.1, label: 'Grip', note: 'how quickly a sideways slide dies out (low = it slides round tight turns)', main: true },
   near: { value: 2.5, min: 1, max: 8, step: 0.25, label: 'Crawl when this close', unit: 'm', note: 'her finger this close to the jet ski = a crawl' },
   far: { value: 18, min: 6, max: 40, step: 0.5, label: 'Full speed from', unit: 'm', note: 'her finger this far ahead = full speed' },
-  dead: { value: 0.12, min: 0, max: 0.5, step: 0.01, label: 'Straight-ahead zone', unit: 'rad', note: 'a finger this close to straight ahead goes straight' },
-  gain: { value: 3, min: 1, max: 10, step: 0.25, label: 'Turn eagerness', unit: '×', note: 'how hard a finger off to one side asks it to turn (higher = the screen edge is a full turn, even on a phone)', main: true },
+  dead: { value: 0.12, min: 0, max: 0.25, step: 0.01, label: 'Straight-ahead zone', unit: 'rad', note: 'a finger this close to straight ahead goes straight' },
+  gain: { value: 4.5, min: 4, max: 10, step: 0.25, label: 'Turn eagerness', unit: '×', note: 'how hard a finger off to one side asks it to turn (higher = the screen edge is a full turn, even on a phone)', main: true },
   spread: { value: 2.5, min: 1, max: 5, step: 0.1, label: 'Portrait turn width', unit: '×', note: 'on a tall screen a finger at the edge is only a little off the nose: this widens it, so the edge is a full turn in portrait too' },
   square: { value: 1, min: 0, max: 1, step: 0.05, label: 'Finger squares with the camera', note: '1 = straight up the screen is straight ahead, though the camera sits to the side; 0 = it pulls toward the camera side' },
   lean: { value: 0.34, min: 0, max: 0.7, step: 0.01, label: 'Lean into turns', unit: 'rad', note: 'how far it tips into a turn at full speed' },
@@ -270,7 +270,7 @@ export class JetSki implements World3D {
   private ropeNow: { w: number; e: number; out: number }
   private floats: Float[] = []
   private floatMesh: Group
-  private floatSets: [InstancedMesh, InstancedMesh][] = []
+  private floatSets: InstancedMesh[] = []
   private stretch = { side: -1, s: 0, k: 0 }
   private boingCool = 0
 
@@ -384,7 +384,7 @@ export class JetSki implements World3D {
     this.s.lagoon.waves.height = this.waveGoal()
 
     // ---- Her jet ski with Kaylee and Dad.
-    this.feel = { top: 0, boost: 1.4, accel: 0, coast: 0, turn: 0, grip: 0, near: 0, far: 0, dead: 0, lean: 0, gain: 3 }
+    this.feel = { top: 0, boost: 1.4, accel: 0, coast: 0, turn: 0, grip: 0, near: 0, far: 0, dead: 0, lean: 0 }
     this.readFeel()
     this.d = new Driver(this.feel)
     this.ski = buildSki(bag)
@@ -436,7 +436,7 @@ export class JetSki implements World3D {
 
     // The way to go: a big pink arrow over the water by the jet ski, and a pink ring on what she's heading for.
     this.arrow = new Group()
-    this.arrow.add(solid(merge([P.prism([[-0.5, -1.1], [0.5, -1.1], [0.5, 0.15], [1.25, 0.15], [0, 1.6], [-1.25, 0.15], [-0.5, 0.15]], 0.3, PAL.hotpink, { rot: [Math.PI / 2, 0, 0] })]), bag, 3))
+    this.arrow.add(solid(merge([P.prism([[-0.5, -1.1], [0.5, -1.1], [0.5, 0.15], [1.25, 0.15], [0, 1.6], [-1.25, 0.15], [-0.5, 0.15]], 0.3, PAL.hotpink, { rot: [Math.PI / 2, 0, 0] })]), bag))
     this.arrow.visible = false
     scene.add(this.arrow)
     this.goalGlow = new Mesh(bag.add(new RingGeometry(3.4, 4.6, 40)), bag.add(new MeshBasicMaterial({ color: PAL.hotpink, transparent: true, opacity: 0.7, depthWrite: false })))
@@ -458,7 +458,7 @@ export class JetSki implements World3D {
       })
     for (let i = 0; i < 3; i++) {
       const g = new Group()
-      g.add(solid(merge([P.prism(twinkle(1), 0.24, FIREFLIES.jetski.color), P.prism(twinkle(0.45), 0.3, '#FFFFFF')]), bag, 3))
+      g.add(solid(merge([P.prism(twinkle(1), 0.24, FIREFLIES.jetski.color), P.prism(twinkle(0.45), 0.3, '#FFFFFF')]), bag))
       g.visible = false
       scene.add(g)
       this.gold.push({ g, x: 0, z: 0, y: 1.2, age: -1, high: false })
@@ -565,7 +565,7 @@ export class JetSki implements World3D {
     f.dead = HELM.dead
     f.lean = HELM.lean
     f.gain = HELM.gain
-    if (this.rival) Object.assign(this.rival.feel, f, { top: f.top * RACEK.rival * (1 - RACEK.ease) ** this.losses, grip: f.grip * 1.4, gain: 3 })
+    if (this.rival) Object.assign(this.rival.feel, f, { top: f.top * RACEK.rival * (1 - RACEK.ease) ** this.losses, grip: f.grip * 1.4, ...RIVAL_TURN })
   }
   private waveGoal() {
     // (A film is played on a calm sea.)
@@ -630,7 +630,6 @@ export class JetSki implements World3D {
     this.tall = h > w
     this.top = top
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {
@@ -1170,6 +1169,8 @@ export class JetSki implements World3D {
     }
   }
   private manWalk: { from: Vector3; to: Vector3; t: number } | null = null
+  /** 1: the jet ski man is on his jet ski (0: on the sand). */
+  private manRide = 0
   private walkMan(x: number, z: number) {
     this.manWalk = { from: this.man.root.position.clone(), to: new Vector3(x, this.groundY(x, z), z), t: 0 }
   }
@@ -1515,6 +1516,9 @@ export class JetSki implements World3D {
     this.ji.lookAt(d.x, 1, d.z)
     this.ji.update(dt, t)
     this.man.update(dt, t)
+    // On his jet ski his long tail streams out behind, clear of the seat, and his paws reach for the handlebars.
+    this.manRide += ((this.man.root.parent !== this.scene ? 1 : 0) - this.manRide) * Math.min(1, dt * 8)
+    otterRide(this.man.rig, this.manRide, t)
     if (!this.films.on && this.phase !== 'racing' && this.phase !== 'raceEnd' && this.phase !== 'countdown' && this.man.root.parent === this.scene) this.man.lookAt(d.x, 1, d.z)
     // Terns: wheeling; in the waves round they dive near her now and then.
     this.ternT -= dt
@@ -1871,20 +1875,16 @@ export class JetSki implements World3D {
       add(0, v, 0.951, -0.309, 1, v)
     }
     for (let u = -44; u <= 48; u += 2.4) add(u, 0, 0.309, 0.951, 2, u)
-    // Two instanced shapes (orange and white, every other float) with their outlines: four draw calls for the rope.
+    // Two instanced shapes (orange and white, every other float): two draw calls for the rope.
     // (Big enough to read as a rope of floats from across the bay: she has to see the edge coming.)
     const geo = this.bag.add(bake(new SphereGeometry(0.62, 10, 7), '#ffffff', { scale: [1, 0.8, 1] }))
-    const hull = this.bag.add(hullGeometry(geo))
     for (const c of ['#FF8A2E', '#FFFFFF']) {
       const n = Math.ceil(this.floats.length / 2)
       const mesh = this.bag.add(new InstancedMesh(geo, toon(c), n))
-      const line = this.bag.add(new InstancedMesh(hull, instancedOutlineMaterial(2), n))
-      for (const m of [mesh, line]) {
-        m.instanceMatrix.setUsage(DynamicDrawUsage)
-        m.frustumCulled = false
-        this.floatMesh.add(m)
-      }
-      this.floatSets.push([mesh, line])
+      mesh.instanceMatrix.setUsage(DynamicDrawUsage)
+      mesh.frustumCulled = false
+      this.floatMesh.add(mesh)
+      this.floatSets.push(mesh)
     }
   }
   private placeRope(t: number) {
@@ -1915,14 +1915,12 @@ export class JetSki implements World3D {
       if (!inSquare || shore <= 0.8) return
       const k = i % 2
       fm.makeTranslation(x, this.water(x, z) - 0.05 + Math.sin(t * 2 + i) * 0.03, z)
-      for (const m of this.floatSets[k]) m.setMatrixAt(shown[k], fm)
+      this.floatSets[k].setMatrixAt(shown[k], fm)
       shown[k]++
     })
-    this.floatSets.forEach(([mesh, line], k) => {
-      for (const m of [mesh, line]) {
-        m.count = shown[k]
-        m.instanceMatrix.needsUpdate = true
-      }
+    this.floatSets.forEach((mesh, k) => {
+      mesh.count = shown[k]
+      mesh.instanceMatrix.needsUpdate = true
     })
   }
 
@@ -2245,5 +2243,5 @@ function inside(L: Loop) {
 }
 
 function capMesh(bag: Bag, R: number) {
-  return solid(merge([P.sphere(R * 0.62, PAL.hotpink, { scale: [1, 0.55, 1] }, 14), P.cyl(R * 0.5, R * 0.5, R * 0.06, PAL.hotpink, { at: [0, -R * 0.08, R * 0.5], scale: [1, 1, 0.9] }, 14)]), bag, 2)
+  return solid(merge([P.sphere(R * 0.62, PAL.hotpink, { scale: [1, 0.55, 1] }, 14), P.cyl(R * 0.5, R * 0.5, R * 0.06, PAL.hotpink, { at: [0, -R * 0.08, R * 0.5], scale: [1, 1, 0.9] }, 14)]), bag)
 }

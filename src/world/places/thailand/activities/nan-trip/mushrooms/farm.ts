@@ -26,7 +26,7 @@ const DECK = '#C49A72'
 const GREENS = ['#86C9A0', '#5FA886', '#9DD4B0', '#6FB794', '#4E9878']
 
 /** The farmer aunty: a buffalo in a sun hat and an apron (not family: a farm's aunty, like the airport officer). */
-export const FARMER: Look = { species: 'buffalo', height: 1.42, chub: 1.12, fur: '#A99CCB', light: '#E8E2F5', dark: '#5B5578', ear: '#FFB8CC', outfit: { kind: 'blouse', color: '#8FE3C8' }, extras: ['sunhat', 'apron'], lashes: true, open: true, eye: { style: 'round', brow: { style: 'soft', color: '#3A3350', thickness: 1.5 } } }
+export const FARMER: Look = { species: 'buffalo', height: 1.42, chub: 1.12, fur: '#A99CCB', light: '#E8E2F5', dark: '#5B5578', ear: '#FFB8CC', outfit: { kind: 'blouse', color: '#8FE3C8' }, extras: ['sunhat', 'apron'], lashes: true, open: true }
 
 export interface House {
   root: Group
@@ -135,13 +135,14 @@ export function buildHouse(bag: Bag): House {
     // Moss and grass where the damp floor meets the walls, and by the door.
     ...[[-2.9, -0.2], [-1.95, -0.3], [1.35, -0.32], [2.5, -0.3], [3.0, 0.9], [-3.0, 1.2]].flatMap(([x, z], i) => tuft(x, z, 1 + 0.4 * rnd(i + 90), i % 2 ? '#7FB98A' : '#93C996', i)),
   ]
-  // (The shed casts no shadow: under its roof the sun would never get in, shadows.ts. What stands in it still does.)
-  const shell = solid(merge(shed), bag, 2)
+  // (The shed casts no shadow in the golden look: under its roof the sun would never get in, shadows.ts. What stands in
+  // it still does.)
+  const shell = solid(merge(shed), bag)
   shell.userData.castShadow = false
   root.add(shell)
-  // Damp darker patches on the earth floor (no ink: they're stains, not things).
-  root.add(solid(merge(Array.from({ length: 7 }, (_, i) => P.cyl(0.35 + 0.3 * rnd(i + 70), 0.35 + 0.3 * rnd(i + 70), 0.006, FLOOR_DARK, { at: [-2.6 + i * 0.9, 0.003, 0.35 + 1.4 * rnd(i + 80)], scale: [1.6, 1, 0.7] }, 16))), bag, 0))
-  root.add(solid(merge(bagsGeo(BAGS)), bag, 2))
+  // Damp darker patches on the earth floor (stains, not things).
+  root.add(solid(merge(Array.from({ length: 7 }, (_, i) => P.cyl(0.35 + 0.3 * rnd(i + 70), 0.35 + 0.3 * rnd(i + 70), 0.006, FLOOR_DARK, { at: [-2.6 + i * 0.9, 0.003, 0.35 + 1.4 * rnd(i + 80)], scale: [1.6, 1, 0.7] }, 16))), bag))
+  root.add(solid(merge(bagsGeo(BAGS)), bag))
   // The day behind the wall, shining through the gaps.
   const day = new Mesh(bag.add(new PlaneGeometry(6.4, 3.4)), bag.add(new MeshBasicMaterial({ color: '#FFE9B8' })))
   day.position.set(0, 1.55, BACK_Z - 0.075)
@@ -161,7 +162,7 @@ export function buildHouse(bag: Bag): House {
   // The bulb hanging from the roof on its cord, with a warm glow round it (moths visit it).
   const bulb = new Group()
   bulb.position.set(BULB[0], 3.0, BULB[2])
-  bulb.add(solid(merge([P.cyl(0.006, 0.006, 3.0 - BULB[1], '#2B2330', { at: [0, -(3.0 - BULB[1]) / 2, 0] }, 5), P.cyl(0.03, 0.03, 0.05, '#4E3833', { at: [0, -(3.0 - BULB[1]) + 0.04, 0] }, 10)]), bag, 1))
+  bulb.add(solid(merge([P.cyl(0.006, 0.006, 3.0 - BULB[1], '#2B2330', { at: [0, -(3.0 - BULB[1]) / 2, 0] }, 5), P.cyl(0.03, 0.03, 0.05, '#4E3833', { at: [0, -(3.0 - BULB[1]) + 0.04, 0] }, 10)]), bag))
   const glass = new Mesh(bag.add(new SphereGeometry(0.05, 14, 10)), bag.add(new MeshBasicMaterial({ color: '#FFF0B3' })))
   glass.position.y = -(3.0 - BULB[1])
   glass.scale.y = 1.2
@@ -176,8 +177,8 @@ export function buildHouse(bag: Bag): House {
   door.position.set((DOOR.x0 + DOOR.x1) / 2, DOOR.y1 / 2, BACK_Z + 0.012)
   door.userData.pick = 'door'
   root.add(door)
-  root.add(solid(merge([P.box(0.08, DOOR.y1 + 0.08, 0.08, WOOD_DARK, { at: [DOOR.x0 - 0.04, (DOOR.y1 + 0.08) / 2, BACK_Z + 0.03] }), P.box(0.08, DOOR.y1 + 0.08, 0.08, WOOD_DARK, { at: [DOOR.x1 + 0.04, (DOOR.y1 + 0.08) / 2, BACK_Z + 0.03] }), P.box(DOOR.x1 - DOOR.x0 + 0.16, 0.08, 0.08, WOOD_DARK, { at: [(DOOR.x0 + DOOR.x1) / 2, DOOR.y1 + 0.04, BACK_Z + 0.03] })]), bag, 2))
-  const bush = solid(merge([P.sphere(0.3, '#8FD49A', { at: [0, 0.25, 0], scale: [1.2, 0.8, 0.4] }), P.sphere(0.22, '#6CC08A', { at: [0.3, 0.18, 0.02], scale: [1, 0.8, 0.4] })]), bag, 1)
+  root.add(solid(merge([P.box(0.08, DOOR.y1 + 0.08, 0.08, WOOD_DARK, { at: [DOOR.x0 - 0.04, (DOOR.y1 + 0.08) / 2, BACK_Z + 0.03] }), P.box(0.08, DOOR.y1 + 0.08, 0.08, WOOD_DARK, { at: [DOOR.x1 + 0.04, (DOOR.y1 + 0.08) / 2, BACK_Z + 0.03] }), P.box(DOOR.x1 - DOOR.x0 + 0.16, 0.08, 0.08, WOOD_DARK, { at: [(DOOR.x0 + DOOR.x1) / 2, DOOR.y1 + 0.04, BACK_Z + 0.03] })]), bag))
+  const bush = solid(merge([P.sphere(0.3, '#8FD49A', { at: [0, 0.25, 0], scale: [1.2, 0.8, 0.4] }), P.sphere(0.22, '#6CC08A', { at: [0.3, 0.18, 0.02], scale: [1, 0.8, 0.4] })]), bag)
   bush.position.set(DOOR.x0 + 0.3, 0, BACK_Z + 0.02)
   root.add(bush)
   // A soft shaft of light from the door across the floor.
@@ -197,7 +198,6 @@ export function buildHouse(bag: Bag): House {
       ...[0.16, -0.16].map((x) => P.sphere(0.018, '#FFC2D8', { at: [x * 0.4, 0.02, 0.05] }, 8)),
     ]),
     bag,
-    2,
   )
   sign.position.set(...SIGN)
   sign.userData.pick = 'sign'
@@ -212,7 +212,6 @@ export function buildHouse(bag: Bag): House {
       ...[1, -1].map((s) => P.sphere(0.012, PAL.ink, { at: [0.125, s * 0.02, 0.02] }, 8)),
     ]),
     bag,
-    1,
   )
   gecko.position.set(...GECKO)
   gecko.rotation.z = 0.25
@@ -223,7 +222,7 @@ export function buildHouse(bag: Bag): House {
   dogRoot.position.set(...DOG)
   dogRoot.rotation.y = -0.4
   dogRoot.userData.pick = 'dog'
-  dogRoot.add(solid(merge([P.sphere(0.2, '#E8B984', { at: [0, 0.12, 0], scale: [1.5, 0.75, 1.1] }), P.sphere(0.09, '#FFF1DC', { at: [0.1, 0.12, 0.16], scale: [1.4, 0.8, 0.6] })]), bag, 2))
+  dogRoot.add(solid(merge([P.sphere(0.2, '#E8B984', { at: [0, 0.12, 0], scale: [1.5, 0.75, 1.1] }), P.sphere(0.09, '#FFF1DC', { at: [0.1, 0.12, 0.16], scale: [1.4, 0.8, 0.6] })]), bag))
   const head = new Group()
   head.position.set(0.24, 0.12, 0.08)
   head.add(
@@ -237,13 +236,12 @@ export function buildHouse(bag: Bag): House {
         ...[1, -1].map((s) => P.box(0.035, 0.008, 0.01, PAL.ink, { at: [0.06, 0.03, s * 0.04 + 0.05] })),
       ]),
       bag,
-      2,
     ),
   )
   dogRoot.add(head)
   const tail = new Group()
   tail.position.set(-0.28, 0.12, 0)
-  tail.add(solid(P.capsule(0.03, 0.12, '#E8B984', { at: [0, 0.07, 0], rot: [0, 0, 0.6] }), bag, 1))
+  tail.add(solid(P.capsule(0.03, 0.12, '#E8B984', { at: [0, 0.07, 0], rot: [0, 0, 0.6] }), bag))
   dogRoot.add(tail)
   // The snore bubble at her nose (it swells as she breathes out and pops).
   const bubble = new Mesh(bag.add(new SphereGeometry(0.04, 12, 8)), bag.add(new MeshBasicMaterial({ color: '#DFF2FF', transparent: true, opacity: 0.6, depthWrite: false })))
@@ -254,7 +252,7 @@ export function buildHouse(bag: Bag): House {
   dogRoot.add(dogShadow)
   root.add(dogRoot)
   // ---- The drip from the beam, and its puddle ----
-  const drop = solid(P.sphere(0.035, '#BFE6FF', { scale: [1, 1.35, 1] }), bag, 1)
+  const drop = solid(P.sphere(0.035, '#BFE6FF', { scale: [1, 1.35, 1] }), bag)
   drop.position.set(...DRIP)
   drop.userData.pick = 'drip'
   root.add(drop)
@@ -275,7 +273,6 @@ export function buildHouse(bag: Bag): House {
         P.box(0.02, 0.07, 0.03, '#2F8F5B', { at: [0, -0.05, -0.1] }),
       ]),
       bag,
-      2,
     ),
   )
   root.add(wand)
@@ -338,7 +335,7 @@ function tree(x: number, y: number, z: number, s: number, i: number): BufferGeom
   ]
 }
 
-/** A soft, see-through cloud lying low between the hills (no outline: it's mist). */
+/** A soft, see-through cloud lying low between the hills (it's mist). */
 function mistCloud(bag: Bag, w: number, op: number) {
   const parts = [P.sphere(0.6, '#FFFFFF', { scale: [w, 0.32, 0.7] }, 14), P.sphere(0.45, '#FFFFFF', { at: [w * 0.35, 0.08, 0.05], scale: [w * 0.7, 0.4, 0.6] }, 12), P.sphere(0.42, '#FFFFFF', { at: [-w * 0.38, 0.05, -0.05], scale: [w * 0.6, 0.36, 0.6] }, 12)]
   const m = new Mesh(bag.add(merge(parts)), bag.add(new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: op, depthWrite: false })))
@@ -375,9 +372,9 @@ export function buildTable(bag: Bag): Table {
       ...[0, 1, 2, 3].map((k) => P.sphere(0.055, k % 2 ? PAL.pink : '#FFD3E6', { at: [x + Math.cos(k * 1.7) * 0.14, 0.44, RAIL_Z + 0.3 + Math.sin(k * 1.7) * 0.12] }, 8)),
     ]),
   ]
-  root.add(solid(merge(deck), bag, 2))
+  root.add(solid(merge(deck), bag))
   // A little vase with a pink flower on the table (it nods in the breeze).
-  const flower = solid(merge([P.cyl(0.03, 0.04, 0.09, '#BFE2FA', { at: [0, 0.045, 0] }, 10), P.cyl(0.005, 0.005, 0.12, '#5FA886', { at: [0, 0.14, 0] }, 5), ...[0, 1, 2, 3, 4].map((k) => P.sphere(0.022, PAL.pink, { at: [Math.cos(k * 1.256) * 0.026, 0.2, Math.sin(k * 1.256) * 0.026] }, 8)), P.sphere(0.016, PAL.gold, { at: [0, 0.205, 0] }, 8)]), bag, 1)
+  const flower = solid(merge([P.cyl(0.03, 0.04, 0.09, '#BFE2FA', { at: [0, 0.045, 0] }, 10), P.cyl(0.005, 0.005, 0.12, '#5FA886', { at: [0, 0.14, 0] }, 5), ...[0, 1, 2, 3, 4].map((k) => P.sphere(0.022, PAL.pink, { at: [Math.cos(k * 1.256) * 0.026, 0.2, Math.sin(k * 1.256) * 0.026] }, 8)), P.sphere(0.016, PAL.gold, { at: [0, 0.205, 0] }, 8)]), bag)
   flower.position.set(TX + 0.84, TABLE.top, -0.44)
   root.add(flower)
   // ---- The view: rice steps going down, the green mountains, trees on the slope and cloud lying low ----
@@ -412,7 +409,7 @@ export function buildTable(bag: Bag): Table {
     ...tree(TX - 4.4, -1.0, -5.6, 1.0, 4),
     ...tree(TX + 4.6, -1.2, -6.0, 1.0, 1),
   ]
-  view.add(solid(merge([...steps, ...hills]), bag, 2))
+  view.add(solid(merge([...steps, ...hills]), bag))
   const far = new Mesh(bag.add(new PlaneGeometry(40, 15)), bag.add(new MeshBasicMaterial({ map: hillsTexture(bag), depthWrite: false })))
   far.position.set(TX, 2.4, -20)
   view.add(far)
@@ -427,20 +424,20 @@ export function buildTable(bag: Bag): Table {
   }
   root.add(view)
   // A cloud that drifts across the view (a tap on the view sends another).
-  const cloud = solid(merge([P.sphere(0.6, '#FFFFFF', { scale: [1.6, 0.6, 0.6] }), P.sphere(0.45, '#FFFFFF', { at: [0.6, 0.15, 0], scale: [1.4, 0.7, 0.6] }), P.sphere(0.4, '#FFFFFF', { at: [-0.6, 0.05, 0], scale: [1.3, 0.6, 0.6] })]), bag, 2)
+  const cloud = solid(merge([P.sphere(0.6, '#FFFFFF', { scale: [1.6, 0.6, 0.6] }), P.sphere(0.45, '#FFFFFF', { at: [0.6, 0.15, 0], scale: [1.4, 0.7, 0.6] }), P.sphere(0.4, '#FFFFFF', { at: [-0.6, 0.05, 0], scale: [1.3, 0.6, 0.6] })]), bag)
   cloud.position.set(TX - 6, 0.6, -7)
   root.add(cloud)
   // ---- The plates ----
   const plates = {} as Record<EaterId, Group>
   for (const e of EATERS) {
-    const p = solid(merge([P.cyl(PLATE_R, PLATE_R * 0.8, 0.02, '#FFFFFF', {}, 24), P.torus(PLATE_R * 0.78, 0.008, '#E8E2F5', { at: [0, 0.011, 0], rot: [Math.PI / 2, 0, 0] })]), bag, 2)
+    const p = solid(merge([P.cyl(PLATE_R, PLATE_R * 0.8, 0.02, '#FFFFFF', {}, 24), P.torus(PLATE_R * 0.78, 0.008, '#E8E2F5', { at: [0, 0.011, 0], rot: [Math.PI / 2, 0, 0] })]), bag)
     p.position.set(SEATS[e].x, TABLE.top + 0.01, PLATE_Z)
     p.userData.pick = `plate:${e}`
     plates[e] = p
     root.add(p)
   }
   // ---- The pizza's wooden board ----
-  const board = solid(merge([P.cyl(PIZZA.r + 0.05, PIZZA.r + 0.05, 0.03, '#C08654', {}, 28), P.rbox(0.09, 0.03, 0.2, 0.012, '#C08654', { at: [0.27, 0, 0.32], rot: [0, -0.8, 0] })]), bag, 2)
+  const board = solid(merge([P.cyl(PIZZA.r + 0.05, PIZZA.r + 0.05, 0.03, '#C08654', {}, 28), P.rbox(0.09, 0.03, 0.2, 0.012, '#C08654', { at: [0.27, 0, 0.32], rot: [0, -0.8, 0] })]), bag)
   board.position.set(PIZZA.x, TABLE.top + 0.015, PIZZA.z)
   root.add(board)
   // ---- The clay oven: a stand of round river stones, the dome, its brick arch and dark mouth, the fire's glow inside;
@@ -480,7 +477,6 @@ export function buildTable(bag: Bag): Table {
         P.rbox(0.2, 0.24, 0.02, 0.02, '#C99A6E', { at: [-0.4, 0.1, 0.24], rot: [0, 0, -0.22] }),
       ]),
       bag,
-      2,
     ),
   )
   const mouth = new Mesh(bag.add(new PlaneGeometry(0.3, 0.16)), bag.add(new MeshBasicMaterial({ color: '#3A2B33' })))

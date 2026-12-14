@@ -1,8 +1,7 @@
-// The flat toon look: one shared gradient map (2-4 light bands, the shadow band tinted lavender instead of grey),
-// a uniform ambient light plus one sun, and the art/STYLE.md palette. A lit face shows its exact palette color.
+// Shared colors, materials and lights. The daylight shader (look.ts) shades the toys in their own hues.
 import { AmbientLight, Color, DataTexture, DirectionalLight, MeshToonMaterial, NearestFilter, RGBAFormat, type ColorRepresentation, type Object3D } from 'three'
 import { TUNE } from './tune'
-// (The soft look rewrites the toon shading as this loads, before any world draws: look.ts.)
+// (The golden look, ?look=golden, rewrites the toon shading as this loads, before any world draws: goldenLook.ts.)
 import { GOLDEN } from './look'
 import { SUN_AT } from './goldenLook'
 
@@ -53,8 +52,8 @@ export function toon(color: ColorRepresentation = '#ffffff', vertexColors = fals
 
 /**
  * Ambient + sun. The sun sits on the camera's side, so what Kaylee sees is mostly lit and shadows fall on far sides.
- * `side: -1` puts the sun on the other side in the looks with real shadows (goldenLook.ts): for a world seen from the left,
- * whose shadows would fall out of sight behind things.
+ * `side: -1` puts the sun on the other side in the golden look (goldenLook.ts): for a world seen from the left, whose
+ * shadows would fall out of sight behind things. The daylight look keeps its own angles (look.ts).
  */
 export function makeLights(parent: Object3D, side: 1 | -1 = 1) {
   const sx = GOLDEN ? side : 1

@@ -173,7 +173,6 @@ export class Canoe {
           ...[1, -1].map((s) => P.sphere(0.07, RED_DARK, { at: [0, GUN + SHEER - 0.02, s * (L / 2 - 0.05)], scale: [0.6, 1.2, 1] }, 10)),
         ],
         bag,
-        2,
       ),
     )
 
@@ -189,13 +188,12 @@ export class Canoe {
         [P.cyl(0.255 * H, 0.27 * H, 0.2 * H, VEST, { at: [0, 0.3 * H, 0.005 * H], scale: [1.02, 1, 0.98] }, 18), P.box(0.06 * H, 0.14 * H, 0.03 * H, VEST, { at: [0.11 * H, 0.43 * H, 0.17 * H] }), P.box(0.06 * H, 0.14 * H, 0.03 * H, VEST, { at: [-0.11 * H, 0.43 * H, 0.17 * H] })],
         [P.box(0.05 * H, 0.16 * H, 0.012 * H, '#FFFFFF', { at: [0.06 * H, 0.3 * H, 0.27 * H] }), P.box(0.05 * H, 0.16 * H, 0.012 * H, '#FFFFFF', { at: [-0.06 * H, 0.3 * H, 0.27 * H] }), P.rbox(0.09 * H, 0.03 * H, 0.015 * H, 0.008 * H, PAL.butter, { at: [0, 0.3 * H, 0.275 * H] })],
         bag,
-        2,
       ),
     )
     this.life = new FaceLife(this.rig, 'maple')
     // Dizzy stars round her head.
     for (let i = 0; i < 4; i++) {
-      const s = solid(merge([P.sphere(0.055, PAL.butter, { scale: [1, 1, 0.45] }), P.cone(0.03, 0.08, PAL.butter, { at: [0, 0.07, 0] }, 5), P.cone(0.03, 0.08, PAL.butter, { at: [0, -0.07, 0], rot: [Math.PI, 0, 0] }, 5)]), bag, 1.2)
+      const s = solid(merge([P.sphere(0.055, PAL.butter, { scale: [1, 1, 0.45] }), P.cone(0.03, 0.08, PAL.butter, { at: [0, 0.07, 0] }, 5), P.cone(0.03, 0.08, PAL.butter, { at: [0, -0.07, 0], rot: [Math.PI, 0, 0] }, 5)]), bag)
       s.position.set(Math.cos((i * Math.PI) / 2) * 0.34, 0, Math.sin((i * Math.PI) / 2) * 0.34)
       this.stars.add(s)
     }
@@ -213,7 +211,6 @@ export class Canoe {
           P.rbox(0.15, 0.05, 0.06, 0.02, WOOD_DARK, { at: [0, PADDLE_LEN, 0] }),
         ]),
         bag,
-        1.6,
       ),
     )
     this.hull.add(this.paddle)

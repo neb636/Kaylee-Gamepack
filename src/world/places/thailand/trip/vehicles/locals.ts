@@ -31,7 +31,7 @@ const WICKER = '#D9A066'
 export const FOLK: Look[] = [
   { species: 'monkey', height: 1.05, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'tee', color: '#8FC9F5' }, open: true },
   { species: 'raccoon', height: 1.05, fur: '#A9A3B8', light: '#F4F0FA', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'shirt', color: '#FBE78A' }, open: true },
-  { species: 'beaver', height: 1.1, chub: 1.15, fur: '#B07A55', light: '#F6DCC0', dark: '#6E4A3A', ear: '#FFC2B0', outfit: { kind: 'polo', color: '#A7EBD0' }, open: true, eye: { color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } },
+  { species: 'beaver', height: 1.1, chub: 1.15, fur: '#B07A55', light: '#F6DCC0', dark: '#6E4A3A', ear: '#FFC2B0', outfit: { kind: 'polo', color: '#A7EBD0' }, open: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } },
   { species: 'gecko', height: 1.0, fur: '#9BDB8A', light: '#E8F8D8', dark: '#5AA06A', ear: '#FFD48A', outfit: { kind: 'tee', color: '#FFB8D0' }, lashes: true, open: true, eye: { style: 'round' } },
   { species: 'bear', height: 1.15, chub: 1.2, fur: '#5E4440', light: '#FFD48A', dark: '#3A2A30', ear: '#FFB8A8', outfit: { kind: 'shirt', color: '#C9B5F7' }, open: true },
 ]
@@ -81,7 +81,7 @@ function helmet(rig: Rig, color: string, bag: Bag) {
   const shell = bake(new SphereGeometry(R * 1.2, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), color, { at: [0, headY + R * 0.12, -R * 0.12], rot: [-0.6, 0, 0] })
   const rim = P.torus(R * 1.2, R * 0.07, PAL.cream, { at: [0, headY + R * 0.12, -R * 0.12], rot: [Math.PI / 2 - 0.6, 0, 0] })
   const peak = P.cyl(R * 0.5, R * 0.5, R * 0.07, color, { at: [0, headY + R * 0.95, R * 0.55], rot: [0.95, 0, 0], scale: [1, 1, 0.5] }, 14)
-  rig.head.add(solid(merge([shell, rim, peak]), bag, 2))
+  rig.head.add(solid(merge([shell, rim, peak]), bag))
 }
 
 /** A spoked wheel's parts (axle along x), radius `r`, centered at `at`. */
@@ -101,7 +101,7 @@ export function wheelParts(r: number, hub: string, spokes = 5, at: [number, numb
 /** A spoked wheel (axle along x), radius `r`. */
 function wheel(r: number, hub: string, bag: Bag, spokes = 5) {
   const w = new Group()
-  w.add(solid(merge(wheelParts(r, hub, spokes)), bag, 2))
+  w.add(solid(merge(wheelParts(r, hub, spokes)), bag))
   return w
 }
 
@@ -216,7 +216,7 @@ export function buildScooter(i: number, bag: Bag): Local {
   const root = new Group()
   const body = new Group()
   root.add(body)
-  body.add(solid(merge(scooterParts(i)), bag, 2))
+  body.add(solid(merge(scooterParts(i)), bag))
   const lamps = bag.add(new MeshBasicMaterial({ color: LAMP }))
   body.add(new Mesh(bag.add(P.sphere(0.085, '#ffffff', { at: SCOOTER_LAMP, scale: [1.2, 1, 0.5] }, 12)), lamps))
   const W = SCOOTER_WHEELS
@@ -283,7 +283,7 @@ export function buildTuktuk(i: number, bag: Bag): Local {
   const pom = [PAL.hotpink, PAL.gold, PAL.cream]
   for (let k = 0; k < 9; k++) for (const s of [-1, 1]) parts.push(P.sphere(0.045, pom[k % 3], { at: [s * 0.72, 2.0, -1.12 + k * 0.23] }, 8))
   for (let k = 0; k < 6; k++) parts.push(P.sphere(0.045, pom[k % 3], { at: [-0.6 + k * 0.24, 2.0, -1.22] }, 8))
-  body.add(solid(merge(parts), bag, 2))
+  body.add(solid(merge(parts), bag))
   const glass = bag.add(new MeshBasicMaterial({ color: GLASS, transparent: true, opacity: 0.32, depthWrite: false }))
   body.add(new Mesh(bag.add(P.box(0.86, 0.5, 0.02, '#ffffff', { at: [0, 1.6, 1.02], rot: [-0.15, 0, 0] })), glass))
   const lamps = bag.add(new MeshBasicMaterial({ color: LAMP }))
@@ -361,7 +361,7 @@ export function buildMiniCar(i: number, bag: Bag): Local {
     ...[-0.36, 0.36].map((x) => P.rbox(0.5, 0.6, 0.12, 0.05, SEAT, { at: [x, BELT + 0.02, -0.25] })),
     P.rbox(W - 0.26, 0.55, 0.12, 0.05, SEAT, { at: [0, BELT, -1.05] }),
   ]
-  body.add(solid(merge(parts), bag, 2))
+  body.add(solid(merge(parts), bag))
   // The windows all round (see-through: the driver shows).
   const glassParts = [
     P.box(W - 0.3, 0.66, 0.02, '#ffffff', { at: [0, BELT + 0.33, 0.52], rot: [-0.45, 0, 0] }),

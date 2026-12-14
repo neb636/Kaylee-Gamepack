@@ -34,12 +34,15 @@ export function buildPin(id: PinId, bag: Bag, phase: number): PinToy {
   const rig = buildAnimal(FRIENDS[id], bag)
   rig.root.scale.setScalar(TALL / rig.height)
   root.add(rig.root)
+  // (The otter has wide cheeks: its arm waves lower, or the paw goes into its face. animal.ts `wave`.)
+  const cheeks = !!rig.wave
   return {
     root,
     head: TALL * 1.22,
     wide: 1.25,
     update(t, pitch) {
-      rig.armR.rotation.z = 2.5 + Math.sin(t * 8 + phase) * 0.32
+      rig.armR.rotation.x = cheeks ? -0.35 : 0
+      rig.armR.rotation.z = (cheeks ? 1.35 : 2.5) + Math.sin(t * 8 + phase) * 0.32
       rig.armL.rotation.z = -0.25 + Math.sin(t * 2.2 + phase) * 0.08
       rig.head.rotation.x = -pitch * 0.5
       rig.head.rotation.z = Math.sin(t * 1.3 + phase) * 0.1

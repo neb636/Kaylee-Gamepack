@@ -6,9 +6,26 @@ toys. Everyone else is code-built
 plug into the **same `Rig`** (body, head, arms, legs, tail, eyes, mouth on their own pivots) so every walk, wave, wai,
 outfit and voice keeps working. Tripo credits cost money: ask the user first (AGENTS.md).
 
-Family photos and the working files (concept pictures, every Tripo generation, `.blend`s) live in
-`~/repos/KayleeGamepack-planning-assets/` (`photos/family/<id>/`, `models/<id>/`), never in this repo. A finished GLB
-is fine in the repo.
+**Where the files live.** While a character is still being decided, everything (concept pictures, every Tripo
+generation, trial `.blend`s) stays in `~/repos/KayleeGamepack-planning-assets/models/<id>/`. Once the user has picked
+it and it's in the game, its final source goes in this repo, and a later redesign replaces it there:
+
+| `art/source/models/<id>/` (`kaylee`, `mom`, `dad`) | |
+|---|---|
+| `<id>-rig.blend` | The final rig only: no candidates, cameras or old pieces |
+| `<id>-texture.jpg` / `.png` | Its texture, which the `.blend` reads from beside it (paint on this file) |
+| `dad-rig.glb` | Dad only: his export before the recolor, which `dad-texture.mjs` and the lab's Colors read |
+
+This repo is public: family photos (`photos/family/<id>/`) never come here, nor packed inside a `.blend`.
+
+**To tweak one:** edit the `.blend` or the texture, then export (the settings are in the script):
+
+```
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/export-model.py -- <id>
+```
+
+Kaylee and Mom go straight to the game's GLB. Dad goes to `dad-rig.glb`; then run the recolor (step 4.6). Then QA as in
+step 5. Commit the source and the GLB together.
 
 ## 1. The concept picture (Codex image gen, one image at a time)
 
@@ -62,22 +79,33 @@ The family moves by code turning rigid pivots, so cut the mesh into pieces inste
 3. **Pivots as empties** with meshes parented under them: `root` (at the feet) → `body` → `head` @ neck (hair, face,
    ears; `eyes` @ eye center), `armL`/`armR` @ shoulders (three.js −x / +x), `legL`/`legR` @ hips, `tail` @ root.
 4. Test a pose and render it.
-5. Export GLB (+Y up, selection only, no animations, `export_image_format='JPEG'` quality 92, or the texture grows to
-   PNG) and save the `.blend` beside it.
+5. Export GLB with `scripts/export-model.py` (+Y up, the rig only, no animations, JPEG quality 92, or the texture grows
+   to PNG). A new character: add its id to the script once its source is in `art/source/models/`.
 6. **Check the colors against the concept picture.** Tripo paints darker and stronger than the picture (Dad's shirt
    came out orange, his lilac magenta). Shift the texture's color families to colors measured on the picture
    (`scripts/dad-texture.mjs`, run on the Blender export), not the material or the lights, which every toy shares.
+   Dad's targets are `models/dad-colors.json`; his Blender export (`dad-rig.glb`, with the barber head) lives in
+   `art/source/models/dad/`. The recolor is the last step, and it shifts the scalp's vertex color with the mint:
+
+   ```
+   M=src/world/places/thailand/characters/models
+   node scripts/dad-texture.mjs art/source/models/dad/dad-rig.glb $M/dad.glb --colors=$M/dad-colors.json
+   ```
+
+   Inside DimSum, the character lab's Colors (Dad, Design tab) saves that file and Recolor runs it (`dad.texture`),
+   showing the new Dad beside the old one; his lids' mint (`LID` in `dad-model.ts`) is matched by eye, so match it
+   after a new mint.
 
 ## 5. Into the game
 
 - The GLB goes in `places/thailand/characters/models/` and loads lazily (`kayleeModel()`/`kayleeReady()`,
   `momModel()`/`momReady()`; never from `meta.ts`/`sections.ts`). Thailand's `Place.tsx` waits for both before any
   scene builds. There's no code-built fallback.
-- **Look:** each texture on a `MeshToonMaterial` with `toonGradient()`; ink hulls per piece via `inkPieces` (a
-  **smoothed hull** for scanned-looking meshes; no ink on the cut caps).
+- **Look:** each texture on a `MeshToonMaterial` with `toonGradient()`; the highlight's hull per piece
+  via `glowPieces` (a **smoothed hull** for scanned-looking meshes; none on the cut caps).
 - **Blink and mouth:** Tripo paints the eyes, so the model draws its own lids (`Rig.blink`). A talking character's mouth
   is drawn in code on the muzzle. Separate eyeball meshes (Dad's) hang on the head, not the `eyes` pivot: squashing
-  them bares the dark sockets. Keep the face's ink off the sockets (`inkPieces`' `onCut`), or it draws heavy lashes.
+  them bares the dark sockets. Keep the highlight off the sockets (`glowPieces`' `onCut`), or it draws heavy lashes.
   Round eyeballs get lids that hug them (Dad's): an upper and a lower shell on the eyeball's middle that turn shut and
   meet low, the lash one tapered stroke on the upper lid's edge, the lids a little wider than the eye to cover the
   socket's painted rim, and their mint matched to the face on a screenshot (the toon light lands differently).
@@ -103,7 +131,7 @@ hidden until the barber's hair is worn (`Rig.barber`, `games/barber/mane.ts`):
   the strands rooted nearest: at his own length no strands show and he looks like himself, a snip on hair at his own
   length shaves that patch, the tonic grows it back.
 
-Export with `export_morph=True, export_morph_normal=False, export_vertex_color='MATERIAL'`. Other scenes are untouched:
+`export-model.py` exports the shape key and the vertex colors. Other scenes are untouched:
 they show `face_mesh` and `hair_mesh` as before unless he wears a hairdo from the barber (`hair` param).
 
 Open: the wai's hands don't meet with tilted arms; the painted mouth looks a little toothy close up.

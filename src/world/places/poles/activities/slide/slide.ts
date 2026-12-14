@@ -28,7 +28,6 @@ import type { AnchorInfo } from '../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { Bag } from '../../../../engine3d/dispose'
 import { blobShadow, merge, P, solid } from '../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { Particles } from '../../../../engine3d/particles'
 import { applyBands, makeLights, PAL, toon } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
@@ -49,12 +48,14 @@ const FILE = 'src/world/places/poles/activities/slide/slide.ts'
 const STEER = knobs('slideSteer', 'Steering', FILE, {
   slide: { value: 6.5, min: 1, max: 12, step: 0.1, label: 'Slide speed', unit: 'm/s', note: 'how fast a full push slides him across the slope', main: true },
   reach: { value: 1.2, min: 0.4, max: 2.5, step: 0.05, label: 'Wheel size', unit: '×', note: 'how far her finger moves for a full push (smaller = touchier)', main: true },
-  dead: { value: 0.15, min: 0, max: 0.4, step: 0.01, label: 'Dead middle', note: 'share of the wheel near the middle that counts as straight' },
-  curve: { value: 1.3, min: 1, max: 3, step: 0.05, label: 'Gentle small pushes', note: '1 = even all the way; higher = a small push barely steers' },
-  ease: { value: 0.08, min: 0, max: 0.6, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full (0 = none)' },
-  aim: { value: 10, min: 3, max: 24, step: 0.5, label: 'Aim ahead', unit: 'm', note: 'the nearest point he steers toward: closer = sharper, but he swings back and forth' },
+  dead: { value: 0.15, min: 0, max: 0.25, step: 0.01, label: 'Dead middle', note: 'share of the wheel near the middle that counts as straight' },
+  curve: { value: 1.3, min: 1, max: 2, step: 0.05, label: 'Gentle small pushes', note: '1 = even all the way; higher = a small push barely steers' },
+  lead: { value: 3, min: 2, max: 5, step: 0.25, label: 'Answer at once', unit: 'm', note: 'a full push aims him this much further over straight away', main: true },
+  snap: { value: 14, min: 12, max: 24, step: 1, label: 'Quick swerve', unit: '/s', note: 'how soon he starts to swerve (it was 8)' },
+  ease: { value: 0.03, min: 0, max: 0.05, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full (0 = none)' },
+  aim: { value: 10, min: 3, max: 14, step: 0.5, label: 'Aim ahead', unit: 'm', note: 'the nearest point he steers toward: closer = sharper, but he swings back and forth' },
   pull: { value: 1.2, min: 0, max: 4, step: 0.1, label: 'Aim closer when far off', note: 'per meter he is from where she steers: a full push swerves more' },
-  turn: { value: 0.6, min: 0.2, max: 1.2, step: 0.02, label: 'Sharpest swerve', unit: 'rad', note: 'how steeply he can cut across the slope', main: true },
+  turn: { value: 0.6, min: 0.4, max: 1.2, step: 0.02, label: 'Sharpest swerve', unit: 'rad', note: 'how steeply he can cut across the slope', main: true },
   back: { value: 1.2, min: 0.3, max: 4, step: 0.1, label: 'Back to the middle', unit: 's', note: 'how slowly he drifts back to the middle of the valley (or his run) after she lets go' },
 }, { sections: ['top', 'bumps', 'dive'] })
 /** The slide down the ice. */
@@ -334,7 +335,7 @@ export class PenguinSlide implements World3D {
       const r = 0.6 + rand() * 1.6
       rocks.push(P.sphere(r, rand() < 0.5 ? '#8B97B3' : '#717D9C', { at: [cx(s) + (rand() - 0.5) * 30, -9 + r * 0.3, -s], scale: [1.3, 0.7, 1] }, 10))
     }
-    scene.add(solid(merge(rocks), bag, 2))
+    scene.add(solid(merge(rocks), bag))
     scene.add(buildFloor(bag, -9), buildSea(bag, (g) => this.ocean.skirt(g, bag)))
     this.shafts = buildShafts(bag)
     scene.add(this.shafts.mesh)
@@ -346,7 +347,7 @@ export class PenguinSlide implements World3D {
     scene.add(this.buildFlags())
     scene.add(buildLand(bag))
     // The ice edge at the end, rising out of the sea.
-    this.shelf = solid(P.rbox(30, 5, 44, 0.4, '#F4F8FF', { at: [cx(HOME), SHELF_Y - 2.5, -(SHELF + 22)] }), bag, 2.5)
+    this.shelf = solid(P.rbox(30, 5, 44, 0.4, '#F4F8FF', { at: [cx(HOME), SHELF_Y - 2.5, -(SHELF + 22)] }), bag)
     scene.add(this.shelf)
     // The science station up on the right bank, its scientist at the top of the snowbank.
     const on = (o: Object3D, [s, lat]: [number, number], yaw: number, lift = 0) => {
@@ -384,7 +385,7 @@ export class PenguinSlide implements World3D {
       l.root.position.set(cx(d.s) + d.lat, sea ? depth(d.s) : ground(d.s, d.lat), -d.s)
       scene.add(l.root)
       this.looks.push(l)
-      const star = solid(merge([P.cone(0.2, 0.3, PAL.gold, { at: [0, 0.15, 0] }, 4), P.cone(0.2, 0.3, PAL.gold, { at: [0, -0.15, 0], rot: [Math.PI, 0, 0] }, 4)]), bag, 2)
+      const star = solid(merge([P.cone(0.2, 0.3, PAL.gold, { at: [0, 0.15, 0] }, 4), P.cone(0.2, 0.3, PAL.gold, { at: [0, -0.15, 0], rot: [Math.PI, 0, 0] }, 4)]), bag)
       star.position.copy(l.root.position)
       scene.add(star)
       this.stars.push(star)
@@ -393,13 +394,13 @@ export class PenguinSlide implements World3D {
         this.passed.add(i)
       }
     })
-    this.papaHat = solid(hatGeo(), bag, 2.5)
+    this.papaHat = solid(hatGeo(), bag)
     const f = this.papa.rig.face
     this.papaHat.scale.setScalar(f.R * 1.7)
     this.papaHat.position.set(0, f.headY + f.R * 0.62, 0)
     this.papaHat.visible = false
     this.papa.rig.head.add(this.papaHat)
-    this.lostHat = solid(hatGeo(), bag, 2.5)
+    this.lostHat = solid(hatGeo(), bag)
     this.lostHat.scale.setScalar(0.6)
     this.lostHat.visible = false
     scene.add(this.lostHat)
@@ -430,7 +431,7 @@ export class PenguinSlide implements World3D {
     }
     // Humpbacks: two backs at the top of the sea that blow, and one swimming along under it.
     for (const [s, lat] of SPOTS.spouts) {
-      const root = solid(merge([P.sphere(1.6, '#4F6A92', { at: [0, -0.5, 0], scale: [1, 0.6, 2.4] }), P.sphere(0.3, '#4F6A92', { at: [0, 0.5, -1.6], scale: [0.5, 1, 1.4] }, 8)]), bag, 3)
+      const root = solid(merge([P.sphere(1.6, '#4F6A92', { at: [0, -0.5, 0], scale: [1, 0.6, 2.4] }), P.sphere(0.3, '#4F6A92', { at: [0, 0.5, -1.6], scale: [0.5, 1, 1.4] }, 8)]), bag)
       root.position.set(cx(s) + lat, 0, -s)
       root.rotation.y = 0.6
       scene.add(root)
@@ -586,7 +587,7 @@ export class PenguinSlide implements World3D {
         P.rbox(r * 1.9, h, 4.2, 0.35, (s / 3.2) % 2 < 1 ? '#8E95A8' : '#7F879B', { at: [cx(s), base(s) + h * 0.35, -s], rot: [-Math.atan(0.2), Math.atan(dcx(s)), (Math.sin(s) * 0.08)] }),
       )
     }
-    return solid(merge(parts), this.bag, 2.5)
+    return solid(merge(parts), this.bag)
   }
 
   /** Little flags along both snowbanks (they stream past: speed), pink at the ridge's nose where the runs split. */
@@ -607,7 +608,7 @@ export class PenguinSlide implements World3D {
       const y = base(s)
       parts.push(P.cyl(0.05, 0.05, 2.2, '#FFFFFF', { at: [x, y + 1.1, -s] }), P.prism([[0, 0], [0.7, 0.25], [0, 0.5]], 0.03, PAL.hotpink, { at: [x, y + 1.7, -s], rot: [0, side < 0 ? Math.PI : 0, 0] }))
     }
-    return solid(merge(parts), this.bag, 1.5)
+    return solid(merge(parts), this.bag)
   }
 
   // ---------------------------------------------------------------- World3D
@@ -618,7 +619,6 @@ export class PenguinSlide implements World3D {
     this.tall = h > w
     this.wheel.setSize(w, h)
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {
@@ -796,10 +796,12 @@ export class PenguinSlide implements World3D {
   private steer(dt: number, k: number, slide: number, rest: number, range: number) {
     if (this.wheel.steering) this.steerLat = clamp(this.steerLat + k * slide * dt, -range, range)
     else this.steerLat += (rest - this.steerLat) * (1 - Math.exp(-dt / STEER.back))
-    const ds = Math.max(STEER.aim, 10 + Math.abs(this.v) * 0.9 - Math.abs(this.steerLat - this.lat) * STEER.pull)
+    // (The push itself aims further over at once: waiting for steerLat to build up felt like lag.)
+    const aim = clamp(this.steerLat + k * STEER.lead, -range, range)
+    const ds = Math.max(STEER.aim, 10 + Math.abs(this.v) * 0.9 - Math.abs(aim - this.lat) * STEER.pull)
     const max = Math.max(1, this.v) * Math.tan(STEER.turn)
-    const want = clamp((Math.max(2, this.v) * (this.steerLat - this.lat)) / ds, -max, max)
-    this.latV += (want - this.latV) * (1 - Math.exp(-dt * 8))
+    const want = clamp((Math.max(2, this.v) * (aim - this.lat)) / ds, -max, max)
+    this.latV += (want - this.latV) * (1 - Math.exp(-dt * STEER.snap))
   }
 
   private slide(dt: number, k: number) {

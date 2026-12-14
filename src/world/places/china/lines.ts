@@ -207,6 +207,16 @@ export const L = {
     swipe: onDevice('Swipe left or right to go around things.', 'Drag left or right, or use the arrow keys.'),
     jump: onDevice('Swipe up to jump.', 'Drag up to jump. Or press the up arrow.'),
     roll: onDevice('Swipe down to roll under.', 'Drag down to roll. Or press the down arrow.'),
+    // The kung fu. Sparkle, when the chests and the boards first come up (slow motion):
+    double: onDevice('Tap two times to jump extra high.', 'Click two times to jump high.'),
+    chop: onDevice('Tap to chop the boards.', 'Click to chop the boards.'),
+    // Sparkle as the first blossom drum comes into reach. She can steer to it in the air.
+    pad: onDevice('Tap the big drum.', 'Click the big drum.'),
+    // Hou Hou, the first time each move happens (then now and then): off a drum, off the side wall, through the boards.
+    drum: [houhou('Boing! A bouncy drum!'), houhou('Wheee! So high!')],
+    kick: [houhou('Kung fu kick!'), houhou('Off the wall! Hee hee!')],
+    hiya: [houhou('Hi-yah!'), houhou('Chop chop! Hi-yah!'), houhou('Kung fu monkey!')],
+    stomp: houhou('Stomp! Hee hee!'),
     // Hou Hou counts each tower as it lights, in Chinese, then in English.
     count: [
       houhou('Ee! Tower one!'),
@@ -249,27 +259,6 @@ export const L = {
     beard: yeye('Hee hee! My beard tickles!'),
     poke: [houhou('Hee hee!'), houhou('Tickles!')],
     giggle: fengfeng('Hee hee! Whoosh!'),
-  },
-
-  // 🧱 The 2D Great Wall (activities/wall/classic): everyone plays it until the 3D runner's flag ships, then it goes.
-  wallClassic: {
-    oops: houhou('Oops! I knocked bricks off the Great Wall!'),
-    long: 'The wall is so long. Slide it to see more.',
-    follow: onDevice('Slide the wall, or tap the arrow.', 'Drag the wall, or click the arrow.'),
-    follow2: 'Hou Hou ran ahead. Follow him.',
-    // The pattern out loud (once per gap); a wrong brick just points at the glowing one.
-    pattern: [
-      'Red, gold, red, gold... what comes next?',
-      'Red, gold, gold, red, gold... what comes next?',
-      'Red, gold, jade, red... what comes next?',
-    ],
-    pattern3b: 'One more. What comes next?',
-    hint: 'Try the glowing brick.',
-    fixed: [houhou('Yay! Thank you!'), houhou('Hee hee! The wall is getting strong!'), houhou('Hooray! The whole wall is fixed!')],
-    beacon: onDevice('Tap the tower to light the signal fire.', 'Click the tower to light the signal fire.'),
-    signal: 'Soldiers sent smoke signals tower to tower.',
-    signalEnd: 'The message zoomed along the wall.',
-    tap: [houhou('Hee hee!'), houhou('Tickles!')],
   },
 
   // 🍲 Hotpot Night (activities/hotpot), in play order. Chongqing is spelled the way it sounds.

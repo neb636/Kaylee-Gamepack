@@ -22,6 +22,7 @@
 // the game's shot.
 import { PerspectiveCamera, Vector3 } from 'three'
 import type { CineFrame } from './cinema'
+import { MAP_TOUCH } from './roam'
 import { TUNE } from './tune'
 
 export interface Shot {
@@ -111,6 +112,7 @@ export class CameraRig {
   private over: CamOverride | null = null
   /** Seconds left of a snappy glide after the lab moved a slider. */
   private quick = 0
+  private touch = false
   /** Her own turn (drag and pinch), clamped to each shot's `roam`. */
   readonly user: UserTurn = { yaw: 0, pitch: 0, zoom: 1, panX: 0, panZ: 0 }
   /** The cinema camera's pose this frame (null: the game's shots). */
@@ -190,6 +192,7 @@ export class CameraRig {
     this.over = o
     if (this.lens !== lens) this.setSize(this.w, this.h, this.top)
     this.quick = 0.4
+    this.touch = false
     if (snap && this.goal) this.setShot(this.goal, true)
   }
 
@@ -207,19 +210,20 @@ export class CameraRig {
 
   /** Her drag swings the camera (degrees: positive yaw goes around to the right, positive pitch looks from higher up).
    *  False when this shot can't be turned. */
-  turn(dyaw: number, dpitch: number) {
+  turn(dyaw: number, dpitch: number, touch = false) {
     const r = this.goal?.roam
     if (!r) return false
     const u = this.user
     u.yaw = clampTo(u.yaw + dyaw, r.yaw)
     u.pitch = clampTo(u.pitch + dpitch, r.pitch)
+    this.touch = touch
     this.quick = Math.max(this.quick, 0.12)
     return true
   }
 
   /** Her pinch closing in on a spot on screen (px from the view's top left, like a tap): `zoom` times the distance
    *  that fits, and the look-at point slides over the ground so that spot stays under her fingers. */
-  zoomAt(zoom: number, x: number, y: number) {
+  zoomAt(zoom: number, x: number, y: number, touch = false) {
     // (The view runs on up under the top bar: its middle is that much lower than the screen's.)
     const nx = (x / this.w) * 2 - 1
     const ny = 1 - (y / (this.h + this.top)) * 2
@@ -242,6 +246,7 @@ export class CameraRig {
       u.panZ += -Math.sin(yaw) * across - Math.cos(yaw) * away
     }
     u.zoom = z1
+    this.touch = touch
     this.clampPan(g)
     this.quick = Math.max(this.quick, 0.12)
     return true
@@ -282,7 +287,9 @@ export class CameraRig {
     }
     // Right after a lab slider moved, the camera follows it at once (the game's own glides stay as they are).
     // Back from a cutscene: a slow, eased glide (as long as the letterbox takes to open), not a snap.
-    const lag = this.quick > 0 ? Math.min(this.lag, 0.06) : this.handBack > 0 ? Math.max(this.lag, 0.32 + 0.5 * (this.handBack / HAND_BACK)) : this.lag
+    // On a floating map, keep a finger's turn or pinch close even when touch updates are a whole frame apart.
+    const response = this.touch && g.objectFit && g.roam ? MAP_TOUCH.lag : 0.06
+    const lag = this.quick > 0 ? Math.min(this.lag, response) : this.handBack > 0 ? Math.max(this.lag, 0.32 + 0.5 * (this.handBack / HAND_BACK)) : this.lag
     this.quick = Math.max(0, this.quick - dt)
     this.handBack = Math.max(0, this.handBack - dt)
     const k = 1 - Math.exp(-dt / Math.max(0.01, lag))

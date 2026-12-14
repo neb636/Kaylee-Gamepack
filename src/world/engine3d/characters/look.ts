@@ -36,10 +36,34 @@ export interface EyeProps {
   tilt: number
   /** How far apart the eyes sit, times the rig's own spacing. */
   spacing: number
+  /** How far up (more) or down (less) the eyes sit on the face, in head radii (0: where the rig puts them). Patches,
+   *  masks, glasses and brows built round the eyes move with them. */
+  y: number
+  /** How big the dark fur patch round each eye is, times its own size (1). Only for animals that grow one round their
+   *  round eyes (a panda's): a small eye can keep a big patch. */
+  patch: number
   /** The lid's wing and two lash flicks at the outer corner. */
   lashes: boolean
+  /** How many lashes sweep out from the outer top of the lid (round eyes only; 3: the standard's three thick ones;
+   *  more: a fan of finer ones, like the user's donkey picture). */
+  lashCount?: number
+  /** How long those lashes are (round eyes only; 1: the standard's). */
+  lashLength?: number
+  /** How dark and heavy the upper lid line is (round eyes only; 0: the standard's soft brown; 1: near black and half
+   *  again as thick, like the user's 2026-12-13 pictures). */
+  lidLine?: number
+  /** How much of that lid line carries on round the bottom of the eye (round eyes only; 0: the standard's faint lower
+   *  line; 1: one outline all the way round). */
+  rim?: number
+  /** How big the shine is (round eyes only; 1: the standard's big soft one with a glint; small: one crisp dot, and
+   *  the glint fades out). */
+  shine?: number
+  /** How much the upper lid itself shows (round eyes only; 0: the standard, `hood` just lowers the eye's top edge; 1:
+   *  the part of the eyeball the hood covers is drawn as a lid, the face's own color a shade darker with a fine crease
+   *  along its top, like the user's hen picture: a big eye with its top covered reads cheerful, not starey). */
+  lidShow?: number
   /** Their eyebrows, painted on the face above each eye and placed from it (they follow `spacing`, `height`, `width`
-   *  and `tilt`). Unset: the head's own, if it has any (a fox's); null: none at all. */
+   *  and `tilt`). Omit to inherit the species default, or pass null to skip painted brows. */
   brow?: Partial<BrowProps> | null
 }
 
@@ -47,28 +71,50 @@ export interface EyeProps {
 export type EyeStyle = 'painted' | 'round'
 export const EYE_STYLES: readonly EyeStyle[] = ['painted', 'round']
 
-/** Eyebrow styles: a thin soft arc, a high arch, a nearly straight one, a thick fluffy one (elders), a short thick
- *  comma (round-eyed bears, pandas and hens). */
-export type BrowStyle = 'soft' | 'arch' | 'straight' | 'bushy' | 'comma'
+/** Eyebrow styles: each a starting shape (eyes.ts BROW_STYLE) that the shape props then bend. `soft`: a thin gentle
+ *  arc; `line`: a long fine line with a few hairs (the user's elephant picture); `bold`: thick and dark, pointed at
+ *  both ends (the fox picture); `swoop`: a thick round inner end sweeping out to a point (the golden dog picture);
+ *  `comma`: a short thick dash (bears, pandas, hens); `dot`: a tiny round dash (the little fox picture); `straight`:
+ *  nearly flat; `bushy`: thick and furry (elders). */
+export type BrowStyle = 'soft' | 'line' | 'bold' | 'swoop' | 'comma' | 'dot' | 'straight' | 'bushy'
 
-/** One character's eyebrows (EyeProps.brow). Numbers are multiples of the standard (1), but `angle`, in degrees;
- *  BROW_RANGE (eyes.ts) keeps each in reach. */
+/** One character's eyebrows (EyeProps.brow). Where they sit (`gap`, `slide`, `angle`), how big (`length` and
+ *  `thickness`: multiples of the style's own), their shape (`arch`, `peak`, `inner`, `outer`) and how they're painted
+ *  (`soft`, `hairs`). Unset shape and paint props are the style's (eyes.ts BROW_STYLE); BROW_RANGE keeps each number
+ *  in reach. */
 export interface BrowProps {
   style: BrowStyle
   /** `#RRGGBB` (their hair's, usually). */
   color: string
   /** How far above the eye. */
   gap: number
-  /** How thick. */
-  thickness: number
-  /** How long, along the eye. */
-  length: number
+  /** How far along the eye, in eye half-widths: more slides it toward the nose, less toward the ear. */
+  slide: number
   /** Degrees: more lifts the outer end (bright, cheeky); less lifts the inner end (kind, worried). */
   angle: number
+  /** How long, along the eye. */
+  length: number
+  /** How thick. */
+  thickness: number
+  /** How high the curve rises, in eye half-heights (0: a straight bar; less than 0: it sags, a soft sad curve). */
+  arch: number
+  /** Where along it the curve peaks (0: at the outer end, 1: at the inner end). */
+  peak: number
+  /** How full the inner end is, by the nose (0: a point; 1: as thick as the middle, a round end). */
+  inner: number
+  /** How full the outer end is, by the ear (0: a point; 1: a round end). */
+  outer: number
+  /** How soft the edge is (0: a crisp painted edge; 1: feathered into the fur). */
+  soft: number
+  /** How furry (0: smooth; 1: frayed into slanted hairs, with hair streaks inside). */
+  hairs: number
 }
 
 /** Every eyebrow style, for the lab. */
-export const BROW_STYLES: readonly BrowStyle[] = ['soft', 'arch', 'straight', 'bushy', 'comma']
+export const BROW_STYLES: readonly BrowStyle[] = ['soft', 'line', 'bold', 'swoop', 'comma', 'dot', 'straight', 'bushy']
+
+/** Every eyebrow number (BrowProps but `style` and `color`). */
+export const BROW_NUMBERS = ['gap', 'slide', 'angle', 'length', 'thickness', 'arch', 'peak', 'inner', 'outer', 'soft', 'hairs'] as const satisfies readonly (keyof BrowProps)[]
 
 /** Eye props tried over a look's own (the lab): the brow's props over theirs, or none. */
 export function withEye(own: Partial<EyeProps> | undefined, tried: Partial<EyeProps>): Partial<EyeProps> {
@@ -93,11 +139,11 @@ export function parseEye(code: string): Partial<EyeProps> {
     if (k === 'color' && /^[0-9a-f]{6}$/i.test(v)) out.color = `#${v.toUpperCase()}`
     else if (k === 'lashes') out.lashes = v === '1'
     else if (k === 'style' && EYE_STYLES.includes(v as EyeStyle)) out.style = v as EyeStyle
-    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'irisY' || k === 'hood' || k === 'cheek' || k === 'pupil' || k === 'tilt' || k === 'spacing') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
+    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'irisY' || k === 'hood' || k === 'cheek' || k === 'pupil' || k === 'tilt' || k === 'spacing' || k === 'y' || k === 'lashCount' || k === 'lashLength' || k === 'lidLine' || k === 'rim' || k === 'shine' || k === 'lidShow' || k === 'patch') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
     else if (k === 'brow' && v === 'none') out.brow = null
     else if (k === 'brow.style' && BROW_STYLES.includes(v as BrowStyle)) out.brow = { ...out.brow, style: v as BrowStyle }
     else if (k === 'brow.color' && /^[0-9a-f]{6}$/i.test(v)) out.brow = { ...out.brow, color: `#${v.toUpperCase()}` }
-    else if ((k === 'brow.gap' || k === 'brow.thickness' || k === 'brow.length' || k === 'brow.angle') && v !== '' && Number.isFinite(Number(v))) out.brow = { ...out.brow, [k.slice(5)]: Number(v) }
+    else if (k.startsWith('brow.') && (BROW_NUMBERS as readonly string[]).includes(k.slice(5)) && v !== '' && Number.isFinite(Number(v))) out.brow = { ...out.brow, [k.slice(5)]: Number(v) }
   }
   return out
 }
@@ -143,6 +189,9 @@ export interface Look {
     kind: Outfit
     color: string
     shorts?: string
+    /** An otter's long skirt under its top (otter.ts): a phaa sin, the north's tube skirt, in `color` with fine pale
+     *  stripes and a hem band in `band` (Yai Nak). */
+    skirt?: { color: string; band: string }
     /** A collar of lace roses in this color, trim on the sleeves and hem and a pleated front (Joy's white blouse). */
     lace?: string
     /** Flowers printed all over, in these colors, with green leaves and an open camp collar (Bird's party shirt). */
@@ -155,7 +204,14 @@ export interface Look {
   /** A big smile showing the top teeth (Joy): it stretches when they talk. */
   smile?: 'teeth'
   /** A fox sculpted in more detail (every fox in the game: fox.ts): cupped pointed ears, a white snout, puffy pink cheeks, brows, brown paws and
-   *  a big bushy tail. Without it, the plain fox. */
+   *  a big bushy tail. Without it, the plain fox.
+   *  A gecko with it is the whole gecko of gecko.ts (from the user's picture; the base for every new gecko: Tuk and
+   *  Kae the fire dancers): a snouted head on a slim neck, a jaw that opens to talk, a pear body with a cream belly,
+   *  clawed toes and a small curling tail. Its `light` is the jaw, throat and belly, `dark` the claws and body
+   *  freckles, `ear` the bright specks on its face and crown (nowhere else). Without it, the old plain gecko.
+   *  On a tortoise: the whole build of tortoise.ts (a wide low head on a neck, a tall ringed shell with a rim of edge
+   *  plates, a plastron, flippers, pebbly scales), under the rig's own clothes; without it, the plain tortoise
+   *  (Grandma Taeng). */
   sculpted?: boolean
   /** A sculpted fox's puffy cheeks in its light fur instead of pink (Gan and Ken). */
   cheeks?: 'white'

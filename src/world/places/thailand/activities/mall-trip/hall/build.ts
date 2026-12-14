@@ -72,8 +72,8 @@ export function buildHall(bag: Bag, playFrame = false): HallBuilt {
     for (let k = 0; k < 5; k++) tiles.push(P.sphere(0.2, c, { at: [x + Math.cos((k * 2 * Math.PI) / 5) * 0.2, 0.004, z + Math.sin((k * 2 * Math.PI) / 5) * 0.2], scale: [1, 0.02, 1] }, 10))
     tiles.push(P.sphere(0.11, '#FFFFFF', { at: [x, 0.008, z], scale: [1, 0.02, 1] }, 10))
   }
-  add(solid(merge(tiles), bag, 0))
-  // (The walls and the ceiling cast no shadow: the sun would never get in, shadows.ts.)
+  add(solid(merge(tiles), bag))
+  // (The walls and the ceiling cast no shadow in the golden look: the sun would never get in, shadows.ts.)
   add(
     solid(
       merge([
@@ -89,7 +89,6 @@ export function buildHall(bag: Bag, playFrame = false): HallBuilt {
         ...[hx0 - 0.5, hx1 + 0.5].map((x) => P.box(0.3, WALL.h, hz1 - hz0 + 1, HL.wall, { at: [x, WALL.h / 2, (hz0 + hz1) / 2 - 0.6] })),
       ]),
       bag,
-      0,
     ),
   ).userData.castShadow = false
 
@@ -134,7 +133,7 @@ export function buildHall(bag: Bag, playFrame = false): HallBuilt {
     // The door: its own group, hinged on the left.
     const door = new Group()
     door.position.set(x - DOOR.w / 2, 0, F + 0.05)
-    door.add(solid(merge([P.rbox(DOOR.w, DOOR.h - 0.04, 0.07, 0.03, s.trim, { at: [DOOR.w / 2, (DOOR.h - 0.04) / 2, 0] }), P.box(DOOR.w * 0.6, 0.7, 0.03, '#BFE6FF', { at: [DOOR.w / 2, 1.45, 0.04] }), P.sphere(0.06, HL.gold, { at: [DOOR.w - 0.14, 1.0, 0.07] })]), bag, 2))
+    door.add(solid(merge([P.rbox(DOOR.w, DOOR.h - 0.04, 0.07, 0.03, s.trim, { at: [DOOR.w / 2, (DOOR.h - 0.04) / 2, 0] }), P.box(DOOR.w * 0.6, 0.7, 0.03, '#BFE6FF', { at: [DOOR.w / 2, 1.45, 0.04] }), P.sphere(0.06, HL.gold, { at: [DOOR.w - 0.14, 1.0, 0.07] })]), bag))
     doors[s.id] = add(door, `door:${s.id}`)
   }
   // The balcony along the top, the upper storey and its little windows, and the big sign over the street.
@@ -147,13 +146,13 @@ export function buildHall(bag: Bag, playFrame = false): HallBuilt {
     P.rbox(tx1 - tx0 - 1.2, 0.95, 0.16, 0.12, PAL.lavenderDark, { at: [(tx0 + tx1) / 2, TOWN.sign, D + 1.0] }),
     P.rbox(tx1 - tx0 - 1.5, 0.7, 0.04, 0.1, '#FFF7F0', { at: [(tx0 + tx1) / 2, TOWN.sign, D + 1.09] }),
   )
-  add(solid(merge(town), bag, 2))
+  add(solid(merge(town), bag))
 
   // ---- The barber's pole by its door: red, white and blue stripes that turn ----
   const barber = SHOPS[2]
   const pole = new Group()
   pole.position.set(barber.x + SHOP_W / 2 - 0.25, 1.35, F + 0.2)
-  pole.add(solid(merge([P.cyl(0.11, 0.11, 0.9, '#FFFFFF', {}, 14), ...[0, 1, 2, 3, 4, 5].map((i) => P.torus(0.11, 0.035, i % 2 ? '#5D7BB0' : '#FF6F6F', { at: [0, -0.38 + i * 0.15, 0], rot: [Math.PI / 2 + 0.5, 0, 0] })), P.sphere(0.13, HL.gold, { at: [0, 0.5, 0] }), P.sphere(0.13, HL.gold, { at: [0, -0.5, 0] })]), bag, 2))
+  pole.add(solid(merge([P.cyl(0.11, 0.11, 0.9, '#FFFFFF', {}, 14), ...[0, 1, 2, 3, 4, 5].map((i) => P.torus(0.11, 0.035, i % 2 ? '#5D7BB0' : '#FF6F6F', { at: [0, -0.38 + i * 0.15, 0], rot: [Math.PI / 2 + 0.5, 0, 0] })), P.sphere(0.13, HL.gold, { at: [0, 0.5, 0] }), P.sphere(0.13, HL.gold, { at: [0, -0.5, 0] })]), bag))
   add(pole, 'pole')
 
   // ---- The signs' bulbs: round Harbor Town's sign (two sets that take turns) ----
@@ -173,7 +172,7 @@ export function buildHall(bag: Bag, playFrame = false): HallBuilt {
 
   // ---- Mom's bench ----
   const [bx, bz] = BENCH.at
-  add(solid(merge([P.rbox(1.5, 0.12, 0.5, 0.05, HL.pad5, { at: [bx, 0.42, bz] }), P.rbox(1.5, 0.5, 0.1, 0.05, HL.pad5, { at: [bx, 0.7, bz - 0.24] }), ...[-0.62, 0.62].map((x) => P.box(0.08, 0.4, 0.4, '#D8D2E6', { at: [bx + x, 0.2, bz] }))]), bag, 2))
+  add(solid(merge([P.rbox(1.5, 0.12, 0.5, 0.05, HL.pad5, { at: [bx, 0.42, bz] }), P.rbox(1.5, 0.5, 0.1, 0.05, HL.pad5, { at: [bx, 0.7, bz - 0.24] }), ...[-0.62, 0.62].map((x) => P.box(0.08, 0.4, 0.4, '#D8D2E6', { at: [bx + x, 0.2, bz] }))]), bag))
 
   // ---- The Big Frame (harborland/build.ts: the same model she plays in, merged into a few meshes when nothing on it
   //      moves). A tap anywhere on it goes in ----
@@ -206,7 +205,7 @@ export function buildHall(bag: Bag, playFrame = false): HallBuilt {
     const z = pz0 + 0.2 + ((i * 0.377) % (pz1 - pz0 - 0.35))
     race.push(P.sphere(0.11, i % 3 ? '#FF8FB8' : '#FFFFFF', { at: [x, 0.22 + (i % 4) * 0.04, z] }, 8))
   }
-  add(solid(merge(race), bag, 2), 'race')
+  add(solid(merge(race), bag), 'race')
   const lanes = LANES.z.map((z) => {
     const pts: Vector3[] = []
     for (let i = 0; i <= 30; i++) {
@@ -236,7 +235,6 @@ export function buildHall(bag: Bag, playFrame = false): HallBuilt {
         ...[0, 1, 2, 3, 4, 5].map((i) => P.cyl(0.03, 0.03, 0.45, '#FF6F6F', { at: [M.x + Math.sin(i * 1.05) * 0.62, M.h + 0.22, M.z + Math.cos(i * 1.05) * 0.62] }, 6)),
       ]),
       bag,
-      2,
     ),
     'mountain',
   )
@@ -251,7 +249,7 @@ export function buildHall(bag: Bag, playFrame = false): HallBuilt {
     for (let x = BLOCKS.x0 + (r % 2 ? bw / 2 : 0); x + bw <= BLOCKS.x1 + 1e-6; x += bw) wall.push(P.rbox(bw - 0.03, bh - 0.03, bd, 0.06, brickColors[(r * 3 + Math.round(x / bw)) % 5], { at: [x + bw / 2, bh / 2 + r * bh, BLOCKS.back] }))
   // Loose bricks lying about.
   wall.push(P.rbox(bw, bh, bd, 0.06, HL.pad4, { at: [BLOCKS.x1 - 0.5, bh / 2, BLOCKS.front + 0.1], rot: [0, 0.6, 0] }), P.rbox(bw, bh, bd, 0.06, HL.pad1, { at: [BLOCKS.x1 - 0.7, bh * 1.5, BLOCKS.front + 0.05], rot: [0, 0.2, 0.1] }), P.rbox(bw, bh, bd, 0.06, HL.pad3, { at: [BLOCKS.x1 - 1.6, bh / 2, -2.5], rot: [0, -0.4, 0] }))
-  add(solid(merge(wall), bag, 2), 'blocks')
+  add(solid(merge(wall), bag), 'blocks')
   const bricks: HallBuilt['bricks'] = []
   const stack: [number, number][] = [
     [-1, 0],
@@ -264,7 +262,7 @@ export function buildHall(bag: Bag, playFrame = false): HallBuilt {
   const sx = BLOCKS.x0 + 1.3
   stack.forEach(([i, r], k) => {
     const g = new Group()
-    g.add(solid(merge([P.rbox(bw - 0.03, bh - 0.03, bd, 0.06, brickColors[(k + 2) % 5])]), bag, 2))
+    g.add(solid(merge([P.rbox(bw - 0.03, bh - 0.03, bd, 0.06, brickColors[(k + 2) % 5])]), bag))
     const home = v(sx + i * bw, bh / 2 + r * bh, BLOCKS.front - bd / 2)
     g.position.copy(home)
     bricks.push({ g: add(g, 'blocks'), home })
@@ -282,13 +280,12 @@ export function buildHall(bag: Bag, playFrame = false): HallBuilt {
         P.rbox(SKYPOD.cols * 0.42 + 0.3, SKYPOD.rows * 0.42 + 0.3, 0.12, 0.08, '#4A4170', { at: [SKYPOD.x, SKYPOD.y, SKYPOD.z] }),
       ]),
       bag,
-      2,
     ),
   )
   const bags = B.bags.map((x) => {
     const g = new Group()
     g.position.set(x, B.beam - 0.08, B.z)
-    g.add(solid(merge([P.cyl(0.02, 0.02, 0.5, SHOE, { at: [0, -0.25, 0] }, 6), P.capsule(0.3, 0.7, '#FF6F6F', { at: [0, -1.15, 0] }), P.cyl(0.31, 0.31, 0.14, '#FFFFFF', { at: [0, -0.95, 0] }, 16), P.cyl(0.31, 0.31, 0.08, SHOE, { at: [0, -1.4, 0] }, 16)]), bag, 2))
+    g.add(solid(merge([P.cyl(0.02, 0.02, 0.5, SHOE, { at: [0, -0.25, 0] }, 6), P.capsule(0.3, 0.7, '#FF6F6F', { at: [0, -1.15, 0] }), P.cyl(0.31, 0.31, 0.14, '#FFFFFF', { at: [0, -0.95, 0] }, 16), P.cyl(0.31, 0.31, 0.08, SHOE, { at: [0, -1.4, 0] }, 16)]), bag))
     return add(g)
   })
   bags.forEach((g, i) => (g.userData.pick = `bag:${i}`))
@@ -319,20 +316,19 @@ export function buildHall(bag: Bag, playFrame = false): HallBuilt {
         ...[-1, 1].flatMap((s) => [P.sphere(0.1, '#FFFFFF', { at: [0.6, 0.5, s * 0.14] }), P.sphere(0.05, PAL.ink, { at: [0.67, 0.52, s * 0.14] })]),
       ]),
       bag,
-      2,
     ),
   )
   const jaw = new Group()
   jaw.position.set(0.55, 0.36, 0)
-  jaw.add(solid(merge([P.rbox(0.72, 0.13, 0.42, 0.06, '#6FCF8E', { at: [0.35, 0.06, 0] }), ...[0.15, 0.35, 0.55].flatMap((x) => [-1, 1].map((s) => P.cone(0.035, 0.08, '#FFFFFF', { at: [x, -0.03, s * 0.16], rot: [Math.PI, 0, 0] })))]), bag, 2))
+  jaw.add(solid(merge([P.rbox(0.72, 0.13, 0.42, 0.06, '#6FCF8E', { at: [0.35, 0.06, 0] }), ...[0.15, 0.35, 0.55].flatMap((x) => [-1, 1].map((s) => P.cone(0.035, 0.08, '#FFFFFF', { at: [x, -0.03, s * 0.16], rot: [Math.PI, 0, 0] })))]), bag))
   croc.add(jaw)
   add(croc, 'croc')
 
   // ---- The painted wall ("all of Thailand in one day"): a sun and clouds over the lanes, kids riding elephants on a
   //      green hill behind the Golden Mountain, palms by Little Land and the bags. Flat paint, inked like the 2D art ----
-  add(solid(merge(mural()), bag, 1.5))
+  add(solid(merge(mural()), bag))
   // ---- Thai festival bunting along the wall, swagging between the hooks ----
-  add(solid(merge(bunting(-3.4, hx1 + 0.3)), bag, 1))
+  add(solid(merge(bunting(-3.4, hx1 + 0.3)), bag))
 
   // ---- The hanging signs over Little Land and Muay Thai (their words are HTML: hall.ts) ----
   add(
@@ -345,7 +341,6 @@ export function buildHall(bag: Bag, playFrame = false): HallBuilt {
         ]),
       ),
       bag,
-      2,
     ),
   )
 

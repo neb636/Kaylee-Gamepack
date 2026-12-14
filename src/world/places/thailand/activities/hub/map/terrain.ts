@@ -2,11 +2,12 @@
 // neighbours as low cream paper land, the painted top (forest, rice fields, beaches, rivers, a dotted trail between the
 // places), the sea that foams along every shore, and the toy tray it all sits in. Everything here is still; world.ts
 // makes things move.
-import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DataTexture, DataUtils, Group, HalfFloatType, LinearFilter, Mesh, MeshToonMaterial, PlaneGeometry, RedFormat, ShaderMaterial, SRGBColorSpace } from 'three'
+import { Color, DataTexture, DataUtils, Group, HalfFloatType, LinearFilter, Mesh, PlaneGeometry, RedFormat, ShaderMaterial } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, solid } from '../../../../../engine3d/geo'
-import { toonGradient } from '../../../../../engine3d/toon'
 import { SUN_SHADOW, sunShadowUniforms } from '../../../../../engine3d/goldenLook'
+import { GOLDEN } from '../../../../../engine3d/look'
+import { paintedGround } from '../../../trip/ground'
 import type { Field } from './field'
 import { trayParts } from '../../../trip/sky'
 import { BOARD, LEVEL, PINS, toX, toZ } from './geo'
@@ -50,28 +51,9 @@ export function buildLand(field: Field, bag: Bag) {
       uv.set([c / nx, 1 - r / nz], i * 2)
     }
   }
-  const index = new Uint32Array(nx * nz * 6)
-  let k = 0
-  for (let r = 0; r < nz; r++) {
-    for (let c = 0; c < nx; c++) {
-      const a = r * (nx + 1) + c
-      const b = a + nx + 1
-      index.set([a, b, a + 1, a + 1, b, b + 1], k)
-      k += 6
-    }
-  }
-  const geo = bag.add(new BufferGeometry())
-  geo.setAttribute('position', new BufferAttribute(pos, 3))
-  geo.setAttribute('uv', new BufferAttribute(uv, 2))
-  geo.setIndex(new BufferAttribute(index, 1))
-  geo.computeVertexNormals()
   let top = painted.get(field)
   if (!top) painted.set(field, (top = paint(field)))
-  const tex = bag.add(new CanvasTexture(top))
-  tex.colorSpace = SRGBColorSpace
-  tex.anisotropy = 4
-  const mat = bag.add(new MeshToonMaterial({ map: tex, gradientMap: toonGradient() }))
-  return new Mesh(geo, mat)
+  return paintedGround(bag, nx, nz, pos, uv, top)
 }
 
 /** A cheap wobble (about -1..1) so painted edges aren't ruler-straight. */
@@ -358,7 +340,8 @@ export class Sea {
     tex.needsUpdate = true
     this.mat = bag.add(
       new ShaderMaterial({
-        lights: true,
+        // (The golden look's sun shadow falls on the sea too; otherwise these add nothing: goldenLook.ts.)
+        lights: GOLDEN,
         uniforms: {
           ...sunShadowUniforms(),
           uSea: { value: tex },
@@ -397,5 +380,5 @@ export class Sea {
 export function buildTray(bag: Bag): Group {
   const w = toX(BOARD.lon1) - toX(BOARD.lon0)
   const d = toZ(BOARD.lat0) - toZ(BOARD.lat1)
-  return solid(merge(trayParts(w, d, LEVEL.paper + 0.1)), bag, 2)
+  return solid(merge(trayParts(w, d, LEVEL.paper + 0.1)), bag)
 }

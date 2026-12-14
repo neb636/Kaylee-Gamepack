@@ -65,7 +65,9 @@ function audio(): AudioContext | undefined {
 async function bufferFor(url: string, ctx: AudioContext): Promise<AudioBuffer> {
   let pending = decoded.get(url)
   if (!pending) {
-    pending = fetch(url)
+    // A clip recorded over in the dialogue lab keeps its URL: fetch it past the cache once (forgetClips).
+    const fresh = lab?.stale.delete(url)
+    pending = fetch(url, fresh ? { cache: 'no-store' } : undefined)
       .then((response) => {
         if (!response.ok) throw new Error(`Audio download failed: ${response.status}`)
         return response.arrayBuffer()
@@ -152,6 +154,100 @@ export function say(line: Line, { interrupt = true }: SayOptions = {}): Promise<
   return result
 }
 
+/** Plays `buffer` as `voice` (its volume, the mouth's analyser), stopping what's being said. */
+async function playBuffer(buffer: AudioBuffer, voice: string): Promise<void> {
+  generation++
+  current?.stop()
+  current = undefined
+  const ctx = audio()
+  if (!ctx) return
+  if (ctx.state === 'suspended') await ctx.resume()
+  await new Promise<void>((resolve) => {
+    const source = ctx.createBufferSource()
+    source.buffer = buffer
+    const analyser = ctx.createAnalyser()
+    analyser.fftSize = 512
+    source.connect(analyser)
+    source.connect(output(ctx, voice))
+    const stop = () => {
+      source.stop()
+      resolve()
+    }
+    current = { stop, voice, analyser }
+    source.onended = () => {
+      if (current?.stop === stop) current = undefined
+      resolve()
+    }
+    source.start()
+  })
+}
+
+// ---------------------------------------------------------------- the dialogue lab's before and after (dev only)
+// Inside DimSum the dialogue lab records lines again (Record) and plays each new take beside the one it replaced. A
+// recording changes voice-map.json, which Vite hot-updates by running this module again (no page reload, measured):
+// so the old takes live on `globalThis`, not in this module, and survive it. A clip recorded over under the same name
+// (a settings change) keeps its URL, so it's also fetched past the cache once. In a build, none of this exists.
+interface LabClips {
+  /** The take each line had before its recording, by `voice|text` of the line now. */
+  before: Map<string, AudioBuffer>
+  /** URLs to fetch past the cache once. */
+  stale: Set<string>
+}
+const lab: LabClips | undefined = import.meta.env.DEV
+  ? ((globalThis as { __kayleeLabClips?: LabClips }).__kayleeLabClips ??= { before: new Map(), stale: new Set() })
+  : undefined
+
+/** The clip's URL for a repo path (`src/world/places/peru/voice/ab12.mp3`), if this build has it. */
+const urlOfPath = (path: string) => files[`../${path.replace(/^src\//, '')}`]
+
+/**
+ * Keeps the take each line has now, to play beside its next one: `from` is the line it replaces when the words changed
+ * (its old words' clip), else the line itself (a settings change records over the same clip). Resolves how many it kept.
+ */
+export async function keepBefore(pairs: { line: Line; from?: Line }[]): Promise<number> {
+  const ctx = audio()
+  if (!lab || !ctx) return 0
+  let kept = 0
+  await Promise.all(
+    pairs.map(async ({ line, from = line }) => {
+      const url = clips.get(keyOf(lineVoice(from), lineText(from)))?.url
+      if (!url) return
+      const buffer = await bufferFor(url, ctx).catch(() => undefined)
+      if (!buffer) return
+      lab.before.set(keyOf(lineVoice(line), lineText(line)), buffer)
+      kept++
+    }),
+  )
+  return kept
+}
+
+/**
+ * Forgets the decoded clips at these repo paths (a recording just wrote them), so the next play fetches the new take.
+ * A line whose take was decoded and isn't kept yet keeps it as its "before".
+ */
+export function forgetClips(paths: string[]): void {
+  if (!lab) return
+  for (const path of paths) {
+    const url = urlOfPath(path)
+    if (!url) continue
+    const old = decoded.get(url)
+    if (old)
+      for (const [key, clip] of clips)
+        if (clip.url === url && !lab.before.has(key)) void old.then((buffer) => lab.before.has(key) || lab.before.set(key, buffer), () => undefined)
+    decoded.delete(url)
+    lab.stale.add(url)
+  }
+}
+
+/** Whether the line has a take from before its last recording (the dialogue lab's A/B). */
+export const hasBefore = (line: Line) => Boolean(lab?.before.has(keyOf(lineVoice(line), lineText(line))))
+
+/** Plays the line's take from before its last recording. */
+export function sayBefore(line: Line): Promise<void> {
+  const buffer = lab?.before.get(keyOf(lineVoice(line), lineText(line)))
+  return buffer ? playBuffer(buffer, lineVoice(line)) : Promise.resolve()
+}
+
 /** Plays a line at the same time as whatever is being said (two friends saying it together, one at each end of the
  *  world): no interrupt, no queue. */
 export function sayAlong(line: Line): void {
@@ -215,9 +311,18 @@ export function speakingVoice(): string | undefined {
   return current?.analyser ? current.voice : undefined
 }
 
+declare global {
+  interface Window {
+    /** QA only (automated browsers skip the audio): pretends `voice` is talking, so a robot can film a mouth moving.
+     *  Returns how loud (0..1) and how bright (0..1) it is right now. */
+    __kayleeMouth?: (voice: string) => [level: number, tone: number] | undefined
+  }
+}
+
 let samples: Float32Array<ArrayBuffer> | undefined
 /** How loud `voice` is right now, 0 (silent or someone else is talking) to 1. Puppets use it to move their mouths. */
 export function speechLevel(voice: string): number {
+  if (navigator.webdriver && window.__kayleeMouth) return window.__kayleeMouth(voice)?.[0] ?? 0
   const analyser = current?.voice === voice ? current.analyser : undefined
   if (!analyser) return 0
   if (!samples || samples.length !== analyser.fftSize) samples = new Float32Array(analyser.fftSize)
@@ -225,4 +330,27 @@ export function speechLevel(voice: string): number {
   let sum = 0
   for (let i = 0; i < samples.length; i++) sum += samples[i] * samples[i]
   return Math.min(1, Math.sqrt(sum / samples.length) * 5)
+}
+
+let bins: Uint8Array<ArrayBuffer> | undefined
+/** How bright `voice` sounds right now: 0 a dark round sound ("oo", "oh", "mm"), 0.5 an open "ah", 1 a bright thin one
+ *  ("ee", "ss", "t"). 0.5 when they are silent. A mouth that changes shape with it, not only how far it opens, reads as
+ *  words. (Where the sound's weight sits between 250 Hz and 6 kHz: the middle of a voice's spectrum.) */
+export function speechTone(voice: string): number {
+  if (navigator.webdriver && window.__kayleeMouth) return window.__kayleeMouth(voice)?.[1] ?? 0.5
+  const analyser = current?.voice === voice ? current.analyser : undefined
+  if (!analyser) return 0.5
+  if (!bins || bins.length !== analyser.frequencyBinCount) bins = new Uint8Array(analyser.frequencyBinCount)
+  analyser.getByteFrequencyData(bins)
+  const hz = analyser.context.sampleRate / analyser.fftSize
+  const from = Math.max(1, Math.round(250 / hz)), to = Math.min(bins.length - 1, Math.round(6000 / hz))
+  let sum = 0, weighted = 0
+  for (let i = from; i <= to; i++) {
+    // (Squared: the loud peaks of a vowel decide it, not the hiss under them.)
+    const m = bins[i] * bins[i]
+    sum += m
+    weighted += m * i * hz
+  }
+  if (sum < 1) return 0.5
+  return Math.min(1, Math.max(0, (weighted / sum - 550) / 1700))
 }

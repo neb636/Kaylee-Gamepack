@@ -46,7 +46,6 @@ import { Bag } from '../../../../../engine3d/dispose'
 import { Letterbox } from '../../../../../engine3d/cinema'
 import { FilmPlayer, type Film, type FilmState, type V3 as FV3 } from '../../../../../engine3d/film'
 import { blobShadow, solid } from '../../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../../engine3d/outline'
 import { Particles } from '../../../../../engine3d/particles'
 import { applyBands, makeLights, PAL } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
@@ -363,7 +362,7 @@ export class HideSeek implements World3D {
     // (The island's palms melt away where they'd stand between the camera and her, or right in front of the lens.)
     makeSeeThrough(this.isl.root, bag, new Set([...this.isl.fine.meshes, ...this.isl.coarse.meshes]))
     this.tree = new Group()
-    this.tree.add(solid(driftwoodGeo(), bag, 2))
+    this.tree.add(solid(driftwoodGeo(), bag))
     this.tree.position.copy(this.L(TREE.u, TREE.v))
     scene.add(this.tree)
     const towelParts = (this.towelParts = towel(bag))
@@ -566,7 +565,6 @@ export class HideSeek implements World3D {
     this.h = h
     this.tall = h > w
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {

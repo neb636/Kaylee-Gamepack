@@ -3,7 +3,7 @@
 // entry to copy. scripts/voice-catalog.mjs records the clips (public/voice-catalog/, never on her iPad).
 import { useEffect, useRef, useState } from 'react'
 import { ELEVEN_MODEL, PROVIDER_NAME, type Provider } from '../../../sdk/voice-request'
-import { Icon, IconButton } from '../ui'
+import { Card, Icon, IconButton } from '../ui'
 import catalog from './voice-catalog.json'
 import { LeverTable } from './LeverTable'
 import type { Character } from './script'
@@ -124,7 +124,7 @@ export function VoiceCatalog({
 
   return (
     <>
-      <section className="cl-card dl-head">
+      <Card as="section" className="dl-head">
         <div className="dl-head-top">
           {browse}
           <div className="dl-title">
@@ -140,12 +140,12 @@ export function VoiceCatalog({
         <p className="dl-game">
           Each voice says <q>{catalog.sample}</q>
         </p>
-      </section>
+      </Card>
 
       {groups.map((g) => {
         const list = VOICES.filter((v) => v.provider === g.provider)
         return (
-          <section key={g.provider} className="cl-card dl-voices">
+          <Card as="section" key={g.provider} className="dl-voices">
             <div className="dl-voices-head">
               <h3 className="dl-card-title">
                 {g.title} · {list.length}
@@ -211,7 +211,7 @@ export function VoiceCatalog({
               <summary>Every lever for {g.title.split(':')[0]} voices</summary>
               <LeverTable provider={g.provider} />
             </details>
-          </section>
+          </Card>
         )
       })}
     </>

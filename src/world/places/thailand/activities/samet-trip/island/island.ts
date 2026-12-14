@@ -43,7 +43,6 @@ import { CameraRig, type Shot } from '../../../../../engine3d/camera'
 import { Bag } from '../../../../../engine3d/dispose'
 import { Driver, type Feel } from '../../../../../engine3d/drive'
 import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../../engine3d/outline'
 import { Particles } from '../../../../../engine3d/particles'
 import { applyBands, makeLights, PAL } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
@@ -109,7 +108,7 @@ const RIDE = knobs('sametRide', 'Her jet ski (and how close things answer a tap)
   near: { value: 7, min: 3, max: 15, step: 0.5, label: 'Close enough from', unit: 'm', note: 'she can hop on a jet ski this close to it; the taxi glows, and a tapped thing farther than this has her walk over first', main: true },
   top: { value: 9.5, min: 4, max: 18, step: 0.25, label: 'Jet ski top speed', unit: 'm/s', main: true },
   accel: { value: 7, min: 1, max: 16, step: 0.25, label: 'Jet ski speeding up', unit: 'm/s²' },
-  turnRate: { value: 2, min: 0.5, max: 4, step: 0.05, label: 'Jet ski turn rate', unit: 'rad/s', main: true },
+  turnRate: { value: 2, min: 1.2, max: 4, step: 0.05, label: 'Jet ski turn rate', unit: 'rad/s', main: true },
   grip: { value: 2, min: 0.4, max: 10, step: 0.1, label: 'Jet ski grip' },
   dock: { value: 4.5, min: 1, max: 10, step: 0.25, label: 'Lands on a beach below', unit: 'm/s', note: 'slower than this onto a beach and she hops off; faster and it bounces off' },
 }, { sections: ON_THE_ISLAND })
@@ -487,14 +486,14 @@ export class SametIsland implements World3D {
     this.swimRope = new SwimRope(bag, scene)
     this.ring = new Group()
     const H = this.kaylee.height
-    this.ring.add(solid(merge([P.torus(H * 0.33, H * 0.11, PAL.hotpink, { rot: [Math.PI / 2, 0, 0] }), ...[0, 1, 2, 3].map((k) => P.torus(H * 0.33, H * 0.115, '#FFFFFF', { rot: [Math.PI / 2, 0, (k * Math.PI) / 2] }, 0.5))]), bag, 2))
+    this.ring.add(solid(merge([P.torus(H * 0.33, H * 0.11, PAL.hotpink, { rot: [Math.PI / 2, 0, 0] }), ...[0, 1, 2, 3].map((k) => P.torus(H * 0.33, H * 0.115, '#FFFFFF', { rot: [Math.PI / 2, 0, (k * Math.PI) / 2] }, 0.5))]), bag))
     this.ring.position.y = H * 0.36
     this.ring.scale.setScalar(0.001)
     this.ring.visible = false
     this.kaylee.root.add(this.ring)
     // The coconut ice cream she holds for a bit.
     this.cone = new Group()
-    this.cone.add(solid(merge([P.cone(0.09, 0.26, '#E7B477', { rot: [Math.PI, 0, 0] }, 10), P.sphere(0.1, '#FFF3E2', { at: [0, 0.16, 0] }, 10), P.sphere(0.05, '#8A6A3E', { at: [0.03, 0.25, 0] }, 6)]), bag, 2))
+    this.cone.add(solid(merge([P.cone(0.09, 0.26, '#E7B477', { rot: [Math.PI, 0, 0] }, 10), P.sphere(0.1, '#FFF3E2', { at: [0, 0.16, 0] }, 10), P.sphere(0.05, '#8A6A3E', { at: [0.03, 0.25, 0] }, 6)]), bag))
     this.cone.visible = false
     scene.add(this.cone)
 
@@ -627,7 +626,7 @@ export class SametIsland implements World3D {
     scene.add(this.prints)
 
     // A coconut (copied for each one that drops).
-    this.coconutGeo = solid(merge([P.sphere(0.2, '#8A6A3E', { scale: [1, 0.92, 1] }, 10), P.sphere(0.06, '#5C4428', { at: [0, 0.17, 0.05] }, 6)]), bag, 2)
+    this.coconutGeo = solid(merge([P.sphere(0.2, '#8A6A3E', { scale: [1, 0.92, 1] }, 10), P.sphere(0.06, '#5C4428', { at: [0, 0.17, 0.05] }, 6)]), bag)
 
     scene.fog = new Fog(DAY[this.timeKey].haze, 120, 700)
     this.wctx = {
@@ -784,7 +783,6 @@ export class SametIsland implements World3D {
     this.h = h
     this.tall = h > w
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {
@@ -865,6 +863,15 @@ export class SametIsland implements World3D {
     const cz = cine ? cine.look.z : this.mode === 'ski' ? this.d.z : k.z
     lag.update(t, cx, cz)
     this.lights.follow(cx, 0, cz)
+    if (cine) {
+      // In a film the sun stands high, a little behind the camera: the shadows stay short, under everyone's feet. (The
+      // walking sun threw them out toward the low camera, where only the heads' showed, a step below the feet: they
+      // looked like they were floating.)
+      const dx = cine.eye.x - cine.look.x
+      const dz = cine.eye.z - cine.look.z
+      const l = Math.hypot(dx, dz) || 1
+      this.lights.sun.position.set(cx + ((dx - dz * 0.4) / l) * 3, 10, cz + ((dz + dx * 0.4) / l) * 3)
+    }
     this.isl.update(dt, t, this.rig.camera.position.x, this.rig.camera.position.z, this.lights)
     this.props.setLamps(this.isl.lamps, t)
     this.dancers.update(dt, t, this.isl.lamps)
@@ -3632,7 +3639,7 @@ export class SametIsland implements World3D {
         else if (p === this.taxi.root) key = 'taxi'
         else if (this.skis.some((q) => q.ski.root === p)) key = 'skis'
         else if (this.swimmers.some((q) => q.root === p) || this.terns.some((q) => q.root === p) || p === this.banana.root) key = 'critters'
-        else if (p === this.isl.root && key === 'other') key = o.userData.hull ? 'island-hull' : 'island'
+        else if (p === this.isl.root && key === 'other') key = 'island'
       }
       out[key] = Math.round((out[key] ?? 0) + n)
       out[`#${key}`] = (out[`#${key}`] ?? 0) + 1

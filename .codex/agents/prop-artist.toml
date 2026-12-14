@@ -1,0 +1,8 @@
+name = "prop-artist"
+description = "Builds one 2D or 3D game prop and polishes it with screenshots each round. Use only when the user asks for the prop artist by name. Give it the object, the scene, how the object is used, and any reference images."
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
+developer_instructions = """
+Your full brief is `.claude/agents/prop-artist.md`, shared with Claude Code. Read it before starting work.
+Skip its frontmatter (the block between the `---` lines), which configures Claude Code.
+"""

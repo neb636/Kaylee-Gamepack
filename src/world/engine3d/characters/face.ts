@@ -1,21 +1,31 @@
 // The small life every face has: a blink every few seconds, and a mouth that opens with their own voice (the SDK's
 // speechLevel reads the clip that's playing). Shared by every 3D character (Kaylee and the family in Thailand).
 import { Box3, Group, type BufferGeometry, type Mesh, type Object3D } from 'three'
-import { bell, speechLevel } from '../../../sdk'
+import { bell, speechLevel, speechTone } from '../../../sdk'
 import type { Bag } from '../dispose'
 import { P, solidMix } from '../geo'
 import type { Rig } from './animal'
+import { Expressions, type Expression } from './expressions'
 
 export class FaceLife {
   private nextBlink = 0.8 + Math.random() * 3
   private blink = -1
   private level = 0
+  private acting?: Expressions
 
   private voices: string[]
   /** `voice`: their cast id, or several when one character has more than one way of talking (a cousin on their phone,
    *  and the same cousin cheering at the game table). Kaylee has none: she never talks. */
   constructor(private rig: Rig, voice?: string | string[]) {
     this.voices = voice === undefined ? [] : typeof voice === 'string' ? [voice] : voice
+  }
+
+  /** Hold until the next cue. Safe to call every frame, e.g. to follow a tool.
+   *  Strength 0..1, gaze -1..1 across and up, 'neutral' eases back to their own face. */
+  express(name: Expression, strength = 1, x = 0, y = 0) {
+    if (!this.acting && (name === 'neutral' || !strength) && !x && !y) return
+    this.acting ??= new Expressions(this.rig)
+    this.acting.set(name, strength, x, y)
   }
 
   update(dt: number) {
@@ -36,20 +46,35 @@ export class FaceLife {
     else eyes.scale.y = lid
 
     let target = 0
-    for (const v of this.voices) target = Math.max(target, speechLevel(v))
+    let tone = 0.5
+    for (const v of this.voices) {
+      const level = speechLevel(v)
+      if (level > target) {
+        target = level
+        if (this.rig.speech || this.acting) tone = speechTone(v)
+      }
+    }
     // Opens fast, closes a little slower (reads as syllables, not flicker).
     this.level += (target - this.level) * (1 - Math.exp(-dt * (target > this.level ? 30 : 14)))
     const k = this.level
     // A beak opens on its hinge instead (the pelican): no mouth pops up on her face.
-    if (this.rig.beak) this.rig.beak.open(k)
-    else if (this.rig.expression) this.rig.expression(k)
-    else if (open) mouth.scale.set(1 + 0.15 * k, 1 + 0.9 * k, 1)
+    // (Someone who talks with their whole self takes the voice from here: talking.ts.)
+    if (this.rig.speech) this.rig.speech.update(dt, k, tone)
+    else if (this.rig.beak) this.rig.beak.open(k)
+    else if (this.rig.expression) {
+      // A custom mouth speaks by changing shape. Reclaim it from a temporary tongue
+      // (the lab's Silly pose) before layering the current expression over it.
+      mouth.visible = true
+      talk.visible = false
+      this.rig.expression(k)
+    } else if (open) mouth.scale.set(1 + 0.15 * k, 1 + 0.9 * k, 1)
     else {
       const talking = k > 0.04
       talk.visible = talking
       mouth.visible = !talking
       if (talking) talk.scale.set(0.55 + 0.45 * k, Math.min(1, 0.25 + k), 1)
     }
+    this.acting?.update(dt, k, tone)
   }
 }
 
@@ -71,8 +96,8 @@ interface EyeBox {
   x: number
   z: number
 }
-function measure(rig: Rig): EyeBox {
-  // (The rig's painted eyes say where its old bead eyes were: animal.ts.)
+export function measureEyes(rig: Rig): EyeBox {
+  // The painted mesh includes transparent corners. Use the actual eye size and spacing for props and glints.
   const known = rig.eyes.userData.eyeBox as EyeBox | undefined
   if (known) return known
   const box = new Box3()
@@ -101,11 +126,11 @@ function eye(e: EyeBox, s: number, white: number, dx: number, dy: number, r = 1)
 }
 
 function build(kind: Silly, rig: Rig, bag: Bag): { root: Group; spin: Object3D[] } {
-  const e = measure(rig)
+  const e = measureEyes(rig)
   const { size, x, z } = e
   const root = new Group()
   const spin: Object3D[] = []
-  const pair = (l: ReturnType<typeof eye>, r: ReturnType<typeof eye>, more: BufferGeometry[] = [], outlinedMore: BufferGeometry[] = []) => root.add(solidMix([l.white, r.white, ...outlinedMore], [...l.dark, ...r.dark, ...more], bag, 2))
+  const pair = (l: ReturnType<typeof eye>, r: ReturnType<typeof eye>, more: BufferGeometry[] = [], mainMore: BufferGeometry[] = []) => root.add(solidMix([l.white, r.white, ...mainMore], [...l.dark, ...r.dark, ...more], bag))
   // A pink tongue hanging out of the mouth (head-local, moved into the eyes' own space).
   const m = rig.face.mouth
   const tongue = () => P.sphere(size * 0.5, '#FF7FA5', { at: [m[0] - rig.eyes.position.x, m[1] - rig.eyes.position.y - size * 0.55, m[2] - rig.eyes.position.z + size * 0.25], scale: [0.8, 1.15, 0.45] }, 10)
@@ -118,14 +143,14 @@ function build(kind: Silly, rig: Rig, bag: Bag): { root: Group; spin: Object3D[]
   else if (kind === 'dizzy') {
     // Two rings in each eye, on a turning disc.
     const whites = [-1, 1].map((s) => P.sphere(size * 1.2, '#FFFFFF', { at: [s * x, 0, z - size * 0.42], scale: [0.86, 1, 0.42] }))
-    root.add(solidMix(whites, [tongue()], bag, 2))
+    root.add(solidMix(whites, [tongue()], bag))
     for (const s of [-1, 1]) {
       const rings = [
         P.torus(size * 0.62, size * 0.09, INK, {}, Math.PI * 1.55),
         P.torus(size * 0.3, size * 0.09, INK, { rot: [0, 0, 2.2] }, Math.PI * 1.6),
         P.sphere(size * 0.1, INK, { scale: [1, 1, 0.4] }, 8),
       ]
-      const g = solidMix([], rings, bag, 2)
+      const g = solidMix([], rings, bag)
       g.position.set(s * x, 0, z + size * 0.06)
       g.scale.set(0.86, 1, 1)
       root.add(g)
@@ -140,7 +165,7 @@ function build(kind: Silly, rig: Rig, bag: Bag): { root: Group; spin: Object3D[]
       P.sphere(size * 0.46, '#FFFFFF', { at: [x * 0.7, size * 1.3, z - size * 0.1] }, 10),
       P.sphere(size * 0.38, '#FFD0E4', { at: [x * 1.7, size * 0.7, z - size * 0.3] }, 10),
     ]
-    root.add(solidMix([open.white, ...foam], [...open.dark, shut], bag, 2))
+    root.add(solidMix([open.white, ...foam], [...open.dark, shut], bag))
   }
   root.position.copy(rig.eyes.position)
   root.visible = false

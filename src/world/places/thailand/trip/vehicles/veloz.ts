@@ -167,7 +167,7 @@ export function buildVeloz(bag: Bag): Veloz {
       ...[0.25, -1.95].map((z) => P.box(0.06, 0.12, 0.14, CLAD, { at: [s * (W / 2 - 0.2), ROOF + 0.09, z] })),
     ]),
   ]
-  body.add(solid(merge(parts), bag, 2))
+  body.add(solid(merge(parts), bag))
   // Big windows all round (see-through, so the family shows inside).
   const glassMat = bag.add(new MeshBasicMaterial({ color: GLASS, transparent: true, opacity: 0.3, depthWrite: false }))
   const glass = [
@@ -198,7 +198,7 @@ export function buildVeloz(bag: Bag): Veloz {
       P.box(0.07, 0.06, len + slantZ, TRIM, { at: [0, TOP, (slantZ - len) / 2] }),
       P.box(0.07, TOP - y1, 0.05, TRIM, { at: [0, (TOP + y1) / 2, -len + 0.025] }),
       ...(front ? [P.box(0.07, Math.hypot(slantZ, TOP - SAIL_Y), 0.05, TRIM, { at: [0, (TOP + SAIL_Y) / 2, slantZ / 2], rot: [-tilt, 0, 0] })] : [P.box(0.07, TOP - y0, 0.05, TRIM, { at: [0, (TOP + y0) / 2, -0.025] })]),
-    ]), bag, 2))
+    ]), bag))
     g.add(new Mesh(bag.add(side(win, 0.02, '#FFFFFF')), glassMat))
     body.add(g)
     return g
@@ -233,7 +233,7 @@ export function buildVeloz(bag: Bag): Veloz {
         return P.box(0.03, 0.2, 0.045, CHROME, { at: [face, 0.13 * Math.cos(a), 0.13 * Math.sin(a)], rot: [a, 0, 0] })
       })),
       P.cyl(0.06, 0.06, 0.04, CHROME, { at: [face, 0, 0], rot: [0, 0, Math.PI / 2] }),
-    ]), bag, 2))
+    ]), bag))
     body.add(w)
     wheels.push(w)
   }

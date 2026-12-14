@@ -15,7 +15,7 @@ import { swell } from '../../../../engine3d/water'
 import { Actor } from '../../story/actor'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { roundSkirt } from '../../look/sea'
-import { bergGeo, floeGeo, ICE, ICE_BLUE, ICE_LINE, ICE_SHADE, Narwhal, rng } from '../../story/props'
+import { bergGeo, floeGeo, ICE, ICE_BLUE, ICE_SHADE, Narwhal, rng } from '../../story/props'
 import type { FloeSpec } from './layout'
 import { floeSfx } from './sounds'
 
@@ -35,7 +35,7 @@ const tmp = new Vector3()
 const INK = PAL.ink
 const ease = (now: number, goal: number, dt: number, rate: number) => now + (goal - now) * (1 - Math.exp(-dt * rate))
 
-/** Two eyes with a shine each, on the front of a head of radius `r` (plain parts: no outline). */
+/** Two eyes with a shine each, on the front of a head of radius `r` (plain parts). */
 function eyes(r: number, y: number, apart: number, size: number, color: string = INK) {
   return [-1, 1].flatMap((s) => {
     const z = Math.sqrt(Math.max(0.01, r * r - apart * apart - y * y)) * 0.97
@@ -96,7 +96,6 @@ class Seal extends Critter {
         [P.capsule(0.2, 0.3, fur, { at: [0, 0.08, 0] }), P.sphere(0.25, fur, { at: [0, 0.42, 0.02] }, 16), ...[-1, 1].map((s) => P.sphere(0.1, '#DDE3EE', { at: [s * 0.075, 0.36, 0.2] }, 10))],
         [...eyes(0.25, 0.07, 0.11, 0.045).map((g) => g.translate(0, 0.42, 0.02)), P.sphere(0.04, INK, { at: [0, 0.42, 0.285] }, 8), ...spots],
         bag,
-        2.5,
       ),
     )
     this.root.add(hole, this.head)
@@ -150,23 +149,22 @@ class Owl extends Critter {
   constructor(bag: Bag, x: number, z: number) {
     super('owl', 0.6, 1.3)
     const h = 0.95
-    this.root.add(solid(perchGeo(0.75, h), bag, 2.5))
+    this.root.add(solid(perchGeo(0.75, h), bag))
     const white = '#FFFFFF'
     const flecks = [...Array(9)].map((_, i) => P.sphere(0.028, '#8A8FA6', { at: [((i % 3) - 1) * 0.1 + (i % 2) * 0.03, 0.16 + Math.floor(i / 3) * 0.1, 0.225 - Math.abs((i % 3) - 1) * 0.03 - Math.abs(Math.floor(i / 3) - 1) * 0.02], scale: [1.5, 0.6, 0.5] }, 6))
-    this.bird.add(solidMix([P.sphere(0.26, white, { at: [0, 0.27, 0], scale: [0.95, 1.12, 0.9] }, 16), ...[-1, 1].map((s) => P.sphere(0.05, '#F2B63C', { at: [s * 0.09, 0.02, 0.16], scale: [1.4, 0.5, 1.8] }, 8))], flecks, bag, 2.5))
+    this.bird.add(solidMix([P.sphere(0.26, white, { at: [0, 0.27, 0], scale: [0.95, 1.12, 0.9] }, 16), ...[-1, 1].map((s) => P.sphere(0.05, '#F2B63C', { at: [s * 0.09, 0.02, 0.16], scale: [1.4, 0.5, 1.8] }, 8))], flecks, bag))
     this.head.add(
       solidMix(
         [P.sphere(0.2, white, {}, 16), P.cone(0.035, 0.09, '#4A4458', { at: [0, -0.04, 0.2], rot: [Math.PI * 0.62, 0, 0] }, 6)],
         [...eyes(0.2, 0.03, 0.085, 0.06, '#FFC83D'), ...[-1, 1].map((s) => P.sphere(0.03, INK, { at: [s * 0.085, 0.03, 0.2] }, 8))],
         bag,
-        2.5,
       ),
     )
     this.head.position.set(0, 0.66, 0.02)
     this.bird.add(this.head)
     for (const s of [-1, 1]) {
       const w = new Group()
-      w.add(solid(P.sphere(0.22, white, { at: [s * 0.03, -0.2, 0], scale: [0.32, 1, 0.72] }, 12), bag, 2.5))
+      w.add(solid(P.sphere(0.22, white, { at: [s * 0.03, -0.2, 0], scale: [0.32, 1, 0.72] }, 12), bag))
       w.position.set(s * 0.22, 0.45, -0.02)
       this.bird.add(w)
       this.wings.push(w)
@@ -199,7 +197,7 @@ class Walrus extends Critter {
   constructor(bag: Bag, x: number, z: number, face: number) {
     super('walrus', 0.95, 0.65)
     const top = 0.22
-    this.root.add(solid(floeGeo(1.2, 77, top, 0.45), bag, 2.5))
+    this.root.add(solid(floeGeo(1.2, 77, top, 0.45), bag))
     const skin = '#B98562'
     const dark = '#A06F50'
     this.body.add(
@@ -210,7 +208,6 @@ class Walrus extends Critter {
           ...[-1, 1].map((s) => P.sphere(0.2, dark, { at: [s * 0.2, 0.06, -0.85], scale: [0.8, 0.2, 1], rot: [0, -s * 0.4, 0] }, 10)),
         ]),
         bag,
-        2.5,
       ),
     )
     const whiskers = [...Array(8)].map((_, i) => P.sphere(0.016, '#7A5238', { at: [((i % 4) - 1.5) * 0.065, -0.1 - Math.floor(i / 4) * 0.05, 0.4] }, 5))
@@ -223,7 +220,6 @@ class Walrus extends Critter {
         ],
         [...eyes(0.3, 0.09, 0.13, 0.04), P.sphere(0.05, INK, { at: [0, -0.02, 0.36], scale: [1.3, 0.8, 1] }, 8), ...whiskers],
         bag,
-        2.5,
       ),
     )
     this.head.position.set(0, 0.62, 0.48)
@@ -302,7 +298,7 @@ class Tusker extends Critter {
 function belugaGeo() {
   const white = '#FBFDFF'
   return {
-    lined: [
+    main: [
       P.sphere(0.36, white, { scale: [0.85, 0.8, 1.9] }, 16),
       P.sphere(0.2, white, { at: [0, 0.13, 0.46] }, 12),
       P.sphere(0.11, white, { at: [0, -0.03, 0.68], scale: [1.2, 0.8, 1] }, 10),
@@ -325,7 +321,7 @@ class Belugas extends Critter {
     for (let i = 0; i < 2; i++) {
       const g = new Group()
       const b = belugaGeo()
-      g.add(solidMix(b.lined, b.plain, bag, 2.5))
+      g.add(solidMix(b.main, b.plain, bag))
       g.rotation.order = 'YXZ'
       g.scale.setScalar(i ? 0.8 : 1)
       this.pod.push(g)
@@ -381,12 +377,11 @@ class Puffin extends Critter {
         ],
         [-1, 1].flatMap((s) => [P.sphere(0.028, INK, { at: [s * 0.1, 0.43, 0.2] }, 6), P.sphere(0.03, '#FFB3CF', { at: [s * 0.12, 0.36, 0.18], scale: [0.5, 0.6, 1] }, 6)]),
         bag,
-        2.5,
       ),
     )
     for (const s of [-1, 1]) {
       const w = new Group()
-      w.add(solid(P.sphere(0.17, black, { at: [s * 0.02, -0.12, 0], scale: [0.28, 1, 0.7] }, 10), bag, 2))
+      w.add(solid(P.sphere(0.17, black, { at: [s * 0.02, -0.12, 0], scale: [0.28, 1, 0.7] }, 10), bag))
       w.position.set(s * 0.18, 0.26, -0.03)
       this.bird.add(w)
       this.wings.push(w)
@@ -420,7 +415,7 @@ class Pup extends Critter {
   constructor(bag: Bag, x: number, z: number, face: number) {
     super('pup', 0.7, 0.45)
     const top = 0.2
-    this.root.add(solid(floeGeo(0.9, 91, top, 0.4), bag, 2.5))
+    this.root.add(solid(floeGeo(0.9, 91, top, 0.4), bag))
     const white = '#FFFFFF'
     const soft = '#E4EAF6'
     this.pup.add(
@@ -431,10 +426,9 @@ class Pup extends Critter {
           ...[-1, 1].map((s) => P.sphere(0.12, soft, { at: [s * 0.09, 0.08, -0.56], scale: [0.7, 0.25, 1], rot: [0, -s * 0.4, 0] }, 8)),
         ]),
         bag,
-        2.5,
       ),
     )
-    this.head.add(solidMix([P.sphere(0.22, white, {}, 16), ...[-1, 1].map((s) => P.sphere(0.08, '#F1F4FA', { at: [s * 0.06, -0.06, 0.17] }, 8))], [...eyes(0.22, 0.04, 0.09, 0.05), P.sphere(0.032, INK, { at: [0, -0.02, 0.235] }, 8)], bag, 2.5))
+    this.head.add(solidMix([P.sphere(0.22, white, {}, 16), ...[-1, 1].map((s) => P.sphere(0.08, '#F1F4FA', { at: [s * 0.06, -0.06, 0.17] }, 8))], [...eyes(0.22, 0.04, 0.09, 0.05), P.sphere(0.032, INK, { at: [0, -0.02, 0.235] }, 8)], bag))
     this.head.position.set(0, 0.3, 0.36)
     this.pup.add(this.head)
     this.pup.position.y = top
@@ -504,7 +498,7 @@ class Berg extends Critter {
     seed: number,
   ) {
     super('berg', size * 0.9, size * 0.9)
-    this.root.add(solid(bergGeo(size, seed), bag, 2.5, ICE_LINE))
+    this.root.add(solid(bergGeo(size, seed), bag))
     this.root.position.set(x, 0, z)
   }
   protected voice() {
@@ -611,14 +605,14 @@ export class Life {
       farParts.push(bergGeo(size, seed).translate(mama.x + x, 0, end + dz))
       farGlow.push(roundSkirt(size * 0.95, Math.min(4, size * 0.45)).translate(mama.x + x, 0, end + dz))
     }
-    this.far.add(solid(merge(farParts), bag, 2.5, ICE_LINE))
+    this.far.add(solid(merge(farParts), bag))
     if (glow) this.far.add(glow(mergeGeometries(farGlow)!))
     scene.add(this.far)
 
     // Little bits of ice adrift on the water.
     for (let i = 0; i < 28; i++) {
       const parts = [...Array(2 + (i % 3))].map((_, j) => floeGeo(0.16 + r() * 0.22, 200 + i * 5 + j, 0.07, 0.16).translate((r() - 0.5) * 1.1, 0, (r() - 0.5) * 1.1))
-      const o = solid(merge(parts), bag, 1.5)
+      const o = solid(merge(parts), bag)
       const b: Bit = { o, x: (r() - 0.5) * 15, z: 2 + ((end - 4) * (i + r() * 0.8)) / 28, v: (0.08 + r() * 0.12) * (i % 2 ? 1 : -1), kick: 0, phase: r() * 6 }
       o.rotation.y = r() * 6
       this.bits.push(b)

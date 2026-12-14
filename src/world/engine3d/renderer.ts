@@ -4,14 +4,15 @@
 //
 // We create the WebGL2 context ourselves: if three.js creates it and that fails, it logs console.error first (the
 // smoke tests fail on any console error) and WebGL1 isn't supported any more. Every iPad has WebGL2.
-import { NoToneMapping, SRGBColorSpace, WebGLRenderer, type Camera, type Object3D, type Scene } from 'three'
+import { Mesh, NoToneMapping, SRGBColorSpace, WebGLRenderer, type Camera, type Object3D, type Scene } from 'three'
 import { automated } from './flags'
-import { LOOK, SOFT_LOOK, GOLDEN } from './look'
+import { countShadows } from './gpuWatch'
+import { GOLDEN, prepareDaylight } from './look'
 import { installLookPass } from './lookPass'
 import { aimShadows } from './shadows'
 import { installSoftPass } from './softPass'
 
-let shared: { renderer: WebGLRenderer; users: number; timer?: ReturnType<typeof setTimeout>; unsoft?: () => void } | null = null
+let shared: { renderer: WebGLRenderer; users: number; timer?: ReturnType<typeof setTimeout>; pass: ReturnType<typeof installSoftPass> } | null = null
 
 export function acquireRenderer(): WebGLRenderer {
   if (shared) {
@@ -21,23 +22,25 @@ export function acquireRenderer(): WebGLRenderer {
   }
   const canvas = document.createElement('canvas')
   // preserveDrawingBuffer only for automated screenshots (it costs a copy every frame on a real device).
-  // The soft look's contact shade draws each frame into its own smoothed (multisampled) texture first, so the screen
-  // itself needn't be.
-  const softPass = GOLDEN || (LOOK === 'soft' && SOFT_LOOK.ao > 0)
-  const context = canvas.getContext('webgl2', { antialias: !softPass, alpha: false, stencil: false, depth: true, powerPreference: 'high-performance', preserveDrawingBuffer: automated })
+  // The contact shade draws each frame into its own texture first and smooths the edges there
+  // (softPass.ts), so the screen itself needn't be multisampled.
+  const context = canvas.getContext('webgl2', { antialias: false, alpha: false, stencil: false, depth: true, powerPreference: 'high-performance', preserveDrawingBuffer: automated })
   if (!context) throw new Error('WebGL2 is not available')
   const renderer = new WebGLRenderer({ canvas, context, reversedDepthBuffer: true })
   const reversed = renderer.state.buffers.depth.getReversed()
   // (Inside the reversed-depth wrapper: cameras are already reversed when the contact shade reads them.)
-  const unsoft = GOLDEN ? installLookPass(renderer, reversed) : softPass ? installSoftPass(renderer, reversed) : undefined
-  if (reversed) reverseDepthQuietly(renderer, context)
+  // (The golden look, ?look=golden, finishes its frames its own way: lookPass.ts.)
+  const pass = GOLDEN ? installLookPass(renderer, reversed) : installSoftPass(renderer, reversed)
+  renderer.shadowMap.enabled = true
+  if (reversed) reverseDepthQuietly(renderer)
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = NoToneMapping
+  countShadows(renderer)
   renderer.debug.checkShaderErrors = import.meta.env.DEV
   // (Materials with their own clippingPlanes, like the lake reflections in canada/activities/canoe, cut themselves off.)
   renderer.localClippingEnabled = true
   canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;-webkit-tap-highlight-color:transparent;outline:none'
-  shared = { renderer, users: 1, unsoft }
+  shared = { renderer, users: 1, pass }
   return renderer
 }
 
@@ -47,29 +50,14 @@ export function acquireRenderer(): WebGLRenderer {
  * few hundred meters away. That's what made flat things on a face (a tower's door, a window, a decal) shimmer far off:
  * z-fighting. Every device since iOS 17.4 has it (EXT_clip_control); without it nothing changes.
  *
- * Two things change with it, and both are put back here so no game has to know:
- * - A polygon offset pulls toward the camera with *positive* numbers now. Materials keep writing the usual negative
- *   ones (polygonOffsetFactor: -2 = "in front"); the context flips the sign.
+ * three.js handles most of what changes with it: a polygon offset still pulls toward the camera with the usual negative
+ * numbers (polygonOffsetFactor: -2 = "in front"), and see-through things still draw back to front (since r187 it flips
+ * both itself; flipping them here as well would undo it, and painted eyes would sink behind the face). One thing is put
+ * back here so no game has to know:
  * - three.js leaves each camera's projection matrix reversed after drawing, which flips `.project(camera).z` (games
  *   test `z < 1` for "in front of the camera" and compare z for "nearest"). Cameras are reversed only while drawing.
- * - three.js's draw order sorts by that z too: see-through things would draw nearest first. Its sorts are flipped.
  */
-function reverseDepthQuietly(renderer: WebGLRenderer, gl: WebGL2RenderingContext) {
-  const offset = gl.polygonOffset.bind(gl)
-  gl.polygonOffset = (factor, units) => offset(-factor, -units)
-  // three.js sorts by projected z, which now shrinks with distance: flip the z step of its own two sorts, so see-through
-  // things still draw back to front (and solid ones front to back).
-  renderer.setOpaqueSort((a, b) =>
-    a.groupOrder !== b.groupOrder ? a.groupOrder - b.groupOrder
-    : a.renderOrder !== b.renderOrder ? a.renderOrder - b.renderOrder
-    : a.material.id !== b.material.id ? a.material.id - b.material.id
-    : a.z !== b.z ? b.z - a.z
-    : a.id - b.id)
-  renderer.setTransparentSort((a, b) =>
-    a.groupOrder !== b.groupOrder ? a.groupOrder - b.groupOrder
-    : a.renderOrder !== b.renderOrder ? a.renderOrder - b.renderOrder
-    : a.z !== b.z ? a.z - b.z
-    : a.id - b.id)
+function reverseDepthQuietly(renderer: WebGLRenderer) {
   const render = renderer.render.bind(renderer)
   renderer.render = (scene, camera) => {
     const cam = camera as Camera & { _reversedDepth?: boolean; updateProjectionMatrix?: () => void }
@@ -85,6 +73,14 @@ function reverseDepthQuietly(renderer: WebGLRenderer, gl: WebGL2RenderingContext
   }
 }
 
+/**
+ * How the 3D worlds' edges are smoothed: 4x multisampling (true, the best picture) or FXAA (false, about a third less
+ * work for the GPU on a big screen). Returns what it is now: `?aa=msaa` or `?aa=fxaa` holds one.
+ */
+export function multisample(renderer: WebGLRenderer, on: boolean): boolean {
+  return shared?.renderer === renderer ? shared.pass.multisample(on) : on
+}
+
 export function releaseRenderer(renderer: WebGLRenderer) {
   if (!shared || shared.renderer !== renderer) return
   shared.users--
@@ -93,7 +89,7 @@ export function releaseRenderer(renderer: WebGLRenderer) {
   s.timer = setTimeout(() => {
     if (shared !== s || s.users > 0) return
     shared = null
-    s.unsoft?.()
+    s.pass.dispose()
     s.renderer.dispose()
     s.renderer.forceContextLoss()
   }, 60_000)
@@ -143,10 +139,11 @@ export function warmUp(renderer: WebGLRenderer, scene: Object3D, camera: Camera,
   // three.js only compiles what's visible, so a thing hidden at the start (a steer marker, an aim ring, the next room)
   // would compile the first time it shows, mid-play: a stutter. Everything shows for the compile (nothing is drawn).
   const restore = revealForCompile(scene)
-  // (The sun's shadows are part of every shader that takes them: set up before the compile, not on the first frame.)
-  if (GOLDEN && (scene as Scene).isScene) aimShadows(renderer, scene as Scene, camera)
   let pending: ReturnType<WebGLRenderer['compile']>
   try {
+    prepareDaylight(scene, camera)
+    // (The golden look's shadows are part of every shader that takes them: set up before the compile, not on the first frame.)
+    if (GOLDEN && (scene as Scene).isScene) aimShadows(renderer, scene as Scene, camera)
     pending = renderer.compile(scene, camera, lightsFrom)
   } finally {
     restore()
@@ -164,5 +161,48 @@ export function warmUp(renderer: WebGLRenderer, scene: Object3D, camera: Camera,
     // (Without parallel compiling, give the driver a moment first, as three.js does.)
     if (renderer.extensions.has('KHR_parallel_shader_compile')) check()
     else setTimeout(check, 10)
+  })
+}
+
+/** Longest wait for the GPU to finish the hidden first picture (a phone in trouble still gets its game). */
+const PRIME_MS = 1500
+
+/**
+ * Draws the whole world once before it starts: what is hidden or behind the camera too, where nobody sees it (the
+ * caller keeps the canvas hidden). `warmUp` compiles the shaders, but the rest waits for the first real draw: the
+ * shadows' and the contact shade's own shaders, every shape and texture on its way to the GPU, and the GPU's setup for
+ * each. All of it landed in the first frame, or the moment a thing first came into view: a freeze of 80-400 ms at the
+ * start of nearly every game on an iPhone, with the car already rolling. Resolves once the GPU has caught up.
+ */
+export function prime(renderer: WebGLRenderer, scene: Object3D, camera: Camera): Promise<void> {
+  const restore = revealForCompile(scene)
+  const culled: Object3D[] = []
+  scene.traverse((o) => {
+    if (!(o instanceof Mesh) || !o.frustumCulled) return
+    o.frustumCulled = false
+    culled.push(o)
+  })
+  try {
+    // (One corner is enough: the setup is the cost, not the pixels.)
+    renderer.setScissor(0, 0, 8, 8)
+    renderer.setScissorTest(true)
+    renderer.render(scene, camera)
+  } finally {
+    renderer.setScissorTest(false)
+    for (const o of culled) o.frustumCulled = true
+    restore()
+  }
+  const gl = renderer.getContext() as WebGL2RenderingContext
+  const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+  if (!sync) return Promise.resolve()
+  const from = performance.now()
+  return new Promise((resolve) => {
+    const check = () => {
+      const state = gl.clientWaitSync(sync, gl.SYNC_FLUSH_COMMANDS_BIT, 0)
+      if (state === gl.TIMEOUT_EXPIRED && performance.now() - from < PRIME_MS) return void setTimeout(check, 5)
+      gl.deleteSync(sync)
+      resolve()
+    }
+    check()
   })
 }

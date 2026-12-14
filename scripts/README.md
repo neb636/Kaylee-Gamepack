@@ -26,6 +26,7 @@ One line each; the header comment at the top of every script says how to run it.
 | `qa-sheets.mjs` | Tiles those screenshots onto captioned contact sheets |
 | `qa-art-pass.mjs` | One sheet per polish round of a 3D character: turntable, face, actions, references and the last round (`character-artist` agent) |
 | `qa-motion.mjs` | Filmstrips and GIFs of puppet actions and play moments |
+| `export-model.py` | Blender, headless: Kaylee's, Mom's or Dad's source in `art/source/models/` to a GLB (`docs/3d-models.md`) |
 | `dad-texture.mjs` | Shifts Dad's Tripo texture to the colors of his concept picture and writes a new GLB (`docs/3d-models.md`) |
 | `qa-mom.mjs` | A 3D character (`--who=<id>`) outlined in every Thailand section, with close-ups (`docs/3d-models.md`) |
 | `film-strip.mjs` | A contact sheet of any film link, to check its shots without a reel (`docs/films.md`) |
@@ -36,10 +37,10 @@ One line each; the header comment at the top of every script says how to run it.
 | `look-perf.mjs` | What each 3D look costs per frame on the same route (real GPU, the looks taking turns) |
 | `qa-perf.mjs` | How hard each heavy 3D section works: draw calls, triangles, GPU bytes, late shader compiles |
 | `qa-sparkle.mjs` | Sparkle's Safari review and her reference pose exports (`--export-reference`) |
-| `qa-posthog.mjs` | The play-diary events, without sending anything to PostHog (CI) |
+| `qa-posthog.mjs` | The play-diary events, the performance reports and what a tester or a preview may send, without sending anything to PostHog (CI) |
 | `qa-oddities.mjs` (+ `oddities/`) | Opt-in: Jev (TypeSafe) boxes 3D oddities in the screenshots (sunk into the ground, a pale water edge, detached props, ghost rings); `--eval` scores it on known bugs. Paid API, cents a run, $0.75 cap; only when asked |
 
-## Review tools (the `ship`, `reel` and `table-read` skills)
+## Review tools (the `ship-pr`, `reel` and `table-read` skills)
 
 | Script | What it does |
 |---|---|

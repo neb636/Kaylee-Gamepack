@@ -9,6 +9,8 @@ src/world/places/<id>/   # one country per folder, found automatically (docs/cod
 src/world/kit/           # shared country pieces: stampFlow, sections, StoryBeat, Stage, Guide, Hud, MapPin, knobs, clips, ...
 src/world/engine3d/      # the shared 3D engine and the chibi rig (characters/)
 src/world/labs/          # the camera, feel and dialogue labs (#/world/lab)
+src/world/labs/ui/       # the labs' UI kit: buttons, sliders, cards, menus, drawers (ui.css holds its --lab-* colors)
+.dimsum/extensions/lab/  # the same labs as DimSum tabs: a wrapper per lab (views/) around one shell (shell/)
 src/sdk/                 # shared building blocks: say, sounds, puppets, drag and drop, math (below)
 src/shell/               # the app wrapper: splash, trophy ceremony, seasonal/
 src/world/shelf/         # the game shelf's banners and icons, hand-drawn SVG (shelf/STYLE.md)
@@ -21,18 +23,21 @@ review/                  # (not in git) review pages; published to the review-pa
 
 - **Reuse before you write.** Number helpers are `src/sdk/math.ts`, the sound context is `audio()`
   (`src/sdk/sounds.ts`; never `new AudioContext()`), the stamp → video → map flow is `useStampFlow`
-  (`kit/stampFlow.tsx`), 3D has `engine3d/`. A private copy at the top of a file drifts (one file's `DEG` meant
-  radians-to-degrees, another's the reverse).
+  (`kit/stampFlow.tsx`), scenery she can poke is `<Poke>` (`kit/Poke.tsx`; `<TapPad />` gives a tappable thing of your
+  own the same finger-sized target, `tapMin()` is the 64/88 px rule), 3D has `engine3d/`. A private copy at the top of
+  a file drifts (one file's `DEG` meant radians-to-degrees, another's the reverse).
 - **Delays end with their game.** Never `setTimeout`/`setInterval` in a game: they kept firing after she left.
   Components use `const timers = useTimers(); timers.later(fn, ms)`; a 3D world or class owns `new Timers()` and
   disposes it (a `Stage` subclass has `this.timers`). `scripts/check-timers.mjs`.
 - **Controls are one family.** Back is the top-left button (`useTopLeft`), progress is the one pill
   (`setProgress`), everything else is a `<HudButton role slot />` with a drawn icon (`docs/hud.md`,
   `scripts/check-hud.mjs`).
+- **Lab controls come from `src/world/labs/ui/`**, on the web and in DimSum. The kit imports only React and itself,
+  because DimSum bundles it into its extension (`scripts/bake.test.mjs` checks).
 - **Heavy libraries** (`three`, `perfect-freehand`) only inside a country folder or `src/world/engine3d/`, never from
   a file that loads at startup (`meta.ts`, `*sections.ts`, `puppets/index.ts`), so only that country downloads them
   (`scripts/check-heavy-imports.mjs`).
-- **Dependencies:** installed are `three` (3D: toon bands, ink outlines, blob shadows, no post-processing) and
+- **Dependencies:** installed are `three` (3D: toon bands, blob shadows, no post-processing) and
   `perfect-freehand` (finger strokes). Anything else: ask the user first, with what it enables that the SDK can't and
   what it costs.
 
@@ -85,9 +90,13 @@ Pitfalls:
 - Store positions as fractions (0..1), never px, so rotating the iPad doesn't scramble her work.
 - A tap alternative for every drag (tap shows the spot, or places it for her). `touch-action: none` only on
   draggable things.
-- **Steering feel** (learned on the Nan mountain road): smooth the finger with an exponential ease (0.1-0.2 s) and a
-  push curve (power 1.2-1.6); aim the chase point ~10 m or more ahead; a camera that turns with the car amplifies
-  wobble. Put the numbers on knobs (`docs/3d.md`, the feel lab) and let the user find the middle.
+- **Steering feel** (learned on the Nan mountain road): the delays add up, so count them all: finger smoothing (0.03 s is
+  enough), the time the nose takes to swing (`Feel.snap`) and the chase point (~10 m or more ahead, for no wobble).
+  Together they were 0.4 s, which feels like lag at a steady 60 fps. A `lead` (a push aims further over at once) hides
+  the wait without wobble; `touch_ms` doesn't see any of this. `verify` holds every steering knob to limits that answer
+  at once (`docs/3d.md`, Steering limits): don't widen them. A push curve (power 1.2-1.6) keeps small pushes gentle; a
+  camera that turns with the car amplifies wobble. Put the numbers on knobs (the feel lab) and let the user find the
+  middle.
 
 ## A country's folder
 
@@ -118,7 +127,7 @@ map pins on the art), `MapPin`, and `Theater`/`VideoBreak` for real-world YouTub
    (`WORLD_LINES.shelf.games['<place>/<id>']`); then `node scripts/world-voice-lines.mjs`.
 5. A shelf icon `src/world/shelf/icons/<place>/<id>.svg` (`shelf/STYLE.md`); its 2D art drawn by hand (`docs/art.md`).
 6. A QA motion scenario for its core verb (`docs/qa.md`).
-7. `npm run sections-readme`, `npm run verify`, then the `ship` skill.
+7. `npm run sections-readme`, `npm run verify`, then the `ship-pr` skill.
 
 **Adding a country:** the same, plus its pin on the globe (`globe` in `meta.ts`, its picture in `WINDOWS` in
 `src/world/globe/Medallion.tsx`), a shelf banner, its friends' puppets and voices.

@@ -69,15 +69,15 @@ const tmp2 = new Vector3()
 // ---------------------------------------------------------------- the people
 
 /** Lung Kwai: a big jolly water buffalo uncle in a sky-blue tee and an apron (the noodle soup). */
-export const KWAI: Look = { species: 'buffalo', height: 1.38, chub: 1.22, fur: '#77708A', light: '#CFC6D6', dark: '#45405A', ear: '#FFC2C8', outfit: { kind: 'tee', color: '#8FC6F2' }, extras: ['apron'], open: true, lashes: true, eye: { color: '#3A2418', width: 0.9, height: 0.785, iris: 0.88, irisX: 0.2, tilt: 2, spacing: 0.81, brow: { style: 'soft', color: '#2E1A16' } } }
+export const KWAI: Look = { species: 'buffalo', height: 1.38, chub: 1.22, fur: '#77708A', light: '#CFC6D6', dark: '#45405A', ear: '#FFC2C8', outfit: { kind: 'tee', color: '#8FC6F2' }, extras: ['apron'], open: true }
 /** Pa Kai: a plump cream hen auntie in a lilac blouse (the salty eggs). */
-export const KAI: Look = { species: 'hen', height: 1.12, chub: 1.18, fur: '#FFF1DE', light: '#FFFFFF', dark: '#FFC83D', ear: '#FFB45C', outfit: { kind: 'blouse', color: '#C9B6F5' }, lashes: true, open: true, eye: { style: 'round', brow: { style: 'comma', color: '#8A5A3A' } } }
+export const KAI: Look = { species: 'hen', height: 1.12, chub: 1.18, fur: '#FFF1DE', light: '#FFFFFF', dark: '#FFC83D', ear: '#FFB45C', outfit: { kind: 'blouse', color: '#C9B6F5' }, lashes: true, open: true }
 /** Yai Nak: a little old otter grandma with round glasses and a white bun (the grilled fish). */
-export const NAK: Look = { species: 'otter', height: 1.08, chub: 1.12, fur: '#9A7A66', light: '#EAD9C8', dark: '#5A4436', outfit: { kind: 'blouse', color: '#FFC2A8' }, extras: ['round-glasses', 'bun'], lashes: true, eye: { color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } }
+export const NAK: Look = { species: 'otter', height: 1.08, chub: 1.12, fur: '#B08467', light: '#F6E6CF', dark: '#5A3A30', paws: '#7E5946', ear: '#8C6650', outfit: { kind: 'blouse', color: '#FFC2A8', skirt: { color: '#7A68B8', band: '#EE7FA8' } }, extras: ['round-glasses', 'bun'], lashes: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } }
 /** In the memory: little Pa Kluea (a filly in a pink dress, no hat yet) and her grandma (a grey-maned pony in Pa
  *  Kluea's sun hat and apron: the hat is hers now). */
 export const FILLY: Look = { ...SALT_AUNTY, height: 0.82, chub: 1.0, outfit: { kind: 'dress', color: '#FFB3D6' }, extras: [], open: true }
-export const GRANDMA: Look = { ...SALT_AUNTY, height: 1.32, chub: 1.16, fur: '#EAD6C0', light: '#FFF6EC', mane: ['#F2EEF4', '#D9D3E0'], outfit: { kind: 'blouse', color: '#B9A6F5' }, extras: ['sunhat', 'apron', 'round-glasses'], open: false, eye: { color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } }
+export const GRANDMA: Look = { ...SALT_AUNTY, height: 1.32, chub: 1.16, fur: '#EAD6C0', light: '#FFF6EC', mane: ['#F2EEF4', '#D9D3E0'], outfit: { kind: 'blouse', color: '#B9A6F5' }, extras: ['sunhat', 'apron', 'round-glasses'], open: false, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } }
 
 const COOK_IDS = ['kwai', 'kai', 'nak'] as const
 const COOK_LOOKS = [KWAI, KAI, NAK]
@@ -261,20 +261,20 @@ export class SaltStory {
       scene.add(c.root)
     }
     // Kwai's bowl of soup, in his right hand.
-    this.bowl = solid(merge([P.cyl(0.09, 0.055, 0.06, '#FFFFFF', { at: [0, 0.03, 0] }), P.cyl(0.08, 0.08, 0.01, '#F2A04E', { at: [0, 0.055, 0] })]), bag, 2)
+    this.bowl = solid(merge([P.cyl(0.09, 0.055, 0.06, '#FFFFFF', { at: [0, 0.03, 0] }), P.cyl(0.08, 0.08, 0.01, '#F2A04E', { at: [0, 0.055, 0] })]), bag)
     const kr = this.cooks[0].m.rig
     this.bowl.position.set(0.07 * KWAI.height, -0.17 * KWAI.height, 0.08)
     kr.armR.add(this.bowl)
     this.bowl.visible = false
     // The filly's little basket of salt, in her left hand.
-    this.tinyBasket = solid(merge([P.cyl(0.08, 0.06, 0.07, '#D2A56C', { at: [0, 0.035, 0] }), P.sphere(0.065, '#FFFFFF', { at: [0, 0.07, 0], scale: [1, 0.5, 1] })]), bag, 2)
+    this.tinyBasket = solid(merge([P.cyl(0.08, 0.06, 0.07, '#D2A56C', { at: [0, 0.035, 0] }), P.sphere(0.065, '#FFFFFF', { at: [0, 0.07, 0], scale: [1, 0.5, 1] })]), bag)
     this.tinyBasket.position.set(-0.05 * FILLY.height, -0.17 * FILLY.height, 0.06)
     this.filly.m.rig.armL.add(this.tinyBasket)
     // Pa Kluea's big salt jar, beside her.
     const jar = new Group()
     jar.position.set(...SALT_JAR)
-    jar.add(solid(merge([P.cyl(0.2, 0.16, 0.42, '#C98A6A', { at: [0, 0.21, 0] }), P.sphere(0.21, '#C98A6A', { at: [0, 0.38, 0], scale: [1, 0.4, 1] }), P.torus(0.12, 0.025, '#B87A5C', { at: [0, 0.46, 0], rot: [Math.PI / 2, 0, 0] })]), bag, 2))
-    const lid = solid(merge([P.cyl(0.14, 0.14, 0.04, '#D2A56C', { at: [0, 0, 0] }), P.sphere(0.035, '#B8884F', { at: [0, 0.035, 0] })]), bag, 2)
+    jar.add(solid(merge([P.cyl(0.2, 0.16, 0.42, '#C98A6A', { at: [0, 0.21, 0] }), P.sphere(0.21, '#C98A6A', { at: [0, 0.38, 0], scale: [1, 0.4, 1] }), P.torus(0.12, 0.025, '#B87A5C', { at: [0, 0.46, 0], rot: [Math.PI / 2, 0, 0] })]), bag))
+    const lid = solid(merge([P.cyl(0.14, 0.14, 0.04, '#D2A56C', { at: [0, 0, 0] }), P.sphere(0.035, '#B8884F', { at: [0, 0.035, 0] })]), bag)
     lid.position.set(0, 0.49, 0)
     jar.add(lid)
     jar.userData.pick = 'jar'
@@ -283,7 +283,7 @@ export class SaltStory {
     // The dinner set, and her basket for it.
     this.dinner = buildDinner(bag)
     scene.add(this.dinner.root)
-    this.basket = solid(merge([P.cyl(0.13, 0.1, 0.12, '#D2A56C', { at: [0, 0.06, 0] }), P.torus(0.13, 0.02, '#FF8FB8', { at: [0, 0.12, 0], rot: [Math.PI / 2, 0, 0] }), P.sphere(0.12, '#FFFFFF', { at: [0, 0.13, 0], scale: [1, 0.45, 1] })]), bag, 2)
+    this.basket = solid(merge([P.cyl(0.13, 0.1, 0.12, '#D2A56C', { at: [0, 0.06, 0] }), P.torus(0.13, 0.02, '#FF8FB8', { at: [0, 0.12, 0], rot: [Math.PI / 2, 0, 0] }), P.sphere(0.12, '#FFFFFF', { at: [0, 0.13, 0], scale: [1, 0.45, 1] })]), bag)
     this.basket.visible = false
     scene.add(this.basket)
     for (const [i, s] of this.dinner.stalls.entries()) s.food.userData.pick = `food${i}`
@@ -294,7 +294,7 @@ export class SaltStory {
       P.cyl(0.085, 0.085, 0.05, '#FF8FB8', { at: [0, 0.1, 0] }),
       P.sphere(0.08, '#FF8FB8', { at: [0, 0.125, 0], scale: [1, 0.35, 1] }),
       ...[[0, 0], [0.035, 0.02], [-0.035, 0.02], [0.02, -0.035], [-0.02, -0.035]].map(([x, z]) => P.sphere(0.011, '#7E5A4C', { at: [x, 0.15, z] })),
-    ]), bag, 2)
+    ]), bag)
     this.shaker.scale.setScalar(SHAKER_SIZE)
     this.shaker.visible = false
     scene.add(this.shaker)

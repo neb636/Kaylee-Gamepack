@@ -5,7 +5,7 @@
 //
 //   const STEER = knobs('driveSteer', 'Steering', 'src/world/.../mountain.ts', {
 //     slide: { value: 4.2, min: 1, max: 12, step: 0.1, label: 'Slide speed', unit: 'm/s', note: 'how fast a full push slides it across', main: true },
-//     ease: { value: 0.08, min: 0, max: 0.6, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full' },
+//     ease: { value: 0.03, min: 0, max: 0.05, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full' },
 //   }, { sections: ['road'] })
 //   ... this.steerLat += k * STEER.slide * dt     // read it every frame (never copy it into a const)
 //
@@ -17,6 +17,7 @@
 // The `value`s in the code are the defaults: the lab changes the live object, keeps what changed in the address bar
 // (feel.driveSteer.slide=5.6), and "Copy for agent" lists the new numbers to bake back into the `value`s. A world can also
 // `watch()` a few live numbers (her finger, the car), which the lab draws as a graph while she plays.
+// Steering knobs have limits (kit/steer-limits.ts), so no slider can make a push answer late: never widen them.
 // Ids are unique across the app (scripts/check-knobs.mjs). Plain TypeScript, no React or three.js: safe to import from any game.
 
 export interface KnobSpec {
@@ -77,13 +78,19 @@ function linkValues() {
   return out
 }
 
+/** A link's number, held to the slider's own range: no link can make steering slower than its sliders allow. */
+const inRange = (s: KnobSpec, v: number | undefined) => (v === undefined ? undefined : Math.min(s.max, Math.max(s.min, v)))
+
 /** Declares a group of knobs and returns its live values (the link's `feel.<id>.<key>` override the defaults). */
 export function knobs<K extends string>(id: string, title: string, file: string, specs: Record<K, KnobSpec>, scope: KnobScope = {}): Record<K, number> {
   const old = groups.get(id)
   if (old && old.file !== file) console.error(`knobs('${id}') is declared in ${old.file} and ${file}: ids must be unique`)
   const link = linkValues()
   const values = (old?.values ?? {}) as Record<string, number>
-  for (const [k, s] of Object.entries<KnobSpec>(specs)) values[k] = link.get(`${id}.${k}`) ?? (old && k in old.values ? old.values[k] : s.value)
+  // Declared again (a hot update after its file changed): a knob you tuned keeps your number; one you didn't takes the
+  // file's new number (an agent or Undo changed it), so the slider shows what the game now plays.
+  const tuned = (k: string) => !!old && k in old.values && old.values[k] !== old.specs[k]?.value
+  for (const [k, s] of Object.entries<KnobSpec>(specs)) values[k] = inRange(s, link.get(`${id}.${k}`)) ?? (tuned(k) ? old!.values[k] : s.value)
   const place = file.match(/\/places\/([^/]+)\//)?.[1]
   const activity = scope.activity ?? file.match(/\/places\/[^/]+\/activities\/([^/]+)\//)?.[1]
   groups.set(id, { id, title, file, specs, values, place, activity, sections: scope.sections, shared: !!scope.shared })
@@ -134,7 +141,7 @@ export const feelLab = {
   /** A link opened by hand: its feel.* values (anything it doesn't list goes back to the game's own value). */
   applyLink() {
     const link = linkValues()
-    for (const g of groups.values()) for (const [k, s] of Object.entries(g.specs)) g.values[k] = link.get(`${g.id}.${k}`) ?? s.value
+    for (const g of groups.values()) for (const [k, s] of Object.entries(g.specs)) g.values[k] = inRange(s, link.get(`${g.id}.${k}`)) ?? s.value
     emit()
   },
   /** Every knob back to the game's own value. */

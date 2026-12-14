@@ -37,10 +37,10 @@ const earShape = (p: Vector3) => {
   p.z = p.z * 0.3 * (1 - 0.45 * t) + 0.3 * p.x * p.x
 }
 
-export function foxHead(look: Look, f: Frame, brow: string) {
-  const { R, headY, eyeX, eyeY, on, turnTo } = f
+export function foxHead(look: Look, f: Frame) {
+  const { R, headY } = f
   const at = (x: number, y: number, z: number): V3 => [R * x, headY + R * y, R * z]
-  const outlined: BufferGeometry[] = [P.sphere(R, look.fur, { at: at(0, 0, 0), scale: HEAD }, 44)]
+  const main: BufferGeometry[] = [P.sphere(R, look.fur, { at: at(0, 0, 0), scale: HEAD }, 44)]
   const plain: BufferGeometry[] = []
   // Inside the ears, a paler shade of the fur; the Arctic fox's short ears keep their own (pink) color, which shows on
   // its white winter coat.
@@ -50,29 +50,26 @@ export function foxHead(look: Look, f: Frame, brow: string) {
     const lean: V3 = [-0.12, s * 0.3, -s * 0.34]
     // (Short ears, the Arctic fox's, keep their size across but stand lower: they keep the heat in.)
     const tall = look.ears === 'short' ? 0.62 : 1
-    outlined.push(sculpt(look.fur, 36, earShape, { at: at(s * 0.64, 0.9 - 0.54 * (1 - tall) * 0.6, -0.1), rot: lean, scale: [0.4 * R, 0.54 * tall * R, 0.4 * R] }))
+    main.push(sculpt(look.fur, 36, earShape, { at: at(s * 0.64, 0.9 - 0.54 * (1 - tall) * 0.6, -0.1), rot: lean, scale: [0.4 * R, 0.54 * tall * R, 0.4 * R] }))
     plain.push(sculpt(inner, 28, earShape, { at: at(s * 0.628, 0.83 - 0.54 * (1 - tall) * 0.6, -0.02), rot: lean, scale: [0.23 * R, 0.36 * tall * R, 0.24 * R] }))
-    // A soft arched brow over each eye (unless their eye props paint their own: eyes.ts).
-    const bx = s * (eyeX + 0.02 * R)
-    if (look.eye?.brow === undefined) plain.push(P.torus(0.2 * R, 0.02 * R, brow, { at: on(bx, eyeY + 0.18 * R, 0.004 * R), rot: [0, turnTo(bx)[1], Math.PI / 2 - 0.45 + s * 0.06], scale: [1, 1, 0.5] }, 0.9))
     // A puffy pink cheek: a low soft mound lying on the face (turned to face out where it sits), a little way out
     // from the snout. Much flatter than the plain fox's cheek balls, and it is her blush too.
     const n: V3 = [s * 0.5, -0.43, 0.75]
     const r = 0.25
-    outlined.push(P.sphere(r * R, look.cheeks === 'white' ? look.light : CHEEK, { at: at(s * 0.63 - n[0] * 0.2 * r, -0.43 - n[1] * 0.2 * r, 0.665 - n[2] * 0.2 * r), rot: [0.52, s * 0.6, 0], scale: [0.98, 0.95, 0.42] }, 32))
+    main.push(P.sphere(r * R, look.cheeks === 'white' ? look.light : CHEEK, { at: at(s * 0.63 - n[0] * 0.2 * r, -0.43 - n[1] * 0.2 * r, 0.665 - n[2] * 0.2 * r), rot: [0.52, s * 0.6, 0], scale: [0.98, 0.95, 0.42] }, 32))
   }
   // The snout: it narrows toward the nose and tips up a little at the end.
-  outlined.push(sculpt(look.light, 32, (p) => {
+  main.push(sculpt(look.light, 32, (p) => {
     const t = (p.z + 1) / 2
     p.x *= 1.15 - 0.3 * t
     p.y = p.y * (1.05 - 0.3 * t) + 0.12 * t * t
   }, { at: at(0, -0.38, 0.72), scale: [0.4 * R, 0.27 * R, 0.44 * R] }))
   // A little rounded nose with a shine.
-  outlined.push(sculpt(NOSE, 20, (p) => {
+  main.push(sculpt(NOSE, 20, (p) => {
     p.x *= 1 + 0.25 * p.y
   }, { at: at(0, -0.235, 1.105), scale: [0.115 * R, 0.08 * R, 0.085 * R] }))
   plain.push(P.sphere(0.026 * R, '#B9A9C0', { at: at(-0.04, -0.195, 1.175), scale: [1.5, 0.6, 0.4] }))
-  return { outlined, plain, mouth: at(0, -0.5, 1.03) }
+  return { main, plain, mouth: at(0, -0.5, 1.03) }
 }
 
 /** The tail: thin where it leaves the body, big and bushy, a point at the end; its tip is white, with a ragged edge. */

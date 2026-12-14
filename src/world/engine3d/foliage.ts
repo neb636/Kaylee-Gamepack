@@ -25,9 +25,15 @@ export function leafToon() {
       .replace('#include <common>', '#include <common>\nattribute float tint;\nattribute float sway;\nuniform float uWind;')
       .replace(
         '#include <color_vertex>',
-        `vColor = color;
+        // (vColor is a vec4 whenever there are vertex colors, since three r187: plants.ts does the same.)
+        `vColor = vec4( 1.0 );
+        #if defined( USE_COLOR_ALPHA )
+          vColor *= color;
+        #elif defined( USE_COLOR )
+          vColor.rgb *= color;
+        #endif
         #ifdef USE_INSTANCING_COLOR
-          vColor *= mix( vec3( 1.0 ), instanceColor.rgb, tint );
+          vColor.rgb *= mix( vec3( 1.0 ), instanceColor.rgb, tint );
         #endif`,
       )
       .replace(

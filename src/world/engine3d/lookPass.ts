@@ -10,7 +10,7 @@
 //   color          richness, contrast, a tint on the dark end and the bright end, darker corners.
 //
 // Only for frames drawn to the screen with a perspective camera; anything a world draws into its own texture is left
-// alone. The soft look keeps its own pass (softPass.ts).
+// alone. It stands in for the daylight look's pass (softPass.ts), which it follows in how it draws into its texture.
 import {
   DepthTexture,
   FloatType,
@@ -36,7 +36,6 @@ import { GOLDEN_LOOK } from './goldenLook'
 const DEPTH = /* glsl */ `
 uniform sampler2D tDepth;
 uniform vec2 uUnproject;
-uniform bool uZ01;
 uniform float uBg;
 uniform vec4 uViewport;
 
@@ -46,7 +45,7 @@ float eyeZ( vec2 px ) {
   px = floor( clamp( px, uViewport.xy, uViewport.xy + uViewport.zw - 1.0 ) );
   float d = texelFetch( tDepth, ivec2( px ), 0 ).r;
   if ( d == uBg ) return -1.0;
-  return uUnproject.y / ( ( uZ01 ? d : d * 2.0 - 1.0 ) + uUnproject.x );
+  return 1.0 / ( uUnproject.x * d + uUnproject.y );
 }
 `
 
@@ -283,7 +282,7 @@ void main() {
  * before anything else wraps `renderer.render` (the reversed-depth wrapper goes outside this one, so cameras are already
  * reversed in here). Returns how to take it off and free its textures.
  */
-export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean): () => void {
+export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean) {
   const L = GOLDEN_LOOK
   const render = renderer.render.bind(renderer)
 
@@ -301,8 +300,8 @@ export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean)
 
   const depthU = {
     tDepth: { value: scene.depthTexture },
+    // 1 / distance is a straight line in the depth value: its slope and start.
     uUnproject: { value: new Vector2() },
-    uZ01: { value: reversedDepth },
     uBg: { value: reversedDepth ? 0 : 1 },
     uViewport: { value: new Vector4() },
   }
@@ -401,9 +400,11 @@ export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean)
       throw e
     }
 
-    // Depth back to distance: the two numbers of the camera's projection that turn one into the other.
+    // Depth back to distance (as softPass.ts): reversed depth is stored as it is; normal depth as 0..1 for -1..1.
     const e = cam.projectionMatrix.elements
-    depthU.uUnproject.value.set(e[10], e[14])
+    const { 11: slope, 15: start } = cam.projectionMatrixInverse.elements
+    if (reversedDepth) depthU.uUnproject.value.set(slope, start)
+    else depthU.uUnproject.value.set(2 * slope, start - slope)
     depthU.uViewport.value.copy(view)
     // How deep the contact shade reaches, as a share of the distance: the sample circle's own size in the world.
     aoMat.uniforms.uScale.value = (2 * L.aoRadius) / e[5]
@@ -445,11 +446,15 @@ export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean)
     }
   }
 
-  return () => {
-    renderer.render = render
-    scene.depthTexture?.dispose()
-    for (const t of [scene, ao, g4, g8, g16, up8]) t.dispose()
-    for (const m of [aoMat, quarterMat, downMat, upMat, compMat]) m.dispose()
-    quad.geometry.dispose()
+  return {
+    /** The look smooths its own edges (`samples`), whatever the device: View3D's slow-device steps go to fewer pixels. */
+    multisample: (_on: boolean) => L.samples > 0,
+    dispose() {
+      renderer.render = render
+      scene.depthTexture?.dispose()
+      for (const t of [scene, ao, g4, g8, g16, up8]) t.dispose()
+      for (const m of [aoMat, quarterMat, downMat, upMat, compMat]) m.dispose()
+      quad.geometry.dispose()
+    },
   }
 }

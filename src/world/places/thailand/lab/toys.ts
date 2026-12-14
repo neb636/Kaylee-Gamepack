@@ -3,6 +3,7 @@
 // Canada. Each is built by its own game's code; this file only wraps them the same way, so the studio can stand any
 // of them on its turntable, breathe them, and play a hop, a wave or a wiggle (their own move when they have one).
 import { Group, Vector3, type Object3D } from 'three'
+import type { EyePatch } from '../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../engine3d/dispose'
 import { Elephant } from '../activities/boat-trip/chang/elephant'
 import { ELEPHANTS, type ElephantId } from '../activities/boat-trip/chang/layout'
@@ -51,11 +52,11 @@ function trick(root: Object3D, update: (dt: number, t: number) => void, play?: (
 /** A model that only stands there (the map's pokeables move with the map): the studio hops and wiggles it. */
 const still = (root: Object3D): LabToy => ({ root, update: () => {}, act: () => false })
 
-function elephant(id: ElephantId, bag: Bag): LabToy {
+function elephant(id: ElephantId, bag: Bag, eye?: EyePatch): LabToy {
   const spot = ELEPHANTS.find((e) => e.id === id)!
   // The trunk is solved in its own space (the yard solves it in the world's), resting on the studio floor.
   const space = new Group()
-  const e = new Elephant(bag, { ...spot, x: 0, z: 0 }, { space, floor: () => 0.03 })
+  const e = new Elephant(bag, { ...spot, x: 0, z: 0 }, { space, eye, floor: () => 0.03 })
   e.heading = 0
   space.add(e.root, e.trunk.root)
   const rest = new Vector3()
@@ -81,11 +82,11 @@ export type ToyId =
   | 'snowy-owl' | 'bison' | 'beluga' | 'orca'
   | ChinaToyId
 
-export const TOYS: Record<ToyId, (bag: Bag) => LabToy> = {
+export const TOYS: Record<ToyId, (bag: Bag, eye?: EyePatch) => LabToy> = {
   ...CHINA_TOYS,
-  mali: (bag) => elephant('mali', bag),
-  khanom: (bag) => elephant('khanom', bag),
-  lamyai: (bag) => elephant('lamyai', bag),
+  mali: (bag, eye) => elephant('mali', bag, eye),
+  khanom: (bag, eye) => elephant('khanom', bag, eye),
+  lamyai: (bag, eye) => elephant('lamyai', bag, eye),
   jip: (bag) => {
     const j = new Jip(bag)
     j.place(new Vector3(0, 0, 0), 0)
@@ -101,7 +102,7 @@ export const TOYS: Record<ToyId, (bag: Bag) => LabToy> = {
     }
   },
   nari: (bag) => {
-    const n = new Narwhal(bag, 1)
+    const n = new Narwhal(bag)
     return trick(n.root, (dt, t) => n.update(dt, t))
   },
   'leopard-seal': (bag) => {
@@ -128,17 +129,17 @@ export const TOYS: Record<ToyId, (bag: Bag) => LabToy> = {
     const h = new Humpback(bag)
     return trick(h.root, (dt, t) => h.update(dt, t), () => h.sing())
   },
-  gus: (bag) => performer(new Goose(bag, { height: 0.95, voice: 'gus', captain: true, stick: true })),
-  goose: (bag) => performer(new Goose(bag, { height: 0.85 })),
-  lulu: (bag) => performer(new Lulu(bag, { height: 0.85, voice: 'loon' })),
-  'loon-chick': (bag) => performer(new Lulu(bag, { height: 0.35, chick: true, voice: null })),
-  tuque: (bag) => performer(new Tuque(bag, { height: 1.2, voice: 'snowman' })),
-  porcupine: (bag) => {
-    const c = new Porcupine(bag)
+  gus: (bag, eye) => performer(new Goose(bag, { eye, height: 0.95, voice: 'gus', captain: true, stick: true })),
+  goose: (bag, eye) => performer(new Goose(bag, { eye, height: 0.85 })),
+  lulu: (bag, eye) => performer(new Lulu(bag, { eye, height: 0.85, voice: 'loon' })),
+  'loon-chick': (bag, eye) => performer(new Lulu(bag, { eye, height: 0.35, chick: true, voice: null })),
+  tuque: (bag, eye) => performer(new Tuque(bag, { eye, height: 1.2, voice: 'snowman' })),
+  porcupine: (bag, eye) => {
+    const c = new Porcupine(bag, eye)
     return trick(c.root, (dt, t) => c.update(dt, t), () => c.poke())
   },
-  peeper: (bag) => {
-    const c = new Peeper(bag)
+  peeper: (bag, eye) => {
+    const c = new Peeper(bag, eye)
     // (Poked, he jumps: his bubble trick holds until a flashlight leaves him.)
     return trick(c.root, (dt, t) => c.update(dt, t), () => c.poke())
   },
@@ -147,15 +148,15 @@ export const TOYS: Record<ToyId, (bag: Bag) => LabToy> = {
     // (Her poke bounds off through the trees, out of the studio: freezing, ears up, is her trick here.)
     return trick(c.root, (dt, t) => c.update(dt, t), () => c.freeze())
   },
-  'barred-owl': (bag) => {
-    const c = new Owl(bag)
+  'barred-owl': (bag, eye) => {
+    const c = new Owl(bag, eye)
     return trick(c.root, (dt, t) => c.update(dt, t), () => c.spin())
   },
-  bat: (bag) => {
-    const c = new Bat(bag)
+  bat: (bag, eye) => {
+    const c = new Bat(bag, eye)
     return trick(c.root, (dt, t) => c.update(dt, t), () => c.yawn())
   },
-  'snowy-owl': (bag) => still(snowyOwl(bag).root),
+  'snowy-owl': (bag, eye) => still(snowyOwl(bag, eye).root),
   bison: (bag) => still(bison(bag).root),
   beluga: (bag) => still(beluga(bag).root),
   orca: (bag) => still(orca(bag).root),

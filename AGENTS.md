@@ -42,7 +42,11 @@ artist, voice director, QA and producer. The user's attention is the scarcest th
 - **No grey boxes** for the user or Kaylee. If playing says it isn't fun, change the toy, not the decoration.
 - **Feel numbers are knobs:** when a verb's feel hangs on numbers, declare them with `knobs()` and link `?feel=1`
   (`docs/3d.md`, the feel lab).
-- **Every PR has a review page and a bot review** (Codex or Copilot) you handle yourself (`ship` skill). End the PR
+- **Steering answers at once.** Never widen a steering knob's range or `src/world/kit/steer-limits.ts` to get past
+  `verify`: late steering is the lag the user felt at a steady 60 fps (`docs/3d.md`, Steering limits).
+- **Don't look at closed PRs** (closed without merging: the PR, its branch or its code) unless the user asks. Closed
+  usually means they didn't like the result and want to try again, so start fresh.
+- **Every PR has a review page and a bot review** (Codex or Copilot) you handle yourself (`ship-pr` skill). End the PR
   body with what's next, so the next session can pick it up.
 
 ## What Kaylee told us
@@ -92,7 +96,7 @@ artist, voice director, QA and producer. The user's attention is the scarcest th
 
 `npm run verify` must pass before every PR. It checks: rule 5, every `voice-lines.json` matches its `lines.ts` and
 has clips, heavy libraries (three, perfect-freehand) only inside a country folder or `engine3d/`, no raw
-`setTimeout`/`setInterval` in a game, the HUD family, feel knobs, file names that differ only in case, the generated
+`setTimeout`/`setInterval` in a game, the HUD family, feel knobs, steering limits, file names that differ only in case, the generated
 `docs/code-map.md` and `docs/game-sections.html` (`npm run sections-readme`), typecheck and build.
 
 - Changed lines? Push: the PR's voices job records them and commits the clips (`git pull` to get them).
@@ -104,7 +108,7 @@ has clips, heavy libraries (three, perfect-freehand) only inside a country folde
 ## Before you finish
 
 1. `npm run verify` passes, and you looked at what you changed (a reel or a screenshot).
-2. The review page is published and the PR follows the `ship` skill.
+2. The review page is published and the PR follows the `ship-pr` skill.
 3. Re-read "What Kaylee told us" and the design rules: spoken, hands busy, wins most of the time, both orientations,
    both devices.
 
@@ -124,5 +128,8 @@ has clips, heavy libraries (three, perfect-freehand) only inside a country folde
 | Checking your work | `docs/qa.md` |
 | Finding out what she plays | `docs/play-data.md` |
 
-**Skills** (`.agents/skills/`, shared by Claude Code and Codex): `table-read`, `reel`, `ship`, `sfx`. **Agent:**
-`fresh-eyes` reviews a toy it hasn't seen before Play it and Ship.
+**Skills** (`.agents/skills/`, shared by Claude Code and Codex): `table-read`, `reel`, `ship-pr`, `sfx`,
+`perf-profile` (before any performance script: 15 minutes at most). **Agents**
+(briefs in `.claude/agents/`; `.codex/agents/` points Codex at them): `fresh-eyes` reviews a toy it hasn't seen before
+Play it and Ship. `character-artist` builds one 3D character and `prop-artist` builds one 2D or 3D game prop.
+Use either artist only when the user asks for it by name.

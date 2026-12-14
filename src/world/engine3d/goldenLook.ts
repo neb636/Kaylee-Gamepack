@@ -3,10 +3,12 @@
 // sky lights faces from above and the warm ground from below, and the frame is finished with a little glow, air toward
 // far things and the sun's haze in the corner (lookPass.ts).
 //
-// Like the soft look, it rewrites three.js's toon shading for every MeshToonMaterial at once, so any world draws in it.
+// It rewrites three.js's toon shading for every MeshToonMaterial at once, so any world draws in it, in place of the
+// daylight look (look.ts, which stands aside: no daylight shading, shadows or softPass.ts while it's on).
 // A world dressed for it goes further: real surfaces (surface.ts: grass, earth, wood grain, straw) and leafy plants
 // (foliage.ts). Nan's rice farm is the first (places/thailand/activities/nan-trip/rice/golden/).
-// Every number is here; ?soft=k:v overrides one at load (look.ts) to compare by eye.
+// Every number is here; ?soft=k:v overrides one at load (look.ts) to compare by eye. With the look off, nothing here
+// changes a shader: SUN_SHADOW and sunShadowUniforms() are empty.
 import { ShaderChunk, UniformsLib, UniformsUtils } from 'three'
 import { GOLDEN, override } from './look'
 import { TUNE } from './tune'
@@ -46,11 +48,9 @@ export interface GoldenLook {
   // ---- the sun's shadows (shadows.ts)
   /** How dark a cast shadow is (1 = as dark as the shaded side of a shape, 0 = none). */
   shadow: number
-  /** The shadow picture's size in pixels, and how soft a shadow's edge is (in its pixels). */
+  /** The shadow picture's size in pixels, and how soft a shadow's edge is (in its pixels: three's own soft filter). */
   shadowMap: number
   shadowSoft: number
-  /** How many times each pixel looks at the shadow picture (more = smoother soft edges, slower). */
-  shadowTaps: number
   /** Redraw the shadow picture every frame (1) or every other frame (2: half the cost; a moving shadow steps at 30 fps). */
   shadowEvery: number
   // ---- the finished frame (lookPass.ts)
@@ -117,7 +117,6 @@ export const GOLDEN_LOOK: GoldenLook = {
   shadow: 0.94,
   shadowMap: 2048,
   shadowSoft: 3.6,
-  shadowTaps: 12,
   shadowEvery: 1,
   ao: 0.9,
   aoRadius: 0.014,
@@ -218,35 +217,11 @@ function swap(chunk: keyof typeof ShaderChunk, from: string, to: string) {
 }
 
 /**
- * The sun's shadow, our way. Toon materials take it as `goldSun` (above) instead of three's "no light at all", so a
- * shadow has the look's shade color; and its edge is softened by looking at the shadow picture several times on a small
- * disc, turned a different way at every pixel (smooth to the eye, no steps), `shadowSoft` pixels wide.
+ * The sun's shadow, our way: toon materials take it as `goldSun` (above) instead of three's "no light at all", so a
+ * shadow has the look's shade color. Its soft edge is three's own filter (since r187, as in the daylight look),
+ * `shadowSoft` pixels wide (shadows.ts).
  */
-function shadows(L: GoldenLook) {
-  const taps = Math.max(1, Math.round(L.shadowTaps))
-  // A sunflower of points on a disc: evenly spread whatever the count.
-  const disc = Array.from({ length: taps }, (_, i) => {
-    const r = Math.sqrt((i + 0.5) / taps)
-    const a = i * 2.3999632
-    return `vec2(${f(Math.cos(a) * r)}, ${f(Math.sin(a) * r)})`
-  })
-  swap(
-    'shadowmap_pars_fragment',
-    'float getShadow( sampler2D shadowMap',
-    /* glsl */ `float goldDisc( sampler2D shadowMap, vec2 texel, vec3 at ) {
-		const vec2 disc[ ${taps} ] = vec2[ ${taps} ]( ${disc.join(', ')} );
-		float spin = 6.2831853 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
-		float c = cos( spin );
-		float s = sin( spin );
-		mat2 turn = mat2( c, s, -s, c );
-		float sum = 0.0;
-		for ( int i = 0; i < ${taps}; i ++ ) sum += texture2DCompare( shadowMap, at.xy + turn * disc[ i ] * texel, at.z );
-		return sum * ${f(1 / taps)};
-	}
-
-	float getShadow( sampler2D shadowMap`,
-  )
-  swap('shadowmap_pars_fragment', 'shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );', 'shadow = goldDisc( shadowMap, shadowRadius / shadowMapSize, shadowCoord.xyz );')
+function shadows() {
   const three = 'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;'
   swap(
     'lights_fragment_begin',
@@ -264,10 +239,20 @@ function shadows(L: GoldenLook) {
  * The material needs `lights: true` and `...sunShadowUniforms()` among its uniforms; its vertex shader SUN_SHADOW.vertexPars
  * before main and SUN_SHADOW.vertex(<the vertex's world position, a vec4>) inside it; its fragment shader
  * SUN_SHADOW.fragmentPars before main, and then `sunShadowed( color )` is the color in the sun's shadow where there is
- * one. Without shadows (the ink and soft looks) all of it compiles to nothing.
+ * one. Outside the golden look all of it is empty (and the material keeps `lights: GOLDEN`), so the daylight look draws
+ * these shaders exactly as it always has.
  */
-export const sunShadowUniforms = () => UniformsUtils.clone(UniformsLib.lights)
-export const SUN_SHADOW = {
+export const sunShadowUniforms = () => (GOLDEN ? UniformsUtils.clone(UniformsLib.lights) : {})
+const NO_SUN_SHADOW = {
+  vertexPars: '',
+  vertex: (_world: string) => '',
+  fragmentPars: /* glsl */ `
+vec3 sunShadowed( vec3 color ) {
+  return color;
+}
+`,
+}
+const GOLDEN_SUN_SHADOW = {
   vertexPars: /* glsl */ `
 #include <common>
 #include <shadowmap_pars_vertex>
@@ -299,12 +284,15 @@ vec3 sunShadowed( vec3 color ) {
 `,
 }
 
+export const SUN_SHADOW = GOLDEN ? GOLDEN_SUN_SHADOW : NO_SUN_SHADOW
+
 if (GOLDEN) {
   shade(GOLDEN_LOOK)
-  shadows(GOLDEN_LOOK)
+  shadows()
   TUNE.sun = GOLDEN_LOOK.sun
   TUNE.ambient = 1 - GOLDEN_LOOK.sun
 }
 
-/** Where the sun stands from the spot it lights (toon.ts makeLights): the look's own, or the ink and soft looks' usual. */
+/** Where the sun stands from the spot it lights (toon.ts makeLights): the look's own, or the usual one (which the
+ *  daylight look turns to its own angles, look.ts). */
 export const SUN_AT: V3 = GOLDEN ? GOLDEN_LOOK.sunAt : [5, 10, 7]

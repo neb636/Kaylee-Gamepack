@@ -20,6 +20,13 @@
 //     "tableReads": [["thailand", "mall.barber"]],
 //     "reels": [{ "name": "barber", "moments": ["barber"] }],      // reel.mjs names: qa.mjs motion runs or #/links~s
 //     "links": [{ "label": "Play it", "hash": "#/world/thailand/mall-trip/barber" }],
+//     "scenes": [{ "label": "The beach", "hash": "#/world/thailand/samet-trip/island?at=saikaew" }],
+//                                                   // a PR that touches 3D rendering: the "New vs live" card (a link
+//                                                   // into the preview and one into the live app, with the frame rate
+//                                                   // each ran at on your phone). Left out, the page picks up to six
+//                                                   // from the changed files (scripts/review-scenes.mjs). Play new has
+//                                                   // no URL switches: if the change is off by default, write
+//                                                   // "scenes": false for no card (ship-pr skill)
 //     "pictures": [{ "title": "On the boat", "before": "pics/bay-old.jpg", "after": "pics/bay-new.jpg",   // before and
 //                                                                      // after (no `before`: one picture, full width, e.g. a storyboard)
 //                    "caption": "Her sun hat sits round her bun" }],   // after, side by side (relative to review/; a fix,
@@ -47,6 +54,7 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { reviewScenes, scenesCard, scenesScript } from './review-scenes.mjs'
 import { changedGroups, scriptOf, tableRead } from './table-read.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
@@ -106,11 +114,17 @@ for (const j of jobs) {
   else reads.push(await tableRead(j.place, j.group, { out: path.join(out, 'table-read'), before: j.before }))
 }
 
-if (!briefFile && !reels.length && !reads.length) {
-  console.log('Nothing to review: no review/review.json, no reels and no changed lines.')
+// --- New vs live: only for a PR that touches 3D rendering. A failure here never costs the rest of the page. ---------
+const scenes = await reviewScenes({ root, scenes: brief.scenes, base: value('changed', 'origin/main') }).catch((e) => {
+  console.log(`No "New vs live" card: ${e.message}`)
+  return []
+})
+
+if (!briefFile && !reels.length && !reads.length && !scenes.length) {
+  console.log('Nothing to review: no review/review.json, no reels, no changed lines and no 3D changes.')
   process.exit(0)
 }
-writeFileSync(path.join(out, 'index.html'), page({ brief, reels, reads, pr: value('pr') }))
+writeFileSync(path.join(out, 'index.html'), page({ brief, reels, reads, scenes, pr: value('pr') }))
 console.log(`Review page: ${path.relative(process.cwd(), path.join(out, 'index.html'))} (${reels.length} reels, ${reads.length} table reads, ${(brief.questions ?? []).length} questions)`)
 
 function readSummaries(dir, kind) {
@@ -121,7 +135,7 @@ function readSummaries(dir, kind) {
     .filter((s) => s.kind === kind)
 }
 
-function page({ brief, reels, reads, pr }) {
+function page({ brief, reels, reads, scenes, pr }) {
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
   const pitches = (brief.pitches ?? []).slice(0, 3)
   const pitchHtml = pitches
@@ -176,6 +190,7 @@ ${r.audio ? `<audio controls preload="metadata" src="table-read/${esc(r.audio)}"
     .map((q, i) => `<li><p>${esc(q)}</p><textarea rows="2" data-q="${i}" placeholder="Your answer (a word is fine)"></textarea></li>`)
     .join('\n')
   const links = (brief.links ?? []).map((l) => `<a class="pill" href="../${esc(l.hash)}">${esc(l.label)}</a>`).join(' ')
+  const scenesHtml = scenesCard({ scenes, pr: pr ?? '0', project: process.env.POSTHOG_PROJECT_ID, esc })
   const prLink = pr ? `https://github.com/neb636/Kaylee-Gamepack/pull/${encodeURIComponent(pr)}` : ''
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -211,6 +226,7 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 .also{font-size:15px;color:var(--soft)}.also span{font-size:18px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pair>div{position:relative}.pair img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;background:var(--lav)}
 .pair span{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px}.pair figcaption{grid-column:1/-1}
+.two{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;margin-top:8px}.two .pill{margin:0;padding:10px 6px;text-align:center;font-size:16px}h2+.meta:has(+.scene){margin-bottom:10px}.fps:not(:empty){margin-left:6px;white-space:nowrap;color:var(--pink);font-variant-numeric:tabular-nums}.say:not(:empty){margin-top:6px}
 .solo img{width:100%;border-radius:12px;display:block;background:var(--lav)}
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body><main>
@@ -223,6 +239,7 @@ ${picHtml ? `<h2>${(brief.pictures ?? []).some((p) => p.before) ? 'Before and af
 ${readHtml ? `<h2>Hear the script</h2>${readHtml}` : ''}
 ${listenHtml ? `<h2>Listen</h2>${listenHtml}` : ''}
 ${qHtml ? `<h2>Your call</h2><ol>${qHtml}</ol><button id="copy">Copy my answers</button>${prLink ? `<a class="pill" href="${prLink}">Open the PR to paste them</a>` : ''}<p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>` : ''}
+${scenesHtml}
 ${links ? `<h2>Play it yourself (optional)</h2><p>${links}</p>` : ''}
 </main>
 <script>
@@ -243,6 +260,7 @@ document.getElementById('copy')?.addEventListener('click',async()=>{
   const a=(picked?picked+'\\n':'')+[...document.querySelectorAll('textarea[data-q]')].map((t,i)=>(i+1)+'. '+qs[i]+'\\n   '+(t.value.trim()||'(no answer)')).join('\\n')
   try{await navigator.clipboard.writeText(a);document.getElementById('done').textContent='Copied. Paste it as a comment on the PR.'}
   catch{const t=document.getElementById('answers');t.value=a;t.style.display='block';t.select();document.getElementById('done').textContent='Copy the text below, then paste it on the PR.'}})
+${scenes.length ? scenesScript(pr ?? '0') : ''}
 </script></body></html>
 `
 }

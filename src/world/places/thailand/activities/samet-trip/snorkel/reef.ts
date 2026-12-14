@@ -23,10 +23,10 @@ export const BOAT: XZ = { x: 3.3, z: 3.2 }
 /** The boat's deck (m over the water), and where on it the captain stands (boat-local: x to starboard, z to the
  *  stern): out on the bow in the open, where the swimmer and the camera can see her face. `BOW_PLAY` while she
  *  swims (the port side, inside the swimmer's camera however far she is from the boat); `BOW` in a film (starboard,
- *  with room beside her for who she talks to). */
+ *  with room beside her for who she talks to). Both leave room for her wide body and folded wings inside the hull. */
 export const DECK_Y = 0.55
-export const BOW = { x: 0.4, z: -2.95 }
-export const BOW_PLAY = { x: -0.38, z: -3.05 }
+export const BOW = { x: 0.35, z: -2.87 }
+export const BOW_PLAY = { x: -0.37, z: -2.88 }
 /** The bubble Bubbles is in: its size (m), and where the cuttlefish holds it (the cuttlefish's own space: in front of
  *  its arms). */
 export const BUBBLE_R = 0.38
@@ -170,7 +170,7 @@ export function softCoral(bag: Bag, x: number, z: number, s: number, i: number) 
     parts.push(P.capsule(0.07, len, c, { at: [Math.sin(a) * len * 0.22, len * 0.5 + 0.05, Math.cos(a) * len * 0.22], rot: [Math.cos(a) * tilt, 0, -Math.sin(a) * tilt] }))
     plain.push(P.sphere(0.075, '#FFE3F0', { at: [Math.sin(a) * tilt * len, len + 0.07, Math.cos(a) * tilt * len] }, 6))
   }
-  sway.add(solidMix(parts, plain, bag, 1.5))
+  sway.add(solidMix(parts, plain, bag))
   sway.scale.setScalar(s)
   root.add(sway)
   return { root, sway, phase: i * 0.9 }
@@ -194,7 +194,7 @@ export function bommie(bag: Bag, o: Obstacle, i: number) {
     crust.push(P.sphere(rr, knobs[(k + i) % knobs.length], { at: [Math.sin(a) * o.r * 0.92, y, Math.cos(a) * o.r * 0.92], scale: [1, 0.8, 1] }, 8))
     if (k % 3 === 0) crust.push(P.cyl(rr * 1.4, rr * 1.2, 0.06, knobs[(k + i + 2) % knobs.length], { at: [Math.sin(a + 1.2) * o.r * 1.02, y + 0.25, Math.cos(a + 1.2) * o.r * 1.02], rot: [0.15, 0, 0.2] }, 10))
   }
-  root.add(solid(merge([P.cyl(o.r * 0.85, o.r * 1.15, h, '#C8A6A8', { at: [0, by + h / 2 - 0.1, 0] }, 9), P.sphere(o.r * 0.9, '#D9B9B6', { at: [0, o.top - 0.3, 0], scale: [1, 0.45, 1] }, 10), ...crust]), bag, 2))
+  root.add(solid(merge([P.cyl(o.r * 0.85, o.r * 1.15, h, '#C8A6A8', { at: [0, by + h / 2 - 0.1, 0] }, 9), P.sphere(o.r * 0.9, '#D9B9B6', { at: [0, o.top - 0.3, 0], scale: [1, 0.45, 1] }, 10), ...crust]), bag))
   const top = coralModel(bag, 7 + i)
   top.root.position.y = o.top - 0.45
   top.root.scale.setScalar(o.r * 0.95)
@@ -226,7 +226,6 @@ export function rock(bag: Bag, o: Obstacle, i: number) {
         P.sphere(o.r * 0.5, '#A0938F', { at: [-o.r * 0.6, by + h * 0.3, o.r * 0.3] }, 7),
       ]),
       bag,
-      2,
     ),
   )
   // Seaweed and a little coral round the foot.
@@ -248,19 +247,18 @@ export function boat(bag: Bag) {
         ...longtail(SNORKEL_BOAT).map((g) => g.rotateY(Math.PI)),
       ]),
       bag,
-      2,
     ),
   )
   root.add(body)
   // The ladder, down the side she climbs off (−x, toward the reef's middle).
   const ladder = new Group()
   ladder.position.set(-0.95, 0.5, -0.4)
-  ladder.add(solid(merge([P.cyl(0.03, 0.03, 1.8, '#C8CCD2', { at: [0, -0.6, -0.22] }, 5), P.cyl(0.03, 0.03, 1.8, '#C8CCD2', { at: [0, -0.6, 0.22] }, 5), ...[0, 1, 2, 3].map((k) => P.cyl(0.025, 0.025, 0.44, '#C8CCD2', { at: [0, 0.1 - k * 0.42, 0], rot: [Math.PI / 2, 0, 0] }, 5))]), bag, 1.5))
+  ladder.add(solid(merge([P.cyl(0.03, 0.03, 1.8, '#C8CCD2', { at: [0, -0.6, -0.22] }, 5), P.cyl(0.03, 0.03, 1.8, '#C8CCD2', { at: [0, -0.6, 0.22] }, 5), ...[0, 1, 2, 3].map((k) => P.cyl(0.025, 0.025, 0.44, '#C8CCD2', { at: [0, 0.1 - k * 0.42, 0], rot: [Math.PI / 2, 0, 0] }, 5))]), bag))
   ladder.rotation.z = 0.12
   root.add(ladder)
   // The anchor rope from the bow down to the sand.
   const ropeLen = 0.4 - BED + 0.2
-  root.add(solid(merge([P.cyl(0.025, 0.025, ropeLen, '#E8D8A8', { at: [0, 0.4 - ropeLen / 2, -4.6], rot: [-0.35, 0, 0] }, 5), P.torus(0.16, 0.04, '#7A7A82', { at: [0, BED + 0.2, -5.6], rot: [0, 0, 0] })]), bag, 1.5))
+  root.add(solid(merge([P.cyl(0.025, 0.025, ropeLen, '#E8D8A8', { at: [0, 0.4 - ropeLen / 2, -4.6], rot: [-0.35, 0, 0] }, 5), P.torus(0.16, 0.04, '#7A7A82', { at: [0, BED + 0.2, -5.6], rot: [0, 0, 0] })]), bag))
   // (The captain stands on the bow, BOW: snorkel.ts puts her there, a talking islander.)
   return { root, body, ladder }
 }
@@ -268,10 +266,10 @@ export function boat(bag: Bag) {
 /** The giant clam: two wavy shells with a blue-purple mantle; the top shell closes. */
 export function clam(bag: Bag) {
   const root = new Group()
-  root.add(solidMix([P.sphere(0.55, '#E8E0CF', { at: [0, 0.05, 0], scale: [1.2, 0.5, 0.8] }, 14)], [P.sphere(0.5, '#5B7CF0', { at: [0, 0.22, 0], scale: [1.08, 0.2, 0.62] }, 12), ...[-1, 0, 1].map((k) => P.sphere(0.07, '#9FE3FF', { at: [k * 0.26, 0.29, 0.05] }, 6))], bag, 2))
+  root.add(solidMix([P.sphere(0.55, '#E8E0CF', { at: [0, 0.05, 0], scale: [1.2, 0.5, 0.8] }, 14)], [P.sphere(0.5, '#5B7CF0', { at: [0, 0.22, 0], scale: [1.08, 0.2, 0.62] }, 12), ...[-1, 0, 1].map((k) => P.sphere(0.07, '#9FE3FF', { at: [k * 0.26, 0.29, 0.05] }, 6))], bag))
   const lid = new Group()
   lid.position.set(0, 0.2, -0.38)
-  lid.add(solid(P.sphere(0.55, '#DCD3C0', { at: [0, 0, 0.38], scale: [1.2, 0.42, 0.8] }, 14), bag, 2))
+  lid.add(solid(P.sphere(0.55, '#DCD3C0', { at: [0, 0, 0.38], scale: [1.2, 0.42, 0.8] }, 14), bag))
   root.add(lid)
   return { root, lid }
 }
@@ -282,7 +280,7 @@ export function cucumber(bag: Bag) {
   const body = new Group()
   const bumps: BufferGeometry[] = []
   for (let i = 0; i < 9; i++) bumps.push(P.sphere(0.05, '#E07A5A', { at: [((i % 3) - 1) * 0.08, 0.17, -0.3 + i * 0.075] }, 6))
-  body.add(solidMix([P.capsule(0.15, 0.6, '#B8503E', { at: [0, 0.14, 0], rot: [Math.PI / 2, 0, 0] })], [...bumps, P.sphere(0.03, PAL.ink, { at: [0.06, 0.2, 0.42] }, 5), P.sphere(0.03, PAL.ink, { at: [-0.06, 0.2, 0.42] }, 5)], bag, 2))
+  body.add(solidMix([P.capsule(0.15, 0.6, '#B8503E', { at: [0, 0.14, 0], rot: [Math.PI / 2, 0, 0] })], [...bumps, P.sphere(0.03, PAL.ink, { at: [0.06, 0.2, 0.42] }, 5), P.sphere(0.03, PAL.ink, { at: [-0.06, 0.2, 0.42] }, 5)], bag))
   root.add(body)
   return { root, body }
 }
@@ -295,7 +293,6 @@ export function hideFish(bag: Bag) {
       [P.sphere(0.12, '#FF8A3D', { scale: [0.6, 0.85, 1.3] }, 10), P.prism([[0, 0], [0.12, -0.1], [0.12, 0.1]].map(([a, b]) => [b, a]) as [number, number][], 0.02, '#FF8A3D', { at: [0, 0, -0.14], rot: [0, Math.PI / 2, 0] })],
       [P.torus(0.07, 0.016, '#FFFFFF', { at: [0, 0, 0.04], rot: [0, Math.PI / 2, 0], scale: [1, 1.2, 1] }), P.sphere(0.022, PAL.ink, { at: [0.05, 0.03, 0.1] }, 5), P.sphere(0.022, PAL.ink, { at: [-0.05, 0.03, 0.1] }, 5)],
       bag,
-      1.5,
     ),
   )
   root.scale.setScalar(1.8)
@@ -314,7 +311,7 @@ export function koKudi(bag: Bag) {
     const x = -30 + i * 7 + R() * 3
     parts.push(...palmGeo(R, new Vector3(x, 0.5, -100 - R() * 4), 6 + R() * 3, new Vector3(R() - 0.5, 1, 0).normalize()))
   }
-  root.add(solid(merge(parts), bag, 1.5))
+  root.add(solid(merge(parts), bag))
   return root
 }
 
@@ -388,11 +385,10 @@ export function mask(bag: Bag, R: number, y: number) {
       [P.rbox(R * 1.25, R * 0.62, R * 0.3, R * 0.14, PAL.hotpink, { at: [0, y + R * 0.18, R * 0.9] }), P.torus(R * 1.02, R * 0.06, PAL.hotpink, { at: [0, y + R * 0.18, 0], rot: [Math.PI / 2, 0, 0] })],
       [P.rbox(R * 1.05, R * 0.46, R * 0.1, R * 0.1, '#BFF4FF', { at: [0, y + R * 0.18, R * 1.03] })],
       bag,
-      1.5,
     ),
   )
   // The snorkel: up the side of her head and out the back (to the sky, when she's face down).
-  g.add(solid(merge([P.cyl(R * 0.07, R * 0.07, R * 1.9, PAL.lavenderDark, { at: [R * 0.8, y + R * 0.1, -R * 0.1], rot: [Math.PI / 2, 0, 0] }), P.cyl(R * 0.09, R * 0.09, R * 0.18, PAL.butter, { at: [R * 0.8, y + R * 0.1, -R * 1.1], rot: [Math.PI / 2, 0, 0] })]), bag, 1.5))
+  g.add(solid(merge([P.cyl(R * 0.07, R * 0.07, R * 1.9, PAL.lavenderDark, { at: [R * 0.8, y + R * 0.1, -R * 0.1], rot: [Math.PI / 2, 0, 0] }), P.cyl(R * 0.09, R * 0.09, R * 0.18, PAL.butter, { at: [R * 0.8, y + R * 0.1, -R * 1.1], rot: [Math.PI / 2, 0, 0] })]), bag))
   // (It turns about the middle of her head, sliding up over her forehead.)
   g.position.y = -y
   const root = new Group()
@@ -403,5 +399,5 @@ export function mask(bag: Bag, R: number, y: number) {
 
 /** Pink flippers for her feet (foot-local: the leg's pivot is at the hip, the foot `len` below it). */
 export function flipper(bag: Bag, len: number) {
-  return solid(P.sphere(0.08, PAL.hotpink, { at: [0, -len - 0.1, 0.02], scale: [1.4, 2.4, 0.35] }, 10), bag, 1.5)
+  return solid(P.sphere(0.08, PAL.hotpink, { at: [0, -len - 0.1, 0.02], scale: [1.4, 2.4, 0.35] }, 10), bag)
 }

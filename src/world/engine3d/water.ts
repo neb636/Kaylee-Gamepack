@@ -9,6 +9,7 @@
 import { Color, Mesh, PlaneGeometry, ShaderMaterial, type ColorRepresentation } from 'three'
 import type { Bag } from './dispose'
 import { SUN_SHADOW, sunShadowUniforms } from './goldenLook'
+import { GOLDEN } from './look'
 
 const vertexShader = /* glsl */ `
   varying vec3 vWorld;
@@ -75,7 +76,7 @@ export class Water {
   constructor(o: WaterOpts, bag: Bag) {
     this.mat = bag.add(
       new ShaderMaterial({
-        lights: true,
+        lights: GOLDEN,
         uniforms: {
           ...sunShadowUniforms(),
           uDeep: { value: new Color(o.deep) },

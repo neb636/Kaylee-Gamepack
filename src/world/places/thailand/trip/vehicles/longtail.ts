@@ -91,7 +91,7 @@ export function buildLongtail(bag: Bag, paint: LongtailPaint = FAMILY_PAINT): Lo
     // The engine's post at the stern.
     P.cyl(0.09, 0.12, 0.5, POLE, { at: [0, 0.62, -L / 2 + 0.35] }),
   ]
-  body.add(solid(merge(parts), bag, 2))
+  body.add(solid(merge(parts), bag))
 
   // The tail: the engine on its pivot, the long tiller forward to Kaylee's hands, the long pole back into the water and
   // the propeller, all swinging together round the post.
@@ -113,12 +113,11 @@ export function buildLongtail(bag: Bag, paint: LongtailPaint = FAMILY_PAINT): Lo
         P.cyl(0.055, 0.05, 3.6, POLE, { at: [0, -0.4, -1.78], rot: [Math.PI / 2 - 0.27, 0, 0] }),
       ]),
       bag,
-      2,
     ),
   )
   const prop = new Group()
   prop.position.set(0, -0.9, -3.5)
-  prop.add(solid(merge([P.box(0.5, 0.08, 0.05, PAL.gold), P.box(0.08, 0.5, 0.05, PAL.gold), P.sphere(0.07, ENGINE_DARK)]), bag, 1.5))
+  prop.add(solid(merge([P.box(0.5, 0.08, 0.05, PAL.gold), P.box(0.08, 0.5, 0.05, PAL.gold), P.sphere(0.07, ENGINE_DARK)]), bag))
   tail.add(prop)
   body.add(tail)
 
@@ -135,7 +134,7 @@ export function buildLongtail(bag: Bag, paint: LongtailPaint = FAMILY_PAINT): Lo
   // A strand hanging down the front of the prow, a marigold and a pink rose at its end.
   for (let i = 0; i < 6; i++) buds.push(P.sphere(0.04, '#FFFFFF', { at: [0, -0.16 - i * 0.07, 0.1 + i * 0.012] }, 8))
   buds.push(P.sphere(0.075, '#FFB43C', { at: [0, -0.62, 0.17] }, 10), P.sphere(0.06, PAL.hotpink, { at: [0, -0.73, 0.18] }, 10))
-  garland.add(solid(merge(buds), bag, 1.5))
+  garland.add(solid(merge(buds), bag))
   garland.visible = false
   dress.add(garland)
   /** Each ribbon: a chain of segments (each joint bends a little more than the last, so it waves). */
@@ -172,7 +171,7 @@ export function buildLongtail(bag: Bag, paint: LongtailPaint = FAMILY_PAINT): Lo
           // A strip trailing back (local -z), a little narrower toward the end, with a bow where it's tied.
           const strip = [P.box(0.2 - k * 0.025, 0.02, SEG, c, { at: [0, 0, -SEG / 2] })]
           if (k === 0) strip.push(...[-1, 1].map((s) => P.sphere(0.09, c, { at: [s * 0.1, 0.03, 0.02], scale: [1.2, 0.5, 0.8] }, 8)))
-          j.add(solid(merge(strip), bag, 1.5))
+          j.add(solid(merge(strip), bag))
           parent.add(j)
           joints.push(j)
           parent = j

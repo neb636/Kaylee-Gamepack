@@ -1,10 +1,14 @@
 // The character lab's 3D studio (#/world/characters): one character, or a lineup of them, standing on a soft floor in a
-// plain backdrop, in the house's exact look (toon bands, ink outlines, blob shadows). The camera orbits, pans and
+// plain backdrop, in the house's exact look (toon bands, blob shadows). The camera orbits, pans and
 // zooms; a turntable spins them; poses, actions and the photo poses play on everyone in the lineup; and it can hand back
 // a PNG of the view, a filmstrip of the last action, or little portraits for the variations popover.
 //
 // CharacterLab.tsx owns the state (it lives in the URL) and pushes it here with apply(); the studio reports the camera
 // back after a drag (onOrbit) so a shared link opens on the same view.
+//
+// Inside DimSum (M5), when a modelled character's GLB changes (an agent's turn, Dad's recolor), the lab builds a new
+// studio and hands it the model from before (setBefore): that character then stands twice, the old one on the left,
+// both framed together, doing the same pose and actions.
 import { Box3, CircleGeometry, Color, Group, Mesh, MeshBasicMaterial, Plane, Raycaster, Scene, Vector2, Vector3, type Object3D, type WebGLRenderer } from 'three'
 import { clamp, say } from '../../../../sdk'
 import { applyPose, clearPose } from '../activities/boat-trip/bay/poses'
@@ -14,17 +18,19 @@ import { FAMILY } from '../characters/family'
 import { Member } from '../characters/member'
 import type { Wearable } from '../characters/looks'
 import { parseLook, type ShowPose } from '../characters/style'
-import { lookEye } from '../../../engine3d/characters/eyes'
+import { EXPRESSIONS, Expressions, type Expression } from '../../../engine3d/characters/expressions'
+import { eyePortrait, lookEye } from '../../../engine3d/characters/eyes'
 import { parseEye, withEye } from '../../../engine3d/characters/look'
 import type { Pose } from '../characters/types'
 import { CameraRig, type Shot } from '../../../engine3d/camera'
 import { Bag } from '../../../engine3d/dispose'
 import { blobShadow, merge, P, solid } from '../../../engine3d/geo'
-import { setOutlineResolution } from '../../../engine3d/outline'
 import { photoCamera, snapPhoto } from '../../../engine3d/photo'
 import { applyBands, makeLights } from '../../../engine3d/toon'
 import { TUNE } from '../../../engine3d/tune'
 import type { World3D } from '../../../engine3d/View3D'
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MODELS } from './models'
 import { sfx } from '../sfx'
 import { castById, linesFor, type CastEntry, type Country, type Variant } from './catalog'
 import { TOYS, type LabToy } from './toys'
@@ -32,7 +38,7 @@ import { TOYS, type LabToy } from './toys'
 export type Tool = 'select' | 'pan' | 'look'
 export type ShotKind = 'body' | 'face' | 'lineup'
 export type Action = 'hop' | 'wave' | 'wiggle' | 'cheer' | 'heart' | 'silly'
-export type Hideable = 'outline' | 'shadow' | 'floor' | 'sun' | 'ambient'
+export type Hideable = 'shadow' | 'floor' | 'sun' | 'ambient'
 
 /** Seconds each action takes (the filmstrip spreads its frames over this, the loop waits this long plus a beat). */
 export const ACTION_SECS: Record<Action, number> = { hop: 0.8, wave: 1.5, wiggle: 0.7, cheer: 2.8, heart: 2.8, silly: 2.8 }
@@ -57,6 +63,8 @@ export interface StudioView {
   /** The selected character's eyes tried with these props over their own (look.ts formatEye: `color:3F7FD0,width:1.1`;
    *  empty: their own). Code-built characters only (Kaylee's and Mom's are painted on their models). */
   eye: string
+  expression: Expression
+  strength: number
   wind: number
   spin: boolean
   spinSecs: number
@@ -85,6 +93,8 @@ interface CritterRig {
 interface Actor {
   entry: CastEntry
   key: string
+  /** Built from the model as it was before its GLB changed (side by side with the new one, on its left). */
+  before?: boolean
   /** Studio-owned: its x in the lineup and the turntable's spin. */
   holder: Group
   bag: Bag
@@ -92,6 +102,8 @@ interface Actor {
   critter: CritterRig | null
   /** A hand-built character (toys.ts), inside `critter.root` (which takes the studio's plain hop and wiggle). */
   toy: LabToy | null
+  portrait: ReturnType<typeof eyePortrait>
+  acting?: Expressions
   height: number
   width: number
   depth: number
@@ -125,6 +137,8 @@ export class Studio implements World3D {
   private floor: Mesh
   private floorMat = new MeshBasicMaterial({ color: '#E7E7EA' })
   private actors: Actor[] = []
+  /** Models from before a change, by cast id (setBefore). */
+  private olds = new Map<string, GLTF>()
   private view: StudioView | null = null
   private w = 1
   private h = 1
@@ -141,6 +155,16 @@ export class Studio implements World3D {
   private last: { kind: Action; t: number } | null = null
   /** Repeat the last action. */
   loop = false
+  /** The last action played (a studio built again carries it on: `resume`). */
+  get lastAction(): Action | undefined {
+    return this.last?.kind
+  }
+  /** Carry on from a studio this one replaces: its last action (played again now when looping). */
+  resume(kind: Action | undefined, loop: boolean) {
+    this.loop = loop
+    if (kind && loop) this.act(kind, false)
+    else if (kind) this.last = { kind, t: 0 }
+  }
   private film: { frames: string[]; t: number; every: number; next: number } | null = null
   private disposed = false
 
@@ -179,17 +203,49 @@ export class Studio implements World3D {
     for (const id of v.ids) {
       const entry = castById(id)
       if (!entry) continue
+      const eye = id === v.selected ? v.eye : ''
+      // The model from before a change, first (on the left), built from the old GLTF for the moment it takes.
+      const was = this.olds.get(id)
+      if (was && MODELS[id]) {
+        const key = `before|${was.scene.uuid}|${keyOf(id)}`
+        const old = keep.get(key)
+        if (old) keep.delete(key)
+        next.push(old ?? { ...MODELS[id].glb.using(was, () => this.build(entry, key, eye)), before: true })
+      }
       const key = keyOf(id)
       const old = keep.get(key)
       if (old) keep.delete(key)
-      next.push(old ?? this.build(entry, key, id === v.selected ? v.eye : ''))
+      next.push(old ?? this.build(entry, key, eye))
     }
     for (const a of keep.values()) this.drop(a)
     this.actors = next
     this.layout()
-    for (const a of this.actors) this.pose(a, v)
+    for (const a of this.actors) {
+      this.pose(a, v)
+      if (a.char instanceof Member && a.entry.look) a.char.life.express(v.expression, v.strength)
+      else if (a.portrait) {
+        if (v.expression !== 'neutral') a.acting ??= new Expressions({ eyes: a.portrait.group })
+        a.acting?.set(v.expression, v.strength)
+      }
+    }
     if (!v.spin && prev?.spin) this.spinT = 0
     this.applyHidden(v.hide)
+  }
+
+  /** The models from before a change, by cast id (empty: none shown). */
+  setBefore(olds: Map<string, GLTF>) {
+    this.olds = new Map(olds)
+    if (this.view) this.apply(this.view)
+  }
+
+  /** The cast ids shown twice (before and now). */
+  get beforeIds(): string[] {
+    return this.actors.filter((a) => a.before).map((a) => a.entry.id)
+  }
+
+  /** The selected character (the new one, when it stands twice). */
+  private selected(): Actor | undefined {
+    return this.actors.find((a) => !a.before && a.entry.id === this.view?.selected) ?? this.actors.find((a) => !a.before) ?? this.actors[0]
   }
 
   /** Builds one character (or critter) into its own bag, standing at the origin facing the camera. */
@@ -199,8 +255,9 @@ export class Studio implements World3D {
     let char: Member | Avatar | null = null
     let critter: CritterRig | null = null
     let toy: LabToy | null = null
+    const tried = eye ? parseEye(eye) : undefined
     if (entry.toy) {
-      toy = TOYS[entry.toy](bag)
+      toy = TOYS[entry.toy](bag, tried)
       const wrap = new Group()
       wrap.add(toy.root)
       toy.update(1 / 60, 0)
@@ -214,7 +271,7 @@ export class Studio implements World3D {
       // The family in their own toys (Mom and Dad are vinyl toys, familyRig), everyone else in their look.
       const own = entry.group === 'family' ? FAMILY.find((m) => m.id === entry.id) : undefined
       // (Trying eyes: their own look with the lab's eye props over theirs.)
-      const look = eye && entry.look ? { ...entry.look, eye: withEye(lookEye(entry.look), parseEye(eye)) } : undefined
+      const look = tried && entry.look ? { ...entry.look, eye: withEye(lookEye(entry.look), tried) } : undefined
       char = own
         ? new Member({ ...own, spot: null }, bag, look, entry.voice)
         : new Member({ id: entry.id, name: entry.name, who: entry.who, height: entry.look!.height, spot: null, pitch: 300 }, bag, look ?? entry.look, entry.voice)
@@ -227,8 +284,10 @@ export class Studio implements World3D {
     // Measure standing (without the blob shadow, which is wider than they are).
     holder.updateMatrixWorld(true)
     box.makeEmpty()
+    let portrait: ReturnType<typeof eyePortrait>
     root.traverse((o) => {
-      if (o instanceof Mesh && !isBlob(o) && o.userData.hull === undefined) box.expandByObject(o)
+      if (critter && o instanceof Group) portrait ??= eyePortrait(o)
+      if (o instanceof Mesh && !isBlob(o)) box.expandByObject(o)
     })
     const lift = critter ? Math.max(0, -box.min.y) : 0
     root.position.y += lift
@@ -241,6 +300,7 @@ export class Studio implements World3D {
       char,
       critter,
       toy,
+      portrait,
       height: box.max.y - box.min.y,
       width: Math.max(0.25, box.max.x - box.min.x),
       depth: Math.max(0.25, box.max.z - box.min.z),
@@ -280,7 +340,7 @@ export class Studio implements World3D {
     const sit = pose === 'sit'
     const seat = 0.3 * a.height
     if (sit && !a.stool) {
-      a.stool = solid(merge([P.cyl(0.2 * a.height, 0.18 * a.height, seat - 0.06, '#C9B5F7', { at: [0, (seat - 0.06) / 2, 0] }, 20), P.cyl(0.22 * a.height, 0.22 * a.height, 0.06, '#FF8FB8', { at: [0, seat - 0.03, 0] }, 20)]), a.bag, 2)
+      a.stool = solid(merge([P.cyl(0.2 * a.height, 0.18 * a.height, seat - 0.06, '#C9B5F7', { at: [0, (seat - 0.06) / 2, 0] }, 20), P.cyl(0.22 * a.height, 0.22 * a.height, 0.06, '#FF8FB8', { at: [0, seat - 0.03, 0] }, 20)]), a.bag)
       a.holder.add(a.stool)
     }
     if (a.stool) a.stool.visible = sit
@@ -307,14 +367,12 @@ export class Studio implements World3D {
     this.lights.ambient.visible = !off.has('ambient')
     this.scene.traverse((o) => {
       if (!(o instanceof Mesh)) return
-      if (o.userData.hull !== undefined) o.visible = !off.has('outline')
-      else if (o.userData.blob) o.visible = !off.has('shadow')
+      if (o.userData.blob) o.visible = !off.has('shadow')
     })
   }
 
-  /** The light sliders changed TUNE: the outlines' width is a shared uniform. */
+  /** The light sliders changed TUNE. */
   retune() {
-    setOutlineResolution(this.w, this.h)
     applyBands()
   }
 
@@ -382,6 +440,41 @@ export class Studio implements World3D {
     return out
   }
 
+  /** One separate model, nine close-ups. Leave the live actor's blink, speech and pose alone. */
+  expressionSheet(entry: CastEntry, eye: string): string[] {
+    const scene = new Scene()
+    const lights = makeLights(scene)
+    const a = this.build(entry, 'sheet', eye)
+    scene.add(a.holder)
+    try {
+      const rig = a.char?.rig
+      const portrait = a.portrait
+      const eyes = rig?.eyes ?? portrait?.group
+      if (!eyes) return []
+      const act = new Expressions(rig ?? { eyes })
+      const R = (rig?.face.R ?? portrait!.R) * eyes.getWorldScale(tmp).x
+      const { x, y, z } = eyes.localToWorld(new Vector3(0, 0, portrait?.z ?? 0))
+      // Keep the end of a long bill and the smile under a deep muzzle in the picture.
+      const bill = rig?.beak && !rig.speech
+      const low = bill ? 0.44 : entry.look?.species === 'moose' ? 0.24 : 0.04
+      const cy = y - low * R
+      lights.follow(x, y, z)
+      const cam = photoCamera(25, x, cy + 0.34 * R, z + (bill ? 9 : 6.2) * R, x, cy, z)
+      cam.near = R
+      scene.background = new Color(this.view?.bg)
+      return EXPRESSIONS.map((name) => {
+        act.set(name)
+        if (rig?.beak) rig.beak.open(0)
+        act.update(2)
+        return snapPhoto(this.renderer, scene, cam, { w: 320, h: 320 })
+      })
+    } finally {
+      scene.clear()
+      a.bag.dispose()
+      this.render()
+    }
+  }
+
   // ---------------------------------------------------------------- the frame
 
   get calm() {
@@ -393,7 +486,6 @@ export class Studio implements World3D {
     this.h = h
     // The lab's toolbar and line bar sit outside the canvas: nothing to keep clear at the top.
     this.rig.setSize(w, h, 0)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
 
@@ -439,6 +531,8 @@ export class Studio implements World3D {
         const p = a.photo
         p.t += dt
         const dur = ACTION_SECS[p.kind]
+        const { mouth, talk } = a.char.rig
+        const movingMouth = !mouth.visible && !talk.visible
         if (p.t < dur - 0.4) applyPose(a.char.rig, p.kind as 'cheer' | 'heart' | 'silly', p.t, Math.min(1, p.t / 0.35))
         else if (p.t < dur) {
           // Ease the arms back down, then let go.
@@ -449,15 +543,16 @@ export class Studio implements World3D {
           head.rotation.z *= 1 - k
         } else {
           clearPose(a.char.rig)
-          a.char.rig.talk.visible = false
-          a.char.rig.mouth.visible = true
           a.photo = null
         }
+        // The photo's tongue mustn't appear on top of a posed, speaking muzzle.
+        if (movingMouth) talk.visible = false
       }
       return
     }
     const cr = a.critter!
     a.toy?.update(dt, this.time)
+    a.acting?.update(dt)
     cr.blink.update(dt)
     const breath = 1 + Math.sin(this.time * 2.4 + a.holder.position.x) * 0.02
     cr.root.scale.set(1 / Math.sqrt(breath), breath, 1 / Math.sqrt(breath))
@@ -481,7 +576,8 @@ export class Studio implements World3D {
   /** Where the camera looks: one character's whole body or face, or the whole lineup. */
   private shot(): Shot {
     const v = this.view
-    const sel = this.actors.find((a) => a.entry.id === v?.selected) ?? this.actors[0]
+    const sel = this.selected()
+    const was = sel && this.actors.find((a) => a.before && a.entry.id === sel.entry.id)
     const z = this.zoom
     let center: Vector3
     let half: Vector3
@@ -502,10 +598,21 @@ export class Studio implements World3D {
       center = rig.head.localToWorld(tmp.set(0, rig.face.headY, 0)).clone()
       const R = rig.face.R
       half = new Vector3(R * 1.9, R * 1.7, R)
+    } else if (v?.shot === 'face' && sel.portrait) {
+      const { group, R, z } = sel.portrait
+      center = group.localToWorld(new Vector3(0, 0, z))
+      half = new Vector3(1.9, 1.7, 1).multiplyScalar(R * group.getWorldScale(tmp).x)
     } else if (v?.shot === 'face') {
       // A critter's face: the top half of it.
       center = new Vector3(sel.holder.position.x, sel.height * 0.6, sel.depth * 0.2)
       half = new Vector3(sel.width * 0.4, sel.height * 0.45, sel.depth * 0.35)
+    } else if (was) {
+      // Before and now, framed together.
+      const first = was.holder.position.x - was.width / 2
+      const last = sel.holder.position.x + sel.width / 2
+      const h = Math.max(was.height, sel.height)
+      center = new Vector3((first + last) / 2, h / 2, 0)
+      half = new Vector3((last - first) / 2 + 0.1, h / 2 + 0.05, Math.max(was.depth, sel.depth) / 2).multiplyScalar(1.12)
     } else {
       center = new Vector3(sel.holder.position.x, sel.height / 2, 0)
       half = new Vector3(Math.max(sel.width / 2, sel.height * 0.3), sel.height / 2, sel.depth / 2).multiplyScalar(1.18)
@@ -519,7 +626,8 @@ export class Studio implements World3D {
     this.stats.calls = r.info.render.calls
     this.stats.tris = r.info.render.triangles
     const f = this.film
-    if (f && f.t >= f.next) {
+    // (A canvas with no size yet, or one being let go as the studio is built again, has no frame to give.)
+    if (f && f.t >= f.next && r.domElement.width > 0 && r.domElement.height > 0) {
       f.frames.push(this.grab())
       f.next += f.every
       if (f.frames.length >= 6) {
@@ -532,7 +640,7 @@ export class Studio implements World3D {
   /** A small square around the selected character (a filmstrip frame). */
   private grab(): string {
     const src = this.renderer.domElement
-    const sel = this.actors.find((a) => a.entry.id === this.view?.selected) ?? this.actors[0]
+    const sel = this.selected()
     const cam = this.rig.camera
     let cx = src.width / 2
     let cy = src.height / 2
@@ -618,7 +726,7 @@ export class Studio implements World3D {
 
   /** A point a little in front of the selected character's head, under the finger (the "look at me" tool). */
   private lookTarget(x: number, y: number): Vector3 | null {
-    const sel = this.actors.find((a) => a.entry.id === this.view?.selected) ?? this.actors[0]
+    const sel = this.selected()
     if (!sel?.char) return null
     const head = sel.char.rig.head.getWorldPosition(new Vector3())
     const toCam = tmp2.copy(this.rig.camera.position).sub(head).normalize()
@@ -629,7 +737,7 @@ export class Studio implements World3D {
 
   qa() {
     const v = this.view
-    return { selected: v?.selected, lineup: this.actors.map((a) => a.entry.id), pose: v?.pose, wear: v?.wear, look: v?.look, tool: v?.tool, shot: v?.shot, hide: v?.hide, yaw: this.yaw, pitch: this.pitch, zoom: this.zoom }
+    return { selected: v?.selected, lineup: this.actors.filter((a) => !a.before).map((a) => a.entry.id), before: this.beforeIds, loop: this.loop, last: this.last?.kind, pose: v?.pose, expression: v?.expression, strength: v?.strength, wear: v?.wear, look: v?.look, tool: v?.tool, shot: v?.shot, hide: v?.hide, yaw: this.yaw, pitch: this.pitch, zoom: this.zoom }
   }
   memory() {
     return { ...this.renderer.info.memory }

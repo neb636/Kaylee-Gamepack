@@ -1,4 +1,4 @@
-// The bay's animals as toy models in the house's look (geo.ts parts, flat toon colors, ink outlines, big shiny eyes that
+// The bay's animals as toy models in the house's look (geo.ts parts, flat toon colors, big shiny eyes that
 // blink): Kaylee's nine stickers (needlefish, sea eagle, macaque, the village cat, fiddler crab, mudskipper, monitor
 // lizard, kingfisher, finless porpoise) and the little rock crab that scuttles out of a notch. Each builder returns the
 // pieces its owner moves (a claw that waves, wings that flap, a tail that swishes); the owner does the acting.
@@ -19,7 +19,7 @@ export const STICKERS = [...CRITTERS, 'elephant'] as const
 export type StickerId = (typeof STICKERS)[number]
 
 /** Two big shiny eyes (ink, with a white shine), as their own group so they can blink (squash scale.y). */
-function eyes(at: V3[], r: number, bag: Bag, px = 1.5): Group {
+function eyes(at: V3[], r: number, bag: Bag): Group {
   const g = new Group()
   const ink: BufferGeometry[] = []
   const shine: BufferGeometry[] = []
@@ -27,7 +27,7 @@ function eyes(at: V3[], r: number, bag: Bag, px = 1.5): Group {
     ink.push(P.sphere(r, INK, { at: [x, y, z] }, 10))
     shine.push(P.sphere(r * 0.38, WHITE, { at: [x + r * 0.3, y + r * 0.35, z + r * 0.62] }, 6))
   }
-  g.add(solidMix(ink, shine, bag, px))
+  g.add(solidMix(ink, shine, bag))
   return g
 }
 
@@ -71,13 +71,13 @@ export function buildCrab(bag: Bag, shell = '#FF7F6E', big = true): Crab {
     ...[-1, 1].map((s) => P.cyl(0.018, 0.018, 0.14, shell, { at: [s * 0.07, 0.26, 0.1] }, 6)),
     ...[-1, 1].map((s) => P.sphere(0.03, BLUSH, { at: [s * 0.14, 0.16, 0.17] }, 6)),
   ]
-  root.add(solid(merge(parts), bag, 1.5))
+  root.add(solid(merge(parts), bag))
   const claw = new Group()
   claw.position.set(0.22, 0.16, 0.1)
-  claw.add(solid(merge([P.capsule(0.03, 0.12, shell, { at: [0.05, 0.05, 0], rot: [0, 0, -0.8] }), P.sphere(0.11, big ? '#FFE9A8' : shell, { at: [0.15, 0.13, 0], scale: [1, 0.75, 0.55] }, 12)]), bag, 1.5))
+  claw.add(solid(merge([P.capsule(0.03, 0.12, shell, { at: [0.05, 0.05, 0], rot: [0, 0, -0.8] }), P.sphere(0.11, big ? '#FFE9A8' : shell, { at: [0.15, 0.13, 0], scale: [1, 0.75, 0.55] }, 12)]), bag))
   if (!big) claw.scale.setScalar(0.45)
   root.add(claw)
-  const e = eyes([[-0.07, 0.35, 0.1], [0.07, 0.35, 0.1]], 0.04, bag, 1)
+  const e = eyes([[-0.07, 0.35, 0.1], [0.07, 0.35, 0.1]], 0.04, bag)
   root.add(e)
   root.add(blobShadow(0.3, bag))
   return { root, claw, blink: new Blink(e) }
@@ -103,10 +103,9 @@ export function buildMudskipper(bag: Bag): Fish {
         ...[-1, 1].map((s) => P.sphere(0.03, BLUSH, { at: [s * 0.1, 0.1, 0.22] }, 6)),
       ]),
       bag,
-      1.5,
     ),
   )
-  const e = eyes([[-0.05, 0.26, 0.17], [0.05, 0.26, 0.17]], 0.045, bag, 1)
+  const e = eyes([[-0.05, 0.26, 0.17], [0.05, 0.26, 0.17]], 0.045, bag)
   root.add(e)
   root.add(blobShadow(0.25, bag))
   return { root, blink: new Blink(e) }
@@ -133,23 +132,22 @@ export function buildLizard(bag: Bag): Lizard {
         ...[-1, 1].flatMap((s) => [0.35, -0.35].map((z) => P.capsule(0.05, 0.16, c, { at: [s * 0.24, 0.1, z], rot: [0, 0, s * 1.2] }))),
       ]),
       bag,
-      2,
     ),
   )
   const head = new Group()
   head.position.set(0, 0.22, 0.7)
-  head.add(solid(merge([P.capsule(0.13, 0.22, c, { at: [0, 0, 0.15], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.75] }), ...[-1, 1].map((s) => P.sphere(0.035, BLUSH, { at: [s * 0.09, -0.02, 0.27] }, 6))]), bag, 2))
-  const e = eyes([[-0.08, 0.06, 0.18], [0.08, 0.06, 0.18]], 0.04, bag, 1)
+  head.add(solid(merge([P.capsule(0.13, 0.22, c, { at: [0, 0, 0.15], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.75] }), ...[-1, 1].map((s) => P.sphere(0.035, BLUSH, { at: [s * 0.09, -0.02, 0.27] }, 6))]), bag))
+  const e = eyes([[-0.08, 0.06, 0.18], [0.08, 0.06, 0.18]], 0.04, bag)
   head.add(e)
   const tongue = new Group()
   tongue.position.set(0, -0.02, 0.4)
-  tongue.add(solid(merge([P.box(0.02, 0.01, 0.16, PAL.hotpink, { at: [0, 0, 0.08] }), ...[-1, 1].map((s) => P.box(0.015, 0.01, 0.07, PAL.hotpink, { at: [s * 0.02, 0, 0.18], rot: [0, s * 0.5, 0] }))]), bag, 0))
+  tongue.add(solid(merge([P.box(0.02, 0.01, 0.16, PAL.hotpink, { at: [0, 0, 0.08] }), ...[-1, 1].map((s) => P.box(0.015, 0.01, 0.07, PAL.hotpink, { at: [s * 0.02, 0, 0.18], rot: [0, s * 0.5, 0] }))]), bag))
   tongue.scale.z = 0.01
   head.add(tongue)
   root.add(head)
   const tail = new Group()
   tail.position.set(0, 0.16, -0.62)
-  tail.add(solid(merge([P.cone(0.17, 1.1, c, { at: [0, 0, -0.55], rot: [-Math.PI / 2, 0, 0], scale: [1, 1, 0.6] }, 10), P.sphere(0.04, spot, { at: [0, 0.07, -0.3] }, 6)]), bag, 2))
+  tail.add(solid(merge([P.cone(0.17, 1.1, c, { at: [0, 0, -0.55], rot: [-Math.PI / 2, 0, 0], scale: [1, 1, 0.6] }, 10), P.sphere(0.04, spot, { at: [0, 0.07, -0.3] }, 6)]), bag))
   root.add(tail)
   return { root, head, tongue, tail, blink: new Blink(e) }
 }
@@ -181,15 +179,14 @@ export function buildBird(bag: Bag, kind: 'eagle' | 'kingfisher'): Bird {
         ...[-1, 1].map((x) => P.sphere(0.05 * s, BLUSH, { at: [x * 0.13 * s, 0.14 * s, 0.48 * s] }, 6)),
       ]),
       bag,
-      eagle ? 2 : 1.5,
     ),
   )
-  const e = eyes([[-0.1 * s, 0.26 * s, 0.48 * s], [0.1 * s, 0.26 * s, 0.48 * s]], 0.05 * s, bag, 1)
+  const e = eyes([[-0.1 * s, 0.26 * s, 0.48 * s], [0.1 * s, 0.26 * s, 0.48 * s]], 0.05 * s, bag)
   root.add(e)
   const wing = (side: number) => {
     const g = new Group()
     g.position.set(side * 0.18 * s, 0.08 * s, 0)
-    g.add(solid(merge([P.sphere(0.5 * s, back, { at: [side * 0.45 * s, 0, -0.02 * s], scale: [1, 0.12, 0.42] }, 12), P.sphere(0.25 * s, eagle ? '#6E6A88' : '#2F86D0', { at: [side * 0.8 * s, 0, -0.08 * s], scale: [1, 0.14, 0.6] }, 8)]), bag, eagle ? 2 : 1.5))
+    g.add(solid(merge([P.sphere(0.5 * s, back, { at: [side * 0.45 * s, 0, -0.02 * s], scale: [1, 0.12, 0.42] }, 12), P.sphere(0.25 * s, eagle ? '#6E6A88' : '#2F86D0', { at: [side * 0.8 * s, 0, -0.08 * s], scale: [1, 0.14, 0.6] }, 8)]), bag))
     root.add(g)
     return g
   }
@@ -224,15 +221,14 @@ export function buildMacaque(bag: Bag): Monkey {
         ...[-1, 1].map((x) => P.sphere(0.035, BLUSH, { at: [x * 0.09, 0.55, 0.2] }, 6)),
       ]),
       bag,
-      2,
     ),
   )
-  const e = eyes([[-0.055, 0.63, 0.21], [0.055, 0.63, 0.21]], 0.035, bag, 1)
+  const e = eyes([[-0.055, 0.63, 0.21], [0.055, 0.63, 0.21]], 0.035, bag)
   body.add(e)
   const arm = (side: number) => {
     const g = new Group()
     g.position.set(side * 0.2, 0.4, 0.02)
-    g.add(solid(merge([P.capsule(0.05, 0.18, fur, { at: [0, -0.12, 0] }), P.sphere(0.055, face, { at: [0, -0.25, 0] }, 8)]), bag, 2))
+    g.add(solid(merge([P.capsule(0.05, 0.18, fur, { at: [0, -0.12, 0] }), P.sphere(0.055, face, { at: [0, -0.25, 0] }, 8)]), bag))
     body.add(g)
     return g
   }
@@ -252,7 +248,7 @@ export function buildCat(bag: Bag): Cat {
   const root = new Group()
   const fur = '#FFB66E'
   const light = '#FFF1DC'
-  root.add(solid(merge([P.sphere(0.2, fur, { at: [0, 0.2, 0], scale: [1, 1.1, 1.15] }, 14), P.sphere(0.13, light, { at: [0, 0.18, 0.14], scale: [1, 1.2, 0.6] }, 10), ...[-1, 1].map((x) => P.sphere(0.06, light, { at: [x * 0.08, 0.04, 0.18] }, 8))]), bag, 2))
+  root.add(solid(merge([P.sphere(0.2, fur, { at: [0, 0.2, 0], scale: [1, 1.1, 1.15] }, 14), P.sphere(0.13, light, { at: [0, 0.18, 0.14], scale: [1, 1.2, 0.6] }, 10), ...[-1, 1].map((x) => P.sphere(0.06, light, { at: [x * 0.08, 0.04, 0.18] }, 8))]), bag))
   const head = new Group()
   head.position.set(0, 0.42, 0.06)
   head.add(
@@ -266,15 +262,14 @@ export function buildCat(bag: Bag): Cat {
         ...[-1, 1].map((x) => P.sphere(0.03, BLUSH, { at: [x * 0.1, -0.04, 0.13] }, 6)),
       ]),
       bag,
-      2,
     ),
   )
-  const e = eyes([[-0.06, 0.03, 0.14], [0.06, 0.03, 0.14]], 0.035, bag, 1)
+  const e = eyes([[-0.06, 0.03, 0.14], [0.06, 0.03, 0.14]], 0.035, bag)
   head.add(e)
   root.add(head)
   const tail = new Group()
   tail.position.set(0, 0.08, -0.2)
-  tail.add(solid(P.capsule(0.035, 0.3, fur, { at: [0, 0.15, -0.04], rot: [-0.3, 0, 0] }), bag, 2))
+  tail.add(solid(P.capsule(0.035, 0.3, fur, { at: [0, 0.15, -0.04], rot: [-0.3, 0, 0] }), bag))
   root.add(tail)
   return { root, head, tail, blink: new Blink(e) }
 }
@@ -282,8 +277,8 @@ export function buildCat(bag: Bag): Cat {
 /** A needlefish: thin, long, silver-green, a long pointy beak. */
 export function buildNeedlefish(bag: Bag): Fish {
   const root = new Group()
-  root.add(solid(merge([P.capsule(0.06, 0.6, '#B8E6D8', { rot: [Math.PI / 2, 0, 0] }), P.box(0.13, 0.02, 0.5, '#7FCDB5', { at: [0, 0.05, -0.05] }), P.cone(0.03, 0.35, '#7FCDB5', { at: [0, 0, 0.5], rot: [Math.PI / 2, 0, 0] }, 6), P.cone(0.08, 0.14, '#7FCDB5', { at: [0, 0, -0.42], rot: [-Math.PI / 2, 0, 0], scale: [0.2, 1, 1] }, 6)]), bag, 1.5))
-  const e = eyes([[-0.045, 0.03, 0.22], [0.045, 0.03, 0.22]], 0.025, bag, 1)
+  root.add(solid(merge([P.capsule(0.06, 0.6, '#B8E6D8', { rot: [Math.PI / 2, 0, 0] }), P.box(0.13, 0.02, 0.5, '#7FCDB5', { at: [0, 0.05, -0.05] }), P.cone(0.03, 0.35, '#7FCDB5', { at: [0, 0, 0.5], rot: [Math.PI / 2, 0, 0] }, 6), P.cone(0.08, 0.14, '#7FCDB5', { at: [0, 0, -0.42], rot: [-Math.PI / 2, 0, 0], scale: [0.2, 1, 1] }, 6)]), bag))
+  const e = eyes([[-0.045, 0.03, 0.22], [0.045, 0.03, 0.22]], 0.025, bag)
   root.add(e)
   return { root, blink: new Blink(e) }
 }
@@ -303,10 +298,9 @@ export function buildPorpoise(bag: Bag): Fish {
         ...[-1, 1].map((x) => P.sphere(0.06, BLUSH, { at: [x * 0.26, -0.02, 0.62] }, 6)),
       ]),
       bag,
-      2,
     ),
   )
-  const e = eyes([[-0.2, 0.12, 0.62], [0.2, 0.12, 0.62]], 0.06, bag, 1.5)
+  const e = eyes([[-0.2, 0.12, 0.62], [0.2, 0.12, 0.62]], 0.06, bag)
   root.add(e)
   return { root, blink: new Blink(e) }
 }

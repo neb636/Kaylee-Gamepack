@@ -104,7 +104,7 @@ export function buildOldTown(bag: Bag): OldTown {
     rail.push(P.cone(0.62, 0.36, SNOW, { at: [px, CLIFF_Y + 3.82, pz] }, 6))
     rail.push(P.sphere(0.14, COPPER_DARK, { at: [px, CLIFF_Y + 4.05, pz] }, 8))
   }
-  root.add(solid(merge(cliff), bag, 1.6), solid(merge(rail), bag, 1.4))
+  root.add(solid(merge(cliff), bag), solid(merge(rail), bag))
 
   // ---------------------------------------------------------------- the castle hotel
   const castle = new Group()
@@ -216,7 +216,7 @@ export function buildOldTown(bag: Bag): OldTown {
     c.push(P.cyl(1.0, 1.0, 7.4, BRICK, { at: [s * 8.6, 3.7, -8] }, 16))
     c.push(P.cone(1.3, 3.2, COPPER, { at: [s * 8.6, 9.0, -8] }, 16))
   }
-  castle.add(solidMix(c, plain, bag, 2))
+  castle.add(solidMix(c, plain, bag))
   const litMat = bag.add(new MeshBasicMaterial({ color: LIT }))
   castle.add(new Mesh(bag.add(merge(lit)), litMat))
   const winMat = bag.add(new MeshBasicMaterial({ color: WINDOW_DARK.clone() }))
@@ -272,7 +272,7 @@ export function buildOldTown(bag: Bag): OldTown {
       i++
     }
   }
-  root.add(solidMix(town, townPlain, bag, 1.6))
+  root.add(solidMix(town, townPlain, bag))
 
   return {
     root,

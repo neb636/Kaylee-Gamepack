@@ -6,9 +6,9 @@
 // moustache on the tip of his trunk. Faces +z, the family.
 import { Group, Vector3, type Object3D } from 'three'
 import { clamp } from '../../../../../../sdk'
+import { toyEyes, type EyePatch } from '../../../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../../engine3d/geo'
-import { PAL } from '../../../../../engine3d/toon'
 import { CHANG_FEEL } from './feel'
 import { floorAt, type ElephantSpot } from './layout'
 import { drawTrunk, makeTrunk, stepTrunk, type Floor, type Trunk } from './trunk'
@@ -35,7 +35,7 @@ export class Elephant {
   private body = new Group()
   private belly = new Group()
   private head = new Group()
-  private eyes = new Group()
+  private eyes: Group
   private ears: Group[]
   /** Where it stands now (Lamyai walks), which way it faces (radians, 0 = the family) and how hard it's walking. */
   x: number
@@ -64,7 +64,7 @@ export class Elephant {
   constructor(
     bag: Bag,
     readonly spot: ElephantSpot,
-    private o: { space?: Object3D; floor?: Floor } = {},
+    private o: { space?: Object3D; floor?: Floor; eye?: EyePatch } = {},
   ) {
     this.id = spot.id
     const c = LOOK[spot.id]
@@ -86,12 +86,11 @@ export class Elephant {
           ...(spot.id === 'khanom' ? [] : [P.sphere(0.5, c.dark, { at: [0, 3.0, -0.4], scale: [1.2, 0.4, 1.3] }, 10)]),
         ]),
         bag,
-        2.5,
       ),
     )
     // The belly: inside the body at first, it pokes out as she feeds them.
     this.belly.position.set(0, 1.6, 0.15)
-    this.belly.add(solid(P.sphere(1.05, c.hide, { scale: [1, 0.78, 1.15] }, 16), bag, 2.5))
+    this.belly.add(solid(P.sphere(1.05, c.hide, { scale: [1, 0.78, 1.15] }, 16), bag))
     this.body.add(this.belly)
     // ---- The head: two domes on top, pink cheeks, a lower lip; tusks or a tuft ----
     this.head.position.set(0, 2.62, 1.55)
@@ -117,22 +116,9 @@ export class Elephant {
           }),
         ],
         bag,
-        2.5,
       ),
     )
-    // The eyes: their own group, so they can blink (squash) without the head.
-    this.eyes.position.set(0, 0.14, 0)
-    this.eyes.add(
-      solid(
-        merge([
-          ...[-1, 1].map((s) => P.sphere(0.13, PAL.ink, { at: [s * 0.4, 0, 0.82], scale: [1, 1.3, 0.6] }, 10)),
-          ...[-1, 1].map((s) => P.sphere(0.045, '#FFFFFF', { at: [s * 0.37, 0.06, 0.9] }, 6)),
-        ]),
-        bag,
-        0,
-      ),
-    )
-    this.head.add(this.eyes)
+    this.eyes = toyEyes(this.head, bag, spot.id, { R: 1, x: 0.455, y: 0.123, size: 0.187 }, o.eye)
     // Big ears on their own pivots, pink inside, with a few freckles round the edge.
     this.ears = [-1, 1].map((s) => {
       const g = new Group()
@@ -152,7 +138,6 @@ export class Elephant {
             ...[0.3, 0.55, 0.95, 1.2, 1.55].map((a, i) => P.sphere(0.035 + (i % 3) * 0.018, FRECKLE, { at: [s * (0.56 + Math.sin(a) * (0.66 + (i % 2) * 0.07)), -0.08 - Math.cos(a) * (0.82 + (i % 2) * 0.06), 0.13] }, 5)),
           ],
           bag,
-          2.5,
         ),
       )
       this.head.add(g)
@@ -162,7 +147,7 @@ export class Elephant {
     const r = spot.s
     this.trunk = makeTrunk(bag, this.trunkRoot(new Vector3()), spot.trunk, SEGMENTS, 0.31 * r + 0.04, 0.09 * r + 0.05, c.hide, c.dark, TIP)
     // A chocolate moustache on the tip (Khanom, after a sneaky sip).
-    this.stache = solid(P.sphere((0.09 * r + 0.05) * 1.3, '#7A4A2E', { scale: [1.15, 0.8, 1.15] }, 10), bag, 0)
+    this.stache = solid(P.sphere((0.09 * r + 0.05) * 1.3, '#7A4A2E', { scale: [1.15, 0.8, 1.15] }, 10), bag)
     this.stache.position.y = this.trunk.geo
     this.stache.visible = false
     this.trunk.parts[SEGMENTS - 1].add(this.stache)

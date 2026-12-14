@@ -1,68 +1,27 @@
-// The farm's rice: every hill in the four paddies as instances of three shapes (one draw call each, plus an ink
-// outline each): a clump of leaf blades (a seedling, then young, tall, and golden, all one shape scaled and recolored),
+// The farm's rice: every hill in the four paddies as instances of three shapes (one draw call each): a clump of leaf blades (a seedling, then young, tall, and golden, all one shape scaled and recolored),
 // the grain heads that come out on top and droop as they ripen, and the short stubble left when she cuts it. Each hill's
 // look is set by rice3d.ts every frame: how big, which way it leans (wind, a droopy dry seedling, Kaylee wading past),
 // and its colors.
-import { Color, InstancedMesh, Matrix4, Quaternion, ShaderMaterial, Vector3, type BufferGeometry } from 'three'
+import { Color, InstancedMesh, Matrix4, Quaternion, Vector3, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P } from '../../../../../engine3d/geo'
-import { hullGeometry, outlineMaterial } from '../../../../../engine3d/outline'
 import { leafToon } from '../../../../../engine3d/foliage'
 import { GOLDEN } from '../../../../../engine3d/look'
 import { toon } from '../../../../../engine3d/toon'
 import { riceBlades, riceHeads, riceStubble } from './golden/plants'
 
-// The outline of an instanced shape: the engine's inverted hull, moved by each instance's matrix.
-const hullVertex = /* glsl */ `
-  uniform vec2 uRes;
-  uniform float uPx;
-  uniform float uScale;
-  void main() {
-    mat4 m = modelMatrix * instanceMatrix;
-    vec4 mvPosition = viewMatrix * m * vec4(position, 1.0);
-    vec4 clip = projectionMatrix * mvPosition;
-    vec3 n = mat3(viewMatrix) * mat3(m) * normal;
-    vec2 dir = (projectionMatrix * vec4(n, 0.0)).xy;
-    float len = length(dir);
-    dir = len > 1e-5 ? dir / len : vec2(0.0);
-    float w = uPx * uScale * clamp(14.0 / max(clip.w, 1.0), 0.55, 1.0);
-    clip.xy += dir * w * 2.0 / uRes * clip.w;
-    gl_Position = clip;
-  }
-`
-const hullFragment = /* glsl */ `
-  uniform vec3 uColor;
-  void main() {
-    gl_FragColor = vec4(uColor, 1.0);
-    #include <colorspace_fragment>
-  }
-`
-
-function instancedHull(geo: BufferGeometry, count: number, px: number, bag: Bag) {
-  const base = outlineMaterial(px)
-  const mat = bag.add(new ShaderMaterial({ uniforms: { uRes: base.uniforms.uRes, uScale: base.uniforms.uScale, uPx: { value: px }, uColor: base.uniforms.uColor }, vertexShader: hullVertex, fragmentShader: hullFragment, side: base.side, visible: base.visible }))
-  const hull = new InstancedMesh(bag.add(hullGeometry(geo)), mat, count)
-  hull.frustumCulled = false
-  return hull
-}
-
-/** One shape for many hills: the toon mesh and its outline, moved together. */
+/** One shape for many hills: drawn in one go. */
 export class Instanced {
   readonly mesh: InstancedMesh
-  readonly hull: InstancedMesh
   private some = false
   private drawn = false
-  constructor(geo: BufferGeometry, count: number, px: number, bag: Bag) {
+  constructor(geo: BufferGeometry, count: number, bag: Bag) {
     this.mesh = new InstancedMesh(bag.add(geo), GOLDEN ? leafToon() : toon('#ffffff', true), count)
     this.mesh.frustumCulled = false
-    this.hull = instancedHull(geo, count, px, bag)
-    // (The golden look has no ink.)
-    this.hull.visible = px > 0 && !GOLDEN
     for (let i = 0; i < count; i++) this.mesh.setColorAt(i, new Color('#ffffff'))
   }
   set(i: number, m: Matrix4, c?: Color) {
     this.mesh.setMatrixAt(i, m)
-    this.hull.setMatrixAt(i, m)
     if (m.elements[0] || m.elements[2]) this.some = true
     if (c) this.mesh.setColorAt(i, c)
   }
@@ -72,12 +31,10 @@ export class Instanced {
     this.drawn = true
     this.some = false
     this.mesh.instanceMatrix.needsUpdate = true
-    this.hull.instanceMatrix.needsUpdate = true
     if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true
   }
   dispose() {
     this.mesh.dispose()
-    this.hull.dispose()
   }
 }
 

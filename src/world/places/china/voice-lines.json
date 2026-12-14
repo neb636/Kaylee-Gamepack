@@ -400,6 +400,44 @@
   "Drag up to jump. Or press the up arrow.",
   "Swipe down to roll under.",
   "Drag down to roll. Or press the down arrow.",
+  "Tap two times to jump extra high.",
+  "Click two times to jump high.",
+  "Tap to chop the boards.",
+  "Click to chop the boards.",
+  "Tap the big drum.",
+  "Click the big drum.",
+  {
+    "text": "Boing! A bouncy drum!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Wheee! So high!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Kung fu kick!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Off the wall! Hee hee!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Hi-yah!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Chop chop! Hi-yah!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Kung fu monkey!",
+    "voice": "houhou"
+  },
+  {
+    "text": "Stomp! Hee hee!",
+    "voice": "houhou"
+  },
   {
     "text": "Ee! Tower one!",
     "voice": "houhou"
@@ -544,35 +582,6 @@
     "text": "Hee hee! Whoosh!",
     "voice": "fengfeng"
   },
-  {
-    "text": "Oops! I knocked bricks off the Great Wall!",
-    "voice": "houhou"
-  },
-  "The wall is so long. Slide it to see more.",
-  "Slide the wall, or tap the arrow.",
-  "Drag the wall, or click the arrow.",
-  "Hou Hou ran ahead. Follow him.",
-  "Red, gold, red, gold... what comes next?",
-  "Red, gold, gold, red, gold... what comes next?",
-  "Red, gold, jade, red... what comes next?",
-  "One more. What comes next?",
-  "Try the glowing brick.",
-  {
-    "text": "Yay! Thank you!",
-    "voice": "houhou"
-  },
-  {
-    "text": "Hee hee! The wall is getting strong!",
-    "voice": "houhou"
-  },
-  {
-    "text": "Hooray! The whole wall is fixed!",
-    "voice": "houhou"
-  },
-  "Tap the tower to light the signal fire.",
-  "Click the tower to light the signal fire.",
-  "Soldiers sent smoke signals tower to tower.",
-  "The message zoomed along the wall.",
   {
     "text": "Nee how! This is Chong-ching!",
     "voice": "hong"

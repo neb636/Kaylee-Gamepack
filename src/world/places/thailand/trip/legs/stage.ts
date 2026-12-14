@@ -10,7 +10,6 @@ import { Member } from '../../characters/member'
 import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { ROAM, stickToGround, type RoamState } from '../../../../engine3d/roam'
 import { Bag } from '../../../../engine3d/dispose'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { applyBands, makeLights, PAL } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
 import { sfx } from '../../sfx'
@@ -172,7 +171,6 @@ export abstract class Stage implements World3D {
     this.w = w
     this.h = h
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
 

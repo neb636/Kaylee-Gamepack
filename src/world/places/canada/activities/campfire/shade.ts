@@ -1,27 +1,25 @@
 // Who's out there in the dark (Flashlight Statues): every animal in the clearing is a dark shape with two eyes shining
 // back, until the flashlight lands on it and it comes to full color in about 0.15 s. A night scene fails in two ways,
 // too dark to read on an iPad in a bright room, or every animal a silhouette blob, so an unlit animal keeps a soft
-// rim (its ink outline turns moonlit lavender, or firelight orange near the fire) and its eyes glow and blink.
+// rim (a line of light round it, moonlit lavender, or firelight orange near the fire) and its eyes glow and blink.
 //
 // How: each animal gets its own copies of its materials (the toon materials are shared by everything), whose color is
-// lerped from a deep blue-black to white (white = its own colors), and its outlines swap color; its eyes are two small
+// lerped from a deep blue-black to white (white = its own colors), and its rim goes out; its eyes are two small
 // glowing discs with a soft halo, on its own eyes, that fade as the light comes on.
-import { AdditiveBlending, Box3, Color, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, Sprite, SpriteMaterial, type Material, type Object3D } from 'three'
+import { AdditiveBlending, Color, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, Sprite, SpriteMaterial, type Material, type Object3D } from 'three'
+import { measureEyes } from '../../../../engine3d/characters/face'
 import type { Rig } from '../../../../engine3d/characters/animal'
 import type { Bag } from '../../../../engine3d/dispose'
 import { P, type V3 } from '../../../../engine3d/geo'
-import { glowLine, outlineMaterial } from '../../../../engine3d/outline'
-import { PAL } from '../../../../engine3d/toon'
+import { setGlow } from '../../../../engine3d/glow'
 import type { Shine } from '../../characters/critters'
 import { glowTexture } from '../../story/sets/campfire'
 
 /** An unlit animal's color (times its own). Dark, but blue rather than black, so the shape still reads. */
 const DARK = new Color('#36346A')
-/** The outline round an unlit animal: moonlight, or the fire's glow when it's near the fire. */
+/** The rim round an unlit animal: moonlight, or the fire's glow when it's near the fire. */
 export const RIM_MOON = '#8D86DA'
 export const RIM_FIRE = '#F29A62'
-// (Light, not ink: they still show in the soft look.)
-glowLine(RIM_MOON, RIM_FIRE)
 /** Seconds to come to full color. */
 const ON_S = 0.15
 
@@ -29,20 +27,6 @@ interface Owned {
   mat: MeshToonMaterial | MeshBasicMaterial
   base: Color
   dark: Color
-}
-
-/** Where a rig's eyes are, the way face.ts measures them: half an eye's height, the middle of each eye out from the
- *  nose, and the front of the eyes (eyes-local). */
-function rigEyes(rig: Rig): { size: number; x: number; z: number } {
-  const box = new Box3()
-  rig.eyes.traverse((o) => {
-    const geo = (o as Mesh).geometry
-    if (!geo) return
-    geo.computeBoundingBox()
-    if (geo.boundingBox) box.union(geo.boundingBox)
-  })
-  const size = (box.max.y - box.min.y) / 2
-  return { size, x: Math.max(size * 0.9, box.max.x - size * 0.78), z: box.max.z }
 }
 
 export interface ShadeOpts {
@@ -63,7 +47,6 @@ export class NightShade {
   /** The halo's size boost when Sparkle is pointing her at it (0..1). */
   hint = 0
   private owned = new Map<Mesh, Owned>()
-  private hulls: Mesh[] = []
   private eyes: Mesh[] = []
   private halos: Sprite[] = []
   private eyeMat: MeshBasicMaterial
@@ -86,7 +69,7 @@ export class NightShade {
     this.coreMat = bag.add(new MeshBasicMaterial({ color: '#FFFFF4', transparent: true, depthWrite: false, fog: false }))
     this.haloMat = bag.add(new SpriteMaterial({ map: glowTexture(bag), color: opts.glow, transparent: true, blending: AdditiveBlending, depthWrite: false, fog: false }))
     if (eyes && 'rig' in eyes) {
-      const e = rigEyes(eyes.rig)
+      const e = measureEyes(eyes.rig)
       // (Beside the rig's eyes, not inside them: the silly faces and props measure what's in there.)
       const g = new Group()
       g.position.copy(eyes.rig.eyes.position)
@@ -126,10 +109,6 @@ export class NightShade {
     this.root.traverse((o) => {
       const m = o as Mesh
       if (!m.isMesh || this.owned.has(m) || this.eyes.includes(m) || this.eyes.some((e) => e.children.includes(m))) return
-      if (m.userData.hull !== undefined) {
-        if (!this.hulls.includes(m)) this.hulls.push(m)
-        return
-      }
       const mat = m.material as Material
       if (Array.isArray(mat)) return
       if (!(mat instanceof MeshToonMaterial) && !(mat instanceof MeshBasicMaterial)) return
@@ -140,9 +119,10 @@ export class NightShade {
       this.owned.set(m, { mat: own, base: mat.color.clone(), dark: mat.color.clone().multiply(DARK) })
     })
     this.applied = -1
+    this.rimOn = null
   }
 
-  /** The outline color while it's dark (by the fire, it's lit warm from one side). */
+  /** The rim's color while it's dark (by the fire, it's lit warm from one side). */
   setRim(color: string) {
     this.rim = color
   }
@@ -159,7 +139,7 @@ export class NightShade {
     const rim = k < 0.5 ? this.rim : null
     if (rim !== this.rimOn) {
       this.rimOn = rim
-      for (const h of this.hulls) h.material = outlineMaterial(h.userData.hull as number, rim ?? (h.userData.hullColor as string | undefined) ?? PAL.ink, (h.userData.hullBias as number | undefined) ?? 0)
+      setGlow(this.root, rim)
     }
     if (this.follow) this.follow.g.scale.copy(this.follow.eyes.scale)
     const open = 1 - (this.opts.blink?.() ?? 0)

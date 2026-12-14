@@ -38,10 +38,9 @@ import { knobs, watch } from '../../../../../kit/knobs'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../../engine3d/camera'
 import { Bag } from '../../../../../engine3d/dispose'
-import { Driver, type Feel } from '../../../../../engine3d/drive'
+import { Driver, RIVAL_TURN, type Feel } from '../../../../../engine3d/drive'
 import { FingerWheel } from '../../../../../engine3d/wheel'
 import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../../engine3d/outline'
 import { Particles } from '../../../../../engine3d/particles'
 import { applyBands, makeLights, PAL } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
@@ -71,9 +70,11 @@ const RACE = ['race']
 const KART = knobs('kart', 'Her kart', FILE, {
   top: { value: 17.5, min: 6, max: 26, step: 0.5, label: 'Top speed', unit: 'm/s', note: 'Dad, 2026-11-09: 35% faster (was 13)', main: true },
   accel: { value: 12, min: 2, max: 25, step: 0.5, label: 'Speeding up', unit: 'm/s²' },
-  turn: { value: 2.4, min: 0.8, max: 5, step: 0.1, label: 'Turn toward her line', unit: 'rad/s', note: 'how hard it turns toward where she steers', main: true },
+  turn: { value: 2.4, min: 1.5, max: 5, step: 0.1, label: 'Turn toward her line', unit: 'rad/s', note: 'how hard it turns toward where she steers', main: true },
+  snap: { value: 14, min: 12, max: 24, step: 1, label: 'Quick nose', unit: '/s', note: 'how soon the nose starts to swing (it was 6)', main: true },
+  gain: { value: 4.5, min: 4, max: 8, step: 0.25, label: 'Keen to turn', note: 'how hard it turns for a small push (it was 3)' },
   grip: { value: 4, min: 0.5, max: 12, step: 0.1, label: 'Grip', unit: '1/s', note: 'low = it slides wide through the bends', main: true },
-  near: { value: 9, min: 3, max: 20, step: 0.5, label: 'Aim ahead', unit: 'm', note: 'how far up the road the kart aims for her line (plus a bit more when fast)' },
+  near: { value: 9, min: 3, max: 14, step: 0.5, label: 'Aim ahead', unit: 'm', note: 'how far up the road the kart aims for her line (plus a bit more when fast)' },
   offRoad: { value: 1.5, min: 0, max: 4, step: 0.1, label: 'Steer onto the grass, up to', unit: 'm past the road', note: 'a full push holds there and steers no further' },
   cruise: { value: 0.62, min: 0.2, max: 1, step: 0.02, label: 'No finger: cruising', unit: '× top' },
   grass: { value: 0.6, min: 0.2, max: 1, step: 0.02, label: 'On the grass', unit: '× top' },
@@ -82,13 +83,15 @@ const KART = knobs('kart', 'Her kart', FILE, {
   boost: { value: 1.6, min: 1, max: 2.5, step: 0.05, label: 'Burst speed', unit: '× top' },
 }, { sections: RACE })
 /** Her finger wheel (sled style, engine3d/wheel.ts): the Nan drive's numbers (drive/mountain.ts STEER, Dad's, tuned
- *  by hand 2026-10-27), with a slide to suit the kart. */
+ *  by hand 2026-10-27), with a slide to suit the kart. Quicker since 2026-12-14: it lagged behind a finger
+ *  (a full push took 0.4 s to turn the nose 1°). `lead`, `snap` and `gain` bring that under 0.1 s; the slide is the same. */
 const WHEEL = knobs('wheel', 'Steering (the finger wheel)', FILE, {
   slide: { value: 7, min: 1, max: 14, step: 0.1, label: 'Slide speed', unit: 'm/s', note: 'how fast a full push slides the kart across the road', main: true },
   reach: { value: 1.2, min: 0.4, max: 2.5, step: 0.05, label: 'Wheel size', unit: '×', note: 'how far her finger moves for a full push (smaller = touchier)', main: true },
-  dead: { value: 0.15, min: 0, max: 0.4, step: 0.01, label: 'Dead middle', note: 'share of the wheel near the middle that counts as straight' },
-  curve: { value: 1.3, min: 1, max: 3, step: 0.05, label: 'Gentle small pushes', note: '1 = even all the way; higher = a small push barely steers' },
-  ease: { value: 0.08, min: 0, max: 0.6, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full (0 = none)' },
+  dead: { value: 0.15, min: 0, max: 0.25, step: 0.01, label: 'Dead middle', note: 'share of the wheel near the middle that counts as straight' },
+  curve: { value: 1.3, min: 1, max: 2, step: 0.05, label: 'Gentle small pushes', note: '1 = even all the way; higher = a small push barely steers' },
+  lead: { value: 3, min: 2, max: 5, step: 0.25, label: 'Answer at once', unit: 'm', note: 'a full push aims this much further over straight away (0 = it waits for the slide)', main: true },
+  ease: { value: 0.03, min: 0, max: 0.05, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full (0 = none)' },
 }, { sections: RACE })
 /** The bouncy mushrooms (the Driver's gravity is 18 m/s²: 8.5 m/s up is about 2 m high, 0.95 s in the air). */
 const BOUNCE = knobs('bounce', 'Bouncy mushrooms', FILE, {
@@ -383,9 +386,11 @@ export class KartRace implements World3D {
   private bales() {
     const { road } = this.track
     const field = this.world.field
+    // Keep 16 pairs together so the camera and the sun can each skip whole stretches of road.
+    const rows = new Group()
     const parts: BufferGeometry[] = []
     const edge = this.track.edge + 0.45
-    for (let s = 2; s < road.length - 1; s += 2.4)
+    for (let s = 2; s < road.length - 1; s += 2.4) {
       for (const side of [1, -1]) {
         const p = road.spotAt(s, side * edge)
         const y = field.at(p.x, p.z)
@@ -395,7 +400,10 @@ export class KartRace implements World3D {
         g.translate(p.x, y, p.z)
         parts.push(g)
       }
-    return solid(merge(parts), this.bag, 2)
+      if (parts.length === 32) rows.add(solid(merge(parts.splice(0)), this.bag))
+    }
+    if (parts.length) rows.add(solid(merge(parts), this.bag))
+    return rows
   }
 
   /** Little pink and white mushrooms in the grass outside the bales (the forest floor). */
@@ -413,7 +421,7 @@ export class KartRace implements World3D {
       const cap = rand() < 0.6 ? PAL.pink : '#FFFFFF'
       parts.push(P.cyl(0.12 * k, 0.16 * k, 0.5 * k, PAL.cream, { at: [p.x, y + 0.25 * k, p.z] }, 8), P.sphere(0.42 * k, cap, { at: [p.x, y + 0.5 * k, p.z], scale: [1, 0.6, 1] }, 10))
     }
-    return solid(merge(parts), this.bag, 2)
+    return solid(merge(parts), this.bag)
   }
 
   /** A giant bouncy mushroom on the road: a squat pink cap with white spots on a short stem. */
@@ -428,7 +436,7 @@ export class KartRace implements World3D {
       const d = i === 6 ? 0 : r * 0.6
       parts.push(P.sphere(r * 0.16, '#FFFFFF', { at: [Math.cos(a) * d, 0.36 + r * 0.36 * Math.sqrt(1 - (d / r) ** 2) - 0.02, Math.sin(a) * d], scale: [1, 0.35, 1] }, 8))
     }
-    g.add(solid(merge(parts), this.bag, 2))
+    g.add(solid(merge(parts), this.bag))
     return g
   }
 
@@ -467,7 +475,7 @@ export class KartRace implements World3D {
       for (const side of [1, -1])
         for (let i = 0; i < 5; i++) parts.push(P.sphere(0.36, colors[i], { at: [side * (w + Math.cos(i * 1.3) * 0.5), H + 0.8 + (i % 3) * 0.45, Math.sin(i * 1.3) * 0.5], scale: [1, 1.15, 1] }, 10))
     }
-    g.add(solid(merge(parts), this.bag, 2))
+    g.add(solid(merge(parts), this.bag))
     return g
   }
 
@@ -517,14 +525,14 @@ export class KartRace implements World3D {
         const side = rand() < 0.5 ? 1 : -1
         const where = rand()
         // On a side, the nose or the back bumper.
-        // (Flat smears pressed onto the body, no outline: round lumps read as rocks, Dad 2026-11-09.)
+        // (Flat smears pressed onto the body: round lumps read as rocks, Dad 2026-11-09.)
         const r = 0.08 + rand() * 0.08
         const [at, scale]: [[number, number, number], [number, number, number]] =
           where < 0.55 ? [[side * 0.6, 0.44 + rand() * 0.16, -0.8 + rand() * 1.4], [0.18, 0.8, 1.5]] : where < 0.8 ? [[(rand() - 0.5) * 0.7, 0.53, 0.6 + rand() * 0.35], [1.5, 0.18, 1.1]] : [[(rand() - 0.5) * 0.9, 0.34, -1.16], [1.5, 0.9, 0.18]]
         parts.push(P.sphere(r, MUDDY[i % 3], { at, scale }, 10))
       }
       const g = new Group()
-      g.add(solid(merge(parts), this.bag, 0))
+      g.add(solid(merge(parts), this.bag))
       g.visible = false
       v.body.add(g)
       steps.push(g)
@@ -574,7 +582,7 @@ export class KartRace implements World3D {
     }
     const top = road.spotAt(st.s, side * (this.track.edge + 4.2))
     rocks.push(P.sphere(2.4, '#A7A1BD', { at: [top.x, y0 + 6, top.z], scale: [1.2, 0.8, 1.2] }, 10))
-    g.add(solid(merge(rocks), this.bag, 2))
+    g.add(solid(merge(rocks), this.bag))
     // The falling water down the rocks' face: a tall strip facing the road.
     const fallTex = this.waterTexture()
     const fallMat = this.bag.add(new MeshBasicMaterial({ map: fallTex, transparent: true, opacity: 0.9, side: DoubleSide, depthWrite: false }))
@@ -652,7 +660,7 @@ export class KartRace implements World3D {
         const a = (i / 6) * Math.PI * 2
         parts.push(P.sphere((1.1 + (i % 2) * 0.4) * k, PINKS[i % 3], { at: [-side * reach + Math.cos(a) * 1.2 * k, H + Math.sin(a * 2) * 0.4 * k, Math.sin(a) * 1.3 * k] }, 9))
       }
-      g.add(solid(merge(parts), this.bag, 2))
+      g.add(solid(merge(parts), this.bag))
       root.add(g)
       return g
     }
@@ -791,7 +799,6 @@ export class KartRace implements World3D {
     this.h = h
     this.wheel.setSize(w, h)
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
 
@@ -814,7 +821,10 @@ export class KartRace implements World3D {
       r.feel.turn = KART.turn
       r.feel.grip = KART.grip
       r.feel.boost = KART.boost
+      if (r.rival) Object.assign(r.feel, RIVAL_TURN)
     }
+    this.k.feel.snap = KART.snap
+    this.k.feel.gain = KART.gain
     this.k.base = KART.top
     this.k.feel.top = KART.top * (1 + KART.coin * this.k.coins + MUD.fast * this.k.mud)
 
@@ -1040,7 +1050,9 @@ export class KartRace implements World3D {
       const most = Math.min(edge, this.track.def.half + KART.offRoad)
       this.aimLat = clamp(this.aimLat - this.push * WHEEL.slide * dt, Math.max(-most, k.lat - 5), Math.min(most, k.lat + 5))
       this.fingerLat = this.aimLat
-      target = road.spotAt(k.s + KART.near + Math.abs(d.speed) * 0.3, this.aimLat)
+      // A push answers at once: it aims further over while she holds it (never past where the slide may go).
+      const lat = clamp(this.aimLat - this.push * WHEEL.lead, Math.min(-most, this.aimLat), Math.max(most, this.aimLat))
+      target = road.spotAt(k.s + KART.near + Math.abs(d.speed) * 0.3, lat)
     }
     if (!target) {
       // By herself: along the inside of the next bend, but straight over a mushroom or a pad just ahead (the good bits
@@ -1503,7 +1515,9 @@ export class KartRace implements World3D {
     v.body.position.y = Math.abs(shake) * 2
     const s = r.squash < 1 ? Math.cos(r.squash * Math.PI * 3) * (1 - r.squash) ** 2 : 0
     v.body.scale.set(1 + 0.1 * s, 1 - 0.18 * s, 1 + 0.05 * s)
-    v.animate(clamp(-d.yawRate / d.feel.turn, -1, 1), Math.min(1.5, Math.abs(sp)), t, dt)
+    // (Her front wheels and steering wheel turn with her finger, before the kart has come round.)
+    const push = r === this.k && this.wheel.steering && r.done < 0 ? this.push * 0.7 : 0
+    v.animate(clamp(push - d.yawRate / d.feel.turn, -1, 1), Math.min(1.5, Math.abs(sp)), t, dt)
   }
 
   /** Dust off the back wheels (more on the grass, and fast), sparkles while a burst lasts. */

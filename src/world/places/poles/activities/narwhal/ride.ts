@@ -13,7 +13,7 @@
 // Pebble stays dry under the ice: Nari blows the riders a big air bubble to sit in. Built for engine3d/View3D.tsx with
 // the films' props (story/props.ts) and cast (story/actor.ts); nothing here comes from Thailand. The steering and the
 // ride are feel-lab knobs (?feel=1).
-import { Color, Euler, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Scene, SphereGeometry, Vector3, type BufferGeometry, type WebGLRenderer } from 'three'
+import { Color, DynamicDrawUsage, Euler, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Scene, SphereGeometry, Vector3, type BufferGeometry, type WebGLRenderer } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { clamp, Timers } from '../../../../../sdk'
 import { smoothstep as smooth, TO_DEG } from '../../../../../sdk/math'
@@ -22,7 +22,6 @@ import type { AnchorInfo } from '../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { Particles } from '../../../../engine3d/particles'
 import { applyBands, makeLights, PAL, toon } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
@@ -31,7 +30,7 @@ import { PolarSea, roundSkirt, skirtGeo } from '../../look/sea'
 import { PolarSky } from '../../look/sky'
 import { FingerWheel } from '../../../../engine3d/wheel'
 import { Actor } from '../../story/actor'
-import { Balloon, bergGeo, floeGeo, floeSkirt, ICE, ICE_BLUE, ICE_LINE, ICE_SHADE, iceSlab, mountainGeo, Narwhal, rng, roundOff, tableBergGeo } from '../../story/props'
+import { Balloon, bergGeo, floeGeo, floeSkirt, ICE, ICE_BLUE, ICE_SHADE, iceSlab, mountainGeo, Narwhal, rng, roundOff, tableBergGeo } from '../../story/props'
 import { BACK_WALL, BALLOON, BERGS, CALVE, cx, dcx, DIVE, DOCK, FISH, FLOES, FORK, GLACIER, half, KEELS, lane, OPEN_END, rampAt, RAMPS, ridge, ROW, SPOTS, WALL_LAT } from './course'
 import { Critter } from './critters'
 import type { NarwhalSection } from './sections'
@@ -44,12 +43,14 @@ const SWIMMING = ['open', 'bergs', 'under', 'glacier']
 const STEER = knobs('nari', 'Steering Nari', FILE, {
   slide: { value: 6, min: 1, max: 12, step: 0.1, label: 'Sideways speed', unit: 'm/s', note: 'how fast a full push swims her across the channel', main: true },
   reach: { value: 1.2, min: 0.4, max: 2.5, step: 0.05, label: 'Wheel size', unit: '×', note: 'how far her finger moves for a full push (smaller = touchier)', main: true },
-  dead: { value: 0.15, min: 0, max: 0.4, step: 0.01, label: 'Dead middle', note: 'share of the wheel near the middle that counts as straight' },
-  curve: { value: 1.3, min: 1, max: 3, step: 0.05, label: 'Gentle small pushes', note: '1 = even all the way; higher = a small push barely steers' },
-  ease: { value: 0.08, min: 0, max: 0.6, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full (0 = none)' },
-  aim: { value: 10, min: 3, max: 24, step: 0.5, label: 'Aim ahead', unit: 'm', note: 'the nearest point she steers toward: closer = sharper, but she swings back and forth' },
+  dead: { value: 0.15, min: 0, max: 0.25, step: 0.01, label: 'Dead middle', note: 'share of the wheel near the middle that counts as straight' },
+  curve: { value: 1.3, min: 1, max: 2, step: 0.05, label: 'Gentle small pushes', note: '1 = even all the way; higher = a small push barely steers' },
+  lead: { value: 3, min: 2, max: 5, step: 0.25, label: 'Answer at once', unit: 'm', note: 'a full push aims her this much further over straight away', main: true },
+  snap: { value: 14, min: 12, max: 24, step: 1, label: 'Quick swerve', unit: '/s', note: 'how soon she starts to swerve (it was 8)' },
+  ease: { value: 0.03, min: 0, max: 0.05, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full (0 = none)' },
+  aim: { value: 10, min: 3, max: 14, step: 0.5, label: 'Aim ahead', unit: 'm', note: 'the nearest point she steers toward: closer = sharper, but she swings back and forth' },
   pull: { value: 1.2, min: 0, max: 4, step: 0.1, label: 'Aim closer when far off', note: 'per meter she is from where the finger steers: a full push swerves more' },
-  turn: { value: 0.6, min: 0.2, max: 1.2, step: 0.02, label: 'Sharpest swerve', unit: 'rad', note: 'how steeply she can cut across the channel', main: true },
+  turn: { value: 0.6, min: 0.4, max: 1.2, step: 0.02, label: 'Sharpest swerve', unit: 'rad', note: 'how steeply she can cut across the channel', main: true },
   back: { value: 1.6, min: 0.3, max: 4, step: 0.1, label: 'Back to the middle', unit: 's', note: 'how slowly she drifts back to the middle of the channel after the finger lets go' },
 }, { sections: SWIMMING })
 /** The ride itself. */
@@ -152,6 +153,16 @@ const mtx = new Matrix4()
 const quat = new Quaternion()
 const eul = new Euler()
 const scl = new Vector3()
+
+/** Draws the first `n` copies, and sends only those to the GPU (none: nothing to send). */
+function send(mesh: InstancedMesh, n: number) {
+  mesh.count = n
+  mesh.visible = n > 0
+  if (n === 0) return
+  mesh.instanceMatrix.clearUpdateRanges()
+  mesh.instanceMatrix.addUpdateRange(0, n * 16)
+  mesh.instanceMatrix.needsUpdate = true
+}
 
 export class NarwhalRide implements World3D {
   /** Its delayed callbacks: cancelled when it's disposed. */
@@ -272,14 +283,14 @@ export class NarwhalRide implements World3D {
 
     // ---- What she can bump ----
     FLOES.forEach(([s, lat, r], i) => {
-      const o = solid(floeGeo(r, 40 + i, 0.2, 0.42), bag, 2, ICE_LINE)
+      const o = solid(floeGeo(r, 40 + i, 0.2, 0.42), bag)
       o.add(this.ocean.skirt(floeSkirt(r, 40 + i), bag))
       o.rotation.y = i * 1.7
       scene.add(o)
       this.bumpers.push({ kind: 'floe', s, lat, r: r * 0.92, o, shove: 0, shoveV: 0, hitT: -1, phase: i * 1.3 })
     })
     BERGS.forEach(([s, lat, size], i) => {
-      const o = solid(withKeel(bergGeo(size, 60 + i), size), bag, 2.5, ICE_LINE)
+      const o = solid(withKeel(bergGeo(size, 60 + i), size), bag)
       o.add(this.ocean.skirt(roundSkirt(size * 0.95, size * 0.5), bag))
       scene.add(o)
       this.bumpers.push({ kind: 'berg', s, lat, r: size * 1.05, o, shove: 0, shoveV: 0, hitT: -1, phase: i * 2.1 })
@@ -308,14 +319,14 @@ export class NarwhalRide implements World3D {
       scene.add(b.root)
       this.belugas.push(b)
     }
-    this.blue = solid(blueBergGeo(4.2), bag, 2.5, '#4F7FC0')
+    this.blue = solid(blueBergGeo(4.2), bag)
     this.blue.add(this.ocean.skirt(roundSkirt(4, 2.2), bag))
     at(this.blue, SPOTS.blue, -0.3, 0.4)
 
     // ---- The glacier's loose piece, its waves, and the balloon on its floe ----
     this.chunkAt.set(cx(CALVE.s) + WALL_LAT, 0, -CALVE.s)
     this.chunk.add(
-      solid(merge([tableBergGeo(7.4, 9.6, 13).translate(-3.5, 0, 0), P.rbox(6.6, 7, 9, 0.6, KEEL, { at: [-3.5, -3.5, 0] })]), bag, 2.5, ICE_LINE),
+      solid(merge([tableBergGeo(7.4, 9.6, 13).translate(-3.5, 0, 0), P.rbox(6.6, 7, 9, 0.6, KEEL, { at: [-3.5, -3.5, 0] })]), bag),
     )
     this.chunk.position.copy(this.chunkAt)
     scene.add(this.chunk)
@@ -326,7 +337,7 @@ export class NarwhalRide implements World3D {
       scene.add(mesh)
       this.waves.push({ s: 0, h, age: 0, on: false, mesh, passed: false })
     }
-    const home = solid(floeGeo(6.5, 11, 0.18), bag, 2.5, ICE_LINE)
+    const home = solid(floeGeo(6.5, 11, 0.18), bag)
     home.add(this.ocean.skirt(floeSkirt(6.5, 11), bag))
     home.position.set(cx(BALLOON), 0, -BALLOON)
     scene.add(home)
@@ -359,10 +370,12 @@ export class NarwhalRide implements World3D {
     const fishGeo = bag.add(merge([P.sphere(0.2, PAL.gold, { scale: [0.55, 0.8, 1.5] }, 8), P.cone(0.16, 0.24, PAL.hotpink, { at: [0, 0, -0.36], rot: [Math.PI / 2, 0, 0], scale: [0.3, 1, 1] }, 4), P.sphere(0.04, PAL.ink, { at: [0.09, 0.05, 0.2] }, 5), P.sphere(0.04, PAL.ink, { at: [-0.09, 0.05, 0.2] }, 5)]))
     this.fishMesh = bag.add(new InstancedMesh(fishGeo, toon('#ffffff', true), FISH.length * PER))
     this.fishMesh.frustumCulled = false
+    this.fishMesh.instanceMatrix.setUsage(DynamicDrawUsage)
     scene.add(this.fishMesh)
     for (const [s, lat] of FISH) this.schools.push({ s, lat, under: s > DIVE.from && s < DIVE.to, eaten: -1 })
     this.bubbles = bag.add(new InstancedMesh(bag.add(new SphereGeometry(0.5, 8, 6)), bag.add(new MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.7 })), BUBBLES))
     this.bubbles.frustumCulled = false
+    this.bubbles.instanceMatrix.setUsage(DynamicDrawUsage)
     this.bubbles.count = 0
     scene.add(this.bubbles)
     for (let i = 0; i < BUBBLES; i++) this.bubblePool.push({ x: 0, y: 0, z: 0, vy: 0, age: 1, life: 0, size: 0 })
@@ -484,7 +497,7 @@ export class NarwhalRide implements World3D {
     // The berg the bubbles fizz out of.
     put(SPOTS.fizz[0], withKeel(bergGeo(2.6, 77), 2.6), SPOTS.fizz[1] - 4.8)
     glow(SPOTS.fizz[0], roundSkirt(2.5, 1.3), SPOTS.fizz[1] - 4.8)
-    for (const c of chunks) if (c.length) this.scene.add(solid(merge(c), this.bag, 2.5, ICE_LINE))
+    for (const c of chunks) if (c.length) this.scene.add(solid(merge(c), this.bag))
     for (const g of glows) if (g.length) this.scene.add(this.ocean.skirt(mergeGeometries(g)!, this.bag))
   }
 
@@ -518,7 +531,7 @@ export class NarwhalRide implements World3D {
       const h = 2 + r() * 5
       parts.push(P.cone(1 + r() * 1.6, h, i % 2 ? KEEL : '#A9D4F5', { at: [cx(s) + lat, -0.3 - h / 2, -s], rot: [Math.PI, i, 0] }, 6))
     }
-    this.scene.add(solid(merge(parts), this.bag, 2.5, ICE_LINE), this.ocean.skirt(mergeGeometries(glowEdges)!, this.bag))
+    this.scene.add(solid(merge(parts), this.bag), this.ocean.skirt(mergeGeometries(glowEdges)!, this.bag))
   }
 
   /** The glacier: a tall wall of ice along the left of the bay and across its end, with a gap where the loose piece
@@ -547,7 +560,7 @@ export class NarwhalRide implements World3D {
       glowAt.push(roundSkirt(5.4, 2.4, 24, 16 / 10.5).translate(lat + 4, 0, z))
     }
     for (const [lat, s, rr, h, seed] of [[-80, 900, 34, 38, 1], [-20, 930, 40, 46, 2], [45, 905, 30, 32, 3], [-75, 760, 26, 30, 4], [-70, 650, 24, 26, 5]] as const) parts.push(mountainGeo(rr, h, seed).translate(lat, 0, -s))
-    this.scene.add(solid(merge(parts), this.bag, 2.5, ICE_LINE), this.ocean.skirt(mergeGeometries(glowAt)!, this.bag))
+    this.scene.add(solid(merge(parts), this.bag), this.ocean.skirt(mergeGeometries(glowAt)!, this.bag))
   }
 
   /** The little ramps of ice: a blue wedge each, with a pink flag either side of its lip. */
@@ -563,7 +576,7 @@ export class NarwhalRide implements World3D {
         parts.push(P.prism([[0, 0], [0.6, 0.22], [0, 0.44]], 0.04, PAL.hotpink, { at: [x + side * (w + 0.25), h + 0.62, -s - len + 0.2], rot: [0, side < 0 ? Math.PI : 0, 0] }))
       }
     }
-    this.scene.add(solid(merge(parts), this.bag, 2))
+    this.scene.add(solid(merge(parts), this.bag))
   }
 
   // ---------------------------------------------------------------- World3D
@@ -574,7 +587,6 @@ export class NarwhalRide implements World3D {
     this.tall = h > w
     this.wheel.setSize(w, h)
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {
@@ -703,10 +715,12 @@ export class NarwhalRide implements World3D {
     if (this.wheel.steering) this.steerLat = clamp(this.steerLat + k * STEER.slide * dt, -range, range)
     else this.steerLat += (lane(this.s, this.lat, this.prefer) - this.steerLat) * (1 - Math.exp(-dt / STEER.back))
     this.steerLat = clamp(this.steerLat, -range, range)
-    const ds = Math.max(STEER.aim, 10 + this.v * 0.9 - Math.abs(this.steerLat - this.lat) * STEER.pull)
+    // (The push itself aims further over at once: waiting for steerLat to build up felt like lag.)
+    const aim = clamp(this.steerLat + k * STEER.lead, -range, range)
+    const ds = Math.max(STEER.aim, 10 + this.v * 0.9 - Math.abs(aim - this.lat) * STEER.pull)
     const max = Math.max(1, this.v) * Math.tan(STEER.turn)
-    const want = clamp((Math.max(2, this.v) * (this.steerLat - this.lat)) / ds, -max, max)
-    this.latV += (want - this.latV) * (1 - Math.exp(-dt * 8))
+    const want = clamp((Math.max(2, this.v) * (aim - this.lat)) / ds, -max, max)
+    this.latV += (want - this.latV) * (1 - Math.exp(-dt * STEER.snap))
 
     const was = this.s
     this.s += this.v * dt
@@ -933,8 +947,7 @@ export class NarwhalRide implements World3D {
         this.fishMesh.setMatrixAt(n++, mtx)
       }
     }
-    this.fishMesh.count = n
-    this.fishMesh.instanceMatrix.needsUpdate = true
+    send(this.fishMesh, n)
   }
 
   private scoop(f: School) {
@@ -973,8 +986,7 @@ export class NarwhalRide implements World3D {
       mtx.compose(tmp2.set(b.x, b.y, b.z), quat.identity(), scl.set(s, s, s))
       this.bubbles.setMatrixAt(n++, mtx)
     }
-    this.bubbles.count = n
-    this.bubbles.instanceMatrix.needsUpdate = true
+    send(this.bubbles, n)
   }
 
   // ---------------------------------------------------------------- the glacier's new iceberg

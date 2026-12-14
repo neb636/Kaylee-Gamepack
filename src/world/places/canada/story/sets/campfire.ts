@@ -164,7 +164,6 @@ function tent(bag: Bag) {
         ...[-1, 1].map((s) => P.cyl(0.03, 0.03, 0.18, '#E9D3A6', { at: [s * (W / 2 + 0.12), 0.05, D / 2], rot: [0, 0, s * 0.5] }, 6)),
       ]),
       bag,
-      2.2,
     ),
   )
   // The door: a warm, glowing triangle, and its two flaps tied back.
@@ -179,7 +178,6 @@ function tent(bag: Bag) {
     solid(
       merge([-1, 1].map((s) => P.prism([[0, 0], [s * 0.2, 0], [0, 0.88]], 0.03, '#FF6FA6', { at: [s * 0.36, 0.005, D / 2 + 0.03] }))),
       bag,
-      1.8,
     ),
   )
   return g
@@ -188,7 +186,7 @@ function tent(bag: Bag) {
 /** The bag of marshmallows: a lavender paper bag (as in the game), rolled at the top, with a few white marshmallows peeking out. */
 function mallowBag(bag: Bag, root: Group) {
   const g = new Group()
-  g.add(solid(merge([P.rbox(0.26, 0.24, 0.18, 0.04, '#D9CCFF', { at: [0, 0.12, 0] }), P.rbox(0.27, 0.05, 0.19, 0.02, '#B9A6F5', { at: [0, 0.24, 0] }), P.box(0.12, 0.08, 0.005, '#FFF7F0', { at: [0, 0.13, 0.092] })]), bag, 1.8))
+  g.add(solid(merge([P.rbox(0.26, 0.24, 0.18, 0.04, '#D9CCFF', { at: [0, 0.12, 0] }), P.rbox(0.27, 0.05, 0.19, 0.02, '#B9A6F5', { at: [0, 0.24, 0] }), P.box(0.12, 0.08, 0.005, '#FFF7F0', { at: [0, 0.13, 0.092] })]), bag))
   const mallows: Mesh[] = []
   const spots: V3[] = [
     [0.06, 0.28, 0.04],
@@ -219,7 +217,7 @@ function solidMat(bag: Bag) {
 
 /** A marshmallow toasted golden, for a stick or a paw. */
 export function makeMallow(bag: Bag, r = 0.045, color = '#F7D8A0') {
-  return solid(P.cyl(r, r, r * 1.5, color, {}, 12), bag, 1.4)
+  return solid(P.cyl(r, r, r * 1.5, color, {}, 12), bag)
 }
 
 /** Where a rig friend `H` meters tall holds things: the front of the paw at the end of `rig.armR` (arm space;
@@ -242,7 +240,7 @@ export function makeRoastStick(H: number, bag: Bag, len = 0.75, tilt = 0.75, out
   const r = Math.min(0.045, 0.085 * H)
   const tip = paw.clone().addScaledVector(dir, len + r * 0.6)
   const g = new Group()
-  g.add(solid(merge([P.cyl(0.012, 0.014, len + butt, '#B88A5A', { at: [mid.x, mid.y, mid.z], rot }, 6), P.cyl(r, r, r * 1.55, '#F7D8A0', { at: [tip.x, tip.y, tip.z], rot }, 12)]), bag, 1.4))
+  g.add(solid(merge([P.cyl(0.012, 0.014, len + butt, '#B88A5A', { at: [mid.x, mid.y, mid.z], rot }, 6), P.cyl(r, r, r * 1.55, '#F7D8A0', { at: [tip.x, tip.y, tip.z], rot }, 12)]), bag))
   return g
 }
 
@@ -261,7 +259,6 @@ function makePaw(bag: Bag) {
         P.cyl(0.05, 0.05, 0.05, C.raccoonDark, { at: [0, 0, -0.1], rot: [Math.PI / 2, 0, 0] }, 10),
       ]),
       bag,
-      1.6,
     ),
   )
   hand.add(
@@ -271,7 +268,6 @@ function makePaw(bag: Bag) {
         ...[-0.045, -0.015, 0.015, 0.045].map((x) => P.capsule(0.013, 0.03, C.raccoonDark, { at: [x, -0.01, 0.06], rot: [Math.PI / 2 + 0.4, 0, 0] })),
       ]),
       bag,
-      1.6,
     ),
   )
   slide.add(hand)
@@ -300,7 +296,7 @@ function makeEyes(bag: Bag) {
  *  moves. */
 export function buildCamp(bag: Bag, root: Group, opts: { nearTrees?: boolean } = {}): CampSet {
   // The ground: the forest floor, the dirt of the clearing round the fire.
-  root.add(solid(merge([P.cyl(60, 60, 0.4, '#2E4A3E', { at: [0, -0.2, 0] }, 40), P.cyl(3.1, 3.2, 0.04, '#6E5A48', { at: [0, 0.02, -0.3] }, 32)]), bag, 0))
+  root.add(solid(merge([P.cyl(60, 60, 0.4, '#2E4A3E', { at: [0, -0.2, 0] }, 40), P.cyl(3.1, 3.2, 0.04, '#6E5A48', { at: [0, 0.02, -0.3] }, 32)]), bag, false))
 
   // The ring of tall trees: spruces and red maples all round, nearer at the sides, none where the camera stands.
   const trees: ReturnType<typeof P.box>[] = []
@@ -322,11 +318,11 @@ export function buildCamp(bag: Bag, root: Group, opts: { nearTrees?: boolean } =
     [0.9, -4.2, 5.2, false],
   ] as [number, number, number, boolean][])
     for (const p of maple ? mapleTree(h, Math.round(x)) : spruce(h, Math.round(z))) trees.push(p.translate(x, 0, z))
-  root.add(solid(merge(trees), bag, 2))
+  root.add(solid(merge(trees), bag))
 
   // The fire.
   const [fx, , fz] = CAMP.fire
-  const pit = solid(merge(firePit()), bag, 1.6)
+  const pit = solid(merge(firePit()), bag)
   pit.position.set(fx, 0, fz)
   root.add(pit)
   const fl = flames(bag)
@@ -358,7 +354,6 @@ export function buildCamp(bag: Bag, root: Group, opts: { nearTrees?: boolean } =
       P.box(0.7, 0.012, 0.02, WOOD_DARK, { at: [0.15, 0.24, 0.15] }),
     ]),
     bag,
-    2,
   )
   log.position.set(-1.2, 0, 0.02)
   root.add(log, blobShadow(0.8, bag).translateX(-1.2))
@@ -382,7 +377,6 @@ export function buildCamp(bag: Bag, root: Group, opts: { nearTrees?: boolean } =
       ].map(([x, y, z]) => P.sphere(0.06, '#E2603F', { at: [x, y, z], scale: [1, 0.5, 1] }, 8)),
     ]),
     bag,
-    2,
   )
   bush.position.set(bx, 0, bz)
   root.add(bush)
@@ -412,7 +406,6 @@ export function buildCamp(bag: Bag, root: Group, opts: { nearTrees?: boolean } =
         P.sphere(0.16, STONE[2], { at: [2.6, 0.08, 1.3], scale: [1.3, 0.7, 1] }, 10),
       ]),
       bag,
-      1.8,
     ),
   )
 

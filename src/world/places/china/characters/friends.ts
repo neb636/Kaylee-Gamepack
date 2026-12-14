@@ -4,6 +4,7 @@
 import { Group, Raycaster, Vector3, type Object3D } from 'three'
 import { FilmActor } from '../../../engine3d/characters/actor'
 import type { Rig } from '../../../engine3d/characters/animal'
+import { withEye, type EyeProps } from '../../../engine3d/characters/look'
 import type { Bag } from '../../../engine3d/dispose'
 import { P, solid, solidMix } from '../../../engine3d/geo'
 import { CHINA_COLORS as C, CHINA_LOOKS } from './looks'
@@ -19,7 +20,6 @@ function bow(bag: Bag, w: number, color: string, dark: string): Group {
       [lobe(-1), lobe(1), tail(-1), tail(1), P.sphere(0.2 * s, color, { at: [0, 0, 0.08 * s], scale: [1, 1, 0.7] }, 14)],
       [P.sphere(0.2 * s, dark, { at: [-0.6 * s, 0.04 * s, 0.17 * s], scale: [1, 0.55, 0.2] }, 12), P.sphere(0.2 * s, dark, { at: [0.6 * s, 0.04 * s, 0.17 * s], scale: [1, 0.55, 0.2] }, 12)],
       bag,
-      2,
     ),
   )
   return g
@@ -36,8 +36,9 @@ function frontAt(rig: Rig, y: number): number {
 
 /** Bao Bao or Dou Dou as a film actor (voice 'baobao' / 'doudou'), bows and buttons on. Hidden until a film places
  *  her, like every actor. */
-export function chinaFriend(id: 'baobao' | 'doudou', bag: Bag): FilmActor {
-  const a = new FilmActor(CHINA_LOOKS[id], bag, { voice: id })
+export function chinaFriend(id: 'baobao' | 'doudou', bag: Bag, eye?: Partial<EyeProps>): FilmActor {
+  const look = CHINA_LOOKS[id]
+  const a = new FilmActor(eye ? { ...look, eye: withEye(look.eye, eye) } : look, bag, { voice: id })
   const rig = a.rig
   const { R, headY } = rig.face
   if (id === 'baobao') {
@@ -59,9 +60,9 @@ export function chinaFriend(id: 'baobao' | 'doudou', bag: Bag): FilmActor {
       const f = new Group()
       f.position.set(0.004 * H * i, y * H, z + 0.002)
       const w = 0.07 * H
-      f.add(solid(P.torus(0.2 * w, 0.055 * w, C.gold, { at: [-0.22 * w, 0, 0], scale: [1.25, 0.75, 1] }), bag, 1.5))
-      f.add(solid(P.torus(0.2 * w, 0.055 * w, C.gold, { at: [0.22 * w, 0, 0], scale: [1.25, 0.75, 1] }), bag, 1.5))
-      f.add(solid(P.sphere(0.1 * w, C.gold, {}, 10), bag, 1.5))
+      f.add(solid(P.torus(0.2 * w, 0.055 * w, C.gold, { at: [-0.22 * w, 0, 0], scale: [1.25, 0.75, 1] }), bag))
+      f.add(solid(P.torus(0.2 * w, 0.055 * w, C.gold, { at: [0.22 * w, 0, 0], scale: [1.25, 0.75, 1] }), bag))
+      f.add(solid(P.sphere(0.1 * w, C.gold, {}, 10), bag))
       rig.body.add(f)
     }
   }

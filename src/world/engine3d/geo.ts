@@ -1,17 +1,17 @@
 // A tiny modelling kit for flat toy shapes. Each part is a primitive with its own palette color baked into the
 // geometry (vertex colors) and its place baked into the vertices, so a whole prop (a table with its legs, a shrine)
-// merges into ONE mesh with one shared toon material plus one outline: two draw calls, however many parts.
+// merges into ONE mesh with one shared toon material: one draw call, however many parts.
 //
 //   const table = solid(merge([
 //     P.rbox(0.9, 0.06, 1.9, 0.02, PAL.peach, { at: [0, 0.72, 0] }),
 //     ...legs.map((at) => P.cyl(0.04, 0.04, 0.7, PAL.ink, { at })),
-//   ]), bag, 2)
+//   ]), bag)
 import { BoxGeometry, BufferAttribute, CapsuleGeometry, Color, ConeGeometry, CylinderGeometry, Euler, ExtrudeGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, Shape, SphereGeometry, TorusGeometry, type Texture, Vector2, Vector3, BufferGeometry, type ColorRepresentation, type EulerOrder } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Bag } from './dispose'
+import { canGlow } from './glow'
 import { GOLDEN } from './look'
-import { makeHull } from './outline'
 import { radialAlpha, softTexture } from './softTexture'
 import { toon } from './toon'
 
@@ -156,45 +156,30 @@ const serial = (n: number) => {
 
 
 /**
- * A finished toy shape: the merged parts with the shared vertex-color toon material, plus an ink outline `px` CSS
- * pixels wide (0 = none), in ink unless `line` says another color. Returns a Group so callers can move/squash it as one
- * thing.
+ * A finished toy shape: the merged parts with the shared vertex-color toon material. Returns a Group so callers can
+ * move/squash it as one thing. `glows`: it gets a line of light when something lights it up (glow.ts); false for a flat
+ * detail lying on something else.
  */
-export function solid(geometry: BufferGeometry, bag: Bag, px = 2, line?: string): Group {
+export function solid(geometry: BufferGeometry, bag: Bag, glows = true): Group {
   const g = new Group()
-  const mesh = new Mesh(bag.add(geometry), toon('#ffffff', true))
-  g.add(mesh)
-  if (px > 0) {
-    const hull = makeHull(geometry, px, line)
-    bag.add(hull.geometry)
-    g.add(hull)
-  }
+  g.add(new Mesh(bag.add(geometry), toon('#ffffff', true)))
+  if (glows) canGlow(geometry)
   return g
 }
 
 /**
- * A toy shape whose outline only goes around some of its parts: `outlined` parts each get an ink line where they show
- * in front of the rest (a muzzle on a face, a sleeve on an arm), `plain` parts (blush, eye shines) get none.
+ * A toy shape that only glows round some of its parts: the `main` ones, not the `details` on them (blush, eye shines).
  */
-export function solidMix(outlined: BufferGeometry[], plain: BufferGeometry[], bag: Bag, px = 2): Group {
-  const g = new Group()
-  const lined = px > 0 && outlined.length ? merge(outlined.map((p) => p.clone())) : null
-  const all = merge([...outlined, ...plain])
-  g.add(new Mesh(bag.add(all), toon('#ffffff', true)))
-  if (lined) {
-    const hull = makeHull(lined, px)
-    lined.dispose()
-    bag.add(hull.geometry)
-    g.add(hull)
-  }
+export function solidMix(main: BufferGeometry[], details: BufferGeometry[], bag: Bag): Group {
+  const corners = main.reduce((n, p) => n + (p.index ?? p.attributes.position).count, 0)
+  const all = merge([...main, ...details])
+  const g = solid(all, bag, false)
+  if (corners) canGlow(all, { count: corners })
   return g
 }
 
-/** Like `solid`, without merging: a single part. */
-export const one = (part: BufferGeometry, bag: Bag, px = 2) => solid(part, bag, px)
-
 let blobTexture: Texture | null = null
-/** A soft ink-tinted disc on the floor under something, so it reads as standing there (no shadow maps needed). */
+/** A soft dark disc on the floor under something, so it reads as standing there (no shadow maps needed). */
 export function blobShadow(r: number, bag: Bag) {
   // (Pixels written by hand, not a canvas gradient: on iPhone and iPad that speckles with colored static, see softTexture.)
   blobTexture ??= softTexture(64, 64, [43, 35, 48], (x, y) => radialAlpha(Math.hypot(x - 32, y - 32), 32, [[0, 0.34], [0.62, 0.2], [1, 0]]))
@@ -205,5 +190,5 @@ export function blobShadow(r: number, bag: Bag) {
   return m
 }
 let blobMat: MeshBasicMaterial | null = null
-// (Not drawn where the sun casts real shadows: goldenLook.ts.)
+// (Not drawn where the sun casts the golden look's shadows: goldenLook.ts.)
 const blobMaterial = () => (blobMat ??= new MeshBasicMaterial({ map: blobTexture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, visible: !GOLDEN }))

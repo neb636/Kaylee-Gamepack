@@ -21,29 +21,21 @@
 // (rays cast at the face mesh), and the open mouth grows with his voice (FaceLife). He blinks with mint lids that hug
 // his eyeballs, a lash stroke on the upper one (squashing the eyeballs themselves would bare the dark sockets).
 import { BufferGeometry, CatmullRomCurve3, Euler, Group, Mesh, Quaternion, Raycaster, SphereGeometry, TubeGeometry, Vector3, type Object3D } from 'three'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { Bag } from '../../../engine3d/dispose'
 import { bake, blobShadow, P, solidMix, type V3 } from '../../../engine3d/geo'
 import { toon } from '../../../engine3d/toon'
 import type { Rig } from '../../../engine3d/characters/animal'
-import { inkHull, inkPieces, toonPiece } from './model'
+import { glowPieces, toonPiece, toonPieces } from './model'
+import { glbModel } from './glb'
 import url from './models/dad.glb?url'
 
 /** How tall he stands (meters; the 1 m model's top is his horn tip): where the code-built Dad he replaced reached, a
  *  touch over Mom's 1.85. */
 export const DAD_SIZE = 1.87
-/** His ink width before TUNE.outline: Mom's (mom-model.ts), so they match side by side. */
-const BODY_INK = 1.8 / 0.75
-/** How far his face's ink hull stands off it (model meters; Kaylee's 4 mm). His face piece is his whole head with the
- *  ears, and that gap is drawn as ink: at 4 mm (7.5 mm at his size) his head wore a line twice as heavy as his body's.
- *  He has no sculpted mouth dimples for it to clear (his smile is drawn in code). */
+/** How far his face's glow stands off it (model meters; Kaylee's and Mom's 4 mm). His face piece is his whole head with
+ *  the ears, and that gap reads as a heavier line. He has no sculpted mouth dimples for it to clear. */
 const FACE_LIFT = 0
-/** How far the bald head's ink hull stands off it (model meters). It is smoothed like a face's (the extra rounds), and
- *  the 1 mm keeps it under the dips Blender left in his scalp (the sunk hairline ridge, the old sideburns' edges): a hull
- *  on the surface came up through them as black scribbles over his shaved head. 2 mm already thickens the line round
- *  his head. */
-const BALD_LIFT = 0.001
 
 const SMILE = '#4A2A22'
 const MOUTH = '#7A2745'
@@ -84,7 +76,7 @@ const SMILE_Z = 0.638
 const SMILE_R = 0.03
 const SMILE_ARC = 0.8
 /** His shoulders: the middle of each sleeve's ball (|x|, z, y) and the ball's radius. The shirt was pulled just inside
- *  the ball there (4 mm), and those hidden triangles get no ink. */
+ *  the ball there (4 mm), and those hidden triangles get no glow. */
 const SHOULDER: V3 = [0.1652, 0.4776, 0.0033]
 const BALL = 0.0635
 /** For the barber (Blender axes: x, y toward the back, z up). His hair's browns on the recolored texture; the hair as
@@ -96,25 +88,17 @@ const BROW = [0.0937, -0.205, 0.763]
 const HORN_ROOT = [0, -0.1158, 0.8815]
 const HORN_TIP = [0, -0.1707, 1]
 
-let model: GLTF | null = null
-let ready: Promise<GLTF> | null = null
+/** The GLB, loaded once (glb.ts); the character lab can load it again when the file changes. */
+export const dadGlb = glbModel(url, 'dad.glb', 'dadReady')
 
 /** The loaded model. Thailand's Place and the character lab wait for dadReady() before they build anything. */
 export function dadModel(): GLTF {
-  if (!model) throw new Error('dad.glb is not loaded yet: wait for dadReady() first')
-  return model
+  return dadGlb.get()
 }
 
 /** Resolves once he's loaded. If the GLB can't be fetched it rejects, and the next call tries again. */
 export function dadReady(): Promise<GLTF> {
-  ready ??= new GLTFLoader().loadAsync(url).then(
-    (g) => (model = g),
-    (e) => {
-      ready = null
-      throw e
-    },
-  )
-  return ready
+  return dadGlb.ready()
 }
 
 /** The middle of his right hoof from the shoulder pivot (model meters, three.js axes; the left is mirrored). */
@@ -161,9 +145,6 @@ function poseArm(arm: Object3D, s: -1 | 1) {
 
 /** A point of the model (three.js axes: x, y up, z forward) in the head pivot's space. */
 const toHead = (p: Vector3): V3 => [p.x, p.y - NECK_Z, p.z + NECK_Y]
-
-// The bald head's two pieces as one shape for its ink hull, once per model (clones share its geometries).
-const skulls = new WeakMap<BufferGeometry, BufferGeometry>()
 
 // The smile's beads, traced once per face mesh (clones share its geometry) and kept for the session.
 const traced = new WeakMap<BufferGeometry, V3[]>()
@@ -240,14 +221,14 @@ export function buildDadRig(gltf: GLTF, bag: Bag): Rig {
       meshes.push(o)
     }
   })
-  // The ink, piece by piece. No ink on the bit of shirt tucked inside each sleeve's ball; none round his eye sockets
-  // (the face's hull drew a heavy black lash over each eye); and none on his brows, which are thin dark shapes already.
+  toonPieces(meshes.filter((m) => !/^(head_bald|hair_cap)/.test(m.name)))
+  // His glow, piece by piece. None on the bit of shirt tucked inside each sleeve's ball, round his eye sockets (a heavy
+  // lash over each eye), or on his brows.
   const named = (re: RegExp) => meshes.filter((m) => re.test(m.name))
-  inkPieces(named(/^(?!face|brow|head_bald|hair_cap)/), (x, y, z = 0) => Math.hypot(Math.abs(x) - SHOULDER[0], y - SHOULDER[1], z + SHOULDER[2]) < BALL - 0.002, BODY_INK)
-  inkPieces(named(/^face/), (x, y, z = 0) => z > 0.1 && Math.hypot(Math.abs(x) - EYE_X, y - EYE_Z) < EYE_R + 0.012, BODY_INK, FACE_LIFT)
-  inkPieces(named(/^brow/), () => true, BODY_INK)
+  glowPieces(named(/^(?!face|brow|head_bald|hair_cap)/), (x, y, z = 0) => Math.hypot(Math.abs(x) - SHOULDER[0], y - SHOULDER[1], z + SHOULDER[2]) < BALL - 0.002)
+  glowPieces(named(/^face/), (x, y, z = 0) => z > 0.1 && Math.hypot(Math.abs(x) - EYE_X, y - EYE_Z) < EYE_R + 0.012, FACE_LIFT)
   // The barber's pieces, hidden until his strands are worn: the bald head (its face part textured like the face, its
-  // scalp colored by its vertices, one ink hull round both) and the hair cap (cap.ts gives it its material and ink).
+  // scalp colored by its vertices) and the hair cap (cap.ts gives it its material).
   const bald = scene.getObjectByName('head_bald')
   const cap = scene.getObjectByName('hair_cap')
   const skins = named(/^head_bald/)
@@ -256,14 +237,6 @@ export function buildDadRig(gltf: GLTF, bag: Bag): Rig {
     if ((m.material as { map?: unknown }).map) toonPiece(m)
     else m.material = toon('#ffffff', true)
   }
-  let skull = skulls.get(skins[0].geometry)
-  if (!skull) {
-    skull = mergeGeometries(skins.map((m) => new BufferGeometry().setAttribute('position', m.geometry.attributes.position).setIndex(m.geometry.index)))
-    skulls.set(skins[0].geometry, skull)
-  }
-  const baldInk = inkHull(skull, true, (x, y, z = 0) => z > 0.1 && Math.hypot(Math.abs(x) - EYE_X, y - EYE_Z) < EYE_R + 0.012, BODY_INK, BALD_LIFT)
-  baldInk.scale.setScalar(S)
-  bald.add(baldInk)
   bald.visible = false
   cap.visible = false
 
@@ -326,8 +299,8 @@ export function buildDadRig(gltf: GLTF, bag: Bag): Rig {
   const mouth = new Group()
   const talk = new Group()
   for (const m of [mouth, talk]) m.position.set(...mouthAt)
-  mouth.add(solidMix([], smile.map((p) => P.sphere(0.0038, SMILE, { at: rel(p), scale: [1, 1, 0.6] }, 8)), bag, 0))
-  talk.add(solidMix([], [P.sphere(0.02, MOUTH, { at: [0, -0.002, -0.002], scale: [1.15, 0.9, 0.35] }), P.sphere(0.011, TONGUE, { at: [0, -0.009, 0.003], scale: [1.3, 0.6, 0.5] })], bag, 0))
+  mouth.add(solidMix([], smile.map((p) => P.sphere(0.0038, SMILE, { at: rel(p), scale: [1, 1, 0.6] }, 8)), bag))
+  talk.add(solidMix([], [P.sphere(0.02, MOUTH, { at: [0, -0.002, -0.002], scale: [1.15, 0.9, 0.35] }), P.sphere(0.011, TONGUE, { at: [0, -0.009, 0.003], scale: [1.3, 0.6, 0.5] })], bag))
   talk.scale.setScalar(0.001)
   talk.visible = false
   face.add(mouth, talk)

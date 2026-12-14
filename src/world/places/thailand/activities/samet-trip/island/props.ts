@@ -40,7 +40,7 @@ export function buildSaiKaew(bag: Bag, root: Group, block?: Blockers['add']): Sa
     const c = [PAL.pink, '#FFFFFF', PAL.hotpink, '#FFD0E2'][i % 4]
     beach.push(P.cyl(0.05, 0.05, 2.3, '#F4EEE6', { at: [a.x, y + 1.15, a.z] }, 6))
     const u = new Group()
-    u.add(solid(merge([P.cone(1.55, 0.6, c, { at: [0, 0, 0] }, 10), P.sphere(0.09, '#FFFFFF', { at: [0, 0.34, 0] }, 8), P.cone(1.56, 0.08, i % 2 ? PAL.pink : '#FFFFFF', { at: [0, -0.3, 0] }, 10)]), bag, 2))
+    u.add(solid(merge([P.cone(1.55, 0.6, c, { at: [0, 0, 0] }, 10), P.sphere(0.09, '#FFFFFF', { at: [0, 0.34, 0] }, 8), P.cone(1.56, 0.08, i % 2 ? PAL.pink : '#FFFFFF', { at: [0, -0.3, 0] }, 10)]), bag))
     u.position.set(a.x, y + 2.45, a.z)
     root.add(u)
     umbrellas.push(u)
@@ -53,7 +53,7 @@ export function buildSaiKaew(bag: Bag, root: Group, block?: Blockers['add']): Sa
     }
     block?.(a.x + n.x * SET_AT, a.z + n.z * SET_AT, SET_R)
   })
-  root.add(solid(merge(beach), bag, 2))
+  root.add(solid(merge(beach), bag))
 
   // ---- The jet ski hut: posts, a thatch roof, a striped counter, life jackets hanging, and the bell.
   const hy = groundAt(HUT.x, HUT.z).h
@@ -68,10 +68,10 @@ export function buildSaiKaew(bag: Bag, root: Group, block?: Blockers['add']): Sa
   hut.push(P.box(3.22, 0.14, 0.52, '#F0596B', { at: local(0, 0.78, 1.2), rot: [0, face, 0] }))
   hut.push(P.box(3.22, 0.08, 0.52, PAL.gold, { at: local(0, 0.6, 1.2), rot: [0, face, 0] }))
   for (let k = 0; k < 4; k++) hut.push(P.rbox(0.42, 0.55, 0.16, 0.06, k % 2 ? '#FF9A3D' : PAL.pink, { at: local(-1.3 + k * 0.42, 1.9, -1.35), rot: [0, face, 0] }))
-  root.add(solid(merge(hut), bag, 2))
+  root.add(solid(merge(hut), bag))
   block?.(HUT.x, HUT.z, 2.3)
   const bell = new Group()
-  bell.add(solid(merge([P.cone(0.26, 0.42, PAL.gold, { at: [0, -0.28, 0] }, 14), P.sphere(0.07, '#B08A2E', { at: [0, -0.5, 0] }, 8), P.torus(0.06, 0.02, '#B08A2E', { at: [0, -0.04, 0] })]), bag, 2))
+  bell.add(solid(merge([P.cone(0.26, 0.42, PAL.gold, { at: [0, -0.28, 0] }, 14), P.sphere(0.07, '#B08A2E', { at: [0, -0.5, 0] }, 8), P.torus(0.06, 0.02, '#B08A2E', { at: [0, -0.04, 0] })]), bag))
   bell.position.set(...local(1.8, 2.45, 1.75))
   root.add(bell)
 
@@ -94,11 +94,10 @@ export function buildSaiKaew(bag: Bag, root: Group, block?: Blockers['add']): Sa
         P.capsule(0.1, 0.55, stone, { at: [0.42, 2.45, 0.2], rot: [0.3, 0, -0.6] }),
       ]),
       bag,
-      2,
     ),
   )
   const tail = new Group()
-  tail.add(solid(P.prism([[0, 0], [0.55, 0.45], [0.25, 0.05], [0.55, -0.4]], 0.12, stone, { rot: [0, 0.6, 0] }), bag, 2))
+  tail.add(solid(P.prism([[0, 0], [0.55, 0.45], [0.25, 0.05], [0.55, -0.4]], 0.12, stone, { rot: [0, 0.6, 0] }), bag))
   tail.position.set(1.35, 1.25, 1.5)
   mermaid.add(tail)
   mermaid.position.set(mp.x, my - 0.4, mp.z)
@@ -201,19 +200,19 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       const lean = new Vector3(Math.sin(f), 0, Math.cos(f)).multiplyScalar(0.9)
       const H = 7 + R() * 1.5
       const trunk = palmTrunk(new Vector3(0, -0.2, 0), H, lean)
-      g.add(solid(merge(palmFromTrunk(R, trunk)), bag, 2))
+      g.add(solid(merge(palmFromTrunk(R, trunk)), bag))
       blockers.add(p.at.x, p.at.z, 0.38)
       const top = trunk[trunk.length - 1].clone().add(g.position)
       add(p.id, 'palm', g, p.at, y, H, { top, trunk })
     } else if (p.kind === 'samet') {
-      g.add(solid(merge(sametGeo(R, 0, 0, 0, 1.3)), bag, 2))
+      g.add(solid(merge(sametGeo(R, 0, 0, 0, 1.3)), bag))
       blockers.add(p.at.x, p.at.z, 0.35)
       add(p.id, 'samet', g, p.at, y, 4)
     } else if (p.kind === 'umbrella') {
       const c = [PAL.pink, PAL.hotpink, '#FFD0E2', '#FFFFFF'][R() * 4 | 0]
       fixed(P.cyl(0.05, 0.05, 2.3, '#F4EEE6', { at: [0, 1.15, 0] }, 6), p.at, y)
       const can = new Group()
-      can.add(solid(merge([P.cone(1.55, 0.6, c, {}, 10), P.sphere(0.09, '#FFFFFF', { at: [0, 0.34, 0] }, 8), P.cone(1.56, 0.08, c === '#FFFFFF' ? PAL.pink : '#FFFFFF', { at: [0, -0.3, 0] }, 10)]), bag, 2))
+      can.add(solid(merge([P.cone(1.55, 0.6, c, {}, 10), P.sphere(0.09, '#FFFFFF', { at: [0, 0.34, 0] }, 8), P.cone(1.56, 0.08, c === '#FFFFFF' ? PAL.pink : '#FFFFFF', { at: [0, -0.3, 0] }, 10)]), bag))
       can.position.y = 2.45
       g.add(can)
       const f = facing(p.at)
@@ -227,7 +226,7 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       g.rotation.y = f
       fixed(merge([P.rbox(0.62, 0.1, 0.9, 0.04, '#E8475C', { at: [0, 0.36, 0.1] }), P.box(0.05, 0.36, 0.05, '#C9C2B8', { at: [-0.26, 0.18, 0.45] }), P.box(0.05, 0.36, 0.05, '#C9C2B8', { at: [0.26, 0.18, 0.45] }), P.box(0.05, 0.36, 0.05, '#C9C2B8', { at: [-0.26, 0.18, -0.3] }), P.box(0.05, 0.36, 0.05, '#C9C2B8', { at: [0.26, 0.18, -0.3] })]), p.at, y, f)
       const back = new Group()
-      back.add(solid(P.rbox(0.62, 0.75, 0.08, 0.04, '#F0596B', { at: [0, 0.37, 0] }), bag, 2))
+      back.add(solid(P.rbox(0.62, 0.75, 0.08, 0.04, '#F0596B', { at: [0, 0.37, 0] }), bag))
       back.position.set(0, 0.4, -0.32)
       back.rotation.x = -0.35
       g.add(back)
@@ -235,14 +234,14 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       add(p.id, 'chair', g, p.at, y, 1.1, { part: back })
     } else if (p.kind === 'ball') {
       const ball = new Group()
-      ball.add(solid(merge([P.sphere(0.36, '#FFFFFF', {}, 14), P.torus(0.355, 0.07, PAL.hotpink, { rot: [0, 0, 0] }), P.torus(0.355, 0.07, PAL.butter, { rot: [0, Math.PI / 3, 0] }), P.torus(0.355, 0.07, PAL.mint, { rot: [0, (Math.PI * 2) / 3, 0] }), P.sphere(0.08, PAL.hotpink, { at: [0, 0.34, 0] }, 8)]), bag, 2))
+      ball.add(solid(merge([P.sphere(0.36, '#FFFFFF', {}, 14), P.torus(0.355, 0.07, PAL.hotpink, { rot: [0, 0, 0] }), P.torus(0.355, 0.07, PAL.butter, { rot: [0, Math.PI / 3, 0] }), P.torus(0.355, 0.07, PAL.mint, { rot: [0, (Math.PI * 2) / 3, 0] }), P.sphere(0.08, PAL.hotpink, { at: [0, 0.34, 0] }, 8)]), bag))
       ball.position.y = 0.36
       g.add(ball)
       add(p.id, 'ball', g, p.at, y, 0.8, { part: ball })
     } else if (p.kind === 'icecream') {
       // The coconut ice cream cart: a little pink cart with a striped canopy and a bell.
       g.rotation.y = 0.31
-      g.add(solid(merge([P.rbox(1.5, 0.8, 0.8, 0.12, '#FFFFFF', { at: [0, 0.75, 0] }), P.box(1.52, 0.18, 0.82, PAL.pink, { at: [0, 0.95, 0] }), P.torus(0.28, 0.05, '#8A8296', { at: [-0.55, 0.3, 0.42] }), P.torus(0.28, 0.05, '#8A8296', { at: [0.55, 0.3, 0.42] }), P.cyl(0.03, 0.03, 1.3, '#F4EEE6', { at: [0, 1.8, 0] }, 6), P.cone(1.0, 0.45, '#FFD0E2', { at: [0, 2.55, 0] }, 8), P.sphere(0.2, '#F6EBD9', { at: [-0.3, 1.25, 0] }, 10), P.sphere(0.2, '#FFB3CF', { at: [0.2, 1.25, 0.1] }, 10), P.sphere(0.12, PAL.gold, { at: [0.62, 1.2, 0.3] }, 8)]), bag, 2))
+      g.add(solid(merge([P.rbox(1.5, 0.8, 0.8, 0.12, '#FFFFFF', { at: [0, 0.75, 0] }), P.box(1.52, 0.18, 0.82, PAL.pink, { at: [0, 0.95, 0] }), P.torus(0.28, 0.05, '#8A8296', { at: [-0.55, 0.3, 0.42] }), P.torus(0.28, 0.05, '#8A8296', { at: [0.55, 0.3, 0.42] }), P.cyl(0.03, 0.03, 1.3, '#F4EEE6', { at: [0, 1.8, 0] }, 6), P.cone(1.0, 0.45, '#FFD0E2', { at: [0, 2.55, 0] }, 8), P.sphere(0.2, '#F6EBD9', { at: [-0.3, 1.25, 0] }, 10), P.sphere(0.2, '#FFB3CF', { at: [0.2, 1.25, 0.1] }, 10), P.sphere(0.12, PAL.gold, { at: [0.62, 1.2, 0.3] }, 8)]), bag))
       blockers.add(p.at.x, p.at.z, 0.9)
       add(p.id, 'icecream', g, p.at, y, 2.6)
     } else if (p.kind === 'beads') {
@@ -250,20 +249,20 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       g.rotation.y = 0.31
       const tray: BufferGeometry[] = [P.rbox(1.2, 0.08, 0.7, 0.03, '#C99A66', { at: [0, 0.9, 0] }), P.box(0.05, 0.9, 0.05, '#A97C50', { at: [-0.5, 0.45, 0] }), P.box(0.05, 0.9, 0.05, '#A97C50', { at: [0.5, 0.45, 0] })]
       for (let k = 0; k < 7; k++) tray.push(P.torus(0.12, 0.035, [PAL.hotpink, PAL.gold, PAL.mint, '#7FB7FF', PAL.pink, '#FFFFFF', '#C9A6FF'][k], { at: [-0.45 + k * 0.15, 0.97, (k % 2) * 0.15 - 0.07], rot: [Math.PI / 2, 0, 0] }))
-      g.add(solid(merge(tray), bag, 2))
+      g.add(solid(merge(tray), bag))
       blockers.add(p.at.x, p.at.z, 0.7)
       add(p.id, 'beads', g, p.at, y, 1.1)
     } else if (p.kind === 'crab') {
       // A crab hole in the sand (a dark dot with a rim of balls of sand) and its little ghost crab.
-      const hole = solid(merge([P.cyl(0.16, 0.16, 0.02, '#8F7A5E', { at: [0, 0.01, 0] }, 12), ...[0, 1, 2, 3, 4].map((k) => P.sphere(0.04, '#E9D7B2', { at: [Math.sin(k * 1.3) * 0.28, 0.03, Math.cos(k * 1.3) * 0.28] }, 6))]), bag, 0)
+      const hole = solid(merge([P.cyl(0.16, 0.16, 0.02, '#8F7A5E', { at: [0, 0.01, 0] }, 12), ...[0, 1, 2, 3, 4].map((k) => P.sphere(0.04, '#E9D7B2', { at: [Math.sin(k * 1.3) * 0.28, 0.03, Math.cos(k * 1.3) * 0.28] }, 6))]), bag)
       g.add(hole)
       const crab = new Group()
-      crab.add(solid(merge([P.sphere(0.13, '#F3D9B5', { scale: [1.3, 0.6, 1] }, 10), P.sphere(0.035, PAL.ink, { at: [-0.05, 0.1, 0.1] }, 6), P.sphere(0.035, PAL.ink, { at: [0.05, 0.1, 0.1] }, 6), P.capsule(0.03, 0.1, '#F3D9B5', { at: [-0.17, 0.02, 0.07], rot: [0, 0, 1.1] }), P.capsule(0.03, 0.1, '#F3D9B5', { at: [0.17, 0.02, 0.07], rot: [0, 0, -1.1] }), P.sphere(0.06, '#F7E4C6', { at: [-0.2, 0.04, 0.16] }, 6), P.sphere(0.06, '#F7E4C6', { at: [0.2, 0.04, 0.16] }, 6)]), bag, 2))
+      crab.add(solid(merge([P.sphere(0.13, '#F3D9B5', { scale: [1.3, 0.6, 1] }, 10), P.sphere(0.035, PAL.ink, { at: [-0.05, 0.1, 0.1] }, 6), P.sphere(0.035, PAL.ink, { at: [0.05, 0.1, 0.1] }, 6), P.capsule(0.03, 0.1, '#F3D9B5', { at: [-0.17, 0.02, 0.07], rot: [0, 0, 1.1] }), P.capsule(0.03, 0.1, '#F3D9B5', { at: [0.17, 0.02, 0.07], rot: [0, 0, -1.1] }), P.sphere(0.06, '#F7E4C6', { at: [-0.2, 0.04, 0.16] }, 6), P.sphere(0.06, '#F7E4C6', { at: [0.2, 0.04, 0.16] }, 6)]), bag))
       crab.position.y = -0.2
       g.add(crab)
       add(p.id, 'crab', g, p.at, y, 0.4, { part: crab })
     } else if (p.kind === 'bush') {
-      g.add(solid(merge(bushGeo(R, 0, 0, 0, 1.1)), bag, 2))
+      g.add(solid(merge(bushGeo(R, 0, 0, 0, 1.1)), bag))
       blockers.add(p.at.x, p.at.z, 1)
       add(p.id, 'bush', g, p.at, y, 1.4)
     } else if (p.kind === 'longtail' || p.kind === 'speedboat') {
@@ -272,10 +271,10 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       const f = facing(p.at)
       g.rotation.y = f + Math.PI / 2
       if (p.kind === 'longtail') {
-        g.add(solid(merge(longtail(WOOD_BOAT, 5.8, 1.3)), bag, 2))
+        g.add(solid(merge(longtail(WOOD_BOAT, 5.8, 1.3)), bag))
         add(p.id, p.kind, g, p.at, 0, 1.8)
       } else {
-        g.add(solid(merge(speedboat()), bag, 2))
+        g.add(solid(merge(speedboat()), bag))
         add(p.id, p.kind, g, p.at, 0, 2)
       }
     } else if (p.kind === 'hammock') {
@@ -285,13 +284,13 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       for (const s of [-1, 1]) {
         const base = new Vector3(p.at.x + side.x * s * 2.2, h({ x: p.at.x + side.x * s * 2.2, z: p.at.z + side.z * s * 2.2 }) - 0.2, p.at.z + side.z * s * 2.2)
         const tree = new Group()
-        tree.add(solid(merge(palmGeo(R, base, 6.5, new Vector3(Math.sin(f), 0, Math.cos(f)).multiplyScalar(0.5))), bag, 2))
+        tree.add(solid(merge(palmGeo(R, base, 6.5, new Vector3(Math.sin(f), 0, Math.cos(f)).multiplyScalar(0.5))), bag))
         root.add(tree)
         blockers.add(base.x, base.z, 0.4)
       }
       g.rotation.y = f + Math.PI / 2
       const net = new Group()
-      net.add(solid(merge([P.torus(1.9, 0.05, '#F4EEE6', { at: [0, 0, 0], rot: [0, Math.PI / 2, 0], scale: [1, 0.45, 1] }, Math.PI), P.capsule(0.32, 2.6, PAL.pink, { at: [0, -0.62, 0], rot: [Math.PI / 2, 0, 0], scale: [1.5, 1, 0.45] }), P.capsule(0.33, 2.62, '#FFFFFF', { at: [0, -0.6, 0], rot: [Math.PI / 2, 0, 0], scale: [1.3, 0.4, 0.47] })]), bag, 2))
+      net.add(solid(merge([P.torus(1.9, 0.05, '#F4EEE6', { at: [0, 0, 0], rot: [0, Math.PI / 2, 0], scale: [1, 0.45, 1] }, Math.PI), P.capsule(0.32, 2.6, PAL.pink, { at: [0, -0.62, 0], rot: [Math.PI / 2, 0, 0], scale: [1.5, 1, 0.45] }), P.capsule(0.33, 2.62, '#FFFFFF', { at: [0, -0.6, 0], rot: [Math.PI / 2, 0, 0], scale: [1.3, 0.4, 0.47] })]), bag))
       net.position.y = 1.5
       net.rotation.y = Math.PI / 2
       g.add(net)
@@ -301,21 +300,21 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       const f = facing(p.at)
       g.rotation.y = f
       const scope = new Group()
-      scope.add(solid(merge([P.cyl(0.1, 0.12, 0.7, '#5FA2E0', { rot: [Math.PI / 2, 0, 0] }, 10), P.cyl(0.13, 0.13, 0.12, '#3A6FB0', { at: [0, 0, 0.38], rot: [Math.PI / 2, 0, 0] }, 10)]), bag, 2))
+      scope.add(solid(merge([P.cyl(0.1, 0.12, 0.7, '#5FA2E0', { rot: [Math.PI / 2, 0, 0] }, 10), P.cyl(0.13, 0.13, 0.12, '#3A6FB0', { at: [0, 0, 0.38], rot: [Math.PI / 2, 0, 0] }, 10)]), bag))
       scope.position.set(0, 1.2, 0.2)
-      g.add(solid(merge([P.rbox(3.2, 0.15, 2.4, 0.04, '#C99A66', { at: [0, 0.08, 0.4] }), P.cyl(0.04, 0.05, 1.1, '#8A8296', { at: [0, 0.6, 0.2] }, 6), ...[-1.5, -0.5, 0.5, 1.5].map((x) => P.box(0.07, 0.9, 0.07, '#A97C50', { at: [x, 0.5, 1.55] })), P.box(3.2, 0.08, 0.08, '#A97C50', { at: [0, 0.95, 1.55] })]), bag, 2), scope)
+      g.add(solid(merge([P.rbox(3.2, 0.15, 2.4, 0.04, '#C99A66', { at: [0, 0.08, 0.4] }), P.cyl(0.04, 0.05, 1.1, '#8A8296', { at: [0, 0.6, 0.2] }, 6), ...[-1.5, -0.5, 0.5, 1.5].map((x) => P.box(0.07, 0.9, 0.07, '#A97C50', { at: [x, 0.5, 1.55] })), P.box(3.2, 0.08, 0.08, '#A97C50', { at: [0, 0.95, 1.55] })]), bag), scope)
       add(p.id, 'telescope', g, p.at, y, 1.5, { part: scope })
     } else if (p.kind === 'tamarind') {
       // The tamarind tree at Ao Wong Duan (where the hornbill sits): a wide, feathery dark crown.
-      g.add(solid(merge([P.cyl(0.3, 0.42, 3, '#8C6A4D', { at: [0, 1.5, 0] }, 8), P.sphere(2.6, '#4E9A57', { at: [0, 4.4, 0], scale: [1.3, 0.7, 1.2] }, 12), P.sphere(1.8, '#5AA85E', { at: [1.6, 4.9, 0.6], scale: [1.1, 0.7, 1] }, 10), P.sphere(1.7, '#62AF62', { at: [-1.5, 4.7, -0.5], scale: [1.1, 0.7, 1] }, 10)]), bag, 2))
+      g.add(solid(merge([P.cyl(0.3, 0.42, 3, '#8C6A4D', { at: [0, 1.5, 0] }, 8), P.sphere(2.6, '#4E9A57', { at: [0, 4.4, 0], scale: [1.3, 0.7, 1.2] }, 12), P.sphere(1.8, '#5AA85E', { at: [1.6, 4.9, 0.6], scale: [1.1, 0.7, 1] }, 10), P.sphere(1.7, '#62AF62', { at: [-1.5, 4.7, -0.5], scale: [1.1, 0.7, 1] }, 10)]), bag))
       blockers.add(p.at.x, p.at.z, 0.6)
       add(p.id, 'tamarind', g, p.at, y, 5.5)
     } else if (p.kind === 'deckbrella') {
       // The cream umbrellas on the resort deck (photo 2): their skirts flap.
       const can = new Group()
-      can.add(solid(merge([P.cone(1.7, 0.55, '#FBF4E6', {}, 8), P.cone(1.72, 0.12, '#EDE1C8', { at: [0, -0.3, 0] }, 8)]), bag, 2))
+      can.add(solid(merge([P.cone(1.7, 0.55, '#FBF4E6', {}, 8), P.cone(1.72, 0.12, '#EDE1C8', { at: [0, -0.3, 0] }, 8)]), bag))
       can.position.y = 2.5
-      g.add(solid(P.cyl(0.05, 0.05, 2.4, '#8A6A4D', { at: [0, 1.2, 0] }, 6), bag, 2), can)
+      g.add(solid(P.cyl(0.05, 0.05, 2.4, '#8A6A4D', { at: [0, 1.2, 0] }, 6), bag), can)
       add(p.id, 'deckbrella', g, p.at, y, 2.6, { part: can })
     } else if (p.kind === 'lifeguard') {
       // Ao Phai's lifeguard tower (#357 way-finding: something to know the beach by): a tall pink-and-white chair on
@@ -339,9 +338,9 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       }
       for (let k = 0; k < 5; k++) parts.push(P.box(0.54, 0.07, 0.1, '#FFFFFF', { at: [0, 0.4 + k * 0.4, 0.68] }))
       parts.push(P.cone(1.15, 0.55, PAL.pink, { at: [0, 3.55, 0] }, 8), P.cyl(0.03, 0.03, 1.3, '#C9C2B8', { at: [0.55, 3.6, -0.55] }, 5))
-      g.add(solid(merge(parts), bag, 2))
+      g.add(solid(merge(parts), bag))
       const flag = new Group()
-      flag.add(solid(merge([P.box(0.5, 0.17, 0.02, '#E8403F', { at: [0.25, 0.08, 0] }), P.box(0.5, 0.17, 0.02, '#FFC83D', { at: [0.25, -0.09, 0] })]), bag, 2))
+      flag.add(solid(merge([P.box(0.5, 0.17, 0.02, '#E8403F', { at: [0.25, 0.08, 0] }), P.box(0.5, 0.17, 0.02, '#FFC83D', { at: [0.25, -0.09, 0] })]), bag))
       flag.position.set(0.55, 4.1, -0.55)
       g.add(flag)
       blockers.add(p.at.x, p.at.z, 0.9)
@@ -355,20 +354,20 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       for (let k = 0; k < 7; k++) parts.push(P.sphere(0.17, '#7DBE4E', { at: [-0.7 + (k % 4) * 0.42, 1.12 + (k > 3 ? 0.24 : 0), (k > 3 ? 0 : 0.15) - 0.05] }, 9))
       parts.push(P.cyl(0.05, 0.05, 3.2, '#F4EEE6', { at: [1.5, 1.6, 0.2] }, 6), P.sphere(0.45, '#8A6A3E', { at: [1.5, 3.35, 0.2] }, 12), P.sphere(0.2, '#FFFFFF', { at: [1.5, 3.55, 0.55] }, 8), P.cyl(0.02, 0.02, 0.5, PAL.hotpink, { at: [1.6, 3.85, 0.3], rot: [0, 0, -0.3] }, 5))
       g.rotation.y = Math.PI
-      g.add(solid(merge(parts), bag, 2))
+      g.add(solid(merge(parts), bag))
       blockers.add(p.at.x, p.at.z, 1.3)
       add(p.id, 'stall', g, p.at, y, 3.6)
     } else if (p.kind === 'rocks') {
       // The balancing rocks halfway down the road to Ao Wong Duan (a landmark): three round granite boulders stacked
       // up, the top one a little small. A tap: they wobble and click.
       const top = new Group()
-      top.add(solid(P.sphere(0.65, '#D2C8BE', { scale: [1.1, 0.85, 1] }, 12), bag, 2))
+      top.add(solid(P.sphere(0.65, '#D2C8BE', { scale: [1.1, 0.85, 1] }, 12), bag))
       top.position.y = 2.75
-      g.add(solid(merge([P.sphere(1.3, '#BFB5AC', { at: [0, 0.8, 0], scale: [1.15, 0.8, 1] }, 14), P.sphere(0.95, '#C9BFB4', { at: [0.15, 1.95, 0.05], scale: [1.1, 0.8, 1] }, 12)]), bag, 2), top)
+      g.add(solid(merge([P.sphere(1.3, '#BFB5AC', { at: [0, 0.8, 0], scale: [1.15, 0.8, 1] }, 14), P.sphere(0.95, '#C9BFB4', { at: [0.15, 1.95, 0.05], scale: [1.1, 0.8, 1] }, 12)]), bag), top)
       blockers.add(p.at.x, p.at.z, 1.5)
       add(p.id, 'rocks', g, p.at, y, 3.3, { part: top })
     } else if (p.kind === 'lantern') {
-      g.add(solid(P.sphere(0.25, '#FF8FB8', {}, 10), bag, 2))
+      g.add(solid(P.sphere(0.25, '#FF8FB8', {}, 10), bag))
       add(p.id, 'lantern', g, p.at, y, 0.6)
     }
   }
@@ -402,7 +401,13 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     place.push(P.rbox(2.6, 0.12, 3.0, 0.05, '#FFFFFF', { at: [e.x, PIER.y + 2.58, e.z], rot: [0, yaw, 0] }))
     // (Its ramp onto the sand: long and gentle, and wider than the pier at its foot, so coming at it from a side
     // still finds the way up.)
-    decks.push({ x: mid.x, z: mid.z, t, n, hw: PIER.w / 2 - 0.25, hd: len / 2 + 1.2, y: PIER.y, ramp: 4.5, rw: PIER.w / 2 + 0.5 })
+    const deck = { x: mid.x, z: mid.z, t, n, hw: PIER.w / 2 - 0.25, hd: len / 2 + 1.2, y: PIER.y, ramp: 4.5, rw: PIER.w / 2 + 0.5 }
+    decks.push(deck)
+    // The ramp itself, drawn where she walks up it: a landing at the pier's height, then the slope down into the sand.
+    // (Without it the way-in film's family stood on nothing beside the pier's end, a step up off the sand.)
+    const foot = deck.hd + deck.ramp
+    const footY = Math.max(0, yOf({ x: mid.x - n.x * foot, z: mid.z - n.z * foot }))
+    place.push(P.prism([[-len / 2, PIER.y], [-deck.hd, PIER.y], [-foot, footY], [-foot, footY - 0.4], [-len / 2, -0.6]], deck.rw * 2, '#E2DACB', { at: [mid.x, 0, mid.z], rot: [0, yaw - Math.PI / 2, 0] }))
   }
   // The shops by Na Dan pier and a beach bar on every beach: little houses with pastel walls and tin or thatch roofs,
   // fairy lights along the front (they glow at night).
@@ -466,7 +471,7 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     const s = STOPS.sandcastle.at
     const g = new Group()
     g.position.set(s.x, yOf(s), s.z)
-    g.add(solid(merge([P.sphere(1.3, '#EBD5AA', { scale: [1.2, 0.35, 1] }, 14), P.cyl(0.32, 0.24, 0.42, PAL.hotpink, { at: [0.6, 0.55, 0.2], rot: [0.3, 0, -0.3] }, 12), P.torus(0.3, 0.03, PAL.pink, { at: [0.66, 0.78, 0.26], rot: [Math.PI / 2 + 0.3, 0, -0.3] }), P.box(0.05, 0.6, 0.05, PAL.butter, { at: [-0.5, 0.55, 0.1], rot: [0.2, 0, 0.3] }), P.box(0.22, 0.26, 0.04, PAL.butter, { at: [-0.62, 0.28, 0.12], rot: [0.2, 0, 0.3] }), P.cyl(0.25, 0.32, 0.45, '#E2C996', { at: [-0.2, 0.5, -0.6] }, 10), P.cone(0.28, 0.3, '#E2C996', { at: [-0.2, 0.88, -0.6] }, 10)]), bag, 2))
+    g.add(solid(merge([P.sphere(1.3, '#EBD5AA', { scale: [1.2, 0.35, 1] }, 14), P.cyl(0.32, 0.24, 0.42, PAL.hotpink, { at: [0.6, 0.55, 0.2], rot: [0.3, 0, -0.3] }, 12), P.torus(0.3, 0.03, PAL.pink, { at: [0.66, 0.78, 0.26], rot: [Math.PI / 2 + 0.3, 0, -0.3] }), P.box(0.05, 0.6, 0.05, PAL.butter, { at: [-0.5, 0.55, 0.1], rot: [0.2, 0, 0.3] }), P.box(0.22, 0.26, 0.04, PAL.butter, { at: [-0.62, 0.28, 0.12], rot: [0.2, 0, 0.3] }), P.cyl(0.25, 0.32, 0.45, '#E2C996', { at: [-0.2, 0.5, -0.6] }, 10), P.cone(0.28, 0.3, '#E2C996', { at: [-0.2, 0.88, -0.6] }, 10)]), bag))
     root.add(g)
     blockers.add(s.x, s.z, 1.1)
     stops.sandcastle = g
@@ -494,7 +499,7 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     const b = STOPS.snorkel.at
     boat.position.set(b.x, 0, b.z)
     boat.rotation.y = yaw
-    boat.add(solid(merge(longtail(SNORKEL_BOAT)), bag, 2))
+    boat.add(solid(merge(longtail(SNORKEL_BOAT)), bag))
     root.add(boat)
     stops.snorkel = boat
   }
@@ -504,7 +509,7 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     const y = yOf(s)
     const g = new Group()
     g.position.set(s.x, y, s.z)
-    g.add(solid(driftwoodGeo(), bag, 2))
+    g.add(solid(driftwoodGeo(), bag))
     root.add(g)
     blockers.add(s.x, s.z, 1.4)
     stops.hideseek = g
@@ -518,9 +523,9 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     const p = id === 'jetski' ? bay(-8, -6) : id === 'snorkel' ? at(f, 2, -5) : id === 'hideseek' ? at(f, 3, -8) : at(f, 4, -7)
     const g = new Group()
     g.position.set(p.x, yOf(p), p.z)
-    g.add(solid(merge([P.cyl(0.06, 0.07, 4.2, '#FFFFFF', { at: [0, 2.1, 0] }, 8), P.sphere(0.13, PAL.gold, { at: [0, 4.27, 0] }, 10), P.cyl(0.35, 0.45, 0.2, '#F4E6CC', { at: [0, 0.1, 0] }, 10)]), bag, 2))
+    g.add(solid(merge([P.cyl(0.06, 0.07, 4.2, '#FFFFFF', { at: [0, 2.1, 0] }, 8), P.sphere(0.13, PAL.gold, { at: [0, 4.27, 0] }, 10), P.cyl(0.35, 0.45, 0.2, '#F4E6CC', { at: [0, 0.1, 0] }, 10)]), bag))
     const pennant = new Group()
-    pennant.add(solid(merge([P.prism([[0, 0], [1.6, -0.45], [0, -0.9]], 0.04, PAL.hotpink), P.prism([[0.25, -0.28], [0.85, -0.45], [0.25, -0.62]], 0.05, '#FFFFFF')]), bag, 2))
+    pennant.add(solid(merge([P.prism([[0, 0], [1.6, -0.45], [0, -0.9]], 0.04, PAL.hotpink), P.prism([[0.25, -0.28], [0.85, -0.45], [0.25, -0.62]], 0.05, '#FFFFFF')]), bag))
     pennant.position.set(0.05, 4.1, 0)
     g.add(pennant)
     g.userData.pennant = pennant
@@ -540,7 +545,7 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     a.push(g)
   }
   for (const [k, gs] of byTile) {
-    const g = solid(merge(gs), bag, 2)
+    const g = solid(merge(gs), bag)
     root.add(g)
     const [i, j] = k.split(',').map(Number)
     cullable.push({ g, x: (i + 0.5) * 40, z: (j + 0.5) * 40 })

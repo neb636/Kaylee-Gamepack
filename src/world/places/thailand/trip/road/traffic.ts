@@ -164,7 +164,7 @@ export function buffaloHorns(root: V3, r: number, tube: number, color: ColorRepr
 export function buildBuffaloToy(bag: Bag) {
   const root = new Group()
   const C = '#6F6884'
-  const body = solid(merge([P.rbox(1.15, 1.0, 2.1, 0.4, C, { at: [0, 1.15, 0] }), P.cyl(0.05, 0.03, 0.6, C, { at: [0, 1.1, -1.15], rot: [0.4, 0, 0] })]), bag, 2)
+  const body = solid(merge([P.rbox(1.15, 1.0, 2.1, 0.4, C, { at: [0, 1.15, 0] }), P.cyl(0.05, 0.03, 0.6, C, { at: [0, 1.1, -1.15], rot: [0.4, 0, 0] })]), bag)
   root.add(body)
   const head = new Group()
   head.position.set(0, 1.45, 1.05)
@@ -173,12 +173,12 @@ export function buildBuffaloToy(bag: Bag) {
     P.rbox(0.5, 0.32, 0.3, 0.12, '#9C93AE', { at: [0, -0.26, 0.74] }),
     ...buffaloHorns([0.24, 0.14, 0.18], 0.34, 0.07),
     ...[-1, 1].map((k) => P.sphere(0.06, PAL.ink, { at: [k * 0.24, 0.05, 0.62] })),
-  ]), bag, 2))
+  ]), bag))
   root.add(head)
   const legs = [[-0.38, 0.7], [0.38, -0.7], [0.38, 0.7], [-0.38, -0.7]].map(([x, z]) => {
     const l = new Group()
     l.position.set(x, 0.75, z)
-    l.add(solid(P.rbox(0.24, 0.8, 0.26, 0.08, C, { at: [0, -0.38, 0] }), bag, 2))
+    l.add(solid(P.rbox(0.24, 0.8, 0.26, 0.08, C, { at: [0, -0.38, 0] }), bag))
     root.add(l)
     return l
   })
@@ -501,11 +501,11 @@ export class Traffic {
       P.box(0.05, 0.1, 0.12, '#FF5C7A', { at: [0, 0.76, 0.18] }),
       P.cone(0.1, 0.22, c, { at: [0, 0.48, -0.26], rot: [-1, 0, 0] }),
       ...[-1, 1].map((k) => P.cyl(0.02, 0.02, 0.18, PAL.gold, { at: [k * 0.08, 0.1, 0] })),
-    ]), bag, 2))
+    ]), bag))
     const wings = [-1, 1].map((k) => {
       const w = new Group()
       w.position.set(k * 0.2, 0.42, 0)
-      w.add(solid(P.sphere(0.13, c, { at: [k * 0.06, -0.04, 0], scale: [0.4, 0.8, 1.2] }), bag, 2))
+      w.add(solid(P.sphere(0.13, c, { at: [k * 0.06, -0.04, 0], scale: [0.4, 0.8, 1.2] }), bag))
       root.add(w)
       return w
     })
@@ -562,10 +562,10 @@ export class Traffic {
       ...[-1, 1].map((k) => P.sphere(0.08, '#F2D3C0', { at: [k * 0.22, 0.78, 0] })),
       ...[-1, 1].map((k) => P.sphere(0.035, PAL.ink, { at: [k * 0.07, 0.76, 0.21] })),
       P.torus(0.25, 0.04, C, { at: [0, 0.2, -0.3], rot: [0, Math.PI / 2, 0] }, Math.PI * 1.2),
-    ]), bag, 2))
+    ]), bag))
     const arm = new Group()
     arm.position.set(0.24, 0.42, 0)
-    arm.add(solid(P.capsule(0.06, 0.3, C, { at: [0, -0.2, 0] }), bag, 2))
+    arm.add(solid(P.capsule(0.06, 0.3, C, { at: [0, -0.2, 0] }), bag))
     root.add(arm)
     this.root.add(root)
     const lat = side * (this.road.half + 0.55)

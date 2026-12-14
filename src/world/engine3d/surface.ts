@@ -4,11 +4,11 @@
 // colors is made of:
 //
 //   const { P, merge, solid } = surfaces({ '#C08A5B': ['wood', '#B98252'], '#86CF78': ['grass', '#9CC95F'] })
-//   const bench = solid(merge([P.rbox(0.9, 0.05, 0.14, 0.02, '#C08A5B', { at: [0, 0.4, 0] })]), bag, 2)
+//   const bench = solid(merge([P.rbox(0.9, 0.05, 0.14, 0.02, '#C08A5B', { at: [0, 0.4, 0] })]), bag)
 //
 // Each part remembers its own shape's coordinates (the `grain` attribute), so a plank's grain follows the plank however
 // it's turned, and no two planks match. One shared material draws every kind, so a merged prop is still one draw call.
-// In the other looks `surfaces()` hands back geo.ts's own kit and the art's own colors: nothing changes there.
+// In the daylight look `surfaces()` hands back geo.ts's own kit and the art's own colors: nothing changes there.
 import { BufferAttribute, Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshToonMaterial, RepeatWrapping, RGBAFormat, UnsignedByteType, type BufferGeometry, type ColorRepresentation, type Group, type Mesh } from 'three'
 import type { Bag } from './dispose'
 import { bake, merge, P, placeMatrix, solid, type PartOpts } from './geo'
@@ -228,8 +228,8 @@ export function surfaces(table: SurfaceTable) {
       if (list.some((g) => g.attributes.grain)) for (const g of list) if (!g.attributes.grain) mark(g, 'soft', 0)
       return merge(list)
     },
-    solid: (geometry: BufferGeometry, bag: Bag, px = 2, line?: string): Group => {
-      const g = solid(geometry, bag, px, line)
+    solid: (geometry: BufferGeometry, bag: Bag, glows = true): Group => {
+      const g = solid(geometry, bag, glows)
       if (geometry.attributes.grain) (g.children[0] as Mesh).material = surfaceToon()
       return g
     },

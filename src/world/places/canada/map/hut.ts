@@ -124,15 +124,15 @@ export function buildHut(bag: Bag): Hut {
     parts.push(P.rbox(0.03, 0.06, 0.016, 0.006, PINK, { at: [x - Math.sin(lean) * 0.15, 0.37, fz + 0.015], rot: [-0.1, 0, lean] }))
   }
   parts.push(P.sphere(0.13, SNOW_SHADE, { at: [W / 2 + 0.05, 0.05, fz - 0.06], scale: [1.1, 0.55, 1] }, 12), P.sphere(0.08, SNOW, { at: [W / 2 + 0.1, 0.05, fz + 0.05], scale: [1, 0.6, 1] }, 10))
-  body.add(solid(merge(parts), bag, 1.4))
+  body.add(solid(merge(parts), bag))
 
   // The window's light: a warm pane and a brighter one that flickers over it, like a fire inside.
-  const pane = (c: string, z: number) => solidMix([], [P.box(0.11, 0.1, 0.01, c, { at: [wx, wy, fz + 0.012 + z] }), P.box(0.012, 0.1, 0.012, SNOW, { at: [wx, wy, fz + 0.019 + z] }), P.box(0.11, 0.012, 0.012, SNOW, { at: [wx, wy, fz + 0.019 + z] })], bag, 0)
+  const pane = (c: string, z: number) => solidMix([], [P.box(0.11, 0.1, 0.01, c, { at: [wx, wy, fz + 0.012 + z] }), P.box(0.012, 0.1, 0.012, SNOW, { at: [wx, wy, fz + 0.019 + z] }), P.box(0.11, 0.012, 0.012, SNOW, { at: [wx, wy, fz + 0.019 + z] })], bag)
   const dim = pane('#FFC66B', 0)
   const bright = pane('#FFE9A8', 0.004)
   body.add(dim, bright)
   // The doorway's warm light, behind the door.
-  body.add(solidMix([], [P.box(dw - 0.006, dh - 0.004, 0.006, WARM, { at: [dx0, B + dh / 2, fz + 0.004] })], bag, 0))
+  body.add(solidMix([], [P.box(dw - 0.006, dh - 0.004, 0.006, WARM, { at: [dx0, B + dh / 2, fz + 0.004] })], bag))
   // The door, on its hinge at its left edge: planks, a gold knob, a little pink heart.
   const door = new Group()
   door.position.set(dx0 - dw / 2, B, fz + 0.016)
@@ -147,7 +147,6 @@ export function buildHut(bag: Bag): Hut {
         P.cone(0.022, 0.03, PINK, { at: [dw / 2, dh * 0.74 - 0.02, 0.014], rot: [0, 0, Math.PI], scale: [1.15, 1, 0.4] }, 8),
       ]),
       bag,
-      1.2,
     ),
   )
   body.add(door)
@@ -165,7 +164,6 @@ export function buildHut(bag: Bag): Hut {
         P.box(0.034, 0.012, 0.016, SNOW, { at: [0.025, -0.085, 0.014], rot: [0, 0, -0.08] }),
       ]),
       bag,
-      1.1,
     ),
   )
   body.add(scarf)
@@ -174,7 +172,7 @@ export function buildHut(bag: Bag): Hut {
   // Smoke from the chimney: soft white puffs that rise, grow and melt away.
   const puffs: { g: Group; t: number }[] = []
   for (let i = 0; i < 4; i++) {
-    const g = solidMix([], [P.sphere(0.04, '#FFFFFF', {}, 10), P.sphere(0.028, '#F4F1FA', { at: [0.03, 0.012, 0.01] }, 8), P.sphere(0.024, '#F4F1FA', { at: [-0.026, 0.008, -0.01] }, 8)], bag, 0)
+    const g = solidMix([], [P.sphere(0.04, '#FFFFFF', {}, 10), P.sphere(0.028, '#F4F1FA', { at: [0.03, 0.012, 0.01] }, 8), P.sphere(0.024, '#F4F1FA', { at: [-0.026, 0.008, -0.01] }, 8)], bag)
     body.add(g)
     puffs.push({ g, t: i / 4 })
   }

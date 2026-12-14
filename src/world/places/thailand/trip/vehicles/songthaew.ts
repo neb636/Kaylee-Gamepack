@@ -116,13 +116,13 @@ export function buildSongthaew(bag: Bag, paint?: SongthaewPaint): Songthaew {
     // A grab rail at the back.
     P.cyl(0.03, 0.03, W - 0.2, '#F4EFF8', { at: [bedX - bedL / 2 + 0.02, 1.25, 0], rot: [Math.PI / 2, 0, 0] }),
   ]
-  body.add(solid(merge(parts), bag, 2))
+  body.add(solid(merge(parts), bag))
 
   const wheels: Group[] = []
   for (const [x, z] of [[FRONT_X, 1], [FRONT_X, -1], [bedX - 0.7, 1], [bedX - 0.7, -1]]) {
     const w = new Group()
     w.position.set(x, 0.3, z * (W / 2 - 0.06))
-    w.add(solid(merge([P.torus(0.24, 0.1, PAL.ink), P.cyl(0.13, 0.13, 0.1, '#EDEAF5', { rot: [Math.PI / 2, 0, 0] }), P.box(0.3, 0.05, 0.11, PAL.hotpink)]), bag, 2))
+    w.add(solid(merge([P.torus(0.24, 0.1, PAL.ink), P.cyl(0.13, 0.13, 0.1, '#EDEAF5', { rot: [Math.PI / 2, 0, 0] }), P.box(0.3, 0.05, 0.11, PAL.hotpink)]), bag))
     root.add(w)
     wheels.push(w)
   }

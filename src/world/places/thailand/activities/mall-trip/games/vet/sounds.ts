@@ -1,18 +1,25 @@
-// The vet's sounds, synthesized like the rest of Thailand's (the world kit's tone/noise). The patients don't talk: they
+// The vet shares the mall's room tone, Koh Samet's puppy and Baan Chang's trumpet. The patients
 // bark, whinny and trumpet.
+import { bed, clip } from '../../../../../../kit/clips'
+import woof from '../../../samet-trip/sfx/island-woof.mp3'
+import trumpet from '../../../boat-trip/sfx/chang-trumpet.mp3'
+import { mallClip } from '../../sfx'
 import { noise, tone } from '../../../../../../kit/sfx'
 import { sfx } from '../../../../sfx'
 import type { PatientId } from '../../sections'
 
+export const clinicBed = () => bed(mallClip('boxing-hall'), 0.14)
+
 export const vetSfx = {
   ...sfx,
-  yip: () => [0, 0.13].forEach((d, i) => tone(720 + i * 120, 980, 0.08, 0.08, 'triangle', d)),
+  woof: clip(woof, sfx.woof, { vol: 0.54 }),
+  yip: clip(woof, () => [0, 0.13].forEach((d, i) => tone(720 + i * 120, 980, 0.08, 0.08, 'triangle', d)), { vol: 0.44, jitter: 0.12 }),
   whimper: () => tone(900, 560, 0.5, 0.05, 'sine'),
   whinny: () => [0, 0.09, 0.18, 0.27, 0.36, 0.45].forEach((d, i) => tone(820 - i * 50 + (i % 2) * 140, 700 - i * 60, 0.1, 0.07, 'triangle', d)),
-  trumpet: () => {
+  trumpet: clip(trumpet, () => {
     tone(330, 620, 0.32, 0.1, 'sawtooth')
     tone(620, 470, 0.4, 0.09, 'sawtooth', 0.3)
-  },
+  }, { vol: 0.48 }),
   /** The stethoscope: thump-thump (louder over the chest). */
   heartbeat: (loud = 1) => [0, 0.16].forEach((d, i) => tone(i ? 62 : 74, 44, 0.13, 0.16 * loud, 'sine', d)),
   /** Dad's heart: BA-BOOM. */

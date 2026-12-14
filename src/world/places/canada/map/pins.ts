@@ -32,7 +32,6 @@ export function heartPin(bag: Bag, gold = false) {
         P.prism(heart, 0.03, '#FFFFFF', { at: [0, 0.2 + PIN_R * 0.9 + 0.018, 0.03] }),
       ]),
       bag,
-      2,
     ),
   )
   root.add(face)

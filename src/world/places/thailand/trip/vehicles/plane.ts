@@ -8,7 +8,6 @@
 import { CanvasTexture, Group, LatheGeometry, Mesh, MeshToonMaterial, SRGBColorSpace, Vector2 } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid, type V3 } from '../../../../engine3d/geo'
-import { makeHull } from '../../../../engine3d/outline'
 import { PAL, toonGradient } from '../../../../engine3d/toon'
 
 const PURPLE = '#6E3FC4'
@@ -103,12 +102,12 @@ export function buildPlaneOutside(bag: Bag, { wheelsUp = false } = {}): PlaneOut
           ...[-0.2, 0.2].flatMap((dz) => [P.torus(0.3, 0.14, PAL.ink, { at: [x, 0.42, z + dz] }), P.cyl(0.16, 0.16, 0.2, '#D8D2E6', { at: [x, 0.42, z + dz], rot: [Math.PI / 2, 0, 0] })]),
         ])),
   ]
-  root.add(solid(merge(parts), bag, 2))
+  root.add(solid(merge(parts), bag))
 
   const doorAt: V3 = [NOSE_X + 3.3, 2.15, R + 0.02]
   const door = new Group()
   door.position.set(doorAt[0] - 0.5, doorAt[1], doorAt[2])
-  door.add(solid(merge([P.rbox(1.0, 1.7, 0.08, 0.12, PURPLE, { at: [0.5, 0, 0] }), P.cyl(0.18, 0.18, 0.04, '#A8DCFF', { at: [0.5, 0.35, 0.04], rot: [Math.PI / 2, 0, 0] }), P.box(0.12, 0.05, 0.05, PAL.cream, { at: [0.85, -0.1, 0.05] })]), bag, 2))
+  door.add(solid(merge([P.rbox(1.0, 1.7, 0.08, 0.12, PURPLE, { at: [0.5, 0, 0] }), P.cyl(0.18, 0.18, 0.04, '#A8DCFF', { at: [0.5, 0.35, 0.04], rot: [Math.PI / 2, 0, 0] }), P.box(0.12, 0.05, 0.05, PAL.cream, { at: [0.85, -0.1, 0.05] })]), bag))
   door.userData.pick = 'plane-door'
   root.add(door)
 
@@ -127,7 +126,7 @@ export function buildPlaneOutside(bag: Bag, { wheelsUp = false } = {}): PlaneOut
     ...[-1, 1].map((s) => P.box(0.06, 0.06, 3.3, PAL.hotpink, { at: [doorAt[0] + s * 0.62, 1.6, doorAt[2] + 1.6], rot: [-0.62, 0, 0] })),
     ...[[-0.5, 0.6], [0.5, 0.6], [-0.5, 3.4], [0.5, 3.4]].map(([x, z]) => P.torus(0.16, 0.07, PAL.ink, { at: [doorAt[0] + x, 0.16, doorAt[2] + z], rot: [0, Math.PI / 2, 0] })),
   )
-  const stairs = solid(merge(stair), bag, 2)
+  const stairs = solid(merge(stair), bag)
   root.add(stairs)
   return { root, door, stairs, doorAt, steps }
 }
@@ -162,9 +161,6 @@ function buildBody(bag: Bag) {
   const mat = bag.add(new MeshToonMaterial({ map: tex, gradientMap: toonGradient() }))
   const g = new Group()
   g.add(new Mesh(bag.add(geo), mat))
-  const hull = makeHull(geo, 2)
-  bag.add(hull.geometry)
-  g.add(hull)
   return g
 }
 

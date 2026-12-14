@@ -76,7 +76,7 @@ const HAT_FIT: Record<string, Fit> = {
 }
 
 /** How a rig species' head ball is squashed (engine3d/characters/animal.ts builds it this way). */
-const HEAD_SCALE: Record<string, V3> = { beaver: [1.08, 1, 1], moose: [0.94, 1.04, 1], raccoon: RACCOON_HEAD, 'sea-otter': [1.12, 0.96, 1], bear: [1.08, 1, 1] }
+const HEAD_SCALE: Record<string, V3> = { beaver: [1.08, 1, 1], moose: [0.94, 1.04, 1], raccoon: RACCOON_HEAD, 'sea-otter': [1.07, 0.96, 0.95], bear: [1.08, 1, 1] }
 
 /** Where a cheek stamp goes on each head (across, up, on the unit head ball before it's squashed). */
 const CHEEK_AT: Record<string, [number, number]> = { beaver: [0.6, -0.2], moose: [0.72, -0.08], raccoon: [0.62, -0.34], 'sea-otter': [0.69, -0.14], bear: [0.62, -0.22], tuque: [0.55, -0.2], lulu: [0.6, -0.16] }
@@ -115,7 +115,7 @@ const tmpColor = new Color()
 function paint(o: Object3D, hex: string) {
   tmpColor.set(hex)
   o.traverse((m) => {
-    if (!(m instanceof Mesh) || m.userData.hull !== undefined) return
+    if (!(m instanceof Mesh)) return
     const c = m.geometry.getAttribute('color') as BufferAttribute | undefined
     if (!c) return
     for (let i = 0; i < c.count; i++) c.setXYZ(i, tmpColor.r, tmpColor.g, tmpColor.b)
@@ -127,7 +127,7 @@ function paint(o: Object3D, hex: string) {
 const scarfVerts = new WeakMap<BufferGeometry, number[]>()
 function bakedScarf(actor: FilmActor): { geo: BufferGeometry; idx: number[] } | null {
   const torso = actor.rig.body.children.find((c) => c instanceof Group && c.children.some((m) => m instanceof Mesh))
-  const mesh = torso?.children.find((m): m is Mesh => m instanceof Mesh && m.userData.hull === undefined)
+  const mesh = torso?.children.find((m): m is Mesh => m instanceof Mesh)
   if (!mesh) return null
   const geo = mesh.geometry
   let idx = scarfVerts.get(geo)
@@ -169,7 +169,7 @@ function placeHat(id: HatId, center: Vector3, R: number, squash: V3, fit: HatFit
   holder.position.set(center.x + up.x * squash[0], center.y + up.y * squash[1] + (fit.dy ?? 0) * R, center.z + up.z * squash[2] + (fit.dz ?? 0) * R)
   holder.rotation.copy(rot)
   holder.scale.set(unit * squash[0], unit * squash[1], unit * squash[2])
-  holder.add(solidMix(parts.lined, parts.plain, bag, 2))
+  holder.add(solidMix(parts.main, parts.plain, bag))
   return holder
 }
 
@@ -182,7 +182,7 @@ function placeCheek(id: NonNullable<Worn['cheek']>, center: Vector3, R: number, 
   const zAxis = n
   const xAxis = new Vector3(0, 1, 0).cross(zAxis).normalize()
   const yAxis = zAxis.clone().cross(xAxis)
-  const g = solid(merge(cheekParts(id, 0.42 * R)), bag, 1.2)
+  const g = solid(merge(cheekParts(id, 0.42 * R)), bag)
   g.matrixAutoUpdate = true
   const m = new Matrix4().makeBasis(xAxis, yAxis, zAxis)
   g.quaternion.setFromRotationMatrix(m)
@@ -194,11 +194,11 @@ function placeCheek(id: NonNullable<Worn['cheek']>, center: Vector3, R: number, 
  *  Misty's paw print) and a sleeve on each arm. */
 function rigJersey(H: number, c: number, color: string, print: string[] | null, bag: Bag) {
   const round: V3 = [c, 1, 1 + (c - 1) * 0.8]
-  const lined: BufferGeometry[] = []
+  const main: BufferGeometry[] = []
   const plain: BufferGeometry[] = []
-  lined.push(P.capsule(0.168 * H, 0.1 * H, color, { at: [0, 0.35 * H, 0], scale: round }))
+  main.push(P.capsule(0.168 * H, 0.1 * H, color, { at: [0, 0.35 * H, 0], scale: round }))
   const hem = (y: number) => 0.19 * H + (0.172 * H - 0.19 * H) * ((y - 0.18 * H) / (0.12 * H))
-  lined.push(P.cyl(0.172 * H, 0.19 * H, 0.12 * H, color, { at: [0, 0.24 * H, 0], scale: round }, 24))
+  main.push(P.cyl(0.172 * H, 0.19 * H, 0.12 * H, color, { at: [0, 0.24 * H, 0], scale: round }, 24))
   for (const y of [0.2 * H, 0.228 * H]) plain.push(P.torus(hem(y) + 0.002 * H, 0.0095 * H, WHITE, { at: [0, y, 0], rot: [Math.PI / 2, 0, 0], scale: [round[0], round[2], 1] }))
   // The front: a white maple leaf (or Misty's paw print) on the chest, off to the side of a scarf's tail.
   const fx = -0.05 * H
@@ -211,13 +211,12 @@ function rigJersey(H: number, c: number, color: string, print: string[] | null, 
   if (print) {
     for (const g of pawGeo(0.13 * H, print)) plain.push(g.rotateY(turn).translate(fx, fy, fz + 0.001 * H))
   } else plain.push(crestGeo(0.13 * H).rotateY(turn).translate(fx, fy - 0.01 * H, fz - 0.002 * H))
-  const body = solidMix(lined, plain, bag, 2)
+  const body = solidMix(main, plain, bag)
   const sleeves = ([-1, 1] as const).map((s) =>
     solidMix(
       [P.sphere(0.07 * H, color, { at: [s * 0.006 * H, -0.02 * H, 0] }, 16)],
       [P.torus(0.054 * H, 0.009 * H, WHITE, { at: [s * 0.024 * H, -0.062 * H, 0], rot: [Math.PI / 2, s * 0.35, 0] })],
       bag,
-      2,
     ),
   )
   return { body, sleeves }
@@ -288,6 +287,8 @@ export function dressWorn(actor: FilmActor, who: TeamId, worn: Worn, bag: Bag): 
       }
       const look = who === 'misty' ? mistyLook() : null
       const j = rigJersey(H, actor.look.chub ?? 1, color, look?.sweater ? look.print : null, d.bag)
+      // Ollie's tummy is widest just above the stripes.
+      if (sp === 'sea-otter') j.body.scale.set(1.05, 1, 1.05)
       j.body.name = 'cabin-jersey'
       for (const sl of j.sleeves) sl.name = 'cabin-jersey'
       rig.body.add(j.body)
@@ -354,7 +355,7 @@ export function dressToy(actor: ToyActor, who: TeamId, worn: Worn, bag: Bag): vo
     const color = WEAR_COLORS[worn.jersey]
     const parts = who === 'tuque' ? tuqueJersey(spots.belly.userData, color) : who === 'lulu' ? luluJersey(spots.belly.userData, color) : null
     if (parts) {
-      const g = solidMix(parts.lined, parts.plain, d.bag, 2)
+      const g = solidMix(parts.main, parts.plain, d.bag)
       g.name = 'cabin-jersey'
       spots.belly.add(g)
       d.added.push(g)
@@ -363,7 +364,7 @@ export function dressToy(actor: ToyActor, who: TeamId, worn: Worn, bag: Bag): vo
       const s = i ? 1 : -1
       const H = actor.height
       // (A short sleeve over the front of the wing, from the shoulder: the wing's tip stays bare.)
-      const sleeve = solid(P.sphere(0.2 * H, color, { at: [s * 0.022 * H, -0.06 * H, -0.02 * H], scale: [0.31, 0.74, 0.78] }, 14), d.bag, 2)
+      const sleeve = solid(P.sphere(0.2 * H, color, { at: [s * 0.022 * H, -0.06 * H, -0.02 * H], scale: [0.31, 0.74, 0.78] }, 14), d.bag)
       sleeve.name = 'cabin-jersey'
       w.add(sleeve)
       d.added.push(sleeve)
@@ -383,16 +384,15 @@ export function dressToy(actor: ToyActor, who: TeamId, worn: Worn, bag: Bag): vo
       const at: V3 = [x, -len / 2 + r * 0.1, r * 1.3]
       const rot: V3 = [0.3, 0, rz]
       return {
-        lined: P.rbox(r * 0.75, len, r * 0.3, r * 0.13, c, { at, rot }),
+        main: P.rbox(r * 0.75, len, r * 0.3, r * 0.13, c, { at, rot }),
         plain: [0.25, -0.05, -0.35].map((f) => P.box(r * 0.78, r * 0.16, r * 0.33, WHITE, { at: [at[0] - Math.sin(rz) * f * len, at[1] + f * len * Math.cos(rz), at[2] + f * len * 0.3], rot })),
       }
     }
     const tails = [tail(r * 0.5, r * 2.4, -0.16), tail(r * -0.15, r * 2.0, 0.14)]
     const scarf = solidMix(
-      [P.torus(r * 1.32, r * 0.52, c, { rot: [Math.PI / 2, 0, 0] }), ...tails.map((t) => t.lined)],
+      [P.torus(r * 1.32, r * 0.52, c, { rot: [Math.PI / 2, 0, 0] }), ...tails.map((t) => t.main)],
       [P.torus(r * 1.68, r * 0.16, WHITE, { rot: [Math.PI / 2, 0, 0] }), ...tails.flatMap((t) => t.plain)],
       d.bag,
-      2,
     )
     scarf.name = 'cabin-scarf'
     spots.neck.add(scarf)
@@ -408,14 +408,14 @@ function tuqueJersey(u: Record<string, number>, color: string) {
   const sy = u.sy ?? 1
   const theta = Math.PI / 2 - 0.06
   // (The top of a ball, open at the bottom: a white hem round its edge hides the seam.)
-  const lined: BufferGeometry[] = [shellGeo(r, theta, color, [sx, sy, sx])]
+  const main: BufferGeometry[] = [shellGeo(r, theta, color, [sx, sy, sx])]
   const hy = r * Math.cos(theta) * sy
   const hr = r * Math.sin(theta) * sx
   const plain: BufferGeometry[] = [P.torus(hr, 0.06 * u.r, WHITE, { at: [0, hy, 0], rot: [Math.PI / 2, 0, 0] })]
   const fy = 0.42 * r * sy
   const fz = Math.sqrt(Math.max(0, 1 - (fy / (r * sy)) ** 2)) * r * sx
   plain.push(crestGeo(0.5 * u.r).rotateX(-0.4).translate(0, fy, fz - 0.01 * u.r))
-  return { lined, plain }
+  return { main, plain }
 }
 
 /** Lulu's jersey: a band round her long low body from behind her neck to before her tail, with a leaf on top. */
@@ -434,14 +434,14 @@ function luluJersey(u: Record<string, number>, color: string) {
     }
     rings.push({ z, pts })
   }
-  const lined = [loft(rings, color)]
+  const main = [loft(rings, color)]
   const plain: BufferGeometry[] = []
   for (const f of [-0.4, 0.42]) {
     const w = Math.sqrt(1 - f * f) * k
     plain.push(P.torus(1, 0.04, WHITE, { at: [0, 0, f * u.rz], scale: [u.rx * w + 0.002, u.ry * w + 0.002, 0.25 * u.ry] }))
   }
   plain.push(crestGeo(0.5 * u.ry).rotateX(-Math.PI / 2 + 0.25).translate(0, u.ry * k * 0.99, 0.05 * u.rz))
-  return { lined, plain }
+  return { main, plain }
 }
 
 /** The top of a ball down to `theta` from its top, squashed by `scale`. */
@@ -473,7 +473,7 @@ export function wearPoint(actor: FilmActor | ToyActor, kind: WearKind, out = new
  *  drag that starts there takes it off. The team's own pink scarf only counts when she gave it a color. */
 export function wornAt(actor: FilmActor | ToyActor, worn: Worn, hits: Intersection[]): WearKind | null {
   for (const hit of hits) {
-    if (hit.object.userData.hull !== undefined || !hit.object.visible) continue
+    if (!hit.object.visible) continue
     for (let o: Object3D | null = hit.object; o && o !== actor.root; o = o.parent) {
       if (o.name === 'cabin-hat') return worn.hat ? 'hat' : null
       if (o.name === 'cabin-cheek') return worn.cheek ? 'cheek' : null

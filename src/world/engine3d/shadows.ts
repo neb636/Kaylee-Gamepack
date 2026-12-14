@@ -12,7 +12,7 @@
 // outlines. `userData.castShadow = true | false` on a mesh (or a group, for all in it) says otherwise (a painted land with its own shader casts; a
 // ceiling that would put the whole room in the dark doesn't). What takes a shadow: every toon material, and our own
 // shaders that include goldenLook.ts's SUN_SHADOW pieces.
-import { BackSide, BasicShadowMap, Box3, Matrix4, Object3D, Sphere, Vector3, type Camera, type DirectionalLight, type InstancedMesh, type Material, type Mesh, type PerspectiveCamera, type Scene, type WebGLRenderer } from 'three'
+import { BackSide, Box3, Matrix4, Object3D, Sphere, Vector3, type Camera, type DirectionalLight, type InstancedMesh, type Material, type Mesh, type PerspectiveCamera, type Scene, type WebGLRenderer } from 'three'
 import { GOLDEN_LOOK } from './goldenLook'
 
 interface Kept {
@@ -101,11 +101,7 @@ export const SUN = { focus: 10 }
 export function aimShadows(renderer: WebGLRenderer, scene: Scene, camera: Camera) {
   const L = GOLDEN_LOOK
   countAdds()
-  if (!renderer.shadowMap.enabled) {
-    renderer.shadowMap.enabled = true
-    // (One look per pixel as far as three knows: goldenLook.ts swaps that look for its own soft disc.)
-    renderer.shadowMap.type = BasicShadowMap
-  }
+  // (renderer.ts turns shadows on for every world; the soft edge is three's own filter, `shadowSoft` pixels wide.)
   let k = kept.get(scene)
   if (!k) kept.set(scene, (k = { sun: null, box: new Box3(), stamp: -1, frame: 0, n: 0 }))
   const frame = renderer.info.render.frame
@@ -121,12 +117,9 @@ export function aimShadows(renderer: WebGLRenderer, scene: Scene, camera: Camera
   const cam = camera as PerspectiveCamera
   if (!sun || !cam.isPerspectiveCamera || k.box.isEmpty()) return
   const shadow = sun.shadow
-  const reversed = renderer.state.buffers.depth.getReversed()
   if (!sun.castShadow) {
     sun.castShadow = true
     shadow.mapSize.set(L.shadowMap, L.shadowMap)
-    // (three.js only reverses a camera's depth the first time it draws with it: one wrong frame otherwise.)
-    ;(shadow.camera as typeof shadow.camera & { _reversedDepth: boolean })._reversedDepth = reversed
   }
   shadow.radius = L.shadowSoft
   shadow.intensity = 1
@@ -195,7 +188,8 @@ export function aimShadows(renderer: WebGLRenderer, scene: Scene, camera: Camera
   // A shape mustn't shade itself: the spot looked up is nudged off the surface by a shadow pixel or so, and toward the sun.
   const depth = c.far - c.near
   shadow.normalBias = texel * (1.2 + L.shadowSoft * 0.5)
-  shadow.bias = ((reversed ? 1 : -1) * (texel * 1.5 + 0.01)) / depth
+  // (The usual sign with reversed depth too: three.js flips it itself since r187.)
+  shadow.bias = -(texel * 1.5 + 0.01) / depth
   // Every other frame, if the look says so: three.js keeps the last picture and where it was aimed together.
   const every = Math.max(1, Math.round(L.shadowEvery))
   shadow.autoUpdate = every === 1

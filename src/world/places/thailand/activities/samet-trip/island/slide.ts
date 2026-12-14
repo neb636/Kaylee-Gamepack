@@ -22,7 +22,7 @@ export function buildSlide(bag: Bag) {
     parts.push(P.cyl(0.07, 0.08, 1.3, '#FFFFFF', { at: [x, slideHeight(0) + 0.6, 0] }, 8))
     parts.push(P.sphere(0.16, PAL.hotpink, { at: [x, slideHeight(0) + 1.31, 0] }, 10))
   }
-  const slide = solid(merge(parts), bag, 2)
+  const slide = solid(merge(parts), bag)
   slide.position.set(SLIDE.top.x, 0, SLIDE.top.z)
   slide.rotation.y = Math.atan2(SLIDE.dir.x, SLIDE.dir.z)
   return slide

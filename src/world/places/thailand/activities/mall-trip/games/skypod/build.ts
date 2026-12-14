@@ -70,8 +70,8 @@ function layer(tall: boolean, bag: Bag): Layer {
   ]
   // Each pod sits in a lilac socket on the wall.
   for (const [x, y] of podSpots(tall)) parts.push(P.cyl(BEZEL_R + 0.05, BEZEL_R + 0.05, 0.05, '#4E4583', { at: [x, y, 0.0], rot: [Math.PI / 2, 0, 0] }, 24))
-  root.add(solid(merge(parts), bag, 2.4))
-  // ---- Little painted stars where there are no pods (no outline: they're paint) ----
+  root.add(solid(merge(parts), bag))
+  // ---- Little painted stars where there are no pods (they're paint) ----
   const spots = podSpots(tall)
   const stars: BufferGeometry[] = []
   let seed = tall ? 7 : 3
@@ -83,12 +83,12 @@ function layer(tall: boolean, bag: Bag): Layer {
     const m = moonSpot(tall)
     if (clear && Math.hypot(x - m[0], y - m[1]) > 0.4) stars.push(star(0.05 + rnd() * 0.05, rnd() < 0.5 ? PAL.butter : '#FFFFFF', [x, y, 0.005]))
   }
-  const starG = solid(merge(stars), bag, 0)
+  const starG = solid(merge(stars), bag)
   root.add(starG)
   // ---- The moon on the wall ----
   const moon = new Group()
   moon.position.set(...moonSpot(tall))
-  moon.add(solid(merge([crescent(0.22, PAL.butter)]), bag, 2))
+  moon.add(solid(merge([crescent(0.22, PAL.butter)]), bag))
   root.add(moon)
   // ---- The springy mat in front: a sky-blue pad on a pink frame ----
   const [mx0, mx1] = matX(tall)
@@ -101,7 +101,6 @@ function layer(tall: boolean, bag: Bag): Layer {
         ...[-0.25, 0.25].map((dz) => P.box(mw - 0.3, 0.004, 0.03, '#FFFFFF', { at: [(mx0 + mx1) / 2, 0.122, KAYLEE_Z + 0.12 + dz] })),
       ]),
       bag,
-      2,
     ),
   )
   // ---- The big speaker (tap it: a beat to play along to) ----
@@ -111,10 +110,10 @@ function layer(tall: boolean, bag: Bag): Layer {
   if (tall) speaker.position.y = MAT_Y
   const sh = tall ? 0.7 : 1.0
   const sw = tall ? 0.46 : 0.6
-  speaker.add(solid(merge([P.rbox(sw, sh, 0.45, 0.06, '#4A4170', { at: [0, sh / 2, 0] }), P.cyl(sw * 0.16, sw * 0.16, 0.03, '#2B2330', { at: [0, sh * 0.8, 0.23], rot: [Math.PI / 2, 0, 0] })]), bag, 2))
+  speaker.add(solid(merge([P.rbox(sw, sh, 0.45, 0.06, '#4A4170', { at: [0, sh / 2, 0] }), P.cyl(sw * 0.16, sw * 0.16, 0.03, '#2B2330', { at: [0, sh * 0.8, 0.23], rot: [Math.PI / 2, 0, 0] })]), bag))
   const cone = new Group()
   cone.position.set(0, sh * 0.38, 0.23)
-  cone.add(solid(merge([P.cyl(sw * 0.36, sw * 0.36, 0.03, PAL.hotpink, { rot: [Math.PI / 2, 0, 0] }), P.cyl(sw * 0.28, sw * 0.28, 0.04, '#2B2330', { rot: [Math.PI / 2, 0, 0] }), P.sphere(sw * 0.1, '#5D5390', { at: [0, 0, 0.02], scale: [1, 1, 0.5] })]), bag, 1.6))
+  cone.add(solid(merge([P.cyl(sw * 0.36, sw * 0.36, 0.03, PAL.hotpink, { rot: [Math.PI / 2, 0, 0] }), P.cyl(sw * 0.28, sw * 0.28, 0.04, '#2B2330', { rot: [Math.PI / 2, 0, 0] }), P.sphere(sw * 0.1, '#5D5390', { at: [0, 0, 0.02], scale: [1, 1, 0.5] })]), bag))
   speaker.add(cone)
   root.add(speaker)
   // ---- The rocket on top of the wall (tap it: it rumbles and hops) ----
@@ -130,11 +129,10 @@ function layer(tall: boolean, bag: Bag): Layer {
         ...[-1, 1].map((d) => P.prism([[0, 0], [0.16 * s * d, -0.06 * s], [0.16 * s * d, 0.08 * s], [0, 0.2 * s]], 0.05, PAL.lavenderDark, { at: [0.1 * s * d, 0.1 * s, 0] })),
       ]),
       bag,
-      2,
     ),
   )
   const flame = new Group()
-  flame.add(solid(merge([P.cone(0.08 * s, 0.22 * s, PAL.gold, { at: [0, -0.06 * s, 0], rot: [Math.PI, 0, 0] })]), bag, 0))
+  flame.add(solid(merge([P.cone(0.08 * s, 0.22 * s, PAL.gold, { at: [0, -0.06 * s, 0], rot: [Math.PI, 0, 0] })]), bag))
   flame.visible = false
   rocket.add(flame)
   root.add(rocket)
@@ -152,7 +150,6 @@ export function buildSkyPod(bag: Bag): Built {
         P.box(18, 9, 0.1, '#2E2748', { at: [0, 4.5, -0.6] }),
       ]),
       bag,
-      0,
     ),
   )
   const wide = layer(false, bag)

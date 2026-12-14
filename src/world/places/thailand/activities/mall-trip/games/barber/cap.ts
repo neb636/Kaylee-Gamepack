@@ -6,16 +6,12 @@
 // tonic brings a shaved patch back before anything grows long.
 import { BufferAttribute, Matrix4, Mesh, Vector3, type BufferGeometry, type Color } from 'three'
 import type { Bag } from '../../../../../../engine3d/dispose'
-import { outlineMaterial } from '../../../../../../engine3d/outline'
 import { toon } from '../../../../../../engine3d/toon'
 
 /** How many strands each point of the cap follows, and how far their pull reaches (model meters: the strands' roots
  *  are about 4 cm apart on the 1 m model). */
 const FOLLOW = 4
 const REACH = 0.034
-/** The ink is drawn this much nearer the camera (meters), like the model's own hair (model.ts HULL_BIAS), so the
- *  fringe keeps its line where it rests on the forehead. */
-const INK_BIAS = 0.007
 
 const a = new Vector3()
 const b = new Vector3()
@@ -39,7 +35,7 @@ export class Cap {
   private pull = new Float32Array(0)
 
   /** `mesh`: this rig's own `hair_cap` (a child of the head; its geometry is shared by every Dad, so it gets a copy). */
-  constructor(readonly mesh: Mesh, bag: Bag, px: number) {
+  constructor(readonly mesh: Mesh, bag: Bag) {
     const src = mesh.geometry
     const morph = src.morphAttributes.position?.[0]
     if (!morph) throw new Error('hair_cap has no down shape')
@@ -56,11 +52,6 @@ export class Cap {
     mesh.updateMorphTargets()
     mesh.material = toon('#ffffff', true)
     mesh.frustumCulled = false
-    const hull = new Mesh(geo, outlineMaterial(px, undefined, INK_BIAS))
-    hull.userData.hull = px
-    hull.userData.hullBias = INK_BIAS
-    hull.frustumCulled = false
-    mesh.add(hull)
     mesh.updateMatrix()
     this.toHead.copy(mesh.matrix)
     this.toMesh.copy(mesh.matrix).invert()

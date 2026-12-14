@@ -6,6 +6,7 @@
 import { Group, Quaternion, Vector3 } from 'three'
 import { clamp, damp, smooth } from '../../../../../sdk'
 import { FilmActor } from '../../../../engine3d/characters/actor'
+import { withEye, type EyeProps } from '../../../../engine3d/characters/look'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, solid, type V3 } from '../../../../engine3d/geo'
 import { CHINA_COLORS as C, CHINA_LOOKS } from '../../characters/looks'
@@ -42,21 +43,12 @@ export class YeYe {
   private standLast = new Vector3()
   private q = new Quaternion()
 
-  constructor(bag: Bag) {
-    this.actor = new FilmActor(LOOK, bag, { voice: 'yeye' })
+  constructor(bag: Bag, eye?: Partial<EyeProps>) {
+    this.actor = new FilmActor(eye ? { ...LOOK, eye: withEye(LOOK.eye, eye) } : LOOK, bag, { voice: 'yeye' })
     this.root = this.actor.root
     const rig = this.actor.rig
-    const head = (this.head = monkeyHead(rig, bag, { fur: C.oldFur, cream: C.oldCream, sky: C.oldSky, skyShade: C.oldSkyShade, brown: C.monkeyBrown, blush: C.monkeyBlush }, { brows: false, ruff: 0.9, ruffSmall: true, noBlush: true }))
+    const head = (this.head = monkeyHead(rig, bag, { fur: C.oldFur, cream: C.oldCream, sky: C.oldSky, skyShade: C.oldSkyShade, brown: C.monkeyBrown, blush: C.monkeyBlush }, { ruff: 0.9, ruffSmall: true, noBlush: true }))
     const R = head.R
-
-    // Bushy white brows sweeping out above his eyes (high enough to keep clear of them).
-    const brows = []
-    for (const s of [-1, 1]) {
-      brows.push(tuftAt(C.beard, head.onFace(200 + s * 22, 124, 0.01 * R), [s * 1, 0.42, 0.42], 0.44 * R, 0.17 * R, 0.6, 0.7))
-      brows.push(tuftAt(C.beard, head.onFace(200 + s * 44, 122, 0.01 * R), [s * 1, 0.05, 0.25], 0.36 * R, 0.14 * R, 0.66, 0.7))
-      brows.push(tuftAt(C.beard, head.onFace(200 + s * 58, 130, 0), [s * 0.8, -1, 0.15], 0.36 * R, 0.13 * R, 0.7, 0.7))
-    }
-    rig.head.add(solid(merge(brows), bag, 2))
 
     // The beard: from under his mouth down over his chest, a soft point at the end, on two pivots so it sways.
     // (A little below the chin, so his mouth shows.)
@@ -72,16 +64,15 @@ export class YeYe {
           tuftAt(C.beard, [0.17 * R, 0.02 * R, -0.04 * R], [0.3, -1, 0.25], 0.6 * R, 0.26 * R, 0.6, 0.6),
         ]),
         bag,
-        2.5,
       ),
     )
     this.beardTip.position.set(0, -0.68 * R, 0.2 * R)
     this.beard.add(this.beardTip)
-    this.beardTip.add(solid(tuftAt(C.beard, [0, 0.05 * R, 0], [0, -1, 0.1], 0.62 * R, 0.26 * R, 0.85, 0.6), bag, 2.5))
+    this.beardTip.add(solid(tuftAt(C.beard, [0, 0.05 * R, 0], [0, -1, 0.1], 0.62 * R, 0.26 * R, 0.85, 0.6), bag))
     // (And two drooping whiskers either side of his nose.)
     const wh = []
     for (const s of [-1, 1]) wh.push(tuftAt(C.beard, head.onFace(200 + s * 16, 204, 0.1 * R), [s * 1, -0.7, 0.35], 0.32 * R, 0.08 * R, 0.78, 0.7))
-    rig.head.add(solid(merge(wh), bag, 2))
+    rig.head.add(solid(merge(wh), bag))
 
     // His lantern in his right hand (the rig's armR, at +x), the cane in his left (the look's).
     this.lamp = new Lantern(bag, { size: 0.085, stick: 0.3, dir: [0.35, 0.8, 0.45] })

@@ -1,7 +1,7 @@
 // Photographs the same moment of the same 3D scenes in each look (engine3d/look.ts), from one build, so looks can be
 // judged side by side: same camera, same pose, only the rendering differs.
 //
-//   npm run build && node scripts/look-shots.mjs [--looks=ink,soft,golden] [--only=map,barber] [--settle=5000]
+//   npm run build && node scripts/look-shots.mjs [--looks=day,golden] [--only=map,barber] [--settle=5000]
 //                                               [--viewport=ipad-landscape] [--query=soft=ao:0] [--out=qa-output/looks]
 //   --variant=<name>:<look>:<numbers> adds a look with some of its numbers changed (goldenLook.ts, ?soft=), to tune by eye:
 //       --variant=deep:golden:shade:0.1/0.1/0.3,bloom:0.15   (pictures in <out>/deep/; may be given several times)
@@ -18,7 +18,7 @@ const variants = args.filter((a) => a.startsWith('--variant=')).map((a) => {
   const [name, look, ...rest] = a.slice('--variant='.length).split(':')
   return { name, look, soft: rest.join(':') }
 })
-const looks = [...(flag('looks') ?? (variants.length ? '' : 'ink,soft,golden')).split(',').filter(Boolean).map((look) => ({ name: look, look, soft: '' })), ...variants]
+const looks = [...(flag('looks') ?? (variants.length ? '' : 'day,golden')).split(',').filter(Boolean).map((look) => ({ name: look, look, soft: '' })), ...variants]
 const only = flag('only')?.split(',')
 const SETTLE = Number(flag('settle')) || 5000
 const QUERY = flag('query') ? `&${flag('query')}` : ''

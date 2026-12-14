@@ -30,7 +30,6 @@ import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { Bag } from '../../../../engine3d/dispose'
 import { Driver, type Feel } from '../../../../engine3d/drive'
 import { blobShadow, merge, P, solid, solidMix } from '../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { Particles } from '../../../../engine3d/particles'
 import { applyBands, makeLights } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
@@ -58,13 +57,13 @@ const RIDING = ['green', 'berms', 'creek', 'falls']
  *  little gentler for a narrow trail; the wheel's are Dad's from the Nan drive's feel lab (2026-10-27). */
 const STEER = knobs('bars', 'Steering', FILE, {
   carve: { value: 39, min: 20, max: 85, step: 1, label: 'Carve', unit: '°', note: 'how far across the trail a full push points the bike (Bottomless: 72)', main: true },
-  edge: { value: 8, min: 2, max: 20, step: 0.5, label: 'Snap', unit: '/s', note: 'how quickly the bike answers a push (Bottomless: 6; higher = snappier)', main: true },
+  edge: { value: 8, min: 6, max: 20, step: 0.5, label: 'Snap', unit: '/s', note: 'how quickly the bike answers a push (Bottomless: 6; higher = snappier)', main: true },
   settle: { value: 3, min: 0.5, max: 10, step: 0.25, label: 'Straighten up', unit: '/s', note: 'how quickly she points down the trail again after she lets go' },
   cost: { value: 0.25, min: 0, max: 0.6, step: 0.01, label: 'Turns cost speed', note: 'share of her speed a full carve across the trail takes (0 = none)', main: true },
   reach: { value: 1.2, min: 0.4, max: 2.5, step: 0.05, label: 'Wheel size', unit: '×', note: 'how far her finger moves for a full push (smaller = touchier)' },
-  dead: { value: 0.12, min: 0, max: 0.4, step: 0.01, label: 'Dead middle', note: 'share of the wheel near the middle that counts as straight' },
-  curve: { value: 1.2, min: 1, max: 3, step: 0.05, label: 'Gentle small pushes', note: '1 = even all the way; higher = a small push barely steers' },
-  ease: { value: 0.04, min: 0, max: 0.6, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full (0 = none)' },
+  dead: { value: 0.12, min: 0, max: 0.25, step: 0.01, label: 'Dead middle', note: 'share of the wheel near the middle that counts as straight' },
+  curve: { value: 1.2, min: 1, max: 2, step: 0.05, label: 'Gentle small pushes', note: '1 = even all the way; higher = a small push barely steers' },
+  ease: { value: 0.04, min: 0, max: 0.05, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full (0 = none)' },
   grip: { value: 9, min: 1, max: 16, step: 0.5, label: 'Grip', note: 'how quickly a sideways skid dies out (low = drifty)' },
   chase: { value: 0.8, min: 0, max: 1, step: 0.05, label: 'Camera swings behind her', note: '0 = the camera looks down the trail; 1 = right behind the bike', main: true },
   swing: { value: 5, min: 1, max: 14, step: 0.5, label: 'Camera swing speed', unit: '/s', note: 'how quickly the camera comes round behind her' },
@@ -333,7 +332,7 @@ export class MountainBike implements World3D {
         const a = j * 2.2 + i
         parts.push(P.sphere(0.42 - j * 0.02, [FALL.red, FALL.orange, FALL.gold, FALL.scarlet][(i + j) % 4], { at: [Math.sin(a) * 0.45, 0.18 + (j % 3) * 0.08, Math.cos(a) * 0.45], scale: [1.2, 0.55, 1.2] }, 8))
       }
-      const g = solid(merge(parts), bag, 1.5)
+      const g = solid(merge(parts), bag)
       const p = t.spot(s, lat)
       g.position.set(p.x, course.ground(s, lat) - 0.05, p.z)
       scene.add(g)
@@ -347,7 +346,7 @@ export class MountainBike implements World3D {
       stumpParts.push(P.cyl(0.38, 0.46, 0.55, '#9A6B4F', { at: [p.x, y + 0.2, p.z] }, 10), P.cyl(0.34, 0.34, 0.04, '#F0CFA0', { at: [p.x, y + 0.48, p.z] }, 10), P.torus(0.18, 0.025, '#C89D6E', { at: [p.x, y + 0.5, p.z], rot: [Math.PI / 2, 0, 0] }))
       this.stumps.push({ s, lat, cool: 0 })
     }
-    scene.add(solid(merge(stumpParts), bag, 1.8))
+    scene.add(solid(merge(stumpParts), bag))
 
     // ---- The animals ----
     this.chip = new Chipmunk(bag)
@@ -381,7 +380,6 @@ export class MountainBike implements World3D {
           P.sphere(1.3, FALL.orange, { at: [pp.x + 1.2, py + 5.4, pp.z - 0.5] }, 8),
         ]),
         bag,
-        1.8,
       ),
     )
     this.pecker = new Woodpecker(bag)
@@ -396,7 +394,7 @@ export class MountainBike implements World3D {
     this.frog = new Peeper(bag)
     const fp = t.spot(CREEK.at - 2.9, half(CREEK.at) + 0.9)
     const fy = course.ground(CREEK.at - 2.9, half(CREEK.at) + 0.9)
-    scene.add(solid(merge([P.sphere(0.55, '#A9A1BA', { at: [fp.x, fy, fp.z], scale: [1.3, 0.7, 1.1] }, 8)]), bag, 1.8))
+    scene.add(solid(merge([P.sphere(0.55, '#A9A1BA', { at: [fp.x, fy, fp.z], scale: [1.3, 0.7, 1.1] }, 8)]), bag))
     this.frogHome.set(fp.x, fy + 0.35, fp.z)
     this.frog.root.position.copy(this.frogHome)
     this.frog.root.rotation.y = phi(CREEK.at) + Math.PI / 2
@@ -429,7 +427,7 @@ export class MountainBike implements World3D {
         const r = 0.55 + (i % 3) * 0.12
         berries.push(P.sphere(0.07, i % 4 ? '#5A6FD6' : '#7E5BC9', { at: [bx + Math.sin(u) * r, by + 0.35 + ((i * 7) % 5) * 0.14, bz + Math.cos(u) * r] }, 6))
       }
-      scene.add(solidMix(bush, berries, bag, 2))
+      scene.add(solidMix(bush, berries, bag))
     }
     this.hare = new Hare(bag)
     this.placeHare()
@@ -514,7 +512,6 @@ export class MountainBike implements World3D {
     this.tall = h > w
     this.wheel.setSize(w, h)
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.camYaw = this.camWant()
     this.rig.setShot(this.shot(), true)
   }

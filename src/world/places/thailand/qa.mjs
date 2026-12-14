@@ -910,6 +910,24 @@ export const pacing = [
 /** Filmed moments (scripts/qa-motion.mjs): the core verbs, driven the way a child would. */
 export const motion = []
 
+// The character lab. Select the face tiles by name to check the sheet, the live rig and the link together.
+motion.push({
+  name: 'expression-sheet',
+  seconds: 10,
+  setup: async (page, base) => {
+    await page.goto(`${base}#/world/characters/patient-puppy?expression=curious&shot=face&zoom=1.35&pitch=2&bg=lavender`)
+    await page.waitForFunction(() => document.querySelectorAll('.cl-faces img').length === 9, null, { timeout: 20000 })
+    await page.waitForTimeout(500)
+  },
+  act: async (page) => {
+    for (const face of ['Focused', 'Worried', 'Wince', 'Surprised', 'Relieved', 'Delighted', 'Wink', 'Neutral']) {
+      await page.waitForTimeout(1000)
+      await page.locator('.cl-faces').getByText(face, { exact: true }).click()
+      await page.waitForFunction((f) => window.__thaiCastQA?.().expression === f && (new URLSearchParams(location.hash.split('?')[1]).get('expression') ?? 'neutral') === f, face.toLowerCase(), { timeout: 2000 })
+    }
+  },
+})
+
 // The Thailand map (3D, activities/hub/map/): the board with everything alive on it, a few things poked (the elephants
 // trumpet, the dolphins leap, the cloud rains and leaves a rainbow, the coconut drops), the board swung round with a
 // drag, and a pin tapped (the camera swoops to Krabi and the trip opens).
@@ -929,7 +947,30 @@ const mapTaps = (taps) => async (page) => {
     await page.waitForTimeout(wait)
   }
 }
+// Same touch drag at every screen size. Space moves over time, so fast machines don't finish the
+// whole gesture between two frames. Start in the open sky once the entrance has settled.
+const mapTouch = async (page) => {
+  await page.waitForTimeout(2100)
+  await page.evaluate(async () => {
+    const x = innerWidth * 0.82, y = innerHeight * 0.32
+    const target = document.elementFromPoint(x, y)
+    const send = (type, dx, dy) => target.dispatchEvent(new PointerEvent(type, {
+      bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 2, isPrimary: true,
+      clientX: x + dx, clientY: y + dy, buttons: type === 'pointerup' ? 0 : 1,
+    }))
+    send('pointerdown', 0, 0)
+    const start = performance.now()
+    for (;;) {
+      const t = Math.min(1, (performance.now() - start) / 2200)
+      send('pointermove', -145 * Math.sin(Math.PI * t), 42 * Math.sin(2 * Math.PI * t))
+      if (t === 1) break
+      await new Promise(requestAnimationFrame)
+    }
+    send('pointerup', 0, 0)
+  })
+}
 motion.push(
+  thaiMap('thai-map-touch', 5, mapTouch),
   thaiMap('thai-map-alive', 5, async (page) => page.waitForTimeout(5000)),
   thaiMap('thai-map-pokes', 11, mapTaps([['poke:elephant', 2300], ['poke:dolphins', 1900], ['poke:clouds', 4200], ['poke:palm', 2200]])),
   thaiMap('thai-map-spin', 5, async (page) => {
@@ -959,6 +1000,7 @@ const bangkokMap = (name, seconds, act) => ({
   act,
 })
 motion.push(
+  bangkokMap('bangkok-map-touch', 5, mapTouch),
   bangkokMap('bangkok-map-alive', 6, async (page) => page.waitForTimeout(6000)),
   bangkokMap('bangkok-map-pokes', 13, mapTaps([['spot:asiatique', 3000], ['spot:chinatown', 1700], ['spot:flowers', 1600], ['spot:port', 2500], ['spot:krachao', 2600], ['train', 1600]])),
   // The city's own things: the pink taxi zips, the fruit boat spins.

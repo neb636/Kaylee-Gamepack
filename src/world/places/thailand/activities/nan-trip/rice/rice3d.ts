@@ -408,7 +408,7 @@ export class RiceFarm extends Stage {
     this.put(this.ji, 0.9, 0, -1.0, 'stand', 180)
     this.nick.root.userData.pick = 'family:nick'
     this.ji.root.userData.pick = 'family:ji'
-    this.phone = solid(merge([P.rbox(0.09, 0.15, 0.015, 0.012, PAL.hotpink, {}), P.box(0.075, 0.12, 0.004, '#3A3350', { at: [0, 0, -0.009] })]), bag, 1)
+    this.phone = solid(merge([P.rbox(0.09, 0.15, 0.015, 0.012, PAL.hotpink, {}), P.box(0.075, 0.12, 0.004, '#3A3350', { at: [0, 0, -0.009] })]), bag)
     this.phone.position.set(0.1, this.ji.height * 0.66, 0.3)
     this.phone.visible = false
     this.ji.root.add(this.phone)
@@ -434,11 +434,11 @@ export class RiceFarm extends Stage {
     // Mud spots for the wallow, stuck on her front.
     const front = kaylee.rig.front!
     const spots: V3[] = [[0.08, 0.3], [-0.1, 0.23], [0.02, 0.21], [0.06, 0.41], [-0.06, 0.38]].map(([x, y]) => [x, y, front(x, y)])
-    this.mud = solid(merge(spots.map(([x, y, z], k) => P.sphere(0.04 + (k % 2) * 0.015, '#8A6A4F', { at: [x, y, z], scale: [1, 0.8, 0.5] }, 8))), bag, 0)
+    this.mud = solid(merge(spots.map(([x, y, z], k) => P.sphere(0.04 + (k % 2) * 0.015, '#8A6A4F', { at: [x, y, z], scale: [1, 0.8, 0.5] }, 8))), bag)
     this.mud.visible = false
     kaylee.rig.body.add(this.mud)
     // Straw on Dad's head (the harvest's silly moment).
-    this.nickHat = solid(merge([P.sphere(0.2, STRAW, { scale: [1.2, 0.45, 1.1] }, 12), ...Array.from({ length: 8 }, (_, k) => P.cone(0.025, 0.24, k % 2 ? '#D9AE52' : STRAW, { at: [Math.cos(k) * 0.16, 0.02, Math.sin(k) * 0.14], rot: [Math.sin(k * 1.7) * 1.2, 0, Math.cos(k * 1.7) * 1.2] }, 4))]), bag, 1.5)
+    this.nickHat = solid(merge([P.sphere(0.2, STRAW, { scale: [1.2, 0.45, 1.1] }, 12), ...Array.from({ length: 8 }, (_, k) => P.cone(0.025, 0.24, k % 2 ? '#D9AE52' : STRAW, { at: [Math.cos(k) * 0.16, 0.02, Math.sin(k) * 0.14], rot: [Math.sin(k * 1.7) * 1.2, 0, Math.cos(k * 1.7) * 1.2] }, 4))]), bag)
     this.nickHat.position.set(0, this.nick.rig.face.headY + this.nick.rig.face.R * 0.95, 0)
     this.nickHat.visible = false
     this.nick.rig.head.add(this.nickHat)
@@ -454,10 +454,10 @@ export class RiceFarm extends Stage {
 
     // ---- The rice: every hill, and the three instanced shapes ----
     this.hills = HILLS.map((h, i) => ({ i, ...h, planted: false, pop: 0, wait: 0, wet: 1, spring: 1, lx: 0, lz: 0, vx: 0, vz: 0, twitch: 1, cut: false, cutK: 1, phase: Math.random() * 6, turn: Math.random() * 6, shade: Math.random() * 2 - 1, droop: Math.random() * Math.PI * 2, eaten: 0, eatIn: -1 }))
-    this.blades = new Instanced(bladesGeometry(), this.hills.length, 1, bag)
-    this.heads = new Instanced(headsGeometry(), this.hills.length, 0.8, bag)
-    this.stubble = new Instanced(stubbleGeometry(), this.hills.length, 1, bag)
-    for (const x of [this.blades, this.heads, this.stubble]) scene.add(x.mesh, x.hull)
+    this.blades = new Instanced(bladesGeometry(), this.hills.length, bag)
+    this.heads = new Instanced(headsGeometry(), this.hills.length, bag)
+    this.stubble = new Instanced(stubbleGeometry(), this.hills.length, bag)
+    for (const x of [this.blades, this.heads, this.stubble]) scene.add(x.mesh)
     // (In the golden look: the leaves' shadows are enough, and the sun's shadows stay sharp round the farm.)
     this.heads.mesh.userData.castShadow = false
     scene.userData.sunReach = { at: new Vector3(0, 0.5, -0.6), r: 11.5 }
@@ -475,7 +475,7 @@ export class RiceFarm extends Stage {
       this.sheaves.push({ root, from: new Vector3(), to: new Vector3(), t: 1, on: false, toRack: false })
     }
     // The rain cloud: a plump little cloud with a grey-lavender belly and a sleepy, happy face.
-    this.cloud = solid(merge([P.sphere(0.6, '#FFFFFF', { scale: [1.6, 0.7, 1] }), P.sphere(0.45, '#FFFFFF', { at: [0.55, 0.22, 0.05] }), P.sphere(0.42, '#F4F2FA', { at: [-0.55, 0.12, 0] }), P.sphere(0.55, '#D9D3EA', { at: [0, -0.2, 0], scale: [1.75, 0.42, 0.95] }), ...[-1, 1].map((s) => P.sphere(0.055, PAL.ink, { at: [s * 0.22, 0.08, 0.6], scale: [1, 1.2, 0.5] }, 8)), ...[-1, 1].map((s) => P.sphere(0.07, '#FFB3CF', { at: [s * 0.4, -0.04, 0.55], scale: [1, 0.6, 0.4] }, 8)), P.torus(0.07, 0.016, PAL.ink, { at: [0, -0.04, 0.6], rot: [0, 0, Math.PI] }, Math.PI)]), bag, 2)
+    this.cloud = solid(merge([P.sphere(0.6, '#FFFFFF', { scale: [1.6, 0.7, 1] }), P.sphere(0.45, '#FFFFFF', { at: [0.55, 0.22, 0.05] }), P.sphere(0.42, '#F4F2FA', { at: [-0.55, 0.12, 0] }), P.sphere(0.55, '#D9D3EA', { at: [0, -0.2, 0], scale: [1.75, 0.42, 0.95] }), ...[-1, 1].map((s) => P.sphere(0.055, PAL.ink, { at: [s * 0.22, 0.08, 0.6], scale: [1, 1.2, 0.5] }, 8)), ...[-1, 1].map((s) => P.sphere(0.07, '#FFB3CF', { at: [s * 0.4, -0.04, 0.55], scale: [1, 0.6, 0.4] }, 8)), P.torus(0.07, 0.016, PAL.ink, { at: [0, -0.04, 0.6], rot: [0, 0, Math.PI] }, Math.PI)]), bag)
     this.cloud.visible = false
     scene.add(this.cloud)
     this.splash = new Floaters(new IcosahedronGeometry(0.5, 0), ['#CDEBFA', '#FFFFFF', '#A9D8F2'], 160, bag, 7, 0.4)
@@ -542,18 +542,18 @@ export class RiceFarm extends Stage {
     // ---- The threshing: the bundle she swings (its stalks at her hands, the heads at the far end), the straw she
     // tosses, the heap turned white, and the kratip that pops out of the basket ----
     const pitch = new Group()
-    const heads = solid(merge([P.sphere(0.12, '#F5C84A', { at: [0.5, -0.02, 0], scale: [1, 0.8, 1.1] }, 10)]), bag, 2)
-    pitch.add(solid(merge([P.cyl(0.07, 0.1, 0.5, STRAW, { at: [0.25, 0, 0], rot: [0, 0, Math.PI / 2] }, 10), P.torus(0.078, 0.018, '#B5823F', { at: [0.2, 0, 0], rot: [0, Math.PI / 2, 0] })]), bag, 2), heads)
+    const heads = solid(merge([P.sphere(0.12, '#F5C84A', { at: [0.5, -0.02, 0], scale: [1, 0.8, 1.1] }, 10)]), bag)
+    pitch.add(solid(merge([P.cyl(0.07, 0.1, 0.5, STRAW, { at: [0.25, 0, 0], rot: [0, 0, Math.PI / 2] }, 10), P.torus(0.078, 0.018, '#B5823F', { at: [0.2, 0, 0], rot: [0, Math.PI / 2, 0] })]), bag), heads)
     const heldRoot = new Group()
     heldRoot.add(pitch)
     heldRoot.visible = false
     scene.add(heldRoot)
     this.held = { root: heldRoot, pitch, heads }
-    const tossed = solid(merge([P.cyl(0.07, 0.1, 0.5, STRAW, { rot: [0, 0, Math.PI / 2] }, 10), ...Array.from({ length: 6 }, (_, k) => P.cone(0.02, 0.2, k % 2 ? '#D9AE52' : STRAW, { at: [0.25, Math.sin(k) * 0.05, Math.cos(k) * 0.05], rot: [0, 0, -Math.PI / 2 + Math.sin(k * 2) * 0.5] }, 4))]), bag, 2)
+    const tossed = solid(merge([P.cyl(0.07, 0.1, 0.5, STRAW, { rot: [0, 0, Math.PI / 2] }, 10), ...Array.from({ length: 6 }, (_, k) => P.cone(0.02, 0.2, k % 2 ? '#D9AE52' : STRAW, { at: [0.25, Math.sin(k) * 0.05, Math.cos(k) * 0.05], rot: [0, 0, -Math.PI / 2 + Math.sin(k * 2) * 0.5] }, 4))]), bag)
     tossed.visible = false
     scene.add(tossed)
     this.straw = { root: tossed, from: new Vector3(), t: 1 }
-    this.whiteHeap = solid(merge([P.sphere(0.45, '#FFFCF2', { scale: [1, 0.55, 1] }, 20), ...Array.from({ length: 7 }, (_, k) => P.sphere(0.03, '#FFFFFF', { at: [Math.cos(k * 0.9) * 0.28, 0.2, Math.sin(k * 0.9) * 0.28] }, 6))]), bag, 0)
+    this.whiteHeap = solid(merge([P.sphere(0.45, '#FFFCF2', { scale: [1, 0.55, 1] }, 20), ...Array.from({ length: 7 }, (_, k) => P.sphere(0.03, '#FFFFFF', { at: [Math.cos(k * 0.9) * 0.28, 0.2, Math.sin(k * 0.9) * 0.28] }, 6))]), bag)
     this.whiteHeap.position.y = 0.33
     this.whiteHeap.visible = false
     this.farm.basket.root.add(this.whiteHeap)
@@ -562,11 +562,11 @@ export class RiceFarm extends Stage {
     this.kratip.root.visible = false
     this.farm.basket.root.add(this.kratip.root)
     // ---- On the deck: a ball of sticky rice on its way to her mouth, and the grain stuck on her cheek ----
-    this.ball = solid(merge([P.sphere(0.035, '#FFFCF2', {}, 10)]), bag, 1)
+    this.ball = solid(merge([P.sphere(0.035, '#FFFCF2', {}, 10)]), bag)
     this.ball.visible = false
     scene.add(this.ball)
     const fr = kaylee.rig.face
-    this.cheekGrain = solid(merge([P.sphere(0.018, '#FFFFFF', { scale: [1.3, 0.8, 0.8] }, 8)]), bag, 1)
+    this.cheekGrain = solid(merge([P.sphere(0.018, '#FFFFFF', { scale: [1.3, 0.8, 0.8] }, 8)]), bag)
     this.cheekGrain.position.set(fr.R * 0.5, fr.headY - fr.R * 0.22, fr.R * 0.86)
     this.cheekGrain.visible = false
     kaylee.rig.head.add(this.cheekGrain)

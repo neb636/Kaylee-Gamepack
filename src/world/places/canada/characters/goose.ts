@@ -8,6 +8,7 @@
 // (soaked), or one squeezed shut under pink foam (sudsy). Gus pulls them at the rink as the team grows.
 import { Group, Vector3, type Object3D } from 'three'
 import type { Silly } from '../../../engine3d/characters/face'
+import { toyEyes, type EyePatch } from '../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../engine3d/geo'
 import { stickParts } from '../story/props'
@@ -22,6 +23,7 @@ const BLACK = '#2B2330'
 const WHITE = '#FFFFFF'
 
 export interface GooseOpts {
+  eye?: EyePatch
   height?: number
   /** Their speaker in cast.json ('gus'); none for the rest of the team. */
   voice?: string
@@ -50,7 +52,6 @@ export class Goose extends ToyActor {
   ) {
     super(o.height ?? 0.95, o.voice)
     const H = this.height
-    const px = 2.2
     // The body: a fat egg lying a little forward, a cream chest and rump, a stubby tail, black feet.
     this.body.add(
       solid(
@@ -63,7 +64,6 @@ export class Goose extends ToyActor {
           ...[-1, 1].map((s) => P.cyl(0.025 * H, 0.03 * H, 0.1 * H, BLACK, { at: [s * 0.1 * H, 0.08 * H, 0] }, 6)),
         ]),
         bag,
-        px,
       ),
     )
     // The wings, folded along the sides (pivots at the shoulders).
@@ -72,12 +72,12 @@ export class Goose extends ToyActor {
       [this.wingR, 1],
     ] as const) {
       g.position.set(s * 0.22 * H, 0.4 * H, 0)
-      g.add(solid(P.sphere(0.2 * H, WING, { at: [s * 0.03 * H, -0.1 * H, -0.06 * H], scale: [0.32, 0.85, 1.25] }, 12), bag, px))
+      g.add(solid(P.sphere(0.2 * H, WING, { at: [s * 0.03 * H, -0.1 * H, -0.06 * H], scale: [0.32, 0.85, 1.25] }, 12), bag))
       this.body.add(g)
     }
     if (o.stick) {
       const c = CANADA_COLORS.geese
-      this.wingR.add(solid(merge(stickParts({ hand: [0.07 * H, -0.12 * H, 0.14 * H], heel: [0.07 * H, -0.39 * H, 0.3 * H], len: 0.6 * H, w: 0.034 * H, blade: 0.2 * H, shaft: c, color: c })), bag, 1.6))
+      this.wingR.add(solid(merge(stickParts({ hand: [0.07 * H, -0.12 * H, 0.14 * H], heel: [0.07 * H, -0.39 * H, 0.3 * H], len: 0.6 * H, w: 0.034 * H, blade: 0.2 * H, shaft: c, color: c })), bag))
     }
     // The long neck and the head, on a pivot at the front of the body.
     this.neck.position.set(0, 0.42 * H, 0.13 * H)
@@ -94,24 +94,12 @@ export class Goose extends ToyActor {
       P.cone(0.062 * H, 0.17 * H, BLACK, { at: [0, headY - 0.005 * H, 0.2 * H], rot: [Math.PI / 2, 0, 0], scale: [1.25, 1, 0.55] }, 10),
     ]
     if (o.captain) neckParts.push(P.torus(0.075 * H, 0.028 * H, CANADA_COLORS.geese, { at: [0, 0.1 * H, 0.012 * H], rot: [Math.PI / 2 - 0.12, 0, 0] }))
-    this.neck.add(solid(merge(neckParts), bag, px))
+    this.neck.add(solid(merge(neckParts), bag))
+    this.eyes = toyEyes(this.neck, bag, o.captain ? 'gus' : 'goose', { R, x: 0.075 * H, y: headY + 0.041 * H, size: 0.039 * H }, o.eye)
     // The lower bill, on its hinge.
     this.bill.position.set(0, headY - 0.03 * H, 0.13 * H)
-    this.bill.add(solid(P.cone(0.05 * H, 0.14 * H, '#3A3140', { at: [0, -0.012 * H, 0.06 * H], rot: [Math.PI / 2, 0, 0], scale: [1.2, 1, 0.4] }, 8), bag, 1.4))
+    this.bill.add(solid(P.cone(0.05 * H, 0.14 * H, '#3A3140', { at: [0, -0.012 * H, 0.06 * H], rot: [Math.PI / 2, 0, 0], scale: [1.2, 1, 0.4] }, 8), bag))
     this.neck.add(this.bill)
-    // Eyes: white with a big dark middle and a shine, so they read on the black head.
-    this.eyes = new Group()
-    this.eyes.position.set(0, headY + 0.035 * H, 0.03 * H)
-    const eye: ReturnType<typeof P.sphere>[] = []
-    for (const s of [-1, 1]) {
-      const x = s * 0.075 * H
-      const z = 0.118 * H
-      eye.push(P.sphere(0.042 * H, WHITE, { at: [x, 0, z], scale: [1, 1.15, 0.45] }, 10))
-      eye.push(P.sphere(0.027 * H, BLACK, { at: [x, -0.002 * H, z + 0.014 * H], scale: [1, 1.15, 0.4] }, 8))
-      eye.push(P.sphere(0.01 * H, WHITE, { at: [x + 0.008 * H, 0.012 * H, z + 0.024 * H] }, 6))
-    }
-    this.eyes.add(solidMix([], eye, bag, 0))
-    this.neck.add(this.eyes)
     this.body.add(this.neck)
     this.spots.hat.position.copy(this.headAt)
     this.spots.hat.userData = { R }
@@ -153,12 +141,12 @@ export class Goose extends ToyActor {
     ]
     if (kind === 'dazzled') {
       // Huge round eyes with tiny pin pupils: the brightest thing she ever saw.
-      root.add(solidMix([white(-1, 1.6), white(1, 1.6)], [...pupil(-1, 1.6, 0, 0, 0.22), ...pupil(1, 1.6, 0, 0, 0.22)], this.bag, 1.6))
+      root.add(solidMix([white(-1, 1.6), white(1, 1.6)], [...pupil(-1, 1.6, 0, 0, 0.22), ...pupil(1, 1.6, 0, 0, 0.22)], this.bag))
     } else if (kind === 'dizzy') {
       // Two rings in each eye on a disc that turns.
-      root.add(solidMix([white(-1, 1.35), white(1, 1.35)], [], this.bag, 1.6))
+      root.add(solidMix([white(-1, 1.35), white(1, 1.35)], [], this.bag))
       for (const s of [-1, 1]) {
-        const g = solidMix([], [P.torus(W * 0.85, W * 0.13, BLACK, {}, Math.PI * 1.55), P.torus(W * 0.42, W * 0.13, BLACK, { rot: [0, 0, 2.2] }, Math.PI * 1.6), P.sphere(W * 0.14, BLACK, { scale: [1, 1, 0.4] }, 8)], this.bag, 0)
+        const g = solidMix([], [P.torus(W * 0.85, W * 0.13, BLACK, {}, Math.PI * 1.55), P.torus(W * 0.42, W * 0.13, BLACK, { rot: [0, 0, 2.2] }, Math.PI * 1.6), P.sphere(W * 0.14, BLACK, { scale: [1, 1, 0.4] }, 8)], this.bag)
         g.position.set(s * X, 0, front(1.35) + W * 0.02)
         root.add(g)
         spin.push(g)
@@ -166,17 +154,18 @@ export class Goose extends ToyActor {
     } else if (kind === 'soaked') {
       // One eye up and out, the other down and in, and three drips off the top of the head.
       const drips = [-1, 0, 1].map((k, i) => P.sphere(W * 0.32, '#8FD3F7', { at: [k * X * 0.9, W * (2.1 - i * 0.25), Z - W * 0.6], scale: [0.75, 1.3, 0.75] }, 8))
-      root.add(solidMix([white(-1, 1.2), white(1, 1.2)], [...pupil(-1, 1.2, -0.35, 0.4, 0.5), ...pupil(1, 1.2, -0.25, -0.45, 0.5), ...drips], this.bag, 1.6))
+      root.add(solidMix([white(-1, 1.2), white(1, 1.2)], [...pupil(-1, 1.2, -0.35, 0.4, 0.5), ...pupil(1, 1.2, -0.25, -0.45, 0.5), ...drips], this.bag))
     } else if (kind === 'sudsy') {
       // The right eye squeezed shut (a happy arc), the left one wide, pink foam over the shut one.
       const shut = P.torus(W * 0.75, W * 0.16, BLACK, { at: [X, -W * 0.25, front(1) - W * 0.1] }, Math.PI)
       const foam = [P.sphere(W * 0.95, '#FFE3F0', { at: [X * 1.15, W * 1.25, Z - W * 0.2] }, 10), P.sphere(W * 0.7, WHITE, { at: [X * 0.55, W * 1.5, Z - W * 0.1] }, 10), P.sphere(W * 0.6, '#FFD0E4', { at: [X * 1.6, W * 0.7, Z - W * 0.4] }, 10)]
-      root.add(solidMix([white(-1, 1.25), ...foam], [...pupil(-1, 1.25, 0.1, 0.1, 0.6), shut], this.bag, 1.6))
+      root.add(solidMix([white(-1, 1.25), ...foam], [...pupil(-1, 1.25, 0.1, 0.1, 0.6), shut], this.bag))
     } else {
       // Crossed: both pupils on the bill.
-      root.add(solidMix([white(-1, 1.2), white(1, 1.2)], [...pupil(-1, 1.2, 0.5, -0.3, 0.55), ...pupil(1, 1.2, -0.5, -0.3, 0.55)], this.bag, 1.6))
+      root.add(solidMix([white(-1, 1.2), white(1, 1.2)], [...pupil(-1, 1.2, 0.5, -0.3, 0.55), ...pupil(1, 1.2, -0.5, -0.3, 0.55)], this.bag))
     }
     root.position.copy(this.eyes.position)
+    root.position.z += 0.03 * H
     root.visible = false
     this.neck.add(root)
     return { root, spin }

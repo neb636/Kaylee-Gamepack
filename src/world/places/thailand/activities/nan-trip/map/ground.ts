@@ -3,9 +3,9 @@
 // soft greens that darken up the hills, rice-field patchwork in the valleys, the Nan River with its pale banks (it
 // spills over the edge onto the paper), cream roads with a dashed middle, a soft shadow under every tree and toy. On
 // the paper: little hills doodled like an old picture map and the border with Laos dashed in lilac.
-import { BufferAttribute, BufferGeometry, CanvasTexture, Mesh, MeshToonMaterial, ShaderMaterial, SRGBColorSpace } from 'three'
+import { BufferAttribute, BufferGeometry, Mesh, ShaderMaterial } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
-import { toonGradient } from '../../../../../engine3d/toon'
+import { paintedGround } from '../../../trip/ground'
 import { BOARD, CLIFF_W, heightAt, hillAt, inNan, LAOS_X, PADDIES, wobble, type XZ } from './layout'
 
 /** Ground mesh cells per meter, and painted pixels per meter. */
@@ -50,25 +50,7 @@ export function buildGround(bag: Bag, input: GroundInput) {
       uv.set([c / nx, 1 - r / nz], i * 2)
     }
   }
-  const index = new Uint32Array(nx * nz * 6)
-  let k = 0
-  for (let r = 0; r < nz; r++)
-    for (let c = 0; c < nx; c++) {
-      const a = r * (nx + 1) + c
-      const b = a + nx + 1
-      index.set([a, b, a + 1, a + 1, b, b + 1], k)
-      k += 6
-    }
-  const geo = bag.add(new BufferGeometry())
-  geo.setAttribute('position', new BufferAttribute(pos, 3))
-  geo.setAttribute('uv', new BufferAttribute(uv, 2))
-  geo.setIndex(new BufferAttribute(index, 1))
-  geo.computeVertexNormals()
-  const tex = bag.add(new CanvasTexture(paint(input)))
-  tex.colorSpace = SRGBColorSpace
-  tex.anisotropy = 4
-  const mat = bag.add(new MeshToonMaterial({ map: tex, gradientMap: toonGradient() }))
-  return new Mesh(geo, mat)
+  return paintedGround(bag, nx, nz, pos, uv, paint(input))
 }
 
 function paint({ river, roads, shadows, keep }: GroundInput) {

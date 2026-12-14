@@ -65,7 +65,6 @@ export function buildHomeFlight(bag: Bag): HomeFlight {
         ...Array.from({ length: 9 }, (_, i) => P.box(10 - i * 0.7, 0.05, 0.9, '#FFE0B8', { at: [14 + Math.sin(i * 2.3) * 2, 0.02, -100 + i * 9.5] })),
       ]),
       bag,
-      0,
     ),
   )
   root.add(
@@ -80,7 +79,6 @@ export function buildHomeFlight(bag: Bag): HomeFlight {
         ...rock(36, -60, 3.6, 16, ROCK),
       ]),
       bag,
-      2,
     ),
   )
   // Pink clouds, flat underneath.
@@ -94,7 +92,7 @@ export function buildHomeFlight(bag: Bag): HomeFlight {
     for (let k = 0; k < 4; k++) puffs.push(P.sphere(s * (1 - Math.abs(k - 1.5) * 0.18), CLOUD, { at: [x + (k - 1.5) * s * 1.1, y + (k % 2) * s * 0.35, z], scale: [1, 0.75, 1] }, 10))
     puffs.push(P.sphere(s * 0.95, CLOUD, { at: [x, y - s * 0.3, z], scale: [2.7, 0.3, 1] }, 10))
   }
-  root.add(solid(merge(puffs), bag, 0))
+  root.add(solid(merge(puffs), bag))
   // Their plane (the one from the airport), wheels up: no stairs, a little smaller, nose toward +x.
   const plane = buildPlaneOutside(bag, { wheelsUp: true })
   plane.stairs.removeFromParent()
@@ -106,7 +104,7 @@ export function buildHomeFlight(bag: Bag): HomeFlight {
   root.add(fly)
   // A trail of little puffs behind it.
   const trail = Array.from({ length: 14 }, () => {
-    const m = solid(merge([P.sphere(0.55, '#FFF7F0', {}, 8)]), bag, 0)
+    const m = solid(merge([P.sphere(0.55, '#FFF7F0', {}, 8)]), bag)
     m.visible = false
     root.add(m)
     return m

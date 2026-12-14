@@ -27,7 +27,6 @@ import type { Member } from '../../characters/member'
 import type { AnchorInfo } from '../../../../engine3d/Anchors'
 import type { Shot } from '../../../../engine3d/camera'
 import { merge, P, solid } from '../../../../engine3d/geo'
-import { makeHull } from '../../../../engine3d/outline'
 import { PAL, toon } from '../../../../engine3d/toon'
 import { L } from '../../lines'
 import { sfx } from '../../sfx'
@@ -61,7 +60,7 @@ export const PLANE_ANCHORS: AnchorInfo[] = [
 export type Landing = 'krabi' | 'nan'
 
 /** The flight attendant (a background figure with a line or two): a navy penguin in a pink scarf. */
-export const ATTENDANT: Look = { species: 'penguin', height: 1.32, fur: '#4F5F9E', light: '#FFF6EC', dark: '#FFA640', extras: ['scarf'], lashes: true, eye: { color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, tilt: 7, spacing: 0.825 } }
+export const ATTENDANT: Look = { species: 'penguin', height: 1.32, fur: '#4F5F9E', light: '#FFF6EC', dark: '#FFA640', extras: ['scarf'], lashes: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, tilt: 7, spacing: 0.825 } }
 
 // The cabin (meters; the plane flies toward -x, the window wall is on Kaylee's side at -z, the aisle at +z).
 const WALL_Z = -1.25
@@ -215,8 +214,7 @@ export class PlaneRide extends Stage {
     const span = (WINDOWS[WINDOWS.length - 1] - WINDOWS[0]) / 2 + 1.6
     const mid = (WINDOWS[WINDOWS.length - 1] + WINDOWS[0]) / 2
     // The floor, the aisle's runner with little dots, the ceiling with its light strip, the far wall (its windows
-    // painted on: only Kaylee's side looks out) and the galley at the back with its pink curtain. The big surfaces have
-    // no ink line (the camera stands inside them); the curtain does.
+    // painted on: only Kaylee's side looks out) and the galley at the back with its pink curtain.
     cabin.add(
       solid(
         merge([
@@ -233,7 +231,6 @@ export class PlaneRide extends Stage {
           P.box(0.14, CEIL, FAR_Z - AISLE_Z - 0.85, '#EFEAFB', { at: [GALLEY_X + 0.05, CEIL / 2, (FAR_Z + AISLE_Z + 0.85) / 2] }),
         ]),
         bag,
-        0,
       ),
       solid(
         merge([
@@ -241,7 +238,6 @@ export class PlaneRide extends Stage {
           P.box(0.12, 0.12, 2.2, PAL.lavenderDark, { at: [GALLEY_X, 2.28, AISLE_Z] }),
         ]),
         bag,
-        2,
       ),
     )
     // The window wall, with a real hole for every window: what's outside is outside.
@@ -280,17 +276,17 @@ export class PlaneRide extends Stage {
       for (const z of [1.72, 2.38, 3.04]) scenery.push(...armrest(x, z))
     }
     for (const z of [-1.1, -0.4, 0.36, 1.04]) scenery.push(...armrest(0, z))
-    cabin.add(solid(merge(scenery), bag, 2))
+    cabin.add(solid(merge(scenery), bag))
     for (const id of WHO) {
       const g = this.seats[id]
       g.position.set(0, 0, SEATS[id])
-      g.add(solid(merge(seat(0, 0)), bag, 2))
+      g.add(solid(merge(seat(0, 0)), bag))
       cabin.add(g)
     }
     // The row in front, cut low like the house's walls so the camera sees in: their seat backs with the trays and
     // the seat-back screens on top.
-    cabin.add(solid(merge(Object.values(SEATS).flatMap((z) => [P.rbox(0.2, TRAY_Y + 0.02, 0.6, 0.07, '#A792EE', { at: [FRONT_X - 0.1, (TRAY_Y + 0.02) / 2, z] }), P.box(0.03, 0.12, 0.4, '#8E7FC9', { at: [FRONT_X + 0.005, TRAY_Y - 0.15, z] })])), bag, 2))
-    cabin.add(solid(merge([P.rbox(span * 2, 0.5, 0.72, 0.1, '#EFEAFB', { at: [mid, 2.32, WALL_Z + 0.36] })]), bag, 0))
+    cabin.add(solid(merge(Object.values(SEATS).flatMap((z) => [P.rbox(0.2, TRAY_Y + 0.02, 0.6, 0.07, '#A792EE', { at: [FRONT_X - 0.1, (TRAY_Y + 0.02) / 2, z] }), P.box(0.03, 0.12, 0.4, '#8E7FC9', { at: [FRONT_X + 0.005, TRAY_Y - 0.15, z] })])), bag))
+    cabin.add(solid(merge([P.rbox(span * 2, 0.5, 0.72, 0.1, '#EFEAFB', { at: [mid, 2.32, WALL_Z + 0.36] })]), bag))
     // The overhead bins along the window wall, their latches, the panel above Kaylee, the stripe and the window frames.
     cabin.add(
       solid(
@@ -302,36 +298,35 @@ export class PlaneRide extends Stage {
           ...WINDOWS.map((x) => P.torus(0.5, 0.05, '#D9CCFF', { at: [x, WINDOW.y, WALL_Z + 0.01], scale: [WINDOW.w / 1.0, WINDOW.h / 1.0, 1] })),
         ]),
         bag,
-        2,
       ),
     )
     // Seatbelt: a strap over each lap (Kaylee's shows once it's buckled), and her buckle.
-    const strap = () => solid(merge([P.box(0.08, 0.04, 0.5, '#5E5468', { at: [-0.12, 0.56, 0] }), P.box(0.1, 0.05, 0.1, '#D8D2E6', { at: [-0.13, 0.57, 0] })]), bag, 1)
+    const strap = () => solid(merge([P.box(0.08, 0.04, 0.5, '#5E5468', { at: [-0.12, 0.56, 0] }), P.box(0.1, 0.05, 0.1, '#D8D2E6', { at: [-0.13, 0.57, 0] })]), bag)
     const belt = strap()
     belt.visible = false
     this.seats.kaylee.add(belt)
     for (const id of ['ji', 'nick'] as const) this.seats[id].add((this.straps[id] = strap()))
     const buckle = new Group()
     buckle.position.set(-0.16, 0.6, 0)
-    buckle.add(solid(merge([P.rbox(0.1, 0.06, 0.12, 0.02, PAL.gold)]), bag, 1.5))
+    buckle.add(solid(merge([P.rbox(0.1, 0.06, 0.12, 0.02, PAL.gold)]), bag))
     this.seats.kaylee.add(buckle)
     // The shade (slides down over her window).
     const shade = new Group()
     shade.position.set(WINDOW.x, WINDOW.y + WINDOW.h / 2, WALL_Z + 0.03)
-    shade.add(solid(merge([P.box(WINDOW.w + 0.06, WINDOW.h + 0.04, 0.02, '#E8E2F4', { at: [0, -(WINDOW.h + 0.04) / 2, 0] }), P.box(0.16, 0.04, 0.03, PAL.lavenderDark, { at: [0, -WINDOW.h - 0.02, 0.01] })]), bag, 1.5))
+    shade.add(solid(merge([P.box(WINDOW.w + 0.06, WINDOW.h + 0.04, 0.02, '#E8E2F4', { at: [0, -(WINDOW.h + 0.04) / 2, 0] }), P.box(0.16, 0.04, 0.03, PAL.lavenderDark, { at: [0, -WINDOW.h - 0.02, 0.01] })]), bag))
     shade.scale.y = 0.05
     cabin.add(shade)
     // Her tray, hinged on the seat in front (stowed: up against it; open: flat in front of her).
     const tray = new Group()
     tray.position.set(FRONT_X, TRAY_Y, SEATS.kaylee)
-    tray.add(solid(merge([P.rbox(0.42, 0.03, 0.5, 0.02, '#E8E2F4', { at: [0.21, 0, 0] }), P.torus(0.05, 0.008, '#C9C1E6', { at: [0.3, 0.017, 0.12], rot: [Math.PI / 2, 0, 0] })]), bag, 1.5))
+    tray.add(solid(merge([P.rbox(0.42, 0.03, 0.5, 0.02, '#E8E2F4', { at: [0.21, 0, 0] }), P.torus(0.05, 0.008, '#C9C1E6', { at: [0.3, 0.017, 0.12], rot: [Math.PI / 2, 0, 0] })]), bag))
     tray.rotation.z = -Math.PI / 2
     cabin.add(tray)
     // The seat-back screen, standing up from the seat in front of her, facing her.
     const screenFrame = new Group()
     screenFrame.position.set(FRONT_X - 0.07, TRAY_Y + 0.13, SEATS.kaylee)
     screenFrame.rotation.z = 0.42
-    screenFrame.add(solid(merge([P.rbox(0.06, 0.3, 0.42, 0.03, PAL.ink, { at: [0, 0, 0] })]), bag, 1.5))
+    screenFrame.add(solid(merge([P.rbox(0.06, 0.3, 0.42, 0.03, PAL.ink, { at: [0, 0, 0] })]), bag))
     const screen = new Mesh(bag.add(new PlaneGeometry(0.37, 0.26)), bag.add(new MeshBasicMaterial({ color: '#1F2A55' })))
     screen.position.set(0.035, 0, 0)
     screen.rotation.y = Math.PI / 2
@@ -341,7 +336,7 @@ export class PlaneRide extends Stage {
     const knob = (x: number, parts: Parameters<typeof merge>[0]) => {
       const g = new Group()
       g.position.set(x, PSU_Y, SEATS.kaylee + 0.15)
-      g.add(solid(merge(parts), bag, 1.5))
+      g.add(solid(merge(parts), bag))
       cabin.add(g)
       return g
     }
@@ -386,7 +381,6 @@ export class PlaneRide extends Stage {
           P.cyl(0.09, 0.09, 0.08, PAL.mint, { at: [-0.1, 0.96, -0.08] }),
         ]),
         bag,
-        2,
       ),
     )
     root.add(cart)
@@ -419,10 +413,9 @@ export class PlaneRide extends Stage {
         P.cyl(7, 7, 20, '#C9C1E6', { at: [60, 7, -46], rot: [0, 0, Math.PI / 2], scale: [1, 0.5, 1] }),
       ]),
       bag,
-      0,
     )
     this.runway.add(ground)
-    for (let x = -60; x <= 60; x += 6) this.runwayDashes.add(solid(merge([P.box(3, 0.02, 0.3, PAL.cream, { at: [x, 0.07, -2] })]), bag, 0))
+    for (let x = -60; x <= 60; x += 6) this.runwayDashes.add(solid(merge([P.box(3, 0.02, 0.3, PAL.cream, { at: [x, 0.07, -2] })]), bag))
     this.runway.add(this.runwayDashes)
     outside.add(this.runway)
     if (this.landing === 'nan') this.buildNan()
@@ -435,7 +428,7 @@ export class PlaneRide extends Stage {
   private buildKrabi() {
     const { bag } = this
     // Krabi: the sea, the first rock islands standing straight out of it, a strip of beach and the runway.
-    this.krabi.add(solid(merge([P.box(800, 0.1, 500, '#5FC7B4', { at: [0, -0.06, -260] }), P.box(800, 0.12, 30, '#A9E3B8', { at: [0, 0, 12] }), P.box(800, 0.14, 14, '#B9B4CC', { at: [0, 0.02, 2] }), P.box(800, 0.13, 3, '#FBE3B8', { at: [0, 0.01, -4.5] })]), bag, 0))
+    this.krabi.add(solid(merge([P.box(800, 0.1, 500, '#5FC7B4', { at: [0, -0.06, -260] }), P.box(800, 0.12, 30, '#A9E3B8', { at: [0, 0, 12] }), P.box(800, 0.14, 14, '#B9B4CC', { at: [0, 0.02, 2] }), P.box(800, 0.13, 3, '#FBE3B8', { at: [0, 0.01, -4.5] })]), bag))
     const karsts = []
     for (let i = 0; i < 14; i++) {
       // The first ones close by, so they rise past the window as the plane comes down: lumpy towers with a dark notch
@@ -451,7 +444,7 @@ export class PlaneRide extends Stage {
         P.sphere(r * 0.95, '#6FBF7F', { at: [x, h, z], scale: [1, 0.55, 1] }, 14),
       )
     }
-    this.krabi.add(solid(merge(karsts), bag, 2))
+    this.krabi.add(solid(merge(karsts), bag))
   }
 
   /** Nan: a small airport in a green valley, rice fields shining with rain water, and a ring of round green mountains
@@ -460,7 +453,7 @@ export class PlaneRide extends Stage {
     const { bag } = this
     const fields = []
     for (let i = 0; i < 18; i++) fields.push(P.box(8.6, 0.05, 7, i % 3 ? '#8FD6B0' : '#A8DCEB', { at: [-80 + i * 9.5, 0.02, -16 - (i % 2) * 8] }))
-    this.krabi.add(solid(merge([P.box(800, 0.1, 500, '#9ED9A6', { at: [0, -0.06, -260] }), P.box(800, 0.12, 30, '#A9E3B8', { at: [0, 0, 12] }), P.box(800, 0.14, 14, '#B9B4CC', { at: [0, 0.02, 2] }), ...fields]), bag, 0))
+    this.krabi.add(solid(merge([P.box(800, 0.1, 500, '#9ED9A6', { at: [0, -0.06, -260] }), P.box(800, 0.12, 30, '#A9E3B8', { at: [0, 0, 12] }), P.box(800, 0.14, 14, '#B9B4CC', { at: [0, 0.02, 2] }), ...fields]), bag))
     const hills = []
     for (let i = 0; i < 16; i++) {
       // The near ones low, so they rise past the window as the plane comes down; the far ones big.
@@ -471,7 +464,7 @@ export class PlaneRide extends Stage {
       hills.push(P.sphere(r, i % 2 ? '#6FBF7F' : '#7FCB8F', { at: [x, 0, z], scale: [1, h / r, 0.8] }, 16))
       if (i % 3 === 0) hills.push(P.sphere(r * 0.45, '#FFFFFF', { at: [x + r * 0.2, h * 0.92, z], scale: [1.6, 0.45, 0.8] }, 10))
     }
-    this.krabi.add(solid(merge(hills), bag, 2))
+    this.krabi.add(solid(merge(hills), bag))
   }
 
   private buildRest() {
@@ -483,7 +476,7 @@ export class PlaneRide extends Stage {
     // Fat toon clouds all around, flat underneath (they drift past the window as the plane flies).
     for (let i = 0; i < 16; i++) {
       const puffs = [0, 1, 2, 3, 4].map((k) => P.sphere(1.3 + ((i + k) % 3) * 0.55, '#FFFFFF', { at: [k * 1.4 - 2.8, Math.sin(k * 2 + i) * 0.35 + (k % 2) * 0.5, (k % 2) * 0.8 - 0.4], scale: [1, 0.78, 1] }, 9))
-      const g = solid(merge([...puffs, P.cyl(3.6, 3.6, 0.6, '#F4F0FF', { at: [0, -0.9, 0], scale: [1.3, 1, 0.55] }, 14)]), bag, 1.5)
+      const g = solid(merge([...puffs, P.cyl(3.6, 3.6, 0.6, '#F4F0FF', { at: [0, -0.9, 0], scale: [1.3, 1, 0.55] }, 14)]), bag)
       g.position.set(-70 + i * 9.5, -6 + (i % 5) * 3.2, -9 - (i % 4) * 8)
       outside.add(g)
       this.clouds.push({ g, speed: 9 + (i % 3) * 3 })
@@ -491,10 +484,10 @@ export class PlaneRide extends Stage {
     // A V of storks: white with black wing tips, long red beaks and legs trailing, wings that flap.
     for (let i = 0; i < 5; i++) {
       const s = new Group()
-      s.add(solid(merge([P.sphere(0.25, '#FFFFFF', { scale: [1.6, 0.8, 0.8] }), P.capsule(0.06, 0.3, '#FFFFFF', { at: [-0.45, 0.06, 0], rot: [0, 0, Math.PI / 2] }), P.sphere(0.09, '#FFFFFF', { at: [-0.68, 0.08, 0] }), P.cone(0.04, 0.34, '#FF6F5E', { at: [-0.9, 0.06, 0], rot: [0, 0, Math.PI / 2] }), ...[-1, 1].map((sz) => P.cyl(0.015, 0.015, 0.5, '#FF6F5E', { at: [0.55, -0.04, sz * 0.05], rot: [0, 0, Math.PI / 2] })), P.sphere(0.02, PAL.ink, { at: [-0.72, 0.12, 0.07] })]), bag, 1.5))
+      s.add(solid(merge([P.sphere(0.25, '#FFFFFF', { scale: [1.6, 0.8, 0.8] }), P.capsule(0.06, 0.3, '#FFFFFF', { at: [-0.45, 0.06, 0], rot: [0, 0, Math.PI / 2] }), P.sphere(0.09, '#FFFFFF', { at: [-0.68, 0.08, 0] }), P.cone(0.04, 0.34, '#FF6F5E', { at: [-0.9, 0.06, 0], rot: [0, 0, Math.PI / 2] }), ...[-1, 1].map((sz) => P.cyl(0.015, 0.015, 0.5, '#FF6F5E', { at: [0.55, -0.04, sz * 0.05], rot: [0, 0, Math.PI / 2] })), P.sphere(0.02, PAL.ink, { at: [-0.72, 0.12, 0.07] })]), bag))
       for (const sz of [-1, 1]) {
         const wing = new Group()
-        wing.add(solid(merge([P.box(0.42, 0.04, 0.85, '#FFFFFF', { at: [0, 0, sz * 0.42] }), P.box(0.3, 0.045, 0.3, PAL.ink, { at: [0.05, 0, sz * 0.75] })]), bag, 1.5))
+        wing.add(solid(merge([P.box(0.42, 0.04, 0.85, '#FFFFFF', { at: [0, 0, sz * 0.42] }), P.box(0.3, 0.045, 0.3, PAL.ink, { at: [0.05, 0, sz * 0.75] })]), bag))
         wing.name = sz < 0 ? 'wingL' : 'wingR'
         s.add(wing)
       }
@@ -541,26 +534,23 @@ export class PlaneRide extends Stage {
     geo.applyMatrix4(new Matrix4().makeBasis(new Vector3(0, 0, 1), new Vector3(1, 0, 0), new Vector3(0, 1, 0)))
     const land = new Mesh(geo, toon('#8FD58F'))
     land.position.y = 0.3
-    const hull = makeHull(geo, 3)
-    bag.add(hull.geometry)
-    land.add(hull)
     this.thailand.add(land)
     this.thailand.add(solid(merge([P.box(2000, 0.1, 2000, '#7FD3E6', { at: [0, -0.05, 0] }), ...PLACES.north.map((ll, i) => {
       const p = this.below(ll, 1.0)
       return P.cone(1.2 + (i % 2) * 0.4, 1.6 + (i % 3) * 0.5, '#B5E6A6', { at: [p.x, p.y, p.z] }, 8)
-    })]), bag, 1.5))
+    })]), bag))
     // Kaylee's crayon: the ear round the northeast bulge, and the eye.
     const ear = new CatmullRomCurve3(ELEPHANT.ear.map((ll) => this.below(ll, 0.55)), true)
     this.thailand.add(new Mesh(bag.add(new TubeGeometry(ear, 64, 0.18, 6, true)), toon('#FF5FA2')))
     const eye = this.below(ELEPHANT.eye, 0.5)
-    this.thailand.add(solid(merge([P.cyl(0.6, 0.6, 0.12, PAL.ink, { at: [eye.x, eye.y, eye.z] }, 18), P.cyl(0.2, 0.2, 0.14, '#FFFFFF', { at: [eye.x + 0.2, eye.y + 0.02, eye.z + 0.2] }, 12)]), bag, 0))
+    this.thailand.add(solid(merge([P.cyl(0.6, 0.6, 0.12, PAL.ink, { at: [eye.x, eye.y, eye.z] }, 18), P.cyl(0.2, 0.2, 0.14, '#FFFFFF', { at: [eye.x + 0.2, eye.y + 0.02, eye.z + 0.2] }, 12)]), bag))
     // Their route down the trunk, dotted, and the two pins.
     const a = this.below(this.route.from, 0.6)
     const b = this.below(this.route.to, 0.6)
     const dots = Array.from({ length: 22 }, (_, i) => P.sphere(0.32, PAL.butter, { at: [a.x + (b.x - a.x) * (i / 21), 0.6, a.z + (b.z - a.z) * (i / 21)], scale: [1, 0.4, 1] }, 8))
-    this.thailand.add(solid(merge([...dots, ...[a, b].map((p) => P.cyl(0.9, 0.9, 0.3, PAL.hotpink, { at: [p.x, 0.7, p.z] }, 16))]), bag, 1.5))
+    this.thailand.add(solid(merge([...dots, ...[a, b].map((p) => P.cyl(0.9, 0.9, 0.3, PAL.hotpink, { at: [p.x, 0.7, p.z] }, 16))]), bag))
     // Their little plane, flying over it (it stays above the camera's point; the map slides under it).
-    this.mini.add(solid(merge([P.capsule(0.55, 2.6, '#FFFFFF', { rot: [0, 0, Math.PI / 2] }), P.box(1.0, 0.16, 4.2, '#E3DAFF'), P.box(0.6, 0.9, 0.12, PAL.hotpink, { at: [1.7, 0.6, 0] }), P.box(0.5, 0.12, 1.6, '#E3DAFF', { at: [1.7, 0.1, 0] })]), bag, 2))
+    this.mini.add(solid(merge([P.capsule(0.55, 2.6, '#FFFFFF', { rot: [0, 0, Math.PI / 2] }), P.box(1.0, 0.16, 4.2, '#E3DAFF'), P.box(0.6, 0.9, 0.12, PAL.hotpink, { at: [1.7, 0.6, 0] }), P.box(0.5, 0.12, 1.6, '#E3DAFF', { at: [1.7, 0.1, 0] })]), bag))
     this.mini.visible = false
     this.outside.add(this.mini)
   }
@@ -685,8 +675,8 @@ export class PlaneRide extends Stage {
     const g = new Group()
     g.add(
       kind === 'juice'
-        ? solid(merge([P.cyl(0.05, 0.04, 0.12, '#FFFFFF', { at: [0, 0.06, 0] }), P.cyl(0.045, 0.045, 0.02, '#FF9F45', { at: [0, 0.1, 0] }), P.cyl(0.006, 0.006, 0.12, PAL.hotpink, { at: [0.02, 0.16, 0], rot: [0, 0, 0.2] })]), this.bag, 1.5)
-        : solid(merge([P.cyl(0.06, 0.06, 0.025, '#E8B067', { at: [0, 0.013, 0] }), ...[0, 2.1, 4.2].map((a) => P.sphere(0.012, '#7A4A2A', { at: [Math.cos(a) * 0.03, 0.028, Math.sin(a) * 0.03] }))]), this.bag, 1.5),
+        ? solid(merge([P.cyl(0.05, 0.04, 0.12, '#FFFFFF', { at: [0, 0.06, 0] }), P.cyl(0.045, 0.045, 0.02, '#FF9F45', { at: [0, 0.1, 0] }), P.cyl(0.006, 0.006, 0.12, PAL.hotpink, { at: [0.02, 0.16, 0], rot: [0, 0, 0.2] })]), this.bag)
+        : solid(merge([P.cyl(0.06, 0.06, 0.025, '#E8B067', { at: [0, 0.013, 0] }), ...[0, 2.1, 4.2].map((a) => P.sphere(0.012, '#7A4A2A', { at: [Math.cos(a) * 0.03, 0.028, Math.sin(a) * 0.03] }))]), this.bag),
     )
     const i = this.snacks.length
     const to = new Vector3(FRONT_X + 0.12 + (i % 2) * 0.17, TRAY_Y + 0.02 + Math.floor(i / 4) * 0.1, SEATS.kaylee - 0.12 + (Math.floor(i / 2) % 2) * 0.22)
@@ -975,7 +965,7 @@ export class PlaneRide extends Stage {
 
   private addZ(who: Who) {
     if (this.zs.length > 6) return
-    this.zMesh ??= solid(merge([P.box(0.16, 0.035, 0.03, PAL.cream, { at: [0, 0.07, 0] }), P.box(0.035, 0.19, 0.03, PAL.cream, { rot: [0, 0, -0.95] }), P.box(0.16, 0.035, 0.03, PAL.cream, { at: [0, -0.07, 0] })]), this.bag, 1.5)
+    this.zMesh ??= solid(merge([P.box(0.16, 0.035, 0.03, PAL.cream, { at: [0, 0.07, 0] }), P.box(0.035, 0.19, 0.03, PAL.cream, { rot: [0, 0, -0.95] }), P.box(0.16, 0.035, 0.03, PAL.cream, { at: [0, -0.07, 0] })]), this.bag)
     const g = this.zMesh.clone()
     g.rotation.y = -Math.PI / 2 + 0.6
     this.scene.add(g)

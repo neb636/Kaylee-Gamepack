@@ -1,21 +1,18 @@
 // The stretchy cheese between a slice and the pan: two strands, each a tube rebuilt every frame from a dozen rings. The
 // longer it gets the thinner its middle (the ends stay thick where they hold on), the more it sags, and it wobbles
 // sideways when her finger swings. Past its length it snaps: boing, each half springs back to the end it was holding
-// (the pan's half into the pan, the slice's half curls up under the slice). One mesh and one outline per tube, so it is
-// a thing in the toon world rather than a line drawn over it (flat lit and outlined in gold, so it stays cheese-yellow).
+// (the pan's half into the pan, the slice's half curls up under the slice). One mesh per
+// tube, flat lit so it stays cheese-yellow.
 import { BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
-import { outlineMaterial } from '../../../../../engine3d/outline'
 
 const RINGS = 14
 const SIDES = 8
 export const CHEESE = '#FFD95A'
-const CHEESE_LINE = '#EDB443'
 
 /** One strand: a closed tube along a list of points, with a radius at each (the first and last are 0, so it's capped). */
 class Tube {
   readonly mesh: Mesh
-  readonly hull: Mesh
   private pos: Float32Array
   private geo: BufferGeometry
 
@@ -36,15 +33,13 @@ class Tube {
     this.geo = geo
     // Flat lit: the toon's lavender shadow band turns thin yellow strands brown.
     this.mesh = new Mesh(geo, bag.add(new MeshBasicMaterial({ color: CHEESE })))
-    // A golden outline (not ink): a thin strand lined in ink reads as a cable, not cheese.
-    this.hull = new Mesh(geo, outlineMaterial(0.8, CHEESE_LINE))
-    this.mesh.frustumCulled = this.hull.frustumCulled = false
-    parent.add(this.mesh, this.hull)
+    this.mesh.frustumCulled = false
+    parent.add(this.mesh)
     this.show(false)
   }
 
   show(on: boolean) {
-    this.mesh.visible = this.hull.visible = on
+    this.mesh.visible = on
   }
 
   set(points: Vector3[], radii: number[]) {

@@ -136,7 +136,7 @@ export class CaveStop implements BayPart {
   constructor(private bay: Bay) {
     const { bag, scene } = bay
     // ---- The hong's ring of cliffs ----
-    scene.add(solid(merge(RING.flatMap((r) => tower(r))), bag, 2.5))
+    scene.add(solid(merge(RING.flatMap((r) => tower(r))), bag))
     // ---- The tunnel: a ceiling that comes down low (drips hang from it), dark walls, dark water ----
     const ceiling: BufferGeometry[] = []
     // The rock block is wider than the walls under it (0.2 past their outer faces) and the walls stop short of its top
@@ -154,14 +154,14 @@ export class CaveStop implements BayPart {
       if (low + 0.6 < ROOF_MAX - 0.05) ceiling.push(P.box(w - 0.1, ROOF_MAX - low - 0.6 + 0.05, 0.82, ROCK, { at: [TUNNEL.x, (low + 0.6 + ROOF_MAX + 0.05) / 2, z + 0.4] }))
       if (Math.round(z / 0.8) % 2 === 0) ceiling.push(P.cone(0.12, 0.45, NOTCH, { at: [TUNNEL.x + ((z * 7) % 1.6) - 0.8, low - 0.2, z + 0.4], rot: [Math.PI, 0, 0] }, 6))
     }
-    // The rock over all of it in one block (stacked slices all the way up drew a ladder of ink lines down its sides).
+    // The rock over all of it in one block.
     ceiling.push(P.box(w, top - ROOF_MAX, TUNNEL.z0 - TUNNEL.z1 + 0.42, ROCK, { at: [TUNNEL.x, (top + ROOF_MAX) / 2, (TUNNEL.z0 + 0.42 + TUNNEL.z1) / 2] }))
     // Jungle on top: round bushes, like the towers' caps (a flat green slab showed from the hong's camera).
     for (let z = TUNNEL.z1 + 1.5; z < TUNNEL.z0; z += 3) ceiling.push(P.sphere(2.6, Math.round(z) % 2 ? JUNGLE : JUNGLE_DARK, { at: [TUNNEL.x + Math.sin(z) * 0.8, top + 0.4, z], scale: [1.3, 0.55, 1] }, 10))
     // Smooth dark walls (the columns behind them are lumpy).
     const wallH = top - 0.5
     for (const s of [-1, 1]) ceiling.push(P.box(0.4, wallH, TUNNEL.z0 - TUNNEL.z1 - 0.2, CAVE, { at: [TUNNEL.x + s * (TUNNEL.half + 0.2), wallH / 2, (TUNNEL.z0 + TUNNEL.z1) / 2] }))
-    scene.add(solid(merge(ceiling), bag, 2))
+    scene.add(solid(merge(ceiling), bag))
     const dark = new Mesh(bag.add(new PlaneGeometry(TUNNEL.half * 2, TUNNEL.z0 - TUNNEL.z1)), bag.add(new MeshBasicMaterial({ color: '#3F5E66', polygonOffset: true, polygonOffsetFactor: -2 })))
     dark.rotation.x = -Math.PI / 2
     dark.position.set(TUNNEL.x, 0.01, (TUNNEL.z0 + TUNNEL.z1) / 2)
@@ -171,9 +171,9 @@ export class CaveStop implements BayPart {
       const g = new Group()
       const roof = tunnelRoof(s.z)
       g.position.set(TUNNEL.x + s.x, roof, s.z)
-      g.add(solid(merge([P.cone(0.2, 0.75, '#8E829F', { at: [0, -0.37, 0], rot: [Math.PI, 0, 0] }, 8), P.cone(0.1, 0.3, '#B9AEC9', { at: [0.18, -0.15, 0.05], rot: [Math.PI, 0, 0] }, 6)]), bag, 1.5))
+      g.add(solid(merge([P.cone(0.2, 0.75, '#8E829F', { at: [0, -0.37, 0], rot: [Math.PI, 0, 0] }, 8), P.cone(0.1, 0.3, '#B9AEC9', { at: [0.18, -0.15, 0.05], rot: [Math.PI, 0, 0] }, 6)]), bag))
       const drop = new Group()
-      drop.add(solid(P.sphere(0.07, '#BFE9FF', { scale: [1, 1.4, 1] }, 8), bag, 1))
+      drop.add(solid(P.sphere(0.07, '#BFE9FF', { scale: [1, 1.4, 1] }, 8), bag))
       drop.visible = false
       scene.add(g, drop)
       this.drips.push({ g, drop, t: -1, next: 2 + Math.random() * 4 })
@@ -192,7 +192,6 @@ export class CaveStop implements BayPart {
             ...[-1, 1].map((s) => P.sphere(0.022, '#FF9DB8', { at: [s * 0.08, -0.1, 0.09] }, 6)),
           ]),
           bag,
-          1.5,
         ),
       )
       this.bats.push(g)
@@ -219,7 +218,7 @@ export class CaveStop implements BayPart {
       for (let l = 0; l < 3; l++) mangroves.push(P.sphere(0.2, l % 2 ? '#6FC488' : '#4FA36A', { at: [bx + Math.sin(l * 2.1) * 0.15, 0.78, bz + Math.cos(l * 2.1) * 0.15], scale: [1, 0.45, 0.6], rot: [0, l * 2.1, 0] }, 7))
     }
     mangroves.push(P.cyl(5, 5.5, 0.4, '#B98E6E', { at: [BANK.x, 0.05, BANK.z], scale: [1, 1, 0.6] }, 14))
-    scene.add(solid(merge(mangroves), bag, 2))
+    scene.add(solid(merge(mangroves), bag))
     // ---- Its animals ----
     this.crabs = [0, 1, 2].map((i) => {
       const c = buildCrab(bag)

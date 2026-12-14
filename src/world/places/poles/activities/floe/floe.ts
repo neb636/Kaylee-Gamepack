@@ -21,7 +21,6 @@ import type { AnchorInfo } from '../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { Bag } from '../../../../engine3d/dispose'
 import { bake, blobShadow, merge, solid } from '../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { Particles } from '../../../../engine3d/particles'
 import { applyBands, makeLights } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
@@ -29,7 +28,7 @@ import { swell } from '../../../../engine3d/water'
 import { dress } from '../../look/look'
 import { PolarSea, skirtGeo } from '../../look/sea'
 import { PolarSky } from '../../look/sky'
-import { driftGeo, ICE_LINE, iceSlab, roundOff } from '../../story/props'
+import { driftGeo, iceSlab, roundOff } from '../../story/props'
 import { Bear } from './bear'
 import { Life, type Critter, type CritterId, type Sea } from './life'
 import { Rider } from './rider'
@@ -392,7 +391,7 @@ export class FloeHop implements World3D {
         parts.push(driftGeo(r, r * 0.42).toNonIndexed().rotateY(k * 1.3).translate(px * far, TOP - 0.02, pz * far))
       }
     }
-    const body = solid(parts.length > 1 ? merge(parts) : ice, this.bag, 2.5, ICE_LINE)
+    const body = solid(parts.length > 1 ? merge(parts) : ice, this.bag)
     const group = new Group()
     const spinner = new Group()
     spinner.add(body)
@@ -628,7 +627,6 @@ export class FloeHop implements World3D {
     this.h = h
     this.tall = h > w
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
 

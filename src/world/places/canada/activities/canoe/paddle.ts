@@ -29,7 +29,6 @@ import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { Driver, type Feel } from '../../../../engine3d/drive'
 import { Bag } from '../../../../engine3d/dispose'
 import { blobShadow, merge, P, solid } from '../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { Particles } from '../../../../engine3d/particles'
 import { applyBands, makeLights, PAL } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
@@ -56,11 +55,11 @@ const HELM = knobs('canoe', 'Paddling to her finger', FILE, {
   accel: { value: 2.6, min: 0.5, max: 8, step: 0.1, label: 'Push per stroke', unit: 'm/s²', note: 'how hard each stroke pushes while the blade is in the water (the average is about two thirds of this)', main: true },
   glide: { value: 0.22, min: 0, max: 1.5, step: 0.01, label: 'Slows between strokes', unit: '/s', note: 'drag while the blade is out of the water: higher = a bigger surge and slow-down with each stroke' },
   coast: { value: 0.3, min: 0.05, max: 1.5, step: 0.01, label: 'Coasting drag', unit: '/s', note: 'how fast it slows down when she lets go (lower = glides further)' },
-  turn: { value: 0.95, min: 0.3, max: 2.5, step: 0.05, label: 'Turn rate', unit: 'rad/s', note: 'how fast it swings round at cruising speed (stopped, half as fast: it never spins on the spot)', main: true },
+  turn: { value: 0.95, min: 0.6, max: 2.5, step: 0.05, label: 'Turn rate', unit: 'rad/s', note: 'how fast it swings round at cruising speed (stopped, half as fast: it never spins on the spot)', main: true },
   grip: { value: 2.6, min: 0.5, max: 10, step: 0.1, label: 'Keel', unit: '/s', note: 'how quickly a sideways slide dies out (low = it skids round turns)', main: true },
   near: { value: 2.6, min: 1, max: 8, step: 0.25, label: 'Crawl when this close', unit: 'm', note: 'her finger this close to the canoe = a slow paddle' },
   far: { value: 16, min: 6, max: 40, step: 0.5, label: 'Full speed from', unit: 'm', note: 'her finger this far ahead = full speed and quick strokes', main: true },
-  dead: { value: 0.14, min: 0, max: 0.5, step: 0.01, label: 'Straight-ahead zone', unit: 'rad', note: 'a finger this close to straight ahead goes straight' },
+  dead: { value: 0.14, min: 0, max: 0.25, step: 0.01, label: 'Straight-ahead zone', unit: 'rad', note: 'a finger this close to straight ahead goes straight' },
   tap: { value: 8, min: 2, max: 20, step: 0.5, label: 'A tap goes', unit: 'm', note: 'a tap on the water sends the canoe this far toward it (or to the spot, if nearer)' },
   camera: { value: 0.4, min: 0, max: 1, step: 0.05, label: 'Camera turns with it', note: '0 = slow and steady, 1 = right behind the canoe all the time' },
 }, { sections: PADDLING })
@@ -427,7 +426,7 @@ export class RedCanoe implements World3D {
     scene.add(this.trout.root)
     // Ice chunks that fall off the glacier when she taps it.
     for (let i = 0; i < 5; i++) {
-      const g = solid(merge([P.rbox(0.9, 0.7, 0.8, 0.18, '#E6F6FD'), P.rbox(0.5, 0.3, 0.5, 0.1, '#BFE6F6', { at: [0.15, 0.3, 0.1] })]), bag, 1.8)
+      const g = solid(merge([P.rbox(0.9, 0.7, 0.8, 0.18, '#E6F6FD'), P.rbox(0.5, 0.3, 0.5, 0.1, '#BFE6F6', { at: [0.15, 0.3, 0.1] })]), bag)
       g.visible = false
       scene.add(g)
       this.chunks.push({ g, t: -1, x: 0, z: 0, vy: 0, y: 0, in: false })
@@ -495,7 +494,6 @@ export class RedCanoe implements World3D {
     this.h = h
     this.tall = h > w
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {

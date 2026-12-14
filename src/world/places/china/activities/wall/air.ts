@@ -157,6 +157,8 @@ export const AIR_REL = 'vAirRel = (vec4(mvPosition.xyz, 0.0) * viewMatrix).xyz;'
  *  first (the material's own patches); `thin`: how much of the distance haze it takes (far things less); `sunK`: a GLSL
  *  expression for how much sun gets to a pixel (a float `airSunK` the patch may set). */
 export function airToon<T extends MeshToonMaterial>(m: T, key: string, opts: { before?: (sh: WebGLProgramParametersWithUniforms) => void; thin?: number; extraHaze?: number; canopy?: number } = {}) {
+  // The sky, towers and landscape share one moving sun. Keep that lighting through the day/night transition.
+  m.userData.ownLighting = true
   const thin = (opts.thin ?? 1).toFixed(3)
   const extra = (opts.extraHaze ?? 0).toFixed(3)
   const canopy = opts.canopy ? `airCanopy(cameraPosition.xz + vAirRel.xz, ${opts.canopy.toFixed(2)}, diffuseColor.rgb, airN);` : ''

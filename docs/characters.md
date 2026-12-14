@@ -40,43 +40,117 @@ pose (lean, settle); never jump between poses in one frame.
 
 - Thailand's family are described in `places/thailand/characters/looks.ts`. **Kaylee and Mom are modelled** vinyl toys
   split into the same rig (`docs/3d-models.md`); the rest are code-built, some with sculpted heads (`fox.ts`,
-  `buffalo.ts`, `hair.ts`).
+  `buffalo.ts`, `hair.ts`). The pelican and the hornbill are whole builds of their own (`pelican.ts`, `hornbill.ts`,
+  2026-12-13, from the user's pictures): body, wings, tail and clothes cut to fit, so the generic outfit code skips
+  them (a hornbill wears a fitted top in `outfit.color`; the pelican a polo and shorts), and their bills open on the
+  rig's `beak` hinge when they talk, resting a little open on a look with `open: true`. A gecko with `sculpted`
+  (`gecko.ts`, 2026-12-13, from the user's picture) is a whole build too: a bare body colored from the look, a jaw on
+  the same hinge, and any `outfit` cut to fit it. Its body is slim (the user's note: fire show performers are
+  skinny, not round). **It is the base for every new gecko** (2026-12-14): set
+  `sculpted: true`, give it colors (`ear` is the specks, which are on the face and crown only) and dress it. Tuk
+  (blue, orange specks) and Kae (mint, pink specks) are both it; the two green drivers (the scooter and the
+  speedboat) are still the plain one. **It talks with its whole self** (`talking.ts`, 2026-12-14, after the user called
+  a jaw that only swung "unanimated and primitive"): the jaw opens on a spring into a hollow mouth (pink deepening
+  to the throat, a tongue on its own pivot) and changes shape with the sound (`speechTone`: wide on "ee", narrow and
+  forward on "oo"); the head tips back and nods on syllables, the brows and eyes lift, the hands take a new gesture
+  each phrase, the body leans and the tail swishes. It turns groups of its own round the rig's pivots, so it adds to
+  a scene's pose and never fights it; `rig.speech.calm` (0..1) keeps it small for a sad line. Its clothes are cloth,
+  not paint: the tee hangs straight from the shoulders to an open hem (up over the tail at the back), sleeves and
+  shorts are open tubes with the limb inside (`hemmed`). Robots skip audio, so to film a mouth set
+  `window.__kayleeMouth = (voice) => [level, tone]` (`sdk/speech.ts`).
+  A tortoise look with `sculpted: true` is built whole in `tortoise.ts` (2026-12-13, from the user's picture; only the
+  Great Wall's tortoise so far, Grandma Taeng keeps the plain one until the user approves it): a bare body that wears
+  the rig's own outfits with the shell outside them, colored by the look (`fur`, `light`, `dark`, `ear`), with its own
+  `eye` props on the look.
+- **Every pony is the vet's pony** (`pony.ts`, 2026-12-14, the user's pick): a wide-cheeked head with a cream blaze, a
+  soft muzzle and cupped ears, a swept two-tone mane and tail, and rounded hooves. A new pony needs only
+  `species: 'pony'`, its colors (`fur`, `light`, `dark` the hooves, `ear`, `mane`) and its clothes: there is no other
+  pony and no `sculpted` flag. It wears the rig's own outfits; under a hat its mane tucks in below the brim; `open: true`
+  gives it a happy open mouth that stretches with its voice.
+- **The otter is a whole build too** (`otter.ts`, 2026-12-13, from the user's reference otter): a round head on a
+  thick neck with a cream mask and fine white whiskers, a pear body with a cream chest and tummy, arms ending in mitten paws, bare
+  feet and a sweeping tail. Ollie shares this build with a short swimming tail. The base coat uses the
+  Look's (`fur`, `light` the mask and tummy, `dark` the nose, `paws` the mittens and feet, `ear`). Its tee, polo,
+  blouse, shirt, dress and shorts are cut to it there (a `print` shirt has no flowers yet), and so are its `cap`, its sun
+  hats (`sunhat`, `spare-hat`: worn low and tipped back, the brows and ears showing), its `round-glasses`, the combed
+  hair of a `bun`, and `outfit.skirt` (a phaa sin with a hem band, otter only). Its mouth is always the closed smile
+  (`open` is ignored), its wave goes out clear of the
+  cheeks (`Rig.wave`), and `otterRide(rig, k, t)` lifts the tail and reaches the paws forward on a jet ski.
+  In an outfit its neck and sleeves are ball joints on their own pivots (`ballNeck`, `otterArm`), so no head tilt or
+  raised arm opens the top.
 - **The character lab** `#/world/characters/<id>` (`thailand/lab/`): poses, slow-motion actions, every line, outfits,
   lineups, light and a PNG export, for every 3D country (`?country=`). A new Look goes in `lab/catalog.ts`; a
-  hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`.
+  hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`. Inside DimSum (+ → Characters), Export is
+  Save and Attach, Ask agent sends who's on stage with a picture, Contact sheet runs `qa.art-pass`, eyes and light have
+  "Ask agent to save", and a changed Kaylee, Mom or Dad GLB loads again beside the one before (`lab/models.ts`).
 - **New characters should look better than the ones already in the lab**, not match them: put a new one in a lineup
-  with the best of the existing cast and fix what looks weaker. Polish within the look (`docs/3d.md`: toon bands,
-  ink outlines): silhouette, proportions, shapes, where the bands fall, ink weight, color.
+  with the best of the existing cast and fix what looks weaker. Polish within the look (`docs/3d.md`: toon bands):
+  silhouette, proportions, shapes, where the bands fall, color.
+- **Expressions** use the shared eyes and the actor's existing `FaceLife`. Try
+  `#/world/characters/patient-puppy?expression=worried&shot=face&zoom=1.35` in **Faces**, adjust strength,
+  play the sequence or download the labelled sheet. Cue `member.life.express('curious', 0.7, x, y)` before
+  the usual update. Gaze leads the brows and mouth, with x and y from −1 to 1 (right and up when facing us).
+  Each cue holds until the next, including `express('neutral')`. `engine3d/characters/expressions.ts` lists the
+  poses. `lids.ts` moves the painted eyes, `mouth.ts` shapes ordinary smiles, grins and foal muzzles, and
+  hinged jaws keep speaking. Custom muzzles keep their own mouth. See the `expressions` skill for staging.
 - **Eyes and brows: use `engine3d/characters/eyes.ts` for every new character.** Never build eyes or brows per
-  character. Set them on the look: `eye: { style, color, width, height, iris, irisX, pupil, irisY, hood, cheek, tilt, spacing, lashes, brow }` (`EyeProps` in
-  `look.ts`; `eye: {}` is the standard eye). Two styles: `painted` (the default, the modelled Kaylee's: iris toward
+  character. Set them on the look: `eye: { style, color, width, height, iris, irisX, pupil, irisY, hood, cheek, tilt, spacing, y, lashes, brow }` (`EyeProps` in
+  `look.ts`, `eye: {}` inherits the species default). The two styles are `painted` (the modelled Kaylee's, iris toward
   the nose, white as an outer crescent, heavy lid line) and `round` (a storybook animal's, from the user's reference
   pictures: a big iris tucked under a heavy lid line, white round its sides and a little below, never above it (white
   all round read bug-eyed), a glossy ball lit from one side for both eyes, with the lid's shadow, a glowing iris, a big
   shine and a glint (at 80% white), sunk in a soft socket; `pupil`, `hood` (the lid down: calm, sleepy) and `cheek` (the lower
-  lid pushed up: a smile in the eyes) are for it). Round eyes start from their animal's `ROUND_EYE` (`eyes.ts`), so `eye: { style: 'round' }` is enough;
-  a panda's patches and a monkey's mask grow round them. Brows: `brow: { style, color, gap, thickness, length, angle }`, style
-  soft/arch/straight/bushy/comma (a short thick dash, for round eyes); leave `brow` unset to keep the head's own brows, `null` for none. Every number is clamped to
-  `EYE_RANGE` / `BROW_RANGE`, so eyes differ like people's without changing style. Each animal has a starting eye
-  under the look's props (`SPECIES_EYE` in `eyes.ts`: size, spacing, iris position, a lighter iris on dark fur), so a
-  new monkey starts from `eye: {}`; when a lab tweak suits every one of that animal, move it there. A look without `eye` still gets the
-  old ink beads; give it `eye` props when you touch it.
-  - **Every bear (and polar bear) has the bears' eyes, with no `eye` of its own** (2026-12-11, the user's pick, tuned
-    on Moon): round, small and low, iris looking a little down, lashes, big soft brows. `lookEye` in `eyes.ts` adds
+  lid pushed up: a smile in the eyes) are for it, and so are the levers added on 2026-12-13 for the user's pictures:
+  `lidLine` (the lid line near black and heavier), `rim` (that line all the way round), `shine` (small: one crisp dot,
+  no glint), `lidShow` (the hooded part drawn as a lid in the face's color), `lashCount` and `lashLength` (a fan of
+  finer lashes), and `patch` (a panda's eye patch, bigger or smaller than its eye); all default to the old look). Round eyes start from their animal's `ROUND_EYE` (`eyes.ts`), so `eye: { style: 'round' }` is enough;
+  a panda's patches and a monkey's mask grow round them. `y` moves both eyes up or down the face a little (patches,
+  glasses and brows follow). Brows: `brow: { style, color, gap, slide, angle, length, thickness, arch, peak, inner, outer, soft, hairs }`.
+  The style is a starting shape (`BROW_STYLE` in `eyes.ts`): `soft` (a thin arc), `line` (long and fine, a few hairs),
+  `bold` (thick, pointed both ends), `swoop` (a round inner end sweeping out to a point), `comma` (a short thick dash),
+  `dot` (a tiny round dash), `straight`, `bushy`. Then bend it: `arch` and `peak` (how high the curve is and where),
+  `inner` and `outer` (each end from a point to a round end), `soft` (a feathered edge) and `hairs` (frayed, furry);
+  set only what differs from the style. Leave `brow` unset to inherit the species brows, or set it to `null` for none.
+  Every number is clamped to `EYE_RANGE` / `BROW_RANGE`. Each species has a starting style and brows in `EYE_FOR`,
+  with the shape in `ROUND_EYE` or `SPECIES_EYE`. A new rig character gets them automatically. When a lab tweak
+  suits every member of that species, move it there.
+  - For a new hand-built head, put its starting props in `pairs` in `engine3d/characters/toyEyes.ts`. Call `toyEyes`
+    after adding the head's solids and before attaching moving parts. It returns the group to blink. Pass the lab's
+    eye overrides through the real builder. The lab's Face camera uses the eye positions even on a long-necked bird.
+    The three modelled unicorns keep their eyes in the models. **These keep their own simple ink eyes** (the user's
+    pick, 2026-12-12): the bay's nine stickers, Jip, Nari, the seals, skuas and humpback of Penguin Slide, and Canada's
+    deer, bison, beluga and orca. Don't move them to `toyEyes`.
+  - **Every buffalo has Uncle Bird's eyes, or BB's on a look with `lashes`** (2026-12-12, the user's pick): painted,
+    with no `eye` of its own (`BUFFALO_EYE` and `BUFFALO_LASH_EYE` in `eyes.ts`).
+  - **Every bear (and polar bear) has the bears' eyes, with no `eye` of its own** (tuned on Moon; 2026-12-13, matched
+    to the user's brown bear cub picture): round, close together, a golden amber iris by the nose, a dark outline all
+    round, one crisp shine, short thick furry brows; lashes only on a look with `lashes`; pale bears get a fainter outline. `lookEye` in `eyes.ts` adds
     them; the shape is `ROUND_EYE.bear`, the brows `BEAR_BROW`, and the iris and brow colors come from the bear's fur
-    (`bearEye`). A new bear needs nothing. Its own `eye` props go over the bears' eyes, so only set what differs (Moon
-    sets the user's exact browns). To give another animal one eye for every look, add it to `EYE_FOR`.
+    (`bearEye`). A new bear needs nothing. Its own `eye` props go over the bears' eyes, so only set what differs. To give another animal one eye for every look, add it to `EYE_FOR`.
   - **Every dog (`puppy`) has the dogs' eyes the same way** (2026-12-11, the user's pick, tuned on the barber's
-    spiky-hair pup): round, small and low, iris looking a little down, no lashes, short comma brows. The shape is
+    spiky-hair pup): round, small and low, iris looking a little down, no lashes, `swoop` brows (2026-12-12, from the
+    user's golden dog picture). The shape is
     `ROUND_EYE.puppy`, the brows `DOG_BROW`, the colors from the fur (`dogEye`).
   - **Every elephant has the elephants' eyes the same way** (2026-12-11, the user's pick, tuned on the vet's elephant
-    patient): round, dark brown iris looking a little down, a touch of cheek, no lashes, comma brows set wide. The shape
+    patient): round, dark brown iris looking a little down, a touch of cheek, no lashes, fine `line` brows set high
+    (2026-12-12, from the user's elephant picture). The shape
     is `ROUND_EYE.elephant`, the brows `ELEPHANT_BROW`, the brow color from the fur (`elephantEye`). Baan Chang's
-    hand-built elephants (`chang/elephant.ts`) aren't on the rig and keep their own eyes.
-  - **Every monkey has the monkeys' eyes the same way** (2026-12-11, the user's pick, tuned on Muay Thai's coach):
-    round, inside the heart-shaped mask, amber iris looking a little down, a soft cheek, no lashes, short soft brows.
-    The shape is `ROUND_EYE.monkey`, the brows `MONKEY_BROW`, the colors from the fur (`monkeyEye`). The boat race's
-    macaque (`boat-trip/race/boats.ts`) isn't on the rig and keeps its own eyes.
+    hand-built elephants (`chang/elephant.ts`) use the same starting props with small individual adjustments.
+  - **Every monkey has the monkeys' eyes the same way** (tuned on Muay Thai's coach; 2026-12-13,
+    matched to the user's monkey picture, then sized in the lab by the user): round, sitting easily inside the
+    heart-shaped mask, a dark olive-brown iris that is mostly pupil, the lid over its top, no lashes, pale feathered brows.
+    The shape is `ROUND_EYE.monkey`, the brows `MONKEY_BROW`, the colors from the fur (`monkeyEye`). Hou Hou
+    (his own sculpted eyes) and the bay's macaque (simple ink eyes) are the two that don't use them.
+  - **Every moose has Monty's eyes, every pelican the captain's and every hornbill Aunt Sri's, with no `eye` of their
+    own** (2026-12-13, the user's numbers from the lab): `ROUND_EYE.moose`, `.pelican` and `.hornbill`, the brows in
+    `EYE_FOR`.
+  - **Matched to the user's pictures on 2026-12-13, one animal each, and shared by every look of that animal with no
+    `eye` of its own:** the pony (a green iris and dark `bold` brows from the mane, `ponyBrow`; since 2026-12-14 the shape is the
+    user's numbers for the vet's pony: bigger, lower, three short lashes on a look with `lashes`), the panda (a small button eye that is nearly all iris in a big patch, no brows,
+    `PANDA_EYE`), the hen (big white eyeballs, a small iris looking in to the beak under a shown lid, fine lashes), the
+    otter (amber-brown, long `bold` brows), the gecko (wide apart, amber, a fold of skin for a brow in the skin's own
+    color, `geckoEye`) and the tortoise (wide open, red-brown, a heavy dark lid line, thin high brows). Looks that
+    set `style: 'painted'` themselves (Taeng, Yai Nak, Agong) keep their own eyes and take only the brows.
   - **Every raccoon has the raccoons' eyes the same way** (2026-12-11, matched to the user's two reference raccoons):
     round and big, a near-black brown iris that is mostly pupil, looking a little down, white round its sides, no lashes,
     no painted brows (the head's white brow fur is the brow). The shape and color are `ROUND_EYE.raccoon`, the rest
@@ -84,7 +158,8 @@ pose (lean, settle); never jump between poses in one frame.
     (`raccoon.ts`).
   - The user tunes eyes in the character lab and sends a link like `#/world/characters/<id>?eye=height:0.85,brow.gap:1.6`:
     copy those values into the look as they are.
-  - If a head replaces the rig's face geometry after the eyes are added, call `retraceEyes` so they sit flush again.
+  - If a head replaces the rig's face geometry after the eyes are added, call `retraceEyes` so both eyes and brows
+    sit flush again. Use `liftBrow` to raise a brow along the skin and `measureEyes` to fit glasses or eye glints.
   - If a new character or design needs something the props can't do (a new brow style, a wider range, a new eye
     shape), extend `eyes.ts` rather than working around it, but only when you must. When you do, say what you added
     and why in your end-of-session summary and on the review page, so the user knows the shared eyes changed.

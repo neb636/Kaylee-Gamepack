@@ -16,7 +16,6 @@ import { Bag } from '../../../engine3d/dispose'
 import { FilmPlayer, type Beat, type FilmState } from '../../../engine3d/film'
 import { merge, P, solid, solidMix } from '../../../engine3d/geo'
 import { smoothstep } from '../../../../sdk/math'
-import { makeHull, setOutlineResolution } from '../../../engine3d/outline'
 import { Particles } from '../../../engine3d/particles'
 import { applyBands, makeLights, toon } from '../../../engine3d/toon'
 import type { World3D } from '../../../engine3d/View3D'
@@ -29,7 +28,7 @@ import { earthTexture, ll } from '../globe/earth'
 import { buildNorth, buildSouth, standOn } from '../globe/globe'
 import { globeMaterials } from '../globe/material'
 import { Actor } from './actor'
-import { Aurora, Balloon, bergGeo, driftGeo, floeGeo, floeSkirt, ICE_LINE, makeCrate, makeRamp, makeShip, mountainGeo, Narwhal, rng, skyDisc, Stars, tableBergGeo } from './props'
+import { Aurora, Balloon, bergGeo, driftGeo, floeGeo, floeSkirt, makeCrate, makeRamp, makeShip, mountainGeo, Narwhal, rng, skyDisc, Stars, tableBergGeo } from './props'
 import { dadGeo } from '../activities/night/dads'
 import { storySfx } from './sounds'
 
@@ -198,8 +197,8 @@ export class StoryStage implements World3D {
     this.ship = makeShip(bag)
     this.ramp = makeRamp(bag)
     this.crate = makeCrate(bag)
-    this.krill = solid(merge([...Array(9)].map((_, i) => P.sphere(0.09, '#FF9DB8', { at: [Math.cos(i * 2.4) * 0.16 * (i % 3), 0.07 + (i % 3) * 0.07, Math.sin(i * 2.4) * 0.16 * (i % 3)], scale: [1.5, 0.8, 0.8], rot: [0, i, 0] }, 8))), bag, 2)
-    this.stone = solid(P.sphere(0.09, '#A6A3BC', { scale: [1.25, 0.8, 1] }, 12), bag, 1.5)
+    this.krill = solid(merge([...Array(9)].map((_, i) => P.sphere(0.09, '#FF9DB8', { at: [Math.cos(i * 2.4) * 0.16 * (i % 3), 0.07 + (i % 3) * 0.07, Math.sin(i * 2.4) * 0.16 * (i % 3)], scale: [1.5, 0.8, 0.8], rot: [0, i, 0] }, 8))), bag)
+    this.stone = solid(P.sphere(0.09, '#A6A3BC', { scale: [1.25, 0.8, 1] }, 12), bag)
     for (const o of [this.nari.root, this.balloon.root, this.ship, this.ramp, this.crate, this.krill, this.stone]) {
       o.visible = false
       scene.add(o)
@@ -223,15 +222,15 @@ export class StoryStage implements World3D {
 
   // ---------------------------------------------------------------- the sets
 
-  private add(set: SetName, geo: BufferGeometry, x = 0, y = 0, z = 0, px = 2.5, line?: string) {
-    const o = solid(geo, this.bag, px, line)
+  private add(set: SetName, geo: BufferGeometry, x = 0, y = 0, z = 0) {
+    const o = solid(geo, this.bag)
     o.position.set(x, y, z)
     this.sets[set].add(o)
     return o
   }
-  /** Ice (a soft blue line, not ink), with its glow on the water as a child (`skirt`: look/sea.ts skirtGeo). */
-  private ice(set: SetName, geo: BufferGeometry, skirt: BufferGeometry | null, x = 0, y = 0, z = 0, px = 2) {
-    const o = this.add(set, geo, x, y, z, px, ICE_LINE)
+  /** Ice, with its glow on the water as a child (`skirt`: look/sea.ts skirtGeo). */
+  private ice(set: SetName, geo: BufferGeometry, skirt: BufferGeometry | null, x = 0, y = 0, z = 0) {
+    const o = this.add(set, geo, x, y, z)
     if (skirt) o.add(this.sea.skirt(skirt, this.bag))
     return o
   }
@@ -241,8 +240,8 @@ export class StoryStage implements World3D {
   private buildArctic() {
     const r = rng(3)
     // The floe the story stands on, and Mama's ice across the water.
-    this.ice('arctic', floeGeo(6.5, 11, ICE_Y), floeSkirt(6.5, 11), 0, 0, 0, 2.5)
-    this.ice('arctic', floeGeo(11, 12, ICE_Y), floeSkirt(11, 12), 4, 0, -24, 2.5)
+    this.ice('arctic', floeGeo(6.5, 11, ICE_Y), floeSkirt(6.5, 11), 0, 0, 0)
+    this.ice('arctic', floeGeo(11, 12, ICE_Y), floeSkirt(11, 12), 4, 0, -24)
     for (let i = 0; i < 16; i++) {
       const a = r() * Math.PI * 2
       const d = 11 + r() * 34
@@ -250,11 +249,11 @@ export class StoryStage implements World3D {
       const z = Math.sin(a) * d - 6
       if (Math.hypot(x - 4, z + 24) < 14) continue
       const rr = 1.2 + r() * 2.6
-      const o = this.ice('arctic', floeGeo(rr, 20 + i, ICE_Y, 0.4), floeSkirt(rr, 20 + i), x, 0, z, 2)
+      const o = this.ice('arctic', floeGeo(rr, 20 + i, ICE_Y, 0.4), floeSkirt(rr, 20 + i), x, 0, z)
       o.rotation.y = r() * 6
       this.bobbers.push({ o, y: 0, phase: r() * 6 })
     }
-    // The pack ice out to the horizon: many flat floes, smaller and thinner the further off (one mesh, no outline).
+    // The pack ice out to the horizon: many flat floes, smaller and thinner the further off (one mesh).
     const far: BufferGeometry[] = []
     for (let i = 0; i < 70; i++) {
       const a = -Math.PI * (0.05 + r() * 0.9)
@@ -264,8 +263,8 @@ export class StoryStage implements World3D {
       const rr = 1.6 + r() * 5 * (d / 90)
       far.push(floeGeo(rr, 300 + i, 0.14, 0.3, rr > 3).rotateY(r() * 6).translate(x, 0, z))
     }
-    this.add('arctic', merge(far), 0, 0, 0, 0)
-    for (const [x, z, s, seed] of [[-46, -80, 9, 1], [38, -95, 12, 2], [-12, -120, 15, 3], [74, -70, 7, 4], [-85, -60, 8, 5], [18, -62, 4, 6]] as const) this.ice('arctic', bergGeo(s, seed), roundSkirt(s * 0.95, Math.min(4, s * 0.45)), x, 0, z, 2.5)
+    this.add('arctic', merge(far), 0, 0, 0)
+    for (const [x, z, s, seed] of [[-46, -80, 9, 1], [38, -95, 12, 2], [-12, -120, 15, 3], [74, -70, 7, 4], [-85, -60, 8, 5], [18, -62, 4, 6]] as const) this.ice('arctic', bergGeo(s, seed), roundSkirt(s * 0.95, Math.min(4, s * 0.45)), x, 0, z)
   }
 
   /** The tundra beside the frozen sea: low rolling land in autumn's golds, rusts and berry reds, lichen rocks, and the
@@ -291,8 +290,8 @@ export class StoryStage implements World3D {
       },
     })
     const winter = field({ ...box, color: (_x, z, h, slope) => (z > -2.2 && h < 0 ? '#BFD0EC' : '#' + snowColor(h, slope, ICE_Y - 0.1, ICE_Y + 2).getHexString()) })
-    this.tundraBrown.add(solid(autumn, this.bag, 0))
-    this.tundraSnow.add(solid(winter, this.bag, 0))
+    this.tundraBrown.add(solid(autumn, this.bag))
+    this.tundraSnow.add(solid(winter, this.bag))
     // Autumn's tufts of grass, berry bushes and little willows; winter's drifts over them.
     const tufts: BufferGeometry[] = []
     const plain: BufferGeometry[] = []
@@ -319,8 +318,8 @@ export class StoryStage implements World3D {
       }
       if (i % 3 === 0) drifts.push(driftGeo(1 + r() * 1.6, 0.3 + r() * 0.3).translate(x, y, z))
     }
-    this.tundraBrown.add(solidMix(tufts, plain, this.bag, 1.2))
-    this.tundraSnow.add(solid(merge(drifts), this.bag, 1.5, ICE_LINE))
+    this.tundraBrown.add(solidMix(tufts, plain, this.bag))
+    this.tundraSnow.add(solid(merge(drifts), this.bag))
     this.tundraSnow.visible = false
     this.sets.tundra.add(this.tundraBrown, this.tundraSnow)
     // The shore's lichen rocks (faceted, with orange and mint lichen), and a strip of sea ice in front.
@@ -331,9 +330,9 @@ export class StoryStage implements World3D {
       const z = -2 - r() * 2.4
       rocks.push(rockGeo(s, 40 + i).translate(x, heightAt(x, z) - 0.05, z))
     }
-    this.add('tundra', merge(rocks), 0, 0, 0, 2)
-    this.ice('tundra', floeGeo(9, 31, ICE_Y), floeSkirt(9, 31), 0, 0, 5, 2.5)
-    for (const [x, z, s, seed] of [[-60, -130, 12, 7], [52, -140, 14, 8], [-5, -170, 10, 9]] as const) this.add('tundra', mountainGeo(s * 2.4, s * 2.2, seed), x, heightAt(x, z) - 2, z, 2.5, ICE_LINE)
+    this.add('tundra', merge(rocks), 0, 0, 0)
+    this.ice('tundra', floeGeo(9, 31, ICE_Y), floeSkirt(9, 31), 0, 0, 5)
+    for (const [x, z, s, seed] of [[-60, -130, 12, 7], [52, -140, 14, 8], [-5, -170, 10, 9]] as const) this.add('tundra', mountainGeo(s * 2.4, s * 2.2, seed), x, heightAt(x, z) - 2, z)
   }
 
   /** Antarctica: a wide land of snow rolling up to mountains behind, drifts, and the ice cliff along its right-hand
@@ -359,39 +358,32 @@ export class StoryStage implements World3D {
       const [nx, nz] = a[(i + 1) % a.length]
       return [...Array(40)].map((_, k) => [x + ((nx - x) * k) / 40, z + ((nz - z) * k) / 40] as [number, number])
     }), 2.6), this.bag)
-    const far = solid(merge([[-70, -150, 26, 30, 1], [-20, -170, 34, 40, 2], [36, -160, 24, 26, 3], [-120, -130, 22, 24, 4], [-48, -125, 14, 15, 5]].map(([x, z, rr, h, seed]) => mountainGeo(rr, h, seed).translate(x, heightAt(x, z) - 2, z))), this.bag, 2.5, ICE_LINE)
+    const far = solid(merge([[-70, -150, 26, 30, 1], [-20, -170, 34, 40, 2], [36, -160, 24, 26, 3], [-120, -130, 22, 24, 4], [-48, -125, 14, 15, 5]].map(([x, z, rr, h, seed]) => mountainGeo(rr, h, seed).translate(x, heightAt(x, z) - 2, z))), this.bag)
     const bergs = new Group()
     for (const [x, z, w, d, h] of [[60, -70, 26, 14, 5], [44, -22, 16, 10, 3.6], [96, -120, 30, 18, 6]] as const) {
-      const b = solid(tableBergGeo(w, d, h), this.bag, 2.5, ICE_LINE)
+      const b = solid(tableBergGeo(w, d, h), this.bag)
       b.position.set(x, -0.5, z)
       b.add(this.sea.skirt(roundSkirt(w / 2, 3, 32, d / w), this.bag))
       bergs.add(b)
     }
     // (One land for both the day and the night sets: `use` shows it for either.)
-    this.sets.antarctic.add(solid(land, this.bag, 0), solid(merge(drifts), this.bag, 0), solid(cliff, this.bag, 2, ICE_LINE), glow, far, bergs)
+    this.sets.antarctic.add(solid(land, this.bag), solid(merge(drifts), this.bag), solid(cliff, this.bag), glow, far, bergs)
   }
 
   /** The little globe (the hub's Earth, a meter across) and a toy red ship that sails up it. */
   private buildGlobe() {
     const mats = this.globeMats
     const sphere = this.bag.add(new SphereGeometry(1, 64, 44))
-    const hull = makeHull(sphere, 3)
-    this.bag.add(hull.geometry)
-    this.globeSpin.add(new Mesh(sphere, mats.land), hull)
-    const prop = (geometry: Parameters<typeof makeHull>[0], px = 2) => {
+    this.globeSpin.add(new Mesh(sphere, mats.land))
+    const prop = (geometry: BufferGeometry) => {
       const g = new Group()
       g.add(new Mesh(this.bag.add(geometry), mats.props))
-      if (px > 0) {
-        const h = makeHull(geometry, px)
-        this.bag.add(h.geometry)
-        g.add(h)
-      }
       return g
     }
     const kit = { spin: this.globeSpin, bag: this.bag, prop }
     buildNorth(kit)
     buildSouth(kit)
-    const ship = prop(merge([P.rbox(0.19, 0.07, 0.085, 0.02, '#F0564E', { at: [0, 0.035, 0] }), P.box(0.07, 0.06, 0.06, '#FFFDF7', { at: [-0.035, 0.095, 0] }), P.cyl(0.014, 0.014, 0.05, '#FFC83D', { at: [-0.05, 0.15, 0] }, 6)]), 1.5)
+    const ship = prop(merge([P.rbox(0.19, 0.07, 0.085, 0.02, '#F0564E', { at: [0, 0.035, 0] }), P.box(0.07, 0.06, 0.06, '#FFFDF7', { at: [-0.035, 0.095, 0] }), P.cyl(0.014, 0.014, 0.05, '#FFC83D', { at: [-0.05, 0.15, 0] }, 6)]))
     this.globeSpin.add(ship)
     const g = new Group()
     g.position.copy(GLOBE_AT)
@@ -520,7 +512,6 @@ export class StoryStage implements World3D {
     this.w = w
     this.h = h
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
   }
   setAnchorElements() {}
   get calm() {

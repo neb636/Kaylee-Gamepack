@@ -47,7 +47,7 @@ export function buildGround(kit: Kit): Ground {
   const depth = -back
 
   // ---- Floor (golden terrazzo with green bands, tiles.ts), walls ----
-  room.add(scenery(kit, [P.box(right - left, 0.2, depth, FLOOR, { at: [0, -0.1, back / 2] })], 2), shopFloor(kit, right - left, depth, 0, back / 2))
+  room.add(scenery(kit, [P.box(right - left, 0.2, depth, FLOOR, { at: [0, -0.1, back / 2] })]), shopFloor(kit, right - left, depth, 0, back / 2))
   room.add(
     scenery(kit, [
       P.box(0.15, g0, depth, WALL, { at: [left - 0.075, g0 / 2, back / 2] }),
@@ -163,7 +163,6 @@ export function buildGround(kit: Kit): Ground {
         P.cone(0.025, 0.07, '#D5D8DD', { at: [0.45, 0.97, 0.12], rot: [0, 0, 1.1] }),
       ],
       [0, 0, 0],
-      1.5,
     ),
   )
   room.add(desk)
@@ -192,8 +191,8 @@ export function buildGround(kit: Kit): Ground {
     ],
     [-0.3, 0, back + 0.27],
   )
-  for (const [i, x] of [-0.55, 0.55].entries()) altar.add(part(kit, `altar.flame${i}`, [P.sphere(0.03, PAL.gold, { scale: [0.8, 1.6, 0.8] })], [x, 1.26, 0.05], 0))
-  altar.add(part(kit, 'altar.smoke', [], [-0.2, 1.3, 0.05], 0))
+  for (const [i, x] of [-0.55, 0.55].entries()) altar.add(part(kit, `altar.flame${i}`, [P.sphere(0.03, PAL.gold, { scale: [0.8, 1.6, 0.8] })], [x, 1.26, 0.05], false))
+  altar.add(part(kit, 'altar.smoke', [], [-0.2, 1.3, 0.05]))
   room.add(altar)
   const shrine = poke(
     kit,
@@ -207,8 +206,8 @@ export function buildGround(kit: Kit): Ground {
     ],
     [0.9, 0, back + 0.2],
   )
-  shrine.add(part(kit, 'shrine.flame0', [P.sphere(0.022, PAL.gold, { scale: [0.8, 1.6, 0.8] })], [0.12, 0.48, 0.1], 0))
-  shrine.add(part(kit, 'shrine.smoke', [], [0.12, 0.5, 0.1], 0))
+  shrine.add(part(kit, 'shrine.flame0', [P.sphere(0.022, PAL.gold, { scale: [0.8, 1.6, 0.8] })], [0.12, 0.48, 0.1], false))
+  shrine.add(part(kit, 'shrine.smoke', [], [0.12, 0.5, 0.1]))
   room.add(shrine)
 
   // ---- Old pictures hung high on the walls, tipped forward like his: portraits in big gold frames, old photos and a
@@ -233,12 +232,12 @@ export function buildGround(kit: Kit): Ground {
       -Math.PI / 2,
     ),
   )
-  const clock = poke(kit, 'clock', [P.cyl(0.24, 0.24, 0.06, WOOD_DARK, { rot: [0, 0, Math.PI / 2] }), P.cyl(0.2, 0.2, 0.07, PAL.cream, { rot: [0, 0, Math.PI / 2] })], [left + 0.05, 2.85, -5.75], { px: 1.5 })
-  clock.add(part(kit, 'clock.hands', [P.box(0.02, 0.15, 0.025, PAL.ink, { at: [0, 0.06, 0] }), P.box(0.02, 0.025, 0.11, PAL.ink, { at: [0, 0, 0.045] })], [0.05, 0, 0], 0))
+  const clock = poke(kit, 'clock', [P.cyl(0.24, 0.24, 0.06, WOOD_DARK, { rot: [0, 0, Math.PI / 2] }), P.cyl(0.2, 0.2, 0.07, PAL.cream, { rot: [0, 0, Math.PI / 2] })], [left + 0.05, 2.85, -5.75])
+  clock.add(part(kit, 'clock.hands', [P.box(0.02, 0.15, 0.025, PAL.ink, { at: [0, 0.06, 0] }), P.box(0.02, 0.025, 0.11, PAL.ink, { at: [0, 0, 0.045] })], [0.05, 0, 0], false))
   room.add(clock)
   // The tear-off calendar with today's big red date, on a backing board.
-  const cal = poke(kit, 'calendar', [P.box(0.5, 0.66, 0.03, '#F3E9E6', { at: [0, -0.02, 0] }), P.box(0.5, 0.14, 0.035, RED, { at: [0, 0.24, 0] })], [1.95, 2.0, back + 0.03], { px: 1.5 })
-  const page = part(kit, 'calendar.page', [], [0, 0.16, 0.02], 0)
+  const cal = poke(kit, 'calendar', [P.box(0.5, 0.66, 0.03, '#F3E9E6', { at: [0, -0.02, 0] }), P.box(0.5, 0.14, 0.035, RED, { at: [0, 0.24, 0] })], [1.95, 2.0, back + 0.03])
+  const page = part(kit, 'calendar.page', [], [0, 0.16, 0.02])
   page.add(pictureMesh(kit, [picturePlane('calendar', 0.4, 0.5, new Matrix4().makeTranslation(0, -0.26, 0.004))]))
   cal.add(page)
   room.add(cal)
@@ -247,7 +246,7 @@ export function buildGround(kit: Kit): Ground {
   room.add(pedestalFan(kit, 'fan', [2.5, 0, -5.75], -0.31))
   // The fridge against the right wall in the back room, a little in front of the kitchen counter (Dad, 2026-10-20).
   const fridge = poke(kit, 'fridge', [P.rbox(0.68, 1.7, 0.66, 0.06, '#C9EEF7', { at: [0, 0.85, 0] })], [right - 0.35, 0, -15.9], { rotY: -Math.PI / 2 })
-  const door = part(kit, 'fridge.hinge', [P.rbox(0.68, 1.1, 0.06, 0.03, '#D9F4FA', { at: [0.34, 0.55, 0] }), P.box(0.04, 0.3, 0.05, PAL.cream, { at: [0.62, 0.55, 0.05] })], [-0.34, 0.56, 0.36], 1.5)
+  const door = part(kit, 'fridge.hinge', [P.rbox(0.68, 1.1, 0.06, 0.03, '#D9F4FA', { at: [0.34, 0.55, 0] }), P.box(0.04, 0.3, 0.05, PAL.cream, { at: [0.62, 0.55, 0.05] })], [-0.34, 0.56, 0.36])
   door.userData.swing = -1.4
   fridge.add(door)
   room.add(fridge)
@@ -264,12 +263,12 @@ export function buildGround(kit: Kit): Ground {
     ]),
   )
   const cooker = poke(kit, 'rice-cooker', [P.cyl(0.17, 0.15, 0.24, PAL.cream, { at: [0, 0.12, 0] }), P.sphere(0.17, PAL.cream, { at: [0, 0.24, 0], scale: [1, 0.35, 1] }), P.box(0.1, 0.04, 0.02, PAL.hotpink, { at: [0, 0.1, 0.17] }), P.box(0.05, 0.05, 0.1, PAL.ink, { at: [0, 0.32, 0] })], [right - 0.32, 0.91, -18.098], { rotY: -Math.PI / 2 })
-  cooker.add(part(kit, 'rice-cooker.smoke', [], [0, 0.35, 0], 0))
+  cooker.add(part(kit, 'rice-cooker.smoke', [], [0, 0.35, 0]))
   room.add(cooker)
   // A striped doormat inside the door: tap it to go back out to the street.
-  room.add(poke(kit, 'doormat', [P.rbox(1.3, 0.03, 0.62, 0.015, PAL.butter, { at: [0, 0.015, 0] }), ...[-0.4, 0, 0.4].map((x) => P.box(0.16, 0.034, 0.56, PAL.hotpink, { at: [x, 0.016, 0] }))], [0, 0, -0.62], { px: 1.5 }))
+  room.add(poke(kit, 'doormat', [P.rbox(1.3, 0.03, 0.62, 0.015, PAL.butter, { at: [0, 0.015, 0] }), ...[-0.4, 0, 0.4].map((x) => P.box(0.16, 0.034, 0.56, PAL.hotpink, { at: [x, 0.016, 0] }))], [0, 0, -0.62]))
   const shoes = poke(kit, 'shoes', [P.box(0.4, 0.06, 0.75, WOOD, { at: [0, 0.03, 0] })], [right - 0.3, 0, -0.85])
-  shoes.add(part(kit, 'shoes.hop0', [PAL.hotpink, PAL.sky, PAL.butter, PAL.mint].map((c, i) => P.rbox(0.14, 0.04, 0.26, 0.02, c, { at: [i % 2 ? 0.08 : -0.08, 0.02, -0.28 + i * 0.18] })), [0, 0.06, 0], 1.5))
+  shoes.add(part(kit, 'shoes.hop0', [PAL.hotpink, PAL.sky, PAL.butter, PAL.mint].map((c, i) => P.rbox(0.14, 0.04, 0.26, 0.02, c, { at: [i % 2 ? 0.08 : -0.08, 0.02, -0.28 + i * 0.18] })), [0, 0.06, 0]))
   room.add(shoes)
 
   return { room, rightWall, stairWall }
@@ -278,7 +277,7 @@ export function buildGround(kit: Kit): Ground {
 /** A standing fan whose blades turn all day (faster when poked). */
 export function standingFan(kit: Kit, id: string, at: [number, number, number], rotY: number) {
   const fan = poke(kit, id, [P.cyl(0.2, 0.24, 0.06, PAL.cream, { at: [0, 0.03, 0] }), P.cyl(0.03, 0.03, 0.75, PAL.cream, { at: [0, 0.4, 0] }), P.sphere(0.08, PAL.cream, { at: [0, 0.8, -0.06] }), P.torus(0.24, 0.015, PAL.sky, { at: [0, 0.8, 0.02] })], at, { rotY })
-  fan.add(part(kit, `${id}.blades`, [0, 1, 2].map((i) => P.sphere(0.1, PAL.sky, { at: [Math.cos((i * Math.PI * 2) / 3) * 0.11, Math.sin((i * Math.PI * 2) / 3) * 0.11, 0], scale: [1, 0.45, 0.2], rot: [0, 0, (i * Math.PI * 2) / 3] })), [0, 0.8, 0.02], 1.5))
+  fan.add(part(kit, `${id}.blades`, [0, 1, 2].map((i) => P.sphere(0.1, PAL.sky, { at: [Math.cos((i * Math.PI * 2) / 3) * 0.11, Math.sin((i * Math.PI * 2) / 3) * 0.11, 0], scale: [1, 0.45, 0.2], rot: [0, 0, (i * Math.PI * 2) / 3] })), [0, 0.8, 0.02]))
   return fan
 }
 
@@ -315,7 +314,7 @@ function photoWall(kit: Kit, id: string, at: V3, items: Framed[], rotY = 0) {
     pics.push(picturePlane(f.kind, f.w, f.h, m.clone().multiply(new Matrix4().compose(new Vector3(0.0275, 0, 0), new Quaternion().setFromEuler(new Euler(0, Math.PI / 2, 0)), new Vector3(1, 1, 1)))))
     z -= fw / 2 + gap
   })
-  const wall = poke(kit, id, frames, at, { px: 1.5, rotY })
+  const wall = poke(kit, id, frames, at, { rotY })
   wall.add(pictureMesh(kit, pics))
   return wall
 }
@@ -337,7 +336,7 @@ function agongChair(kit: Kit, at: V3, rotY: number) {
     parts.push(P.box(0.05, 0.62, 0.05, ROSE, { at: [sx * 0.31, 0.31, 0.3] }), P.box(0.05, 0.42, 0.05, ROSE, { at: [sx * 0.27, 0.21, -0.26] }))
     parts.push(P.box(0.04, 0.04, 0.56, ROSE_DARK, { at: [sx * 0.29, 0.12, 0.02] }))
   }
-  const g = scenery(kit, parts, 1.5)
+  const g = scenery(kit, parts)
   g.position.set(...at)
   g.rotation.y = rotY
   return g
@@ -364,14 +363,13 @@ function pedestalFan(kit: Kit, id: string, at: V3, rotY: number) {
     const a = (i / 16) * Math.PI * 2
     guard.push(P.box(0.006, R - 0.05, 0.006, BLACK, { at: [Math.cos(a) * (R / 2 + 0.03), Math.sin(a) * (R / 2 + 0.03), 0.05], rot: [0, 0, a - Math.PI / 2] }))
   }
-  const head = part(kit, `${id}.head`, guard, [0, 1.16, 0], 1)
+  const head = part(kit, `${id}.head`, guard, [0, 1.16, 0])
   head.add(
     part(
       kit,
       `${id}.blades`,
       [P.cyl(0.05, 0.05, 0.06, BLACK, { rot: [Math.PI / 2, 0, 0] }), ...[0, 1, 2].map((i) => P.sphere(0.14, '#F2C230', { at: [Math.cos((i * Math.PI * 2) / 3) * 0.13, Math.sin((i * Math.PI * 2) / 3) * 0.13, 0], scale: [1, 0.55, 0.12], rot: [0, 0, (i * Math.PI * 2) / 3] }))],
       [0, 0, 0.0],
-      1.5,
     ),
   )
   fan.add(head)

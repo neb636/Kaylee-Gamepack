@@ -10,10 +10,14 @@ import type { Camera, InstancedMesh, Mesh, Scene, WebGLRenderer } from 'three'
 import type { CameraRig } from './camera'
 import { camLab, type LabWorld } from './camLab'
 import { automated, flag } from './flags'
-import { frameLoop } from './loop'
+import { GpuWatch } from './gpuWatch'
+import { installDaylight } from './look'
+import { frameLoop, slowFrame } from './loop'
 import { PerfHud } from './perf'
-import { acquireRenderer, dropRenderer, releaseRenderer, warmUp } from './renderer'
-import { ROAM, ROAM_ID, type Roamable } from './roam'
+import { PerfReport } from './perfReport'
+import { acquireRenderer, dropRenderer, multisample, prime, releaseRenderer, warmUp } from './renderer'
+import { MAP_TOUCH_ID, ROAM, ROAM_ID, type Roamable } from './roam'
+import { timesLag } from '../../posthog'
 import { feelLab } from '../kit/knobs'
 import { RoamPad, type RoamPadHandle } from './RoamPad'
 import { useTimers, type Timers } from '../../sdk'
@@ -125,6 +129,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
 
   useEffect(() => {
     const el = host.current!
+    const since = performance.now()
     const renderer = acquireRenderer()
     let world: W
     try {
@@ -133,6 +138,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       releaseRenderer(renderer)
       throw new Error(`${name} could not be built`, { cause: e })
     }
+    const releaseDaylight = installDaylight(renderer, world.scene)
     worldRef.current = world
     world.setAnchorElements(anchorEls.current)
     const canvas = renderer.domElement
@@ -149,7 +155,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       },
     }
     camLab.attach(lab)
-    const qa3d = { scene: world.scene, camera: world.rig.camera, renderer, render: () => world.render(), qa: () => world.qa() }
+    const qa3d = { scene: world.scene, camera: world.rig.camera, renderer, render: () => world.render(), qa: () => world.qa(), multisample: (on: boolean) => multisample(renderer, on) }
     if (automated) window.__kaylee3d = qa3d
 
     // ---- Size: the canvas fills the screen; the camera keeps the framing below the top bar ----
@@ -157,12 +163,24 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     // `?dpr=N` fixes the pixel ratio (and turns off the slow-device drop below), to test whether it causes a stutter.
     const dprParam = Number(flag('dpr'))
     const fixedDpr = dprParam > 0 ? dprParam : 0
-    let dpr = fixedDpr || Math.min(window.devicePixelRatio || 1, 2)
+    // iPhones and iPads draw at 1.75x: 23% fewer pixels than 2x (20-24% less GPU time at iPad size on a Mac), and side by
+    // side only the finest speckles look softer. Her iPad is a 10th gen: an older chip than most phones, and far more pixels.
+    const finest = navigator.maxTouchPoints > 0 ? 1.75 : 2
+    let dpr = fixedDpr || Math.min(window.devicePixelRatio || 1, finest)
+    // Every world starts with the best edges (4x multisampling); a slow device gives that up first, below.
+    let msaa = multisample(renderer, true)
+    const msaaHeld = flag('aa') === 'msaa'
     const perf = PerfHud.on ? new PerfHud(el) : null
+    // (How smooth it ran, to PostHog and the PR's review page. Not from a robot: it draws at 30 fps, in software.)
+    const report = automated ? null : new PerfReport(dpr, since, timesLag ? new GpuWatch(renderer, el) : undefined)
     // (Drawing has begun, after the shaders compiled; the view is going away.)
     let started = false
     let gone = false
+    // The camera lab can scale the whole view. Reuse its transform during a turn or pinch so moving a
+    // finger doesn't force synchronous layout of the anchors we just repositioned.
+    let transform: { left: number; top: number; scale: number } | undefined
     const measure = () => {
+      transform = undefined
       // Unscaled (the camera lab shows an iPad's screen scaled down; the world still lays out at the iPad's size).
       const r = el.getBoundingClientRect()
       const k = el.offsetWidth ? r.width / el.offsetWidth : 1
@@ -189,39 +207,45 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     window.addEventListener('orientationchange', onOrient)
     window.visualViewport?.addEventListener('resize', onOrient)
 
-    // ---- Frame loop, frame-time stats and a gentle pixel-ratio drop on a slow device ----
+    // ---- Frame loop, frame-time stats, and on a slow device: cheaper edges, then a gentle pixel-ratio drop ----
     const times: number[] = []
     const sorted: number[] = []
     let nTimes = 0
     let slow = 0
     let stop = () => {}
-    // While she walks with the stick, the feel lab shows Roblox controls (a shared group only a roaming scene claims).
+    // The feel lab shows the controls for this shot, including turn-only maps.
+    let controls: string | undefined
     let unclaimRoam: (() => void) | null = null
     const begin = () => {
       if (started || gone) return
       started = true
       stop = frameLoop(
-        (now, dt) => {
-          if (pausedRef.current) return
+        (now, dt, idle) => {
+          if (pausedRef.current) {
+            report?.skip()
+            return
+          }
           // Frozen in the camera lab: the moment holds, only the camera moves.
-          const t0 = perf ? performance.now() : 0
+          const t0 = performance.now()
           if (camLab.frozen) world.rig.update(dt)
           else world.update(dt)
-          const t1 = perf ? performance.now() : 0
+          const t1 = performance.now()
           world.render()
+          const t2 = performance.now()
+          // (Hidden since the first drawing out of sight, below.)
+          if (canvas.style.visibility) canvas.style.visibility = ''
+          report?.frame(now, !idle && !camLab.frozen, t1 - t0, t2 - t1, world.stats.calls, world.stats.tris)
           if (perf) {
-            const t2 = performance.now()
             perf.frame(now, { update: t1 - t0, render: t2 - t1, calls: world.stats.calls, tris: world.stats.tris, dpr, programs: renderer.info.programs?.length ?? 0, finger: fingers.size > 0, note: world.perfNote?.() ?? '' }, { m: world.rig.camera.matrixWorld.elements, focus: world.perfFocus?.() ?? null })
           }
           world.placeAnchors()
           const roaming = world.roam?.() ?? null
           pad.current?.show(roaming)
-          // (A map that only turns isn't walking: its turning is the board's, not Roblox's.)
-          const walking = !!roaming?.walk
-          if (walking && !unclaimRoam) unclaimRoam = feelLab.claim(ROAM_ID)
-          else if (!walking && unclaimRoam) {
-            unclaimRoam()
-            unclaimRoam = null
+          const group = roaming?.walk ? ROAM_ID : roaming && world.rig.shot?.objectFit ? MAP_TOUCH_ID : undefined
+          if (group !== controls) {
+            unclaimRoam?.()
+            controls = group
+            unclaimRoam = group ? feelLab.claim(group) : null
           }
           // The last 120 frame times in a ring; fps and p95 worked out every 30 frames (sorting every frame was garbage).
           times[nTimes++ % 120] = dt * 1000
@@ -236,11 +260,18 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
             world.stats.p95 = Math.round(sorted[Math.floor(n * 0.95)] ?? 0)
           }
           // (Not in the Studio: its 30 fps cap would read as a slow device.)
-          if (!automated && !world.calm) {
-            slow = dt > 0.02 ? slow + 1 : Math.max(0, slow - 2)
-            if (slow > 90 && dpr > 1 && !fixedDpr) {
+          if (!automated && !idle && !world.calm) {
+            slow = slowFrame(dt) ? slow + 1 : Math.max(0, slow - 2)
+            if (slow > 90 && msaa && !msaaHeld) {
+              // First the cheaper way to smooth edges (about a third less to draw, every pixel still there).
+              perf?.event('edges msaa→fxaa')
+              msaa = multisample(renderer, false)
+              report?.quality(dpr)
+              slow = 0
+            } else if (slow > 90 && dpr > 1 && !fixedDpr) {
               perf?.event(`dpr ${dpr}→${Math.max(1, dpr - 0.25)}`)
               dpr = Math.max(1, dpr - 0.25)
+              report?.quality(dpr)
               slow = 0
               measure()
             }
@@ -254,14 +285,19 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     let compiled = false
     const ready = warmUp(renderer, world.scene, world.rig.camera)
     ready.then(() => (compiled = true), () => (compiled = true))
-    ready.then(begin, begin)
+    // Then draw it all once out of sight, or the first frame does that work with the game already moving (renderer.ts).
+    canvas.style.visibility = 'hidden'
+    ready.then(() => (gone ? undefined : prime(renderer, world.scene, world.rig.camera))).then(begin, begin)
 
     // ---- Taps and drags (the anchors call the same tracker) ----
     // In screen pixels of the world (the camera lab can show it scaled down, as an iPad inside a desktop window).
-    const local = (e: { clientX: number; clientY: number }) => {
-      const r = el.getBoundingClientRect()
-      const k = el.offsetWidth ? r.width / el.offsetWidth : 1
-      return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }
+    const local = (e: { clientX: number; clientY: number }, dragging = false) => {
+      if (!dragging || !transform) {
+        const r = el.getBoundingClientRect()
+        transform = { left: r.left, top: r.top, scale: el.offsetWidth ? r.width / el.offsetWidth : 1 }
+      }
+      const { left, top, scale } = transform
+      return { x: (e.clientX - left) / scale, y: (e.clientY - top) / scale }
     }
     // Every finger on the world (the canvas or a tap target), for the pinch; and what the fingers are doing now.
     const fingers = new Map<number, { x: number; y: number }>()
@@ -279,19 +315,20 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       return p && q ? Math.max(1, Math.hypot(p.x - q.x, p.y - q.y)) : 0
     }
     const onMove = (e: PointerEvent) => {
-      const p = local(e)
-      if (fingers.has(e.pointerId)) fingers.set(e.pointerId, p)
       if (stick?.pointer === e.pointerId) {
         pad.current?.float(stick.cx, stick.cy, e.clientX, e.clientY)
         return
       }
       const g = gesture
+      const p = local(e, !!g)
+      if (fingers.has(e.pointerId)) fingers.set(e.pointerId, p)
+      const touch = e.pointerType === 'touch'
       if (g?.kind === 'pinch') {
         if (e.pointerId === g.a || e.pointerId === g.b) {
           const d = spread(g.a, g.b)
           const p = fingers.get(g.a)
           const q = fingers.get(g.b)
-          if (d && p && q) world.rig.zoomAt((g.z0 * g.d0) / d, (p.x + q.x) / 2, (p.y + q.y) / 2)
+          if (d && p && q) world.rig.zoomAt((g.z0 * g.d0) / d, (p.x + q.x) / 2, (p.y + q.y) / 2, touch)
         }
         return
       }
@@ -299,12 +336,13 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       const held = !!t && t.pointer === e.pointerId
       if (held && g?.kind === 'turn') {
         // Like Roblox: drag right looks right, drag up looks up.
-        world.rig.turn(-(p.x - g.x) * ROAM.turn, (p.y - g.y) * ROAM.tilt)
+        world.rig.turn(-(p.x - g.x) * ROAM.turn, (p.y - g.y) * ROAM.tilt, touch)
         g.x = p.x
         g.y = p.y
         return
       }
-      if (held && !grabbed && Math.hypot(p.x - t.x, p.y - t.y) > ROAM.dragStart) {
+      const travel = held && !grabbed ? Math.hypot(p.x - t.x, p.y - t.y) : 0
+      if (held && travel > ROAM.dragStart) {
         // A drag that started on the left half is the thumbstick (wherever she put her finger down); anywhere else
         // it turns the camera. Either way, whatever the world started for the finger (a finger lead) lets go.
         if (world.roam?.()?.walk && !stick && t.x < el.offsetWidth * ROAM.stickSide) {
@@ -317,6 +355,11 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
         if (turnable()) {
           world.pointerUp()
           gesture = { kind: 'turn', x: p.x, y: p.y }
+          // A phone may deliver a whole swipe in one move. Keep the part past the tap threshold.
+          if (touch && world.rig.shot?.objectFit) {
+            const over = 1 - ROAM.dragStart / travel
+            world.rig.turn(-(p.x - t.x) * over * ROAM.turn, (p.y - t.y) * over * ROAM.tilt, true)
+          }
           return
         }
       }
@@ -448,6 +491,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     const onLost = (e: Event) => {
       e.preventDefault()
       stop()
+      report?.end('gpu_lost')
       dropRenderer(renderer)
       modeRef.current('lost')
     }
@@ -463,10 +507,11 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       })
       return n
     }
-    window[qaKey] = () => ({ mode: 'webgl', ...world.qa(), stats: { ...world.stats, dpr, programs: renderer.info.programs?.length ?? 0, vertices: vertices() }, memory: world.memory() })
+    window[qaKey] = () => ({ mode: 'webgl', ...world.qa(), stats: { ...world.stats, dpr, msaa, programs: renderer.info.programs?.length ?? 0, vertices: vertices() }, memory: world.memory() })
 
     return () => {
       stop()
+      report?.dispose()
       perf?.dispose()
       unclaimRoam?.()
       camLab.detach(lab)
@@ -493,7 +538,10 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       gone = true
       world.timers?.dispose()
       // Left before the shaders finished compiling (a quick section link, a leg swap): free it once they have.
-      const dispose = () => world.dispose()
+      const dispose = () => {
+        releaseDaylight()
+        world.dispose()
+      }
       if (compiled) dispose()
       else ready.then(dispose, dispose)
       worldRef.current = null

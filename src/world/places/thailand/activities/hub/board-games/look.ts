@@ -1,5 +1,4 @@
-// The floating board's finish, shared by the island, the three boards, the pieces and the die: a soft plum line
-// instead of ink (the whole stage is pastel, and ink round every sweet and stone looked scratchy), soft shadows on the
+// The floating board's finish, shared by the island, the three boards, the pieces and the die: soft shadows on the
 // ground under everything that stands on it (there are no shadow maps: these are painted discs, which is all a toy
 // table needs), and the paint helpers the boards' tops share.
 import { BufferAttribute, BufferGeometry, CanvasTexture, Mesh, MeshBasicMaterial, MeshToonMaterial, SRGBColorSpace, type Group, type Texture } from 'three'
@@ -7,12 +6,9 @@ import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, solid } from '../../../../../engine3d/geo'
 import { toonGradient } from '../../../../../engine3d/toon'
 
-/** The line round everything on the floating board. */
-export const LINE = '#8A6AA6'
-
-/** A finished toy shape with the stage's soft line (`px` wide; 0: none). */
-export function toy(parts: BufferGeometry | BufferGeometry[], bag: Bag, px = 1.3): Group {
-  return solid(Array.isArray(parts) ? merge(parts) : parts, bag, px, LINE)
+/** A finished toy shape. */
+export function toy(parts: BufferGeometry | BufferGeometry[], bag: Bag): Group {
+  return solid(Array.isArray(parts) ? merge(parts) : parts, bag)
 }
 
 /** The sun's side of things, as the shadows see it: they fall a little to the back left of what casts them. */

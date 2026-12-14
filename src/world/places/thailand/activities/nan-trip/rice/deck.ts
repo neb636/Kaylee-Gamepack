@@ -49,13 +49,12 @@ export function buildKratip(bag: Bag, s = 1, open = false): Kratip {
         P.torus(0.06 * s, 0.005 * s, '#8C6248', { at: [r * 0.98, 0.04 * s + h * 0.7, 0], rot: [0, Math.PI / 2, 0] }, Math.PI),
       ]),
       bag,
-      2,
     ),
   )
-  const rice = solid(merge([P.sphere(r * 0.9, STICKY, { scale: [1, 0.5, 1] }, 14), ...[0, 1, 2, 3, 4].map((k) => P.sphere(0.012 * s, '#FFFFFF', { at: [Math.cos(k * 1.3) * r * 0.5, r * 0.36, Math.sin(k * 1.3) * r * 0.5] }, 6))]), bag, 1)
+  const rice = solid(merge([P.sphere(r * 0.9, STICKY, { scale: [1, 0.5, 1] }, 14), ...[0, 1, 2, 3, 4].map((k) => P.sphere(0.012 * s, '#FFFFFF', { at: [Math.cos(k * 1.3) * r * 0.5, r * 0.36, Math.sin(k * 1.3) * r * 0.5] }, 6))]), bag)
   rice.position.y = 0.04 * s + h
   root.add(rice)
-  const lid = solid(merge([P.sphere(r * 1.05, BAMBOO, { scale: [1, 0.55, 1] }, 16), P.torus(r * 0.98, 0.009 * s, WEAVE, { rot: [Math.PI / 2, 0, 0] }), P.sphere(0.018 * s, WEAVE, { at: [0, r * 0.6, 0] }, 8)]), bag, 2)
+  const lid = solid(merge([P.sphere(r * 1.05, BAMBOO, { scale: [1, 0.55, 1] }, 16), P.torus(r * 0.98, 0.009 * s, WEAVE, { rot: [Math.PI / 2, 0, 0] }), P.sphere(0.018 * s, WEAVE, { at: [0, r * 0.6, 0] }, 8)]), bag)
   if (open) {
     lid.position.set(r * 2.3, 0.02 * s, 0)
     lid.rotation.z = 0.35
@@ -104,24 +103,24 @@ export function buildDeck(bag: Bag): Deck {
     P.cyl(0.09, 0.07, 0.14, '#E59A6E', { at: [-1.85, 1.07, RAIL_Z] }, 10),
     ...[0, 1, 2].map((k) => P.sphere(0.05, k === 1 ? PAL.hotpink : '#E8A6F2', { at: [-1.85 + (k - 1) * 0.06, 1.22 + (k % 2) * 0.05, RAIL_Z + 0.02], scale: [1, 0.7, 0.5] }, 8)),
   ]
-  root.add(solid(merge(parts), bag, 2))
+  root.add(solid(merge(parts), bag))
   // ---- The wind chime, hanging from the roof's edge ----
   const chime = new Group()
   chime.position.set(...CHIME)
   chime.userData.pick = 'chime'
-  chime.add(solid(merge([P.cyl(0.005, 0.005, 0.6, PAL.ink, { at: [0, 0.3, 0] }, 4), P.torus(0.09, 0.012, WOOD_DARK, { rot: [Math.PI / 2, 0, 0] }), ...Array.from({ length: 5 }, (_, k) => P.cyl(0.014, 0.014, 0.16 + (k % 3) * 0.05, ['#BFE6FA', '#FFC2D8', '#FFE27A', '#C9F0DC', '#E2D6FF'][k], { at: [Math.cos((k / 5) * Math.PI * 2) * 0.07, -0.12 - (k % 3) * 0.025, Math.sin((k / 5) * Math.PI * 2) * 0.07] }, 6))]), bag, 1))
+  chime.add(solid(merge([P.cyl(0.005, 0.005, 0.6, PAL.ink, { at: [0, 0.3, 0] }, 4), P.torus(0.09, 0.012, WOOD_DARK, { rot: [Math.PI / 2, 0, 0] }), ...Array.from({ length: 5 }, (_, k) => P.cyl(0.014, 0.014, 0.16 + (k % 3) * 0.05, ['#BFE6FA', '#FFC2D8', '#FFE27A', '#C9F0DC', '#E2D6FF'][k], { at: [Math.cos((k / 5) * Math.PI * 2) * 0.07, -0.12 - (k % 3) * 0.025, Math.sin((k / 5) * Math.PI * 2) * 0.07] }, 6))]), bag))
   root.add(chime)
   // ---- The pink milk (nom yen) in a tall glass, and Dad's coffee ----
   const glassRoot = new Group()
   glassRoot.position.set(HIGH_TABLE[0] - 0.12, HIGH_TABLE[1], HIGH_TABLE[2] + 0.02)
   glassRoot.userData.pick = 'glass'
-  glassRoot.add(solid(merge([P.cyl(0.055, 0.045, 0.2, '#EEF6FF', { at: [0, 0.1, 0] }, 14), P.cyl(0.006, 0.006, 0.18, PAL.hotpink, { at: [0.02, 0.24, 0], rot: [0, 0, -0.2] }, 6)]), bag, 2))
+  glassRoot.add(solid(merge([P.cyl(0.055, 0.045, 0.2, '#EEF6FF', { at: [0, 0.1, 0] }, 14), P.cyl(0.006, 0.006, 0.18, PAL.hotpink, { at: [0.02, 0.24, 0], rot: [0, 0, -0.2] }, 6)]), bag))
   const milk = new Mesh(bag.add(P.cyl(0.049, 0.041, 1, '#FF9CC8', { at: [0, 0.5, 0] }, 14)), (glassRoot.children[0].children[0] as Mesh).material)
   milk.position.y = 0.012
   milk.scale.set(1, 0.17, 1)
   glassRoot.add(milk)
   root.add(glassRoot)
-  const cup = solid(merge([P.cyl(0.05, 0.04, 0.09, '#FFFFFF', { at: [0, 0.045, 0] }, 12), P.cyl(0.044, 0.044, 0.004, '#7A4E3A', { at: [0, 0.088, 0] }, 12), P.torus(0.025, 0.008, '#FFFFFF', { at: [0.055, 0.05, 0] }, Math.PI * 1.6)]), bag, 2)
+  const cup = solid(merge([P.cyl(0.05, 0.04, 0.09, '#FFFFFF', { at: [0, 0.045, 0] }, 12), P.cyl(0.044, 0.044, 0.004, '#7A4E3A', { at: [0, 0.088, 0] }, 12), P.torus(0.025, 0.008, '#FFFFFF', { at: [0.055, 0.05, 0] }, Math.PI * 1.6)]), bag)
   cup.position.set(HIGH_TABLE[0] + 0.16, HIGH_TABLE[1], HIGH_TABLE[2] - 0.04)
   cup.userData.pick = 'cup'
   root.add(cup)
