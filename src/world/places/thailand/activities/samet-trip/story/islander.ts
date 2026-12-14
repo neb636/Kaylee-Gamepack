@@ -4,6 +4,7 @@
 // same way (`new Islander('otter', 'The jet ski man', JETSKI_MAN, bag, 'otter')`).
 import { Vector3 } from 'three'
 import { bell } from '../../../../../../sdk'
+import type { Expression } from '../../../../../engine3d/characters/expressions'
 import type { Look } from '../../../../../engine3d/characters/look'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { Member } from '../../../characters/member'
@@ -12,7 +13,8 @@ import { FIRE_DANCERS } from '../cast'
 const deg = Math.PI / 180
 
 /** A face pulled for a moment (or held: `sad` stays until `cheer()`). */
-export type Face = 'sad' | 'wow' | 'happy'
+const faces = { sad: 'worried', wow: 'surprised', happy: 'delighted', curious: 'curious', relieved: 'relieved' } satisfies Record<string, Expression>
+export type Face = keyof typeof faces
 
 export class Islander {
   readonly m: Member
@@ -49,7 +51,8 @@ export class Islander {
     return !!this.walk
   }
   /** Pulls a face for a moment; `hold` keeps it (a sad droop lasts until `cheer`). */
-  pull(kind: Face, hold = false) {
+  pull(kind: Face, hold = false, x = 0, y = 0) {
+    this.m.life.express(faces[kind], 1, x, y)
     this.face = { kind, t: 0, hold }
     if (kind === 'sad') this.droopGoal = 1
     else this.droopGoal = 0
@@ -58,9 +61,7 @@ export class Islander {
   cheer() {
     this.face = null
     this.droopGoal = 0
-    const r = this.m.rig
-    r.mouth.scale.set(1, 1, 1)
-    r.head.rotation.z = 0
+    this.m.life.express('neutral')
   }
   /** Head height (world), for shots and tap targets. */
   head(out = new Vector3()) {
@@ -92,7 +93,8 @@ export class Islander {
     const d = this.droop
     // (Sad, they talk small: the hands stay down. talking.ts)
     if (r.speech) r.speech.calm = d
-    let nod = d * 0.38
+    let nod = d * 0.18
+    let tilt = 0
     r.body.rotation.x = d * 0.12
     if (d > 0.01) {
       r.armL.rotation.set(0.15 * d, 0, 0.12 * d)
@@ -110,29 +112,14 @@ export class Islander {
     if (f) {
       f.t += dt / 1.5
       const k = f.hold ? Math.min(1, f.t * 3) : bell(Math.min(1, f.t * 1.25))
-      if (f.kind === 'sad') {
-        // Eyes half shut, the mouth small and flat.
-        r.eyes.scale.y = Math.min(r.eyes.scale.y, 1 - k * 0.5)
-        r.mouth.scale.set(1 - k * 0.35, 1 - k * 0.55, 1)
-      } else if (f.kind === 'wow') {
-        // Eyes wide, the mouth a round O, the head back.
-        r.eyes.scale.y = 1 + k * 0.28
-        r.mouth.scale.set(1 - k * 0.3, 1 + k * 0.7, 1)
-        // (A beak drops open in a gasp: the pelican has no mouth on her face.)
-        if (r.beak) r.beak.open(Math.max(r.beak.k, k * 0.6))
-        nod -= k * 0.16
-      } else {
-        // Happy: eyes squeezed into smiles, the mouth big, a little sway.
-        r.eyes.scale.y = Math.max(0.2, 1 - k * 0.75)
-        r.mouth.scale.setScalar(1 + k * 0.45)
-        r.head.rotation.z = Math.sin(f.t * 9) * 0.12 * k
-      }
-      if (f.t >= 1 && !f.hold) {
-        this.face = null
-        r.mouth.scale.set(1, 1, 1)
-        r.head.rotation.z = 0
-      }
+      if (f.kind === 'wow') nod -= k * 0.16
+      if (f.kind === 'happy') tilt = Math.sin(f.t * 9) * 0.12 * k
+      if (f.kind === 'curious') tilt = 0.15 * k
+      if (f.kind === 'relieved') nod += 0.14 * k
+      if (!f.hold && f.t >= 0.6) this.m.life.express('neutral')
+      if (!f.hold && f.t >= 1) this.face = null
     }
+    r.head.rotation.z += (tilt - r.head.rotation.z) * Math.min(1, dt * 12)
     r.head.rotation.x = nod
   }
 }

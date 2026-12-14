@@ -387,9 +387,9 @@ export class FireStory {
       g.place(p.x, p.y, p.z, (SEAWARD + (i ? -0.5 : 0.5)) * TO_DEG)
       h.pose(i, { up: 0, bow: 0, wai: 0 })
     })
-    tuk.pull('sad', true)
+    tuk.pull('sad', true, -0.45, -0.85)
     tuk.m.lookAway()
-    kae.cheer()
+    kae.pull('curious', true, -0.5)
     const th = tuk.pos
     kae.m.lookAt(th.x, th.y + 1, th.z)
     const k = h.at(h.kay.u + WALK_IN.u, h.kay.v + WALK_IN.v)
@@ -483,7 +483,9 @@ export class FireStory {
           [at + 0.45, () => {
             h.light(fl.i, true, true)
             twinkle(fl.f)
-            ;(i ? kae : tuk).m.react('hop')
+            const dancer = i ? kae : tuk
+            dancer.pull(k === 0 ? 'wow' : 'happy')
+            dancer.m.react('hop')
           }],
           [at + 0.7, () => (fl.mode = 'over')],
         ]
@@ -499,10 +501,14 @@ export class FireStory {
         {
           // The two of them by the rope, their poi dark; in on Tuk, drooping.
           id: 'dark',
-          shot: { ...both(8.5, 1.9), to: { eye: A(TALK[0][0] + 0.75, 0.5, 0.72), look: A(TALK[0][0] + 0.1, TALK[0][1], 0.74) }, move: 3.0, ease: 'inOut', tall: { ...both(8.5, 1.9).tall, to: { eye: A(TALK[0][0] + 0.9, 4.6, 1.0), look: A(TALK[0][0] + 0.1, TALK[0][1], 0.8), fov: 38 } } },
+          shot: {
+            ...both(8.5, 1.9), move: 2.65, ease: 'inOut',
+            to: { eye: A(TALK[0][0] + 0.88, -1.25, 0.87), look: A(TALK[0][0] + 0.1, TALK[0][1], 0.83), fov: 33 },
+            tall: { ...both(8.5, 1.9).tall, to: { eye: A(TALK[0][0] + 1.25, -0.55, 0.96), look: A(TALK[0][0], TALK[0][1], 0.82), fov: 40 } },
+          },
           start: () => this.openIntro(),
           // (Along the beach, out of the picture, the three of them set off.)
-          cues: [[3.2, walk]],
+          cues: [[3.2, walk], [3.45, () => tuk.pull('sad', true, 0.55, 0.25)]],
           say: S.dark,
           sayAt: 1.4,
           dur: 4.2,
@@ -510,14 +516,22 @@ export class FireStory {
         {
           // Kae looks round: lights, coming along the beach!
           id: 'wait',
-          shot: { eye: A(TALK[1][0] - 2.1, -0.3, 0.95), look: A(TALK[1][0] - 0.15, TALK[1][1], 0.88), fov: 32, to: { eye: A(TALK[1][0] - 1.9, -0.6, 0.95) }, sway: 0.03 },
+          shot: {
+            // Leave headroom for the hop, then settle down to eye level as she lands.
+            eye: A(TALK[1][0] - 1.92, -2.2, 1.09), look: A(TALK[1][0] - 0.09, TALK[1][1], 0.97), fov: 44,
+            to: { eye: A(TALK[1][0] - 1.65, -2.33, 0.93), look: A(TALK[1][0] - 0.09, TALK[1][1], 0.85), fov: 34 },
+            move: 1.15, sway: 0.02,
+          },
           start: () => {
-            kae.pull('wow')
+            kae.pull('wow', true, -0.65, 0.6)
             kae.m.react('hop')
             kae.m.lookAt(from.x, from.y + 1, from.z)
             walk()
           },
-          cues: [[0.9, () => tuk.m.lookAt(from.x, from.y + 1, from.z)]],
+          cues: [
+            [0.9, () => tuk.m.lookAt(from.x, from.y + 1, from.z)],
+            [1.02, () => kae.pull('curious', true, -0.45, 0.5)],
+          ],
           say: S.wait,
           sayAt: 0.3,
           dur: 2.3,
@@ -536,8 +550,7 @@ export class FireStory {
           start: () => {
             // (They're there by now, however the walk went.)
             this.arrive()
-            tuk.cheer()
-            tuk.pull('happy')
+            tuk.pull('relieved')
             tuk.m.react('hop')
             tuk.m.lookAway()
             kae.m.lookAway()
@@ -548,7 +561,8 @@ export class FireStory {
               for (const fl of this.flies) fl.mode = 'over'
               if (n) fireflySfx.all()
             }],
-            [0.5, () => kae.m.react('hop')],
+            [0.5, () => { kae.pull('happy'); kae.m.react('hop') }],
+            [1.2, () => tuk.pull('curious', false, 0, 0.85)],
             [1.3, () => kaylee.react('hop')],
             [1.5, () => h.ji.react('wave')],
           ],

@@ -317,6 +317,36 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.cl-faces {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 4px 0 12px;
+}
+.cl-faces .cl-tile {
+  aspect-ratio: 0.79;
+  padding-bottom: 20px;
+}
+.cl-faces .cl-tile img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: calc(100% - 20px);
+  object-fit: contain;
+}
+.cl-faces .cl-tile > small {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: 0;
+  line-height: 18px;
+  background: var(--card);
+}
+.cl-faces .cl-tile[aria-pressed='true'] > small {
+  background: var(--accent);
+  color: var(--lab-on-accent);
+}
+.cl-faces + .cl-slider {
+  margin-bottom: 10px;
+}
 .cl-swatches {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -444,6 +474,42 @@
   color: var(--muted);
   text-align: center;
   padding: 24px;
+}
+
+/* Keep the acting face visible while picking the next expression on a narrow screen. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .cast-lab:not(.no-right):has(.cl-faces) {
+    --sheet: min(43svh, 380px);
+  }
+  .cast-lab:not(.no-right):has(.cl-faces) .cl-stage {
+    margin-bottom: calc(var(--sheet) + var(--gutter));
+  }
+  .cast-lab:not(.no-right) .cl-panel.right:has(.cl-faces) {
+    top: auto;
+    left: var(--gutter);
+    width: auto;
+    height: var(--sheet);
+  }
+  .cl-faces {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .cl-faces .cl-tile {
+    aspect-ratio: auto;
+    height: min(19vw, 78px);
+  }
+  .cl-faces .cl-tile > small {
+    font-size: 10px;
+    padding-inline: 1px;
+  }
+}
+@media (min-width: 601px) and (max-width: 900px), (max-width: 600px) and (orientation: landscape) {
+  .cast-lab:not(.no-right):has(.cl-faces) .cl-stage {
+    margin-right: calc(var(--right) + var(--gutter));
+  }
+  .cast-lab:not(.no-right) .cl-panel.right:has(.cl-faces) {
+    width: var(--right);
+  }
 }
 
 /* ---------------------------------------------------------------- narrower screens: panels slide over */

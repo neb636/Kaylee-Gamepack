@@ -86,6 +86,13 @@ pose (lean, settle); never jump between poses in one frame.
 - **New characters should look better than the ones already in the lab**, not match them: put a new one in a lineup
   with the best of the existing cast and fix what looks weaker. Polish within the look (`docs/3d.md`: toon bands):
   silhouette, proportions, shapes, where the bands fall, color.
+- **Expressions** use the shared eyes and the actor's existing `FaceLife`. Try
+  `#/world/characters/patient-puppy?expression=worried&shot=face&zoom=1.35` in **Faces**, adjust strength,
+  play the sequence or download the labelled sheet. Cue `member.life.express('curious', 0.7, x, y)` before
+  the usual update. Gaze leads the brows and mouth, with x and y from −1 to 1 (right and up when facing us).
+  Each cue holds until the next, including `express('neutral')`. `engine3d/characters/expressions.ts` lists the
+  poses. `lids.ts` moves the painted eyes, `mouth.ts` shapes ordinary smiles, grins and foal muzzles, and
+  hinged jaws keep speaking. Custom muzzles keep their own mouth. See the `expressions` skill for staging.
 - **Eyes and brows: use `engine3d/characters/eyes.ts` for every new character.** Never build eyes or brows per
   character. Set them on the look: `eye: { style, color, width, height, iris, irisX, pupil, irisY, hood, cheek, tilt, spacing, y, lashes, brow }` (`EyeProps` in
   `look.ts`, `eye: {}` inherits the species default). The two styles are `painted` (the modelled Kaylee's, iris toward

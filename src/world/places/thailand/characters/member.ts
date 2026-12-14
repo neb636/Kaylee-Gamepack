@@ -42,7 +42,7 @@ export class Member implements Character {
   pose: Pose = 'stand'
   private chibi: Rig
   private reaction: { kind: 'hop' | 'wiggle'; t: number } | null = null
-  private life: FaceLife
+  readonly life: FaceLife
   /** Time into a wave (-1: not waving). */
   private waving = -1
   private look: Vector3 | null = null

@@ -14,6 +14,8 @@
 // face): squashing `Rig.eyes.scale.y` works as it always did (FaceLife's blink, a squint, wide eyes).
 import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshToonMaterial, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector3, Group } from 'three'
 import type { Bag } from '../dispose'
+import type { ExpressionPose } from './expressions'
+import { movingLids } from './lids'
 import { toonGradient } from '../toon'
 import { BROW_NUMBERS, BROW_STYLES, EYE_STYLES, withEye, type BrowProps, type BrowStyle, type EyeProps, type Look, type Species } from './look'
 
@@ -1051,7 +1053,7 @@ const CELLS = 10
 /** The face under one eye: a grid of `SKIN`² cells over the picture, each corner where a ray from in front first meets
  *  `face`, a hair (`lift`) out from it, with the face's own normal there (so it shades exactly like the fur round it).
  *  `mirror` flips the picture (the right eye). Positions are relative to `origin` (the eye group's place). */
-function skin(face: readonly BufferGeometry[], p: Place, lift: number, mirror: boolean, origin: Vector3): BufferGeometry {
+export function skin(face: readonly BufferGeometry[], p: Place, lift: number, mirror: boolean, origin: Vector3): BufferGeometry {
   const half = p.reach * p.b
   const cos = Math.cos(p.yaw)
   const sin = Math.sin(p.yaw)
@@ -1203,6 +1205,7 @@ function frontAt(face: readonly BufferGeometry[], x: number, y: number) {
 
 /** What the eyes keep so they can be traced again onto another face (Hou Hou's own head). */
 interface EyeState {
+  width: number
   radius: number
   places: Place[]
   lift: number
@@ -1230,12 +1233,14 @@ function eyeMesh(eyes: Group, geo: BufferGeometry, material: MeshToonMaterial) {
     const k = Math.max(0.04, eyes.scale.y)
     // Undo the group's squash on the skin (it would push the skin into the face or off it)...
     mesh.matrixWorld.multiplyMatrices(eyes.matrixWorld, unsquash.makeScale(1, 1 / k, 1))
-    // ...and squash the picture instead, round the eye's middle.
-    if (k !== squash) {
-      squash = k
+    // When acting, the lids close over a round iris. A wink holds through a blink.
+    // Keep the original squash for actors without lids and the small stretch on loud syllables.
+    const open = mesh.userData.lids?.blink(k) ?? k
+    if (open !== squash) {
+      squash = open
       const uv = mesh.geometry.attributes.uv as BufferAttribute
       const a = uv.array as Float32Array
-      for (let i = 1; i < a.length; i += 2) a[i] = 0.5 + (base[i] - 0.5) / k
+      for (let i = 1; i < a.length; i += 2) a[i] = 0.5 + (base[i] - 0.5) / open
       uv.needsUpdate = true
     }
   }
@@ -1273,7 +1278,7 @@ export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometr
       brows.add(mesh)
     }
   }
-  const state: EyeState = { radius: Math.max(o.R, 2 * x), places, lift, meshes, bag, brows, browPlaces }
+  const state: EyeState = { width: shapes(look).A, radius: Math.max(o.R, 2 * x), places, lift, meshes, bag, brows, browPlaces }
   states.set(eyes, state)
   return brows
 }
@@ -1290,13 +1295,45 @@ export function eyePortrait(group: Group) {
 /** Slide a brow up the skin by a head-local distance. The skin itself mustn't leave the face when Maple talks. */
 export function liftBrow(brows: Group, side: 0 | 1, up: number) {
   const mesh = brows.children[side] as Mesh
+  mesh.userData.voice = up
+  bendBrow(mesh, mesh.userData.lift ?? 0, mesh.userData.slope ?? 0)
+}
+
+function bendBrow(mesh: Mesh, lift: number, slope: number) {
+  const data = mesh.userData
+  const offset = ((data.voice ?? 0) + lift) / data.span
+  if (offset === data.offset && slope === data.slope) return
+  data.lift = lift
+  data.slope = slope
+  data.offset = offset
   const uv = mesh.geometry.attributes.uv as BufferAttribute
-  const offset = up / mesh.userData.span
-  if (offset === mesh.userData.offset) return
-  mesh.userData.offset = offset
   const base: Float32Array = mesh.userData.base ??= uv.array.slice()
-  for (let i = 0; i < uv.count; i++) uv.setY(i, base[2 * i + 1] - offset)
+  for (let i = 0; i < uv.count; i++) uv.setY(i, base[2 * i + 1] - offset - (base[2 * i] - 0.5) * slope)
   uv.needsUpdate = true
+}
+
+/** Only actors in a performance need movable lids. Each actor owns the uniforms, never painting
+ *  over a neighbour's eyes or lifting their brows. Speech and gesture lifts remain additive. */
+export function animatedEyes(eyes: Group) {
+  const state = states.get(eyes)
+  if (!state) return
+  const { meshes, places, width, brows, bag } = state
+  const lids = meshes.map((mesh, i) => {
+    const m = bag.add((mesh.material as MeshToonMaterial).clone())
+    mesh.material = m
+    const motion = movingLids(m, places[i].reach, width, i === 1)
+    mesh.userData.lids = motion
+    return motion
+  })
+  return (pose: ExpressionPose) => {
+    for (let i = 0; i < 2; i++) {
+      lids[i].pose(pose)
+      if (brows) {
+        const lift = pose.brow + pose.ask * (i ? 1 : -0.28)
+        bendBrow(brows.children[i] as Mesh, lift * places[i].b, pose.slope / width)
+      }
+    }
+  }
 }
 
 /** Lay both eyes and brows on a replacement head (Hou Hou and Ye Ye), keeping the lab's vertical offset. */
