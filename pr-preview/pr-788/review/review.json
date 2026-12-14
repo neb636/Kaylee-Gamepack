@@ -1,15 +1,14 @@
 {
-  "title": "New otters, from your picture",
+  "title": "Rounder otters and a better-fitting cap",
   "checkIn": "fix",
-  "kaylee": "The jet ski man, Yai Nak and a boat passenger are proper otters now: creamy cheeks, little ears, chocolate paws and a long swishy tail.",
-  "questions": [
-    "Is the jet ski man the otter you pictured?",
-    "His cap now faces forward so his face shows. Keep it, or turn it backwards again?",
-    "Yai Nak now wears a purple Thai skirt. Does it suit her?"
-  ],
+  "kaylee": "All four otters have round cheeks, slimmer middles and two white whiskers on each side. The jet ski man wears his blue cap straight ahead.",
+  "questions": [],
   "reels": [
     {
-      "name": "otters"
+      "name": "water",
+      "moments": [
+        "#/world/thailand/samet-trip/jetski?round=story~4"
+      ]
     }
   ],
   "pictures": [
@@ -19,9 +18,14 @@
       "after": "pics/jetski-man-after.jpg"
     },
     {
-      "title": "From the side",
-      "before": "pics/jetski-man-side-before.jpg",
-      "after": "pics/jetski-man-side-after.jpg"
+      "title": "The new brim from above",
+      "before": "pics/jetski-man-45-before.jpg",
+      "after": "pics/jetski-man-45-after.jpg"
+    },
+    {
+      "title": "The cap in profile",
+      "before": "pics/jetski-man-90-before.jpg",
+      "after": "pics/jetski-man-90-after.jpg"
     },
     {
       "title": "Yai Nak",
@@ -34,9 +38,10 @@
       "after": "pics/sea-folk-1-after.jpg"
     },
     {
-      "title": "Under the clothes",
-      "after": "pics/bare.jpg",
-      "caption": "The base body with no outfit, so any otter can wear anything"
+      "title": "Ollie in Canada",
+      "before": "pics/otter-before.jpg",
+      "after": "pics/otter-after.jpg",
+      "caption": "Ollie keeps her short swimming tail and her own coloring."
     }
   ],
   "links": [
@@ -45,8 +50,8 @@
       "hash": "#/world/characters/jetski-man"
     },
     {
-      "label": "Spin Yai Nak",
-      "hash": "#/world/characters/nak"
+      "label": "Spin Ollie",
+      "hash": "#/world/characters/otter"
     }
   ],
   "scenes": [
