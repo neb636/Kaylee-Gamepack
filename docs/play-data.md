@@ -79,6 +79,8 @@ nothing to switch on. `src/world/engine3d/perfReport.ts` measures, `src/perf-log
   (`scripts/review-scenes.mjs`). **Play new** and **Play live** open the same scene in each, and the card fills in from
   this phone's storage, which previews, review pages and the live site share. A Home Screen app has its own storage, so its
   plays reach PostHog but not the card. Play live carries `?review=<pr>`: that tab sends what a tester's does.
+  Before you compare the two, check the change was on in Play new (`ship-pr` skill): behind a URL switch it's off, and
+  the numbers only say the PR broke nothing.
 
 ```sql
 SELECT properties.build AS build, properties.place AS place, properties.activity AS activity, properties.section AS section,
