@@ -1,13 +1,43 @@
 {
-  "title": "Tuk the gecko, rebuilt from your picture",
+  "title": "Tuk’s shorter snout and smaller tail",
   "checkIn": "fix",
-  "kaylee": "Tuk the fire dancer is now the orange gecko from your picture: purple freckles, teal eyes, and a big curling tail.",
-  "questions": ["Does Tuk look enough like your picture?", "Should Tuk stay bare, or wear a tee and shorts in the game?", "Should Kae keep mint colors on this new body?"],
-  "reels": [{ "name": "tuk", "moments": ["#/world/characters/fire-dancer-1"] }],
+  "kaylee": "Tuk is leaf green like the gecko in your screenshot. He has rounder amber eyes, a 40% shorter snout and a little curl behind his hip. Kae and the other geckos keep their colors.",
+  "questions": [],
   "pictures": [
-    { "title": "Tuk", "before": "pics/tuk-old.jpg", "after": "pics/tuk-new.jpg", "caption": "No clothes built in, so any gecko can wear its own" },
-    { "title": "In a tee and shorts", "after": "pics/tuk-tee.jpg", "caption": "Just a test that clothes fit; the game has Tuk bare for now" }
+    {
+      "title": "From the front",
+      "before": "pics/front-before.jpg",
+      "after": "pics/front-after.jpg"
+    },
+    {
+      "title": "In profile",
+      "before": "pics/side-before.jpg",
+      "after": "pics/side-after.jpg"
+    },
+    {
+      "title": "From an angle",
+      "before": "pics/angle-before.jpg",
+      "after": "pics/angle-after.jpg"
+    }
   ],
-  "links": [{ "label": "Turn Tuk around", "hash": "#/world/characters/fire-dancer-1" }, { "label": "Tuk in the story", "hash": "#/world/thailand/samet-trip/island?at=nadan&story=intro" }],
-  "scenes": [{ "label": "The story at the pier", "hash": "#/world/thailand/samet-trip/island?at=nadan&story=intro" }, { "label": "The fire show", "hash": "#/world/thailand/samet-trip/fireshow?round=twirl&flags=all" }]
+  "links": [
+    {
+      "label": "Turn Tuk around",
+      "hash": "#/world/characters/fire-dancer-1"
+    },
+    {
+      "label": "See Tuk in profile",
+      "hash": "#/world/characters/fire-dancer-1?yaw=90&pitch=3"
+    }
+  ],
+  "scenes": [
+    {
+      "label": "The story at the pier",
+      "hash": "#/world/thailand/samet-trip/island?at=nadan&story=intro"
+    },
+    {
+      "label": "The fire show",
+      "hash": "#/world/thailand/samet-trip/fireshow?round=twirl&flags=all"
+    }
+  ]
 }
