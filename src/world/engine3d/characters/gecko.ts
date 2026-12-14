@@ -1,16 +1,5 @@
-// A gecko for the shared chibi rig (2026-12-13, from the user's reference picture of a little orange gecko), for a
-// look with `sculpted` (Tuk the fire dancer is the first; the plain gecko stays in animal.ts). A bare body that any
-// gecko can wear clothes over: a smooth head, broad at the cheeks, tapering into a rounded snout with the nostrils near
-// its tip; big eyes on raised sockets; a long gentle smile where the skin of the upper face meets the cream jaw, which
-// hinges to talk (the rig's `beak`); a cream throat down a slim neck into a cream belly; a pear of a body on short
-// sturdy legs with splayed toes and dark rounded claws; hands to match; and a long thick tail out of the hips that
-// curls up, cream underneath, with pale bars over its top. Small dark freckles lie flush on the skin.
-//
-// Every part is one skin (a `loft` over a surface), so there are no joint balls, and a marking is a patch of the same
-// surface lifted a hair off it. Colors come from the look: `fur` the skin, `light` the jaw, throat, belly and the
-// underside of the tail, `dark` the freckles and claws, `cap` the crown of the head, `mane` the top of the tail from
-// root to tip, `ear` the tail's bars.
-//
+// Tuk on the shared chibi rig. The jaw hinges to talk, the eyes follow rounded sockets and outfits fit over
+// the bare body. Each marking is a patch lifted just off the same surface as the skin.
 // Body coordinates are in heights H (body-local, feet at 0), head coordinates in head radii R from the head's middle
 // (head-local: the pivot is the bottom of the neck), arm coordinates in H from the shoulder pivot (the arm hangs -y).
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Matrix4, Vector3 } from 'three'
@@ -23,10 +12,10 @@ import type { Look } from './look'
 export const GECKO = {
   R: 0.235,
   headY: 0.24,
-  eyeX: 0.525,
+  eyeX: 0.46,
   eyeYaw: 0.42,
   eyeY: 0.1,
-  eyeSize: 0.32,
+  eyeSize: 0.29,
   shoulder: [0.108, 0.432, 0] as V3,
   tail: [0, 0.2, -0.085] as V3,
 }
@@ -389,42 +378,16 @@ export function geckoArm(look: Look, s: number) {
 
 // ---- The tail ----
 
-const TAIL_TWIST = -1.4
-
-/** The tail (body-local; animal.ts pivots it at GECKO.tail): out of the hips, low behind, then curling up and over to
- *  one side so it shows from the front. */
+// A small hook behind the hip. Keep the tip below the elbow and close to the body as the tail swings.
 export function geckoTail(look: Look) {
   const H = look.height
-  const path = along([[0, 0.21, -0.06], [-0.008, 0.16, -0.2], [-0.04, 0.11, -0.32], [-0.1, 0.1, -0.44], [-0.17, 0.14, -0.54], [-0.225, 0.255, -0.585], [-0.26, 0.39, -0.555], [-0.3, 0.5, -0.5], [-0.365, 0.545, -0.46], [-0.425, 0.5, -0.44], [-0.45, 0.43, -0.44]], H)
-  const r = curve([[0, 0.1], [0.14, 0.092], [0.35, 0.072], [0.6, 0.05], [0.85, 0.027], [1, 0.012]])
-  const surf = sweep(path, (t, a) => {
-    const e = round(t, 0.965, 1)
-    return [Math.cos(a) * r(t) * e * H, Math.sin(a) * r(t) * 0.94 * e * H]
-  })
-  const fur = new Color(look.fur), cream = new Color(look.light)
-  const tops = (look.mane?.length ? look.mane : [look.cap ?? look.fur]).map((c) => new Color(c))
-  const top = new Color()
-  const twist = (t: number) => TAIL_TWIST * smooth(0.22, 0.62, t)
-  const tail = loft(surf, 90, 30, (t, v, _p, out) => {
-    // (The path's own up is the tail's underside where it leaves the hips; up the curl the tail turns over, so its
-    // cream side faces forward there and the bars run up its outer edge, as in the picture.)
-    const back = -Math.sin(v * Math.PI * 2 + twist(t))
-    const k = clamp01((t - 0.18) / 0.6) * (tops.length - 1)
-    const i = Math.min(tops.length - 2, Math.floor(k))
-    if (tops.length > 1) top.copy(tops[i]).lerp(tops[i + 1], k - i)
-    else top.copy(tops[0])
-    out.copy(fur).lerp(top, smooth(0.03, 0.2, t)).lerp(cream, smooth(-0.2, -0.4, back))
-  })
-  // The bars: a pale dash up each flank, from the cream edge toward the ridge, smaller toward the tip.
-  const bars: BufferGeometry[] = []
-  for (let k = 0; k < 11; k++) {
-    const t = 0.16 + k * 0.072
-    for (const flank of [Math.PI + 0.42, Math.PI * 2 - 0.42]) {
-      const v = (flank - twist(t)) / (Math.PI * 2)
-      bars.push(spot(surf, t, v, r(t) * 0.16 * H, look.ear ?? look.light, 0.0012 * H, 3, Math.PI / 2, 14, 3))
-    }
-  }
-  return { tail, bars }
+  const path = along([[0, 0.21, -0.06], [-0.02, 0.16, -0.19], [-0.075, 0.13, -0.29],
+    [-0.15, 0.15, -0.36], [-0.21, 0.23, -0.37], [-0.25, 0.28, -0.34], [-0.28, 0.25, -0.31]], H)
+  const radius = curve([[0, 0.076], [0.35, 0.063], [0.65, 0.045], [0.9, 0.025], [1, 0.014]])
+  return loft(sweep(path, (t, a) => {
+    const r = radius(t) * round(t, 0.96, 1) * H
+    return [Math.cos(a) * r, Math.sin(a) * r]
+  }), 48, 24, flat(look.fur))
 }
 
 // ---- The head, the neck and the jaw ----
@@ -440,9 +403,6 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
   const ex = f.eyeX / R
   const ey = f.eyeY / R
   const fur = new Color(look.fur), cream = new Color(look.light), pink = new Color(MOUTH)
-  const crown = new Color(look.cap ?? look.fur)
-  const nose = new Color(mix(look.fur, look.cap ?? look.fur, 0.3)).lerp(new Color('#F26A6A'), 0.25)
-
   // The head's outline along it (R; z from the back of the skull to the tip of the snout): its half-width, its top,
   // its underside, and the height it is widest at, which is the lip from the corner of the mouth forward.
   const Z0 = -1, Z1 = 1.75, CORNER = 0.55
@@ -460,7 +420,9 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
   const uOf = (z: number) => Math.acos(1 - (2 * (z - Z0)) / (Z1 - Z0)) / Math.PI
   // The raised sockets: the skin swells smoothly over a ball behind each eye.
   // (The middle of each eye's picture is the point of its ball that faces the way the eye does.)
-  const BALL = 0.44, BLEND = 0.36, EYE_Z = 0.84
+  const BALL = 0.37, BLEND = 0.24, EYE_Z = 0.94
+  // Shorten only the projection beyond the old eye plane. Use the same mapping for both lips and mouth anchors.
+  const depth = (z: number) => z - Math.max(0, z - 0.84) * 0.4
   const balls = [-1, 1].map((s) => new Vector3(s * (ex - BALL * Math.sin(GECKO.eyeYaw)), ey, EYE_Z - BALL * Math.cos(GECKO.eyeYaw)))
   const local = (p: Vector3) => p.set(p.x * R, headY + p.y * R, p.z * R)
   const edge = (c: number) => Math.sign(c) * Math.abs(c) ** 0.9
@@ -474,8 +436,16 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
       const whole = 1 - smooth(CORNER - 0.1, CORNER - 0.02, z)
       y = mid - (mid - BOT(z)) * e * whole * (-s) ** 0.88 + (1 - whole) * 0.04 * e * -s
     }
-    out.set(W(z) * e * edge(c), y, z)
-    if (s >= 0) swell(out, balls, BALL, BLEND)
+    out.set(W(z) * e * edge(c), y, depth(z))
+    if (s >= 0) {
+      swell(out, balls, BALL, BLEND)
+      // Round the cornea along the same outward angle used to project the eye and eyelids.
+      const side = Math.sign(out.x)
+      const d = Math.hypot(Math.abs(out.x) - ex, out.y - ey, out.z - EYE_Z)
+      const lift = 0.06 * smooth(0.32, 0, d)
+      out.x += side * Math.sin(GECKO.eyeYaw) * lift
+      out.z += Math.cos(GECKO.eyeYaw) * lift
+    }
     return local(out)
   }
   /** The jaw: its skin lies a hair over the head's own from well behind the corner of the mouth (so shut, the cheek
@@ -490,19 +460,18 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
     const y = s < 0 ? mid - (MID(z) - BOT(z)) * OVER * e * (-s) ** 0.88 : mid - 0.04 * e * s
     // (The rim tucks in under the lip toward the front; at the corner of the mouth it is flush with the cheek.)
     const tuck = OVER - (OVER - 0.975) * smooth(CORNER + 0.02, CORNER + 0.3, z)
-    return local(out.set((tuck + (OVER - tuck) * clamp01(-s * 3)) * W(z) * e * edge(c), y, z))
+    return local(out.set((tuck + (OVER - tuck) * clamp01(-s * 3)) * W(z) * e * edge(c), y, depth(z)))
   }
 
   const outlined: BufferGeometry[] = []
   const plain: BufferGeometry[] = []
   outlined.push(loft(upper, 90, 64, (u, v, p, out) => {
     const z = zOf(u), s = Math.sin(v * Math.PI * 2), y = (p.y - headY) / R
-    // Purple-pink over the crown and down the back of the head, and a warm blush on the tip of the snout.
-    out.copy(fur).lerp(crown, clamp01(smooth(0.28, 0.85, y) * (1 - smooth(0.2, 0.8, z)) + smooth(-0.05, -0.75, z) * smooth(-0.85, 0.3, y) * 0.9))
+    out.copy(fur)
     if (s < -1e-6) {
       out.lerp(cream, smooth(-0.6, -0.25, z) * smooth(0.09, -0.09, y - creamTop(z)))
       out.lerp(pink, smooth(0.55, 0.85, smooth(CORNER - 0.3, CORNER + 0.02, z)) * smooth(0.25, 0.4, -s))
-    } else out.lerp(nose, 0.42 * smooth(1.0, 1.5, z) * smooth(0, 0.3, s))
+    }
   }))
   // The neck, from inside the chest up into the skull: slim, a little wider at both ends, the cream of the belly
   // running up its front into the throat.
@@ -519,26 +488,11 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
     out.copy(fur).lerp(cream, smooth(0.1, -0.06, turn - (0.86 + 0.62 * smooth(0, 0.075 * H, p.y))))
   }))
 
-  // Freckles: a few bigger, softer ones over the crown, then many small ones, thick over the crown, round the eyes
-  // and down the snout, none on the eyes themselves.
-  const rnd = dice(5)
-  const made: { p: Vector3; r: number }[] = []
-  const q = new Vector3()
-  const softer = mix(look.dark, look.cap ?? look.fur, 0.4)
-  for (let i = 0; i < 4000 && made.length < 150; i++) {
-    const big = made.length < 12
-    const z = big ? -0.8 + rnd() * 1.05 : -0.9 + rnd() * 2.35
-    const v = big ? 0.12 + rnd() * 0.26 : (0.04 + rnd() * 0.92) * 0.5
-    const r = (big ? 0.04 + rnd() * 0.016 : 0.016 + rnd() * 0.015) * R
-    const u = uOf(z)
-    upper(u, v, q)
-    const y = (q.y - headY) / R
-    if (balls.some((b) => Math.hypot(q.x / R - b.x, (y - b.y - 0.04) / 1.12, q.z / R - b.z) < BALL + 0.12)) continue
-    if (z > 1.42) continue
-    if (!big && y < 0.1 && z < 0.2 && rnd() < 0.6) continue
-    if (made.some((m) => m.p.distanceTo(q) < m.r + r + (big ? 0.1 : 0.045) * R)) continue
-    made.push({ p: q.clone(), r })
-    plain.push(spot(upper, u, v, r, big ? softer : look.dark, (big ? 0.005 : 0.006) * R, 1 + rnd() * 0.25, rnd() * Math.PI, big ? 14 : 10, big ? 2 : 1))
+  // A few warm spots like the plain gecko's, clear of the brows.
+  for (const [z, offset, r] of [[0.46, 0, 0.078], [0.22, 0.106, 0.07], [-0.12, 0.17, 0.085], [-0.47, 0.07, 0.065]]) {
+    for (const side of offset ? [-1, 1] : [0]) {
+      plain.push(spot(upper, uOf(z), 0.25 + side * offset, r * R, look.ear ?? look.light, 0.005 * R, 1, 0, 20, 2))
+    }
   }
   // The nostrils, near the tip of the snout.
   const nostril = mix(look.fur, INK, 0.72)
@@ -563,7 +517,7 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
     ahead.copy(line[Math.min(N, i + 1)].p).sub(line[Math.max(0, i - 1)].p).normalize()
     // (The lip is the head's widest line, so the way out of it is level.)
     out2.crossVectors(ahead, UP).normalize()
-    if (out2.x * at.p.x + out2.z * Math.max(0, at.p.z - (Z1 - SNOUT) * R) < 0) out2.negate()
+    if (out2.x * at.p.x + out2.z * Math.max(0, at.p.z - depth(Z1 - SNOUT) * R) < 0) out2.negate()
     side.crossVectors(ahead, out2).normalize()
     const a = v * Math.PI * 2
     return out.copy(at.p).addScaledVector(out2, (0.2 + Math.cos(a) * 0.6) * at.r).addScaledVector(side, Math.sin(a) * at.r)
@@ -575,8 +529,8 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
     out.copy(fur).lerp(cream, Math.max(smooth(CORNER - 0.08, CORNER + 0.04, z), smooth(0.09, -0.09, (p.y - headY) / R - creamTop(z))))
     out.lerp(pink, smooth(0.12, 0.3, Math.sin(v * Math.PI * 2)))
   })]
-  const jawPlain = [P.sphere(R, TONGUE, { at: [0, headY + (MID(1.15) - 0.04) * R, 1.15 * R], scale: [0.24, 0.05, 0.4] }, 36)]
+  const jawPlain = [P.sphere(R, TONGUE, { at: [0, headY + (MID(1.15) - 0.04) * R, depth(1.15) * R], scale: [0.24, 0.05, 0.24] }, 36)]
   const hinge: V3 = [0, headY + MID(CORNER - 0.15) * R, (CORNER - 0.15) * R]
   const swing: JawSwing = look.open ? { rest: [0, 0.1], talk: [0, 0.2] } : { rest: [0, 0], talk: [0, 0.25] }
-  return { outlined, plain, top: [] as BufferGeometry[], topPlain: [lip], jaw, jawPlain, hinge, swing, mouth: [0, headY + MID(1.65) * R, 1.67 * R] as V3 }
+  return { outlined, plain, top: [] as BufferGeometry[], topPlain: [lip], jaw, jawPlain, hinge, swing, mouth: [0, headY + MID(1.65) * R, depth(1.67) * R] as V3 }
 }

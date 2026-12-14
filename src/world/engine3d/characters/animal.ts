@@ -1089,9 +1089,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         beakSwing = face.swing
         mouthAt = face.mouth
         tailRoot = [GECKO.tail[0] * H, GECKO.tail[1] * H, GECKO.tail[2] * H]
-        const t = geckoTail(look)
-        tail.push(t.tail)
-        tailPlain.push(...t.bars)
+        tail.push(geckoTail(look))
         break
       }
       // A tokay gecko (the island's "tukkae", the one that calls its name at night): a wide flat head with big round
