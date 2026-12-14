@@ -30,6 +30,7 @@ const SCENES = [
   ['samet', '#/world/thailand/samet-trip/island?at=nadan&flags=all'],
   ['rice', '#/world/thailand/nan-trip/rice?round=plant'],
   ['bike', '#/world/canada/bike/green'],
+  ['narwhal', '#/world/poles/narwhal/bergs'],
   ['wall', '#/world/china/wall/leg2?seed=7'],
 ]
 const MOMENTS = 5

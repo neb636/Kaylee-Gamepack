@@ -51,6 +51,9 @@ export interface PuppetOptions<P extends string> {
   eyes?: [number, number]
   /** Point in viewBox units that `near` measures to (usually the mouth). */
   reach?: [number, number]
+  /** Out of sight: she holds still and costs nothing until it's false again. For a puppet that comes and goes over a 3D
+   *  world: keep her mounted and asleep, because building her drawing in mid-play drops frames. */
+  asleep?: boolean
   frame: (f: PuppetFrame, parts: Record<P, SVGGraphicsElement | HTMLElement>) => void
 }
 
@@ -107,6 +110,7 @@ export function usePuppet<P extends string>(ref: Ref<PuppetHandle> | undefined, 
     let nextGaze = 1
     const look = { x: 0, y: 0 }
     let mouth = 0
+    let posed = false
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
@@ -117,6 +121,9 @@ export function usePuppet<P extends string>(ref: Ref<PuppetHandle> | undefined, 
       const t = s.t
       const o = opts.current
       const el = root.current
+      // (Once drawn in her first pose.)
+      if (o.asleep && posed) return
+      posed = true
 
       // Current action
       let p = 0

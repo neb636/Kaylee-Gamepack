@@ -225,7 +225,7 @@ export class PerfReport {
     if (stats.ms < MIN_S * 1000 || LABS.has(scene.place)) return
     const ready = this.readyMs
     this.readyMs = null
-    logPerf({
+    const summary: PerfSummary = {
       ...scene,
       ...stats.summary(),
       run_minute: runMinute(),
@@ -237,7 +237,11 @@ export class PerfReport {
       ...(this.switches ? { overrides: this.switches } : {}),
       ended,
       link: this.link,
-    })
+    }
+    // A new section begins in the middle of the game's own frame: save and send after it, or the report itself is one
+    // of the ride's slowest frames. Leaving or hiding the page can't wait.
+    if (ended === 'next') setTimeout(() => logPerf(summary))
+    else logPerf(summary)
   }
 
   dispose() {

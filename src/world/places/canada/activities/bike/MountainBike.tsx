@@ -170,14 +170,16 @@ export function MountainBike({ onDone, setProgress, filmed }: Partial<CanadaActi
           🚵 Tap to wake the mountain
         </button>
       )}
-      {/* Sparkle in the corner when she speaks. */}
-      <AnimatePresence>
-        {said?.sparkle && (
-          <motion.div key="sparkle" initial={{ y: 140, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 140, opacity: 0 }} style={{ position: 'absolute', left: 8, bottom: 'calc(var(--safe-bottom) + 4px)', zIndex: 21, pointerEvents: 'none' }}>
-            <SparklePuppet ref={sparkle} height="clamp(84px, 16vmin, 140px)" />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Sparkle in the corner when she speaks. (Always there, asleep below the edge until then: building her in the
+          middle of the ride made one of its two heaviest frames, as she said "Two trails".) */}
+      <motion.div
+        aria-hidden={!said?.sparkle}
+        initial={false}
+        animate={said?.sparkle ? { y: 0, opacity: 1 } : { y: 140, opacity: 0 }}
+        style={{ position: 'absolute', left: 8, bottom: 'calc(var(--safe-bottom) + 4px)', zIndex: 21, pointerEvents: 'none', willChange: 'transform, opacity' }}
+      >
+        <SparklePuppet ref={sparkle} height="clamp(84px, 16vmin, 140px)" asleep={!said?.sparkle} />
+      </motion.div>
       <div style={{ position: 'absolute', left: 'clamp(84px, 16vmin, 150px)', right: 'clamp(84px, 16vmin, 150px)', bottom: 'calc(var(--safe-bottom) + 14px)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, pointerEvents: 'none', zIndex: 29 }}>
         <AnimatePresence mode="popLayout">
           <motion.div key={said ? `said-${said.n}-${lineText(said.line)}` : section} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} style={{ ...PILL, display: 'flex', alignItems: 'center', gap: 10 }}>
