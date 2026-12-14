@@ -205,7 +205,9 @@ export interface Look {
   smile?: 'teeth'
   /** A fox sculpted in more detail (every fox in the game: fox.ts): cupped pointed ears, a white snout, puffy pink cheeks, brows, brown paws and
    *  a big bushy tail. Without it, the plain fox. On a pony: the foal from the user's picture (pony.ts): a foal's head with a big
-   *  soft muzzle, a blaze, leaf ears, a swept forelock, a flowing tail and hooves. Without it, the plain pony. */
+   *  soft muzzle, a blaze, leaf ears, a swept forelock, a flowing tail and hooves. Without it, the plain pony. On a tortoise: the whole
+   *  build of tortoise.ts (a wide low head on a neck, a tall ringed shell with a rim of edge plates, a plastron, flippers, pebbly
+   *  scales), under the rig's own clothes; without it, the plain tortoise (Grandma Taeng). */
   sculpted?: boolean
   /** A sculpted pony's muzzle (a soft grey-mauve unless set); it fades into the coat. `light` is its blaze and chest, `dark` its
    *  hooves, `ear` the hollow of its ears. */
