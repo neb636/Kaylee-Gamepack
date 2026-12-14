@@ -25,6 +25,7 @@ import { seaOtterTail } from './seaOtter'
 import { OTTER, otterArm, otterBody, otterCap, otterFront, otterGlasses, otterHair, otterHead, otterSunHat, otterTail } from './otter'
 import { officerCap } from './officer-cap'
 import { GECKO, geckoArm, geckoBody, geckoHead, geckoTail } from './gecko'
+import { talker, type Talker } from './talking'
 import { PELICAN, pelicanBody, pelicanHead, pelicanTail, pelicanWing, type BeakSwing } from './pelican'
 import { TORTOISE, TORTOISE_TAIL, tortoiseArm, tortoiseBody, tortoiseFrame, tortoiseHead, tortoiseTail } from './tortoise'
 import { WEARABLES, type Look, type PaintColor, type PaintPart, type Wearable } from './look'
@@ -43,6 +44,9 @@ export interface Rig {
   /** A bird whose beak opens to talk (the pelican), or a sculpted gecko's jaw: the top and bottom bill, each on a hinge
    *  at the bill's root. `open(k)` opens it (0 shut .. 1 wide); the talking mouth stays hidden. */
   beak?: { top: Group; bottom: Group; open(k: number): void; k: number }
+  /** A character who talks with their whole self (talking.ts: the sculpted gecko): the jaw's shape, the tongue, the
+   *  head, brows, hands and tail all say the line. The face (face.ts) feeds it the voice instead of opening `beak`. */
+  speech?: Talker
   armL: Group
   armR: Group
   /** Sample a model-authored wave from rest (0) through its return to rest (1). */
@@ -408,6 +412,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const jaw: Parts = []
   const jawPlain: Parts = []
   let jawAt: V3 | null = null
+  /** A tongue on a pivot of its own in the jaw (head-local). */
+  let tongueParts: Parts = []
+  let tongueAt: V3 | null = null
   const arm: { L: Parts; R: Parts } = { L: [], R: [] }
   /** Markings lying on an arm (a sculpted gecko's freckles). */
   const armPlain: { L: Parts; R: Parts } = { L: [], R: [] }
@@ -1106,6 +1113,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         jawPlain.push(...face.jawPlain)
         jawAt = face.hinge
         beakSwing = face.swing
+        tongueParts = face.tongue
+        tongueAt = face.tongueAt
         mouthAt = face.mouth
         tailRoot = [GECKO.tail[0] * H, GECKO.tail[1] * H, GECKO.tail[2] * H]
         tail.push(geckoTail(look))
@@ -1377,12 +1386,18 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     }
   }
   let beak: Rig['beak']
+  let tongueGroup: Group | null = null
   if (jawAt) {
     const top = pivoted(beakTop, jawAt, bag, beakTopPlain)
     const bottom = new Group()
     bottom.position.set(...jawAt)
     for (const p of [...jaw, ...jawPlain]) p.translate(-jawAt[0], -jawAt[1], -jawAt[2])
     bottom.add(solidMix(jaw, jawPlain, bag))
+    if (tongueAt) {
+      tongueGroup = pivoted([], tongueAt, bag, tongueParts)
+      tongueGroup.position.set(tongueAt[0] - jawAt[0], tongueAt[1] - jawAt[1], tongueAt[2] - jawAt[2])
+      bottom.add(tongueGroup)
+    }
     headPivot.add(top, bottom)
     beak = {
       top,
@@ -1420,7 +1435,13 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         armL.rotation.z = -0.14 * up
       }
     : undefined
-  return { root, body, head: headPivot, eyes: eyeGroup, mouth: mouthGroup, talk, expression, wave, open: (!!look.open || look.smile === 'teeth') && rest.length > 0 && !otter, beak, armL, armR, tail: tailGroup, mane: maneGroup, height: H, radius: penguin ? 0.3 * H : otter ? OTTER.radius * H * c : 0.16 * H * c, phone: phoneGroup, face: { R, headY, mouth: mouthAt } }
+  // (talking.ts: after everything is on its pivot, it slips its own groups in round the head, arms, tail and body.)
+  let speech: Rig['speech']
+  if (lizard && beak) {
+    const jawOpen = beak
+    speech = talker({ open: (k) => jawOpen.open(k), jaw: jawOpen.bottom, tongue: tongueGroup, body, head: headPivot, armL, armR, tail: tailGroup, eyes: eyeGroup, brow: brows ? (side, up) => liftBrow(brows, side, up) : undefined, R })
+  }
+  return { root, body, head: headPivot, eyes: eyeGroup, mouth: mouthGroup, talk, expression, speech, wave, open: (!!look.open || look.smile === 'teeth') && rest.length > 0 && !otter, beak, armL, armR, tail: tailGroup, mane: maneGroup, height: H, radius: penguin ? 0.3 * H : otter ? OTTER.radius * H * c : 0.16 * H * c, phone: phoneGroup, face: { R, headY, mouth: mouthAt } }
 }
 
 /** A five-petal flower (with two leaves behind it) printed on a surface at `at`, turned by `rot` to face out. */

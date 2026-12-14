@@ -1,7 +1,7 @@
 // The small life every face has: a blink every few seconds, and a mouth that opens with their own voice (the SDK's
 // speechLevel reads the clip that's playing). Shared by every 3D character (Kaylee and the family in Thailand).
 import { Box3, Group, type BufferGeometry, type Mesh, type Object3D } from 'three'
-import { bell, speechLevel } from '../../../sdk'
+import { bell, speechLevel, speechTone } from '../../../sdk'
 import type { Bag } from '../dispose'
 import { P, solidMix } from '../geo'
 import type { Rig } from './animal'
@@ -36,12 +36,21 @@ export class FaceLife {
     else eyes.scale.y = lid
 
     let target = 0
-    for (const v of this.voices) target = Math.max(target, speechLevel(v))
+    let tone = 0.5
+    for (const v of this.voices) {
+      const level = speechLevel(v)
+      if (level > target) {
+        target = level
+        if (this.rig.speech) tone = speechTone(v)
+      }
+    }
     // Opens fast, closes a little slower (reads as syllables, not flicker).
     this.level += (target - this.level) * (1 - Math.exp(-dt * (target > this.level ? 30 : 14)))
     const k = this.level
     // A beak opens on its hinge instead (the pelican): no mouth pops up on her face.
-    if (this.rig.beak) this.rig.beak.open(k)
+    // (Someone who talks with their whole self takes the voice from here: talking.ts.)
+    if (this.rig.speech) this.rig.speech.update(dt, k, tone)
+    else if (this.rig.beak) this.rig.beak.open(k)
     else if (this.rig.expression) this.rig.expression(k)
     else if (open) mouth.scale.set(1 + 0.15 * k, 1 + 0.9 * k, 1)
     else {

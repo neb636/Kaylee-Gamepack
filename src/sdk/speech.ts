@@ -311,9 +311,18 @@ export function speakingVoice(): string | undefined {
   return current?.analyser ? current.voice : undefined
 }
 
+declare global {
+  interface Window {
+    /** QA only (automated browsers skip the audio): pretends `voice` is talking, so a robot can film a mouth moving.
+     *  Returns how loud (0..1) and how bright (0..1) it is right now. */
+    __kayleeMouth?: (voice: string) => [level: number, tone: number] | undefined
+  }
+}
+
 let samples: Float32Array<ArrayBuffer> | undefined
 /** How loud `voice` is right now, 0 (silent or someone else is talking) to 1. Puppets use it to move their mouths. */
 export function speechLevel(voice: string): number {
+  if (navigator.webdriver && window.__kayleeMouth) return window.__kayleeMouth(voice)?.[0] ?? 0
   const analyser = current?.voice === voice ? current.analyser : undefined
   if (!analyser) return 0
   if (!samples || samples.length !== analyser.fftSize) samples = new Float32Array(analyser.fftSize)
@@ -321,4 +330,27 @@ export function speechLevel(voice: string): number {
   let sum = 0
   for (let i = 0; i < samples.length; i++) sum += samples[i] * samples[i]
   return Math.min(1, Math.sqrt(sum / samples.length) * 5)
+}
+
+let bins: Uint8Array<ArrayBuffer> | undefined
+/** How bright `voice` sounds right now: 0 a dark round sound ("oo", "oh", "mm"), 0.5 an open "ah", 1 a bright thin one
+ *  ("ee", "ss", "t"). 0.5 when they are silent. A mouth that changes shape with it, not only how far it opens, reads as
+ *  words. (Where the sound's weight sits between 250 Hz and 6 kHz: the middle of a voice's spectrum.) */
+export function speechTone(voice: string): number {
+  if (navigator.webdriver && window.__kayleeMouth) return window.__kayleeMouth(voice)?.[1] ?? 0.5
+  const analyser = current?.voice === voice ? current.analyser : undefined
+  if (!analyser) return 0.5
+  if (!bins || bins.length !== analyser.frequencyBinCount) bins = new Uint8Array(analyser.frequencyBinCount)
+  analyser.getByteFrequencyData(bins)
+  const hz = analyser.context.sampleRate / analyser.fftSize
+  const from = Math.max(1, Math.round(250 / hz)), to = Math.min(bins.length - 1, Math.round(6000 / hz))
+  let sum = 0, weighted = 0
+  for (let i = from; i <= to; i++) {
+    // (Squared: the loud peaks of a vowel decide it, not the hiss under them.)
+    const m = bins[i] * bins[i]
+    sum += m
+    weighted += m * i * hz
+  }
+  if (sum < 1) return 0.5
+  return Math.min(1, Math.max(0, (weighted / sum - 550) / 1700))
 }
