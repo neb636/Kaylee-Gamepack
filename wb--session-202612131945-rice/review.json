@@ -1,15 +1,40 @@
 {
   "title": "Nan's rice farm: a golden, sunny look",
-  "checkIn": "fix",
-  "kaylee": "Up to date with today's game. The golden look is still a switch you turn on (Golden look, below); without it the farm looks and plays as it does now.",
+  "checkIn": "Play it",
+  "kaylee": "Up to date with today's game. The golden look is still a switch you turn on (Golden look, below); without it the farm looks and plays as it does now. The reel was filmed before the update.",
   "questions": [],
   "links": [
-    { "label": "Golden look", "hash": "#/world/thailand/nan-trip/rice?round=plant&look=golden" },
-    { "label": "Golden rice to cut", "hash": "#/world/thailand/nan-trip/rice?round=harvest&look=golden" },
-    { "label": "Today's look", "hash": "#/world/thailand/nan-trip/rice?round=plant&look=day" }
+    {
+      "label": "Golden look",
+      "hash": "#/world/thailand/nan-trip/rice?round=plant&look=golden"
+    },
+    {
+      "label": "Golden rice to cut",
+      "hash": "#/world/thailand/nan-trip/rice?round=harvest&look=golden"
+    },
+    {
+      "label": "Today's look",
+      "hash": "#/world/thailand/nan-trip/rice?round=plant&look=day"
+    }
   ],
   "pictures": [
-    { "title": "The rice farm", "before": "pics/rice-day.jpg", "after": "pics/rice-golden.jpg", "caption": "Left: today's look. Right: the golden look." }
+    {
+      "title": "The rice farm",
+      "before": "pics/rice-day.jpg",
+      "after": "pics/rice-golden.jpg",
+      "caption": "Left: today's look. Right: the golden look."
+    }
   ],
-  "scenes": false
+  "scenes": false,
+  "reels": [
+    {
+      "name": "nan-rice-golden",
+      "moments": [
+        "nan-plant",
+        "nan-shoo",
+        "nan-thresh"
+      ]
+    }
+  ],
+  "tableReads": []
 }
