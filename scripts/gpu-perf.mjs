@@ -118,6 +118,7 @@ function count() {
   const { renderer, render } = window.__kaylee3d
   const { shadowMap, info } = renderer
   const draw = shadowMap.render
+  const view = renderer.render
   const n = { calls: 0, tris: 0, shadowCalls: 0, shadowTris: 0 }
   shadowMap.render = (...a) => {
     const { calls, triangles } = info.render
@@ -125,13 +126,18 @@ function count() {
     n.shadowCalls += info.render.calls - calls
     n.shadowTris += info.render.triangles - triangles
   }
+  // (The counters clear on every view, and a frame may hold two: the snorkel's air and water.)
+  renderer.render = (...a) => {
+    view(...a)
+    n.calls += info.render.calls
+    n.tris += info.render.triangles
+  }
   try {
     render()
   } finally {
     shadowMap.render = draw
+    renderer.render = view
   }
-  n.calls = info.render.calls
-  n.tris = info.render.triangles
   return n
 }
 
