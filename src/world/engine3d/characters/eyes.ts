@@ -131,11 +131,8 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   // Every pony's (2026-12-13, matched to the user's donkey foal picture): round and wide-set, a green iris with a big
   // pupil looking a little down and in, white at its sides and below, and a fan of five fine lashes on a look with `lashes`.
   pony: { color: '#4C9A50', width: 0.9, height: 0.94, iris: 1.08, irisX: 0.45, pupil: 0.56, irisY: -0.1, hood: 0.16, cheek: 0, tilt: 12, spacing: 0.98, y: 0.04, lashCount: 5, lashLength: 1.15 },
-  // Every tortoise's (2026-12-13, from the user's reference tortoise, tuned on the Great Wall's): big and wide open, a
-  // red-brown iris that is mostly pupil tucked against the nose's side and the lower lid, the white an outer crescent
-  // (a smaller iris and eyes a little closer: far apart, the head's curve squeezed the crescent away), a heavy
-  // near-black lid line carried faintly round the eye, and one small crisp shine.
-  tortoise: { color: '#8A4A1E', width: 1.15, height: 0.98, iris: 0.92, irisX: 0, pupil: 0.68, irisY: -0.15, hood: 0.1, cheek: 0.2, tilt: 9, spacing: 0.9, y: 0.01, lidLine: 0.9, rim: 0.35, shine: 0.5 },
+  // Shared by the Great Wall tortoise and Taeng, based on the lab's amber eyes.
+  tortoise: { color: '#D9781E', width: 1.05, height: 0.885, iris: 0.945, irisX: 0.22, pupil: 0.7, irisY: -0.16, hood: 0.1, cheek: 0.12, tilt: 9, spacing: 0.91, y: 0.03, lashCount: 3, lashLength: 0.7, lidLine: 0.5, rim: 0.1, shine: 0.68, lidShow: 0.15 },
   // Every dog's (2026-12-11, lookEye, tuned on the barber's spiky-hair pup): the iris and brow colors from its fur (dogEye).
   puppy: { color: '#6B3A1E', width: 0.85, height: 0.785, iris: 1.04, irisX: 0.15, pupil: 0.52, irisY: -0.28, hood: 0.2, cheek: 0, tilt: 11, spacing: 0.83 },
   // Every panda's (2026-12-13, lookEye, from the user's reference panda, tuned on the barber's curly-hair customer): a
@@ -232,7 +229,7 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   hornbill: () => ({ style: 'round', brow: { style: 'soft', color: '#302235', angle: -6, gap: 0.7, length: 0.72, thickness: 1.12 } }),
   hen: () => ({ style: 'round', lashes: true, brow: { style: 'line', color: '#D9B48C', gap: 0.9, angle: -9, arch: 0.3, thickness: 0.8 } }),
   pelican: () => ({ style: 'round', brow: { style: 'soft', color: '#5C3A2A', thickness: 1.25, gap: 1.05, angle: -8, length: 0.8, arch: 0.3 } }),
-  tortoise: () => ({ style: 'round', brow: { style: 'swoop', color: '#3E2A22', angle: -11, gap: 2.1, length: 1.1, thickness: 0.65, arch: 0.36, peak: 0.65, soft: 0.2, hairs: 0.05 } }),
+  tortoise: () => ({ style: 'round', brow: null }),
   gecko: (look) => geckoEye(look.fur),
   bear: (look) => bearEye(look.fur),
   polarbear: (look) => bearEye(look.fur),
@@ -255,7 +252,7 @@ function ponyBrow(mane: string): string {
 export const GECKO_BROW: Partial<BrowProps> = { style: 'soft', gap: 0.3, angle: -10, length: 1.1, thickness: 0.7, arch: 0.4, peak: 0.5, inner: 0.2, outer: 0.2, soft: 0.3 }
 
 /** A gecko's eyes in its own colors: the amber iris on every gecko; the fold over the eye its skin a shade darker and
- *  a little muted (Tuk's blue #86A8E8 gives about #5F80C8). */
+ *  a little muted (a blue #86A8E8 gives about #5F80C8). */
 export function geckoEye(fur: string): Partial<EyeProps> {
   const [h, s, l] = hsl(fur)
   return { style: 'round', brow: { ...GECKO_BROW, color: hslHex(h, s * 0.72, l * 0.8) } }
@@ -1248,12 +1245,12 @@ function eyeMesh(eyes: Group, geo: BufferGeometry, material: MeshToonMaterial) {
  *  glasses go on), added to `eyes` (the eye group, already in its place). `x` is the right eye's middle (the left one
  *  is at -x), with the look's spacing already in it (Frame.eyeX); `y` both eyes' height and `size` the rig's eye size
  *  (Frame.eyeSize), all head-local; `R` the head's radius; `yaw(x)` how the face turns at x. */
-export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometry[], o: { x: number; y: number; size: number; R: number; yaw: (x: number) => number }, bag: Bag, texSize = TEX) {
+export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometry[], o: { x: number; y: number; size: number; R: number; lift?: number; yaw: (x: number) => number }, bag: Bag, texSize = TEX) {
   const b = o.size * EYE.scale * look.height
   const reach = shapes(look).reach
   const x = o.x
   const places: Place[] = [-1, 1].map((s) => ({ x: s * x, y: o.y, yaw: o.yaw(s * x), b, reach }))
-  const lift = 0.004 * o.R
+  const lift = o.lift ?? 0.004 * o.R
   const meshes = places.map((p, i) => {
     const mesh = eyeMesh(eyes, bag.add(skin(face, p, lift, i === 1, eyes.position)), eyeMaterial(look, i === 1, texSize))
     eyes.add(mesh)

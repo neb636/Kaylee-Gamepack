@@ -135,7 +135,7 @@ export class Islander {
   }
 }
 
-/** The fire dancers, as the story's two friends: Tuk (the blue big brother, a worrier) and Kae (his mint little sister,
+/** The fire dancers, as the story's two friends: Tuk (the green big brother, a worrier) and Kae (his mint little sister,
  *  all giggles). Together their names are the tokay gecko's call: "tuk-kae!". */
 export function makeGeckos(bag: Bag): { tuk: Islander; kae: Islander } {
   return { tuk: new Islander('tuk', 'Tuk', FIRE_DANCERS[0], bag, 'tuk'), kae: new Islander('kae', 'Kae', FIRE_DANCERS[1], bag, 'kae') }

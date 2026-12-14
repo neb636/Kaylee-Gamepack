@@ -4,7 +4,7 @@
 //
 // We create the WebGL2 context ourselves: if three.js creates it and that fails, it logs console.error first (the
 // smoke tests fail on any console error) and WebGL1 isn't supported any more. Every iPad has WebGL2.
-import { NoToneMapping, SRGBColorSpace, WebGLRenderer, type Camera, type Object3D, type Scene } from 'three'
+import { Mesh, NoToneMapping, SRGBColorSpace, WebGLRenderer, type Camera, type Object3D, type Scene } from 'three'
 import { automated } from './flags'
 import { countShadows } from './gpuWatch'
 import { prepareDaylight } from './look'
@@ -161,5 +161,48 @@ export function warmUp(renderer: WebGLRenderer, scene: Object3D, camera: Camera,
     // (Without parallel compiling, give the driver a moment first, as three.js does.)
     if (renderer.extensions.has('KHR_parallel_shader_compile')) check()
     else setTimeout(check, 10)
+  })
+}
+
+/** Longest wait for the GPU to finish the hidden first picture (a phone in trouble still gets its game). */
+const PRIME_MS = 1500
+
+/**
+ * Draws the whole world once before it starts: what is hidden or behind the camera too, where nobody sees it (the
+ * caller keeps the canvas hidden). `warmUp` compiles the shaders, but the rest waits for the first real draw: the
+ * shadows' and the contact shade's own shaders, every shape and texture on its way to the GPU, and the GPU's setup for
+ * each. All of it landed in the first frame, or the moment a thing first came into view: a freeze of 80-400 ms at the
+ * start of nearly every game on an iPhone, with the car already rolling. Resolves once the GPU has caught up.
+ */
+export function prime(renderer: WebGLRenderer, scene: Object3D, camera: Camera): Promise<void> {
+  const restore = revealForCompile(scene)
+  const culled: Object3D[] = []
+  scene.traverse((o) => {
+    if (!(o instanceof Mesh) || !o.frustumCulled) return
+    o.frustumCulled = false
+    culled.push(o)
+  })
+  try {
+    // (One corner is enough: the setup is the cost, not the pixels.)
+    renderer.setScissor(0, 0, 8, 8)
+    renderer.setScissorTest(true)
+    renderer.render(scene, camera)
+  } finally {
+    renderer.setScissorTest(false)
+    for (const o of culled) o.frustumCulled = true
+    restore()
+  }
+  const gl = renderer.getContext() as WebGL2RenderingContext
+  const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+  if (!sync) return Promise.resolve()
+  const from = performance.now()
+  return new Promise((resolve) => {
+    const check = () => {
+      const state = gl.clientWaitSync(sync, gl.SYNC_FLUSH_COMMANDS_BIT, 0)
+      if (state === gl.TIMEOUT_EXPIRED && performance.now() - from < PRIME_MS) return void setTimeout(check, 5)
+      gl.deleteSync(sync)
+      resolve()
+    }
+    check()
   })
 }

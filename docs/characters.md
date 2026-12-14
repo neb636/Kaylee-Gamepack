@@ -43,7 +43,17 @@ pose (lean, settle); never jump between poses in one frame.
   `buffalo.ts`, `hair.ts`). The pelican and the hornbill are whole builds of their own (`pelican.ts`, `hornbill.ts`,
   2026-12-13, from the user's pictures): body, wings, tail and clothes cut to fit, so the generic outfit code skips
   them (a hornbill wears a fitted top in `outfit.color`; the pelican a polo and shorts), and their bills open on the
-  rig's `beak` hinge when they talk, resting a little open on a look with `open: true`.
+  rig's `beak` hinge when they talk, resting a little open on a look with `open: true`. A gecko with `sculpted`
+  (`gecko.ts`, 2026-12-13, from the user's picture) is a whole build too: a bare body colored from the look, a jaw on
+  the same hinge, and any `outfit` cut to fit it. Its body is slim (the user's note: fire show performers are
+  skinny, not round). **It is the base for every new gecko** (2026-12-14): set
+  `sculpted: true`, give it colors (`ear` is the specks, which are on the face and crown only) and dress it. Tuk
+  (blue, orange specks) and Kae (mint, pink specks) are both it; the two green drivers (the scooter and the
+  speedboat) are still the plain one.
+  A tortoise look with `sculpted: true` is built whole in `tortoise.ts` (2026-12-13, from the user's picture; only the
+  Great Wall's tortoise so far, Grandma Taeng keeps the plain one until the user approves it): a bare body that wears
+  the rig's own outfits with the shell outside them, colored by the look (`fur`, `light`, `dark`, `ear`), with its own
+  `eye` props on the look.
 - **The otter is a whole build too** (`otter.ts`, 2026-12-13, from the user's reference otter): a round head on a
   thick neck with a cream mask and fine white whiskers, a pear body with a cream chest and tummy, arms ending in mitten paws, bare
   feet and a sweeping tail. Ollie shares this build with a short swimming tail. The base coat uses the

@@ -57,13 +57,13 @@ const RIDING = ['green', 'berms', 'creek', 'falls']
  *  little gentler for a narrow trail; the wheel's are Dad's from the Nan drive's feel lab (2026-10-27). */
 const STEER = knobs('bars', 'Steering', FILE, {
   carve: { value: 39, min: 20, max: 85, step: 1, label: 'Carve', unit: '°', note: 'how far across the trail a full push points the bike (Bottomless: 72)', main: true },
-  edge: { value: 8, min: 2, max: 20, step: 0.5, label: 'Snap', unit: '/s', note: 'how quickly the bike answers a push (Bottomless: 6; higher = snappier)', main: true },
+  edge: { value: 8, min: 6, max: 20, step: 0.5, label: 'Snap', unit: '/s', note: 'how quickly the bike answers a push (Bottomless: 6; higher = snappier)', main: true },
   settle: { value: 3, min: 0.5, max: 10, step: 0.25, label: 'Straighten up', unit: '/s', note: 'how quickly she points down the trail again after she lets go' },
   cost: { value: 0.25, min: 0, max: 0.6, step: 0.01, label: 'Turns cost speed', note: 'share of her speed a full carve across the trail takes (0 = none)', main: true },
   reach: { value: 1.2, min: 0.4, max: 2.5, step: 0.05, label: 'Wheel size', unit: '×', note: 'how far her finger moves for a full push (smaller = touchier)' },
-  dead: { value: 0.12, min: 0, max: 0.4, step: 0.01, label: 'Dead middle', note: 'share of the wheel near the middle that counts as straight' },
-  curve: { value: 1.2, min: 1, max: 3, step: 0.05, label: 'Gentle small pushes', note: '1 = even all the way; higher = a small push barely steers' },
-  ease: { value: 0.04, min: 0, max: 0.6, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full (0 = none)' },
+  dead: { value: 0.12, min: 0, max: 0.25, step: 0.01, label: 'Dead middle', note: 'share of the wheel near the middle that counts as straight' },
+  curve: { value: 1.2, min: 1, max: 2, step: 0.05, label: 'Gentle small pushes', note: '1 = even all the way; higher = a small push barely steers' },
+  ease: { value: 0.04, min: 0, max: 0.05, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full (0 = none)' },
   grip: { value: 9, min: 1, max: 16, step: 0.5, label: 'Grip', note: 'how quickly a sideways skid dies out (low = drifty)' },
   chase: { value: 0.8, min: 0, max: 1, step: 0.05, label: 'Camera swings behind her', note: '0 = the camera looks down the trail; 1 = right behind the bike', main: true },
   swing: { value: 5, min: 1, max: 14, step: 0.5, label: 'Camera swing speed', unit: '/s', note: 'how quickly the camera comes round behind her' },
