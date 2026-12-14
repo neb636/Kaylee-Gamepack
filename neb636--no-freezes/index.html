@@ -38,15 +38,17 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
 <h1>No freeze when a game starts, and less work for the phone</h1>
-<p class="kaylee">Every 3D game used to freeze for a moment just as it started. Now that work is done before the game shows. iPhones also draw slightly fewer pixels, so the phone should stay cooler. Nothing should look different. Feel for freezes in the first seconds, and while you steer.</p>
+<p class="kaylee">Every 3D game used to freeze for a moment just as it started. Now that work is done before the game shows. iPhones and iPads also draw slightly fewer pixels, which helps her iPad most. Nothing should look different. Best tried on the iPad: feel for freezes, and look for anything blurry.</p>
 
 
 
 
 
-<h2>Your call</h2><ol><li><p>Do you still feel freezes? At the start, while playing, or both?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Does anything look blurrier to you?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<h2>Your call</h2><ol><li><p>On the iPad: does anything look blurrier?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 <h2>New vs live</h2><p class="meta">Play a scene for 5 seconds or more, with some dragging and tapping, then come back: how it ran shows here. Live is optional.</p>
+<div class="card scene" data-hash="#/world/thailand/hub/downstairs"><h3>The house</h3>
+<div class="two"><a class="pill" href="../#/world/thailand/hub/downstairs">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=0#/world/thailand/hub/downstairs">Play live<b class="fps" data-side="live"></b></a></div>
+<p class="meta say"></p></div>
 <div class="card scene" data-hash="#/world/thailand/nan-trip/drive?road=sky&amp;to=rice"><h3>Sky road</h3>
 <div class="two"><a class="pill" href="../#/world/thailand/nan-trip/drive?road=sky&amp;to=rice">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=0#/world/thailand/nan-trip/drive?road=sky&amp;to=rice">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div>
@@ -65,7 +67,7 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 
 </main>
 <script>
-const qs=["Do you still feel freezes? At the start, while playing, or both?","Does anything look blurrier to you?"],titles=[]
+const qs=["On the iPad: does anything look blurrier?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
