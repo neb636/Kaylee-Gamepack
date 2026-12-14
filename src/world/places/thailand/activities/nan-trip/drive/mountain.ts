@@ -1549,6 +1549,8 @@ export class NanDrive implements World3D {
     const road = this.r.road
     this.pointerUp()
     if (this.fall) this.respawn()
+    // (Who is on the road depends on how far she drove: nobody, then.)
+    this.traffic.root.visible = false
     this.drop = 0
     const p = road.spotAt(road.length * [0.05, 0.385, 0.8][spot], LANE_LAT)
     this.d.place(p.x, p.z, p.heading)

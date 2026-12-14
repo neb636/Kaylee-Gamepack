@@ -61,7 +61,14 @@ export class BenchRun {
   private pixel = new Uint8Array(4)
   private card: HTMLElement | null = null
 
-  constructor(private world: BenchWorld, private renderer: WebGLRenderer, private host: HTMLElement, private onCost: (c: FrameCost) => void) {}
+  constructor(private world: BenchWorld, private renderer: WebGLRenderer, private host: HTMLElement, private onCost: (c: FrameCost) => void) {
+    document.addEventListener('visibilitychange', this.onShow)
+  }
+
+  /** Hiding the page sends the report as it is (perfReport.ts), so a run she comes back to starts over. */
+  private onShow = () => {
+    if (!document.hidden && !this.card) location.reload()
+  }
 
   /** Call first in every frame. True: the benchmark has this frame, so don't update or draw. */
   step(now: number): boolean {
@@ -126,6 +133,7 @@ export class BenchRun {
   }
 
   dispose() {
+    document.removeEventListener('visibilitychange', this.onShow)
     this.card?.remove()
   }
 }
