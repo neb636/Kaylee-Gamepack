@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "more-after",
+  "title": "More after",
+  "video": "more-after.mp4",
+  "gif": "more-after.gif",
+  "seconds": 28,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "poles-slide-steer",
+      "where": "poles-slide-steer",
+      "seconds": 9,
+      "fps": 39.9,
+      "status": "ok"
+    },
+    {
+      "name": "poles-narwhal-open",
+      "where": "poles-narwhal-open",
+      "seconds": 16,
+      "fps": 41.8,
+      "status": "ok"
+    }
+  ]
+}

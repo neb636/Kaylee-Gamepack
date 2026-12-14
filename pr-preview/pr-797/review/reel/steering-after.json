@@ -12,14 +12,14 @@
       "name": "nan-drive-steer",
       "where": "nan-drive-steer",
       "seconds": 7,
-      "fps": 50.7,
+      "fps": 40.4,
       "status": "ok"
     },
     {
       "name": "nan-kart",
       "where": "nan-kart",
       "seconds": 12,
-      "fps": 44.1,
+      "fps": 23.5,
       "status": "ok"
     }
   ]
