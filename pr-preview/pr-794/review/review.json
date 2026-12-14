@@ -1,6 +1,0 @@
-{
-  "title": "Performance tests: 15 minutes at most, and no pointless play",
-  "checkIn": "fix",
-  "kaylee": "Nothing changes in the game. Performance tests stop at 15 minutes and ask you before going longer. \"Play new\" must now have the change switched on, or the page leaves those buttons out, so you never compare two versions that are the same by mistake.",
-  "questions": []
-}
