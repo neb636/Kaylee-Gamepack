@@ -126,7 +126,8 @@ has clips, heavy libraries (three, perfect-freehand) only inside a country folde
 | Checking your work | `docs/qa.md` |
 | Finding out what she plays | `docs/play-data.md` |
 
-**Skills** (`.agents/skills/`, shared by Claude Code and Codex): `table-read`, `reel`, `ship-pr`, `sfx`. **Agents**
+**Skills** (`.agents/skills/`, shared by Claude Code and Codex): `table-read`, `reel`, `ship-pr`, `sfx`,
+`perf-profile` (before any performance script: 15 minutes at most). **Agents**
 (briefs in `.claude/agents/`; `.codex/agents/` points Codex at them): `fresh-eyes` reviews a toy it hasn't seen before
 Play it and Ship. `character-artist` builds one 3D character and `prop-artist` builds one 2D or 3D game prop.
 Use either artist only when the user asks for it by name.

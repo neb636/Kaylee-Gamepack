@@ -4,7 +4,8 @@
 // and the live site share one web address.
 //
 // Which scenes: the brief's `scenes` in review.json, or (without one) the sections of the activities whose 3D code the PR
-// changes, plus a few heavy scenes when it changes the shared engine.
+// changes, plus a few heavy scenes when it changes the shared engine. `"scenes": false` means no card: for a change that's
+// off by default, where Play new and Play live would be the same game.
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -35,9 +36,10 @@ const parts = (hash) => hash.split('?')[0].split('/').slice(2).map(decodeURIComp
 /**
  * The card's scenes: `{ label, hash, live }`, `live: false` for a section the live app doesn't have yet. Empty when the PR
  * draws nothing differently.
- * @param {{ root: string, scenes?: { label?: string, hash: string }[], base: string }} o `base`: the ref to compare with
+ * @param {{ root: string, scenes?: { label?: string, hash: string }[] | false, base: string }} o `base`: the ref to compare with
  */
 export async function reviewScenes({ root, scenes = [], base }) {
+  if (scenes === false) return []
   const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }).trim()
   const read = (f) => (existsSync(path.join(root, f)) ? readFileSync(path.join(root, f), 'utf8') : '')
   let changed = []
