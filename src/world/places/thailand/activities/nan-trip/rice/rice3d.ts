@@ -48,6 +48,7 @@ import type { Shot } from '../../../../../engine3d/camera'
 import { Letterbox } from '../../../../../engine3d/cinema'
 import { FilmPlayer, type FilmState } from '../../../../../engine3d/film'
 import { merge, P, solid } from '../../../../../engine3d/geo'
+import { GOLDEN } from '../../../../../engine3d/look'
 import { photoCamera, snapPhoto } from '../../../../../engine3d/photo'
 import { PAL } from '../../../../../engine3d/toon'
 import { THAI_TUNE } from '../../../tune'
@@ -235,7 +236,8 @@ const HEAD_GREEN = new Color('#B9D879')
 const GOLD = new Color('#FAD65A')
 const STUBBLE = new Color('#C9A35A')
 const MUD_DAMP = '#8E7458'
-const SKY = '#CFE8F7'
+// (The golden look: Nan's rainy-season sky, white-grey cloud.)
+const SKY = GOLDEN ? '#E2E5E7' : '#CFE8F7'
 /** Rice clump heights by growth (meters, before a paddy's extra tallness). */
 const riceH = (g: number) => 0.26 + 0.38 * smoothstep(0, 0.5, g) + 0.14 * smoothstep(0.45, 0.85, g)
 /** Each hill stands in the mud, this much of it under the water. */
@@ -1910,6 +1912,7 @@ export class RiceFarm extends Stage {
     this.life.update(dt, t, this.kaylee.root.getWorldPosition(tmp))
     // The low clouds drift slowly along the valley and back.
     for (const [i, m] of this.farm.mist.entries()) m.position.x = (m.userData.home as number) + Math.sin(t * 0.05 + i * 1.7) * 2.5
+    if (this.farm.valley) (this.farm.valley.userData.time as { value: number }).value = t
     this.hintNow = this.time - this.lastTouch > STUCK_S - 0.1 ? this.hint() : null
     this.stuck()
     const map = (this.farm.fall.material as MeshBasicMaterial).map

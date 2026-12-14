@@ -7,8 +7,8 @@ import { blade, crown, daisy, limb, plant, planted, tuft, woody, type Lobe, type
 import { rng } from '../../../../../../engine3d/noise'
 import { BOARDWALK, CHANNEL_HALF, FARM, inTerrace, NURSERY, PADDIES, RISE, RISER_Z, TERRACES, WALLOW, type V3 } from '../layout'
 
-const LEAVES = ['#8FBE50', '#80B44C', '#9FC957', '#B0CF5E', '#78AE54']
-const GRASSES = ['#A3C95A', '#97BF54', '#B6D268', '#8EB855']
+const LEAVES = ['#4F903F', '#43853F', '#5C9C45', '#6AA64B', '#3D7C44']
+const GRASSES = ['#6CAB4B', '#5F9F46', '#7AB653', '#589946']
 const BARK = '#8A5A3C'
 const PETALS = ['#FFFFFF', '#FF9CC2', '#FFE07A', '#FFFFFF', '#E9BDFF']
 
@@ -180,7 +180,7 @@ export function farmPlants(bag: Bag, hillY: (x: number, z: number) => number, HI
 /** The banana plant: a fat pale stem of wrapped leaves, big arching paddles with torn edges, its purple flower. */
 export function bananaPlant(bag: Bag): Group {
   const parts: BufferGeometry[] = [limb([0, 0, 0], [0.03, 0.7, 0], 0.15, 0.11, '#B9C46C', 10), limb([0.03, 0.68, 0], [0.02, 1.36, 0], 0.11, 0.07, '#A8C65C', 10), limb([0.2, 0, 0.1], [0.27, 0.62, 0.14], 0.08, 0.045, '#AFC765', 8)]
-  const LEAF = ['#7FBF3C', '#6CAF3A', '#93CB47', '#79B640']
+  const LEAF = ['#5FA53C', '#4F9639', '#6DB043', '#58A03C']
   for (let k = 0; k < 8; k++) {
     const g = blade({ len: 1.2 + (k % 3) * 0.18, wide: 0.36, lift: [1.45, 0.95, 0.6, 1.15, 0.35][k % 5], droop: [0.9, 1.7, 1.6, 1.8, 1.3][k % 5], seed: 50 + k, color: LEAF[k % 4], rib: '#DCE88E', torn: 0.34, seg: 11, sway: 0.06 })
     g.rotateY((k / 8) * Math.PI * 2 + 0.3).translate(0.02, 1.28 + (k % 2) * 0.05, 0)
@@ -213,7 +213,7 @@ export function bambooLeaves(bag: Bag, tops: { at: V3; h: number }[]): Group {
   for (const t of tops)
     for (let n = 0; n < 13; n++) {
       const k = n / 13
-      spots.push({ at: [t.at[0] * (1 - k * 0.5) + (rand() - 0.5) * 0.1, t.at[1] - k * t.h * 0.62, t.at[2] * (1 - k * 0.5) + (rand() - 0.5) * 0.1], s: 0.9 + rand() * 0.6, turn: rand() * 6.3, lean: [(rand() - 0.5) * 0.4, (rand() - 0.5) * 0.4], c: pick(['#9FCB4B', '#8DBE45', '#B2D657'], rand()) })
+      spots.push({ at: [t.at[0] * (1 - k * 0.5) + (rand() - 0.5) * 0.1, t.at[1] - k * t.h * 0.62, t.at[2] * (1 - k * 0.5) + (rand() - 0.5) * 0.1], s: 0.9 + rand() * 0.6, turn: rand() * 6.3, lean: [(rand() - 0.5) * 0.4, (rand() - 0.5) * 0.4], c: pick(['#6FAE45', '#5FA040', '#7DBA4C'], rand()) })
     }
   return planted(spray, spots, bag)
 }

@@ -119,6 +119,8 @@ export interface Farm {
   cafeAt: V3
   /** Low clouds along the valley (rice3d.ts drifts them). */
   mist: Object3D[]
+  /** The golden look's sky and far ridges (golden/view.ts), whose cloud drifts on the world's clock. */
+  valley: Mesh | null
 }
 
 // ---------------------------------------------------------------- shapes
@@ -586,13 +588,14 @@ export function buildFarm(bag: Bag): Farm {
 
   // ---- The hill behind, its trees, and the far mountains all round ----
   root.add(buildHill(bag))
-  root.add(GOLDEN ? farValley(bag) : panorama(bag))
+  const valley = GOLDEN ? farValley(bag) : null
+  root.add(valley ?? panorama(bag))
   root.add(terraces(bag))
   if (GOLDEN) root.add(farmPlants(bag, hillY, HILL_Z))
-  const mist: Object3D[] = GOLDEN ? [...clouds(bag, SKY_CLOUDS), ...clouds(bag, LOW_CLOUDS.map(([x, y, z], i) => [x, y, z, 5 + (i % 3)]), 0.8)] : lowClouds(bag)
+  const mist: Object3D[] = GOLDEN ? [...clouds(bag, SKY_CLOUDS), ...clouds(bag, LOW_CLOUDS.map(([x, y, z], i) => [x, y, z, 10 + (i % 3) * 2]), 0.55)] : lowClouds(bag)
   for (const m of mist) root.add(m)
   const cafeAt: V3 = [DECK.x, DECK.y + 1.4, DECK.z]
-  return { root, water, paddyWater, channel, fall, stream, gates, scarecrow: { root: scare, hat, perches: [[-0.5, 1.22, 0], [0.5, 1.22, 0], [0, 1.72, 0]] }, bench, hut: { root: hut, chime, perch: [0, 2.32, 0] }, banana, nursery, rack: { root: rack, bundles, perch: [0, RACK.y + 0.06, 0] }, basket: { root: basketRoot, heap, board }, straw, buffalo, ducks, frog, bamboo, cafeAt, mist }
+  return { root, water, paddyWater, channel, fall, stream, gates, scarecrow: { root: scare, hat, perches: [[-0.5, 1.22, 0], [0.5, 1.22, 0], [0, 1.72, 0]] }, bench, hut: { root: hut, chime, perch: [0, 2.32, 0] }, banana, nursery, rack: { root: rack, bundles, perch: [0, RACK.y + 0.06, 0] }, basket: { root: basketRoot, heap, board }, straw, buffalo, ducks, frog, bamboo, cafeAt, mist, valley }
 }
 
 // ---------------------------------------------------------------- the hill and the far mountains
@@ -776,14 +779,14 @@ function stripesTexture(bag: Bag) {
   c.width = 32
   c.height = 64
   const g = c.getContext('2d')!
-  g.fillStyle = GOLDEN ? '#8FDCE8' : '#CDEBFA'
+  g.fillStyle = GOLDEN ? '#B9CFCF' : '#CDEBFA'
   g.fillRect(0, 0, 32, 64)
   // (The golden look's falling water: many thin threads, some pale, some bright, all the way down.)
   if (GOLDEN)
     for (let x = 0; x < 32; x++)
       for (let y = 0; y < 64; y++) {
         const k = 0.5 + 0.5 * Math.sin(x * 2.1 + 3 * Math.sin((y / 64) * Math.PI * 2 + x * 0.9))
-        g.fillStyle = `rgb(${Math.round(150 + 100 * k * rnd(x, 3))}, ${Math.round(220 + 33 * k)}, ${Math.round(232 + 20 * k)})`
+        g.fillStyle = `rgb(${Math.round(180 + 70 * k * rnd(x, 3))}, ${Math.round(204 + 46 * k)}, ${Math.round(206 + 44 * k)})`
         g.fillRect(x, y, 1, 1)
       }
   g.fillStyle = '#FFFFFF'

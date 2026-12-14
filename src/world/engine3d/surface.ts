@@ -144,8 +144,8 @@ export function surfaceToon() {
             c = mix( c, c * 0.35 + vec3( 0.42, 0.36, 0.33 ) * 0.9, pebble * 0.42 );
             surfaceBump = b.g * 0.012 + pebble * 0.01;
           } else if ( kind == 5 ) {
-            // Grass: sunny yellow-green patches drifting into deeper ones, mottled with fine blades.
-            c = mix( c * vec3( 0.74, 0.9, 0.72 ), c * vec3( 1.16, 1.06, 0.84 ), smoothstep( 0.22, 0.78, a.r * 0.7 + b.r * 0.3 ) );
+            // Grass: fresh, wet green patches drifting into deeper ones (Nan's rainy season), mottled with fine blades.
+            c = mix( c * vec3( 0.72, 0.88, 0.76 ), c * vec3( 1.08, 1.07, 0.93 ), smoothstep( 0.22, 0.78, a.r * 0.7 + b.r * 0.3 ) );
             c *= mix( 0.82, 1.14, b.g );
             surfaceBump = b.g * 0.022 + b.r * 0.03;
           } else if ( kind == 6 ) {

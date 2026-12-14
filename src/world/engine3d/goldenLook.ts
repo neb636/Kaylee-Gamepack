@@ -1,7 +1,8 @@
-// The golden look (look.ts: ?look=golden): a warm late-morning picture-book render, like a still from an animated film.
-// No outlines: a low golden sun throws real shadows (shadows.ts), shade turns a soft violet in each color's own hue, the
-// sky lights faces from above and the warm ground from below, and the frame is finished with a little glow, air toward
-// far things and the sun's haze in the corner (lookPass.ts).
+// The golden look (look.ts: ?look=golden): a picture-book render, like a still from an animated film, tuned now for Nan
+// in the rainy season: a bright overcast morning (it began as a sunny one; the name stayed). No outlines: the sun
+// above the cloud throws faint soft shadows (shadows.ts), shade turns a soft lavender in each color's own hue, the
+// white sky lights faces from above and the green ground from below, and the frame is finished with a contact shade and
+// a cool grey-white air toward far things (lookPass.ts).
 //
 // It rewrites three.js's toon shading for every MeshToonMaterial at once, so any world draws in it, in place of the
 // daylight look (look.ts, which stands aside: no daylight shading, shadows or softPass.ts while it's on).
@@ -99,48 +100,51 @@ export interface GoldenLook {
 
 /** The look's numbers. */
 export const GOLDEN_LOOK: GoldenLook = {
-  sun: 0.66,
-  sunAt: [8, 8, 2.6],
-  sunTint: [1.12, 1.03, 0.86],
-  edge: [-0.25, 0.62],
-  shade: [0.15, 0.12, 0.32],
-  rich: 0.4,
-  blush: [0.1, 0.035, 0.0],
-  sky: [1.02, 1.02, 1.08],
-  ground: [1.06, 0.92, 0.8],
-  upright: 0.06,
-  rim: 0.26,
+  // Nan in the rainy season: a bright, white overcast. The sun is somewhere above the cloud, so light comes from the
+  // whole sky: shapes are rounded by soft light that wraps far round them, shadows are faint pools underneath, and the
+  // contact shade does most of the work. No warm glare, a cool grey-white air that softens the far hills.
+  sun: 0.34,
+  sunAt: [2.5, 12, 4],
+  sunTint: [1.02, 1.03, 1.03],
+  edge: [-0.55, 0.95],
+  shade: [0.5, 0.53, 0.64],
+  rich: 0.3,
+  blush: [0.02, 0.01, 0.015],
+  sky: [1.0, 1.02, 1.05],
+  ground: [0.86, 0.92, 0.84],
+  upright: 0.1,
+  rim: 0.1,
   rimPower: 3,
-  rimTint: [1.0, 0.93, 0.74],
-  sheen: 0.06,
-  sheenPower: 12,
-  shadow: 0.94,
+  rimTint: [0.96, 0.98, 1.0],
+  sheen: 0.05,
+  sheenPower: 8,
+  shadow: 0.55,
   shadowMap: 2048,
-  shadowSoft: 3.6,
+  shadowSoft: 6,
   shadowEvery: 1,
-  ao: 0.9,
-  aoRadius: 0.014,
+  ao: 1,
+  aoRadius: 0.016,
   aoRange: 2,
-  aoTint: [0.58, 0.5, 0.7],
-  aoRich: 0.5,
-  bloom: 0.2,
-  bloomFrom: 0.66,
-  saturation: 1.04,
-  contrast: 0.16,
-  darks: [1.0, 0.97, 1.03],
-  brights: [1.02, 1.0, 0.96],
-  haze: 0.22,
-  hazeColor: [0.93, 0.95, 0.96],
-  hazeFrom: 1.15,
-  hazeTo: 4.5,
+  aoTint: [0.56, 0.56, 0.66],
+  aoRich: 0.45,
+  bloom: 0.1,
+  bloomFrom: 0.78,
+  saturation: 1.06,
+  contrast: 0.18,
+  darks: [0.96, 1.0, 1.02],
+  brights: [1.0, 1.0, 1.01],
+  haze: 0.4,
+  hazeColor: [0.86, 0.88, 0.89],
+  hazeFrom: 1.0,
+  hazeTo: 3.8,
   samples: 0,
-  focus: 0.45,
+  focus: 0.4,
   focusFrom: 1.7,
   focusTo: 4,
-  glare: 0.2,
-  glareTint: [1.0, 0.86, 0.6],
-  vignette: 0.05,
-  vignetteTint: [0.7, 0.5, 0.7],
+  glare: 0,
+  glareTint: [1.0, 0.98, 0.95],
+  vignette: 0.06,
+  vignetteTint: [0.62, 0.62, 0.7],
   vignetteRich: 0.4,
   debug: 0,
 }

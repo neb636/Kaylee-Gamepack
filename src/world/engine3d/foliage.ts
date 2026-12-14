@@ -132,10 +132,11 @@ export interface Lobe {
   /** Squashed or stretched (1, 1, 1 = a ball). */
   s?: V3
 }
-/** Light on a crown, as multipliers on the plant's own green: underneath, the middle, the sunny top. */
-const UNDER = new Color(0.4, 0.56, 0.46)
-const MIDDLE = new Color(0.86, 0.94, 0.8)
-const SUNNY = new Color(1.34, 1.2, 0.86)
+/** Light on a crown, as multipliers on the plant's own green: underneath, the middle, the top under the white sky
+ *  (Nan's rainy-season overcast: a little lighter and fresher, not sun-yellowed). */
+const UNDER = new Color(0.42, 0.56, 0.5)
+const MIDDLE = new Color(0.86, 0.94, 0.84)
+const SUNNY = new Color(1.16, 1.16, 1.06)
 
 /**
  * A crown of leaves over a few round lobes. `leaf`: a leaf's length in meters; `cover`: how thick they lie (1 = just

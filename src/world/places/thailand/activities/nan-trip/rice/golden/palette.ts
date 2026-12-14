@@ -1,25 +1,25 @@
 // What the rice farm is made of in the golden look (engine3d/surface.ts): each color the farm is built with, the
-// surface it stands for, and its warmer, sunnier shade. The other looks draw the colors as they're written in farm.ts.
+// surface it stands for, and its shade in Nan's rainy season (lush wet greens, damp earth). The other looks draw the colors as they're written in farm.ts.
 import { surfaces, type SurfaceTable } from '../../../../../../engine3d/surface'
 
 const MADE_OF: SurfaceTable = {
   // Ground
-  '#86CF78': ['grass', '#ABCA66'],
-  '#7DC873': ['grass', '#A8C862'],
-  '#7FC774': ['grass', '#A5C664'],
-  '#E8B784': ['earth', '#D79C66'],
-  '#DEC296': ['earth', '#E9C592'],
-  '#B79E80': ['mud', '#BC9468'],
-  '#A8876A': ['earth', '#A57C56'],
-  '#8A6A4F': ['earth', '#7F5A3E'],
-  '#9A8064': ['earth', '#B08A60'],
-  '#8E7458': ['earth', '#7A5A3E'],
-  '#C9C0D6': ['earth', '#D8CFC8'],
-  '#B7AFC6': ['earth', '#BDB2AC'],
-  '#6DBB63': ['grass', '#8DBD4A'],
-  '#7FCB6A': ['grass', '#A4D352'],
-  '#86CF73': ['grass', '#B0D65A'],
-  '#BFE4F7': ['soft', '#8FD2DC'],
+  '#86CF78': ['grass', '#6CAB4C'],
+  '#7DC873': ['grass', '#66A649'],
+  '#7FC774': ['grass', '#69A84B'],
+  '#E8B784': ['earth', '#C2946C'],
+  '#DEC296': ['earth', '#CDB08C'],
+  '#B79E80': ['mud', '#9E8268'],
+  '#A8876A': ['earth', '#927259'],
+  '#8A6A4F': ['earth', '#6E543F'],
+  '#9A8064': ['earth', '#9A7B5E'],
+  '#8E7458': ['earth', '#6C5440'],
+  '#C9C0D6': ['earth', '#C8C4C6'],
+  '#B7AFC6': ['earth', '#ACA7AD'],
+  '#6DBB63': ['grass', '#4E9242'],
+  '#7FCB6A': ['grass', '#71B44F'],
+  '#86CF73': ['grass', '#7ABB54'],
+  '#BFE4F7': ['soft', '#B4C8CC'],
   // Wood and bamboo
   '#C08A5B': ['wood', '#C68A55'],
   '#CF9B6A': ['wood', '#DDA468'],
@@ -32,10 +32,10 @@ const MADE_OF: SurfaceTable = {
   '#B9A26A': ['wood', '#D2B468'],
   '#9C8752': ['wood', '#B08F4C'],
   '#C9B57A': ['wood', '#E0C279'],
-  '#A9CF6B': ['wood', '#B5CB62'],
-  '#8DB35A': ['wood', '#98AC4C'],
-  '#A6CC6A': ['wood', '#B4CB5E'],
-  '#86AE52': ['wood', '#93A646'],
+  '#A9CF6B': ['wood', '#98BC5C'],
+  '#8DB35A': ['wood', '#7E9F4A'],
+  '#A6CC6A': ['wood', '#96BA5A'],
+  '#86AE52': ['wood', '#789A46'],
   // Straw and weaving
   '#EFCB72': ['straw', '#F3C969'],
   '#D9AE52': ['straw', '#DDA748'],
