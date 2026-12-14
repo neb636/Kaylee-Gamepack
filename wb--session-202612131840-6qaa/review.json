@@ -36,6 +36,12 @@
     }
   ],
   "reels": [
-    "slim"
+    {
+      "name": "slim",
+      "moments": [
+        "#/world/characters/fire-dancer-1?spin=1",
+        "#/world/characters/fire-dancer-2?spin=1"
+      ]
+    }
   ]
 }
