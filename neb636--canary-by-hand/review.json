@@ -1,0 +1,7 @@
+{
+  "title": "Canaries for PRs you won't merge",
+  "checkIn": "fix",
+  "kaylee": "Nothing changes in her game. You can now put a PR that conflicts with main online to replay later. Nan's golden rice farm (#783) is the first one up.",
+  "scenes": false,
+  "pictures": [{ "title": "The golden rice farm, from its live canary", "after": "pics/farm.jpg", "caption": "Built from the branch as it is, without main" }]
+}
