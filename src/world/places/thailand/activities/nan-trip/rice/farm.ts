@@ -290,12 +290,12 @@ export function buildFarm(bag: Bag): Farm {
   channel[0].position.y = -0.11
   channel[1].position.y = RISE - 0.11
   for (const c of channel) root.add(c)
-  const fall = new Mesh(bag.add(new PlaneGeometry(cx * 2 - 0.04, RISE + 0.02)), bag.add(new MeshBasicMaterial({ color: '#CDEBFA', transparent: true, opacity: 0.9, map: stripesTexture(bag) })))
+  const fall = new Mesh(bag.add(new PlaneGeometry(cx * 2 - 0.04, RISE + 0.02)), bag.add(new MeshBasicMaterial({ color: '#E2DEDC', transparent: true, opacity: 0.9, map: stripesTexture(bag) })))
   fall.position.set(0, RISE / 2 - 0.11, RISER_Z + 0.02)
   fall.renderOrder = 2
   root.add(fall)
   const streamLen = PIPE_TO[1] - (RISE - 0.11)
-  const stream = new Mesh(bag.add(new CylinderGeometry(0.04, 0.055, streamLen, 10, 1, true)), bag.add(new MeshBasicMaterial({ color: '#CDEBFA', transparent: true, opacity: 0.85, map: stripesTexture(bag) })))
+  const stream = new Mesh(bag.add(new CylinderGeometry(0.04, 0.055, streamLen, 10, 1, true)), bag.add(new MeshBasicMaterial({ color: '#E2DEDC', transparent: true, opacity: 0.85, map: stripesTexture(bag) })))
   stream.position.set(PIPE_TO[0], PIPE_TO[1] - streamLen / 2, PIPE_TO[2] + 0.06)
   stream.renderOrder = 2
   root.add(stream)
@@ -647,7 +647,7 @@ function buildHill(bag: Bag) {
 
 /** Sapan's rice steps (TERRACES), climbing the front of a round green hill: sandy risers under grass lips, each step
  *  set a little further up the hill than the one below (wide fields in front, crowded together at the back). The lower
- *  steps are flooded and freshly planted (blue water, rings of green rows, white glints), the upper ones grown thick and
+ *  steps are flooded and freshly planted (silvery water, rings of green rows, white glints), the upper ones grown thick and
  *  green, and a few trees on the crown. */
 function terraces(bag: Bag) {
   const allSides: BufferGeometry[] = []
@@ -673,7 +673,7 @@ function terraces(bag: Bag) {
       const a = r - dr + 0.2
       const b = r - 0.16
       const wet = k < t.steps - 3
-      ring(cx, y + 0.004, cz, a, b, wet ? '#BFE4F7' : '#6DBB63')
+      ring(cx, y + 0.004, cz, a, b, wet ? '#C8BEBD' : '#6DBB63')
       for (let rr = a + 0.13; rr < b - 0.08; rr += 0.21) ring(cx, y + 0.008, cz, rr, rr + (wet ? 0.045 : 0.06), wet ? '#7FCB6A' : '#86CF73')
       if (wet)
         for (let g = 0; g < 9; g++) {
@@ -779,7 +779,7 @@ function stripesTexture(bag: Bag) {
   c.width = 32
   c.height = 64
   const g = c.getContext('2d')!
-  g.fillStyle = GOLDEN ? '#B9CFCF' : '#CDEBFA'
+  g.fillStyle = GOLDEN ? '#B9CFCF' : '#D6D1D0'
   g.fillRect(0, 0, 32, 64)
   // (The golden look's falling water: many thin threads, some pale, some bright, all the way down.)
   if (GOLDEN)

@@ -19,7 +19,7 @@ const MADE_OF: SurfaceTable = {
   '#6DBB63': ['grass', '#4E9242'],
   '#7FCB6A': ['grass', '#71B44F'],
   '#86CF73': ['grass', '#7ABB54'],
-  '#BFE4F7': ['soft', '#B4C8CC'],
+  '#C8BEBD': ['soft', '#B9C0C2'],
   // Wood and bamboo
   '#C08A5B': ['wood', '#C68A55'],
   '#CF9B6A': ['wood', '#DDA468'],

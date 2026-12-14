@@ -480,7 +480,7 @@ export class RiceFarm extends Stage {
     this.cloud = solid(merge([P.sphere(0.6, '#FFFFFF', { scale: [1.6, 0.7, 1] }), P.sphere(0.45, '#FFFFFF', { at: [0.55, 0.22, 0.05] }), P.sphere(0.42, '#F4F2FA', { at: [-0.55, 0.12, 0] }), P.sphere(0.55, '#D9D3EA', { at: [0, -0.2, 0], scale: [1.75, 0.42, 0.95] }), ...[-1, 1].map((s) => P.sphere(0.055, PAL.ink, { at: [s * 0.22, 0.08, 0.6], scale: [1, 1.2, 0.5] }, 8)), ...[-1, 1].map((s) => P.sphere(0.07, '#FFB3CF', { at: [s * 0.4, -0.04, 0.55], scale: [1, 0.6, 0.4] }, 8)), P.torus(0.07, 0.016, PAL.ink, { at: [0, -0.04, 0.6], rot: [0, 0, Math.PI] }, Math.PI)]), bag)
     this.cloud.visible = false
     scene.add(this.cloud)
-    this.splash = new Floaters(new IcosahedronGeometry(0.5, 0), ['#CDEBFA', '#FFFFFF', '#A9D8F2'], 160, bag, 7, 0.4)
+    this.splash = new Floaters(new IcosahedronGeometry(0.5, 0), ['#E6E1E0', '#FFFFFF', '#CFC8C8'], 160, bag, 7, 0.4)
     this.sparkles = new Floaters(new OctahedronGeometry(0.5), [PAL.gold, PAL.hotpink, '#FFFFFF', PAL.mint], 160, bag, 1.0, 1.2)
     this.bits = new Floaters(new OctahedronGeometry(0.5), [STRAW, '#F5C84A', '#D9AE52'], 160, bag, 5, 0.8)
     this.feathers = new Floaters(new IcosahedronGeometry(0.5, 0), ['#9A6340', '#FFF6EC', '#7E4E32'], 60, bag, 0.6, 2.2)
