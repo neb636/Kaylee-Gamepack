@@ -200,8 +200,12 @@ export function prepareDaylight(world: Object3D, camera: Camera) {
   })
 }
 
+/** The sun's shadow map, in texels across. The softness and biases below were chosen at 1536. */
+export const SHADOW_SIZES = [1536, 1024] as const
+export type ShadowSize = (typeof SHADOW_SIZES)[number]
+
 /** Allocate shadow maps only for the live world. Small offscreen portraits need only the soft shading. */
-export function installDaylight(renderer: WebGLRenderer, scene: Scene) {
+export function installDaylight(renderer: WebGLRenderer, scene: Scene, texels: ShadowSize = 1536) {
   const suns: DirectionalLight[] = []
   const half = scene.userData.daylightBoard
   const size = half ?? 4.8
@@ -209,7 +213,7 @@ export function installDaylight(renderer: WebGLRenderer, scene: Scene) {
     if (!(sun instanceof DirectionalLight)) return
     suns.push(sun)
     const shadow = sun.shadow
-    shadow.mapSize.set(1536, 1536)
+    shadow.mapSize.set(texels, texels)
     if (floatShadows(renderer)) {
       shadow.map = new WebGLRenderTarget(shadow.mapSize.x, shadow.mapSize.y, {
         type: FloatType, format: RedFormat, minFilter: NearestFilter, magFilter: NearestFilter,
@@ -218,12 +222,17 @@ export function installDaylight(renderer: WebGLRenderer, scene: Scene) {
     Object.assign(shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: 0.1, far: 30 })
     shadow.camera.updateProjectionMatrix()
     shadow.intensity = half ? 0.48 : 0.54
-    shadow.radius = half ? 3.5 : 6
+    // (In texels: scaled, so a smaller map's edges are just as soft in the world.)
+    shadow.radius = (half ? 3.5 : 6) * (texels / 1536)
     shadow.bias = renderer.state.buffers.depth.getReversed() ? 0.00015 : -0.00015
     shadow.normalBias = half ? 0.007 : 0.018
     sun.castShadow = true
   })
-  return () => {
-    for (const sun of suns) sun.shadow.dispose()
+  return {
+    /** The map really in use, in texels across (0: this world has no sun). */
+    size: () => suns[0]?.shadow.map?.width ?? suns[0]?.shadow.mapSize.x ?? 0,
+    dispose() {
+      for (const sun of suns) sun.shadow.dispose()
+    },
   }
 }

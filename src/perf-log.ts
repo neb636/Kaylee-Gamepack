@@ -107,7 +107,7 @@ export const refreshHz = () => hz
 /** Was it smooth? Null when the numbers say nothing about the build: Low Power Mode, or a link that fixes the frame
  *  rate or the picture's quality. */
 export function verdictOf(s: Pick<PerfSummary, 'fps' | 'slow_pct' | 'quality_drops' | 'gpu_ms' | 'overrides'>, refresh: number): Verdict | null {
-  if ((refresh > 0 && refresh <= 32) || /\b(fps|dpr|aa|cam|cine)=/.test(s.overrides ?? '')) return null
+  if ((refresh > 0 && refresh <= 32) || /\b(fps|dpr|aa|contactPairs|shadowSize|cam|cine)=/.test(s.overrides ?? '')) return null
   if (s.fps < 45 || s.slow_pct >= 15) return 'rough'
   return s.fps >= 55 && s.slow_pct < 5 && s.quality_drops === 0 && (s.gpu_ms ?? 0) < GPU_BEHIND_MS ? 'smooth' : 'ok'
 }

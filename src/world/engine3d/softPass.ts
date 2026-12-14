@@ -30,6 +30,10 @@ import { prepareDaylight } from './look'
 
 const radius = 0.008
 
+/** Opposed pairs of samples in the contact shade: 8 is full quality, 4 is half the depth reads. */
+export const CONTACT_PAIRS = [8, 4] as const
+export type ContactPairs = (typeof CONTACT_PAIRS)[number]
+
 const DEPTH = /* glsl */ `
 uniform sampler2D tDepth;
 uniform vec2 uUnproject;
@@ -72,8 +76,8 @@ void main() {
   float spin = 6.2831853 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
   float r = uRadius * uHeight;
   float sum = 0.0;
-  for ( int i = 0; i < 8; i++ ) {
-    float t = ( float( i ) + 0.5 ) / 8.0;
+  for ( int i = 0; i < PAIRS; i++ ) {
+    float t = ( float( i ) + 0.5 ) / float( PAIRS );
     float a = spin + float( i ) * 2.3999632;
     vec2 o = vec2( cos( a ), sin( a ) ) * r * sqrt( t );
     for ( int s = -1; s <= 1; s += 2 ) {
@@ -85,7 +89,7 @@ void main() {
       sum += clamp( d, -1.0, 1.0 ) * w;
     }
   }
-  sum /= 16.0;
+  sum /= float( 2 * PAIRS );
   gl_FragColor = vec4( max( sum, 0.0 ), z, 0.0, 1.0 );
 }
 `
@@ -228,13 +232,18 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
     uBg: { value: reversedDepth ? 0 : 1 },
     uBounds: { value: new Vector4() },
   }
-  const aoMat = new ShaderMaterial({
+  // (One material per sample count, kept: going back to one she has seen compiles nothing.)
+  const aoUniforms = { ...depthU, uRadius: { value: radius }, uHeight: { value: 1 }, uScale: { value: 0.05 } }
+  const makeAO = (n: ContactPairs) => new ShaderMaterial({
+    defines: { PAIRS: n },
     vertexShader: VERT,
     fragmentShader: AO_FRAG,
-    uniforms: { ...depthU, uRadius: { value: radius }, uHeight: { value: 1 }, uScale: { value: 0.05 } },
+    uniforms: aoUniforms,
     depthTest: false,
     depthWrite: false,
   })
+  let aoMat = makeAO(8)
+  const aoMats = new Map<ContactPairs, ShaderMaterial>([[8, aoMat]])
   const compMat = new ShaderMaterial({
     vertexShader: VERT,
     fragmentShader: COMPOSITE_FRAG,
@@ -301,9 +310,9 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
     const { 11: slope, 15: start } = cam.projectionMatrixInverse.elements
     if (reversedDepth) depthU.uUnproject.value.set(slope, start)
     else depthU.uUnproject.value.set(2 * slope, start - slope)
-    aoMat.uniforms.uHeight.value = view.w
+    aoUniforms.uHeight.value = view.w
     // How deep the shade reaches, as a share of the distance: the sample circle's own size in the world.
-    aoMat.uniforms.uScale.value = (2 * radius) / cam.projectionMatrix.elements[5]
+    aoUniforms.uScale.value = (2 * radius) / cam.projectionMatrix.elements[5]
 
     const reset = renderer.info.autoReset
     try {
@@ -332,12 +341,18 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
       stale = true
       return multisampled
     },
+    /** How many opposed pairs the contact shade reads. Set it as a scene opens (a new count compiles one small shader). */
+    contactPairs(n: ContactPairs) {
+      aoMat = aoMats.get(n) ?? makeAO(n)
+      aoMats.set(n, aoMat)
+      return n
+    },
     dispose() {
       renderer.render = render
       scene.depthTexture?.dispose()
       scene.dispose()
       ao.dispose()
-      aoMat.dispose()
+      for (const m of aoMats.values()) m.dispose()
       compMat.dispose()
       quad.geometry.dispose()
     },

@@ -8,7 +8,7 @@ import { NoToneMapping, SRGBColorSpace, WebGLRenderer, type Camera, type Object3
 import { automated } from './flags'
 import { countShadows } from './gpuWatch'
 import { prepareDaylight } from './look'
-import { installSoftPass } from './softPass'
+import { installSoftPass, type ContactPairs } from './softPass'
 
 let shared: { renderer: WebGLRenderer; users: number; timer?: ReturnType<typeof setTimeout>; pass: ReturnType<typeof installSoftPass> } | null = null
 
@@ -91,6 +91,11 @@ function reverseDepthQuietly(renderer: WebGLRenderer, gl: WebGL2RenderingContext
  */
 export function multisample(renderer: WebGLRenderer, on: boolean): boolean {
   return shared?.renderer === renderer ? shared.pass.multisample(on) : on
+}
+
+/** How finely the contact shade is sampled, for the scene that is opening. Returns what it is now. */
+export function contactShade(renderer: WebGLRenderer, pairs: ContactPairs): ContactPairs {
+  return shared?.renderer === renderer ? shared.pass.contactPairs(pairs) : pairs
 }
 
 export function releaseRenderer(renderer: WebGLRenderer) {

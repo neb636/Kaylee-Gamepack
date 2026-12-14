@@ -131,7 +131,7 @@ export class FrameStats implements DelaySink {
 }
 
 /** The link's switches that change what's measured or drawn, e.g. `fps=30 dpr=2`. */
-const overrides = () => ['fps', 'dpr', 'aa', 'look', 'cam', 'cine', 'debug', 'perf', 'feel'].flatMap((k) => (flag(k) === null ? [] : [`${k}=${flag(k)}`])).join(' ')
+const overrides = () => ['fps', 'dpr', 'aa', 'contactPairs', 'shadowSize', 'look', 'cam', 'cine', 'debug', 'perf', 'feel'].flatMap((k) => (flag(k) === null ? [] : [`${k}=${flag(k)}`])).join(' ')
 
 export class PerfReport {
   private stats = new FrameStats()

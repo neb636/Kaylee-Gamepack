@@ -7,12 +7,17 @@
 //   node scripts/gpu-perf.mjs "--builds=msaa:dist?aa=msaa,fxaa:dist?aa=fxaa"       # one build, two sets of flags
 //                            [--only=map,barber] [--rounds=2] [--out=qa-output/gpu-perf]
 //                            [--size=390x844] [--dpr=2] [--webkit]                 # a phone (default: an iPad, 1180x820)
+//                            [--settle=3000] [--passes=1]                          # game time before the first moment;
+//                                                                                  # timings per build at each moment
+//                                                                                  # (the quickest counts: other work
+//                                                                                  # on the Mac only ever adds time)
 //
 // Every build opens the same scene on a fake clock with the same random numbers, settles for 3 s of game time, then
 // plays 3 s with the same slow drag. At five moments the game is held still and that frame is drawn 24 times; the time
 // until the GPU has finished them all, divided by 24, is the frame's cost, without the browser's 60-a-second wait. The
 // builds take turns at each moment, so other work on the Mac lands on all of them: trust the ratio more than the
-// milliseconds. It is not her iPad: time that one with `?perf=1&dpr=2` before the #.
+// milliseconds. The range after it is the middle half of the paired ratios: one that spans 1 is noise. Put one build in
+// twice (a:dist,b:dist) to see how big the noise is. It is not her iPad: time that one with `?perf=1&dpr=2` before the #.
 import { chromium, webkit } from '@playwright/test'
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
@@ -31,6 +36,10 @@ const SCENES = [
   ['rice', '#/world/thailand/nan-trip/rice?round=plant'],
   ['bike', '#/world/canada/bike/green'],
   ['wall', '#/world/china/wall/leg2?seed=7'],
+  ['drive', '#/world/thailand/nan-trip/drive'],
+  ['race', '#/world/thailand/nan-trip/race?track=forest'],
+  ['jetski', '#/world/thailand/samet-trip/jetski?round=ride'],
+  ['snorkel', '#/world/thailand/samet-trip/snorkel'],
 ]
 const MOMENTS = 5
 const STEP = 600
@@ -38,6 +47,8 @@ const REPEAT = 24
 
 const only = flag('only')?.split(',')
 const rounds = Number(flag('rounds')) || 2
+const settle = Number(flag('settle')) || 3000
+const passes = Number(flag('passes')) || 1
 const dir = path.resolve(flag('out') ?? path.join(out, 'gpu-perf'))
 const scenes = SCENES.filter(([name]) => !only || only.some((o) => name.includes(o)))
 const builds = (flag('builds') ?? 'now:dist').split(',').map((b, i) => {
@@ -52,7 +63,8 @@ const dpr = Number(flag('dpr')) || 2
 const dragX = Math.round(width * 0.44)
 const dragY = Math.round(height * 0.57)
 const real = (ms) => new Promise((r) => setTimeout(r, ms))
-const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)]
+const at = (a, share) => [...a].sort((x, y) => x - y)[Math.floor((a.length - 1) * share)]
+const median = (a) => at(a, 0.5)
 
 /** Before the page's own code: the same random numbers every time, and the real clock kept from the fake one. */
 function prepare() {
@@ -101,6 +113,28 @@ function bench(n) {
   return ms
 }
 
+/** Draws and triangles of the frame on screen: the world's own (with the two full-screen passes), and its shadows'. */
+function count() {
+  const { renderer, render } = window.__kaylee3d
+  const { shadowMap, info } = renderer
+  const draw = shadowMap.render
+  const n = { calls: 0, tris: 0, shadowCalls: 0, shadowTris: 0 }
+  shadowMap.render = (...a) => {
+    const { calls, triangles } = info.render
+    draw(...a)
+    n.shadowCalls += info.render.calls - calls
+    n.shadowTris += info.render.triangles - triangles
+  }
+  try {
+    render()
+  } finally {
+    shadowMap.render = draw
+  }
+  n.calls = info.render.calls
+  n.tris = info.render.triangles
+  return n
+}
+
 async function open(browser, build, hash) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: dpr, serviceWorkers: 'block' })
   await context.addInitScript(prepare)
@@ -127,7 +161,7 @@ async function open(browser, build, hash) {
   await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {})
   await real(400)
   await page.evaluate(() => window.__reseed())
-  for (let t = 0; t < 3000; t += 500) await page.clock.runFor(500)
+  for (let t = 0; t < settle; t += 500) await page.clock.runFor(500)
   return { page, context, name: build.name }
 }
 
@@ -155,6 +189,7 @@ try {
   mkdirSync(dir, { recursive: true })
   for (const [scene, hash] of scenes) {
     const ms = Object.fromEntries(builds.map((b) => [b.name, []]))
+    const counts = Object.fromEntries(builds.map((b) => [b.name, []]))
     for (let round = 0; round < rounds; round++) {
       const pages = []
       for (const b of round % 2 ? [...builds].reverse() : builds) pages.push(await open(browser, b, hash))
@@ -174,9 +209,16 @@ try {
             gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
           })
         }
-        for (let k = 0; k < pages.length; k++) {
-          const p = pages[(k + m) % pages.length]
-          ms[p.name].push(await p.page.evaluate(`(${bench})(${REPEAT})`))
+        const took = Object.fromEntries(builds.map((b) => [b.name, []]))
+        for (let pass = 0; pass < passes; pass++) {
+          for (let k = 0; k < pages.length; k++) {
+            const p = pages[pass % 2 ? (pages.length * 2 - 1 - k + m) % pages.length : (k + m) % pages.length]
+            took[p.name].push(await p.page.evaluate(`(${bench})(${REPEAT})`))
+          }
+        }
+        for (const p of pages) {
+          ms[p.name].push(Math.min(...took[p.name]))
+          counts[p.name].push(await p.page.evaluate(`(${count})()`))
         }
         if (round === 0 && m === 0) {
           for (const p of pages) {
@@ -188,8 +230,19 @@ try {
       for (const p of pages) await p.context.close()
     }
     const base = ms[builds[0].name]
-    results[scene] = Object.fromEntries(builds.map((b) => [b.name, { ms: +median(ms[b.name]).toFixed(2), ratio: +median(ms[b.name].map((v, i) => v / base[i])).toFixed(2) }]))
-    console.log(`${scene}: ${Object.entries(results[scene]).map(([n, r]) => `${n} ${r.ms} ms (x${r.ratio})`).join(' | ')}`)
+    const r3 = (x) => +x.toFixed(3)
+    results[scene] = Object.fromEntries(builds.map((b) => {
+      const ratios = ms[b.name].map((v, i) => v / base[i])
+      const of = (key) => median(counts[b.name].map((c) => c[key]))
+      return [b.name, {
+        ms: r3(median(ms[b.name])), ratio: r3(median(ratios)), low: r3(at(ratios, 0.25)), high: r3(at(ratios, 0.75)),
+        saved: r3(median(ms[b.name].map((v, i) => base[i] - v))), all: ms[b.name].map(r3),
+        calls: of('calls'), tris: of('tris'), shadowCalls: of('shadowCalls'), shadowTris: of('shadowTris'),
+      }]
+    }))
+    console.log(`${scene}: ${Object.entries(results[scene]).map(([n, r]) => `${n} ${r.ms} ms (x${r.ratio}, ${r.low}-${r.high})`).join(' | ')}`)
+    const c = results[scene]
+    console.log(`  draws/triangles, main + shadow: ${Object.entries(c).map(([n, r]) => `${n} ${r.calls}/${r.tris} + ${r.shadowCalls}/${r.shadowTris}`).join(' | ')}`)
   }
   writeFileSync(path.join(dir, 'gpu-perf.json'), JSON.stringify(results, null, 1))
   console.log(`Pictures and gpu-perf.json in ${dir}`)

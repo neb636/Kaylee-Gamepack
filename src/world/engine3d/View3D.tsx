@@ -9,13 +9,14 @@ import { useEffect, useRef, type MutableRefObject, type PointerEvent as ReactPoi
 import type { Camera, InstancedMesh, Mesh, Scene, WebGLRenderer } from 'three'
 import type { CameraRig } from './camera'
 import { camLab, type LabWorld } from './camLab'
-import { automated, flag } from './flags'
+import { automated, choice, flag } from './flags'
 import { GpuWatch } from './gpuWatch'
-import { installDaylight } from './look'
+import { installDaylight, SHADOW_SIZES } from './look'
 import { frameLoop, slowFrame } from './loop'
 import { PerfHud } from './perf'
 import { PerfReport } from './perfReport'
-import { acquireRenderer, dropRenderer, multisample, releaseRenderer, warmUp } from './renderer'
+import { acquireRenderer, contactShade, dropRenderer, multisample, releaseRenderer, warmUp } from './renderer'
+import { CONTACT_PAIRS } from './softPass'
 import { MAP_TOUCH_ID, ROAM, ROAM_ID, type Roamable } from './roam'
 import { timesLag } from '../../posthog'
 import { feelLab } from '../kit/knobs'
@@ -138,7 +139,9 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       releaseRenderer(renderer)
       throw new Error(`${name} could not be built`, { cause: e })
     }
-    const releaseDaylight = installDaylight(renderer, world.scene)
+    // Set once, as the scene opens: full quality unless the link asks for less (?contactPairs=4, ?shadowSize=1024).
+    const contactPairs = contactShade(renderer, choice('contactPairs', CONTACT_PAIRS) ?? 8)
+    const daylight = installDaylight(renderer, world.scene, choice('shadowSize', SHADOW_SIZES) ?? 1536)
     worldRef.current = world
     world.setAnchorElements(anchorEls.current)
     const canvas = renderer.domElement
@@ -500,7 +503,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       })
       return n
     }
-    window[qaKey] = () => ({ mode: 'webgl', ...world.qa(), stats: { ...world.stats, dpr, msaa, programs: renderer.info.programs?.length ?? 0, vertices: vertices() }, memory: world.memory() })
+    window[qaKey] = () => ({ mode: 'webgl', ...world.qa(), stats: { ...world.stats, dpr, msaa, contactPairs, shadowSize: daylight.size(), programs: renderer.info.programs?.length ?? 0, vertices: vertices() }, memory: world.memory() })
 
     return () => {
       stop()
@@ -532,7 +535,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       world.timers?.dispose()
       // Left before the shaders finished compiling (a quick section link, a leg swap): free it once they have.
       const dispose = () => {
-        releaseDaylight()
+        daylight.dispose()
         world.dispose()
       }
       if (compiled) dispose()
