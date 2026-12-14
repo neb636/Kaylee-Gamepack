@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "expression-sheet",
+  "title": "Expression sheet",
+  "video": "expression-sheet.mp4",
+  "gif": "expression-sheet.gif",
+  "seconds": 12,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "expression-sheet",
+      "where": "expression-sheet",
+      "seconds": 10,
+      "fps": 21.7,
+      "status": "ok"
+    }
+  ]
+}
