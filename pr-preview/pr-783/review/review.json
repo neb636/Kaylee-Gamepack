@@ -1,0 +1,17 @@
+{
+  "title": "Nan's rice farm: a golden, sunny look",
+  "checkIn": "Play it",
+  "kaylee": "Nan's rice farm gets a warm, animated-film look, with moving rice, leafy trees, turquoise water, and sunlit shadows.",
+  "questions": [],
+  "tableReads": [],
+  "reels": [
+    {
+      "name": "nan-rice-golden",
+      "moments": ["nan-plant", "nan-shoo", "nan-thresh"]
+    }
+  ],
+  "links": [
+    { "label": "Plant", "hash": "#/world/thailand/nan-trip/rice?round=plant&look=golden" },
+    { "label": "Harvest", "hash": "#/world/thailand/nan-trip/rice?round=harvest&look=golden" }
+  ]
+}
