@@ -55,7 +55,8 @@ gh api -X PATCH repos/neb636/Kaylee-Gamepack/pulls/<n> -F body=@body.md      # e
 gh pr ready <n>    # only if a PR somehow opened as a draft; cloud: gh api -X POST repos/neb636/Kaylee-Gamepack/pulls/<n>/ccr/ready_for_review
 ```
 
-The preview lives at `https://neb636.github.io/Kaylee-Gamepack/pr-preview/pr-<n>/`.
+The preview lives at `https://neb636.github.io/Kaylee-Gamepack/pr-preview/pr-<n>/`. A PR that conflicts with main gets
+none by itself. To put one up as a canary without resolving it: `gh workflow run preview.yml -f pr=<n>`.
 
 ```markdown
 **Hear the script.** <What Kaylee gets, one line.>
