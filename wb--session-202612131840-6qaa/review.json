@@ -1,33 +1,28 @@
 {
-  "title": "Tuk’s rounder head",
+  "title": "Tuk and Kae’s eyes",
   "checkIn": "fix",
-  "kaylee": "Tuk has rounder cheeks and a shorter profile. His smaller amber eyes sit closer to his face, with his nose just ahead of them.",
+  "kaylee": "Both geckos have smaller irises and softer highlights. Their eyes sit a little higher and closer together.",
   "questions": [],
   "pictures": [
     {
-      "title": "From the front",
-      "before": "pics/front-before.jpg",
-      "after": "pics/front-after.jpg"
+      "title": "Tuk",
+      "before": "pics/before1.jpg",
+      "after": "pics/after1.jpg"
     },
     {
-      "title": "In profile",
-      "before": "pics/side-before.jpg",
-      "after": "pics/side-after.jpg"
-    },
-    {
-      "title": "From an angle",
-      "before": "pics/angle-before.jpg",
-      "after": "pics/angle-after.jpg"
+      "title": "Kae",
+      "before": "pics/before2.jpg",
+      "after": "pics/after2.jpg"
     }
   ],
   "links": [
     {
       "label": "Turn Tuk around",
-      "hash": "#/world/characters/fire-dancer-1"
+      "hash": "#/world/characters/fire-dancer-1?yaw=-3&shot=face&zoom=1.35&pitch=3"
     },
     {
-      "label": "See Tuk in profile",
-      "hash": "#/world/characters/fire-dancer-1?yaw=90&shot=face&zoom=1.4&pitch=3"
+      "label": "Turn Kae around",
+      "hash": "#/world/characters/fire-dancer-2?yaw=-3&shot=face&zoom=1.35&pitch=3"
     }
   ],
   "scenes": [
