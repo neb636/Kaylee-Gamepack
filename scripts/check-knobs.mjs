@@ -1,13 +1,15 @@
 // The feel lab's knobs are where they say they are (npm run verify): every knobs() group has a unique id, names its
 // own file, belongs to a real activity (from its folder, or its scope's `activity`; or it's `shared`), lists only
-// real sections, and marks a few `main` knobs (the ones the lab shows first). See kit/knobs.ts.
+// real sections, and marks a few `main` knobs (the ones the lab shows first). See kit/knobs.ts. And no steering knob can
+// be set so a push answers late (steer-check.mjs).
 import { scanKnobs } from './knobs-scan.mjs'
+import { steerProblems } from './steer-check.mjs'
 import { loadWorld } from './world-registry.mjs'
 
 const MAX_MAIN = 6
 const groups = scanKnobs()
 const world = await loadWorld()
-const problems = []
+const problems = steerProblems(groups)
 const seen = new Map()
 for (const g of groups) {
   const at = `${g.declaredIn}:${g.line} knobs('${g.id}')`

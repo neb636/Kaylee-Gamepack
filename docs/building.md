@@ -90,9 +90,13 @@ Pitfalls:
 - Store positions as fractions (0..1), never px, so rotating the iPad doesn't scramble her work.
 - A tap alternative for every drag (tap shows the spot, or places it for her). `touch-action: none` only on
   draggable things.
-- **Steering feel** (learned on the Nan mountain road): smooth the finger with an exponential ease (0.1-0.2 s) and a
-  push curve (power 1.2-1.6); aim the chase point ~10 m or more ahead; a camera that turns with the car amplifies
-  wobble. Put the numbers on knobs (`docs/3d.md`, the feel lab) and let the user find the middle.
+- **Steering feel** (learned on the Nan mountain road): the delays add up, so count them all: finger smoothing (0.03 s is
+  enough), the time the nose takes to swing (`Feel.snap`) and the chase point (~10 m or more ahead, for no wobble).
+  Together they were 0.4 s, which feels like lag at a steady 60 fps. A `lead` (a push aims further over at once) hides
+  the wait without wobble; `touch_ms` doesn't see any of this. `verify` holds every steering knob to limits that answer
+  at once (`docs/3d.md`, Steering limits): don't widen them. A push curve (power 1.2-1.6) keeps small pushes gentle; a
+  camera that turns with the car amplifies wobble. Put the numbers on knobs (the feel lab) and let the user find the
+  middle.
 
 ## A country's folder
 

@@ -36,7 +36,7 @@ import type { World3D } from '../../../../../engine3d/View3D'
 import { swell, Water } from '../../../../../engine3d/water'
 import { L } from '../../../lines'
 import { raceSfx as sfx, seaBed } from '../sounds'
-import { Driver, type Feel } from '../../../../../engine3d/drive'
+import { Driver, RIVAL_TURN, type Feel } from '../../../../../engine3d/drive'
 import { wearing } from '../../../trip/packing'
 import { buildLongtail, type Longtail } from '../../../trip/vehicles/longtail'
 import type { Vehicle } from '../../../trip/vehicles/vehicle'
@@ -303,7 +303,7 @@ export class Race implements World3D {
     const banana = buildBananaBoat(bag)
     const monkey = buildMonkeyCrew(banana, bag)
     const racer = (id: RacerId, v: Vehicle, crew: Crew | null, top: number): Racer => {
-      const feel = { ...RACE_FEEL, top }
+      const feel = { ...RACE_FEEL, top, ...(id === 'kaylee' ? null : RIVAL_TURN) }
       const r: Racer = { id, v, d: new Driver(feel), feel, base: top, crew, roll: { x: 0, v: 0 }, pitch: { x: 0, v: 0 }, squash: 1, travelled: 0, i: 0, s: 0, lat: 0, laps: -1, half: true, progress: 0, done: -1, spin: 0, spinFor: 1, star: 0, aura: buildAura(bag), coins: 0, wet: 0, drift: 0, lane: 0, sway: Math.random() * 6, bumpCool: 0, padCool: 0, deck: { y: 0, vy: 0, slope: 0 } }
       v.root.add(r.aura.mesh)
       scene.add(v.root)
