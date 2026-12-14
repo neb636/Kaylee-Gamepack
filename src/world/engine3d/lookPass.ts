@@ -37,12 +37,12 @@ const DEPTH = /* glsl */ `
 uniform sampler2D tDepth;
 uniform vec2 uUnproject;
 uniform float uBg;
-uniform vec4 uViewport;
+uniform vec4 uBounds;
 
 // Distance from the eye (view-space depth) at a pixel of the full-size buffer; < 0 for the cleared background.
 float eyeZ( vec2 px ) {
   // (The texel under the point: rounding the same way for every sample keeps opposite pairs symmetric.)
-  px = floor( clamp( px, uViewport.xy, uViewport.xy + uViewport.zw - 1.0 ) );
+  px = floor( clamp( px, uBounds.xy, uBounds.zw ) );
   float d = texelFetch( tDepth, ivec2( px ), 0 ).r;
   if ( d == uBg ) return -1.0;
   return 1.0 / ( uUnproject.x * d + uUnproject.y );
@@ -61,6 +61,7 @@ ${DEPTH}
 uniform float uRadius;
 uniform float uScale;
 uniform float uRange;
+uniform float uHeight;
 
 void main() {
   vec2 px = floor( gl_FragCoord.xy ) * 2.0 + 0.5;
@@ -72,7 +73,7 @@ void main() {
   // Pairs of samples on a spiral, turned per pixel (the way up smooths the grain). Pairs opposite each other cancel on
   // any flat surface (1/z is linear across a plane on screen), so floors and walls don't shade themselves.
   float spin = 6.2831853 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
-  float r = uRadius * uViewport.w;
+  float r = uRadius * uHeight;
   float sum = 0.0;
   for ( int i = 0; i < 6; i++ ) {
     float t = ( float( i ) + 0.5 ) / 6.0;
@@ -303,10 +304,11 @@ export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean)
     // 1 / distance is a straight line in the depth value: its slope and start.
     uUnproject: { value: new Vector2() },
     uBg: { value: reversedDepth ? 0 : 1 },
-    uViewport: { value: new Vector4() },
+    // The pixels this picture may read (its viewport within its scissor, first and last pixel), as softPass.ts.
+    uBounds: { value: new Vector4() },
   }
   const pass = (fragmentShader: string, uniforms: ShaderMaterial['uniforms']) => new ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms, depthTest: false, depthWrite: false })
-  const aoMat = pass(AO_FRAG, { ...depthU, uRadius: { value: L.aoRadius }, uScale: { value: 0.05 }, uRange: { value: L.aoRange } })
+  const aoMat = pass(AO_FRAG, { ...depthU, uRadius: { value: L.aoRadius }, uScale: { value: 0.05 }, uRange: { value: L.aoRange }, uHeight: { value: 1 } })
   const focusU = { value: new Vector3() }
   const quarterMat = pass(QUARTER_FRAG, { ...depthU, tColor: { value: scene.texture }, uTexel: { value: new Vector2() }, uFocus: focusU })
   const downMat = pass(DOWN_FRAG, { tSrc: { value: g4.texture }, uTexel: { value: new Vector2() }, uFrom: { value: 0 } })
@@ -405,14 +407,24 @@ export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean)
     const { 11: slope, 15: start } = cam.projectionMatrixInverse.elements
     if (reversedDepth) depthU.uUnproject.value.set(slope, start)
     else depthU.uUnproject.value.set(2 * slope, start - slope)
-    depthU.uViewport.value.copy(view)
+    // The two halves of the snorkelling scene share a target: never sample across the waterline (as softPass.ts).
+    const bounds = depthU.uBounds.value
+    bounds.set(view.x, view.y, view.x + view.z - 1, view.y + view.w - 1)
+    if (scissor) {
+      bounds.x = Math.max(bounds.x, cut.x)
+      bounds.y = Math.max(bounds.y, cut.y)
+      bounds.z = Math.min(bounds.z, cut.x + cut.z - 1)
+      bounds.w = Math.min(bounds.w, cut.y + cut.w - 1)
+    }
+    aoMat.uniforms.uHeight.value = view.w
     // How deep the contact shade reaches, as a share of the distance: the sample circle's own size in the world.
     aoMat.uniforms.uScale.value = (2 * L.aoRadius) / e[5]
     // How far away what the camera looks at is (camera.ts says; else as far as the spot the sun lights).
     const focus = (cam.userData.focus as number | undefined) ?? SUN.focus
     compMat.uniforms.uHazeSpan.value.set(focus * L.hazeFrom, focus * L.hazeTo)
-    // A frame in a corner of the screen (a photo) gets no glow and no soft focus: the small copies are of the whole screen.
-    const whole = view.x === 0 && view.y === 0 && view.z === size.x && view.w === size.y
+    // A frame in a corner of the screen (a photo) or one half of it (the snorkel's waterline) gets no glow and no soft
+    // focus: the small copies are of the whole screen.
+    const whole = bounds.x <= 0 && bounds.y <= 0 && bounds.z >= size.x - 1 && bounds.w >= size.y - 1
     const glow = whole && L.bloom > 0
     const soft = whole && L.focus > 0
     compMat.uniforms.uGlow.value = glow ? L.bloom : 0

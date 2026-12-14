@@ -245,7 +245,14 @@ export function prepareDaylight(world: Object3D, camera: Camera) {
 
 /** Allocate shadow maps only for the live world. Small offscreen portraits need only the soft shading. */
 export function installDaylight(renderer: WebGLRenderer, scene: Scene) {
-  if (GOLDEN) return () => {}
+  // (The golden look aims and sizes its suns' shadows itself, shadows.ts; here it only frees them with the world.)
+  if (GOLDEN) {
+    return () => {
+      scene.traverse((o) => {
+        if (o instanceof DirectionalLight) o.shadow.dispose()
+      })
+    }
+  }
   const suns: DirectionalLight[] = []
   const half = scene.userData.daylightBoard
   const size = half ?? 4.8
