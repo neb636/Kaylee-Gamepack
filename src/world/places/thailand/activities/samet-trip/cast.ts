@@ -20,9 +20,10 @@ export const TAXI_DRIVER: Look = { species: 'bear', height: 1.3, chub: 1.1, fur:
 const dancerEyes = { iris: 0.87, irisX: 0.3, pupil: 0.7, shine: 0.7, spacing: 1.15, y: 0.1 }
 
 export const FIRE_DANCERS: Look[] = [
-  // Tuk shares the speedboat gecko's leaf green and gold spots.
-  { species: 'gecko', sculpted: true, height: 1.2, fur: '#9BDB8A', light: '#E8F8D8', dark: '#5AA06A', ear: '#FFD48A', eye: { ...dancerEyes, irisY: -0.2 } },
-  { species: 'gecko', height: 1.15, fur: '#7FD3B0', light: '#E4FAF0', dark: '#2F7A5E', ear: '#FF7FB0', outfit: { kind: 'tee', color: '#FFC83D', shorts: '#E8403F' }, open: true, eye: { ...dancerEyes, color: '#B65726', lashes: true } },
+  // Both are the base gecko (gecko.ts), dressed. Tuk: blue with orange specks on his face, an orange shirt and purple shorts.
+  { species: 'gecko', sculpted: true, height: 1.2, fur: '#86A8E8', light: '#E2ECFF', dark: '#3E5A8A', ear: '#FF9A3C', outfit: { kind: 'tee', color: '#FF7A45', shorts: '#7A3FA8' }, eye: { ...dancerEyes, irisY: -0.2 } },
+  // Kae: mint with pink specks, a yellow shirt and red shorts.
+  { species: 'gecko', sculpted: true, height: 1.15, fur: '#7FD3B0', light: '#E4FAF0', dark: '#2F7A5E', ear: '#FF7FB0', outfit: { kind: 'tee', color: '#FFC83D', shorts: '#E8403F' }, eye: { ...dancerEyes, irisY: -0.2, color: '#B65726', lashes: true } },
 ]
 
 /** The beach puppy (#357 way-finding): a cream island dog with brown floppy ears and a pink bandana, smaller than

@@ -1,5 +1,6 @@
-// Tuk on the shared chibi rig. The jaw hinges to talk, the eyes follow rounded sockets and outfits fit over
-// the bare body. Each marking is a patch lifted just off the same surface as the skin.
+// The base gecko on the shared chibi rig (every new gecko: Tuk and Kae are it, in their own colors and clothes). The
+// jaw hinges to talk, the eyes follow rounded sockets and outfits fit over the bare body. Each marking is a patch
+// lifted just off the same surface as the skin.
 // Body coordinates are in heights H (body-local, feet at 0), head coordinates in head radii R from the head's middle
 // (head-local: the pivot is the bottom of the neck), arm coordinates in H from the shoulder pivot (the arm hangs -y).
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Matrix4, Vector3 } from 'three'
@@ -489,8 +490,13 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
     out.copy(fur).lerp(cream, smooth(0.1, -0.06, turn - (0.86 + 0.62 * smooth(0, 0.075 * H, p.y))))
   }))
 
-  // A few warm spots like the plain gecko's, clear of the brows.
-  for (const [z, offset, r] of [[0.46, 0, 0.078], [0.22, 0.106, 0.07], [-0.12, 0.17, 0.085], [-0.47, 0.07, 0.065]]) {
+  // Bright specks over the face and crown (the only place a gecko has them), clear of the eyes and brows: down the
+  // middle from the snout's bridge to the back of the head, and in pairs out to the temples and cheeks.
+  for (const [z, offset, r] of [
+    [1.2, 0, 0.05], [0.84, 0, 0.062], [0.46, 0, 0.08], [0.02, 0, 0.07], [-0.5, 0, 0.075],
+    [0.5, 0.082, 0.058], [0.22, 0.106, 0.072], [-0.12, 0.17, 0.085], [-0.47, 0.085, 0.065],
+    [0.3, 0.045, 0.05], [0.28, 0.19, 0.06], [-0.3, 0.225, 0.07], [0.02, 0.215, 0.058], [-0.72, 0.18, 0.06],
+  ]) {
     for (const side of offset ? [-1, 1] : [0]) {
       plain.push(spot(upper, uOf(z), 0.25 + side * offset, r * R, look.ear ?? look.light, 0.005 * R, 1, 0, 20, 2))
     }
