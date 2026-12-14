@@ -1,0 +1,6 @@
+{
+  "title": "Performance tests: 15 minutes at most",
+  "checkIn": "fix",
+  "kaylee": "Nothing changes in the game. Codex and Claude now share one short skill for performance tests: 15 minutes in total, stop early when the answer is clear, and ask you before going longer. The real verdict comes from your phone, not the laptop.",
+  "questions": []
+}
