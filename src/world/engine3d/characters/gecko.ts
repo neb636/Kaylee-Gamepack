@@ -23,6 +23,8 @@ export const GECKO = {
 
 const MOUTH = '#B8475F'
 const TONGUE = '#FF8FA8'
+/** The back of the mouth: the pink deepens to this toward the throat, so an open mouth has an inside. */
+const THROAT = '#7C2B4C'
 /** What the claws and the smile's line are darkened toward. */
 const INK = '#3A2233'
 
@@ -188,6 +190,26 @@ function spot(surf: Surf, u: number, v: number, r: number, color: string, off: n
   return g
 }
 
+/** Cloth over a shape, with an open hem: `outer(t)` is its outside from the top (0) down to the hem (1); there it
+ *  turns in and runs back up `tuck` of the way along `inner` (the same shape, closer to the skin), so the edge is a
+ *  soft rolled rim with the body standing inside it, not a lid. `TURN` of the rows are the outside. */
+const TURN = 0.84
+function hemmed(outer: Surf, inner: Surf, tuck: number): Surf {
+  const a = new Vector3(), b = new Vector3()
+  return (u, v, out) => {
+    if (u <= TURN) return outer(u / TURN, v, out)
+    const k = (u - TURN) / (1 - TURN)
+    outer(1, v, a)
+    inner(1 - tuck * k, v, b)
+    return out.copy(a).lerp(b, k * (2 - k))
+  }
+}
+/** Cloth's color: its own outside, a shade darker where it turns in under the hem (the body's shadow inside it). */
+const cloth = (color: string): Paint => {
+  const c = new Color(color), dark = new Color(mix(color, INK, 0.34))
+  return (u, _v, _p, out) => void out.copy(c).lerp(dark, smooth(TURN, TURN + 0.07, u))
+}
+
 const SIDE = new Vector3(1, 0, 0)
 /** A surface swept along a path: at `t` along it, `section(t, angle)` gives a point of the outline as [across, up].
  *  Up starts square to the path in the plane it leaves in, and is carried along it without twisting, so a path may
@@ -265,15 +287,46 @@ const bodySurf = (H: number, grow: (y: number) => number = () => 1): Surf => (u,
 const turned = (v: number) => Math.abs(((v + 0.5) % 1) - 0.5) * Math.PI * 2
 
 /** One leg and its foot, `s` -1 the left: a sturdy thigh out of the hip, bending forward into a flat foot. */
-function legSurf(H: number, s: number, grow: (t: number) => number = () => 1): Surf {
+function legSurf(H: number, s: number, grow: (t: number) => number = () => 1, room: (t: number, a: number) => number = () => 1): Surf {
   const path = along([[s * 0.062, 0.215, 0], [s * 0.068, 0.13, 0.004], [s * 0.073, 0.072, 0.01], [s * 0.077, 0.042, 0.032], [s * 0.084, 0.03, 0.066], [s * 0.094, 0.027, 0.106]], H)
   const wide = curve([[0, 0.06], [0.35, 0.054], [0.6, 0.046], [0.8, 0.049], [1, 0.047]])
   const high = curve([[0, 0.078], [0.35, 0.062], [0.6, 0.046], [0.8, 0.032], [1, 0.025]])
   return sweep(path, (t, a) => {
-    const e = round(t, 0.86, 1) * round(t, 0.24, 0) * grow(t)
+    const e = round(t, 0.86, 1) * round(t, 0.24, 0) * grow(t) * room(t, a)
     const sn = Math.sin(a)
     return [Math.cos(a) * wide(t) * e * H, sn * high(t) * e * (sn < 0 && t > 0.6 ? 0.86 : 1) * H]
   })
+}
+
+/** A top's own outline (H): off the shoulders, straight down past the waist, a little wider at the hem. Its top end
+ *  closes inside the neck. */
+const TOP_Y = 0.517
+const TOP_R = curve([[0.19, 0.129], [0.226, 0.1265], [0.27, 0.121], [0.33, 0.117], [0.39, 0.1185], [0.432, 0.1195], [0.468, 0.108], [0.5, 0.092], [0.517, 0.058]])
+/** A top, from the neck (`t` 0) to its hem at `hemY` (1). `k`: 1 its outside, less the same shape closer to the skin
+ *  (what the hem turns in to). */
+const topSurf = (H: number, hemY: number, k: number): Surf => (t, v, out) => {
+  const a = v * Math.PI * 2, c = Math.cos(a)
+  // (More rows where the shoulders round over than down the straight sides.)
+  // (At the back the hem rides up over the root of the tail.)
+  const hem = hemY + (hemY > 0.21 ? 0.042 * smooth(-0.45, -1, c) : 0)
+  const y = TOP_Y + (hem - TOP_Y) * t ** 0.82
+  // Soft folds: nothing at the chest, opening toward the hem, and the hem itself not quite level.
+  const low = smooth(0.4, hem, y)
+  const fold = 1 + 0.024 * low * (0.6 * Math.cos(5 * a + 0.5) + 0.4 * Math.cos(3 * a - 1.1))
+  const r = TOP_R(y) * fold * (1 - (1 - k) * smooth(0.46, 0.38, y))
+  return out.set(Math.sin(a) * r * H, (y + 0.0045 * low * Math.cos(2 * a + 0.4)) * H, (c * r * (c > 0 ? 1.06 : 1) + BODY_Z(y) + 0.003 * low) * H)
+}
+/** How far down the leg a pair of shorts comes (along the leg's path). */
+const SHORTS_HEM = 0.47
+/** One leg of a pair of shorts, from the hip (`t` 0) to its hem (1): wider than the thigh in it and widening a
+ *  little on the way down, less so on the inside where the two legs meet. `k`: 1 its outside, 0 close to the skin. */
+function shortsLeg(H: number, s: number, k: number): Surf {
+  const leg = legSurf(H, s, () => 1, (t, a) => {
+    const out = 0.5 + 0.5 * Math.cos(a) * s
+    const room = 1.2 + (0.2 + 0.1 * out) * smooth(0.08, SHORTS_HEM, t) + 0.02 * Math.cos(4 * a + s)
+    return 0.88 + (room - 0.88) * k
+  })
+  return (t, v, out) => leg(t * SHORTS_HEM, v, out)
 }
 
 /** The body, legs and feet, bare, or in the look's outfit cut to fit them: a top (a dress gets a skirt, a polo, shirt
@@ -316,16 +369,19 @@ export function geckoBody(look: Look) {
   }
   const o = look.outfit
   if (o) {
-    const hem = o.kind === 'dress' ? 0.14 : o.shorts ? 0.25 : 0.215
-    outlined.push(loft(bodySurf(H, (y) => (y > hem && y < 0.5 ? 1.07 : 0.9)), 70, 60, flat(o.color)))
-    if (o.kind === 'dress') outlined.push(P.cyl(0.112 * H, 0.19 * H, 0.15 * H, o.color, { at: [0, 0.215 * H, 0.008 * H] }, 48))
+    const dress = o.kind === 'dress'
+    // The top hangs from the shoulders: it falls straight past the waist (it doesn't cling to it), a few soft folds
+    // open toward the hem, and the hem stands a little off the hips, over the shorts.
+    outlined.push(loft(hemmed(topSurf(H, dress ? 0.2 : 0.226, 1), topSurf(H, dress ? 0.2 : 0.226, 0.85), 0.14), 50, 72, cloth(o.color)))
+    if (dress) outlined.push(P.cyl(0.118 * H, 0.19 * H, 0.15 * H, o.color, { at: [0, 0.2 * H, 0.008 * H] }, 48))
     if (o.shorts) {
-      outlined.push(loft(bodySurf(H, (y) => (y < 0.265 ? 1.05 : 0.9)), 70, 60, flat(o.shorts)))
-      for (const s of [-1, 1]) outlined.push(loft(legSurf(H, s, (t) => (t < 0.36 ? 1.14 : 0.85)), 50, 30, flat(o.shorts)))
+      // Shorts: a roomy seat (its waist is under the top's hem) and two short wide legs, open at the hem.
+      outlined.push(loft(bodySurf(H, (y) => 0.9 + 0.185 * smooth(0.285, 0.25, y)), 70, 60, flat(o.shorts)))
+      for (const s of [-1, 1]) outlined.push(loft(hemmed(shortsLeg(H, s, 1), shortsLeg(H, s, 0), 0.2), 50, 36, cloth(o.shorts)))
     }
-    if (o.kind === 'polo' || o.kind === 'shirt' || o.kind === 'blouse') {
-      outlined.push(P.torus(0.088 * H, 0.016 * H, o.kind === 'blouse' ? '#FFFFFF' : o.color, { at: [0, 0.497 * H, -0.002 * H], rot: [Math.PI / 2, 0, 0] }))
-    }
+    // The neck: a tee's ribbed band, lower in front; a polo, shirt or blouse has a fuller collar.
+    const collar = o.kind === 'polo' || o.kind === 'shirt' || o.kind === 'blouse'
+    outlined.push(P.torus(0.0885 * H, (collar ? 0.016 : 0.0105) * H, o.kind === 'blouse' ? '#FFFFFF' : collar ? o.color : mix(o.color, INK, 0.13), { at: [0, (collar ? 0.497 : 0.499) * H, -0.002 * H], rot: [Math.PI / 2 + (collar ? 0 : 0.13), 0, 0] }))
   }
   return { outlined, plain }
 }
@@ -364,7 +420,19 @@ export function geckoArm(look: Look, s: number) {
   }
   digits.forEach(put)
   const o = look.outfit
-  if (o) put(loft(arm((t) => (t < 0.48 ? 1.24 : 0.8)), 50, 30, flat(o.color)))
+  if (o) {
+    // A short sleeve: a tube off the shoulder, wider than the arm in it and open at the cuff, a little past halfway
+    // to the elbow.
+    const CUFF = 0.44
+    const sleeve = (k: number): Surf => {
+      const tube = sweep(path, (t, a) => {
+        const r = (0.8 * wide(t) + k * (0.0235 + 0.006 * smooth(0.12, CUFF, t) + 0.0012 * Math.cos(3 * a))) * round(t, 0.17, 0) * H
+        return [Math.cos(a) * r, Math.sin(a) * r]
+      })
+      return (t, v, out) => tube(t * CUFF, v, out)
+    }
+    put(loft(hemmed(sleeve(1), sleeve(0), 0.22), 50, 32, cloth(o.color)))
+  }
   return { outlined: parts, plain: marks.map((g) => g.applyMatrix4(lean)) }
 }
 
@@ -434,14 +502,21 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
   const local = (p: Vector3) => p.set(p.x * R, headY + p.y * R, p.z * R)
   const edge = (c: number) => Math.sign(c) * Math.abs(c) ** 0.9
 
-  /** The head above the lip, and all of it behind the corner of the mouth; under the lip, the roof of the mouth. */
+  /** How high the roof of the mouth arches over the lip, and how deep the jaw's floor dips under it (R): a hollow
+   *  each, so the open mouth is a space, not two plates. */
+  const roof = (z: number) => Math.min(0.17, 0.36 * (TOP(z) - MID(z)))
+  const FLOOR = 0.12
+  /** The inside of the mouth's color at `z`: pink at the lips, deepening toward the throat. */
+  const throat = new Color(THROAT)
+  const inside = (z: number, out: Color) => out.copy(pink).lerp(throat, smooth(1.5, 0.7, z))
+  const tmpC = new Color()
   const upper: Surf = (u, v, out) => {
     const z = zOf(u), a = v * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), e = cap(z), mid = MID(z)
     let y: number
     if (s >= 0) y = mid + (TOP(z) - mid) * e * s ** 0.9
     else {
       const whole = 1 - smooth(CORNER - 0.1, CORNER - 0.02, z)
-      y = mid - (mid - BOT(z)) * e * whole * (-s) ** 1.04 + (1 - whole) * 0.04 * e * -s
+      y = mid - (mid - BOT(z)) * e * whole * (-s) ** 1.04 + (1 - whole) * roof(z) * e * -s
     }
     out.set(W(z) * e * edge(c), y, depth(z))
     if (s >= 0) {
@@ -460,7 +535,7 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
     const z = zJaw(u), a = v * Math.PI * 2, c = Math.cos(a), s = Math.sin(a)
     const e = cap(z + 0.05) * round(z, CORNER - 0.2, J0)
     const mid = MID(z) + 0.004
-    const y = s < 0 ? mid - (MID(z) - BOT(z)) * OVER * e * (-s) ** 1.04 : mid - 0.04 * e * s
+    const y = s < 0 ? mid - (MID(z) - BOT(z)) * OVER * e * (-s) ** 1.04 : mid - FLOOR * e * s
     // (The rim tucks in under the lip toward the front; at the corner of the mouth it is flush with the cheek.)
     const tuck = OVER - (OVER - 0.975) * smooth(CORNER + 0.02, CORNER + 0.3, z)
     return local(out.set((tuck + (OVER - tuck) * clamp01(-s * 3)) * W(z) * e * edge(c), y, depth(z)))
@@ -473,7 +548,7 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
     out.copy(fur)
     if (s < -1e-6) {
       out.lerp(cream, smooth(-0.6, -0.25, z) * smooth(0.09, -0.09, y - creamTop(z)))
-      out.lerp(pink, smooth(0.55, 0.85, smooth(CORNER - 0.3, CORNER + 0.02, z)) * smooth(0.25, 0.4, -s))
+      out.lerp(inside(z, tmpC), smooth(0.55, 0.85, smooth(CORNER - 0.3, CORNER + 0.02, z)) * smooth(0.25, 0.4, -s))
     }
   }))
   // The neck, from inside the chest up into the skull: slim, a little wider at both ends, the cream of the belly
@@ -535,10 +610,21 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
     // (Behind the corner of the mouth it wears the cheek's own colors.)
     const z = zJaw(u)
     out.copy(fur).lerp(cream, Math.max(smooth(CORNER - 0.08, CORNER + 0.04, z), smooth(0.09, -0.09, (p.y - headY) / R - creamTop(z))))
-    out.lerp(pink, smooth(0.12, 0.3, Math.sin(v * Math.PI * 2)))
+    out.lerp(inside(z, tmpC), smooth(0.12, 0.3, Math.sin(v * Math.PI * 2)))
   })]
-  const jawPlain = [P.sphere(R, TONGUE, { at: [0, headY + (MID(1.15) - 0.04) * R, depth(1.15) * R], scale: [0.24, 0.05, 0.21] }, 36)]
+  // The tongue: a soft rounded leaf lying in the floor of the mouth, a shallow groove down its middle. It is on a
+  // pivot of its own at its root, so its tip can lift and reach as they talk.
+  const TZ = 0.78, TLEN = 0.66
+  const tongueAt: V3 = [0, headY + (MID(TZ) - FLOOR * 0.72) * R, depth(TZ) * R]
+  const tongue = [sculpt(TONGUE, 28, (p) => {
+    const t = (p.z + 1) / 2
+    const w = 0.29 * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, 0.18 + t * 0.9)) ** 0.7) * (t > 0.7 ? Math.sqrt(Math.max(0, 1 - ((t - 0.7) / 0.3) ** 2.4)) : 1)
+    const groove = p.y > 0 ? 0.3 * Math.exp(-((p.x / 0.3) ** 2)) * Math.sin(Math.PI * Math.min(1, t * 1.15)) : 0
+    p.set(p.x * w * R, (p.y * (1 - groove) * 0.062 + 0.03 * t * t) * R, (depth(TZ + t * TLEN) - depth(TZ)) * R)
+  }, { at: tongueAt })]
   const hinge: V3 = [0, headY + MID(CORNER - 0.15) * R, depth(CORNER - 0.15) * R]
-  const swing: JawSwing = look.open ? { rest: [0, 0.1], talk: [0, 0.2] } : { rest: [0, 0], talk: [0, 0.25] }
-  return { outlined, plain, top: [] as BufferGeometry[], topPlain: [lip], jaw, jawPlain, hinge, swing, mouth: [0, headY + MID(1.65) * R, depth(1.67) * R] as V3 }
+  // (Wide enough to see into: a slit read as a flap, not a mouth.)
+  const swing: JawSwing = look.open ? { rest: [0, 0.1], talk: [0, 0.34] } : { rest: [0, 0], talk: [0, 0.44] }
+  const jawPlain: BufferGeometry[] = []
+  return { outlined, plain, top: [] as BufferGeometry[], topPlain: [lip], jaw, jawPlain, tongue, tongueAt, hinge, swing, mouth: [0, headY + MID(1.65) * R, depth(1.67) * R] as V3 }
 }

@@ -90,6 +90,8 @@ export class Islander {
     // added to: a `+=` here would spin the head a little more every frame.)
     this.droop += (this.droopGoal - this.droop) * Math.min(1, dt * 4)
     const d = this.droop
+    // (Sad, they talk small: the hands stay down. talking.ts)
+    if (r.speech) r.speech.calm = d
     let nod = d * 0.38
     r.body.rotation.x = d * 0.12
     if (d > 0.01) {

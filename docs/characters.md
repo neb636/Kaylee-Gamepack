@@ -49,7 +49,15 @@ pose (lean, settle); never jump between poses in one frame.
   skinny, not round). **It is the base for every new gecko** (2026-12-14): set
   `sculpted: true`, give it colors (`ear` is the specks, which are on the face and crown only) and dress it. Tuk
   (blue, orange specks) and Kae (mint, pink specks) are both it; the two green drivers (the scooter and the
-  speedboat) are still the plain one.
+  speedboat) are still the plain one. **It talks with its whole self** (`talking.ts`, 2026-12-14, after the user called
+  a jaw that only swung "unanimated and primitive"): the jaw opens on a spring into a hollow mouth (pink deepening
+  to the throat, a tongue on its own pivot) and changes shape with the sound (`speechTone`: wide on "ee", narrow and
+  forward on "oo"); the head tips back and nods on syllables, the brows and eyes lift, the hands take a new gesture
+  each phrase, the body leans and the tail swishes. It turns groups of its own round the rig's pivots, so it adds to
+  a scene's pose and never fights it; `rig.speech.calm` (0..1) keeps it small for a sad line. Its clothes are cloth,
+  not paint: the tee hangs straight from the shoulders to an open hem (up over the tail at the back), sleeves and
+  shorts are open tubes with the limb inside (`hemmed`). Robots skip audio, so to film a mouth set
+  `window.__kayleeMouth = (voice) => [level, tone]` (`sdk/speech.ts`).
   A tortoise look with `sculpted: true` is built whole in `tortoise.ts` (2026-12-13, from the user's picture; only the
   Great Wall's tortoise so far, Grandma Taeng keeps the plain one until the user approves it): a bare body that wears
   the rig's own outfits with the shell outside them, colored by the look (`fur`, `light`, `dark`, `ear`), with its own
