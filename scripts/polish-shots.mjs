@@ -6,6 +6,8 @@
 //   --variants: name:query pairs, each a picture set of its own. To judge one part: leaves:polish=leaves, or a number
 //       of the look changed (engine3d/polish.ts): soft:polish=1&polishk=shadow:0.5
 //   --sheet: also writes <out>/sheets/<scene>.png, the variants side by side with their names.
+//   --via='#/world/thailand/hub/street': open that section first, then go to each scene inside the app (a new hash, no
+//       page load), the way she gets there. A scene must look the same as from its link.
 //
 // Each page runs on a fake clock with the same random numbers: a scene is loaded, left to load its models, then played
 // for `--settle` milliseconds of game time, frame by frame, so a walking character is on the same step in every variant.
@@ -22,6 +24,7 @@ const variants = (flag('variants') ?? 'off:polish=0,on:polish=1').split(',').map
 })
 const only = flag('only')?.split(',')
 const SETTLE = Number(flag('settle')) || 5000
+const via = flag('via')
 const vp = VIEWPORTS.find((v) => v.name === (flag('viewport') ?? 'ipad-landscape'))
 if (!vp) throw new Error(`No such viewport. One of: ${VIEWPORTS.map((v) => v.name).join(', ')}`)
 const dir = path.resolve(flag('out') ?? path.join(out, 'polish'))
@@ -59,16 +62,29 @@ async function play(p, base, hash, i, file) {
   await page.evaluate(() => localStorage.clear()).catch(() => {})
   // (fps=30: without it an automated page drops to 4 fps after 30 s with no touch. The query before the # changes each
   // time, so every scene is a fresh page load.)
-  await page.goto(`${base}?${p.query}&dpr=2&fps=30&shot=${i}${hash}`, { waitUntil: 'load', timeout: 60000 })
+  await page.goto(`${base}?${p.query}&dpr=2&fps=30&shot=${i}${via ?? hash}`, { waitUntil: 'load', timeout: 60000 })
   await page.clock.pauseAt(new Date(Date.parse('2026-12-11T12:00:00') + i * 3600e3))
-  let up = false
-  const since = Date.now()
-  while (!up && Date.now() - since < 45000) {
-    await page.clock.runFor(34)
-    await page.getByRole('button', { name: /let's play/i }).click({ timeout: 30, force: true }).catch(() => {})
-    await page.getByRole('button', { name: 'Skip' }).click({ timeout: 30, force: true }).catch(() => {})
-    up = await page.evaluate(() => !!window.__kaylee3d)
-    if (!up) await real(50)
+  let since = Date.now()
+  /** Plays until a world is up (one other than `window.__before`, when coming from another section). */
+  const untilUp = async () => {
+    let up = false
+    since = Date.now()
+    while (!up && Date.now() - since < 45000) {
+      await page.clock.runFor(34)
+      await page.getByRole('button', { name: /let's play/i }).click({ timeout: 30, force: true }).catch(() => {})
+      await page.getByRole('button', { name: 'Skip' }).click({ timeout: 30, force: true }).catch(() => {})
+      up = await page.evaluate(() => !!window.__kaylee3d && window.__kaylee3d !== window.__before)
+      if (!up) await real(50)
+    }
+    return up
+  }
+  let up = await untilUp()
+  if (via && up) {
+    await page.evaluate((to) => {
+      window.__before = window.__kaylee3d
+      location.hash = to
+    }, hash)
+    up = await untilUp()
   }
   // The world exists, but its shaders are still compiling behind the loading cover: wait until it draws, and count the
   // settle time from that first frame, the same in every variant.
@@ -90,7 +106,13 @@ async function play(p, base, hash, i, file) {
   await settleFades()
   await real(100)
   await page.screenshot({ path: file, scale: 'device' })
-  return { up: await page.evaluate(() => !!window.__kaylee3d), errors: [...p.errors] }
+  // How many shapes took a surface (wood, thatch, grass): the same from a link and from inside the app.
+  const surfaced = await page.evaluate(() => {
+    let n = 0
+    window.__kaylee3d?.scene.traverse((o) => o.geometry?.attributes.grain && n++)
+    return n
+  })
+  return { up: await page.evaluate(() => !!window.__kaylee3d), surfaced, errors: [...p.errors] }
 }
 
 /** The variants of one scene side by side, each under its name. */
@@ -124,7 +146,7 @@ try {
     const results = await Promise.all(pages.map((p) => play(p, base, hash, i + 1, file(p)).catch((e) => ({ up: false, errors: [e.message.split('\n')[0]] }))))
     report.push({ name, hash, label, variants: Object.fromEntries(pages.map((p, k) => [p.name, results[k]])) })
     if (args.includes('--sheet')) await sheet(name, pages.map((p) => [p.name, file(p)])).catch((e) => console.log(`  no sheet: ${e.message}`))
-    console.log(`${name} ${((Date.now() - t0) / 1000).toFixed(1)}s ${pages.map((p, k) => `${p.name}:${results[k].up ? 'ok' : 'NO 3D'}${results[k].errors.length ? ` (${results[k].errors[0]})` : ''}`).join(' ')}`)
+    console.log(`${name} ${((Date.now() - t0) / 1000).toFixed(1)}s ${pages.map((p, k) => `${p.name}:${results[k].up ? 'ok' : 'NO 3D'}${results[k].surfaced ? ` ${results[k].surfaced} surfaced` : ''}${results[k].errors.length ? ` (${results[k].errors[0]})` : ''}`).join(' ')}`)
   }
 } finally {
   await browser.close()

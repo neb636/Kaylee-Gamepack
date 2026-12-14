@@ -9,7 +9,7 @@
 // Nan Mountain Cup, the pink mushroom sticker); and the Koh Samet trip (activities/samet-trip/: the Lost Fireflies
 // story, four stops and the fire show, the pink mermaid sticker). The finale (route `party`), the family party, isn't
 // built yet: it shows `PartySoon`.
-import { use, useEffect, useState } from 'react'
+import { use, useLayoutEffect } from 'react'
 import { surfacesFor } from '../../engine3d/surface'
 import { useStampFlow } from '../../kit/stampFlow'
 import { worldLink } from '../../../router'
@@ -36,10 +36,11 @@ export default function Place(props: PlaceProps) {
   // Kaylee, Mom and Dad are modelled vinyl toys: their GLBs load before any scene builds (PlaceFrame's Suspense shows
   // Sparkle thinking meanwhile), so every Avatar is her, every Mom the cream unicorn and every Dad the mint one from the
   // first frame.
-  // The scene polish: what Thailand's colors are made of (wood, thatch, grass), set before any scene builds (in the
-  // first render: a scene builds in an effect of its own, which runs before this component's) and dropped on the way out.
-  useState(() => surfacesFor(THAILAND_SURFACES))
-  useEffect(() => {
+  // The scene polish: what Thailand's colors are made of (wood, thatch, grass), dropped on the way out. A layout
+  // effect on purpose: a scene builds in a plain effect (View3D), and every layout effect of a commit runs before any
+  // plain one. So going from one section to the next (this component is made anew), the old one's drop and the new
+  // one's set are both done before the new scene builds. `polish-shots.mjs --via=...` checks it.
+  useLayoutEffect(() => {
     surfacesFor(THAILAND_SURFACES)
     return () => surfacesFor(null)
   }, [])
