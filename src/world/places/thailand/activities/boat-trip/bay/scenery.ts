@@ -1,5 +1,5 @@
-// The bay's open-water scenery, from simple shapes in the house's toon look (geo.ts parts merged into one mesh and one
-// ink outline per group). Rock towers are lumpy grey-lavender columns with a dark notch at the waterline (the sea
+// The bay's open-water scenery, from simple shapes in the house's toon look (geo.ts parts merged into one mesh
+// per group). Rock towers are lumpy grey-lavender columns with a dark notch at the waterline (the sea
 // nibbles it), streaks down their sides, a ring of foam where the water meets them and a bushy green jungle cap. Far
 // away, islands stand in three layers of flat silhouettes fading into the haze, so the bay feels endless. The stops
 // build their own (village.ts, cave.ts, nail.ts).
@@ -82,7 +82,7 @@ export function buildScenery(bag: Bag): Scenery {
   const root = new Group()
 
   // ---- Rock towers out in the bay, each with its foam ring ----
-  root.add(solid(merge(ROCKS.flatMap((r) => tower(r))), bag, 2.5))
+  root.add(solid(merge(ROCKS.flatMap((r) => tower(r))), bag))
   const foam = new Mesh(bag.add(merge(ROCKS.map(foamRing))), bag.add(new MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })))
   root.add(foam)
 
@@ -167,7 +167,7 @@ export function buildScenery(bag: Bag): Scenery {
     for (const g of boat) shore.push(g.applyQuaternion(turn).translate(at.x, at.y, at.z))
   }
   shore.push(P.rbox(2.6, 0.3, 3.4, 0.1, WOOD, { at: [RAFT.x + 2.0, 0.12, RAFT.z + 0.6] }))
-  root.add(solid(merge(shore), bag, 2))
+  root.add(solid(merge(shore), bag))
 
   // ---- Glowing stops ----
   const glows: Record<GlowId, Group> = {

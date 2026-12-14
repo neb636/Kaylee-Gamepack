@@ -73,12 +73,12 @@ export class FrameToys {
     put(nick, 0, 0, 0, 'sit')
     this.daddy.add(nick.root)
     scene.add(this.daddy)
-    this.hornBall = solid(merge([P.sphere(0.13, PAL.hotpink)]), bag, 1.5)
+    this.hornBall = solid(merge([P.sphere(0.13, PAL.hotpink)]), bag)
     this.hornBall.position.set(0, 0.98, 0.08)
     this.hornBall.visible = false
     nick.rig.head.add(this.hornBall)
     for (let i = 0; i < 4; i++) {
-      const b = solid(merge([P.sphere(0.13, [PAL.hotpink, PAL.sky, PAL.butter, PAL.mint][i])]), bag, 1.5)
+      const b = solid(merge([P.sphere(0.13, [PAL.hotpink, PAL.sky, PAL.butter, PAL.mint][i])]), bag)
       b.visible = false
       scene.add(b)
       this.balls.push(b)

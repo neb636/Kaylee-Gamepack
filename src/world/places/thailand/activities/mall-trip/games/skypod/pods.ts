@@ -1,12 +1,11 @@
-// The Sky Pod's nine light-up pods, drawn as a handful of instanced meshes however many there are (five draw calls):
+// The Sky Pod's nine light-up pods, drawn as a handful of instanced meshes however many there are (four draw calls):
 // the glowing domes (flat, unlit colors, so a lit pod really glows), a shine on each, the white ring round each dome,
-// the ring's ink outline (the house's outline, instanced, like the barber's mane), and a soft halo behind the lit ones.
+// and a soft halo behind the lit ones.
 // The wall (wall.ts) says each pod's color, halo and squash every frame; this only draws them.
 import { AdditiveBlending, CanvasTexture, Color, DynamicDrawUsage, Group, InstancedMesh, Matrix4, MeshBasicMaterial, PlaneGeometry, Quaternion, SphereGeometry, TorusGeometry, Vector3 } from 'three'
 import type { Bag } from '../../../../../../engine3d/dispose'
 import { toon } from '../../../../../../engine3d/toon'
 import { BEZEL_R, DOME_R, PODS, type V3 } from './layout'
-import { instancedOutlineMaterial } from '../../../../../../engine3d/outline'
 
 
 /** What one pod looks like this frame. */
@@ -35,7 +34,6 @@ export class Pods {
   private domes: InstancedMesh
   private shines: InstancedMesh
   private rings: InstancedMesh
-  private inks: InstancedMesh
   private halos: InstancedMesh
 
   constructor(bag: Bag) {
@@ -45,12 +43,9 @@ export class Pods {
     this.shines = bag.add(new InstancedMesh(bag.add(new SphereGeometry(DOME_R * 0.24, 10, 6)), bag.add(new MeshBasicMaterial({ color: '#ffffff' })), n))
     const ringGeo = bag.add(new TorusGeometry(BEZEL_R - 0.045, 0.05, 10, 32))
     this.rings = bag.add(new InstancedMesh(ringGeo, toon('#ffffff'), n))
-    // The house's ink line, instanced (shared and cached by the engine: not the bag's to dispose).
-    const ink = instancedOutlineMaterial(2.2)
-    this.inks = bag.add(new InstancedMesh(ringGeo, ink, n))
     const halo = bag.add(new MeshBasicMaterial({ map: bag.add(haloTexture()), transparent: true, depthWrite: false, blending: AdditiveBlending }))
     this.halos = bag.add(new InstancedMesh(bag.add(new PlaneGeometry(1, 1)), halo, n))
-    for (const im of [this.halos, this.inks, this.rings, this.domes, this.shines]) {
+    for (const im of [this.halos, this.rings, this.domes, this.shines]) {
       im.instanceMatrix.setUsage(DynamicDrawUsage)
       im.frustumCulled = false
       this.root.add(im)
@@ -86,13 +81,12 @@ export class Pods {
       m.compose(pos.set(p.x, p.y, p.z + L.out * 0.85), q, scl.set(1 + sq * 0.05, 1 + sq * 0.05, 1))
       this.rings.setMatrixAt(i, m)
       this.rings.setColorAt(i, L.ring)
-      this.inks.setMatrixAt(i, m)
       const h = L.halo
       m.compose(pos.set(p.x, p.y, p.z - 0.05), q, scl.setScalar(h > 0.01 ? BEZEL_R * (2.6 + h * 1.6) : 0.0001))
       this.halos.setMatrixAt(i, m)
       this.halos.setColorAt(i, tmpColor.copy(L.dome).multiplyScalar(Math.min(1, h)))
     }
-    for (const im of [this.domes, this.shines, this.rings, this.inks, this.halos]) {
+    for (const im of [this.domes, this.shines, this.rings, this.halos]) {
       im.count = this.spots.length
       im.instanceMatrix.needsUpdate = true
       if (im.instanceColor) im.instanceColor.needsUpdate = true

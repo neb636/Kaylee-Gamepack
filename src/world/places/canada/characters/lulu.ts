@@ -138,13 +138,12 @@ export class Lulu extends ToyActor {
 
   private buildLoon(bag: Bag, eye?: EyePatch) {
     const H = this.height
-    const px = 2.2
     // The body: long and low, the back end lifting to a little fan of tail feathers, the white tummy under it. (A
     // loon's legs sit so far back it can hardly walk: she has none to see.)
     const C: V3 = [0, 0.27 * H, -0.08 * H]
     const RX = 0.285 * H, RY = 0.216 * H, RZ = 0.45 * H
     const onBody = (x: number, z: number, out = new Vector3()) => loonBody(out.set(x, Math.sqrt(Math.max(0, 1 - x * x - z * z)), z)).multiply(new Vector3(RX, RY, RZ)).add(new Vector3(...C))
-    const lined = [
+    const main = [
       sculpt(BLACK, 44, loonBody, { at: C, scale: [RX, RY, RZ] }),
       P.sphere(0.26 * H, WHITE, { at: [0, 0.17 * H, 0.02 * H], scale: [0.9, 0.55, 1.35] }, 32),
       ...[-1, 0, 1].map((i) => P.sphere(0.1 * H, i ? BLACK : FEATHER, { at: [i * 0.06 * H, (0.36 - Math.abs(i) * 0.014) * H, (-0.55 + Math.abs(i) * 0.03) * H], rot: [-0.6, i * 0.45, 0], scale: [0.5, 0.1, 1.05] }, 16)),
@@ -162,8 +161,8 @@ export class Lulu extends ToyActor {
       const size = (0.028 + 0.03 * (1 - (x * x + z * z) / 0.62)) * H
       marks.push(mark(at, n, FRONT, size, size, WHITE))
     }
-    this.body.add(solidMix(lined, marks, bag, px))
-    this.loonWings(bag, px)
+    this.body.add(solidMix(main, marks, bag))
+    this.loonWings(bag)
     // The neck and the head.
     this.neck.position.set(0, 0.36 * H, 0.24 * H)
     const R = 0.25 * H
@@ -194,23 +193,23 @@ export class Lulu extends ToyActor {
       const x = s * 0.62 * R
       neckPlain.push(P.sphere(0.12 * R, BLUSH, { at: face.on(x, -0.2 * R, -0.012 * R), rot: [0, Math.asin(x / (1.08 * R)), 0], scale: [1.25, 0.65, 0.3] }, 14))
     }
-    this.neck.add(solidMix(neck, neckPlain, bag, px))
+    this.neck.add(solidMix(neck, neckPlain, bag))
     this.eyes = toyEyes(this.neck, bag, 'lulu', { R, x: 0.43 * R, y: headY + 0.12 * R, size: 0.228 * R }, eye)
     // A flick of feathers at the back of her head, one over the next. (A hat from the Team Cabin goes on instead.)
     const crest = solid(merge([[0.42, 1, HEAD], [0.74, 0.86, CREST], [1.04, 0.7, HEAD]].map(([turn, k, color]) => {
       const t = turn as number, size = k as number
       return P.sphere(0.3 * R * size, color as string, { at: [0, headY + Math.cos(t) * 1.02 * R, 0.02 * H - Math.sin(t) * 1.02 * R], rot: [-(t + 0.75), 0, 0], scale: [0.5, 1.25, 0.42] }, 16)
-    })), bag, px)
+    })), bag)
     crest.name = UNDER_HAT
     this.neck.add(crest)
     // Her bill: a loon's long dark dagger, in two halves so it opens when she talks or calls.
     this.bill.position.set(0, headY - 0.2 * R, 0.02 * H + 0.86 * R)
-    this.bill.add(solidMix([mandible(0.95 * R, 0.22 * R, 0.19 * R, BILL, true, 0.72)], [P.sphere(0.05 * R, BILL_SHINE, { at: [-0.055 * R, 0.132 * R, 0.22 * R], rot: [-0.12, 0, 0], scale: [0.8, 0.3, 2.4] }, 8)], bag, 1.4))
-    this.jaw.add(solidMix([mandible(0.82 * R, 0.19 * R, 0.11 * R, BILL, false, 0.72)], [P.sphere(0.1 * R, TONGUE, { at: [0, 0.004 * R, 0.2 * R], scale: [1.05, 0.14, 2.5] }, 10)], bag, 1.4))
+    this.bill.add(solidMix([mandible(0.95 * R, 0.22 * R, 0.19 * R, BILL, true, 0.72)], [P.sphere(0.05 * R, BILL_SHINE, { at: [-0.055 * R, 0.132 * R, 0.22 * R], rot: [-0.12, 0, 0], scale: [0.8, 0.3, 2.4] }, 8)], bag))
+    this.jaw.add(solidMix([mandible(0.82 * R, 0.19 * R, 0.11 * R, BILL, false, 0.72)], [P.sphere(0.1 * R, TONGUE, { at: [0, 0.004 * R, 0.2 * R], scale: [1.05, 0.14, 2.5] }, 10)], bag))
     this.bill.add(this.jaw)
     this.neck.add(this.bill)
     // The team's pink scarf (hidden until she joins): a ring at the bottom of her neck with a short tail.
-    this.team = solid(merge([P.torus(0.14 * H, 0.04 * H, CANADA_COLORS.scarf, { at: [0, 0.03 * H, 0.0], rot: [Math.PI / 2 - 0.15, 0, 0] }), P.rbox(0.07 * H, 0.16 * H, 0.03 * H, 0.012 * H, CANADA_COLORS.scarf, { at: [0.09 * H, -0.03 * H, 0.15 * H], rot: [0.5, 0, -0.2] })]), bag, 1.8)
+    this.team = solid(merge([P.torus(0.14 * H, 0.04 * H, CANADA_COLORS.scarf, { at: [0, 0.03 * H, 0.0], rot: [Math.PI / 2 - 0.15, 0, 0] }), P.rbox(0.07 * H, 0.16 * H, 0.03 * H, 0.012 * H, CANADA_COLORS.scarf, { at: [0.09 * H, -0.03 * H, 0.15 * H], rot: [0.5, 0, -0.2] })]), bag)
     this.team.visible = false
     this.team.name = TEAM_SCARF
     this.neck.add(this.team)
@@ -233,7 +232,7 @@ export class Lulu extends ToyActor {
 
   /** Her folded wings: a smooth shoulder that narrows back to three long feather tips, one over the next, with a few
    *  white flecks. (The front stays inside a jersey's sleeve: characters/worn.ts.) */
-  private loonWings(bag: Bag, px: number) {
+  private loonWings(bag: Bag) {
     const H = this.height
     for (const [g, s] of [
       [this.wingL, -1],
@@ -242,7 +241,7 @@ export class Lulu extends ToyActor {
       g.position.set(s * 0.24 * H, 0.33 * H, -0.02 * H)
       const c: V3 = [s * 0.02 * H, -0.06 * H, -0.1 * H]
       const r: V3 = [0.056 * H, 0.14 * H, 0.28 * H]
-      const lined = [
+      const main = [
         // (The shoulder is full and round; behind it the wing thins and its lower edge sweeps up toward the tips.)
         sculpt(BLACK, 28, (p) => {
           const t = clamp(-p.z)
@@ -257,7 +256,7 @@ export class Lulu extends ToyActor {
         const at = new Vector3(c[0] + n.x * r[0], c[1] + n.y * r[1], c[2] + n.z * r[2])
         flecks.push(mark(at, new Vector3(n.x / r[0], n.y / r[1], n.z / r[2]), BACK, size * H, size * H, WHITE, 1))
       }
-      g.add(solidMix(lined, flecks, bag, px))
+      g.add(solidMix(main, flecks, bag))
       this.body.add(g)
     }
   }
@@ -267,7 +266,6 @@ export class Lulu extends ToyActor {
    *  so it can open wide. */
   private buildChick(bag: Bag, eye?: EyePatch) {
     const H = this.height
-    const px = 1.6
     this.body.add(
       solid(
         merge([
@@ -277,7 +275,6 @@ export class Lulu extends ToyActor {
           ...[-1, 0, 1].map((i) => P.sphere((i ? 0.075 : 0.095) * H, FLUFF_DARK, { at: [i * 0.085 * H, (0.3 - Math.abs(i) * 0.02) * H, (-0.36 + Math.abs(i) * 0.03) * H], rot: [-0.5, i * 0.5, 0], scale: [0.9, 0.75, 1.3] }, 14)),
         ]),
         bag,
-        px,
       ),
     )
     for (const [g, s] of [
@@ -292,7 +289,6 @@ export class Lulu extends ToyActor {
             ...[0, 1].map((i) => P.sphere(0.08 * H, FLUFF_DARK, { at: [s * 0.02 * H, (-0.05 - i * 0.075) * H, (-0.24 + i * 0.03) * H], rot: [0.1 - i * 0.35, 0, 0], scale: [0.5, 0.55, 1.2] }, 12)),
           ]),
           bag,
-          px,
         ),
       )
       this.body.add(g)
@@ -324,12 +320,12 @@ export class Lulu extends ToyActor {
       const x = s * 0.58 * R
       headPlain.push(P.sphere(0.12 * R, BLUSH, { at: face.on(x, -0.2 * R, -0.004 * R), rot: [0, Math.asin(x / (1.07 * R)), 0], scale: [1.2, 0.65, 0.3] }, 14))
     }
-    this.neck.add(solidMix(head, headPlain, bag, px))
+    this.neck.add(solidMix(head, headPlain, bag))
     this.eyes = toyEyes(this.neck, bag, 'loon-chick', { R, x: 0.405 * R, y: headY + 0.08 * R, size: 0.239 * R }, eye)
     // The bill: a tiny round upper half and a lower half (the jaw) that drops open on a squeak.
     this.bill.position.set(0, headY - 0.22 * R, 0.02 * H + 0.95 * R)
-    this.bill.add(solidMix([mandible(0.36 * R, 0.14 * R, 0.11 * R, CHICK_BILL, true, 0.5)], [P.sphere(0.03 * R, BILL_SHINE, { at: [-0.035 * R, 0.085 * R, 0.07 * R], scale: [1, 0.35, 1.6] }, 8)], bag, 1))
-    this.jaw.add(solidMix([mandible(0.29 * R, 0.12 * R, 0.07 * R, CHICK_BILL, false, 0.5)], [P.sphere(0.07 * R, TONGUE, { at: [0, 0.004 * R, 0.07 * R], scale: [1.05, 0.14, 1.5] }, 10)], bag, 1))
+    this.bill.add(solidMix([mandible(0.36 * R, 0.14 * R, 0.11 * R, CHICK_BILL, true, 0.5)], [P.sphere(0.03 * R, BILL_SHINE, { at: [-0.035 * R, 0.085 * R, 0.07 * R], scale: [1, 0.35, 1.6] }, 8)], bag))
+    this.jaw.add(solidMix([mandible(0.29 * R, 0.12 * R, 0.07 * R, CHICK_BILL, false, 0.5)], [P.sphere(0.07 * R, TONGUE, { at: [0, 0.004 * R, 0.07 * R], scale: [1.05, 0.14, 1.5] }, 10)], bag))
     this.bill.add(this.jaw)
     this.neck.add(this.bill)
   }

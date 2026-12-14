@@ -1,16 +1,15 @@
 // The wall itself, along the course (course.ts) and on past both ends: the walkway (flagstones down the middle lane,
 // brick paving either side, a kerb at each edge, steps where it climbs), a crenellated outer parapet with a loophole in
 // each merlon on the left, a lower plain parapet on the right, and the wall's body down to the ridge (stone base courses
-// under brick, leaning in a little as it rises). Merged into ~100 m sectors (each one mesh and its ink line), the
+// under brick, leaning in a little as it rises). Merged into ~100 m sectors (each one mesh), the
 // towers (towers.ts) in with them, so the sectors out of view aren't drawn, and the far ones drawn simply (fade.ts hands
 // one over to the other).
-import { Group, Mesh, Vector3, type BufferGeometry, type MeshToonMaterial } from 'three'
+import { Mesh, Vector3, type BufferGeometry, type MeshToonMaterial } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
-import { makeHull } from '../../../../engine3d/outline'
-import { INDOOR_SUN, INK, K, SHADOW_FROM, walkSun } from './brick'
+import { INDOOR_SUN, K, SHADOW_FROM, walkSun } from './brick'
 import { MeshBuild, type V3 } from './build'
 import { HALF, type Course, type Sample } from './course'
-import { fadingBrick, fadingInk } from './fade'
+import { fadingBrick } from './fade'
 import { hash } from '../../../../engine3d/noise'
 import type { Ground } from './ridge'
 
@@ -82,18 +81,16 @@ export class WallLine {
   }
 }
 
-/** One sector's builds: the outlined parts and the plain ones (inside the towers' halls: no ink line in there, the
- *  camera goes inside). */
+/** One sector's builds. */
 export interface SectorBuild {
   out: MeshBuild
-  plain: MeshBuild
-  /** The same sector simply, for far off: no merlons, windows or steps, no ink line. */
+  /** The same sector simply, for far off: no merlons, windows or steps. */
   lod: MeshBuild
 }
 
 export interface Sector {
-  /** The full sector and its ink line (near), and the simple one (far). */
-  near: Group
+  /** The full sector (near), and the simple one (far). */
+  near: Mesh
   lod: Mesh | null
   center: Vector3
   radius: number
@@ -104,36 +101,22 @@ export class Sectors {
   constructor(readonly line: WallLine) {}
   at(s: number): SectorBuild {
     const i = Math.max(0, Math.floor((s - this.line.sA) / SECTOR))
-    while (this.list.length <= i) this.list.push({ out: new MeshBuild(), plain: new MeshBuild(), lod: new MeshBuild() })
+    while (this.list.length <= i) this.list.push({ out: new MeshBuild(), lod: new MeshBuild() })
     return this.list[i]
   }
-  /** Each sector as one mesh plus its ink line, and its simple one. A sector with a simple one dissolves into it across
+  /** Each sector as one mesh, and its simple one. A sector with a simple one dissolves into it across
    *  the band (fade.ts); one without is always drawn in full. */
   meshes(brick: MeshToonMaterial, bag: Bag): Sector[] {
     const out: Sector[] = []
     const nearMat = fadingBrick(brick, 'near', bag)
     const farMat = fadingBrick(brick, 'far', bag)
-    const ink = fadingInk(1.5, INK, bag)
     for (const b of this.list) {
-      if (!b.out.verts && !b.plain.verts) continue
-      const all = new MeshBuild()
-      all.add(b.out)
-      all.add(b.plain)
-      const geo: BufferGeometry = bag.add(all.geometry())
+      if (!b.out.verts) continue
+      const geo: BufferGeometry = bag.add(b.out.geometry())
       const fades = b.lod.verts > 0
-      const g = new Group()
-      g.add(new Mesh(geo, fades ? nearMat : brick))
-      if (b.out.verts) {
-        const lined = b.out.geometry()
-        const hull = makeHull(lined, 1.5, INK)
-        if (fades) hull.material = ink
-        lined.dispose()
-        bag.add(hull.geometry)
-        g.add(hull)
-      }
       const lod = fades ? new Mesh(bag.add(b.lod.geometry()), farMat) : null
       const sph = geo.boundingSphere!
-      out.push({ near: g, lod, center: sph.center.clone(), radius: sph.radius })
+      out.push({ near: new Mesh(geo, fades ? nearMat : brick), lod, center: sph.center.clone(), radius: sph.radius })
     }
     return out
   }
@@ -315,7 +298,7 @@ function merlons(line: WallLine, sectors: Sectors, s0: number, s1: number) {
     const hi = top - 0.2
     const c = m
     for (const [lat, dir] of [[OUT_IN + 0.012, inward], [OUT_OUT - 0.012, outward]] as [number, V3][])
-      sec.plain.quad(P(c - 0.11, lat, lo), P(c + 0.11, lat, lo), P(c + 0.11, lat, hi), P(c - 0.11, lat, hi), LOOP, K.plain, uv, -1e9, dir)
+      sec.out.quad(P(c - 0.11, lat, lo), P(c + 0.11, lat, lo), P(c + 0.11, lat, hi), P(c - 0.11, lat, hi), LOOP, K.plain, uv, -1e9, dir)
   }
 }
 

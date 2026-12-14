@@ -155,13 +155,13 @@ export function buildLandmark(kind: LandmarkKind, bag: Bag): Group {
       // Potted flowers on the deck's corners.
       ...[[-4, 2.4], [4, 2.4]].flatMap(([x, z]) => [P.cyl(0.25, 0.2, 0.4, '#E3906F', { at: [x, 2.55, z] }, 10), P.sphere(0.4, PAL.pink, { at: [x, 3.0, z] }, 10)]),
     )
-    // String lights under the roof's edges (no outline: little glowing beads).
+    // String lights under the roof's edges (little glowing beads).
     const beads: BufferGeometry[] = []
     for (const z of [-2.75, 2.75]) for (let i = 0; i <= 12; i++) {
       const x = -4.2 + (8.4 * i) / 12
       beads.push(P.sphere(0.09, i % 3 ? '#FFE9A8' : '#FFC2D9', { at: [x, 4.75 - Math.sin((i / 12) * Math.PI) * 0.35, z] }, 6))
     }
-    g.add(solidMix(parts.splice(0), beads, bag, 2))
+    g.add(solidMix(parts.splice(0), beads, bag))
   } else if (kind === 'salt') {
     // Bo Kluea at the turn-off: a wet street running down off the road into the village, a sign with a heap of salt on it.
     const TIN = '#B8BFD0'
@@ -226,7 +226,7 @@ export function buildLandmark(kind: LandmarkKind, bag: Bag): Group {
       ...[[-3.6, 1.8], [-3.6, -1.6], [3.8, -1.6]].flatMap(([x, z]) => [P.cyl(0.3, 0.24, 0.5, '#E3906F', { at: [x, 0.5, z] }, 10), ...[0, 1, 2].map((k) => P.sphere(0.32, k === 1 ? PAL.hotpink : '#FF8FC8', { at: [x + (k - 1) * 0.25, 1.0 + (k === 1 ? 0.15 : 0), z], scale: [1, 0.85, 1] }, 10))]),
     )
   }
-  if (parts.length) g.add(solid(merge(parts), bag, 2))
+  if (parts.length) g.add(solid(merge(parts), bag))
   return g
 }
 
@@ -249,7 +249,7 @@ export function buildMarket(road: Road, field: HeightField, from: number, to: nu
         ...[-1, 0, 1].map((k) => P.sphere(0.24, [PAL.gold, '#FF7A5C', '#9FE07A'][(k + n + 3) % 3], { at: at(k * 0.8, 1.05, 0.2) })),
       )
     }
-  return solid(merge(parts), bag, 2)
+  return solid(merge(parts), bag)
 }
 
 /** The falling water's texture: soft white streaks running down a pale blue sheet (it scrolls down: `update`). */
@@ -337,10 +337,10 @@ export function buildFalls(height: number, bag: Bag) {
   const flowers: BufferGeometry[] = []
   for (const [x, y, z] of [[-3.5, 1.5, 3.1], [-3.9, 1.2, 2.8], [3.9, 1.6, -1.2], [3.5, 1.4, -1.0], [-3.1, step + 1.1, -0.1], [3.0, step * 2 + 0.95, -1.1]])
     flowers.push(P.sphere(0.16, PAL.hotpink, { at: [x, y, z] }, 8), P.sphere(0.07, PAL.gold, { at: [x, y + 0.1, z + 0.08] }, 6))
-  g.add(solid(merge(rock), bag, 2), solid(merge(green), bag, 2), solid(merge(flowers), bag, 1))
+  g.add(solid(merge(rock), bag), solid(merge(green), bag), solid(merge(flowers), bag))
 
   // The pool: deep blue at the edge, paler in the middle.
-  g.add(solid(merge([P.cyl(3.0, 3.0, 0.3, '#8CCBF0', { at: [0, 0.1, 1.6] }, 24), P.cyl(2.3, 2.3, 0.32, '#B5E2FF', { at: [0.2, 0.11, 1.5] }, 24)]), bag, 2))
+  g.add(solid(merge([P.cyl(3.0, 3.0, 0.3, '#8CCBF0', { at: [0, 0.1, 1.6] }, 24), P.cyl(2.3, 2.3, 0.32, '#B5E2FF', { at: [0.2, 0.11, 1.5] }, 24)]), bag))
 
   // The falling water: one sheet over each lip, its streaks running down.
   const tex = fallTexture(bag)
@@ -354,7 +354,7 @@ export function buildFalls(height: number, bag: Bag) {
   })
   // Foam boiling at each foot (it puffs up and down), and the ripples spreading over the pool.
   const foam: Group[] = tiers.map((t, i) => {
-    const f = solid(merge([-0.7, 0, 0.7].map((x, k) => P.sphere(0.65 - i * 0.08, '#FFFFFF', { at: [x * (1 - i * 0.12), 0, k === 1 ? 0.15 : 0], scale: [1.1, 0.5, 0.8] }, 10))), bag, 2)
+    const f = solid(merge([-0.7, 0, 0.7].map((x, k) => P.sphere(0.65 - i * 0.08, '#FFFFFF', { at: [x * (1 - i * 0.12), 0, k === 1 ? 0.15 : 0], scale: [1.1, 0.5, 0.8] }, 10))), bag)
     f.position.set(0, i === 0 ? 0.3 : t.y + 1.0, i === 0 ? 1.3 : t.z + 1.45)
     g.add(f)
     return f

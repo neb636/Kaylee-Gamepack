@@ -55,7 +55,6 @@ export class Maple {
         P.sphere(R * 0.3, '#FFFFFF', { at: [0, headY + 1.16 * R, -0.12 * R] }, 14),
       ]),
       bag,
-      2,
     )
     this.rig.head.add(tuque)
     this.hat = makeHat(bag)

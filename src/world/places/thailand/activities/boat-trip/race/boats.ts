@@ -130,7 +130,7 @@ export function buildBananaBoat(bag: Bag): BananaBoat {
     P.rbox(1.1, 0.16, 0.6, 0.06, '#FFF7F0', { at: [0, 0.68, 0.35] }),
     P.torus(0.26, 0.08, PAL.hotpink, { at: [0.78, 0.35, 0.8], rot: [0, Math.PI / 2, 0] }),
   )
-  body.add(solid(merge(hull), bag, 2))
+  body.add(solid(merge(hull), bag))
   // The motor: a grey box on the stern, its shaft down into the water, the propeller.
   const motor = new Group()
   motor.position.set(0, 0.85, -2.05)
@@ -145,21 +145,20 @@ export function buildBananaBoat(bag: Bag): BananaBoat {
         P.capsule(0.045, 0.1, PAL.hotpink, { at: [0, 0.2, 0.72], rot: [Math.PI / 2, 0, 0] }),
       ]),
       bag,
-      2,
     ),
   )
   const prop = new Group()
   prop.position.set(0, -1.1, -0.15)
-  prop.add(solid(merge([P.box(0.42, 0.07, 0.05, PAL.gold), P.box(0.07, 0.42, 0.05, PAL.gold)]), bag, 1.5))
+  prop.add(solid(merge([P.box(0.42, 0.07, 0.05, PAL.gold), P.box(0.07, 0.42, 0.05, PAL.gold)]), bag))
   motor.add(prop)
   body.add(motor)
   // A pennant on a pole at the back.
   const flag = new Group()
   flag.position.set(-0.35, 1.0, -1.7)
-  flag.add(solid(merge([P.cyl(0.03, 0.03, 1.6, '#8C6A55', { at: [0, 0.8, 0] }, 4)]), bag, 1.5))
+  flag.add(solid(merge([P.cyl(0.03, 0.03, 1.6, '#8C6A55', { at: [0, 0.8, 0] }, 4)]), bag))
   const cloth = new Group()
   cloth.position.set(0, 1.45, 0)
-  cloth.add(solid(merge([P.prism([[0, 0], [0, -0.45], [-0.9, -0.22]], 0.04, PAL.hotpink, { rot: [0, Math.PI / 2, 0] })]), bag, 1.5))
+  cloth.add(solid(merge([P.prism([[0, 0], [0, -0.45], [-0.9, -0.22]], 0.04, PAL.hotpink, { rot: [0, Math.PI / 2, 0] })]), bag))
   flag.add(cloth)
   body.add(flag)
   let flutter = 0

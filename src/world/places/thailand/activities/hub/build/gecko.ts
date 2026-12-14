@@ -47,9 +47,8 @@ export class Gecko {
             [-0.12, 0.012],
           ].map(([x, z]) => P.sphere(0.017, SPOT, { at: [x, 0.04, z], scale: [1, 0.5, 1] })),
         ],
-        1.5,
       ),
-      scenery(kit, [-1, 1].map((s) => P.sphere(0.011, PAL.ink, { at: [0.165, 0.042, s * 0.05] })), 0),
+      scenery(kit, [-1, 1].map((s) => P.sphere(0.011, PAL.ink, { at: [0.165, 0.042, s * 0.05] })), false),
     )
     this.heading.add(this.body)
     // A toy-sized gecko (a real one would be lost on the wall from up here).

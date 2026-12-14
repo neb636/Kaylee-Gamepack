@@ -48,7 +48,7 @@ export function cellY(c: Cell) {
 export function brickGeometry(color: string): BufferGeometry {
   return P.rbox(BW - 0.03, BH - 0.03, BD, 0.06, color)
 }
-export const brick = (color: string, bag: Bag) => solid(merge([brickGeometry(color)]), bag, 2)
+export const brick = (color: string, bag: Bag) => solid(merge([brickGeometry(color)]), bag)
 
 /** The see-through outlines: where a card's bricks go, and where the brick in her hand will land. */
 export function ghostMaterials(bag: Bag) {
@@ -97,12 +97,12 @@ export function buildLittleLand(bag: Bag): Built {
     }
     floor.push(P.cyl(0.06, 0.06, 0.016, PAL.gold, { at: [fx, 0.008, fz] }, 10))
   }
-  add(solid(merge(floor), bag, 0))
+  add(solid(merge(floor), bag))
   const back: BufferGeometry[] = [P.box(14, 5, 0.2, '#EBDDFF', { at: [0, 2.5, WALL.z - 0.45] })]
   // A painted sun and clouds, flat like the hall's.
   back.push(P.cyl(0.42, 0.42, 0.04, PAL.gold, { at: [2.2, 3.1, WALL.z - 0.33], rot: [Math.PI / 2, 0, 0] }, 24))
   for (const [cx, cy] of [[-1.2, 3.2], [-0.5, 3.35], [4.0, 2.9], [4.6, 3.05]] as [number, number][]) back.push(P.sphere(0.32, '#FFFFFF', { at: [cx, cy, WALL.z - 0.34], scale: [1.4, 0.8, 0.12] }, 14))
-  add(solid(merge(back), bag, 2))
+  add(solid(merge(back), bag))
 
   // ---- The low foam wall along the back: two rows, staggered, paler than her bricks ----
   const wallParts: BufferGeometry[] = []
@@ -114,7 +114,7 @@ export function buildLittleLand(bag: Bag): Built {
       wallParts.push(P.rbox(BW - 0.03, BH - 0.03, BD, 0.06, color, { at }))
       wallBricks.push({ at, color })
     }
-  const wall = add(solid(merge(wallParts), bag, 2), 'wall')
+  const wall = add(solid(merge(wallParts), bag), 'wall')
 
   // ---- The brick box: an open foam bin with bricks sticking out ----
   const { w, d, h } = BOX
@@ -133,7 +133,6 @@ export function buildLittleLand(bag: Bag): Built {
         P.rbox(BW * 0.7, BH * 0.7, BD * 0.7, 0.05, BRICK_COLORS[3], { at: [0.0, h - 0.08, 0.12], rot: [0.1, 0.1, 0.05] }),
       ]),
       bag,
-      2,
     ),
     'box',
   )
@@ -148,7 +147,6 @@ export function buildLittleLand(bag: Bag): Built {
         P.rbox(EASEL.w + 0.08, 0.06, 0.16, 0.02, '#E8B98A', { at: [0, EASEL.y - EASEL.h / 2 - 0.05, 0.09] }),
       ]),
       bag,
-      2,
     ),
     'easel',
   )
@@ -157,7 +155,7 @@ export function buildLittleLand(bag: Bag): Built {
   const card = new Group()
   card.position.set(0, EASEL.y, 0.1)
   easel.add(card)
-  card.add(solid(merge([P.rbox(EASEL.w, EASEL.h, 0.04, 0.03, '#FFFFFF'), P.box(EASEL.w - 0.12, EASEL.h - 0.12, 0.01, '#FFF7F0', { at: [0, 0, 0.022] })]), bag, 2))
+  card.add(solid(merge([P.rbox(EASEL.w, EASEL.h, 0.04, 0.03, '#FFFFFF'), P.box(EASEL.w - 0.12, EASEL.h - 0.12, 0.01, '#FFF7F0', { at: [0, 0, 0.022] })]), bag))
   const pictures = buildPictures(bag)
   for (const p of Object.values(pictures)) card.add(p)
   // Three star slots on top, and the gold stars that go in them.
@@ -167,8 +165,8 @@ export function buildLittleLand(bag: Bag): Built {
   const stars: Group[] = []
   for (let i = 0; i < 3; i++) {
     const x = (i - 1) * 0.3
-    starSlots.add(solid(merge([star(0.12, '#E9E1FF', 0.03)]), bag, 1.5).translateX(x))
-    const s = solid(merge([star(0.13, PAL.gold, 0.06)]), bag, 2)
+    starSlots.add(solid(merge([star(0.12, '#E9E1FF', 0.03)]), bag).translateX(x))
+    const s = solid(merge([star(0.13, PAL.gold, 0.06)]), bag)
     s.position.set(x, 0, 0.03)
     s.visible = false
     starSlots.add(s)
@@ -178,7 +176,7 @@ export function buildLittleLand(bag: Bag): Built {
   picks.push(starSlots)
 
   // ---- The big foam ball (pink, a white band round it) ----
-  const ball = add(solid(merge([P.sphere(BALL.r, '#FF8FB8', {}, 22), P.torus(BALL.r * 0.99, 0.04, '#FFFFFF', { rot: [0.4, 0, 0.3] })]), bag, 2), 'ball')
+  const ball = add(solid(merge([P.sphere(BALL.r, '#FF8FB8', {}, 22), P.torus(BALL.r * 0.99, 0.04, '#FFFFFF', { rot: [0.4, 0, 0.3] })]), bag), 'ball')
   ball.position.set(BALL.x, BALL.r, BALL.z)
 
   // ---- The foam rocking elephant: a curved rocker under a chubby mint elephant ----
@@ -198,7 +196,6 @@ export function buildLittleLand(bag: Bag): Built {
         P.sphere(0.05, '#FFFFFF', { at: [-0.12, 0.76, 0], scale: [1.5, 0.3, 1] }, 10),
       ]),
       bag,
-      2,
     ),
   )
   rocker.rotation.y = -0.5
@@ -213,7 +210,6 @@ export function buildLittleLand(bag: Bag): Built {
         P.prism([[0, 0], [0.26, 0.09], [0, 0.18]], 0.02, PAL.hotpink, { at: [2.46, MARK_Y + 0.22, -0.33] }),
       ]),
       bag,
-      1.5,
     ),
   )
   ribbon.visible = false
@@ -229,7 +225,6 @@ export function buildLittleLand(bag: Bag): Built {
       P.sphere(0.035, '#FFFFFF', { at: [0, 1.16, 0] }, 10),
     ]),
     bag,
-    2,
   )
   spire.visible = false
   root.add(spire)
@@ -245,13 +240,12 @@ export function buildLittleLand(bag: Bag): Built {
         P.cone(0.035, 0.18, '#FFFFFF', { at: [0.42, -0.2, 0.12], rot: [0, 0, -2.2] }, 8),
       ]),
       bag,
-      1.5,
     ),
   )
   // The ears hang off the head's back corners and flap round their front edge.
   for (const [ear, z] of [[face.earL, -BD / 2 - 0.02], [face.earR, BD / 2 + 0.02]] as [Group, number][]) {
     ear.position.set(-0.12, 0.05, z)
-    ear.add(solid(merge([P.sphere(0.3, '#FFB8CC', { at: [-0.22, -0.05, 0], scale: [1, 1.15, 0.12] }), P.sphere(0.24, '#B9A6F5', { at: [-0.2, -0.04, Math.sign(z) * 0.02], scale: [1, 1.1, 0.1] })]), bag, 1.5))
+    ear.add(solid(merge([P.sphere(0.3, '#FFB8CC', { at: [-0.22, -0.05, 0], scale: [1, 1.15, 0.12] }), P.sphere(0.24, '#B9A6F5', { at: [-0.2, -0.04, Math.sign(z) * 0.02], scale: [1, 1.1, 0.1] })]), bag))
     face.root.add(ear)
   }
   // The trunk: from the head's right side down to the mat, the tip curled up.
@@ -261,7 +255,7 @@ export function buildLittleLand(bag: Bag): Built {
     const k = i / 13
     return [0.06 + 0.1 * Math.sin(k * 2.2) + (k > 0.8 ? (k - 0.8) * 0.9 : 0), -0.05 - 0.82 * Math.min(1, k * 1.1) + (k > 0.85 ? (k - 0.85) * 0.6 : 0), 0.11 - 0.05 * k]
   })
-  face.trunk.add(solid(merge(tk.map(([x, y, r]) => P.sphere(r, BRICK_COLORS[4], { at: [x, y, 0] }, 12))), bag, 1.5))
+  face.trunk.add(solid(merge(tk.map(([x, y, r]) => P.sphere(r, BRICK_COLORS[4], { at: [x, y, 0] }, 12))), bag))
   face.root.add(face.trunk)
   face.root.visible = false
   root.add(face.root)
@@ -276,7 +270,7 @@ function buildPictures(bag: Bag): Record<Picture, Group> {
   const mini = (cells: { s: number; r: number }[], dx = 0, dy = -0.27) =>
     cells.map((c, i) => P.rbox(2 * u - 0.008, u - 0.008, 0.02, 0.008, BRICK_COLORS[i % 5], { at: [(c.s + 1 - 4) * u + dx, c.r * u + u / 2 + dy, 0.035] }))
   const pic = (parts: BufferGeometry[]) => {
-    const g = solid(merge(parts), bag, 1)
+    const g = solid(merge(parts), bag)
     g.visible = false
     return g
   }

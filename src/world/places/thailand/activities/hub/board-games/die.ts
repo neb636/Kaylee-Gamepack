@@ -102,7 +102,7 @@ export class Die {
         parts.push(P.sphere(DIE_SIZE * 0.085, '#FFFFFF', { at: [x * out, y * out, z * out], scale }, 8))
       }
     }
-    this.root.add(toy((parts), bag, 1.5))
+    this.root.add(toy((parts), bag))
     this.root.userData.pick = 'trip:table:die'
     this.shadow = shadows(bag, [[0, 0, 0.04, 0.035]])
   }

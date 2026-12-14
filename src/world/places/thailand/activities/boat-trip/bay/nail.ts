@@ -66,7 +66,6 @@ export class NailStop implements BayPart {
           P.sphere(n.top * 0.35, JUNGLE_DARK, { at: [n.x + 2.4, n.h * 0.8, n.z - 1.5], scale: [1, 0.7, 1] }, 8),
         ]),
         bag,
-        2.5,
       ),
     )
     // ---- The red and white buoys that keep boats back ----
@@ -79,19 +78,19 @@ export class NailStop implements BayPart {
       bp.push(P.sphere(0.45, i % 2 ? '#FFFFFF' : '#F0646E', { at: [bx, 0.18, bz] }, 10))
       bp.push(P.cyl(0.04, 0.04, 0.5, PAL.ink, { at: [bx, 0.75, bz] }, 5))
     }
-    this.buoyRing.add(solid(merge(bp), bag, 1.5))
+    this.buoyRing.add(solid(merge(bp), bag))
     scene.add(this.buoyRing)
     // ---- Khao Phing Kan: two cliffs leaning against each other, the dark split between them ----
     const out = new Vector3(BEACH_OUT[0], 0, BEACH_OUT[1])
     CLIFFS.forEach((c, i) => {
-      const g = solid(merge(tower({ ...c, x: 0, z: 0 })), bag, 2.5)
+      const g = solid(merge(tower({ ...c, x: 0, z: 0 })), bag)
       g.position.set(c.x, 0, c.z)
       // Turning about the beach's outward axis tips the tops sideways: each top toward the other.
       g.setRotationFromAxisAngle(out, (i === 0 ? -1 : 1) * 0.13)
       scene.add(g)
     })
     const mid = new Vector3((CLIFFS[0].x + CLIFFS[1].x) / 2, 0, (CLIFFS[0].z + CLIFFS[1].z) / 2)
-    const split = solid(merge([P.box(1.6, 30, 3, NOTCH, { at: [0, 15, 0] }), P.box(5, 9, 2.5, ROCK_DARK, { at: [0, 4.5, 2], rot: [0, 0, 0.12] })]), bag, 2)
+    const split = solid(merge([P.box(1.6, 30, 3, NOTCH, { at: [0, 15, 0] }), P.box(5, 9, 2.5, ROCK_DARK, { at: [0, 4.5, 2], rot: [0, 0, 0.12] })]), bag)
     split.position.copy(mid).addScaledVector(out, 7)
     split.rotation.y = Math.atan2(BEACH_OUT[0], BEACH_OUT[1])
     scene.add(split)
@@ -105,7 +104,6 @@ export class NailStop implements BayPart {
         P.sphere(0.8, ROCK_DARK, { at: [BEACH.w * 0.3, 0.2, BEACH.d * 0.2], scale: [1.3, 0.6, 1] }, 8),
       ]),
       bag,
-      2,
     )
     beach.position.set(BEACH.x, 0, BEACH.z)
     beach.rotation.y = Math.atan2(BEACH_OUT[0], BEACH_OUT[1])
@@ -113,7 +111,7 @@ export class NailStop implements BayPart {
     // ---- Hearts for the heart pose, and the sandcastle ----
     for (let i = 0; i < 3; i++) {
       const h = new Group()
-      h.add(solid(merge([...[-1, 1].map((s) => P.sphere(0.13, PAL.hotpink, { at: [s * 0.09, 0.04, 0] }, 10)), P.cone(0.18, 0.26, PAL.hotpink, { at: [0, -0.13, 0], rot: [Math.PI, 0, 0] }, 12)]), bag, 1.5))
+      h.add(solid(merge([...[-1, 1].map((s) => P.sphere(0.13, PAL.hotpink, { at: [s * 0.09, 0.04, 0] }, 10)), P.cone(0.18, 0.26, PAL.hotpink, { at: [0, -0.13, 0], rot: [Math.PI, 0, 0] }, 12)]), bag))
       h.visible = false
       scene.add(h)
       this.hearts.push(h)
@@ -129,7 +127,6 @@ export class NailStop implements BayPart {
           P.box(0.16, 0.1, 0.01, PAL.hotpink, { at: [0.08, 0.98, 0] }),
         ]),
         bag,
-        1.5,
       ),
     )
     this.castle.visible = false

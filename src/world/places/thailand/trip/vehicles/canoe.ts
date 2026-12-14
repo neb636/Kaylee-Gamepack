@@ -26,13 +26,12 @@ export function buildCanoe(bag: Bag): Vehicle {
         P.box(0.84, 0.06, 0.12, PAL.hotpink, { at: [0, 0.36, -L / 2 + 0.55] }),
       ]),
       bag,
-      2,
     ),
   )
   // Dad's paddle: a stick with a blade at each end, dipping left and right.
   const paddle = new Group()
   paddle.position.set(0, 1.0, 1.15)
-  paddle.add(solid(merge([P.cyl(0.03, 0.03, 2.2, '#8C6A55', { rot: [0, 0, Math.PI / 2] }), ...[-1, 1].map((s) => P.rbox(0.42, 0.04, 0.2, 0.02, PAL.mint, { at: [s * 1.1, 0, 0] }))]), bag, 1.5))
+  paddle.add(solid(merge([P.cyl(0.03, 0.03, 2.2, '#8C6A55', { rot: [0, 0, Math.PI / 2] }), ...[-1, 1].map((s) => P.rbox(0.42, 0.04, 0.2, 0.02, PAL.mint, { at: [s * 1.1, 0, 0] }))]), bag))
   body.add(paddle)
   let stroke = 0
 

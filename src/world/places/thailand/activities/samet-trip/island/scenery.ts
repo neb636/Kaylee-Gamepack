@@ -10,7 +10,7 @@
 //   toon clouds with lavender bellies, the stars and a crescent moon at night; the light, the haze and the water's
 //   colors follow it.
 // - The horizon: Ko Kudi and its neighbors to the east, the mainland's blue hills to the north.
-// - The plants, in 40 m tiles (each one mesh and one outline, so the camera only draws the tiles it sees): forest and
+// - The plants, in 40 m tiles (each one mesh, so the camera only draws the tiles it sees): forest and
 //   samet trees where she can't walk (it hems in the paths), coconut palms leaning out over the beaches, pandanus on
 //   stilt roots at the back of the sand, round granite boulders on the rocky shores (they block her), pink
 //   bougainvillea and flowers along the paths, tufts of beach grass.
@@ -334,12 +334,12 @@ export function buildIsland(bag: Bag): Island {
 
   // ---- The plants, by tile.
   const TILE = 40
-  const tiles = new Map<string, { lined: BufferGeometry[]; plain: BufferGeometry[] }>()
+  const tiles = new Map<string, { main: BufferGeometry[]; plain: BufferGeometry[] }>()
   const put = (x: number, z: number, gs: BufferGeometry[], plain = false) => {
     const k = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`
     let a = tiles.get(k)
-    if (!a) tiles.set(k, (a = { lined: [], plain: [] }))
-    ;(plain ? a.plain : a.lined).push(...gs)
+    if (!a) tiles.set(k, (a = { main: [], plain: [] }))
+    ;(plain ? a.plain : a.main).push(...gs)
   }
   // Keep the pokeable things' spots (and the stops) clear: those are built on their own.
   const kept = [...POKES.map((p) => ({ ...p.at, r: p.kind === 'palm' || p.kind === 'samet' ? 3 : 2.2 })), ...Object.values(STOPS).map((s) => ({ ...s.at, r: 5 }))]
@@ -440,7 +440,7 @@ export function buildIsland(bag: Bag): Island {
   // The plants sway in the breeze and catch the clouds' shadows (look.ts); the ground twinkles.
   const plantMat = lookMaterial(bag, { plants: true })
   const sway = (g: Group) => {
-    for (const c of g.children) if (c instanceof Mesh && !c.userData.hull) {
+    for (const c of g.children) if (c instanceof Mesh) {
       c.material = plantMat
       c.userData.sway = true
     }
@@ -448,13 +448,13 @@ export function buildIsland(bag: Bag): Island {
   }
   const tileList: { g: Group; x: number; z: number }[] = []
   for (const [k, t] of tiles)
-    if (t.lined.length || t.plain.length) {
-      const g = sway(solidMix(t.lined, t.plain, bag, 2))
+    if (t.main.length || t.plain.length) {
+      const g = sway(solidMix(t.main, t.plain, bag))
       root.add(g)
       const [i, j] = k.split(',').map(Number)
       tileList.push({ g, x: (i + 0.5) * TILE, z: (j + 0.5) * TILE })
     }
-  for (const piece of south.values()) root.add(sway(solid(merge(piece), bag, 2)))
+  for (const piece of south.values()) root.add(sway(solid(merge(piece), bag)))
   const groundMat = lookMaterial(bag, { ground: true })
   for (const m of [...fine.meshes, ...coarse.meshes]) m.material = groundMat
 

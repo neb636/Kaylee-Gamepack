@@ -511,7 +511,7 @@ const puffFrag = /* glsl */ `
     if (vKind < 0.5) {
       float lump = r * (1.0 + 0.07 * sin(atan(vP.y, vP.x) * 5.0 + vSeed * 40.0));
       a = 1.0 - smoothstep(0.86, 0.98, lump);
-      // Two tones: white, with a round pale-blue crescent of shade underneath (a puff with a shape, no ink line).
+      // Two tones: white, with a round pale-blue crescent of shade underneath (a puff with a shape).
       c = length(vP - vec2(-0.12, 0.22)) > 0.92 ? uFoamShade : uFoam;
       a *= 0.96;
     } else if (vKind < 1.5) {

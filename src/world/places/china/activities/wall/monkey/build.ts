@@ -194,7 +194,7 @@ function crestLocks(bag: Bag) {
   return out
 }
 
-/** The crown's fur lying back down the back of his head: soft lighter streaks with no ink (the run's camera sees the
+/** The crown's fur lying back down the back of his head: soft lighter streaks (the run's camera sees the
  *  back of his head all the way; lines there read as scratches). */
 function backLocks(bag: Bag) {
   const out: BufferGeometry[] = [lock(v(0, 0.97, 0.05), v(0, 0.2, -0.98), 0.1, 0.6, bag, 0)]
@@ -285,7 +285,7 @@ function brow(s: number, bag: Bag) {
   onHead(mid[0], mid[1], at, new Vector3())
   const g = new Group()
   g.position.copy(at)
-  g.add(solidMix([], [decal(onHead, mid, stroke(pts, 0.02, 0.015), 0.0045, COL.brow, { rings: 2 }).translate(-at.x, -at.y, -at.z)], bag, 0))
+  g.add(solidMix([], [decal(onHead, mid, stroke(pts, 0.02, 0.015), 0.0045, COL.brow, { rings: 2 }).translate(-at.x, -at.y, -at.z)], bag))
   return g
 }
 
@@ -312,7 +312,7 @@ function ear(s: number, bag: Bag) {
     n.set(u * 0.5, vv * 0.5, 1).normalize()
   }
   const inner = decal(onEar, [0.04 * s, -0.04], oval(0.04 * s, -0.04, 0.62, 0.64, 48), 0.0015, (k) => mix(COL.pink, COL.skin, k * 0.7), { rings: 6 })
-  g.add(solidMix([disc], [inner], bag, 3))
+  g.add(solidMix([disc], [inner], bag))
   return g
 }
 
@@ -327,23 +327,23 @@ export function buildHead(bag: Bag): Head {
   // The crest pivots at the crown, so its lag bends it from its roots.
   crest.position.set(0, R * 0.8, 0)
   const locks = merge(crestLocks(bag)).translate(0, -R * 0.8, 0)
-  crest.add(solidMix([locks], [], bag, 3))
-  skull.add(solidMix([], backLocks(bag), bag, 0))
+  crest.add(solidMix([locks], [], bag))
+  skull.add(solidMix([], backLocks(bag), bag))
   skull.add(crest)
-  skull.add(solidMix([ball, ...cheekTufts(bag)], face(), bag, 3))
+  skull.add(solidMix([ball, ...cheekTufts(bag)], face(), bag))
 
   const eyeGroup = new Group()
   eyeGroup.position.set(0, EYE.y * R, 0)
   const eyeParts = merge(eyes())
   eyeParts.translate(0, -EYE.y * R, 0)
-  eyeGroup.add(solidMix([], [eyeParts], bag, 0))
+  eyeGroup.add(solidMix([], [eyeParts], bag))
   skull.add(eyeGroup)
 
   const browGroup = new Group()
   const browPair: [Group, Group] = [brow(-1, bag), brow(1, bag)]
   browGroup.add(...browPair)
   skull.add(browGroup)
-  const happy = solidMix([], [merge(happyEyes())], bag, 0)
+  const happy = solidMix([], [merge(happyEyes())], bag)
   happy.visible = false
   skull.add(happy)
 
@@ -355,14 +355,14 @@ export function buildHead(bag: Bag): Head {
   const mouth = new Group()
   mouth.position.copy(mouthAt)
   const smileGeo = smile().translate(-mouthAt.x, -mouthAt.y, -mouthAt.z)
-  mouth.add(solidMix([], [smileGeo], bag, 0))
+  mouth.add(solidMix([], [smileGeo], bag))
   skull.add(mouth)
   const talk = new Group()
   talk.position.copy(mouthAt)
   const open = loop2([[-0.12, -0.355], [0, -0.37], [0.12, -0.355], [0.1, -0.43], [0, -0.49], [-0.1, -0.43]], 48)
   const talkGeo = decal(onHead, [0, -0.41], open, 0.008, (_k, _i, _u, vv) => (vv < -0.445 ? COL.tongue : COL.mouth), { rings: 5 })
   talkGeo.translate(-mouthAt.x, -mouthAt.y, -mouthAt.z)
-  talk.add(solidMix([], [talkGeo], bag, 0))
+  talk.add(solidMix([], [talkGeo], bag))
   talk.visible = false
   skull.add(talk)
 
@@ -390,9 +390,9 @@ export function buildTorso(bag: Bag, scarf: boolean) {
   const tummyMid: V2 = [0, -0.16]
   const tummy = furry(oval(0, -0.16, 0.56, 0.66, 120), tummyMid, 26, 0.06, (f) => (f > 0.06 && f < 0.44 ? 1 : 0))
   const belly = decal(onTorso, tummyMid, tummy, 0.002, (k) => mix(COL.cream, COL.tip, k * 0.5), { rings: 8 })
-  const lined: BufferGeometry[] = [ball]
-  if (scarf) lined.push(...scarfParts(bag))
-  return solidMix(lined, [belly], bag, 3)
+  const main: BufferGeometry[] = [ball]
+  if (scarf) main.push(...scarfParts(bag))
+  return solidMix(main, [belly], bag)
 }
 
 function scarfParts(bag: Bag) {
@@ -424,7 +424,7 @@ export function buildHand(bag: Bag, s: number, fist = false) {
     const cz = Math.sin(a)
     cuff.push(blade([v(cx * 0.03, 0.01, cz * 0.03), v(cx * 0.045, -0.02, cz * 0.045), v(cx * 0.044, -0.04, cz * 0.044)], 0.036, 0.012, COL.gold, COL.goldLight, bag, v(cx, 0, cz), 6))
   }
-  return solidMix([merge(parts), merge(cuff)], [], bag, 3)
+  return solidMix([merge(parts), merge(cuff)], [], bag)
 }
 
 /** A foot: a long peach sole with four round toes and a thumb-toe at the inside (a monkey's foot), its heel at the
@@ -434,7 +434,7 @@ export function buildFoot(bag: Bag, s: number) {
   parts.push(P.sphere(0.05, COL.skin, { at: [0, 0.018, 0.035], scale: [0.95, 0.55, 1.35] }, 22))
   for (let i = 0; i < 3; i++) parts.push(P.sphere(0.019, COL.skin, { at: [(i - 1) * 0.027 + 0.006 * s, 0.014, 0.098 - Math.abs(i - 1) * 0.008] }, 14))
   parts.push(P.sphere(0.021, COL.skin, { at: [-0.045 * s, 0.016, 0.075], scale: [1, 0.9, 1.2] }, 14))
-  return solidMix([merge(parts)], [], bag, 3)
+  return solidMix([merge(parts)], [], bag)
 }
 
 // ---- The lantern ----------------------------------------------------------------------------------------------------
@@ -465,12 +465,12 @@ export function buildLantern(bag: Bag): LanternParts {
     P.cyl(0.0135, 0.0135, 0.012, '#A9803E', { at: [0, 0.22, 0] }, 10),
     P.sphere(0.016, COL.lanternGold, { at: [0, STICK - 0.03, 0] }, 12),
   ])
-  root.add(solidMix([stick], [], bag, 2.5))
+  root.add(solidMix([stick], [], bag))
   const swing = new Group()
   swing.position.set(0, STICK - 0.03, 0)
   root.add(swing)
   const cord = P.cyl(0.004, 0.004, CORD, COL.redDeep, { at: [0, -CORD / 2, 0] }, 6)
-  swing.add(solidMix([], [cord], bag, 0))
+  swing.add(solidMix([], [cord], bag))
   const flame = new Group()
   const LR = 0.085
   flame.position.set(0, -CORD - LR * 0.82, 0)
@@ -509,12 +509,8 @@ export function buildLantern(bag: Bag): LanternParts {
     ],
     [],
     bag,
-    2.5,
   )
-  const silkHull = solidMix([silk.clone()], [], bag, 2.5)
-  // (Only the hull of that copy: the silk mesh itself has the glowing material.)
-  silkHull.children[0].visible = false
-  flame.add(silkMesh, silkHull, trim)
+  flame.add(silkMesh, trim)
   // The halo: a soft additive disc that always faces the camera.
   haloTex ??= softTexture(64, 64, [255, 190, 110], (x, y) => radialAlpha(Math.hypot(x - 32, y - 32), 32, [[0, 0.42], [0.25, 0.2], [0.6, 0.06], [1, 0]]))
   const halo = new Mesh(bag.add(new PlaneGeometry(0.4, 0.4)), bag.add(new MeshBasicMaterial({ map: haloTex, transparent: true, depthWrite: false, blending: AdditiveBlending })))
@@ -578,7 +574,7 @@ export function buildBody(bag: Bag, opts: { scarf?: boolean } = {}): Body {
   const arm = (s: number) => {
     const g = new Group()
     g.position.set(SHOULDER[0] * s, SHOULDER[1], SHOULDER[2])
-    const tube = new Tube(10, 14, limbColor, bag, 3)
+    const tube = new Tube(10, 14, limbColor, bag)
     g.add(tube.mesh)
     body.add(g)
     return { g, tube }
@@ -588,7 +584,7 @@ export function buildBody(bag: Bag, opts: { scarf?: boolean } = {}): Body {
   const leg = (s: number) => {
     const g = new Group()
     g.position.set(HIP[0] * s, HIP[1], HIP[2])
-    const tube = new Tube(9, 14, limbColor, bag, 3)
+    const tube = new Tube(9, 14, limbColor, bag)
     g.add(tube.mesh)
     body.add(g)
     return { g, tube }
@@ -598,7 +594,7 @@ export function buildBody(bag: Bag, opts: { scarf?: boolean } = {}): Body {
   const tailG = new Group()
   tailG.position.set(...TAIL_ROOT)
   // The tail's fur, the last bit a fluffy cream tip.
-  const tail = new Tube(26, 12, (t) => (t > 0.86 ? mix(COL.goldLight, COL.cream, (t - 0.86) * 9) : mix(COL.gold, COL.goldDeep, 0.2 - t * 0.2)), bag, 3)
+  const tail = new Tube(26, 12, (t) => (t > 0.86 ? mix(COL.goldLight, COL.cream, (t - 0.86) * 9) : mix(COL.gold, COL.goldDeep, 0.2 - t * 0.2)), bag)
   tailG.add(tail.mesh)
   body.add(tailG)
 

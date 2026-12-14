@@ -52,7 +52,7 @@ export class FireDancers {
         arm.add(hand)
         // The chain and the wick (a dark ball on a short chain), the flame round it, its ribbon of glow.
         const chain = new Group()
-        chain.add(solid(merge([P.cyl(0.008, 0.008, 0.42, '#C8CCD2', { at: [0, -0.21, 0] }, 4), P.sphere(0.05, '#5A4A40', { at: [0, -0.44, 0] }, 8)]), bag, 1.5))
+        chain.add(solid(merge([P.cyl(0.008, 0.008, 0.42, '#C8CCD2', { at: [0, -0.21, 0] }, 4), P.sphere(0.05, '#5A4A40', { at: [0, -0.44, 0] }, 8)]), bag))
         hand.add(chain)
         const fire = new Mesh(ball, flame)
         const hot = new Mesh(dot, core)

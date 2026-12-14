@@ -4,11 +4,10 @@
 //
 // The edge runs round the whole island, so the rope is only drawn near her: each float sits where the edge crosses a
 // fixed grid line (every SPACE m, in world coordinates), so the floats stay put as she swims along instead of sliding
-// with her. Lines across the edge's run only, so they're about evenly spaced. Two instanced shapes and their outlines.
+// with her. Lines across the edge's run only, so they're about evenly spaced. Two instanced shapes.
 import { DynamicDrawUsage, Group, InstancedMesh, Matrix4, SphereGeometry, type Object3D } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { bake } from '../../../../../engine3d/geo'
-import { hullGeometry, instancedOutlineMaterial } from '../../../../../engine3d/outline'
 import { toon } from '../../../../../engine3d/toon'
 
 /** Meters between floats (the grid the edge is sampled on). */
@@ -20,7 +19,7 @@ const MAX = 40
 const m4 = new Matrix4()
 
 export class SwimRope {
-  private sets: [InstancedMesh, InstancedMesh][] = []
+  private sets: InstancedMesh[] = []
   private root = new Group()
   /** 0..1: how far up out of the sea the rope is. */
   private up = 0
@@ -31,17 +30,13 @@ export class SwimRope {
 
   constructor(bag: Bag, parent: Object3D) {
     const geo = bag.add(bake(new SphereGeometry(0.42, 10, 7), '#ffffff', { scale: [1, 0.78, 1] }))
-    const hull = bag.add(hullGeometry(geo))
     for (const c of ['#FF8A2E', '#FFFFFF']) {
       const mesh = bag.add(new InstancedMesh(geo, toon(c), MAX))
-      const line = bag.add(new InstancedMesh(hull, instancedOutlineMaterial(2), MAX))
-      for (const m of [mesh, line]) {
-        m.instanceMatrix.setUsage(DynamicDrawUsage)
-        m.frustumCulled = false
-        m.count = 0
-        this.root.add(m)
-      }
-      this.sets.push([mesh, line])
+      mesh.instanceMatrix.setUsage(DynamicDrawUsage)
+      mesh.frustumCulled = false
+      mesh.count = 0
+      this.root.add(mesh)
+      this.sets.push(mesh)
     }
     this.root.visible = false
     parent.add(this.root)
@@ -73,7 +68,7 @@ export class SwimRope {
         const b = this.bumpAt.k * Math.exp(-((px - this.bumpAt.x) ** 2 + (pz - this.bumpAt.z) ** 2) / 10)
         const y = waterAt(px, pz) - 0.06 - (1 - this.up) * 0.5 + Math.sin(t * 2 + px * 0.7 + pz * 0.3) * 0.04 - Math.sin(t * 14) * 0.18 * b
         m4.makeScale(s, s, s).setPosition(px, y, pz)
-        for (const m of this.sets[k]) m.setMatrixAt(n[k], m4)
+        this.sets[k].setMatrixAt(n[k], m4)
         n[k]++
       }
       const i0 = Math.floor((x - REACH) / SPACE)
@@ -99,9 +94,9 @@ export class SwimRope {
           }
         }
     }
-    this.sets.forEach(([mesh, line], k) => {
-      mesh.count = line.count = n[k]
-      mesh.instanceMatrix.needsUpdate = line.instanceMatrix.needsUpdate = true
+    this.sets.forEach((mesh, k) => {
+      mesh.count = n[k]
+      mesh.instanceMatrix.needsUpdate = true
     })
     this.shown = n[0] + n[1]
   }

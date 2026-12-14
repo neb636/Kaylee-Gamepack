@@ -51,7 +51,7 @@ export function buildGift(id: RivalId, bag: Bag): Gift {
       P.sphere(0.045, '#FFFFFF', { at: [-0.02, 0.04, 0.06], scale: [0.4, 1, 1] }, 8),
     )
   }
-  root.add(solid(merge(parts), bag, 1.5))
+  root.add(solid(merge(parts), bag))
   return { id, root }
 }
 

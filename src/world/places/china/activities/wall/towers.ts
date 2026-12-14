@@ -4,8 +4,8 @@
 // are watchtowers only.
 //
 // He runs THROUGH each tower: an arched gateway at each end, a vaulted hall between them that follows the course's turn
-// (it turns only inside the towers), wide and high enough for him, the lanes and the chase camera. The hall has no ink
-// line (the camera goes in there). A tower's windows, the niches in its hall and its brazier glow when it is lit.
+// (it turns only inside the towers), wide and high enough for him, the lanes and the chase camera. A
+// tower's windows, the niches in its hall and its brazier glow when it is lit.
 import { Vector3 } from 'three'
 import { INDOOR_SUN, K, type Halos } from './brick'
 import { frameBox, type GlowBuild, type MeshBuild, type V3 } from './build'
@@ -109,9 +109,7 @@ export function buildTower(line: WallLine, sectors: Sectors, glow: GlowBuild, ha
   const hole = (ss: number[]) => prof.slice(1, -1).map(([lat, up], j) => [across(line.pt(ss[j + 1], lat, up)), up] as [number, number])
   const holeIn = hole(sIn)
   const holeOut = hole(sOut)
-  // (The hole cut in the face goes on down under the floor: if its foot were level with the floor, the far face, seen
-  // from behind through the hall, would draw its ink line along that edge and it showed as a dark crack across the
-  // floor at the far gateway. Under the floor its edge is hidden.)
+  // (The hole cut in the face goes on down under the floor: under the floor its edge is hidden.)
   const cut = (h: [number, number][]) => h.map(([a, b]) => [a, b <= 1e-3 ? -UNDER_FLOOR : b] as [number, number])
 
   // ---- The shell: the first storey on its stone base, the two faces with their gateways ----
@@ -136,7 +134,7 @@ export function buildTower(line: WallLine, sectors: Sectors, glow: GlowBuild, ha
       const door: V3[] = [L(2.4, y0, c + off), L(2.4, y0 + 2.8, c + off)]
       for (let k = 1; k < 8; k++) door.push(L(2.4 * Math.cos((k / 8) * Math.PI), y0 + 2.8 + 1.5 * Math.sin((k / 8) * Math.PI), c + off))
       door.push(L(-2.4, y0 + 2.8, c + off), L(-2.4, y0, c + off))
-      sec.plain.poly(door, DOOR, K.plain, uvF, -1e9, undefined, dir)
+      sec.out.poly(door, DOOR, K.plain, uvF, -1e9, undefined, dir)
     }
   }
 
@@ -163,7 +161,7 @@ export function buildTower(line: WallLine, sectors: Sectors, glow: GlowBuild, ha
         const uvs: [number, number][] = [[s0, t.y + vv[j]], [s0, t.y + vv[j + 1]], [s1, t.y + vv[j + 1]], [s1, t.y + vv[j]]]
         // (Out of the sun in here, but for what bounces in, and in shade where the walls meet the floor.)
         const occ = { up: [prof[j][1], prof[j + 1][1], prof[j + 1][1], prof[j][1]], sun: INDOOR_SUN }
-        sec.plain.poly(q, gutter ? STONE : HALL, gutter ? K.plain : K.brick, (p) => uvs[q.indexOf(p)], t.y + 0.55, undefined, face, occ)
+        sec.out.poly(q, gutter ? STONE : HALL, gutter ? K.plain : K.brick, (p) => uvs[q.indexOf(p)], t.y + 0.55, undefined, face, occ)
       }
     // Niches in the hall's walls that glow when it's lit (two each side, in the straight bits by the gateways).
     for (const side of [-1, 1])
@@ -206,7 +204,7 @@ export function buildTower(line: WallLine, sectors: Sectors, glow: GlowBuild, ha
   for (const fc of faces) {
     const xs = fc.w > 5 ? [-3.1, 0, 3.1] : [-2.9, 0, 2.9]
     for (const x of xs) {
-      archFrame(sec.plain, (a, b) => fc.to(a, b, PROUD.frame), x, 6.45, 1.0, 1.8, fc.n)
+      archFrame(sec.out, (a, b) => fc.to(a, b, PROUD.frame), x, 6.45, 1.0, 1.8, fc.n)
       archWindow(glow, (a, b) => fc.to(a, b, PROUD.window), x, 6.45, 1.0, 1.8, t)
     }
   }
@@ -217,7 +215,7 @@ export function buildTower(line: WallLine, sectors: Sectors, glow: GlowBuild, ha
       return [p[0] + fc.n[0] * 0.12, p[1], p[2] + fc.n[2] * 0.12]
     }
     for (const x of [-2.6, 2.6]) {
-      archFrame(sec.plain, (a, b) => to(a, b, PROUD.frame), x, 1.7, 0.95, 1.6, fc.n)
+      archFrame(sec.out, (a, b) => to(a, b, PROUD.frame), x, 1.7, 0.95, 1.6, fc.n)
       archWindow(glow, (a, b) => to(a, b, PROUD.window), x, 1.7, 0.95, 1.6, t)
     }
   }

@@ -35,7 +35,6 @@ export function lilyPad(rig: Rig, bag: Bag): Object3D {
         P.sphere(0.06 * R, '#FFE07A', { at: [-0.3 * r, 0.11 * R, 0.1 * r] }, 8),
       ]),
       bag,
-      1.6,
     ),
   )
   // Draped over the top of his right antler (as he faces us, on our left), tipped and a little askew.
@@ -57,6 +56,6 @@ export function pinecone(bag: Bag, s = 0.16) {
   const parts = [P.sphere(s * 0.5, '#8A5A3C', { scale: [0.62, 1, 0.62] }, 10)]
   for (let i = 0; i < 4; i++) parts.push(P.torus(s * (0.26 - Math.abs(i - 1.5) * 0.05), s * 0.07, '#A8714A', { at: [0, (i - 1.5) * s * 0.22, 0], rot: [Math.PI / 2, 0, 0] }))
   const g = new Group()
-  g.add(solid(merge(parts), bag, 1.6))
+  g.add(solid(merge(parts), bag))
   return g
 }

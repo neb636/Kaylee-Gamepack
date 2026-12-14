@@ -1,6 +1,6 @@
 // Who Papa meets on his search (slide.ts places them): the seals on the ice (a Weddell seal that sings, an elephant
 // seal that burps), a skua and its fluffy chick, a far-off humpback, and the six things that might be Pebble and turn
-// out to be something funny when he slides up to them (`Lookalike`). Toon shapes with ink outlines (engine3d/geo.ts);
+// out to be something funny when he slides up to them (`Lookalike`). Toon shapes (engine3d/geo.ts);
 // each owns its little actions, the world plays the sounds.
 import { Group, InstancedMesh, Matrix4, Quaternion, SphereGeometry, Vector3 } from 'three'
 import { bell, clamp } from '../../../../../sdk'
@@ -54,7 +54,6 @@ export class IceSeal {
       ],
       big ? [] : [[0.5, 1.45, -0.6], [-0.4, 1.5, -1.1], [0.2, 1.52, -0.2], [-0.7, 1.3, -0.3], [0.6, 1.3, -1.5], [0, 1.48, -1.6]].map(([x, y, z]) => P.sphere(R * 0.12, '#7C8394', { at: [x * R, y * R, z * R], scale: [1, 0.4, 1] }, 8)),
       bag,
-      2.5,
     )
     // The head and chest, on a pivot at the shoulders.
     const hr = R * 0.72
@@ -67,11 +66,10 @@ export class IceSeal {
           big ? P.sphere(hr * 0.42, '#8C7A68', { at: [0, -hr * 0.25, hr * 1.9], scale: [0.9, 1.3, 0.9] }, 12) : P.sphere(hr * 0.15, PAL.ink, { at: [0, hr * 0.1, hr * 1.95], scale: [1.3, 0.8, 0.6] }, 8),
         ]),
         bag,
-        2.5,
       ),
     )
     this.eyeY = hr * 0.45
-    this.eyes = solid(merge(face(hr, this.eyeY, hr * 1.5)), bag, 0)
+    this.eyes = solid(merge(face(hr, this.eyeY, hr * 1.5)), bag, false)
     this.front.add(this.eyes)
     this.root.add(this.body, this.front)
   }
@@ -137,18 +135,18 @@ export class Skua {
         P.cyl(0.02, 0.02, 0.2, '#4A4F60', { at: [-0.08, 0.1, 0] }, 6),
       )
     }
-    this.bird.add(solid(merge(parts), bag, 2))
+    this.bird.add(solid(merge(parts), bag))
     const hr = chick ? 0.17 : 0.15
     this.head.position.set(0, chick ? by + r * 0.7 : by + 0.22, chick ? r * 0.55 : 0.26)
     this.head.add(
-      solid(merge([P.sphere(hr, c, { at: [0, hr * 0.4, 0] }, 14), P.cone(hr * 0.36, hr * 1.1, chick ? '#6A6F80' : '#3F3A3A', { at: [0, hr * 0.3, hr * 1.15], rot: [Math.PI / 2, 0, 0] }, 8)]), bag, 2),
-      solid(merge(face(hr, hr * 0.6, hr * 0.82)), bag, 0),
+      solid(merge([P.sphere(hr, c, { at: [0, hr * 0.4, 0] }, 14), P.cone(hr * 0.36, hr * 1.1, chick ? '#6A6F80' : '#3F3A3A', { at: [0, hr * 0.3, hr * 1.15], rot: [Math.PI / 2, 0, 0] }, 8)]), bag),
+      solid(merge(face(hr, hr * 0.6, hr * 0.82)), bag, false),
     )
     for (const side of [1, -1]) {
       const w = new Group()
       w.position.set(side * r * 0.8, by + r * 0.3, 0)
       const len = chick ? 0.2 : 0.46
-      w.add(solid(merge([P.sphere(len, dark, { at: [side * len * 0.8, 0, -0.03], scale: [1, 0.14, chick ? 0.7 : 0.6] }, 10), ...(chick ? [] : [P.sphere(len * 0.3, '#FFFFFF', { at: [side * len * 1.2, 0.02, 0], scale: [1, 0.16, 0.6] }, 8)])]), bag, 2))
+      w.add(solid(merge([P.sphere(len, dark, { at: [side * len * 0.8, 0, -0.03], scale: [1, 0.14, chick ? 0.7 : 0.6] }, 10), ...(chick ? [] : [P.sphere(len * 0.3, '#FFFFFF', { at: [side * len * 1.2, 0.02, 0], scale: [1, 0.16, 0.6] }, 8)])]), bag))
       this.wings.push(w)
       this.bird.add(w)
     }
@@ -207,14 +205,13 @@ export class Humpback {
         P.sphere(R * 0.07, PAL.ink, { at: [-R * 0.8, R * 0.05, R * 2.1] }, 8),
       ]),
       bag,
-      3,
     )
     this.fluke.position.set(0, 0, -R * 4.6)
-    this.fluke.add(solid(merge([1, -1].map((s) => P.sphere(R * 0.8, c, { at: [s * R * 0.7, 0, -R * 0.2], scale: [1, 0.12, 0.55], rot: [0, s * 0.5, 0] }, 10))), bag, 3))
+    this.fluke.add(solid(merge([1, -1].map((s) => P.sphere(R * 0.8, c, { at: [s * R * 0.7, 0, -R * 0.2], scale: [1, 0.12, 0.55], rot: [0, s * 0.5, 0] }, 10))), bag))
     for (const s of [1, -1]) {
       const f = new Group()
       f.position.set(s * R * 0.85, -R * 0.3, R * 1.2)
-      f.add(solid(P.sphere(R * 1.1, pale, { at: [s * R * 1.0, 0, -R * 0.2], scale: [1, 0.1, 0.3], rot: [0, s * 0.4, 0] }, 10), bag, 3))
+      f.add(solid(P.sphere(R * 1.1, pale, { at: [s * R * 1.0, 0, -R * 0.2], scale: [1, 0.1, 0.3], rot: [0, s * 0.4, 0] }, 10), bag))
       this.flippers.push(f)
       this.root.add(f)
     }
@@ -299,7 +296,6 @@ export class Lookalike {
           P.sphere(0.2, FLUFF, { at: [0, 0.78, 0.02], scale: [1, 0.8, 1] }, 10),
         ]),
         bag,
-        2.5,
       )
       this.inner.add(this.pen.root, this.cap)
     } else if (kind === 'seal') {
@@ -311,8 +307,8 @@ export class Lookalike {
       this.chick.tucked = 1
       this.inner.add(this.chick.root)
     } else if (kind === 'hat') {
-      this.inner.add(solid(P.sphere(0.6, '#FFFFFF', { at: [0, 0.1, 0], scale: [1.2, 0.6, 1.2] }, 14), bag, 2.5))
-      this.hat = solid(hatGeo(), bag, 2.5)
+      this.inner.add(solid(P.sphere(0.6, '#FFFFFF', { at: [0, 0.1, 0], scale: [1.2, 0.6, 1.2] }, 14), bag))
+      this.hat = solid(hatGeo(), bag)
       this.hat.scale.setScalar(0.7)
       this.hat.position.y = 0.5
       this.inner.add(this.hat)
@@ -329,7 +325,6 @@ export class Lookalike {
             P.cyl(0.12, 0.12, 0.2, '#F0564E', { at: [0, -1.85, 0] }, 10),
           ]),
           bag,
-          2.5,
         ),
       )
       this.inner.add(this.swing)

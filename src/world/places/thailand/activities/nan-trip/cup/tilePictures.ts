@@ -1,5 +1,5 @@
 // The three tracks' pictures on the race ground's board (ground3d.ts): painted in code on a canvas, flat colors with a
-// plum ink line like the rest of the toy look, each one a little postcard of its track she can tell apart without
+// plum ink line, each one a little postcard of its track she can tell apart without
 // reading (the old ones were a few 3D blobs, and nobody could tell what the middle one was, 2026-11-13):
 // - 🍄 The Mushroom Forest: a lavender road winding into a pine forest, giant pink spotted mushrooms on it, and her
 //   pink kart flying up off one, coins in the air.

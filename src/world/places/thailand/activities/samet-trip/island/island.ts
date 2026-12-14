@@ -43,7 +43,6 @@ import { CameraRig, type Shot } from '../../../../../engine3d/camera'
 import { Bag } from '../../../../../engine3d/dispose'
 import { Driver, type Feel } from '../../../../../engine3d/drive'
 import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../../engine3d/outline'
 import { Particles } from '../../../../../engine3d/particles'
 import { applyBands, makeLights, PAL } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
@@ -487,14 +486,14 @@ export class SametIsland implements World3D {
     this.swimRope = new SwimRope(bag, scene)
     this.ring = new Group()
     const H = this.kaylee.height
-    this.ring.add(solid(merge([P.torus(H * 0.33, H * 0.11, PAL.hotpink, { rot: [Math.PI / 2, 0, 0] }), ...[0, 1, 2, 3].map((k) => P.torus(H * 0.33, H * 0.115, '#FFFFFF', { rot: [Math.PI / 2, 0, (k * Math.PI) / 2] }, 0.5))]), bag, 2))
+    this.ring.add(solid(merge([P.torus(H * 0.33, H * 0.11, PAL.hotpink, { rot: [Math.PI / 2, 0, 0] }), ...[0, 1, 2, 3].map((k) => P.torus(H * 0.33, H * 0.115, '#FFFFFF', { rot: [Math.PI / 2, 0, (k * Math.PI) / 2] }, 0.5))]), bag))
     this.ring.position.y = H * 0.36
     this.ring.scale.setScalar(0.001)
     this.ring.visible = false
     this.kaylee.root.add(this.ring)
     // The coconut ice cream she holds for a bit.
     this.cone = new Group()
-    this.cone.add(solid(merge([P.cone(0.09, 0.26, '#E7B477', { rot: [Math.PI, 0, 0] }, 10), P.sphere(0.1, '#FFF3E2', { at: [0, 0.16, 0] }, 10), P.sphere(0.05, '#8A6A3E', { at: [0.03, 0.25, 0] }, 6)]), bag, 2))
+    this.cone.add(solid(merge([P.cone(0.09, 0.26, '#E7B477', { rot: [Math.PI, 0, 0] }, 10), P.sphere(0.1, '#FFF3E2', { at: [0, 0.16, 0] }, 10), P.sphere(0.05, '#8A6A3E', { at: [0.03, 0.25, 0] }, 6)]), bag))
     this.cone.visible = false
     scene.add(this.cone)
 
@@ -627,7 +626,7 @@ export class SametIsland implements World3D {
     scene.add(this.prints)
 
     // A coconut (copied for each one that drops).
-    this.coconutGeo = solid(merge([P.sphere(0.2, '#8A6A3E', { scale: [1, 0.92, 1] }, 10), P.sphere(0.06, '#5C4428', { at: [0, 0.17, 0.05] }, 6)]), bag, 2)
+    this.coconutGeo = solid(merge([P.sphere(0.2, '#8A6A3E', { scale: [1, 0.92, 1] }, 10), P.sphere(0.06, '#5C4428', { at: [0, 0.17, 0.05] }, 6)]), bag)
 
     scene.fog = new Fog(DAY[this.timeKey].haze, 120, 700)
     this.wctx = {
@@ -784,7 +783,6 @@ export class SametIsland implements World3D {
     this.h = h
     this.tall = h > w
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {
@@ -3641,7 +3639,7 @@ export class SametIsland implements World3D {
         else if (p === this.taxi.root) key = 'taxi'
         else if (this.skis.some((q) => q.ski.root === p)) key = 'skis'
         else if (this.swimmers.some((q) => q.root === p) || this.terns.some((q) => q.root === p) || p === this.banana.root) key = 'critters'
-        else if (p === this.isl.root && key === 'other') key = o.userData.hull ? 'island-hull' : 'island'
+        else if (p === this.isl.root && key === 'other') key = 'island'
       }
       out[key] = Math.round((out[key] ?? 0) + n)
       out[`#${key}`] = (out[`#${key}`] ?? 0) + 1

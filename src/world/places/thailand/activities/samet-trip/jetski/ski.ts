@@ -7,7 +7,6 @@
 import { CylinderGeometry, Group, Mesh } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { bake, loft, merge, P, solid } from '../../../../../engine3d/geo'
-import { makeHull } from '../../../../../engine3d/outline'
 import { PAL, toon } from '../../../../../engine3d/toon'
 
 export const SKI_LEN = 3.1
@@ -97,7 +96,7 @@ export function buildSki(bag: Bag, c: SkiColors = HERS): Ski {
     ...[-1, 1].map((sd) => P.rbox(0.06, 0.08, 0.5, 0.02, '#3A3140', { at: [sd * 0.58, 0.04, -1.1] })),
     P.torus(0.04, 0.012, '#C8CCD2', { at: [0, 0.4, 1.63], rot: [0, Math.PI / 2, 0] }),
   ]
-  body.add(solid(merge(hull), bag, 2.5))
+  body.add(solid(merge(hull), bag))
   const bars = new Group()
   bars.add(
     solid(
@@ -110,7 +109,6 @@ export function buildSki(bag: Bag, c: SkiColors = HERS): Ski {
         P.sphere(0.07, c.stripe, { at: [-0.36, 0.2, 0.05] }, 8),
       ]),
       bag,
-      2,
     ),
   )
   bars.position.set(0, BARS_Y, 0.5)
@@ -133,10 +131,7 @@ export function lifeJacket(bag: Bag, r: number, y: number, h: number, color: str
   const buckles = [0.3, -0.05].map((k) => P.box(r * 0.5, h * 0.12, r * 0.18, '#3A3140', { at: [0, k * h, r * 1.02] }))
   const geo = merge([vest, collar, hem, ...buckles])
   const mesh = new Mesh(bag.add(geo), toon('#ffffff', true))
-  // (Both sides drawn: the jacket is open at the top and bottom.)
-  const hull = makeHull(geo, 2)
-  bag.add(hull.geometry)
-  g.add(mesh, hull)
+  g.add(mesh)
   g.position.y = y
   return g
 }
@@ -163,7 +158,6 @@ export function loneVest(bag: Bag, color: string, trim = '#FFFFFF') {
         ...[0.2, 0, -0.2].map((y) => P.box(0.13, 0.11, 0.06, trim, { at: [0, y, 0.285] })),
       ]),
       bag,
-      2.5,
     ),
   )
   return g

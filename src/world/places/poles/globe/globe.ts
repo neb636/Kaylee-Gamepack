@@ -20,7 +20,6 @@ import { buildAnimal, type Rig } from '../../../engine3d/characters/animal'
 import { FaceLife } from '../../../engine3d/characters/face'
 import { Bag } from '../../../engine3d/dispose'
 import { bake, merge, P } from '../../../engine3d/geo'
-import { makeHull, setOutlineResolution } from '../../../engine3d/outline'
 import { makeLights, PAL } from '../../../engine3d/toon'
 import type { World3D } from '../../../engine3d/View3D'
 import { POLES_LOOKS } from '../characters/looks'
@@ -260,25 +259,25 @@ export interface Floe {
 
 // ---------------------------------------------------------------- the Earth's parts (shared with the finale)
 
-/** Where the Earth's parts go and how they're drawn (the globe's light, an ink outline). */
+/** Where the Earth's parts go and how they're drawn (in the globe's light). */
 export interface EarthKit {
   spin: Group
   /** What the friends' rigs are disposed with. */
   bag: Bag
-  prop(geometry: BufferGeometry, px?: number): Group
+  prop(geometry: BufferGeometry): Group
 }
 
 /** The Arctic: a thin sheet of sea ice floating on the ocean, broken into floes round its edge. */
 export function buildNorth(k: EarthKit) {
   const floes: Floe[] = []
-  const capN = k.prop(bake(cap(13, () => 1.022, 0.996), ICE), 2.5)
+  const capN = k.prop(bake(cap(13, () => 1.022, 0.996), ICE))
   k.spin.add(capN)
   const r = rng(7)
   const n = 18
   for (let i = 0; i < n; i++) {
     const fromPole = 14.5 + r() * 6
     const size = 0.035 + r() * 0.03
-    const o = k.prop(bake(new CylinderGeometry(size, size, 0.02, 7), ICE, { scale: [1, 1, 0.65 + r() * 0.5], rot: [0, r() * 3, 0] }), 1.5)
+    const o = k.prop(bake(new CylinderGeometry(size, size, 0.02, 7), ICE, { scale: [1, 1, 0.65 + r() * 0.5], rot: [0, r() * 3, 0] }))
     standOn(o, 90 - fromPole, (360 * i) / n + r() * 12, 1.004)
     k.spin.add(o)
     floes.push({ o, dir: o.position.clone().normalize(), base: o.quaternion.clone(), phase: r() * 6, melt: 0.15 + 0.7 * (1 - (fromPole - 14.5) / 6) })
@@ -306,13 +305,13 @@ export function buildSouth(k: EarthKit) {
     const up = upTo(dir)
     parts.push(bake(P.cone(0.032 * s, h, '#FFFFFF').translate(0, h / 2, 0), '#FFFFFF', { at: [at.x, at.y, at.z], rot: up }))
   }
-  k.spin.add(k.prop(merge(parts), 2.5))
+  k.spin.add(k.prop(merge(parts)))
   const r = rng(11)
   const n = 24
   for (let i = 0; i < n; i++) {
     const fromPole = 23.5 + r() * 5
     const size = 0.035 + r() * 0.03
-    const o = k.prop(bake(new CylinderGeometry(size, size, 0.02, 7), ICE, { scale: [1, 1, 0.65 + r() * 0.5], rot: [0, r() * 3, 0] }), 1.5)
+    const o = k.prop(bake(new CylinderGeometry(size, size, 0.02, 7), ICE, { scale: [1, 1, 0.65 + r() * 0.5], rot: [0, r() * 3, 0] }))
     standOn(o, -90 + fromPole, (360 * i) / n + r() * 10, 1.004)
     k.spin.add(o)
     floes.push({ o, dir: o.position.clone().normalize(), base: o.quaternion.clone(), phase: r() * 6, melt: 0.15 + 0.7 * (1 - (fromPole - 23.5) / 5) })
@@ -445,11 +444,9 @@ export class PolesGlobe implements World3D {
     this.tilt.add(this.spin)
 
     const sphere = this.bag.add(new SphereGeometry(1, 96, 64))
-    const hull = makeHull(sphere, 3)
-    this.bag.add(hull.geometry)
-    this.spin.add(new Mesh(sphere, this.mats.land), hull)
+    this.spin.add(new Mesh(sphere, this.mats.land))
 
-    const kit: EarthKit = { spin: this.spin, bag: this.bag, prop: (g, px) => this.prop(g, px) }
+    const kit: EarthKit = { spin: this.spin, bag: this.bag, prop: (g) => this.prop(g) }
     ;({ cap: this.capN, floes: this.floesN } = buildNorth(kit))
     this.floesS = buildSouth(kit)
     this.pola = makePola(kit, 'pola')
@@ -471,7 +468,7 @@ export class PolesGlobe implements World3D {
       spin: this.spin,
       world: this.scene,
       camera: this.rig.camera,
-      prop: (g, px) => this.prop(g, px),
+      prop: (g) => this.prop(g),
       ground: (lat) => (lat < -68 ? domeR(90 + lat) : lat > 77 ? 1.022 : 1),
     }
     this.extras = new GlobeExtras(host)
@@ -509,15 +506,10 @@ export class PolesGlobe implements World3D {
 
   // ---------------------------------------------------------------- building
 
-  /** A shape in the globe's light (the shared vertex-color material), with an ink outline `px` wide. */
-  private prop(geometry: BufferGeometry, px = 2) {
+  /** A shape in the globe's light (the shared vertex-color material). */
+  private prop(geometry: BufferGeometry) {
     const g = new Group()
     g.add(new Mesh(this.bag.add(geometry), this.mats.props))
-    if (px > 0) {
-      const hull = makeHull(geometry, px)
-      this.bag.add(hull.geometry)
-      g.add(hull)
-    }
     return g
   }
 
@@ -578,8 +570,6 @@ export class PolesGlobe implements World3D {
   /** The sun: a big butter ball with rays, always turned to face her. */
   private makeSun() {
     const ball = this.bag.add(new SphereGeometry(0.2, 32, 20))
-    const hull = makeHull(ball, 3)
-    this.bag.add(hull.geometry)
     const yellow = this.bag.add(new MeshBasicMaterial({ color: '#FFD84D' }))
     const rays: BufferGeometry[] = []
     for (let i = 0; i < 10; i++) {
@@ -587,14 +577,12 @@ export class PolesGlobe implements World3D {
       rays.push(P.cone(0.045, 0.1, PAL.gold, { at: [Math.cos(a) * 0.29, Math.sin(a) * 0.29, -0.02], rot: [0, 0, a - Math.PI / 2] }))
     }
     const rayGeo = this.bag.add(merge(rays))
-    const rayHull = makeHull(rayGeo, 2)
-    this.bag.add(rayHull.geometry)
-    this.rays.add(new Mesh(rayGeo, this.bag.add(new MeshBasicMaterial({ vertexColors: true }))), rayHull)
+    this.rays.add(new Mesh(rayGeo, this.bag.add(new MeshBasicMaterial({ vertexColors: true }))))
     const halo = new Sprite(this.bag.add(new SpriteMaterial({ map: this.bag.add(haloTexture()), transparent: true, depthWrite: false })))
     halo.scale.setScalar(1.1)
     halo.position.z = -0.05
     this.sunFace.add(halo, this.rays)
-    this.sunGroup.add(this.sunFace, new Mesh(ball, yellow), hull)
+    this.sunGroup.add(this.sunFace, new Mesh(ball, yellow))
     this.sunGroup.visible = false
     this.tilt.add(this.sunGroup)
   }
@@ -659,7 +647,6 @@ export class PolesGlobe implements World3D {
     this.shots.pole.center.set(pad / 3, this.tall ? 0.6 : 0.62, 0.3)
     this.shots.pole.half.set(this.tall ? 0.52 : 0.8 + pad / 3, this.tall ? 0.42 : 0.46, 0.3)
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
 

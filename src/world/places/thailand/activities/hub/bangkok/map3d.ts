@@ -406,7 +406,7 @@ export class BangkokMap extends Stage {
         const edge = Math.min(clamp(along / 0.25, 0, 1), clamp((span - along) / 0.25, 0, 1))
         g.position.set(p.x, 0.004 + Math.sin(t * 5 + i + off * 9) * 0.003 + (off === 0 && k >= 0 ? bell(clamp(k / 0.5, 0, 1)) * 0.03 : 0), p.z)
         g.rotation.set(0, p.yaw + (dir < 0 ? Math.PI : 0), Math.sin(t * 1.4 + i + off * 5) * 0.04)
-        // (Never drawn tiny: an outline is as thick on a speck as on a boat.)
+        // (Never drawn tiny.)
         g.scale.setScalar(base * (0.4 + 0.6 * edge * edge * (3 - 2 * edge)))
         g.visible = edge > 0.02
       }

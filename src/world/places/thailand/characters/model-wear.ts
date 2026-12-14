@@ -16,8 +16,6 @@ import { bake, P, solidMix, type V3 } from '../../../engine3d/geo'
 import { buildWorn, SCRUBS, SCRUBS_DARK, type Frame, type Wardrobe, type Worn } from '../../../engine3d/characters/animal'
 import { LOOKS, type Wearable } from './looks'
 
-/** The model's ink width (model.ts's PX), so what she wears is drawn with the same line as she is. */
-export const PX = 1.8
 /** The dress's center front-to-back (body-local z). */
 export const ZC = 0.045
 /** Her arm's angle out from straight down, and how far along it the hoof is. */
@@ -100,7 +98,7 @@ export const along = (s: number, d: number): V3 => [s * Math.sin(ARM) * d, -Math
 export const sleeve = (s: number, color: string) => P.capsule(0.049, 0.07, color, { at: along(s, 0.015), rot: [0, 0, s * ARM] })
 
 /** Groups for whatever has parts, with her line. */
-export const group = (lined: Parts, plain: Parts, bag: Bag) => (lined.length || plain.length ? solidMix(lined, plain, bag, PX) : null)
+export const group = (main: Parts, plain: Parts, bag: Bag) => (main.length || plain.length ? solidMix(main, plain, bag) : null)
 
 /** The arms swing in a frame turned forward (model.ts's ARM_TILT): what rides on them turns back into the arm's own. */
 export function onArm(g: Group | null, s: number, tilt: number) {
@@ -129,7 +127,7 @@ function scrubCap(bag: Bag) {
     return [u * rx, at[1] + y * Math.cos(tilt) - z * Math.sin(tilt), at[2] + y * Math.sin(tilt) + z * Math.cos(tilt)]
   }
   const dots = [[-0.5, 0.45], [0.15, 0.6], [0.55, 0.3], [-0.15, 0.15], [0.35, -0.2], [-0.45, -0.25]].map(([u, v]) => P.sphere(0.018, '#FF8FB8', { at: onDome(u, v), scale: [1, 0.45, 1] }))
-  return solidMix([dome, rim], dots, bag, PX)
+  return solidMix([dome, rim], dots, bag)
 }
 
 /** How far her hair reaches out from the headband's center, every 15° round from the front toward her left (+x), in
@@ -159,7 +157,7 @@ function mongkhon(bag: Bag) {
   const tails = [-1, 1].map((s) => P.capsule(0.016, 0.09, '#E8403F', { at: [s * 0.03, back.y - 0.06, back.z - 0.012], rot: [-0.35, 0, s * 0.3], scale: [1.4, 1, 0.6] }))
   const front = at(0, tube * 2 + 0.006)
   const bead = P.sphere(0.018, '#FFC83D', { at: [front.x, front.y, front.z] })
-  return solidMix([band, ...tails], [bead], bag, PX)
+  return solidMix([band, ...tails], [bead], bag)
 }
 
 export function modelWardrobe(armTilt: number): Wardrobe {
@@ -168,11 +166,11 @@ export function modelWardrobe(armTilt: number): Wardrobe {
     glassesUp: { y: 0.11, z: 0.11, tilt: -0.42 },
     build(id: Wearable, bag: Bag): Worn {
       const look = LOOKS.kaylee
-      if (id === 'sunglasses') return buildWorn(look, id, bag, FACE, PX)
+      if (id === 'sunglasses') return buildWorn(look, id, bag, FACE)
       if (id === 'scrub-cap') return { head: scrubCap(bag), body: null, armL: null, armR: null }
       if (id === 'mongkhon') return { head: mongkhon(bag), body: null, armL: null, armR: null }
       if (id === 'sunhat' || id === 'spare-hat' || id === 'chef-hat') {
-        const w = buildWorn(look, id, bag, HAIR, PX)
+        const w = buildWorn(look, id, bag, HAIR)
         w.head!.position.z = HAIR_Z
         return w
       }

@@ -2,7 +2,7 @@
 // up and off to the side, bouncing over the water and rolling; they bounce off the ropes and each other, and drift
 // slowly back to their places for the next lap (one knocked far away drops back in from the sky). Just for fun: they
 // never slow her down.
-import { BackSide, CanvasTexture, Group, Mesh, MeshBasicMaterial, Quaternion, SphereGeometry, Vector3 } from 'three'
+import { CanvasTexture, Group, Mesh, MeshBasicMaterial, Quaternion, SphereGeometry, Vector3 } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { PAL } from '../../../../../engine3d/toon'
 import { swell } from '../../../../../engine3d/water'
@@ -50,14 +50,10 @@ export class BeachBalls {
   constructor(bag: Bag) {
     const geo = bag.add(new SphereGeometry(R, 20, 14))
     const mat = bag.add(new MeshBasicMaterial({ map: ballTexture(bag) }))
-    const ink = bag.add(new MeshBasicMaterial({ color: PAL.ink, side: BackSide }))
     for (const b of BALLS) {
       const p = spotAt(b.s, b.lat)
       const g = new Group()
       g.add(new Mesh(geo, mat))
-      const line = new Mesh(geo, ink)
-      line.scale.setScalar(1.07)
-      g.add(line)
       g.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3)
       this.root.add(g)
       this.list.push({ mesh: g, x: p.x, z: p.z, y: 0, vx: 0, vz: 0, vy: 0, home: { x: p.x, z: p.z }, i: locate(p.x, p.z).i, cool: 0 })

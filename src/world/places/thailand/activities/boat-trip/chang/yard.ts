@@ -1,7 +1,7 @@
 // The feeding yard at Baan Chang, modeled on Dad's photos (plan: "What's really there"): grey gravel with tan dirt
 // patches and pebbles, the galvanized pipe rail on posts, big mossy boulders in a row in front of it, cut grass and palm
 // fronds on the ground, the little blue bench, wooden sala huts on stilts at the back, and a grid of tall oil palms all
-// round (nature.ts). Each layer is merged into one mesh (two draw calls with its outline). And the cafe at the top of
+// round (nature.ts). Each layer is merged into one mesh. And the cafe at the top of
 // the boardwalk (buildCafe).
 import { Group } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
@@ -59,7 +59,7 @@ export function buildYard(bag: Bag) {
   // Tan dirt where the elephants have scuffed the gravel, and pebbles; the family's side is sandier.
   ground.push(...groundScatter(-9, 9, -12, -0.4, 3, 14, 30), ...groundScatter(-7, 8, 0.9, 6, 7, 4, 26))
   ground.push(P.box(16, 0.028, 4.5, '#E6DCC6', { at: [0, 0, 2.6] }))
-  root.add(solid(merge(ground), bag, 0))
+  root.add(solid(merge(ground), bag))
   // ---- The rail: galvanized pipes on posts, a thick one on top, a thinner one lower down ----
   const rail = []
   for (let x = RAIL.x0; x <= RAIL.x1 + 0.01; x += RAIL.posts) rail.push(P.cyl(0.065, 0.075, RAIL.top + 0.05, PIPE, { at: [x, (RAIL.top + 0.05) / 2, RAIL.z] }, 8), P.sphere(0.08, PIPE, { at: [x, RAIL.top + 0.05, RAIL.z] }, 8))
@@ -67,7 +67,7 @@ export function buildYard(bag: Bag) {
   rail.push(P.cyl(RAIL.r * 0.8, RAIL.r * 0.8, RAIL.x1 - RAIL.x0, PIPE, { at: [(RAIL.x0 + RAIL.x1) / 2, RAIL.mid, RAIL.z], rot: [0, 0, Math.PI / 2] }, 8))
   // A flat cap on one post, where her chocolate milk stands.
   rail.push(P.cyl(0.13, 0.11, 0.05, PIPE, { at: [MILK.x, MILK.y - 0.04, MILK.z] }, 12))
-  root.add(solid(merge(rail), bag, 1.5))
+  root.add(solid(merge(rail), bag))
   // ---- The water trough behind the rail (the splash) ----
   const tw = TROUGH.x1 - TROUGH.x0
   const tx = (TROUGH.x0 + TROUGH.x1) / 2
@@ -80,7 +80,6 @@ export function buildYard(bag: Bag) {
         P.box(tw, 0.04, TROUGH.w - 0.06, '#7FC8F0', { at: [tx, TROUGH.h - 0.07, TROUGH.z] }),
       ]),
       bag,
-      1.5,
     ),
   )
   // ---- The big mossy boulders, and a few smaller rocks round them and further back ----
@@ -93,7 +92,6 @@ export function buildYard(bag: Bag) {
       boulder(7.5, -4.2, 1.2, 0.55, 0.9, 14, 1),
     ]),
     bag,
-    2,
   )
   rocks.userData.pick = 'rocks'
   root.add(rocks)
@@ -104,18 +102,17 @@ export function buildYard(bag: Bag) {
     const z = -0.9 - (i % 3) * 0.55
     litter.push(P.box(0.9, 0.06, 0.16, i % 2 ? '#9ED07E' : '#B8DA82', { at: [x, 0.04, z], rot: [0, i * 0.7, 0] }), P.box(0.7, 0.05, 0.12, '#8CC56E', { at: [x + 0.1, 0.07, z + 0.05], rot: [0, -i * 0.5, 0] }))
   }
-  root.add(solid(merge(litter), bag, 1.5))
+  root.add(solid(merge(litter), bag))
   // (The bench on its own, so a tap can bounce it.)
   const bench = solid(
     merge([P.rbox(1.5, 0.08, 0.42, 0.03, '#6FA8E8', { at: [0, BENCH.y - 0.04, 0] }), ...[-0.6, 0.6].map((dx) => P.box(0.08, 0.44, 0.36, '#4F86C8', { at: [dx, 0.22, 0] }))]),
     bag,
-    1.5,
   )
   bench.position.set(BENCH.x, 0, BENCH.z)
   bench.userData.pick = 'bench'
   root.add(bench)
   // ---- Wooden salas on stilts at the back, and the oil palms in their grid ----
-  const salas = solid(merge([...sala(-6.5, -9, 0.3), ...sala(5.5, -11, -0.25)]), bag, 2)
+  const salas = solid(merge([...sala(-6.5, -9, 0.3), ...sala(5.5, -11, -0.25)]), bag)
   salas.userData.pick = 'sala'
   root.add(salas)
   const palms = []
@@ -130,7 +127,7 @@ export function buildYard(bag: Bag) {
     }
   // Two closer palms at the sides frame the yard.
   palms.push(...oilPalm(-5.6, 1.2, 6.5, 0.4), ...oilPalm(7.4, 0.4, 6.8, 1.1))
-  const grove = solid(merge(palms), bag, 2)
+  const grove = solid(merge(palms), bag)
   grove.userData.pick = 'palms'
   root.add(grove)
   return { root, bench }
@@ -142,7 +139,7 @@ export function buildYard(bag: Bag) {
 export function buildCafe(bag: Bag) {
   const root = new Group()
   const z = CAFE.z
-  root.add(solid(merge([P.box(70, 0.1, 40, EARTH, { at: [0, -0.9, z - 18] }), P.box(70, 0.1, 6, '#E6DCC6', { at: [0, -0.85, z + 3] }), ...grassPatches(-30, 30, z - 36, z - 3, 4, 26).map((g) => g.translate(0, -0.85, 0))]), bag, 0))
+  root.add(solid(merge([P.box(70, 0.1, 40, EARTH, { at: [0, -0.9, z - 18] }), P.box(70, 0.1, 6, '#E6DCC6', { at: [0, -0.85, z + 3] }), ...grassPatches(-30, 30, z - 36, z - 3, 4, 26).map((g) => g.translate(0, -0.85, 0))]), bag))
   const sala = [
     // The deck, its planks and its edge.
     P.box(7.2, 0.14, 4.2, '#C99A6E', { at: [0, -0.07, z - 0.4] }),
@@ -164,12 +161,12 @@ export function buildCafe(bag: Bag) {
     P.cyl(0.13, 0.1, 0.2, '#E58E6C', { at: [0.35, 0.8, z - 1.3] }, 12),
     ...[0, 1, 2, 3, 4].map((i) => P.sphere(0.16, i % 2 ? FROND : FROND_DARK, { at: [0.35 + Math.sin(i * 1.3) * 0.12, 1.02 + (i % 2) * 0.06, z - 1.3 + Math.cos(i * 1.3) * 0.08], scale: [1.4, 0.5, 0.8], rot: [0, i, 0.3] }, 8)),
   ]
-  root.add(solid(merge(sala), bag, 2))
+  root.add(solid(merge(sala), bag))
   root.add(meshPanel(bag, 6.2, 0.75, [0, 0.47, z - 2.35]))
   // The oil palms below, beyond the rail.
   const palms = []
   for (let i = -3; i <= 3; i++)
     for (let j = 0; j < 2; j++) palms.push(...oilPalm(i * 3.6 + (j % 2) * 1.8, z - 6.5 - j * 4.5, 4.6 + ((i + j) % 3) * 0.7, i * 0.9 + j, -0.9, j > 0))
-  root.add(solid(merge(palms), bag, 2))
+  root.add(solid(merge(palms), bag))
   return root
 }

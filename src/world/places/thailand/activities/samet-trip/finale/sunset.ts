@@ -22,7 +22,6 @@ import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../../engine3d/camera'
 import { Bag } from '../../../../../engine3d/dispose'
 import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../../engine3d/outline'
 import { Particles } from '../../../../../engine3d/particles'
 import { applyBands, makeLights, PAL } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
@@ -208,7 +207,6 @@ export class Sunset implements World3D {
         P.cyl(0.013, 0.013, 0.01, '#FFFFFF', { at: [-0.03, 0.078, -0.018], rot: [Math.PI / 2, 0, 0] }, 10),
       ]),
       bag,
-      1.2,
     )
     // In her right hoof.
     this.ji.rig.hands![1].add(this.phone)
@@ -258,7 +256,6 @@ export class Sunset implements World3D {
     this.h = h
     this.tall = h > w
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {
@@ -354,17 +351,17 @@ export class Sunset implements World3D {
     // the phone. They glow brighter as the sky goes dark.
     const kp = this.kaylee.root.position
     horn.set(kp.x, kp.y + this.kaylee.height * 1.1, kp.z)
-    const lined = this.turn > 0.5
+    const main = this.turn > 0.5
     const nf = this.flies.flies.length
     this.flies.flies.forEach((f, i) => {
       // (Soft by day, so their colors read against the bright sky; glowing once it's dark.)
       f.glowGoal = 0.3 + this.dark * 0.8
-      if (!lined) return
+      if (!main) return
       const a = i - (nf - 1) / 2
       f.fly(spot.set(horn.x + F.t.x * a * 0.6, horn.y + 0.5 - a * a * 0.07, horn.z + F.t.z * a * 0.6), dt, 6)
       f.faceToward(this.rig.camera.position.x, this.rig.camera.position.z, dt)
     })
-    this.flies.update(dt, t, horn, () => !lined)
+    this.flies.update(dt, t, horn, () => !main)
     if (this.treeShake > 0) {
       this.treeShake = Math.max(0, this.treeShake - dt * 1.5)
       this.props.stops.hideseek.rotation.z = Math.sin(t * 30) * 0.03 * this.treeShake

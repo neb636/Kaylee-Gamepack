@@ -2,12 +2,11 @@
 // broadleaf crowns each their own green, flat-topped pines, the first autumn colors, now and then a pink one), more wall
 // with little towers riding the far ridges, range behind range of hazy blue mountains, mist in the valleys, and the sun
 // going down ahead of him while a full moon comes up behind.
-import { BackSide, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshToonMaterial, Quaternion, ShaderMaterial, Sprite, SpriteMaterial, Vector3 } from 'three'
+import { BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshToonMaterial, Quaternion, Sprite, SpriteMaterial, Vector3 } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { buildMist, buildRidges, type Box, type Ridge } from '../../../../engine3d/far'
 import { forestKinds, type PlantKind } from '../../../../engine3d/forest'
 import { fbm, rng } from '../../../../engine3d/noise'
-import { hullGeometry, instancedOutlineMaterial } from '../../../../engine3d/outline'
 import { joinParts, leafBlob, plantPart, tintedToon } from '../../../../engine3d/plants'
 import { over, radialAlpha, softTexture } from '../../../../engine3d/softTexture'
 import { toonGradient } from '../../../../engine3d/toon'
@@ -20,14 +19,12 @@ import type { WallLine } from './wallGeo'
 
 // ---------------------------------------------------------------------------------------------- the forest
 
-/** Near the camera the full trees (their ink line fading out between INK - 15 and INK m), each one InstancedMesh per
- *  kind refilled as the camera moves; further off every tree is a crown facing the camera (crowns.ts). The two dissolve
+/** Near the camera the full trees, one InstancedMesh per kind, refilled as the camera moves; further off every tree is a crown facing the camera (crowns.ts). The two dissolve
  *  into each other over DISSOLVE m past DETAIL (a dither, so no tree switches in one frame as the films sweep in), and
  *  inside DETAIL there are no crowns, so every tree in there must be drawn: the caps sit above the most ever in reach
  *  (oak 663, pine 296, shrub 113 on any section), or the trees past the cap leave holes that open and close as he runs. */
 const DETAIL = 125
-const INK = 85
-/** How far the camera moves before the trees are picked again (m): the ink line is kept that much past INK. */
+/** How far the camera moves before the trees are picked again (m). */
 const REPICK = 6
 const CAP = { oak: 760, pine: 340, shrub: 160 }
 
@@ -82,7 +79,6 @@ function kinds() {
   const pine: PlantKind = {
     geo: pineAt.geo,
     h: 8.2,
-    px: 1.4,
     colors: PINES,
   }
   // (A round bush of three soft lumps: the engine's is too faceted this close under the wall.)
@@ -95,7 +91,6 @@ function kinds() {
   const shrub: PlantKind = {
     geo: shrubAt.geo,
     h: 2.5,
-    px: 1.2,
     colors: GREENS,
   }
   // (The engine's broadleaf tree, its lumps rounder: up close under the wall the low-poly ones look like rocks.)
@@ -109,7 +104,6 @@ function kinds() {
   const oak: PlantKind = {
     geo: oakAt.geo,
     h: 8.6,
-    px: 1.6,
     colors: GREENS,
   }
   return { oak, shrub, pine, leaves: [oakAt.leaves, pineAt.leaves, shrubAt.leaves] }
@@ -161,40 +155,30 @@ class Trees {
   }
 }
 
-/** One kind drawn many times, refilled from a picked list (nearest first); with its ink line on the nearest. */
+/** One kind drawn many times, refilled from a picked list (nearest first). */
 class Drawn {
   readonly mesh: InstancedMesh
-  readonly hull: InstancedMesh | null
-  constructor(kind: PlantKind, readonly cap: number, bag: Bag, mat: MeshToonMaterial, ink: ShaderMaterial | null) {
+  constructor(kind: PlantKind, readonly cap: number, bag: Bag, mat: MeshToonMaterial) {
     this.mesh = bag.add(new InstancedMesh(bag.add(kind.geo), mat, cap))
     this.mesh.instanceColor = new InstancedBufferAttribute(new Float32Array(cap * 3), 3)
     this.mesh.frustumCulled = false
     this.mesh.count = 0
-    this.hull = ink ? bag.add(new InstancedMesh(bag.add(hullGeometry(kind.geo)), ink, cap)) : null
-    if (this.hull) {
-      this.hull.instanceMatrix = this.mesh.instanceMatrix
-      this.hull.frustumCulled = false
-      this.hull.count = 0
-    }
   }
-  fill(trees: Trees, picked: [number, number][], inkR: number) {
+  fill(trees: Trees, picked: [number, number][]) {
     picked.sort((a, b) => a[1] - b[1])
     const n = Math.min(this.cap, picked.length)
     const m = this.mesh.instanceMatrix.array as Float32Array
     const c = this.mesh.instanceColor!.array as Float32Array
-    let ink = 0
     for (let k = 0; k < n; k++) {
       const t = picked[k][0]
       for (let e = 0; e < 16; e++) m[k * 16 + e] = trees.m[t * 16 + e]
       c[k * 3] = trees.c[t * 3]
       c[k * 3 + 1] = trees.c[t * 3 + 1]
       c[k * 3 + 2] = trees.c[t * 3 + 2]
-      if (picked[k][1] < inkR) ink = k + 1
     }
     this.mesh.count = n
     this.mesh.instanceMatrix.needsUpdate = true
     this.mesh.instanceColor!.needsUpdate = true
-    if (this.hull) this.hull.count = ink
   }
 }
 
@@ -289,13 +273,9 @@ export class Forest {
       return `${Math.floor((u - ground.u0) / 600)},${v < 0 ? 0 : 1}`
     })
     this.root.add(this.crowns.root)
-    const ink = brownOutline(bag)
     const mat = dissolving(bag)
-    this.drawn = [new Drawn(K.oak, CAP.oak, bag, mat, ink(K.oak.px)), new Drawn(K.pine, CAP.pine, bag, mat, ink(K.pine.px)), new Drawn(K.shrub, CAP.shrub, bag, mat, null)]
-    for (const d of this.drawn) {
-      this.root.add(d.mesh)
-      if (d.hull) this.root.add(d.hull)
-    }
+    this.drawn = [new Drawn(K.oak, CAP.oak, bag, mat), new Drawn(K.pine, CAP.pine, bag, mat), new Drawn(K.shrub, CAP.shrub, bag, mat)]
+    for (const d of this.drawn) this.root.add(d.mesh)
   }
 
   /** Picks the full trees to draw round the camera (when it has moved or turned enough). */
@@ -309,7 +289,7 @@ export class Forest {
     this.dir.set(fx, 0, fz)
     const lists: [number, number][][] = [[], [], []]
     this.trees.near(cam.x, cam.z, DETAIL + DISSOLVE + REPICK, fx, fz, (t, d) => lists[this.trees.kind[t]].push([t, d]))
-    lists.forEach((l, k) => this.drawn[k].fill(this.trees, l, INK + REPICK))
+    lists.forEach((l, k) => this.drawn[k].fill(this.trees, l))
     this.counts.shown = this.drawn.reduce((n, d) => n + d.mesh.count, 0)
     this.counts.wanted = lists.reduce((n, l) => n + l.length, 0)
   }
@@ -340,24 +320,6 @@ export function airHazy(haze: number, bag: Bag, side = 0, canopy = 0) {
   const m = bag.add(new MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() }))
   if (side) m.side = DoubleSide
   return airToon(m, `hazy-${haze}-${canopy}`, { thin: 0.32, extraHaze: haze, canopy })
-}
-
-/** The trees' ink line in China's warm brown (the engine's instanced line, recolored), thinning to nothing by INK m from
- *  the camera so it never switches on or off where it shows. */
-function brownOutline(bag: Bag) {
-  const made = new Map<number, ShaderMaterial>()
-  return (px: number) => {
-    let m = made.get(px)
-    if (!m) {
-      const base = instancedOutlineMaterial(px)
-      const fade = `float w = uPx * uScale * clamp(14.0 / max(clip.w, 1.0), 0.55, 1.0) * (1.0 - smoothstep(${(INK - 15).toFixed(1)}, ${INK.toFixed(1)}, distance(m[3].xz, cameraPosition.xz)));`
-      const vertexShader = base.vertexShader.replace(/float w = [^\n]*;/, fade)
-      if (vertexShader === base.vertexShader) throw new Error('outline shader changed: the trees\' ink fade needs updating')
-      m = bag.add(new ShaderMaterial({ uniforms: { ...base.uniforms, uColor: { value: new Color('#4E3A22') } }, vertexShader, fragmentShader: base.fragmentShader, side: BackSide, fog: true, visible: base.visible }))
-      made.set(px, m)
-    }
-    return m
-  }
 }
 
 // ---------------------------------------------------------------------------------------------- far away
