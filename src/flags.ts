@@ -16,7 +16,11 @@ import posthog, { isPostHogEnabled } from './posthog'
  * `useFlag()` (components) or `flagOn()`. A place can take one in its meta (`featureFlag`) to stay off the map until it's on.
  * Delete it here and in PostHog once the work ships to everyone.
  */
-export const FLAGS = {} as const
+export const FLAGS = {
+  /** Thailand's scene polish: leafy trees and bamboo, wood grain, a little grass texture, the sun's shadows a bit
+   *  stronger (`src/world/engine3d/polish.ts`). */
+  scenePolish: 'thailand-scene-polish',
+} as const
 
 export type FeatureFlag = (typeof FLAGS)[keyof typeof FLAGS]
 

@@ -9,7 +9,8 @@
 // Nan Mountain Cup, the pink mushroom sticker); and the Koh Samet trip (activities/samet-trip/: the Lost Fireflies
 // story, four stops and the fire show, the pink mermaid sticker). The finale (route `party`), the family party, isn't
 // built yet: it shows `PartySoon`.
-import { use } from 'react'
+import { use, useEffect, useState } from 'react'
+import { surfacesFor } from '../../engine3d/surface'
 import { useStampFlow } from '../../kit/stampFlow'
 import { worldLink } from '../../../router'
 import { useSections } from '../../kit/sections'
@@ -28,12 +29,20 @@ import { PartySoon } from './PartySoon'
 import { SametTrip } from './activities/samet-trip/SametTrip'
 import { saidYes } from './trip/legs/Ask'
 import { MALL_FACTS, NAN_FACTS, SAMET_FACTS, TRIP_FACTS } from './trip/facts'
+import { THAILAND_SURFACES } from './surfaces'
 
 export default function Place(props: PlaceProps) {
   const { meta, activity, backToMap, openActivity } = props
   // Kaylee, Mom and Dad are modelled vinyl toys: their GLBs load before any scene builds (PlaceFrame's Suspense shows
   // Sparkle thinking meanwhile), so every Avatar is her, every Mom the cream unicorn and every Dad the mint one from the
   // first frame.
+  // The scene polish: what Thailand's colors are made of (wood, thatch, grass), set before any scene builds (in the
+  // first render: a scene builds in an effect of its own, which runs before this component's) and dropped on the way out.
+  useState(() => surfacesFor(THAILAND_SURFACES))
+  useEffect(() => {
+    surfacesFor(THAILAND_SURFACES)
+    return () => surfacesFor(null)
+  }, [])
   use(kayleeReady())
   use(momReady())
   use(dadReady())

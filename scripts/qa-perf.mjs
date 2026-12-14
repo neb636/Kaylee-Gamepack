@@ -5,6 +5,7 @@
 //   npm run build && node scripts/qa-perf.mjs            # every section below
 //   node scripts/qa-perf.mjs --only=samet,bike           # names containing either word
 //   node scripts/qa-perf.mjs --label=before              # saves qa-output/perf-before.json; --compare=before diffs against it
+//   node scripts/qa-perf.mjs --query=polish=0            # a switch read before the `#` (here: the scene polish off)
 //   openingMs: the longest frame in the 2.5 s after the world first answers (a build or picture hitch)
 //
 // Headless WebKit draws in software, so its frame times are only a relative signal; calls, triangles, vertices,
@@ -41,6 +42,8 @@ const SECTIONS = [
 const only = flag('only')?.split(',')
 const label = flag('label') ?? 'latest'
 const compare = flag('compare')
+// Switches read before the `#` (`--query=polish=0`: the scene polish off, docs/3d.md).
+const query = flag('query')
 const sections = SECTIONS.filter(([name]) => !only || only.some((w) => name.includes(w)))
 
 // Counts GL work per frame in the page: draws, vertices drawn (count x instances), bytes uploaded, and the rAF callbacks' time.
@@ -103,7 +106,7 @@ try {
     page.on('pageerror', (e) => errors.push(String(e)))
     const t0 = Date.now()
     const sep = hash.includes('?') ? '&' : '?'
-    await page.goto(`${base}${hash}${sep}fps=0`)
+    await page.goto(`${base}${query ? `?${query}` : ''}${hash}${sep}fps=0`)
     // The splash (the first tap unlocks audio), then the story beat if one opens the section.
     await page.getByRole('button', { name: /let's play/i }).click({ timeout: 3000 }).catch(() => {})
     let q = null

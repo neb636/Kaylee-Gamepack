@@ -8,6 +8,7 @@
 // round them, and the far mountains all the way round. Lung Kham, the farmer, is built here too (his look and his ngob).
 import { BackSide, BufferAttribute, CanvasTexture, Color, CylinderGeometry, Euler, ExtrudeGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, Path, PlaneGeometry, Quaternion, RepeatWrapping, RingGeometry, Shape, SRGBColorSpace, Vector2, Vector3, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
+import { bambooSprays, blade, Leaves, plant, planted } from '../../../../../engine3d/foliage'
 import type { Look } from '../../../characters/looks'
 import { bake, blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
@@ -169,6 +170,8 @@ export function sheafParts(at: V3 = [0, 0, 0], s = 1): BufferGeometry[] {
 // ---------------------------------------------------------------- the farm
 
 export function buildFarm(bag: Bag): Farm {
+  // (The scene polish: leaves over the trees' and bushes' balls, engine3d/foliage.ts. Nothing when it's off.)
+  const leaves = new Leaves()
   const root = new Group()
   const ground: BufferGeometry[] = []
   const [A, B, C, D] = PADDIES
@@ -223,7 +226,8 @@ export function buildFarm(bag: Bag): Farm {
     const x = -13 + i * 1.25 + (rnd(i, 31) - 0.5) * 0.5
     if (Math.abs(x) < 0.8 || inTerrace(x, 7.5, 0.5)) continue
     const r = 0.38 + rnd(i, 32) * 0.22
-    ground.push(P.sphere(r, TREES[i % 4], { at: [x, r * 0.55, 7.3 + rnd(i, 33) * 0.4], scale: [1.3, 0.9, 1] }, 12))
+    const at: V3 = [x, r * 0.55, 7.3 + rnd(i, 33) * 0.4]
+    ground.push(P.sphere(r, leaves.over(TREES[i % 4], at, r, { scale: [1.3, 0.9, 1], near: true }), { at, scale: [1.3, 0.9, 1] }, 12))
     if (i % 4 === 1) for (let k = 0; k < 3; k++) ground.push(P.sphere(0.06, ['#FF8FB8', '#FFFFFF', '#FFE27A'][(i + k) % 3], { at: [x - 0.25 + k * 0.25, r * 1.05, 7.3 + r * 0.6] }, 6))
   }
   // Grass tufts and little flowers on the grass round about.
@@ -432,19 +436,34 @@ export function buildFarm(bag: Bag): Farm {
   const banana = new Group()
   banana.position.set(...BANANA)
   banana.userData.pick = 'banana'
-  const leaves: BufferGeometry[] = [P.cyl(0.09, 0.14, 1.2, '#A3C46A', { at: [0, 0.6, 0] }, 10), P.cyl(0.08, 0.1, 0.6, '#93B85E', { at: [0.18, 0.3, 0.1] }, 8)]
-  for (let k = 0; k < 6; k++) {
+  const stem: BufferGeometry[] = [P.cyl(0.09, 0.14, 1.2, '#A3C46A', { at: [0, 0.6, 0] }, 10), P.cyl(0.08, 0.1, 0.6, '#93B85E', { at: [0.18, 0.3, 0.1] }, 8)]
+  for (let k = 0; k < (leaves.on ? 0 : 6); k++) {
     // Each leaf: a long wide blade arching up and out of the top, then drooping at the tip.
     const a = (k / 6) * Math.PI * 2 + 0.3
     const c = k % 2 ? '#7CCB6A' : '#8FD878'
     const lift = 0.55 - (k % 3) * 0.18
     const leaf = [P.sphere(0.5, c, { at: [0, 0, 0.5], scale: [0.34, 0.045, 1] }, 12), P.sphere(0.36, c, { at: [0, -0.14, 1.12], rot: [0.5, 0, 0], scale: [0.34, 0.045, 0.85] }, 10)]
     const m = new Matrix4().makeRotationY(a).multiply(new Matrix4().makeRotationX(-lift)).setPosition(Math.sin(a) * 0.1, 1.3, Math.cos(a) * 0.1)
-    for (const g of leaf) leaves.push(g.applyMatrix4(m))
+    for (const g of leaf) stem.push(g.applyMatrix4(m))
   }
-  leaves.push(P.sphere(0.11, '#9C4F7A', { at: [0.25, 1.0, 0.25], scale: [1, 1.6, 1] }, 10))
-  for (let k = 0; k < 5; k++) leaves.push(P.capsule(0.03, 0.09, '#B6D86A', { at: [0.2 + (k % 3) * 0.05, 1.18 - Math.floor(k / 3) * 0.08, 0.2 + (k % 2) * 0.04], rot: [0.5, 0, -0.4] }))
-  banana.add(solid(merge(leaves), bag))
+  stem.push(P.sphere(0.11, '#9C4F7A', { at: [0.25, 1.0, 0.25], scale: [1, 1.6, 1] }, 10))
+  for (let k = 0; k < 5; k++) stem.push(P.capsule(0.03, 0.09, '#B6D86A', { at: [0.2 + (k % 3) * 0.05, 1.18 - Math.floor(k / 3) * 0.08, 0.2 + (k % 2) * 0.04], rot: [0.5, 0, -0.4] }))
+  banana.add(solid(merge(stem), bag))
+  // (With the polish: real paddles, a pale rib down each and torn edges.)
+  if (leaves.on)
+    banana.add(
+      planted(
+        plant(
+          Array.from({ length: 7 }, (_, k) =>
+            blade({ len: 1.15 + (k % 3) * 0.16, wide: 0.36, lift: [1.4, 0.95, 0.6, 1.15, 0.4][k % 5], droop: [0.9, 1.6, 1.5, 1.7, 1.3][k % 5], seed: 50 + k, color: k % 2 ? '#7CCB6A' : '#8FD878', rib: '#C9EBA0', torn: 0.3, seg: 11, sway: 0.05 })
+              .rotateY((k / 7) * Math.PI * 2 + 0.3)
+              .translate(0, 1.26 + (k % 2) * 0.05, 0),
+          ),
+        ),
+        [{ at: [0, 0, 0], s: 1, c: '#FFFFFF' }],
+        bag,
+      ),
+    )
   banana.add(blobShadow(0.5, bag))
   root.add(banana)
 
@@ -453,6 +472,7 @@ export function buildFarm(bag: Bag): Farm {
   bamboo.position.set(...BAMBOO)
   bamboo.userData.pick = 'bamboo'
   const stalks: BufferGeometry[] = []
+  const tops: { at: V3; h: number }[] = []
   for (let k = 0; k < 7; k++) {
     const a = (k / 7) * Math.PI * 2
     const h = 2.6 + rnd(k, 3) * 1.6
@@ -461,14 +481,17 @@ export function buildFarm(bag: Bag): Farm {
     const bz = Math.cos(a) * 0.22
     const top: V3 = [bx + Math.sin(a) * h * lean, h, bz + Math.cos(a) * h * lean]
     const rot: V3 = [Math.cos(a) * lean, 0, -Math.sin(a) * lean]
+    tops.push({ at: top, h })
     stalks.push(P.cyl(0.045, 0.055, h, '#A6CC6A', { at: [(bx + top[0]) / 2, h / 2, (bz + top[2]) / 2], rot }, 8))
     for (let n = 1; n < 6; n++) stalks.push(P.cyl(0.06, 0.06, 0.03, '#86AE52', { at: [bx + (top[0] - bx) * (n / 6), (h * n) / 6, bz + (top[2] - bz) * (n / 6)], rot }, 8))
-    for (let n = 0; n < 4; n++) {
+    // (With the polish, sprays of narrow leaves down each cane instead of these leaf blobs.)
+    for (let n = 0; n < (leaves.on ? 0 : 4); n++) {
       const la = a + n * 1.6
       stalks.push(P.sphere(0.32, n % 2 ? '#7DC873' : '#6FBF6A', { at: [top[0] + Math.sin(la) * 0.25, h - 0.3 - n * 0.28, top[2] + Math.cos(la) * 0.25], rot: [0.3, la, 0], scale: [0.3, 0.08, 1] }, 8))
     }
   }
   bamboo.add(solid(merge(stalks), bag))
+  if (leaves.on) bamboo.add(bambooSprays(bag, tops, ['#7DC873', '#6FBF6A', '#8AD07E']))
   bamboo.add(blobShadow(0.6, bag))
   root.add(bamboo)
 
@@ -558,15 +581,18 @@ export function buildFarm(bag: Bag): Farm {
     const z = HILL_Z - 0.55 - rnd(i, 22) * 0.6
     const y = hillY(x, z)
     const r = 0.35 + rnd(i, 23) * 0.25
-    fence.push(P.sphere(r, TREES[i % 4], { at: [x, y + r * 0.6, z], scale: [1.3, 0.9, 1] }, 12), P.sphere(r * 0.7, TREES[(i + 2) % 4], { at: [x + r * 0.6, y + r * 0.45, z + 0.1], scale: [1.2, 0.85, 1] }, 10))
+    const big: V3 = [x, y + r * 0.6, z]
+    const small: V3 = [x + r * 0.6, y + r * 0.45, z + 0.1]
+    fence.push(P.sphere(r, leaves.over(TREES[i % 4], big, r, { scale: [1.3, 0.9, 1] }), { at: big, scale: [1.3, 0.9, 1] }, 12), P.sphere(r * 0.7, leaves.over(TREES[(i + 2) % 4], small, r * 0.7, { scale: [1.2, 0.85, 1] }), { at: small, scale: [1.2, 0.85, 1] }, 10))
     if (i % 3 === 0) for (let k = 0; k < 3; k++) fence.push(P.sphere(0.06, ['#FF8FB8', '#FFFFFF', '#FFE27A'][(i + k) % 3], { at: [x - r * 0.4 + k * 0.25, y + r * 1.05, z + r * 0.55] }, 6))
   }
   root.add(solid(merge(fence), bag))
 
   // ---- The hill behind, its trees, and the far mountains all round ----
-  root.add(buildHill(bag))
+  root.add(buildHill(bag, leaves))
   root.add(panorama(bag))
-  root.add(terraces(bag))
+  root.add(terraces(bag, leaves))
+  root.add(leaves.build(bag))
   const mist = lowClouds(bag)
   for (const m of mist) root.add(m)
   const cafeAt: V3 = [DECK.x, DECK.y + 1.4, DECK.z]
@@ -575,7 +601,7 @@ export function buildFarm(bag: Bag): Farm {
 
 // ---------------------------------------------------------------- the hill and the far mountains
 
-function buildHill(bag: Bag) {
+function buildHill(bag: Bag, leaves: Leaves) {
   const W = 64
   const D = 34
   const geo = new PlaneGeometry(W, D, 64, 34).rotateX(-Math.PI / 2)
@@ -609,9 +635,8 @@ function buildHill(bag: Bag) {
     const y = hillY(x, z)
     const s = 0.8 + rnd(i, 13) * 0.7
     parts.push(P.cyl(0.08 * s, 0.11 * s, 0.7 * s, WOOD_DARK, { at: [x, y + 0.3 * s, z] }, 6))
-    parts.push(P.sphere(0.62 * s, TREES[i % 4], { at: [x, y + 1.0 * s, z], scale: [1, 0.95, 1] }, 12))
-    parts.push(P.sphere(0.45 * s, TREES[(i + 1) % 4], { at: [x + 0.32 * s, y + 0.85 * s, z + 0.18 * s] }, 10))
-    parts.push(P.sphere(0.4 * s, TREES[(i + 2) % 4], { at: [x - 0.25 * s, y + 1.35 * s, z - 0.1 * s] }, 10))
+    const balls: [number, V3][] = [[0.62, [x, y + 1.0 * s, z]], [0.45, [x + 0.32 * s, y + 0.85 * s, z + 0.18 * s]], [0.4, [x - 0.25 * s, y + 1.35 * s, z - 0.1 * s]]]
+    balls.forEach(([r, at], k) => parts.push(P.sphere(r * s, leaves.over(TREES[(i + k) % 4], at, r * s, k ? {} : { scale: [1, 0.95, 1] }), { at, scale: k ? undefined : [1, 0.95, 1] }, k ? 10 : 12)))
   }
   return solid(merge(parts), bag)
 }
@@ -620,7 +645,7 @@ function buildHill(bag: Bag) {
  *  set a little further up the hill than the one below (wide fields in front, crowded together at the back). The lower
  *  steps are flooded and freshly planted (blue water, rings of green rows, white glints), the upper ones grown thick and
  *  green, and a few trees on the crown. */
-function terraces(bag: Bag) {
+function terraces(bag: Bag, leaves: Leaves) {
   const allSides: BufferGeometry[] = []
   const allFlat: BufferGeometry[] = []
   for (const [n, t] of TERRACES.entries()) {
@@ -662,8 +687,12 @@ function terraces(bag: Bag) {
       const z = t.z + bz * shift + Math.sin(a) * crown * 0.45
       const s = 0.8 + rnd(i, 60 + n) * 0.5
       sides.push(P.cyl(0.08 * s, 0.11 * s, 0.7 * s, WOOD_DARK, { at: [x, top + 0.3 * s, z] }, 6))
-      sides.push(P.sphere(0.6 * s, TREES[(i + n) % 4], { at: [x, top + 1.0 * s, z] }, 12))
-      sides.push(P.sphere(0.42 * s, TREES[(i + n + 1) % 4], { at: [x + 0.3 * s, top + 0.85 * s, z + 0.15 * s] }, 10))
+      for (const [k, r, at] of [[0, 0.6 * s, [x, top + 1.0 * s, z]], [1, 0.42 * s, [x + 0.3 * s, top + 0.85 * s, z + 0.15 * s]]] as [number, number, V3][]) {
+        // (The leaves go where the push out of round, below, takes the ball.)
+        const [dx, dz] = [at[0] - t.x, at[2] - t.z]
+        const f = 1 + 0.1 * Math.sin(3 * Math.atan2(dz, dx) + n * 2) + 0.05 * Math.sin(5 * Math.atan2(dz, dx) + 1 + n)
+        sides.push(P.sphere(r, leaves.over(TREES[(i + n + k) % 4], [t.x + dx * f, at[1], t.z + dz * f * 0.7], r, { scale: [f, 1, f * 0.7] }), { at }, k ? 10 : 12))
+      }
     }
     // Built round, then pushed out of round so the steps follow the hill's lumps like real contour terraces.
     for (const [list, into] of [[sides, allSides], [flat, allFlat]] as const) {

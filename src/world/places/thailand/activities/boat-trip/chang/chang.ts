@@ -35,6 +35,7 @@ import type { Avatar } from '../../../characters/avatar'
 import type { Member } from '../../../characters/member'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import type { Shot } from '../../../../../engine3d/camera'
+import { DAYLIGHT, setDaylight } from '../../../../../engine3d/look'
 import { photoCamera, snapPhoto } from '../../../../../engine3d/photo'
 import { L } from '../../../lines'
 import { cafeLife, changSfx as sfx, jungleBed } from '../sounds'
@@ -248,6 +249,8 @@ export class Chang extends Stage {
   ) {
     super(renderer, events)
     const { scene, bag } = this
+    // (The scene polish: the elephants have breakfast, the sun still low on the right.)
+    setDaylight(scene, DAYLIGHT.morning, 12)
     // The jungle's birds and cicadas, everywhere at Baan Chang.
     bag.add({ dispose: jungleBed() })
     scene.background = new Color('#BFE6FF')

@@ -33,6 +33,7 @@ One line each; the header comment at the top of every script says how to run it.
 | `qa-samet-walk.mjs` | Koh Samet: does Mom or Dad get stuck following her through the tight spots |
 | `qa-pacing.mjs` | Seconds of talk before her first touch, talk per touch, a play strip (`--video`) |
 | `qa-art.mjs` (+ `qa-art-reviewed.json`) | White patches left inside sprite cutouts; `clear-white.mjs` fixes one in place |
+| `polish-shots.mjs` (+ `polish-scenes.mjs`) | Every Thailand 3D scene with the scene polish off and on, the same moment in each (`--sheet` for side-by-sides; `docs/3d.md`) |
 | `qa-perf.mjs` | How hard each heavy 3D section works: draw calls, triangles, GPU bytes, late shader compiles |
 | `qa-sparkle.mjs` | Sparkle's Safari review and her reference pose exports (`--export-reference`) |
 | `qa-posthog.mjs` | The play-diary events, the performance reports and what a tester or a preview may send, without sending anything to PostHog (CI) |

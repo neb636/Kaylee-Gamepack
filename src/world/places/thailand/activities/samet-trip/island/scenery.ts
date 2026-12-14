@@ -15,10 +15,11 @@
 //   stilt roots at the back of the sand, round granite boulders on the rocky shores (they block her), pink
 //   bougainvillea and flowers along the paths, tufts of beach grass.
 // - `blockers`: circles she slides round (palm trunks, boulders), on a 4 m hash grid.
-import { AdditiveBlending, BackSide, BufferGeometry, Color, Euler, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, Points, PointsMaterial, Quaternion, ShaderMaterial, SphereGeometry, Vector3, type ColorRepresentation } from 'three'
+import { type Object3D, AdditiveBlending, BackSide, BufferGeometry, Color, Euler, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, Points, PointsMaterial, Quaternion, ShaderMaterial, SphereGeometry, Vector3, type ColorRepresentation } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../../engine3d/geo'
 import { Lagoon } from '../../../../../engine3d/lagoon'
+import { setDaylight, type Daylight } from '../../../../../engine3d/look'
 import { Terrain } from '../../../../../engine3d/terrain'
 import { toonGradient } from '../../../../../engine3d/toon'
 import { palmGeo, recolor, rng, stick, xf } from '../../../trip/plants'
@@ -137,6 +138,8 @@ export const DAY: Record<TimeOfDay, Key> = {
 }
 
 const lerpHex = (a: string, b: string, k: number, out = new Color()) => out.set(a).lerp(new Color(b), k)
+/** The island's time of day as the engine's light takes it (update() below fills it in). */
+const DAY_SUN: Daylight = { sun: [3.6, 10, 7.8], shadow: 0.74, soft: 5 }
 
 // ---------------------------------------------------------------- the island
 
@@ -176,7 +179,7 @@ export interface Island {
   /** More things to hide when far (props.ts's tiles). */
   cullable: { g: Group; x: number; z: number }[]
   /** The sky dome and the stars stay round the camera; the clouds drift. */
-  update(dt: number, t: number, camX: number, camZ: number, lights: { ambient: { color: Color; intensity: number }; sun: { color: Color; intensity: number } }): void
+  update(dt: number, t: number, camX: number, camZ: number, lights: { ambient: { color: Color; intensity: number }; sun: { color: Color; intensity: number; parent: Object3D | null } }): void
 }
 
 /** Builds the island. `poked`: places that get their own pokeable plant (kept clear here). */
@@ -529,6 +532,14 @@ export function buildIsland(bag: Bag): Island {
       lights.ambient.intensity *= want.ambK
       lights.sun.color.set(want.light)
       lights.sun.intensity *= want.lightK
+      // The scene polish: the shadows follow the day's sun round (low on the right in the morning, high at noon, long
+      // to the right by evening), kept on the camera's side so faces stay lit, and faint at night.
+      const [sx, sy, sz] = want.sun
+      DAY_SUN.sun[0] = sx * 7.5
+      DAY_SUN.sun[1] = 6 + sy * 7
+      DAY_SUN.sun[2] = 3.4 + Math.max(0, sz) * 4
+      DAY_SUN.shadow = 0.7 - 0.2 * want.lamps
+      if (lights.sun.parent) setDaylight(lights.sun.parent, DAY_SUN, 10)
     },
   }
 }

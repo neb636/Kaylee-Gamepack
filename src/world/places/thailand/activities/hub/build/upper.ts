@@ -10,7 +10,7 @@ import { P } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
 import { DIM } from '../layout'
 import { standingFan } from './ground'
-import { part, poke, scenery, type Kit } from './kit'
+import { part, poke, scenery, type Kit, leafy } from './kit'
 import { railing } from './stairs'
 import { upstairsFloor } from './tiles'
 import { buildWardrobe } from '../wardrobe/furniture'
@@ -75,7 +75,7 @@ export function buildUpper(kit: Kit): Upper {
   rightWall.add(scenery(kit, [P.box(0.15, g1, depth, WALL, { at: [right + 0.075, U + g1 / 2, back / 2] })]))
 
   // ---- The hallway: a plant, the balcony railing over the shop, the railing round the stairwell ----
-  room.add(poke(kit, 'plant', [P.cyl(0.18, 0.13, 0.3, '#EBA27E', { at: [0, 0.15, 0] }), P.sphere(0.24, '#7FCB8F', { at: [0, 0.45, 0] }), ...[0, 2, 4].map((a) => P.sphere(0.06, PAL.hotpink, { at: [Math.cos(a) * 0.18, 0.55, Math.sin(a) * 0.18] }))], [2.1, U, -5.65]))
+  room.add(leafy(kit, (l) => poke(kit, 'plant', [P.cyl(0.18, 0.13, 0.3, '#EBA27E', { at: [0, 0.15, 0] }), P.sphere(0.24, l.over('#7FCB8F', [0, 0.45, 0], 0.24, { near: true }), { at: [0, 0.45, 0] }), ...[0, 2, 4].map((a) => P.sphere(0.06, PAL.hotpink, { at: [Math.cos(a) * 0.18, 0.55, Math.sin(a) * 0.18] }))], [2.1, U, -5.65])))
   const rails: BufferGeometry[] = []
   railing(rails, [left, U, hz + 0.04], [right, U, hz + 0.04])
   // Along the stairwell's right edge (flight 2 comes up it toward the front, so the front edge stays open). Its back

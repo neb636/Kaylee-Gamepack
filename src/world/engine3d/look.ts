@@ -2,6 +2,7 @@ import {
   BackSide, DirectionalLight, FloatType, Mesh, NearestFilter, RedFormat, ShaderChunk, ShaderLib, MeshToonMaterial, Vector3,
   WebGLRenderTarget, type Camera, type Material, type Object3D, type Scene, type WebGLRenderer,
 } from 'three'
+import { polish } from './polish'
 
 // The study blended two finished sRGB pictures. Shade the same surface both ways in one draw,
 // then blend in display space before fog and the shared contact pass. No second world or camera.
@@ -159,6 +160,40 @@ export function onlyCasters(world: Object3D, ...roots: Object3D[]) {
   world.userData.daylightCasters = roots
 }
 
+/** A time of day for a walking scene (the scene polish, polish.ts): where the sun stands from what it lights (x right,
+ *  y up, z toward the usual camera: lower and further to one side throws longer shadows), how dark its shadow is
+ *  (0..1) and how soft the shadow's edge (in shadow pixels). The light's brightness and color stay the scene's own. */
+export interface Daylight {
+  sun: [number, number, number]
+  shadow: number
+  soft: number
+}
+/** The times of day. Gentle on purpose: a shadow a child can see, never a hard black one. */
+export const DAYLIGHT = {
+  /** The sun still low on the right: long soft shadows to the left. */
+  morning: { sun: [6.6, 9, 4.6], shadow: 0.7, soft: 5 },
+  /** High sun: short shadows pooled under things. */
+  noon: { sun: [3.6, 10, 7.8], shadow: 0.66, soft: 5 },
+  /** The sun coming down on the left: long shadows to the right. */
+  afternoon: { sun: [-6.6, 9, 4.6], shadow: 0.7, soft: 5 },
+  /** Rain cloud: light from everywhere, only a soft pool of shade under things. */
+  rainy: { sun: [2.4, 10, 5.4], shadow: 0.56, soft: 8 },
+} satisfies Record<string, Daylight>
+
+/**
+ * Gives a walking scene its time of day and how far its shadows reach (meters each way from where its sun looks: wide
+ * enough for the whole view, since a stronger shadow that stops at the edge of a small box shows). Call it while the
+ * world is built, and again whenever the time changes (every frame is fine). Nothing with the polish off: the scene
+ * keeps the usual light.
+ */
+export function setDaylight(world: Object3D, time: Daylight, reach?: number) {
+  if (!polish('light')) return
+  world.userData.daylight = time
+  if (reach) world.userData.daylightReach = reach
+}
+
+const timeSun = new Vector3()
+
 /** Before warmup and each draw, include new actors and material swaps. Some scenes, such as
  * the floating board games upstairs, put a second sun on a separate camera layer. */
 export function prepareDaylight(world: Object3D, camera: Camera) {
@@ -166,13 +201,30 @@ export function prepareDaylight(world: Object3D, camera: Camera) {
   softSun.value.copy(defaultSun)
   const only = world.userData.daylightCasters as Object3D[] | undefined
   if (only) for (const root of only) root.traverse((o) => casters.add(o))
+  const time = board.value ? undefined : (world.userData.daylight as Daylight | undefined)
   world.traverseVisible((o) => {
     if (o instanceof DirectionalLight && o.layers.test(camera.layers)) {
       // makeLights.follow moves the target every frame. Keep authored angles on the road, at sea and at night.
-      const direction = board.value ? mapSun : walkingSun
+      const direction = board.value ? mapSun : time ? timeSun.set(...time.sun) : walkingSun
       offset.subVectors(o.position, o.target.position)
-      if (offset.distanceToSquared(defaultSun) < 1e-8) o.position.copy(o.target.position).add(direction)
-      else if (offset.distanceToSquared(direction) > 1e-8) softSun.value.copy(offset)
+      // (A sun this put somewhere for an earlier time of day moves with the time.)
+      const ours = o.userData.daylightAt as Vector3 | undefined
+      if (offset.distanceToSquared(defaultSun) < 1e-8 || (ours && offset.distanceToSquared(ours) < 1e-8)) {
+        o.position.copy(o.target.position).add(direction)
+        o.userData.daylightAt = (ours ?? new Vector3()).copy(direction)
+      } else if (offset.distanceToSquared(direction) > 1e-8) softSun.value.copy(offset)
+      if (time) {
+        o.shadow.intensity = time.shadow
+        o.shadow.radius = time.soft
+        const reach = world.userData.daylightReach as number | undefined
+        const box = o.shadow.camera
+        if (reach && box.right !== reach) {
+          Object.assign(box, { left: -reach, right: reach, top: reach, bottom: -reach })
+          box.updateProjectionMatrix()
+          // (A wider reach has bigger shadow pixels: the nudge off the surface grows with them, a little.)
+          o.shadow.normalBias = 0.018 * Math.sqrt(reach / 4.8)
+        }
+      }
       return
     }
     if (!(o instanceof Mesh)) return
@@ -196,7 +248,8 @@ export function prepareDaylight(world: Object3D, camera: Camera) {
     o.receiveShadow = true
     // Clouds floating above a miniature board should never shade the entire map.
     if (board.value && !aboveBoard.has(o)) aboveBoard.set(o, o.getWorldPosition(position).y >= 1.2)
-    o.castShadow = opaque && !(board.value && aboveBoard.get(o)) && (!only || casters.has(o))
+    // (`userData.castShadow = false`: leaves, which take the shadow of what they grow on and cast none themselves.)
+    o.castShadow = opaque && o.userData.castShadow !== false && !(board.value && aboveBoard.get(o)) && (!only || casters.has(o))
   })
 }
 

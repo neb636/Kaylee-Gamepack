@@ -12,6 +12,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Bag } from './dispose'
 import { canGlow } from './glow'
 import { radialAlpha, softTexture } from './softTexture'
+import { evenGrain, grainByColor, surfaceToon } from './surface'
 import { toon } from './toon'
 
 export type V3 = [number, number, number]
@@ -36,8 +37,10 @@ export function bake(g: BufferGeometry, c: ColorRepresentation, o: PartOpts = {}
   const geo = g.index && !indexed ? g.toNonIndexed() : g
   if (geo !== g) g.dispose()
   for (const name of Object.keys(geo.attributes)) if (name !== 'position' && name !== 'normal') geo.deleteAttribute(name)
-  geo.applyMatrix4(placeMatrix(o))
   color.set(c)
+  // (The scene polish: a part in a color the open place calls wood or grass remembers its own shape, surface.ts.)
+  grainByColor(geo, color)
+  geo.applyMatrix4(placeMatrix(o))
   const n = geo.attributes.position.count
   const rgb = new Float32Array(n * 3)
   for (let i = 0; i < n; i++) rgb.set([color.r, color.g, color.b], i * 3)
@@ -141,6 +144,7 @@ export function merge(parts: BufferGeometry[]): BufferGeometry {
   // The primitives (P) come indexed: each corner shaded once, not once per triangle that shares it. A plain-triangle
   // part (one baked by hand, an extrusion) gets the simple index that draws it the same, so every part matches.
   if (parts.some((p) => p.index)) for (const p of parts) if (!p.index) p.setIndex(serial(p.attributes.position.count))
+  evenGrain(parts)
   const merged = mergeGeometries(parts, false)
   for (const p of parts) p.dispose()
   if (!merged) throw new Error('merge: parts have different attributes')
@@ -161,7 +165,7 @@ const serial = (n: number) => {
  */
 export function solid(geometry: BufferGeometry, bag: Bag, glows = true): Group {
   const g = new Group()
-  g.add(new Mesh(bag.add(geometry), toon('#ffffff', true)))
+  g.add(new Mesh(bag.add(geometry), geometry.attributes.grain ? surfaceToon() : toon('#ffffff', true)))
   if (glows) canGlow(geometry)
   return g
 }

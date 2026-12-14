@@ -37,6 +37,7 @@ import { L } from '../../../lines'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import type { Shot } from '../../../../../engine3d/camera'
 import { solid } from '../../../../../engine3d/geo'
+import { DAYLIGHT, setDaylight } from '../../../../../engine3d/look'
 import { PAL } from '../../../../../engine3d/toon'
 import { Stage, type AnchorSpot, type LegEvents } from '../../../trip/legs/stage'
 import { Floaters } from '../mushrooms/fx'
@@ -250,6 +251,8 @@ export class SaltHut extends Stage {
 
   constructor(renderer: WebGLRenderer, private ev: SaltEvents, start: { round: Round }) {
     super(renderer, ev)
+    // (The scene polish: Bo Kluea in the rainy season, soft light from a grey sky.)
+    setDaylight(this.scene, DAYLIGHT.rainy, 12)
     this.bag.add({ dispose: villageBed() })
     const { scene, bag } = this
     scene.background = new Color('#DCE0EC')

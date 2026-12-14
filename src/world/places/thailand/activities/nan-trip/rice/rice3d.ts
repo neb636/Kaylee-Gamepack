@@ -48,6 +48,7 @@ import type { Shot } from '../../../../../engine3d/camera'
 import { Letterbox } from '../../../../../engine3d/cinema'
 import { FilmPlayer, type FilmState } from '../../../../../engine3d/film'
 import { merge, P, solid } from '../../../../../engine3d/geo'
+import { DAYLIGHT, setDaylight } from '../../../../../engine3d/look'
 import { photoCamera, snapPhoto } from '../../../../../engine3d/photo'
 import { PAL } from '../../../../../engine3d/toon'
 import { THAI_TUNE } from '../../../tune'
@@ -574,6 +575,7 @@ export class RiceFarm extends Stage {
     const r0 = start.round
     const r: Round = r0 === 'story' ? 'plant' : r0 === 'nest' ? 'harvest' : r0 === 'share' ? 'thresh' : r0
     this.round = r0
+    this.sunFor(r0)
     this.phase = r === 'thresh' ? 'thresh' : r === 'deck' ? 'deck' : 'farm'
     if (r === 'plant') this.flood(this.paddies[0], true)
     else for (const s of this.paddies) this.flood(s, true)
@@ -724,8 +726,14 @@ export class RiceFarm extends Stage {
     this.kaylee.wear(r !== 'deck' ? ['ngob'] : [])
   }
 
+  /** The farm's day (the scene polish): planted in the morning, grown by noon, cut and threshed in the afternoon. */
+  private sunFor(r: Round) {
+    setDaylight(this.scene, r === 'story' || r === 'plant' ? DAYLIGHT.morning : r === 'grow' ? DAYLIGHT.noon : DAYLIGHT.afternoon, 11)
+  }
+
   private setRound(r: Round) {
     this.round = r
+    this.sunFor(r)
     this.roundAt = this.time
     this.kitFor(r)
     this.ev.round(r)

@@ -2,16 +2,21 @@
 // the grain heads that come out on top and droop as they ripen, and the short stubble left when she cuts it. Each hill's
 // look is set by rice3d.ts every frame: how big, which way it leans (wind, a droopy dry seedling, Kaylee wading past),
 // and its colors.
-import { Color, InstancedMesh, Matrix4, Quaternion, Vector3, type BufferGeometry } from 'three'
+// With the scene polish (engine3d/polish.ts, its `rice` part) the three shapes are finer: long blades that rise and
+// arch over, small plump grains in pairs along four bending plumes, and they sway a little in the wind.
+import { Color, CylinderGeometry, InstancedMesh, Matrix4, Quaternion, SphereGeometry, Vector3, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
+import { blade, leafToon, plant, windy, woody } from '../../../../../engine3d/foliage'
 import { merge, P } from '../../../../../engine3d/geo'
+import { polish } from '../../../../../engine3d/polish'
 import { toon } from '../../../../../engine3d/toon'
 
 /** One shape for many hills: drawn in one go. */
 export class Instanced {
   readonly mesh: InstancedMesh
   constructor(geo: BufferGeometry, count: number, bag: Bag) {
-    this.mesh = new InstancedMesh(bag.add(geo), toon('#ffffff', true), count)
+    // (The polished shapes carry a tint and a sway per corner: the leaf material reads them.)
+    this.mesh = geo.attributes.sway ? windy(new InstancedMesh(bag.add(geo), leafToon(), count)) : new InstancedMesh(bag.add(geo), toon('#ffffff', true), count)
     this.mesh.frustumCulled = false
     for (let i = 0; i < count; i++) this.mesh.setColorAt(i, new Color('#ffffff'))
   }
@@ -30,6 +35,14 @@ export class Instanced {
 
 /** A clump of leaf blades, 1 m tall (scaled down to a seedling): flat tapering leaves fanning out from the base. */
 export function bladesGeometry() {
+  if (polish('rice'))
+    return plant(
+      Array.from({ length: 15 }, (_, k) => {
+        // Long narrow blades: the middle three stand, the rest rise and arch out all round.
+        const g = blade({ len: 0.95 + ((k * 37) % 10) * 0.022, wide: 0.05, lift: k < 3 ? 1.53 : 1.47 - (k % 4) * 0.07, droop: k < 3 ? 0.4 : 0.8 + (k % 3) * 0.4, seed: 200 + k, seg: 4, thin: true, sway: 0.02 })
+        return g.rotateY((k / 15) * Math.PI * 2 + (k % 2) * 0.3).translate(Math.sin(k * 2.4) * 0.03, 0, Math.cos(k * 2.4) * 0.03)
+      }),
+    )
   const parts: BufferGeometry[] = []
   const n = 11
   for (let i = 0; i < n; i++) {
@@ -46,6 +59,23 @@ export function bladesGeometry() {
 /** The grain heads on a 1 m clump: three panicles rising out of the top and bending over, fat beads of grain along
  *  them. */
 export function headsGeometry() {
+  if (polish('rice')) {
+    // Four heavy plumes bending over, small plump grains in pairs all along them.
+    const grains: BufferGeometry[] = []
+    for (let k = 0; k < 4; k++) {
+      const turn = (k / 4) * Math.PI * 2 + 0.5
+      const dx = Math.sin(turn)
+      const dz = Math.cos(turn)
+      for (let j = 0; j < 7; j++) {
+        const a = 0.2 + j * 0.36
+        const out = 0.03 + (1 - Math.cos(a)) * 0.13
+        const y = 0.88 + Math.sin(a) * 0.14
+        const s = (j % 2 ? 1 : -1) * 0.016
+        grains.push(woody(new SphereGeometry(0.034 - j * 0.0015, 5, 3), j % 2 ? '#FFFFFF' : '#F1E6D2', { at: [dx * out + dz * s, y, dz * out - dx * s], scale: [0.85, 1.5, 0.85], tint: 1, sway: 0.02 }))
+      }
+    }
+    return plant(grains)
+  }
   const parts: BufferGeometry[] = []
   for (let k = 0; k < 3; k++) {
     const turn = (k / 3) * Math.PI * 2 + 0.5
@@ -65,6 +95,13 @@ export function headsGeometry() {
 
 /** What's left after the sickle: a ring of short cut stalks, 1 m tall (scaled to a few centimeters). */
 export function stubbleGeometry() {
+  if (polish('rice'))
+    return plant(
+      Array.from({ length: 9 }, (_, i) => {
+        const a = (i / 9) * Math.PI * 2
+        return woody(new CylinderGeometry(0.018, 0.022, 1, 5), '#FFFFFF', { at: [Math.sin(a) * 0.06, 0.5, Math.cos(a) * 0.06], tint: 1 })
+      }),
+    )
   const parts: BufferGeometry[] = []
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2

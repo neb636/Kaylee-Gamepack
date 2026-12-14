@@ -12,6 +12,7 @@ import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3, type BufferGeom
 import { bell, clamp } from '../../../../../../sdk'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import type { Shot } from '../../../../../engine3d/camera'
+import { Leaves } from '../../../../../engine3d/foliage'
 import { merge, P, solid } from '../../../../../engine3d/geo'
 import { photoCamera } from '../../../../../engine3d/photo'
 import { swell } from '../../../../../engine3d/water'
@@ -67,7 +68,7 @@ const MANGROVE_BARK = '#8C6A55'
 
 /** A mangrove standing on its stilt roots at (x, z), leaning a little along (lx, lz): roots arching from the trunk out
  *  and down into the water, a crooked trunk that forks, a lumpy crown in several clumps, and seed pods hanging under it. */
-function mangroveGeo(R: () => number, x: number, z: number, lx: number, lz: number, s: number): BufferGeometry[] {
+function mangroveGeo(R: () => number, x: number, z: number, lx: number, lz: number, s: number, leaves: Leaves): BufferGeometry[] {
   const out: BufferGeometry[] = []
   const v = (dx: number, y: number, dz: number) => new Vector3(x + dx * s, y * s, z + dz * s)
   // The stilt roots: from the trunk, out in an arch, down into the water.
@@ -96,9 +97,12 @@ function mangroveGeo(R: () => number, x: number, z: number, lx: number, lz: numb
   clumps.push(v(lx * 0.4, 3.5, lz * 0.4))
   clumps.forEach((c, k) => {
     const r = (k === clumps.length - 1 ? 1.25 : 0.95 + R() * 0.3) * s
-    out.push(P.sphere(r, MANGROVE_LEAVES[k % MANGROVE_LEAVES.length], { at: [c.x, c.y, c.z], scale: [1.15, 0.62, 1.05], rot: [0, R() * 3, 0] }, 8))
+    // (With the scene polish, leaves over each clump: engine3d/foliage.ts.)
+    const turn = R() * 3
+    out.push(P.sphere(r, leaves.over(MANGROVE_LEAVES[k % MANGROVE_LEAVES.length], [c.x, c.y, c.z], r, { scale: [1.15, 0.62, 1.05], rot: [0, turn, 0] }), { at: [c.x, c.y, c.z], scale: [1.15, 0.62, 1.05], rot: [0, turn, 0] }, 8))
     const ta = R() * Math.PI * 2
-    out.push(P.sphere(r * 0.5, MANGROVE_LEAVES[(k + 2) % MANGROVE_LEAVES.length], { at: [c.x + Math.sin(ta) * r * 0.75, c.y + r * 0.25, c.z + Math.cos(ta) * r * 0.75], scale: [1, 0.7, 1] }, 7))
+    const tuft: [number, number, number] = [c.x + Math.sin(ta) * r * 0.75, c.y + r * 0.25, c.z + Math.cos(ta) * r * 0.75]
+    out.push(P.sphere(r * 0.5, leaves.over(MANGROVE_LEAVES[(k + 2) % MANGROVE_LEAVES.length], tuft, r * 0.5, { scale: [1, 0.7, 1] }), { at: tuft, scale: [1, 0.7, 1] }, 7))
   })
   // Long seed pods (propagules) hanging under the leaves, ready to drop and plant themselves in the mud.
   for (let k = 0; k < 4; k++) {
@@ -201,6 +205,7 @@ export class CaveStop implements BayPart {
 
     // ---- Inside the hong: mangroves standing on their roots round the edge, and the mud bank ----
     const mangroves: BufferGeometry[] = []
+    const leaves = new Leaves()
     const R = rng(4040)
     for (let i = 0; i < 14; i++) {
       const a = (i / 14) * Math.PI * 2 + 0.3
@@ -208,7 +213,7 @@ export class CaveStop implements BayPart {
       const x = HONG.x + Math.sin(a) * (HONG.inner - 1.5)
       const z = HONG.z + Math.cos(a) * (HONG.inner - 1.5)
       // Leaning in toward the lagoon's middle, away from the cliff.
-      mangroves.push(...mangroveGeo(R, x, z, -Math.sin(a), -Math.cos(a), 0.85 + R() * 0.35))
+      mangroves.push(...mangroveGeo(R, x, z, -Math.sin(a), -Math.cos(a), 0.85 + R() * 0.35, leaves))
     }
     // Baby mangroves sprouting in the shallows by the mud bank.
     for (let k = 0; k < 6; k++) {
@@ -219,6 +224,7 @@ export class CaveStop implements BayPart {
     }
     mangroves.push(P.cyl(5, 5.5, 0.4, '#B98E6E', { at: [BANK.x, 0.05, BANK.z], scale: [1, 1, 0.6] }, 14))
     scene.add(solid(merge(mangroves), bag))
+    scene.add(leaves.build(bag))
     // ---- Its animals ----
     this.crabs = [0, 1, 2].map((i) => {
       const c = buildCrab(bag)

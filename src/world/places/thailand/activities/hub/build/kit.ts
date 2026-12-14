@@ -2,6 +2,7 @@
 // ('fridge.hinge', 'fan.blades'...), and the walls the cutaway lowers.
 import { Group, type BufferGeometry, type Object3D } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
+import { Leaves } from '../../../../../engine3d/foliage'
 import { merge, solid, type V3 } from '../../../../../engine3d/geo'
 
 export interface Kit {
@@ -22,6 +23,18 @@ export function poke(kit: Kit, id: string, parts: BufferGeometry[], at: V3, opts
   g.userData.pick = id
   kit.pokes.set(id, g)
   return g
+}
+
+/**
+ * A potted plant: `make` builds it, wrapping the color of each ball of leaves with `leaves.over(...)` (in the plant's
+ * own space, `near: true`), and with the scene polish real leaves grow over those balls and move with the plant
+ * (engine3d/foliage.ts). Without it, the plant is as `make` built it.
+ */
+export function leafy<T extends Object3D>(kit: Kit, make: (leaves: Leaves) => T): T {
+  const leaves = new Leaves()
+  const plant = make(leaves)
+  if (leaves.on) plant.add(leaves.build(kit.bag))
+  return plant
 }
 
 /** A named moving part (a hinge, blades, a paw), pivoting at `at` inside its parent. `glows`: as in `solid`. */

@@ -6,6 +6,7 @@
 // one on the Nan roads) putters past now and then, on the far lane (Thailand drives on the left).
 import { BackSide, CanvasTexture, CylinderGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, RingGeometry, SRGBColorSpace } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
+import { bambooSprays, Leaves } from '../../../../../engine3d/foliage'
 import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
 import { buildScooter, type Local } from '../../../trip/vehicles/locals'
@@ -219,13 +220,21 @@ export function buildVillage(bag: Bag): Village {
     }
   root.add(solid(merge(wires), bag))
   // ---- Banana plants, bamboo and trees behind the houses and round the hut ----
+  // (The scene polish: leaves over the trees' balls, and sprays of leaves down the bamboo. engine3d/foliage.ts)
+  const leaves = new Leaves()
+  /** Each bamboo cane: where it stands, how tall, how it leans. */
+  const canes = Array.from({ length: 7 }, (_, i) => ({ x: 9.0 + rnd(i, 4) * 0.8, z: hz + 1.2 + rnd(i, 5) * 0.6, h: 3.6 + rnd(i, 3) * 1.2, lean: (rnd(i, 6) - 0.5) * 0.3 }))
   const green = [
     // Round trees behind the houses.
-    ...([[-8.6, -7.6, 1.5], [-3.0, -7.4, 1.2], [3.2, -8.0, 1.6], [9.6, -7.0, 1.3], [-11.5, -6.0, 1.4], [12.0, -5.5, 1.6]] as V3[]).flatMap(([x, z, r], i) => [
-      P.cyl(0.1, 0.13, 1.8, '#8E6A5C', { at: [x, 0.9, z] }, 6),
-      P.sphere(r, i % 2 ? '#5FA878' : '#6CB884', { at: [x, 1.8 + r * 0.55, z], scale: [1, 0.85, 1] }, 12),
-      P.sphere(r * 0.7, i % 2 ? '#6CB884' : '#7EC48E', { at: [x + r * 0.5, 2.1 + r * 0.5, z + 0.3] }, 10),
-    ]),
+    ...([[-8.6, -7.6, 1.5], [-3.0, -7.4, 1.2], [3.2, -8.0, 1.6], [9.6, -7.0, 1.3], [-11.5, -6.0, 1.4], [12.0, -5.5, 1.6]] as V3[]).flatMap(([x, z, r], i) => {
+      const big: V3 = [x, 1.8 + r * 0.55, z]
+      const small: V3 = [x + r * 0.5, 2.1 + r * 0.5, z + 0.3]
+      return [
+        P.cyl(0.1, 0.13, 1.8, '#8E6A5C', { at: [x, 0.9, z] }, 6),
+        P.sphere(r, leaves.over(i % 2 ? '#5FA878' : '#6CB884', big, r, { scale: [1, 0.85, 1] }), { at: big, scale: [1, 0.85, 1] }, 12),
+        P.sphere(r * 0.7, leaves.over(i % 2 ? '#6CB884' : '#7EC48E', small, r * 0.7), { at: small }, 10),
+      ]
+    }),
     // Banana plants: a trunk and big drooping leaves.
     ...([[-3.3, -4.0], [-7.4, -4.4], [4.0, -4.5], [-4.6, 1.6], [4.4, 1.5]] as [number, number][]).flatMap(([x, z], i) => [
       P.cyl(0.08, 0.11, 1.3, '#9CB06E', { at: [x, 0.65, z] }, 8),
@@ -235,10 +244,19 @@ export function buildVillage(bag: Bag): Village {
       }),
     ]),
     // A clump of bamboo on the right, beside the stilt house.
-    ...Array.from({ length: 7 }, (_, i) => P.cyl(0.05, 0.06, 3.6 + rnd(i, 3) * 1.2, i % 2 ? '#9CC46E' : '#86B65E', { at: [9.0 + rnd(i, 4) * 0.8, 1.9, hz + 1.2 + rnd(i, 5) * 0.6], rot: [0, 0, (rnd(i, 6) - 0.5) * 0.3] }, 6)),
-    ...Array.from({ length: 6 }, (_, i) => P.sphere(0.5, '#8CCB78', { at: [9.0 + rnd(i, 7) * 1.4 - 0.3, 3.4 + rnd(i, 8) * 1.2, hz + 1.3 + rnd(i, 9) * 0.6], scale: [1.4, 0.45, 0.8] }, 8)),
+    ...canes.map((c, i) => P.cyl(0.05, 0.06, c.h, i % 2 ? '#9CC46E' : '#86B65E', { at: [c.x, 1.9, c.z], rot: [0, 0, c.lean] }, 6)),
+    // (Its leaves: blobs, or with the polish the sprays below.)
+    ...Array.from({ length: leaves.on ? 0 : 6 }, (_, i) => P.sphere(0.5, '#8CCB78', { at: [9.0 + rnd(i, 7) * 1.4 - 0.3, 3.4 + rnd(i, 8) * 1.2, hz + 1.3 + rnd(i, 9) * 0.6], scale: [1.4, 0.45, 0.8] }, 8)),
   ]
   root.add(solid(merge(green), bag))
+  root.add(leaves.build(bag))
+  if (leaves.on) {
+    // (The sprays hang from each cane's top, measured from the clump's foot.)
+    const foot: V3 = [9.4, 0, hz + 1.5]
+    const sprays = bambooSprays(bag, canes.map((c) => ({ at: [c.x - Math.sin(c.lean) * (c.h / 2) - foot[0], 1.9 + Math.cos(c.lean) * (c.h / 2), c.z - foot[2]], h: c.h })), ['#8CCB78', '#7CC06E', '#9AD486'], { size: 1.25 })
+    sprays.position.set(...foot)
+    root.add(sprays)
+  }
   // ---- The mountains, with low cloud lying on them ----
   const sky = panorama(bag)
   root.add(sky)

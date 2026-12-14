@@ -131,7 +131,10 @@ Unfinished work can merge to main behind a PostHog feature flag, so the live sit
   100%), add the key to `FLAGS`, check it with `useFlag()`. **Shipping it:** delete the check and the `FLAGS`
   entry, then delete the flag in PostHog.
 
-No flags are in use right now.
+In use now:
+
+- `thailand-scene-polish`: Thailand's scene polish (leafy trees and bamboo, wood grain, a little grass texture,
+  finer rice, softer and stronger shadows by time of day). `docs/3d.md`, Scene polish.
 
 ## Asking it
 

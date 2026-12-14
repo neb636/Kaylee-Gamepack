@@ -10,7 +10,7 @@ import { bake, P, sculpt, solidMix, type V3 } from '../../../../../engine3d/geo'
 import { PAL, toon, toonGradient } from '../../../../../engine3d/toon'
 import { CHROME, SCOOTER_LAMP, SCOOTER_WHEELS, scooterParts, wheelParts } from '../../../trip/vehicles/locals'
 import { DIM } from '../layout'
-import { part, poke, scenery, type Kit } from './kit'
+import { part, poke, scenery, type Kit, leafy } from './kit'
 
 const ROAD = '#CFC8E3'
 const WALK = '#EEE7F8'
@@ -170,7 +170,7 @@ export function buildStreet(kit: Kit): Street {
   for (let i = 0; i <= 15; i++) rail.push(P.box(0.05, 0.9, 0.05, PAL.cream, { at: [-bw / 2 + 0.05 + (i * (bw - 0.1)) / 15, U + 0.45, BALCONY - 0.04] }))
   rail.push(P.box(bw, 0.08, 0.1, PAL.cream, { at: [0, U + 0.92, BALCONY - 0.04] }), P.box(0.08, 0.08, BALCONY, PAL.cream, { at: [-bw / 2 + 0.02, U + 0.92, BALCONY / 2] }), P.box(0.08, 0.08, BALCONY, PAL.cream, { at: [bw / 2 - 0.02, U + 0.92, BALCONY / 2] }))
   balcony.add(scenery(kit, [P.box(bw + 0.2, 0.18, BALCONY + 0.04, AGONG_WALL, { at: [0, U - 0.09, BALCONY / 2] })]), scenery(kit, rail))
-  balcony.add(scenery(kit, [P.cyl(0.18, 0.13, 0.3, POT, { at: [1.9, U + 0.15, 0.36] }), P.sphere(0.24, LEAF, { at: [1.9, U + 0.45, 0.36] }), ...[0, 2, 4].map((a) => P.sphere(0.06, PAL.hotpink, { at: [1.9 + Math.cos(a) * 0.18, U + 0.55, 0.36 + Math.sin(a) * 0.18] }))]))
+  balcony.add(leafy(kit, (l) => scenery(kit, [P.cyl(0.18, 0.13, 0.3, POT, { at: [1.9, U + 0.15, 0.36] }), P.sphere(0.24, l.over(LEAF, [1.9, U + 0.45, 0.36], 0.24, { near: true }), { at: [1.9, U + 0.45, 0.36] }), ...[0, 2, 4].map((a) => P.sphere(0.06, PAL.hotpink, { at: [1.9 + Math.cos(a) * 0.18, U + 0.55, 0.36 + Math.sin(a) * 0.18] }))])))
 
   // ---- Roof: slab, parapet, water tank ----
   roof.add(
@@ -209,8 +209,8 @@ export function buildStreet(kit: Kit): Street {
   props.add(spiritHouse(kit), motorbike(kit), cat(kit), tukTuk(kit))
   // (The spirit house, the basil and the cat stand on the step; the two pots stand in the doorway, on the sill.)
   props.add(
-    poke(kit, 'pot-left', [P.cyl(0.24, 0.17, 0.42, POT, { at: [0, 0.21, 0] }), P.sphere(0.3, LEAF, { at: [0, 0.62, 0] }), ...[0, 1.2, 2.4, 3.6, 4.8].map((a) => P.sphere(0.09, PAL.hotpink, { at: [Math.cos(a) * 0.24, 0.7 + (a % 2) * 0.1, Math.sin(a) * 0.24] }))], [-2.2, SILL_TOP, 0.4]),
-    poke(kit, 'pot-right', [P.cyl(0.24, 0.17, 0.42, POT, { at: [0, 0.21, 0] }), P.cyl(0.04, 0.05, 0.4, '#B98A6A', { at: [0, 0.6, 0] }), P.sphere(0.34, LEAF, { at: [0, 0.95, 0] }), ...[0.5, 2.2, 4].map((a) => P.sphere(0.07, '#D4F07A', { at: [Math.cos(a) * 0.3, 0.95, Math.sin(a) * 0.3] }))], [2.2, SILL_TOP, 0.4]),
+    leafy(kit, (l) => poke(kit, 'pot-left', [P.cyl(0.24, 0.17, 0.42, POT, { at: [0, 0.21, 0] }), P.sphere(0.3, l.over(LEAF, [0, 0.62, 0], 0.3, { near: true }), { at: [0, 0.62, 0] }), ...[0, 1.2, 2.4, 3.6, 4.8].map((a) => P.sphere(0.09, PAL.hotpink, { at: [Math.cos(a) * 0.24, 0.7 + (a % 2) * 0.1, Math.sin(a) * 0.24] }))], [-2.2, SILL_TOP, 0.4])),
+    leafy(kit, (l) => poke(kit, 'pot-right', [P.cyl(0.24, 0.17, 0.42, POT, { at: [0, 0.21, 0] }), P.cyl(0.04, 0.05, 0.4, '#B98A6A', { at: [0, 0.6, 0] }), P.sphere(0.34, l.over(LEAF, [0, 0.95, 0], 0.34, { near: true }), { at: [0, 0.95, 0] }), ...[0.5, 2.2, 4].map((a) => P.sphere(0.07, '#D4F07A', { at: [Math.cos(a) * 0.3, 0.95, Math.sin(a) * 0.3] }))], [2.2, SILL_TOP, 0.4])),
     poke(kit, 'basil', [P.cyl(0.2, 0.15, 0.3, POT, { at: [0, 0.15, 0] }), ...[0, 2.1, 4.2].map((a) => P.sphere(0.13, '#6FBF7F', { at: [Math.cos(a) * 0.1, 0.4, Math.sin(a) * 0.1] }))], [-7.0, STEP_H, 0.45]),
   )
 

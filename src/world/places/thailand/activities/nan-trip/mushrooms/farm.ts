@@ -11,6 +11,7 @@ import { CanvasTexture, CircleGeometry, DoubleSide, Group, Mesh, MeshBasicMateri
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
 import type { Look } from '../../../characters/looks'
 import type { Bag } from '../../../../../engine3d/dispose'
+import { Leaves } from '../../../../../engine3d/foliage'
 import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
 import { BACK_Z, BAG_R, BAG_Y, BAGS, BEAM_Y, BULB, DOG, DOOR, DRIP, EATERS, FARMER_AT, GECKO, OVEN, PIZZA, PLATE_R, PLATE_Z, RACK, RAIL_Z, SEAT_Z, SEATS, SIGN, TABLE, TX, type EaterId } from './layout'
@@ -320,14 +321,16 @@ function hillsTexture(bag: Bag) {
 }
 
 /** A round tree: a trunk and a few balls of leaves. */
-function tree(x: number, y: number, z: number, s: number, i: number): BufferGeometry[] {
+function tree(leaves: Leaves, x: number, y: number, z: number, s: number, i: number): BufferGeometry[] {
   const g = GREENS[i % GREENS.length]
   const g2 = GREENS[(i + 2) % GREENS.length]
+  // (With the scene polish, leaves over each ball: engine3d/foliage.ts.)
+  const ball = (r: number, c: string, at: [number, number, number], seg: number) => P.sphere(r, leaves.over(c, at, r), { at }, seg)
   return [
     P.cyl(0.06 * s, 0.09 * s, 0.7 * s, '#8C6248', { at: [x, y + 0.35 * s, z] }, 7),
-    P.sphere(0.42 * s, g, { at: [x, y + 0.95 * s, z] }, 12),
-    P.sphere(0.3 * s, g2, { at: [x + 0.3 * s, y + 0.8 * s, z + 0.1 * s] }, 10),
-    P.sphere(0.28 * s, g2, { at: [x - 0.3 * s, y + 0.78 * s, z - 0.05 * s] }, 10),
+    ball(0.42 * s, g, [x, y + 0.95 * s, z], 12),
+    ball(0.3 * s, g2, [x + 0.3 * s, y + 0.8 * s, z + 0.1 * s], 10),
+    ball(0.28 * s, g2, [x - 0.3 * s, y + 0.78 * s, z - 0.05 * s], 10),
   ]
 }
 
@@ -388,6 +391,7 @@ export function buildTable(bag: Bag): Table {
       P.box(w * 0.7, 0.004, 0.5, '#C7EAF2', { at: [TX + (i % 2 ? 0.4 : -0.3) + 0.6, y + 0.092, z - 0.1] }),
     ]
   }).flat()
+  const leaves = new Leaves()
   const hills = [
     P.sphere(3.2, GREENS[1], { at: [TX - 6, -3.4, -14], scale: [1.6, 0.7, 0.6] }, 22),
     P.sphere(3.6, GREENS[3], { at: [TX + 5.5, -3.6, -15], scale: [1.7, 0.65, 0.6] }, 22),
@@ -398,14 +402,15 @@ export function buildTable(bag: Bag): Table {
     ...[-1.2, -0.6, 0.1].map((x, i) => P.prism([[-0.25, 0], [0.25, 0], [0, 0.22]], 0.3, i === 1 ? '#E59A6E' : '#C98A6E', { at: [TX + x, -2.05 + i * 0.05, -6.6] })),
     ...[-1.2, -0.6, 0.1].map((x, i) => P.box(0.42, 0.24, 0.28, '#FFF1DC', { at: [TX + x, -2.17 + i * 0.05, -6.6] })),
     // Trees on the slope below the deck, and on the near hills.
-    ...tree(TX - 3.4, -0.6, RAIL_Z - 1.2, 1.1, 0),
-    ...tree(TX - 2.6, -1.1, RAIL_Z - 2.4, 0.9, 1),
-    ...tree(TX + 3.3, -0.7, RAIL_Z - 1.4, 1.2, 2),
-    ...tree(TX + 2.4, -1.3, RAIL_Z - 2.8, 0.85, 3),
-    ...tree(TX - 4.4, -1.0, -5.6, 1.0, 4),
-    ...tree(TX + 4.6, -1.2, -6.0, 1.0, 1),
+    ...tree(leaves, TX - 3.4, -0.6, RAIL_Z - 1.2, 1.1, 0),
+    ...tree(leaves, TX - 2.6, -1.1, RAIL_Z - 2.4, 0.9, 1),
+    ...tree(leaves, TX + 3.3, -0.7, RAIL_Z - 1.4, 1.2, 2),
+    ...tree(leaves, TX + 2.4, -1.3, RAIL_Z - 2.8, 0.85, 3),
+    ...tree(leaves, TX - 4.4, -1.0, -5.6, 1.0, 4),
+    ...tree(leaves, TX + 4.6, -1.2, -6.0, 1.0, 1),
   ]
   view.add(solid(merge([...steps, ...hills]), bag))
+  view.add(leaves.build(bag))
   const far = new Mesh(bag.add(new PlaneGeometry(40, 15)), bag.add(new MeshBasicMaterial({ map: hillsTexture(bag), depthWrite: false })))
   far.position.set(TX, 2.4, -20)
   view.add(far)
