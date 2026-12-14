@@ -1,0 +1,30 @@
+{
+ "title": "The otter's shirt stays whole",
+ "checkIn": "fix",
+ "kaylee": "The jet ski man waves on the Thailand map and his shirt stays in one piece. His paw no longer goes into his cheek. The other two dressed otters (Yai Nak and the boat passenger) get the same fix.",
+ "questions": [],
+ "links": [
+  {
+   "label": "The Thailand map",
+   "hash": "#/world/thailand/hub/map"
+  },
+  {
+   "label": "Him in the character lab",
+   "hash": "#/world/characters/jetski-man"
+  }
+ ],
+ "pictures": [
+  {
+   "title": "Waving on the map",
+   "before": "pics/before.jpg",
+   "after": "pics/after.jpg",
+   "caption": "Looking up used to push his neck out through the shirt"
+  }
+ ],
+ "scenes": [
+  {
+   "label": "The Thailand map",
+   "hash": "#/world/thailand/hub/map"
+  }
+ ]
+}
