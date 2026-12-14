@@ -1,0 +1,45 @@
+{
+  "title": "Nan race and mountain road: steering that answers her finger",
+  "checkIn": "fix",
+  "kaylee": "Her kart and the family car start turning as soon as she pushes, instead of about half a second later. Top speed and how far a push slides them are the same. Play new has it switched on: push left and right quickly, and feel for the wait.",
+  "questions": [
+    "Does it still feel laggy: the race, the road, both or neither?",
+    "Is it too twitchy now?"
+  ],
+  "reels": [
+    {
+      "name": "steering-after",
+      "moments": [
+        "nan-drive-steer",
+        "nan-kart"
+      ]
+    },
+    {
+      "name": "steering-before",
+      "moments": [
+        "nan-drive-steer",
+        "nan-kart"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "label": "Nan race: the forest",
+      "hash": "#/world/thailand/nan-trip/race?track=forest"
+    },
+    {
+      "label": "Nan: the mountain road",
+      "hash": "#/world/thailand/nan-trip/drive"
+    }
+  ],
+  "links": [
+    {
+      "label": "Race with sliders",
+      "hash": "#/world/thailand/nan-trip/race?track=forest&feel=1"
+    },
+    {
+      "label": "Road with sliders",
+      "hash": "#/world/thailand/nan-trip/drive?feel=1"
+    }
+  ]
+}

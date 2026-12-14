@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "steering-before",
+  "title": "Steering before",
+  "video": "steering-before.mp4",
+  "gif": "steering-before.gif",
+  "seconds": 22,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "nan-drive-steer",
+      "where": "nan-drive-steer",
+      "seconds": 7,
+      "fps": 63.1,
+      "status": "ok"
+    },
+    {
+      "name": "nan-kart",
+      "where": "nan-kart",
+      "seconds": 12,
+      "fps": 39.5,
+      "status": "ok"
+    }
+  ]
+}
