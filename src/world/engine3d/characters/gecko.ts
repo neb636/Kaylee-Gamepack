@@ -17,7 +17,7 @@ export const GECKO = {
   eyeYaw: 0.36,
   eyeY: 0.155,
   eyeSize: 0.28,
-  shoulder: [0.108, 0.432, 0] as V3,
+  shoulder: [0.096, 0.432, 0] as V3,
   tail: [0, 0.2, -0.085] as V3,
 }
 
@@ -242,10 +242,11 @@ function digit(skin: string, claw: string, at: Vector3, dir: Vector3, len: numbe
 
 // ---- The body ----
 
-const BODY_FOOT = 0.105
+const BODY_FOOT = 0.13
 const BODY_TOP = 0.56
-const BODY_R = curve([[0.105, 0.13], [0.16, 0.158], [0.23, 0.17], [0.31, 0.162], [0.39, 0.143], [0.432, 0.126], [0.47, 0.105], [0.5, 0.087], [0.535, 0.066], [0.56, 0.05]])
-const BODY_Z = curve([[0.105, 0], [0.22, 0.018], [0.35, 0.01], [0.5, -0.004]])
+// (Slim, like the fire dancers: the chest a little wider than the waist, the hips no wider than the legs need.)
+const BODY_R = curve([[0.13, 0.09], [0.17, 0.104], [0.215, 0.11], [0.29, 0.098], [0.35, 0.1], [0.4, 0.108], [0.432, 0.108], [0.47, 0.098], [0.5, 0.087], [0.535, 0.066], [0.56, 0.05]])
+const BODY_Z = curve([[0.105, 0], [0.22, 0.004], [0.35, 0.004], [0.5, -0.004]])
 /** The arms' pivots: each is inside the body's skin, so the ball an arm starts as shows only as a soft shoulder (H). */
 const SHOULDERS = [-1, 1].map((s) => new Vector3(s * GECKO.shoulder[0], GECKO.shoulder[1], GECKO.shoulder[2]))
 /** How far round from the front the cream belly reaches at a height (radians). */
@@ -265,9 +266,9 @@ const turned = (v: number) => Math.abs(((v + 0.5) % 1) - 0.5) * Math.PI * 2
 
 /** One leg and its foot, `s` -1 the left: a sturdy thigh out of the hip, bending forward into a flat foot. */
 function legSurf(H: number, s: number, grow: (t: number) => number = () => 1): Surf {
-  const path = along([[s * 0.09, 0.215, 0], [s * 0.093, 0.13, 0.004], [s * 0.096, 0.072, 0.01], [s * 0.099, 0.042, 0.032], [s * 0.105, 0.03, 0.066], [s * 0.115, 0.027, 0.106]], H)
-  const wide = curve([[0, 0.084], [0.35, 0.071], [0.6, 0.054], [0.8, 0.052], [1, 0.048]])
-  const high = curve([[0, 0.082], [0.35, 0.069], [0.6, 0.05], [0.8, 0.032], [1, 0.025]])
+  const path = along([[s * 0.062, 0.215, 0], [s * 0.068, 0.13, 0.004], [s * 0.073, 0.072, 0.01], [s * 0.077, 0.042, 0.032], [s * 0.084, 0.03, 0.066], [s * 0.094, 0.027, 0.106]], H)
+  const wide = curve([[0, 0.06], [0.35, 0.054], [0.6, 0.046], [0.8, 0.049], [1, 0.047]])
+  const high = curve([[0, 0.078], [0.35, 0.062], [0.6, 0.046], [0.8, 0.032], [1, 0.025]])
   return sweep(path, (t, a) => {
     const e = round(t, 0.86, 1) * round(t, 0.24, 0) * grow(t)
     const sn = Math.sin(a)
@@ -310,14 +311,14 @@ export function geckoBody(look: Look) {
     for (const k of [-1, 0, 1]) {
       const turn = s * 0.24 + k * 0.5
       const dir = new Vector3(Math.sin(turn), -0.04, Math.cos(turn)).normalize()
-      digit(look.fur, claw, new Vector3((s * 0.108 + k * 0.018) * H, 0.027 * H, (0.082 - Math.abs(k) * 0.008) * H), dir, 0.055 * H, 0.023 * H, outlined)
+      digit(look.fur, claw, new Vector3((s * 0.087 + k * 0.018) * H, 0.027 * H, (0.082 - Math.abs(k) * 0.008) * H), dir, 0.055 * H, 0.023 * H, outlined)
     }
   }
   const o = look.outfit
   if (o) {
     const hem = o.kind === 'dress' ? 0.14 : o.shorts ? 0.25 : 0.215
     outlined.push(loft(bodySurf(H, (y) => (y > hem && y < 0.5 ? 1.07 : 0.9)), 70, 60, flat(o.color)))
-    if (o.kind === 'dress') outlined.push(P.cyl(0.145 * H, 0.215 * H, 0.15 * H, o.color, { at: [0, 0.215 * H, 0.008 * H] }, 48))
+    if (o.kind === 'dress') outlined.push(P.cyl(0.112 * H, 0.19 * H, 0.15 * H, o.color, { at: [0, 0.215 * H, 0.008 * H] }, 48))
     if (o.shorts) {
       outlined.push(loft(bodySurf(H, (y) => (y < 0.265 ? 1.05 : 0.9)), 70, 60, flat(o.shorts)))
       for (const s of [-1, 1]) outlined.push(loft(legSurf(H, s, (t) => (t < 0.36 ? 1.14 : 0.85)), 50, 30, flat(o.shorts)))
@@ -374,7 +375,7 @@ export function geckoTail(look: Look) {
   const H = look.height
   const path = along([[0, 0.21, -0.06], [-0.02, 0.16, -0.19], [-0.075, 0.13, -0.29],
     [-0.15, 0.15, -0.36], [-0.21, 0.23, -0.37], [-0.25, 0.28, -0.34], [-0.28, 0.25, -0.31]], H)
-  const radius = curve([[0, 0.076], [0.35, 0.063], [0.65, 0.045], [0.9, 0.025], [1, 0.014]])
+  const radius = curve([[0, 0.066], [0.35, 0.058], [0.65, 0.045], [0.9, 0.025], [1, 0.014]])
   return loft(sweep(path, (t, a) => {
     const r = radius(t) * round(t, 0.96, 1) * H
     return [Math.cos(a) * r, Math.sin(a) * r]

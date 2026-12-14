@@ -45,7 +45,8 @@ pose (lean, settle); never jump between poses in one frame.
   them (a hornbill wears a fitted top in `outfit.color`; the pelican a polo and shorts), and their bills open on the
   rig's `beak` hinge when they talk, resting a little open on a look with `open: true`. A gecko with `sculpted`
   (`gecko.ts`, 2026-12-13, from the user's picture) is a whole build too: a bare body colored from the look, a jaw on
-  the same hinge, and any `outfit` cut to fit it. **It is the base for every new gecko** (2026-12-14): set
+  the same hinge, and any `outfit` cut to fit it. Its body is slim (the user's note: fire show performers are
+  skinny, not round). **It is the base for every new gecko** (2026-12-14): set
   `sculpted: true`, give it colors (`ear` is the specks, which are on the face and crown only) and dress it. Tuk
   (blue, orange specks) and Kae (mint, pink specks) are both it; the two green drivers (the scooter and the
   speedboat) are still the plain one.
