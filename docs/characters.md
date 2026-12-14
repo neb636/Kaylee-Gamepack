@@ -62,6 +62,11 @@ pose (lean, settle); never jump between poses in one frame.
   Great Wall's tortoise so far, Grandma Taeng keeps the plain one until the user approves it): a bare body that wears
   the rig's own outfits with the shell outside them, colored by the look (`fur`, `light`, `dark`, `ear`), with its own
   `eye` props on the look.
+- **Every pony is the vet's pony** (`pony.ts`, 2026-12-14, the user's pick): a wide-cheeked head with a cream blaze, a
+  soft muzzle and cupped ears, a swept two-tone mane and tail, and rounded hooves. A new pony needs only
+  `species: 'pony'`, its colors (`fur`, `light`, `dark` the hooves, `ear`, `mane`) and its clothes: there is no other
+  pony and no `sculpted` flag. It wears the rig's own outfits; under a hat its mane tucks in below the brim; `open: true`
+  gives it a happy open mouth that stretches with its voice.
 - **The otter is a whole build too** (`otter.ts`, 2026-12-13, from the user's reference otter): a round head on a
   thick neck with a cream mask and fine white whiskers, a pear body with a cream chest and tummy, arms ending in mitten paws, bare
   feet and a sweeping tail. Ollie shares this build with a short swimming tail. The base coat uses the
@@ -133,8 +138,8 @@ pose (lean, settle); never jump between poses in one frame.
     own** (2026-12-13, the user's numbers from the lab): `ROUND_EYE.moose`, `.pelican` and `.hornbill`, the brows in
     `EYE_FOR`.
   - **Matched to the user's pictures on 2026-12-13, one animal each, and shared by every look of that animal with no
-    `eye` of its own:** the pony (green iris, a fan of five fine lashes on a look with `lashes`, dark `bold` brows from
-    the mane, `ponyBrow`), the panda (a small button eye that is nearly all iris in a big patch, no brows,
+    `eye` of its own:** the pony (a green iris and dark `bold` brows from the mane, `ponyBrow`; since 2026-12-14 the shape is the
+    user's numbers for the vet's pony: bigger, lower, three short lashes on a look with `lashes`), the panda (a small button eye that is nearly all iris in a big patch, no brows,
     `PANDA_EYE`), the hen (big white eyeballs, a small iris looking in to the beak under a shown lid, fine lashes), the
     otter (amber-brown, long `bold` brows), the gecko (wide apart, amber, a fold of skin for a brow in the skin's own
     color, `geckoEye`) and the tortoise (wide open, red-brown, a heavy dark lid line, thin high brows). Looks that

@@ -176,7 +176,7 @@ function frameOf(look: Look, eye = eyeProps(lookEye(look), look.species)): Frame
     H,
     R,
     headY,
-    shoulder: look.species === 'pony' && look.sculpted ? [0.127 * H * c, 0.452 * H, 0] : pelican ? [PELICAN.shoulder[0] * H, PELICAN.shoulder[1] * H, PELICAN.shoulder[2] * H] : lizard ? [GECKO.shoulder[0] * H, GECKO.shoulder[1] * H, GECKO.shoulder[2] * H] : otter ? [OTTER.shoulder[0] * H * (1 + (c - 1) * 0.8), OTTER.shoulder[1] * H, OTTER.shoulder[2] * H] : penguin ? [0.3 * H, 0.5 * H, 0] : look.species === 'hornbill' ? [HORNBILL_SHOULDER[0] * H, HORNBILL_SHOULDER[1] * H, HORNBILL_SHOULDER[2] * H] : look.species === 'tern' ? [0.15 * H, 0.45 * H, -0.01 * H] : [0.155 * H * c, 0.47 * H, 0],
+    shoulder: look.species === 'pony' ? [0.127 * H * c, 0.452 * H, 0] : pelican ? [PELICAN.shoulder[0] * H, PELICAN.shoulder[1] * H, PELICAN.shoulder[2] * H] : lizard ? [GECKO.shoulder[0] * H, GECKO.shoulder[1] * H, GECKO.shoulder[2] * H] : otter ? [OTTER.shoulder[0] * H * (1 + (c - 1) * 0.8), OTTER.shoulder[1] * H, OTTER.shoulder[2] * H] : penguin ? [0.3 * H, 0.5 * H, 0] : look.species === 'hornbill' ? [HORNBILL_SHOULDER[0] * H, HORNBILL_SHOULDER[1] * H, HORNBILL_SHOULDER[2] * H] : look.species === 'tern' ? [0.15 * H, 0.45 * H, -0.01 * H] : [0.155 * H * c, 0.47 * H, 0],
     // Glasses, patches and brows follow the eye controls.
     eyeX: (lizard ? GECKO.eyeX : look.species === 'hornbill' ? 0.53 : otter ? OTTER.eyeX : look.species === 'gecko' ? 0.47 : look.species === 'raccoon' ? 0.46 : 0.45) * R * eye.spacing,
     eyeY: eye.y * R + (lizard ? GECKO.eyeY * R : look.species === 'moose' ? 0.18 * R : otter ? OTTER.eyeY * R : look.species === 'beaver' ? 0.19 * R : look.species === 'gecko' ? 0.2 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.12 * R : penguin ? 0.02 * R : pelican ? PELICAN.eyeY * R : bird ? 0.14 * R : 0.05 * R),
@@ -389,11 +389,11 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const tern = look.species === 'tern'
   const lizard = look.species === 'gecko' && !!look.sculpted
   const polar = look.species === 'polarbear'
-  const foal = look.species === 'pony' && look.sculpted
+  const pony = look.species === 'pony'
   /** A tortoise built whole in tortoise.ts (`sculpted`): its own body, shell, arms and head; the clothes are the rig's. */
   const shelled = look.species === 'tortoise' && !!look.sculpted
   /** Paws and hooves in the dark color (a polar bear's are furry and light, like its fur). */
-  const darkPaws = look.species === 'unicorn' || look.species === 'buffalo' || look.species === 'panda' || look.species === 'pony' || (look.species === 'bear' && !look.cub) || look.species === 'moose' || look.species === 'raccoon' || look.species === 'beaver'
+  const darkPaws = look.species === 'unicorn' || look.species === 'buffalo' || look.species === 'panda' || (look.species === 'bear' && !look.cub) || look.species === 'moose' || look.species === 'raccoon' || look.species === 'beaver'
 
   const torso: Parts = []
   const torsoPlain: Parts = []
@@ -477,7 +477,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     const b = geckoBody(look)
     torso.push(...b.outlined)
     torsoPlain.push(...b.plain)
-  } else if (foal) {
+  } else if (pony) {
+    // (pony.ts: the coat and hooves, under the rig's own clothes.)
     const b = ponyBody(look, round)
     torso.push(...b.torso)
     tail.push(...b.tail)
@@ -641,7 +642,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       parts.push(P.sphere(0.04 * H, look.light, { at: [s * 0.05 * H, -0.18 * H, 0.02 * H], scale: [0.6, 1, 0.9] }))
       if (o) parts.push(P.sphere(0.06 * H, o.color, { at: [0, -0.01 * H, 0] }))
     } else {
-      if (foal) parts.push(...ponyArm(look, s))
+      if (pony) parts.push(...ponyArm(look, s))
       else {
         const armColor = look.species === 'panda' ? look.dark : look.fur
         const hand = look.sculpted ? (look.paws ?? FOX_SOCK) : darkPaws ? look.dark : look.species === 'fox' || look.species === 'puppy' || look.species === 'monkey' || polar ? look.light : look.fur
@@ -663,8 +664,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     // Heavy lids have two little smile creases at the outer corner.
     const crease = 0.27 * R
     if (look.extras?.includes('lids')) for (const k of [-1, 1]) headPlain.push(P.capsule(0.011 * R, 0.08 * R, INK, { at: on(x + s * crease, eyeY + k * 0.055 * R, lift + 0.005 * R), rot: [0, turnTo(x + s * crease)[1], s * (Math.PI / 2 + k * 0.55)] }))
-    const blushY = look.species === 'unicorn' || look.species === 'pony' ? -0.08 * R : -0.2 * R
-    if (!otter && !pelican && look.species !== 'hornbill' && look.species !== 'raccoon' && !look.sculpted && look.blush !== false) headPlain.push(P.sphere(0.12 * R, look.species === 'moose' ? '#B77865' : BLUSH, { at: on(s * 0.58 * R, blushY, lift * 0.6 - 0.02 * R), rot: turnTo(s * 0.58 * R), scale: [1.25, 0.65, 0.3] }))
+    const blushY = look.species === 'unicorn' ? -0.08 * R : -0.2 * R
+    if (!otter && !pelican && !pony && look.species !== 'hornbill' && look.species !== 'raccoon' && !look.sculpted && look.blush !== false) headPlain.push(P.sphere(0.12 * R, look.species === 'moose' ? '#B77865' : BLUSH, { at: on(s * 0.58 * R, blushY, lift * 0.6 - 0.02 * R), rot: turnTo(s * 0.58 * R), scale: [1.25, 0.65, 0.3] }))
   }
   const mouthPoint = (y: number, z?: number): V3 => (z === undefined ? on(0, y, 0.005 * R) : [0, headY + y, z])
   /** The resting mouth, built around the origin (its group sits at `mouthAt`). */
@@ -774,31 +775,13 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       break
     }
     case 'pony': {
-      if (foal) {
-        const face = ponyHead(look, f)
-        head.push(...face.head)
-        headPlain.push(...face.detail)
-        locks.push(...face.mane)
-        rest.push(...face.rest)
-        mouthAt = face.mouth
-        break
-      }
-      const mane = look.mane ?? [look.dark]
-      const m = (i: number) => mane[i % mane.length]
-      head.push(P.sphere(R, look.fur, { at: [0, headY, 0] }, 26))
-      // A long soft muzzle with nostrils, and pointy ears standing up.
-      head.push(P.sphere(0.56 * R, look.light, { at: [0, headY - 0.4 * R, 0.62 * R], scale: [1.05, 0.72, 0.76] }))
-      headPlain.push(...[-1, 1].map((s) => P.sphere(0.05 * R, INK, { at: [s * 0.2 * R, headY - 0.32 * R, 1.02 * R], scale: [1, 1.3, 0.6] })))
-      mouth(mouthPoint(-0.56 * R, 0.9 * R))
-      for (const s of [-1, 1]) {
-        head.push(P.cone(0.22 * R, 0.62 * R, look.fur, { at: [s * 0.5 * R, headY + 0.98 * R, -0.05 * R], rot: [-0.1, 0, -s * 0.28] }))
-        headPlain.push(P.cone(0.12 * R, 0.38 * R, look.ear ?? look.light, { at: [s * 0.49 * R, headY + 0.94 * R, 0.05 * R], rot: [-0.1, 0, -s * 0.28] }))
-      }
-      // The mane: a forelock, a crest from the forehead over the top and down the back (it fluffs when brushed).
-      locks.push(P.sphere(0.3 * R, m(0), { at: [0, headY + 0.74 * R, 0.62 * R], scale: [1, 0.9, 0.8] }))
-      for (let i = 0; i < 5; i++) locks.push(P.sphere((0.36 - i * 0.02) * R, m(i + 1), { at: [0, headY + (0.92 - i * 0.36) * R, (0.2 - i * 0.26) * R], scale: [0.85, 1, 1] }))
-      tailRoot = [0, 0.26 * H, -0.16 * H]
-      ;[[0.27, -0.2, 0.06], [0.22, -0.25, 0.065], [0.16, -0.28, 0.065], [0.1, -0.29, 0.058]].forEach(([y, z, r], i) => tail.push(P.sphere(r * H, m(i), { at: [0, y * H, z * H] })))
+      // (pony.ts: the head with its muzzle and cupped ears, the swept mane and the mouth.)
+      const face = ponyHead(look, f)
+      head.push(...face.head)
+      headPlain.push(...face.detail)
+      locks.push(...face.mane)
+      rest.push(...face.rest)
+      mouthAt = face.mouth
       break
     }
     case 'monkey': {
@@ -1199,8 +1182,10 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     } else if (e === 'glasses' || e === 'round-glasses') {
       const c = e === 'glasses' ? '#E8A92A' : '#5FBFA0'
       const rr = (e === 'glasses' ? 0.2 : 0.26) * R * (shelled ? TORTOISE.glasses : 1)
-      for (const s of [-1, 1]) head.push(P.torus(rr, 0.03 * R, c, { at: on(s * eyeX, eyeY, 0.06 * R), rot: turnTo(s * eyeX) }))
-      head.push(P.capsule(0.025 * R, eyeX * 2 - rr * 2, c, { at: on(0, eyeY + 0.03 * R, 0.08 * R), rot: [0, 0, Math.PI / 2] }))
+      // (A pony's cheeks widen below its eyes: its frames stand out a little and lean, so the rims clear them.)
+      const out = pony ? 0.12 : 0.06
+      for (const s of [-1, 1]) head.push(P.torus(rr, 0.03 * R, c, { at: on(s * eyeX, eyeY, out * R), rot: [pony ? -0.2 : 0, turnTo(s * eyeX)[1], 0] }))
+      head.push(P.capsule(0.025 * R, eyeX * 2 - rr * 2, c, { at: on(0, eyeY + 0.03 * R, (pony ? 0.08 : out + 0.02) * R), rot: [0, 0, Math.PI / 2] }))
     }
     if (e === 'mailbag' && look.species === 'hornbill') {
       // (Cut to its own body, in hornbill.ts.)
@@ -1365,13 +1350,15 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     talk.rotation.x = 0.42
     talk.position.z -= 0.025 * R
   }
-  if (foal) talk.rotation.x = 0.42
+  if (pony) talk.rotation.x = 0.42
   talk.scale.setScalar(0.001)
   talk.visible = false
   // Lay both mouth poses along the slope below the moose's nostrils.
   if (look.species === 'moose') mouthGroup.rotation.x = talk.rotation.x = 0.36
   headPivot.add(eyeGroup, mouthGroup, talk)
   let expression: Rig['expression']
+  // A pony's open mouth drops only as far as its muzzle goes (the usual stretch took it past the chin).
+  if (pony && look.open) expression = (level) => void (mouthGroup.scale.y = 1 + 0.45 * level)
   if (look.species === 'beaver') {
     expression = (level) => {
       // One smile, anchored at the upper lip: it opens only a little (wide open read as yelling, 2026-11-21). The
@@ -1425,9 +1412,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     tailGroup = pivoted(tail, look.species === 'unicorn' ? [0, 0.29 * H, -0.15 * H] : tailRoot, bag, tailPlain)
     body.add(tailGroup)
   }
-  // An otter or foal has wide cheeks: its wave goes out to the side and a little forward, clear of them, and the other arm
+  // An otter or a pony has wide cheeks: its wave goes out to the side and a little forward, clear of them, and the other arm
   // lifts a touch to balance.
-  const wave: Rig['wave'] = otter || foal
+  const wave: Rig['wave'] = otter || pony
     ? (p) => {
         const rise = Math.min(1, p / 0.16)
         const up = (1 + 0.12 * Math.sin(rise * Math.PI)) * (1 - (1 - rise) ** 3) * (1 - Math.max(0, (p - 0.8) / 0.2) ** 2)
