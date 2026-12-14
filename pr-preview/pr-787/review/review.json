@@ -1,7 +1,7 @@
 {
-  "title": "Tuk and Kae’s eyes",
+  "title": "Slimmer geckos",
   "checkIn": "fix",
-  "kaylee": "Both geckos have smaller irises and softer highlights. Their eyes sit a little higher and closer together.",
+  "kaylee": "Tuk and Kae are slim like real fire show dancers: no round tummy, a narrow waist and slimmer legs. The base gecko is the same, so every new gecko starts slim.",
   "questions": [],
   "pictures": [
     {
@@ -18,11 +18,11 @@
   "links": [
     {
       "label": "Turn Tuk around",
-      "hash": "#/world/characters/fire-dancer-1?yaw=-3&shot=face&zoom=1.35&pitch=3"
+      "hash": "#/world/characters/fire-dancer-1?spin=1"
     },
     {
       "label": "Turn Kae around",
-      "hash": "#/world/characters/fire-dancer-2?yaw=-3&shot=face&zoom=1.35&pitch=3"
+      "hash": "#/world/characters/fire-dancer-2?spin=1"
     }
   ],
   "scenes": [
@@ -33,6 +33,15 @@
     {
       "label": "The fire show",
       "hash": "#/world/thailand/samet-trip/fireshow?round=twirl&flags=all"
+    }
+  ],
+  "reels": [
+    {
+      "name": "slim",
+      "moments": [
+        "#/world/characters/fire-dancer-1?spin=1",
+        "#/world/characters/fire-dancer-2?spin=1"
+      ]
     }
   ]
 }
