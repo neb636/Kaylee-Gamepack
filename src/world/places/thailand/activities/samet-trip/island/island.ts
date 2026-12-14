@@ -108,7 +108,7 @@ const RIDE = knobs('sametRide', 'Her jet ski (and how close things answer a tap)
   near: { value: 7, min: 3, max: 15, step: 0.5, label: 'Close enough from', unit: 'm', note: 'she can hop on a jet ski this close to it; the taxi glows, and a tapped thing farther than this has her walk over first', main: true },
   top: { value: 9.5, min: 4, max: 18, step: 0.25, label: 'Jet ski top speed', unit: 'm/s', main: true },
   accel: { value: 7, min: 1, max: 16, step: 0.25, label: 'Jet ski speeding up', unit: 'm/s²' },
-  turnRate: { value: 2, min: 0.5, max: 4, step: 0.05, label: 'Jet ski turn rate', unit: 'rad/s', main: true },
+  turnRate: { value: 2, min: 1.2, max: 4, step: 0.05, label: 'Jet ski turn rate', unit: 'rad/s', main: true },
   grip: { value: 2, min: 0.4, max: 10, step: 0.1, label: 'Jet ski grip' },
   dock: { value: 4.5, min: 1, max: 10, step: 0.25, label: 'Lands on a beach below', unit: 'm/s', note: 'slower than this onto a beach and she hops off; faster and it bounces off' },
 }, { sections: ON_THE_ISLAND })

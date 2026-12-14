@@ -77,7 +77,7 @@ const HELM = knobs('whaleHelm', 'The little boat', FILE, {
   top: { value: 5, min: 2, max: 12, step: 0.25, label: 'Top speed', unit: 'm/s', note: 'with her finger far ahead', main: true },
   accel: { value: 3.5, min: 1, max: 12, step: 0.25, label: 'Speeding up', unit: 'm/s²' },
   coast: { value: 0.6, min: 0.05, max: 2, step: 0.05, label: 'Coasting drag', unit: '/s', note: 'how fast it slows when she lets go' },
-  turn: { value: 1.4, min: 0.4, max: 3, step: 0.05, label: 'Turn rate', unit: 'rad/s' },
+  turn: { value: 1.4, min: 0.9, max: 3, step: 0.05, label: 'Turn rate', unit: 'rad/s' },
   grip: { value: 2.4, min: 0.5, max: 10, step: 0.1, label: 'Grip' },
   near: { value: 2.5, min: 1, max: 8, step: 0.25, label: 'Crawl when this close', unit: 'm' },
   far: { value: 14, min: 6, max: 40, step: 0.5, label: 'Full speed from', unit: 'm' },

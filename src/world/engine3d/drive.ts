@@ -33,8 +33,10 @@ export interface Feel {
   dead: number
   /** Lean into turns (radians of roll at full speed and full turn). */
   lean: number
-  /** How hard a finger off to one side asks for a turn (turn rate per radian of error, 3 if not set). */
+  /** How hard a finger off to one side asks for a turn (turn rate per radian of error, GAIN if not set). */
   gain?: number
+  /** How quickly the nose starts (and stops) swinging while it's driven (1/s, SNAP if not set): higher = it answers sooner. */
+  snap?: number
 }
 
 export interface StepEvents {
@@ -43,6 +45,12 @@ export interface StepEvents {
 }
 
 const G = 18
+/** How soon and how hard it answers a finger, unless its feel says otherwise. They were 6 and 3, which felt like lag at
+ *  60 fps: don't lower them (kit/steer-limits.ts). */
+const SNAP = 14
+const GAIN = 4.5
+/** A rival's calmer turning (nobody's finger is on it): the races were balanced with their rivals on these. */
+export const RIVAL_TURN = { snap: 6, gain: 3 }
 
 export class Driver {
   x = 0
@@ -196,8 +204,8 @@ export class Driver {
       const sp = clamp(Math.abs(fwd) / f.top, 0, 1)
       const max = f.turn * (0.5 + 0.5 * Math.min(1, sp * 1.4))
       const aim = this.mode === 'hold' ? Math.sign(err) * Math.max(0, Math.abs(err) - f.dead) : err
-      const wantRate = want === null ? 0 : clamp(aim * (f.gain ?? 3), -max, max)
-      this.yawRate += (wantRate - this.yawRate) * (1 - Math.exp(-dt * (want === null ? 3 : 6)))
+      const wantRate = want === null ? 0 : clamp(aim * (f.gain ?? GAIN), -max, max)
+      this.yawRate += (wantRate - this.yawRate) * (1 - Math.exp(-dt * (want === null ? 3 : (f.snap ?? SNAP))))
       this.heading += this.yawRate * dt
     }
     // Sideways sliding dies out (drift through turns), then the velocity follows the new heading.

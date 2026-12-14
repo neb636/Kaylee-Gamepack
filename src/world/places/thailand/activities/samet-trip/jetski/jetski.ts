@@ -43,7 +43,7 @@ import { otterRide } from '../../../../../engine3d/characters/otter'
 import { Letterbox } from '../../../../../engine3d/cinema'
 import { FilmPlayer, type FilmState } from '../../../../../engine3d/film'
 import { Bag } from '../../../../../engine3d/dispose'
-import { Driver, type Feel } from '../../../../../engine3d/drive'
+import { Driver, RIVAL_TURN, type Feel } from '../../../../../engine3d/drive'
 import { bake, blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
 import { Particles } from '../../../../../engine3d/particles'
 import { applyBands, makeLights, PAL, toon } from '../../../../../engine3d/toon'
@@ -72,12 +72,12 @@ const HELM = knobs('jetHelm', 'Steering the jet ski', FILE, {
   top: { value: 9.5, min: 4, max: 18, step: 0.25, label: 'Top speed', unit: 'm/s', note: 'cruising speed with her finger far ahead', main: true },
   accel: { value: 7, min: 1, max: 16, step: 0.25, label: 'Speeding up', unit: 'm/s²', note: 'how quickly it gets going (slowing down is a little quicker)' },
   coast: { value: 0.55, min: 0.05, max: 2, step: 0.05, label: 'Gliding drag', unit: '/s', note: 'how fast it slows when she lets go (lower = glides further)' },
-  turn: { value: 2.0, min: 0.5, max: 4, step: 0.05, label: 'Turn rate', unit: 'rad/s', note: 'how fast it swings round at speed (slow, it turns half as fast)', main: true },
+  turn: { value: 2.0, min: 1.2, max: 4, step: 0.05, label: 'Turn rate', unit: 'rad/s', note: 'how fast it swings round at speed (slow, it turns half as fast)', main: true },
   grip: { value: 2.0, min: 0.4, max: 10, step: 0.1, label: 'Grip', note: 'how quickly a sideways slide dies out (low = it slides round tight turns)', main: true },
   near: { value: 2.5, min: 1, max: 8, step: 0.25, label: 'Crawl when this close', unit: 'm', note: 'her finger this close to the jet ski = a crawl' },
   far: { value: 18, min: 6, max: 40, step: 0.5, label: 'Full speed from', unit: 'm', note: 'her finger this far ahead = full speed' },
-  dead: { value: 0.12, min: 0, max: 0.5, step: 0.01, label: 'Straight-ahead zone', unit: 'rad', note: 'a finger this close to straight ahead goes straight' },
-  gain: { value: 3, min: 1, max: 10, step: 0.25, label: 'Turn eagerness', unit: '×', note: 'how hard a finger off to one side asks it to turn (higher = the screen edge is a full turn, even on a phone)', main: true },
+  dead: { value: 0.12, min: 0, max: 0.25, step: 0.01, label: 'Straight-ahead zone', unit: 'rad', note: 'a finger this close to straight ahead goes straight' },
+  gain: { value: 4.5, min: 4, max: 10, step: 0.25, label: 'Turn eagerness', unit: '×', note: 'how hard a finger off to one side asks it to turn (higher = the screen edge is a full turn, even on a phone)', main: true },
   spread: { value: 2.5, min: 1, max: 5, step: 0.1, label: 'Portrait turn width', unit: '×', note: 'on a tall screen a finger at the edge is only a little off the nose: this widens it, so the edge is a full turn in portrait too' },
   square: { value: 1, min: 0, max: 1, step: 0.05, label: 'Finger squares with the camera', note: '1 = straight up the screen is straight ahead, though the camera sits to the side; 0 = it pulls toward the camera side' },
   lean: { value: 0.34, min: 0, max: 0.7, step: 0.01, label: 'Lean into turns', unit: 'rad', note: 'how far it tips into a turn at full speed' },
@@ -384,7 +384,7 @@ export class JetSki implements World3D {
     this.s.lagoon.waves.height = this.waveGoal()
 
     // ---- Her jet ski with Kaylee and Dad.
-    this.feel = { top: 0, boost: 1.4, accel: 0, coast: 0, turn: 0, grip: 0, near: 0, far: 0, dead: 0, lean: 0, gain: 3 }
+    this.feel = { top: 0, boost: 1.4, accel: 0, coast: 0, turn: 0, grip: 0, near: 0, far: 0, dead: 0, lean: 0 }
     this.readFeel()
     this.d = new Driver(this.feel)
     this.ski = buildSki(bag)
@@ -565,7 +565,7 @@ export class JetSki implements World3D {
     f.dead = HELM.dead
     f.lean = HELM.lean
     f.gain = HELM.gain
-    if (this.rival) Object.assign(this.rival.feel, f, { top: f.top * RACEK.rival * (1 - RACEK.ease) ** this.losses, grip: f.grip * 1.4, gain: 3 })
+    if (this.rival) Object.assign(this.rival.feel, f, { top: f.top * RACEK.rival * (1 - RACEK.ease) ** this.losses, grip: f.grip * 1.4, ...RIVAL_TURN })
   }
   private waveGoal() {
     // (A film is played on a calm sea.)
