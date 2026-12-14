@@ -76,7 +76,7 @@ export const KAI: Look = { species: 'hen', height: 1.12, chub: 1.18, fur: '#FFF1
 export const NAK: Look = { species: 'otter', height: 1.08, chub: 1.12, fur: '#B08467', light: '#F6E6CF', dark: '#5A3A30', paws: '#7E5946', ear: '#8C6650', outfit: { kind: 'blouse', color: '#FFC2A8', skirt: { color: '#7A68B8', band: '#EE7FA8' } }, extras: ['round-glasses', 'bun'], lashes: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } }
 /** In the memory: little Pa Kluea (a filly in a pink dress, no hat yet) and her grandma (a grey-maned pony in Pa
  *  Kluea's sun hat and apron: the hat is hers now). */
-export const FILLY: Look = { ...SALT_AUNTY, height: 0.82, chub: 1.0, outfit: { kind: 'dress', color: '#FFB3D6' }, extras: [], open: true, eye: { height: 0.94, hood: 0.05, pupil: 0.67, cheek: 0.22, y: -0.025, brow: { style: 'comma', gap: 1.3, angle: 3, length: 1.08 } } }
+export const FILLY: Look = { ...SALT_AUNTY, height: 0.82, chub: 1.0, outfit: { kind: 'dress', color: '#FFB3D6' }, extras: [], open: true }
 export const GRANDMA: Look = { ...SALT_AUNTY, height: 1.32, chub: 1.16, fur: '#EAD6C0', light: '#FFF6EC', mane: ['#F2EEF4', '#D9D3E0'], outfit: { kind: 'blouse', color: '#B9A6F5' }, extras: ['sunhat', 'apron', 'round-glasses'], open: false, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } }
 
 const COOK_IDS = ['kwai', 'kai', 'nak'] as const
