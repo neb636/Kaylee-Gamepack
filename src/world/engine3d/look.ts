@@ -2,6 +2,7 @@ import {
   BackSide, DirectionalLight, FloatType, Mesh, NearestFilter, RedFormat, ShaderChunk, ShaderLib, MeshToonMaterial, Vector3,
   WebGLRenderTarget, type Camera, type Material, type Object3D, type Scene, type WebGLRenderer,
 } from 'three'
+import { testing } from './bench'
 
 // The study blended two finished sRGB pictures. Shade the same surface both ways in one draw,
 // then blend in display space before fog and the shared contact pass. No second world or camera.
@@ -74,16 +75,20 @@ void directDaylight(const in IncidentLight light, const in vec3 pos, const in ve
         return;
       }
     #endif
+    #ifndef DAY_ONLY
     vec3 softDir = normalize(mat3(viewMatrix) * uSoftSun);
     softLight += directToy(toy.diffuseColor, n, eye, softDir, false)
       * directionalLights[0].color * (0.50 / 0.40) * RECIPROCAL_PI;
+    #endif
   #endif
   result.directDiffuse += directToy(toy.diffuseColor, n, eye, light.direction, true)
     * light.color * daySun() * (0.66 / 0.40) * RECIPROCAL_PI;
 }
 void indirectDaylight(const in vec3 irradiance, const in vec3 pos, const in vec3 n, const in vec3 eye,
   const in vec3 clearcoat, const in ToonMaterial toy, inout ReflectedLight result) {
+  #ifndef DAY_ONLY
   softLight += ambientToy(toy.diffuseColor, n, eye, false) * irradiance * (0.50 / 0.60) * RECIPROCAL_PI;
+  #endif
   result.indirectDiffuse += ambientToy(toy.diffuseColor, n, eye, true)
     * irradiance * dayAmbient() * (0.34 / 0.60) * RECIPROCAL_PI;
 }
@@ -125,6 +130,9 @@ const board = { value: false }
 const defaultSun = new Vector3(5, 10, 7)
 const softSun = { value: defaultSun.clone() }
 const shaded = new WeakSet<MeshToonMaterial>()
+// Two of the benchmark's tests (bench.ts): the daylight alone, and the meshes looked at once instead of before every draw.
+const dayOnly = testing('blend')
+const walked = testing('walk') ? new WeakMap<Object3D, DirectionalLight[]>() : null
 
 function shade(m: MeshToonMaterial) {
   if (shaded.has(m)) return
@@ -138,8 +146,8 @@ function shade(m: MeshToonMaterial) {
     shader.uniforms.uSoftSun = softSun
     if (floatShadows(renderer)) shader.fragmentShader = shader.fragmentShader.replace('#include <shadowmap_pars_fragment>', shadows)
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <lights_toon_pars_fragment>', shading)
-      .replace('#include <colorspace_fragment>', blend)
+      .replace('#include <lights_toon_pars_fragment>', dayOnly ? `#define DAY_ONLY\n${shading}` : shading)
+      .replace('#include <colorspace_fragment>', dayOnly ? '#include <colorspace_fragment>' : blend)
   }
   m.customProgramCacheKey = () => key + '|daylight'
   m.needsUpdate = true
@@ -159,20 +167,32 @@ export function onlyCasters(world: Object3D, ...roots: Object3D[]) {
   world.userData.daylightCasters = roots
 }
 
+/** makeLights.follow moves the target every frame. Keep authored angles on the road, at sea and at night. */
+function aimSun(sun: DirectionalLight) {
+  const direction = board.value ? mapSun : walkingSun
+  offset.subVectors(sun.position, sun.target.position)
+  if (offset.distanceToSquared(defaultSun) < 1e-8) sun.position.copy(sun.target.position).add(direction)
+  else if (offset.distanceToSquared(direction) > 1e-8) softSun.value.copy(offset)
+}
+
 /** Before warmup and each draw, include new actors and material swaps. Some scenes, such as
  * the floating board games upstairs, put a second sun on a separate camera layer. */
 export function prepareDaylight(world: Object3D, camera: Camera) {
   board.value = !!world.userData.daylightBoard
   softSun.value.copy(defaultSun)
+  const known = walked?.get(world)
+  if (known) {
+    for (const sun of known) if (sun.layers.test(camera.layers)) aimSun(sun)
+    return
+  }
+  const suns: DirectionalLight[] = []
+  walked?.set(world, suns)
   const only = world.userData.daylightCasters as Object3D[] | undefined
   if (only) for (const root of only) root.traverse((o) => casters.add(o))
   world.traverseVisible((o) => {
     if (o instanceof DirectionalLight && o.layers.test(camera.layers)) {
-      // makeLights.follow moves the target every frame. Keep authored angles on the road, at sea and at night.
-      const direction = board.value ? mapSun : walkingSun
-      offset.subVectors(o.position, o.target.position)
-      if (offset.distanceToSquared(defaultSun) < 1e-8) o.position.copy(o.target.position).add(direction)
-      else if (offset.distanceToSquared(direction) > 1e-8) softSun.value.copy(offset)
+      suns.push(o)
+      aimSun(o)
       return
     }
     if (!(o instanceof Mesh)) return

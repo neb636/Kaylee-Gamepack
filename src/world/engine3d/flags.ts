@@ -3,6 +3,7 @@
 //   fps=N     frame-rate cap (0 = uncapped)
 //   perf=1    frame-time overlay with a slow-frame log to copy (perf.ts)
 //   dpr=N     fixed pixel ratio, no slow-device drop (View3D.tsx)
+//   bench=ID  the frame-cost benchmark: one thing taken away, the same road every time (bench.ts)
 //   aa=msaa   hold the edge smoothing at 4x multisampling, or aa=fxaa at the cheaper FXAA (softPass.ts)
 // Put them before the # (./?perf=1#/world/...): a section link rewrites the hash and drops its query.
 export function flag(name: string): string | null {

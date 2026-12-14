@@ -12,6 +12,7 @@
 import { BoxGeometry, BufferAttribute, BufferGeometry, Color, Group, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Vector3 } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid, type V3 } from '../../../../engine3d/geo'
+import { testing } from '../../../../engine3d/bench'
 import { fbm, hash, rng } from '../../../../engine3d/noise'
 import { PAL, toon } from '../../../../engine3d/toon'
 import { buildRidges } from './far'
@@ -423,7 +424,7 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
     }
     if (look.paddies && !look.terraces) root.add(paddyFields(field, look, clears, bag))
     root.add(roadside(drawn, field, railed, s0, clears, bag))
-    root.add(buildForest(drawn, field, look, clears, [s0, s0 + road.length], bag))
+    if (!testing('trees')) root.add(buildForest(drawn, field, look, clears, [s0, s0 + road.length], bag))
     root.add(buildRidges(b, drawn.bounds().y0, look.seed, bag))
   } else {
     // ---- Trees on the hills (not on the road, the paddies or in the river) ----

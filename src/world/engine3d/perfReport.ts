@@ -8,6 +8,7 @@
 // Frame times say how often we asked for a frame, not when it was ready: gpuWatch.ts times the GPU and the touch.
 import { logPerf, runMinute, type PerfSummary } from '../../perf-log'
 import { onScene, sceneNow } from '../diary'
+import { BENCH, type FrameCost } from './bench'
 import { flag } from './flags'
 import { takeShadows, type DelaySink, type GpuWatch } from './gpuWatch'
 
@@ -131,7 +132,7 @@ export class FrameStats implements DelaySink {
 }
 
 /** The link's switches that change what's measured or drawn, e.g. `fps=30 dpr=2`. */
-const overrides = () => ['fps', 'dpr', 'aa', 'look', 'cam', 'cine', 'debug', 'perf', 'feel'].flatMap((k) => (flag(k) === null ? [] : [`${k}=${flag(k)}`])).join(' ')
+const overrides = () => ['bench', 'fps', 'dpr', 'aa', 'look', 'cam', 'cine', 'debug', 'perf', 'feel'].flatMap((k) => (flag(k) === null ? [] : [`${k}=${flag(k)}`])).join(' ')
 
 export class PerfReport {
   private stats = new FrameStats()
@@ -148,6 +149,7 @@ export class PerfReport {
   /** Null once it has been reported: only the first report says how long the world took to build. */
   private readyMs: number | null | undefined
   private switches = overrides()
+  private cost: FrameCost | null = null
   private offScene: () => void
 
   /** `since`: when the world began to be built (performance.now()), for how long it took to show. */
@@ -209,6 +211,13 @@ export class PerfReport {
     this.dpr = dpr
   }
 
+  /** The benchmark (bench.ts) is over: the drive's numbers go out with what a frame costs. */
+  measured(cost: FrameCost) {
+    this.cost = cost
+    this.end('next')
+    this.cost = null
+  }
+
   /** Sends what was measured, if it's enough to mean something, and starts again. */
   end(ended: PerfSummary['ended']) {
     const { stats, scene, drops, dprStart } = this
@@ -229,6 +238,7 @@ export class PerfReport {
       dpr_start: dprStart,
       dpr_end: this.dpr,
       ...(typeof ready === 'number' ? { ready_ms: ready, start_worst_ms: Math.round(this.startWorst) } : {}),
+      ...(BENCH ? { bench: BENCH, ...this.cost } : {}),
       ...(this.switches ? { overrides: this.switches } : {}),
       ended,
       link: this.link,

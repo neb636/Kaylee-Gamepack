@@ -43,6 +43,12 @@ export interface PerfSummary {
   /** The longest frame of the first second, which the other numbers leave out. */
   start_worst_ms?: number
   overrides?: string
+  /** The benchmark (engine3d/bench.ts): which test, and what one frame cost (missing: she left before it was measured). */
+  bench?: string
+  cost_ms?: number
+  cost_start_ms?: number
+  cost_cloud_ms?: number
+  cost_top_ms?: number
   ended: 'next' | 'away' | 'hidden' | 'gpu_lost'
   link: string
 }
@@ -107,7 +113,7 @@ export const refreshHz = () => hz
 /** Was it smooth? Null when the numbers say nothing about the build: Low Power Mode, or a link that fixes the frame
  *  rate or the picture's quality. */
 export function verdictOf(s: Pick<PerfSummary, 'fps' | 'slow_pct' | 'quality_drops' | 'gpu_ms' | 'overrides'>, refresh: number): Verdict | null {
-  if ((refresh > 0 && refresh <= 32) || /\b(fps|dpr|aa|cam|cine)=/.test(s.overrides ?? '')) return null
+  if ((refresh > 0 && refresh <= 32) || /\b(bench|fps|dpr|aa|cam|cine)=/.test(s.overrides ?? '')) return null
   if (s.fps < 45 || s.slow_pct >= 15) return 'rough'
   return s.fps >= 55 && s.slow_pct < 5 && s.quality_drops === 0 && (s.gpu_ms ?? 0) < GPU_BEHIND_MS ? 'smooth' : 'ok'
 }
@@ -143,7 +149,8 @@ function keep(e: PerfEntry) {
 /** A scene's visit ended. */
 export function logPerf(s: PerfSummary) {
   const verdict = verdictOf(s, hz)
-  keep({
+  // (A benchmark run isn't how the PR plays: it stays off the review page's card.)
+  if (!s.bench) keep({
     build, commit, entry, run, n: sent++, at: Date.now(), verdict, hz,
     scene: `${s.place}/${s.activity}/${s.section}`, seconds: s.seconds, fps: s.fps, drops: s.quality_drops,
     gpu: s.gpu_ms, touch: s.touch_ms, freeze: s.touch_worst_ms,

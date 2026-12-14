@@ -11,6 +11,8 @@ import { EndCard as HudEnd, HudButton } from '../../../../../kit/Hud'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { WebGLRenderer } from 'three'
+import { BENCH } from '../../../../../engine3d/bench'
+import { rng } from '../../../../../engine3d/noise'
 import { Anchors } from '../../../../../engine3d/Anchors'
 import { SteerHint, SteerWheel } from '../../../../../engine3d/SteerWheel'
 import { View3D, type RenderMode } from '../../../../../engine3d/View3D'
@@ -63,8 +65,9 @@ export function Drive({ road, view = false, to = '', onRoad, onStop, onMap, onVi
   // This drive's weather and traffic: rolled for every road and every 🔁 (the link's weather for the first one).
   const [stated] = useState(linkWeather)
   const [firstRoad] = useState(road)
+  // (The benchmark drives the same rainy road every time.)
   // (The stops done so far ride along in the address bar: the sky road's second trip up starts above the cloud.)
-  const roll = useMemo(() => rollDrive(road, road === firstRoad && run === 0 && key === 0 ? stated : '', Math.random, { to, stops: hashParam('stops').split(',') }), [road, run, key])
+  const roll = useMemo(() => rollDrive(road, BENCH ? 'rain' : road === firstRoad && run === 0 && key === 0 ? stated : '', BENCH ? rng(7) : Math.random, { to, stops: hashParam('stops').split(',') }), [road, run, key])
   const toRef = useRef(to)
   toRef.current = to
   const viewCb = useRef(onView)

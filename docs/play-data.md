@@ -92,6 +92,29 @@ GROUP BY build, place, activity, section, device
 ORDER BY place, activity, section, device, build
 ```
 
+## The frame-cost benchmark
+
+`?bench=<test>` before the `#` on Nan's sky road (`src/world/engine3d/bench.ts`): each test takes one thing away from
+today's settings (`current`), on the same rainy road with the same traffic, and the picture quality never drops by itself.
+She drives 13 s, then the world parks at three fixed spots and draws as fast as the GPU can. The card at the end has the next test.
+
+- **Rank by `cost_ms`**, the time for one frame with no 60 fps cap (`cost_start_ms`, `cost_cloud_ms` and `cost_top_ms`
+  are its three spots). `fps` reads 60 for anything under 16.7 ms, so it can't rank them.
+- `steer`, `queue` and `targets` draw the same picture as `current`: how far their `cost_ms` is from it is the noise.
+  They're about the finger. Read `touch_ms` and `fps` for `queue` and `targets`. No number sees `steer`: ask how it felt.
+- A run without `cost_ms` was left early. A warm phone is slower, so play `current` first and last.
+
+```sql
+SELECT properties.bench AS test, properties.screen AS screen, count() AS runs, round(median(toFloat(properties.cost_ms)), 1) AS cost_ms,
+       round(median(toFloat(properties.cost_start_ms)), 1) AS start, round(median(toFloat(properties.cost_cloud_ms)), 1) AS cloud,
+       round(median(toFloat(properties.cost_top_ms)), 1) AS top, round(median(toFloat(properties.gpu_ms))) AS gpu_ms,
+       round(median(toFloat(properties.touch_ms))) AS touch_ms, round(median(toFloat(properties.fps)), 1) AS fps
+FROM events
+WHERE timestamp >= now() - INTERVAL 7 DAY AND event = 'perf_report' AND properties.cost_ms IS NOT NULL
+GROUP BY test, screen
+ORDER BY screen, cost_ms
+```
+
 ## Offline play
 
 She often plays with no connection. Offline, every event goes into an outbox in localStorage (`src/analytics-outbox.ts`,

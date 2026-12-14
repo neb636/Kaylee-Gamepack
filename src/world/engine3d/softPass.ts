@@ -25,6 +25,7 @@ import {
   type PerspectiveCamera,
   type WebGLRenderer,
 } from 'three'
+import { BENCH, testing } from './bench'
 import { flag } from './flags'
 import { prepareDaylight } from './look'
 
@@ -179,6 +180,10 @@ void main() {
   vec3 c;
   if ( uSmooth ) c = smoothed( px );
   else c = texelFetch( tColor, ivec2( px ), 0 ).rgb;
+  #ifdef NO_CONTACT
+  gl_FragColor = vec4( c, 1.0 );
+  return;
+  #endif
   float z = softZ( px );
   if ( z <= 0.0 ) {
     gl_FragColor = vec4( c, 1.0 );
@@ -209,10 +214,14 @@ void main() {
 
 export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean) {
   const render = renderer.render.bind(renderer)
-  const held = flag('aa')
+  // (The benchmark holds it too: every test but one at the full picture.)
+  const held = testing('edges') ? 'fxaa' : BENCH ? 'msaa' : flag('aa')
+  const contact = !testing('contact')
   let multisampled = held !== 'fxaa'
   const scene = new WebGLRenderTarget(1, 1, { samples: multisampled ? 4 : 0, depthBuffer: true })
-  scene.depthTexture = new DepthTexture(1, 1, FloatType)
+  // (Only the contact shade reads the depth: without it the GPU needn't keep it.)
+  if (contact) scene.depthTexture = new DepthTexture(1, 1, FloatType)
+  else scene.resolveDepthBuffer = false
   // Draw into the texture exactly as onto the screen: three.js compiles shaders for a render target with linear output,
   // which would mean a second set of every world's shaders (a stall) and the wrong colors from the ones that write their
   // colors straight out. Marked as an XR target, three.js uses the texture's color space for the shaders' output instead.
@@ -236,6 +245,7 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
     depthWrite: false,
   })
   const compMat = new ShaderMaterial({
+    defines: contact ? {} : { NO_CONTACT: '' },
     vertexShader: VERT,
     fragmentShader: COMPOSITE_FRAG,
     uniforms: {
@@ -311,9 +321,11 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
       render(world, camera)
       // Count the full-screen passes alongside the world.
       renderer.info.autoReset = false
-      quad.material = aoMat
-      renderer.setRenderTarget(ao)
-      render(quadScene, quadCam)
+      if (contact) {
+        quad.material = aoMat
+        renderer.setRenderTarget(ao)
+        render(quadScene, quadCam)
+      }
       quad.material = compMat
       renderer.setRenderTarget(null)
       render(quadScene, quadCam)

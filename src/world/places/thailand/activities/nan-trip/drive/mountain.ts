@@ -38,6 +38,7 @@ import { Avatar } from '../../../characters/avatar'
 import { FAMILY } from '../../../characters/family'
 import { Member } from '../../../characters/member'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
+import { testing } from '../../../../../engine3d/bench'
 import { CameraRig, type Shot } from '../../../../../engine3d/camera'
 import { Bag } from '../../../../../engine3d/dispose'
 import { Particles } from '../../../../../engine3d/particles'
@@ -327,7 +328,7 @@ export class NanDrive implements World3D {
     // The sky (deep overhead, the haze at the horizon) and the mist in the valleys.
     this.sky = buildSky(bag)
     scene.add(this.sky.mesh)
-    scene.add(buildMist(this.world.drawn, field, this.world.drawn.bounds(150), MIST[this.weather], r.look.seed, bag))
+    if (!testing('mist')) scene.add(buildMist(this.world.drawn, field, this.world.drawn.bounds(150), MIST[this.weather], r.look.seed, bag))
     // A monkey with side 0 sits on whichever side has the rail.
     const traffic = { ...roll.traffic, monkeys: roll.traffic.monkeys.map((m) => ({ ...m, side: m.side || (this.world.railed(m.s, -1) ? -1 : 1) })) }
     this.traffic = new Traffic(r.road, field, traffic, bag)
@@ -363,7 +364,8 @@ export class NanDrive implements World3D {
     scene.add(this.landmark)
     // Clouds: the layer the sky road drives into, or puffs resting on the far hills.
     const b = r.road.bounds(220)
-    if (r.cloud) {
+    const clouds = !testing('clouds')
+    if (r.cloud && clouds) {
       scene.add(buildCloudLayer(b, r.cloud.y0, r.cloud.y1, 300, r.look.seed, bag, 0.45))
       // From above it: a sea of clouds out to the horizon (only once she's up there).
       // (Low in the layer, so its lumps are below the road by the time the camera is up where the sea shows.)
@@ -371,7 +373,7 @@ export class NanDrive implements World3D {
       this.sea = buildCloudSea(b, this.seaY, r.look.seed, bag)
       this.sea.visible = false
       scene.add(this.sea)
-    } else {
+    } else if (clouds) {
       const top = r.road.bounds().y1
       const puffs: [number, number, number][] = [0, 1, 2, 3, 4, 5].map((i) => {
         const a = i * 1.1 + r.look.seed
@@ -380,7 +382,7 @@ export class NanDrive implements World3D {
       scene.add(buildPuffs(puffs, 14, r.look.seed, bag))
     }
     // Grey or rainy: low cloud hanging on the hills either side of the road (drifting slowly).
-    if (this.weather !== 'sun') {
+    if (this.weather !== 'sun' && clouds) {
       const rand = rng(r.look.seed * 5 + 11 + (this.weather === 'rain' ? 1 : 0))
       const low: [number, number, number][] = []
       for (let i = 0; i < 40 && low.length < 9; i++) {
@@ -658,6 +660,9 @@ export class NanDrive implements World3D {
     d.feel.top = STEER.top
     d.feel.turn = STEER.turn
     d.feel.grip = STEER.grip
+    // (The benchmark's steering test: her finger turns the wheels at once, with none of the two smoothings on the way.)
+    const direct = testing('steer')
+    d.feel.snap = direct ? 60 : undefined
     // Dropping back onto the road: it waits till it lands.
     if (this.drop > 0) return d.stop()
     if (this.phase === 'drive' && f?.steering) {
@@ -666,7 +671,7 @@ export class NanDrive implements World3D {
       this.stick = this.stickAcross(f)
       this.screech(was, dt)
       const u = Math.max(0, (Math.abs(this.stick) - STEER.dead) / (1 - STEER.dead))
-      this.steerK += (Math.sign(this.stick) * u ** STEER.curve - this.steerK) * (1 - Math.exp(-dt / STEER.ease))
+      this.steerK += (Math.sign(this.stick) * u ** STEER.curve - this.steerK) * (1 - Math.exp(-dt / (direct ? 0.001 : STEER.ease)))
       const k = this.steerK
       // (Past the edge is allowed: onto the grass, or over the rail.)
       this.steerLat = clamp(this.steerLat + k * STEER.slide * dt, -(half + GRASS + 3), half + GRASS + 3)
@@ -1013,14 +1018,19 @@ export class NanDrive implements World3D {
     }
   }
 
+  /** How deep in the sky road's cloud it is at height `y` (0..1). */
+  private cloudAt(y: number) {
+    const c = this.r.cloud
+    return c ? smoothstep(c.y0 - 3, c.y0 + 6, y) * (1 - smoothstep(c.y1 - 5, c.y1 + 3, y)) : 0
+  }
+
   /** The cloud on the sky road: the haze closes in to white as she climbs into it, then she pops out above into the
    *  sunshine. Rain below it. */
   private updateAir(dt: number) {
     const r = this.r
     const y = this.carY()
     const base = r.cloud && y > r.cloud.y1 ? AIR.above : AIR[this.weather]
-    const k = r.cloud ? smoothstep(r.cloud.y0 - 3, r.cloud.y0 + 6, y) * (1 - smoothstep(r.cloud.y1 - 5, r.cloud.y1 + 3, y)) : 0
-    this.cloudK += (k - this.cloudK) * (1 - Math.exp(-dt * 2))
+    this.cloudK += (this.cloudAt(y) - this.cloudK) * (1 - Math.exp(-dt * 2))
     const c = this.cloudK
     this.air.set(base.bg).lerp(tmpColor.set(AIR.inside.bg), c)
     this.top.set(base.top).lerp(tmpColor.set(AIR.inside.top), c)
@@ -1529,6 +1539,29 @@ export class NanDrive implements World3D {
     if (key === this.lastHud) return
     this.lastHud = key
     this.events.onHud(hud)
+  }
+
+  // ---------------------------------------------------------------- the benchmark (engine3d/bench.ts)
+
+  /** Back on the road at one of three spots, wherever the drive got to: among the trees at the start, in among the
+   *  see-through clouds (before the sea of clouds shows, which can cover the road on a tall screen), and above them. */
+  benchAt(spot: 0 | 1 | 2) {
+    const road = this.r.road
+    this.pointerUp()
+    if (this.fall) this.respawn()
+    this.drop = 0
+    const p = road.spotAt(road.length * [0.05, 0.385, 0.8][spot], LANE_LAT)
+    this.d.place(p.x, p.z, p.heading)
+    this.steerLat = LANE_LAT
+    this.camHeading = p.heading
+    this.loc.i = 0
+    this.locate()
+    this.poseCar(0)
+    this.cloudK = this.cloudAt(this.y)
+    this.wasAbove = !!this.r.cloud && this.y > this.r.cloud.y1 + 1
+    this.rig.setShot(this.shot(), true)
+    // (Long enough for the rain of the last spot to be gone, and this one's to be falling.)
+    for (let i = 0; i < 45; i++) this.update(1 / 60)
   }
 
   // ---------------------------------------------------------------- QA

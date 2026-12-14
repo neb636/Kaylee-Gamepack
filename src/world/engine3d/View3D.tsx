@@ -7,6 +7,7 @@
 // fingers), and WASD / arrows / space on a keyboard for Dad. On a Mac the trackpad's pinch and a scroll zoom too.
 import { useEffect, useRef, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import type { Camera, InstancedMesh, Mesh, Scene, WebGLRenderer } from 'three'
+import { BENCH, BenchRun, OneAtATime, testing, type BenchWorld } from './bench'
 import type { CameraRig } from './camera'
 import { camLab, type LabWorld } from './camLab'
 import { automated, flag } from './flags'
@@ -25,7 +26,7 @@ import { useTimers, type Timers } from '../../sdk'
 export type RenderMode = 'webgl' | 'lost'
 
 /** What View3D needs from a world. */
-export interface World3D extends Roamable {
+export interface World3D extends Roamable, BenchWorld {
   readonly scene: Scene
   readonly rig: CameraRig
   stats: { fps: number; p95: number; calls: number; tris: number }
@@ -162,14 +163,18 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     // The desktop Studio draws at 1.5x at most (a Retina pane at 2x costs nearly twice the GPU for little Dad can see).
     // `?dpr=N` fixes the pixel ratio (and turns off the slow-device drop below), to test whether it causes a stutter.
     const dprParam = Number(flag('dpr'))
-    const fixedDpr = dprParam > 0 ? dprParam : 0
+    // (The benchmark fixes it too: a run that went blurrier halfway measures nothing.)
+    const fixedDpr = dprParam > 0 ? dprParam : testing('pixels') ? 1.5 : BENCH ? Math.min(window.devicePixelRatio || 1, 2) : 0
     let dpr = fixedDpr || Math.min(window.devicePixelRatio || 1, 2)
     // Every world starts with the best edges (4x multisampling); a slow device gives that up first, below.
     let msaa = multisample(renderer, true)
-    const msaaHeld = flag('aa') === 'msaa'
+    const msaaHeld = flag('aa') === 'msaa' || BENCH !== null
     const perf = PerfHud.on ? new PerfHud(el) : null
     // (How smooth it ran, to PostHog and the PR's review page. Not from a robot: it draws at 30 fps, in software.)
     const report = automated ? null : new PerfReport(dpr, since, timesLag ? new GpuWatch(renderer, el) : undefined)
+    const bench = BENCH && world.benchAt ? new BenchRun(world, renderer, el, (cost) => report?.measured(cost)) : null
+    const turn = testing('queue') ? new OneAtATime(renderer) : null
+    let waited = 0
     // (Drawing has begun, after the shaders compiled; the view is going away.)
     let started = false
     let gone = false
@@ -217,11 +222,17 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       if (started || gone) return
       started = true
       stop = frameLoop(
-        (now, dt, idle) => {
-          if (pausedRef.current) {
+        (now, step, idle) => {
+          if (pausedRef.current || bench?.step(now)) {
             report?.skip()
             return
           }
+          if (turn && !turn.ready) {
+            waited += step
+            return
+          }
+          const dt = Math.min(0.1, step + waited)
+          waited = 0
           // Frozen in the camera lab: the moment holds, only the camera moves.
           const t0 = performance.now()
           if (camLab.frozen) world.rig.update(dt)
@@ -229,11 +240,12 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
           const t1 = performance.now()
           world.render()
           const t2 = performance.now()
+          turn?.drawn()
           report?.frame(now, !idle && !camLab.frozen, t1 - t0, t2 - t1, world.stats.calls, world.stats.tris)
           if (perf) {
             perf.frame(now, { update: t1 - t0, render: t2 - t1, calls: world.stats.calls, tris: world.stats.tris, dpr, programs: renderer.info.programs?.length ?? 0, finger: fingers.size > 0, note: world.perfNote?.() ?? '' }, { m: world.rig.camera.matrixWorld.elements, focus: world.perfFocus?.() ?? null })
           }
-          world.placeAnchors()
+          if (!testing('targets')) world.placeAnchors()
           const roaming = world.roam?.() ?? null
           pad.current?.show(roaming)
           const group = roaming?.walk ? ROAM_ID : roaming && world.rig.shot?.objectFit ? MAP_TOUCH_ID : undefined
@@ -506,6 +518,8 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       stop()
       report?.dispose()
       perf?.dispose()
+      bench?.dispose()
+      turn?.dispose()
       unclaimRoam?.()
       camLab.detach(lab)
       if (window.__kaylee3d === qa3d) delete window.__kaylee3d

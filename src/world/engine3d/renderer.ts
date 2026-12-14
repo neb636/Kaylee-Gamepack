@@ -5,6 +5,7 @@
 // We create the WebGL2 context ourselves: if three.js creates it and that fails, it logs console.error first (the
 // smoke tests fail on any console error) and WebGL1 isn't supported any more. Every iPad has WebGL2.
 import { NoToneMapping, SRGBColorSpace, WebGLRenderer, type Camera, type Object3D, type Scene } from 'three'
+import { testing } from './bench'
 import { automated } from './flags'
 import { countShadows } from './gpuWatch'
 import { prepareDaylight } from './look'
@@ -28,7 +29,7 @@ export function acquireRenderer(): WebGLRenderer {
   const reversed = renderer.state.buffers.depth.getReversed()
   // (Inside the reversed-depth wrapper: cameras are already reversed when the contact shade reads them.)
   const pass = installSoftPass(renderer, reversed)
-  renderer.shadowMap.enabled = true
+  renderer.shadowMap.enabled = !testing('shadow')
   if (reversed) reverseDepthQuietly(renderer)
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = NoToneMapping
