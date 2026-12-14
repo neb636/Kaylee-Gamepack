@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "ponies-after",
+  "title": "Ponies after",
+  "video": "ponies-after.mp4",
+  "gif": "ponies-after.gif",
+  "seconds": 10,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Thailand nan trip salt",
+      "where": "#/world/thailand/nan-trip/salt?round=story",
+      "seconds": 8,
+      "fps": 59.5,
+      "status": "ok"
+    }
+  ]
+}
