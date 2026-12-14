@@ -33,6 +33,8 @@ export interface PerfSummary {
   fps_first?: number
   fps_last?: number
   quality_drops: number
+  /** Frames over 50 ms, from the very first one on. */
+  freezes: number
   dpr_start: number
   dpr_end: number
   update_ms: number
