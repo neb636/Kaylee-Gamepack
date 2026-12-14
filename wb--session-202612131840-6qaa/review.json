@@ -1,7 +1,7 @@
 {
-  "title": "Tuk’s new head shape",
+  "title": "Tuk’s rounder eyes",
   "checkIn": "fix",
-  "kaylee": "Tuk has fuller cheeks, a lower forehead and wider-set eyes. His smile curls up at the corners. His colors, spots, body and tail stay the same.",
+  "kaylee": "Tuk’s eyes now curve out above his cheeks. Turn him sideways to see the lower edge of each iris stay round and clear of his snout.",
   "questions": [],
   "pictures": [
     {
@@ -26,8 +26,8 @@
       "hash": "#/world/characters/fire-dancer-1"
     },
     {
-      "label": "See Tuk close up",
-      "hash": "#/world/characters/fire-dancer-1?yaw=35&shot=face&pitch=3"
+      "label": "See Tuk in profile",
+      "hash": "#/world/characters/fire-dancer-1?yaw=90&shot=face&zoom=1.4&pitch=3"
     }
   ],
   "scenes": [
