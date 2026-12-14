@@ -1,0 +1,14 @@
+{
+  "title": "Performance 3/4: cheaper shading, tested",
+  "checkIn": "fix",
+  "kaylee": "Nothing changes for her. Two cheaper ways to draw the soft shading were measured; each saves only about 1 to 4% in most scenes, so full quality stays. The left side of each clip is today's look.",
+  "questions": [],
+  "scenes": [
+    { "label": "Nan race: the forest", "hash": "#/world/thailand/nan-trip/race?track=forest" },
+    { "label": "Nan: the mountain road", "hash": "#/world/thailand/nan-trip/drive" },
+    { "label": "The Great Wall run", "hash": "#/world/china/wall/leg2?seed=7" },
+    { "label": "Mountain Bike: the green trail", "hash": "#/world/canada/bike/green" },
+    { "label": "The Nan map", "hash": "#/world/thailand/nan-trip/map" },
+    { "label": "The Bangkok map", "hash": "#/world/thailand/hub/bangkok" }
+  ]
+}
