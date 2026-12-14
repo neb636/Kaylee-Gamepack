@@ -1,12 +1,25 @@
 {
-  "title": "Nan race and mountain road: steering that answers her finger",
+  "title": "Steering that answers her finger, in every game she steers",
   "checkIn": "fix",
-  "kaylee": "Her kart and the family car start turning as soon as she pushes, instead of about half a second later. Top speed and how far a push slides them are the same. Play new has it switched on: push left and right quickly, and feel for the wait.",
+  "kaylee": "The fix you felt in the Nan race is now in the Penguin Slide and the Narwhal Ride, which had the same wait (about 0.4 seconds, now about 0.1). The jet ski, the boats and the canoe start turning sooner too. Top speeds are the same. Play new has it all switched on.",
   "questions": [
-    "Does it still feel laggy: the race, the road, both or neither?",
-    "Is it too twitchy now?"
+    "Penguin Slide and Narwhal Ride: quick enough, or too twitchy now?"
   ],
   "reels": [
+    {
+      "name": "more-after",
+      "moments": [
+        "poles-slide-steer",
+        "poles-narwhal-open"
+      ]
+    },
+    {
+      "name": "more-before",
+      "moments": [
+        "poles-slide-steer",
+        "poles-narwhal-open"
+      ]
+    },
     {
       "name": "steering-after",
       "moments": [
@@ -24,6 +37,22 @@
   ],
   "scenes": [
     {
+      "label": "Penguin Slide",
+      "hash": "#/world/poles/slide/top"
+    },
+    {
+      "label": "Narwhal Ride",
+      "hash": "#/world/poles/narwhal/open"
+    },
+    {
+      "label": "The jet ski",
+      "hash": "#/world/thailand/samet-trip/jetski?round=waves"
+    },
+    {
+      "label": "The boat race",
+      "hash": "#/world/thailand/boat-trip/race"
+    },
+    {
       "label": "Nan race: the forest",
       "hash": "#/world/thailand/nan-trip/race?track=forest"
     },
@@ -33,6 +62,10 @@
     }
   ],
   "links": [
+    {
+      "label": "Penguin Slide with sliders",
+      "hash": "#/world/poles/slide/top?feel=1"
+    },
     {
       "label": "Race with sliders",
       "hash": "#/world/thailand/nan-trip/race?track=forest&feel=1"
