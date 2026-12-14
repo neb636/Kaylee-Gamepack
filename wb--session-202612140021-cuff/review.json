@@ -1,0 +1,12 @@
+{
+  "title": "The old ink rendering is gone for good",
+  "checkIn": "fix",
+  "kaylee": "Nothing new to play. The 3D games keep the look they have now; the beach balls in the boat race lose the last ink line.",
+  "questions": [],
+  "links": [{ "label": "The boat race's beach balls", "hash": "#/world/thailand/boat-trip/race" }],
+  "scenes": [
+    { "label": "Agong's house", "hash": "#/world/thailand/hub/downstairs" },
+    { "label": "The campfire", "hash": "#/world/canada/campfire" },
+    { "label": "The Great Wall", "hash": "#/world/china/wall" }
+  ]
+}
