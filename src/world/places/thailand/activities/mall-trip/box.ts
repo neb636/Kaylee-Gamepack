@@ -29,10 +29,10 @@ export function buildPizzaBox(bag: Bag, pizza: PizzaId) {
       P.prism([[0, 0.17], [-0.1, -0.13], [0.1, -0.13]], 0.025, '#E7A94B', { at: [s * 0.095, t + 0.014, 0], rot: [-Math.PI / 2, 0, s * 0.5] }),
       P.prism([[0, 0.14], [-0.08, -0.1], [0.08, -0.1]], 0.012, TOPPING[pizza], { at: [s * 0.095, t + 0.03, 0], rot: [-Math.PI / 2, 0, s * 0.5] }),
     ]),
-  ]), bag, 1.5))
+  ]), bag))
   const lid = new Group()
   lid.position.set(0, h, -w / 2)
-  lid.add(solid(merge([P.box(w + 0.01, t, w + 0.01, '#FFFFFF', { at: [0, t / 2, w / 2] }), P.cyl(0.07, 0.07, 0.006, '#4DB57A', { at: [0, t + 0.004, w / 2] }, 20), P.box(w * 0.86, 0.004, w * 0.86, '#BFEBD2', { at: [0, -0.002, w / 2] })]), bag, 1.5))
+  lid.add(solid(merge([P.box(w + 0.01, t, w + 0.01, '#FFFFFF', { at: [0, t / 2, w / 2] }), P.cyl(0.07, 0.07, 0.006, '#4DB57A', { at: [0, t + 0.004, w / 2] }, 20), P.box(w * 0.86, 0.004, w * 0.86, '#BFEBD2', { at: [0, -0.002, w / 2] })]), bag))
   root.add(lid)
   return { root, lid }
 }

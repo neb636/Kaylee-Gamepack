@@ -246,8 +246,8 @@ export function buildFarm(bag: Bag): Farm {
       ground.push(P.cyl(0.008, 0.008, 0.05, '#5FB47E', { at: [x, top + 0.025, z] }, 4))
     } else for (let k = 0; k < 3; k++) ground.push(P.cone(0.035, 0.14 + k * 0.03, k ? '#6FBF6A' : '#5FAE60', { at: [x + (k - 1) * 0.04, top + 0.06, z + (k % 2) * 0.03], rot: [(k - 1) * 0.25, 0, (k - 1) * 0.3] }, 4))
   }
-  root.add(solid(merge(ground), bag, 2))
-  // Soft patches of lighter and darker grass round the farm, so the flat ground isn't all one green (paint: no outline).
+  root.add(solid(merge(ground), bag))
+  // Soft patches of lighter and darker grass round the farm, so the flat ground isn't all one green (paint).
   const patches: BufferGeometry[] = []
   for (let i = 0; i < 46; i++) {
     const x = -13 + rnd(i, 41) * 26
@@ -257,7 +257,7 @@ export function buildFarm(bag: Bag): Farm {
     const top = z < RISER_Z ? RISE : 0
     patches.push(P.cyl(r, r, 0.01, ['#93D586', '#7CC470', '#8FD27F', '#80C977'][i % 4], { at: [x, top + 0.004, z], rot: [0, rnd(i, 44) * 3, 0], scale: [1.5, 1, 0.8] }, 16))
   }
-  root.add(solid(merge(patches), bag, 0))
+  root.add(solid(merge(patches), bag))
 
   // ---- The water: each paddy's, the channel's, the fall down the step, the stream out of the pipe ----
   const water = new FarmWater(bag)
@@ -299,15 +299,15 @@ export function buildFarm(bag: Bag): Farm {
     const g = hillY(x, z) - 0.05
     for (const s of [-1, 1]) pipeParts.push(P.cyl(0.025, 0.03, y - g + 0.12, WOOD_DARK, { at: [x + s * 0.06, (y + g) / 2 + 0.02, z], rot: [0, 0, s * 0.3] }, 5))
   }
-  root.add(solid(merge(pipeParts), bag, 2))
+  root.add(solid(merge(pipeParts), bag))
 
   // ---- The gates: a wooden board in a slot in each paddy's bank by the channel ----
   const gates = PADDIES.map((p) => {
     const [gx, gy, gz] = p.gate
-    root.add(solid(merge([...[-1, 1].map((s) => P.rbox(0.08, 0.44, 0.08, 0.015, WOOD_DARK, { at: [gx, gy + 0.12, gz + s * 0.3] })), P.box(0.37, 0.012, 0.52, '#9A8064', { at: [gx, gy + 0.004, gz] })]), bag, 2))
+    root.add(solid(merge([...[-1, 1].map((s) => P.rbox(0.08, 0.44, 0.08, 0.015, WOOD_DARK, { at: [gx, gy + 0.12, gz + s * 0.3] })), P.box(0.37, 0.012, 0.52, '#9A8064', { at: [gx, gy + 0.004, gz] })]), bag))
     const board = new Group()
     board.position.set(gx, gy, gz)
-    board.add(solid(merge([P.rbox(0.06, 0.32, 0.52, 0.015, WOOD_LIGHT, { at: [0, 0.12, 0] }), ...[-0.1, 0.1].map((z) => P.box(0.065, 0.32, 0.015, WOOD, { at: [0, 0.12, z] })), P.cyl(0.018, 0.018, 0.22, WOOD_DARK, { at: [0, 0.33, 0], rot: [Math.PI / 2, 0, 0] }, 6), ...[-0.08, 0.08].map((z) => P.cyl(0.012, 0.012, 0.06, WOOD_DARK, { at: [0, 0.3, z] }, 5))]), bag, 2))
+    board.add(solid(merge([P.rbox(0.06, 0.32, 0.52, 0.015, WOOD_LIGHT, { at: [0, 0.12, 0] }), ...[-0.1, 0.1].map((z) => P.box(0.065, 0.32, 0.015, WOOD, { at: [0, 0.12, z] })), P.cyl(0.018, 0.018, 0.22, WOOD_DARK, { at: [0, 0.33, 0], rot: [Math.PI / 2, 0, 0] }, 6), ...[-0.08, 0.08].map((z) => P.cyl(0.012, 0.012, 0.06, WOOD_DARK, { at: [0, 0.3, z] }, 5))]), bag))
     root.add(board)
     const flow = water.surface(gx, gz, 0.37, 0.4)
     flow.position.y = gy + 0.014
@@ -329,7 +329,7 @@ export function buildFarm(bag: Bag): Farm {
     for (let k = 0; k < 3; k++) wood.push(P.rbox(0.76, 0.06, 0.2, 0.012, k % 2 ? WOOD_LIGHT : WOOD, { at: [sx, 0.12 + k * 0.14, RISER_Z + 0.42 - k * 0.17] }))
     for (const s of [-1, 1]) wood.push(P.box(0.06, 0.5, 0.62, WOOD_DARK, { at: [sx + s * 0.4, 0.2, RISER_Z + 0.24], rot: [-0.62, 0, 0] }))
   }
-  root.add(solid(merge(wood), bag, 2))
+  root.add(solid(merge(wood), bag))
 
   // ---- The scarecrow, in a blue shirt and its floppy straw hat ----
   const scare = new Group()
@@ -353,12 +353,11 @@ export function buildFarm(bag: Bag): Farm {
         ...[-0.045, 0, 0.045].map((x) => P.box(0.008, 0.03, 0.01, PAL.ink, { at: [x, 1.36, 0.175] })),
       ]),
       bag,
-      2,
     ),
   )
   const hat = new Group()
   hat.position.set(0, 1.56, 0)
-  hat.add(solid(merge(floppyHatParts()), bag, 2))
+  hat.add(solid(merge(floppyHatParts()), bag))
   scare.add(hat)
   scare.add(blobShadow(0.35, bag))
   root.add(scare)
@@ -383,7 +382,6 @@ export function buildFarm(bag: Bag): Farm {
         P.cyl(0.02, 0.02, 0.03, '#4FA3C4', { at: [bl / 2 - 0.08, 0.175, 0.26] }, 8),
       ]),
       bag,
-      2,
     ),
   )
   bench.add(blobShadow(0.42, bag))
@@ -421,12 +419,11 @@ export function buildFarm(bag: Bag): Farm {
         ...thatch,
       ]),
       bag,
-      2,
     ),
   )
   const chime = new Group()
   chime.position.set(0.85, 1.6, 0.75)
-  chime.add(solid(merge([P.cyl(0.005, 0.005, 0.2, PAL.ink, { at: [0, 0.1, 0] }, 4), P.torus(0.07, 0.01, WOOD_DARK, { rot: [Math.PI / 2, 0, 0] }), ...Array.from({ length: 4 }, (_, k) => P.cyl(0.018, 0.018, 0.14 + (k % 2) * 0.05, '#A9CF6B', { at: [Math.cos((k / 4) * Math.PI * 2) * 0.05, -0.1, Math.sin((k / 4) * Math.PI * 2) * 0.05] }, 6))]), bag, 1))
+  chime.add(solid(merge([P.cyl(0.005, 0.005, 0.2, PAL.ink, { at: [0, 0.1, 0] }, 4), P.torus(0.07, 0.01, WOOD_DARK, { rot: [Math.PI / 2, 0, 0] }), ...Array.from({ length: 4 }, (_, k) => P.cyl(0.018, 0.018, 0.14 + (k % 2) * 0.05, '#A9CF6B', { at: [Math.cos((k / 4) * Math.PI * 2) * 0.05, -0.1, Math.sin((k / 4) * Math.PI * 2) * 0.05] }, 6))]), bag))
   hut.add(chime)
   hut.add(blobShadow(1.1, bag))
   root.add(hut)
@@ -447,7 +444,7 @@ export function buildFarm(bag: Bag): Farm {
   }
   leaves.push(P.sphere(0.11, '#9C4F7A', { at: [0.25, 1.0, 0.25], scale: [1, 1.6, 1] }, 10))
   for (let k = 0; k < 5; k++) leaves.push(P.capsule(0.03, 0.09, '#B6D86A', { at: [0.2 + (k % 3) * 0.05, 1.18 - Math.floor(k / 3) * 0.08, 0.2 + (k % 2) * 0.04], rot: [0.5, 0, -0.4] }))
-  banana.add(solid(merge(leaves), bag, 2))
+  banana.add(solid(merge(leaves), bag))
   banana.add(blobShadow(0.5, bag))
   root.add(banana)
 
@@ -471,7 +468,7 @@ export function buildFarm(bag: Bag): Farm {
       stalks.push(P.sphere(0.32, n % 2 ? '#7DC873' : '#6FBF6A', { at: [top[0] + Math.sin(la) * 0.25, h - 0.3 - n * 0.28, top[2] + Math.cos(la) * 0.25], rot: [0.3, la, 0], scale: [0.3, 0.08, 1] }, 8))
     }
   }
-  bamboo.add(solid(merge(stalks), bag, 2))
+  bamboo.add(solid(merge(stalks), bag))
   bamboo.add(blobShadow(0.6, bag))
   root.add(bamboo)
 
@@ -486,7 +483,7 @@ export function buildFarm(bag: Bag): Farm {
       const z = -0.7 + j * 0.175 + (rnd(j, i) - 0.5) * 0.04
       for (let k = 0; k < 3; k++) bed.push(P.cone(0.025, 0.18 + rnd(i * 9 + j, k) * 0.06, k % 2 ? '#8EE374' : '#7EDB6A', { at: [x + (k - 1) * 0.02, 0.24, z], rot: [(k - 1) * 0.25, 0, (k - 1) * 0.2] }, 4))
     }
-  nursery.add(solid(merge(bed), bag, 2))
+  nursery.add(solid(merge(bed), bag))
   root.add(nursery)
 
   // ---- The drying rack: two crossed-pole A-frames and a pole along the top; bundles hang over it after the harvest ----
@@ -497,14 +494,14 @@ export function buildFarm(bag: Bag): Farm {
   // (It runs across, so both of its crossed ends show from the front.)
   const poles: BufferGeometry[] = [P.cyl(0.04, 0.04, RACK.len + 0.4, WOOD, { at: [0, RACK.y, 0], rot: [0, 0, Math.PI / 2] }, 8)]
   for (const x of [-RACK.len / 2, RACK.len / 2]) for (const s of [-1, 1]) poles.push(stick([x, 0, s * 0.42], [x, RACK.y + 0.26, -s * 0.16], 0.035, WOOD_DARK, 7))
-  rack.add(solid(merge(poles), bag, 2))
+  rack.add(solid(merge(poles), bag))
   const bundles: Group[] = []
   for (let k = 0; k < 8; k++) {
     const g = new Group()
     g.position.set(-RACK.len / 2 + 0.2 + (k * (RACK.len - 0.4)) / 7, RACK.y, 0)
     g.rotation.y = Math.PI / 2
     // Folded over the pole: the stalks down one side, the golden heads down the other.
-    g.add(solid(merge([P.cyl(0.06, 0.09, 0.42, STRAW, { at: [0.07, -0.2, 0], rot: [0, 0, 0.12] }, 8), P.cyl(0.06, 0.08, 0.36, STRAW_DARK, { at: [-0.07, -0.17, 0], rot: [0, 0, -0.12] }, 8), P.sphere(0.1, '#F5C84A', { at: [-0.1, -0.38, 0], scale: [1, 1.3, 1] }, 10), P.torus(0.07, 0.015, '#B5823F', { at: [0, 0.03, 0], rot: [0, Math.PI / 2, 0] })]), bag, 2))
+    g.add(solid(merge([P.cyl(0.06, 0.09, 0.42, STRAW, { at: [0.07, -0.2, 0], rot: [0, 0, 0.12] }, 8), P.cyl(0.06, 0.08, 0.36, STRAW_DARK, { at: [-0.07, -0.17, 0], rot: [0, 0, -0.12] }, 8), P.sphere(0.1, '#F5C84A', { at: [-0.1, -0.38, 0], scale: [1, 1.3, 1] }, 10), P.torus(0.07, 0.015, '#B5823F', { at: [0, 0.03, 0], rot: [0, Math.PI / 2, 0] })]), bag))
     g.visible = false
     rack.add(g)
     bundles.push(g)
@@ -516,7 +513,7 @@ export function buildFarm(bag: Bag): Farm {
   const basketRoot = new Group()
   basketRoot.position.set(...BASKET)
   basketRoot.userData.pick = 'basket'
-  basketRoot.add(solid(merge([P.cyl(0.55, 0.42, 0.42, '#C99A5B', { at: [0, 0.21, 0] }, 24), P.torus(0.55, 0.035, '#A87A45', { at: [0, 0.42, 0], rot: [Math.PI / 2, 0, 0] }), ...[0.12, 0.26].map((y) => P.torus(0.45 + y * 0.24, 0.012, '#A87A45', { at: [0, y, 0], rot: [Math.PI / 2, 0, 0] })), P.cyl(0.5, 0.5, 0.02, '#7A5A3A', { at: [0, 0.32, 0] }, 24)]), bag, 2))
+  basketRoot.add(solid(merge([P.cyl(0.55, 0.42, 0.42, '#C99A5B', { at: [0, 0.21, 0] }, 24), P.torus(0.55, 0.035, '#A87A45', { at: [0, 0.42, 0], rot: [Math.PI / 2, 0, 0] }), ...[0.12, 0.26].map((y) => P.torus(0.45 + y * 0.24, 0.012, '#A87A45', { at: [0, y, 0], rot: [Math.PI / 2, 0, 0] })), P.cyl(0.5, 0.5, 0.02, '#7A5A3A', { at: [0, 0.32, 0] }, 24)]), bag))
   const heap = new Mesh(bag.add(P.sphere(0.45, '#F5C84A', { scale: [1, 0.35, 1] }, 20)), (basketRoot.children[0].children[0] as Mesh).material)
   heap.position.y = 0.33
   heap.scale.set(1, 0.001, 1)
@@ -525,19 +522,19 @@ export function buildFarm(bag: Bag): Farm {
   // Standing in the basket, leaning, its high end toward where she stands to bang the bundles on it.
   board.position.set(0.02, 0.5, -0.02)
   board.rotation.set(0, 0, -0.55)
-  board.add(solid(merge([...[-0.12, 0, 0.12].map((z) => P.box(0.7, 0.03, 0.09, WOOD_LIGHT, { at: [0, 0, z] })), ...[-0.25, 0.25].map((x) => P.box(0.05, 0.04, 0.36, WOOD_DARK, { at: [x, -0.03, 0] }))]), bag, 2))
+  board.add(solid(merge([...[-0.12, 0, 0.12].map((z) => P.box(0.7, 0.03, 0.09, WOOD_LIGHT, { at: [0, 0, z] })), ...[-0.25, 0.25].map((x) => P.box(0.05, 0.04, 0.36, WOOD_DARK, { at: [x, -0.03, 0] }))]), bag))
   basketRoot.add(board)
   basketRoot.add(blobShadow(0.65, bag))
   root.add(basketRoot)
   const straw = new Group()
   straw.position.set(...STRAW_PILE)
   straw.userData.pick = 'straw'
-  straw.add(solid(merge([P.sphere(0.5, STRAW, { at: [0, 0.12, 0], scale: [1.2, 0.6, 1] }, 16), P.sphere(0.35, STRAW_DARK, { at: [0.3, 0.2, 0.1], scale: [1, 0.7, 1] }, 12), P.sphere(0.3, STRAW, { at: [-0.2, 0.33, -0.05], scale: [1, 0.8, 1] }, 12), ...Array.from({ length: 9 }, (_, k) => P.cone(0.03, 0.22, k % 2 ? STRAW_DARK : STRAW, { at: [Math.cos(k * 0.7) * 0.45, 0.25 + (k % 3) * 0.06, Math.sin(k * 0.7) * 0.35], rot: [Math.sin(k) * 0.8, 0, Math.cos(k) * 0.8] }, 4))]), bag, 2))
+  straw.add(solid(merge([P.sphere(0.5, STRAW, { at: [0, 0.12, 0], scale: [1.2, 0.6, 1] }, 16), P.sphere(0.35, STRAW_DARK, { at: [0.3, 0.2, 0.1], scale: [1, 0.7, 1] }, 12), P.sphere(0.3, STRAW, { at: [-0.2, 0.33, -0.05], scale: [1, 0.8, 1] }, 12), ...Array.from({ length: 9 }, (_, k) => P.cone(0.03, 0.22, k % 2 ? STRAW_DARK : STRAW, { at: [Math.cos(k * 0.7) * 0.45, 0.25 + (k % 3) * 0.06, Math.sin(k * 0.7) * 0.35], rot: [Math.sin(k) * 0.8, 0, Math.cos(k) * 0.8] }, 4))]), bag))
   straw.add(blobShadow(0.65, bag))
   root.add(straw)
 
   // ---- The buffalo's mud wallow and the buffalo in it ----
-  root.add(solid(merge([P.cyl(WALLOW.r + 0.12, WALLOW.r + 0.16, 0.03, '#A8876A', { at: [WALLOW.x, RISE + 0.005, WALLOW.z], scale: [1.2, 1, 0.85] }, 24), P.cyl(WALLOW.r, WALLOW.r, 0.03, '#8A6A4F', { at: [WALLOW.x, RISE + 0.012, WALLOW.z], scale: [1.2, 1, 0.85] }, 24), ...[0, 1, 2].map((k) => P.sphere(0.07, '#9C7A5C', { at: [WALLOW.x - 0.5 + k * 0.45, RISE + 0.03, WALLOW.z + 0.35 - k * 0.2], scale: [1.4, 0.3, 1] }, 8))]), bag, 1))
+  root.add(solid(merge([P.cyl(WALLOW.r + 0.12, WALLOW.r + 0.16, 0.03, '#A8876A', { at: [WALLOW.x, RISE + 0.005, WALLOW.z], scale: [1.2, 1, 0.85] }, 24), P.cyl(WALLOW.r, WALLOW.r, 0.03, '#8A6A4F', { at: [WALLOW.x, RISE + 0.012, WALLOW.z], scale: [1.2, 1, 0.85] }, 24), ...[0, 1, 2].map((k) => P.sphere(0.07, '#9C7A5C', { at: [WALLOW.x - 0.5 + k * 0.45, RISE + 0.03, WALLOW.z + 0.35 - k * 0.2], scale: [1.4, 0.3, 1] }, 8))]), bag))
   const buffalo = buildBuffalo(bag)
   buffalo.root.position.set(WALLOW.x + 0.1, RISE, WALLOW.z)
   buffalo.root.rotation.y = -0.9
@@ -564,7 +561,7 @@ export function buildFarm(bag: Bag): Farm {
     fence.push(P.sphere(r, TREES[i % 4], { at: [x, y + r * 0.6, z], scale: [1.3, 0.9, 1] }, 12), P.sphere(r * 0.7, TREES[(i + 2) % 4], { at: [x + r * 0.6, y + r * 0.45, z + 0.1], scale: [1.2, 0.85, 1] }, 10))
     if (i % 3 === 0) for (let k = 0; k < 3; k++) fence.push(P.sphere(0.06, ['#FF8FB8', '#FFFFFF', '#FFE27A'][(i + k) % 3], { at: [x - r * 0.4 + k * 0.25, y + r * 1.05, z + r * 0.55] }, 6))
   }
-  root.add(solid(merge(fence), bag, 2))
+  root.add(solid(merge(fence), bag))
 
   // ---- The hill behind, its trees, and the far mountains all round ----
   root.add(buildHill(bag))
@@ -616,7 +613,7 @@ function buildHill(bag: Bag) {
     parts.push(P.sphere(0.45 * s, TREES[(i + 1) % 4], { at: [x + 0.32 * s, y + 0.85 * s, z + 0.18 * s] }, 10))
     parts.push(P.sphere(0.4 * s, TREES[(i + 2) % 4], { at: [x - 0.25 * s, y + 1.35 * s, z - 0.1 * s] }, 10))
   }
-  return solid(merge(parts), bag, 2)
+  return solid(merge(parts), bag)
 }
 
 /** Sapan's rice steps (TERRACES), climbing the front of a round green hill: sandy risers under grass lips, each step
@@ -687,16 +684,16 @@ function terraces(bag: Bag) {
     }
   }
   const g = new Group()
-  g.add(solid(merge(allSides), bag, 2), solid(merge(allFlat), bag, 0))
+  g.add(solid(merge(allSides), bag), solid(merge(allFlat), bag))
   return g
 }
 
-/** Low clouds lying along the valley, round the rice steps' crowns where the deck looks out (soft: no outline). */
+/** Low clouds lying along the valley, round the rice steps' crowns where the deck looks out (soft). */
 function lowClouds(bag: Bag) {
   const spots: V3[] = [[16, 2.6, 9], [25, 3.6, 17], [10, 3.0, 15], [30, 2.8, 8], [-15, 2.6, 12]]
   return spots.map(([x, y, z], i) => {
     const w = 1.6 + rnd(i, 70) * 1.2
-    const g = solid(merge([P.sphere(0.7, '#FFFFFF', { scale: [w, 0.42, 1] }, 14), P.sphere(0.55, '#FFFFFF', { at: [w * 0.45, 0.16, 0.1], scale: [1.3, 0.6, 1] }, 12), P.sphere(0.5, '#F4F2FA', { at: [-w * 0.5, 0.06, -0.05], scale: [1.3, 0.55, 1] }, 12)]), bag, 0)
+    const g = solid(merge([P.sphere(0.7, '#FFFFFF', { scale: [w, 0.42, 1] }, 14), P.sphere(0.55, '#FFFFFF', { at: [w * 0.45, 0.16, 0.1], scale: [1.3, 0.6, 1] }, 12), P.sphere(0.5, '#F4F2FA', { at: [-w * 0.5, 0.06, -0.05], scale: [1.3, 0.55, 1] }, 12)]), bag)
     g.position.set(x, y, z)
     g.userData.home = x
     return g
@@ -776,7 +773,7 @@ function buildBuffalo(bag: Bag) {
   root.userData.pick = 'buffalo'
   const C = '#6F6884'
   const body = new Group()
-  body.add(solid(merge([P.rbox(0.8, 0.7, 1.45, 0.28, C, { at: [0, 0.8, 0] }), ...[[-0.26, 0.5], [0.26, -0.5], [0.26, 0.5], [-0.26, -0.5]].map(([x, z]) => P.rbox(0.17, 0.55, 0.18, 0.06, C, { at: [x, 0.27, z] }))]), bag, 2))
+  body.add(solid(merge([P.rbox(0.8, 0.7, 1.45, 0.28, C, { at: [0, 0.8, 0] }), ...[[-0.26, 0.5], [0.26, -0.5], [0.26, 0.5], [-0.26, -0.5]].map(([x, z]) => P.rbox(0.17, 0.55, 0.18, 0.06, C, { at: [x, 0.27, z] }))]), bag))
   root.add(body)
   const head = new Group()
   head.position.set(0, 1.0, 0.72)
@@ -790,13 +787,12 @@ function buildBuffalo(bag: Bag) {
         ...[-1, 1].map((k) => P.sphere(0.055, '#FF9DB8', { at: [k * 0.19, -0.1, 0.42], scale: [1, 0.6, 0.4] }, 8)),
       ]),
       bag,
-      2,
     ),
   )
   body.add(head)
   const tail = new Group()
   tail.position.set(0, 0.95, -0.72)
-  tail.add(solid(P.cyl(0.03, 0.02, 0.45, C, { at: [0, -0.2, -0.04], rot: [0.25, 0, 0] }, 6), bag, 1))
+  tail.add(solid(P.cyl(0.03, 0.02, 0.45, C, { at: [0, -0.2, -0.04], rot: [0.25, 0, 0] }, 6), bag))
   body.add(tail)
   root.add(blobShadow(0.95, bag))
   // (The body group rolls in the mud; head and tail ride on it.)
@@ -819,7 +815,6 @@ function buildFrog(bag: Bag) {
         ...[-1, 1].map((k) => P.sphere(0.045 * s, '#7BC266', { at: [k * 0.09 * s, 0.03 * s, -0.05 * s], scale: [0.7, 0.5, 1.4] }, 8)),
       ]),
       bag,
-      2,
     ),
   )
   const throat = new Mesh(bag.add(P.sphere(0.05 * s, '#FFF4C8', {}, 10)), (root.children[0].children[0] as Mesh).material)
@@ -843,7 +838,6 @@ function buildDuck(bag: Bag) {
         ...[-1, 1].map((k) => P.sphere(0.013 * s, PAL.ink, { at: [k * 0.045 * s, 0.24 * s, 0.17 * s] }, 6)),
       ]),
       bag,
-      2,
     ),
   )
   return root
@@ -857,7 +851,7 @@ export const LUNG: Look = { species: 'monkey', height: 1.22, chub: 1.08, fur: '#
 /** Lung's ngob: plain, with a coloured band (Kaylee's has a pink band and a flower), sitting straight on his head.
  *  His new one has a sunny yellow band; his old one (the mint band) is Jip's nest now (story.ts). */
 export function lungNgob(bag: Bag, band = '#FFC94D') {
-  return solid(merge([...ngobParts(0.34), P.torus(0.34 * 0.8, 0.34 * 0.05, band, { at: [0, 0.34 * 0.42 * 0.2, 0], rot: [Math.PI / 2, 0, 0] })]), bag, 2)
+  return solid(merge([...ngobParts(0.34), P.torus(0.34 * 0.8, 0.34 * 0.05, band, { at: [0, 0.34 * 0.42 * 0.2, 0], rot: [Math.PI / 2, 0, 0] })]), bag)
 }
 
 /** The scarecrow's floppy straw sun hat, nothing like a farmer's ngob (so a five-year-old sees at once whose hat is
@@ -882,15 +876,15 @@ export function floppyHatParts(): BufferGeometry[] {
 
 /** Kaylee's things on the farm: the seedling bundle she plants from, the sickle, the armful of cut rice, her ngob. */
 export function buildKayleeKit(bag: Bag) {
-  const seedlings = solid(merge([...Array.from({ length: 7 }, (_, k) => P.cone(0.02, 0.2 + (k % 3) * 0.04, k % 2 ? '#8EE374' : '#7EDB6A', { at: [Math.sin(k) * 0.03, 0.1, Math.cos(k) * 0.03], rot: [Math.cos(k * 2) * 0.35, 0, Math.sin(k * 2) * 0.35] }, 4)), P.torus(0.035, 0.012, '#B5823F', { at: [0, 0.0, 0], rot: [Math.PI / 2, 0, 0] }), P.sphere(0.04, '#8E7458', { at: [0, -0.05, 0], scale: [1, 0.7, 1] }, 8)]), bag, 1.5)
-  const sickle = solid(merge([P.cyl(0.018, 0.02, 0.16, PAL.hotpink, { at: [0, 0, 0] }, 8), P.torus(0.09, 0.014, '#C9CCD8', { at: [0.07, 0.1, 0], rot: [0, 0, 0.3] }, Math.PI * 1.1)]), bag, 1.5)
-  const armful = solid(merge(sheafParts([0, 0, 0], 0.8)), bag, 1.5)
-  const ngob = solid(merge(ngobParts(0.3, [0, 0, 0], true)), bag, 2)
+  const seedlings = solid(merge([...Array.from({ length: 7 }, (_, k) => P.cone(0.02, 0.2 + (k % 3) * 0.04, k % 2 ? '#8EE374' : '#7EDB6A', { at: [Math.sin(k) * 0.03, 0.1, Math.cos(k) * 0.03], rot: [Math.cos(k * 2) * 0.35, 0, Math.sin(k * 2) * 0.35] }, 4)), P.torus(0.035, 0.012, '#B5823F', { at: [0, 0.0, 0], rot: [Math.PI / 2, 0, 0] }), P.sphere(0.04, '#8E7458', { at: [0, -0.05, 0], scale: [1, 0.7, 1] }, 8)]), bag)
+  const sickle = solid(merge([P.cyl(0.018, 0.02, 0.16, PAL.hotpink, { at: [0, 0, 0] }, 8), P.torus(0.09, 0.014, '#C9CCD8', { at: [0.07, 0.1, 0], rot: [0, 0, 0.3] }, Math.PI * 1.1)]), bag)
+  const armful = solid(merge(sheafParts([0, 0, 0], 0.8)), bag)
+  const ngob = solid(merge(ngobParts(0.3, [0, 0, 0], true)), bag)
   return { seedlings, sickle, armful, ngob }
 }
 
 /** A cut bundle on a bank (tied, popped out of her arms). */
 export function sheaf(bag: Bag) {
-  return solid(merge(sheafParts([0, 0.08, 0])), bag, 2)
+  return solid(merge(sheafParts([0, 0.08, 0])), bag)
 }
 

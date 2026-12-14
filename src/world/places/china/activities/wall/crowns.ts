@@ -140,7 +140,7 @@ export class Crowns {
           ${DITHER}
           void main() {
             // (Near the camera the full trees take over, dissolving in over the band; inside it, nothing left to draw.
-            // The full trees there have no ink line yet, so a crown's dark rim fades out before it reaches the band.)
+            // A crown's dark rim fades out before it reaches the band.)
             float d = distance(inst.xz, uCam.xz);
             vNear = dissolveNear(d, uNear);
             vRim = smoothstep(uNear + ${DISSOLVE.toFixed(1)}, uNear + ${(DISSOLVE + RIM_FADE).toFixed(1)}, d);

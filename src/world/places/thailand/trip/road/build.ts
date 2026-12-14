@@ -307,12 +307,12 @@ export function buildMirror(road: Road, field: HeightField, s: number, side: num
     P.sphere(0.6, ORANGE, { at: [0, C, -0.15], scale: [1, 1, 0.28] }, 20),
     P.torus(0.56, 0.08, ORANGE, { at: [0, C, 0.05] }),
     P.torus(0.62, 0.07, ORANGE, { at: [0, C, 0.14], scale: [1, 1, 3] }, Math.PI),
-  ]), bag, 2))
+  ]), bag))
   const face = bag.add(new MeshBasicMaterial({ color: '#CFE8FF' }))
   // The convex glass bulging out of the rim, and a shine across it.
   const disc = new Mesh(bag.add(P.sphere(0.52, '#ffffff', { at: [0, C, 0.03], scale: [1, 1, 0.16] }, 22)), face)
   root.add(disc)
-  root.add(solid(P.sphere(0.13, '#FFFFFF', { at: [-0.2, C + 0.2, 0.11], scale: [1.4, 0.55, 0.2], rot: [0, 0, 0.6] }, 10), bag, 0))
+  root.add(solid(P.sphere(0.13, '#FFFFFF', { at: [-0.2, C + 0.2, 0.11], scale: [1.4, 0.55, 0.2], rot: [0, 0, 0.6] }, 10), bag))
   return { root, face, s, at: new Vector3(p.x, y + 3.2, p.z) }
 }
 
@@ -376,7 +376,7 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       prev = at
     }
   }
-  if (railParts.length) root.add(solid(merge(railParts), bag, 2))
+  if (railParts.length) root.add(solid(merge(railParts), bag))
   const railed = (s: number, side: number) => railSet.has(`${side}:${Math.round((s + s0) / POST_EVERY)}`)
 
   // ---- Chevron signs round the sharp bends, on the outside, facing her as she comes ----
@@ -401,7 +401,7 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       ),
     )
   }
-  if (signs.length) root.add(solid(merge(signs), bag, 2))
+  if (signs.length) root.add(solid(merge(signs), bag))
 
   const rand = rng(look.seed * 31 + 5)
   const b = drawn.bounds(150)
@@ -448,7 +448,7 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       )
       n++
     }
-    if (trees.length) root.add(solid(merge(trees), bag, 2))
+    if (trees.length) root.add(solid(merge(trees), bag))
 
     // ---- A ring of far mountains, hazy in the fog ----
     const far: BufferGeometry[] = []
@@ -462,7 +462,7 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       const h = 110 + rand() * 120
       far.push(P.cone(70 + rand() * 60, h, ['#86BFA0', '#7AB497', '#93C7A8'][i % 3], { at: [cx + Math.cos(a) * r, y0 - 10 + h / 2, cz + Math.sin(a) * r] }, 9))
     }
-    root.add(solid(merge(far), bag, 0))
+    root.add(solid(merge(far), bag))
   }
 
   // ---- A river under a bridge ----
@@ -487,7 +487,7 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
     const a = drawn.spotAt(from - w)
     const c = drawn.spotAt(from + w)
     bridge.push(beam(new Vector3(a.x, a.y - 0.45, a.z), new Vector3(c.x, c.y - 0.45, c.z), half * 2 + 1.6, 0.8, '#C9C3D8'))
-    root.add(solid(merge(bridge), bag, 2))
+    root.add(solid(merge(bridge), bag))
   }
 
   return { root, field, railed, drawn, s0 }
@@ -626,8 +626,8 @@ function roadside(road: Road, field: HeightField, railed: (s: number, side: numb
     const y = field.at(p.x, p.z)
     parts.push(placed([P.rbox(0.42, 0.75, 0.2, 0.08, '#FBFAFF', { at: [0, 0.37, 0] }), P.rbox(0.44, 0.22, 0.22, 0.08, '#E8584F', { at: [0, 0.78, 0] })], p.x, y, p.z, Math.atan2(t.tx, t.tz) + Math.PI / 2))
   }
-  if (parts.length) g.add(solid(merge(parts), bag, 2))
-  if (wires.length) g.add(solid(merge(wires), bag, 0))
+  if (parts.length) g.add(solid(merge(parts), bag))
+  if (wires.length) g.add(solid(merge(wires), bag))
   return g
 }
 

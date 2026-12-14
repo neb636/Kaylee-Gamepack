@@ -2,7 +2,7 @@
 //
 // `Suds`: the lather that sticks to whoever she rubs (Misty's fur, Maple's chin). Soft foam, not a pile of balls: each
 // rub leaves a little cluster (one round bubble and two or three small ones packed round it), drawn with a foam shader
-// (white on the lit side, a pale lavender shadow, a thin lilac rim instead of the black ink line, one glint) as one
+// (white on the lit side, a pale lavender shadow, a thin lilac rim, one glint) as one
 // instanced mesh: one draw call however many. Each bubble is stuck to a part of someone (its `parent`: a pivot of the
 // rig, so it moves with her as she breathes, shakes and turns her head) at a point on the surface, and stands out of it
 // along the surface's way out. Rubbing the same place piles them up (a mohawk, horns, a beard: the shape she rubs is the
@@ -45,7 +45,7 @@ const foamFragment = /* glsl */ `
     // Two flat bands, lit from the upper left: the bubble's color, and a soft lavender shadow.
     float lit = dot(n, normalize(vec3(-0.45, 0.6, 0.65)));
     vec3 col = mix(vCol * uShade, vCol, smoothstep(-0.12, -0.02, lit));
-    // A thin lilac rim where it turns away (it reads as foam against her white fur, without a black line).
+    // A thin lilac rim where it turns away (it reads as foam against her white fur).
     float edge = 1.0 - clamp(n.z, 0.0, 1.0);
     col = mix(col, uRim, smoothstep(0.7, 0.78, edge));
     // One window glint.

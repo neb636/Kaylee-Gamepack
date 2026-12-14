@@ -204,7 +204,6 @@ function SceneList({ lab }: { lab: LabApi }) {
   const rows: { id: Hideable; icon: IconName; name: string; who: string }[] = [
     { id: 'sun', icon: 'sun', name: 'Key light', who: `Sun · ${TUNE.sun.toFixed(2)}` },
     { id: 'ambient', icon: 'bulb', name: 'Ambient light', who: `Fill · ${TUNE.ambient.toFixed(2)}` },
-    { id: 'outline', icon: 'pen', name: 'Ink outlines', who: `Width ×${TUNE.outline.toFixed(2)}` },
     { id: 'shadow', icon: 'shadow', name: 'Blob shadows', who: 'Under the feet' },
     { id: 'floor', icon: 'floor', name: 'Floor', who: 'Studio disc' },
   ]
@@ -523,7 +522,7 @@ function DesignTab({ lab }: { lab: LabApi }) {
   const look = entry.look
   const start = look ? lookEye(look) : entry.toyFace && toyEye(entry.toyFace)
   const eyeSource = entry.toyFace ? 'src/world/engine3d/characters/toyEyes.ts' : entry.toy ? 'src/world/places/china/characters/looks.ts' : sourceOf(entry)
-  const tune = (k: 'ambient' | 'sun' | 'outline', v: number) => {
+  const tune = (k: 'ambient' | 'sun', v: number) => {
     TUNE[k] = v
     lab.studio.current?.retune()
     bump((n) => n + 1)
@@ -537,7 +536,7 @@ function DesignTab({ lab }: { lab: LabApi }) {
     ? (text: string) => void askAgent(text).then(() => lab.toast('In the agent’s prompt: add to it, then Send'), (error: unknown) => lab.toast(`Couldn’t reach the agent: ${error instanceof Error ? error.message : String(error)}`))
     : undefined
   const source = sourceOf(entry)
-  const light = { ambient: TUNE.ambient, sun: TUNE.sun, outline: TUNE.outline }
+  const light = { ambient: TUNE.ambient, sun: TUNE.sun }
   return (
     <>
       <Section title={entry.name} aside={<span className="cl-sub">{entry.who}</span>}>
@@ -614,7 +613,6 @@ function DesignTab({ lab }: { lab: LabApi }) {
       >
         <Slider label="Ambient" value={TUNE.ambient} min={0} max={1} step={0.01} onChange={(v) => tune('ambient', v)} />
         <Slider label="Sun" value={TUNE.sun} min={0} max={1} step={0.01} onChange={(v) => tune('sun', v)} />
-        <Slider label="Outline" value={TUNE.outline} min={0} max={3} step={0.05} onChange={(v) => tune('outline', v)} />
       </Section>
       <Section title="Backdrop">
         <div className="cl-swatches">

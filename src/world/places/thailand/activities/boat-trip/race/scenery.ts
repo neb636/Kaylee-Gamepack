@@ -1,5 +1,5 @@
-// The race lagoon (race.ts), from simple shapes in the bay's toon look (geo.ts parts merged into one mesh and one ink
-// outline per group, the bay's rock towers and palms): a secret lagoon walled in by tall rock towers that follow the
+// The race lagoon (race.ts), from simple shapes in the bay's toon look (geo.ts parts merged into one mesh per
+// group, the bay's rock towers and palms): a secret lagoon walled in by tall rock towers that follow the
 // heart-shaped course round, a heart-shaped island of sand and jungle in the middle with the waterfall rock at its
 // point, and the course roped off with pink and white buoys.
 // - The start: a checkered line on the water under an inflatable rainbow arch, a checkered banner, and three lights
@@ -54,13 +54,13 @@ function sectorOf(g: BufferGeometry) {
   const a = Math.atan2(c.x - CX, c.z - CZ) + Math.PI
   return Math.min(SECTORS - 1, Math.floor((a / (Math.PI * 2)) * SECTORS))
 }
-/** Parts merged per sector (one mesh and one outline each); `plain` parts get no outline. */
-function sectored(root: Group, outlined: BufferGeometry[], bag: Bag, px: number, plain: BufferGeometry[] = []) {
+/** Parts merged per sector (one mesh each). */
+function sectored(root: Group, main: BufferGeometry[], bag: Bag, plain: BufferGeometry[] = []) {
   for (let k = 0; k < SECTORS; k++) {
-    const a = outlined.filter((g) => sectorOf(g) === k)
+    const a = main.filter((g) => sectorOf(g) === k)
     const b = plain.filter((g) => sectorOf(g) === k)
     if (!a.length && !b.length) continue
-    root.add(b.length ? solidMix(a, b, bag, px) : solid(merge(a), bag, px))
+    root.add(b.length ? solidMix(a, b, bag) : solid(merge(a), bag))
   }
 }
 
@@ -187,9 +187,9 @@ export function buildRaceScenery(bag: Bag): RaceScenery {
   towers.push(...ring, ...back, ...near, falls, ...twins)
   // (Each tower's parts are kept together, so a tower is in one sector.)
   const towerGeo = (t: Rock, seg: number) => merge(tower(t, { seg }))
-  sectored(root, [...ring.map((t) => towerGeo(t, 8)), ...near.map((t) => towerGeo(t, 10)), towerGeo(falls, 12), ...twins.map((t) => towerGeo(t, 12))], bag, 2.5)
-  // The row behind is mostly hidden, far into the haze: no outline, fewer sides.
-  sectored(root, back.map((t) => towerGeo(t, 7)), bag, 0)
+  sectored(root, [...ring.map((t) => towerGeo(t, 8)), ...near.map((t) => towerGeo(t, 10)), towerGeo(falls, 12), ...twins.map((t) => towerGeo(t, 12))], bag)
+  // The row behind is mostly hidden, far into the haze: fewer sides.
+  sectored(root, back.map((t) => towerGeo(t, 7)), bag)
   root.add(new Mesh(bag.add(merge([...near, falls, ...twins].map(foamRing))), bag.add(new MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }))))
 
   // ---- The island in the middle: sand, jungle, palms (blobs on a grid, wherever the course is far enough away) ----
@@ -209,7 +209,7 @@ export function buildRaceScenery(bag: Bag): RaceScenery {
       if (d > HALF + 15 && r() < 0.3) island.push(P.sphere(3.2 + r() * 2, JUNGLE_DARK, { at: [jx, 1.2, jz], scale: [1, 0.7, 1] }, 8))
       else if (d > HALF + 12 && r() < 0.45) island.push(...palm(jx + 2, jz - 1, 5.5 + r() * 2.5, r() * 6.3, 0.9))
     }
-  sectored(root, island, bag, 2)
+  sectored(root, island, bag)
 
   // ---- The ropes: pink and white floats along both sides of the course, a yellow one every few, the rope between ----
   const floats: BufferGeometry[] = []
@@ -236,7 +236,7 @@ export function buildRaceScenery(bag: Bag): RaceScenery {
       ropes.push(P.box(0.06, 0.06, len, '#FFF7F0', { at: [(ax + bx) / 2, 0.2, (az + bz) / 2], rot: [0, Math.atan2(bx - ax, bz - az), 0] }))
     }
   }
-  sectored(root, floats, bag, 1.5, ropes)
+  sectored(root, floats, bag, ropes)
 
   // ---- The start: a checkered line on the water under an inflatable rainbow arch, a banner, the countdown lights ----
   const start = spotAt(0)
@@ -253,9 +253,9 @@ export function buildRaceScenery(bag: Bag): RaceScenery {
   // (Hung under the rainbow on two wires, clear of its bands.)
   const gantry = span - 3.9
   const lightBox = new Group()
-  lightBox.add(solid(merge([P.rbox(3.2, 1.1, 0.6, 0.15, PAL.ink, { at: [0, gantry, -0.1] }), ...[-1, 1].map((s) => P.cyl(0.03, 0.03, 3.2, PAL.ink, { at: [s * 1.2, gantry + 2.1, 0] }, 4))]), bag, 2))
+  lightBox.add(solid(merge([P.rbox(3.2, 1.1, 0.6, 0.15, PAL.ink, { at: [0, gantry, -0.1] }), ...[-1, 1].map((s) => P.cyl(0.03, 0.03, 3.2, PAL.ink, { at: [s * 1.2, gantry + 2.1, 0] }, 4))]), bag))
   arch.add(lightBox)
-  arch.add(solid(merge(archParts), bag, 2))
+  arch.add(solid(merge(archParts), bag))
   // Checkered flags waving on poles at its feet.
   const flagMat = bag.add(new MeshBasicMaterial({ map: checker(bag, 5, 4), side: DoubleSide }))
   const flagGeo = bag.add(new PlaneGeometry(2, 1.5)).translate(-1, 0, 0)
@@ -266,7 +266,7 @@ export function buildRaceScenery(bag: Bag): RaceScenery {
     arch.add(g)
     return g
   })
-  arch.add(solid(merge([-1, 1].map((s) => P.cyl(0.08, 0.08, 6, POLE, { at: [s * (span - 0.2), 3.4, -0.6] }, 5))), bag, 1.5))
+  arch.add(solid(merge([-1, 1].map((s) => P.cyl(0.08, 0.08, 6, POLE, { at: [s * (span - 0.2), 3.4, -0.6] }, 5))), bag))
   const bulbGeo = bag.add(new SphereGeometry(0.36, 14, 10))
   const lights = [-1, 0, 1].map((k) => {
     const m = new Mesh(bulbGeo, bag.add(new MeshBasicMaterial({ color: '#4A3F4F' })))
@@ -306,7 +306,7 @@ export function buildRaceScenery(bag: Bag): RaceScenery {
       if (i % 2) ra.push(P.cyl(0.07, 0.05, 2.4 + (i % 3) * 0.8, JUNGLE_DARK, { at: [x, top - 1.8 - (i % 3) * 0.4, 1.4] }, 4))
       else glow.push(bake(new SphereGeometry(1, 5, 3), crystal[(i / 2 + n + 8) % crystal.length], { at: [ap.x + Math.cos(ap.heading) * x, top - 2.4, ap.z - Math.sin(ap.heading) * x], scale: [0.4, 1.4, 0.4] }))
     }
-    rockArch.add(solid(merge(ra), bag, 2.5))
+    rockArch.add(solid(merge(ra), bag))
     root.add(rockArch)
     for (const s of [-1, 1]) towers.push({ x: ap.x + Math.cos(ap.heading) * s * pillar, z: ap.z - Math.sin(ap.heading) * s * pillar, r: 2.8, h: top })
   })
@@ -332,7 +332,7 @@ export function buildRaceScenery(bag: Bag): RaceScenery {
     tw.push(P.prism([[-0.45, 0], [0.45, 0], [0, -0.9]], 0.04, RAINBOW[k % RAINBOW.length], { at: [0, y, z] }))
   }
   tw.push(P.box(0.06, 0.06, 13, '#FFF7F0', { at: [0, 20, 0], rot: [0.13, 0, 0] }))
-  islet.add(solid(merge(tw), bag, 2))
+  islet.add(solid(merge(tw), bag))
   root.add(islet)
 
   // ---- The Heart Gate at the dip: a pink and white inflatable arch, a big puffy heart floating over it ----
@@ -345,7 +345,7 @@ export function buildRaceScenery(bag: Bag): RaceScenery {
   for (const s of [-1, 1]) gateParts.push(P.cyl(1.5, 1.7, 1.1, '#FFFFFF', { at: [s * (gspan - 1.2), 0.2, 0] }, 16), P.sphere(0.4, PAL.gold, { at: [s * (gspan - 1.2), 1.1, 0.9] }, 8))
   // Its strings up to the heart.
   for (const s of [-1, 1]) gateParts.push(P.cyl(0.03, 0.03, 3.2, PAL.ink, { at: [s * 0.8, gspan + 2.2, 0], rot: [0, 0, s * 0.2] }, 4))
-  gate.add(solid(merge(gateParts), bag, 2))
+  gate.add(solid(merge(gateParts), bag))
   const heart = new Group()
   heart.position.set(0, gspan + 7.6, 0)
   const hs = new Shape()
@@ -360,7 +360,7 @@ export function buildRaceScenery(bag: Bag): RaceScenery {
   const hg = new ExtrudeGeometry(hs, { depth: 1.5, bevelEnabled: true, bevelSegments: 4, bevelSize: 1.6, bevelThickness: 1.8, curveSegments: 18 })
   hg.translate(-5, -10, -0.75)
   hg.rotateZ(Math.PI)
-  heart.add(solid(merge([bake(hg, PAL.hotpink, { scale: [0.36, 0.36, 0.36] }), P.sphere(0.9, '#FFFFFF', { at: [-1.6, 1.4, -1.25], scale: [1, 0.6, 0.3] }, 10)]), bag, 2.5))
+  heart.add(solid(merge([bake(hg, PAL.hotpink, { scale: [0.36, 0.36, 0.36] }), P.sphere(0.9, '#FFFFFF', { at: [-1.6, 1.4, -1.25], scale: [1, 0.6, 0.3] }, 10)]), bag))
   gate.add(heart)
   root.add(gate)
 
@@ -406,12 +406,12 @@ export function buildRaceScenery(bag: Bag): RaceScenery {
   for (let i = 0; i < 9; i++) st.push(P.box(8.6, 0.3, W / 9, i % 2 ? '#FFFFFF' : PAL.hotpink, { at: [-2.5, 7.2, -W / 2 + (i + 0.5) * (W / 9)], rot: [0, 0, -0.32] }))
   // Flags on top.
   for (const z of [-W / 2 + 0.6, 0, W / 2 - 0.6]) st.push(P.cyl(0.06, 0.06, 2, POLE, { at: [-6, 9.4, z] }, 4), P.prism([[0, 0], [1.4, -0.4], [0, -0.8]], 0.05, z === 0 ? PAL.gold : PAL.sky, { at: [-6, 10.3, z], rot: [0, Math.PI / 2, 0] }))
-  stand.add(solid(merge(st), bag, 2))
+  stand.add(solid(merge(st), bag))
   const rows = [0, 1, 2].map((row) => {
     const g = new Group()
     const parts: BufferGeometry[] = []
     for (let i = 0; i < 9; i++) parts.push(...fan(-row * 2.2, 0.6 + 0.7 + row * 0.9, -W / 2 + 2 + i * ((W - 4) / 8) + (row % 2) * 0.9, i + row * 9))
-    g.add(solid(merge(parts), bag, 1.5))
+    g.add(solid(merge(parts), bag))
     stand.add(g)
     return g
   })
@@ -435,7 +435,7 @@ export function buildRaceScenery(bag: Bag): RaceScenery {
       }
     }
   }
-  root.add(solid(merge(bunt), bag, 1))
+  root.add(solid(merge(bunt), bag))
 
   // ---- Far towers in the haze beyond the ring (flat silhouettes, three layers) ----
   ;[
@@ -475,7 +475,7 @@ export function buildRaceScenery(bag: Bag): RaceScenery {
     for (let k = 0; k < 6; k++) parts.push(P.box(0.9, 8.2, 0.9, b.c[1], { at: [Math.sin((k / 6) * Math.PI * 2) * 3.9, 0, Math.cos((k / 6) * Math.PI * 2) * 3.9], rot: [0, (k / 6) * Math.PI * 2, 0], scale: [1, 1, 0.5] }))
     parts.push(P.cone(2.2, 2.4, b.c[0], { at: [0, -4.8, 0], rot: [Math.PI, 0, 0] }, 14), P.rbox(1.4, 1, 1.4, 0.2, '#C9875C', { at: [0, -7, 0] }))
     for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) parts.push(P.cyl(0.03, 0.03, 1.8, PAL.ink, { at: [sx * 0.6, -5.9, sz * 0.6] }, 4))
-    g.add(solid(merge(parts), bag, 2))
+    g.add(solid(merge(parts), bag))
     root.add(g)
     return { g, ...b }
   })

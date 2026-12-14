@@ -82,7 +82,7 @@ export function pieceFace(house: House, c: UnicornColor): string {
   const scene = new Scene()
   scene.background = new Color(PIECE_BG[c])
   const lights = makeLights(scene)
-  const piece = toy((unicornParts(c)), bag, 1.5)
+  const piece = toy((unicornParts(c)), bag)
   // It faces +x on the board; turn it three-quarters toward the camera (on +z) so the face and horn show.
   // Ten times its size (about 90 cm), so the photo camera's near plane is well clear of it.
   piece.rotation.y = -0.9

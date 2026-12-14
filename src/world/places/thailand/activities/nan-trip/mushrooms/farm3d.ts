@@ -345,10 +345,10 @@ export class MushroomFarm extends Stage {
     // ---- Ambient life: moths round the bulb, more drips from the roof ----
     for (let k = 0; k < 2; k++) {
       const root = new Group()
-      root.add(solid(merge([P.capsule(0.012, 0.03, '#CFC3E6', { rot: [Math.PI / 2, 0, 0] }), ...[-1, 1].map((sx) => P.sphere(0.006, PAL.ink, { at: [sx * 0.008, 0.006, 0.025] }, 5))]), bag, 1))
+      root.add(solid(merge([P.capsule(0.012, 0.03, '#CFC3E6', { rot: [Math.PI / 2, 0, 0] }), ...[-1, 1].map((sx) => P.sphere(0.006, PAL.ink, { at: [sx * 0.008, 0.006, 0.025] }, 5))]), bag))
       const wings = [-1, 1].map((sx) => {
         const w = new Group()
-        w.add(solid(P.sphere(0.04, k ? '#F4EEFF' : '#FFF1DC', { at: [sx * 0.035, 0, 0], scale: [1, 0.12, 0.8] }, 8), bag, 1))
+        w.add(solid(P.sphere(0.04, k ? '#F4EEFF' : '#FFF1DC', { at: [sx * 0.035, 0, 0], scale: [1, 0.12, 0.8] }, 8), bag))
         root.add(w)
         return w
       })
@@ -356,7 +356,7 @@ export class MushroomFarm extends Stage {
       this.moths.push({ root, wings, phase: k * 2.4 })
     }
     for (const [k, d] of DRIPS.entries()) {
-      const o = solid(P.sphere(0.03, '#BFE6FF', { scale: [1, 1.35, 1] }, 10), bag, 1)
+      const o = solid(P.sphere(0.03, '#BFE6FF', { scale: [1, 1.35, 1] }, 10), bag)
       o.position.set(...d)
       scene.add(o)
       this.drips.push({ o, at: new Vector3(...d), t: k * 1.1, period: 3.1 + k * 0.7 })
@@ -440,8 +440,8 @@ export class MushroomFarm extends Stage {
     const a = i * 2 * A
     root.position.set(Math.sin(a) * MID, 0, Math.cos(a) * MID)
     root.rotation.y = a
-    const crust = solid(wedgeGeo(PIZZA.r, 0.035, 0, CRUST), this.bag, 2)
-    const cheese = solid(wedgeGeo(PIZZA.r - 0.03, 0.012, 0.021, CHEESE), this.bag, 0)
+    const crust = solid(wedgeGeo(PIZZA.r, 0.035, 0, CRUST), this.bag)
+    const cheese = solid(wedgeGeo(PIZZA.r - 0.03, 0.012, 0.021, CHEESE), this.bag)
     // Tomato peeking through the cheese and a basil leaf (they stay their color in the oven).
     const top = solid(
       merge([
@@ -450,7 +450,6 @@ export class MushroomFarm extends Stage {
         P.sphere(0.022, '#6CC08A', { at: [-0.03, 0.032, 0.07], rot: [0, i * 1.3, 0], scale: [1.5, 0.2, 0.8] }, 8),
       ]),
       this.bag,
-      0,
     )
     root.add(crust, cheese, top)
     this.pie.add(root)

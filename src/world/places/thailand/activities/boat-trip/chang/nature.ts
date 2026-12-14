@@ -152,7 +152,7 @@ export function grassPatches(x0: number, x1: number, z0: number, z1: number, see
 
 let meshTexture: CanvasTexture | null = null
 /** A see-through steel mesh panel (the boardwalk's and the cafe's rail): a square grid of dark wire, `w` by `h`, its
- *  middle at `at`, facing along z (turned `rotY`). No outline: the rails and posts round it carry the ink. */
+ *  middle at `at`, facing along z (turned `rotY`). */
 export function meshPanel(bag: Bag, w: number, h: number, at: [number, number, number], rotY = 0, color = '#4A4656') {
   if (!meshTexture) {
     const c = document.createElement('canvas')

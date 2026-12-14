@@ -31,7 +31,7 @@ export const CARNIVAL: FilmSet<CarnivalSet> = {
     const drum = new Drum(s.bag)
     drum.root.position.set(DRUM.x, 0, DRUM.z)
     drum.appear()
-    const ball = solid(P.sphere(1, '#FFFFFF', {}, 16), s.bag, 2)
+    const ball = solid(P.sphere(1, '#FFFFFF', {}, 16), s.bag)
     ball.visible = false
     root.add(owl.root, trumpet.root, drum.root, ball)
     return { park, owl, trumpet, drum, ball }

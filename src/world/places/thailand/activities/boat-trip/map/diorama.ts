@@ -111,15 +111,15 @@ export function buildDiorama(bag: Bag): Diorama {
   const W = BOARD.x1 - BOARD.x0
   const D = BOARD.z1 - BOARD.z0
   // ---- The toy tray round the board (the Thailand map's), the sea in it ----
-  root.add(solid(merge(trayParts(W, D, 0.07, 0.2, 0.55)), bag, 2))
+  root.add(solid(merge(trayParts(W, D, 0.07, 0.2, 0.55)), bag))
   const sea = buildSea(bag)
   root.add(sea.mesh)
 
-  /** Rock towers go in two piles: their shapes (outlined) and their streaks and vines (painted on, no outline). */
-  const rock = { lined: [] as BufferGeometry[], plain: [] as BufferGeometry[] }
+  /** Rock towers go in two piles: their shapes and their streaks and vines (painted on). */
+  const rock = { main: [] as BufferGeometry[], plain: [] as BufferGeometry[] }
   const addTower = (x: number, gy: number, z: number, s: number, k: number) => {
     const t = tower(x, gy, z, s, k)
-    rock.lined.push(...t.lined)
+    rock.main.push(...t.main)
     rock.plain.push(...t.plain)
   }
 
@@ -153,7 +153,7 @@ export function buildDiorama(bag: Bag): Diorama {
     taken.push([r.x, r.z, 0.38 * r.s])
     shadows.push([r.x, r.z, 0.46 * r.s])
   }
-  root.add(solidMix(rock.lined, rock.plain, bag, 1.5))
+  root.add(solidMix(rock.main, rock.plain, bag))
   const hills: BufferGeometry[] = []
   HILLS.forEach(([lon, lat, r, h], i) => {
     if (h < 0.2) return
@@ -189,7 +189,7 @@ export function buildDiorama(bag: Bag): Diorama {
     else trees.push(...palm(x, y(x, z), z, s * 0.62, rnd() * 6.28))
     shadows.push([x, z, 0.1 * s + 0.02])
   }
-  root.add(solid(merge(hills), bag, 1.5), solid(merge(trees), bag, 1.5))
+  root.add(solid(merge(hills), bag), solid(merge(trees), bag))
   for (const [x, z, r] of placeSpots) shadows.push([x, z, Math.min(0.3, r * 0.8)])
   root.add(buildGround(bag, { shadows }))
 
@@ -205,37 +205,37 @@ export function buildDiorama(bag: Bag): Diorama {
     const [mx, mz] = SANDBAR[2]
     const [ex, ez] = SANDBAR[3]
     bar.push(P.cyl(0.07, 0.08, 0.02, SAND, { at: [mx, 0.005, mz] }, 12), ...T.palmParts(mx, 0.012, mz, 0.3, 1.2, false), P.cyl(0.08, 0.09, 0.02, SAND, { at: [ex, 0.005, ez] }, 12))
-    root.add(solid(merge(bar), bag, 1.5))
+    root.add(solid(merge(bar), bag))
     const t = tower(ex, -0.02, ez - 0.02, 0.3, 2)
-    root.add(solidMix(t.lined, t.plain, bag, 1.5))
+    root.add(solidMix(t.main, t.plain, bag))
   }
 
   // ---- The places ----
   /** A group standing at (x, z), built from parts in board coordinates, scaled up like a toy about its foot. */
-  const toyAt = (at: XZ, parts: BufferGeometry[], px = 2, scale = SPOT_SCALE, plain: BufferGeometry[] = []) => {
+  const toyAt = (at: XZ, parts: BufferGeometry[], scale = SPOT_SCALE, plain: BufferGeometry[] = []) => {
     const g = new Group()
     const [x, z] = at
     const gy = y(x, z)
     g.position.set(x, gy, z)
     g.scale.setScalar(scale)
     for (const p of [...parts, ...plain]) p.translate(-x, -gy, -z)
-    g.add(plain.length ? solidMix(parts, plain, bag, px) : solid(merge(parts), bag, px))
+    g.add(plain.length ? solidMix(parts, plain, bag) : solid(merge(parts), bag))
     root.add(g)
     return g
   }
   /** Rock towers as a toy: [dx, dz, size, look] each, from (x, z) on ground `gy`. */
   const towers = (x: number, gy: number, z: number, list: [number, number, number, number][]) => {
     const all = list.map(([dx, dz, s, k]) => tower(x + dx, gy, z + dz, s, k))
-    return { lined: all.flatMap((t) => t.lined), plain: all.flatMap((t) => t.plain) }
+    return { main: all.flatMap((t) => t.main), plain: all.flatMap((t) => t.plain) }
   }
   const places = {
-    airport: toyAt(PLACES.airport.at, airportParts(PLACES.airport.at, y), 2, PLACES.airport.scale),
-    town: toyAt(PLACES.town.at, townParts(PLACES.town.at, y), 1.5, PLACES.town.scale),
-    chang: toyAt(PLACES.chang.at, changParts(PLACES.chang.at, y), 2, PLACES.chang.scale),
-    pier: toyAt(PLACES.pier.at, pierParts(PLACES.pier.at, y), 2, PLACES.pier.scale),
+    airport: toyAt(PLACES.airport.at, airportParts(PLACES.airport.at, y), PLACES.airport.scale),
+    town: toyAt(PLACES.town.at, townParts(PLACES.town.at, y), PLACES.town.scale),
+    chang: toyAt(PLACES.chang.at, changParts(PLACES.chang.at, y), PLACES.chang.scale),
+    pier: toyAt(PLACES.pier.at, pierParts(PLACES.pier.at, y), PLACES.pier.scale),
   } as Record<PlaceId, Group>
   // The runway (flat on the board, not scaled with the terminal).
-  root.add(solid(merge(runwayParts(y)), bag, 1.5))
+  root.add(solid(merge(runwayParts(y)), bag))
   // Baan Chang's two elephants in their yard.
   const elephants = [T.elephant(bag, 1), T.elephant(bag, 0.7)]
   elephants.forEach((e, i) => {
@@ -269,26 +269,26 @@ export function buildDiorama(bag: Bag): Diorama {
       P.prism([[0, -0.04], [0, 0.04], [-0.05, 0.02], [-0.045, -0.03]], 0.005, '#9C8BE0', { at: [-0.014, 0.05, 0] }),
       P.prism([[-0.03, 0], [0.03, 0], [0, 0.03]], 0.005, '#5E7FD0', { at: [0, -0.012, 0], rot: [0, 0, Math.PI] }),
       P.sphere(0.004, '#2B2330', { at: [0.012, 0.085, 0.012] }, 5),
-    ]), bag, 1.2))
+    ]), bag))
     sailfish.rotation.z = -0.35
     spots.aonang.add(sailfish)
     // Railay: its cliffs (a big rock standing in the sea off the beach) with a monkey on top.
     const [rx, rz] = SPOTS.railay
     const railay = towers(rx, y(rx, rz) - 0.02, rz, [[0, 0, 0.5, 1], [0.1, -0.05, 0.4, 2], [-0.1, 0.03, 0.3, 0]])
-    spots.railay = toyAt(SPOTS.railay, railay.lined, 1.5, 1, railay.plain)
+    spots.railay = toyAt(SPOTS.railay, railay.main, 1, railay.plain)
     monkey.add(solid(merge([
       P.sphere(0.03, '#C99A6E', { at: [0, 0.03, 0] }, 10),
       P.sphere(0.024, '#C99A6E', { at: [0, 0.07, 0.01] }, 10),
       P.sphere(0.016, '#F2D3A8', { at: [0, 0.066, 0.028] }, 8),
       ...[-1, 1].map((s) => P.sphere(0.009, '#F2D3A8', { at: [s * 0.024, 0.074, 0.008] }, 6)),
       P.cyl(0.005, 0.004, 0.06, '#C99A6E', { at: [0, 0.03, -0.04], rot: [-1, 0, 0] }, 5),
-    ]), bag, 1.2))
+    ]), bag))
     monkey.position.set(rx, y(rx, rz) + MONKEY_Y, rz)
     root.add(monkey)
     // Chicken Island: a rock out at sea with a chicken's head on top (its beak and red comb), sand at its foot.
     const [kx, kz] = SPOTS.chicken
     const hen = towers(kx, -0.02, kz, [[-0.04, 0, 0.36, 0]])
-    spots.chicken = toyAt(SPOTS.chicken, [P.cyl(0.11, 0.13, 0.03, SAND, { at: [kx, 0.005, kz], scale: [1.3, 1, 1] }, 16), ...hen.lined], 1.5, 1, hen.plain)
+    spots.chicken = toyAt(SPOTS.chicken, [P.cyl(0.11, 0.13, 0.03, SAND, { at: [kx, 0.005, kz], scale: [1.3, 1, 1] }, 16), ...hen.main], 1, hen.plain)
     chicken.position.set(kx + 0.06, 0.04, kz + 0.01)
     chicken.add(solid(merge([
       P.cyl(0.035, 0.045, 0.22, ROCK, { at: [0, 0.11, 0] }, 9),
@@ -298,20 +298,20 @@ export function buildDiorama(bag: Bag): Diorama {
       P.sphere(0.014, '#FF6F8E', { at: [0.07, 0.205, 0], scale: [0.7, 1.3, 0.7] }, 6),
       ...[-1, 1].flatMap((s) => [P.sphere(0.011, '#2B2330', { at: [0.05, 0.255, s * 0.04] }, 6), P.sphere(0.004, '#FFFFFF', { at: [0.054, 0.26, s * 0.047] }, 4)]),
       P.sphere(0.05, ROCK_DARK, { at: [-0.04, 0.05, 0.02], scale: [1, 0.6, 1] }, 8),
-    ]), bag, 1.5))
+    ]), bag))
     root.add(chicken)
     // Koh Phi Phi: two green humps on a sandy neck, palms on the beach between the bays.
     const [px, pz] = SPOTS.phiphi
-    const phi = { lined: [] as BufferGeometry[], plain: [] as BufferGeometry[] }
+    const phi = { main: [] as BufferGeometry[], plain: [] as BufferGeometry[] }
     for (const [k, [lon, lat, rx2]] of TOY_ISLANDS.entries()) {
       if (rx2 < 0.02) continue
       const [ix, iz] = ll(lon, lat)
       const t = towers(ix, y(ix, iz) - 0.03, iz, [[0, 0, k === 3 ? 0.4 : 0.48, k], [k === 3 ? 0.07 : -0.09, 0.03, 0.26, k + 1]])
-      phi.lined.push(...t.lined)
+      phi.main.push(...t.main)
       phi.plain.push(...t.plain)
     }
-    phi.lined.push(...[0, 1, 2].flatMap((k) => T.palmParts(px + (k - 1) * 0.04, y(px, pz), pz + (k % 2) * 0.03, 0.3, k * 2.1)))
-    spots.phiphi = toyAt(SPOTS.phiphi, phi.lined, 1.5, 1, phi.plain)
+    phi.main.push(...[0, 1, 2].flatMap((k) => T.palmParts(px + (k - 1) * 0.04, y(px, pz), pz + (k % 2) * 0.03, 0.3, k * 2.1)))
+    spots.phiphi = toyAt(SPOTS.phiphi, phi.main, 1, phi.plain)
     // Koh Lanta's lighthouse on the south tip (white with pink bands, its lamp turns), a palm beside it.
     const [lx, lz] = SPOTS.lighthouse
     const lg = y(lx, lz)
@@ -324,7 +324,7 @@ export function buildDiorama(bag: Bag): Diorama {
       ...T.palmParts(lx + 0.08, lg, lz + 0.03, 0.34, 0.6),
     ])
     beam.position.set(lx, lg + 0.23 * SPOT_SCALE, lz)
-    beam.add(solid(merge([P.cone(0.05, 0.3, '#FFF4B8', { at: [0.17, 0, 0], rot: [0, 0, Math.PI / 2] }, 10)]), bag, 0))
+    beam.add(solid(merge([P.cone(0.05, 0.3, '#FFF4B8', { at: [0.17, 0, 0], rot: [0, 0, Math.PI / 2] }, 10)]), bag))
     beam.visible = false
     root.add(beam)
     // Ko Tapu, the Nail Island: a thin rock spike standing straight up out of the sea, wider at the top.
@@ -334,7 +334,7 @@ export function buildDiorama(bag: Bag): Diorama {
       P.cyl(0.03, 0.02, 0.18, ROCK_DARK, { at: [nx + 0.02, 0.08, nz + 0.01] }, 7),
       P.sphere(0.05, '#79CC8F', { at: [nx, 0.31, nz], scale: [1, 0.55, 1] }, 9),
       P.cyl(0.05, 0.06, 0.02, '#F2FBFF', { at: [nx, 0.004, nz] }, 12),
-    ], 1.5, 1)
+    ], 1)
   }
 
   // ---- The family's longtail at the end of the jetty, the boats buzzing round, the ferry ----
@@ -354,7 +354,7 @@ export function buildDiorama(bag: Bag): Diorama {
   root.add(...boats)
   // ---- The tiny plane at the end of the runway ----
   const plane = new Group()
-  plane.add(solid(merge(planeParts()), bag, 1.5))
+  plane.add(solid(merge(planeParts()), bag))
   plane.scale.setScalar(1.8)
   root.add(plane)
 
@@ -371,7 +371,7 @@ export function buildDiorama(bag: Bag): Diorama {
       P.torus(0.105, 0.008, '#FFFFFF', { at: [0, 0.014, 0], rot: [Math.PI / 2, 0, 0] }),
       ...[-1, 1].map((s) => P.sphere(0.035, '#FFFFFF', { at: [s * 0.026, 0.016, -0.018], scale: [1, 0.3, 1] }, 10)),
       P.cone(0.058, 0.07, '#FFFFFF', { at: [0, 0.016, 0.022], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.3] }, 10),
-    ]), bag, 2))
+    ]), bag))
     g.add(face)
     g.visible = false
     root.add(g)
@@ -398,7 +398,7 @@ export function buildDiorama(bag: Bag): Diorama {
       P.sphere(0.12, '#FFFFFF', { at: [0.16, -0.02, 0.03], scale: [1.2, 0.75, 1] }),
       P.sphere(0.11, '#F4F1FA', { at: [-0.17, -0.03, -0.02], scale: [1.2, 0.75, 1] }),
       P.sphere(0.1, '#FFFFFF', { at: [0.04, 0.07, -0.05 + i * 0.01] }),
-    ]), bag, 2))
+    ]), bag))
     root.add(g)
     return g
   })
@@ -418,7 +418,7 @@ export function buildDiorama(bag: Bag): Diorama {
     P.prism([[0, 0], [0.15, 0], [0, 0.2]], 0.004, PAL.pink, { at: [0, 0.035, 0.02], rot: [0, Math.PI / 2, 0] }),
     P.prism([[0, 0], [0.06, 0], [0, 0.16]], 0.004, '#FFFFFF', { at: [0, 0.035, 0.035], rot: [0, -Math.PI / 2, 0] }),
     P.prism([[0, 0], [0.04, 0.012], [0, 0.024]], 0.003, PAL.butter, { at: [0, 0.255, 0.02] }),
-  ]), bag, 1.5))
+  ]), bag))
   yacht.scale.setScalar(1.3)
   root.add(yacht)
   return { root, places, spots, stamps, pins, plane, clouds, boats, pierBoat, dolphins, yacht, elephants, monkey, sailfish, chicken, beam, sea, karsts }
@@ -559,15 +559,15 @@ const RIVER_PTS: XZ[] = RIVERS.flatMap((r) => r.flatMap(([lon, lat], i) => (i ? 
 
 /** A limestone tower, Krabi's own, kept soft: a rounded hump of cream rock leaning out over the notch the sea cuts
  *  round its foot, a lower shoulder beside it, a rust streak or two, and jungle draped thick over the top and spilling
- *  down the sides (mostly green, the cliff showing between). `lined` are its shapes, `plain` what's painted on them
- *  (no outline). About 0.75 * s tall, 0.4 * s across. */
-function tower(x: number, y: number, z: number, s: number, k: number): { lined: BufferGeometry[]; plain: BufferGeometry[] } {
+ *  down the sides (mostly green, the cliff showing between). `main` are its shapes, `plain` what's painted on them.
+ *  About 0.75 * s tall, 0.4 * s across. */
+function tower(x: number, y: number, z: number, s: number, k: number): { main: BufferGeometry[]; plain: BufferGeometry[] } {
   const h = (0.46 + (k % 4) * 0.08) * s
   const r = 0.2 * s
   const foot = y + 0.05 * s
   const a = k * 2.4 + 0.5
   const [ax, az] = [Math.cos(a) * r * 0.9, Math.sin(a) * r * 0.9]
-  const lined = [
+  const main = [
     P.cyl(r * 0.8, r * 0.74, 0.07 * s, NOTCH, { at: [x, y + 0.03 * s, z] }, 10),
     P.cyl(r * 0.88, r, h, ROCK, { at: [x, foot + h / 2, z], rot: [0, k, 0] }, 10),
     P.cyl(r * 0.56, r * 0.7, h * 0.56, ROCK_DARK, { at: [x + ax, foot + h * 0.28, z + az] }, 8),
@@ -588,7 +588,7 @@ function tower(x: number, y: number, z: number, s: number, k: number): { lined: 
     const rad = r * 0.86
     plain.push(P.sphere(r * 0.3, JUNGLE[(k + i) % 3], { at: [x + Math.cos(b) * rad, foot + h * 0.8, z + Math.sin(b) * rad], scale: [1, 1.5 + (i % 2) * 0.6, 1] }, 6))
   }
-  return { lined, plain }
+  return { main, plain }
 }
 
 /** A hill of rainforest: one big round dome with treetops bubbling all over it (no point on top, no snow-pale cap). */
@@ -658,12 +658,12 @@ function buildPin(id: PinId, bag: Bag): Pin {
     P.sphere(0.016, '#FFFFFF', { at: [0, 0.004, 0] }, 6),
     P.cyl(PIN.r, PIN.r * 0.8, 0.06, c, { at: [0, PIN.head, 0] }, 28),
     P.cyl(PIN.r * 0.84, PIN.r * 0.84, 0.014, floor, { at: [0, top - 0.004, 0] }, 28),
-  ]), bag, 2))
+  ]), bag))
   const mini = new Group()
   mini.position.y = top
   root.add(mini)
   const pin: Pin = { root, mini }
-  const add = (parts: BufferGeometry[], px = 1.5) => mini.add(solid(merge(parts), bag, px))
+  const add = (parts: BufferGeometry[]) => mini.add(solid(merge(parts), bag))
   if (id === 'chang') {
     // The baby elephant, a bunch of bananas at its feet.
     const e = T.elephant(bag, 1)
@@ -680,13 +680,13 @@ function buildPin(id: PinId, bag: Bag): Pin {
     b.rotation.y = Math.PI / 2 - 0.25
     mini.add(b)
     const t = tower(-0.045, -0.01, -0.055, 0.3, 1)
-    mini.add(solidMix(t.lined, t.plain, bag, 1.5))
+    mini.add(solidMix(t.main, t.plain, bag))
   } else {
     // The plane home, round and round over a puff of cloud.
-    add([P.sphere(0.06, '#FFFFFF', { at: [0, 0.05, 0], scale: [1.3, 0.7, 1] }, 10), P.sphere(0.045, '#FFFFFF', { at: [0.07, 0.04, 0.01], scale: [1.2, 0.75, 1] }, 9), P.sphere(0.04, '#F4F1FA', { at: [-0.07, 0.04, -0.01], scale: [1.2, 0.75, 1] }, 9)], 2)
+    add([P.sphere(0.06, '#FFFFFF', { at: [0, 0.05, 0], scale: [1.3, 0.7, 1] }, 10), P.sphere(0.045, '#FFFFFF', { at: [0.07, 0.04, 0.01], scale: [1.2, 0.75, 1] }, 9), P.sphere(0.04, '#F4F1FA', { at: [-0.07, 0.04, -0.01], scale: [1.2, 0.75, 1] }, 9)])
     const spin = new Group()
     spin.position.y = 0.17
-    const p = solid(merge(planeParts()), bag, 1.5)
+    const p = solid(merge(planeParts()), bag)
     p.scale.setScalar(1.25)
     p.position.set(0, 0, 0.06)
     p.rotation.set(0.3, 0, 0.1)

@@ -48,13 +48,13 @@ export function buildStairs(kit: Kit): Group {
   body.push(P.box(w2, 0.2, Math.hypot(dz, dy), PLASTER, { at: [x2, ly - 0.25 + dy / 2, zLanding + dz / 2], rot: [Math.atan2(-dy, dz), 0, 0] }))
 
   const stairs = poke(kit, 'stairs-up', [], [0, 0, 0])
-  stairs.add(scenery(kit, body, 2), scenery(kit, tops, 1))
+  stairs.add(scenery(kit, body), scenery(kit, tops))
 
   // Railings up flight 1's open front side, then up flight 2's open right side. Their other sides are walls.
   const rails: BufferGeometry[] = []
   railing(rails, [xFoot - 0.05, RISE, zLanding - 0.04], [xLanding, ly, zLanding - 0.04])
   railing(rails, [xLanding - 0.04, ly, zLanding], [xLanding - 0.04, g0 - RISE, zTop - 0.05])
-  stairs.add(scenery(kit, rails, 1.5))
+  stairs.add(scenery(kit, rails))
   return stairs
 }
 

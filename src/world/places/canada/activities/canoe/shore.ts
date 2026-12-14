@@ -24,7 +24,7 @@ const ROCK = '#A9A1BA'
 const ROCK_DARK = '#8C83A0'
 const SNOW = '#FBFDFF'
 
-/** The ground round the lake: rings out from the shoreline, rising into the mountains (vertex colors, no outline).
+/** The ground round the lake: rings out from the shoreline, rising into the mountains (vertex colors).
  *  Rings `from` to `to` of LAND: the first ring is the pebbles under the water, the rest the land above it. */
 function buildLand(bag: Bag, from = 1, to = LAND.length - 1) {
   const N = 120
@@ -85,7 +85,7 @@ function buildPeaks(bag: Bag) {
       cragPart(r * 0.6, h * 0.45, seed + 6, { ...look, snowLine: look.snowLine + 0.15 }, { at: [-r * 0.4, h * 0.22, r * 0.38], rot: [0, rand() * 2, 0] }, 7),
       cragPart(r * 0.5, h * 0.4, seed + 9, { ...look, snowLine: look.snowLine + 0.15 }, { at: [-r * 0.5, h * 0.2, -r * 0.3], rot: [0, rand() * 2, 0] }, 7),
     ]
-    const g = solid(merge(parts), bag, 2)
+    const g = solid(merge(parts), bag)
     g.position.set(p.x, y, p.z)
     g.rotation.y = rand() * Math.PI * 2
     group.add(g)
@@ -108,7 +108,7 @@ function buildPeaks(bag: Bag) {
     const col = i === 2 ? 0.7 : 1
     wall.push(cragPart(d * 0.62, 30 * col, i * 7.7, { ...grey, snowLine: 0.5 }, { at: [(a.x + b.x) / 2, (a.y + b.y) / 2 + 15 * col, (a.z + b.z) / 2], scale: [1, 1, 0.5], rot: [0, Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2, 0] }, 10))
   }
-  group.add(solid(merge(wall), bag, 2))
+  group.add(solid(merge(wall), bag))
   // The forested mountains round the south and west: lower, green up their sides, a little snow on the highest.
   const n = 11
   for (let i = 0; i < n; i++) {
@@ -152,7 +152,7 @@ export function buildClouds(bag: Bag) {
     const cz = Math.sin(a) * d
     for (let j = 0; j < 5; j++) parts.push(P.sphere(s * (j === 2 ? 1.25 : 0.75 + rand() * 0.3), '#FFFFFF', { at: [cx + (j - 2) * s * 0.9 * Math.sin(a), y + (j === 2 ? s * 0.35 : 0), cz - (j - 2) * s * 0.9 * Math.cos(a)], scale: [1, 0.72, 1] }, 10))
   }
-  return solid(merge(parts), bag, 2.5)
+  return solid(merge(parts), bag)
 }
 
 /** Is (x, z) kept clear of plants: the glacier, its creek, the dock, the rock pile, the cliff, the squirrel's rock. */
@@ -167,7 +167,7 @@ function clearOf(x: number, z: number, pad = 0) {
 /** The forest and the meadow round the lake (the Nan forest's way: every plant one shape drawn many times, each its
  *  own green): on the beach, pebbles and boulders; on the meadow, grass, fireweed, bushes and aspens; then the spruce
  *  forest with a subalpine fir poking up here and there, thinning up the slopes into the far forest, a golden larch
- *  now and then high up. Near plants have the ink line. */
+ *  now and then high up. */
 function buildForest(bag: Bag) {
   const rand = rng(23)
   const grove = new Grove(rand)
@@ -203,18 +203,18 @@ function buildForest(bag: Bag) {
     }
     if (patch < -0.45 && rand() < 0.7) {
       // A clearing: grass and a rock.
-      if (rand() < 0.5) grove.add('tuft', p.x, y, p.z, 1 + rand() * 0.5, { ink: false })
-      else if (rand() < 0.3) grove.add('boulder', p.x, y, p.z, 1 + rand() * 1.4, { ink: near })
+      if (rand() < 0.5) grove.add('tuft', p.x, y, p.z, 1 + rand() * 0.5)
+      else if (rand() < 0.3) grove.add('boulder', p.x, y, p.z, 1 + rand() * 1.4)
       continue
     }
     // (Up the slopes, the forest thins out: half the trees there are hidden behind the ones in front anyway.)
     if (!near && rand() < 0.35) continue
     const r = rand()
     const high = k > 1.75
-    if (high && r < 0.07) grove.add('larch', p.x, y, p.z, 0.8 + rand() * 0.4, { ink: near })
+    if (high && r < 0.07) grove.add('larch', p.x, y, p.z, 0.8 + rand() * 0.4)
     else if (!near && r < 0.55) grove.add('far', p.x, y, p.z, 0.7 + rand() * 0.6)
-    else if (r < 0.75) grove.add('spruce', p.x, y, p.z, 0.6 + rand() * 0.6, { ink: near })
-    else if (r < 0.92) grove.add('fir', p.x, y, p.z, 0.6 + rand() * 0.55, { ink: near })
+    else if (r < 0.75) grove.add('spruce', p.x, y, p.z, 0.6 + rand() * 0.6)
+    else if (r < 0.92) grove.add('fir', p.x, y, p.z, 0.6 + rand() * 0.55)
     else if (near) grove.add('shrub', p.x, y, p.z, 0.8 + rand() * 0.5)
   }
   return grove.build(bag)
@@ -234,7 +234,7 @@ function buildDock(bag: Bag) {
     parts.push(P.cyl(0.13, 0.13, 2.6, '#9A6B4F', { at: [x + dx, -0.4, z] }, 8))
   // A little red paddle rack and a life ring.
   parts.push(P.torus(0.32, 0.09, '#FF6B6B', { at: [x + 1.15, 1.1, z0 - 1], rot: [0, Math.PI / 2, 0] }))
-  return solid(merge(parts), bag, 2)
+  return solid(merge(parts), bag)
 }
 
 /** The beaver lodge on the west shore: a mound of sticks and mud half in the water. */
@@ -246,7 +246,7 @@ function buildLodge(bag: Bag) {
     const r = 1 + rand() * 1.8
     parts.push(P.cyl(0.08, 0.08, 1.6 + rand() * 1.4, i % 2 ? '#6E4B3B' : '#A07A5E', { at: [Math.cos(a) * r, 0.3 + rand() * 1.1, Math.sin(a) * r * 0.85], rot: [rand() * 1.4 - 0.7, a, Math.PI / 2 - 0.4 + rand() * 0.6] }, 5))
   }
-  const g = solid(merge(parts), bag, 2)
+  const g = solid(merge(parts), bag)
   g.position.set(LODGE.x, 0, LODGE.z)
   return g
 }
@@ -261,7 +261,7 @@ function rocks(at: { x: number; z: number }, n: number, size: number, seed: numb
     const s = size * (0.9 + rand() * 0.8)
     parts.push(rockPart(s * 1.8, i % 3 ? ROCK : ROCK_DARK, seed + i, { at: [Math.cos(a) * r, i > n * 0.6 ? s * 0.5 : -0.1, Math.sin(a) * r], rot: [0, rand() * 3, 0] }, i % 2 === 0))
   }
-  const g = solid(merge(parts), bag, 2)
+  const g = solid(merge(parts), bag)
   g.position.set(at.x, landY(at.x, at.z) - 0.2, at.z)
   return g
 }
@@ -295,7 +295,7 @@ function buildRockPile(bag: Bag) {
     parts.push(P.cyl(0.1, 0.14, 0.7, '#7E553E', { at: [x, y + 0.3, z] }, 5))
     for (let t = 0; t < 4; t++) parts.push(P.cone(h * (0.26 - t * 0.05), h * 0.34, SPRUCE[(i + t) % SPRUCE.length], { at: [x, y + 0.5 + h * (0.17 + t * 0.2), z], rot: [0, t, 0] }, 8))
   }
-  return solid(merge(parts), bag, 2)
+  return solid(merge(parts), bag)
 }
 
 /** The log jam in the outlet: silver-grey drift logs piled criss-cross in the water, their ends showing the rings. */
@@ -315,7 +315,7 @@ export function buildLogJam(bag: Bag) {
     for (const e of [-1, 1]) log.push(P.cyl(r * 0.72, r * 0.72, 0.03, '#A48F80', { at: [0, -Math.sin(tilt) * e * len * 0.5, e * (len * 0.5 + 0.01) * Math.cos(tilt)], rot: [Math.PI / 2 + tilt, 0, 0] }, 8))
     for (const p of log) parts.push(p.rotateY(a).translate(x, y, z))
   }
-  const g = solid(merge(parts), bag, 2)
+  const g = solid(merge(parts), bag)
   g.position.set(LOGJAM.x, 0, LOGJAM.z)
   g.rotation.y = 0.5
   return g
@@ -337,7 +337,7 @@ function buildCliff(bag: Bag) {
     P.cone(1, 1.5, SPRUCE[4], { at: [1.6, h + 2.4, 1], rot: [0, 1, 0] }, 8),
     P.cone(0.7, 1.3, SPRUCE[1], { at: [1.6, h + 3.2, 1], rot: [0, 2, 0] }, 8),
   ]
-  const g = solid(merge(parts), bag, 2)
+  const g = solid(merge(parts), bag)
   g.position.set(CLIFF.x, y, CLIFF.z)
   // Facing the middle of the lake.
   g.rotation.y = Math.atan2(-CLIFF.x, -CLIFF.z) - 0.6
@@ -510,7 +510,7 @@ function buildStream(flow: RiverMaterial, bag: Bag) {
     parts.push(rockPart(0.8 + rand() * 0.6, ROCK, 950 + i, { at: [top.x + Math.cos(a) * (top.w + 0.6), top.y - 0.2, top.z + Math.sin(a) * (top.w + 0.6)], rot: [0, rand() * 3, 0] }, i % 2 === 0))
   }
   const g2 = new Group()
-  g2.add(water, bedMesh, solid(merge(parts), bag, 1.6))
+  g2.add(water, bedMesh, solid(merge(parts), bag))
   // White foam where it spills into the lake.
   const end = pts[pts.length - 1]
   const foam = softDisc(3.2, 'rgba(255,255,255,0.7)', 'rgba(255,255,255,0)', bag)
@@ -622,14 +622,14 @@ function underTheReflection(m: Mesh, bag: Bag) {
  *  (the dock's posts, the boulders' bottoms, the mountains' roots); engine3d/renderer.ts turns local clipping on. */
 export const UNDER_WATER = new Plane(new Vector3(0, -1, 0), 0)
 
-/** A mirror image of `src` under the water (no ink lines: a reflection is soft; no grass, pebbles or bushes: too small
+/** A mirror image of `src` under the water (no grass, pebbles or bushes: too small
  *  to see in it), cut off at the water's surface. Its materials are copies (with the clipping) that go in `bag`. */
 export function mirror(src: Group, bag: Bag) {
   const m = src.clone(true)
   m.scale.y = -1
   const drop: Object3D[] = []
   m.traverse((o) => {
-    if (o.userData.hull !== undefined || o.userData.noMirror) drop.push(o)
+    if (o.userData.noMirror) drop.push(o)
   })
   for (const o of drop) o.removeFromParent()
   const clipped = new Map<Material, Material>()

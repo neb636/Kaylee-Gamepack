@@ -101,11 +101,11 @@ The family moves by code turning rigid pivots, so cut the mesh into pieces inste
 - The GLB goes in `places/thailand/characters/models/` and loads lazily (`kayleeModel()`/`kayleeReady()`,
   `momModel()`/`momReady()`; never from `meta.ts`/`sections.ts`). Thailand's `Place.tsx` waits for both before any
   scene builds. There's no code-built fallback.
-- **Look:** each texture on a `MeshToonMaterial` with `toonGradient()`; ink hulls per piece via `inkPieces` (a
-  **smoothed hull** for scanned-looking meshes; no ink on the cut caps).
+- **Look:** each texture on a `MeshToonMaterial` with `toonGradient()`; the highlight's hull per piece
+  via `glowPieces` (a **smoothed hull** for scanned-looking meshes; none on the cut caps).
 - **Blink and mouth:** Tripo paints the eyes, so the model draws its own lids (`Rig.blink`). A talking character's mouth
   is drawn in code on the muzzle. Separate eyeball meshes (Dad's) hang on the head, not the `eyes` pivot: squashing
-  them bares the dark sockets. Keep the face's ink off the sockets (`inkPieces`' `onCut`), or it draws heavy lashes.
+  them bares the dark sockets. Keep the highlight off the sockets (`glowPieces`' `onCut`), or it draws heavy lashes.
   Round eyeballs get lids that hug them (Dad's): an upper and a lower shell on the eyeball's middle that turn shut and
   meet low, the lash one tapered stroke on the upper lid's edge, the lids a little wider than the eye to cover the
   socket's painted rim, and their mint matched to the face on a screenshot (the toon light lands differently).

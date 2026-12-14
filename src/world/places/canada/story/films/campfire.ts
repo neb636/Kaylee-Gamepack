@@ -37,7 +37,7 @@ function heldPuck(H: number, s: StoryStage) {
   const g = new Group()
   const p = makePuck(s.bag, 0.08)
   // (A pink band round it, so it shows against the dark.)
-  p.add(solid(P.torus(0.08, 0.012, '#FF8FB8', { at: [0, 0.022, 0], rot: [Math.PI / 2, 0, 0] }), s.bag, 0))
+  p.add(solid(P.torus(0.08, 0.012, '#FF8FB8', { at: [0, 0.022, 0], rot: [Math.PI / 2, 0, 0] }), s.bag))
   p.rotation.x = Math.PI / 2
   pawGrip(H, 1, p.position)
   p.position.y -= 0.06

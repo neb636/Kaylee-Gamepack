@@ -247,13 +247,13 @@ export class CupGround extends Stage {
         const a = i * 1.3
         const home = new Vector3(b.x + Math.cos(a) * 0.45, b.y + 0.5 + (i % 3) * 0.42, BOARD.z + Math.sin(a) * 0.4)
         g.position.copy(home)
-        g.add(solid(merge([P.sphere(0.34, BALLOON_COLORS[i], { scale: [1, 1.15, 1] }, 10), P.cone(0.07, 0.1, BALLOON_COLORS[i], { at: [0, -0.4, 0], rot: [Math.PI, 0, 0] }, 6), P.cyl(0.008, 0.008, 0.9, '#FFFFFF', { at: [0, -0.9, 0] }, 4)]), bag, 1.5))
+        g.add(solid(merge([P.sphere(0.34, BALLOON_COLORS[i], { scale: [1, 1.15, 1] }, 10), P.cone(0.07, 0.1, BALLOON_COLORS[i], { at: [0, -0.4, 0], rot: [Math.PI, 0, 0] }, 6), P.cyl(0.008, 0.008, 0.9, '#FFFFFF', { at: [0, -0.9, 0] }, 4)]), bag))
         scene.add(g)
         this.balloons.push({ g, home, away: -1 })
       }
     // ---- The bee round Moon's stall, the hen ----
     this.bee = new Group()
-    this.bee.add(solid(merge([P.sphere(0.13, PAL.gold, { scale: [1, 0.85, 1.3] }, 10), P.box(0.27, 0.08, 0.06, PAL.ink, { at: [0, 0, -0.04] }), P.sphere(0.09, '#FFFFFF', { at: [0.1, 0.12, 0], scale: [1, 0.4, 1.5] }, 8), P.sphere(0.09, '#FFFFFF', { at: [-0.1, 0.12, 0], scale: [1, 0.4, 1.5] }, 8)]), bag, 1))
+    this.bee.add(solid(merge([P.sphere(0.13, PAL.gold, { scale: [1, 0.85, 1.3] }, 10), P.box(0.27, 0.08, 0.06, PAL.ink, { at: [0, 0, -0.04] }), P.sphere(0.09, '#FFFFFF', { at: [0.1, 0.12, 0], scale: [1, 0.4, 1.5] }, 8), P.sphere(0.09, '#FFFFFF', { at: [-0.1, 0.12, 0], scale: [1, 0.4, 1.5] }, 8)]), bag))
     scene.add(this.bee)
     this.hen = new Group()
     this.hen.position.set(HEN.x, 0, HEN.z)
@@ -268,7 +268,7 @@ export class CupGround extends Stage {
       P.cone(0.18, 0.3, '#FFFFFF', { at: [0, 0.52, -0.42], rot: [-1.0, 0, 0] }, 8),
       P.cyl(0.025, 0.025, 0.22, PAL.gold, { at: [0.1, 0.1, 0] }, 5),
       P.cyl(0.025, 0.025, 0.22, PAL.gold, { at: [-0.1, 0.1, 0] }, 5),
-    ]), bag, 1.5))
+    ]), bag))
     this.hen.add(blobShadow(0.4, bag))
     scene.add(this.hen)
     // ---- The karts: hers (pink) and the rivals' (each with its rider in it) ----
@@ -945,7 +945,7 @@ export class CupGround extends Stage {
     ]
     for (const [x, z, r, h] of [[-26, -34, 14, 9], [-6, -40, 16, 12], [16, -38, 15, 10], [34, -30, 12, 8]]) parts.push(P.sphere(r, '#7FCB8F', { at: [x, 0, z], scale: [1, h / r, 0.7] }, 16))
     for (const [x, z, k] of [[-14, -12, 1.2], [-17, -6, 1], [15, -13, 1.1], [17, -5, 0.9], [-13, 2, 0.8], [14, 3, 0.9]]) parts.push(P.cyl(0.25 * k, 0.32 * k, 2.4 * k, '#A07A63', { at: [x, 1.2 * k, z] }, 8), P.sphere(1.7 * k, ['#5FAE7E', '#6FBF86'][Math.round(x) & 1], { at: [x, 3.2 * k, z] }, 10))
-    return solid(merge(parts), this.bag, 2)
+    return solid(merge(parts), this.bag)
   }
 
   /** The board on its posts: a checkered band on top, the three track tiles (each with a little picture of its track),
@@ -965,12 +965,12 @@ export class CupGround extends Stage {
     for (const t of TRACK_IDS) parts.push(P.cyl(0.05, 0.05, 0.2, '#B9A6F5', { at: [tileX(t), MEDAL_Y + 0.42, z + 0.25], rot: [Math.PI / 2, 0, 0] }, 6))
     // Grandma Taeng's three cups, on top over her track.
     for (const k of [-1, 0, 1]) parts.push(...trophyParts(tileX('steps') + k * 0.55, y1 + 0.02, z, 0.32))
-    g.add(solid(merge(parts), this.bag, 2))
+    g.add(solid(merge(parts), this.bag))
     // The tiles, each its own group (they bounce when tapped).
     for (const t of TRACK_IDS) {
       const tile = new Group()
       tile.position.set(tileX(t), TILE.y, z + 0.22)
-      tile.add(solid(merge(tileParts()), this.bag, 2))
+      tile.add(solid(merge(tileParts()), this.bag))
       const pic = new Mesh(this.bag.add(new PlaneGeometry(TILE.size - 0.16, TILE.size - 0.16)), this.bag.add(new MeshBasicMaterial({ map: this.bag.add(trackPicture(t)), transparent: true })))
       pic.position.z = 0.085
       tile.add(pic)
@@ -982,7 +982,7 @@ export class CupGround extends Stage {
       P.cyl(0.55, 0.65, CUP_STAND.h, PAL.pink, { at: [CUP_STAND.x, CUP_STAND.h / 2, CUP_STAND.z] }, 16),
       P.cyl(0.62, 0.62, 0.1, '#FFFFFF', { at: [CUP_STAND.x, CUP_STAND.h, CUP_STAND.z] }, 16),
       ...[0, 1, 2, 3, 4, 5].map((i) => P.sphere(0.1, PAL.hotpink, { at: [CUP_STAND.x + Math.cos(i * 1.05) * 0.6, CUP_STAND.h - 0.15, CUP_STAND.z + Math.sin(i * 1.05) * 0.6] }, 8)),
-    ]), this.bag, 2))
+    ]), this.bag))
     return g
   }
 
@@ -997,7 +997,7 @@ export class CupGround extends Stage {
       parts.push(P.rbox(POD.w + 0.04, 0.1, POD.d + 0.04, 0.03, '#FFFFFF', { at: [s.x, s.h - 0.05, POD.z] }))
       for (let i = 0; i < n; i++) parts.push(P.sphere(0.09, PAL.ink, { at: [s.x + (i - (n - 1) / 2) * 0.26, s.h / 2, POD.z + POD.d / 2 + 0.01], scale: [1, 1, 0.3] }, 8))
     }
-    return solid(merge(parts), this.bag, 2)
+    return solid(merge(parts), this.bag)
   }
 
   /** The grandstand behind the podium: three tiers of benches under a striped roof, the scoreboard on top (a slot per
@@ -1020,11 +1020,11 @@ export class CupGround extends Stage {
       P.rbox(4.4, 1.3, 0.2, 0.12, PAL.ink, { at: [SCORE.x, SCORE.y, SCORE.z] }),
     )
     for (let i = 0; i < 3; i++) parts.push(P.cyl(0.42, 0.42, 0.06, '#5E5468', { at: [SCORE.x + (i - 1) * 1.25, SCORE.y, SCORE.z + 0.1], rot: [Math.PI / 2, 0, 0] }, 18))
-    g.add(solid(merge(parts), this.bag, 2))
+    g.add(solid(merge(parts), this.bag))
     for (let i = 0; i < 3; i++) {
       const at = new Vector3(SCORE.x + (i - 1) * 1.25, SCORE.y, SCORE.z + 0.16)
-      const gold = solid(merge([P.cyl(0.36, 0.36, 0.06, PAL.gold, { rot: [Math.PI / 2, 0, 0] }, 18), P.sphere(0.12, '#FFF0B8', { at: [-0.1, 0.1, 0.03], scale: [1, 1, 0.3] }, 8)]), this.bag, 1.5)
-      const silver = solid(merge([P.cyl(0.36, 0.36, 0.06, '#D9DCE8', { rot: [Math.PI / 2, 0, 0] }, 18), P.sphere(0.12, '#FFFFFF', { at: [-0.1, 0.1, 0.03], scale: [1, 1, 0.3] }, 8)]), this.bag, 1.5)
+      const gold = solid(merge([P.cyl(0.36, 0.36, 0.06, PAL.gold, { rot: [Math.PI / 2, 0, 0] }, 18), P.sphere(0.12, '#FFF0B8', { at: [-0.1, 0.1, 0.03], scale: [1, 1, 0.3] }, 8)]), this.bag)
+      const silver = solid(merge([P.cyl(0.36, 0.36, 0.06, '#D9DCE8', { rot: [Math.PI / 2, 0, 0] }, 18), P.sphere(0.12, '#FFFFFF', { at: [-0.1, 0.1, 0.03], scale: [1, 1, 0.3] }, 8)]), this.bag)
       for (const m of [gold, silver]) {
         m.position.copy(at)
         m.visible = false
@@ -1047,7 +1047,7 @@ export class CupGround extends Stage {
         P.cyl(0.18, 0.18, 0.06, i % 2 ? '#A86A3C' : PAL.hotpink, { at: [x + px, 1.25, z + 0.15] }, 12),
       ]),
     ]
-    return solid(merge(parts), this.bag, 2)
+    return solid(merge(parts), this.bag)
   }
 
   /** The race ground dressed for the Cup: flags on tall poles, a fruit stall and a drinks stall, round paper lanterns
@@ -1060,7 +1060,7 @@ export class CupGround extends Stage {
       parts.push(P.cyl(0.08, 0.1, 6.4, PAL.cream, { at: [f.x, 3.2, f.z] }, 8), P.sphere(0.16, PAL.gold, { at: [f.x, 6.5, f.z] }, 8))
       const flag = new Group()
       flag.position.set(f.x, 6.0, f.z)
-      flag.add(solid(merge([P.prism([[0, 0.45], [0, -0.45], [1.7, 0]], 0.04, f.c), P.sphere(0.12, '#FFFFFF', { at: [0.5, 0, 0], scale: [1, 1, 0.5] }, 8)]), this.bag, 1.5))
+      flag.add(solid(merge([P.prism([[0, 0.45], [0, -0.45], [1.7, 0]], 0.04, f.c), P.sphere(0.12, '#FFFFFF', { at: [0.5, 0, 0], scale: [1, 1, 0.5] }, 8)]), this.bag))
       g.add(flag)
       this.flags.push(flag)
     }
@@ -1100,13 +1100,13 @@ export class CupGround extends Stage {
       parts.push(P.rbox(1.0, 0.5, 0.6, 0.1, PAL.lavender, { at: [x, 0.25, BOARD.z + 0.3] }))
       for (let i = 0; i < 5; i++) parts.push(P.sphere(0.13, [PAL.hotpink, PAL.butter, '#FFFFFF'][i % 3], { at: [x - 0.36 + i * 0.18, 0.6 + (i % 2) * 0.08, BOARD.z + 0.3] }, 8))
     }
-    g.add(solid(merge(parts), this.bag, 2))
+    g.add(solid(merge(parts), this.bag))
     // Round paper lanterns hanging along the front of the grandstand's roof.
     const LANTERN = [PAL.pink, PAL.butter, PAL.mint, PAL.sky, PAL.lavender, '#FFB07A', PAL.pink]
     LANTERN.forEach((c, i) => {
       const l = new Group()
       l.position.set(STAND.x - STAND.w / 2 + 0.75 + i * ((STAND.w - 1.5) / 6), 3.38, STAND.z + STAND.deep + 0.6)
-      l.add(solid(merge([P.cyl(0.01, 0.01, 0.4, PAL.ink, { at: [0, -0.2, 0] }, 4), P.sphere(0.26, c, { at: [0, -0.58, 0], scale: [1, 1.1, 1] }, 12), P.cyl(0.11, 0.13, 0.07, PAL.hotpink, { at: [0, -0.3, 0] }, 8), P.cyl(0.13, 0.11, 0.07, PAL.hotpink, { at: [0, -0.86, 0] }, 8), P.cyl(0.02, 0.04, 0.22, PAL.hotpink, { at: [0, -1.0, 0] }, 5)]), this.bag, 1.2))
+      l.add(solid(merge([P.cyl(0.01, 0.01, 0.4, PAL.ink, { at: [0, -0.2, 0] }, 4), P.sphere(0.26, c, { at: [0, -0.58, 0], scale: [1, 1.1, 1] }, 12), P.cyl(0.11, 0.13, 0.07, PAL.hotpink, { at: [0, -0.3, 0] }, 8), P.cyl(0.13, 0.11, 0.07, PAL.hotpink, { at: [0, -0.86, 0] }, 8), P.cyl(0.02, 0.04, 0.22, PAL.hotpink, { at: [0, -1.0, 0] }, 5)]), this.bag))
       g.add(l)
       this.lanterns.push(l)
     })
@@ -1152,7 +1152,7 @@ export class CupGround extends Stage {
         parts.push(P.cone(0.24, 0.5, colors[n++ % colors.length], { at: [x, ropeY(x0, x1, x) - 0.27, z], rot: [Math.PI, 0, 0], scale: [1, 1, 0.2] }, 3))
       }
     }
-    return solid(merge(parts), this.bag, 1.5)
+    return solid(merge(parts), this.bag)
   }
 
   // (Stage's pickRoots: nothing on the canvas itself is tappable; the tap targets cover it.)
@@ -1194,7 +1194,7 @@ function buildTrophy(bag: Bag): Group {
     P.torus(0.33, 0.04, PAL.hotpink, { at: [0, 0.8, 0], rot: [Math.PI / 2, 0, 0] }),
     P.sphere(0.07, PAL.hotpink, { at: [0, 0.8, 0.33] }, 8),
     P.sphere(0.06, '#FFF0B8', { at: [-0.18, 0.98, 0.32], scale: [1, 1.6, 0.4] }, 8),
-  ]), bag, 2))
+  ]), bag))
   // KAYLEE on a little plate on the base's front (code-drawn text, crisp).
   const c = document.createElement('canvas')
   c.width = 256
@@ -1221,9 +1221,9 @@ function buildTrophy(bag: Bag): Group {
 function buildMedal(bag: Bag, worn = false) {
   const g = new Group()
   const [h, y, x] = worn ? [0.26, 0.17, 0.07] : [0.5, 0.3, 0.1]
-  g.add(solid(merge([P.box(0.09, h, 0.03, PAL.hotpink, { at: [-x, y, 0], rot: [0, 0, -0.35] }), P.box(0.09, h, 0.03, PAL.hotpink, { at: [x, y, 0], rot: [0, 0, 0.35] })]), bag, 1.5))
+  g.add(solid(merge([P.box(0.09, h, 0.03, PAL.hotpink, { at: [-x, y, 0], rot: [0, 0, -0.35] }), P.box(0.09, h, 0.03, PAL.hotpink, { at: [x, y, 0], rot: [0, 0, 0.35] })]), bag))
   const disc = (c: string, shine: string) => {
-    const d = solid(merge([P.cyl(0.2, 0.2, 0.05, c, { rot: [Math.PI / 2, 0, 0] }, 18), P.sphere(0.06, shine, { at: [-0.06, 0.06, 0.03], scale: [1, 1, 0.3] }, 8)]), bag, 1.5)
+    const d = solid(merge([P.cyl(0.2, 0.2, 0.05, c, { rot: [Math.PI / 2, 0, 0] }, 18), P.sphere(0.06, shine, { at: [-0.06, 0.06, 0.03], scale: [1, 1, 0.3] }, 8)]), bag)
     g.add(d)
     return d
   }

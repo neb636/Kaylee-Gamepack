@@ -90,7 +90,7 @@ function helmet(rig: Rig, bag: Bag) {
   }
   const shell = new SphereGeometry(r, 32, 18, 0, Math.PI * 2, 0, rimA).applyMatrix4(tilt).translate(mid.x, mid.y, mid.z)
   const peak = onShell(new Vector3(0, Math.cos(rimA - 0.06), Math.sin(rimA - 0.06)))
-  const lined: BufferGeometry[] = [
+  const main: BufferGeometry[] = [
     bake(shell, PAL.pink, {}, true),
     // The rim round its edge.
     P.torus(r * Math.sin(rimA), 0.05 * R, WHITE, { at: onShell(new Vector3(0, 1, 0), r * Math.cos(rimA) - r).toArray() as V3, rot: [Math.PI / 2 + tip, 0, 0] }),
@@ -109,7 +109,7 @@ function helmet(rig: Rig, bag: Bag) {
   for (const s of [-1, 1]) {
     const dir = new Vector3(s * 0.9, 0.36, -0.08)
     const at = onShell(dir, 0.005 * R)
-    lined.push(P.prism(HEART.map(([x, y]) => [x * 0.2 * R, y * 0.2 * R]), 0.03 * R, PAL.hotpink, { at: at.toArray() as V3, rot: facing(normal(dir)) }))
+    main.push(P.prism(HEART.map(([x, y]) => [x * 0.2 * R, y * 0.2 * R]), 0.03 * R, PAL.hotpink, { at: at.toArray() as V3, rot: facing(normal(dir)) }))
   }
   // The chin strap down past each cheek to the buckle.
   const buckle: V3 = [0, headY - 0.9 * R, 0.58 * R]
@@ -118,7 +118,7 @@ function helmet(rig: Rig, bag: Bag) {
     for (let i = 0; i + 1 < pts.length; i++) plain.push(tube(pts[i], pts[i + 1], 0.035 * R, VENT, 8))
   }
   plain.push(P.rbox(0.16 * R, 0.09 * R, 0.1 * R, 0.03 * R, PAL.hotpink, { at: buckle }))
-  const g = solidMix(lined, plain, bag, 2.5)
+  const g = solidMix(main, plain, bag)
   rig.head.add(g)
   return g
 }
@@ -231,7 +231,6 @@ export class Rider {
           tube([-0.07, BB[1] - 0.02, BB[2] - 0.12], [-0.08, WHEEL_R - 0.03, REAR_Z + 0.16], 0.012, SILVER, 6),
         ]),
         bag,
-        2,
       ),
     )
     // The fork turns with the bars (the front wheel inside it).
@@ -246,12 +245,12 @@ export class Rider {
 
     this.crank.position.set(...BB)
     this.bike.add(this.crank)
-    this.crank.add(solid(merge([tube([0.085, 0, 0], [0.085, CRANK, 0], 0.016, BLACK, 6), tube([-0.085, 0, 0], [-0.085, -CRANK, 0], 0.016, BLACK, 6), P.cyl(0.025, 0.025, 0.2, SILVER, { rot: [0, 0, Math.PI / 2] }, 8)]), bag, 1.5))
+    this.crank.add(solid(merge([tube([0.085, 0, 0], [0.085, CRANK, 0], 0.016, BLACK, 6), tube([-0.085, 0, 0], [-0.085, -CRANK, 0], 0.016, BLACK, 6), P.cyl(0.025, 0.025, 0.2, SILVER, { rot: [0, 0, Math.PI / 2] }, 8)]), bag))
     for (const side of [1, -1]) {
       // The pedals stay level as the crank turns; her feet rest on them.
       const p = new Group()
       p.position.set(side * 0.12, side * CRANK, 0)
-      p.add(solid(merge([P.rbox(0.08, 0.018, 0.085, 0.008, BLACK), P.box(0.085, 0.006, 0.02, '#FFB347', { at: [0, 0, 0.044] })]), bag, 1.5))
+      p.add(solid(merge([P.rbox(0.08, 0.018, 0.085, 0.008, BLACK), P.box(0.085, 0.006, 0.02, '#FFB347', { at: [0, 0, 0.044] })]), bag))
       this.crank.add(p)
       this.pedals.push(p)
     }
@@ -312,17 +311,16 @@ export class Rider {
           P.rbox(0.2, 0.15, 0.015, 0.03, WHITE, { at: [0, barY - 0.08, barZ + 0.06], rot: [-0.25, 0, 0] }),
         ]),
         bag,
-        2,
       ),
     )
-    // The heart on the plate (no outline, like a sticker).
+    // The heart on the plate (flat, like a sticker).
     const hz = barZ + 0.07
-    this.fork.add(solidMix([], [P.sphere(0.028, PAL.hotpink, { at: [0.018, barY - 0.07, hz], rot: [-0.25, 0, 0], scale: [1, 1, 0.3] }), P.sphere(0.028, PAL.hotpink, { at: [-0.018, barY - 0.07, hz], rot: [-0.25, 0, 0], scale: [1, 1, 0.3] }), P.box(0.04, 0.04, 0.008, PAL.hotpink, { at: [0, barY - 0.09, hz - 0.004], rot: [-0.25, 0, Math.PI / 4] })], bag, 0))
+    this.fork.add(solidMix([], [P.sphere(0.028, PAL.hotpink, { at: [0.018, barY - 0.07, hz], rot: [-0.25, 0, 0], scale: [1, 1, 0.3] }), P.sphere(0.028, PAL.hotpink, { at: [-0.018, barY - 0.07, hz], rot: [-0.25, 0, 0], scale: [1, 1, 0.3] }), P.box(0.04, 0.04, 0.008, PAL.hotpink, { at: [0, barY - 0.09, hz - 0.004], rot: [-0.25, 0, Math.PI / 4] })], bag))
     // Streamers off the grips: three ribbons each, pinned at the bar end, streaming back in the wind.
     for (const s of [1, -1]) {
       const g = new Group()
       g.position.set(s * (gx + 0.065), barY, barZ)
-      g.add(solid(merge([PAL.hotpink, WHITE, PAL.lavender].map((c, i) => P.box(0.012, 0.028, 0.2, c, { at: [s * 0.01 * i, -0.01 * i, -0.1], rot: [0.1 * i, s * 0.12 * (i - 1), 0] }))), bag, 1))
+      g.add(solid(merge([PAL.hotpink, WHITE, PAL.lavender].map((c, i) => P.box(0.012, 0.028, 0.2, c, { at: [s * 0.01 * i, -0.01 * i, -0.1], rot: [0.1 * i, s * 0.12 * (i - 1), 0] }))), bag))
       this.fork.add(g)
       this.streamers.push(g)
     }
@@ -330,11 +328,11 @@ export class Rider {
     for (let i = 0; i < 2; i++) {
       this.thighs.push(new Bone(bag, 0.068 * MH, C.beaverFur, this.bike))
       this.shins.push(new Bone(bag, 0.058 * MH, C.beaverFur, this.bike))
-      const k = solid(P.sphere(0.066 * MH, C.beaverFur, {}, 12), bag, 2)
+      const k = solid(P.sphere(0.066 * MH, C.beaverFur, {}, 12), bag)
       this.bike.add(k)
       this.knees.push(k)
       // Her foot on the pedal, the light color like the rig's feet.
-      const f = solid(P.sphere(0.07 * MH, C.beaverLight, { at: [0, 0.01, 0.03], scale: [1, 0.6, 1.35] }, 12), bag, 2)
+      const f = solid(P.sphere(0.07 * MH, C.beaverLight, { at: [0, 0.01, 0.03], scale: [1, 0.6, 1.35] }, 12), bag)
       this.bike.add(f)
       this.feet.push(f)
     }
@@ -369,7 +367,6 @@ export class Rider {
         }),
       ),
       bag,
-      1,
     )
     this.leaves.visible = false
     rig.body.add(this.leaves)
@@ -392,7 +389,7 @@ export class Rider {
     ]
     // The front wheel's disc rotor (the rear one is on the frame, so it doesn't spin with the spokes).
     if (front) parts.push(P.cyl(0.075, 0.075, 0.008, SILVER, { at: [-0.07, 0, 0], rot: [0, 0, Math.PI / 2] }, 16))
-    return solid(merge(parts), bag, 2)
+    return solid(merge(parts), bag)
   }
 
   /** Where her hip is (bike-local), for the pedalling legs. */

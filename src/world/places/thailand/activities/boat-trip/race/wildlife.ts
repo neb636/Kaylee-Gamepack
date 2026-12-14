@@ -77,7 +77,6 @@ function buildElephant(bag: Bag, k: number): Omit<Elephant, 's' | 'rainbow' | 'b
         P.cyl(1.38, 1.38, 0.08, PAL.gold, { at: [0, 3.68, -0.2], scale: [1, 1, 1.1] }, 16),
       ]),
       bag,
-      2,
     ),
   )
   // The head (it nods), its headdress, its face.
@@ -97,14 +96,13 @@ function buildElephant(bag: Bag, k: number): Omit<Elephant, 's' | 'rainbow' | 'b
         ...[-1, 1].map((s) => P.sphere(0.16, '#FF9DB8', { at: [s * 0.72, -0.12, 0.84], scale: [1, 0.6, 0.4] }, 6)),
       ]),
       bag,
-      2,
     ),
   )
   // Big ears on their own pivots (they flap), pink inside.
   const ears = [-1, 1].map((s) => {
     const g = new Group()
     g.position.set(s * 0.95, 0.15, -0.1)
-    g.add(solid(merge([P.sphere(1, HIDE, { at: [s * 0.55, 0, 0], scale: [1, 1.1, 0.2] }, 12), P.sphere(0.72, EAR, { at: [s * 0.58, -0.02, 0.14], scale: [1, 1.05, 0.12] }, 10)]), bag, 2))
+    g.add(solid(merge([P.sphere(1, HIDE, { at: [s * 0.55, 0, 0], scale: [1, 1.1, 0.2] }, 12), P.sphere(0.72, EAR, { at: [s * 0.58, -0.02, 0.14], scale: [1, 1.05, 0.12] }, 10)]), bag))
     head.add(g)
     return g
   })
@@ -116,7 +114,7 @@ function buildElephant(bag: Bag, k: number): Omit<Elephant, 's' | 'rainbow' | 'b
     if (i === 0) g.position.set(0, -0.3, 1.05)
     else g.position.set(0, -SEG_LEN, 0)
     const r0 = 0.36 - i * 0.05
-    g.add(solid(merge([P.cyl(r0 - 0.04, r0, SEG_LEN + 0.12, HIDE, { at: [0, -SEG_LEN / 2, 0] }, 10), ...(i === SEGS - 1 ? [P.cyl(r0 - 0.02, r0 - 0.04, 0.12, HIDE_DARK, { at: [0, -SEG_LEN - 0.02, 0] }, 10)] : [])]), bag, 1.5))
+    g.add(solid(merge([P.cyl(r0 - 0.04, r0, SEG_LEN + 0.12, HIDE, { at: [0, -SEG_LEN / 2, 0] }, 10), ...(i === SEGS - 1 ? [P.cyl(r0 - 0.02, r0 - 0.04, 0.12, HIDE_DARK, { at: [0, -SEG_LEN - 0.02, 0] }, 10)] : [])]), bag))
     parent.add(g)
     trunk.push(g)
     parent = g
@@ -144,7 +142,7 @@ export class Elephants {
       const out = spotAt(e.s, e.lat - 4.5)
       beach.push(...palm(out.x + 2, out.z - 2, 7, 1 + k, 0.5), ...palm(out.x - 3, out.z + 2.5, 6, 3 + k, 0.5))
       for (let i = 0; i < 4; i++) beach.push(P.sphere(0.25, i % 2 ? '#FFC2A8' : '#FFFFFF', { at: [p.x + Math.cos(i * 1.7) * 5.5, 0.5, p.z + Math.sin(i * 1.7) * 5.5], scale: [1, 0.5, 1] }, 6))
-      this.root.add(solid(merge(beach), bag, 2))
+      this.root.add(solid(merge(beach), bag))
       // The rainbow in the mist over its spray: six thin bands, see-through, only while it sprays. (Its arc stands
       // across the course, from the beach to where the water comes down.)
       const land = spotAt(e.s, 4)
@@ -250,12 +248,11 @@ function buildDolphin(bag: Bag) {
         ...[-1, 1].map((s) => P.sphere(0.09, '#FF7FA8', { at: [s * 0.36, 0.02, 1.36], scale: [1, 0.6, 0.6] }, 5)),
       ]),
       bag,
-      2,
     ),
   )
   const tail = new Group()
   tail.position.set(0, 0, -1.2)
-  tail.add(solid(merge([P.cone(0.32, 0.9, PINK, { at: [0, 0, -0.35], rot: [-Math.PI / 2, 0, 0] }, 10), P.prism([[0, 0], [0.75, -0.45], [0.55, 0.05], [0, -0.1], [-0.55, 0.05], [-0.75, -0.45]], 0.1, '#FF8FB6', { at: [0, 0, -0.75], rot: [-Math.PI / 2, 0, 0] })]), bag, 2))
+  tail.add(solid(merge([P.cone(0.32, 0.9, PINK, { at: [0, 0, -0.35], rot: [-Math.PI / 2, 0, 0] }, 10), P.prism([[0, 0], [0.75, -0.45], [0.55, 0.05], [0, -0.1], [-0.55, 0.05], [-0.75, -0.45]], 0.1, '#FF8FB6', { at: [0, 0, -0.75], rot: [-Math.PI / 2, 0, 0] })]), bag))
   body.add(tail)
   root.scale.setScalar(1.15)
   return { root, body, tail }

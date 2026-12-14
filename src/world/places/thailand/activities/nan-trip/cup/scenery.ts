@@ -138,11 +138,11 @@ export class Scenery {
       poles.push(P.cyl(0.07, 0.09, 5.5, PAL.cream, { at: [x, y + 2.75, z] }, 7), P.sphere(0.14, PAL.gold, { at: [x, y + 5.55, z] }, 8))
       const flag = new Group()
       flag.position.set(x, y + 5.1, z)
-      flag.add(solid(merge([P.prism([[0, 0.38], [0, -0.38], [1.4, 0]], 0.04, COLORS[i % COLORS.length])]), this.bag, 1.5))
+      flag.add(solid(merge([P.prism([[0, 0.38], [0, -0.38], [1.4, 0]], 0.04, COLORS[i % COLORS.length])]), this.bag))
       g.add(flag)
       this.summit.push(flag)
     }
-    g.add(solid(merge(poles), this.bag, 1.5))
+    g.add(solid(merge(poles), this.bag))
     return g
   }
 
@@ -201,7 +201,7 @@ export class Scenery {
       parts.push(at(P.torus(R + T / 2, 0.08, '#D9A86E', { at: [0, 0, z * 0.5] }, Math.PI), (z * LOG_LEN) / 2))
     }
     const g = new Group()
-    g.add(solid(merge(parts), this.bag, 2), solid(merge(top), this.bag, 2))
+    g.add(solid(merge(parts), this.bag), solid(merge(top), this.bag))
     return g
   }
 
@@ -256,7 +256,7 @@ export class Scenery {
       bank.push(P.sphere(0.26, '#8CCB6A', { at: [c.x, c.y + 0.5, c.z], scale: [1.2, 0.8, 1] }, 10))
       for (const k of [-1, 1]) bank.push(P.sphere(0.09, '#8CCB6A', { at: [c.x + k * 0.12, c.y + 0.72, c.z + 0.08] }, 8), P.sphere(0.045, PAL.ink, { at: [c.x + k * 0.12, c.y + 0.76, c.z + 0.15] }, 6))
     }
-    if (bank.length) g.add(solid(merge(bank), this.bag, 1.5))
+    if (bank.length) g.add(solid(merge(bank), this.bag))
     return g
   }
 
@@ -285,7 +285,7 @@ export class Scenery {
         parts.push(P.sphere(3.2 + rand() * 1.8, GREENS[i % 4], { at: [cc.x, c.y + H + (rand() - 0.3) * 1.5, cc.z], scale: [1, 0.7, 1] }, 10))
       }
     }
-    g.add(solid(merge(parts), this.bag, 2))
+    g.add(solid(merge(parts), this.bag))
     // The fireflies: little glowing dots with a soft glow round them, in the shade either side of the road (and high
     // over it, out of the camera's way), blinking on and off.
     const N = 200
@@ -347,7 +347,7 @@ export class Scenery {
     // A table with two coffee cups, behind the people.
     parts.push(P.cyl(0.5, 0.5, 0.06, '#FFFFFF', { at: [2.6, 0.75, -0.9] }, 14), P.cyl(0.06, 0.06, 0.75, '#FFFFFF', { at: [2.6, 0.37, -0.9] }, 6))
     for (const x of [2.4, 2.8]) parts.push(P.cyl(0.08, 0.07, 0.14, '#FFF3DC', { at: [x, 0.85, -0.85] }, 8))
-    g.add(solid(merge(parts), this.bag, 2))
+    g.add(solid(merge(parts), this.bag))
     // The people at the rail.
     const rigs = CROWD.map((look, i) => {
       const rig = buildAnimal(look, this.bag)
@@ -374,8 +374,8 @@ export class Scenery {
         P.cone(0.09 * k, 0.24 * k, '#FF9A3C', { at: [0, 0.64 * k, 0.46 * k], rot: [Math.PI / 2, 0, 0], scale: [1.3, 1, 0.5] }, 8),
         P.cone(0.12 * k, 0.22 * k, body, { at: [0, 0.4 * k, -0.4 * k], rot: [-1.0, 0, 0] }, 8),
         ...[-1, 1].map((x) => P.cyl(0.03 * k, 0.03 * k, 0.16 * k, '#FF9A3C', { at: [x * 0.1 * k, 0.07 * k, 0] }, 5)),
-      ]), this.bag, 1.2))
-      d.add(solid(merge([-1, 1].map((x) => P.sphere(0.035 * k, PAL.ink, { at: [x * 0.13 * k, 0.74 * k, 0.37 * k] }, 6))), this.bag, 0))
+      ]), this.bag))
+      d.add(solid(merge([-1, 1].map((x) => P.sphere(0.035 * k, PAL.ink, { at: [x * 0.13 * k, 0.74 * k, 0.37 * k] }, 6))), this.bag))
       d.add(blobShadow(0.35 * k, this.bag))
       g.add(d)
       list.push({ g: d, i })
@@ -459,9 +459,9 @@ export class Scenery {
         }
     }
     const deckG = new Group()
-    deckG.add(solid(merge(deck), this.bag, 1.5), solid(merge(floor), this.bag, 0))
+    deckG.add(solid(merge(deck), this.bag), solid(merge(floor), this.bag))
     const railG = new Group()
-    railG.add(solid(merge(rails), this.bag, 1.5))
+    railG.add(solid(merge(rails), this.bag))
     g.add(deckG, railG)
     this.bridge = { deck: deckG, rails: railG, load: 0, wobble: 0, creak: 0 }
     return g
@@ -501,19 +501,19 @@ export class Scenery {
       P.sphere(0.3, '#E9D3A6', { at: [0, 2.15, 0] }, 12),
       P.cone(0.62, 0.32, '#E8C46A', { at: [0, 2.5, 0] }, 14),
       P.cone(0.14, 0.32, '#F2D27A', { at: [0, 1.06, 0], rot: [Math.PI, 0, 0] }, 7),
-    ]), this.bag, 1.5))
+    ]), this.bag))
     g.add(solid(merge([
       ...[-1, 1].map((x) => P.sphere(0.045, PAL.ink, { at: [x * 0.1, 2.2, 0.27] }, 6)),
       P.torus(0.1, 0.018, PAL.ink, { at: [0, 2.07, 0.27], rot: [0, 0, Math.PI] }, Math.PI),
       ...[-1, 1].map((x) => P.sphere(0.07, PAL.pink, { at: [x * 0.17, 2.08, 0.24], scale: [1, 0.6, 0.4] }, 6)),
-    ]), this.bag, 0))
+    ]), this.bag))
     const arms = new Group()
     arms.position.set(0, 1.75, 0)
     arms.add(solid(merge([
       P.cyl(0.04, 0.04, 1.9, '#9C653E', { rot: [0, 0, Math.PI / 2] }, 6),
       ...[-1, 1].map((x) => P.rbox(0.5, 0.26, 0.28, 0.1, shirt, { at: [x * 0.5, 0, 0] })),
       ...[-1, 1].map((x) => P.cone(0.1, 0.26, '#F2D27A', { at: [x * 0.96, 0, 0], rot: [0, 0, -x * Math.PI / 2] }, 6)),
-    ]), this.bag, 1.5))
+    ]), this.bag))
     g.add(arms)
     this.scarecrows.push({ arms, s, wave: 0, waved: false })
     return g

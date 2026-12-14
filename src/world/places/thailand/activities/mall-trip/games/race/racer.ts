@@ -99,7 +99,7 @@ export class Racer {
     }
     if (!this.ring) {
       const r = 0.22 + 0.13 * this.height
-      this.ring = solid(merge([P.torus(r, 0.12 + 0.03 * this.height, color, { rot: [Math.PI / 2, 0, 0] }), ...[0, 1, 2, 3].map((i) => P.box(0.06, 0.05, 0.26, '#FFFFFF', { at: [Math.cos((i * Math.PI) / 2) * r, 0.1, Math.sin((i * Math.PI) / 2) * r], rot: [0, -(i * Math.PI) / 2, 0] }))]), bag, 2)
+      this.ring = solid(merge([P.torus(r, 0.12 + 0.03 * this.height, color, { rot: [Math.PI / 2, 0, 0] }), ...[0, 1, 2, 3].map((i) => P.box(0.06, 0.05, 0.26, '#FFFFFF', { at: [Math.cos((i * Math.PI) / 2) * r, 0.1, Math.sin((i * Math.PI) / 2) * r], rot: [0, -(i * Math.PI) / 2, 0] }))]), bag)
       this.root.add(this.ring)
     }
     if (!this.ring.visible || this.ringPop >= 1) this.ringPop = 0

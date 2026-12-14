@@ -114,7 +114,7 @@ export const BIKE_IN: StoryFilm = {
         sayAt: 0.3,
         hold: 0.3,
         start: () => {
-          // The zoom stays at the summit. Use a farther near plane so distant surfaces and their ink hulls
+          // The zoom stays at the summit. Use a farther near plane so distant surfaces
           // have enough depth precision to draw in order.
           camera.near = 50
           camera.updateProjectionMatrix()

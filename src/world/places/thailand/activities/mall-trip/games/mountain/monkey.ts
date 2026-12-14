@@ -39,7 +39,7 @@ export class Monkey {
     this.root.userData.pick = pick
     this.root.add(this.body)
     this.body.position.y = 0.18 * s
-    this.body.add(solid(merge([P.sphere(0.2 * s, FUR, { at: [0, 0.06 * s, 0], scale: [1, 1.15, 0.95] }), P.sphere(0.12 * s, FACE, { at: [0, 0.04 * s, 0.11 * s], scale: [1, 1.2, 0.5] }), ...[-1, 1].map((x) => P.sphere(0.08 * s, DARK, { at: [x * 0.11 * s, -0.14 * s, 0.07 * s], scale: [1, 0.7, 1.3] }))]), bag, 1.5))
+    this.body.add(solid(merge([P.sphere(0.2 * s, FUR, { at: [0, 0.06 * s, 0], scale: [1, 1.15, 0.95] }), P.sphere(0.12 * s, FACE, { at: [0, 0.04 * s, 0.11 * s], scale: [1, 1.2, 0.5] }), ...[-1, 1].map((x) => P.sphere(0.08 * s, DARK, { at: [x * 0.11 * s, -0.14 * s, 0.07 * s], scale: [1, 0.7, 1.3] }))]), bag))
     this.head.position.set(0, 0.32 * s, 0)
     this.body.add(this.head)
     this.head.add(
@@ -53,21 +53,20 @@ export class Monkey {
           P.box(0.06 * s, 0.01 * s, 0.01 * s, PAL.ink, { at: [0, -0.08 * s, 0.17 * s] }),
         ]),
         bag,
-        1.5,
       ),
     )
-    this.tongue = solid(merge([P.sphere(0.04 * s, '#FF7FA0', { scale: [1, 0.5, 1.4] })]), bag, 1)
+    this.tongue = solid(merge([P.sphere(0.04 * s, '#FF7FA0', { scale: [1, 0.5, 1.4] })]), bag)
     this.tongue.position.set(0, -0.09 * s, 0.19 * s)
     this.tongue.scale.setScalar(0.01)
     this.head.add(this.tongue)
     for (const [arm, x] of [[this.armL, -1], [this.armR, 1]] as [Group, number][]) {
       arm.position.set(x * 0.16 * s, 0.14 * s, 0.02 * s)
-      arm.add(solid(merge([P.capsule(0.04 * s, 0.16 * s, FUR, { at: [x * 0.02 * s, -0.1 * s, 0] }), P.sphere(0.045 * s, FACE, { at: [x * 0.02 * s, -0.22 * s, 0] }, 8)]), bag, 1.5))
+      arm.add(solid(merge([P.capsule(0.04 * s, 0.16 * s, FUR, { at: [x * 0.02 * s, -0.1 * s, 0] }), P.sphere(0.045 * s, FACE, { at: [x * 0.02 * s, -0.22 * s, 0] }, 8)]), bag))
       this.body.add(arm)
     }
     this.tail.position.set(0, -0.08 * s, -0.16 * s)
     const pts = [[0, 0, 0], [0, 0.05, -0.15], [0.05, 0.22, -0.24], [0.15, 0.34, -0.16], [0.12, 0.3, -0.06]].map(([x, y, z]) => new Vector3(x * s, y * s, z * s))
-    this.tail.add(solid(merge([bake(new TubeGeometry(new CatmullRomCurve3(pts), 16, 0.025 * s, 6), FUR)]), bag, 1.5))
+    this.tail.add(solid(merge([bake(new TubeGeometry(new CatmullRomCurve3(pts), 16, 0.025 * s, 6), FUR)]), bag))
     this.body.add(this.tail)
   }
 

@@ -130,7 +130,7 @@ export class Patient {
     }
     if (id === 'puppy') {
       // A thorn in the sore paw's pad, and room on the paw for cream and a bandage.
-      this.thorn = solid(merge([P.cone(0.012 * H * 1.6, 0.07 * H, '#7A4A3A', { rot: [0.9, 0, 0.3] })]), bag, 2)
+      this.thorn = solid(merge([P.cone(0.012 * H * 1.6, 0.07 * H, '#7A4A3A', { rot: [0.9, 0, 0.3] })]), bag)
       this.thorn.position.set(0.055 * H, -0.18 * H, 0.06 * H)
       armR.add(this.thorn)
       ;(this as { cream: Blobs | null }).cream = new Blobs('#FFFFFF', 14, armR, bag)
@@ -196,7 +196,7 @@ export class Patient {
   putBow(color: string, bag: Bag) {
     if (this.bow) this.bow.removeFromParent()
     const { R, headY } = this.rig.face
-    const b = solid(buildBowGeometry(color, 0.9), bag, 2)
+    const b = solid(buildBowGeometry(color, 0.9), bag)
     const spot = this.rig.skull?.bow
     b.position.set(...(spot?.at ?? [0.35 * R, headY + 0.92 * R, 0.25 * R]))
     b.rotation.set(...(spot?.rot ?? [0.1, 0, -0.35]))

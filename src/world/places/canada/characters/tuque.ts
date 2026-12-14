@@ -40,12 +40,12 @@ export function tuqueCapGeo(): BufferGeometry[] {
     P.sphere(0.3, SNOW, { at: [0.95, 1.66, -0.05] }, 12),
   ]
 }
-export const tuqueCap = (bag: Bag, px = 2) => solid(merge(tuqueCapGeo()), bag, px)
+export const tuqueCap = (bag: Bag) => solid(merge(tuqueCapGeo()), bag)
 
 /** His nose and his rosy cheeks. */
-function noseGeo(): { lined: BufferGeometry[]; plain: BufferGeometry[] } {
+function noseGeo(): { main: BufferGeometry[]; plain: BufferGeometry[] } {
   return {
-    lined: [P.cone(0.15, 0.72, CARROT, { at: [0, -0.12, 1.27], rot: [Math.PI / 2 + 0.12, 0, 0] }, 10)],
+    main: [P.cone(0.15, 0.72, CARROT, { at: [0, -0.12, 1.27], rot: [Math.PI / 2 + 0.12, 0, 0] }, 10)],
     plain: [-1, 1].map((s) => P.sphere(0.16, CHEEK, { at: on(s * 0.56, -0.24, -0.06), scale: [1, 0.62, 0.3] }, 10)),
   }
 }
@@ -60,10 +60,10 @@ const mouthAt = () => on(0, MOUTH_Y)
 export function tuqueFace(bag: Bag) {
   const face = new Group()
   const n = noseGeo()
-  face.add(solidMix(n.lined, n.plain, bag, 1.4))
+  face.add(solidMix(n.main, n.plain, bag))
   const mouth = new Group()
   mouth.position.set(...mouthAt())
-  mouth.add(solidMix([], [...smileGeo(), P.sphere(0.2, MOUTH, { at: [0, 0.02, -0.06], scale: [1.3, 0.45, 0.3] }, 10)], bag, 0))
+  mouth.add(solidMix([], [...smileGeo(), P.sphere(0.2, MOUTH, { at: [0, 0.02, -0.06], scale: [1.3, 0.45, 0.3] }, 10)], bag))
   face.add(mouth)
   toyEyes(face, bag, 'tuque', { R: 1, x: 0.36, y: 0.028, size: 0.176, face: [P.sphere(1, SNOW, {}, 18)] })
   return face
@@ -78,7 +78,7 @@ export function tuqueArmGeo(L: number): BufferGeometry[] {
     P.sphere(0.08 * L, RED, { at: [-0.15 * L, 0.98 * L, 0.02 * L] }, 8),
   ]
 }
-export const tuqueArm = (bag: Bag, L: number, px = 1.6) => solid(merge(tuqueArmGeo(L)), bag, px)
+export const tuqueArm = (bag: Bag, L: number) => solid(merge(tuqueArmGeo(L)), bag)
 
 /** The carnival's woven sash (red, with blue and gold stripes), round a ball of radius 1 a little below its middle,
  *  tied at the front with its two tasselled ends hanging down. */
@@ -117,7 +117,6 @@ export class Tuque extends ToyActor {
   constructor(bag: Bag, o: { height?: number; voice?: string | null; eye?: EyePatch } = {}) {
     super(o.height ?? 1.25, o.voice === null ? undefined : (o.voice ?? 'snowman'))
     const H = this.height
-    const px = 2.4
     // The bottom and middle balls, the sash round the middle, three coal buttons.
     const MID = 0.225 * H
     this.body.add(
@@ -130,14 +129,12 @@ export class Tuque extends ToyActor {
           ...[0.33, 0.24, 0.15].map((y) => P.sphere(0.028 * H, COAL, { at: [0, y * H, Math.sqrt(Math.max(0, 0.3 * 0.3 - (y - 0.25) * (y - 0.25))) * 1.02 * H] }, 8)),
         ]),
         bag,
-        px,
       ),
     )
     // The team's pink scarf, under the chin (hidden until he joins).
     this.team = solid(
       merge([P.torus(0.15 * H, 0.04 * H, CANADA_COLORS.scarf, { at: [0, 0.74 * H, 0], rot: [Math.PI / 2, 0, 0] }), P.rbox(0.07 * H, 0.2 * H, 0.03 * H, 0.012 * H, CANADA_COLORS.scarf, { at: [0.1 * H, 0.64 * H, 0.2 * H], rot: [0.25, 0, -0.15] })]),
       bag,
-      2,
     )
     this.team.visible = false
     this.team.name = TEAM_SCARF
@@ -148,7 +145,7 @@ export class Tuque extends ToyActor {
       [this.armR, 1],
     ] as const) {
       g.position.set(s * 0.2 * H, 0.62 * H, 0)
-      const arm = tuqueArm(bag, 0.3 * H, 1.8)
+      const arm = tuqueArm(bag, 0.3 * H)
       arm.rotation.z = -s * Math.PI * 0.5
       g.add(arm)
       this.body.add(g)
@@ -160,12 +157,12 @@ export class Tuque extends ToyActor {
     this.headAt = new Vector3(0, hy, 0)
     const n = noseGeo()
     const [cap, brim, tip, pom] = tuqueCapGeo()
-    this.top.add(solidMix([...sized([P.sphere(1, SNOW, {}, 18), cap, brim], R, hy), ...sized(n.lined, R, hy)], sized(n.plain, R, hy), bag, px))
+    this.top.add(solidMix([...sized([P.sphere(1, SNOW, {}, 18), cap, brim], R, hy), ...sized(n.main, R, hy)], sized(n.plain, R, hy), bag))
     this.eyes = toyEyes(this.top, bag, 'tuque', { R, x: 0.36 * R, y: hy + 0.028 * R, size: 0.176 * R }, o.eye)
     // (The floppy tip on its own pivot at its root, so it can droop out from under a second hat.)
     const flop = new Group()
     flop.position.set(0.06 * R, hy + 0.95 * R, -0.05 * R)
-    flop.add(solid(merge(sized([tip, pom], R, hy).map((g) => g.translate(-flop.position.x, -flop.position.y, -flop.position.z))), bag, px))
+    flop.add(solid(merge(sized([tip, pom], R, hy).map((g) => g.translate(-flop.position.x, -flop.position.y, -flop.position.z))), bag))
     this.top.add(flop)
     const spot = (parent: Group, x: number, y: number, z: number, data: Record<string, number>) => {
       const g = new Group()
@@ -184,8 +181,8 @@ export class Tuque extends ToyActor {
     const [mx, my, mz] = mouthAt()
     this.mouth = new Group()
     this.mouth.position.set(mx * R, hy + my * R, mz * R)
-    this.mouth.add(solidMix([], sized(smileGeo(), R, 0), bag, 0))
-    this.talkHole = solidMix([], [P.sphere(R * 0.2, MOUTH, { scale: [1.15, 1, 0.3] }, 10)], bag, 0)
+    this.mouth.add(solidMix([], sized(smileGeo(), R, 0), bag))
+    this.talkHole = solidMix([], [P.sphere(R * 0.2, MOUTH, { scale: [1.15, 1, 0.3] }, 10)], bag)
     this.talkHole.position.set(mx * R, hy + (my - 0.03) * R, (mz + 0.01) * R)
     this.talkHole.visible = false
     this.top.add(this.mouth, this.talkHole)

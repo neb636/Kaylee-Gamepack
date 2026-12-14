@@ -27,7 +27,7 @@ const FELT = '#C99A6E'
 const FELT_LIGHT = '#E9C9A0'
 
 export interface Parts {
-  lined: BufferGeometry[]
+  main: BufferGeometry[]
   plain: BufferGeometry[]
 }
 
@@ -79,7 +79,7 @@ function flower(out: BufferGeometry[], at: Vector3, n: Vector3, r: number, color
 /** A hat in crown units for a head ball (k, d). */
 export function hatParts(id: HatId, head: HeadBall): Parts {
   const { k, d } = head
-  const lined: BufferGeometry[] = []
+  const main: BufferGeometry[] = []
   const plain: BufferGeometry[] = []
   /** The angle from the top of the head ball down to height y (crown units). */
   const down = (r: number, y: number) => Math.acos(Math.max(-1, Math.min(1, (y + d) / r)))
@@ -90,19 +90,19 @@ export function hatParts(id: HatId, head: HeadBall): Parts {
     // taller than the head (a beanie, not a swim cap), a lavender knit stripe round it, a big white pom-pom on top.
     const r = k * 1.07
     const tall = Math.max(1.3, 0.95 / Math.max(0.2, r - d))
-    lined.push(shell(r, down(r, 0.04), PINK, [0, -d, 0]).scale(1, tall, 1))
+    main.push(shell(r, down(r, 0.04), PINK, [0, -d, 0]).scale(1, tall, 1))
     const stripeY = (r - d) * 0.42
     plain.push(P.torus(across(r, stripeY) + 0.006, 0.07, LAV_LIGHT, { at: [0, stripeY * tall, 0], rot: [Math.PI / 2, 0, 0] }))
-    lined.push(P.torus(across(r, 0.06) + 0.02, 0.17, WHITE, { at: [0, 0.06, 0], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 1.35] }))
+    main.push(P.torus(across(r, 0.06) + 0.02, 0.17, WHITE, { at: [0, 0.06, 0], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 1.35] }))
     const top = (r - d) * tall
-    lined.push(P.sphere(0.32, WHITE, { at: [0, top + 0.18, 0] }, 14))
+    main.push(P.sphere(0.32, WHITE, { at: [0, top + 0.18, 0] }, 14))
   } else if (id === 'helmet') {
     // A hockey helmet: a lavender shell a little bigger than the head, a white stripe from front to back over the top,
     // a white rim round its edge and a dark vent on each side.
     const r = k * 1.1
     const bottom = -0.28
-    lined.push(shell(r, down(r, bottom), LAV, [0, -d, 0]))
-    lined.push(P.torus(across(r, bottom), 0.08, WHITE, { at: [0, bottom, 0], rot: [Math.PI / 2, 0, 0] }))
+    main.push(shell(r, down(r, bottom), LAV, [0, -d, 0]))
+    main.push(P.torus(across(r, bottom), 0.08, WHITE, { at: [0, bottom, 0], rot: [Math.PI / 2, 0, 0] }))
     // The stripe: an arc of a ring a little outside the shell, in the plane across front and back.
     const lift = r + 0.03
     const a0 = Math.asin(Math.max(-1, Math.min(1, (bottom + d) / lift)))
@@ -114,25 +114,25 @@ export function hatParts(id: HatId, head: HeadBall): Parts {
     }
   } else if (id === 'crown') {
     // A golden crown: a tall band with five points, a pink gem on each tip and a big one at the front.
-    lined.push(P.torus(1.0, 0.1, GOLD, { at: [0, 0.12, 0], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 2.4] }))
-    lined.push(P.torus(1.0, 0.045, GOLD_DARK, { at: [0, -0.1, 0], rot: [Math.PI / 2, 0, 0], scale: [1.04, 1.04, 1] }))
+    main.push(P.torus(1.0, 0.1, GOLD, { at: [0, 0.12, 0], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 2.4] }))
+    main.push(P.torus(1.0, 0.045, GOLD_DARK, { at: [0, -0.1, 0], rot: [Math.PI / 2, 0, 0], scale: [1.04, 1.04, 1] }))
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2
       const x = Math.sin(a)
       const z = Math.cos(a)
-      lined.push(P.cone(0.2, 0.46, GOLD, { at: [x * 1.0, 0.56, z * 1.0], rot: [z * 0.16, 0, -x * 0.16] }, 10))
+      main.push(P.cone(0.2, 0.46, GOLD, { at: [x * 1.0, 0.56, z * 1.0], rot: [z * 0.16, 0, -x * 0.16] }, 10))
       plain.push(P.sphere(0.085, i ? PINK : HOT, { at: [x * 1.06, 0.82, z * 1.06] }, 8))
     }
     plain.push(P.sphere(0.13, HOT, { at: [0, 0.14, 1.1], scale: [1, 1.2, 0.45] }, 10))
     for (const s of [-1, 1]) plain.push(P.sphere(0.08, LAV, { at: [Math.sin(s * 0.7) * 1.1, 0.14, Math.cos(s * 0.7) * 1.1], rot: [0, s * 0.7, 0], scale: [1, 1, 0.45] }, 8))
   } else if (id === 'flowers') {
     // A flower crown: a green ring of stems with eight flowers (pink, white, lavender, butter) and little leaves.
-    lined.push(P.torus(1.0, 0.075, LEAF_GREEN, { at: [0, 0.04, 0], rot: [Math.PI / 2, 0, 0] }))
+    main.push(P.torus(1.0, 0.075, LEAF_GREEN, { at: [0, 0.04, 0], rot: [Math.PI / 2, 0, 0] }))
     const cols = [PINK, WHITE, LAV_LIGHT, '#FFD86B', HOT, WHITE, LAV_LIGHT, PINK]
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2 + 0.2
       const at = new Vector3(Math.sin(a) * 1.04, 0.1, Math.cos(a) * 1.04)
-      flower(lined, at, new Vector3(Math.sin(a), 0.55, Math.cos(a)), i % 2 ? 0.2 : 0.26, cols[i], i * 1.3)
+      flower(main, at, new Vector3(Math.sin(a), 0.55, Math.cos(a)), i % 2 ? 0.2 : 0.26, cols[i], i * 1.3)
       const b = a + Math.PI / 8
       plain.push(P.sphere(0.12, LEAF_GREEN, { at: [Math.sin(b) * 1.06, 0.02, Math.cos(b) * 1.06], rot: [0, b, 0.6], scale: [1.4, 0.45, 0.35] }, 8))
     }
@@ -140,7 +140,7 @@ export function hatParts(id: HatId, head: HeadBall): Parts {
     // A pink headband over the top from side to side, and two soft felt antlers on it (pretend you're a moose).
     const r = k * 1.04
     const a0 = Math.asin(Math.max(-1, Math.min(1, (d - 0.05) / r)))
-    lined.push(P.torus(r, 0.075, PINK, { at: [0, -d, 0], rot: [0, 0, a0], scale: [1, 1, 1.6] }, Math.PI - 2 * a0))
+    main.push(P.torus(r, 0.075, PINK, { at: [0, -d, 0], rot: [0, 0, a0], scale: [1, 1, 1.6] }, Math.PI - 2 * a0))
     for (const s of [-1, 1]) {
       const phi = Math.PI / 2 - s * 0.62
       const u = new Vector3(Math.cos(phi), Math.sin(phi), 0)
@@ -149,7 +149,7 @@ export function hatParts(id: HatId, head: HeadBall): Parts {
       const dir = u.clone().add(new Vector3(0, 1.3, 0)).normalize()
       const L = 0.34
       const mid = base.clone().addScaledVector(dir, L * 0.5 + 0.05)
-      lined.push(P.capsule(0.14, L, FELT, { at: [mid.x, mid.y, mid.z], rot: along(dir) }))
+      main.push(P.capsule(0.14, L, FELT, { at: [mid.x, mid.y, mid.z], rot: along(dir) }))
       const top = base.clone().addScaledVector(dir, L + 0.2)
       for (const [from, ang, len] of [
         [0.45, 0.95, 0.3],
@@ -159,21 +159,21 @@ export function hatParts(id: HatId, head: HeadBall): Parts {
         const at = from === 1 ? top.clone() : base.clone().addScaledVector(dir, L * from + 0.12)
         const side = new Vector3(s * Math.sin(ang), Math.cos(ang), 0).normalize()
         const tip = at.clone().addScaledVector(side, len * 0.5 + 0.06)
-        lined.push(P.capsule(0.1, len, FELT, { at: [tip.x, tip.y, tip.z], rot: along(side) }))
+        main.push(P.capsule(0.1, len, FELT, { at: [tip.x, tip.y, tip.z], rot: along(side) }))
       }
       plain.push(P.sphere(0.06, FELT_LIGHT, { at: [base.x + dir.x * 0.2, base.y + dir.y * 0.2, 0.09], scale: [1, 1.4, 0.4] }, 8))
     }
   } else {
     // A tall white chef's hat, puffy on top, with a pink band.
-    lined.push(P.cyl(1.0, 1.02, 0.62, WHITE, { at: [0, 0.26, 0] }, 24))
-    lined.push(P.sphere(0.62, WHITE, { at: [0, 0.95, 0] }, 16))
+    main.push(P.cyl(1.0, 1.02, 0.62, WHITE, { at: [0, 0.26, 0] }, 24))
+    main.push(P.sphere(0.62, WHITE, { at: [0, 0.95, 0] }, 16))
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2 + 0.3
-      lined.push(P.sphere(0.46, WHITE, { at: [Math.sin(a) * 0.55, 0.8, Math.cos(a) * 0.55] }, 14))
+      main.push(P.sphere(0.46, WHITE, { at: [Math.sin(a) * 0.55, 0.8, Math.cos(a) * 0.55] }, 14))
     }
     plain.push(P.torus(1.03, 0.07, PINK, { at: [0, 0.04, 0], rot: [Math.PI / 2, 0, 0] }))
   }
-  return { lined, plain }
+  return { main, plain }
 }
 
 /** How tall a hat stands over its crown circle (crown units): where a dropped hat's top is, for a bump. */

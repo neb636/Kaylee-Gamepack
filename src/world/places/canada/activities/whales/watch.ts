@@ -36,7 +36,6 @@ import { Bag } from '../../../../engine3d/dispose'
 import { Driver, type Feel } from '../../../../engine3d/drive'
 import { FilmPlayer, type Film, type FilmShot, type FilmState } from '../../../../engine3d/film'
 import { blobShadow } from '../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { Particles } from '../../../../engine3d/particles'
 import { applyBands, makeLights, PAL } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
@@ -390,7 +389,6 @@ export class WhaleWatch implements World3D {
     this.h = h
     this.tall = h > w
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {

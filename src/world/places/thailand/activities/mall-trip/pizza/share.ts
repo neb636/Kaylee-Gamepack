@@ -78,7 +78,7 @@ export function buildSlice(pizza: PizzaId, i: number, bag: Bag): Slice {
     ...Array.from({ length: 5 }, (_, k) => P.sphere(0.028, RIM, { at: on(PAN.r * 0.93, -A * 0.8 + (A * 1.6 * k) / 4, 0.032), scale: [1.1, 0.75, 1] }, 10)),
     ...toppings(pizza, i),
   ]
-  const model = solid(merge(parts), bag, 1.5)
+  const model = solid(merge(parts), bag)
   model.position.z = -crust
   bite.add(model)
   root.userData.pick = 'pan'
@@ -104,7 +104,7 @@ export function buildTray(bag: Bag) {
       const a = (k / 3) * Math.PI * 2 + 0.3
       return P.cyl(0.008, 0.008, top, '#9D94B8', { at: [Math.sin(a) * 0.18, top / 2, Math.cos(a) * 0.18] }, 6)
     }),
-  ]), bag, 1.5))
+  ]), bag))
   return root
 }
 
@@ -131,7 +131,7 @@ export function buildPlates(bag: Bag): Plate[] {
     root.add(solid(merge([
       P.cyl(PLATE_R, PLATE_R * 0.8, 0.02, '#FFFFFF', { at: [0, 0.01, 0] }, 28),
       P.torus(PLATE_R * 0.94, 0.008, PAL.lavender, { at: [0, 0.021, 0], rot: [Math.PI / 2, 0, 0] }),
-    ]), bag, 1.5))
+    ]), bag))
     const glow = ring(PLATE_R * 1.12, 0.035, PAL.gold, bag)
     const hover = ring(PLATE_R * 1.2, 0.03, PAL.hotpink, bag)
     glow.position.y = hover.position.y = 0.012
@@ -177,7 +177,7 @@ export function buildBox(bag: Bag): Box {
     P.sphere(0.03, '#FFFFFF', { at: [0.1, h * 0.55, w / 2 + 0.004], scale: [1, 1, 0.3] }),
     ...[-1, 1].map((s) => P.sphere(0.012, '#4A3F4F', { at: [0.1 + s * 0.024, h * 0.55 + 0.026, w / 2 + 0.006], scale: [1, 1, 0.4] })),
     ...[-1, 1].map((s) => P.sphere(0.008, '#4A3F4F', { at: [0.1 + s * 0.011, h * 0.56, w / 2 + 0.014], scale: [1, 1.2, 0.4] })),
-  ]), bag, 1.5))
+  ]), bag))
   const lid = new Group()
   lid.position.set(0, h, -w / 2)
   lid.add(solid(merge([
@@ -185,7 +185,7 @@ export function buildBox(bag: Bag): Box {
     // Outside: a green circle; inside (what shows while it's open): pale green.
     P.cyl(0.06, 0.06, 0.006, '#4DB57A', { at: [0, t + 0.004, w / 2] }, 20),
     P.box(w * 0.86, 0.004, w * 0.86, '#BFEBD2', { at: [0, -0.002, w / 2] }),
-  ]), bag, 1.5))
+  ]), bag))
   root.add(lid)
   const glow = ring(w * 0.75, 0.035, PAL.gold, bag)
   const hover = ring(w * 0.82, 0.03, PAL.hotpink, bag)

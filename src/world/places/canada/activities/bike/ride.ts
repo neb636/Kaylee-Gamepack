@@ -30,7 +30,6 @@ import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { Bag } from '../../../../engine3d/dispose'
 import { Driver, type Feel } from '../../../../engine3d/drive'
 import { blobShadow, merge, P, solid, solidMix } from '../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { Particles } from '../../../../engine3d/particles'
 import { applyBands, makeLights } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
@@ -333,7 +332,7 @@ export class MountainBike implements World3D {
         const a = j * 2.2 + i
         parts.push(P.sphere(0.42 - j * 0.02, [FALL.red, FALL.orange, FALL.gold, FALL.scarlet][(i + j) % 4], { at: [Math.sin(a) * 0.45, 0.18 + (j % 3) * 0.08, Math.cos(a) * 0.45], scale: [1.2, 0.55, 1.2] }, 8))
       }
-      const g = solid(merge(parts), bag, 1.5)
+      const g = solid(merge(parts), bag)
       const p = t.spot(s, lat)
       g.position.set(p.x, course.ground(s, lat) - 0.05, p.z)
       scene.add(g)
@@ -347,7 +346,7 @@ export class MountainBike implements World3D {
       stumpParts.push(P.cyl(0.38, 0.46, 0.55, '#9A6B4F', { at: [p.x, y + 0.2, p.z] }, 10), P.cyl(0.34, 0.34, 0.04, '#F0CFA0', { at: [p.x, y + 0.48, p.z] }, 10), P.torus(0.18, 0.025, '#C89D6E', { at: [p.x, y + 0.5, p.z], rot: [Math.PI / 2, 0, 0] }))
       this.stumps.push({ s, lat, cool: 0 })
     }
-    scene.add(solid(merge(stumpParts), bag, 1.8))
+    scene.add(solid(merge(stumpParts), bag))
 
     // ---- The animals ----
     this.chip = new Chipmunk(bag)
@@ -381,7 +380,6 @@ export class MountainBike implements World3D {
           P.sphere(1.3, FALL.orange, { at: [pp.x + 1.2, py + 5.4, pp.z - 0.5] }, 8),
         ]),
         bag,
-        1.8,
       ),
     )
     this.pecker = new Woodpecker(bag)
@@ -396,7 +394,7 @@ export class MountainBike implements World3D {
     this.frog = new Peeper(bag)
     const fp = t.spot(CREEK.at - 2.9, half(CREEK.at) + 0.9)
     const fy = course.ground(CREEK.at - 2.9, half(CREEK.at) + 0.9)
-    scene.add(solid(merge([P.sphere(0.55, '#A9A1BA', { at: [fp.x, fy, fp.z], scale: [1.3, 0.7, 1.1] }, 8)]), bag, 1.8))
+    scene.add(solid(merge([P.sphere(0.55, '#A9A1BA', { at: [fp.x, fy, fp.z], scale: [1.3, 0.7, 1.1] }, 8)]), bag))
     this.frogHome.set(fp.x, fy + 0.35, fp.z)
     this.frog.root.position.copy(this.frogHome)
     this.frog.root.rotation.y = phi(CREEK.at) + Math.PI / 2
@@ -429,7 +427,7 @@ export class MountainBike implements World3D {
         const r = 0.55 + (i % 3) * 0.12
         berries.push(P.sphere(0.07, i % 4 ? '#5A6FD6' : '#7E5BC9', { at: [bx + Math.sin(u) * r, by + 0.35 + ((i * 7) % 5) * 0.14, bz + Math.cos(u) * r] }, 6))
       }
-      scene.add(solidMix(bush, berries, bag, 2))
+      scene.add(solidMix(bush, berries, bag))
     }
     this.hare = new Hare(bag)
     this.placeHare()
@@ -514,7 +512,6 @@ export class MountainBike implements World3D {
     this.tall = h > w
     this.wheel.setSize(w, h)
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.camYaw = this.camWant()
     this.rig.setShot(this.shot(), true)
   }

@@ -24,7 +24,6 @@ import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../../engine3d/camera'
 import { Bag } from '../../../../../engine3d/dispose'
 import { merge, solid } from '../../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../../engine3d/outline'
 import { Particles } from '../../../../../engine3d/particles'
 import { applyBands, makeLights, PAL } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
@@ -180,7 +179,7 @@ export class Lunch implements World3D {
     makeSeeThrough(this.isl.root, bag, new Set([...this.isl.fine.meshes, ...this.isl.coarse.meshes]))
     const deck = resortDeck((p) => Math.max(0, this.isl.ground.heightAt(p.x, p.z)), false)
     this.deckY = deck.y
-    scene.add(solid(merge(deck.parts), bag, 2))
+    scene.add(solid(merge(deck.parts), bag))
     // (By the rail, behind the tables: from up the slope the camera sees under them to the lunch.)
     for (const u of [-4.6, 0.6]) {
       const um = deckUmbrella(bag)
@@ -261,7 +260,6 @@ export class Lunch implements World3D {
     this.h = h
     this.tall = h > w
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {
