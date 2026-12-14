@@ -44,7 +44,6 @@ import { FilmPlayer, type FilmState } from '../../../../../engine3d/film'
 import { Bag } from '../../../../../engine3d/dispose'
 import { Driver, type Feel } from '../../../../../engine3d/drive'
 import { bake, blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
-import { hullGeometry, instancedOutlineMaterial, setOutlineResolution } from '../../../../../engine3d/outline'
 import { Particles } from '../../../../../engine3d/particles'
 import { applyBands, makeLights, PAL, toon } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
@@ -270,7 +269,7 @@ export class JetSki implements World3D {
   private ropeNow: { w: number; e: number; out: number }
   private floats: Float[] = []
   private floatMesh: Group
-  private floatSets: [InstancedMesh, InstancedMesh][] = []
+  private floatSets: InstancedMesh[] = []
   private stretch = { side: -1, s: 0, k: 0 }
   private boingCool = 0
 
@@ -436,7 +435,7 @@ export class JetSki implements World3D {
 
     // The way to go: a big pink arrow over the water by the jet ski, and a pink ring on what she's heading for.
     this.arrow = new Group()
-    this.arrow.add(solid(merge([P.prism([[-0.5, -1.1], [0.5, -1.1], [0.5, 0.15], [1.25, 0.15], [0, 1.6], [-1.25, 0.15], [-0.5, 0.15]], 0.3, PAL.hotpink, { rot: [Math.PI / 2, 0, 0] })]), bag, 3))
+    this.arrow.add(solid(merge([P.prism([[-0.5, -1.1], [0.5, -1.1], [0.5, 0.15], [1.25, 0.15], [0, 1.6], [-1.25, 0.15], [-0.5, 0.15]], 0.3, PAL.hotpink, { rot: [Math.PI / 2, 0, 0] })]), bag))
     this.arrow.visible = false
     scene.add(this.arrow)
     this.goalGlow = new Mesh(bag.add(new RingGeometry(3.4, 4.6, 40)), bag.add(new MeshBasicMaterial({ color: PAL.hotpink, transparent: true, opacity: 0.7, depthWrite: false })))
@@ -458,7 +457,7 @@ export class JetSki implements World3D {
       })
     for (let i = 0; i < 3; i++) {
       const g = new Group()
-      g.add(solid(merge([P.prism(twinkle(1), 0.24, FIREFLIES.jetski.color), P.prism(twinkle(0.45), 0.3, '#FFFFFF')]), bag, 3))
+      g.add(solid(merge([P.prism(twinkle(1), 0.24, FIREFLIES.jetski.color), P.prism(twinkle(0.45), 0.3, '#FFFFFF')]), bag))
       g.visible = false
       scene.add(g)
       this.gold.push({ g, x: 0, z: 0, y: 1.2, age: -1, high: false })
@@ -630,7 +629,6 @@ export class JetSki implements World3D {
     this.tall = h > w
     this.top = top
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {
@@ -1871,20 +1869,16 @@ export class JetSki implements World3D {
       add(0, v, 0.951, -0.309, 1, v)
     }
     for (let u = -44; u <= 48; u += 2.4) add(u, 0, 0.309, 0.951, 2, u)
-    // Two instanced shapes (orange and white, every other float) with their outlines: four draw calls for the rope.
+    // Two instanced shapes (orange and white, every other float): two draw calls for the rope.
     // (Big enough to read as a rope of floats from across the bay: she has to see the edge coming.)
     const geo = this.bag.add(bake(new SphereGeometry(0.62, 10, 7), '#ffffff', { scale: [1, 0.8, 1] }))
-    const hull = this.bag.add(hullGeometry(geo))
     for (const c of ['#FF8A2E', '#FFFFFF']) {
       const n = Math.ceil(this.floats.length / 2)
       const mesh = this.bag.add(new InstancedMesh(geo, toon(c), n))
-      const line = this.bag.add(new InstancedMesh(hull, instancedOutlineMaterial(2), n))
-      for (const m of [mesh, line]) {
-        m.instanceMatrix.setUsage(DynamicDrawUsage)
-        m.frustumCulled = false
-        this.floatMesh.add(m)
-      }
-      this.floatSets.push([mesh, line])
+      mesh.instanceMatrix.setUsage(DynamicDrawUsage)
+      mesh.frustumCulled = false
+      this.floatMesh.add(mesh)
+      this.floatSets.push(mesh)
     }
   }
   private placeRope(t: number) {
@@ -1915,14 +1909,12 @@ export class JetSki implements World3D {
       if (!inSquare || shore <= 0.8) return
       const k = i % 2
       fm.makeTranslation(x, this.water(x, z) - 0.05 + Math.sin(t * 2 + i) * 0.03, z)
-      for (const m of this.floatSets[k]) m.setMatrixAt(shown[k], fm)
+      this.floatSets[k].setMatrixAt(shown[k], fm)
       shown[k]++
     })
-    this.floatSets.forEach(([mesh, line], k) => {
-      for (const m of [mesh, line]) {
-        m.count = shown[k]
-        m.instanceMatrix.needsUpdate = true
-      }
+    this.floatSets.forEach((mesh, k) => {
+      mesh.count = shown[k]
+      mesh.instanceMatrix.needsUpdate = true
     })
   }
 
@@ -2245,5 +2237,5 @@ function inside(L: Loop) {
 }
 
 function capMesh(bag: Bag, R: number) {
-  return solid(merge([P.sphere(R * 0.62, PAL.hotpink, { scale: [1, 0.55, 1] }, 14), P.cyl(R * 0.5, R * 0.5, R * 0.06, PAL.hotpink, { at: [0, -R * 0.08, R * 0.5], scale: [1, 1, 0.9] }, 14)]), bag, 2)
+  return solid(merge([P.sphere(R * 0.62, PAL.hotpink, { scale: [1, 0.55, 1] }, 14), P.cyl(R * 0.5, R * 0.5, R * 0.06, PAL.hotpink, { at: [0, -R * 0.08, R * 0.5], scale: [1, 1, 0.9] }, 14)]), bag)
 }

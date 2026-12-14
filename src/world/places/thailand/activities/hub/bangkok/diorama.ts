@@ -135,14 +135,14 @@ export function buildDiorama(bag: Bag): Diorama {
   const W = BOARD.x1 - BOARD.x0
   const D = BOARD.z1 - BOARD.z0
   // ---- The toy tray round the board, the river in it ----
-  root.add(solid(merge(trayParts(W, D, 0.07, 0.2, 0.55)), bag, 2))
-  // (A plain liner inside the rim: where the river runs off the board, the rim's ink line would show over the water.)
+  root.add(solid(merge(trayParts(W, D, 0.07, 0.2, 0.55)), bag))
+  // (A plain liner inside the rim, where the river runs off the board.)
   {
     const [cx, cz] = [(BOARD.x0 + BOARD.x1) / 2, (BOARD.z0 + BOARD.z1) / 2]
     root.add(solid(merge([
       ...[-1, 1].map((s) => P.box(0.024, 0.16, D + 0.02, CREAM, { at: [cx + s * (W / 2 - 0.006), -0.012, cz] })),
       ...[-1, 1].map((s) => P.box(W + 0.02, 0.16, 0.024, CREAM, { at: [cx, -0.012, cz + s * (D / 2 - 0.006)] })),
-    ]), bag, 0))
+    ]), bag))
   }
   const sea = buildSea(bag)
   root.add(sea.mesh)
@@ -174,16 +174,16 @@ export function buildDiorama(bag: Bag): Diorama {
   // ---- The bridges ----
   const bridges: XZ[] = []
   {
-    const lined: BufferGeometry[] = []
+    const main: BufferGeometry[] = []
     const plain: BufferGeometry[] = []
     for (const [lon, lat, kind] of BRIDGES) {
       const b = bridge(f, river, ll(lon, lat), kind)
-      lined.push(...b.lined)
+      main.push(...b.main)
       plain.push(...b.plain)
       bridges.push(b.mid)
       taken.push([b.a[0], b.a[1], 0.12], [b.b[0], b.b[1], 0.12])
     }
-    root.add(solidMix(lined, plain, bag, 1.5))
+    root.add(solidMix(main, plain, bag))
   }
 
   // ---- The skytrain's track on its pillars, a little station at every stop ----
@@ -207,11 +207,11 @@ export function buildDiorama(bag: Bag): Diorama {
       parts.push(P.rbox(0.07, 0.012, 0.04, 0.004, CREAM, { at: [x, ty + 0.002, z], rot: [0, yaw, 0] }), P.rbox(0.062, 0.008, 0.046, 0.003, PAL.pink, { at: [x, ty + 0.05, z], rot: [0, yaw, 0] }))
       for (const s of [-1, 1]) parts.push(P.cyl(0.003, 0.003, 0.045, CREAM, { at: [x + Math.cos(yaw) * s * 0.026, ty + 0.026, z - Math.sin(yaw) * s * 0.026] }, 4))
     }
-    root.add(solid(merge(parts), bag, 1))
+    root.add(solid(merge(parts), bag))
   }
   const train = [0, 1, 2].map((i) => {
     const car = new Group()
-    car.add(solid(merge(trainCar(i === 0, i === 2)), bag, 1.5))
+    car.add(solid(merge(trainCar(i === 0, i === 2)), bag))
     root.add(car)
     return car
   })
@@ -219,7 +219,7 @@ export function buildDiorama(bag: Bag): Diorama {
   // ---- The towers, in the districts they really stand in ----
   const towers: [number, number, number][] = []
   {
-    const lined: BufferGeometry[] = []
+    const main: BufferGeometry[] = []
     const plain: BufferGeometry[] = []
     TOWERS.forEach(([lon, lat, h, look], k) => {
       let [x, z] = ll(lon, lat)
@@ -235,14 +235,14 @@ export function buildDiorama(bag: Bag): Diorama {
       }
       if (f.land(x, z) < w * 0.6 || !free(x, z, w * 0.5) || f.park(x, z)) return
       const t = tower(x, G, z, h, w, look, k)
-      lined.push(...t.lined)
+      main.push(...t.main)
       plain.push(...t.plain)
       towers.push([x, z, h])
       taken.push([x, z, w * 0.75])
       shadows.push([x, z, w * 1.1])
       casts.push([x, z, w, h])
     })
-    root.add(solidMix(lined, plain, bag, 1.5))
+    root.add(solidMix(main, plain, bag))
   }
 
   // ---- Rows of shophouses along the little streets: three or four pastel fronts under one long terracotta roof,
@@ -286,7 +286,7 @@ export function buildDiorama(bag: Bag): Diorama {
       shadows.push([mx, mz, count * wide * 0.5])
       taken.push([mx, mz, count * wide * 0.55])
     }
-    root.add(solid(merge(parts), bag, 1))
+    root.add(solid(merge(parts), bag))
   }
 
   // ---- Trees: round ones in the parks, coconut palms along the river's banks, jungle and palms on Bang Krachao (big
@@ -370,26 +370,26 @@ export function buildDiorama(bag: Bag): Diorama {
         break
       }
     }
-    root.add(solid(merge(parts), bag, 1.5))
+    root.add(solid(merge(parts), bag))
   }
 
   // ---- The places and the toys to poke ----
   /** A group standing at (x, z), built from parts in its own frame (its foot at 0, +z toward the south), scaled up
    *  like a toy. */
-  const toy = (at: XZ, parts: BufferGeometry[], scale = SPOT_SCALE, plain: BufferGeometry[] = [], px = 1.5, yaw = 0) => {
+  const toy = (at: XZ, parts: BufferGeometry[], scale = SPOT_SCALE, plain: BufferGeometry[] = [], yaw = 0) => {
     const g = new Group()
     g.position.set(at[0], G, at[1])
     g.rotation.y = yaw
     g.scale.setScalar(scale)
-    g.add(plain.length ? solidMix(parts, plain, bag, px) : solid(merge(parts), bag, px))
+    g.add(plain.length ? solidMix(parts, plain, bag) : solid(merge(parts), bag))
     root.add(g)
     shadows.push([at[0], at[1], 0.2])
     return g
   }
-  const sub = (parent: Group, parts: BufferGeometry[], at: V3, px = 1.2) => {
+  const sub = (parent: Group, parts: BufferGeometry[], at: V3) => {
     const g = new Group()
     g.position.set(...at)
-    g.add(solid(merge(parts), bag, px))
+    g.add(solid(merge(parts), bag))
     parent.add(g)
     return g
   }
@@ -404,7 +404,7 @@ export function buildDiorama(bag: Bag): Diorama {
   }
   const icon = iconsiamParts()
   // (Its glass front really looks east over the river: the toy is turned a little toward us, so she sees it.)
-  const iconsiam = toy(PLACES.iconsiam.at, icon.lined, PLACES.iconsiam.scale, icon.plain, 1.5, ICON_YAW)
+  const iconsiam = toy(PLACES.iconsiam.at, icon.main, PLACES.iconsiam.scale, icon.plain, ICON_YAW)
   // (The fountain's bowl is on the terrace by the river: map3d.ts sprays it.)
   const [fc, fs] = [Math.cos(ICON_YAW), Math.sin(ICON_YAW)]
   const fountain: V3 = [
@@ -431,31 +431,31 @@ export function buildDiorama(bag: Bag): Diorama {
   spots.lumphini = toy(SPOTS.lumphini, lumphiniParts(), 1.3)
   const [lkx, lkz] = ll(LAKES[0][0], LAKES[0][1])
   const swan = new Group()
-  swan.add(solid(merge(swanParts()), bag, 1.2))
+  swan.add(solid(merge(swanParts()), bag))
   swan.position.set(lkx, G + 0.004, lkz)
   swan.scale.setScalar(1.4)
   root.add(swan)
   const lizard = new Group()
-  lizard.add(solid(merge(lizardParts()), bag, 1.2))
+  lizard.add(solid(merge(lizardParts()), bag))
   lizard.position.set(lkx - 0.02, G + 0.004, lkz + 0.085)
   lizard.scale.setScalar(1.5)
   root.add(lizard)
   // Mahanakhon: the tower made of blocks.
   const maha = mahanakhonParts()
-  spots.mahanakhon = toy(SPOTS.mahanakhon, maha.lined, SPOT_SCALE, maha.plain)
+  spots.mahanakhon = toy(SPOTS.mahanakhon, maha.main, SPOT_SCALE, maha.plain)
   spots.rama3 = toy(SPOTS.rama3, mallParts())
   spots.flowers = toy(SPOTS.flowers, flowerParts())
   spots.port = toy(SPOTS.port, portParts())
   const craneBox = sub(spots.port, [P.rbox(0.05, 0.026, 0.026, 0.004, PAL.pink, { at: [0, -0.013, 0] }), P.cyl(0.0015, 0.0015, 0.2, '#5E5468', { at: [0, 0.1, 0] }, 4)], [-0.02, CRANE_BOX_Y, 0.1])
   spots.krachao = toy(SPOTS.krachao, krachaoParts())
-  const birds = [0, 1, 2].map((i) => sub(spots.krachao, birdParts(i), [0, 0.2, 0], 1))
+  const birds = [0, 1, 2].map((i) => sub(spots.krachao, birdParts(i), [0, 0.2, 0]))
   // The night market: rows of tents in every color behind its gate of lights.
   spots.tents = toy(SPOTS.tents, tentsParts(), 2)
-  const tentRows = [0, 1, 2].map((i) => sub(spots.tents, tentRowParts(i), [0, 0.008, -0.085 + i * 0.075], 1.2))
+  const tentRows = [0, 1, 2].map((i) => sub(spots.tents, tentRowParts(i), [0, 0.008, -0.085 + i * 0.075]))
   // The floating market: stilt houses and a jetty on the khlong, the sellers' boats moored in front.
   spots.floating = toy(SPOTS.floating, floatingParts())
   const marketBoats = MARKET_BOATS.map(([x, z, yaw], i) => {
-    const b = sub(spots.floating, marketBoatParts(i), [x, 0.002, z], 1.2)
+    const b = sub(spots.floating, marketBoatParts(i), [x, 0.002, z])
     b.rotation.y = yaw
     return b
   })
@@ -465,7 +465,7 @@ export function buildDiorama(bag: Bag): Diorama {
   // ---- Bangkok's landmark: Wat Arun on the Thonburi bank. Scenery, not a toy: a tap only names it (its gold
   // glints, Sparkle says what it is); it never moves (layout.ts LANDMARKS) ----
   const arun = arunParts()
-  toy(LANDMARKS.arun.at, arun.lined, LANDMARKS.arun.scale, arun.plain)
+  toy(LANDMARKS.arun.at, arun.main, LANDMARKS.arun.scale, arun.plain)
   /** Where its gold catches the light (map3d.ts glints it): Wat Arun's tip. */
   const gold: V3[] = [
     [LANDMARKS.arun.at[0], G + 0.36 * LANDMARKS.arun.scale, LANDMARKS.arun.at[1]],
@@ -490,7 +490,7 @@ export function buildDiorama(bag: Bag): Diorama {
       P.torus(0.105, 0.008, '#FFFFFF', { at: [0, 0.014, 0], rot: [Math.PI / 2, 0, 0] }),
       ...[-1, 1].map((s) => P.sphere(0.035, '#FFFFFF', { at: [s * 0.026, 0.016, -0.018], scale: [1, 0.3, 1] }, 10)),
       P.cone(0.058, 0.07, '#FFFFFF', { at: [0, 0.016, 0.022], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.3] }, 10),
-    ]), bag, 2))
+    ]), bag))
     stamp.add(face)
     stamp.visible = false
     root.add(stamp)
@@ -500,9 +500,9 @@ export function buildDiorama(bag: Bag): Diorama {
   const boats = BOATS.map(({ kind }) => {
     const g = new Group()
     const tail: Group[] = []
-    if (kind === 'express') g.add(solid(merge(expressParts()), bag, 1.5))
+    if (kind === 'express') g.add(solid(merge(expressParts()), bag))
     else {
-      g.add(solid(merge(tugParts()), bag, 1.5))
+      g.add(solid(merge(tugParts()), bag))
       for (let i = 0; i < 2; i++) {
         const b = T.barge(bag)
         b.scale.setScalar(0.26)
@@ -519,16 +519,16 @@ export function buildDiorama(bag: Bag): Diorama {
   root.add(tuktuk)
   // ---- A hot pink taxi on Rama III Road, a fruit seller's boat on Khlong Bangkok Yai ----
   const taxi = new Group()
-  taxi.add(solid(merge(taxiParts()), bag, 1.5))
+  taxi.add(solid(merge(taxiParts()), bag))
   root.add(taxi)
   const fruit = new Group()
-  fruit.add(solid(merge(fruitBoatParts()), bag, 1.5))
+  fruit.add(solid(merge(fruitBoatParts()), bag))
   root.add(fruit)
   // ---- The fast boat on Khlong Saen Saep ----
   const canalBoat = new Group()
-  canalBoat.add(solid(merge(canalBoatParts()), bag, 1.5))
+  canalBoat.add(solid(merge(canalBoatParts()), bag))
   root.add(canalBoat)
-  // ---- Traffic: little cars in taxi colors on the big roads (one instanced mesh, no outlines: they're specks) ----
+  // ---- Traffic: little cars in taxi colors on the big roads (one instanced mesh) ----
   const cars: Diorama['traffic']['cars'] = []
   const rndCar = T.rng(23)
   for (const [line, n] of TRAFFIC) {
@@ -555,7 +555,7 @@ export function buildDiorama(bag: Bag): Diorama {
       P.sphere(0.12, '#FFFFFF', { at: [0.16, -0.02, 0.03], scale: [1.2, 0.75, 1] }),
       P.sphere(0.11, '#F4F1FA', { at: [-0.17, -0.03, -0.02], scale: [1.2, 0.75, 1] }),
       P.sphere(0.1, '#FFFFFF', { at: [0.04, 0.07, -0.05 + i * 0.01] }),
-    ]), bag, 2))
+    ]), bag))
     root.add(g)
     return g
   })
@@ -567,12 +567,12 @@ export function buildDiorama(bag: Bag): Diorama {
 // ---------------------------------------------------------------- towers
 
 /** A glass tower `h` tall and about `w` across, standing on `y`: one of five looks, or Baiyoke's tower with its round
- *  crown and mast ('crown'), or the riverside tower with the gold dome ('dome'). `lined` are its shapes, `plain` its
- *  floors and windows (painted on: no outline). */
-function tower(x: number, y: number, z: number, h: number, w: number, look: number | 'crown' | 'dome', k: number): { lined: BufferGeometry[]; plain: BufferGeometry[] } {
+ *  crown and mast ('crown'), or the riverside tower with the gold dome ('dome'). `main` are its shapes, `plain` its
+ *  floors and windows (painted on). */
+function tower(x: number, y: number, z: number, h: number, w: number, look: number | 'crown' | 'dome', k: number): { main: BufferGeometry[]; plain: BufferGeometry[] } {
   const c = GLASS[k % GLASS.length]
   const pale = tint(c, 0.55)
-  const lined: BufferGeometry[] = []
+  const main: BufferGeometry[] = []
   const plain: BufferGeometry[] = []
   const yaw = -districtAt(x, z).turn
   const rot: V3 = [0, yaw, 0]
@@ -583,7 +583,7 @@ function tower(x: number, y: number, z: number, h: number, w: number, look: numb
   if (look === 'crown') {
     // Baiyoke's tower: tall, slim and peach, a round crown and a mast on top.
     const body = '#FFD9C4'
-    lined.push(
+    main.push(
       P.rbox(w * 1.25, h * 0.2, w * 1.25, 0.012, '#FFE9DC', { at: [x, y + h * 0.1, z], rot }),
       P.rbox(w * 0.82, h * 0.86, w * 0.82, 0.012, body, { at: [x, y + h * 0.43, z], rot }),
       P.cyl(w * 0.56, w * 0.46, h * 0.07, GOLD, { at: [x, y + h * 0.89, z] }, 14),
@@ -595,7 +595,7 @@ function tower(x: number, y: number, z: number, h: number, w: number, look: numb
     floors(w * 0.82, w * 0.82, y + h * 0.2, y + h * 0.86, '#FFF1E6')
   } else if (look === 'dome') {
     // The riverside tower with the gold dome.
-    lined.push(
+    main.push(
       P.rbox(w, h * 0.82, w * 0.86, 0.012, '#FFF1DC', { at: [x, y + h * 0.41, z], rot }),
       P.rbox(w * 1.12, 0.016, w * 0.98, 0.006, CREAM, { at: [x, y + h * 0.82, z], rot }),
       P.cyl(w * 0.36, w * 0.4, h * 0.08, '#FFF1DC', { at: [x, y + h * 0.87, z] }, 12),
@@ -604,11 +604,11 @@ function tower(x: number, y: number, z: number, h: number, w: number, look: numb
     floors(w, w * 0.86, y, y + h * 0.82, '#FFFDF6')
   } else if (look === 0) {
     // A glass slab with a flat hat.
-    lined.push(P.rbox(w, h, w * 0.72, 0.012, c, { at: [x, y + h / 2, z], rot }), P.rbox(w * 0.7, 0.03, w * 0.5, 0.008, CREAM, { at: [x, y + h + 0.012, z], rot }))
+    main.push(P.rbox(w, h, w * 0.72, 0.012, c, { at: [x, y + h / 2, z], rot }), P.rbox(w * 0.7, 0.03, w * 0.5, 0.008, CREAM, { at: [x, y + h + 0.012, z], rot }))
     floors(w, w * 0.72, y, y + h)
   } else if (look === 1) {
     // Three steps up to a spire.
-    lined.push(
+    main.push(
       P.rbox(w * 1.1, h * 0.5, w * 1.1, 0.012, c, { at: [x, y + h * 0.25, z], rot }),
       P.rbox(w * 0.84, h * 0.32, w * 0.84, 0.012, tint(c, 0.25), { at: [x, y + h * 0.65, z], rot }),
       P.rbox(w * 0.56, h * 0.2, w * 0.56, 0.01, c, { at: [x, y + h * 0.9, z], rot }),
@@ -619,18 +619,18 @@ function tower(x: number, y: number, z: number, h: number, w: number, look: numb
   } else if (look === 2) {
     // A round one with a dome.
     const r = w * 0.52
-    lined.push(P.cyl(r, r * 1.06, h, c, { at: [x, y + h / 2, z] }, 16), P.sphere(r * 0.92, tint(c, 0.4), { at: [x, y + h, z], scale: [1, 0.5, 1] }, 12))
+    main.push(P.cyl(r, r * 1.06, h, c, { at: [x, y + h / 2, z] }, 16), P.sphere(r * 0.92, tint(c, 0.4), { at: [x, y + h, z], scale: [1, 0.5, 1] }, 12))
     for (let fy = y + 0.05; fy < y + h - 0.02; fy += 0.055) plain.push(P.cyl(r * 1.05, r * 1.05, 0.009, pale, { at: [x, fy, z] }, 16))
   } else if (look === 3) {
     // A slab with a sloped top.
     const d = w * 0.7
-    lined.push(P.rbox(w, h * 0.82, d, 0.012, c, { at: [x, y + h * 0.41, z], rot }), P.prism([[-w / 2, 0], [w / 2, 0], [w / 2, h * 0.2]], d, tint(c, 0.25), { at: [x, y + h * 0.8, z], rot }))
+    main.push(P.rbox(w, h * 0.82, d, 0.012, c, { at: [x, y + h * 0.41, z], rot }), P.prism([[-w / 2, 0], [w / 2, 0], [w / 2, h * 0.2]], d, tint(c, 0.25), { at: [x, y + h * 0.8, z], rot }))
     floors(w, d, y, y + h * 0.8)
   } else {
     // Twin slabs with a bridge between them.
     const off = w * 0.34
     const [ox, oz] = [Math.cos(yaw) * off, -Math.sin(yaw) * off]
-    lined.push(
+    main.push(
       P.rbox(w * 0.52, h, w * 0.7, 0.012, c, { at: [x - ox, y + h / 2, z - oz], rot }),
       P.rbox(w * 0.52, h * 0.84, w * 0.7, 0.012, tint(c, 0.25), { at: [x + ox, y + h * 0.42, z + oz], rot }),
       P.rbox(w * 0.3, 0.03, w * 0.4, 0.008, CREAM, { at: [x, y + h * 0.6, z], rot }),
@@ -638,15 +638,15 @@ function tower(x: number, y: number, z: number, h: number, w: number, look: numb
     floors(w * 0.52, w * 0.7, y, y + h, pale, x - ox, z - oz)
     floors(w * 0.52, w * 0.7, y, y + h * 0.84, pale, x + ox, z + oz)
   }
-  return { lined, plain }
+  return { main, plain }
 }
 
 /** Mahanakhon: a tall glass tower with a ribbon of blocks winding round it, as if it were made of toy bricks (in the
  *  toy's own frame, its foot at 0). */
-function mahanakhonParts(): { lined: BufferGeometry[]; plain: BufferGeometry[] } {
+function mahanakhonParts(): { main: BufferGeometry[]; plain: BufferGeometry[] } {
   const h = 0.54
   const half = 0.05
-  const lined = [
+  const main = [
     P.rbox(0.16, 0.03, 0.16, 0.008, CREAM, { at: [0, 0.015, 0] }),
     P.rbox(half * 2, h, half * 2, 0.014, '#CFE6FA', { at: [0, h / 2 + 0.02, 0] }),
     P.rbox(0.07, 0.03, 0.07, 0.008, '#E3DBFF', { at: [0, h + 0.03, 0] }),
@@ -662,15 +662,15 @@ function mahanakhonParts(): { lined: BufferGeometry[]; plain: BufferGeometry[] }
     const pz = Math.max(-1, Math.min(1, Math.sin(a) * 1.5)) * half
     const s = 0.024 + (i % 3) * 0.006
     const out = i % 4 === 2 ? 0.2 : 0.7
-    lined.push(P.box(s, s, s, cols[i % cols.length], { at: [px * (1 + out * 0.16), 0.07 + t * (h - 0.08) + ((i * 7) % 5) * 0.004, pz * (1 + out * 0.16)] }))
+    main.push(P.box(s, s, s, cols[i % cols.length], { at: [px * (1 + out * 0.16), 0.07 + t * (h - 0.08) + ((i * 7) % 5) * 0.004, pz * (1 + out * 0.16)] }))
   }
-  return { lined, plain }
+  return { main, plain }
 }
 
 // ---------------------------------------------------------------- bridges
 
 /** A bridge square across the river at `at`: where its two ends stand on the banks, and its shapes. */
-function bridge(f: Field, river: Path, at: XZ, kind: (typeof BRIDGES)[number][2]): { lined: BufferGeometry[]; plain: BufferGeometry[]; mid: XZ; a: XZ; b: XZ } {
+function bridge(f: Field, river: Path, at: XZ, kind: (typeof BRIDGES)[number][2]): { main: BufferGeometry[]; plain: BufferGeometry[]; mid: XZ; a: XZ; b: XZ } {
   const p = river.at(river.near(...at).d)
   // Across the river: at right angles to the way it flows here.
   const [ux, uz] = [Math.cos(p.yaw), -Math.sin(p.yaw)]
@@ -688,7 +688,7 @@ function bridge(f: Field, river: Path, at: XZ, kind: (typeof BRIDGES)[number][2]
   const [s0, s1] = [-da - 0.03, db + 0.03]
   const L = s1 - s0
   const along = (k: number) => s0 + L * k
-  const lined: BufferGeometry[] = [
+  const main: BufferGeometry[] = [
     rod(on(s0), on(s1), 0.014, col, wide),
     // Ramps down onto the banks.
     rod([p.x + ux * (s0 - 0.11), G + 0.004, p.z + uz * (s0 - 0.11)], on(s0), 0.012, col, wide),
@@ -703,13 +703,13 @@ function bridge(f: Field, river: Path, at: XZ, kind: (typeof BRIDGES)[number][2]
     const s = along(0.14)
     const top = on(along(0.08), 0.5)
     const knee = on(s, 0.22)
-    lined.push(rod(on(s, 0, 0.034), knee, 0.016, GOLD), rod(on(s, 0, -0.034), knee, 0.016, GOLD), rod(knee, top, 0.018, GOLD), P.sphere(0.016, PAL.hotpink, { at: top }, 8))
+    main.push(rod(on(s, 0, 0.034), knee, 0.016, GOLD), rod(on(s, 0, -0.034), knee, 0.016, GOLD), rod(knee, top, 0.018, GOLD), P.sphere(0.016, PAL.hotpink, { at: top }, 8))
     for (let i = 0; i < 8; i++) cable(on(along(0.1), 0.26 + i * 0.03), on(along(0.3 + i * 0.085), 0.006, i % 2 ? 0.02 : -0.02))
   } else if (kind === 'stay') {
     // Rama IX: two yellow towers down the middle, cables fanning out both ways from each.
     for (const k of [0.3, 0.7]) {
       const top = on(along(k), 0.27)
-      lined.push(rod(on(along(k)), top, 0.016, '#FFD95E'), P.sphere(0.013, CREAM, { at: top }, 6))
+      main.push(rod(on(along(k)), top, 0.016, '#FFD95E'), P.sphere(0.013, CREAM, { at: top }, 6))
       for (const dir of [-1, 1]) for (let i = 1; i <= 3; i++) cable(on(along(k), 0.27 - i * 0.035), on(along(k) + dir * i * L * 0.062, 0.006))
     }
   } else if (kind === 'diamond') {
@@ -718,8 +718,8 @@ function bridge(f: Field, river: Path, at: XZ, kind: (typeof BRIDGES)[number][2]
       const s = along(k)
       const top = on(s, 0.36)
       const foot: V3 = [on(s)[0], -0.02, on(s)[2]]
-      for (const side of [-1, 1]) lined.push(rod(on(s, 0.02, side * 0.045), top, 0.013, GOLD), rod(foot, on(s, 0.02, side * 0.045), 0.013, GOLD))
-      lined.push(P.sphere(0.014, PAL.hotpink, { at: top }, 6))
+      for (const side of [-1, 1]) main.push(rod(on(s, 0.02, side * 0.045), top, 0.013, GOLD), rod(foot, on(s, 0.02, side * 0.045), 0.013, GOLD))
+      main.push(P.sphere(0.014, PAL.hotpink, { at: top }, 6))
       for (const dir of [-1, 1]) for (let i = 1; i <= 3; i++) cable(on(s, 0.36 - i * 0.05), on(s + dir * i * L * 0.07, 0.006))
     }
   } else if (kind === 'truss') {
@@ -727,11 +727,11 @@ function bridge(f: Field, river: Path, at: XZ, kind: (typeof BRIDGES)[number][2]
     const yaw = Math.atan2(-uz, ux)
     for (const side of [-1, 1]) {
       const c = on((s0 + s1) / 2, -0.002, side * (wide / 2 - 0.004))
-      lined.push(P.torus(L * 0.3, 0.006, '#6FC49C', { at: c, rot: [0, yaw, 0], scale: [1, 0.42, 1] }, Math.PI))
+      main.push(P.torus(L * 0.3, 0.006, '#6FC49C', { at: c, rot: [0, yaw, 0], scale: [1, 0.42, 1] }, Math.PI))
       for (const k of [-0.5, 0, 0.5]) plain.push(rod(on((s0 + s1) / 2 + k * L * 0.3, 0, side * (wide / 2 - 0.004)), on((s0 + s1) / 2 + k * L * 0.3, L * 0.126 * Math.sqrt(1 - k * k), side * (wide / 2 - 0.004)), 0.004, '#6FC49C'))
     }
   }
-  return { lined, plain, mid: [p.x, p.z], a: [on(s0 - 0.06)[0], on(s0 - 0.06)[2]], b: [on(s1 + 0.06)[0], on(s1 + 0.06)[2]] }
+  return { main, plain, mid: [p.x, p.z], a: [on(s0 - 0.06)[0], on(s0 - 0.06)[2]], b: [on(s1 + 0.06)[0], on(s1 + 0.06)[2]] }
 }
 
 // ---------------------------------------------------------------- the places
@@ -776,8 +776,8 @@ function houseParts(): BufferGeometry[] {
 
 /** ICONSIAM: the mall's folded glass front on the river (east, +x) and round the south side, the gold barrel roof,
  *  its two towers behind, the terrace with the fountain's bowl, a ferry pier. */
-function iconsiamParts(): { lined: BufferGeometry[]; plain: BufferGeometry[] } {
-  const lined: BufferGeometry[] = [
+function iconsiamParts(): { main: BufferGeometry[]; plain: BufferGeometry[] } {
+  const main: BufferGeometry[] = [
     // The mall.
     P.rbox(0.2, 0.075, 0.27, 0.012, '#FFF1D6', { at: [0, 0.0375, 0] }),
     P.cyl(0.1, 0.1, 0.27, '#FFDFA0', { at: [0, 0.072, 0], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.36] }, 16),
@@ -795,11 +795,11 @@ function iconsiamParts(): { lined: BufferGeometry[]; plain: BufferGeometry[] } {
   ]
   const plain: BufferGeometry[] = [P.cyl(0.028, 0.028, 0.004, '#8FD8F2', { at: [ICON_FOUNTAIN[0], 0.026, ICON_FOUNTAIN[1]] }, 14)]
   // The folded glass: tall panes turned one way then the other, down the river side and round the south.
-  for (let i = 0; i < 8; i++) lined.push(P.box(0.014, 0.078, 0.038, i % 2 ? '#9FD8F5' : '#DFF4FF', { at: [0.104, 0.044, -0.117 + i * 0.0335], rot: [0, i % 2 ? 0.6 : -0.6, 0] }))
-  for (let i = 0; i < 6; i++) lined.push(P.box(0.038, 0.078, 0.014, i % 2 ? '#9FD8F5' : '#DFF4FF', { at: [-0.083 + i * 0.0335, 0.044, 0.139], rot: [0, i % 2 ? 0.6 : -0.6, 0] }))
+  for (let i = 0; i < 8; i++) main.push(P.box(0.014, 0.078, 0.038, i % 2 ? '#9FD8F5' : '#DFF4FF', { at: [0.104, 0.044, -0.117 + i * 0.0335], rot: [0, i % 2 ? 0.6 : -0.6, 0] }))
+  for (let i = 0; i < 6; i++) main.push(P.box(0.038, 0.078, 0.014, i % 2 ? '#9FD8F5' : '#DFF4FF', { at: [-0.083 + i * 0.0335, 0.044, 0.139], rot: [0, i % 2 ? 0.6 : -0.6, 0] }))
   for (let fy = 0.06; fy < 0.39; fy += 0.05) plain.push(P.box(0.079, 0.008, 0.079, '#EEF7FF', { at: [-0.085, fy, -0.07] }))
   for (let fy = 0.06; fy < 0.28; fy += 0.05) plain.push(P.box(0.07, 0.008, 0.07, '#F3EEFF', { at: [-0.09, fy, 0.075] }))
-  return { lined, plain }
+  return { main, plain }
 }
 
 // ---------------------------------------------------------------- toys to poke
@@ -1256,15 +1256,15 @@ const LAWN = '#A9DEA6'
 /** A prang, the tall corncob tower of Wat Arun: three stepped plinths, then a body in rings that swells and narrows
  *  to a point, each ring's lip set with dots of porcelain, a gold tip. Its foot at (x, y, z), about `h` tall.
  *  `stairs`: the steep stairs up its four sides (the big one). */
-function prang(x: number, y: number, z: number, h: number, k: number, stairs = false): { lined: BufferGeometry[]; plain: BufferGeometry[] } {
-  const lined: BufferGeometry[] = []
+function prang(x: number, y: number, z: number, h: number, k: number, stairs = false): { main: BufferGeometry[]; plain: BufferGeometry[] } {
+  const main: BufferGeometry[] = []
   const plain: BufferGeometry[] = []
   const r0 = h * 0.135
   let yy = y
   for (let i = 0; i < 3; i++) {
     const ph = h * 0.055
     const r = r0 * (1.75 - i * 0.25)
-    lined.push(P.cyl(r * 0.94, r, ph, i % 2 ? STONE_SHADE : STONE, { at: [x, yy + ph / 2, z], rot: [0, Math.PI / 8, 0] }, 8))
+    main.push(P.cyl(r * 0.94, r, ph, i % 2 ? STONE_SHADE : STONE, { at: [x, yy + ph / 2, z], rot: [0, Math.PI / 8, 0] }, 8))
     // A band of porcelain round each step.
     plain.push(P.cyl(r * 0.97, r * 0.99, ph * 0.28, CHINA[(i + k) % 5], { at: [x, yy + ph * 0.55, z], rot: [0, Math.PI / 8, 0] }, 8))
     yy += ph
@@ -1274,10 +1274,9 @@ function prang(x: number, y: number, z: number, h: number, k: number, stairs = f
       const [ux, uz] = [Math.sin((a * Math.PI) / 2), Math.cos((a * Math.PI) / 2)]
       const foot = r0 * 1.9
       const top = r0 * 0.9
-      lined.push(rod([x + ux * foot, y, z + uz * foot], [x + ux * top, yy + h * 0.12, z + uz * top], 0.006, STONE_SHADE, r0 * 0.4))
+      main.push(rod([x + ux * foot, y, z + uz * foot], [x + ux * top, yy + h * 0.12, z + uz * top], 0.006, STONE_SHADE, r0 * 0.4))
     }
-  // The body: rings that swell a little, then narrow fast to the tip (the corncob). One turned shape, so its ink
-  // line only runs round the outside; each ring's lip is a pastel band set with dots of porcelain.
+  // The body: rings that swell a little, then narrow fast to the tip (the corncob). One turned shape; each ring's lip is a pastel band set with dots of porcelain.
   const n = 9
   const body = h * 0.7
   const rad = (t: number) => r0 * (0.06 + 0.98 * Math.pow(1 - Math.pow(t, 1.7), 0.6))
@@ -1293,7 +1292,7 @@ function prang(x: number, y: number, z: number, h: number, k: number, stairs = f
     by += rh
   }
   prof.push(new Vector2(0.0005, by))
-  lined.push(bake(new LatheGeometry(prof, 8, Math.PI / 8), STONE, { at: [x, 0, z] }, true))
+  main.push(bake(new LatheGeometry(prof, 8, Math.PI / 8), STONE, { at: [x, 0, z] }, true))
   lips.forEach(([lr, ly, rh], i) => {
     plain.push(P.cyl(lr * 1.01, lr * 1.01, rh * 0.16, i % 2 ? '#FFD3E2' : '#DCD3FA', { at: [x, ly, z], rot: [0, Math.PI / 8, 0] }, 8))
     // (The little prangs get fewer, so they don't read as grey stripes from up above.)
@@ -1304,15 +1303,15 @@ function prang(x: number, y: number, z: number, h: number, k: number, stairs = f
     }
   })
   // The tip: a gold bead and a thin gold point.
-  lined.push(P.cyl(r0 * 0.1, r0 * 0.14, h * 0.05, TEMPLE_GOLD, { at: [x, by + h * 0.025, z] }, 6), P.sphere(r0 * 0.13, TEMPLE_GOLD, { at: [x, by + h * 0.06, z] }, 7), P.cone(r0 * 0.07, h * 0.13, TEMPLE_GOLD, { at: [x, by + h * 0.13, z] }, 6))
-  return { lined, plain }
+  main.push(P.cyl(r0 * 0.1, r0 * 0.14, h * 0.05, TEMPLE_GOLD, { at: [x, by + h * 0.025, z] }, 6), P.sphere(r0 * 0.13, TEMPLE_GOLD, { at: [x, by + h * 0.06, z] }, 7), P.cone(r0 * 0.07, h * 0.13, TEMPLE_GOLD, { at: [x, by + h * 0.13, z] }, 6))
+  return { main, plain }
 }
 
 /** Wat Arun, the Temple of Dawn, on the Thonburi bank (in its own frame, its foot at 0, the river to its east, +x):
  *  the tall prang on two square terraces, the four little prangs at the corners, a little pavilion on each side, a
  *  lawn with palms, and its pier on the river. */
-function arunParts(): { lined: BufferGeometry[]; plain: BufferGeometry[] } {
-  const lined: BufferGeometry[] = [
+function arunParts(): { main: BufferGeometry[]; plain: BufferGeometry[] } {
+  const main: BufferGeometry[] = [
     P.rbox(0.31, 0.008, 0.3, 0.004, LAWN, { at: [0, 0.004, 0] }),
     P.rbox(0.27, 0.022, 0.27, 0.005, STONE, { at: [0, 0.019, 0] }),
     P.rbox(0.19, 0.022, 0.19, 0.005, STONE_SHADE, { at: [0, 0.041, 0] }),
@@ -1331,25 +1330,25 @@ function arunParts(): { lined: BufferGeometry[]; plain: BufferGeometry[] } {
         plain.push(P.sphere(0.004, CHINA[(j + side) % 5], { at: [along ? t : off * 1.02, y, along ? off * 1.02 : t] }, 5))
       }
     }
-  const add = (b: { lined: BufferGeometry[]; plain: BufferGeometry[] }) => {
-    lined.push(...b.lined)
+  const add = (b: { main: BufferGeometry[]; plain: BufferGeometry[] }) => {
+    main.push(...b.main)
     plain.push(...b.plain)
   }
   add(prang(0, 0.052, 0, 0.38, 0, true))
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add(prang(sx * 0.105, 0.03, sz * 0.105, 0.15, sx + sz + 4))
   // The four little pavilions (mondops) between them: white, a stack of roofs, a gold point.
   for (const [mx, mz] of [[0, 0.118], [0, -0.118], [0.118, 0], [-0.118, 0]]) {
-    lined.push(
+    main.push(
       P.rbox(0.03, 0.03, 0.03, 0.004, STONE, { at: [mx, 0.045, mz] }),
       P.cone(0.026, 0.02, ROOF_GREEN, { at: [mx, 0.068, mz], rot: [0, Math.PI / 4, 0] }, 4),
       P.cone(0.018, 0.02, ROOF_ORANGE, { at: [mx, 0.08, mz], rot: [0, Math.PI / 4, 0] }, 4),
       P.cone(0.006, 0.03, TEMPLE_GOLD, { at: [mx, 0.1, mz] }, 5),
     )
   }
-  lined.push(P.box(0.05, 0.004, 0.032, ROOF_ORANGE, { at: [0.21, 0.045, 0.07] }))
+  main.push(P.box(0.05, 0.004, 0.032, ROOF_ORANGE, { at: [0.21, 0.045, 0.07] }))
   plain.push(...[-1, 1].map((s) => P.cyl(0.0025, 0.0025, 0.04, CREAM, { at: [0.21 + s * 0.02, 0.024, 0.07] }, 4)))
-  lined.push(...palm(-0.15, 0, 0.13, 0.32, 2.2), ...palm(0.15, 0, -0.14, 0.3, -0.6), ...roundTree(-0.155, 0, -0.13, 0.55, 1))
-  return { lined, plain }
+  main.push(...palm(-0.15, 0, 0.13, 0.32, 2.2), ...palm(0.15, 0, -0.14, 0.3, -0.6), ...roundTree(-0.155, 0, -0.13, 0.55, 1))
+  return { main, plain }
 }
 
 // ---------------------------------------------------------------- pins
@@ -1369,7 +1368,7 @@ function buildPin(id: PinId, bag: Bag): Pin {
     // (A white rim: the city round it is full of pinks.)
     P.torus(PIN.r, 0.014, '#FFFFFF', { at: [0, PIN.head + 0.03, 0], rot: [Math.PI / 2, 0, 0] }),
     P.cyl(PIN.r * 0.84, PIN.r * 0.84, 0.014, id === 'house' ? '#CDEFB0' : '#FFE9C7', { at: [0, top - 0.004, 0] }, 28),
-  ]), bag, 2))
+  ]), bag))
   const mini = new Group()
   mini.position.y = top
   root.add(mini)
@@ -1382,7 +1381,7 @@ function buildPin(id: PinId, bag: Bag): Pin {
       ...[-1, 1].map((s) => P.sphere(0.014, PAL.hotpink, { at: [-0.015 + s * 0.01, 0.079, 0.058], scale: [1, 1, 0.4] }, 7)),
       P.cone(0.02, 0.024, PAL.hotpink, { at: [-0.015, 0.064, 0.058], rot: [Math.PI, 0, 0], scale: [1, 1, 0.4] }, 4),
       ...roundTree(0.09, 0, 0.03, 0.75, 1),
-    ]), bag, 1.5))
+    ]), bag))
   } else {
     // The mall day: a rainbow slide and a big slice of pizza.
     const slide: BufferGeometry[] = [
@@ -1397,7 +1396,7 @@ function buildPin(id: PinId, bag: Bag): Pin {
       P.prism([[0.012, 0], [0.098, 0.027], [0.098, -0.027]], 0.004, PAL.butter, { at: [0.002, 0.059, 0.08], rot: [-0.5, 0.35, 0] }),
       ...[[0.05, 0.004], [0.08, -0.012], [0.082, 0.014]].map(([px, py]) => P.sphere(0.008, RED, { at: [0.002 + px * 0.94, 0.064 + py * 0.85 + px * 0.0, 0.082 - px * 0.34 + py * 0.3], scale: [1, 1, 0.5] }, 6)),
     ]
-    mini.add(solid(merge([...slide, ...pizza]), bag, 1.5))
+    mini.add(solid(merge([...slide, ...pizza]), bag))
   }
   root.scale.setScalar(PIN.size)
   return { root, mini }

@@ -43,14 +43,14 @@ export class Stethoscope {
       const at = new Vector3(s * 0.98 * R, headY - 0.12 * R, 0.3 * R)
       this.earAt.push(at)
       this.waypoints.push([new Vector3(s * 1.12 * R, headY - 0.7 * R, 0.3 * R), new Vector3(s * 0.42 * R, headY - 1.05 * R, 0.58 * R)])
-      const tip = solid(P.sphere(0.17 * R, PAL.gold), bag, 2.5)
+      const tip = solid(P.sphere(0.17 * R, PAL.gold), bag)
       tip.position.copy(at)
       tip.visible = false
       rig.head.add(tip)
       this.tips.push(tip)
     }
     this.yAt = new Vector3(0, 0.465 * H, 0.168 * H)
-    this.joint = solid(P.sphere(0.026 * H, STEEL), bag, 2.5)
+    this.joint = solid(P.sphere(0.026 * H, STEEL), bag)
     this.joint.position.copy(this.yAt)
     this.joint.visible = false
     rig.body.add(this.joint)

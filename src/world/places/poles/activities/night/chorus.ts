@@ -26,7 +26,7 @@ import type { AnchorInfo } from '../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid } from '../../../../engine3d/geo'
-import { setHullHighlight, setOutlineResolution } from '../../../../engine3d/outline'
+import { GLOW, setGlow } from '../../../../engine3d/glow'
 import { Particles } from '../../../../engine3d/particles'
 import { radialAlpha, softTexture } from '../../../../engine3d/softTexture'
 import { applyBands, makeLights } from '../../../../engine3d/toon'
@@ -37,7 +37,7 @@ import { dress } from '../../look/look'
 import { PolarSky } from '../../look/sky'
 import { glowTexture, NOTE_COLORS, noteTexture } from '../../look/sprites'
 import { Actor, openBeak } from '../../story/actor'
-import { Aurora, Balloon, driftGeo, ICE_LINE, mountainGeo, rng, tableBergGeo } from '../../story/props'
+import { Aurora, Balloon, driftGeo, mountainGeo, rng, tableBergGeo } from '../../story/props'
 import { IceSeal, Humpback, hatGeo } from '../slide/critters'
 import { noteAt, sing, TUNES, tuneSeconds } from '../party/sounds'
 import type { ChorusSection } from './sections'
@@ -327,7 +327,7 @@ export class ChorusWorld implements World3D {
     this.balloon.root.rotation.set(0.15, 0.5, 1.15)
     scene.add(this.balloon.root)
     // The woolly hat (the one Papa found on the slide), half buried; Pebble wears it once it's found.
-    this.hat = solid(bake(hatGeo(), '#ffffff'), bag, 2)
+    this.hat = solid(bake(hatGeo(), '#ffffff'), bag)
     this.hat.scale.setScalar(0.42)
     scene.add(this.hat)
     // The Weddell seal's breathing hole, and the seal under it.
@@ -416,9 +416,9 @@ export class ChorusWorld implements World3D {
       const hills = smoothstep(-34, -50, z) * (1 - smoothstep(-80, -100, z)) * (1.4 + fbm(x * 0.05, z * 0.05) * 3)
       return (fbm(x * 0.03 + 3, z * 0.03) - 0.3) * 14 * far + hills + (noise(x * 0.25, z * 0.25) - 0.5) * 0.12 * smoothstep(2, 8, outside(x, z, path))
     }
-    scene.add(solid(field({ x0: -160, x1: 40, z0: -220, z1: 40, cell: 1.2, height: heightAt, color: (_x, _z, h, slope) => '#' + snowColor(h, slope, -0.2, 0.7).getHexString() }), bag, 0))
+    scene.add(solid(field({ x0: -160, x1: 40, z0: -220, z1: 40, cell: 1.2, height: heightAt, color: (_x, _z, h, slope) => '#' + snowColor(h, slope, -0.2, 0.7).getHexString() }), bag))
     // The ice edge: a low cliff down to the dark sea, the sea itself out to the horizon.
-    scene.add(solid(iceCliff(EDGE_X, 6, EDGE_X, -200, 0, -0.6, -0.45, 7), bag, 1.5, ICE_LINE))
+    scene.add(solid(iceCliff(EDGE_X, 6, EDGE_X, -200, 0, -0.6, -0.45, 7), bag))
     this.songGround = bag.add(field({ x0: -40, x1: 34, z0: -132, z1: 14, cell: 1.4, height: (x, z) => Math.max(heightAt(x, z), -0.44) + 0.03, color: () => '#ffffff' }))
     const water = new Mesh(bag.add(new PlaneGeometry(220, 200).rotateX(-Math.PI / 2)), bag.add(new MeshBasicMaterial({ color: '#232A66' })))
     water.position.set(EDGE_X + 110, -0.45, -60)
@@ -430,17 +430,17 @@ export class ChorusWorld implements World3D {
       if (Math.abs(x) < 2.2 || x > EDGE_X - 1.5 || Object.values(HIDE).some((hd) => Math.hypot(x - hd.at[0], z - hd.at[1]) < 2.2)) continue
       drifts.push(driftGeo(0.6 + r() * 1.1, 0.2 + r() * 0.35).translate(x, 0, z))
     }
-    scene.add(solid(merge(drifts), bag, 1.5, ICE_LINE))
+    scene.add(solid(merge(drifts), bag))
     // Far away: mountains behind the hills, flat bergs out at sea.
-    scene.add(solid(merge([[-70, -150, 26, 30, 1], [-10, -175, 34, 40, 2], [40, -165, 24, 26, 3], [-120, -125, 22, 24, 4]].map(([x, z, rr, hh, seed]) => mountainGeo(rr, hh, seed).translate(x, heightAt(x, z) - 2, z))), bag, 2.5, ICE_LINE))
-    scene.add(solid(merge([tableBergGeo(10, 6, 3).translate(26, -0.5, -34), tableBergGeo(14, 8, 3.5).translate(38, -0.5, -62), tableBergGeo(6, 4, 2).translate(24, -0.5, -16)]), bag, 2.5, ICE_LINE))
+    scene.add(solid(merge([[-70, -150, 26, 30, 1], [-10, -175, 34, 40, 2], [40, -165, 24, 26, 3], [-120, -125, 22, 24, 4]].map(([x, z, rr, hh, seed]) => mountainGeo(rr, hh, seed).translate(x, heightAt(x, z) - 2, z))), bag))
+    scene.add(solid(merge([tableBergGeo(10, 6, 3).translate(26, -0.5, -34), tableBergGeo(14, 8, 3.5).translate(38, -0.5, -62), tableBergGeo(6, 4, 2).translate(24, -0.5, -16)]), bag))
   }
 
   /** A breathing hole in the sea ice: a ring of packed snow round dark water (the seal comes up through it). */
   private buildHole() {
     const { bag } = this
     const root = new Group()
-    root.add(solid(merge([P.torus(0.6, 0.15, '#E8EEFA', { rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.7] })]), bag, 1.5, ICE_LINE))
+    root.add(solid(merge([P.torus(0.6, 0.15, '#E8EEFA', { rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.7] })]), bag))
     const water = new Mesh(bag.add(new PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2)), bag.add(new MeshBasicMaterial({ color: '#23295E' })))
     water.position.y = 0.01
     root.add(water)
@@ -459,14 +459,14 @@ export class ChorusWorld implements World3D {
       // The hat, tipped over in the snow, a little snow on top.
       this.hat.position.set(x, 0.06, z)
       this.hat.rotation.set(0.5, 0.3, 0.35)
-      g.add(solid(driftGeo(0.55, 0.16), bag, 1.5, ICE_LINE))
+      g.add(solid(driftGeo(0.55, 0.16), bag))
     } else if (id === 'terry') {
       // A drift with two little red feet sticking out of the top: Terry, upside down.
-      g.add(solid(driftGeo(0.85, 0.5), bag, 1.5, ICE_LINE))
-      g.add(solid(merge([-1, 1].map((s) => P.cone(0.05, 0.22, '#E4573D', { at: [s * 0.07, 0.6, 0], rot: [0, 0, s * 0.25] }, 6))), bag, 1.5))
+      g.add(solid(driftGeo(0.85, 0.5), bag))
+      g.add(solid(merge([-1, 1].map((s) => P.cone(0.05, 0.22, '#E4573D', { at: [s * 0.07, 0.6, 0], rot: [0, 0, s * 0.25] }, 6))), bag))
     } else if (id === 'adelies') {
       // A long drift with three humps: the Adelies asleep under the snow.
-      g.add(solid(merge([driftGeo(1.4, 0.55), driftGeo(0.7, 0.75).translate(-0.6, 0, 0.1), driftGeo(0.7, 0.7).translate(0.6, 0, -0.1)]), bag, 1.5, ICE_LINE))
+      g.add(solid(merge([driftGeo(1.4, 0.55), driftGeo(0.7, 0.75).translate(-0.6, 0, 0.1), driftGeo(0.7, 0.7).translate(0.6, 0, -0.1)]), bag))
     } else if (id === 'whale') {
       // Nothing to see out at sea but a slow ripple on the dark water.
       g.add(new Mesh(bag.add(new PlaneGeometry(3, 3).rotateX(-Math.PI / 2)), bag.add(new MeshBasicMaterial({ color: '#39418A', transparent: true, opacity: 0.6 }))))
@@ -1121,14 +1121,12 @@ export class ChorusWorld implements World3D {
     this.outline(this.pola.root, pl > 0.05)
   }
 
-  private outlined = new WeakMap<object, boolean>()
+  private glowing = new WeakMap<object, boolean>()
   /** A pink outline on everything under `root` while the song lights it. */
   private outline(root: Group, on: boolean) {
-    if ((this.outlined.get(root) ?? false) === on) return
-    this.outlined.set(root, on)
-    root.traverse((o) => {
-      if ((o as Mesh).isMesh && o.userData.hull !== undefined) setHullHighlight(o as Mesh, on)
-    })
+    if ((this.glowing.get(root) ?? false) === on) return
+    this.glowing.set(root, on)
+    setGlow(root, on ? GLOW : null)
   }
 
   private updateScene(dt: number, t: number) {
@@ -1210,7 +1208,6 @@ export class ChorusWorld implements World3D {
     this.h = h
     this.tall = h > w * 1.05
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {

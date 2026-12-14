@@ -105,7 +105,7 @@ function build(kind: Silly, rig: Rig, bag: Bag): { root: Group; spin: Object3D[]
   const { size, x, z } = e
   const root = new Group()
   const spin: Object3D[] = []
-  const pair = (l: ReturnType<typeof eye>, r: ReturnType<typeof eye>, more: BufferGeometry[] = [], outlinedMore: BufferGeometry[] = []) => root.add(solidMix([l.white, r.white, ...outlinedMore], [...l.dark, ...r.dark, ...more], bag, 2))
+  const pair = (l: ReturnType<typeof eye>, r: ReturnType<typeof eye>, more: BufferGeometry[] = [], mainMore: BufferGeometry[] = []) => root.add(solidMix([l.white, r.white, ...mainMore], [...l.dark, ...r.dark, ...more], bag))
   // A pink tongue hanging out of the mouth (head-local, moved into the eyes' own space).
   const m = rig.face.mouth
   const tongue = () => P.sphere(size * 0.5, '#FF7FA5', { at: [m[0] - rig.eyes.position.x, m[1] - rig.eyes.position.y - size * 0.55, m[2] - rig.eyes.position.z + size * 0.25], scale: [0.8, 1.15, 0.45] }, 10)
@@ -118,14 +118,14 @@ function build(kind: Silly, rig: Rig, bag: Bag): { root: Group; spin: Object3D[]
   else if (kind === 'dizzy') {
     // Two rings in each eye, on a turning disc.
     const whites = [-1, 1].map((s) => P.sphere(size * 1.2, '#FFFFFF', { at: [s * x, 0, z - size * 0.42], scale: [0.86, 1, 0.42] }))
-    root.add(solidMix(whites, [tongue()], bag, 2))
+    root.add(solidMix(whites, [tongue()], bag))
     for (const s of [-1, 1]) {
       const rings = [
         P.torus(size * 0.62, size * 0.09, INK, {}, Math.PI * 1.55),
         P.torus(size * 0.3, size * 0.09, INK, { rot: [0, 0, 2.2] }, Math.PI * 1.6),
         P.sphere(size * 0.1, INK, { scale: [1, 1, 0.4] }, 8),
       ]
-      const g = solidMix([], rings, bag, 2)
+      const g = solidMix([], rings, bag)
       g.position.set(s * x, 0, z + size * 0.06)
       g.scale.set(0.86, 1, 1)
       root.add(g)
@@ -140,7 +140,7 @@ function build(kind: Silly, rig: Rig, bag: Bag): { root: Group; spin: Object3D[]
       P.sphere(size * 0.46, '#FFFFFF', { at: [x * 0.7, size * 1.3, z - size * 0.1] }, 10),
       P.sphere(size * 0.38, '#FFD0E4', { at: [x * 1.7, size * 0.7, z - size * 0.3] }, 10),
     ]
-    root.add(solidMix([open.white, ...foam], [...open.dark, shut], bag, 2))
+    root.add(solidMix([open.white, ...foam], [...open.dark, shut], bag))
   }
   root.position.copy(rig.eyes.position)
   root.visible = false

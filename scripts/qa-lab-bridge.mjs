@@ -616,7 +616,7 @@ async function runCharactersFramed(browser, name) {
   const light = frame.locator('.cl-panel').getByRole('button', { name: 'Ask agent to save' }).last()
   await light.click({ timeout: 5000 }).catch(() => {})
   const lit = await ready('lab.ask (light)', () => page.evaluate(() => window.asks.find((a) => a.text?.includes('engine3d/tune.ts'))), 5000)
-  check(name, 'characters framed: the light\'s Ask agent to save names tune.ts and its numbers', /set TUNE \{ambient: [\d.]+, sun: [\d.]+, outline: [\d.]+\}/.test(lit?.text ?? ''), JSON.stringify(lit?.text))
+  check(name, 'characters framed: the light\'s Ask agent to save names tune.ts and its numbers', /set TUNE \{ambient: [\d.]+, sun: [\d.]+\}/.test(lit?.text ?? ''), JSON.stringify(lit?.text))
 
   // His GLB rewritten on disk (a recolored copy): he loads again in the same pose and camera, the old Dad beside him.
   const original = readFileSync(DAD_GLB)

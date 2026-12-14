@@ -32,7 +32,6 @@ export function addClam(actor: FilmActor, bag: Bag) {
       P.box(0.11 * H, 0.008 * H, 0.012 * H, '#B49ACF', { at: [0, 0.03 * H, 0.02 * H] }),
     ]),
     bag,
-    1.5,
   )
   clam.position.set(0, 0.36 * H, 0.185 * H * c)
   clam.rotation.x = 1.25

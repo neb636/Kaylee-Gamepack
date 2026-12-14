@@ -143,7 +143,7 @@ export function buildScenery(field: Field, bag: Bag): Scenery {
   }
   const karsts = KARSTS.flatMap(([lon, lat, s], i) => karstParts(toX(lon), 0.0, toZ(lat), s, i))
   const group = new Group()
-  group.add(solid(merge(mountains), bag, 1.5), solid(merge(trees), bag, 1.5), solid(merge(palms), bag, 1.5), solid(merge(karsts), bag, 1.5))
+  group.add(solid(merge(mountains), bag), solid(merge(trees), bag), solid(merge(palms), bag), solid(merge(karsts), bag))
   return { group, peaks }
 }
 
@@ -230,10 +230,10 @@ export function sametParts(): BufferGeometry[] {
 
 // ------------------------------------------------------------------------------------------------ things that move
 
-const piece = (parts: BufferGeometry[], bag: Bag, px = 1.5) => solid(merge(parts), bag, px)
+const piece = (parts: BufferGeometry[], bag: Bag) => solid(merge(parts), bag)
 /** A part that turns about a point: `at` is the pivot (in its parent), the parts are placed relative to it. */
-function hinge(parts: BufferGeometry[], bag: Bag, at: V3, px = 1.5) {
-  const g = piece(parts, bag, px)
+function hinge(parts: BufferGeometry[], bag: Bag, at: V3) {
+  const g = piece(parts, bag)
   g.position.set(...at)
   return g
 }
@@ -532,8 +532,8 @@ export function balloon(bag: Bag): Balloon {
   for (const [x, z] of [[-0.07, -0.07], [0.07, -0.07], [-0.07, 0.07], [0.07, 0.07]]) parts.push(P.cyl(0.006, 0.006, 0.3, '#FFF7F0', { at: [x, 0.3, z] }, 4))
   parts.push(P.rbox(0.2, 0.13, 0.2, 0.03, '#E6A375', { at: [0, 0.12, 0] }))
   parts.push(P.box(0.21, 0.03, 0.21, '#C9875C', { at: [0, 0.19, 0] }))
-  root.add(piece(parts, bag, 2))
-  const flame = hinge([P.cone(0.05, 0.16, '#FFC83D', { at: [0, 0.08, 0] }, 7), P.cone(0.03, 0.1, '#FF8FB8', { at: [0, 0.05, 0] }, 7)], bag, [0, 0.28, 0], 0)
+  root.add(piece(parts, bag))
+  const flame = hinge([P.cone(0.05, 0.16, '#FFC83D', { at: [0, 0.08, 0] }, 7), P.cone(0.03, 0.1, '#FF8FB8', { at: [0, 0.05, 0] }, 7)], bag, [0, 0.28, 0])
   flame.scale.setScalar(0.4)
   root.add(flame)
   return { root, flame }
@@ -542,6 +542,6 @@ export function balloon(bag: Bag): Balloon {
 /** A rainbow (pastel arcs), for after the rain. */
 export function rainbow(bag: Bag): Group {
   const g = new Group()
-  ;['#FF8FB8', '#FFC2A8', '#FBEA9A', '#8FE3C8', '#A8DCFF', '#B9A6F5'].forEach((c, i) => g.add(solid(P.torus(0.62 - i * 0.05, 0.027, c, {}, Math.PI), bag, 0)))
+  ;['#FF8FB8', '#FFC2A8', '#FBEA9A', '#8FE3C8', '#A8DCFF', '#B9A6F5'].forEach((c, i) => g.add(solid(P.torus(0.62 - i * 0.05, 0.027, c, {}, Math.PI), bag)))
   return g
 }

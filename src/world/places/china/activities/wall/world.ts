@@ -24,7 +24,6 @@ import type { FilmActor } from '../../../../engine3d/characters/actor'
 import { FilmPlayer } from '../../../../engine3d/film'
 import { Bag } from '../../../../engine3d/dispose'
 import { blobShadow } from '../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { SwipePad, type Swipe } from '../../../../engine3d/swipe'
 import { applyBands, makeLights } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
@@ -473,7 +472,6 @@ export class WallWorld implements World3D {
     this.rig.fov = this.tall ? 60 : 52
     this.swipe.setSize(w, h)
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements() {}

@@ -69,7 +69,6 @@ export class SeaLion extends Critter {
           ...[-1, 1].map((s) => P.sphere(0.2, flip, { at: [s * 0.15, 0.05, -1.04], rot: [0, -s * 0.5, 0], scale: [0.38, 0.09, 1] })),
         ]),
         bag,
-        2,
       ),
     )
     // Front flippers, each its own piece hung from the shoulder (a flap when she barks): an arm down the side of her
@@ -84,7 +83,6 @@ export class SeaLion extends Critter {
             P.sphere(0.2, flip, { at: [s * 0.12, -0.36, 0.17], rot: [0, s * 0.45, s * 0.12], scale: [0.45, 0.1, 1] }),
           ]),
           bag,
-          2,
         ),
       )
       this.flips.push(f)
@@ -107,7 +105,6 @@ export class SeaLion extends Critter {
           ...[-1, 1].flatMap((s) => [-0.02, -0.055].map((y, i) => P.cyl(0.004, 0.004, 0.17, '#FFFFFF', { at: [s * 0.15, y - 0.02, 0.16], rot: [0, 0, s * (1.45 + i * 0.25)] }, 4))),
         ],
         bag,
-        2,
       ),
     )
   }
@@ -145,10 +142,10 @@ export class Gulls {
   constructor(bag: Bag, spots: { x: number; z: number }[]) {
     spots.forEach((p, i) => {
       const g = new Group()
-      g.add(solid(merge([P.sphere(0.25, '#FFFFFF', { scale: [0.7, 0.6, 1.6] }), P.cone(0.07, 0.2, PAL.gold, { at: [0, 0, 0.48], rot: [Math.PI / 2, 0, 0] }, 6)]), bag, 1.5))
+      g.add(solid(merge([P.sphere(0.25, '#FFFFFF', { scale: [0.7, 0.6, 1.6] }), P.cone(0.07, 0.2, PAL.gold, { at: [0, 0, 0.48], rot: [Math.PI / 2, 0, 0] }, 6)]), bag))
       const wings = [1, -1].map((s) => {
         const w = new Group()
-        w.add(solid(merge([P.sphere(0.5, '#C9CEDB', { at: [s * 0.5, 0, 0], scale: [1.1, 0.08, 0.32] }), P.sphere(0.2, '#4A4458', { at: [s * 1.0, 0, -0.03], scale: [0.6, 0.08, 0.5] })]), bag, 1.5))
+        w.add(solid(merge([P.sphere(0.5, '#C9CEDB', { at: [s * 0.5, 0, 0], scale: [1.1, 0.08, 0.32] }), P.sphere(0.2, '#4A4458', { at: [s * 1.0, 0, -0.03], scale: [0.6, 0.08, 0.5] })]), bag))
         g.add(w)
         return w
       })
@@ -176,7 +173,7 @@ export class Clouds {
     for (let i = 0; i < 7; i++) {
       const g = new Group()
       const s = 10 + (i % 3) * 5
-      g.add(solid(merge([P.sphere(s, '#FFFFFF', { scale: [1.6, 0.6, 1] }), P.sphere(s * 0.7, '#FFFFFF', { at: [s * 0.9, s * 0.15, 0], scale: [1.3, 0.7, 1] }), P.sphere(s * 0.75, '#FFFFFF', { at: [-s * 0.95, s * 0.05, s * 0.1], scale: [1.3, 0.6, 1] }), P.sphere(s * 0.6, '#F3EEFF', { at: [s * 0.2, -s * 0.2, 0], scale: [2.2, 0.35, 1] })]), bag, 2))
+      g.add(solid(merge([P.sphere(s, '#FFFFFF', { scale: [1.6, 0.6, 1] }), P.sphere(s * 0.7, '#FFFFFF', { at: [s * 0.9, s * 0.15, 0], scale: [1.3, 0.7, 1] }), P.sphere(s * 0.75, '#FFFFFF', { at: [-s * 0.95, s * 0.05, s * 0.1], scale: [1.3, 0.6, 1] }), P.sphere(s * 0.6, '#F3EEFF', { at: [s * 0.2, -s * 0.2, 0], scale: [2.2, 0.35, 1] })]), bag))
       const a = -Math.PI * 0.9 + i * 0.55
       g.position.set(Math.sin(a) * 300, 70 + (i % 3) * 18, -Math.cos(a) * 300 - 40)
       this.root.add(g)

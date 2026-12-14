@@ -1,5 +1,5 @@
-// The animals Nari passes on her ride (ride.ts): a walrus, belugas, a seal, an orca and puffins. Toy shapes with ink
-// outlines (engine3d/geo.ts), each one alive on its own (breathing, bobbing, looking about) and with one big reaction
+// The animals Nari passes on her ride (ride.ts): a walrus, belugas, a seal, an orca and puffins. Toy shapes
+// (engine3d/geo.ts), each one alive on its own (breathing, bobbing, looking about) and with one big reaction
 // when it is poked. Noses point to +z; the origin is where it rests (the ice it lies on, or the waterline).
 import { Group } from 'three'
 import { bell } from '../../../../../sdk'
@@ -27,7 +27,7 @@ function build(kind: CritterKind, bag: Bag) {
       P.sphere(0.4, '#A67352', { at: [0, 0.16, -1.5], scale: [1.3, 0.25, 0.8] }, 10),
     ]
     const plain = [...eyes(0.24, 1.2, 1.24, 0.065), P.sphere(0.07, PAL.ink, { at: [0, 1.0, 1.44], scale: [1.4, 0.8, 1] }, 8)]
-    return solidMix(parts, plain, bag, 2.5)
+    return solidMix(parts, plain, bag)
   }
   if (kind === 'beluga') {
     const skin = '#FCFDFF'
@@ -41,7 +41,7 @@ function build(kind: CritterKind, bag: Bag) {
       ...[-1, 1].map((side) => P.sphere(0.28, '#E9F1FB', { at: [side * 0.26, 0, -1.6], scale: [1, 0.16, 0.6], rot: [0, side * 0.5, 0] }, 10)),
     ]
     const plain = [...eyes(0.34, 0.08, 1.05, 0.06), ...[-1, 1].map((side) => P.sphere(0.08, '#FFB3CF', { at: [side * 0.4, -0.08, 0.98], scale: [1, 0.6, 0.5] }, 8))]
-    return solidMix(parts, plain, bag, 2.5)
+    return solidMix(parts, plain, bag)
   }
   if (kind === 'seal') {
     const fur = '#AEB6CB'
@@ -53,7 +53,7 @@ function build(kind: CritterKind, bag: Bag) {
       ...[-1, 1].map((side) => P.sphere(0.2, '#959DB5', { at: [side * 0.14, 0.14, -0.95], scale: [0.6, 0.2, 1], rot: [0, side * 0.4, 0] }, 8)),
     ]
     const plain = [...eyes(0.14, 0.7, 0.86, 0.05), P.sphere(0.045, PAL.ink, { at: [0, 0.6, 0.99] }, 6), ...[0, 1, 2, 3, 4].map((i) => P.sphere(0.05, '#8E96AE', { at: [Math.sin(i * 2.2) * 0.26, 0.62 + (i % 2) * 0.04, -0.3 + i * 0.12], scale: [1, 0.3, 1] }, 6))]
-    return solidMix(parts, plain, bag, 2.5)
+    return solidMix(parts, plain, bag)
   }
   if (kind === 'orca') {
     const black = '#2F3146'
@@ -69,7 +69,7 @@ function build(kind: CritterKind, bag: Bag) {
       ...[-1, 1].map((side) => P.sphere(0.2, '#FFFFFF', { at: [side * 0.62, -0.2, 1.3], scale: [0.4, 0.6, 1.3] }, 8)),
       ...eyes(0.66, -0.36, 1.52, 0.06),
     ]
-    return solidMix(parts, plain, bag, 2.5)
+    return solidMix(parts, plain, bag)
   }
   // A puffin: black back, white tummy and face, a big bright beak, orange feet.
   const parts = [
@@ -84,7 +84,7 @@ function build(kind: CritterKind, bag: Bag) {
     ...eyes(0.1, 0.56, 0.15, 0.03),
     P.sphere(0.05, PAL.gold, { at: [0, 0.5, 0.13], scale: [1.5, 1.7, 0.6] }, 6),
   ]
-  return solidMix(parts, plain, bag, 2)
+  return solidMix(parts, plain, bag)
 }
 
 export class Critter {

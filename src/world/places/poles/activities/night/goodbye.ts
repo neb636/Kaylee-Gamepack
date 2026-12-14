@@ -16,7 +16,6 @@ import { buildAnimal } from '../../../../engine3d/characters/animal'
 import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { Bag } from '../../../../engine3d/dispose'
 import { P } from '../../../../engine3d/geo'
-import { makeHull, setOutlineResolution } from '../../../../engine3d/outline'
 import { makeLights } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
 import { knobs, watch } from '../../../../kit/knobs'
@@ -147,17 +146,10 @@ export class GoodbyeWorld implements World3D {
     mats.sun.set(0.25, 1, 0.55).normalize()
     this.scene.add(this.earth)
     const sphere = bag.add(new SphereGeometry(1, 96, 64))
-    const hull = makeHull(sphere, 3)
-    bag.add(hull.geometry)
-    this.earth.add(new Mesh(sphere, mats.land), hull)
-    const prop = (geometry: BufferGeometry, px = 2) => {
+    this.earth.add(new Mesh(sphere, mats.land))
+    const prop = (geometry: BufferGeometry) => {
       const g = new Group()
       g.add(new Mesh(bag.add(geometry), mats.props))
-      if (px > 0) {
-        const h = makeHull(geometry, px)
-        bag.add(h.geometry)
-        g.add(h)
-      }
       return g
     }
     const kit: EarthKit = { spin: this.earth, bag, prop }
@@ -308,7 +300,6 @@ export class GoodbyeWorld implements World3D {
     this.h = h
     this.tall = h > w * 1.05
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {

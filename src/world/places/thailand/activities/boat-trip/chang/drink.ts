@@ -45,7 +45,7 @@ export function buildGlass(bag: Bag): Glass {
     ] as const
   ).map(([x, y, z, r]) => {
     const g = new Group()
-    g.add(solid(P.rbox(0.055, 0.055, 0.055, 0.014, '#DDF3FF', { rot: [r, r * 0.7, 0] }), bag, 1.2))
+    g.add(solid(P.rbox(0.055, 0.055, 0.055, 0.014, '#DDF3FF', { rot: [r, r * 0.7, 0] }), bag))
     g.position.set(x, y, z)
     g.visible = false
     root.add(g)
@@ -55,9 +55,9 @@ export function buildGlass(bag: Bag): Glass {
   slot.position.set(0.02, 0.06, 0)
   slot.rotation.z = -0.22
   root.add(slot)
-  root.add(solid(merge([P.torus(GLASS.r1, 0.009, RIM, { at: [0, GLASS.h, 0], rot: [Math.PI / 2, 0, 0] }), P.cyl(GLASS.r0 + 0.004, GLASS.r0 + 0.006, 0.02, RIM, { at: [0, 0.01, 0] }, 20)]), bag, 1.5))
+  root.add(solid(merge([P.torus(GLASS.r1, 0.009, RIM, { at: [0, GLASS.h, 0], rot: [Math.PI / 2, 0, 0] }), P.cyl(GLASS.r0 + 0.004, GLASS.r0 + 0.006, 0.02, RIM, { at: [0, 0.01, 0] }, 20)]), bag))
   // A white shine down its front.
-  root.add(solid(P.box(0.012, GLASS.h * 0.6, 0.004, '#FFFFFF', { at: [-0.045, GLASS.h * 0.55, GLASS.r1 - 0.004], rot: [0, 0, -0.05] }), bag, 0))
+  root.add(solid(P.box(0.012, GLASS.h * 0.6, 0.004, '#FFFFFF', { at: [-0.045, GLASS.h * 0.55, GLASS.r1 - 0.004], rot: [0, 0, -0.05] }), bag))
   const g = new Mesh(bag.add(P.cyl(GLASS.r1, GLASS.r0, GLASS.h, '#fff', { at: [0, GLASS.h / 2, 0] }, 20)), glassMat(bag, 0.42))
   g.renderOrder = 2
   root.add(g)
@@ -101,7 +101,7 @@ export function pourInto(g: Glass, d: Drink) {
 export function buildStraw(bag: Bag, color: StrawColor) {
   const c = STRAW_COLORS[color]
   const g = new Group()
-  g.add(solid(merge([...Array.from({ length: 7 }, (_, i) => P.cyl(0.012, 0.012, 0.06, i % 2 ? '#FFFFFF' : c, { at: [0, 0.03 + i * 0.06, 0] }, 10)), P.cyl(0.012, 0.012, 0.08, c, { at: [0.032, 0.445, 0], rot: [0, 0, -1.0] }, 10)]), bag, 1.5))
+  g.add(solid(merge([...Array.from({ length: 7 }, (_, i) => P.cyl(0.012, 0.012, 0.06, i % 2 ? '#FFFFFF' : c, { at: [0, 0.03 + i * 0.06, 0] }, 10)), P.cyl(0.012, 0.012, 0.08, c, { at: [0.032, 0.445, 0], rot: [0, 0, -1.0] }, 10)]), bag))
   return g
 }
 /** Where the top of a straw in a glass is, from the glass's foot (the trunk sneaks to it). */
@@ -124,7 +124,6 @@ export function chocBottle(bag: Bag) {
         P.cone(0.022, 0.06, '#FFFFFF', { at: [0, 0.17, 0] }, 12),
       ]),
       bag,
-      2,
     ),
   )
   return g
@@ -135,7 +134,7 @@ export const NOZZLE = new Vector3(0, 0.2, 0)
 /** A long silver spoon standing on its bowl, a pink knob on top. */
 export function spoon(bag: Bag) {
   const g = new Group()
-  g.add(solid(merge([P.sphere(0.034, SILVER, { scale: [1.1, 0.45, 1.3] }, 12), P.cyl(0.009, 0.009, 0.42, SILVER, { at: [0, 0.22, 0] }, 8), P.sphere(0.022, PAL.hotpink, { at: [0, 0.44, 0] }, 10)]), bag, 1.5))
+  g.add(solid(merge([P.sphere(0.034, SILVER, { scale: [1.1, 0.45, 1.3] }, 12), P.cyl(0.009, 0.009, 0.42, SILVER, { at: [0, 0.22, 0] }, 8), P.sphere(0.022, PAL.hotpink, { at: [0, 0.44, 0] }, 10)]), bag))
   return g
 }
 /** How high the spoon's knob is over its bowl (where she holds it). */
@@ -144,14 +143,14 @@ export const SPOON_KNOB = 0.44
 /** A bowl of ice cubes. */
 export function iceBowl(bag: Bag) {
   const g = new Group()
-  g.add(solid(merge([P.cyl(0.12, 0.085, 0.08, '#FFFFFF', { at: [0, 0.04, 0] }, 18), P.torus(0.12, 0.012, PAL.sky, { at: [0, 0.08, 0], rot: [Math.PI / 2, 0, 0] })]), bag, 2))
-  g.add(solid(merge([[-0.04, 0.09, 0.01, 0.3], [0.04, 0.095, -0.02, -0.5], [0, 0.12, 0.03, 0.9]].map(([x, y, z, r]) => P.rbox(0.06, 0.06, 0.06, 0.015, '#DDF3FF', { at: [x, y, z], rot: [r, r, 0] }))), bag, 1.2))
+  g.add(solid(merge([P.cyl(0.12, 0.085, 0.08, '#FFFFFF', { at: [0, 0.04, 0] }, 18), P.torus(0.12, 0.012, PAL.sky, { at: [0, 0.08, 0], rot: [Math.PI / 2, 0, 0] })]), bag))
+  g.add(solid(merge([[-0.04, 0.09, 0.01, 0.3], [0.04, 0.095, -0.02, -0.5], [0, 0.12, 0.03, 0.9]].map(([x, y, z, r]) => P.rbox(0.06, 0.06, 0.06, 0.015, '#DDF3FF', { at: [x, y, z], rot: [r, r, 0] }))), bag))
   return g
 }
 /** One ice cube (carried to a glass). */
 export const iceCube = (bag: Bag) => {
   const g = new Group()
-  g.add(solid(P.rbox(0.06, 0.06, 0.06, 0.015, '#DDF3FF', { rot: [0.3, 0.4, 0] }), bag, 1.2))
+  g.add(solid(P.rbox(0.06, 0.06, 0.06, 0.015, '#DDF3FF', { rot: [0.3, 0.4, 0] }), bag))
   return g
 }
 
@@ -169,7 +168,6 @@ export function coffeePot(bag: Bag) {
         P.torus(0.045, 0.014, '#3B3148', { at: [-0.095, 0, 0] }),
       ]),
       bag,
-      2,
     ),
   )
   return g
@@ -178,6 +176,6 @@ export function coffeePot(bag: Bag) {
 /** The little bell on the counter (ding!). */
 export function counterBell(bag: Bag) {
   const g = new Group()
-  g.add(solid(merge([P.cyl(0.07, 0.075, 0.02, '#8E7AC8', { at: [0, 0.01, 0] }, 16), P.sphere(0.055, PAL.gold, { at: [0, 0.02, 0], scale: [1, 0.85, 1] }, 16), P.sphere(0.014, PAL.gold, { at: [0, 0.075, 0] }, 8)]), bag, 1.5))
+  g.add(solid(merge([P.cyl(0.07, 0.075, 0.02, '#8E7AC8', { at: [0, 0.01, 0] }, 16), P.sphere(0.055, PAL.gold, { at: [0, 0.02, 0], scale: [1, 0.85, 1] }, 16), P.sphere(0.014, PAL.gold, { at: [0, 0.075, 0] }, 8)]), bag))
   return g
 }

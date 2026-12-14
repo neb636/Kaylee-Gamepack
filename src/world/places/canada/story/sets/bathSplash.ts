@@ -56,15 +56,15 @@ export class BigSplash {
       const a = (k / n) * Math.PI * 2 + (inner ? 0 : 0.4) + (r() - 0.5) * 0.2
       const h = inner ? 0.75 + r() * 0.35 : 0.45 + r() * 0.2
       const pivot = new Group()
-      const mesh = solid(petal(1, inner ? 0.12 : 0.1), bag, 1.4)
+      const mesh = solid(petal(1, inner ? 0.12 : 0.1), bag)
       pivot.add(mesh)
       this.root.add(pivot)
       this.petals.push(pivot)
       this.ring.push({ g: pivot, a, tilt: inner ? 0.28 + r() * 0.12 : 0.7 + r() * 0.15, h })
     }
     // The jet up the middle, a fat drop riding on top.
-    this.jet = solid(merge([P.cyl(0.07, 0.17, 1, PALE, { at: [0, 0.5, 0] }, 10), P.cyl(0.17, 0.26, 0.2, BLUE, { at: [0, 0.1, 0] }, 12)]), bag, 1.4)
-    this.jetTop = solid(P.sphere(0.13, WHITE, { scale: [1, 1.25, 1] }, 12), bag, 1.4)
+    this.jet = solid(merge([P.cyl(0.07, 0.17, 1, PALE, { at: [0, 0.5, 0] }, 10), P.cyl(0.17, 0.26, 0.2, BLUE, { at: [0, 0.1, 0] }, 12)]), bag)
+    this.jetTop = solid(P.sphere(0.13, WHITE, { scale: [1, 1.25, 1] }, 12), bag)
     // Foam churning where it went in: white lumps on the water.
     this.foam = solid(
       merge(
@@ -75,13 +75,12 @@ export class BigSplash {
         }),
       ),
       bag,
-      1.2,
     )
     this.root.add(this.jet, this.jetTop, this.foam)
-    // Drops: round, inked, stretched along the way they fly.
+    // Drops: round, stretched along the way they fly.
     for (let i = 0; i < 26; i++) {
       const rr = 0.04 + r() * 0.045
-      const g = solid(P.sphere(1, i % 4 ? WHITE : PALE, {}, 8), bag, 1)
+      const g = solid(P.sphere(1, i % 4 ? WHITE : PALE, {}, 8), bag)
       g.visible = false
       this.root.add(g)
       this.drops.push({ g, p: new Vector3(), v: new Vector3(), t0: 0, r: rr })

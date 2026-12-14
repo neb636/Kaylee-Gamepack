@@ -57,7 +57,7 @@ export function toyEyes(head: Group, bag: Bag, id: ToyFace, o: Placement, tried?
   const eyes = new Group()
   eyes.position.y = y
   const face = o.face ?? head.children.flatMap((g) => g instanceof Group ? g.children : [g])
-    .filter((m): m is Mesh => m instanceof Mesh && m.userData.hull === undefined)
+    .filter((m): m is Mesh => m instanceof Mesh)
     .map((m) => m.geometry)
   const yaw = (x: number) => Math.sign(x) * (o.yaw ?? 0.14)
   // These smaller friends share scenes in flocks. A 256px picture still covers a close-up.

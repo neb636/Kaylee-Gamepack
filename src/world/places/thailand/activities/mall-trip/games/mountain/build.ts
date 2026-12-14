@@ -40,7 +40,7 @@ const dab = (x: number, y: number, w: number, h: number, c: string, z = WALL_Z +
 /** A climbing hold: a chunky rounded blob with a bolt in the middle, facing out of the cone. */
 export function holdShape(color: HoldColor, bag: Bag) {
   const c = HOLD_COLORS[color]
-  return solid(merge([P.sphere(0.13, c, { scale: [1.25, 0.85, 0.62] }, 14), P.sphere(0.035, '#FFFFFF', { at: [0, 0.01, 0.07] }, 8)]), bag, 2)
+  return solid(merge([P.sphere(0.13, c, { scale: [1.25, 0.85, 0.62] }, 14), P.sphere(0.035, '#FFFFFF', { at: [0, 0.01, 0.07] }, 8)]), bag)
 }
 
 /** A gold ring that glows round a hold she can reach. */
@@ -73,15 +73,15 @@ export function buildGolden(bag: Bag): Built {
     }
     floor.push(P.cyl(0.065, 0.065, 0.016, PAL.gold, { at: [fx, 0.008, fz] }, 10))
   }
-  add(solid(merge(floor), bag, 0))
+  add(solid(merge(floor), bag))
   const wall: BufferGeometry[] = [P.box(16, 7, 0.2, '#EBDDFF', { at: [0, 3.5, WALL_Z - 0.1] })]
   // A green hill, a sun and clouds, flat like the hall's.
   wall.push(dab(0, 0.4, 6.2, 2.6, '#CFF3E3'), dab(-4.4, 0.2, 2.4, 1.6, '#BDEBD5', WALL_Z + 0.04), dab(4.6, 0.3, 2.6, 1.8, '#BDEBD5', WALL_Z + 0.04))
   wall.push(dab(4.4, 5.0, 0.7, 0.7, '#FFE680'))
   for (const [cx, cy, s] of [[-2.6, 5.2, 1], [1.8, 5.6, 0.8], [-5.4, 4.6, 0.7]] as [number, number, number][]) wall.push(dab(cx, cy, 0.9 * s, 0.38 * s, '#FFFFFF'), dab(cx - 0.6 * s, cy - 0.08 * s, 0.55 * s, 0.3 * s, '#FFFFFF', WALL_Z + 0.06), dab(cx + 0.6 * s, cy - 0.06 * s, 0.5 * s, 0.28 * s, '#FFFFFF', WALL_Z + 0.06))
-  add(solid(merge(wall), bag, 0))
+  add(solid(merge(wall), bag))
 
-  // ---- The painted elephants with kids riding (flat, inked); their trunks on their own pivots ----
+  // ---- The painted elephants with kids riding (flat); their trunks on their own pivots ----
   const trunks: Group[] = []
   ELEPHANTS.forEach((e, i) => {
     const d = e.dir
@@ -102,10 +102,10 @@ export function buildGolden(bag: Bag): Built {
       ...[-1, 1].map((sx) => dab(e.x - d * 0.05 + sx * 0.06, e.y + 1.2, 0.022, 0.022, PAL.ink, z + 0.05)),
       P.box(0.05, 0.3, 0.02, i ? '#FF8FB8' : '#8FE3C8', { at: [e.x - d * 0.05 + d * 0.22, e.y + 0.98, z + 0.03], rot: [0, 0, -d * 0.9] }),
     ]
-    add(solid(merge(parts), bag, 1.5), `ele:${i}`)
+    add(solid(merge(parts), bag), `ele:${i}`)
     const trunk = new Group()
     trunk.position.set(e.x + d * 1.18, e.y + 0.18, z + 0.015)
-    trunk.add(solid(merge(Array.from({ length: 7 }, (_, j) => dab(d * (0.05 + j * 0.035), -0.08 - j * 0.08, 0.1 - j * 0.006, 0.1 - j * 0.006, e.color, 0))), bag, 1.5))
+    trunk.add(solid(merge(Array.from({ length: 7 }, (_, j) => dab(d * (0.05 + j * 0.035), -0.08 - j * 0.08, 0.1 - j * 0.006, 0.1 - j * 0.006, e.color, 0))), bag))
     trunk.userData.dir = d
     add(trunk, `ele:${i}`)
     trunks.push(trunk)
@@ -113,7 +113,7 @@ export function buildGolden(bag: Bag): Built {
 
   // ---- The Golden Mountain: a yellow cone up to a flat top ----
   const C = CONE
-  add(solid(merge([P.cyl(C.rt, C.r0, C.top, GOLD, { at: [C.x, C.top / 2, C.z] }, 40), P.cyl(C.rt + 0.04, C.rt + 0.04, 0.1, '#FBEA9A', { at: [C.x, C.top - 0.03, C.z] }, 40)]), bag, 2), 'cone')
+  add(solid(merge([P.cyl(C.rt, C.r0, C.top, GOLD, { at: [C.x, C.top / 2, C.z] }, 40), P.cyl(C.rt + 0.04, C.rt + 0.04, 0.1, '#FBEA9A', { at: [C.x, C.top - 0.03, C.z] }, 40)]), bag), 'cone')
   // The pattern bands: a red ring with a row of little gold flames (a Thai kranok, simply) on the front half.
   const slope = Math.atan((C.r0 - C.rt) / C.top)
   const bands = BANDS.map((y) => {
@@ -123,7 +123,7 @@ export function buildGolden(bag: Bag): Built {
       const [x, yy, z] = onCone(a, y + 0.1, 0.02)
       parts.push(P.prism([[-0.07, 0], [0.07, 0], [0.02, 0.07], [0, 0.14], [-0.02, 0.07]], 0.03, GOLD_DARK, { at: [x, yy - 0.06, z], rot: [-slope, a, 0] }))
     }
-    const g = solid(merge(parts), bag, 1.5)
+    const g = solid(merge(parts), bag)
     add(g, 'band')
     // (Scaled round the cone's middle when they ripple.)
     g.position.set(C.x, y, C.z)
@@ -144,7 +144,7 @@ export function buildGolden(bag: Bag): Built {
     const a = SLIDE_A + gap + ((Math.PI * 2 - 2 * gap) * i) / 8
     rail.push(P.cyl(0.035, 0.035, 0.45, RED, { at: [C.x + Math.sin(a) * railR, C.top + 0.22, C.z + Math.cos(a) * railR] }, 6))
   }
-  add(solid(merge(rail), bag, 2), 'rail')
+  add(solid(merge(rail), bag), 'rail')
 
   // ---- The bell: a little red sala on top (two posts, a beam, a gold roof), the bell hanging in the middle ----
   const B = BELL
@@ -158,16 +158,15 @@ export function buildGolden(bag: Bag): Built {
         P.cone(0.04, 0.22, GOLD_DARK, { at: [B.x, C.top + 2.15, B.z] }, 8),
       ]),
       bag,
-      2,
     ),
     'bell',
   )
   const bellG = new Group()
   bellG.position.set(B.x, C.top + 1.55, B.z)
-  bellG.add(solid(merge([P.cyl(0.03, 0.03, 0.12, GOLD_DARK, { at: [0, -0.06, 0] }, 8), P.sphere(0.13, GOLD, { at: [0, -0.18, 0], scale: [1, 0.8, 1] }), P.cyl(0.13, 0.2, 0.2, GOLD, { at: [0, -0.3, 0] }, 18), P.torus(0.2, 0.025, GOLD_DARK, { at: [0, -0.4, 0], rot: [Math.PI / 2, 0, 0] }), P.sphere(0.05, GOLD_DARK, { at: [0, -0.44, 0] }, 8)]), bag, 2))
+  bellG.add(solid(merge([P.cyl(0.03, 0.03, 0.12, GOLD_DARK, { at: [0, -0.06, 0] }, 8), P.sphere(0.13, GOLD, { at: [0, -0.18, 0], scale: [1, 0.8, 1] }), P.cyl(0.13, 0.2, 0.2, GOLD, { at: [0, -0.3, 0] }, 18), P.torus(0.2, 0.025, GOLD_DARK, { at: [0, -0.4, 0], rot: [Math.PI / 2, 0, 0] }), P.sphere(0.05, GOLD_DARK, { at: [0, -0.44, 0] }, 8)]), bag))
   const rope = new Group()
   rope.position.set(0, -0.44, 0)
-  rope.add(solid(merge([P.cyl(0.018, 0.018, 0.5, '#E8B574', { at: [0, -0.25, 0] }, 6), P.sphere(0.05, RED, { at: [0, -0.52, 0] }, 10)]), bag, 1.5))
+  rope.add(solid(merge([P.cyl(0.018, 0.018, 0.5, '#E8B574', { at: [0, -0.25, 0] }, 6), P.sphere(0.05, RED, { at: [0, -0.52, 0] }, 10)]), bag))
   bellG.add(rope)
   add(bellG, 'bell')
 
@@ -177,7 +176,7 @@ export function buildGolden(bag: Bag): Built {
     const [x, , z] = onCone(a, C.top, -0.06)
     g.position.set(x, C.top + 0.45, z)
     const gold = i === 2
-    g.add(solid(merge([P.cyl(0.025, 0.025, 0.9, '#FFFFFF', { at: [0, 0.45, 0] }, 6), P.sphere(0.04, GOLD, { at: [0, 0.92, 0] }, 8), P.prism([[0, 0], [0.42, 0.13], [0, 0.26]], 0.025, gold ? GOLD : PAL.hotpink, { at: [0.02, 0.6, 0] }), ...(gold ? [P.prism(Array.from({ length: 10 }, (_, j): [number, number] => { const aa = Math.PI / 2 + (j * Math.PI) / 5; const rr = j % 2 ? 0.035 : 0.075; return [0.14 + Math.cos(aa) * rr, 0.73 + Math.sin(aa) * rr] }), 0.035, '#FFFFFF')] : [])]), bag, 1.5))
+    g.add(solid(merge([P.cyl(0.025, 0.025, 0.9, '#FFFFFF', { at: [0, 0.45, 0] }, 6), P.sphere(0.04, GOLD, { at: [0, 0.92, 0] }, 8), P.prism([[0, 0], [0.42, 0.13], [0, 0.26]], 0.025, gold ? GOLD : PAL.hotpink, { at: [0.02, 0.6, 0] }), ...(gold ? [P.prism(Array.from({ length: 10 }, (_, j): [number, number] => { const aa = Math.PI / 2 + (j * Math.PI) / 5; const rr = j % 2 ? 0.035 : 0.075; return [0.14 + Math.cos(aa) * rr, 0.73 + Math.sin(aa) * rr] }), 0.035, '#FFFFFF')] : [])]), bag))
     g.visible = false
     root.add(g)
     return g
@@ -190,13 +189,13 @@ export function buildGolden(bag: Bag): Built {
   shine.visible = false
   shine.renderOrder = 5
   root.add(shine)
-  add(solid(merge([P.rbox(MAT.w, 0.14, MAT.d, 0.06, '#FF8FB8', { at: [MAT.at[0], 0.07, MAT.at[2]], rot: [0, SLIDE_A, 0] }), P.box(MAT.w - 0.2, 0.01, 0.06, '#FFFFFF', { at: [MAT.at[0], 0.145, MAT.at[2]], rot: [0, SLIDE_A, 0] })]), bag, 2), 'mat')
+  add(solid(merge([P.rbox(MAT.w, 0.14, MAT.d, 0.06, '#FF8FB8', { at: [MAT.at[0], 0.07, MAT.at[2]], rot: [0, SLIDE_A, 0] }), P.box(MAT.w - 0.2, 0.01, 0.06, '#FFFFFF', { at: [MAT.at[0], 0.145, MAT.at[2]], rot: [0, SLIDE_A, 0] })]), bag), 'mat')
 
   // ---- The monkeys' rock at the foot, and their ledge halfway up ----
   const [rx, , rz] = MONKEYS[0].at
-  add(solid(merge([P.sphere(0.36, '#C9BBA8', { at: [rx, 0.1, rz], scale: [1.2, 0.6, 1] }, 14)]), bag, 2))
+  add(solid(merge([P.sphere(0.36, '#C9BBA8', { at: [rx, 0.1, rz], scale: [1.2, 0.6, 1] }, 14)]), bag))
   const [lx, ly, lz] = MONKEYS[1].at
-  add(solid(merge([P.cyl(0.24, 0.2, 0.08, GOLD_DARK, { at: [lx, ly - 0.02, lz] }, 14)]), bag, 1.5))
+  add(solid(merge([P.cyl(0.24, 0.2, 0.08, GOLD_DARK, { at: [lx, ly - 0.02, lz] }, 14)]), bag))
 
   return { root, bands, bell: bellG, rope, slide, shine, flags, trunks, picks }
 }

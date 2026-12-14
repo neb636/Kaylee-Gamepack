@@ -37,9 +37,9 @@ const tv = new Vector3()
 /** A round bar along +y, one meter long, stretched between two points each frame (the microphone's cable). */
 class Bone {
   readonly g = new Group()
-  constructor(bag: Bag, r: number, c: string, parent: Group, px = 2) {
+  constructor(bag: Bag, r: number, c: string, parent: Group) {
     const parts: BufferGeometry[] = [P.cyl(r, r * 0.9, 1, c, { at: [0, 0.5, 0] }, 8)]
-    this.g.add(solid(merge(parts), bag, px))
+    this.g.add(solid(merge(parts), bag))
     parent.add(this.g)
   }
   set(a: Vector3, b: Vector3) {
@@ -111,7 +111,6 @@ export class Boat {
           P.cyl(0.05, 0.05, 0.3, GREY, { at: [REEL.x - 0.1, REEL.y - 0.2, REEL.z] }, 6),
         ]),
         bag,
-        2,
       ),
     )
     // The flag: red, white, red (a little red leaf in the middle), flapping.
@@ -125,14 +124,13 @@ export class Boat {
           P.sphere(0.07, '#E8443F', { at: [0, 0, -0.25], scale: [0.4, 1, 1] }, 8),
         ]),
         bag,
-        1.5,
       ),
     )
     this.body.add(this.flag)
     // The wheel, tipped back toward Maple.
     this.wheel.position.copy(WHEEL)
     this.wheel.rotation.x = -0.55
-    this.wheel.add(solid(merge([P.torus(0.2, 0.035, '#4A4458'), P.box(0.36, 0.035, 0.035, '#4A4458'), P.box(0.035, 0.36, 0.035, '#4A4458'), P.cyl(0.05, 0.05, 0.08, '#6B6380', { rot: [Math.PI / 2, 0, 0] }, 10)]), bag, 1.5))
+    this.wheel.add(solid(merge([P.torus(0.2, 0.035, '#4A4458'), P.box(0.36, 0.035, 0.035, '#4A4458'), P.box(0.035, 0.36, 0.035, '#4A4458'), P.cyl(0.05, 0.05, 0.08, '#6B6380', { rot: [Math.PI / 2, 0, 0] }, 10)]), bag))
     this.body.add(this.wheel)
 
     // ---- Maple, standing behind the console facing the bow.
@@ -143,9 +141,9 @@ export class Boat {
     this.height = this.mapleRig.height
 
     // ---- The microphone on its cable.
-    this.mic.add(solid(merge([P.capsule(0.12, 0.22, MIC), P.sphere(0.1, '#4A4458', { at: [0, -0.22, 0] }), P.torus(0.13, 0.025, '#4A4458', { at: [0, 0.05, 0], rot: [Math.PI / 2, 0, 0] })]), bag, 2))
+    this.mic.add(solid(merge([P.capsule(0.12, 0.22, MIC), P.sphere(0.1, '#4A4458', { at: [0, -0.22, 0] }), P.torus(0.13, 0.025, '#4A4458', { at: [0, 0.05, 0], rot: [Math.PI / 2, 0, 0] })]), bag))
     this.body.add(this.mic)
-    this.cable = new Bone(bag, 0.018, '#4A4458', this.body, 1)
+    this.cable = new Bone(bag, 0.018, '#4A4458', this.body)
   }
 
   /** Ollie's spot in the bow, in the world. Call after the boat has moved. */

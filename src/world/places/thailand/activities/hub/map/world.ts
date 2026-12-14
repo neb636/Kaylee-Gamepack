@@ -9,7 +9,6 @@ import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../../engine3d/camera'
 import { Bag } from '../../../../../engine3d/dispose'
 import { blobShadow, merge, solid } from '../../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../../engine3d/outline'
 import { Particles } from '../../../../../engine3d/particles'
 import type { RoamState } from '../../../../../engine3d/roam'
 import { makeLights } from '../../../../../engine3d/toon'
@@ -183,7 +182,7 @@ export class ThaiMapWorld implements World3D {
     const parts: Record<PinId, () => ReturnType<typeof T.bangkokParts>> = { bangkok: T.bangkokParts, nan: T.nanParts, krabi: T.krabiParts, samet: T.sametParts }
     PINS.forEach((p, i) => {
       const at = this.spot(p.at)
-      const model = solid(merge(parts[p.id]()), this.bag, 1.5)
+      const model = solid(merge(parts[p.id]()), this.bag)
       model.position.copy(at)
       const toy = buildPin(p.id, this.bag, i * 1.7)
       this.scene.add(model, toy.root)
@@ -254,8 +253,8 @@ export class ThaiMapWorld implements World3D {
     this.add('turtle', this.turtle.root, 0.6)
 
     // The big coconut palm, with one coconut that drops.
-    this.palm = solid(merge(T.palmParts(0, 0, 0, 1.9, 0.5, false)), this.bag, 1.5)
-    this.coconut = solid(merge(T.coconutParts()), this.bag, 1.5)
+    this.palm = solid(merge(T.palmParts(0, 0, 0, 1.9, 0.5, false)), this.bag)
+    this.coconut = solid(merge(T.coconutParts()), this.bag)
     const tree = new Group()
     tree.add(this.palm, this.coconut, blobShadow(0.3, this.bag))
     this.add('palm', tree, 0.85)
@@ -314,7 +313,6 @@ export class ThaiMapWorld implements World3D {
     this.h = h
     this.top = top
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     // A wide screen looks from a little lower and further round, so the tall country fills more of it.
     const wide = w > h * 1.15
     this.base.yaw = wide ? -26 : -6

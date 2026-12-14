@@ -55,7 +55,7 @@ prefix_rule(
 prefix_rule(
     pattern = ["gh", "pr", "create"],
     decision = "prompt",
-    justification = "The agent opens the pull request using the ship workflow.",
+    justification = "The agent opens the pull request using the ship-pr workflow.",
 )
 
 # --- Node, npm and project tools ---

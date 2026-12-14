@@ -1,6 +1,6 @@
 // Props the films, the map and the big game share: the Maple Cup, a puck, a hockey stick for a rig friend's hand (and
 // the geese's wings, and the map), and
-// Sparkle's balloon. Each is a toy shape from engine3d/geo.ts parts (one mesh and one outline each).
+// Sparkle's balloon. Each is a toy shape from engine3d/geo.ts parts (one mesh each).
 import { Group, Vector3, type BufferGeometry } from 'three'
 import type { Bag } from '../../../engine3d/dispose'
 import { merge, P, solid, type V3 } from '../../../engine3d/geo'
@@ -35,12 +35,12 @@ export function makeCup(bag: Bag, h = 0.7, stand = false) {
     cup.push(P.cyl(0.42, 0.42, 0.06, '#C98A55', { at: [0, 0.56, 0] }, 20), P.cyl(0.07, 0.1, 0.56, '#B07A4A', { at: [0, 0.28, 0] }, 10), P.cyl(0.3, 0.34, 0.05, '#B07A4A', { at: [0, 0.025, 0] }, 16))
     cup.push(P.cyl(0.44, 0.46, 0.035, LEAF, { at: [0, 0.6, 0] }, 20))
   }
-  g.add(solid(merge(cup), bag, 2.2))
+  g.add(solid(merge(cup), bag))
   return g
 }
 
 /** A hockey puck, lying on y = 0. */
-export const makePuck = (bag: Bag, r = 0.12) => solid(P.cyl(r, r, r * 0.55, '#2E2A3A', { at: [0, r * 0.28, 0] }, 16), bag, 1.6)
+export const makePuck = (bag: Bag, r = 0.12) => solid(P.cyl(r, r, r * 0.55, '#2E2A3A', { at: [0, r * 0.28, 0] }, 16), bag)
 
 /** How a hockey stick sits in a hand (all in the holder's arm space): the shaft runs from the heel on the ice up
  *  through the paw at `hand`, `len` long; the blade goes forward (+z) from the heel along the ice, `blade` long. */
@@ -112,7 +112,7 @@ export function stickBlade(f: StickFit, out = new Vector3()) {
 /** A hockey stick for a rig friend `H` meters tall: add it to `rig.armR` (the blade rests on the ice by their right
  *  foot, pointing forward). The team's are pink; the geese's are blue (characters/goose.ts builds its own). */
 export function makeStick(H: number, bag: Bag, color: string = CANADA_COLORS.scarf) {
-  return solid(merge(stickParts(stickFit(H, color))), bag, 1.8)
+  return solid(merge(stickParts(stickFit(H, color))), bag)
 }
 
 /** Sparkle's hot-air balloon: pink, lavender and cream stripes over a little basket. `root` is at the basket's floor. */
@@ -134,7 +134,7 @@ export class Balloon {
       parts.push(P.cyl(0.015 * s, 0.015 * s, 1.25 * s, PAL.ink, { at: [Math.cos(a) * 0.42 * s, 1.25 * s, Math.sin(a) * 0.42 * s], rot: [Math.sin(a) * 0.1, 0, -Math.cos(a) * 0.1] }, 5))
     }
     parts.push(P.rbox(0.8 * s, 0.6 * s, 0.8 * s, 0.1 * s, '#D9A066', { at: [0, 0.3 * s, 0] }), P.rbox(0.9 * s, 0.1 * s, 0.9 * s, 0.05 * s, '#B07A4A', { at: [0, 0.62 * s, 0] }))
-    this.sway.add(solid(merge(parts), bag, 2.4))
+    this.sway.add(solid(merge(parts), bag))
     this.root.add(this.sway)
     this.root.visible = false
   }

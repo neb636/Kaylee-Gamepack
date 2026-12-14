@@ -77,10 +77,10 @@ export class BeachClean {
     BINS.forEach((b, i) => {
       const g = new Group()
       // A green park bin with a round lid and a white leaf on the front (no words).
-      g.add(solid(merge([P.cyl(0.36, 0.3, 0.85, '#3FA36B', { at: [0, 0.43, 0] }, 14), P.cyl(0.38, 0.38, 0.06, '#2F8A57', { at: [0, 0.86, 0] }, 14), P.cyl(0.33, 0.33, 0.04, '#2F8A57', { at: [0, 0.02, 0] }, 14)]), bag, 2))
-      g.add(solid(merge([P.sphere(0.12, '#FFFFFF', { at: [0, 0.5, 0.33], scale: [0.7, 1.15, 0.25], rot: [0, 0, 0.6] }, 10), P.box(0.015, 0.16, 0.02, '#3FA36B', { at: [0.0, 0.5, 0.36], rot: [0, 0, 0.6] })]), bag, 0))
+      g.add(solid(merge([P.cyl(0.36, 0.3, 0.85, '#3FA36B', { at: [0, 0.43, 0] }, 14), P.cyl(0.38, 0.38, 0.06, '#2F8A57', { at: [0, 0.86, 0] }, 14), P.cyl(0.33, 0.33, 0.04, '#2F8A57', { at: [0, 0.02, 0] }, 14)]), bag))
+      g.add(solid(merge([P.sphere(0.12, '#FFFFFF', { at: [0, 0.5, 0.33], scale: [0.7, 1.15, 0.25], rot: [0, 0, 0.6] }, 10), P.box(0.015, 0.16, 0.02, '#3FA36B', { at: [0.0, 0.5, 0.36], rot: [0, 0, 0.6] })]), bag))
       const lid = new Group()
-      lid.add(solid(merge([P.sphere(0.38, '#4DB87A', { at: [0, 0, 0.36], scale: [1, 0.35, 1] }, 14), P.sphere(0.06, '#2F8A57', { at: [0, 0.13, 0.36] }, 8)]), bag, 2))
+      lid.add(solid(merge([P.sphere(0.38, '#4DB87A', { at: [0, 0, 0.36], scale: [1, 0.35, 1] }, 14), P.sphere(0.06, '#2F8A57', { at: [0, 0.13, 0.36] }, 8)]), bag))
       lid.position.set(0, 0.89, -0.36)
       g.add(lid)
       g.position.set(b.x, this.h(b), b.z)
@@ -102,9 +102,9 @@ export class BeachClean {
 
   private model(bag: Bag, kind: JunkKind) {
     const g = new Group()
-    if (kind === 'bottle') g.add(solid(merge([P.capsule(0.09, 0.26, '#9FD8F0', { at: [0, 0.09, 0], rot: [0, 0, Math.PI / 2] }), P.cyl(0.04, 0.05, 0.08, '#9FD8F0', { at: [0.26, 0.09, 0], rot: [0, 0, Math.PI / 2] }, 8), P.cyl(0.045, 0.045, 0.05, '#3F7FE0', { at: [0.32, 0.09, 0], rot: [0, 0, Math.PI / 2] }, 8), P.cyl(0.092, 0.092, 0.1, '#FFFFFF', { at: [0, 0.09, 0], rot: [0, 0, Math.PI / 2] }, 12)]), bag, 2))
-    else if (kind === 'bag') g.add(solid(merge([P.sphere(0.2, '#F3F1F6', { at: [0, 0.08, 0], scale: [1.2, 0.4, 1] }, 9), P.sphere(0.12, '#E6E2EE', { at: [0.18, 0.1, 0.06], scale: [1, 0.6, 1] }, 8), P.torus(0.06, 0.02, '#F3F1F6', { at: [-0.22, 0.14, 0], rot: [0, 0, 0.8] })]), bag, 2))
-    else g.add(solid(merge([P.rbox(0.16, 0.04, 0.4, 0.03, PAL.hotpink, { at: [0, 0.03, 0] }), P.torus(0.07, 0.018, '#FFFFFF', { at: [0, 0.07, 0.07], rot: [0, 0, 0] }, Math.PI)]), bag, 2))
+    if (kind === 'bottle') g.add(solid(merge([P.capsule(0.09, 0.26, '#9FD8F0', { at: [0, 0.09, 0], rot: [0, 0, Math.PI / 2] }), P.cyl(0.04, 0.05, 0.08, '#9FD8F0', { at: [0.26, 0.09, 0], rot: [0, 0, Math.PI / 2] }, 8), P.cyl(0.045, 0.045, 0.05, '#3F7FE0', { at: [0.32, 0.09, 0], rot: [0, 0, Math.PI / 2] }, 8), P.cyl(0.092, 0.092, 0.1, '#FFFFFF', { at: [0, 0.09, 0], rot: [0, 0, Math.PI / 2] }, 12)]), bag))
+    else if (kind === 'bag') g.add(solid(merge([P.sphere(0.2, '#F3F1F6', { at: [0, 0.08, 0], scale: [1.2, 0.4, 1] }, 9), P.sphere(0.12, '#E6E2EE', { at: [0.18, 0.1, 0.06], scale: [1, 0.6, 1] }, 8), P.torus(0.06, 0.02, '#F3F1F6', { at: [-0.22, 0.14, 0], rot: [0, 0, 0.8] })]), bag))
+    else g.add(solid(merge([P.rbox(0.16, 0.04, 0.4, 0.03, PAL.hotpink, { at: [0, 0.03, 0] }), P.torus(0.07, 0.018, '#FFFFFF', { at: [0, 0.07, 0.07], rot: [0, 0, 0] }, Math.PI)]), bag))
     return g
   }
 

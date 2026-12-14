@@ -9,7 +9,7 @@
 import { Group, Mesh, MeshBasicMaterial } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { blobShadow, merge, P, solid, solidMix, type V3 } from '../../../../engine3d/geo'
-import { glowLine, makeHull } from '../../../../engine3d/outline'
+import { canGlow, setGlow } from '../../../../engine3d/glow'
 import { PAL } from '../../../../engine3d/toon'
 import { mapleTree, spruce } from '../../story/sets/campfire'
 
@@ -71,7 +71,7 @@ export function buildClearing(bag: Bag, root: Group) {
     for (const p of maple ? mapleTree(h, Math.round(x * 3)) : spruce(h, Math.round(z * 3))) parts.push(p.translate(x, 0, z))
   // The maple's low branch the bat hangs from (out of its trunk toward the clearing).
   parts.push(P.capsule(0.05, 0.8, '#5A3A2A', { at: [3.33, 1.47, -3.07], rot: [0, 0.55, 1.28], order: 'YXZ' }))
-  root.add(solid(merge(parts), bag, 2))
+  root.add(solid(merge(parts), bag))
 
   // The owl's old snag: a thick grey trunk with a broken top, its bark ridged, one bare branch out to the right where
   // the owl sits, a stub on the other side.
@@ -96,7 +96,6 @@ export function buildClearing(bag: Bag, root: Group) {
         P.sphere(0.07, '#3A302E', { at: [sx - 0.05, 1.05, sz + sr * 0.84], scale: [1, 1.35, 0.4] }, 10),
       ],
       bag,
-      2,
     ),
   )
   root.add(blobShadow(0.65, bag).translateX(sx).translateZ(sz))
@@ -111,7 +110,6 @@ export function buildClearing(bag: Bag, root: Group) {
         ...[-0.4, 0, 0.35].map((k, i) => P.sphere(0.13 - i * 0.02, '#5E8C4E', { at: [lx + k * Math.cos(0.18), lr * 1.75, lz - k * Math.sin(0.18) + 0.02], scale: [1.6, 0.4, 1] }, 10)),
       ],
       bag,
-      2,
     ),
   )
   root.add(blobShadow(0.9, bag).translateX(lx).translateZ(lz))
@@ -133,7 +131,6 @@ export function buildClearing(bag: Bag, root: Group) {
         P.sphere(0.03, PAL.hotpink, { at: [0, 0.87, 0.42] }, 8),
       ],
       bag,
-      2,
     ),
   )
   root.add(den, blobShadow(0.8, bag).translateX(dx).translateZ(dz))
@@ -164,7 +161,7 @@ export function buildClearing(bag: Bag, root: Group) {
     small.push(P.cyl(0.018, 0.022, 0.08, '#F3E7DA', { at: [x, 0.04, z] }, 6))
     small.push(P.sphere(0.05, '#FF8FB8', { at: [x, 0.08, z], scale: [1, 0.55, 1] }, 10))
   }
-  root.add(solid(merge(small), bag, 1.2))
+  root.add(solid(merge(small), bag))
 }
 
 /** A stuck kit's tail, sticking out from its hiding place and wiggling (the help after 8 s): grey with dark rings,
@@ -176,11 +173,8 @@ export function kitTail(bag: Bag) {
   rings.push(P.sphere(0.064, '#5E5872', { at: [0.42, 0, 0], scale: [1.25, 1, 1] }, 12))
   const geo = bag.add(merge(rings))
   g.add(new Mesh(geo, bag.add(new MeshBasicMaterial({ vertexColors: true }))))
-  // (A hint, so it glows in the soft look too.)
-  glowLine('#E8F06A')
-  const hull = makeHull(geo, 2.5, '#E8F06A')
-  bag.add(hull.geometry)
-  g.add(hull)
+  canGlow(geo)
+  setGlow(g, '#E8F06A')
   g.visible = false
   return g
 }

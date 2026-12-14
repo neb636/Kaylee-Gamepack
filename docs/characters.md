@@ -53,8 +53,8 @@ pose (lean, settle); never jump between poses in one frame.
   Save and Attach, Ask agent sends who's on stage with a picture, Contact sheet runs `qa.art-pass`, eyes and light have
   "Ask agent to save", and a changed Kaylee, Mom or Dad GLB loads again beside the one before (`lab/models.ts`).
 - **New characters should look better than the ones already in the lab**, not match them: put a new one in a lineup
-  with the best of the existing cast and fix what looks weaker. Polish within the look (`docs/3d.md`: toon bands,
-  ink outlines): silhouette, proportions, shapes, where the bands fall, ink weight, color.
+  with the best of the existing cast and fix what looks weaker. Polish within the look (`docs/3d.md`: toon bands):
+  silhouette, proportions, shapes, where the bands fall, color.
 - **Eyes and brows: use `engine3d/characters/eyes.ts` for every new character.** Never build eyes or brows per
   character. Set them on the look: `eye: { style, color, width, height, iris, irisX, pupil, irisY, hood, cheek, tilt, spacing, y, lashes, brow }` (`EyeProps` in
   `look.ts`, `eye: {}` inherits the species default). The two styles are `painted` (the modelled Kaylee's, iris toward

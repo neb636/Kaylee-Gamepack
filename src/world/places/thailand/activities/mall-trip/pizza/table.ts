@@ -701,7 +701,7 @@ export class PizzaTable extends Stage {
     this.chins.add(e)
     const r = this.people[e].rig
     const [mx, my, mz] = r.face.mouth
-    const blob = solid(merge([P.sphere(0.022, CHEESE, { scale: [1.2, 0.8, 0.6] }), P.capsule(0.008, 0.035, CHEESE, { at: [0.008, -0.03, 0] })]), this.bag, 1.2)
+    const blob = solid(merge([P.sphere(0.022, CHEESE, { scale: [1.2, 0.8, 0.6] }), P.capsule(0.008, 0.035, CHEESE, { at: [0.008, -0.03, 0] })]), this.bag)
     blob.position.set(mx + 0.02, my - 0.12 * r.face.R, mz + 0.01)
     r.head.add(blob)
   }
@@ -752,7 +752,7 @@ export class PizzaTable extends Stage {
     }
     const r = this.nick.rig
     if (!this.nose) {
-      const n = solid(merge([P.sphere(0.03, CHEESE, { scale: [1.3, 0.7, 0.9] }), P.capsule(0.012, 0.11, CHEESE, { at: [0, -0.07, 0.01] }), P.sphere(0.02, CHEESE, { at: [0, -0.14, 0.012] })]), this.bag, 1.2)
+      const n = solid(merge([P.sphere(0.03, CHEESE, { scale: [1.3, 0.7, 0.9] }), P.capsule(0.012, 0.11, CHEESE, { at: [0, -0.07, 0.01] }), P.sphere(0.02, CHEESE, { at: [0, -0.14, 0.012] })]), this.bag)
       n.position.set(0, r.face.headY - 0.02 * r.face.R, 1.02 * r.face.R)
       r.head.add(n)
       this.nose = n
@@ -808,7 +808,7 @@ export class PizzaTable extends Stage {
     const ring = rings[this.worn]
     ring.visible = false
     const r = this.ji.rig
-    const b = solid(merge([P.torus(0.05, 0.017, '#E7A94B', { rot: [Math.PI / 2, 0, 0] })]), this.bag, 1.5)
+    const b = solid(merge([P.torus(0.05, 0.017, '#E7A94B', { rot: [Math.PI / 2, 0, 0] })]), this.bag)
     const k = this.worn++
     this.scene.add(b)
     b.position.copy(ring.getWorldPosition(new Vector3()))

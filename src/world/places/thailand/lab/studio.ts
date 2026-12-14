@@ -1,5 +1,5 @@
 // The character lab's 3D studio (#/world/characters): one character, or a lineup of them, standing on a soft floor in a
-// plain backdrop, in the house's exact look (toon bands, ink outlines, blob shadows). The camera orbits, pans and
+// plain backdrop, in the house's exact look (toon bands, blob shadows). The camera orbits, pans and
 // zooms; a turntable spins them; poses, actions and the photo poses play on everyone in the lineup; and it can hand back
 // a PNG of the view, a filmstrip of the last action, or little portraits for the variations popover.
 //
@@ -24,7 +24,6 @@ import type { Pose } from '../characters/types'
 import { CameraRig, type Shot } from '../../../engine3d/camera'
 import { Bag } from '../../../engine3d/dispose'
 import { blobShadow, merge, P, solid } from '../../../engine3d/geo'
-import { setOutlineResolution } from '../../../engine3d/outline'
 import { photoCamera, snapPhoto } from '../../../engine3d/photo'
 import { applyBands, makeLights } from '../../../engine3d/toon'
 import { TUNE } from '../../../engine3d/tune'
@@ -38,7 +37,7 @@ import { TOYS, type LabToy } from './toys'
 export type Tool = 'select' | 'pan' | 'look'
 export type ShotKind = 'body' | 'face' | 'lineup'
 export type Action = 'hop' | 'wave' | 'wiggle' | 'cheer' | 'heart' | 'silly'
-export type Hideable = 'outline' | 'shadow' | 'floor' | 'sun' | 'ambient'
+export type Hideable = 'shadow' | 'floor' | 'sun' | 'ambient'
 
 /** Seconds each action takes (the filmstrip spreads its frames over this, the loop waits this long plus a beat). */
 export const ACTION_SECS: Record<Action, number> = { hop: 0.8, wave: 1.5, wiggle: 0.7, cheer: 2.8, heart: 2.8, silly: 2.8 }
@@ -277,7 +276,7 @@ export class Studio implements World3D {
     let portrait: ReturnType<typeof eyePortrait>
     root.traverse((o) => {
       if (critter && o instanceof Group) portrait ??= eyePortrait(o)
-      if (o instanceof Mesh && !isBlob(o) && o.userData.hull === undefined) box.expandByObject(o)
+      if (o instanceof Mesh && !isBlob(o)) box.expandByObject(o)
     })
     const lift = critter ? Math.max(0, -box.min.y) : 0
     root.position.y += lift
@@ -330,7 +329,7 @@ export class Studio implements World3D {
     const sit = pose === 'sit'
     const seat = 0.3 * a.height
     if (sit && !a.stool) {
-      a.stool = solid(merge([P.cyl(0.2 * a.height, 0.18 * a.height, seat - 0.06, '#C9B5F7', { at: [0, (seat - 0.06) / 2, 0] }, 20), P.cyl(0.22 * a.height, 0.22 * a.height, 0.06, '#FF8FB8', { at: [0, seat - 0.03, 0] }, 20)]), a.bag, 2)
+      a.stool = solid(merge([P.cyl(0.2 * a.height, 0.18 * a.height, seat - 0.06, '#C9B5F7', { at: [0, (seat - 0.06) / 2, 0] }, 20), P.cyl(0.22 * a.height, 0.22 * a.height, 0.06, '#FF8FB8', { at: [0, seat - 0.03, 0] }, 20)]), a.bag)
       a.holder.add(a.stool)
     }
     if (a.stool) a.stool.visible = sit
@@ -357,14 +356,12 @@ export class Studio implements World3D {
     this.lights.ambient.visible = !off.has('ambient')
     this.scene.traverse((o) => {
       if (!(o instanceof Mesh)) return
-      if (o.userData.hull !== undefined) o.visible = !off.has('outline')
-      else if (o.userData.blob) o.visible = !off.has('shadow')
+      if (o.userData.blob) o.visible = !off.has('shadow')
     })
   }
 
-  /** The light sliders changed TUNE: the outlines' width is a shared uniform. */
+  /** The light sliders changed TUNE. */
   retune() {
-    setOutlineResolution(this.w, this.h)
     applyBands()
   }
 
@@ -443,7 +440,6 @@ export class Studio implements World3D {
     this.h = h
     // The lab's toolbar and line bar sit outside the canvas: nothing to keep clear at the top.
     this.rig.setSize(w, h, 0)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
 

@@ -99,7 +99,7 @@ function house(x: number, z: number, w: number, d: number, h: number, wall: stri
 function flag(bag: Bag, at: XZ, stripes: [string, number][], disc?: string) {
   const root = new Group()
   root.position.set(at[0], y(...at), at[1])
-  root.add(solid(merge([P.cyl(0.008, 0.008, 0.36, '#EDEAF2', { at: [0, 0.18, 0] }), P.sphere(0.014, PAL.gold, { at: [0, 0.365, 0] })]), bag, 1.5))
+  root.add(solid(merge([P.cyl(0.008, 0.008, 0.36, '#EDEAF2', { at: [0, 0.18, 0] }), P.sphere(0.014, PAL.gold, { at: [0, 0.365, 0] })]), bag))
   const cloth = new Group()
   cloth.position.set(0.006, 0.34, 0)
   const W = 0.17
@@ -113,7 +113,7 @@ function flag(bag: Bag, at: XZ, stripes: [string, number][], disc?: string) {
     return part
   })
   if (disc) parts.push(P.cyl(H * 0.16, H * 0.16, 0.012, disc, { at: [W / 2, -H / 2, 0], rot: [Math.PI / 2, 0, 0] }, 16))
-  cloth.add(solid(merge(parts), bag, 1.5))
+  cloth.add(solid(merge(parts), bag))
   root.add(cloth)
   return root
 }
@@ -123,7 +123,7 @@ export function buildDiorama(bag: Bag, net: Net<PlaceId>): Diorama {
   // ---- The toy tray round the board (the Thailand map's); Nan's ground is built below, once the trees are planted ----
   const W = BOARD.x1 - BOARD.x0
   const D = BOARD.z1 - BOARD.z0
-  root.add(solid(merge(trayParts(W, D, PAPER_Y + 0.07, 0.2, 0.55)), bag, 2))
+  root.add(solid(merge(trayParts(W, D, PAPER_Y + 0.07, 0.2, 0.55)), bag))
   const river = smoothLine(RIVER)
   // A bridge wherever a road crosses the river.
   const bridges: ReturnType<typeof P.box>[] = []
@@ -138,7 +138,7 @@ export function buildDiorama(bag: Bag, net: Net<PlaceId>): Diorama {
         i += 10
       }
     }
-  if (bridges.length) root.add(solid(merge(bridges), bag, 1.5))
+  if (bridges.length) root.add(solid(merge(bridges), bag))
 
   // ---- Mountains and trees on the hills, away from the roads, the river and the places (the Thailand map's) ----
   const away = (x: number, z: number, road = 0.12, place = 0.36) =>
@@ -171,7 +171,7 @@ export function buildDiorama(bag: Bag, net: Net<PlaceId>): Diorama {
     trees.push(...treeParts(x, y(x, z), z, s, i))
     shadows.push([x, z, 0.11 * s + 0.02])
   }
-  root.add(solid(merge(mountains), bag, 1.5), solid(merge(trees), bag, 1.5))
+  root.add(solid(merge(mountains), bag), solid(merge(trees), bag))
   const ids = Object.keys(PLACES) as PlaceId[]
   for (const id of ids) shadows.push([...modelAt(id), id === 'town' ? 0.42 : 0.3])
   const keep = [...ids.map((id) => [...modelAt(id), 0.33] as [number, number, number]), [RUNWAY.at[0], RUNWAY.at[1], 0.62] as [number, number, number], ...peaks]
@@ -180,14 +180,14 @@ export function buildDiorama(bag: Bag, net: Net<PlaceId>): Diorama {
   root.add(glints.mesh)
 
   // ---- The places ----
-  const placeGroup = (id: PlaceId, parts: ReturnType<typeof P.box>[], px = 2) => {
+  const placeGroup = (id: PlaceId, parts: ReturnType<typeof P.box>[]) => {
     const g = new Group()
     const [x, z] = modelAt(id)
     g.position.set(x, y(x, z), z)
     g.scale.setScalar(PLACE_SCALE)
     // (The parts are built in board coordinates: move them under the group's origin.)
     for (const p of parts) p.translate(-x, -y(x, z), -z)
-    g.add(solid(merge(parts), bag, px))
+    g.add(solid(merge(parts), bag))
     root.add(g)
     return g
   }
@@ -354,7 +354,7 @@ export function buildDiorama(bag: Bag, net: Net<PlaceId>): Diorama {
     mushrooms: placeGroup('mushrooms', shroom),
     rice: placeGroup('rice', rice),
     salt: placeGroup('salt', salt),
-    town: placeGroup('town', town, 1.5),
+    town: placeGroup('town', town),
     airport: placeGroup('airport', airport),
     lookout: placeGroup('lookout', lookout),
   } as Record<PlaceId, Group>
@@ -368,7 +368,7 @@ export function buildDiorama(bag: Bag, net: Net<PlaceId>): Diorama {
     P.box(0.02, 0.004, 0.07, '#FFFFFF', { at: [-0.07, 0.01, 0] }),
     P.box(0.13, 0.008, 0.002, PAL.hotpink, { at: [0, 0.006, 0.0225] }),
     P.box(0.13, 0.008, 0.002, PAL.hotpink, { at: [0, 0.006, -0.0225] }),
-  ]), bag, 1.5))
+  ]), bag))
   root.add(plane)
 
   // ---- The stamps over the stops (shown once she's done each one), facing the camera ----
@@ -385,7 +385,7 @@ export function buildDiorama(bag: Bag, net: Net<PlaceId>): Diorama {
       P.torus(0.105, 0.008, '#FFFFFF', { at: [0, 0.014, 0], rot: [Math.PI / 2, 0, 0] }),
       ...[-1, 1].map((s) => P.sphere(0.035, '#FFFFFF', { at: [s * 0.026, 0.016, -0.018], scale: [1, 0.3, 1] }, 10)),
       P.cone(0.058, 0.07, '#FFFFFF', { at: [0, 0.016, 0.022], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.3] }, 10),
-    ]), bag, 2))
+    ]), bag))
     g.add(face)
     g.visible = false
     root.add(g)
@@ -401,14 +401,14 @@ export function buildDiorama(bag: Bag, net: Net<PlaceId>): Diorama {
       P.sphere(0.12, '#FFFFFF', { at: [0.16, -0.02, 0.03], scale: [1.2, 0.75, 1] }),
       P.sphere(0.11, '#F4F1FA', { at: [-0.17, -0.03, -0.02], scale: [1.2, 0.75, 1] }),
       P.sphere(0.1, '#FFFFFF', { at: [0.04, 0.07, -0.05 + i * 0.01] }),
-    ]), bag, 2))
+    ]), bag))
     root.add(g)
     return g
   })
 
   // ---- The fish (it jumps when she taps the river), the buffalo in the paddies ----
   const fish = new Group()
-  fish.add(solid(merge([P.sphere(0.03, '#FF9AC0', { scale: [1.6, 1, 0.6] }), P.cone(0.025, 0.035, '#FF6FA8', { at: [-0.055, 0, 0], rot: [0, 0, Math.PI / 2], scale: [1, 1, 0.4] }, 6)]), bag, 1.5))
+  fish.add(solid(merge([P.sphere(0.03, '#FF9AC0', { scale: [1.6, 1, 0.6] }), P.cone(0.025, 0.035, '#FF6FA8', { at: [-0.055, 0, 0], rot: [0, 0, Math.PI / 2], scale: [1, 1, 0.4] }, 6)]), bag))
   fish.position.set(FISH[0], 0, FISH[1])
   fish.visible = false
   root.add(fish)
@@ -418,14 +418,14 @@ export function buildDiorama(bag: Bag, net: Net<PlaceId>): Diorama {
   buffalo.root.add(solid(merge([
     P.sphere(0.045, '#8E86A8', { at: [0, 0.055, 0], scale: [1.5, 1, 1] }),
     ...[[-0.04, -0.025], [0.04, -0.025], [-0.04, 0.025], [0.04, 0.025]].map(([dx, dz]) => P.cyl(0.01, 0.01, 0.04, '#6E6880', { at: [dx, 0.02, dz] }, 6)),
-  ]), bag, 1.5))
+  ]), bag))
   buffalo.head.position.set(0.07, 0.07, 0)
   buffalo.head.add(solid(merge([
     P.sphere(0.028, '#8E86A8', { at: [0.015, -0.005, 0] }),
     P.sphere(0.018, '#C9C1D9', { at: [0.035, -0.012, 0] }),
     // The horns point out to the sides (it faces +x), up and a little back.
     ...[-1, 1].map((s) => P.cone(0.008, 0.035, '#FFF4E6', { at: [0.0, 0.02, s * 0.03], rot: [s * 0.9, 0, 0.4] }, 6)),
-  ]), bag, 1.5))
+  ]), bag))
   buffalo.root.add(buffalo.head)
   root.add(buffalo.root)
 
@@ -438,7 +438,7 @@ export function buildDiorama(bag: Bag, net: Net<PlaceId>): Diorama {
     const x = LAOS_X + 0.12 + Math.sin(z * 2.3) * 0.03
     posts.push(P.cyl(0.01, 0.012, 0.06, '#FFFFFF', { at: [x, y(x, z) + 0.03, z] }, 6), P.cyl(0.0105, 0.0105, 0.012, '#E8404E', { at: [x, y(x, z) + 0.055, z] }, 6))
   }
-  root.add(solid(merge(posts), bag, 1))
+  root.add(solid(merge(posts), bag))
 
   // ---- The little Pajero ----
   const car = buildPajero(bag)

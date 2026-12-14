@@ -47,7 +47,6 @@ import { Bag } from '../../../../engine3d/dispose'
 import { FilmPlayer } from '../../../../engine3d/film'
 import { automated } from '../../../../engine3d/flags'
 import { merge, P, solid } from '../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { Particles } from '../../../../engine3d/particles'
 import { applyBands, makeLights } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
@@ -362,7 +361,7 @@ export class BubbleBathWorld implements World3D {
     raven.root.position.copy(RAVEN_AT)
     raven.root.rotation.y = -0.5
     // Its branch: a stub off the big cedar, with a tuft of needles at the end.
-    const stub = solid(merge([P.cyl(0.05, 0.08, 0.75, '#7A4434', { at: [RAVEN_AT.x + 0.2, RAVEN_AT.y - 0.03, RAVEN_AT.z - 0.05], rot: [0, 0, Math.PI / 2 - 0.12] }, 8), P.sphere(0.16, '#4C9457', { at: [RAVEN_AT.x - 0.2, RAVEN_AT.y + 0.02, RAVEN_AT.z - 0.05], scale: [1.3, 0.6, 1] }, 10)]), bag, 1.6)
+    const stub = solid(merge([P.cyl(0.05, 0.08, 0.75, '#7A4434', { at: [RAVEN_AT.x + 0.2, RAVEN_AT.y - 0.03, RAVEN_AT.z - 0.05], rot: [0, 0, Math.PI / 2 - 0.12] }, 8), P.sphere(0.16, '#4C9457', { at: [RAVEN_AT.x - 0.2, RAVEN_AT.y + 0.02, RAVEN_AT.z - 0.05], scale: [1.3, 0.6, 1] }, 10)]), bag)
     scene.add(stub, raven.root)
     this.raven = { ...raven, poke: -1 }
     this.skyCloud = new Group()
@@ -528,7 +527,6 @@ export class BubbleBathWorld implements World3D {
     this.h = h
     this.tall = h > w * 1.05
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
     if (this.stage !== 'sweater' && !this.act) this.maple.place(...(this.tall ? MAPLE_TALL : MAPLE_WIDE), 25)
   }

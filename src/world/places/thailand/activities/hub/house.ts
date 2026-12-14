@@ -22,7 +22,7 @@ import { ROAM, stickToGround, type RoamState } from '../../../../engine3d/roam'
 import { Bag } from '../../../../engine3d/dispose'
 import { NavGrid, type XZ } from '../../../../engine3d/nav'
 import { TapMarker } from '../../../../engine3d/marker'
-import { setHullHighlight, setOutlineResolution } from '../../../../engine3d/outline'
+import { GLOW, setGlow } from '../../../../engine3d/glow'
 import { applyBands, makeLights } from '../../../../engine3d/toon'
 import { THAI_TUNE } from '../../tune'
 import type { World3D } from '../../../../engine3d/View3D'
@@ -468,7 +468,7 @@ export class House implements World3D {
     this.highlight(id, true)
     this.renderer.domElement.style.cursor = id ? 'pointer' : 'default'
   }
-  /** Desktop: a hot-pink outline on whatever the mouse is over. */
+  /** Desktop: a hot-pink glow round whatever the mouse is over. */
   hoverAnchor(id: string | null) {
     if (id === this.hovered) return
     this.highlight(this.hovered, false)
@@ -478,9 +478,7 @@ export class House implements World3D {
   private highlight(id: string | null, on: boolean) {
     if (!id) return
     const obj = id.startsWith('family:') ? this.family.get(id.slice(7))?.root : this.kit.pokes.get(id)
-    obj?.traverse((o) => {
-      if ((o as { isMesh?: boolean }).isMesh && o.userData.hull !== undefined) setHullHighlight(o as never, on)
-    })
+    if (obj) setGlow(obj, on ? GLOW : null)
   }
 
   private ndc(x: number, y: number) {
@@ -829,15 +827,13 @@ export class House implements World3D {
     this.w = w
     this.h = h
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.layoutPhoto()
     this.rig.setShot(this.shot(), true)
   }
 
-  /** The ?debug panel changed TUNE or THAI_TUNE: re-apply the light bands, the outline width and the camera fit. */
+  /** The ?debug panel changed TUNE or THAI_TUNE: re-apply the light bands and the camera fit. */
   retune() {
     applyBands()
-    setOutlineResolution(this.w, this.h)
     this.rig.refit()
   }
 

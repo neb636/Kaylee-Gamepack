@@ -91,8 +91,8 @@ export class Airport extends Stage {
     this.rig.fov = 34
     // ---- The hall: floor, back wall, the belt and the x-ray, the screen on its stand ----
     scene.add(
-      solid(merge([P.box(10.5, 0.1, 14, '#F4EEFF', { at: [-1.6, -0.05, 3.5] }), ...Array.from({ length: 10 }, (_, i) => P.box(0.03, 0.005, 13.9, '#E2DAF6', { at: [-6.6 + i * 1.05, 0.002, 3.5] }))]), bag, 0),
-      solid(merge([P.box(10.5, 3.4, 0.2, '#FFF7F0', { at: [-1.6, 1.7, -3.45] }), P.box(10.5, 0.3, 0.22, PAL.lavender, { at: [-1.6, 3.2, -3.44] }), P.rbox(2.2, 0.6, 0.08, 0.06, PAL.sky, { at: [-3.6, 2.5, -3.34] }), P.rbox(2.2, 0.6, 0.08, 0.06, PAL.mint, { at: [0.8, 2.5, -3.34] })]), bag, 2),
+      solid(merge([P.box(10.5, 0.1, 14, '#F4EEFF', { at: [-1.6, -0.05, 3.5] }), ...Array.from({ length: 10 }, (_, i) => P.box(0.03, 0.005, 13.9, '#E2DAF6', { at: [-6.6 + i * 1.05, 0.002, 3.5] }))]), bag),
+      solid(merge([P.box(10.5, 3.4, 0.2, '#FFF7F0', { at: [-1.6, 1.7, -3.45] }), P.box(10.5, 0.3, 0.22, PAL.lavender, { at: [-1.6, 3.2, -3.44] }), P.rbox(2.2, 0.6, 0.08, 0.06, PAL.sky, { at: [-3.6, 2.5, -3.34] }), P.rbox(2.2, 0.6, 0.08, 0.06, PAL.mint, { at: [0.8, 2.5, -3.34] })]), bag),
       solid(
         merge([
           // The departure board: a dark panel with bright rows and little planes on it (no words), a clock beside it.
@@ -109,10 +109,9 @@ export class Airport extends Stage {
           ...[-6.4, 2.6].flatMap((x) => [P.cyl(0.24, 0.18, 0.6, '#C9B5F7', { at: [x, 0.3, -2.95] }), P.cyl(0.02, 0.02, 0.7, '#7FCB8F', { at: [x, 0.95, -2.95] }), ...[0, 1, 2, 3, 4].map((i) => P.sphere(0.09, i % 2 ? PAL.hotpink : '#FF9CC8', { at: [x + Math.sin(i * 1.3) * 0.14, 1.0 + i * 0.12, -2.95 + Math.cos(i * 1.3) * 0.1], scale: [1, 0.7, 0.5] })), ...[-1, 1].map((sx) => P.sphere(0.16, '#7FCB8F', { at: [x + sx * 0.14, 0.66, -2.95], scale: [1, 0.3, 0.55], rot: [0, 0, sx * 0.4] }))]),
         ]),
         bag,
-        2,
       ),
       // The apron outside: a lavender-grey tarmac with yellow lines.
-      solid(merge([P.box(30, 0.1, 22, '#C9C4DE', { at: [GLASS_X + 15, -0.06, 1] }), ...Array.from({ length: 6 }, (_, i) => P.box(1.6, 0.01, 0.16, PAL.butter, { at: [GLASS_X + 2 + i * 3, 0.002, 2.4] }))]), bag, 0),
+      solid(merge([P.box(30, 0.1, 22, '#C9C4DE', { at: [GLASS_X + 15, -0.06, 1] }), ...Array.from({ length: 6 }, (_, i) => P.box(1.6, 0.01, 0.16, PAL.butter, { at: [GLASS_X + 2 + i * 3, 0.002, 2.4] }))]), bag),
     )
     scene.add(
       solid(
@@ -131,7 +130,6 @@ export class Airport extends Stage {
           P.rbox(1.42, 0.98, 0.1, 0.05, PAL.ink, { at: [-0.1, 1.85, -1.27] }),
         ]),
         bag,
-        2,
       ),
     )
     // The belt's moving stripes.
@@ -151,13 +149,13 @@ export class Airport extends Stage {
     tex.needsUpdate = true
     // ---- The glass wall and its sliding doors ----
     const glass = bag.add(new MeshBasicMaterial({ color: '#CFEFFF', transparent: true, opacity: 0.3, depthWrite: false }))
-    scene.add(solid(merge([P.box(0.12, 3.4, 0.12, '#D8D2E6', { at: [GLASS_X, 1.7, -3.4] }), P.box(0.12, 0.12, 6.4, '#D8D2E6', { at: [GLASS_X, 3.35, -0.2] }), ...[-1.4, 2.2].map((z) => P.box(0.12, 3.4, 0.12, '#D8D2E6', { at: [GLASS_X, 1.7, z] }))]), bag, 1.5))
+    scene.add(solid(merge([P.box(0.12, 3.4, 0.12, '#D8D2E6', { at: [GLASS_X, 1.7, -3.4] }), P.box(0.12, 0.12, 6.4, '#D8D2E6', { at: [GLASS_X, 3.35, -0.2] }), ...[-1.4, 2.2].map((z) => P.box(0.12, 3.4, 0.12, '#D8D2E6', { at: [GLASS_X, 1.7, z] }))]), bag))
     scene.add(new Mesh(bag.add(P.box(0.03, 3.2, 1.9, '#FFFFFF', { at: [GLASS_X, 1.6, -2.4] })), glass))
     const door = (z: number) => {
       const g = new Group()
       g.position.set(GLASS_X, 0, z)
       g.add(new Mesh(bag.add(P.box(0.04, 2.6, 1.75, '#FFFFFF', { at: [0, 1.3, 0] })), glass))
-      g.add(solid(merge([P.box(0.06, 2.6, 0.06, '#D8D2E6', { at: [0, 1.3, z < 0.4 ? -0.88 : 0.88] }), P.box(0.06, 0.06, 1.75, '#D8D2E6', { at: [0, 2.6, 0] })]), bag, 1.5))
+      g.add(solid(merge([P.box(0.06, 2.6, 0.06, '#D8D2E6', { at: [0, 1.3, z < 0.4 ? -0.88 : 0.88] }), P.box(0.06, 0.06, 1.75, '#D8D2E6', { at: [0, 2.6, 0] })]), bag))
       scene.add(g)
       return g
     }
@@ -177,16 +175,16 @@ export class Airport extends Stage {
     scene.add(this.officer.root)
     this.officerLife = new FaceLife(this.officer, 'officer')
     // The stamp in his right hand, and her boarding pass waiting on the counter.
-    this.stamp = solid(merge([P.cyl(0.035, 0.03, 0.14, '#C99A6E', { at: [0, 0.08, 0] }), P.sphere(0.05, '#C99A6E', { at: [0, 0.16, 0] }), P.rbox(0.14, 0.05, 0.1, 0.015, PAL.hotpink, { at: [0, 0, 0] })]), bag, 1.5)
+    this.stamp = solid(merge([P.cyl(0.035, 0.03, 0.14, '#C99A6E', { at: [0, 0.08, 0] }), P.sphere(0.05, '#C99A6E', { at: [0, 0.16, 0] }), P.rbox(0.14, 0.05, 0.1, 0.015, PAL.hotpink, { at: [0, 0, 0] })]), bag)
     this.stamp.position.set(0.02, -0.26, 0.06)
     this.stamp.rotation.x = Math.PI
     this.officer.armR.add(this.stamp)
     this.pass = new Group()
     this.pass.position.set(1.32, 0.915, -0.4)
     this.pass.rotation.y = -0.2
-    this.pass.add(solid(merge([P.box(0.42, 0.012, 0.2, '#FFFFFF'), P.box(0.42, 0.014, 0.05, PAL.hotpink, { at: [0, 0.001, -0.075] }), ...[0, 1, 2].map((i) => P.box(0.1, 0.014, 0.012, '#C9C1E6', { at: [-0.12 + i * 0.12, 0.001, 0.0] }))]), bag, 1.5))
+    this.pass.add(solid(merge([P.box(0.42, 0.012, 0.2, '#FFFFFF'), P.box(0.42, 0.014, 0.05, PAL.hotpink, { at: [0, 0.001, -0.075] }), ...[0, 1, 2].map((i) => P.box(0.1, 0.014, 0.012, '#C9C1E6', { at: [-0.12 + i * 0.12, 0.001, 0.0] }))]), bag))
     this.pass.userData.pick = 'pass'
-    this.stampMark = solid(merge([P.cyl(0.06, 0.06, 0.016, PAL.hotpink, {}, 18), P.cyl(0.04, 0.04, 0.018, '#FFFFFF', {}, 18), P.sphere(0.022, PAL.hotpink, { scale: [1, 0.4, 1] })]), bag, 0)
+    this.stampMark = solid(merge([P.cyl(0.06, 0.06, 0.016, PAL.hotpink, {}, 18), P.cyl(0.04, 0.04, 0.018, '#FFFFFF', {}, 18), P.sphere(0.022, PAL.hotpink, { scale: [1, 0.4, 1] })]), bag)
     this.stampMark.position.set(0.1, 0.002, 0.03)
     this.stampMark.visible = false
     this.pass.add(this.stampMark)
@@ -194,13 +192,13 @@ export class Airport extends Stage {
     // The Thai flag on its pole by the glass wall: red, white, blue (twice as wide), white, red.
     this.flag = new Group()
     this.flag.position.set(3.0, 0, -2.9)
-    this.flag.add(solid(merge([P.cyl(0.03, 0.04, 2.9, '#D8D2E6', { at: [0, 1.45, 0] }), P.sphere(0.06, PAL.gold, { at: [0, 2.93, 0] }), P.cyl(0.18, 0.22, 0.1, '#D8D2E6', { at: [0, 0.05, 0] })]), bag, 1.5))
+    this.flag.add(solid(merge([P.cyl(0.03, 0.04, 2.9, '#D8D2E6', { at: [0, 1.45, 0] }), P.sphere(0.06, PAL.gold, { at: [0, 2.93, 0] }), P.cyl(0.18, 0.22, 0.1, '#D8D2E6', { at: [0, 0.05, 0] })]), bag))
     const cloth = new Group()
     cloth.position.set(0.03, 2.75, 0)
     cloth.add(solid(merge([['#E8434F', 0.06], ['#FFFFFF', 0.06], ['#2D4A9C', 0.12], ['#FFFFFF', 0.06], ['#E8434F', 0.06]].map(([c, h], i, all) => {
       const top = all.slice(0, i).reduce((a, [, hh]) => a + (hh as number), 0)
       return P.box(0.54, h as number, 0.02, c as string, { at: [0.27, -top - (h as number) / 2, 0] })
-    })), bag, 1.5))
+    })), bag))
     cloth.name = 'cloth'
     this.flag.add(cloth)
     this.flag.userData.pick = 'flag'

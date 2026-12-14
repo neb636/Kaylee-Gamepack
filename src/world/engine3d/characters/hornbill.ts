@@ -5,7 +5,6 @@
 // Body coordinates are in body heights H, the head's in head radii R.
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, TubeGeometry, Vector3 } from 'three'
 import { bake, P, sculpt, type PartOpts, type V3 } from '../geo'
-import { PAL } from '../toon'
 import { painted } from './fox'
 import type { Frame } from './animal'
 import type { Look } from './look'
@@ -85,10 +84,10 @@ function plume(color: string, len: number, wide: number, thick: number, bend: nu
 export function hornbillBody(look: Look) {
   const H = look.height
   const k: V3 = [H, H, H]
-  const outlined: BufferGeometry[] = []
+  const main: BufferGeometry[] = []
   const plain: BufferGeometry[] = []
   const v = new Vector3()
-  outlined.push(sculpt(look.fur, 48, (p) => {
+  main.push(sculpt(look.fur, 48, (p) => {
     const y = FOOT + (TOP - FOOT) * (p.y + 1) / 2
     skin(y, Math.atan2(p.x, p.z), 0, p)
   }, { scale: k }))
@@ -107,14 +106,14 @@ export function hornbillBody(look: Look) {
   const leg = look.ear ?? mix(look.dark, look.fur, 0.48)
   for (const s of [-1, 1]) {
     const x = s * 0.066
-    outlined.push(P.sphere(0.052 * H, look.fur, { at: [x * H, 0.162 * H, -0.004 * H], scale: [1, 1.15, 1.05] }, 24))
-    outlined.push(P.capsule(0.0175 * H, 0.1 * H, leg, { at: [x * H, 0.078 * H, -0.004 * H] }))
-    outlined.push(P.sphere(0.026 * H, leg, { at: [x * H, 0.024 * H, 0], scale: [1, 0.85, 1.1] }, 16))
+    main.push(P.sphere(0.052 * H, look.fur, { at: [x * H, 0.162 * H, -0.004 * H], scale: [1, 1.15, 1.05] }, 24))
+    main.push(P.capsule(0.0175 * H, 0.1 * H, leg, { at: [x * H, 0.078 * H, -0.004 * H] }))
+    main.push(P.sphere(0.026 * H, leg, { at: [x * H, 0.024 * H, 0], scale: [1, 0.85, 1.1] }, 16))
     for (const a of [-0.48, 0, 0.48]) {
       const len = a ? 0.062 : 0.074
-      outlined.push(P.capsule(0.0165 * H, len * H, leg, { at: [(x + Math.sin(a + s * 0.1) * (len / 2 + 0.012)) * H, 0.0175 * H, Math.cos(a + s * 0.1) * (len / 2 + 0.012) * H], rot: [Math.PI / 2, 0, -(a + s * 0.1)] }))
+      main.push(P.capsule(0.0165 * H, len * H, leg, { at: [(x + Math.sin(a + s * 0.1) * (len / 2 + 0.012)) * H, 0.0175 * H, Math.cos(a + s * 0.1) * (len / 2 + 0.012) * H], rot: [Math.PI / 2, 0, -(a + s * 0.1)] }))
     }
-    outlined.push(P.capsule(0.015 * H, 0.03 * H, leg, { at: [x * H, 0.017 * H, -0.035 * H], rot: [Math.PI / 2, 0, 0] }))
+    main.push(P.capsule(0.015 * H, 0.03 * H, leg, { at: [x * H, 0.017 * H, -0.035 * H], rot: [Math.PI / 2, 0, 0] }))
   }
 
   const o = look.outfit
@@ -124,19 +123,19 @@ export function hornbillBody(look: Look) {
     const cut: [number, number][] = [[0.226, 0.002], [0.218, 0.02], [0.222, 0.031], [0.236, 0.03], [0.258, 0.02], [0.285, 0.013]]
     for (let i = 1; i <= 12; i++) cut.push([0.285 + (0.506 - 0.285) * (i / 12), 0.013 - 0.003 * (i / 12)])
     cut.push([0.514, 0.002])
-    outlined.push(sheet(o.color, cut.length - 1, 48, true, (i, j, out) => {
+    main.push(sheet(o.color, cut.length - 1, 48, true, (i, j, out) => {
       skin(cut[i][0], (j / 48) * Math.PI * 2 - Math.PI, cut[i][1], out)
     }, { scale: k }))
-    outlined.push(P.torus((girth(0.506) + 0.013) * H, 0.013 * H, mix(o.color, '#FFFFFF', 0.6), { at: [0, 0.506 * H, sway(0.506) * H], rot: [Math.PI / 2, 0, 0], scale: [1, DEPTH, 1] }))
+    main.push(P.torus((girth(0.506) + 0.013) * H, 0.013 * H, mix(o.color, '#FFFFFF', 0.6), { at: [0, 0.506 * H, sway(0.506) * H], rot: [Math.PI / 2, 0, 0], scale: [1, DEPTH, 1] }))
     for (const y of [0.43, 0.36]) {
       skin(y, 0, 0.014, v)
       plain.push(P.sphere(0.0105 * H, '#FFE7A8', { at: [0, v.y * H, v.z * H], scale: [1, 1, 0.6] }, 12))
     }
   }
-  return { outlined, plain }
+  return { main, plain }
 }
 
-/** The strap's outline is drawn this much further from the camera (in H): the body hides it, so it only shows where the
+/** The strap's glow is drawn this much further from the camera (in H): the body hides it, so it only shows where the
  *  strap crosses the body's edge. */
 export const STRAP_SINK = 0.05
 
@@ -171,8 +170,10 @@ export function hornbillSatchel(look: Look) {
   const along = new Vector3()
   const out = new Vector3()
   const side = new Vector3()
-  /** A band along the cut, `half` wide each way, its height over the feathers `lift(u)` (u -1 to 1 across it). */
-  const band = (color: string, half: number, lift: (u: number) => number) => sheet(color, across, around, true, (i, j, p) => {
+  /** The strap's height over the feathers, `u` -1 to 1 across it. */
+  const face = (u: number) => (THICK + 0.005) * (1 - u ** 6) ** 0.5 - 0.005
+  // The strap: a band along the cut, HALF wide each way.
+  const strap = sheet(tan, across, around, true, (i, j, p) => {
     const c = mid[j]
     along.subVectors(mid[(j + 1) % around], mid[(j + around - 1) % around]).normalize()
     const a = Math.atan2(c.x, (c.z - sway(c.y)) / DEPTH)
@@ -182,14 +183,9 @@ export function hornbillSatchel(look: Look) {
     side.crossVectors(out, along).normalize()
     // Each point across the strap goes back onto the body, so its width hugs the curve; its rounded edges tuck in.
     const u = (i / across) * 2 - 1
-    p.copy(c).addScaledVector(side, u * half)
-    skin(p.y, Math.atan2(p.x, (p.z - sway(p.y)) / DEPTH), under + lift(u), p)
+    p.copy(c).addScaledVector(side, u * HALF)
+    skin(p.y, Math.atan2(p.x, (p.z - sway(p.y)) / DEPTH), under + face(u), p)
   }, { scale: k })
-  const face = (u: number) => (THICK + 0.005) * (1 - u ** 6) ** 0.5 - 0.005
-  const strap = band(tan, HALF, face)
-  // Its ink lies on the feathers as a band of its own, a touch wider, its edges tucked in: the outline hull of something
-  // this flat sinks into the chest and comes out ragged. (The strap's hull goes behind the body: `STRAP_SINK`.)
-  const ink = band(mix(PAL.ink, '#000000', 0.45), HALF + 0.0052, (u) => (Math.abs(u) > 0.99 ? -0.005 : 0.0035))
 
   // The bag, flat against the hip, turned to face out; its straps' ends go in under the flap.
   const y = 0.222
@@ -199,16 +195,15 @@ export function hornbillSatchel(look: Look) {
   /** A place on the bag: `x` along its width, `up` from its middle, `z` out from the body. */
   const on = (x: number, up: number, z: number): V3 => [(at.x + x * cos + z * sin) * H, (y + up) * H, (at.z - x * sin + z * cos) * H]
   const rot: V3 = [0, HIP, 0]
-  const outlined = [
+  const main = [
     P.rbox(0.16 * H, 0.13 * H, 0.07 * H, 0.02 * H, tan, { at: on(0, 0, 0), rot }),
     P.rbox(0.168 * H, 0.06 * H, 0.078 * H, 0.02 * H, flap, { at: on(0, 0.05, 0.002), rot }),
   ]
   const plain = [
-    ink,
     P.box(0.09 * H, 0.05 * H, 0.008 * H, '#FFFFFF', { at: on(0.01, 0.09, 0.006), rot: [0, HIP, 0.12] }),
     P.box(0.022 * H, 0.022 * H, 0.004 * H, '#FF6FAE', { at: on(0.034, 0.1, 0.011), rot: [0, HIP, 0.12] }),
   ]
-  return { outlined, plain, strap }
+  return { main, plain, strap }
 }
 
 /** A folded wing on its shoulder pivot (`s` 1: her left, our right): a long rounded blade down the body's side, its
@@ -287,7 +282,7 @@ function bill(t: number) {
 export function hornbillHead(look: Look, f: Frame, hat: boolean) {
   const { R, headY } = f
   const at = (x: number, y: number, z: number): V3 => [R * x, headY + R * y, R * z]
-  const outlined: BufferGeometry[] = [P.sphere(R, look.fur, { at: at(0, 0, 0) }, 48)]
+  const main: BufferGeometry[] = [P.sphere(R, look.fur, { at: at(0, 0, 0) }, 48)]
   const plain: BufferGeometry[] = []
 
   // The crest: spiky feathers on the crown, swept up and back, the biggest in the middle.
@@ -303,13 +298,13 @@ export function hornbillHead(look: Look, f: Frame, hat: boolean) {
         [0.15, 0.72, -0.34, 0.7, -1.12, -0.2],
         [0, 0.62, -0.58, 0.64, -1.45, 0],
       ]
-  for (const [x, y, z, len, back, side] of crest) outlined.push(plume(look.fur, len * R, 0.19 * R, 0.13 * R, 0.24, { at: at(x, y, z), rot: [back, 0, side] }))
+  for (const [x, y, z, len, back, side] of crest) main.push(plume(look.fur, len * R, 0.19 * R, 0.13 * R, 0.24, { at: at(x, y, z), rot: [back, 0, side] }))
   // Shaggy feathers at the nape and behind each cheek, pointing down and back.
   for (const s of [-1, 1]) {
-    outlined.push(plume(look.fur, 0.5 * R, 0.16 * R, 0.1 * R, -0.14, { at: at(s * 0.72, -0.3, -0.5), rot: [Math.PI + 0.42, 0, -s * 0.22] }))
-    outlined.push(plume(look.fur, 0.46 * R, 0.15 * R, 0.1 * R, -0.14, { at: at(s * 0.42, -0.36, -0.78), rot: [Math.PI + 0.62, 0, -s * 0.12] }))
+    main.push(plume(look.fur, 0.5 * R, 0.16 * R, 0.1 * R, -0.14, { at: at(s * 0.72, -0.3, -0.5), rot: [Math.PI + 0.42, 0, -s * 0.22] }))
+    main.push(plume(look.fur, 0.46 * R, 0.15 * R, 0.1 * R, -0.14, { at: at(s * 0.42, -0.36, -0.78), rot: [Math.PI + 0.62, 0, -s * 0.12] }))
   }
-  outlined.push(plume(look.fur, 0.5 * R, 0.16 * R, 0.1 * R, -0.14, { at: at(0, -0.34, -0.88), rot: [Math.PI + 0.7, 0, 0] }))
+  main.push(plume(look.fur, 0.5 * R, 0.16 * R, 0.1 * R, -0.14, { at: at(0, -0.34, -0.88), rot: [Math.PI + 0.7, 0, 0] }))
 
   // The white throat, from under the bill down to the bib, wide across the cheeks.
   plain.push(cap(f, look.light, [0, -0.84, 0.54], (a) => 1 / Math.hypot(Math.cos(a) / 0.98, Math.sin(a) / 0.6), 0.006))
@@ -386,5 +381,5 @@ export function hornbillHead(look: Look, f: Frame, hat: boolean) {
   })
   // (The halves swing from the corner of the mouth, so they stay together where they meet the face.)
   const hinge = bill(face - 0.04)
-  return { outlined, plain, beakTop: [top], beakTopPlain: [...nostrils, ...lips], jaw: [low], jawPlain: [inside, tongue], jawAt: at(0, hinge.y, hinge.z), mouth: at(0, bill(0.3).y, bill(0.3).z) }
+  return { main, plain, beakTop: [top], beakTopPlain: [...nostrils, ...lips], jaw: [low], jawPlain: [inside, tongue], jawAt: at(0, hinge.y, hinge.z), mouth: at(0, bill(0.3).y, bill(0.3).z) }
 }

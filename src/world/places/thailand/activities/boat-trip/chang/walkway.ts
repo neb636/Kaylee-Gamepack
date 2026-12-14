@@ -33,9 +33,9 @@ export function buildWalkway(bag: Bag): Walkway {
   const near = z + w / 2
   const far = z - w / 2
   // ---- Sand under it ----
-  root.add(solid(merge([P.box(len + 6, 0.012, 7, '#E6DCC6', { at: [mid, 0.007, z] }), ...groundScatter(xs, xe, z - 3.2, z + 3, 5, 0, 36)]), bag, 0))
+  root.add(solid(merge([P.box(len + 6, 0.012, 7, '#E6DCC6', { at: [mid, 0.007, z] }), ...groundScatter(xs, xe, z - 3.2, z + 3, 5, 0, 36)]), bag))
   // (Green patches in the sand, where the grass grows back.)
-  root.add(solid(merge(Array.from({ length: 7 }, (_, i) => P.cyl(0.7 + (i % 3) * 0.3, 0.7 + (i % 3) * 0.3, 0.01, i % 2 ? '#B9D98F' : '#A9CF84', { at: [xs + 1 + i * 2.1, 0.015, z - 2.2 - (i % 2) * 1.6 + (i % 3 ? 0 : 4.4)], scale: [1.6, 1, 0.8] }, 12))), bag, 0))
+  root.add(solid(merge(Array.from({ length: 7 }, (_, i) => P.cyl(0.7 + (i % 3) * 0.3, 0.7 + (i % 3) * 0.3, 0.01, i % 2 ? '#B9D98F' : '#A9CF84', { at: [xs + 1 + i * 2.1, 0.015, z - 2.2 - (i % 2) * 1.6 + (i % 3 ? 0 : 4.4)], scale: [1.6, 1, 0.8] }, 12))), bag))
   // ---- The planks, the posts under them, and the steps down ----
   const deck = [
     P.box(len, 0.1, w, PLANK_LIGHT, { at: [mid, y - 0.05, z] }),
@@ -47,7 +47,7 @@ export function buildWalkway(bag: Bag): Walkway {
     const sy = (y * (i + 1)) / WALK.steps
     deck.push(P.box((xs - x0) / WALK.steps + 0.02, sy, w, i % 2 ? PLANK : PLANK_LIGHT, { at: [sx, sy / 2, z] }))
   }
-  root.add(solid(merge(deck), bag, 1.5))
+  root.add(solid(merge(deck), bag))
   // ---- The rails: dark steel posts and handrails both sides, mesh panels along the far side ----
   const rail = []
   for (let x = xs; x <= xe + 0.01; x += 1.6)
@@ -60,7 +60,7 @@ export function buildWalkway(bag: Bag): Walkway {
     rail.push(P.cyl(0.035, 0.035, sl, STEEL, { at: [(x0 + xs) / 2, y / 2 + 0.95, pz], rot: [0, 0, Math.PI / 2 + Math.atan2(y, xs - x0)] }, 8))
     rail.push(P.cyl(0.035, 0.035, 0.95, STEEL, { at: [x0, 0.47, pz] }, 6))
   }
-  root.add(solid(merge(rail), bag, 1))
+  root.add(solid(merge(rail), bag))
   // The see-through steel mesh along the far side, between the handrail and the planks.
   root.add(meshPanel(bag, len, 0.86, [mid, y + 0.48, far]))
   // ---- Oil palms either side (the one she can shake has its own crown) ----
@@ -71,19 +71,19 @@ export function buildWalkway(bag: Bag): Walkway {
     // (A second row further back: none on the camera's side, where they'd stand in front of her.)
     palms.push(...oilPalm(px + 1.4, z - 6.5 - (i % 2) * 0.8, 5.4 + ((i + 1) % 3) * 0.5, i + 2, 0, true))
   }
-  root.add(solid(merge(palms), bag, 2))
+  root.add(solid(merge(palms), bag))
   const palm = new Group()
   palm.position.set(SHAKE_PALM.x, 0, SHAKE_PALM.z)
   palm.userData.pick = 'palm'
   const { trunk, crown: crownParts } = oilPalmParts(0, 0, SHAKE_PALM.h, 0.6)
-  palm.add(solid(merge(trunk), bag, 2))
+  palm.add(solid(merge(trunk), bag))
   const crown = new Group()
   crown.position.y = SHAKE_PALM.h
   crownParts.forEach((g) => g.translate(0, -SHAKE_PALM.h, 0))
-  crown.add(solid(merge(crownParts), bag, 2))
+  crown.add(solid(merge(crownParts), bag))
   palm.add(crown)
   root.add(palm)
-  const frond = solid(merge([P.box(0.4, 0.04, 1.8, FROND_DARK, {}), P.box(0.06, 0.05, 1.8, FROND, { at: [0, 0.02, 0] })]), bag, 1.5)
+  const frond = solid(merge([P.box(0.4, 0.04, 1.8, FROND_DARK, {}), P.box(0.06, 0.05, 1.8, FROND, { at: [0, 0.02, 0] })]), bag)
   frond.visible = false
   root.add(frond)
   // ---- The gecko on a post of the near rail: a bright lime lizard with a pink belly and big eyes (big enough to spot) ----
@@ -103,7 +103,6 @@ export function buildWalkway(bag: Bag): Walkway {
         ...[-1, 1].map((s) => P.sphere(0.012, '#FFB3D1', { at: [s * 0.032, 0.095, 0.09] }, 6)),
       ]),
       bag,
-      1,
     ),
   )
   root.add(gecko)
