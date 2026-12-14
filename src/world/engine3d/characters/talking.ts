@@ -123,8 +123,12 @@ export function talker(p: TalkParts): Talker {
     calm: 0,
     update(dt, level, toneNow) {
       const talking = level > 0.06
-      // (Nothing said and everything settled: leave the rig alone.)
-      if (!talking && still) return
+      // (Nothing said and everything settled: leave the rig alone, but for the jaw.)
+      if (!talking && still) {
+        // (A scene may open the jaw itself for a gasp, on top of this frame's: shut, it starts from nothing.)
+        p.open(0)
+        return
+      }
       t += dt
       const lively = 1 - 0.8 * Math.min(1, Math.max(0, talkerApi.calm))
       silent = talking ? 0 : silent + dt
