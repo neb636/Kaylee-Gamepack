@@ -1,42 +1,59 @@
 {
-  "title": "The Great Wall tortoise, rebuilt from your picture",
+  "title": "Two tortoises, rounder eyes",
   "checkIn": "fix",
-  "kaylee": "The little tortoise has a new look: a wide gentle face, big amber eyes, pebbly green skin and a proper ringed shell.",
-  "questions": [
-    "Is this the tortoise you want the others built from?",
-    "Should Grandma Taeng move onto it next?"
-  ],
+  "kaylee": "The Great Wall tortoise and Grandma Taeng have brighter eyes, gentler smiles and fewer spots.",
+  "questions": [],
   "reels": [
     {
-      "name": "tortoise",
+      "name": "tortoises-after",
       "moments": [
-        "#/world/characters/wall-tortoise?spin=1~9"
+        "#/world/characters/wall-tortoise?shot=face&spin=1&secs=6~6.5",
+        "#/world/characters/taeng?spin=1&secs=6~6.5"
       ]
     }
   ],
   "links": [
     {
-      "label": "Turn it round",
-      "hash": "#/world/characters/wall-tortoise"
+      "label": "Turn the tortoise",
+      "hash": "#/world/characters/wall-tortoise?shot=face&yaw=65&zoom=1.3"
+    },
+    {
+      "label": "Meet Grandma Taeng",
+      "hash": "#/world/characters/taeng"
     }
   ],
   "scenes": [
     {
-      "label": "The tortoise in the character lab",
-      "hash": "#/world/characters/wall-tortoise"
+      "label": "Turn the tortoise",
+      "hash": "#/world/characters/wall-tortoise?shot=face&yaw=65&zoom=1.3"
+    },
+    {
+      "label": "Meet Grandma Taeng",
+      "hash": "#/world/characters/taeng"
+    },
+    {
+      "label": "Nan Mountain Cup podium",
+      "hash": "#/world/thailand/nan-trip/podium?track=steps&place=2&cup=forest:1,steps:2"
     }
   ],
   "pictures": [
     {
-      "title": "Rounder eyes, narrower head",
-      "before": "pics/tortoise-eyes-old.jpg",
-      "after": "pics/tortoise-eyes-new.jpg",
-      "caption": "Front, three-quarter and side: the eyes now curve like balls, the head is slimmer and the mouth sits further back"
+      "title": "The eyes in profile",
+      "before": "pics/wall-tortoise-face-before-tile.jpg",
+      "after": "pics/wall-tortoise-face-after-tile.jpg",
+      "caption": "The amber eyes curve forward. The smile turns up a little more at the corners."
     },
     {
-      "title": "The whole tortoise",
-      "after": "pics/tortoise-angles.jpg",
-      "caption": "Front, three-quarter, side and back"
+      "title": "Fewer spots",
+      "before": "pics/wall-tortoise-body-before-tile.jpg",
+      "after": "pics/wall-tortoise-body-after-tile.jpg",
+      "caption": "The markings are lighter and leave more green showing across the back of his head."
+    },
+    {
+      "title": "Grandma Taeng",
+      "before": "pics/taeng-body-before-tile.jpg",
+      "after": "pics/taeng-body-after-tile.jpg",
+      "caption": "She keeps her pink blouse, white bun and gold glasses."
     }
   ]
 }
