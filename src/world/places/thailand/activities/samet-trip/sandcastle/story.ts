@@ -191,7 +191,7 @@ export class SandyStory {
       return P.sphere(0.07 + (i % 2) * 0.02, i % 2 ? '#E2C597' : '#EBD5AA', { at: [Math.cos(t) * r, 0.02, Math.sin(t) * r], scale: [1, 0.6, 1] }, 8)
     })
     this.hole = new Group()
-    this.hole.add(solid(merge([P.cyl(0.19, 0.2, 0.02, '#5E4630', { at: [0, 0.012, 0] }, 16), P.torus(0.2, 0.045, '#D2B383', { at: [0, 0.01, 0], rot: [Math.PI / 2, 0, 0] }), ...balls]), bag, 1))
+    this.hole.add(solid(merge([P.cyl(0.19, 0.2, 0.02, '#5E4630', { at: [0, 0.012, 0] }, 16), P.torus(0.2, 0.045, '#D2B383', { at: [0, 0.01, 0], rot: [Math.PI / 2, 0, 0] }), ...balls]), bag))
     this.hole.visible = false
     scene.add(this.hole)
     this.ga = C.a

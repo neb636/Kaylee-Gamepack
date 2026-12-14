@@ -34,10 +34,10 @@ export class Swimmer {
       P.sphere(0.06, '#FF9DB8', { at: [-0.2, 0.37, 0.27] }, 6),
       P.sphere(0.24, k.fur, { at: [0, 0.08, 0], scale: [1.2, 0.7, 1] }, 10),
     ])
-    this.root.add(solid(head, bag, 2))
-    this.root.add(solid(merge([P.torus(0.42, 0.15, k.ring, { at: [0, 0.05, 0], rot: [Math.PI / 2, 0, 0] }), P.torus(0.42, 0.155, '#FFFFFF', { at: [0, 0.05, 0], rot: [Math.PI / 2, 0, 0] }, Math.PI / 3)]), bag, 2))
+    this.root.add(solid(head, bag))
+    this.root.add(solid(merge([P.torus(0.42, 0.15, k.ring, { at: [0, 0.05, 0], rot: [Math.PI / 2, 0, 0] }), P.torus(0.42, 0.155, '#FFFFFF', { at: [0, 0.05, 0], rot: [Math.PI / 2, 0, 0] }, Math.PI / 3)]), bag))
     for (const [a, s] of [[this.arm, 1], [this.arm2, -1]] as const) {
-      a.add(solid(merge([P.capsule(0.07, 0.32, k.fur, { at: [0, 0.2, 0] })]), bag, 2))
+      a.add(solid(merge([P.capsule(0.07, 0.32, k.fur, { at: [0, 0.2, 0] })]), bag))
       a.position.set(s * 0.38, 0.12, 0)
       a.rotation.z = -s * 1.2
       this.root.add(a)
@@ -103,11 +103,10 @@ export class Tern {
           P.prism([[0, 0], [0.18, -0.32], [-0.18, -0.32]], 0.02, '#E4E6F0', { at: [0, 0, -0.42], rot: [Math.PI / 2, 0, 0] }),
         ]),
         bag,
-        1.5,
       ),
     )
     for (const [w, s] of [[this.wingL, 1], [this.wingR, -1]] as const) {
-      w.add(solid(P.prism([[0, -0.14], [0.85 * s, 0.05], [0.7 * s, 0.18], [0, 0.12]], 0.03, '#C9CCDD', { rot: [Math.PI / 2, 0, 0] }), bag, 1.5))
+      w.add(solid(P.prism([[0, -0.14], [0.85 * s, 0.05], [0.7 * s, 0.18], [0, 0.12]], 0.03, '#C9CCDD', { rot: [Math.PI / 2, 0, 0] }), bag))
       this.root.add(w)
     }
   }
@@ -164,7 +163,7 @@ export class Fish {
     for (let i = 0; i < n; i++) {
       const c = colors[i % colors.length]
       const g = new Group()
-      g.add(solid(merge([P.sphere(0.2, c, { scale: [0.55, 0.85, 1.5] }, 10), P.prism([[0, 0], [0.22, -0.2], [-0.22, -0.2]], 0.04, c, { at: [0, 0, -0.3], rot: [Math.PI / 2, 0, 0] }), P.sphere(0.035, PAL.ink, { at: [0.09, 0.06, 0.18] }, 6), P.sphere(0.035, PAL.ink, { at: [-0.09, 0.06, 0.18] }, 6)]), bag, 1.5))
+      g.add(solid(merge([P.sphere(0.2, c, { scale: [0.55, 0.85, 1.5] }, 10), P.prism([[0, 0], [0.22, -0.2], [-0.22, -0.2]], 0.04, c, { at: [0, 0, -0.3], rot: [Math.PI / 2, 0, 0] }), P.sphere(0.035, PAL.ink, { at: [0.09, 0.06, 0.18] }, 6), P.sphere(0.035, PAL.ink, { at: [-0.09, 0.06, 0.18] }, 6)]), bag))
       g.visible = false
       this.root.add(g)
       this.fish.push({ g, x: 0, z: 0, h: 0, t: 1, dur: 1, hi: 1 })
@@ -206,12 +205,12 @@ export class BananaBoat {
   private riders: Group[] = []
   private offT = -1
   constructor(bag: Bag) {
-    this.boat.add(solid(merge([P.rbox(1.6, 0.6, 4, 0.25, '#FFFFFF', { at: [0, 0.2, 0] }), P.box(1.62, 0.12, 3.6, '#3F8FE8', { at: [0, 0.18, -0.1] }), P.rbox(1.0, 0.5, 0.9, 0.12, '#CFEFFF', { at: [0, 0.65, 0.4] }), P.sphere(0.25, '#E9B98A', { at: [0, 0.9, -0.5] }, 10)]), bag, 2))
-    this.banana.add(solid(merge([P.capsule(0.42, 3.2, '#FFD93D', { rot: [Math.PI / 2, 0, 0] }), P.cone(0.32, 0.6, '#8A6A3E', { at: [0, 0.1, 2.3], rot: [Math.PI / 2 - 0.4, 0, 0] }, 8), P.capsule(0.2, 2.8, '#FFC81F', { at: [0.55, -0.15, -0.2], rot: [Math.PI / 2, 0, 0] }), P.capsule(0.2, 2.8, '#FFC81F', { at: [-0.55, -0.15, -0.2], rot: [Math.PI / 2, 0, 0] })]), bag, 2))
+    this.boat.add(solid(merge([P.rbox(1.6, 0.6, 4, 0.25, '#FFFFFF', { at: [0, 0.2, 0] }), P.box(1.62, 0.12, 3.6, '#3F8FE8', { at: [0, 0.18, -0.1] }), P.rbox(1.0, 0.5, 0.9, 0.12, '#CFEFFF', { at: [0, 0.65, 0.4] }), P.sphere(0.25, '#E9B98A', { at: [0, 0.9, -0.5] }, 10)]), bag))
+    this.banana.add(solid(merge([P.capsule(0.42, 3.2, '#FFD93D', { rot: [Math.PI / 2, 0, 0] }), P.cone(0.32, 0.6, '#8A6A3E', { at: [0, 0.1, 2.3], rot: [Math.PI / 2 - 0.4, 0, 0] }, 8), P.capsule(0.2, 2.8, '#FFC81F', { at: [0.55, -0.15, -0.2], rot: [Math.PI / 2, 0, 0] }), P.capsule(0.2, 2.8, '#FFC81F', { at: [-0.55, -0.15, -0.2], rot: [Math.PI / 2, 0, 0] })]), bag))
     const furs = ['#F6D9C9', '#E9B98A', '#FFFFFF']
     for (let i = 0; i < 3; i++) {
       const r = new Group()
-      r.add(solid(merge([P.sphere(0.28, furs[i], { at: [0, 0.75, 0] }, 12), P.capsule(0.22, 0.25, i === 1 ? PAL.hotpink : '#FF9A3D', { at: [0, 0.3, 0] }), P.sphere(0.04, PAL.ink, { at: [0.1, 0.8, 0.25] }, 6), P.sphere(0.04, PAL.ink, { at: [-0.1, 0.8, 0.25] }, 6)]), bag, 2))
+      r.add(solid(merge([P.sphere(0.28, furs[i], { at: [0, 0.75, 0] }, 12), P.capsule(0.22, 0.25, i === 1 ? PAL.hotpink : '#FF9A3D', { at: [0, 0.3, 0] }), P.sphere(0.04, PAL.ink, { at: [0.1, 0.8, 0.25] }, 6), P.sphere(0.04, PAL.ink, { at: [-0.1, 0.8, 0.25] }, 6)]), bag))
       r.position.set(0, 0.3, 1 - i * 1.1)
       this.banana.add(r)
       this.riders.push(r)

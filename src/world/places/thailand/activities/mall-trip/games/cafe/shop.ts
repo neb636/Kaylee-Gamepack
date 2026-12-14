@@ -483,7 +483,7 @@ export class CafeStage extends Stage {
   private copyOf(id: ItemId | 'puff') {
     let t = this.models.get(id)
     if (!t) {
-      t = id === 'puff' ? solid(merge([P.sphere(0.09, '#FFFDF8', { at: [0, 0.06, 0], scale: [1, 0.7, 1] })]), this.bag, 1.5) : buildItem(id, this.bag)
+      t = id === 'puff' ? solid(merge([P.sphere(0.09, '#FFFDF8', { at: [0, 0.06, 0], scale: [1, 0.7, 1] })]), this.bag) : buildItem(id, this.bag)
       this.models.set(id, t)
     }
     return t.clone()
@@ -1535,5 +1535,5 @@ function solidBoard(wide: number, y: number, z: number, cx: number, bag: Bag) {
     P.box(wide, 0.05, 0.03, PAL.lavenderDark, { at: [cx, y - 0.01, z + 0.19] }),
     ...[-1, 1].map((sx) => P.cyl(0.025, 0.025, Math.max(0.02, y - 0.06), '#D8D2E6', { at: [cx + sx * (wide / 2 - 0.08), Math.max(0.01, (y - 0.06) / 2), z - 0.1] })),
   ]
-  return solid(merge(parts), bag, 2)
+  return solid(merge(parts), bag)
 }

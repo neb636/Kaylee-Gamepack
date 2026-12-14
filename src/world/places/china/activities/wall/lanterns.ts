@@ -5,7 +5,6 @@
 import { Group, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P } from '../../../../engine3d/geo'
-import { hullGeometry, instancedOutlineMaterial } from '../../../../engine3d/outline'
 import { toon } from '../../../../engine3d/toon'
 import type { Course } from './course'
 import type { LanternSpot } from './patterns'
@@ -46,7 +45,6 @@ const pt: [number, number, number] = [0, 0, 0]
 export class Lanterns {
   readonly root = new Group()
   private mesh: InstancedMesh
-  private hull: InstancedMesh
   readonly list: LiveLantern[] = []
   /** How many she has. */
   got = 0
@@ -55,11 +53,9 @@ export class Lanterns {
   constructor(bag: Bag) {
     const geo = bag.add(lanternShape())
     this.mesh = bag.add(new InstancedMesh(geo, toon('#ffffff', true), POOL))
-    this.hull = bag.add(new InstancedMesh(bag.add(hullGeometry(geo)), instancedOutlineMaterial(1.5), POOL))
-    this.hull.instanceMatrix = this.mesh.instanceMatrix
-    this.mesh.count = this.hull.count = 0
-    this.mesh.frustumCulled = this.hull.frustumCulled = false
-    this.root.add(this.mesh, this.hull)
+    this.mesh.count = 0
+    this.mesh.frustumCulled = false
+    this.root.add(this.mesh)
   }
 
   add(spots: LanternSpot[]) {
@@ -123,7 +119,7 @@ export class Lanterns {
       m4.compose(v, q, sc)
       this.mesh.setMatrixAt(n++, m4)
     }
-    this.mesh.count = this.hull.count = n
+    this.mesh.count = n
     this.mesh.instanceMatrix.needsUpdate = true
   }
 }

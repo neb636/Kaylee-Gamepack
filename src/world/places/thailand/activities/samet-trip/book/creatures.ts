@@ -1112,7 +1112,7 @@ export class Wildlife {
   private branch(bag: Bag, from: Vector3, to: Vector3) {
     const d = to.clone().sub(from)
     const len = d.length()
-    const g = solid(merge([P.cyl(0.05, 0.1, len, '#8C6A4D', { at: [0, len / 2, 0] }, 6), P.sphere(0.45, '#5AA85E', { at: [0, len + 0.1, 0.25], scale: [1.2, 0.6, 1] }, 8)]), bag, 2)
+    const g = solid(merge([P.cyl(0.05, 0.1, len, '#8C6A4D', { at: [0, len / 2, 0] }, 6), P.sphere(0.45, '#5AA85E', { at: [0, len + 0.1, 0.25], scale: [1.2, 0.6, 1] }, 8)]), bag)
     g.position.copy(from)
     g.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), d.normalize())
     this.root.add(g)

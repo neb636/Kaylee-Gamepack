@@ -46,7 +46,6 @@ export function puffCloud(bag: Bag, s = 1, rain = false): Group {
       P.sphere(0.13 * s, c, { at: [-0.48 * s, -0.07 * s, 0], scale: [1, 0.7, 0.9] }, 9),
     ]),
     bag,
-    1.5,
   )
 }
 

@@ -157,7 +157,7 @@ export class ChutesBoard {
       this.root.add(top)
     }
     terrain.push(P.cyl(0.044, 0.046, 0.02, '#FFF8DF', { at: [START.x, BASE - 0.01, START.z] }, 24))
-    this.root.add(toy((terrain), bag, 0.7))
+    this.root.add(toy((terrain), bag))
     // Golden ladder rails follow a genuine upward slope, with rungs above the terraces.
     for (const [from, to] of Object.entries(LADDERS)) {
       const curve = ladderCurve(+from, to),
@@ -176,12 +176,12 @@ export class ChutesBoard {
         const p = curve.getPointAt(i / count)
         parts.push(P.cyl(0.004, 0.004, 0.053, '#FFE398', { at: [p.x, p.y - 0.004, p.z], rot: [0, 0, Math.PI / 2] }, 8))
       }
-      const ladder = toy((parts), bag, 0.9)
+      const ladder = toy((parts), bag)
       ladder.userData.pick = `trip:table:chutes:ladder:${from}`
       this.root.add(ladder)
     }
     for (const from of Object.keys(CHUTES)) {
-      const slide = toy((chuteParts(+from)), bag, 0.8)
+      const slide = toy((chuteParts(+from)), bag)
       slide.userData.pick = `trip:table:chutes:slide:${from}`
       this.root.add(slide)
     }
@@ -278,7 +278,7 @@ function buildLookout(bag: Bag) {
     return [Math.sin(a) * r, 0.118 + Math.cos(a) * r]
   })
   parts.push(P.prism(star, 0.012, PAL.gold))
-  return toy((parts), bag, 1)
+  return toy((parts), bag)
 }
 
 function paintRow(row: number) {

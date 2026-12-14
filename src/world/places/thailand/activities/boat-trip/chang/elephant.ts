@@ -86,12 +86,11 @@ export class Elephant {
           ...(spot.id === 'khanom' ? [] : [P.sphere(0.5, c.dark, { at: [0, 3.0, -0.4], scale: [1.2, 0.4, 1.3] }, 10)]),
         ]),
         bag,
-        2.5,
       ),
     )
     // The belly: inside the body at first, it pokes out as she feeds them.
     this.belly.position.set(0, 1.6, 0.15)
-    this.belly.add(solid(P.sphere(1.05, c.hide, { scale: [1, 0.78, 1.15] }, 16), bag, 2.5))
+    this.belly.add(solid(P.sphere(1.05, c.hide, { scale: [1, 0.78, 1.15] }, 16), bag))
     this.body.add(this.belly)
     // ---- The head: two domes on top, pink cheeks, a lower lip; tusks or a tuft ----
     this.head.position.set(0, 2.62, 1.55)
@@ -117,7 +116,6 @@ export class Elephant {
           }),
         ],
         bag,
-        2.5,
       ),
     )
     this.eyes = toyEyes(this.head, bag, spot.id, { R: 1, x: 0.455, y: 0.123, size: 0.187 }, o.eye)
@@ -140,7 +138,6 @@ export class Elephant {
             ...[0.3, 0.55, 0.95, 1.2, 1.55].map((a, i) => P.sphere(0.035 + (i % 3) * 0.018, FRECKLE, { at: [s * (0.56 + Math.sin(a) * (0.66 + (i % 2) * 0.07)), -0.08 - Math.cos(a) * (0.82 + (i % 2) * 0.06), 0.13] }, 5)),
           ],
           bag,
-          2.5,
         ),
       )
       this.head.add(g)
@@ -150,7 +147,7 @@ export class Elephant {
     const r = spot.s
     this.trunk = makeTrunk(bag, this.trunkRoot(new Vector3()), spot.trunk, SEGMENTS, 0.31 * r + 0.04, 0.09 * r + 0.05, c.hide, c.dark, TIP)
     // A chocolate moustache on the tip (Khanom, after a sneaky sip).
-    this.stache = solid(P.sphere((0.09 * r + 0.05) * 1.3, '#7A4A2E', { scale: [1.15, 0.8, 1.15] }, 10), bag, 0)
+    this.stache = solid(P.sphere((0.09 * r + 0.05) * 1.3, '#7A4A2E', { scale: [1.15, 0.8, 1.15] }, 10), bag)
     this.stache.position.y = this.trunk.geo
     this.stache.visible = false
     this.trunk.parts[SEGMENTS - 1].add(this.stache)

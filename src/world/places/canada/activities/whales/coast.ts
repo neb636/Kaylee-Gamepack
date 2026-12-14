@@ -71,7 +71,7 @@ function isle(s: Isle, bag: Bag, seed: number) {
     const z = Math.sin(a) * r
     parts.push(P.cyl(0.25, 0.32, 1.4, '#6E5243', { at: [x, s.h + 0.6, z] }, 6), P.cone(1.6 + h * 0.12, h, c, { at: [x, s.h + 1 + h / 2, z] }, 8))
   }
-  const g = solid(merge(parts), bag, 2.5)
+  const g = solid(merge(parts), bag)
   g.position.set(s.x, 0, s.z)
   return g
 }
@@ -112,7 +112,7 @@ function seaLionLedge(s: Isle, bag: Bag) {
     colors.setXYZ(i, tint.r, tint.g, tint.b)
   }
   stone.computeVertexNormals()
-  return solid(stone, bag, 1.5, '#4F4C52')
+  return solid(stone, bag)
 }
 
 const KELP_BLADES = ['#9C8E38', '#8A8A3A', '#A89842', '#7E8237']
@@ -153,8 +153,8 @@ export function buildCoast(bag: Bag): Coast {
     const h = 7 + rand() * 7
     town.push(P.cone(2 + h * 0.13, h, CEDAR[i % 3], { at: [x, 1.8 + h / 2, z] }, 8))
   }
-  land.add(solid(merge(town), bag, 2.5))
-  // The hills behind the town and the mountains of Vancouver Island all round the far sea (misty, no outline).
+  land.add(solid(merge(town), bag))
+  // The hills behind the town and the mountains of Vancouver Island all round the far sea (misty).
   const far: BufferGeometry[] = []
   for (let i = 0; i < 9; i++) far.push(P.sphere(40 + rand() * 20, '#7FAF92', { at: [-240 + i * 60, -10, SHORE_Z + 80 + rand() * 30], scale: [1.3, 0.55, 0.8] }, 12))
   for (let i = 0; i < 26; i++) {
@@ -164,7 +164,7 @@ export function buildCoast(bag: Bag): Coast {
     const h = 60 + rand() * 90
     far.push(P.cone(70 + rand() * 50, h, i % 2 ? '#A8B6D1' : '#B5BFD9', { at: [Math.sin(a) * r, h / 2 - 8, -Math.cos(a) * r - 30] }, 7))
   }
-  land.add(solid(merge(far), bag, 0))
+  land.add(solid(merge(far), bag))
 
   // ---- The dock and the moored boats.
   const dockLen = DOCK.z0 - DOCK.z1
@@ -172,14 +172,14 @@ export function buildCoast(bag: Bag): Coast {
   for (let z = DOCK.z1 + 1; z < DOCK.z0; z += 4) dock.push(P.cyl(0.18, 0.18, 2.6, '#8C6A55', { at: [DOCK.x - DOCK.w / 2 + 0.2, 0, z] }, 6), P.cyl(0.18, 0.18, 2.6, '#8C6A55', { at: [DOCK.x + DOCK.w / 2 - 0.2, 0, z] }, 6))
   // (Fishing boats: a red and a navy hull, each with a butter wheelhouse, nothing like ice.)
   dock.push(...fishingBoat(DOCK.x + 4.2, 77, '#E8443F', PAL.butter), ...fishingBoat(DOCK.x + 4.4, 83.2, '#4E6A9C', PAL.butter))
-  land.add(solid(merge(dock), bag, 2))
+  land.add(solid(merge(dock), bag))
 
   // ---- The islands and points.
   ISLES.forEach((s, i) => land.add(s === SEALION_ROCK ? seaLionLedge(s, bag) : isle(s, bag, 40 + i)))
 
   // ---- The lighthouse: white with red bands, a lamp on top and a beam that turns.
   const lhY = ISLES[0].h - 0.2
-  const lh = solid(merge([P.cyl(1.1, 1.5, 8, '#FFFFFF', { at: [0, 4, 0] }, 14), P.cyl(1.15, 1.25, 1.2, '#E8443F', { at: [0, 5, 0] }, 14), P.cyl(1.4, 1.4, 0.3, '#E8443F', { at: [0, 8.1, 0] }, 14), P.cyl(0.9, 0.9, 1.4, '#FFF6C8', { at: [0, 8.9, 0] }, 12), P.cone(1.2, 1.2, '#E8443F', { at: [0, 10.2, 0] }, 12)]), bag, 2.5)
+  const lh = solid(merge([P.cyl(1.1, 1.5, 8, '#FFFFFF', { at: [0, 4, 0] }, 14), P.cyl(1.15, 1.25, 1.2, '#E8443F', { at: [0, 5, 0] }, 14), P.cyl(1.4, 1.4, 0.3, '#E8443F', { at: [0, 8.1, 0] }, 14), P.cyl(0.9, 0.9, 1.4, '#FFF6C8', { at: [0, 8.9, 0] }, 12), P.cone(1.2, 1.2, '#E8443F', { at: [0, 10.2, 0] }, 12)]), bag)
   lh.position.set(LIGHTHOUSE.x, lhY, LIGHTHOUSE.z)
   land.add(lh)
   const lamp = new Group()
@@ -197,7 +197,7 @@ export function buildCoast(bag: Bag): Coast {
   // ---- The eagle's dead tree on the east point.
   const et = EAGLE_TREE
   const ey = ISLES[1].h - 0.2
-  const tree = solid(merge([P.cyl(0.3, 0.45, 9, '#B9AAA0', { at: [0, 4.5, 0] }, 7), P.cyl(0.12, 0.18, 3.2, '#B9AAA0', { at: [1.2, 7, 0], rot: [0, 0, -1] }, 6), P.cyl(0.1, 0.15, 2.6, '#B9AAA0', { at: [-1, 8, 0.2], rot: [0, 0, 0.9] }, 6), P.cyl(0.1, 0.14, 2, '#B9AAA0', { at: [0.2, 9.4, 0.5], rot: [0.5, 0, -0.3] }, 6)]), bag, 2)
+  const tree = solid(merge([P.cyl(0.3, 0.45, 9, '#B9AAA0', { at: [0, 4.5, 0] }, 7), P.cyl(0.12, 0.18, 3.2, '#B9AAA0', { at: [1.2, 7, 0], rot: [0, 0, -1] }, 6), P.cyl(0.1, 0.15, 2.6, '#B9AAA0', { at: [-1, 8, 0.2], rot: [0, 0, 0.9] }, 6), P.cyl(0.1, 0.14, 2, '#B9AAA0', { at: [0.2, 9.4, 0.5], rot: [0.5, 0, -0.3] }, 6)]), bag)
   tree.position.set(et.x, ey, et.z)
   land.add(tree)
   const eagle = new Vector3(et.x + 2.3, ey + 7.8, et.z)
@@ -214,7 +214,7 @@ export function buildCoast(bag: Bag): Coast {
   const ts = TIDE_SHELF
   const shelfTop = ts.h - 0.4
   const pool = new Vector3(ts.x, shelfTop + 0.02, ts.z)
-  land.add(solid(merge([P.cyl(ts.r * 0.62, ts.r * 0.62, 0.06, '#8FDCE3', { at: [ts.x, shelfTop + 0.01, ts.z] }, 16), P.sphere(0.5, ROCK_DARK, { at: [ts.x + 1.2, shelfTop + 0.1, ts.z - 1.4], scale: [1, 0.5, 1] }, 8)]), bag, 1.5))
+  land.add(solid(merge([P.cyl(ts.r * 0.62, ts.r * 0.62, 0.06, '#8FDCE3', { at: [ts.x, shelfTop + 0.01, ts.z] }, 16), P.sphere(0.5, ROCK_DARK, { at: [ts.x + 1.2, shelfTop + 0.1, ts.z - 1.4], scale: [1, 0.5, 1] }, 8)]), bag))
   const stars: [number, number, number, number][] = [
     [-1.9, 0.06, 0.6, 0.5],
     [0.4, 0.06, 2.0, 1.2],
@@ -228,16 +228,16 @@ export function buildCoast(bag: Bag): Coast {
   ]
   // ---- The raven's post: a tall mooring post at the end of the dock.
   const raven = new Vector3(DOCK.x + DOCK.w / 2 - 0.1, 2.2, DOCK.z1 + 0.4)
-  land.add(solid(merge([P.cyl(0.24, 0.26, 2.6, '#8C6A55', { at: [raven.x, 0.9, raven.z] }, 8), P.cyl(0.28, 0.28, 0.12, '#6E5243', { at: [raven.x, 2.2, raven.z] }, 8)]), bag, 2))
+  land.add(solid(merge([P.cyl(0.24, 0.26, 2.6, '#8C6A55', { at: [raven.x, 0.9, raven.z] }, 8), P.cyl(0.28, 0.28, 0.12, '#6E5243', { at: [raven.x, 2.2, raven.z] }, 8)]), bag))
   // ---- The puffins' stack.
   const puffin = new Vector3(PUFFIN_ROCK.x + 0.8, PUFFIN_ROCK.h - 0.35, PUFFIN_ROCK.z + 2.2)
 
   // ---- The surf: a long white curl breaking on the big island's beach (the sand on its west side).
-  const beach = solid(merge([P.cyl(BIG_ISLE.r + 3, BIG_ISLE.r + 4, 0.8, SAND, { at: [0, 0, 0] }, 20)]), bag, 2)
+  const beach = solid(merge([P.cyl(BIG_ISLE.r + 3, BIG_ISLE.r + 4, 0.8, SAND, { at: [0, 0, 0] }, 20)]), bag)
   beach.position.set(BIG_ISLE.x, -0.1, BIG_ISLE.z)
   land.add(beach)
   const surf = new Group()
-  surf.add(solid(merge([P.capsule(0.55, SURF.len, '#FFFFFF', { rot: [Math.PI / 2, 0, 0], scale: [1.3, 1, 1] }), P.capsule(0.4, SURF.len - 1, '#BFF0F2', { at: [-0.5, -0.15, 0], rot: [Math.PI / 2, 0, 0] })]), bag, 2))
+  surf.add(solid(merge([P.capsule(0.55, SURF.len, '#FFFFFF', { rot: [Math.PI / 2, 0, 0], scale: [1.3, 1, 1] }), P.capsule(0.4, SURF.len - 1, '#BFF0F2', { at: [-0.5, -0.15, 0], rot: [Math.PI / 2, 0, 0] })]), bag))
   surf.position.set(SURF.x, 0.1, SURF.z)
   land.add(surf)
 
@@ -264,13 +264,13 @@ export function buildCoast(bag: Bag): Coast {
     c.stalks.push(P.cyl(0.08, 0.1, -FLOOR_Y, '#8E7E36', { at: [x, FLOOR_Y / 2, z] }, 5), ...[0, 1, 2, 3].map((j) => P.rbox(0.35, 1.4, 0.04, 0.05, '#A39242', { at: [x + 0.25 * (j % 2 ? 1 : -1), FLOOR_Y * (0.2 + j * 0.2), z], rot: [0, j + b, (j % 2 ? -1 : 1) * 0.5] })))
   }
   clumps.forEach((c, i) => {
-    const top = solid(merge(c.tops), bag, 1.5)
+    const top = solid(merge(c.tops), bag)
     top.position.set(KELP.x, 0, KELP.z)
     land.add(top)
     // (The stalks lean from the sea floor.)
     const stalk = new Group()
     stalk.position.set(KELP.x, FLOOR_Y, KELP.z)
-    const g = solid(merge(c.stalks), bag, 1.2)
+    const g = solid(merge(c.stalks), bag)
     g.position.y = -FLOOR_Y
     stalk.add(g)
     under.add(stalk)
@@ -285,7 +285,7 @@ export function buildCoast(bag: Bag): Coast {
     const r = 0.8 + rand() * 2.2
     floor.push(P.sphere(r, i % 3 ? '#9DA9B8' : '#B7A6C9', { at: [x, FLOOR_Y, z], scale: [1, 0.5, 1] }, 8))
   }
-  under.add(solid(merge(floor), bag, 0))
+  under.add(solid(merge(floor), bag))
   const ceiling = new Mesh(bag.add(new PlaneGeometry(900, 900)), bag.add(new MeshBasicMaterial({ color: new Color('#9FE6EE'), transparent: true, opacity: 0.85, side: DoubleSide, depthWrite: false })))
   ceiling.rotation.x = Math.PI / 2
   ceiling.position.y = -0.03

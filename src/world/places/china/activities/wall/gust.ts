@@ -77,7 +77,7 @@ export class FengFeng {
     for (const [x, y, z, r, c] of PUFFS) {
       const g = new Group()
       g.position.set(x, y, z)
-      g.add(solid(P.sphere(r, c, {}, 28), bag, 3))
+      g.add(solid(P.sphere(r, c, {}, 28), bag))
       this.body.add(g)
       this.puffs.push(g)
     }
@@ -85,7 +85,7 @@ export class FengFeng {
     for (const s of [-1, 1]) {
       const g = new Group()
       g.position.set(...onBall(s * 0.16, -0.075, 0.22))
-      g.add(solidMix([P.sphere(0.1, WHITE, {}, 22)], [P.sphere(0.06, CHEEK, { at: [s * 0.01, -0.004, 0.084], scale: [1.3, 0.8, 0.35] }, 16)], bag, 2.5))
+      g.add(solidMix([P.sphere(0.1, WHITE, {}, 22)], [P.sphere(0.06, CHEEK, { at: [s * 0.01, -0.004, 0.084], scale: [1.3, 0.8, 0.35] }, 16)], bag))
       this.body.add(g)
       this.cheekPuffs.push(g)
     }
@@ -97,7 +97,7 @@ export class FengFeng {
       const [x, y, z] = onBall(s * EYE_X, EYE_Y, 0.302)
       const arc = new Group()
       arc.position.set(x, y - 0.005, z + 0.004)
-      arc.add(solidMix([], [P.torus(0.042, 0.011, INK, { rot: [0, 0, 0.15] }, Math.PI * 0.8)], bag, 0))
+      arc.add(solidMix([], [P.torus(0.042, 0.011, INK, { rot: [0, 0, 0.15] }, Math.PI * 0.8)], bag))
       arc.rotation.y = s * 0.39
       arc.rotation.z = Math.PI * 0.1
       arc.visible = false
@@ -109,14 +109,14 @@ export class FengFeng {
     const [, , mz] = onBall(0, MOUTH_Y, 0.302)
     this.smile = new Group()
     this.smile.position.set(0, MOUTH_Y + 0.016, mz)
-    this.smile.add(solidMix([], [P.torus(0.04, 0.01, MOUTH, { rot: [0, 0, Math.PI * 1.1] }, Math.PI * 0.8)], bag, 0))
+    this.smile.add(solidMix([], [P.torus(0.04, 0.01, MOUTH, { rot: [0, 0, Math.PI * 1.1] }, Math.PI * 0.8)], bag))
     this.open = new Group()
     this.open.position.set(0, MOUTH_Y - 0.004, mz - 0.004)
-    this.open.add(solidMix([], [P.sphere(0.048, MOUTH, { scale: [1, 0.8, 0.35] }, 16), P.sphere(0.028, TONGUE, { at: [0, -0.017, 0.008], scale: [1, 0.6, 0.4] }, 12)], bag, 0))
+    this.open.add(solidMix([], [P.sphere(0.048, MOUTH, { scale: [1, 0.8, 0.35] }, 16), P.sphere(0.028, TONGUE, { at: [0, -0.017, 0.008], scale: [1, 0.6, 0.4] }, 12)], bag))
     this.open.visible = false
     this.pursed = new Group()
     this.pursed.position.set(0, MOUTH_Y, mz + 0.01)
-    this.pursed.add(solid(P.torus(0.022, 0.013, '#E87A9A', {}), bag, 1.5))
+    this.pursed.add(solid(P.torus(0.022, 0.013, '#E87A9A', {}), bag))
     this.pursed.visible = false
     this.body.add(this.smile, this.open, this.pursed)
 

@@ -75,7 +75,6 @@ export class Birds {
           P.box(0.09, 0.02, 0.12, DARK, { at: [0, 0.16, -0.15], rot: [-0.5, 0, 0] }),
         ]),
         bag,
-        1.5,
       ),
     )
     const head = new Group()
@@ -89,14 +88,13 @@ export class Birds {
           ...[-1, 1].map((s) => P.sphere(0.006, '#FFFFFF', { at: [s * 0.053, 0.028, 0.073] }, 4)),
         ]),
         bag,
-        1.5,
       ),
     )
     body.add(head)
     const wings = [-1, 1].map((s) => {
       const w = new Group()
       w.position.set(s * 0.09, 0.15, 0.0)
-      w.add(solid(P.sphere(0.1, '#7E4E32', { at: [s * 0.08, 0, -0.02], scale: [1.0, 0.18, 0.75] }, 10), bag, 1.5))
+      w.add(solid(P.sphere(0.1, '#7E4E32', { at: [s * 0.08, 0, -0.02], scale: [1.0, 0.18, 0.75] }, 10), bag))
       body.add(w)
       return w
     }) as [Group, Group]

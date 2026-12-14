@@ -37,7 +37,7 @@ review/                  # (not in git) review pages; published to the review-pa
 - **Heavy libraries** (`three`, `perfect-freehand`) only inside a country folder or `src/world/engine3d/`, never from
   a file that loads at startup (`meta.ts`, `*sections.ts`, `puppets/index.ts`), so only that country downloads them
   (`scripts/check-heavy-imports.mjs`).
-- **Dependencies:** installed are `three` (3D: toon bands, ink outlines, blob shadows, no post-processing) and
+- **Dependencies:** installed are `three` (3D: toon bands, blob shadows, no post-processing) and
   `perfect-freehand` (finger strokes). Anything else: ask the user first, with what it enables that the SDK can't and
   what it costs.
 

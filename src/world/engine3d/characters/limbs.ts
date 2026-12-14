@@ -13,7 +13,7 @@ const tv2 = new Vector3()
 export class Bone {
   readonly g = new Group()
   constructor(bag: Bag, r: number, c: string, parent: Group) {
-    this.g.add(solid(merge([P.cyl(r, r * 0.9, 1, c, { at: [0, 0.5, 0] }, 10)]), bag, 2.5))
+    this.g.add(solid(merge([P.cyl(r, r * 0.9, 1, c, { at: [0, 0.5, 0] }, 10)]), bag))
     parent.add(this.g)
   }
   set(a: Vector3, b: Vector3) {

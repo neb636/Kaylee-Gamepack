@@ -29,7 +29,6 @@ import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { Driver, type Feel } from '../../../../engine3d/drive'
 import { Bag } from '../../../../engine3d/dispose'
 import { blobShadow, merge, P, solid } from '../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { Particles } from '../../../../engine3d/particles'
 import { applyBands, makeLights, PAL } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
@@ -427,7 +426,7 @@ export class RedCanoe implements World3D {
     scene.add(this.trout.root)
     // Ice chunks that fall off the glacier when she taps it.
     for (let i = 0; i < 5; i++) {
-      const g = solid(merge([P.rbox(0.9, 0.7, 0.8, 0.18, '#E6F6FD'), P.rbox(0.5, 0.3, 0.5, 0.1, '#BFE6F6', { at: [0.15, 0.3, 0.1] })]), bag, 1.8)
+      const g = solid(merge([P.rbox(0.9, 0.7, 0.8, 0.18, '#E6F6FD'), P.rbox(0.5, 0.3, 0.5, 0.1, '#BFE6F6', { at: [0.15, 0.3, 0.1] })]), bag)
       g.visible = false
       scene.add(g)
       this.chunks.push({ g, t: -1, x: 0, z: 0, vy: 0, y: 0, in: false })
@@ -495,7 +494,6 @@ export class RedCanoe implements World3D {
     this.h = h
     this.tall = h > w
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {

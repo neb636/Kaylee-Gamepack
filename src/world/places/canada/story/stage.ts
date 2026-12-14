@@ -29,7 +29,6 @@ import { CameraRig } from '../../../engine3d/camera'
 import { Letterbox } from '../../../engine3d/cinema'
 import { Bag } from '../../../engine3d/dispose'
 import { FilmPlayer, type Beat, type FilmState } from '../../../engine3d/film'
-import { setOutlineResolution } from '../../../engine3d/outline'
 import { Particles } from '../../../engine3d/particles'
 import { applyBands, makeLights } from '../../../engine3d/toon'
 import type { World3D } from '../../../engine3d/View3D'
@@ -254,7 +253,6 @@ export class StoryStage implements World3D {
     this.w = w
     this.h = h
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
   }
   setAnchorElements() {}
   get calm() {

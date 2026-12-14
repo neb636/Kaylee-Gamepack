@@ -9,7 +9,7 @@ import { roundSkirt } from '../../look/sea'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
-import { bergGeo, driftGeo, floeGeo, floeSkirt, ICE_BLUE, ICE_LINE, mountainGeo, rng, tableBergGeo } from '../../story/props'
+import { bergGeo, driftGeo, floeGeo, floeSkirt, ICE_BLUE, mountainGeo, rng, tableBergGeo } from '../../story/props'
 import { cx, DIVE_END, EDGE, ground, half, HOME, LOOKS, SHELF, SHELF_Y, SPOTS } from './course'
 
 /** Nothing is scattered this close (m) to someone standing on the snowbank. */
@@ -29,7 +29,7 @@ export function buildLand(bag: Bag) {
       far.push(mountainGeo(rr, h, Math.floor(r() * 99)).translate(cx(s) + lat, ground(Math.max(0, s), lat) - 3, -s - r() * 20))
     }
   }
-  g.add(solid(merge(far), bag, 2.5, ICE_LINE))
+  g.add(solid(merge(far), bag))
   const near = []
   for (let s = 6; s < EDGE - 6; s += 9) {
     for (const side of [-1, 1]) {
@@ -48,7 +48,7 @@ export function buildLand(bag: Bag) {
       }
     }
   }
-  g.add(solid(merge(near), bag, 2.5))
+  g.add(solid(merge(near), bag))
   return g
 }
 
@@ -78,13 +78,12 @@ export function buildStation(bag: Bag) {
       ],
       [0.2, 1.1].map((x) => P.sphere(0.36, '#8FD0F5', { at: [x, 3, 1.41], scale: [1, 1, 0.12] }, 12)),
       bag,
-      2.5,
     ),
   )
   // The flag: pink with a gold star (nobody owns Antarctica), hinged at the pole.
   const flag = new Group()
   flag.position.set(3, 4.55, 2.2)
-  flag.add(solidMix([P.box(1.5, 0.9, 0.04, PAL.pink, { at: [0.78, 0, 0] })], [P.cone(0.24, 0.02, PAL.gold, { at: [0.78, 0, 0.03], rot: [Math.PI / 2, 0, 0] }, 5)], bag, 2))
+  flag.add(solidMix([P.box(1.5, 0.9, 0.04, PAL.pink, { at: [0.78, 0, 0] })], [P.cone(0.24, 0.02, PAL.gold, { at: [0.78, 0, 0.03], rot: [Math.PI / 2, 0, 0] }, 5)], bag))
   hut.add(flag)
 
   // The scientist: an orange parka with a furry hood, goggles pushed up, big mittens.
@@ -114,12 +113,11 @@ export function buildStation(bag: Bag) {
         P.sphere(0.04, PAL.pink, { at: [-0.15, 1.47, 0.26], scale: [1, 0.6, 0.4] }, 8),
       ],
       bag,
-      2.5,
     ),
   )
   const arm = new Group()
   arm.position.set(0.34, 1.14, 0)
-  arm.add(solid(merge([P.capsule(0.09, 0.4, parka, { at: [0, 0.28, 0] }), P.sphere(0.13, PAL.mint, { at: [0, 0.6, 0] }, 10)]), bag, 2.5))
+  arm.add(solid(merge([P.capsule(0.09, 0.4, parka, { at: [0, 0.28, 0] }), P.sphere(0.13, PAL.mint, { at: [0, 0.6, 0] }, 10)]), bag))
   who.add(arm)
   return { hut, flag, who, arm }
 }
@@ -152,7 +150,7 @@ export function buildSea(bag: Bag, glow: (g: BufferGeometry) => Object3D) {
   bergs.push(P.box(260, 6, 150, '#FFFFFF', { at: [cx(HOME), SHELF_Y - 3.05, -(SHELF + 44 + 75)] }), P.box(260, 1.2, 0.4, ICE_BLUE, { at: [cx(HOME), SHELF_Y - 1.4, -(SHELF + 43.9)] }))
   for (const [dx, dz, rr, h, seed] of [[-60, 110, 26, 30, 1], [-8, 130, 34, 40, 2], [52, 105, 24, 26, 3], [-110, 90, 22, 24, 4], [96, 120, 20, 22, 5]]) bergs.push(mountainGeo(rr, h, seed).translate(cx(HOME) + dx, SHELF_Y - 0.5, -(SHELF + dz)))
   for (let i = 0; i < 9; i++) bergs.push(driftGeo(1.5 + r() * 2.5, 0.4 + r() * 0.5).translate(cx(HOME) + (r() - 0.5) * 36, SHELF_Y - 0.05, -(SHELF + 16 + r() * 40)))
-  g.add(solid(merge(bergs), bag, 2.5, ICE_LINE))
+  g.add(solid(merge(bergs), bag))
 
   const floes = []
   for (let s = EDGE + 26; s < DIVE_END - 26; s += 15) {
@@ -170,7 +168,7 @@ export function buildSea(bag: Bag, glow: (g: BufferGeometry) => Object3D) {
     floes.push(floeGeo(rr, 70 + dz).translate(cx(HOME) + dx, 0, -(SHELF + dz)))
     glows.push(floeSkirt(rr, 70 + dz).translate(cx(HOME) + dx, 0, -(SHELF + dz)))
   }
-  g.add(solid(merge(floes), bag, 2.5, ICE_LINE), glow(mergeGeometries(glows)!))
+  g.add(solid(merge(floes), bag), glow(mergeGeometries(glows)!))
   return g
 }
 
@@ -206,5 +204,5 @@ export function buildFloor(bag: Bag, y: number) {
       parts.push(P.cyl(0.3 + r() * 0.2, 0.2, h, r() < 0.5 ? PAL.butter : PAL.cream, { at: [x, y + h / 2, -s] }, 9), P.cyl(0.2, 0.14, h * 0.6, PAL.butter, { at: [x + 0.45, y + h * 0.3, -s + 0.2] }, 8))
     } else parts.push(P.cone(0.8 + r() * 0.8, 1.4 + r() * 1.6, r() < 0.5 ? ICE_BLUE : '#CBE6FB', { at: [x, y + 0.6, -s], rot: [(r() - 0.5) * 0.5, r() * 3, (r() - 0.5) * 0.5] }, 5))
   }
-  return solid(merge(parts), bag, 2)
+  return solid(merge(parts), bag)
 }

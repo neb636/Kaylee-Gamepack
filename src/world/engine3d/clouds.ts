@@ -20,7 +20,7 @@ export function buildCloudLayer(box: { x0: number; x1: number; z0: number; z1: n
     const y = y0 + (y1 - y0) * (0.35 + rand() * 0.5)
     parts.push(P.sphere(r, rand() < 0.2 ? '#F4F1FF' : '#FFFFFF', { at: [x, y, z], scale: [1.4, 0.55, 1.2] }, 10))
   }
-  const g = solid(merge(parts), bag, 0)
+  const g = solid(merge(parts), bag)
   if (opacity < 1) {
     // (Its own copy of the shared toon material, see-through and drawn after everything solid.)
     const mesh = g.children[0] as Mesh
@@ -43,7 +43,7 @@ export function buildPuffs(at: [number, number, number][], size: number, seed: n
       const r = size * (0.5 + rand() * 0.5)
       parts.push(P.sphere(r, '#FFFFFF', { at: [x + (k - 1.5) * size * 0.7, y + rand() * size * 0.3, z + (rand() - 0.5) * size * 0.6], scale: [1.2, 0.8, 1] }, 10))
     }
-  return solid(merge(parts), bag, 2)
+  return solid(merge(parts), bag)
 }
 
 /** How high the sea's lumps rise above its floor (meters): the biggest lump's top. */
@@ -51,7 +51,7 @@ export const SEA_LUMPS = 14
 
 /** The sea of clouds seen from above: a white floor of cloud at height `y` out to the horizon (it fades into the haze),
  *  with soft lumps rolling on it. Two meshes. Only shown once the camera is above its lumps (`seaShows`): a camera
- *  inside a lump sees the back of its ink outline, a black screen. */
+ *  inside a lump would see through it. */
 export function buildCloudSea(box: { x0: number; x1: number; z0: number; z1: number }, y: number, seed: number, bag: Bag) {
   const rand = rng(seed * 13 + 1)
   const g = new Group()
@@ -68,7 +68,7 @@ export function buildCloudSea(box: { x0: number; x1: number; z0: number; z1: num
     const r = 8 + rand() * (SEA_LUMPS * 2 - 8)
     lumps.push(P.sphere(r, rand() < 0.3 ? '#F3F0FF' : '#FFFFFF', { at: [cx + Math.cos(a) * d, y + r * 0.02, cz + Math.sin(a) * d], scale: [1.5, 0.5, 1.2] }, 10))
   }
-  g.add(solid(merge(lumps), bag, 2))
+  g.add(solid(merge(lumps), bag))
   return g
 }
 

@@ -14,7 +14,7 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { Bag } from '../../../engine3d/dispose'
 import { bake, blobShadow, merge, P, solid, solidMix, type V3 } from '../../../engine3d/geo'
 import type { Rig } from '../../../engine3d/characters/animal'
-import { inkPieces } from './model'
+import { glowPieces, toonPieces } from './model'
 import { glbModel } from './glb'
 import url from './models/mom.glb?url'
 
@@ -23,11 +23,6 @@ import url from './models/mom.glb?url'
 export const MOM_SIZE = 1.85
 /** How far each arm's swing plane turns forward (model.ts swingForward): her hair is about as wide as her reach. */
 const ARM_TILT = 2.0
-/** Her ink widths before TUNE.outline: the user's pick, the Outline slider at 1 instead of 0.75 (it was 0.35 until her
- *  hair stopped drawing a thick band, 2026-11-14), and the glasses' and lids' ink follow it. */
-const INK = 1 / 0.75
-const BODY_INK = 1.8 * INK
-const FACE_INK = 1.2 * INK
 
 const SMILE = '#5A2A2A'
 const MOUTH = '#7A2745'
@@ -178,8 +173,9 @@ export function buildMomRig(gltf: GLTF, bag: Bag): Rig {
       meshes.push(o)
     }
   })
-  // Tripo made her head, arms, legs and tail separate pieces: nothing was cut, so no caps to keep the ink off.
-  inkPieces(meshes, null, BODY_INK)
+  // Tripo made her head, arms, legs and tail separate pieces: nothing was cut, so no caps to keep the glow off.
+  toonPieces(meshes)
+  glowPieces(meshes, null)
 
   const [body, head, eyes, armL, armR, tail, legL, legR] = ['body', 'head', 'eyes', 'armL', 'armR', 'tail', 'legL', 'legR'].map(node)
   // Her arms take the code-built rig's poses (reachForward), and each holds things at its hoof (`hands`: a group turned
@@ -219,8 +215,8 @@ export function buildMomRig(gltf: GLTF, bag: Bag): Rig {
   const mouth = new Group()
   const talk = new Group()
   for (const m of [mouth, talk]) m.position.set(...mouthAt)
-  mouth.add(solidMix([], beads, bag, 0))
-  talk.add(solidMix([], [P.sphere(0.02, MOUTH, { at: [0, -0.002, -0.002], scale: [1.15, 0.9, 0.35] }), P.sphere(0.011, TONGUE, { at: [0, -0.009, 0.003], scale: [1.3, 0.6, 0.5] })], bag, 0))
+  mouth.add(solidMix([], beads, bag))
+  talk.add(solidMix([], [P.sphere(0.02, MOUTH, { at: [0, -0.002, -0.002], scale: [1.15, 0.9, 0.35] }), P.sphere(0.011, TONGUE, { at: [0, -0.009, 0.003], scale: [1.3, 0.6, 0.5] })], bag))
   talk.scale.setScalar(0.001)
   talk.visible = false
   face.add(mouth, talk)
@@ -234,7 +230,7 @@ export function buildMomRig(gltf: GLTF, bag: Bag): Rig {
     turn.rotation.y = s * EYE_YAW
     const lid = new Group()
     lid.position.y = 0.052
-    lid.add(solid(P.sphere(0.064, LID, { at: [0, -0.052, -0.016], scale: [1, 0.92, 0.35] }), bag, FACE_INK))
+    lid.add(solid(P.sphere(0.064, LID, { at: [0, -0.052, -0.016], scale: [1, 0.92, 0.35] }), bag))
     lid.scale.y = 0.001
     lid.visible = false
     turn.add(lid)
@@ -242,13 +238,13 @@ export function buildMomRig(gltf: GLTF, bag: Bag): Rig {
     lids.push(lid)
   }
 
-  // The glasses: the traced rims and bridge as one thin wire with a fine ink line.
+  // The glasses: the traced rims and bridge as one thin wire.
   const wires = traceGlasses((head.getObjectByName('face_mesh') as Mesh).geometry).map((pts, i) => {
     const closed = i < 2
     const curve = new CatmullRomCurve3(pts.map((p) => new Vector3(...p)), closed)
     return bake(new TubeGeometry(curve, closed ? 72 : 16, RIM.wire, 6, closed), FRAME)
   })
-  face.add(solid(merge(wires), bag, FACE_INK))
+  face.add(solid(merge(wires), bag))
 
   return {
     root,

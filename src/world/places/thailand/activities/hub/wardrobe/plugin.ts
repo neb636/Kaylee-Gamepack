@@ -293,7 +293,7 @@ export class WardrobePlugin implements HousePlugin {
     } else if (id.startsWith('pot-')) {
       // A pot of paint in its color: a round tub with a cream band round it, a dome of paint on top, a drip.
       const c = PAINTS[potColor(id)].hex
-      holder.add(solid(merge([P.cyl(0.1, 0.088, 0.15, c, { at: [0, 0.075, 0] }, 20), P.cyl(0.102, 0.098, 0.04, '#FFF7F0', { at: [0, 0.07, 0] }, 20), P.sphere(0.092, c, { at: [0, 0.15, 0], scale: [1, 0.45, 1] }, 18), P.capsule(0.014, 0.035, c, { at: [0.03, 0.115, 0.093] })]), bag, 1.5))
+      holder.add(solid(merge([P.cyl(0.1, 0.088, 0.15, c, { at: [0, 0.075, 0] }, 20), P.cyl(0.102, 0.098, 0.04, '#FFF7F0', { at: [0, 0.07, 0] }, 20), P.sphere(0.092, c, { at: [0, 0.15, 0], scale: [1, 0.45, 1] }, 18), P.capsule(0.014, 0.035, c, { at: [0.03, 0.115, 0.093] })]), bag))
     } else {
       const w = buildClosetItem(id, bag, 0)
       const room = shelfRoom(drawerThings(thingDrawer(id)!).length)
@@ -352,7 +352,7 @@ export class WardrobePlugin implements HousePlugin {
   private buildPhoto(holder: Group, ph: DoorPhoto | null) {
     const bag = this.house.kit.bag
     const { w, h } = PHOTO_SIZE
-    holder.add(solid(merge([P.rbox(w, h, 0.012, 0.012, '#FFFDF8'), P.prism(heart(0.034), 0.012, '#FF4F9A', { at: [0, h / 2 - 0.004, 0.006] })]), bag, 1.3))
+    holder.add(solid(merge([P.rbox(w, h, 0.012, 0.012, '#FFFDF8'), P.prism(heart(0.034), 0.012, '#FF4F9A', { at: [0, h / 2 - 0.004, 0.006] })]), bag))
     const iw = w - 0.036
     const mat = new MeshBasicMaterial({ color: ph?.img ? '#FFFFFF' : '#E9DEFF', toneMapped: false })
     if (ph?.img) {
@@ -476,7 +476,7 @@ export class WardrobePlugin implements HousePlugin {
     const bag = this.house.kit.bag
     const g = new Group()
     const stick = ['#FF8FB8', '#FFFFFF', '#FF8FB8', '#FFFFFF', '#FF8FB8'].map((c, i) => P.cyl(0.02, 0.02, 0.14, c, { at: [0, 0.07 + i * 0.14, 0] }, 10))
-    g.add(solid(merge([...stick, P.prism(star(0.17), 0.04, '#FFC83D', { at: [0, 0.86, 0] }), P.sphere(0.04, '#FFFFFF', { at: [0, 0.86, 0.03] }, 10), P.torus(0.045, 0.012, '#FF4F9A', { at: [0, 0.68, 0], rot: [Math.PI / 2, 0, 0] })]), bag, 1.5))
+    g.add(solid(merge([...stick, P.prism(star(0.17), 0.04, '#FFC83D', { at: [0, 0.86, 0] }), P.sphere(0.04, '#FFFFFF', { at: [0, 0.86, 0.03] }, 10), P.torus(0.045, 0.012, '#FF4F9A', { at: [0, 0.68, 0], rot: [Math.PI / 2, 0, 0] })]), bag))
     g.scale.setScalar(0.6)
     g.userData.pick = 'trip:ward:wand'
     g.position.set(WAND_AT.x, DIM.g0 + 0.18, WAND_AT.z)
@@ -687,7 +687,7 @@ export class WardrobePlugin implements HousePlugin {
     this.ray.setFromCamera(this.ndc(x, y), this.house.rig.camera)
     for (const hit of this.ray.intersectObject(this.kaylee.root, true)) {
       const o = hit.object
-      if (o.userData.hull !== undefined || !chainVisible(o)) continue
+      if (!chainVisible(o)) continue
       return { name: o.name, item: this.kaylee.itemOf(o) }
     }
     return null
@@ -705,8 +705,8 @@ export class WardrobePlugin implements HousePlugin {
     const hex = PAINTS[color].hex
     const bag = this.house.kit.bag
     if (this.splats.length >= 4) this.splats.shift()?.g.removeFromParent()
-    const g = solid(merge([P.sphere(0.085, hex, { scale: [1, 0.9, 0.2] }), P.sphere(0.04, hex, { at: [0.09, 0.03, 0], scale: [1, 1, 0.25] }), P.sphere(0.03, hex, { at: [-0.07, -0.06, 0], scale: [1, 1, 0.25] })]), bag, 1.2)
-    const drip = solid(P.capsule(0.018, 0.1, hex), bag, 1.2)
+    const g = solid(merge([P.sphere(0.085, hex, { scale: [1, 0.9, 0.2] }), P.sphere(0.04, hex, { at: [0.09, 0.03, 0], scale: [1, 1, 0.25] }), P.sphere(0.03, hex, { at: [-0.07, -0.06, 0], scale: [1, 1, 0.25] })]), bag)
+    const drip = solid(P.capsule(0.018, 0.1, hex), bag)
     drip.position.set(0.015, -0.08, 0)
     drip.scale.y = 0.01
     g.add(drip)
@@ -754,7 +754,7 @@ export class WardrobePlugin implements HousePlugin {
     this.ray.setFromCamera(this.ndc(x, y), this.house.rig.camera)
     for (const hit of this.ray.intersectObject(this.kaylee.root, true)) {
       const o = hit.object
-      if (o.userData.hull !== undefined || !chainVisible(o)) continue
+      if (!chainVisible(o)) continue
       const item = this.kaylee.itemOf(o)
       if (item) {
         const slot = itemById(item)!.slot

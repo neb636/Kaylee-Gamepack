@@ -10,8 +10,7 @@
 // The finish (2026-11-12, "really polish the game scenes"): the grass is painted (mown stripes, tufts, clover), the
 // island's side is a wall of pastel stone blocks with vines hanging down it, everything standing on the grass throws a
 // soft shadow, the pond has lily pads, reeds and a foamy lip, the far islands are little places (a cottage with a
-// smoking chimney, a windmill that turns, a tower with a flag), butterflies flutter round the edges, and the line
-// round it all is a soft plum instead of ink (look.ts).
+// smoking chimney, a windmill that turns, a tower with a flag), and butterflies flutter round the edges.
 //
 // It isn't a second scene: it's drawn in the house's own scene, on its own camera layer (STAGE_LAYER), right where the
 // table top is. The plugin switches the house camera (and its taps) to that layer, so the house and everyone in it
@@ -631,7 +630,7 @@ export class FloatingStage {
       else if (k < 0.85) parts.push(P.cone(0.008, 0.024, GRASS_DARK, { at: [x, 0.01, zz] }, 5), P.cone(0.006, 0.018, GRASS_LIGHT, { at: [x + 0.008, 0.008, zz + 0.004], rot: [0, 0, -0.3] }, 5), P.cone(0.006, 0.016, GRASS_DARK, { at: [x - 0.007, 0.007, zz + 0.003], rot: [0, 0, 0.3] }, 5))
       else parts.push(P.sphere(0.009, i % 2 ? '#F4EEFF' : '#FFE9F2', { at: [x, 0.004, zz], scale: [1.2, 0.6, 1] }, 7))
     }
-    this.island.add(toy(parts, this.bag, 1.3))
+    this.island.add(toy(parts, this.bag))
     // The painted lawn, just over the grass's top (lit like it, so the two are one green).
     const lawn = new Mesh(this.bag.add(new PlaneGeometry(w - 0.034, d - 0.034)), paintedMaterial(this.bag, paintGrass(w - 0.034, d - 0.034)))
     lawn.rotation.x = -Math.PI / 2
@@ -655,14 +654,14 @@ export class FloatingStage {
     for (const [dx, dz, s, flower] of pads) {
       const parts = [P.cyl(s, s, 0.003, '#7FD98C', {}, 12), P.cyl(s * 0.5, s * 0.5, 0.0034, '#A5E8A2', { at: [s * 0.15, 0.0003, 0] }, 8)]
       if (flower) parts.push(...Array.from({ length: 5 }, (_, i) => P.sphere(s * 0.34, '#FF9CC4', { at: [Math.cos(i * 1.257) * s * 0.36, 0.005, Math.sin(i * 1.257) * s * 0.36], scale: [1, 0.8, 1] }, 6)), P.sphere(s * 0.26, PAL.butter, { at: [0, 0.008, 0] }, 6))
-      const o = toy(parts, this.bag, 0.8)
+      const o = toy(parts, this.bag)
       o.position.set(POND.x + dx, 0.0085, POND.z + dz)
       this.island.add(o)
       this.lilies.push(o)
     }
     const front = ISLAND.z + ISLAND.d / 2
     for (let i = 0; i < 6; i++) {
-      const o = toy([P.sphere(0.013 + (i % 3) * 0.003, '#FFFFFF', { scale: [1, 0.8, 1] }, 8)], this.bag, 0)
+      const o = toy([P.sphere(0.013 + (i % 3) * 0.003, '#FFFFFF', { scale: [1, 0.8, 1] }, 8)], this.bag)
       o.position.set(POND.x + (i - 2.5) * 0.013, 0.004, front + 0.004 + (i % 2) * 0.006)
       this.island.add(o)
       this.foam.push(o)
@@ -734,12 +733,12 @@ export class FloatingStage {
 
   /** One of a game's props, its own little group so it can wobble. `shade`: how wide and how tall it is, for its
    *  shadow on the grass (0 wide: none). */
-  private prop(theme: Group, parts: BufferGeometry[], at: [number, number], sound: Prop['sound'], shade: [r: number, h: number] = [0.035, 0.1], px = 1.3) {
+  private prop(theme: Group, parts: BufferGeometry[], at: [number, number], sound: Prop['sound'], shade: [r: number, h: number] = [0.035, 0.1]) {
     // Each prop is built round its own foot, so it wobbles from the ground up.
     const g = merge(parts)
     g.translate(-at[0], 0, -at[1])
     const root = new Group()
-    root.add(toy(g, this.bag, px))
+    root.add(toy(g, this.bag))
     // An invisible ball round it for her finger: 0.2 m across is at least 64 px even on a portrait iPhone, where the
     // whole island is about the screen's width (the props sit 0.1-0.25 m apart off the board, so the nearest wins).
     root.add(this.hitBall())
@@ -880,7 +879,7 @@ export class FloatingStage {
       parts.push(...lift(cottage(-r * 0.12, 0, '#FFF1F6', PAL.hotpink, 0.5).map((p) => p.scale(1.25, 1.25, 1.25))), ...lift(tree(r * 0.5, -r * 0.2, 0.15, '#FFB8D8', '#FFD6E8', 1.1)), ...lift(bush(r * 0.3, r * 0.45, 1, '#B7EBA6', '#FFFFFF')))
       // Smoke from the chimney: three puffs that rise and shrink, over and over.
       for (let i = 0; i < 3; i++) {
-        const puff = toy([P.sphere(0.016, '#FFFFFF', {}, 8)], this.bag, 0)
+        const puff = toy([P.sphere(0.016, '#FFFFFF', {}, 8)], this.bag)
         puff.position.set(-r * 0.12 - 0.045, 0.16, -0.01)
         o.add(puff)
         this.puffs.push({ o: puff, base: 0.15, phase: i / 3 })
@@ -896,7 +895,7 @@ export class FloatingStage {
         ...lift(bush(-r * 0.5, r * 0.2, 1.1, '#B7EBA6', '#FF8FB8')),
         ...lift(pine(r * 0.5, -r * 0.1, 0.13, '#8FDDB0')),
       )
-      const sails = toy([P.sphere(0.01, PAL.gold, {}, 8), ...[0, 1, 2, 3].flatMap((i) => [P.box(0.005, 0.085, 0.004, '#C98B6B', { at: [Math.sin((i * Math.PI) / 2) * 0.043, Math.cos((i * Math.PI) / 2) * 0.043, 0], rot: [0, 0, (-i * Math.PI) / 2] }), P.box(0.024, 0.06, 0.003, i % 2 ? '#FFD3E6' : '#FFFFFF', { at: [Math.sin((i * Math.PI) / 2) * 0.052 + Math.cos((i * Math.PI) / 2) * 0.014, Math.cos((i * Math.PI) / 2) * 0.052 - Math.sin((i * Math.PI) / 2) * 0.014, 0], rot: [0, 0, (-i * Math.PI) / 2] })])], this.bag, 1)
+      const sails = toy([P.sphere(0.01, PAL.gold, {}, 8), ...[0, 1, 2, 3].flatMap((i) => [P.box(0.005, 0.085, 0.004, '#C98B6B', { at: [Math.sin((i * Math.PI) / 2) * 0.043, Math.cos((i * Math.PI) / 2) * 0.043, 0], rot: [0, 0, (-i * Math.PI) / 2] }), P.box(0.024, 0.06, 0.003, i % 2 ? '#FFD3E6' : '#FFFFFF', { at: [Math.sin((i * Math.PI) / 2) * 0.052 + Math.cos((i * Math.PI) / 2) * 0.014, Math.cos((i * Math.PI) / 2) * 0.052 - Math.sin((i * Math.PI) / 2) * 0.014, 0], rot: [0, 0, (-i * Math.PI) / 2] })])], this.bag)
       sails.position.set(0, 0.135, 0.046)
       o.add(sails)
       this.spinners.push(sails)
@@ -930,7 +929,7 @@ export class FloatingStage {
         ...lift(bush(-r * 0.5, r * 0.3, 1, '#B7EBA6', '#FF8FB8')),
       )
     }
-    o.add(toy(parts, this.bag, 1.1))
+    o.add(toy(parts, this.bag))
     return o
   }
 
@@ -945,7 +944,7 @@ export class FloatingStage {
     let seed = 100
     for (const [n, rMin, rMax, yMin, yMax, sMin, sMax] of rings)
       for (let i = 0; i < n; i++) {
-        const o = toy(cloudParts(sMin + r() * (sMax - sMin), seed++), this.bag, 0)
+        const o = toy(cloudParts(sMin + r() * (sMax - sMin), seed++), this.bag)
         const c = { o, r: rMin + r() * (rMax - rMin), a: (i / n) * Math.PI * 2 + r() * 0.5, y: yMin + r() * (yMax - yMin), speed: (0.012 + r() * 0.02) * (r() < 0.5 ? 1 : -1), bob: r() * 6 }
         this.sky.add(o)
         this.clouds.push(c)
@@ -981,7 +980,7 @@ export class FloatingStage {
     ]
     for (const [a, b, x, z, speed, phase] of bs) {
       const o = new Group()
-      o.add(toy(balloonParts(a, b), this.bag, 1.2))
+      o.add(toy(balloonParts(a, b), this.bag))
       o.userData.pick = `trip:table:prop:${this.props.length}`
       this.props.push({ root: o, t: -1, sound: 'boing' })
       this.sky.add(o)

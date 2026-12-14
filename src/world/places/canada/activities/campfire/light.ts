@@ -7,7 +7,6 @@
 import { AdditiveBlending, BufferAttribute, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry, Quaternion, SpotLight, Vector3, type PerspectiveCamera } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P } from '../../../../engine3d/geo'
-import { makeHull } from '../../../../engine3d/outline'
 import { glowTexture } from '../../story/sets/campfire'
 
 /** How far the camera is from the middle of the clearing: the knob's radius is the disc's size there. */
@@ -45,9 +44,6 @@ function flashlightToy(bag: Bag) {
   ])
   const mesh = new Mesh(bag.add(body), bag.add(new MeshBasicMaterial({ vertexColors: true, fog: false })))
   g.add(mesh)
-  const hull = makeHull(body, 2.5)
-  bag.add(hull.geometry)
-  g.add(hull)
   // The lens: glows warm when it's on, grey glass when it's off.
   const lensMat = bag.add(new MeshBasicMaterial({ color: '#FFF4C8', fog: false }))
   const lens = new Mesh(bag.add(P.cyl(0.042, 0.042, 0.006, '#ffffff', { rot: [Math.PI / 2, 0, 0] }, 18)), lensMat)

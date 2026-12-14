@@ -30,7 +30,6 @@ import type { AnchorInfo } from '../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { Particles } from '../../../../engine3d/particles'
 import { applyBands, makeLights, PAL } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
@@ -340,7 +339,7 @@ export class CarnivalSnowballs implements World3D {
       [-0.55, -0.55, -0.6],
       [0.05, 0.1, -0.98],
     ]
-    this.ballTpl = solid(merge([P.sphere(1, '#FFFFFF', {}, 22), ...lumps.map(([x, y, z], i) => P.sphere(0.22, i % 2 ? '#E9EDF8' : '#F1F3FB', { at: [x * 0.88, y * 0.88, z * 0.88] }, 10))]), bag, 2)
+    this.ballTpl = solid(merge([P.sphere(1, '#FFFFFF', {}, 22), ...lumps.map(([x, y, z], i) => P.sphere(0.22, i % 2 ? '#E9EDF8' : '#F1F3FB', { at: [x * 0.88, y * 0.88, z * 0.88] }, 10))]), bag)
     // Coal eyes, a carrot nose and a coal smile (the smile on its own pivot, so it opens when he talks).
     const smile: [number, number, number][] = [-0.5, -0.25, 0, 0.25, 0.5].map((a) => [Math.sin(a) * 0.62, -Math.cos(a * 1.4) * 0.12 + 0.06, 0])
     this.faceTpl = new Group()
@@ -352,12 +351,11 @@ export class CarnivalSnowballs implements World3D {
           P.cone(0.13, 0.62, '#FF8A3D', { at: [0, 0.02, 1.2], rot: [Math.PI / 2, 0, 0] }, 10),
         ]),
         bag,
-        1.4,
       ),
     )
     const mouthTpl = new Group()
     mouthTpl.position.set(0, -0.34, 0.86)
-    mouthTpl.add(solid(merge([...smile.map((at) => P.sphere(0.07, PAL.ink, { at }, 8)), P.sphere(0.2, '#5A3448', { at: [0, -0.02, -0.06], scale: [1.4, 0.5, 0.3] }, 10)]), bag, 1.4))
+    mouthTpl.add(solid(merge([...smile.map((at) => P.sphere(0.07, PAL.ink, { at }, 8)), P.sphere(0.2, '#5A3448', { at: [0, -0.02, -0.06], scale: [1.4, 0.5, 0.3] }, 10)]), bag))
     this.faceTpl.add(mouthTpl)
     // A stick arm, from the ball's side outward (its pivot at the ball's surface): two twigs at the end.
     this.armTpl = solid(
@@ -367,15 +365,14 @@ export class CarnivalSnowballs implements World3D {
         P.cyl(0.035, 0.045, 0.35, '#7A553E', { at: [-0.1, 1.0, 0], rot: [0, 0, 0.6] }, 6),
       ]),
       bag,
-      1.4,
     )
     this.hatTpl = makeHat(bag)
     this.sashTpl = makeSash(bag)
     this.lookTpls = LOOKS.map((o) => ({ hat: makeHat(bag, o.hat), scarf: makeScarf(bag, o.scarf, o.trim) }))
     // Tuque's own hat, face and mittened arms, at the same sizes (a ball of radius 1).
     this.tuqueFaceTpl = tuqueFace(bag)
-    this.tuqueArmTpl = tuqueArm(bag, 1.1, 1.4)
-    this.tuqueCapTpl = tuqueCap(bag, 2)
+    this.tuqueArmTpl = tuqueArm(bag, 1.1)
+    this.tuqueCapTpl = tuqueCap(bag)
 
     this.hatBox = new Box(bag, 'hat')
     this.hatBox.root.position.set(HAT_BOX.x, 0, HAT_BOX.z)
@@ -613,7 +610,6 @@ export class CarnivalSnowballs implements World3D {
     this.h = h
     this.tall = h > w
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {

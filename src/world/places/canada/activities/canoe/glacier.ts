@@ -267,6 +267,6 @@ function moraines() {
 
 export function buildGlacier(bag: Bag) {
   const g = new Group()
-  g.add(surface(bag), solid(cliff(), bag, 2), solid(seracs(), bag, 1.6), solid(moraines(), bag, 1.6))
+  g.add(surface(bag), solid(cliff(), bag), solid(seracs(), bag), solid(moraines(), bag))
   return g
 }

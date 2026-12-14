@@ -55,7 +55,7 @@ export class TourBoat {
     }
     // The driver at the back, by the engine, holding the tiller.
     parts.push(P.capsule(0.17, 0.3, '#7FB2E8', { at: [0, 1.32, -3.2] }), P.sphere(0.17, '#D9A67E', { at: [0, 1.78, -3.2] }, 10), P.cyl(0.3, 0.3, 0.03, '#F6EEDD', { at: [0, 1.88, -3.2] }, 14), P.cone(0.17, 0.2, '#F6EEDD', { at: [0, 1.98, -3.2] }, 12))
-    const body = solid(merge(parts), bag, 2)
+    const body = solid(merge(parts), bag)
     body.scale.setScalar(SCALE)
     this.root.add(body)
     this.root.userData.pick = 'tour'

@@ -81,28 +81,28 @@ export function buildUpper(kit: Kit): Upper {
   // Along the stairwell's right edge (flight 2 comes up it toward the front, so the front edge stays open). Its back
   // edge runs along the glass wall.
   railing(rails, [sx1 + 0.04, U, zBack], [sx1 + 0.04, U, zFront])
-  room.add(poke(kit, 'stairs-down', [], [0, 0, 0]).add(scenery(kit, rails, 1.5)))
+  room.add(poke(kit, 'stairs-down', [], [0, 0, 0]).add(scenery(kit, rails)))
 
   // ---- The glass wall into her room: aluminium frames, glass, and the sliding door (slid open, so she can go in) ----
   const frames: BufferGeometry[] = [P.box(right - left, 0.08, 0.08, FRAME, { at: [0, U + 2.3, zGlass] }), P.box(right - left, 0.06, 0.08, FRAME, { at: [0, U + 0.03, zGlass] })]
   for (const x of [left + 0.04, -1.1, 0.2, door0, door1, right - 0.04]) frames.push(P.box(0.06, 2.3, 0.08, FRAME, { at: [x, U + 1.15, zGlass] }))
   frames.push(P.box(right - left, g1 - 2.34, 0.12, WALL, { at: [0, U + 2.34 + (g1 - 2.34) / 2, zGlass] }))
-  glassWall.add(scenery(kit, frames, 1.5))
+  glassWall.add(scenery(kit, frames))
   const glassMat = kit.bag.add(new MeshBasicMaterial({ color: '#CFEFFF', transparent: true, opacity: 0.28, depthWrite: false }))
   const pane = (w: number, x: number, z = zGlass) => new Mesh(kit.bag.add(P.box(w, 2.22, 0.02, '#FFFFFF', { at: [x, U + 1.15, z] })), glassMat)
   glassWall.add(pane(-1.1 - left, (left - 1.1) / 2), pane(1.3, -0.45), pane(door0 - 0.2, (0.2 + door0) / 2), pane(right - door1, (door1 + right) / 2))
   const w = door1 - door0
   const doors = poke(kit, 'glass-doors', [], [(0.2 + door0) / 2, U, zGlass - 0.07])
   doors.add(new Mesh(kit.bag.add(P.box(w - 0.1, 2.12, 0.02, '#FFFFFF', { at: [0, 1.12, 0] })), glassMat))
-  doors.add(scenery(kit, [P.box(w, 0.06, 0.06, FRAME, { at: [0, 2.21, 0] }), P.box(w, 0.06, 0.06, FRAME, { at: [0, 0.03, 0] }), ...[-1, 1].map((s) => P.box(0.06, 2.24, 0.06, FRAME, { at: [(s * w) / 2, 1.12, 0] })), P.box(0.03, 0.3, 0.05, PAL.ink, { at: [w / 2 - 0.12, 1.1, -0.03] })], 1.5))
+  doors.add(scenery(kit, [P.box(w, 0.06, 0.06, FRAME, { at: [0, 2.21, 0] }), P.box(w, 0.06, 0.06, FRAME, { at: [0, 0.03, 0] }), ...[-1, 1].map((s) => P.box(0.06, 2.24, 0.06, FRAME, { at: [(s * w) / 2, 1.12, 0] })), P.box(0.03, 0.3, 0.05, PAL.ink, { at: [w / 2 - 0.12, 1.1, -0.03] })]))
   glassWall.add(doors)
 
   // ---- One big mattress against the left wall, a meter off the back wall, its long side across the room ----
   const bed = { x: left + 1.5, z: back + 1.0 + 1.1875, len: 3.0, w: 2.375 }
   const mattress = poke(kit, 'mattress', [], [bed.x, U, bed.z])
-  mattress.add(scenery(kit, [P.rbox(bed.len, 0.22, bed.w, 0.06, PAL.cream, { at: [0, 0.11, 0] }), P.rbox(bed.len - 0.1, 0.03, bed.w - 0.08, 0.02, PAL.pink, { at: [0, 0.225, 0] })], 2))
+  mattress.add(scenery(kit, [P.rbox(bed.len, 0.22, bed.w, 0.06, PAL.cream, { at: [0, 0.11, 0] }), P.rbox(bed.len - 0.1, 0.03, bed.w - 0.08, 0.02, PAL.pink, { at: [0, 0.225, 0] })]))
   // A folded blanket across its foot.
-  mattress.add(scenery(kit, [P.rbox(0.45, 0.1, bed.w - 0.2, 0.05, PAL.lavenderDark, { at: [bed.len / 2 - 0.35, 0.27, 0] })], 2))
+  mattress.add(scenery(kit, [P.rbox(0.45, 0.1, bed.w - 0.2, 0.05, PAL.lavenderDark, { at: [bed.len / 2 - 0.35, 0.27, 0] })]))
   room.add(mattress)
   room.add(poke(kit, 'pillows', [P.rbox(0.5, 0.18, 0.78, 0.08, PAL.cream, { at: [0, 0.09, -0.59] }), P.rbox(0.5, 0.18, 0.78, 0.08, '#FFE3EF', { at: [0, 0.09, 0.59] }), P.box(0.07, 0.012, 0.78, PAL.hotpink, { at: [0, 0.185, 0.59] })], [left + 0.35, U + 0.2, bed.z]))
 
@@ -126,7 +126,7 @@ export function buildUpper(kit: Kit): Upper {
 
   // ---- Her suitcase (the lid opens), a fan, the air conditioner ----
   const suitcase = poke(kit, 'suitcase', [P.rbox(0.62, 0.26, 0.42, 0.05, PAL.hotpink, { at: [0, 0.13, 0] }), P.box(0.64, 0.03, 0.06, PAL.gold, { at: [0, 0.13, 0.2] })], [0.3, U, -20.448], { rotY: Math.PI })
-  const lid = part(kit, 'suitcase.hinge', [P.rbox(0.62, 0.08, 0.42, 0.04, PAL.hotpink, { at: [0, 0.04, 0.21] }), P.torus(0.06, 0.015, PAL.gold, { at: [0, 0.08, 0.3], rot: [Math.PI / 2, 0, 0] })], [0, 0.26, -0.21], 2)
+  const lid = part(kit, 'suitcase.hinge', [P.rbox(0.62, 0.08, 0.42, 0.04, PAL.hotpink, { at: [0, 0.04, 0.21] }), P.torus(0.06, 0.015, PAL.gold, { at: [0, 0.08, 0.3], rot: [Math.PI / 2, 0, 0] })], [0, 0.26, -0.21])
   lid.userData.swingX = -1.6
   suitcase.add(lid)
   room.add(suitcase)
@@ -190,7 +190,6 @@ function bathroomDoor(kit: Kit, at: [number, number, number]) {
         P.box(0.13, 0.025, 0.03, '#9AA0A8', { at: [W / 2 - 0.15, 1.0, 0.05] }),
       ],
       [at[0], at[1], at[2] + 0.03],
-      { px: 1.5 },
     ),
   )
   return g
@@ -228,8 +227,7 @@ function airCon(kit: Kit, at: [number, number, number]) {
       P.box(0.09, 0.32, 0.06, '#F2F2EE', { at: [-W / 2 + 0.14, -0.33, 0.03] }),
     ],
     [at[0], at[1], at[2] + 0.005],
-    { px: 1.5 },
   )
-  g.add(part(kit, 'aircon.light', [P.sphere(0.014, '#5BD67A')], [W / 2 - 0.08, -0.02, 0.268], 0))
+  g.add(part(kit, 'aircon.light', [P.sphere(0.014, '#5BD67A')], [W / 2 - 0.08, -0.02, 0.268], false))
   return g
 }

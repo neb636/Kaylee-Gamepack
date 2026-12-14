@@ -20,7 +20,7 @@
 //
 // A thousand dads stay cheap: the huddle's dads are one instanced shape (a few hundred triangles each), and the few
 // nearest Pebble borrow a real chibi rig (story/actor.ts) so their faces and honks are close up; the colony beyond is
-// a simpler instanced shape with no outline. Built for engine3d/View3D.tsx. The feel is feel-lab knobs (?feel=1).
+// a simpler instanced shape. Built for engine3d/View3D.tsx. The feel is feel-lab knobs (?feel=1).
 import { AdditiveBlending, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Plane, PlaneGeometry, Quaternion, Raycaster, Scene, Sprite, SpriteMaterial, Vector2, Vector3, type WebGLRenderer } from 'three'
 import { clamp, type Line } from '../../../../../sdk'
 import { smoothstep } from '../../../../../sdk/math'
@@ -28,7 +28,6 @@ import type { AnchorInfo } from '../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { Bag } from '../../../../engine3d/dispose'
 import { P, solid } from '../../../../engine3d/geo'
-import { hullGeometry, instancedOutlineMaterial, setOutlineResolution } from '../../../../engine3d/outline'
 import { Particles } from '../../../../engine3d/particles'
 import { radialAlpha, softTexture } from '../../../../engine3d/softTexture'
 import { applyBands, makeLights, toon } from '../../../../engine3d/toon'
@@ -158,7 +157,6 @@ export class ThroughWorld implements World3D {
   // ---- The dads.
   private slots: Slot[] = []
   private dads: InstancedMesh
-  private dadHull: InstancedMesh
   private colony: InstancedMesh
   private pool: Actor[] = []
   private papa: Slot
@@ -236,7 +234,7 @@ export class ThroughWorld implements World3D {
     scene.add(this.sky.root, this.aurora.root, moon)
     colonyIce(scene, bag, 2.6)
 
-    // ---- The huddle: a disc of dads, packed in rows. The near ones get a face (eyes) and an outline.
+    // ---- The huddle: a disc of dads, packed in rows. The near ones get a face (eyes).
     const r = rng(23)
     const spots: [number, number][] = []
     for (let row = -8; row <= 8; row++) {
@@ -249,13 +247,11 @@ export class ThroughWorld implements World3D {
     }
     const geo = bag.add(dadGeo(DAD_H, 7, true))
     this.dads = bag.add(new InstancedMesh(geo, bag.add(toon('#ffffff', true)), spots.length))
-    this.dadHull = bag.add(new InstancedMesh(bag.add(hullGeometry(geo)), instancedOutlineMaterial(2), spots.length))
-    this.dadHull.userData.hull = 2
-    scene.add(this.dads, this.dadHull)
+    scene.add(this.dads)
     spots.forEach(([x, z], i) => {
       this.slots.push({ i, hx: x, hz: z, x, z, ax: 0, az: 0, aside: 0, yaw: (r() - 0.5) * 0.7, hop: 0, shiver: 0, honkAt: 0, actor: null, special: null, phase: r() * 6 })
     })
-    // The colony beyond: hundreds more, round the huddle and back to the bergs (no outline, no faces: far off).
+    // The colony beyond: hundreds more, round the huddle and back to the bergs (no faces: far off).
     const far: [number, number][] = []
     for (let i = 0; far.length < 640 && i < 4000; i++) {
       const a = Math.PI * (1.05 + r() * 0.9)
@@ -295,7 +291,7 @@ export class ThroughWorld implements World3D {
     }
     // The egg on the egg dad's feet (it shows when he lifts his belly).
     this.egg = new Group()
-    this.egg.add(solid(P.sphere(0.1, '#FFEFC4', { scale: [1, 1.25, 1] }, 12), bag, 1.5))
+    this.egg.add(solid(P.sphere(0.1, '#FFEFC4', { scale: [1, 1.25, 1] }, 12), bag))
     this.egg.position.set(0, 0.12, 0.36 * DAD_H)
     this.eggDad.actor!.root.add(this.egg)
 
@@ -897,17 +893,14 @@ export class ThroughWorld implements World3D {
     for (const s of this.slots) {
       if (s.actor) {
         this.dads.setMatrixAt(s.i, mtx.makeScale(0, 0, 0))
-        this.dadHull.setMatrixAt(s.i, mtx)
         continue
       }
       const bob = Math.sin(this.time * 2.4 + s.phase) * 0.012 + (s.hop > 0 ? Math.sin((s.hop / 0.35) * Math.PI) * 0.12 : 0)
       q.setFromAxisAngle(UPY, s.yaw + (s.shiver > 0 ? Math.sin(this.time * 40) * 0.08 : 0))
       mtx.compose(tmp.set(s.x, bob, s.z), q, scl.copy(one).set(1, 1 + Math.sin(this.time * 2.4 + s.phase) * 0.015, 1))
       this.dads.setMatrixAt(s.i, mtx)
-      this.dadHull.setMatrixAt(s.i, mtx)
     }
     this.dads.instanceMatrix.needsUpdate = true
-    this.dadHull.instanceMatrix.needsUpdate = true
   }
 
   private updateScene(dt: number, t: number) {
@@ -993,7 +986,6 @@ export class ThroughWorld implements World3D {
     this.h = h
     this.tall = h > w * 1.05
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {

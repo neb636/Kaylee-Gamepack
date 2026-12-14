@@ -5,12 +5,10 @@
 import { Group, Mesh, MeshBasicMaterial, type PerspectiveCamera, Vector3 } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P } from '../../../../engine3d/geo'
-import { makeHull } from '../../../../engine3d/outline'
 import { clamp, damp } from '../../../../../sdk/math'
 import type { Want } from './roast'
 
 const MALLOW: Record<Want, string> = { squishy: '#FFF3DC', golden: '#E8B15A', burnt: '#3A2E36', giant: '#F2CF8A' }
-const LINE = '#8E5FB8'
 
 /** A wish bubble over somebody's head. */
 export class OrderBubble {
@@ -44,9 +42,7 @@ export class OrderBubble {
       ]),
     )
     const cloud = new Mesh(cloudGeo, basic({ vertexColors: true }))
-    const hull = makeHull(cloudGeo, 2.4, LINE)
-    bag.add(hull.geometry)
-    this.card.add(cloud, hull)
+    this.card.add(cloud)
     // What they want: a marshmallow, tipped toward us so its top shows (a flame on the burnt one).
     const big = want === 'giant' ? 1.45 : 1
     const parts = [P.cyl(0.075 * big, 0.075 * big, 0.12 * big, MALLOW[want], { at: [0, 0.02, 0.1], rot: [0.45, 0, 0] }, 18)]
@@ -54,9 +50,7 @@ export class OrderBubble {
     if (want === 'giant') parts.push(P.cyl(0.02, 0.02, 0.18, '#9A6A44', { at: [0.12, -0.08, 0.1], rot: [0, 0, 0.9] }, 6))
     const mallowGeo = bag.add(merge(parts))
     const mallow = new Mesh(mallowGeo, basic({ vertexColors: true }))
-    const mHull = makeHull(mallowGeo, 2, '#3A2E36')
-    bag.add(mHull.geometry)
-    this.card.add(mallow, mHull)
+    this.card.add(mallow)
     // The glow behind it while her marshmallow is the right kind.
     this.glowMat = basic({ color: '#FFE27A', transparent: true })
     this.glowMat.opacity = 0
@@ -76,9 +70,6 @@ export class OrderBubble {
     this.starMat = basic({ color: '#FFD447', transparent: true })
     const starGeo = bag.add(P.prism(pts, 0.05, '#ffffff'))
     this.star = new Mesh(starGeo, this.starMat)
-    const sHull = makeHull(starGeo, 2, '#C98A1A')
-    bag.add(sHull.geometry)
-    this.star.add(sHull)
     this.star.visible = false
     this.root.add(this.star)
     this.root.visible = false

@@ -372,5 +372,5 @@ export class Sea {
 export function buildTray(bag: Bag): Group {
   const w = toX(BOARD.lon1) - toX(BOARD.lon0)
   const d = toZ(BOARD.lat0) - toZ(BOARD.lat1)
-  return solid(merge(trayParts(w, d, LEVEL.paper + 0.1)), bag, 2)
+  return solid(merge(trayParts(w, d, LEVEL.paper + 0.1)), bag)
 }

@@ -1,10 +1,9 @@
 // A forest kit for any land (first made for the Nan roads, Thailand's trip/road/forest.ts, which still decides where
 // Nan's plants grow): the plants themselves, each about its real size in meters, and the way they're drawn, each kind
 // one shape drawn many times (an InstancedMesh per tile of ground, so tiles off screen aren't drawn), its leaves tinted
-// per plant while its trunk keeps its own brown. Near plants get the ink outline.
+// per plant while its trunk keeps its own brown.
 import { Color, ConeGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, SphereGeometry, type BufferGeometry } from 'three'
 import type { Bag } from './dispose'
-import { hullGeometry, instancedOutlineMaterial } from './outline'
 import { joinParts as join, leafBlob as blob, plantPart as part, tintedToon, type V3 } from './plants'
 
 const BARK = '#8A6B5A'
@@ -13,8 +12,6 @@ const BARK = '#8A6B5A'
 export interface PlantKind {
   geo: BufferGeometry
   h: number
-  /** Ink outline width (0: none, the far canopy). */
-  px: number
   colors: string[]
 }
 
@@ -32,7 +29,6 @@ export function forestKinds() {
       blob(2.3, '#D2DDCA', [0.2, 4.5, -2.3], [1, 0.8, 1], 4),
     ]),
     h: 8.6,
-    px: 1.6,
     colors: ['#5DA453', '#6BB25A', '#4E9A55', '#7DBE5E', '#8CC762', '#56A06A', '#479150', '#93C96A', '#6AA84E'],
   }
   // A tall tree standing up out of the canopy: a long bare trunk, a wide flat crown.
@@ -45,7 +41,6 @@ export function forestKinds() {
       blob(1.8, '#FFFFFF', [0.3, 13.6, 0.2], [1.2, 0.6, 1.2], 8),
     ]),
     h: 14.5,
-    px: 1.6,
     colors: ['#5E9E4E', '#71AD57', '#4D8F4F', '#82B95E'],
   }
   // A clump of bamboo: canes leaning out from one root, each with a drooping plume of leaves at the top.
@@ -64,7 +59,7 @@ export function forestKinds() {
     const a = i * Math.PI + 0.9
     canes.push(blob(1.1, '#D8E3CF', [Math.sin(a) * 1.4, 4.4, Math.cos(a) * 1.4], [0.9, 0.55, 1.6], 20 + i, [5, 3], [0.9, a, 0]))
   }
-  const bamboo: PlantKind = { geo: join(canes), h: 8.6, px: 1.4, colors: ['#A6CF62', '#94C45A', '#B5D86E', '#9BC95E'] }
+  const bamboo: PlantKind = { geo: join(canes), h: 8.6, colors: ['#A6CF62', '#94C45A', '#B5D86E', '#9BC95E'] }
   // A banana plant: a green stem and big paddle leaves, the young ones standing up, the old ones hanging down.
   const leaves: BufferGeometry[] = [part(new CylinderGeometry(0.15, 0.22, 2.7, 6), '#A3BF6A', 0, { at: [0, 1.35, 0] })]
   for (let i = 0; i < 6; i++) {
@@ -73,7 +68,7 @@ export function forestKinds() {
     const dir: V3 = [Math.sin(a) * Math.cos(up), Math.sin(up), Math.cos(a) * Math.cos(up)]
     leaves.push(part(new SphereGeometry(1, 6, 3), i % 2 ? '#FFFFFF' : '#E6EEDD', 1, { at: [dir[0] * 1.35, 2.6 + dir[1] * 1.35, dir[2] * 1.35], rot: [-up, a, 0], scale: [0.42, 0.06, 1.5] }))
   }
-  const banana: PlantKind = { geo: join(leaves), h: 4.2, px: 1.4, colors: ['#9AD06A', '#8BC560', '#A9D875', '#86C05E'] }
+  const banana: PlantKind = { geo: join(leaves), h: 4.2, colors: ['#9AD06A', '#8BC560', '#A9D875', '#86C05E'] }
   // A coconut palm: a curving trunk, a crown of long drooping fronds, three coconuts.
   const palmParts: BufferGeometry[] = []
   let px = 0
@@ -87,12 +82,11 @@ export function forestKinds() {
     palmParts.push(part(new ConeGeometry(0.55, 4.2, 4), '#FFFFFF', 1, { at: [px + Math.sin(a) * Math.sin(droop) * 2.1, 9.2 + Math.cos(droop) * 2.1, Math.cos(a) * Math.sin(droop) * 2.1], rot: [droop, a, 0], scale: [1, 1, 0.22] }))
   }
   for (let i = 0; i < 3; i++) palmParts.push(part(new SphereGeometry(0.22, 6, 4), '#8A6A3A', 0, { at: [px + Math.sin(i * 2.1) * 0.3, 8.9, Math.cos(i * 2.1) * 0.3] }))
-  const palm: PlantKind = { geo: join(palmParts), h: 10, px: 1.4, colors: ['#7DBA5A', '#8CC463', '#72B256'] }
+  const palm: PlantKind = { geo: join(palmParts), h: 10, colors: ['#7DBA5A', '#8CC463', '#72B256'] }
   // A round bush, and a tuft of tall grass.
   const shrub: PlantKind = {
     geo: join([blob(0.95, '#FFFFFF', [0, 0.85, 0], [1.2, 0.9, 1.1], 30, [5, 4]), blob(0.75, '#E2EADA', [0.85, 0.6, 0.3], [1, 0.9, 1], 31, [5, 3]), blob(0.7, '#DCE5D3', [-0.7, 0.55, -0.4], [1, 0.9, 1], 32, [5, 3])]),
     h: 1.8,
-    px: 1.3,
     colors: ['#6FB45C', '#5EA655', '#83C065', '#78B85A'],
   }
   const blades: BufferGeometry[] = []
@@ -102,32 +96,29 @@ export function forestKinds() {
     const L = 1.3 + (i % 4) * 0.15
     blades.push(part(new ConeGeometry(0.07, L, 3), i % 2 ? '#FFFFFF' : '#E8EFD8', 1, { at: [Math.sin(a) * Math.sin(lean) * L * 0.5, Math.cos(lean) * L * 0.5, Math.cos(a) * Math.sin(lean) * L * 0.5], rot: [lean, a, 0], scale: [1, 1, 0.4] }))
   }
-  const tuft: PlantKind = { geo: join(blades), h: 1.5, px: 0, colors: ['#B4D879', '#A2CF6B', '#C6DF86', '#D3D58A'] }
+  const tuft: PlantKind = { geo: join(blades), h: 1.5, colors: ['#B4D879', '#A2CF6B', '#C6DF86', '#D3D58A'] }
   // Further off: the canopy as three lumps with no trunk (the ground's shade shows between), and far off two.
   const canopy: PlantKind = {
     geo: join([blob(2.8, '#FFFFFF', [0, 6.6, 0], [1.2, 0.8, 1.15], 40, [6, 4]), blob(2.3, '#E2EADA', [2, 5.6, 0.6], [1, 0.8, 1], 41, [6, 4]), blob(2.3, '#D9E3D1', [-1.7, 5.7, -0.9], [1, 0.8, 1], 42, [6, 4])]),
     h: 8.6,
-    px: 0,
     colors: broadleaf.colors,
   }
   const far: PlantKind = {
     geo: join([blob(4.2, '#FFFFFF', [0, 6.4, 0], [1.25, 0.75, 1.2], 50, [6, 3]), blob(3.2, '#DCE5D3', [3.2, 5.2, 1], [1, 0.75, 1], 51, [6, 3])]),
     h: 9.5,
-    px: 0,
     colors: broadleaf.colors,
   }
   return { broadleaf, tall, bamboo, banana, palm, shrub, tuft, canopy, far }
 }
 export type PlantKinds = ReturnType<typeof forestKinds>
 
-/** One plant to draw: where and how big (its matrix), its leaves' color, and whether it gets the ink outline. */
+/** One plant to draw: where and how big (its matrix), its leaves' color. */
 export interface Placed {
   m: Matrix4
   c: Color
-  ink: boolean
 }
 
-/** Draws the placed plants, one InstancedMesh per kind per `TILE` meters of ground (plus its outline where `ink`), and
+/** Draws the placed plants, one InstancedMesh per kind per `TILE` meters of ground, and
  *  frees the shapes of the kinds nothing used. `K` is the kinds the plants were placed from. */
 export function instancePlants<K extends Record<string, PlantKind>>(placed: Map<keyof K, Placed[]>, K: K, bag: Bag, TILE = 160): Group {
   const root = new Group()
@@ -135,10 +126,9 @@ export function instancePlants<K extends Record<string, PlantKind>>(placed: Map<
   for (const [id, list] of placed) {
     const kind = K[id]
     const geo = bag.add(kind.geo)
-    const hullGeo = kind.px > 0 ? bag.add(hullGeometry(kind.geo)) : null
     const tiles = new Map<string, typeof list>()
     for (const p of list) {
-      const key = `${Math.floor(p.m.elements[12] / TILE)},${Math.floor(p.m.elements[14] / TILE)},${p.ink && !!hullGeo}`
+      const key = `${Math.floor(p.m.elements[12] / TILE)},${Math.floor(p.m.elements[14] / TILE)}`
       const t = tiles.get(key) ?? []
       t.push(p)
       tiles.set(key, t)
@@ -151,12 +141,6 @@ export function instancePlants<K extends Record<string, PlantKind>>(placed: Map<
       })
       mesh.computeBoundingSphere()
       root.add(mesh)
-      if (hullGeo && t[0].ink) {
-        const hull = bag.add(new InstancedMesh(hullGeo, instancedOutlineMaterial(kind.px), t.length))
-        hull.instanceMatrix = mesh.instanceMatrix
-        hull.computeBoundingSphere()
-        root.add(hull)
-      }
     }
   }
   for (const id of Object.keys(K) as (keyof K)[]) if (!placed.has(id)) K[id].geo.dispose()

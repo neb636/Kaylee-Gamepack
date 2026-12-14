@@ -22,7 +22,6 @@ import { CameraRig } from '../../../../engine3d/camera'
 import { Bag } from '../../../../engine3d/dispose'
 import { DragPlane, Flights, nearestSlot, toScreen } from '../../../../engine3d/drag'
 import { blobShadow, merge, P, solid, solidMix } from '../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { Particles } from '../../../../engine3d/particles'
 import { photoCamera, snapPhoto } from '../../../../engine3d/photo'
 import { makeLights, PAL } from '../../../../engine3d/toon'
@@ -182,7 +181,7 @@ export class TeamCabinWorld implements World3D {
     this.sparkle = new Particles({ kind: 'spray', count: 160, colors: [PAL.hotpink, PAL.butter, PAL.mint, PAL.lavender, '#FFFFFF'], gravity: 2.5 }, this.bag)
     this.sparks = new Particles({ kind: 'spray', count: 60, colors: ['#FFC86B', '#FF9A3C', '#FFE9A8'], gravity: 1.5 }, this.bag)
     this.scene.add(this.sparkle.mesh, this.sparks.mesh)
-    this.ring = solid(merge([P.torus(1, 0.06, '#FF8FB8', { rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.5] })]), this.bag, 0)
+    this.ring = solid(merge([P.torus(1, 0.06, '#FF8FB8', { rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.5] })]), this.bag)
     this.scene.add(this.ring)
     for (const who of ['maple', ...start.team] as TeamId[]) this.seats.push(this.makeSeat(who))
     this.gus = new Goose(this.bag, { height: CABIN_H.gus, voice: 'gus', captain: true })
@@ -947,7 +946,7 @@ export class TeamCabinWorld implements World3D {
     const ph = 0.48 / aspect
     const pic = new Mesh(this.bag.add(new PlaneGeometry(0.48, ph)), this.bag.add(new MeshBasicMaterial({ map: tex })))
     pic.position.set(0, 0.04, 0.012)
-    g.add(solid(merge([P.rbox(0.56, ph + 0.16, 0.02, 0.01, '#FFFFFF')]), this.bag, 1.4), pic, solid(P.sphere(0.035, '#FF5C9A', { at: [0, ph / 2 + 0.06, 0.02] }), this.bag, 1.2))
+    g.add(solid(merge([P.rbox(0.56, ph + 0.16, 0.02, 0.01, '#FFFFFF')]), this.bag), pic, solid(P.sphere(0.035, '#FF5C9A', { at: [0, ph / 2 + 0.06, 0.02] }), this.bag))
     g.position.set(...at)
     g.rotation.z = (Math.random() - 0.5) * 0.2
     g.scale.setScalar(0.01)
@@ -963,7 +962,6 @@ export class TeamCabinWorld implements World3D {
     this.h = h
     this.top = top
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     // (The rig widens its view up under the top bar; the cabin frames itself below it instead.)
     this.rig.camera.clearViewOffset()
     this.rig.camera.fov = FOV
@@ -1226,12 +1224,12 @@ function sitLegs(f: Friend, bag: Bag) {
   const r = 0.064 * H * (1 + (c - 1) * 0.6)
   const dark = look.species === 'bear' || look.species === 'moose' || look.species === 'raccoon'
   const foot = dark ? look.dark : look.light
-  const lined: ReturnType<typeof P.box>[] = []
+  const main: ReturnType<typeof P.box>[] = []
   const plain: ReturnType<typeof P.box>[] = []
   for (const s of [-1, 1]) {
-    lined.push(P.capsule(r, 0.15 * H, look.fur, { at: [s * x, 0.165 * H, 0.15 * H], rot: [Math.PI / 2, 0, 0] }))
-    lined.push(P.sphere(0.074 * H * (1 + (c - 1) * 0.6), foot, { at: [s * x, 0.19 * H, 0.325 * H], scale: [1, 1.28, 0.62] }))
+    main.push(P.capsule(r, 0.15 * H, look.fur, { at: [s * x, 0.165 * H, 0.15 * H], rot: [Math.PI / 2, 0, 0] }))
+    main.push(P.sphere(0.074 * H * (1 + (c - 1) * 0.6), foot, { at: [s * x, 0.19 * H, 0.325 * H], scale: [1, 1.28, 0.62] }))
     plain.push(P.sphere(0.034 * H, look.species === 'moose' ? look.light : '#FFC9D6', { at: [s * x, 0.18 * H, 0.37 * H], scale: [1.1, 1.2, 0.3] }))
   }
-  return solidMix(lined, plain, bag, 2)
+  return solidMix(main, plain, bag)
 }

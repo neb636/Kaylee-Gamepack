@@ -14,26 +14,26 @@ export interface Kit {
  * A pokeable thing: parts modelled around its own base (0, 0, 0), placed at `at`, so it wobbles and hops from the
  * floor up. Returns its group; add children (moving parts) to it as needed.
  */
-export function poke(kit: Kit, id: string, parts: BufferGeometry[], at: V3, opts: { rotY?: number; px?: number } = {}): Group {
+export function poke(kit: Kit, id: string, parts: BufferGeometry[], at: V3, opts: { rotY?: number } = {}): Group {
   const g = new Group()
   g.position.set(...at)
   g.rotation.y = opts.rotY ?? 0
-  if (parts.length) g.add(solid(merge(parts), kit.bag, opts.px ?? 2))
+  if (parts.length) g.add(solid(merge(parts), kit.bag))
   g.userData.pick = id
   kit.pokes.set(id, g)
   return g
 }
 
-/** A named moving part (a hinge, blades, a paw), pivoting at `at` inside its parent. */
-export function part(kit: Kit, name: string, parts: BufferGeometry[], at: V3, px = 2): Group {
+/** A named moving part (a hinge, blades, a paw), pivoting at `at` inside its parent. `glows`: as in `solid`. */
+export function part(kit: Kit, name: string, parts: BufferGeometry[], at: V3, glows = true): Group {
   const pivot = new Group()
   pivot.position.set(...at)
-  if (parts.length) pivot.add(solid(merge(parts), kit.bag, px))
+  if (parts.length) pivot.add(solid(merge(parts), kit.bag, glows))
   kit.parts.set(name, pivot)
   return pivot
 }
 
-/** Static scenery merged into one mesh + outline. */
-export function scenery(kit: Kit, parts: BufferGeometry[], px = 2): Object3D {
-  return solid(merge(parts), kit.bag, px)
+/** Static scenery merged into one mesh. `glows`: as in `solid` (it can be a piece of something that lights up). */
+export function scenery(kit: Kit, parts: BufferGeometry[], glows = true): Object3D {
+  return solid(merge(parts), kit.bag, glows)
 }

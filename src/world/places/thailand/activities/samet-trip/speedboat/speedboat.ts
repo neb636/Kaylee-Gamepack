@@ -29,7 +29,6 @@ import { Director, Letterbox, type CineMove } from '../../../../../engine3d/cine
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
 import { Bag } from '../../../../../engine3d/dispose'
 import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../../engine3d/outline'
 import { Particles } from '../../../../../engine3d/particles'
 import { applyBands, makeLights, PAL } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
@@ -220,10 +219,10 @@ function buildBanPhe(bag: Bag) {
     const px = x0 - 60 + i * 11 + R() * 4
     palms.push(...palmGeo(R, new Vector3(px, -0.2, z0 - 12 - R() * 4), 6 + R() * 2.5, new Vector3((R() - 0.5) * 0.8, 0, 0.6)))
   }
-  g.add(solid(merge([...parts, ...palms]), bag, 2))
+  g.add(solid(merge([...parts, ...palms]), bag))
   // Two longtails moored by the pier.
   for (const [dx, dz] of [[-4.5, 22], [11, 18]] as const) {
-    const lt = solid(merge([P.rbox(1.1, 0.5, 5.6, 0.2, '#9A6B44', { at: [0, 0.15, 0] }), P.box(1.12, 0.1, 5.62, '#4FA3C9', { at: [0, 0.36, 0] }), P.cone(0.2, 1.6, '#9A6B44', { at: [0, 0.95, 2.9], rot: [0.5, 0, 0] }, 6), P.sphere(0.22, PAL.hotpink, { at: [0, 1.5, 3.25] }, 8)]), bag, 2)
+    const lt = solid(merge([P.rbox(1.1, 0.5, 5.6, 0.2, '#9A6B44', { at: [0, 0.15, 0] }), P.box(1.12, 0.1, 5.62, '#4FA3C9', { at: [0, 0.36, 0] }), P.cone(0.2, 1.6, '#9A6B44', { at: [0, 0.95, 2.9], rot: [0.5, 0, 0] }, 6), P.sphere(0.22, PAL.hotpink, { at: [0, 1.5, 3.25] }, 8)]), bag)
     lt.position.set(x0 + dx, 0, z0 + dz)
     lt.rotation.y = 0.2
     g.add(lt)
@@ -353,7 +352,7 @@ export class SametSpeedboat implements World3D {
     // Dad's cap (blows off when she pokes him): his face's top.
     const nf = this.nick.rig.face
     this.nickCap = new Group()
-    this.nickCap.add(solid(merge([P.sphere(nf.R * 0.98, '#3F6FB8', { scale: [1, 0.55, 1] }, 14), P.box(nf.R * 1.1, 0.03, nf.R * 0.9, '#3F6FB8', { at: [0, -nf.R * 0.2, nf.R * 0.85] })]), bag, 2))
+    this.nickCap.add(solid(merge([P.sphere(nf.R * 0.98, '#3F6FB8', { scale: [1, 0.55, 1] }, 14), P.box(nf.R * 1.1, 0.03, nf.R * 0.9, '#3F6FB8', { at: [0, -nf.R * 0.2, nf.R * 0.85] })]), bag))
     this.nickCap.position.set(0, nf.headY + nf.R * 0.55, 0)
     this.nick.rig.head.add(this.nickCap)
 
@@ -396,7 +395,6 @@ export class SametSpeedboat implements World3D {
     this.h = h
     this.tall = h > w
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {

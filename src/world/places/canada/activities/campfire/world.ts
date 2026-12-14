@@ -42,7 +42,6 @@ import { Letterbox, type CineFrame } from '../../../../engine3d/cinema'
 import { Bag } from '../../../../engine3d/dispose'
 import { FilmPlayer, lineSeconds, type FilmShot, type FilmState } from '../../../../engine3d/film'
 import { blobShadow, merge, P, solid } from '../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { Particles } from '../../../../engine3d/particles'
 import { applyBands, makeLights } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
@@ -431,7 +430,7 @@ export class FlashlightStatues implements World3D {
     this.mallow = new Mallow(bag)
     scene.add(this.spit.root, this.mallow.root)
     // (Monty's giant one waits on top of the bag.)
-    this.giantOnBag = solid(P.cyl(0.085 * GIANT, 0.085 * GIANT, 0.14 * GIANT, '#FFFDF8', { rot: [0.2, 0, 0.12] }, 18), bag, 1.8)
+    this.giantOnBag = solid(P.cyl(0.085 * GIANT, 0.085 * GIANT, 0.14 * GIANT, '#FFFDF8', { rot: [0.2, 0, 0.12] }, 18), bag)
     this.bagTop(this.giantOnBag.position).y += 0.06
     this.giantOnBag.visible = false
     scene.add(this.giantOnBag)
@@ -1483,7 +1482,6 @@ export class FlashlightStatues implements World3D {
     this.h = h
     this.tall = h > w
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
     this.light.corner = this.tall ? { x: 0.56, y: -0.76, d: 2.3 } : { x: 0.7, y: -0.64, d: 1.75 }
     if (!this.finger) {

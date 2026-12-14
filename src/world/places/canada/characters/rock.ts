@@ -1,7 +1,7 @@
 // Ollie's lucky rock (canada-round-2.md in git history): every sea otter keeps a favorite stone in a pocket
 // of skin under her arm and juggles it, and Ollie's is why she has the fastest pass. A wave-worn grey pebble with an embedded
 // quartz vein and a little four-pointed sparkle that twinkles,
-// so it reads as special next to any other rock. One mesh and one outline, plus the sparkle.
+// so it reads as special next to any other rock. One mesh, plus the sparkle.
 //
 //   const rock = makeRock(bag, 0.09)      // r: its radius in meters (a sea otter's paw is about 0.1 m)
 //   paw.add(rock)                         // its middle is the rock's middle
@@ -59,7 +59,7 @@ function starShape() {
 export function makeRock(bag: Bag, r = 0.09): Group {
   const g = new Group()
   g.name = 'lucky-rock'
-  g.add(solid(pebble(r), bag, 1.1, '#48444D'))
+  g.add(solid(pebble(r), bag))
   // The sparkle: a little white star that winks above its top edge (twinkle() turns it).
   const star = new Mesh(bag.add(new ShapeGeometry(starShape())), bag.add(new MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.95, side: DoubleSide, depthWrite: false })))
   star.name = 'sparkle'

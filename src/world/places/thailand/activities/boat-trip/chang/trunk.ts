@@ -2,7 +2,7 @@
 // meters). Each frame the tip chases a target (her food, the mouth, the gravel) with some lag, and FABRIK bends the
 // chain to reach it, sagging in the middle and kept above the rail and the boulders. That lag and the bend are what
 // make it feel like a snake following her finger. Drawn as one tapered cylinder (with a knuckle) per segment, each
-// turned toward the next point: nothing is rebuilt per frame, and the ink outline still works.
+// turned toward the next point: nothing is rebuilt per frame.
 import { Group, Quaternion, Vector3 } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../engine3d/geo'
@@ -46,7 +46,6 @@ export function makeTrunk(bag: Bag, base: Vector3, len: number, n: number, r0: n
         ...(last ? [P.sphere(b * 1.12, tipColor, { at: [0, seg, 0], scale: [1, 0.7, 1] }, 10)] : []),
       ]),
       bag,
-      1.5,
     )
     root.add(g)
     parts.push(g)

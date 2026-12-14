@@ -204,9 +204,8 @@ function buildProps(who: FilmActor, bag: Bag): Props {
       ],
       [],
       bag,
-      1.6,
     )
-  const sprout = solidMix([leaf(-0.14 * R, headY + 0.98 * R, 0.05 * R, 0.55, '#6FBF5A', 0.9), leaf(0.14 * R, headY + 1.0 * R, 0.05 * R, -0.5, '#8ACB62', 0.9)], [], bag, 1.6)
+  const sprout = solidMix([leaf(-0.14 * R, headY + 0.98 * R, 0.05 * R, 0.55, '#6FBF5A', 0.9), leaf(0.14 * R, headY + 1.0 * R, 0.05 * R, -0.5, '#8ACB62', 0.9)], [], bag)
   out.tree = { parts: [put(r.armL, twig(-1)), put(r.armR, twig(1)), put(r.head, sprout)] }
   // The whistle: two music notes floating up from her little round mouth, to the side.
   const note = (x: number, y: number, s: number) => [
@@ -214,7 +213,7 @@ function buildProps(who: FilmActor, bag: Bag): Props {
     P.box(0.04 * R * s, 0.46 * R * s, 0.03 * R * s, NOTE, { at: [x + 0.11 * R * s, y + 0.23 * R * s, 0] }),
     P.box(0.2 * R * s, 0.06 * R * s, 0.03 * R * s, NOTE, { at: [x + 0.19 * R * s, y + 0.43 * R * s, 0], rot: [0, 0, -0.5] }),
   ]
-  const notes = solidMix([...note(0, 0, 1.1), ...note(0.42 * R, 0.46 * R, 0.85)], [], bag, 1.4)
+  const notes = solidMix([...note(0, 0, 1.1), ...note(0.42 * R, 0.46 * R, 0.85)], [], bag)
   const notesBox = put(r.head, new Group())
   notesBox.position.set(0.9 * R, headY - 0.05 * R, 0.6 * R)
   notesBox.add(notes)
@@ -224,7 +223,6 @@ function buildProps(who: FilmActor, bag: Bag): Props {
     [P.cyl(0.2 * H, 0.33 * H, 0.07 * H, '#FF9FC8', { at: [0, 0.22 * H, 0] }, 20), ...Array.from({ length: 12 }, (_, i) => P.sphere(0.05 * H, i % 2 ? '#FFC2DC' : '#FF8FB8', { at: [Math.cos((i / 12) * Math.PI * 2) * 0.31 * H, 0.2 * H, Math.sin((i / 12) * Math.PI * 2) * 0.31 * H], scale: [1, 0.6, 1] }, 8))],
     [],
     bag,
-    1.6,
   )
   out.ballerina = { parts: [put(r.body, tutu)] }
   return out

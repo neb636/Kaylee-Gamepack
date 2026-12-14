@@ -20,7 +20,6 @@ export function teamScarf(H: number, bag: Bag) {
   return solid(
     merge([P.torus(0.255 * H, 0.05 * H, CANADA_COLORS.scarf, { at: [0, 0.54 * H, 0.02 * H], rot: [Math.PI / 2, 0, 0] }), P.rbox(0.09 * H, 0.24 * H, 0.04 * H, 0.015 * H, CANADA_COLORS.scarf, { at: [0.12 * H, 0.42 * H, 0.27 * H], rot: [0.25, 0, -0.15] })]),
     bag,
-    2,
   )
 }
 
