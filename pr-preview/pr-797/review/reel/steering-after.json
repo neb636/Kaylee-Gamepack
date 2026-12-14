@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "steering-after",
+  "title": "Steering after",
+  "video": "steering-after.mp4",
+  "gif": "steering-after.gif",
+  "seconds": 22,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "nan-drive-steer",
+      "where": "nan-drive-steer",
+      "seconds": 7,
+      "fps": 50.7,
+      "status": "ok"
+    },
+    {
+      "name": "nan-kart",
+      "where": "nan-kart",
+      "seconds": 12,
+      "fps": 44.1,
+      "status": "ok"
+    }
+  ]
+}
