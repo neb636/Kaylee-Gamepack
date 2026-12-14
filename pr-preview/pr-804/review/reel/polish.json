@@ -1,0 +1,47 @@
+{
+  "kind": "reel",
+  "name": "polish",
+  "title": "Polish",
+  "video": "polish.mp4",
+  "gif": "polish.gif",
+  "seconds": 29,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Thailand nan trip rice",
+      "where": "#/world/thailand/nan-trip/rice?round=plant",
+      "seconds": 5,
+      "fps": 58.1,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand nan trip rice",
+      "where": "#/world/thailand/nan-trip/rice?round=harvest",
+      "seconds": 4,
+      "fps": 50,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand nan trip rice",
+      "where": "#/world/thailand/nan-trip/rice?round=deck",
+      "seconds": 4,
+      "fps": 58.8,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand boat trip hong",
+      "where": "#/world/thailand/boat-trip/hong",
+      "seconds": 4,
+      "fps": 68.5,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand nan trip salt",
+      "where": "#/world/thailand/nan-trip/salt?round=1",
+      "seconds": 4,
+      "fps": 46.7,
+      "status": "ok"
+    }
+  ]
+}
