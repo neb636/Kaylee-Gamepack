@@ -1,12 +1,15 @@
 {
   "title": "No freeze when a game starts, and less work for the phone",
   "checkIn": "fix",
-  "kaylee": "Every 3D game used to freeze for a moment just as it started. Now that work is done before the game shows. iPhones also draw slightly fewer pixels, so the phone should stay cooler. Nothing should look different. Feel for freezes in the first seconds, and while you steer.",
+  "kaylee": "Every 3D game used to freeze for a moment just as it started. Now that work is done before the game shows. iPhones and iPads also draw slightly fewer pixels, which helps her iPad most. Nothing should look different. Best tried on the iPad: feel for freezes, and look for anything blurry.",
   "questions": [
-    "Do you still feel freezes? At the start, while playing, or both?",
-    "Does anything look blurrier to you?"
+    "On the iPad: does anything look blurrier?"
   ],
   "scenes": [
+    {
+      "label": "The house",
+      "hash": "#/world/thailand/hub/downstairs"
+    },
     {
       "label": "Sky road",
       "hash": "#/world/thailand/nan-trip/drive?road=sky&to=rice"
