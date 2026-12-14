@@ -1,9 +1,0 @@
-{
-  "title": "Skill renamed to ship-pr, packages updated",
-  "checkIn": "fix",
-  "kaylee": "Nothing changes for her: same games on newer packages.",
-  "questions": [],
-  "pictures": [
-    { "title": "World, Thailand, China, Canada, the Poles", "before": "pics/old.jpg", "after": "pics/new.jpg", "caption": "Old packages, then new. The Canada film was caught at a different moment." }
-  ]
-}
