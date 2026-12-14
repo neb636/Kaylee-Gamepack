@@ -12,10 +12,10 @@ import type { Look } from './look'
 export const GECKO = {
   R: 0.235,
   headY: 0.24,
-  eyeX: 0.55,
+  eyeX: 0.51,
   eyeYaw: 0.36,
   eyeY: 0.155,
-  eyeSize: 0.315,
+  eyeSize: 0.28,
   shoulder: [0.108, 0.432, 0] as V3,
   tail: [0, 0.2, -0.085] as V3,
 }
@@ -398,8 +398,8 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
   const Z0 = -1, Z1 = 1.75, CORNER = 0.55
   // The cheek is widest just behind the smile. Keep the front broad under the eyes before
   // rounding it into the nose, with a shallow dip in the lip either side of the tip.
-  const W = curve([[-1, 1.06], [-0.3, 1.13], [0.23, 1.17], [0.55, 1.1], [0.8, 0.94], [1.05, 0.76], [1.3, 0.61], [1.55, 0.47], [1.75, 0.38]])
-  const TOP = curve([[-1, 0.88], [-0.15, 0.9], [0.25, 0.87], [0.5, 0.76], [0.75, 0.55], [1.0, 0.31], [1.3, 0.13], [1.55, 0.07], [1.75, 0.04]])
+  const W = curve([[-1, 1.01], [-0.3, 1.06], [0.23, 1.09], [0.55, 1.02], [0.8, 0.88], [1.05, 0.73], [1.3, 0.61], [1.55, 0.47], [1.75, 0.38]])
+  const TOP = curve([[-1, 0.94], [-0.15, 0.97], [0.25, 0.94], [0.5, 0.86], [0.75, 0.71], [1.0, 0.46], [1.3, 0.13], [1.55, 0.07], [1.75, 0.04]])
   const BOT = curve([[-1, -0.76], [0, -0.85], [0.5, -0.85], [1.0, -0.75], [1.75, -0.55]])
   const MID = curve([[-1, -0.1], [0.1, -0.2], [0.48, -0.24], [0.71, -0.21], [0.97, -0.295], [1.16, -0.32], [1.45, -0.29], [1.75, -0.255]])
   /** Where the cream of the jaw and throat stops: the lip, then from the corner of the mouth down to the neck. */
@@ -413,22 +413,22 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
   const sin = Math.sin(GECKO.eyeYaw), cos = Math.cos(GECKO.eyeYaw)
   function eyeDome(p: Vector3) {
     if (p.z <= 0.3) return
-    const dx = Math.abs(p.x) - ex, dz = p.z - 1.23
+    const dx = Math.abs(p.x) - ex, dz = p.z - 1.005
     const r = Math.hypot(dx * cos - dz * sin, p.y - ey)
-    const radius = 0.46, edge = Math.min(r, 0.37)
+    const radius = 0.52, edge = Math.min(r, 0.36)
     const h = Math.sqrt(radius ** 2 - edge ** 2)
-    const cornea = 0.047 * Math.exp(-((r / 0.215) ** 2))
+    const cornea = 0.019 * Math.exp(-((r / 0.215) ** 2))
     const surface = cornea + h - radius - (r - edge) * edge / h
     const delta = surface - (dx * sin + dz * cos)
     const blend = 0.12
     // Only move the front of the socket. The brow and crown keep their original contour.
-    const socket = smooth(0.3, 0.56, p.z) * smooth(0.62, 0.38, r) * smooth(0, 0.24, Math.abs(p.x))
+    const socket = smooth(0.3, 0.56, p.z) * smooth(0.56, 0.35, r) * smooth(0, 0.24, Math.abs(p.x))
     const lift = socket * (Math.max(0, delta) + Math.max(0, blend - Math.abs(delta)) ** 2 / (4 * blend))
     p.x += Math.sign(p.x) * sin * lift
     p.z += cos * lift
   }
-  // Shorten only the projection beyond the old eye plane. Use the same mapping for both lips and mouth anchors.
-  const depth = (z: number) => z - Math.max(0, z - 0.84) * 0.4
+  // Compress the skull and taper the snout further, keeping the lips, hinge and tongue together.
+  const depth = (z: number) => 0.87 * z - Math.max(0, z - 0.84) * 0.34
   const local = (p: Vector3) => p.set(p.x * R, headY + p.y * R, p.z * R)
   const edge = (c: number) => Math.sign(c) * Math.abs(c) ** 0.9
 
@@ -439,12 +439,12 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
     if (s >= 0) y = mid + (TOP(z) - mid) * e * s ** 0.9
     else {
       const whole = 1 - smooth(CORNER - 0.1, CORNER - 0.02, z)
-      y = mid - (mid - BOT(z)) * e * whole * (-s) ** 0.88 + (1 - whole) * 0.04 * e * -s
+      y = mid - (mid - BOT(z)) * e * whole * (-s) ** 1.04 + (1 - whole) * 0.04 * e * -s
     }
     out.set(W(z) * e * edge(c), y, depth(z))
     if (s >= 0) {
       // Taper the temples into the crown, leaving the cheek and jaw full.
-      out.x *= 1 - 0.12 * smooth(-0.2, 0.62, y)
+      out.x *= 1 - 0.06 * smooth(-0.2, 0.62, y)
       eyeDome(out)
     }
     return local(out)
@@ -458,7 +458,7 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
     const z = zJaw(u), a = v * Math.PI * 2, c = Math.cos(a), s = Math.sin(a)
     const e = cap(z + 0.05) * round(z, CORNER - 0.2, J0)
     const mid = MID(z) + 0.004
-    const y = s < 0 ? mid - (MID(z) - BOT(z)) * OVER * e * (-s) ** 0.88 : mid - 0.04 * e * s
+    const y = s < 0 ? mid - (MID(z) - BOT(z)) * OVER * e * (-s) ** 1.04 : mid - 0.04 * e * s
     // (The rim tucks in under the lip toward the front; at the corner of the mouth it is flush with the cheek.)
     const tuck = OVER - (OVER - 0.975) * smooth(CORNER + 0.02, CORNER + 0.3, z)
     return local(out.set((tuck + (OVER - tuck) * clamp01(-s * 3)) * W(z) * e * edge(c), y, depth(z)))
@@ -530,8 +530,8 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
     out.copy(fur).lerp(cream, Math.max(smooth(CORNER - 0.08, CORNER + 0.04, z), smooth(0.09, -0.09, (p.y - headY) / R - creamTop(z))))
     out.lerp(pink, smooth(0.12, 0.3, Math.sin(v * Math.PI * 2)))
   })]
-  const jawPlain = [P.sphere(R, TONGUE, { at: [0, headY + (MID(1.15) - 0.04) * R, depth(1.15) * R], scale: [0.24, 0.05, 0.24] }, 36)]
-  const hinge: V3 = [0, headY + MID(CORNER - 0.15) * R, (CORNER - 0.15) * R]
+  const jawPlain = [P.sphere(R, TONGUE, { at: [0, headY + (MID(1.15) - 0.04) * R, depth(1.15) * R], scale: [0.24, 0.05, 0.21] }, 36)]
+  const hinge: V3 = [0, headY + MID(CORNER - 0.15) * R, depth(CORNER - 0.15) * R]
   const swing: JawSwing = look.open ? { rest: [0, 0.1], talk: [0, 0.2] } : { rest: [0, 0], talk: [0, 0.25] }
   return { outlined, plain, top: [] as BufferGeometry[], topPlain: [lip], jaw, jawPlain, hinge, swing, mouth: [0, headY + MID(1.65) * R, depth(1.67) * R] as V3 }
 }
