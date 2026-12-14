@@ -29,6 +29,6 @@ else if (shared) {
   if (!existsSync('dist')) console.log('Run `npm run build` first (specs run against dist/).')
   const run = (args) => spawnSync('npx', ['playwright', 'test', ...args], { stdio: 'inherit' }).status
   let status = 0
-  if (plan.specs.length) status ||= run(['--project', 'chromium', ...plan.specs.map((s) => `tests/${s}`)])
+  if (plan.specs.length) status ||= run(['--project=chromium', ...plan.specs.map((s) => `tests/${s}`)])
   process.exit(status ?? 1)
 }
