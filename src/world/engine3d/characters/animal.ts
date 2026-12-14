@@ -1435,7 +1435,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     const jawOpen = beak
     speech = talker({ open: (k) => jawOpen.open(k), jaw: jawOpen.bottom, tongue: tongueGroup, body, head: headPivot, armL, armR, tail: tailGroup, eyes: eyeGroup, brow: brows ? (side, up) => liftBrow(brows, side, up) : undefined, R })
   }
-  const muzzle = standard ? () => expressiveMouth(headPivot, skull.children[0] as Mesh, mouthGroup, talk, R, pony ?'foal' : look.open ? 'grin' : 'smile', bag) : undefined
+  const muzzle = standard ? () => expressiveMouth(headPivot, skull.children[0] as Mesh, mouthGroup, talk, R, look.open ? 'grin' : pony ? 'pony' : 'smile', bag) : undefined
   return { root, body, head: headPivot, eyes: eyeGroup, mouth: mouthGroup, talk, muzzle, expression, speech, wave, open: (!!look.open || look.smile === 'teeth') && rest.length > 0 && !otter, beak, armL, armR, tail: tailGroup, mane: maneGroup, height: H, radius: penguin ? 0.3 * H : otter ? OTTER.radius * H * c : 0.16 * H * c, phone: phoneGroup, face: { R, headY, mouth: mouthAt } }
 }
 

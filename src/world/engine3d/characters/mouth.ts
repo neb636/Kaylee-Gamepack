@@ -29,7 +29,7 @@ const lips = /* glsl */ `
   diffuseColor.rgb = mix(lip, inside, (1.0 - smoothstep(-aa, aa, d)) * smoothstep(0., 0.025, uMouth.z));
 `
 
-export function expressiveMouth(head: Group, surface: Mesh, mouth: Group, talk: Group, R: number, style: 'smile' | 'foal' | 'grin', bag: Bag) {
+export function expressiveMouth(head: Group, surface: Mesh, mouth: Group, talk: Group, R: number, style: 'smile' | 'pony' | 'grin', bag: Bag) {
   const open = style === 'grin'
   const { x, y } = mouth.position
   const geo = skin([surface.geometry], { x, y, b: R, reach: 0.38, yaw: 0 }, R * 0.007, false, mouth.position)
@@ -54,7 +54,7 @@ export function expressiveMouth(head: Group, surface: Mesh, mouth: Group, talk: 
     }
     mouth.visible = talk.visible = false
     const rest = 1 - strength
-    const width = p.width + rest * (open ? 0.215 : style === 'foal' ? 0.23 : 0.075)
+    const width = p.width + rest * (open ? 0.215 : style === 'pony' ? 0.23 : 0.075)
     const curl = p.curl + rest * (open ? 0 : 0.075)
     const jaw = p.jaw + (open ? rest : 0)
     // An "oo" draws the corners in. An "ee" pulls them apart. Leave room for syllables in a big grin.
