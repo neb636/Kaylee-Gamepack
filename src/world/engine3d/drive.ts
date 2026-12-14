@@ -35,6 +35,8 @@ export interface Feel {
   lean: number
   /** How hard a finger off to one side asks for a turn (turn rate per radian of error, 3 if not set). */
   gain?: number
+  /** How quickly the nose starts (and stops) swinging while it's driven (1/s, 6 if not set): higher = it answers sooner. */
+  snap?: number
 }
 
 export interface StepEvents {
@@ -197,7 +199,7 @@ export class Driver {
       const max = f.turn * (0.5 + 0.5 * Math.min(1, sp * 1.4))
       const aim = this.mode === 'hold' ? Math.sign(err) * Math.max(0, Math.abs(err) - f.dead) : err
       const wantRate = want === null ? 0 : clamp(aim * (f.gain ?? 3), -max, max)
-      this.yawRate += (wantRate - this.yawRate) * (1 - Math.exp(-dt * (want === null ? 3 : 6)))
+      this.yawRate += (wantRate - this.yawRate) * (1 - Math.exp(-dt * (want === null ? 3 : (f.snap ?? 6))))
       this.heading += this.yawRate * dt
     }
     // Sideways sliding dies out (drift through turns), then the velocity follows the new heading.

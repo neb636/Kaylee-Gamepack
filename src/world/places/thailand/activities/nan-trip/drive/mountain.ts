@@ -85,16 +85,20 @@ const PAJERO_FEEL: Feel = { top: 9.5 * ZOOM, boost: 1.2, accel: 4 * ZOOM, coast:
  *  across the road for as long as she holds it. Dad found 7.5 m/s with no smoothing far too twitchy on a phone and a
  *  trackpad, then 4.2 m/s with 0.3 s smoothing too sluggish (2026-10-26). These are his, tuned by hand in the lab after
  *  five setups (2026-10-27): quick and direct (6.5 m/s, 0.08 s), a wider dead middle and a bigger wheel to forgive
- *  her, a planted car (grip 13) and a faster road. */
+ *  her, a planted car (grip 13) and a faster road. Quicker since 2026-12-14: it lagged behind a finger (a full push took
+ *  half a second to turn the nose 1°). `lead`, `snap` and `gain` bring that to about 0.1 s; the slide is the same. */
 const STEER = knobs('driveSteer', 'Steering', 'src/world/places/thailand/activities/nan-trip/drive/mountain.ts', {
   slide: { value: 6.5, min: 1, max: 12, step: 0.1, label: 'Slide speed', unit: 'm/s', note: 'how fast a full push slides the car across the road', main: true },
   reach: { value: 1.2, min: 0.4, max: 2.5, step: 0.05, label: 'Wheel size', unit: '×', note: 'how far her finger moves for a full push (smaller = touchier)', main: true },
   dead: { value: 0.15, min: 0, max: 0.4, step: 0.01, label: 'Dead middle', note: 'share of the wheel near the middle that counts as straight' },
   curve: { value: 1.3, min: 1, max: 3, step: 0.05, label: 'Gentle small pushes', note: '1 = even all the way; higher = a small push barely steers' },
-  ease: { value: 0.08, min: 0, max: 0.6, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full (0 = none)' },
+  lead: { value: 3, min: 0, max: 5, step: 0.25, label: 'Answer at once', unit: 'm', note: 'a full push aims this much further over straight away (0 = it waits for the slide)', main: true },
+  ease: { value: 0.03, min: 0, max: 0.6, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full (0 = none)' },
   aim: { value: 10, min: 4, max: 24, step: 0.5, label: 'Aim ahead', unit: 'm', note: 'the nearest point it steers toward: closer = sharper, but it swings back and forth' },
   pull: { value: 1.2, min: 0, max: 4, step: 0.1, label: 'Aim closer when far off', note: 'per meter she is from where she steers: a full push swerves more' },
   turn: { value: 2.1, min: 0.5, max: 4, step: 0.05, label: 'Turn rate', unit: 'rad/s', note: 'how fast the Pajero can swing its nose', main: true },
+  snap: { value: 14, min: 3, max: 24, step: 1, label: 'Quick nose', unit: '/s', note: 'how soon the nose starts to swing (it was 6)' },
+  gain: { value: 4.5, min: 1.5, max: 8, step: 0.25, label: 'Keen to turn', note: 'how hard it turns for a small push (it was 3)' },
   grip: { value: 13, min: 1, max: 15, step: 0.5, label: 'Grip', note: 'how quickly a sideways slide dies out (low = drifty)', main: true },
   top: { value: 23, min: 5, max: 25, step: 0.5, label: 'Top speed', unit: 'm/s', note: 'Mom\'s foot on the straights', main: true },
   back: { value: 1.2, min: 0.3, max: 4, step: 0.1, label: 'Back to her lane', unit: 's', note: 'how slowly Mom eases back after she lets go' },
@@ -658,6 +662,8 @@ export class NanDrive implements World3D {
     d.feel.top = STEER.top
     d.feel.turn = STEER.turn
     d.feel.grip = STEER.grip
+    d.feel.snap = STEER.snap
+    d.feel.gain = STEER.gain
     // Dropping back onto the road: it waits till it lands.
     if (this.drop > 0) return d.stop()
     if (this.phase === 'drive' && f?.steering) {
@@ -680,7 +686,10 @@ export class NanDrive implements World3D {
       this.steerK = 0
       this.steerLat += (LANE_LAT - this.steerLat) * (1 - Math.exp(-dt / STEER.back))
     }
-    let lat = this.steerLat
+    // A push answers at once: it aims further over while she holds it. (Not past the road's edge: only the slide itself
+    // takes her onto the grass or over the rail.)
+    const edge = Math.max(half - 1, Math.abs(this.steerLat))
+    let lat = clamp(this.steerLat + this.steerK * STEER.lead, -edge, edge)
     // Steering hard (far from where the car is now): it aims a little closer ahead, so it gets there, but never so
     // close that the nose swings round and has to swing back.
     ds = Math.max(STEER.aim, ds - Math.abs(lat - this.loc.lat) * STEER.pull)
