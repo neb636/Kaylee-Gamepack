@@ -61,8 +61,13 @@ export class FaceLife {
     // (Someone who talks with their whole self takes the voice from here: talking.ts.)
     if (this.rig.speech) this.rig.speech.update(dt, k, tone)
     else if (this.rig.beak) this.rig.beak.open(k)
-    else if (this.rig.expression) this.rig.expression(k)
-    else if (open) mouth.scale.set(1 + 0.15 * k, 1 + 0.9 * k, 1)
+    else if (this.rig.expression) {
+      // A custom mouth speaks by changing shape. Reclaim it from a temporary tongue
+      // (the lab's Silly pose) before layering the current expression over it.
+      mouth.visible = true
+      talk.visible = false
+      this.rig.expression(k)
+    } else if (open) mouth.scale.set(1 + 0.15 * k, 1 + 0.9 * k, 1)
     else {
       const talking = k > 0.04
       talk.visible = talking
