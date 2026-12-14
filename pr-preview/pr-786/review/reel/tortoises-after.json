@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "tortoises-after",
+  "title": "Tortoises after",
+  "video": "tortoises-after.mp4",
+  "gif": "tortoises-after.gif",
+  "seconds": 16,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Characters wall tortoise",
+      "where": "#/world/characters/wall-tortoise?shot=face&spin=1&secs=6",
+      "seconds": 6.5,
+      "fps": 12.5,
+      "status": "ok"
+    },
+    {
+      "name": "Characters taeng",
+      "where": "#/world/characters/taeng?spin=1&secs=6",
+      "seconds": 6.5,
+      "fps": 10.9,
+      "status": "ok"
+    }
+  ]
+}
