@@ -561,7 +561,11 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         torso.push(P.torus(0.183 * H, 0.008 * H, o.lace, { at: [0, 0.25 * H, 0], rot: [Math.PI / 2, 0, 0], scale: [round[0], round[2], 1] }))
       } else if (o.kind === 'blouse') {
         torso.push(P.torus(0.075 * H, 0.016 * H, '#FFFFFF', { at: [0, 0.525 * H, 0.04 * H * round[2]], rot: [Math.PI / 2 - 0.35, 0, 0] }))
-        torsoPlain.push(...[0.46, 0.4].map((y) => P.sphere(0.009 * H, '#FFE7A8', { at: [0, y * H, 0.163 * H * round[2]] })))
+        for (const y of [0.46, 0.4]) {
+          // The top button follows the blouse's rounded shoulder above the straight section.
+          const z = shelled ? Math.sqrt(0.163 ** 2 - (y - 0.4) ** 2) : 0.163
+          torsoPlain.push(P.sphere(0.009 * H, '#FFE7A8', { at: [0, y * H, z * H * round[2]] }))
+        }
       }
       if (o.kind === 'shirt' && o.print) {
         // A party shirt: an open camp collar, white buttons, and big flowers with leaves all round it.
@@ -1120,6 +1124,20 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     if (e === 'round-glasses' && otter) {
       // (Fitted to its own face, in otter.ts: thin rims close on the cheeks, and arms back to the ears.)
       head.push(...otterGlasses(f, '#5FBFA0', eyeX / R, eyeY / R))
+    } else if (shelled && e === 'glasses') {
+      // Taeng's frames sit just ahead of the corneas. Join the bridge to the rims at their
+      // actual depth, then run the arms back along the temples into her hair.
+      const gold = '#E8A92A'
+      const rr = 0.34 * R
+      const y = headY + eyeY
+      const z = 1.25 * R
+      for (const s of [-1, 1]) {
+        head.push(P.torus(rr, 0.025 * R, gold, { at: [s * eyeX, y, z] }))
+        const dx = 1.035 * R - eyeX - rr
+        head.push(P.capsule(0.02 * R, Math.hypot(dx, z), gold)
+          .rotateX(-Math.PI / 2).rotateY(-s * Math.atan2(dx, z)).translate(s * (eyeX + rr + dx / 2), y, z / 2))
+      }
+      head.push(P.capsule(0.023 * R, 2 * Math.max(0, eyeX - rr), gold, { at: [0, y, z], rot: [0, 0, Math.PI / 2] }))
     } else if (e === 'glasses' || e === 'round-glasses') {
       const c = e === 'glasses' ? '#E8A92A' : '#5FBFA0'
       const rr = (e === 'glasses' ? 0.2 : 0.26) * R * (shelled ? TORTOISE.glasses : 1)
@@ -1150,6 +1168,12 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         const hair = otterHair(f, w)
         head.push(...hair.outlined)
         headPlain.push(...hair.plain)
+      } else if (shelled) {
+        // Follow the low crown and sweep back from the eyes to the nape.
+        head.push(P.sphere(R, w, { at: [0, headY + 0.38 * R, -0.16 * R], scale: [1.025, 0.58, 0.95], rot: [-0.32, 0, 0] }, 40))
+        head.push(P.sphere(0.325 * R, w, { at: [0, headY + 1.105 * R, -0.32 * R] }, 24))
+        head.push(P.capsule(0.035 * R, 0.74 * R, '#FF6FAE', { at: [0, headY + 1.12 * R, -0.32 * R], rot: [0, 0, -1.25] }))
+        headPlain.push(P.sphere(0.08 * R, '#FF9CC8', { at: [0.38 * R, headY + 1.246 * R, -0.32 * R] }))
       } else {
         head.push(P.sphere(R, w, { at: [0, headY + 0.4 * R, -0.12 * R], scale: [1.08, 0.7, 1.04] }, 26))
         head.push(P.sphere(0.34 * R, w, { at: [0, headY + 1.08 * R, -0.3 * R] }, 18))

@@ -250,7 +250,7 @@ interface Seed {
 }
 /** Scatters scale middles over a surface: `pick` offers places, `size` says how big a scale is there (0: none), and
  *  none sits closer to another than their sizes allow. */
-function scatter(s: Surf, tries: number, pick: () => P2, size: (p: Vector3, u: number, v: number) => number, spacing = 0.95): Seed[] {
+function scatter(s: Surf, tries: number, pick: () => P2, size: (p: Vector3, u: number, v: number) => number, spacing = 1.28): Seed[] {
   const seeds: Seed[] = []
   const p = new Vector3()
   for (let i = 0; i < tries; i++) {
@@ -334,19 +334,20 @@ function headShape(p: Vector3) {
   return eyeballs(p.set(hx, hy, hz))
 }
 
-/** The eyes' own roundness (head radii): the face swells into a ball under each painted eye, so from the side the eye
- *  curves round under its lids instead of lying flat on a face that slopes away. `at` the ball's frontmost point,
- *  `drop` how fast it falls back toward the nose (hardly: a dip there pinches the iris), outward, up and down,
- *  `blend` how softly it runs into the face. */
-const EYEBALL = { at: [0.42, 0.07, 1.03], drop: [0.5, 2.7, 1.9, 1.3], blend: 0.05 } as const
+/** A spherical eye under each lid. Continue along the tangent beyond the visible cap, so the socket
+ *  blends into the cheek without a vertical edge. Keep the snout below the iris even at its inner corner. */
 function eyeballs(p: Vector3) {
   if (p.z <= 0.3) return p
-  const dx = Math.abs(p.x) - EYEBALL.at[0]
-  const dy = p.y - EYEBALL.at[1]
-  const ball = EYEBALL.at[2] - EYEBALL.drop[dx < 0 ? 0 : 1] * dx * dx - EYEBALL.drop[dy > 0 ? 2 : 3] * dy * dy
-  // (The further out of the two, rounded where they meet.)
-  const d = ball - p.z
-  return p.setZ(p.z + (d + Math.sqrt(d * d + 4 * EYEBALL.blend ** 2)) / 2 * smooth(-0.5, -0.1, d) * smooth(0.3, 0.6, p.z))
+  const r = Math.hypot(Math.abs(p.x) - 0.36, p.y - 0.09)
+  const radius = 0.355
+  const edge = Math.min(r, 0.32)
+  const depth = Math.sqrt(radius ** 2 - edge ** 2)
+  // A slightly steeper cornea keeps the amber iris visible in profile.
+  const cornea = 0.036 * Math.exp(-((r / 0.165) ** 2))
+  const ball = 0.835 + depth + cornea - (r - edge) * edge / depth
+  const width = 0.12
+  const blend = Math.max(0, width - Math.abs(ball - p.z))
+  return p.setZ(Math.max(p.z, ball) + blend ** 2 / (4 * width))
 }
 
 /** The face straight in front of (x, y), in head radii: how far forward the head is there. */
@@ -451,13 +452,13 @@ export function tortoiseHead(look: Look, f: Frame) {
   // The smile: one long closed line low on the snout, dipping to a soft beak point in the middle and curling up into
   // the cheeks at its ends. It lies on the skin.
   const lineC = mix(look.fur, '#2F2A22', 0.74)
-  const reach = 0.64
-  const mouthY = (x: number) => -0.47 + 0.12 * (Math.abs(x) / reach) ** 2.4 - 0.012 * Math.exp(-((x / 0.17) ** 2))
+  const reach = 0.55
+  const mouthY = (x: number) => -0.47 + 0.15 * (Math.abs(x) / reach) ** 2.65 - 0.012 * Math.exp(-((x / 0.17) ** 2))
   const steps = 44
   const p = new Vector3()
   plain.push(grid(1, steps, (j, i, out) => {
     const x = ((i / steps) * 2 - 1) * reach
-    const w = 0.009 + 0.016 * Math.sqrt(Math.max(0, 1 - (Math.abs(x) / reach) ** 4))
+    const w = 0.012 + 0.008 * Math.sqrt(Math.max(0, 1 - (Math.abs(x) / reach) ** 4))
     const y = mouthY(x) + (j ? -w : w)
     faceAt(x, y, p)
     // (A hair off the skin, out from the middle of the head.)
@@ -475,8 +476,8 @@ export function tortoiseHead(look: Look, f: Frame) {
   const hair = !!look.hairdo || !!look.extras?.includes('bun')
   const surf = headSurf(R, headY)
   const rnd = dice(7)
-  const scaleC = shade(look.fur, 0.72)
-  const seeds = scatter(surf, 5200, () => {
+  const scaleC = shade(look.fur, 0.81)
+  const seeds = scatter(surf, 1350, () => {
     // (Anywhere on the ball but the front of the face.)
     const z = rnd() * 1.75 - 1
     const a = rnd() * Math.PI * 2
@@ -485,10 +486,10 @@ export function tortoiseHead(look: Look, f: Frame) {
   }, (q) => {
     const x = q.x / R, y = (q.y - headY) / R, z = q.z / R
     // The crown: above a line that sits over the eyes in front (lower between them) and sinks toward the nape.
-    const brow = -0.2 + 0.74 * smooth(-0.75, 0.25, z) - 0.1 * Math.exp(-((x / 0.24) ** 2)) * smooth(0, 0.5, z)
+    const brow = 0.18 + 0.39 * smooth(-0.75, 0.25, z) - 0.1 * Math.exp(-((x / 0.24) ** 2)) * smooth(0, 0.5, z)
     const crown = hair ? 0 : smooth(0, 0.16, y - brow)
     // Behind the cheeks: low on the sides of the head, back from the eyes.
-    const cheek = smooth(0.12, -0.2, z) * smooth(0.62, 0.86, Math.abs(x)) * smooth(-0.72, -0.5, y)
+    const cheek = smooth(0, -0.26, z) * smooth(0.74, 0.94, Math.abs(x)) * smooth(-0.38, -0.12, y)
     const m = Math.max(crown, cheek)
     if (m < 0.2) return 0
     return (0.05 + 0.034 * m) * R * (0.86 + 0.28 * rnd())
@@ -590,7 +591,7 @@ export function tortoiseBody(look: Look) {
     profile.push([sole + bend * (1 - Math.sin(a)), legR(0) - bend + bend * Math.cos(a)])
   }
   profile.push([sole, 0])
-  const scaleC = shade(look.fur, 0.72)
+  const scaleC = shade(look.fur, 0.81)
   const rnd = dice(23)
   for (const s of [-1, 1]) {
     outlined.push(skin(profile.length - 1, 30, (i, j, out) => {
@@ -610,7 +611,7 @@ export function tortoiseBody(look: Look) {
     }
     // (All round but the side that faces the other leg.)
     const inner = s > 0 ? Math.PI : 0
-    const seeds = scatter(leg, 900, () => [rnd() * Math.PI * 2, (0.04 + rnd() * 0.15) * H], (_, a, y) => {
+    const seeds = scatter(leg, 170, () => [rnd() * Math.PI * 2, (0.04 + rnd() * 0.15) * H], (_, a, y) => {
       const away = Math.abs(Math.atan2(Math.sin(a - inner), Math.cos(a - inner)))
       const m = smooth(0.7, 1.2, away) * smooth(0.04 * H, 0.06 * H, y) * smooth(0.19 * H, 0.165 * H, y)
       return m < 0.2 ? 0 : (0.0105 + 0.0075 * m) * H * (0.85 + 0.3 * rnd())
@@ -773,8 +774,8 @@ export function tortoiseArm(look: Look, s: number) {
   }
   const surf: Surf = { h: 1e-3, at: (a, t, out) => at(t, a, out), inside: (p, out) => middle(Math.max(0, Math.min(1, (p.y / H - 0.052) / dy)), out) }
   const rnd = dice(s > 0 ? 41 : 59)
-  const scaleC = shade(look.fur, 0.72)
-  const seeds = scatter(surf, 800, () => [(rnd() * 2 - 1) * 1.9, 0.3 + rnd() * 0.62], (_, a, t) => {
+  const scaleC = shade(look.fur, 0.81)
+  const seeds = scatter(surf, 150, () => [(rnd() * 2 - 1) * 1.9, 0.3 + rnd() * 0.62], (_, a, t) => {
     const m = smooth(1.75, 1.2, Math.abs(a)) * smooth(0.3, 0.4, t) * smooth(0.93, 0.84, t)
     return m < 0.2 ? 0 : (0.0105 + 0.0075 * m) * H * (0.85 + 0.3 * rnd())
   })

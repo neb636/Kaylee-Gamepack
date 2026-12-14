@@ -69,12 +69,8 @@ export const CHINA_LOOKS: Record<ChinaFriend, Look> = {
   doudou: { species: 'puppy', height: 0.8, chub: 1.12, fur: C.pupFur, light: C.pupCream, dark: C.pupNose, ear: C.pupShade, outfit: { kind: 'tee', color: C.vest }, lashes: true, open: true },
 }
 
-/** The tortoise in Ye Ye's memory (the Great Wall's story film): a little green tortoise who'd need a year to walk the
- *  whole wall. Pure data, so the film (activities/wall/story.ts) and the character lab build the same one. The sculpted build
- *  (tortoise.ts, 2026-12-13, from the user's picture), with its own eyes: big, wide apart, orange-amber, a light lid over
- *  the top and three short lashes, no brows (the species' eyes were tuned on the old round head). The numbers are the
- *  user's, tuned in the lab (2026-12-13, `?eye=` link on wall-tortoise). */
-export const WALL_TORTOISE: Look = { species: 'tortoise', sculpted: true, height: 0.55, chub: 1.18, fur: '#9CCB78', light: '#F6EDC6', dark: '#8E5A34', ear: '#DDA25E', lashes: true, eye: { style: 'round', color: '#D9781E', width: 1.05, height: 0.885, iris: 0.9, irisX: 0, pupil: 0.67, irisY: -0.16, hood: 0.1, cheek: 0.08, tilt: 9, spacing: 0.91, y: 0.03, lashCount: 3, lashLength: 0.7, lidLine: 0.5, rim: 0.1, shine: 0.55, lidShow: 0.15, brow: null } }
+/** The Great Wall tortoise in the character lab. */
+export const WALL_TORTOISE: Look = { species: 'tortoise', sculpted: true, height: 0.55, chub: 1.18, fur: '#9CCB78', light: '#F6EDC6', dark: '#8E5A34', ear: '#DDA25E', lashes: true }
 
 /** Their voices (cast.json). */
 export const CHINA_VOICES: Record<ChinaFriend, string> = { houhou: 'houhou', yeye: 'yeye', baobao: 'baobao', doudou: 'doudou' }
