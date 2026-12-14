@@ -1,0 +1,25 @@
+{
+  "title": "three.js 0.187 and Playwright 1.66",
+  "checkIn": "fix",
+  "kaylee": "Nothing new for her: the 3D worlds look as they do now, on newer three.js. The upgrade broke painted eyes and some trees; both are fixed here.",
+  "questions": [],
+  "tableReads": [],
+  "reels": [],
+  "links": [
+    { "label": "The family (painted eyes)", "hash": "#/world/thailand/hub/family" },
+    { "label": "The canoe (forest trees)", "hash": "#/world/canada/canoe/glide" }
+  ],
+  "scenes": [
+    { "label": "The family", "hash": "#/world/thailand/hub/family" },
+    { "label": "The canoe", "hash": "#/world/canada/canoe/glide" },
+    { "label": "The Nan drive", "hash": "#/world/thailand/nan-trip/drive" },
+    { "label": "The Great Wall", "hash": "#/world/china/wall/leg1" },
+    { "label": "Koh Samet", "hash": "#/world/thailand/samet-trip/island" },
+    { "label": "The narwhal", "hash": "#/world/poles/narwhal/open" }
+  ],
+  "pictures": [
+    { "title": "Painted eyes", "before": "pics/eyes-raw.jpg", "after": "pics/eyes-fixed.jpg", "caption": "Left: the plain upgrade (BB, Gan, Ken, Agong and the penguins lost their eyes). Right: this PR." },
+    { "title": "The canoe's forest", "before": "pics/canoe-raw.jpg", "after": "pics/canoe-fixed.jpg", "caption": "Left: the plain upgrade (the trees were gone). Right: this PR." },
+    { "title": "The Nan drive", "before": "pics/drive-raw.jpg", "after": "pics/drive-fixed.jpg", "caption": "Left: the plain upgrade (no roadside trees). Right: this PR." }
+  ]
+}
