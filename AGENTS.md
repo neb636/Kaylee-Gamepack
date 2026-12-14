@@ -42,6 +42,8 @@ artist, voice director, QA and producer. The user's attention is the scarcest th
 - **No grey boxes** for the user or Kaylee. If playing says it isn't fun, change the toy, not the decoration.
 - **Feel numbers are knobs:** when a verb's feel hangs on numbers, declare them with `knobs()` and link `?feel=1`
   (`docs/3d.md`, the feel lab).
+- **Steering answers at once.** Never widen a steering knob's range or `src/world/kit/steer-limits.ts` to get past
+  `verify`: late steering is the lag the user felt at a steady 60 fps (`docs/3d.md`, Steering limits).
 - **Don't look at closed PRs** (closed without merging: the PR, its branch or its code) unless the user asks. Closed
   usually means they didn't like the result and want to try again, so start fresh.
 - **Every PR has a review page and a bot review** (Codex or Copilot) you handle yourself (`ship-pr` skill). End the PR
@@ -94,7 +96,7 @@ artist, voice director, QA and producer. The user's attention is the scarcest th
 
 `npm run verify` must pass before every PR. It checks: rule 5, every `voice-lines.json` matches its `lines.ts` and
 has clips, heavy libraries (three, perfect-freehand) only inside a country folder or `engine3d/`, no raw
-`setTimeout`/`setInterval` in a game, the HUD family, feel knobs, file names that differ only in case, the generated
+`setTimeout`/`setInterval` in a game, the HUD family, feel knobs, steering limits, file names that differ only in case, the generated
 `docs/code-map.md` and `docs/game-sections.html` (`npm run sections-readme`), typecheck and build.
 
 - Changed lines? Push: the PR's voices job records them and commits the clips (`git pull` to get them).

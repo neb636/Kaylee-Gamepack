@@ -12,6 +12,7 @@ import { Color, CurvePath, Euler, Group, LineCurve3, Matrix4, Quaternion, TubeGe
 import type { Bag } from '../dispose'
 import { bake, blobShadow, P, solid, solidMix, type PartOpts, type V3 } from '../geo'
 import { canGlow } from '../glow'
+import { ponyArm, ponyBody, ponyHead } from './pony'
 import { mooseAntler } from './moose'
 import { bellyPatch, beaverTail } from './beaver'
 import { raccoonHead, raccoonTail, raccoonTummy } from './raccoon'
@@ -171,7 +172,7 @@ function frameOf(look: Look, eye = eyeProps(lookEye(look), look.species)): Frame
     H,
     R,
     headY,
-    shoulder: pelican ? [PELICAN.shoulder[0] * H, PELICAN.shoulder[1] * H, PELICAN.shoulder[2] * H] : lizard ? [GECKO.shoulder[0] * H, GECKO.shoulder[1] * H, GECKO.shoulder[2] * H] : otter ? [OTTER.shoulder[0] * H * (1 + (c - 1) * 0.8), OTTER.shoulder[1] * H, OTTER.shoulder[2] * H] : penguin ? [0.3 * H, 0.5 * H, 0] : look.species === 'hornbill' ? [HORNBILL_SHOULDER[0] * H, HORNBILL_SHOULDER[1] * H, HORNBILL_SHOULDER[2] * H] : look.species === 'tern' ? [0.15 * H, 0.45 * H, -0.01 * H] : [0.155 * H * c, 0.47 * H, 0],
+    shoulder: look.species === 'pony' && look.sculpted ? [0.127 * H * c, 0.452 * H, 0] : pelican ? [PELICAN.shoulder[0] * H, PELICAN.shoulder[1] * H, PELICAN.shoulder[2] * H] : lizard ? [GECKO.shoulder[0] * H, GECKO.shoulder[1] * H, GECKO.shoulder[2] * H] : otter ? [OTTER.shoulder[0] * H * (1 + (c - 1) * 0.8), OTTER.shoulder[1] * H, OTTER.shoulder[2] * H] : penguin ? [0.3 * H, 0.5 * H, 0] : look.species === 'hornbill' ? [HORNBILL_SHOULDER[0] * H, HORNBILL_SHOULDER[1] * H, HORNBILL_SHOULDER[2] * H] : look.species === 'tern' ? [0.15 * H, 0.45 * H, -0.01 * H] : [0.155 * H * c, 0.47 * H, 0],
     // Glasses, patches and brows follow the eye controls.
     eyeX: (lizard ? GECKO.eyeX : look.species === 'hornbill' ? 0.53 : otter ? OTTER.eyeX : look.species === 'gecko' ? 0.47 : look.species === 'raccoon' ? 0.46 : 0.45) * R * eye.spacing,
     eyeY: eye.y * R + (lizard ? GECKO.eyeY * R : look.species === 'moose' ? 0.18 * R : otter ? OTTER.eyeY * R : look.species === 'beaver' ? 0.19 * R : look.species === 'gecko' ? 0.2 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.12 * R : penguin ? 0.02 * R : pelican ? PELICAN.eyeY * R : bird ? 0.14 * R : 0.05 * R),
@@ -384,6 +385,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const tern = look.species === 'tern'
   const lizard = look.species === 'gecko' && !!look.sculpted
   const polar = look.species === 'polarbear'
+  const foal = look.species === 'pony' && look.sculpted
   /** A tortoise built whole in tortoise.ts (`sculpted`): its own body, shell, arms and head; the clothes are the rig's. */
   const shelled = look.species === 'tortoise' && !!look.sculpted
   /** Paws and hooves in the dark color (a polar bear's are furry and light, like its fur). */
@@ -468,6 +470,11 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     const b = geckoBody(look)
     torso.push(...b.outlined)
     torsoPlain.push(...b.plain)
+  } else if (foal) {
+    const b = ponyBody(look, round)
+    torso.push(...b.torso)
+    tail.push(...b.tail)
+    tailRoot = [0, 0.26 * H, -0.13 * H]
   } else if (shelled) {
     // (tortoise.ts: the trunk, plastron, legs and shell. The clothes below are the rig's own.)
     const b = tortoiseBody(look)
@@ -627,12 +634,15 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       parts.push(P.sphere(0.04 * H, look.light, { at: [s * 0.05 * H, -0.18 * H, 0.02 * H], scale: [0.6, 1, 0.9] }))
       if (o) parts.push(P.sphere(0.06 * H, o.color, { at: [0, -0.01 * H, 0] }))
     } else {
-      const armColor = look.species === 'panda' ? look.dark : look.fur
-      const hand = look.sculpted ? (look.paws ?? FOX_SOCK) : darkPaws ? look.dark : look.species === 'fox' || look.species === 'puppy' || look.species === 'monkey' || polar ? look.light : look.fur
-      parts.push(P.capsule(0.052 * H, 0.09 * H, armColor, { at: [s * 0.025 * H, -0.075 * H, 0], rot: [0, 0, s * 0.35] }))
-      parts.push(P.sphere(0.054 * H, hand, { at: [s * 0.05 * H, -0.14 * H, 0.005 * H] }))
-      // (A cub's paw has a light pad on its palm.)
-      if (look.cub) parts.push(P.sphere(0.03 * H, look.light, { at: [s * 0.05 * H, -0.15 * H, 0.046 * H], scale: [1, 1.1, 0.4] }))
+      if (foal) parts.push(...ponyArm(look, s))
+      else {
+        const armColor = look.species === 'panda' ? look.dark : look.fur
+        const hand = look.sculpted ? (look.paws ?? FOX_SOCK) : darkPaws ? look.dark : look.species === 'fox' || look.species === 'puppy' || look.species === 'monkey' || polar ? look.light : look.fur
+        parts.push(P.capsule(0.052 * H, 0.09 * H, armColor, { at: [s * 0.025 * H, -0.075 * H, 0], rot: [0, 0, s * 0.35] }))
+        parts.push(P.sphere(0.054 * H, hand, { at: [s * 0.05 * H, -0.14 * H, 0.005 * H] }))
+        // (A cub's paw has a light pad on its palm.)
+        if (look.cub) parts.push(P.sphere(0.03 * H, look.light, { at: [s * 0.05 * H, -0.15 * H, 0.046 * H], scale: [1, 1.1, 0.4] }))
+      }
       if (o) parts.push(P.sphere(0.068 * H, o.color, { at: [s * 0.004 * H, -0.015 * H, 0] }))
       // (The lace blouse's short sleeves have a pink edge.)
       if (o?.lace) parts.push(P.torus(0.054 * H, 0.01 * H, o.lace, { at: [s * 0.021 * H, -0.062 * H, 0], rot: [Math.PI / 2, s * 0.35, 0] }))
@@ -757,6 +767,15 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       break
     }
     case 'pony': {
+      if (foal) {
+        const face = ponyHead(look, f)
+        head.push(...face.head)
+        headPlain.push(...face.detail)
+        locks.push(...face.mane)
+        rest.push(...face.rest)
+        mouthAt = face.mouth
+        break
+      }
       const mane = look.mane ?? [look.dark]
       const m = (i: number) => mane[i % mane.length]
       head.push(P.sphere(R, look.fur, { at: [0, headY, 0] }, 26))
@@ -1337,6 +1356,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     talk.rotation.x = 0.42
     talk.position.z -= 0.025 * R
   }
+  if (foal) talk.rotation.x = 0.42
   talk.scale.setScalar(0.001)
   talk.visible = false
   // Lay both mouth poses along the slope below the moose's nostrils.
@@ -1390,9 +1410,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     tailGroup = pivoted(tail, look.species === 'unicorn' ? [0, 0.29 * H, -0.15 * H] : tailRoot, bag, tailPlain)
     body.add(tailGroup)
   }
-  // An otter's cheeks are wide: its wave goes out to the side and a little forward, clear of them, and the other arm
+  // An otter or foal has wide cheeks: its wave goes out to the side and a little forward, clear of them, and the other arm
   // lifts a touch to balance.
-  const wave: Rig['wave'] = otter
+  const wave: Rig['wave'] = otter || foal
     ? (p) => {
         const rise = Math.min(1, p / 0.16)
         const up = (1 + 0.12 * Math.sin(rise * Math.PI)) * (1 - (1 - rise) ** 3) * (1 - Math.max(0, (p - 0.8) / 0.2) ** 2)
