@@ -53,7 +53,7 @@ export function buildDinner(bag: Bag): Dinner {
   const root = new Group()
   const X = DINNER.x
   // ---- The ground: packed earth in front of the stalls ----
-  root.add(solid(merge([P.box(9, 0.02, 3.2, '#C2B19F', { at: [X, -0.055, 0.3] })]), bag, 0))
+  root.add(solid(merge([P.box(9, 0.02, 3.2, '#C2B19F', { at: [X, -0.055, 0.3] })]), bag))
   // ---- Across the road: two wooden houses, banana plants, a tree ----
   const across: ReturnType<typeof P.box>[] = []
   for (const [dx, w, h, color] of [[-2.6, 2.6, 1.7, PLANK], [2.4, 2.9, 1.9, '#B88C72']] as [number, number, number, string][]) {
@@ -70,7 +70,7 @@ export function buildDinner(bag: Bag): Dinner {
     for (const a of [0, 1.6, 3.2, 4.7]) across.push(P.sphere(0.3, '#7FBF7A', { at: [X + dx + Math.sin(a) * 0.3, 1.05, ROAD_Z + dz + 2.0 + Math.cos(a) * 0.2], rot: [0, a, 0.9], scale: [1.4, 0.3, 0.6] }))
   }
   across.push(P.capsule(0.12, 1.4, '#8A6A58', { at: [X + 5.2, 0.8, ROAD_Z - 2.5] }), P.sphere(0.9, '#79B07E', { at: [X + 5.2, 2.0, ROAD_Z - 2.5] }))
-  root.add(solid(merge(across), bag, 2))
+  root.add(solid(merge(across), bag))
 
   // ---- The string lights: two posts, a wire, bulbs ----
   const wire: ReturnType<typeof P.box>[] = []
@@ -79,7 +79,7 @@ export function buildDinner(bag: Bag): Dinner {
   const wz = STALL_Z - 1.05
   for (const x of [x0, x1]) wire.push(P.cyl(0.04, 0.05, 2.5, PLANK_DARK, { at: [x, 1.25, wz] }))
   wire.push(P.box(x1 - x0, 0.015, 0.015, '#4A4458', { at: [X, 2.32, wz] }))
-  root.add(solid(merge(wire), bag, 2))
+  root.add(solid(merge(wire), bag))
   const bulbOff = bag.add(new MeshBasicMaterial({ color: BULB_OFF }))
   const bulbOn = bag.add(new MeshBasicMaterial({ color: BULB_ON }))
   const bulbGeo = bag.add(new SphereGeometry(0.055, 10, 8))
@@ -115,7 +115,7 @@ export function buildDinner(bag: Bag): Dinner {
       P.box(1.45, 0.05, 1.05, color, { at: [0, 1.95, -0.28], rot: [0.22, 0, 0] }),
       ...Array.from({ length: 7 }, (_, k) => P.cyl(0.1, 0.1, 0.03, color, { at: [-0.62 + k * 0.207, 1.84, 0.22], rot: [Math.PI / 2, 0, 0] }, 12)),
     ]
-    stall.add(solid(merge(frame), bag, 2))
+    stall.add(solid(merge(frame), bag))
     const food = new Group()
     food.position.set(FOOD_X[i], COUNTER_Y, 0)
     stall.add(food)
@@ -130,12 +130,12 @@ export function buildDinner(bag: Bag): Dinner {
         ...[0, 1, 2].map((k) => P.cyl(0.1, 0.06, 0.06, '#FFFFFF', { at: [0.42, 0.03 + k * 0.045, 0.08] })),
         P.cyl(0.04, 0.04, 0.12, '#B9A6F5', { at: [-0.42, 0.06, 0.1] }),
         ...[-0.01, 0.015].map((dx) => P.cyl(0.006, 0.006, 0.2, '#E8C890', { at: [-0.42 + dx, 0.15, 0.1], rot: [0, 0, dx * 8] })),
-      ]), bag, 2))
+      ]), bag))
       soup = solid(merge([
         P.cyl(0.215, 0.215, 0.02, '#F2A04E', { at: [0, 0, 0] }),
         ...[[-0.08, 0.05], [0.06, -0.07], [0.1, 0.08], [-0.05, -0.1]].map(([x, z]) => P.sphere(0.045, '#7FC47A', { at: [x, 0.012, z], scale: [1, 0.3, 1] })),
         ...[[0.0, 0.0], [-0.12, -0.02], [0.12, 0.0]].map(([x, z]) => P.torus(0.04, 0.012, '#FFF1C9', { at: [x, 0.012, z], rot: [Math.PI / 2, 0, 0] })),
-      ]), bag, 0).children[0] as Mesh
+      ]), bag).children[0] as Mesh
       soup.position.set(0, 0.4, 0)
       food.add(soup)
     } else if (i === 1) {
@@ -146,10 +146,10 @@ export function buildDinner(bag: Bag): Dinner {
         P.cyl(0.14, 0.14, 0.01, '#BFE6FF', { at: [0.12, 0.29, 0] }),
         P.cyl(0.2, 0.16, 0.1, '#D2A56C', { at: [-0.32, 0.05, 0.02] }),
         P.torus(0.2, 0.02, '#B8884F', { at: [-0.32, 0.1, 0.02], rot: [Math.PI / 2, 0, 0] }),
-      ]), bag, 2))
+      ]), bag))
       jarTop = [sx + FOOD_X[i] + 0.12, COUNTER_Y + 0.3, STALL_Z]
       for (const [k, [x, z]] of [[-0.39, -0.02], [-0.27, 0.06], [-0.3, -0.07], [-0.34, 0.1]].entries()) {
-        const m = solid(merge([P.sphere(0.06, k % 2 ? '#FFF4E2' : '#F6E2C6', { scale: [1, 1.25, 1] })]), bag, 2)
+        const m = solid(merge([P.sphere(0.06, k % 2 ? '#FFF4E2' : '#F6E2C6', { scale: [1, 1.25, 1] })]), bag)
         m.position.set(x, 0.14, z)
         m.userData.home = [x, 0.14, z]
         food.add(m)
@@ -161,7 +161,7 @@ export function buildDinner(bag: Bag): Dinner {
         P.box(1.0, 0.1, 0.3, TIN, { at: [0, 0.05, 0] }),
         P.box(0.92, 0.02, 0.22, '#FF8A5C', { at: [0, 0.1, 0] }),
         ...[-0.36, -0.12, 0.12, 0.36].map((x) => P.sphere(0.035, '#FFC83D', { at: [x, 0.11, 0.04 * Math.sin(x * 9)], scale: [1, 0.4, 1] })),
-      ]), bag, 2))
+      ]), bag))
       for (const [x] of FOOD_SPOTS[2]) {
         const f = solid(merge([
           P.capsule(0.006, 0.5, '#E8C890', { at: [0, 0.16, 0], rot: [Math.PI / 2, 0, 0] }),
@@ -170,7 +170,7 @@ export function buildDinner(bag: Bag): Dinner {
           P.cone(0.06, 0.1, '#7A8CB0', { at: [0, 0.17, -0.15], rot: [-Math.PI / 2, 0, 0], scale: [0.4, 1, 1] }),
           P.sphere(0.012, '#2B2330', { at: [0.045, 0.19, 0.13] }),
           P.sphere(0.012, '#2B2330', { at: [-0.045, 0.19, 0.13] }),
-        ]), bag, 2)
+        ]), bag)
         f.position.set(x, 0, 0)
         food.add(f)
         fish.push(f)
@@ -182,7 +182,7 @@ export function buildDinner(bag: Bag): Dinner {
     lantern.scale.set(1, 1.15, 1)
     const glow = new Mesh(glowGeo, bag.add(new MeshBasicMaterial({ color: '#FFC8DE', transparent: true, opacity: 0, depthWrite: false })))
     glow.position.copy(lantern.position)
-    stall.add(lantern, glow, solid(merge([P.cyl(0.005, 0.005, 0.2, '#4A4458', { at: [0.48, 1.76, 0.22] })]), bag, 0))
+    stall.add(lantern, glow, solid(merge([P.cyl(0.005, 0.005, 0.2, '#4A4458', { at: [0.48, 1.76, 0.22] })]), bag))
     const shadow = blobShadow(0.9, bag)
     shadow.position.set(0, 0.002, 0)
     stall.add(shadow)

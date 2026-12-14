@@ -1,5 +1,5 @@
 // A mane of strands (the barber's toy, and Dad's hairdo for the rest of the trip): every strand is a chain of
-// SEG chunky tapered segments, all of them ONE instanced mesh plus one instanced ink outline (two draw calls for the
+// SEG chunky tapered segments, all of them ONE instanced mesh (one draw call for the
 // whole head), so each strand has its own length, color, stiffness and curl. Strands grow in tufts (hair.ts's TUFTS)
 // from the scalp (the top, sides and back of the head) and live in the head's own space, so they move
 // with it. Their shape is worked out on the CPU whenever something changes: they stick out along the scalp, droop
@@ -20,7 +20,6 @@ import type { Bag } from '../../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../../engine3d/geo'
 import { toon } from '../../../../../../engine3d/toon'
 import { BOW_COLORS, decodeHair, encodeHair, HAIR_COLORS, LEN_STEPS, NATURAL, TUFTS, type BowId, type ColorId, type Hairdo, type Style } from './hair'
-import { instancedOutlineMaterial } from '../../../../../../engine3d/outline'
 import { Cap } from './cap'
 
 /** Segments per strand, strands per tuft, strands per eyebrow. */
@@ -136,9 +135,9 @@ export class Mane {
   readonly wind = { dir: new Vector3(), k: 0 }
   /** Something changed since the last encode (the screen updates the `hair` param). */
   changed = false
-  /** The segments and the balls at their joints, each with its ink outline. */
-  private tubes: [InstancedMesh, InstancedMesh]
-  private knots: [InstancedMesh, InstancedMesh]
+  /** The segments and the balls at their joints. */
+  private tubes: InstancedMesh
+  private knots: InstancedMesh
   private scalp: Scalp
   private R: number
   private dirty = true
@@ -159,27 +158,22 @@ export class Mane {
     this.scalp = scalpOf(rig, look)
     this.R = rig.face.R
     const n = (TUFTS * PER + 2 * BROW) * SEG
-    const px = (look?.height ?? rig.height) >= 1 ? 1.6 : 1.3
-    // The house's ink line, instanced (shared and cached by the engine: not the bag's to dispose).
-    const ink = instancedOutlineMaterial(px)
-    const pair = (geo: BufferGeometry): [InstancedMesh, InstancedMesh] => {
-      const ims: [InstancedMesh, InstancedMesh] = [bag.add(new InstancedMesh(geo, toon('#ffffff'), n)), bag.add(new InstancedMesh(geo, ink, n))]
-      for (const im of ims) {
-        im.instanceMatrix.setUsage(DynamicDrawUsage)
-        im.frustumCulled = false
-        this.root.add(im)
-      }
-      return ims
+    const strand = (geo: BufferGeometry) => {
+      const im = bag.add(new InstancedMesh(geo, toon('#ffffff'), n))
+      im.instanceMatrix.setUsage(DynamicDrawUsage)
+      im.frustumCulled = false
+      this.root.add(im)
+      return im
     }
-    this.tubes = pair(bag.add(segmentGeometry()))
-    this.knots = pair(bag.add(new SphereGeometry(1, 10, 7)))
+    this.tubes = strand(bag.add(segmentGeometry()))
+    this.knots = strand(bag.add(new SphereGeometry(1, 10, 7)))
     // A modelled head swaps its own face and hair for the bald head and the hair cap.
     const b = rig.barber
     if (b) {
       for (const o of b.own) o.visible = false
       b.bald.visible = true
       b.cap.visible = true
-      this.cap = new Cap(b.cap, bag, px)
+      this.cap = new Cap(b.cap, bag)
     }
     this.makeStrands()
     if (this.cap) {
@@ -337,7 +331,7 @@ export class Mane {
       geo = this.bag.add(bowGeometry(bow, this.R))
       this.bowShapes.set(bow, geo)
     }
-    const g = solid(geo.clone(), this.bag, 1.6)
+    const g = solid(geo.clone(), this.bag)
     this.root.add(g)
     this.bows.push({ tuft, bow, g, k: quiet ? 1 : 0 })
     if (!quiet) this.changed = true
@@ -456,7 +450,7 @@ export class Mane {
       let rr = base * (0.8 + 0.2 * Math.min(1, 6 / Math.max(1, s.len)))
       for (let j = 0; j < SEG; j++) {
         if (L < 0.004) {
-          for (const im of [...this.tubes, ...this.knots]) im.setMatrixAt(i, ZERO)
+          for (const im of [this.tubes, this.knots]) im.setMatrixAt(i, ZERO)
           i++
           continue
         }
@@ -466,17 +460,15 @@ export class Mane {
         const len = tmp.length()
         q.setFromUnitVectors(UP, len > 1e-6 ? tmp.divideScalar(len) : UP)
         m.compose(a, q, scl.set(rr, len, rr))
-        this.tubes[0].setMatrixAt(i, m)
-        this.tubes[1].setMatrixAt(i, m)
-        this.tubes[0].setColorAt(i, color)
+        this.tubes.setMatrixAt(i, m)
+        this.tubes.setColorAt(i, color)
         rr *= TAPER
         m.compose(b, q, scl.set(rr, rr, rr))
-        this.knots[0].setMatrixAt(i, m)
-        this.knots[1].setMatrixAt(i, m)
-        this.knots[0].setColorAt(i++, color)
+        this.knots.setMatrixAt(i, m)
+        this.knots.setColorAt(i++, color)
       }
     }
-    for (const im of [...this.tubes, ...this.knots]) {
+    for (const im of [this.tubes, this.knots]) {
       im.instanceMatrix.needsUpdate = true
       if (im.instanceColor) im.instanceColor.needsUpdate = true
     }

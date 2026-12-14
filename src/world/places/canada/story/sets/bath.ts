@@ -82,11 +82,10 @@ export function makeSalmon(bag: Bag, len = 0.5) {
       ...[-1, 1].map((s) => P.sphere(0.013 * k, '#2E2233', { at: [0.258 * k, 0.032 * k, s * 0.066 * k] }, 6)),
     ]),
     bag,
-    1.5,
   )
   const tail = new Group()
   tail.position.x = -0.22 * k
-  tail.add(solid(P.prism([[0.02 * k, 0], [-0.15 * k, 0.11 * k], [-0.1 * k, 0], [-0.15 * k, -0.11 * k]], 0.02 * k, SOCKEYE.fin), bag, 1.5))
+  tail.add(solid(P.prism([[0.02 * k, 0], [-0.15 * k, 0.11 * k], [-0.1 * k, 0], [-0.15 * k, -0.11 * k]], 0.02 * k, SOCKEYE.fin), bag))
   g.add(body, tail)
   return { root: g, tail }
 }
@@ -146,7 +145,7 @@ const fern = (x: number, z: number, s = 1, y = 0) => swordFern(x, z, s * 1.35, y
 /** A berry bush: a leafy mound with real-looking berries hanging off it (story/sets/berries.ts): orange salmonberries
  *  (bumpy, like raspberries) and purple huckleberries (round, with a little crown). */
 function bush(x: number, z: number, s = 1, y = 0, out: BerryParts) {
-  out.lined.push(
+  out.main.push(
     P.sphere(0.5 * s, MOSS_DARK, { at: [x, y + 0.42 * s, z] }, 12),
     P.sphere(0.38 * s, '#4E8F4A', { at: [x + 0.42 * s, y + 0.32 * s, z + 0.1 * s] }, 10),
     P.sphere(0.36 * s, '#4E8F4A', { at: [x - 0.44 * s, y + 0.3 * s, z - 0.05 * s] }, 10),
@@ -255,15 +254,15 @@ export function buildRiver(bag: Bag, root: Group): RiverSet {
       if (Math.abs(x) < STEP_GAP + 0.6) continue
       rocks.push(P.sphere(0.4, i % 2 ? MOSS : MOSS_DARK, { at: [x, TOP - 0.15, FALLS_Z + 0.05], scale: [1.2, 0.7, 0.5] }, 8))
     }
-    root.add(solid(merge(ground), bag, 0), solid(merge(rocks), bag, 1.5))
-    // Pebbles on the shore (too small for an ink line).
+    root.add(solid(merge(ground), bag), solid(merge(rocks), bag))
+    // Pebbles on the shore.
     const pebbles: BufferGeometry[] = []
     for (const [x, z] of edgePoints(lowSdf, -4, 4, FALLS_Z + 0.4, 4, 0.16, keep)) {
       const [ox, oz] = outward(lowSdf, x, z)
       const off = 0.06 + r() * 0.1
       pebbles.push(P.sphere(0.025 + r() * 0.025, STONES[Math.floor(r() * STONES.length)], { at: [x + ox * off, 0.045, z + oz * off], scale: [1, 0.55, 0.8] }, 7))
     }
-    root.add(solid(merge(pebbles), bag, 0))
+    root.add(solid(merge(pebbles), bag))
 
     // ---- The water: the pool and the river (one shader), the falls over the lip, the foam at its foot.
     const water = makeWater(bag, WATER_Y, TOP + 0.03, MIRROR)
@@ -326,7 +325,7 @@ export function buildRiver(bag: Bag, root: Group): RiverSet {
       ...cedar(12, TOP, -16, 20, 0.9),
       ...cedar(SCRATCH.x, 0, SCRATCH.z, SCRATCH.h, SCRATCH.r),
     ]
-    root.add(solid(merge(trees), bag, 1.8))
+    root.add(solid(merge(trees), bag))
     const plants = [
       ...fern(-2.4, 2.2, 1.1),
       ...fern(-4.8, 0.8),
@@ -351,12 +350,12 @@ export function buildRiver(bag: Bag, root: Group): RiverSet {
       ...[0, 1, 2, 3, 4, 5].map((k) => P.sphere(0.04, k % 2 ? '#FF9EC4' : '#FFC2DA', { at: [LILIES[1][0] + Math.cos(k * 1.05) * 0.035, WATER_Y + 0.04, LILIES[1][1] + Math.sin(k * 1.05) * 0.035], rot: [0, -k * 1.05, 0.7], order: 'YZX', scale: [1, 0.45, 0.6] }, 7)),
       P.sphere(0.025, '#FFD95A', { at: [LILIES[1][0], WATER_Y + 0.05, LILIES[1][1]] }, 6),
     ]
-    root.add(solid(merge(plants), bag, 1.4))
-    const bushes: BerryParts = { lined: [], plain: [] }
+    root.add(solid(merge(plants), bag))
+    const bushes: BerryParts = { main: [], plain: [] }
     bush(-4.4, -1.4, 1.1, 0, bushes)
     bush(-5.6, 1.8, 0.9, 0, bushes)
     bush(4.3, -1.6, 0.95, 0, bushes)
-    root.add(solidMix(bushes.lined, bushes.plain, bag, 1.4))
+    root.add(solidMix(bushes.main, bushes.plain, bag))
 
     // ---- The Great Bear Rainforest round it all (bathForest.ts): trunks going back into the haze, moss mounds and
     // fallen trees gone green on both floors, tufts of moss on the open ground.
@@ -380,8 +379,8 @@ export function buildRiver(bag: Bag, root: Group): RiverSet {
     for (const [x, z, sc, y] of [[-4.2, -6.8, 1.1, TOP], [-7.2, -5.4, 1.2, TOP], [4.4, -8.6, 1.0, TOP], [7.4, -4.6, 1.2, TOP], [0.2, -9.4, 0.9, TOP], [-3, -11, 1.1, TOP], [-6.8, -0.2, 1.3, 0], [7.2, 1.8, 1.2, 0], [-8.4, 6.2, 1.3, 0], [8.8, 6.4, 1.2, 0], [5.4, 3.4, 1.0, 0]] as const) {
       floor.push(...swordFern(x, z, sc * 1.35, y, 9, Math.round(x * 3 - z)))
     }
-    root.add(solid(merge(depth), bag, 1.2), solid(merge(floor), bag, 1.4))
-    root.add(solid(merge([...groundTufts(31, 90, [-12, 12, FALLS_Z + 0.4, 12], lowOk), ...groundTufts(32, 70, [-14, 14, -16, FALLS_Z - 1], upOk, TOP)]), bag, 0))
+    root.add(solid(merge(depth), bag), solid(merge(floor), bag))
+    root.add(solid(merge([...groundTufts(31, 90, [-12, 12, FALLS_Z + 0.4, 12], lowOk), ...groundTufts(32, 70, [-14, 14, -16, FALLS_Z - 1], upOk, TOP)]), bag))
     root.add(
       solid(
         merge([
@@ -393,7 +392,6 @@ export function buildRiver(bag: Bag, root: Group): RiverSet {
           ...flowers(-3.9, -0.9, 4, 0, 6),
         ]),
         bag,
-        1,
       ),
     )
 
@@ -431,14 +429,13 @@ export function buildRiver(bag: Bag, root: Group): RiverSet {
           P.box(0.9, 0.02, 0.03, '#5E9A4E', { at: [0.12, 1.4, 0.06], rot: [0.12, 0, -0.1] }),
         ]),
         bag,
-        1.4,
       ),
     )
     const berries = new Group()
-    berries.add(solid(merge(Array.from({ length: 9 }, (_, i) => P.sphere(0.05, i % 4 ? BERRY : SALMONBERRY, { at: [Math.cos(i * 2.4) * 0.07 * ((i % 3) / 2 + 0.3), Math.sin(i * 1.7) * 0.03, Math.sin(i * 2.4) * 0.07 * ((i % 3) / 2 + 0.3)] }, 7))), bag, 1.2))
+    berries.add(solid(merge(Array.from({ length: 9 }, (_, i) => P.sphere(0.05, i % 4 ? BERRY : SALMONBERRY, { at: [Math.cos(i * 2.4) * 0.07 * ((i % 3) / 2 + 0.3), Math.sin(i * 1.7) * 0.03, Math.sin(i * 2.4) * 0.07 * ((i % 3) / 2 + 0.3)] }, 7))), bag))
     const juice = new Group()
-    juice.add(solid(merge([P.sphere(0.07, BERRY, { scale: [1.5, 0.55, 0.5] }, 10), P.sphere(0.03, BERRY, { at: [0.09, -0.03, 0.01], scale: [1, 0.8, 0.6] }, 6), P.sphere(0.025, BERRY, { at: [-0.08, 0.02, 0.01] }, 6)]), bag, 0))
-    const cone = solid(merge([P.sphere(0.09, '#8A5A3A', { scale: [1, 1.45, 1] }, 10), ...[0, 1, 2, 3, 4].map((i) => P.sphere(0.05, '#B07A4A', { at: [Math.cos(i * 1.26) * 0.075, -0.06 + (i % 3) * 0.06, Math.sin(i * 1.26) * 0.075] }, 6))]), bag, 1.4)
+    juice.add(solid(merge([P.sphere(0.07, BERRY, { scale: [1.5, 0.55, 0.5] }, 10), P.sphere(0.03, BERRY, { at: [0.09, -0.03, 0.01], scale: [1, 0.8, 0.6] }, 6), P.sphere(0.025, BERRY, { at: [-0.08, 0.02, 0.01] }, 6)]), bag))
+    const cone = solid(merge([P.sphere(0.09, '#8A5A3A', { scale: [1, 1.45, 1] }, 10), ...[0, 1, 2, 3, 4].map((i) => P.sphere(0.05, '#B07A4A', { at: [Math.cos(i * 1.26) * 0.075, -0.06 + (i % 3) * 0.06, Math.sin(i * 1.26) * 0.075] }, 6))]), bag)
     cone.visible = false
     root.add(cone)
     const star: [number, number][] = []
@@ -448,7 +445,7 @@ export function buildRiver(bag: Bag, root: Group): RiverSet {
       star.push([Math.cos(a) * r, Math.sin(a) * r])
     }
     const twinkle = new Group()
-    twinkle.add(solid(P.prism(star, 0.06, '#FFE27A'), bag, 1.6))
+    twinkle.add(solid(P.prism(star, 0.06, '#FFE27A'), bag))
     twinkle.visible = false
     root.add(twinkle)
     const big = new BigSplash(bag, WATER_Y)

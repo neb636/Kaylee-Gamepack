@@ -62,7 +62,7 @@ export class GlobeTrail {
       const p = ll(lat, TRAIL_LON, this.top(lat))
       dots.push(P.cyl(0.0115, 0.0115, 0.006, lat > nextLat ? PAL.gold : PAL.hotpink, { at: [p.x, p.y, p.z], rot: upTo(p) }, 10))
     }
-    host.spin.add(host.prop(merge(dots), 1.2))
+    host.spin.add(host.prop(merge(dots)))
 
     // A flag at each stop: on a little cake of ice, gold once its stamp is in, pink until then; home's is taller, with
     // a heart on top.
@@ -86,7 +86,7 @@ export class GlobeTrail {
       flag.translate(p.x, p.y, p.z)
       flags.push(flag)
     })
-    if (flags.length) host.spin.add(host.prop(merge(flags), 1.5))
+    if (flags.length) host.spin.add(host.prop(merge(flags)))
 
     this.balloon = new Balloon(host.bag)
     this.balloon.root.scale.setScalar(BALLOON.scale)

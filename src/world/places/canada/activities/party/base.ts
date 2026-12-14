@@ -3,7 +3,6 @@
 import { Plane, Raycaster, Scene, Vector2, Vector3, type WebGLRenderer } from 'three'
 import { CameraRig } from '../../../../engine3d/camera'
 import { Bag } from '../../../../engine3d/dispose'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { applyBands, makeLights } from '../../../../engine3d/toon'
 
 const tmp = new Vector3()
@@ -40,7 +39,6 @@ export abstract class Base3D {
     this.h = h
     this.tall = h > w
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
   setAnchorElements(els: Map<string, HTMLElement>) {

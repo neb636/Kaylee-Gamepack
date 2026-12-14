@@ -67,7 +67,6 @@ export function jerseyIcon(color: string, bag: Bag) {
         crestGeo(0.24).translate(0, 0.05, 0.075),
       ],
       bag,
-      2,
     ),
   )
 }
@@ -75,7 +74,7 @@ export function jerseyIcon(color: string, bag: Bag) {
 /** A hat, tipped toward you so its top shows. */
 export function hatIcon(id: HatId, bag: Bag) {
   const p = hatParts(id, { k: 1.25, d: 0.75 })
-  const g = solidMix(p.lined, p.plain, bag, 2)
+  const g = solidMix(p.main, p.plain, bag)
   g.rotation.x = 0.16
   const w = new Group()
   w.add(g)
@@ -89,7 +88,6 @@ export function scarfIcon(color: string, bag: Bag) {
       [P.torus(0.3, 0.11, color, { rot: [1.2, 0, 0] }), P.rbox(0.16, 0.5, 0.06, 0.03, color, { at: [0.12, -0.32, 0.18], rot: [0.2, 0, -0.18] }), P.rbox(0.16, 0.42, 0.06, 0.03, color, { at: [-0.06, -0.3, 0.22], rot: [0.25, 0, 0.12] })],
       [P.box(0.165, 0.04, 0.065, WHITE, { at: [0.155, -0.46, 0.2], rot: [0.2, 0, -0.18] }), P.box(0.165, 0.04, 0.065, WHITE, { at: [-0.085, -0.42, 0.25], rot: [0.25, 0, 0.12] })],
       bag,
-      2,
     ),
   )
 }
@@ -101,7 +99,6 @@ export function cheekIcon(id: CheekId, bag: Bag) {
       [P.cyl(0.36, 0.36, 0.1, '#FFF7F0', { rot: [Math.PI / 2, 0, 0] }, 28), P.cyl(0.12, 0.16, 0.22, '#C98A55', { at: [0, 0, -0.16], rot: [Math.PI / 2, 0, 0] }, 14), P.sphere(0.17, '#B07A4A', { at: [0, 0, -0.32] }, 14)],
       cheekParts(id, 0.52).map((g) => g.translate(0, 0, 0.07)),
       bag,
-      1.8,
     ),
   )
 }
@@ -114,7 +111,6 @@ function binIcon(kind: WearKind, bag: Bag) {
         [P.rbox(0.8, 0.36, 0.5, 0.05, '#C98A55', { at: [0, -0.1, 0] }), P.rbox(0.62, 0.1, 0.4, 0.04, WEAR_COLORS.mint, { at: [0, 0.12, 0] }), P.rbox(0.6, 0.1, 0.38, 0.04, WEAR_COLORS.blue, { at: [0.02, 0.22, 0], rot: [0, 0.08, 0] }), P.rbox(0.58, 0.1, 0.38, 0.04, WEAR_COLORS.pink, { at: [-0.02, 0.32, 0], rot: [0, -0.06, 0] })],
         [P.box(0.82, 0.04, 0.52, '#A86E44', { at: [0, -0.05, 0] }), crestGeo(0.14).translate(0, 0.32, 0.2)],
         bag,
-        2,
       ),
     )
   if (kind === 'hat')
@@ -123,7 +119,6 @@ function binIcon(kind: WearKind, bag: Bag) {
         [P.cyl(0.42, 0.42, 0.42, '#FFD6E6', {}, 28), P.cyl(0.45, 0.45, 0.1, '#FF8FB8', { at: [0, 0.28, 0], rot: [0.12, 0, 0] }, 28), P.sphere(0.13, WHITE, { at: [0.1, 0.42, 0] }, 12)],
         [...[-0.7, -0.25, 0.2, 0.65].map((a) => P.box(0.07, 0.42, 0.02, WHITE, { at: [Math.sin(a) * 0.425, 0, Math.cos(a) * 0.425], rot: [0, a, 0] }))],
         bag,
-        2,
       ),
     )
   if (kind === 'scarf')
@@ -132,7 +127,6 @@ function binIcon(kind: WearKind, bag: Bag) {
         [P.cyl(0.42, 0.34, 0.38, '#E2B57C', {}, 24), P.torus(0.42, 0.05, '#C98A55', { at: [0, 0.19, 0], rot: [Math.PI / 2, 0, 0] }), P.rbox(0.14, 0.42, 0.05, 0.03, WEAR_COLORS.pink, { at: [0.2, 0.05, 0.4], rot: [0.15, 0, -0.1] }), P.rbox(0.14, 0.36, 0.05, 0.03, WEAR_COLORS.mint, { at: [-0.16, 0.08, 0.4], rot: [0.15, 0, 0.12] }), P.sphere(0.22, WEAR_COLORS.purple, { at: [0, 0.22, 0], scale: [1.3, 0.6, 1] }, 12)],
         [...[-0.1, 0.05].map((y) => P.torus(0.4 - y * 0.2, 0.018, '#C98A55', { at: [0, y, 0], rot: [Math.PI / 2, 0, 0] }))],
         bag,
-        2,
       ),
     )
   return unit(
@@ -140,7 +134,6 @@ function binIcon(kind: WearKind, bag: Bag) {
       [P.rbox(0.8, 0.14, 0.56, 0.05, '#B9A6F5', { at: [0, -0.1, 0] }), P.rbox(0.66, 0.05, 0.44, 0.03, '#FF5C9A', { at: [0, -0.01, 0] }), P.cyl(0.1, 0.13, 0.24, '#C98A55', { at: [0.12, 0.16, 0], rot: [0, 0, -0.3] }, 12), P.sphere(0.13, '#B07A4A', { at: [0.17, 0.32, 0] }, 12)],
       [...cheekParts('heart', 0.18).map((g) => g.rotateX(-Math.PI / 2).translate(-0.2, 0.025, 0.05))],
       bag,
-      2,
     ),
   )
 }
@@ -186,11 +179,11 @@ export class Tray {
         this.all.set(`${kind}.${id}`, { kind, id, holder, icon, slot: { x: 0, y: 0, size: 0 }, pop: 1, wiggle: 0 })
       }
     for (let i = 0; i < 2; i++) {
-      const s = solidMix([P.rbox(1, 0.12, 0.5, 0.04, '#B07A4A')], [P.box(1, 0.02, 0.51, '#C98A55', { at: [0, 0.06, 0] })], bag, 2)
+      const s = solidMix([P.rbox(1, 0.12, 0.5, 0.04, '#B07A4A')], [P.box(1, 0.02, 0.51, '#C98A55', { at: [0, 0.06, 0] })], bag)
       this.group.add(s)
       this.shelves.push(s)
     }
-    this.glow = solid(merge([P.torus(0.8, 0.09, '#FF5C9A', { rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.6] })]), bag, 0)
+    this.glow = solid(merge([P.torus(0.8, 0.09, '#FF5C9A', { rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.6] })]), bag)
     this.group.add(this.glow)
     this.setOpen('jersey', false)
   }

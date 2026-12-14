@@ -64,16 +64,15 @@ export class YeYe {
           tuftAt(C.beard, [0.17 * R, 0.02 * R, -0.04 * R], [0.3, -1, 0.25], 0.6 * R, 0.26 * R, 0.6, 0.6),
         ]),
         bag,
-        2.5,
       ),
     )
     this.beardTip.position.set(0, -0.68 * R, 0.2 * R)
     this.beard.add(this.beardTip)
-    this.beardTip.add(solid(tuftAt(C.beard, [0, 0.05 * R, 0], [0, -1, 0.1], 0.62 * R, 0.26 * R, 0.85, 0.6), bag, 2.5))
+    this.beardTip.add(solid(tuftAt(C.beard, [0, 0.05 * R, 0], [0, -1, 0.1], 0.62 * R, 0.26 * R, 0.85, 0.6), bag))
     // (And two drooping whiskers either side of his nose.)
     const wh = []
     for (const s of [-1, 1]) wh.push(tuftAt(C.beard, head.onFace(200 + s * 16, 204, 0.1 * R), [s * 1, -0.7, 0.35], 0.32 * R, 0.08 * R, 0.78, 0.7))
-    rig.head.add(solid(merge(wh), bag, 2))
+    rig.head.add(solid(merge(wh), bag))
 
     // His lantern in his right hand (the rig's armR, at +x), the cane in his left (the look's).
     this.lamp = new Lantern(bag, { size: 0.085, stick: 0.3, dir: [0.35, 0.8, 0.45] })

@@ -204,7 +204,7 @@ export function buildPajero(bag: Bag): Pajero {
       P.box(0.06, 0.012, 2.6, SHINE, { at: [s * (W / 2 - 0.12), ROOF + 0.065, -0.5] }),
     ]),
   ]
-  body.add(solidMix(shell, shine, bag, 2))
+  body.add(solidMix(shell, shine, bag))
 
   // Big windows (see-through, so the family shows inside): the windshield, the side windows, the back quarters.
   const glass = [
@@ -239,7 +239,7 @@ export function buildPajero(bag: Bag): Pajero {
     P.box(0.08, 0.06, dl - 0.04, TRIM, { at: [-0.01, ROOF - 0.05, -dl / 2] }),
     P.box(0.08, ROOF - BELT, 0.06, TRIM, { at: [-0.01, (BELT + ROOF) / 2, -dl + 0.05] }),
     P.rbox(0.05, 0.05, 0.18, 0.02, CHROME, { at: [-0.06, 1.3, -dl + 0.25] }),
-  ]), bag, 2))
+  ]), bag))
   door.add(new Mesh(bag.add(P.box(0.03, ROOF - BELT - 0.1, DOOR.len - 0.12, '#ffffff', { at: [-0.01, (BELT + ROOF) / 2 - 0.02, -DOOR.len / 2] })), glassMat))
   body.add(door)
   // (Out from the right side, toward -x.)
@@ -258,12 +258,12 @@ export function buildPajero(bag: Bag): Pajero {
     P.box(GW - 0.3, 0.05, 0.03, CHROME, { at: [0, -gateH * 0.6, -0.045] }),
     ...[0, 2.09, 4.19].map((a) => P.prism([[0, 0], [0.03, 0.045], [0, 0.09], [-0.03, 0.045]], 0.03, '#E8404E', { at: [Math.sin(a) * 0.045, -gateH * 0.7 + Math.cos(a) * 0.045 - 0.045, -0.05], rot: [0, Math.PI, -a] })),
     P.rbox(0.3, 0.08, 0.03, 0.02, SHADE, { at: [0, -gateH * 0.84, -0.045] }),
-  ], [P.box(GW - 0.3, 0.012, 0.012, SHINE, { at: [0, -gateH * 0.53, -0.04] })], bag, 2))
+  ], [P.box(GW - 0.3, 0.012, 0.012, SHINE, { at: [0, -gateH * 0.53, -0.04] })], bag))
   tailgate.add(new Mesh(bag.add(P.box(GW - 0.12, gateH * 0.46, 0.02, '#ffffff', { at: [0, -gateH * 0.28, 0] })), glassMat))
   // The tailgate's wiper, lying along the bottom of its window.
   const rearW = new Group()
   rearW.position.set(0, -gateH * 0.5, -0.05)
-  rearW.add(solid(merge([P.box(0.62, 0.03, 0.025, TRIM, { at: [0.31, 0, 0] }), P.cyl(0.035, 0.035, 0.04, TRIM, { rot: [Math.PI / 2, 0, 0] })]), bag, 1))
+  rearW.add(solid(merge([P.box(0.62, 0.03, 0.025, TRIM, { at: [0.31, 0, 0] }), P.cyl(0.035, 0.035, 0.04, TRIM, { rot: [Math.PI / 2, 0, 0] })]), bag))
   tailgate.add(rearW)
   body.add(tailgate)
   const setTailgate = (k: number) => (tailgate.rotation.x = 1.45 * k)
@@ -275,7 +275,7 @@ export function buildPajero(bag: Bag): Pajero {
   const frontW = [-0.62, 0.12].map((x) => {
     const w = new Group()
     w.position.set(x, -WS / 2 + 0.06, 0.03)
-    w.add(solid(merge([P.box(0.7, 0.03, 0.025, TRIM, { at: [0.35, 0, 0] }), P.cyl(0.035, 0.035, 0.04, TRIM, { rot: [Math.PI / 2, 0, 0] })]), bag, 1))
+    w.add(solid(merge([P.box(0.7, 0.03, 0.025, TRIM, { at: [0.35, 0, 0] }), P.cyl(0.035, 0.035, 0.04, TRIM, { rot: [Math.PI / 2, 0, 0] })]), bag))
     screen.add(w)
     return w
   })
@@ -295,7 +295,7 @@ export function buildPajero(bag: Bag): Pajero {
       P.box(0.1, 0.06, 0.08, TRIM, { at: [s * 0.04, 0, 0] }),
       P.rbox(0.22, 0.18, 0.14, 0.05, SILVER, { at: [s * 0.15, 0, 0] }),
       P.box(0.16, 0.025, 0.02, '#FFB45C', { at: [s * 0.16, -0.05, 0.07] }),
-    ]), bag, 2))
+    ]), bag))
     body.add(m)
     return m
   })
@@ -311,7 +311,7 @@ export function buildPajero(bag: Bag): Pajero {
     P.sphere(0.11, PINK, { at: [0, 0.09, 0], scale: [1, 0.9, 1.1] }),
     ...[-1, 1].map((s) => P.capsule(0.035, 0.05, PINK, { at: [s * 0.06, 0.03, 0.06] })),
     P.cyl(0.07, 0.08, 0.03, PAL.lavenderDark, { at: [0, -0.005, 0] }),
-  ]), bag, 1))
+  ]), bag))
   const head = new Group()
   head.position.set(0, 0.17, 0.04)
   head.add(solidMix([
@@ -322,7 +322,7 @@ export function buildPajero(bag: Bag): Pajero {
   ], [
     ...[-1, 1].map((s) => P.sphere(0.016, PAL.ink, { at: [s * 0.045, 0.09, 0.105] })),
     ...[-1, 1].map((s) => P.sphere(0.018, '#FF7FAE', { at: [s * 0.07, 0.04, 0.09], scale: [1, 0.6, 0.4] })),
-  ], bag, 1))
+  ], bag))
   ele.add(head)
   body.add(ele)
 
@@ -341,7 +341,7 @@ export function buildPajero(bag: Bag): Pajero {
         return P.box(0.04, 0.24, 0.07, CHROME, { at: [face, 0.13 * Math.cos(a), 0.13 * Math.sin(a)], rot: [a, 0, 0] })
       }),
       P.cyl(0.07, 0.07, 0.05, CHROME, { at: [face, 0, 0], rot: [0, 0, Math.PI / 2] }),
-    ]), bag, 2))
+    ]), bag))
     tilt.add(w)
     wheels.push(w)
   }

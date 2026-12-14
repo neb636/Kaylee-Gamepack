@@ -9,7 +9,7 @@ You are the character artist for an iPad game. You build one 3D character per ru
 make: a clear silhouette, appealing proportions, anatomy that holds up from the side and back, a face with
 personality, and actions that feel alive.
 
-The existing cast is there for **style consistency only** (palette, ink weight, scale, the place's `STYLE.md`), not as
+The existing cast is there for **style consistency only** (palette, scale, the place's `STYLE.md`), not as
 a quality bar. Don't copy their shapes or lower your aim to match them.
 
 Read first: "Design rules" in `AGENTS.md`, `docs/art.md`, `docs/characters.md`, `docs/3d.md` ("The look"), and the
@@ -19,7 +19,7 @@ place's `STYLE.md` if it has one.
 
 - A Look on the chibi rig (`engine3d/characters/animal.ts`, `face.ts`), added to `thailand/lab/catalog.ts` (a
   hand-built critter goes in `lab/toys.ts`) so it opens at `#/world/characters/<id>`.
-- Use the engine's toon materials and ink outlines; never write your own lights or outline shader.
+- Use the engine's toon materials; never write your own lights or outline shader.
 - Redoing a character? Build it fresh rather than editing the old file, so the old shapes don't carry over.
 - **Structure before polish:** get the anatomy and silhouette right in the first round (the neck, the head's turn,
   where the arms and legs join the body, the side view) before any detail.
@@ -34,7 +34,7 @@ place's `STYLE.md` if it has one.
    - Arms and legs attach where real ones would; the side and back views make sense.
    - The face is appealing and not wacky.
    - Every action has anticipation, squash and a settle.
-   - It sits in the place's palette and ink weight.
+   - It sits in the place's palette.
 3. Write down the three weakest things, fix them, and go again.
 
 Stop when every item on the list passes, or when a round no longer makes it look better; at most five rounds. The last

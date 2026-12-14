@@ -35,7 +35,7 @@ export function buildRoom(bag: Bag): Room {
   add(solid(merge([
     P.box(7, 0.1, 4.2, '#F3E6FF', { at: [0, -0.05, z + 2.1] }),
     ...Array.from({ length: 9 }, (_, i) => P.box(0.03, 0.004, 4.2, '#E4D6F5', { at: [-3.2 + i * 0.8, 0.002, z + 2.1] })),
-  ]), bag, 0))
+  ]), bag))
   const wall = (x0: number, x1: number, y0: number, y1: number) => P.box(x1 - x0, y1 - y0, 0.2, WALL, { at: [(x0 + x1) / 2, (y0 + y1) / 2, z - 0.1] })
   add(solid(merge([
     wall(-3.5, WINDOW.x0, 0, 5),
@@ -48,7 +48,7 @@ export function buildRoom(bag: Bag): Room {
     P.box(WINDOW.x1 - WINDOW.x0 + 0.12, 0.08, 0.22, '#FFFFFF', { at: [(WINDOW.x0 + WINDOW.x1) / 2, WINDOW.y0, z - 0.06] }),
     P.box(WINDOW.x1 - WINDOW.x0 + 0.12, 0.08, 0.22, '#FFFFFF', { at: [(WINDOW.x0 + WINDOW.x1) / 2, WINDOW.y1, z - 0.06] }),
     ...[WINDOW.x0, (WINDOW.x0 + WINDOW.x1) / 2, WINDOW.x1].map((x) => P.box(0.07, WINDOW.y1 - WINDOW.y0, 0.2, '#FFFFFF', { at: [x, (WINDOW.y0 + WINDOW.y1) / 2, z - 0.06] })),
-  ]), bag, 2))
+  ]), bag))
   // ---- The waterfall through the window: stripes of falling water over rocks (they scroll), tinted by a tap ----
   const canvas = document.createElement('canvas')
   canvas.width = 128
@@ -74,7 +74,7 @@ export function buildRoom(bag: Bag): Room {
   add(solid(merge([
     ...[[-2.1, 0.22], [-1.6, 0.3], [-1.05, 0.2], [-0.6, 0.26]].map(([x, r]) => P.sphere(r, '#9C95C4', { at: [x, WINDOW.y0 + 0.02, z - 0.16], scale: [1.2, 0.7, 0.3] })),
     P.box(WINDOW.x1 - WINDOW.x0, 0.12, 0.04, '#7FC8F5', { at: [(WINDOW.x0 + WINDOW.x1) / 2, WINDOW.y0 + 0.08, z - 0.13] }),
-  ]), bag, 1.5))
+  ]), bag))
 
   // ---- The green sign with a pizza slice on it (and a glow behind it when tapped) ----
   const sign = new Group()
@@ -88,7 +88,7 @@ export function buildRoom(bag: Bag): Room {
     P.rbox(SIGN.w - 0.1, SIGN.h - 0.1, 0.02, 0.07, GREEN_DARK, { at: [0, 0, 0.03] }),
     // Three little stripes where the name would be (no words in the scene).
     ...[0, 1, 2].map((k) => P.rbox(0.42 - k * 0.08, 0.05, 0.02, 0.02, '#FFFFFF', { at: [0.12, 0.1 - k * 0.11, 0.045] })),
-  ]), bag, 2))
+  ]), bag))
   const logo = new Group()
   logo.position.set(-0.37, 0, 0.06)
   logo.add(solid(merge([
@@ -96,7 +96,7 @@ export function buildRoom(bag: Bag): Room {
     P.prism([[0, -0.13], [0.11, 0.1], [-0.11, 0.1]], 0.03, '#FFD24A', { at: [0, 0, 0.02] }),
     P.prism([[-0.12, 0.09], [0.12, 0.09], [0.12, 0.13], [-0.12, 0.13]], 0.03, '#F2C27B', { at: [0, 0, 0.025] }),
     ...[[-0.03, 0.04], [0.035, 0.02], [0, -0.05]].map(([x, y]) => P.sphere(0.022, '#E5484D', { at: [x, y, 0.04], scale: [1, 1, 0.4] }, 10)),
-  ]), bag, 2))
+  ]), bag))
   sign.add(logo)
   root.add(sign)
 
@@ -107,7 +107,7 @@ export function buildRoom(bag: Bag): Room {
     P.rbox(3.4, 0.92, 0.18, 0.08, GREEN, { at: [0, 0.82, SEAT_Z - 0.32] }),
     ...[-1.15, -0.4, 0.4, 1.15].map((x) => P.box(0.02, 0.7, 0.02, GREEN_DARK, { at: [x, 0.9, SEAT_Z - 0.22] })),
     P.rbox(0.42, 0.16, 0.36, 0.06, PAL.pink, { at: [0, 0.54, SEAT_Z + 0.02] }),
-  ]), bag, 2))
+  ]), bag))
 
   // ---- The table ----
   add(solid(merge([
@@ -115,7 +115,7 @@ export function buildRoom(bag: Bag): Room {
     P.box(TABLE.w - 0.04, 0.03, 0.02, GREEN, { at: [0, TABLE.top - 0.035, TABLE.z + TABLE.d / 2 + 0.002] }),
     ...[-1, 1].map((s) => P.cyl(0.07, 0.07, TABLE.top - 0.06, '#C9C3DA', { at: [s * 1.0, (TABLE.top - 0.06) / 2, TABLE.z] })),
     ...[-1, 1].map((s) => P.cyl(0.26, 0.28, 0.04, '#C9C3DA', { at: [s * 1.0, 0.02, TABLE.z] }, 24)),
-  ]), bag, 2))
+  ]), bag))
 
   // ---- The soda: a glass of pink soda (its level dips when she slurps), ice and a striped straw ----
   const soda = new Group()
@@ -123,11 +123,11 @@ export function buildRoom(bag: Bag): Room {
   soda.userData.pick = 'soda'
   soda.add(new Mesh(bag.add(P.cyl(0.07, 0.06, 0.22, '#fff', { at: [0, 0.11, 0] }, 20)), bag.add(new MeshBasicMaterial({ color: '#E8F6FF', transparent: true, opacity: 0.4, depthWrite: false }))))
   const level = new Group()
-  level.add(solid(merge([P.cyl(0.062, 0.055, 0.17, '#FF8FB8', { at: [0, 0.085, 0] }, 20), P.box(0.04, 0.04, 0.04, '#FFFFFF', { at: [0.02, 0.165, 0.01], rot: [0.3, 0.5, 0] }), P.box(0.035, 0.035, 0.035, '#FFFFFF', { at: [-0.025, 0.16, -0.01], rot: [0.5, 0.2, 0.3] })]), bag, 1))
+  level.add(solid(merge([P.cyl(0.062, 0.055, 0.17, '#FF8FB8', { at: [0, 0.085, 0] }, 20), P.box(0.04, 0.04, 0.04, '#FFFFFF', { at: [0.02, 0.165, 0.01], rot: [0.3, 0.5, 0] }), P.box(0.035, 0.035, 0.035, '#FFFFFF', { at: [-0.025, 0.16, -0.01], rot: [0.5, 0.2, 0.3] })]), bag))
   soda.add(level)
   soda.add(solid(merge([
     ...Array.from({ length: 5 }, (_, k) => P.cyl(0.011, 0.011, 0.06, k % 2 ? '#FFFFFF' : PAL.hotpink, { at: [0.02 + k * 0.006, 0.17 + k * 0.058, 0], rot: [0, 0, -0.1] }, 8)),
-  ]), bag, 1.5))
+  ]), bag))
   root.add(soda)
 
   // ---- The onion rings in a basket (Mom wears one as a bracelet) ----
@@ -137,9 +137,9 @@ export function buildRoom(bag: Bag): Room {
   ringsRoot.add(solid(merge([
     P.rbox(0.26, 0.06, 0.18, 0.02, '#E5484D', { at: [0, 0.03, 0] }),
     P.box(0.22, 0.004, 0.14, '#FFFFFF', { at: [0, 0.062, 0] }),
-  ]), bag, 1.5))
+  ]), bag))
   const rings = [-0.06, 0, 0.06].map((x, k) => {
-    const r = solid(merge([P.torus(0.042, 0.016, '#E7A94B', { rot: [Math.PI / 2 - 0.5, 0, 0] })]), bag, 1.5)
+    const r = solid(merge([P.torus(0.042, 0.016, '#E7A94B', { rot: [Math.PI / 2 - 0.5, 0, 0] })]), bag)
     r.position.set(x, 0.085 + (k === 1 ? 0.02 : 0), 0)
     ringsRoot.add(r)
     return r
@@ -155,7 +155,7 @@ export function buildRoom(bag: Bag): Room {
     P.cyl(0.036, 0.04, 0.08, '#E5484D', { at: [0, 0.045, 0] }, 16),
     P.cyl(0.042, 0.04, 0.035, '#C9C3DA', { at: [0, 0.135, 0] }, 16),
     P.sphere(0.03, '#C9C3DA', { at: [0, 0.15, 0], scale: [1, 0.6, 1] }),
-  ]), bag, 1.5))
+  ]), bag))
   root.add(chili)
 
   // ---- The napkin box (a napkin poking out of the top) ----
@@ -165,7 +165,7 @@ export function buildRoom(bag: Bag): Room {
   napkins.add(solid(merge([
     P.rbox(0.2, 0.1, 0.12, 0.015, GREEN, { at: [0, 0.05, 0] }),
     P.box(0.12, 0.08, 0.008, '#FFFFFF', { at: [0, 0.13, 0], rot: [0, 0, 0.12] }),
-  ]), bag, 1.5))
+  ]), bag))
   root.add(napkins)
 
   // ---- The server, waiting at the end of the table ----

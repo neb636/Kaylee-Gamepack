@@ -93,7 +93,6 @@ export class Jip {
           ...[[-0.04, 0.12], [0.04, 0.12], [0, 0.08], [-0.05, 0.06], [0.05, 0.06]].map(([x, y]) => P.torus(0.016, 0.004, '#B08A6A', { at: [x, y, 0.14], rot: [0, 0, Math.PI] }, Math.PI)),
         ]),
         bag,
-        1.5,
       ),
     )
     head.position.set(0, 0.24, 0.08)
@@ -107,36 +106,35 @@ export class Jip {
           ...[-1, 1].map((s) => P.sphere(0.022, '#FFC1D6', { at: [s * 0.062, -0.025, 0.055], scale: [1, 0.6, 0.4] }, 6)),
         ]),
         bag,
-        1.5,
       ),
     )
     // Eyes (they blink: squash y).
     this.eyes.position.set(0, 0.018, 0.064)
-    this.eyes.add(solid(merge([...[-1, 1].flatMap((s) => [P.sphere(0.02, PAL.ink, { at: [s * 0.042, 0, 0] }, 8), P.sphere(0.007, '#FFFFFF', { at: [s * 0.046, 0.008, 0.016] }, 5)])]), bag, 0))
+    this.eyes.add(solid(merge([...[-1, 1].flatMap((s) => [P.sphere(0.02, PAL.ink, { at: [s * 0.042, 0, 0] }, 8), P.sphere(0.007, '#FFFFFF', { at: [s * 0.046, 0.008, 0.016] }, 5)])]), bag))
     head.add(this.eyes)
     // The beak: a top half and a jaw that opens.
     this.beak.position.set(0, -0.012, 0.085)
-    this.beak.add(solid(P.cone(0.034, 0.06, BEAK, { at: [0, 0.008, 0.025], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.55] }, 8), bag, 1.2))
-    this.jaw.add(solid(P.cone(0.028, 0.05, '#93A3C2', { at: [0, -0.006, 0.02], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.45] }, 8), bag, 1.2))
+    this.beak.add(solid(P.cone(0.034, 0.06, BEAK, { at: [0, 0.008, 0.025], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.55] }, 8), bag))
+    this.jaw.add(solid(P.cone(0.028, 0.05, '#93A3C2', { at: [0, -0.006, 0.02], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.45] }, 8), bag))
     this.beak.add(this.jaw)
     head.add(this.beak)
     // The tuft: three feathers that bounce.
     this.tuft.position.set(0, 0.075, 0.0)
-    this.tuft.add(solid(merge([-1, 0, 1].map((k) => P.cone(0.016, 0.085, DARK, { at: [k * 0.022, 0.035, -k * k * 0.01], rot: [-0.35, 0, -k * 0.45] }, 5))), bag, 1.2))
+    this.tuft.add(solid(merge([-1, 0, 1].map((k) => P.cone(0.016, 0.085, DARK, { at: [k * 0.022, 0.035, -k * k * 0.01], rot: [-0.35, 0, -k * 0.45] }, 5))), bag))
     head.add(this.tuft)
     body.add(head)
     this.wings = [-1, 1].map((s) => {
       const w = new Group()
       w.position.set(s * 0.1, 0.16, 0)
-      w.add(solid(P.sphere(0.11, WING, { at: [s * 0.085, 0, -0.02], scale: [1, 0.18, 0.75] }, 10), bag, 1.5))
+      w.add(solid(P.sphere(0.11, WING, { at: [s * 0.085, 0, -0.02], scale: [1, 0.18, 0.75] }, 10), bag))
       body.add(w)
       return w
     }) as [Group, Group]
     this.tail.position.set(0, 0.14, -0.13)
-    this.tail.add(solid(P.box(0.08, 0.018, 0.13, DARK, { at: [0, 0, -0.06] }), bag, 1.2))
+    this.tail.add(solid(P.box(0.08, 0.018, 0.13, DARK, { at: [0, 0, -0.06] }), bag))
     body.add(this.tail)
     // Little legs.
-    body.add(solid(merge([-1, 1].map((s) => P.cyl(0.008, 0.008, 0.05, '#C99A86', { at: [s * 0.035, 0.015, 0.01] }, 5))), bag, 0))
+    body.add(solid(merge([-1, 1].map((s) => P.cyl(0.008, 0.008, 0.05, '#C99A86', { at: [s * 0.035, 0.015, 0.01] }, 5))), bag))
     this.claws.position.set(0, -0.02, 0.02)
     root.add(body, this.claws)
     root.scale.setScalar(1.3)
@@ -297,21 +295,21 @@ export class Chicks {
     for (let i = 0; i < 3; i++) {
       const root = new Group()
       const body = new Group()
-      body.add(solid(merge([P.sphere(0.075, tints[i], { at: [0, 0.07, 0] }, 14), P.sphere(0.05, '#FFF8EE', { at: [0, 0.06, 0.035] }, 10), ...[0, 1, 2].map((k) => P.cone(0.012, 0.04, tints[i], { at: [(k - 1) * 0.02, 0.14, -0.01], rot: [-0.3, 0, (k - 1) * 0.6] }, 4))]), bag, 1.4))
+      body.add(solid(merge([P.sphere(0.075, tints[i], { at: [0, 0.07, 0] }, 14), P.sphere(0.05, '#FFF8EE', { at: [0, 0.06, 0.035] }, 10), ...[0, 1, 2].map((k) => P.cone(0.012, 0.04, tints[i], { at: [(k - 1) * 0.02, 0.14, -0.01], rot: [-0.3, 0, (k - 1) * 0.6] }, 4))]), bag))
       const head = new Group()
       head.position.set(0, 0.1, 0.05)
-      head.add(solid(merge([...[-1, 1].flatMap((s) => [P.sphere(0.014, PAL.ink, { at: [s * 0.03, 0.02, 0.025] }, 6), P.sphere(0.005, '#FFFFFF', { at: [s * 0.032, 0.026, 0.036] }, 4)])]), bag, 0))
+      head.add(solid(merge([...[-1, 1].flatMap((s) => [P.sphere(0.014, PAL.ink, { at: [s * 0.03, 0.02, 0.025] }, 6), P.sphere(0.005, '#FFFFFF', { at: [s * 0.032, 0.026, 0.036] }, 4)])]), bag))
       // A big yellow-rimmed beak (baby birds' gape), top half fixed, the jaw opens wide.
-      head.add(solid(P.cone(0.03, 0.045, '#FFD66B', { at: [0, -0.005, 0.05], rot: [Math.PI / 2, 0, 0], scale: [1.2, 1, 0.5] }, 8), bag, 1.2))
+      head.add(solid(P.cone(0.03, 0.045, '#FFD66B', { at: [0, -0.005, 0.05], rot: [Math.PI / 2, 0, 0], scale: [1.2, 1, 0.5] }, 8), bag))
       const jaw = new Group()
       jaw.position.set(0, -0.012, 0.035)
-      jaw.add(solid(P.cone(0.028, 0.04, '#FFB347', { at: [0, -0.004, 0.018], rot: [Math.PI / 2, 0, 0], scale: [1.2, 1, 0.45] }, 8), bag, 1.2))
+      jaw.add(solid(P.cone(0.028, 0.04, '#FFB347', { at: [0, -0.004, 0.018], rot: [Math.PI / 2, 0, 0], scale: [1.2, 1, 0.45] }, 8), bag))
       head.add(jaw)
       body.add(head)
       const wings = [-1, 1].map((s) => {
         const w = new Group()
         w.position.set(s * 0.065, 0.08, 0)
-        w.add(solid(P.sphere(0.04, tints[i], { at: [s * 0.025, 0, 0], scale: [0.6, 0.3, 0.9] }, 8), bag, 1.2))
+        w.add(solid(P.sphere(0.04, tints[i], { at: [s * 0.025, 0, 0], scale: [0.6, 0.3, 0.9] }, 8), bag))
         body.add(w)
         return w
       }) as [Group, Group]
@@ -414,7 +412,7 @@ export function buildNest(bag: Bag) {
   hat.rotation.x = Math.PI
   hat.position.y = 0.15
   root.add(hat)
-  root.add(solid(merge([...Array.from({ length: 10 }, (_, k) => P.cone(0.012, 0.16, k % 2 ? '#D9AE52' : '#E8C66A', { at: [Math.cos(k * 0.63) * 0.24, 0.17, Math.sin(k * 0.63) * 0.24], rot: [Math.sin(k) * 0.9, 0, Math.cos(k) * 0.9 + 1.2] }, 4))]), bag, 1))
+  root.add(solid(merge([...Array.from({ length: 10 }, (_, k) => P.cone(0.012, 0.16, k % 2 ? '#D9AE52' : '#E8C66A', { at: [Math.cos(k * 0.63) * 0.24, 0.17, Math.sin(k * 0.63) * 0.24], rot: [Math.sin(k) * 0.9, 0, Math.cos(k) * 0.9 + 1.2] }, 4))]), bag))
   // The chicks sit on the straw inside.
   const seat = new Group()
   seat.position.y = 0.1

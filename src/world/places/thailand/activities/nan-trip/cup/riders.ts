@@ -36,10 +36,10 @@ const SINK = 0.12
 /** Moon's bee: a round gold body with black stripes and two white wings that flap. */
 function buildBee(bag: Bag) {
   const g = new Group()
-  g.add(solid(merge([P.sphere(0.08, PAL.gold, { scale: [1, 0.9, 1.3] }, 10), P.box(0.165, 0.05, 0.035, PAL.ink, { at: [0, 0, -0.02] }), P.box(0.165, 0.05, 0.035, PAL.ink, { at: [0, 0, -0.07] })]), bag, 1))
+  g.add(solid(merge([P.sphere(0.08, PAL.gold, { scale: [1, 0.9, 1.3] }, 10), P.box(0.165, 0.05, 0.035, PAL.ink, { at: [0, 0, -0.02] }), P.box(0.165, 0.05, 0.035, PAL.ink, { at: [0, 0, -0.07] })]), bag))
   const wings = new Group()
   wings.position.y = 0.06
-  wings.add(solid(merge([P.sphere(0.06, '#FFFFFF', { at: [0.06, 0, 0], scale: [1, 0.35, 1.5] }, 8), P.sphere(0.06, '#FFFFFF', { at: [-0.06, 0, 0], scale: [1, 0.35, 1.5] }, 8)]), bag, 1))
+  wings.add(solid(merge([P.sphere(0.06, '#FFFFFF', { at: [0.06, 0, 0], scale: [1, 0.35, 1.5] }, 8), P.sphere(0.06, '#FFFFFF', { at: [-0.06, 0, 0], scale: [1, 0.35, 1.5] }, 8)]), bag))
   g.add(wings)
   return { g, wings }
 }

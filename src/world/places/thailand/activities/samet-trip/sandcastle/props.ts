@@ -1,4 +1,4 @@
-// The sandcastle's things, built from code in the toy look (simple shapes, toon-shaded and outlined):
+// The sandcastle's things, built from code in the toy look (simple shapes, toon-shaded):
 // the three moulds (her pink bucket, a square one, a unicorn), the towers they leave, shells and coral bits to push
 // into the walls, the ghost crab, a longtail going by, the beach ball, Mom's umbrella and Dad's blanket of sand.
 import { Group } from 'three'
@@ -27,14 +27,14 @@ export function mouldModel(bag: Bag, kind: MouldKind) {
   parts.push(P.torus(0.27, 0.018, '#FFFFFF', { at: [0, 0.46, 0], rot: [0, 0, 0] }, Math.PI))
   if (kind === 'unicorn') parts.push(P.cone(0.07, 0.2, PAL.gold, { at: [0, -0.06, 0.04], rot: [Math.PI, 0, 0] }, 10), P.sphere(0.07, '#FFFFFF', { at: [0.16, 0.2, 0.22] }, 8), P.sphere(0.07, '#FFFFFF', { at: [-0.16, 0.2, 0.22] }, 8))
   if (kind === 'round') parts.push(P.sphere(0.06, '#FFFFFF', { at: [0, 0.24, 0.26] }, 8))
-  body.add(solid(merge(parts), bag, 2))
+  body.add(solid(merge(parts), bag))
   // The sand she digs into it: rises inside (scale.y = how full) and heaps up over the rim once it's full.
   const sand = new Group()
   sand.position.y = 0.02
-  sand.add(solid(merge([kind === 'square' ? P.cyl(0.3, 0.25, 0.42, PACKED, { at: [0, 0.21, 0], rot: [0, Math.PI / 4, 0] }, 4) : P.cyl(0.28, 0.23, 0.42, PACKED, { at: [0, 0.21, 0] }, 16)]), bag, 0))
+  sand.add(solid(merge([kind === 'square' ? P.cyl(0.3, 0.25, 0.42, PACKED, { at: [0, 0.21, 0], rot: [0, Math.PI / 4, 0] }, 4) : P.cyl(0.28, 0.23, 0.42, PACKED, { at: [0, 0.21, 0] }, 16)]), bag))
   sand.scale.y = 0.001
   sand.visible = false
-  const heap = solid(merge([P.sphere(0.27, PACKED, { at: [0, 0, 0], scale: [1, 0.42, 1] }, 12)]), bag, 2)
+  const heap = solid(merge([P.sphere(0.27, PACKED, { at: [0, 0, 0], scale: [1, 0.42, 1] }, 12)]), bag)
   heap.position.y = 0.45
   heap.visible = false
   body.add(sand, heap)
@@ -69,17 +69,17 @@ export function towerModel(bag: Bag, kind: MouldKind) {
   parts.push(P.rbox(0.13, 0.16, 0.05, 0.03, '#9C7A52', { at: [0, 0.08, kind === 'square' ? 0.21 : kind === 'round' ? 0.255 : 0.24] }))
   parts.push(P.cyl(kind === 'square' ? 0.3 : 0.3, kind === 'square' ? 0.32 : 0.32, 0.03, PACKED2, { at: [0, 0.015, 0] }, kind === 'square' ? 4 : 16))
   const body = new Group()
-  body.add(solid(merge(parts), bag, 2))
+  body.add(solid(merge(parts), bag))
   root.add(body)
   // A little pink flag on top, popped up by a tap.
   const flag = new Group()
-  flag.add(solid(merge([P.cyl(0.012, 0.012, 0.32, '#FFFFFF', { at: [0, 0.16, 0] }, 6), P.prism([[0, 0], [0.16, -0.05], [0, -0.11]], 0.012, PAL.hotpink, { at: [0.008, 0.31, 0] })]), bag, 2))
+  flag.add(solid(merge([P.cyl(0.012, 0.012, 0.32, '#FFFFFF', { at: [0, 0.16, 0] }, 6), P.prism([[0, 0], [0.16, -0.05], [0, -0.11]], 0.012, PAL.hotpink, { at: [0.008, 0.31, 0] })]), bag))
   flag.position.y = kind === 'unicorn' ? 0.62 : 0.5
   flag.visible = false
   body.add(flag)
   // The hermit crab's eyes peeking out of the door, once it moves in.
   const peek = new Group()
-  peek.add(solid(merge([P.sphere(0.025, INK, { at: [0.025, 0, 0] }, 6), P.sphere(0.025, INK, { at: [-0.025, 0, 0] }, 6), P.sphere(0.04, '#E0533F', { at: [0, -0.04, -0.02] }, 6)]), bag, 1))
+  peek.add(solid(merge([P.sphere(0.025, INK, { at: [0.025, 0, 0] }, 6), P.sphere(0.025, INK, { at: [-0.025, 0, 0] }, 6), P.sphere(0.04, '#E0533F', { at: [0, -0.04, -0.02] }, 6)]), bag))
   peek.position.set(0, 0.11, kind === 'square' ? 0.23 : 0.27)
   peek.visible = false
   body.add(peek)
@@ -102,7 +102,7 @@ export function shellModel(bag: Bag, kind: ShellKind, i: number) {
           : kind === 'star'
             ? [0, 1, 2, 3, 4].map((k) => P.cone(0.04, 0.12, c, { at: [Math.sin((k * Math.PI * 2) / 5) * 0.05, 0.02, Math.cos((k * Math.PI * 2) / 5) * 0.05], rot: [Math.PI / 2, 0, (k * Math.PI * 2) / 5], scale: [1, 1, 0.45] }, 6))
             : [P.sphere(0.07, c, { at: [0, 0.035, 0], scale: [0.8, 0.6, 1.1] }, 10), P.box(0.012, 0.012, 0.11, '#C89B7B', { at: [0, 0.075, 0] })]
-  root.add(solid(merge(parts), bag, 2))
+  root.add(solid(merge(parts), bag))
   return root
 }
 
@@ -123,13 +123,12 @@ export function ghostCrab(bag: Bag) {
         P.sphere(0.022, INK, { at: [-0.04, 0.2, 0.065] }, 6),
       ]),
       bag,
-      1.5,
     ),
   )
   const claws = [1, -1].map((s) => {
     const g = new Group()
     g.position.set(s * 0.1, 0.08, 0.08)
-    g.add(solid(merge([P.capsule(0.015, 0.06, D, { at: [0, 0.03, 0.02], rot: [0.9, 0, 0] }), P.sphere(0.035, C, { at: [0, 0.06, 0.07], scale: [0.8, 1, 1.2] }, 8)]), bag, 1.5))
+    g.add(solid(merge([P.capsule(0.015, 0.06, D, { at: [0, 0.03, 0.02], rot: [0.9, 0, 0] }), P.sphere(0.035, C, { at: [0, 0.06, 0.07], scale: [0.8, 1, 1.2] }, 8)]), bag))
     body.add(g)
     return g
   })
@@ -154,7 +153,6 @@ export function longtail(bag: Bag) {
         P.cyl(0.05, 0.05, 2.2, '#5A5A60', { at: [0, 0.7, -3.6], rot: [1.25, 0, 0] }, 6),
       ]),
       bag,
-      2,
     ),
   )
   root.add(body)
@@ -165,7 +163,7 @@ export function longtail(bag: Bag) {
 export function beachBall(bag: Bag) {
   const root = new Group()
   const ball = new Group()
-  ball.add(solid(merge([P.sphere(0.26, PAL.hotpink, {}, 16), P.torus(0.255, 0.05, '#FFFFFF', { rot: [Math.PI / 2, 0, 0] }), P.torus(0.255, 0.05, PAL.butter, { rot: [0, 0, 0] }), P.sphere(0.06, '#FFFFFF', { at: [0, 0.25, 0] }, 8)]), bag, 2))
+  ball.add(solid(merge([P.sphere(0.26, PAL.hotpink, {}, 16), P.torus(0.255, 0.05, '#FFFFFF', { rot: [Math.PI / 2, 0, 0] }), P.torus(0.255, 0.05, PAL.butter, { rot: [0, 0, 0] }), P.sphere(0.06, '#FFFFFF', { at: [0, 0.25, 0] }, 8)]), bag))
   ball.position.y = 0.26
   root.add(ball)
   return { root, ball }
@@ -174,10 +172,10 @@ export function beachBall(bag: Bag) {
 /** Mom's umbrella: a pole and a canopy that spins. */
 export function umbrella(bag: Bag) {
   const root = new Group()
-  root.add(solid(P.cyl(0.05, 0.05, 2.3, '#F4EEE6', { at: [0, 1.15, 0] }, 6), bag, 2))
+  root.add(solid(P.cyl(0.05, 0.05, 2.3, '#F4EEE6', { at: [0, 1.15, 0] }, 6), bag))
   const can = new Group()
   can.position.y = 2.2
-  can.add(solid(merge([P.cone(1.5, 0.6, PAL.pink, {}, 10), P.sphere(0.09, '#FFFFFF', { at: [0, 0.34, 0] }, 8), P.cone(1.51, 0.08, '#FFFFFF', { at: [0, -0.3, 0] }, 10)]), bag, 2))
+  can.add(solid(merge([P.cone(1.5, 0.6, PAL.pink, {}, 10), P.sphere(0.09, '#FFFFFF', { at: [0, 0.34, 0] }, 8), P.cone(1.51, 0.08, '#FFFFFF', { at: [0, -0.3, 0] }, 10)]), bag))
   root.add(can)
   return { root, can }
 }
@@ -189,7 +187,7 @@ export function blanket(bag: Bag, length: number, width: number) {
   const mounds = AT.map((f) => {
     const g = new Group()
     g.position.set(0, 0, -f * length)
-    g.add(solid(merge([P.sphere(1, PACKED, { scale: [width, 0.9 * width, 0.15 * length] }, 14), P.sphere(1, '#F0D7A8', { at: [0.25 * width, 0.45 * width, 0], scale: [width * 0.55, 0.55 * width, 0.09 * length] }, 10)]), bag, 2))
+    g.add(solid(merge([P.sphere(1, PACKED, { scale: [width, 0.9 * width, 0.15 * length] }, 14), P.sphere(1, '#F0D7A8', { at: [0.25 * width, 0.45 * width, 0], scale: [width * 0.55, 0.55 * width, 0.09 * length] }, 10)]), bag))
     g.scale.setScalar(0.001)
     g.visible = false
     root.add(g)

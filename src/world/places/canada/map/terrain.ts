@@ -317,7 +317,7 @@ export const TRAY = { w: BOARD.x1 - BOARD.x0, d: BOARD.z1 - BOARD.z0, top: LEVEL
 
 /** The toy tray the map sits in: a cream rim with a pink edge on a lavender base. */
 export function buildTray(bag: Bag): Group {
-  return solid(merge(trayParts(TRAY.w, TRAY.d, TRAY.top, TRAY.rim, TRAY.k)), bag, 2)
+  return solid(merge(trayParts(TRAY.w, TRAY.d, TRAY.top, TRAY.rim, TRAY.k)), bag)
 }
 
 /** A chunky spruce, `s` tall, standing on (x, y, z): three drooping tiers, each a shade lighter going up; `snow` dusts
@@ -433,6 +433,6 @@ export function buildScenery(field: Field, bag: Bag) {
     if (x > 0.4 && rnd() < 0.22) parts.push(...mapleParts(x, y, z, s, Math.floor(rnd() * 3)))
     else parts.push(...spruceParts(x, y, z, s, rk.side < 0, z < snowLine(x, z) + 0.8, rnd() * 6))
   }
-  group.add(solid(merge(parts), bag, 1.2))
+  group.add(solid(merge(parts), bag))
   return { group, peaks }
 }

@@ -157,7 +157,7 @@ export function buildWardrobe(kit: Kit): Group {
     door.userData.pick = 'wardrobe'
     if (s > 0) {
       const mirror = part(kit, 'wardrobe.mirror', [P.rbox(DOOR.w - 0.16, h - 0.2, 0.008, 0.06, '#DCEBFF', { at: [cx, cy, -0.008] })], [0, 0, 0])
-      const shine = scenery(kit, [-0.06, 0.04].map((dx, i) => P.box(i ? 0.025 : 0.045, h * 0.5, 0.002, '#FFFFFF', { at: [cx + dx, cy + 0.1, -0.0135], rot: [0, 0, -0.35] })), 0)
+      const shine = scenery(kit, [-0.06, 0.04].map((dx, i) => P.box(i ? 0.025 : 0.045, h * 0.5, 0.002, '#FFFFFF', { at: [cx + dx, cy + 0.1, -0.0135], rot: [0, 0, -0.35] })))
       mirror.add(shine)
       mirror.userData.pick = 'wardrobe'
       door.add(mirror)
@@ -185,7 +185,7 @@ export function buildWardrobe(kit: Kit): Group {
     const a = (i / 12) * Math.PI * 2
     return P.prism(heart(0.05), 0.006, i % 2 ? '#FF8FB8' : '#C9B5F7', { at: [Math.cos(a) * (rug.r - 0.07), 0.024, Math.sin(a) * (rug.r - 0.07)], rot: [-Math.PI / 2, 0, -a - Math.PI / 2] })
   })
-  const rugMesh = scenery(kit, [P.cyl(rug.r, rug.r, 0.02, '#FFC2DD', { at: [0, 0.01, 0] }, 32), P.cyl(rug.r - 0.13, rug.r - 0.13, 0.024, '#FFE3EF', { at: [0, 0.012, 0] }, 32), ...hearts], 1.5)
+  const rugMesh = scenery(kit, [P.cyl(rug.r, rug.r, 0.02, '#FFC2DD', { at: [0, 0.01, 0] }, 32), P.cyl(rug.r - 0.13, rug.r - 0.13, 0.024, '#FFE3EF', { at: [0, 0.012, 0] }, 32), ...hearts])
   rugMesh.position.set(rug.x, DIM.g0, rug.z)
   const both = new Group()
   both.add(root, rugMesh)

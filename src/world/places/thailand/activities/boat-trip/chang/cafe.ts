@@ -807,6 +807,5 @@ function board(wide: number, y: number, z: number, bag: Bag) {
       ...[-1, 1].map((sx) => P.cyl(0.025, 0.025, Math.max(0.02, y - 0.06), '#D8D2E6', { at: [sx * (wide / 2 - 0.08), Math.max(0.01, (y - 0.06) / 2), z - 0.1] })),
     ]),
     bag,
-    2,
   )
 }

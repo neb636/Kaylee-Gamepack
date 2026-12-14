@@ -140,11 +140,11 @@ export class Arrive extends Stage {
         P.box(30, 0.6, 3, '#8FD49A', { at: [31, 0.2, -18] }),
         P.rbox(2.2, 0.35, 0.6, 0.15, '#E8434F', { at: [20.5, 0.12, 1.5] }),
         P.box(0.08, 0.7, 0.08, PAL.ink, { at: [19.6, 0.5, 1.5] }),
-      ]), bag, 1.5),
+      ]), bag),
     )
     // Palms: a trunk and a fan of leaves (one on the turning circle's island).
     for (const [x, z] of [[-14.6, -2.2], [12.8, -2.4], [11.6, 4.0], [15.4, 9]]) {
-      const p = solid(merge([P.cyl(0.13, 0.18, 4.2, '#C99A6E', { at: [0, 2.1, 0], rot: [0, 0, 0.08] }), ...Array.from({ length: 7 }, (_, i) => P.capsule(0.16, 1.5, '#5FCB8F', { at: [0.17 + Math.cos((i * Math.PI * 2) / 7) * 0.7, 4.15, Math.sin((i * Math.PI * 2) / 7) * 0.7], rot: [Math.sin((i * Math.PI * 2) / 7) * 1.1, 0, -Math.cos((i * Math.PI * 2) / 7) * 1.1], scale: [1, 1, 0.5] }))]), bag, 1.5)
+      const p = solid(merge([P.cyl(0.13, 0.18, 4.2, '#C99A6E', { at: [0, 2.1, 0], rot: [0, 0, 0.08] }), ...Array.from({ length: 7 }, (_, i) => P.capsule(0.16, 1.5, '#5FCB8F', { at: [0.17 + Math.cos((i * Math.PI * 2) / 7) * 0.7, 4.15, Math.sin((i * Math.PI * 2) / 7) * 0.7], rot: [Math.sin((i * Math.PI * 2) / 7) * 1.1, 0, -Math.cos((i * Math.PI * 2) / 7) * 1.1], scale: [1, 1, 0.5] }))]), bag)
       p.position.set(x, 0, z)
       scene.add(p)
     }
@@ -177,7 +177,7 @@ export class Arrive extends Stage {
         // The floor indicator over the doors (the number itself is HTML), and the button panel by them.
         P.rbox(0.62, 0.32, 0.06, 0.04, PAL.ink, { at: [0, h - 0.27, -d / 2 + 0.07] }),
         P.rbox(0.38, 0.62, 0.05, 0.04, '#B9B2CC', { at: [0.95, 1.15, -d / 2 + 0.06] }),
-      ]), bag, 1.5),
+      ]), bag),
     )
     // The mall's lobby round the lift, so it stands in a building and not in the sky on a wide screen: a cream wall
     // with the lift's opening in it (a steel frame round it, a gold band, a skirting), the marble floor in front, and
@@ -204,27 +204,27 @@ export class Arrive extends Stage {
             return P.capsule(0.055, 0.42, '#5FCB8F', { at: [s * (ow + 1.0) + Math.cos(a) * 0.16, 0.6, fz + 0.3 + Math.sin(a) * 0.16], rot: [Math.sin(a) * 0.7, 0, -Math.cos(a) * 0.7] })
           }),
         ]),
-      ]), bag, 1.5),
+      ]), bag),
     )
-    // The marble floor (checks of two creams, no outlines so it stays calm).
+    // The marble floor (checks of two creams, so it stays calm).
     this.liftBox.add(
       solid(merge([
         P.box(24, 0.1, 9, '#F4ECF6', { at: [0, -0.05, fz + 4.5] }),
         ...Array.from({ length: 24 * 9 }, (_, i) => [(i % 24) - 11.5, Math.floor(i / 24) + 0.5] as const)
           .filter(([x, z]) => (Math.floor(x) + Math.floor(z)) % 2 === 0)
           .map(([x, z]) => P.box(0.98, 0.01, 0.98, '#E8DDF0', { at: [x, 0.005, fz + z] })),
-      ]), bag, 0),
+      ]), bag),
     )
     // What's waiting beyond the doors: HarborLand's colors.
-    this.liftBox.add(solid(merge([P.box(3, h, 0.1, PAL.sky, { at: [0, h / 2, -d / 2 - 1.4] }), ...[PAL.hotpink, PAL.butter, PAL.mint, '#FF9A4D'].map((c, i) => P.box(3, 0.32, 0.12, c, { at: [0, 0.5 + i * 0.5, -d / 2 - 1.34] }))]), bag, 0))
+    this.liftBox.add(solid(merge([P.box(3, h, 0.1, PAL.sky, { at: [0, h / 2, -d / 2 - 1.4] }), ...[PAL.hotpink, PAL.butter, PAL.mint, '#FF9A4D'].map((c, i) => P.box(3, 0.32, 0.12, c, { at: [0, 0.5 + i * 0.5, -d / 2 - 1.34] }))]), bag))
     this.liftDoors = [-1, 1].map((s) => {
       const g = new Group()
       g.position.set(s * 0.33, 0, -d / 2 + 0.01)
-      g.add(solid(merge([P.box(0.66, h - 0.5, 0.06, '#E8E4F6', { at: [0, (h - 0.5) / 2, 0] }), P.box(0.02, h - 0.6, 0.065, '#B9B2CC', { at: [-s * 0.32, (h - 0.5) / 2, 0] })]), bag, 1.5))
+      g.add(solid(merge([P.box(0.66, h - 0.5, 0.06, '#E8E4F6', { at: [0, (h - 0.5) / 2, 0] }), P.box(0.02, h - 0.6, 0.065, '#B9B2CC', { at: [-s * 0.32, (h - 0.5) / 2, 0] })]), bag))
       this.liftBox.add(g)
       return g
     })
-    this.button = solid(merge([P.cyl(0.13, 0.13, 0.06, PAL.hotpink, { rot: [Math.PI / 2, 0, 0] }, 24), P.torus(0.14, 0.02, '#FFFFFF')]), bag, 1.5)
+    this.button = solid(merge([P.cyl(0.13, 0.13, 0.06, PAL.hotpink, { rot: [Math.PI / 2, 0, 0] }, 24), P.torus(0.14, 0.02, '#FFFFFF')]), bag)
     this.button.position.set(0.95, 1.18, -d / 2 + 0.1)
     this.button.userData.pick = 'lift-button'
     this.liftBox.add(this.button)
@@ -247,14 +247,14 @@ export class Arrive extends Stage {
         // The height chart's board on the wall: rainbow bands, tick marks, a star at the top.
         ...['#FF8FB8', '#FFC2A8', '#FBEA9A', '#8FE3C8', '#A8DCFF', '#C9B5F7'].map((c, i) => P.box(0.5, CHART.top / 6, 0.05, c, { at: [CHART.x, (CHART.top / 6) * (i + 0.5), CHART.z] })),
         ...Array.from({ length: 9 }, (_, i) => P.box(i % 2 ? 0.12 : 0.22, 0.02, 0.06, PAL.ink, { at: [CHART.x - 0.2, 0.18 * (i + 1), CHART.z + 0.01] })),
-      ]), bag, 1.5),
+      ]), bag),
     )
     scene.add(counter)
-    this.chart = solid(merge([P.box(0.62, CHART.top, 0.06, '#FFFFFF', { at: [0, CHART.top / 2, -0.03] })]), bag, 0)
+    this.chart = solid(merge([P.box(0.62, CHART.top, 0.06, '#FFFFFF', { at: [0, CHART.top / 2, -0.03] })]), bag)
     this.chart.position.set(CHART.x, 0, CHART.z - 0.04)
     this.chart.userData.pick = 'chart'
     scene.add(this.chart)
-    this.marker = solid(merge([P.rbox(0.66, 0.06, 0.12, 0.03, PAL.hotpink, {}), P.sphere(0.08, PAL.gold, { at: [0.36, 0, 0.02] })]), bag, 1.5)
+    this.marker = solid(merge([P.rbox(0.66, 0.06, 0.12, 0.03, PAL.hotpink, {}), P.sphere(0.08, PAL.gold, { at: [0.36, 0, 0.02] })]), bag)
     this.marker.position.set(CHART.x, CHART.top, CHART.z + 0.1)
     scene.add(this.marker)
     // The shoe rack: cubbies in a frame.
@@ -265,18 +265,18 @@ export class Arrive extends Stage {
     this.rack.add(solid(merge([
       P.box(RACK.w + 0.1, RACK.h + 0.1, 0.5, '#C99A6E', { at: [0, RACK.h / 2 + 0.05, -0.05] }),
       ...Array.from({ length: RACK.cols * RACK.rows }, (_, i) => P.box(cw - 0.08, ch - 0.08, 0.1, ['#FFF7F0', '#FFE3EF', '#E3F7EE'][i % 3], { at: [-RACK.w / 2 + cw * ((i % RACK.cols) + 0.5), ch * (Math.floor(i / RACK.cols) + 0.5) + 0.05, 0.16] })),
-    ]), bag, 1.5))
+    ]), bag))
     this.rack.userData.pick = 'rack'
     scene.add(this.rack)
     // The bell on the counter.
-    this.bell = solid(merge([P.sphere(0.09, PAL.gold, { scale: [1, 0.7, 1] }), P.cyl(0.11, 0.11, 0.02, '#D8D2E6', { at: [0, -0.04, 0] }), P.sphere(0.025, '#FFFFFF', { at: [0, 0.07, 0] })]), bag, 1.5)
+    this.bell = solid(merge([P.sphere(0.09, PAL.gold, { scale: [1, 0.7, 1] }), P.cyl(0.11, 0.11, 0.02, '#D8D2E6', { at: [0, -0.04, 0] }), P.sphere(0.025, '#FFFFFF', { at: [0, 0.07, 0] })]), bag)
     this.bell.position.set(DESK.x - 0.95, DESK.h + 0.12, DESK.z + 0.1)
     this.bell.userData.pick = 'bell'
     scene.add(this.bell)
     // Three pairs of grip socks on the counter: white tops, colored feet with dots on the soles.
     this.sockPairs = Object.fromEntries(SOCK_IDS.map((id) => {
       const g = new Group()
-      g.add(solid(merge([-1, 1].flatMap((s) => [P.capsule(0.06, 0.16, '#FFFFFF', { at: [s * 0.08, 0.12, 0] }), P.sphere(0.075, SOCK_COLORS[id], { at: [s * 0.08, 0.03, 0.05], scale: [1, 0.7, 1.4] }), P.cyl(0.062, 0.062, 0.05, SOCK_COLORS[id], { at: [s * 0.08, 0.24, 0] })])), bag, 1.5))
+      g.add(solid(merge([-1, 1].flatMap((s) => [P.capsule(0.06, 0.16, '#FFFFFF', { at: [s * 0.08, 0.12, 0] }), P.sphere(0.075, SOCK_COLORS[id], { at: [s * 0.08, 0.03, 0.05], scale: [1, 0.7, 1.4] }), P.cyl(0.062, 0.062, 0.05, SOCK_COLORS[id], { at: [s * 0.08, 0.24, 0] })])), bag))
       g.position.set(SOCK_X[id], DESK.h + 0.1, DESK.z + 0.12)
       g.userData.pick = `socks:${id}`
       scene.add(g)
@@ -290,7 +290,7 @@ export class Arrive extends Stage {
       ...[PAL.hotpink, PAL.butter, PAL.mint, PAL.sky].map((c, i) => P.torus(0.85 - i * 0.1, 0.06, c, { at: [0, 2.6, 0], scale: [1, 0.8, 1] }, Math.PI)),
       P.box(1.6, 2.4, 0.06, '#FFF6D8', { at: [0, 1.2, -0.25] }),
       ...[[-1.05, 2.9, PAL.hotpink], [1.05, 2.9, PAL.mint], [-1.0, 2.5, PAL.butter], [1.1, 2.5, PAL.lavenderDark]].map(([x, y, c]) => P.sphere(0.18, c as string, { at: [x as number, y as number, 0.1], scale: [1, 1.2, 1] })),
-    ]), bag, 1.5))
+    ]), bag))
     this.gate.userData.pick = 'gate'
     scene.add(this.gate)
     // The staff member behind the counter.
@@ -325,7 +325,7 @@ export class Arrive extends Stage {
     }
     const k = this.riders.nick.height
     for (const s of [-1, 1]) {
-      const g = solid(merge([P.rbox(0.15 * k, 0.08 * k, 0.24 * k, 0.04 * k, '#5D7BB0', { at: [0, 0.04 * k, 0.03 * k] }), P.box(0.1 * k, 0.02 * k, 0.04 * k, '#FFFFFF', { at: [0, 0.085 * k, 0.07 * k] })]), bag, 1.5)
+      const g = solid(merge([P.rbox(0.15 * k, 0.08 * k, 0.24 * k, 0.04 * k, '#5D7BB0', { at: [0, 0.04 * k, 0.03 * k] }), P.box(0.1 * k, 0.02 * k, 0.04 * k, '#FFFFFF', { at: [0, 0.085 * k, 0.07 * k] })]), bag)
       g.userData.side = s
       scene.add(g)
       this.shoes.push({ g, owner: 'nick', from: new Vector3(), to: new Vector3(), t: 1, state: 'feet' })
@@ -525,7 +525,7 @@ export class Arrive extends Stage {
     const kg = wearSocks(k, SOCK_COLORS[id], this.bag)
     // Dad's: up to his knees (they stretch up from his feet).
     const H = n.height
-    const ng = solid(merge([-1, 1].flatMap((s) => [P.sphere(0.075 * H, SOCK_COLORS[id], { at: [s * 0.085 * H, 0.03 * H, 0.02 * H], scale: [1, 0.66, 1.32] }), P.cyl(0.066 * H, 0.07 * H, 0.26 * H, '#FFFFFF', { at: [s * 0.085 * H, 0.13 * H, 0] }), P.cyl(0.069 * H, 0.069 * H, 0.03 * H, SOCK_COLORS[id], { at: [s * 0.085 * H, 0.25 * H, 0] })])), this.bag, 1.5)
+    const ng = solid(merge([-1, 1].flatMap((s) => [P.sphere(0.075 * H, SOCK_COLORS[id], { at: [s * 0.085 * H, 0.03 * H, 0.02 * H], scale: [1, 0.66, 1.32] }), P.cyl(0.066 * H, 0.07 * H, 0.26 * H, '#FFFFFF', { at: [s * 0.085 * H, 0.13 * H, 0] }), P.cyl(0.069 * H, 0.069 * H, 0.03 * H, SOCK_COLORS[id], { at: [s * 0.085 * H, 0.25 * H, 0] })])), this.bag)
     n.rig.body.add(ng)
     this.worn = { id, kaylee: kg, nick: ng, stretch: instant ? 1 : 0 }
     ng.scale.y = instant ? 1 : 0.2

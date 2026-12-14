@@ -65,15 +65,14 @@ class Eye {
         [P.sphere(R, '#FFFFFF', { scale: [1, 1.08, 0.5] }, 16)],
         lash ? [0, 1].map((i) => P.box(R * 0.5, R * 0.13, R * 0.13, INK, { at: [side * R * (0.7 + i * 0.12), R * (0.82 - i * 0.28), R * 0.14], rot: [0, 0, side * (-0.5 + i * 0.45)] })) : [],
         bag,
-        1.5,
       ),
     )
-    this.iris.add(solidMix([], [P.sphere(R * 0.68, INK, { scale: [1, 1.1, 0.5] }, 14), P.sphere(R * 0.24, '#FFFFFF', { at: [-R * 0.22, R * 0.28, R * 0.32] }, 8), P.sphere(R * 0.11, '#FFFFFF', { at: [R * 0.2, -R * 0.22, R * 0.33] }, 6)], bag, 0))
+    this.iris.add(solidMix([], [P.sphere(R * 0.68, INK, { scale: [1, 1.1, 0.5] }, 14), P.sphere(R * 0.24, '#FFFFFF', { at: [-R * 0.22, R * 0.28, R * 0.32] }, 8), P.sphere(R * 0.11, '#FFFFFF', { at: [R * 0.2, -R * 0.22, R * 0.33] }, 6)], bag))
     this.iris.position.z = R * 0.2
     this.open.add(this.iris)
     this.root.add(this.open)
     // Laughing: the eye squeezed into a happy upside-down U.
-    this.happy = solidMix([], [P.torus(R * 0.62, R * 0.16, INK, { at: [0, -R * 0.2, R * 0.32], scale: [1, 1.1, 0.6] }, Math.PI)], bag, 0)
+    this.happy = solidMix([], [P.torus(R * 0.62, R * 0.16, INK, { at: [0, -R * 0.2, R * 0.32], scale: [1, 1.1, 0.6] }, Math.PI)], bag)
     this.happy.visible = false
     this.root.add(this.happy)
   }
@@ -127,7 +126,7 @@ export function seaStar(bag: Bag, r = 0.28, color = '#FF8A5C') {
     return P.sphere(r * 0.06, '#FFF4E6', { at: [Math.sin(a) * d, r * 0.13, Math.cos(a) * d] }, 6)
   })
   const face = [P.sphere(r * 0.07, INK, { at: [-r * 0.1, r * 0.17, r * 0.05] }, 6), P.sphere(r * 0.07, INK, { at: [r * 0.1, r * 0.17, r * 0.05] }, 6), P.torus(r * 0.07, r * 0.02, INK, { at: [0, r * 0.17, -r * 0.06], rot: [-Math.PI / 2, 0, Math.PI] }, Math.PI)]
-  return solidMix([...arms, P.sphere(r * 0.34, color, { scale: [1, 0.55, 1] })], [...dots, ...face], bag, 1.5)
+  return solidMix([...arms, P.sphere(r * 0.34, color, { scale: [1, 0.55, 1] })], [...dots, ...face], bag)
 }
 
 /** A little music note (for the humpback's song), flat, about 1 m tall; white with a plum shadow. */
@@ -259,7 +258,7 @@ export abstract class Whale {
       c.updateMatrix()
       parts.push(P.sphere(cheek.r, PAL.pink, { scale: [1.35, 0.8, 0.16] }, 12).applyMatrix4(c.matrix))
     }
-    this.body.add(solidMix([], parts, this.bag, 0))
+    this.body.add(solidMix([], parts, this.bag))
   }
 
   /** A zone's middle in the world (`side` -1: mirrored onto its right side). */
@@ -491,7 +490,7 @@ export class GreyWhale extends Whale {
     const hull = this.hull
     // The skin: slate grey, paler underneath, mottled with pale blotches and a few darker freckles (crisp patches on
     // the skin, skinSpot).
-    this.body.add(solid(hull.geometry(() => GREY, 60, 36), bag, 2.5))
+    this.body.add(solid(hull.geometry(() => GREY, 60, 36), bag))
     const skin = [skinPatch(hull, 0.06, 0.97, (s) => 2.35 + 0.15 * span(s, 0.8, 1), (s) => Math.PI * 2 - 2.35 - 0.15 * span(s, 0.8, 1), GREY_BELLY, 0.01, 32, 12)]
     for (let i = 0; i < 38; i++) {
       const s = 0.12 + rnd(i * 5.3 + 2) * 0.8
@@ -539,7 +538,7 @@ export class GreyWhale extends Whale {
     crust(0.6, 0.7, 6, 0.5, 131)
     crust(0.6, -0.7, 6, 0.5, 151)
     crust(0.52, 1.3, 4, 0.4, 171)
-    this.body.add(solidMix(bumps, [...plain, ...skin], bag, 2))
+    this.body.add(solidMix(bumps, [...plain, ...skin], bag))
     this.addEyes(0.835, 1.36, 0.19, true)
     this.addSmile(0.99, 0.875, 1.86, 0.16, 0.026, { s: 0.855, a: 1.7, r: 0.12 })
     this.flukeRest = 0.12
@@ -557,7 +556,7 @@ export class GreyWhale extends Whale {
         { t: 0.82, chord: 0.42, back: 0.2, thick: 0.07 },
         { t: 1, chord: 0.12, back: 0.33, thick: 0.03 },
       ]
-      g.add(solid(fin(secs, 1.15, new Vector3(side * 0.85, -0.38, -0.2), new Vector3(0, 0.15, 1), (t, top) => (top && t < 0.45 ? GREY : GREY_LIGHT)), bag, 2))
+      g.add(solid(fin(secs, 1.15, new Vector3(side * 0.85, -0.38, -0.2), new Vector3(0, 0.15, 1), (t, top) => (top && t < 0.45 ? GREY : GREY_LIGHT)), bag))
       g.rotation.order = 'XYZ'
     }
     // The flukes on the tail stock: wide, pointed tips, a notch in the middle.
@@ -568,7 +567,7 @@ export class GreyWhale extends Whale {
       { t: 0.75, chord: 0.45, back: 0.32, thick: 0.05 },
       { t: 1, chord: 0.06, back: 0.62, thick: 0.02 },
     ]
-    for (const side of [1, -1]) this.flukes.add(solid(fin(fl, 1.45, new Vector3(side, 0, -0.05), new Vector3(0, 0, 1), (t, top, along) => (top ? (rnd(Math.floor(t * 7) * 13 + Math.floor(along * 4)) > 0.82 ? GREY_LIGHT : GREY) : GREY_BELLY)), bag, 2))
+    for (const side of [1, -1]) this.flukes.add(solid(fin(fl, 1.45, new Vector3(side, 0, -0.05), new Vector3(0, 0, 1), (t, top, along) => (top ? (rnd(Math.floor(t * 7) * 13 + Math.floor(along * 4)) > 0.82 ? GREY_LIGHT : GREY) : GREY_BELLY)), bag))
     // The sea star stuck on the top of the left fluke (only after Ollie asks about her rock).
     this.star = seaStar(bag, 0.42)
     this.star.position.set(0.72, 0.07, -0.32)
@@ -709,7 +708,7 @@ export class Humpback extends Whale {
     this.flipRest = 0.38
     const hull = this.hull
     // Blue-black on top; the white throat and belly with its grooves, from the chin to the middle (crisp patches).
-    this.body.add(solid(hull.geometry(() => HUMP, 60, 40), bag, 2.5))
+    this.body.add(solid(hull.geometry(() => HUMP, 60, 40), bag))
     const under = (s: number) => 2.2 - 0.3 * span(s, 0.5, 0.95)
     const skin = [skinPatch(hull, 0.4, 0.985, under, (s) => Math.PI * 2 - under(s), HUMP_WHITE, 0.012, 36, 16)]
     for (let k = -4; k <= 4; k++) skin.push(skinPatch(hull, 0.47, 0.95, () => Math.PI + k * 0.13 - 0.018, () => Math.PI + k * 0.13 + 0.018, HUMP_GROOVE, 0.02, 24, 1))
@@ -718,7 +717,7 @@ export class Humpback extends Whale {
       const a = (rnd(i * 7.3 + 5) - 0.5) * 2 * 1.6
       skin.push(skinSpot(hull, s, a, 0.1 + rnd(i) * 0.08, HUMP_DARK, 0.012 + (i % 5) * 0.001))
     }
-    this.body.add(solidMix([], skin, bag, 0))
+    this.body.add(solidMix([], skin, bag))
     // Knobs on its head (tubercles) in rows, the little dorsal fin on its hump, the blowhole.
     const knobs = []
     for (let i = 0; i < 18; i++) {
@@ -729,10 +728,10 @@ export class Humpback extends Whale {
     }
     knobs.push(P.sphere(0.36, HUMP, { scale: [0.7, 0.45, 1.5] }, 12).translate(...hull.at(0.3, 0, -0.1).toArray()))
     const plain = [0.12, -0.12].map((a) => P.sphere(0.07, '#20263A', { at: hull.at(0.785, a, 0.03).toArray(), scale: [0.55, 0.3, 1.3] }, 8))
-    this.body.add(solidMix(knobs, plain, bag, 2))
+    this.body.add(solidMix(knobs, plain, bag))
     const dorsal = new Group()
     dorsal.position.copy(hull.at(0.3, 0, -0.12))
-    dorsal.add(solid(fin([{ t: 0, chord: 0.7, back: -0.2, thick: 0.14 }, { t: 0.6, chord: 0.38, back: 0.15, thick: 0.08 }, { t: 1, chord: 0.05, back: 0.42, thick: 0.03 }], 0.55, new Vector3(0, 1, -0.35), new Vector3(0, 0.3, 1), () => HUMP), bag, 2))
+    dorsal.add(solid(fin([{ t: 0, chord: 0.7, back: -0.2, thick: 0.14 }, { t: 0.6, chord: 0.38, back: 0.15, thick: 0.08 }, { t: 1, chord: 0.05, back: 0.42, thick: 0.03 }], 0.55, new Vector3(0, 1, -0.35), new Vector3(0, 0.3, 1), () => HUMP), bag))
     this.body.add(dorsal)
     this.addEyes(0.81, 1.3, 0.21, true)
     this.addSmile(0.995, 0.85, 1.9, 0.16, 0.03, { s: 0.83, a: 1.64, r: 0.14 })
@@ -758,7 +757,7 @@ export class Humpback extends Whale {
         const c = finEdge(secs, len, span3, fore, t).addScaledVector(fore, 0.015)
         bumps.push(P.sphere(0.055 - i * 0.004, HUMP_WHITE, { at: c.addScaledVector(fore, -0.02).toArray(), scale: [1, 0.7, 1] }, 8))
       }
-      g.add(solidMix([fin(secs, len, span3, fore, (t, top) => (top && t < 0.12 ? HUMP : HUMP_WHITE), 16, 18), ...bumps], [], bag, 2))
+      g.add(solidMix([fin(secs, len, span3, fore, (t, top) => (top && t < 0.12 ? HUMP : HUMP_WHITE), 16, 18), ...bumps], [], bag))
     }
     // The flukes: dark on top, white underneath; a scalloped trailing edge.
     this.flukes.position.copy(this.stockAt(tA))
@@ -768,7 +767,7 @@ export class Humpback extends Whale {
       { t: 0.8, chord: 0.5, back: 0.36, thick: 0.05 },
       { t: 1, chord: 0.08, back: 0.68, thick: 0.02 },
     ]
-    for (const side of [1, -1]) this.flukes.add(solid(fin(fl, 1.7, new Vector3(side, 0, -0.04), new Vector3(0, 0, 1), (t, top, along) => (top ? HUMP : along > 0.82 && Math.floor(t * 9) % 2 ? HUMP : HUMP_WHITE)), bag, 2))
+    for (const side of [1, -1]) this.flukes.add(solid(fin(fl, 1.7, new Vector3(side, 0, -0.04), new Vector3(0, 0, 1), (t, top, along) => (top ? HUMP : along > 0.82 && Math.floor(t * 9) % 2 ? HUMP : HUMP_WHITE)), bag))
   }
 
   protected floatPose() {
@@ -929,7 +928,7 @@ export class Orca extends Whale {
     const white = baby ? '#FFE2CF' : '#FFFFFF'
     // Black on top; the white chin and belly sweeping up onto the flanks behind; the eye patches; the grey saddle
     // (crisp patches on the skin).
-    this.body.add(solid(hull.geometry(() => ORCA, baby ? 48 : 60, 36), bag, baby ? 2 : 2.5))
+    this.body.add(solid(hull.geometry(() => ORCA, baby ? 48 : 60, 36), bag))
     const flank = (s: number) => 0.85 * bell(span(s, 0.16, 0.5)) ** 1.5
     const under = (s: number) => 2.3 - flank(s) - 0.35 * span(s, 0.8, 0.97)
     const push = 0.004 * L
@@ -938,12 +937,12 @@ export class Orca extends Whale {
       skinSpot(hull, 0.42, 0, 0.07 * L, ORCA_SADDLE, push, 0.12 * L),
     ]
     for (const side of [1, -1]) skin.push(skinSpot(hull, 0.775, side * 1.1, 0.07 * L, white, push, 0.042 * L))
-    this.body.add(solidMix([], skin, bag, 0))
+    this.body.add(solidMix([], skin, bag))
     // The dorsal fin: Grandma's is tall and curved; Mama's a little smaller; the baby's a stub.
     const dh = baby ? 0.32 : who === 'grandma' ? 0.95 : 0.8
     const dorsal = new Group()
     dorsal.position.copy(hull.at(0.5, 0, -0.04 * L))
-    dorsal.add(solid(fin([{ t: 0, chord: 0.2 * L, back: -0.08 * L, thick: 0.03 * L }, { t: 0.5, chord: 0.11 * L, back: 0.01 * L, thick: 0.018 * L }, { t: 1, chord: 0.012 * L, back: 0.08 * L, thick: 0.006 * L }], dh, new Vector3(0, 1, -0.32), new Vector3(0, 0.32, 1), () => ORCA), bag, 2))
+    dorsal.add(solid(fin([{ t: 0, chord: 0.2 * L, back: -0.08 * L, thick: 0.03 * L }, { t: 0.5, chord: 0.11 * L, back: 0.01 * L, thick: 0.018 * L }, { t: 1, chord: 0.012 * L, back: 0.08 * L, thick: 0.006 * L }], dh, new Vector3(0, 1, -0.32), new Vector3(0, 0.32, 1), () => ORCA), bag))
     this.body.add(dorsal)
     this.addEyes(baby ? 0.87 : 0.86, 1.48, baby ? 0.11 : 0.14, baby)
     this.addSmile(0.997, 0.9, 1.9, 0.14, 0.011 * L, { s: 0.865, a: 1.86, r: baby ? 0.07 : 0.09 })
@@ -953,7 +952,7 @@ export class Orca extends Whale {
       [this.flipR, -1],
     ] as const) {
       g.position.copy(hull.at(0.72, side * 2.15, -0.02 * L))
-      g.add(solid(fin([{ t: 0, chord: 0.12 * L, back: 0, thick: 0.03 * L }, { t: 0.55, chord: 0.13 * L, back: 0.02 * L, thick: 0.02 * L }, { t: 1, chord: 0.03 * L, back: 0.08 * L, thick: 0.008 * L }], 0.22 * L, new Vector3(side * 0.85, -0.45, -0.25), new Vector3(0, 0.2, 1), () => ORCA), bag, 2))
+      g.add(solid(fin([{ t: 0, chord: 0.12 * L, back: 0, thick: 0.03 * L }, { t: 0.55, chord: 0.13 * L, back: 0.02 * L, thick: 0.02 * L }, { t: 1, chord: 0.03 * L, back: 0.08 * L, thick: 0.008 * L }], 0.22 * L, new Vector3(side * 0.85, -0.45, -0.25), new Vector3(0, 0.2, 1), () => ORCA), bag))
     }
     this.flukes.position.copy(this.stockAt(tA))
     const fl: FinSec[] = [
@@ -961,7 +960,7 @@ export class Orca extends Whale {
       { t: 0.45, chord: 0.13 * L, back: 0.02 * L, thick: 0.016 * L },
       { t: 1, chord: 0.02 * L, back: 0.12 * L, thick: 0.004 * L },
     ]
-    for (const side of [1, -1]) this.flukes.add(solid(fin(fl, 0.27 * L, new Vector3(side, 0, -0.08), new Vector3(0, 0, 1), (_t, top) => (top ? ORCA : white)), bag, 2))
+    for (const side of [1, -1]) this.flukes.add(solid(fin(fl, 0.27 * L, new Vector3(side, 0, -0.08), new Vector3(0, 0, 1), (_t, top) => (top ? ORCA : white)), bag))
   }
 
   protected floatPose() {

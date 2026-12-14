@@ -4,7 +4,7 @@
 // run up and along, an ox plodding along with its little cart, and the kung fu things: a festival drum lying flat that
 // throws him high, a stack of tea chests only a second jump clears, and a gate of boards to chop in two.
 //
-// Each look is one shape drawn as many times as needed (an InstancedMesh with its ink outline), placed every frame from
+// Each look is one shape drawn as many times as needed (an InstancedMesh), placed every frame from
 // the things near him, so a whole stretch costs a couple of draws per look. A thing he bonks into pops (the basket
 // bursts into oranges: fx.ts) and is gone.
 //
@@ -15,7 +15,6 @@
 import { BufferGeometry, Group, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, TorusGeometry, Vector3 } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { blobShadow, merge, P } from '../../../../engine3d/geo'
-import { hullGeometry, instancedOutlineMaterial } from '../../../../engine3d/outline'
 import { toon } from '../../../../engine3d/toon'
 import { bamboo, drum, gateHalf, lionDrum } from './festival'
 import { LANES, type Course } from './course'
@@ -201,7 +200,6 @@ const POOL = 14
 
 interface Pool {
   mesh: InstancedMesh
-  hull: InstancedMesh
   n: number
 }
 
@@ -243,12 +241,10 @@ export class Obstacles {
     for (const id of ['drum', 'baskets', 'bamboo', 'oranges', 'barrel', 'bricks', 'banner', 'lanterns', 'cart', 'ox', 'tanggu', 'chests', 'boards', 'otherHalf'] as Model[]) {
       const geo = bag.add(shape(id))
       const mesh = bag.add(new InstancedMesh(geo, mat, POOL))
-      const hull = bag.add(new InstancedMesh(bag.add(hullGeometry(geo)), instancedOutlineMaterial(2), POOL))
-      hull.instanceMatrix = mesh.instanceMatrix
-      mesh.count = hull.count = 0
-      mesh.frustumCulled = hull.frustumCulled = false
-      this.root.add(mesh, hull)
-      this.pools.set(id, { mesh, hull, n: 0 })
+      mesh.count = 0
+      mesh.frustumCulled = false
+      this.root.add(mesh)
+      this.pools.set(id, { mesh, n: 0 })
     }
   }
 
@@ -310,7 +306,7 @@ export class Obstacles {
     this.halos.instanceMatrix.needsUpdate = true
     this.shadows.instanceMatrix.needsUpdate = true
     for (const p of this.pools.values()) {
-      p.mesh.count = p.hull.count = p.n
+      p.mesh.count = p.n
       p.mesh.instanceMatrix.needsUpdate = true
     }
   }

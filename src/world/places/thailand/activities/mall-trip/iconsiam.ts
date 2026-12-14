@@ -135,7 +135,7 @@ function buildLetters(bag: Bag): Group[] {
   return glyphs.map((g) => {
     const geo = new ExtrudeGeometry(g.shapes, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.022, bevelSegments: 2, curveSegments: 18 })
     geo.translate(-g.w / 2, 0, 0)
-    const letter = solid(merge([bake(geo, WHITE, { scale: [h, h, 1] })]), bag, 1.5)
+    const letter = solid(merge([bake(geo, WHITE, { scale: [h, h, 1] })]), bag)
     letter.position.set((x + g.w / 2) * h, ICON.sign.y + LIFT, ICON.sign.z)
     x += g.w + TRACK
     return letter
@@ -270,12 +270,12 @@ export function buildIconsiam(bag: Bag): Iconsiam {
     ...Array.from({ length: 10 }, (_, i) => P.prism([[-0.34, 0], [0.34, 0], [0, 0.4]], 0.1, PAL.gold, { at: [-6.75 + i * 1.5, sy + sh + 0.85, sz + 0.3] })),
     ...[-1, 1].map((s) => P.cone(0.13, 0.85, PAL.gold, { at: [s * 7.6, sy + sh + 1.05, sz + 0.3], rot: [0, 0, -s * 0.6] }, 10)),
     ...crownParts(),
-  ]), bag, 1.5))
+  ]), bag))
   // Warm little lights under the roof's edge and along the tiers.
   const dots: BufferGeometry[] = []
   for (let x = -7; x <= 7.01; x += 1) dots.push(P.sphere(0.07, PAL.butter, { at: [x, 3.36, z + 3.1] }, 6))
   for (const [hw, y, f] of [[12.6, 3.38, z - 0.25], [10.8, 5.6, z - 0.95], [8.8, 7.6, z - 1.65]] as const) for (let x = -hw; x <= hw + 0.01; x += 1.2) dots.push(P.sphere(0.06, '#FFF3B8', { at: [x, y, f] }, 6))
-  root.add(solid(merge(dots), bag, 0))
+  root.add(solid(merge(dots), bag))
   const letters = buildLetters(bag)
   for (const l of letters) root.add(l)
   // Behind on the right: the tall tower of homes next door (lavender, white balconies); across the river, a skyline.
@@ -283,7 +283,7 @@ export function buildIconsiam(bag: Bag): Iconsiam {
     P.box(6, 34, 6, '#DCD5EE', { at: [24, 17, -32] }),
     ...Array.from({ length: 26 }, (_, i) => P.box(6.3, 0.18, 6.3, WHITE, { at: [24, 2 + i * 1.25, -32] })),
     ...[[24, 7, PAL.peach], [29, 11, PAL.lavender], [34, 6, PAL.mint], [38, 9, '#FFD6E7'], [43, 13, PAL.lavender]].map(([x, h, c]) => P.box(4, h as number, 4, c as string, { at: [x as number, (h as number) / 2, -22] })),
-  ]), bag, 1.5))
+  ]), bag))
   return { root, letters }
 }
 
@@ -301,8 +301,7 @@ export function buildDropOff(bag: Bag): Group {
   const X1 = 11
   const turn = { x: X1, z: 4.0, r: 4.4 }
   const far = 8.6
-  // The road and the turning circle at its end by the river: flat, so no outline (it would draw the circle's edge
-  // across the road).
+  // The road and the turning circle at its end by the river: flat.
   const asphalt = [
     P.box(X1 - X0, 0.1, far + 0.4, ASPHALT, { at: [(X0 + X1) / 2, -0.05, (far - 0.4) / 2] }),
     P.cyl(turn.r, turn.r, 0.1, ASPHALT, { at: [turn.x, -0.05, turn.z] }, 40),
@@ -355,9 +354,9 @@ export function buildDropOff(bag: Bag): Group {
   // The railing along the river walk.
   for (let i = 0; i < 15; i++) ground.push(P.box(0.06, 0.8, 0.06, WHITE, { at: [16.2, 0.4, -9 + i * 1.6] }))
   ground.push(P.box(0.08, 0.06, 23, WHITE, { at: [16.2, 0.8, 2.2] }))
-  root.add(solid(merge(ground), bag, 1.5))
+  root.add(solid(merge(ground), bag))
 
-  // The paint (no outlines): edge lines, the drop-off bay's short dashes, the lane line, the zebra crossing with its
+  // The paint: edge lines, the drop-off bay's short dashes, the lane line, the zebra crossing with its
   // stop line, and arrows pointing the way the cars go.
   const y = 0.006
   const paint: BufferGeometry[] = [
@@ -372,6 +371,6 @@ export function buildDropOff(bag: Bag): Group {
   paint.push(P.box(0.3, 0.01, far - 0.2, PAINT, { at: [zebra - 1.8, y, (far - 0.4) / 2] }))
   const arrow: [number, number][] = [[-1.1, -0.12], [0.3, -0.12], [0.3, -0.38], [1.1, 0], [0.3, 0.38], [0.3, 0.12], [-1.1, 0.12]]
   for (const [x, z] of [[-10, 1.3], [-15, 4.2], [-15, 7.1]]) paint.push(P.prism(arrow, 0.01, PAINT, { at: [x, y + 0.002, z], rot: [-Math.PI / 2, 0, 0] }))
-  root.add(solid(merge(paint), bag, 0))
+  root.add(solid(merge(paint), bag))
   return root
 }

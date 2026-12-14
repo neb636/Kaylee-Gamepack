@@ -15,8 +15,6 @@ import { toonGradient } from '../../../../engine3d/toon'
 import { AIR, AIR_GLSL, AIR_REL, airToon } from './air'
 import { HALF } from './course'
 
-/** China's warm-brown ink (STYLE.md). */
-export const INK = '#6E3B24'
 
 /** What a face is made of (`pat.z`). */
 export const K = {

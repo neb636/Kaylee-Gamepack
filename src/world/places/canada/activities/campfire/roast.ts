@@ -9,7 +9,6 @@ import { Color, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, Quaternion, Ve
 import { clamp } from '../../../../../sdk/math'
 import type { Bag } from '../../../../engine3d/dispose'
 import { blobShadow, merge, P, solid, type V3 } from '../../../../engine3d/geo'
-import { makeHull } from '../../../../engine3d/outline'
 import { toonGradient } from '../../../../engine3d/toon'
 
 const WHITE = new Color('#FFFDF8')
@@ -56,7 +55,7 @@ export class Spit {
     const along = (k: number) => base.clone().addScaledVector(this.dir, len * k)
     const rodRot = this.turn
     const rod = (r: number, color: string) => {
-      const g = solid(merge([P.cyl(r * 0.8, r, len, color, { at: [0, len / 2, 0] }, 8), P.cyl(r * 1.08, r * 1.08, 0.09, '#8A5A3A', { at: [0, 0.2, 0] }, 8)]), bag, 1.6)
+      const g = solid(merge([P.cyl(r * 0.8, r, len, color, { at: [0, len / 2, 0] }, 8), P.cyl(r * 1.08, r * 1.08, 0.09, '#8A5A3A', { at: [0, 0.2, 0] }, 8)]), bag)
       g.position.copy(base)
       g.quaternion.copy(rodRot)
       return g
@@ -75,7 +74,6 @@ export class Spit {
         P.sphere(0.17, '#8C8798', { at: [base.x + 0.05, 0.05, base.z + 0.04], scale: [1.25, 0.5, 1] }, 12),
       ]),
       bag,
-      1.6,
     )
     this.root.add(this.thin, this.thick, prop, blobShadow(0.28, bag).translateX(base.x - 0.1).translateZ(base.z - 0.06))
     this.root.position.set(...fire)
@@ -111,15 +109,12 @@ export class Mallow {
   grow = 1
 
   constructor(bag: Bag) {
-    // The marshmallow: its own toon color (it toasts), and an outline.
+    // The marshmallow: its own toon color (it toasts).
     this.mat = bag.add(new MeshToonMaterial({ color: '#FFFDF8', gradientMap: toonGradient() }))
     // (Big: the thing she picks up has to be easy to see and to find.)
     const geo = bag.add(P.cyl(0.085, 0.085, 0.14, '#ffffff', {}, 18))
     this.body = new Group()
     this.body.add(new Mesh(geo, this.mat))
-    const hull = makeHull(geo, 1.8)
-    bag.add(hull.geometry)
-    this.body.add(hull)
     this.root.add(this.body)
     // Little flames when it's on fire (they glow on their own).
     this.flames = new Group()

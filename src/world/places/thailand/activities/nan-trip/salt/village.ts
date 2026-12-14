@@ -34,7 +34,7 @@ export interface Village {
   scooter: Group
   /** The scooter itself: its wheels (they spin) and its riders (they blink and look about). */
   ride: Local
-  /** Low clouds on the mountains (they drift; soft, no outline). */
+  /** Low clouds on the mountains (they drift; soft). */
   clouds: Group[]
   /** Drizzle rings on the puddles (each one grows and fades, then starts again somewhere else). */
   rings: Mesh[]
@@ -63,7 +63,7 @@ export function buildVillage(bag: Bag): Village {
     P.box(40, 0.04, 8, GRASS_DARK, { at: [0, -0.07, roadF - 4.2] }),
     P.box(5.4, 0.02, roadF - 0.23 - MURAL.z, '#C2B19F', { at: [MURAL.x + 0.2, -0.04, (MURAL.z + roadF - 0.23) / 2] }),
   ]
-  root.add(solid(merge(ground), bag, 0))
+  root.add(solid(merge(ground), bag))
   // The wet shine: soft light streaks along the road, and puddles (flat, no lighting: they mirror the pale sky).
   const sheen = new MeshBasicMaterial({ color: ROAD_WET, transparent: true, opacity: 0.55, depthWrite: false })
   bag.add(sheen)
@@ -105,7 +105,7 @@ export function buildVillage(bag: Bag): Village {
       return [P.cyl(0.008, 0.008, 0.16, '#6CB462', { at: [x, 0.05, z] }, 4), P.sphere(0.04, i % 2 ? PAL.pink : '#FFFFFF', { at: [x, 0.14, z], scale: [1, 0.6, 1] }, 8), P.sphere(0.016, '#FFC83D', { at: [x, 0.16, z] }, 6)]
     }).flat(),
   ]
-  root.add(solid(merge(yard), bag, 2))
+  root.add(solid(merge(yard), bag))
   // The hen and her chicks.
   const hen = new Group()
   hen.position.set(1.0, 0, 2.75)
@@ -120,17 +120,16 @@ export function buildVillage(bag: Bag): Village {
         ...[1, -1].map((s) => P.cyl(0.01, 0.01, 0.1, '#FFB43C', { at: [0.02, 0.05, s * 0.05] }, 6)),
       ]),
       bag,
-      2,
     ),
   )
   const henHead = new Group()
   henHead.position.set(0.14, 0.32, 0)
-  henHead.add(solid(merge([P.sphere(0.06, '#C98A5A'), P.cone(0.02, 0.05, '#FFB43C', { at: [0.065, -0.005, 0], rot: [0, 0, -Math.PI / 2] }, 6), ...[0, 1].map((k) => P.sphere(0.02, '#FF5A6E', { at: [-0.005 + k * 0.025, 0.055, 0] }, 6)), ...[1, -1].map((s) => P.sphere(0.01, PAL.ink, { at: [0.03, 0.015, s * 0.045] }, 6))]), bag, 2))
+  henHead.add(solid(merge([P.sphere(0.06, '#C98A5A'), P.cone(0.02, 0.05, '#FFB43C', { at: [0.065, -0.005, 0], rot: [0, 0, -Math.PI / 2] }, 6), ...[0, 1].map((k) => P.sphere(0.02, '#FF5A6E', { at: [-0.005 + k * 0.025, 0.055, 0] }, 6)), ...[1, -1].map((s) => P.sphere(0.01, PAL.ink, { at: [0.03, 0.015, s * 0.045] }, 6))]), bag))
   hen.add(henHead)
   hen.add(blobShadow(0.2, bag))
   root.add(hen)
   const chicks = ([[1.45, 2.95], [1.3, 2.5], [0.6, 3.05]] as [number, number][]).map(([x, z], i) => {
-    const c = solid(merge([P.sphere(0.06, '#FFE27A', { at: [0, 0.06, 0] }), P.sphere(0.04, '#FFE27A', { at: [0.045, 0.11, 0] }), P.cone(0.012, 0.03, '#FFB43C', { at: [0.09, 0.105, 0], rot: [0, 0, -Math.PI / 2] }, 5), ...[1, -1].map((s) => P.sphere(0.008, PAL.ink, { at: [0.07, 0.12, s * 0.025] }, 5))]), bag, 2)
+    const c = solid(merge([P.sphere(0.06, '#FFE27A', { at: [0, 0.06, 0] }), P.sphere(0.04, '#FFE27A', { at: [0.045, 0.11, 0] }), P.cone(0.012, 0.03, '#FFB43C', { at: [0.09, 0.105, 0], rot: [0, 0, -Math.PI / 2] }, 5), ...[1, -1].map((s) => P.sphere(0.008, PAL.ink, { at: [0.07, 0.12, s * 0.025] }, 5))]), bag)
     c.position.set(x, 0, z)
     c.rotation.y = i * 2.1
     c.userData.home = [x, z]
@@ -173,7 +172,7 @@ export function buildVillage(bag: Bag): Village {
       return [P.cyl(0.16, 0.12, 0.28, '#D98E6E', { at: [x, 0.14, MURAL.z + 0.35] }, 10), P.sphere(0.26, '#5FAE6E', { at: [x, 0.42, MURAL.z + 0.35], scale: [1, 0.9, 1] }, 10)]
     }),
   ]
-  root.add(solid(merge(house), bag, 2))
+  root.add(solid(merge(house), bag))
   const mural = new Group()
   mural.userData.pick = 'mural'
   mural.position.set(MURAL.x, MURAL.y, MURAL.z + 0.025)
@@ -197,12 +196,12 @@ export function buildVillage(bag: Bag): Village {
     // A water jar under it, a bike leaning on a stilt.
     P.cyl(0.22, 0.16, 0.45, '#8E5A4A', { at: [6.0, 0.22, hz + 0.3] }, 12),
   ]
-  root.add(solid(merge(nb), bag, 2))
+  root.add(solid(merge(nb), bag))
   // ---- Power poles along the far side of the road, the wires sagging between them ----
   const poleXs = [-7.5, -2.5, 3.6, 8.6]
   const poleZ = roadF - 0.35
   const poles = poleXs.flatMap((x) => [P.cyl(0.07, 0.09, 4.2, '#C9C3D6', { at: [x, 2.1, poleZ] }, 8), P.box(0.9, 0.06, 0.06, '#9C95AE', { at: [x, 3.9, poleZ] })])
-  root.add(solid(merge(poles), bag, 2))
+  root.add(solid(merge(poles), bag))
   const wires: ReturnType<typeof P.box>[] = []
   for (let i = 0; i < poleXs.length - 1; i++)
     for (const dx of [-0.38, 0.38]) {
@@ -218,7 +217,7 @@ export function buildVillage(bag: Bag): Village {
         wires.push(P.box(len, 0.018, 0.018, '#4E4060', { at: [x0 + (x1 - x0) * (a + b) / 2, (ya + yb) / 2, poleZ], rot: [0, 0, Math.atan2(yb - ya, (x1 - x0) / n)] }))
       }
     }
-  root.add(solid(merge(wires), bag, 0))
+  root.add(solid(merge(wires), bag))
   // ---- Banana plants, bamboo and trees behind the houses and round the hut ----
   const green = [
     // Round trees behind the houses.
@@ -239,7 +238,7 @@ export function buildVillage(bag: Bag): Village {
     ...Array.from({ length: 7 }, (_, i) => P.cyl(0.05, 0.06, 3.6 + rnd(i, 3) * 1.2, i % 2 ? '#9CC46E' : '#86B65E', { at: [9.0 + rnd(i, 4) * 0.8, 1.9, hz + 1.2 + rnd(i, 5) * 0.6], rot: [0, 0, (rnd(i, 6) - 0.5) * 0.3] }, 6)),
     ...Array.from({ length: 6 }, (_, i) => P.sphere(0.5, '#8CCB78', { at: [9.0 + rnd(i, 7) * 1.4 - 0.3, 3.4 + rnd(i, 8) * 1.2, hz + 1.3 + rnd(i, 9) * 0.6], scale: [1.4, 0.45, 0.8] }, 8)),
   ]
-  root.add(solid(merge(green), bag, 2))
+  root.add(solid(merge(green), bag))
   // ---- The mountains, with low cloud lying on them ----
   const sky = panorama(bag)
   root.add(sky)
@@ -249,10 +248,10 @@ export function buildVillage(bag: Bag): Village {
     P.sphere(10, '#6AA884', { at: [10, -4.2, -24], scale: [1.4, 0.75, 0.6] }, 20),
     P.sphere(7, '#8DC59C', { at: [0, -3.4, -18], scale: [1.8, 0.62, 0.6] }, 20),
   ]
-  root.add(solid(merge(near), bag, 0))
+  root.add(solid(merge(near), bag))
   const clouds = ([[-9, 3.2, -17], [-1.5, 3.9, -19.5], [7, 3.4, -18], [14, 4.4, -21], [-15, 4.6, -22]] as V3[]).map(([x, y, z], i) => {
     const w = 1.8 + rnd(i, 70) * 1.4
-    const g = solid(merge([P.sphere(0.8, '#FFFFFF', { scale: [w, 0.4, 1] }, 14), P.sphere(0.6, '#FFFFFF', { at: [w * 0.45, 0.18, 0.1], scale: [1.3, 0.6, 1] }, 12), P.sphere(0.55, '#F2F1F8', { at: [-w * 0.5, 0.06, -0.05], scale: [1.4, 0.55, 1] }, 12)]), bag, 0)
+    const g = solid(merge([P.sphere(0.8, '#FFFFFF', { scale: [w, 0.4, 1] }, 14), P.sphere(0.6, '#FFFFFF', { at: [w * 0.45, 0.18, 0.1], scale: [1.3, 0.6, 1] }, 12), P.sphere(0.55, '#F2F1F8', { at: [-w * 0.5, 0.06, -0.05], scale: [1.4, 0.55, 1] }, 12)]), bag)
     g.position.set(x, y, z)
     g.userData.home = x
     root.add(g)

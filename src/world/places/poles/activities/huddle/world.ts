@@ -29,7 +29,6 @@ import type { AnchorInfo } from '../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid } from '../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { Particles } from '../../../../engine3d/particles'
 import { radialAlpha, softTexture } from '../../../../engine3d/softTexture'
 import { applyBands, makeLights } from '../../../../engine3d/toon'
@@ -41,7 +40,7 @@ import { PolarSky } from '../../look/sky'
 import { flakeTexture, heartTexture, NOTE_COLORS, noteTexture } from '../../look/sprites'
 import { L } from '../../lines'
 import { Actor, openBeak } from '../../story/actor'
-import { Aurora, bergGeo, driftGeo, ICE_LINE, mountainGeo, rng, skyDisc, tableBergGeo } from '../../story/props'
+import { Aurora, bergGeo, driftGeo, mountainGeo, rng, skyDisc, tableBergGeo } from '../../story/props'
 import { BEAT, noteAt, sing, TUNES, tuneSeconds, type Tune } from '../party/sounds'
 import { BIG, CHICK_H, DAD_H, HATCH, LATE, MAX_DADS, RADIUS, SMALL, SNUG, TALL, WIDE, type Field, type Start } from './huddle'
 import type { HuddleSection } from './sections'
@@ -276,11 +275,11 @@ export class HuddleWorld implements World3D {
       // His egg, tucked on his feet under the fold of his tummy: two halves, so Pebble's can pop open.
       const egg = new Group()
       const er = 0.075 * H
-      const eggBottom = solid(bake(new SphereGeometry(er, 16, 10, 0, Math.PI * 2, Math.PI * 0.46, Math.PI * 0.54), '#FFEFC4'), bag, 1.5)
+      const eggBottom = solid(bake(new SphereGeometry(er, 16, 10, 0, Math.PI * 2, Math.PI * 0.46, Math.PI * 0.54), '#FFEFC4'), bag)
       const eggTop = new Group()
-      eggTop.add(solid(bake(new SphereGeometry(er, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.46), '#FFEFC4'), bag, 1.5))
+      eggTop.add(solid(bake(new SphereGeometry(er, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.46), '#FFEFC4'), bag))
       eggTop.position.y = 0
-      const crack = solid(P.torus(er * 1.01, er * 0.09, '#5A4660', { rot: [Math.PI / 2, 0, 0], at: [0, er * 0.12, 0] }), bag, 0)
+      const crack = solid(P.torus(er * 1.01, er * 0.09, '#5A4660', { rot: [Math.PI / 2, 0, 0], at: [0, er * 0.12, 0] }), bag)
       crack.visible = false
       egg.add(eggBottom, eggTop, crack)
       egg.scale.set(1, 1.25, 1)
@@ -288,10 +287,10 @@ export class HuddleWorld implements World3D {
       a.root.add(egg)
       // Snow that piles up on him out in the wind: a cap on his head, a drift on his shoulders.
       const R = r.face.R
-      const cap = solid(P.sphere(R * 0.78, '#FFFFFF', { scale: [1, 0.42, 1] }, 14), bag, 1.5, ICE_LINE)
+      const cap = solid(P.sphere(R * 0.78, '#FFFFFF', { scale: [1, 0.42, 1] }, 14), bag)
       cap.position.set(0, r.face.headY + R * 0.78, -R * 0.12)
       r.head.add(cap)
-      const shoulders = solid(merge([P.sphere(0.2 * H, '#FFFFFF', { scale: [1.25, 0.32, 0.9] }, 14)]), bag, 1.5, ICE_LINE)
+      const shoulders = solid(merge([P.sphere(0.2 * H, '#FFFFFF', { scale: [1.25, 0.32, 0.9] }, 14)]), bag)
       shoulders.position.set(0, 0.62 * H, -0.1 * H)
       r.body.add(shoulders)
       const flake = new Sprite(flakeMat)
@@ -411,7 +410,7 @@ export class HuddleWorld implements World3D {
   private buildSeal() {
     const { bag } = this
     const root = new Group()
-    root.add(solid(merge([P.torus(0.5, 0.13, '#E8EEFA', { rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.7] })]), bag, 1.5, ICE_LINE))
+    root.add(solid(merge([P.torus(0.5, 0.13, '#E8EEFA', { rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.7] })]), bag))
     const water = new Mesh(bag.add(new PlaneGeometry(1, 1)), bag.add(new MeshBasicMaterial({ color: '#23295E' })))
     water.rotation.x = -Math.PI / 2
     water.scale.set(0.95, 0.95, 1)
@@ -428,7 +427,6 @@ export class HuddleWorld implements World3D {
           P.sphere(0.035, '#2E2233', { at: [0, 0, 0.37] }, 8),
         ]),
         bag,
-        2,
       ),
     )
     head.position.y = -0.4
@@ -1433,7 +1431,6 @@ export class HuddleWorld implements World3D {
     }
     this.seal.root.position.set(this.field.hx * (tall ? 0.55 : 0.8), 0, -(this.field.hz + 1.2))
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
 
@@ -1690,7 +1687,7 @@ export function colonyIce(scene: Scene, bag: Bag, cell = 1.4) {
   const r = rng(41)
   const flat = { x0: -14, x1: 14, z0: -14, z1: 10 }
   const heightAt = (x: number, z: number) => (fbm(x * 0.025 + 5, z * 0.025) - 0.3) * 12 * smoothstep(0, 60, outside(x, z, flat)) + (noise(x * 0.2, z * 0.2) - 0.5) * 0.1 * smoothstep(3, 10, outside(x, z, { x0: -6, x1: 6, z0: -4.5, z1: 4 }))
-  scene.add(solid(field({ x0: -200, x1: 200, z0: -220, z1: 40, cell, height: heightAt, color: (_x, _z, h, slope) => '#' + snowColor(h, slope, -0.1, 0.6).getHexString() }), bag, 0))
+  scene.add(solid(field({ x0: -200, x1: 200, z0: -220, z1: 40, cell, height: heightAt, color: (_x, _z, h, slope) => '#' + snowColor(h, slope, -0.1, 0.6).getHexString() }), bag))
   const drifts: BufferGeometry[] = []
   for (let i = 0; i < 14; i++) {
     const x = -32 + r() * 64
@@ -1700,12 +1697,12 @@ export function colonyIce(scene: Scene, bag: Bag, cell = 1.4) {
   }
   // Little drifts round the edge of the colony's ice, low and soft.
   for (const [x, z, s] of [[-6.4, -3.6, 1], [6.6, -3.2, 1.1], [-7, 2.2, 0.8], [7.2, 2.4, 0.8]] as const) drifts.push(driftGeo(s * 1.4, s * 0.3).translate(x, 0, z))
-  scene.add(solid(merge(drifts), bag, 1.5, ICE_LINE))
-  scene.add(solid(merge([[-70, -150, 26, 30, 1], [-20, -170, 34, 40, 2], [36, -160, 24, 26, 3], [-120, -130, 22, 24, 4], [84, -140, 20, 22, 5]].map(([x, z, rr, h, seed]) => mountainGeo(rr, h, seed).translate(x, heightAt(x, z) - 2, z))), bag, 2.5, ICE_LINE))
-  scene.add(solid(merge([tableBergGeo(20, 10, 4).translate(30, heightAt(30, -48) - 0.6, -48), tableBergGeo(13, 8, 3).translate(-34, heightAt(-34, -40) - 0.6, -40), tableBergGeo(3.4, 2.2, 1.2).translate(-10.5, -0.2, -7.5)]), bag, 2.5, ICE_LINE))
+  scene.add(solid(merge(drifts), bag))
+  scene.add(solid(merge([[-70, -150, 26, 30, 1], [-20, -170, 34, 40, 2], [36, -160, 24, 26, 3], [-120, -130, 22, 24, 4], [84, -140, 20, 22, 5]].map(([x, z, rr, h, seed]) => mountainGeo(rr, h, seed).translate(x, heightAt(x, z) - 2, z))), bag))
+  scene.add(solid(merge([tableBergGeo(20, 10, 4).translate(30, heightAt(30, -48) - 0.6, -48), tableBergGeo(13, 8, 3).translate(-34, heightAt(-34, -40) - 0.6, -40), tableBergGeo(3.4, 2.2, 1.2).translate(-10.5, -0.2, -7.5)]), bag))
   // Icebergs frozen into the sea ice just behind the colony (the emperors huddle in their shelter), and a few
   // broken blocks of ice: what she sees over the huddle's heads.
   const near = [tableBergGeo(7, 4, 2.4).translate(-6.5, -0.3, -10), tableBergGeo(9, 5, 3).translate(5.5, -0.3, -13), tableBergGeo(4, 3, 1.6).translate(-1.5, -0.3, -15)]
   for (const [x, z, sz, seed] of [[-3.6, -7.4, 0.7, 3], [3.1, -6.8, 0.55, 5], [8.6, -6.2, 0.8, 8], [-8.8, -5.4, 0.6, 11], [-9.6, 1.2, 0.5, 13], [9.8, 0.6, 0.6, 17]] as const) near.push(bergGeo(sz, seed).translate(x, sz * 0.25, z))
-  scene.add(solid(merge(near), bag, 2, ICE_LINE))
+  scene.add(solid(merge(near), bag))
 }

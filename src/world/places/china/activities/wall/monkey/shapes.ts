@@ -1,12 +1,11 @@
 // The shape kit Hou Hou is built from (monkey/build.ts). Three kinds of shape, none of them a stack of balls:
 // - `Tube`: one smooth skin along a bending path (an arm with its elbow, a leg with its knee, the tail's curl), rebuilt
-//   every frame from the path, with round ends. Its outline shares its geometry, so the ink bends with it.
+//   every frame from the path, with round ends.
 // - `decal`: a patch that lies flush on a rounded surface (the face, the eyes, the tummy), with a crisp edge of its own
 //   instead of a color that bleeds across a row of the mesh.
 // - `blade`: a tuft of fur: a flat, tapering, curving lock with a point (the crest, the cheeks, the tail's tip).
 import { BufferAttribute, BufferGeometry, Color, Mesh, Vector3, type ColorRepresentation, type Material } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
-import { outlineMaterial } from '../../../../../engine3d/outline'
 import { toon } from '../../../../../engine3d/toon'
 
 export type V2 = [number, number]
@@ -15,12 +14,11 @@ const c = new Color()
 
 // ---- Tubes ----------------------------------------------------------------------------------------------------------
 
-/** A smooth tube through `rings` points, `sides` round, with a dome on each end: one welded mesh, so its shading and its
- *  outline run on round the bends with no seam. `set` moves it (points and radii), every frame if need be. */
+/** A smooth tube through `rings` points, `sides` round, with a dome on each end: one welded mesh, so its shading
+ *  runs on round the bends with no seam. `set` moves it (points and radii), every frame if need be. */
 export class Tube {
   readonly geometry = new BufferGeometry()
   readonly mesh: Mesh
-  readonly hull: Mesh | null
   private pos: Float32Array
   private readonly capRings = 4
   /** Squash of the cross-section: [across, up] (1, 1 round; a fur lock is flat). */
@@ -31,7 +29,6 @@ export class Tube {
     readonly sides: number,
     colors: (t: number, side: number) => ColorRepresentation,
     bag: Bag,
-    ink = 3,
     material: Material = toon('#ffffff', true),
   ) {
     const R = rings + this.capRings * 2
@@ -72,13 +69,6 @@ export class Tube {
     bag.add(this.geometry)
     this.mesh = new Mesh(this.geometry, material)
     this.mesh.frustumCulled = false
-    this.hull = ink > 0 ? new Mesh(this.geometry, outlineMaterial(ink)) : null
-    if (this.hull) {
-      this.hull.frustumCulled = false
-      this.hull.userData.hull = ink
-      this.hull.raycast = () => {}
-      this.mesh.add(this.hull)
-    }
   }
 
   private n0 = new Vector3()
@@ -310,7 +300,7 @@ export function furry(edge: V2[], mid: V2, teeth: number, depth: number, where: 
  * point, `thick` deep, its flat side facing `up`. Colors run from `base` at the root to `tip` at the end.
  */
 export function blade(ctrl: Vector3[], width: number, thick: number, base: ColorRepresentation, tip: ColorRepresentation, bag: Bag, up: Vector3 = Y, rings = 10, taper = 0.85): BufferGeometry {
-  const tb = new Tube(rings, 10, (t) => c.set(base).lerp(new Color(tip), Math.pow(t, 1.4)).getHex(), bag, 0)
+  const tb = new Tube(rings, 10, (t) => c.set(base).lerp(new Color(tip), Math.pow(t, 1.4)).getHex(), bag)
   tb.flat = [1, thick / width]
   const pts = along(ctrl, rings)
   const rad = pts.map((_, i) => {

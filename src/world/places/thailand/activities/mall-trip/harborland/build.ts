@@ -113,7 +113,7 @@ function tube(pts: Vector3[], r: number, c: string, segs = 24, radial = 6) {
   return bake(new TubeGeometry(new CatmullRomCurve3(pts), segs, r, radial), c)
 }
 
-/** An open slide trough along a path: a half-pipe whose bottom is the path (where she sits), two outlined rims. */
+/** An open slide trough along a path: a half-pipe whose bottom is the path (where she sits), two rims. */
 export function trough(curve: Curve<Vector3>, r: number, color: string, rim: string, segs: number, bag: Bag, mat?: MeshToonMaterial) {
   const g = new Group()
   const P_ = 10
@@ -152,7 +152,7 @@ export function trough(curve: Curve<Vector3>, r: number, color: string, rim: str
   geo.setIndex(idx)
   geo.computeVertexNormals()
   g.add(new Mesh(bag.add(geo), mat ?? shellMaterial(bag)))
-  g.add(solid(merge([rimL, rimR].map((pts) => bake(new TubeGeometry(new CatmullRomCurve3(pts), segs, 0.05, 6), rim))), bag, 2))
+  g.add(solid(merge([rimL, rimR].map((pts) => bake(new TubeGeometry(new CatmullRomCurve3(pts), segs, 0.05, 6), rim))), bag))
   return g
 }
 
@@ -211,8 +211,8 @@ function runs(from: number, to: number, gaps: [number, number][]) {
   return out.filter(([a, b]) => b - a > 0.12)
 }
 
-/** A merged mesh (and its outline) whose parts move up and down on their own, each by the part nearest in x: the
- *  bridge's planks sag as one mesh instead of one draw call (and one outline) each. */
+/** A merged mesh whose parts move up and down on their own, each by the part nearest in x: the
+ *  bridge's planks sag as one mesh instead of one draw call each. */
 function sagging(group: Group, centers: number[]) {
   const parts = group.children.filter((c): c is Mesh => c instanceof Mesh).map((m) => {
     const pos = m.geometry.attributes.position as BufferAttribute
@@ -289,7 +289,7 @@ function tubeSlide(curve: Curve<Vector3>, r: number, color: string, rib: string,
   const end = frames[segs]
   const e = new Euler().setFromQuaternion(new Quaternion().setFromUnitVectors(v(0, 0, 1), end.t))
   ribs.push(P.torus(r + 0.02, 0.06, rib, { at: [end.p.x, end.p.y, end.p.z], rot: [e.x, e.y, e.z] }))
-  g.add(solid(merge(ribs), bag, 1))
+  g.add(solid(merge(ribs), bag))
   const fade = (k: number) => {
     skinMat.opacity = 0.4 - 0.28 * k
     floorMat.opacity = 1 - 0.7 * k
@@ -298,25 +298,20 @@ function tubeSlide(curve: Curve<Vector3>, r: number, color: string, rib: string,
   return { g, fade }
 }
 
-/** Everything under `root` merged into a few meshes, one per outline width (the hall's view of the frame, where nothing
- *  on it moves): tens of draw calls fewer. Meshes with their own materials (the slides' shells, the see-through tube,
+/** Everything under `root` merged into one mesh (the hall's view of the frame, where nothing on it moves): tens of draw calls fewer. Meshes with their own materials (the slides' shells, the see-through tube,
  *  the balls, the sign's glow) stay as they are. */
 function flatten(root: Group, bag: Bag) {
   root.updateMatrixWorld(true)
   const shared = toon('#ffffff', true)
-  const byPx = new Map<number, BufferGeometry[]>()
+  const parts: BufferGeometry[] = []
   const drop: Object3D[] = []
   root.traverse((o) => {
-    if (!(o instanceof Mesh) || o.userData.hull !== undefined || o.material !== shared) return
-    const hull = o.parent?.children.find((c) => c.userData.hull !== undefined)
-    const px = (hull?.userData.hull as number | undefined) ?? 0
-    if (!byPx.has(px)) byPx.set(px, [])
-    byPx.get(px)!.push(o.geometry.clone().applyMatrix4(o.matrixWorld))
+    if (!(o instanceof Mesh) || o.material !== shared) return
+    parts.push(o.geometry.clone().applyMatrix4(o.matrixWorld))
     drop.push(o)
-    if (hull) drop.push(hull)
   })
   for (const o of drop) o.removeFromParent()
-  for (const [px, parts] of byPx) root.add(solid(merge(parts), bag, px))
+  if (parts.length) root.add(solid(merge(parts), bag))
 }
 
 /** The frame. `still`: for the hall, where nothing on it moves (it's merged into a few meshes, and its taps are all
@@ -369,7 +364,7 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
     frame.push(P.rbox(b - a, 0.12, z1 - z0 + 0.1, 0.05, HL.pad2, { at: [(a + b) / 2, LV.l2 - 0.06, (z0 + z1) / 2 - 0.05] }), P.rbox(b - a, 0.14, 0.12, 0.05, C.beam, { at: [(a + b) / 2, LV.l2 - 0.05, z1] }))
     frame.push(P.cyl(0.05, 0.05, 0.75, C.pipe, { at: [b - 0.05, LV.l2 + 0.37, z1 - 0.05] }), P.rbox(0.08, 0.08, z1 - z0, 0.03, C.beam, { at: [b - 0.05, LV.l2 + 0.74, (z0 + z1) / 2] }))
   }
-  add(solid(merge(frame), bag, 2))
+  add(solid(merge(frame), bag))
 
   // ---- Nets: a rail along the front of each deck, full nets round the sides and the back (black), and cream cargo
   //      nets up the back where she climbs ----
@@ -403,12 +398,12 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
   side(x1, LV.l1, LV.l2)
   side(x1, LV.l2, LV.l3)
   side(x1, LV.l3, LV.roof, [[ROLLER.path[0][2] - 0.45, ROLLER.path[0][2] + 0.45]])
-  add(solid(merge(nets), bag, 0))
-  add(solid(merge(railTops), bag, 1.5))
+  add(solid(merge(nets), bag))
+  add(solid(merge(railTops), bag))
   const cargo = (key: keyof typeof NETS, pick: string) => {
     const n = NETS[key]
     const parts = [...lattice(n.x - 0.38, n.x + 0.38, n.from + 0.05, n.to, NET_FACE, 'x', C.cargo, 0.24, 0.04), P.rbox(0.9, 0.12, 0.12, 0.05, HL.pad1, { at: [n.x, n.to + 0.06, NET_FACE] })]
-    add(solid(merge(parts), bag, 1.5), pick)
+    add(solid(merge(parts), bag), pick)
   }
   cargo('netA', 'climb:net-a')
   cargo('netB', 'climb:net-b')
@@ -436,7 +431,6 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
           P.prism(star, 0.03, C.white, { at: [bx(2) + 0.75, LV.l1 + 0.8, z], scale: [0.7, 0.7, 1] }),
         ]),
         bag,
-        1.5,
       ),
     )
   }
@@ -465,7 +459,7 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
       // A small foot hold off to the side of each.
       parts.push(P.sphere(0.05, HOLDS[(i + 3) % HOLDS.length], { at: [cx + (left ? 1 : -1) * w * 0.3, hy + 0.12, z + 0.135], scale: [1, 0.8, 0.6] }, 8))
     }
-    add(solid(merge(parts), bag, 2), 'climb:wall')
+    add(solid(merge(parts), bag), 'climb:wall')
   }
 
   // ---- The ball pit (B1-B2): a padded rim, low at the front so she can be seen in it; the balls are pool.ts ----
@@ -480,7 +474,6 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
         P.box(px1 - px0 - 0.3, 0.02, pz1 - pz0 - 0.3, '#FFD6E7', { at: [(px0 + px1) / 2, PIT.balls - 0.14, (pz0 + pz1) / 2] }),
       ]),
       bag,
-      2,
     ),
   )
   const pool = new BallPool(PIT.inner, PIT.balls, () => false, bag, { ceiling: LV.l1 - 0.22 })
@@ -503,7 +496,6 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
           ...[T.z0 - 0.2, T.z1 + 0.2].map((z) => P.rbox(T.r * 1.6, 0.1, 0.18, 0.04, HL.pad5, { at: [T.x, 0.05, z] })),
         ]),
         bag,
-        2,
       ),
       'tunnel',
     )
@@ -514,9 +506,9 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
   cannon.position.set(CANNON.at[0], 0, CANNON.at[1])
   const barrel = new Group()
   barrel.position.set(0, 0.5, 0)
-  barrel.add(solid(merge([P.cyl(0.17, 0.22, 0.75, HL.pad2, { at: [0, 0.27, 0] }), P.torus(0.17, 0.045, HL.net, { at: [0, 0.65, 0], rot: [Math.PI / 2, 0, 0] }), P.sphere(0.22, HL.pad2, { at: [0, -0.08, 0] }), ...[0.1, 0.38].map((y) => P.torus(0.2, 0.025, HL.gold, { at: [0, y, 0], rot: [Math.PI / 2, 0, 0] }))]), bag, 2))
+  barrel.add(solid(merge([P.cyl(0.17, 0.22, 0.75, HL.pad2, { at: [0, 0.27, 0] }), P.torus(0.17, 0.045, HL.net, { at: [0, 0.65, 0], rot: [Math.PI / 2, 0, 0] }), P.sphere(0.22, HL.pad2, { at: [0, -0.08, 0] }), ...[0.1, 0.38].map((y) => P.torus(0.2, 0.025, HL.gold, { at: [0, y, 0], rot: [Math.PI / 2, 0, 0] }))]), bag))
   cannon.add(barrel)
-  cannon.add(solid(merge([...[-1, 1].map((s) => P.cyl(0.24, 0.24, 0.07, HL.pad4, { at: [0, 0.26, s * 0.26], rot: [Math.PI / 2, 0, 0] }, 16)), ...[-1, 1].map((s) => P.sphere(0.05, HL.goldDark, { at: [0, 0.26, s * 0.3] })), P.rbox(0.36, 0.28, 0.42, 0.06, HL.pad1, { at: [0, 0.3, 0] })]), bag, 2))
+  cannon.add(solid(merge([...[-1, 1].map((s) => P.cyl(0.24, 0.24, 0.07, HL.pad4, { at: [0, 0.26, s * 0.26], rot: [Math.PI / 2, 0, 0] }, 16)), ...[-1, 1].map((s) => P.sphere(0.05, HL.goldDark, { at: [0, 0.26, s * 0.3] })), P.rbox(0.36, 0.28, 0.42, 0.06, HL.pad1, { at: [0, 0.3, 0] })]), bag))
   add(cannon, 'cannon')
 
   // ---- The net bridge on L1 (B1-B2): planks that sag and bounce (moved per frame), rope rails and side nets ----
@@ -532,7 +524,6 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
         }),
       ),
       bag,
-      1.5,
     ),
     'bridge',
   )
@@ -556,7 +547,7 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
         parts.push(tube(pts, 0.012, C.net, 16, 4))
       }
     }
-    add(solid(merge(parts), bag, 1), 'bridge')
+    add(solid(merge(parts), bag), 'bridge')
   }
 
   // ---- The net tunnel on L2 (B1-B2): hoops and lines of black net, padded pink rings at its ends ----
@@ -570,8 +561,8 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
       if (Math.sin(a) < -0.75) continue
       parts.push(P.box(T.x1 - T.x0, 0.022, 0.022, C.net, { at: [(T.x0 + T.x1) / 2, T.y + Math.sin(a) * T.r, T.z + Math.cos(a) * T.r] }))
     }
-    add(solid(merge(parts), bag, 0))
-    add(solid(merge([T.x0 + 0.06, T.x1 - 0.06].map((x) => P.torus(T.r + 0.02, 0.07, HL.pad1, { at: [x, T.y, T.z], rot: [0, Math.PI / 2, 0] }))), bag, 2))
+    add(solid(merge(parts), bag))
+    add(solid(merge([T.x0 + 0.06, T.x1 - 0.06].map((x) => P.torus(T.r + 0.02, 0.07, HL.pad1, { at: [x, T.y, T.z], rot: [0, Math.PI / 2, 0] }))), bag))
   }
 
   // ---- The rope course on L2 (B4), over the donut's bowl: logs hanging on ropes (they swing), hand ropes ----
@@ -591,14 +582,13 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
           ...[-1, 1].map((s) => P.cyl(0.014, 0.014, hang, C.cargo, { at: [0, -hang / 2, s * (d / 2 - 0.12)] }, 5)),
         ]),
         bag,
-        1.5,
       ),
     )
     logs.push(add(g, 'rope'))
   }
   {
     const parts = [rz0 - 0.04, rz1 + 0.04].flatMap((z) => [tube([v(rx0, LV.l2 + 0.75, z), v((rx0 + rx1) / 2, LV.l2 + 0.6, z), v(rx1, LV.l2 + 0.75, z)], 0.03, C.cargo, 12)])
-    add(solid(merge(parts), bag, 1), 'rope')
+    add(solid(merge(parts), bag), 'rope')
   }
 
   // ---- The Boomerang Donut: a half-pipe in B4-B5 under L2, its ring (a frosted donut) parked at the left lip ----
@@ -634,7 +624,7 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
       return tube(pts, 0.06, HL.net, 40)
     }
     // Its edges, the padded base and a low padded rail in front of the open bay.
-    pipe.add(solid(merge([edge(D.z - D.width / 2), edge(D.z + D.width / 2), P.rbox(D.r * 1.6, 0.18, D.width + 0.1, 0.06, C.white, { at: [D.x, 0.09, D.z] }), P.rbox(bx(6) - bx(4) - 0.2, 0.32, 0.14, 0.06, HL.pad4, { at: [(bx(4) + bx(6)) / 2 + 0.35, 0.16, ZF + 0.02] })]), bag, 2))
+    pipe.add(solid(merge([edge(D.z - D.width / 2), edge(D.z + D.width / 2), P.rbox(D.r * 1.6, 0.18, D.width + 0.1, 0.06, C.white, { at: [D.x, 0.09, D.z] }), P.rbox(bx(6) - bx(4) - 0.2, 0.32, 0.14, 0.06, HL.pad4, { at: [(bx(4) + bx(6)) / 2 + 0.35, 0.16, ZF + 0.02] })]), bag))
     add(pipe, 'ride:donut')
   }
   const ring = new Group()
@@ -650,7 +640,6 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
         }),
       ]),
       bag,
-      2,
     ),
   )
   add(ring, 'ride:donut')
@@ -677,13 +666,12 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
           P.rbox(0.95, 0.08, 0.7, 0.04, HL.mat, { at: [ZIP.mat[0] + 0.2, 0.04, ZIP.mat[1] - 0.02] }),
         ]),
         bag,
-        1.5,
       ),
       'ride:zip',
     )
   }
   const handle = new Group()
-  handle.add(solid(merge([P.rbox(0.22, 0.14, 0.12, 0.04, HL.net, { at: [0, 0.12, 0] }), P.cyl(0.015, 0.015, 0.36, PAL.ink, { at: [0, -0.08, 0] }), P.cyl(0.035, 0.035, 0.5, HL.pad4, { at: [0, -0.26, 0], rot: [Math.PI / 2, 0, 0] })]), bag, 1.5))
+  handle.add(solid(merge([P.rbox(0.22, 0.14, 0.12, 0.04, HL.net, { at: [0, 0.12, 0] }), P.cyl(0.015, 0.015, 0.36, PAL.ink, { at: [0, -0.08, 0] }), P.cyl(0.035, 0.035, 0.5, HL.pad4, { at: [0, -0.26, 0], rot: [Math.PI / 2, 0, 0] })]), bag))
   handle.position.set(ax, ay, az)
   add(handle, 'ride:zip')
 
@@ -732,7 +720,7 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
     for (let i = 4; i < outer.length - 2; i += 3) {
       parts.push(P.sphere(0.04, C.nagaDark, { at: [outer[i].x, outer[i].y + 0.065, outer[i].z] }, 6), P.sphere(0.038, HL.goldDark, { at: [inner[i].x, inner[i].y + 0.06, inner[i].z] }, 6))
     }
-    add(solid(merge(parts), bag, 2), 'ride:dragon')
+    add(solid(merge(parts), bag), 'ride:dragon')
   }
   // The heads, rearing up either side of the slide's mouth, looking out at her.
   const nagas = [1, -1].map((side) => {
@@ -765,7 +753,6 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
           ...[-1, 1].flatMap((k) => [P.sphere(0.06, '#FFFFFF', { at: [k * 0.085, 0.78, 0.12], scale: [1, 1.1, 0.7] }, 10), P.sphere(0.033, PAL.ink, { at: [k * 0.085, 0.78, 0.165] }, 8), P.sphere(0.011, '#FFFFFF', { at: [k * 0.075, 0.795, 0.19] }, 5)]),
         ]),
         bag,
-        2,
       ),
     )
     return add(g, `naga:${side > 0 ? 0 : 1}`)
@@ -814,7 +801,7 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
     // The start gate: two gold-topped posts on L3.
     const s0 = roller.getPointAt(0)
     for (const dz of [-W / 2 - 0.08, W / 2 + 0.08]) parts.push(P.cyl(0.05, 0.05, 0.85, HL.gold, { at: [s0.x - 0.2, LV.l3 + 0.42, s0.z + dz] }), P.sphere(0.08, HL.gold, { at: [s0.x - 0.2, LV.l3 + 0.88, s0.z + dz] }, 8))
-    add(solid(merge(parts), bag, 1.5), 'ride:roller')
+    add(solid(merge(parts), bag), 'ride:roller')
   }
   const takhon = ROLLER.posts.map((x, i) => {
     let best = 0
@@ -838,12 +825,11 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
           P.sphere(0.035, HL.gold, { at: [0, 0.74, -0.04] }, 6),
         ]),
         bag,
-        2,
       ),
     )
     const tongue = new Group()
     tongue.position.set(0, -0.16, 0.18)
-    tongue.add(solid(merge([P.rbox(0.09, 0.03, 0.15, 0.015, HL.net, { at: [0, 0, 0.06] })]), bag, 1))
+    tongue.add(solid(merge([P.rbox(0.09, 0.03, 0.15, 0.015, HL.net, { at: [0, 0, 0.06] })]), bag))
     tongue.scale.setScalar(0.001)
     head.add(tongue)
     r.add(head)
@@ -888,13 +874,12 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
         P.sphere(0.22, HL.pad1, { at: [0, -0.52, fz + 0.28] }, 14),
       ]),
       bag,
-      2,
     ),
   )
   const pupils = [-1, 1].map((k) => {
     const g = new Group()
     g.position.set(k * 0.38, 0.22, fz + 0.04)
-    g.add(solid(merge([P.sphere(0.1, PAL.ink, { scale: [1, 1, 0.5] }, 12), P.sphere(0.035, '#FFFFFF', { at: [-0.03, 0.04, 0.04] }, 6)]), bag, 0))
+    g.add(solid(merge([P.sphere(0.1, PAL.ink, { scale: [1, 1, 0.5] }, 12), P.sphere(0.035, '#FFFFFF', { at: [-0.03, 0.04, 0.04] }, 6)]), bag))
     maskRoot.add(g)
     return g
   })
@@ -911,7 +896,6 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
           P.rbox(NOSE_MAT[1] - NOSE_MAT[0], 0.1, NOSE_MAT[3] - NOSE_MAT[2], 0.04, HL.mat, { at: [(NOSE_MAT[0] + NOSE_MAT[1]) / 2, 0.05, (NOSE_MAT[2] + NOSE_MAT[3]) / 2] }),
         ]),
         bag,
-        2,
       ),
       'ride:nose',
     )
@@ -934,7 +918,6 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
           P.sphere(0.035, '#FFFFFF', { at: [0, 1.55, 0] }, 6),
         ]),
         bag,
-        2,
       ),
     )
     return add(g, `spire:${i}`)
@@ -958,7 +941,6 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
         ]),
       ]),
       bag,
-      2,
     ),
   )
   const body = new Group()
@@ -973,7 +955,6 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
         ...[-1, 1].flatMap((k) => [P.capsule(0.06, 0.12, '#3E6FD8', { at: [k * 0.1, 0.02, 0.17], rot: [Math.PI / 2, 0, 0] }), P.capsule(0.05, 0.16, C.skin, { at: [k * 0.1, -0.13, 0.26], rot: [0.2, 0, 0] }), P.sphere(0.06, C.skin, { at: [k * 0.1, -0.28, 0.29], scale: [1, 0.7, 1.3] }, 8)]),
       ]),
       bag,
-      2,
     ),
   )
   boxer.add(body)
@@ -994,7 +975,6 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
         P.torus(0.05, 0.014, '#8A3B3B', { at: [0, -0.09, 0.2], rot: [0, 0, Math.PI] }, Math.PI),
       ],
       bag,
-      2,
     ),
   )
   body.add(head)
@@ -1002,7 +982,7 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
   const arm = (k: 1 | -1) => {
     const g = new Group()
     g.position.set(k * 0.17, 0.4, 0)
-    g.add(solid(merge([P.capsule(0.045, 0.12, C.skin, { at: [0, -0.1, 0] }), P.torus(0.05, 0.018, '#E8403F', { at: [0, -0.04, 0], rot: [Math.PI / 2, 0, 0] }), P.sphere(0.1, '#E8403F', { at: [0, -0.24, 0.02] }, 12), P.box(0.1, 0.03, 0.1, '#FFFFFF', { at: [0, -0.15, 0.02] })]), bag, 2))
+    g.add(solid(merge([P.capsule(0.045, 0.12, C.skin, { at: [0, -0.1, 0] }), P.torus(0.05, 0.018, '#E8403F', { at: [0, -0.04, 0], rot: [Math.PI / 2, 0, 0] }), P.sphere(0.1, '#E8403F', { at: [0, -0.24, 0.02] }, 12), P.box(0.1, 0.03, 0.1, '#FFFFFF', { at: [0, -0.15, 0.02] })]), bag))
     body.add(g)
     return g
   }
@@ -1024,7 +1004,6 @@ export function buildBigFrame(bag: Bag, still = false): FrameBuilt {
           ...[-0.45, 0.45].map((d) => P.cyl(0.025, 0.025, 0.12, '#2B2638', { at: [sx + d, sy + 0.42, sz - 0.08], rot: [Math.PI / 2, 0, 0] }, 6)),
         ]),
         bag,
-        1,
       ),
     )
   }

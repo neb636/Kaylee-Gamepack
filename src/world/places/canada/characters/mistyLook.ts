@@ -18,7 +18,6 @@ import { Color, DynamicDrawUsage, Euler, Group, IcosahedronGeometry, InstancedMe
 import type { FilmActor } from '../../../engine3d/characters/actor'
 import type { Bag } from '../../../engine3d/dispose'
 import { P, solidMix, type V3 } from '../../../engine3d/geo'
-import { hullGeometry, instancedOutlineMaterial } from '../../../engine3d/outline'
 import { toon } from '../../../engine3d/toon'
 import { BERRIES, DECO_SPOTS, MISTY_ZONES, type Berry, type Deco, type DecoSpot, type HairStyle, type MistyLook, type MistyZone } from '../looks'
 import { CANADA_COLORS } from './looks'
@@ -61,7 +60,6 @@ interface PartMesh {
   fluff: Dot[]
   blobMesh: InstancedMesh | null
   fluffMesh: InstancedMesh | null
-  fluffHull: InstancedMesh | null
 }
 
 interface Dot {
@@ -159,7 +157,7 @@ export class MistyCoat {
     for (const p of this.parts) this.dots(p)
   }
 
-  /** The meshes a finger ray should hit (no outlines, no tufts). */
+  /** The meshes a finger ray should hit (no tufts). */
   get meshes(): Mesh[] {
     return this.parts.map((p) => p.mesh)
   }
@@ -185,7 +183,7 @@ export class MistyCoat {
       kind[i] = k
       zone[i] = ZONE_INDEX[this.zoneAt(part, tmpV.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]), k)]
     }
-    return { part, pivot, mesh, geo, pos, nrm, base, zone, kind, mud: new Float32Array(n), dirty: true, blobs: [], fluff: [], blobMesh: null, fluffMesh: null, fluffHull: null }
+    return { part, pivot, mesh, geo, pos, nrm, base, zone, kind, mud: new Float32Array(n), dirty: true, blobs: [], fluff: [], blobMesh: null, fluffMesh: null }
   }
 
   /** Which zone a point on a part is in (part-local meters). `kind` 2: the cream muzzle on the head. */
@@ -293,14 +291,9 @@ export class MistyCoat {
       mesh.instanceMatrix.setUsage(DynamicDrawUsage)
       mesh.frustumCulled = false
       mesh.raycast = () => {}
-      const hull = bag.add(new InstancedMesh(bag.add(hullGeometry(geo)), instancedOutlineMaterial(this.H >= 1 ? 2.5 : 2), p.fluff.length))
-      hull.instanceMatrix = mesh.instanceMatrix
-      hull.frustumCulled = false
-      hull.raycast = () => {}
       p.fluff.forEach((_, j) => mesh.setColorAt(j, this.fur))
-      p.pivot.add(mesh, hull)
+      p.pivot.add(mesh)
       p.fluffMesh = mesh
-      p.fluffHull = hull
     }
   }
 
@@ -682,7 +675,6 @@ export class MistyCoat {
         if (f.k > 0.02) n = j + 1
       }
       p.fluffMesh.count = n
-      p.fluffHull!.count = n
       p.fluffMesh.instanceMatrix.needsUpdate = true
     }
   }
@@ -766,13 +758,13 @@ export class MistyCoat {
         puff(s * 0.94, -0.4, 0.12, 1.4, [s * 0.1, -0.2, -1])
       }
     }
-    return solidMix(parts, [], this.bag, this.H >= 1 ? 2.5 : 2)
+    return solidMix(parts, [], this.bag)
   }
 
   /** One decoration on its spot: +y the way out of her (a crown stands on her head), a flower's and a bow's face
    *  turned toward where her face looks. */
   private buildDeco(id: Deco, at: DecoSpot): Group {
-    const g = decoModel(id, this.R * (at === 'nose' ? 0.8 : 1), this.bag, this.H >= 1 ? 2.2 : 1.8)
+    const g = decoModel(id, this.R * (at === 'nose' ? 0.8 : 1), this.bag)
     const sp = this.spot(at, id)
     // Up is the way out of her (a crown stands on her head); a flower and a bow turn their faces toward the camera.
     const up = id === 'flower' || id === 'bow' ? sp.n.clone().multiplyScalar(0.55).add(new Vector3(0, 0.2, 0.8)).normalize() : sp.n.clone()
@@ -797,7 +789,7 @@ export class MistyCoat {
     const round: V3 = [c, 1, rz]
     const r = 0.171 * H
     const top = 0.34 * H
-    const lined: BufferGeometry[] = [P.capsule(r, 0.1 * H, SWEATER, { at: [0, top, 0], scale: round })]
+    const main: BufferGeometry[] = [P.capsule(r, 0.1 * H, SWEATER, { at: [0, top, 0], scale: round })]
     const plain: BufferGeometry[] = []
     /** The sweater's radius at height y (its round bottom), and a point on its front. */
     const rAt = (y: number) => {
@@ -815,7 +807,7 @@ export class MistyCoat {
       plain.push(P.cyl(a, b, (y1 - y0) * H, SWEATER_RED, { at: [0, ((y0 + y1) / 2) * H, 0], scale: round }, 28))
     }
     // The collar.
-    lined.push(P.torus(0.105 * H, 0.022 * H, SWEATER_RED, { at: [0, 0.525 * H, 0.012 * H], rot: [Math.PI / 2 + 0.15, 0, 0], scale: [c, rz, 1] }))
+    main.push(P.torus(0.105 * H, 0.022 * H, SWEATER_RED, { at: [0, 0.525 * H, 0.012 * H], rot: [Math.PI / 2 + 0.15, 0, 0], scale: [c, rz, 1] }))
     // The maple leaf (red, on the chest) and the paw print (the tummy), wrapped onto the front.
     const wrap = (pts: [number, number][], cx: number, cy: number, color: string, lift: number) => {
       const g = P.prism(pts, 0.004 * H, color)
@@ -846,12 +838,11 @@ export class MistyCoat {
     pad(px, py - 0.012 * H, 0.04 * H, 0.032 * H, cols[0])
     const toes: [number, number][] = [[-0.048, 0.024], [-0.018, 0.046], [0.018, 0.046], [0.048, 0.024]]
     toes.forEach(([x, y], i) => pad(px + x * H, py + y * H, 0.014 * H, 0.017 * H, cols[(i + 1) % cols.length]))
-    const px3 = this.H >= 1 ? 2.5 : 2
-    const body = solidMix(lined, plain, this.bag, px3)
+    const body = solidMix(main, plain, this.bag)
     this.actor.rig.body.add(body)
     // Sleeves: the shirt's round shoulder on each arm, with a red stripe round it.
     const sleeve = (s: number) => {
-      const g = solidMix([P.sphere(0.074 * H, SWEATER, { at: [s * 0.006 * H, -0.02 * H, 0] }, 18)], [P.torus(0.06 * H, 0.012 * H, SWEATER_RED, { at: [s * 0.022 * H, -0.072 * H, 0], rot: [Math.PI / 2, 0, s * 0.35], order: 'ZYX' })], this.bag, px3)
+      const g = solidMix([P.sphere(0.074 * H, SWEATER, { at: [s * 0.006 * H, -0.02 * H, 0] }, 18)], [P.torus(0.06 * H, 0.012 * H, SWEATER_RED, { at: [s * 0.022 * H, -0.072 * H, 0], rot: [Math.PI / 2, 0, s * 0.35], order: 'ZYX' })], this.bag)
       return g
     }
     const armL = sleeve(-1)
@@ -890,8 +881,8 @@ export class MistyCoat {
 
 /** One decoration from the mossy log, `s` its size (about a head's radius): built standing on the ground at the
  *  origin, +y up out of whatever it's on and its face toward +z. */
-export function decoModel(id: Deco, s: number, bag: Bag, px = 2): Group {
-  const lined: BufferGeometry[] = []
+export function decoModel(id: Deco, s: number, bag: Bag): Group {
+  const main: BufferGeometry[] = []
   const plain: BufferGeometry[] = []
   if (id === 'fern') {
     // A fern frond: a curving stem with leaflets down both sides, getting smaller to the tip.
@@ -900,43 +891,43 @@ export function decoModel(id: Deco, s: number, bag: Bag, px = 2): Group {
       const k = i / (n - 1)
       const y = (0.08 + k * 0.62) * s
       const z = -Math.pow(k, 2) * 0.22 * s
-      lined.push(P.capsule(0.022 * s, 0.11 * s, '#4E9A4A', { at: [0, y, z], rot: [-k * 0.6, 0, 0] }))
+      main.push(P.capsule(0.022 * s, 0.11 * s, '#4E9A4A', { at: [0, y, z], rot: [-k * 0.6, 0, 0] }))
       for (const side of [-1, 1]) {
         const l = (0.2 - k * 0.12) * s
-        lined.push(P.sphere(l * 0.5, i % 2 ? '#6CC062' : '#5FB356', { at: [side * l * 0.45, y + 0.02 * s, z], rot: [-k * 0.5, 0, side * 0.55], scale: [1, 0.32, 0.55] }, 10))
+        main.push(P.sphere(l * 0.5, i % 2 ? '#6CC062' : '#5FB356', { at: [side * l * 0.45, y + 0.02 * s, z], rot: [-k * 0.5, 0, side * 0.55], scale: [1, 0.32, 0.55] }, 10))
       }
     }
-    lined.push(P.sphere(0.04 * s, '#6CC062', { at: [0, 0.74 * s, -0.24 * s] }, 8))
+    main.push(P.sphere(0.04 * s, '#6CC062', { at: [0, 0.74 * s, -0.24 * s] }, 8))
   } else if (id === 'flower') {
     // Five pink petals round a yellow middle, its face out of her.
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2
-      lined.push(P.sphere(0.13 * s, i % 2 ? '#FF8FB8' : '#FFA6C9', { at: [Math.cos(a) * 0.13 * s, 0.05 * s, Math.sin(a) * 0.13 * s], scale: [1, 0.35, 0.75], rot: [0, -a, 0] }, 12))
+      main.push(P.sphere(0.13 * s, i % 2 ? '#FF8FB8' : '#FFA6C9', { at: [Math.cos(a) * 0.13 * s, 0.05 * s, Math.sin(a) * 0.13 * s], scale: [1, 0.35, 0.75], rot: [0, -a, 0] }, 12))
     }
     plain.push(P.sphere(0.075 * s, '#FFD86B', { at: [0, 0.09 * s, 0], scale: [1, 0.6, 1] }, 10))
-    for (const side of [-1, 1]) lined.push(P.sphere(0.09 * s, '#5FB356', { at: [side * 0.2 * s, 0.02 * s, -0.12 * s], rot: [0, side * 0.7, 0], scale: [1, 0.25, 0.5] }, 8))
+    for (const side of [-1, 1]) main.push(P.sphere(0.09 * s, '#5FB356', { at: [side * 0.2 * s, 0.02 * s, -0.12 * s], rot: [0, side * 0.7, 0], scale: [1, 0.25, 0.5] }, 8))
   } else if (id === 'bow') {
     // Two round loops and two tails round a knot, standing up off her.
     for (const side of [-1, 1]) {
-      lined.push(P.sphere(0.16 * s, '#FF6FAE', { at: [side * 0.17 * s, 0.13 * s, 0], rot: [0, 0, side * -0.5], scale: [1.15, 0.8, 0.5] }, 14))
-      lined.push(P.capsule(0.04 * s, 0.12 * s, '#FF6FAE', { at: [side * 0.07 * s, 0.03 * s, 0.03 * s], rot: [0.3, 0, side * 2.4] }))
+      main.push(P.sphere(0.16 * s, '#FF6FAE', { at: [side * 0.17 * s, 0.13 * s, 0], rot: [0, 0, side * -0.5], scale: [1.15, 0.8, 0.5] }, 14))
+      main.push(P.capsule(0.04 * s, 0.12 * s, '#FF6FAE', { at: [side * 0.07 * s, 0.03 * s, 0.03 * s], rot: [0.3, 0, side * 2.4] }))
     }
-    lined.push(P.sphere(0.07 * s, '#FF4F9A', { at: [0, 0.13 * s, 0.02 * s] }, 10))
+    main.push(P.sphere(0.07 * s, '#FF4F9A', { at: [0, 0.13 * s, 0.02 * s] }, 10))
   } else {
     // A little gold crown: a band, five points with a pink gem on each, a big gem in front.
     const r = 0.32 * s
-    lined.push(P.cyl(r, r * 0.92, 0.13 * s, '#FFC83D', { at: [0, 0.065 * s, 0] }, 20))
+    main.push(P.cyl(r, r * 0.92, 0.13 * s, '#FFC83D', { at: [0, 0.065 * s, 0] }, 20))
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2 + Math.PI / 2
       const x = Math.cos(a) * r * 0.93
       const z = Math.sin(a) * r * 0.93
-      lined.push(P.cone(0.075 * s, 0.17 * s, '#FFC83D', { at: [x, 0.2 * s, z] }, 8))
+      main.push(P.cone(0.075 * s, 0.17 * s, '#FFC83D', { at: [x, 0.2 * s, z] }, 8))
       plain.push(P.sphere(0.035 * s, '#FF8FB8', { at: [x, 0.3 * s, z] }, 8))
     }
     plain.push(P.sphere(0.05 * s, '#FF4F9A', { at: [0, 0.07 * s, r * 0.98], scale: [1, 1, 0.5] }, 10))
   }
   const g = new Group()
-  g.add(solidMix(lined, plain, bag, px))
+  g.add(solidMix(main, plain, bag))
   return g
 }
 

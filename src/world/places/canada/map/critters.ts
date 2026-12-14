@@ -45,14 +45,13 @@ export function snowyOwl(bag: Bag, eye?: EyePatch): Owl {
         ...[-1, 1].map((s) => P.sphere(0.025, '#FFC83D', { at: [s * 0.05, 0.13, 0.08], scale: [1.2, 0.5, 1.4] }, 6)),
       ]),
       bag,
-      1.4,
     ),
   )
   const wings: Group[] = []
   for (const s of [-1, 1]) {
     const w = new Group()
     w.position.set(s * 0.11, 0.33, -0.01)
-    w.add(solid(merge([P.sphere(0.08, '#F7F5FF', { at: [s * 0.02, -0.06, 0], scale: [0.35, 1.0, 0.9] }, 10), ...flecks(s * 0.045, -0.06, 0.03, 0.02, 0.05, 3, s + 2)]), bag, 1.2))
+    w.add(solid(merge([P.sphere(0.08, '#F7F5FF', { at: [s * 0.02, -0.06, 0], scale: [0.35, 1.0, 0.9] }, 10), ...flecks(s * 0.045, -0.06, 0.03, 0.02, 0.05, 3, s + 2)]), bag))
     root.add(w)
     wings.push(w)
   }
@@ -65,7 +64,6 @@ export function snowyOwl(bag: Bag, eye?: EyePatch): Owl {
         P.cone(0.016, 0.04, '#4A3F55', { at: [0, -0.025, 0.1], rot: [Math.PI / 2 + 0.6, 0, 0] }, 6),
       ]),
       bag,
-      1.4,
     ),
   )
   toyEyes(head, bag, 'snowy-owl', { R: 0.1, x: 0.042, y: 0.009, size: 0.033 }, eye)
@@ -100,7 +98,6 @@ export function bison(bag: Bag): Bison {
         ...[[-0.12, 0.13], [0.12, 0.13], [-0.11, -0.21], [0.11, -0.21]].map(([x, z]) => P.cyl(0.035, 0.03, 0.12, LEG, { at: [x, 0.06, z] }, 6)),
       ]),
       bag,
-      1.5,
     ),
   )
   head.position.set(0, 0.19, 0.29)
@@ -116,7 +113,6 @@ export function bison(bag: Bag): Bison {
         ...eyes(0.055, 0.02, 0.085, 0.014),
       ]),
       bag,
-      1.5,
     ),
   )
   body.add(head)
@@ -145,11 +141,10 @@ export function beluga(bag: Bag): Swimmer {
         P.torus(0.035, 0.007, '#C9A8C8', { at: [0, -0.01, 0.31], rot: [0.2, 0, Math.PI] }, Math.PI),
       ]),
       bag,
-      1.5,
     ),
   )
   tail.position.set(0, 0, -0.24)
-  tail.add(solid(merge([-1, 1].map((s) => P.sphere(0.07, '#EEF2FC', { at: [s * 0.06, 0, -0.04], scale: [1, 0.22, 0.6] }, 8))), bag, 1.4))
+  tail.add(solid(merge([-1, 1].map((s) => P.sphere(0.07, '#EEF2FC', { at: [s * 0.06, 0, -0.04], scale: [1, 0.22, 0.6] }, 8))), bag))
   body.add(tail)
   root.add(body)
   return { root, body, tail }
@@ -170,11 +165,10 @@ export function orca(bag: Bag): Swimmer {
         ...eyes(0.09, 0.07, 0.24, 0.012),
       ]),
       bag,
-      1.5,
     ),
   )
   tail.position.set(0, 0, -0.3)
-  tail.add(solid(merge([-1, 1].map((s) => P.sphere(0.08, '#2B2638', { at: [s * 0.07, 0, -0.04], scale: [1, 0.2, 0.55] }, 8))), bag, 1.4))
+  tail.add(solid(merge([-1, 1].map((s) => P.sphere(0.08, '#2B2638', { at: [s * 0.07, 0, -0.04], scale: [1, 0.2, 0.55] }, 8))), bag))
   body.add(tail)
   root.add(body)
   return { root, body, tail }
@@ -188,5 +182,4 @@ export const floe = (bag: Bag, r: number, seed: number) =>
       P.cyl(r * 0.96, r * 0.96, 0.02, '#FFFFFF', { at: [0, 0.03, 0], scale: [1, 1, 0.7 + (seed % 3) * 0.1] }, 7),
     ]),
     bag,
-    1.1,
   )

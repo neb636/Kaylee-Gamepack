@@ -165,7 +165,7 @@ export class Salon extends Stage {
       P.cyl(c.top, c.wide, c.long, '#FFFFFF', { at: [0, c.neck - c.long / 2, c.z] }, 24),
       P.torus(c.collar, 0.034, PAL.hotpink, { at: [0, c.neck - 0.02, c.z], rot: [Math.PI / 2, 0, 0] }),
       ...[-1, 0, 1].map((s) => P.sphere(0.04, PAL.pink, { at: [s * 0.2, c.neck - 0.36, front(c.neck - 0.36) * Math.cos(s * 0.42)], scale: [1, 1, 0.4] })),
-    ]), bag, 2.5)
+    ]), bag)
     nr.body.add(this.cape)
     // His horn (a snip makes it boing): it stretches along itself on its own pivot.
     if (!nr.barber) throw new Error("the barber's Dad needs a head it can work on (Rig.barber)")
@@ -302,7 +302,7 @@ export class Salon extends Stage {
           P.rbox(wide, 0.06, 0.36, 0.03, '#FFFFFF', { at: [0, y - 0.03, z] }),
           P.box(wide, 0.05, 0.03, '#8EB6F0', { at: [0, y - 0.01, z + 0.18] }),
           ...[-1, 1].map((sx) => P.cyl(0.025, 0.025, y - 0.06, '#D8D2E6', { at: [sx * (wide / 2 - 0.08), (y - 0.06) / 2, z - 0.1] })),
-        ]), this.bag, 2)
+        ]), this.bag)
         this.boards.set(key, b)
         this.scene.add(b)
       }

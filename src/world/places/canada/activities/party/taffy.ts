@@ -1,7 +1,7 @@
 // The big game's little props, shared by the game (rink.ts) and its two films (story/films/game.ts): the kits' tiny
 // pink flags, maple taffy on a stick (golden syrup rolled up on a wooden stick, as on the snow at a sugar shack), the
 // syrup in the Maple Cup, the golden stream pouring out of it and the ribbons of syrup on the snow. Toy shapes from
-// engine3d/geo.ts parts, one mesh and one outline each.
+// engine3d/geo.ts parts, one mesh each.
 import { Group, Mesh, MeshBasicMaterial } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../engine3d/geo'
@@ -20,7 +20,6 @@ export function makeFlag(H: number, bag: Bag) {
       P.sphere(0.03 * H, '#FFC83D', { at: [0.05 * H, 0.58 * H, 0.06 * H] }, 6),
     ]),
     bag,
-    1.4,
   )
 }
 
@@ -37,7 +36,6 @@ export function makeTaffy(bag: Bag, s = 0.3) {
         P.sphere(0.07 * s, '#FFE2A0', { at: [0.07 * s, 0.9 * s, 0.12 * s] }, 6),
       ]),
       bag,
-      1.6,
     ),
   )
   return g
@@ -45,7 +43,7 @@ export function makeTaffy(bag: Bag, s = 0.3) {
 
 /** The syrup in the Maple Cup (makeCup with `h` = 0.72, no stand): a golden disc just under its rim. Hidden. */
 export function makeCupSyrup(bag: Bag, h = 0.72) {
-  const m = solidMix([], [P.cyl(0.27 * h, 0.27 * h, 0.02 * h, SYRUP_LIGHT, { at: [0, 0.76 * h, 0] }, 20)], bag, 0)
+  const m = solidMix([], [P.cyl(0.27 * h, 0.27 * h, 0.02 * h, SYRUP_LIGHT, { at: [0, 0.76 * h, 0] }, 20)], bag)
   m.visible = false
   return m
 }
@@ -63,7 +61,7 @@ export function makeStream(bag: Bag) {
 /** A little drift of clean snow to pour the syrup on, about `r` meters across its middle. Hidden. */
 export function makeSnowPatch(bag: Bag, r = 0.6) {
   const g = new Group()
-  g.add(solid(merge([P.sphere(r, '#FFFFFF', { scale: [1.25, 0.28, 1] }, 18), P.sphere(r * 0.55, '#EEF3FB', { at: [r * 0.5, 0.04, -r * 0.3], scale: [1, 0.35, 1] }, 12)]), bag, 1.6))
+  g.add(solid(merge([P.sphere(r, '#FFFFFF', { scale: [1.25, 0.28, 1] }, 18), P.sphere(r * 0.55, '#EEF3FB', { at: [r * 0.5, 0.04, -r * 0.3], scale: [1, 0.35, 1] }, 12)]), bag))
   g.visible = false
   return g
 }
@@ -73,7 +71,7 @@ export function makeRibbons(bag: Bag, n = 6) {
   const g = new Group()
   const parts = []
   for (let i = 0; i < n; i++) parts.push(P.rbox(0.12, 0.03, 0.5, 0.02, i % 2 ? SYRUP : SYRUP_LIGHT, { at: [(i - (n - 1) / 2) * 0.22, 0.015, Math.sin(i * 1.7) * 0.06], rot: [0, Math.sin(i * 2.3) * 0.2, 0] }))
-  g.add(solid(merge(parts), bag, 1.2))
+  g.add(solid(merge(parts), bag))
   g.visible = false
   return g
 }

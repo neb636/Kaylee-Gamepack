@@ -100,7 +100,6 @@ export class Maple {
           P.rbox(0.07 * H, 0.05 * H, 0.03 * H, 0.01 * H, BUCKLE, { at: [0, 0.42 * H, 0.2 * H * round[2]] }),
         ],
         bag,
-        2.5,
       ),
     )
     // ---- Binoculars on their strap: on her chest, lifted to her eyes for a look (head-local, so they turn with her).
@@ -112,7 +111,6 @@ export class Maple {
         ...[-1, 1].map((s) => P.cyl(0.03 * H, 0.03 * H, 0.012 * H, '#BFE9F7', { at: [s * 0.045 * H, 0, 0.052 * H], rot: [Math.PI / 2, 0, 0] }, 12)),
       ]),
       bag,
-      2,
     )
     this.rig.head.add(this.binos)
     this.sillies = sillyFaces(this.rig, bag)
@@ -127,7 +125,6 @@ export class Maple {
         }),
       ),
       bag,
-      1.5,
     )
     this.spikes.visible = false
     this.rig.head.add(this.spikes)
@@ -139,7 +136,6 @@ export class Maple {
         P.rbox(0.3 * R, 0.07 * R, 0.8 * R, 0.03 * R, weed, { at: [-0.6 * R, hy + 0.8 * R, -0.35 * R], rot: [0.6, 0.4, 0.8] }),
       ]),
       bag,
-      1.5,
     )
     this.weed.visible = false
     this.rig.head.add(this.weed)
