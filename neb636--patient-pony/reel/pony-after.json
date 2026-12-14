@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "pony-after",
+  "title": "Pony after",
+  "video": "pony-after.mp4",
+  "gif": "pony-after.gif",
+  "seconds": 8,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Characters patient pony",
+      "where": "#/world/characters/patient-pony?spin=1&secs=5",
+      "seconds": 6,
+      "fps": 17.7,
+      "status": "ok"
+    }
+  ]
+}

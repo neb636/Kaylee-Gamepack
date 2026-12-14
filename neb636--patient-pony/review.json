@@ -1,0 +1,37 @@
+{
+  "title": "A new look for the clinic pony",
+  "checkIn": "fix",
+  "kaylee": "The little pony she washes has a swept mane, a cream blaze and a smile you can see. Only this pony has the new shape.",
+  "questions": [
+    "Which eyes suit the pony better, brown or green?"
+  ],
+  "pictures": [
+    {
+      "title": "The patient pony",
+      "before": "pics/old.jpg",
+      "after": "pics/new.jpg",
+      "caption": "The coat and hooves belong to the pony. Clothes go on separately."
+    },
+    {
+      "title": "Outfit fitting",
+      "after": "pics/dress.jpg",
+      "caption": "A one-off fitting with the salon pony’s yellow dress. The clinic pony keeps its bare coat."
+    }
+  ],
+  "links": [
+    {
+      "label": "Turn the pony around",
+      "hash": "#/world/characters/patient-pony?spin=1&secs=6"
+    }
+  ],
+  "scenes": [
+    {
+      "label": "Character lab",
+      "hash": "#/world/characters/patient-pony"
+    },
+    {
+      "label": "Bath time",
+      "hash": "#/world/thailand/mall-trip/vet?patient=pony"
+    }
+  ]
+}
