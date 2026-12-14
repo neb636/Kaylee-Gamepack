@@ -24,6 +24,8 @@ export interface SparklePuppetProps {
   lookToward?: number
   /** Resting expression used by the legacy Mascot adapter; actions still take precedence. */
   mood?: 'wave' | 'cheer' | 'think'
+  /** Out of sight and holding still (core.ts). */
+  asleep?: boolean
 }
 
 type Part =
@@ -62,7 +64,7 @@ function Hoof({ x, y, w, h, dark }: { x: number; y: number; w: number; h: number
   )
 }
 
-export const SparklePuppet = forwardRef<PuppetHandle, SparklePuppetProps>(function SparklePuppet({ height, style, pose = 'stand', flip, lookToward = 0, mood = 'wave' }, ref) {
+export const SparklePuppet = forwardRef<PuppetHandle, SparklePuppetProps>(function SparklePuppet({ height, style, pose = 'stand', flip, lookToward = 0, mood = 'wave', asleep }, ref) {
   const clip = useId().replace(/:/g, '')
   const springs = useRef({ mane: spring(120, 8), fore: spring(160, 9), tail: spring(90, 7), tip: spring(70, 6), ear: spring(200, 10) })
   const prev = useRef({ y: 0, rot: 0 })
@@ -73,6 +75,7 @@ export const SparklePuppet = forwardRef<PuppetHandle, SparklePuppetProps>(functi
     voice: 'sparkle',
     actions: { wave: 1.5, cheer: 1.3, hop: 0.75, nod: 0.8, think: 1.8, dance: 1.8, wiggle: 0.6 },
     eyes: [410, 380],
+    asleep,
     frame: (f, p) => {
       const t = f.t
       const q = f.p

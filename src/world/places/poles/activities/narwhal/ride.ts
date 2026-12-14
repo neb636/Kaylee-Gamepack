@@ -13,7 +13,7 @@
 // Pebble stays dry under the ice: Nari blows the riders a big air bubble to sit in. Built for engine3d/View3D.tsx with
 // the films' props (story/props.ts) and cast (story/actor.ts); nothing here comes from Thailand. The steering and the
 // ride are feel-lab knobs (?feel=1).
-import { Color, Euler, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Scene, SphereGeometry, Vector3, type BufferGeometry, type WebGLRenderer } from 'three'
+import { Color, DynamicDrawUsage, Euler, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Scene, SphereGeometry, Vector3, type BufferGeometry, type WebGLRenderer } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { clamp, Timers } from '../../../../../sdk'
 import { smoothstep as smooth, TO_DEG } from '../../../../../sdk/math'
@@ -153,6 +153,16 @@ const mtx = new Matrix4()
 const quat = new Quaternion()
 const eul = new Euler()
 const scl = new Vector3()
+
+/** Draws the first `n` copies, and sends only those to the GPU (none: nothing to send). */
+function send(mesh: InstancedMesh, n: number) {
+  mesh.count = n
+  mesh.visible = n > 0
+  if (n === 0) return
+  mesh.instanceMatrix.clearUpdateRanges()
+  mesh.instanceMatrix.addUpdateRange(0, n * 16)
+  mesh.instanceMatrix.needsUpdate = true
+}
 
 export class NarwhalRide implements World3D {
   /** Its delayed callbacks: cancelled when it's disposed. */
@@ -360,10 +370,12 @@ export class NarwhalRide implements World3D {
     const fishGeo = bag.add(merge([P.sphere(0.2, PAL.gold, { scale: [0.55, 0.8, 1.5] }, 8), P.cone(0.16, 0.24, PAL.hotpink, { at: [0, 0, -0.36], rot: [Math.PI / 2, 0, 0], scale: [0.3, 1, 1] }, 4), P.sphere(0.04, PAL.ink, { at: [0.09, 0.05, 0.2] }, 5), P.sphere(0.04, PAL.ink, { at: [-0.09, 0.05, 0.2] }, 5)]))
     this.fishMesh = bag.add(new InstancedMesh(fishGeo, toon('#ffffff', true), FISH.length * PER))
     this.fishMesh.frustumCulled = false
+    this.fishMesh.instanceMatrix.setUsage(DynamicDrawUsage)
     scene.add(this.fishMesh)
     for (const [s, lat] of FISH) this.schools.push({ s, lat, under: s > DIVE.from && s < DIVE.to, eaten: -1 })
     this.bubbles = bag.add(new InstancedMesh(bag.add(new SphereGeometry(0.5, 8, 6)), bag.add(new MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.7 })), BUBBLES))
     this.bubbles.frustumCulled = false
+    this.bubbles.instanceMatrix.setUsage(DynamicDrawUsage)
     this.bubbles.count = 0
     scene.add(this.bubbles)
     for (let i = 0; i < BUBBLES; i++) this.bubblePool.push({ x: 0, y: 0, z: 0, vy: 0, age: 1, life: 0, size: 0 })
@@ -935,8 +947,7 @@ export class NarwhalRide implements World3D {
         this.fishMesh.setMatrixAt(n++, mtx)
       }
     }
-    this.fishMesh.count = n
-    this.fishMesh.instanceMatrix.needsUpdate = true
+    send(this.fishMesh, n)
   }
 
   private scoop(f: School) {
@@ -975,8 +986,7 @@ export class NarwhalRide implements World3D {
       mtx.compose(tmp2.set(b.x, b.y, b.z), quat.identity(), scl.set(s, s, s))
       this.bubbles.setMatrixAt(n++, mtx)
     }
-    this.bubbles.count = n
-    this.bubbles.instanceMatrix.needsUpdate = true
+    send(this.bubbles, n)
   }
 
   // ---------------------------------------------------------------- the glacier's new iceberg
