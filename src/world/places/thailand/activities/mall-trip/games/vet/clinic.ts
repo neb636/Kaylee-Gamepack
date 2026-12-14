@@ -30,7 +30,7 @@ import { Blobs, Floaters, heartGeometry } from './fx'
 import { ALL_ITEMS, BENCH, DADDY_AT, DADDY_TALL, DOOR, HOLD_Z, JAR, KAYLEE_AT, NEED_ICONS, NEED_TOOL, PARROT, PATIENT_AT, SCALE, TRAY, TRAYS, WINDOW, XRAY, type Need, type ToolId } from './layout'
 import { PART_OF, Patient, type Zone, type ZoneId } from './patient'
 import { buildRoom, drawXray, type Room } from './room'
-import { vetSfx as sfx, voiceOf } from './sounds'
+import { clinicBed, vetSfx as sfx, voiceOf } from './sounds'
 import { Stethoscope } from './stethoscope'
 import { buildBowGeometry, buildTool, type Tool } from './tools'
 
@@ -139,6 +139,7 @@ export class VetClinic extends Stage {
   constructor(renderer: WebGLRenderer, private vev: VetEvents, start: { patient: PatientId }) {
     super(renderer, vev)
     const { scene, bag } = this
+    bag.add({ dispose: clinicBed() })
     scene.background = new Color('#E9FBF4')
     this.rig.fov = 30
     this.room = buildRoom(bag)

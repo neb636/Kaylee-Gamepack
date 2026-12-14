@@ -18,6 +18,7 @@ import { FAMILY } from '../characters/family'
 import { Member } from '../characters/member'
 import type { Wearable } from '../characters/looks'
 import { parseLook, type ShowPose } from '../characters/style'
+import { EXPRESSIONS, Expressions, type Expression } from '../../../engine3d/characters/expressions'
 import { eyePortrait, lookEye } from '../../../engine3d/characters/eyes'
 import { parseEye, withEye } from '../../../engine3d/characters/look'
 import type { Pose } from '../characters/types'
@@ -62,6 +63,8 @@ export interface StudioView {
   /** The selected character's eyes tried with these props over their own (look.ts formatEye: `color:3F7FD0,width:1.1`;
    *  empty: their own). Code-built characters only (Kaylee's and Mom's are painted on their models). */
   eye: string
+  expression: Expression
+  strength: number
   wind: number
   spin: boolean
   spinSecs: number
@@ -100,6 +103,7 @@ interface Actor {
   /** A hand-built character (toys.ts), inside `critter.root` (which takes the studio's plain hop and wiggle). */
   toy: LabToy | null
   portrait: ReturnType<typeof eyePortrait>
+  acting?: Expressions
   height: number
   width: number
   depth: number
@@ -216,7 +220,14 @@ export class Studio implements World3D {
     for (const a of keep.values()) this.drop(a)
     this.actors = next
     this.layout()
-    for (const a of this.actors) this.pose(a, v)
+    for (const a of this.actors) {
+      this.pose(a, v)
+      if (a.char instanceof Member && a.entry.look) a.char.life.express(v.expression, v.strength)
+      else if (a.portrait) {
+        if (v.expression !== 'neutral') a.acting ??= new Expressions({ eyes: a.portrait.group })
+        a.acting?.set(v.expression, v.strength)
+      }
+    }
     if (!v.spin && prev?.spin) this.spinT = 0
     this.applyHidden(v.hide)
   }
@@ -429,6 +440,41 @@ export class Studio implements World3D {
     return out
   }
 
+  /** One separate model, nine close-ups. Leave the live actor's blink, speech and pose alone. */
+  expressionSheet(entry: CastEntry, eye: string): string[] {
+    const scene = new Scene()
+    const lights = makeLights(scene)
+    const a = this.build(entry, 'sheet', eye)
+    scene.add(a.holder)
+    try {
+      const rig = a.char?.rig
+      const portrait = a.portrait
+      const eyes = rig?.eyes ?? portrait?.group
+      if (!eyes) return []
+      const act = new Expressions(rig ?? { eyes })
+      const R = (rig?.face.R ?? portrait!.R) * eyes.getWorldScale(tmp).x
+      const { x, y, z } = eyes.localToWorld(new Vector3(0, 0, portrait?.z ?? 0))
+      // Keep the end of a long bill and the smile under a deep muzzle in the picture.
+      const bill = rig?.beak && !rig.speech
+      const low = bill ? 0.44 : entry.look?.species === 'moose' ? 0.24 : 0.04
+      const cy = y - low * R
+      lights.follow(x, y, z)
+      const cam = photoCamera(25, x, cy + 0.34 * R, z + (bill ? 9 : 6.2) * R, x, cy, z)
+      cam.near = R
+      scene.background = new Color(this.view?.bg)
+      return EXPRESSIONS.map((name) => {
+        act.set(name)
+        if (rig?.beak) rig.beak.open(0)
+        act.update(2)
+        return snapPhoto(this.renderer, scene, cam, { w: 320, h: 320 })
+      })
+    } finally {
+      scene.clear()
+      a.bag.dispose()
+      this.render()
+    }
+  }
+
   // ---------------------------------------------------------------- the frame
 
   get calm() {
@@ -485,6 +531,8 @@ export class Studio implements World3D {
         const p = a.photo
         p.t += dt
         const dur = ACTION_SECS[p.kind]
+        const { mouth, talk } = a.char.rig
+        const movingMouth = !mouth.visible && !talk.visible
         if (p.t < dur - 0.4) applyPose(a.char.rig, p.kind as 'cheer' | 'heart' | 'silly', p.t, Math.min(1, p.t / 0.35))
         else if (p.t < dur) {
           // Ease the arms back down, then let go.
@@ -495,15 +543,16 @@ export class Studio implements World3D {
           head.rotation.z *= 1 - k
         } else {
           clearPose(a.char.rig)
-          a.char.rig.talk.visible = false
-          a.char.rig.mouth.visible = true
           a.photo = null
         }
+        // The photo's tongue mustn't appear on top of a posed, speaking muzzle.
+        if (movingMouth) talk.visible = false
       }
       return
     }
     const cr = a.critter!
     a.toy?.update(dt, this.time)
+    a.acting?.update(dt)
     cr.blink.update(dt)
     const breath = 1 + Math.sin(this.time * 2.4 + a.holder.position.x) * 0.02
     cr.root.scale.set(1 / Math.sqrt(breath), breath, 1 / Math.sqrt(breath))
@@ -688,7 +737,7 @@ export class Studio implements World3D {
 
   qa() {
     const v = this.view
-    return { selected: v?.selected, lineup: this.actors.filter((a) => !a.before).map((a) => a.entry.id), before: this.beforeIds, loop: this.loop, last: this.last?.kind, pose: v?.pose, wear: v?.wear, look: v?.look, tool: v?.tool, shot: v?.shot, hide: v?.hide, yaw: this.yaw, pitch: this.pitch, zoom: this.zoom }
+    return { selected: v?.selected, lineup: this.actors.filter((a) => !a.before).map((a) => a.entry.id), before: this.beforeIds, loop: this.loop, last: this.last?.kind, pose: v?.pose, expression: v?.expression, strength: v?.strength, wear: v?.wear, look: v?.look, tool: v?.tool, shot: v?.shot, hide: v?.hide, yaw: this.yaw, pitch: this.pitch, zoom: this.zoom }
   }
   memory() {
     return { ...this.renderer.info.memory }

@@ -16,6 +16,7 @@ import { BROW_DEFAULTS, BROW_RANGE, BROW_STYLE, browProps, EYE_DEFAULTS, EYE_RAN
 import { toyEye } from '../../../engine3d/characters/toyEyes'
 import { BROW_STYLES, EYE_STYLES, formatEye, parseEye, withEye, type BrowProps, type BrowStyle, type EyeProps } from '../../../engine3d/characters/look'
 import { CAST, castIn, COUNTRIES, GROUPS, linesFor, sourceOf, variantsFor, voiceLabel, type CastEntry, type Variant } from './catalog'
+import { ExpressionSheet } from './ExpressionSheet'
 import { POSES, type Action, type Hideable, type Studio, type StudioView } from './studio'
 import { Button, Card, Chip, Field, Icon, IconButton, PanelHead, SearchField, Section, Segmented, Select, Slider, Toggle, useThrottled, type IconName } from '../../../labs/ui'
 
@@ -397,7 +398,7 @@ function lum(hex: string) {
 // ---------------------------------------------------------------- right: design and animation
 
 export function RightPanel({ lab, film, loop, setLoop, onClose }: { lab: LabApi; film: string[]; loop: boolean; setLoop: (on: boolean) => void; onClose: () => void }) {
-  const [tab, setTab] = useState<'design' | 'animation'>('animation')
+  const [tab, setTab] = useState<'design' | 'animation' | 'faces'>(lab.view.expression === 'neutral' ? 'animation' : 'faces')
   return (
     <Card as="aside" className="cl-panel right" aria-label="Controls">
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 12px 10px' }}>
@@ -408,13 +409,14 @@ export function RightPanel({ lab, film, loop, setLoop, onClose }: { lab: LabApi;
             options={[
               { id: 'design', label: 'Design' },
               { id: 'animation', label: 'Animation' },
+              { id: 'faces', label: 'Faces' },
             ]}
           />
         </div>
         <IconButton icon="panelR" label="Hide panel" small onClick={onClose} />
       </div>
       <div className="cl-panel-scroll" style={{ borderTop: '1px solid var(--line)' }}>
-        {tab === 'animation' ? <AnimationTab lab={lab} film={film} loop={loop} setLoop={setLoop} /> : <DesignTab lab={lab} />}
+        {tab === 'faces' ? <ExpressionSheet key={lab.entry.id} lab={lab} /> : tab === 'animation' ? <AnimationTab lab={lab} film={film} loop={loop} setLoop={setLoop} /> : <DesignTab lab={lab} />}
       </div>
     </Card>
   )

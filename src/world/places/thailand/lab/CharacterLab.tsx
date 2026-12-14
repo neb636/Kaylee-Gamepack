@@ -22,6 +22,7 @@ import { kayleeReady } from '../characters/model'
 import { dadReady } from '../characters/dad-model'
 import { momReady } from '../characters/mom-model'
 import type { Pose } from '../characters/types'
+import { EXPRESSIONS } from '../../../engine3d/characters/expressions'
 import { formatEye, parseEye } from '../../../engine3d/characters/look'
 import { View3D, type RenderMode } from '../../../engine3d/View3D'
 import { castById, castIn, countryOf, COUNTRIES, sourceOf, type Country } from './catalog'
@@ -40,6 +41,8 @@ const DEFAULTS: StudioView = {
   look: '',
   phone: true,
   eye: '',
+  expression: 'neutral',
+  strength: 1,
   wind: 0,
   spin: false,
   spinSecs: 8,
@@ -71,6 +74,8 @@ function fromLink(id: string | undefined, p: Record<string, string>): StudioView
     wear: list(p.wear) as Wearable[],
     look: p.look ?? '',
     eye: formatEye(parseEye(p.eye ?? '')),
+    expression: EXPRESSIONS.find((key) => key === p.expression) ?? 'neutral',
+    strength: Math.max(0, Math.min(1, num(p.strength, 1))),
     phone: p.phone !== '0',
     wind: num(p.wind, DEFAULTS.wind),
     spin: p.spin === '1',
@@ -98,6 +103,8 @@ function toLink(v: StudioView) {
   if (v.look) p.look = v.look
   if (!v.phone) p.phone = '0'
   if (v.eye) p.eye = v.eye
+  if (v.expression !== 'neutral') p.expression = v.expression
+  if (v.strength !== 1) p.strength = String(v.strength)
   if (v.wind) p.wind = String(v.wind)
   if (v.spin) p.spin = '1'
   if (v.spinSecs !== DEFAULTS.spinSecs) p.secs = String(v.spinSecs)
@@ -155,7 +162,7 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
     setStudioKey((k) => k + 1)
   }
   const [left, setLeft] = useState(wide)
-  const [right, setRight] = useState(wide)
+  const [right, setRight] = useState(() => wide() || view.expression !== 'neutral')
   const [toast, setToast] = useState<string | null>(null)
   const studio = useRef<Studio | null>(null)
   const viewRef = useRef(view)
@@ -425,7 +432,7 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
     const sel = castById(view.selected) ?? who[0]
     const angle = view.yaw ? `, turned ${Math.round(view.yaw)}°` : ''
     const lines = [
-      `Character lab: ${who.length > 1 ? `${who.map((e) => `${e.name} (${e.id})`).join(', ')}, ${sel ? `${sel.name} selected` : ''}` : sel ? `${sel.name} (${sel.id})` : view.selected}, ${view.pose}${angle}${view.shot === 'face' ? ', the face' : ''}.`,
+      `Character lab: ${who.length > 1 ? `${who.map((e) => `${e.name} (${e.id})`).join(', ')}, ${sel ? `${sel.name} selected` : ''}` : sel ? `${sel.name} (${sel.id})` : view.selected}, ${view.pose}${view.expression === 'neutral' ? '' : `, ${view.expression} (${Math.round(view.strength * 100)}%)`}${angle}${view.shot === 'face' ? ', the face' : ''}.`,
       `Source: ${sel ? sourceOf(sel) : '?'}${MODELS[view.selected] ? ` · model ${MODELS[view.selected].file}` : ''}`,
       `Lab link: ${location.origin}${location.pathname}${location.hash}`,
       ...(url ? ['(The studio as it is now is attached.)'] : []),

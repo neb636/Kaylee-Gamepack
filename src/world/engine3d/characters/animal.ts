@@ -12,6 +12,7 @@ import { Color, CurvePath, Euler, Group, LineCurve3, Matrix4, Quaternion, TubeGe
 import type { Bag } from '../dispose'
 import { bake, blobShadow, P, solid, solidMix, type PartOpts, type V3 } from '../geo'
 import { canGlow } from '../glow'
+import { expressiveMouth } from './mouth'
 import { ponyArm, ponyBody, ponyHead } from './pony'
 import { mooseAntler } from './moose'
 import { bellyPatch, beaverTail } from './beaver'
@@ -39,6 +40,8 @@ export interface Rig {
   /** The mouth at rest (a smile, or a big open grin), and the open talking mouth that grows with their voice. */
   mouth: Group
   talk: Group
+  /** Trace a moving mouth on a standard muzzle only when the scene asks for an expression. */
+  muzzle?: () => ReturnType<typeof expressiveMouth>
   /** Their resting mouth is already open (Dad, Ja, Putto): it stretches when they talk instead. */
   open: boolean
   /** A bird whose beak opens to talk (the pelican), or a sculpted gecko's jaw: the top and bottom bill, each on a hinge
@@ -668,7 +671,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   }
   const mouthPoint = (y: number, z?: number): V3 => (z === undefined ? on(0, y, 0.005 * R) : [0, headY + y, z])
   /** The resting mouth, built around the origin (its group sits at `mouthAt`). */
+  let standard = false
   const mouth = (at: V3) => {
+    standard = look.smile !== 'teeth'
     mouthAt = at
     if (look.smile === 'teeth') {
       // A wide smile with a row of top teeth: round shapes sunk into the muzzle, so only their fronts show and the
@@ -780,6 +785,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         headPlain.push(...face.detail)
         locks.push(...face.mane)
         rest.push(...face.rest)
+        standard = true
         mouthAt = face.mouth
         break
       }
@@ -1344,7 +1350,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   }
   const phoneGroup = phone.length ? solidMix(phone, phonePlain, bag) : null
   if (phoneGroup) body.add(phoneGroup)
-  headPivot.add(solidMix(head, headPlain, bag))
+  const skull = solidMix(head, headPlain, bag)
+  headPivot.add(skull)
   // The eyes pivot at eye height (a blink squashes them flat); the mouths sit at mouthAt.
   const eyeGroup = new Group()
   eyeGroup.position.y = headY + eyeY
@@ -1441,7 +1448,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     const jawOpen = beak
     speech = talker({ open: (k) => jawOpen.open(k), jaw: jawOpen.bottom, tongue: tongueGroup, body, head: headPivot, armL, armR, tail: tailGroup, eyes: eyeGroup, brow: brows ? (side, up) => liftBrow(brows, side, up) : undefined, R })
   }
-  return { root, body, head: headPivot, eyes: eyeGroup, mouth: mouthGroup, talk, expression, speech, wave, open: (!!look.open || look.smile === 'teeth') && rest.length > 0 && !otter, beak, armL, armR, tail: tailGroup, mane: maneGroup, height: H, radius: penguin ? 0.3 * H : otter ? OTTER.radius * H * c : 0.16 * H * c, phone: phoneGroup, face: { R, headY, mouth: mouthAt } }
+  const muzzle = standard ? () => expressiveMouth(headPivot, skull.children[0] as Mesh, mouthGroup, talk, R, foal ? 'foal' : look.open ? 'grin' : 'smile', bag) : undefined
+  return { root, body, head: headPivot, eyes: eyeGroup, mouth: mouthGroup, talk, muzzle, expression, speech, wave, open: (!!look.open || look.smile === 'teeth') && rest.length > 0 && !otter, beak, armL, armR, tail: tailGroup, mane: maneGroup, height: H, radius: penguin ? 0.3 * H : otter ? OTTER.radius * H * c : 0.16 * H * c, phone: phoneGroup, face: { R, headY, mouth: mouthAt } }
 }
 
 /** A five-petal flower (with two leaves behind it) printed on a surface at `at`, turned by `rot` to face out. */

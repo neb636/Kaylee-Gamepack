@@ -84,6 +84,8 @@ export class Patient {
   /** Which way it turns to (radians; 0 faces her). */
   faceGoal = 0
   private sniff = 0
+  private relief = 0
+  private headTip = 0
 
   constructor(readonly id: PatientId, bag: Bag) {
     const look = PATIENT_LOOKS[id]
@@ -161,6 +163,7 @@ export class Patient {
   finish(n: Need) {
     if (this.done.has(n) || !this.needs.includes(n)) return false
     this.done.add(n)
+    if (n === 'thorn') this.relief = 1.15
     if (n === 'bandage') this.pawUp = false
     if (n === 'tissue' && this.drop) this.drop.visible = false
     return true
@@ -209,7 +212,6 @@ export class Patient {
   update(dt: number, t: number) {
     const { body, head, armR, armL, tail, mane } = this.rig
     const H = this.H
-    this.life.update(dt)
     let turn = this.faceGoal - this.root.rotation.y
     turn = Math.atan2(Math.sin(turn), Math.cos(turn))
     this.root.rotation.y += turn * (1 - Math.exp(-dt * 8))
@@ -271,11 +273,29 @@ export class Patient {
       wantYaw = clamp(Math.atan2(local.x, Math.max(0.05, local.z)), -0.7, 0.7)
       wantPitch = clamp(-Math.atan2(local.y - 0.2 * H, Math.max(0.1, Math.hypot(local.x, local.z))), -0.4, 0.45)
     }
+    // Let the eyes lead the head. Even when the tool is far off to one side, keep both eyes in view.
+    this.relief = Math.max(0, this.relief - dt)
+    const sore = !!this.thorn && !this.waiting
+    const x = wantYaw / 0.7, yLook = -wantPitch / 0.45
+    const reaction = this.reaction?.kind
+    const face = this.life
+    if (reaction === 'wince' || reaction === 'shiver') face.express('wince')
+    else if (this.relief > 0.79) face.express('surprised', 0.84, x, yLook)
+    else if (this.relief > 0) face.express('relieved')
+    else if (this.tiltGoal) face.express('surprised', 0.95, 0, 0.6)
+    else if (reaction === 'shake') face.express('relieved')
+    else if (reaction === 'giggle' || reaction === 'hop') face.express('delighted')
+    else if (sore) face.express('worried', 0.97, x, yLook)
+    else if (this.waiting || this.healed) face.express('neutral')
+    else face.express('curious', this.wag > 0.7 ? 0.32 : 0.68, x, yLook)
+    face.update(dt)
+    const tip = sore ? -0.13 : this.relief > 0 ? 0.12 : x * 0.09
+    this.headTip += (tip - this.headTip) * (1 - Math.exp(-dt * 6))
     this.tilt += (this.tiltGoal - this.tilt) * (1 - Math.exp(-dt * 5))
     const k = 1 - Math.exp(-dt * 7)
-    this.headYaw += (wantYaw - this.headYaw) * k
-    this.headPitch += (wantPitch - this.headPitch) * k
-    head.rotation.set(this.headPitch * (1 - this.tilt) - 0.6 * this.tilt, this.headYaw * (1 - this.tilt), 0)
+    this.headYaw += (0.54 * wantYaw - this.headYaw) * k
+    this.headPitch += (0.56 * wantPitch - this.headPitch) * k
+    head.rotation.set(this.headPitch * (1 - this.tilt) - 0.6 * this.tilt, this.headYaw * (1 - this.tilt), this.headTip)
     // ---- The sore paw up (it trembles a little), the other arm at its side ----
     const up = this.pawUp ? 1 : 0
     armR.rotation.x += (-1.25 * up - armR.rotation.x) * (1 - Math.exp(-dt * 6))

@@ -910,6 +910,24 @@ export const pacing = [
 /** Filmed moments (scripts/qa-motion.mjs): the core verbs, driven the way a child would. */
 export const motion = []
 
+// The character lab. Select the face tiles by name to check the sheet, the live rig and the link together.
+motion.push({
+  name: 'expression-sheet',
+  seconds: 10,
+  setup: async (page, base) => {
+    await page.goto(`${base}#/world/characters/patient-puppy?expression=curious&shot=face&zoom=1.35&pitch=2&bg=lavender`)
+    await page.waitForFunction(() => document.querySelectorAll('.cl-faces img').length === 9, null, { timeout: 20000 })
+    await page.waitForTimeout(500)
+  },
+  act: async (page) => {
+    for (const face of ['Focused', 'Worried', 'Wince', 'Surprised', 'Relieved', 'Delighted', 'Wink', 'Neutral']) {
+      await page.waitForTimeout(1000)
+      await page.locator('.cl-faces').getByText(face, { exact: true }).click()
+      await page.waitForFunction((f) => window.__thaiCastQA?.().expression === f && (new URLSearchParams(location.hash.split('?')[1]).get('expression') ?? 'neutral') === f, face.toLowerCase(), { timeout: 2000 })
+    }
+  },
+})
+
 // The Thailand map (3D, activities/hub/map/): the board with everything alive on it, a few things poked (the elephants
 // trumpet, the dolphins leap, the cloud rains and leaves a rainbow, the coconut drops), the board swung round with a
 // drag, and a pin tapped (the camera swoops to Krabi and the trip opens).
