@@ -59,7 +59,7 @@ nothing to switch on. `src/world/engine3d/perfReport.ts` measures, `src/perf-log
 | Which play? | `run` (one launch), `build` (`main`, `pr-767`), `commit`, `link` (opens the same scene), `review` (on `main`: the PR it was compared with), `overrides` (the link's switches: `fps=30 dpr=2`) |
 | Where? | `place`, `activity`, `section`, `seconds`, `run_minute` (minutes since the app opened: a warm device is slower) |
 | What device? | `device` (`ipad`, `iphone`, `mac`, `other`), `screen`, `standalone`, `refresh_hz` (30 = Low Power Mode) |
-| Was it smooth? | `verdict`, `fps`, `fps_low` (the slowest single second), `frame_p95_ms`, `slow_pct` (frames over 25 ms), `hitches` (over 100 ms), `worst_ms` |
+| Was it smooth? | `verdict`, `fps`, `fps_low` (the slowest single second), `frame_p95_ms`, `slow_pct` (frames over 25 ms), `hitches` (over 100 ms), `worst_ms`; `freezes` (over 50 ms, **the only count with the first second in it**) |
 | Did it lag? | `gpu_ms`, `gpu_p95_ms` (from asking for a frame to the GPU finishing it), `touch_ms`, `touch_p95_ms` (from her finger to that), `touch_worst_ms` (the longest frame with a finger down or just lifted) |
 | Did it get worse? | `quality_drops`, `dpr_start`, `dpr_end`; `fps_first` and `fps_last` (30 s each, visits over 90 s) |
 | Why? | `update_ms`, `render_ms` (our JavaScript; low with a low `fps` = the GPU), `calls`, `tris_k`, `ready_ms` (building the scene), `start_worst_ms` (the longest frame of its first second), `ended` (`gpu_lost` = iOS took the GPU back) |
@@ -74,6 +74,8 @@ nothing to switch on. `src/world/engine3d/perfReport.ts` measures, `src/perf-log
   **Only PR previews, the live site opened from a review page, and testers have the "Did it lag?" numbers** (`timesLag` in
   `src/posthog.ts`): asking the GPU is a little extra work, so her iPad never does it.
 - `calls` and `tris_k` include shadows since 2026-12-13.
+- **"It freezes" and 60 fps can both be true.** Read `freezes` and `start_worst_ms`: the opening frame froze for 80-400 ms on
+  most visits (2026-12-13) while `hitches` said 0.
 - The first second, idle time (the 30 fps cap), pauses and hidden time aren't counted.
 - **A PR against the live app:** its review page has a "New vs live" card when it touches 3D rendering
   (`scripts/review-scenes.mjs`). **Play new** and **Play live** open the same scene in each, and the card fills in from

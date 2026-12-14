@@ -252,7 +252,7 @@ function ponyBrow(mane: string): string {
 export const GECKO_BROW: Partial<BrowProps> = { style: 'soft', gap: 0.3, angle: -10, length: 1.1, thickness: 0.7, arch: 0.4, peak: 0.5, inner: 0.2, outer: 0.2, soft: 0.3 }
 
 /** A gecko's eyes in its own colors: the amber iris on every gecko; the fold over the eye its skin a shade darker and
- *  a little muted (Tuk's blue #86A8E8 gives about #5F80C8). */
+ *  a little muted (a blue #86A8E8 gives about #5F80C8). */
 export function geckoEye(fur: string): Partial<EyeProps> {
   const [h, s, l] = hsl(fur)
   return { style: 'round', brow: { ...GECKO_BROW, color: hslHex(h, s * 0.72, l * 0.8) } }
@@ -1245,12 +1245,12 @@ function eyeMesh(eyes: Group, geo: BufferGeometry, material: MeshToonMaterial) {
  *  glasses go on), added to `eyes` (the eye group, already in its place). `x` is the right eye's middle (the left one
  *  is at -x), with the look's spacing already in it (Frame.eyeX); `y` both eyes' height and `size` the rig's eye size
  *  (Frame.eyeSize), all head-local; `R` the head's radius; `yaw(x)` how the face turns at x. */
-export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometry[], o: { x: number; y: number; size: number; R: number; yaw: (x: number) => number }, bag: Bag, texSize = TEX) {
+export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometry[], o: { x: number; y: number; size: number; R: number; lift?: number; yaw: (x: number) => number }, bag: Bag, texSize = TEX) {
   const b = o.size * EYE.scale * look.height
   const reach = shapes(look).reach
   const x = o.x
   const places: Place[] = [-1, 1].map((s) => ({ x: s * x, y: o.y, yaw: o.yaw(s * x), b, reach }))
-  const lift = 0.004 * o.R
+  const lift = o.lift ?? 0.004 * o.R
   const meshes = places.map((p, i) => {
     const mesh = eyeMesh(eyes, bag.add(skin(face, p, lift, i === 1, eyes.position)), eyeMaterial(look, i === 1, texSize))
     eyes.add(mesh)

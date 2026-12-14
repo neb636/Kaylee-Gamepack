@@ -16,6 +16,8 @@ const MIN_S = 5
 const SETTLE_MS = 1000
 const SLOW_MS = 25
 const HITCH_MS = 100
+/** A frame this long is a freeze you can feel. Counted from the very first frame, which the other numbers leave out. */
+const FREEZE_MS = 50
 /** Longer than this between two frames isn't a frame: the device slept. */
 const GAP_MS = 3000
 /** The first and last stretch compared for "did it get worse", in blocks of 10 s. */
@@ -145,6 +147,7 @@ export class PerfReport {
   private startWorst = 0
   private settleUntil = NaN
   private drops = 0
+  private freezes = 0
   private dprStart: number
   /** Null once it has been reported: only the first report says how long the world took to build. */
   private readyMs: number | null | undefined
@@ -192,6 +195,7 @@ export class PerfReport {
     const woke = now - idled > WAKE_MS
     const from = woke ? idled : prev
     const ms = now - from
+    if (ms > FREEZE_MS && ms < GAP_MS) this.freezes++
     if (from < this.settleUntil) {
       if (ms < GAP_MS) this.startWorst = Math.max(this.startWorst, ms)
     } else if (ms < GAP_MS) this.stats.add(ms, update, render, calls + shadow.calls, tris + shadow.tris, this.gpu?.touchedSince(from))
@@ -220,12 +224,12 @@ export class PerfReport {
 
   /** Sends what was measured, if it's enough to mean something, and starts again. */
   end(ended: PerfSummary['ended']) {
-    const { stats, scene, drops, dprStart } = this
+    const { stats, scene, drops, dprStart, freezes } = this
     this.prev = this.idled = NaN
     if (ended === 'hidden' || ended === 'gpu_lost') this.gpu?.drop()
     if (stats.frames === 0) return
     this.stats = new FrameStats()
-    this.drops = 0
+    this.drops = this.freezes = 0
     this.dprStart = this.dpr
     if (stats.ms < MIN_S * 1000 || LABS.has(scene.place)) return
     const ready = this.readyMs
@@ -235,6 +239,7 @@ export class PerfReport {
       ...stats.summary(),
       run_minute: runMinute(),
       quality_drops: drops,
+      freezes,
       dpr_start: dprStart,
       dpr_end: this.dpr,
       ...(typeof ready === 'number' ? { ready_ms: ready, start_worst_ms: Math.round(this.startWorst) } : {}),
