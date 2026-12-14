@@ -29,6 +29,28 @@ function lock(color: string, path: V3[], width: number, depth: number) {
   })
 }
 
+// Stretch the lower rings into a broad jaw. The nose grows from the same skin as the
+// forehead, with a narrower bridge between the eyes and a rounder end below them.
+const headHeight = 0.94
+function cheekWidth(y: number) {
+  const jaw = Math.max(0, -y)
+  return 1 - 0.135 * y + 0.16 * jaw ** 2 + 0.23 * jaw ** 4
+}
+
+function profile(x: number, y: number, z: number) {
+  const jaw = Math.max(0, -y)
+  const bridge = 0.15 * bell((y + 0.28) / 0.35) * bell(x / 0.28)
+  const nose = 0.355 * bell((y + 0.485) / 0.225) * bell(x / 0.465)
+  const chin = 0.31 * bell((y + 0.726) / 0.19) * bell(x / 0.55)
+  return z + 0.46 * jaw ** 3 + (bridge + nose + chin) * smoothstep(z, 0, 0.56)
+}
+
+// Place the smile and nostrils on the same contour, in head radii.
+function front(x: number, y: number) {
+  const v = y / headHeight
+  return profile(x, v, Math.sqrt(1 - v * v - (x / cheekWidth(v)) ** 2))
+}
+
 export function ponyHead(look: Look, { R, headY }: Frame) {
   const { fur, light, dark } = look
   const [root, streak = root] = look.mane ?? [dark]
@@ -36,29 +58,31 @@ export function ponyHead(look: Look, { R, headY }: Frame) {
   const detail: BufferGeometry[] = []
   const cream = new Color(light)
   const rose = new Color('#F77E81')
-  // Widen below eye level and carry the bridge forward into the muzzle.
   const skull = sculpt(fur, 96, (p) => {
-    const cheek = bell((p.y + 0.41) / 0.32)
-    p.x *= 1 + 0.095 * cheek
-    p.z *= 1 + 0.085 * cheek + 0.25 * cheek * bell(p.x / 0.39) * Math.max(p.z, 0)
-    p.y *= 0.94
+    // Concentrate each ring's vertices at the front for a smooth blaze and smile.
+    const angle = -0.52 * p.x
+    const z = p.z * Math.cos(angle) - p.x * Math.sin(angle)
+    p.x = (p.x * Math.cos(angle) + p.z * Math.sin(angle)) * cheekWidth(p.y)
+    p.z = profile(p.x, p.y, z)
+    p.y *= headHeight
   })
   head.push(
     paint(skull, (x, y, z) => {
       const side = Math.abs(x)
-      const blaze = 0.1 + 0.09 * bell((y - 0.28) / 0.13) + 0.37 * smoothstep(-y, 0.05, 0.38)
+      const blaze = 0.1 + 0.09 * bell((y - 0.28) / 0.13) + 0.33 * smoothstep(-y, 0.1, 0.39)
       const white = Math.max(
-        smoothstep(blaze - side, -0.035, 0.035) * smoothstep(0.47 - y, 0, 0.12),
-        smoothstep(-y - 0.42 - 0.16 * side, -0.05, 0.05),
+        smoothstep(blaze - side, -0.055, 0.055) * smoothstep(0.47 - y, 0, 0.12),
+        smoothstep(-y - 0.34 - 0.155 * bell((side - 0.65) / 0.24), -0.055, 0.055),
       )
       const blush = look.blush === false ? 0 : bell((side - 0.6) / 0.24) * bell((y + 0.28) / 0.12)
-      return new Color(fur).lerp(cream, white * smoothstep(z, 0.1, 0.62)).lerp(rose, blush * smoothstep(z, 0, 0.6))
+      const pink = 0.5 * smoothstep(z, 1.21, 1.405) * smoothstep(y, -0.57, -0.38)
+      return new Color(fur).lerp(cream, white * smoothstep(z, 0.1, 0.62)).lerp(rose, pink + blush * smoothstep(z, 0, 0.6))
     }),
   )
-  const muzzle = P.sphere(1, light, { at: [0, -0.42, 0.995], scale: [0.46, 0.325, 0.335] }, 48)
-  head.push(paint(muzzle, (_, y, z) => new Color(light).lerp(rose, 0.48 * smoothstep(z, 1.13, 1.31) * smoothstep(y, -0.51, -0.31))))
   for (const s of [-1, 1]) {
-    detail.push(P.sphere(0.048, dark, { at: [s * 0.166, -0.325, 1.29], rot: [-0.33, s * 0.32, -s * 0.35], scale: [1, 0.72, 0.45] }))
+    const x = s * 0.145
+    const y = -0.35
+    detail.push(P.sphere(0.048, dark, { at: [x, y, front(x, y)], rot: [-0.58, s * 0.62, -s * 0.35], scale: [1, 0.72, 0.45] }))
     const ear = sculpt(fur, 40, (p) => {
       const taper = 1 - 0.55 * p.y
       p.set(p.x * taper, p.y, p.z * taper - 0.65 * Math.max(0, p.z) ** 4)
@@ -81,8 +105,8 @@ export function ponyHead(look: Look, { R, headY }: Frame) {
     lock(
       root,
       [
-        [0, 1.1, 0.26],
-        [0, 0.92, -0.4],
+        [0, 1.005, 0.2],
+        [0, 0.89, -0.4],
         [0, 0.24, -0.86],
         [0, -0.46, -0.9],
         [0, -0.95, -1.2],
@@ -93,35 +117,35 @@ export function ponyHead(look: Look, { R, headY }: Frame) {
     lock(
       root,
       [
-        [-0.19, 1.06, 0.34],
-        [-0.12, 0.84, 0.59],
-        [0.03, 0.56, 0.85],
-        [0.24, 0.3, 1.01],
+        [-0.16, 0.99, 0.27],
+        [-0.12, 0.81, 0.57],
+        [0, 0.58, 0.82],
+        [0.215, 0.345, 0.978],
       ],
-      0.24,
-      0.19,
+      0.21,
+      0.17,
     ),
     lock(
       streak,
       [
-        [-0.18, 1.04, 0.44],
-        [-0.08, 0.85, 0.68],
-        [0.16, 0.68, 0.8],
-        [0.46, 0.58, 0.84],
+        [-0.15, 0.975, 0.37],
+        [-0.08, 0.815, 0.655],
+        [0.13, 0.7, 0.755],
+        [0.415, 0.59, 0.806],
       ],
-      0.17,
       0.15,
+      0.135,
     ),
     lock(
       root,
       [
-        [0.21, 1.24, -0.08],
-        [-0.01, 1.08, 0.03],
+        [0.135, 1.115, -0.045],
+        [-0.01, 0.995, 0.03],
         [-0.12, 0.9, 0.26],
         [-0.09, 0.7, 0.39],
       ],
-      0.19,
-      0.32,
+      0.14,
+      0.24,
     ),
   ]
   for (const s of [-1, 1]) {
@@ -144,18 +168,19 @@ export function ponyHead(look: Look, { R, headY }: Frame) {
   }
   for (const g of [...head, ...detail, ...mane]) g.scale(R, R, R).translate(0, headY, 0)
 
+  const mouthZ = front(0, -0.55)
   const smile = new CatmullRomCurve3(
     Array.from({ length: 13 }, (_, i) => {
       const t = i / 6 - 1
-      const x = 0.23 * t
+      const x = 0.25 * t
       const y = -0.584 + 0.077 * t * t
-      const z = 1 + 0.335 * Math.sqrt(1 - (x / 0.46) ** 2 - ((y + 0.42) / 0.325) ** 2)
-      return new Vector3(x, y + 0.55, z - 1.3).multiplyScalar(R)
+      const z = front(x, y) + 0.004
+      return new Vector3(x, y + 0.55, z - mouthZ).multiplyScalar(R)
     }),
   )
   const rest = [bake(new TubeGeometry(smile, 24, 0.019 * R, 8), '#652F37', {}, true)]
   for (const t of [0, 1]) rest.push(P.sphere(0.023 * R, '#652F37', { at: smile.getPoint(t).toArray() }))
-  const mouth: V3 = [0, headY - 0.55 * R, 1.3 * R]
+  const mouth: V3 = [0, headY - 0.55 * R, mouthZ * R]
   return { head, detail, mane, rest, mouth }
 }
 
