@@ -163,8 +163,9 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     // `?dpr=N` fixes the pixel ratio (and turns off the slow-device drop below), to test whether it causes a stutter.
     const dprParam = Number(flag('dpr'))
     const fixedDpr = dprParam > 0 ? dprParam : 0
-    // A phone draws at 1.75x: 23% fewer pixels than 2x, and its own screen is so fine (3x) that you can't tell.
-    const finest = window.devicePixelRatio >= 3 && Math.min(screen.width, screen.height) < 600 ? 1.75 : 2
+    // iPhones and iPads draw at 1.75x: 23% fewer pixels than 2x (20-24% less GPU time at iPad size on a Mac), and side by
+    // side only the finest speckles look softer. Her iPad is a 10th gen: an older chip than most phones, and far more pixels.
+    const finest = navigator.maxTouchPoints > 0 ? 1.75 : 2
     let dpr = fixedDpr || Math.min(window.devicePixelRatio || 1, finest)
     // Every world starts with the best edges (4x multisampling); a slow device gives that up first, below.
     let msaa = multisample(renderer, true)
