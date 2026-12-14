@@ -23,6 +23,8 @@ interface Kept {
   frame: number
   /** Frames drawn, to redraw the shadow picture every `shadowEvery`. */
   n: number
+  /** The camera layers it was looked through for (a floating board game upstairs has a sun on a layer of its own). */
+  layers: number
 }
 const kept = new WeakMap<Scene, Kept>()
 
@@ -55,8 +57,9 @@ function casts(o: Mesh, said: boolean | undefined): boolean {
   return !!m && m.isMeshToonMaterial === true && !m.transparent && m.depthWrite && m.side !== BackSide && m.visible && m.opacity >= 1
 }
 
-/** Looks through the scene: finds the sun, says who casts and who takes shadows, and boxes up what casts and shows. */
-function survey(scene: Scene, k: Kept) {
+/** Looks through the scene: finds the sun the camera sees by, says who casts and who takes shadows, and boxes up what
+ *  casts and shows. */
+function survey(scene: Scene, camera: Camera, k: Kept) {
   k.sun = null
   k.box.makeEmpty()
   const walk = (o: Object3D, shown: boolean, told: boolean | undefined) => {
@@ -64,7 +67,7 @@ function survey(scene: Scene, k: Kept) {
     // (What a group says goes for everything in it, unless something inside says otherwise.)
     const said = typeof o.userData.castShadow === 'boolean' ? (o.userData.castShadow as boolean) : told
     const light = o as DirectionalLight
-    if (light.isDirectionalLight && vis && !k.sun) k.sun = light
+    if (light.isDirectionalLight && vis && !k.sun && light.layers.test(camera.layers)) k.sun = light
     const mesh = o as Mesh
     if (mesh.isMesh) {
       mesh.castShadow = casts(mesh, said)
@@ -103,13 +106,15 @@ export function aimShadows(renderer: WebGLRenderer, scene: Scene, camera: Camera
   countAdds()
   // (renderer.ts turns shadows on for every world; the soft edge is three's own filter, `shadowSoft` pixels wide.)
   let k = kept.get(scene)
-  if (!k) kept.set(scene, (k = { sun: null, box: new Box3(), stamp: -1, frame: 0, n: 0 }))
+  if (!k) kept.set(scene, (k = { sun: null, box: new Box3(), stamp: -1, frame: 0, n: 0, layers: 0 }))
   const frame = renderer.info.render.frame
   // Looked through again when something was added anywhere (not more than every 10 frames), and now and then anyway
   // (things that move, things shown and hidden).
-  if (k.stamp < 0 || (k.stamp !== stamp && frame - k.frame >= 10) || frame - k.frame >= 45) {
+  // (And at once when the camera moves to other layers: the house's upstairs board games.)
+  if (k.stamp < 0 || k.layers !== camera.layers.mask || (k.stamp !== stamp && frame - k.frame >= 10) || frame - k.frame >= 45) {
     scene.updateMatrixWorld()
-    survey(scene, k)
+    survey(scene, camera, k)
+    k.layers = camera.layers.mask
     k.stamp = stamp
     k.frame = frame
   }
