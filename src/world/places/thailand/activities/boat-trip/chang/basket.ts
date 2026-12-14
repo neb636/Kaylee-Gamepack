@@ -70,7 +70,6 @@ export function banana(bag: Bag) {
       P.sphere(0.013, '#4A3A2E', { at: [tip.x + 0.006, tip.y + 0.002, 0] }, 6),
     ]),
     bag,
-    1.5,
   )
 }
 /** One stick of sugarcane: a pale green stalk with darker rings at its joints. */
@@ -78,7 +77,6 @@ export function cane(bag: Bag) {
   return solid(
     merge([P.cyl(0.04, 0.042, 0.56, '#CFE07A', {}, 8), ...[-0.18, 0, 0.18].map((y) => P.cyl(0.048, 0.048, 0.035, '#8FA64A', { at: [0, y, 0] }, 8)), P.cyl(0.03, 0.03, 0.01, '#F4F0C8', { at: [0, 0.28, 0] }, 8)]),
     bag,
-    1.5,
   )
 }
 
@@ -105,7 +103,7 @@ export class Basket {
   constructor(bag: Bag, scene: Object3D) {
     const { x, y, z, r } = BASKET
     // The stump, and the basket on it: a tapered weave with bands round it and a rim.
-    this.root.add(solid(merge([P.cyl(0.36, 0.42, y - 0.28, STUMP, { at: [x, (y - 0.28) / 2, z] }, 14), P.cyl(0.34, 0.34, 0.02, '#E8C9A0', { at: [x, y - 0.27, z] }, 14)]), bag, 2))
+    this.root.add(solid(merge([P.cyl(0.36, 0.42, y - 0.28, STUMP, { at: [x, (y - 0.28) / 2, z] }, 14), P.cyl(0.34, 0.34, 0.02, '#E8C9A0', { at: [x, y - 0.27, z] }, 14)]), bag))
     this.body = new Group()
     this.body.position.set(x, y - 0.28, z)
     this.body.add(
@@ -116,7 +114,6 @@ export class Basket {
           P.torus(r, 0.04, WEAVE_DARK, { at: [0, 0.36, 0], rot: [Math.PI / 2, 0, 0] }),
         ]),
         bag,
-        2,
       ),
     )
     this.root.add(this.body)

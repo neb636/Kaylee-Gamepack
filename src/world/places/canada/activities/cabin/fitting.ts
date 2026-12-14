@@ -6,7 +6,6 @@
 import { Box3, Color, Scene, Vector3, type WebGLRenderer } from 'three'
 import { CameraRig } from '../../../../engine3d/camera'
 import { Bag } from '../../../../engine3d/dispose'
-import { setOutlineResolution } from '../../../../engine3d/outline'
 import { makeLights } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
 import { dressMisty, dressToy, dressWorn } from '../../characters/dress'
@@ -89,7 +88,6 @@ export class FittingWorld implements World3D {
     this.w = w
     this.h = h
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w / WHO.length, h / VIEWS.length)
   }
   update() {}
 

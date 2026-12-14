@@ -119,17 +119,16 @@ function net(bag: Bag) {
         ...[-1, 1].map((s) => P.cyl(0.05, 0.05, Math.hypot(h, d), red, { at: [s * (w / 2), h / 2, -d / 2], rot: [Math.atan2(d, h), 0, 0] }, 6)),
       ]),
       bag,
-      2,
     ),
   )
-  // The netting: a white mesh of thin bars (back and sides), no outline.
+  // The netting: a white mesh of thin bars (back and sides).
   const mesh: BufferGeometry[] = []
   for (let i = 1; i < 8; i++) mesh.push(P.box(0.025, Math.hypot(h, d), 0.025, '#FFFFFF', { at: [-w / 2 + (i * w) / 8, h / 2, -d / 2], rot: [Math.atan2(d, h), 0, 0] }))
   for (let i = 1; i < 5; i++) {
     const k = i / 5
     mesh.push(P.box(w, 0.025, 0.025, '#FFFFFF', { at: [0, h * (1 - k), -d * k] }))
   }
-  g.add(solid(merge(mesh), bag, 0))
+  g.add(solid(merge(mesh), bag))
   return g
 }
 
@@ -171,7 +170,7 @@ export function buildCanal(bag: Bag): Canal {
     lump(x, RINK.zG - 2.0 - r() * 0.15, 0.85 + r() * 0.3)
     lump(x, RINK.zH + 2.2 + r() * 0.15, 0.85 + r() * 0.3)
   }
-  root.add(solid(merge(snow), bag, 2))
+  root.add(solid(merge(snow), bag))
 
   // ---- The canal's stone walls with snow on top, the banks beyond (snow), and the hill at the end.
   const walls: BufferGeometry[] = []
@@ -185,7 +184,7 @@ export function buildCanal(bag: Bag): Canal {
   walls.push(P.sphere(30, '#F4F7FC', { at: [0, -22, -66], scale: [1.6, 1, 0.5] }, 28))
   walls.push(P.box(17, 3, 2, STONE, { at: [0, 1.5, -52] }))
   walls.push(P.rbox(17.4, 0.4, 2.4, 0.15, SNOW, { at: [0, 3.1, -52] }))
-  root.add(solid(merge(walls), bag, 2))
+  root.add(solid(merge(walls), bag))
 
   // ---- Parliament on its hill: the long stone block, the green copper roofs, the clock tower in the middle.
   const parl: BufferGeometry[] = []
@@ -207,7 +206,7 @@ export function buildCanal(bag: Bag): Canal {
   parl.push(P.box(1, 3, 0.1, '#9CCBEF', { at: [0, PY + 6, PZ + 5.55] }))
   parl.push(P.sphere(0.4, PAL.gold, { at: [0, PY + 23.2, PZ + 3.5] }, 8))
   const clock = [P.cyl(1.25, 1.25, 0.12, '#FFF7E6', { at: [0, PY + 11.4, PZ + 5.56], rot: [Math.PI / 2, 0, 0] }, 24), P.box(0.12, 0.85, 0.06, PAL.ink, { at: [0, PY + 11.7, PZ + 5.66] }), P.box(0.6, 0.12, 0.06, PAL.ink, { at: [0.25, PY + 11.4, PZ + 5.66] })]
-  root.add(solidMix([...parl, ...clock.slice(0, 1)], clock.slice(1), bag, 2))
+  root.add(solidMix([...parl, ...clock.slice(0, 1)], clock.slice(1), bag))
   // Snow on the roofs' edges and the spruces on the hill.
   const hill: BufferGeometry[] = []
   for (let i = 0; i < 18; i++) {
@@ -235,7 +234,7 @@ export function buildCanal(bag: Bag): Canal {
       }
     }
   }
-  root.add(solid(merge(hill), bag, 2))
+  root.add(solid(merge(hill), bag))
 
   const lamps: Canal['lamps'] = []
   const lampParts: BufferGeometry[] = []
@@ -252,7 +251,7 @@ export function buildCanal(bag: Bag): Canal {
       lamps.push({ at: [x, 1.5, z], glow, mat, t: -1 })
     }
   }
-  root.add(solid(merge(lampParts), bag, 2))
+  root.add(solid(merge(lampParts), bag))
 
   // ---- The BeaverTails stand on the ice by the right wall: a little wooden hut with a striped awning and a giant
   // pastry on its roof (no words).
@@ -275,12 +274,11 @@ export function buildCanal(bag: Bag): Canal {
         P.sphere(0.6, '#E0A75A', { at: [0, 2.12, 0.03], rot: [0.5, 0, 0], scale: [1, 0.12, 1.4] }, 16),
       ]),
       bag,
-      2,
     ),
     blobShadow(1.6, bag),
   )
   const pastry = new Group()
-  pastry.add(solid(merge([P.sphere(0.3, '#C9883E', { scale: [1, 0.22, 1.5] }, 14), P.sphere(0.24, '#E0A75A', { at: [0, 0.03, 0], scale: [1, 0.14, 1.4] }, 12), ...[0, 1, 2].map((i) => P.sphere(0.04, '#FFFFFF', { at: [(i - 1) * 0.1, 0.07, (i % 2) * 0.1 - 0.05] }, 6))]), bag, 2))
+  pastry.add(solid(merge([P.sphere(0.3, '#C9883E', { scale: [1, 0.22, 1.5] }, 14), P.sphere(0.24, '#E0A75A', { at: [0, 0.03, 0], scale: [1, 0.14, 1.4] }, 12), ...[0, 1, 2].map((i) => P.sphere(0.04, '#FFFFFF', { at: [(i - 1) * 0.1, 0.07, (i % 2) * 0.1 - 0.05] }, 6))]), bag))
   pastry.position.set(0, 1.0, 0.9)
   pastry.visible = false
   stand.add(pastry)

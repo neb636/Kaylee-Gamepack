@@ -14,7 +14,7 @@
 // elephant (its sneeze blows the suds everywhere, then it gives her a trunk shower). Each hops off the table, through
 // the window, onto the waiting room's bench. A tap on a tool uses it for her (a short go), so dragging is never a must.
 // Nothing fails: a tool anywhere does something (a giggle, a yip, Dad hamming it up).
-import { BackSide, Color, Group, IcosahedronGeometry, OctahedronGeometry, Raycaster, Vector2, Vector3, type Mesh, type Object3D, type WebGLRenderer } from 'three'
+import { Color, Group, IcosahedronGeometry, OctahedronGeometry, Raycaster, Vector2, Vector3, type Mesh, type Object3D, type WebGLRenderer } from 'three'
 import { bell, spendHint, wobble, type Line } from '../../../../../../../sdk'
 import type { Avatar } from '../../../../characters/avatar'
 import type { Member } from '../../../../characters/member'
@@ -165,7 +165,7 @@ export class VetClinic extends Stage {
     this.fluff = new Floaters(new IcosahedronGeometry(0.5, 0), [PATIENT_LOOKS.puppy.fur, PATIENT_LOOKS.pony.mane[0], PATIENT_LOOKS.elephant.fur, '#FFFFFF'], 60, bag, 0.6, 2)
     this.sparkles = new Floaters(new OctahedronGeometry(0.5), [PAL.gold, PAL.hotpink, '#FFFFFF', PAL.mint], 80, bag, 1.2, 1.2)
     for (const f of [this.hearts, this.bubbles, this.drops, this.fluff, this.sparkles]) scene.add(f.mesh)
-    this.treatMesh = solid(merge([P.capsule(0.03, 0.08, '#E8B98A', { rot: [0, 0, Math.PI / 2] }), ...[-1, 1].flatMap((s) => [-1, 1].map((u) => P.sphere(0.028, '#E8B98A', { at: [s * 0.065, u * 0.02, 0] })))]), bag, 1.5)
+    this.treatMesh = solid(merge([P.capsule(0.03, 0.08, '#E8B98A', { rot: [0, 0, Math.PI / 2] }), ...[-1, 1].flatMap((s) => [-1, 1].map((u) => P.sphere(0.028, '#E8B98A', { at: [s * 0.065, u * 0.02, 0] })))]), bag)
     this.treatMesh.visible = false
     scene.add(this.treatMesh)
     // ---- The patients: the ones before the link's are already better, on the bench ----
@@ -361,7 +361,7 @@ export class VetClinic extends Stage {
           P.rbox(wide, 0.06, 0.36, 0.03, '#FFFFFF', { at: [0.05, y - 0.03, z] }),
           P.box(wide, 0.05, 0.03, PAL.lavenderDark, { at: [0.05, y - 0.01, z + 0.18] }),
           ...[-1, 1].map((sx) => P.cyl(0.025, 0.025, y - 0.06, '#D8D2E6', { at: [0.05 + sx * (wide / 2 - 0.08), (y - 0.06) / 2, z - 0.1] })),
-        ]), this.bag, 2)
+        ]), this.bag)
         this.boards.set(key, b)
         this.scene.add(b)
       }
@@ -585,10 +585,9 @@ export class VetClinic extends Stage {
   /** The point on the patient's surface under the tip (for suds), in its part's local space. */
   private surface(p: Patient, z: Zone) {
     this.ray.setFromCamera(this.ndc(this.tip.x, this.tip.y), this.rig.camera)
-    // (Not the ink outlines: they draw their back faces, which would put the suds on the far side, inside.)
     const hit = this.ray.intersectObject(p.rig.root, true).find((h) => {
       const m = (h.object as Mesh).material
-      return h.object.visible && !Array.isArray(m) && m.side !== BackSide
+      return h.object.visible && !Array.isArray(m)
     })
     const world = hit ? hit.point.clone() : p.zoneWorld(z, new Vector3()).add(new Vector3(0, 0, z.r * 0.8))
     const part = PART_OF[z.id]
@@ -994,7 +993,7 @@ export class VetClinic extends Stage {
   private daddyBow(color: string) {
     this.daddy.bow?.removeFromParent()
     const r = this.nick.rig
-    const b = solid(buildBowGeometry(color, 1.3), this.bag, 2)
+    const b = solid(buildBowGeometry(color, 1.3), this.bag)
     b.position.set(0.4 * r.face.R, r.face.headY + 1.0 * r.face.R, 0.2 * r.face.R)
     b.rotation.z = -0.4
     r.head.add(b)
@@ -1007,7 +1006,7 @@ export class VetClinic extends Stage {
   private daddyBand(color: string) {
     if (this.daddy.band) return
     const r = this.nick.rig
-    const b = solid(merge([P.torus(r.face.R * 1.02, r.face.R * 0.12, color, { at: [0, r.face.headY + 0.3 * r.face.R, 0], rot: [Math.PI / 2 + 0.15, 0, 0] })]), this.bag, 2)
+    const b = solid(merge([P.torus(r.face.R * 1.02, r.face.R * 0.12, color, { at: [0, r.face.headY + 0.3 * r.face.R, 0], rot: [Math.PI / 2 + 0.15, 0, 0] })]), this.bag)
     r.head.add(b)
     this.daddy.band = b
     this.play(sfx.wrap)

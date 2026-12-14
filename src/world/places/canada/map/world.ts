@@ -25,7 +25,6 @@ import { CameraRig, type Shot } from '../../../engine3d/camera'
 import type { FilmActor } from '../../../engine3d/characters/actor'
 import { Bag } from '../../../engine3d/dispose'
 import { blobShadow } from '../../../engine3d/geo'
-import { setOutlineResolution } from '../../../engine3d/outline'
 import { Particles } from '../../../engine3d/particles'
 import type { RoamState } from '../../../engine3d/roam'
 import { makeLights } from '../../../engine3d/toon'
@@ -478,7 +477,6 @@ export class CanadaMapWorld implements World3D {
     this.h = h
     this.top = top
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     // A phone held upright keeps north up (turning the board sideways put the Pacific at the top): it looks from a
     // little east of south and a little higher, so the board reads as a toy on a table. An iPad held upright looks
     // along the country from its south-east corner, so the long board fills it; a wide screen looks from the south.

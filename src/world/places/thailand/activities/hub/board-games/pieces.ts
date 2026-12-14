@@ -87,7 +87,7 @@ export class Piece {
     parts: BufferGeometry[],
     id: string,
   ) {
-    this.body.add(toy((parts), bag, 1.5))
+    this.body.add(toy((parts), bag))
     this.root.add(this.body)
     // Its shade stays on the ground while it hops.
     this.root.add(shadows(bag, [[0, 0, 0.026, 0.05]]))

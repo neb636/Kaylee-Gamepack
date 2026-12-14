@@ -51,10 +51,10 @@ export class PierStop implements BayPart {
     const { bag, scene } = bay
     this.ribbons = ribbons?.slice(0, 3) ?? []
     // ---- The basket, its six ribbon rolls, and the garland on a banana leaf ----
-    scene.add(solid(merge([P.cyl(0.62, 0.5, 0.3, '#D9A86C', { at: [BASKET.x, BASKET.y + 0.15, BASKET.z], scale: [1, 1, 0.9] }, 16), P.torus(0.6, 0.05, '#C48F55', { at: [BASKET.x, BASKET.y + 0.3, BASKET.z], rot: [Math.PI / 2, 0, 0], scale: [1, 0.9, 1] })]), bag, 2))
+    scene.add(solid(merge([P.cyl(0.62, 0.5, 0.3, '#D9A86C', { at: [BASKET.x, BASKET.y + 0.15, BASKET.z], scale: [1, 1, 0.9] }, 16), P.torus(0.6, 0.05, '#C48F55', { at: [BASKET.x, BASKET.y + 0.3, BASKET.z], rot: [Math.PI / 2, 0, 0], scale: [1, 0.9, 1] })]), bag))
     COLORS.forEach((c, i) => {
       const g = new Group()
-      g.add(solid(merge([P.cyl(0.13, 0.13, 0.2, RIBBON_COLORS[c], { rot: [0, 0, Math.PI / 2] }, 14), P.cyl(0.05, 0.05, 0.22, '#FFFFFF', { rot: [0, 0, Math.PI / 2] }, 8), P.box(0.12, 0.012, 0.3, RIBBON_COLORS[c], { at: [0.03, -0.1, 0.16], rot: [0.5, 0, 0] })]), bag, 1.5))
+      g.add(solid(merge([P.cyl(0.13, 0.13, 0.2, RIBBON_COLORS[c], { rot: [0, 0, Math.PI / 2] }, 14), P.cyl(0.05, 0.05, 0.22, '#FFFFFF', { rot: [0, 0, Math.PI / 2] }, 8), P.box(0.12, 0.012, 0.3, RIBBON_COLORS[c], { at: [0.03, -0.1, 0.16], rot: [0.5, 0, 0] })]), bag))
       g.position.copy(rollAt(i))
       g.rotation.y = 0.3 * ((i % 3) - 1)
       scene.add(g)
@@ -68,7 +68,7 @@ export class PierStop implements BayPart {
     }
     buds.push(P.sphere(0.09, '#FFB43C', { at: [0.3, 0.06, 0] }, 10), P.sphere(0.075, PAL.hotpink, { at: [0.42, 0.06, 0.04] }, 10))
     buds.push(P.sphere(0.4, '#7CCB8C', { at: [0, 0, 0], scale: [1, 0.08, 0.7] }, 12))
-    this.garlandProp.add(solid(merge(buds), bag, 1.5))
+    this.garlandProp.add(solid(merge(buds), bag))
     this.garlandProp.position.copy(GARLAND_AT)
     scene.add(this.garlandProp)
     // Starting out on the water (a link past the pier): her ribbons and the garland are on the bow already.
@@ -140,7 +140,7 @@ export class PierStop implements BayPart {
     this.wiggle.set(c, 0)
     sfx.fwip()
     const g = new Group()
-    g.add(solid(P.box(0.12, 0.012, 0.6, RIBBON_COLORS[c], { at: [0, 0, -0.3] }), this.bay.bag, 1.5))
+    g.add(solid(P.box(0.12, 0.012, 0.6, RIBBON_COLORS[c], { at: [0, 0, -0.3] }), this.bay.bag))
     this.bay.scene.add(g)
     this.fly(g, rollAt(i), () => {
       this.ribbons = [...this.ribbons, c].slice(-3)

@@ -23,7 +23,7 @@ export const PELICAN = {
 
 const MOUTH = '#C9506B'
 const TONGUE = '#FF8FA8'
-/** The flight feathers at the end of each wing: soft charcoal plum, not black (the place's ink). */
+/** The flight feathers at the end of each wing: soft charcoal plum, not black. */
 const FLIGHT = '#4A4458'
 const BUTTON = '#FFFFFF'
 
@@ -151,18 +151,18 @@ function cloth(H: number, color: string, from: number, to: number, k: number) {
 export function pelicanBody(look: Look) {
   const H = look.height
   const leg = look.ear ?? '#FF9A52'
-  const outlined: BufferGeometry[] = []
+  const main: BufferGeometry[] = []
   const plain: BufferGeometry[] = []
-  outlined.push(sculpt(look.fur, 48, (p) => {
+  main.push(sculpt(look.fur, 48, (p) => {
     pear(p)
     p.set(p.x * BODY.rx * H, BODY.y * H + p.y * BODY.ry * H, p.z * BODY.rz * H)
   }))
   for (const s of [-1, 1]) {
     const x = s * 0.075 * H
     // The leg, a knobbly knee, and the foot: three toes fanned out with the web between them.
-    outlined.push(P.cyl(0.024 * H, 0.019 * H, 0.17 * H, leg, { at: [x, 0.1 * H, 0.012 * H] }, 24))
-    outlined.push(P.sphere(0.026 * H, leg, { at: [x, 0.085 * H, 0.012 * H], scale: [1, 0.8, 1] }, 24))
-    outlined.push(sculpt(leg, 36, (p) => {
+    main.push(P.cyl(0.024 * H, 0.019 * H, 0.17 * H, leg, { at: [x, 0.1 * H, 0.012 * H] }, 24))
+    main.push(P.sphere(0.026 * H, leg, { at: [x, 0.085 * H, 0.012 * H], scale: [1, 0.8, 1] }, 24))
+    main.push(sculpt(leg, 36, (p) => {
       // (A flat fan: narrow at the heel, wide at the toes, its front edge scalloped between them.)
       const front = Math.max(0, p.z)
       const fan = 0.42 + 0.62 * (p.z + 1) / 2
@@ -171,28 +171,28 @@ export function pelicanBody(look: Look) {
     }, { at: [x, 0.016 * H, 0.012 * H], rot: [0, s * 0.22, 0] }))
     for (const a of [-0.42, 0, 0.42]) {
       const turn = a + s * 0.22
-      outlined.push(P.capsule(0.013 * H, 0.085 * H, leg, { at: [x + Math.sin(turn) * 0.062 * H, 0.024 * H, 0.012 * H + Math.cos(turn) * 0.062 * H], rot: [Math.PI / 2, turn, 0], order: 'YXZ' }))
+      main.push(P.capsule(0.013 * H, 0.085 * H, leg, { at: [x + Math.sin(turn) * 0.062 * H, 0.024 * H, 0.012 * H + Math.cos(turn) * 0.062 * H], rot: [Math.PI / 2, turn, 0], order: 'YXZ' }))
     }
   }
   const o = look.outfit
   if (o) {
-    outlined.push(cloth(H, o.color, o.shorts ? -0.3 : -0.62, 1, 1.065))
+    main.push(cloth(H, o.color, o.shorts ? -0.3 : -0.62, 1, 1.065))
     if (o.shorts) {
-      outlined.push(cloth(H, o.shorts, -1, -0.2, 1.04))
-      for (const s of [-1, 1]) outlined.push(P.cyl(0.04 * H, 0.046 * H, 0.05 * H, o.shorts, { at: [s * 0.075 * H, 0.142 * H, 0.012 * H] }, 36))
+      main.push(cloth(H, o.shorts, -1, -0.2, 1.04))
+      for (const s of [-1, 1]) main.push(P.cyl(0.04 * H, 0.046 * H, 0.05 * H, o.shorts, { at: [s * 0.075 * H, 0.142 * H, 0.012 * H] }, 36))
     }
     if (o.kind === 'polo' || o.kind === 'shirt' || o.kind === 'blouse') {
       // The collar: a band round the bottom of the neck and two flaps lying open on the chest.
       const band = o.kind === 'blouse' ? '#FFFFFF' : o.color
-      outlined.push(P.torus(0.086 * H, 0.017 * H, band, { at: [0, 0.536 * H, 0.014 * H], rot: [Math.PI / 2 - 0.1, 0, 0], scale: [1, 1, 1.2] }))
-      for (const s of [-1, 1]) outlined.push(P.rbox(0.07 * H, 0.014 * H, 0.05 * H, 0.007 * H, band, { at: [s * 0.042 * H, 0.522 * H, 0.108 * H], rot: [0.75, s * -0.35, s * -0.3] }))
+      main.push(P.torus(0.086 * H, 0.017 * H, band, { at: [0, 0.536 * H, 0.014 * H], rot: [Math.PI / 2 - 0.1, 0, 0], scale: [1, 1, 1.2] }))
+      for (const s of [-1, 1]) main.push(P.rbox(0.07 * H, 0.014 * H, 0.05 * H, 0.007 * H, band, { at: [s * 0.042 * H, 0.522 * H, 0.108 * H], rot: [0.75, s * -0.35, s * -0.3] }))
       for (const y of [0.47, 0.415]) {
         const at = bodyAt(H, y, 0, 1.075)
         plain.push(P.sphere(0.01 * H, BUTTON, { at, scale: [1, 1, 0.5] }, 12))
       }
     }
   }
-  return { outlined, plain }
+  return { main, plain }
 }
 
 // ---- A wing (the rig's arm), hanging from its shoulder ----
@@ -249,17 +249,17 @@ export function pelicanHead(look: Look, f: { H: number; R: number; headY: number
   const pouch = mix(bill, look.ear ?? '#FF9A52', 0.3)
   const capped = !!look.extras?.some((e) => e === 'officer-cap' || e === 'cap' || e === 'sunhat' || e === 'spare-hat' || e === 'chef-hat' || e === 'scrub-cap')
 
-  const outlined: BufferGeometry[] = []
+  const main: BufferGeometry[] = []
   const plain: BufferGeometry[] = []
   // The head: a ball a little long front to back, with soft cheeks where the bill grows out of it.
-  outlined.push(sculpt(look.fur, 48, (p) => {
+  main.push(sculpt(look.fur, 48, (p) => {
     const cheek = Math.exp(-((p.y + 0.3) ** 2) / 0.16) * Math.max(0, p.z)
     p.set(p.x * (1 + 0.05 * cheek) * R, headY + p.y * R, p.z * (1.03 + 0.04 * cheek) * R)
   }))
   // The neck, from inside the collar up into the back of the head in a soft S: thick at the shoulders, slim in the
   // middle. (Head-local: the pivot is its bottom.)
   const spine = new CatmullRomCurve3([new Vector3(0, -0.08 * H, 0.03 * H), new Vector3(0, 0.015 * H, 0.004 * H), new Vector3(0, 0.1 * H, -0.04 * H), new Vector3(0, 0.185 * H, -0.045 * H), new Vector3(0, headY - 0.25 * R, -0.02 * H)])
-  outlined.push(sweep((t) => spine.getPoint(t), (t, a) => {
+  main.push(sweep((t) => spine.getPoint(t), (t, a) => {
     const r = (0.094 - 0.11 * t + 0.09 * t * t) * H
     return [Math.cos(a) * r, Math.sin(a) * r * 0.94]
   }, 20, 36, () => look.fur))
@@ -267,7 +267,7 @@ export function pelicanHead(look: Look, f: { H: number; R: number; headY: number
   const plumes: [number, number, number, number, number, number][] = capped
     ? [[-0.8, 0.5, -0.42, -0.95, 1.25, 0.5], [0.8, 0.5, -0.42, -0.95, -1.25, 0.5], [-0.84, 0.3, -0.36, -0.7, 1.75, 0.4], [0.84, 0.3, -0.36, -0.7, -1.75, 0.4]]
     : [[0, 0.9, -0.1, -0.5, 0, 0.52], [-0.16, 0.86, -0.22, -0.8, 0.25, 0.44], [0.16, 0.86, -0.22, -0.8, -0.25, 0.44], [0, 0.78, -0.42, -1.15, 0, 0.4]]
-  for (const [x, y, z, back, side, len] of plumes) outlined.push(feather(look.fur, len * R, 0.16 * R, 0.13 * R, place(at(x, y, z), back, 0, side), 0.8))
+  for (const [x, y, z, back, side, len] of plumes) main.push(feather(look.fur, len * R, 0.16 * R, 0.13 * R, place(at(x, y, z), back, 0, side), 0.8))
 
   // The bill: both halves swing on one hinge inside the cheeks. It points forward and a little down.
   const hinge = at(0, -0.34, 0.42)
@@ -309,5 +309,5 @@ export function pelicanHead(look: Look, f: { H: number; R: number; headY: number
   jawPlain.push(P.sphere(0.2 * R, TONGUE, { at: [0, tongueAt.y, tongueAt.z], rot: [slope, 0, 0], scale: [1, 0.2, 2.2] }, 24))
   const mouth = jawPath(0.5)
   const swing: BeakSwing = look.open ? { rest: [0.05, 0.17], talk: [0.2, 0.36] } : { rest: [0, 0], talk: [0.24, 0.48] }
-  return { outlined, plain, top, topPlain, jaw, jawPlain, hinge, swing, mouth: [0, mouth.y, mouth.z] as V3 }
+  return { main, plain, top, topPlain, jaw, jawPlain, hinge, swing, mouth: [0, mouth.y, mouth.z] as V3 }
 }

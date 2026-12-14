@@ -7,7 +7,7 @@
 //   reds, oranges, golds and spruce green where the trees are too far to build one by one
 // - the trail: a ribbon of packed dirt with a worn middle line, leaves fallen on it, banked berms, roots, rocks, the
 //   wooden kicker, grassy shoulders and the mossy island between the two ways
-// - the forest: thousands of spruces, maples and birches, outlined near the trail; ferns, mushrooms and boulders
+// - the forest: thousands of spruces, maples and birches; ferns, mushrooms and boulders
 // - the gondola: towers, cables, both stations and the cabins circling the lift, each swinging on its grip
 // - running water (the creek across the trail, the waterfall at the bottom) with its own little shader
 // - the sky dome, clouds, and three layers of far hills
@@ -354,7 +354,7 @@ export interface Forest {
   trees: TreeSpot[]
 }
 
-/** Thousands of trees on the mountain: built in chunks along the trail (the far ones plainer, without outlines). */
+/** Thousands of trees on the mountain: built in chunks along the trail (the far ones plainer). */
 export function buildForest(course: Course, keepOut: (x: number, z: number) => boolean, bag: Bag): Forest {
   const t = course.trail
   const r = rng(41)
@@ -414,11 +414,11 @@ export function buildForest(course: Course, keepOut: (x: number, z: number) => b
   const group = new Group()
   const meshes: Group[] = []
   for (const [, parts] of nearParts) {
-    const g = solid(merge(parts), bag, 1.6)
+    const g = solid(merge(parts), bag)
     group.add(g)
     meshes.push(g)
   }
-  for (const [, parts] of farParts) group.add(solid(merge(parts), bag, 0))
+  for (const [, parts] of farParts) group.add(solid(merge(parts), bag))
   return { group, meshes, trees }
 }
 
@@ -501,7 +501,7 @@ export function buildFalls(course: Course, mat: FlowMaterial, top: FlowMaterial,
     const p = t.spot(FALLS + 1.5, l)
     if (!notch) rocks.push(P.sphere(2.2, '#8CCB78', { at: [p.x, course.meadowY + tall + 0.2, p.z], scale: [1.4, 0.45, 1.3] }, 8))
   }
-  g.add(solid(merge(rocks), bag, 2))
+  g.add(solid(merge(rocks), bag))
   const back: { l: Vector3; r: Vector3; along: number }[] = []
   for (let i = 0; i <= 12; i++) {
     const s = FALLS + 34 - i * 2.8 - (i === 12 ? 2.2 : 0)
@@ -566,7 +566,6 @@ function cabinShape(color: string, bag: Bag) {
         post(-1.02, -0.92),
       ]),
       bag,
-      2,
     ),
   )
   return g
@@ -662,8 +661,8 @@ export class Gondola {
         const e = new Euler().setFromQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), d.normalize()))
         cable.push(P.cyl(0.05, 0.05, len + 0.05, '#5E5470', { at: [mid.x, mid.y, mid.z], rot: [e.x, e.y, e.z] }, 4))
       }
-    this.group.add(solid(merge(cable), bag, 0))
-    this.group.add(solid(merge(towerParts), bag, 2))
+    this.group.add(solid(merge(cable), bag))
+    this.group.add(solid(merge(towerParts), bag))
     this.group.add(this.stations(side, bag))
     const shapes = [PAL.hotpink, ...CAB_COLORS].map((color) => cabinShape(color, bag))
     for (let i = 0; i < GONDOLA_CABINS; i++) {
@@ -730,7 +729,7 @@ export class Gondola {
         { at: [b.x, by + 5, b.z], rot: [0, byaw, 0] },
       ),
     )
-    return solid(merge(parts), bag, 2.5)
+    return solid(merge(parts), bag)
   }
 
   /** A point on a line, `u` meters from the bottom (clamped). */
@@ -847,7 +846,7 @@ export function buildProps(course: Course, bag: Bag) {
     const lat = island(rs + len) + (half(rs + len) - island(rs + len)) / 2
     parts.push(P.sphere(0.5, '#A9A1BA', { at: at(rs + len + 0.3, lat - 1, course.ground(rs + len + 0.3, lat - 1) - 0.1), scale: [1.2, rh, 1] }, 8))
   }
-  return solid(merge(parts), bag, 1.8)
+  return solid(merge(parts), bag)
 }
 
 // ---------------------------------------------------------------- the sky and far away
@@ -901,7 +900,7 @@ export function buildClouds(center: { x: number; z: number }, bag: Bag) {
     const parts: BufferGeometry[] = []
     const n = 4 + Math.floor(r() * 3)
     for (let k = 0; k < n; k++) parts.push(P.sphere(5 + r() * 6, '#FFFFFF', { at: [k * 7 - n * 3.5, r() * 3, (r() - 0.5) * 6], scale: [1.3, 0.8, 1] }, 10))
-    const c = solid(merge(parts), bag, 2)
+    const c = solid(merge(parts), bag)
     c.position.set(center.x + (r() - 0.5) * 1400, 190 + r() * 120, center.z + (r() - 0.5) * 1600)
     c.userData.v = 2 + r() * 2
     clouds.push(c)

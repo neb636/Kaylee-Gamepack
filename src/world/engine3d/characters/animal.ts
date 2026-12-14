@@ -4,16 +4,14 @@
 //
 // Every character is the same chibi rig: a root at the feet (facing +z), a `body` group that squashes and leans, and
 // inside it the torso (legs, clothes, tail), a `head` pivot at the neck, and an arm pivot at each shoulder. The eyes
-// (to blink) and the mouth (to talk) are their own groups on the head. Each piece is one merged mesh plus one ink outline, which also draws
-// a line around the features that sit on top (a muzzle, a sleeve, an ear), like the concept pictures. Blush and the
-// shine in the eyes have no outline.
+// (to blink) and the mouth (to talk) are their own groups on the head. Each piece is one merged mesh.
 //
 // Sizes are fractions of the character's height H, so the same recipe makes Agong and little Putter; `chub` makes the
 // body rounder (Mom, and Jum the elephant).
 import { Color, CurvePath, Euler, Group, LineCurve3, Matrix4, Quaternion, TubeGeometry, Vector3, type BufferGeometry, type Mesh, type Object3D } from 'three'
 import type { Bag } from '../dispose'
 import { bake, blobShadow, P, solid, solidMix, type PartOpts, type V3 } from '../geo'
-import { outlineMaterial } from '../outline'
+import { canGlow } from '../glow'
 import { mooseAntler } from './moose'
 import { bellyPatch, beaverTail } from './beaver'
 import { raccoonHead, raccoonTail, raccoonTummy } from './raccoon'
@@ -323,9 +321,9 @@ function wornParts(id: Wearable, f: Frame, look: Look): WornParts {
 
 /** Builds a worn thing to add to a finished rig at runtime (Kaylee puts on her sun hat): a group for the head pivot
  *  and one for each arm pivot (null where there's nothing). `f` fits it to another head (the modelled Kaylee's). */
-export function buildWorn(look: Look, id: Wearable, bag: Bag, f = frameOf(look), px = look.height >= 1 ? 3 : 2.5): Worn {
+export function buildWorn(look: Look, id: Wearable, bag: Bag, f = frameOf(look)): Worn {
   const parts = wornParts(id, f, look)
-  const group = (lined: Parts, plain: Parts) => (lined.length || plain.length ? solidMix(lined, plain, bag, px) : null)
+  const group = (main: Parts, plain: Parts) => (main.length || plain.length ? solidMix(main, plain, bag) : null)
   return { head: group(parts.head, parts.headPlain), armL: group(parts.armL, []), armR: group(parts.armR, []), body: group(parts.body, parts.bodyPlain) }
 }
 
@@ -368,7 +366,6 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const f = frameOf(look, eye)
   const { H, R, headY, shoulder, eyeX, eyeY, eyeSize, lift, on, turnTo } = f
   const seaOtter = look.species === 'sea-otter'
-  const px = seaOtter ? 1.5 : H >= 1 ? 3 : 2.5
   const penguin = look.species === 'penguin'
   const pelican = look.species === 'pelican'
   const bird = look.species === 'hornbill' || look.species === 'tern' || look.species === 'hen'
@@ -402,7 +399,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const tailPlain: Parts = []
   /** Where the tail pivots (body-local): it wags from its root. */
   let tailRoot: V3 = [0, 0, 0]
-  /** A satchel's strap lying on the body (its outline only shows round the body's edge). */
+  /** A satchel's strap lying on the body (its glow only shows round the body's edge). */
   let strap: BufferGeometry | null = null
   const phone: Parts = []
   const phonePlain: Parts = []
@@ -427,12 +424,12 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   } else if (pelican) {
     // (pelican.ts: the pear body, legs and webbed feet, in clothes cut to fit them.)
     const b = pelicanBody(look)
-    torso.push(...b.outlined)
+    torso.push(...b.main)
     torsoPlain.push(...b.plain)
   } else if (look.species === 'hornbill') {
     // (hornbill.ts: the pear-shaped body, its bib, legs and feet, and her blouse cut to fit it.)
     const b = hornbillBody(look)
-    torso.push(...b.outlined)
+    torso.push(...b.main)
     torsoPlain.push(...b.plain)
   } else if (bird) {
     // A tern is a pale grey back with a white chest that wraps right round the front, on short red legs.
@@ -791,7 +788,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     case 'fox': {
       if (look.sculpted) {
         const face = foxHead(look, f)
-        head.push(...face.outlined)
+        head.push(...face.main)
         headPlain.push(...face.plain)
         mouth(face.mouth)
         // Without a hairdo (Gan, Ken), the same little tuft of fur on top as the plain fox, between the ears.
@@ -816,7 +813,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     }
     case 'buffalo': {
       const face = buffaloHead(look, f)
-      head.push(...face.outlined)
+      head.push(...face.main)
       headPlain.push(...face.plain)
       mouth(face.mouth)
       if (!look.hairdo) head.push(...[-0.15, 0.12].map((x) => P.sphere(0.25 * R, '#7A86B0', { at: [x * R, headY + 0.82 * R, 0.3 * R], scale: [1.2, 0.7, 1] })))
@@ -1011,7 +1008,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     case 'raccoon': {
       // (raccoon.ts: the wide head, ears, cheek ruffs, mask and ringed tail.)
       const face = raccoonHead(look, f)
-      head.push(...face.outlined)
+      head.push(...face.main)
       headPlain.push(...face.plain)
       mouth(face.mouth)
       tailRoot = [0, 0.18 * H, -0.15 * H * round[2]]
@@ -1020,7 +1017,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     }
     case 'sea-otter': {
       const face = seaOtterHead(look, f)
-      head.push(...face.outlined)
+      head.push(...face.main)
       headPlain.push(...face.plain)
       mouthAt = face.mouth
       rest.push(...face.smile)
@@ -1049,7 +1046,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     case 'pelican': {
       // (pelican.ts: the head on its long neck, the tuft, and the bill's two halves on their hinge.)
       const face = pelicanHead(look, f)
-      head.push(...face.outlined)
+      head.push(...face.main)
       headPlain.push(...face.plain)
       beakTop.push(...face.top)
       beakTopPlain.push(...face.topPlain)
@@ -1098,7 +1095,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     case 'hornbill': {
       // (hornbill.ts: the round head, crest, white throat and the big bill, which opens on its hinge when she talks.)
       const face = hornbillHead(look, f, !!look.extras?.some((e) => e === 'officer-cap' || e === 'cap'))
-      head.push(...face.outlined)
+      head.push(...face.main)
       headPlain.push(...face.plain)
       beakTop.push(...face.beakTop)
       beakTopPlain.push(...face.beakTopPlain)
@@ -1131,7 +1128,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     if (e === 'mailbag' && look.species === 'hornbill') {
       // (Cut to its own body, in hornbill.ts.)
       const b = hornbillSatchel(look)
-      torso.push(...b.outlined)
+      torso.push(...b.main)
       torsoPlain.push(...b.plain)
       strap = b.strap
     } else if (e === 'mailbag') {
@@ -1243,17 +1240,14 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   armL.position.set(-shoulder[0], shoulder[1], shoulder[2])
   armR.position.set(shoulder[0], shoulder[1], shoulder[2])
   root.add(blobShadow((penguin ? 0.3 : 0.2 * c) * H * 1.3, bag), body)
-  body.add(solidMix(torso, torsoPlain, bag, px), headPivot, armL, armR)
+  body.add(solidMix(torso, torsoPlain, bag), headPivot, armL, armR)
   if (strap) {
-    const g = solid(strap, bag, px)
-    const hull = g.children[1] as Mesh
-    hull.userData.hullBias = -STRAP_SINK * H
-    hull.material = outlineMaterial(px, undefined, -STRAP_SINK * H)
-    body.add(g)
+    body.add(solid(strap, bag))
+    canGlow(strap, { bias: -STRAP_SINK * H })
   }
-  const phoneGroup = phone.length ? solidMix(phone, phonePlain, bag, px) : null
+  const phoneGroup = phone.length ? solidMix(phone, phonePlain, bag) : null
   if (phoneGroup) body.add(phoneGroup)
-  headPivot.add(solidMix(head, headPlain, bag, px))
+  headPivot.add(solidMix(head, headPlain, bag))
   // The eyes pivot at eye height (a blink squashes them flat); the mouths sit at mouthAt.
   const eyeGroup = new Group()
   eyeGroup.position.y = headY + eyeY
@@ -1266,8 +1260,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const mouthGroup = new Group()
   const talk = new Group()
   for (const m of [mouthGroup, talk]) m.position.set(...mouthAt)
-  if (rest.length) mouthGroup.add(solidMix([], rest, bag, 0))
-  talk.add(solidMix([], [P.sphere(0.17 * R, MOUTH, { scale: [1.1, 0.9, 0.35] }), P.sphere(0.09 * R, TONGUE, { at: [0, -0.06 * R, 0.03 * R], scale: [1.3, 0.6, 0.5] })], bag, 0))
+  if (rest.length) mouthGroup.add(solidMix([], rest, bag))
+  talk.add(solidMix([], [P.sphere(0.17 * R, MOUTH, { scale: [1.1, 0.9, 0.35] }), P.sphere(0.09 * R, TONGUE, { at: [0, -0.06 * R, 0.03 * R], scale: [1.3, 0.6, 0.5] })], bag))
   talk.scale.setScalar(0.001)
   talk.visible = false
   // Lay both mouth poses along the slope below the moose's nostrils.
@@ -1289,11 +1283,11 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   }
   let beak: Rig['beak']
   if (jawAt) {
-    const top = pivoted(beakTop, jawAt, bag, px, beakTopPlain)
+    const top = pivoted(beakTop, jawAt, bag, beakTopPlain)
     const bottom = new Group()
     bottom.position.set(...jawAt)
     for (const p of [...jaw, ...jawPlain]) p.translate(-jawAt[0], -jawAt[1], -jawAt[2])
-    bottom.add(solidMix(jaw, jawPlain, bag, px))
+    bottom.add(solidMix(jaw, jawPlain, bag))
     headPivot.add(top, bottom)
     beak = {
       top,
@@ -1311,14 +1305,14 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   // pony's mane grows from the top of its head (a brush fluffs it up).
   let maneGroup: Group | null = null
   if (locks.length) {
-    maneGroup = pivoted(locks, look.species === 'pony' ? [0, headY + 0.6 * R, 0] : [0, headY + 0.5 * R, -0.6 * R], bag, px)
+    maneGroup = pivoted(locks, look.species === 'pony' ? [0, headY + 0.6 * R, 0] : [0, headY + 0.5 * R, -0.6 * R], bag)
     headPivot.add(maneGroup)
   }
-  armL.add(solidMix(arm.L, armPlain.L, bag, px))
-  armR.add(solidMix(arm.R, armPlain.R, bag, px))
+  armL.add(solidMix(arm.L, armPlain.L, bag))
+  armR.add(solidMix(arm.R, armPlain.R, bag))
   let tailGroup: Group | null = null
   if (tail.length) {
-    tailGroup = pivoted(tail, look.species === 'unicorn' ? [0, 0.29 * H, -0.15 * H] : tailRoot, bag, px, tailPlain)
+    tailGroup = pivoted(tail, look.species === 'unicorn' ? [0, 0.29 * H, -0.15 * H] : tailRoot, bag, tailPlain)
     body.add(tailGroup)
   }
   return { root, body, head: headPivot, eyes: eyeGroup, mouth: mouthGroup, talk, expression, open: (!!look.open || look.smile === 'teeth') && rest.length > 0, beak, armL, armR, tail: tailGroup, mane: maneGroup, height: H, radius: penguin ? 0.3 * H : 0.16 * H * c, phone: phoneGroup, face: { R, headY, mouth: mouthAt } }
@@ -1372,10 +1366,10 @@ function hairdo(h: NonNullable<Look['hairdo']>, f: Frame, head: Parts) {
 }
 
 /** Parts in a group that pivots at `at` (the parts stay where they were). */
-function pivoted(parts: Parts, at: V3, bag: Bag, px: number, plain: Parts = []) {
+function pivoted(parts: Parts, at: V3, bag: Bag, plain: Parts = []) {
   const g = new Group()
   g.position.set(...at)
   for (const p of [...parts, ...plain]) p.translate(-at[0], -at[1], -at[2])
-  g.add(solidMix(parts, plain, bag, px))
+  g.add(solidMix(parts, plain, bag))
   return g
 }

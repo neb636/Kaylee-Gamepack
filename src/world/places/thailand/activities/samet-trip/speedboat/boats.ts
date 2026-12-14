@@ -113,29 +113,29 @@ export function buildBoat(bag: Bag, stripe: string = PAL.hotpink) {
     // Two outboard motors at the stern.
     ...[-0.5, 0.5].flatMap((x) => [P.rbox(0.42, 0.75, 0.55, 0.12, '#5C5468', { at: [x, 0.95, STERN_Z - 0.35] }), P.box(0.12, 0.9, 0.16, '#3E3848', { at: [x, 0.2, STERN_Z - 0.45] })]),
   ]
-  body.add(solid(merge(parts), bag, 2.5))
+  body.add(solid(merge(parts), bag))
   // The wheel: `wheel.rotation.z` turns it on its column.
   const mount = new Group()
   mount.position.set(HELM.x, HELM.y, HELM.z)
   mount.rotation.x = HELM.tilt
   const wheel = new Group()
-  wheel.add(solid(merge([P.torus(HELM.r, 0.03, '#5C5468'), P.sphere(0.055, '#5C5468', { scale: [1, 1, 0.6] }, 14), ...[0, 1, 2].map((k) => P.cyl(0.018, 0.018, HELM.r, '#D8DEEA', { at: [Math.sin((k * Math.PI * 2) / 3) * HELM.r * 0.5, -Math.cos((k * Math.PI * 2) / 3) * HELM.r * 0.5, 0], rot: [0, 0, (k * Math.PI * 2) / 3] }, 8))]), bag, 2))
+  wheel.add(solid(merge([P.torus(HELM.r, 0.03, '#5C5468'), P.sphere(0.055, '#5C5468', { scale: [1, 1, 0.6] }, 14), ...[0, 1, 2].map((k) => P.cyl(0.018, 0.018, HELM.r, '#D8DEEA', { at: [Math.sin((k * Math.PI * 2) / 3) * HELM.r * 0.5, -Math.cos((k * Math.PI * 2) / 3) * HELM.r * 0.5, 0], rot: [0, 0, (k * Math.PI * 2) / 3] }, 8))]), bag))
   mount.add(wheel)
   body.add(mount)
   // The pink flag at the stern (it flutters). Its pole stands in a socket on the back corner of the left gunwale, out
   // past the end of the back bench, so it clears Mom's head and reaches all the way down to the boat.
   const flag = new Group()
   flag.position.set(-(HALF_W - 0.07), FLOOR + 0.42, STERN_Z + 0.12)
-  flag.add(solid(merge([P.cyl(0.07, 0.08, 0.14, '#D8DEEA', { at: [0, 0.07, 0] }, 8), P.cyl(0.03, 0.03, 2.3, '#D8DEEA', { at: [0, 1.15, 0] }, 6)]), bag, 2))
+  flag.add(solid(merge([P.cyl(0.07, 0.08, 0.14, '#D8DEEA', { at: [0, 0.07, 0] }, 8), P.cyl(0.03, 0.03, 2.3, '#D8DEEA', { at: [0, 1.15, 0] }, 6)]), bag))
   const cloth = new Group()
   cloth.position.y = 2.12
-  cloth.add(solid(P.box(0.02, 0.32, 0.5, PAL.pink, { at: [0, 0, -0.25] }), bag, 1.5))
+  cloth.add(solid(P.box(0.02, 0.32, 0.5, PAL.pink, { at: [0, 0, -0.25] }), bag))
   flag.add(cloth)
   body.add(flag)
   // The life ring on the side.
   const ring = new Group()
   ring.position.set(HALF_W + 0.02, FLOOR + 0.25, -1.6)
-  ring.add(solid(merge([P.torus(0.28, 0.08, '#FF8A2E', { rot: [0, Math.PI / 2, 0] }), ...[0, 1, 2, 3].map((k) => P.torus(0.28, 0.085, '#FFFFFF', { rot: [(k * Math.PI) / 2, Math.PI / 2, 0] }, 0.45))]), bag, 2))
+  ring.add(solid(merge([P.torus(0.28, 0.08, '#FF8A2E', { rot: [0, Math.PI / 2, 0] }), ...[0, 1, 2, 3].map((k) => P.torus(0.28, 0.085, '#FFFFFF', { rot: [(k * Math.PI) / 2, Math.PI / 2, 0] }, 0.45))]), bag))
   body.add(ring)
   return { root, tilt, body, flag, cloth, ring, wheel }
 }
@@ -261,11 +261,11 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
       ...[-1, 1].flatMap((s) => [-4.6, -0.4, 3.4].map((z) => P.torus(0.24, 0.1, '#3A3140', { at: [s * 2.12, 1.0, z], rot: [0, Math.PI / 2, 0] }))),
       ...[-1, 1].flatMap((s) => [-6.2, 1.6].flatMap((z) => [P.torus(0.26, 0.07, '#FF8A2E', { at: [s * 2.0, 2.3, z], rot: [0, Math.PI / 2, 0] }), ...[0, 1, 2, 3].map((k) => P.torus(0.26, 0.075, '#FFFFFF', { at: [s * 2.0, 2.3, z], rot: [(k * Math.PI) / 2, Math.PI / 2, 0] }, 0.45))])),
     ]
-    root.add(solid(merge(parts), bag, 2.5))
+    root.add(solid(merge(parts), bag))
     // The Thai flag: red, white, a wide blue middle, white, red.
     const flag = new Group()
     flag.position.set(-1.4, G + 2.3, -6.9)
-    flag.add(solid(merge([['#E8403F', 0.24], ['#FFFFFF', 0.12], ['#2F3E9C', 0], ['#FFFFFF', -0.12], ['#E8403F', -0.24]].map(([c, y], i) => P.box(0.02, i === 2 ? 0.24 : 0.12, 0.72, c as string, { at: [0, y as number, -0.38] }))), bag, 1.5))
+    flag.add(solid(merge([['#E8403F', 0.24], ['#FFFFFF', 0.12], ['#2F3E9C', 0], ['#FFFFFF', -0.12], ['#E8403F', -0.24]].map(([c, y], i) => P.box(0.02, i === 2 ? 0.24 : 0.12, 0.72, c as string, { at: [0, y as number, -0.38] }))), bag))
     root.add(flag)
     // Passengers on the benches facing out, and the captain at the wheel.
     // (A little bigger than life, so they read from her boat across the water.)
@@ -308,7 +308,7 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
       P.cyl(0.03, 0.03, 1.0, '#5C5468', { at: [0.32, 0.8, -2.86], rot: [Math.PI / 2 + 0.2, 0, 0] }, 8),
       P.cyl(0.03, 0.03, 0.3, '#5C5468', { at: [0.2, 0.9, -3.34], rot: [0, 0, Math.PI / 2] }, 8),
     ]
-    root.add(solid(merge(parts), bag, 2))
+    root.add(solid(merge(parts), bag))
     stand(0, 0.18, -2.6, 0, SEA_FOLK[6])
     sit(0, 0.56, 0.6, 0, SEA_FOLK[0])
     sit(0, 0.56, -0.9, 0, SEA_FOLK[4])
@@ -376,7 +376,6 @@ export function buildFlyFish(bag: Bag): FlyFishParts {
         P.prism([[0, 0], [-0.12, 0.07], [-0.1, 0]], 0.012, BACK, { at: [0, 0.08, -0.12], rot: [0, Math.PI / 2, 0] }),
       ]),
       bag,
-      1.5,
     ),
   )
   // A wing fin (in the x-z plane, reaching out along +x from its root): a long fan, rays along it.
@@ -390,7 +389,7 @@ export function buildFlyFish(bag: Bag): FlyFishParts {
       return P.box(r, 0.016, 0.012, '#5D8FD8', { at: [s * Math.cos(a) * r * 0.5, 0.008, Math.sin(a) * r * 0.5], rot: [0, -s * a, 0] })
     })
     const g = new Group()
-    g.add(solid(merge([P.prism(s < 0 ? [...shape].reverse() : shape, 0.01, '#BFE3FF', { rot: [Math.PI / 2, 0, 0] }), ...rays]), bag, 1.2))
+    g.add(solid(merge([P.prism(s < 0 ? [...shape].reverse() : shape, 0.01, '#BFE3FF', { rot: [Math.PI / 2, 0, 0] }), ...rays]), bag))
     return g
   }
   const wings = ([-1, 1] as const).map((s) => {
@@ -407,7 +406,7 @@ export function buildFlyFish(bag: Bag): FlyFishParts {
   })
   const tail = new Group()
   tail.position.z = -0.33
-  tail.add(solid(P.prism([[0, 0.02], [0.2, 0.15], [0.13, 0.01], [0.28, -0.19], [0, -0.03]], 0.012, SIDE, { rot: [0, Math.PI / 2, 0] }), bag, 1.2))
+  tail.add(solid(P.prism([[0, 0.02], [0.2, 0.15], [0.13, 0.01], [0.28, -0.19], [0, -0.03]], 0.012, SIDE, { rot: [0, Math.PI / 2, 0] }), bag))
   root.add(tail)
   root.visible = false
   return { root, wings, hind, tail }

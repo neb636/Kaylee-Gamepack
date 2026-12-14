@@ -56,21 +56,21 @@ function horn(s: number, R: number, headY: number) {
 export function buffaloHead(look: Look, f: Frame) {
   const { R, headY } = f
   const at = (x: number, y: number, z: number): V3 => [R * x, headY + R * y, R * z]
-  const outlined: BufferGeometry[] = [P.sphere(R, look.fur, { at: at(0, 0, 0), scale: HEAD }, 44)]
+  const main: BufferGeometry[] = [P.sphere(R, look.fur, { at: at(0, 0, 0), scale: HEAD }, 44)]
   const plain: BufferGeometry[] = []
   for (const s of [-1, 1]) {
-    outlined.push(horn(s, R, headY))
+    main.push(horn(s, R, headY))
     // A leaf of an ear sticking out under the horn, its tip drooping a little, pink inside.
     const ear = (q: Vector3) => {
       const t = (q.x * s + 1) / 2
       q.y *= 1.05 - 0.4 * t ** 1.6
       q.z *= 1 - 0.4 * t
     }
-    outlined.push(sculpt(look.fur, 32, ear, { at: at(s * 1.0, 0.1, -0.06), rot: [0, -s * 0.35, -s * 0.38], scale: [0.34 * R, 0.19 * R, 0.1 * R] }))
+    main.push(sculpt(look.fur, 32, ear, { at: at(s * 1.0, 0.1, -0.06), rot: [0, -s * 0.35, -s * 0.38], scale: [0.34 * R, 0.19 * R, 0.1 * R] }))
     plain.push(sculpt(look.ear ?? look.light, 24, ear, { at: at(s * 1.03, 0.095, 0.0), rot: [0, -s * 0.35, -s * 0.38], scale: [0.24 * R, 0.12 * R, 0.05 * R] }))
   }
   // The muzzle: a rounded pad, a little wider at the bottom than the top, sitting low on the face.
-  outlined.push(sculpt(look.light, 40, (p) => {
+  main.push(sculpt(look.light, 40, (p) => {
     p.x *= 1 - 0.12 * p.y
     p.z *= 1 - 0.15 * Math.max(0, p.y)
   }, { at: at(0, -0.37, 0.7), scale: [0.45 * R, 0.31 * R, 0.37 * R] }))
@@ -80,5 +80,5 @@ export function buffaloHead(look: Look, f: Frame) {
       p.x *= 1 + 0.2 * p.y
     }, { at: at(s * 0.15, -0.29, 1.035), rot: [-0.3, s * 0.32, s * 0.45], scale: [0.065 * R, 0.042 * R, 0.03 * R] }))
   }
-  return { outlined, plain, mouth: at(0, -0.53, 1.0) }
+  return { main, plain, mouth: at(0, -0.53, 1.0) }
 }

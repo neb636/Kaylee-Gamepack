@@ -57,7 +57,7 @@ export function buildPlinth(kit: Kit): Object3D {
     const r = 0.05 + rand() * 0.06
     parts.push(P.sphere(r, PEBBLES[i % PEBBLES.length], { at: [-halfW + 0.4 + rand() * (2 * halfW - 0.8), soilBottom + rand() * (soilTop - soilBottom), z0 + 0.04], scale: [1.2, 1, 0.45] }, 10))
   }
-  return scenery(kit, parts, 2)
+  return scenery(kit, parts)
 }
 
 const SKY = new Color(PAL.sky)

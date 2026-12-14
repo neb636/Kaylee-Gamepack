@@ -27,9 +27,6 @@ type KindId = keyof PlantKinds
 
 /** Ground tiles (m): each kind of plant is one InstancedMesh per tile, so the tiles out of view aren't drawn. */
 const TILE = 160
-/** Plants this close to the road (m) get the ink outline. */
-const INK = 40
-
 /** `span`: the part of the road she drives (s from, to); past it (the road running on) only the simple canopy. */
 export function buildForest(road: Road, field: HeightField, look: RoadLook, clears: Clear[], span: [number, number], bag: Bag): Group {
   const rand = rng(look.seed * 97 + 13)
@@ -51,8 +48,7 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
     c.offsetHSL((rand() - 0.5) * 0.03, 0, (rand() - 0.5) * 0.07)
     q.setFromAxisAngle(up, rand() * Math.PI * 2)
     const list = placed.get(id) ?? []
-    // (Outlined close to the road only: further off the ink would just be noise, and doubles the cost.)
-    list.push({ m: new Matrix4().compose(new Vector3(x, y - 0.15 * k, z), q, new Vector3(k, k * (0.9 + rand() * 0.2), k)), c, ink: field.dist(x, z) < INK })
+    list.push({ m: new Matrix4().compose(new Vector3(x, y - 0.15 * k, z), q, new Vector3(k, k * (0.9 + rand() * 0.2), k)), c })
     placed.set(id, list)
     return true
   }

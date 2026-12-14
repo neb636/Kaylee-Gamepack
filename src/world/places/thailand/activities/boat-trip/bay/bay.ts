@@ -25,7 +25,6 @@ import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../../engine3d/camera'
 import { Bag } from '../../../../../engine3d/dispose'
 import { TapMarker } from '../../../../../engine3d/marker'
-import { setOutlineResolution } from '../../../../../engine3d/outline'
 import { Particles } from '../../../../../engine3d/particles'
 import { photoCamera, snapPhoto } from '../../../../../engine3d/photo'
 import { applyBands, makeLights, PAL } from '../../../../../engine3d/toon'
@@ -797,14 +796,12 @@ export class Bay implements World3D {
     this.w = w
     this.h = h
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
 
   retune() {
     this.rig.fov = BAY_TUNE.fov
     applyBands()
-    setOutlineResolution(this.w, this.h)
     this.rig.refit()
   }
 
@@ -1202,7 +1199,7 @@ export class Bay implements World3D {
     }
   }
   /** The chase camera never ends up inside a rock tower (after a bonk the boat can turn its back to one): it slides in
-   *  along its view toward the boat until it's out (inside a tower's ink outline, the screen goes black). */
+   *  along its view toward the boat until it's out. */
   private unblockCamera() {
     const cam = this.rig.camera
     const p = cam.position

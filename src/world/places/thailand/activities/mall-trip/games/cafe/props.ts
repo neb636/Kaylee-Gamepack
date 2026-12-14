@@ -47,12 +47,12 @@ export function buildBlender(bag: Bag): Blender {
     // Little rubber feet and a white stripe round it.
     ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => P.sphere(0.025, PAL.ink, { at: [sx * 0.12, 0.01, sz * 0.11] }))),
     P.box(0.322, 0.025, 0.302, '#FFFFFF', { at: [0, BASE_H * 0.78, 0] }),
-  ]), bag, 2))
+  ]), bag))
   // The big pink button on the front, with a ring round it.
-  base.add(solid(merge([P.torus(0.062, 0.012, '#FFFFFF', { at: [0, BASE_H * 0.42, 0.151] })]), bag, 1.5))
+  base.add(solid(merge([P.torus(0.062, 0.012, '#FFFFFF', { at: [0, BASE_H * 0.42, 0.151] })]), bag))
   const button = new Group()
   button.position.set(0, BASE_H * 0.42, 0.15)
-  button.add(solid(merge([P.cyl(0.055, 0.058, 0.04, PAL.hotpink, { rot: [Math.PI / 2, 0, 0], at: [0, 0, 0.012] }, 24), P.sphere(0.02, '#FFC9E3', { at: [-0.018, 0.018, 0.034], scale: [1, 1, 0.4] })]), bag, 2))
+  button.add(solid(merge([P.cyl(0.055, 0.058, 0.04, PAL.hotpink, { rot: [Math.PI / 2, 0, 0], at: [0, 0, 0.012] }, 24), P.sphere(0.02, '#FFC9E3', { at: [-0.018, 0.018, 0.034], scale: [1, 1, 0.4] })]), bag))
   base.add(button)
 
   // ---- The jar ----
@@ -67,12 +67,12 @@ export function buildBlender(bag: Bag): Blender {
   jar.add(liquid)
   const blades = new Group()
   blades.position.y = y0 + 0.045
-  blades.add(solid(merge([P.box(0.13, 0.008, 0.03, '#D8D2E6', { rot: [0.4, 0, 0] }), P.box(0.03, 0.008, 0.13, '#D8D2E6', { rot: [0, 0, 0.4] }), P.cyl(0.015, 0.015, 0.03, '#A9A2C2', {})]), bag, 1))
+  blades.add(solid(merge([P.box(0.13, 0.008, 0.03, '#D8D2E6', { rot: [0.4, 0, 0] }), P.box(0.03, 0.008, 0.13, '#D8D2E6', { rot: [0, 0, 0.4] }), P.cyl(0.015, 0.015, 0.03, '#A9A2C2', {})]), bag))
   jar.add(blades)
   const chunks = new Group()
   chunks.position.y = y0 + 0.04
   jar.add(chunks)
-  // The collar it stands on, the rim and the handle (outlined), then the see-through glass over everything inside.
+  // The collar it stands on, the rim and the handle, then the see-through glass over everything inside.
   jar.add(solid(merge([
     P.cyl(JAR.r0 + 0.012, JAR.r0 + 0.02, 0.05, RIM, { at: [0, y0 + 0.02, 0] }, 24),
     P.torus(JAR.r1, 0.011, RIM, { at: [0, -y0, 0], rot: [Math.PI / 2, 0, 0] }),
@@ -84,14 +84,14 @@ export function buildBlender(bag: Bag): Blender {
     P.box(0.07, 0.035, 0.035, RIM, { at: [-JAR.r0 - 0.04, -0.1, 0] }),
     // Measuring marks up its side.
     ...[0.25, 0.5, 0.75].map((k) => P.box(0.035, 0.008, 0.006, RIM, { at: [JAR.r0 + (JAR.r1 - JAR.r0) * k - 0.02, y0 + JAR.h * k, 0.115 + k * 0.03] })),
-  ]), bag, 2))
+  ]), bag))
   const glassMesh = new Mesh(bag.add(P.cyl(JAR.r1, JAR.r0, JAR.h, '#fff', {}, 28)), glass(bag))
   glassMesh.renderOrder = 2
   jar.add(glassMesh)
 
   // ---- The lid: a pink cap with a knob ----
   const lid = new Group()
-  lid.add(solid(merge([P.cyl(JAR.r1 + 0.012, JAR.r1 + 0.012, 0.035, PAL.pink, { at: [0, 0.018, 0] }, 24), P.cyl(0.04, 0.05, 0.035, PAL.hotpink, { at: [0, 0.05, 0] }, 16), P.sphere(0.035, PAL.hotpink, { at: [0, 0.07, 0] })]), bag, 2))
+  lid.add(solid(merge([P.cyl(JAR.r1 + 0.012, JAR.r1 + 0.012, 0.035, PAL.pink, { at: [0, 0.018, 0] }, 24), P.cyl(0.04, 0.05, 0.035, PAL.hotpink, { at: [0, 0.05, 0] }, 16), P.sphere(0.035, PAL.hotpink, { at: [0, 0.07, 0] })]), bag))
   return { base, button, jar, liquid, liquidMat, blades, chunks, lid }
 }
 
@@ -114,13 +114,13 @@ export function buildCup(bag: Bag): Cup {
   liquid.visible = false
   root.add(liquid)
   const ice = new Group()
-  ice.add(solid(merge([[-0.025, 0.05, 0.01, 0.3], [0.028, 0.08, -0.01, -0.4], [-0.01, 0.12, 0.02, 0.8]].map(([x, y, z, r]) => P.rbox(0.05, 0.05, 0.05, 0.012, '#DDF3FF', { at: [x, y, z], rot: [r, r * 0.7, 0] }))), bag, 1.2))
+  ice.add(solid(merge([[-0.025, 0.05, 0.01, 0.3], [0.028, 0.08, -0.01, -0.4], [-0.01, 0.12, 0.02, 0.8]].map(([x, y, z, r]) => P.rbox(0.05, 0.05, 0.05, 0.012, '#DDF3FF', { at: [x, y, z], rot: [r, r * 0.7, 0] }))), bag))
   ice.visible = false
   root.add(ice)
   // Whipped cream: a swirl of three puffs and a pink sprinkle on top.
   const cream = new Group()
   cream.position.y = CUP.h
-  cream.add(solid(merge([P.sphere(0.085, '#FFFDF8', { at: [0, 0.02, 0], scale: [1, 0.6, 1] }), P.sphere(0.06, '#FFFDF8', { at: [0, 0.07, 0], scale: [1, 0.75, 1] }), P.cone(0.04, 0.07, '#FFFDF8', { at: [0, 0.13, 0] }), P.sphere(0.02, PAL.hotpink, { at: [0.02, 0.17, 0.01] })]), bag, 1.5))
+  cream.add(solid(merge([P.sphere(0.085, '#FFFDF8', { at: [0, 0.02, 0], scale: [1, 0.6, 1] }), P.sphere(0.06, '#FFFDF8', { at: [0, 0.07, 0], scale: [1, 0.75, 1] }), P.cone(0.04, 0.07, '#FFFDF8', { at: [0, 0.13, 0] }), P.sphere(0.02, PAL.hotpink, { at: [0.02, 0.17, 0.01] })]), bag))
   cream.visible = false
   root.add(cream)
   const straw = buildStraw(bag)
@@ -128,9 +128,9 @@ export function buildCup(bag: Bag): Cup {
   straw.rotation.z = -0.22
   straw.visible = false
   root.add(straw)
-  root.add(solid(merge([P.torus(CUP.r1, 0.008, RIM, { at: [0, CUP.h, 0], rot: [Math.PI / 2, 0, 0] }), P.cyl(CUP.r0 + 0.004, CUP.r0 + 0.006, 0.018, RIM, { at: [0, 0.009, 0] }, 20)]), bag, 1.5))
+  root.add(solid(merge([P.torus(CUP.r1, 0.008, RIM, { at: [0, CUP.h, 0], rot: [Math.PI / 2, 0, 0] }), P.cyl(CUP.r0 + 0.004, CUP.r0 + 0.006, 0.018, RIM, { at: [0, 0.009, 0] }, 20)]), bag))
   // A white shine down its front.
-  root.add(solid(merge([P.box(0.012, CUP.h * 0.6, 0.004, '#FFFFFF', { at: [-0.04, CUP.h * 0.55, CUP.r1 - 0.004], rot: [0, 0, -0.05] })]), bag, 0))
+  root.add(solid(merge([P.box(0.012, CUP.h * 0.6, 0.004, '#FFFFFF', { at: [-0.04, CUP.h * 0.55, CUP.r1 - 0.004], rot: [0, 0, -0.05] })]), bag))
   const g = new Mesh(bag.add(P.cyl(CUP.r1, CUP.r0, CUP.h, '#fff', { at: [0, CUP.h / 2, 0] }, 20)), glass(bag, 0.42))
   g.renderOrder = 2
   root.add(g)
@@ -140,7 +140,7 @@ export function buildCup(bag: Bag): Cup {
 /** A pink-and-white striped straw, its bottom at the origin. */
 export function buildStraw(bag: Bag) {
   const g = new Group()
-  g.add(solid(merge([...Array.from({ length: 6 }, (_, i) => P.cyl(0.011, 0.011, 0.06, i % 2 ? '#FFFFFF' : PAL.hotpink, { at: [0, 0.03 + i * 0.06, 0] }, 10)), P.cyl(0.011, 0.011, 0.07, PAL.hotpink, { at: [0.03, 0.38, 0], rot: [0, 0, -1.0] }, 10)]), bag, 1.5))
+  g.add(solid(merge([...Array.from({ length: 6 }, (_, i) => P.cyl(0.011, 0.011, 0.06, i % 2 ? '#FFFFFF' : PAL.hotpink, { at: [0, 0.03 + i * 0.06, 0] }, 10)), P.cyl(0.011, 0.011, 0.07, PAL.hotpink, { at: [0.03, 0.38, 0], rot: [0, 0, -1.0] }, 10)]), bag))
   return g
 }
 
@@ -220,7 +220,7 @@ function tube(path: (t: number) => [number, number], radius: (t: number) => numb
 /** A thing on the tray (or a chunk in the jar), standing on the origin, about `size` tall. */
 export function buildItem(id: ItemId, bag: Bag): Group {
   const g = new Group()
-  const one = (parts: Parameters<typeof merge>[0], px = 2) => g.add(solid(merge(parts), bag, px))
+  const one = (parts: Parameters<typeof merge>[0]) => g.add(solid(merge(parts), bag))
   switch (id) {
     case 'mango': {
       // A plump, slightly curved mango lying on its side: golden with a red blush on the cheek facing her, green
@@ -237,8 +237,8 @@ export function buildItem(id: ItemId, bag: Bag): Group {
       const inner = new Group()
       sub.add(inner)
       inner.position.y = -H / 2
-      inner.add(solid(merge([geo, P.cyl(0.011, 0.015, 0.04, '#7A5A2A', { at: [0.005, H + 0.012, 0], rot: [0, 0, -0.15] }, 8), P.sphere(0.04, '#5FB95F', { at: [0.045, H + 0.03, 0], scale: [1.9, 0.4, 0.8], rot: [0, 0, -0.45] }, 10)]), bag, 2))
-      inner.add(solid(merge([P.sphere(0.022, '#FFF3C0', { at: [0.07, 0.17, 0.085], scale: [0.8, 1.7, 0.3], rot: [0, 0, 0.3] }, 8)]), bag, 0))
+      inner.add(solid(merge([geo, P.cyl(0.011, 0.015, 0.04, '#7A5A2A', { at: [0.005, H + 0.012, 0], rot: [0, 0, -0.15] }, 8), P.sphere(0.04, '#5FB95F', { at: [0.045, H + 0.03, 0], scale: [1.9, 0.4, 0.8], rot: [0, 0, -0.45] }, 10)]), bag))
+      inner.add(solid(merge([P.sphere(0.022, '#FFF3C0', { at: [0.07, 0.17, 0.085], scale: [0.8, 1.7, 0.3], rot: [0, 0, 0.3] }, 8)]), bag))
       sub.position.set(0.0, 0.11, 0)
       sub.rotation.z = 1.3
       g.add(sub)
@@ -270,7 +270,7 @@ export function buildItem(id: ItemId, bag: Bag): Group {
         return P.sphere(0.05, '#4CBF7F', { at: [Math.cos(a) * 0.065, H - 0.005, Math.sin(a) * 0.065], scale: [1.7, 0.3, 0.7], rot: [0, -a, 0.3 + (i % 2) * 0.25] }, 8)
       })
       one([geo, ...leaves, P.cyl(0.012, 0.014, 0.05, '#3FA36B', { at: [0, H + 0.02, 0], rot: [0, 0, 0.15] }, 8)])
-      g.add(solid(merge(seeds), bag, 0))
+      g.add(solid(merge(seeds), bag))
       break
     }
     case 'watermelon': {
@@ -281,7 +281,7 @@ export function buildItem(id: ItemId, bag: Bag): Group {
         P.prism(arc(0.15, 0.2), 0.074, '#F4FBE8', { at: [0, 0, 0] }),
         P.prism(arc(0.133, 0.2), 0.078, '#FF4B5C', { at: [0, 0, 0] }),
       ])
-      for (const [x, y, r] of [[-0.06, 0.1, 0.3], [0.06, 0.1, -0.3], [0, 0.06, 0], [-0.08, 0.15, 0.5], [0.08, 0.15, -0.5], [0, 0.14, 0]]) g.add(solid(merge([P.sphere(0.013, PAL.ink, { at: [x, y, 0.04], scale: [0.6, 1.1, 0.4], rot: [0, 0, r] }, 8)]), bag, 0))
+      for (const [x, y, r] of [[-0.06, 0.1, 0.3], [0.06, 0.1, -0.3], [0, 0.06, 0], [-0.08, 0.15, 0.5], [0.08, 0.15, -0.5], [0, 0.14, 0]]) g.add(solid(merge([P.sphere(0.013, PAL.ink, { at: [x, y, 0.04], scale: [0.6, 1.1, 0.4], rot: [0, 0, r] }, 8)]), bag))
       break
     }
     case 'banana': {
@@ -318,7 +318,7 @@ export function buildItem(id: ItemId, bag: Bag): Group {
       one([P.rbox(0.15, 0.2, 0.08, 0.02, '#F07F22', { at: [0, 0.1, 0] }), P.rbox(0.16, 0.035, 0.085, 0.012, '#C85A12', { at: [0, 0.2, 0] }), P.sphere(0.035, '#5FC98F', { at: [0, 0.1, 0.042], scale: [0.6, 1.2, 0.2], rot: [0, 0, 0.5] })])
       break
     case 'ice':
-      one([[-0.05, 0.035, 0, 0.2], [0.05, 0.035, 0.01, -0.3], [0, 0.1, 0, 0.6]].map(([x, y, z, r]) => P.rbox(0.075, 0.075, 0.075, 0.018, '#D8F1FF', { at: [x, y, z], rot: [r, r, 0] })), 1.5)
+      one([[-0.05, 0.035, 0, 0.2], [0.05, 0.035, 0.01, -0.3], [0, 0.1, 0, 0.6]].map(([x, y, z, r]) => P.rbox(0.075, 0.075, 0.075, 0.018, '#D8F1FF', { at: [x, y, z], rot: [r, r, 0] })))
       break
     case 'milk':
       // A little milk jug: white, a pink band, a spout on the right and a handle on the left (built round its middle).
@@ -338,7 +338,7 @@ export function buildItem(id: ItemId, bag: Bag): Group {
 /** The straw cup on the tray: a pot with a bunch of straws in it. */
 export function buildStrawPot(bag: Bag): Group {
   const g = new Group()
-  g.add(solid(merge([P.cyl(0.07, 0.06, 0.13, PAL.mint, { at: [0, 0.065, 0] }, 18)]), bag, 2))
+  g.add(solid(merge([P.cyl(0.07, 0.06, 0.13, PAL.mint, { at: [0, 0.065, 0] }, 18)]), bag))
   for (const [x, r] of [[-0.03, 0.18], [0, -0.05], [0.03, -0.22]]) {
     const s = buildStraw(bag)
     s.position.set(x, 0.05, 0)

@@ -65,7 +65,7 @@ function thatchTexture(bag: Bag) {
   const fit = (W * 0.62) / g.measureText('Baan Chang Café').width
   if (fit < 1) size *= fit
   g.font = `600 ${size}px ${font}`
-  // White letters standing off the thatch: a soft brown shadow under them, no outline.
+  // White letters standing off the thatch: a soft brown shadow under them.
   g.fillStyle = 'rgba(94, 66, 36, 0.55)'
   g.fillText('Baan Chang Café', W / 2 + 8, H * 0.54 + 12)
   g.fillStyle = '#FFFFFF'
@@ -76,7 +76,7 @@ function thatchTexture(bag: Bag) {
   return tex
 }
 
-/** The thatched band along the top of the wall: a thick ribbon following the arc and the swoop (outlined), its face
+/** The thatched band along the top of the wall: a thick ribbon following the arc and the swoop, its face
  *  painted with straw and the letters (so they follow the swoop too), and a ragged fringe of straw along both edges. */
 function thatchBand(bag: Bag) {
   const N = 48
@@ -138,7 +138,7 @@ function thatchBand(bag: Bag) {
     if (i % 2) fringe.push(P.cone(0.06, 0.16 + k * 0.04, k ? '#D9B47A' : '#B88F5C', { at: [x, y1 + 0.06, z], rot: [0, 0, (k - 1) * 0.3] }, 4))
   }
   const root = new Group()
-  root.add(solid(merge([bake(body, '#C49A62'), ...fringe]), bag, 2))
+  root.add(solid(merge([bake(body, '#C49A62'), ...fringe]), bag))
   const faceGeo = bag.add(new BufferGeometry())
   faceGeo.setAttribute('position', new Float32BufferAttribute(face, 3))
   faceGeo.setAttribute('normal', new Float32BufferAttribute(faceNor, 3))
@@ -193,7 +193,7 @@ function totem(bag: Bag, x: number, z: number, k: number) {
     else parts.push(P.torus(0.07, 0.022, '#FFFFFF', { at: [x, y + 0.15, z + 0.18] }), P.sphere(0.025, '#FFFFFF', { at: [x, y + 0.15, z + 0.2] }, 6))
   }
   parts.push(P.cone(0.22, 0.34, INK, { at: [x, 2.34, z] }, 12), P.sphere(0.06, PAL.gold, { at: [x, 2.54, z] }, 8))
-  const g = solid(merge(parts), bag, 2)
+  const g = solid(merge(parts), bag)
   g.userData.pick = `totem:${k}`
   return g
 }
@@ -224,7 +224,6 @@ export function buildEntrance(bag: Bag): Entrance {
         ...groundScatter(-14, 14, z - 12, z + 0.4, 9, 8, 30),
       ]),
       bag,
-      0,
     ),
   )
   // ---- The plank deck, its stumps, the driftwood tree, the pots ----
@@ -257,7 +256,6 @@ export function buildEntrance(bag: Bag): Entrance {
         P.cyl(0.24, 0.2, 0.3, '#6FCB7F', { at: [3.1, 0.15, z + 2.35] }, 12),
       ]),
       bag,
-      2,
     ),
   )
   // ---- The bamboo wall: upright poles along the arc (each with its nodes), the thatched band on top ----
@@ -271,7 +269,7 @@ export function buildEntrance(bag: Bag): Entrance {
     poles.push(P.cyl(0.075, 0.08, h, BAMBOO[i % 3], { at: [x, h / 2, pz] }, 8))
     for (const y of [0.55, 1.3]) poles.push(P.cyl(0.085, 0.085, 0.04, NODE, { at: [x, y + (i % 2) * 0.12, pz] }, 8))
   }
-  root.add(solid(merge(poles), bag, 1))
+  root.add(solid(merge(poles), bag))
   root.add(thatchBand(bag))
   root.add(motto(bag, 0.62, bandAt(0)[0] - 0.42))
   // ---- The totem posts either side of the deck (one at a time, so each can wobble on its own) ----
@@ -285,7 +283,7 @@ export function buildEntrance(bag: Bag): Entrance {
   const palms = []
   for (let i = -3; i <= 3; i++) for (let j = 0; j < 2; j++) palms.push(...oilPalm(i * 4 + (j % 2) * 2, z - 4.5 - j * 4.5, 5.6 + ((i + j) % 3) * 0.7, i * 0.8 + j, 0, j > 0))
   palms.push(...oilPalm(-8.5, z + 1.2, 6.4, 0.5), ...oilPalm(8.8, z + 0.6, 6.0, 1.7))
-  root.add(solid(merge(palms), bag, 2))
+  root.add(solid(merge(palms), bag))
   // ---- The songthaew (it drives in along the road) ----
   const songthaew = buildSongthaew(bag)
   songthaew.root.position.set(ROAD.x0, 0, ROAD.z)

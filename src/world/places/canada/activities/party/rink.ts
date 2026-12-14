@@ -321,7 +321,7 @@ export class RinkWorld extends Base3D implements World3D {
     }
 
     // The puck (a bit big, like a toy, with a pink ring under it so she always sees it).
-    this.puck.add(solid(merge([P.cyl(PUCK_R, PUCK_R, 0.13, '#2B2330', { at: [0, 0.065, 0] }, 20), P.cyl(PUCK_R * 0.6, PUCK_R * 0.6, 0.012, '#5A5470', { at: [0, 0.135, 0] }, 16)]), bag, 2))
+    this.puck.add(solid(merge([P.cyl(PUCK_R, PUCK_R, 0.13, '#2B2330', { at: [0, 0.065, 0] }, 20), P.cyl(PUCK_R * 0.6, PUCK_R * 0.6, 0.012, '#5A5470', { at: [0, 0.135, 0] }, 16)]), bag))
     scene.add(this.puck)
     const ringMat = bag.add(new MeshBasicMaterial({ color: PAL.hotpink, transparent: true, opacity: 0.8, depthWrite: false }))
     this.puckRing = new Mesh(bag.add(new TorusGeometry(PUCK_R * 1.8, 0.07, 6, 28)), ringMat)

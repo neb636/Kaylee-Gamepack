@@ -42,7 +42,7 @@ export function dressKart(kart: Kart, who: RacerId, bag: Bag): KartDress {
     parts.push(P.cyl(0.018, 0.018, 1.1, '#FFFFFF', { at: [-0.3, R + 0.75, -1.05] }, 6))
     flutter = new Group()
     flutter.position.set(-0.3, R + 1.22, -1.05)
-    flutter.add(solid(merge([P.prism([[0, 0.14], [0, -0.14], [-0.5, 0]], 0.02, PAL.hotpink, { rot: [0, -Math.PI / 2, 0] }), P.sphere(0.05, PAL.gold, { at: [0, 0, -0.16], scale: [0.4, 1, 1] }, 8)]), bag, 1.2))
+    flutter.add(solid(merge([P.prism([[0, 0.14], [0, -0.14], [-0.5, 0]], 0.02, PAL.hotpink, { rot: [0, -Math.PI / 2, 0] }), P.sphere(0.05, PAL.gold, { at: [0, 0, -0.16], scale: [0.4, 1, 1] }, 8)]), bag))
     kart.body.add(flutter)
   } else if (who === 'taeng') {
     // Planks along the sides (darker seams) with brass rivets at the ends.
@@ -65,7 +65,7 @@ export function dressKart(kart: Kart, who: RacerId, bag: Bag): KartDress {
       canopy.push(P.sphere(0.07, i % 2 ? '#FFFFFF' : '#FFD6E6', { at: [Math.cos(a) * 0.76, -0.16, Math.sin(a) * 0.76], scale: [1, 0.6, 1] }, 8))
     }
     // (No ribs: tilted sticks poked out through the canopy, Dad 2026-11-09.)
-    spin.add(solid(merge(canopy), bag, 1.5))
+    spin.add(solid(merge(canopy), bag))
     kart.body.add(spin)
   } else if (who === 'pao') {
     // A white envelope on each side, its flap a pink "V".
@@ -90,7 +90,7 @@ export function dressKart(kart: Kart, who: RacerId, bag: Bag): KartDress {
     parts.push(P.box(0.36, 0.035, 0.3, '#F2A93B', { at: [0, R + 0.35, 0.92], rot: [-0.25, 0, 0] }))
     for (const [x, d] of [[-0.12, 0.12], [0.02, 0.18], [0.14, 0.1]] as const) parts.push(P.capsule(0.03, d, '#F2A93B', { at: [x, R + 0.3 - d / 2, 1.07], rot: [0.25, 0, 0] }))
   }
-  kart.body.add(solidMix(parts, plain, bag, 1.5))
+  kart.body.add(solidMix(parts, plain, bag))
   return {
     update(t, speed) {
       if (flutter) flutter.rotation.y = Math.sin(t * (5 + speed * 14)) * (0.15 + speed * 0.3) - speed * 0.25

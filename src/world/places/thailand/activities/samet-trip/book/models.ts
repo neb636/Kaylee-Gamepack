@@ -1,11 +1,10 @@
-// The island's animals, built from code in the island's toy look (flat toon colors, ink outlines, big shiny eyes and a
+// The island's animals, built from code in the island's toy look (flat toon colors, big shiny eyes and a
 // little blush): the monitor lizard, the squirrel, the macaques, the mouse-deer, the hornbill, the flying fox, the reef
 // heron, a hermit crab, the parrotfish, the blue damselfish, the cuttlefish, a sea urchin and the coral. Each model faces
 // +z with its feet on y = 0 and hands back the parts that move (on their own pivots), so creatures.ts can bring it to
 // life. A few draw calls each: whatever doesn't move is merged.
 import { Group, InstancedMesh, Mesh, MeshToonMaterial, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
-import { makeHull } from '../../../../../engine3d/outline'
 import { merge, P, solid, solidMix } from '../../../../../engine3d/geo'
 import { PAL, toon, toonGradient } from '../../../../../engine3d/toon'
 
@@ -13,7 +12,7 @@ const INK = PAL.ink
 const BLUSH = '#FF9DB8'
 const HALF = Math.PI / 2
 
-/** Two big shiny eyes (ink with a white glint) and, if `blush`, two pink cheeks: plain parts (no outline). */
+/** Two big shiny eyes (ink with a white glint) and, if `blush`, two pink cheeks: plain parts. */
 function face(x: number, y: number, z: number, r: number, o: { blush?: [number, number, number]; spread?: number } = {}): BufferGeometry[] {
   const out: BufferGeometry[] = []
   for (const s of [1, -1]) {
@@ -62,7 +61,6 @@ export function monitorModel(bag: Bag): Model {
       ],
       [P.sphere(0.26, '#C6C496', { at: [0, 0.205, 0.02], scale: [0.78, 0.4, 1.4] }, 12), ...spots],
       bag,
-      2,
     ),
   )
   root.add(body)
@@ -72,18 +70,17 @@ export function monitorModel(bag: Bag): Model {
       [P.capsule(0.105, 0.12, OL, { at: [0, 0, 0.04], rot: [HALF, 0, 0] }), P.sphere(0.13, OL, { at: [0, 0.025, 0.24], scale: [0.95, 0.74, 1.55] }, 12)],
       [...face(0.082, 0.078, 0.31, 0.04, { blush: [0.1, 0.01, 0.31] }), P.sphere(0.012, INK, { at: [0.03, 0.05, 0.435] }, 5), P.sphere(0.012, INK, { at: [-0.03, 0.05, 0.435] }, 5), P.sphere(0.035, SP, { at: [0.05, 0.11, 0.15], scale: [1, 0.35, 1] }, 6), P.sphere(0.035, SP, { at: [-0.05, 0.11, 0.18], scale: [1, 0.35, 1] }, 6)],
       bag,
-      2,
     ),
   )
   const tongue = pivot([0, 0.0, 0.43])
-  tongue.add(solid(P.prism([[-0.012, 0], [0.012, 0], [0.012, 0.12], [0.038, 0.19], [0.008, 0.14], [0, 0.15], [-0.008, 0.14], [-0.038, 0.19], [-0.012, 0.12]], 0.012, '#FF6FA0', { rot: [HALF, 0, 0] }), bag, 0))
+  tongue.add(solid(P.prism([[-0.012, 0], [0.012, 0], [0.012, 0.12], [0.038, 0.19], [0.008, 0.14], [0, 0.15], [-0.008, 0.14], [-0.038, 0.19], [-0.012, 0.12]], 0.012, '#FF6FA0', { rot: [HALF, 0, 0] }), bag))
   tongue.scale.z = 0.001
   head.add(tongue)
   body.add(head)
   const tail = pivot([0, 0.26, -0.42])
-  tail.add(solid(P.cyl(0.065, 0.15, 0.78, OL, { at: [0, 0, -0.38], rot: [-HALF, 0, 0], scale: [1, 1, 0.75] }, 10), bag, 2))
+  tail.add(solid(P.cyl(0.065, 0.15, 0.78, OL, { at: [0, 0, -0.38], rot: [-HALF, 0, 0], scale: [1, 1, 0.75] }, 10), bag))
   const tip = pivot([0, -0.01, -0.74])
-  tip.add(solid(merge([P.cone(0.068, 0.72, OL, { at: [0, -0.02, -0.34], rot: [-HALF, 0, 0], scale: [1, 1, 0.75] }, 10), P.sphere(0.03, SP, { at: [0, 0.035, -0.1], scale: [1, 0.3, 1] }, 5)]), bag, 2))
+  tip.add(solid(merge([P.cone(0.068, 0.72, OL, { at: [0, -0.02, -0.34], rot: [-HALF, 0, 0], scale: [1, 1, 0.75] }, 10), P.sphere(0.03, SP, { at: [0, 0.035, -0.1], scale: [1, 0.3, 1] }, 5)]), bag))
   tail.add(tip)
   body.add(tail)
   return { root, parts: { body, head, tongue, tail, tip }, h: 0.55 }
@@ -107,7 +104,6 @@ export function squirrelModel(bag: Bag): Model {
       ],
       [P.sphere(0.12, CR, { at: [0, 0.15, 0.08], scale: [0.78, 0.92, 1] }, 12), P.sphere(0.07, CR, { at: [0, 0.3, 0.24], scale: [1.2, 0.8, 0.7] }, 10), P.sphere(0.022, '#E77A8E', { at: [0, 0.335, 0.275] }, 6), ...face(0.055, 0.365, 0.245, 0.03, { blush: [0.075, 0.31, 0.22] }), P.sphere(0.03, '#E9A9A0', { at: [0.07, 0.47, 0.13], scale: [0.6, 1, 0.4] }, 6), P.sphere(0.03, '#E9A9A0', { at: [-0.07, 0.47, 0.13], scale: [0.6, 1, 0.4] }, 6)],
       bag,
-      2,
     ),
   )
   root.add(body)
@@ -122,7 +118,6 @@ export function squirrelModel(bag: Bag): Model {
         P.sphere(0.07, '#E8C49A', { at: [0, 0.56, 0.02] }, 8),
       ]),
       bag,
-      2,
     ),
   )
   body.add(tail)
@@ -148,7 +143,6 @@ export function macaqueModel(bag: Bag): Model {
       ],
       [P.sphere(0.17, LT, { at: [0, 0.24, 0.07], scale: [0.85, 0.95, 0.8] }, 12)],
       bag,
-      2,
     ),
   )
   root.add(body)
@@ -164,16 +158,15 @@ export function macaqueModel(bag: Bag): Model {
       ],
       [P.sphere(0.055, '#E8A894', { at: [0, 0.065, 0.16], scale: [1.1, 0.8, 0.8] }, 8), P.sphere(0.012, INK, { at: [0.016, 0.075, 0.2] }, 5), P.sphere(0.012, INK, { at: [-0.016, 0.075, 0.2] }, 5), P.box(0.05, 0.008, 0.01, INK, { at: [0, 0.035, 0.195] }), ...face(0.048, 0.15, 0.165, 0.027, { blush: [0.085, 0.09, 0.15] }), P.sphere(0.07, '#B9A68A', { at: [0, 0.22, 0.09], scale: [1.3, 0.45, 0.7] }, 8)],
       bag,
-      2,
     ),
   )
   body.add(head)
   const arm = pivot([0.18, 0.38, 0.04])
-  arm.add(solid(merge([P.capsule(0.05, 0.2, FUR, { at: [0, -0.13, 0] }), P.sphere(0.05, FACE, { at: [0, -0.27, 0.02] }, 8)]), bag, 2))
+  arm.add(solid(merge([P.capsule(0.05, 0.2, FUR, { at: [0, -0.13, 0] }), P.sphere(0.05, FACE, { at: [0, -0.27, 0.02] }, 8)]), bag))
   arm.rotation.x = -0.5
   body.add(arm)
   const tail = pivot([0, 0.08, -0.18])
-  tail.add(solid(merge([P.capsule(0.035, 0.42, FUR, { at: [0.02, 0, -0.24], rot: [HALF, 0, 0.1] }), P.capsule(0.03, 0.26, FUR, { at: [0.16, 0.0, -0.46], rot: [HALF, 0, -1.2] })]), bag, 2))
+  tail.add(solid(merge([P.capsule(0.035, 0.42, FUR, { at: [0.02, 0, -0.24], rot: [HALF, 0, 0.1] }), P.capsule(0.03, 0.26, FUR, { at: [0.16, 0.0, -0.46], rot: [HALF, 0, -1.2] })]), bag))
   body.add(tail)
   return { root, parts: { body, head, arm, tail }, h: 0.85 }
 }
@@ -192,7 +185,6 @@ export function mouseDeerModel(bag: Bag): Model {
       [P.sphere(0.15, FUR, { at: [0, 0.33, 0.02], scale: [0.85, 0.82, 1.3] }, 14), P.sphere(0.15, FUR, { at: [0, 0.35, -0.1], scale: [0.95, 0.9, 1] }, 12), P.capsule(0.055, 0.1, FUR, { at: [0, 0.43, 0.17], rot: [0.6, 0, 0] }), ...legs],
       [P.sphere(0.06, '#FFF8EE', { at: [0, 0.29, 0.2], scale: [0.7, 1, 0.5] }, 8), P.capsule(0.012, 0.09, '#FFF8EE', { at: [0.04, 0.33, 0.2], rot: [0.3, 0, 0.2] }), P.capsule(0.012, 0.09, '#FFF8EE', { at: [-0.04, 0.33, 0.2], rot: [0.3, 0, -0.2] }), P.sphere(0.035, '#FFF8EE', { at: [0, 0.37, -0.25] }, 6)],
       bag,
-      2,
     ),
   )
   root.add(body)
@@ -202,7 +194,6 @@ export function mouseDeerModel(bag: Bag): Model {
       [P.sphere(0.085, FUR, { at: [0, 0.06, 0.04], scale: [0.85, 0.82, 1.15] }, 12), P.sphere(0.045, DK, { at: [0, 0.03, 0.13], scale: [0.9, 0.8, 1.1] }, 8), P.sphere(0.04, FUR, { at: [0.055, 0.14, -0.01], scale: [0.55, 1.1, 0.35] }, 8), P.sphere(0.04, FUR, { at: [-0.055, 0.14, -0.01], scale: [0.55, 1.1, 0.35] }, 8)],
       [...face(0.048, 0.085, 0.085, 0.03, { blush: [0.06, 0.035, 0.09] }), P.sphere(0.014, INK, { at: [0, 0.045, 0.175] }, 5), P.sphere(0.022, '#E8A9A0', { at: [0.055, 0.14, 0.0], scale: [0.5, 1, 0.3] }, 6), P.sphere(0.022, '#E8A9A0', { at: [-0.055, 0.14, 0.0], scale: [0.5, 1, 0.3] }, 6)],
       bag,
-      2,
     ),
   )
   body.add(head)
@@ -248,14 +239,13 @@ export function hornbillModel(bag: Bag): Model {
         ...face(0.07, 0.47, 0.22, 0.026),
       ],
       bag,
-      2,
     ),
   )
   root.add(body)
   const wl = pivot([0.13, 0.33, 0.05])
-  wl.add(solid(wing(1, 0.62, 0.36, BK, WH), bag, 1.5))
+  wl.add(solid(wing(1, 0.62, 0.36, BK, WH), bag))
   const wr = pivot([-0.13, 0.33, 0.05])
-  wr.add(solid(wing(-1, 0.62, 0.36, BK, WH), bag, 1.5))
+  wr.add(solid(wing(-1, 0.62, 0.36, BK, WH), bag))
   body.add(wl, wr)
   return { root, parts: { body, wl, wr }, h: 0.6 }
 }
@@ -282,14 +272,13 @@ export function flyingFoxModel(bag: Bag): Model {
       ],
       [...face(0.045, 0.61, 0.1, 0.024, { blush: [0.065, 0.555, 0.1] }), P.sphere(0.014, INK, { at: [0, 0.56, 0.205] }, 5)],
       bag,
-      2,
     ),
   )
   root.add(body)
   const wl = pivot([0.1, 0.42, 0])
-  wl.add(solid(wing(1, 0.75, 0.5, '#4A3632', null, true), bag, 1.5))
+  wl.add(solid(wing(1, 0.75, 0.5, '#4A3632', null, true), bag))
   const wr = pivot([-0.1, 0.42, 0])
-  wr.add(solid(wing(-1, 0.75, 0.5, '#4A3632', null, true), bag, 1.5))
+  wr.add(solid(wing(-1, 0.75, 0.5, '#4A3632', null, true), bag))
   body.add(wl, wr)
   return { root, parts: { body, wl, wr }, h: 0.75 }
 }
@@ -312,7 +301,6 @@ export function heronModel(bag: Bag): Model {
       ],
       [],
       bag,
-      2,
     ),
   )
   root.add(body)
@@ -322,14 +310,13 @@ export function heronModel(bag: Bag): Model {
       [P.capsule(0.045, 0.24, GR, { at: [0, 0.15, 0.03], rot: [0.25, 0, 0] }), P.sphere(0.075, GR, { at: [0, 0.32, 0.08] }, 12), P.cone(0.028, 0.26, '#D9B54C', { at: [0, 0.31, 0.25], rot: [HALF + 0.1, 0, 0] }, 8), P.capsule(0.012, 0.12, GR, { at: [0, 0.36, -0.03], rot: [-1.1, 0, 0] })],
       [P.sphere(0.03, '#F6F3EA', { at: [0, 0.27, 0.13], scale: [0.9, 0.6, 0.7] }, 8), ...face(0.05, 0.34, 0.12, 0.02)],
       bag,
-      2,
     ),
   )
   body.add(neck)
   const wl = pivot([0.12, 0.66, 0])
-  wl.add(solid(wing(1, 0.7, 0.4, GR, '#4B5670'), bag, 1.5))
+  wl.add(solid(wing(1, 0.7, 0.4, GR, '#4B5670'), bag))
   const wr = pivot([-0.12, 0.66, 0])
-  wr.add(solid(wing(-1, 0.7, 0.4, GR, '#4B5670'), bag, 1.5))
+  wr.add(solid(wing(-1, 0.7, 0.4, GR, '#4B5670'), bag))
   body.add(wl, wr)
   return { root, parts: { body, neck, wl, wr }, h: 1.05 }
 }
@@ -341,7 +328,7 @@ export function hermitModel(bag: Bag): Model {
   const RED = '#E0533F'
   const root = new Group()
   const shell = new Group()
-  shell.add(solid(merge([P.sphere(0.15, SH, { at: [0, 0.16, -0.03], scale: [0.95, 0.95, 1.15] }, 12), P.cone(0.12, 0.2, SH2, { at: [0, 0.3, -0.1], rot: [-0.7, 0, 0] }, 10), P.torus(0.13, 0.025, SH2, { at: [0, 0.16, -0.03], rot: [0.2, 0, 0] }), P.cone(0.06, 0.1, SH, { at: [0, 0.39, -0.17], rot: [-0.9, 0, 0] }, 8)]), bag, 2))
+  shell.add(solid(merge([P.sphere(0.15, SH, { at: [0, 0.16, -0.03], scale: [0.95, 0.95, 1.15] }, 12), P.cone(0.12, 0.2, SH2, { at: [0, 0.3, -0.1], rot: [-0.7, 0, 0] }, 10), P.torus(0.13, 0.025, SH2, { at: [0, 0.16, -0.03], rot: [0.2, 0, 0] }), P.cone(0.06, 0.1, SH, { at: [0, 0.39, -0.17], rot: [-0.9, 0, 0] }, 8)]), bag))
   root.add(shell)
   const legs = pivot([0, 0, 0])
   legs.add(
@@ -355,7 +342,6 @@ export function hermitModel(bag: Bag): Model {
       ],
       [P.sphere(0.026, INK, { at: [0.035, 0.23, 0.125] }, 6), P.sphere(0.026, INK, { at: [-0.035, 0.23, 0.125] }, 6), P.sphere(0.01, '#fff', { at: [0.042, 0.24, 0.145] }, 4), P.sphere(0.01, '#fff', { at: [-0.028, 0.24, 0.145] }, 4)],
       bag,
-      2,
     ),
   )
   root.add(legs)
@@ -377,12 +363,11 @@ export function parrotfishModel(bag: Bag): Model {
       ],
       [P.sphere(0.12, '#FF9A5C', { at: [0, -0.08, 0.04], scale: [0.62, 0.6, 1.6] }, 10), P.capsule(0.022, 0.1, '#FF79B6', { at: [0.1, 0.06, 0.14], rot: [0.6, 0, 0] }), P.capsule(0.022, 0.1, '#FF79B6', { at: [-0.1, 0.06, 0.14], rot: [0.6, 0, 0] }), ...face(0.09, 0.05, 0.19, 0.03, { blush: [0.1, -0.02, 0.18] })],
       bag,
-      2,
     ),
   )
   root.add(body)
   const tail = pivot([0, 0, -0.27])
-  tail.add(solid(P.prism([[0, 0], [0.18, -0.2], [0.2, -0.05], [0.18, 0.1], [0, 0], [-0.18, 0.1], [-0.2, -0.05], [-0.18, -0.2]].map(([a, b]) => [b, a]) as [number, number][], 0.025, '#FF8AC0', { rot: [0, HALF, 0] }), bag, 1.5))
+  tail.add(solid(P.prism([[0, 0], [0.18, -0.2], [0.2, -0.05], [0.18, 0.1], [0, 0], [-0.18, 0.1], [-0.2, -0.05], [-0.18, -0.2]].map(([a, b]) => [b, a]) as [number, number][], 0.025, '#FF8AC0', { rot: [0, HALF, 0] }), bag))
   body.add(tail)
   return { root, parts: { body, tail }, h: 0.4 }
 }
@@ -405,10 +390,7 @@ export function cuttlefishModel(bag: Bag): Model & { mat: MeshToonMaterial } {
   )
   const mesh = new Mesh(geo, mat)
   body.add(mesh)
-  const hull = makeHull(geo, 2)
-  bag.add(hull.geometry)
-  body.add(hull)
-  body.add(solid(merge([...[1, -1].map((s) => P.box(0.045, 0.02, 0.012, INK, { at: [s * 0.098, 0.04, 0.18], rot: [0, s * 0.5, 0] })), P.sphere(0.012, '#FFFFFF', { at: [0.085, 0.055, 0.19] }, 4), P.sphere(0.012, '#FFFFFF', { at: [-0.085, 0.055, 0.19] }, 4)]), bag, 0))
+  body.add(solid(merge([...[1, -1].map((s) => P.box(0.045, 0.02, 0.012, INK, { at: [s * 0.098, 0.04, 0.18], rot: [0, s * 0.5, 0] })), P.sphere(0.012, '#FFFFFF', { at: [0.085, 0.055, 0.19] }, 4), P.sphere(0.012, '#FFFFFF', { at: [-0.085, 0.055, 0.19] }, 4)]), bag))
   root.add(body)
   return { root, parts: { body }, h: 0.3, mat }
 }
@@ -435,7 +417,7 @@ export function urchinModel(bag: Bag): Model {
   }
   const root = new Group()
   const ball = new Group()
-  ball.add(solidMix([P.sphere(0.13, '#3B2A58', { at: [0, 0.1, 0], scale: [1, 0.8, 1] }, 12)], spines, bag, 2))
+  ball.add(solidMix([P.sphere(0.13, '#3B2A58', { at: [0, 0.1, 0], scale: [1, 0.8, 1] }, 12)], spines, bag))
   root.add(ball)
   return { root, parts: { ball }, h: 0.45 }
 }
@@ -473,7 +455,7 @@ export function coralModel(bag: Bag, seed = 1): Model {
   plain.push(P.cyl(0.95, 1.05, 0.06, '#F4E7CC', { at: [0, 0.0, 0] }, 14))
   const root = new Group()
   const patch = new Group()
-  patch.add(solidMix(parts, plain, bag, 1.5))
+  patch.add(solidMix(parts, plain, bag))
   root.add(patch)
   return { root, parts: { patch }, h: 0.7 }
 }
@@ -489,7 +471,7 @@ export function damselGeometry(): BufferGeometry {
   ])
 }
 
-/** A school of blue damselfish: one instanced mesh (one draw call; tiny under the water, so no outline). */
+/** A school of blue damselfish: one instanced mesh (one draw call; tiny under the water). */
 export function damselSchool(bag: Bag, n: number): InstancedMesh {
   const mat = toon('#ffffff', true)
   const m = bag.add(new InstancedMesh(bag.add(damselGeometry()), mat, n))

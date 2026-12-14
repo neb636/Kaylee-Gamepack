@@ -195,7 +195,7 @@ export function nurseLog(x: number, z: number, len: number, r: number, yaw: numb
   return parts
 }
 
-/** Little moss tufts and clover on the open ground (no ink: they're tiny). */
+/** Little moss tufts and clover on the open ground. */
 export function groundTufts(seed: number, n: number, area: [number, number, number, number], keep: (x: number, z: number) => boolean, y = 0): BufferGeometry[] {
   const R = rng(seed)
   const parts: BufferGeometry[] = []

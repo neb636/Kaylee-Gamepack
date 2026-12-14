@@ -31,11 +31,11 @@ export class FarmLife {
   constructor(bag: Bag) {
     for (let i = 0; i < 3; i++) {
       const c = DRAGON[i % DRAGON.length]
-      const body = solid(merge([P.cyl(0.012, 0.008, 0.2, c, { at: [0, 0, -0.06], rot: [Math.PI / 2, 0, 0] }, 6), P.sphere(0.024, c, { at: [0, 0, 0.05] }, 8), ...[-1, 1].map((s) => P.sphere(0.011, '#2B2330', { at: [s * 0.016, 0.01, 0.065] }, 6))]), bag, 1)
+      const body = solid(merge([P.cyl(0.012, 0.008, 0.2, c, { at: [0, 0, -0.06], rot: [Math.PI / 2, 0, 0] }, 6), P.sphere(0.024, c, { at: [0, 0, 0.05] }, 8), ...[-1, 1].map((s) => P.sphere(0.011, '#2B2330', { at: [s * 0.016, 0.01, 0.065] }, 6))]), bag)
       const wings = [-1, 1].flatMap((s) => [0.03, -0.01].map((z) => {
         const w = new Group()
         w.position.set(s * 0.01, 0.01, z)
-        w.add(solid(merge([P.sphere(0.05, '#F4FBFF', { at: [s * 0.06, 0, 0], scale: [1.4, 0.08, 0.32] }, 8)]), bag, 1))
+        w.add(solid(merge([P.sphere(0.05, '#F4FBFF', { at: [s * 0.06, 0, 0], scale: [1.4, 0.08, 0.32] }, 8)]), bag))
         return w
       }))
       const root = new Group()
@@ -49,11 +49,11 @@ export class FarmLife {
       const c = BUTTER[i]
       const wings = [-1, 1].map((s) => {
         const w = new Group()
-        w.add(solid(merge([P.sphere(0.05, c, { at: [s * 0.045, 0, 0.012], scale: [1, 0.12, 1.1] }, 8), P.sphere(0.034, c, { at: [s * 0.035, 0, -0.04], scale: [1, 0.12, 1] }, 8)]), bag, 1))
+        w.add(solid(merge([P.sphere(0.05, c, { at: [s * 0.045, 0, 0.012], scale: [1, 0.12, 1.1] }, 8), P.sphere(0.034, c, { at: [s * 0.035, 0, -0.04], scale: [1, 0.12, 1] }, 8)]), bag))
         return w
       })
       const root = new Group()
-      root.add(solid(merge([P.capsule(0.01, 0.06, '#6B5A7A', { rot: [Math.PI / 2, 0, 0] })]), bag, 1), ...wings)
+      root.add(solid(merge([P.capsule(0.01, 0.06, '#6B5A7A', { rot: [Math.PI / 2, 0, 0] })]), bag), ...wings)
       this.root.add(root)
       const f = FLOWERS[i]
       const at = new Vector3(...f)

@@ -1,7 +1,6 @@
-// The trip's toy props in the house's look (geo.ts parts, toon colors, ink outlines): everything Kaylee can pack, and
+// The trip's toy props in the house's look (geo.ts parts, toon colors): everything Kaylee can pack, and
 // her big pink suitcase, whose lid flaps, which bulges the fuller it gets and which rides along the whole trip (the
-// stairs, Aunty Sri's van, the x-ray belt). Each prop is one merged toy (two for the fan, whose blades spin), with an
-// ink line round its main shapes and none round the little shines, dots and blushes.
+// stairs, Aunty Sri's van, the x-ray belt). Each prop is one merged toy (two for the fan, whose blades spin).
 import { Group, type BufferGeometry } from 'three'
 import type { Bag } from '../../../engine3d/dispose'
 import { P, solidMix } from '../../../engine3d/geo'
@@ -16,9 +15,9 @@ const LENS = '#3A3350'
  *  the longtail). Sizes are toy-big (a 5-year-old's finger). */
 export function buildItem(id: string, bag: Bag): Group {
   const g = new Group()
-  const lined: BufferGeometry[] = []
+  const main: BufferGeometry[] = []
   const plain: BufferGeometry[] = []
-  const add = (...p: BufferGeometry[]) => lined.push(...p)
+  const add = (...p: BufferGeometry[]) => main.push(...p)
   const dot = (...p: BufferGeometry[]) => plain.push(...p)
   switch (id) {
     case 'sunhat': {
@@ -215,7 +214,7 @@ export function buildItem(id: string, bag: Bag): Group {
       dot(...[0, 1, 2, 3].map((i) => P.box(0.24, 0.006, 0.006, PAL.lavender, { at: [0, 0.3, 0.026], rot: [0, 0, (i * Math.PI) / 4] })), P.sphere(0.022, PAL.lavender, { at: [0, 0.3, 0.028], scale: [1, 1, 0.4] }, 10))
       const blades = new Group()
       blades.position.set(0, 0.3, 0.004)
-      blades.add(solidMix([0, 1, 2].map((i) => P.sphere(0.1, PAL.mint, { at: [Math.cos((i * TAU) / 3) * 0.055, Math.sin((i * TAU) / 3) * 0.055, 0], rot: [0, 0, (i * TAU) / 3], scale: [0.95, 0.45, 0.1] }, 12)).concat(P.sphere(0.025, PAL.hotpink, {}, 10)), [], bag, 1.5))
+      blades.add(solidMix([0, 1, 2].map((i) => P.sphere(0.1, PAL.mint, { at: [Math.cos((i * TAU) / 3) * 0.055, Math.sin((i * TAU) / 3) * 0.055, 0], rot: [0, 0, (i * TAU) / 3], scale: [0.95, 0.45, 0.1] }, 12)).concat(P.sphere(0.025, PAL.hotpink, {}, 10)), [], bag))
       blades.name = 'blades'
       g.add(blades)
       break
@@ -289,7 +288,7 @@ export function buildItem(id: string, bag: Bag): Group {
     default:
       add(P.rbox(0.2, 0.2, 0.2, 0.05, PAL.lavender, { at: [0, 0.1, 0] }))
   }
-  g.add(solidMix(lined, plain, bag, 2))
+  g.add(solidMix(main, plain, bag))
   return g
 }
 
@@ -360,7 +359,6 @@ export function buildSuitcase(bag: Bag): Suitcase {
         ...sticker('sun', [-w / 2 + 0.085, 0.13, d / 2 + 0.004], 0.04),
       ],
       bag,
-      2,
     ),
   )
   const lid = new Group()
@@ -381,7 +379,6 @@ export function buildSuitcase(bag: Bag): Suitcase {
       ],
       sticker('heart', [0.14, 0.101, d * 0.62], 0.075, [-Math.PI / 2, 0, 0]),
       bag,
-      2,
     ),
   )
   body.add(lid)

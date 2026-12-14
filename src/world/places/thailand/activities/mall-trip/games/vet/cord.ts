@@ -1,9 +1,8 @@
-// A bendy hose in the house's look (flat color, ink outline), for the stethoscope: a smooth tube through a few points
+// A bendy hose in the house's look (flat color), for the stethoscope: a smooth tube through a few points
 // that is rebuilt every frame in place, so it stretches from Kaylee's ears and chest to wherever she holds the chest
-// piece. One geometry feeds both the toon mesh and its outline (no welding needed: a tube's normals are already smooth).
+// piece.
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Group, Mesh, Vector3 } from 'three'
 import type { Bag } from '../../../../../../engine3d/dispose'
-import { outlineMaterial } from '../../../../../../engine3d/outline'
 import { toon } from '../../../../../../engine3d/toon'
 
 const SEG = 18
@@ -22,7 +21,7 @@ export class Cord {
   private n = new Vector3()
   private b = new Vector3()
 
-  constructor(bag: Bag, private radius: number, color: string, px = 2.5) {
+  constructor(bag: Bag, private radius: number, color: string) {
     const verts = (SEG + 1) * SIDES
     this.pos = new Float32Array(verts * 3)
     this.nor = new Float32Array(verts * 3)
@@ -44,10 +43,9 @@ export class Cord {
     this.geo.setIndex(index)
     bag.add(this.geo)
     const mesh = new Mesh(this.geo, toon('#ffffff', true))
-    const hull = new Mesh(this.geo, outlineMaterial(px))
     // Its bounds change every frame, so never cull it.
-    mesh.frustumCulled = hull.frustumCulled = false
-    this.group.add(mesh, hull)
+    mesh.frustumCulled = false
+    this.group.add(mesh)
     this.group.visible = false
   }
 

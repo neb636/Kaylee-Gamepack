@@ -7,7 +7,6 @@
 import { BufferAttribute, Color, ConeGeometry, CylinderGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Quaternion, Vector3, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { bake, type PartOpts } from '../../../../engine3d/geo'
-import { hullGeometry, instancedOutlineMaterial } from '../../../../engine3d/outline'
 import { joinParts, leafBlob, plantPart, tintedToon, type V3 } from '../../../../engine3d/plants'
 
 /** A tiny repeatable random (the same lake every time). */
@@ -72,11 +71,10 @@ function conifer(h: number, tiers: number, slim: number, seed: number, seg = 8) 
   return joinParts(parts)
 }
 
-/** A plant shape: how tall it is (m), its ink line, and its colors (one picked per plant, nudged a little). */
+/** A plant shape: how tall it is (m), and its colors (one picked per plant, nudged a little). */
 interface Kind {
   geo: BufferGeometry
   h: number
-  px: number
   colors: string[]
   /** Too small to show in the lake's reflection: left out of it (`userData.noMirror`). */
   small?: boolean
@@ -92,12 +90,12 @@ export const mirrorShape = (uuid: string) => liteShapes.get(uuid)
 export const SPRUCE_GREENS = ['#3F8E6E', '#4C9E78', '#357F63', '#2F7A5E', '#58A884', '#46927A', '#3C8A72', '#5AAE7E']
 
 function kinds() {
-  const spruce: Kind = { geo: conifer(9, 5, 0.27, 1), lite: conifer(9, 3, 0.27, 1, 5), h: 9, px: 1.5, colors: SPRUCE_GREENS }
-  const fir: Kind = { geo: conifer(11, 6, 0.17, 4, 7), lite: conifer(11, 3, 0.17, 4, 5), h: 11, px: 1.5, colors: ['#2E7461', '#36806A', '#2A6B5C', '#3F8A70', '#327866'] }
+  const spruce: Kind = { geo: conifer(9, 5, 0.27, 1), lite: conifer(9, 3, 0.27, 1, 5), h: 9, colors: SPRUCE_GREENS }
+  const fir: Kind = { geo: conifer(11, 6, 0.17, 4, 7), lite: conifer(11, 3, 0.17, 4, 5), h: 11, colors: ['#2E7461', '#36806A', '#2A6B5C', '#3F8A70', '#327866'] }
   // The larch: a soft spruce shape that turns gold (only a few, high up: a splash of color like the Nan forest's pink).
-  const larch: Kind = { geo: conifer(8, 4, 0.25, 7), lite: conifer(8, 3, 0.25, 7, 5), h: 8, px: 1.5, colors: ['#F2C14E', '#F5D06A', '#E9B648', '#F7C95C'] }
+  const larch: Kind = { geo: conifer(8, 4, 0.25, 7), lite: conifer(8, 3, 0.25, 7, 5), h: 8, colors: ['#F2C14E', '#F5D06A', '#E9B648', '#F7C95C'] }
   // The far forest up the slopes: three skirts, no line.
-  const far: Kind = { geo: conifer(9, 3, 0.3, 9, 6), lite: conifer(9, 2, 0.3, 9, 5), h: 9, px: 0, colors: ['#4C8E74', '#3F8268', '#5A9A7A', '#477F6C'] }
+  const far: Kind = { geo: conifer(9, 3, 0.3, 9, 6), lite: conifer(9, 2, 0.3, 9, 5), h: 9, colors: ['#4C8E74', '#3F8268', '#5A9A7A', '#477F6C'] }
   // An aspen: a white trunk with dark eyes, a lumpy round crown.
   const aspenParts: BufferGeometry[] = [plantPart(new CylinderGeometry(0.13, 0.18, 4.4, 6, 1, true), '#EEE9DF', 0, { at: [0, 2.2, 0] })]
   for (let i = 0; i < 2; i++) aspenParts.push(plantPart(new CylinderGeometry(0.19, 0.19, 0.12, 5, 1, true), '#4E4252', 0, { at: [0, 1 + i * 1.4, 0], rot: [0, i, 0], scale: [1, 1, 0.5] }))
@@ -106,11 +104,10 @@ function kinds() {
     leafBlob(1.15, '#E3EBDB', [0.95, 4.7, 0.3], [1, 1.15, 1], 4),
     leafBlob(1.1, '#DCE5D4', [-0.85, 4.8, -0.4], [1, 1.15, 1], 5),
   )
-  const aspen: Kind = { geo: joinParts(aspenParts), h: 7.2, px: 1.4, colors: ['#8CC762', '#9BD06A', '#7DBE5E', '#A6D774', '#F2D25E'] }
+  const aspen: Kind = { geo: joinParts(aspenParts), h: 7.2, colors: ['#8CC762', '#9BD06A', '#7DBE5E', '#A6D774', '#F2D25E'] }
   const shrub: Kind = {
     geo: joinParts([leafBlob(0.8, '#FFFFFF', [0, 0.7, 0], [1.2, 0.85, 1.1], 30, [6, 4]), leafBlob(0.62, '#E2EADA', [0.7, 0.5, 0.25], [1, 0.85, 1], 31, [5, 3]), leafBlob(0.58, '#DCE5D3', [-0.6, 0.45, -0.35], [1, 0.85, 1], 32, [5, 3])]),
     h: 1.5,
-    px: 1.3,
     small: true,
     colors: ['#5E9E62', '#6FAE66', '#4F9160', '#7BB86A'],
   }
@@ -125,7 +122,7 @@ function kinds() {
     weed.push(plantPart(new ConeGeometry(0.09, 0.5, 6), i % 2 ? '#FFFFFF' : '#F0E4EC', 1, { at: [Math.sin(a) * (r + lean * L), L + 0.18, Math.cos(a) * (r + lean * L)], rot: [lean, a, 0] }))
     weed.push(plantPart(new ConeGeometry(0.06, 0.3, 4), '#6FAE66', 0, { at: [Math.sin(a) * r * 0.6, 0.25, Math.cos(a) * r * 0.6], rot: [0.9, a + 1, 0], scale: [1, 1, 0.3] }))
   }
-  const fireweed: Kind = { geo: joinParts(weed), h: 1.4, px: 0, small: true, colors: ['#FF8FC8', '#F27BB8', '#FF9FD0', '#E86DB2', '#FFA8D8'] }
+  const fireweed: Kind = { geo: joinParts(weed), h: 1.4, small: true, colors: ['#FF8FC8', '#F27BB8', '#FF9FD0', '#E86DB2', '#FFA8D8'] }
   const blades: BufferGeometry[] = []
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * Math.PI * 2 + (i % 2) * 0.35
@@ -133,10 +130,10 @@ function kinds() {
     const L = 0.7 + (i % 4) * 0.1
     blades.push(plantPart(new ConeGeometry(0.05, L, 3), i % 2 ? '#FFFFFF' : '#E8EFD8', 1, { at: [Math.sin(a) * Math.sin(lean) * L * 0.5, Math.cos(lean) * L * 0.5, Math.cos(a) * Math.sin(lean) * L * 0.5], rot: [lean, a, 0], scale: [1, 1, 0.4] }))
   }
-  const tuft: Kind = { geo: joinParts(blades), h: 0.9, px: 0, small: true, colors: ['#9FD27C', '#8CC771', '#B2DA86', '#C9D98A'] }
+  const tuft: Kind = { geo: joinParts(blades), h: 0.9, small: true, colors: ['#9FD27C', '#8CC771', '#B2DA86', '#C9D98A'] }
   // Boulders and pebbles: faceted rock with a mossy or snowy top (`boulderGeometry`), tinted per rock.
-  const boulder: Kind = { geo: boulderGeometry(11, true), h: 1.2, px: 1.4, colors: ['#B6AEC4', '#A9A1BA', '#9E95B0', '#BDB6CA', '#A39BB4'] }
-  const pebble: Kind = { geo: boulderGeometry(23, false, 0), h: 1, px: 0, small: true, colors: ['#CFC8DA', '#BDB5CC', '#D8D2E2', '#B4ABC4', '#E2DCE8'] }
+  const boulder: Kind = { geo: boulderGeometry(11, true), h: 1.2, colors: ['#B6AEC4', '#A9A1BA', '#9E95B0', '#BDB6CA', '#A39BB4'] }
+  const pebble: Kind = { geo: boulderGeometry(23, false, 0), h: 1, small: true, colors: ['#CFC8DA', '#BDB5CC', '#D8D2E2', '#B4ABC4', '#E2DCE8'] }
   return { spruce, fir, larch, far, aspen, shrub, fireweed, tuft, boulder, pebble }
 }
 export type PlantKind = keyof ReturnType<typeof kinds>
@@ -192,23 +189,22 @@ export function rockPart(size: number, color: string, seed: number, o: PartOpts 
   return geo
 }
 
-/** Plants and rocks placed round the lake, then built as one InstancedMesh per kind (and an ink line for the near
- *  ones). The hulls are marked like engine hulls (`userData.hull`) and the small plants `userData.noMirror`, so the
- *  lake's reflection leaves them out. */
+/** Plants and rocks placed round the lake, then built as one InstancedMesh per kind. The small plants are marked
+ *  `userData.noMirror`, so the lake's reflection leaves them out. */
 export class Grove {
   private readonly K = kinds()
-  private readonly placed = new Map<PlantKind, { m: Matrix4; c: Color; ink: boolean }[]>()
+  private readonly placed = new Map<PlantKind, { m: Matrix4; c: Color }[]>()
   private readonly q = new Quaternion()
   private readonly up = new Vector3(0, 1, 0)
   constructor(private readonly rand: () => number) {}
-  /** A plant of `kind` standing at (x, y, z), `k` times its size, squashed or stretched `sy` tall, inked or not. */
-  add(kind: PlantKind, x: number, y: number, z: number, k: number, o: { sy?: number; ink?: boolean; color?: string; tilt?: V3 } = {}) {
+  /** A plant of `kind` standing at (x, y, z), `k` times its size, squashed or stretched `sy` tall. */
+  add(kind: PlantKind, x: number, y: number, z: number, k: number, o: { sy?: number; color?: string; tilt?: V3 } = {}) {
     const K = this.K[kind]
     const c = new Color(o.color ?? K.colors[Math.floor(this.rand() * K.colors.length)])
     c.offsetHSL((this.rand() - 0.5) * 0.025, 0, (this.rand() - 0.5) * 0.07)
     this.q.setFromAxisAngle(this.up, this.rand() * Math.PI * 2)
     const list = this.placed.get(kind) ?? []
-    list.push({ m: new Matrix4().compose(new Vector3(x, y - 0.12 * k, z), this.q, new Vector3(k, k * (o.sy ?? 0.9 + this.rand() * 0.2), k)), c, ink: (o.ink ?? true) && K.px > 0 })
+    list.push({ m: new Matrix4().compose(new Vector3(x, y - 0.12 * k, z), this.q, new Vector3(k, k * (o.sy ?? 0.9 + this.rand() * 0.2), k)), c })
     this.placed.set(kind, list)
   }
   count(kind: PlantKind) {
@@ -217,33 +213,21 @@ export class Grove {
   build(bag: Bag) {
     const root = new Group()
     const mat = tintedToon()
-    for (const [id, all] of this.placed) {
+    for (const [id, list] of this.placed) {
       const kind = this.K[id]
       const geo = bag.add(kind.geo)
-      for (const ink of [true, false]) {
-        const list = all.filter((p) => p.ink === ink)
-        if (!list.length) continue
-        const mesh = bag.add(new InstancedMesh(geo, mat, list.length))
-        list.forEach((p, i) => {
-          mesh.setMatrixAt(i, p.m)
-          mesh.setColorAt(i, p.c)
-        })
-        mesh.computeBoundingSphere()
-        mesh.userData.noMirror = !!kind.small
-        if (kind.lite) {
-          liteShapes.set(kind.lite.uuid, bag.add(kind.lite))
-          mesh.userData.mirrorGeo = kind.lite.uuid
-        }
-        root.add(mesh)
-        if (ink) {
-          const hull = bag.add(new InstancedMesh(bag.add(hullGeometry(kind.geo)), instancedOutlineMaterial(kind.px), list.length))
-          hull.instanceMatrix = mesh.instanceMatrix
-          hull.computeBoundingSphere()
-          hull.userData.hull = kind.px
-          hull.raycast = () => {}
-          root.add(hull)
-        }
+      const mesh = bag.add(new InstancedMesh(geo, mat, list.length))
+      list.forEach((p, i) => {
+        mesh.setMatrixAt(i, p.m)
+        mesh.setColorAt(i, p.c)
+      })
+      mesh.computeBoundingSphere()
+      mesh.userData.noMirror = !!kind.small
+      if (kind.lite) {
+        liteShapes.set(kind.lite.uuid, bag.add(kind.lite))
+        mesh.userData.mirrorGeo = kind.lite.uuid
       }
+      root.add(mesh)
     }
     for (const id of Object.keys(this.K) as PlantKind[])
       if (!this.placed.has(id)) {

@@ -41,7 +41,6 @@ import { Bag } from '../../../../../engine3d/dispose'
 import { Driver, type Feel } from '../../../../../engine3d/drive'
 import { FingerWheel } from '../../../../../engine3d/wheel'
 import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
-import { setOutlineResolution } from '../../../../../engine3d/outline'
 import { Particles } from '../../../../../engine3d/particles'
 import { applyBands, makeLights, PAL } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
@@ -397,9 +396,9 @@ export class KartRace implements World3D {
         g.translate(p.x, y, p.z)
         parts.push(g)
       }
-      if (parts.length === 32) rows.add(solid(merge(parts.splice(0)), this.bag, 2))
+      if (parts.length === 32) rows.add(solid(merge(parts.splice(0)), this.bag))
     }
-    if (parts.length) rows.add(solid(merge(parts), this.bag, 2))
+    if (parts.length) rows.add(solid(merge(parts), this.bag))
     return rows
   }
 
@@ -418,7 +417,7 @@ export class KartRace implements World3D {
       const cap = rand() < 0.6 ? PAL.pink : '#FFFFFF'
       parts.push(P.cyl(0.12 * k, 0.16 * k, 0.5 * k, PAL.cream, { at: [p.x, y + 0.25 * k, p.z] }, 8), P.sphere(0.42 * k, cap, { at: [p.x, y + 0.5 * k, p.z], scale: [1, 0.6, 1] }, 10))
     }
-    return solid(merge(parts), this.bag, 2)
+    return solid(merge(parts), this.bag)
   }
 
   /** A giant bouncy mushroom on the road: a squat pink cap with white spots on a short stem. */
@@ -433,7 +432,7 @@ export class KartRace implements World3D {
       const d = i === 6 ? 0 : r * 0.6
       parts.push(P.sphere(r * 0.16, '#FFFFFF', { at: [Math.cos(a) * d, 0.36 + r * 0.36 * Math.sqrt(1 - (d / r) ** 2) - 0.02, Math.sin(a) * d], scale: [1, 0.35, 1] }, 8))
     }
-    g.add(solid(merge(parts), this.bag, 2))
+    g.add(solid(merge(parts), this.bag))
     return g
   }
 
@@ -472,7 +471,7 @@ export class KartRace implements World3D {
       for (const side of [1, -1])
         for (let i = 0; i < 5; i++) parts.push(P.sphere(0.36, colors[i], { at: [side * (w + Math.cos(i * 1.3) * 0.5), H + 0.8 + (i % 3) * 0.45, Math.sin(i * 1.3) * 0.5], scale: [1, 1.15, 1] }, 10))
     }
-    g.add(solid(merge(parts), this.bag, 2))
+    g.add(solid(merge(parts), this.bag))
     return g
   }
 
@@ -522,14 +521,14 @@ export class KartRace implements World3D {
         const side = rand() < 0.5 ? 1 : -1
         const where = rand()
         // On a side, the nose or the back bumper.
-        // (Flat smears pressed onto the body, no outline: round lumps read as rocks, Dad 2026-11-09.)
+        // (Flat smears pressed onto the body: round lumps read as rocks, Dad 2026-11-09.)
         const r = 0.08 + rand() * 0.08
         const [at, scale]: [[number, number, number], [number, number, number]] =
           where < 0.55 ? [[side * 0.6, 0.44 + rand() * 0.16, -0.8 + rand() * 1.4], [0.18, 0.8, 1.5]] : where < 0.8 ? [[(rand() - 0.5) * 0.7, 0.53, 0.6 + rand() * 0.35], [1.5, 0.18, 1.1]] : [[(rand() - 0.5) * 0.9, 0.34, -1.16], [1.5, 0.9, 0.18]]
         parts.push(P.sphere(r, MUDDY[i % 3], { at, scale }, 10))
       }
       const g = new Group()
-      g.add(solid(merge(parts), this.bag, 0))
+      g.add(solid(merge(parts), this.bag))
       g.visible = false
       v.body.add(g)
       steps.push(g)
@@ -579,7 +578,7 @@ export class KartRace implements World3D {
     }
     const top = road.spotAt(st.s, side * (this.track.edge + 4.2))
     rocks.push(P.sphere(2.4, '#A7A1BD', { at: [top.x, y0 + 6, top.z], scale: [1.2, 0.8, 1.2] }, 10))
-    g.add(solid(merge(rocks), this.bag, 2))
+    g.add(solid(merge(rocks), this.bag))
     // The falling water down the rocks' face: a tall strip facing the road.
     const fallTex = this.waterTexture()
     const fallMat = this.bag.add(new MeshBasicMaterial({ map: fallTex, transparent: true, opacity: 0.9, side: DoubleSide, depthWrite: false }))
@@ -657,7 +656,7 @@ export class KartRace implements World3D {
         const a = (i / 6) * Math.PI * 2
         parts.push(P.sphere((1.1 + (i % 2) * 0.4) * k, PINKS[i % 3], { at: [-side * reach + Math.cos(a) * 1.2 * k, H + Math.sin(a * 2) * 0.4 * k, Math.sin(a) * 1.3 * k] }, 9))
       }
-      g.add(solid(merge(parts), this.bag, 2))
+      g.add(solid(merge(parts), this.bag))
       root.add(g)
       return g
     }
@@ -796,7 +795,6 @@ export class KartRace implements World3D {
     this.h = h
     this.wheel.setSize(w, h)
     this.rig.setSize(w, h, top)
-    setOutlineResolution(w, h)
     this.rig.setShot(this.shot(), true)
   }
 

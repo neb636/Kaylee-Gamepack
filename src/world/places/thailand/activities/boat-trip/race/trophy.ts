@@ -4,7 +4,6 @@
 import { CanvasTexture, Group, LatheGeometry, Mesh, MeshBasicMaterial, PlaneGeometry, Vector2, Vector3, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../engine3d/geo'
-import { makeHull } from '../../../../../engine3d/outline'
 import { PAL, toon } from '../../../../../engine3d/toon'
 import { RAINBOW } from './scenery'
 
@@ -45,9 +44,7 @@ export function buildTrophy(bag: Bag, size = 0.8): Group {
   ].map(([x, y]) => new Vector2(x * k, y * k))
   const cup = bag.add(new LatheGeometry(profile, 20))
   const cupMesh = new Mesh(cup, toon(GOLD))
-  const cupHull = makeHull(cup, 2)
-  bag.add(cupHull.geometry)
-  g.add(cupMesh, cupHull)
+  g.add(cupMesh)
   const parts: BufferGeometry[] = [
     // The base (two steps, pink and gold), the stem with a knob.
     P.rbox(0.42 * k, 0.1 * k, 0.42 * k, 0.03 * k, PAL.hotpink, { at: [0, 0.05 * k, 0] }),
@@ -61,7 +58,7 @@ export function buildTrophy(bag: Bag, size = 0.8): Group {
     ...[-1, 1].map((s) => P.sphere(0.06 * k, PAL.hotpink, { at: [s * 0.07 * k, 0.5 * k, 0.2 * k], scale: [1.3, 0.8, 0.6] }, 8)),
     P.sphere(0.035 * k, PAL.hotpink, { at: [0, 0.5 * k, 0.22 * k] }, 8),
   ]
-  g.add(solid(merge(parts), bag, 2))
+  g.add(solid(merge(parts), bag))
   // The plaque on the base's front: CHAMPION.
   const plaque = new Mesh(bag.add(new PlaneGeometry(0.3 * k, 0.075 * k)), bag.add(new MeshBasicMaterial({ map: label(bag, 'CHAMPION', 256, 64, PAL.hotpink, '#FFF4C8') })))
   plaque.position.set(0, 0.05 * k, 0.212 * k)
@@ -110,7 +107,7 @@ export function buildPodium(bag: Bag): Podium {
   }
   // Flower pots at the back corners (Mom and Dad stand at the front ends).
   for (const s of [-1, 1]) parts.push(P.cyl(0.4, 0.3, 0.6, '#FFC2A8', { at: [-4.6, 0.85, s * 5.2] }, 10), ...[0, 1, 2].map((k) => P.sphere(0.26, [PAL.hotpink, PAL.butter, PAL.lavenderDark][k], { at: [-4.6 + (k - 1) * 0.2, 1.3 + (k % 2) * 0.12, s * 5.2 + (k - 1) * 0.18] }, 8)))
-  root.add(solid(merge(parts), bag, 2))
+  root.add(solid(merge(parts), bag))
   // The numbers on the steps' fronts.
   heights.forEach((h, i) => {
     const n = new Mesh(bag.add(new PlaneGeometry(0.9, 0.9)), bag.add(new MeshBasicMaterial({ map: label(bag, String(i + 1), 64, 64, PAL.ink, colors[i]) })))
@@ -122,7 +119,7 @@ export function buildPodium(bag: Bag): Podium {
   const balloons = [-1, 1].map((s) => {
     const b = new Group()
     b.position.set(-4.2, 0.6, s * 5.6)
-    b.add(solid(merge([P.cyl(0.02, 0.02, 3.4, '#FFFFFF', { at: [0, 1.7, 0] }, 4), P.sphere(0.7, s < 0 ? PAL.hotpink : PAL.sky, { at: [0, 3.9, 0], scale: [1, 1.18, 1] }, 14)]), bag, 2))
+    b.add(solid(merge([P.cyl(0.02, 0.02, 3.4, '#FFFFFF', { at: [0, 1.7, 0] }, 4), P.sphere(0.7, s < 0 ? PAL.hotpink : PAL.sky, { at: [0, 3.9, 0], scale: [1, 1.18, 1] }, 14)]), bag))
     root.add(b)
     return b
   })

@@ -41,7 +41,7 @@ function curve(from: V3, through: V3, to: V3, width: number, color: string) {
 
 export function seaOtterHead(look: Look, { R, headY }: Frame) {
   const at = (x: number, y: number, z: number): V3 => [R * x, headY + R * y, R * z]
-  const outlined = [furShape(look, { at: at(0, 0, 0), scale: [1.12 * R, 0.96 * R, R] },
+  const main = [furShape(look, { at: at(0, 0, 0), scale: [1.12 * R, 0.96 * R, R] },
     (x, y, z) => smoothstep(0.02, 0.38, 0.31 * z - y + 0.11 * x * x))]
   const plain: BufferGeometry[] = [
     P.sphere(0.44 * R, look.light, { at: at(0, -0.52, 0.64), scale: [1.43, 0.73, 0.71] }, 24),
@@ -50,7 +50,7 @@ export function seaOtterHead(look: Look, { R, headY }: Frame) {
   ]
   const smile: BufferGeometry[] = []
   for (const s of [-1, 1]) {
-    outlined.push(P.sphere(0.162 * R, look.fur, { at: at(s * 1.08, 0.37, -0.025), scale: [0.88, 1, 0.68] }, 18))
+    main.push(P.sphere(0.162 * R, look.fur, { at: at(s * 1.08, 0.37, -0.025), scale: [0.88, 1, 0.68] }, 18))
     plain.push(
       P.sphere(0.101 * R, look.ear ?? look.dark, { at: at(s * 1.12, 0.37, 0.053), scale: [0.72, 0.93, 0.51] }, 14),
       P.sphere(0.37 * R, look.light, { at: at(s * 0.255, -0.285, 0.744), scale: [1.13, 0.7, 0.79] }, 24),
@@ -66,7 +66,7 @@ export function seaOtterHead(look: Look, { R, headY }: Frame) {
     }
     smile.push(curve([0, 0.05 * R, 0], [s * 0.105 * R, -0.045 * R, 0.02 * R], [s * 0.19 * R, -0.012 * R, 0.026 * R], 0.014 * R, '#684147'))
   }
-  return { outlined, plain, mouth: at(0, -0.52, 0.974), smile }
+  return { main, plain, mouth: at(0, -0.52, 0.974), smile }
 }
 
 export function seaOtterTail({ height: H, fur }: Look, root: V3) {

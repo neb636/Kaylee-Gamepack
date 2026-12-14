@@ -73,7 +73,6 @@ export class Carriage {
         ],
         [],
         bag,
-        1.6,
       ),
     )
     this.head.position.set(0, 1.68, 0.82)
@@ -92,7 +91,6 @@ export class Carriage {
         ],
         [...[-1, 1].map((s) => P.sphere(0.04, PAL.ink, { at: [s * 0.15, 0.05, 0.16] }, 8)), ...[-1, 1].map((s) => P.sphere(0.025, PAL.ink, { at: [s * 0.06, -0.24, 0.57] }, 6))],
         bag,
-        1.6,
       ),
     )
     for (const [x, z] of [
@@ -103,13 +101,13 @@ export class Carriage {
     ]) {
       const leg = new Group()
       leg.position.set(x, 0.86, z)
-      leg.add(solid(merge([P.cyl(0.075, 0.065, 0.74, HORSE, { at: [0, -0.37, 0] }, 8), P.cyl(0.095, 0.1, 0.13, HOOF, { at: [0, -0.8, 0] }, 8), P.cyl(0.085, 0.085, 0.1, '#FFFFFF', { at: [0, -0.68, 0] }, 8)]), bag, 1.4))
+      leg.add(solid(merge([P.cyl(0.075, 0.065, 0.74, HORSE, { at: [0, -0.37, 0] }, 8), P.cyl(0.095, 0.1, 0.13, HOOF, { at: [0, -0.8, 0] }, 8), P.cyl(0.085, 0.085, 0.1, '#FFFFFF', { at: [0, -0.68, 0] }, 8)]), bag))
       h.add(leg)
       this.legs.push(leg)
     }
     this.tail.position.set(0, 1.15, -0.78)
     h.add(this.tail)
-    this.tail.add(solid(P.capsule(0.09, 0.5, MANE, { at: [0, -0.3, -0.06], rot: [0.25, 0, 0] }), bag, 1.4))
+    this.tail.add(solid(P.capsule(0.09, 0.5, MANE, { at: [0, -0.3, -0.06], rot: [0.25, 0, 0] }), bag))
 
     // The carriage: a red body with a black trim, a bench up front for the driver, the folded hood behind.
     const cz = -2.65
@@ -127,7 +125,7 @@ export class Carriage {
       P.sphere(0.07, '#FFFFFF', { at: [0, 2.36, cz + 0.58] }, 8),
       P.torus(0.17, 0.06, PAL.butter, { at: [0, 1.88, cz + 0.6], rot: [Math.PI / 2, 0, 0] }),
     ]
-    r.add(solid(merge(body), bag, 1.6))
+    r.add(solid(merge(body), bag))
     for (const [x, z, rr] of [
       [-0.68, cz - 0.5, 0.55],
       [0.68, cz - 0.5, 0.55],
@@ -138,7 +136,7 @@ export class Carriage {
       g.position.set(x, rr, z)
       const parts: BufferGeometry[] = [P.torus(rr, 0.05, CARRIAGE_DARK, { rot: [0, Math.PI / 2, 0] }), P.sphere(0.08, GOLD, {}, 8)]
       for (let i = 0; i < 6; i++) parts.push(P.box(0.03, rr * 2, 0.04, GOLD, { rot: [(i / 6) * Math.PI, 0, 0] }))
-      g.add(solid(merge(parts), bag, 1.2))
+      g.add(solid(merge(parts), bag))
       r.add(g)
       this.wheels.push({ g, r: rr })
     }
@@ -220,7 +218,7 @@ export class Trumpet {
     this.root.position.set(TRUMPET.x, 0, TRUMPET.z)
     const stand: BufferGeometry[] = [P.cyl(0.42, 0.5, 0.18, '#E8443F', { at: [0, 0.09, 0] }, 14)]
     for (let i = 0; i < 6; i++) stand.push(P.cyl(0.08, 0.08, 0.3, i % 2 ? '#FFFFFF' : '#E8443F', { at: [0, 0.33 + i * 0.3, 0] }, 10))
-    this.root.add(solid(merge(stand), bag, 1.4))
+    this.root.add(solid(merge(stand), bag))
     this.horn.position.set(0, 2.05, 0)
     this.horn.rotation.set(0, -0.55, 0.38)
     this.root.add(this.horn)
@@ -234,12 +232,11 @@ export class Trumpet {
           P.cyl(0.05, 0.05, 0.4, PAL.ink, { at: [0, -0.2, 0] }, 6),
         ]),
         bag,
-        1.6,
       ),
     )
     this.bellG.position.set(1.05, 0, 0)
     this.horn.add(this.bellG)
-    this.bellG.add(solidMix([P.cyl(0.5, 0.14, 0.55, '#E8443F', { at: [0, 0, 0], rot: [0, 0, -Math.PI / 2] }, 18), P.torus(0.5, 0.05, GOLD, { at: [0.28, 0, 0], rot: [0, Math.PI / 2, 0] })], [P.cyl(0.44, 0.44, 0.02, '#9E2B30', { at: [0.27, 0, 0], rot: [0, 0, -Math.PI / 2] }, 18)], bag, 1.6))
+    this.bellG.add(solidMix([P.cyl(0.5, 0.14, 0.55, '#E8443F', { at: [0, 0, 0], rot: [0, 0, -Math.PI / 2] }, 18), P.torus(0.5, 0.05, GOLD, { at: [0.28, 0, 0], rot: [0, Math.PI / 2, 0] })], [P.cyl(0.44, 0.44, 0.02, '#9E2B30', { at: [0.27, 0, 0], rot: [0, 0, -Math.PI / 2] }, 18)], bag))
   }
   /** Where the sound comes out (the notes fly from here). */
   bellAt(out: Vector3) {
@@ -295,7 +292,6 @@ export class Fox {
         [P.capsule(0.21, 0.42, FOX, { at: [0, 0.48, 0], rot: [Math.PI / 2, 0, 0] }), P.sphere(0.19, '#FFFFFF', { at: [0, 0.5, 0.3], scale: [0.9, 1.1, 0.7] })],
         [],
         bag,
-        1.6,
       ),
     )
     this.head.position.set(0, 0.72, 0.36)
@@ -311,7 +307,6 @@ export class Fox {
         ],
         [P.sphere(0.04, PAL.ink, { at: [0, -0.04, 0.39] }, 8), ...[-1, 1].map((s) => P.sphere(0.032, PAL.ink, { at: [s * 0.09, 0.05, 0.17] }, 8))],
         bag,
-        1.6,
       ),
     )
     for (const [x, z] of [
@@ -322,13 +317,13 @@ export class Fox {
     ]) {
       const leg = new Group()
       leg.position.set(x, 0.38, z)
-      leg.add(solid(P.cyl(0.045, 0.04, 0.38, FOX_DARK, { at: [0, -0.19, 0] }, 6), bag, 1.2))
+      leg.add(solid(P.cyl(0.045, 0.04, 0.38, FOX_DARK, { at: [0, -0.19, 0] }, 6), bag))
       this.body.add(leg)
       this.legs.push(leg)
     }
     this.tail.position.set(0, 0.52, -0.3)
     this.body.add(this.tail)
-    this.tail.add(solid(merge([P.sphere(0.15, FOX, { at: [0, 0.05, -0.28], scale: [0.8, 0.8, 1.9] }), P.sphere(0.1, '#FFFFFF', { at: [0, 0.08, -0.56], scale: [1, 1, 1.2] })]), bag, 1.4))
+    this.tail.add(solid(merge([P.sphere(0.15, FOX, { at: [0, 0.05, -0.28], scale: [0.8, 0.8, 1.9] }), P.sphere(0.1, '#FFFFFF', { at: [0, 0.08, -0.56], scale: [1, 1, 1.2] })]), bag))
     this.root.scale.setScalar(1.3)
     this.root.visible = false
   }
@@ -520,7 +515,6 @@ export class Geese {
         ],
         [...[-1, 1].map((s) => P.sphere(0.06, '#FFFFFF', { at: [0.84, 0.18, s * 0.08], scale: [1.4, 0.8, 0.5] }, 8))],
         bag,
-        1.4,
       )
     for (const [dx, dz] of V) {
       const g = new Group()
@@ -530,7 +524,7 @@ export class Geese {
       for (const s of [-1, 1]) {
         const w = new Group()
         w.position.set(0.05, 0.12, s * 0.18)
-        w.add(solid(merge([P.rbox(0.5, 0.05, 0.85, 0.02, GOOSE, { at: [0, 0, s * 0.42] }), P.rbox(0.32, 0.055, 0.3, 0.02, GOOSE_DARK, { at: [-0.06, 0, s * 0.78] })]), bag, 1.2))
+        w.add(solid(merge([P.rbox(0.5, 0.05, 0.85, 0.02, GOOSE, { at: [0, 0, s * 0.42] }), P.rbox(0.32, 0.055, 0.3, 0.02, GOOSE_DARK, { at: [-0.06, 0, s * 0.78] })]), bag))
         g.add(w)
         wings.push(w)
       }

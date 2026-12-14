@@ -559,7 +559,7 @@ export class SaltHut extends Stage {
     })
   }
   private newLog() {
-    const o = solid(logGeo(), this.bag, 2)
+    const o = solid(logGeo(), this.bag)
     const w = this.woodAt
     o.position.set(w.x, 0.3, w.z)
     this.scene.add(o)

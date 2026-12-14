@@ -28,7 +28,7 @@ export class WantBubble {
 
   constructor(bag: Bag) {
     const face = new Group()
-    face.add(solid(merge([P.sphere(0.42, '#FFFFFF', { scale: [1, 0.95, 0.25] }, 18), P.cone(0.12, 0.26, '#FFFFFF', { at: [-0.12, -0.42, 0], rot: [0, 0, -0.5] }, 8)]), bag, 2.5))
+    face.add(solid(merge([P.sphere(0.42, '#FFFFFF', { scale: [1, 0.95, 0.25] }, 18), P.cone(0.12, 0.26, '#FFFFFF', { at: [-0.12, -0.42, 0], rot: [0, 0, -0.5] }, 8)]), bag))
     this.root.add(face)
     this.foods = { banana: banana(bag), cane: cane(bag) }
     this.foods.banana.position.set(0, 0.06, 0.12)

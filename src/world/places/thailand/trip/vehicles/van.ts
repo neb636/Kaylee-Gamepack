@@ -66,7 +66,7 @@ export function buildVan(bag: Bag): Van {
     ...[-1, 1].flatMap((s) => [-L / 2 + 0.12, -0.15, 0.95].map((z) => P.box(0.09, 0.98 + up, 0.1, BODY, { at: [s * (W / 2 - 0.05), 1.46 + up / 2, z] }))),
     ...[-1, 1].map((s) => P.box(0.09, ws, 0.1, BODY, { at: [s * (W / 2 - 0.05), wsAt()[1], wsAt(-0.02)[2]], rot: [-tilt, 0, 0] })),
   ]
-  body.add(solid(merge(parts), bag, 2))
+  body.add(solid(merge(parts), bag))
   // Big windows all round (see-through, so the family shows inside).
   const glassMat = bag.add(new MeshBasicMaterial({ color: GLASS, transparent: true, opacity: 0.3, depthWrite: false }))
   const glass = [
@@ -80,7 +80,7 @@ export function buildVan(bag: Bag): Van {
   const door = new Group()
   const doorAt: V3 = [W / 2 + 0.035, 0, 0.35]
   door.position.set(...doorAt)
-  door.add(solid(merge([P.rbox(0.05, 0.62, 1.0, 0.04, BODY, { at: [0, 0.66, 0] }), P.box(0.06, 0.07, 1.0, PAL.mint, { at: [0, 0.52, 0] }), P.box(0.07, 0.04, 0.16, TRIM, { at: [0.01, 0.82, -0.35] })]), bag, 2))
+  door.add(solid(merge([P.rbox(0.05, 0.62, 1.0, 0.04, BODY, { at: [0, 0.66, 0] }), P.box(0.06, 0.07, 1.0, PAL.mint, { at: [0, 0.52, 0] }), P.box(0.07, 0.04, 0.16, TRIM, { at: [0.01, 0.82, -0.35] })]), bag))
   door.add(new Mesh(bag.add(P.box(0.02, 0.82 + up, 0.96, '#FFFFFF', { at: [0, 1.44 + up / 2, 0] })), glassMat))
   body.add(door)
 
@@ -88,7 +88,7 @@ export function buildVan(bag: Bag): Van {
   for (const [x, z] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
     const w = new Group()
     w.position.set(x * (W / 2 - 0.12), 0.3, z * (L / 2 - 0.68))
-    w.add(solid(merge([P.torus(0.25, 0.1, PAL.ink, { rot: [0, Math.PI / 2, 0] }), P.cyl(0.13, 0.13, 0.08, '#EDEAF5', { rot: [0, 0, Math.PI / 2] }), P.box(0.1, 0.32, 0.05, PAL.mint, { at: [x * 0.03, 0, 0] })]), bag, 2))
+    w.add(solid(merge([P.torus(0.25, 0.1, PAL.ink, { rot: [0, Math.PI / 2, 0] }), P.cyl(0.13, 0.13, 0.08, '#EDEAF5', { rot: [0, 0, Math.PI / 2] }), P.box(0.1, 0.32, 0.05, PAL.mint, { at: [x * 0.03, 0, 0] })]), bag))
     body.add(w)
     wheels.push(w)
   }

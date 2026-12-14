@@ -111,7 +111,7 @@ export function buildPark(bag: Bag): Park {
     drifts.push(P.sphere(r, i % 3 ? SNOW : SNOW_SHADE, { at: [x, -r * 0.62, z], scale: [1.6, 1, 1.2] }, 14))
   }
   drifts.push(P.box(36, 0.04, 2.3, PATH, { at: [0, 0.02, PATH_Z] }))
-  root.add(solid(merge(drifts), bag, 1.4))
+  root.add(solid(merge(drifts), bag))
 
   // ---- The red carnival flags along the path.
   const flags: BufferGeometry[] = []
@@ -120,7 +120,7 @@ export function buildPark(bag: Bag): Park {
     flags.push(P.cyl(0.05, 0.06, 2.6, PAL.ink, { at: [x, 1.3, PATH_Z - 1.4] }, 6))
     flags.push(P.prism([[0, 0], [0.9, -0.22], [0, -0.44]], 0.04, (x / 4) % 2 ? RED : '#FFFFFF', { at: [x + 0.04, 2.55, PATH_Z - 1.4] }))
   }
-  root.add(solid(merge(flags), bag, 1.4))
+  root.add(solid(merge(flags), bag))
 
   // ---- Old Quebec up on the cliff: the wall, the terrace, the castle hotel and the old town (castle.ts); spruces behind.
   const town = buildOldTown(bag)
@@ -139,7 +139,7 @@ export function buildPark(bag: Bag): Park {
     [6.5, -31.5, 1.4],
   ] as const)
     cliffTop.push(...spruce(s, [x, CLIFF_Y, z]))
-  root.add(solid(merge(cliffTop), bag, 1.6))
+  root.add(solid(merge(cliffTop), bag))
 
   // ---- Bunting between the lamp posts: little triangle flags, red, white, blue and gold.
   const bunt: BufferGeometry[] = []
@@ -167,7 +167,7 @@ export function buildPark(bag: Bag): Park {
       )
     }
   }
-  root.add(solid(merge(bunt), bag, 1.2))
+  root.add(solid(merge(bunt), bag))
   // Round paper lanterns hanging in the middle of each string, pink, red and gold.
   const lanterns: BufferGeometry[] = []
   const LANTERN = [PAL.hotpink, RED, PAL.butter]
@@ -179,7 +179,7 @@ export function buildPark(bag: Bag): Park {
       lanterns.push(P.cyl(0.01, 0.01, 0.3, PAL.ink, { at: [x, y + 0.42, LAMP.z + 0.05] }, 4), P.sphere(0.3, c, { at: [x, y, LAMP.z + 0.05], scale: [1, 0.85, 1] }, 12), P.cyl(0.13, 0.13, 0.08, PAL.ink, { at: [x, y + 0.27, LAMP.z + 0.05] }, 8), P.cyl(0.12, 0.12, 0.07, PAL.ink, { at: [x, y - 0.27, LAMP.z + 0.05] }, 8))
     }
   }
-  root.add(solid(merge(lanterns), bag, 1.4))
+  root.add(solid(merge(lanterns), bag))
 
   // ---- The snow isn't all one white: softer patches, and a line of footprints across it.
   const patches: BufferGeometry[] = []
@@ -214,7 +214,7 @@ export function buildPark(bag: Bag): Park {
     edge.push(...spruce(sz, at))
     shade.push([at[0] + 0.5 * sz, at[2] + 0.4 * sz, 3.4 * sz, 2.6 * sz])
   }
-  root.add(solid(merge(edge), bag, 1.6))
+  root.add(solid(merge(edge), bag))
   // Their soft blue shadows (the sun is high on the left), the park's own trees', the lamps', the ice moose's.
   for (const t of TREES_IN) shade.push([t.x + 0.45 * t.s, t.z + 0.35 * t.s, 3.3 * t.s, 2.5 * t.s])
   for (const x of [...LAMPS, LAMP.x]) shade.push([x + 0.2, LAMP.z + 0.3, 1.1, 0.8])
@@ -230,7 +230,7 @@ export function buildPark(bag: Bag): Park {
   cliffShade.renderOrder = 1
   root.add(cliffShade)
   const trees = TREES_IN.map((t) => {
-    const g = solid(merge(spruce(t.s)), bag, 2)
+    const g = solid(merge(spruce(t.s)), bag)
     g.position.set(t.x, 0, t.z)
     root.add(g)
     return { g, x: t.x, z: t.z, top: new Vector3(t.x, 2.6 * t.s, t.z), shake: -1 }
@@ -242,8 +242,8 @@ export function buildPark(bag: Bag): Park {
     P.rbox(0.5, 0.6, 0.5, 0.1, PAL.butter, { at: [x, 3.45, z] }),
     P.cone(0.42, 0.35, PAL.ink, { at: [x, 3.92, z] }, 8),
   ]
-  root.add(solid(merge(LAMPS.flatMap((x) => lampParts(x, LAMP.z))), bag, 1.6))
-  const lamp = solid(merge(lampParts(0, 0)), bag, 1.6)
+  root.add(solid(merge(LAMPS.flatMap((x) => lampParts(x, LAMP.z))), bag))
+  const lamp = solid(merge(lampParts(0, 0)), bag)
   lamp.position.set(LAMP.x, 0, LAMP.z)
   root.add(lamp)
 
@@ -268,7 +268,6 @@ export function buildPark(bag: Bag): Park {
         P.rbox(0.08, 0.36, 0.58, 0.04, ICE_LIGHT, { at: [0.75, 2.4, -0.3], rot: [-0.5, 0, 0] }),
       ]),
       bag,
-      1.8,
     ),
   )
   root.add(moose)
@@ -285,7 +284,7 @@ export function buildPark(bag: Bag): Park {
   // Turned toward the foot, then tilted down (about its own x).
   const runQ = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), yaw).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), tilt))
   const run: BufferGeometry[] = [P.box(1.6, 0.16, len, ICE, {}), P.box(0.16, 0.4, len, '#D2A67E', { at: [0.85, 0.15, 0] }), P.box(0.16, 0.4, len, '#D2A67E', { at: [-0.85, 0.15, 0] })]
-  const runG = solid(merge(run), bag, 1.6)
+  const runG = solid(merge(run), bag)
   runG.position.copy(mid)
   runG.quaternion.copy(runQ)
   slide.add(runG)
@@ -296,7 +295,7 @@ export function buildPark(bag: Bag): Park {
   }
   legs.push(P.box(2.6, 0.3, 2.6, '#D2A67E', { at: [top.x - Math.sin(yaw) * 1.1, top.y - 0.15, top.z - Math.cos(yaw) * 1.1] }))
   legs.push(P.box(0.2, top.y, 0.2, '#B8895F', { at: [top.x - Math.sin(yaw) * 1.9, top.y / 2, top.z - Math.cos(yaw) * 1.9] }))
-  slide.add(solid(merge(legs), bag, 1.6))
+  slide.add(solid(merge(legs), bag))
   root.add(slide)
 
   return {
@@ -359,7 +358,7 @@ export class Owl {
   constructor(bag: Bag) {
     const body: BufferGeometry[] = [P.sphere(0.32, '#FFFFFF', { at: [0, 0.32, 0], scale: [1, 1.15, 0.95] }), P.cone(0.18, 0.2, '#FFFFFF', { at: [0, 0.02, -0.14], rot: [-2.2, 0, 0] }, 8)]
     for (let i = 0; i < 7; i++) body.push(P.sphere(0.035, '#4A4458', { at: [Math.sin(i * 2.4) * 0.24, 0.2 + (i % 3) * 0.12, 0.22 + Math.cos(i) * 0.04], scale: [1.4, 0.6, 0.5] }, 6))
-    this.root.add(solid(merge(body), bag, 1.6))
+    this.root.add(solid(merge(body), bag))
     this.head.position.y = 0.62
     this.root.add(this.head)
     this.head.add(
@@ -371,10 +370,9 @@ export class Owl {
           P.sphere(0.025, '#4A4458', { at: [-0.1, 0.14, 0.18] }, 6),
         ]),
         bag,
-        1.6,
       ),
     )
-    this.eyes = solid(merge([P.sphere(0.07, '#FFD23D', { at: [0.1, 0.03, 0.18] }), P.sphere(0.07, '#FFD23D', { at: [-0.1, 0.03, 0.18] }), P.sphere(0.035, PAL.ink, { at: [0.1, 0.03, 0.24] }), P.sphere(0.035, PAL.ink, { at: [-0.1, 0.03, 0.24] })]), bag, 0)
+    this.eyes = solid(merge([P.sphere(0.07, '#FFD23D', { at: [0.1, 0.03, 0.18] }), P.sphere(0.07, '#FFD23D', { at: [-0.1, 0.03, 0.18] }), P.sphere(0.035, PAL.ink, { at: [0.1, 0.03, 0.24] }), P.sphere(0.035, PAL.ink, { at: [-0.1, 0.03, 0.24] })]), bag)
     this.head.add(this.eyes)
   }
   poke() {
@@ -413,7 +411,6 @@ export class Sled {
           P.sphere(0.08, '#FFFFFF', { at: [0, 1.28, -0.07] }),
         ]),
         bag,
-        1.6,
       ),
     )
     this.root.visible = false
@@ -466,10 +463,10 @@ export class Box {
       kind === 'hat'
         ? [P.rbox(h * 2, h * 1.5, h * 2, 0.08, RED, { at: [0, h * 0.75, 0] }), P.box(h * 2.02, h * 0.3, 0.2, PAL.butter, { at: [0, h * 0.75, 0] })]
         : [P.rbox(h * 2, h * 1.5, h * 2, 0.08, '#4F7FD0', { at: [0, h * 0.75, 0] }), ...[0.25, 0.75, 1.25].map((y, i) => P.box(h * 2.02, h * 0.18, h * 2.02, i === 1 ? PAL.butter : RED, { at: [0, y * h, 0] }))]
-    this.root.add(solid(merge(body), bag, 2))
+    this.root.add(solid(merge(body), bag))
     this.lid.position.set(0, h * 1.5, -h)
     this.root.add(this.lid)
-    this.lid.add(solid(merge([P.rbox(h * 2.15, h * 0.3, h * 2.15, 0.06, kind === 'hat' ? RED : '#4F7FD0', { at: [0, h * 0.15, h] })]), bag, 2))
+    this.lid.add(solid(merge([P.rbox(h * 2.15, h * 0.3, h * 2.15, 0.06, kind === 'hat' ? RED : '#4F7FD0', { at: [0, h * 0.15, h] })]), bag))
     // What's inside peeks out on top of the lid: its own hat or sash, small.
     const icon = kind === 'hat' ? makeHat(bag) : makeSash(bag)
     icon.scale.setScalar(0.55)
@@ -542,7 +539,6 @@ export class Drum {
           P.cyl(0.05, 0.05, 0.9, PAL.ink, { at: [0, 0.45, -0.4], rot: [-0.35, 0, 0] }, 6),
         ]),
         bag,
-        1.4,
       ),
     )
     this.skin.position.y = 1.25
@@ -556,7 +552,6 @@ export class Drum {
           P.cyl(0.7, 0.7, 0.04, '#FFF7F0', { at: [0, 0.4, 0.14], rot: [0.35, 0, 0] }, 20),
         ]),
         bag,
-        2,
       ),
     )
     this.root.scale.setScalar(0.001)
@@ -610,7 +605,6 @@ export function makeHat(bag: Bag, style: HatStyle = 'red') {
         P.cyl(0.61, 0.61, 0.18, PAL.hotpink, { at: [0, 0.76, 0] }, 18),
       ]),
       bag,
-      2,
     )
   const c = HAT_COLOR[style]
   return solid(
@@ -621,12 +615,11 @@ export function makeHat(bag: Bag, style: HatStyle = 'red') {
       P.sphere(0.24, '#FFFFFF', { at: [0, 1.76, 0] }, 12),
     ]),
     bag,
-    2,
   )
 }
 
 /** The carnival's woven sash (characters/tuque.ts: the same one Tuque wears), round a ball of radius 1. */
-export const makeSash = (bag: Bag) => solid(merge(sashGeo()), bag, 2)
+export const makeSash = (bag: Bag) => solid(merge(sashGeo()), bag)
 
 /** A plain knitted scarf in one color with a striped end, round a ball of radius 1 (the parade's other snowmen). */
 export function makeScarf(bag: Bag, color: string, trim: string) {
@@ -638,6 +631,5 @@ export function makeScarf(bag: Bag, color: string, trim: string) {
       P.rbox(0.25, 0.08, 0.075, 0.03, trim, { at: [0.78, -0.86, 0.78], rot: [0, -0.78, 0.12] }),
     ]),
     bag,
-    2,
   )
 }

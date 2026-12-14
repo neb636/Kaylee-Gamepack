@@ -1,8 +1,8 @@
-// The canal's little winter toys. Each moving part is a merged mesh, with ink on the silhouette
-// and smaller details painted into the same mesh.
+// The canal's little winter toys. Each moving part is a merged mesh, with the smaller details
+// painted into it.
 import { Group, Vector3 } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
-import { blobShadow, one, P, solidMix } from '../../../../engine3d/geo'
+import { blobShadow, P, solid, solidMix } from '../../../../engine3d/geo'
 
 const OUTFITS = [
   { coat: '#EC6B9B', hat: '#8C59AA', scarf: '#FFD476', skin: '#F2B990', hair: '#5F3660' },
@@ -55,14 +55,14 @@ export class CanalSkater {
         at: [side * 0.19, 0.22, 0.198], rot: [0, side * 0.42, side * 0.45],
       })),
       P.sphere(0.035, WHITE, { at: [0, 0.49, 0.236] }, 8),
-    ], bag, 1.2))
+    ], bag))
 
     this.scarf.position.set(-0.17, 0.66, 0.05)
     this.scarf.add(solidMix([
       P.rbox(0.18, 0.43, 0.065, 0.025, scarf, { at: [0, -0.15, 0], rot: [0, 0, -0.2] }),
     ], [
       P.rbox(0.16, 0.048, 0.069, 0.012, hat, { at: [-0.052, -0.318, 0], rot: [0, 0, -0.2] }),
-    ], bag, 1.1))
+    ], bag))
     this.torso.add(this.scarf)
 
     this.head.position.set(0, 0.96, 0.045)
@@ -81,7 +81,7 @@ export class CanalSkater {
       ]),
       P.sphere(0.046, skin, { at: [0, -0.043, 0.285], scale: [1, 0.8, 0.85] }, 10),
       P.sphere(0.064, '#763B4E', { at: [0, -0.113, 0.268], scale: [1, 0.54, 0.34] }, 12),
-    ], bag, 1.15))
+    ], bag))
     this.torso.add(this.head)
 
     this.arms = SIDES.map((side) => {
@@ -91,14 +91,14 @@ export class CanalSkater {
         P.sphere(0.056, scarf, { at: [-side * 0.078, -0.348, 0.062] }, 8),
       ], [
         P.cyl(0.091, 0.096, 0.062, hat, { at: [0, -0.294, 0] }, 12),
-      ], bag, 1.1)
+      ], bag)
       arm.position.set(side * 0.258, 0.5, 0)
       this.torso.add(arm)
       return arm
     })
 
     this.legs = SIDES.map(() => {
-      const pants = one(P.capsule(0.112, LEG_SPAN, PANTS, { at: [0, -LEG_SPAN / 2, 0] }), bag, 1.05)
+      const pants = solid(P.capsule(0.112, LEG_SPAN, PANTS, { at: [0, -LEG_SPAN / 2, 0] }), bag)
       const skate = solidMix([
         P.rbox(0.234, 0.235, 0.365, 0.074, INK, { at: [0, 0.195, 0.063] }),
       ], [
@@ -108,7 +108,7 @@ export class CanalSkater {
         ...[0, 1].map((i) => P.rbox(0.105, 0.025, 0.02, 0.008, WHITE, {
           at: [0, 0.281 - i * 0.02, 0.189 + i * 0.025], rot: [-0.64, 0, 0],
         })),
-      ], bag, 1.05)
+      ], bag)
       this.pivot.add(pants, skate)
       return { pants, skate }
     })
