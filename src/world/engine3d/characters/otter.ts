@@ -365,9 +365,24 @@ export function otterArm(look: Look, s: number) {
   const parts = [limb(path, radius, 24, 36, { from: look.fur, to: pawsOf(look), edge: 0.66, fade: 0.1, upright: true }, thumb)]
   const o = look.outfit
   if (o) {
-    // (Its end tucks in under the arm, so the cuff is a real edge.)
+    // It starts as a ball round the shoulder's pivot, so it meets the top in the same line wherever the arm swings (cut
+    // off flat, it came away from the shoulder when he raised his arms). Its end tucks in under the arm, so the cuff is
+    // a real edge.
     const to = o.kind === 'shirt' ? 0.5 : 0.4
-    parts.push(limb((t) => path(t * to), (t) => (thick(t * to) + 0.009 + 0.003 * t) * H * cap(t, 0.25), 16, 36, { from: o.color, tuck: 0.018 * H, upright: true }))
+    const BALL_R = 0.064 * H
+    const out = path(0.2).normalize()
+    const cuff = path(to)
+    const reach = cuff.length()
+    const sleeve = (t: number) => {
+      const d = (reach + BALL_R) * t - BALL_R
+      // (Straight through the ball, then along the arm.)
+      return d <= 0 ? out.clone().multiplyScalar(d) : out.clone().multiplyScalar(d).lerp(cuff.clone().multiplyScalar(d / reach), d / reach)
+    }
+    const sleeveR = (t: number) => {
+      const d = (reach + BALL_R) * t - BALL_R
+      return d < 0 ? Math.sqrt(Math.max(0, BALL_R ** 2 - d * d)) : BALL_R + ((thick(to) + 0.012) * H - BALL_R) * (d / reach)
+    }
+    parts.push(limb(sleeve, sleeveR, 18, 36, { from: o.color, tuck: 0.018 * H, upright: true }))
     if (o.lace) parts.push(limb((t) => path(to * (0.94 + 0.06 * t)), () => (thick(to) + 0.016) * H, 2, 36, { from: o.lace, upright: true }))
   }
   return parts
@@ -407,6 +422,22 @@ const NECK_END = -1.3
 const HALF = through([[-1.3, 0.6], [-1.08, 0.6], [-1, 0.595], [-0.92, 0.6], [-0.82, 0.68], [-0.72, 0.825], [-0.6, 0.93], [-0.45, 1.01], [-0.3, 1.056], [-0.15, 1.074], [0, 1.07], [0.15, 1.053]])
 const FACE = through([[-1.3, 0.55], [-1.08, 0.55], [-1, 0.545], [-0.92, 0.545], [-0.82, 0.575], [-0.7, 0.71], [-0.57, 0.865], [-0.4, 0.94], [-0.2, 0.972], [0, 0.956], [0.15, 0.93]])
 const NAPE = through([[-1.3, 0.43], [-1.08, 0.45], [-1, 0.465], [-0.92, 0.49], [-0.82, 0.52], [-0.7, 0.63], [-0.57, 0.78], [-0.4, 0.89], [-0.2, 0.925], [0, 0.92], [0.15, 0.91]])
+
+/** In clothes the neck is a ball joint instead (R): under the jaw it draws in to a ball round the head's own pivot,
+ *  inside the top, so however the head tips or turns the neck never comes out through the cloth. (The bare neck is
+ *  wider than the top: it swung out through the chest when he looked up.) */
+const BALL = 0.4
+const PIVOT = -OTTER.headY / OTTER.R
+const BALL_END = PIVOT - BALL
+function ballNeck(p: Vector3, y: number) {
+  const ball = Math.sqrt(Math.max(0, BALL ** 2 - Math.min(0, y - PIVOT) ** 2))
+  const k = smoothstep(-0.72, -1, y)
+  const wide = Math.hypot(p.x, p.z)
+  const to = 1 + (Math.min(1, ball / wide) - 1) * k
+  p.x *= to
+  p.z *= to
+  return p
+}
 
 /** The head's surface `down` radians from the crown at a turn round it (0: the front), in R: the top half only (a
  *  cap and hair follow it). */
@@ -467,7 +498,10 @@ export function otterHead(look: Look, f: { R: number; headY: number }, round: V3
   }
   for (let i = 1; i <= 24; i++) ring((turn) => headAt((Math.PI / 2) * (i / 24), turn))
   // (The neck ends well inside the shoulders.)
-  for (let i = 1; i <= 46; i++) ring((turn) => jawAt((NECK_END * i) / 46, turn, round))
+  for (let i = 1; i <= 46; i++) {
+    if (look.outfit) ring((turn) => ballNeck(jawAt((BALL_END * i) / 46, turn, round), (BALL_END * i) / 46))
+    else ring((turn) => jawAt((NECK_END * i) / 46, turn, round))
+  }
   const face = skin(rings, (p) => {
     const turn = Math.atan2(Math.abs(p.x), p.z + 0.12)
     const slope = (MASK(turn + 0.02) - MASK(turn - 0.02)) / 0.04 / 0.9

@@ -71,6 +71,8 @@ pose (lean, settle); never jump between poses in one frame.
   hair of a `bun`, and `outfit.skirt` (a phaa sin with a hem band, otter only). Its mouth is always the closed smile
   (`open` is ignored), its wave goes out clear of the
   cheeks (`Rig.wave`), and `otterRide(rig, k, t)` lifts the tail and reaches the paws forward on a jet ski.
+  In an outfit its neck and sleeves are ball joints on their own pivots (`ballNeck`, `otterArm`), so no head tilt or
+  raised arm opens the top.
 - **The character lab** `#/world/characters/<id>` (`thailand/lab/`): poses, slow-motion actions, every line, outfits,
   lineups, light and a PNG export, for every 3D country (`?country=`). A new Look goes in `lab/catalog.ts`; a
   hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`. Inside DimSum (+ → Characters), Export is
