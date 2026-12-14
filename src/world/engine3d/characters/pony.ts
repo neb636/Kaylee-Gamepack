@@ -1,9 +1,11 @@
-// A foal on the shared rig. Face and mane in head radii, body and tail in heights.
-// The coat fits inside the standard outfits. All the markings are in the skin.
+// Every pony in the game, on the shared rig (2026-12-14: first the vet's patient, then the base for all of them). A new
+// pony needs only `species: 'pony'`, its colors (`fur`, `light`, `dark` hooves, `ear`, `mane`) and its clothes.
+// Face and mane in head radii, body and tail in heights. The coat fits inside the standard outfits, and all the markings
+// are in the skin.
 import { CatmullRomCurve3, Color, MathUtils, TubeGeometry, Vector3, type BufferGeometry } from 'three'
 import { bake, P, sculpt, type V3 } from '../geo'
 import type { Frame } from './animal'
-import type { Look } from './look'
+import type { Extra, Look } from './look'
 
 const { smoothstep } = MathUtils
 const bell = (x: number) => Math.exp(-x * x)
@@ -28,6 +30,11 @@ function lock(color: string, path: V3[], width: number, depth: number) {
     p.set(p.x * width * k, 0, p.z * depth * k).add(center)
   })
 }
+
+/** Hats that cover the crown: the mane tucks in under them, so no hair comes through the straw. */
+const HATS: readonly Extra[] = ['sunhat', 'spare-hat', 'scrub-cap', 'chef-hat', 'cap', 'officer-cap']
+/** Just under a sun hat's brim, in head radii. */
+const BRIM = 0.6
 
 export function ponyHead(look: Look, { R, headY }: Frame) {
   const { fur, light, dark } = look
@@ -77,7 +84,12 @@ export function ponyHead(look: Look, { R, headY }: Frame) {
         .translate(s * 0.57, 0.923, 0.01),
     )
   }
-  const mane = [
+  const hat = look.extras?.some((e) => HATS.includes(e))
+  const mane = hat ? [
+    lock(root, [[0, BRIM, -0.58], [0, 0.24, -0.86], [0, -0.46, -0.9], [0, -0.95, -1.2]], 0.39, 0.41),
+    lock(root, [[-0.16, BRIM, 0.7], [-0.06, 0.54, 0.83], [0.08, 0.42, 0.94], [0.24, 0.25, 1.01]], 0.22, 0.16),
+    lock(streak, [[-0.12, BRIM, 0.76], [0.06, 0.57, 0.85], [0.24, 0.52, 0.9], [0.44, 0.46, 0.89]], 0.14, 0.12),
+  ] : [
     lock(
       root,
       [
@@ -127,12 +139,13 @@ export function ponyHead(look: Look, { R, headY }: Frame) {
   for (const s of [-1, 1]) {
     for (let i = 0; i < 3; i++) {
       const y = 0.91 - i * 0.42
+      const top = hat ? BRIM : y
       mane.push(
         lock(
           i === 1 ? streak : root,
           [
-            [0, y, -0.45],
-            [s * 0.24, y - 0.32, -0.81],
+            [0, Math.min(top, y), -0.45],
+            [s * 0.24, Math.min(top, y) - (hat && i === 0 ? 0.1 : 0.32), -0.81],
             [s * 0.29, y - 0.68, -1],
             [s * 0.41, y - 0.83, -1.32],
           ],
@@ -155,6 +168,18 @@ export function ponyHead(look: Look, { R, headY }: Frame) {
   )
   const rest = [bake(new TubeGeometry(smile, 24, 0.019 * R, 8), '#652F37', {}, true)]
   for (const t of [0, 1]) rest.push(P.sphere(0.023 * R, '#652F37', { at: smile.getPoint(t).toArray() }))
+  if (look.open) {
+    // A happy open mouth under the smile line, lying on the muzzle's curve: flat along the top lip, round below.
+    const lip = (color: string, w: number, drop: number, y: number, out: number) =>
+      sculpt(color, 32, (p) => {
+        const x = p.x * w
+        const down = p.y > 0 ? 0.01 * p.y : drop * p.y
+        const at = y + down + 1.456 * x * x
+        const bulge = 1 - (x / 0.46) ** 2 - ((at - 0.55 + 0.42) / 0.325) ** 2
+        p.set(x, at, 1 + 0.335 * Math.sqrt(Math.max(0, bulge)) - 1.3 + out * p.z)
+      }).scale(R, R, R)
+    rest.push(lip('#7A2745', 0.19, 0.1, -0.034, 0.012), lip('#FF8FA8', 0.09, 0.034, -0.086, 0.02))
+  }
   const mouth: V3 = [0, headY - 0.55 * R, 1.3 * R]
   return { head, detail, mane, rest, mouth }
 }
