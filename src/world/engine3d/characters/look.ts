@@ -204,9 +204,14 @@ export interface Look {
   /** A big smile showing the top teeth (Joy): it stretches when they talk. */
   smile?: 'teeth'
   /** A fox sculpted in more detail (every fox in the game: fox.ts): cupped pointed ears, a white snout, puffy pink cheeks, brows, brown paws and
-   *  a big bushy tail. Without it, the plain fox. On a tortoise: the whole build of tortoise.ts (a wide low head on a
-   *  neck, a tall ringed shell with a rim of edge plates, a plastron, flippers, pebbly scales), under the rig's own
-   *  clothes; without it, the plain tortoise (Grandma Taeng). On a pony, the foal in pony.ts under the same outfits. */
+   *  a big bushy tail. Without it, the plain fox.
+   *  A gecko with it is the whole gecko of gecko.ts (from the user's picture; the base for every new gecko: Tuk and
+   *  Kae the fire dancers): a snouted head on a slim neck, a jaw that opens to talk, a pear body with a cream belly,
+   *  clawed toes and a small curling tail. Its `light` is the jaw, throat and belly, `dark` the claws and body
+   *  freckles, `ear` the bright specks on its face and crown (nowhere else). Without it, the old plain gecko.
+   *  On a tortoise: the whole build of tortoise.ts (a wide low head on a neck, a tall ringed shell with a rim of edge
+   *  plates, a plastron, flippers, pebbly scales), under the rig's own clothes; without it, the plain tortoise
+   *  (Grandma Taeng). On a pony, the foal in pony.ts under the same outfits. */
   sculpted?: boolean
   /** A sculpted fox's puffy cheeks in its light fur instead of pink (Gan and Ken). */
   cheeks?: 'white'
