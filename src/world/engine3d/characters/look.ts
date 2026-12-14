@@ -206,7 +206,7 @@ export interface Look {
   /** A fox sculpted in more detail (every fox in the game: fox.ts): cupped pointed ears, a white snout, puffy pink cheeks, brows, brown paws and
    *  a big bushy tail. Without it, the plain fox. On a tortoise: the whole build of tortoise.ts (a wide low head on a
    *  neck, a tall ringed shell with a rim of edge plates, a plastron, flippers, pebbly scales), under the rig's own
-   *  clothes; without it, the plain tortoise (Grandma Taeng). */
+   *  clothes; without it, the plain tortoise (Grandma Taeng). On a pony, the foal in pony.ts under the same outfits. */
   sculpted?: boolean
   /** A sculpted fox's puffy cheeks in its light fur instead of pink (Gan and Ken). */
   cheeks?: 'white'
