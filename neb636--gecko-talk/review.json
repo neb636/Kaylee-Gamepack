@@ -1,0 +1,14 @@
+{
+  "title": "Tuk and Kae: talking that looks alive, and real clothes",
+  "checkIn": "fix",
+  "kaylee": "The gecko fire dancers now talk with their whole selves (a real open mouth with a tongue, nodding heads, eyebrows, hands, a swishing tail) and wear a tee and shorts that hang like cloth.",
+  "questions": ["Hands while talking: keep, smaller, or off?", "Shorts length: good, or longer?"],
+  "reels": [],
+  "links": [
+    { "label": "Hear Tuk in the lab (pick a line)", "hash": "#/world/characters/fire-dancer-1" },
+    { "label": "Hear Kae in the lab", "hash": "#/world/characters/fire-dancer-2" },
+    { "label": "In the story: the geckos have lost their fireflies", "hash": "#/world/thailand/samet-trip/island?at=nadan&story=intro" }
+  ],
+  "scenes": [{ "label": "The fire show thank you", "hash": "#/world/thailand/samet-trip/fireshow?round=thanks&flags=all" }],
+  "pictures": [{ "title": "Tee and shorts", "before": "pics/clothes-before.jpg", "after": "pics/clothes-after.jpg", "caption": "The tee hangs from the shoulders to an open hem, sleeves and shorts are open with the arm or leg inside" }]
+}
