@@ -35,7 +35,7 @@ Does each character sound like themselves?
 
 ## 3. Put it in front of the user
 
-Add `"tableReads": [["<place>", "<group>"]]` to `review/review.json` and publish the review page (`ship` skill). The
+Add `"tableReads": [["<place>", "<group>"]]` to `review/review.json` and publish the review page (`ship-pr` skill). The
 PR preview also adds a script sheet (no audio) for every group a PR changes, so a script change never reaches main
 unseen.
 

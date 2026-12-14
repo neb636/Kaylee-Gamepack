@@ -44,7 +44,7 @@ artist, voice director, QA and producer. The user's attention is the scarcest th
   (`docs/3d.md`, the feel lab).
 - **Don't look at closed PRs** (closed without merging: the PR, its branch or its code) unless the user asks. Closed
   usually means they didn't like the result and want to try again, so start fresh.
-- **Every PR has a review page and a bot review** (Codex or Copilot) you handle yourself (`ship` skill). End the PR
+- **Every PR has a review page and a bot review** (Codex or Copilot) you handle yourself (`ship-pr` skill). End the PR
   body with what's next, so the next session can pick it up.
 
 ## What Kaylee told us
@@ -106,7 +106,7 @@ has clips, heavy libraries (three, perfect-freehand) only inside a country folde
 ## Before you finish
 
 1. `npm run verify` passes, and you looked at what you changed (a reel or a screenshot).
-2. The review page is published and the PR follows the `ship` skill.
+2. The review page is published and the PR follows the `ship-pr` skill.
 3. Re-read "What Kaylee told us" and the design rules: spoken, hands busy, wins most of the time, both orientations,
    both devices.
 
@@ -126,7 +126,7 @@ has clips, heavy libraries (three, perfect-freehand) only inside a country folde
 | Checking your work | `docs/qa.md` |
 | Finding out what she plays | `docs/play-data.md` |
 
-**Skills** (`.agents/skills/`, shared by Claude Code and Codex): `table-read`, `reel`, `ship`, `sfx`. **Agents**
+**Skills** (`.agents/skills/`, shared by Claude Code and Codex): `table-read`, `reel`, `ship-pr`, `sfx`. **Agents**
 (briefs in `.claude/agents/`; `.codex/agents/` points Codex at them): `fresh-eyes` reviews a toy it hasn't seen before
 Play it and Ship. `character-artist` builds one 3D character and `prop-artist` builds one 2D or 3D game prop.
 Use either artist only when the user asks for it by name.
