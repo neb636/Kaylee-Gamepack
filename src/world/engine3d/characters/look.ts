@@ -189,6 +189,9 @@ export interface Look {
     kind: Outfit
     color: string
     shorts?: string
+    /** An otter's long skirt under its top (otter.ts): a phaa sin, the north's tube skirt, in `color` with fine pale
+     *  stripes and a hem band in `band` (Yai Nak). */
+    skirt?: { color: string; band: string }
     /** A collar of lace roses in this color, trim on the sleeves and hem and a pleated front (Joy's white blouse). */
     lace?: string
     /** Flowers printed all over, in these colors, with green leaves and an open camp collar (Bird's party shirt). */

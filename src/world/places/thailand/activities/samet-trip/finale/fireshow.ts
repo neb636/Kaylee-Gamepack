@@ -36,6 +36,7 @@ import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../../engine3d/camera'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
 import { FaceLife } from '../../../../../engine3d/characters/face'
+import { otterRide } from '../../../../../engine3d/characters/otter'
 import { Letterbox } from '../../../../../engine3d/cinema'
 import { Bag } from '../../../../../engine3d/dispose'
 import { FilmPlayer, type FilmState } from '../../../../../engine3d/film'
@@ -1112,6 +1113,7 @@ export class FireShow implements World3D {
       }
       this.faces.push(new FaceLife(rider, 'otter'))
       rider.root.position.set(0, 0.42, -0.25)
+      otterRide(rider, 1, 0)
       rider.root.scale.setScalar(0.9)
       ski.add(rider.root)
       root.add(ski)

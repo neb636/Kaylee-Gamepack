@@ -47,6 +47,15 @@ pose (lean, settle); never jump between poses in one frame.
   (`gecko.ts`, 2026-12-13, from the user's picture; Tuk the fire dancer is the first, the other geckos are still the
   plain one) is a whole build too: a bare body colored from the look, a jaw on the same hinge, and any `outfit` cut
   to fit it.
+- **The otter is a whole build too** (`otter.ts`, 2026-12-13, from the user's reference otter): a round head on a
+  thick neck with a cream mask and fine white whiskers, a pear body with a cream chest and tummy, arms ending in mitten paws, bare
+  feet and a sweeping tail. Ollie shares this build with a short swimming tail. The base coat uses the
+  Look's (`fur`, `light` the mask and tummy, `dark` the nose, `paws` the mittens and feet, `ear`). Its tee, polo,
+  blouse, shirt, dress and shorts are cut to it there (a `print` shirt has no flowers yet), and so are its `cap`, its sun
+  hats (`sunhat`, `spare-hat`: worn low and tipped back, the brows and ears showing), its `round-glasses`, the combed
+  hair of a `bun`, and `outfit.skirt` (a phaa sin with a hem band, otter only). Its mouth is always the closed smile
+  (`open` is ignored), its wave goes out clear of the
+  cheeks (`Rig.wave`), and `otterRide(rig, k, t)` lifts the tail and reaches the paws forward on a jet ski.
 - **The character lab** `#/world/characters/<id>` (`thailand/lab/`): poses, slow-motion actions, every line, outfits,
   lineups, light and a PNG export, for every 3D country (`?country=`). A new Look goes in `lab/catalog.ts`; a
   hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`. Inside DimSum (+ → Characters), Export is

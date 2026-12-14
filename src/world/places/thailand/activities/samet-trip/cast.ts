@@ -8,7 +8,9 @@
 // Pure data (no three.js), so the character lab can list them.
 import type { Look } from '../../../../engine3d/characters/look'
 
-export const JETSKI_MAN: Look = { species: 'otter', height: 1.3, chub: 1.05, fur: '#9A6744', light: '#F4DFC4', dark: '#3B2A26', ear: '#6E4630', outfit: { kind: 'tee', color: '#FF8A2E', shorts: '#3F6FB8' }, extras: ['cap'], open: true }
+/** (otter.ts, from the user's reference otter: `light` is the mask, throat and tummy, `dark` the nose, `paws` the
+ *  mitten paws and feet, `ear` inside the ears. His clothes are a costume over the bare otter.) */
+export const JETSKI_MAN: Look = { species: 'otter', height: 1.3, chub: 1.05, fur: '#8F5E42', light: '#F0DCBC', dark: '#4A2D27', paws: '#5F3B2B', ear: '#6B4331', outfit: { kind: 'tee', color: '#FF8A2E', shorts: '#3F6FB8' }, extras: ['cap'] }
 
 /** (pelican.ts, from the user's reference pelican: `dark` is the bill, `ear` the legs and feet.) */
 export const CAPTAIN: Look = { species: 'pelican', height: 1.3, fur: '#FBF8F4', light: '#EDE6F2', dark: '#FFB36B', ear: '#FF9A52', outfit: { kind: 'polo', color: '#4A6AB8', shorts: '#F2E6C8' }, extras: ['officer-cap'], open: true }
