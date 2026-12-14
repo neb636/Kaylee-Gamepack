@@ -20,7 +20,7 @@ import { buffaloHead } from './buffalo'
 import { FOX_SOCK, foxHead, foxTail } from './fox'
 import { longHair } from './hair'
 import { addEyes, liftBrow, EYE, eyeProps, lookEye } from './eyes'
-import { seaOtterBody, seaOtterHead, seaOtterTail } from './seaOtter'
+import { seaOtterTail } from './seaOtter'
 import { OTTER, otterArm, otterBody, otterCap, otterFront, otterGlasses, otterHair, otterHead, otterSunHat, otterTail } from './otter'
 import { officerCap } from './officer-cap'
 import { PELICAN, pelicanBody, pelicanHead, pelicanTail, pelicanWing, type BeakSwing } from './pelican'
@@ -152,14 +152,14 @@ export interface Frame {
 function frameOf(look: Look, eye = eyeProps(lookEye(look), look.species)): Frame {
   const H = look.height
   const seaOtter = look.species === 'sea-otter'
-  const otter = look.species === 'otter'
+  const otter = seaOtter || look.species === 'otter'
   const penguin = look.species === 'penguin'
   const pelican = look.species === 'pelican'
   const bird = look.species === 'hornbill' || look.species === 'tern' || look.species === 'hen'
   const R = (pelican ? PELICAN.R : otter ? OTTER.R : penguin ? 0.27 : look.species === 'panda' || look.species === 'elephant' || look.species === 'bear' || look.species === 'polarbear' || look.species === 'beaver' || look.species === 'moose' || look.species === 'raccoon' ? 0.26 : bird ? 0.22 : look.species === 'puppy' || look.species === 'tortoise' ? 0.25 : 0.24) * H
   const c = look.chub ?? 1
   // (A pelican's head is high on its neck: the pivot is the neck's bottom.)
-  // (An otter's is an egg on a thick neck: otter.ts.)
+  // (An otter's is round on a thick neck: otter.ts.)
   const headY = pelican ? PELICAN.headY * H : otter ? OTTER.headY * H : penguin ? 0.2 * H : R * 0.92
   return {
     H,
@@ -167,10 +167,10 @@ function frameOf(look: Look, eye = eyeProps(lookEye(look), look.species)): Frame
     headY,
     shoulder: pelican ? [PELICAN.shoulder[0] * H, PELICAN.shoulder[1] * H, PELICAN.shoulder[2] * H] : otter ? [OTTER.shoulder[0] * H * (1 + (c - 1) * 0.8), OTTER.shoulder[1] * H, OTTER.shoulder[2] * H] : penguin ? [0.3 * H, 0.5 * H, 0] : look.species === 'hornbill' ? [HORNBILL_SHOULDER[0] * H, HORNBILL_SHOULDER[1] * H, HORNBILL_SHOULDER[2] * H] : look.species === 'tern' ? [0.15 * H, 0.45 * H, -0.01 * H] : [0.155 * H * c, 0.47 * H, 0],
     // Glasses, patches and brows follow the eye controls.
-    eyeX: (look.species === 'hornbill' ? 0.53 : otter ? OTTER.eyeX : seaOtter || look.species === 'gecko' ? 0.47 : look.species === 'raccoon' ? 0.46 : 0.45) * R * eye.spacing,
-    eyeY: eye.y * R + (look.species === 'moose' ? 0.18 * R : otter ? OTTER.eyeY * R : seaOtter ? 0.16 * R : look.species === 'beaver' ? 0.19 * R : look.species === 'gecko' ? 0.2 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.12 * R : penguin ? 0.02 * R : pelican ? PELICAN.eyeY * R : bird ? 0.14 * R : 0.05 * R),
+    eyeX: (look.species === 'hornbill' ? 0.53 : otter ? OTTER.eyeX : look.species === 'gecko' ? 0.47 : look.species === 'raccoon' ? 0.46 : 0.45) * R * eye.spacing,
+    eyeY: eye.y * R + (look.species === 'moose' ? 0.18 * R : otter ? OTTER.eyeY * R : look.species === 'beaver' ? 0.19 * R : look.species === 'gecko' ? 0.2 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.12 * R : penguin ? 0.02 * R : pelican ? PELICAN.eyeY * R : bird ? 0.14 * R : 0.05 * R),
     eyeSize: (look.species === 'gecko' ? 0.3 : otter ? OTTER.eyeSize : pelican ? PELICAN.eyeSize : 0.21) * R,
-    lift: penguin ? 0.12 * R : seaOtter ? 0.045 * R : look.species === 'raccoon' ? 0.015 * R : look.species === 'monkey' ? 0.07 * R : 0,
+    lift: penguin ? 0.12 * R : look.species === 'raccoon' ? 0.015 * R : look.species === 'monkey' ? 0.07 * R : 0,
     on: otter ? (x, y, lift = 0) => [x, headY + y, otterFront(x / R, y / R) * R + lift] : (x, y, lift = 0) => [x, headY + y, Math.sqrt(Math.max(0, R * R - x * x - y * y)) + lift],
     turnTo: (x) => [0, Math.asin(Math.max(-1, Math.min(1, x / R))), 0],
   }
@@ -195,7 +195,7 @@ function wornParts(id: Wearable, f: Frame, look: Look): WornParts {
   const { H, R, headY, eyeX, eyeY, on, turnTo } = f
   const out: WornParts = { head: [], headPlain: [], armL: [], armR: [], body: [], bodyPlain: [] }
   if ((id === 'sunhat' || id === 'spare-hat') && look.species === 'otter') {
-    // An otter's sun hat is cut to its egg of a head (otter.ts): hers in straw with a pink bow, Mom's spare with a daisy.
+    // An otter's sun hat is cut to its round head (otter.ts): hers in straw with a pink bow, Mom's spare with a daisy.
     const hat = otterSunHat(f, id === 'sunhat' ? '#FBEA9A' : '#FFC2A8', id === 'sunhat' ? '#FF4F9A' : '#B9A6F5', id === 'sunhat')
     out.head.push(...hat.outlined)
     out.headPlain.push(...hat.plain)
@@ -371,7 +371,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const f = frameOf(look, eye)
   const { H, R, headY, shoulder, eyeX, eyeY, eyeSize, lift, on, turnTo } = f
   const seaOtter = look.species === 'sea-otter'
-  const otter = look.species === 'otter'
+  const otter = seaOtter || look.species === 'otter'
   const penguin = look.species === 'penguin'
   const pelican = look.species === 'pelican'
   const bird = look.species === 'hornbill' || look.species === 'tern' || look.species === 'hen'
@@ -447,8 +447,6 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       torso.push(P.capsule(0.025 * H, 0.12 * H, leg, { at: [x, 0.1 * H, 0] }))
       for (const a of [-0.5, 0, 0.5]) torso.push(P.capsule(0.017 * H, 0.06 * H, leg, { at: [x + Math.sin(a) * 0.04 * H, 0.015 * H, Math.cos(a) * 0.04 * H], rot: [Math.PI / 2, a, 0] }))
     }
-  } else if (seaOtter) {
-    torso.push(...seaOtterBody(look, round))
   } else if (otter) {
     // (otter.ts: the pear body with its cream chest and tummy, the legs and bare feet, and clothes cut to fit.)
     const b = otterBody(look, round)
@@ -593,9 +591,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       if (o) parts.push(P.sphere(0.06 * H, o.color, { at: [0, -0.01 * H, 0] }))
     } else {
       const armColor = look.species === 'panda' ? look.dark : look.fur
-      const hand = look.sculpted ? (look.paws ?? FOX_SOCK) : (darkPaws || seaOtter) ? look.dark : look.species === 'fox' || look.species === 'puppy' || look.species === 'monkey' || polar ? look.light : look.fur
+      const hand = look.sculpted ? (look.paws ?? FOX_SOCK) : darkPaws ? look.dark : look.species === 'fox' || look.species === 'puppy' || look.species === 'monkey' || polar ? look.light : look.fur
       parts.push(P.capsule(0.052 * H, 0.09 * H, armColor, { at: [s * 0.025 * H, -0.075 * H, 0], rot: [0, 0, s * 0.35] }))
-      parts.push(P.sphere(0.054 * H, hand, { at: [s * 0.05 * H, -0.14 * H, 0.005 * H], scale: seaOtter ? [0.84, 1.2, 0.67] : undefined }))
+      parts.push(P.sphere(0.054 * H, hand, { at: [s * 0.05 * H, -0.14 * H, 0.005 * H] }))
       // (A cub's paw has a light pad on its palm.)
       if (look.cub) parts.push(P.sphere(0.03 * H, look.light, { at: [s * 0.05 * H, -0.15 * H, 0.046 * H], scale: [1, 1.1, 0.4] }))
       if (o) parts.push(P.sphere(0.068 * H, o.color, { at: [s * 0.004 * H, -0.015 * H, 0] }))
@@ -612,7 +610,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     const crease = 0.27 * R
     if (look.extras?.includes('lids')) for (const k of [-1, 1]) headPlain.push(P.capsule(0.011 * R, 0.08 * R, INK, { at: on(x + s * crease, eyeY + k * 0.055 * R, lift + 0.005 * R), rot: [0, turnTo(x + s * crease)[1], s * (Math.PI / 2 + k * 0.55)] }))
     const blushY = look.species === 'unicorn' || look.species === 'pony' ? -0.08 * R : -0.2 * R
-    if (!seaOtter && !otter && !pelican && look.species !== 'hornbill' && look.species !== 'raccoon' && !look.sculpted && look.blush !== false) headPlain.push(P.sphere(0.12 * R, look.species === 'moose' ? '#B77865' : BLUSH, { at: on(s * 0.58 * R, blushY, lift * 0.6 - 0.02 * R), rot: turnTo(s * 0.58 * R), scale: [1.25, 0.65, 0.3] }))
+    if (!otter && !pelican && look.species !== 'hornbill' && look.species !== 'raccoon' && !look.sculpted && look.blush !== false) headPlain.push(P.sphere(0.12 * R, look.species === 'moose' ? '#B77865' : BLUSH, { at: on(s * 0.58 * R, blushY, lift * 0.6 - 0.02 * R), rot: turnTo(s * 0.58 * R), scale: [1.25, 0.65, 0.3] }))
   }
   const mouthPoint = (y: number, z?: number): V3 => (z === undefined ? on(0, y, 0.005 * R) : [0, headY + y, z])
   /** The resting mouth, built around the origin (its group sits at `mouthAt`). */
@@ -1002,25 +1000,16 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       tail.push(raccoonTail(look, tailRoot))
       break
     }
-    case 'sea-otter': {
-      const face = seaOtterHead(look, f)
-      head.push(...face.main)
-      headPlain.push(...face.plain)
-      mouthAt = face.mouth
-      rest.push(...face.smile)
-      tailRoot = [0, 0.15 * H, -0.10 * H]
-      tail.push(seaOtterTail(look, tailRoot))
-      break
-    }
+    case 'sea-otter':
     case 'otter': {
-      // (otter.ts: the egg-shaped head on its thick neck, the cream mask, ears, tuft, nose and closed smile.)
-      const face = otterHead(look, f, round, !look.extras?.some((e) => e === 'cap' || e === 'officer-cap' || e === 'bun' || e === 'sunhat' || e === 'spare-hat' || e === 'chef-hat' || e === 'scrub-cap'))
+      // (otter.ts: the round head on its thick neck, the cream mask, ears, tuft, nose and closed smile.)
+      const face = otterHead(look, f, round, !seaOtter && !look.extras?.some((e) => e === 'cap' || e === 'officer-cap' || e === 'bun' || e === 'sunhat' || e === 'spare-hat' || e === 'chef-hat' || e === 'scrub-cap'))
       head.push(...face.outlined)
       headPlain.push(...face.plain)
       mouthAt = face.mouth
       rest.push(...face.smile)
       tailRoot = [OTTER.tail[0] * H, OTTER.tail[1] * H, OTTER.tail[2] * H * round[2]]
-      tail.push(otterTail(look, round))
+      tail.push(seaOtter ? seaOtterTail(look, tailRoot) : otterTail(look, round))
       break
     }
     case 'pelican': {
@@ -1128,7 +1117,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       // White hair: a soft cap over the top of the head, a round bun on top with a pink pin through it.
       const w = '#F4F0F6'
       if (otter) {
-        // (An otter's head is an egg: its hair, bun and pin are cut to it, in otter.ts.)
+        // (An otter's head is round: its hair, bun and pin are cut to it, in otter.ts.)
         const hair = otterHair(f, w)
         head.push(...hair.outlined)
         headPlain.push(...hair.plain)
@@ -1217,7 +1206,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     if (isWearable(e)) {
       const w = wornParts(e, f, look)
       // (An otter's pear tummy is wider and deeper than the body the costumes were cut for.)
-      if (otter) for (const g of [...w.body, ...w.bodyPlain]) g.scale(1.27, 1, 1.32)
+      if (otter) for (const g of [...w.body, ...w.bodyPlain]) g.scale(1.16, 1, 1.2)
       head.push(...w.head)
       headPlain.push(...w.headPlain)
       torso.push(...w.body)

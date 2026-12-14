@@ -44,9 +44,9 @@ pose (lean, settle); never jump between poses in one frame.
   2026-12-13, from the user's pictures): body, wings, tail and clothes cut to fit, so the generic outfit code skips
   them (a hornbill wears a fitted top in `outfit.color`; the pelican a polo and shorts), and their bills open on the
   rig's `beak` hinge when they talk, resting a little open on a look with `open: true`.
-- **The otter is a whole build too** (`otter.ts`, 2026-12-13, from the user's reference otter): an egg-shaped head on a
-  thick neck with the cream mask painted on, a pear body with a cream chest and tummy, arms ending in mitten paws, bare
-  feet and a long tail that sweeps to one side. It is a base body, complete with no `outfit`; every color is the
+- **The otter is a whole build too** (`otter.ts`, 2026-12-13, from the user's reference otter): a round head on a
+  thick neck with a cream mask and fine white whiskers, a pear body with a cream chest and tummy, arms ending in mitten paws, bare
+  feet and a sweeping tail. Ollie shares this build with a short swimming tail. The base coat uses the
   Look's (`fur`, `light` the mask and tummy, `dark` the nose, `paws` the mittens and feet, `ear`). Its tee, polo,
   blouse, shirt, dress and shorts are cut to it there (a `print` shirt has no flowers yet), and so are its `cap`, its sun
   hats (`sunhat`, `spare-hat`: worn low and tipped back, the brows and ears showing), its `round-glasses`, the combed

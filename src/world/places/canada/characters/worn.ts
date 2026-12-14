@@ -76,7 +76,7 @@ const HAT_FIT: Record<string, Fit> = {
 }
 
 /** How a rig species' head ball is squashed (engine3d/characters/animal.ts builds it this way). */
-const HEAD_SCALE: Record<string, V3> = { beaver: [1.08, 1, 1], moose: [0.94, 1.04, 1], raccoon: RACCOON_HEAD, 'sea-otter': [1.12, 0.96, 1], bear: [1.08, 1, 1] }
+const HEAD_SCALE: Record<string, V3> = { beaver: [1.08, 1, 1], moose: [0.94, 1.04, 1], raccoon: RACCOON_HEAD, 'sea-otter': [1.07, 0.96, 0.95], bear: [1.08, 1, 1] }
 
 /** Where a cheek stamp goes on each head (across, up, on the unit head ball before it's squashed). */
 const CHEEK_AT: Record<string, [number, number]> = { beaver: [0.6, -0.2], moose: [0.72, -0.08], raccoon: [0.62, -0.34], 'sea-otter': [0.69, -0.14], bear: [0.62, -0.22], tuque: [0.55, -0.2], lulu: [0.6, -0.16] }
@@ -287,6 +287,8 @@ export function dressWorn(actor: FilmActor, who: TeamId, worn: Worn, bag: Bag): 
       }
       const look = who === 'misty' ? mistyLook() : null
       const j = rigJersey(H, actor.look.chub ?? 1, color, look?.sweater ? look.print : null, d.bag)
+      // Ollie's tummy is widest just above the stripes.
+      if (sp === 'sea-otter') j.body.scale.set(1.05, 1, 1.05)
       j.body.name = 'cabin-jersey'
       for (const sl of j.sleeves) sl.name = 'cabin-jersey'
       rig.body.add(j.body)
