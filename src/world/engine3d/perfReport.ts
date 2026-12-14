@@ -215,6 +215,8 @@ export class PerfReport {
 
   /** Sends what was measured, if it's enough to mean something, and starts again. */
   end(ended: PerfSummary['ended']) {
+    // (The last section's report first, if it's still waiting: the page may be going away.)
+    this.send()
     const { stats, scene, drops, dprStart, freezes } = this
     this.prev = this.idled = NaN
     if (ended === 'hidden' || ended === 'gpu_lost') this.gpu?.drop()
@@ -240,8 +242,18 @@ export class PerfReport {
     }
     // A new section begins in the middle of the game's own frame: save and send after it, or the report itself is one
     // of the ride's slowest frames. Leaving or hiding the page can't wait.
-    if (ended === 'next') setTimeout(() => logPerf(summary))
-    else logPerf(summary)
+    this.waiting = summary
+    if (ended === 'next') this.sendSoon = setTimeout(this.send)
+    else this.send()
+  }
+
+  private waiting: PerfSummary | null = null
+  private sendSoon: ReturnType<typeof setTimeout> | undefined
+  private send = () => {
+    clearTimeout(this.sendSoon)
+    const { waiting } = this
+    this.waiting = null
+    if (waiting) logPerf(waiting)
   }
 
   dispose() {
