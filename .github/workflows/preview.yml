@@ -3,9 +3,19 @@ name: PR preview
 # Builds every PR and publishes it to .../pr-preview/pr-<number>/ so it can be tried on the iPad. First, the voices job
 # records any spoken line that has no clip yet (OPENAI_API_KEY secret) and commits the clips to the PR's branch, so no
 # agent needs the key and no line reaches main silent.
+#
+# GitHub starts no pull_request run while a PR conflicts with main. To put one up anyway (an idea to keep and replay, not
+# to merge), run this by hand: `gh workflow run preview.yml -f pr=<number>`. It builds the PR's branch as it is, without
+# main, records no voices, and stays up while the PR is open.
 on:
   pull_request:
     types: [opened, reopened, synchronize, closed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: The open PR to put up as it is, without merging main
+        type: number
+        required: true
 
 permissions:
   contents: write
@@ -99,11 +109,36 @@ jobs:
       cancel-in-progress: false
       queue: max
     runs-on: ubuntu-latest
+    env:
+      PR: ${{ github.event.number || inputs.pr }}
     steps:
+      - name: Which branch? (run by hand)
+        id: hand
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
+          # A closed PR's preview would be swept; a fork's code must not run with this job's write token.
+          jq -e --arg repo "$GITHUB_REPOSITORY" '.state == "open" and .head.repo.full_name == $repo' <<< "$pr" >/dev/null \
+            || { echo "::error::PR #$PR must be open and from this repo."; exit 1; }
+          sha=$(jq -r .head.sha <<< "$pr")
+          base=$(gh api "repos/$GITHUB_REPOSITORY/compare/$(jq -r .base.sha <<< "$pr")...$sha?per_page=1" --jq .merge_base_commit.sha)
+          { echo "branch=$(jq -r .head.ref <<< "$pr")"; echo "sha=$sha"; echo "base=$base"; } >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v5
         with:
+          # Empty for a pull_request run: the merge commit.
+          ref: ${{ steps.hand.outputs.sha }}
           # The merge commit and its base, so the review page can tell which spoken lines this PR changed.
           fetch-depth: 2
+      # The same shape for a run by hand: the branch's own files, with the commit it left main at as the first parent.
+      - if: github.event_name == 'workflow_dispatch'
+        env:
+          SHA: ${{ steps.hand.outputs.sha }}
+          BASE: ${{ steps.hand.outputs.base }}
+        run: |
+          git fetch -q --depth=1 origin "$BASE"
+          git checkout -q --detach "$(git -c user.name=ci -c user.email=ci@localhost commit-tree "$SHA^{tree}" -p "$BASE" -p "$SHA" -m "PR #$PR as it is")"
       - uses: actions/setup-node@v5
         if: github.event.action != 'closed'
         with:
@@ -123,12 +158,12 @@ jobs:
           # Which push this preview is: the review page drops frame rates measured on an earlier one.
           echo "$VITE_COMMIT" > dist/commit.txt
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.number }}/
+          BASE_PATH: /${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.number || inputs.pr }}/
           # A preview sends performance reports and nothing else (src/posthog.ts). A fork's PR has no key and sends nothing.
           VITE_POSTHOG_ENABLED: perf
           VITE_POSTHOG_KEY: ${{ vars.VITE_POSTHOG_KEY }}
           VITE_POSTHOG_HOST: ${{ vars.VITE_POSTHOG_HOST }}
-          VITE_COMMIT: ${{ github.event.pull_request.head.sha }}
+          VITE_COMMIT: ${{ github.event.pull_request.head.sha || steps.hand.outputs.sha }}
       # The review page the user opens from the PR (scripts/review.mjs), at <preview>/review/: what the agent published for
       # this branch to the review-pages branch (reels, table reads, questions), plus the script sheet of every group of
       # spoken lines this PR changes. Only this branch's folder is downloaded (scripts/ci-review-page.sh). A failure
@@ -141,10 +176,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           POSTHOG_PROJECT_ID: ${{ vars.POSTHOG_PROJECT_ID }}
-        run: scripts/ci-review-page.sh "${{ github.head_ref }}" dist/review "${{ github.event.number }}"
+          BRANCH: ${{ github.head_ref || steps.hand.outputs.branch }}
+        run: scripts/ci-review-page.sh "$BRANCH" dist/review "$PR"
       - uses: rossjrw/pr-preview-action@v1
         with:
           source-dir: dist
           preview-branch: gh-pages
           umbrella-dir: pr-preview
+          pr-number: ${{ env.PR }}
+          # 'auto' does nothing outside a pull_request run.
+          action: ${{ github.event_name == 'workflow_dispatch' && 'deploy' || 'auto' }}
+          deploy-commit-message: Deploy preview for PR ${{ env.PR }} 🛫
+      # The action's own comment needs a pull_request run.
+      - if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.hand.outputs.sha }}
+        run: |
+          url="https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/pr-preview/pr-$PR/"
+          echo "$url" >> "$GITHUB_STEP_SUMMARY"
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "Playable canary of this branch as it is (${SHA:0:9}, without main): $url It stays up while this PR is open."
 
