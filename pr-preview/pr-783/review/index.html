@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nan's rice farm: a golden, sunny look</title>
+<title>Nan's rice farm: rainy season</title>
 <style>
 :root{--ink:#3b2a4a;--soft:#6f5f7d;--bg:#fff8fc;--card:#fff;--line:#f1e4f2;--pink:#e2468a;--lav:#efe6ff;--warn:#b0124f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;--lav:#33264a;--warn:#ff8fb8;color-scheme:dark}}
@@ -37,21 +37,25 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body><main>
 <span class="chip">Check-in Play it</span>
-<h1>Nan's rice farm: a golden, sunny look</h1>
-<p class="kaylee">Up to date with today's game. The golden look is still a switch you turn on (Golden look, below); without it the farm looks and plays as it does now. The reel was filmed before the update.</p>
-
-<h2>Watch</h2><figure><video src="reel/nan-rice-golden.mp4" poster="" controls playsinline muted autoplay loop></video>
-<figcaption>Nan rice golden · 30 s</figcaption></figure>
-<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/rice-day.jpg" alt="Before: The rice farm" loading="lazy"><span>Before</span></div><div><img src="pics/rice-golden.jpg" alt="After: The rice farm" loading="lazy"><span>After</span></div>
-<figcaption><b>The rice farm</b>: Left: today's look. Right: the golden look.</figcaption></figure></div>
+<h1>Nan's rice farm: rainy season</h1>
+<p class="kaylee">Nan as it usually is: a bright white overcast, cloud lying on the green ridges, mist in the valley, lush wet greens, and paddies that mirror the sky. It's still behind the switch (Rainy-season farm, below); without it the farm looks and plays as it does now. The old reel showed the sunny look, so it's gone; the pictures compare the two.</p>
 
 
+<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/rice-sunny.jpg" alt="Before: The rice farm" loading="lazy"><span>Before</span></div><div><img src="pics/rice-rainy.jpg" alt="After: The rice farm" loading="lazy"><span>After</span></div>
+<figcaption><b>The rice farm</b>: Left: the sunny golden look you saw. Right: rainy season.</figcaption></figure>
+<figure class="pair"><div><img src="pics/harvest-sunny.jpg" alt="Before: Ripe rice" loading="lazy"><span>Before</span></div><div><img src="pics/harvest-rainy.jpg" alt="After: Ripe rice" loading="lazy"><span>After</span></div>
+<figcaption><b>Ripe rice</b>: The same switch, at harvest.</figcaption></figure>
+<figure class="pair"><div><img src="pics/deck-sunny.jpg" alt="Before: From the café deck" loading="lazy"><span>Before</span></div><div><img src="pics/deck-rainy.jpg" alt="After: From the café deck" loading="lazy"><span>After</span></div>
+<figcaption><b>From the café deck</b>: Cloud on the ridges and mist in the valley, like your photos.</figcaption></figure></div>
 
 
-<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/nan-trip/rice?round=plant&amp;look=golden">Golden look</a> <a class="pill" href="../#/world/thailand/nan-trip/rice?round=harvest&amp;look=golden">Golden rice to cut</a> <a class="pill" href="../#/world/thailand/nan-trip/rice?round=plant&amp;look=day">Today's look</a></p>
+<h2>Your call</h2><ol><li><p>Bright white sky like this, or greyer and moodier?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>A light drizzle now and then, or keep rain for the little rain cloud?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/783">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+
+<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/nan-trip/rice?round=plant&amp;look=golden">Rainy-season farm</a> <a class="pill" href="../#/world/thailand/nan-trip/rice?round=harvest&amp;look=golden">Ripe rice to cut</a> <a class="pill" href="../#/world/thailand/nan-trip/rice?round=deck&amp;look=golden">The view from the café deck</a> <a class="pill" href="../#/world/thailand/nan-trip/rice?round=plant&amp;look=day">Today's look</a></p>
 </main>
 <script>
-const qs=[],titles=[]
+const qs=["Bright white sky like this, or greyer and moodier?","A light drizzle now and then, or keep rain for the little rain cloud?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})

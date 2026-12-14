@@ -1,16 +1,23 @@
 {
-  "title": "Nan's rice farm: a golden, sunny look",
+  "title": "Nan's rice farm: rainy season",
   "checkIn": "Play it",
-  "kaylee": "Up to date with today's game. The golden look is still a switch you turn on (Golden look, below); without it the farm looks and plays as it does now. The reel was filmed before the update.",
-  "questions": [],
+  "kaylee": "Nan as it usually is: a bright white overcast, cloud lying on the green ridges, mist in the valley, lush wet greens, and paddies that mirror the sky. It's still behind the switch (Rainy-season farm, below); without it the farm looks and plays as it does now. The old reel showed the sunny look, so it's gone; the pictures compare the two.",
+  "questions": [
+    "Bright white sky like this, or greyer and moodier?",
+    "A light drizzle now and then, or keep rain for the little rain cloud?"
+  ],
   "links": [
     {
-      "label": "Golden look",
+      "label": "Rainy-season farm",
       "hash": "#/world/thailand/nan-trip/rice?round=plant&look=golden"
     },
     {
-      "label": "Golden rice to cut",
+      "label": "Ripe rice to cut",
       "hash": "#/world/thailand/nan-trip/rice?round=harvest&look=golden"
+    },
+    {
+      "label": "The view from the caf\u00e9 deck",
+      "hash": "#/world/thailand/nan-trip/rice?round=deck&look=golden"
     },
     {
       "label": "Today's look",
@@ -20,21 +27,23 @@
   "pictures": [
     {
       "title": "The rice farm",
-      "before": "pics/rice-day.jpg",
-      "after": "pics/rice-golden.jpg",
-      "caption": "Left: today's look. Right: the golden look."
+      "before": "pics/rice-sunny.jpg",
+      "after": "pics/rice-rainy.jpg",
+      "caption": "Left: the sunny golden look you saw. Right: rainy season."
+    },
+    {
+      "title": "Ripe rice",
+      "before": "pics/harvest-sunny.jpg",
+      "after": "pics/harvest-rainy.jpg",
+      "caption": "The same switch, at harvest."
+    },
+    {
+      "title": "From the caf\u00e9 deck",
+      "before": "pics/deck-sunny.jpg",
+      "after": "pics/deck-rainy.jpg",
+      "caption": "Cloud on the ridges and mist in the valley, like your photos."
     }
   ],
   "scenes": false,
-  "reels": [
-    {
-      "name": "nan-rice-golden",
-      "moments": [
-        "nan-plant",
-        "nan-shoo",
-        "nan-thresh"
-      ]
-    }
-  ],
   "tableReads": []
 }
