@@ -1,8 +1,8 @@
 {
   "title": "Every pony is the clinic pony now",
   "checkIn": "fix",
-  "kaylee": "All six older ponies have the clinic pony's body, face, mane and hooves. Their own colors, clothes, hats and green eyes stay.",
-  "questions": ["Green eyes stay on these six (the clinic pony's are brown). Keep them green?"],
+  "kaylee": "All six older ponies have the clinic pony's body, face, mane and hooves. Their own colors, clothes, hats and eye colors stay.",
+  "questions": ["Five of these ponies have green eyes; the clinic pony's are brown. Keep them green?"],
   "pictures": [
     { "title": "Everyone", "after": "pics/ponies.gif" },
     { "title": "Pa Kluea", "before": "pics/pa-kluea-before.jpg", "after": "pics/pa-kluea-after.jpg", "caption": "The salt wells. Her mane tucks in under the hat" },
