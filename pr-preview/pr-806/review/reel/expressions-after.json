@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "expressions-after",
+  "title": "Expressions after",
+  "video": "expressions-after.mp4",
+  "gif": "expressions-after.gif",
+  "seconds": 21,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "vet-thorn-bandage",
+      "where": "vet-thorn-bandage",
+      "seconds": 6,
+      "fps": 47.5,
+      "status": "ok"
+    },
+    {
+      "name": "thailand-samet-fire-story-a",
+      "where": "thailand-samet-fire-story-a",
+      "seconds": 12,
+      "fps": 71.6,
+      "status": "ok"
+    }
+  ]
+}
