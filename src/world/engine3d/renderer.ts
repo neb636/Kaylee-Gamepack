@@ -29,7 +29,7 @@ export function acquireRenderer(): WebGLRenderer {
   // (Inside the reversed-depth wrapper: cameras are already reversed when the contact shade reads them.)
   const pass = installSoftPass(renderer, reversed)
   renderer.shadowMap.enabled = true
-  if (reversed) reverseDepthQuietly(renderer, context)
+  if (reversed) reverseDepthQuietly(renderer)
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = NoToneMapping
   countShadows(renderer)
@@ -47,29 +47,14 @@ export function acquireRenderer(): WebGLRenderer {
  * few hundred meters away. That's what made flat things on a face (a tower's door, a window, a decal) shimmer far off:
  * z-fighting. Every device since iOS 17.4 has it (EXT_clip_control); without it nothing changes.
  *
- * Two things change with it, and both are put back here so no game has to know:
- * - A polygon offset pulls toward the camera with *positive* numbers now. Materials keep writing the usual negative
- *   ones (polygonOffsetFactor: -2 = "in front"); the context flips the sign.
+ * three.js handles most of what changes with it: a polygon offset still pulls toward the camera with the usual negative
+ * numbers (polygonOffsetFactor: -2 = "in front"), and see-through things still draw back to front (since r187 it flips
+ * both itself; flipping them here as well would undo it, and painted eyes would sink behind the face). One thing is put
+ * back here so no game has to know:
  * - three.js leaves each camera's projection matrix reversed after drawing, which flips `.project(camera).z` (games
  *   test `z < 1` for "in front of the camera" and compare z for "nearest"). Cameras are reversed only while drawing.
- * - three.js's draw order sorts by that z too: see-through things would draw nearest first. Its sorts are flipped.
  */
-function reverseDepthQuietly(renderer: WebGLRenderer, gl: WebGL2RenderingContext) {
-  const offset = gl.polygonOffset.bind(gl)
-  gl.polygonOffset = (factor, units) => offset(-factor, -units)
-  // three.js sorts by projected z, which now shrinks with distance: flip the z step of its own two sorts, so see-through
-  // things still draw back to front (and solid ones front to back).
-  renderer.setOpaqueSort((a, b) =>
-    a.groupOrder !== b.groupOrder ? a.groupOrder - b.groupOrder
-    : a.renderOrder !== b.renderOrder ? a.renderOrder - b.renderOrder
-    : a.material.id !== b.material.id ? a.material.id - b.material.id
-    : a.z !== b.z ? b.z - a.z
-    : a.id - b.id)
-  renderer.setTransparentSort((a, b) =>
-    a.groupOrder !== b.groupOrder ? a.groupOrder - b.groupOrder
-    : a.renderOrder !== b.renderOrder ? a.renderOrder - b.renderOrder
-    : a.z !== b.z ? a.z - b.z
-    : a.id - b.id)
+function reverseDepthQuietly(renderer: WebGLRenderer) {
   const render = renderer.render.bind(renderer)
   renderer.render = (scene, camera) => {
     const cam = camera as Camera & { _reversedDepth?: boolean; updateProjectionMatrix?: () => void }
