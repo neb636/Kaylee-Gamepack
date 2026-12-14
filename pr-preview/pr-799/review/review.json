@@ -1,11 +1,21 @@
 {
   "title": "A new look for the clinic pony",
   "checkIn": "fix",
-  "kaylee": "The little pony she washes has a swept mane, a cream blaze and a smile you can see. Only this pony has the new shape.",
-  "questions": [
-    "Which eyes suit the pony better, brown or green?"
-  ],
+  "kaylee": "Your eye settings are now the default. The pony has softer cheeks, a rounder muzzle and a smaller crest between the ears.",
+  "questions": [],
   "pictures": [
+    {
+      "title": "Cheeks and mane",
+      "before": "pics/before0.jpg",
+      "after": "pics/final0.jpg",
+      "caption": "Both close-ups use your eye settings so you can compare the shape."
+    },
+    {
+      "title": "Profile",
+      "before": "pics/before90.jpg",
+      "after": "pics/final90.jpg",
+      "caption": "The bridge, muzzle and chin now form one continuous curve."
+    },
     {
       "title": "The patient pony",
       "before": "pics/old.jpg",
@@ -19,6 +29,10 @@
     }
   ],
   "links": [
+    {
+      "label": "See the profile",
+      "hash": "#/world/characters/patient-pony?shot=face&yaw=90"
+    },
     {
       "label": "Turn the pony around",
       "hash": "#/world/characters/patient-pony?spin=1&secs=6"
