@@ -1321,8 +1321,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const eyeGroup = new Group()
   eyeGroup.position.y = headY + eyeY
   const eyeLook = { ...eye, lid: look.extras?.includes('lids') ? look.light : undefined }
-  // (A sculpted gecko's eyes are on the front corners of its head: each picture is laid on from its own side.)
-  const at = { x: eyeX, y: headY + eyeY, size: eyeSize, R, yaw: lizard ? (x: number) => Math.sign(x) * GECKO.eyeYaw : (x: number) => turnTo(x)[1] * EYE.turn }
+  // (A sculpted gecko's eyes are on the front corners of its head: extra clearance keeps the lids above the curved surface.)
+  const at = { x: eyeX, y: headY + eyeY, size: eyeSize, R, lift: lizard ? 0.009 * R : undefined, yaw: lizard ? (x: number) => Math.sign(x) * GECKO.eyeYaw : (x: number) => turnTo(x)[1] * EYE.turn }
   const brows = addEyes(eyeGroup, eyeLook, face, at, bag)
   if (brows) headPivot.add(brows)
   // Sized for silly faces (face.ts).

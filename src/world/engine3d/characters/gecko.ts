@@ -13,7 +13,7 @@ export const GECKO = {
   R: 0.235,
   headY: 0.24,
   eyeX: 0.55,
-  eyeYaw: 0.32,
+  eyeYaw: 0.36,
   eyeY: 0.155,
   eyeSize: 0.315,
   shoulder: [0.108, 0.432, 0] as V3,
@@ -219,16 +219,6 @@ const along = (pts: V3[], H = 1) => {
   const c = new CatmullRomCurve3(pts.map((p) => new Vector3(p[0] * H, p[1] * H, p[2] * H)))
   return (t: number, out: Vector3) => c.getPointAt(clamp01(t), out)
 }
-/** Swells a point smoothly out over balls under the skin (radius `ball`), easing back into the surface over `blend`
- *  beyond each: an eye's socket. */
-function swell(p: Vector3, balls: Vector3[], ball: number, blend: number) {
-  for (const c of balls) {
-    const d = p.distanceTo(c)
-    const h = Math.max(blend - Math.abs(d - ball), 0) / blend
-    const r = Math.max(d, ball) + h * h * blend * 0.25
-    if (d > 1e-6 && r > d) p.sub(c).multiplyScalar(r / d).add(c)
-  }
-}
 const mix = (a: string, b: string, k: number) => '#' + new Color(a).lerp(new Color(b), k).getHexString()
 /** A toe or finger: a short rounded lobe from `at` along `dir`, with a dark rounded claw on its end. */
 function digit(skin: string, claw: string, at: Vector3, dir: Vector3, len: number, r: number, parts: BufferGeometry[]) {
@@ -418,12 +408,27 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
   const cap = (z: number) => round(z, Z0 + 0.97, Z0) * round(z, Z1 - SNOUT, Z1)
   const zOf = (u: number) => Z0 + (Z1 - Z0) * (0.5 - 0.5 * Math.cos(Math.PI * u))
   const uOf = (z: number) => Math.acos(1 - (2 * (z - Z0)) / (Z1 - Z0)) / Math.PI
-  // The raised sockets: the skin swells smoothly over a ball behind each eye.
-  // (The middle of each eye's picture is the point of its ball that faces the way the eye does.)
-  const BALL = 0.41, BLEND = 0.19, EYE_Z = 1.02
+  // Shape the surface in the same frame as the eye projection. A spherical cap under the
+  // entire iris continues along its tangent into the cheek, including below the lower lid.
+  const sin = Math.sin(GECKO.eyeYaw), cos = Math.cos(GECKO.eyeYaw)
+  function eyeDome(p: Vector3) {
+    if (p.z <= 0.3) return
+    const dx = Math.abs(p.x) - ex, dz = p.z - 1.23
+    const r = Math.hypot(dx * cos - dz * sin, p.y - ey)
+    const radius = 0.46, edge = Math.min(r, 0.37)
+    const h = Math.sqrt(radius ** 2 - edge ** 2)
+    const cornea = 0.047 * Math.exp(-((r / 0.215) ** 2))
+    const surface = cornea + h - radius - (r - edge) * edge / h
+    const delta = surface - (dx * sin + dz * cos)
+    const blend = 0.12
+    // Only move the front of the socket. The brow and crown keep their original contour.
+    const socket = smooth(0.3, 0.56, p.z) * smooth(0.62, 0.38, r) * smooth(0, 0.24, Math.abs(p.x))
+    const lift = socket * (Math.max(0, delta) + Math.max(0, blend - Math.abs(delta)) ** 2 / (4 * blend))
+    p.x += Math.sign(p.x) * sin * lift
+    p.z += cos * lift
+  }
   // Shorten only the projection beyond the old eye plane. Use the same mapping for both lips and mouth anchors.
   const depth = (z: number) => z - Math.max(0, z - 0.84) * 0.4
-  const balls = [-1, 1].map((s) => new Vector3(s * (ex - BALL * Math.sin(GECKO.eyeYaw)), ey, EYE_Z - BALL * Math.cos(GECKO.eyeYaw)))
   const local = (p: Vector3) => p.set(p.x * R, headY + p.y * R, p.z * R)
   const edge = (c: number) => Math.sign(c) * Math.abs(c) ** 0.9
 
@@ -440,15 +445,7 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
     if (s >= 0) {
       // Taper the temples into the crown, leaving the cheek and jaw full.
       out.x *= 1 - 0.12 * smooth(-0.2, 0.62, y)
-      swell(out, balls, BALL, BLEND)
-      // Round the cornea along the same outward angle used to project the eye and eyelids.
-      const side = Math.sign(out.x)
-      const d = Math.hypot(Math.abs(out.x) - ex, out.y - ey, out.z - EYE_Z)
-      // A soft rim around the socket rolls into the cheek below the eye.
-      const rim = 0.027 * smooth(0.12, 0, Math.abs(d - 0.355))
-      const lift = 0.05 * smooth(0.34, 0, d) + rim
-      out.x += side * Math.sin(GECKO.eyeYaw) * lift
-      out.z += Math.cos(GECKO.eyeYaw) * lift
+      eyeDome(out)
     }
     return local(out)
   }
@@ -469,7 +466,7 @@ export function geckoHead(look: Look, f: { H: number; R: number; headY: number; 
 
   const outlined: BufferGeometry[] = []
   const plain: BufferGeometry[] = []
-  outlined.push(loft(upper, 90, 64, (u, v, p, out) => {
+  outlined.push(loft(upper, 90, 80, (u, v, p, out) => {
     const z = zOf(u), s = Math.sin(v * Math.PI * 2), y = (p.y - headY) / R
     out.copy(fur)
     if (s < -1e-6) {

@@ -19,7 +19,7 @@ export const TAXI_DRIVER: Look = { species: 'bear', height: 1.3, chub: 1.1, fur:
 
 export const FIRE_DANCERS: Look[] = [
   // Tuk shares the speedboat gecko's leaf green and gold spots.
-  { species: 'gecko', sculpted: true, height: 1.2, fur: '#9BDB8A', light: '#E8F8D8', dark: '#5AA06A', ear: '#FFD48A' },
+  { species: 'gecko', sculpted: true, height: 1.2, fur: '#9BDB8A', light: '#E8F8D8', dark: '#5AA06A', ear: '#FFD48A', eye: { irisY: -0.2, irisX: 0.32 } },
   { species: 'gecko', height: 1.15, fur: '#7FD3B0', light: '#E4FAF0', dark: '#2F7A5E', ear: '#FF7FB0', outfit: { kind: 'tee', color: '#FFC83D', shorts: '#E8403F' }, open: true, eye: { color: '#B65726', lashes: true } },
 ]
 
