@@ -219,7 +219,8 @@ export function installDaylight(renderer: WebGLRenderer, scene: Scene) {
     shadow.camera.updateProjectionMatrix()
     shadow.intensity = half ? 0.48 : 0.54
     shadow.radius = half ? 3.5 : 6
-    shadow.bias = renderer.state.buffers.depth.getReversed() ? 0.00015 : -0.00015
+    // (The usual sign with reversed depth too: three.js flips it itself since r187.)
+    shadow.bias = -0.00015
     shadow.normalBias = half ? 0.007 : 0.018
     sun.castShadow = true
   })
