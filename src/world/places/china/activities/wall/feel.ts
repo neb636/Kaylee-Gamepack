@@ -16,7 +16,7 @@ export const RUN = knobs('wallRun', 'Running', FILE, {
 }, { sections: RUN_SECTIONS })
 
 export const MOVES = knobs('wallMoves', 'Lanes, jumps and rolls', FILE, {
-  laneT: { value: 0.24, min: 0.05, max: 0.4, step: 0.01, label: 'Lane change', unit: 's', note: 'how long he takes to hop across to the next lane', main: true },
+  laneT: { value: 0.24, min: 0.05, max: 0.3, step: 0.01, label: 'Lane change', unit: 's', note: 'how long he takes to hop across to the next lane', main: true },
   jumpH: { value: 1.25, min: 0.6, max: 2.5, step: 0.05, label: 'Jump height', unit: 'm', note: 'how high a jump goes (the baskets are 0.6 m)', main: true },
   jumpT: { value: 0.74, min: 0.35, max: 1.2, step: 0.01, label: 'Time in the air', unit: 's', note: 'how long a jump lasts, up and down', main: true },
   jump2H: { value: 1.1, min: 0.3, max: 2.5, step: 0.05, label: 'Second jump', unit: 'm', note: 'how much higher a second tap in the air takes him (high enough clears a lantern string)', main: true },

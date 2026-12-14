@@ -48,12 +48,14 @@ const FILE = 'src/world/places/poles/activities/slide/slide.ts'
 const STEER = knobs('slideSteer', 'Steering', FILE, {
   slide: { value: 6.5, min: 1, max: 12, step: 0.1, label: 'Slide speed', unit: 'm/s', note: 'how fast a full push slides him across the slope', main: true },
   reach: { value: 1.2, min: 0.4, max: 2.5, step: 0.05, label: 'Wheel size', unit: '×', note: 'how far her finger moves for a full push (smaller = touchier)', main: true },
-  dead: { value: 0.15, min: 0, max: 0.4, step: 0.01, label: 'Dead middle', note: 'share of the wheel near the middle that counts as straight' },
-  curve: { value: 1.3, min: 1, max: 3, step: 0.05, label: 'Gentle small pushes', note: '1 = even all the way; higher = a small push barely steers' },
-  ease: { value: 0.08, min: 0, max: 0.6, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full (0 = none)' },
-  aim: { value: 10, min: 3, max: 24, step: 0.5, label: 'Aim ahead', unit: 'm', note: 'the nearest point he steers toward: closer = sharper, but he swings back and forth' },
+  dead: { value: 0.15, min: 0, max: 0.25, step: 0.01, label: 'Dead middle', note: 'share of the wheel near the middle that counts as straight' },
+  curve: { value: 1.3, min: 1, max: 2, step: 0.05, label: 'Gentle small pushes', note: '1 = even all the way; higher = a small push barely steers' },
+  lead: { value: 3, min: 2, max: 5, step: 0.25, label: 'Answer at once', unit: 'm', note: 'a full push aims him this much further over straight away', main: true },
+  snap: { value: 14, min: 12, max: 24, step: 1, label: 'Quick swerve', unit: '/s', note: 'how soon he starts to swerve (it was 8)' },
+  ease: { value: 0.03, min: 0, max: 0.05, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full (0 = none)' },
+  aim: { value: 10, min: 3, max: 14, step: 0.5, label: 'Aim ahead', unit: 'm', note: 'the nearest point he steers toward: closer = sharper, but he swings back and forth' },
   pull: { value: 1.2, min: 0, max: 4, step: 0.1, label: 'Aim closer when far off', note: 'per meter he is from where she steers: a full push swerves more' },
-  turn: { value: 0.6, min: 0.2, max: 1.2, step: 0.02, label: 'Sharpest swerve', unit: 'rad', note: 'how steeply he can cut across the slope', main: true },
+  turn: { value: 0.6, min: 0.4, max: 1.2, step: 0.02, label: 'Sharpest swerve', unit: 'rad', note: 'how steeply he can cut across the slope', main: true },
   back: { value: 1.2, min: 0.3, max: 4, step: 0.1, label: 'Back to the middle', unit: 's', note: 'how slowly he drifts back to the middle of the valley (or his run) after she lets go' },
 }, { sections: ['top', 'bumps', 'dive'] })
 /** The slide down the ice. */
@@ -794,10 +796,12 @@ export class PenguinSlide implements World3D {
   private steer(dt: number, k: number, slide: number, rest: number, range: number) {
     if (this.wheel.steering) this.steerLat = clamp(this.steerLat + k * slide * dt, -range, range)
     else this.steerLat += (rest - this.steerLat) * (1 - Math.exp(-dt / STEER.back))
-    const ds = Math.max(STEER.aim, 10 + Math.abs(this.v) * 0.9 - Math.abs(this.steerLat - this.lat) * STEER.pull)
+    // (The push itself aims further over at once: waiting for steerLat to build up felt like lag.)
+    const aim = clamp(this.steerLat + k * STEER.lead, -range, range)
+    const ds = Math.max(STEER.aim, 10 + Math.abs(this.v) * 0.9 - Math.abs(aim - this.lat) * STEER.pull)
     const max = Math.max(1, this.v) * Math.tan(STEER.turn)
-    const want = clamp((Math.max(2, this.v) * (this.steerLat - this.lat)) / ds, -max, max)
-    this.latV += (want - this.latV) * (1 - Math.exp(-dt * 8))
+    const want = clamp((Math.max(2, this.v) * (aim - this.lat)) / ds, -max, max)
+    this.latV += (want - this.latV) * (1 - Math.exp(-dt * STEER.snap))
   }
 
   private slide(dt: number, k: number) {

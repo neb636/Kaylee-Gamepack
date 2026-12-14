@@ -38,7 +38,7 @@ import { knobs, watch } from '../../../../../kit/knobs'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../../engine3d/camera'
 import { Bag } from '../../../../../engine3d/dispose'
-import { Driver, type Feel } from '../../../../../engine3d/drive'
+import { Driver, RIVAL_TURN, type Feel } from '../../../../../engine3d/drive'
 import { FingerWheel } from '../../../../../engine3d/wheel'
 import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
 import { Particles } from '../../../../../engine3d/particles'
@@ -70,11 +70,11 @@ const RACE = ['race']
 const KART = knobs('kart', 'Her kart', FILE, {
   top: { value: 17.5, min: 6, max: 26, step: 0.5, label: 'Top speed', unit: 'm/s', note: 'Dad, 2026-11-09: 35% faster (was 13)', main: true },
   accel: { value: 12, min: 2, max: 25, step: 0.5, label: 'Speeding up', unit: 'm/s²' },
-  turn: { value: 2.4, min: 0.8, max: 5, step: 0.1, label: 'Turn toward her line', unit: 'rad/s', note: 'how hard it turns toward where she steers', main: true },
-  snap: { value: 14, min: 3, max: 24, step: 1, label: 'Quick nose', unit: '/s', note: 'how soon the nose starts to swing (it was 6)', main: true },
-  gain: { value: 4.5, min: 1.5, max: 8, step: 0.25, label: 'Keen to turn', note: 'how hard it turns for a small push (it was 3)' },
+  turn: { value: 2.4, min: 1.5, max: 5, step: 0.1, label: 'Turn toward her line', unit: 'rad/s', note: 'how hard it turns toward where she steers', main: true },
+  snap: { value: 14, min: 12, max: 24, step: 1, label: 'Quick nose', unit: '/s', note: 'how soon the nose starts to swing (it was 6)', main: true },
+  gain: { value: 4.5, min: 4, max: 8, step: 0.25, label: 'Keen to turn', note: 'how hard it turns for a small push (it was 3)' },
   grip: { value: 4, min: 0.5, max: 12, step: 0.1, label: 'Grip', unit: '1/s', note: 'low = it slides wide through the bends', main: true },
-  near: { value: 9, min: 3, max: 20, step: 0.5, label: 'Aim ahead', unit: 'm', note: 'how far up the road the kart aims for her line (plus a bit more when fast)' },
+  near: { value: 9, min: 3, max: 14, step: 0.5, label: 'Aim ahead', unit: 'm', note: 'how far up the road the kart aims for her line (plus a bit more when fast)' },
   offRoad: { value: 1.5, min: 0, max: 4, step: 0.1, label: 'Steer onto the grass, up to', unit: 'm past the road', note: 'a full push holds there and steers no further' },
   cruise: { value: 0.62, min: 0.2, max: 1, step: 0.02, label: 'No finger: cruising', unit: '× top' },
   grass: { value: 0.6, min: 0.2, max: 1, step: 0.02, label: 'On the grass', unit: '× top' },
@@ -88,10 +88,10 @@ const KART = knobs('kart', 'Her kart', FILE, {
 const WHEEL = knobs('wheel', 'Steering (the finger wheel)', FILE, {
   slide: { value: 7, min: 1, max: 14, step: 0.1, label: 'Slide speed', unit: 'm/s', note: 'how fast a full push slides the kart across the road', main: true },
   reach: { value: 1.2, min: 0.4, max: 2.5, step: 0.05, label: 'Wheel size', unit: '×', note: 'how far her finger moves for a full push (smaller = touchier)', main: true },
-  dead: { value: 0.15, min: 0, max: 0.4, step: 0.01, label: 'Dead middle', note: 'share of the wheel near the middle that counts as straight' },
-  curve: { value: 1.3, min: 1, max: 3, step: 0.05, label: 'Gentle small pushes', note: '1 = even all the way; higher = a small push barely steers' },
-  lead: { value: 3, min: 0, max: 5, step: 0.25, label: 'Answer at once', unit: 'm', note: 'a full push aims this much further over straight away (0 = it waits for the slide)', main: true },
-  ease: { value: 0.03, min: 0, max: 0.6, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full (0 = none)' },
+  dead: { value: 0.15, min: 0, max: 0.25, step: 0.01, label: 'Dead middle', note: 'share of the wheel near the middle that counts as straight' },
+  curve: { value: 1.3, min: 1, max: 2, step: 0.05, label: 'Gentle small pushes', note: '1 = even all the way; higher = a small push barely steers' },
+  lead: { value: 3, min: 2, max: 5, step: 0.25, label: 'Answer at once', unit: 'm', note: 'a full push aims this much further over straight away (0 = it waits for the slide)', main: true },
+  ease: { value: 0.03, min: 0, max: 0.05, step: 0.01, label: 'Smoothing', unit: 's', note: 'how long a quick flick takes to count in full (0 = none)' },
 }, { sections: RACE })
 /** The bouncy mushrooms (the Driver's gravity is 18 m/s²: 8.5 m/s up is about 2 m high, 0.95 s in the air). */
 const BOUNCE = knobs('bounce', 'Bouncy mushrooms', FILE, {
@@ -821,6 +821,7 @@ export class KartRace implements World3D {
       r.feel.turn = KART.turn
       r.feel.grip = KART.grip
       r.feel.boost = KART.boost
+      if (r.rival) Object.assign(r.feel, RIVAL_TURN)
     }
     this.k.feel.snap = KART.snap
     this.k.feel.gain = KART.gain
