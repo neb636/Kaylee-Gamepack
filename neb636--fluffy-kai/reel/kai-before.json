@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "kai-before",
+  "title": "Kai before",
+  "video": "kai-before.mp4",
+  "gif": "kai-before.gif",
+  "seconds": 19,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Thailand nan trip salt",
+      "where": "#/world/thailand/nan-trip/salt?round=story",
+      "seconds": 17,
+      "fps": 61.2,
+      "status": "ok"
+    }
+  ]
+}
