@@ -1,0 +1,14 @@
+{
+  "title": "The fisherman, rebuilt from your picture",
+  "checkIn": "fix",
+  "kaylee": "The fisherman in the bay is now the rosy little buffalo from your picture, in his blue shirt, straw hat and gold beads.",
+  "questions": ["Is he right, or should something be closer to your picture?", "Should the other buffaloes (Uncle Bird, BB, Lung Kwai, the mushroom farmer) move to this body next?"],
+  "reels": [{ "name": "fisher", "moments": ["#/world/characters/fisher?spin=1&secs=7~7", "#/world/characters/buffalo-base?spin=1&secs=7~7"] }],
+  "links": [{ "label": "Turn him around in the lab", "hash": "#/world/characters/fisher" }, { "label": "The bare body, no clothes", "hash": "#/world/characters/buffalo-base" }],
+  "scenes": [{ "label": "The bay, where he fishes", "hash": "#/world/thailand/boat-trip/bay" }],
+  "pictures": [
+    { "title": "The fisherman", "before": "pics/lab-before.jpg", "after": "pics/lab-after.jpg", "caption": "Rosy cheeks, pink snout, ringed horns, big ears" },
+    { "title": "In his boat", "before": "pics/bay-before.jpg", "after": "pics/bay-after.jpg", "caption": "The hat now sits between his horns" },
+    { "title": "The body under the clothes", "after": "pics/bare.jpg", "caption": "Any new buffalo starts from this and gets its own colors and clothes" }
+  ]
+}
