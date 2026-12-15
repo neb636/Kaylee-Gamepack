@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "fisher",
+  "title": "Fisher",
+  "video": "fisher.mp4",
+  "gif": "fisher.gif",
+  "seconds": 17,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Characters fisher",
+      "where": "#/world/characters/fisher?spin=1&secs=7",
+      "seconds": 7,
+      "fps": 25.5,
+      "status": "ok"
+    },
+    {
+      "name": "Characters buffalo base",
+      "where": "#/world/characters/buffalo-base?spin=1&secs=7",
+      "seconds": 7,
+      "fps": 24.1,
+      "status": "ok"
+    }
+  ]
+}
