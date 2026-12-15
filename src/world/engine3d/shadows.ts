@@ -13,12 +13,14 @@
 // ceiling that would put the whole room in the dark doesn't). What takes a shadow: every toon material, and our own
 // shaders that include goldenLook.ts's SUN_SHADOW pieces.
 import { BackSide, Box3, Matrix4, Object3D, Sphere, Vector3, type Camera, type DirectionalLight, type InstancedMesh, type Material, type Mesh, type PerspectiveCamera, type Scene, type WebGLRenderer } from 'three'
-import { GOLDEN_LOOK } from './goldenLook'
+import { lighting, shadeGolden } from './goldenLook'
+import { lightingRevision, lightStyle, type LightStyle } from './look'
 
 interface Kept {
   sun: DirectionalLight | null
   /** Everything that casts, in one box. */
   box: Box3
+  revision: number
   stamp: number
   frame: number
   /** Frames drawn, to redraw the shadow picture every `shadowEvery`. */
@@ -59,7 +61,7 @@ function casts(o: Mesh, said: boolean | undefined): boolean {
 
 /** Looks through the scene: finds the sun the camera sees by, says who casts and who takes shadows, and boxes up what
  *  casts and shows. */
-function survey(scene: Scene, camera: Camera, k: Kept) {
+function survey(scene: Scene, camera: Camera, k: Kept, style: LightStyle) {
   k.sun = null
   k.box.makeEmpty()
   const walk = (o: Object3D, shown: boolean, told: boolean | undefined) => {
@@ -70,6 +72,10 @@ function survey(scene: Scene, camera: Camera, k: Kept) {
     if (light.isDirectionalLight && vis && !k.sun && light.layers.test(camera.layers)) k.sun = light
     const mesh = o as Mesh
     if (mesh.isMesh) {
+      if (Array.isArray(mesh.material)) {
+        for (const m of mesh.material) shadeGolden(m, style)
+      } else shadeGolden(mesh.material, style)
+      if (mesh.userData.blobShadow) mesh.layers.disableAll()
       mesh.castShadow = casts(mesh, said)
       mesh.receiveShadow = mesh.userData.receiveShadow !== false
       if (mesh.castShadow && vis && mesh.geometry) {
@@ -102,19 +108,22 @@ export const SUN = { focus: 10 }
  * (renderer.ts), so they compile once, with shadows.
  */
 export function aimShadows(renderer: WebGLRenderer, scene: Scene, camera: Camera) {
-  const L = GOLDEN_LOOK
+  const style = lightStyle(scene)
+  if (!style) return
+  const L = lighting(style)
   countAdds()
   // (renderer.ts turns shadows on for every world; the soft edge is three's own filter, `shadowSoft` pixels wide.)
   let k = kept.get(scene)
-  if (!k) kept.set(scene, (k = { sun: null, box: new Box3(), stamp: -1, frame: 0, n: 0, layers: 0 }))
+  if (!k) kept.set(scene, (k = { sun: null, box: new Box3(), revision: -1, stamp: -1, frame: 0, n: 0, layers: 0 }))
   const frame = renderer.info.render.frame
   // Looked through again when something was added anywhere (not more than every 10 frames), and now and then anyway
   // (things that move, things shown and hidden).
   // (And at once when the camera moves to other layers: the house's upstairs board games.)
-  if (k.stamp < 0 || k.layers !== camera.layers.mask || (k.stamp !== stamp && frame - k.frame >= 10) || frame - k.frame >= 45) {
+  if (k.revision !== lightingRevision || k.layers !== camera.layers.mask || (k.stamp !== stamp && frame - k.frame >= 10) || frame - k.frame >= 45) {
     scene.updateMatrixWorld()
-    survey(scene, camera, k)
+    survey(scene, camera, k, style)
     k.layers = camera.layers.mask
+    k.revision = lightingRevision
     k.stamp = stamp
     k.frame = frame
   }

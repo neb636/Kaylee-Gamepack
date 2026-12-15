@@ -200,9 +200,9 @@ const SLOWMO = 1.3
 const PARK: Record<RacerId, number> = { kaylee: 0, moon: -3.2, pao: 3.2, taeng: -1.6 }
 /** Each track's sky and haze; the climb's inside the cloud and above it. */
 const AIR = {
-  forest: { bg: '#BFE3F2', fog: '#D6ECEC', near: 110, far: 420 },
-  steps: { bg: '#BFE3FF', fog: '#E4F3FC', near: 160, far: 620 },
-  cloud: { bg: '#C9DCEF', fog: '#D9E3EF', near: 110, far: 420 },
+  forest: { bg: '#A7CCD9', fog: '#B1D6CF', near: 110, far: 420 },
+  steps: { bg: '#B2D2E8', fog: '#C3DBDF', near: 160, far: 620 },
+  cloud: { bg: '#B0CADC', fog: '#C4D6E1', near: 110, far: 420 },
   inside: { bg: '#F2F0FA', fog: '#F2F0FA', near: 6 },
   above: { bg: '#9FD6FF', fog: '#E6F5FF', near: 220, far: 760 },
 }
@@ -213,7 +213,7 @@ export class KartRace implements World3D {
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   readonly bag = new Bag()
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'monsoon')
   readonly track: Track
   private world: RoadScene
   /** Each track's scenery (the log, the stream, the big trees, the cafe, the ducks, the bridge, ...). */

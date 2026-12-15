@@ -154,8 +154,8 @@ const tmp2 = new Vector3()
 /** Sky and haze for the weather (and above the cloud, the sunshine): soft grey-lavender when it's grey, deeper when it
  *  rains. */
 const AIR = {
-  cloud: { bg: '#D8D6E8', top: '#BDC3DE', fog: '#DDDBEB', near: 100, far: 480 },
-  rain: { bg: '#C6C4D9', top: '#A9ABC6', fog: '#CBC9DD', near: 60, far: 340 },
+  cloud: { bg: '#CEE2EA', top: '#83A9CC', fog: '#CCDCE2', near: 100, far: 480 },
+  rain: { bg: '#B6CFDE', top: '#647EA4', fog: '#B8CEDB', near: 60, far: 340 },
   sun: { bg: '#BFE3FF', top: '#7FC0F2', fog: '#E4F3FC', near: 160, far: 620 },
   above: { bg: '#9FD6FF', top: '#6FB6F0', fog: '#E6F5FF', near: 220, far: 760 },
   // (Misty, not a white wall: the road shows for a good way ahead.)
@@ -184,7 +184,7 @@ export class NanDrive implements World3D {
   readonly rig = new CameraRig()
   readonly bag = new Bag()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'monsoon')
   private r: NanRoad
   private world: RoadScene
   private traffic: Traffic

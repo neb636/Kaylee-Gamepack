@@ -5,6 +5,7 @@
 // all from one shared clock (`LOOK.uTime`), set by whoever owns the scene each frame.
 import { MeshToonMaterial, type Material } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
+import { noiseTexture } from '../../../../../engine3d/surface'
 import { toonGradient } from '../../../../../engine3d/toon'
 
 export const LOOK = { uTime: { value: 0 }, uShade: { value: 1 }, uWind: { value: 1 } }
@@ -36,6 +37,7 @@ export function lookMaterial(bag: Bag, o: { ground?: boolean; plants?: boolean; 
   m.onBeforeCompile = (s, r) => {
     prev?.call(m, s, r)
     Object.assign(s.uniforms, LOOK)
+    if (o.ground || o.plants) s.uniforms.tIsland = { value: noiseTexture() }
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\n${pars}`)
       .replace(
@@ -55,12 +57,20 @@ export function lookMaterial(bag: Bag, o: { ground?: boolean; plants?: boolean; 
       )
       .replace('#include <project_vertex>', '#include <project_vertex>\n  vLookW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\n${pars}`)
+      .replace('#include <common>', `#include <common>\n${pars}\n${o.ground || o.plants ? 'uniform sampler2D tIsland;' : ''}`)
       .replace(
         '#include <opaque_fragment>',
         `{
       // Under a drifting cloud: a soft lavender shade.
       float cs = cloudShade(vLookW.xz) * uShade;
+      ${o.plants ? `
+      // Round clusters of leaves. Wrap up the canopy as well as over the top.
+      vec2 canopy = vec2(vLookW.x - 0.63 * vLookW.z, vLookW.y + 0.57 * vLookW.z);
+      vec4 specks = texture2D(tIsland, canopy * 0.29);
+      float leaves = smoothstep(0.04, 0.18, vColor.g - max(vColor.r, vColor.b));
+      float fleck = smoothstep(0.33, 0.68, specks.r * 0.62 + specks.g * 0.38);
+      outgoingLight *= mix(vec3(1.0), mix(vec3(0.53, 0.73, 0.81), vec3(1.19, 1.14, 0.93), fleck), leaves);
+      ` : ''}
       outgoingLight = mix(outgoingLight, outgoingLight * vec3(0.84, 0.82, 0.95), cs);
       ${
         o.ground
@@ -68,7 +78,10 @@ export function lookMaterial(bag: Bag, o: { ground?: boolean; plants?: boolean; 
       vec2 cell = floor(vLookW.xz * 2.2);
       float h = lookHash(cell);
       vec2 f = fract(vLookW.xz * 2.2) - 0.5;
-      float sandy = smoothstep(0.86, 0.93, min(vColor.r, vColor.g)) * step(vColor.b, vColor.g);
+      float sandy = smoothstep(0.68, 0.93, min(vColor.r, vColor.g)) * step(vColor.b, vColor.g);
+      vec4 grain = texture2D(tIsland, vLookW.xz * vec2(0.18, 0.27));
+      vec3 sand = mix(vec3(0.94, 0.88, 0.83), vec3(1.03, 1.02, 0.99), grain.r);
+      outgoingLight *= mix(vec3(1.0), sand * (0.94 + 0.1 * grain.g), sandy);
       float tw = step(0.965, h) * smoothstep(0.12, 0.0, length(f)) * max(0.0, sin(uTime * (1.5 + h * 3.0) + h * 40.0));
       outgoingLight = mix(outgoingLight, vec3(1.0), tw * sandy * (1.0 - cs) * 0.9);`
           : ''

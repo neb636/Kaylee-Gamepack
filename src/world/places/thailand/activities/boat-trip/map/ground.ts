@@ -34,7 +34,7 @@ const C = {
 } satisfies Record<string, [number, number, number]>
 
 /** Krabi's water: pale mint over the sand, emerald, then a deep teal out in the Andaman Sea. */
-const SEA = { shallow: '#CFF9E6', mid: '#74E6CF', deep: '#45C9D2', light: '#5AD3DA' }
+const SEA = { shallow: '#CFF9E6', mid: '#50DFCC', deep: '#158DB3', light: '#30BEC6' }
 
 export interface Field {
   /** Meters inside land (negative: out at sea). */

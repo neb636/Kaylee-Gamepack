@@ -48,6 +48,7 @@ import type { Shot } from '../../../../../engine3d/camera'
 import { Letterbox } from '../../../../../engine3d/cinema'
 import { FilmPlayer, type FilmState } from '../../../../../engine3d/film'
 import { merge, P, solid } from '../../../../../engine3d/geo'
+import { shower } from './golden/shower'
 import { GOLDEN } from '../../../../../engine3d/look'
 import { photoCamera, snapPhoto } from '../../../../../engine3d/photo'
 import { PAL } from '../../../../../engine3d/toon'
@@ -236,8 +237,8 @@ const HEAD_GREEN = new Color('#B9D879')
 const GOLD = new Color('#FAD65A')
 const STUBBLE = new Color('#C9A35A')
 const MUD_DAMP = '#8E7458'
-// (The golden look: Nan's rainy-season sky, white-grey cloud.)
-const SKY = GOLDEN ? '#E2E5E7' : '#CFE8F7'
+// (The golden look: Nan's rainy-season sky, a cool break between rain clouds.)
+const SKY = GOLDEN ? '#B6D4E8' : '#CFE8F7'
 /** Rice clump heights by growth (meters, before a paddy's extra tallness). */
 const riceH = (g: number) => 0.26 + 0.38 * smoothstep(0, 0.5, g) + 0.14 * smoothstep(0.45, 0.85, g)
 /** Each hill stands in the mud, this much of it under the water. */
@@ -328,6 +329,7 @@ export class RiceFarm extends Stage {
   private bits: Floaters
   private feathers: Floaters
   private mudBits: Floaters
+  private drizzle = GOLDEN ? shower(this.bag) : null
   private rain: Floaters
   private cloud: Group
   private cloudT = -1
@@ -388,7 +390,7 @@ export class RiceFarm extends Stage {
   private roundAt = 0
 
   constructor(renderer: WebGLRenderer, private ev: RiceEvents, start: { round: Round }) {
-    super(renderer, ev)
+    super(renderer, ev, 'monsoon')
     this.bag.add({ dispose: fieldBed() })
     const { scene, bag } = this
     scene.background = new Color(SKY)
@@ -396,6 +398,7 @@ export class RiceFarm extends Stage {
     this.rig.lag = 0.5
     this.farm = buildFarm(bag)
     scene.add(this.farm.root)
+    if (this.drizzle) scene.add(this.drizzle.mesh)
     this.deck = buildDeck(bag)
     this.deck.kratip.root.visible = false // until she's threshed it
     scene.add(this.deck.root)
@@ -1908,7 +1911,8 @@ export class RiceFarm extends Stage {
     this.kit.ngob.position.y = this.hatBase + ((this.kit.ngob.userData.lift as number | undefined) ?? 0)
     this.stepSticky(dt)
     for (const f of [this.splash, this.sparkles, this.bits, this.feathers, this.mudBits, this.rain, this.grains, this.steam]) f.update(dt)
-    this.farm.water.update(t)
+    const rain = this.drizzle?.update(t, this.cloud.visible) ?? 0
+    this.farm.water.update(t, rain)
     this.life.update(dt, t, this.kaylee.root.getWorldPosition(tmp))
     // The low clouds drift slowly along the valley and back.
     for (const [i, m] of this.farm.mist.entries()) m.position.x = (m.userData.home as number) + Math.sin(t * 0.05 + i * 1.7) * 2.5

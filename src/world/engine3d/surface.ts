@@ -12,6 +12,7 @@
 import { BufferAttribute, Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshToonMaterial, RepeatWrapping, RGBAFormat, UnsignedByteType, type BufferGeometry, type ColorRepresentation, type Group, type Mesh } from 'three'
 import type { Bag } from './dispose'
 import { bake, merge, P, placeMatrix, solid, type PartOpts } from './geo'
+import { WIND } from './foliage'
 import { GOLDEN } from './look'
 import { hash } from './noise'
 import { toonGradient } from './toon'
@@ -93,6 +94,7 @@ export function surfaceToon() {
   if (material) return material
   const m = new MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() })
   m.onBeforeCompile = (sh) => {
+    sh.uniforms.uBreeze = WIND
     sh.uniforms.tNoise = { value: noiseTexture() }
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 grain;\nvarying vec4 vGrain;\nvarying vec2 vGround;')
@@ -108,7 +110,7 @@ export function surfaceToon() {
         }`,
       )
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D tNoise;\nvarying vec4 vGrain;\nvarying vec2 vGround;\nfloat surfaceBump = 0.0;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D tNoise;\nuniform float uBreeze;\nvarying vec4 vGrain;\nvarying vec2 vGround;\nfloat surfaceBump = 0.0;')
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
@@ -146,6 +148,9 @@ export function surfaceToon() {
           } else if ( kind == 5 ) {
             // Grass: fresh, wet green patches drifting into deeper ones (Nan's rainy season), mottled with fine blades.
             c = mix( c * vec3( 0.72, 0.88, 0.76 ), c * vec3( 1.08, 1.07, 0.93 ), smoothstep( 0.22, 0.78, a.r * 0.7 + b.r * 0.3 ) );
+            // Broad patches of cool cloud shadow move over the paddies as the rain passes.
+            float opening = texture2D(tNoise, vGround * 0.026 + vec2(uBreeze * 0.004, 0.35)).r;
+            c *= mix(vec3(0.42, 0.64, 0.82), vec3(1.30, 1.10, 0.88), smoothstep(0.28, 0.66, opening));
             c *= mix( 0.82, 1.14, b.g );
             surfaceBump = b.g * 0.022 + b.r * 0.03;
           } else if ( kind == 6 ) {

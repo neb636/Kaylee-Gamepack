@@ -1,6 +1,6 @@
 // What's behind the farm in the golden look: the valley of Sapan in the rainy season, ridge behind ridge of deep wet
 // forest, each paler and greyer than the one in front, cloud lying along their tops and mist at their feet, under a
-// bright white-grey sky. The ridges and the sky are one shader on the inside of a big cylinder (sharp at any size, a few
+// bright break in the storm. The ridges and the sky are one shader on the inside of a big cylinder (sharp at any size, a few
 // texture reads a pixel; its cloud drifts with `userData.time`); the mist banks are pictures we work out pixel by pixel
 // once (no canvas gradients: they speckle on an iPad, engine3d/softTexture.ts).
 import { BackSide, CylinderGeometry, DataTexture, LinearFilter, LinearMipmapLinearFilter, Mesh, RGBAFormat, ShaderMaterial, Sprite, SpriteMaterial, SRGBColorSpace, UnsignedByteType } from 'three'
@@ -37,13 +37,19 @@ export function farValley(bag: Bag): Mesh {
           float front = smoothstep(0.14, 0.34, abs(turn));
           float foot = mix(-2.6, 2.2, front);
           float tall = mix(1.0, 2.4, front);
-          vec3 mist = vec3(0.89, 0.9, 0.91);
-          // ---- The sky: one bright white-grey lid of cloud, glowing low down, its soft grey lumps drifting.
+          vec3 mist = vec3(0.79, 0.88, 0.93);
+          // Broken monsoon cloud. Where the sun reaches through it the bank has a
+          // pale honey edge. Work in directions so the light stays put as she turns.
+          vec3 dir = normalize(vAt);
+          float sun = max(0.0, dot(dir, normalize(vec3(0.95, 0.26, 0.32))));
           float up = (y - foot) / mix(1.0, 3.2, front);
-          vec3 col = mix(vec3(0.94, 0.945, 0.95), vec3(0.8, 0.82, 0.855), smoothstep(0.6, 6.5, up));
-          float lump = texture2D(tNoise, vec2(turn * 5.0 + uTime * 0.0012, y * 0.045)).r * 0.65 + texture2D(tNoise, vec2(turn * 13.0 - uTime * 0.002, y * 0.11 + 0.3)).r * 0.35;
-          col *= 1.0 - 0.1 * smoothstep(0.42, 0.78, lump) * smoothstep(0.3, 2.5, up);
-          col += 0.035 * (1.0 - smoothstep(0.2, 0.5, lump));
+          float lump = texture2D(tNoise, vec2(turn * 5.0 + uTime * 0.0012, y * 0.045)).r * 0.65
+            + texture2D(tNoise, vec2(turn * 13.0 - uTime * 0.002, y * 0.11 + 0.3)).r * 0.35;
+          vec3 sky = mix(vec3(0.98, 0.91, 0.8), vec3(0.43, 0.68, 0.83), smoothstep(0.8, 6.8, up));
+          vec3 cloud = mix(vec3(1.0, 0.98, 0.95), vec3(0.48, 0.58, 0.72), smoothstep(0.43, 0.84, lump));
+          vec3 col = mix(sky, cloud, smoothstep(0.30, 0.51, lump));
+          col = mix(col, vec3(1.0, 0.94, 0.76), 0.72 * pow(sun, 17.0));
+          mist = mix(mist, vec3(1.0, 0.93, 0.82), pow(sun, 6.0) * 0.74);
           // ---- The ridges, far to near, and the cloud lying along each one's top.
           for (int i = 0; i < 4; i++) {
             float k = float(i);
@@ -53,20 +59,21 @@ export function farValley(bag: Bag): Mesh {
             float crowns = abs(sin(turn * 6.2831853 * (60.0 + k * 11.0) + bumps * 9.0));
             float top = foot + tall * (2.3 - k * 1.05 + h * (2.6 - k * 0.3)) + bumps * 0.5 * tall + crowns * (0.05 + 0.1 * k);
             float px = fwidth(y) * 1.2 + 0.015;
-            float in_ = smoothstep(top + px, top - px, y);
-            vec3 ridge = k < 0.5 ? vec3(0.6, 0.66, 0.69) : k < 1.5 ? vec3(0.42, 0.53, 0.52) : k < 2.5 ? vec3(0.3, 0.47, 0.34) : vec3(0.29, 0.48, 0.27);
+            float in_ = 1.0 - smoothstep(top - px, top + px, y);
+            vec3 ridge = k < 0.5 ? vec3(0.46, 0.59, 0.72) : k < 1.5 ? vec3(0.27, 0.49, 0.56) : k < 2.5 ? vec3(0.14, 0.41, 0.38) : vec3(0.16, 0.39, 0.26);
             // Folds and gullies, trees as soft mottling, the tops a little lighter under the white sky; mist at the foot.
             float fold = texture2D(tNoise, vec2(turn * (7.0 + k * 3.0) + y * 0.05, y * 0.11 + k * 0.3)).r - 0.5;
             float trees = texture2D(tNoise, vec2(turn * 30.0, y * 0.5 + turn * 9.0)).r - 0.5;
             ridge *= 1.0 + fold * (0.16 + 0.1 * k) + trees * 0.12 * k;
-            ridge *= 1.0 + 0.08 * smoothstep(top - 0.9, top, y);
+            ridge += vec3(0.21, 0.16, 0.045) * smoothstep(top - 1.7, top, y) * (0.35 + sun) * (0.55 + fold);
             ridge = mix(mist, ridge, (0.36 + 0.14 * k) + (0.64 - 0.14 * k) * smoothstep(top - 2.2 * tall, top - 0.1, y));
             col = mix(col, ridge, in_);
             // Cloud draped along the ridge: in torn banks over its shoulders, hiding its top here and there.
-            float drape = texture2D(tNoise, vec2(turn * (4.0 + k * 2.5) + uTime * (0.0016 + 0.0006 * k), y * 0.08 + k * 0.37)).r;
+            float drape = texture2D(tNoise, vec2(turn * (4.0 + k * 3.0) + uTime * (0.0016 + 0.0006 * k), y * 0.08 + k * 0.37)).r;
             drape = drape * 0.7 + texture2D(tNoise, vec2(turn * (19.0 + k * 5.0) + uTime * 0.003, y * 0.3 + k)).r * 0.3;
-            float band = exp(-pow((y - top + (0.15 + 0.25 * k) * tall) / ((0.75 - 0.12 * k) * tall), 2.0));
-            col = mix(col, mist * (0.97 + 0.05 * drape), smoothstep(0.38, 0.66, drape * 0.8 + band * 0.4) * band * (0.95 - 0.2 * k));
+            float dy = (y - top + (0.24 + 0.26 * k) * tall) / ((0.68 - 0.09 * k) * tall);
+            float band = exp(-dy * dy);
+            col = mix(col, mist * (0.97 + 0.05 * drape), smoothstep(0.38, 0.66, drape * 0.8 + band * 0.4) * band * (0.78 - 0.16 * k));
           }
           gl_FragColor = vec4(pow(col, vec3(2.2)), 1.0);
           #include <colorspace_fragment>

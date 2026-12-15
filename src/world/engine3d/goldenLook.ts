@@ -1,18 +1,8 @@
-// The golden look (look.ts: ?look=golden): a picture-book render, like a still from an animated film, tuned now for Nan
-// in the rainy season: a bright overcast morning (it began as a sunny one; the name stayed). No outlines: the sun
-// above the cloud throws faint soft shadows (shadows.ts), shade turns a soft lavender in each color's own hue, the
-// white sky lights faces from above and the green ground from below, and the frame is finished with a contact shade and
-// a cool grey-white air toward far things (lookPass.ts).
-//
-// It rewrites three.js's toon shading for every MeshToonMaterial at once, so any world draws in it, in place of the
-// daylight look (look.ts, which stands aside: no daylight shading, shadows or softPass.ts while it's on).
-// A world dressed for it goes further: real surfaces (surface.ts: grass, earth, wood grain, straw) and leafy plants
-// (foliage.ts). Nan's rice farm is the first (places/thailand/activities/nan-trip/rice/golden/).
-// Every number is here; ?soft=k:v overrides one at load (look.ts) to compare by eye. With the look off, nothing here
-// changes a shader: SUN_SHADOW and sunShadowUniforms() are empty.
-import { ShaderChunk, UniformsLib, UniformsUtils } from 'three'
-import { GOLDEN, override } from './look'
-import { TUNE } from './tune'
+// Picture-book lighting. Each stage picks its own sky and sun when it builds its lights.
+// The engine shares the renderer and toon materials with other countries. Apply the
+// shader only to participating materials, never to three.js's global shader chunks.
+import { MeshToonMaterial, ShaderChunk, UniformsLib, UniformsUtils, type Material } from 'three'
+import { GOLDEN, override, shade, type LightStyle } from './look'
 
 type V3 = [number, number, number]
 
@@ -100,62 +90,95 @@ export interface GoldenLook {
 
 /** The look's numbers. */
 export const GOLDEN_LOOK: GoldenLook = {
-  // Nan in the rainy season: a bright, white overcast. The sun is somewhere above the cloud, so light comes from the
-  // whole sky: shapes are rounded by soft light that wraps far round them, shadows are faint pools underneath, and the
-  // contact shade does most of the work. No warm glare, a cool grey-white air that softens the far hills.
-  sun: 0.34,
-  sunAt: [2.5, 12, 4],
-  sunTint: [1.02, 1.03, 1.03],
-  edge: [-0.55, 0.95],
-  shade: [0.5, 0.53, 0.64],
-  rich: 0.3,
-  blush: [0.02, 0.01, 0.015],
-  sky: [1.0, 1.02, 1.05],
-  ground: [0.86, 0.92, 0.84],
-  upright: 0.1,
-  rim: 0.1,
+  sun: 0.66,
+  sunAt: [8, 8, 2.6],
+  sunTint: [1.12, 1.03, 0.86],
+  edge: [-0.25, 0.62],
+  shade: [0.15, 0.12, 0.32],
+  rich: 0.4,
+  blush: [0.1, 0.035, 0.0],
+  sky: [1.02, 1.02, 1.08],
+  ground: [1.06, 0.92, 0.8],
+  upright: 0.06,
+  rim: 0.26,
   rimPower: 3,
-  rimTint: [0.96, 0.98, 1.0],
-  sheen: 0.05,
-  sheenPower: 8,
-  shadow: 0.55,
-  shadowMap: 2048,
-  shadowSoft: 6,
+  rimTint: [1.0, 0.93, 0.74],
+  sheen: 0.06,
+  sheenPower: 12,
+  shadow: 0.94,
+  shadowMap: 1536,
+  shadowSoft: 3.6,
   shadowEvery: 1,
-  ao: 1,
-  aoRadius: 0.016,
+  ao: 0.9,
+  aoRadius: 0.014,
   aoRange: 2,
-  aoTint: [0.56, 0.56, 0.66],
-  aoRich: 0.45,
-  bloom: 0.1,
-  bloomFrom: 0.78,
-  saturation: 1.06,
-  contrast: 0.18,
-  darks: [0.96, 1.0, 1.02],
-  brights: [1.0, 1.0, 1.01],
-  haze: 0.4,
-  hazeColor: [0.86, 0.88, 0.89],
-  hazeFrom: 1.0,
-  hazeTo: 3.8,
+  aoTint: [0.58, 0.5, 0.7],
+  aoRich: 0.5,
+  bloom: 0.15,
+  bloomFrom: 0.66,
+  saturation: 1.04,
+  contrast: 0.16,
+  darks: [1.0, 0.97, 1.03],
+  brights: [1.01, 1.0, 0.99],
+  haze: 0.22,
+  hazeColor: [0.93, 0.95, 0.96],
+  hazeFrom: 1.15,
+  hazeTo: 4.5,
   samples: 0,
-  focus: 0.4,
+  focus: 0.32,
   focusFrom: 1.7,
   focusTo: 4,
-  glare: 0,
-  glareTint: [1.0, 0.98, 0.95],
-  vignette: 0.06,
-  vignetteTint: [0.62, 0.62, 0.7],
+  glare: 0.13,
+  glareTint: [1.0, 0.86, 0.6],
+  vignette: 0.05,
+  vignetteTint: [0.7, 0.5, 0.7],
   vignetteRich: 0.4,
   debug: 0,
 }
-if (GOLDEN) override(GOLDEN_LOOK)
+
+// Keep light direction, fill, shadow softness and atmospheric perspective together.
+// More sky fill in Nan, with an oblique warm key breaking through the clouds.
+// The coasts already fade to their own horizon, so leave most of that depth to their fog.
+const styles: Record<LightStyle, GoldenLook> = {
+  sunny: GOLDEN_LOOK,
+  room: {
+    ...GOLDEN_LOOK, sun: 0.53, sunAt: [5.6, 9, 4], shade: [0.26, 0.22, 0.42],
+    shadowSoft: 4, haze: 0.07, glare: 0, bloom: 0.09, focus: 0.16,
+  },
+  monsoon: {
+    ...GOLDEN_LOOK, sun: 0.6, sunAt: [8, 9, 2.6], sunTint: [1.14, 1.09, 0.98],
+    sky: [0.91, 1.05, 1.24], ground: [0.85, 0.99, 0.94], shade: [0.13, 0.19, 0.4],
+    edge: [-0.31, 0.72], rim: 0.32, rimTint: [1, 0.96, 0.82], sheen: 0.09, sheenPower: 17,
+    shadowSoft: 4.5, shadowMap: 2048, ao: 1, aoTint: [0.45, 0.53, 0.67],
+    haze: 0.27, hazeColor: [0.71, 0.84, 0.89], hazeFrom: 1.12, hazeTo: 3.5,
+    darks: [0.9, 0.99, 1.08], brights: [1.02, 1.01, 0.99], contrast: 0.22,
+    glare: 0.09, glareTint: [1, 0.94, 0.8], vignette: 0.09, focus: 0.28,
+  },
+  andaman: {
+    ...GOLDEN_LOOK, sunAt: [7, 10, 4], sunTint: [1.12, 1.07, 0.97], sky: [0.94, 1.09, 1.23],
+    ground: [0.78, 1.12, 1.14], shade: [0.13, 0.22, 0.39], shadowSoft: 2.6,
+    haze: 0.13, hazeColor: [0.65, 0.86, 1], hazeFrom: 1.6, hazeTo: 6.5,
+    focus: 0.15, glare: 0.08, bloom: 0.14, darks: [0.9, 1, 1.07],
+  },
+  gulf: {
+    ...GOLDEN_LOOK, sunAt: [6, 11, 4], sunTint: [1.07, 1.03, 0.95], sky: [0.92, 1.06, 1.29],
+    ground: [1.11, 1.03, 0.92], shade: [0.16, 0.21, 0.44], shadowSoft: 2.8,
+    haze: 0.1, hazeColor: [0.66, 0.85, 1], hazeFrom: 1.5, hazeTo: 6,
+    focus: 0.14, glare: 0.055, bloom: 0.09, bloomFrom: 0.78, contrast: 0.12,
+  },
+  evening: {
+    ...GOLDEN_LOOK, sun: 0.42, sunAt: [5, 10, 7], glare: 0, haze: 0, bloom: 0.18,
+    sunTint: [1, 1, 1], ground: [1, 1, 1], sky: [1, 1, 1], contrast: 0.08,
+  },
+}
+export const lighting = (style: LightStyle) => styles[style]
+if (GOLDEN) for (const settings of Object.values(styles)) override(settings)
 
 const f = (n: number) => n.toFixed(4)
 const v3 = (c: V3) => `vec3(${c.map(f).join(', ')})`
 
-/** Rewrites three's toon shading into the look. Runs once, before any shader compiles (toon.ts imports this file). */
-function shade(L: GoldenLook) {
-  ShaderChunk.lights_toon_pars_fragment = /* glsl */ `
+function toonShader(L: GoldenLook) {
+  return /* glsl */ `
 varying vec3 vViewPosition;
 
 struct ToonMaterial {
@@ -210,32 +233,28 @@ void RE_IndirectDiffuse_Toon( const in vec3 irradiance, const in vec3 geometryPo
 `
 }
 
-/** Swaps one piece of a three.js shader chunk; says so (in dev) if three changed it under us, and leaves it alone. */
-function swap(chunk: keyof typeof ShaderChunk, from: string, to: string) {
-  const src = ShaderChunk[chunk]
-  if (!src.includes(from)) {
-    if (import.meta.env.DEV) console.warn(`goldenLook: three's ${chunk} has changed; the look's shadows need a look`)
-    return
-  }
-  ShaderChunk[chunk] = src.replace(from, to)
-}
+// Three normally turns a shadow into zero direct light. Pass visibility to the toon
+// shader instead, so a cast shadow and the shaded side of a face are one shade.
+const lightBegin = ShaderChunk.lights_fragment_begin.replace(
+  'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap',
+  'goldSun = ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap',
+)
+if (import.meta.env.DEV && lightBegin === ShaderChunk.lights_fragment_begin) console.warn('Check the directional shadow chunk')
 
-/**
- * The sun's shadow, our way: toon materials take it as `goldSun` (above) instead of three's "no light at all", so a
- * shadow has the look's shade color. Its soft edge is three's own filter (since r187, as in the daylight look),
- * `shadowSoft` pixels wide (shadows.ts).
- */
-function shadows() {
-  const three = 'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;'
-  swap(
-    'lights_fragment_begin',
-    three,
-    `#ifdef TOON
-		goldSun = ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;
-		#else
-		${three}
-		#endif`,
-  )
+const shaders = new Map<LightStyle, MeshToonMaterial['onBeforeCompile']>()
+export function shadeGolden(m: Material, style: LightStyle) {
+  if (!(m instanceof MeshToonMaterial) || m.userData.ownLighting) return
+  let compile = shaders.get(style)
+  if (!compile) {
+    const toon = toonShader(styles[style])
+    compile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <lights_toon_pars_fragment>', toon)
+        .replace('#include <lights_fragment_begin>', lightBegin)
+    }
+    shaders.set(style, compile)
+  }
+  shade(m, style, compile)
 }
 
 /**
@@ -247,7 +266,7 @@ function shadows() {
  * these shaders exactly as it always has.
  */
 export const sunShadowUniforms = () => (GOLDEN ? UniformsUtils.clone(UniformsLib.lights) : {})
-const NO_SUN_SHADOW = {
+export const NO_SUN_SHADOW = {
   vertexPars: '',
   vertex: (_world: string) => '',
   fragmentPars: /* glsl */ `
@@ -256,19 +275,20 @@ vec3 sunShadowed( vec3 color ) {
 }
 `,
 }
-const GOLDEN_SUN_SHADOW = {
-  vertexPars: /* glsl */ `
+function shadowShader(L: GoldenLook) {
+  return {
+    vertexPars: /* glsl */ `
 #include <common>
 #include <shadowmap_pars_vertex>
 `,
-  vertex: (world: string) => /* glsl */ `
+    vertex: (world: string) => /* glsl */ `
 {
   vec4 worldPosition = ${world};
   vec3 transformedNormal = normalMatrix * normal;
 #include <shadowmap_vertex>
 }
 `,
-  fragmentPars: /* glsl */ `
+    fragmentPars: /* glsl */ `
 #include <common>
 #include <packing>
 #include <lights_pars_begin>
@@ -277,26 +297,21 @@ vec3 sunShadowed( vec3 color ) {
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
     DirectionalLightShadow s = directionalLightShadows[ 0 ];
     float sun = receiveShadow ? getShadow( directionalShadowMap[ 0 ], s.shadowMapSize, s.shadowIntensity, s.shadowBias, s.shadowRadius, vDirectionalShadowCoord[ 0 ] ) : 1.0;
+    // Wide oceans extend far past the moving shadow map. Feather its edges.
+    vec2 uv = vDirectionalShadowCoord[0].xy / vDirectionalShadowCoord[0].w;
+    vec2 edge = min(uv, 1.0 - uv);
+    sun = mix(1.0, sun, smoothstep(0.0, 0.08, min(edge.x, edge.y)));
     float top = max( max( color.r, color.g ), max( color.b, 1e-3 ) );
-    vec3 dark = mix( vec3( 1.0 ), color / top, ${f(GOLDEN_LOOK.rich)} ) * ${v3(GOLDEN_LOOK.shade)} * ${f(GOLDEN_LOOK.sun)} + ${f(1 - GOLDEN_LOOK.sun)};
-    float lit = mix( 1.0, sun, ${f(GOLDEN_LOOK.shadow)} );
-    return color * ( mix( dark, vec3( 1.0 ), lit ) + 4.0 * lit * ( 1.0 - lit ) * ${v3(GOLDEN_LOOK.blush)} * ${f(GOLDEN_LOOK.sun)} );
+    vec3 dark = mix( vec3( 1.0 ), color / top, ${f(L.rich)} ) * ${v3(L.shade)} * ${f(L.sun)} + ${f(1 - L.sun)};
+    float lit = mix( 1.0, sun, ${f(L.shadow)} );
+    return color * ( mix( dark, vec3( 1.0 ), lit ) + 4.0 * lit * ( 1.0 - lit ) * ${v3(L.blush)} * ${f(L.sun)} );
   #else
     return color;
   #endif
 }
 `,
+  }
 }
 
-export const SUN_SHADOW = GOLDEN ? GOLDEN_SUN_SHADOW : NO_SUN_SHADOW
-
-if (GOLDEN) {
-  shade(GOLDEN_LOOK)
-  shadows()
-  TUNE.sun = GOLDEN_LOOK.sun
-  TUNE.ambient = 1 - GOLDEN_LOOK.sun
-}
-
-/** Where the sun stands from the spot it lights (toon.ts makeLights): the look's own, or the usual one (which the
- *  daylight look turns to its own angles, look.ts). */
-export const SUN_AT: V3 = GOLDEN ? GOLDEN_LOOK.sunAt : [5, 10, 7]
+export const sunShadow = (style: LightStyle) => GOLDEN ? shadowShader(styles[style]) : NO_SUN_SHADOW
+export const SUN_SHADOW = sunShadow('sunny')

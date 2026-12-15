@@ -7,7 +7,7 @@ import { blade, crown, daisy, limb, plant, planted, tuft, woody, type Lobe, type
 import { rng } from '../../../../../../engine3d/noise'
 import { BOARDWALK, CHANNEL_HALF, FARM, inTerrace, NURSERY, PADDIES, RISE, RISER_Z, TERRACES, WALLOW, type V3 } from '../layout'
 
-const LEAVES = ['#4F903F', '#43853F', '#5C9C45', '#6AA64B', '#3D7C44']
+const LEAVES = ['#418349', '#22705A', '#5D9942', '#7BAA49', '#247256']
 const GRASSES = ['#6CAB4B', '#5F9F46', '#7AB653', '#589946']
 const BARK = '#8A5A3C'
 const PETALS = ['#FFFFFF', '#FF9CC2', '#FFE07A', '#FFFFFF', '#E9BDFF']

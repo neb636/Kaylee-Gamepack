@@ -150,7 +150,7 @@ export class House implements World3D {
   private bag = new Bag()
   readonly kit: Kit = { bag: this.bag, pokes: new Map(), parts: new Map() }
   private reactor: Reactor
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'room')
   /** The sky on the street, a warm glow behind the house inside (build/diorama.ts). */
   private backdrop: Backdrop
   readonly kaylee: Avatar

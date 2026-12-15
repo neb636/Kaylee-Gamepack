@@ -190,7 +190,7 @@ export class Race implements World3D {
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   readonly bag = new Bag()
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'andaman')
   private water: Water
   private sky: Sky
   private scenery: RaceScenery
@@ -267,7 +267,7 @@ export class Race implements World3D {
     applyBands()
     this.rig.fov = 54
     this.rig.camera.far = 700
-    this.water = new Water({ size: 900, deep: '#5FC7B4', shallow: '#78D4C1', haze, hazeNear: 110, hazeFar: 400 }, bag)
+    this.water = new Water({ tropical: true, size: 900, deep: '#5FC7B4', shallow: '#78D4C1', haze, hazeNear: 110, hazeFar: 400 }, bag)
     this.sky = new Sky(bag, scene.fog as Fog, this.water, this.lights)
     this.scenery = buildRaceScenery(bag)
     this.course = new Course(bag)

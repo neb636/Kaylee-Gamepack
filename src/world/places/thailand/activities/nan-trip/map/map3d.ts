@@ -121,11 +121,11 @@ export class NanMap extends Stage {
   private asking = false
 
   constructor(renderer: WebGLRenderer, private ev: MapEvents, start: { stops: Stop[]; from?: PlaceId | null }) {
-    super(renderer, ev)
+    super(renderer, ev, 'monsoon')
     this.scene.userData.daylightBoard = 4.35
     this.bag.add({ dispose: mapBed() })
     const { scene, bag } = this
-    this.scene.background = skyTexture(bag)
+    this.scene.background = skyTexture(bag, ['#7397BF', '#D3E6EA', '#FCE2D1'])
     this.rig.fov = 30
     this.rig.lag = 0.5
     this.entrance = new Entrance(NAN_CAM, () => {
@@ -626,7 +626,7 @@ export class NanMap extends Stage {
     const { scene, bag } = this
     // Clouds drifting high over the board, each with its shadow on the ground (clear of the peaks' own clouds).
     for (const [x, y, z, s] of [[-1.6, 1.55, -0.35, 0.55], [0.9, 1.7, 0.55, 0.48], [2.3, 1.6, -0.9, 0.42]]) {
-      const root = puffCloud(bag, s)
+      const root = puffCloud(bag, s, true)
       root.position.set(x, y, z)
       const shadow = blobShadow(0.3 * s, bag)
       scene.add(root, shadow)

@@ -6,7 +6,7 @@
 import { Color, Mesh, PlaneGeometry, ShaderMaterial, Vector3, Vector4, type ColorRepresentation } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { WIND } from '../../../../../engine3d/foliage'
-import { GOLDEN_LOOK, sunShadowUniforms } from '../../../../../engine3d/goldenLook'
+import { lighting, sunShadowUniforms } from '../../../../../engine3d/goldenLook'
 import { GOLDEN } from '../../../../../engine3d/look'
 import { noiseTexture } from '../../../../../engine3d/surface'
 import { goldenWaterFragment, goldenWaterVertex } from './golden/water'
@@ -68,6 +68,7 @@ const fragmentShader = /* glsl */ `
 
 /** Every water surface on the farm, sharing the time and Kaylee's ripples. */
 export class FarmWater {
+  private rain = { value: 0 }
   private time = { value: 0 }
   private rip = { value: Array.from({ length: RIPPLES }, () => new Vector4(0, 0, -99, 0)) }
   private next = 0
@@ -79,12 +80,13 @@ export class FarmWater {
       new ShaderMaterial({
         lights: GOLDEN,
         uniforms: {
-          ...(GOLDEN && { ...sunShadowUniforms(), tNoise: { value: noiseTexture() }, uSun: { value: new Vector3(...GOLDEN_LOOK.sunAt).normalize() } }),
+          ...(GOLDEN && { ...sunShadowUniforms(), tNoise: { value: noiseTexture() }, uSun: { value: new Vector3(...lighting('monsoon').sunAt).normalize() } }),
           uMud: { value: new Color(o.mud ?? '#A88F74') },
           uShiny: { value: new Color(o.shiny ?? '#9DB0A6') },
           uRim: { value: new Color(o.rim ?? '#D2DDD5') },
           uShine: { value: o.shine ?? 1 },
           uTime: this.time,
+          uRain: this.rain,
           uRect: { value: new Vector4(x - w / 2, z - d / 2, x + w / 2, z + d / 2) },
           uFlow: { value: o.flow ?? [0, 0] },
           uRip: this.rip,
@@ -112,7 +114,8 @@ export class FarmWater {
     this.next = (this.next + 1) % RIPPLES
   }
 
-  update(t: number) {
+  update(t: number, rain: number) {
+    this.rain.value = rain
     this.time.value = t
     WIND.value = t
   }

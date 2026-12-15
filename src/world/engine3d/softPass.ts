@@ -207,8 +207,7 @@ void main() {
 }
 `
 
-export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean) {
-  const render = renderer.render.bind(renderer)
+export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean, render: WebGLRenderer['render']) {
   const held = flag('aa')
   let multisampled = held !== 'fxaa'
   const scene = new WebGLRenderTarget(1, 1, { samples: multisampled ? 4 : 0, depthBuffer: true })
@@ -273,7 +272,7 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
     compMat.uniforms.uTexel.value.set(1 / w, 1 / h)
   }
 
-  renderer.render = (world, camera: Camera) => {
+  const drawFrame: WebGLRenderer['render'] = (world, camera: Camera) => {
     prepareDaylight(world, camera)
     const cam = camera as PerspectiveCamera
     if (renderer.getRenderTarget() !== null || !cam.isPerspectiveCamera) return render(world, camera)
@@ -324,6 +323,7 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
   }
 
   return {
+    drawFrame,
     /** 4x multisampling (true) or FXAA (false); the frame's texture is made again at the next draw. Returns what it is now. */
     multisample(on: boolean) {
       if (held === 'msaa' || held === 'fxaa' || on === multisampled) return multisampled
@@ -333,7 +333,6 @@ export function installSoftPass(renderer: WebGLRenderer, reversedDepth: boolean)
       return multisampled
     },
     dispose() {
-      renderer.render = render
       scene.depthTexture?.dispose()
       scene.dispose()
       ao.dispose()

@@ -93,7 +93,7 @@ export class ThaiMapWorld implements World3D {
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   private bag = new Bag()
   // (The camera looks from the left here: with the sun on the left too, shadows fall across the open land, in sight.)
-  private lights = makeLights(this.scene, -1)
+  private lights = makeLights(this.scene, 'sunny', -1)
   private field: Field
   private land: Mesh
   private sea: Sea
@@ -151,7 +151,7 @@ export class ThaiMapWorld implements World3D {
   ) {
     const began = performance.now()
     this.scene.userData.daylightBoard = 10
-    this.scene.background = skyTexture(this.bag)
+    this.scene.background = skyTexture(this.bag, ['#78C6F4', '#CDE2FF', '#FFD3E5'])
     this.rig.fov = 30
     this.rig.lag = 0.5
     this.field = buildField()

@@ -274,11 +274,12 @@ const seaFragment = /* glsl */ `
     float d = texture2D(uSea, (p - uMap.xy) * uMap.zw).r;
     float wob = 0.014 * sin(p.x * 8.0 + uTime * 0.9) + 0.014 * sin(p.y * 9.0 - uTime * 0.7);
     float dd = d + wob;
-    // Three flat bands of water: pale by the beach, turquoise, then deeper blue.
-    vec3 col = dd < 0.15 ? uShallow : (dd < 0.55 ? uMid : uDeep);
-    // Slow lighter blots far out, so the open sea isn't one flat color.
+    // Follow each island's shelf, even when the board turns or the camera zooms in.
+    vec3 col = mix(uShallow, uMid, smoothstep(0.045, 0.32, dd));
+    col = mix(col, uDeep, smoothstep(0.3, 0.92, dd));
+    // Slow swells catch the light offshore.
     float blot = sin(p.x * 0.9 + uTime * 0.11) * sin(p.y * 0.75 - uTime * 0.09) + 0.4 * sin((p.x + p.y) * 2.1 + uTime * 0.05);
-    if (dd >= 0.55 && blot > 0.5) col = uLight;
+    col = mix(col, uLight, smoothstep(0.46, 0.83, dd) * smoothstep(0.04, 1.18, blot));
     // Foam: a white line that breathes along every shore, and rings that drift out from it and fade.
     float edge = 0.034 + 0.014 * sin(uTime * 1.3 + p.x * 2.6 + p.y * 2.1);
     float foam = step(dd, edge);
@@ -316,7 +317,7 @@ export interface SeaColors {
   deep: string
   light: string
 }
-const SEA_COLORS: SeaColors = { shallow: '#B9F3EA', mid: '#7FE0E6', deep: '#6CCDF0', light: '#7FD8F4' }
+const SEA_COLORS: SeaColors = { shallow: '#B9F3EA', mid: '#56D9E7', deep: '#369DDE', light: '#5DC8EE' }
 
 /** How busy the water is: the foam rings drifting out from the shore and the little wave dashes on the open sea (1:
  *  the Thailand map's; 0: none, a calm sea). */

@@ -4,29 +4,13 @@ import {
 } from 'three'
 import { flag } from './flags'
 
-// ---- Which look the 3D worlds draw in, for the whole page. The daylight look below is the only one Kaylee gets.
-// `?look=golden` (before the # or after it) tries the golden look instead, a prototype (goldenLook.ts): a warm sun with
-// its own shadows (shadows.ts) and its own finishing pass (lookPass.ts). The choice is remembered on the device, so a
-// section link that drops the query keeps it; `?look=day` goes back. Read once at load: switching reloads the page.
-const KEY = 'kaylee-look-3d'
-function readGolden(): boolean {
-  if (typeof location === 'undefined') return false
-  const asked = flag('look')
-  if (asked !== null) {
-    try {
-      if (asked === 'golden') localStorage.setItem(KEY, asked)
-      else localStorage.removeItem(KEY)
-    } catch {}
-    return asked === 'golden'
-  }
-  try {
-    return localStorage.getItem(KEY) === 'golden'
-  } catch {
-    return false
-  }
+// The enhanced art is opt-in per scene. A direct ?look=day is a temporary A/B comparison.
+// No country or weather is remembered on the device, even if it tried the old prototype.
+export const GOLDEN = typeof location !== 'undefined' && flag('look') !== 'day'
+export type LightStyle = 'sunny' | 'room' | 'monsoon' | 'andaman' | 'gulf' | 'evening'
+export function lightStyle(world: Object3D): LightStyle | undefined {
+  return world.userData.lightStyle
 }
-/** True in the golden look (goldenLook.ts). Then the daylight shading and shadows here stand aside. */
-export const GOLDEN = readGolden()
 
 /** Dev overrides for a look's numbers, to compare by eye: ?soft=bloom:0,shadowSoft:3, and a color or a pair as
  *  ?soft=shade:0.5/0.5/0.8 (goldenLook.ts, flags.ts). */
@@ -165,25 +149,42 @@ const prepareDepth: Mesh['onBeforeShadow'] = (_renderer, _scene, _camera, sun, g
 const board = { value: false }
 const defaultSun = new Vector3(5, 10, 7)
 const softSun = { value: defaultSun.clone() }
-const shaded = new WeakSet<MeshToonMaterial>()
+// Materials (including the shared white vertex-color material) travel between worlds.
+// Keep the original costume/plant shader and change only the lighting on top of it.
+type Compile = MeshToonMaterial['onBeforeCompile']
+const shaded = new WeakMap<MeshToonMaterial, { compile: Compile; key: string; style: string }>()
 
-function shade(m: MeshToonMaterial) {
-  if (shaded.has(m)) return
-  shaded.add(m)
-  // Chain the world's own shader (costumes, snow glints, waving plants).
-  const compile = m.onBeforeCompile
-  const key = m.customProgramCacheKey()
+// A portrait can temporarily borrow the player's rig and its shared materials.
+// The next world draw must rebind them even if no objects were added to the world.
+export let lightingRevision = 0
+export function shade(m: MeshToonMaterial, style = 'daylight', lighting: Compile = daylight) {
+  let original = shaded.get(m)
+  if (original?.style === style) return
+  if (!original) {
+    original = { compile: m.onBeforeCompile, key: m.customProgramCacheKey(), style }
+    shaded.set(m, original)
+  } else {
+    lightingRevision++
+    original.style = style
+  }
+  const { compile, key } = original
   m.onBeforeCompile = (shader, renderer) => {
     compile.call(m, shader, renderer)
+    // Three reuses the latest uniform set when returning to a cached program.
+    // Keep the daylight references available across a round trip to Thailand.
     shader.uniforms.uBoard = board
     shader.uniforms.uSoftSun = softSun
-    if (floatShadows(renderer)) shader.fragmentShader = shader.fragmentShader.replace('#include <shadowmap_pars_fragment>', shadows)
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <lights_toon_pars_fragment>', shading)
-      .replace('#include <colorspace_fragment>', blend)
+    lighting.call(m, shader, renderer)
   }
-  m.customProgramCacheKey = () => key + '|daylight'
+  m.customProgramCacheKey = () => key + '|' + style
   m.needsUpdate = true
+}
+
+const daylight: Compile = (shader, renderer) => {
+  if (floatShadows(renderer)) shader.fragmentShader = shader.fragmentShader.replace('#include <shadowmap_pars_fragment>', shadows)
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <lights_toon_pars_fragment>', shading)
+    .replace('#include <colorspace_fragment>', blend)
 }
 
 const walkingSun = new Vector3(3.6, 10, 7.8)
@@ -204,7 +205,7 @@ export function onlyCasters(world: Object3D, ...roots: Object3D[]) {
  * the floating board games upstairs, put a second sun on a separate camera layer. */
 export function prepareDaylight(world: Object3D, camera: Camera) {
   // (The golden look shades every toon material itself and aims its own shadows: goldenLook.ts, shadows.ts.)
-  if (GOLDEN) return
+  if (lightStyle(world)) return
   board.value = !!world.userData.daylightBoard
   softSun.value.copy(defaultSun)
   const only = world.userData.daylightCasters as Object3D[] | undefined
@@ -246,7 +247,7 @@ export function prepareDaylight(world: Object3D, camera: Camera) {
 /** Allocate shadow maps only for the live world. Small offscreen portraits need only the soft shading. */
 export function installDaylight(renderer: WebGLRenderer, scene: Scene) {
   // (The golden look aims and sizes its suns' shadows itself, shadows.ts; here it only frees them with the world.)
-  if (GOLDEN) {
+  if (lightStyle(scene)) {
     return () => {
       scene.traverse((o) => {
         if (o instanceof DirectionalLight) o.shadow.dispose()

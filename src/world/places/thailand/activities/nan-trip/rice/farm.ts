@@ -592,7 +592,7 @@ export function buildFarm(bag: Bag): Farm {
   root.add(valley ?? panorama(bag))
   root.add(terraces(bag))
   if (GOLDEN) root.add(farmPlants(bag, hillY, HILL_Z))
-  const mist: Object3D[] = GOLDEN ? [...clouds(bag, SKY_CLOUDS), ...clouds(bag, LOW_CLOUDS.map(([x, y, z], i) => [x, y, z, 10 + (i % 3) * 2]), 0.55)] : lowClouds(bag)
+  const mist: Object3D[] = GOLDEN ? [...clouds(bag, SKY_CLOUDS, 0.72), ...clouds(bag, LOW_CLOUDS.map(([x, y, z], i) => [x, y, z, 10 + (i % 3) * 2]), 0.32)] : lowClouds(bag)
   for (const m of mist) root.add(m)
   const cafeAt: V3 = [DECK.x, DECK.y + 1.4, DECK.z]
   return { root, water, paddyWater, channel, fall, stream, gates, scarecrow: { root: scare, hat, perches: [[-0.5, 1.22, 0], [0.5, 1.22, 0], [0, 1.72, 0]] }, bench, hut: { root: hut, chime, perch: [0, 2.32, 0] }, banana, nursery, rack: { root: rack, bundles, perch: [0, RACK.y + 0.06, 0] }, basket: { root: basketRoot, heap, board }, straw, buffalo, ducks, frog, bamboo, cafeAt, mist, valley }

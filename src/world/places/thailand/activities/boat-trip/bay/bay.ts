@@ -149,7 +149,7 @@ export class Bay implements World3D {
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   readonly bag = new Bag()
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'andaman')
   private water: Water
   private sky: Sky
   readonly scenery: Scenery
@@ -234,7 +234,7 @@ export class Bay implements World3D {
     // A sunset link is the way home after both stops.
     this.stops = new Set(start.section === 'sunset' && !start.stops.length ? (['village', 'cave'] as Stop[]) : start.stops)
     this.foundSet = new Set(start.found)
-    this.water = new Water({ size: 1600, deep: '#5FC7B4', shallow: '#78D4C1', haze, hazeNear: 120, hazeFar: 520 }, bag)
+    this.water = new Water({ tropical: true, size: 1600, deep: '#5FC7B4', shallow: '#78D4C1', haze, hazeNear: 120, hazeFar: 520 }, bag)
     this.sky = new Sky(bag, scene.fog as Fog, this.water, this.lights)
     this.scenery = buildScenery(bag)
     this.tour = new TourBoat(bag)

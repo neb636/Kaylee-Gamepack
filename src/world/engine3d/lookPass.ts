@@ -31,7 +31,7 @@ import {
   type WebGLRenderer,
 } from 'three'
 import { aimShadows, SUN } from './shadows'
-import { GOLDEN_LOOK } from './goldenLook'
+import type { GoldenLook } from './goldenLook'
 
 const DEPTH = /* glsl */ `
 uniform sampler2D tDepth;
@@ -268,7 +268,7 @@ void main() {
   c = mix( c, c * c * ( 3.0 - 2.0 * c ), uContrast );
   c *= mix( uDarks, uBrights, smoothstep( 0.0, 1.0, luma ) );
   // The sun's haze, from just past the top right corner.
-  float sunny = smoothstep( 1.05, 0.0, length( ( uv - vec2( 1.04, 1.08 ) ) * vec2( 1.0, 0.85 ) ) );
+  float sunny = 1.0 - smoothstep( 0.0, 1.05, length( ( uv - vec2( 1.04, 1.08 ) ) * vec2( 1.0, 0.85 ) ) );
   c = 1.0 - ( 1.0 - c ) * ( 1.0 - uGlare * sunny * sunny );
   // Darker corners, deeper in each color's own hue (the edge of a lamp's pool of light).
   vec2 v = ( uv - 0.5 ) * vec2( 1.0, uSize.y / uSize.x * 1.3 );
@@ -283,9 +283,7 @@ void main() {
  * before anything else wraps `renderer.render` (the reversed-depth wrapper goes outside this one, so cameras are already
  * reversed in here). Returns how to take it off and free its textures.
  */
-export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean) {
-  const L = GOLDEN_LOOK
-  const render = renderer.render.bind(renderer)
+export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean, render: WebGLRenderer['render'], L: GoldenLook) {
 
   const scene = new WebGLRenderTarget(1, 1, { samples: L.samples, depthBuffer: true })
   scene.depthTexture = new DepthTexture(1, 1, FloatType)
@@ -376,7 +374,7 @@ export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean)
     render(quadScene, quadCam)
   }
 
-  renderer.render = (s, camera: Camera) => {
+  const drawFrame: WebGLRenderer['render'] = (s, camera: Camera) => {
     const cam = camera as PerspectiveCamera
     if (renderer.getRenderTarget() !== null || !cam.isPerspectiveCamera || !(s as Scene).isScene) return render(s, camera)
     aimShadows(renderer, s as Scene, camera)
@@ -459,10 +457,10 @@ export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean)
   }
 
   return {
+    drawFrame,
     /** The look smooths its own edges (`samples`), whatever the device: View3D's slow-device steps go to fewer pixels. */
     multisample: (_on: boolean) => L.samples > 0,
     dispose() {
-      renderer.render = render
       scene.depthTexture?.dispose()
       for (const t of [scene, ao, g4, g8, g16, up8]) t.dispose()
       for (const m of [aoMat, quarterMat, downMat, upMat, compMat]) m.dispose()

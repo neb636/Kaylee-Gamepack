@@ -7,12 +7,13 @@
 import { Mesh, NoToneMapping, SRGBColorSpace, WebGLRenderer, type Camera, type Object3D, type Scene } from 'three'
 import { automated } from './flags'
 import { countShadows } from './gpuWatch'
-import { GOLDEN, prepareDaylight } from './look'
+import { lightStyle, prepareDaylight, type LightStyle } from './look'
+import { lighting } from './goldenLook'
 import { installLookPass } from './lookPass'
 import { aimShadows } from './shadows'
 import { installSoftPass } from './softPass'
 
-let shared: { renderer: WebGLRenderer; users: number; timer?: ReturnType<typeof setTimeout>; pass: ReturnType<typeof installSoftPass> } | null = null
+let shared: { renderer: WebGLRenderer; users: number; timer?: ReturnType<typeof setTimeout>; pass: ReturnType<typeof scenePass> } | null = null
 
 export function acquireRenderer(): WebGLRenderer {
   if (shared) {
@@ -29,8 +30,7 @@ export function acquireRenderer(): WebGLRenderer {
   const renderer = new WebGLRenderer({ canvas, context, reversedDepthBuffer: true })
   const reversed = renderer.state.buffers.depth.getReversed()
   // (Inside the reversed-depth wrapper: cameras are already reversed when the contact shade reads them.)
-  // (The golden look, ?look=golden, finishes its frames its own way: lookPass.ts.)
-  const pass = GOLDEN ? installLookPass(renderer, reversed) : installSoftPass(renderer, reversed)
+  const pass = scenePass(renderer, reversed)
   renderer.shadowMap.enabled = true
   if (reversed) reverseDepthQuietly(renderer)
   renderer.outputColorSpace = SRGBColorSpace
@@ -42,6 +42,42 @@ export function acquireRenderer(): WebGLRenderer {
   canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;-webkit-tap-highlight-color:transparent;outline:none'
   shared = { renderer, users: 1, pass }
   return renderer
+}
+
+// A single canvas survives navigation. Choose from the scene being drawn, including
+// when a trip opens without a page load. Retain only one set of full-size targets.
+function scenePass(renderer: WebGLRenderer, reversed: boolean) {
+  const render = renderer.render.bind(renderer)
+  let active: LightStyle | undefined
+  let pass: ReturnType<typeof installSoftPass> | undefined
+  let msaa = true
+  function select(style: LightStyle | undefined) {
+    if (!pass || style !== active) {
+      pass?.dispose()
+      active = style
+      pass = style ? installLookPass(renderer, reversed, render, lighting(style)) : installSoftPass(renderer, reversed, render)
+      pass.multisample(msaa)
+    }
+    return pass
+  }
+  renderer.render = (scene, camera) => {
+    const style = lightStyle(scene)
+    if (renderer.getRenderTarget() !== null) {
+      if (!style) prepareDaylight(scene, camera)
+      return render(scene, camera)
+    }
+    select(style).drawFrame(scene, camera)
+  }
+  return {
+    multisample(on: boolean, scene: Object3D) {
+      const current = select(lightStyle(scene))
+      msaa = on
+      return current.multisample(on)
+    },
+    dispose() {
+      pass?.dispose()
+    },
+  }
 }
 
 /**
@@ -77,8 +113,8 @@ function reverseDepthQuietly(renderer: WebGLRenderer) {
  * How the 3D worlds' edges are smoothed: 4x multisampling (true, the best picture) or FXAA (false, about a third less
  * work for the GPU on a big screen). Returns what it is now: `?aa=msaa` or `?aa=fxaa` holds one.
  */
-export function multisample(renderer: WebGLRenderer, on: boolean): boolean {
-  return shared?.renderer === renderer ? shared.pass.multisample(on) : on
+export function multisample(renderer: WebGLRenderer, scene: Object3D, on: boolean): boolean {
+  return shared?.renderer === renderer ? shared.pass.multisample(on, scene) : on
 }
 
 export function releaseRenderer(renderer: WebGLRenderer) {
@@ -143,7 +179,7 @@ export function warmUp(renderer: WebGLRenderer, scene: Object3D, camera: Camera,
   try {
     prepareDaylight(scene, camera)
     // (The golden look's shadows are part of every shader that takes them: set up before the compile, not on the first frame.)
-    if (GOLDEN && (scene as Scene).isScene) aimShadows(renderer, scene as Scene, camera)
+    if (lightStyle(scene) && (scene as Scene).isScene) aimShadows(renderer, scene as Scene, camera)
     pending = renderer.compile(scene, camera, lightsFrom)
   } finally {
     restore()

@@ -11,7 +11,6 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Bag } from './dispose'
 import { canGlow } from './glow'
-import { GOLDEN } from './look'
 import { radialAlpha, softTexture } from './softTexture'
 import { toon } from './toon'
 
@@ -185,10 +184,11 @@ export function blobShadow(r: number, bag: Bag) {
   blobTexture ??= softTexture(64, 64, [43, 35, 48], (x, y) => radialAlpha(Math.hypot(x - 32, y - 32), 32, [[0, 0.34], [0.62, 0.2], [1, 0]]))
   const m = new Mesh(bag.add(new PlaneGeometry(r * 2, r * 2)), blobMaterial())
   m.rotation.x = -Math.PI / 2
+  m.userData.blobShadow = true
   m.position.y = 0.012
   m.renderOrder = 1
   return m
 }
 let blobMat: MeshBasicMaterial | null = null
 // (Not drawn where the sun casts the golden look's shadows: goldenLook.ts.)
-const blobMaterial = () => (blobMat ??= new MeshBasicMaterial({ map: blobTexture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, visible: !GOLDEN }))
+const blobMaterial = () => (blobMat ??= new MeshBasicMaterial({ map: blobTexture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }))
