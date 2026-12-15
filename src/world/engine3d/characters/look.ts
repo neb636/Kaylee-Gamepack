@@ -162,7 +162,9 @@ export const WEARABLES: readonly Wearable[] = ['sunhat', 'spare-hat', 'sunglasse
 /** `eye-ring`: a penguin's face stays dark, with a white ring round each eye (an Adélie). */
 /** `lids`: heavy kind old eyelids and smile creases (Lung Kham, the rice farmer). `pakama`: the checked cloth a farmer
  *  ties round his waist. */
-export type Extra = 'lids' | 'pakama' | 'cane' | 'mailbag' | 'bun' | 'glasses' | 'moustache' | 'cap' | 'officer-cap' | 'round-glasses' | 'scarf' | 'bib' | 'pigtails' | 'tuft' | 'phone' | 'eye-ring' | Exclude<Wearable, 'ngob'>
+/** `bracelet`: gold beads round the wrists. `cone-hat`: a straw cone between the horns (both a sculpted buffalo's,
+ *  buffaloClothes.ts). */
+export type Extra = 'lids' | 'bracelet' | 'cone-hat' | 'pakama' | 'cane' | 'mailbag' | 'bun' | 'glasses' | 'moustache' | 'cap' | 'officer-cap' | 'round-glasses' | 'scarf' | 'bib' | 'pigtails' | 'tuft' | 'phone' | 'eye-ring' | Exclude<Wearable, 'ngob'>
 
 export interface Look {
   species: Species
@@ -181,7 +183,7 @@ export interface Look {
   /** The head (or the top of it) when it isn't the body's color: an emperor chick's black head over grey fluff, a
    *  tern's black cap. */
   cap?: string
-  /** Unicorn (or pony) mane and tail, in order. */
+  /** Unicorn (or pony) mane and tail, in order; a sculpted buffalo's hair and its lighter strands. */
   mane?: string[]
   /** Unicorn mane length: short (Dad), to the shoulders, or long and flowing (Mom). */
   hair?: 'short' | 'medium' | 'long'
@@ -211,7 +213,10 @@ export interface Look {
    *  freckles, `ear` the bright specks on its face and crown (nowhere else). Without it, the old plain gecko.
    *  On a tortoise: the whole build of tortoise.ts (a wide low head on a neck, a tall ringed shell with a rim of edge
    *  plates, a plastron, flippers, pebbly scales), under the rig's own clothes; without it, the plain tortoise
-   *  (Grandma Taeng). */
+   *  (Grandma Taeng).
+   *  On a buffalo: the bare base body of buffaloBase.ts (from the user's picture: a rosy gumdrop head, ringed horns, a
+   *  mop of hair in `mane`, a pale tummy, cloven hooves), with any `outfit` cut to it in buffaloClothes.ts; without it,
+   *  the plain buffalo. */
   sculpted?: boolean
   /** A sculpted fox's puffy cheeks in its light fur instead of pink (Gan and Ken). */
   cheeks?: 'white'

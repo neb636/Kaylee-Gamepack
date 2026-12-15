@@ -78,6 +78,17 @@ pose (lean, settle); never jump between poses in one frame.
   cheeks (`Rig.wave`), and `otterRide(rig, k, t)` lifts the tail and reaches the paws forward on a jet ski.
   In an outfit its neck and sleeves are ball joints on their own pivots (`ballNeck`, `otterArm`), so no head tilt or
   raised arm opens the top.
+- **The base buffalo** (`buffaloBase.ts`, 2026-12-15, from the user's picture of a calf with a lotus lantern) is a bare
+  body on a look with `sculpted: true`: a rosy gumdrop head with a pink snout, thick ringed horns, leaf ears, a mop of
+  hair, a pale tummy, cloven hooves and a tufted tail. **Its clothes are a file of their own** (`buffaloClothes.ts`), so
+  each buffalo shares the body and dresses differently: every `outfit.kind` with `shorts` and `lace`, the `cone-hat` and
+  the `bracelet`. To make a new one, set `sculpted: true`, its colors (`fur`, `light` the tummy and chin, `dark` hooves and
+  hands, `ear` the ears and snout, `mane` the hair and its lighter strands) and its clothes; new garments go in the
+  clothes file. Only the bay's fisherman is one so far (`fisher` in the lab, `buffalo-base` with nothing on); the rest
+  keep the plain `buffalo.ts` until the user moves them. Not cut for it yet: a `print` shirt's flowers, the `cap`,
+  `pigtails` and `hairdo`.
+- `rings.ts` has the skins, limbs and trunk-with-clothes that the otter and the base buffalo are made from. Start a new
+  whole-body build there.
 - **The character lab** `#/world/characters/<id>` (`thailand/lab/`): poses, slow-motion actions, every line, outfits,
   lineups, light and a PNG export, for every 3D country (`?country=`). A new Look goes in `lab/catalog.ts`; a
   hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`. Inside DimSum (+ → Characters), Export is
@@ -121,7 +132,8 @@ pose (lean, settle); never jump between poses in one frame.
     pick, 2026-12-12): the bay's nine stickers, Jip, Nari, the seals, skuas and humpback of Penguin Slide, and Canada's
     deer, bison, beluga and orca. Don't move them to `toyEyes`.
   - **Every buffalo has Uncle Bird's eyes, or BB's on a look with `lashes`** (2026-12-12, the user's pick): painted,
-    with no `eye` of its own (`BUFFALO_EYE` and `BUFFALO_LASH_EYE` in `eyes.ts`).
+    with no `eye` of its own (`BUFFALO_EYE` and `BUFFALO_LASH_EYE` in `eyes.ts`). The base buffalo (`sculpted`) has round
+    ones from the user's picture (`BUFFALO_BASE_EYE`, `ROUND_EYE.buffalo`).
   - **Every bear (and polar bear) has the bears' eyes, with no `eye` of its own** (tuned on Moon; 2026-12-13, matched
     to the user's brown bear cub picture): round, close together, a golden amber iris by the nose, a dark outline all
     round, one crisp shine, short thick furry brows; lashes only on a look with `lashes`; pale bears get a fainter outline. `lookEye` in `eyes.ts` adds

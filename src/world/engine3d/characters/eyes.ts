@@ -147,7 +147,9 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   // brow colors come from each bear's fur, and the outline is lighter on pale fur (bearEye).
   bear: { width: 0.88, height: 0.88, iris: 0.8, irisX: 0.08, pupil: 0.6, irisY: -0.08, hood: 0.2, cheek: 0.08, tilt: 4, spacing: 0.84, lidLine: 0.6, rim: 0.6, shine: 0.5 },
   polarbear: { width: 0.88, height: 0.88, iris: 0.8, irisX: 0.08, pupil: 0.6, irisY: -0.08, hood: 0.2, cheek: 0.08, tilt: 4, spacing: 0.84, lidLine: 0.6, rim: 0.6, shine: 0.5 },
-  buffalo: { color: '#5E3418', spacing: 0.92 },
+  // The sculpted buffalo's (2026-12-15, from the user's picture): wide apart beside the snout, a big dark brown iris that
+  // is mostly pupil, white round its outer side, a fine dark line all round.
+  buffalo: { color: '#5E341E', width: 0.9, height: 1, iris: 1.14, irisX: 0.34, pupil: 0.7, irisY: -0.06, hood: 0.17, cheek: 0, tilt: 3, spacing: 1, lidLine: 0.5, rim: 0.4, shine: 0.75 },
   // Every hen's (2026-12-13, lookEye, from the user's reference hen, tuned on Pa Kai): big round white eyeballs close
   // together over the beak, a small dark-brown iris looking in toward the beak and a little down, the upper lid shown
   // over the top of the eye (hood + lidShow: no white above the iris, so it reads cheerful, not starey), a dark outline
@@ -214,6 +216,9 @@ export const PANDA_EYE: Partial<EyeProps> = { style: 'round', brow: null }
  *  were tuned in the lab, so a buffalo look gets them with no `eye` props of its own (lookEye). */
 export const BUFFALO_EYE: Partial<EyeProps> = { style: 'painted', color: '#3A2418', width: 0.85, height: 0.785, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825, brow: { style: 'straight', color: '#2F2A3A', thickness: 1.4, angle: -6 } }
 export const BUFFALO_LASH_EYE: Partial<EyeProps> = { style: 'painted', color: '#3A2418', width: 1, height: 0.885, iris: 1, irisX: 0.15, tilt: 7, spacing: 0.93, lashes: true, brow: { style: 'comma', angle: -10, gap: 1.4, color: '#53476F' } }
+/** The sculpted buffalo's (buffaloBase.ts; 2026-12-15, from the user's picture): round storybook eyes (ROUND_EYE.buffalo)
+ *  under short fine brows set high. */
+export const BUFFALO_BASE_EYE: Partial<EyeProps> = { style: 'round', brow: { style: 'soft', color: '#3B2830', gap: 1.45, angle: -17, length: 0.7, thickness: 1, arch: 0.3 } }
 
 /** Every species starts with a shared pair. Look.eye contains only individual changes, including an explicit
  *  'painted' for faces tuned in that style. A new species must choose its eyes here too. */
@@ -222,7 +227,7 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   pony: ({ mane }) => ({ style: 'round', brow: { style: 'bold', color: ponyBrow(mane?.[0] ?? '#804A35'), angle: -12, gap: 1.35, length: 0.85, thickness: 1.1, arch: 0.28 } }),
   fox: () => ({ style: 'round', brow: { style: 'comma', color: '#80412B', angle: -4, gap: 1.15 } }),
   panda: () => PANDA_EYE,
-  buffalo: ({ lashes }) => (lashes ? BUFFALO_LASH_EYE : BUFFALO_EYE),
+  buffalo: ({ sculpted, lashes }) => (sculpted ? BUFFALO_BASE_EYE : lashes ? BUFFALO_LASH_EYE : BUFFALO_EYE),
   beaver: ({ dark }) => ({ style: 'round', brow: { style: 'swoop', color: dark, gap: 1.3, angle: -5, length: 0.95, peak: 0.46, hairs: 0.43 } }),
   moose: () => ({ style: 'round', brow: { style: 'bushy', color: '#4C3027', angle: -2, gap: 1.45, length: 1.04, arch: 0.21, inner: 0.86, outer: 0.32, soft: 0.48 } }),
   otter: ({ dark }) => ({ style: 'round', brow: { style: 'bold', color: dark, angle: -11, gap: 1.05, length: 1.15, thickness: 1.25, arch: 0.3 } }),

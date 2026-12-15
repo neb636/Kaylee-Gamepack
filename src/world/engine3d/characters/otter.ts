@@ -15,6 +15,7 @@ import { smoothstep } from '../../../sdk/math'
 import { bake, P, sculpt, type V3 } from '../geo'
 import type { Rig } from './animal'
 import type { Look } from './look'
+import { cap, limb, shell, skin, through, type Trunk } from './rings'
 
 /** The otter's proportions on the rig (animal.ts frameOf), in H: the head's radius and its middle above the neck
  *  pivot, the shoulders on the pear's slope, the eyes (in R), and the tummy's radius (a life jacket goes round it). */
@@ -38,142 +39,6 @@ const mix = (a: ColorRepresentation, b: ColorRepresentation, k: number) => '#' +
 /** The mitten paws and the feet: `paws`, or the fur deepened toward the nose's color. */
 const pawsOf = (look: Look) => look.paws ?? mix(look.fur, look.dark, 0.6)
 
-/** A smooth curve through [at, value] keys (ascending). */
-function through(keys: readonly (readonly [number, number])[]) {
-  const n = keys.length
-  return (x: number) => {
-    if (x <= keys[0][0]) return keys[0][1]
-    if (x >= keys[n - 1][0]) return keys[n - 1][1]
-    let i = 0
-    while (x > keys[i + 1][0]) i++
-    const [x1, y1] = keys[i]
-    const [x2, y2] = keys[i + 1]
-    const [x0, y0] = keys[Math.max(0, i - 1)]
-    const [x3, y3] = keys[Math.min(n - 1, i + 2)]
-    const h = x2 - x1
-    const m1 = i > 0 ? (y2 - y0) / (x2 - x0) : (y2 - y1) / h
-    const m2 = i + 2 < n ? (y3 - y1) / (x3 - x1) : (y2 - y1) / h
-    const t = (x - x1) / h
-    const t2 = t * t
-    const t3 = t2 * t
-    return (2 * t3 - 3 * t2 + 1) * y1 + (t3 - 2 * t2 + t) * h * m1 + (-2 * t3 + 3 * t2) * y2 + (t3 - t2) * h * m2
-  }
-}
-
-/** One closed skin over rings of points (each ring the same count, going round), shut at both ends, shaded smooth.
- *  `color(p, i)` paints the points of ring i; two rings in the same place with different colors make a crisp edge. */
-function skin(rings: Vector3[][], color: (p: Vector3, i: number, j: number) => ColorRepresentation): BufferGeometry {
-  const n = rings[0].length
-  const pos: number[] = []
-  for (const r of rings) for (const p of r) pos.push(p.x, p.y, p.z)
-  const mid = (r: Vector3[]) => r.reduce((s, p) => s.add(p), new Vector3()).multiplyScalar(1 / n)
-  const a = mid(rings[0])
-  const b = mid(rings[rings.length - 1])
-  const first = rings.length * n
-  pos.push(a.x, a.y, a.z, b.x, b.y, b.z)
-  const index: number[] = []
-  for (let i = 0; i + 1 < rings.length; i++) {
-    for (let j = 0; j < n; j++) {
-      const p = i * n + j
-      const q = i * n + ((j + 1) % n)
-      const r = (i + 1) * n + ((j + 1) % n)
-      const s = (i + 1) * n + j
-      index.push(p, q, r, p, r, s)
-    }
-  }
-  const last = (rings.length - 1) * n
-  for (let j = 0; j < n; j++) {
-    index.push(first, (j + 1) % n, j)
-    index.push(first + 1, last + j, last + ((j + 1) % n))
-  }
-  // Facing out, whichever way the rings were wound.
-  let vol = 0
-  const u = new Vector3()
-  const v = new Vector3()
-  const w = new Vector3()
-  for (let i = 0; i < index.length; i += 3) {
-    u.fromArray(pos, index[i] * 3)
-    v.fromArray(pos, index[i + 1] * 3)
-    w.fromArray(pos, index[i + 2] * 3)
-    vol += u.dot(v.cross(w))
-  }
-  if (vol < 0) for (let i = 0; i < index.length; i += 3) [index[i + 1], index[i + 2]] = [index[i + 2], index[i + 1]]
-  const g = new BufferGeometry()
-  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3))
-  g.setIndex(index)
-  g.computeVertexNormals()
-  // Points in the same place (a doubled ring at a color edge) share one normal, so no crease shows there.
-  const nrm = g.attributes.normal
-  const sum = new Map<string, Vector3>()
-  const key = (i: number) => `${Math.round(pos[i * 3] * 2e4)},${Math.round(pos[i * 3 + 1] * 2e4)},${Math.round(pos[i * 3 + 2] * 2e4)}`
-  const count = pos.length / 3
-  for (let i = 0; i < count; i++) {
-    const k = key(i)
-    const s = sum.get(k)
-    if (s) s.add(u.fromBufferAttribute(nrm, i))
-    else sum.set(k, new Vector3().fromBufferAttribute(nrm, i))
-  }
-  for (let i = 0; i < count; i++) {
-    u.copy(sum.get(key(i))!).normalize()
-    nrm.setXYZ(i, u.x, u.y, u.z)
-  }
-  const out = bake(g, '#FFFFFF', {}, true)
-  const rgb = out.attributes.color
-  const c = new Color()
-  for (let i = 0; i < rings.length; i++) {
-    for (let j = 0; j < n; j++) {
-      c.set(color(rings[i][j], i, j))
-      rgb.setXYZ(i * n + j, c.r, c.g, c.b)
-    }
-  }
-  c.set(color(a, 0, 0))
-  rgb.setXYZ(first, c.r, c.g, c.b)
-  c.set(color(b, rings.length - 1, 0))
-  rgb.setXYZ(first + 1, c.r, c.g, c.b)
-  return out
-}
-
-/** A limb or a tail: round sections of radius `radius(t)` (`flat`: wider than tall) along a path, in one skin.
- *  `edge`: where the color changes from `from` to `to`, on a ring of its own so the edge is crisp (`fade`: or softly,
- *  over this much either side). `tuck`: the far end
- *  turns in by this much instead of closing round (a cuff, a hem). `upright`: the limb hangs down (an arm, a leg). */
-function limb(path: (t: number) => Vector3, radius: (t: number) => number, rows: number, around: number, paint: { from: ColorRepresentation; to?: ColorRepresentation; edge?: number; fade?: number; tuck?: number; upright?: boolean }, shape?: (t: number, a: number) => number, flat = 1) {
-  const ts: number[] = []
-  for (let i = 0; i <= rows; i++) ts.push(i / rows)
-  let edge = -1
-  if (paint.edge !== undefined && !paint.fade) {
-    edge = Math.round(paint.edge * rows)
-    ts.splice(edge, 0, ts[edge])
-  }
-  if (paint.tuck) ts.push(1)
-  // (One reference for the whole limb, so its rings never twist: +z for one that hangs down, +y for one that lies along.)
-  const up0 = paint.upright ? new Vector3(0, 0, 1) : new Vector3(0, 1, 0)
-  const rings = ts.map((t, i) => {
-    const c = path(t)
-    const ahead = path(Math.min(1, t + 0.01)).sub(path(Math.max(0, t - 0.01))).normalize()
-    const side = new Vector3().crossVectors(ahead, up0).normalize()
-    const up = new Vector3().crossVectors(side, ahead).normalize()
-    const r = radius(t) - (paint.tuck && i === ts.length - 1 ? paint.tuck : 0)
-    const ring: Vector3[] = []
-    for (let j = 0; j < around; j++) {
-      const a = (j / around) * Math.PI * 2
-      const k = r * (shape ? shape(t, a) : 1)
-      ring.push(new Vector3().copy(c).addScaledVector(side, Math.cos(a) * k * flat).addScaledVector(up, (Math.sin(a) * k) / flat))
-    }
-    return ring
-  })
-  if (paint.fade && paint.edge !== undefined && paint.to) {
-    const a = new Color(paint.from)
-    const b = new Color(paint.to)
-    const c = new Color()
-    return skin(rings, (_p, i) => c.copy(a).lerp(b, smoothstep(paint.edge! - paint.fade!, paint.edge! + paint.fade!, ts[i])))
-  }
-  return skin(rings, (_p, i) => (edge >= 0 && i > edge ? paint.to ?? paint.from : paint.from))
-}
-
-/** A rounded end for a limb's radius: 0 at t = 0, full by `by`. */
-const cap = (t: number, by: number) => (t >= by ? 1 : Math.sqrt(Math.max(0, 1 - (1 - t / by) ** 2)))
-
 // ---- The body: a pear on short legs ----
 
 /** The pear's outline by height (H): its half-width, how far its front stands out, and its back. */
@@ -182,36 +47,10 @@ const WIDE = through([[0.088, 0.03], [0.1, 0.112], [0.13, 0.153], [0.17, 0.174],
 const FRONT = through([[0.088, 0.03], [0.1, 0.098], [0.13, 0.146], [0.17, 0.162], [0.22, 0.172], [0.28, 0.173], [0.34, 0.163], [0.409, 0.15], [0.478, 0.138], [0.524, 0.12], [0.558, 0.1], [0.587, 0.072], [0.607, 0.03]])
 const BACK = through([[0.088, 0.03], [0.1, 0.094], [0.13, 0.138], [0.17, 0.162], [0.22, 0.168], [0.28, 0.16], [0.34, 0.148], [0.409, 0.136], [0.478, 0.124], [0.524, 0.112], [0.558, 0.098], [0.587, 0.074], [0.607, 0.03]])
 
-/** A point of the body's surface at a height and a turn round it (0: the front), `off` out from it (all in H). */
-function bodyAt(H: number, round: V3, y: number, turn: number, off = 0, out = new Vector3()) {
-  const s = Math.sin(turn)
-  const c = Math.cos(turn)
-  return out.set(s * (WIDE(y) + off) * round[0] * H, y * H, c * ((c > 0 ? FRONT(y) : BACK(y)) + off) * round[2] * H)
-}
+const PEAR: Trunk = { wide: WIDE, front: FRONT, back: BACK }
 
 /** The cream of the chest and tummy: its half-width by height (H), down from the throat to a round end. */
 const BIB = through([[0.135, 0], [0.142, 0.04], [0.16, 0.08], [0.2, 0.108], [0.27, 0.12], [0.363, 0.11], [0.455, 0.1], [0.524, 0.1], [0.593, 0.13]])
-
-/** A shell over the pear between two heights: the body's own skin (`off` 0) or cloth `off` out from it, its ends
- *  tucked in so a hem is a real edge. `flare(y)`: more room at that height (a skirt). */
-function shell(H: number, round: V3, from: number, to: number, off: number, rows: number, around: number, color: (p: Vector3, y: number, turn: number) => ColorRepresentation, flare?: (y: number) => number) {
-  const ys: number[] = []
-  const whole = off === 0
-  // (The whole body bunches its rings toward the ends, which close round; cloth has a tucked ring at each end.)
-  for (let i = 0; i <= rows; i++) ys.push(whole ? from + (to - from) * (1 - Math.cos((Math.PI * i) / rows)) / 2 : from + ((to - from) * i) / rows)
-  const tuck = whole ? [] : [0, ys.length + 1]
-  if (!whole) {
-    ys.unshift(from)
-    ys.push(to)
-  }
-  const rings = ys.map((y, i) => {
-    const ring: Vector3[] = []
-    const o = tuck.includes(i) ? -0.02 : off + (flare ? flare(y) : 0)
-    for (let j = 0; j < around; j++) ring.push(bodyAt(H, round, y, (j / around) * Math.PI * 2, o))
-    return ring
-  })
-  return skin(rings, (p, i, j) => color(p, ys[i], (j / around) * Math.PI * 2))
-}
 
 /** A leg and its foot in one skin: a short thick leg, the foot short, wide and round with three soft toes, turned out
  *  a little; the fur deepens into the paws' color down the ankle. `s`: -1 left, 1 right. */
@@ -298,7 +137,7 @@ export function otterBody(look: Look, round: V3) {
   const shade = new Color()
   const outlined: BufferGeometry[] = []
   const plain: BufferGeometry[] = []
-  outlined.push(shell(H, round, BODY_Y[1], BODY_Y[0], 0, 42, 80, (p, y) => {
+  outlined.push(shell(PEAR, H, round, BODY_Y[1], BODY_Y[0], 0, 42, 80, (p, y) => {
     // (The bottom, under the shorts' legs, is cloth too: it shows between them when the body leans back on a seat.)
     if (look.outfit?.shorts && y < 0.135) return look.outfit.shorts
     // (How far inside the edge, measured square to it, so the edge is as soft along the bottom as down the sides.)
@@ -315,14 +154,14 @@ export function otterBody(look: Look, round: V3) {
     // The top: from the neck to its hem on the tummy (a long shirt's lower, a dress's a skirt to the knees).
     const hem = o.kind === 'dress' ? 0.125 : o.kind === 'shirt' ? 0.215 : o.skirt ? 0.272 : 0.248
     const flare = (y: number) => (o.kind === 'dress' ? 0.075 * smoothstep(0.34, 0.125, y) : 0.004 * smoothstep(hem + 0.06, hem, y))
-    outlined.push(shell(H, round, 0.584, hem, cloth, 20, 64, () => o.color, flare))
+    outlined.push(shell(PEAR, H, round, 0.584, hem, cloth, 20, 64, () => o.color, flare))
     const chest = (y: number, x = 0, lift = 0.004): V3 => {
       const z = (FRONT(y) + cloth + flare(y)) * Math.sqrt(Math.max(0, 1 - (x / (WIDE(y) + cloth)) ** 2))
       return [x * round[0] * H, y * H, (z + lift) * round[2] * H]
     }
     if (o.shorts) {
       // Shorts under the top's hem: round the hips, then two short straight legs, each with a hem.
-      outlined.push(shell(H, round, 0.275, 0.118, 0.007, 16, 64, () => o.shorts!))
+      outlined.push(shell(PEAR, H, round, 0.275, 0.118, 0.007, 16, 64, () => o.shorts!))
       const hemmed = mix(o.shorts, '#1E1830', 0.16)
       for (const s of [-1, 1]) {
         outlined.push(limb((t) => new Vector3(s * (legX(c) + 0.004) * H, (0.215 - 0.127 * t) * H, 0.016 * H), (t) => (0.089 + 0.009 * t) * k * H, 12, 40, { from: o.shorts, to: hemmed, edge: 0.84, tuck: 0.022 * H, upright: true }, undefined, 0.9))

@@ -120,7 +120,9 @@ const person = (id: string, name: string, who: string, group: CastGroup, look: L
 const trip: CastEntry[] = [
   person('officer', 'Officer', 'Airport passport check', 'trip', OFFICER, 'trip/legs/airport.ts', 'officer'),
   person('attendant', 'Attendant', 'Flight attendant', 'trip', ATTENDANT, 'trip/legs/plane.ts', 'attendant'),
-  person('fisher', 'Fisher', 'Fisherman in the bay', 'trip', FISHER, 'activities/boat-trip/bay/open.ts'),
+  person('fisher', 'Fisher', 'Fisherman in the bay', 'trip', FISHER, 'activities/boat-trip/bay/open.ts', undefined, 'buffalo-base'),
+  // (The body under his clothes: what a new buffalo starts from.)
+  person('buffalo-base', 'Buffalo base', 'The bare buffalo: give it colors and clothes of its own', 'trip', { ...FISHER, outfit: undefined, extras: undefined }, '../../engine3d/characters/buffaloBase.ts', undefined, 'buffalo-base'),
   person('grandma', 'Village grandma', 'Koh Panyee', 'trip', GRANDMA, 'activities/boat-trip/bay/village.ts'),
   ...KIDS.map((look, i) => person(`village-kid-${i + 1}`, `Village kid ${i + 1}`, 'Koh Panyee', 'trip', look, 'activities/boat-trip/bay/village.ts', 'kids', 'village-kids')),
   toy('mali', 'Mali', 'Baan Chang: the big elephant, with little tusks', 'trip', 'activities/boat-trip/chang/elephant.ts', '#B5AEB8', undefined, 'chang'),
