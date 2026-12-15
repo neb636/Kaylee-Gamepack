@@ -148,11 +148,10 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   bear: { width: 0.88, height: 0.88, iris: 0.8, irisX: 0.08, pupil: 0.6, irisY: -0.08, hood: 0.2, cheek: 0.08, tilt: 4, spacing: 0.84, lidLine: 0.6, rim: 0.6, shine: 0.5 },
   polarbear: { width: 0.88, height: 0.88, iris: 0.8, irisX: 0.08, pupil: 0.6, irisY: -0.08, hood: 0.2, cheek: 0.08, tilt: 4, spacing: 0.84, lidLine: 0.6, rim: 0.6, shine: 0.5 },
   buffalo: { color: '#5E3418', spacing: 0.92 },
-  // Every hen's (2026-12-13, lookEye, from the user's reference hen, tuned on Pa Kai): big round white eyeballs close
-  // together over the beak, a small dark-brown iris looking in toward the beak and a little down, the upper lid shown
-  // over the top of the eye (hood + lidShow: no white above the iris, so it reads cheerful, not starey), a dark outline
-  // all round, one crisp shine, a fan of fine lashes, and pale fine brows (EYE_FOR).
-  hen: { color: '#6A3818', width: 1, height: 1, iris: 0.64, irisX: 0.15, pupil: 0.62, irisY: -0.3, hood: 1, cheek: 0, tilt: 10, spacing: 0.8, lidShow: 1, lidLine: 0.35, rim: 0.3, shine: 0.5, lashCount: 5, lashLength: 1.3 },
+  // Every hen's (2026-12-15, from the user's picture of a fluffy chicken, tuned on Pa Kai): big, round and wide open
+  // either side of the beak, a large amber iris by the nose that is mostly pupil, white on the outer side, a fine dark
+  // line all round, a big shine and a glint.
+  hen: { color: '#A8561C', width: 1.02, height: 1.12, iris: 1, irisX: 0.1, pupil: 0.62, irisY: -0.08, hood: 0.06, cheek: 0.06, tilt: 4, spacing: 1.02, lidLine: 0.5, rim: 0.1, shine: 0.95, lashCount: 3, lashLength: 1 },
   // Every pelican's (2026-12-13, the user's numbers, set on Koh Samet's captain in the lab): smallish and calm, low over
   // the bill, a warm brown iris looking in to it under a lid a little down.
   pelican: { color: '#8A4A1C', width: 0.85, height: 0.785, iris: 0.93, irisX: 0.35, pupil: 0.67, irisY: -0.18, hood: 0.36, cheek: 0.1, tilt: 5, spacing: 0.93, y: -0.06 },
@@ -230,7 +229,7 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   penguin: () => ({ style: 'round', brow: { style: 'dot', color: '#615169', angle: -1, gap: 0.75, thickness: 0.84 } }),
   tern: () => ({ style: 'round', brow: { style: 'comma', color: '#454054', angle: 4, gap: 1.05, slide: 0.12, thickness: 0.91 } }),
   hornbill: () => ({ style: 'round', brow: { style: 'soft', color: '#302235', angle: -6, gap: 0.7, length: 0.72, thickness: 1.12 } }),
-  hen: () => ({ style: 'round', lashes: true, brow: { style: 'line', color: '#D9B48C', gap: 0.9, angle: -9, arch: 0.3, thickness: 0.8 } }),
+  hen: () => ({ style: 'round', brow: { style: 'comma', color: '#5A4038', gap: 1.45, angle: -3, length: 0.9, thickness: 0.85, arch: 0.14 } }),
   pelican: () => ({ style: 'round', brow: { style: 'soft', color: '#5C3A2A', thickness: 1.25, gap: 1.05, angle: -8, length: 0.8, arch: 0.3 } }),
   tortoise: () => ({ style: 'round', brow: null }),
   gecko: (look) => geckoEye(look.fur),

@@ -185,6 +185,7 @@ export interface Look {
   mane?: string[]
   /** Unicorn mane length: short (Dad), to the shoulders, or long and flowing (Mom). */
   hair?: 'short' | 'medium' | 'long'
+  /** (A hen wears only her feathers: hen.ts ignores it.) */
   outfit?: {
     kind: Outfit
     color: string

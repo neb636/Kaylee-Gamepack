@@ -78,6 +78,11 @@ pose (lean, settle); never jump between poses in one frame.
   cheeks (`Rig.wave`), and `otterRide(rig, k, t)` lifts the tail and reaches the paws forward on a jet ski.
   In an outfit its neck and sleeves are ball joints on their own pivots (`ballNeck`, `otterArm`), so no head tilt or
   raised arm opens the top.
+- **The hen is a whole build too** (`hen.ts`, 2026-12-15, from the user's picture of a fluffy chicken; only Pa Kai so
+  far): half of her is head, with shaggy cheeks, a comb of fat fingers, a short beak on the `beak` hinge (laughing on a
+  look with `open: true`), wattles that move with it, feather-finger wings and teal tail plumes swept to her right. She
+  wears only her feathers (an `outfit` is ignored). Her fluff is `tuft`s: locks sunk into the skin at the root whose
+  normals are mostly the skin's own (`melt`), so they read as fluff and not as scales. Her wave goes out clear of her cheeks (`Rig.wave`).
 - **The character lab** `#/world/characters/<id>` (`thailand/lab/`): poses, slow-motion actions, every line, outfits,
   lineups, light and a PNG export, for every 3D country (`?country=`). A new Look goes in `lab/catalog.ts`; a
   hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`. Inside DimSum (+ → Characters), Export is
@@ -147,7 +152,7 @@ pose (lean, settle); never jump between poses in one frame.
   - **Matched to the user's pictures on 2026-12-13, one animal each, and shared by every look of that animal with no
     `eye` of its own:** the pony (a green iris and dark `bold` brows from the mane, `ponyBrow`; since 2026-12-14 the shape is the
     user's numbers for the vet's pony: bigger, lower, three short lashes on a look with `lashes`), the panda (a small button eye that is nearly all iris in a big patch, no brows,
-    `PANDA_EYE`), the hen (big white eyeballs, a small iris looking in to the beak under a shown lid, fine lashes), the
+    `PANDA_EYE`), the hen (since 2026-12-15 big and wide open, a large amber iris near the beak, short `comma` brows; lashes only on a look with `lashes`), the
     otter (amber-brown, long `bold` brows), the gecko (wide apart, amber, a fold of skin for a brow in the skin's own
     color, `geckoEye`) and the tortoise (wide open, red-brown, a heavy dark lid line, thin high brows). Looks that
     set `style: 'painted'` themselves (Taeng, Yai Nak, Agong) keep their own eyes and take only the brows.

@@ -46,7 +46,7 @@ function skin(y: number, a: number, off: number, out: Vector3) {
 
 /** A sheet of rows and columns (`wrap`: the last column joins the first), facing out when rows go up and columns go
  *  to the character's left. */
-function sheet(color: string, rows: number, cols: number, wrap: boolean, at: (i: number, j: number, out: Vector3) => void, o?: PartOpts) {
+export function sheet(color: string, rows: number, cols: number, wrap: boolean, at: (i: number, j: number, out: Vector3) => void, o?: PartOpts) {
   const n = wrap ? cols : cols + 1
   const pos = new Float32Array((rows + 1) * n * 3)
   const p = new Vector3()
