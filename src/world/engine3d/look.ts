@@ -12,6 +12,23 @@ uniform bool uBoard;
 uniform vec3 uSoftSun;
 vec3 softLight = vec3(0.0);
 
+#ifdef HAIR_SHINE
+// Hair: a soft band of its own color that runs round the head, across strands that fall from the crown, where the
+// toys have a round white highlight and a pale edge (which made hair look like molded plastic).
+varying vec3 vHairUp;
+vec3 hairShine(vec3 c, vec3 n, vec3 eye, vec3 sun) {
+  vec3 strand = vHairUp - n * dot(n, vHairUp);
+  float slope = length(strand); // 0 on the very top, where strands have no one direction
+  vec3 halfway = normalize(sun + eye);
+  // Lifted toward the crown, so it sits on the round of the head and not down the straight sides.
+  float along = dot(strand / max(slope, 0.001), halfway) + 0.28 * dot(n, halfway);
+  float band = pow(max(1.0 - along * along, 0.0), 26.0) * smoothstep(0.1, 0.5, slope);
+  // Dark hair needs more of its own color to show a shine than light or painted hair.
+  float bright = max(c.r, max(c.g, c.b));
+  return band * saturate(dot(n, eye) * 1.4) * (c * mix(1.5, 0.3, smoothstep(0.1, 0.6, bright)) + 0.01);
+}
+#endif
+
 vec3 dayShade() { return uBoard ? vec3(0.29, 0.29, 0.50) : vec3(0.39, 0.33, 0.45); }
 vec3 daySun() { return uBoard ? vec3(1.0, 0.982, 0.944) : vec3(1.0, 1.0, 0.972); }
 vec3 dayAmbient() { return uBoard ? vec3(0.956, 1.028, 1.148) : vec3(1.0, 1.028, 1.067); }
@@ -43,6 +60,9 @@ vec3 directToy(vec3 c, vec3 n, vec3 eye, vec3 sun, bool day) {
   float band = smoothstep(ramp.x, 0.15, d) * (1.0 - smoothstep(0.15, ramp.y, d));
   shade += band * (day ? vec3(0.085, 0.025, 0.018) : vec3(0.16, 0.07, 0.03));
   shade *= contour(c, edge, up, day);
+  #ifdef HAIR_SHINE
+    return shade * c + hairShine(c, n, eye, sun) * lit;
+  #endif
   float sheen = pow(saturate(dot(n, normalize(sun + eye))), day ? 30.0 : 10.0) * lit;
   float rim = pow(edge, day ? 3.5 : 4.0) * (1.0 - smoothstep(0.35, 0.85, up));
   rim *= mix(0.3, 1.0, lit) * (1.0 - 0.8 * whiteAmount(c));
@@ -126,22 +146,35 @@ const defaultSun = new Vector3(5, 10, 7)
 const softSun = { value: defaultSun.clone() }
 const shaded = new WeakSet<MeshToonMaterial>()
 
+/** Marks a toon material as hair, before its first draw: it gets the hair's band of shine instead of the toys' highlight. */
+export function asHair(m: MeshToonMaterial) {
+  m.userData.hair = true
+  return m
+}
+
 function shade(m: MeshToonMaterial) {
   if (shaded.has(m)) return
   shaded.add(m)
   // Chain the world's own shader (costumes, snow glints, waving plants).
   const compile = m.onBeforeCompile
   const key = m.customProgramCacheKey()
+  const hair = !!m.userData.hair
   m.onBeforeCompile = (shader, renderer) => {
     compile.call(m, shader, renderer)
     shader.uniforms.uBoard = board
     shader.uniforms.uSoftSun = softSun
     if (floatShadows(renderer)) shader.fragmentShader = shader.fragmentShader.replace('#include <shadowmap_pars_fragment>', shadows)
+    if (hair) {
+      // The mesh's own up, so the band stays with the head when it tips or lies down.
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vHairUp;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvHairUp = normalize(normalMatrix * vec3(0.0, 1.0, 0.0));')
+    }
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <lights_toon_pars_fragment>', shading)
+      .replace('#include <lights_toon_pars_fragment>', hair ? `#define HAIR_SHINE\n${shading}` : shading)
       .replace('#include <colorspace_fragment>', blend)
   }
-  m.customProgramCacheKey = () => key + '|daylight'
+  m.customProgramCacheKey = () => key + (hair ? '|daylight-hair' : '|daylight')
   m.needsUpdate = true
 }
 

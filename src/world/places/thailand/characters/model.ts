@@ -9,6 +9,7 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { Bag } from '../../../engine3d/dispose'
 import { blobShadow, P, solid } from '../../../engine3d/geo'
 import { canGlow, weldedHull } from '../../../engine3d/glow'
+import { asHair } from '../../../engine3d/look'
 import { toonGradient } from '../../../engine3d/toon'
 import type { Rig } from '../../../engine3d/characters/animal'
 import { buildClosetItem } from './closet'
@@ -44,19 +45,26 @@ export function kayleeReady(): Promise<GLTF> {
 }
 
 const materials = new Map<Texture, MeshToonMaterial>()
-/** One toon material per texture, shared by every Kaylee (like toon.ts's palette materials; Mom's models too). */
-function toonFor(map: Texture) {
-  let m = materials.get(map)
+const hairMaterials = new Map<Texture, MeshToonMaterial>()
+/** The modelled pieces that are hair (by name): they take the hair paint and the hair's shine (look.ts). */
+const isHair = (mesh: string) => /^(hair|tail|braid)/.test(mesh)
+/** One toon material per texture (and one for its hair), shared by every Kaylee (like toon.ts's palette materials; Mom's models too). */
+function toonFor(map: Texture, hair: boolean) {
+  const made = hair ? hairMaterials : materials
+  let m = made.get(map)
   if (!m) {
     m = new MeshToonMaterial({ map, gradientMap: toonGradient() })
-    materials.set(map, m)
+    if (hair) asHair(m)
+    made.set(map, m)
   }
   return m
 }
-/** The character lab, done with a model it loaded again: drops (and frees) the toon material made for its texture. */
+/** The character lab, done with a model it loaded again: drops (and frees) the toon materials made for its texture. */
 export function forgetTexture(map: Texture) {
-  materials.get(map)?.dispose()
-  materials.delete(map)
+  for (const made of [materials, hairMaterials]) {
+    made.get(map)?.dispose()
+    made.delete(map)
+  }
 }
 
 // ---------------------------------------------------------------- painting her (the wardrobe's paint pots)
@@ -87,7 +95,7 @@ export const BANDS: Record<PaintPart, Band> = {
 }
 /** Which bands each of her meshes takes (by name). The eyes take none. */
 export function bandsOf(mesh: string): PaintPart[] {
-  if (/^(hair|tail|braid)/.test(mesh)) return ['hair']
+  if (isHair(mesh)) return ['hair']
   if (/^(body|arm)/.test(mesh)) return ['fur', 'dress']
   if (/^(face|leg|ear)/.test(mesh)) return ['fur']
   return []
@@ -139,10 +147,11 @@ vec3 kRecolor(vec3 lin) {
 
 const painted = new Map<string, MeshToonMaterial>()
 /** The toon material for a mesh taking `parts` in these colors: the shared plain one while they're all her own, else a
- *  recoloring one (shared by every Kaylee painted the same; one shader program for all of them). */
+ *  recoloring one (shared by every Kaylee painted the same; one shader program for all of them, and one for hair). */
 export function paintedToon(map: Texture, parts: PaintPart[], colors: Record<PaintPart, PaintColor>): MeshToonMaterial {
   const on = parts.filter((p) => colors[p] !== DEFAULT_PAINT[p])
-  if (!on.length) return toonFor(map)
+  const hair = parts.includes('hair')
+  if (!on.length) return toonFor(map, hair)
   const key = `${map.uuid}|${on.map((p) => `${p}:${colors[p]}`).join(',')}`
   let m = painted.get(key)
   if (!m) {
@@ -166,6 +175,7 @@ export function paintedToon(map: Texture, parts: PaintPart[], colors: Record<Pai
         .replace('#include <common>', `#include <common>\n${RECOLOR_GLSL}`)
         .replace('#include <map_fragment>', '#include <map_fragment>\n\tdiffuseColor.rgb = kRecolor(diffuseColor.rgb);')
     }
+    if (hair) asHair(m)
     m.customProgramCacheKey = () => 'kaylee-recolor'
     painted.set(key, m)
   }
@@ -237,7 +247,7 @@ function smoothHull(geometry: BufferGeometry, rounds: number, lift: number, onCu
 export function toonPiece(m: Mesh) {
   const map = (m.material as { map?: Texture | null }).map
   if (map) {
-    m.material = toonFor(map)
+    m.material = toonFor(map, isHair(m.name))
     m.userData.map = map
   }
 }

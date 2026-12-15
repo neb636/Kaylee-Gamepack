@@ -1,5 +1,6 @@
 // Shared colors, materials and lights. The daylight shader (look.ts) shades the toys in their own hues.
 import { AmbientLight, Color, DataTexture, DirectionalLight, MeshToonMaterial, NearestFilter, RGBAFormat, type ColorRepresentation, type Object3D } from 'three'
+import { asHair } from './look'
 import { TUNE } from './tune'
 
 export const PAL = {
@@ -43,6 +44,17 @@ export function toon(color: ColorRepresentation = '#ffffff', vertexColors = fals
   if (!m) {
     m = new MeshToonMaterial({ color, vertexColors, gradientMap: toonGradient() })
     cache.set(key, m)
+  }
+  return m
+}
+
+const hair = new Map<boolean, MeshToonMaterial>()
+/** The shared toon material for hair (white, so vertex or instance colors color it), with the hair's shine (look.ts). */
+export function toonHair(vertexColors = false) {
+  let m = hair.get(vertexColors)
+  if (!m) {
+    m = asHair(new MeshToonMaterial({ vertexColors, gradientMap: toonGradient() }))
+    hair.set(vertexColors, m)
   }
   return m
 }

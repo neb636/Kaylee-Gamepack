@@ -6,7 +6,7 @@
 // tonic brings a shaved patch back before anything grows long.
 import { BufferAttribute, Matrix4, Mesh, Vector3, type BufferGeometry, type Color } from 'three'
 import type { Bag } from '../../../../../../engine3d/dispose'
-import { toon } from '../../../../../../engine3d/toon'
+import { toonHair } from '../../../../../../engine3d/toon'
 
 /** How many strands each point of the cap follows, and how far their pull reaches (model meters: the strands' roots
  *  are about 4 cm apart on the 1 m model). */
@@ -50,7 +50,7 @@ export class Cap {
     geo.setAttribute('color', new BufferAttribute(new Float32Array(this.up.length).fill(1), 3))
     mesh.geometry = geo
     mesh.updateMorphTargets()
-    mesh.material = toon('#ffffff', true)
+    mesh.material = toonHair(true)
     mesh.frustumCulled = false
     mesh.updateMatrix()
     this.toHead.copy(mesh.matrix)

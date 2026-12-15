@@ -18,7 +18,7 @@ import type { Rig } from '../../../../../../engine3d/characters/animal'
 import type { Look } from '../../../../characters/looks'
 import type { Bag } from '../../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../../engine3d/geo'
-import { toon } from '../../../../../../engine3d/toon'
+import { toonHair } from '../../../../../../engine3d/toon'
 import { BOW_COLORS, decodeHair, encodeHair, HAIR_COLORS, LEN_STEPS, NATURAL, TUFTS, type BowId, type ColorId, type Hairdo, type Style } from './hair'
 import { Cap } from './cap'
 
@@ -159,7 +159,7 @@ export class Mane {
     this.R = rig.face.R
     const n = (TUFTS * PER + 2 * BROW) * SEG
     const strand = (geo: BufferGeometry) => {
-      const im = bag.add(new InstancedMesh(geo, toon('#ffffff'), n))
+      const im = bag.add(new InstancedMesh(geo, toonHair(), n))
       im.instanceMatrix.setUsage(DynamicDrawUsage)
       im.frustumCulled = false
       this.root.add(im)
