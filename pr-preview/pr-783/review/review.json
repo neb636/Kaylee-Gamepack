@@ -1,55 +1,97 @@
 {
-  "title": "Nan's rice farm: rainy season",
+  "title": "Sunshowers in Nan, sunshine on the coast",
   "checkIn": "Play it",
-  "kaylee": "Nan as it usually is: a bright white overcast, cloud lying on the green ridges, mist in the valley, lush wet greens, and paddies that mirror the sky. The water is no longer pool blue anywhere: silvery-pink in the rainy look, silty grey-green in the everyday look Kaylee plays now. The rest is still behind the switch (Rainy-season farm, below).",
-  "questions": [
-    "Bright white sky like this, or greyer and moodier?",
-    "A light drizzle now and then, or keep rain for the little rain cloud?"
-  ],
-  "links": [
+  "kaylee": "Watch rain cross the rice fields from the café, steer between Krabi’s cliffs and ride the clear shallows of Koh Samet. The stills compare the previous overcast build with this one.",
+  "scenes": [
     {
-      "label": "Rainy-season farm",
-      "hash": "#/world/thailand/nan-trip/rice?round=plant&look=golden"
+      "label": "The café in Nan",
+      "hash": "#/world/thailand/nan-trip/rice?round=deck"
     },
     {
-      "label": "Ripe rice to cut",
-      "hash": "#/world/thailand/nan-trip/rice?round=harvest&look=golden"
+      "label": "Planting rice",
+      "hash": "#/world/thailand/nan-trip/rice?round=plant"
     },
     {
-      "label": "The view from the caf\u00e9 deck",
-      "hash": "#/world/thailand/nan-trip/rice?round=deck&look=golden"
+      "label": "Krabi by boat",
+      "hash": "#/world/thailand/boat-trip/bay"
     },
     {
-      "label": "Everyday look's new water",
-      "hash": "#/world/thailand/nan-trip/rice?round=plant&look=day"
+      "label": "Sai Kaew Beach",
+      "hash": "#/world/thailand/samet-trip/island?at=saikaew&time=noon"
+    },
+    {
+      "label": "Jet ski",
+      "hash": "#/world/thailand/samet-trip/jetski?round=ride"
+    },
+    {
+      "label": "Bangkok",
+      "hash": "#/world/thailand/hub/bangkok"
     }
   ],
   "pictures": [
     {
-      "title": "The rice farm",
-      "before": "pics/rice-sunny.jpg",
-      "after": "pics/rice-rainy.jpg",
-      "caption": "Left: the sunny golden look you saw. Right: rainy season."
+      "title": "Under the café roof",
+      "caption": "Warm bulbs along the eaves, long shadows on the boards and rain over the hills.",
+      "before": "pics/nan-rice-deck-before.jpg",
+      "after": "pics/nan-rice-deck-after.jpg"
     },
     {
-      "title": "The water, in the everyday look",
-      "before": "pics/water-blue.jpg",
-      "after": "pics/water-silty.jpg",
-      "caption": "Pool blue before; now a silty grey-green like the paddies in your photos. This one is what Kaylee plays without the switch."
+      "title": "Planting in Nan",
+      "caption": "Watch the raindrops spread into rings in the silty water.",
+      "before": "pics/nan-rice-before.jpg",
+      "after": "pics/nan-rice-after.jpg"
     },
     {
-      "title": "Ripe rice",
-      "before": "pics/harvest-sunny.jpg",
-      "after": "pics/harvest-rainy.jpg",
-      "caption": "The same switch, at harvest."
+      "title": "Krabi by longtail boat",
+      "caption": "Sun glints on emerald shelves and deep blue channels between the limestone islands.",
+      "before": "pics/boat-bay-before.jpg",
+      "after": "pics/boat-bay-after.jpg"
     },
     {
-      "title": "From the caf\u00e9 deck",
-      "before": "pics/deck-sunny.jpg",
-      "after": "pics/deck-rainy.jpg",
-      "caption": "Cloud on the ridges and mist in the valley, like your photos."
+      "title": "At the pier",
+      "caption": "The wooden pier casts its shadow into the water.",
+      "before": "pics/boat-pier-before.jpg",
+      "after": "pics/boat-pier-after.jpg"
+    },
+    {
+      "title": "Koh Samet at noon",
+      "caption": "Sunlight ripples across the sand under the jet ski.",
+      "before": "pics/jetski-before.jpg",
+      "after": "pics/jetski-after.jpg"
+    },
+    {
+      "title": "Sai Kaew Beach",
+      "caption": "White sand, palm shadows and a thin line of foam.",
+      "before": "pics/samet-before.jpg",
+      "after": "pics/samet-after.jpg"
+    },
+    {
+      "title": "Back for the harvest",
+      "caption": "The ripe rows catch the sun against the wet green hills.",
+      "before": "pics/nan-rice-golden-before.jpg",
+      "after": "pics/nan-rice-golden-after.jpg"
+    },
+    {
+      "title": "Bangkok",
+      "caption": "Warm afternoon light over the river and the city.",
+      "before": "pics/bangkok-map-before.jpg",
+      "after": "pics/bangkok-map-after.jpg"
+    },
+    {
+      "title": "The country map",
+      "caption": "From the pale shallows around the islands to the deeper blue Gulf.",
+      "before": "pics/thailand-map-before.jpg",
+      "after": "pics/thailand-map-after.jpg"
     }
   ],
-  "scenes": false,
-  "tableReads": []
+  "links": [
+    {
+      "label": "Explore Thailand",
+      "hash": "#/world/thailand/hub/map"
+    },
+    {
+      "label": "Evening fire show",
+      "hash": "#/world/thailand/samet-trip/fireshow?round=twirl"
+    }
+  ]
 }
