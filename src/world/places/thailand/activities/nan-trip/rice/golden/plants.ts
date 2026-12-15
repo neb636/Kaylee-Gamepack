@@ -5,6 +5,7 @@ import { Group, SphereGeometry, CylinderGeometry, type BufferGeometry } from 'th
 import type { Bag } from '../../../../../../engine3d/dispose'
 import { blade, crown, daisy, limb, plant, planted, tuft, woody, type Lobe, type Spot } from '../../../../../../engine3d/foliage'
 import { rng } from '../../../../../../engine3d/noise'
+import { backHedge, contour, crownTrees, frontHedge, HILL_Z, hillTrees, hillY, type Bush } from '../land'
 import { BOARDWALK, CHANNEL_HALF, FARM, inTerrace, NURSERY, PADDIES, RISE, RISER_Z, TERRACES, WALLOW, type V3 } from '../layout'
 
 const LEAVES = ['#418349', '#22705A', '#5D9942', '#7BAA49', '#247256']
@@ -42,65 +43,32 @@ function mix(geos: BufferGeometry[], spots: Spot[], bag: Bag, root: Group, shade
   geos.forEach((g, k) => root.add(planted(g, spots.filter((_, i) => i % geos.length === k), bag, { shade })))
 }
 
-/**
- * The land's plants. `hillY`: the ground's height behind the farm (farm.ts). `clear` says where the camera must see
- * through (the pipe, the café).
- */
-export function farmPlants(bag: Bag, hillY: (x: number, z: number) => number, HILL_Z: number): Group {
+/** The land's plants: the trees and hedges where every look has them (land.ts), and this look's own grass and flowers. */
+export function farmPlants(bag: Bag): Group {
   const root = new Group()
   const rand = rng(77)
 
-  // ---- Trees: framing the farm left and right, low and open in the middle so the valley and the sky show ----
-  const wood: Spot[] = []
-  const tree = (x: number, z: number, s: number, y = hillY(x, z)) => wood.push({ at: [x, y, z], s, turn: rand() * 6.3, c: pick(LEAVES, rand()) })
-  for (const [x, z, s] of [
-    // Behind the hut. (None further left: the camera behind the café's deck looks through there.)
-    [-4.6, -8.6, 1.2], [-4.4, -11.4, 1.5], [-6.0, -10.6, 1.6],
-    // The open middle: small ones, further off.
-    [-2.7, -9.6, 0.95], [0.9, -10.6, 0.85], [2.6, -8.9, 1.05],
-    // The right side, behind the bamboo and the wallow.
-    [4.6, -8.4, 1.2], [6.9, -6.4, 1.45], [8.6, -5.2, 1.6], [8.0, -8.8, 1.75], [10.6, -6.6, 1.8], [12.6, -4.8, 1.6], [12.2, -9.0, 1.9],
-    // Beside the farm.
-    [-8.6, 0.4, 1.3], [8.9, -1.6, 1.3], [9.2, 2.2, 1.2],
-    // In front on the right, out of sight from the farm's own camera: its leafy shade falls across the lane.
-    [8.3, 7.9, 2.1],
-  ] as const) if (!inTerrace(x, z, 0.4)) tree(x, z, s, z > HILL_Z ? (z < RISER_Z ? RISE : 0) : undefined)
-  mix(trees(), wood.splice(0), bag, root)
-  // The wood beyond the brow: only its crowns show.
-  for (let i = 0; i < 26; i++) {
-    const x = -17 + i * 1.36 + (rand() - 0.5) * 0.9
-    const z = -13 - rand() * 4.5
-    if (x < -8 || (Math.abs(x - 0.5) < 2.6 && rand() < 0.6)) continue
-    tree(x, z, 1.1 + rand() * 0.7)
-  }
-  // A few on each rice hill's crown.
-  for (const [n, t] of TERRACES.entries())
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2 + n
-      const shift = ((t.r - 1.5) / t.steps) * 0.7 * (t.steps - 1)
-      tree(t.x + t.back[0] * shift + Math.cos(a) * 0.9, t.z + t.back[1] * shift * 0.7 + Math.sin(a) * 0.6, 1.1 + rand() * 0.6, 0.2 + (t.steps - 1) * 0.42)
-    }
-  mix(trees(), wood, bag, root, false)
+  // ---- Trees: on the hill, and on each rice hill's crown ----
+  const tree = (x: number, y: number, z: number, s: number): Spot => ({ at: [x, y, z], s, turn: rand() * 6.3, c: pick(LEAVES, rand()) })
+  mix(trees(), hillTrees().map((t) => tree(t.x, t.y, t.z, t.s)), bag, root)
+  const far = TERRACES.flatMap((_, n) => crownTrees(n).map((t) => {
+    const [x, z] = contour(n, t.x, t.z)
+    return tree(x, t.y, z, t.s)
+  }))
+  mix(trees(), far, bag, root, false)
 
   // ---- Hedges: along the fence at the hill's foot, and in front of the lane ----
   const hedge: Spot[] = []
   const bloom: Spot[] = []
-  const bush = (x: number, y: number, z: number, s: number, flowers: number) => {
-    hedge.push({ at: [x, y - 0.06 * s, z], s: [s * 1.1, s, s], turn: rand() * 6.3, c: pick(LEAVES, rand()) })
+  // (`k`: so a leafy bush looks as big as the round one in its place.)
+  const bush = (b: Bush, k: number, flowers: number) => {
+    const s = b.r * k
+    hedge.push({ at: [b.x, b.y - 0.06 * s, b.z], s: [s * 1.1, s, s], turn: rand() * 6.3, c: pick(LEAVES, rand()) })
     const c = pick(PETALS, rand())
-    for (let k = 0; k < flowers; k++) bloom.push({ at: [x + (rand() - 0.5) * s * 0.8, y + s * (0.26 + rand() * 0.24), z + s * (0.22 + rand() * 0.1)], s: 0.2 + rand() * 0.06, turn: (rand() - 0.5) * 0.8, lean: [(rand() - 0.5) * 0.5, 0.2], c })
+    for (let j = 0; j < flowers; j++) bloom.push({ at: [b.x + (rand() - 0.5) * s * 0.8, b.y + s * (0.26 + rand() * 0.24), b.z + s * (0.22 + rand() * 0.1)], s: 0.2 + rand() * 0.06, turn: (rand() - 0.5) * 0.8, lean: [(rand() - 0.5) * 0.5, 0.2], c })
   }
-  for (let i = 0; i < 20; i++) {
-    const x = -9.6 + i * 1.03 + (rand() - 0.5) * 0.5
-    if (Math.abs(x + 0.1) < 0.75) continue
-    const z = HILL_Z - 0.35 - rand() * 0.5
-    bush(x, hillY(x, z), z, 0.72 + rand() * 0.5, i % 3 === 0 ? 4 : 0)
-  }
-  for (let i = 0; i < 24; i++) {
-    const x = -13 + i * 1.12 + (rand() - 0.5) * 0.5
-    if (Math.abs(x) < 0.75 || inTerrace(x, 7.5, 0.5)) continue
-    bush(x, 0, 7.15 + rand() * 0.5, 0.95 + rand() * 0.45, i % 2 ? 5 : 2)
-  }
+  for (const b of backHedge()) bush(b, 2.6, b.i % 3 === 0 ? 4 : 0)
+  for (const b of frontHedge()) bush(b, 2.1, b.i % 2 ? 5 : 2)
   mix(bushes(), hedge, bag, root)
 
   // ---- Grass: hanging over every bank's edge, along the paths and the posts, and in drifts on the open ground ----

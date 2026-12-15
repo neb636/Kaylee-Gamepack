@@ -11,8 +11,7 @@ import type { V3 } from '../layout'
 
 const R = 60
 
-/** The sky and the far ridges all the way round. Behind the farm (-z) they sit low, so the sky shows over them from the
- *  camera high in front; the other way (the café deck's view) they stand tall. Set `userData.time.value` to the world's
+/** The sky and the far ridges all the way round. Set `userData.time.value` to the world's
  *  clock (seconds) and the cloud on the ridges creeps along. */
 export function farValley(bag: Bag): Mesh {
   const time = { value: 0 }
@@ -34,15 +33,14 @@ export function farValley(bag: Bag): Mesh {
           // Round the valley in whole turns of the texture, so the two ends meet.
           float turn = atan(vAt.x, -vAt.z) / 6.2831853;
           float y = vAt.y;
-          float front = smoothstep(0.14, 0.34, abs(turn));
-          float foot = mix(-2.6, 2.2, front);
-          float tall = mix(1.0, 2.4, front);
+          const float foot = 2.2;
+          const float tall = 2.4;
           vec3 mist = vec3(0.79, 0.88, 0.93);
           // Broken monsoon cloud. Where the sun reaches through it the bank has a
           // pale honey edge. Work in directions so the light stays put as she turns.
           vec3 dir = normalize(vAt);
           float sun = max(0.0, dot(dir, normalize(vec3(0.95, 0.26, 0.32))));
-          float up = (y - foot) / mix(1.0, 3.2, front);
+          float up = (y - foot) / 3.2;
           float lump = texture2D(tNoise, vec2(turn * 5.0 + uTime * 0.0012, y * 0.045)).r * 0.65
             + texture2D(tNoise, vec2(turn * 13.0 - uTime * 0.002, y * 0.11 + 0.3)).r * 0.35;
           vec3 sky = mix(vec3(0.98, 0.91, 0.8), vec3(0.43, 0.68, 0.83), smoothstep(0.8, 6.8, up));
@@ -164,11 +162,8 @@ export function clouds(bag: Bag, spots: [number, number, number, number][], opac
   })
 }
 
-/** Where the cloud lies on the ridges: low along the ones behind the farm, higher round the rest of the valley. */
+/** Where the cloud lies on the ridges round the valley (none behind the farm: its hill hides them). */
 export const SKY_CLOUDS: [number, number, number, number][] = [
-  [-18, 0.6, -57, 22],
-  [6, 0.1, -59, 16],
-  [22, 1.0, -55, 24],
   [-36, 3.5, -44, 22],
   [40, 4.5, -36, 24],
   [30, 9, 38, 28],

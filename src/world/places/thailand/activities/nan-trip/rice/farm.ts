@@ -46,6 +46,7 @@ import { FARM_KIT } from './golden/palette'
 import { bambooLeaves, bananaPlant, farmPlants, seedlings as nurserySeedlings } from './golden/plants'
 import { lane, roundSlab, thatchRoof } from './golden/props'
 import { clouds, farValley, LOW_CLOUDS, SKY_CLOUDS } from './golden/view'
+import { backHedge, contour, crownTrees, frontHedge, HILL_Z, hillTrees, hillY, rnd, stepIn, stepY } from './land'
 import { FarmWater } from './water'
 
 // (In the golden look the same parts are made of grass, earth, wood and straw: golden/palette.ts.)
@@ -69,22 +70,6 @@ const TREES = ['#6CC08A', '#5FB47E', '#7FCB8C', '#8AD18A']
 /** Overhang of the grass lip over the sandy cut sides (the golden look's plump lips bulge out by themselves). */
 const LIP = GOLDEN ? 0.02 : 0.045
 const BOTTOM = -1.2
-/** Where the hill starts rising, behind the back paddies. */
-export const HILL_Z = CHANNEL.z0
-
-/** The hill's height behind the farm (and the flat ground in front of it). */
-export function hillY(x: number, z: number) {
-  const d = HILL_Z - z
-  if (d <= 0) return RISE
-  const s = (a: number, b: number, v: number) => {
-    const k = Math.min(1, Math.max(0, (v - a) / (b - a)))
-    return k * k * (3 - 2 * k)
-  }
-  // (The golden look's hill is a low brow that falls away behind, so the valley and the sky show over it.)
-  if (GOLDEN) return RISE + 0.8 * s(0, 5, d) + 1.2 * s(3, 11, Math.abs(x - 0.4)) * s(0, 7, d) + 0.12 * Math.sin(x * 0.7 + z * 0.3) * s(1, 4, d) - 9 * s(7, 22, d)
-  return RISE + 2.4 * s(0, 7, d) + 2.2 * s(6, 18, d) + 0.55 * Math.sin(x * 0.33 + 1) * s(1, 6, d) + 0.25 * Math.sin(x * 0.9 + z * 0.4) * s(2, 8, d)
-}
-
 export interface Gate {
   /** The board that lifts. */
   board: Group
@@ -141,12 +126,6 @@ const rect = (x0: number, z0: number, x1: number, z1: number, grow = 0): [number
   [x0 - grow, z1 + grow],
 ]
 const holeOf = (p: Paddy, shrink = 0) => rect(p.x0 + shrink, p.z0 + shrink, p.x1 - shrink, p.z1 - shrink)
-
-/** A little hash in [0, 1) (the same seed always gets the same number, so the farm looks the same each visit). */
-const rnd = (i: number, j = 0) => {
-  const s = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453
-  return s - Math.floor(s)
-}
 
 /** A round pole from a to b (a rack's leg, a fence rail). */
 function stick(a: V3, b: V3, r: number, c: string, seg = 6) {
@@ -232,12 +211,9 @@ export function buildFarm(bag: Bag): Farm {
   for (const [x0, x1] of [[-FARM.x - 1.2, -cx - 0.06], [cx + 0.06, FARM.x + 1.6]]) ground.push(GOLDEN ? lane(x0, x1, -0.02, 0.72, DIRT, x0 < 0 ? 3 : 4) : P.rbox(x1 - x0, 0.02, 0.78, 0.01, DIRT, { at: [(x0 + x1) / 2, 0.006, -0.02] }))
   // In front of the boardwalk: a dirt lane, and a hedge of bushes beyond it.
   ground.push(GOLDEN ? lane(-20, 20, 6.1, 0.84, DIRT, 5) : P.rbox(40, 0.02, 0.9, 0.01, DIRT, { at: [0, 0.006, 6.1] }))
-  // (The golden look grows its own hedges, grass, flowers and trees: golden/plants.ts.)
-  for (let i = 0; i < (GOLDEN ? 0 : 22); i++) {
-    const x = -13 + i * 1.25 + (rnd(i, 31) - 0.5) * 0.5
-    if (Math.abs(x) < 0.8 || inTerrace(x, 7.5, 0.5)) continue
-    const r = 0.38 + rnd(i, 32) * 0.22
-    ground.push(P.sphere(r, TREES[i % 4], { at: [x, r * 0.55, 7.3 + rnd(i, 33) * 0.4], scale: [1.3, 0.9, 1] }, 12))
+  // (The golden look's hedges and trees stand in the same places, in real leaves, with its own grass and flowers: golden/plants.ts.)
+  for (const { i, x, z, r } of GOLDEN ? [] : frontHedge()) {
+    ground.push(P.sphere(r, TREES[i % 4], { at: [x, r * 0.55, z], scale: [1.3, 0.9, 1] }, 12))
     if (i % 4 === 1) for (let k = 0; k < 3; k++) ground.push(P.sphere(0.06, ['#FF8FB8', '#FFFFFF', '#FFE27A'][(i + k) % 3], { at: [x - 0.25 + k * 0.25, r * 1.05, 7.3 + r * 0.6] }, 6))
   }
   // Grass tufts and little flowers on the grass round about.
@@ -575,12 +551,7 @@ export function buildFarm(bag: Bag): Farm {
     for (let x = x0; x <= x1 + 1e-3; x += 0.9) fence.push(P.cyl(0.04, 0.045, 0.62, '#B9A26A', { at: [x, RISE + 0.3, HILL_Z + 0.12] }, 7), P.cyl(0.05, 0.05, 0.03, '#9C8752', { at: [x, RISE + 0.62, HILL_Z + 0.12] }, 7))
     for (const y of [0.26, 0.48]) fence.push(stick([x0, RISE + y, HILL_Z + 0.16], [x1, RISE + y, HILL_Z + 0.16], 0.028, '#C9B57A', 6))
   }
-  for (let i = 0; i < (GOLDEN ? 0 : 16); i++) {
-    const x = -9 + i * 1.2 + (rnd(i, 21) - 0.5) * 0.6
-    if (Math.abs(x) < 1.0) continue
-    const z = HILL_Z - 0.55 - rnd(i, 22) * 0.6
-    const y = hillY(x, z)
-    const r = 0.35 + rnd(i, 23) * 0.25
+  for (const { i, x, y, z, r } of GOLDEN ? [] : backHedge()) {
     fence.push(P.sphere(r, TREES[i % 4], { at: [x, y + r * 0.6, z], scale: [1.3, 0.9, 1] }, 12), P.sphere(r * 0.7, TREES[(i + 2) % 4], { at: [x + r * 0.6, y + r * 0.45, z + 0.1], scale: [1.2, 0.85, 1] }, 10))
     if (i % 3 === 0) for (let k = 0; k < 3; k++) fence.push(P.sphere(0.06, ['#FF8FB8', '#FFFFFF', '#FFE27A'][(i + k) % 3], { at: [x - r * 0.4 + k * 0.25, y + r * 1.05, z + r * 0.55] }, 6))
   }
@@ -591,7 +562,7 @@ export function buildFarm(bag: Bag): Farm {
   const valley = GOLDEN ? farValley(bag) : null
   root.add(valley ?? panorama(bag))
   root.add(terraces(bag))
-  if (GOLDEN) root.add(farmPlants(bag, hillY, HILL_Z))
+  if (GOLDEN) root.add(farmPlants(bag))
   const mist: Object3D[] = GOLDEN ? [...clouds(bag, SKY_CLOUDS, 0.72), ...clouds(bag, LOW_CLOUDS.map(([x, y, z], i) => [x, y, z, 10 + (i % 3) * 2]), 0.32)] : lowClouds(bag)
   for (const m of mist) root.add(m)
   const cafeAt: V3 = [DECK.x, DECK.y + 1.4, DECK.z]
@@ -627,13 +598,8 @@ function buildHill(bag: Bag) {
     for (let j = 0; j < 3; j++) col.setXYZ(i + j, c.r, c.g, c.b)
   }
   const parts: BufferGeometry[] = [g]
-  // Trees on the hill, round and bushy, avoiding the café's spot and the pipe.
-  for (let i = 0; i < (GOLDEN ? 0 : 34); i++) {
-    const x = -14 + rnd(i, 11) * 28
-    const z = HILL_Z - 1.6 - rnd(i, 12) * 12
-    if ((x < -4.5 && z > -13 && z < -3) || (Math.abs(x) < 1.4 && z > HILL_Z - 4)) continue
-    const y = hillY(x, z)
-    const s = 0.8 + rnd(i, 13) * 0.7
+  // Trees on the hill, round and bushy.
+  for (const { i, x, y, z, s } of GOLDEN ? [] : hillTrees()) {
     parts.push(P.cyl(0.08 * s, 0.11 * s, 0.7 * s, WOOD_DARK, { at: [x, y + 0.3 * s, z] }, 6))
     parts.push(P.sphere(0.62 * s, TREES[i % 4], { at: [x, y + 1.0 * s, z], scale: [1, 0.95, 1] }, 12))
     parts.push(P.sphere(0.45 * s, TREES[(i + 1) % 4], { at: [x + 0.32 * s, y + 0.85 * s, z + 0.18 * s] }, 10))
@@ -656,14 +622,13 @@ function terraces(bag: Bag) {
     const sides: BufferGeometry[] = []
     const flat: BufferGeometry[] = []
     const ring = (x: number, y: number, z: number, a: number, b: number, c: string) => flat.push(bake(new RingGeometry(a, b, 64, 1), c, { at: [x, y, z], rot: [-Math.PI / 2, 0, 0] }))
-    const crown = 1.5
-    const dr = (t.r - crown) / t.steps
+    const dr = stepIn(t)
     const [bx, bz] = t.back
     // The hill the steps climb, rising behind them.
     sides.push(P.sphere(t.r * 1.15, '#7FC774', { at: [t.x + bx * t.r * 0.95, -0.3, t.z + bz * t.r * 0.95], scale: [1, 0.45, 1] }, 40))
     for (let k = 0; k < t.steps; k++) {
       const r = t.r - k * dr
-      const y = 0.32 + k * 0.42
+      const y = stepY(k)
       const cx = t.x + bx * dr * 0.7 * k
       const cz = t.z + bz * dr * 0.7 * k
       sides.push(P.cyl(r, r + 0.06, y + 0.3 - 0.07, SAND, { at: [cx, (y - 0.07 - 0.3) / 2, cz] }, 64))
@@ -683,18 +648,13 @@ function terraces(bag: Bag) {
         }
     }
     // Trees on the crown.
-    const top = 0.32 + (t.steps - 1) * 0.42
-    const shift = dr * 0.7 * (t.steps - 1)
-    for (let i = 0; i < (GOLDEN ? 0 : 4); i++) {
-      const a = (i / 4) * Math.PI * 2 + n
-      const x = t.x + bx * shift + Math.cos(a) * crown * 0.45
-      const z = t.z + bz * shift + Math.sin(a) * crown * 0.45
-      const s = 0.8 + rnd(i, 60 + n) * 0.5
+    const top = stepY(t.steps - 1)
+    for (const { i, x, z, s } of GOLDEN ? [] : crownTrees(n)) {
       sides.push(P.cyl(0.08 * s, 0.11 * s, 0.7 * s, WOOD_DARK, { at: [x, top + 0.3 * s, z] }, 6))
       sides.push(P.sphere(0.6 * s, TREES[(i + n) % 4], { at: [x, top + 1.0 * s, z] }, 12))
       sides.push(P.sphere(0.42 * s, TREES[(i + n + 1) % 4], { at: [x + 0.3 * s, top + 0.85 * s, z + 0.15 * s] }, 10))
     }
-    // Built round, then pushed out of round so the steps follow the hill's lumps like real contour terraces.
+    // Built round, then pushed out of round (contour).
     for (const [list, into] of [[sides, allSides], [flat, allFlat]] as const) {
       // (Plain triangles again: the normals below stay flat per face, as the toy look wants.)
       const m = merge(list)
@@ -702,11 +662,8 @@ function terraces(bag: Bag) {
       m.dispose()
       const pos = g.attributes.position
       for (let i = 0; i < pos.count; i++) {
-        const dx = pos.getX(i) - t.x
-        const dz = pos.getZ(i) - t.z
-        const a = Math.atan2(dz, dx)
-        const f = 1 + 0.1 * Math.sin(3 * a + n * 2) + 0.05 * Math.sin(5 * a + 1 + n)
-        pos.setXYZ(i, t.x + dx * f, pos.getY(i), t.z + dz * f * 0.7)
+        const [x, z] = contour(n, pos.getX(i), pos.getZ(i))
+        pos.setXYZ(i, x, pos.getY(i), z)
       }
       g.computeVertexNormals()
       into.push(g)
