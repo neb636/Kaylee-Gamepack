@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "rice-hill",
+  "title": "Rice hill",
+  "video": "rice-hill.mp4",
+  "gif": "rice-hill.gif",
+  "seconds": 50,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "nan-plant",
+      "where": "nan-plant",
+      "seconds": 9,
+      "fps": 34.1,
+      "status": "ok"
+    },
+    {
+      "name": "nan-nest",
+      "where": "nan-nest",
+      "seconds": 30,
+      "fps": 37,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand nan trip rice",
+      "where": "#/world/thailand/nan-trip/rice?round=deck",
+      "seconds": 6,
+      "fps": 43.1,
+      "status": "ok"
+    }
+  ]
+}
