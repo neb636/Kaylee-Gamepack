@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "hair-after",
+  "title": "Hair after",
+  "video": "hair-after.mp4",
+  "gif": "hair-after.gif",
+  "seconds": 8,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "barber-grow-snip",
+      "where": "barber-grow-snip",
+      "seconds": 6,
+      "fps": 38.8,
+      "status": "ok"
+    }
+  ]
+}
