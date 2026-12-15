@@ -290,12 +290,12 @@ export function buildFarm(bag: Bag): Farm {
   channel[0].position.y = -0.11
   channel[1].position.y = RISE - 0.11
   for (const c of channel) root.add(c)
-  const fall = new Mesh(bag.add(new PlaneGeometry(cx * 2 - 0.04, RISE + 0.02)), bag.add(new MeshBasicMaterial({ color: '#E2DEDC', transparent: true, opacity: 0.9, map: stripesTexture(bag) })))
+  const fall = new Mesh(bag.add(new PlaneGeometry(cx * 2 - 0.04, RISE + 0.02)), bag.add(new MeshBasicMaterial({ color: GOLDEN ? '#E2DEDC' : '#CDEBFA', transparent: true, opacity: 0.9, map: stripesTexture(bag) })))
   fall.position.set(0, RISE / 2 - 0.11, RISER_Z + 0.02)
   fall.renderOrder = 2
   root.add(fall)
   const streamLen = PIPE_TO[1] - (RISE - 0.11)
-  const stream = new Mesh(bag.add(new CylinderGeometry(0.04, 0.055, streamLen, 10, 1, true)), bag.add(new MeshBasicMaterial({ color: '#E2DEDC', transparent: true, opacity: 0.85, map: stripesTexture(bag) })))
+  const stream = new Mesh(bag.add(new CylinderGeometry(0.04, 0.055, streamLen, 10, 1, true)), bag.add(new MeshBasicMaterial({ color: GOLDEN ? '#E2DEDC' : '#CDEBFA', transparent: true, opacity: 0.85, map: stripesTexture(bag) })))
   stream.position.set(PIPE_TO[0], PIPE_TO[1] - streamLen / 2, PIPE_TO[2] + 0.06)
   stream.renderOrder = 2
   root.add(stream)

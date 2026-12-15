@@ -21,10 +21,15 @@ const fragmentShader = /* glsl */ `
   varying vec3 vDir;
   void main() {
     float h = clamp(vDir.y, 0.0, 1.0);
+    ${GOLDEN ? `
     vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.14, h));
     col = mix(col, uTop, smoothstep(0.14, 0.55, h));
     float sunward = max(0.0, dot(normalize(vDir), normalize(vec3(0.68, 0.43, -0.56))));
     col = mix(col, uHorizon, pow(sunward, 14.0) * 0.55);
+    ` : `
+    vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.18, h));
+    col = mix(col, uTop, smoothstep(0.18, 0.6, h));
+    `}
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }

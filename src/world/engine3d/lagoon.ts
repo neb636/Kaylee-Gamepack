@@ -143,7 +143,7 @@ const fragmentShader = /* glsl */ `
     float shore = vSea.y;
     // A little wobble in the band edges, so they read as water and not as contour lines.
     float wob = 0.35 * sin(p.x * 0.31 + uTime * 0.4) * sin(p.y * 0.27 - uTime * 0.3);
-    float d = depth + wob * 0.62;
+    float d = depth + wob${GOLDEN ? ' * 0.62' : ''};
     ${GOLDEN ? `
     // The pale shallows follow the shoreline even on a coarse terrain cell.
     d = max(d, min(shore * 0.23, 2.8));
@@ -171,7 +171,7 @@ const fragmentShader = /* glsl */ `
     float cap = smoothstep(0.9, 0.97, vCrest) * step(0.45, uWave.x) * step(0.1, sin(p.x * 0.8 + p.y * 0.5) + sin(p.x * 0.23 - p.y * 0.31) + 0.4) * smoothstep(-0.1, 0.35, tear) * 0.85;
     // The swash: a foam line that slides up the sand and back; thin foam bands following the shore behind it.
     float swash = 0.55 + 0.45 * sin(uTime * 0.9 + p.x * 0.05 + p.y * 0.04);
-    float edge = 1.0 - smoothstep(swash - 0.16, swash + 0.06, shore);
+    float edge = 1.0 - ${GOLDEN ? 'smoothstep(swash - 0.16, swash + 0.06, shore)' : 'step(swash, shore)'};
     // (Broken up by a soft noise along the shore, so they read as lacy foam, never as painted lines.)
     float lace = sin(p.x * 0.9 + sin(p.y * 0.6) * 2.0) * sin(p.y * 0.8 - sin(p.x * 0.5) * 2.0);
     float rows = smoothstep(0.9, 0.95, fract(shore * 0.42 - uTime * 0.22)) * (1.0 - smoothstep(1.5, 5.0, shore)) * smoothstep(0.05, 0.45, lace);

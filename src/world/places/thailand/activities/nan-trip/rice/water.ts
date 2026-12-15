@@ -1,6 +1,6 @@
 // The farm's water in the toon look: one small shader for every paddy and the channel. Flat bands, no lighting: muddy
-// brown while a paddy fills, then a silty grey-green like Nan's flooded paddies under a cloudy sky (never pool blue)
-// with a lighter rim along its banks, short
+// brown while a paddy fills, then shiny sky blue with a lighter rim along its banks (in the golden look a silty
+// grey-green like Nan's flooded paddies under a cloudy sky, never pool blue), short
 // white glints that twinkle (drifting downstream in the channel), and the ripple rings Kaylee leaves as she wades
 // (shared by every water surface: a ring she starts in one paddy spreads only where there's water to draw it on).
 import { Color, Mesh, PlaneGeometry, ShaderMaterial, Vector3, Vector4, type ColorRepresentation } from 'three'
@@ -82,8 +82,8 @@ export class FarmWater {
         uniforms: {
           ...(GOLDEN && { ...sunShadowUniforms(), tNoise: { value: noiseTexture() }, uSun: { value: new Vector3(...lighting('monsoon').sunAt).normalize() } }),
           uMud: { value: new Color(o.mud ?? '#A88F74') },
-          uShiny: { value: new Color(o.shiny ?? '#9DB0A6') },
-          uRim: { value: new Color(o.rim ?? '#D2DDD5') },
+          uShiny: { value: new Color(o.shiny ?? (GOLDEN ? '#9DB0A6' : '#9FD8F5')) },
+          uRim: { value: new Color(o.rim ?? (GOLDEN ? '#D2DDD5' : '#D4F0FC')) },
           uShine: { value: o.shine ?? 1 },
           uTime: this.time,
           uRain: this.rain,
@@ -100,7 +100,7 @@ export class FarmWater {
     return mesh
   }
 
-  /** How shiny a surface is (0 muddy, 1 clear grey-green with the sky on it). */
+  /** How shiny a surface is (0 muddy, 1 sky blue; in the golden look clear grey-green with the sky on it). */
   static setShine(mesh: Mesh, k: number) {
     ;(mesh.material as ShaderMaterial).uniforms.uShine.value = k
   }

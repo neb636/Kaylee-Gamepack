@@ -139,9 +139,9 @@ export function buildScenery(bag: Bag): Scenery {
 
   // ---- Far islands: three layers of flat silhouettes round the bay, each paler (further into the haze) ----
   const layers: [number, string, number][] = [
-    [290, '#7396B6', 60],
-    [380, '#87B6CD', 85],
-    [500, '#A3CDDE', 110],
+    [290, GOLDEN ? '#7396B6' : '#B4AACB', 60],
+    [380, GOLDEN ? '#87B6CD' : '#C6BEDB', 85],
+    [500, GOLDEN ? '#A3CDDE' : '#D6D1E8', 110],
   ]
   layers.forEach(([dist, color, tall], li) => {
     const shapes: BufferGeometry[] = []

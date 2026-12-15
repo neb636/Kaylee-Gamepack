@@ -28,6 +28,7 @@ import { bell, clamp, firstTime, speakingVoice, spendHint } from '../../../../..
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import type { Shot } from '../../../../../engine3d/camera'
 import { blobShadow } from '../../../../../engine3d/geo'
+import { GOLDEN } from '../../../../../engine3d/look'
 import { PAL } from '../../../../../engine3d/toon'
 import { L } from '../../../lines'
 import { Stage, type AnchorSpot, type LegEvents } from '../../../trip/legs/stage'
@@ -626,7 +627,7 @@ export class NanMap extends Stage {
     const { scene, bag } = this
     // Clouds drifting high over the board, each with its shadow on the ground (clear of the peaks' own clouds).
     for (const [x, y, z, s] of [[-1.6, 1.55, -0.35, 0.55], [0.9, 1.7, 0.55, 0.48], [2.3, 1.6, -0.9, 0.42]]) {
-      const root = puffCloud(bag, s, true)
+      const root = puffCloud(bag, s, GOLDEN)
       root.position.set(x, y, z)
       const shadow = blobShadow(0.3 * s, bag)
       scene.add(root, shadow)

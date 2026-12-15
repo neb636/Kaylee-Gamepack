@@ -2,11 +2,25 @@ import {
   BackSide, DirectionalLight, FloatType, Mesh, NearestFilter, RedFormat, ShaderChunk, ShaderLib, MeshToonMaterial, Vector3,
   WebGLRenderTarget, type Camera, type Material, type Object3D, type Scene, type WebGLRenderer,
 } from 'three'
+import { FLAGS, flagOn } from '../../flags'
 import { flag } from './flags'
 
-// The enhanced art is opt-in per scene. A direct ?look=day is a temporary A/B comparison.
+// The enhanced art is opt-in per scene, and all of it sits behind the scene polish feature flag (`FLAGS.scenePolish`,
+// src/flags.ts): off on the live site until it's released to her iPad, on in previews and local builds. Read once,
+// when this file loads (with a place's code: registry.ts waits for the flags first), so a visit never changes look
+// halfway. ?look=golden / ?look=day, or ?polish=1 / ?polish=0, hold it on or off for that page load.
 // No country or weather is remembered on the device, even if it tried the old prototype.
-export const GOLDEN = typeof location !== 'undefined' && flag('look') !== 'day'
+function goldenOn() {
+  if (typeof location === 'undefined') return false
+  const look = flag('look')
+  if (look === 'day') return false
+  if (look === 'golden') return true
+  const polish = flag('polish')
+  if (polish === '0') return false
+  if (polish === '1') return true
+  return flagOn(FLAGS.scenePolish)
+}
+export const GOLDEN = goldenOn()
 export type LightStyle = 'sunny' | 'room' | 'monsoon' | 'andaman' | 'gulf' | 'evening'
 export function lightStyle(world: Object3D): LightStyle | undefined {
   return world.userData.lightStyle

@@ -41,6 +41,7 @@ import { Bag } from '../../../../../engine3d/dispose'
 import { Driver, RIVAL_TURN, type Feel } from '../../../../../engine3d/drive'
 import { FingerWheel } from '../../../../../engine3d/wheel'
 import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
+import { GOLDEN } from '../../../../../engine3d/look'
 import { Particles } from '../../../../../engine3d/particles'
 import { applyBands, makeLights, PAL } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
@@ -200,9 +201,10 @@ const SLOWMO = 1.3
 const PARK: Record<RacerId, number> = { kaylee: 0, moon: -3.2, pao: 3.2, taeng: -1.6 }
 /** Each track's sky and haze; the climb's inside the cloud and above it. */
 const AIR = {
-  forest: { bg: '#A7CCD9', fog: '#B1D6CF', near: 110, far: 420 },
-  steps: { bg: '#B2D2E8', fog: '#C3DBDF', near: 160, far: 620 },
-  cloud: { bg: '#B0CADC', fog: '#C4D6E1', near: 110, far: 420 },
+  // (The golden look's cooler rainy-season air, behind the scene polish flag: engine3d/look.ts.)
+  forest: GOLDEN ? { bg: '#A7CCD9', fog: '#B1D6CF', near: 110, far: 420 } : { bg: '#BFE3F2', fog: '#D6ECEC', near: 110, far: 420 },
+  steps: GOLDEN ? { bg: '#B2D2E8', fog: '#C3DBDF', near: 160, far: 620 } : { bg: '#BFE3FF', fog: '#E4F3FC', near: 160, far: 620 },
+  cloud: GOLDEN ? { bg: '#B0CADC', fog: '#C4D6E1', near: 110, far: 420 } : { bg: '#C9DCEF', fog: '#D9E3EF', near: 110, far: 420 },
   inside: { bg: '#F2F0FA', fog: '#F2F0FA', near: 6 },
   above: { bg: '#9FD6FF', fog: '#E6F5FF', near: 220, far: 760 },
 }
