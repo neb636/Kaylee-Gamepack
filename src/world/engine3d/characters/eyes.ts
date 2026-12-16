@@ -14,6 +14,8 @@
 // face): squashing `Rig.eyes.scale.y` works as it always did (FaceLife's blink, a squint, wide eyes).
 import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshToonMaterial, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector3, Group } from 'three'
 import type { Bag } from '../dispose'
+import type { ExpressionPose } from './expressions'
+import { movingLids } from './lids'
 import { toonGradient } from '../toon'
 import { BROW_NUMBERS, BROW_STYLES, EYE_STYLES, withEye, type BrowProps, type BrowStyle, type EyeProps, type Look, type Species } from './look'
 
@@ -128,9 +130,10 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   hornbill: { color: '#633219', width: 0.85, height: 0.785, iris: 0.81, irisX: 0.6, pupil: 0.55, irisY: -0.26, hood: 0.18, cheek: 0.06, tilt: 4, spacing: 0.85, y: 0.1 },
   tern: { color: '#394E69', width: 0.87, height: 0.8, iris: 0.98, irisX: 0.32, pupil: 0.65, irisY: -0.17, hood: 0.09, cheek: 0.15, tilt: 9, spacing: 0.92, y: -0.03 },
   fox: { color: '#914711', width: 0.93, height: 0.83, iris: 0.97, irisX: 0.36, pupil: 0.62, irisY: -0.18, hood: 0.16, cheek: 0.21, tilt: 12, spacing: 0.9, y: -0.025 },
-  // Every pony's (2026-12-13, matched to the user's donkey foal picture): round and wide-set, a green iris with a big
-  // pupil looking a little down and in, white at its sides and below, and a fan of five fine lashes on a look with `lashes`.
-  pony: { color: '#4C9A50', width: 0.9, height: 0.94, iris: 1.08, irisX: 0.45, pupil: 0.56, irisY: -0.1, hood: 0.16, cheek: 0, tilt: 12, spacing: 0.98, y: 0.04, lashCount: 5, lashLength: 1.15 },
+  // Every pony's (2026-12-14, the user's numbers, set on the vet's pony in the lab): big and tall, sat low over the
+  // muzzle, a big pupil looking a little down and in, three short lashes on a look with `lashes`. Green (2026-12-13, the
+  // user's donkey foal picture) unless the look has its own color.
+  pony: { color: '#4C9A50', width: 1.12, height: 1.2, iris: 1, irisX: 0.32, pupil: 0.73, irisY: -0.13, hood: 0.16, cheek: 0, tilt: 5, spacing: 0.98, y: -0.095, lashCount: 3, lashLength: 0.85 },
   // Shared by the Great Wall tortoise and Taeng, based on the lab's amber eyes.
   tortoise: { color: '#D9781E', width: 1.05, height: 0.885, iris: 0.945, irisX: 0.22, pupil: 0.7, irisY: -0.16, hood: 0.1, cheek: 0.12, tilt: 9, spacing: 0.91, y: 0.03, lashCount: 3, lashLength: 0.7, lidLine: 0.5, rim: 0.1, shine: 0.68, lidShow: 0.15 },
   // Every dog's (2026-12-11, lookEye, tuned on the barber's spiky-hair pup): the iris and brow colors from its fur (dogEye).
@@ -216,7 +219,7 @@ export const BUFFALO_LASH_EYE: Partial<EyeProps> = { style: 'painted', color: '#
  *  'painted' for faces tuned in that style. A new species must choose its eyes here too. */
 const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   unicorn: () => ({ style: 'painted', brow: { style: 'soft', color: '#805178' } }),
-  pony: ({ mane }) => ({ style: 'round', brow: { style: 'bold', color: ponyBrow(mane?.[0] ?? '#804A35'), angle: -12, gap: 1.6, length: 0.85, thickness: 1.1, arch: 0.28 } }),
+  pony: ({ mane }) => ({ style: 'round', brow: { style: 'bold', color: ponyBrow(mane?.[0] ?? '#804A35'), angle: -12, gap: 1.35, length: 0.85, thickness: 1.1, arch: 0.28 } }),
   fox: () => ({ style: 'round', brow: { style: 'comma', color: '#80412B', angle: -4, gap: 1.15 } }),
   panda: () => PANDA_EYE,
   buffalo: ({ lashes }) => (lashes ? BUFFALO_LASH_EYE : BUFFALO_EYE),
@@ -1050,7 +1053,7 @@ const CELLS = 10
 /** The face under one eye: a grid of `SKIN`² cells over the picture, each corner where a ray from in front first meets
  *  `face`, a hair (`lift`) out from it, with the face's own normal there (so it shades exactly like the fur round it).
  *  `mirror` flips the picture (the right eye). Positions are relative to `origin` (the eye group's place). */
-function skin(face: readonly BufferGeometry[], p: Place, lift: number, mirror: boolean, origin: Vector3): BufferGeometry {
+export function skin(face: readonly BufferGeometry[], p: Place, lift: number, mirror: boolean, origin: Vector3): BufferGeometry {
   const half = p.reach * p.b
   const cos = Math.cos(p.yaw)
   const sin = Math.sin(p.yaw)
@@ -1202,6 +1205,7 @@ function frontAt(face: readonly BufferGeometry[], x: number, y: number) {
 
 /** What the eyes keep so they can be traced again onto another face (Hou Hou's own head). */
 interface EyeState {
+  width: number
   radius: number
   places: Place[]
   lift: number
@@ -1229,12 +1233,14 @@ function eyeMesh(eyes: Group, geo: BufferGeometry, material: MeshToonMaterial) {
     const k = Math.max(0.04, eyes.scale.y)
     // Undo the group's squash on the skin (it would push the skin into the face or off it)...
     mesh.matrixWorld.multiplyMatrices(eyes.matrixWorld, unsquash.makeScale(1, 1 / k, 1))
-    // ...and squash the picture instead, round the eye's middle.
-    if (k !== squash) {
-      squash = k
+    // When acting, the lids close over a round iris. A wink holds through a blink.
+    // Keep the original squash for actors without lids and the small stretch on loud syllables.
+    const open = mesh.userData.lids?.blink(k) ?? k
+    if (open !== squash) {
+      squash = open
       const uv = mesh.geometry.attributes.uv as BufferAttribute
       const a = uv.array as Float32Array
-      for (let i = 1; i < a.length; i += 2) a[i] = 0.5 + (base[i] - 0.5) / k
+      for (let i = 1; i < a.length; i += 2) a[i] = 0.5 + (base[i] - 0.5) / open
       uv.needsUpdate = true
     }
   }
@@ -1272,7 +1278,7 @@ export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometr
       brows.add(mesh)
     }
   }
-  const state: EyeState = { radius: Math.max(o.R, 2 * x), places, lift, meshes, bag, brows, browPlaces }
+  const state: EyeState = { width: shapes(look).A, radius: Math.max(o.R, 2 * x), places, lift, meshes, bag, brows, browPlaces }
   states.set(eyes, state)
   return brows
 }
@@ -1289,13 +1295,45 @@ export function eyePortrait(group: Group) {
 /** Slide a brow up the skin by a head-local distance. The skin itself mustn't leave the face when Maple talks. */
 export function liftBrow(brows: Group, side: 0 | 1, up: number) {
   const mesh = brows.children[side] as Mesh
+  mesh.userData.voice = up
+  bendBrow(mesh, mesh.userData.lift ?? 0, mesh.userData.slope ?? 0)
+}
+
+function bendBrow(mesh: Mesh, lift: number, slope: number) {
+  const data = mesh.userData
+  const offset = ((data.voice ?? 0) + lift) / data.span
+  if (offset === data.offset && slope === data.slope) return
+  data.lift = lift
+  data.slope = slope
+  data.offset = offset
   const uv = mesh.geometry.attributes.uv as BufferAttribute
-  const offset = up / mesh.userData.span
-  if (offset === mesh.userData.offset) return
-  mesh.userData.offset = offset
   const base: Float32Array = mesh.userData.base ??= uv.array.slice()
-  for (let i = 0; i < uv.count; i++) uv.setY(i, base[2 * i + 1] - offset)
+  for (let i = 0; i < uv.count; i++) uv.setY(i, base[2 * i + 1] - offset - (base[2 * i] - 0.5) * slope)
   uv.needsUpdate = true
+}
+
+/** Only actors in a performance need movable lids. Each actor owns the uniforms, never painting
+ *  over a neighbour's eyes or lifting their brows. Speech and gesture lifts remain additive. */
+export function animatedEyes(eyes: Group) {
+  const state = states.get(eyes)
+  if (!state) return
+  const { meshes, places, width, brows, bag } = state
+  const lids = meshes.map((mesh, i) => {
+    const m = bag.add((mesh.material as MeshToonMaterial).clone())
+    mesh.material = m
+    const motion = movingLids(m, places[i].reach, width, i === 1)
+    mesh.userData.lids = motion
+    return motion
+  })
+  return (pose: ExpressionPose) => {
+    for (let i = 0; i < 2; i++) {
+      lids[i].pose(pose)
+      if (brows) {
+        const lift = pose.brow + pose.ask * (i ? 1 : -0.28)
+        bendBrow(brows.children[i] as Mesh, lift * places[i].b, pose.slope / width)
+      }
+    }
+  }
 }
 
 /** Lay both eyes and brows on a replacement head (Hou Hou and Ye Ye), keeping the lab's vertical offset. */

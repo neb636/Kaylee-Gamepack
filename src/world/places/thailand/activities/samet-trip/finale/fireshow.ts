@@ -29,8 +29,8 @@
 // loops and shapes (Tuk and Kae, each in their own voice, in the show as in the films); each firefly's surprise gets
 // its friend's line; after a while with nothing done Sparkle says what to do (spendHint). The screen's TripGuide speaks them and shows the words for grown-ups; FilmOverlay shows a film's. Every
 // number that decides the feel is a knob (?feel=1), with a graph of her spin against theirs.
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, CylinderGeometry, Fog, Group, InstancedMesh, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, Object3D, Plane, Quaternion, Raycaster, Scene, SphereGeometry, TorusGeometry, Vector2, Vector3, type WebGLRenderer } from 'three'
-import { clamp, speechLevel, spendHint, type Line } from '../../../../../../sdk'
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, CylinderGeometry, Fog, Group, InstancedMesh, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, Object3D, Plane, PointLight, Quaternion, Raycaster, Scene, SphereGeometry, TorusGeometry, Vector2, Vector3, type WebGLRenderer } from 'three'
+import { clamp, spendHint, type Line } from '../../../../../../sdk'
 import { knobs, watch } from '../../../../../kit/knobs'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../../engine3d/camera'
@@ -218,8 +218,6 @@ interface Dancer {
   bow: number
   wai: number
   pose: { up: number; bow: number; wai: number }
-  /** Their mouth, opened by their own voice (`tuk`, `kae`). */
-  talk: number
   hands: Vector3[]
   spin: number
   theta: number
@@ -246,6 +244,7 @@ export class FireShow implements World3D {
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   private bag = new Bag()
   private lights = makeLights(this.scene)
+  private fill = new PointLight('#d6dfff', 0, 5.2)
   private isl: Island
   private props: Props
   private anchorEls = new Map<string, HTMLElement>()
@@ -467,6 +466,8 @@ export class FireShow implements World3D {
     // films. Each poi burns in the color of the firefly that lit it (story.ts POI_LOOK), if she found it.
     const wickGeo = bag.add(new SphereGeometry(0.075, 10, 8))
     const wickMat = bag.add(new MeshBasicMaterial({ color: '#4A3230' }))
+    // A little moonlight between the dancers keeps their faces legible against the dark beach.
+    scene.add(this.fill)
     const geckos = makeGeckos(bag)
     ;[geckos.tuk, geckos.kae].forEach((who, i) => {
       const rig = who.m.rig
@@ -492,7 +493,7 @@ export class FireShow implements World3D {
         scene.add(fire.mesh)
         this.poiFire.push(fire)
       }
-      this.dancers.push({ who, rig, shadow, up: 0, bow: 0, wai: 0, pose: { up: 0, bow: 0, wai: 0 }, talk: 0, hands: [new Vector3(), new Vector3()], spin: COPY.min, theta: i * 1.3, r: 0.42, ring: 0, ringR: 1, ringT: 0, hop: 0, trails, balls, prev: [new Vector3(), new Vector3()] })
+      this.dancers.push({ who, rig, shadow, up: 0, bow: 0, wai: 0, pose: { up: 0, bow: 0, wai: 0 }, hands: [new Vector3(), new Vector3()], spin: COPY.min, theta: i * 1.3, r: 0.42, ring: 0, ringR: 1, ringT: 0, hop: 0, trails, balls, prev: [new Vector3(), new Vector3()] })
     })
     // Their chains: little steel links from the hand to the wick, catching the firelight.
     this.chains = new InstancedMesh(bag.add(new TorusGeometry(0.02, 0.0065, 4, 8)), bag.add(new MeshBasicMaterial({ color: '#E6CFAE' })), this.dancers.length * 2 * LINKS)
@@ -724,6 +725,15 @@ export class FireShow implements World3D {
     this.isl.cull(c.x, c.z, 80)
     this.props.setLamps(this.isl.lamps, t)
     this.isl.update(dt, t, this.rig.camera.position.x, this.rig.camera.position.z, this.lights)
+    if (this.staged) {
+      // The light goes with the fireflies when we cut to the horn. It warms up as each wick catches.
+      const glow = (this.litK[0] + this.litK[1] + this.litK[2] + this.litK[3]) / 4
+      if (cine && this.films.now?.beat === 'lights') this.fill.position.copy(cine.look).addScaledVector(this.fwd, -1.4).y += 1.25
+      else this.L(KAY.u, -1.75, this.fill.position).y += 2.1
+      this.fill.color.set('#d6dfff').lerp(tmpC.set('#ffb174'), glow)
+      this.fill.intensity = 6 + 2 * glow
+      this.lights.ambient.intensity += 0.23
+    } else this.fill.intensity = 0
     this.rig.setShot(this.shot())
     this.rig.setCine(cine)
     this.rig.update(dt)
@@ -1393,10 +1403,6 @@ export class FireShow implements World3D {
         rig.armL.rotation.set(-1.25 - ringK * 1.0 + Math.sin(d.theta) * 0.25 * (1 - ringK), 0, -0.45)
         rig.armR.rotation.set(-1.25 - ringK * 1.0 - Math.sin(d.theta) * 0.25 * (1 - ringK), 0, 0.45)
       }
-      // Each one's mouth moves with their own voice (Tuk, Kae), in the show's cheers as in the films.
-      const loud = speechLevel(i ? 'kae' : 'tuk')
-      d.talk += (loud - d.talk) * damp(dt, loud > d.talk ? 30 : 14)
-      if (d.talk > 0.03) rig.mouth.scale.set(1 + 0.15 * d.talk, 1 + 0.9 * d.talk, 1)
       d.shadow.position.set(p.x, d.shadow.position.y, p.z)
       rig.root.updateMatrixWorld(true)
       const c = tmp2.copy(p).addScaledVector(UP, 0.78 * rig.height + hy).addScaledVector(this.fwd, -0.35)

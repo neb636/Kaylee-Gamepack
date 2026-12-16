@@ -5,17 +5,27 @@ import { bell, speechLevel, speechTone } from '../../../sdk'
 import type { Bag } from '../dispose'
 import { P, solidMix } from '../geo'
 import type { Rig } from './animal'
+import { Expressions, type Expression } from './expressions'
 
 export class FaceLife {
   private nextBlink = 0.8 + Math.random() * 3
   private blink = -1
   private level = 0
+  private acting?: Expressions
 
   private voices: string[]
   /** `voice`: their cast id, or several when one character has more than one way of talking (a cousin on their phone,
    *  and the same cousin cheering at the game table). Kaylee has none: she never talks. */
   constructor(private rig: Rig, voice?: string | string[]) {
     this.voices = voice === undefined ? [] : typeof voice === 'string' ? [voice] : voice
+  }
+
+  /** Hold until the next cue. Safe to call every frame, e.g. to follow a tool.
+   *  Strength 0..1, gaze -1..1 across and up, 'neutral' eases back to their own face. */
+  express(name: Expression, strength = 1, x = 0, y = 0) {
+    if (!this.acting && (name === 'neutral' || !strength) && !x && !y) return
+    this.acting ??= new Expressions(this.rig)
+    this.acting.set(name, strength, x, y)
   }
 
   update(dt: number) {
@@ -41,7 +51,7 @@ export class FaceLife {
       const level = speechLevel(v)
       if (level > target) {
         target = level
-        if (this.rig.speech) tone = speechTone(v)
+        if (this.rig.speech || this.acting) tone = speechTone(v)
       }
     }
     // Opens fast, closes a little slower (reads as syllables, not flicker).
@@ -51,14 +61,20 @@ export class FaceLife {
     // (Someone who talks with their whole self takes the voice from here: talking.ts.)
     if (this.rig.speech) this.rig.speech.update(dt, k, tone)
     else if (this.rig.beak) this.rig.beak.open(k)
-    else if (this.rig.expression) this.rig.expression(k)
-    else if (open) mouth.scale.set(1 + 0.15 * k, 1 + 0.9 * k, 1)
+    else if (this.rig.expression) {
+      // A custom mouth speaks by changing shape. Reclaim it from a temporary tongue
+      // (the lab's Silly pose) before layering the current expression over it.
+      mouth.visible = true
+      talk.visible = false
+      this.rig.expression(k)
+    } else if (open) mouth.scale.set(1 + 0.15 * k, 1 + 0.9 * k, 1)
     else {
       const talking = k > 0.04
       talk.visible = talking
       mouth.visible = !talking
       if (talking) talk.scale.set(0.55 + 0.45 * k, Math.min(1, 0.25 + k), 1)
     }
+    this.acting?.update(dt, k, tone)
   }
 }
 
