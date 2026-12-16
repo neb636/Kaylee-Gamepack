@@ -17,7 +17,7 @@ import type { Bag } from '../dispose'
 import type { ExpressionPose } from './expressions'
 import { movingLids } from './lids'
 import { toonGradient } from '../toon'
-import { BROW_NUMBERS, BROW_STYLES, EYE_STYLES, withEye, type BrowProps, type BrowStyle, type EyeProps, type Look, type Species } from './look'
+import { BROW_NUMBERS, BROW_STYLES, EYE_STYLES, isPandaCub, withEye, type BrowProps, type BrowStyle, type EyeProps, type Look, type Species } from './look'
 
 /** The eye's proportions (the standard eye; a look's `eye` props scale them, EyeProps), in eye half-heights (1: from the eye's middle to its top). Outer side at -x, the nose at +x. */
 export const EYE = {
@@ -218,7 +218,7 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   pony: ({ mane }) => ({ style: 'round', brow: { style: 'bold', color: ponyBrow(mane?.[0] ?? '#804A35'), angle: -12, gap: 1.35, length: 0.85, thickness: 1.1, arch: 0.28 } }),
   fox: () => ({ style: 'round', brow: { style: 'comma', color: '#80412B', angle: -4, gap: 1.15 } }),
   // The wide-cheeked cub has a warm iris with a crescent of white on the outside.
-  panda: (look) => look.sculpted
+  panda: (look) => isPandaCub(look)
     ? { ...PANDA_EYE, color: '#773F25', iris: 1.045, irisX: 0.16, pupil: 0.79, irisY: -0.17, lidLine: 0.8, rim: 0.75, shine: 1.1 }
     : PANDA_EYE,
   buffalo: ({ lashes }) => (lashes ? BUFFALO_LASH_EYE : BUFFALO_EYE),

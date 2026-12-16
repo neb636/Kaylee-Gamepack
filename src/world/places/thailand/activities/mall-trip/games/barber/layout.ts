@@ -68,5 +68,5 @@ export type Card = 'spiky' | 'pigtails' | 'curly'
 export const CUSTOMERS: { card: Card; look: Look }[] = [
   { card: 'spiky', look: { species: 'puppy', height: 1.0, fur: '#F2D3A8', light: '#FFF4E4', dark: '#6B4C52', ear: '#D9A877', outfit: { kind: 'tee', color: '#8FE3C8', shorts: '#5D7BB0' }, open: true, eye: { color: '#6B3A1E', brow: { color: '#A9855B' } } } },
   { card: 'pigtails', look: { species: 'pony', height: 1.05, fur: '#FFE0EC', light: '#FFF6FA', dark: '#B07A8A', ear: '#FFB8CC', mane: ['#B9A6F5', '#FF8FB8'], hair: 'medium', outfit: { kind: 'dress', color: '#FBEA9A' }, lashes: true } },
-  { card: 'curly', look: { species: 'panda', sculpted: true, height: 1.0, chub: 1.16, fur: '#F9F8FA', light: '#FFFDF8', dark: '#292737', ear: '#140F1D', outfit: { kind: 'tee', color: '#FF8FB8' } } },
+  { card: 'curly', look: { species: 'panda', height: 1.0, chub: 1.16, fur: '#F9F8FA', light: '#FFFDF8', dark: '#292737', ear: '#140F1D', outfit: { kind: 'tee', color: '#FF8FB8' } } },
 ]

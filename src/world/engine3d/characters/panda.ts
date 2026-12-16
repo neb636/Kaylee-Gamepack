@@ -221,9 +221,9 @@ export function pandaArm(look: Look, s: number) {
   return paw.rotateZ(s * ARM_ANGLE).scale(H, H, H)
 }
 
-// A removable tee for this rounder belly, separate from the animal. The last
+// A removable top for this rounder belly, separate from the animal. The last
 // few rings at the hem and cuffs fold back inside the fabric.
-export function pandaTee(color: string, H: number, round: V3) {
+export function pandaTop(color: string, H: number, round: V3) {
   const top = turned(color, [
     [0.132, 0.245], [0.157, 0.24], [0.164, 0.24], [0.167, 0.243],
     [0.169, 0.257], [0.167, 0.261], [0.166, 0.29], [0.165, 0.35],

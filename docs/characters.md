@@ -66,11 +66,11 @@ pose (lean, settle); never jump between poses in one frame.
   `dark` (bill), `ear` (feet) and optionally `cap` (comb) and `plumage` (three wing and tail colors). The bill
   moves with speech and rests in a smile with `open: true`. An optional `outfit.color` adds a separate sleeveless
   top called `hen-top`. Pa Kai (`nan-trip/salt/story.ts`) wears no top and sets her own eyes and brows.
-- **Curly is a reusable panda cub** (`panda.ts`). Set `species: 'panda'` and `sculpted: true` on a look for the
+- **Curly is the default 3D panda** (`panda.ts`). Set `species: 'panda'` on a look for the
   wide cheeks, brown eyes, cupped ears, shoulder band and paws on hip pivots. Use `fur` for the coat, `light` for
   the muzzle, belly and tail, `dark` for the patches and limbs, and `ear` for the inner ears. Leave out `outfit` to
-  see the bare cub. The barber customer's pink tee is a separate outfit with sleeves on the arm pivots.
-  Other pandas keep their existing design unless you opt them in.
+  see the bare cub. Curly’s tee and the Nan spectator’s buttoned shirt use a separate top with sleeves on the arm pivots.
+  Only Agong sets `sculpted: false` to keep the original panda model.
 - **Every pony is the vet's pony** (`pony.ts`, 2026-12-14, the user's pick): a wide-cheeked head with a cream blaze, a
   soft muzzle and cupped ears, a swept two-tone mane and tail, and rounded hooves. A new pony needs only
   `species: 'pony'`, its colors (`fur`, `light`, `dark` the hooves, `ear`, `mane`) and its clothes: there is no other

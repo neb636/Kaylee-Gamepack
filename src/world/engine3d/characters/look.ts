@@ -214,7 +214,7 @@ export interface Look {
    *  On a tortoise: the whole build of tortoise.ts (a wide low head on a neck, a tall ringed shell with a rim of edge
    *  plates, a plastron, flippers, pebbly scales), under the rig's own clothes; without it, the plain tortoise
    *  (Grandma Taeng).
-   *  On a panda: the wide-cheeked cub in panda.ts, including its bare coat under the shared outfits. */
+   *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
   /** A sculpted fox's puffy cheeks in its light fur instead of pink (Gan and Ken). */
   cheeks?: 'white'
@@ -242,3 +242,8 @@ export interface Look {
 /** What a pot of paint can change on the modelled Kaylee (Rig.paint; her wardrobe, places/thailand/characters/style.ts). */
 export type PaintPart = 'dress' | 'hair' | 'fur'
 export type PaintColor = 'pink' | 'lilac' | 'mint' | 'sky' | 'butter' | 'peach' | 'brown' | 'cream'
+
+/** Keep the frame, coat and eye defaults on the same panda model. */
+export function isPandaCub(look: Look): boolean {
+  return look.species === 'panda' && look.sculpted !== false
+}

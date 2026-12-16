@@ -13,7 +13,7 @@ import type { Bag } from '../dispose'
 import { bake, blobShadow, P, solid, solidMix, type PartOpts, type V3 } from '../geo'
 import { canGlow } from '../glow'
 import { expressiveMouth } from './mouth'
-import { pandaArm, pandaBody, pandaFrame, pandaHead, pandaLeg, pandaSleeve, pandaTee } from './panda'
+import { pandaArm, pandaBody, pandaFrame, pandaHead, pandaLeg, pandaSleeve, pandaTop } from './panda'
 import { ponyArm, ponyBody, ponyHead } from './pony'
 import { mooseAntler } from './moose'
 import { bellyPatch, beaverTail } from './beaver'
@@ -31,7 +31,7 @@ import { GECKO, geckoArm, geckoBody, geckoHead, geckoTail } from './gecko'
 import { talker, type Talker } from './talking'
 import { PELICAN, pelicanBody, pelicanHead, pelicanTail, pelicanWing, type BeakSwing } from './pelican'
 import { TORTOISE, TORTOISE_TAIL, tortoiseArm, tortoiseBody, tortoiseFrame, tortoiseHead, tortoiseTail } from './tortoise'
-import { WEARABLES, type Look, type PaintColor, type PaintPart, type Wearable } from './look'
+import { WEARABLES, isPandaCub, type Look, type PaintColor, type PaintPart, type Wearable } from './look'
 
 export interface Rig {
   root: Group
@@ -161,7 +161,7 @@ export interface Frame {
 
 function frameOf(look: Look, eye = eyeProps(lookEye(look), look.species)): Frame {
   if (look.species === 'hen') return henFrame(look, eye)
-  if (look.species === 'panda' && look.sculpted) return pandaFrame(look, eye)
+  if (isPandaCub(look)) return pandaFrame(look, eye)
   // (tortoise.ts: a sculpted tortoise's head is wide and low on a neck, so its frame follows its real face.)
   if (look.species === 'tortoise' && look.sculpted) return tortoiseFrame(look, eye)
   const H = look.height
@@ -396,7 +396,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const lizard = look.species === 'gecko' && !!look.sculpted
   const polar = look.species === 'polarbear'
   const pony = look.species === 'pony'
-  const panda = look.species === 'panda' && !!look.sculpted
+  const panda = isPandaCub(look)
   /** A tortoise built whole in tortoise.ts (`sculpted`): its own body, shell, arms and head; the clothes are the rig's. */
   const shelled = look.species === 'tortoise' && !!look.sculpted
   /** Paws and hooves in the dark color (a polar bear's are furry and light, like its fur). */
@@ -570,13 +570,13 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
 
   // ---- Clothes ----
   const o = look.outfit
-  const cubTee = panda && o?.kind === 'tee'
+  const cubTop = panda && (o?.kind === 'tee' || o?.kind === 'shirt')
   // Hens wear a separate top at assembly. The pelican, hornbill, otter and sculpted gecko dress in their own builders.
   if (o && !hen && !pelican && !otter && !lizard && look.species !== 'hornbill') {
     if (penguin) torso.push(frustum(0.3 * H, 0.335 * H, 0.18 * H, o.color, { at: [0, 0.43 * H, 0] }))
     else {
       const long = o.kind === 'shirt'
-      if (cubTee) torso.push(pandaTee(o.color, H, round))
+      if (cubTop) torso.push(pandaTop(o.color, H, round))
       else torso.push(P.capsule(0.163 * H, (long ? 0.1 : 0.06) * H, o.color, { at: [0, (long ? 0.35 : 0.37) * H, 0], scale: round }))
       if (o.kind === 'dress') torso.push(frustum(0.15 * H, 0.235 * H, 0.17 * H, o.color, { at: [0, 0.235 * H, 0], scale: round }))
       if (o.shorts) torso.push(frustum(0.16 * H, 0.168 * H, 0.09 * H, o.shorts, { at: [0, 0.205 * H, 0], scale: round }))
@@ -663,7 +663,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         // (A cub's paw has a light pad on its palm.)
         if (look.cub) parts.push(P.sphere(0.03 * H, look.light, { at: [s * 0.05 * H, -0.15 * H, 0.046 * H], scale: [1, 1.1, 0.4] }))
       }
-      if (cubTee) parts.push(pandaSleeve(o.color, H, s))
+      if (cubTop) parts.push(pandaSleeve(o.color, H, s))
       else if (o) parts.push(P.sphere(0.068 * H, o.color, { at: [s * 0.004 * H, -0.015 * H, 0] }))
       // (The lace blouse's short sleeves have a pink edge.)
       if (o?.lace) parts.push(P.torus(0.054 * H, 0.01 * H, o.lace, { at: [s * 0.021 * H, -0.062 * H, 0], rot: [Math.PI / 2, s * 0.35, 0] }))
@@ -678,7 +678,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     const crease = 0.27 * R
     if (look.extras?.includes('lids')) for (const k of [-1, 1]) headPlain.push(P.capsule(0.011 * R, 0.08 * R, INK, { at: on(x + s * crease, eyeY + k * 0.055 * R, lift + 0.005 * R), rot: [0, turnTo(x + s * crease)[1], s * (Math.PI / 2 + k * 0.55)] }))
     const blushY = look.species === 'unicorn' ? -0.08 * R : -0.2 * R
-    if (!otter && !pelican && !hen && !pony && look.species !== 'hornbill' && look.species !== 'raccoon' && !look.sculpted && look.blush !== false) headPlain.push(P.sphere(0.12 * R, look.species === 'moose' ? '#B77865' : BLUSH, { at: on(s * 0.58 * R, blushY, lift * 0.6 - 0.02 * R), rot: turnTo(s * 0.58 * R), scale: [1.25, 0.65, 0.3] }))
+    if (!otter && !pelican && !hen && !pony && !panda && look.species !== 'hornbill' && look.species !== 'raccoon' && !look.sculpted && look.blush !== false) headPlain.push(P.sphere(0.12 * R, look.species === 'moose' ? '#B77865' : BLUSH, { at: on(s * 0.58 * R, blushY, lift * 0.6 - 0.02 * R), rot: turnTo(s * 0.58 * R), scale: [1.25, 0.65, 0.3] }))
   }
   const mouthPoint = (y: number, z?: number): V3 => (z === undefined ? on(0, y, 0.005 * R) : [0, headY + y, z])
   /** The resting mouth, built around the origin (its group sits at `mouthAt`). */
