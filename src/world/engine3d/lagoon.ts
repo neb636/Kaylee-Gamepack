@@ -18,7 +18,6 @@
 // sand above the sea's level stays dry until a channel lets the water through).
 import { Color, Mesh, PlaneGeometry, Shape, ShapeGeometry, Path, ShaderMaterial, Vector2, Vector4, type ColorRepresentation, type Texture } from 'three'
 import type { Bag } from './dispose'
-import { GOLDEN } from './look'
 import { sunShadow, sunShadowUniforms } from './goldenLook'
 import { seaLight } from './seaLight'
 import { noiseTexture } from './surface'
@@ -129,7 +128,7 @@ const fragmentShader = /* glsl */ `
   varying float vFace;
   varying vec2 vSea;
   ${shadow.fragmentPars}
-  ${GOLDEN ? seaLight : ''}
+  ${seaLight}
   uniform float uDay;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float band(float d, float at) { return smoothstep(at - 0.25, at + 0.25, d); }
@@ -143,12 +142,10 @@ const fragmentShader = /* glsl */ `
     float shore = vSea.y;
     // A little wobble in the band edges, so they read as water and not as contour lines.
     float wob = 0.35 * sin(p.x * 0.31 + uTime * 0.4) * sin(p.y * 0.27 - uTime * 0.3);
-    float d = depth + wob${GOLDEN ? ' * 0.62' : ''};
-    ${GOLDEN ? `
+    float d = depth + wob * 0.62;
     // The pale shallows follow the shoreline even on a coarse terrain cell.
     d = max(d, min(shore * 0.23, 2.8));
     d += (texture2D(tBreeze, p * 0.04).r - 0.5) * 0.38;
-    ` : ''}
     vec3 col = uB0;
     col = mix(col, uB1, band(d, uSteps.x));
     col = mix(col, uB2, band(d, uSteps.y));
@@ -161,7 +158,7 @@ const fragmentShader = /* glsl */ `
       float cau = pow(1.0 - abs(a * b), 10.0);
       col = mix(col, vec3(1.0), cau * uCaustics * 0.32 * (1.0 - smoothstep(0.4, uSteps.y + 0.4, depth)) * smoothstep(0.02, 0.25, depth));
     }
-    ${GOLDEN ? 'col = seaLight(col, vWorld, uHaze, uDay, uTime);' : ''}
+    col = seaLight(col, vWorld, uHaze, uDay, uTime);
     // The rolling waves: the face toward the beach a shade darker, the crest lighter, white caps on big ones.
     col = mix(col, col * 0.86, smoothstep(0.02, 0.12, vFace) * min(1.0, uWave.x));
     col = mix(col, mix(col, vec3(1.0), 0.22), smoothstep(0.6, 0.8, vCrest) * min(1.0, uWave.x * 1.4));
@@ -171,7 +168,7 @@ const fragmentShader = /* glsl */ `
     float cap = smoothstep(0.9, 0.97, vCrest) * step(0.45, uWave.x) * step(0.1, sin(p.x * 0.8 + p.y * 0.5) + sin(p.x * 0.23 - p.y * 0.31) + 0.4) * smoothstep(-0.1, 0.35, tear) * 0.85;
     // The swash: a foam line that slides up the sand and back; thin foam bands following the shore behind it.
     float swash = 0.55 + 0.45 * sin(uTime * 0.9 + p.x * 0.05 + p.y * 0.04);
-    float edge = 1.0 - ${GOLDEN ? 'smoothstep(swash - 0.16, swash + 0.06, shore)' : 'step(swash, shore)'};
+    float edge = 1.0 - smoothstep(swash - 0.16, swash + 0.06, shore);
     // (Broken up by a soft noise along the shore, so they read as lacy foam, never as painted lines.)
     float lace = sin(p.x * 0.9 + sin(p.y * 0.6) * 2.0) * sin(p.y * 0.8 - sin(p.x * 0.5) * 2.0);
     float rows = smoothstep(0.9, 0.95, fract(shore * 0.42 - uTime * 0.22)) * (1.0 - smoothstep(1.5, 5.0, shore)) * smoothstep(0.05, 0.45, lace);
@@ -183,10 +180,8 @@ const fragmentShader = /* glsl */ `
     float dist = distance(cameraPosition.xz, p);
     dash *= 1.0 - smoothstep(16.0, 48.0, dist);
     float foam = max(max(edge, rows * 0.3), max(cap, dash * 0.75));
-    ${GOLDEN ? `
     float lip = 1.0 - smoothstep(0.04, 0.19, abs(shore - swash - 0.11 * tear));
     foam = max(foam * (0.63 + 0.32 * lace), lip * 0.93);
-    ` : ''}
     col = sunShadowed(mix(col, uFoam, foam));
     // See-through in the shallows (the sand shows), solid out deep.
     float alpha = mix(0.6, 1.0, smoothstep(0.1, uSteps.y + 0.6, depth));
@@ -216,10 +211,10 @@ export class Lagoon {
     const col = (c: ColorRepresentation) => ({ value: new Color(c) })
     this.mat = bag.add(
       new ShaderMaterial({
-        lights: GOLDEN,
+        lights: true,
         uniforms: {
           ...sunShadowUniforms(),
-          ...(GOLDEN && { tBreeze: { value: noiseTexture() } }),
+          tBreeze: { value: noiseTexture() },
           uDay: { value: 1 },
           uTime: { value: 0 },
           uSea: { value: o.sea },

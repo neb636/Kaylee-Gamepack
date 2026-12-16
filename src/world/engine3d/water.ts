@@ -9,7 +9,6 @@
 import { Color, Mesh, PlaneGeometry, ShaderMaterial, type ColorRepresentation } from 'three'
 import type { Bag } from './dispose'
 import { NO_SUN_SHADOW, sunShadow, sunShadowUniforms } from './goldenLook'
-import { GOLDEN } from './look'
 import { seaLight } from './seaLight'
 import { noiseTexture } from './surface'
 
@@ -94,7 +93,7 @@ export class Water {
   private mat: ShaderMaterial
 
   constructor(o: WaterOpts, bag: Bag) {
-    const tropical = GOLDEN && !!o.tropical
+    const tropical = !!o.tropical
     const shadow = tropical ? sunShadow('andaman') : NO_SUN_SHADOW
     this.mat = bag.add(
       new ShaderMaterial({

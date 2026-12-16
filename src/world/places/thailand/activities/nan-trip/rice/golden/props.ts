@@ -1,5 +1,5 @@
-// The farm's ground and roof in the golden look: plump grass lips with round corners over the cut earth, lanes with a
-// worn wavy edge, and a thatched roof laid in shaggy rows. (farm.ts builds the rest, in either look.)
+// The farm's ground and roof: plump grass lips with round corners over the cut earth, lanes with a
+// worn wavy edge, and a thatched roof laid in shaggy rows. (farm.ts builds the rest.)
 import { ExtrudeGeometry, Matrix4, Path, Shape, Vector2, type BufferGeometry } from 'three'
 import { fbm, rng } from '../../../../../../engine3d/noise'
 import { FARM_KIT } from './palette'

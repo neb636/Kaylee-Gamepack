@@ -2,7 +2,6 @@
 // (the haze, the water, the sunlight) with one dial for the sunset: 0 = a sunny day, 1 = the pink-gold ride home.
 import { BackSide, Color, Group, Mesh, MeshToonMaterial, ShaderMaterial, SphereGeometry, type Fog } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
-import { GOLDEN } from '../../../../../engine3d/look'
 import { merge, P } from '../../../../../engine3d/geo'
 import { toonGradient } from '../../../../../engine3d/toon'
 import type { Water } from '../../../../../engine3d/water'
@@ -21,24 +20,17 @@ const fragmentShader = /* glsl */ `
   varying vec3 vDir;
   void main() {
     float h = clamp(vDir.y, 0.0, 1.0);
-    ${GOLDEN ? `
     vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.14, h));
     col = mix(col, uTop, smoothstep(0.14, 0.55, h));
     float sunward = max(0.0, dot(normalize(vDir), normalize(vec3(0.68, 0.43, -0.56))));
     col = mix(col, uHorizon, pow(sunward, 14.0) * 0.55);
-    ` : `
-    vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.18, h));
-    col = mix(col, uTop, smoothstep(0.18, 0.6, h));
-    `}
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }
 `
 
 /** Day and sunset colors (the sunset is pink and gold, the rock towers glow). */
-const DAY = GOLDEN
-  ? { top: '#2984DC', mid: '#61BEF5', horizon: '#C3EEFE', haze: '#ACDFED', deep: '#087E94', shallow: '#38CCB4', sun: '#FFF6E5', ambient: '#EEFAFF', cloud: '#FFFEF6' }
-  : { top: '#8FCBFF', mid: '#BDE3FF', horizon: '#E4F3FC', haze: '#DCEFFB', deep: '#5FC7B4', shallow: '#78D4C1', sun: '#FFF7F0', ambient: '#FFF7F0', cloud: '#FFFFFF' }
+const DAY = { top: '#2984DC', mid: '#61BEF5', horizon: '#C3EEFE', haze: '#ACDFED', deep: '#087E94', shallow: '#38CCB4', sun: '#FFF6E5', ambient: '#EEFAFF', cloud: '#FFFEF6' }
 const DUSK = { top: '#A98FE8', mid: '#FF9DC0', horizon: '#FFC98F', haze: '#FFC6B4', deep: '#B08CC2', shallow: '#D6A6CC', sun: '#FFC08A', ambient: '#FFD3DF', cloud: '#FFD2DE' }
 
 export class Sky {

@@ -8,12 +8,10 @@
 //
 // Each part remembers its own shape's coordinates (the `grain` attribute), so a plank's grain follows the plank however
 // it's turned, and no two planks match. One shared material draws every kind, so a merged prop is still one draw call.
-// In the daylight look `surfaces()` hands back geo.ts's own kit and the art's own colors: nothing changes there.
 import { BufferAttribute, Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshToonMaterial, RepeatWrapping, RGBAFormat, UnsignedByteType, type BufferGeometry, type ColorRepresentation, type Group, type Mesh } from 'three'
 import type { Bag } from './dispose'
 import { bake, merge, P, placeMatrix, solid, type PartOpts } from './geo'
 import { WIND } from './foliage'
-import { GOLDEN } from './look'
 import { hash } from './noise'
 import { toonGradient } from './toon'
 
@@ -203,9 +201,8 @@ function mark(g: BufferGeometry, kind: Kind, long: 0 | 1 | 2, o: PartOpts = {}) 
 const longest = (w: number, h: number, d: number) => (w >= h && w >= d ? 0 : h >= d ? 1 : 2) as 0 | 1 | 2
 const key = (c: ColorRepresentation) => `#${new Color(c).getHexString().toUpperCase()}`
 
-/** geo.ts's P, bake, merge and solid, with each color made of what `table` says (the golden look only). */
+/** geo.ts's P, bake, merge and solid, with each color made of what `table` says (for a world in the golden look). */
 export function surfaces(table: SurfaceTable) {
-  if (!GOLDEN) return { P, bake, merge, solid }
   const known = new Map(Object.entries(table).map(([c, v]) => [key(c), v]))
   const of = (c: ColorRepresentation): [Kind, ColorRepresentation] => {
     const v = known.get(key(c))

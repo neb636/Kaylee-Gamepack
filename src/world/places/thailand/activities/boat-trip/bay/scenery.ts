@@ -6,7 +6,6 @@
 import { Color, CylinderGeometry, DoubleSide, Euler, Group, Mesh, Quaternion, Vector3, MeshBasicMaterial, RingGeometry, Shape, ShapeGeometry, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { bake, merge, P, solid } from '../../../../../engine3d/geo'
-import { GOLDEN } from '../../../../../engine3d/look'
 import { surfaces } from '../../../../../engine3d/surface'
 import { crown, planted, type Spot } from '../../../../../engine3d/foliage'
 import { PAL } from '../../../../../engine3d/toon'
@@ -14,11 +13,11 @@ import { palmGeo, rng } from '../../../trip/plants'
 import { longtail, type LongtailColors } from '../../../trip/vehicles/boats'
 import { BOUNDS, CAVE_GLOW, BEACH_GLOW, EXIT_GLOW, PIER, PIER_GLOW, RACE_GLOW, RAFT, ROCKS, SHORE_Z, VILLAGE_GLOW, type Rock } from './layout'
 
-export const ROCK = GOLDEN ? '#AAACA7' : '#C3B8D2'
-export const ROCK_DARK = GOLDEN ? '#6A7B83' : '#8E829F'
+export const ROCK = '#AAACA7'
+export const ROCK_DARK = '#6A7B83'
 export const NOTCH = '#6F6484'
-export const JUNGLE = GOLDEN ? '#54A465' : '#7CCB8C'
-export const JUNGLE_DARK = GOLDEN ? '#2B8259' : '#5BB27A'
+export const JUNGLE = '#54A465'
+export const JUNGLE_DARK = '#2B8259'
 export const SAND = '#FBE7B8'
 export const WOOD = '#D59A6E'
 export const POST = '#8C6A55'
@@ -72,34 +71,8 @@ function limestone(r: Rock, seg: number, seed: number, cap: boolean) {
 
 /** One rock tower's parts (vertex colors), varied by where it stands so each looks a little different. */
 export function tower(r: Rock, opts: { cap?: boolean; seg?: number } = {}): BufferGeometry[] {
-  const seg = opts.seg ?? 12
-  const h = r.h
   const k = Math.abs(Math.sin(r.x * 12.9898 + r.z * 78.233)) // 0..1, the same every time
-  if (GOLDEN) return limestone(r, seg, k, opts.cap !== false)
-  const notch = 1.4
-  const parts = [
-    // The notch the waves carved at the waterline, then the tower, a little wider near the top.
-    P.cyl(r.r * 0.86, r.r * 0.82, notch, NOTCH, { at: [r.x, notch / 2 - 0.2, r.z] }, seg),
-    P.cyl(r.r * (0.9 + k * 0.2), r.r, h * 0.62, ROCK, { at: [r.x, notch + h * 0.31, r.z] }, seg),
-    P.cyl(r.r * (0.75 + k * 0.15), r.r * (0.9 + k * 0.2), h * 0.3, ROCK, { at: [r.x, notch + h * 0.62 + h * 0.15, r.z] }, seg),
-    // A lump on one side and a darker streak, so the towers aren't plain tubes.
-    P.cyl(r.r * 0.45, r.r * 0.55, h * (0.35 + k * 0.3), ROCK_DARK, { at: [r.x + Math.cos(k * 9) * r.r * 0.62, notch + h * 0.25, r.z + Math.sin(k * 9) * r.r * 0.62] }, 8),
-    // Rain streaks down the face: thin darker stripes.
-    ...[0, 1, 2].map((i) => {
-      const a = k * 7 + i * 2.1
-      return P.box(r.r * 0.09, h * (0.35 + 0.1 * i), r.r * 0.09, '#AFA3C2', { at: [r.x + Math.cos(a) * r.r * 0.93, notch + h * (0.55 - 0.05 * i), r.z + Math.sin(a) * r.r * 0.93], rot: [0, -a, 0] })
-    }),
-  ]
-  if (opts.cap !== false) {
-    const top = notch + h * 0.92
-    parts.push(
-      P.sphere(r.r * (0.85 + k * 0.2), JUNGLE, { at: [r.x, top, r.z], scale: [1, 0.42, 1] }, 10),
-      P.sphere(r.r * 0.45, JUNGLE_DARK, { at: [r.x + r.r * 0.35, top + r.r * 0.25, r.z - r.r * 0.2], scale: [1, 0.7, 1] }, 8),
-      // Bushes clinging to the sides.
-      P.sphere(r.r * 0.3, JUNGLE_DARK, { at: [r.x - Math.sin(k * 5) * r.r * 0.8, notch + h * 0.6, r.z + Math.cos(k * 5) * r.r * 0.8], scale: [1, 0.7, 1] }, 8),
-    )
-  }
-  return parts
+  return limestone(r, opts.seg ?? 12, k, opts.cap !== false)
 }
 
 /** A flat ring of foam round a rock at the waterline. */
@@ -139,9 +112,9 @@ export function buildScenery(bag: Bag): Scenery {
 
   // ---- Far islands: three layers of flat silhouettes round the bay, each paler (further into the haze) ----
   const layers: [number, string, number][] = [
-    [290, GOLDEN ? '#7396B6' : '#B4AACB', 60],
-    [380, GOLDEN ? '#87B6CD' : '#C6BEDB', 85],
-    [500, GOLDEN ? '#A3CDDE' : '#D6D1E8', 110],
+    [290, '#7396B6', 60],
+    [380, '#87B6CD', 85],
+    [500, '#A3CDDE', 110],
   ]
   layers.forEach(([dist, color, tall], li) => {
     const shapes: BufferGeometry[] = []
@@ -220,16 +193,14 @@ export function buildScenery(bag: Bag): Scenery {
   }
   shore.push(P.rbox(2.6, 0.3, 3.4, 0.1, WOOD, { at: [RAFT.x + 2.0, 0.12, RAFT.z + 0.6] }))
   root.add(pier.solid(pier.merge(shore), bag))
-  if (GOLDEN) {
-    // Low tree line beyond the strip of sand. One shared crown, varied in height and hue.
-    const rand = rng(722)
-    const spots: Spot[] = Array.from({ length: 55 }, (_, i) => ({
-      at: [i * 2.9 - 80, 1.05, SHORE_Z + 11 + rand() * 5],
-      s: [2.6 + rand() * 2, 1.5 + rand() * 3.8, 3.2],
-      turn: rand() * 6.28, c: ['#3C914F', '#448357', '#7AB453', '#5C9D4E'][i % 4],
-    }))
-    root.add(planted(crown([{ at: [0, 0, 0], r: 1 }], { seed: 7, leaf: 0.36, cover: 0.82 }), spots, bag, { shade: false }))
-  }
+  // Low tree line beyond the strip of sand. One shared crown, varied in height and hue.
+  const rand = rng(722)
+  const spots: Spot[] = Array.from({ length: 55 }, (_, i) => ({
+    at: [i * 2.9 - 80, 1.05, SHORE_Z + 11 + rand() * 5],
+    s: [2.6 + rand() * 2, 1.5 + rand() * 3.8, 3.2],
+    turn: rand() * 6.28, c: ['#3C914F', '#448357', '#7AB453', '#5C9D4E'][i % 4],
+  }))
+  root.add(planted(crown([{ at: [0, 0, 0], r: 1 }], { seed: 7, leaf: 0.36, cover: 0.82 }), spots, bag, { shade: false }))
 
   // ---- Glowing stops ----
   const glows: Record<GlowId, Group> = {

@@ -1,6 +1,6 @@
 // Finds every country automatically: each folder in src/world/places/ with a meta.ts and Place.tsx.
 import type { ComponentType } from 'react'
-import { flagsSettled, useFlags } from '../flags'
+import { useFlags } from '../flags'
 import type { ActivitySections } from './kit/sections'
 import type { PlaceMeta, PlaceProps } from './types'
 
@@ -20,8 +20,7 @@ export const places: PlaceEntry[] = Object.entries(metas)
       console.warn(`Place folder "${folder}" has meta.ts but no Place.tsx`)
       return null
     }
-    // A place's code reads some flags as it loads (Thailand's look, engine3d/look.ts): wait for them, briefly.
-    return { meta: { ...mod.default, id: folder }, load: () => flagsSettled().then(load) }
+    return { meta: { ...mod.default, id: folder }, load }
   })
   .filter((p): p is PlaceEntry => p !== null)
   .sort((a, b) => a.meta.createdAt.localeCompare(b.meta.createdAt))

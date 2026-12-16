@@ -1,7 +1,7 @@
-// The farm's water in the golden look (Nan's rainy season): shallow and silty over its earth bed, the silver-blue sky
+// The farm's water (Nan's rainy season): shallow and silty over its earth bed, the silver-blue sky
 // and its soft cloud lying on top like a mirror (more of it the flatter you look, a blush of pink where the silt shows
-// through), the far bank standing upside down in it, and Kaylee's ripples bending all of it. Takes the sun's shadows. Same uniforms as the flat water (../water.ts),
-// so the paddies fill, muddy and clear the same way.
+// through), the far bank standing upside down in it, and Kaylee's ripples bending all of it. Takes the sun's shadows.
+// ../water.ts drives it: the paddies fill, muddy, and clear.
 import { sunShadow } from '../../../../../../engine3d/goldenLook'
 
 const SUN_SHADOW = sunShadow('monsoon')

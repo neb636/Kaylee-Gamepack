@@ -3,7 +3,6 @@
 // rice she threshed, and the wind chime. Built deck-local (its railing toward -z), placed and turned on the hill by DECK.
 import { AdditiveBlending, Group, Mesh, MeshBasicMaterial, PlaneGeometry, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
-import { GOLDEN } from '../../../../../engine3d/look'
 import { softTexture } from '../../../../../engine3d/softTexture'
 import { PAL } from '../../../../../engine3d/toon'
 import { FARM_KIT } from './golden/palette'
@@ -94,7 +93,7 @@ export function buildDeck(bag: Bag): Deck {
       return P.sphere(0.045, ['#FFE27A', '#FFB3CF', '#BFE6FA', '#C9F0DC'][i % 4], { at: [x, 2.8 - Math.sin((i / 10) * Math.PI) * 0.1, -1.8] }, 8)
     }),
     // The wire follows the same sag as the bulbs.
-    ...Array.from({ length: GOLDEN ? 10 : 0 }, (_, i) => {
+    ...Array.from({ length: 10 }, (_, i) => {
       const y = (j: number) => 2.85 - Math.sin((j / 10) * Math.PI) * 0.1
       return P.cyl(0.006, 0.006, 0.385, WOOD_DARK, { at: [-1.71 + i * 0.38, (y(i) + y(i + 1)) / 2, -1.8], rot: [0, 0, Math.PI / 2 + Math.atan2(y(i + 1) - y(i), 0.38)] }, 4)
     }),
@@ -113,19 +112,17 @@ export function buildDeck(bag: Bag): Deck {
   root.add(solid(merge(parts), bag))
   // A warm string of café lights against the cool valley. One draw for all
   // eleven halos, with no point lights or glow cast through the roof.
-  if (GOLDEN) {
-    const map = bag.add(softTexture(48, 48, [255, 255, 255], (x, y) => {
-      const d = ((x - 24) ** 2 + (y - 24) ** 2) / 576
-      return 0.88 * Math.exp(-d * 55) + 0.44 * Math.exp(-d * 5)
-    }))
-    const halos = merge(Array.from({ length: 11 }, (_, i) =>
-      new PlaneGeometry(0.46, 0.46).translate(-1.9 + i * 0.38, 2.8 - Math.sin((i / 10) * Math.PI) * 0.1, -1.745)))
-    const glow = new Mesh(bag.add(halos), bag.add(new MeshBasicMaterial({
-      map, color: '#FFD69C', transparent: true, blending: AdditiveBlending, depthWrite: false,
-    })))
-    glow.raycast = () => {}
-    root.add(glow)
-  }
+  const map = bag.add(softTexture(48, 48, [255, 255, 255], (x, y) => {
+    const d = ((x - 24) ** 2 + (y - 24) ** 2) / 576
+    return 0.88 * Math.exp(-d * 55) + 0.44 * Math.exp(-d * 5)
+  }))
+  const halos = merge(Array.from({ length: 11 }, (_, i) =>
+    new PlaneGeometry(0.46, 0.46).translate(-1.9 + i * 0.38, 2.8 - Math.sin((i / 10) * Math.PI) * 0.1, -1.745)))
+  const glow = new Mesh(bag.add(halos), bag.add(new MeshBasicMaterial({
+    map, color: '#FFD69C', transparent: true, blending: AdditiveBlending, depthWrite: false,
+  })))
+  glow.raycast = () => {}
+  root.add(glow)
   // ---- The wind chime, hanging from the roof's edge ----
   const chime = new Group()
   chime.position.set(...CHIME)

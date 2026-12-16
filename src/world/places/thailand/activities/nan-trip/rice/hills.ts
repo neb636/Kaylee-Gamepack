@@ -1,14 +1,10 @@
-// The farm's rice: every hill in the four paddies as instances of three shapes (one draw call each): a clump of leaf blades (a seedling, then young, tall, and golden, all one shape scaled and recolored),
+// The farm's rice: every hill in the four paddies as instances of three shapes (golden/plants.ts; one draw call each): a clump of leaf blades (a seedling, then young, tall, and golden, all one shape scaled and recolored),
 // the grain heads that come out on top and droop as they ripen, and the short stubble left when she cuts it. Each hill's
 // look is set by rice3d.ts every frame: how big, which way it leans (wind, a droopy dry seedling, Kaylee wading past),
 // and its colors.
 import { Color, InstancedMesh, Matrix4, Quaternion, Vector3, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
-import { merge, P } from '../../../../../engine3d/geo'
 import { leafToon } from '../../../../../engine3d/foliage'
-import { GOLDEN } from '../../../../../engine3d/look'
-import { toon } from '../../../../../engine3d/toon'
-import { riceBlades, riceHeads, riceStubble } from './golden/plants'
 
 /** One shape for many hills: drawn in one go. */
 export class Instanced {
@@ -16,7 +12,7 @@ export class Instanced {
   private some = false
   private drawn = false
   constructor(geo: BufferGeometry, count: number, bag: Bag) {
-    this.mesh = new InstancedMesh(bag.add(geo), GOLDEN ? leafToon() : toon('#ffffff', true), count)
+    this.mesh = new InstancedMesh(bag.add(geo), leafToon(), count)
     this.mesh.frustumCulled = false
     for (let i = 0; i < count; i++) this.mesh.setColorAt(i, new Color('#ffffff'))
   }
@@ -27,7 +23,7 @@ export class Instanced {
   }
   done() {
     // (Nothing up yet, or all cut: not drawn at all. The first frame draws it once, so its shader is ready.)
-    if (GOLDEN) this.mesh.visible = this.some || !this.drawn
+    this.mesh.visible = this.some || !this.drawn
     this.drawn = true
     this.some = false
     this.mesh.instanceMatrix.needsUpdate = true
@@ -36,54 +32,6 @@ export class Instanced {
   dispose() {
     this.mesh.dispose()
   }
-}
-
-/** A clump of leaf blades, 1 m tall (scaled down to a seedling): flat tapering leaves fanning out from the base. */
-export function bladesGeometry() {
-  if (GOLDEN) return riceBlades()
-  const parts: BufferGeometry[] = []
-  const n = 11
-  for (let i = 0; i < n; i++) {
-    const turn = (i / n) * Math.PI * 2 + (i % 2) * 0.3
-    const tilt = i < 2 ? 0.04 : 0.1 + (i % 3) * 0.07
-    const h = i < 2 ? 1 : 0.74 + ((i * 37) % 10) * 0.024
-    const r = 0.035 + Math.sin(tilt) * h * 0.5
-    // (A flattened 4-sided cone: a leaf, its flat side facing out from the clump.)
-    parts.push(P.cone(0.042, h, '#ffffff', { at: [Math.sin(turn) * r, h / 2, Math.cos(turn) * r], rot: [Math.cos(turn) * tilt, turn, -Math.sin(turn) * tilt], scale: [1, 1, 0.34] }, 4))
-  }
-  return merge(parts)
-}
-
-/** The grain heads on a 1 m clump: three panicles rising out of the top and bending over, fat beads of grain along
- *  them. */
-export function headsGeometry() {
-  if (GOLDEN) return riceHeads()
-  const parts: BufferGeometry[] = []
-  for (let k = 0; k < 3; k++) {
-    const turn = (k / 3) * Math.PI * 2 + 0.5
-    const dx = Math.sin(turn)
-    const dz = Math.cos(turn)
-    for (let j = 0; j < 5; j++) {
-      // An arc: up out of the clump, then over and down.
-      const a = 0.35 + j * 0.42
-      const out = 0.04 + Math.sin(a) * 0.15
-      const y = 0.9 + Math.cos(a) * 0.13
-      const s = 0.05 - j * 0.004
-      parts.push(P.sphere(s, '#ffffff', { at: [dx * out, y, dz * out], scale: [1, 1.35, 1] }, 7))
-    }
-  }
-  return merge(parts)
-}
-
-/** What's left after the sickle: a ring of short cut stalks, 1 m tall (scaled to a few centimeters). */
-export function stubbleGeometry() {
-  if (GOLDEN) return riceStubble()
-  const parts: BufferGeometry[] = []
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2
-    parts.push(P.cyl(0.018, 0.022, 1, '#ffffff', { at: [Math.sin(a) * 0.06, 0.5, Math.cos(a) * 0.06], rot: [Math.cos(a) * 0.15, 0, -Math.sin(a) * 0.15] }, 5))
-  }
-  return merge(parts)
 }
 
 const q = new Quaternion()
