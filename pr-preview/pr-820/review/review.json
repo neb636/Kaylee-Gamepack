@@ -1,0 +1,21 @@
+{
+  "title": "Three water buffalo",
+  "checkIn": "fix",
+  "kaylee": "Fisher has a longer muzzle. Look for the brown eye patch on the football field and the cream coat with dark horns at the soup pot.",
+  "questions": [],
+  "reels": [{"name":"buffalo-after","moments":["#/world/characters/fisher?shot=face&yaw=-36&pitch=3&zoom=1.25~3","#/world/characters/fisher?lineup=fisher,village-kid-1,kwai&spin=1&secs=5&zoom=1.05~5.6"]}],
+  "pictures": [
+    {"title":"Fisher","before":"pics/fisher-before.jpg","after":"pics/fisher-after.jpg","caption":"His smile follows the longer muzzle."},
+    {"title":"Village kid 1","before":"pics/village-kid-1-before.jpg","after":"pics/village-kid-1-after.jpg","caption":"White with one brown eye patch, brown ears and pale horns."},
+    {"title":"Lung Kwai","before":"pics/kwai-before.jpg","after":"pics/kwai-after.jpg","caption":"Warm cream with dark horns and hooves. He keeps his pink apron."}
+  ],
+  "links": [
+    {"label":"Turn all three","hash":"#/world/characters/fisher?lineup=fisher,village-kid-1,kwai&spin=1"},
+    {"label":"Fisher up close","hash":"#/world/characters/fisher?shot=face&yaw=-32&pitch=2&zoom=1.32"}
+  ],
+  "scenes":[
+    {"label":"Fisher in the bay","hash":"#/world/thailand/boat-trip/bay"},
+    {"label":"The floating football field","hash":"#/world/thailand/boat-trip/village"},
+    {"label":"Lung Kwai at dinner","hash":"#/world/thailand/nan-trip/salt?round=dinner"}
+  ]
+}
