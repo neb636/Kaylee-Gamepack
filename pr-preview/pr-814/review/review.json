@@ -1,0 +1,21 @@
+{
+  "title": "Thailand's new look, for everyone",
+  "checkIn": "fix",
+  "kaylee": "All of Thailand now has the new lighting and scenery on her iPad: leafy rainy-season Nan, sunny Krabi and Koh Samet water, and real sun shadows. The old look and its switch are gone.",
+  "questions": [],
+  "scenes": [
+    { "label": "Nan: the rice farm", "hash": "#/world/thailand/nan-trip/rice?round=plant" },
+    { "label": "Nan: the mountain road", "hash": "#/world/thailand/nan-trip/drive" },
+    { "label": "The boat trip: open water", "hash": "#/world/thailand/boat-trip/bay" },
+    { "label": "Koh Samet: the beach", "hash": "#/world/thailand/samet-trip/island?at=saikaew" },
+    { "label": "The Thailand map", "hash": "#/world/thailand/hub/map" },
+    { "label": "Mountain Bike, Canada (should look the same)", "hash": "#/world/canada/bike/green" }
+  ],
+  "pictures": [
+    { "title": "Nan: the rice farm", "before": "pics/nan-rice-old.jpg", "after": "pics/nan-rice-new.jpg", "caption": "Leafy hedges and trees, wet paddies, wood and thatch" },
+    { "title": "Nan: the café deck", "before": "pics/nan-rice-deck-old.jpg", "after": "pics/nan-rice-deck-new.jpg", "caption": "Rainy-season valley and café lights" },
+    { "title": "The Krabi map", "before": "pics/krabi-map-old.jpg", "after": "pics/krabi-map-new.jpg", "caption": "Clear water that deepens away from shore" },
+    { "title": "Koh Samet: the beach", "before": "pics/samet-beach-old.jpg", "after": "pics/samet-beach-new.jpg", "caption": "Sun shadows, sand and foam" },
+    { "title": "The Thailand map", "before": "pics/thailand-map-old.jpg", "after": "pics/thailand-map-new.jpg", "caption": "Sunlight and deeper sea" }
+  ]
+}
