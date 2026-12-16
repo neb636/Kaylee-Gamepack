@@ -1,8 +1,0 @@
-{
-  "title": "The mall hall runs smoother",
-  "checkIn": "fix",
-  "kaylee": "Walking and looking around HarborLand's hall should stutter much less on the iPad. Nothing should look different: watch the glowing sign as you turn the camera.",
-  "questions": [],
-  "scenes": [{ "label": "The mall hall", "hash": "#/world/thailand/mall-trip/hall" }],
-  "pictures": [{ "title": "The glowing sign", "before": "pics/before.jpg", "after": "pics/after.jpg", "caption": "It should look the same: the glow is now drawn once instead of on every frame" }]
-}
