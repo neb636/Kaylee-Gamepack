@@ -1,0 +1,50 @@
+{
+ "title": "Three tiger cubs in Thailand",
+ "checkIn": "fix",
+ "kaylee": "A tiger brings the pizza, Moon races in her honey kart, and the cub in yellow takes the slide. Tap Moon to hear how stripes help tigers hide.",
+ "questions": [],
+ "links": [
+  {
+   "label": "See all three together",
+   "hash": "#/world/characters/moon?lineup=server,moon,hall-kid-2&pitch=3"
+  },
+  {
+   "label": "Turn Moon around",
+   "hash": "#/world/characters/moon?spin=1&secs=8&pitch=4"
+  }
+ ],
+ "pictures": [
+  {
+   "title": "At the pizza table",
+   "after": "pics/pizza.jpg",
+   "caption": "I pulled the camera back a little so you can see the server’s face when she bows."
+  }
+ ],
+ "scenes": [
+  {
+   "label": "The Pizza Company",
+   "hash": "#/world/thailand/mall-trip/menu"
+  },
+  {
+   "label": "Moon at the Mountain Cup",
+   "hash": "#/world/thailand/nan-trip/cup"
+  },
+  {
+   "label": "The yellow dress on the racing slide",
+   "hash": "#/world/thailand/mall-trip/race?round=2"
+  }
+ ],
+ "listens": [
+  {
+   "title": "Moon at the Mountain Cup",
+   "audio": "sfx/tiger.mp3",
+   "items": [
+    {
+     "text": "Moon’s little mew",
+     "at": 0,
+     "end": 0.83
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+  "kind": "reel",
+  "name": "tigers-before",
+  "title": "Before · Fox, bear and pony",
+  "video": "tigers-before.mp4",
+  "gif": "tigers-before.gif",
+  "seconds": 14,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Characters moon",
+      "where": "#/world/characters/moon?lineup=server,moon,hall-kid-2&zoom=1.20&pitch=4",
+      "seconds": 3,
+      "fps": 16,
+      "status": "ok"
+    },
+    {
+      "name": "Characters moon",
+      "where": "#/world/characters/moon?spin=1&secs=6&pitch=3&zoom=1.29&yaw=-90",
+      "seconds": 5.8,
+      "fps": 28.8,
+      "status": "ok"
+    },
+    {
+      "name": "Characters server",
+      "where": "#/world/characters/server?yaw=22&pitch=5&zoom=1.24",
+      "seconds": 1.75,
+      "fps": 28.4,
+      "status": "ok"
+    },
+    {
+      "name": "Characters hall kid 2",
+      "where": "#/world/characters/hall-kid-2?yaw=-15&pitch=5&zoom=1.24",
+      "seconds": 1.75,
+      "fps": 29.3,
+      "status": "ok"
+    }
+  ]
+}
