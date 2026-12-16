@@ -66,6 +66,10 @@ pose (lean, settle); never jump between poses in one frame.
   `dark` (bill), `ear` (feet) and optionally `cap` (comb) and `plumage` (three wing and tail colors). The bill
   moves with speech and rests in a smile with `open: true`. An optional `outfit.color` adds a separate sleeveless
   top called `hen-top`. Pa Kai (`nan-trip/salt/story.ts`) wears no top and sets her own eyes and brows.
+- **Fisher** opts into the water buffalo calf with `species: 'buffalo', sculpted: true` (`buffaloCalf.ts`).
+  Use `fur` for the coat, `light` for the chin and belly, `ear` for the inner ears and nose tint, and `dark` for
+  the hair, hooves and tail tuft. The shirt and sleeves are separate meshes on the body and arm pivots.
+  Omit `outfit` to see the whole coat, as in `#/world/characters/fisher-base`. The bay adds the hat.
 - **Curly is the default 3D panda** (`panda.ts`). Set `species: 'panda'` on a look for the
   wide cheeks, brown eyes, cupped ears, shoulder band and paws on hip pivots. Use `fur` for the coat, `light` for
   the muzzle, belly and tail, `dark` for the patches and limbs, and `ear` for the inner ears. Leave out `outfit` to
@@ -129,8 +133,8 @@ pose (lean, settle); never jump between poses in one frame.
     The three modelled unicorns keep their eyes in the models. **These keep their own simple ink eyes** (the user's
     pick, 2026-12-12): the bay's nine stickers, Jip, Nari, the seals, skuas and humpback of Penguin Slide, and Canada's
     deer, bison, beluga and orca. Don't move them to `toyEyes`.
-  - **Every buffalo has Uncle Bird's eyes, or BB's on a look with `lashes`** (2026-12-12, the user's pick): painted,
-    with no `eye` of its own (`BUFFALO_EYE` and `BUFFALO_LASH_EYE` in `eyes.ts`).
+  - **Buffalo default to Uncle Bird's eyes, or BB's on a look with `lashes`** (2026-12-12, the user's pick): painted,
+    with `BUFFALO_EYE` and `BUFFALO_LASH_EYE` in `eyes.ts`. Fisher sets his own round eyes on his look.
   - **Every bear (and polar bear) has the bears' eyes, with no `eye` of its own** (tuned on Moon; 2026-12-13, matched
     to the user's brown bear cub picture): round, close together, a golden amber iris by the nose, a dark outline all
     round, one crisp shine, short thick furry brows; lashes only on a look with `lashes`; pale bears get a fainter outline. `lookEye` in `eyes.ts` adds
