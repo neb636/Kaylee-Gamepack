@@ -909,6 +909,9 @@ export class Salon extends Stage {
       }
       k.r.lookAt(k.r.sitting ? look : null)
       k.r.update(dt, t)
+      // The racer leans back in the seat. Keep Curly's broad chin in front
+      // of the tee and the crown in reach of the tools.
+      if (k.r.sitting && CUSTOMERS[k.i].card === 'curly') k.r.rig.head.rotation.x = -k.r.rig.body.rotation.x
       k.mane.update(dt, t)
     }
     this.mane.update(dt, t)

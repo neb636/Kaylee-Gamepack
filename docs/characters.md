@@ -66,6 +66,11 @@ pose (lean, settle); never jump between poses in one frame.
   `dark` (bill), `ear` (feet) and optionally `cap` (comb) and `plumage` (three wing and tail colors). The bill
   moves with speech and rests in a smile with `open: true`. An optional `outfit.color` adds a separate sleeveless
   top called `hen-top`. Pa Kai (`nan-trip/salt/story.ts`) wears no top and sets her own eyes and brows.
+- **Curly is a reusable panda cub** (`panda.ts`). Set `species: 'panda'` and `sculpted: true` on a look for the
+  wide cheeks, brown eyes, cupped ears, shoulder band and paws on hip pivots. Use `fur` for the coat, `light` for
+  the muzzle, belly and tail, `dark` for the patches and limbs, and `ear` for the inner ears. Leave out `outfit` to
+  see the bare cub. The barber customer's pink tee is a separate outfit with sleeves on the arm pivots.
+  Other pandas keep their existing design unless you opt them in.
 - **Every pony is the vet's pony** (`pony.ts`, 2026-12-14, the user's pick): a wide-cheeked head with a cream blaze, a
   soft muzzle and cupped ears, a swept two-tone mane and tail, and rounded hooves. A new pony needs only
   `species: 'pony'`, its colors (`fur`, `light`, `dark` the hooves, `ear`, `mane`) and its clothes: there is no other
@@ -150,7 +155,7 @@ pose (lean, settle); never jump between poses in one frame.
     `EYE_FOR`.
   - **Matched to the user's pictures on 2026-12-13, one animal each, and shared by every look of that animal with no
     `eye` of its own:** the pony (a green iris and dark `bold` brows from the mane, `ponyBrow`; since 2026-12-14 the shape is the
-    user's numbers for the vet's pony: bigger, lower, three short lashes on a look with `lashes`), the panda (a small button eye that is nearly all iris in a big patch, no brows,
+    user's numbers for the vet's pony: bigger, lower, three short lashes on a look with `lashes`), the original panda (a small button eye that is nearly all iris in a big patch, no brows,
     `PANDA_EYE`), the hen (big white eyeballs, a small iris looking in to the beak under a shown lid, fine lashes), the
     otter (amber-brown, long `bold` brows), the gecko (wide apart, amber, a fold of skin for a brow in the skin's own
     color, `geckoEye`) and the tortoise (wide open, red-brown, a heavy dark lid line, thin high brows). Looks that

@@ -213,7 +213,8 @@ export interface Look {
    *  freckles, `ear` the bright specks on its face and crown (nowhere else). Without it, the old plain gecko.
    *  On a tortoise: the whole build of tortoise.ts (a wide low head on a neck, a tall ringed shell with a rim of edge
    *  plates, a plastron, flippers, pebbly scales), under the rig's own clothes; without it, the plain tortoise
-   *  (Grandma Taeng). */
+   *  (Grandma Taeng).
+   *  On a panda: the wide-cheeked cub in panda.ts, including its bare coat under the shared outfits. */
   sculpted?: boolean
   /** A sculpted fox's puffy cheeks in its light fur instead of pink (Gan and Ken). */
   cheeks?: 'white'
