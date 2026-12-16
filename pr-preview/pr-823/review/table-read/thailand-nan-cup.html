@@ -30,7 +30,7 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 <p class="sum">51 lines · 1.9 min of talk · her name 0× · 7 flagged</p>
 <ul class="cast"><li style="--h:330"><b>Nick</b> 3 lines <small>echo voice</small></li><li style="--h:265"><b>Sparkle</b> 24 lines <small>coral voice</small></li><li style="--h:190"><b>Grandma Taeng</b> 7 lines <small>sage voice</small></li><li style="--h:25"><b>Pao</b> 7 lines <small>verse voice</small></li><li style="--h:140"><b>Moon</b> 7 lines <small>coral voice</small></li><li style="--h:45"><b>Ji</b> 3 lines <small>shimmer voice</small></li></ul>
 </header>
-<div class="player"><p class="sum">No audio yet (no recorded lines, or no ffmpeg).</p></div>
+<div class="player"><audio controls preload="metadata" src="thailand-nan-cup.mp3"></audio></div>
 <main>
 <h2>nan › cup</h2><button class="line" data-i="0" style="--h:330">
   <span class="who">Nick</span>
@@ -340,7 +340,7 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 </button>
 </main>
 <script>
-const spans=[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null];const a=document.querySelector('audio');let stop=null,cur=null
+const spans=[[0,1.41],[3.03,4.89],[5.24,7.38],[9,13.22],[13.57,15.92],[16.27,19.09],[20.71,23.73],[24.08,26.38],[26.73,28.78],[30.4,33.22],[33.57,36.34],[36.69,38.73],[40.35,43.08],[43.43,46.98],[47.33,49.66],[51.28,53.41],[53.76,55.65],[56,58.14],[59.76,62.98],[63.33,66.21],[67.83,68.51],[68.86,69.74],[70.09,70.82],[71.17,71.77],[73.39,76.32],[76.67,79.58],[79.93,81.66],[83.29,85.87],[86.22,88.33],[89.95,91.16],[91.51,93.25],[93.6,95.25],[96.87,97.88],[98.23,99.4],[99.75,102.58],[104.2,106.25],[106.6,108.1],[109.72,112.19],[112.54,114.6],[114.96,117.09],[118.71,121.29],[121.64,123.7],[125.32,127.88],[128.23,130.59],[130.94,133.81],[135.43,137.14],[138.76,141.91],[142.26,145.35],[146.97,149.82],[151.44,152.17],[152.52,154.32]];const a=document.querySelector('audio');let stop=null,cur=null
 const mark=(el)=>{cur?.classList.remove('playing');cur=el;el?.classList.add('playing')}
 document.querySelectorAll('.line').forEach(el=>el.addEventListener('click',()=>{const s=spans[+el.dataset.i];if(!a||!s)return;a.currentTime=s[0];stop=s[1];mark(el);a.play()}))
 a?.addEventListener('timeupdate',()=>{if(stop!==null&&a.currentTime>=stop){a.pause();stop=null}
