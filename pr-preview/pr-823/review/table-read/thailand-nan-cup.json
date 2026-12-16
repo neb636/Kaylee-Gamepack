@@ -7,8 +7,8 @@
   "page": "thailand-nan-cup.html",
   "audio": null,
   "lines": 51,
-  "seconds": 111,
-  "missing": 1,
+  "seconds": 113,
+  "missing": 0,
   "names": 0,
   "flags": [
     {
@@ -36,7 +36,6 @@
       "key": "nan.cup.facts.moon",
       "text": "Stripes help tigers hide.",
       "flags": [
-        "not recorded",
         "changed"
       ],
       "was": "Sun bears are the smallest bears."
@@ -214,7 +213,7 @@
       "key": "nan.cup.moon.0",
       "part": "nan › cup › moon",
       "when": "",
-      "ms": 2832,
+      "ms": 2822,
       "flags": []
     },
     {
@@ -229,7 +228,7 @@
       "key": "nan.cup.moon.1",
       "part": "nan › cup › moon",
       "when": "",
-      "ms": 2040,
+      "ms": 2763,
       "flags": []
     },
     {
@@ -244,7 +243,7 @@
       "key": "nan.cup.moon.2",
       "part": "nan › cup › moon",
       "when": "",
-      "ms": 2592,
+      "ms": 2044,
       "flags": []
     },
     {
@@ -291,9 +290,8 @@
       "key": "nan.cup.facts.moon",
       "part": "nan › cup › facts",
       "when": "The first time she pokes each rival this visit, after their line, Sparkle's fact.",
-      "ms": 0,
+      "ms": 2325,
       "flags": [
-        "not recorded",
         "changed"
       ],
       "was": "Sun bears are the smallest bears."
@@ -310,7 +308,7 @@
       "key": "nan.cup.tease.forest",
       "part": "nan › cup › tease",
       "when": "The race: the home rival's tease on the grid, Sparkle's one instruction (her first race), the lights in Thai.",
-      "ms": 2736,
+      "ms": 2129,
       "flags": []
     },
     {
@@ -549,7 +547,7 @@
       "key": "nan.cup.bump.moon",
       "part": "nan › cup › bump",
       "when": "",
-      "ms": 2112,
+      "ms": 1653,
       "flags": []
     },
     {
@@ -666,7 +664,7 @@
       "key": "nan.cup.good.moon",
       "part": "nan › cup › good",
       "when": "",
-      "ms": 2328,
+      "ms": 2129,
       "flags": []
     },
     {
@@ -741,7 +739,7 @@
       "key": "nan.cup.gift.moon",
       "part": "nan › cup › gift",
       "when": "",
-      "ms": 2904,
+      "ms": 2878,
       "flags": []
     },
     {
