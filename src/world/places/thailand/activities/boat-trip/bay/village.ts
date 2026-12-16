@@ -11,7 +11,7 @@ import { Color, Euler, Group, Quaternion, Vector3, type BufferGeometry, type Per
 import { bell, clamp } from '../../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
 import { FaceLife } from '../../../../../engine3d/characters/face'
-import type { Look } from '../../../characters/looks'
+import { CALVES, type Look } from '../../../characters/looks'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import { merge, P, solid } from '../../../../../engine3d/geo'
 import { photoCamera } from '../../../../../engine3d/photo'
@@ -44,7 +44,7 @@ export const VILLAGE_ANCHORS: AnchorInfo[] = [
 const WALLS = ['#FFC2A8', '#D9CCFF', '#BDE8D8', '#FFE7A6', '#FFD1E3', '#BFE0FF']
 const ROOFS = ['#E07A8F', '#7FB2E8', '#9AD6B0', '#B9A6F5', '#F2A65A']
 export const KIDS: Look[] = [
-  { species: 'buffalo', height: 0.95, fur: '#C49A7A', light: '#F2E2D0', dark: '#6E5A4E', ear: '#FFB8CC', outfit: { kind: 'tee', color: '#FFD27A', shorts: '#7FB2E8' } },
+  { ...CALVES.pied, height: 0.95, open: true, outfit: { kind: 'tee', color: '#FFD27A', shorts: '#7FB2E8' } },
   { species: 'fox', sculpted: true, height: 0.9, fur: '#F2B36B', light: '#FFF1E2', dark: '#2B2330', ear: '#FFE6CC', outfit: { kind: 'tee', color: '#FF8FB8', shorts: '#8FE3C8' }, lashes: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, tilt: 6, spacing: 0.825 } },
   { species: 'elephant', height: 0.92, fur: '#B8C4E8', light: '#E3E8F8', dark: '#8E9BCB', ear: '#FFB8CC', outfit: { kind: 'tee', color: '#8FE3C8', shorts: '#B9A6F5' } },
 ]

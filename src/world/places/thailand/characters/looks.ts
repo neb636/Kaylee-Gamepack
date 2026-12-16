@@ -41,6 +41,31 @@ const FOX = { species: 'fox' as const, fur: '#FF9A4D', light: '#FFF1E2', dark: '
 const BUFFALO = { species: 'buffalo' as const, fur: '#94A0C8', light: '#DCD8EE', dark: '#4C4F6B', ear: '#FFB8CC' }
 const PENGUIN = { species: 'penguin' as const, fur: '#3F365F', light: '#FFF6EC', dark: '#FFA640' }
 
+/** The same water buffalo in three coats. Height, build and clothes belong to the wearer. */
+const CALF = {
+  species: 'buffalo', sculpted: true,
+  eye: {
+    style: 'round', color: '#67361D', width: 0.93, height: 0.96, spacing: 1, tilt: 3,
+    iris: 0.99, irisX: 0, irisY: -0.25, pupil: 0.77, cheek: 0.38, shine: 0.59, lidLine: 0.68,
+  },
+} satisfies Partial<Look>
+export const CALVES = {
+  slate: {
+    ...CALF, fur: '#555369', light: '#FFE5C9', dark: '#302939', ear: '#FFA89E',
+    eye: { ...CALF.eye, brow: { style: 'swoop', color: '#281D29', thickness: 0.77, length: 0.89, gap: 2.18, angle: -14, arch: 0.18 } },
+  },
+  pied: {
+    ...CALF, fur: '#FFF9F5', light: '#FFF6EE', dark: '#50352F', ear: '#FF9EAB',
+    calfCoat: { horns: '#F1D4B5', tuft: '#FFFDFC', patch: '#845648' },
+    eye: { ...CALF.eye, color: '#502820', iris: 1.04, brow: null },
+  },
+  cream: {
+    ...CALF, fur: '#F6E2C7', light: '#FFF2DC', dark: '#392728', ear: '#FFA2A6',
+    calfCoat: { horns: '#714634', tuft: '#FFEFD6' },
+    eye: { ...CALF.eye, color: '#90431E', brow: null },
+  },
+} satisfies Record<string, Omit<Look, 'height'>>
+
 export const LOOKS: Record<string, Look> = {
   // Not a toy any more: the size the game's hats, glasses and costumes are built at (avatar.ts, closet/, model-wear.ts).
   kaylee: { species: 'unicorn', height: 1.0, fur: '#CDB9F6', light: '#F4EDFF', dark: '#A88EE8', ear: '#FFB3D1', mane: ['#FF6FAE', '#FBE27A', '#8FE3C8', '#8EC9F5'], hair: 'medium', outfit: { kind: 'dress', color: '#FF5FA2' }, lashes: true },

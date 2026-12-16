@@ -183,6 +183,8 @@ export interface Look {
   cap?: string
   /** Unicorn (or pony) mane and tail, in order. */
   mane?: string[]
+  /** A sculpted buffalo's horns and hair. A contrasting patch wraps around one eye and colors both ears. */
+  calfCoat?: { horns: string; tuft: string; patch?: string }
   /** A hen's wing and tail colors, from shoulder to flight feathers. Defaults to the body colors. */
   plumage?: [string, string, string]
   /** Unicorn mane length: short (Dad), to the shoulders, or long and flowing (Mom). */

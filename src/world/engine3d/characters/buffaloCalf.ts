@@ -1,6 +1,6 @@
 // The young water buffalo. The head is in radii from the skull centre, the body
 // in heights from the soles. All of the coat continues under any outfit.
-import { CatmullRomCurve3, CubicBezierCurve3, MathUtils, TubeGeometry, Vector3 } from 'three'
+import { CatmullRomCurve3, Color, CubicBezierCurve3, MathUtils, TubeGeometry, Vector3 } from 'three'
 import { bake, P, sculpt, type V3 } from '../geo'
 import { skin } from './otter'
 import { ARM_ANGLE } from './roundBody'
@@ -11,8 +11,13 @@ const { smoothstep } = MathUtils
 const bell = (x: number) => Math.exp(-x * x)
 
 // Start at the centre of the marking and work around to the back of the ball.
-// Double its outline so the two colors share a smooth surface but never blend.
-function markedBall(fur: string, marking: string, segments: number, [wide, high, tilt]: V3, shape: (p: Vector3) => void) {
+// Double the outline for a crisp two-color rim (ears). For a soft marking
+// (cheeks), paint each row by its distance from that outline.
+function markedBall(
+  segments: number, [wide, high, tilt]: V3,
+  color: [string, string] | ((p: Vector3, row: number) => Color),
+  shape: (p: Vector3) => void,
+) {
   const axis = new Vector3(1, 0, 0)
   const rows = Math.round(segments * 0.7)
   const edge = Math.round(rows * wide / Math.PI)
@@ -30,16 +35,16 @@ function markedBall(fur: string, marking: string, segments: number, [wide, high,
       ring.push(p)
     }
     rings.push(ring)
-    if (i === edge) rings.push(ring)
+    if (i === edge && Array.isArray(color)) rings.push(ring)
   }
-  return skin(rings, (_, i) => i < edge ? marking : fur)
+  return skin(rings, (p, i) => Array.isArray(color) ? color[i < edge ? 0 : 1] : color(p, i + 1 - edge))
 }
 
 // A domed crown, full low cheeks and a short chin. Both the eyes and the
 // smile sit on this surface, including around the sides of the muzzle.
 const width = (y: number) => 1 + 0.3 * y * y + 0.095 * bell((y + 0.58) / 0.41) + 0.24 * bell((y + 1) / 0.34)
 const depth = (y: number) => 0.945 + 0.29 * y * y + 0.11 * bell((y + 0.52) / 0.45)
-const pad = (x: number, y: number) => 0.205 * bell(x / 0.69) * bell((y + 0.43) / 0.34)
+const pad = (x: number, y: number) => 0.34 * bell(x / 0.8) * bell((y + 0.475) / 0.422)
 function front(x: number, y: number) {
   const z = Math.sqrt(Math.max(0, 1 - (y / 0.96) ** 2 - (x / width(y)) ** 2))
   return z * depth(y) + pad(x, y) * smoothstep(z, 0, 0.55)
@@ -57,14 +62,14 @@ export function calfFrame(look: Look, eye: EyeProps): Frame {
   }
 }
 
-function horn(s: number) {
+function horn(look: Look, s: number) {
   const arc = new CubicBezierCurve3(
     new Vector3(0.62, 0.47, 0.1), new Vector3(1.32, 0.34, 0.1),
     new Vector3(1.56, 0.79, 0.03), new Vector3(0.985, 1.215, 0),
   )
   const centre = new Vector3()
   const dir = new Vector3()
-  return sculpt('#F3DEC1', 44, (p) => {
+  return sculpt(look.calfCoat?.horns ?? '#F3DEC1', 44, (p) => {
     const t = Math.acos(-p.y) / Math.PI
     arc.getPoint(t, centre)
     arc.getTangent(t, dir)
@@ -76,7 +81,8 @@ function horn(s: number) {
 }
 
 function ear(look: Look, s: number) {
-  return markedBall(look.fur, look.ear ?? look.light, 32, [0.95, 0.95, 0.245], (p) => {
+  const rim = look.calfCoat?.patch ?? look.fur
+  return markedBall(32, [0.95, 0.95, 0.245], [look.ear ?? look.light, rim], (p) => {
     const t = (1 + s * p.x) / 2
     // Roll the upper lip over the pink cup, taper and turn the tip down.
     const fold = 0.061 * Math.sin(Math.PI * t) - 0.093 * t ** 3
@@ -94,7 +100,7 @@ function forelock(look: Look, w: number, root: V3, a: V3, b: V3, end: V3) {
   const along = new Vector3()
   const across = new Vector3()
   const out = new Vector3()
-  return sculpt(look.dark, 22, (p) => {
+  return sculpt(look.calfCoat?.tuft ?? look.dark, 22, (p) => {
     const t = (1 + p.z) / 2
     curve.getPoint(t, centre)
     curve.getTangent(t, along)
@@ -108,28 +114,46 @@ function forelock(look: Look, w: number, root: V3, a: V3, b: V3, end: V3) {
 }
 
 function nose(look: Look) {
+  const bridge = 1.235
   const muzzle = sculpt(look.ear ?? '#FFA6A6', 40, (p) => {
-    const x = 0.36 * p.x * (1 - 0.08 * p.y + 0.12 * p.y ** 2)
-    const y = -0.244 + 0.228 * p.y + 0.049 * bell((Math.abs(x) - 0.2) / 0.14) * Math.max(p.y, 0)
+    const x = 0.375 * p.x * (1 - 0.08 * p.y + 0.12 * p.y ** 2)
+    const y = -0.255 + 0.249 * p.y + 0.049 * bell((Math.abs(x) - 0.2) / 0.14) * Math.max(p.y, 0)
     const dx = (Math.abs(x) - 0.19 - 0.24 * (y + 0.16)) / 0.048
     const d = Math.hypot(dx, (y + 0.16) / 0.059)
     const dip = bell(d) * smoothstep(p.z, 0, 0.4)
-    p.set(x, y, 1.09 + 0.256 * p.z - 0.036 * dip)
+    p.set(x, y, bridge + 0.27 * p.z - 0.036 * dip)
   })
   const nostrils = [-1, 1].map(s => P.sphere(1, '#442330', {
-    at: [s * 0.19, -0.16, 1.277], scale: [0.042, 0.052, 0.014], rot: [-0.3, s * 0.46, -s * 0.31],
+    at: [s * 0.19, -0.16, bridge + 0.197], scale: [0.042, 0.052, 0.014], rot: [-0.3, s * 0.46, -s * 0.31],
   }, 20))
   return [muzzle, ...nostrils]
 }
 
+export const CALF_GRIN_TILT = 0.76
+
 export function calfHead(look: Look, { R, headY }: Frame) {
-  const skull = markedBall(look.fur, look.light, 64, [0.63, 0.38, 0.51], (p) => {
+  // Color the skin itself so the rosy cheeks and the single eye patch follow the head as it turns.
+  const fur = new Color(look.fur), light = new Color(look.light), pink = new Color('#FF8495')
+  const patch = look.calfCoat?.patch && new Color(look.calfCoat.patch)
+  const coat = new Color()
+  const skull = markedBall(80, [0.82, 0.44, 0.54], ({ x, y, z }, row) => {
+    coat.copy(light).lerp(fur, smoothstep(row, -7, 3))
+    if (patch) {
+      const d = Math.hypot((x + 0.69 - 0.14 * y) / 0.47, (y - 0.29) / 0.55, (z - 0.68) / 0.8)
+      coat.lerp(patch, 1 - smoothstep(d, 0.84, 1.09))
+    }
+    if (look.blush !== false && z > 0) {
+      const blush = bell((Math.abs(x) - 0.64) / 0.225) * bell((y + 0.31) / 0.17)
+      coat.lerp(pink, blush * 0.76)
+    }
+    return coat
+  }, (p) => {
     p.y *= 0.96
     p.x *= width(p.y)
     p.z = p.z * depth(p.y) + pad(p.x, p.y) * smoothstep(p.z, 0, 0.55)
   })
   const head = [skull, ...nose(look)]
-  for (const s of [-1, 1]) head.push(ear(look, s), horn(s))
+  for (const s of [-1, 1]) head.push(ear(look, s), horn(look, s))
   if (!look.hairdo) head.push(
     forelock(look, 0.176, [0, 0.91, -0.06], [-0.25, 1.08, 0.2], [-0.42, 0.73, 0.38], [-0.63, 0.82, 0.35]),
     forelock(look, 0.173, [0, 0.94, 0], [0.34, 1.08, 0.19], [0.63, 0.81, 0.35], [0.52, 0.69, 0.49]),
@@ -139,19 +163,34 @@ export function calfHead(look: Look, { R, headY }: Frame) {
   )
   for (const g of head) g.scale(R, R, R).translate(0, headY, 0)
 
-  const lip = -0.499
+  const lip = look.open ? -0.544 : -0.523
   const z = front(0, lip)
   const mouth: V3 = [0, headY + R * lip, R * z]
-  if (look.open || look.smile) return { head, mouth, smile: [] }
+  if (look.smile) return { head, mouth, smile: [] }
+  if (look.open) {
+    // Draw the grin over the rounded chin. Its pivot leans back so speech stretches along the skin.
+    const grin = sculpt('#581C2B', 40, (p) => {
+      const x = 0.327 * p.x
+      const y = lip + 0.151 * p.y + 0.134 * p.x ** 2
+      p.set(x, y - lip, front(x, y) - z + 0.042 * p.z)
+    })
+    const tongue = sculpt('#F7788A', 32, (p) => {
+      const x = 0.17 * p.x
+      const y = lip - 0.082 + 0.061 * p.y + 0.026 * p.x ** 2
+      p.set(x, y - lip, front(x, y) - z + 0.063 * p.z)
+    })
+    const smile = [grin, tongue].map(g => g.rotateX(-CALF_GRIN_TILT).scale(R, R, R))
+    return { head, mouth, smile }
+  }
   const curve = Array.from({ length: 25 }, (_, i) => {
     const t = (i - 12) / 12
-    const x = 0.355 * t
+    const x = 0.389 * t
     const y = lip + 0.08 * t * t + 0.043 * t ** 6
     return new Vector3(x, y - lip, front(x, y) - z + 0.005)
   })
-  const ink = '#602E34'
-  const smile = [bake(new TubeGeometry(new CatmullRomCurve3(curve), 24, 0.012, 8), ink, {}, true)]
-  for (const i of [0, 24]) smile.push(P.sphere(0.012, ink, { at: curve[i].toArray() }, 8))
+  const ink = '#66312D'
+  const smile = [bake(new TubeGeometry(new CatmullRomCurve3(curve), 24, 0.009, 8), ink, {}, true)]
+  for (const i of [0, 24]) smile.push(P.sphere(0.009, ink, { at: curve[i].toArray() }, 8))
   for (const g of smile) g.scale(R, R, R)
   return { head, mouth, smile }
 }
@@ -171,7 +210,7 @@ export function calfBody(look: Look, round: V3) {
   const tail = [bake(new TubeGeometry(curl, 20, 0.009, 10), fur, {}, true)]
   const tip = curl.getPoint(1)
   for (const s of [-1, 0, 1]) {
-    tail.push(sculpt(dark, 16, (p) => {
+    tail.push(sculpt(look.calfCoat?.patch ?? look.calfCoat?.tuft ?? dark, 16, (p) => {
       const t = (1 + p.y) / 2
       const w = (s ? 0.024 : 0.036) * (1.38 - t)
       p.set(w * p.x - 0.028 * t ** 3 + 0.018 * s * t, (s ? 0.072 : 0.094) * t - 0.014, w * p.z + 0.013 * s).add(tip)

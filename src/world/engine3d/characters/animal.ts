@@ -15,7 +15,7 @@ import { canGlow } from '../glow'
 import { expressiveMouth } from './mouth'
 import { pandaArm, pandaBody, pandaFrame, pandaHead, pandaLeg } from './panda'
 import { roundSleeve, roundTop } from './roundBody'
-import { calfArm, calfBody, calfFrame, calfHead, calfLeg } from './buffaloCalf'
+import { calfArm, calfBody, calfFrame, calfHead, calfLeg, CALF_GRIN_TILT } from './buffaloCalf'
 import { ponyArm, ponyBody, ponyHead } from './pony'
 import { mooseAntler } from './moose'
 import { bellyPatch, beaverTail } from './beaver'
@@ -285,10 +285,12 @@ function wornParts(id: Wearable, f: Frame, look: Look): WornParts {
   if (id === 'apron') {
     // The cafe's pink apron over her dress: a bib on the chest, a skirt panel to the knees with a white pocket, the
     // neck strap and a white tie round the waist.
-    out.body.push(P.rbox(0.2 * H, 0.15 * H, 0.03 * H, 0.03 * H, '#FF8FB8', { at: [0, 0.4 * H, 0.15 * H], rot: [-0.12, 0, 0] }))
+    // Bring the bib and neck strap out over a calf's fitted tee.
+    const lift = look.species === 'buffalo' && look.sculpted ? 0.006 + 0.15 * ((look.chub ?? 1) - 1) : 0
+    out.body.push(P.rbox(0.2 * H, 0.15 * H, 0.03 * H, 0.03 * H, '#FF8FB8', { at: [0, 0.4 * H, (0.15 + lift) * H], rot: [-0.12, 0, 0] }))
     out.body.push(P.cyl(0.2 * H, 0.26 * H, 0.2 * H, '#FF8FB8', { at: [0, 0.22 * H, 0.012 * H], scale: [1, 1, 0.9] }, 20))
     out.body.push(P.torus(0.19 * H, 0.016 * H, '#FFFFFF', { at: [0, 0.32 * H, 0], rot: [Math.PI / 2, 0, 0] }))
-    for (const s of [-1, 1]) out.body.push(P.capsule(0.012 * H, 0.1 * H, '#FFFFFF', { at: [s * 0.075 * H, 0.5 * H, 0.1 * H], rot: [-0.6, 0, -s * 0.5] }))
+    for (const s of [-1, 1]) out.body.push(P.capsule(0.012 * H, 0.1 * H, '#FFFFFF', { at: [s * 0.075 * H, 0.5 * H, (0.1 + lift) * H], rot: [-0.6, 0, -s * 0.5] }))
     out.bodyPlain.push(P.rbox(0.09 * H, 0.06 * H, 0.012 * H, 0.012 * H, '#FFFFFF', { at: [0, 0.2 * H, 0.235 * H], rot: [-0.3, 0, 0] }))
   }
   if (id === 'smock') {
@@ -903,7 +905,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       if (calf) {
         const face = calfHead(look, f)
         head.push(...face.head)
-        if (look.open || look.smile) mouth(face.mouth)
+        if (look.smile) mouth(face.mouth)
         else {
           mouthAt = face.mouth
           rest.push(...face.smile)
@@ -1434,8 +1436,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   if (look.species === 'moose') mouthGroup.rotation.x = talk.rotation.x = 0.36
   headPivot.add(eyeGroup, mouthGroup, talk)
   let expression: Rig['expression']
-  // A pony's open mouth drops only as far as its muzzle goes (the usual stretch took it past the chin).
-  if (pony && look.open) expression = (level) => void (mouthGroup.scale.y = 1 + 0.45 * level)
+  if (calf && look.open && !look.smile) mouthGroup.rotation.x = CALF_GRIN_TILT
+  // A long muzzle needs a shorter stretch to keep the open mouth on the chin.
+  if ((pony || calf) && look.open) expression = (level) => void (mouthGroup.scale.y = 1 + 0.45 * level)
   if (look.species === 'beaver') {
     expression = (level) => {
       // One smile, anchored at the upper lip: it opens only a little (wide open read as yelling, 2026-11-21). The
