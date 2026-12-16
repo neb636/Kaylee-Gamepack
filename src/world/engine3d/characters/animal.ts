@@ -16,6 +16,7 @@ import { expressiveMouth } from './mouth'
 import { pandaArm, pandaBody, pandaFrame, pandaHead, pandaLeg } from './panda'
 import { roundSleeve, roundTop } from './roundBody'
 import { calfArm, calfBody, calfFrame, calfHead, calfLeg, CALF_GRIN_TILT } from './buffaloCalf'
+import { dragonArm, dragonBody, dragonFrame, dragonHead, dragonLeg, dragonSmile } from './dragon'
 import { ponyArm, ponyBody, ponyHead } from './pony'
 import { mooseAntler } from './moose'
 import { bellyPatch, beaverTail } from './beaver'
@@ -73,7 +74,7 @@ export interface Rig {
   face: { R: number; headY: number; mouth: V3 }
   /** How a blink shows when squashing `eyes` doesn't (the modelled Kaylee's lids, model.ts): 1 open .. 0.1 shut. */
   blink?: (open: number) => void
-  /** Legs on their own hip pivots (the modelled toys, panda cub and buffalo calf): they stride as she walks and reach forward when she sits. */
+  /** Legs on their own hip pivots (the modelled toys, panda cub, dragon and buffalo calf): they stride as she walks and reach forward when she sits. */
   legL?: Group
   legR?: Group
   /** Things to wear made for this rig's own shape, when it isn't the code-built one (the modelled Kaylee). */
@@ -163,6 +164,7 @@ export interface Frame {
 
 function frameOf(look: Look, eye = eyeProps(lookEye(look), look.species)): Frame {
   if (look.species === 'hen') return henFrame(look, eye)
+  if (look.species === 'dragon') return dragonFrame(look, eye)
   if (isPandaCub(look)) return pandaFrame(look, eye)
   if (look.species === 'buffalo' && look.sculpted) return calfFrame(look, eye)
   // (tortoise.ts: a sculpted tortoise's head is wide and low on a neck, so its frame follows its real face.)
@@ -402,6 +404,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const polar = look.species === 'polarbear'
   const pony = look.species === 'pony'
   const panda = isPandaCub(look)
+  const dragon = look.species === 'dragon'
   const calf = look.species === 'buffalo' && !!look.sculpted
   /** A tortoise built whole in tortoise.ts (`sculpted`): its own body, shell, arms and head; the clothes are the rig's. */
   const shelled = look.species === 'tortoise' && !!look.sculpted
@@ -489,8 +492,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     const b = geckoBody(look)
     torso.push(...b.outlined)
     torsoPlain.push(...b.plain)
-  } else if (calf) {
-    const b = calfBody(look, round)
+  } else if (calf || dragon) {
+    const b = dragon ? dragonBody(look, round) : calfBody(look, round)
     torso.push(b.body)
     tail.push(...b.tail)
     tailRoot = b.tailRoot
@@ -675,7 +678,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     } else if (hen) {
       parts.push(...henWing(look, s))
     } else {
-      if (calf) parts.push(...calfArm(look, s))
+      if (dragon) parts.push(...dragonArm(look, s))
+      else if (calf) parts.push(...calfArm(look, s))
       else if (panda) parts.push(pandaArm(look, s))
       else if (pony) parts.push(...ponyArm(look, s))
       else {
@@ -702,7 +706,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     const crease = 0.27 * R
     if (look.extras?.includes('lids')) for (const k of [-1, 1]) headPlain.push(P.capsule(0.011 * R, 0.08 * R, INK, { at: on(x + s * crease, eyeY + k * 0.055 * R, lift + 0.005 * R), rot: [0, turnTo(x + s * crease)[1], s * (Math.PI / 2 + k * 0.55)] }))
     const blushY = look.species === 'unicorn' ? -0.08 * R : -0.2 * R
-    if (!otter && !pelican && !hen && !pony && !panda && look.species !== 'hornbill' && look.species !== 'raccoon' && !look.sculpted && look.blush !== false) headPlain.push(P.sphere(0.12 * R, look.species === 'moose' ? '#B77865' : BLUSH, { at: on(s * 0.58 * R, blushY, lift * 0.6 - 0.02 * R), rot: turnTo(s * 0.58 * R), scale: [1.25, 0.65, 0.3] }))
+    if (!otter && !pelican && !hen && !pony && !panda && !dragon && look.species !== 'hornbill' && look.species !== 'raccoon' && !look.sculpted && look.blush !== false) headPlain.push(P.sphere(0.12 * R, look.species === 'moose' ? '#B77865' : BLUSH, { at: on(s * 0.58 * R, blushY, lift * 0.6 - 0.02 * R), rot: turnTo(s * 0.58 * R), scale: [1.25, 0.65, 0.3] }))
   }
   const mouthPoint = (y: number, z?: number): V3 => (z === undefined ? on(0, y, 0.005 * R) : [0, headY + y, z])
   /** The resting mouth, built around the origin (its group sits at `mouthAt`). */
@@ -753,6 +757,13 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         [0.06, -0.27, 0.058],
       ]
       chain.forEach(([y, z, r], i) => tail.push(P.sphere(r * H, m(i), { at: [0, y * H, z * H] })))
+      break
+    }
+    case 'dragon': {
+      const face = dragonHead(look, f)
+      head.push(...face.head)
+      headPlain.push(...face.detail)
+      mouthAt = face.mouth
       break
     }
     case 'panda': {
@@ -1213,7 +1224,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   }
 
   // The face the eyes are painted on: everything on the head so far (not the hair, hats or glasses that go on next).
-  const face = [...head, ...headPlain]
+  // Only the skull receives the dragon's eyes. Its snout covers the inner corners.
+  const face = dragon ? [head[0]] : [...head, ...headPlain]
 
   // ---- Their own hair ----
   if (look.hairdo) hairdo(look.hairdo, f, head)
@@ -1388,10 +1400,10 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   }
   let legL: Group | undefined
   let legR: Group | undefined
-  if (panda || calf) {
+  if (panda || calf || dragon) {
     const leg = (s: number) => {
-      if (calf) {
-        const { parts, pivot } = calfLeg(look, s)
+      if (calf || dragon) {
+        const { parts, pivot } = dragon ? dragonLeg(look, s) : calfLeg(look, s)
         return pivoted(parts, pivot, bag)
       }
       const { foot, detail, pivot } = pandaLeg(look, s)
@@ -1439,6 +1451,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   if (calf && look.open && !look.smile) mouthGroup.rotation.x = CALF_GRIN_TILT
   // A long muzzle needs a shorter stretch to keep the open mouth on the chin.
   if ((pony || calf) && look.open) expression = (level) => void (mouthGroup.scale.y = 1 + 0.45 * level)
+  if (dragon) expression = dragonSmile(mouthGroup, R, bag)
   if (look.species === 'beaver') {
     expression = (level) => {
       // One smile, anchored at the upper lip: it opens only a little (wide open read as yelling, 2026-11-21). The
@@ -1507,9 +1520,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     tailGroup = pivoted(tail, look.species === 'unicorn' ? [0, 0.29 * H, -0.15 * H] : tailRoot, bag, tailPlain)
     body.add(tailGroup)
   }
-  // An otter, pony, panda, calf or hen has wide cheeks: its wave goes out to the side and a little forward, clear of them, and
+  // On a wide-cheeked animal the wave goes out to the side and a little forward, clear of them, and
   // the other arm lifts a touch to balance.
-  const wave: Rig['wave'] = otter || pony || panda || calf || hen
+  const wave: Rig['wave'] = otter || pony || panda || calf || dragon || hen
     ? (p) => {
         const rise = Math.min(1, p / 0.16)
         const up = (1 + 0.12 * Math.sin(rise * Math.PI)) * (1 - (1 - rise) ** 3) * (1 - Math.max(0, (p - 0.8) / 0.2) ** 2)
