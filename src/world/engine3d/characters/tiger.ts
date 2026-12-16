@@ -1,6 +1,6 @@
 // Tiger cub on the shared rig. The head is in head radii, the limbs and curled tail in body heights.
 import { CatmullRomCurve3, Color, MathUtils, PlaneGeometry, TubeGeometry, Vector3, type BufferGeometry } from 'three'
-import { bake, merge, P, sculpt, type V3 } from '../geo'
+import { bake, merge, P, sculpt, tint, type V3 } from '../geo'
 import type { Frame } from './animal'
 import type { EyeProps, Look } from './look'
 import { ARM_ANGLE, turned } from './roundBody'
@@ -8,16 +8,6 @@ import { ARM_ANGLE, turned } from './roundBody'
 const { smoothstep, clamp } = MathUtils
 const bell = (x: number) => Math.exp(-x * x)
 const sides = [-1, 1]
-
-function paint(g: BufferGeometry, shade: (c: Color, x: number, y: number, z: number) => Color) {
-  const { position: p, color } = g.attributes
-  const base = new Color()
-  for (let i = 0; i < p.count; i++) {
-    const c = shade(base.fromBufferAttribute(color, i), p.getX(i), p.getY(i), p.getZ(i))
-    color.setXYZ(i, c.r, c.g, c.b)
-  }
-  return g
-}
 
 // Broad cheekbones under a round forehead. The two whisker pads rise out of the same surface.
 const width = (y: number) => 1.09 + 0.16 * bell((y + 0.32) / 0.47) + 0.51 * bell((y + 1) / 0.4)
@@ -108,14 +98,16 @@ export function tigerHead(look: Look, f: Frame) {
   const ink = new Color(dark)
   const pink = new Color('#FF7878')
   const skull = sculpt(fur, 96, shape)
-  paint(skull, (c, x, y, z) => {
+  const coat = new Color(fur)
+  const c = new Color()
+  tint(skull, (x, y, z) => {
     const a = Math.abs(x)
     const mask = Math.hypot((a - 0.47 + y * 0.085) / 0.302, (y - 0.085) / 0.512)
     const cheek = -0.295 + 0.145 * bell(x / 0.23) + 0.091 * bell((a - 0.74) / 0.23) + 0.27 * bell((a - 1.22) / 0.24)
     const chin = 1 - smoothstep(y, cheek - 0.052, cheek + 0.035)
     const blush = bell((a - 0.622) / 0.167) * bell((y + 0.343) / 0.135)
     const shadow = bell(x / 0.25) * bell((y + 0.46) / 0.075)
-    return c.lerp(cream, Math.max(chin, 1 - smoothstep(mask, 0.9, 1.07)) * smoothstep(z, -0.14, 0.28))
+    return c.copy(coat).lerp(cream, Math.max(chin, 1 - smoothstep(mask, 0.9, 1.07)) * smoothstep(z, -0.14, 0.28))
       .lerp(pink, look.blush === false ? 0 : 0.95 * blush * smoothstep(z, 0.2, 0.6))
       .multiplyScalar(1 - 0.35 * shadow * smoothstep(z, 0.45, 0.8))
   })
@@ -125,10 +117,10 @@ export function tigerHead(look: Look, f: Frame) {
   for (const s of sides) {
     // Cupped ears with a dark rim and a cream spot on the back.
     const ear = sculpt(fur, 48, (p) => { p.z -= 0.81 * Math.max(0, p.z) ** 5 })
-    paint(ear, (c, x, y, z) => {
+    tint(ear, (x, y, z) => {
       const r = Math.hypot(x, y)
       if (z < 0) return c.copy(ink).lerp(cream, 1 - smoothstep(Math.hypot(x, y - 0.17), 0.38, 0.47))
-      return c.lerp(ink, smoothstep(y + s * x * 0.2, 0.13, 0.58))
+      return c.copy(coat).lerp(ink, smoothstep(y + s * x * 0.2, 0.13, 0.58))
         .lerp(cream, (1 - smoothstep(r, 0.72, 0.92)) * 0.95)
         .lerp(inner, 1 - smoothstep(r, 0.58, 0.73)).multiplyScalar(0.77 + 0.23 * smoothstep(r, 0, 0.66))
     })
@@ -218,7 +210,9 @@ export function tigerBody(look: Look, round: V3) {
     return p.set(w * p.x, 0.341 + 0.211 * p.y, w * p.z)
   }
   const skin = sculpt(fur, 48, belly)
-  paint(skin, (c, x, _y, z) => c.lerp(cream, smoothstep(z - x * x, 0.069, 0.11)))
+  const coat = new Color(fur)
+  const c = new Color()
+  tint(skin, (x, _y, z) => c.copy(coat).lerp(cream, smoothstep(z - x * x, 0.069, 0.11)))
   const parts = [skin]
   for (const y of [-0.68, -0.22, 0.24, 0.7]) {
     parts.push(stripe(look.dark, [
@@ -244,7 +238,9 @@ export function tigerArm(look: Look, s: number) {
     return p.set(w * p.x, 0.058 - 0.276 * t, w * p.z + 0.05 * t * t)
   }
   const arm = sculpt(look.fur, 48, shapeArm)
-  paint(arm, (c, _x, y) => c.lerp(light, 1 - smoothstep(y, -0.147, -0.134)))
+  const coat = new Color(look.fur)
+  const c = new Color()
+  tint(arm, (_x, y) => c.copy(coat).lerp(light, 1 - smoothstep(y, -0.147, -0.134)))
   const parts = [arm]
   for (const y of [-0.213, 0.235, 0.69]) {
     parts.push(stripe(look.dark, [[-0.28 * s, y + 0.108, 0], [1.14 * s, y - 0.02, 0.091], [2 * s, y, 0.108], [3.39 * s, y + 0.155, 0]], shapeArm))

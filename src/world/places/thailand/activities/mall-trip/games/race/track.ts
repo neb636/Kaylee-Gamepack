@@ -37,7 +37,7 @@ export interface RaceEvents extends LegEvents {
 
 const OTHERS = ['nick', 'ji', 'kidA', 'kidB'] as const
 type Other = (typeof OTHERS)[number]
-const NAMES: Record<RacerId, string> = { kaylee: 'You', nick: 'Dad', ji: 'Mom', kidA: 'A kid in blue', kidB: 'A kid in yellow' }
+const NAMES: Record<RacerId, string> = { kaylee: 'You', nick: 'Dad', ji: 'Mom', kidA: 'The puppy', kidB: 'A kid in yellow' }
 
 export const RACE_ANCHORS: AnchorInfo[] = [
   { id: 'kaylee', label: 'You', kind: 'family' },

@@ -76,6 +76,11 @@ pose (lean, settle); never jump between poses in one frame.
   Spread `TIGER` from Thailand's `characters/looks.ts` into a look and set its height. The bare coat has
   a cream bib, striped limbs and a curled tail. The shirt, cap and dress fit over it. The shared eyes use
   `ROUND_EYE.tiger` and the brows take the stripe color from `dark`.
+- **Hall kid 1** uses `species: 'puppy', sculpted: true` (`puppy.ts`). The whole coat is bare in
+  `#/world/characters/hall-kid-1`. Choose `fur` for the coat, `light` for the muzzle, tummy and paws,
+  `ear` for the floppy ears and eye patch, and `dark` for the nose. The curled tail is white.
+  Use `open: true` for the tongue-out grin.
+  The large brown eyes and short brows are on the racer's look. Other puppies keep their existing build.
 - **Curly is the default 3D panda** (`panda.ts`). Set `species: 'panda'` on a look for the
   wide cheeks, brown eyes, cupped ears, shoulder band and paws on hip pivots. Use `fur` for the coat, `light` for
   the muzzle, belly and tail, `dark` for the patches and limbs, and `ear` for the inner ears. Leave out `outfit` to
