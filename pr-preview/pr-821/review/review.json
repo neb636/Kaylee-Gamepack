@@ -1,11 +1,11 @@
 {
   "title": "The HarborLand puppy",
   "checkIn": "fix",
-  "kaylee": "The puppy on the slide has a cream coat, floppy ears and one caramel eye patch. You can reuse the whole puppy without a hat, collar or clothes.",
+  "kaylee": "The puppy has a white tail from base to tip. The caramel patch now wraps a little farther around the inner corner of the eye.",
   "questions": [],
   "pictures": [
     {
-      "title": "A closer look",
+      "title": "The wider eye patch and white tail",
       "after": "pics/puppy.png"
     },
     {
@@ -15,12 +15,12 @@
   ],
   "links": [
     {
-      "label": "Turn the puppy around",
-      "hash": "#/world/characters/hall-kid-1?yaw=-20&pitch=3&zoom=1.08&bg=sky"
+      "label": "See the eye patch",
+      "hash": "#/world/characters/hall-kid-1?yaw=0&pitch=3&zoom=1.08&bg=sky"
     },
     {
-      "label": "See the paw pads",
-      "hash": "#/world/characters/hall-kid-1?pose=sit&pitch=4&bg=lavender"
+      "label": "See the white tail",
+      "hash": "#/world/characters/hall-kid-1?yaw=-90&pitch=3&zoom=1.08&bg=sky"
     }
   ],
   "scenes": [
