@@ -4398,22 +4398,22 @@
   {
     "text": "Sawasdee ka! Want some honey?",
     "voice": "moon",
-    "sig": "36844a3892",
-    "ms": 2832,
+    "sig": "2117f57631",
+    "ms": 2822,
     "file": "32b09e9d754e.mp3"
   },
   {
     "text": "Shoo, bee! Shoo!",
     "voice": "moon",
-    "sig": "36844a3892",
-    "ms": 2040,
+    "sig": "2117f57631",
+    "ms": 2763,
     "file": "11be48eccbae.mp3"
   },
   {
     "text": "I love the straight bits!",
     "voice": "moon",
-    "sig": "36844a3892",
-    "ms": 2592,
+    "sig": "2117f57631",
+    "ms": 2044,
     "file": "37b9123c8800.mp3"
   },
   {
@@ -4431,17 +4431,17 @@
     "file": "9cfeccc1cbd3.mp3"
   },
   {
-    "text": "Sun bears are the smallest bears.",
+    "text": "Stripes help tigers hide.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 2963,
-    "file": "e83fdcf6d7e3.mp3"
+    "ms": 2325,
+    "file": "6966c1ccef71.mp3"
   },
   {
     "text": "Vroom! Here I go!",
     "voice": "moon",
-    "sig": "36844a3892",
-    "ms": 2736,
+    "sig": "2117f57631",
+    "ms": 2129,
     "file": "04f1f21e2200.mp3"
   },
   {
@@ -4545,8 +4545,8 @@
   {
     "text": "Hey! My honey!",
     "voice": "moon",
-    "sig": "36844a3892",
-    "ms": 2112,
+    "sig": "2117f57631",
+    "ms": 1653,
     "file": "f43b23fa5397.mp3"
   },
   {
@@ -4601,8 +4601,8 @@
   {
     "text": "Wow! You beat me!",
     "voice": "moon",
-    "sig": "36844a3892",
-    "ms": 2328,
+    "sig": "2117f57631",
+    "ms": 2129,
     "file": "f6e332137e9a.mp3"
   },
   {
@@ -4636,8 +4636,8 @@
   {
     "text": "Great race! A honey sticker for you!",
     "voice": "moon",
-    "sig": "36844a3892",
-    "ms": 2904,
+    "sig": "2117f57631",
+    "ms": 2878,
     "file": "04593a47a02f.mp3"
   },
   {
@@ -8605,8 +8605,8 @@
   {
     "text": "Pizza time!",
     "voice": "server",
-    "sig": "aa234bc81e",
-    "ms": 898,
+    "sig": "ff61322b3b",
+    "ms": 1446,
     "file": "8cd4ec726d80.mp3"
   },
   {
@@ -8703,8 +8703,8 @@
   {
     "text": "Khob khun ka!",
     "voice": "server",
-    "sig": "aa234bc81e",
-    "ms": 1433,
+    "sig": "ff61322b3b",
+    "ms": 1285,
     "file": "fac31e9ff4d6.mp3"
   },
   {
