@@ -145,8 +145,6 @@ const fragmentShader = /* glsl */ `
     float wob = 0.35 * sin(p.x * 0.31 + uTime * 0.4) * sin(p.y * 0.27 - uTime * 0.3);
     float d = depth + wob${GOLDEN ? ' * 0.62' : ''};
     ${GOLDEN ? `
-    // The pale shallows follow the shoreline even on a coarse terrain cell.
-    d = max(d, min(shore * 0.23, 2.8));
     d += (texture2D(tBreeze, p * 0.04).r - 0.5) * 0.38;
     ` : ''}
     vec3 col = uB0;

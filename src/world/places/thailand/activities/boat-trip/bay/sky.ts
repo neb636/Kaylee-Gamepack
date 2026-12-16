@@ -37,7 +37,7 @@ const fragmentShader = /* glsl */ `
 
 /** Day and sunset colors (the sunset is pink and gold, the rock towers glow). */
 const DAY = GOLDEN
-  ? { top: '#2984DC', mid: '#61BEF5', horizon: '#C3EEFE', haze: '#ACDFED', deep: '#087E94', shallow: '#38CCB4', sun: '#FFF6E5', ambient: '#EEFAFF', cloud: '#FFFEF6' }
+  ? { top: '#2984DC', mid: '#61BEF5', horizon: '#C3EEFE', haze: '#ACDFED', deep: '#5FC7B4', shallow: '#78D4C1', sun: '#FFF6E5', ambient: '#EEFAFF', cloud: '#FFFEF6' }
   : { top: '#8FCBFF', mid: '#BDE3FF', horizon: '#E4F3FC', haze: '#DCEFFB', deep: '#5FC7B4', shallow: '#78D4C1', sun: '#FFF7F0', ambient: '#FFF7F0', cloud: '#FFFFFF' }
 const DUSK = { top: '#A98FE8', mid: '#FF9DC0', horizon: '#FFC98F', haze: '#FFC6B4', deep: '#B08CC2', shallow: '#D6A6CC', sun: '#FFC08A', ambient: '#FFD3DF', cloud: '#FFD2DE' }
 
