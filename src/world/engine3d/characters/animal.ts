@@ -77,7 +77,7 @@ export interface Rig {
   face: { R: number; headY: number; mouth: V3 }
   /** How a blink shows when squashing `eyes` doesn't (the modelled Kaylee's lids, model.ts): 1 open .. 0.1 shut. */
   blink?: (open: number) => void
-  /** Legs on their own hip pivots (the modelled toys, panda cub, tiger, puppy and buffalo calf): they stride as she walks and reach forward when she sits. */
+  /** Legs on their own hip pivots (the modelled toys, panda, tiger, puppy and buffalo calf): they stride as she walks and reach forward when she sits. */
   legL?: Group
   legR?: Group
   /** Things to wear made for this rig's own shape, when it isn't the code-built one (the modelled Kaylee). */
@@ -1406,10 +1406,11 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   }
   let legL: Group | undefined
   let legR: Group | undefined
-  if (panda || tiger || calf || puppy) {
+  const makeLeg = tiger ? tigerLeg : puppy ? puppyLeg : calf ? calfLeg : null
+  if (panda || makeLeg) {
     const leg = (s: number) => {
-      if (calf || tiger || puppy) {
-        const { parts, pivot } = tiger ? tigerLeg(look, s) : puppy ? puppyLeg(look, s) : calfLeg(look, s)
+      if (makeLeg) {
+        const { parts, pivot } = makeLeg(look, s)
         return pivoted(parts, pivot, bag)
       }
       const { foot, detail, pivot } = pandaLeg(look, s)
@@ -1457,8 +1458,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   let expression: Rig['expression']
   if (calf && look.open && !look.smile) mouthGroup.rotation.x = CALF_GRIN_TILT
   // A long muzzle needs a shorter stretch to keep the open mouth on the chin.
-  if ((pony || calf || puppy) && look.open) expression = (level) => void (mouthGroup.scale.y = 1 + (puppy ? 0.29 : 0.45) * level)
   if (tiger) expression = (level) => void (mouthGroup.scale.y = 1 + 0.35 * level)
+  if ((pony || calf || puppy) && look.open) expression = (level) => void (mouthGroup.scale.y = 1 + (puppy ? 0.29 : 0.45) * level)
   if (look.species === 'beaver') {
     expression = (level) => {
       // One smile, anchored at the upper lip: it opens only a little (wide open read as yelling, 2026-11-21). The

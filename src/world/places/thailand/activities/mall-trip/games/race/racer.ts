@@ -15,7 +15,7 @@ import type { Bag } from '../../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../../engine3d/geo'
 import type { RacerId } from './layout'
 
-/** The puppy and tiger cub racing beside her (the puppy also plays in the hall). */
+/** The puppy and tiger racing beside her also play in the hall. */
 export const KID_LOOKS: Record<'kidA' | 'kidB', Look> = {
   kidA: {
     species: 'puppy', sculpted: true, height: 1.05, open: true,
