@@ -42,7 +42,7 @@ const tmp = new Vector3()
 const LAP = new Vector3(0, -0.1, 0.05)
 export const FISHER: Look = {
   species: 'buffalo', sculpted: true, height: 1.5, chub: 1.1,
-  fur: '#555369', light: '#FFD2AB', dark: '#302939', ear: '#FC9396',
+  fur: '#555369', light: '#FFE5C9', dark: '#302939', ear: '#FFA89E',
   eye: {
     style: 'round', color: '#67361D', width: 0.93, height: 0.96, spacing: 1, tilt: 3,
     iris: 0.99, irisX: 0, irisY: -0.25, pupil: 0.77, cheek: 0.38, shine: 0.59, lidLine: 0.68,

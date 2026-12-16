@@ -67,8 +67,8 @@ pose (lean, settle); never jump between poses in one frame.
   moves with speech and rests in a smile with `open: true`. An optional `outfit.color` adds a separate sleeveless
   top called `hen-top`. Pa Kai (`nan-trip/salt/story.ts`) wears no top and sets her own eyes and brows.
 - **Fisher** opts into the water buffalo calf with `species: 'buffalo', sculpted: true` (`buffaloCalf.ts`).
-  Use `fur` for the coat, `light` for the chin and belly, `ear` for the inner ears and nose tint, and `dark` for
-  the hair, hooves and tail tuft. The shirt and sleeves are separate meshes on the body and arm pivots.
+  Use solid colors for the coat (`fur`), muzzle (`light`), inner ears and nose (`ear`), and hair, hooves and tail
+  tuft (`dark`). The shirt and sleeves are separate meshes on the body and arm pivots.
   Omit `outfit` to see the whole coat, as in `#/world/characters/fisher-base`. The bay adds the hat.
 - **Curly is the default 3D panda** (`panda.ts`). Set `species: 'panda'` on a look for the
   wide cheeks, brown eyes, cupped ears, shoulder band and paws on hip pivots. Use `fur` for the coat, `light` for

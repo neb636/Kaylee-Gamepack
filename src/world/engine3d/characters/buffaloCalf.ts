@@ -1,7 +1,8 @@
 // The young water buffalo. The head is in radii from the skull centre, the body
 // in heights from the soles. All of the coat continues under any outfit.
-import { CatmullRomCurve3, Color, CubicBezierCurve3, MathUtils, TubeGeometry, Vector3 } from 'three'
+import { CatmullRomCurve3, CubicBezierCurve3, MathUtils, TubeGeometry, Vector3 } from 'three'
 import { bake, P, sculpt, type V3 } from '../geo'
+import { skin } from './otter'
 import { ARM_ANGLE } from './roundBody'
 import type { Frame } from './animal'
 import type { EyeProps, Look } from './look'
@@ -9,18 +10,29 @@ import type { EyeProps, Look } from './look'
 const { smoothstep } = MathUtils
 const bell = (x: number) => Math.exp(-x * x)
 
-// Paint in the same coordinates as the sculpt, before placing it. In particular
-// the inside of an ear and the horn rings follow the bend of their own surface.
-function coat(base: string, segments: number, shape: (p: Vector3, c: Color) => void) {
-  const rgb: number[] = []
-  const start = new Color(base)
-  const color = new Color()
-  const g = sculpt(base, segments, (p) => {
-    shape(p, color.copy(start))
-    rgb.push(color.r, color.g, color.b)
-  })
-  g.attributes.color.array.set(rgb)
-  return g
+// Start at the centre of the marking and work around to the back of the ball.
+// Double its outline so the two colors share a smooth surface but never blend.
+function markedBall(fur: string, marking: string, segments: number, [wide, high, tilt]: V3, shape: (p: Vector3) => void) {
+  const axis = new Vector3(1, 0, 0)
+  const rows = Math.round(segments * 0.7)
+  const edge = Math.round(rows * wide / Math.PI)
+  const rings: Vector3[][] = []
+  for (let i = 1; i < rows; i++) {
+    const ring: Vector3[] = []
+    for (let j = 0; j < segments; j++) {
+      const a = 2 * Math.PI * j / segments
+      const x = Math.cos(a), y = Math.sin(a)
+      const rim = 1 / Math.hypot(x / wide, y / high)
+      const angle = i <= edge ? rim * i / edge : rim + (Math.PI - rim) * (i - edge) / (rows - edge)
+      const r = Math.sin(angle)
+      const p = new Vector3(r * x, r * y, Math.cos(angle)).applyAxisAngle(axis, tilt)
+      shape(p)
+      ring.push(p)
+    }
+    rings.push(ring)
+    if (i === edge) rings.push(ring)
+  }
+  return skin(rings, (_, i) => i < edge ? marking : fur)
 }
 
 // A domed crown, full low cheeks and a short chin. Both the eyes and the
@@ -50,27 +62,22 @@ function horn(s: number) {
     new Vector3(0.62, 0.47, 0.1), new Vector3(1.32, 0.34, 0.1),
     new Vector3(1.56, 0.79, 0.03), new Vector3(0.985, 1.215, 0),
   )
-  const ivory = new Color('#FFFAED')
   const centre = new Vector3()
   const dir = new Vector3()
-  return coat('#D39C68', 44, (p, c) => {
+  return sculpt('#F3DEC1', 44, (p) => {
     const t = Math.acos(-p.y) / Math.PI
     arc.getPoint(t, centre)
     arc.getTangent(t, dir)
     const ring = t > 0.13 && t < 0.84 ? Math.max(0, Math.cos(16 * Math.PI * (t - 0.2))) ** 3 : 0
-    const radius = (0.238 * (1 - t) ** 0.84 + 0.031) * (1 - 0.018 * ring)
+    const radius = (0.238 * (1 - t) ** 0.84 + 0.031) * (1 - 0.057 * ring)
     const k = radius / Math.max(0.1, Math.hypot(p.x, p.z))
-    c.lerp(ivory, 0.12 + 0.88 * smoothstep(t, 0.02, 0.92)).multiplyScalar(1 - 0.21 * ring)
     p.set(s * centre.x + k * p.x * dir.y, centre.y - s * k * p.x * dir.x, centre.z + k * p.z)
   })
 }
 
 function ear(look: Look, s: number) {
-  const inside = new Color(look.ear ?? look.light)
-  return coat(look.fur, 32, (p, c) => {
+  return markedBall(look.fur, look.ear ?? look.light, 32, [0.95, 0.95, 0.245], (p) => {
     const t = (1 + s * p.x) / 2
-    const rim = smoothstep(p.z - 0.25 * p.y, 0.51, 0.69)
-    c.lerp(inside, rim).multiplyScalar(1 - 0.42 * (1 - t) * rim - 0.26 * Math.max(0, p.y))
     // Roll the upper lip over the pink cup, taper and turn the tip down.
     const fold = 0.061 * Math.sin(Math.PI * t) - 0.093 * t ** 3
     const y = -0.05 + fold + 0.275 * p.y * (1.18 - 0.54 * t) - 0.07 * bell((t - 0.55) / 0.26) * Math.max(0, -p.y)
@@ -83,12 +90,11 @@ function ear(look: Look, s: number) {
 // back up at the tip. Broad ridges catch the light as the head turns.
 function forelock(look: Look, w: number, root: V3, a: V3, b: V3, end: V3) {
   const curve = new CubicBezierCurve3(new Vector3(...root), new Vector3(...a), new Vector3(...b), new Vector3(...end))
-  const glint = new Color(look.fur)
   const centre = new Vector3()
   const along = new Vector3()
   const across = new Vector3()
   const out = new Vector3()
-  return coat(look.dark, 22, (p, c) => {
+  return sculpt(look.dark, 22, (p) => {
     const t = (1 + p.z) / 2
     curve.getPoint(t, centre)
     curve.getTangent(t, along)
@@ -96,22 +102,18 @@ function forelock(look: Look, w: number, root: V3, a: V3, b: V3, end: V3) {
     out.crossVectors(along, across)
     const ridge = Math.cos(11 * Math.atan2(p.y, p.x))
     const k = w * (1.26 - 0.59 * t) * (1 + 0.06 * ridge)
-    c.lerp(glint, 0.26 + 0.16 * ridge + 0.19 * p.y)
     const { x, y } = p
     p.copy(centre).addScaledVector(across, k * x).addScaledVector(out, 0.76 * k * y)
   })
 }
 
 function nose(look: Look) {
-  const pink = new Color(look.ear ?? '#FFA6A6')
-  const shade = new Color('#9A494D')
-  const muzzle = coat(look.light, 40, (p, c) => {
+  const muzzle = sculpt(look.ear ?? '#FFA6A6', 40, (p) => {
     const x = 0.36 * p.x * (1 - 0.08 * p.y + 0.12 * p.y ** 2)
     const y = -0.244 + 0.228 * p.y + 0.049 * bell((Math.abs(x) - 0.2) / 0.14) * Math.max(p.y, 0)
     const dx = (Math.abs(x) - 0.19 - 0.24 * (y + 0.16)) / 0.048
     const d = Math.hypot(dx, (y + 0.16) / 0.059)
     const dip = bell(d) * smoothstep(p.z, 0, 0.4)
-    c.lerp(pink, 0.53 + 0.25 * p.y).lerp(shade, 0.72 * dip)
     p.set(x, y, 1.09 + 0.256 * p.z - 0.036 * dip)
   })
   const nostrils = [-1, 1].map(s => P.sphere(1, '#442330', {
@@ -121,15 +123,10 @@ function nose(look: Look) {
 }
 
 export function calfHead(look: Look, { R, headY }: Frame) {
-  const cream = new Color(look.light)
-  const pink = new Color(look.ear ?? '#FFA6A6')
-  const skull = coat(look.fur, 64, (p, c) => {
+  const skull = markedBall(look.fur, look.light, 64, [0.63, 0.38, 0.51], (p) => {
     p.y *= 0.96
     p.x *= width(p.y)
     p.z = p.z * depth(p.y) + pad(p.x, p.y) * smoothstep(p.z, 0, 0.55)
-    const cheek = bell((Math.abs(p.x) - 0.63) / 0.24) * bell((p.y + 0.26) / 0.175)
-    const bib = smoothstep(-p.y, 0.075, 0.42) * smoothstep(p.z, 0.05, 0.88)
-    c.lerp(cream, 0.85 * bib).lerp(pink, look.blush === false ? 0 : 0.82 * cheek * smoothstep(p.z, 0.1, 0.65))
   })
   const head = [skull, ...nose(look)]
   for (const s of [-1, 1]) head.push(ear(look, s), horn(s))
@@ -160,11 +157,9 @@ export function calfHead(look: Look, { R, headY }: Frame) {
 }
 
 export function calfBody(look: Look, round: V3) {
-  const { height: H, fur, light, dark } = look
-  const belly = new Color(light)
-  const body = coat(fur, 34, (p, c) => {
+  const { height: H, fur, dark } = look
+  const body = sculpt(fur, 34, (p) => {
     const w = 0.153 * (1 - 0.16 * p.y + 0.14 * p.y * p.y)
-    c.lerp(belly, 0.24 * smoothstep(p.z, 0.45, 1) * bell((p.y + 0.03) / 0.75)).multiplyScalar(1 - 0.32 * smoothstep(p.y, 0.45, 1))
     p.set(w * p.x, 0.344 + 0.212 * p.y, w * p.z)
   }).scale(...round).scale(H, H, H)
   const root: V3 = [0, 0.244, -0.116 * round[2]]
