@@ -97,7 +97,7 @@ function mangroveGeo(R: () => number, x: number, z: number, lx: number, lz: numb
   clumps.push(v(lx * 0.4, 3.5, lz * 0.4))
   clumps.forEach((c, k) => {
     const r = (k === clumps.length - 1 ? 1.25 : 0.95 + R() * 0.3) * s
-    // (With the scene polish, leaves over each clump: engine3d/foliage.ts.)
+    // (Leaves over each clump: engine3d/foliage.ts.)
     const turn = R() * 3
     out.push(P.sphere(r, leaves.over(MANGROVE_LEAVES[k % MANGROVE_LEAVES.length], [c.x, c.y, c.z], r, { scale: [1.15, 0.62, 1.05], rot: [0, turn, 0] }), { at: [c.x, c.y, c.z], scale: [1.15, 0.62, 1.05], rot: [0, turn, 0] }, 8))
     const ta = R() * Math.PI * 2

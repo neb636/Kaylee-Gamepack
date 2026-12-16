@@ -532,7 +532,7 @@ export function buildIsland(bag: Bag): Island {
       lights.ambient.intensity *= want.ambK
       lights.sun.color.set(want.light)
       lights.sun.intensity *= want.lightK
-      // The scene polish: the shadows follow the day's sun round (low on the right in the morning, high at noon, long
+      // The shadows follow the day's sun round (low on the right in the morning, high at noon, long
       // to the right by evening), kept on the camera's side so faces stay lit, and faint at night.
       const [sx, sy, sz] = want.sun
       DAY_SUN.sun[0] = sx * 7.5

@@ -27,13 +27,12 @@ export function poke(kit: Kit, id: string, parts: BufferGeometry[], at: V3, opts
 
 /**
  * A potted plant: `make` builds it, wrapping the color of each ball of leaves with `leaves.over(...)` (in the plant's
- * own space, `near: true`), and with the scene polish real leaves grow over those balls and move with the plant
- * (engine3d/foliage.ts). Without it, the plant is as `make` built it.
+ * own space, `near: true`), and real leaves grow over those balls and move with the plant (engine3d/foliage.ts).
  */
 export function leafy<T extends Object3D>(kit: Kit, make: (leaves: Leaves) => T): T {
   const leaves = new Leaves()
   const plant = make(leaves)
-  if (leaves.on) plant.add(leaves.build(kit.bag))
+  plant.add(leaves.build(kit.bag))
   return plant
 }
 

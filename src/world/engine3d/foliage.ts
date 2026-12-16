@@ -1,4 +1,4 @@
-// Real leaves, for the scene polish (polish.ts): leafy crowns over the round balls our trees and bushes are made of,
+// Real leaves: leafy crowns over the round balls our trees and bushes are made of,
 // long arching leaves (bamboo sprays, banana paddles, rice), and the wind that moves them all a little.
 //
 // The quickest way into a scene is `Leaves`: where a tree or a bush pushes its ball, wrap the ball's color.
@@ -7,9 +7,8 @@
 //   parts.push(P.sphere(r, leaves.over(GREEN, [x, y, z], r), { at: [x, y, z] }, 10))
 //   root.add(leaves.build(bag))
 //
-// With the polish off `over()` hands the color back and `build()` an empty group: the scene is as it was. With it on the
-// ball goes a shade deeper (what shows between the leaves) and one shared leafy shell is drawn over every ball, tinted
-// and turned per ball. The scene keeps its own greens and its own shapes.
+// The ball goes a shade deeper (what shows between the leaves) and one shared leafy shell is drawn over every ball,
+// tinted and turned per ball. The scene keeps its own greens and its own shapes.
 //
 // A leaf is three or four triangles lying on the crown like a roof tile. Its shading follows the round crown rather than
 // the leaf (its normal points mostly outward), so a tree reads as one soft round thing with a leafy edge, not as noise.
@@ -17,7 +16,6 @@ import { BufferAttribute, BufferGeometry, Color, DoubleSide, Euler, Group, Insta
 import type { Bag } from './dispose'
 import { hash, rng } from './noise'
 import { joinParts, type V3 } from './plants'
-import { polish } from './polish'
 import { toonGradient } from './toon'
 
 /** The wind's clock, in seconds: set whenever leaves are drawn. */
@@ -323,25 +321,22 @@ interface Ball {
 
 /** Leafy shells over a scene's tree and bush balls (see the top of this file). */
 export class Leaves {
-  /** Whether leaves are on (the polish, when this was made). */
-  readonly on = polish('leaves')
   private near: Ball[] = []
   private far: Ball[] = []
   private big: Ball[] = []
 
   /**
    * Leaves over a ball of this color, at `at` with radius `r` (and the ball's own `scale` and `rot`, as geo.ts places
-   * it). Returns the color to make the ball itself: a shade deeper under leaves, unchanged with the polish off.
+   * it). Returns the color to make the ball itself: a shade deeper under the leaves.
    * `near`: a bush close to the camera gets finer, rounder leaves.
    */
   over(c: ColorRepresentation, at: V3, r: number, o: { scale?: V3; rot?: V3; near?: boolean } = {}): ColorRepresentation {
-    if (!this.on) return c
     // (A leaf's size goes with its ball's: a big crown takes the shell with more, smaller leaves.)
     ;(o.near ? this.near : r > 0.85 ? this.big : this.far).push({ at, r, c, scale: o.scale, rot: o.rot })
     return new Color(c).multiplyScalar(0.86)
   }
 
-  /** The leaves, to add where the balls are (the same parent, so they share its place). Empty with the polish off. */
+  /** The leaves, to add where the balls are (the same parent, so they share its place). */
   build(bag: Bag): Group {
     const root = new Group()
     const draw = (balls: Ball[], shells: BufferGeometry[]) => {

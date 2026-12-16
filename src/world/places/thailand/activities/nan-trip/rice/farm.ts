@@ -170,7 +170,7 @@ export function sheafParts(at: V3 = [0, 0, 0], s = 1): BufferGeometry[] {
 // ---------------------------------------------------------------- the farm
 
 export function buildFarm(bag: Bag): Farm {
-  // (The scene polish: leaves over the trees' and bushes' balls, engine3d/foliage.ts. Nothing when it's off.)
+  // (Leaves over the trees' and bushes' balls: engine3d/foliage.ts.)
   const leaves = new Leaves()
   const root = new Group()
   const ground: BufferGeometry[] = []
@@ -429,33 +429,23 @@ export function buildFarm(bag: Bag): Farm {
   banana.position.set(...BANANA)
   banana.userData.pick = 'banana'
   const stem: BufferGeometry[] = [P.cyl(0.09, 0.14, 1.2, '#A3C46A', { at: [0, 0.6, 0] }, 10), P.cyl(0.08, 0.1, 0.6, '#93B85E', { at: [0.18, 0.3, 0.1] }, 8)]
-  for (let k = 0; k < (leaves.on ? 0 : 6); k++) {
-    // Each leaf: a long wide blade arching up and out of the top, then drooping at the tip.
-    const a = (k / 6) * Math.PI * 2 + 0.3
-    const c = k % 2 ? '#7CCB6A' : '#8FD878'
-    const lift = 0.55 - (k % 3) * 0.18
-    const leaf = [P.sphere(0.5, c, { at: [0, 0, 0.5], scale: [0.34, 0.045, 1] }, 12), P.sphere(0.36, c, { at: [0, -0.14, 1.12], rot: [0.5, 0, 0], scale: [0.34, 0.045, 0.85] }, 10)]
-    const m = new Matrix4().makeRotationY(a).multiply(new Matrix4().makeRotationX(-lift)).setPosition(Math.sin(a) * 0.1, 1.3, Math.cos(a) * 0.1)
-    for (const g of leaf) stem.push(g.applyMatrix4(m))
-  }
   stem.push(P.sphere(0.11, '#9C4F7A', { at: [0.25, 1.0, 0.25], scale: [1, 1.6, 1] }, 10))
   for (let k = 0; k < 5; k++) stem.push(P.capsule(0.03, 0.09, '#B6D86A', { at: [0.2 + (k % 3) * 0.05, 1.18 - Math.floor(k / 3) * 0.08, 0.2 + (k % 2) * 0.04], rot: [0.5, 0, -0.4] }))
   banana.add(solid(merge(stem), bag))
-  // (With the polish: real paddles, a pale rib down each and torn edges.)
-  if (leaves.on)
-    banana.add(
-      planted(
-        plant(
-          Array.from({ length: 7 }, (_, k) =>
-            blade({ len: 1.15 + (k % 3) * 0.16, wide: 0.36, lift: [1.4, 0.95, 0.6, 1.15, 0.4][k % 5], droop: [0.9, 1.6, 1.5, 1.7, 1.3][k % 5], seed: 50 + k, color: k % 2 ? '#7CCB6A' : '#8FD878', rib: '#C9EBA0', torn: 0.3, seg: 11, sway: 0.05 })
-              .rotateY((k / 7) * Math.PI * 2 + 0.3)
-              .translate(0, 1.26 + (k % 2) * 0.05, 0),
-          ),
+  // Its leaves: wide paddles arching out of the top, a pale rib down each and torn edges.
+  banana.add(
+    planted(
+      plant(
+        Array.from({ length: 7 }, (_, k) =>
+          blade({ len: 1.15 + (k % 3) * 0.16, wide: 0.36, lift: [1.4, 0.95, 0.6, 1.15, 0.4][k % 5], droop: [0.9, 1.6, 1.5, 1.7, 1.3][k % 5], seed: 50 + k, color: k % 2 ? '#7CCB6A' : '#8FD878', rib: '#C9EBA0', torn: 0.3, seg: 11, sway: 0.05 })
+            .rotateY((k / 7) * Math.PI * 2 + 0.3)
+            .translate(0, 1.26 + (k % 2) * 0.05, 0),
         ),
-        [{ at: [0, 0, 0], s: 1, c: '#FFFFFF' }],
-        bag,
       ),
-    )
+      [{ at: [0, 0, 0], s: 1, c: '#FFFFFF' }],
+      bag,
+    ),
+  )
   banana.add(blobShadow(0.5, bag))
   root.add(banana)
 
@@ -476,14 +466,9 @@ export function buildFarm(bag: Bag): Farm {
     tops.push({ at: top, h })
     stalks.push(P.cyl(0.045, 0.055, h, '#A6CC6A', { at: [(bx + top[0]) / 2, h / 2, (bz + top[2]) / 2], rot }, 8))
     for (let n = 1; n < 6; n++) stalks.push(P.cyl(0.06, 0.06, 0.03, '#86AE52', { at: [bx + (top[0] - bx) * (n / 6), (h * n) / 6, bz + (top[2] - bz) * (n / 6)], rot }, 8))
-    // (With the polish, sprays of narrow leaves down each cane instead of these leaf blobs.)
-    for (let n = 0; n < (leaves.on ? 0 : 4); n++) {
-      const la = a + n * 1.6
-      stalks.push(P.sphere(0.32, n % 2 ? '#7DC873' : '#6FBF6A', { at: [top[0] + Math.sin(la) * 0.25, h - 0.3 - n * 0.28, top[2] + Math.cos(la) * 0.25], rot: [0.3, la, 0], scale: [0.3, 0.08, 1] }, 8))
-    }
   }
   bamboo.add(solid(merge(stalks), bag))
-  if (leaves.on) bamboo.add(bambooSprays(bag, tops, ['#7DC873', '#6FBF6A', '#8AD07E']))
+  bamboo.add(bambooSprays(bag, tops, ['#7DC873', '#6FBF6A', '#8AD07E']))
   bamboo.add(blobShadow(0.6, bag))
   root.add(bamboo)
 

@@ -1,8 +1,8 @@
-// What Thailand's colors are made of, for the scene polish (engine3d/surface.ts): a part built in one of these colors
+// What Thailand's colors are made of (engine3d/surface.ts): a part built in one of these colors
 // gets a little wood grain, straw or grass texture, in every scene, with no change to the scene itself. Place.tsx sets
 // the table while Thailand is open.
 //
-// To polish another scene: add its wood, thatch and lawn colors here. Leave out a color that is also something else
+// For another scene: add its wood, thatch and lawn colors here. Leave out a color that is also something else
 // (the peach of a face, a plastic playground, a painted board): its parts would get the grain too. The maps' painted
 // ground, the tiled floors and Koh Samet's land have their own materials and are not read from here.
 import type { Kind, SurfaceTable } from '../../engine3d/surface'

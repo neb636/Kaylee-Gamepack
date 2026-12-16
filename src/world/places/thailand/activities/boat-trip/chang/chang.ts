@@ -249,7 +249,7 @@ export class Chang extends Stage {
   ) {
     super(renderer, events)
     const { scene, bag } = this
-    // (The scene polish: the elephants have breakfast, the sun still low on the right.)
+    // (The elephants have breakfast, the sun still low on the right.)
     setDaylight(scene, DAYLIGHT.morning, 12)
     // The jungle's birds and cicadas, everywhere at Baan Chang.
     bag.add({ dispose: jungleBed() })

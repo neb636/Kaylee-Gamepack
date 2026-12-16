@@ -220,7 +220,7 @@ export function buildVillage(bag: Bag): Village {
     }
   root.add(solid(merge(wires), bag))
   // ---- Banana plants, bamboo and trees behind the houses and round the hut ----
-  // (The scene polish: leaves over the trees' balls, and sprays of leaves down the bamboo. engine3d/foliage.ts)
+  // (Leaves over the trees' balls, and sprays of leaves down the bamboo. engine3d/foliage.ts)
   const leaves = new Leaves()
   /** Each bamboo cane: where it stands, how tall, how it leans. */
   const canes = Array.from({ length: 7 }, (_, i) => ({ x: 9.0 + rnd(i, 4) * 0.8, z: hz + 1.2 + rnd(i, 5) * 0.6, h: 3.6 + rnd(i, 3) * 1.2, lean: (rnd(i, 6) - 0.5) * 0.3 }))
@@ -245,18 +245,14 @@ export function buildVillage(bag: Bag): Village {
     ]),
     // A clump of bamboo on the right, beside the stilt house.
     ...canes.map((c, i) => P.cyl(0.05, 0.06, c.h, i % 2 ? '#9CC46E' : '#86B65E', { at: [c.x, 1.9, c.z], rot: [0, 0, c.lean] }, 6)),
-    // (Its leaves: blobs, or with the polish the sprays below.)
-    ...Array.from({ length: leaves.on ? 0 : 6 }, (_, i) => P.sphere(0.5, '#8CCB78', { at: [9.0 + rnd(i, 7) * 1.4 - 0.3, 3.4 + rnd(i, 8) * 1.2, hz + 1.3 + rnd(i, 9) * 0.6], scale: [1.4, 0.45, 0.8] }, 8)),
   ]
   root.add(solid(merge(green), bag))
   root.add(leaves.build(bag))
-  if (leaves.on) {
-    // (The sprays hang from each cane's top, measured from the clump's foot.)
-    const foot: V3 = [9.4, 0, hz + 1.5]
-    const sprays = bambooSprays(bag, canes.map((c) => ({ at: [c.x - Math.sin(c.lean) * (c.h / 2) - foot[0], 1.9 + Math.cos(c.lean) * (c.h / 2), c.z - foot[2]], h: c.h })), ['#8CCB78', '#7CC06E', '#9AD486'], { size: 1.25 })
-    sprays.position.set(...foot)
-    root.add(sprays)
-  }
+  // (The sprays hang from each cane's top, measured from the clump's foot.)
+  const foot: V3 = [9.4, 0, hz + 1.5]
+  const sprays = bambooSprays(bag, canes.map((c) => ({ at: [c.x - Math.sin(c.lean) * (c.h / 2) - foot[0], 1.9 + Math.cos(c.lean) * (c.h / 2), c.z - foot[2]], h: c.h })), ['#8CCB78', '#7CC06E', '#9AD486'], { size: 1.25 })
+  sprays.position.set(...foot)
+  root.add(sprays)
   // ---- The mountains, with low cloud lying on them ----
   const sky = panorama(bag)
   root.add(sky)

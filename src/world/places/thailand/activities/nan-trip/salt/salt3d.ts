@@ -251,7 +251,7 @@ export class SaltHut extends Stage {
 
   constructor(renderer: WebGLRenderer, private ev: SaltEvents, start: { round: Round }) {
     super(renderer, ev)
-    // (The scene polish: Bo Kluea in the rainy season, soft light from a grey sky.)
+    // (Bo Kluea in the rainy season, soft light from a grey sky.)
     setDaylight(this.scene, DAYLIGHT.rainy, 12)
     this.bag.add({ dispose: villageBed() })
     const { scene, bag } = this

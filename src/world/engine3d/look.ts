@@ -2,7 +2,6 @@ import {
   BackSide, DirectionalLight, FloatType, Mesh, NearestFilter, RedFormat, ShaderChunk, ShaderLib, MeshToonMaterial, Vector3,
   WebGLRenderTarget, type Camera, type Material, type Object3D, type Scene, type WebGLRenderer,
 } from 'three'
-import { polish } from './polish'
 
 // The study blended two finished sRGB pictures. Shade the same surface both ways in one draw,
 // then blend in display space before fog and the shared contact pass. No second world or camera.
@@ -160,7 +159,7 @@ export function onlyCasters(world: Object3D, ...roots: Object3D[]) {
   world.userData.daylightCasters = roots
 }
 
-/** A time of day for a walking scene (the scene polish, polish.ts): where the sun stands from what it lights (x right,
+/** A time of day for a walking scene: where the sun stands from what it lights (x right,
  *  y up, z toward the usual camera: lower and further to one side throws longer shadows), how dark its shadow is
  *  (0..1) and how soft the shadow's edge (in shadow pixels). The light's brightness and color stay the scene's own. */
 export interface Daylight {
@@ -183,11 +182,10 @@ export const DAYLIGHT = {
 /**
  * Gives a walking scene its time of day and how far its shadows reach (meters each way from where its sun looks: wide
  * enough for the whole view, since a stronger shadow that stops at the edge of a small box shows). Call it while the
- * world is built, and again whenever the time changes (every frame is fine). Nothing with the polish off: the scene
- * keeps the usual light.
+ * world is built, and again whenever the time changes (every frame is fine). A scene that never calls it keeps the
+ * usual light.
  */
 export function setDaylight(world: Object3D, time: Daylight, reach?: number) {
-  if (!polish('light')) return
   world.userData.daylight = time
   if (reach) world.userData.daylightReach = reach
 }

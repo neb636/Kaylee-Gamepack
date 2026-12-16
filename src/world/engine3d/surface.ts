@@ -1,14 +1,13 @@
-// What things are made of, for the scene polish (polish.ts): wood with its grain running along each plank, a little
+// What things are made of: wood with its grain running along each plank, a little
 // straw in thatch, grass that isn't one flat green. Quiet on purpose: a scene keeps its colors and its brightness.
 //
 // A place says what its colors are made of while it's open (`surfacesFor({ '#C08A5B': 'wood', '#86CF78': 'grass' })`),
 // and the modelling kit (geo.ts) does the rest: every part baked in one of those colors remembers its own shape's
 // coordinates (the `grain` attribute), so a plank's grain follows the plank however it's turned and no two planks
-// match, and `solid()` draws a shape that has any with `surfaceToon()`. A shape built by hand (a hill) is marked with
-// `surface(g, 'grass')`. With the polish off, or no table, nothing is added and nothing changes.
+// match, and `solid()` draws a shape that has any with `surfaceToon()`. With no table open (every other place), nothing
+// is added and nothing changes.
 import { BufferAttribute, Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshToonMaterial, RepeatWrapping, RGBAFormat, UnsignedByteType, type BufferGeometry } from 'three'
 import { hash } from './noise'
-import { polish } from './polish'
 import { toonGradient } from './toon'
 
 /** What a thing is made of. (Their order is the number the shader reads: 1, 2, 3.) */
@@ -25,10 +24,6 @@ const scratch = new Color()
 export function surfacesFor(t: SurfaceTable | null) {
   table = t && new Map(Object.entries(t).map(([c, kind]) => [hex(scratch.set(c)), KINDS.indexOf(kind) + 1]))
 }
-
-const wanted = (kind: number) => (kind === 3 ? polish('grass') : polish('grain'))
-/** Are parts being marked right now? */
-const marking = () => !!table && (polish('grain') || polish('grass'))
 
 let parts = 0
 /** Writes a shape's `grain`: its own coordinates, the long way first, and what it's made of with a number of its own. */
@@ -50,17 +45,9 @@ function mark(g: BufferGeometry, kind: number) {
   return g
 }
 
-/** For geo.ts's `bake`: marks a part still lying at its own origin, by its color. Nothing with the polish off. */
+/** For geo.ts's `bake`: marks a part still lying at its own origin, by its color. Nothing with no table open. */
 export function grainByColor(g: BufferGeometry, c: Color) {
-  if (!marking()) return
-  const kind = table!.get(hex(c)) ?? 0
-  mark(g, wanted(kind) ? kind : 0)
-}
-
-/** Marks a shape built by hand as made of `kind` (a hill of grass). Nothing with the polish off. */
-export function surface(g: BufferGeometry, kind: Kind) {
-  const k = KINDS.indexOf(kind) + 1
-  return wanted(k) ? mark(g, k) : g
+  if (table) mark(g, table.get(hex(c)) ?? 0)
 }
 
 /** For geo.ts's `merge`: when some parts are marked, the others (built by hand) count as plain. */

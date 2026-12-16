@@ -38,7 +38,7 @@ export function bake(g: BufferGeometry, c: ColorRepresentation, o: PartOpts = {}
   if (geo !== g) g.dispose()
   for (const name of Object.keys(geo.attributes)) if (name !== 'position' && name !== 'normal') geo.deleteAttribute(name)
   color.set(c)
-  // (The scene polish: a part in a color the open place calls wood or grass remembers its own shape, surface.ts.)
+  // (A part in a color the open place calls wood or grass remembers its own shape, surface.ts.)
   grainByColor(geo, color)
   geo.applyMatrix4(placeMatrix(o))
   const n = geo.attributes.position.count

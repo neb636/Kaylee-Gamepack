@@ -726,7 +726,7 @@ export class RiceFarm extends Stage {
     this.kaylee.wear(r !== 'deck' ? ['ngob'] : [])
   }
 
-  /** The farm's day (the scene polish): planted in the morning, grown by noon, cut and threshed in the afternoon. */
+  /** The farm's day: planted in the morning, grown by noon, cut and threshed in the afternoon. */
   private sunFor(r: Round) {
     setDaylight(this.scene, r === 'story' || r === 'plant' ? DAYLIGHT.morning : r === 'grow' ? DAYLIGHT.noon : DAYLIGHT.afternoon, 11)
   }

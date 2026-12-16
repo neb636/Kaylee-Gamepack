@@ -324,7 +324,7 @@ function hillsTexture(bag: Bag) {
 function tree(leaves: Leaves, x: number, y: number, z: number, s: number, i: number): BufferGeometry[] {
   const g = GREENS[i % GREENS.length]
   const g2 = GREENS[(i + 2) % GREENS.length]
-  // (With the scene polish, leaves over each ball: engine3d/foliage.ts.)
+  // (Leaves over each ball: engine3d/foliage.ts.)
   const ball = (r: number, c: string, at: [number, number, number], seg: number) => P.sphere(r, leaves.over(c, at, r), { at }, seg)
   return [
     P.cyl(0.06 * s, 0.09 * s, 0.7 * s, '#8C6248', { at: [x, y + 0.35 * s, z] }, 7),

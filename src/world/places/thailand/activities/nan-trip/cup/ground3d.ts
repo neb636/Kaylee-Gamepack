@@ -219,7 +219,7 @@ export class CupGround extends Stage {
   constructor(renderer: WebGLRenderer, private ev: GroundEvents, start: GroundStart) {
     const legEv: LegEvents = { say: (l) => ev.say(l), section: () => {}, done: () => {} }
     super(renderer, legEv)
-    // (The scene polish: race day at noon.)
+    // (Race day at noon.)
     setDaylight(this.scene, DAYLIGHT.noon, 13)
     const { scene, bag } = this
     scene.background = new Color('#C9E6F4')
@@ -948,7 +948,7 @@ export class CupGround extends Stage {
       ...[...Array(16)].map((_, i) => P.box(0.6, 0.02, 0.6, i % 2 ? '#2B2330' : '#FFFFFF', { at: [-4.5 + (i % 8) * 0.6 - 2.1, 0.03, 0.7 + Math.floor(i / 8) * 0.6] })),
     ]
     for (const [x, z, r, h] of [[-26, -34, 14, 9], [-6, -40, 16, 12], [16, -38, 15, 10], [34, -30, 12, 8]]) parts.push(P.sphere(r, '#7FCB8F', { at: [x, 0, z], scale: [1, h / r, 0.7] }, 16))
-    // (The scene polish: leaves over the trees' crowns, engine3d/foliage.ts.)
+    // (Leaves over the trees' crowns, engine3d/foliage.ts.)
     const leaves = new Leaves()
     for (const [x, z, k] of [[-14, -12, 1.2], [-17, -6, 1], [15, -13, 1.1], [17, -5, 0.9], [-13, 2, 0.8], [14, 3, 0.9]]) parts.push(P.cyl(0.25 * k, 0.32 * k, 2.4 * k, '#A07A63', { at: [x, 1.2 * k, z] }, 8), P.sphere(1.7 * k, leaves.over(['#5FAE7E', '#6FBF86'][Math.round(x) & 1], [x, 3.2 * k, z], 1.7 * k), { at: [x, 3.2 * k, z] }, 10))
     const ground = solid(merge(parts), this.bag)

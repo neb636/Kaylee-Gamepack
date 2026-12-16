@@ -36,10 +36,10 @@ export default function Place(props: PlaceProps) {
   // Kaylee, Mom and Dad are modelled vinyl toys: their GLBs load before any scene builds (PlaceFrame's Suspense shows
   // Sparkle thinking meanwhile), so every Avatar is her, every Mom the cream unicorn and every Dad the mint one from the
   // first frame.
-  // The scene polish: what Thailand's colors are made of (wood, thatch, grass), dropped on the way out. A layout
+  // What Thailand's colors are made of (wood, thatch, grass), dropped on the way out. A layout
   // effect on purpose: a scene builds in a plain effect (View3D), and every layout effect of a commit runs before any
   // plain one. So going from one section to the next (this component is made anew), the old one's drop and the new
-  // one's set are both done before the new scene builds. `polish-shots.mjs --via=...` checks it.
+  // one's set are both done before the new scene builds.
   useLayoutEffect(() => {
     surfacesFor(THAILAND_SURFACES)
     return () => surfacesFor(null)
