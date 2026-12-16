@@ -316,7 +316,7 @@ export interface SeaColors {
   deep: string
   light: string
 }
-const SEA_COLORS: SeaColors = { shallow: '#B9F3EA', mid: '#56D9E7', deep: '#369DDE', light: '#5DC8EE' }
+const SEA_COLORS: SeaColors = { shallow: '#B9F3EA', mid: '#7FE0E6', deep: '#6CCDF0', light: '#7FD8F4' }
 
 /** How busy the water is: the foam rings drifting out from the shore and the little wave dashes on the open sea (1:
  *  the Thailand map's; 0: none, a calm sea). */
