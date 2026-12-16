@@ -98,7 +98,7 @@ export function HallScreen({ socks, hair, done, from, hungry, asking, map, back,
             {/* The signs' words, laid over the 3D signs (hall.ts moves and sizes them every frame). */}
             <div ref={labelRef} aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 1 }}>
               {LABELS.map((l) => (
-                <div key={l.id} style={{ position: 'absolute', left: 0, top: 0, display: 'none', whiteSpace: 'nowrap', fontWeight: 700, lineHeight: 1, letterSpacing: '0.02em', color: LABEL_COLORS[l.id] ?? 'var(--lavender-dark)', textShadow: '0 2px 0 #fff, 0 0 6px rgba(255,255,255,.8)' }}>
+                <div key={l.id} style={{ position: 'absolute', left: 0, top: 0, display: 'none', willChange: 'transform', whiteSpace: 'nowrap', fontWeight: 700, lineHeight: 1, letterSpacing: '0.02em', color: LABEL_COLORS[l.id] ?? 'var(--lavender-dark)', textShadow: '0 2px 0 #fff, 0 0 6px rgba(255,255,255,.8)' }}>
                   {l.text}
                 </div>
               ))}
