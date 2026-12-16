@@ -1,4 +1,4 @@
-// A racer on the slide: one of the family's toy animals (or a placeholder kid) driven by the race instead of the house.
+// A racer on the slide: one of the family's toy animals (or a HarborLand kid) driven by the race instead of the house.
 // It walks, hops up steps, sits in its lane, pumps its arms to scoot, throws them up (whee!), flips head first into the
 // balls (Dad), cheers by the pit, and spins in a rubber ring. Its pivots: `root` (where it is and which way it faces),
 // a `flipper` at the hips (so a head-first dive turns round the middle, not the feet), then the chibi rig.
@@ -8,17 +8,17 @@ import { buildAnimal, Wind, type Rig } from '../../../../../../engine3d/characte
 import { familyRig } from '../../../../characters/member'
 import { Dress } from '../../../../characters/avatar'
 import { FaceLife } from '../../../../../../engine3d/characters/face'
-import type { Look } from '../../../../characters/looks'
+import { TIGER, type Look } from '../../../../characters/looks'
 import { buildModelRig, kayleeModel } from '../../../../characters/model'
 import { currentLook } from '../../../../characters/style'
 import type { Bag } from '../../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../../engine3d/geo'
 import type { RacerId } from './layout'
 
-/** The two kids racing beside her: plain placeholders (a puppy and a pony) until the art gate. */
+/** The two kids racing beside her: a puppy in blue and a tiger in yellow. */
 export const KID_LOOKS: Record<'kidA' | 'kidB', Look> = {
   kidA: { species: 'puppy', height: 1.05, fur: '#E9B486', light: '#FFF1DC', dark: '#5A4148', ear: '#C98A5A', outfit: { kind: 'tee', color: '#8EC9F5', shorts: '#5D7BB0' }, open: true },
-  kidB: { species: 'pony', height: 1.1, fur: '#FFE0EC', light: '#FFF6FA', dark: '#B07A8A', ear: '#FFB8CC', mane: ['#B9A6F5', '#FF8FB8'], hair: 'medium', outfit: { kind: 'dress', color: '#FBEA9A' }, lashes: true },
+  kidB: { ...TIGER, height: 1.1, outfit: { kind: 'dress', color: '#FBEA9A' }, lashes: true },
 }
 
 export type Arms = 'down' | 'race' | 'up' | 'cheer'

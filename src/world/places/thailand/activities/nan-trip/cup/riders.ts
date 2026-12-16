@@ -1,5 +1,5 @@
 // The rivals as toy animals on the chibi rig (the look step; greybox 1 had blocks): Grandma Taeng the tortoise, Pao the
-// hornbill postman and Moon the sun bear (rivals.ts RIVAL_LOOKS), built by the shared rig (engine3d/characters/animal.ts)
+// hornbill postman and Moon the tiger (rivals.ts RIVAL_LOOKS), built by the shared rig (engine3d/characters/animal.ts)
 // with their faces' small life (they blink; their mouths move with their voices, `taeng`, `pao`, `moon` in cast.json).
 // In a kart they sit low in the seat with both hands on the wheel, lean into the bends and look where they're going;
 // standing (the podium) their arms rest at their sides. Either way they hop when tapped or bumped and wave when they
@@ -82,6 +82,8 @@ export function buildRider(bag: Bag, id: RivalId): Rider {
       const squash = rider.hop > 0 ? 1 - 0.12 * bell(clamp(p / 0.2, 0, 1)) - 0.08 * bell(clamp((p - 0.82) / 0.18, 0, 1)) + 0.08 * air : 1
       rig.root.position.y = (rider.sit ? -SINK * H : 0) + air * 0.4
       rig.root.children[0].visible = !rider.sit
+      // Tuck the tail inside the kart and let it curl up again on the podium.
+      if (id === 'moon' && rig.tail) rig.tail.visible = !rider.sit
       const breath = 1 + Math.sin(t * 2.6 + sway) * 0.018
       body.scale.set(1 / Math.sqrt(breath * squash), breath * squash, 1 / Math.sqrt(breath * squash))
       body.rotation.z = rider.sit ? lean * 0.28 : 0

@@ -34,6 +34,8 @@ export const cupSfx = {
   /** One beat of the kart's engine (`level` 0..1): a loop whose pitch climbs with the speed. */
   engine: held(nanClip('cup-engine'), synth.engine, (level: number) => ({ rate: 0.75 + level * 1.1, vol: 0.35 + level * 0.5 }), { linger: 0.4 }),
   honk: clip(nanClip('cup-honk'), synth.honk, { vol: 0.6 }),
+  // The tea game's ElevenLabs kitten call at 36/44.1 of its original pitch.
+  mew: clip(nanClip('cup-tiger'), synth.snort, { vol: 0.35 }),
   rumble: held(nanClip('cup-grass'), synth.rumble, () => ({ vol: 0.45 }), { linger: 0.45 }),
   quack: clip(nanClip('rice-duck'), synth.quack, { vol: 0.6 }),
   creak: clip(nanClip('cup-bridge'), synth.creak, { vol: 0.6 }),

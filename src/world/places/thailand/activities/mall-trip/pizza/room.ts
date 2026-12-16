@@ -4,7 +4,7 @@
 // shapes only.
 import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace } from 'three'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
-import type { Look } from '../../../characters/looks'
+import { TIGER, type Look } from '../../../characters/looks'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
@@ -13,8 +13,8 @@ import { BACK_Z, CHILI, NAPKINS, RINGS, SEAT_Z, SERVER_AT, SIGN, SODA, TABLE, WI
 const GREEN = '#4DB57A'
 const GREEN_DARK = '#2F8F5B'
 const WALL = '#FFF1E4'
-/** The server (a background figure: a bow, and her lines in table.ts): a fox in The Pizza Company's green shirt and cap. */
-export const SERVER: Look = { species: 'fox', sculpted: true, height: 1.5, fur: '#FF9A4D', light: '#FFF1E2', dark: '#2B2330', ear: '#FFE6CC', outfit: { kind: 'shirt', color: GREEN }, extras: ['cap'], lashes: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, tilt: 7, spacing: 0.825 } }
+/** The server (a background figure: a bow, and her lines in table.ts): a tiger in The Pizza Company's green shirt and cap. */
+export const SERVER: Look = { ...TIGER, height: 1.5, outfit: { kind: 'shirt', color: GREEN }, extras: ['cap'], lashes: true }
 
 export interface Room {
   root: Group

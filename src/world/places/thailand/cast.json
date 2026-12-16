@@ -112,7 +112,7 @@
     "server": {
       "voice": "sage",
       "pitch": 1,
-      "instructions": "You are a waitress at The Pizza Company in Bangkok, a polite, smiling fox in a green shirt and cap. Warm and cheerful, a little bow in the voice. English with a light Thai accent."
+      "instructions": "You are a waitress at The Pizza Company in Bangkok, a polite, smiling tiger in a green shirt and cap. Warm and cheerful, a little bow in the voice. English with a light Thai accent."
     },
     "kid": {
       "voice": "coral",
@@ -175,7 +175,7 @@
     "moon": {
       "voice": "coral",
       "pitch": -1,
-      "instructions": "You are Moon, a big, round, jolly sun bear who sells honey at the market in Nan. Bubbly and booming, laughs a lot, a bit dramatic, loves going fast. English with a northern Thai accent."
+      "instructions": "You are Moon, a big, round, jolly tiger who sells honey at the market in Nan. Bubbly and booming, laughs a lot, a bit dramatic, loves going fast. English with a northern Thai accent."
     },
     "kwai": {
       "voice": "onyx",

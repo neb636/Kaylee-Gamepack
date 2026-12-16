@@ -148,7 +148,7 @@ export function parseEye(code: string): Partial<EyeProps> {
   return out
 }
 
-export type Species = 'unicorn' | 'panda' | 'elephant' | 'fox' | 'buffalo' | 'penguin' | 'hornbill' | 'puppy' | 'pony' | 'monkey' | 'tortoise' | 'bear' | 'polarbear' | 'tern' | 'beaver' | 'moose' | 'raccoon' | 'otter' | 'sea-otter' | 'pelican' | 'gecko' | 'hen'
+export type Species = 'unicorn' | 'panda' | 'tiger' | 'elephant' | 'fox' | 'buffalo' | 'penguin' | 'hornbill' | 'puppy' | 'pony' | 'monkey' | 'tortoise' | 'bear' | 'polarbear' | 'tern' | 'beaver' | 'moose' | 'raccoon' | 'otter' | 'sea-otter' | 'pelican' | 'gecko' | 'hen'
 export type Outfit = 'tee' | 'dress' | 'polo' | 'blouse' | 'shirt'
 /** What Kaylee can wear on a trip, from her suitcase (or Mom's spare sun hat if she packed none), or at HarborLand
  *  (the vet's blue scrubs and cap, the cafe's apron and chef's hat, the barber's smock, Muay Thai's boxing gloves and red
@@ -174,7 +174,7 @@ export interface Look {
   fur: string
   /** Muzzle, face, belly, paws: the light color. */
   light: string
-  /** The second color: hooves, panda patches, penguin back, beak, a tortoise's shell, a bear's nose and paws. */
+  /** The second color: hooves, panda patches, penguin back, beak, a tortoise's shell, a bear's nose and paws, a tiger's stripes. */
   dark: string
   /** Inside the ears (a tortoise: the plates on its shell; a penguin: the gold patches beside its face). */
   ear?: string
@@ -235,11 +235,8 @@ export interface Look {
   plainChest?: boolean
   /** A big open happy mouth instead of a small smile. */
   open?: boolean
-  /** false: no pink blush on the cheeks (a furry cub whose whole face is fur, like Moon). */
+  /** false: no pink blush on the cheeks. */
   blush?: boolean
-  /** A bear cub (Moon, from the user's picture of a cub): bigger ears, a round muzzle standing out from the face with
-   *  the nose on top of it, and paws in its fur with light pads instead of dark ones. */
-  cub?: boolean
 }
 
 /** What a pot of paint can change on the modelled Kaylee (Rig.paint; her wardrobe, places/thailand/characters/style.ts). */
