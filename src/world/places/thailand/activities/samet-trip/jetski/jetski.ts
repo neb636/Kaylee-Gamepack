@@ -217,7 +217,7 @@ export class JetSki implements World3D {
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   private bag = new Bag()
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'gulf')
   private s: Scenery
   private anchorEls = new Map<string, HTMLElement>()
   private hintEl: HTMLElement | null = null

@@ -1,9 +1,15 @@
 // The farm's water in the toon look: one small shader for every paddy and the channel. Flat bands, no lighting: muddy
-// brown while a paddy fills, then shiny sky blue with a lighter rim along its banks (Animal Crossing's paddies), short
+// brown while a paddy fills, then shiny sky blue with a lighter rim along its banks (in the golden look a silty
+// grey-green like Nan's flooded paddies under a cloudy sky, never pool blue), short
 // white glints that twinkle (drifting downstream in the channel), and the ripple rings Kaylee leaves as she wades
 // (shared by every water surface: a ring she starts in one paddy spreads only where there's water to draw it on).
-import { Color, Mesh, PlaneGeometry, ShaderMaterial, Vector4, type ColorRepresentation } from 'three'
+import { Color, Mesh, PlaneGeometry, ShaderMaterial, Vector3, Vector4, type ColorRepresentation } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
+import { WIND } from '../../../../../engine3d/foliage'
+import { lighting, sunShadowUniforms } from '../../../../../engine3d/goldenLook'
+import { GOLDEN } from '../../../../../engine3d/look'
+import { noiseTexture } from '../../../../../engine3d/surface'
+import { goldenWaterFragment, goldenWaterVertex } from './golden/water'
 
 const RIPPLES = 12
 
@@ -30,7 +36,7 @@ const fragmentShader = /* glsl */ `
   void main() {
     vec2 p = vWorld.xz;
     vec3 col = mix(uMud, uShiny, uShine);
-    // Big soft blots of a lighter blue, drifting.
+    // Big soft blots of lighter sky, drifting.
     float blot = sin(p.x * 1.1 + uTime * 0.25) * sin(p.y * 1.5 - uTime * 0.2) + 0.5 * sin((p.x - p.y) * 0.8 + uTime * 0.15);
     col = mix(col, mix(col, vec3(1.0), 0.18), step(0.75, blot) * uShine);
     // The lighter rim along the banks.
@@ -62,6 +68,7 @@ const fragmentShader = /* glsl */ `
 
 /** Every water surface on the farm, sharing the time and Kaylee's ripples. */
 export class FarmWater {
+  private rain = { value: 0 }
   private time = { value: 0 }
   private rip = { value: Array.from({ length: RIPPLES }, () => new Vector4(0, 0, -99, 0)) }
   private next = 0
@@ -71,18 +78,21 @@ export class FarmWater {
   surface(x: number, z: number, w: number, d: number, o: { mud?: ColorRepresentation; shiny?: ColorRepresentation; rim?: ColorRepresentation; shine?: number; flow?: [number, number] } = {}) {
     const mat = this.bag.add(
       new ShaderMaterial({
+        lights: GOLDEN,
         uniforms: {
+          ...(GOLDEN && { ...sunShadowUniforms(), tNoise: { value: noiseTexture() }, uSun: { value: new Vector3(...lighting('monsoon').sunAt).normalize() } }),
           uMud: { value: new Color(o.mud ?? '#A88F74') },
-          uShiny: { value: new Color(o.shiny ?? '#9FD8F5') },
-          uRim: { value: new Color(o.rim ?? '#D4F0FC') },
+          uShiny: { value: new Color(o.shiny ?? (GOLDEN ? '#9DB0A6' : '#9FD8F5')) },
+          uRim: { value: new Color(o.rim ?? (GOLDEN ? '#D2DDD5' : '#D4F0FC')) },
           uShine: { value: o.shine ?? 1 },
           uTime: this.time,
+          uRain: this.rain,
           uRect: { value: new Vector4(x - w / 2, z - d / 2, x + w / 2, z + d / 2) },
           uFlow: { value: o.flow ?? [0, 0] },
           uRip: this.rip,
         },
-        vertexShader,
-        fragmentShader,
+        vertexShader: GOLDEN ? goldenWaterVertex : vertexShader,
+        fragmentShader: GOLDEN ? goldenWaterFragment(RIPPLES) : fragmentShader,
       }),
     )
     const mesh = new Mesh(this.bag.add(new PlaneGeometry(w, d).rotateX(-Math.PI / 2)), mat)
@@ -90,7 +100,7 @@ export class FarmWater {
     return mesh
   }
 
-  /** How shiny a surface is (0 muddy, 1 sky blue). */
+  /** How shiny a surface is (0 muddy, 1 sky blue; in the golden look clear grey-green with the sky on it). */
   static setShine(mesh: Mesh, k: number) {
     ;(mesh.material as ShaderMaterial).uniforms.uShine.value = k
   }
@@ -104,7 +114,9 @@ export class FarmWater {
     this.next = (this.next + 1) % RIPPLES
   }
 
-  update(t: number) {
+  update(t: number, rain: number) {
+    this.rain.value = rain
     this.time.value = t
+    WIND.value = t
   }
 }

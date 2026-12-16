@@ -126,7 +126,7 @@ export class Arrive extends Stage {
   private hinted = new Set<string>()
 
   constructor(renderer: WebGLRenderer, private ev: ArriveEvents, start: { socks?: string; skipGlimpse?: boolean } = {}) {
-    super(renderer, ev)
+    super(renderer, ev, 'sunny')
     const { scene, bag } = this
     scene.background = new Color('#BFE6FF')
     this.rig.fov = 34

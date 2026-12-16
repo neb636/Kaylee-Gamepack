@@ -41,6 +41,7 @@ import { Letterbox } from '../../../../../engine3d/cinema'
 import { Bag } from '../../../../../engine3d/dispose'
 import { FilmPlayer, type FilmState } from '../../../../../engine3d/film'
 import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
+import { GOLDEN } from '../../../../../engine3d/look'
 import { Particles } from '../../../../../engine3d/particles'
 import { applyBands, makeLights, PAL } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
@@ -170,10 +171,10 @@ const SHOW_NIGHT: Key = {
   horizon: '#35285A',
   haze: '#1E1840',
   glow: '#A6A8E6',
-  amb: '#5C54A8',
-  ambK: 0.4,
+  amb: GOLDEN ? '#7067BF' : '#5C54A8',
+  ambK: GOLDEN ? 0.52 : 0.4,
   light: '#9098DC',
-  lightK: 0.15,
+  lightK: GOLDEN ? 0.23 : 0.15,
   cloud: '#2C2856',
   belly: '#1E1A42',
   water: ['#30527A', '#26466E', '#1D3962', '#172E56', '#112448'],
@@ -243,7 +244,7 @@ export class FireShow implements World3D {
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   private bag = new Bag()
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'evening')
   private fill = new PointLight('#d6dfff', 0, 5.2)
   private isl: Island
   private props: Props

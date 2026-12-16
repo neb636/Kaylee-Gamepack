@@ -5,6 +5,7 @@
 // of sea, rock and beach. The sea (the Thailand map's Sea, in Krabi's own emerald greens) foams along every shore and
 // round every rock tower, and goes pale over the sandbars (layout.ts SHOALS). It's a calm sea: no foam rings.
 import type { Bag } from '../../../../../engine3d/dispose'
+import { GOLDEN } from '../../../../../engine3d/look'
 import { paintedGround } from '../../../trip/ground'
 import { smoothstep } from '../../../../../../sdk/math'
 import { distance } from '../../hub/map/field'
@@ -34,7 +35,9 @@ const C = {
 } satisfies Record<string, [number, number, number]>
 
 /** Krabi's water: pale mint over the sand, emerald, then a deep teal out in the Andaman Sea. */
-const SEA = { shallow: '#CFF9E6', mid: '#74E6CF', deep: '#45C9D2', light: '#5AD3DA' }
+const SEA = GOLDEN
+  ? { shallow: '#CFF9E6', mid: '#50DFCC', deep: '#158DB3', light: '#30BEC6' }
+  : { shallow: '#CFF9E6', mid: '#74E6CF', deep: '#45C9D2', light: '#5AD3DA' }
 
 export interface Field {
   /** Meters inside land (negative: out at sea). */

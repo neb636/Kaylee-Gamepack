@@ -1,6 +1,8 @@
 // Shared colors, materials and lights. The daylight shader (look.ts) shades the toys in their own hues.
 import { AmbientLight, Color, DataTexture, DirectionalLight, MeshToonMaterial, NearestFilter, RGBAFormat, type ColorRepresentation, type Object3D } from 'three'
 import { TUNE } from './tune'
+import { GOLDEN, type LightStyle } from './look'
+import { lighting } from './goldenLook'
 
 export const PAL = {
   pink: '#FF8FB8',
@@ -47,11 +49,19 @@ export function toon(color: ColorRepresentation = '#ffffff', vertexColors = fals
   return m
 }
 
-/** Ambient + sun. The sun sits on the camera's side, so what Kaylee sees is mostly lit and shadows fall on far sides. */
-export function makeLights(parent: Object3D) {
-  const ambient = new AmbientLight('#FFF7F0', TUNE.ambient * Math.PI)
-  const sun = new DirectionalLight('#FFF7F0', TUNE.sun * Math.PI)
-  sun.position.set(5, 10, 7)
+/**
+ * Ambient + sun. The sun sits on the camera's side, so what Kaylee sees is mostly lit and shadows fall on far sides.
+ * `side: -1` puts the sun on the other side in the golden look (goldenLook.ts): for a world seen from the left, whose
+ * shadows would fall out of sight behind things. The daylight look keeps its own angles (look.ts).
+ */
+export function makeLights(parent: Object3D, style?: LightStyle, side: 1 | -1 = 1) {
+  const look = GOLDEN && style ? lighting(style) : undefined
+  if (look) parent.userData.lightStyle = style
+  const sx = look ? side : 1
+  const [x0, y0, z0] = look?.sunAt ?? [5, 10, 7]
+  const ambient = new AmbientLight('#FFF7F0', (look ? 1 - look.sun : TUNE.ambient) * Math.PI)
+  const sun = new DirectionalLight('#FFF7F0', (look?.sun ?? TUNE.sun) * Math.PI)
+  sun.position.set(x0 * sx, y0, z0)
   parent.add(ambient, sun, sun.target)
   return {
     ambient,
@@ -59,9 +69,9 @@ export function makeLights(parent: Object3D) {
     /** Keeps the sun's direction fixed relative to what the camera looks at. */
     follow(x: number, y: number, z: number) {
       sun.target.position.set(x, y, z)
-      sun.position.set(x + 5, y + 10, z + 7)
-      ambient.intensity = TUNE.ambient * Math.PI
-      sun.intensity = TUNE.sun * Math.PI
+      sun.position.set(x + x0 * sx, y + y0, z + z0)
+      ambient.intensity = (look ? 1 - look.sun : TUNE.ambient) * Math.PI
+      sun.intensity = (look?.sun ?? TUNE.sun) * Math.PI
     },
   }
 }

@@ -1,30 +1,81 @@
 // The bay's open-water scenery, from simple shapes in the house's toon look (geo.ts parts merged into one mesh
-// per group). Rock towers are lumpy grey-lavender columns with a dark notch at the waterline (the sea
+// per group). Rock towers are fluted limestone with a dark notch at the waterline (the sea
 // nibbles it), streaks down their sides, a ring of foam where the water meets them and a bushy green jungle cap. Far
 // away, islands stand in three layers of flat silhouettes fading into the haze, so the bay feels endless. The stops
 // build their own (village.ts, cave.ts, nail.ts).
-import { CylinderGeometry, DoubleSide, Euler, Group, Mesh, Quaternion, Vector3, MeshBasicMaterial, RingGeometry, Shape, ShapeGeometry, type BufferGeometry } from 'three'
+import { Color, CylinderGeometry, DoubleSide, Euler, Group, Mesh, Quaternion, Vector3, MeshBasicMaterial, RingGeometry, Shape, ShapeGeometry, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
-import { merge, P, solid } from '../../../../../engine3d/geo'
+import { bake, merge, P, solid } from '../../../../../engine3d/geo'
+import { GOLDEN } from '../../../../../engine3d/look'
+import { surfaces } from '../../../../../engine3d/surface'
+import { crown, planted, type Spot } from '../../../../../engine3d/foliage'
 import { PAL } from '../../../../../engine3d/toon'
 import { palmGeo, rng } from '../../../trip/plants'
 import { longtail, type LongtailColors } from '../../../trip/vehicles/boats'
 import { BOUNDS, CAVE_GLOW, BEACH_GLOW, EXIT_GLOW, PIER, PIER_GLOW, RACE_GLOW, RAFT, ROCKS, SHORE_Z, VILLAGE_GLOW, type Rock } from './layout'
 
-export const ROCK = '#C3B8D2'
-export const ROCK_DARK = '#8E829F'
+export const ROCK = GOLDEN ? '#AAACA7' : '#C3B8D2'
+export const ROCK_DARK = GOLDEN ? '#6A7B83' : '#8E829F'
 export const NOTCH = '#6F6484'
-export const JUNGLE = '#7CCB8C'
-export const JUNGLE_DARK = '#5BB27A'
+export const JUNGLE = GOLDEN ? '#54A465' : '#7CCB8C'
+export const JUNGLE_DARK = GOLDEN ? '#2B8259' : '#5BB27A'
 export const SAND = '#FBE7B8'
 export const WOOD = '#D59A6E'
 export const POST = '#8C6A55'
+
+// Rain carves vertical flutes into the limestone, the sea undercuts the foot,
+// and plants take root in the ledges. Baked once into the existing sector mesh.
+// Keep the footprint inside the same radius the steering and cave use.
+function limestone(r: Rock, seg: number, seed: number, cap: boolean) {
+  const rows = seg < 9 ? 4 : 8
+  const rock = bake(new CylinderGeometry(1, 1, 1, seg * 2, rows), '#FFFFFF', {}, true)
+  const { position: pos, color } = rock.attributes
+  const phase = seed * 30
+  const cool = new Color('#52657D')
+  const warm = new Color('#DAC6AC')
+  const moss = new Color('#4F8054')
+  const foot = new Color('#354858')
+  const tint = new Color()
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i)
+    const a = Math.atan2(x, z)
+    const t = pos.getY(i) + 0.5
+    const flute = Math.sin(5 * a + phase) * 0.6 + Math.sin(9 * a + 2 * phase + t * 2) * 0.4
+    const ledge = Math.sin(a * 3 + t * 19 + phase)
+    const width = Math.min(1 - t * 0.11, (0.91 + 0.095 * flute + 0.035 * ledge) * (1 - 0.24 * t ** 4))
+    const peak = 0.9 + 0.08 * Math.sin(a * 3 + phase) + 0.055 * flute
+    pos.setXYZ(i, r.x + r.r * (x * width + t * 0.11 * Math.cos(phase)),
+      1.03 + r.h * t * (0.91 + (peak - 0.91) * t ** 3), r.z + r.r * (z * width + t * 0.11 * Math.sin(phase)))
+    tint.copy(cool).lerp(warm, 0.49 + 0.35 * flute + 0.13 * ledge)
+    if (t === 0) tint.lerp(foot, 0.78)
+    if (cap && t > 0.38) tint.lerp(moss, Math.min(1, Math.max(0, (t - 0.66) * 4 + ledge * 0.52 - flute * 0.66)))
+    color.setXYZ(i, tint.r, tint.g, tint.b)
+  }
+  rock.computeVertexNormals()
+  const parts = [rock, P.cyl(r.r * 0.8, r.r * 0.86, 1.55, '#344D5C', { at: [r.x, 0.52, r.z] }, seg)]
+  if (!cap) return parts
+  const green = ['#24705A', '#428B52', '#6BA34E', '#355B45']
+  const n = seg < 9 ? 4 : 10
+  for (let i = 0; i < n; i++) {
+    const a = phase + i * 2.4
+    const top = i < Math.ceil(n * 0.6)
+    const d = top ? (i === 0 ? 0 : 0.46) : 0.83
+    const h = top ? 0.91 + Math.sin(a * 3 + phase) * 0.05 : 0.49 + 0.34 * Math.abs(Math.sin(a))
+    const size = top ? (i === 0 ? 0.7 : 0.4) : 0.24
+    parts.push(P.sphere(r.r * size, green[i % green.length], {
+      at: [r.x + Math.sin(a) * d * r.r, 1.04 + h * r.h, r.z + Math.cos(a) * d * r.r],
+      scale: [1, top ? 0.69 : 2.1, 1],
+    }, 7))
+  }
+  return parts
+}
 
 /** One rock tower's parts (vertex colors), varied by where it stands so each looks a little different. */
 export function tower(r: Rock, opts: { cap?: boolean; seg?: number } = {}): BufferGeometry[] {
   const seg = opts.seg ?? 12
   const h = r.h
   const k = Math.abs(Math.sin(r.x * 12.9898 + r.z * 78.233)) // 0..1, the same every time
+  if (GOLDEN) return limestone(r, seg, k, opts.cap !== false)
   const notch = 1.4
   const parts = [
     // The notch the waves carved at the waterline, then the tower, a little wider near the top.
@@ -88,9 +139,9 @@ export function buildScenery(bag: Bag): Scenery {
 
   // ---- Far islands: three layers of flat silhouettes round the bay, each paler (further into the haze) ----
   const layers: [number, string, number][] = [
-    [290, '#B4AACB', 60],
-    [380, '#C6BEDB', 85],
-    [500, '#D6D1E8', 110],
+    [290, GOLDEN ? '#7396B6' : '#B4AACB', 60],
+    [380, GOLDEN ? '#87B6CD' : '#C6BEDB', 85],
+    [500, GOLDEN ? '#A3CDDE' : '#D6D1E8', 110],
   ]
   layers.forEach(([dist, color, tall], li) => {
     const shapes: BufferGeometry[] = []
@@ -123,13 +174,14 @@ export function buildScenery(bag: Bag): Scenery {
   })
 
   // ---- The pier, the south shore behind it, and the raft where the canoe waits ----
+  const pier = surfaces({ [WOOD]: ['wood', '#D99056'], [POST]: ['wood', '#966044'], [SAND]: ['earth', '#FFEAC0'] })
   const shore: BufferGeometry[] = [
-    P.box(700, 1.2, 160, SAND, { at: [0, 0.2, SHORE_Z + 80] }),
-    P.box(PIER.w, 0.16, PIER.z1 - PIER.z0, WOOD, { at: [PIER.x, 0.95, (PIER.z0 + PIER.z1) / 2] }),
+    pier.P.box(700, 1.2, 160, SAND, { at: [0, 0.2, SHORE_Z + 80] }),
+    pier.P.box(PIER.w, 0.16, PIER.z1 - PIER.z0, WOOD, { at: [PIER.x, 0.95, (PIER.z0 + PIER.z1) / 2] }),
     // Planks across the pier, and its rail posts.
     ...Array.from({ length: Math.floor((PIER.z1 - PIER.z0) / 0.6) }, (_, i) => P.box(PIER.w + 0.02, 0.02, 0.05, '#B97E55', { at: [PIER.x, 1.035, PIER.z0 + 0.3 + i * 0.6] })),
   ]
-  for (let z = PIER.z0 + 0.5; z < PIER.z1; z += 3) for (const s of [-1, 1]) shore.push(P.cyl(0.13, 0.13, 1.4, POST, { at: [PIER.x + s * (PIER.w / 2 - 0.2), 0.3, z] }, 6))
+  for (let z = PIER.z0 + 0.5; z < PIER.z1; z += 3) for (const s of [-1, 1]) shore.push(pier.P.cyl(0.13, 0.13, 1.4, POST, { at: [PIER.x + s * (PIER.w / 2 - 0.2), 0.3, z] }, 6))
   // A little roofed shelter at the land end of the pier, with a sign board (no letters).
   shore.push(
     ...[-1, 1].flatMap((s) => [0, 1].map((k) => P.cyl(0.1, 0.1, 2.4, POST, { at: [PIER.x + s * 1.2, 2.2, PIER.z1 - 3 - k * 2.6] }, 6))),
@@ -167,7 +219,17 @@ export function buildScenery(bag: Bag): Scenery {
     for (const g of boat) shore.push(g.applyQuaternion(turn).translate(at.x, at.y, at.z))
   }
   shore.push(P.rbox(2.6, 0.3, 3.4, 0.1, WOOD, { at: [RAFT.x + 2.0, 0.12, RAFT.z + 0.6] }))
-  root.add(solid(merge(shore), bag))
+  root.add(pier.solid(pier.merge(shore), bag))
+  if (GOLDEN) {
+    // Low tree line beyond the strip of sand. One shared crown, varied in height and hue.
+    const rand = rng(722)
+    const spots: Spot[] = Array.from({ length: 55 }, (_, i) => ({
+      at: [i * 2.9 - 80, 1.05, SHORE_Z + 11 + rand() * 5],
+      s: [2.6 + rand() * 2, 1.5 + rand() * 3.8, 3.2],
+      turn: rand() * 6.28, c: ['#3C914F', '#448357', '#7AB453', '#5C9D4E'][i % 4],
+    }))
+    root.add(planted(crown([{ at: [0, 0, 0], r: 1 }], { seed: 7, leaf: 0.36, cover: 0.82 }), spots, bag, { shade: false }))
+  }
 
   // ---- Glowing stops ----
   const glows: Record<GlowId, Group> = {

@@ -1,4 +1,4 @@
-// Open water in the toon look: one big flat plane drawn by a small shader. Jade green in two flat bands, little white
+// Open water in the toon look: one big flat plane drawn by a small shader. Krabi uses sunlit shelves, lakes use two bands. Little white
 // wave dashes that drift (they're fixed to the world, so going fast makes them stream past: that's how speed reads),
 // and haze toward the horizon in the scene's fog color. One draw call however big the bay is.
 //
@@ -8,16 +8,22 @@
 // (a mirrored copy of them below the surface, places/canada/activities/canoe/).
 import { Color, Mesh, PlaneGeometry, ShaderMaterial, type ColorRepresentation } from 'three'
 import type { Bag } from './dispose'
+import { NO_SUN_SHADOW, sunShadow, sunShadowUniforms } from './goldenLook'
+import { GOLDEN } from './look'
+import { seaLight } from './seaLight'
+import { noiseTexture } from './surface'
 
-const vertexShader = /* glsl */ `
+const vertexShader = (shadow: typeof NO_SUN_SHADOW) => /* glsl */ `
   varying vec3 vWorld;
+  ${shadow.vertexPars}
   void main() {
     vec4 w = modelMatrix * vec4(position, 1.0);
     vWorld = w.xyz;
     gl_Position = projectionMatrix * viewMatrix * w;
+    ${shadow.vertex('w')}
   }
 `
-const fragmentShader = /* glsl */ `
+const fragmentShader = (shadow: typeof NO_SUN_SHADOW, tropical: boolean) => /* glsl */ `
   uniform vec3 uDeep;
   uniform vec3 uShallow;
   uniform vec3 uDash;
@@ -27,13 +33,24 @@ const fragmentShader = /* glsl */ `
   uniform float uHazeFar;
   uniform float uAlpha;
   varying vec3 vWorld;
+  ${shadow.fragmentPars}
+  ${tropical ? seaLight : ''}
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   void main() {
     vec2 p = vWorld.xz;
-    // Two flat bands: big slow patches of lighter water.
+    // On warm seas the bottom has long, irregular shelves under the moving surface.
     // (Not called "patch": that's a reserved word in WebGL2's shading language, and the shader would silently fail.)
     float blot = sin(p.x * 0.045 + uTime * 0.05) * sin(p.y * 0.038 - uTime * 0.04) + 0.35 * sin((p.x + p.y) * 0.11);
-    vec3 col = blot > 0.42 ? uShallow : uDeep;
+    ${tropical ? `
+    vec4 shelf = texture2D(tBreeze, p * 0.008);
+    float sand = smoothstep(-0.7, 0.94, blot + (shelf.r - 0.5) * 1.55);
+    vec3 col = mix(uDeep, uShallow, sand);
+    col *= 0.88 + 0.25 * shelf.g;
+    vec4 dapples = texture2D(tBreeze, p * 0.096 + vec2(0.011, 0.025) * uTime + 0.081 * shelf.rg);
+    float caustic = (1.0 - smoothstep(0.0, 0.08, dapples.b)) * smoothstep(0.3, 0.78, dapples.r);
+    col += vec3(0.045, 0.13, 0.11) * caustic * sand * (1.0 - smoothstep(13.0, 37.0, distance(p, cameraPosition.xz)));
+    col = seaLight(col, vWorld, uHaze, 0.95, uTime);
+    ` : 'vec3 col = blot > 0.42 ? uShallow : uDeep;'}
     // Wave dashes: short white strokes in rows, broken up cell by cell, drifting slowly.
     vec2 q = vec2(p.x * 0.7 + uTime * 0.35, p.y * 0.9);
     vec2 cell = floor(q / vec2(3.0, 1.0));
@@ -43,7 +60,13 @@ const fragmentShader = /* glsl */ `
     float dist = distance(cameraPosition.xz, p);
     // Dashes thin out with distance (no shimmering far away).
     dash *= 1.0 - smoothstep(14.0, 42.0, dist);
-    col = mix(col, uDash, dash * 0.7);
+    ${tropical ? `
+    // Tapered wavelets moving past the hull keep the sense of speed while steering.
+    vec2 tip = (f - vec2(0.4, 0.5)) * vec2(6.8, 11.0);
+    dash = on * (1.0 - smoothstep(0.4, 1.0, dot(tip, tip))) * (1.0 - smoothstep(15.0, 46.0, dist))
+      * (0.47 + 0.32 * sin(uTime * 2.7 + cell.y * 13.0));
+    ` : ''}
+    col = sunShadowed(mix(col, uDash, dash * 0.7));
     float haze = smoothstep(uHazeNear, uHazeFar, dist);
     col = mix(col, uHaze, haze);
     // (Far off it turns solid, so the haze matches the sky's; dashes are never see-through.)
@@ -62,6 +85,8 @@ export interface WaterOpts {
   hazeFar: number
   /** Below 1, see-through (default 1: solid). */
   opacity?: number
+  /** Sunlit sand shelves, sky reflections and shadows in Krabi. */
+  tropical?: boolean
 }
 
 export class Water {
@@ -69,9 +94,13 @@ export class Water {
   private mat: ShaderMaterial
 
   constructor(o: WaterOpts, bag: Bag) {
+    const tropical = GOLDEN && !!o.tropical
+    const shadow = tropical ? sunShadow('andaman') : NO_SUN_SHADOW
     this.mat = bag.add(
       new ShaderMaterial({
+        lights: tropical,
         uniforms: {
+          ...(tropical && { ...sunShadowUniforms(), tBreeze: { value: noiseTexture() } }),
           uDeep: { value: new Color(o.deep) },
           uShallow: { value: new Color(o.shallow) },
           uDash: { value: new Color('#FFFFFF') },
@@ -81,8 +110,8 @@ export class Water {
           uHazeFar: { value: o.hazeFar },
           uAlpha: { value: o.opacity ?? 1 },
         },
-        vertexShader,
-        fragmentShader,
+        vertexShader: vertexShader(shadow),
+        fragmentShader: fragmentShader(shadow, tropical),
         transparent: (o.opacity ?? 1) < 1,
       }),
     )

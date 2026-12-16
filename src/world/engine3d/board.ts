@@ -13,20 +13,30 @@ import { clamp } from '../../sdk'
 import type { Roam, Shot } from './camera'
 import type { Bag } from './dispose'
 import { merge, P, solid } from './geo'
+import { GOLDEN } from './look'
 import { knobs, type KnobScope } from '../kit/knobs'
 
-/** The sky behind the board: soft blue up top, pink down low. */
-export function skyTexture(bag: Bag) {
+/** The sky behind the board, with an optional glow through the upper clouds. */
+export function skyTexture(bag: Bag, golden?: [string, string, string]) {
+  // (Its own sky only in the golden look, behind the scene polish flag: look.ts.)
+  const colors = GOLDEN ? golden : undefined
   const c = document.createElement('canvas')
-  c.width = 4
+  c.width = colors ? 256 : 4
   c.height = 256
   const g = c.getContext('2d')!
   const grad = g.createLinearGradient(0, 0, 0, 256)
-  grad.addColorStop(0, '#BFE6FF')
-  grad.addColorStop(0.55, '#E4DCFF')
-  grad.addColorStop(1, '#FFD9EC')
+  grad.addColorStop(0, colors?.[0] ?? '#BFE6FF')
+  grad.addColorStop(0.55, colors?.[1] ?? '#E4DCFF')
+  grad.addColorStop(1, colors?.[2] ?? '#FFD9EC')
   g.fillStyle = grad
-  g.fillRect(0, 0, 4, 256)
+  g.fillRect(0, 0, c.width, c.height)
+  if (colors) {
+    const glow = g.createRadialGradient(193, 34, 0, 193, 34, 123)
+    glow.addColorStop(0, 'rgba(255,247,212,.85)')
+    glow.addColorStop(1, 'rgba(255,247,212,0)')
+    g.fillStyle = glow
+    g.fillRect(0, 0, c.width, c.height)
+  }
   const tex = bag.add(new CanvasTexture(c))
   tex.colorSpace = SRGBColorSpace
   return tex

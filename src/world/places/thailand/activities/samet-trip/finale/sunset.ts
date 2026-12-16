@@ -112,7 +112,7 @@ export class Sunset implements World3D {
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
   private bag = new Bag()
-  private lights = makeLights(this.scene)
+  private lights = makeLights(this.scene, 'evening')
   private isl: Island
   private props: Props
   private anchorEls = new Map<string, HTMLElement>()

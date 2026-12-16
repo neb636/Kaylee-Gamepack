@@ -487,7 +487,7 @@ export class FloatingStage {
     this.buildButterflies()
     // The sky's own lights (the house's are on its layer): a warm sun from the front right and high enough that
     // every top shows its own bright color, a soft fill.
-    const lights = makeLights(this.sky)
+    const lights = makeLights(this.sky, 'room')
     lights.follow(0, 0, 0)
     lights.sun.position.set(2.2, 5.8, 3.6)
     lights.ambient.intensity = TUNE.ambient * Math.PI * 1.04

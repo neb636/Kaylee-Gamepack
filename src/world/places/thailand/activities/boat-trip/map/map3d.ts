@@ -158,11 +158,11 @@ export class KrabiMap extends Stage {
   private sayN = 0
 
   constructor(renderer: WebGLRenderer, private ev: MapEvents, start: { been: Stop[]; from?: PlaceId | null }) {
-    super(renderer, ev)
+    super(renderer, ev, 'andaman')
     this.scene.userData.daylightBoard = 4.35
     this.bag.add({ dispose: mapBed() })
     const { scene, bag } = this
-    this.scene.background = skyTexture(bag)
+    this.scene.background = skyTexture(bag, ['#57B9EE', '#B7F2FA', '#E7DCFE'])
     this.rig.fov = 30
     this.rig.lag = 0.5
     this.entrance = new Entrance(KRABI_CAM, () => {

@@ -216,7 +216,7 @@ export class CupGround extends Stage {
 
   constructor(renderer: WebGLRenderer, private ev: GroundEvents, start: GroundStart) {
     const legEv: LegEvents = { say: (l) => ev.say(l), section: () => {}, done: () => {} }
-    super(renderer, legEv)
+    super(renderer, legEv, 'monsoon')
     const { scene, bag } = this
     scene.background = new Color('#C9E6F4')
     this.rig.fov = 38

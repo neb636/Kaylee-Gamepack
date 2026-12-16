@@ -48,6 +48,8 @@ import type { Shot } from '../../../../../engine3d/camera'
 import { Letterbox } from '../../../../../engine3d/cinema'
 import { FilmPlayer, type FilmState } from '../../../../../engine3d/film'
 import { merge, P, solid } from '../../../../../engine3d/geo'
+import { shower } from './golden/shower'
+import { GOLDEN } from '../../../../../engine3d/look'
 import { photoCamera, snapPhoto } from '../../../../../engine3d/photo'
 import { PAL } from '../../../../../engine3d/toon'
 import { THAI_TUNE } from '../../../tune'
@@ -235,7 +237,8 @@ const HEAD_GREEN = new Color('#B9D879')
 const GOLD = new Color('#FAD65A')
 const STUBBLE = new Color('#C9A35A')
 const MUD_DAMP = '#8E7458'
-const SKY = '#CFE8F7'
+// (The golden look: Nan's rainy-season sky, a cool break between rain clouds.)
+const SKY = GOLDEN ? '#B6D4E8' : '#CFE8F7'
 /** Rice clump heights by growth (meters, before a paddy's extra tallness). */
 const riceH = (g: number) => 0.26 + 0.38 * smoothstep(0, 0.5, g) + 0.14 * smoothstep(0.45, 0.85, g)
 /** Each hill stands in the mud, this much of it under the water. */
@@ -326,6 +329,7 @@ export class RiceFarm extends Stage {
   private bits: Floaters
   private feathers: Floaters
   private mudBits: Floaters
+  private drizzle = GOLDEN ? shower(this.bag) : null
   private rain: Floaters
   private cloud: Group
   private cloudT = -1
@@ -386,7 +390,7 @@ export class RiceFarm extends Stage {
   private roundAt = 0
 
   constructor(renderer: WebGLRenderer, private ev: RiceEvents, start: { round: Round }) {
-    super(renderer, ev)
+    super(renderer, ev, 'monsoon')
     this.bag.add({ dispose: fieldBed() })
     const { scene, bag } = this
     scene.background = new Color(SKY)
@@ -394,6 +398,7 @@ export class RiceFarm extends Stage {
     this.rig.lag = 0.5
     this.farm = buildFarm(bag)
     scene.add(this.farm.root)
+    if (this.drizzle) scene.add(this.drizzle.mesh)
     this.deck = buildDeck(bag)
     this.deck.kratip.root.visible = false // until she's threshed it
     scene.add(this.deck.root)
@@ -458,6 +463,9 @@ export class RiceFarm extends Stage {
     this.heads = new Instanced(headsGeometry(), this.hills.length, bag)
     this.stubble = new Instanced(stubbleGeometry(), this.hills.length, bag)
     for (const x of [this.blades, this.heads, this.stubble]) scene.add(x.mesh)
+    // (In the golden look: the leaves' shadows are enough, and the sun's shadows stay sharp round the farm.)
+    this.heads.mesh.userData.castShadow = false
+    scene.userData.sunReach = { at: new Vector3(0, 0.5, -0.6), r: 11.5 }
     this.paddies = PADDIES.map((p) => ({ p, lvl: 0, lvlGoal: 0, open: false, gateK: 0, wiggle: 1, planted: 0, done: false, cut: 0, cutDone: false, tall: 1, entered: false }))
     // One of the back three grows extra tall (never A: she starts there).
     this.paddies[1 + Math.floor(Math.random() * 3)].tall = 1.45
@@ -475,7 +483,7 @@ export class RiceFarm extends Stage {
     this.cloud = solid(merge([P.sphere(0.6, '#FFFFFF', { scale: [1.6, 0.7, 1] }), P.sphere(0.45, '#FFFFFF', { at: [0.55, 0.22, 0.05] }), P.sphere(0.42, '#F4F2FA', { at: [-0.55, 0.12, 0] }), P.sphere(0.55, '#D9D3EA', { at: [0, -0.2, 0], scale: [1.75, 0.42, 0.95] }), ...[-1, 1].map((s) => P.sphere(0.055, PAL.ink, { at: [s * 0.22, 0.08, 0.6], scale: [1, 1.2, 0.5] }, 8)), ...[-1, 1].map((s) => P.sphere(0.07, '#FFB3CF', { at: [s * 0.4, -0.04, 0.55], scale: [1, 0.6, 0.4] }, 8)), P.torus(0.07, 0.016, PAL.ink, { at: [0, -0.04, 0.6], rot: [0, 0, Math.PI] }, Math.PI)]), bag)
     this.cloud.visible = false
     scene.add(this.cloud)
-    this.splash = new Floaters(new IcosahedronGeometry(0.5, 0), ['#CDEBFA', '#FFFFFF', '#A9D8F2'], 160, bag, 7, 0.4)
+    this.splash = new Floaters(new IcosahedronGeometry(0.5, 0), GOLDEN ? ['#E6E1E0', '#FFFFFF', '#CFC8C8'] : ['#CDEBFA', '#FFFFFF', '#A9D8F2'], 160, bag, 7, 0.4)
     this.sparkles = new Floaters(new OctahedronGeometry(0.5), [PAL.gold, PAL.hotpink, '#FFFFFF', PAL.mint], 160, bag, 1.0, 1.2)
     this.bits = new Floaters(new OctahedronGeometry(0.5), [STRAW, '#F5C84A', '#D9AE52'], 160, bag, 5, 0.8)
     this.feathers = new Floaters(new IcosahedronGeometry(0.5, 0), ['#9A6340', '#FFF6EC', '#7E4E32'], 60, bag, 0.6, 2.2)
@@ -1903,10 +1911,12 @@ export class RiceFarm extends Stage {
     this.kit.ngob.position.y = this.hatBase + ((this.kit.ngob.userData.lift as number | undefined) ?? 0)
     this.stepSticky(dt)
     for (const f of [this.splash, this.sparkles, this.bits, this.feathers, this.mudBits, this.rain, this.grains, this.steam]) f.update(dt)
-    this.farm.water.update(t)
+    const rain = this.drizzle?.update(t, this.cloud.visible) ?? 0
+    this.farm.water.update(t, rain)
     this.life.update(dt, t, this.kaylee.root.getWorldPosition(tmp))
     // The low clouds drift slowly along the valley and back.
     for (const [i, m] of this.farm.mist.entries()) m.position.x = (m.userData.home as number) + Math.sin(t * 0.05 + i * 1.7) * 2.5
+    if (this.farm.valley) (this.farm.valley.userData.time as { value: number }).value = t
     this.hintNow = this.time - this.lastTouch > STUCK_S - 0.1 ? this.hint() : null
     this.stuck()
     const map = (this.farm.fall.material as MeshBasicMaterial).map

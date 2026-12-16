@@ -246,7 +246,7 @@ export class Chang extends Stage {
     fed: number,
     straw: StrawColor,
   ) {
-    super(renderer, events)
+    super(renderer, events, 'andaman')
     const { scene, bag } = this
     // The jungle's birds and cicadas, everywhere at Baan Chang.
     bag.add({ dispose: jungleBed() })

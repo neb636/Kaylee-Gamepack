@@ -10,6 +10,7 @@ import { Member } from '../../characters/member'
 import { CameraRig, type Shot } from '../../../../engine3d/camera'
 import { ROAM, stickToGround, type RoamState } from '../../../../engine3d/roam'
 import { Bag } from '../../../../engine3d/dispose'
+import type { LightStyle } from '../../../../engine3d/look'
 import { applyBands, makeLights, PAL } from '../../../../engine3d/toon'
 import type { World3D } from '../../../../engine3d/View3D'
 import { sfx } from '../../sfx'
@@ -47,7 +48,7 @@ export abstract class Stage implements World3D {
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   protected bag = new Bag()
-  protected lights = makeLights(this.scene)
+  protected lights: ReturnType<typeof makeLights>
   protected w = 1
   protected h = 1
   protected time = 0
@@ -69,7 +70,9 @@ export abstract class Stage implements World3D {
   constructor(
     protected renderer: WebGLRenderer,
     protected events: LegEvents,
+    style: LightStyle = 'room',
   ) {
+    this.lights = makeLights(this.scene, style)
     this.scene.background = new Color(PAL.sky)
     applyBands()
   }

@@ -5,6 +5,8 @@
 import { Color, DataTexture, DataUtils, Group, HalfFloatType, LinearFilter, Mesh, PlaneGeometry, RedFormat, ShaderMaterial } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, solid } from '../../../../../engine3d/geo'
+import { SUN_SHADOW, sunShadowUniforms } from '../../../../../engine3d/goldenLook'
+import { GOLDEN } from '../../../../../engine3d/look'
 import { paintedGround } from '../../../trip/ground'
 import type { Field } from './field'
 import { trayParts } from '../../../trip/sky'
@@ -245,10 +247,12 @@ function paint(field: Field) {
 
 const seaVertex = /* glsl */ `
   varying vec3 vWorld;
+  ${SUN_SHADOW.vertexPars}
   void main() {
     vec4 w = modelMatrix * vec4(position, 1.0);
     vWorld = w.xyz;
     gl_Position = projectionMatrix * viewMatrix * w;
+    ${SUN_SHADOW.vertex('w')}
   }
 `
 // (No variable is called "patch" or "sample": reserved in WebGL2, and the shader would silently fail.)
@@ -263,17 +267,26 @@ const seaFragment = /* glsl */ `
   uniform float uRings;
   uniform float uDashes;
   varying vec3 vWorld;
+  ${SUN_SHADOW.fragmentPars}
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   void main() {
     vec2 p = vWorld.xz;
     float d = texture2D(uSea, (p - uMap.xy) * uMap.zw).r;
     float wob = 0.014 * sin(p.x * 8.0 + uTime * 0.9) + 0.014 * sin(p.y * 9.0 - uTime * 0.7);
     float dd = d + wob;
+    float blot = sin(p.x * 0.9 + uTime * 0.11) * sin(p.y * 0.75 - uTime * 0.09) + 0.4 * sin((p.x + p.y) * 2.1 + uTime * 0.05);
+    ${GOLDEN ? `
+    // Follow each island's shelf, even when the board turns or the camera zooms in.
+    vec3 col = mix(uShallow, uMid, smoothstep(0.045, 0.32, dd));
+    col = mix(col, uDeep, smoothstep(0.3, 0.92, dd));
+    // Slow swells catch the light offshore.
+    col = mix(col, uLight, smoothstep(0.46, 0.83, dd) * smoothstep(0.04, 1.18, blot));
+    ` : `
     // Three flat bands of water: pale by the beach, turquoise, then deeper blue.
     vec3 col = dd < 0.15 ? uShallow : (dd < 0.55 ? uMid : uDeep);
     // Slow lighter blots far out, so the open sea isn't one flat color.
-    float blot = sin(p.x * 0.9 + uTime * 0.11) * sin(p.y * 0.75 - uTime * 0.09) + 0.4 * sin((p.x + p.y) * 2.1 + uTime * 0.05);
     if (dd >= 0.55 && blot > 0.5) col = uLight;
+    `}
     // Foam: a white line that breathes along every shore, and rings that drift out from it and fade.
     float edge = 0.034 + 0.014 * sin(uTime * 1.3 + p.x * 2.6 + p.y * 2.1);
     float foam = step(dd, edge);
@@ -287,7 +300,7 @@ const seaFragment = /* glsl */ `
     vec2 f = fract(q);
     float dash = step(0.9, hash(cell)) * step(0.2, f.x) * step(f.x, 0.75) * step(0.4, f.y) * step(f.y, 0.62) * step(0.3, d);
     foam = max(foam, dash * 0.75 * uDashes);
-    gl_FragColor = vec4(mix(col, vec3(1.0), foam), 1.0);
+    gl_FragColor = vec4(sunShadowed(mix(col, vec3(1.0), foam)), 1.0);
     #include <colorspace_fragment>
   }
 `
@@ -311,7 +324,9 @@ export interface SeaColors {
   deep: string
   light: string
 }
-const SEA_COLORS: SeaColors = { shallow: '#B9F3EA', mid: '#7FE0E6', deep: '#6CCDF0', light: '#7FD8F4' }
+const SEA_COLORS: SeaColors = GOLDEN
+  ? { shallow: '#B9F3EA', mid: '#56D9E7', deep: '#369DDE', light: '#5DC8EE' }
+  : { shallow: '#B9F3EA', mid: '#7FE0E6', deep: '#6CCDF0', light: '#7FD8F4' }
 
 /** How busy the water is: the foam rings drifting out from the shore and the little wave dashes on the open sea (1:
  *  the Thailand map's; 0: none, a calm sea). */
@@ -335,7 +350,10 @@ export class Sea {
     tex.needsUpdate = true
     this.mat = bag.add(
       new ShaderMaterial({
+        // (The golden look's sun shadow falls on the sea too; otherwise these add nothing: goldenLook.ts.)
+        lights: GOLDEN,
         uniforms: {
+          ...sunShadowUniforms(),
           uSea: { value: tex },
           uMap: { value: [s.x0, s.z0, 1 / (s.x1 - s.x0), 1 / (s.z1 - s.z0)] },
           uTime: { value: 0 },

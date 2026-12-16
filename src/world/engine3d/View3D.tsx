@@ -155,7 +155,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       },
     }
     camLab.attach(lab)
-    const qa3d = { scene: world.scene, camera: world.rig.camera, renderer, render: () => world.render(), qa: () => world.qa(), multisample: (on: boolean) => multisample(renderer, on) }
+    const qa3d = { scene: world.scene, camera: world.rig.camera, renderer, render: () => world.render(), qa: () => world.qa(), multisample: (on: boolean) => multisample(renderer, world.scene, on) }
     if (automated) window.__kaylee3d = qa3d
 
     // ---- Size: the canvas fills the screen; the camera keeps the framing below the top bar ----
@@ -167,8 +167,8 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     // side only the finest speckles look softer. Her iPad is a 10th gen: an older chip than most phones, and far more pixels.
     const finest = navigator.maxTouchPoints > 0 ? 1.75 : 2
     let dpr = fixedDpr || Math.min(window.devicePixelRatio || 1, finest)
-    // Every world starts with the best edges (4x multisampling); a slow device gives that up first, below.
-    let msaa = multisample(renderer, true)
+    // Start with the best edges the current pass offers. Thailand smooths its edges in the finishing pass.
+    let msaa = multisample(renderer, world.scene, true)
     const msaaHeld = flag('aa') === 'msaa'
     const perf = PerfHud.on ? new PerfHud(el) : null
     // (How smooth it ran, to PostHog and the PR's review page. Not from a robot: it draws at 30 fps, in software.)
@@ -265,7 +265,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
             if (slow > 90 && msaa && !msaaHeld) {
               // First the cheaper way to smooth edges (about a third less to draw, every pixel still there).
               perf?.event('edges msaa→fxaa')
-              msaa = multisample(renderer, false)
+              msaa = multisample(renderer, world.scene, false)
               report?.quality(dpr)
               slow = 0
             } else if (slow > 90 && dpr > 1 && !fixedDpr) {

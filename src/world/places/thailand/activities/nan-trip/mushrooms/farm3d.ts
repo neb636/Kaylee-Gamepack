@@ -281,7 +281,7 @@ export class MushroomFarm extends Stage {
   private nickTap = 0
 
   constructor(renderer: WebGLRenderer, private ev: FarmEvents, start: { round: Round; basket: string }) {
-    super(renderer, ev)
+    super(renderer, ev, 'monsoon')
     this.bag.add({ dispose: farmBed() })
     const { scene, bag } = this
     scene.background = new Color('#DCD6E8')

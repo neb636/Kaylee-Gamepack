@@ -249,7 +249,7 @@ export class SaltHut extends Stage {
   private partied = false
 
   constructor(renderer: WebGLRenderer, private ev: SaltEvents, start: { round: Round }) {
-    super(renderer, ev)
+    super(renderer, ev, 'monsoon')
     this.bag.add({ dispose: villageBed() })
     const { scene, bag } = this
     scene.background = new Color('#DCE0EC')
