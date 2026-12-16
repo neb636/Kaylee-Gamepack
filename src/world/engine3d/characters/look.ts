@@ -179,10 +179,12 @@ export interface Look {
   /** Inside the ears (a tortoise: the plates on its shell; a penguin: the gold patches beside its face). */
   ear?: string
   /** The head (or the top of it) when it isn't the body's color: an emperor chick's black head over grey fluff, a
-   *  tern's black cap. */
+   *  tern's black cap, a hen's comb. */
   cap?: string
   /** Unicorn (or pony) mane and tail, in order. */
   mane?: string[]
+  /** A hen's wing and tail colors, from shoulder to flight feathers. Defaults to the body colors. */
+  plumage?: [string, string, string]
   /** Unicorn mane length: short (Dad), to the shoulders, or long and flowing (Mom). */
   hair?: 'short' | 'medium' | 'long'
   outfit?: {

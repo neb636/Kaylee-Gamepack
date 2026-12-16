@@ -62,6 +62,10 @@ pose (lean, settle); never jump between poses in one frame.
   Great Wall's tortoise so far, Grandma Taeng keeps the plain one until the user approves it): a bare body that wears
   the rig's own outfits with the shell outside them, colored by the look (`fur`, `light`, `dark`, `ear`), with its own
   `eye` props on the look.
+- **Hens** use the bare rig in `hen.ts`. Set `species: 'hen'` and choose `fur` (down), `light` (neck feathers),
+  `dark` (bill), `ear` (feet) and optionally `cap` (comb) and `plumage` (three wing and tail colors). The bill
+  moves with speech and rests in a smile with `open: true`. An optional `outfit.color` adds a separate sleeveless
+  top called `hen-top`. Pa Kai (`nan-trip/salt/story.ts`) wears no top and sets her own eyes and brows.
 - **Curly is a reusable panda cub** (`panda.ts`). Set `species: 'panda'` and `sculpted: true` on a look for the
   wide cheeks, brown eyes, cupped ears, shoulder band and paws on hip pivots. Use `fur` for the coat, `light` for
   the muzzle, belly and tail, `dark` for the patches and limbs, and `ear` for the inner ears. Leave out `outfit` to
