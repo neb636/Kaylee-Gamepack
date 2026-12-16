@@ -9,6 +9,24 @@ import posthog, { reviewOf, sendsPerf } from './posthog'
 const KEY = 'gamepack.perf'
 const KEEP = 120
 
+/** One of a visit's slowest frames, and the work the screen was waiting on. */
+export interface SlowFrame {
+  /** Seconds into the visit. */
+  at: number
+  ms: number
+  /** Our JavaScript. Both small in a long frame: it waited on the GPU or the browser. */
+  update_ms: number
+  render_ms: number
+  calls: number
+  tris_k: number
+  dpr: number
+  /** Shaders compiled in it. */
+  compiled: number
+  finger: boolean
+  /** The world's own note just after it: where she is, how fast (World3D.perfNote). */
+  note?: string
+}
+
 /** What one visit to one 3D scene measured. */
 export interface PerfSummary {
   place: string
@@ -45,6 +63,8 @@ export interface PerfSummary {
   /** The longest frame of the first second, which the other numbers leave out. */
   start_worst_ms?: number
   overrides?: string
+  /** The slowest frames, in play order. Only where a build is being judged (`timesLag`, posthog.ts). */
+  slow_frames?: SlowFrame[]
   ended: 'next' | 'away' | 'hidden' | 'gpu_lost'
   link: string
 }

@@ -163,10 +163,30 @@ export function compareScene(entries, hash, build, commit) {
   return { pr, live, say, worse: /slower|blurrier|laggier|harder|froze/.test(say) }
 }
 
-/** The card: `scenes` from reviewScenes(). */
-export function scenesCard({ scenes, pr, project, esc }) {
+/** A speed test's line for one visit (PerfEntry). Runs in the review page, like compareScene. */
+export function speedOf(e) {
+  if (!e) return { say: '', worse: false }
+  if (e.verdict === null) return { say: e.hz > 0 && e.hz <= 32 ? 'Low Power Mode was on: turn it off and play again' : 'the link fixes the frame rate or quality', worse: false }
+  const words = [{ smooth: 'smooth', ok: 'a bit slow', rough: 'struggling' }[e.verdict]]
+  if (e.gpu) words.push(`GPU ${e.gpu} ms`)
+  if (e.touch) words.push(`touch ${e.touch} ms`)
+  if (e.drops) words.push('picture got blurrier to keep up')
+  if (e.freeze >= 150) words.push(`froze for ${(e.freeze / 1000).toFixed(1)} s under your finger`)
+  return { say: words.join(', '), worse: e.verdict === 'rough' }
+}
+
+/** The card: `scenes` from reviewScenes(). `speedTest`: how this build runs on a device, with nothing to compare. */
+export function scenesCard({ scenes, pr, project, esc, speedTest = false }) {
   if (!scenes.length) return ''
   const more = postHogLink(project, pr)
+  if (speedTest) {
+    const rows = scenes
+      .map((s) => `<div class="card scene" data-hash="${esc(s.hash)}"><h3>${esc(s.label)}</h3>
+<div class="two"><a class="pill" href="../${esc(s.hash)}">Play<b class="fps" data-side="pr"></b></a><p class="meta say"></p></div></div>`)
+      .join('\n')
+    return `<h2>Speed test</h2><p class="meta">Tap Play, then Let's play!, and play for about 30 seconds with some dragging and tapping. Then come back. The numbers go to PostHog by themselves, and a short version shows here.</p>
+${rows}${more ? `<p><a href="${esc(more)}">All the numbers in PostHog</a></p>` : ''}`
+  }
   const rows = scenes
     .map((s) => `<div class="card scene" data-hash="${esc(s.hash)}"><h3>${esc(s.label)}</h3>
 <div class="two"><a class="pill" href="../${esc(s.hash)}">Play new<b class="fps" data-side="pr"></b></a>${s.live ? `<a class="pill" href="../../../?review=${esc(pr)}${esc(s.hash)}">Play live<b class="fps" data-side="live"></b></a>` : '<span class="meta">Not in the live app yet</span>'}</div>
@@ -176,11 +196,13 @@ export function scenesCard({ scenes, pr, project, esc }) {
 ${rows}${more ? `<p><a href="${esc(more)}">More in PostHog</a></p>` : ''}`
 }
 
-export const scenesScript = (pr) => `
+export const scenesScript = (pr, speedTest = false) => `
 {const compareScene=${compareScene.toString()}
+const speedOf=${speedTest ? speedOf.toString() : 'null'}
 let commit=''
 const fill=()=>{let all=[];try{const v=JSON.parse(localStorage.getItem('gamepack.perf')||'[]');if(Array.isArray(v))all=v}catch{}
-  document.querySelectorAll('.scene').forEach(c=>{const r=compareScene(all,c.dataset.hash,${JSON.stringify(`pr-${pr}`)},commit)
+  document.querySelectorAll('.scene').forEach(c=>{const r=compareScene(speedOf?all.filter(e=>e.build!=='main'):all,c.dataset.hash,${JSON.stringify(`pr-${pr}`)},commit)
+    if(speedOf){if(r.pr)Object.assign(r,speedOf(r.pr));else if(r.say)r.say='this page changed since you played it: play again'}
     for(const side of ['pr','live']){const b=c.querySelector('[data-side='+side+']');if(b)b.textContent=r[side]?Math.round(r[side].fps)+' fps':''}
     const old=r.live&&Date.now()-r.live.at>864e5?' (live from '+new Date(r.live.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})+')':''
     const p=c.querySelector('.say');p.textContent=r.say?r.say[0].toUpperCase()+r.say.slice(1)+old:'';p.classList.toggle('warn',r.worse)})}

@@ -6,7 +6,7 @@
 // second (shaders, first uploads), which has its own number. Visits under 5 s aren't reported.
 //
 // Frame times say how often we asked for a frame, not when it was ready: gpuWatch.ts times the GPU and the touch.
-import { logPerf, runMinute, type PerfSummary } from '../../perf-log'
+import { logPerf, runMinute, type PerfSummary, type SlowFrame } from '../../perf-log'
 import { onScene, sceneNow } from '../diary'
 import { flag } from './flags'
 import { takeShadows, type DelaySink, type GpuWatch } from './gpuWatch'
@@ -29,6 +29,8 @@ const BUCKETS = GAP_MS + 1
 const WAKE_MS = 50
 /** Fewer samples than this is luck, not a measurement. */
 const MIN_SAMPLES = 5
+/** How many of a visit's slowest frames are sent. */
+const SLOWEST = 12
 
 const LABS = new Set(['lab', 'characters', 'dialogue', 'puppets', 'sections'])
 const round = (x: number, to = 10) => Math.round(x * to) / to
@@ -132,6 +134,63 @@ export class FrameStats implements DelaySink {
   }
 }
 
+/** What the slow-frame list asks the world, only when it has a frame to note. */
+export interface FrameDetail {
+  /** Shader programs compiled so far. */
+  programs(): number
+  note(): string
+}
+
+/** The slowest frames of a visit: the same facts as the ?perf=1 overlay's log (perf.ts), sent without anyone copying them. */
+class SlowFrames {
+  private list: SlowFrame[] = []
+  private update = 0
+  private render = 0
+  private calls = 0
+  private tris = 0
+  private dpr = 0
+  private compiled = 0
+  private programs: number
+
+  constructor(private detail: FrameDetail) {
+    this.programs = detail.programs()
+  }
+
+  /** The frame drawn last was on screen for `ms`: the wait was for its work, not for the frame that came after. */
+  lasted(ms: number, at: number, finger: boolean) {
+    if (ms <= SLOW_MS) return
+    const { list } = this
+    if (list.length >= SLOWEST) {
+      let least = 0
+      for (let i = 1; i < list.length; i++) if (list[i].ms < list[least].ms) least = i
+      if (Math.round(ms) <= list[least].ms) return
+      list.splice(least, 1)
+    }
+    const note = this.detail.note()
+    list.push({
+      at: round(at / 1000), ms: Math.round(ms), update_ms: round(this.update), render_ms: round(this.render), calls: this.calls,
+      tris_k: Math.round(this.tris / 1000), dpr: this.dpr, compiled: this.compiled, finger, ...(note ? { note } : {}),
+    })
+  }
+
+  drew(update: number, render: number, calls: number, tris: number, dpr: number) {
+    const programs = this.detail.programs()
+    this.compiled = Math.max(0, programs - this.programs)
+    this.programs = programs
+    this.update = update
+    this.render = render
+    this.calls = calls
+    this.tris = tris
+    this.dpr = dpr
+  }
+
+  take() {
+    const { list } = this
+    this.list = []
+    return list
+  }
+}
+
 /** The link's switches that change what's measured or drawn, e.g. `fps=30 dpr=2`. */
 const overrides = () => ['fps', 'dpr', 'aa', 'look', 'cam', 'cine', 'debug', 'perf', 'feel'].flatMap((k) => (flag(k) === null ? [] : [`${k}=${flag(k)}`])).join(' ')
 
@@ -152,9 +211,12 @@ export class PerfReport {
   private readyMs: number | null | undefined
   private switches = overrides()
   private offScene: () => void
+  private slowest: SlowFrames | null
 
-  /** `since`: when the world began to be built (performance.now()), for how long it took to show. */
-  constructor(private dpr: number, private since = performance.now(), private gpu?: GpuWatch) {
+  /** `since`: when the world began to be built (performance.now()), for how long it took to show. `gpu` and `detail`
+   *  only where a build is being judged (`timesLag`, src/posthog.ts). */
+  constructor(private dpr: number, private since = performance.now(), private gpu?: GpuWatch, detail?: FrameDetail) {
+    this.slowest = detail ? new SlowFrames(detail) : null
     this.dprStart = dpr
     this.offScene = onScene(() => {
       const now = sceneNow()
@@ -187,6 +249,7 @@ export class PerfReport {
     this.idled = counts ? NaN : now
     const shadow = takeShadows()
     if (!counts) {
+      this.slowest?.drew(update, render, calls + shadow.calls, tris + shadow.tris, this.dpr)
       this.gpu?.forget()
       return
     }
@@ -196,7 +259,12 @@ export class PerfReport {
     if (ms > FREEZE_MS && ms < GAP_MS) this.freezes++
     if (from < this.settleUntil) {
       if (ms < GAP_MS) this.startWorst = Math.max(this.startWorst, ms)
-    } else if (ms < GAP_MS) this.stats.add(ms, update, render, calls + shadow.calls, tris + shadow.tris, this.gpu?.touchedSince(from))
+    } else if (ms < GAP_MS) {
+      const touching = this.gpu?.touchedSince(from)
+      this.slowest?.lasted(ms, this.stats.ms, !!touching)
+      this.stats.add(ms, update, render, calls + shadow.calls, tris + shadow.tris, touching)
+    }
+    this.slowest?.drew(update, render, calls + shadow.calls, tris + shadow.tris, this.dpr)
     if (now > this.settleUntil) this.gpu?.drawn(this.stats)
     else this.gpu?.forget()
   }
@@ -218,6 +286,7 @@ export class PerfReport {
     // (The last section's report first, if it's still waiting: the page may be going away.)
     this.send()
     const { stats, scene, drops, dprStart, freezes } = this
+    const slow = this.slowest?.take()
     this.prev = this.idled = NaN
     if (ended === 'hidden' || ended === 'gpu_lost') this.gpu?.drop()
     if (stats.frames === 0) return
@@ -237,6 +306,7 @@ export class PerfReport {
       dpr_end: this.dpr,
       ...(typeof ready === 'number' ? { ready_ms: ready, start_worst_ms: Math.round(this.startWorst) } : {}),
       ...(this.switches ? { overrides: this.switches } : {}),
+      ...(slow?.length ? { slow_frames: slow } : {}),
       ended,
       link: this.link,
     }

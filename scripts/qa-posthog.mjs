@@ -326,6 +326,34 @@ try {
   assert.ok(Math.abs(drawn[0].seconds - 12.3) < 0.1, `only the counted time: ${drawn[0].seconds}`)
   assert.notEqual(drawn[0].verdict, 'smooth', 'a blurrier picture is never smooth')
   console.log('PASS one report per visit, without idle or paused time')
+
+  // 6b. The slowest frames, each with the work it waited on: the frame drawn before the gap, not the one after.
+  const slowest = await lab.page.evaluate(() => {
+    const before = window.events.length
+    let programs = 4
+    const r = new window.PerfReport(2, 0, undefined, { programs: () => programs, note: () => 's 120' })
+    let now = 0
+    const frame = (ms, update = 1) => r.frame((now += ms), true, update, 1, 10, 1000)
+    for (let i = 0; i < 100; i++) frame(17)
+    programs = 6
+    frame(17, 40) // the heavy one
+    frame(90) // ...was on screen this long
+    for (let i = 0; i < 20; i++) frame(30 + i)
+    for (let i = 0; i < 300; i++) frame(17)
+    r.end('away')
+    const plain = new window.PerfReport(2)
+    for (let i = 0; i < 400; i++) plain.frame(i * 30, true, 1, 1, 10, 1000)
+    plain.dispose()
+    r.dispose()
+    return window.events.slice(before).map(e => e.properties.slow_frames)
+  })
+  assert.equal(slowest.length, 2)
+  assert.equal(slowest[0].length, 12)
+  assert.deepEqual(slowest[0].map(f => f.ms), [90, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49], 'the slowest, in play order')
+  const { at, ...heavy } = slowest[0][0]
+  assert.deepEqual(heavy, { ms: 90, update_ms: 40, render_ms: 1, calls: 10, tris_k: 1, dpr: 2, compiled: 2, finger: false, note: 's 120' })
+  assert.equal(slowest[1], undefined, 'not on her devices')
+  console.log('PASS the slowest frames say what they waited on')
   await lab.context.close()
 
   // 7. The live app opened from a review page: no play data from that tab, and the browser isn't tagged.

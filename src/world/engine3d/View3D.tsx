@@ -45,7 +45,7 @@ export interface World3D extends Roamable {
   tap(x: number, y: number, id?: string): void
   hoverAnchor?(id: string | null): void
   qa(): Record<string, unknown>
-  /** One short line on what it's doing, for the ?perf=1 overlay's slow-frame log (speed, steer, particles). */
+  /** One short line on what it's doing, for the slow-frame log of the ?perf=1 overlay and perf_report (speed, steer, particles). */
   perfNote?(): string
   /** Where the thing she's steering is on screen (px), for the ?perf=1 overlay's jerks. */
   perfFocus?(): { x: number; y: number } | null
@@ -172,7 +172,10 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     const msaaHeld = flag('aa') === 'msaa'
     const perf = PerfHud.on ? new PerfHud(el) : null
     // (How smooth it ran, to PostHog and the PR's review page. Not from a robot: it draws at 30 fps, in software.)
-    const report = automated ? null : new PerfReport(dpr, since, timesLag ? new GpuWatch(renderer, el) : undefined)
+    const report = automated ? null : new PerfReport(
+      dpr, since, timesLag ? new GpuWatch(renderer, el) : undefined,
+      timesLag ? { programs: () => renderer.info.programs?.length ?? 0, note: () => world.perfNote?.() ?? '' } : undefined,
+    )
     // (Drawing has begun, after the shaders compiled; the view is going away.)
     let started = false
     let gone = false

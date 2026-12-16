@@ -27,6 +27,8 @@
 //                                                   // from the changed files (scripts/review-scenes.mjs). Play new has
 //                                                   // no URL switches: if the change is off by default, write
 //                                                   // "scenes": false for no card (ship-pr skill)
+//     "speedTest": true,                            // how fast the listed scenes run on a device, with nothing to compare:
+//                                                   // the card has one Play button a scene and shows fps, GPU and touch
 //     "pictures": [{ "title": "On the boat", "before": "pics/bay-old.jpg", "after": "pics/bay-new.jpg",   // before and
 //                                                                      // after (no `before`: one picture, full width, e.g. a storyboard)
 //                    "caption": "Her sun hat sits round her bun" }],   // after, side by side (relative to review/; a fix,
@@ -190,7 +192,7 @@ ${r.audio ? `<audio controls preload="metadata" src="table-read/${esc(r.audio)}"
     .map((q, i) => `<li><p>${esc(q)}</p><textarea rows="2" data-q="${i}" placeholder="Your answer (a word is fine)"></textarea></li>`)
     .join('\n')
   const links = (brief.links ?? []).map((l) => `<a class="pill" href="../${esc(l.hash)}">${esc(l.label)}</a>`).join(' ')
-  const scenesHtml = scenesCard({ scenes, pr: pr ?? '0', project: process.env.POSTHOG_PROJECT_ID, esc })
+  const scenesHtml = scenesCard({ scenes, pr: pr ?? '0', project: process.env.POSTHOG_PROJECT_ID, esc, speedTest: brief.speedTest })
   const prLink = pr ? `https://github.com/neb636/Kaylee-Gamepack/pull/${encodeURIComponent(pr)}` : ''
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -260,7 +262,7 @@ document.getElementById('copy')?.addEventListener('click',async()=>{
   const a=(picked?picked+'\\n':'')+[...document.querySelectorAll('textarea[data-q]')].map((t,i)=>(i+1)+'. '+qs[i]+'\\n   '+(t.value.trim()||'(no answer)')).join('\\n')
   try{await navigator.clipboard.writeText(a);document.getElementById('done').textContent='Copied. Paste it as a comment on the PR.'}
   catch{const t=document.getElementById('answers');t.value=a;t.style.display='block';t.select();document.getElementById('done').textContent='Copy the text below, then paste it on the PR.'}})
-${scenes.length ? scenesScript(pr ?? '0') : ''}
+${scenes.length ? scenesScript(pr ?? '0', brief.speedTest) : ''}
 </script></body></html>
 `
 }

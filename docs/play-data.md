@@ -62,6 +62,7 @@ nothing to switch on. `src/world/engine3d/perfReport.ts` measures, `src/perf-log
 | Was it smooth? | `verdict`, `fps`, `fps_low` (the slowest single second), `frame_p95_ms`, `slow_pct` (frames over 25 ms), `hitches` (over 100 ms), `worst_ms`; `freezes` (over 50 ms, **the only count with the first second in it**) |
 | Did it lag? | `gpu_ms`, `gpu_p95_ms` (from asking for a frame to the GPU finishing it), `touch_ms`, `touch_p95_ms` (from her finger to that), `touch_worst_ms` (the longest frame with a finger down or just lifted) |
 | Did it get worse? | `quality_drops`, `dpr_start`, `dpr_end`; `fps_first` and `fps_last` (30 s each, visits over 90 s) |
+| Which frames, and why? | `slow_frames`: the 12 slowest over 25 ms, in play order, each `{at, ms, update_ms, render_ms, calls, tris_k, dpr, compiled, finger, note}` (`at`: seconds into the visit; `compiled`: shaders compiled in it; `note`: the world's `perfNote()`, such as how far down the trail). Small `update_ms` and `render_ms` in a long frame = it waited on the GPU or the browser |
 | Why? | `update_ms`, `render_ms` (our JavaScript; low with a low `fps` = the GPU), `calls`, `tris_k`, `ready_ms` (building the scene), `start_worst_ms` (the longest frame of its first second), `ended` (`gpu_lost` = iOS took the GPU back) |
 
 - `verdict`: `smooth` is 55+ fps, under 5% slow frames, no quality drop and `gpu_ms` under 33; `rough` is under 45 fps or 15%+ slow frames;
@@ -71,8 +72,10 @@ nothing to switch on. `src/world/engine3d/perfReport.ts` measures, `src/perf-log
   trails her finger. `gpu_ms` and `touch_ms` (`src/world/engine3d/gpuWatch.ts`) are medians of a few frames a second.
   Compare them between builds on one device, not with a target: the screen adds time no browser reports, and a phone
   slows its GPU down when there's little to draw.
-  **Only PR previews, the live site opened from a review page, and testers have the "Did it lag?" numbers** (`timesLag` in
+  **Only PR previews, the live site opened from a review page, and testers have the "Did it lag?" numbers and `slow_frames`** (`timesLag` in
   `src/posthog.ts`): asking the GPU is a little extra work, so her iPad never does it.
+- **Testing a device:** a review page with `"speedTest": true` and a list of `scenes` (`scripts/review.mjs`) has one Play button a scene.
+  The reports reach PostHog by themselves as `build = 'pr-<n>'`. The page is gone once its PR closes.
 - `calls` and `tris_k` include shadows since 2026-12-13.
 - **"It freezes" and 60 fps can both be true.** Read `freezes` and `start_worst_ms`: the opening frame froze for 80-400 ms on
   most visits (2026-12-13) while `hitches` said 0.

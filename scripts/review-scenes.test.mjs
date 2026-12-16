@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { compareScene, drawsIn3D, reviewScenes } from './review-scenes.mjs'
+import { compareScene, drawsIn3D, reviewScenes, scenesCard, scenesScript, speedOf } from './review-scenes.mjs'
 
 const HASH = '#/world/thailand/hub/wardrobe?drawer=a,b'
 let at = 0
@@ -55,6 +55,17 @@ test('a number from before the last push is not compared', () => {
   const old = compareScene(entries, HASH, 'pr-7', 'bbbbbbbbb1111')
   assert.equal(old.pr, undefined)
   assert.match(old.say, /play new again/)
+})
+
+test('a speed test says how one build ran, without live', () => {
+  assert.equal(speedOf(visit('pr-7', 60, { verdict: 'smooth', gpu: 9, touch: 30 })).say, 'smooth, GPU 9 ms, touch 30 ms')
+  const slow = speedOf(visit('pr-7', 31, { verdict: 'rough', gpu: 48, touch: 110, drops: 2, freeze: 420 }))
+  assert.deepEqual(slow, { say: 'struggling, GPU 48 ms, touch 110 ms, picture got blurrier to keep up, froze for 0.4 s under your finger', worse: true })
+  assert.match(speedOf(visit('pr-7', 30, { verdict: null, hz: 30 })).say, /Low Power Mode/)
+  assert.equal(speedOf(undefined).say, '')
+  const card = scenesCard({ scenes: [{ hash: HASH, label: 'The wardrobe', live: true }], pr: '7', esc: String, speedTest: true })
+  assert.ok(card.includes(`href="../${HASH}"`) && !card.includes('Play live'))
+  for (const speedTest of [true, false]) assert.doesNotThrow(() => new Function(scenesScript('7', speedTest)))
 })
 
 test('which files draw in 3D', () => {
