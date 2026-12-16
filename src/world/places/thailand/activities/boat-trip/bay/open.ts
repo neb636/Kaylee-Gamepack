@@ -11,7 +11,7 @@
 import { BufferGeometry, Float32BufferAttribute, Group, Line, LineBasicMaterial, Vector3 } from 'three'
 import { bell, clamp } from '../../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
-import type { Look } from '../../../characters/looks'
+import { CALVES, type Look } from '../../../characters/looks'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import { merge, P, solid } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
@@ -41,13 +41,7 @@ const tmp = new Vector3()
 /** How far the teddy sits lower and further forward than its cargo spot, on Mom's lap (she sits with her legs out). */
 const LAP = new Vector3(0, -0.1, 0.05)
 export const FISHER: Look = {
-  species: 'buffalo', sculpted: true, height: 1.5, chub: 1.1,
-  fur: '#555369', light: '#FFE5C9', dark: '#302939', ear: '#FFA89E',
-  eye: {
-    style: 'round', color: '#67361D', width: 0.93, height: 0.96, spacing: 1, tilt: 3,
-    iris: 0.99, irisX: 0, irisY: -0.25, pupil: 0.77, cheek: 0.38, shine: 0.59, lidLine: 0.68,
-    brow: { style: 'swoop', color: '#281D29', thickness: 0.77, length: 0.89, gap: 2.18, angle: -14, arch: 0.18 },
-  },
+  ...CALVES.slate, height: 1.5, chub: 1.1,
   outfit: { kind: 'shirt', color: '#8EC9F5' },
 }
 /** The macaques' ledge on their rock, facing the open water toward the pier. */

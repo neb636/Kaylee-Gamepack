@@ -20,7 +20,7 @@
 // done by its finish(), so skipping from any beat leaves the world right.
 import { Color, Group, Mesh, MeshBasicMaterial, SphereGeometry, Vector3, type Object3D } from 'three'
 import { bell, clamp, type Line } from '../../../../../../sdk'
-import type { Look } from '../../../../../engine3d/characters/look'
+import { CALVES, type Look } from '../../../characters/looks'
 import type { Avatar } from '../../../characters/avatar'
 import { Member } from '../../../characters/member'
 import { L } from '../../../lines'
@@ -69,7 +69,7 @@ const tmp2 = new Vector3()
 // ---------------------------------------------------------------- the people
 
 /** Lung Kwai: a big jolly water buffalo uncle in a sky-blue tee and an apron (the noodle soup). */
-export const KWAI: Look = { species: 'buffalo', height: 1.38, chub: 1.22, fur: '#77708A', light: '#CFC6D6', dark: '#45405A', ear: '#FFC2C8', outfit: { kind: 'tee', color: '#8FC6F2' }, extras: ['apron'], open: true }
+export const KWAI: Look = { ...CALVES.cream, height: 1.38, chub: 1.22, outfit: { kind: 'tee', color: '#8FC6F2' }, extras: ['apron'], open: true }
 /** Pa Kai, the salty eggs cook. Cream down, a warm ruff and a fan of peach, lilac and rose feathers. */
 export const KAI: Look = {
   species: 'hen', height: 1.12, fur: '#FFF7EB', light: '#FFD39E', dark: '#FFB633', ear: '#F69B3D',

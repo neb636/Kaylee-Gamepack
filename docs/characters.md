@@ -66,9 +66,11 @@ pose (lean, settle); never jump between poses in one frame.
   `dark` (bill), `ear` (feet) and optionally `cap` (comb) and `plumage` (three wing and tail colors). The bill
   moves with speech and rests in a smile with `open: true`. An optional `outfit.color` adds a separate sleeveless
   top called `hen-top`. Pa Kai (`nan-trip/salt/story.ts`) wears no top and sets her own eyes and brows.
-- **Fisher** opts into the water buffalo calf with `species: 'buffalo', sculpted: true` (`buffaloCalf.ts`).
-  Use solid colors for the coat (`fur`), muzzle (`light`), inner ears and nose (`ear`), and hair, hooves and tail
-  tuft (`dark`). The shirt and sleeves are separate meshes on the body and arm pivots.
+- **Fisher, Village kid 1 and Lung Kwai** share the long-muzzled water buffalo calf (`buffaloCalf.ts`).
+  Spread `CALVES.slate` (Fisher), `CALVES.pied` (white with a brown eye patch and ears) or `CALVES.cream`
+  (warm ivory with dark horns) from Thailand's `characters/looks.ts` into a look. Set `height`, optionally
+  `chub`, `open: true` for the wide grin, and the outfit. For another coat, `calfCoat` sets the horns,
+  tuft and optional patch separately from the hooves (`dark`). The shirt and sleeves are separate meshes.
   Omit `outfit` to see the whole coat, as in `#/world/characters/fisher-base`. The bay adds the hat.
 - **Curly is the default 3D panda** (`panda.ts`). Set `species: 'panda'` on a look for the
   wide cheeks, brown eyes, cupped ears, shoulder band and paws on hip pivots. Use `fur` for the coat, `light` for
@@ -134,7 +136,7 @@ pose (lean, settle); never jump between poses in one frame.
     pick, 2026-12-12): the bay's nine stickers, Jip, Nari, the seals, skuas and humpback of Penguin Slide, and Canada's
     deer, bison, beluga and orca. Don't move them to `toyEyes`.
   - **Buffalo default to Uncle Bird's eyes, or BB's on a look with `lashes`** (2026-12-12, the user's pick): painted,
-    with `BUFFALO_EYE` and `BUFFALO_LASH_EYE` in `eyes.ts`. Fisher sets his own round eyes on his look.
+    with `BUFFALO_EYE` and `BUFFALO_LASH_EYE` in `eyes.ts`. The three calf coats set their own round eyes.
   - **Every bear (and polar bear) has the bears' eyes, with no `eye` of its own** (tuned on Moon; 2026-12-13, matched
     to the user's brown bear cub picture): round, close together, a golden amber iris by the nose, a dark outline all
     round, one crisp shine, short thick furry brows; lashes only on a look with `lashes`; pale bears get a fainter outline. `lookEye` in `eyes.ts` adds
