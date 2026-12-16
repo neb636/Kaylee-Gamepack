@@ -62,7 +62,7 @@ function through(keys: readonly (readonly [number, number])[]) {
 
 /** One closed skin over rings of points (each ring the same count, going round), shut at both ends, shaded smooth.
  *  `color(p, i)` paints the points of ring i; two rings in the same place with different colors make a crisp edge. */
-function skin(rings: Vector3[][], color: (p: Vector3, i: number, j: number) => ColorRepresentation): BufferGeometry {
+export function skin(rings: Vector3[][], color: (p: Vector3, i: number, j: number) => ColorRepresentation): BufferGeometry {
   const n = rings[0].length
   const pos: number[] = []
   for (const r of rings) for (const p of r) pos.push(p.x, p.y, p.z)

@@ -214,6 +214,7 @@ export interface Look {
    *  On a tortoise: the whole build of tortoise.ts (a wide low head on a neck, a tall ringed shell with a rim of edge
    *  plates, a plastron, flippers, pebbly scales), under the rig's own clothes; without it, the plain tortoise
    *  (Grandma Taeng).
+   *  A buffalo with it uses the water buffalo calf (buffaloCalf.ts). Its outfit is separate.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
   /** A sculpted fox's puffy cheeks in its light fur instead of pink (Gan and Ken). */

@@ -1,9 +1,5 @@
-// The water buffalo's head, sculpted (Bird and BB, and every buffalo in the game: the mushroom farmer, Lung Kwai, the
-// bay's fisherman and village kid). Before 2026-11-24 its horns were a torus cut off square with a cone stuck on the
-// end, and its muzzle a wide flat slab across the lower face. Now each horn is one smooth tapering tube that sweeps out
-// from the side of the head and curls up to a rounded tip (like the Pixar bull the user sent), cream at the root and
-// paler at the tip; the muzzle is a smaller rounded pad with the nostrils set into its front; the ears are leaves that
-// droop a little under the horns. Head coordinates are in head radii R.
+// The original buffalo head (Bird, BB, the mushroom farmer, Lung Kwai and the village kid).
+// Fisher uses the calf in buffaloCalf.ts. Head coordinates are in head radii R.
 import { Color, Vector3, type BufferGeometry } from 'three'
 import { P, sculpt, type V3 } from '../geo'
 import type { Frame } from './animal'
