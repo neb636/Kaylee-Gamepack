@@ -31,7 +31,7 @@ const mix = (a: string, b: string, k: number) => '#' + new Color(a).lerp(new Col
 
 /** A closed skin over rings of points (each ring the same count, going round), capped at both ends, smooth-shaded.
  *  `color(i, j)` paints point j of ring i, so a color edge follows a row of the mesh. */
-function skin(rings: Vector3[][], color: (i: number, j: number) => ColorRepresentation): BufferGeometry {
+export function birdSkin(rings: Vector3[][], color: (i: number, j: number) => ColorRepresentation): BufferGeometry {
   const n = rings[0].length
   const pos: number[] = []
   for (const r of rings) for (const p of r) pos.push(p.x, p.y, p.z)
@@ -101,7 +101,7 @@ function sweep(path: (t: number) => Vector3, section: (t: number, a: number) => 
     }
     rings.push(ring)
   }
-  return skin(rings, (i, j) => color(ts[i], (j / around) * Math.PI * 2))
+  return birdSkin(rings, (i, j) => color(ts[i], (j / around) * Math.PI * 2))
 }
 
 /** A feather: a flat teardrop from its root (the origin) to its rounded tip `len` along +y, `wide` across z. */

@@ -70,8 +70,16 @@ const tmp2 = new Vector3()
 
 /** Lung Kwai: a big jolly water buffalo uncle in a sky-blue tee and an apron (the noodle soup). */
 export const KWAI: Look = { species: 'buffalo', height: 1.38, chub: 1.22, fur: '#77708A', light: '#CFC6D6', dark: '#45405A', ear: '#FFC2C8', outfit: { kind: 'tee', color: '#8FC6F2' }, extras: ['apron'], open: true }
-/** Pa Kai: a plump cream hen auntie in a lilac blouse (the salty eggs). */
-export const KAI: Look = { species: 'hen', height: 1.12, chub: 1.18, fur: '#FFF1DE', light: '#FFFFFF', dark: '#FFC83D', ear: '#FFB45C', outfit: { kind: 'blouse', color: '#C9B6F5' }, lashes: true, open: true }
+/** Pa Kai, the salty eggs cook. Cream down, a warm ruff and a fan of peach, lilac and rose feathers. */
+export const KAI: Look = {
+  species: 'hen', height: 1.12, fur: '#FFF7EB', light: '#FFD39E', dark: '#FFB633', ear: '#F69B3D',
+  plumage: ['#FFBDAD', '#BBAFE4', '#DF849C'], open: true,
+  eye: {
+    color: '#713412', lashes: false, width: 0.94, height: 0.99, iris: 1.035, irisX: 0, pupil: 0.76, irisY: -0.13,
+    hood: 0.34, cheek: 0, lidShow: 0, lidLine: 0.66, rim: 0.08, shine: 0.78, tilt: 5, spacing: 0.935,
+    brow: { style: 'swoop', color: '#90563E', gap: 1.92, angle: -8, length: 0.86, thickness: 0.61, arch: 0.225, slide: 0.1 },
+  },
+}
 /** Yai Nak: a little old otter grandma with round glasses and a white bun (the grilled fish). */
 export const NAK: Look = { species: 'otter', height: 1.08, chub: 1.12, fur: '#B08467', light: '#F6E6CF', dark: '#5A3A30', paws: '#7E5946', ear: '#8C6650', outfit: { kind: 'blouse', color: '#FFC2A8', skirt: { color: '#7A68B8', band: '#EE7FA8' } }, extras: ['round-glasses', 'bun'], lashes: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } }
 /** In the memory: little Pa Kluea (a filly in a pink dress, no hat yet) and her grandma (a grey-maned pony in Pa

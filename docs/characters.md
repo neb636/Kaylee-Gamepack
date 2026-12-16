@@ -62,6 +62,10 @@ pose (lean, settle); never jump between poses in one frame.
   Great Wall's tortoise so far, Grandma Taeng keeps the plain one until the user approves it): a bare body that wears
   the rig's own outfits with the shell outside them, colored by the look (`fur`, `light`, `dark`, `ear`), with its own
   `eye` props on the look.
+- **Hens** use the bare rig in `hen.ts`. Set `species: 'hen'` and choose `fur` (down), `light` (neck feathers),
+  `dark` (bill), `ear` (feet) and optionally `cap` (comb) and `plumage` (three wing and tail colors). The bill
+  moves with speech and rests in a smile with `open: true`. An optional `outfit.color` adds a separate sleeveless
+  top called `hen-top`. Pa Kai (`nan-trip/salt/story.ts`) wears no top and sets her own eyes and brows.
 - **Every pony is the vet's pony** (`pony.ts`, 2026-12-14, the user's pick): a wide-cheeked head with a cream blaze, a
   soft muzzle and cupped ears, a swept two-tone mane and tail, and rounded hooves. A new pony needs only
   `species: 'pony'`, its colors (`fur`, `light`, `dark` the hooves, `ear`, `mane`) and its clothes: there is no other
