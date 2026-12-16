@@ -1,0 +1,17 @@
+{
+  "title": "Curly the panda",
+  "checkIn": "fix",
+  "kaylee": "Curly walks in, sits with both paws out, and gets a haircut. The pink tee is an optional outfit on a complete black-and-white cub.",
+  "questions": [],
+  "links": [
+    { "label": "Turn Curly around", "hash": "#/world/characters/barber-curly?spin=1&pitch=3" }
+  ],
+  "scenes": [
+    { "label": "Salon · Curly goes third", "hash": "#/world/thailand/mall-trip/barber?round=3" }
+  ],
+  "pictures": [
+    { "title": "The panda underneath", "after": "pics/coat.jpg", "caption": "The same cub without an outfit. The shoulder band, white belly, paws and tail belong to the panda." },
+    { "title": "In the chair", "after": "pics/salon.jpg", "caption": "Curly is the last customer, after the puppy and pony. The paws swing forward and the chin stays clear of the tee." },
+    { "title": "Up close", "before": "pics/before.jpg", "after": "pics/after.jpg", "caption": "Rounder cheeks, cupped ears and a small, parted smile. The shared eye controls give this cub warm brown irises. Other pandas keep their own eyes." }
+  ]
+}
