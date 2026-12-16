@@ -2,22 +2,13 @@
 // middle of the skull. Body and arm coordinates are in heights, from floor and shoulder.
 import { CatmullRomCurve3, Color, MathUtils, TubeGeometry, Vector3, type BufferGeometry } from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { bake, P, sculpt, type V3 } from '../geo'
+import { bake, P, sculpt, tint, type V3 } from '../geo'
 import { ARM_ANGLE, turned } from './roundBody'
 import type { Frame } from './animal'
 import type { EyeProps, Look } from './look'
 
 const bell = (x: number) => Math.exp(-x * x)
 const { smoothstep } = MathUtils
-
-function tint(g: BufferGeometry, shade: (x: number, y: number, z: number) => Color) {
-  const { position: p, color } = g.attributes
-  for (let i = 0; i < p.count; i++) {
-    const c = shade(p.getX(i), p.getY(i), p.getZ(i))
-    color.setXYZ(i, c.r, c.g, c.b)
-  }
-  return g
-}
 
 // A round crown for the salon's hair. The cheeks broaden below it and roll
 // under into a short chin. The bridge and two pads of the muzzle are part of

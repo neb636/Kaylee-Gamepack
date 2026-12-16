@@ -1,4 +1,4 @@
-// A racer on the slide: one of the family's toy animals (or a HarborLand kid) driven by the race instead of the house.
+// A racer on the slide: one of the family or a kid driven by the race instead of the house.
 // It walks, hops up steps, sits in its lane, pumps its arms to scoot, throws them up (whee!), flips head first into the
 // balls (Dad), cheers by the pit, and spins in a rubber ring. Its pivots: `root` (where it is and which way it faces),
 // a `flipper` at the hips (so a head-first dive turns round the middle, not the feet), then the chibi rig.
@@ -15,9 +15,17 @@ import type { Bag } from '../../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../../engine3d/geo'
 import type { RacerId } from './layout'
 
-/** The two kids racing beside her: a puppy in blue and a tiger in yellow. */
+/** The puppy and tiger cub racing beside her (the puppy also plays in the hall). */
 export const KID_LOOKS: Record<'kidA' | 'kidB', Look> = {
-  kidA: { species: 'puppy', height: 1.05, fur: '#E9B486', light: '#FFF1DC', dark: '#5A4148', ear: '#C98A5A', outfit: { kind: 'tee', color: '#8EC9F5', shorts: '#5D7BB0' }, open: true },
+  kidA: {
+    species: 'puppy', sculpted: true, height: 1.05, open: true,
+    fur: '#FFE5C5', light: '#FFFAEC', dark: '#392526', ear: '#BD7140',
+    eye: {
+      style: 'round', color: '#572816', width: 1.025, height: 1, spacing: 1, iris: 0.95, pupil: 0.69,
+      irisX: 0.17, irisY: -0.23, hood: 0.07, cheek: 0.18, tilt: 4, shine: 0.52, lidLine: 0.31,
+      brow: { style: 'comma', color: '#623520', angle: -10, length: 0.86, gap: 2.2, arch: 0.12, inner: 0.9, outer: 0.46 },
+    },
+  },
   kidB: { ...TIGER, height: 1.1, outfit: { kind: 'dress', color: '#FBEA9A' }, lashes: true },
 }
 
@@ -244,6 +252,10 @@ export class Racer {
     } else if (this.arms === 'cheer') {
       armL.rotation.z = -1.6 - Math.max(0, Math.sin(t * 9)) * 0.9
       armR.rotation.z = 1.6 + Math.max(0, Math.sin(t * 9 + Math.PI)) * 0.9
+    }
+    if (this.arms === 'up' || this.arms === 'cheer') {
+      armL.rotation.z *= this.rig.armLiftScale ?? 1
+      armR.rotation.z *= this.rig.armLiftScale ?? 1
     }
     // ---- Head: looks at what's interesting ----
     let want = 0
