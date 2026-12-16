@@ -1,14 +1,44 @@
 {
   "title": "Fisher the water buffalo",
   "checkIn": "fix",
-  "kaylee": "Fisher waves from the boat with a new smile and curling horns. You can spin him with or without his blue shirt.",
+  "kaylee": "Fisher has a cream muzzle and pink ears with clean edges. His cheeks and belly now match the rest of his dark coat.",
   "links": [
-    {"label":"See Fisher", "hash":"#/world/characters/fisher?yaw=-21&pitch=2"},
-    {"label":"Spin the bare buffalo", "hash":"#/world/characters/fisher-base?spin=1&pitch=2"}
+    {
+      "label": "See Fisher",
+      "hash": "#/world/characters/fisher?shot=face&zoom=1.45&yaw=-21"
+    },
+    {
+      "label": "Spin the bare buffalo",
+      "hash": "#/world/characters/fisher-base?spin=1&pitch=2"
+    }
   ],
-  "scenes":[{"label":"Fisher in the bay","hash":"#/world/thailand/boat-trip/bay"}],
-  "pictures":[
-    {"title":"Fisher in the character lab", "before":"pics/before.webp", "after":"pics/after.webp", "caption":"Only Fisher uses this build. The other buffalo keep their current looks."},
-    {"title":"The reusable base", "after":"pics/base.webp","caption":"The coat continues under the shirt. The hat goes on when he boards his boat."}
+  "scenes": [
+    {
+      "label": "Fisher up close",
+      "hash": "#/world/characters/fisher?shot=face&zoom=1.45&yaw=-21"
+    },
+    {
+      "label": "Fisher in the bay",
+      "hash": "#/world/thailand/boat-trip/bay"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "Fisher’s cheeks",
+      "before": "pics/faded.webp",
+      "after": "pics/clean.webp",
+      "caption": "The cream stops at the edge of the muzzle. The light still follows the curve of his face."
+    },
+    {
+      "title": "Fisher in the character lab",
+      "before": "pics/before.webp",
+      "after": "pics/after.webp",
+      "caption": "Only Fisher uses this build. The other buffalo keep their current looks."
+    },
+    {
+      "title": "The reusable base",
+      "after": "pics/base.webp",
+      "caption": "The coat continues under the shirt. The hat goes on when he boards his boat."
+    }
   ]
 }
