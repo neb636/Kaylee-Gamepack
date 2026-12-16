@@ -16,11 +16,7 @@ import posthog, { isPostHogEnabled } from './posthog'
  * `useFlag()` (components) or `flagOn()`. A place can take one in its meta (`featureFlag`) to stay off the map until it's on.
  * Delete it here and in PostHog once the work ships to everyone.
  */
-export const FLAGS = {
-  /** Thailand's scene polish: leafy trees and bamboo, wood grain, a little grass texture, the sun's shadows a bit
-   *  stronger. Here: the golden look, Thailand's lighting and scenery (`src/world/engine3d/look.ts` GOLDEN). */
-  scenePolish: 'thailand-scene-polish',
-} as const
+export const FLAGS = {} as const
 
 export type FeatureFlag = (typeof FLAGS)[keyof typeof FLAGS]
 
@@ -61,18 +57,3 @@ export function useFlags(): (flag: FeatureFlag) => boolean {
 }
 
 export const useFlag = (flag: FeatureFlag): boolean => useFlags()(flag)
-
-/** Resolves once flags can be trusted for code that reads one while it loads (the 3D look, `engine3d/look.ts`): at
- *  once without PostHog or offline, when this launch's flags arrive, or after `wait` ms (then they read off). */
-export function flagsSettled(wait = 1500): Promise<void> {
-  if (!isPostHogEnabled || loaded || !online()) return Promise.resolve()
-  return new Promise((done) => {
-    const finish = () => {
-      listeners.delete(finish)
-      clearTimeout(timer)
-      done()
-    }
-    const timer = setTimeout(finish, wait)
-    listeners.add(finish)
-  })
-}

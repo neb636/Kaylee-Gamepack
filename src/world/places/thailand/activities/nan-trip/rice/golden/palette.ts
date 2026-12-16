@@ -1,5 +1,5 @@
-// What the rice farm is made of in the golden look (engine3d/surface.ts): each color the farm is built with, the
-// surface it stands for, and its shade in Nan's rainy season (lush wet greens, damp earth). The other looks draw the colors as they're written in farm.ts.
+// What the rice farm is made of (engine3d/surface.ts): each color the farm is built with, the
+// surface it stands for, and its shade in Nan's rainy season (lush wet greens, damp earth).
 import { surfaces, type SurfaceTable } from '../../../../../../engine3d/surface'
 
 const MADE_OF: SurfaceTable = {
@@ -55,5 +55,5 @@ const MADE_OF: SurfaceTable = {
   '#9C93AE': ['soft', '#B0A0AE'],
 }
 
-/** The farm's modelling kit: geo.ts's own in the other looks. */
+/** The farm's modelling kit: geo.ts's, with those surfaces. */
 export const FARM_KIT = surfaces(MADE_OF)

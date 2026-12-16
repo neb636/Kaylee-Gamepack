@@ -131,10 +131,7 @@ Unfinished work can merge to main behind a PostHog feature flag, so the live sit
   100%), add the key to `FLAGS`, check it with `useFlag()`. **Shipping it:** delete the check and the `FLAGS`
   entry, then delete the flag in PostHog.
 
-In use now:
-
-- `thailand-scene-polish`: Thailand's new lighting and scenery (rainy-season Nan with sunshowers, sunny Krabi and
-  Koh Samet water, leafy plants, wood and grass surfaces, the sun's shadows). `docs/3d.md`, Thailand.
+No flags are in use right now.
 
 ## Asking it
 

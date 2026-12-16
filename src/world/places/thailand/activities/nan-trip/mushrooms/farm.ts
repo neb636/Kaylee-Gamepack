@@ -135,7 +135,7 @@ export function buildHouse(bag: Bag): House {
     // Moss and grass where the damp floor meets the walls, and by the door.
     ...[[-2.9, -0.2], [-1.95, -0.3], [1.35, -0.32], [2.5, -0.3], [3.0, 0.9], [-3.0, 1.2]].flatMap(([x, z], i) => tuft(x, z, 1 + 0.4 * rnd(i + 90), i % 2 ? '#7FB98A' : '#93C996', i)),
   ]
-  // (The shed casts no shadow in the golden look: under its roof the sun would never get in, shadows.ts. What stands in
+  // (The shed casts no shadow: under its roof the sun would never get in, shadows.ts. What stands in
   // it still does.)
   const shell = solid(merge(shed), bag)
   shell.userData.castShadow = false

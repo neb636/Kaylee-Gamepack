@@ -1,4 +1,4 @@
-// What's behind the farm in the golden look: the valley of Sapan in the rainy season, ridge behind ridge of deep wet
+// What's behind the farm: the valley of Sapan in the rainy season, ridge behind ridge of deep wet
 // forest, each paler and greyer than the one in front, cloud lying along their tops and mist at their feet, under a
 // bright break in the storm. The ridges and the sky are one shader on the inside of a big cylinder (sharp at any size, a few
 // texture reads a pixel; its cloud drifts with `userData.time`); the mist banks are pictures we work out pixel by pixel

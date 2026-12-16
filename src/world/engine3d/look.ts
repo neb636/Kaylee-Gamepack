@@ -2,25 +2,10 @@ import {
   BackSide, DirectionalLight, FloatType, Mesh, NearestFilter, RedFormat, ShaderChunk, ShaderLib, MeshToonMaterial, Vector3,
   WebGLRenderTarget, type Camera, type Material, type Object3D, type Scene, type WebGLRenderer,
 } from 'three'
-import { FLAGS, flagOn } from '../../flags'
 import { flag } from './flags'
 
-// The enhanced art is opt-in per scene, and all of it sits behind the scene polish feature flag (`FLAGS.scenePolish`,
-// src/flags.ts): off on the live site until it's released to her iPad, on in previews and local builds. Read once,
-// when this file loads (with a place's code: registry.ts waits for the flags first), so a visit never changes look
-// halfway. ?look=golden / ?look=day, or ?polish=1 / ?polish=0, hold it on or off for that page load.
-// No country or weather is remembered on the device, even if it tried the old prototype.
-function goldenOn() {
-  if (typeof location === 'undefined') return false
-  const look = flag('look')
-  if (look === 'day') return false
-  if (look === 'golden') return true
-  const polish = flag('polish')
-  if (polish === '0') return false
-  if (polish === '1') return true
-  return flagOn(FLAGS.scenePolish)
-}
-export const GOLDEN = goldenOn()
+// Two looks share the engine: daylight (this file, softPass.ts), and the golden look (goldenLook.ts, lookPass.ts,
+// shadows.ts) for a scene that picks a light style when it builds its lights (toon.ts makeLights). Thailand does.
 export type LightStyle = 'sunny' | 'room' | 'monsoon' | 'andaman' | 'gulf' | 'evening'
 export function lightStyle(world: Object3D): LightStyle | undefined {
   return world.userData.lightStyle
@@ -206,24 +191,13 @@ const mapSun = new Vector3(-7.3, 10, 2.8)
 const offset = new Vector3()
 const position = new Vector3()
 const aboveBoard = new WeakMap<Mesh, boolean>()
-const casters = new WeakSet<Object3D>()
 
-/** Only these (and what they hold) cast the sun's shadow in this world. For a wide view that follows one thing, like a
- *  drive: the shadow map covers only a few meters round it, so the hills and trees would cast shadows cut off in odd
- *  shapes at its edge. Everything still receives the caster's shadow. */
-export function onlyCasters(world: Object3D, ...roots: Object3D[]) {
-  world.userData.daylightCasters = roots
-}
-
-/** Before warmup and each draw, include new actors and material swaps. Some scenes, such as
- * the floating board games upstairs, put a second sun on a separate camera layer. */
+/** Before warmup and each draw, include new actors and material swaps. */
 export function prepareDaylight(world: Object3D, camera: Camera) {
   // (The golden look shades every toon material itself and aims its own shadows: goldenLook.ts, shadows.ts.)
   if (lightStyle(world)) return
   board.value = !!world.userData.daylightBoard
   softSun.value.copy(defaultSun)
-  const only = world.userData.daylightCasters as Object3D[] | undefined
-  if (only) for (const root of only) root.traverse((o) => casters.add(o))
   world.traverseVisible((o) => {
     if (o instanceof DirectionalLight && o.layers.test(camera.layers)) {
       // makeLights.follow moves the target every frame. Keep authored angles on the road, at sea and at night.
@@ -254,7 +228,7 @@ export function prepareDaylight(world: Object3D, camera: Camera) {
     o.receiveShadow = true
     // Clouds floating above a miniature board should never shade the entire map.
     if (board.value && !aboveBoard.has(o)) aboveBoard.set(o, o.getWorldPosition(position).y >= 1.2)
-    o.castShadow = opaque && !(board.value && aboveBoard.get(o)) && (!only || casters.has(o))
+    o.castShadow = opaque && !(board.value && aboveBoard.get(o))
   })
 }
 

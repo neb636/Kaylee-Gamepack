@@ -1,6 +1,6 @@
-// Everything that grows round the farm in the golden look (engine3d/foliage.ts): the trees on the hill, the hedges, the
+// Everything that grows round the farm (engine3d/foliage.ts): the trees on the hill, the hedges, the
 // grass on every bank and lip, the daisies, the banana plant, the bamboo and the nursery's seedlings. Real leaves, each
-// kind one shape drawn many times. (The other looks' plants are round toy shapes, in farm.ts.)
+// kind one shape drawn many times.
 import { Group, SphereGeometry, CylinderGeometry, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../../engine3d/dispose'
 import { blade, crown, daisy, limb, plant, planted, tuft, woody, type Lobe, type Spot } from '../../../../../../engine3d/foliage'

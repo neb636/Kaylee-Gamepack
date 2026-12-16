@@ -73,7 +73,7 @@ export function buildHall(bag: Bag, playFrame = false): HallBuilt {
     tiles.push(P.sphere(0.11, '#FFFFFF', { at: [x, 0.008, z], scale: [1, 0.02, 1] }, 10))
   }
   add(solid(merge(tiles), bag))
-  // (The walls and the ceiling cast no shadow in the golden look: the sun would never get in, shadows.ts.)
+  // (The walls and the ceiling cast no shadow: the sun would never get in, shadows.ts.)
   add(
     solid(
       merge([

@@ -151,7 +151,6 @@ export class BangkokMap extends Stage {
 
   constructor(renderer: WebGLRenderer, private ev: MapEvents, start: { mall: boolean; fresh: boolean }) {
     super(renderer, ev, 'sunny')
-    this.scene.userData.daylightBoard = 4.35
     this.bag.add({ dispose: mapBed() })
     const { scene, bag } = this
     this.scene.background = skyTexture(bag, ['#82C9F7', '#FFE4CE', '#F2BEDF'])

@@ -13,13 +13,11 @@ import { clamp } from '../../sdk'
 import type { Roam, Shot } from './camera'
 import type { Bag } from './dispose'
 import { merge, P, solid } from './geo'
-import { GOLDEN } from './look'
 import { knobs, type KnobScope } from '../kit/knobs'
 
-/** The sky behind the board, with an optional glow through the upper clouds. */
-export function skyTexture(bag: Bag, golden?: [string, string, string]) {
-  // (Its own sky only in the golden look, behind the scene polish flag: look.ts.)
-  const colors = GOLDEN ? golden : undefined
+/** The sky behind the board: blue to pink, or a map's own `colors` (top, middle, bottom) with a glow through the upper
+ *  clouds. */
+export function skyTexture(bag: Bag, colors?: [string, string, string]) {
   const c = document.createElement('canvas')
   c.width = colors ? 256 : 4
   c.height = 256

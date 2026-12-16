@@ -1,7 +1,7 @@
 // Shared colors, materials and lights. The daylight shader (look.ts) shades the toys in their own hues.
 import { AmbientLight, Color, DataTexture, DirectionalLight, MeshToonMaterial, NearestFilter, RGBAFormat, type ColorRepresentation, type Object3D } from 'three'
 import { TUNE } from './tune'
-import { GOLDEN, type LightStyle } from './look'
+import type { LightStyle } from './look'
 import { lighting } from './goldenLook'
 
 export const PAL = {
@@ -51,11 +51,12 @@ export function toon(color: ColorRepresentation = '#ffffff', vertexColors = fals
 
 /**
  * Ambient + sun. The sun sits on the camera's side, so what Kaylee sees is mostly lit and shadows fall on far sides.
- * `side: -1` puts the sun on the other side in the golden look (goldenLook.ts): for a world seen from the left, whose
- * shadows would fall out of sight behind things. The daylight look keeps its own angles (look.ts).
+ * With a `style` the world is drawn in the golden look (goldenLook.ts); without one, in daylight (look.ts).
+ * `side: -1` puts the golden look's sun on the other side: for a world seen from the left, whose shadows would fall out
+ * of sight behind things.
  */
 export function makeLights(parent: Object3D, style?: LightStyle, side: 1 | -1 = 1) {
-  const look = GOLDEN && style ? lighting(style) : undefined
+  const look = style ? lighting(style) : undefined
   if (look) parent.userData.lightStyle = style
   const sx = look ? side : 1
   const [x0, y0, z0] = look?.sunAt ?? [5, 10, 7]

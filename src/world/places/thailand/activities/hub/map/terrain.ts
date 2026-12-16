@@ -6,7 +6,6 @@ import { Color, DataTexture, DataUtils, Group, HalfFloatType, LinearFilter, Mesh
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, solid } from '../../../../../engine3d/geo'
 import { SUN_SHADOW, sunShadowUniforms } from '../../../../../engine3d/goldenLook'
-import { GOLDEN } from '../../../../../engine3d/look'
 import { paintedGround } from '../../../trip/ground'
 import type { Field } from './field'
 import { trayParts } from '../../../trip/sky'
@@ -275,18 +274,11 @@ const seaFragment = /* glsl */ `
     float wob = 0.014 * sin(p.x * 8.0 + uTime * 0.9) + 0.014 * sin(p.y * 9.0 - uTime * 0.7);
     float dd = d + wob;
     float blot = sin(p.x * 0.9 + uTime * 0.11) * sin(p.y * 0.75 - uTime * 0.09) + 0.4 * sin((p.x + p.y) * 2.1 + uTime * 0.05);
-    ${GOLDEN ? `
     // Follow each island's shelf, even when the board turns or the camera zooms in.
     vec3 col = mix(uShallow, uMid, smoothstep(0.045, 0.32, dd));
     col = mix(col, uDeep, smoothstep(0.3, 0.92, dd));
     // Slow swells catch the light offshore.
     col = mix(col, uLight, smoothstep(0.46, 0.83, dd) * smoothstep(0.04, 1.18, blot));
-    ` : `
-    // Three flat bands of water: pale by the beach, turquoise, then deeper blue.
-    vec3 col = dd < 0.15 ? uShallow : (dd < 0.55 ? uMid : uDeep);
-    // Slow lighter blots far out, so the open sea isn't one flat color.
-    if (dd >= 0.55 && blot > 0.5) col = uLight;
-    `}
     // Foam: a white line that breathes along every shore, and rings that drift out from it and fade.
     float edge = 0.034 + 0.014 * sin(uTime * 1.3 + p.x * 2.6 + p.y * 2.1);
     float foam = step(dd, edge);
@@ -348,8 +340,8 @@ export class Sea {
     tex.needsUpdate = true
     this.mat = bag.add(
       new ShaderMaterial({
-        // (The golden look's sun shadow falls on the sea too; otherwise these add nothing: goldenLook.ts.)
-        lights: GOLDEN,
+        // (The sun's shadow falls on the sea too: goldenLook.ts.)
+        lights: true,
         uniforms: {
           ...sunShadowUniforms(),
           uSea: { value: tex },

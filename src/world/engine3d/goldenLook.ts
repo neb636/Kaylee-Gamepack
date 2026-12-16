@@ -2,7 +2,7 @@
 // The engine shares the renderer and toon materials with other countries. Apply the
 // shader only to participating materials, never to three.js's global shader chunks.
 import { MeshToonMaterial, ShaderChunk, UniformsLib, UniformsUtils, type Material } from 'three'
-import { GOLDEN, override, shade, type LightStyle } from './look'
+import { override, shade, type LightStyle } from './look'
 
 type V3 = [number, number, number]
 
@@ -172,7 +172,7 @@ const styles: Record<LightStyle, GoldenLook> = {
   },
 }
 export const lighting = (style: LightStyle) => styles[style]
-if (GOLDEN) for (const settings of Object.values(styles)) override(settings)
+for (const settings of Object.values(styles)) override(settings)
 
 const f = (n: number) => n.toFixed(4)
 const v3 = (c: V3) => `vec3(${c.map(f).join(', ')})`
@@ -262,10 +262,9 @@ export function shadeGolden(m: Material, style: LightStyle) {
  * The material needs `lights: true` and `...sunShadowUniforms()` among its uniforms; its vertex shader SUN_SHADOW.vertexPars
  * before main and SUN_SHADOW.vertex(<the vertex's world position, a vec4>) inside it; its fragment shader
  * SUN_SHADOW.fragmentPars before main, and then `sunShadowed( color )` is the color in the sun's shadow where there is
- * one. Outside the golden look all of it is empty (and the material keeps `lights: GOLDEN`), so the daylight look draws
- * these shaders exactly as it always has.
+ * one. A shader that daylight worlds draw too takes NO_SUN_SHADOW there (water.ts): the same pieces, empty.
  */
-export const sunShadowUniforms = () => (GOLDEN ? UniformsUtils.clone(UniformsLib.lights) : {})
+export const sunShadowUniforms = () => UniformsUtils.clone(UniformsLib.lights)
 export const NO_SUN_SHADOW = {
   vertexPars: '',
   vertex: (_world: string) => '',
@@ -313,5 +312,5 @@ vec3 sunShadowed( vec3 color ) {
   }
 }
 
-export const sunShadow = (style: LightStyle) => GOLDEN ? shadowShader(styles[style]) : NO_SUN_SHADOW
+export const sunShadow = (style: LightStyle) => shadowShader(styles[style])
 export const SUN_SHADOW = sunShadow('sunny')
