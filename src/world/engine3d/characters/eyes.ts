@@ -137,7 +137,7 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   // Shared by the Great Wall tortoise and Taeng, based on the lab's amber eyes.
   tortoise: { color: '#D9781E', width: 1.05, height: 0.885, iris: 0.945, irisX: 0.22, pupil: 0.7, irisY: -0.16, hood: 0.1, cheek: 0.12, tilt: 9, spacing: 0.91, y: 0.03, lashCount: 3, lashLength: 0.7, lidLine: 0.5, rim: 0.1, shine: 0.68, lidShow: 0.15 },
   // Every dog's (2026-12-11, lookEye, tuned on the barber's spiky-hair pup): the iris and brow colors from its fur (dogEye).
-  dragon: { color: '#85421F', width: 0.935, height: 1.035, iris: 0.94, irisX: 0.18, pupil: 0.73, irisY: -0.28, hood: 0.09, cheek: 0.27, tilt: -4, lidLine: 0.64, shine: 0.73 },
+  dragon: { color: '#85421F', width: 0.935, height: 1.035, iris: 0.95, irisX: 0.04, pupil: 0.72, irisY: -0.176, hood: 0.165, cheek: 0.439, tilt: -4, lidLine: 0.64, shine: 0.73 },
   puppy: { color: '#6B3A1E', width: 0.85, height: 0.785, iris: 1.04, irisX: 0.15, pupil: 0.52, irisY: -0.28, hood: 0.2, cheek: 0, tilt: 11, spacing: 0.83 },
   // A small button eye in a large patch. The sculpted cub has its own iris and rim below.
   panda: { color: '#33201A', width: 0.8, height: 0.8, iris: 1.2, irisX: 1, pupil: 0.72, irisY: -0.15, hood: 0, cheek: 0, tilt: 0, spacing: 0.94, y: -0.02, patch: 1.25 },

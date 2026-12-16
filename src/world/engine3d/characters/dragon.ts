@@ -11,7 +11,7 @@ import { ARM_ANGLE } from './roundBody'
 
 const { smoothstep, clamp } = MathUtils
 const bell = (x: number) => Math.exp(-x * x)
-const ivory = '#FFF5DD'
+const IVORY = '#FFF5DD'
 
 // Closed cross sections along a curve. Use the same plane for the antlers,
 // the curled cheek fins and the tail so the color across a bend never twists.
@@ -82,19 +82,20 @@ function skull({ fur, light, blush }: Look) {
   })
   return skin(rows, ({ x, y, z }, i) => {
     const rose = bell((Math.abs(x) - 0.84) / 0.245) * bell((y + 0.17) / 0.176)
-    return base.clone().lerp(cream, smoothstep(29 - i, 0, 2)).lerp(pink, blush === false || z < 0 ? 0 : 1.0 * rose)
+    return base.clone().lerp(cream, smoothstep(29 - i, 0, 2)).lerp(pink, blush === false || z < 0 ? 0 : rose)
   })
 }
 
 function antler(look: Look, s: number) {
   const gold = new Color(look.cap ?? '#FFCA78')
   const shade = gold.clone().multiplyScalar(0.66)
-  const tip = gold.clone().lerp(new Color(ivory), 0.38)
+  const tip = gold.clone().lerp(new Color(IVORY), 0.38)
   function branch(w: number, fluted: boolean, ...points: V3[]) {
     const path = curve(...points.map(([x, y, z]): V3 => [s * x, y, z]))
+    const capLength = fluted ? 0.124 : 0.265
     const ridge = (t: number) => fluted && t < 0.51 ? Math.max(0, Math.cos(12 * Math.PI * t)) ** 3 : 0
     return sweep(path, fluted ? 48 : 26, 20,
-      t => w * (1 - 0.33 * t - 0.058 * ridge(t)) * Math.sqrt(1 - Math.max(0, 1 - (1 - t) / (fluted ? 0.124 : 0.265)) ** 2),
+      t => w * (1 - 0.33 * t - 0.058 * ridge(t)) * Math.sqrt(1 - Math.max(0, 1 - (1 - t) / capLength) ** 2),
       t => gold.clone().lerp(shade, ridge(t) * 0.68).lerp(tip, t * t))
   }
   return [
@@ -129,7 +130,7 @@ function snout({ fur }: Look, detail: BufferGeometry[]) {
   })
   for (const s of [-1, 1]) {
     detail.push(P.sphere(1, '#51342F', { at: [s * 0.221, 0.066, 1.274], rot: [-0.39, s * 0.39, -s * 0.42], scale: [0.038, 0.052, 0.014] }, 20))
-    detail.push(sculpt(ivory, 20, p => {
+    detail.push(sculpt(IVORY, 20, p => {
       const w = 0.055 * (1 + 0.33 * p.y)
       p.set(s * 0.199 + p.x * w, -0.189 + p.y * 0.094, 1.06 + p.z * w + 0.018 * p.y)
     }))
@@ -181,22 +182,26 @@ export function dragonHead(look: Look, { R, headY, on }: Frame) {
 // along the curved chin. Blend the two shapes with the recorded voice.
 export function dragonSmile(group: Group, R: number, bag: Bag) {
   function smile(drop: number) {
+    // Short strips follow the curvature even halfway between the two mouth shapes.
+    const strips = 9
     const rings = Array.from({ length: 35 }, (_, i) => {
       const t = Math.sin((i - 17) * Math.PI / 36)
       const x = 0.355 * t
       const h = Math.sqrt(1 - t * t)
       const top = -0.177 + 0.062 * t * t
       const low = top - drop * h
-      const tongue = Math.min(top - 0.002, low + Math.max(0, 0.125 - 0.297 * t * t))
-      const row = [top, top * 0.72 + tongue * 0.28, (top + tongue) / 2, tongue, tongue, (tongue + low) / 2, low]
+      const tongue = low + Math.max(0, 0.125 - 0.491 * t * t)
+      const row = Array.from({ length: strips + 1 }, (_, k) => MathUtils.lerp(top, tongue, k / strips))
+      row.push(tongue, (tongue + low) / 2, low)
       const point = (y: number, z: number) => new Vector3(x, y + 0.32, front(x, y) - front(0, -0.32) + z)
-      return [...row.map(y => point(y, 0.009)), ...row.reverse().map(y => point(y, -0.025))]
+      return [...row.map(y => point(y, 0.015)), ...row.reverse().map(y => point(y, -0.025))]
     })
-    return skin(rings, (_, i, j) => j >= 4 && j <= 6 && i >= 9 && i <= 25 ? '#FF8299' : '#54152D').scale(R, R, R)
+    return skin(rings, (_, i, j) => j > strips && j <= strips + 3 && Math.abs(i - 17) <= 7 ? '#FF8299' : '#54152D').scale(R, R, R)
   }
   const g = smile(0.372)
   const talking = smile(0.523)
   g.morphAttributes.position = [talking.attributes.position]
+  g.morphAttributes.normal = [talking.attributes.normal]
   talking.dispose()
   const mesh = new Mesh(bag.add(g), toon('#ffffff', true))
   group.add(mesh)
@@ -205,24 +210,32 @@ export function dragonSmile(group: Group, R: number, bag: Bag) {
 
 export function dragonBody({ height: H, fur, light, dark }: Look, round: V3) {
   // A cream bib that continues right under the chin. Round the hips and
-  // taper the shoulders into the neck; the limbs sit inside the outline.
-  const rings = Array.from({ length: 35 }, (_, i) => {
-    const y = Math.sin((i - 17) * Math.PI / 36)
+  // taper the shoulders into the neck.
+  const rings = Array.from({ length: 41 }, (_, i) => {
+    const y = Math.sin((i - 20) * Math.PI / 42)
     const r = 0.175 * (1 - 0.185 * y + 0.28 * y * y) * Math.sqrt(1 - y * y)
+    const edge = 0.86 + 0.16 * y
     return Array.from({ length: 64 }, (_, j) => {
-      const a = j * Math.PI / 32
+      // Put a column on each side of the cream bib with the same spacing all the way down.
+      const k = j - 32
+      const u = Math.abs(k)
+      const a = Math.sign(k) * (u < 12 ? edge * u / 12 : edge + (Math.PI - edge) * (u - 12) / 20)
       return new Vector3(r * Math.sin(a), 0.342 + 0.244 * y, r * 1.035 * Math.cos(a))
     })
   })
   const mint = new Color(fur)
   const cream = new Color(light)
-  const body = skin(rings, (p, _, j) => {
-    const edge = 6.8 + 2.1 * smoothstep(p.y, 0.117, 0.27) + 1.4 * smoothstep(p.y, 0.35, 0.49)
-    return mint.clone().lerp(cream, smoothstep(edge - Math.min(j, 64 - j), -0.6, 0.6))
-  }).scale(...round).scale(H, H, H)
+  const body = skin(rings, (_, _i, j) => mint.clone().lerp(cream, smoothstep(13 - Math.abs(j - 32), 0, 2))).scale(...round).scale(H, H, H)
 
-  const path = curve([0, 0.225, -0.086], [-0.061, 0.169, -0.216], [-0.22, 0.14, -0.311], [-0.34, 0.19, -0.33], [-0.383, 0.317, -0.279])
-  const radius = (t: number) => 0.099 - 0.074 * t
+  const spines = [0.47, 0.406, 0.338, 0.272].map((y, i) => {
+    const w = 0.027 + i * 0.002
+    const z = [-0.134, -0.16, -0.176, -0.18][i]
+    return fin(dark, w, [0, -w, 0], [0, w * 0.62, 0], [w, w * 1.6, 0])
+      .rotateY(Math.PI / 2).rotateX(-Math.PI / 2).translate(0, y, z).scale(...round).scale(H, H, H)
+  })
+
+  const path = curve([0, 0.225, -0.086], [-0.061, 0.169, -0.216], [-0.245, 0.134, -0.311], [-0.38, 0.181, -0.33], [-0.422, 0.307, -0.279])
+  const radius = (t: number) => 0.096 - 0.071 * t
   const tail = [sweep(path, 40, 24, radius, (_, a) => Math.cos(a) < -0.52 ? light : fur)]
   for (const t of [0.16, 0.315, 0.47, 0.625, 0.78, 0.92]) {
     const p = path.getPoint(t)
@@ -233,11 +246,11 @@ export function dragonBody({ height: H, fur, light, dark }: Look, round: V3) {
     tail.push(fin(dark, w, at(-0.98, -0.25), at(0.26, 0), at(1.3, 1.18)))
   }
   for (const k of [-1, 0, 1]) {
-    tail.push(fin(dark, k === 0 ? 0.034 : 0.025, [-0.38, 0.28, -0.291], [-0.393 + k * 0.024, 0.34, -0.268], [-0.386 + k * 0.065, 0.399 - 0.045 * Math.abs(k), -0.235]))
+    tail.push(fin(dark, k === 0 ? 0.034 : 0.025, [-0.42, 0.275, -0.291], [-0.442 + k * 0.034, 0.34 - 0.01 * Math.abs(k), -0.268], [-0.407 + k * 0.079, 0.398 - 0.055 * Math.abs(k), -0.235]))
   }
   for (const g of tail) g.scale(H, H, H)
   const tailRoot: V3 = [0, 0.225 * H, -0.086 * H]
-  return { body, tail, tailRoot }
+  return { body, spines, tail, tailRoot }
 }
 
 export function dragonArm({ height: H, fur }: Look, s: number) {
@@ -251,7 +264,7 @@ export function dragonArm({ height: H, fur }: Look, s: number) {
     const x = i * 0.033
     const y = -0.186 + Math.abs(i) * 0.01
     parts.push(P.sphere(0.024, fur, { at: [x, y, 0.084], scale: [1.02, 1.27, 1.23] }, 18))
-    parts.push(P.sphere(0.008, ivory, { at: [x, y - 0.02, 0.101], scale: [1, 1.45, 0.94] }, 12))
+    parts.push(P.sphere(0.008, IVORY, { at: [x, y - 0.02, 0.101], scale: [1, 1.45, 0.94] }, 12))
   }
   return parts.map(g => g.rotateZ(s * ARM_ANGLE).scale(H, H, H))
 }
@@ -265,7 +278,7 @@ export function dragonLeg({ height: H, chub = 1, fur }: Look, s: number) {
   for (const i of [-1, 0, 1]) {
     const z = 0.111 - Math.abs(i) * 0.013
     parts.push(sculpt(fur, 20, p => p.set(0.051 * i + 0.039 * p.x, Math.max(0, 0.034 + 0.041 * p.y), z + 0.047 * p.z)))
-    parts.push(P.sphere(0.011, ivory, { at: [0.054 * i, 0.016, z + 0.042], scale: [1, 1.39, 1.12] }, 14))
+    parts.push(P.sphere(0.011, IVORY, { at: [0.054 * i, 0.016, z + 0.042], scale: [1, 1.39, 1.12] }, 14))
   }
   for (const g of parts) g.rotateY(0.16 * s).translate(x, 0, 0).scale(H, H, H)
   const pivot: V3 = [x * H, 0.205 * H, 0]

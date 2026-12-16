@@ -72,6 +72,10 @@ pose (lean, settle); never jump between poses in one frame.
   `chub`, `open: true` for the wide grin, and the outfit. For another coat, `calfCoat` sets the horns,
   tuft and optional patch separately from the hooves (`dark`). The shirt and sleeves are separate meshes.
   Omit `outfit` to see the whole coat, as in `#/world/characters/fisher-base`. The bay adds the hat.
+- **Dou Dou is a baby dragon in 3D** (`dragon.ts`). Set `species: 'dragon'` and choose the skin (`fur`),
+  cheeks and belly (`light`), crest and tail fins (`dark`), antlers (`cap`) and inner ears (`ear`). The eyes sit
+  behind the snout. The lower lip and tongue follow the voice while the little fangs stay under the nose.
+  The Great Wall scene adds the mooncakes. The 2D Shanghai and parade puppet stays a puppy.
 - **Curly is the default 3D panda** (`panda.ts`). Set `species: 'panda'` on a look for the
   wide cheeks, brown eyes, cupped ears, shoulder band and paws on hip pivots. Use `fur` for the coat, `light` for
   the muzzle, belly and tail, `dark` for the patches and limbs, and `ear` for the inner ears. Leave out `outfit` to

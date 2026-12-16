@@ -492,8 +492,13 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     const b = geckoBody(look)
     torso.push(...b.outlined)
     torsoPlain.push(...b.plain)
-  } else if (calf || dragon) {
-    const b = dragon ? dragonBody(look, round) : calfBody(look, round)
+  } else if (dragon) {
+    const b = dragonBody(look, round)
+    torso.push(b.body, ...b.spines)
+    tail.push(...b.tail)
+    tailRoot = b.tailRoot
+  } else if (calf) {
+    const b = calfBody(look, round)
     torso.push(b.body)
     tail.push(...b.tail)
     tailRoot = b.tailRoot
