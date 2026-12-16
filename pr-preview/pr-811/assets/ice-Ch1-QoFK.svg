@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>The Ice Castle</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc2f7"/><stop offset="0.6" stop-color="#ffc9d6"/><stop offset="1" stop-color="#ffe6d2"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.55" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="0.9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <g id="block"><rect width="26" height="26" rx="5" fill="#c9e9ff"/><path d="M0 17h26v4a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5z" fill="#8ccfff"/><path d="M5 10a5 5 0 0 1 5-5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g>
+  </defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <circle cx="60" cy="64" r="52" fill="url(#glow)"/>
+
+  <!-- snowflakes -->
+  <g fill="#fff"><circle cx="14" cy="20" r="2.5"/><circle cx="102" cy="14" r="2"/><circle cx="108" cy="52" r="2.5"/><circle cx="10" cy="60" r="2"/><circle cx="30" cy="8" r="1.5"/></g>
+
+  <!-- the snow -->
+  <path d="M-2 98Q30 88 60 94T122 92V122H-2Z" fill="#fff"/>
+  <path d="M-2 110Q40 102 70 108T122 104V122H-2Z" fill="#e4ddf6"/>
+
+  <!-- the castle: two rows of ice blocks, one lit pink, one lit gold -->
+  <use href="#block" transform="translate(21 72)"/>
+  <g transform="translate(47 72)"><rect width="26" height="26" rx="5" fill="#ffc4da"/><rect x="5" y="5" width="16" height="16" rx="4" fill="#ff8fb8"/><rect x="9" y="9" width="8" height="8" rx="2.5" fill="#ffe2ee"/></g>
+  <use href="#block" transform="translate(73 72)"/>
+  <use href="#block" transform="translate(34 46)"/>
+  <g transform="translate(60 46)"><rect width="26" height="26" rx="5" fill="#fff6cc"/><rect x="5" y="5" width="16" height="16" rx="4" fill="#ffc83d"/><path d="M9 21V13a4 4 0 0 1 8 0v8z" fill="#fff6cc"/></g>
+
+  <!-- pointy tops with flags -->
+  <path d="M47 18L59 46H35Z" fill="#ff8fb8"/><path d="M47 18L59 46H49Q51 32 47 18Z" fill="#e7699c"/>
+  <path d="M73 20L85 46H61Z" fill="#b9a6f5"/><path d="M73 20L85 46H75Q77 33 73 20Z" fill="#937ee0"/>
+  <path d="M34 62L45 72H23Z" fill="#8fe3c8"/>
+  <g stroke="#6b432e" stroke-width="2" stroke-linecap="round"><path d="M47 18V8"/><path d="M73 20V10"/></g>
+  <path d="M48 8l9 3-9 3z" fill="#ffc83d"/><path d="M74 10l9 3-9 3z" fill="#ff4f9a"/>
+
+  <!-- the tiger peeking over the snow -->
+  <circle cx="96" cy="92" r="13" fill="#ff9c57"/>
+  <circle cx="86" cy="81" r="4.5" fill="#ff9c57"/><circle cx="106" cy="81" r="4.5" fill="#e57a35"/>
+  <path d="M96 92a8 7 0 0 1 9 8a11 9 0 0 1-18 0a8 7 0 0 1 9-8z" fill="#fff6ec"/>
+  <g fill="#8a5b3d"><rect x="95" y="79" width="2.5" height="6" rx="1.2"/><rect x="90.500" y="80" width="2.500" height="5" rx="1.2"/><rect x="99.500" y="80" width="2.500" height="5" rx="1.2"/></g>
+  <ellipse cx="91" cy="91" rx="1.8" ry="2.3" fill="#2b2330"/><ellipse cx="101" cy="91" rx="1.8" ry="2.3" fill="#2b2330"/>
+  <path d="M94 96q2 2 4 0" fill="none" stroke="#2b2330" stroke-width="1.6" stroke-linecap="round"/>
+  <ellipse cx="87" cy="96" rx="2.6" ry="1.6" fill="#ff8fb8" opacity="0.55"/><ellipse cx="105" cy="96" rx="2.6" ry="1.6" fill="#ff8fb8" opacity="0.55"/>
+  <path d="M82 104Q96 98 112 104V122H82Z" fill="#fff"/>
+</svg>
