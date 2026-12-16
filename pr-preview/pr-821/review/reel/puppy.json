@@ -1,0 +1,13 @@
+{
+  "kind": "reel",
+  "name": "puppy",
+  "title": "Hall kid 1 before and after",
+  "video": "puppy.mp4",
+  "gif": "puppy.gif",
+  "seconds": 7,
+  "browser": "webkit",
+  "viewport": "620x742 per character",
+  "moments": [
+    { "name": "The original and rebuilt puppies turn together", "where": "#/world/characters/hall-kid-1?zoom=1.09&pitch=3&bg=sky&yaw=-17", "seconds": 7, "fps": 24, "status": "ok" }
+  ]
+}

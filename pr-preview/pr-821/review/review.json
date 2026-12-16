@@ -1,0 +1,36 @@
+{
+  "title": "The HarborLand puppy",
+  "checkIn": "fix",
+  "kaylee": "The puppy on the slide has a cream coat, floppy ears and one caramel eye patch. You can reuse the whole puppy without a hat, collar or clothes.",
+  "questions": [],
+  "pictures": [
+    {
+      "title": "A closer look",
+      "after": "pics/puppy.png"
+    },
+    {
+      "title": "Nine expressions in the character lab",
+      "after": "pics/faces.png"
+    }
+  ],
+  "links": [
+    {
+      "label": "Turn the puppy around",
+      "hash": "#/world/characters/hall-kid-1?yaw=-20&pitch=3&zoom=1.08&bg=sky"
+    },
+    {
+      "label": "See the paw pads",
+      "hash": "#/world/characters/hall-kid-1?pose=sit&pitch=4&bg=lavender"
+    }
+  ],
+  "scenes": [
+    {
+      "label": "The racing slide",
+      "hash": "#/world/thailand/mall-trip/race?round=1"
+    },
+    {
+      "label": "The climbing frame",
+      "hash": "#/world/thailand/mall-trip/hall?from=frame"
+    }
+  ]
+}
