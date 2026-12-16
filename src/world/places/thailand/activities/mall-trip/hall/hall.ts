@@ -30,7 +30,7 @@ import { L } from '../../../lines'
 import { wearHair } from '../games/barber/mane'
 import { Racer } from '../games/race/racer'
 import { FRAME_BLOCKED, SIGN } from '../harborland/layout'
-import { chaseSign, placeSign } from '../harborland/sign'
+import { chaseSign, fontScale, placeSign } from '../harborland/sign'
 import { SOCK_COLORS, wearSocks } from '../socks'
 import { buildHall, DIM, laneY, LIT, type HallBuilt } from './build'
 import { Kid, KID_LOOK_LIST, STAFF_LOOKS, type Move } from './kids'
@@ -793,10 +793,10 @@ export class Hall extends Stage {
       const x = ((a.x + 1) / 2) * this.w
       const y = ((1 - a.y) / 2) * this.h
       const px = (Math.abs(b.x - a.x) * this.w) / 2
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`
       // As big as fits on the board: its width (about 0.6 em a bold letter) or its height.
       const perM = px / (l.w / 2)
-      el.style.fontSize = `${Math.min((perM * l.w) / (0.6 * l.text.length), perM * l.h * 0.95).toFixed(1)}px`
+      const size = Math.min((perM * l.w) / (0.6 * l.text.length), perM * l.h * 0.95)
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${fontScale(el, size).toFixed(4)})`
     })
   }
 

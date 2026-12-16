@@ -12,8 +12,8 @@ const COOL = { face: '#FFFFFF', glow: '0 0 0.025em #fff, 0 0 0.07em #B8F0FF, 0 0
 const WARM = { face: '#FFF9E6', glow: '0 0 0.025em #fff, 0 0 0.08em #FFEDB0, 0 0 0.18em #FFC64D, 0 0 0.36em rgba(255,160,40,.85)', svg: 'drop-shadow(0 0 0.02em #fff) drop-shadow(0 0 0.08em #FFE08A) drop-shadow(0 0 0.2em #FFAE33)' }
 
 const CSS = `
-.hls-ch { display: inline-block; animation: hls-on 1s calc(var(--i) * 0.065s) both; }
-.hls.chase .hls-ch { animation: hls-chase 0.62s calc(var(--i) * 0.05s) both; }
+.hls-ch { display: inline-block; animation: hls-on 1s calc(var(--i) * 0.065s) backwards; }
+.hls.chase .hls-ch { animation: hls-chase 0.62s calc(var(--i) * 0.05s) backwards; }
 @keyframes hls-on { 0% { opacity: 0.06 } 22% { opacity: 1 } 30% { opacity: 0.25 } 40% { opacity: 1 } 100% { opacity: 1 } }
 @keyframes hls-chase { 0% { transform: none; filter: brightness(1) } 35% { transform: translateY(-0.14em) scale(1.14); filter: brightness(1.6) } 100% { transform: none; filter: brightness(1) } }
 `
@@ -97,13 +97,25 @@ export function HarborSign({ ref }: { ref?: React.Ref<HTMLDivElement> }) {
     </div>
   )
   return (
-    <div ref={ref} aria-hidden className="hls" style={{ position: 'absolute', left: 0, top: 0, width: 0, height: 0, display: 'none', pointerEvents: 'none', fontFamily: "'Fredoka', system-ui, sans-serif", fontWeight: 700, zIndex: 1 }}>
+    <div ref={ref} aria-hidden className="hls" style={{ position: 'absolute', left: 0, top: 0, width: 0, height: 0, display: 'none', willChange: 'transform', pointerEvents: 'none', fontFamily: "'Fredoka', system-ui, sans-serif", fontWeight: 700, zIndex: 1 }}>
       <style>{CSS}</style>
       {at(-0.56, 0.36, 0.14, line(['M', 'E', 'G', 'A'], 0, COOL))}
       {at(0, 0.76, 0.015, line(['H', SpoutA, 'R', 'B', 'O', 'R', ShipL, 'A', 'N', 'D', Tail], 4, COOL))}
       {at(0.6, 0.33, 0.06, line(['L', DancerI, 'T', 'T', 'L', 'E', ' ', 'T', 'H', 'A', 'I', 'L', ChediA, 'N', 'D'], 15, WARM))}
     </div>
   )
+}
+
+/** Sizes words laid over the 3D world, and returns the scale to put in their transform: together they come to `px`.
+ *  A new font size makes the browser draw every letter and its glow again: on every frame of a moving camera that was
+ *  about 8 ms a frame in WebKit. So the letters are drawn a little big and the GPU shrinks that picture. They're drawn
+ *  again only when it would blur (scale over 1) or is far too big. (Their element needs `will-change: transform`.) */
+export function fontScale(el: HTMLElement, px: number) {
+  const drawn = parseFloat(el.style.fontSize) || 0
+  if (px <= drawn && px >= drawn * 0.25) return px / drawn
+  const size = Math.max(1, Math.ceil(px * 1.3))
+  el.style.fontSize = `${size}px`
+  return px / size
 }
 
 const a = new Vector3()
@@ -118,8 +130,7 @@ export function placeSign(el: HTMLElement | null, cam: Camera, w: number, h: num
   if (el.style.display !== (on ? '' : 'none')) el.style.display = on ? '' : 'none'
   if (!on) return
   const perM = (Math.abs(b.x - a.x) * w) / 2 / (SIGN.w / 2)
-  el.style.transform = `translate3d(${(((a.x + 1) / 2) * w).toFixed(1)}px, ${(((1 - a.y) / 2) * h).toFixed(1)}px, 0)`
-  el.style.fontSize = `${perM.toFixed(2)}px`
+  el.style.transform = `translate3d(${(((a.x + 1) / 2) * w).toFixed(1)}px, ${(((1 - a.y) / 2) * h).toFixed(1)}px, 0) scale(${fontScale(el, perM).toFixed(4)})`
   const o = String(Math.round(dim * 100) / 100)
   if (el.style.opacity !== o) el.style.opacity = o
 }
