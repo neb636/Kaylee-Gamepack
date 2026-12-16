@@ -1,5 +1,5 @@
 // The farm's little ambient life, nothing to do but watch: dragonflies that hover over the paddies, dart to a new spot
-// every few seconds and zip away from Kaylee when she wades near; and butterflies that flutter round the flowers at the
+// every few seconds and zip away from Kaylee when she wades near; and butterflies that flutter about at the
 // edges. Built from the same toon parts as everything else (engine3d/geo.ts).
 import { Group, Vector3 } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
@@ -20,8 +20,8 @@ interface Flier {
 
 const DRAGON = ['#7FC8F2', '#FF8FB8', '#B9A6F5']
 const BUTTER = ['#FFB3D6', '#FFE27A', '#C9B6FF']
-/** Where the butterflies flutter round (the nursery, the banana, the flowers by the boardwalk). */
-const FLOWERS: V3[] = [[-5.4, 0.6, 2.9], [-6.2, 0.7, 0.6], [6.4, 0.6, 0.2], [2.6, 0.55, 4.9]]
+/** Where the butterflies flutter round (the nursery, the banana, the boardwalk). */
+const FLUTTER: V3[] = [[-5.4, 0.6, 2.9], [-6.2, 0.7, 0.6], [6.4, 0.6, 0.2], [2.6, 0.55, 4.9]]
 
 export class FarmLife {
   root = new Group()
@@ -55,7 +55,7 @@ export class FarmLife {
       const root = new Group()
       root.add(solid(merge([P.capsule(0.01, 0.06, '#6B5A7A', { rot: [Math.PI / 2, 0, 0] })]), bag), ...wings)
       this.root.add(root)
-      const f = FLOWERS[i]
+      const f = FLUTTER[i]
       const at = new Vector3(...f)
       this.butters.push({ root, wings, at, from: at.clone(), to: at.clone(), k: 1, rest: 0, phase: Math.random() * 6 })
     }
@@ -82,9 +82,9 @@ export class FarmLife {
       if (d.k < 1) d.root.rotation.y = Math.atan2(d.to.x - d.from.x, d.to.z - d.from.z)
       d.wings.forEach((w, i) => (w.rotation.z = Math.sin(t * 60 + i) * 0.35))
     }
-    // ---- Butterflies: a lazy looping flutter round their flower, bobbing with each flap ----
+    // ---- Butterflies: a lazy looping flutter round their spot, bobbing with each flap ----
     this.butters.forEach((b, i) => {
-      const f = FLOWERS[i]
+      const f = FLUTTER[i]
       const a = t * 0.6 + b.phase
       b.root.position.set(f[0] + Math.sin(a) * 0.5, f[1] + Math.abs(Math.sin(t * 7 + b.phase)) * 0.08 + Math.sin(a * 1.7) * 0.12, f[2] + Math.sin(a * 2) * 0.3)
       b.root.rotation.y = Math.atan2(Math.cos(a) * 0.5, Math.cos(a * 2) * 0.6)

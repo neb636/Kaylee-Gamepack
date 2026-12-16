@@ -228,10 +228,10 @@ export function buildFarm(bag: Bag): Farm {
     const r = 0.38 + rnd(i, 32) * 0.22
     const at: V3 = [x, r * 0.55, 7.3 + rnd(i, 33) * 0.4]
     ground.push(P.sphere(r, leaves.over(TREES[i % 4], at, r, { scale: [1.3, 0.9, 1], near: true }), { at, scale: [1.3, 0.9, 1] }, 12))
-    if (i % 4 === 1) for (let k = 0; k < 3; k++) ground.push(P.sphere(0.06, ['#FF8FB8', '#FFFFFF', '#FFE27A'][(i + k) % 3], { at: [x - 0.25 + k * 0.25, r * 1.05, 7.3 + r * 0.6] }, 6))
   }
-  // Grass tufts and little flowers on the grass round about.
+  // Grass tufts on the grass round about.
   for (let i = 0; i < 70; i++) {
+    if (i % 3 === 0) continue // every third spot stays bare
     const x = -7.5 + rnd(i, 5) * 15
     const z = HILL_Z + 0.2 + rnd(i, 6) * (6.2 - HILL_Z)
     if (Math.abs(x) < FARM.x + 0.15 && z > FARM.back - 0.1 && z < BOARDWALK.z1 + 0.15) {
@@ -240,15 +240,7 @@ export function buildFarm(bag: Bag): Farm {
     }
     if (inTerrace(x, z, 0.2)) continue
     const top = z < RISER_Z ? RISE : 0
-    if (i % 3 === 0) {
-      const c = ['#FF8FB8', '#FFFFFF', '#FFE27A', '#E2B6FF'][i % 4]
-      for (let k = 0; k < 5; k++) {
-        const a = (k / 5) * Math.PI * 2
-        ground.push(P.sphere(0.035, c, { at: [x + Math.cos(a) * 0.04, top + 0.05, z + Math.sin(a) * 0.04], scale: [1, 0.5, 1] }, 6))
-      }
-      ground.push(P.sphere(0.025, '#FFC83D', { at: [x, top + 0.06, z] }, 6))
-      ground.push(P.cyl(0.008, 0.008, 0.05, '#5FB47E', { at: [x, top + 0.025, z] }, 4))
-    } else for (let k = 0; k < 3; k++) ground.push(P.cone(0.035, 0.14 + k * 0.03, k ? '#6FBF6A' : '#5FAE60', { at: [x + (k - 1) * 0.04, top + 0.06, z + (k % 2) * 0.03], rot: [(k - 1) * 0.25, 0, (k - 1) * 0.3] }, 4))
+    for (let k = 0; k < 3; k++) ground.push(P.cone(0.035, 0.14 + k * 0.03, k ? '#6FBF6A' : '#5FAE60', { at: [x + (k - 1) * 0.04, top + 0.06, z + (k % 2) * 0.03], rot: [(k - 1) * 0.25, 0, (k - 1) * 0.3] }, 4))
   }
   root.add(solid(merge(ground), bag))
   // Soft patches of lighter and darker grass round the farm, so the flat ground isn't all one green (paint).
@@ -569,7 +561,7 @@ export function buildFarm(bag: Bag): Farm {
   const frog = buildFrog(bag)
   root.add(frog.root)
 
-  // ---- A bamboo fence along the back of the farm, bushes and flowers along the hill's foot ----
+  // ---- A bamboo fence along the back of the farm, bushes along the hill's foot ----
   const fence: BufferGeometry[] = []
   for (const [x0, x1] of [[-FARM.x - 1.4, -0.45], [0.45, FARM.x + 0.4]]) {
     for (let x = x0; x <= x1 + 1e-3; x += 0.9) fence.push(P.cyl(0.04, 0.045, 0.62, '#B9A26A', { at: [x, RISE + 0.3, HILL_Z + 0.12] }, 7), P.cyl(0.05, 0.05, 0.03, '#9C8752', { at: [x, RISE + 0.62, HILL_Z + 0.12] }, 7))
@@ -584,7 +576,6 @@ export function buildFarm(bag: Bag): Farm {
     const big: V3 = [x, y + r * 0.6, z]
     const small: V3 = [x + r * 0.6, y + r * 0.45, z + 0.1]
     fence.push(P.sphere(r, leaves.over(TREES[i % 4], big, r, { scale: [1.3, 0.9, 1] }), { at: big, scale: [1.3, 0.9, 1] }, 12), P.sphere(r * 0.7, leaves.over(TREES[(i + 2) % 4], small, r * 0.7, { scale: [1.2, 0.85, 1] }), { at: small, scale: [1.2, 0.85, 1] }, 10))
-    if (i % 3 === 0) for (let k = 0; k < 3; k++) fence.push(P.sphere(0.06, ['#FF8FB8', '#FFFFFF', '#FFE27A'][(i + k) % 3], { at: [x - r * 0.4 + k * 0.25, y + r * 1.05, z + r * 0.55] }, 6))
   }
   root.add(solid(merge(fence), bag))
 

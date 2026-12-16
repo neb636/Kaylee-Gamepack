@@ -97,9 +97,6 @@ export function buildDeck(bag: Bag): Deck {
       ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => P.cyl(0.018, 0.022, s[1] - 0.05, WOOD_DARK, { at: [s[0] + a * 0.1, (s[1] - 0.05) / 2, s[2] + b * 0.1], rot: [b * 0.08, 0, -a * 0.08] }, 6)),
       P.torus(0.12, 0.012, WOOD_DARK, { at: [s[0], s[1] * 0.45, s[2]], rot: [Math.PI / 2, 0, 0] }),
     ]),
-    // A pot of orchids on the railing post.
-    P.cyl(0.09, 0.07, 0.14, '#E59A6E', { at: [-1.85, 1.07, RAIL_Z] }, 10),
-    ...[0, 1, 2].map((k) => P.sphere(0.05, k === 1 ? PAL.hotpink : '#E8A6F2', { at: [-1.85 + (k - 1) * 0.06, 1.22 + (k % 2) * 0.05, RAIL_Z + 0.02], scale: [1, 0.7, 0.5] }, 8)),
   ]
   root.add(solid(merge(parts), bag))
   // ---- The wind chime, hanging from the roof's edge ----
