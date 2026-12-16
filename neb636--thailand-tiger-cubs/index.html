@@ -46,20 +46,27 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <figcaption>Before · Fox, bear and pony · 14 s</figcaption></figure>
 <h2>Pictures</h2><div class="pics"><figure class="solo"><img src="pics/pizza.jpg" alt="At the pizza table" loading="lazy">
 <figcaption><b>At the pizza table</b>: I pulled the camera back a little so you can see the server’s face when she bows.</figcaption></figure></div>
-
+<h2>Hear the script</h2><div class="card"><h3>Thailand › Nan › Cup</h3>
+<p class="meta">51 lines (1 new) · 113 s of talk · her name 0× · 6 flagged</p>
+<audio controls preload="metadata" src="table-read/thailand-nan-cup.mp3"></audio>
+<p><a href="table-read/thailand-nan-cup.html">Read along: who says what, and when</a></p></div>
+<div class="card"><h3>Thailand › Mall › Pizza</h3>
+<p class="meta">25 lines · 40 s of talk · her name 0× · 1 flagged</p>
+<audio controls preload="metadata" src="table-read/thailand-mall-pizza.mp3"></audio>
+<p><a href="table-read/thailand-mall-pizza.html">Read along: who says what, and when</a></p></div>
 <h2>Listen</h2><div class="card listen"><h3>Moon at the Mountain Cup</h3>
 <audio controls preload="metadata" src="sfx/tiger.mp3"></audio>
 <ol class="meta"><li><button class="cue" data-at="0" data-end="0.83"><span class="t">0:00–0:00</span> Moon’s little mew</button></li></ol></div>
 
 <h2>New vs live</h2><p class="meta">Play a scene for 5 seconds or more, with some dragging and tapping, then come back: how it ran shows here. Live is optional.</p>
 <div class="card scene" data-hash="#/world/thailand/mall-trip/menu"><h3>The Pizza Company</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/mall-trip/menu">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=0#/world/thailand/mall-trip/menu">Play live<b class="fps" data-side="live"></b></a></div>
+<div class="two"><a class="pill" href="../#/world/thailand/mall-trip/menu">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=823#/world/thailand/mall-trip/menu">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div>
 <div class="card scene" data-hash="#/world/thailand/nan-trip/cup"><h3>Moon at the Mountain Cup</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/nan-trip/cup">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=0#/world/thailand/nan-trip/cup">Play live<b class="fps" data-side="live"></b></a></div>
+<div class="two"><a class="pill" href="../#/world/thailand/nan-trip/cup">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=823#/world/thailand/nan-trip/cup">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div>
 <div class="card scene" data-hash="#/world/thailand/mall-trip/race?round=2"><h3>The yellow dress on the racing slide</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/mall-trip/race?round=2">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=0#/world/thailand/mall-trip/race?round=2">Play live<b class="fps" data-side="live"></b></a></div>
+<div class="two"><a class="pill" href="../#/world/thailand/mall-trip/race?round=2">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=823#/world/thailand/mall-trip/race?round=2">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div>
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/characters/moon?lineup=server,moon,hall-kid-2&amp;pitch=3">See all three together</a> <a class="pill" href="../#/world/characters/moon?spin=1&amp;secs=8&amp;pitch=4">Turn Moon around</a></p>
 </main>
@@ -124,7 +131,7 @@ document.getElementById('copy')?.addEventListener('click',async()=>{
 }
 let commit=''
 const fill=()=>{let all=[];try{const v=JSON.parse(localStorage.getItem('gamepack.perf')||'[]');if(Array.isArray(v))all=v}catch{}
-  document.querySelectorAll('.scene').forEach(c=>{const r=compareScene(all,c.dataset.hash,"pr-0",commit)
+  document.querySelectorAll('.scene').forEach(c=>{const r=compareScene(all,c.dataset.hash,"pr-823",commit)
     for(const side of ['pr','live']){const b=c.querySelector('[data-side='+side+']');if(b)b.textContent=r[side]?Math.round(r[side].fps)+' fps':''}
     const old=r.live&&Date.now()-r.live.at>864e5?' (live from '+new Date(r.live.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})+')':''
     const p=c.querySelector('.say');p.textContent=r.say?r.say[0].toUpperCase()+r.say.slice(1)+old:'';p.classList.toggle('warn',r.worse)})}

@@ -1,0 +1,1042 @@
+{
+  "kind": "table-read",
+  "place": "thailand",
+  "group": "nan.cup",
+  "title": "Thailand › Nan › Cup",
+  "intro": "The Nan Mountain Cup (activities/nan-trip/cup/, plan: nan-cup.md in git history): a kart race on three mountain tracks against three Nan locals (cast.json): Grandma Taeng the tortoise, Pao the hornbill postman and Moon the tiger honey seller. Sparkle says what's new and counts down in Thai; the rivals tease, bump and are good sports in their own voices; Mom and Dad cheer from the grandstand. Kaylee never talks: she giggles.",
+  "page": "thailand-nan-cup.html",
+  "audio": "thailand-nan-cup.mp3",
+  "lines": 51,
+  "seconds": 113,
+  "missing": 0,
+  "names": 0,
+  "flags": [
+    {
+      "key": "nan.cup.taeng.0",
+      "text": "Sawasdee ka! I won three Cups!",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "nan.cup.pao.0",
+      "text": "Sawasdee krap! Ready?",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "nan.cup.facts.pao",
+      "text": "Hornbills have a big helmet on their beak.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "nan.cup.facts.moon",
+      "text": "Stripes help tigers hide.",
+      "flags": [
+        "changed"
+      ],
+      "was": "Sun bears are the smallest bears."
+    },
+    {
+      "key": "nan.cup.start.touch",
+      "text": "Hold your finger on the road to go.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "nan.cup.cup.touch",
+      "text": "The Nan Mountain Cup. Tap it.",
+      "flags": [
+        "long"
+      ]
+    },
+    {
+      "key": "nan.cup.cup.mouse",
+      "text": "The Nan Mountain Cup. Click it.",
+      "flags": [
+        "long"
+      ]
+    }
+  ],
+  "script": [
+    {
+      "path": [
+        "nan",
+        "cup",
+        "arrive"
+      ],
+      "text": "Look! A race!",
+      "voice": "nick",
+      "key": "nan.cup.arrive",
+      "part": "nan › cup",
+      "when": "Dad, as the city road pulls in at the race ground.",
+      "ms": 1464,
+      "flags": [],
+      "span": [
+        0,
+        1.41
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "board",
+        "touch"
+      ],
+      "text": "Tap a track to race.",
+      "voice": "sparkle",
+      "key": "nan.cup.board.touch",
+      "part": "nan › cup › board",
+      "when": "Sparkle at the board, the first time this visit (and the stuck hint, glow first).",
+      "ms": 1861,
+      "flags": [],
+      "span": [
+        3.03,
+        4.89
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "board",
+        "mouse"
+      ],
+      "text": "Click a track to race.",
+      "voice": "sparkle",
+      "key": "nan.cup.board.mouse",
+      "part": "nan › cup › board",
+      "when": "",
+      "ms": 2134,
+      "flags": [],
+      "span": [
+        5.24,
+        7.38
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "taeng",
+        "0"
+      ],
+      "text": "Sawasdee ka! I won three Cups!",
+      "voice": "taeng",
+      "key": "nan.cup.taeng.0",
+      "part": "nan › cup › taeng",
+      "when": "Tap a rival on the board or the podium (each in turn).",
+      "ms": 4296,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        9,
+        13.22
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "taeng",
+        "1"
+      ],
+      "text": "Oh! Is it time?",
+      "voice": "taeng",
+      "key": "nan.cup.taeng.1",
+      "part": "nan › cup › taeng",
+      "when": "",
+      "ms": 2400,
+      "flags": [],
+      "span": [
+        13.57,
+        15.92
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "taeng",
+        "2"
+      ],
+      "text": "My husband built my kart!",
+      "voice": "taeng",
+      "key": "nan.cup.taeng.2",
+      "part": "nan › cup › taeng",
+      "when": "",
+      "ms": 2880,
+      "flags": [],
+      "span": [
+        16.27,
+        19.09
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "pao",
+        "0"
+      ],
+      "text": "Sawasdee krap! Ready?",
+      "voice": "pao",
+      "key": "nan.cup.pao.0",
+      "part": "nan › cup › pao",
+      "when": "",
+      "ms": 3072,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        20.71,
+        23.73
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "pao",
+        "1"
+      ],
+      "text": "Special delivery! Ha ha!",
+      "voice": "pao",
+      "key": "nan.cup.pao.1",
+      "part": "nan › cup › pao",
+      "when": "",
+      "ms": 2352,
+      "flags": [],
+      "span": [
+        24.08,
+        26.38
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "pao",
+        "2"
+      ],
+      "text": "Up the mountain every day!",
+      "voice": "pao",
+      "key": "nan.cup.pao.2",
+      "part": "nan › cup › pao",
+      "when": "",
+      "ms": 2112,
+      "flags": [],
+      "span": [
+        26.73,
+        28.78
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "moon",
+        "0"
+      ],
+      "text": "Sawasdee ka! Want some honey?",
+      "voice": "moon",
+      "key": "nan.cup.moon.0",
+      "part": "nan › cup › moon",
+      "when": "",
+      "ms": 2822,
+      "flags": [],
+      "span": [
+        30.4,
+        33.22
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "moon",
+        "1"
+      ],
+      "text": "Shoo, bee! Shoo!",
+      "voice": "moon",
+      "key": "nan.cup.moon.1",
+      "part": "nan › cup › moon",
+      "when": "",
+      "ms": 2763,
+      "flags": [],
+      "span": [
+        33.57,
+        36.34
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "moon",
+        "2"
+      ],
+      "text": "I love the straight bits!",
+      "voice": "moon",
+      "key": "nan.cup.moon.2",
+      "part": "nan › cup › moon",
+      "when": "",
+      "ms": 2044,
+      "flags": [],
+      "span": [
+        36.69,
+        38.73
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "facts",
+        "taeng"
+      ],
+      "text": "Tortoises can live to be more than a hundred.",
+      "voice": "sparkle",
+      "key": "nan.cup.facts.taeng",
+      "part": "nan › cup › facts",
+      "when": "The first time she pokes each rival this visit, after their line, Sparkle's fact.",
+      "ms": 2730,
+      "flags": [],
+      "span": [
+        40.35,
+        43.08
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "facts",
+        "pao"
+      ],
+      "text": "Hornbills have a big helmet on their beak.",
+      "voice": "sparkle",
+      "key": "nan.cup.facts.pao",
+      "part": "nan › cup › facts",
+      "when": "The first time she pokes each rival this visit, after their line, Sparkle's fact.",
+      "ms": 3545,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        43.43,
+        46.98
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "facts",
+        "moon"
+      ],
+      "text": "Stripes help tigers hide.",
+      "voice": "sparkle",
+      "key": "nan.cup.facts.moon",
+      "part": "nan › cup › facts",
+      "when": "The first time she pokes each rival this visit, after their line, Sparkle's fact.",
+      "ms": 2325,
+      "flags": [
+        "changed"
+      ],
+      "was": "Sun bears are the smallest bears.",
+      "span": [
+        47.33,
+        49.66
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "tease",
+        "forest"
+      ],
+      "text": "Vroom! Here I go!",
+      "voice": "moon",
+      "key": "nan.cup.tease.forest",
+      "part": "nan › cup › tease",
+      "when": "The race: the home rival's tease on the grid, Sparkle's one instruction (her first race), the lights in Thai.",
+      "ms": 2129,
+      "flags": [],
+      "span": [
+        51.28,
+        53.41
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "tease",
+        "steps"
+      ],
+      "text": "Race you down the hill!",
+      "voice": "taeng",
+      "key": "nan.cup.tease.steps",
+      "part": "nan › cup › tease",
+      "when": "The race: the home rival's tease on the grid, Sparkle's one instruction (her first race), the lights in Thai.",
+      "ms": 1944,
+      "flags": [],
+      "span": [
+        53.76,
+        55.65
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "tease",
+        "cloud"
+      ],
+      "text": "Up, up, into the clouds!",
+      "voice": "pao",
+      "key": "nan.cup.tease.cloud",
+      "part": "nan › cup › tease",
+      "when": "The race: the home rival's tease on the grid, Sparkle's one instruction (her first race), the lights in Thai.",
+      "ms": 2184,
+      "flags": [],
+      "span": [
+        56,
+        58.14
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "start",
+        "touch"
+      ],
+      "text": "Hold your finger on the road to go.",
+      "voice": "sparkle",
+      "key": "nan.cup.start.touch",
+      "part": "nan › cup › start",
+      "when": "",
+      "ms": 3225,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        59.76,
+        62.98
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "start",
+        "mouse"
+      ],
+      "text": "Click and hold on the road to go.",
+      "voice": "sparkle",
+      "key": "nan.cup.start.mouse",
+      "part": "nan › cup › start",
+      "when": "",
+      "ms": 2877,
+      "flags": [],
+      "span": [
+        63.33,
+        66.21
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "count",
+        "0"
+      ],
+      "text": "Sahm.",
+      "voice": "sparkle",
+      "key": "nan.cup.count.0",
+      "part": "nan › cup › count",
+      "when": "",
+      "ms": 682,
+      "flags": [],
+      "span": [
+        67.83,
+        68.51
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "count",
+        "1"
+      ],
+      "text": "Song.",
+      "voice": "sparkle",
+      "key": "nan.cup.count.1",
+      "part": "nan › cup › count",
+      "when": "",
+      "ms": 881,
+      "flags": [],
+      "span": [
+        68.86,
+        69.74
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "count",
+        "2"
+      ],
+      "text": "Neung.",
+      "voice": "sparkle",
+      "key": "nan.cup.count.2",
+      "part": "nan › cup › count",
+      "when": "",
+      "ms": 726,
+      "flags": [],
+      "span": [
+        70.09,
+        70.82
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "count",
+        "3"
+      ],
+      "text": "Go.",
+      "voice": "sparkle",
+      "key": "nan.cup.count.3",
+      "part": "nan › cup › count",
+      "when": "Sparkle's countdown (3, 2, 1, go).",
+      "ms": 607,
+      "flags": [],
+      "span": [
+        71.17,
+        71.77
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "boing"
+      ],
+      "text": "Boing. A bouncy mushroom.",
+      "voice": "sparkle",
+      "key": "nan.cup.boing",
+      "part": "nan › cup",
+      "when": "",
+      "ms": 2928,
+      "flags": [],
+      "span": [
+        73.39,
+        76.32
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "mud"
+      ],
+      "text": "Splash. Mud makes you fast.",
+      "voice": "sparkle",
+      "key": "nan.cup.mud",
+      "part": "nan › cup",
+      "when": "",
+      "ms": 2910,
+      "flags": [],
+      "span": [
+        76.67,
+        79.58
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "cloud"
+      ],
+      "text": "Follow the lanterns.",
+      "voice": "sparkle",
+      "key": "nan.cup.cloud",
+      "part": "nan › cup",
+      "when": "",
+      "ms": 1735,
+      "flags": [],
+      "span": [
+        79.93,
+        81.66
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "hint",
+        "touch"
+      ],
+      "text": "Hold your finger on the road.",
+      "voice": "sparkle",
+      "key": "nan.cup.hint.touch",
+      "part": "nan › cup › hint",
+      "when": "",
+      "ms": 2579,
+      "flags": [],
+      "span": [
+        83.29,
+        85.87
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "hint",
+        "mouse"
+      ],
+      "text": "Click and hold on the road.",
+      "voice": "sparkle",
+      "key": "nan.cup.hint.mouse",
+      "part": "nan › cup › hint",
+      "when": "",
+      "ms": 2108,
+      "flags": [],
+      "span": [
+        86.22,
+        88.33
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "bump",
+        "taeng"
+      ],
+      "text": "Oh my!",
+      "voice": "taeng",
+      "key": "nan.cup.bump.taeng",
+      "part": "nan › cup › bump",
+      "when": "",
+      "ms": 1272,
+      "flags": [],
+      "span": [
+        89.95,
+        91.16
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "bump",
+        "pao"
+      ],
+      "text": "Hey! My letters!",
+      "voice": "pao",
+      "key": "nan.cup.bump.pao",
+      "part": "nan › cup › bump",
+      "when": "",
+      "ms": 1800,
+      "flags": [],
+      "span": [
+        91.51,
+        93.25
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "bump",
+        "moon"
+      ],
+      "text": "Hey! My honey!",
+      "voice": "moon",
+      "key": "nan.cup.bump.moon",
+      "part": "nan › cup › bump",
+      "when": "",
+      "ms": 1653,
+      "flags": [],
+      "span": [
+        93.6,
+        95.25
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "final"
+      ],
+      "text": "Nearly there.",
+      "voice": "sparkle",
+      "key": "nan.cup.final",
+      "part": "nan › cup",
+      "when": "",
+      "ms": 1003,
+      "flags": [],
+      "span": [
+        96.87,
+        97.88
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "win"
+      ],
+      "text": "First place.",
+      "voice": "sparkle",
+      "key": "nan.cup.win",
+      "part": "nan › cup",
+      "when": "She wins (in turn); Dad lands head first; a kid cheers.",
+      "ms": 1174,
+      "flags": [],
+      "span": [
+        98.23,
+        99.4
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "close"
+      ],
+      "text": "So close. Second place.",
+      "voice": "sparkle",
+      "key": "nan.cup.close",
+      "part": "nan › cup",
+      "when": "",
+      "ms": 2827,
+      "flags": [],
+      "span": [
+        99.75,
+        102.58
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "gold",
+        "0"
+      ],
+      "text": "Gold! Woo hoo!",
+      "voice": "nick",
+      "key": "nan.cup.gold.0",
+      "part": "nan › cup › gold",
+      "when": "",
+      "ms": 2112,
+      "flags": [],
+      "span": [
+        104.2,
+        106.25
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "gold",
+        "1"
+      ],
+      "text": "You won, sweetie!",
+      "voice": "ji",
+      "key": "nan.cup.gold.1",
+      "part": "nan › cup › gold",
+      "when": "",
+      "ms": 1560,
+      "flags": [],
+      "span": [
+        106.6,
+        108.1
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "good",
+        "taeng"
+      ],
+      "text": "Oh my! So fast, dear!",
+      "voice": "taeng",
+      "key": "nan.cup.good.taeng",
+      "part": "nan › cup › good",
+      "when": "",
+      "ms": 2544,
+      "flags": [],
+      "span": [
+        109.72,
+        112.19
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "good",
+        "pao"
+      ],
+      "text": "You beat me up my mountain!",
+      "voice": "pao",
+      "key": "nan.cup.good.pao",
+      "part": "nan › cup › good",
+      "when": "",
+      "ms": 2112,
+      "flags": [],
+      "span": [
+        112.54,
+        114.6
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "good",
+        "moon"
+      ],
+      "text": "Wow! You beat me!",
+      "voice": "moon",
+      "key": "nan.cup.good.moon",
+      "part": "nan › cup › good",
+      "when": "",
+      "ms": 2129,
+      "flags": [],
+      "span": [
+        114.96,
+        117.09
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "five",
+        "touch"
+      ],
+      "text": "Tap the winner for a high five.",
+      "voice": "sparkle",
+      "key": "nan.cup.five.touch",
+      "part": "nan › cup › five",
+      "when": "",
+      "ms": 2580,
+      "flags": [],
+      "span": [
+        118.71,
+        121.29
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "five",
+        "mouse"
+      ],
+      "text": "Click the winner for a high five.",
+      "voice": "sparkle",
+      "key": "nan.cup.five.mouse",
+      "part": "nan › cup › five",
+      "when": "",
+      "ms": 2061,
+      "flags": [],
+      "span": [
+        121.64,
+        123.7
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "gift",
+        "taeng"
+      ],
+      "text": "My lucky ribbon, for you!",
+      "voice": "taeng",
+      "key": "nan.cup.gift.taeng",
+      "part": "nan › cup › gift",
+      "when": "",
+      "ms": 2616,
+      "flags": [],
+      "span": [
+        125.32,
+        127.88
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "gift",
+        "pao"
+      ],
+      "text": "Well driven! Have a feather!",
+      "voice": "pao",
+      "key": "nan.cup.gift.pao",
+      "part": "nan › cup › gift",
+      "when": "",
+      "ms": 2424,
+      "flags": [],
+      "span": [
+        128.23,
+        130.59
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "gift",
+        "moon"
+      ],
+      "text": "Great race! A honey sticker for you!",
+      "voice": "moon",
+      "key": "nan.cup.gift.moon",
+      "part": "nan › cup › gift",
+      "when": "",
+      "ms": 2878,
+      "flags": [],
+      "span": [
+        130.94,
+        133.81
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "silver"
+      ],
+      "text": "Next race, sweetie!",
+      "voice": "ji",
+      "key": "nan.cup.silver",
+      "part": "nan › cup",
+      "when": "",
+      "ms": 1752,
+      "flags": [],
+      "span": [
+        135.43,
+        137.14
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "cup",
+        "touch"
+      ],
+      "text": "The Nan Mountain Cup. Tap it.",
+      "voice": "sparkle",
+      "key": "nan.cup.cup.touch",
+      "part": "nan › cup › cup",
+      "when": "",
+      "ms": 3155,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        138.76,
+        141.91
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "cup",
+        "mouse"
+      ],
+      "text": "The Nan Mountain Cup. Click it.",
+      "voice": "sparkle",
+      "key": "nan.cup.cup.mouse",
+      "part": "nan › cup › cup",
+      "when": "",
+      "ms": 3091,
+      "flags": [
+        "long"
+      ],
+      "span": [
+        142.26,
+        145.35
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "champion"
+      ],
+      "text": "You are the Nan Mountain Cup champion.",
+      "voice": "sparkle",
+      "key": "nan.cup.champion",
+      "part": "nan › cup",
+      "when": "",
+      "ms": 2839,
+      "flags": [],
+      "span": [
+        146.97,
+        149.82
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "lift",
+        "0"
+      ],
+      "text": "Champion!",
+      "voice": "nick",
+      "key": "nan.cup.lift.0",
+      "part": "nan › cup › lift",
+      "when": "Muay Thai (games/boxing/): a bout with Dad.",
+      "ms": 792,
+      "flags": [],
+      "span": [
+        151.44,
+        152.17
+      ]
+    },
+    {
+      "path": [
+        "nan",
+        "cup",
+        "lift",
+        "1"
+      ],
+      "text": "Smile, champion!",
+      "voice": "ji",
+      "key": "nan.cup.lift.1",
+      "part": "nan › cup › lift",
+      "when": "",
+      "ms": 1872,
+      "flags": [],
+      "span": [
+        152.52,
+        154.32
+      ]
+    }
+  ]
+}
