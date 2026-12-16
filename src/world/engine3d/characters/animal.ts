@@ -14,6 +14,7 @@ import { bake, blobShadow, P, solid, solidMix, type PartOpts, type V3 } from '..
 import { canGlow } from '../glow'
 import { expressiveMouth } from './mouth'
 import { pandaArm, pandaBody, pandaFrame, pandaHead, pandaLeg } from './panda'
+import { PUPPY_LIP_ANGLE, puppyArm, puppyBody, puppyFrame, puppyHead, puppyLeg } from './puppy'
 import { roundSleeve, roundTop } from './roundBody'
 import { calfArm, calfBody, calfFrame, calfHead, calfLeg, CALF_GRIN_TILT } from './buffaloCalf'
 import { dragonArm, dragonBody, dragonFrame, dragonHead, dragonLeg, dragonSmile } from './dragon'
@@ -57,6 +58,8 @@ export interface Rig {
   speech?: Talker
   armL: Group
   armR: Group
+  /** Scale the angle of raised arms in group poses to keep paws clear of wide cheeks and ears. */
+  armLiftScale?: number
   /** Sample a model-authored wave from rest (0) through its return to rest (1). */
   wave?: (progress: number) => void
   /** A sculpted face can pose its features together from the filtered voice level. */
@@ -74,7 +77,7 @@ export interface Rig {
   face: { R: number; headY: number; mouth: V3 }
   /** How a blink shows when squashing `eyes` doesn't (the modelled Kaylee's lids, model.ts): 1 open .. 0.1 shut. */
   blink?: (open: number) => void
-  /** Legs on their own hip pivots (the modelled toys, panda cub, dragon and buffalo calf): they stride as she walks and reach forward when she sits. */
+  /** Legs on their own hip pivots (the modelled toys, panda cub, puppy, dragon and buffalo calf): they stride as she walks and reach forward when she sits. */
   legL?: Group
   legR?: Group
   /** Things to wear made for this rig's own shape, when it isn't the code-built one (the modelled Kaylee). */
@@ -166,6 +169,7 @@ function frameOf(look: Look, eye = eyeProps(lookEye(look), look.species)): Frame
   if (look.species === 'hen') return henFrame(look, eye)
   if (look.species === 'dragon') return dragonFrame(look, eye)
   if (isPandaCub(look)) return pandaFrame(look, eye)
+  if (look.species === 'puppy' && look.sculpted) return puppyFrame(look, eye)
   if (look.species === 'buffalo' && look.sculpted) return calfFrame(look, eye)
   // (tortoise.ts: a sculpted tortoise's head is wide and low on a neck, so its frame follows its real face.)
   if (look.species === 'tortoise' && look.sculpted) return tortoiseFrame(look, eye)
@@ -405,6 +409,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const pony = look.species === 'pony'
   const panda = isPandaCub(look)
   const dragon = look.species === 'dragon'
+  const puppy = look.species === 'puppy' && !!look.sculpted
   const calf = look.species === 'buffalo' && !!look.sculpted
   /** A tortoise built whole in tortoise.ts (`sculpted`): its own body, shell, arms and head; the clothes are the rig's. */
   const shelled = look.species === 'tortoise' && !!look.sculpted
@@ -497,8 +502,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     torso.push(b.body, ...b.spines)
     tail.push(...b.tail)
     tailRoot = b.tailRoot
-  } else if (calf) {
-    const b = calfBody(look, round)
+  } else if (calf || puppy) {
+    const b = puppy ? puppyBody(look, round) : calfBody(look, round)
     torso.push(b.body)
     tail.push(...b.tail)
     tailRoot = b.tailRoot
@@ -686,6 +691,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       if (dragon) parts.push(...dragonArm(look, s))
       else if (calf) parts.push(...calfArm(look, s))
       else if (panda) parts.push(pandaArm(look, s))
+      else if (puppy) parts.push(puppyArm(look, s))
       else if (pony) parts.push(...ponyArm(look, s))
       else {
         const armColor = look.species === 'panda' ? look.dark : look.fur
@@ -825,6 +831,15 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       break
     }
     case 'puppy': {
+      if (puppy) {
+        const face = puppyHead(look, f)
+        head.push(...face.head)
+        headPlain.push(...face.detail)
+        rest.push(...face.rest)
+        mouthAt = face.mouth
+        standard = true
+        break
+      }
       head.push(P.sphere(R, look.fur, { at: [0, headY, 0], scale: [1.08, 1, 1] }, 26))
       head.push(P.sphere(0.44 * R, look.light, { at: [0, headY - 0.36 * R, 0.66 * R], scale: [1.15, 0.72, 0.75] }))
       head.push(P.sphere(0.14 * R, look.dark, { at: [0, headY - 0.18 * R, 1.0 * R], scale: [1.35, 0.9, 0.8] }))
@@ -1405,10 +1420,10 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   }
   let legL: Group | undefined
   let legR: Group | undefined
-  if (panda || calf || dragon) {
+  if (panda || calf || dragon || puppy) {
     const leg = (s: number) => {
-      if (calf || dragon) {
-        const { parts, pivot } = dragon ? dragonLeg(look, s) : calfLeg(look, s)
+      if (calf || dragon || puppy) {
+        const { parts, pivot } = dragon ? dragonLeg(look, s) : puppy ? puppyLeg(look, s) : calfLeg(look, s)
         return pivoted(parts, pivot, bag)
       }
       const { foot, detail, pivot } = pandaLeg(look, s)
@@ -1447,6 +1462,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     talk.position.z -= 0.025 * R
   }
   if (pony || panda || calf) talk.rotation.x = 0.42
+  if (puppy) mouthGroup.rotation.x = talk.rotation.x = PUPPY_LIP_ANGLE
   talk.scale.setScalar(0.001)
   talk.visible = false
   // Lay both mouth poses along the slope below the moose's nostrils.
@@ -1455,7 +1471,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   let expression: Rig['expression']
   if (calf && look.open && !look.smile) mouthGroup.rotation.x = CALF_GRIN_TILT
   // A long muzzle needs a shorter stretch to keep the open mouth on the chin.
-  if ((pony || calf) && look.open) expression = (level) => void (mouthGroup.scale.y = 1 + 0.45 * level)
+  if ((pony || calf || puppy) && look.open) expression = (level) => void (mouthGroup.scale.y = 1 + (puppy ? 0.29 : 0.45) * level)
   if (dragon) expression = dragonSmile(mouthGroup, R, bag)
   if (look.species === 'beaver') {
     expression = (level) => {
@@ -1527,13 +1543,15 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   }
   // On a wide-cheeked animal the wave goes out to the side and a little forward, clear of them, and
   // the other arm lifts a touch to balance.
-  const wave: Rig['wave'] = otter || pony || panda || calf || dragon || hen
+  const armLiftScale = puppy ? 0.65 : 1
+  const wave: Rig['wave'] = otter || pony || panda || calf || dragon || puppy || hen
     ? (p) => {
         const rise = Math.min(1, p / 0.16)
         const up = (1 + 0.12 * Math.sin(rise * Math.PI)) * (1 - (1 - rise) ** 3) * (1 - Math.max(0, (p - 0.8) / 0.2) ** 2)
         // Turn the folded feathers forward so the whole fan shows beside the cheek.
         const flap = Math.sin(p * Math.PI * 7)
         if (hen) armR.rotation.set(1.32 * up, 0, up * (1.97 + flap * 0.22))
+        else if (puppy) armR.rotation.set(-0.35 * up, 0, up * (1.37 + flap * 0.28))
         else armR.rotation.set(-0.35 * up, 0, up * (1.72 + flap * 0.3))
         armL.rotation.z = -0.14 * up
       }
@@ -1544,8 +1562,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     const jawOpen = beak
     speech = talker({ open: (k) => jawOpen.open(k), jaw: jawOpen.bottom, tongue: tongueGroup, body, head: headPivot, armL, armR, tail: tailGroup, eyes: eyeGroup, brow: brows ? (side, up) => liftBrow(brows, side, up) : undefined, R })
   }
-  const muzzle = standard ? () => expressiveMouth(headPivot, skull.children[0] as Mesh, mouthGroup, talk, R, look.open ? 'grin' : pony || calf ? 'pony' : 'smile', bag) : undefined
-  return { root, body, head: headPivot, eyes: eyeGroup, mouth: mouthGroup, talk, muzzle, expression, speech, wave, open: (!!look.open || look.smile === 'teeth') && rest.length > 0 && !otter, beak, armL, armR, legL, legR, tail: tailGroup, mane: maneGroup, height: H, radius: penguin ? 0.3 * H : hen ? 0.272 * H * c : otter ? OTTER.radius * H * c : 0.16 * H * c, phone: phoneGroup, face: { R, headY, mouth: mouthAt } }
+  const muzzle = standard ? () => expressiveMouth(headPivot, skull.children[0] as Mesh, mouthGroup, talk, R, look.open ? 'grin' : pony || calf || puppy ? 'pony' : 'smile', bag) : undefined
+  return { root, body, head: headPivot, eyes: eyeGroup, mouth: mouthGroup, talk, muzzle, expression, speech, wave, open: (!!look.open || look.smile === 'teeth') && rest.length > 0 && !otter, beak, armL, armR, armLiftScale, legL, legR, tail: tailGroup, mane: maneGroup, height: H, radius: penguin ? 0.3 * H : hen ? 0.272 * H * c : otter ? OTTER.radius * H * c : (puppy ? 0.19 : 0.16) * H * c, phone: phoneGroup, face: { R, headY, mouth: mouthAt } }
 }
 
 /** A five-petal flower (with two leaves behind it) printed on a surface at `at`, turned by `rot` to face out. */

@@ -15,13 +15,13 @@ export const PHOTO_POSES: { id: PoseKind; icon: string; label: string }[] = [
 
 /** Writes the pose `kind`, `t` seconds in (`k` 0..1 eases it in), onto the rig. */
 export function applyPose(rig: Rig, kind: PoseKind, t: number, k: number) {
-  const { armL, armR, head, body, eyes } = rig
+  const { armL, armR, head, body, eyes, armLiftScale = 1 } = rig
   const ease = k * k * (3 - 2 * k)
   const set = (xL: number, zL: number, xR: number, zR: number) => {
     armL.rotation.x += (xL - armL.rotation.x) * ease
-    armL.rotation.z += (zL - armL.rotation.z) * ease
+    armL.rotation.z += (zL * armLiftScale - armL.rotation.z) * ease
     armR.rotation.x += (xR - armR.rotation.x) * ease
-    armR.rotation.z += (zR - armR.rotation.z) * ease
+    armR.rotation.z += (zR * armLiftScale - armR.rotation.z) * ease
   }
   switch (kind) {
     case 'wave':
