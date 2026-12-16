@@ -1,0 +1,12 @@
+{
+  "title": "Dou Dou the baby dragon",
+  "checkIn": "fix",
+  "kaylee": "A smooth mint dragon brings the mooncakes to the Great Wall. You’ll still see the puppy in the 2D dumpling game and parade.",
+  "pictures": [
+    { "title": "The mooncake hop", "before": "pics/puppy.jpg", "after": "pics/dragon.jpg" },
+    { "title": "A closer look", "after": "pics/portrait.jpg" }
+  ],
+  "scenes": [{ "label": "Great Wall party", "hash": "#/world/china/wall/party" }],
+  "links": [{ "label": "Turn Dou Dou around", "hash": "#/world/characters/doudou?pitch=3&bg=lavender&zoom=1.08" }],
+  "questions": []
+}
