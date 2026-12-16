@@ -1,1 +1,0 @@
-import{Sr as e}from"./tune-BqlNb8PG.js";var t=(e,t,n,r={})=>({eye:e,look:t,to:n,...r}),n=(e,t=.5,n=2.6,o=.12)=>({eye:()=>e.head(r).add(i.set(t,o,n)),look:()=>e.head(a),fov:34}),r=new e,i=new e,a=new e;export{n,a as r,t};
