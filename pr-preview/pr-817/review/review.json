@@ -1,0 +1,9 @@
+{
+ "title":"Pa Kai’s new feathers",
+ "checkIn":"fix",
+ "kaylee":"Pa Kai waves with a fan of pink and lilac feathers. Watch her golden beak open when she talks, then visit her at the egg stall.",
+ "questions":[],
+ "links":[{"label":"Turn Kai around","hash":"#/world/characters/kai?yaw=-36"}],
+ "scenes":[{"label":"Pa Kai","hash":"#/world/characters/kai"},{"label":"The village dinner","hash":"#/world/thailand/nan-trip/salt?round=dinner"}],
+ "pictures":[{"title":"At the egg stall","after":"pics/dinner.jpg"}]
+}
