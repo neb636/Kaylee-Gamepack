@@ -63,6 +63,16 @@ export const P = {
   },
 }
 
+/** Paint a baked part in place, in its current coordinates. */
+export function tint(g: BufferGeometry, shade: (x: number, y: number, z: number, i: number) => Color) {
+  const { position: p, color } = g.attributes
+  for (let i = 0; i < p.count; i++) {
+    const c = shade(p.getX(i), p.getY(i), p.getZ(i), i)
+    color.setXYZ(i, c.r, c.g, c.b)
+  }
+  return g
+}
+
 /** A ball pushed into a shape: `f` moves each point of a unit ball, then the part is placed. Its shading follows the
  *  new surface, with no seam where the ball's own edges meet. */
 export function sculpt(color: ColorRepresentation, seg: number, f: (p: Vector3) => void, o?: PartOpts): BufferGeometry {
