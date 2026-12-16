@@ -1,0 +1,19 @@
+{
+  "title": "Thailand's sea: back to the lighter blue",
+  "checkIn": "fix",
+  "kaylee": "Thailand's new look keeps its sunlight and sparkle, and the sea goes back to its old turquoise.",
+  "questions": [],
+  "scenes": [
+    { "label": "The Thailand map", "hash": "#/world/thailand/hub/map" },
+    { "label": "The Krabi map", "hash": "#/world/thailand/boat-trip/map" },
+    { "label": "The boat trip: open water", "hash": "#/world/thailand/boat-trip/bay" },
+    { "label": "Koh Samet: the jet ski", "hash": "#/world/thailand/samet-trip/jetski?round=ride" }
+  ],
+  "pictures": [
+    { "title": "The Thailand map", "before": "pics/thailand-map-old.jpg", "after": "pics/thailand-map-new.jpg", "caption": "New look, before and after this fix" },
+    { "title": "The Krabi map", "before": "pics/krabi-map-old.jpg", "after": "pics/krabi-map-new.jpg", "caption": "The dark corner is turquoise again" },
+    { "title": "Krabi: open water", "before": "pics/krabi-bay-old.jpg", "after": "pics/krabi-bay-new.jpg", "caption": "Jade green again, with the new sparkle" },
+    { "title": "Koh Samet: the jet ski", "before": "pics/samet-jetski-old.jpg", "after": "pics/samet-jetski-new.jpg", "caption": "Mint shallows again. The blue far out was always there" },
+    { "title": "Koh Samet: flag off and now", "before": "pics/samet-jetski-off.jpg", "after": "pics/samet-jetski-new.jpg", "caption": "Left: the look with the flag off, the same as before the new look was merged" }
+  ]
+}
