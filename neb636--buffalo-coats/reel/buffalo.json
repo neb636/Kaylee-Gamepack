@@ -1,0 +1,40 @@
+{
+  "kind": "reel",
+  "name": "buffalo",
+  "title": "Fisher, Village kid 1 and Lung Kwai",
+  "video": "buffalo.mp4",
+  "gif": "buffalo.gif",
+  "seconds": 7,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Characters fisher",
+      "where": "#/world/characters/fisher?shot=face&yaw=-36&pitch=3&zoom=1.25",
+      "seconds": 3,
+      "fps": 16,
+      "status": "ok"
+    },
+    {
+      "name": "Characters fisher",
+      "where": "#/world/characters/fisher?lineup=fisher,village-kid-1,kwai&spin=1&secs=5&zoom=1.05",
+      "seconds": 5.6,
+      "fps": 18.8,
+      "status": "ok"
+    },
+    {
+      "name": "Characters fisher",
+      "where": "#/world/characters/fisher?shot=face&yaw=-36&pitch=3&zoom=1.25",
+      "seconds": 3,
+      "fps": 12.2,
+      "status": "ok"
+    },
+    {
+      "name": "Characters fisher",
+      "where": "#/world/characters/fisher?lineup=fisher,village-kid-1,kwai&spin=1&secs=5&zoom=1.05",
+      "seconds": 5.6,
+      "fps": 14.2,
+      "status": "ok"
+    }
+  ]
+}
