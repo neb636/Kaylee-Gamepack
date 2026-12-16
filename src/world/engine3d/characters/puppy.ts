@@ -78,12 +78,12 @@ function smile(open: boolean) {
 export function puppyHead(look: Look, { R, headY }: Frame) {
   const { fur, light, ear = fur, dark } = look
   // Aim the latitude rings at the patch, with one narrow band of blended fur
-  // along its edge. Stretch the spot up the forehead and away from the nose.
-  const turn = new Euler(Math.PI / 2 - 0.175, 0.547, 0, 'YXZ')
+  // along its edge. Wrap the inner corner of the eye and lean out above the brow.
+  const turn = new Euler(Math.PI / 2 - 0.163, 0.496, 0, 'YXZ')
   const marking: number[] = []
   const skull = sculpt(fur, 96, (p) => {
     marking.push(smoothstep(p.y, 0.893, 0.931))
-    p.x = 0.85 * p.x - 0.156 * p.z
+    p.x = 0.97 * p.x - 0.156 * p.z
     p.normalize().applyEuler(turn)
     p.y *= 0.97
     p.x *= width(p.y)
@@ -135,7 +135,7 @@ export function puppyHead(look: Look, { R, headY }: Frame) {
 }
 
 export function puppyBody(look: Look, round: V3) {
-  const { height: H, fur, light, ear = fur } = look
+  const { height: H, fur, light } = look
   const belly = new Color(light)
   const body = sculpt(fur, 44, (p) => {
     const w = 0.19 * (1 - 0.175 * p.y + 0.125 * p.y ** 2)
@@ -146,17 +146,16 @@ export function puppyBody(look: Look, round: V3) {
     return new Color(fur).lerp(belly, bib).multiplyScalar(1 - 0.2 * smoothstep(y, 0.417, 0.526))
   }).scale(...round).scale(H, H, H)
 
-  // Turn the tail up in a gentle hook, finishing in a cream tip.
+  // Turn the white tail up in a gentle hook.
   const root = 0.124 * round[2]
   const tailRoot: V3 = [0, 0.219 * H, -root * H]
-  const tail = sculpt(ear, 36, (p) => {
+  const tail = sculpt('#FFFFFF', 36, (p) => {
     const t = (1 - p.y) / 2
     const a = 1.96 * t
     const r = 0.052 * (1.16 - 0.39 * t)
     const d = 0.139 + r * p.z
     p.set(-0.094 * t * t + r * p.x, 0.358 - d * Math.cos(a), -root - d * Math.sin(a))
-  })
-  tint(tail, (_, y) => new Color(ear).lerp(belly, smoothstep(y, 0.339, 0.356))).scale(H, H, H)
+  }).scale(H, H, H)
   return { body, tail: [tail], tailRoot }
 }
 
