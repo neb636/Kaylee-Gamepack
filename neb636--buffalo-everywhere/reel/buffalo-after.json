@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "buffalo-after",
+  "title": "Buffalo after",
+  "video": "buffalo-after.mp4",
+  "gif": "buffalo-after.gif",
+  "seconds": 20,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Characters staff 1",
+      "where": "#/world/characters/staff-1?lineup=staff-1,mushroom-farmer&spin=1",
+      "seconds": 7,
+      "fps": 25.2,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand nan trip mushrooms",
+      "where": "#/world/thailand/nan-trip/mushrooms",
+      "seconds": 4,
+      "fps": 76.4,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand mall trip hall",
+      "where": "#/world/thailand/mall-trip/hall?from=race",
+      "seconds": 4,
+      "fps": 16.7,
+      "status": "ok"
+    }
+  ]
+}
