@@ -66,11 +66,13 @@ pose (lean, settle); never jump between poses in one frame.
   `dark` (bill), `ear` (feet) and optionally `cap` (comb) and `plumage` (three wing and tail colors). The bill
   moves with speech and rests in a smile with `open: true`. An optional `outfit.color` adds a separate sleeveless
   top called `hen-top`. Pa Kai (`nan-trip/salt/story.ts`) wears no top and sets her own eyes and brows.
-- **Fisher, Village kid 1 and Lung Kwai** share the long-muzzled water buffalo calf (`buffaloCalf.ts`).
-  Spread `CALVES.slate` (Fisher), `CALVES.pied` (white with a brown eye patch and ears) or `CALVES.cream`
-  (warm ivory with dark horns) from Thailand's `characters/looks.ts` into a look. Set `height`, optionally
+- **Every buffalo outside the family** is the long-muzzled water buffalo calf (`buffaloCalf.ts`). Only Uncle Bird and
+  BB keep the original head (`buffalo.ts`). For a new one, spread `CALVES.slate` (Fisher, HarborLand's Staff 1),
+  `CALVES.pied` (white with a brown eye patch and ears: Village kid 1, the mushroom farmer) or `CALVES.cream`
+  (warm ivory with dark horns: Lung Kwai) from Thailand's `characters/looks.ts` into a look. Set `height`, optionally
   `chub`, `open: true` for the wide grin, and the outfit. For another coat, `calfCoat` sets the horns,
   tuft and optional patch separately from the hooves (`dark`). The shirt and sleeves are separate meshes.
+  The tee, shirt, polo, blouse, `apron`, `cap` and `sunhat` are fitted to it, and its forelock tucks away under a hat.
   Omit `outfit` to see the whole coat, as in `#/world/characters/fisher-base`. The bay adds the hat.
 - **Hall kid 1** uses `species: 'puppy', sculpted: true` (`puppy.ts`). The whole coat is bare in
   `#/world/characters/hall-kid-1`. Choose `fur` for the coat, `light` for the muzzle, tummy and paws,

@@ -9,7 +9,7 @@
 // woodpile and the peel, and the farmer aunty.
 import { CanvasTexture, CircleGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry, SRGBColorSpace, type BufferGeometry } from 'three'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
-import type { Look } from '../../../characters/looks'
+import { CALVES, type Look } from '../../../characters/looks'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
@@ -26,7 +26,7 @@ const DECK = '#C49A72'
 const GREENS = ['#86C9A0', '#5FA886', '#9DD4B0', '#6FB794', '#4E9878']
 
 /** The farmer aunty: a buffalo in a sun hat and an apron (not family: a farm's aunty, like the airport officer). */
-export const FARMER: Look = { species: 'buffalo', height: 1.42, chub: 1.12, fur: '#A99CCB', light: '#E8E2F5', dark: '#5B5578', ear: '#FFB8CC', outfit: { kind: 'blouse', color: '#8FE3C8' }, extras: ['sunhat', 'apron'], lashes: true, open: true }
+export const FARMER: Look = { ...CALVES.pied, height: 1.42, chub: 1.12, outfit: { kind: 'blouse', color: '#8FE3C8' }, extras: ['sunhat', 'apron'], lashes: true, open: true }
 
 export interface House {
   root: Group
