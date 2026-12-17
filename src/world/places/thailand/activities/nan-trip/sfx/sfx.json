@@ -473,6 +473,12 @@
   "seconds": 0.8
  },
  {
+  "id": "cup-tiger",
+  "label": "Moon’s little mew",
+  "prompt": "A tiger cub makes one soft happy mew. Close and warm, no other sounds or voices.",
+  "seconds": 0.8
+ },
+ {
   "id": "rice-jip",
   "label": "Jip: jip jip!",
   "prompt": "A cheeky little sparrow chirping twice, cute and bright but soft and warm, a small happy bird. Clean close recording, no music, no voices.",

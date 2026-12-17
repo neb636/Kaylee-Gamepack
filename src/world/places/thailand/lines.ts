@@ -692,7 +692,7 @@ export const L = {
       },
     },
     // The Nan Mountain Cup (activities/nan-trip/cup/, plan: nan-cup.md in git history): a kart race on three mountain tracks
-    // against three Nan locals (cast.json): Grandma Taeng the tortoise, Pao the hornbill postman and Moon the sun bear
+    // against three Nan locals (cast.json): Grandma Taeng the tortoise, Pao the hornbill postman and Moon the tiger
     // honey seller. Sparkle says what's new and counts down in Thai; the rivals tease, bump and are good sports in their
     // own voices; Mom and Dad cheer from the grandstand. Kaylee never talks: she giggles.
     cup: {
@@ -708,7 +708,7 @@ export const L = {
       facts: {
         taeng: 'Tortoises can live to be more than a hundred.',
         pao: 'Hornbills have a big helmet on their beak.',
-        moon: 'Sun bears are the smallest bears.',
+        moon: 'Stripes help tigers hide.',
       },
       // The race: the home rival's tease on the grid, Sparkle's one instruction (her first race), the lights in Thai.
       tease: {

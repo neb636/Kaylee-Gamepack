@@ -610,7 +610,7 @@ export class CupGround extends Stage {
       if (this.chatty('taeng')) this.ev.say(C.taeng[1])
       return
     }
-    ;({ taeng: sfx.giggle, pao: sfx.peep, moon: sfx.snort } as const)[id]()
+    ;({ taeng: sfx.giggle, pao: sfx.peep, moon: sfx.mew } as const)[id]()
     if (!this.chatty(id)) return
     const n = this.chats.get(id) ?? 0
     this.chats.set(id, n + 1)

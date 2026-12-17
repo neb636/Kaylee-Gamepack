@@ -141,7 +141,7 @@ const nan: CastEntry[] = [
   person('lung', 'Lung Kham', 'Rice farmer', 'nan', LUNG, 'activities/nan-trip/rice/farm.ts', 'lung'),
   person('taeng', 'Grandma Taeng', 'Nan Mountain Cup: the champion, a tortoise', 'nan', RIVAL_LOOKS.taeng, 'activities/nan-trip/cup/rivals.ts', 'taeng', 'cup-rivals'),
   person('pao', 'Pao', 'Nan Mountain Cup: the hornbill postman', 'nan', RIVAL_LOOKS.pao, 'activities/nan-trip/cup/rivals.ts', 'pao', 'cup-rivals'),
-  person('moon', 'Moon', 'Nan Mountain Cup: the sun bear honey seller', 'nan', RIVAL_LOOKS.moon, 'activities/nan-trip/cup/rivals.ts', 'moon', 'cup-rivals'),
+  person('moon', 'Moon', 'Nan Mountain Cup: the tiger honey seller', 'nan', RIVAL_LOOKS.moon, 'activities/nan-trip/cup/rivals.ts', 'moon', 'cup-rivals'),
   toy('jip', 'Jip', 'Rice farm: the sparrow who lost the hat (the story film)', 'nan', 'activities/nan-trip/rice/jip.ts', '#B98A5E'),
   person('mushroom-farmer', 'The mushroom farmer', 'Mushroom farm: a buffalo aunty in a sun hat', 'nan', FARMER, 'activities/nan-trip/mushrooms/farm.ts', 'farmer'),
   person('pa-kluea', 'Pa Kluea', 'Bo Kluea: the salt aunty, a pony', 'nan', SALT_AUNTY, 'activities/nan-trip/salt/hut.ts', 'saltaunty', 'salt'),

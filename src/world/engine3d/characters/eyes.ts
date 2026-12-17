@@ -129,6 +129,7 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   // Every hornbill's (2026-12-13, the user's numbers, set on Aunt Sri in the lab): smallish, high and close over the bill.
   hornbill: { color: '#633219', width: 0.85, height: 0.785, iris: 0.81, irisX: 0.6, pupil: 0.55, irisY: -0.26, hood: 0.18, cheek: 0.06, tilt: 4, spacing: 0.85, y: 0.1 },
   tern: { color: '#394E69', width: 0.87, height: 0.8, iris: 0.98, irisX: 0.32, pupil: 0.65, irisY: -0.17, hood: 0.09, cheek: 0.15, tilt: 9, spacing: 0.92, y: -0.03 },
+  tiger: { color: '#984716', width: 0.96, height: 1.075, iris: 1.045, irisX: 0.5, pupil: 0.73, irisY: -0.235, hood: 0.08, cheek: 0.28, tilt: 5, lidLine: 0.72, rim: 0.08, shine: 0.92, lashLength: 0.68 },
   fox: { color: '#914711', width: 0.93, height: 0.83, iris: 0.97, irisX: 0.36, pupil: 0.62, irisY: -0.18, hood: 0.16, cheek: 0.21, tilt: 12, spacing: 0.9, y: -0.025 },
   // Every pony's (2026-12-14, the user's numbers, set on the vet's pony in the lab): big and tall, sat low over the
   // muzzle, a big pupil looking a little down and in, three short lashes on a look with `lashes`. Green (2026-12-13, the
@@ -217,6 +218,7 @@ export const BUFFALO_LASH_EYE: Partial<EyeProps> = { style: 'painted', color: '#
 const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   unicorn: () => ({ style: 'painted', brow: { style: 'soft', color: '#805178' } }),
   pony: ({ mane }) => ({ style: 'round', brow: { style: 'bold', color: coatBrow(mane?.[0] ?? '#804A35'), angle: -12, gap: 1.35, length: 0.85, thickness: 1.1, arch: 0.28 } }),
+  tiger: ({ dark }) => ({ style: 'round', brow: { style: 'bold', color: dark, angle: -12, gap: 1.4, length: 0.86, thickness: 1.32, arch: 0.24, hairs: 0.44 } }),
   fox: () => ({ style: 'round', brow: { style: 'comma', color: '#80412B', angle: -4, gap: 1.15 } }),
   // The wide-cheeked cub has a warm iris with a crescent of white on the outside.
   panda: (look) => isPandaCub(look)
@@ -297,7 +299,7 @@ export function dogEye(fur: string): Partial<EyeProps> {
 }
 
 /** A bear's eyes in its own colors: the brows its fur a shade darker (on pale fur, dark enough to show), the iris a
- *  golden amber in a brown bear's own hue (Moon's fur #8A5232 gives about the picture's amber); grey, cream or white
+ *  golden amber in a brown bear's own hue (for example #8A5232 gives about the picture's amber); grey, cream or white
  *  fur keeps a warm brown iris. */
 export function bearEye(fur: string): Partial<EyeProps> {
   const n = parseInt(fur.slice(1), 16)

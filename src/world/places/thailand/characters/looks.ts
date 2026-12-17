@@ -37,6 +37,9 @@ export const SPOTS_OF: Record<Wearable, readonly Spot[]> = {
  *  for the wai kru. */
 export const HATS: readonly Wearable[] = ['sunhat', 'spare-hat', 'scrub-cap', 'chef-hat', 'ngob']
 
+/** The Nan and Bangkok tigers share a coat. The shirt, cap and dress belong to their wearers. */
+export const TIGER = { species: 'tiger', fur: '#FF962E', light: '#FFF4DE', dark: '#422128', ear: '#FF958B', open: true } satisfies Omit<Look, 'height'>
+
 const FOX = { species: 'fox' as const, fur: '#FF9A4D', light: '#FFF1E2', dark: '#2B2330', ear: '#FFE6CC' }
 const BUFFALO = { species: 'buffalo' as const, fur: '#94A0C8', light: '#DCD8EE', dark: '#4C4F6B', ear: '#FFB8CC' }
 const PENGUIN = { species: 'penguin' as const, fur: '#3F365F', light: '#FFF6EC', dark: '#FFA640' }

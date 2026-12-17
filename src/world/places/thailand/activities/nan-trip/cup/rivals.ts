@@ -2,7 +2,7 @@
 // Nan locals in theirs, toy animals on the chibi rig (riders.ts builds them from RIVAL_LOOKS). Each drives its own way, and each track tells its own story through the scripts: where each rival wants
 // to be against her (meters ahead of her) from the start line (0) to the finish (1), for a race she wins and for the
 // one she loses, when the home rival edges past on the last stretch and wins by a nose.
-import type { Look } from '../../../../../engine3d/characters/look'
+import { TIGER, type Look } from '../../../characters/looks'
 import type { Script } from '../../../trip/race/rubber'
 import type { TrackId } from './track'
 
@@ -32,19 +32,17 @@ export const RIVALS: Record<RivalId, Rival> = {
   taeng: { id: 'taeng', label: 'Grandma Taeng', icon: '🐢', color: '#7BBF8E', kart: { body: '#C9875C', trim: '#F6D3AE', seat: '#7BBF8E' }, pace: 0.98, lane: 0, bends: 0.55 },
   // Pao, the hornbill postman: knows every bend by heart, takes the inside line.
   pao: { id: 'pao', label: 'Pao', icon: '🐦', color: '#FF9A3C', kart: { body: '#FF9A3C', trim: '#FFFFFF', seat: '#5E5468' }, pace: 1.04, lane: 2.6, bends: 0.5 },
-  // Moon, the sun bear honey seller: very fast on the straights, slow in the bends.
-  moon: { id: 'moon', label: 'Moon', icon: '🐻', color: '#8A5232', kart: { body: '#FFC83D', trim: '#FFFFFF', seat: '#8A5232' }, pace: 1.06, lane: -2.4, bends: 1.7 },
+  // Moon, the tiger honey seller: very fast on the straights, slow in the bends.
+  moon: { id: 'moon', label: 'Moon', icon: '🐯', color: '#8A5232', kart: { body: '#FFC83D', trim: '#FFFFFF', seat: '#8A5232' }, pace: 1.06, lane: -2.4, bends: 1.7 },
 }
 
 /** The rivals as toy animals (the shared chibi rig, engine3d/characters/animal.ts). Grandma Taeng: a soft green tortoise
  *  with a caramel shell, white hair in a bun, gold glasses and a pink blouse. Pao: a black-and-white hornbill with an
- *  orange beak, the postman's navy cap and his mailbag. Moon: a big, round sun bear cub (2026-12-10, from the user's
- *  picture of a cub): warm red-brown fur, a round golden muzzle with the nose on it, no blush, paws with
- *  light pads, the crescent on her chest, beaming; every bear's eyes (eyes.ts BEAR_BROW and ROUND_EYE.bear, tuned on her in the lab from the user's cub picture, 2026-12-13), the colors from her fur. */
+ *  orange beak, the postman's navy cap and his mailbag. Moon is a round tiger cub with a bee buzzing around her. */
 export const RIVAL_LOOKS: Record<RivalId, Look> = {
   taeng: { species: 'tortoise', sculpted: true, height: 1.1, chub: 1.25, fur: '#AFD9A2', light: '#FFF2D2', dark: '#C98B5C', ear: '#E8B987', outfit: { kind: 'blouse', color: '#FFB8D0' }, extras: ['bun', 'glasses'], lashes: true },
   pao: { species: 'hornbill', height: 1.18, fur: '#3F3A52', light: '#FFF4E4', dark: '#FF9A3C', extras: ['officer-cap', 'mailbag'], open: true },
-  moon: { species: 'bear', height: 1.3, chub: 1.25, fur: '#8A5232', light: '#D9A266', dark: '#3E2418', ear: '#6A3A22', blush: false, cub: true, open: true },
+  moon: { ...TIGER, height: 1.3, chub: 1.25 },
 }
 
 /** Whose home track it is: on the race she loses, this rival wins. */

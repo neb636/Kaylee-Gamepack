@@ -1012,9 +1012,9 @@ export class PizzaTable extends Stage {
   // ---------------------------------------------------------------- camera, screen space
 
   protected shot(): Shot {
-    // The table with its plates, the pizza and Agong's box, and the family's faces; on a tall screen more above.
-    if (this.w < this.h) return { center: new Vector3(0.06, 1.0, -0.25), half: new Vector3(1.5, 0.7, 0.6), yaw: 0, pitch: 28, minDist: 4 }
-    return { center: new Vector3(0.05, 1.08, -0.25), half: new Vector3(1.5, 0.4, 0.5), yaw: 0, pitch: 24, minDist: 4 }
+    // Include the tiger at the left end of the booth and Agong's box on the right.
+    if (this.w < this.h) return { center: new Vector3(-0.27, 1.0, -0.25), half: new Vector3(1.84, 0.7, 0.6), yaw: 0, pitch: 28, minDist: 4 }
+    return { center: new Vector3(-0.27, 1.08, -0.25), half: new Vector3(1.84, 0.4, 0.5), yaw: 0, pitch: 24, minDist: 4 }
   }
 
   private screen(world: Vector3, r = 0) {

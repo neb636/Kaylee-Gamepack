@@ -8,14 +8,14 @@ import { buildAnimal, Wind, type Rig } from '../../../../../../engine3d/characte
 import { familyRig } from '../../../../characters/member'
 import { Dress } from '../../../../characters/avatar'
 import { FaceLife } from '../../../../../../engine3d/characters/face'
-import type { Look } from '../../../../characters/looks'
+import { TIGER, type Look } from '../../../../characters/looks'
 import { buildModelRig, kayleeModel } from '../../../../characters/model'
 import { currentLook } from '../../../../characters/style'
 import type { Bag } from '../../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../../engine3d/geo'
 import type { RacerId } from './layout'
 
-/** The puppy and pony racing beside her also play in the hall. */
+/** The puppy and tiger racing beside her also play in the hall. */
 export const KID_LOOKS: Record<'kidA' | 'kidB', Look> = {
   kidA: {
     species: 'puppy', sculpted: true, height: 1.05, open: true,
@@ -26,7 +26,7 @@ export const KID_LOOKS: Record<'kidA' | 'kidB', Look> = {
       brow: { style: 'comma', color: '#623520', angle: -10, length: 0.86, gap: 2.2, arch: 0.12, inner: 0.9, outer: 0.46 },
     },
   },
-  kidB: { species: 'pony', height: 1.1, fur: '#FFE0EC', light: '#FFF6FA', dark: '#B07A8A', ear: '#FFB8CC', mane: ['#B9A6F5', '#FF8FB8'], hair: 'medium', outfit: { kind: 'dress', color: '#FBEA9A' }, lashes: true },
+  kidB: { ...TIGER, height: 1.1, outfit: { kind: 'dress', color: '#FBEA9A' }, lashes: true },
 }
 
 export type Arms = 'down' | 'race' | 'up' | 'cheer'

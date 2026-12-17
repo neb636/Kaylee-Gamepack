@@ -74,6 +74,10 @@ pose (lean, settle); never jump between poses in one frame.
   tuft and optional patch separately from the hooves (`dark`). The shirt and sleeves are separate meshes.
   The tee, shirt, polo, blouse, `apron`, `cap` and `sunhat` are fitted to it, and its forelock tucks away under a hat.
   Omit `outfit` to see the whole coat, as in `#/world/characters/fisher-base`. The bay adds the hat.
+- **The tiger cub** (`tiger.ts`) is Moon, the Pizza Company server and HarborLand's racer in yellow.
+  Spread `TIGER` from Thailand's `characters/looks.ts` into a look and set its height. The bare coat has
+  a cream bib, striped limbs and a curled tail. The shirt, cap and dress fit over it. The shared eyes use
+  `ROUND_EYE.tiger` and the brows take the stripe color from `dark`.
 - **Dou Dou is a baby dragon in 3D** (`dragon.ts`). Set `species: 'dragon'` and choose the skin (`fur`),
   chin and belly (`light`), crest and tail fins (`dark`), antlers (`cap`) and ear webs (`ear`). Rows of scales
   follow the head, body and limbs. The little smile opens with her voice, below the curled whiskers.
