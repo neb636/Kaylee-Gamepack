@@ -1,0 +1,18 @@
+{
+  "title": "Characters: animal kits and one way to open a mouth",
+  "checkIn": "fix",
+  "kaylee": "Nothing should look or feel different, except three small fixes: Dad sleeps with his mouth open on the plane again, Ye Ye's beard wags when he talks, and the silly photo pose opens every mouth the same way. No reel: this cloud session has no GPU for 3D, so please open the plane link and look at Dad.",
+  "questions": ["Dad asleep on the plane: is his open mouth the right size, or too big?"],
+  "links": [
+    { "label": "The plane (Dad naps at the start)", "hash": "#/world/thailand/boat-trip/fly" },
+    { "label": "Ye Ye talking on the Great Wall", "hash": "#/world/china/wall/story" },
+    { "label": "The lab: tap Silly on anyone", "hash": "#/world/characters/nick?shot=face&zoom=1.2" }
+  ],
+  "scenes": [
+    { "label": "The plane", "hash": "#/world/thailand/boat-trip/fly" },
+    { "label": "Penguins singing", "hash": "#/world/poles/night/fly" }
+  ],
+  "pictures": [
+    { "title": "The silly pose, before (top) and after (bottom)", "after": "pics/silly.png", "caption": "Your unicorn, Mom, Dad, Jum and Agong: the same wink, the mouth a touch wider. Every character now goes through one mouth call." }
+  ]
+}
