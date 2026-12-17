@@ -27,7 +27,8 @@ member.life.express('neutral')
 
 The poses live in `src/world/engine3d/characters/expressions.ts`. Use `new Expressions({ eyes })`
 for a hand-built pair from `toyEyes` without FaceLife. Call `.set(...)` on a cue and `.update(dt)` in its frame.
-Keep the actor's blink, speech and hinged jaw running. Special muzzles keep their own mouth. Modelled faces
+Open or squash a mouth by hand with `life.mouth(open)` and `life.shape(width, height)`, never through `rig.mouth`,
+`rig.talk` or `rig.beak` (`docs/characters.md`, Mouths). Keep the actor's blink, speech and hinged jaw running. Special muzzles keep their own mouth. Modelled faces
 and simple ink eyes have their own controls. Read `docs/characters.md` before extending the rig.
 
 Check the patient in `activities/mall-trip/games/vet/patient.ts` and the geckos in

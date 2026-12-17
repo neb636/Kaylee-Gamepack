@@ -41,7 +41,9 @@ export interface Rig {
   head: Group
   /** Fitted eye surfaces. Cue a blink or squint with setLids(). */
   eyes: Group
-  /** The mouth at rest (a smile, or a big open grin), and the open talking mouth that grows with their voice. */
+  /** The mouth at rest (a smile, or a big open grin), and the open talking mouth that grows with their voice.
+   *  FaceLife moves them (and `beak`, `lips`, `speech`): a scene opens or squashes a mouth with `life.mouth()` and
+   *  `life.shape()`, whatever kind it is. */
   mouth: Group
   talk: Group
   /** Trace a moving mouth on a standard muzzle only when the scene asks for an expression. */
@@ -80,7 +82,7 @@ export interface Rig {
   /** Allocated on the first step, including for legs skinned into the torso. */
   gait?: Gait
   walkStyle?: WalkStyle
-  /** Legs on their own hip pivots (the modelled toys, panda, tiger, puppy, dragon and buffalo calf): they stride as she walks and reach forward when she sits. */
+  /** Legs on their own hip pivots (the modelled toys, and a kit with a `leg`): they stride as she walks and reach forward when she sits. */
   legL?: Group
   legR?: Group
   /** Things to wear made for this rig's own shape, when it isn't the code-built one (the modelled Kaylee). */
