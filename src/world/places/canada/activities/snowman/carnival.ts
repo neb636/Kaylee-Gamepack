@@ -40,6 +40,8 @@ import { BIG_R, BOX_HALF, CASTLE, CLIFF_Y, CLIMB_R, DRUM, HAT_BOX, HUGE_R, keepI
 import { Maple } from './maple'
 import { Box, buildPark, Drum, LOOKS, makeHat, makeSash, makeScarf, Owl, Sled, SKY, snowShadow, Trail, type Park } from './props'
 import { snowSfx } from './sounds'
+import { Blink, setLids } from '../../../../engine3d/characters/blink'
+import { inkEyes } from '../../../../engine3d/characters/inkLids'
 import { tuqueArm, tuqueCap, tuqueFace } from '../../characters/tuque'
 import type { BallSize, SnowmanSection } from './sections'
 import { damp } from '../../../../../sdk/math'
@@ -163,6 +165,7 @@ interface Pile {
   face: Group | null
   /** The coal smile (it opens when he talks). */
   mouth: Group | null
+  blink?: (dt: number) => void
   arm: Group | null
   hat: Group | null
   sash: Group | null
@@ -230,7 +233,7 @@ export class CarnivalSnowballs implements World3D {
   private lookTpls: { hat: Group; scarf: Group }[]
   /** How many snowmen other than Tuque have been dressed (they take the outfits in turn). */
   private others = 0
-  private tuqueFaceTpl: Group
+  private tuqueFaceTpl: ReturnType<typeof tuqueFace>
   private tuqueArmTpl: Group
   private tuqueCapTpl: Group
   /** Tuque, once she has made him. */
@@ -346,8 +349,6 @@ export class CarnivalSnowballs implements World3D {
     this.faceTpl.add(
       solid(
         merge([
-          P.sphere(0.12, PAL.ink, { at: [0.3, 0.3, 0.88] }, 10),
-          P.sphere(0.12, PAL.ink, { at: [-0.3, 0.3, 0.88] }, 10),
           P.cone(0.13, 0.62, '#FF8A3D', { at: [0, 0.02, 1.2], rot: [Math.PI / 2, 0, 0] }, 10),
         ]),
         bag,
@@ -787,6 +788,7 @@ export class CarnivalSnowballs implements World3D {
       }
     }
     p.root.rotation.x = p.wob * 0.4
+    p.blink?.(dt)
     if (p.mouth) {
       const k = p === this.talker ? speechLevel('snowman') : 0
       p.mouth.scale.set(1 + k * 0.25, 1 + k * 2.2, 1)
@@ -1050,7 +1052,14 @@ export class CarnivalSnowballs implements World3D {
       this.tuque = p
       p.tuque = true
     }
-    const face = (p.tuque ? this.tuqueFaceTpl : this.faceTpl).clone()
+    const face = p.tuque ? this.tuqueFaceTpl.face : this.faceTpl.clone()
+    if (p.tuque) {
+      const lids = new Blink()
+      p.blink = dt => setLids(this.tuqueFaceTpl.eyes, lids.update(dt))
+    } else {
+      const lids = inkEyes(face, this.bag, 0.3, 0.3, 0.88, 0.12)
+      p.blink = dt => lids.update(dt)
+    }
     if (p.upside) face.rotation.z = Math.PI
     p.balls[p.upside ? 0 : 2].root.add(face)
     p.face = face

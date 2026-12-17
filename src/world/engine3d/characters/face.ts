@@ -1,49 +1,70 @@
 // The small life every face has: a blink every few seconds, and a mouth that opens with their own voice (the SDK's
 // speechLevel reads the clip that's playing). Shared by every 3D character (Kaylee and the family in Thailand).
 import { Box3, Group, type BufferGeometry, type Mesh, type Object3D } from 'three'
-import { bell, speechLevel, speechTone } from '../../../sdk'
+import { clamp, damp, speechLevel, speechTone } from '../../../sdk'
+import { Blink, setLids } from './blink'
+import { layer } from './talking'
 import type { Bag } from '../dispose'
 import { P, solidMix } from '../geo'
 import type { Rig } from './animal'
 import { Expressions, type Expression } from './expressions'
 
 export class FaceLife {
-  private nextBlink = 0.8 + Math.random() * 3
-  private blink = -1
+  private blink = new Blink()
+  private held: Expression = 'neutral'
+  private strength = 0
+  private focusX = 0
+  private focusY = 0
+  private cue: Expression = 'neutral'
+  private amount = 0
+  private attending = false
+  private x = 0
+  private y = 0
+  private glance = 0.9 + 2.6 * Math.random()
+  private glanceX = 0
+  private glanceY = 0
+  private neck?: ReturnType<typeof layer>
+  private pitch = 0
+  private tilt = 0
+  private turn = 0
+  private stress = 0
   private level = 0
-  private acting?: Expressions
+  private acting: Expressions
 
   private voices: string[]
   /** `voice`: their cast id, or several when one character has more than one way of talking (a cousin on their phone,
    *  and the same cousin cheering at the game table). Kaylee has none: she never talks. */
   constructor(private rig: Rig, voice?: string | string[]) {
+    this.acting = new Expressions(rig)
     this.voices = voice === undefined ? [] : typeof voice === 'string' ? [voice] : voice
   }
 
   /** Hold until the next cue. Safe to call every frame, e.g. to follow a tool.
    *  Strength 0..1, gaze -1..1 across and up, 'neutral' eases back to their own face. */
   express(name: Expression, strength = 1, x = 0, y = 0) {
-    if (!this.acting && (name === 'neutral' || !strength) && !x && !y) return
-    this.acting ??= new Expressions(this.rig)
-    this.acting.set(name, strength, x, y)
+    this.held = strength > 0 ? name : 'neutral'
+    this.strength = strength
+    this.focusX = x
+    this.focusY = y
+  }
+
+  /** Pose just this frame, unless a story or the lab is directing the face. */
+  gesture(name: Expression, strength = 1) {
+    this.cue = name
+    this.amount = strength
+  }
+
+  /** A moving point of interest this frame. Pass the part of the turn the
+   *  head hasn't made yet, so the eyes land first and then recentre. */
+  watch(x: number, y: number) {
+    this.attending = true
+    this.x = clamp(x, -1, 1)
+    this.y = clamp(y, -1, 1)
   }
 
   update(dt: number) {
     const { eyes, mouth, talk, open } = this.rig
-    this.nextBlink -= dt
-    if (this.nextBlink <= 0) {
-      this.blink = 0
-      // Now and then a double blink.
-      this.nextBlink = Math.random() < 0.2 ? 0.25 : 2.2 + Math.random() * 3.5
-    }
-    let lid = 1
-    if (this.blink >= 0) {
-      this.blink += dt / 0.16
-      lid = 1 - 0.9 * bell(Math.min(1, this.blink))
-      if (this.blink >= 1) this.blink = -1
-    }
-    if (this.rig.blink) this.rig.blink(lid)
-    else eyes.scale.y = lid
+    setLids(eyes, this.blink.update(dt))
 
     let target = 0
     let tone = 0.5
@@ -51,7 +72,7 @@ export class FaceLife {
       const level = speechLevel(v)
       if (level > target) {
         target = level
-        if (this.rig.speech || this.acting) tone = speechTone(v)
+        tone = speechTone(v)
       }
     }
     // Opens fast, closes a little slower (reads as syllables, not flicker).
@@ -74,7 +95,46 @@ export class FaceLife {
       mouth.visible = !talking
       if (talking) talk.scale.set(0.55 + 0.45 * k, Math.min(1, 0.25 + k), 1)
     }
-    this.acting?.update(dt, k, tone)
+    // A short look and a return to centre, with longer rests than holds.
+    // Eye travel is damped inside Expressions, independently of the neck.
+    this.glance -= dt
+    if (this.glance <= 0) {
+      if (this.glanceX || this.glanceY) {
+        this.glanceX = this.glanceY = 0
+        this.glance = 1.65 + Math.random() * 3.5
+      } else {
+        this.glanceX = (Math.random() - 0.5) * 1.23
+        this.glanceY = (Math.random() - 0.46) * 0.86
+        this.glance = 0.4 + Math.random() * 0.85
+      }
+    }
+    const held = this.held !== 'neutral'
+    const name = held ? this.held : this.cue
+    const amount = held ? this.strength : this.amount
+    const directed = held || !!this.focusX || !!this.focusY
+    const rest = !directed && !this.attending && name === 'neutral'
+    const x = directed ? this.focusX : this.attending ? this.x : rest ? this.glanceX : 0
+    const y = directed ? this.focusY : this.attending ? this.y : rest ? this.glanceY : 0
+    this.acting.set(name, amount, x, y)
+    this.stress += (k - this.stress) * damp(dt, 6)
+    if (!this.rig.speech) {
+      this.acting.accent(k, tone, rest ? x : 0)
+      // Filter out the fast consonants: a small chin lift on an accented
+      // vowel, a slower tilt through a phrase and an inquisitive lean.
+      const curious = name === 'curious' ? amount : 0
+      const pitch = -0.055 * this.stress - 0.075 * (k - this.stress) - (rest ? 0.085 * y : 0)
+      const turn = rest ? 0.145 * x : 0
+      const tilt = -0.11 * curious + 0.048 * this.stress + (rest ? 0.05 * x : 0)
+      this.pitch += (pitch - this.pitch) * damp(dt, 13)
+      this.turn += (turn - this.turn) * damp(dt, 6)
+      this.tilt += (tilt - this.tilt) * damp(dt, 7)
+      if (!this.neck && this.rig.head.parent && (pitch || turn || tilt)) this.neck = layer(this.rig.head, this.rig.head.position.clone())
+      this.neck?.set(this.pitch, this.turn, this.tilt)
+    }
+    this.acting.update(dt, k, tone)
+    this.cue = 'neutral'
+    this.amount = 0
+    this.attending = false
   }
 }
 

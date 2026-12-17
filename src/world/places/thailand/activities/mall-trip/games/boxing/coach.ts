@@ -5,6 +5,7 @@
 //   - 'guard': gloves up, bouncing on his toes (trotting to a knocked-down Dad to count him out).
 // On top of that, actions that ease in and out (anticipation, a settle): a bow, a dance step, a cheer, a spinning kick
 // on the small bag, a hop, a ram muay pose, a referee's count (one glove up, then chopped down). Blinks and the mouth with his voice come from FaceLife (cast id `coach`).
+import { stride } from '../../../../../../engine3d/characters/gait'
 import { Group, Vector3 } from 'three'
 import { bell, clamp, span } from '../../../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../../../engine3d/characters/animal'
@@ -76,7 +77,7 @@ export class Coach {
     this.mode = m
     this.modeK = 0
   }
-  /** A happy hop-trot to somewhere (his drum, her side). */
+  /** A brisk walk to somewhere (his drum, her side). */
   goTo(x: number, z: number, faceDeg: number, done?: () => void) {
     const to = new Vector3(x, 0, z)
     const d = to.distanceTo(this.pos)
@@ -97,20 +98,20 @@ export class Coach {
     const { body, head, armL, armR, tail } = this.rig
     this.life.update(dt)
     this.modeK = Math.min(1, this.modeK + dt / 0.35)
-    // ---- Where he is: walking (a hop each step), or standing ----
+    // ---- Where he is: walking (gloves raised), or standing ----
     let y = 0
     const w = this.walk
     if (w) {
       w.t += dt / w.dur
       const k = clamp(w.t)
       this.pos.lerpVectors(w.from, w.to, k)
-      y = Math.abs(Math.sin(k * w.dur * Math.PI * 4.5)) * 0.07
       if (k >= 1) {
         this.walk = null
         this.yawGoal = w.face
         w.done?.()
       }
     }
+    stride(this.rig, dt, w ? w.from.distanceTo(w.to) / w.dur : 0, { turn: this.yawVel / 8, arms: 0.15 })
     // Turning spring.
     let diff = this.yawGoal - this.yaw
     diff = Math.atan2(Math.sin(diff), Math.cos(diff))

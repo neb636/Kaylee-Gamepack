@@ -3,6 +3,7 @@
 // the terrace and the castle hotel), spruces with snow on them, the ice moose, the toboggan slide and its sled, the
 // carnival's hat box and sash box, the parade drum, and what the snowmen wear. Maple is maple.ts, the other animals
 // critters.ts; park.ts says where everything stands.
+import { InkLids } from '../../../../engine3d/characters/inkLids'
 import { CircleGeometry, Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3, type BufferGeometry } from 'three'
 import { radialAlpha, softTexture } from '../../../../engine3d/softTexture'
 import { bell, span, wobble } from '../../../../../sdk'
@@ -353,8 +354,7 @@ export class Owl {
   readonly root = new Group()
   private head = new Group()
   private spinT = -1
-  private blinkT = 2
-  private eyes: Group
+  private lids = new InkLids(0.07, 0.1, 0.03)
   constructor(bag: Bag) {
     const body: BufferGeometry[] = [P.sphere(0.32, '#FFFFFF', { at: [0, 0.32, 0], scale: [1, 1.15, 0.95] }), P.cone(0.18, 0.2, '#FFFFFF', { at: [0, 0.02, -0.14], rot: [-2.2, 0, 0] }, 8)]
     for (let i = 0; i < 7; i++) body.push(P.sphere(0.035, '#4A4458', { at: [Math.sin(i * 2.4) * 0.24, 0.2 + (i % 3) * 0.12, 0.22 + Math.cos(i) * 0.04], scale: [1.4, 0.6, 0.5] }, 6))
@@ -372,8 +372,9 @@ export class Owl {
         bag,
       ),
     )
-    this.eyes = solid(merge([P.sphere(0.07, '#FFD23D', { at: [0.1, 0.03, 0.18] }), P.sphere(0.07, '#FFD23D', { at: [-0.1, 0.03, 0.18] }), P.sphere(0.035, PAL.ink, { at: [0.1, 0.03, 0.24] }), P.sphere(0.035, PAL.ink, { at: [-0.1, 0.03, 0.24] })]), bag)
-    this.head.add(this.eyes)
+    const eyes = solid(merge([P.sphere(0.07, '#FFD23D', { at: [0.1, 0.03, 0.18] }), P.sphere(0.07, '#FFD23D', { at: [-0.1, 0.03, 0.18] }), P.sphere(0.035, PAL.ink, { at: [0.1, 0.03, 0.24] }), P.sphere(0.035, PAL.ink, { at: [-0.1, 0.03, 0.24] })]), bag, false)
+    this.lids.cover(eyes, bag)
+    this.head.add(eyes)
   }
   poke() {
     this.spinT = 0
@@ -390,8 +391,7 @@ export class Owl {
       this.root.scale.y = 1 + bell(span(p, 0, 0.3)) * 0.12
       if (p > 2.6) this.spinT = -1
     } else this.head.rotation.y = Math.sin(t * 0.4) * 0.5
-    if ((this.blinkT -= dt) < 0) this.blinkT = 2 + Math.random() * 3
-    this.eyes.scale.y = this.blinkT < 0.12 ? 0.15 : 1
+    this.lids.update(dt)
   }
 }
 

@@ -281,7 +281,7 @@ export class HideSeek implements World3D {
   private nick: Member
   private nShadow: Mesh
   private ji: Member
-  private dad = { x: 0, z: 0, y: 0, yaw: 0, pose: 'stand' as DadPose, path: [] as XZ[], speed: 2, hidden: false, hop: null as null | { from: Vector3; to: Vector3; t: number; dur: number }, cover: 0, peekT: -1, bob: 0 }
+  private dad = { x: 0, z: 0, y: 0, yaw: 0, pose: 'stand' as DadPose, path: [] as XZ[], speed: 2, hidden: false, hop: null as null | { from: Vector3; to: Vector3; t: number; dur: number }, cover: 0, peekT: -1 }
   private onArrive: (() => void) | null = null
   private cap: Group
   private hideIdx = 0
@@ -1680,7 +1680,6 @@ export class HideSeek implements World3D {
   }
   private moveDad(dt: number, t: number) {
     const d = this.dad
-    let moving = false
     if (d.hop) {
       d.hop.t += dt / d.hop.dur
       const k = Math.min(1, d.hop.t)
@@ -1713,11 +1712,9 @@ export class HideSeek implements World3D {
         d.z += (dz / l) * step
         const want = Math.atan2(dx, dz)
         d.yaw += angleTo(d.yaw, want) * damp(dt, 10)
-        moving = true
       }
     }
-    d.bob = moving ? Math.abs(Math.sin(t * 11)) * 0.07 : 0
-    this.nick.place(d.x, this.dadY() + d.bob, d.z, d.yaw * TO_DEG, d.path.length ? 'stand' : d.pose)
+    this.nick.place(d.x, this.dadY(), d.z, d.yaw * TO_DEG, d.path.length ? 'stand' : d.pose)
     this.nick.root.visible = !(d.hidden && !d.path.length)
     const y = this.dadY()
     this.shadowAt(this.nShadow, d.x, d.z, this.nick.root.visible && y > this.groundY(d.x, d.z) - 0.2 && y < this.groundY(d.x, d.z) + 0.6 ? 1 : 0)

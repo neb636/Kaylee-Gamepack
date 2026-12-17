@@ -3,6 +3,7 @@
 // little stooped, his cane in his left hand and his lantern on its bamboo stick in his right. Warm and twinkly, never
 // frail or sad. He's a film actor (engine3d/characters/actor.ts): films place him, walk him (slower, creakier steps,
 // leaning on his cane), wave, nod and pull faces with him, and his mouth moves with his voice ('yeye').
+import { aperture, setLids } from '../../../../engine3d/characters/blink'
 import { Group, Quaternion, Vector3 } from 'three'
 import { clamp, damp, smooth } from '../../../../../sdk'
 import { FilmActor } from '../../../../engine3d/characters/actor'
@@ -94,14 +95,13 @@ export class YeYe {
   }
 
   update(dt: number, t: number) {
-    void t
     const a = this.actor
     if (!this.root.visible) return
     const rig = a.rig
-    // Everything a little slower: his steps, his breathing (the actor's waddle bobs at t·11).
+    // The cane and lantern occupy both hands. Let the steps drive the cane.
+    a.armSwing = 0
     this.slowT += dt * SLOW
     a.update(dt, this.slowT)
-    const T = this.slowT
 
     // Is he walking (a film moving him)?
     const p = this.root.position
@@ -109,7 +109,7 @@ export class YeYe {
     this.standLast.copy(p)
     this.walk += ((a.busy && moved > 0.1 && moved < 8 ? 1 : 0) - this.walk) * damp(dt, 8)
     const w = this.walk
-    const step = Math.sin(T * 11)
+    const step = rig.gait?.beat ?? 0
 
     // A little stooped, looking up from under his brows; he leans on his cane as he steps.
     const hold = (this.hold += (this.holdGoal - this.hold) * damp(dt, 5))
@@ -117,7 +117,6 @@ export class YeYe {
     rig.body.rotation.x += 0.16 + 0.04 * w + 0.08 * ho
     rig.head.rotation.x += -0.1 + 0.05 * ho
     if (!a.busy && a.headTurn === 0) rig.head.rotation.y += 0.22 * Math.sin(t * 0.37) * Math.sin(t * 0.23 + 2)
-    rig.body.rotation.z += 0.05 * w * step
     // The cane: planted ahead with each step on his left.
     if (a.armsUp < 0.05) rig.armL.rotation.x = -0.32 - 0.16 * w * Math.max(0, step)
     // The lantern: held a little up and forward, or reached out to Hou Hou.
@@ -126,7 +125,7 @@ export class YeYe {
       rig.armR.rotation.z = rig.armR.rotation.z * (1 - ho) + 0.12 * ho
     }
     // Twinkly eyes: always a little smiley.
-    rig.eyes.scale.y *= 0.82
+    setLids(rig.eyes, aperture(rig.eyes) * 0.82)
 
     // The beard sways: behind his head's bob, his steps and his talking.
     this.root.updateMatrixWorld(true)

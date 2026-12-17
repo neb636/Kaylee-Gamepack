@@ -3,6 +3,7 @@
 // she steers: the world (floe.ts) tells him what Pola is doing each frame and he acts it out. He holds on tight as she
 // crouches, throws his flippers up in the air, bounces on a landing, stands tall and dry on her back while she swims
 // (a chick's fluff isn't waterproof), and shakes when she does.
+import { aperture, setLids } from '../../../../engine3d/characters/blink'
 import { Group, type Vector3 } from 'three'
 import { bell } from '../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
@@ -91,7 +92,7 @@ export class Rider {
     r.armL.rotation.set(-cling * 1.1, 0, -out)
     if (r.tail) r.tail.rotation.z = 0.4 * Math.sin(t * 3 + this.phase) * (0.3 + Math.abs(shake))
     // The face: eyes wide and looking up in the air, squeezed shut as he holds on.
-    r.eyes.scale.y = Math.min(r.eyes.scale.y, 1 - cling * 0.6) * (1 + up * 0.25)
+    setLids(r.eyes, Math.min(aperture(r.eyes), 1 - cling * 0.6) * (1 + up * 0.25))
     r.head.rotation.set(cling * 0.25 - up * 0.3 - dry * 0.1, 0, -0.3 * shake + 0.5 * wobble + 0.14 * flap * Math.sin(t * 9))
   }
 }

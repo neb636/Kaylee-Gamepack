@@ -7,6 +7,8 @@
 // lerped from a deep blue-black to white (white = its own colors), and its rim goes out; its eyes are two small
 // glowing discs with a soft halo, on its own eyes, that fade as the light comes on.
 import { AdditiveBlending, Color, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, Sprite, SpriteMaterial, type Material, type Object3D } from 'three'
+import { aperture } from '../../../../engine3d/characters/blink'
+import { baseShader } from '../../../../engine3d/look'
 import { measureEyes } from '../../../../engine3d/characters/face'
 import type { Rig } from '../../../../engine3d/characters/animal'
 import type { Bag } from '../../../../engine3d/dispose'
@@ -57,7 +59,7 @@ export class NightShade {
   private rimOn: string | null = null
   private haloBase = 1
   /** A rig's shine copies its eyes' blink. */
-  private follow: { g: Group; eyes: Object3D } | null = null
+  private follow: Object3D | null = null
 
   constructor(
     private root: Object3D,
@@ -74,7 +76,7 @@ export class NightShade {
       const g = new Group()
       g.position.copy(eyes.rig.eyes.position)
       eyes.rig.eyes.parent?.add(g)
-      this.follow = { g, eyes: eyes.rig.eyes }
+      this.follow = eyes.rig.eyes
       this.addEyes(g, [
         [e.x, 0, e.z + e.size * 0.05],
         [-e.x, 0, e.z + e.size * 0.05],
@@ -115,6 +117,13 @@ export class NightShade {
       // (A soft shadow on the floor stays as it is.)
       if (mat instanceof MeshBasicMaterial && mat.transparent) return
       const own = this.bag.add(mat.clone())
+      // Three leaves shader hooks behind on clone. Keep the original
+      // eyelids and their live uniforms, before the scene's lighting pass.
+      const { compile, key } = mat instanceof MeshToonMaterial
+        ? baseShader(mat)
+        : { compile: mat.onBeforeCompile, key: mat.customProgramCacheKey() }
+      own.onBeforeCompile = compile
+      own.customProgramCacheKey = () => key
       m.material = own
       this.owned.set(m, { mat: own, base: mat.color.clone(), dark: mat.color.clone().multiply(DARK) })
     })
@@ -141,8 +150,7 @@ export class NightShade {
       this.rimOn = rim
       setGlow(this.root, rim)
     }
-    if (this.follow) this.follow.g.scale.copy(this.follow.eyes.scale)
-    const open = 1 - (this.opts.blink?.() ?? 0)
+    const open = this.follow ? Math.max(0, (aperture(this.follow) - 0.1) / 0.9) : 1 - (this.opts.blink?.() ?? 0)
     const shine = this.eyesOff ? 0 : Math.max(0, 1 - k * 1.6) * open
     this.eyeMat.opacity = shine
     this.coreMat.opacity = shine

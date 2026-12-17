@@ -1,5 +1,6 @@
 // Who floats over each place on the Thailand map, so she can tell the places apart without reading: a friend she'll
 // meet there, on the shared rig. The world bobs and squashes them like pins; here they wave, blink and look up at her.
+import { blinkAt, setLids } from '../../../../../engine3d/characters/blink'
 import { Group } from 'three'
 import { buildAnimal } from '../../../../../engine3d/characters/animal'
 import type { Look } from '../../../../../engine3d/characters/look'
@@ -46,7 +47,7 @@ export function buildPin(id: PinId, bag: Bag, phase: number): PinToy {
       rig.armL.rotation.z = -0.25 + Math.sin(t * 2.2 + phase) * 0.08
       rig.head.rotation.x = -pitch * 0.5
       rig.head.rotation.z = Math.sin(t * 1.3 + phase) * 0.1
-      rig.eyes.scale.y = (t + phase) % 3.4 < 0.13 ? 0.1 : 1
+      setLids(rig.eyes, blinkAt((t + phase) % 3.4))
     },
   }
 }

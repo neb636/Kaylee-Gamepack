@@ -255,7 +255,7 @@ export class FireStory {
     const h = this.h
     const n = this.flies.length
     const cam = h.camera.position
-    if (this.walkIn) this.walking(t)
+    if (this.walkIn) this.walking()
     this.swirl = Math.max(0, this.swirl - dt)
     for (const fl of this.flies) {
       const f = fl.f
@@ -396,7 +396,7 @@ export class FireStory {
     kaylee.stop()
     kaylee.place(k.x, k.y, k.z, (SEAWARD + Math.PI / 2) * TO_DEG)
     this.walkIn = true
-    this.walking(0)
+    this.walking()
     this.walkIn = false
     this.swirl = 0
     for (const fl of this.flies) {
@@ -409,9 +409,9 @@ export class FireStory {
       fl.f.pos.copy(this.swarm.slot(fl.j, this.flies.length, 0, this.horn(tB), tA))
     }
   }
-  /** While they walk in: her hooves follow the sand, and Mom and Dad waddle along with her (Dad ahead, Mom behind),
+  /** While they walk in: her hooves follow the sand, and Mom and Dad walk along with her (Dad ahead, Mom behind),
    *  each as far from their place as she is from hers. */
-  private walking(t: number) {
+  private walking() {
     const h = this.h
     const p = h.kaylee.root.position
     p.y = h.ground(p.x, p.z)
@@ -427,8 +427,6 @@ export class FireStory {
       m.root.position.z = z
       m.setGround(h.ground(x, z))
       m.root.rotation.y = SEAWARD + Math.PI / 2
-      m.rig.body.position.y = Math.abs(Math.sin(t * 11 + seat.u)) * 0.05
-      m.rig.body.rotation.z = Math.sin(t * 11 + seat.u) * 0.08
     }
   }
   /** The three of them are at their places behind the rope, facing the sea. */

@@ -11,7 +11,7 @@ import { FaceLife } from '../../../../engine3d/characters/face'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
-import { cheeks, Critter, eyes } from '../../characters/critters'
+import { cheeks, Critter } from '../../characters/critters'
 import { CANADA_LOOKS } from '../../characters/looks'
 
 /** Runs along beside her on all fours, hopping; poked, he sits up and stuffs his cheeks. */
@@ -26,6 +26,7 @@ export class Chipmunk extends Critter {
     super()
     this.root.add(this.body)
     const brown = '#C98B55'
+    this.inkEyes(this.body, bag, 0.04, 0.29, 0.23, 0.022)
     this.body.add(
       solidMix(
         [
@@ -40,7 +41,6 @@ export class Chipmunk extends Critter {
           P.box(0.025, 0.02, 0.22, '#FFF2DE', { at: [0.05, 0.245, 0], rot: [0.15, 0, 0.3] }),
           P.box(0.025, 0.02, 0.22, '#FFF2DE', { at: [-0.05, 0.245, 0], rot: [0.15, 0, -0.3] }),
           P.sphere(0.05, '#FFF2DE', { at: [0, 0.23, 0.22], scale: [1, 0.7, 0.7] }),
-          ...eyes(0.04, 0.29, 0.23, 0.022),
         ],
         bag,
       ),
@@ -100,7 +100,6 @@ export class Moose extends Critter {
   }
   update(dt: number, t: number) {
     const { body, head, armL, armR } = this.rig
-    this.life.update(dt)
     this.nextLift -= dt
     if (this.nextLift < 0 && this.t < 0) {
       this.t = 0
@@ -111,6 +110,9 @@ export class Moose extends Critter {
     const goal = k < 0 ? 0 : k < 0.2 ? span(k, 0, 0.2) : k > 0.8 ? 1 - span(k, 0.8, 1) : 1
     this.lean += (goal - this.lean) * (1 - Math.exp(-dt * 3.2))
     this.up = this.lean
+    this.life.watch(this.look * this.lean, -0.4 * (1 - this.lean))
+    this.life.gesture('curious', this.lean * 0.75)
+    this.life.update(dt)
     const down = 1 - this.lean
     body.rotation.x = 0.62 * down + Math.sin(t * 0.9) * 0.02
     head.rotation.x = 0.75 * down - 0.08 * this.lean + Math.sin(t * 6) * 0.03 * down
@@ -145,6 +147,7 @@ export class Woodpecker extends Critter {
   constructor(bag: Bag) {
     super()
     this.root.add(this.bird)
+    this.inkEyes(this.bird, bag, 0.07, 0.45, 0.09, 0.022)
     this.bird.add(
       solidMix(
         [
@@ -154,7 +157,7 @@ export class Woodpecker extends Critter {
           P.cone(0.03, 0.17, '#4A4058', { at: [0, 0.43, 0.18], rot: [Math.PI / 2, 0, 0] }, 6),
           P.box(0.1, 0.24, 0.03, PAL.ink, { at: [0, 0.0, -0.08], rot: [0.4, 0, 0] }),
         ],
-        [...eyes(0.07, 0.45, 0.09, 0.022), ...cheeks(0.09, 0.4, 0.07, 0.03)],
+        [...cheeks(0.09, 0.4, 0.07, 0.03)],
         bag,
       ),
     )
@@ -194,10 +197,11 @@ export class Bear extends Critter {
     this.body.add(solidMix([P.sphere(0.5, fur, { at: [0, 0.5, 0], scale: [1, 1.05, 0.95] }), P.sphere(0.22, fur, { at: [0.28, 0.12, 0.25], scale: [1, 0.6, 1.4] }), P.sphere(0.22, fur, { at: [-0.28, 0.12, 0.25], scale: [1, 0.6, 1.4] })], [], bag))
     this.head.position.set(0, 1.0, 0.12)
     this.body.add(this.head)
+    this.inkEyes(this.head, bag, 0.12, 0.2, 0.27, 0.035)
     this.head.add(
       solidMix(
         [P.sphere(0.32, fur, { at: [0, 0.12, 0] }), ...[1, -1].map((s) => P.sphere(0.1, fur, { at: [s * 0.24, 0.38, -0.02] })), P.sphere(0.15, muzzle, { at: [0, 0.03, 0.26], scale: [1.15, 0.85, 1] })],
-        [...eyes(0.12, 0.2, 0.27, 0.035), P.sphere(0.05, PAL.ink, { at: [0, 0.08, 0.4], scale: [1.3, 0.9, 0.8] }), ...[1, -1].map((s) => P.sphere(0.055, '#6A5A70', { at: [s * 0.24, 0.38, 0.05], scale: [1, 1, 0.4] })), ...cheeks(0.18, 0.06, 0.22, 0.04)],
+        [P.sphere(0.05, PAL.ink, { at: [0, 0.08, 0.4], scale: [1.3, 0.9, 0.8] }), ...[1, -1].map((s) => P.sphere(0.055, '#6A5A70', { at: [s * 0.24, 0.38, 0.05], scale: [1, 1, 0.4] })), ...cheeks(0.18, 0.06, 0.22, 0.04)],
         bag,
       ),
     )
@@ -239,6 +243,7 @@ export class Hare extends Critter {
     const fur = '#A98462'
     const light = '#FFFFFF'
     this.root.add(this.body)
+    this.inkEyes(this.body, bag, 0.07, 0.42, 0.25, 0.026)
     this.body.add(
       solidMix(
         [
@@ -249,7 +254,7 @@ export class Hare extends Critter {
           ...[1, -1].map((s) => P.sphere(0.04, light, { at: [s * 0.06, 0.06, 0.18], scale: [0.9, 0.7, 1.3] })),
           P.sphere(0.06, light, { at: [0, 0.22, -0.26] }),
         ],
-        [...eyes(0.07, 0.42, 0.25, 0.026), ...cheeks(0.09, 0.35, 0.24, 0.03), P.sphere(0.06, '#F3E7DA', { at: [0, 0.33, 0.24], scale: [1, 0.7, 0.6] })],
+        [...cheeks(0.09, 0.35, 0.24, 0.03), P.sphere(0.06, '#F3E7DA', { at: [0, 0.33, 0.24], scale: [1, 0.7, 0.6] })],
         bag,
       ),
     )

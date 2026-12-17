@@ -1108,8 +1108,11 @@ export class HuddleWorld implements World3D {
         a.armsUp = 0.3 + 0.25 * Math.sin(t * 16 + d.i)
       } else {
         a.armsUp += ((d.cork ? 0.8 : 0) - a.armsUp) * Math.min(1, dt * 8)
-        if (d.speed > 0.15) roll = Math.sin(t * 11 + d.i) * 0.09 * Math.min(1, d.speed)
       }
+      a.waddle = d.held || d.cork || d.speed <= 0.15 ? 0 : d.speed / (1.25 * a.height)
+      if (d.held) a.life.gesture('surprised', 0.74)
+      else if (d.cork) a.life.gesture('delighted')
+      else if (d.cold) a.life.gesture('worried', 0.65)
       a.root.position.set(d.x, y, d.z)
       a.root.rotation.set(0, d.yaw, roll)
       a.lean = d.cold && !d.held ? -0.08 : 0

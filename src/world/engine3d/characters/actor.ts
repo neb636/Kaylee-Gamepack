@@ -1,11 +1,13 @@
 // A film actor (docs/films.md): any toy animal on the chibi rig (a Look, characters/look.ts) with what a film needs
-// from them. They stand somewhere, waddle or hop to a mark, wave, pull a face (sad, wow, happy), ride on someone's
+// from them. They stand somewhere, walk or hop to a mark, wave, pull a face (sad, wow, happy), ride on someone's
 // back, and a bird flies. Their mouth moves with their own voice. A film tells them what to do in a beat's `start` or
 // a cue; `update` plays it out. Everything is set each frame (never added to), so an action can be cut off by the
 // next without leaving a limb behind. The Poles' story (places/poles/story/actor.ts) and Canada's
 // (places/canada/story/) cast their friends as these.
+import { aperture, setLids } from './blink'
+import { stride } from './gait'
 import { Group, Vector3, type Object3D } from 'three'
-import { bell, smooth as easeIO } from '../../../sdk'
+import { bell, clamp, smooth as easeIO, span, wrapAngle } from '../../../sdk'
 import { buildAnimal, type Rig } from './animal'
 import { FaceLife, sillyFaces, type Silly, type SillyFaces } from './face'
 import type { Bag } from '../dispose'
@@ -17,6 +19,8 @@ export type Face = 'sad' | 'wow' | 'happy'
 
 interface Move {
   from: Vector3
+  heading: number
+  startYaw: number
   to: Vector3
   t: number
   dur: number
@@ -33,7 +37,8 @@ export class FilmActor {
   private pose = new Group()
   readonly rig: Rig
   readonly height: number
-  private life: FaceLife
+  readonly life: FaceLife
+  private custom: boolean
   private move: Move | null = null
   private face: { kind: Face; t: number; hold: boolean } | null = null
   private droop = 0
@@ -47,11 +52,13 @@ export class FilmActor {
   flying = false
   /** Arms held up (a cheer, a hug), 0..1. */
   armsUp = 0
+  /** How free the arms are to swing while walking (zero when holding props). */
+  armSwing = 1
   /** Leaning forward (radians): a bow, a peer into a crate. */
   lean = 0
   /** Turning the head (radians, + to their left). */
   headTurn = 0
-  /** Waddling on the spot while a game moves them itself (0..1: how fast). */
+  /** Stepping on the spot while a game moves them itself (0..1: how fast). */
   waddle = 0
   /** The floor's height at (x, z), when it isn't flat: a walk, slide or glide keeps their feet on it all the way
    *  (null: they keep the height they set off at). */
@@ -65,6 +72,7 @@ export class FilmActor {
    *  overrides the look's (film sizes are often a little bigger than life, so small faces read). `rig`: a character
    *  built by hand on the same pivots (the Great Wall's Hou Hou) instead of from the look. */
   constructor(readonly look: Look, private faceBag: Bag, opts: { height?: number; voice?: string | null; flutter?: boolean; rig?: Rig } = {}) {
+    this.custom = !!opts.rig
     this.height = opts.rig?.height ?? opts.height ?? look.height
     this.rig = opts.rig ?? buildAnimal({ ...look, height: this.height }, faceBag)
     this.pose.add(this.rig.root)
@@ -105,7 +113,7 @@ export class FilmActor {
   turnTo(x: number, z: number) {
     this.root.rotation.y = Math.atan2(x - this.pos.x, z - this.pos.z)
   }
-  /** Waddles to a mark in `dur` seconds, then turns to `face` degrees (null: stays facing the way they walked). */
+  /** Walks to a mark in `dur` seconds, then turns to `face` degrees (null: stays facing the way they walked). */
   walkTo(x: number, z: number, dur: number, face: number | null = null) {
     this.go('walk', x, this.pos.y, z, dur, face, 0)
   }
@@ -131,8 +139,10 @@ export class FilmActor {
   private go(kind: Move['kind'], x: number, y: number, z: number, dur: number, face: number | null, arc: number) {
     this.release()
     const from = this.pos.clone()
-    this.move = { from, to: new Vector3(x, y, z), t: 0, dur: Math.max(0.01, dur), face, arc, kind }
-    if (Math.hypot(x - from.x, z - from.z) > 0.05) this.root.rotation.y = Math.atan2(x - from.x, z - from.z)
+    const startYaw = this.root.rotation.y
+    const heading = Math.hypot(x - from.x, z - from.z) > 0.05 ? Math.atan2(x - from.x, z - from.z) : startYaw
+    this.move = { startYaw, heading, from, to: new Vector3(x, y, z), t: 0, dur: Math.max(0.01, dur), face, arc, kind }
+    if (kind !== 'walk') this.root.rotation.y = heading
     this.root.visible = true
   }
 
@@ -204,26 +214,36 @@ export class FilmActor {
 
   update(dt: number, t: number) {
     if (!this.root.visible) return
-    this.life.update(dt)
     const r = this.rig
     let lift = 0
     let squash = 0
     let rock = 0
     let tip = this.lean
     let flap = 0
+    let speed = 0
 
     const m = this.move
     if (m) {
       m.t = Math.min(1, m.t + dt / m.dur)
-      const k = m.kind === 'walk' ? m.t : easeIO(m.t)
+      let k = easeIO(m.t)
+      if (m.kind === 'walk') {
+        // Brief acceleration and braking. Arrive on the original film
+        // cue, with the look leading the turn onto the final mark.
+        const edge = Math.min(0.24, 0.18 / m.dur)
+        const end = Math.min(m.t, 1 - m.t)
+        const part = (end < edge ? end * end / (2 * edge) : end - edge / 2) / (1 - edge)
+        k = m.t < 0.5 ? part : 1 - part
+        const distance = Math.hypot(m.to.x - m.from.x, m.to.z - m.from.z)
+        speed = distance / m.dur * clamp(end / edge) / (1 - edge)
+        const arrive = m.face === null ? 0 : wrapAngle(m.face * DEG - m.heading)
+        const start = wrapAngle(m.startYaw - m.heading)
+        this.root.rotation.y = m.heading + start * (1 - span(m.t, 0, edge)) + arrive * span(m.t, 1 - edge, 1)
+        this.life.watch(-start * (1 - span(m.t, 0, edge)) + arrive * bell(span(m.t, 1 - 1.72 * edge, 1)), 0)
+      }
       this.pos.lerpVectors(m.from, m.to, k)
       // (Up or down a slope on foot: their feet stay on the floor, not on the straight line between the marks.)
       if (this.ground && (m.kind === 'walk' || m.kind === 'slide' || m.kind === 'glide')) this.pos.y = this.ground(this.pos.x, this.pos.z)
-      if (m.kind === 'walk') {
-        // A waddle: a bounce each step and a rock from side to side.
-        lift = Math.abs(Math.sin(t * 11)) * 0.05 * this.height
-        rock = Math.sin(t * 11) * 0.1
-      } else if (m.kind === 'hop') {
+      if (m.kind === 'hop') {
         this.pos.y += bell(m.t) * m.arc
         squash = m.t < 0.15 ? 0.2 * bell(m.t / 0.3) : m.t > 0.85 ? 0.2 * bell((m.t - 0.85) / 0.3) : -0.1 * bell(m.t)
       } else if (m.kind === 'fly') {
@@ -232,7 +252,7 @@ export class FilmActor {
         // Skating: a lean into it while moving, a slow sway from skate to skate.
         tip += 0.2 * bell(m.t)
         rock = Math.sin(t * 5.5 + this.phase) * 0.09 * bell(m.t)
-      } else {
+      } else if (m.kind === 'slide') {
         tip = 1.35
       }
       if (m.t >= 1) {
@@ -241,10 +261,7 @@ export class FilmActor {
         if (m.kind === 'fly' && this.landing) this.flying = false
       }
     }
-    if (!m && this.waddle > 0.01) {
-      lift = Math.abs(Math.sin(t * 11)) * 0.05 * this.height * this.waddle
-      rock = Math.sin(t * 11) * 0.1 * this.waddle
-    }
+    if (!m) speed = this.waddle * this.height * 1.25
     if (this.hopT >= 0) {
       this.hopT += dt / 0.55
       if (this.hopT >= 1) this.hopT = -1
@@ -252,6 +269,12 @@ export class FilmActor {
         lift += bell(this.hopT) * 0.3 * this.height
         squash += this.hopT < 0.2 ? 0.18 * bell(this.hopT / 0.4) : -0.08 * bell(this.hopT)
       }
+    }
+    if (!this.custom) {
+      const jump = m?.kind === 'hop' ? bell(m.t) : this.hopT >= 0 ? bell(this.hopT) : 0
+      stride(r, dt, this.flying || jump > 0 ? 0 : speed, {
+        arms: this.armSwing * (1 - this.armsUp) * (this.waveT >= 0 ? 0.3 : 1), jump,
+      })
     }
     if (this.waveT >= 0 && (this.waveT += dt / 1.6) >= 1) this.waveT = -1
     if (this.shakeT >= 0 && (this.shakeT += dt / 0.9) >= 1) this.shakeT = -1
@@ -295,27 +318,38 @@ export class FilmActor {
     // The face.
     let nod = d * 0.38 + (this.nodT >= 0 ? 0.3 * Math.sin(this.nodT * Math.PI * 2) : 0)
     let tilt = 0.16 * wave - 0.3 * shake
+    if (this.headTurn) this.life.watch(this.headTurn * 0.6, 0)
+    if (this.waveT >= 0) this.life.gesture('wink', span(this.waveT, 0.15, 0.25) * (1 - span(this.waveT, 0.4, 0.54)))
+    if (this.hopT >= 0) this.life.gesture('delighted', span(this.hopT, 0.04, 0.33))
+    if (this.shakeT >= 0) this.life.gesture('wince', 1 - span(this.shakeT, 0.3, 0.68))
     const f = this.face
     if (f) {
       f.t += dt / 1.5
       const k = f.hold ? Math.min(1, f.t * 3) : bell(Math.min(1, f.t * 1.25))
-      // A sculpted face (Maple's grin under her teeth) changes its mouth only a little: stretched wide it reads as a yell.
-      const m = r.expression ? 0.3 * k : k
-      if (f.kind === 'sad') {
-        r.eyes.scale.y = Math.min(r.eyes.scale.y, 1 - k * 0.5)
-        r.mouth.scale.set(1 - m * 0.35, 1 - m * 0.55, 1)
-      } else if (f.kind === 'wow') {
-        r.eyes.scale.y = 1 + k * 0.28
-        r.mouth.scale.set(1 - m * 0.3, 1 + m * 0.7, 1)
-        nod -= k * 0.16
-      } else {
-        r.eyes.scale.y = Math.max(0.2, 1 - k * 0.75)
-        r.mouth.scale.setScalar(1 + m * 0.45)
-        tilt += Math.sin(f.t * 9) * 0.12 * k
-      }
+      const cue = f.kind === 'sad' ? 'worried' : f.kind === 'wow' ? 'surprised' : 'delighted'
+      if (!this.custom) this.life.gesture(cue, k)
+      if (f.kind === 'wow') nod -= k * 0.16
+      if (f.kind === 'happy') tilt += Math.sin(f.t * 9) * 0.12 * k
       if (f.t >= 1 && !f.hold) {
         this.face = null
         r.mouth.scale.set(1, 1, 1)
+      }
+    }
+    this.life.update(dt)
+    // Hou Hou has his own animated mouth, laughing lids and brows. His
+    // puppeteer reads these two pose signals after the film update.
+    if (this.custom && this.face) {
+      const { t, hold, kind } = this.face
+      const k = hold ? clamp(t * 3) : bell(clamp(t * 1.25))
+      if (kind === 'wow') {
+        setLids(r.eyes, 1 + 0.28 * k)
+        r.mouth.scale.set(1 - 0.3 * k, 1 + 0.7 * k, 1)
+      } else if (kind === 'happy') {
+        setLids(r.eyes, Math.min(aperture(r.eyes), 1 - 0.75 * k))
+        r.mouth.scale.setScalar(1 + 0.45 * k)
+      } else {
+        setLids(r.eyes, Math.min(aperture(r.eyes), 1 - 0.5 * k))
+        r.mouth.scale.set(1 - 0.35 * k, 1 - 0.55 * k, 1)
       }
     }
     if (this.sillyT > 0 && this.sillies) {

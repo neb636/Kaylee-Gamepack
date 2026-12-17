@@ -18,9 +18,10 @@
 //   ring of round mountains comes up under the plane, and after the claps it goes on to the Nan map.
 // Every part moves on by itself (about 35 s in all), whatever she does, and the ⏩ button skips ahead (`skip`).
 import { CanvasTexture, CatmullRomCurve3, Color, ConeGeometry, ExtrudeGeometry, Fog, Group, Matrix4, Mesh, MeshBasicMaterial, Path, PlaneGeometry, Shape, ShapeGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, TubeGeometry, Vector3, type Object3D, type WebGLRenderer } from 'three'
-import { bell, clamp, sounds, spendHint } from '../../../../../sdk'
+import { bell, clamp, sounds, spendHint, wrapAngle } from '../../../../../sdk'
 import type { Avatar } from '../../characters/avatar'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
+import { stride } from '../../../../engine3d/characters/gait'
 import { FaceLife } from '../../../../engine3d/characters/face'
 import type { Look } from '../../characters/looks'
 import type { Member } from '../../characters/member'
@@ -910,6 +911,8 @@ export class PlaneRide extends Stage {
       if ((sights && !this.shade.down) || t % 9 < 2.2) k.lookAt(WINDOW.x, WINDOW.y, WALL_Z - 3)
       else k.lookAt(FRONT_X - 1.5, 1.1, SEATS.kaylee + 0.6)
     }
+    if (this.dad.asleep && !this.off) this.riders.nick.life.gesture('relieved')
+    if (this.napping) this.riders.kaylee.life.gesture('relieved')
     for (const c of Object.values(this.riders)) c.update(dt, t)
     this.stepFaces(dt, t)
   }
@@ -919,14 +922,12 @@ export class PlaneRide extends Stage {
     const dad = this.riders.nick.rig
     const dozing = this.dad.asleep && !this.off
     if (dozing) {
-      dad.eyes.scale.y = 0.08
       dad.head.rotation.x = -0.32
       dad.head.rotation.z = 0.12
       dad.mouth.scale.set(1.25, 1.5 + Math.sin(t * 1.6) * 0.25, 1)
     } else dad.head.rotation.set(0, dad.head.rotation.y, 0)
     const kay = this.riders.kaylee.rig
     if (this.napping) {
-      kay.eyes.scale.y = 0.08
       kay.head.rotation.z = -0.25
     } else kay.head.rotation.z = 0
     // A little Z floats up from each sleeper every so often.
@@ -983,12 +984,15 @@ export class PlaneRide extends Stage {
     const moving = Math.abs(a.x - before) > 1e-4
     a.root.position.set(a.x, 0, AISLE_Z)
     a.root.visible = a.x < GALLEY_X + 0.2
-    // A waddle while she walks; at the row she turns to them and hands it over.
+    // Turn through the short arc with a glance at the next stop.
+    // Keep one hand free to pass the snack.
     const rig = a.rig
-    rig.body.rotation.z = moving ? Math.sin(t * 12) * 0.08 : 0
-    rig.root.position.y = moving ? Math.abs(Math.sin(t * 12)) * 0.03 : 0
     const here = Math.abs(a.x - stop) < 0.02
-    rig.root.rotation.y += ((here ? Math.PI : -Math.PI / 2) - rig.root.rotation.y) * (1 - Math.exp(-dt * 8))
+    const yaw = here ? Math.PI : goal === home ? Math.PI / 2 : -Math.PI / 2
+    const turn = wrapAngle(yaw - rig.root.rotation.y)
+    rig.root.rotation.y += turn * (1 - Math.exp(-dt * 10))
+    stride(rig, dt, moving ? Math.abs(a.x - before) / dt : 0, { turn, arms: 0.5 })
+    a.life.watch(turn * 0.64, here ? -0.55 : 0)
     if (here && a.queue > 0) {
       a.wait -= dt
       if (a.wait <= 0) {
@@ -1003,7 +1007,10 @@ export class PlaneRide extends Stage {
       }
     } else if (here && a.wait > 0) a.wait = Math.max(0, a.wait - dt)
     a.hand = Math.min(1, a.hand + dt / 0.5)
-    rig.armR.rotation.x = -bell(a.hand) * 1.4
+    const offer = bell(a.hand)
+    rig.armR.rotation.x = -offer * 1.4
+    rig.head.rotation.x = offer * 0.17
+    if (offer > 0) a.life.gesture('wink', offer)
     const b = 1 + Math.sin(t * 2.6) * 0.018
     rig.body.scale.set(1 / Math.sqrt(b), b, 1 / Math.sqrt(b))
     a.life.update(dt)

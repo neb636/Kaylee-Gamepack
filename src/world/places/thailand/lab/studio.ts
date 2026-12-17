@@ -11,8 +11,8 @@
 // both framed together, doing the same pose and actions.
 import { Box3, CircleGeometry, Color, Group, Mesh, MeshBasicMaterial, Plane, Raycaster, Scene, Vector2, Vector3, type Object3D, type WebGLRenderer } from 'three'
 import { clamp, say } from '../../../../sdk'
-import { applyPose, clearPose } from '../activities/boat-trip/bay/poses'
-import { Blink, buildBird, buildCat, buildCrab, buildLizard, buildMacaque, buildMudskipper, buildNeedlefish, buildPorpoise, type CritterId } from '../activities/boat-trip/bay/critters'
+import { applyPose, clearPose, photoFace } from '../activities/boat-trip/bay/poses'
+import { buildBird, buildCat, buildCrab, buildLizard, buildMacaque, buildMudskipper, buildNeedlefish, buildPorpoise, type CritterId } from '../activities/boat-trip/bay/critters'
 import { Avatar, SHOW_SECS } from '../characters/avatar'
 import { FAMILY } from '../characters/family'
 import { Member } from '../characters/member'
@@ -55,6 +55,7 @@ export interface StudioView {
   ids: string[]
   selected: string
   pose: Pose
+  pace: 'still' | 'walk' | 'run'
   wear: Wearable[]
   /** Kaylee's own look from the wardrobe (style.ts's `crown,hearts,dress-mint`; empty: today's Kaylee). */
   look: string
@@ -85,7 +86,7 @@ export interface StudioView {
 
 interface CritterRig {
   root: Group
-  blink: Blink
+  blink?: { update(dt: number): void }
   /** What a "wave" moves (a claw, wings, an arm, a tail). */
   wavers: { g: Group; axis: 'x' | 'y' | 'z'; amp: number; base: number }[]
 }
@@ -222,7 +223,7 @@ export class Studio implements World3D {
     this.layout()
     for (const a of this.actors) {
       this.pose(a, v)
-      if (a.char instanceof Member && a.entry.look) a.char.life.express(v.expression, v.strength)
+      if (a.char) a.char.life.express(v.expression, v.strength)
       else if (a.portrait) {
         if (v.expression !== 'neutral') a.acting ??= new Expressions({ eyes: a.portrait.group })
         a.acting?.set(v.expression, v.strength)
@@ -261,7 +262,7 @@ export class Studio implements World3D {
       const wrap = new Group()
       wrap.add(toy.root)
       toy.update(1 / 60, 0)
-      critter = { root: wrap, blink: new Blink(new Group()), wavers: [] }
+      critter = { root: wrap, wavers: [] }
     } else if (entry.kind === 'kaylee') {
       // The vinyl toy (CharacterLab waits for her GLB before the studio builds).
       const k = new Avatar(bag)
@@ -526,7 +527,10 @@ export class Studio implements World3D {
     if (a.char) {
       if (this.view?.tool === 'look' && this.lookPoint) a.char.lookAt(this.lookPoint.x, this.lookPoint.y, this.lookPoint.z)
       else a.char.lookAway()
-      a.char.update(dt, this.time)
+      const pace = this.view?.pace
+      const speed = a.posed !== 'stand' ? 0 : pace === 'walk' ? 0.84 : pace === 'run' ? 1.85 : 0
+      if (a.photo) photoFace(a.char.life, a.photo.kind as 'cheer' | 'heart' | 'silly', a.photo.t)
+      a.char.update(dt, this.time, speed * a.char.height)
       if (a.photo) {
         const p = a.photo
         p.t += dt
@@ -553,7 +557,7 @@ export class Studio implements World3D {
     const cr = a.critter!
     a.toy?.update(dt, this.time)
     a.acting?.update(dt)
-    cr.blink.update(dt)
+    cr.blink?.update(dt)
     const breath = 1 + Math.sin(this.time * 2.4 + a.holder.position.x) * 0.02
     cr.root.scale.set(1 / Math.sqrt(breath), breath, 1 / Math.sqrt(breath))
     cr.root.position.y = a.lift
@@ -737,7 +741,7 @@ export class Studio implements World3D {
 
   qa() {
     const v = this.view
-    return { selected: v?.selected, lineup: this.actors.filter((a) => !a.before).map((a) => a.entry.id), before: this.beforeIds, loop: this.loop, last: this.last?.kind, pose: v?.pose, expression: v?.expression, strength: v?.strength, wear: v?.wear, look: v?.look, tool: v?.tool, shot: v?.shot, hide: v?.hide, yaw: this.yaw, pitch: this.pitch, zoom: this.zoom }
+    return { selected: v?.selected, lineup: this.actors.filter((a) => !a.before).map((a) => a.entry.id), before: this.beforeIds, loop: this.loop, last: this.last?.kind, pose: v?.pose, pace: v?.pace, expression: v?.expression, strength: v?.strength, wear: v?.wear, look: v?.look, tool: v?.tool, shot: v?.shot, hide: v?.hide, yaw: this.yaw, pitch: this.pitch, zoom: this.zoom }
   }
   memory() {
     return { ...this.renderer.info.memory }

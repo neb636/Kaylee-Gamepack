@@ -84,7 +84,7 @@ export function buildOutfit(id: string, bag: Bag, armTilt: number): Partial<Worn
       plain.push(P.sphere(0.012, '#FBE27A', { at: [s * 0.05, 0.405, onTunic(s * 0.05, 0.405) + 0.012] }, 8))
     }
     body.push(P.rbox(0.07, 0.05, 0.01, 0.01, DARK, { at: [0.06, 0.245, onTunic(0.06, 0.245) + 0.01], rot: [-0.3, 0.35, 0] }))
-    for (const [side, s] of sides) leg[side].push(P.cyl(0.062, 0.068, 0.07, DENIM, { at: [s * -0.003, -0.01, 0.012], scale: [1, 1, 1.08] }))
+    for (const [side, s] of sides) leg[side].push(P.cyl(0.062, 0.068, 0.07, DENIM, { at: [s * -0.003, -0.01, 0.012], scale: [1, 1, 1.08] }, 16, 10))
   } else {
     // Chut thai: a cream-gold top, a long magenta pha sin with gold bands, a gold belt with a round buckle, and a pink
     // sabai sash from her left shoulder across to her right hip.

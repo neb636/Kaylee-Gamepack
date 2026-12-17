@@ -893,6 +893,7 @@ export class CanadaMapWorld implements World3D {
     {
       const p = done('owl', 1.8)
       const o = this.owl
+      o.blink(dt)
       const cam = this.rig.camera.position
       o.root.rotation.y = Math.atan2(cam.x - o.root.position.x, cam.z - o.root.position.z)
       const k = p.t >= 0 ? clamp(p.t / 1.4, 0, 1) : 0
@@ -909,6 +910,7 @@ export class CanadaMapWorld implements World3D {
       const p = done('bison', 1.6)
       const b = this.bisonToy
       const k = p.t >= 0 ? clamp(p.t / 1.2, 0, 1) : 0
+      b.blink(dt, k > 0.24 && k < 0.78)
       b.head.rotation.x = p.t >= 0 ? 0 : 0.25 + 0.3 * Math.max(0, Math.sin(t * 0.6)) ** 4
       b.body.rotation.z = p.t >= 0 ? -TAU * (k * k * (3 - 2 * k)) : 0
       b.body.position.y = p.t >= 0 ? 0.12 * Math.sin(k * Math.PI) : 0
@@ -951,6 +953,7 @@ export class CanadaMapWorld implements World3D {
     const p = this.pokes.get(id)!
     if (p.t > 1.6) p.t = -1
     const home = POKES[id]
+    s.blink(dt)
     s.root.userData.a = (s.root.userData.a ?? (id === 'orca' ? 1 : 0)) + dt * speed
     const a = s.root.userData.a as number
     const k = p.t >= 0 ? clamp(p.t / 1.3, 0, 1) : 0

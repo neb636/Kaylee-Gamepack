@@ -6,6 +6,7 @@
 // its films and its play) and the fire show (they light it).
 //
 // A firefly has no voice: it tinkles (`fireflySfx`), each on its own note, so she can tell them apart by ear.
+import { InkLids } from '../../../../../engine3d/characters/inkLids'
 import { AdditiveBlending, BackSide, CircleGeometry, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, SphereGeometry, Vector3, type Object3D } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { tone } from '../../../../../kit/sfx'
@@ -57,10 +58,9 @@ export class Firefly {
   private halo: Mesh
   private halo2: Mesh
   private wings: Group[] = []
-  private eyes: Mesh[] = []
+  private lids = new InkLids(0.02)
   private seed = Math.random() * 20
   private flashK = 0
-  private blinkT = 1 + Math.random() * 3
   /** How bright it is now, and how bright it wants to be (0: only a faint dot, 1: full glow). */
   glow = 1
   glowGoal = 1
@@ -110,7 +110,7 @@ export class Firefly {
       const e = new Mesh(eyeGeo, eyeMat)
       e.position.set(s * 0.034, 0.018, 0.074)
       this.bobber.add(e)
-      this.eyes.push(e)
+      this.lids.cover(e, bag)
     }
     // Pink cheeks.
     const cheekMat = bag.add(new MeshBasicMaterial({ color: '#FF9EC4', fog: false }))
@@ -172,11 +172,7 @@ export class Firefly {
     const flap = Math.sin(t * (38 + fast * 20) + s)
     this.wings[0].rotation.z = 0.5 + flap * 0.55
     this.wings[1].rotation.z = -0.5 - flap * 0.55
-    // A blink now and then.
-    this.blinkT -= dt
-    const shut = this.blinkT < 0.12
-    if (this.blinkT < 0) this.blinkT = 2 + Math.random() * 3
-    for (const e of this.eyes) e.scale.y = shut ? 0.15 : 1
+    this.lids.update(dt)
     const pulse = 0.82 + Math.sin(t * 4.2 + s) * 0.18
     const g = this.glow * pulse + this.flashK * 0.9
     ;(this.halo.material as MeshBasicMaterial).opacity = Math.min(0.6, 0.4 * g)

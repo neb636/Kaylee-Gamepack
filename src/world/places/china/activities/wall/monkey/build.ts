@@ -5,6 +5,8 @@
 //
 // Everything is in meters, the rig facing +z with his feet at the origin (the engine's convention), and every part on
 // the pivot the film actor (engine3d/characters/actor.ts) turns: body, head, eyes, mouth, arms and tail.
+import { InkLids } from '../../../../../engine3d/characters/inkLids'
+import { bindLids } from '../../../../../engine3d/characters/blink'
 import { AdditiveBlending, Color, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, PlaneGeometry, Quaternion, Vector3, type BufferGeometry, type Texture } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { P, blobShadow, merge, sculpt, solidMix, type V3 } from '../../../../../engine3d/geo'
@@ -337,6 +339,9 @@ export function buildHead(bag: Bag): Head {
   const eyeParts = merge(eyes())
   eyeParts.translate(0, -EYE.y * R, 0)
   eyeGroup.add(solidMix([], [eyeParts], bag))
+  const lids = new InkLids(EYE.ry * R, EYE.x * R)
+  lids.cover(eyeGroup, bag)
+  bindLids(eyeGroup, (open) => lids.pose(open))
   skull.add(eyeGroup)
 
   const browGroup = new Group()

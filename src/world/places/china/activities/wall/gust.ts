@@ -3,6 +3,7 @@
 // cheeks, pursed lips, swirls of air rushing out ahead of her), and at the summit she's sorry (she droops, shrinks and
 // looks down). She faces +z like every film actor (a film turns her with root.rotation.y) and blows along +z. Her mouth
 // moves with her voice ('fengfeng', the way engine3d/characters/face.ts moves everyone's).
+import { Blink, setLids } from '../../../../engine3d/characters/blink'
 import { Group, Vector3 } from 'three'
 import { bell, clamp, damp, smooth, span, speechLevel } from '../../../../../sdk'
 import { toyEyes, type EyePatch } from '../../../../engine3d/characters/toyEyes'
@@ -66,7 +67,7 @@ export class FengFeng {
   private sorryK = 0
   private giggleT = 9
   private level = 0
-  private blinkAt = 2.4
+  private blink = new Blink()
   private time = 0
 
   constructor(bag: Bag, eye?: EyePatch) {
@@ -184,15 +185,10 @@ export class FengFeng {
     // The face.
     for (const c of this.cheekPuffs) c.scale.setScalar(0.92 + 0.48 * smooth(pk) + 0.18 * inhale)
     // Eyes: a blink now and then; squeezed when she blows; happy arcs in a giggle; looking down when sorry.
-    let lid = 1
-    if (this.time > this.blinkAt) {
-      const k = (this.time - this.blinkAt) / 0.16
-      lid = k < 1 ? 1 - bell(k) * 0.9 : 1
-      if (k >= 1) this.blinkAt = this.time + 2.2 + ((Math.sin(this.time * 12.9898) * 43758.5453) % 1 + 1) % 1 * 2.5
-    }
+    const lid = this.blink.update(dt)
     const happy = gk > 0.15 && pk < 0.45
     this.openEyes.visible = !happy
-    this.openEyes.scale.y = lid * (1 - 0.45 * pk) * (1 - 0.2 * sk)
+    setLids(this.openEyes, lid * (1 - 0.45 * pk) * (1 - 0.2 * sk))
     for (const arc of this.happy) arc.visible = happy
     this.eyes.rotation.x = 0.12 * sk
 

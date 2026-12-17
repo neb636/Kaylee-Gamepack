@@ -1,14 +1,16 @@
 // Penguin Slide's penguins: Pebble's papa (an emperor penguin), the Adélies on the slope and the gentoos on the
 // snowbank (the Adélie toy with a bright orange beak) are the toys from the character lab on the chibi rig (engine3d/characters/animal.ts, their looks in
-// characters/looks.ts); the leopard seal is still a greybox shape in the toon look. Flippers on their own pivots so they flap,
+// characters/looks.ts); the leopard seal has her own shape. Flippers on their own pivots so they flap,
 // paddle and flail. The world (slide.ts) sets the pose each frame; this file owns the little actions that play by
 // themselves (a hop, a spin like a top) and the rig's face (blinks, and the beak with their voice once they have one).
 import { Group, type Vector3 } from 'three'
 import { bell, span } from '../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
+import { stride } from '../../../../engine3d/characters/gait'
+import { inkEyes, type InkLids } from '../../../../engine3d/characters/inkLids'
 import { FaceLife } from '../../../../engine3d/characters/face'
 import type { Bag } from '../../../../engine3d/dispose'
-import { P, solidMix } from '../../../../engine3d/geo'
+import { P, solid, solidMix } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
 import { POLES_LOOKS } from '../../characters/looks'
 
@@ -31,7 +33,7 @@ export interface Pose {
   wings?: number
   /** Feet in the air, wiggling (0..1): stuck head first in a snowbank. */
   wiggle?: number
-  /** Rocks side to side as he walks (0..1). */
+  /** Walking speed, in body lengths per second. */
   waddle?: number
   /** + long, - squashed. */
   stretch?: number
@@ -112,6 +114,10 @@ export class Penguin {
 
   update(dt: number, t: number, pose: Pose = {}) {
     const inner = this.inner
+    if (pose.wiggle) this.life.gesture('wince', pose.wiggle)
+    else if (pose.flail) this.life.gesture('surprised', pose.flail)
+    else if (this.hopT >= 0 || this.spinT >= 0) this.life.gesture('delighted')
+    else if (pose.lookUp) this.life.watch(0, pose.lookUp)
     this.life.update(dt)
     let lift = 0
     let sq = 0
@@ -143,7 +149,8 @@ export class Penguin {
     const wiggle = pose.wiggle ?? 0
     this.tilt.rotation.x = belly * Math.PI * 0.5 + wiggle * Math.PI * 0.42
     this.spinner.rotation.y = spin
-    this.tilt.rotation.z = (pose.waddle ?? 0) * 0.16 * Math.sin(t * 11) + (this.spinT >= 0 ? 0.25 * Math.sin(this.spinT * 18) * (1 - this.spinT / SPIN_S) : 0)
+    stride(this.rig, dt, (pose.waddle ?? 0) * this.rig.height, { arms: 0 })
+    this.tilt.rotation.z = (this.spinT >= 0 ? 0.25 * Math.sin(this.spinT * 18) * (1 - this.spinT / SPIN_S) : 0)
     // A full tummy makes the whole round body rounder; stuck in a snowbank, his bottom (and feet) wag in the air.
     const g = this.full
     const rig = this.rig
@@ -152,7 +159,7 @@ export class Penguin {
     rig.body.rotation.set(0, wiggle * 0.3 * Math.sin(t * 22), wiggle * 0.2 * Math.sin(t * 17))
     // The head follows through: up as he lies down (looking where he's going), up again when he flails, and it bobs
     // with a waddle.
-    rig.head.rotation.set(-0.9 * belly * (1 - wiggle) - 0.3 * (pose.flail ?? 0) - 0.55 * (pose.lookUp ?? 0), 0, (pose.waddle ?? 0) * 0.25 * Math.sin(t * 11 + 0.6))
+    rig.head.rotation.set(-0.9 * belly * (1 - wiggle) - 0.3 * (pose.flail ?? 0) - 0.55 * (pose.lookUp ?? 0), 0, 0.04 * (rig.gait?.beat ?? 0))
 
     const swim = pose.swim ?? 0
     const flail = pose.flail ?? 0
@@ -171,18 +178,25 @@ export class Seal {
   readonly root = new Group()
   private body = new Group()
   private spinT = -1
+  private eyes: InkLids
+  private flippers: Group[] = []
   readonly length = 2.6
 
   constructor(bag: Bag) {
     const SEAL = '#9AA3B5'
+    this.eyes = inkEyes(this.body, bag, 0.15, 0.25, 1.492, 0.045)
+    for (const side of [-1, 1]) {
+      const flipper = solid(P.capsule(0.11, 0.42, SEAL, { at: [side * 0.2, -0.06, 0], rot: [0, 0, 1.2 * side] }), bag)
+      flipper.position.set(side * 0.28, -0.09, 0.55)
+      this.body.add(flipper)
+      this.flippers.push(flipper)
+    }
     this.body.add(
       solidMix(
         [
           P.capsule(0.42, 1.6, SEAL, { at: [0, 0, 0], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.85] }),
           P.sphere(0.4, SEAL, { at: [0, 0.08, 1.15], scale: [1, 0.85, 1.15] }),
           P.cone(0.32, 0.55, SEAL, { at: [0, 0, -1.4], rot: [-Math.PI / 2, 0, 0], scale: [1.4, 1, 0.35] }),
-          P.capsule(0.11, 0.42, SEAL, { at: [0.48, -0.15, 0.55], rot: [0, 0, 1.2] }),
-          P.capsule(0.11, 0.42, SEAL, { at: [-0.48, -0.15, 0.55], rot: [0, 0, -1.2] }),
         ],
         [
           ...[
@@ -192,9 +206,12 @@ export class Seal {
             [-0.3, 0.15, 0.4],
             [0, 0.38, -0.2],
           ].map(([x, y, z]) => P.sphere(0.07, '#5D6577', { at: [x, y, z], scale: [1, 0.5, 1] })),
-          P.sphere(0.045, PAL.ink, { at: [0.15, 0.25, 1.48] }),
-          P.sphere(0.045, PAL.ink, { at: [-0.15, 0.25, 1.48] }),
-          P.torus(0.13, 0.02, PAL.ink, { at: [0, 0.0, 1.5], rot: [0, 0, Math.PI] }, Math.PI),
+          ...Array.from({ length: 15 }, (_, i) => {
+            const x = (i - 7) * 0.019
+            const y = x * x * 3 - 0.052
+            const z = 1.15 + 0.46 * Math.sqrt(1 - (x / 0.4) ** 2 - ((y - 0.08) / 0.34) ** 2)
+            return P.sphere(0.021, PAL.ink, { at: [x, y, z - 0.008] }, 8)
+          }),
           P.sphere(0.05, PAL.pink, { at: [0.25, 0.08, 1.42], scale: [1, 0.6, 0.4] }),
           P.sphere(0.05, PAL.pink, { at: [-0.25, 0.08, 1.42], scale: [1, 0.6, 0.4] }),
         ],
@@ -211,6 +228,12 @@ export class Seal {
 
   update(dt: number, t: number) {
     if (this.spinT >= 0 && (this.spinT += dt) > 1.1) this.spinT = -1
+    this.eyes.update(dt, this.spinT > 0.12 && this.spinT < 0.39)
+    this.flippers.forEach((f, i) => {
+      const side = 2 * i - 1
+      f.rotation.y = side * (0.32 + Math.sin(3.7 * t + i * 0.43) * 0.28)
+      f.rotation.z = side * (this.spinT > 0 ? 0.8 * bell(this.spinT / 1.1) : Math.cos(t * 3.7) * 0.22)
+    })
     this.body.rotation.z = this.spinT >= 0 ? Math.PI * 2 * (1 - (1 - this.spinT / 1.1) ** 2) : 0.15 * Math.sin(t * 1.7)
     this.body.rotation.x = 0.1 * Math.sin(t * 2.3)
   }

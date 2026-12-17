@@ -4,16 +4,23 @@
 // camera and wear a heart pin or the team's scarf), so nobody takes one for a friend. Hand-built toys face +z with their
 // moving parts in their own groups; world.ts brings them to life.
 import { Group } from 'three'
+import { Blink, setLids } from '../../../engine3d/characters/blink'
 import { toyEyes, type EyePatch } from '../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../engine3d/dispose'
 import { merge, P, solid } from '../../../engine3d/geo'
+import { inkEyes } from '../../../engine3d/characters/inkLids'
 
-const INK = '#2E2233'
-
-const eyes = (x: number, y: number, z: number, r: number) => [P.sphere(r, INK, { at: [x, y, z] }, 6), P.sphere(r, INK, { at: [-x, y, z] }, 6)]
-
-export interface Owl {
+interface MapAnimal {
   root: Group
+  blink(dt: number, shut?: boolean): void
+}
+
+function ink(parent: Group, bag: Bag, x: number, y: number, z: number, r: number) {
+  const lids = inkEyes(parent, bag, x, y, z, r)
+  return (dt: number, shut = false) => lids.update(dt, shut)
+}
+
+export interface Owl extends MapAnimal {
   /** Turns right round when she pokes it. */
   head: Group
   wings: Group[]
@@ -66,13 +73,13 @@ export function snowyOwl(bag: Bag, eye?: EyePatch): Owl {
       bag,
     ),
   )
-  toyEyes(head, bag, 'snowy-owl', { R: 0.1, x: 0.042, y: 0.009, size: 0.033 }, eye)
+  const pair = toyEyes(head, bag, 'snowy-owl', { R: 0.1, x: 0.042, y: 0.009, size: 0.033 }, eye)
   root.add(head)
-  return { root, head, wings }
+  const lids = new Blink()
+  return { root, head, wings, blink: (dt) => setLids(pair, lids.update(dt * 0.65)) }
 }
 
-export interface Bison {
-  root: Group
+export interface Bison extends MapAnimal {
   /** Rolls over in the dust. */
   body: Group
   head: Group
@@ -110,18 +117,16 @@ export function bison(bag: Bag): Bison {
         P.cone(0.05, 0.11, HUMP, { at: [0, -0.11, 0.0], rot: [Math.PI, 0, 0] }, 6),
         // Two little pale horns curving up.
         ...[-1, 1].map((s) => P.cone(0.02, 0.07, '#F3E3C4', { at: [s * 0.1, 0.07, 0.0], rot: [0, 0, s * -0.7] }, 6)),
-        ...eyes(0.055, 0.02, 0.085, 0.014),
       ]),
       bag,
     ),
   )
   body.add(head)
   root.add(body)
-  return { root, body, head }
+  return { root, body, head, blink: ink(head, bag, 0.055, 0.02, 0.085, 0.014) }
 }
 
-export interface Swimmer {
-  root: Group
+export interface Swimmer extends MapAnimal {
   body: Group
   tail: Group
 }
@@ -137,8 +142,12 @@ export function beluga(bag: Bag): Swimmer {
         P.sphere(0.16, '#F7F9FF', { scale: [0.85, 0.7, 1.6] }, 14),
         P.sphere(0.12, '#FFFFFF', { at: [0, 0.04, 0.2], scale: [1, 0.9, 1] }, 12),
         ...[-1, 1].map((s) => P.sphere(0.05, '#E9EEFA', { at: [s * 0.13, -0.05, 0.08], scale: [1.2, 0.3, 0.8] }, 8)),
-        ...eyes(0.07, 0.05, 0.27, 0.014),
-        P.torus(0.035, 0.007, '#C9A8C8', { at: [0, -0.01, 0.31], rot: [0.2, 0, Math.PI] }, Math.PI),
+        ...Array.from({ length: 11 }, (_, i) => {
+          const x = (i - 5) * 0.007
+          const y = 14 * x * x - 0.022
+          const z = 0.2 + 0.12 * Math.sqrt(1 - (x / 0.12) ** 2 - ((y - 0.04) / 0.108) ** 2)
+          return P.sphere(0.007, '#A76780', { at: [x, y, z - 0.002] }, 6)
+        }),
       ]),
       bag,
     ),
@@ -147,7 +156,7 @@ export function beluga(bag: Bag): Swimmer {
   tail.add(solid(merge([-1, 1].map((s) => P.sphere(0.07, '#EEF2FC', { at: [s * 0.06, 0, -0.04], scale: [1, 0.22, 0.6] }, 8))), bag))
   body.add(tail)
   root.add(body)
-  return { root, body, tail }
+  return { root, body, tail, blink: ink(body, bag, 0.07, 0.05, 0.293, 0.014) }
 }
 
 /** An orca: black, white eye patches and belly, a tall fin. */
@@ -162,7 +171,6 @@ export function orca(bag: Bag): Swimmer {
         P.sphere(0.15, '#FFFFFF', { at: [0, -0.05, 0.08], scale: [0.7, 0.45, 1.6] }, 12),
         ...[-1, 1].map((s) => P.sphere(0.04, '#FFFFFF', { at: [s * 0.12, 0.05, 0.16], scale: [0.5, 0.6, 1.2] }, 8)),
         P.cone(0.06, 0.24, '#2B2638', { at: [0, 0.2, -0.04], rot: [-0.25, 0, 0], scale: [0.35, 1, 1] }, 8),
-        ...eyes(0.09, 0.07, 0.24, 0.012),
       ]),
       bag,
     ),
@@ -171,7 +179,7 @@ export function orca(bag: Bag): Swimmer {
   tail.add(solid(merge([-1, 1].map((s) => P.sphere(0.08, '#2B2638', { at: [s * 0.07, 0, -0.04], scale: [1, 0.2, 0.55] }, 8))), bag))
   body.add(tail)
   root.add(body)
-  return { root, body, tail }
+  return { root, body, tail, blink: ink(body, bag, 0.078, 0.026, 0.252, 0.015) }
 }
 
 /** An ice floe: a flat white slab with a lavender side, `r` across. */

@@ -12,6 +12,7 @@
 //
 // Body coordinates are in heights H (body-local, feet at 0), head coordinates in head radii R from the head's middle
 // (head-local: the pivot is the bottom of the neck), arm coordinates in H from the shoulder pivot.
+import { beginLeg } from './legs'
 import { BufferAttribute, BufferGeometry, Color, Vector3 } from 'three'
 import { P, sculpt, type V3 } from '../geo'
 import type { Frame } from './animal'
@@ -456,7 +457,7 @@ export function tortoiseHead(look: Look, f: Frame) {
   const mouthY = (x: number) => -0.47 + 0.15 * (Math.abs(x) / reach) ** 2.65 - 0.012 * Math.exp(-((x / 0.17) ** 2))
   const steps = 44
   const p = new Vector3()
-  plain.push(grid(1, steps, (j, i, out) => {
+  const smile = grid(1, steps, (j, i, out) => {
     const x = ((i / steps) * 2 - 1) * reach
     const w = 0.012 + 0.008 * Math.sqrt(Math.max(0, 1 - (Math.abs(x) / reach) ** 4))
     const y = mouthY(x) + (j ? -w : w)
@@ -464,7 +465,7 @@ export function tortoiseHead(look: Look, f: Frame) {
     // (A hair off the skin, out from the middle of the head.)
     const k = 1 + 0.012 / p.length()
     out.set(p.x * k * R, headY + p.y * k * R, p.z * k * R)
-  }, lineC, FRONT))
+  }, lineC, FRONT)
   // Two tiny nostrils near the top of the snout.
   for (const s of [-1, 1]) {
     faceAt(s * 0.07, -0.12, p)
@@ -499,9 +500,12 @@ export function tortoiseHead(look: Look, f: Frame) {
   pebbles(surf, seeds, 0.02 * R, 0.007 * R, (i) => tones[i], scales)
   if (!scales.empty) plain.push(scales.build())
 
-  faceAt(0, -0.52, p)
+  // Keep the resting smile on the mouth pivot so a spoken syllable
+  // or an expression can replace it without a second line on the face.
+  faceAt(0, -0.41, p)
   const mouth: V3 = [0, headY + p.y * R, p.z * R + 0.02 * R]
-  return { outlined, plain, mouth }
+  smile.translate(-mouth[0], -mouth[1], -mouth[2])
+  return { outlined, plain, mouth, smile }
 }
 
 // ---- The body ----
@@ -594,6 +598,7 @@ export function tortoiseBody(look: Look) {
   const scaleC = shade(look.fur, 0.81)
   const rnd = dice(23)
   for (const s of [-1, 1]) {
+    const endLeg = beginLeg(s, outlined, plain)
     outlined.push(skin(profile.length - 1, 30, (i, j, out) => {
       const [y, r] = profile[i]
       const a = (j / 30) * Math.PI * 2
@@ -620,6 +625,7 @@ export function tortoiseBody(look: Look) {
     const scales = new Patches()
     pebbles(leg, seeds, 0.0042 * H, 0.0016 * H, (i) => tones[i], scales)
     if (!scales.empty) plain.push(scales.build())
+    endLeg()
   }
 
   // The shell: a tall dome on the back. Its edge is a saddle (forward at the sides, where it wraps the body, back at

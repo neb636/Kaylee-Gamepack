@@ -188,7 +188,7 @@ export function modelWardrobe(armTilt: number): Wardrobe {
         for (const s of [-1, 1]) bodyPlain.push(P.box(0.01, 0.05, 0.008, '#FFFFFF', { at: [s * 0.016, 0.44, onTunic(0.016, 0.44) + 0.002], rot: [-0.6, 0, s * 0.5] }))
         for (const [side, s] of sides) {
           arm[side].push(sleeve(s, SCRUBS))
-          leg[side].push(P.cyl(0.058, 0.066, 0.12, SCRUBS_DARK, { at: [s * -0.003, -0.03, 0.012], scale: [1, 1, 1.08] }))
+          leg[side].push(P.cyl(0.058, 0.066, 0.12, SCRUBS_DARK, { at: [s * -0.003, -0.03, 0.012], scale: [1, 1, 1.08] }, 16, 10))
         }
       }
       if (id === 'smock') {

@@ -5,6 +5,7 @@
 import { Group, type Vector3 } from 'three'
 import { bell, span } from '../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
+import { stride } from '../../../../engine3d/characters/gait'
 import { FaceLife } from '../../../../engine3d/characters/face'
 import type { Bag } from '../../../../engine3d/dispose'
 import { POLES_LOOKS } from '../../characters/looks'
@@ -61,8 +62,13 @@ export class Bear {
    * One frame. `pose`: crouch (0..1, pulled back), lean (radians forward), stretch (+ long, - squashed), swim (0..1, the
    * arms paddle), flail (0..1, the arms go up in the air).
    */
-  update(dt: number, t: number, pose: { crouch?: number; lean?: number; stretch?: number; swim?: number; flail?: number } = {}) {
+  update(dt: number, t: number, pose: { walk?: number; crouch?: number; lean?: number; stretch?: number; swim?: number; flail?: number } = {}) {
     const { body, head, armL, armR, tail } = this.rig
+    stride(this.rig, dt, pose.walk ?? 0)
+    if (pose.crouch) this.life.gesture('focused', pose.crouch)
+    else if (pose.flail) this.life.gesture('surprised', pose.flail)
+    else if (this.hopT >= 0) this.life.gesture('delighted')
+    else if (this.waveT >= 0) this.life.gesture('wink', bell(this.waveT / WAVE_S))
     this.life.update(dt)
     // The little actions.
     let lift = 0

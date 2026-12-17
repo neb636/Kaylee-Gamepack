@@ -11,6 +11,8 @@
 // The game, Flashlight Statues (activities/campfire/), is played in this same campsite: it builds it with `buildCamp`
 // and keeps it alive with `updateCamp`, and adds its own things round the edge (the den, the owl's tree, the kits'
 // hiding places), so the game and its two films are one place.
+import { blinkAt } from '../../../../engine3d/characters/blink'
+import { InkLids } from '../../../../engine3d/characters/inkLids'
 import { AdditiveBlending, Euler, Group, Quaternion, Vector3, Mesh, MeshBasicMaterial, PlaneGeometry, PointLight, Sprite, SpriteMaterial, type Object3D, type Texture } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { blobShadow, merge, P, solid, type V3 } from '../../../../engine3d/geo'
@@ -51,7 +53,7 @@ export interface CampSet {
   /** The little grey paw: `reach` 0 (hidden in the bush) .. 1 (at the bag). Its `hand` carries what it takes. */
   paw: { root: Group; slide: Group; hand: Group; reach: number }
   /** Two shining eyes in the bush (hidden until a film shows them), and how open they are (0 shut .. 1). */
-  eyes: { root: Group; open: number }
+  eyes: { root: Group; open: number; lids: InkLids }
   /** How much a tap of wind fans the fire up, 0..1 (it settles by itself). */
   flare: number
   fire: { flames: Group; light: PointLight; glow: Sprite; pool: Mesh }
@@ -387,6 +389,8 @@ export function buildCamp(bag: Bag, root: Group, opts: { nearTrees?: boolean } =
   pw.root.rotation.x = PAW_TILT
   root.add(pw.root)
   const eyes = makeEyes(bag)
+  const lids = new InkLids(0.042, 0.075)
+  lids.cover(eyes, bag)
   eyes.position.set(...CAMP.eyes)
   root.add(eyes)
 
@@ -422,7 +426,7 @@ export function buildCamp(bag: Bag, root: Group, opts: { nearTrees?: boolean } =
     mallows: mb.mallows,
     bag: mb.group,
     paw: { ...pw, reach: 0 },
-    eyes: { root: eyes, open: 1 },
+    eyes: { root: eyes, open: 1, lids },
     flare: 0,
     fire: { flames: fl, light, glow, pool },
     tent: t,
@@ -456,8 +460,7 @@ export function updateCamp(set: CampSet, dt: number, t: number, cam: Vector3, sp
   set.paw.slide.position.z = (set.paw.reach - 0.42) * PAW_REACH / 0.58
   set.paw.root.visible = set.paw.reach > 0.01
   // The eyes blink now and then.
-  const blink = (t * 0.7) % 1 > 0.94 ? 0.1 : 1
-  set.eyes.root.scale.set(1, Math.max(0.05, blink * set.eyes.open), 1)
+  set.eyes.lids.pose(blinkAt(t % 2.7) * set.eyes.open)
 }
 
 export const CAMP_SET: FilmSet<CampSet> = {

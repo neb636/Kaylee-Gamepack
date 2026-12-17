@@ -3,7 +3,8 @@
 // crate, Nari the narwhal, sea ice, icebergs, snowy mountains, the stars and the polar lights. All toon shapes
 // (engine3d/geo.ts), built into a caller's Bag.
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DoubleSide, ExtrudeGeometry, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, PlaneGeometry, Points, PointsMaterial, ShaderMaterial, Shape, Vector2, Vector3 } from 'three'
-import { speechLevel } from '../../../../sdk'
+import { inkEyes, type InkLids } from '../../../engine3d/characters/inkLids'
+import { speechLevel, speechTone } from '../../../../sdk'
 import type { Bag } from '../../../engine3d/dispose'
 import { bake, merge, P, solid, solidMix } from '../../../engine3d/geo'
 import { smoothstep } from '../../../../sdk/math'
@@ -140,6 +141,9 @@ export class Narwhal {
   private tail: Group
   private flips: Group[] = []
   private phase = Math.random() * 6
+  private eyes: InkLids
+  private smile: Group
+  private talk = new Group()
   private level = 0
   /** Body length, nose to tail (m). */
   readonly length: number
@@ -167,13 +171,25 @@ export class Narwhal {
       const rr = 0.8 * s * Math.sqrt(Math.max(0.05, 1 - (z / (1.4 * s)) ** 2))
       plain.push(P.sphere((0.05 + r() * 0.05) * s, '#8CA3C4', { at: [Math.sin(a) * rr * 0.92, Math.cos(a) * rr * 0.86 + 0.01, z], scale: [1, 0.3, 1] }, 8))
     }
-    // Her face, on the front: eyes with a shine, pink cheeks, a smile.
+    // Follow the ellipsoid of the head, including the receding
+    // corners of the smile. At rest the tongue hides behind the chin.
+    this.eyes = inkEyes(this.body, bag, 0.36 * s, 0.14 * s, 1.159 * s, 0.085 * s)
     for (const side of [-1, 1]) {
-      plain.push(P.sphere(0.085 * s, PAL.ink, { at: [side * 0.36 * s, 0.14 * s, 1.08 * s] }, 10))
-      plain.push(P.sphere(0.03 * s, '#FFFFFF', { at: [side * 0.34 * s, 0.18 * s, 1.15 * s] }, 8))
-      plain.push(P.sphere(0.11 * s, '#FFB3CF', { at: [side * 0.46 * s, -0.04 * s, 0.98 * s], scale: [1, 0.6, 0.5] }, 8))
+      plain.push(P.sphere(0.11 * s, '#FFB3CF', { at: [side * 0.46 * s, -0.04 * s, 1.068 * s], scale: [1, 0.6, 0.5] }, 10))
     }
-    plain.push(P.torus(0.14 * s, 0.025 * s, PAL.ink, { at: [0, -0.02 * s, 1.3 * s], rot: [0.5, 0, 0] }, Math.PI).rotateZ(Math.PI).translate(0, -0.04 * s, 0))
+    this.smile = solid(merge(Array.from({ length: 17 }, (_, i) => {
+      const x = (i - 8) * 0.018
+      const y = 3.7 * x * x - 0.12
+      const z = 1.4 * Math.sqrt(1 - (x / 0.736) ** 2 - (y / 0.688) ** 2)
+      return P.sphere(0.022 * s, PAL.ink, { at: [x * s, y * s, (z - 0.012) * s] }, 8)
+    })), bag, false)
+    this.talk.position.set(0, -0.093 * s, 1.376 * s)
+    this.talk.add(solid(merge([
+      P.sphere(0.13 * s, '#581D37', { scale: [1, 0.83, 0.34] }, 14),
+      P.sphere(0.077 * s, '#FF8CA7', { at: [0, -0.044 * s, 0.031 * s], scale: [1, 0.5, 0.18] }, 12),
+    ]), bag, false))
+    this.talk.visible = false
+    this.body.add(this.smile, this.talk)
     // The tusk: a long thin cone with a spiral of gold beads, like a unicorn's horn.
     parts.push(P.cone(0.075 * s, 1.5 * s, '#FFF7E0', { at: [0, 0.3 * s, 2.02 * s], rot: [Math.PI / 2 - 0.16, 0, 0] }, 10))
     for (let i = 0; i < 9; i++) {
@@ -209,6 +225,7 @@ export class Narwhal {
     return this.body.localToWorld(out.set(0, 0.52 * (this.length / 3.4), 2.7 * (this.length / 3.4)))
   }
   update(dt: number, t: number) {
+    this.eyes.update(dt)
     const target = speechLevel('nari')
     this.level += (target - this.level) * (1 - Math.exp(-dt * 18))
     const beat = 2.4 + this.speed * 6
@@ -217,7 +234,12 @@ export class Narwhal {
     this.body.rotation.z = Math.sin(t * 1.1 + this.phase) * 0.04
     this.tail.rotation.x = Math.sin(t * beat + this.phase) * (0.22 + this.speed * 0.3)
     this.flips.forEach((f, i) => (f.rotation.z = (i ? 1 : -1) * (0.25 + 0.2 * Math.sin(t * 2.2 + i))))
-    this.body.scale.setScalar(1 + this.level * 0.05)
+    this.smile.visible = this.level < 0.075
+    this.talk.visible = !this.smile.visible
+    if (this.talk.visible) {
+      const tone = speechTone('nari')
+      this.talk.scale.set(0.66 + 0.45 * tone, 0.27 + this.level * (1 - 0.25 * tone), 1)
+    }
   }
 }
 

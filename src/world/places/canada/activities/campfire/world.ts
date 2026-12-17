@@ -28,6 +28,7 @@
 // The clearing is the films' campsite (story/sets/campfire.ts) with the game's own things round it (clearing.ts). The
 // feel is knobs (?feel=1): the light's size and swing, Roxy's speed, how long the kits peek. QA: `?statue=tree` stands
 // Roxy in a pose under the close-up's camera; `?look=owl&yaw=90` looks close at one thing from any side, all lit.
+import { setLids } from '../../../../engine3d/characters/blink'
 import { Color, Euler, Fog, Group, Mesh, MeshBasicMaterial, Plane, Quaternion, Raycaster, Scene, Vector2, Vector3, type Object3D, type WebGLRenderer } from 'three'
 import { say, sounds, spendHint, stopSpeaking, Timers, type Line } from '../../../../../sdk'
 import { clamp, damp, lerp, wrapAngle } from '../../../../../sdk/math'
@@ -510,9 +511,9 @@ export class FlashlightStatues implements World3D {
     // The night animals.
     add({ id: 'owl', at: mid(this.owl.root, 0.3), r: 0.45, shade: new NightShade(this.owl.root, bag, this.owl.shine, { glow: '#FFC24A', blink: () => this.owl.blink }), live: () => true, on: () => this.critter('owl', 'barred-owl', () => this.owl.spin(), () => camp.hoot(0, 0.2), T.owl) })
     add({ id: 'bat', at: mid(this.bat.root, -0.22), r: 0.45, shade: new NightShade(this.bat.root, bag, this.bat.shine, { glow: '#FF9FC0', blink: () => this.bat.blink }), live: () => true, on: () => this.critter('bat', 'bat', () => this.bat.yawn(), () => camp.squeak()) })
-    add({ id: 'deer', at: mid(this.deer.root, 1.0), r: 0.7, shade: new NightShade(this.deer.root, bag, this.deer.shine, { glow: '#D9F7B0' }), live: () => true, on: () => this.critter('deer', 'deer', () => this.deer.freeze(), () => camp.leaves()) })
-    add({ id: 'porcupine', at: mid(this.porky.root, 0.3), r: 0.4, shade: new NightShade(this.porky.root, bag, this.porky.shine, { glow: '#FFD27A' }), live: () => true, on: () => this.critter('porcupine', 'porcupine', () => this.porky.poke(), () => camp.quills(), T.porcupine) })
-    add({ id: 'frog', at: mid(this.frog.root, 0.15), r: 0.3, shade: new NightShade(this.frog.root, bag, this.frog.shine, { glow: '#FFE27A' }), live: () => true, on: () => this.critter('frog', 'peeper', () => this.frog.balloon(), () => camp.peep()) })
+    add({ id: 'deer', at: mid(this.deer.root, 1.0), r: 0.7, shade: new NightShade(this.deer.root, bag, this.deer.shine, { glow: '#D9F7B0', blink: () => this.deer.blink }), live: () => true, on: () => this.critter('deer', 'deer', () => this.deer.freeze(), () => camp.leaves()) })
+    add({ id: 'porcupine', at: mid(this.porky.root, 0.3), r: 0.4, shade: new NightShade(this.porky.root, bag, this.porky.shine, { glow: '#FFD27A', blink: () => this.porky.blink }), live: () => true, on: () => this.critter('porcupine', 'porcupine', () => this.porky.poke(), () => camp.quills(), T.porcupine) })
+    add({ id: 'frog', at: mid(this.frog.root, 0.15), r: 0.3, shade: new NightShade(this.frog.root, bag, this.frog.shine, { glow: '#FFE27A', blink: () => this.frog.blink }), live: () => true, on: () => this.critter('frog', 'peeper', () => this.frog.balloon(), () => camp.peep()) })
     // Monty: too bright! Then his sunglasses.
     add({ id: 'monty', at: (o) => this.monty.at(0.6, o), r: 0.8, shade: shadeRig(this.monty, '#C8F0A0'), live: () => true, on: () => this.montyLit() })
     // Maple by the fire (the fire lights her a little): shadow bunnies.
@@ -1733,7 +1734,7 @@ export class FlashlightStatues implements World3D {
   /** What has to be laid over the cast's own pose (after their update). */
   private afterCast(_dt: number, t: number) {
     // Monty's squint: his eyes screwed up tight.
-    if (this.montyT >= 0 && this.montyT < 1.95 && !this.shades3d?.visible) this.monty.rig.eyes.scale.y = 0.18
+    if (this.montyT >= 0 && this.montyT < 1.95 && !this.shades3d?.visible) setLids(this.monty.rig.eyes, 0.18)
     // Maple's paws up in front of her face, wiggling, and the bunny on the bush behind her.
     const b = this.bunnyT
     this.bunny.visible = b >= 0

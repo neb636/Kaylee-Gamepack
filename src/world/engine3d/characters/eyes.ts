@@ -10,9 +10,10 @@
 // The picture is drawn pixel by pixel (no canvas: iPad dithers canvas gradients, softTexture.ts) and is the same for
 // every eye of that color; the right eye is the left one mirrored. Each eye is a thin skin traced onto the face it sits
 // on (rays from in front onto the head's own parts, like Mom's glasses), so it lies flush on any head shape: round,
-// squashed, on a mask, a bump or an eye ring. A blink squashes the picture inside the skin (the skin itself stays on the
-// face): squashing `Rig.eyes.scale.y` works as it always did (FaceLife's blink, a squint, wide eyes).
-import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshToonMaterial, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector3, Group } from 'three'
+// squashed, on a mask, a bump or an eye ring. Lids sweep over the iris in lids.ts, including in scenes
+// that cue a squint or a stretch through setLids().
+import { bindLids } from './blink'
+import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshToonMaterial, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector3, Group } from 'three'
 import type { Bag } from '../dispose'
 import type { ExpressionPose } from './expressions'
 import { movingLids } from './lids'
@@ -658,7 +659,7 @@ function roundShapes(look: EyeLook) {
  *  the white rounded off toward its edge; an iris darker under the lid and round its rim, glowing up from the bottom; a
  *  soft pupil; a big shine and a small glint; a faint warm line along the bottom; a soft socket shadow round it all;
  *  with `lashes`, three sweeping out from the outer top. */
-function paintRound(look: EyeLook, size: number, flip = false): Uint8Array {
+function paintRound(look: EyeLook, size: number, flip = false, socket = false): Uint8Array {
   const out = new Uint8Array(size * size * 4)
   const { A, r, cx, cy, lidTo, cheekTo, tilt, reach } = roundShapes(look)
   const px = (2 * reach) / size
@@ -730,7 +731,7 @@ function paintRound(look: EyeLook, size: number, flip = false): Uint8Array {
         over(w, cov(d))
         const q = hyp(x - cx, y - cy) / r
         const dI = (q - 1) * r
-        if (dI < px) {
+        if (!socket && dI < px) {
           // The iris: a darker rim, darker toward the top, glowing up from the bottom, with faint spokes.
           const qy = (y - cy) / r
           let col = mix(mid, deep, smooth(-0.15, 0.85, qy) * 0.8)
@@ -745,8 +746,8 @@ function paintRound(look: EyeLook, size: number, flip = false): Uint8Array {
         // The lid's shadow over the top of the eye, the white and the iris alike.
         over(LID_SHADOW, smooth(-ROUND.shadow, 0, Math.max(dE, dTop)) * smooth(-0.2, 0.55, y) * ROUND.shadowK * cov(d))
         // The shine (an oval, leaning with the light) and the glint.
-        over(WHITE, cov(ellipse(x, y, sx, sy, sa, sb)) * cov(d) * shineK)
-        over(WHITE, cov(hyp(x - gx, y - gy) - gr) * cov(d) * 0.95 * ROUND.shineK * glintK)
+        if (!socket) over(WHITE, cov(ellipse(x, y, sx, sy, sa, sb)) * cov(d) * shineK)
+        if (!socket) over(WHITE, cov(hyp(x - gx, y - gy) - gr) * cov(d) * 0.95 * ROUND.shineK * glintK)
         // Heavy lids: the face's color over the top of the eye.
         if (lidColor) over(lidColor, cov(0.2 + 0.08 * (1 - (x / A) ** 2) - y) * cov(d))
         // The outline: heavy along the top (the lid), a faint warm line along the bottom.
@@ -794,8 +795,8 @@ function roundLashes(A: number, lidB: number, count = 3, length = 1): Stroke[] {
 
 /** The eye's picture, `size` pixels square, rows from the bottom (as a texture's v): RGBA, see-through round it.
  *  `flip`: the right eye's (round eyes are lit from one side, so its picture isn't just the left one's mirrored). */
-export function paintEye(look: EyeLook, size = 512, flip = false): Uint8Array {
-  if (look.style === 'round') return paintRound(look, size, flip)
+export function paintEye(look: EyeLook, size = 512, flip = false, socket = false): Uint8Array {
+  if (look.style === 'round') return paintRound(look, size, flip, socket)
   const out = new Uint8Array(size * size * 4)
   const { A, ia, ib, icx, icy, pupil: [pa, pb], pupilAt: [pcx, pcy], shine: [sx, sy, sr], tilt, reach } = shapes(look)
   const px = (2 * reach) / size
@@ -844,7 +845,7 @@ export function paintEye(look: EyeLook, size = 512, flip = false): Uint8Array {
         over(w, cov(dE))
         // The iris, inside the eye.
         const dI = ellipse(x, y, icx, icy, ia, ib)
-        if (dI < px) {
+        if (!socket && dI < px) {
           const qy = (y - icy) / ib
           const rho = hyp((x - icx) / ia, qy)
           let col = mix(mid, deep, smooth(-0.2, 0.85, qy) * 0.9)
@@ -854,7 +855,7 @@ export function paintEye(look: EyeLook, size = 512, flip = false): Uint8Array {
           over(col, Math.min(cov(dI), cov(dE)))
         }
         // The shine.
-        over(WHITE, cov(hyp(x - sx, y - sy) - sr) * cov(dE))
+        if (!socket) over(WHITE, cov(hyp(x - sx, y - sy) - sr) * cov(dE))
         // Heavy lids: the face's color over the top of the eye, a line along their edge.
         if (lidColor) {
           const edge = 0.16 + 0.1 * (1 - (x / A) ** 2)
@@ -1000,10 +1001,11 @@ const TEX = 512
 /** How many eye and brow pictures are kept at once. */
 const PICTURES = 96
 const materials = new Map<string, MeshToonMaterial>()
-function eyeMaterial(look: EyeLook, right: boolean, size: number) {
-  // (Painted eyes are the same picture both sides, mirrored; round ones have their light on one side.)
-  const flip = right && look.style === 'round'
-  return pictureMaterial(['eye', look.style, look.color, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.iris, look.irisX, look.irisY, look.pupil, look.hood, look.cheek, look.tilt, look.lashCount ?? 3, look.lashLength ?? 1, look.lidLine ?? 0, look.rim ?? 0, look.shine ?? 1, look.lidShow ?? 0, flip ? 1 : 0].join('|'), size, () => paintEye(look, size, flip))
+function socketMaterial(look: EyeLook, size: number) {
+  // Both eyes share the same opening. Gaze, pigment, pupil and catchlights
+  // are individual uniforms on the curved surfaces (lids.ts).
+  const key = ['socket', look.style, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.hood, look.cheek, look.tilt, look.lashCount ?? 3, look.lashLength ?? 1, look.lidLine ?? 0, look.rim ?? 0, look.lidShow ?? 0]
+  return pictureMaterial(key.join('|'), size, () => paintEye(look, size, false, true))
 }
 
 function pictureMaterial(key: string, size: number, paint: () => Uint8Array) {
@@ -1215,39 +1217,11 @@ interface EyeState {
   brows: Group | null
   browPlaces: Place[]
   bag: Bag
+  lids: ReturnType<typeof movingLids>[]
 }
 
 // Keep render state outside Object3D.userData: static copies (a rolled snowman) clone userData as JSON.
 const states = new WeakMap<Group, EyeState>()
-const unsquash = new Matrix4()
-
-/** One painted eye on its skin. A blink (the eye group's `scale.y`) squashes the picture inside the skin, which stays
- *  on the face. */
-function eyeMesh(eyes: Group, geo: BufferGeometry, material: MeshToonMaterial) {
-  const mesh = new Mesh(geo, material)
-  let squash = 1
-  let base = (geo.attributes.uv.array as Float32Array).slice()
-  mesh.userData.reset = (g: BufferGeometry) => {
-    base = (g.attributes.uv.array as Float32Array).slice()
-    squash = 1
-  }
-  mesh.onBeforeRender = () => {
-    const k = Math.max(0.04, eyes.scale.y)
-    // Undo the group's squash on the skin (it would push the skin into the face or off it)...
-    mesh.matrixWorld.multiplyMatrices(eyes.matrixWorld, unsquash.makeScale(1, 1 / k, 1))
-    // When acting, the lids close over a round iris. A wink holds through a blink.
-    // Keep the original squash for actors without lids and the small stretch on loud syllables.
-    const open = mesh.userData.lids?.blink(k) ?? k
-    if (open !== squash) {
-      squash = open
-      const uv = mesh.geometry.attributes.uv as BufferAttribute
-      const a = uv.array as Float32Array
-      for (let i = 1; i < a.length; i += 2) a[i] = 0.5 + (base[i] - 0.5) / open
-      uv.needsUpdate = true
-    }
-  }
-  return mesh
-}
 
 /** The two eyes for a rig, painted for `look` and traced onto `face` (head-local parts, before any hair, hats or
  *  glasses go on), added to `eyes` (the eye group, already in its place). `x` is the right eye's middle (the left one
@@ -1255,12 +1229,17 @@ function eyeMesh(eyes: Group, geo: BufferGeometry, material: MeshToonMaterial) {
  *  (Frame.eyeSize), all head-local; `R` the head's radius; `yaw(x)` how the face turns at x. */
 export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometry[], o: { x: number; y: number; size: number; R: number; lift?: number; yaw: (x: number) => number }, bag: Bag, texSize = TEX) {
   const b = o.size * EYE.scale * look.height
-  const reach = shapes(look).reach
+  const { reach, A: width, icx, icy, ia } = shapes(look)
+  const iris = look.style === 'round' ? roundShapes(look) : { cx: icx, cy: icy, r: ia }
   const x = o.x
   const places: Place[] = [-1, 1].map((s) => ({ x: s * x, y: o.y, yaw: o.yaw(s * x), b, reach }))
   const lift = o.lift ?? 0.004 * o.R
+  const lids: EyeState['lids'] = []
   const meshes = places.map((p, i) => {
-    const mesh = eyeMesh(eyes, bag.add(skin(face, p, lift, i === 1, eyes.position)), eyeMaterial(look, i === 1, texSize))
+    const material = bag.add(socketMaterial(look, texSize).clone())
+    const motion = movingLids(material, reach, width, i === 1, look, iris)
+    lids.push(motion)
+    const mesh = new Mesh(bag.add(skin(face, p, lift, i === 1, eyes.position)), material)
     eyes.add(mesh)
     return mesh
   })
@@ -1280,8 +1259,11 @@ export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometr
       brows.add(mesh)
     }
   }
-  const state: EyeState = { width: shapes(look).A, radius: Math.max(o.R, 2 * x), places, lift, meshes, bag, brows, browPlaces }
+  const state: EyeState = { width, lids, radius: Math.max(o.R, 2 * x), places, lift, meshes, bag, brows, browPlaces }
   states.set(eyes, state)
+  bindLids(eyes, (open) => {
+    for (const lid of lids) lid.blink(open)
+  })
   return brows
 }
 
@@ -1314,19 +1296,11 @@ function bendBrow(mesh: Mesh, lift: number, slope: number) {
   uv.needsUpdate = true
 }
 
-/** Only actors in a performance need movable lids. Each actor owns the uniforms, never painting
- *  over a neighbour's eyes or lifting their brows. Speech and gesture lifts remain additive. */
+/** Expression and voice lifts share the same pair of moving lids. */
 export function animatedEyes(eyes: Group) {
   const state = states.get(eyes)
   if (!state) return
-  const { meshes, places, width, brows, bag } = state
-  const lids = meshes.map((mesh, i) => {
-    const m = bag.add((mesh.material as MeshToonMaterial).clone())
-    mesh.material = m
-    const motion = movingLids(m, places[i].reach, width, i === 1)
-    mesh.userData.lids = motion
-    return motion
-  })
+  const { places, width, brows, lids } = state
   return (pose: ExpressionPose) => {
     for (let i = 0; i < 2; i++) {
       lids[i].pose(pose)
@@ -1349,7 +1323,6 @@ export function retraceEyes(eyes: Group, face: readonly BufferGeometry[]) {
     const g = state.bag.add(skin(face, p, state.lift, i === 1, eyes.position))
     mesh.geometry.dispose()
     mesh.geometry = g
-    mesh.userData.reset?.(g)
     delete mesh.userData.base
     delete mesh.userData.offset
   }

@@ -18,6 +18,8 @@
 //
 // Frames: `root` sits on the water (y 0) and turns to face its way (rotation.y, 0 = +z); `body` holds the pose (how
 // high, nose up or down, rolled over); the body's middle is its origin. Body-local +z is the head.
+import { Blink } from '../../../../engine3d/characters/blink'
+import { InkLids } from '../../../../engine3d/characters/inkLids'
 import { DoubleSide, Group, Matrix4, Mesh, MeshBasicMaterial, Shape, ShapeGeometry, Vector3, type Object3D } from 'three'
 import { bell, clamp, span } from '../../../../../sdk'
 import { damp } from '../../../../../sdk/math'
@@ -51,6 +53,7 @@ class Eye {
   private iris = new Group()
   private open = new Group()
   private happy: Group
+  private lids: InkLids
   constructor(
     bag: Bag,
     readonly r: number,
@@ -69,6 +72,9 @@ class Eye {
     )
     this.iris.add(solidMix([], [P.sphere(R * 0.68, INK, { scale: [1, 1.1, 0.5] }, 14), P.sphere(R * 0.24, '#FFFFFF', { at: [-R * 0.22, R * 0.28, R * 0.32] }, 8), P.sphere(R * 0.11, '#FFFFFF', { at: [R * 0.2, -R * 0.22, R * 0.33] }, 6)], bag))
     this.iris.position.z = R * 0.2
+    this.lids = new InkLids(R)
+    this.lids.cover(this.open, bag)
+    this.lids.cover(this.iris, bag, this.iris.position)
     this.open.add(this.iris)
     this.root.add(this.open)
     // Laughing: the eye squeezed into a happy upside-down U.
@@ -76,11 +82,11 @@ class Eye {
     this.happy.visible = false
     this.root.add(this.happy)
   }
-  /** Looks toward a point (world), or straight out (null); `lid` 1 open .. 0 shut; `laugh` squeezes it into a U. */
+  /** Looks toward a point (world), or straight out (null); `lid` 1 open .. 0.1 shut; `laugh` squeezes it into a U. */
   update(look: Vector3 | null, lid: number, laugh: boolean, dt: number) {
     this.happy.visible = laugh
     this.open.visible = !laugh
-    this.open.scale.y = Math.max(0.08, lid)
+    this.lids.pose(lid)
     let x = 0
     let y = 0
     if (look) {
@@ -202,8 +208,7 @@ export abstract class Whale {
   protected upGoal = 0
   protected move: Move | null = null
   protected phase = Math.random() * 6
-  private blinkT = 1 + Math.random() * 2
-  private blink = -1
+  private blink = new Blink()
   protected laughT = 0
   /** Events this frame (the world sprays, splashes, plays a sound). */
   blew = false
@@ -371,17 +376,7 @@ export abstract class Whale {
     this.flipR.rotation.z = p.flipR
     this.flukes.rotation.x = p.fluke
     // The face: blink every few seconds, look at the boat.
-    this.blinkT -= dt
-    if (this.blinkT <= 0) {
-      this.blink = 0
-      this.blinkT = Math.random() < 0.2 ? 0.25 : 2.4 + Math.random() * 3
-    }
-    let lid = 1
-    if (this.blink >= 0) {
-      this.blink += dt / 0.18
-      lid = 1 - bell(Math.min(1, this.blink))
-      if (this.blink >= 1) this.blink = -1
-    }
+    const lid = this.blink.update(dt)
     this.body.updateWorldMatrix(true, true)
     for (const e of this.eyes) e.update(this.look, lid, this.laughT > 0, dt)
   }

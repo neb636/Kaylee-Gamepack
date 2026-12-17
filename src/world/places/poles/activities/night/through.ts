@@ -865,6 +865,10 @@ export class ThroughWorld implements World3D {
       const a = s.actor
       if (!a) continue
       a.root.visible = true
+      const speed = dt > 0 ? Math.hypot(a.pos.x - s.x, a.pos.z - s.z) / dt : 0
+      // A newly assigned pool member can jump across the whole colony.
+      a.waddle = speed > 0.12 && speed < 5 ? speed / (1.25 * a.height) : 0
+      if (s.shiver > 0) a.life.gesture('worried', 0.72)
       a.pos.set(s.x, 0, s.z)
       if (s !== this.papa || this.step !== 'opening') a.root.rotation.y = s.yaw + (s.special === 'papa' && this.step === 'aisle' ? 0 : 0)
       if (s.hop > 0.3 && !a.busy) a.hop()

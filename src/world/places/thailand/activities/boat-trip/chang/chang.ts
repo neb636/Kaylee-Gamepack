@@ -41,7 +41,7 @@ import { cafeLife, changSfx as sfx, jungleBed } from '../sounds'
 import { wearing } from '../../../trip/packing'
 import { Stage, type AnchorSpot, type LegEvents } from '../../../trip/legs/stage'
 import type { PoseKind } from '../bay/part'
-import { applyPose, clearPose } from '../bay/poses'
+import { photoFace, applyPose, clearPose } from '../bay/poses'
 import { Basket, type Food } from './basket'
 import { Elephant } from './elephant'
 import { CHANG_FEEL } from './feel'
@@ -653,8 +653,9 @@ export class Chang extends Stage {
     for (const id of ['kaylee', 'ji', 'nick'] as const) {
       const c = this.riders[id]
       c.lookAt(watch.x, watch.y, watch.z)
-      c.update(dt, t)
       const s = this.strikes.get(id)
+      if (s) photoFace(c.life, s.kind, s.t)
+      c.update(dt, t)
       if (s) {
         s.t += dt
         applyPose(c.rig, s.kind, s.t, Math.min(1, s.t / 0.3))

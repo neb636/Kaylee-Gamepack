@@ -1364,7 +1364,7 @@ export class JetSki implements World3D {
         const w = this.manWalk
         w.t = Math.min(1, w.t + dt / Math.max(0.4, w.from.distanceTo(w.to) / 3.2))
         this.man.root.position.lerpVectors(w.from, w.to, w.t)
-        this.man.root.position.y = this.groundY(this.man.root.position.x, this.man.root.position.z) + Math.abs(Math.sin(w.t * 14)) * 0.08
+        this.man.root.position.y = this.groundY(this.man.root.position.x, this.man.root.position.z)
         this.man.root.rotation.y = Math.atan2(w.to.x - w.from.x, w.to.z - w.from.z)
         if (w.t >= 1) {
           this.manWalk = null

@@ -48,7 +48,7 @@ export function ExpressionSheet({ lab }: { lab: LabApi }) {
   const [photos, setPhotos] = useState<string[]>([])
   const [playing, play] = useState(false)
   const timers = useTimers()
-  const supported = !!(entry.look || entry.toyFace)
+  const supported = entry.kind !== 'critter' || !!entry.toyFace
   useEffect(() => {
     if (!supported) return
     // View3D may still be loading the studio on a direct link. Wait for its first frame.

@@ -40,7 +40,7 @@ import { Driver, RIVAL_TURN, type Feel } from '../../../../../engine3d/drive'
 import { wearing } from '../../../trip/packing'
 import { buildLongtail, type Longtail } from '../../../trip/vehicles/longtail'
 import type { Vehicle } from '../../../trip/vehicles/vehicle'
-import { applyPose, clearPose } from '../bay/poses'
+import { photoFace, applyPose, clearPose } from '../bay/poses'
 import type { PoseKind } from '../bay/part'
 import { Sky } from '../bay/sky'
 import { BeachBalls } from './balls'
@@ -1151,6 +1151,7 @@ export class Race implements World3D {
       const ahead = spotAt(this.k.s + 20, 0)
       if (!onStage) r.char.lookAt(ahead.x, 1, ahead.z)
       else r.char.lookAway()
+      if (r.pose) photoFace(r.char.life, r.pose.kind, r.pose.t)
       r.char.update(dt, t)
       const rig = r.char.rig
       if (r.pose) {

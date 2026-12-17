@@ -2,10 +2,13 @@
 // but big: a soft grey body on four legs, a belly that rounds out as they eat, a double-domed head that turns to look
 // at her food, big pink-lined ears on their own pivots (they flap when happy), eyes that blink, and the trunk
 // (trunk.ts), whose root rides under the face. Small tusks on Mali only; a tuft of hair on Khanom; Lamyai, in between
-// in size, has pinker ears. They can walk (a heavy, swaying bob: Lamyai wandering over) and Khanom can get a chocolate
+// in size, has pinker ears. They walk with a four-beat step and Khanom can get a chocolate
 // moustache on the tip of his trunk. Faces +z, the family.
-import { Group, Vector3, type Object3D } from 'three'
-import { clamp } from '../../../../../../sdk'
+import { Group, Matrix4, Vector3, type Object3D, type BufferGeometry } from 'three'
+import { clamp, smooth } from '../../../../../../sdk'
+import { beginLeg, bindLegs, Leg } from '../../../../../engine3d/characters/legs'
+import { Blink, setLids } from '../../../../../engine3d/characters/blink'
+import { Expressions } from '../../../../../engine3d/characters/expressions'
 import { toyEyes, type EyePatch } from '../../../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../../engine3d/geo'
@@ -50,7 +53,11 @@ export class Elephant {
   /** Seconds left of a munch (the head bobs), and of a trumpet (the head goes up). */
   munching = 0
   trumpeting = 0
-  private blink = 2
+  private blink = new Blink()
+  private acting: Expressions
+  private legs: Leg[] = []
+  private cycle = 0
+  private floor = new Matrix4()
   private bounce = 1
   private lean = 0
   private yaw = 0
@@ -75,19 +82,28 @@ export class Elephant {
     this.root.scale.setScalar(spot.s)
     this.root.add(this.body)
     // ---- The body: four stout legs with pale toenails, a round body, a little tail with a tuft ----
-    this.body.add(
-      solid(
-        merge([
-          P.sphere(1.35, c.hide, { at: [0, 2.0, 0], scale: [1, 0.9, 1.3] }, 18),
-          ...[-1, 1].flatMap((x) => [-1, 1].map((z) => P.cyl(0.42, 0.46, 1.55, c.hide, { at: [x * 0.72, 0.78, z * 0.85] }, 12))),
-          ...[-1, 1].flatMap((x) => [-1, 1].flatMap((z) => [-0.16, 0.16].map((dx) => P.sphere(0.1, '#F4EDE4', { at: [x * 0.72 + dx, 0.1, z * 0.85 + 0.4], scale: [1, 0.8, 0.6] }, 6)))),
-          P.cyl(0.05, 0.04, 0.9, c.dark, { at: [0, 1.85, -1.75], rot: [-0.35, 0, 0] }, 5),
-          P.sphere(0.12, c.dark, { at: [0, 1.42, -1.92], scale: [1, 1.4, 1] }, 6),
-          ...(spot.id === 'khanom' ? [] : [P.sphere(0.5, c.dark, { at: [0, 3.0, -0.4], scale: [1.2, 0.4, 1.3] }, 10)]),
-        ]),
-        bag,
-      ),
-    )
+    const pieces: BufferGeometry[] = [
+      P.sphere(1.35, c.hide, { at: [0, 2.0, 0], scale: [1, 0.9, 1.3] }, 18),
+      P.cyl(0.05, 0.04, 1.04, c.dark, { at: [0, 1.86, -1.73], rot: [0.42, 0, 0] }, 8),
+      P.sphere(0.12, c.dark, { at: [0, 1.39, -1.94], scale: [1, 1.4, 1] }, 8),
+      ...(spot.id === 'khanom' ? [] : [P.sphere(0.5, c.dark, { at: [0, 3.0, -0.4], scale: [1.2, 0.4, 1.3] }, 10)]),
+    ]
+    // Left rear, left front, right rear, right front. The forelegs
+    // flex back at the elbow. Keep the nails on each planted foot.
+    for (const x of [-0.72, 0.72]) for (const z of [-0.85, 0.85]) {
+      const leg = new Leg(new Vector3(x, 1.55, z), 0.28, false, z > 0 ? -0.72 : 0.81)
+      const endLeg = beginLeg(this.legs.push(leg), pieces)
+      pieces.push(P.cyl(0.42, 0.45, 1.55, c.hide, { at: [x, 0.79, z] }, 16, 14))
+      pieces.push(P.sphere(0.46, c.hide, { at: [x, 0.16, z + 0.02], scale: [1, 0.35, 1.04] }, 16))
+      for (const dx of [-0.21, 0, 0.21]) {
+        pieces.push(P.sphere(0.106, '#F4EDE4', { at: [x + dx, 0.11, z + (dx ? 0.395 : 0.45)], scale: [1, 0.82, 0.6] }, 8))
+      }
+      endLeg()
+    }
+    const torso = solid(merge(pieces), bag)
+    bindLegs(torso, pieces, [])
+    this.legs.forEach((leg, i) => leg.bind(torso, i + 1))
+    this.body.add(torso)
     // The belly: inside the body at first, it pokes out as she feeds them.
     this.belly.position.set(0, 1.6, 0.15)
     this.belly.add(solid(P.sphere(1.05, c.hide, { scale: [1, 0.78, 1.15] }, 16), bag))
@@ -102,7 +118,7 @@ export class Elephant {
           ...[-1, 1].map((s) => P.sphere(0.5, c.hide, { at: [s * 0.32, 0.52, 0.3] }, 12)),
           P.sphere(0.2, '#FF8FB0', { at: MOUTH.toArray(), scale: [1.2, 0.6, 0.9] }, 10),
           ...(spot.id === 'mali' ? [-1, 1].map((s) => P.cone(0.075, 0.42, '#FFF7F0', { at: [s * 0.36, -0.58, 0.76], rot: [1.9, 0, -s * 0.25] }, 8)) : []),
-          ...(spot.id === 'khanom' ? [0, 1, 2].map((i) => P.sphere(0.12, c.dark, { at: [-0.12 + i * 0.12, 0.98, 0.28], scale: [0.8, 1.5, 0.8] }, 6)) : []),
+      ...(spot.id === 'khanom' ? [0, 1, 2].map((i) => P.sphere(0.12, c.dark, { at: [-0.12 + i * 0.12, 0.98, 0.28], scale: [0.8, 1.5, 0.8] }, 6)) : []),
         ],
         [
           ...[-1, 1].map((s) => P.sphere(0.17, '#FF9DB8', { at: [s * 0.62, -0.18, 0.66], scale: [1, 0.6, 0.4] }, 8)),
@@ -119,6 +135,7 @@ export class Elephant {
       ),
     )
     this.eyes = toyEyes(this.head, bag, spot.id, { R: 1, x: 0.455, y: 0.123, size: 0.187 }, o.eye)
+    this.acting = new Expressions({ eyes: this.eyes })
     // Big ears on their own pivots, pink inside, with a few freckles round the edge.
     this.ears = [-1, 1].map((s) => {
       const g = new Group()
@@ -196,6 +213,30 @@ export class Elephant {
     this.trumpeting = 0.9
   }
 
+  /** A left and a right footfall on the beat of the two existing
+   *  thumps. Each rear foot lands just before the forefoot on its side. */
+  private step(dt: number) {
+    const w = this.walking
+    if (!w && !this.cycle) return
+    this.cycle = w ? (this.cycle + dt / 1.1) % 1 : 0
+    const beat = this.cycle * 2 * Math.PI
+    this.body.position.y = -0.046 * (1 + Math.cos(beat * 2 - 0.35)) * w
+    this.body.rotation.z = 0.03 * Math.sin(beat) * w
+    this.body.rotation.y = -0.045 * Math.cos(beat) * w
+    this.body.updateMatrix()
+    if (w) this.floor.copy(this.body.matrix).invert()
+    else this.floor.identity()
+    for (let i = 0; i < 4; i++) {
+      const phase = (this.cycle + 1.25 - 0.25 * i) % 1
+      const air = clamp((phase - 0.6) / 0.4)
+      const z = 1.1 * 1.6 / this.spot.s * (0.3 - phase + smooth(air))
+      const up = Math.sin(air * Math.PI)
+      const pitch = 0.19 * up * Math.cos(air * Math.PI)
+      const pivot = (i % 2 ? 0.85 : -0.85) + (pitch > 0 ? 0.41 : -0.37)
+      this.legs[i].pose(this.floor, w * z, w * 0.24 * up * up, w * pitch, pivot)
+    }
+  }
+
   /** One frame: the body and head (looking at `look`, leaning toward it), then the trunk toward `target`. */
   update(dt: number, t: number, target: Vector3, chase: number, look: Vector3 | null) {
     // Leans a little toward food she's holding, and turns its head to it.
@@ -203,9 +244,6 @@ export class Elephant {
     this.lean += (wantLean - this.lean) * (1 - Math.exp(-dt * 2.5))
     this.root.position.set(this.x + this.lean, 0, this.z)
     this.root.rotation.y = this.heading
-    // Walking: a heavy bob from foot to foot.
-    this.body.position.y = Math.abs(Math.sin(t * 5)) * 0.07 * this.walking
-    this.body.rotation.z = Math.sin(t * 5) * 0.035 * this.walking
     let wantYaw = 0
     let wantPitch = Math.sin(t * 0.7 + this.phase) * 0.03
     if (look) {
@@ -225,6 +263,7 @@ export class Elephant {
     const b = this.bounce < 1 ? Math.sin(this.bounce * Math.PI) * (1 - this.bounce) : 0
     const breathe = Math.sin(t * 1.8 + this.phase) * 0.012
     this.body.scale.set(1 + breathe - b * 0.05, 1 - breathe + b * 0.1, 1 + breathe)
+    this.step(dt)
     const round = 0.82 + Math.min(this.full, 10) * 0.035
     this.belly.scale.setScalar(round)
     // The ears: a slow, lazy fan, a little faster and wider when happy (and easing back down after).
@@ -233,10 +272,14 @@ export class Elephant {
     this.earPhase += dt * (1.5 + happy * 3.5)
     const fan = Math.sin(this.earPhase + this.phase) * (0.12 + happy * 0.28)
     this.ears.forEach((g, i) => (g.rotation.y = (i ? -1 : 1) * (0.2 + fan)))
-    // A blink now and then.
-    this.blink -= dt
-    if (this.blink < -0.13) this.blink = 1.8 + Math.random() * 3.5
-    this.eyes.scale.y = this.blink < 0 ? 0.12 : 1
+    // Eyes find the fruit before the head finishes turning. Savour
+    // the bite, and open wide for a trumpet.
+    setLids(this.eyes, this.blink.update(dt))
+    if (this.trumpeting > 0) this.acting.set('surprised', smooth(this.trumpeting * 3))
+    else if (this.munching > 0) this.acting.set('delighted', smooth(this.munching * 4))
+    else if (look) this.acting.set('curious', 0.72, 2.8 * wantYaw - 1.5 * this.yaw, 1.6 * this.pitch - 3.1 * wantPitch)
+    else this.acting.set('neutral')
+    this.acting.update(dt)
     // The trunk, from under the face.
     const base = this.trunkRoot(tmp)
     if (this.o.space) this.o.space.worldToLocal(base)

@@ -2,6 +2,7 @@
 // seal that burps), a skua and its fluffy chick, a far-off humpback, and the six things that might be Pebble and turn
 // out to be something funny when he slides up to them (`Lookalike`). Toon shapes (engine3d/geo.ts);
 // each owns its little actions, the world plays the sounds.
+import { inkEyes, InkLids } from '../../../../engine3d/characters/inkLids'
 import { Group, InstancedMesh, Matrix4, Quaternion, SphereGeometry, Vector3 } from 'three'
 import { bell, clamp } from '../../../../../sdk'
 import type { Bag } from '../../../../engine3d/dispose'
@@ -13,12 +14,12 @@ import { Penguin } from './penguin'
 const GREY = '#A9AEBB'
 const FLUFF = '#BDB9B6'
 
-/** Two ink eyes and a little smile on a face that looks down +z, `r` across. */
+/** Two ink eyes on a face that looks down +z, `r` across. */
 function face(r: number, y: number, z: number) {
-  return [
-    P.sphere(r * 0.13, PAL.ink, { at: [r * 0.38, y, z] }, 8),
-    P.sphere(r * 0.13, PAL.ink, { at: [-r * 0.38, y, z] }, 8),
-  ]
+  return [-1, 1].flatMap((s) => [
+    P.sphere(r * 0.13, PAL.ink, { at: [s * r * 0.38, y, z] }, 12),
+    P.sphere(r * 0.043, '#FFFFFF', { at: [s * r * 0.38 - r * 0.024, y + r * 0.047, z + r * 0.105] }, 8),
+  ])
 }
 
 // ---------------------------------------------------------------- seals on the ice
@@ -30,8 +31,7 @@ export class IceSeal {
   readonly root = new Group()
   private body: Group
   private front = new Group()
-  private eyes: Group
-  private eyeY: number
+  private lids: InkLids
   private actT = -1
   private phase = Math.random() * 6
   asleep = false
@@ -68,9 +68,10 @@ export class IceSeal {
         bag,
       ),
     )
-    this.eyeY = hr * 0.45
-    this.eyes = solid(merge(face(hr, this.eyeY, hr * 1.5)), bag, false)
-    this.front.add(this.eyes)
+    const eyes = solid(merge(face(hr, hr * 0.52, hr * 1.634)), bag, false)
+    this.lids = new InkLids(hr * 0.13, hr * 0.38, hr * 0.52)
+    this.lids.cover(eyes, bag)
+    this.front.add(eyes)
     this.root.add(this.body, this.front)
   }
 
@@ -94,9 +95,7 @@ export class IceSeal {
     this.front.rotation.x = sleep * 0.55 - up * 0.9 + (1 - sleep) * 0.05 * breathe
     this.front.rotation.z = up * 0.18 * Math.sin(t * 16)
     this.front.rotation.y = (1 - sleep) * (1 - up) * 0.25 * Math.sin(t * 0.6 + this.phase)
-    // (Shut eyes: squashed flat about their own height.)
-    this.eyes.scale.y = this.asleep ? 0.15 : 1
-    this.eyes.position.y = this.asleep ? this.eyeY * 0.85 : 0
+    this.lids.update(dt, this.asleep)
   }
 }
 
@@ -109,6 +108,7 @@ export class Skua {
   private bird = new Group()
   private head = new Group()
   private wings: Group[] = []
+  private lids: InkLids
   private flapT = -1
   private phase = Math.random() * 6
   tucked = 0
@@ -137,10 +137,13 @@ export class Skua {
     }
     this.bird.add(solid(merge(parts), bag))
     const hr = chick ? 0.17 : 0.15
+    const eyes = solid(merge(face(hr, hr * 0.6, hr * 0.876)), bag, false)
+    this.lids = new InkLids(hr * 0.13, hr * 0.38, hr * 0.6)
+    this.lids.cover(eyes, bag)
     this.head.position.set(0, chick ? by + r * 0.7 : by + 0.22, chick ? r * 0.55 : 0.26)
     this.head.add(
       solid(merge([P.sphere(hr, c, { at: [0, hr * 0.4, 0] }, 14), P.cone(hr * 0.36, hr * 1.1, chick ? '#6A6F80' : '#3F3A3A', { at: [0, hr * 0.3, hr * 1.15], rot: [Math.PI / 2, 0, 0] }, 8)]), bag),
-      solid(merge(face(hr, hr * 0.6, hr * 0.82)), bag, false),
+      eyes,
     )
     for (const side of [1, -1]) {
       const w = new Group()
@@ -165,6 +168,7 @@ export class Skua {
       if (this.flapT > 1.3) this.flapT = -1
       else up = bell(clamp(this.flapT / 1.3))
     }
+    this.lids.update(dt, this.tucked > 0.65)
     const out = 1 - this.tucked
     this.bird.position.y = up * (this.chick ? 0.35 : 1.2)
     this.bird.scale.y = 1 + 0.03 * Math.sin(t * 2.4 + this.phase)
@@ -190,6 +194,7 @@ export class Humpback {
   private fluke = new Group()
   private flippers: Group[] = []
   private singT = -1
+  private eyes: InkLids
 
   constructor(bag: Bag, size = 1) {
     const c = '#4F6A92'
@@ -201,11 +206,10 @@ export class Humpback {
         P.sphere(R * 0.9, pale, { at: [0, -R * 0.28, R * 0.9], scale: [0.95, 0.75, 2.2] }),
         P.cone(R * 0.5, R * 2.4, c, { at: [0, 0, -R * 3.6], rot: [-Math.PI / 2, 0, 0], scale: [1, 1, 0.8] }, 10),
         P.sphere(R * 0.22, c, { at: [0, R * 0.95, -R * 1.2], scale: [0.5, 1, 1.4] }, 8),
-        P.sphere(R * 0.07, PAL.ink, { at: [R * 0.8, R * 0.05, R * 2.1] }, 8),
-        P.sphere(R * 0.07, PAL.ink, { at: [-R * 0.8, R * 0.05, R * 2.1] }, 8),
       ]),
       bag,
     )
+    this.eyes = inkEyes(this.body, bag, 0.76 * R, 0.05 * R, 2.1 * R, 0.07 * R)
     this.fluke.position.set(0, 0, -R * 4.6)
     this.fluke.add(solid(merge([1, -1].map((s) => P.sphere(R * 0.8, c, { at: [s * R * 0.7, 0, -R * 0.2], scale: [1, 0.12, 0.55], rot: [0, s * 0.5, 0] }, 10))), bag))
     for (const s of [1, -1]) {
@@ -229,6 +233,7 @@ export class Humpback {
       if (this.singT > 2.2) this.singT = -1
       else k = bell(clamp(this.singT / 2.2))
     }
+    this.eyes.update(dt * 0.73, k > 0.88)
     this.fluke.rotation.x = 0.35 * Math.sin(t * 1.3)
     this.root.rotation.z = k * 0.6 + 0.05 * Math.sin(t * 0.7)
     this.root.rotation.x = 0.06 * Math.sin(t * 1.3 + 1)

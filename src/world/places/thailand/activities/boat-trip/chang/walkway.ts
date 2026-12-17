@@ -113,7 +113,6 @@ export function buildWalkway(bag: Bag): Walkway {
  *  in each step and a lean into it, turning the way they go; standing, they face `rest`. */
 export class Tagalong {
   private goals: [number, number][] = []
-  private bob = 0
   private speed = 0
   pos = new Vector3()
   private yaw = 0
@@ -154,7 +153,6 @@ export class Tagalong {
         const step = Math.min(d, this.speed * dt)
         this.pos.x += (dx / d) * step
         this.pos.z += (dz / d) * step
-        this.bob += step * 4.2
         const want = Math.atan2(dx, dz)
         let turn = want - this.yaw
         while (turn > Math.PI) turn -= Math.PI * 2
@@ -164,15 +162,11 @@ export class Tagalong {
     }
     if (!moving) {
       this.speed = 0
-      // Settle out of the last step, and turn to face where they rest.
-      this.bob = this.bob % Math.PI > Math.PI / 2 ? Math.min(Math.ceil(this.bob / Math.PI) * Math.PI, this.bob + dt * 8) : Math.max(Math.floor(this.bob / Math.PI) * Math.PI, this.bob - dt * 8)
       let turn = (this.rest * Math.PI) / 180 - this.yaw
       while (turn > Math.PI) turn -= Math.PI * 2
       while (turn < -Math.PI) turn += Math.PI * 2
       this.yaw += turn * Math.min(1, dt * 4)
     }
-    const y = this.floor(this.pos.x) + Math.abs(Math.sin(this.bob)) * 0.07
-    this.c.place(this.pos.x, y, this.pos.z, (this.yaw * 180) / Math.PI)
-    this.c.rig.body.rotation.x = moving ? 0.08 * Math.min(1, this.speed) : 0
+    this.c.place(this.pos.x, this.floor(this.pos.x), this.pos.z, (this.yaw * 180) / Math.PI)
   }
 }

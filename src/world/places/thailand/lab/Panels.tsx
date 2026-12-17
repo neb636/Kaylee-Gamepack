@@ -435,11 +435,22 @@ function AnimationTab({ lab, film, loop, setLoop }: { lab: LabApi; film: string[
   return (
     <>
       <Section title="Slow motion" aside={<Toggle on={view.slow} onChange={(slow) => set({ slow })} label="Slow motion" />} />
+      {can.length > 0 && (
+        <Section title="Footwork">
+          <div className="cl-chips">
+            {(['still', 'walk', 'run'] as const).map(pace => (
+              <Chip key={pace} aria-pressed={view.pace === pace} onClick={() => set({ pace, pose: 'stand' })}>
+                {pace === 'still' ? 'Still' : pace === 'walk' ? 'Walk' : 'Run'}
+              </Chip>
+            ))}
+          </div>
+        </Section>
+      )}
       <Section title="Pose" aside={!can.length ? <span className="cl-sub">Critters don't pose</span> : undefined}>
         {can.length > 0 && (
           <div className="cl-chips">
             {ALL_POSES.filter((p) => entry.kind === 'kaylee' || can.includes(p)).map((p) => (
-              <Chip key={p} aria-pressed={view.pose === p || (!can.includes(view.pose) && p === 'stand')} disabled={!can.includes(p)} onClick={() => set({ pose: p })}>
+              <Chip key={p} aria-pressed={view.pose === p || (!can.includes(view.pose) && p === 'stand')} disabled={!can.includes(p)} onClick={() => set({ pose: p, pace: 'still' })}>
                 {POSE_LABEL[p]}
               </Chip>
             ))}

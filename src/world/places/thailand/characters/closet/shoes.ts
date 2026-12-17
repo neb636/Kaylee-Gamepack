@@ -45,14 +45,14 @@ export function buildShoes(id: string, bag: Bag): [Group, Group] {
     } else {
       // Pink rain boots up her legs, a white rim and white dots.
       main.push(P.rbox(0.166, 0.085, 0.22, 0.038, '#FF8FB8', { at }))
-      main.push(P.cyl(0.076, 0.079, 0.11, '#FF8FB8', { at: [x, y + 0.085, z - 0.03] }, 18))
+      main.push(P.cyl(0.076, 0.079, 0.11, '#FF8FB8', { at: [x, y + 0.085, z - 0.03] }, 18, 12))
       main.push(P.torus(0.077, 0.012, '#FFFFFF', { at: [x, y + 0.14, z - 0.03], rot: [Math.PI / 2, 0, 0] }))
       for (const [a, dy] of [[0.4, 0.07], [-0.5, 0.1], [1.4, 0.05], [2.6, 0.09], [-1.9, 0.06]]) plain.push(P.sphere(0.011, '#FFFFFF', { at: [x + Math.sin(a) * 0.079, y + dy, z - 0.03 + Math.cos(a) * 0.079] }, 8))
     }
     const shoe = group(main, plain, bag)!
     if (lights.length) {
       const lit = group([], lights, bag)!
-      lit.userData.blink = true
+      lit.userData.blink = s
       shoe.add(lit)
     }
     return shoe

@@ -10,6 +10,7 @@
 //
 // Body coordinates are in heights H (body-local, feet at 0), head coordinates in head radii R from the head's middle
 // (head-local: the head pivot is OTTER.headY below it, inside the neck), arm coordinates in H from the shoulder pivot.
+import { beginLeg } from './legs'
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Matrix4, TubeGeometry, Vector3, type ColorRepresentation } from 'three'
 import { smoothstep } from '../../../sdk/math'
 import { bake, P, sculpt, type V3 } from '../geo'
@@ -307,7 +308,11 @@ export function otterBody(look: Look, round: V3) {
     return shade.copy(fur).lerp(light, cream)
   }))
   const k = 1 + (c - 1) * 0.6
-  for (const s of [-1, 1]) outlined.push(leg(look, s, s * legX(c), k))
+  for (const s of [-1, 1]) {
+    const endLeg = beginLeg(s, outlined)
+    outlined.push(leg(look, s, s * legX(c), k))
+    endLeg()
+  }
 
   const o = look.outfit
   if (o) {
@@ -325,7 +330,9 @@ export function otterBody(look: Look, round: V3) {
       outlined.push(shell(H, round, 0.275, 0.118, 0.007, 16, 64, () => o.shorts!))
       const hemmed = mix(o.shorts, '#1E1830', 0.16)
       for (const s of [-1, 1]) {
+        const endLeg = beginLeg(s, outlined)
         outlined.push(limb((t) => new Vector3(s * (legX(c) + 0.004) * H, (0.215 - 0.127 * t) * H, 0.016 * H), (t) => (0.089 + 0.009 * t) * k * H, 12, 40, { from: o.shorts, to: hemmed, edge: 0.84, tuck: 0.022 * H, upright: true }, undefined, 0.9))
+        endLeg()
       }
     }
     if (o.skirt) outlined.push(skirt(H, round, o.skirt, legX(c), k))

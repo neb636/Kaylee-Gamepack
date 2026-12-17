@@ -192,7 +192,6 @@ interface Follower {
   /** Meters behind her along her trail, and to the side. */
   back: number
   side: number
-  phase: number
   speed: number
   shadow: Mesh
   lie: number
@@ -375,7 +374,6 @@ export class SametIsland implements World3D {
   private prints: InstancedMesh
   private printAt: { x: number; z: number; yaw: number; t: number; wet: boolean }[] = []
   private printNext = 0
-  private printSide = 1
   private stopRings: Record<StopId, Mesh>
   /** Walking into a stop's ring opens it, once she has been outside it (never where she lands, or where a toy put her back). */
   private ringArmed = {} as Record<StopId, boolean>
@@ -502,7 +500,7 @@ export class SametIsland implements World3D {
       scene.add(m.root)
       const shadow = blobShadow(0.5, bag)
       scene.add(shadow)
-      return { m, back, side, phase: Math.random() * 3, speed: 0, shadow, lie: 0, on: -1, reach: 1, blocked: 0, waveT: 2 + Math.random() * 2, route: null, ri: 0, routeFor: { x: 0, z: 0 }, planAt: -99, best: Infinity, stall: 0, was: [], hop: null, hopped: false, turn: 0, goal: { x: 0, z: 0 }, waiting: false, why: '' }
+      return { m, back, side, speed: 0, shadow, lie: 0, on: -1, reach: 1, blocked: 0, waveT: 2 + Math.random() * 2, route: null, ri: 0, routeFor: { x: 0, z: 0 }, planAt: -99, best: Infinity, stall: 0, was: [], hop: null, hopped: false, turn: 0, goal: { x: 0, z: 0 }, waiting: false, why: '' }
     }
     this.nick = fam('nick', 2.6, 0.9)
     this.ji = fam('ji', 3.8, -0.9)
@@ -1492,29 +1490,25 @@ export class SametIsland implements World3D {
     }
     // Paddling: little ripples; on the sand: hoofprints (shiny ones on the wet sand), puffs when she gallops.
     const moved = this.lastSpeed * dt
-    this.stepDist += moved
+    this.stepDist = deep ? this.stepDist + moved : 0
     if (deep && this.stepDist > 0.5) {
       this.stepDist = 0
       this.spray.burst(k.x, water, k.z, 3, 0.6, 0.8, 0.08)
       if (Math.random() < 0.3) sfx.paddle()
     }
-    if (!deep && this.stepDist > 0.42) {
-      this.stepDist = 0
+    if (!deep && this.kaylee.footfall(tmp)) {
       if (this.mode === 'walk' && (this.stepN++ & 1) === 0) sfx.step(this.deckOn >= 0)
-      if (s === 'sand' || s === 'wet') this.print(k.x, k.z, this.kaylee.root.rotation.y, s === 'wet')
-      if (g < 0) this.spray.burst(k.x, Math.max(0, water), k.z, 4, 0.8, 1.4, 0.08)
+      if (s === 'sand' || s === 'wet') this.print(tmp.x, tmp.z, this.kaylee.root.rotation.y, s === 'wet')
+      if (g < 0) this.spray.burst(tmp.x, Math.max(0, water), tmp.z, 4, 0.8, 1.4, 0.08)
     }
     this.kShadow.position.set(k.x, (deep ? water : g) + 0.03, k.z)
     this.kShadow.visible = !deep
   }
 
   private print(x: number, z: number, yaw: number, wet: boolean) {
-    this.printSide = -this.printSide
     const i = this.printNext
     this.printNext = (this.printNext + 1) % 120
-    const ox = Math.cos(yaw) * 0.12 * this.printSide
-    const oz = -Math.sin(yaw) * 0.12 * this.printSide
-    this.printAt[i] = { x: x + ox, z: z + oz, yaw, t: this.time, wet }
+    this.printAt[i] = { x, z, yaw, t: this.time, wet }
     this.prints.setColorAt(i, new Color(wet ? '#F4F7F8' : '#C9B48E'))
     if (this.prints.instanceColor) this.prints.instanceColor.needsUpdate = true
     this.prints.count = Math.max(this.prints.count, i + 1)
@@ -1955,7 +1949,6 @@ export class SametIsland implements World3D {
           r.position.x = nx
           r.position.z = nz
           r.rotation.y += wrapAngle(Math.atan2(dx, dz) - r.rotation.y) * damp(dt, 8)
-          f.phase += dt * (5 + f.speed * 2.2)
         } else {
           f.speed = 0
           f.blocked += dt
@@ -1991,11 +1984,8 @@ export class SametIsland implements World3D {
           }
         }
       }
-      // Their walk: a hop-along waddle (the toys have no legs).
       const g = this.heightAt(r.position.x, r.position.z)
-      const hop = f.speed > 0.2 ? Math.abs(Math.sin(f.phase)) * 0.07 * Math.min(1, f.speed / 2) * m.height : 0
-      m.setGround(g + hop)
-      r.rotation.z = f.speed > 0.2 ? Math.sin(f.phase) * 0.06 : r.rotation.z * 0.9
+      m.setGround(g)
       f.shadow.position.set(r.position.x, g + 0.03, r.position.z)
       // When she stops for a while on a beach: Dad lies down on the sand, Mom watches her.
       const beach = this.surface === 'sand' || this.surface === 'wet'

@@ -17,6 +17,7 @@
 // The world (rice3d.ts) owns the farm and the game; this file owns Jip, the chicks, the nest, Lung's old hat, the Zs
 // of his snore, and the films' beats. Everything a film does that the game needs afterwards is also done by its
 // finish(), so skipping from any beat leaves the farm right.
+import { setLids } from '../../../../../engine3d/characters/blink'
 import { BufferGeometry, Group, Vector3, type Object3D } from 'three'
 import { bell, type Line, Timers } from '../../../../../../sdk'
 import type { Avatar } from '../../../characters/avatar'
@@ -893,7 +894,7 @@ export class RiceStory {
       r.armL.rotation.set(-2.55, 0, 0.5)
       r.armR.rotation.set(-2.55, 0, -0.5)
     } else if (p === 'sleep') {
-      r.eyes.scale.y = 0.1
+      setLids(r.eyes, 0.1)
       r.head.rotation.x = 0.28 + Math.sin(t * 1.3) * 0.07
       r.armL.rotation.set(-0.35, 0, -0.15)
       r.armR.rotation.set(-0.35, 0, 0.15)

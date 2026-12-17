@@ -5,6 +5,7 @@
 // a look back over his shoulder, and hanging one-handed from the dragon kite. Over all of it, his own life: the tail
 // waves and curls, the crest of fur lags and bounces, the ears flick, the brows move with his eyes, and the lantern
 // swings on its cord from the tip of its stick.
+import { aperture, setLids } from '../../../../../engine3d/characters/blink'
 import { Euler, Group, Quaternion, Vector3 } from 'three'
 import { bell, clamp, damp, lerp, smooth, smoothstep } from '../../../../../../sdk'
 import type { Bag } from '../../../../../engine3d/dispose'
@@ -264,15 +265,15 @@ export class HouHou {
     b.spin.rotation.y += p.lookBack * 0.35 * this.wRun
     // Sad (the film actor droops him): big wet eyes rather than narrowed ones, and the brows' inner ends up.
     const sad = clamp(r.body.rotation.x / 0.12, 0, 1)
-    if (sad > 0.01) r.eyes.scale.y = Math.min(1, r.eyes.scale.y / Math.max(0.5, 1 - 0.5 * sad))
+    if (sad > 0.01) setLids(r.eyes, Math.min(1, aperture(r.eyes) / Math.max(0.5, 1 - 0.5 * sad)))
     // A bonk squeezes his eyes shut for a moment.
-    if (bonk > 0.2) r.eyes.scale.y = Math.min(r.eyes.scale.y, 0.15 + (1 - bonk) * 0.6)
+    if (bonk > 0.2) setLids(r.eyes, Math.min(aperture(r.eyes), 0.15 + (1 - bonk) * 0.6))
     // Laughing (eyes squeezed and the mouth wide): two happy arcs instead of his eyes.
-    const laughing = r.mouth.scale.x > 1.08 && r.eyes.scale.y < 0.6
+    const laughing = r.mouth.scale.x > 1.08 && aperture(r.eyes) < 0.6
     r.eyes.visible = !laughing
     b.head.happy.visible = laughing
     // The brows go with the eyes: up in surprise, down in a squeeze, tilted up in the middle when sad.
-    const ey = laughing ? 1 : r.eyes.scale.y
+    const ey = laughing ? 1 : aperture(r.eyes)
     b.head.brows.position.y = clamp((ey - 1) * 0.05, -0.012, 0.016) + (wk > 0.5 ? 0.006 : 0) + sad * 0.008
     b.head.browPair[0].rotation.z = 0.38 * sad - 0.25 * bonk
     b.head.browPair[1].rotation.z = -0.38 * sad + 0.25 * bonk

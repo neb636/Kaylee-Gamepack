@@ -8,6 +8,7 @@
 // Toon shapes from engine3d/geo.ts; the narwhal, the icebergs and the sun are the films' (story/props.ts).
 import { BufferAttribute, BufferGeometry, CircleGeometry, Group, Mesh, MeshBasicMaterial, Points, PointsMaterial, RingGeometry, Vector3, type Object3D, type Scene } from 'three'
 import { bell, clamp, smooth } from '../../../../../sdk'
+import { inkEyes, InkLids } from '../../../../engine3d/characters/inkLids'
 import type { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid, solidMix } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
@@ -48,6 +49,7 @@ export abstract class Critter {
   /** Seconds into its poked act, or -1. */
   protected act = -1
   protected phase = Math.random() * 6
+  protected lids: InkLids[] = []
   /** Out of sight right now (under the ice or the water): no tap target. */
   hidden = false
   /** `r`: how big a finger target it is (m); `cy`: how high its middle is above its root. */
@@ -67,6 +69,7 @@ export abstract class Critter {
   protected abstract voice(): void
   /** Moves the act along: 0..1 through it, or -1. */
   protected tick(dt: number, len: number) {
+    for (const pair of this.lids) pair.update(dt)
     if (this.act >= 0 && (this.act += dt) > len) this.act = -1
     return this.act >= 0 ? this.act / len : -1
   }
@@ -94,10 +97,11 @@ class Seal extends Critter {
     this.head.add(
       solidMix(
         [P.capsule(0.2, 0.3, fur, { at: [0, 0.08, 0] }), P.sphere(0.25, fur, { at: [0, 0.42, 0.02] }, 16), ...[-1, 1].map((s) => P.sphere(0.1, '#DDE3EE', { at: [s * 0.075, 0.36, 0.2] }, 10))],
-        [...eyes(0.25, 0.07, 0.11, 0.045).map((g) => g.translate(0, 0.42, 0.02)), P.sphere(0.04, INK, { at: [0, 0.42, 0.285] }, 8), ...spots],
+        [P.sphere(0.04, INK, { at: [0, 0.42, 0.285] }, 8), ...spots],
         bag,
       ),
     )
+    this.lids.push(inkEyes(this.head, bag, 0.11, 0.49, 0.226, 0.045))
     this.root.add(hole, this.head)
     this.root.position.set(x, y, z)
     // (Facing the camera, whichever way her floe is turned.)
@@ -156,10 +160,18 @@ class Owl extends Critter {
     this.head.add(
       solidMix(
         [P.sphere(0.2, white, {}, 16), P.cone(0.035, 0.09, '#4A4458', { at: [0, -0.04, 0.2], rot: [Math.PI * 0.62, 0, 0] }, 6)],
-        [...eyes(0.2, 0.03, 0.085, 0.06, '#FFC83D'), ...[-1, 1].map((s) => P.sphere(0.03, INK, { at: [s * 0.085, 0.03, 0.2] }, 8))],
+        [],
         bag,
       ),
     )
+    const pair = solid(merge([
+      ...eyes(0.2, 0.03, 0.085, 0.06, '#FFC83D'),
+      ...[-1, 1].map((s) => P.sphere(0.03, INK, { at: [s * 0.085, 0.03, 0.219] }, 8)),
+    ]), bag, false)
+    const lids = new InkLids(0.06, 0.085, 0.03)
+    lids.cover(pair, bag)
+    this.lids.push(lids)
+    this.head.add(pair)
     this.head.position.set(0, 0.66, 0.02)
     this.bird.add(this.head)
     for (const s of [-1, 1]) {
@@ -218,11 +230,12 @@ class Walrus extends Critter {
           ...[-1, 1].map((s) => P.sphere(0.15, '#E2BE98', { at: [s * 0.1, -0.1, 0.24] }, 10)),
           ...[-1, 1].map((s) => P.cone(0.045, 0.36, '#FFFBEA', { at: [s * 0.11, -0.36, 0.25], rot: [Math.PI - 0.12, 0, 0] }, 8)),
         ],
-        [...eyes(0.3, 0.09, 0.13, 0.04), P.sphere(0.05, INK, { at: [0, -0.02, 0.36], scale: [1.3, 0.8, 1] }, 8), ...whiskers],
+        [P.sphere(0.05, INK, { at: [0, -0.02, 0.36], scale: [1.3, 0.8, 1] }, 8), ...whiskers],
         bag,
       ),
     )
     this.head.position.set(0, 0.62, 0.48)
+    this.lids.push(inkEyes(this.head, bag, 0.13, 0.09, 0.253, 0.04))
     this.body.add(this.head)
     this.body.position.y = top
     this.root.add(this.body)
@@ -306,7 +319,7 @@ function belugaGeo() {
       ...[-1, 1].map((s) => P.sphere(0.2, '#DCE9F7', { at: [s * 0.17, 0, -0.98], scale: [1, 0.16, 0.62], rot: [0, s * 0.5, 0] }, 10)),
       ...[-1, 1].map((s) => P.sphere(0.15, '#DCE9F7', { at: [s * 0.3, -0.14, 0.2], scale: [1, 0.2, 0.6] }, 8)),
     ],
-    plain: [...eyes(0.36, 0.03, 0.2, 0.04).map((g) => g.translate(0, 0, 0.26)), ...[-1, 1].map((s) => P.sphere(0.06, '#FFB3CF', { at: [s * 0.24, -0.06, 0.42], scale: [0.5, 0.6, 1] }, 8))],
+    plain: [...[-1, 1].map((s) => P.sphere(0.06, '#FFB3CF', { at: [s * 0.24, -0.06, 0.42], scale: [0.5, 0.6, 1] }, 8))],
   }
 }
 
@@ -322,6 +335,7 @@ class Belugas extends Critter {
       const g = new Group()
       const b = belugaGeo()
       g.add(solidMix(b.main, b.plain, bag))
+      this.lids.push(inkEyes(g, bag, 0.2, 0.03, 0.501, 0.04))
       g.rotation.order = 'YXZ'
       g.scale.setScalar(i ? 0.8 : 1)
       this.pod.push(g)
@@ -364,6 +378,7 @@ class Puffin extends Critter {
   private under = 0
   constructor(bag: Bag, x: number, z: number, face: number) {
     super('puffin', 0.45, 0.25)
+    this.lids.push(inkEyes(this.bird, bag, 0.1, 0.43, 0.225, 0.028))
     const black = '#3A3346'
     this.bird.add(
       solidMix(
@@ -375,7 +390,7 @@ class Puffin extends Critter {
           P.cone(0.085, 0.2, '#FF8A3D', { at: [0, 0.37, 0.27], rot: [Math.PI / 2, 0, 0], scale: [0.55, 1, 1] }, 8),
           P.cyl(0.07, 0.07, 0.04, '#6C8FD0', { at: [0, 0.37, 0.19], rot: [Math.PI / 2, 0, 0], scale: [0.6, 1, 1] }, 8),
         ],
-        [-1, 1].flatMap((s) => [P.sphere(0.028, INK, { at: [s * 0.1, 0.43, 0.2] }, 6), P.sphere(0.03, '#FFB3CF', { at: [s * 0.12, 0.36, 0.18], scale: [0.5, 0.6, 1] }, 6)]),
+        [-1, 1].flatMap((s) => [P.sphere(0.03, '#FFB3CF', { at: [s * 0.12, 0.36, 0.18], scale: [0.5, 0.6, 1] }, 6)]),
         bag,
       ),
     )
@@ -428,10 +443,11 @@ class Pup extends Critter {
         bag,
       ),
     )
-    this.head.add(solidMix([P.sphere(0.22, white, {}, 16), ...[-1, 1].map((s) => P.sphere(0.08, '#F1F4FA', { at: [s * 0.06, -0.06, 0.17] }, 8))], [...eyes(0.22, 0.04, 0.09, 0.05), P.sphere(0.032, INK, { at: [0, -0.02, 0.235] }, 8)], bag))
+    this.head.add(solidMix([P.sphere(0.22, white, {}, 16), ...[-1, 1].map((s) => P.sphere(0.08, '#F1F4FA', { at: [s * 0.06, -0.06, 0.17] }, 8))], [P.sphere(0.032, INK, { at: [0, -0.02, 0.235] }, 8)], bag))
     this.head.position.set(0, 0.3, 0.36)
     this.pup.add(this.head)
     this.pup.position.y = top
+    this.lids.push(inkEyes(this.head, bag, 0.09, 0.04, 0.189, 0.05))
     this.root.add(this.pup)
     this.root.position.set(x, 0, z)
     this.root.rotation.y = face

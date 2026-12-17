@@ -153,6 +153,12 @@ const softSun = { value: defaultSun.clone() }
 type Compile = MeshToonMaterial['onBeforeCompile']
 const shaded = new WeakMap<MeshToonMaterial, { compile: Compile; key: string; style: string }>()
 
+/** A new layer on a shared material must start below the lighting pass,
+ *  even if an earlier scene has already used this material. */
+export function baseShader(m: MeshToonMaterial) {
+  return shaded.get(m) ?? { compile: m.onBeforeCompile, key: m.customProgramCacheKey() }
+}
+
 // A portrait can temporarily borrow the player's rig and its shared materials.
 // The next world draw must rebind them even if no objects were added to the world.
 export let lightingRevision = 0

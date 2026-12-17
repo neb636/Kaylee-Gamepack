@@ -344,13 +344,13 @@ export class Lulu extends ToyActor {
    *  back a little and its bill pops wide open.) */
   calling = 0
 
-  protected animate(p: ToyPose, _dt: number, t: number) {
+  protected animate(p: ToyPose, dt: number, t: number) {
     const happy = p.face?.kind === 'happy' ? p.face.k : 0
     const wow = p.face?.kind === 'wow' ? p.face.k : 0
     const call = this.calling
     const back = this.baby ? 0.3 : 0.8
     this.neck.rotation.set(p.nod + p.droop * 0.4 - call * back - wow * 0.12, p.headTurn + 0.25 * p.shake, 0.12 * p.wave - 0.2 * p.shake + happy * 0.12 * Math.sin(t * 9))
-    this.eyes.scale.y = Math.min(p.lid, 1 - p.droop * 0.4 - happy * 0.6) * (1 + wow * 0.2)
+    this.emote(this.eyes, p, dt)
     const open = Math.max(p.talk, call * (0.7 + 0.3 * Math.sin(t * 9)), wow * 0.5)
     // The bill opens like a real one: the top half lifts a little, the lower half drops (wide, for the chick).
     this.bill.rotation.x = -open * (this.baby ? 0.3 : 0.2)

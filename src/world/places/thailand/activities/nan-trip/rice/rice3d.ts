@@ -285,7 +285,6 @@ export class RiceFarm extends Stage {
   private finger = { held: false, target: null as Vector3 | null, fresh: false }
   private lift = { y: 0, hop: -1, from: 0, to: 0 }
   private ground: Ground = 'wood'
-  private stepDist = 0
   private still = 0
   private lastPos = new Vector3()
   private stuckT = 0
@@ -1454,16 +1453,15 @@ export class RiceFarm extends Stage {
     }
     if (wet) this.wetUntil = this.time + 5
     // A step: a sploosh and a ripple ring in the water, a squelch in the mud, a thud on the bank, a knock on wood.
-    this.stepDist += moved
-    if (this.stepDist > 0.3) {
-      this.stepDist = 0
+    if (moved > 0 && this.kaylee.footfall(tmp)) {
+      const { x, z } = tmp
       if (wet) {
         sfx.sploosh()
-        this.farm.water.ripple(k.x, k.z, 0.9)
-        this.splash.burst(tmp.set(k.x, L.y + WADE_DOWN - WATER_DOWN + 0.02, k.z), 5, 0.9, 1.6, 0.45, 0.04)
+        this.farm.water.ripple(x, z, 0.9)
+        this.splash.burst(tmp.set(x, L.y + WADE_DOWN - WATER_DOWN + 0.02, z), 5, 0.9, 1.6, 0.45, 0.04)
       } else if (g.kind === 'mud') {
         sfx.squelch()
-        this.mudBits.burst(tmp.set(k.x, L.y + 0.03, k.z), 3, 0.5, 1.0, 0.4, 0.03)
+        this.mudBits.burst(tmp.set(x, L.y + 0.03, z), 3, 0.5, 1.0, 0.4, 0.03)
       } else sfx.step(g.kind === 'wood')
     }
     if (wet && moved < dt * 0.05) {

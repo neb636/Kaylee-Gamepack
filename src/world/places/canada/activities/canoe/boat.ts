@@ -7,6 +7,7 @@
 // her own voice (engine3d/characters/face.ts).
 //
 // Local frame: +z is the bow (forward), +x is the canoe's left (facing +z, the right-hand side is -x).
+import { setLids } from '../../../../engine3d/characters/blink'
 import { BufferGeometry, Float32BufferAttribute, Group, Quaternion, Vector3 } from 'three'
 import { bell, clamp, span } from '../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
@@ -356,7 +357,7 @@ export class Canoe {
       this.stars.rotation.y = this.dizzyT * 6
       this.stars.scale.setScalar(0.4 + dz * 0.6)
     }
-    if (dz > 0.2) eyes.scale.y = 0.18
+    if (dz > 0.2) setLids(eyes, 0.18)
 
     // ---- The tail: lies out over the stern seat and wags; a slap swings it up (anticipation), down hard, and settles.
     if (tail) {

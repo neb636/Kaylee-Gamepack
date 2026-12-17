@@ -49,8 +49,8 @@ function trick(root: Object3D, update: (dt: number, t: number) => void, play?: (
   return { root, update, act: () => (play ? (play(), true) : false) }
 }
 
-/** A model that only stands there (the map's pokeables move with the map): the studio hops and wiggles it. */
-const still = (root: Object3D): LabToy => ({ root, update: () => {}, act: () => false })
+/** The map owns their paths. Keep the same blinks in the studio. */
+const mapAnimal = (toy: { root: Object3D; blink(dt: number): void }) => trick(toy.root, toy.blink)
 
 function elephant(id: ElephantId, bag: Bag, eye?: EyePatch): LabToy {
   const spot = ELEPHANTS.find((e) => e.id === id)!
@@ -156,8 +156,8 @@ export const TOYS: Record<ToyId, (bag: Bag, eye?: EyePatch) => LabToy> = {
     const c = new Bat(bag, eye)
     return trick(c.root, (dt, t) => c.update(dt, t), () => c.yawn())
   },
-  'snowy-owl': (bag, eye) => still(snowyOwl(bag, eye).root),
-  bison: (bag) => still(bison(bag).root),
-  beluga: (bag) => still(beluga(bag).root),
-  orca: (bag) => still(orca(bag).root),
+  'snowy-owl': (bag, eye) => mapAnimal(snowyOwl(bag, eye)),
+  bison: (bag) => mapAnimal(bison(bag)),
+  beluga: (bag) => mapAnimal(beluga(bag)),
+  orca: (bag) => mapAnimal(orca(bag)),
 }

@@ -29,6 +29,9 @@ import type { World3D } from '../../../../engine3d/View3D'
 import { say, Timers } from '../../../../../sdk'
 import { L } from '../../lines'
 import { sfx } from '../../sfx'
+import { clip } from '../../../../kit/clips'
+import { noise } from '../../../../kit/sfx'
+import stepSound from '../../trip/sfx/house-step.mp3?url'
 import { snapPhoto } from '../../../../engine3d/photo'
 import { noticeLine } from './notice'
 import { Gecko } from './build/gecko'
@@ -133,6 +136,10 @@ const deg = Math.PI / 180
 /** Where the tuk-tuk stops to let her out, and where it parks after (out of the way, past the spirit house). */
 const DROP_X = 0.9
 const PARK_X = 9.8
+// A quiet version of her stair step on the wooden floors. The family
+// can all walk together, but only her hooves tap over the dialogue.
+const step = clip(stepSound, () => noise(0.05, 0.012, 'lowpass', 520, 250), { vol: 0.14, jitter: 0.13 })
+
 const tmp = new Vector3()
 const tmp2 = new Vector3()
 
@@ -174,6 +181,7 @@ export class House implements World3D {
   private mode: Mode = 'street'
   private spot: Spot = 'street'
   private using: string | undefined
+  private greeting?: { friend: Member; until: number }
   private climbing = false
   private arrival: { t: number; done: boolean; hopped?: boolean } | null = null
   private tuk: Group | null = null
@@ -402,6 +410,7 @@ export class House implements World3D {
       if (k.steering) k.steer(0, 0, 0, () => false)
       return
     }
+    this.endLook()
     const floor = k.floor
     const p = k.position
     const stairs = floor === 0 ? STAIRS_FOOT : STAIRS_TOP
@@ -552,6 +561,7 @@ export class House implements World3D {
     const path = this.nav[floor].path([k.position.x, k.position.z], to)
     this.using = undefined
     if (!path) return false
+    this.endLook()
     if (mark) {
       const end = path[path.length - 1]
       this.marker.show(end[0], floor * DIM.g0, end[1])
@@ -560,7 +570,13 @@ export class House implements World3D {
     return true
   }
 
+  private endLook() {
+    this.greeting = undefined
+    this.kaylee.lookAway()
+  }
+
   private usePickable(p: Pickable) {
+    this.endLook()
     this.reactor.poke(p)
     this.events.onPoke?.(p.id)
     const k = this.kaylee
@@ -641,10 +657,13 @@ export class House implements World3D {
     this.walkTo(front, () => {
       const k = this.kaylee
       k.faceToward(s.x, s.z)
+      this.greeting = { friend: who, until: this.time + 1.75 }
       k.react('hop')
       who.react('hop')
       sfx.boing()
-      this.timers.later(() => k.react('wave'), 450)
+      this.timers.later(() => {
+        if (this.greeting?.friend === who) k.react('wave')
+      }, 450)
     })
   }
 
@@ -895,16 +914,28 @@ export class House implements World3D {
     if (this.arrival && !this.arrival.done) this.updateArrival(dt)
     this.driveTuk(dt)
     this.steer()
+    // Follow the actual height of each face through the hello hop. A
+    // new tap or steering takes her attention away immediately.
+    if (this.greeting) {
+      const { friend, until } = this.greeting
+      if (t > until || !friend.root.visible || this.photo) this.endLook()
+      else {
+        friend.rig.eyes.getWorldPosition(tmp)
+        k.lookAt(tmp.x, tmp.y, tmp.z)
+      }
+    }
     k.update(dt, t)
+    if (k.rig.gait?.contact && this.mode !== 'street' && !this.photo && k.root.visible) step()
     if (dt > 0) {
       tmp.copy(k.position).sub(this.lastPos).divideScalar(dt)
       if (tmp.lengthSq() > 25) tmp.set(0, 0, 0) // a jump (deep link, stairs): not a walk
       this.vel.lerp(tmp, 1 - Math.exp(-dt / 0.4))
       this.lastPos.copy(k.position)
     }
+    k.rig.eyes.getWorldPosition(tmp2)
     for (const f of this.family.values()) {
       const near = !this.photo && f.root.position.distanceTo(k.position) < 3 && f.root.visible
-      if (near) f.lookAt(k.position.x, k.position.y + 0.6, k.position.z)
+      if (near) f.lookAt(tmp2.x, tmp2.y, tmp2.z)
       else f.lookAway()
       f.update(dt, t)
     }

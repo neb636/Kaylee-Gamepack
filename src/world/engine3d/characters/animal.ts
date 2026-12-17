@@ -1,3 +1,4 @@
+import type { ExpressionPose } from './expressions'
 // Toy animals built from simple shapes in the toon look: Kaylee's family in Thailand (places/thailand/characters/looks.ts
 // says who is what), and any country's 3D friends (the Nan Mountain Cup's tortoise, hornbill and sun bear, the Poles'
 // polar bear cub, emperor chick and Arctic tern, Canada's beaver, moose and raccoon too).
@@ -12,6 +13,8 @@ import { Color, CurvePath, Euler, Group, LineCurve3, Matrix4, Quaternion, TubeGe
 import type { Bag } from '../dispose'
 import { bake, blobShadow, P, solid, solidMix, type PartOpts, type V3 } from '../geo'
 import { canGlow } from '../glow'
+import type { Gait, WalkStyle } from './gait'
+import { beginLeg, bindLegs } from './legs'
 import { expressiveMouth } from './mouth'
 import { tigerArm, tigerBody, tigerFrame, tigerHead, tigerLeg, tigerSkirt } from './tiger'
 import { pandaArm, pandaBody, pandaFrame, pandaHead, pandaLeg } from './panda'
@@ -42,13 +45,15 @@ export interface Rig {
   root: Group
   body: Group
   head: Group
-  /** Squash scale.y to blink. The painted eyes stay flush on the face. */
+  /** Fitted eye surfaces. Cue a blink or squint with setLids(). */
   eyes: Group
   /** The mouth at rest (a smile, or a big open grin), and the open talking mouth that grows with their voice. */
   mouth: Group
   talk: Group
   /** Trace a moving mouth on a standard muzzle only when the scene asks for an expression. */
   muzzle?: () => ReturnType<typeof expressiveMouth>
+  /** When the resting smile itself is painted by the animated surface. */
+  lips?: ReturnType<typeof expressiveMouth>
   /** Their resting mouth is already open (Dad, Ja, Putto): it stretches when they talk instead. */
   open: boolean
   /** A bird whose beak opens to talk (the pelican), or a sculpted gecko's jaw: the top and bottom bill, each on a hinge
@@ -76,8 +81,11 @@ export interface Rig {
   phone: Group | null
   /** Where the face is (head-local): the head's radius, its center's height and the mouth (the vet aims at these). */
   face: { R: number; headY: number; mouth: V3 }
-  /** How a blink shows when squashing `eyes` doesn't (the modelled Kaylee's lids, model.ts): 1 open .. 0.1 shut. */
-  blink?: (open: number) => void
+  /** Spherical lids and other physical pieces of the face. */
+  act?: (pose: ExpressionPose) => void
+  /** Allocated on the first step, including for legs skinned into the torso. */
+  gait?: Gait
+  walkStyle?: WalkStyle
   /** Legs on their own hip pivots (the modelled toys, panda, tiger, puppy, dragon and buffalo calf): they stride as she walks and reach forward when she sits. */
   legL?: Group
   legR?: Group
@@ -387,7 +395,7 @@ export class Wind {
 /** How high a code-built toy's hips are: the bottom of its tummy, above its little legs. */
 export const hipsOf = (rig: Rig) => 0.135 * rig.height
 
-/** A code-built toy sitting back on a bench like a plush toy. It has no knees to bend, so sitting straight up its
+/** A code-built toy sitting back on a bench like a plush toy. With its legs merged into the body, sitting upright its
  *  legs went down into the cushion and it looked sunk in the seat: instead it tips back `lean` radians about its hips,
  *  so its legs reach out over the seat's front edge, its head tips forward again to look ahead, and its tail tucks
  *  away behind it. Put its root on the seat first, `hipsOf(rig)` below the cushion's top and a little forward of the
@@ -473,7 +481,11 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     }
     torso.push(P.sphere(0.31 * H, look.fur, { at: [0, 0.33 * H, 0], scale: [1, 1.02, 0.95] }, 24))
     torso.push(P.sphere(0.25 * H, look.light, { at: [0, 0.3 * H, 0.12 * H], scale: [1, 1.08, 0.66] }, 20))
-    for (const s of [-1, 1]) torso.push(P.sphere(0.09 * H, look.dark, { at: [s * 0.11 * H, 0.025 * H, 0.13 * H], scale: [1, 0.42, 1.45] }))
+    for (const s of [-1, 1]) {
+      const endLeg = beginLeg(s, torso)
+      torso.push(P.sphere(0.09 * H, look.dark, { at: [s * 0.11 * H, 0.025 * H, 0.13 * H], scale: [1, 0.42, 1.45] }))
+      endLeg()
+    }
   } else if (pelican) {
     // (pelican.ts: the pear body, legs and webbed feet, in clothes cut to fit them.)
     const b = pelicanBody(look)
@@ -492,9 +504,11 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     torso.push(P.sphere(0.16 * H, look.light, { at: [0, 0.34 * H, 0.035 * H], scale: [1, 1.15, 0.9] }, 20))
     const leg = look.dark
     for (const s of [-1, 1]) {
+      const endLeg = beginLeg(s, torso, torsoPlain)
       const x = s * 0.07 * H
       torso.push(P.capsule(0.025 * H, 0.12 * H, leg, { at: [x, 0.1 * H, 0] }))
       for (const a of [-0.5, 0, 0.5]) torso.push(P.capsule(0.017 * H, 0.06 * H, leg, { at: [x + Math.sin(a) * 0.04 * H, 0.015 * H, Math.cos(a) * 0.04 * H], rot: [Math.PI / 2, a, 0] }))
+      endLeg()
     }
   } else if (otter) {
     // (otter.ts: the pear body with its cream chest and tummy, the legs and bare feet, and clothes cut to fit.)
@@ -538,10 +552,12 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     const legX = 0.085 * H * (1 + (c - 1) * 0.7)
     const legR = 0.07 * H * (1 + (c - 1) * 0.6)
     for (const s of [-1, 1]) {
+      const endLeg = beginLeg(s, torso, torsoPlain)
       torso.push(P.capsule(legR, 0.06 * H, legColor, { at: [s * legX, 0.1 * H, 0] }))
       torso.push(P.sphere(0.075 * H * (1 + (c - 1) * 0.6), feetColor, { at: [s * legX, 0.035 * H, 0.02 * H], scale: [1, 0.6, 1.3] }))
       // (A tortoise's stumpy feet have three little cream toenails.)
       if (look.species === 'tortoise') for (const t of [-1, 0, 1]) torsoPlain.push(P.sphere(0.018 * H * c, look.light, { at: [s * legX + t * 0.036 * H * c, 0.03 * H, 0.02 * H + 0.0975 * H * (1 + (c - 1) * 0.6) - 0.008 * H - Math.abs(t) * 0.012 * H], scale: [1, 0.8, 0.9] }, 10))
+      endLeg()
     }
     torso.push(P.capsule(0.155 * H, 0.1 * H, look.fur, { at: [0, 0.34 * H, 0], scale: round }))
     if ((look.species === 'fox' || look.species === 'puppy') && !look.outfit?.lace) torso.push(P.sphere(0.075 * H, look.light, { at: [0, 0.5 * H, 0.11 * H * round[2]], scale: [1.1, 0.8, 0.7] }))
@@ -1015,6 +1031,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         head.push(...face.outlined)
         headPlain.push(...face.plain)
         mouthAt = face.mouth
+        rest.push(face.smile)
+        standard = true
         tailRoot = [TORTOISE_TAIL[0] * H, TORTOISE_TAIL[1] * H, TORTOISE_TAIL[2] * H * round[2]]
         tail.push(tortoiseTail(look, tailRoot))
         break
@@ -1421,7 +1439,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   armL.position.set(-shoulder[0], shoulder[1], shoulder[2])
   armR.position.set(shoulder[0], shoulder[1], shoulder[2])
   root.add(blobShadow((penguin ? 0.3 : 0.2 * c) * H * 1.3, bag), body)
-  body.add(solidMix(torso, torsoPlain, bag), headPivot, armL, armR)
+  const trunk = solidMix(torso, torsoPlain, bag)
+  bindLegs(trunk, torso, torsoPlain)
+  body.add(trunk, headPivot, armL, armR)
   if (hen && o) {
     const top = solid(henTop(look, o.color), bag)
     top.name = 'hen-top'
@@ -1574,8 +1594,10 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     const jawOpen = beak
     speech = talker({ open: (k) => jawOpen.open(k), jaw: jawOpen.bottom, tongue: tongueGroup, body, head: headPivot, armL, armR, tail: tailGroup, eyes: eyeGroup, brow: brows ? (side, up) => liftBrow(brows, side, up) : undefined, R })
   }
-  const muzzle = standard ? () => expressiveMouth(headPivot, skull.children[0] as Mesh, mouthGroup, talk, R, look.open ? 'grin' : pony || calf || puppy ? 'pony' : 'smile', bag) : undefined
-  return { root, body, head: headPivot, eyes: eyeGroup, mouth: mouthGroup, talk, muzzle, expression, speech, wave, open: (!!look.open || look.smile === 'teeth') && rest.length > 0 && !otter, beak, armL, armR, armLiftScale, legL, legR, tail: tailGroup, mane: maneGroup, height: H, radius: penguin ? 0.3 * H : hen ? 0.272 * H * c : otter ? OTTER.radius * H * c : (puppy ? 0.19 : 0.16) * H * c, phone: phoneGroup, face: { R, headY, mouth: mouthAt } }
+  const lips = shelled ? 'tortoise' : look.open ? 'grin' : pony || calf || puppy ? 'pony' : 'smile'
+  const muzzle = standard ? () => expressiveMouth(headPivot, skull.children[0] as Mesh, mouthGroup, talk, R, lips, bag) : undefined
+  const walkStyle = penguin ? 'penguin' : bird || pelican ? 'bird' : c > 1.1 || shelled || polar || calf ? 'heavy' : 'light'
+  return { root, body, walkStyle, head: headPivot, eyes: eyeGroup, mouth: mouthGroup, talk, muzzle, expression, speech, wave, open: (!!look.open || look.smile === 'teeth') && rest.length > 0 && !otter, beak, armL, armR, armLiftScale, legL, legR, tail: tailGroup, mane: maneGroup, height: H, radius: penguin ? 0.3 * H : hen ? 0.272 * H * c : otter ? OTTER.radius * H * c : (puppy ? 0.19 : 0.16) * H * c, phone: phoneGroup, face: { R, headY, mouth: mouthAt } }
 }
 
 /** A five-petal flower (with two leaves behind it) printed on a surface at `at`, turned by `rot` to face out. */

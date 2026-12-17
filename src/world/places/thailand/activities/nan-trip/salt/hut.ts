@@ -33,7 +33,7 @@ import {
   WELL,
   WOODPILE,
 } from './layout'
-import { buildCat, type Blink } from '../../boat-trip/bay/critters'
+import { buildCat } from '../../boat-trip/bay/critters'
 import { buildVillage, type Village } from './village'
 
 const WOOD = '#9A7462'
@@ -70,7 +70,7 @@ export interface Hut {
   handle: Mesh
   bags: Group[]
   /** `root` jumps and stretches; the cat in it (scaled down) turns its head, swishes its tail and blinks. */
-  cat: { root: Group; head: Group; tail: Group; blink: Blink }
+  cat: ReturnType<typeof buildCat>
   baskets: Group
   rooster: { root: Group; head: Group }
   mural: Group
