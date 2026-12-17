@@ -36,6 +36,14 @@
     {
       "label": "Flashlight Statues",
       "hash": "#/world/canada/campfire/statues"
+    },
+    {
+      "label": "Run the Great Wall",
+      "hash": "#/world/china/wall/leg2"
+    },
+    {
+      "label": "Help the penguins huddle",
+      "hash": "#/world/poles/huddle/small"
     }
   ],
   "listens": [
