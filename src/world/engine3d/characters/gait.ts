@@ -144,9 +144,10 @@ export class Gait {
         travel * (2 * swingK - 1) - 2 * tangent * (1 - stance) * (air - swingK)) - (this.webbed ? 0.019 : 0)
       if (this.contact === 2 * i - 1) this.lead = z * w * H
       const up = Math.sin(Math.PI * air)
-      // Quiet heel strike, weight over the whole sole, then push from the toes.
+      // Both rolls are timed to support, which shortens at a run. A
+      // fixed heel roll can consume the entire flat part of a fast step.
       const toe = smoothstep(stance * 0.62, stance + 0.045, u) * (1 - smoothstep(0.05, 0.56, air))
-      const heel = (1 - smoothstep(0, 0.18, u)) + smoothstep(0.62, 0.98, air)
+      const heel = (1 - smoothstep(0, stance / 3, u)) + smoothstep(0.62, 0.98, air)
       const roll = (toe * (this.webbed ? 0.26 : 0.36 + 0.12 * run) - heel * 0.145) * w
       const clearanceK = this.webbed ? 0.05 : this.short ? 0.045 + run * 0.017 : 0.055 + run * 0.022
       const footUp = up * up * clearanceK * clamp(clearance, 0, 1.38)
