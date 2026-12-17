@@ -18,7 +18,11 @@ export const PHOTO_POSES: { id: PoseKind; icon: string; label: string }[] = [
 /** Cue before the character update, then put the hands in place afterwards.
  *  A quick wave makes eye contact again before the shutter fires. */
 export function photoFace(life: FaceLife, kind: PoseKind, t: number) {
-  if (kind === 'silly') life.gesture('wink')
+  // Silly: a wink with the tongue out (a beak just opens), on whatever mouth they have.
+  if (kind === 'silly') {
+    life.gesture('wink')
+    life.mouth(0.8)
+  }
   if (kind === 'heart') life.gesture('relieved')
   if (kind === 'cheer') life.gesture('delighted')
   if (kind === 'wave') life.gesture('wink', span(t, 0.13, 0.28) * (1 - span(t, 0.46, 0.63)))
@@ -52,14 +56,6 @@ export function applyPose(rig: Rig, kind: PoseKind, t: number, k: number) {
       set(-0.6, -0.9, 0, 1.7 + Math.sin(t * 10) * 0.2)
       body.rotation.z = 0.26 * ease
       head.rotation.z = -0.35 * ease
-      // Tongue out (a beak just opens).
-      if (rig.beak) rig.beak.open(0.8 * ease)
-      else if (rig.lips || rig.muzzle) break
-      else if (!rig.open) {
-        rig.talk.visible = true
-        rig.mouth.visible = false
-        rig.talk.scale.set(0.9, 0.75, 1)
-      } else rig.mouth.scale.set(1.15, 1.6, 1)
       break
     case 'tiller':
       // Both hands on the tiller in front of her.
@@ -85,6 +81,4 @@ export function clearPose(rig: Rig) {
   rig.armR.rotation.set(0, 0, 0)
   rig.body.rotation.z = 0
   rig.head.rotation.z = 0
-  rig.mouth.scale.set(1, 1, 1)
-  rig.beak?.open(0)
 }

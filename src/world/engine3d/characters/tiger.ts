@@ -4,6 +4,7 @@ import { bake, merge, P, sculpt, tint, type V3 } from '../geo'
 import type { Frame } from './animal'
 import type { EyeProps, Look } from './look'
 import { ARM_ANGLE, turned } from './roundBody'
+import type { SpeciesKit } from './kit'
 
 const { smoothstep, clamp } = MathUtils
 const bell = (x: number) => Math.exp(-x * x)
@@ -278,4 +279,25 @@ export function tigerSkirt(color: string, H: number, round: V3) {
   const bow = [P.sphere(0.018, '#FFF6D2', { at: [0, 0.316, 0.188] })]
   for (const s of sides) bow.push(P.sphere(0.03, trim, { at: [s * 0.031, 0.316, 0.169], scale: [1.16, 0.85, 0.55], rot: [0, 0.12 * s, s * 0.23] }, 24))
   return [skirt, band, ...bow].map((g) => g.scale(...round).scale(H, H, H))
+}
+
+export const tigerKit: SpeciesKit = {
+  frame: tigerFrame,
+  body(look, round) {
+    const b = tigerBody(look, round)
+    return { outlined: [b.body], tail: [b.tail], tailRoot: b.tailRoot }
+  },
+  arm: (look, s) => ({ outlined: tigerArm(look, s) }),
+  leg(look, s) {
+    const { parts, pivot } = tigerLeg(look, s)
+    return { outlined: parts, pivot }
+  },
+  head(look, f) {
+    const face = tigerHead(look, f)
+    return { outlined: face.head, plain: face.detail, rest: face.rest, mouth: face.mouth }
+  },
+  clothes: { fitted: ['tee', 'shirt'], tailored: 'tiger', skirt: tigerSkirt },
+  highBrow: true,
+  // A long muzzle needs a shorter stretch to keep the open mouth on the chin.
+  voice: (_look, { mouth }) => (level) => void (mouth.scale.y = 1 + 0.35 * level),
 }

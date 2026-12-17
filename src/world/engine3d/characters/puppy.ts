@@ -6,6 +6,7 @@ import type { Frame } from './animal'
 import type { EyeProps, Look } from './look'
 import { skin } from './otter'
 import { ARM_ANGLE } from './roundBody'
+import type { SpeciesKit } from './kit'
 
 const { smoothstep } = MathUtils
 const bell = (x: number) => Math.exp(-x * x)
@@ -203,4 +204,27 @@ export function puppyLeg({ height: H, fur, light, ear = fur, chub = 1 }: Look, s
   for (const g of parts) g.scale(H, H, H)
   const pivot: V3 = [hip * H, 0.2 * H, 0.04 * H]
   return { parts, pivot }
+}
+
+export const puppyKit: SpeciesKit = {
+  frame: puppyFrame,
+  body(look, round) {
+    const b = puppyBody(look, round)
+    return { outlined: [b.body], tail: b.tail, tailRoot: b.tailRoot }
+  },
+  arm: (look, s) => ({ outlined: [puppyArm(look, s)] }),
+  leg(look, s) {
+    const { parts, pivot } = puppyLeg(look, s)
+    return { outlined: parts, pivot }
+  },
+  head(look, f) {
+    const face = puppyHead(look, f)
+    return { outlined: face.head, plain: face.detail, rest: face.rest, mouth: face.mouth, expressive: true }
+  },
+  mouthTilt: () => ({ rest: PUPPY_LIP_ANGLE, talk: PUPPY_LIP_ANGLE }),
+  voice: (look, { mouth }) => (look.open ? (level) => void (mouth.scale.y = 1 + 0.29 * level) : undefined),
+  lips: 'pony',
+  wave: { lift: 1.37, flap: 0.28 },
+  armLiftScale: 0.65,
+  radius: 0.19,
 }

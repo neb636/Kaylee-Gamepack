@@ -6,6 +6,7 @@ import { skin } from './otter'
 import { ARM_ANGLE } from './roundBody'
 import type { Frame } from './animal'
 import type { EyeProps, Look } from './look'
+import type { SpeciesKit } from './kit'
 
 const { smoothstep } = MathUtils
 const bell = (x: number) => Math.exp(-x * x)
@@ -252,4 +253,28 @@ export function calfArm({ height: H, fur, dark }: Look, s: number) {
     p.set(0.059 * p.x, -0.158 + 0.061 * p.y, 0.039 + 0.066 * p.z)
   })
   return [arm, hoof].map(g => g.rotateZ(s * ARM_ANGLE).scale(H, H, H))
+}
+
+export const calfKit: SpeciesKit = {
+  frame: calfFrame,
+  body(look, round) {
+    const b = calfBody(look, round)
+    return { outlined: [b.body], tail: b.tail, tailRoot: b.tailRoot }
+  },
+  arm: (look, s) => ({ outlined: calfArm(look, s) }),
+  leg(look, s) {
+    const { parts, pivot } = calfLeg(look, s)
+    return { outlined: parts, pivot }
+  },
+  head(look, f, { hatted }) {
+    const face = calfHead(look, f, hatted)
+    // (A look with a `smile` of its own keeps the rig's; otherwise the calf's grin follows its muzzle.)
+    return look.smile ? { outlined: face.head, mouth: face.mouth, smile: 'rig' } : { outlined: face.head, mouth: face.mouth, rest: face.smile, expressive: true }
+  },
+  clothes: { fitted: ['tee', 'shirt', 'polo', 'blouse'], tailored: 'calf' },
+  highBrow: true,
+  mouthTilt: (look) => ({ talk: 0.42, rest: look.open && !look.smile ? CALF_GRIN_TILT : undefined }),
+  voice: (look, { mouth }) => (look.open ? (level) => void (mouth.scale.y = 1 + 0.45 * level) : undefined),
+  lips: 'pony',
+  walkStyle: 'heavy',
 }

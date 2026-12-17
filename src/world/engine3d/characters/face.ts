@@ -29,6 +29,9 @@ export class FaceLife {
   private turn = 0
   private stress = 0
   private level = 0
+  private byHand: number | null = null
+  private squash: [number, number] | null = null
+  private squashed = false
   private acting: Expressions
 
   private voices: string[]
@@ -62,13 +65,34 @@ export class FaceLife {
     this.y = clamp(y, -1, 1)
   }
 
+  /** Their mouth open by hand this frame, 0 shut .. 1 wide, in place of their voice: a song (no speech level), a
+   *  snore, a tongue out, or 0 to keep it shut while someone else talks in their voice. It opens whatever kind of
+   *  mouth they have (a talking mouth, an open grin, a beak, the animated lips, a whole-body talker), so a scene
+   *  never reaches for `rig.mouth`, `rig.talk` or `rig.beak` itself. Call it before `update`, each frame it holds. */
+  mouth(open: number) {
+    this.byHand = clamp(open)
+  }
+
+  /** Their resting mouth squashed this frame (1, 1 is its own shape): a pucker, a wide flat "bleh". It lets go by
+   *  itself the frame a scene stops calling it. A mouth drawn by the animated lips takes the expression (`gesture`)
+   *  instead, so cue both. */
+  shape(width: number, height: number) {
+    this.squash = [width, height]
+  }
+
+  /** How far their voice (or `mouth`) has their mouth open now, 0..1: for a beard that wags or a prop that hums. */
+  get speaking() {
+    return this.level
+  }
+
   update(dt: number) {
     const { eyes, mouth, talk, open } = this.rig
     setLids(eyes, this.blink.update(dt))
 
     let target = 0
     let tone = 0.5
-    for (const v of this.voices) {
+    if (this.byHand !== null) target = this.byHand
+    else for (const v of this.voices) {
       const level = speechLevel(v)
       if (level > target) {
         target = level
@@ -95,6 +119,12 @@ export class FaceLife {
       mouth.visible = !talking
       if (talking) talk.scale.set(0.55 + 0.45 * k, Math.min(1, 0.25 + k), 1)
     }
+    // A squash by hand goes over the voice's stretch, and lets go the frame after the last one.
+    if (this.squash) mouth.scale.set(this.squash[0], this.squash[1], 1)
+    else if (this.squashed) mouth.scale.set(1, 1, 1)
+    this.squashed = !!this.squash
+    this.squash = null
+    this.byHand = null
     // A short look and a return to centre, with longer rests than holds.
     // Eye travel is damped inside Expressions, independently of the neck.
     this.glance -= dt

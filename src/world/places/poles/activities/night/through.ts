@@ -37,7 +37,7 @@ import { L } from '../../lines'
 import { dress } from '../../look/look'
 import { PolarSky } from '../../look/sky'
 import { glowTexture, heartTexture, NOTE_COLORS, noteTexture } from '../../look/sprites'
-import { Actor, openBeak } from '../../story/actor'
+import { Actor } from '../../story/actor'
 import { Aurora, rng, skyDisc } from '../../story/props'
 import { colonyIce } from '../huddle/world'
 import { dadGeo } from './dads'
@@ -874,7 +874,7 @@ export class ThroughWorld implements World3D {
       if (s.hop > 0.3 && !a.busy) a.hop()
       if (s.shiver > 0) a.root.rotation.z = Math.sin(t * 40) * 0.05
       else a.root.rotation.z = 0
-      if (!s.special) openBeak(a, s.hop > 0 ? 0.5 : 0)
+      if (!s.special) a.life.mouth(s.hop > 0 ? 0.5 : 0)
       a.update(dt, t)
     }
     // Papa faces Pebble once he has called; the egg dad lifts his belly while Pebble passes.
@@ -886,10 +886,10 @@ export class ThroughWorld implements World3D {
       this.egg.visible = k > 0.05
       if (this.eggUp > 3.6) this.eggUp = 9
     } else this.egg.visible = false
-    openBeak(this.papa.actor!, t < this.goldUntil ? 0.3 + 0.35 * Math.abs(Math.sin(t * 9)) : 0)
+    this.papa.actor!.life.mouth(t < this.goldUntil ? 0.3 + 0.35 * Math.abs(Math.sin(t * 9)) : 0)
     // Pebble's beak while he sings.
     this.beakT = Math.max(0, this.beakT - dt)
-    openBeak(this.pebble, this.beakT > 0 ? 0.3 + 0.4 * Math.abs(Math.sin(t * 13)) : 0)
+    this.pebble.life.mouth(this.beakT > 0 ? 0.3 + 0.4 * Math.abs(Math.sin(t * 13)) : 0)
   }
 
   /** The instances: every dad without a rig (one with a rig is drawn by it). */

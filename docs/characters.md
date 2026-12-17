@@ -108,6 +108,17 @@ pose (lean, settle); never jump between poses in one frame.
   cheeks (`Rig.wave`), and `otterRide(rig, k, t)` lifts the tail and reaches the paws forward on a jet ski.
   In an outfit its neck and sleeves are ball joints on their own pivots (`ballNeck`, `otterArm`), so no head tilt or
   raised arm opens the top.
+- **A new animal that is a whole build of its own is a kit** (`characters/kit.ts`, 2026-12-17). Write its pieces in
+  one file (`frame`, `body`, `arm`, `leg`, `head`, and what is special about it: fitted clothes, the slope of its
+  muzzle, how its mouth moves with the voice, a wave clear of wide cheeks), export them as a `SpeciesKit` at the
+  bottom and add one line to `kitFor` in `characters/kits.ts`. Don't add a species flag to `buildAnimal`: it asks the
+  kit for each piece. The tiger, dragon, panda cub, puppy, buffalo calf, pony and hen are kits; `kits.ts` is also the
+  one place that says what `sculpted` picks. The older whole builds (otter, pelican, hornbill, gecko, tortoise) are
+  still wired into `buildAnimal` by hand: leave them unless one of them needs work.
+- **Changed anything in `engine3d/characters/`? Prove nobody moved**: `node scripts/qa-rig-snapshot.mjs
+  --write=before.json` on the code as it was, `--compare=before.json` after. It builds everyone in the lab plus each
+  kind of animal in every outfit, hat and mouth (about 3,200), and lists who differs and where. `--only=tiger` is
+  quick. The modelled Kaylee, Mom and Dad aren't covered (they are GLBs).
 - **The character lab** `#/world/characters/<id>` (`thailand/lab/`): poses, slow-motion actions, every line, outfits,
   lineups, light and a PNG export, for every 3D country (`?country=`). A new Look goes in `lab/catalog.ts`; a
   hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`. Inside DimSum (+ → Characters), Export is
@@ -133,6 +144,13 @@ pose (lean, settle); never jump between poses in one frame.
   update. A story cue takes priority. Look at moving objects with `life.watch(x, y)` each frame, from
   −1 to 1 (right and up when facing us). The eyes lead the head, brows and mouth. Speech keeps playing
   through the expression. See `expressions.ts`, `mouth.ts` and the `expressions` skill.
+- **Mouths: a scene never touches `rig.mouth`, `rig.talk` or `rig.beak`.** There are five kinds of mouth (a talking
+  mouth, an open grin, a beak, the animated lips, the gecko's whole self) and `FaceLife` knows which one a character
+  has. Before the character's update, each frame it holds: `life.mouth(open)` opens it by hand, 0..1, in place of the
+  voice (a song with no speech level, a snore, a tongue out, or 0 to keep it shut while someone else uses their
+  voice); `life.shape(width, height)` squashes the resting mouth (a pucker, a wide "bleh") and lets go by itself, and
+  goes with a `gesture`, which is what a mouth drawn by the animated lips shows; `life.speaking` reads how open the
+  voice has it (a beard that wags). A hand-built toy with its own mouth mesh (the snowman, the crab) still moves its own.
 - **Blinking.** `FaceLife` runs the blink clock. On a separate pair from `toyEyes`, keep a `Blink` per
   face and call `setLids(eyes, blink.update(dt))`. `aperture(eyes)` reads the current opening for a glint
   or a squint. Leave the eye group's scale alone. The eyelids and lash line travel over the curved
