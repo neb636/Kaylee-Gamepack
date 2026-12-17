@@ -19,11 +19,12 @@
 // The world (world.ts) owns the wall, the run and the characters; this file owns the films' beats, the memory's cast
 // (builders, lookouts), which shadow-puppet scene is on, and the mooncakes. Every film's finish() puts the world where the film
 // leaves it, from any beat.
-import { Group, Vector3, type Object3D } from 'three'
+import { Group, PointLight, Vector3, type Object3D } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import type { Beat, Film, FilmPoint, V3 } from '../../../../engine3d/film'
 import { merge, P, solid } from '../../../../engine3d/geo'
 import { FilmActor } from '../../../../engine3d/characters/actor'
+import { ARM_ANGLE } from '../../../../engine3d/characters/roundBody'
 import { L } from '../../lines'
 import { smoothstep } from '../../../../../sdk/math'
 import { TOWER_N, type Course } from './course'
@@ -143,22 +144,45 @@ export class WallStory {
     // Mooncakes: golden round cakes with a pattern on top, on a red plate.
     this.plate = solid(
       merge([
-        P.cyl(0.3, 0.26, 0.04, '#E8483F', {}, 20),
-        ...[0, 1, 2, 3, 4].map((i) => P.cyl(0.085, 0.085, 0.07, '#E0A24A', { at: [Math.cos(i * 1.257) * (i === 4 ? 0 : 0.16), 0.055 + (i === 4 ? 0.07 : 0), Math.sin(i * 1.257) * (i === 4 ? 0 : 0.16)] }, 12)),
-        ...[0, 1, 2, 3, 4].map((i) => P.sphere(0.03, '#C17E2E', { at: [Math.cos(i * 1.257) * (i === 4 ? 0 : 0.16), 0.095 + (i === 4 ? 0.07 : 0), Math.sin(i * 1.257) * (i === 4 ? 0 : 0.16)], scale: [1, 0.4, 1] }, 8)),
+        P.cyl(0.3, 0.26, 0.04, '#E8483F', {}, 36),
+        P.torus(0.29, 0.011, '#FFCA78', { at: [0, 0.018, 0], rot: [Math.PI / 2, 0, 0] }),
+        ...[0, 1, 2, 3, 4].flatMap((i) => {
+          const angle = Math.PI * (i / 2 + 0.25)
+          const x = i === 4 ? 0 : 0.14 * Math.cos(angle)
+          const z = i === 4 ? 0 : 0.14 * Math.sin(angle)
+          const y = i === 4 ? 0.125 : 0.055
+          return [
+            P.cyl(0.087, 0.093, 0.07, '#F5B858', { at: [x, y, z] }, 24),
+            P.cyl(0.084, 0.088, 0.012, '#C9792F', { at: [x, y + 0.032, z] }, 24),
+            P.torus(0.052, 0.009, '#FFCE72', { at: [x, y + 0.038, z], rot: [Math.PI / 2, 0, 0] }),
+            P.cyl(0.024, 0.027, 0.009, '#FFCE72', { at: [x, y + 0.04, z] }, 10),
+          ]
+        }),
       ]),
       bag,
     )
     for (const a of [...this.builders, ...this.lookouts]) h.scene.add(a.root)
     h.scene.add(this.bricks)
     this.bricks.visible = false
-    h.dou.root.add(this.plate)
-    this.plate.position.set(0, h.dou.height * 0.48, 0.28)
+    // The plate rides on both of Dou Dou's paws, including during her hop.
+    const { height, rig } = h.dou
+    rig.body.add(this.plate)
+    this.plate.scale.setScalar(0.52 * height)
+    this.plate.position.set(0, 0.405 * height, 0.262 * height)
+    // A pool of lantern light on the mooncakes, her paws and the underside of her chin.
+    const warmth = new PointLight('#FFB365', 0.036, 0.4 * height)
+    warmth.position.set(0, 0.2, 0.035)
+    this.plate.add(warmth)
     this.plate.visible = false
   }
 
   update(dt: number, t: number) {
     for (const a of [...this.builders, ...this.lookouts]) if (a.root.visible) a.update(dt, t)
+    if (this.plate.visible) {
+      const { armL, armR } = this.h.dou.rig
+      armL.rotation.set(-0.78, 0.42, ARM_ANGLE)
+      armR.rotation.set(-0.78, -0.42, -ARM_ANGLE)
+    }
     if (this.shadow.scene) this.shadow.t += dt
   }
 
@@ -828,7 +852,7 @@ export class WallStory {
             const a = this.spot(sT + 2.2, -0.7)
             const b = this.spot(sT + 2.6, 0.8)
             bao.walkTo(a.x, a.z, 2.6, back - 15)
-            dou.walkTo(b.x, b.z, 2.8, back + 15)
+            dou.walkTo(b.x, b.z, 2.8, back - 6)
             this.plate.visible = true
           },
           cues: [
@@ -841,10 +865,14 @@ export class WallStory {
         },
         {
           id: 'mooncakes',
-          shot: { eye: this.v3(sT + 0.4, 1.8, 1.3), look: this.headOf(dou, -0.15), fov: 36, sway: 0.02 },
+          // Widen the lens on a phone. Backing away during the hop would put the camera behind the parapet.
+          shot: {
+            eye: this.v3(sT + 0.4, 1.8, 0.93), look: this.headOf(dou, -0.21), fov: 39, sway: 0.02,
+            tall: { fov: 51 },
+          },
           start: () => {
             this.put(bao, sT + 2.2, -0.7, back - 15)
-            this.put(dou, sT + 2.6, 0.8, back + 15)
+            this.put(dou, sT + 2.6, 0.8, back - 6)
           },
           cues: [[0.4, () => dou.hop()]],
           say: S.mooncakes,
