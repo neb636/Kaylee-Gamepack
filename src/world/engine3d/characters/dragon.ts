@@ -8,6 +8,7 @@ import type { Frame } from './animal'
 import type { EyeProps, Look } from './look'
 import { skin } from './otter'
 import { ARM_ANGLE } from './roundBody'
+import type { SpeciesKit } from './kit'
 
 const { smoothstep, clamp } = MathUtils
 const bell = (x: number) => Math.exp(-x * x)
@@ -303,4 +304,23 @@ export function dragonLeg({ height: H, chub = 1, fur }: Look, s: number) {
   for (const g of parts) g.rotateY(0.16 * s).translate(x, 0, 0).scale(H, H, H)
   const pivot: V3 = [x * H, 0.205 * H, 0]
   return { parts, pivot }
+}
+
+export const dragonKit: SpeciesKit = {
+  frame: dragonFrame,
+  body(look, round) {
+    const b = dragonBody(look, round)
+    return { outlined: [b.body, ...b.spines], tail: b.tail, tailRoot: b.tailRoot }
+  },
+  arm: (look, s) => ({ outlined: dragonArm(look, s) }),
+  leg(look, s) {
+    const { parts, pivot } = dragonLeg(look, s)
+    return { outlined: parts, pivot }
+  },
+  head(look, f) {
+    const face = dragonHead(look, f)
+    // Project the eyes onto her face, clear of the whiskers and cheek fins.
+    return { outlined: face.head, plain: face.detail, mouth: face.mouth, eyesOn: [face.head[0]] }
+  },
+  voice: (_look, { mouth, R, bag }) => dragonSmile(mouth, R, bag),
 }

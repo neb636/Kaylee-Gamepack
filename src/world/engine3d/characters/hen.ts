@@ -7,6 +7,7 @@ import { P, sculpt, solidMix, type V3 } from '../geo'
 import type { Frame, Rig } from './animal'
 import type { EyeProps, Look } from './look'
 import { birdSkin } from './pelican'
+import type { SpeciesKit } from './kit'
 
 const { smoothstep } = MathUtils
 
@@ -234,4 +235,22 @@ export function henBody(look: Look) {
     endLeg()
   }
   return parts
+}
+
+export const henKit: SpeciesKit = {
+  frame: henFrame,
+  body: (look) => ({ outlined: henBody(look) }),
+  arm: (look, s) => ({ outlined: henWing(look, s) }),
+  head(look, f) {
+    const face = henHead(look, f)
+    return { outlined: face.main, plain: face.plain, mouth: face.mouth }
+  },
+  tail: henTail,
+  clothes: { top: { name: 'hen', build: henTop } },
+  // The cooks' tasting faces squash the whole mouth. Both halves follow that pose as well as the voice.
+  beak: henBeak,
+  // Turn the folded feathers forward so the whole fan shows beside the cheek.
+  wave: { pitch: 1.32, lift: 1.97, flap: 0.22 },
+  walkStyle: 'bird',
+  radius: 0.272,
 }

@@ -7,6 +7,7 @@ import { CatmullRomCurve3, Color, MathUtils, TubeGeometry, Vector3, type BufferG
 import { bake, P, sculpt, type V3 } from '../geo'
 import type { Frame } from './animal'
 import type { Extra, Look } from './look'
+import type { SpeciesKit } from './kit'
 
 const { smoothstep } = MathUtils
 const bell = (x: number) => Math.exp(-x * x)
@@ -245,4 +246,21 @@ export function ponyArm(look: Look, s: number) {
   const arm = P.capsule(0.05, 0.112, look.fur, { at: [0, -0.063, 0] })
   const hoof = P.sphere(0.052, look.dark, { at: [0, -0.154, 0], scale: [1, 0.91, 1.06] }, 24)
   return [arm, hoof].map((g) => g.rotateZ(s * 0.56).scale(H, H, H))
+}
+
+export const ponyKit: SpeciesKit = {
+  body(look, round) {
+    const b = ponyBody(look, round)
+    return { outlined: b.torso, tail: b.tail, tailRoot: [0, 0.26 * look.height, -0.13 * look.height] }
+  },
+  arm: (look, s) => ({ outlined: ponyArm(look, s) }),
+  head(look, f) {
+    const face = ponyHead(look, f)
+    return { outlined: face.head, plain: face.detail, mane: face.mane, rest: face.rest, mouth: face.mouth, expressive: true }
+  },
+  // Its cheeks widen below its eyes: the frames stand out a little and lean, so the rims clear them.
+  glasses: { out: 0.12, bridge: 0.08, tilt: -0.2 },
+  mouthTilt: () => ({ talk: 0.42 }),
+  voice: (look, { mouth }) => (look.open ? (level) => void (mouth.scale.y = 1 + 0.45 * level) : undefined),
+  lips: 'pony',
 }

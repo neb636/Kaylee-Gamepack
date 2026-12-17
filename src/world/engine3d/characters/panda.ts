@@ -6,6 +6,7 @@ import { bake, P, sculpt, tint, type V3 } from '../geo'
 import { ARM_ANGLE, turned } from './roundBody'
 import type { Frame } from './animal'
 import type { EyeProps, Look } from './look'
+import type { SpeciesKit } from './kit'
 
 const bell = (x: number) => Math.exp(-x * x)
 const { smoothstep } = MathUtils
@@ -205,4 +206,23 @@ export function pandaArm(look: Look, s: number) {
     p.set(w * p.x, 0.061 - 0.296 * t, 1.08 * w * p.z + 0.053 * t * t)
   })
   return paw.rotateZ(s * ARM_ANGLE).scale(H, H, H)
+}
+
+export const pandaKit: SpeciesKit = {
+  frame: pandaFrame,
+  body(look, round) {
+    const b = pandaBody(look, round)
+    return { outlined: [b.body], tail: [b.tail], tailRoot: b.tailRoot }
+  },
+  arm: (look, s) => ({ outlined: [pandaArm(look, s)] }),
+  leg(look, s) {
+    const { foot, detail, pivot } = pandaLeg(look, s)
+    return { outlined: [foot], plain: detail, pivot }
+  },
+  head(look, f, { eye }) {
+    const face = pandaHead(look, f, eye)
+    return { outlined: face.head, plain: face.detail, rest: face.rest, mouth: face.mouth, expressive: true }
+  },
+  clothes: { fitted: ['tee', 'shirt'] },
+  mouthTilt: () => ({ talk: 0.42 }),
 }
