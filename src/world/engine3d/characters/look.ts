@@ -148,7 +148,7 @@ export function parseEye(code: string): Partial<EyeProps> {
   return out
 }
 
-export type Species = 'unicorn' | 'panda' | 'elephant' | 'fox' | 'buffalo' | 'penguin' | 'hornbill' | 'puppy' | 'pony' | 'monkey' | 'tortoise' | 'bear' | 'polarbear' | 'tern' | 'beaver' | 'moose' | 'raccoon' | 'otter' | 'sea-otter' | 'pelican' | 'gecko' | 'hen'
+export type Species = 'unicorn' | 'panda' | 'elephant' | 'fox' | 'buffalo' | 'penguin' | 'hornbill' | 'puppy' | 'pony' | 'monkey' | 'tortoise' | 'bear' | 'polarbear' | 'tern' | 'beaver' | 'moose' | 'raccoon' | 'otter' | 'sea-otter' | 'pelican' | 'gecko' | 'hen' | 'dragon'
 export type Outfit = 'tee' | 'dress' | 'polo' | 'blouse' | 'shirt'
 /** What Kaylee can wear on a trip, from her suitcase (or Mom's spare sun hat if she packed none), or at HarborLand
  *  (the vet's blue scrubs and cap, the cafe's apron and chef's hat, the barber's smock, Muay Thai's boxing gloves and red
@@ -174,12 +174,12 @@ export interface Look {
   fur: string
   /** Muzzle, face, belly, paws: the light color. */
   light: string
-  /** The second color: hooves, panda patches, penguin back, beak, a tortoise's shell, a bear's nose and paws. */
+  /** The second color: hooves, panda patches, penguin back, beak, a tortoise's shell, a bear's nose and paws, a dragon's crest. */
   dark: string
   /** Inside the ears (a tortoise: the plates on its shell; a penguin: the gold patches beside its face). */
   ear?: string
   /** The head (or the top of it) when it isn't the body's color: an emperor chick's black head over grey fluff, a
-   *  tern's black cap, a hen's comb. */
+   *  tern's black cap, a hen's comb, a dragon's antlers. */
   cap?: string
   /** Unicorn (or pony) mane and tail, in order. */
   mane?: string[]

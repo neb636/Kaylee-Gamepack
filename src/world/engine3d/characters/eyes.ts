@@ -136,6 +136,7 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   pony: { color: '#4C9A50', width: 1.12, height: 1.2, iris: 1, irisX: 0.32, pupil: 0.73, irisY: -0.13, hood: 0.16, cheek: 0, tilt: 5, spacing: 0.98, y: -0.095, lashCount: 3, lashLength: 0.85 },
   // Shared by the Great Wall tortoise and Taeng, based on the lab's amber eyes.
   tortoise: { color: '#D9781E', width: 1.05, height: 0.885, iris: 0.945, irisX: 0.22, pupil: 0.7, irisY: -0.16, hood: 0.1, cheek: 0.12, tilt: 9, spacing: 0.91, y: 0.03, lashCount: 3, lashLength: 0.7, lidLine: 0.5, rim: 0.1, shine: 0.68, lidShow: 0.15 },
+  dragon: { color: '#914715', width: 0.964, height: 1.076, iris: 0.862, irisX: 0.06, pupil: 0.75, irisY: -0.3, hood: 0.12, cheek: 0.28, tilt: 4, lidLine: 0.48, shine: 0.45 },
   // Every dog's (2026-12-11, lookEye, tuned on the barber's spiky-hair pup): the iris and brow colors from its fur (dogEye).
   puppy: { color: '#6B3A1E', width: 0.85, height: 0.785, iris: 1.04, irisX: 0.15, pupil: 0.52, irisY: -0.28, hood: 0.2, cheek: 0, tilt: 11, spacing: 0.83 },
   // A small button eye in a large patch. The sculpted cub has its own iris and rim below.
@@ -215,7 +216,7 @@ export const BUFFALO_LASH_EYE: Partial<EyeProps> = { style: 'painted', color: '#
  *  'painted' for faces tuned in that style. A new species must choose its eyes here too. */
 const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   unicorn: () => ({ style: 'painted', brow: { style: 'soft', color: '#805178' } }),
-  pony: ({ mane }) => ({ style: 'round', brow: { style: 'bold', color: ponyBrow(mane?.[0] ?? '#804A35'), angle: -12, gap: 1.35, length: 0.85, thickness: 1.1, arch: 0.28 } }),
+  pony: ({ mane }) => ({ style: 'round', brow: { style: 'bold', color: coatBrow(mane?.[0] ?? '#804A35'), angle: -12, gap: 1.35, length: 0.85, thickness: 1.1, arch: 0.28 } }),
   fox: () => ({ style: 'round', brow: { style: 'comma', color: '#80412B', angle: -4, gap: 1.15 } }),
   // The wide-cheeked cub has a warm iris with a crescent of white on the outside.
   panda: (look) => isPandaCub(look)
@@ -235,16 +236,16 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   gecko: (look) => geckoEye(look.fur),
   bear: (look) => bearEye(look.fur),
   polarbear: (look) => bearEye(look.fur),
+  dragon: ({ fur }) => ({ style: 'round', brow: { style: 'bold', color: coatBrow(fur), gap: 1.42, angle: 5, length: 0.94, thickness: 1.18, arch: 0.32, inner: 0.36, outer: 0.24 } }),
   puppy: (look) => dogEye(look.fur),
   elephant: (look) => elephantEye(look.fur),
   monkey: (look) => monkeyEye(look.fur),
   raccoon: () => RACCOON_EYE,
 }
 
-/** A pony's brows: its mane's color, a good deal darker (the picture's are as dark as the foal's forelock, and a mane's
- *  own color was too faint on the face). */
-function ponyBrow(mane: string): string {
-  const [h, s, l] = hsl(mane)
+/** Keep the hue of the pony's mane or dragon's scales, dark enough to see on the face. */
+function coatBrow(color: string): string {
+  const [h, s, l] = hsl(color)
   return hslHex(h, Math.min(0.5, s), Math.min(0.3, l * 0.62))
 }
 

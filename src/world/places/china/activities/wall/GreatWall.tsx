@@ -27,7 +27,7 @@ const SPEAKERS: Record<string, Speaker> = {
   yeye: { name: 'Ye Ye', icon: '🏮', color: '#FFB3A7' },
   fengfeng: { name: 'Feng Feng', icon: '💨', color: '#C9C2F5' },
   baobao: { name: 'Bao Bao', icon: '🐼', color: '#FF8FB8' },
-  doudou: { name: 'Dou Dou', icon: '🐶', color: '#FBEA9A' },
+  doudou: { name: 'Dou Dou', icon: '🐲', color: '#95E6C6' },
 }
 /** Hou Hou's lines about what just happened: at most this often (s), and never over someone talking. */
 const GAP_S = 5
