@@ -69,8 +69,9 @@ export interface GoldenLook {
   hazeColor: V3
   hazeFrom: number
   hazeTo: number
-  /** Smoothed edges: 0 = by the finishing pass itself (FXAA: about a third cheaper per frame than 4), 4 = four samples
-   *  per pixel like the screen's own (a little crisper on thin lines such as netting). */
+  /** Smoothed edges: 4 = four samples per pixel, the best picture (a slow device still falls back to FXAA, View3D);
+   *  0 = FXAA in the finishing pass from the start (about a third cheaper per frame, but it leaves stair-steps on
+   *  long, nearly level edges and on soft-contrast ones, like a cream railing on a peach wall). */
   samples: number
   /** Soft focus: how soft far things go (0 = all sharp), from `focusFrom` to `focusTo` times the distance to what the
    *  camera looks at. Like a toy set photographed up close. */
@@ -124,7 +125,7 @@ export const GOLDEN_LOOK: GoldenLook = {
   hazeColor: [0.93, 0.95, 0.96],
   hazeFrom: 1.15,
   hazeTo: 4.5,
-  samples: 0,
+  samples: 4,
   focus: 0.32,
   focusFrom: 1.7,
   focusTo: 4,

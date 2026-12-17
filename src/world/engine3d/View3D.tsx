@@ -167,7 +167,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     // side only the finest speckles look softer. Her iPad is a 10th gen: an older chip than most phones, and far more pixels.
     const finest = navigator.maxTouchPoints > 0 ? 1.75 : 2
     let dpr = fixedDpr || Math.min(window.devicePixelRatio || 1, finest)
-    // Start with the best edges the current pass offers. Thailand smooths its edges in the finishing pass.
+    // Every world starts with the best edges (4x multisampling); a slow device gives that up first, below.
     let msaa = multisample(renderer, world.scene, true)
     const msaaHeld = flag('aa') === 'msaa'
     const perf = PerfHud.on ? new PerfHud(el) : null
