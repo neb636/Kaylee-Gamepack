@@ -12,10 +12,8 @@ import { canGlow, weldedHull } from '../../../engine3d/glow'
 import { toonGradient } from '../../../engine3d/toon'
 import type { Rig } from '../../../engine3d/characters/animal'
 import { layer, Spring } from '../../../engine3d/characters/talking'
-import { aperture, bindLids } from '../../../engine3d/characters/blink'
-import { clamp } from '../../../../sdk/math'
 import { expressiveMouth } from '../../../engine3d/characters/mouth'
-import { facePaint } from './model-face'
+import { facePaint, paintedLids } from './model-face'
 import { buildClosetItem } from './closet'
 import { along, HOOF, modelWardrobe, onTunic } from './model-wear'
 import { DEFAULT_PAINT, PAINTS, type PaintColor, type PaintPart } from './style'
@@ -323,20 +321,9 @@ export function buildModelRig(gltf: GLTF, bag: Bag): Rig {
     eyes.add(lid)
     return lid
   })
-  let closed = 0, wink = 0
-  const poseLids = (open: number) => {
-    const blink = clamp((1 - open) / 0.9)
-    for (let i = 0; i < lids.length; i++) {
-      const held = clamp(closed + (i === 0 ? wink : 0))
-      const shut = held + blink * (1 - held)
-      lids[i].visible = shut > 0.02
-      lids[i].scale.y = Math.max(0.001, shut)
-    }
-  }
-  bindLids(eyes, poseLids)
 
   const surface = head.getObjectByName('face_mesh') as Mesh
-  const paintFace = facePaint(surface, true, bag)
+  const paintFace = facePaint(surface, bag)
   const mouth = new Group()
   const talk = new Group()
   talk.visible = false
@@ -355,11 +342,7 @@ export function buildModelRig(gltf: GLTF, bag: Bag): Rig {
     talk,
     open: false,
     lips,
-    act(p) {
-      closed = p.shut
-      wink = p.wink
-      poseLids(aperture(eyes))
-    },
+    act: paintedLids(eyes, lids),
     armL,
     armR,
     tail,

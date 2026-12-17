@@ -15,9 +15,8 @@ import type { Bag } from '../../../engine3d/dispose'
 import { bake, blobShadow, merge, P, solid, solidMix, type V3 } from '../../../engine3d/geo'
 import type { Rig } from '../../../engine3d/characters/animal'
 import { glowPieces, toonPieces } from './model'
-import { eyeProps } from '../../../engine3d/characters/eyes'
 import { expressiveMouth } from '../../../engine3d/characters/mouth'
-import { facePaint, modelEyes, sculptedBrows } from './model-face'
+import { paintedLids, sculptedBrows } from './model-face'
 import { glbModel } from './glb'
 import url from './models/mom.glb?url'
 
@@ -225,11 +224,29 @@ export function buildMomRig(gltf: GLTF, bag: Bag): Rig {
   face.add(mouth, talk)
 
   const surface = head.getObjectByName('face_mesh') as Mesh
-  facePaint(surface, false, bag)
-  modelEyes(head, eyes, [surface], {
-    ...eyeProps({ style: 'round', color: '#602E1D', width: 1.06, height: 1, lashes: true, hood: 0.22,
-      iris: 1.05, irisX: 0.61, irisY: -0.06, pupil: 0.65, tilt: 5 }),
-  }, { x: EYE_X, y: EYE_Z, z: EYE_FRONT, radius: 0.042, yaw: EYE_YAW, head: 0.23, scale: S, depth: 0.011 }, bag)
+
+  // The lids: a flat cream cap over each painted eye that grows down from above it as she blinks, turned with her face
+  // (flat, so its edges don't sink into the face).
+  eyes.position.set(...onHead(0, EYE_Z, -EYE_FRONT)).multiplyScalar(S)
+  eyes.scale.setScalar(S)
+  eyes.userData.eyeBox = { size: 0.042 * S, x: EYE_X * S, z: 0.014 * S }
+  const lids: Group[] = []
+  for (const s of [-1, 1] as const) {
+    const turn = new Group()
+    turn.position.x = s * EYE_X
+    turn.rotation.y = s * EYE_YAW
+    const lid = new Group()
+    lid.position.y = 0.052
+    lid.add(solid(P.sphere(0.064, '#FACCA2', { at: [0, -0.052, -0.016], scale: [1, 0.92, 0.35] }), bag))
+    lid.scale.y = 0.001
+    lid.visible = false
+    turn.add(lid)
+    eyes.add(turn)
+    lids.push(lid)
+  }
+
+  const poseLids = paintedLids(eyes, lids)
+  const brows = sculptedBrows(head, 0.031 * S)
 
   // The glasses: the traced rims and bridge as one thin wire.
   const wires = traceGlasses(surface.geometry).map((pts, i) => {
@@ -264,6 +281,9 @@ export function buildMomRig(gltf: GLTF, bag: Bag): Rig {
     // head where it is 0.4 wide (z 0.8, under the bun), the nose tip, and the face between her eyes.
     spots: { crown: sc(onHead(0, 0.8, -0.06)), hat: 0.2 * S, nose: sc(onHead(0, 0.631, -0.241)), eyes: sc(onHead(0, 0.667, -0.222)) },
     muzzle: () => expressiveMouth(face, surface, mouth, talk, 0.15, 'model', bag, new Vector3(0, 0.597, MUZZLE)),
-    act: sculptedBrows(head, 0.031 * S),
+    act(p) {
+      brows(p)
+      poseLids(p)
+    },
   }
 }
