@@ -19,7 +19,7 @@ const EYES: Record<CritterKind, [number, number, number, number]> = {
   walrus: [0.24, 1.2, 1.269, 0.065],
   beluga: [0.298, 0.097, 1.062, 0.06],
   seal: [0.14, 0.7, 0.865, 0.05],
-  orca: [0.527, -0.337, 1.405, 0.06],
+  orca: [0.457, -0.348, 1.557, 0.086],
   puffin: [0.1, 0.56, 0.15, 0.03],
 }
 
@@ -108,7 +108,7 @@ export class Critter {
 
   constructor(readonly kind: CritterKind, bag: Bag, size = 1) {
     this.body.add(build(kind, bag))
-    this.eyes = inkEyes(this.body, bag, ...EYES[kind])
+    this.eyes = inkEyes(this.body, bag, ...EYES[kind], kind === 'orca')
     if (kind === 'puffin') for (const side of [-1, 1]) {
       const foot = solid(P.sphere(0.07, '#FF7A3C', { at: [0, 0, 0.06], scale: [1, 0.3, 1.5] }, 8), bag)
       foot.position.set(side * 0.08, 0.02, 0)

@@ -179,7 +179,8 @@ export function orca(bag: Bag): Swimmer {
   tail.add(solid(merge([-1, 1].map((s) => P.sphere(0.08, '#2B2638', { at: [s * 0.07, 0, -0.04], scale: [1, 0.2, 0.55] }, 8))), bag))
   body.add(tail)
   root.add(body)
-  return { root, body, tail, blink: ink(body, bag, 0.078, 0.026, 0.252, 0.015) }
+  const eyes = inkEyes(body, bag, 0.072, 0.026, 0.258, 0.019, true)
+  return { root, body, tail, blink: (dt, shut) => eyes.update(dt, shut) }
 }
 
 /** An ice floe: a flat white slab with a lavender side, `r` across. */

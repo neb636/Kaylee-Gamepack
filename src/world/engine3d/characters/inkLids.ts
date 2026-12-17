@@ -74,8 +74,14 @@ export const inkDots = (x: number, y: number, z: number, r = 0.03) => [
 
 /** The eye detail gets its own material so the curved lids can uncover
  *  even a tiny eye. Keep it out of the outline of the face. */
-export function inkEyes(parent: Object3D, bag: Bag, x: number, y: number, z: number, r: number) {
-  const pair = solid(merge(inkDots(x, y, z, r)), bag, false)
+export function inkEyes(parent: Object3D, bag: Bag, x: number, y: number, z: number, r: number, whites = false) {
+  // On very dark skin, a sliver of white behind the iris makes the
+  // glance legible. The lid covers the white and both shines together.
+  const dots = whites ? [
+    ...[-1, 1].map(s => P.sphere(r, '#FFF8F4', { at: [s * x, y, z] }, 12)),
+    ...inkDots(x + r * 0.14, y, z + r * 0.36, r * 0.8),
+  ] : inkDots(x, y, z, r)
+  const pair = solid(merge(dots), bag, false)
   parent.add(pair)
   const lids = new InkLids(r, x, y)
   lids.cover(pair, bag)
