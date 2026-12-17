@@ -1,16 +1,14 @@
-// China's friends in 3D, on the chibi rig (engine3d/characters/animal.ts), the same animals as their 2D puppets
-// (puppets/): Hou Hou the golden snub-nosed monkey, his great-grandpa Ye Ye who keeps the Great Wall, Bao Bao the baby
-// giant panda and Dou Dou the Pekingese puppy (the party at the Wall's summit). Pure data (no three.js), so the
-// puppets, the Great Wall (activities/wall/), its films and the character lab (#/world/characters?country=china) read
-// the same colors.
+// China's friends in 3D, on the chibi rig (engine3d/characters/animal.ts).
+// Hou Hou, Ye Ye and Bao Bao share their puppet colors. The film and the lab use a baby dragon for Dou Dou.
+// Shanghai and the 2D parade still use her original puppy puppet.
 //
 // A Look is the rig's part. What the rig has no shape for is added on top in code: Hou Hou's and Ye Ye's faces (the
 // sky-blue mask, the snub nose, the golden cheek ruff), legs that really run, the lantern, Ye Ye's beard
-// (activities/wall/houhou.ts, yeye.ts), and the girls' bows and Dou Dou's gold frog buttons (characters/friends.ts).
+// (activities/wall/houhou.ts, yeye.ts), and Bao Bao's bow (characters/friends.ts).
 // Feng Feng, the wind, is a cloud the rig has no shape for at all (activities/wall/gust.ts).
 import type { Look } from '../../../engine3d/characters/look'
 
-/** The colors the 3D looks and the 2D puppets share, so a friend is the same animal in both. */
+/** Colors for the Great Wall cast. */
 export const CHINA_COLORS = {
   // Hou Hou (puppets/HouHou.tsx).
   monkeyFur: '#FDA033',
@@ -40,14 +38,6 @@ export const CHINA_COLORS = {
   pandaFluff: '#FFFAF0',
   pandaBow: '#FFA3B8',
   pandaBowDark: '#F27F9C',
-  // Dou Dou (puppets/DouDou.tsx).
-  pupFur: '#F3B676',
-  pupShade: '#E39A58',
-  pupCream: '#FCE3C8',
-  pupNose: '#4A2E26',
-  vest: '#D9473F',
-  gold: '#F4C04A',
-  pupBow: '#FF9CC0',
   ink: '#2E2233',
 } as const
 
@@ -64,9 +54,8 @@ export const CHINA_LOOKS: Record<ChinaFriend, Look> = {
   yeye: { species: 'monkey', height: 1.0, chub: 1.06, fur: C.oldFur, light: C.oldCream, dark: C.monkeyBrown, ear: C.oldCream, extras: ['cane'], eye: { brow: { style: 'bushy', color: C.beard, thickness: 2.05, gap: 1.62, angle: -5, length: 1.31, arch: 0.36, peak: 0.42, hairs: 1, soft: 0.4 } } },
   /** Bao Bao: a round baby panda girl with a big happy open mouth and lashes; friends.ts ties her pink bow on. */
   baobao: { species: 'panda', height: 0.8, chub: 1.22, fur: C.pandaCream, light: C.pandaFluff, dark: C.pandaDark, ear: C.pandaSoft, lashes: true, open: true },
-  /** Dou Dou: a fluffy golden Pekingese girl in her red vest, long floppy ears a shade darker, a big happy open mouth;
-   *  friends.ts adds the vest's gold frog buttons and the pink bow on her ear. */
-  doudou: { species: 'puppy', height: 0.8, chub: 1.12, fur: C.pupFur, light: C.pupCream, dark: C.pupNose, ear: C.pupShade, outfit: { kind: 'tee', color: C.vest }, lashes: true, open: true },
+  /** Dou Dou, the baby dragon who brings the mooncakes. */
+  doudou: { species: 'dragon', height: 0.8, chub: 1.1, fur: '#57B8AC', light: '#FFE1AE', dark: '#FF956A', ear: '#FF8876', cap: '#DDA371' },
 }
 
 /** The Great Wall tortoise in the character lab. */

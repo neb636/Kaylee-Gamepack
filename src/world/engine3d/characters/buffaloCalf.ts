@@ -131,7 +131,8 @@ function nose(look: Look) {
 
 export const CALF_GRIN_TILT = 0.76
 
-export function calfHead(look: Look, { R, headY }: Frame) {
+/** `hatted`: the forelock is tucked away, so it doesn't come through the hat. */
+export function calfHead(look: Look, { R, headY }: Frame, hatted = false) {
   // Color the skin itself so the rosy cheeks and the single eye patch follow the head as it turns.
   const fur = new Color(look.fur), light = new Color(look.light), pink = new Color('#FF8495')
   const patch = look.calfCoat?.patch && new Color(look.calfCoat.patch)
@@ -154,7 +155,7 @@ export function calfHead(look: Look, { R, headY }: Frame) {
   })
   const head = [skull, ...nose(look)]
   for (const s of [-1, 1]) head.push(ear(look, s), horn(look, s))
-  if (!look.hairdo) head.push(
+  if (!look.hairdo && !hatted) head.push(
     forelock(look, 0.176, [0, 0.91, -0.06], [-0.25, 1.08, 0.2], [-0.42, 0.73, 0.38], [-0.63, 0.82, 0.35]),
     forelock(look, 0.173, [0, 0.94, 0], [0.34, 1.08, 0.19], [0.63, 0.81, 0.35], [0.52, 0.69, 0.49]),
     forelock(look, 0.185, [-0.07, 0.96, 0.09], [-0.34, 1.04, 0.43], [-0.36, 0.66, 0.68], [-0.056, 0.76, 0.66]),

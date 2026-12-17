@@ -1,8 +1,7 @@
 // Everyone the character lab (#/world/characters) can show, in every 3D country: Kaylee, the family, the trips'
 // extras, the crowds, the bay's critters, the Poles, Canada's and China's friends and the wildlife she pokes, with the look each
 // one is built from (or the hand-built toy, toys.ts), the voice they talk in, the file their look lives in, and their
-// variations (Kaylee's outfits, a group of kids). Lines come straight from each country's lines.ts: whatever a voice can
-// say, the lab can play.
+// variations (Kaylee’s outfits, a group of kids). Lines come from the character’s country or scene in lines.ts.
 import type { Line } from '../../../../sdk'
 import { CRITTERS, type CritterId } from '../activities/boat-trip/bay/critters'
 import { FISHER } from '../activities/boat-trip/bay/open'
@@ -228,7 +227,7 @@ const china: CastEntry[] = [
   toy('yeye', 'Ye Ye', "China: Hou Hou's great-grandpa, who keeps the Great Wall (wiggle: he holds out his lantern)", 'china', '../china/activities/wall/yeye.ts', CHINA_COLORS.oldFur, 'yeye'),
   toy('fengfeng', 'Feng Feng', 'China: the wind, a giggly little cloud (hop: she giggles, wave: she blows, wiggle: sorry)', 'china', '../china/activities/wall/gust.ts', '#EDE4FB', 'fengfeng'),
   toy('baobao', 'Bao Bao', 'China: the baby panda girl, at the party on the Great Wall', 'china', '../china/characters/friends.ts', CHINA_COLORS.pandaCream, 'baobao'),
-  toy('doudou', 'Dou Dou', 'China: the Pekingese puppy girl from Shanghai, at the party on the Great Wall', 'china', '../china/characters/friends.ts', CHINA_COLORS.pupFur, 'doudou'),
+  toy('doudou', 'Dou Dou', 'China: the baby dragon who brings mooncakes to the Great Wall', 'china', '../china/characters/looks.ts', CHINA_LOOKS.doudou.fur, 'doudou'),
   person('wall-tortoise', 'The tortoise', "China: the tortoise who'd need a year to walk the whole wall (out of Ye Ye's film since the shadow-puppet show; kept for the fact)", 'china', WALL_TORTOISE, '../china/characters/looks.ts'),
 ]
 
@@ -274,7 +273,7 @@ export function variantsFor(e: CastEntry): Variant[] {
 const LINES: Record<Country, unknown> = { thailand: L, poles: polesLines, canada: canadaLines, china: chinaLines }
 const SPEAKERS: Record<Country, unknown> = { thailand: cast.speakers, poles: polesCast.speakers, canada: canadaCast.speakers, china: chinaCast.speakers }
 
-/** Every phrase in their country's lines.ts said in their voice (deduplicated, in file order). */
+/** The phrases for this character in their country's lines.ts (deduplicated, in file order). */
 export function linesFor(e: CastEntry): Line[] {
   const voice = e.voice
   if (!voice) return []
@@ -290,7 +289,8 @@ export function linesFor(e: CastEntry): Line[] {
     }
     for (const k of Object.keys(o)) walk(o[k])
   }
-  walk(LINES[countryOf(e)])
+  // The 2D puppy shares a voice with the dragon. Keep the puppy's bark in Shanghai.
+  walk(e.id === 'doudou' ? chinaLines.wall : LINES[countryOf(e)])
   return out
 }
 
