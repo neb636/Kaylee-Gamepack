@@ -15,7 +15,7 @@ import { canGlow } from '../glow'
 import { expressiveMouth } from './mouth'
 import { pandaArm, pandaBody, pandaFrame, pandaHead, pandaLeg } from './panda'
 import { PUPPY_LIP_ANGLE, puppyArm, puppyBody, puppyFrame, puppyHead, puppyLeg } from './puppy'
-import { roundSleeve, roundTop } from './roundBody'
+import { roundSleeve, roundTop, topRadius } from './roundBody'
 import { calfArm, calfBody, calfFrame, calfHead, calfLeg, CALF_GRIN_TILT } from './buffaloCalf'
 import { ponyArm, ponyBody, ponyHead } from './pony'
 import { mooseAntler } from './moose'
@@ -217,6 +217,7 @@ export const SCRUBS_DARK = '#5D8FD6'
 function wornParts(id: Wearable, f: Frame, look: Look): WornParts {
   const { H, R, headY, eyeX, eyeY, on, turnTo } = f
   const out: WornParts = { head: [], headPlain: [], armL: [], armR: [], body: [], bodyPlain: [] }
+  const calf = look.species === 'buffalo' && look.sculpted
   if ((id === 'sunhat' || id === 'spare-hat') && look.species === 'otter') {
     // An otter's sun hat is cut to its round head (otter.ts): hers in straw with a pink bow, Mom's spare with a daisy.
     const hat = otterSunHat(f, id === 'sunhat' ? '#FBEA9A' : '#FFC2A8', id === 'sunhat' ? '#FF4F9A' : '#B9A6F5', id === 'sunhat')
@@ -228,17 +229,19 @@ function wornParts(id: Wearable, f: Frame, look: Look): WornParts {
     const band = mine ? '#FF4F9A' : '#B9A6F5'
     // A low crown set back a little, so the horn pokes up out of it, and the ears poke up through the wide brim. The
     // brim's rim curls up.
-    const cz = -0.16 * R
+    // (A calf's crown is broad and square: the hat sits further forward and its crown is wider, so the band shows.)
+    const cz = calf ? 0 : -0.16 * R
+    const w = calf ? 1.16 : 1
     const brimY = headY + 0.64 * R
     out.head.push(
       P.cyl(1.24 * R, 1.28 * R, 0.07 * R, straw, { at: [0, brimY, cz + 0.1 * R] }, 32),
       P.torus(1.26 * R, 0.07 * R, straw, { at: [0, brimY + 0.04 * R, cz + 0.1 * R], rot: [Math.PI / 2, 0, 0] }),
-      P.cyl(0.6 * R, 0.66 * R, 0.26 * R, straw, { at: [0, brimY + 0.15 * R, cz] }, 24),
-      P.sphere(0.6 * R, straw, { at: [0, brimY + 0.27 * R, cz], scale: [1, 0.42, 1] }, 24),
-      P.cyl(0.675 * R, 0.69 * R, 0.14 * R, band, { at: [0, brimY + 0.1 * R, cz] }, 24),
+      P.cyl(0.6 * R * w, 0.66 * R * w, 0.26 * R, straw, { at: [0, brimY + 0.15 * R, cz] }, 24),
+      P.sphere(0.6 * R, straw, { at: [0, brimY + 0.27 * R, cz], scale: [w, 0.42, w] }, 24),
+      P.cyl(0.675 * R * w, 0.69 * R * w, 0.14 * R, band, { at: [0, brimY + 0.1 * R, cz] }, 24),
     )
     // A bow on the band (hers), or a little daisy (Mom's spare).
-    const side: V3 = [0.46 * R, brimY + 0.12 * R, cz + 0.5 * R]
+    const side: V3 = [0.46 * R * w, brimY + 0.12 * R, cz + 0.5 * R * w]
     if (mine) {
       for (const s of [-1, 1]) out.head.push(P.sphere(0.13 * R, band, { at: [side[0] + s * 0.13 * R, side[1], side[2]], rot: [0, 0.75, s * 0.5], scale: [1.2, 0.75, 0.45] }))
       out.head.push(P.sphere(0.06 * R, band, { at: side }))
@@ -290,12 +293,14 @@ function wornParts(id: Wearable, f: Frame, look: Look): WornParts {
     // The cafe's pink apron over her dress: a bib on the chest, a skirt panel to the knees with a white pocket, the
     // neck strap and a white tie round the waist.
     // Bring the bib and neck strap out over a calf's fitted tee.
-    const lift = look.species === 'buffalo' && look.sculpted ? 0.006 + 0.15 * ((look.chub ?? 1) - 1) : 0
+    // Its skirt sits further back and deeper, so the top's hem stays inside.
+    const chub = look.chub ?? 1
+    const lift = calf ? 0.006 + 0.15 * (chub - 1) : 0
     out.body.push(P.rbox(0.2 * H, 0.15 * H, 0.03 * H, 0.03 * H, '#FF8FB8', { at: [0, 0.4 * H, (0.15 + lift) * H], rot: [-0.12, 0, 0] }))
-    out.body.push(P.cyl(0.2 * H, 0.26 * H, 0.2 * H, '#FF8FB8', { at: [0, 0.22 * H, 0.012 * H], scale: [1, 1, 0.9] }, 20))
-    out.body.push(P.torus(0.19 * H, 0.016 * H, '#FFFFFF', { at: [0, 0.32 * H, 0], rot: [Math.PI / 2, 0, 0] }))
+    out.body.push(P.cyl((calf ? 0.2 + 0.036 * (chub - 1) : 0.2) * H, 0.26 * H, 0.2 * H, '#FF8FB8', { at: [0, 0.22 * H, (calf ? -0.006 : 0.012) * H], scale: [1, 1, calf ? 1 : 0.9] }, 20))
+    out.body.push(P.torus((calf ? 0.198 : 0.19) * H, 0.016 * H, '#FFFFFF', { at: [0, 0.32 * H, 0], rot: [Math.PI / 2, 0, 0] }))
     for (const s of [-1, 1]) out.body.push(P.capsule(0.012 * H, 0.1 * H, '#FFFFFF', { at: [s * 0.075 * H, 0.5 * H, (0.1 + lift) * H], rot: [-0.6, 0, -s * 0.5] }))
-    out.bodyPlain.push(P.rbox(0.09 * H, 0.06 * H, 0.012 * H, 0.012 * H, '#FFFFFF', { at: [0, 0.2 * H, 0.235 * H], rot: [-0.3, 0, 0] }))
+    out.bodyPlain.push(P.rbox(0.09 * H, 0.06 * H, 0.012 * H, 0.012 * H, '#FFFFFF', { at: [0, 0.2 * H, (calf ? 0.239 : 0.235) * H], rot: [-0.3, 0, 0] }))
   }
   if (id === 'smock') {
     // The barber's smock over her dress: lavender, buttoned up one side, a comb in the chest pocket.
@@ -408,6 +413,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const panda = isPandaCub(look)
   const puppy = look.species === 'puppy' && !!look.sculpted
   const calf = look.species === 'buffalo' && !!look.sculpted
+  const hatted = !!look.extras?.some((e) => e === 'cap' || e === 'officer-cap' || e === 'sunhat' || e === 'spare-hat' || e === 'chef-hat' || e === 'scrub-cap')
   /** A tortoise built whole in tortoise.ts (`sculpted`): its own body, shell, arms and head; the clothes are the rig's. */
   const shelled = look.species === 'tortoise' && !!look.sculpted
   /** Paws and hooves in the dark color (a polar bear's are furry and light, like its fur). */
@@ -590,7 +596,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const outfit: { torso: Parts; torsoPlain: Parts; arm: typeof arm } = calf && o
     ? { torso: [], torsoPlain: [], arm: { L: [], R: [] } }
     : { torso, torsoPlain, arm }
-  const fittedTop = (panda || calf) && (o?.kind === 'tee' || o?.kind === 'shirt')
+  const fittedTop = ((panda || calf) && (o?.kind === 'tee' || o?.kind === 'shirt')) || (calf && (o?.kind === 'polo' || o?.kind === 'blouse'))
   // Hens wear a separate top at assembly. The pelican, hornbill, otter and sculpted gecko dress in their own builders.
   if (o && !hen && !pelican && !otter && !lizard && look.species !== 'hornbill') {
     const { torso, torsoPlain } = outfit
@@ -603,7 +609,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       if (o.shorts) torso.push(frustum(0.16 * H, 0.168 * H, 0.09 * H, o.shorts, { at: [0, 0.205 * H, 0], scale: round }))
       if (o.kind === 'polo') {
         for (const s of [-1, 1]) torso.push(P.box(0.08 * H, 0.012 * H, 0.06 * H, o.color, { at: [s * 0.045 * H, 0.535 * H, 0.1 * H], rot: [0.5, 0, s * -0.4] }))
-        torsoPlain.push(...[0.47, 0.42].map((y) => P.sphere(0.009 * H, WHITE, { at: [0, y * H, 0.162 * H * round[2]] })))
+        torsoPlain.push(...[0.47, 0.42].map((y) => P.sphere(0.009 * H, WHITE, { at: [0, y * H, (fittedTop ? topRadius(y) : 0.162) * H * round[2]] })))
       }
       if (o.kind === 'blouse' && o.lace) {
         // A collar of lace roses round the neck (each a flat pink round with a pale heart), fine pleats down the front,
@@ -619,10 +625,10 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         torso.push(frustum(0.16 * H, 0.184 * H, 0.07 * H, o.color, { at: [0, 0.283 * H, 0], scale: round }))
         torso.push(P.torus(0.183 * H, 0.008 * H, o.lace, { at: [0, 0.25 * H, 0], rot: [Math.PI / 2, 0, 0], scale: [round[0], round[2], 1] }))
       } else if (o.kind === 'blouse') {
-        torso.push(P.torus(0.075 * H, 0.016 * H, '#FFFFFF', { at: [0, 0.525 * H, 0.04 * H * round[2]], rot: [Math.PI / 2 - 0.35, 0, 0] }))
+        torso.push(P.torus((fittedTop ? 0.1 : 0.075) * H, 0.016 * H, '#FFFFFF', { at: [0, 0.525 * H, (fittedTop ? 0.02 : 0.04) * H * round[2]], rot: [Math.PI / 2 - (fittedTop ? 0.2 : 0.35), 0, 0] }))
         for (const y of [0.46, 0.4]) {
           // The top button follows the blouse's rounded shoulder above the straight section.
-          const z = shelled ? Math.sqrt(0.163 ** 2 - (y - 0.4) ** 2) : 0.163
+          const z = fittedTop ? topRadius(y) : shelled ? Math.sqrt(0.163 ** 2 - (y - 0.4) ** 2) : 0.163
           torsoPlain.push(P.sphere(0.009 * H, '#FFE7A8', { at: [0, y * H, z * H * round[2]] }))
         }
       }
@@ -918,7 +924,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     }
     case 'buffalo': {
       if (calf) {
-        const face = calfHead(look, f)
+        const face = calfHead(look, f, hatted)
         head.push(...face.head)
         if (look.smile) mouth(face.mouth)
         else {
@@ -1134,7 +1140,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     case 'sea-otter':
     case 'otter': {
       // (otter.ts: the round head on its thick neck, the cream mask, ears, tuft, nose and closed smile.)
-      const face = otterHead(look, f, round, !seaOtter && !look.extras?.some((e) => e === 'cap' || e === 'officer-cap' || e === 'bun' || e === 'sunhat' || e === 'spare-hat' || e === 'chef-hat' || e === 'scrub-cap'))
+      const face = otterHead(look, f, round, !seaOtter && !hatted && !look.extras?.includes('bun'))
       head.push(...face.outlined)
       headPlain.push(...face.plain)
       mouthAt = face.mouth
@@ -1322,8 +1328,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       headPlain.push(...cap.plain)
     } else if (e === 'cap') {
       // A cap worn backwards: the dome over the top of the head, the brim sticking out at the back.
-      // The beaver's eyes are set high. Tip the cap back to keep the edge above the brows.
-      const high = look.species === 'beaver'
+      // The beaver's and the calf's eyes are set high. Tip the cap back to keep the edge above the brows.
+      const high = look.species === 'beaver' || calf
       head.push(P.sphere(R, '#8FC9F5', { at: [0, headY + (high ? 0.66 : 0.46) * R, -0.06 * R], rot: [high ? -0.53 : -0.4, 0, 0], scale: [1.12, 0.72, 1.06] }))
       head.push(P.cyl(0.5 * R, 0.5 * R, 0.06 * R, '#6FB0E6', { at: [0, headY + 0.42 * R, -1.0 * R], rot: [0.35, 0, 0], scale: [1, 1, 1.3] }))
       head.push(P.box(0.5 * R, 0.08 * R, 0.06 * R, '#6FB0E6', { at: [0, headY + (high ? 0.68 : 0.55) * R, 0.86 * R], rot: [-0.55, 0, 0] }))

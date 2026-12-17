@@ -1,5 +1,5 @@
-// The original buffalo head (Bird, BB, the mushroom farmer, Lung Kwai and the village kid).
-// Fisher uses the calf in buffaloCalf.ts. Head coordinates are in head radii R.
+// The original buffalo head, for the family only (Bird and BB).
+// Every other buffalo is the calf in buffaloCalf.ts. Head coordinates are in head radii R.
 import { Color, Vector3, type BufferGeometry } from 'three'
 import { P, sculpt, type V3 } from '../geo'
 import type { Frame } from './animal'
