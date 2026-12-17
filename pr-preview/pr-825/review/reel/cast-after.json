@@ -12,21 +12,21 @@
       "name": "chang-walk",
       "where": "chang-walk",
       "seconds": 6,
-      "fps": 71.3,
+      "fps": 67.7,
       "status": "ok"
     },
     {
       "name": "thai-walk",
       "where": "thai-walk",
       "seconds": 2.6,
-      "fps": 64.4,
+      "fps": 65,
       "status": "ok"
     },
     {
       "name": "vet-thorn-bandage",
       "where": "vet-thorn-bandage",
       "seconds": 6,
-      "fps": 54.2,
+      "fps": 56.4,
       "status": "ok"
     }
   ]
