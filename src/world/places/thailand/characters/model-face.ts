@@ -8,10 +8,8 @@ import { addEyes, EYE, type EyeLook } from '../../../engine3d/characters/eyes'
 import type { ExpressionPose } from '../../../engine3d/characters/expressions'
 import { layer } from '../../../engine3d/characters/talking'
 
-// The old eyes, lashes and the little unicorn's smile are baked into
-// the atlas. Tint just that ink with the local fur colour. This also
-// covers the backs of the sculpted lashes in profile, where a decal
-// alone can't hide them. Keep the wardrobe's colour shader intact.
+// Cover only the baked ink replaced by animation: Kaylee's smile or
+// Mom's eyes and lashes. Keep the wardrobe's colour shader intact.
 export function facePaint(mesh: Mesh, child: boolean, bag: Bag) {
   const coats = new Map<MeshToonMaterial, MeshToonMaterial>()
   const paint = (source: MeshToonMaterial) => {
@@ -29,8 +27,7 @@ export function facePaint(mesh: Mesh, child: boolean, bag: Bag) {
             // Soften the grooves left by the original lashes and smile.
             vec2 q = vec2(abs(position.x), position.y);
             if (position.z > 0.12) {
-              float d = ${child ? `min(length((q - vec2(0.114, 0.592)) / vec2(0.055, 0.054)),
-                                     length((q - vec2(0., 0.531)) / vec2(0.04, 0.021)))` :
+              float d = ${child ? `length((q - vec2(0., 0.531)) / vec2(0.04, 0.021))` :
                         `length((q - vec2(0.08, 0.67)) / vec2(0.047, 0.043))`};
               vec3 outward = normalize(vec3(position.x, position.y - ${child ? '0.6' : '0.68'}, 0.21));
               objectNormal = mix(outward, objectNormal, smoothstep(1.0, 1.28, d));
@@ -41,9 +38,8 @@ export function facePaint(mesh: Mesh, child: boolean, bag: Bag) {
           vec2 q = vec2(abs(vFace.x), vFace.y);
           if (vFace.z > 0.12) {
             ${child ? `
-            vec2 eye = (q - vec2(0.114, 0.592)) / vec2(0.055, 0.054);
             vec2 lip = (q - vec2(0., 0.531)) / vec2(0.04, 0.021);
-            float cover = min(length(eye), length(lip));
+            float cover = length(lip);
             vec3 cream = vec3(1., 0.81, 0.755);
             ` : `
             vec2 eye = (q - vec2(0.08, 0.67)) / vec2(0.047, 0.043);

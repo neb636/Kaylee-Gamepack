@@ -7,14 +7,15 @@
 import { Group, Mesh, MeshToonMaterial, Quaternion, Vector3, Vector4, type BufferGeometry, type Object3D, type Texture } from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { Bag } from '../../../engine3d/dispose'
-import { blobShadow } from '../../../engine3d/geo'
+import { blobShadow, P, solid } from '../../../engine3d/geo'
 import { canGlow, weldedHull } from '../../../engine3d/glow'
 import { toonGradient } from '../../../engine3d/toon'
 import type { Rig } from '../../../engine3d/characters/animal'
 import { layer, Spring } from '../../../engine3d/characters/talking'
-import { eyeProps } from '../../../engine3d/characters/eyes'
+import { aperture, bindLids } from '../../../engine3d/characters/blink'
+import { clamp } from '../../../../sdk/math'
 import { expressiveMouth } from '../../../engine3d/characters/mouth'
-import { facePaint, modelEyes } from './model-face'
+import { facePaint } from './model-face'
 import { buildClosetItem } from './closet'
 import { along, HOOF, modelWardrobe, onTunic } from './model-wear'
 import { DEFAULT_PAINT, PAINTS, type PaintColor, type PaintPart } from './style'
@@ -311,21 +312,31 @@ export function buildModelRig(gltf: GLTF, bag: Bag): Rig {
     hands.push(hand)
   }
 
-  // Trace the new lenses against the original domes, then hide the fixed pupils.
-  const domes = eyes.children.slice() as Mesh[]
-  for (const dome of domes) {
-    dome.position.add(eyes.position)
-    dome.visible = false
-    head.add(dome)
+  // Keep the GLB's glossy domes and painted lashes. Each cream lid grows
+  // down from the top of its eye, so a wink can overlap a natural blink.
+  eyes.userData.eyeBox = { size: 0.046, x: 0.109, z: 0.02 }
+  const lids = [-1, 1].map(side => {
+    const lid = new Group()
+    lid.position.set(side * 0.109, 0.047, 0.006)
+    lid.add(solid(P.sphere(0.058, '#F6E2DF', { at: [0, -0.05, 0], scale: [1, 0.95, 0.6] }), bag))
+    lid.visible = false
+    eyes.add(lid)
+    return lid
+  })
+  let closed = 0, wink = 0
+  const poseLids = (open: number) => {
+    const blink = clamp((1 - open) / 0.9)
+    for (let i = 0; i < lids.length; i++) {
+      const held = clamp(closed + (i === 0 ? wink : 0))
+      const shut = held + blink * (1 - held)
+      lids[i].visible = shut > 0.02
+      lids[i].scale.y = Math.max(0.001, shut)
+    }
   }
+  bindLids(eyes, poseLids)
+
   const surface = head.getObjectByName('face_mesh') as Mesh
   const paintFace = facePaint(surface, true, bag)
-  modelEyes(head, eyes, [surface, ...domes], {
-    ...eyeProps({ style: 'painted', color: '#633519', lashes: true, width: 0.98, height: 1,
-      iris: 1.07, irisX: 0.26, irisY: 0.02, pupil: 0.76, tilt: 6, hood: 0.04,
-      brow: { style: 'soft', color: '#633345', gap: 1.25, length: 0.82, thickness: 0.87 } }),
-  }, { x: 0.109, y: 0.588, z: 0.242, radius: 0.046, yaw: 0.39, head: 0.24, scale: 1, depth: 0.007 }, bag)
-
   const mouth = new Group()
   const talk = new Group()
   talk.visible = false
@@ -344,6 +355,11 @@ export function buildModelRig(gltf: GLTF, bag: Bag): Rig {
     talk,
     open: false,
     lips,
+    act(p) {
+      closed = p.shut
+      wink = p.wink
+      poseLids(aperture(eyes))
+    },
     armL,
     armR,
     tail,
@@ -363,7 +379,7 @@ export function buildModelRig(gltf: GLTF, bag: Bag): Rig {
     paint(colors) {
       for (const m of meshes) {
         const map = m.userData.map as Texture | undefined
-        if (!map || domes.includes(m)) continue
+        if (!map) continue
         const material = paintedToon(map, bandsOf(m.name), colors)
         if (m === surface) paintFace(material)
         else m.material = material
