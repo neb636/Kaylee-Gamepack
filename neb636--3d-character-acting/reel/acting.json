@@ -1,0 +1,48 @@
+{
+  "kind": "reel",
+  "name": "acting",
+  "title": "Same cues, side by side · blink at half speed",
+  "video": "acting.mp4",
+  "gif": "acting.gif",
+  "seconds": 19,
+  "browser": "webkit",
+  "viewport": "studio",
+  "moments": [
+    {
+      "name": "Walk into a run",
+      "where": "studio",
+      "seconds": 3,
+      "status": "ok"
+    },
+    {
+      "name": "Blink and wink • half speed",
+      "where": "studio",
+      "seconds": 3.2,
+      "status": "ok"
+    },
+    {
+      "name": "Puppy walk",
+      "where": "studio",
+      "seconds": 2.4,
+      "status": "ok"
+    },
+    {
+      "name": "Surprise and delight",
+      "where": "studio",
+      "seconds": 2.8,
+      "status": "ok"
+    },
+    {
+      "name": "Two greetings",
+      "where": "studio",
+      "seconds": 5,
+      "status": "ok"
+    },
+    {
+      "name": "Wai",
+      "where": "studio",
+      "seconds": 2.5,
+      "status": "ok"
+    }
+  ]
+}
