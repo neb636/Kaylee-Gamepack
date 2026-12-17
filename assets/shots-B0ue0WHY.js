@@ -1,3 +1,0 @@
-!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{};e._posthogReleaseId=e._posthogReleaseId||"01a28610-e540-0000-08b4-12bed4417ed6";var n=(new e.Error).stack;n&&(e._posthogChunkIds=e._posthogChunkIds||{},e._posthogChunkIds[n]="66c0084c-7d2d-55d5-8de7-5ec5fba1081b")}catch(e){}}();
-import{Sr as e}from"./tune-C_T4bPbO.js";var t=(e,t,n,r={})=>({eye:e,look:t,to:n,...r}),n=(e,t=.5,n=2.6,o=.12)=>({eye:()=>e.head(r).add(i.set(t,o,n)),look:()=>e.head(a),fov:34}),r=new e,i=new e,a=new e;export{n,a as r,t};
-//# chunkId=66c0084c-7d2d-55d5-8de7-5ec5fba1081b
