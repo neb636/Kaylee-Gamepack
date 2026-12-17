@@ -10,7 +10,8 @@
 //   color          richness, contrast, a tint on the dark end and the bright end, darker corners.
 //
 // Only for frames drawn to the screen with a perspective camera; anything a world draws into its own texture is left
-// alone. It stands in for the daylight look's pass (softPass.ts), which it follows in how it draws into its texture.
+// alone. It stands in for the daylight look's pass (softPass.ts), which it follows in how it draws into its texture and
+// smooths edges: 4x multisampled first, FXAA in the last pass once a device can't keep up (View3D's slow-device steps).
 import {
   DepthTexture,
   FloatType,
@@ -30,6 +31,7 @@ import {
   type PerspectiveCamera,
   type WebGLRenderer,
 } from 'three'
+import { flag } from './flags'
 import { aimShadows, SUN } from './shadows'
 import type { GoldenLook } from './goldenLook'
 
@@ -179,8 +181,8 @@ uniform float uVignette;
 uniform vec3 uVignetteTint;
 uniform float uVignetteRich;
 uniform int uDebug;
+uniform bool uSmooth;
 
-#ifdef SMOOTH
 // Smoothed edges, when the world was drawn with one sample per pixel: where the picture steps (an edge), blend along
 // it (FXAA, Timothy Lottes' short version).
 float edgeTone( vec3 c ) { return dot( c, vec3( 0.35, 0.5, 0.15 ) ) + 0.25 * abs( c.r - c.b ); }
@@ -204,15 +206,10 @@ vec3 smoothed( vec2 px ) {
   float tone = edgeTone( b );
   return tone < lo || tone > hi ? a : b;
 }
-#endif
 
 void main() {
   vec2 px = floor( gl_FragCoord.xy ) + 0.5;
-  #ifdef SMOOTH
-    vec3 c = smoothed( px );
-  #else
-    vec3 c = texelFetch( tColor, ivec2( px ), 0 ).rgb;
-  #endif
+  vec3 c = uSmooth ? smoothed( px ) : texelFetch( tColor, ivec2( px ), 0 ).rgb;
   float z = eyeZ( px );
   float k = 0.0;
   vec2 uv = gl_FragCoord.xy / uSize;
@@ -285,7 +282,12 @@ void main() {
  */
 export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean, render: WebGLRenderer['render'], L: GoldenLook) {
 
-  const scene = new WebGLRenderTarget(1, 1, { samples: L.samples, depthBuffer: true })
+  // Multisampled (L.samples) unless the device fell back to FXAA. `?aa=msaa|fxaa` holds one (as softPass.ts), and so
+  // does `?soft=samples:0` (FXAA).
+  const held = flag('aa') ?? (L.samples > 0 ? null : 'fxaa')
+  const msaaSamples = L.samples > 0 ? L.samples : 4
+  let multisampled = held !== 'fxaa'
+  const scene = new WebGLRenderTarget(1, 1, { samples: multisampled ? msaaSamples : 0, depthBuffer: true })
   scene.depthTexture = new DepthTexture(1, 1, FloatType)
   // Drawn into the texture exactly as onto the screen (see softPass.ts for why it's marked as an XR target and made
   // without a color space first): one set of shaders, the same colors.
@@ -337,11 +339,11 @@ export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean,
     uVignetteTint: { value: L.vignetteTint },
     uVignetteRich: { value: L.vignetteRich },
     uDebug: { value: L.debug },
+    // (A uniform, not a define: falling back to FXAA mid-game mustn't compile a new shader.)
+    uSmooth: { value: !multisampled },
   })
-  if (L.samples === 0) {
-    compMat.defines = { SMOOTH: '' }
-    scene.texture.minFilter = scene.texture.magFilter = LinearFilter
-  }
+  // (FXAA reads between pixels; a multisampled frame reads whole pixels, where the filter doesn't matter.)
+  scene.texture.minFilter = scene.texture.magFilter = LinearFilter
   const quad = new Mesh(new PlaneGeometry(2, 2))
   quad.frustumCulled = false
   const quadScene = new Scene()
@@ -352,8 +354,12 @@ export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean,
   const view = new Vector4()
   const cut = new Vector4()
 
+  let stale = false
   function fit(w: number, h: number) {
-    if (scene.width === w && scene.height === h) return
+    if (scene.width === w && scene.height === h && !stale) return
+    stale = false
+    scene.dispose()
+    scene.samples = multisampled ? msaaSamples : 0
     scene.texture.colorSpace = NoColorSpace
     scene.setSize(w, h)
     renderer.initRenderTarget(scene)
@@ -458,8 +464,14 @@ export function installLookPass(renderer: WebGLRenderer, reversedDepth: boolean,
 
   return {
     drawFrame,
-    /** The look smooths its own edges (`samples`), whatever the device: View3D's slow-device steps go to fewer pixels. */
-    multisample: (_on: boolean) => L.samples > 0,
+    /** Multisampling (true) or FXAA (false); the frame's texture is made again at the next draw. Returns what it is now. */
+    multisample(on: boolean) {
+      if (held === 'msaa' || held === 'fxaa' || on === multisampled) return multisampled
+      multisampled = on
+      compMat.uniforms.uSmooth.value = !on
+      stale = true
+      return multisampled
+    },
     dispose() {
       scene.depthTexture?.dispose()
       for (const t of [scene, ao, g4, g8, g16, up8]) t.dispose()
