@@ -1,0 +1,54 @@
+{
+  "title": "A walk, a wink and a wai",
+  "checkIn": "fix",
+  "kaylee": "Watch her plant each hoof, catch a friend’s eye and bring her hooves together for a wai. Try a run or a wink in the character lab.",
+  "questions": [],
+  "tableReads": [],
+  "reels": [
+    {
+      "name": "cast-after",
+      "moments": [
+        "chang-walk",
+        "thai-walk",
+        "vet-thorn-bandage"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Try the walk in slow motion",
+      "hash": "#/world/characters/kaylee?pace=walk&yaw=56&look=sneakers&slow=1"
+    },
+    {
+      "label": "Try the expressions",
+      "hash": "#/world/characters/ji?expression=curious&shot=face&zoom=1.35&pitch=2&bg=lavender"
+    }
+  ],
+  "scenes": [
+    {
+      "label": "Walk around the house",
+      "hash": "#/world/thailand/hub/downstairs"
+    },
+    {
+      "label": "Help the puppy",
+      "hash": "#/world/thailand/mall-trip/vet?patient=puppy"
+    },
+    {
+      "label": "Flashlight Statues",
+      "hash": "#/world/canada/campfire/statues"
+    }
+  ],
+  "listens": [
+    {
+      "title": "Footsteps on the wooden floor",
+      "audio": "sfx/step.mp3",
+      "items": [
+        {
+          "text": "a step on the stairs",
+          "at": 0,
+          "end": 0.48
+        }
+      ]
+    }
+  ]
+}
