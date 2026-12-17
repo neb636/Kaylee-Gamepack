@@ -36,7 +36,7 @@ import { fbm, field, iceCliff, noise, outside, snowColor } from '../../look/grou
 import { dress } from '../../look/look'
 import { PolarSky } from '../../look/sky'
 import { glowTexture, NOTE_COLORS, noteTexture } from '../../look/sprites'
-import { Actor, openBeak } from '../../story/actor'
+import { Actor } from '../../story/actor'
 import { Aurora, Balloon, driftGeo, mountainGeo, rng, tableBergGeo } from '../../story/props'
 import { IceSeal, Humpback, hatGeo } from '../slide/critters'
 import { noteAt, sing, TUNES, tuneSeconds } from '../party/sounds'
@@ -1069,12 +1069,12 @@ export class ChorusWorld implements World3D {
     // Pebble's beak with each note; his glow grows with the hold (and pulses when she's been away a while).
     this.beak = Math.max(0, this.beak - dt)
     const singing = this.hold || this.beak > 0
-    openBeak(this.pebble, singing ? 0.35 + 0.5 * Math.abs(Math.sin(t * 14)) * (this.beak > 0 ? 1 : 0.4) : 0)
+    this.pebble.life.mouth(singing ? 0.35 + 0.5 * Math.abs(Math.sin(t * 14)) * (this.beak > 0 ? 1 : 0.4) : 0)
     // The friends who have joined open their beaks with him (or on their own, when she pokes one to sing).
     const sings = (f: Find) => !!this.hold || this.step === 'far' || (!!this.solo && this.solo.who === f && t < this.solo.until)
-    if (this.joined.has('terry')) openBeak(this.terry, sings('terry') ? 0.3 + 0.4 * Math.abs(Math.sin(t * 12 + 1)) : 0)
-    if (this.joined.has('adelies')) this.adelies.forEach((ad, i) => openBeak(ad, sings('adelies') ? 0.3 + 0.4 * Math.abs(Math.sin(t * 11 + i)) : 0))
-    if (this.solo?.who === 'pola' && t < this.solo.until) openBeak(this.pola, 0.3 + 0.4 * Math.abs(Math.sin(t * 10)))
+    if (this.joined.has('terry')) this.terry.life.mouth(sings('terry') ? 0.3 + 0.4 * Math.abs(Math.sin(t * 12 + 1)) : 0)
+    if (this.joined.has('adelies')) this.adelies.forEach((ad, i) => ad.life.mouth(sings('adelies') ? 0.3 + 0.4 * Math.abs(Math.sin(t * 11 + i)) : 0))
+    if (this.solo?.who === 'pola' && t < this.solo.until) this.pola.life.mouth(0.3 + 0.4 * Math.abs(Math.sin(t * 10)))
     const k = this.charge()
     const stuck = this.step === 'play' && !this.hold && t - this.lastSing > HINT_S
     const pg = this.pebble.at(0.55, tmp)

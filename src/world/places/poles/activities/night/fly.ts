@@ -40,7 +40,7 @@ import { dress } from '../../look/look'
 import { mixSea, PolarSea, roundSkirt, SEA, type SeaColors } from '../../look/sea'
 import { MOODS, PolarSky, type Mood } from '../../look/sky'
 import { glowTexture, NOTE_COLORS, noteTexture } from '../../look/sprites'
-import { Actor, openBeak } from '../../story/actor'
+import { Actor } from '../../story/actor'
 import { Aurora, Balloon, bergGeo, floeGeo, makeShip, Narwhal, rng, tableBergGeo } from '../../story/props'
 import { Humpback } from '../slide/critters'
 import { sing, TUNES } from '../party/sounds'
@@ -577,7 +577,7 @@ export class FlyWorld implements World3D {
     this.pola.update(dt, t)
     this.pebble.update(dt, t)
     this.terry.update(dt, t)
-    openBeak(this.pebble, this.humT > 0 ? 0.3 + 0.4 * Math.abs(Math.sin(t * 12)) : 0)
+    this.pebble.life.mouth(this.humT > 0 ? 0.3 + 0.4 * Math.abs(Math.sin(t * 12)) : 0)
     this.humT = Math.max(0, this.humT - dt)
     if (this.fans > 0 && !this.pola.busy && Math.floor(t * 0.7) !== Math.floor((t - dt) * 0.7)) {
       this.fans--

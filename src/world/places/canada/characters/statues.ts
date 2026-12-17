@@ -120,6 +120,9 @@ function wrap(who: Statuesque) {
   wrapped.add(who)
   const own = who.update.bind(who)
   who.update = (dt: number, t: number) => {
+    // (The pose's mouth is cued before their own update, like any face.)
+    const mouth = held.get(who) && POSES[held.get(who)!.id].mouth
+    if (mouth && 'rig' in who) who.life.shape(lerp(1, mouth[0], held.get(who)!.k), lerp(1, mouth[1], held.get(who)!.k))
     own(dt, t)
     const h = held.get(who)
     if (!h) return
@@ -158,7 +161,6 @@ function lay(who: Statuesque, p: Pose, h: Hold, t: number) {
     ease(r.armR, p.armR, k)
     ease(r.head, p.head, k)
     r.head.rotation.z -= sway * 0.6
-    if (p.mouth) r.mouth.scale.set(lerp(1, p.mouth[0], k), lerp(1, p.mouth[1], k), 1)
   } else {
     // A toy: the whole body leans and stretches into it.
     const b = who.body

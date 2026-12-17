@@ -39,7 +39,7 @@ import { dress } from '../../look/look'
 import { PolarSky } from '../../look/sky'
 import { flakeTexture, heartTexture, NOTE_COLORS, noteTexture } from '../../look/sprites'
 import { L } from '../../lines'
-import { Actor, openBeak } from '../../story/actor'
+import { Actor } from '../../story/actor'
 import { Aurora, bergGeo, driftGeo, mountainGeo, rng, skyDisc, tableBergGeo } from '../../story/props'
 import { BEAT, noteAt, sing, TUNES, tuneSeconds, type Tune } from '../party/sounds'
 import { BIG, CHICK_H, DAD_H, HATCH, LATE, MAX_DADS, RADIUS, SMALL, SNUG, TALL, WIDE, type Field, type Start } from './huddle'
@@ -1137,7 +1137,7 @@ export class HuddleWorld implements World3D {
         if (i >= 0) {
           const semi = v.tune[i][0]
           a.root.rotation.z = ((semi - 6) / 6) * 0.22 * bell(Math.min(1, k * 1.1))
-          openBeak(a, 0.35 + 0.65 * bell(Math.min(1, k * 1.2)))
+          a.life.mouth(0.35 + 0.65 * bell(Math.min(1, k * 1.2)))
           if (v.dots && i !== before) {
             let x = 0
             for (let j = 0; j < i; j++) x += v.tune[j][1]
@@ -1145,10 +1145,10 @@ export class HuddleWorld implements World3D {
             a.at(1.1, tmp)
             this.bead(tmp.set(tmp.x + ((x + v.tune[i][1] / 2) / width - 0.5) * 0.9, tmp.y + 0.05 + semi * 0.02, tmp.z + 0.2), semi)
           }
-        } else openBeak(a, 0)
+        } else a.life.mouth(0)
         if (v.t > tuneSeconds(v.tune) + 0.1) {
           d.song = null
-          openBeak(a, 0)
+          a.life.mouth(0)
         }
       }
       // The egg on his feet: Papa's wobbles as it gets ready to hatch, and shows its cracks.
@@ -1288,7 +1288,7 @@ export class HuddleWorld implements World3D {
       v.t += dt
       const [i, k] = noteAt(TUNES[0], v.t)
       if (i >= 0) {
-        openBeak(a, 0.35 + 0.65 * bell(Math.min(1, k * 1.2)))
+        a.life.mouth(0.35 + 0.65 * bell(Math.min(1, k * 1.2)))
         if (i !== before && this.step === 'song') {
           a.at(1.2, tmp)
           let x = 0
@@ -1296,10 +1296,10 @@ export class HuddleWorld implements World3D {
           const width = tuneSeconds(TUNES[0]) / BEAT
           this.bead(tmp.set(tmp.x + ((x + TUNES[0][i][1] / 2) / width - 0.5) * 0.6, tmp.y + 0.05 + TUNES[0][i][0] * 0.015, tmp.z + 0.2), TUNES[0][i][0])
         }
-      } else openBeak(a, 0)
+      } else a.life.mouth(0)
       if (v.t > tuneSeconds(TUNES[0]) + 0.1) {
         this.chickVoice = null
-        openBeak(a, 0)
+        a.life.mouth(0)
       }
     }
   }

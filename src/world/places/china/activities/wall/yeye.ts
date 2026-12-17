@@ -145,7 +145,7 @@ export class YeYe {
     const s = this.sway
     const n = Math.min(4, Math.ceil(dt / (1 / 120)))
     const hs = dt / Math.max(1, n)
-    const talk = rig.talk.visible ? 0.08 * Math.sin(t * 17) : 0
+    const talk = a.life.speaking > 0.04 ? 0.08 * Math.sin(t * 17) : 0
     for (let i = 0; i < n; i++) {
       s.v += (-60 * s.a - 5 * s.v + clamp(acc.z, -30, 30) * 0.05 + clamp(acc.y, -30, 30) * 0.02) * hs
       s.a = clamp(s.a + s.v * hs, -0.5, 0.5)

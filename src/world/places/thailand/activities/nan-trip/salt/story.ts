@@ -152,7 +152,12 @@ class Folk {
     if (f) {
       f.t += dt / (f.kind === 'yum' ? 1.4 : 1.6)
       const k = bell(Math.min(1, f.t * 1.25))
-      this.m.life.gesture(f.kind === 'yum' ? 'delighted' : 'wince', k)
+      const life = this.m.life
+      life.gesture(f.kind === 'yum' ? 'delighted' : 'wince', k)
+      // The mouth wide and flat (bleh), puckered small (salty) or big (yum).
+      if (f.kind === 'bleh') life.shape(1 + k * 0.5, 1 - k * 0.5)
+      else if (f.kind === 'salty') life.shape(1 - k * 0.6, 1 + k * 0.5)
+      else life.shape(1 + k * 0.45, 1 + k * 0.45)
     }
     this.m.update(dt, t)
     this.lean += (this.leanGoal - this.lean) * Math.min(1, dt * 6)
@@ -160,21 +165,17 @@ class Folk {
     if (f) {
       const k = bell(Math.min(1, f.t * 1.25))
       if (f.kind === 'bleh') {
-        // Eyes squeezed shut, mouth wide and flat, a shudder of the head.
-        r.mouth.scale.set(1 + k * 0.5, 1 - k * 0.5, 1)
+        // Eyes squeezed shut, a shudder of the head.
         r.head.rotation.z = Math.sin(f.t * 40) * 0.12 * k
       } else if (f.kind === 'salty') {
-        // Eyes squeezed, mouth puckered small, the head shaking hard.
-        r.mouth.scale.set(1 - k * 0.6, 1 + k * 0.5, 1)
+        // Eyes squeezed, the head shaking hard.
         r.head.rotation.y += Math.sin(f.t * 50) * 0.3 * k
       } else {
-        // Happy: eyes squeezed into smiles, the mouth big, a little sway.
-        r.mouth.scale.setScalar(1 + k * 0.45)
+        // Happy: eyes squeezed into smiles, a little sway.
         r.head.rotation.z = Math.sin(f.t * 9) * 0.12 * k
       }
       if (f.t >= 1) {
         this.face = null
-        r.mouth.scale.set(1, 1, 1)
         r.head.rotation.z = 0
       }
     }

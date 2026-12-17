@@ -911,7 +911,11 @@ export class PlaneRide extends Stage {
       if ((sights && !this.shade.down) || t % 9 < 2.2) k.lookAt(WINDOW.x, WINDOW.y, WALL_Z - 3)
       else k.lookAt(FRONT_X - 1.5, 1.1, SEATS.kaylee + 0.6)
     }
-    if (this.dad.asleep && !this.off) this.riders.nick.life.gesture('relieved')
+    if (this.dad.asleep && !this.off) {
+      // Asleep with his mouth open, breathing slowly.
+      this.riders.nick.life.gesture('relieved')
+      this.riders.nick.life.mouth(0.5 + 0.14 * Math.sin(t * 1.6))
+    }
     if (this.napping) this.riders.kaylee.life.gesture('relieved')
     for (const c of Object.values(this.riders)) c.update(dt, t)
     this.stepFaces(dt, t)
@@ -924,7 +928,6 @@ export class PlaneRide extends Stage {
     if (dozing) {
       dad.head.rotation.x = -0.32
       dad.head.rotation.z = 0.12
-      dad.mouth.scale.set(1.25, 1.5 + Math.sin(t * 1.6) * 0.25, 1)
     } else dad.head.rotation.set(0, dad.head.rotation.y, 0)
     const kay = this.riders.kaylee.rig
     if (this.napping) {

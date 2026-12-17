@@ -535,8 +535,6 @@ export class Studio implements World3D {
         const p = a.photo
         p.t += dt
         const dur = ACTION_SECS[p.kind]
-        const { mouth, talk } = a.char.rig
-        const movingMouth = !mouth.visible && !talk.visible
         if (p.t < dur - 0.4) applyPose(a.char.rig, p.kind as 'cheer' | 'heart' | 'silly', p.t, Math.min(1, p.t / 0.35))
         else if (p.t < dur) {
           // Ease the arms back down, then let go.
@@ -549,8 +547,6 @@ export class Studio implements World3D {
           clearPose(a.char.rig)
           a.photo = null
         }
-        // The photo's tongue mustn't appear on top of a posed, speaking muzzle.
-        if (movingMouth) talk.visible = false
       }
       return
     }
