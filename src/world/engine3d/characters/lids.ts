@@ -1,72 +1,132 @@
-// Animate the two existing paintings on their own curved skins. One set of uniforms per eye,
-// sharing the species texture. A glance leaves the socket still and the lids pass over the iris.
-import { Vector4, type MeshToonMaterial } from 'three'
+// Lids, gaze and light on the eye's own curved skin. The iris stays round
+// behind the opening. Each eye has its own uniforms, including through a wink.
+import { Color, Vector4, type MeshToonMaterial } from 'three'
+import { clamp, DEG } from '../../../sdk/math'
 import type { ExpressionPose } from './expressions'
+import type { EyeLook } from './eyes'
 
 const lids = /* glsl */ `
-  // Coordinates in eye half-heights, with +x always towards the nose.
   vec2 q = (vMapUv - 0.5) * uSocket.x;
-  q.y /= 1.0 + max(0.0, -uLids.x);
-  float x = q.x / uSocket.y;
-  float edge = smoothstep(0.38, 0.99, length(vec2(x, q.y)));
-  vec2 uv = 0.5 + (q - uLook.xy * (1.0 - edge)) / uSocket.x;
-  vec4 eye = texture2D(map, uv);
+  float widen = max(0., -uLids.x) + uLife.x;
+  // Only the opening grows in surprise. Paint the iris on a separate
+  // coordinate system, so looking to the side never bends a pupil.
+  mat2 turn = mat2(uSocket.z, -uSocket.w, uSocket.w, uSocket.z);
+  vec2 aperture = vec2(q.x, q.y / (1. + widen));
+  vec4 eye = texture2D(map, 0.5 + aperture / uSocket.x);
+  vec2 localEye = turn * aperture;
+  float x = localEye.x / uSocket.y;
+  float y = localEye.y;
+  float aa = clamp(fwidth(y) * 0.63, 0.012, 0.2);
+  vec2 p = (turn * (q - uLook.xy) - uIris.xy) / uIris.z;
+  float r = length(p);
+  float edge = aa / uIris.z;
+  float pupil = uIris.w * (1. + uLife.y);
+  float iris = 1. - smoothstep(1. - edge, 1. + edge, r);
+  float openEye = 1. - smoothstep(0.97 - aa, 1. + aa, length(vec2(x,y)));
+  if (uRim.x < 0.25) openEye *= 1. - smoothstep(0.15, 0.21, y + 0.08*x*x);
+  float gleam = smoothstep(0.04, 0.82, -p.y) * smoothstep(0.53, 0.92, r);
+  // A dark limbal ring and a soft, jewel-coloured lower crescent.
+  vec3 colour = mix(uPigment, uPigment * 0.23, smoothstep(-0.27, 0.73, p.y));
+  colour = mix(colour, uPigment * 2.42 + vec3(0.13, 0.067, 0.05), gleam);
+  colour = mix(colour, vec3(0.024, 0.007, 0.014), smoothstep(0.81, 1., r));
+  colour = mix(colour, vec3(0.01, 0.005, 0.009), 1. - smoothstep(pupil - 0.045 - edge, pupil + 0.045 + edge, r));
+  // The light comes from the same side in both eyes. A small parallax
+  // shift leaves the glints on the cornea when the gaze changes.
+  vec2 spec = p + turn * uLook.xy * 0.42;
+  float spot = length((spec - uSpark.xy) * vec2(1., 1.12));
+  float gloss = 1. - smoothstep(uSpark.z - edge, uSpark.z + edge, spot);
+  float pin = 1. - smoothstep(0.087 - edge, 0.087 + edge, length(spec + 1.31 * uSpark.xy));
+  gloss = max(gloss, 0.84 * pin * uSpark.w);
+  colour = mix(colour, vec3(1.), gloss);
+  // The socket picture already contains the shadow of the upper lid.
+  // An ink line, a lash or an opaque hood always covers the iris.
+  eye.rgb *= mix(vec3(1.), colour, iris * openEye);
 
-  // The soft edge of a raised cheek and the ink edge of the upper lid converge on the
-  // same line. For a grin it bows up in the middle. A sigh bows down instead.
-  float blink = uLook.w * (1.0 - uLids.z);
-  float closeK = uLids.z + blink;
-  float bow = (uLids.w - 0.29 * blink) * (0.5 - x*x);
-  float seam = bow + uLook.z * x;
-  float top = mix(1.21 - max(0.0, uLids.x) - 0.48*x*x + uLook.z*x, seam, closeK);
-  float bottom = mix(-1.12 + uLids.y - 0.27*x*x, seam, closeK);
-  float closing = smoothstep(0.0, 0.18, closeK);
-  float lid = max(smoothstep(0.0, 0.22, uLids.x), closing);
-  float aa = clamp(fwidth(q.y), 0.02, 0.22);
-  float under = smoothstep(-aa, aa, top - q.y);
-  float over = smoothstep(-aa, aa, q.y - bottom);
-  float baseAlpha = eye.a;
-  eye.a *= mix(1.0, under, lid) * mix(1.0, over, max(closing, smoothstep(0.0, 0.14, uLids.y)));
-  eye.a *= 1.0 - smoothstep(0.86, 0.99, closeK);
-  float lowerEdge = smoothstep(0.1, 0.33, uLids.y) * (1.0 - smoothstep(bottom, bottom + 0.065 + aa, q.y));
-  eye.rgb *= 1.0 - 0.59 * lowerEdge;
-  eye.rgb *= 1.0 - lid * 0.25 * smoothstep(top - 0.3, top, q.y);
-  // A tapered stroke, with a slightly heavier outer corner. When shut it is the entire eye.
-  float endK = 1.0 - smoothstep(0.68, 1.03, abs(x));
-  float width = (0.095 - 0.024*x + 0.02*closeK) * sqrt(endK);
-  float ink = 1.0 - smoothstep(width - aa, width + aa, abs(q.y - top));
-  ink *= lid * smoothstep(0.0, 0.18, endK) * mix(baseAlpha, 1.0, smoothstep(0.25, 0.82, closeK));
-  eye.rgb = mix(eye.rgb, vec3(0.027, 0.014, 0.033), ink / max(0.001, ink + eye.a * (1.0 - ink)));
-  eye.a += ink * (1.0 - eye.a);
-  // A fine reflected edge under a closed lid keeps the curve readable against dark fur.
-  float glint = closeK * endK * (1.0 - smoothstep(0.02, 0.095 + aa, abs(q.y - top + width + 0.025)));
-  glint *= 0.24 * (1.0 - eye.a);
-  eye.rgb = mix(eye.rgb, vec3(1., 0.76, 0.62), glint / max(0.001, eye.a + glint));
+  float blink = uLook.w * (1. - uLids.z);
+  float shut = uLids.z + blink;
+  float bow = (uLids.w - 0.34 * blink) * (0.61 - x*x);
+  float seam = bow + uLook.z * x - 0.07 * blink;
+  float roof = uRim.x * sqrt(max(0., 1. - x*x));
+  float top = mix(roof + 0.12 - max(0., uLids.x) + uLook.z*x, seam, shut);
+  // The corners stay put while the upper lid sweeps down. The
+  // lower lid rounds the opening and only rises late in the blink.
+  float rim = -1.085 * sqrt(max(0., 1. - 0.96*x*x));
+  float cheek = max(rim, -1.09 + uRim.y + uLids.y - 0.25*x*x);
+  float bottom = mix(cheek, seam, shut * shut);
+  float closing = smoothstep(0., 0.13, shut);
+  float lid = max(smoothstep(0., 0.2, uLids.x), closing);
+  float lower = max(closing, smoothstep(0., 0.14, uLids.y));
+  float under = smoothstep(-aa, aa, top - y);
+  float over = smoothstep(-aa, aa, y - bottom);
+  float base = eye.a;
+  eye.a *= mix(1., under, lid) * mix(1., over, lower) * (1. - smoothstep(0.88, 0.99, shut));
+  eye.rgb *= 1. - lower * 0.45 * (1. - smoothstep(bottom, bottom + 0.06 + aa, y));
+  eye.rgb *= 1. - lid * 0.41 * smoothstep(top - 0.32, top, y);
+
+  // Warm translucent shade picks up the actual coat below the lid, even
+  // on a patch of dark fur. A thin fold catches the light above the lash.
+  float endK = 1. - smoothstep(0.71, 1.04, abs(x));
+  float fold = y - top;
+  float skin = lid * endK * (1. - under) * (1. - smoothstep(roof - 0.13, roof + 0.06, y));
+  float shade = skin * (0.065 + 0.19 * exp(-6. * max(0., fold)));
+  float shine = skin * 0.088 * (1. - smoothstep(0., 0.23, abs(fold - 0.25)));
+  vec3 tint = mix(vec3(0.15, 0.038, 0.055), vec3(1., 0.81, 0.7), shine / max(0.001, shade + shine));
+  float layer = (shine + shade) * (1. - eye.a);
+  eye.rgb = mix(eye.rgb, tint, layer / max(0.001, eye.a + layer));
+  eye.a += layer;
+
+  // A tapered moving lash. Its outside corner follows the top lid down.
+  float width = (0.081 - 0.028*x + 0.014*shut) * sqrt(endK);
+  float ink = 1. - smoothstep(width - aa, width + aa, abs(fold));
+  ink *= lid * smoothstep(0., 0.21, endK) * mix(base, 1., smoothstep(0.15, 0.68, shut));
+  float wing = clamp((-x - 0.63) / 0.53, 0., 1.);
+  float flick = abs(y - (uLids.w - 0.34 * blink) * (0.61 - 0.52) + 0.07 * blink + 0.72 * uLook.z - 0.18 * wing*wing);
+  ink = max(ink, uRim.z * smoothstep(0.5, 0.98, shut) * smoothstep(0., 0.28, wing) *
+     (1. - smoothstep(0.65, 1., wing)) * (1. - smoothstep(0.06 - aa, 0.065 + aa, flick)));
+  eye.rgb = mix(eye.rgb, vec3(0.024, 0.01, 0.023), ink / max(0.001, ink + eye.a * (1. - ink)));
+  eye.a += ink * (1. - eye.a);
+  float glint = shut * endK * (1. - smoothstep(0.012, 0.086 + aa, abs(fold + width + 0.026)));
+  glint *= 0.27 * (1. - eye.a);
+  eye.rgb = mix(eye.rgb, vec3(1., 0.74, 0.6), glint / max(0.001, eye.a + glint));
   eye.a += glint;
+
   diffuseColor *= eye;
 `
 
-export function movingLids(material: MeshToonMaterial, reach: number, width: number, right: boolean) {
-  const socket = { value: [2 * reach, width] }
-  const look = new Vector4()
-  const shape = new Vector4()
+export function movingLids(material: MeshToonMaterial, reach: number, width: number, right: boolean, props: EyeLook, iris: { cx: number; cy: number; r: number }) {
+  const tilt = props.tilt * DEG
+  const shine = props.shine ?? 1
+  const round = props.style === 'round'
+  const pigment = new Color(props.color)
+  const disc = new Vector4(iris.cx, iris.cy, iris.r, props.pupil)
+  const spark = new Vector4((right ? -1 : 1) * 0.31, 0.39, (round ? 0.29 : 0.243) * shine, clamp((shine - 0.46) * 2.7))
+  const socket = new Vector4(2 * reach, width, Math.cos(tilt), Math.sin(tilt))
+  const rim = new Vector4(props.lid ? 0.21 : 1 - 0.5 * props.hood, 0.62 * props.cheek, props.lashes ? 1 : 0, 0)
+  const look = new Vector4(0, 0, 0, 0)
+  const shape = new Vector4(0, 0, 0, 0)
+  const life = new Vector4()
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.uSocket = socket
+    shader.uniforms.uIris = { value: disc }
+    shader.uniforms.uSpark = { value: spark }
+    shader.uniforms.uPigment = { value: pigment }
+    shader.uniforms.uSocket = { value: socket }
+    shader.uniforms.uRim = { value: rim }
     shader.uniforms.uLook = { value: look }
     shader.uniforms.uLids = { value: shape }
-    shader.fragmentShader = 'uniform vec2 uSocket; uniform vec4 uLook, uLids;\n' +
+    shader.uniforms.uLife = { value: life }
+    shader.fragmentShader = 'uniform vec4 uSocket, uLook, uLids, uRim, uLife, uIris, uSpark; uniform vec3 uPigment;\n' +
       shader.fragmentShader.replace('#include <map_fragment>', lids)
   }
   return {
     pose(p: ExpressionPose) {
       const shut = p.shut + (right ? 0 : p.wink)
       shape.set(p.lid, p.cheek, shut, p.arc * shut)
-      look.set(right ? -p.x : p.x, p.y, p.slant, 0)
+      look.set(right ? -p.x : p.x, p.y, p.slant, look.w)
+      life.y = p.pupil
     },
     blink(open: number) {
-      // FaceLife's blink bottoms out at one tenth. Only a stretch still changes the UVs.
-      look.w = Math.min(1, Math.max(0, (1 - open) / 0.9))
-      return Math.max(1, open)
+      look.w = clamp((1 - open) / 0.9)
+      life.x = Math.max(0, open - 1)
     },
   }
 }

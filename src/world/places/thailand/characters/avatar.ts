@@ -1,9 +1,9 @@
 // Kaylee, the one she steers: her lilac unicorn, a modelled vinyl toy with brown hair and a pink striped dress
 // (model.ts; on purpose nothing like Sparkle).
 //
-// How she moves: a bouncy hop-trot along a path (a little hop every step, squash when she lands, stretch at the top,
-// leaning into the walk), turning with a spring so corners curve, a settle wobble when she arrives. Everything else
+// How she moves: a walk into a run along a path (each hoof plants, pushes off and swings forward), turning with a spring so corners curve, a settle wobble when she arrives. Everything else
 // (sitting down, hopping onto the mattress, each stair) is a short tween with an arc.
+import { stride } from '../../../engine3d/characters/gait'
 import { Box3, Euler, Group, Vector3, type Object3D } from 'three'
 import { bell, clamp, span, wobble } from '../../../../sdk'
 import type { Bag } from '../../../engine3d/dispose'
@@ -13,7 +13,7 @@ import { THAI_TUNE } from '../tune'
 import { buildWorn, Wind, type Rig } from '../../../engine3d/characters/animal'
 import { FaceLife } from '../../../engine3d/characters/face'
 import { HATS, LOOKS, SPOTS_OF, type Spot, type Wearable } from './looks'
-import { buildModelRig, kayleeModel } from './model'
+import { buildModelRig, followThrough, kayleeModel, waiHands } from './model'
 import { BARE, currentLook, itemById, paintOf, PAINT_PARTS, SLOTS, type PaintColor, type PaintPart, type ShowPose, type Slot, type Style } from './style'
 import type { Character, Pose } from './types'
 
@@ -449,8 +449,7 @@ export class Dress {
       }
     }
     // The light-up sneakers blink as she walks (steady when she stands).
-    const blink = !pose.walk || Math.floor(this.flapT * 7) % 2 === 0
-    for (const ls of this.lights.values()) for (const l of ls) l.visible = blink
+    for (const ls of this.lights.values()) for (const l of ls) l.visible = !pose.walk || !this.rig.gait || this.rig.gait.lit(l.userData.blink)
     this.sparkle.update(dt)
   }
 }
@@ -476,7 +475,6 @@ export class Avatar implements Character {
   private yaw = Math.PI
   private yawVel = 0
   private yawGoal = Math.PI
-  private phase = 0
   private tweens: Tween[] = []
   private settle = 1
   private bounce = { level: -1, t: 0 }
@@ -485,9 +483,12 @@ export class Avatar implements Character {
   private sitK = 0
   private look: Vector3 | null = null
   private headYaw = 0
-  private life: FaceLife
+  readonly life: FaceLife
+  private lookPitch = 0
   private waving = -1
+  private bow = 0
   private wind = new Wind()
+  private sway: ReturnType<typeof followThrough>
   /** Her look and the game's costume on her (the costume layer, Dress above). */
   readonly dress: Dress
   /** Climbing or crawling (Golden Mountain, a tunnel): her wings fold flat, so they don't hide her hooves. */
@@ -502,6 +503,7 @@ export class Avatar implements Character {
     this.chibi = buildModelRig(kayleeModel(), bag)
     this.height = this.chibi.height
     this.life = new FaceLife(this.chibi)
+    this.sway = followThrough(this.chibi)
     this.root = this.chibi.root
     this.root.rotation.y = this.yaw
     this.root.userData.pick = 'kaylee'
@@ -594,6 +596,16 @@ export class Avatar implements Character {
     this.wind.goal = k
   }
 
+  /** The heel landing this frame, in the same local ground frame as
+   *  position. Share it with sounds, hoofprints, splashes and dust. */
+  footfall(out: Vector3) {
+    const gait = this.chibi.gait
+    if (!gait?.contact) return false
+    out.set(gait.contact * 0.087, 0, gait.lead)
+      .multiply(this.root.scale).applyQuaternion(this.root.quaternion).add(this.position)
+    return true
+  }
+
   get walking() {
     return this.path.length > 0 || this.tweens.length > 0
   }
@@ -677,6 +689,10 @@ export class Avatar implements Character {
 
   setPose(pose: Pose) {
     if (pose === 'bounce' && this.pose !== 'bounce') this.bounce = { level: 0, t: 0 }
+    if (pose === 'wai') {
+      this.waving = -1
+      this.endShow()
+    }
     if (pose === 'lie') this.flop = 0
     this.pose = pose
   }
@@ -711,16 +727,42 @@ export class Avatar implements Character {
     this.look = null
   }
 
-  update(dt: number, t: number) {
+  update(dt: number, t: number, treadmill?: number) {
+    const { x, z } = this.position
+    const jumping = this.tweens.length > 0
     // Small substeps keep the turning spring steady when a frame is slow (headless browsers run at 10-20 fps).
     const steps = Math.max(1, Math.ceil(dt / (1 / 90)))
     for (let i = 0; i < steps; i++) this.step(dt / steps)
     this.sitK += ((this.pose === 'sit' ? 1 : 0) - this.sitK) * (1 - Math.exp(-dt * 14))
-    this.pose3d(t)
+    this.pose3d(t, dt)
+    // Use the distance she actually covered, so pushing into a wall plants her feet.
+    const moved = Math.hypot(this.position.x - x, this.position.z - z)
+    const speed = treadmill ?? (!jumping && dt && this.pose === 'stand' ? moved / dt : 0)
+    const hop = this.tweens[0]
+    const jump = hop && hop.t > 0 ? bell(hop.t / hop.dur) : 0
+    stride(this.chibi, dt, speed, {
+      turn: this.yawVel / 8, arms: this.waving >= 0 || this.showing ? 0.35 : 1, jump,
+      cadence: THAI_TUNE.stepsPerSecond / 3.2, clearance: THAI_TUNE.hop / 0.07,
+    })
+    // Directed expressions in a story or photo take precedence.
+    if (this.bow) this.life.gesture('relieved', span(this.bow, 0.2, 0.75))
+    else if (this.pose === 'peek') this.life.gesture('curious')
+    else if (this.pose === 'lookup') this.life.watch(0, 0.83)
+    else if (this.pose === 'bounce') this.life.gesture('delighted', 0.6 + 0.4 * Math.sin(this.bounce.t * 7))
+    else if (this.waving >= 0) this.life.gesture('wink', span(this.waving, 0.1, 0.24) * (1 - span(this.waving, 0.42, 0.55)))
+    else if (this.showing) {
+      const { kind, t } = this.showing
+      const p = t / SHOW_SECS[kind]
+      const expression = kind === 'curtsy' ? 'relieved' : kind === 'peek' ? 'curious' : kind === 'cute' || kind === 'cool' ? 'wink' : 'delighted'
+      this.life.gesture(expression, span(p, 0, 0.22) * (1 - span(p, 0.62, 0.91)))
+    } else if (jumping) this.life.gesture('surprised', 0.62 * jump)
+    else if (this.settle < 0.49) this.life.gesture('delighted', 0.35 * (1 - span(this.settle, 0.21, 0.49)))
+    else if (!this.look && speed > 0.1) this.life.watch(this.yawVel * 0.21, 0.05)
     this.life.update(dt)
+    this.sway(dt, clamp(this.yawVel / 8, -1, 1), jump)
     this.wind.update(this.chibi, dt, t)
     // Wings fold when she sits, lies, walks or climbs, spread when she stands still, flap when she hops.
-    const walkK = Math.min(1, this.speed / THAI_TUNE.walkSpeed)
+    const walkK = Math.min(1, speed / THAI_TUNE.walkSpeed)
     const fold = Math.max(this.sitK, this.pose === 'lie' ? 1 : 0, walkK, this.tuck ? 1 : 0)
     if (this.showing) this.show(dt)
     this.dress.update(dt, { fold, flap: this.tweens.length > 0 || this.pose === 'bounce' || this.showing?.kind === 'flutter', wai: this.pose === 'wai', walk: walkK > 0.1 })
@@ -804,9 +846,6 @@ export class Avatar implements Character {
     diff = Math.atan2(Math.sin(diff), Math.cos(diff))
     this.yawVel += (220 * diff - 28 * this.yawVel) * dt
     this.yaw += this.yawVel * dt
-    // Gait phase: one hop per step, faster the faster she goes.
-    if (this.speed > 0.01) this.phase += Math.PI * THAI_TUNE.stepsPerSecond * (this.speed / THAI_TUNE.walkSpeed) * dt
-    else this.phase = 0
     this.settle = Math.min(1, this.settle + dt / 0.35)
     this.flop = Math.min(1, this.flop + dt / 0.5)
     if (this.pose === 'bounce') this.bounce.t += dt
@@ -915,7 +954,7 @@ export class Avatar implements Character {
   }
 
   /** Writes the body's pose for this frame: gait, squash and stretch, sitting, lying, bouncing, bowing. */
-  private pose3d(t: number) {
+  private pose3d(t: number, dt: number) {
     const { body, head } = this.chibi
     // A twirl goes right round once (eased), on top of where she faces.
     const tw = this.twirling < 0 ? 0 : this.twirling
@@ -924,15 +963,7 @@ export class Avatar implements Character {
     let y = 0
     let sy = 1 + Math.sin(t * 2.4) * 0.015
     let lean = 0
-    let roll = 0
     let headPitch = 0
-    const walkK = this.speed / THAI_TUNE.walkSpeed
-    if (walkK > 0.01) {
-      const s = Math.abs(Math.sin(this.phase))
-      y = s * THAI_TUNE.hop
-      sy *= 1 + 0.06 * (s - 0.5) * 2 * walkK
-      lean = 0.14 * walkK
-    }
     const { legL, legR, tail } = this.chibi
     if (legL) {
       // Down onto her hips, legs reaching out in front over the seat, the tail lifted clear of it.
@@ -942,9 +973,13 @@ export class Avatar implements Character {
       y -= 0.1
       sy *= 0.92
     }
-    if (pose === 'wai') {
-      lean = 0.32
-      headPitch = 0.15
+    // Her hands meet first. Bow from the hips, keeping the legs vertical,
+    // then unfold in reverse. A quick change of mind reverses mid-bow.
+    if (pose === 'wai' || this.bow) {
+      this.bow = clamp(this.bow + (pose === 'wai' ? dt / 0.56 : -dt / 0.32))
+      waiHands(this.chibi, smoothUnclamped(span(this.bow, 0, 0.71)))
+      lean = 0.29 * smoothUnclamped(span(this.bow, 0.32, 1))
+      headPitch = 0.16 * smoothUnclamped(span(this.bow, 0.45, 1))
     } else if (pose === 'peek') {
       lean = 0.22
       headPitch = 0.2
@@ -962,23 +997,25 @@ export class Avatar implements Character {
     // Settle wobble when she lands somewhere.
     if (this.settle < 1) sy *= 1 + wobble(this.settle, 2) * 0.12
     const lie = this.chibi.lie ?? { lift: this.chibi.radius, tilt: 0 }
-    body.position.y = pose === 'lie' ? lie.lift * (1 - 0.5 * (1 - this.flop)) : y
+    const hip = legL?.position.y ?? 0
+    body.position.y = pose === 'lie' ? lie.lift * (1 - 0.5 * (1 - this.flop)) : y + hip * (1 - Math.cos(lean))
+    body.position.z = -hip * Math.sin(lean)
     body.rotation.x = pose === 'lie' ? -(Math.PI / 2 - lie.tilt) * Math.min(1, this.flop * 1.2) : lean
-    body.rotation.z = roll
+    body.rotation.z = 0
     body.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy))
     if (legL && legR) {
-      // A stride with each hop (one leg forward, then the other), and both forward when she sits.
-      const stride = Math.sin(this.phase) * 0.5 * Math.min(1, walkK)
-      legL.rotation.x = SIT_LEGS * this.sitK + stride
-      legR.rotation.x = SIT_LEGS * this.sitK - stride
+      legL.rotation.x = legR.rotation.x = SIT_LEGS * this.sitK - lean
     }
     // Head: look at something interesting, otherwise ahead.
-    let want = 0
-    if (this.look && pose !== 'lie') {
-      const local = this.root.worldToLocal(this.look.clone())
+    let want = 0, pitch = 0
+    if (this.look && pose !== 'lie' && !this.bow) {
+      const local = this.root.worldToLocal(v1.copy(this.look))
       want = clamp(Math.atan2(local.x, local.z), -0.9, 0.9)
+      pitch = clamp(Math.atan2(head.position.y + this.chibi.face.headY - local.y, Math.hypot(local.x, local.z)), -0.34, 0.26)
+      this.life.watch(1.72 * want - 1.13 * this.headYaw, 1.2 * this.lookPitch - 2.5 * pitch)
     }
-    this.headYaw += (want - this.headYaw) * 0.15
-    head.rotation.set(headPitch, this.headYaw, 0)
+    this.headYaw += (want - this.headYaw) * (1 - Math.exp(-dt * 9))
+    this.lookPitch += (pitch - this.lookPitch) * (1 - Math.exp(-dt * 7))
+    head.rotation.set(headPitch + this.lookPitch, this.headYaw, this.waving < 0 ? 0 : 0.17 * bell(this.waving))
   }
 }

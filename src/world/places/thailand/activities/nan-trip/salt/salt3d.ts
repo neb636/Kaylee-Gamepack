@@ -1430,14 +1430,11 @@ export class SaltHut extends Stage {
     this.salty = Math.min(1, this.salty + dt / 1.4)
     const r = this.kaylee.rig
     const k = bell(Math.min(1, this.salty * 1.4))
-    r.eyes.scale.y = Math.max(0.12, 1 - k * 0.9)
-    r.mouth.scale.set(1 - k * 0.6, 1 + k * 0.4, 1)
+    this.kaylee.life.gesture('wince', k)
     r.head.rotation.y = Math.sin(this.salty * Math.PI * 8) * 0.25 * k
     // Her finger to her mouth first.
     if (this.salty < 0.3) r.armR.rotation.set(-1.9, 0, 0.6)
     if (this.salty >= 1) {
-      r.eyes.scale.y = 1
-      r.mouth.scale.set(1, 1, 1)
       r.head.rotation.y = 0
     }
   }

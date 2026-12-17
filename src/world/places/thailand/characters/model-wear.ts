@@ -97,6 +97,11 @@ export const along = (s: number, d: number): V3 => [s * Math.sin(ARM) * d, -Math
  *  dress's own sleeve. */
 export const sleeve = (s: number, color: string) => P.capsule(0.049, 0.07, color, { at: along(s, 0.015), rot: [0, 0, s * ARM] })
 
+// Both cuffs fit over the leg and inside the shaft of a rain boot.
+// Keep enough rings along the shin to follow a bent knee.
+export const trousers = (side: number, color: string, length: number) =>
+  P.cyl(0.064, 0.071, length, color, { at: [side * 0.006, 0.03 - length / 2, 0.011], scale: [1, 1, 1.08] }, 20, 12)
+
 /** Groups for whatever has parts, with her line. */
 export const group = (main: Parts, plain: Parts, bag: Bag) => (main.length || plain.length ? solidMix(main, plain, bag) : null)
 
@@ -188,7 +193,7 @@ export function modelWardrobe(armTilt: number): Wardrobe {
         for (const s of [-1, 1]) bodyPlain.push(P.box(0.01, 0.05, 0.008, '#FFFFFF', { at: [s * 0.016, 0.44, onTunic(0.016, 0.44) + 0.002], rot: [-0.6, 0, s * 0.5] }))
         for (const [side, s] of sides) {
           arm[side].push(sleeve(s, SCRUBS))
-          leg[side].push(P.cyl(0.058, 0.066, 0.12, SCRUBS_DARK, { at: [s * -0.003, -0.03, 0.012], scale: [1, 1, 1.08] }))
+          leg[side].push(trousers(s, SCRUBS_DARK, 0.12))
         }
       }
       if (id === 'smock') {

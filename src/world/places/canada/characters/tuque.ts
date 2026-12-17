@@ -65,8 +65,8 @@ export function tuqueFace(bag: Bag) {
   mouth.position.set(...mouthAt())
   mouth.add(solidMix([], [...smileGeo(), P.sphere(0.2, MOUTH, { at: [0, 0.02, -0.06], scale: [1.3, 0.45, 0.3] }, 10)], bag))
   face.add(mouth)
-  toyEyes(face, bag, 'tuque', { R: 1, x: 0.36, y: 0.028, size: 0.176, face: [P.sphere(1, SNOW, {}, 18)] })
-  return face
+  const eyes = toyEyes(face, bag, 'tuque', { R: 1, x: 0.36, y: 0.028, size: 0.176, face: [P.sphere(1, SNOW, {}, 18)] })
+  return { face, eyes }
 }
 
 /** A stick arm `L` long along +y from its shoulder: a twig on the side and a red mitten on the end. */
@@ -218,7 +218,7 @@ export class Tuque extends ToyActor {
       this.body.scale.y *= 1 - jig * 0.13
     }
     this.top.rotation.set(p.nod - wow * 0.12 - jig * 0.15, p.headTurn, 0.14 * p.wave - 0.25 * p.shake + happy * 0.1 * Math.sin(t * 9) + jig * 0.12)
-    this.eyes.scale.y = this.asleep ? 0.1 : Math.min(p.lid, 1 - p.droop * 0.4 - happy * 0.65) * (1 + wow * 0.25)
+    this.emote(this.eyes, p, dt, this.asleep)
     const talking = !this.asleep && (p.talk > 0.04 || wow > 0.3)
     this.talkHole.visible = talking
     this.mouth.visible = !talking

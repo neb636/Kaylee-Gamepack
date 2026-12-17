@@ -47,7 +47,7 @@ import { collide } from './bumps'
 import type { BayPart, Box, Circle, Phase, PhotoKind, Pose3, PoseKind, Ride, Rider, RiderId, Stop } from './part'
 import { PIER_ANCHORS, PierStop } from './pier'
 import { RACE_GATE_ANCHORS, RaceGate } from './race-gate'
-import { applyPose, clearPose } from './poses'
+import { photoFace, applyPose, clearPose } from './poses'
 import { buildScenery, type GlowId, type Scenery } from './scenery'
 import { Sky } from './sky'
 import { SUNSET_ANCHORS, SunsetRide } from './sunset'
@@ -911,6 +911,7 @@ export class Bay implements World3D {
       const goal = d.goal
       if (goal && this.phase === 'drive') r.char.lookAt(goal.x, 1, goal.z)
       else if (r.pose?.kind !== 'point') r.char.lookAway()
+      if (r.pose) photoFace(r.char.life, r.pose.kind, r.pose.t)
       r.char.update(dt, t)
       const rig = r.char.rig
       if (r.pose) {

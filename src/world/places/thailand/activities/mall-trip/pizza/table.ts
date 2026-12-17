@@ -19,6 +19,7 @@
 //   3. The cheese tug (the first pull after one each): Dad grabs the other end, it stretches right across the table,
 //      and snaps onto his nose.
 // Nothing is wrong: any plate is fine, the box takes a slice any time, and slices on plates can be moved again.
+import { stride } from '../../../../../engine3d/characters/gait'
 import { Color, Euler, IcosahedronGeometry, OctahedronGeometry, PlaneGeometry, Quaternion, Vector2, Vector3, type Group, type Mesh, type MeshBasicMaterial, type Object3D, type WebGLRenderer } from 'three'
 import { bell, clamp, spendHint, wobble, type Line } from '../../../../../../sdk'
 import type { Avatar } from '../../../characters/avatar'
@@ -266,12 +267,12 @@ export class PizzaTable extends Stage {
   /** The server's walk over (carrying the pizza at her hands), setting it down, the bow, and the walk back. */
   private serving(dt: number) {
     const sv = this.room.server
-    if (this.serve.t < 0) return
+    if (this.serve.t < 0) return stride(sv, dt, 0)
+    const { x, z } = sv.root.position
     const t = (this.serve.t += dt)
     const at = new Vector3(...SERVER_AT)
     const walk = (from: Vector3, to: Vector3, k: number) => {
       sv.root.position.lerpVectors(from, to, k)
-      sv.root.position.y = Math.abs(Math.sin(k * Math.PI * 4)) * 0.05 * (k < 1 ? 1 : 0)
     }
     if (t < 1.3) {
       // Round the end of the table: out to the front, then along it.
@@ -318,6 +319,8 @@ export class PizzaTable extends Stage {
       sv.root.rotation.y = 0.5
       this.serve.t = -1
     }
+    const speed = dt ? Math.hypot(sv.root.position.x - x, sv.root.position.z - z) / dt : 0
+    stride(sv, dt, speed, { arms: t < 2.6 ? 0 : 1 })
   }
 
   private serverBow() {

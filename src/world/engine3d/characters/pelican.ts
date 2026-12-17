@@ -7,6 +7,7 @@
 // Body coordinates are in heights H (body-local, feet at 0), head coordinates in head radii R from the head's middle
 // (head-local: the head pivot is at the bottom of the neck, so a nod or a turn swings the whole neck), wing
 // coordinates in H from the shoulder pivot (the wing hangs down -y).
+import { beginLeg } from './legs'
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Matrix4, Vector3, type ColorRepresentation } from 'three'
 import { bake, P, sculpt, type V3 } from '../geo'
 import type { Look } from './look'
@@ -159,6 +160,7 @@ export function pelicanBody(look: Look) {
   }))
   for (const s of [-1, 1]) {
     const x = s * 0.075 * H
+    const endLeg = beginLeg(s, main)
     // The leg, a knobbly knee, and the foot: three toes fanned out with the web between them.
     main.push(P.cyl(0.024 * H, 0.019 * H, 0.17 * H, leg, { at: [x, 0.1 * H, 0.012 * H] }, 24))
     main.push(P.sphere(0.026 * H, leg, { at: [x, 0.085 * H, 0.012 * H], scale: [1, 0.8, 1] }, 24))
@@ -173,13 +175,18 @@ export function pelicanBody(look: Look) {
       const turn = a + s * 0.22
       main.push(P.capsule(0.013 * H, 0.085 * H, leg, { at: [x + Math.sin(turn) * 0.062 * H, 0.024 * H, 0.012 * H + Math.cos(turn) * 0.062 * H], rot: [Math.PI / 2, turn, 0], order: 'YXZ' }))
     }
+    endLeg()
   }
   const o = look.outfit
   if (o) {
     main.push(cloth(H, o.color, o.shorts ? -0.3 : -0.62, 1, 1.065))
     if (o.shorts) {
       main.push(cloth(H, o.shorts, -1, -0.2, 1.04))
-      for (const s of [-1, 1]) main.push(P.cyl(0.04 * H, 0.046 * H, 0.05 * H, o.shorts, { at: [s * 0.075 * H, 0.142 * H, 0.012 * H] }, 36))
+      for (const s of [-1, 1]) {
+        const endLeg = beginLeg(s, main)
+        main.push(P.cyl(0.04 * H, 0.046 * H, 0.05 * H, o.shorts, { at: [s * 0.075 * H, 0.142 * H, 0.012 * H] }, 36))
+        endLeg()
+      }
     }
     if (o.kind === 'polo' || o.kind === 'shirt' || o.kind === 'blouse') {
       // The collar: a band round the bottom of the neck and two flaps lying open on the chest.

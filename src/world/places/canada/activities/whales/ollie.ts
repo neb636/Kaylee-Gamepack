@@ -7,6 +7,7 @@
 // is her trick: round and round on her back, fast. Her lucky rock (characters/rock.ts) goes on her tummy with a Juggle:
 // tossed up and caught, higher and higher (the films, and once the baby orca gives it back), or tucked under her arm
 // (sea otters keep their favorite stone in a pocket of skin there).
+import { setLids } from '../../../../engine3d/characters/blink'
 import { Group, Quaternion, Vector3, type Camera } from 'three'
 import { bell } from '../../../../../sdk'
 import { FilmActor } from '../../../../engine3d/characters/actor'
@@ -79,7 +80,7 @@ export class Floater {
     a.root.position.y = this.y + this.raise - this.sink * a.height + Math.sin(t * 1.6 + this.phase) * 0.03 + bell(k) * 0.08 * a.height
     // Tuck her chin up from the water so her eyes and whiskers face past her flippers.
     a.rig.head.rotation.x += 0.27
-    if (this.sleepy) a.rig.eyes.scale.y = 0.12
+    if (this.sleepy) setLids(a.rig.eyes, 0.12)
     if (this.paws) {
       a.rig.armR.rotation.x = -0.9
       a.rig.armL.rotation.x = -0.9

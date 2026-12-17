@@ -50,7 +50,7 @@ export const P = {
   box: (w: number, h: number, d: number, c: ColorRepresentation, o?: PartOpts) => bake(new BoxGeometry(w, h, d), c, o, true),
   /** A box with rounded edges: furniture and props look like toys. */
   rbox: (w: number, h: number, d: number, r: number, c: ColorRepresentation, o?: PartOpts) => bake(new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2, h / 2, d / 2) * 0.999), c, o, true),
-  cyl: (top: number, bottom: number, h: number, c: ColorRepresentation, o?: PartOpts, seg = 16) => bake(new CylinderGeometry(top, bottom, h, seg), c, o, true),
+  cyl: (top: number, bottom: number, h: number, c: ColorRepresentation, o?: PartOpts, seg = 16, rows = 1) => bake(new CylinderGeometry(top, bottom, h, seg, rows), c, o, true),
   cone: (r: number, h: number, c: ColorRepresentation, o?: PartOpts, seg = 16) => bake(new ConeGeometry(r, h, seg), c, o, true),
   sphere: (r: number, c: ColorRepresentation, o?: PartOpts, seg = 18) => bake(new SphereGeometry(r, seg, Math.round(seg * 0.7)), c, o, true),
   /** Upright capsule: `len` is the straight middle part, total height len + 2r. */

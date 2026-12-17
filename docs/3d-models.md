@@ -103,9 +103,13 @@ The family moves by code turning rigid pivots, so cut the mesh into pieces inste
   scene builds. There's no code-built fallback.
 - **Look:** each texture on a `MeshToonMaterial` with `toonGradient()`; the highlight's hull per piece
   via `glowPieces` (a **smoothed hull** for scanned-looking meshes; none on the cut caps).
-- **Blink and mouth:** Tripo paints the eyes, so the model draws its own lids (`Rig.blink`). A talking character's mouth
-  is drawn in code on the muzzle. Separate eyeball meshes (Dad's) hang on the head, not the `eyes` pivot: squashing
-  them bares the dark sockets. Keep the highlight off the sockets (`glowPieces`' `onCut`), or it draws heavy lashes.
+- **Walking.** Keep the hip pivots for sitting and kicks. Clone each moving leg's geometry per actor before
+  binding it to the gait. The walk updates positions and normals on that copy, including the highlight.
+  Keep static meshes shared. Check that another copy stays still while the first one runs.
+- **Blink and mouth.** On a painted face, `model-face.ts` covers the baked ink and traces curved eye
+  surfaces at the original sockets. Use `bindLids` to control a model's own eyelids when it has them.
+  `FaceLife` drives the gaze, brow poses and projected lips. Keep the highlight off the sockets
+  (`glowPieces`' `onCut`), or it draws heavy lashes.
   Round eyeballs get lids that hug them (Dad's): an upper and a lower shell on the eyeball's middle that turn shut and
   meet low, the lash one tapered stroke on the upper lid's edge, the lids a little wider than the eye to cover the
   socket's painted rim, and their mint matched to the face on a screenshot (the toon light lands differently).
@@ -134,4 +138,5 @@ hidden until the barber's hair is worn (`Rig.barber`, `games/barber/mane.ts`):
 `export-model.py` exports the shape key and the vertex colors. Other scenes are untouched:
 they show `face_mesh` and `hair_mesh` as before unless he wears a hairdo from the barber (`hair` param).
 
-Open: the wai's hands don't meet with tilted arms; the painted mouth looks a little toothy close up.
+For the wai, `waiHands` in `model.ts` turns each hoof toward the middle of her chest in the shoulder's
+tilted frame. Check the pose with and without a hat from the front and side (`?pose=wai&yaw=45`).

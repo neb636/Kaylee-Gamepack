@@ -8,37 +8,9 @@ import { Group } from 'three'
 import { bell, clamp, span } from '../../../../../sdk'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../engine3d/geo'
-import { PAL } from '../../../../engine3d/toon'
 import { Lulu } from '../../characters/lulu'
-
-const eyes = (x: number, y: number, z: number, r = 0.03, c: string = PAL.ink) => [
-  P.sphere(r, c, { at: [x, y, z] }),
-  P.sphere(r, c, { at: [-x, y, z] }),
-  P.sphere(r * 0.35, '#FFFFFF', { at: [x + r * 0.3, y + r * 0.4, z + r * 0.7] }),
-  P.sphere(r * 0.35, '#FFFFFF', { at: [-x + r * 0.3, y + r * 0.4, z + r * 0.7] }),
-]
-const cheeks = (x: number, y: number, z: number, r = 0.04) => [P.sphere(r, PAL.pink, { at: [x, y, z], scale: [1, 0.6, 0.4] }), P.sphere(r, PAL.pink, { at: [-x, y, z], scale: [1, 0.6, 0.4] })]
-
-/** Something with a little action: `t` counts up from 0 while it plays. */
-abstract class Critter {
-  readonly root = new Group()
-  abstract readonly height: number
-  protected t = -1
-  protected phase = Math.random() * 6
-  poke() {
-    this.t = 0
-  }
-  get busy() {
-    return this.t >= 0
-  }
-  protected tick(dt: number, len: number) {
-    if (this.t < 0) return -1
-    this.t += dt
-    if (this.t > len) this.t = -1
-    return this.t < 0 ? -1 : this.t / len
-  }
-  abstract update(dt: number, t: number): void
-}
+import { inkDots } from '../../../../engine3d/characters/inkLids'
+import { cheeks, Critter } from '../../characters/critters'
 
 /** Lulu the loon in the lake (characters/lulu.ts, the same Lulu as in the films and on the map), with the lake's
  *  actions on top: she floats low; `dive()` tips her forward and under, `surface()` pops her back up. A poke (or a call)
@@ -169,7 +141,8 @@ export class Duck extends Critter {
     this.root.add(solid(merge([P.sphere(0.22 * s, body, { at: [0, 0.08 * s, 0], scale: [0.9, 0.7, 1.3] }), P.cone(0.1 * s, 0.18 * s, body, { at: [0, 0.16 * s, -0.3 * s], rot: [-2.2, 0, 0] }, 8)]), bag))
     this.head.position.set(0, 0.2 * s, 0.2 * s)
     this.root.add(this.head)
-    this.head.add(solidMix([P.sphere(0.12 * s, baby ? body : '#9C7656', { at: [0, 0.12 * s, 0] }), P.rbox(0.09 * s, 0.035 * s, 0.13 * s, 0.015, '#FF9A3C', { at: [0, 0.09 * s, 0.13 * s] })], eyes(0.06 * s, 0.15 * s, 0.08 * s, 0.022 * s), bag))
+    this.inkEyes(this.head, bag, 0.06 * s, 0.15 * s, 0.08 * s, 0.022 * s)
+    this.head.add(solidMix([P.sphere(0.12 * s, baby ? body : '#9C7656', { at: [0, 0.12 * s, 0] }), P.rbox(0.09 * s, 0.035 * s, 0.13 * s, 0.015, '#FF9A3C', { at: [0, 0.09 * s, 0.13 * s] })], [], bag))
     for (const side of [1, -1]) {
       const w = new Group()
       w.position.set(side * 0.18 * s, 0.14 * s, 0)
@@ -198,10 +171,11 @@ export class Beaver extends Critter {
   constructor(bag: Bag) {
     super()
     this.root.add(this.body)
+    this.inkEyes(this.body, bag, 0.08, 0.27, 0.46, 0.028)
     this.body.add(
       solidMix(
         [P.sphere(0.3, '#8C5A3C', { at: [0, 0, 0], scale: [1, 0.8, 1.3] }), P.sphere(0.2, '#8C5A3C', { at: [0, 0.2, 0.32] }), P.sphere(0.1, '#C79A72', { at: [0, 0.14, 0.48], scale: [1.2, 0.8, 0.8] }), P.sphere(0.05, '#4A3036', { at: [0, 0.2, 0.55] }), P.sphere(0.05, '#8C5A3C', { at: [0.14, 0.36, 0.28] }), P.sphere(0.05, '#8C5A3C', { at: [-0.14, 0.36, 0.28] })],
-        [...eyes(0.08, 0.27, 0.46, 0.028), P.box(0.06, 0.06, 0.02, '#FF9A3C', { at: [0, 0.06, 0.53] })],
+        [P.box(0.06, 0.06, 0.02, '#FF9A3C', { at: [0, 0.06, 0.53] })],
         bag,
       ),
     )
@@ -232,10 +206,11 @@ export class Pika extends Critter {
   constructor(bag: Bag) {
     super()
     this.root.add(this.body)
+    this.inkEyes(this.body, bag, 0.07, 0.06, 0.12, 0.025)
     this.body.add(
       solidMix(
         [P.sphere(0.16, '#A99484', { scale: [1, 0.9, 1.1] }), P.sphere(0.07, '#A99484', { at: [0.1, 0.13, 0], scale: [0.5, 1, 1] }), P.sphere(0.07, '#A99484', { at: [-0.1, 0.13, 0], scale: [0.5, 1, 1] }), P.sphere(0.03, '#4A3036', { at: [0, 0.02, 0.16] })],
-        [...eyes(0.07, 0.06, 0.12, 0.025), ...cheeks(0.09, 0, 0.12, 0.03)],
+        [...cheeks(0.09, 0, 0.12, 0.03)],
         bag,
       ),
     )
@@ -257,10 +232,11 @@ export class Squirrel extends Critter {
     super()
     this.root.add(this.body)
     const fur = '#C99A6E'
+    this.inkEyes(this.body, bag, 0.055, 0.45, 0.11, 0.022)
     this.body.add(
       solidMix(
         [P.capsule(0.12, 0.14, fur, { at: [0, 0.2, 0] }), P.sphere(0.12, '#D8A97B', { at: [0, 0.42, 0.04] }), P.sphere(0.04, fur, { at: [0.08, 0.53, 0.02] }), P.sphere(0.04, fur, { at: [-0.08, 0.53, 0.02] }), P.sphere(0.06, '#F3DFC6', { at: [0, 0.36, 0.13], scale: [1.2, 0.8, 0.7] })],
-        [...eyes(0.055, 0.45, 0.11, 0.022), P.sphere(0.018, '#4A3036', { at: [0, 0.4, 0.17] })],
+        [P.sphere(0.018, '#4A3036', { at: [0, 0.4, 0.17] })],
         bag,
       ),
     )
@@ -288,7 +264,7 @@ export class Trout extends Critter {
     this.fish.add(
       solidMix(
         [P.sphere(0.1, '#B9C7D4', { scale: [0.7, 0.9, 2.4] }), P.cone(0.12, 0.16, '#9BA9C2', { at: [0, 0, -0.3], rot: [-Math.PI / 2, 0, 0], scale: [0.25, 1, 1] }, 8)],
-        [P.box(0.15, 0.04, 0.34, '#FF8FB8', { at: [0, 0, 0], scale: [1.08, 1, 1] }), ...eyes(0.06, 0.03, 0.17, 0.016)],
+        [P.box(0.15, 0.04, 0.34, '#FF8FB8', { at: [0, 0, 0], scale: [1.08, 1, 1] }), ...inkDots(0.06, 0.03, 0.17, 0.016)],
         bag,
       ),
     )
@@ -342,6 +318,7 @@ export class Marmot extends Critter {
     )
     this.head.position.set(0, 0.5, 0.05)
     this.body.add(this.head)
+    this.inkEyes(this.head, bag, 0.065, 0.12, 0.12, 0.022)
     this.head.add(
       solidMix(
         [
@@ -351,7 +328,7 @@ export class Marmot extends Critter {
           P.sphere(0.03, '#3A2E2C', { at: [0, 0.06, 0.2] }),
           ...[1, -1].map((s) => P.sphere(0.045, dark, { at: [s * 0.11, 0.19, -0.02], scale: [1, 0.8, 0.5] })),
         ],
-        [P.box(0.1, 0.025, 0.02, '#FFFFFF', { at: [0, 0.1, 0.15] }), ...eyes(0.065, 0.12, 0.12, 0.022), ...cheeks(0.09, 0.05, 0.11, 0.025)],
+        [P.box(0.1, 0.025, 0.02, '#FFFFFF', { at: [0, 0.1, 0.15] }), ...cheeks(0.09, 0.05, 0.11, 0.025)],
         bag,
       ),
     )
@@ -399,7 +376,8 @@ export class Eagle extends Critter {
     )
     this.head.position.set(0, 0.06, 0.38)
     this.root.add(this.head)
-    this.head.add(solidMix([P.sphere(0.16, white, { scale: [0.95, 0.95, 1.1] }), P.cone(0.06, 0.16, gold, { at: [0, -0.03, 0.18], rot: [Math.PI / 2 + 0.35, 0, 0] }, 8)], eyes(0.08, 0.04, 0.11, 0.024), bag))
+    this.inkEyes(this.head, bag, 0.08, 0.04, 0.11, 0.024)
+    this.head.add(solidMix([P.sphere(0.16, white, { scale: [0.95, 0.95, 1.1] }), P.cone(0.06, 0.16, gold, { at: [0, -0.03, 0.18], rot: [Math.PI / 2 + 0.35, 0, 0] }, 8)], [], bag))
     for (const s of [1, -1]) {
       const w = new Group()
       w.position.set(s * 0.16, 0.05, 0.05)
@@ -453,6 +431,7 @@ export class Goat extends Critter {
     this.body.add(solid(merge(parts), bag))
     this.head.position.set(0, 0.86, 0.42)
     this.body.add(this.head)
+    this.inkEyes(this.head, bag, 0.075, 0.07, 0.18, 0.02)
     this.head.add(
       solidMix(
         [
@@ -462,7 +441,7 @@ export class Goat extends Critter {
           ...[1, -1].map((s) => P.cone(0.025, 0.18, hoof, { at: [s * 0.05, 0.17, 0.02], rot: [-0.55, 0, s * 0.1] }, 8)),
           ...[1, -1].map((s) => P.sphere(0.04, wool, { at: [s * 0.11, 0.1, 0.0], scale: [1.4, 0.6, 0.7] })),
         ],
-        [...eyes(0.075, 0.07, 0.18, 0.02), ...cheeks(0.08, 0.0, 0.2, 0.02)],
+        [...cheeks(0.08, 0.0, 0.2, 0.02)],
         bag,
       ),
     )

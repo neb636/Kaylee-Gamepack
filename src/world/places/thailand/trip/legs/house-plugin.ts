@@ -1478,7 +1478,7 @@ export class TripHouse implements HousePlugin {
       this.carX = -18 + (STREET.carStop + 18) * (1 - (1 - this.carT) ** 3)
       if (this.carT >= 1) this.hopOut()
     }
-    // Agong walks in, a little waddle with each step, the photo held up.
+    // Agong walks in, the photo held up.
     const st = this.stroll
     const agong = h.family.get('agong')
     if (st && agong) {
@@ -1489,7 +1489,7 @@ export class TripHouse implements HousePlugin {
       const yaw = Math.atan2(to.x - p.x, to.z - p.z)
       const x = p.x + (d > 0 ? ((to.x - p.x) / d) * step : 0)
       const z = p.z + (d > 0 ? ((to.z - p.z) / d) * step : 0)
-      agong.place(x, Math.abs(Math.sin(this.t * 9)) * 0.04, z, (yaw * 180) / Math.PI)
+      agong.place(x, 0, z, (yaw * 180) / Math.PI)
       agong.root.rotation.z = Math.sin(this.t * 9) * 0.06
       if (d < 0.02) {
         st.i++

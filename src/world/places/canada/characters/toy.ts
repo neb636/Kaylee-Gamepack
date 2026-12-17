@@ -7,6 +7,8 @@
 // `Performer` is what the two kinds of actor share: the films, the map and the big game direct either the same way.
 import { Group, Vector3, type Object3D } from 'three'
 import { bell, smooth as easeIO, speechLevel } from '../../../../sdk'
+import { Blink, setLids } from '../../../engine3d/characters/blink'
+import { Expressions } from '../../../engine3d/characters/expressions'
 import type { Face, FilmActor } from '../../../engine3d/characters/actor'
 import type { Silly } from '../../../engine3d/characters/face'
 
@@ -93,6 +95,9 @@ export interface ToyPose {
   silly: Silly | null
   /** Moving this frame, and how. */
   moving: Move['kind'] | null
+  /** Progress through a left/right pair, and how much weight is on the feet. */
+  cycle: number
+  walk: number
   /** Wings beating: -1..1 while flying, else 0. */
   flap: number
   armsUp: number
@@ -119,8 +124,10 @@ export abstract class ToyActor implements Performer {
   private shakeT = -1
   private nodT = -1
   private level = 0
-  private nextBlink = 0.8 + Math.random() * 3
-  private blink = -1
+  private blink = new Blink()
+  private acting?: Expressions
+  private cycle = 0
+  private walking = 0
   private home: Object3D | null = null
   private landing = false
   protected phase = Math.random() * 6
@@ -239,6 +246,18 @@ export abstract class ToyActor implements Performer {
   /** Move your own parts (head, wings, beak, eyes) from this frame's pose. */
   protected abstract animate(p: ToyPose, dt: number, t: number): void
 
+  /** Shared eye acting, with the individual bills, cheeks and speech
+   *  still driven by each animal. */
+  protected emote(eyes: Group, p: ToyPose, dt: number, asleep = false) {
+    this.acting ??= new Expressions({ eyes })
+    const f = p.face
+    const cue = f ? f.kind === 'happy' ? 'delighted' : f.kind === 'wow' ? 'surprised' : 'worried' : p.wave ? 'wink' : 'neutral'
+    this.acting.set(asleep ? 'relieved' : cue, asleep ? 1 : f?.k ?? p.wave, p.headTurn * 0.75, 0)
+    this.acting.accent(p.talk, 0.5, 0)
+    this.acting.update(dt)
+    setLids(eyes, asleep ? 0.1 : p.lid)
+  }
+
   update(dt: number, t: number) {
     if (!this.root.visible) return
     let lift = 0
@@ -246,13 +265,19 @@ export abstract class ToyActor implements Performer {
     let rock = 0
     let tip = this.lean
     const m = this.move
+    const steps = m?.kind === 'walk' && !this.flying && this.hopT < 0
+    this.walking += ((steps ? 1 : 0) - this.walking) * (1 - Math.exp(-dt * 21))
+    if (this.walking < 0.002) this.walking = 0
     if (m) {
       m.t = Math.min(1, m.t + dt / m.dur)
       const k = m.kind === 'walk' ? m.t : easeIO(m.t)
       this.pos.lerpVectors(m.from, m.to, k)
       if (m.kind === 'walk') {
-        lift = Math.abs(Math.sin(t * 11)) * 0.05 * this.height
-        rock = Math.sin(t * 11) * 0.1
+        const speed = Math.hypot(m.to.x - m.from.x, m.to.z - m.from.z) / m.dur
+        this.cycle = (this.cycle + dt * Math.min(2.6, speed / (0.33 * this.height))) % 1
+        const beat = this.cycle * Math.PI * 2
+        lift = (1 - Math.cos(beat * 2)) * 0.012 * this.height * this.walking
+        rock = Math.sin(beat) * 0.049 * this.walking
       } else if (m.kind === 'hop') {
         this.pos.y += bell(m.t) * m.arc
         squash = m.t < 0.15 ? 0.2 * bell(m.t / 0.3) : m.t > 0.85 ? 0.2 * bell((m.t - 0.85) / 0.3) : -0.1 * bell(m.t)
@@ -283,17 +308,7 @@ export abstract class ToyActor implements Performer {
     this.droop += (this.droopGoal - this.droop) * Math.min(1, dt * 4)
 
     // A blink every few seconds; the mouth follows their own voice (opens fast, closes a little slower).
-    this.nextBlink -= dt
-    if (this.nextBlink <= 0) {
-      this.blink = 0
-      this.nextBlink = Math.random() < 0.2 ? 0.25 : 2.2 + Math.random() * 3.5
-    }
-    let lid = 1
-    if (this.blink >= 0) {
-      this.blink += dt / 0.16
-      lid = 1 - 0.9 * bell(Math.min(1, this.blink))
-      if (this.blink >= 1) this.blink = -1
-    }
+    const lid = this.blink.update(dt)
     const target = this.voice ? speechLevel(this.voice) : 0
     this.level += (target - this.level) * (1 - Math.exp(-dt * (target > this.level ? 30 : 14)))
 
@@ -322,6 +337,8 @@ export abstract class ToyActor implements Performer {
         face,
         silly: this.sillyNow,
         moving: m ? m.kind : null,
+        cycle: this.cycle,
+        walk: this.walking,
         flap: this.flying ? Math.sin(t * 13 + this.phase) : 0,
         armsUp: this.armsUp,
         headTurn: this.headTurn,

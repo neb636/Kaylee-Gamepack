@@ -760,7 +760,7 @@ export class FloeHop implements World3D {
 
   private updatePola(dt: number, t: number) {
     const p = this.pola
-    const pose: { crouch?: number; lean?: number; stretch?: number; swim?: number; flail?: number } = {}
+    const pose: { walk?: number; crouch?: number; lean?: number; stretch?: number; swim?: number; flail?: number } = {}
     // Pebble, on her back: what he does about it.
     const ride = { cling: 0, up: 0, dry: 0 }
     switch (this.mode) {
@@ -907,7 +907,8 @@ export class FloeHop implements World3D {
           const step = Math.min(d - 1.05, 2.6 * dt)
           this.at.x += (dx / d) * step
           this.at.z += (dz / d) * step
-          p.root.position.set(this.at.x, TOP + 0.08 * Math.abs(Math.sin(t * 12)), this.at.z)
+          pose.walk = dt ? step / dt : 0
+          p.root.position.set(this.at.x, TOP, this.at.z)
           this.faceGoal = this.worldYaw(f, dx, dz)
         } else {
           p.root.position.set(this.at.x, TOP, this.at.z)

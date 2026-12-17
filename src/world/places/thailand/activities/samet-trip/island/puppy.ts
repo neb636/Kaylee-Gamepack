@@ -7,6 +7,7 @@
 import { Group, Mesh, type Vector3 } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
+import { stride } from '../../../../../engine3d/characters/gait'
 import { FaceLife } from '../../../../../engine3d/characters/face'
 import { blobShadow } from '../../../../../engine3d/geo'
 import { PUPPY } from '../cast'
@@ -33,7 +34,6 @@ export class Puppy {
   wag = 0.4
   /** Where his head looks (null: where he's going). */
   look: Vector3 | null = null
-  private phase = 0
   private trick: { kind: Trick; t: number } | null = null
   private barks: number[] = []
   private barkK = 0
@@ -121,22 +121,22 @@ export class Puppy {
 
   update(dt: number, t: number, groundY: number) {
     const rig = this.rig
-    this.life.update(dt)
     this.y = groundY
     // A hop (or a jump for joy): a little gravity.
     this.hopV -= 14 * dt
     this.hopY = Math.max(0, this.hopY + this.hopV * dt)
     if (this.hopY === 0) this.hopV = Math.max(0, this.hopV)
     const run = Math.min(1, this.speed / 4)
-    this.phase += dt * (5 + this.speed * 3.2)
-    const bounce = Math.abs(Math.sin(this.phase)) * (0.03 + run * 0.07)
+    const jump = Math.min(1, this.hopY / 0.29)
+    const spin = this.trick?.kind === 'spin'
+    stride(rig, dt, this.hopY > 0 ? 0 : spin ? 1.4 : this.speed, { jump, turn: spin ? 1 : 0 })
     // Still for a moment: he sits down to wait.
     this.stillT = this.speed < 0.2 && this.hopY === 0 ? this.stillT + dt : 0
     this.sit += ((this.stillT > 0.8 && !this.trick ? 1 : 0) - this.sit) * Math.min(1, dt * 6)
-    this.root.position.set(this.x, this.y + bounce + this.hopY, this.z)
+    this.root.position.set(this.x, this.y + this.hopY, this.z)
     this.root.rotation.set(0, this.yaw, 0)
     rig.body.position.y = -this.sit * 0.08 * rig.height
-    rig.body.rotation.x = run * 0.28 - this.sit * 0.12
+    rig.body.rotation.x = run * 0.06 - this.sit * 0.12
     // Breathing (a pant when he's run): the body swells a little.
     const pant = 0.012 + run * 0.02
     rig.body.scale.set(1 + Math.sin(t * (6 + run * 8)) * pant, 1 - Math.sin(t * (6 + run * 8)) * pant * 0.6, 1)
@@ -146,9 +146,8 @@ export class Puppy {
       rig.tail.rotation.y = Math.sin(t * (9 + w * 9)) * (0.35 + w * 0.5)
       rig.tail.rotation.x = -0.2 - run * 0.3
     }
-    // Paws: swing with the trot, out to the sides when he sits.
-    rig.armL.rotation.x = Math.sin(this.phase) * 0.9 * run
-    rig.armR.rotation.x = -Math.sin(this.phase) * 0.9 * run
+    // Paws up off the sand while he waits.
+    if (rig.legL && rig.legR) rig.legL.rotation.x = rig.legR.rotation.x = this.sit * -1.08
     rig.armL.rotation.z = this.sit * 0.3
     rig.armR.rotation.z = -this.sit * 0.3
     // The head: looks where he's going, or back at her (turns up to ~100°, the body does the rest).
@@ -158,6 +157,7 @@ export class Puppy {
       const a = wrapAngle(Math.atan2(this.look.x - this.x, this.look.z - this.z) - this.yaw)
       hy = Math.max(-1.75, Math.min(1.75, a))
       hx = -0.1
+      this.life.watch(hy - rig.head.rotation.y * 0.7, 0.18)
     }
     // Barking: the head lifts and the mouth opens for each woof.
     this.barks = this.barks.map((b) => b - dt).filter((b) => b > -0.16)
@@ -167,10 +167,10 @@ export class Puppy {
     rig.head.rotation.y += (hy - rig.head.rotation.y) * Math.min(1, dt * 7)
     rig.head.rotation.x += (hx - rig.head.rotation.x) * Math.min(1, dt * 10)
     rig.head.rotation.z = Math.sin(t * 1.3) * 0.06
-    if (!rig.open) {
-      rig.talk.visible = this.barkK > 0.2
-      rig.mouth.visible = !rig.talk.visible
-    } else rig.mouth.scale.set(1 + this.barkK * 0.2, 1 + this.barkK * 1.2, 1)
+    if (this.barkK > 0.04) this.life.gesture('surprised', this.barkK)
+    else if (this.trick || jump) this.life.gesture('delighted', this.trick ? 1 : jump)
+    else if (this.look) this.life.gesture('curious', 0.59 * this.sit)
+    this.life.update(dt)
     // A trick (a poke): chase his tail round twice, roll over, or a big hop.
     if (this.trick) {
       const tr = this.trick

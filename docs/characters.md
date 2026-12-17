@@ -38,7 +38,7 @@ puppet. For a critter, `<Buddy img voice>` brings a flat sprite to life (breathi
 `characters/face.ts` blinks, looks at her and opens the mouth with the voice. Every 3D country uses it. Ease into each
 pose (lean, settle); never jump between poses in one frame.
 
-- Thailand's family are described in `places/thailand/characters/looks.ts`. **Kaylee and Mom are modelled** vinyl toys
+- Thailand's family are described in `places/thailand/characters/looks.ts`. **Kaylee, Mom and Dad are modelled** vinyl toys
   split into the same rig (`docs/3d-models.md`); the rest are code-built, some with sculpted heads (`fox.ts`,
   `buffalo.ts`, `hair.ts`). The pelican and the hornbill are whole builds of their own (`pelican.ts`, `hornbill.ts`,
   2026-12-13, from the user's pictures): body, wings, tail and clothes cut to fit, so the generic outfit code skips
@@ -58,8 +58,8 @@ pose (lean, settle); never jump between poses in one frame.
   not paint: the tee hangs straight from the shoulders to an open hem (up over the tail at the back), sleeves and
   shorts are open tubes with the limb inside (`hemmed`). Robots skip audio, so to film a mouth set
   `window.__kayleeMouth = (voice) => [level, tone]` (`sdk/speech.ts`).
-  A tortoise look with `sculpted: true` is built whole in `tortoise.ts` (2026-12-13, from the user's picture; only the
-  Great Wall's tortoise so far, Grandma Taeng keeps the plain one until the user approves it): a bare body that wears
+  A tortoise look with `sculpted: true` is built whole in `tortoise.ts`. The Great Wall's tortoise and Grandma
+  Taeng both use the sculpted rig. It has a bare body that wears
   the rig's own outfits with the shell outside them, colored by the look (`fur`, `light`, `dark`, `ear`), with its own
   `eye` props on the look.
 - **Hens** use the bare rig in `hen.ts`. Set `species: 'hen'` and choose `fur` (down), `light` (neck feathers),
@@ -116,13 +116,27 @@ pose (lean, settle); never jump between poses in one frame.
 - **New characters should look better than the ones already in the lab**, not match them: put a new one in a lineup
   with the best of the existing cast and fix what looks weaker. Polish within the look (`docs/3d.md`: toon bands):
   silhouette, proportions, shapes, where the bands fall, color.
-- **Expressions** use the shared eyes and the actor's existing `FaceLife`. Try
-  `#/world/characters/patient-puppy?expression=worried&shot=face&zoom=1.35` in **Faces**, adjust strength,
-  play the sequence or download the labelled sheet. Cue `member.life.express('curious', 0.7, x, y)` before
-  the usual update. Gaze leads the brows and mouth, with x and y from −1 to 1 (right and up when facing us).
-  Each cue holds until the next, including `express('neutral')`. `engine3d/characters/expressions.ts` lists the
-  poses. `lids.ts` moves the painted eyes, `mouth.ts` shapes ordinary smiles, grins and foal muzzles, and
-  hinged jaws keep speaking. Custom muzzles keep their own mouth. See the `expressions` skill for staging.
+- **Walking.** In the character lab open
+  `#/world/characters/kaylee?pace=walk&yaw=58&look=sneakers&slow=1`. Switch between Still, Walk and Run,
+  then wave or try a face while moving. The lab uses the game's `stride(rig, dt, speed, options)` in
+  `engine3d/characters/gait.ts`. Pass actual horizontal distance per second. Pass zero at rest and when
+  carried, seated or sliding. `turn` banks the body, `arms: 0` keeps hands free for a prop, and `jump`
+  tucks the legs through an arc. The game owns the path and root. Use `rig.gait?.contact` once after the
+  update for footprints or sounds (−1 left, +1 right, zero between steps).
+  For a new merged animal wrap each leg's pieces in `const finish = beginLeg(side, main, plain)` and
+  `finish()`, including claws, socks and cuffs. Call `bindLegs(torso, main, plain)` after `solidMix`.
+  The knee bends in the existing mesh. Check the sole from the side at contact, toe-off and full lift.
+- **Expressions.** Open `#/world/characters/patient-puppy?expression=worried&shot=face&zoom=1.35`
+  in **Faces**, adjust strength, play the sequence or download the labelled sheet. A story cue such as
+  `member.life.express('curious', 0.7, x, y)` holds until the next one. Release with `express('neutral')`.
+  For a gesture, call `life.gesture('wink', strength)` just on the frames of that gesture, before the usual
+  update. A story cue takes priority. Look at moving objects with `life.watch(x, y)` each frame, from
+  −1 to 1 (right and up when facing us). The eyes lead the head, brows and mouth. Speech keeps playing
+  through the expression. See `expressions.ts`, `mouth.ts` and the `expressions` skill.
+- **Blinking.** `FaceLife` runs the blink clock. On a separate pair from `toyEyes`, keep a `Blink` per
+  face and call `setLids(eyes, blink.update(dt))`. `aperture(eyes)` reads the current opening for a glint
+  or a squint. Leave the eye group's scale alone. The eyelids and lash line travel over the curved
+  surface in `lids.ts`. Tiny ink eyes use `InkLids` to close on a curve.
 - **Eyes and brows: use `engine3d/characters/eyes.ts` for every new character.** Never build eyes or brows per
   character. Set them on the look: `eye: { style, color, width, height, iris, irisX, pupil, irisY, hood, cheek, tilt, spacing, y, lashes, brow }` (`EyeProps` in
   `look.ts`, `eye: {}` inherits the species default). The two styles are `painted` (the modelled Kaylee's, iris toward
@@ -147,7 +161,7 @@ pose (lean, settle); never jump between poses in one frame.
   - For a new hand-built head, put its starting props in `pairs` in `engine3d/characters/toyEyes.ts`. Call `toyEyes`
     after adding the head's solids and before attaching moving parts. It returns the group to blink. Pass the lab's
     eye overrides through the real builder. The lab's Face camera uses the eye positions even on a long-necked bird.
-    The three modelled unicorns keep their eyes in the models. **These keep their own simple ink eyes** (the user's
+    See `docs/3d-models.md` for the three unicorns. **These keep their own simple ink eyes** (the user's
     pick, 2026-12-12): the bay's nine stickers, Jip, Nari, the seals, skuas and humpback of Penguin Slide, and Canada's
     deer, bison, beluga and orca. Don't move them to `toyEyes`.
   - **Buffalo default to Uncle Bird's eyes, or BB's on a look with `lashes`** (2026-12-12, the user's pick): painted,

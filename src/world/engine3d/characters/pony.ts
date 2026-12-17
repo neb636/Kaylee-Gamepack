@@ -2,6 +2,7 @@
 // pony needs only `species: 'pony'`, its colors (`fur`, `light`, `dark` hooves, `ear`, `mane`) and its clothes.
 // Face and mane in head radii, body and tail in heights. The coat fits inside the standard outfits, and all the markings
 // are in the skin.
+import { beginLeg } from './legs'
 import { CatmullRomCurve3, Color, MathUtils, TubeGeometry, Vector3, type BufferGeometry } from 'three'
 import { bake, P, sculpt, type V3 } from '../geo'
 import type { Frame } from './animal'
@@ -197,6 +198,7 @@ export function ponyBody(look: Look, round: V3) {
     ).scale(...round),
   ]
   for (const s of [-1, 1]) {
+    const endLeg = beginLeg(s, torso)
     const x = s * 0.085 * (1 + (round[0] - 1) * 0.7)
     torso.push(
       sculpt(fur, 28, (p) => {
@@ -208,6 +210,7 @@ export function ponyBody(look: Look, round: V3) {
         p.set(x + s * 0.01 + 0.075 * p.x, 0.04 + 0.04 * Math.sign(p.y) * Math.abs(p.y) ** 0.65, 0.023 + 0.093 * p.z)
       }),
     )
+    endLeg()
   }
   const tail = [
     lock(

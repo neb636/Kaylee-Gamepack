@@ -6,6 +6,7 @@
 import { Group } from 'three'
 import { bell, clamp, span } from '../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
+import { stride } from '../../../../engine3d/characters/gait'
 import { FaceLife } from '../../../../engine3d/characters/face'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../engine3d/geo'
@@ -88,10 +89,14 @@ export class Maple {
     return this.hopT >= 0
   }
 
-  /** `walk` is how fast she's walking (m/s): she bobs and waddles and her arms swing. `up`: she's off the ground (on a
+  /** `walk` is how fast she's walking (m/s): her paws plant and her arms swing. `up`: she's off the ground (on a
    *  ball), so her shadow hides. */
   update(dt: number, t: number, walk: number, up = false) {
     const { body, head, armL, armR, tail } = this.rig
+    this.life.watch(this.lookYaw * 1.6 - head.rotation.y, this.patT >= 0 ? -0.8 : 0)
+    if (this.cheerT >= 0 || this.giggleT >= 0) this.life.gesture('delighted')
+    else if (this.waveT >= 0) this.life.gesture('wink', bell(this.waveT / WAVE_S))
+    else if (this.patT >= 0) this.life.gesture('focused', 0.45)
     this.life.update(dt)
     const step = (v: number, max: number) => (v >= 0 ? (v + dt > max ? -1 : v + dt) : v)
     this.waveT = step(this.waveT, WAVE_S)
@@ -112,14 +117,15 @@ export class Maple {
       sq = p < 0.2 ? bell(p / 0.4) * 0.18 : p > 0.78 ? bell((p - 0.78) / 0.44) * 0.15 : -0.1 * bell(air)
     }
     const going = clamp(walk / 2)
-    const bob = Math.abs(Math.sin(t * 11)) * 0.06 * going
+    const busy = this.patT >= 0 || this.waveT >= 0 || this.cheerT >= 0 || this.drumming
+    stride(this.rig, dt, this.hopT >= 0 || up ? 0 : walk, { arms: busy ? 0 : 1, jump: y / 0.42 })
     const breathe = Math.sin(t * 2.2) * 0.02
     // Patting a snowball: she leans over it.
-    const lean = this.patT >= 0 ? bell(this.patT / PAT_S) * 0.35 : going * 0.12
-    body.position.y = y + bob
+    const lean = this.patT >= 0 ? bell(this.patT / PAT_S) * 0.35 : 0
+    body.position.y = y
     body.scale.set(1 + sq * 0.6, 1 - sq + breathe, 1 + sq * 0.6)
     const giggle = this.giggleT >= 0 ? Math.sin(this.giggleT * 26) * 0.12 * (1 - this.giggleT / GIGGLE_S) : 0
-    body.rotation.set(lean, 0, giggle + Math.sin(t * 11) * 0.06 * going)
+    body.rotation.set(lean, 0, giggle)
 
     // The head: looks where she's told (the ball being rolled), tips back to cheer, giggles the other way.
     const cheer = this.cheerT >= 0 ? Math.min(1, bell(this.cheerT / CHEER_S) * 2) : 0
@@ -128,7 +134,7 @@ export class Maple {
     head.rotation.z = -giggle * 1.4 + Math.sin(t * 0.9) * 0.05
 
     // Arms (armR is on +x: raising it is +z; forward is -x): hang, swing, wave, cheer, pat, drum.
-    let lx = Math.sin(t * 11) * 0.6 * going
+    let lx = 0
     let rx = -lx
     let lz = -0.15
     let rz = 0.15
@@ -168,7 +174,7 @@ export class Maple {
     if (tail) {
       const slap = this.slapT >= 0 ? -bell(span(this.slapT, 0, 0.3)) * 1.2 + bell(span(this.slapT, 0.3, 0.55)) * 0.35 - bell(span(this.slapT, 0.55, SLAP_S)) * 0.1 : 0
       tail.rotation.x = slap - sq * 0.8 + Math.sin(t * 3) * 0.05
-      tail.rotation.y = Math.sin(t * 1.7) * 0.12 * (1 - going) + Math.sin(t * 11) * 0.2 * going
+      tail.rotation.y = Math.sin(t * 1.7) * 0.12 * (1 - going)
     }
   }
 

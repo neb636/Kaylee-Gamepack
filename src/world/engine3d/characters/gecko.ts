@@ -3,6 +3,7 @@
 // lifted just off the same surface as the skin.
 // Body coordinates are in heights H (body-local, feet at 0), head coordinates in head radii R from the head's middle
 // (head-local: the pivot is the bottom of the neck), arm coordinates in H from the shoulder pivot (the arm hangs -y).
+import { beginLeg } from './legs'
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Matrix4, Vector3 } from 'three'
 import { P, sculpt, type V3 } from '../geo'
 import type { Look } from './look'
@@ -355,6 +356,7 @@ export function geckoBody(look: Look) {
     plain.push(spot(body, u, v, (0.0045 + rnd() * 0.0035) * H, look.dark, 0.0012 * H, 1 + rnd() * 0.25, rnd() * Math.PI))
   }
   for (const s of [-1, 1]) {
+    const endLeg = beginLeg(s, outlined, plain)
     const leg = legSurf(H, s)
     outlined.push(loft(leg, 30, 30, flat(look.fur)))
     for (const [t, v] of [[0.34, 0.05], [0.44, 0.93], [0.52, 0.12]]) plain.push(spot(leg, t, s > 0 ? v : 0.5 - v, 0.0058 * H, look.dark, 0.0012 * H, 1.15, t * 9))
@@ -366,6 +368,7 @@ export function geckoBody(look: Look) {
       const dir = new Vector3(Math.sin(turn), -0.04, Math.cos(turn)).normalize()
       digit(look.fur, claw, new Vector3((s * 0.087 + k * 0.018) * H, 0.027 * H, (0.082 - Math.abs(k) * 0.008) * H), dir, 0.055 * H, 0.023 * H, outlined)
     }
+    endLeg()
   }
   const o = look.outfit
   if (o) {
@@ -377,7 +380,11 @@ export function geckoBody(look: Look) {
     if (o.shorts) {
       // Shorts: a roomy seat (its waist is under the top's hem) and two short wide legs, open at the hem.
       outlined.push(loft(bodySurf(H, (y) => 0.9 + 0.185 * smooth(0.285, 0.25, y)), 70, 60, flat(o.shorts)))
-      for (const s of [-1, 1]) outlined.push(loft(hemmed(shortsLeg(H, s, 1), shortsLeg(H, s, 0), 0.2), 50, 36, cloth(o.shorts)))
+      for (const s of [-1, 1]) {
+        const endLeg = beginLeg(s, outlined)
+        outlined.push(loft(hemmed(shortsLeg(H, s, 1), shortsLeg(H, s, 0), 0.2), 50, 36, cloth(o.shorts)))
+        endLeg()
+      }
     }
     // The neck: a tee's ribbed band, lower in front; a polo, shirt or blouse has a fuller collar.
     const collar = o.kind === 'polo' || o.kind === 'shirt' || o.kind === 'blouse'

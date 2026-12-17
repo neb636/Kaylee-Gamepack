@@ -6,10 +6,11 @@
 //
 // Everything here turns groups of its own, slipped between the rig's pivots and their parents (`layer`), so it adds
 // to whatever a scene is doing with the head and arms (a look, a wave, a droop) and never fights it.
+import { aperture, setLids } from './blink'
 import { Euler, Group, Vector3, type Object3D } from 'three'
 
 /** Puts a group between `child` and its parent that turns about `pivot` (the parent's space). `set` turns it. */
-function layer(child: Object3D, pivot: Vector3) {
+export function layer(child: Object3D, pivot: Vector3) {
   const g = new Group()
   child.parent!.add(g)
   g.add(child)
@@ -26,7 +27,7 @@ function layer(child: Object3D, pivot: Vector3) {
 }
 
 /** A value on a spring: it chases `goal` and overshoots a little (`bounce` 0 none .. 1 a lot), `speed` how fast. */
-class Spring {
+export class Spring {
   x = 0
   private v = 0
   constructor(private speed: number, private bounce = 0.35) {}
@@ -74,7 +75,7 @@ export interface TalkParts {
   armL: Group
   armR: Group
   tail: Group | null
-  /** Squashed to blink: they widen a touch on a loud syllable. */
+  /** The lids widen a touch on a loud syllable. */
   eyes: Group
   /** Lifts a brow (0 left, 1 right) by a distance on the head. */
   brow?: (side: 0 | 1, up: number) => void
@@ -185,7 +186,7 @@ export function talker(p: TalkParts): Talker {
       const pitch = nod.to(-0.1 * Math.max(0, k) * (0.5 + 0.5 * lively), dt)
       head.set(pitch, turn.to(g.turn * act, dt), tilt.to(g.tilt * act, dt))
       // The eyes open a touch wider and the brows go up on a loud syllable; the brow on the side they tip to more.
-      p.eyes.scale.y *= 1 + 0.07 * accent * lively
+      setLids(p.eyes, aperture(p.eyes) * (1 + 0.07 * accent * lively))
       if (p.brow) {
         const up = (0.018 * on + 0.05 * accent) * (0.4 + 0.6 * lively) * p.R
         p.brow(0, up * (g.tilt < 0 ? 1.25 : 0.85))

@@ -6,7 +6,9 @@
 // A goose pulls the silly faces in its own style (ToyPose.silly, engine3d/characters/face.ts): its little side eyes go
 // huge with pin pupils (dazzled), ringed and turning (dizzy), crossed toward the bill, one up and one down with drips
 // (soaked), or one squeezed shut under pink foam (sudsy). Gus pulls them at the rink as the team grows.
-import { Group, Vector3, type Object3D } from 'three'
+import { Group, Matrix4, Vector3, type Object3D } from 'three'
+import { clamp, smooth } from '../../../../sdk'
+import { beginLeg, bindLegs, Leg } from '../../../engine3d/characters/legs'
 import type { Silly } from '../../../engine3d/characters/face'
 import { toyEyes, type EyePatch } from '../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../engine3d/dispose'
@@ -35,6 +37,9 @@ export interface GooseOpts {
 
 export class Goose extends ToyActor {
   private neck = new Group()
+  private feet: Leg[] = []
+  private floor = new Matrix4()
+  private stepping = false
   private eyes: Group
   private bill = new Group()
   private wingL = new Group()
@@ -53,19 +58,27 @@ export class Goose extends ToyActor {
     super(o.height ?? 0.95, o.voice)
     const H = this.height
     // The body: a fat egg lying a little forward, a cream chest and rump, a stubby tail, black feet.
-    this.body.add(
-      solid(
-        merge([
-          P.sphere(0.27 * H, BODY, { at: [0, 0.3 * H, -0.03 * H], scale: [1, 0.88, 1.22] }, 18),
-          P.sphere(0.2 * H, CHEST, { at: [0, 0.27 * H, 0.13 * H], scale: [1, 0.95, 0.9] }, 14),
-          P.sphere(0.13 * H, CHEST, { at: [0, 0.25 * H, -0.27 * H], scale: [1, 0.8, 1] }, 10),
-          P.cone(0.1 * H, 0.2 * H, BLACK, { at: [0, 0.34 * H, -0.38 * H], rot: [-1.9, 0, 0], scale: [1.2, 1, 0.5] }, 8),
-          ...[-1, 1].map((s) => P.sphere(0.075 * H, BLACK, { at: [s * 0.1 * H, 0.03 * H, 0.05 * H], scale: [1, 0.4, 1.5] }, 10)),
-          ...[-1, 1].map((s) => P.cyl(0.025 * H, 0.03 * H, 0.1 * H, BLACK, { at: [s * 0.1 * H, 0.08 * H, 0] }, 6)),
-        ]),
-        bag,
-      ),
-    )
+    const pieces = [
+      P.sphere(0.27 * H, BODY, { at: [0, 0.3 * H, -0.03 * H], scale: [1, 0.88, 1.22] }, 18),
+      P.sphere(0.2 * H, CHEST, { at: [0, 0.27 * H, 0.13 * H], scale: [1, 0.95, 0.9] }, 14),
+      P.sphere(0.13 * H, CHEST, { at: [0, 0.25 * H, -0.27 * H], scale: [1, 0.8, 1] }, 10),
+      P.cone(0.1 * H, 0.2 * H, BLACK, { at: [0, 0.34 * H, -0.38 * H], rot: [-1.9, 0, 0], scale: [1.2, 1, 0.5] }, 8),
+    ]
+    for (const side of [-1, 1]) {
+      const endLeg = beginLeg(side, pieces)
+      const x = side * 0.1 * H
+      pieces.push(P.sphere(0.075 * H, BLACK, { at: [x, 0.03 * H, 0.05 * H], scale: [1, 0.4, 1.5] }, 10))
+      pieces.push(P.cyl(0.025 * H, 0.03 * H, 0.14 * H, BLACK, { at: [x, 0.1 * H, 0] }, 8, 8))
+      endLeg()
+    }
+    const trunk = solid(merge(pieces), bag)
+    bindLegs(trunk, pieces, [])
+    for (const side of [-1, 1]) {
+      const leg = new Leg(new Vector3(side * 0.1 * H, 0.155 * H, 0), 0.05 * H, false, -0.72)
+      leg.bind(trunk, side)
+      this.feet.push(leg)
+    }
+    this.body.add(trunk)
     // The wings, folded along the sides (pivots at the shoulders).
     for (const [g, s] of [
       [this.wingL, -1],
@@ -199,7 +212,22 @@ export class Goose extends ToyActor {
     // pulls a silly face.
     this.neck.rotation.set(p.nod + sad * 0.5 - wow * 0.15 - silly * 0.1 + (p.moving === 'glide' ? 0.25 : 0) + p.talk * 0.06 * Math.sin(t * 20), p.headTurn + 0.25 * p.shake, 0.12 * p.wave - 0.2 * p.shake + happy * 0.12 * Math.sin(t * 9) + silly * 0.09 * Math.sin(t * 16))
     this.neck.scale.y = 1 + wow * 0.12 + silly * 0.06 + 0.01 * p.breath
-    this.eyes.scale.y = Math.min(p.lid, 1 - sad * 0.4 - happy * 0.6) * (1 + wow * 0.25)
+    this.emote(this.eyes, p, dt)
+    if (p.walk || this.stepping) {
+      this.stepping = p.walk > 0
+      this.body.updateMatrix()
+      if (p.walk) this.floor.copy(this.body.matrix).invert()
+      else this.floor.identity()
+      for (let i = 0; i < 2; i++) {
+        const phase = (p.cycle + 0.5 * i) % 1
+        const air = clamp((phase - 0.53) / 0.47)
+        const up = Math.sin(Math.PI * air)
+        const z = 0.33 * (0.265 - phase + smooth(air))
+        const pitch = 0.28 * up * Math.cos(air * Math.PI)
+        this.feet[i].pose(this.floor, z * p.walk * this.height, 0.057 * up * up * this.height * p.walk, pitch * p.walk, (pitch > 0 ? 0.14 : -0.03) * this.height)
+      }
+      this.neck.rotation.z -= this.body.rotation.z * 0.73
+    }
     this.bill.rotation.x = Math.max(p.talk, wow * 0.6, happy * 0.4, p.silly === 'dazzled' || p.silly === 'dizzy' ? 0.55 : 0) * 0.7
     // The wings: folded; up for a cheer, the right one for a wave, beating in the air, out a little while skating.
     const out = p.moving === 'glide' ? 0.35 : 0

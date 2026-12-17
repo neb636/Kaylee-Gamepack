@@ -29,10 +29,23 @@ const lips = /* glsl */ `
   diffuseColor.rgb = mix(lip, inside, (1.0 - smoothstep(-aa, aa, d)) * smoothstep(0., 0.025, uMouth.z));
 `
 
-export function expressiveMouth(head: Group, surface: Mesh, mouth: Group, talk: Group, R: number, style: 'smile' | 'pony' | 'grin', bag: Bag) {
+export function expressiveMouth(head: Group, surface: Mesh, mouth: Group, talk: Group, R: number, style: 'smile' | 'pony' | 'grin' | 'child' | 'model' | 'tortoise', bag: Bag, origin = mouth.position) {
   const open = style === 'grin'
-  const { x, y } = mouth.position
-  const geo = skin([surface.geometry], { x, y, b: R, reach: 0.38, yaw: 0 }, R * 0.007, false, mouth.position)
+  // The tortoise's smile wraps nearly halfway around the snout.
+  const wide = style === 'tortoise'
+  if (wide) R *= 1.64
+  const { x, y } = origin
+  const geo = skin([surface.geometry], { x, y, b: R, reach: 0.38, yaw: 0 }, R * (style === 'child' ? 0.025 : 0.007), false, origin)
+  // Bridge the little unicorn's sculpted smile dimples. The tongue
+  // and lower lip need one continuous surface even on a tight profile.
+  if (style === 'child') {
+    const pos = geo.attributes.position
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i)
+      pos.setZ(i, Math.max(pos.getZ(i), 0.005 - 3 * x * x + 0.38 * y - 7 * y * y))
+    }
+    geo.computeVertexNormals()
+  }
   const material = bag.add(new MeshToonMaterial({ gradientMap: toonGradient(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }))
   const shape = new Vector4()
   material.defines = { USE_UV: '' }
@@ -47,18 +60,19 @@ export function expressiveMouth(head: Group, surface: Mesh, mouth: Group, talk: 
 
   return (p: ExpressionPose, strength: number, voice: number, tone: number) => {
     // The original poses take over at rest. FaceLife sets the talking pose before we get here.
-    mesh.visible = strength > 0.003
+    mesh.visible = strength > 0.003 || style === 'child' || voice > 0.012
     if (!mesh.visible) {
       if (open) mouth.visible = true
       return
     }
     mouth.visible = talk.visible = false
     const rest = 1 - strength
-    const width = p.width + rest * (open ? 0.215 : style === 'pony' ? 0.23 : 0.075)
-    const curl = p.curl + rest * (open ? 0 : 0.075)
-    const jaw = p.jaw + (open ? rest : 0)
+    const homeWidth = wide ? 0.33 : style === 'child' || style === 'model' ? 0.156 : open ? 0.215 : style === 'pony' ? 0.23 : 0.075
+    const width = p.width + rest * homeWidth
+    const curl = p.curl + rest * (open ? 0 : wide ? 0.09 : 0.075)
+    const jaw = p.jaw + rest * (open ? 1 : style === 'child' ? 0.49 : 0)
     // An "oo" draws the corners in. An "ee" pulls them apart. Leave room for syllables in a big grin.
-    const speaking = voice * (1.16 - 0.55 * tone)
-    shape.set(width * (1 + (tone - 0.5) * 0.65 * voice), curl, 0.12 * (jaw + speaking * (1 - jaw * 0.55)), (style === 'smile' ? rest * 0.036 : 0) + 0.032 * speaking)
+    const speaking = voice * (wide ? 0.68 : 1) * (1.16 - 0.55 * tone)
+    shape.set((width + (style === 'smile' ? 0.09 * voice : 0)) * (1 + (tone - 0.5) * (wide ? 0.22 : 0.65) * voice), curl, 0.12 * (jaw + speaking * (1 - jaw * 0.55)), (style === 'smile' ? rest * 0.036 : 0) + 0.032 * speaking)
   }
 }

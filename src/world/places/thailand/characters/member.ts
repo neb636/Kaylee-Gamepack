@@ -1,6 +1,7 @@
 // A family member in Agong's house: their toy animal (engine3d/characters/animal.ts, looks.ts) standing, sitting or
 // lying at their spot, breathing and blinking, turning their head to look at Kaylee when she comes near, waving and
 // hopping when she says hi, and moving their mouth when their voice plays (engine3d/characters/face.ts).
+import { stride } from '../../../engine3d/characters/gait'
 import { Group, Vector3 } from 'three'
 import { bell, clamp, span } from '../../../../sdk'
 import type { Bag } from '../../../engine3d/dispose'
@@ -47,8 +48,10 @@ export class Member implements Character {
   private waving = -1
   private look: Vector3 | null = null
   private headYaw = 0
+  private headPitch = 0
   private phase = Math.random() * 10
   private baseY: number
+  private last = new Vector3(Infinity, 0, 0)
   /** Glued to their phone (the big cousins): head down at the screen, both hands on it, never looking up for long. */
   onPhone: boolean
   /** Time into putting the phone down (-1: not doing it). */
@@ -187,10 +190,20 @@ export class Member implements Character {
     this.look = null
   }
 
-  update(dt: number, t: number) {
+  update(dt: number, t: number, treadmill?: number) {
+    // Trips move members in their parent's frame, either by place() or along
+    // a path. Ignore cuts, rides, hops and the small jitter of a resting crowd.
+    const p = this.root.position
+    const speed = dt > 0 ? Math.hypot(p.x - this.last.x, p.z - this.last.z) / dt : 0
+    this.last.copy(p)
+    const walking = this.pose === 'stand' && speed > 0.08 && speed < 7 && this.reaction?.kind !== 'hop'
+    const hop = this.reaction?.kind === 'hop' ? (this.reaction.t + dt) / 0.55 : 0
+    const jump = this.pose === 'stand' ? bell(span(hop, 0.2, 0.85)) : 0
+    stride(this.chibi, dt, treadmill ?? (walking ? speed : 0), {
+      arms: this.onPhone ? 0 : this.waving >= 0 ? 0.3 : 1, jump,
+    })
     const { body, head, armR } = this.chibi
     const lying = this.pose === 'lie'
-    this.life.update(dt)
     this.wind.update(this.chibi, dt, t)
     // A modelled toy's ears tuck under a hat on its head (anything there with `userData.hidesEars`).
     if (this.chibi.ears) {
@@ -220,15 +233,24 @@ export class Member implements Character {
       armR.rotation.set(-1.2 * (1 - up), 0, -0.75 * (1 - up) + up * (2.3 + Math.sin(p * Math.PI * 7) * 0.35))
       if (p >= 1) this.phoneWaving = -1
     }
-    // A wave: the right arm swings up and waves side to side, then comes down.
+    // Lead with the face, then the shoulder. Rest the arm on the last
+    // beat so a second tap can go straight into another greeting.
+    let greet = 0
     if (this.waving >= 0) {
       this.waving += dt / 1.5
       const p = Math.min(1, this.waving)
       const up = span(p, 0, 0.15) * (1 - span(p, 0.8, 1))
+      greet = bell(p)
+      this.life.gesture('wink', span(p, 0.17, 0.27) * (1 - span(p, 0.4, 0.53)))
       if (this.chibi.wave) this.chibi.wave(p)
-      else armR.rotation.z = up * (2.5 + Math.sin(p * Math.PI * 7) * 0.35)
+      else {
+        const beat = Math.sin(p * Math.PI * 7)
+        armR.rotation.set(-0.25 * greet, -0.13 * up * beat, up * (2.38 + beat * 0.34))
+      }
+      head.rotation.z = 0.13 * greet
       if (p >= 1) {
-        armR.rotation.z = 0
+        armR.rotation.set(0, 0, 0)
+        head.rotation.z = 0
         this.waving = -1
       }
     }
@@ -236,24 +258,35 @@ export class Member implements Character {
     const breath = 1 + Math.sin(t * 2.6 + this.phase) * 0.018
     body.scale.set(1 / Math.sqrt(breath), breath, 1 / Math.sqrt(breath))
     // Look at Kaylee (head only, within a comfortable turn). Phone people only look up for a moment when she says hi.
-    let want = 0
+    let want = 0, pitch = 0
     this.glance = Math.min(1, this.glance + dt / 1.1)
     const up = this.onPhone ? bell(this.glance) : 1
     if (this.look && !lying && up > 0.05) {
       this.root.worldToLocal(tmp.copy(this.look))
       want = clamp(Math.atan2(tmp.x, tmp.z), -1.0, 1.0)
+      const dy = head.position.y + this.chibi.face.headY - tmp.y
+      pitch = clamp(Math.atan2(dy, Math.hypot(tmp.x, tmp.z)), -0.31, 0.32)
+      this.life.watch(want * 1.65 - this.headYaw * 1.09, 1.22 * this.headPitch - pitch * 2.55)
+    } else if (this.onPhone) {
+      this.life.watch(0, -0.85 * (1 - up))
     }
     this.headYaw += (want - this.headYaw) * (1 - Math.exp(-dt * 6))
     head.rotation.y = this.headYaw * up
     if (this.onPhone) head.rotation.x = 0.45 * (1 - up) + Math.sin(t * 1.3 + this.phase) * 0.02
+    else if (!lying && !this.leaning && this.phoneDown < 0 && (this.look || this.headPitch)) {
+      this.headPitch += (pitch - this.headPitch) * (1 - Math.exp(-dt * 6))
+      if (Math.abs(this.headPitch) < 0.0001) this.headPitch = 0
+      head.rotation.x = this.headPitch
+    }
     // Reactions.
     let y = 0
     if (this.reaction) {
       const r = this.reaction
       r.t += dt
       if (r.kind === 'hop') {
-        const p = r.t / 0.55
+        const p = hop
         const crouch = bell(span(p, 0, 0.22))
+        this.life.gesture(p < 0.37 ? 'surprised' : 'delighted', p < 0.37 ? span(p, 0.04, 0.22) * 0.8 : 1)
         const air = span(p, 0.2, 0.85)
         const land = bell(span(p, 0.82, 1))
         y = lying ? 0 : bell(air) * 0.28 * this.height
@@ -264,6 +297,7 @@ export class Member implements Character {
         if (p >= 1) this.reaction = null
       } else {
         const p = r.t / 0.6
+        this.life.gesture('delighted', span(p, 0, 0.24) * (1 - span(p, 0.62, 1)))
         body.rotation.z = Math.sin(p * Math.PI * 6) * 0.14 * (1 - p)
         if (p >= 1) {
           body.rotation.z = 0
@@ -271,6 +305,7 @@ export class Member implements Character {
         }
       }
     }
+    this.life.update(dt)
     this.root.position.y = this.baseY + y
   }
 }

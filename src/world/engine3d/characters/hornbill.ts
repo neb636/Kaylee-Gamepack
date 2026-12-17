@@ -3,6 +3,7 @@
 // tail that points down and back, a round dark head with a spiky crest swept back and shaggy feathers at the nape, and
 // the big curved bill (gold along its ridge, deep orange at the tip) that opens on a hinge when she talks.
 // Body coordinates are in body heights H, the head's in head radii R.
+import { beginLeg } from './legs'
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, TubeGeometry, Vector3 } from 'three'
 import { bake, P, sculpt, type PartOpts, type V3 } from '../geo'
 import { painted } from './fox'
@@ -105,6 +106,7 @@ export function hornbillBody(look: Look) {
   // Thin legs out of feathered thighs, and feet with three toes forward and one back.
   const leg = look.ear ?? mix(look.dark, look.fur, 0.48)
   for (const s of [-1, 1]) {
+    const endLeg = beginLeg(s, main)
     const x = s * 0.066
     main.push(P.sphere(0.052 * H, look.fur, { at: [x * H, 0.162 * H, -0.004 * H], scale: [1, 1.15, 1.05] }, 24))
     main.push(P.capsule(0.0175 * H, 0.1 * H, leg, { at: [x * H, 0.078 * H, -0.004 * H] }))
@@ -114,6 +116,7 @@ export function hornbillBody(look: Look) {
       main.push(P.capsule(0.0165 * H, len * H, leg, { at: [(x + Math.sin(a + s * 0.1) * (len / 2 + 0.012)) * H, 0.0175 * H, Math.cos(a + s * 0.1) * (len / 2 + 0.012) * H], rot: [Math.PI / 2, 0, -(a + s * 0.1)] }))
     }
     main.push(P.capsule(0.015 * H, 0.03 * H, leg, { at: [x * H, 0.017 * H, -0.035 * H], rot: [Math.PI / 2, 0, 0] }))
+    endLeg()
   }
 
   const o = look.outfit

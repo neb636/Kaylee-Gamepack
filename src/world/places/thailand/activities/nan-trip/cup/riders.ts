@@ -5,6 +5,7 @@
 // standing (the podium) their arms rest at their sides. Either way they hop when tapped or bumped and wave when they
 // win. Grandma Taeng naps at the wheel on the grid (her head drops, her eyes close, she sways). A bee buzzes round Moon
 // the whole time and now and then she swats at it.
+import { aperture, setLids } from '../../../../../engine3d/characters/blink'
 import { Group, type Object3D } from 'three'
 import { bell, clamp } from '../../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
@@ -93,7 +94,7 @@ export function buildRider(bag: Bag, id: RivalId): Rider {
       head.rotation.z = Math.sin(t * 2.1 + sway) * 0.05 * (1 - napK) - lean * 0.22 + napK * Math.sin(t * 0.65) * 0.12
       // Looking into the bend.
       head.rotation.y = rider.sit ? -lean * 0.35 : 0
-      if (napK > 0.05) eyes.scale.y = Math.min(eyes.scale.y, 1 - 0.88 * napK)
+      if (napK > 0.05) setLids(eyes, Math.min(aperture(eyes), 1 - 0.88 * napK))
       // The arms: both hands on the wheel in the kart (the wheel turns them a little), down at the sides standing; the
       // right one up and waving when they wave.
       const ease = Math.min(1, dt * 10)

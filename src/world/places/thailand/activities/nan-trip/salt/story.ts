@@ -95,7 +95,7 @@ const COOK_NAMES = ['Lung Kwai', 'Pa Kai', 'Yai Nak']
 type Face = 'bleh' | 'yum' | 'salty'
 
 /** A villager: the family's Member rig (breathing, blinking, a mouth that moves with their voice, hops and waves) plus
- *  a waddling walk and faces. */
+ *  a walk and faces. */
 class Folk {
   readonly m: Member
   private walk: { from: Vector3; to: Vector3; t: number; dur: number; face: number } | null = null
@@ -137,42 +137,38 @@ class Folk {
     return r.head.localToWorld(out.set(0, r.face.headY, 0))
   }
   update(dt: number, t: number) {
-    this.m.update(dt, t)
     const r = this.m.rig
     const w = this.walk
     if (w) {
       w.t = Math.min(1, w.t + dt / w.dur)
       this.pos.x = w.from.x + (w.to.x - w.from.x) * w.t
       this.pos.z = w.from.z + (w.to.z - w.from.z) * w.t
-      // A waddle: a bounce each step and a rock from side to side.
-      r.body.position.y = Math.abs(Math.sin(t * 11)) * 0.05
-      r.body.rotation.z = Math.sin(t * 11) * 0.09
       if (w.t >= 1) {
         this.walk = null
-        r.body.position.y = 0
-        r.body.rotation.z = 0
         this.m.root.rotation.y = w.face * deg
       }
     }
-    this.lean += (this.leanGoal - this.lean) * Math.min(1, dt * 6)
-    r.body.rotation.x = this.lean * 0.35
     const f = this.face
     if (f) {
       f.t += dt / (f.kind === 'yum' ? 1.4 : 1.6)
       const k = bell(Math.min(1, f.t * 1.25))
+      this.m.life.gesture(f.kind === 'yum' ? 'delighted' : 'wince', k)
+    }
+    this.m.update(dt, t)
+    this.lean += (this.leanGoal - this.lean) * Math.min(1, dt * 6)
+    r.body.rotation.x = this.lean * 0.35
+    if (f) {
+      const k = bell(Math.min(1, f.t * 1.25))
       if (f.kind === 'bleh') {
         // Eyes squeezed shut, mouth wide and flat, a shudder of the head.
-        r.eyes.scale.y = Math.max(0.12, 1 - k * 0.88)
         r.mouth.scale.set(1 + k * 0.5, 1 - k * 0.5, 1)
         r.head.rotation.z = Math.sin(f.t * 40) * 0.12 * k
       } else if (f.kind === 'salty') {
         // Eyes squeezed, mouth puckered small, the head shaking hard.
-        r.eyes.scale.y = Math.max(0.12, 1 - k * 0.88)
         r.mouth.scale.set(1 - k * 0.6, 1 + k * 0.5, 1)
         r.head.rotation.y += Math.sin(f.t * 50) * 0.3 * k
       } else {
         // Happy: eyes squeezed into smiles, the mouth big, a little sway.
-        r.eyes.scale.y = Math.max(0.2, 1 - k * 0.75)
         r.mouth.scale.setScalar(1 + k * 0.45)
         r.head.rotation.z = Math.sin(f.t * 9) * 0.12 * k
       }

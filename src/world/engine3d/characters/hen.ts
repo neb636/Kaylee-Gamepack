@@ -1,5 +1,6 @@
 // A hen on the shared rig. The cheek and bill are in head radii R, the body in heights H.
 // All the plumage belongs to the bird. A top, when requested, goes over the bare torso.
+import { beginLeg } from './legs'
 import { Color, MathUtils, Vector3, type BufferGeometry } from 'three'
 import type { Bag } from '../dispose'
 import { P, sculpt, solidMix, type V3 } from '../geo'
@@ -214,6 +215,7 @@ export function henBody(look: Look) {
 
   // Ankles widen into a foot with three splayed toes and a shorter toe behind.
   for (const s of [-1, 1]) {
+    const endLeg = beginLeg(s, parts)
     const x = 0.08 * s
     parts.push(sculpt(leg, 16, (p) => {
       const r = 0.019 + 0.011 * p.y ** 2
@@ -229,6 +231,7 @@ export function henBody(look: Look) {
         p.set(p.x * r, t * length, p.z * r - 0.005 * (1 - t))
       }, { at: [(x + s * 0.005) * H, 0.016 * H, 0.009 * H], scale, rot }))
     }
+    endLeg()
   }
   return parts
 }

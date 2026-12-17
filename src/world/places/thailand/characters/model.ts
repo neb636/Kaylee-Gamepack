@@ -4,21 +4,22 @@
 //
 // She is the game's Kaylee: Place.tsx waits for the GLB (kayleeReady) before any Thailand scene builds, and every
 // Kaylee after that clones it. She is the only Kaylee there is (the code-built unicorn she used to be is gone).
-import { Group, Mesh, MeshToonMaterial, Vector3, Vector4, type BufferGeometry, type Object3D, type Texture } from 'three'
+import { Group, Mesh, MeshToonMaterial, Quaternion, Vector3, Vector4, type BufferGeometry, type Object3D, type Texture } from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { Bag } from '../../../engine3d/dispose'
 import { blobShadow, P, solid } from '../../../engine3d/geo'
 import { canGlow, weldedHull } from '../../../engine3d/glow'
 import { toonGradient } from '../../../engine3d/toon'
 import type { Rig } from '../../../engine3d/characters/animal'
+import { layer, Spring } from '../../../engine3d/characters/talking'
+import { expressiveMouth } from '../../../engine3d/characters/mouth'
+import { facePaint, paintedLids } from './model-face'
 import { buildClosetItem } from './closet'
 import { along, HOOF, modelWardrobe, onTunic } from './model-wear'
 import { DEFAULT_PAINT, PAINTS, type PaintColor, type PaintPart } from './style'
 import { glbModel } from './glb'
 import url from './models/kaylee.glb?url'
 
-/** The cream around her painted eyes: the lids that sweep down over them when she blinks. */
-const LID = '#F6E2DF'
 /** How far each arm's swing plane turns forward (radians; see buildModelRig). */
 const ARM_TILT = 2.0
 /** Meters the face's smoothed hull stands off the surface (smoothHull). */
@@ -289,6 +290,8 @@ export function buildModelRig(gltf: GLTF, bag: Bag): Rig {
   scene.traverse((o: Object3D) => {
     if (o instanceof Mesh) meshes.push(o)
   })
+  // The walk bends the knee in this instance only. All other meshes still share the GLB.
+  for (const m of meshes) if (/^leg[LR]_mesh/.test(m.name)) m.geometry = bag.add(m.geometry.clone())
   toonPieces(meshes)
 
   const root = new Group()
@@ -307,27 +310,28 @@ export function buildModelRig(gltf: GLTF, bag: Bag): Rig {
     hands.push(hand)
   }
 
-  // FaceLife squashes `eyes.scale.y` to blink, which works for drawn eyes but not for domes over a painted eye (the
-  // painted one shows through). Here a cream lid grows down from above each eye instead, as far as the eyes "close".
-  const lids: Group[] = []
-  for (const s of [-1, 1]) {
+  // Keep the GLB's glossy domes and painted lashes. Each cream lid grows
+  // down from the top of its eye, so a wink can overlap a natural blink.
+  eyes.userData.eyeBox = { size: 0.046, x: 0.109, z: 0.02 }
+  const lids = [-1, 1].map(side => {
     const lid = new Group()
-    lid.position.set(s * 0.109, 0.047, 0.006)
-    lid.add(solid(P.sphere(0.058, LID, { at: [0, -0.05, 0], scale: [1, 0.95, 0.6] }), bag))
-    lid.scale.y = 0.001
+    lid.position.set(side * 0.109, 0.047, 0.006)
+    lid.add(solid(P.sphere(0.058, '#F6E2DF', { at: [0, -0.05, 0], scale: [1, 0.95, 0.6] }), bag))
     lid.visible = false
-    lids.push(lid)
-  }
-  // The lids ride on the head (not inside `eyes`, which the blink squashes).
-  const lidHolder = new Group()
-  lidHolder.position.copy(eyes.position)
-  lidHolder.add(...lids)
-  head.add(lidHolder)
+    eyes.add(lid)
+    return lid
+  })
 
+  const surface = head.getObjectByName('face_mesh') as Mesh
+  const paintFace = facePaint(surface, bag)
   const mouth = new Group()
   const talk = new Group()
   talk.visible = false
+  const smile = new Vector3(0, 0.531, 0.265)
+  mouth.position.copy(smile).sub(head.position)
+  talk.position.copy(mouth.position)
   head.add(mouth, talk)
+  const lips = expressiveMouth(head, surface, mouth, talk, 0.16, 'child', bag, smile)
 
   return {
     root,
@@ -337,6 +341,8 @@ export function buildModelRig(gltf: GLTF, bag: Bag): Rig {
     mouth,
     talk,
     open: false,
+    lips,
+    act: paintedLids(eyes, lids),
     armL,
     armR,
     tail,
@@ -356,20 +362,52 @@ export function buildModelRig(gltf: GLTF, bag: Bag): Rig {
     paint(colors) {
       for (const m of meshes) {
         const map = m.userData.map as Texture | undefined
-        if (map) m.material = paintedToon(map, bandsOf(m.name), colors)
+        if (!map) continue
+        const material = paintedToon(map, bandsOf(m.name), colors)
+        if (m === surface) paintFace(material)
+        else m.material = material
       }
     },
     hands: [hands[0], hands[1]],
     // Round the dress at 0.29 m, where it narrows above the skirt (model-wear.ts's tunic, less its few mm).
     waist: { y: 0.29, z: 0.045, rx: 0.155, rz: 0.14 },
     front: (x, y) => onTunic(x, y) - 0.006,
-    blink(open: number) {
-      eyes.scale.y = 1
-      const shut = (1 - open) / 0.9
-      for (const lid of lids) {
-        lid.visible = shut > 0.02
-        lid.scale.y = Math.max(0.001, shut)
-      }
-    },
+  }
+}
+
+// Aim each hoof at the middle of her chest in the tilted frame used
+// for a wave. The rounded ends touch, with space to cradle a hat.
+const wai = [-1, 1].map(side => {
+  const up = new Vector3(0, 1, 0)
+  const rest = new Vector3(...along(side, HOOF)).normalize().applyAxisAngle(up, side * ARM_TILT)
+  const to = new Vector3(-side * 0.083, -0.023, 0.164).normalize().applyAxisAngle(up, side * ARM_TILT)
+  return new Quaternion().setFromUnitVectors(rest, to)
+})
+
+export function waiHands(rig: Rig, progress: number) {
+  rig.armL.quaternion.identity().slerp(wai[0], progress)
+  rig.armR.quaternion.identity().slerp(wai[1], progress)
+}
+
+/** The bead and tuft hang from the end of the plait. Let them carry on
+ *  swinging after a turn, then settle. Pivot the ears inside the hair. */
+export function followThrough(rig: Rig) {
+  const tip = new Group()
+  rig.head.add(tip)
+  for (const name of ['braid', 'braid_134']) tip.add(rig.head.getObjectByName(name)!)
+  const plait = layer(tip, new Vector3(-0.238, 0.512, 0.184).sub(rig.head.position))
+  const ears = [-1, 1].map(side => layer(rig.head.getObjectByName(side < 0 ? 'ear_R' : 'ear_L')!,
+    new Vector3(side * 0.145, 0.819, 0).sub(rig.head.position)))
+  const forward = new Spring(21, 0.56), across = new Spring(17, 0.54), perk = new Spring(25, 0.48)
+  return (dt: number, turn: number, jump: number) => {
+    const step = rig.gait?.beat ?? 0
+    const spring = perk.to(0.115 * step + 0.29 * jump, dt)
+    const sway = across.to(-0.28 * turn - rig.head.rotation.z - 0.2 * step, dt)
+    const toss = forward.to(0.18 * step - 0.42 * jump - 0.1 * Math.abs(turn), dt)
+    plait.set(toss, 0, sway)
+    for (let i = 0; i < 2; i++) {
+      const s = i * 2 - 1
+      ears[i].set(-0.64 * spring, 0, s * 0.46 * spring + 0.28 * sway)
+    }
   }
 }

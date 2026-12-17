@@ -8,18 +8,14 @@
 // back at a flashlight (activities/campfire/shade.ts).
 import { Euler, Group, Quaternion, Vector3, type Object3D } from 'three'
 import { bell, clamp, span } from '../../../../sdk'
+import { aperture, Blink, setLids } from '../../../engine3d/characters/blink'
+import { Expressions } from '../../../engine3d/characters/expressions'
+import { inkEyes, type InkLids } from '../../../engine3d/characters/inkLids'
 import { toyEyes, type EyePatch } from '../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../engine3d/dispose'
 import { merge, P, solid, solidMix, type V3 } from '../../../engine3d/geo'
 import { PAL } from '../../../engine3d/toon'
 
-/** Two round ink eyes with a white shine each, at (±x, y, z). */
-export const eyes = (x: number, y: number, z: number, r = 0.03) => [
-  P.sphere(r, PAL.ink, { at: [x, y, z] }),
-  P.sphere(r, PAL.ink, { at: [-x, y, z] }),
-  P.sphere(r * 0.35, '#FFFFFF', { at: [x + r * 0.3, y + r * 0.4, z + r * 0.7] }),
-  P.sphere(r * 0.35, '#FFFFFF', { at: [-x + r * 0.3, y + r * 0.4, z + r * 0.7] }),
-]
 /** Pink cheeks at (±x, y, z). */
 export const cheeks = (x: number, y: number, z: number, r = 0.04) => [P.sphere(r, PAL.pink, { at: [x, y, z], scale: [1, 0.6, 0.4] }), P.sphere(r, PAL.pink, { at: [-x, y, z], scale: [1, 0.6, 0.4] })]
 
@@ -42,6 +38,7 @@ const shineOf = (parent: Object3D, x: number, y: number, z: number, r: number): 
 export abstract class Critter {
   readonly root = new Group()
   abstract readonly height: number
+  private ink?: InkLids
   protected t = -1
   protected phase = Math.random() * 6
   poke() {
@@ -50,7 +47,12 @@ export abstract class Critter {
   get busy() {
     return this.t >= 0
   }
+  protected inkEyes(parent: Group, bag: Bag, x: number, y: number, z: number, r: number) {
+    this.ink = inkEyes(parent, bag, x, y, z, r)
+    return this.ink
+  }
   protected tick(dt: number, len: number) {
+    this.ink?.update(dt)
     if (this.t < 0) return -1
     this.t += dt
     if (this.t > len) this.t = -1
@@ -62,6 +64,12 @@ export abstract class Critter {
 /** Sits round and sleepy (on a branch, or at the foot of a tree) on four little feet, his quills lying back along him
  *  like a coat, his nose twitching; poked, his quills puff right up and out and he rolls up into a prickly ball. */
 export class Porcupine extends Critter {
+  private eyes: Group
+  private acting: Expressions
+  private lids = new Blink()
+  get blink() {
+    return 1 - aperture(this.eyes)
+  }
   readonly height = 0.8
   private flat: Group
   private erect: Group
@@ -95,7 +103,8 @@ export class Porcupine extends Critter {
     )
     // The snout and nose on their own, so they twitch (sniff sniff).
     this.nose.position.set(0, 0.22, 0.36)
-    toyEyes(this.body, bag, 'porcupine', { R: 0.18, x: 0.075, y: 0.307, size: 0.036 }, eye)
+    this.eyes = toyEyes(this.body, bag, 'porcupine', { R: 0.18, x: 0.075, y: 0.307, size: 0.036 }, eye)
+    this.acting = new Expressions({ eyes: this.eyes })
     this.nose.add(solidMix([P.sphere(0.085, snout, { at: [0, 0, 0.02], scale: [1.05, 0.85, 0.9] })], [P.sphere(0.036, PAL.ink, { at: [0, 0.025, 0.09], scale: [1.3, 0.95, 0.8] })], bag))
     this.body.add(this.nose)
     // His quills: cream with a dark tip, standing out of his back and sides (not his face or tummy). Two coats from the
@@ -141,6 +150,9 @@ export class Porcupine extends Critter {
   update(dt: number, t: number) {
     const k = this.tick(dt, 1.6)
     const puff = k < 0 ? 0 : bell(span(k, 0, 1)) ** 0.5
+    setLids(this.eyes, this.lids.update(dt))
+    this.acting.set('surprised', puff, 0, puff * 0.65)
+    this.acting.update(dt)
     // Puffed, the standing coat pops up (with a little overshoot) and he curls round into a ball.
     const up = puff > 0.25
     this.flat.visible = !up
@@ -159,6 +171,12 @@ export class Porcupine extends Critter {
  *  when he peeps; poked, or when she splashes past, he jumps (a crouch, a big arc and a plop). `balloon()`: his throat
  *  blows up into a bubble bigger than his head and holds it (a flashlight on him). */
 export class Peeper extends Critter {
+  private eyes: Group
+  private acting: Expressions
+  private lids = new Blink()
+  get blink() {
+    return 1 - aperture(this.eyes)
+  }
   readonly height = 0.4
   private body = new Group()
   private throat: Group
@@ -194,7 +212,8 @@ export class Peeper extends Critter {
         bag,
       ),
     )
-    toyEyes(this.body, bag, 'peeper', { R: 0.07, x: 0.08, y: 0.255, size: 0.039 }, eye)
+    this.eyes = toyEyes(this.body, bag, 'peeper', { R: 0.07, x: 0.08, y: 0.255, size: 0.039 }, eye)
+    this.acting = new Expressions({ eyes: this.eyes })
     this.throat = solid(merge([P.sphere(0.075, '#FFF0C8', { at: [0, 0.07, 0.15] }, 14)]), bag)
     this.body.add(this.throat)
     this.shine = shineOf(this.body, 0.08, 0.27, 0.135, 0.034)
@@ -241,6 +260,9 @@ export class Peeper extends Critter {
     }
     const s = big > 0 ? 0.55 + big * 1.15 : clamp(0.55 + bub * 1.1, 0.55, 1.6)
     this.throat.scale.setScalar(s + Math.sin(t * (big > 0 ? 18 : 9) + this.phase) * 0.03)
+    setLids(this.eyes, this.lids.update(dt))
+    this.acting.set(k >= 0 ? 'delighted' : 'surprised', k >= 0 ? Math.sin(Math.PI * air) : Math.max(bub * 0.58, big), 0, -big)
+    this.acting.update(dt)
     // (A ballooned throat pushes his chin up a little.)
     this.body.rotation.x -= big * 0.18
   }
@@ -251,6 +273,10 @@ export class Peeper extends Critter {
  *  `freeze()`: her head comes up with a mouthful of leaves and she stands stock still, ears up, staring (a light on
  *  her at night), then goes back to grazing. */
 export class Deer extends Critter {
+  private lids: InkLids
+  get blink() {
+    return 1 - this.lids.open
+  }
   readonly height = 1.5
   private body = new Group()
   private neck = new Group()
@@ -311,13 +337,13 @@ export class Deer extends Critter {
           // A pale throat patch and a pale muzzle, both on her (not floating in front).
           P.sphere(0.09, light, { at: [0, 0.3, 0.2], scale: [0.75, 0.55, 0.4], rot: [0.6, 0, 0] }),
           P.sphere(0.09, light, { at: [0, 0.35, 0.34], scale: [0.85, 0.5, 0.9] }),
-          ...eyes(0.088, 0.5, 0.29, 0.042),
           P.sphere(0.045, PAL.ink, { at: [0, 0.42, 0.41], scale: [1.25, 0.9, 0.8] }),
           ...cheeks(0.13, 0.42, 0.25, 0.038),
         ],
         bag,
       ),
     )
+    this.lids = this.inkEyes(this.neck, bag, 0.088, 0.5, 0.29, 0.042)
     // Her ears: big, soft and pink inside, pointing up and out, their bases tucked into the top of her head. Each group's
     // pivot sits on the head, so a twitch swings the ear from where it joins.
     for (const s of [1, -1]) {
@@ -377,6 +403,7 @@ export class Deer extends Critter {
       froze = this.frozeT < 2.6 ? 1 : 1 - span(this.frozeT, 2.6, 3.2)
       if (this.frozeT > 3.2) this.frozeT = -1
     }
+    if (froze > 0.05) this.lids.pose(1)
     this.leaves.visible = froze > 0.05
     // Grazing: head down to the grass, then up to look round.
     this.nextLook -= dt
@@ -485,11 +512,11 @@ export class Owl extends Critter {
       lid = bell(Math.min(1, this.blinkT))
       if (this.blinkT >= 1) this.blinkT = -1
     }
-    this.eyes.scale.y = 1 - 0.93 * lid
+    setLids(this.eyes, 1 - 0.93 * lid)
   }
   /** 0 open .. 1 shut, for the night eyes (they go dark with the blink). */
   get blink() {
-    return 1 - this.eyes.scale.y
+    return 1 - aperture(this.eyes)
   }
 }
 
@@ -557,7 +584,7 @@ export class Bat extends Critter {
     this.swing.rotation.z = Math.sin(t * 1.3 + this.phase) * 0.12 * (1 - y)
     this.swing.rotation.x = Math.sin(t * 0.9 + this.phase) * 0.05
     this.mouth.scale.set(0.6 + y * 0.9, 0.2 + y * 1.4, 1).multiplyScalar(y > 0.02 ? 1 : 0.01)
-    this.eyesG.scale.set(1, Math.max(0.12, 1 - y * 0.9), 1)
+    setLids(this.eyesG, Math.max(0.1, 1 - y * 0.9))
     // A stretch: his wings open out to the sides, and he lengthens.
     this.wings.forEach((w, i) => {
       const s = i ? -1 : 1
@@ -568,6 +595,6 @@ export class Bat extends Critter {
   }
   /** His eyes squeeze shut while he yawns (the night eyes too). */
   get blink() {
-    return 1 - this.eyesG.scale.y
+    return 1 - aperture(this.eyesG)
   }
 }

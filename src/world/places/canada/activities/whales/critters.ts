@@ -6,37 +6,10 @@ import { bell } from '../../../../../sdk'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
-
-const eyes = (x: number, y: number, z: number, r = 0.03, c: string = PAL.ink) => [
-  P.sphere(r, c, { at: [x, y, z] }),
-  P.sphere(r, c, { at: [-x, y, z] }),
-  P.sphere(r * 0.35, '#FFFFFF', { at: [x + r * 0.3, y + r * 0.4, z + r * 0.7] }),
-  P.sphere(r * 0.35, '#FFFFFF', { at: [-x + r * 0.3, y + r * 0.4, z + r * 0.7] }),
-]
+import { Critter } from '../../characters/critters'
 
 /** Where the sea lion's head sits (above her chest). */
 const HEAD_Y = 0.86
-
-/** Something with a little action: `t` counts up from 0 while it plays. */
-abstract class Critter {
-  readonly root = new Group()
-  abstract readonly height: number
-  protected t = -1
-  protected phase = Math.random() * 6
-  poke() {
-    this.t = 0
-  }
-  get busy() {
-    return this.t >= 0
-  }
-  protected tick(dt: number, len: number) {
-    if (this.t < 0) return -1
-    this.t += dt
-    if (this.t > len) this.t = -1
-    return this.t < 0 ? -1 : this.t / len
-  }
-  abstract update(dt: number, t: number): void
-}
 
 // ---------------------------------------------------------------- the shore's animals
 
@@ -91,6 +64,7 @@ export class SeaLion extends Critter {
     // The head: round, a pale muzzle with a dark nose, whiskers, little ear flaps, big eyes with shines, pink cheeks.
     this.head.position.set(0, HEAD_Y, 0.36)
     this.root.add(this.head)
+    this.inkEyes(this.head, bag, 0.072, 0.045, 0.125, 0.036)
     this.head.add(
       solidMix(
         [
@@ -100,7 +74,6 @@ export class SeaLion extends Critter {
         ],
         [
           P.sphere(0.034, PAL.ink, { at: [0, -0.005, 0.235], scale: [1.35, 0.8, 0.9] }),
-          ...eyes(0.072, 0.045, 0.125, 0.036),
           ...[-1, 1].map((s) => P.sphere(0.03, '#F4A7B9', { at: [s * 0.105, -0.035, 0.12], scale: [1, 0.6, 0.4] })),
           ...[-1, 1].flatMap((s) => [-0.02, -0.055].map((y, i) => P.cyl(0.004, 0.004, 0.17, '#FFFFFF', { at: [s * 0.15, y - 0.02, 0.16], rot: [0, 0, s * (1.45 + i * 0.25)] }, 4))),
         ],

@@ -239,7 +239,8 @@ const lightBegin = ShaderChunk.lights_fragment_begin.replace(
   'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap',
   'goldSun = ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap',
 )
-if (import.meta.env.DEV && lightBegin === ShaderChunk.lights_fragment_begin) console.warn('Check the directional shadow chunk')
+// Geometry and rig tests also import the materials in Node, outside Vite.
+if (import.meta.env?.DEV && lightBegin === ShaderChunk.lights_fragment_begin) console.warn('Check the directional shadow chunk')
 
 const shaders = new Map<LightStyle, MeshToonMaterial['onBeforeCompile']>()
 export function shadeGolden(m: Material, style: LightStyle) {

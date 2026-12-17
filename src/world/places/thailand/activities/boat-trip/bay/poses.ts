@@ -4,6 +4,8 @@
 // longtail's tiller, Dad pointing, Mom holding up her phone for a selfie.
 // Arm pivots: rotation.x < 0 swings an arm forward; rotation.z > 0 lifts the right arm out and up (the left arm < 0).
 import type { Rig } from '../../../../../engine3d/characters/animal'
+import type { FaceLife } from '../../../../../engine3d/characters/face'
+import { span } from '../../../../../../sdk'
 import type { PoseKind } from './part'
 
 export const PHOTO_POSES: { id: PoseKind; icon: string; label: string }[] = [
@@ -13,9 +15,19 @@ export const PHOTO_POSES: { id: PoseKind; icon: string; label: string }[] = [
   { id: 'silly', icon: '🤪', label: 'Silly' },
 ]
 
+/** Cue before the character update, then put the hands in place afterwards.
+ *  A quick wave makes eye contact again before the shutter fires. */
+export function photoFace(life: FaceLife, kind: PoseKind, t: number) {
+  if (kind === 'silly') life.gesture('wink')
+  if (kind === 'heart') life.gesture('relieved')
+  if (kind === 'cheer') life.gesture('delighted')
+  if (kind === 'wave') life.gesture('wink', span(t, 0.13, 0.28) * (1 - span(t, 0.46, 0.63)))
+  if (kind === 'point') life.gesture('curious', 0.68)
+}
+
 /** Writes the pose `kind`, `t` seconds in (`k` 0..1 eases it in), onto the rig. */
 export function applyPose(rig: Rig, kind: PoseKind, t: number, k: number) {
-  const { armL, armR, head, body, eyes, armLiftScale = 1 } = rig
+  const { armL, armR, head, body, armLiftScale = 1 } = rig
   const ease = k * k * (3 - 2 * k)
   const set = (xL: number, zL: number, xR: number, zR: number) => {
     armL.rotation.x += (xL - armL.rotation.x) * ease
@@ -40,12 +52,9 @@ export function applyPose(rig: Rig, kind: PoseKind, t: number, k: number) {
       set(-0.6, -0.9, 0, 1.7 + Math.sin(t * 10) * 0.2)
       body.rotation.z = 0.26 * ease
       head.rotation.z = -0.35 * ease
-      // A squint: a modelled toy's lids come down (squashing its glossy eye domes shows the socket behind them, and
-      // nothing would unsquash them: its blink is the lids), a code-built toy's eyes squash.
-      if (rig.blink) rig.blink(1 - 0.65 * ease)
-      else eyes.scale.y = 1 - 0.65 * ease
       // Tongue out (a beak just opens).
       if (rig.beak) rig.beak.open(0.8 * ease)
+      else if (rig.lips || rig.muzzle) break
       else if (!rig.open) {
         rig.talk.visible = true
         rig.mouth.visible = false

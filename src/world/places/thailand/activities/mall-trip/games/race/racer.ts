@@ -2,6 +2,7 @@
 // It walks, hops up steps, sits in its lane, pumps its arms to scoot, throws them up (whee!), flips head first into the
 // balls (Dad), cheers by the pit, and spins in a rubber ring. Its pivots: `root` (where it is and which way it faces),
 // a `flipper` at the hips (so a head-first dive turns round the middle, not the feet), then the chibi rig.
+import { stride } from '../../../../../../engine3d/characters/gait'
 import { Group, Vector3 } from 'three'
 import { bell, clamp, span, wobble } from '../../../../../../../sdk'
 import { buildAnimal, Wind, type Rig } from '../../../../../../engine3d/characters/animal'
@@ -72,7 +73,6 @@ export class Racer {
   private moves: Move[] = []
   private life: FaceLife
   private wind = new Wind()
-  private gait = 0
   private walkSpeed = 0
   private settle = 1
   private hopK = 1
@@ -192,19 +192,18 @@ export class Racer {
     const diff = Math.atan2(Math.sin(this.yawGoal - this.yaw), Math.cos(this.yawGoal - this.yaw))
     this.yaw += diff * (1 - Math.exp(-dt * 12))
     // ---- Life: blinking, the mane in the wind ----
+    if (this.walkSpeed > 0) this.life.watch(diff, 0.08)
+    if (arc > 0) this.life.gesture('surprised', clamp(arc / H * 2))
+    else if (this.arms === 'cheer') this.life.gesture('delighted')
     this.life.update(dt)
     this.wind.update(this.rig, dt, t)
     // ---- The body: breathing, gait, sitting, squash on landing, a hop, a wiggle ----
     let sy = 1 + Math.sin(t * 2.6 + this.phase) * 0.018
     let y = 0
     let lean = 0
-    if (this.walkSpeed > 0) {
-      this.gait += dt * Math.PI * 3.4 * (this.walkSpeed / 1.8)
-      const s = Math.abs(Math.sin(this.gait))
-      y += s * 0.07 * H
-      sy *= 1 + 0.06 * (s - 0.5)
-      lean = 0.14
-    } else this.gait = 0
+    stride(this.rig, dt, this.sitting ? 0 : this.walkSpeed, {
+      turn: diff, arms: this.arms === 'down' ? 1 : 0, jump: clamp(arc * 3 / H),
+    })
     const { legL, legR } = this.rig
     if (this.sitting) {
       // Sitting back on the slide, legs out in front (a rig with legs of its own swings them forward instead of
@@ -215,9 +214,8 @@ export class Racer {
     }
     if (legL && legR) {
       const sit = this.sitting ? -1.35 - lean : 0
-      const step = this.walkSpeed > 0 ? Math.sin(this.gait) * 0.45 : 0
-      legL.rotation.x = sit + step + (this.kicking ? Math.sin(t * 15) * 0.5 : 0)
-      legR.rotation.x = sit - step - (this.kicking ? Math.sin(t * 15) * 0.5 : 0)
+      legL.rotation.x = sit + (this.kicking ? Math.sin(t * 15) * 0.5 : 0)
+      legR.rotation.x = sit - (this.kicking ? Math.sin(t * 15) * 0.5 : 0)
     }
     this.settle = Math.min(1, this.settle + dt / 0.4)
     if (this.settle < 1) sy *= 1 + wobble(this.settle, 2) * 0.14

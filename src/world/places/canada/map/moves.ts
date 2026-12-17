@@ -12,6 +12,7 @@
 //
 // The props (a puck, the pinecone, Ollie's rock, Lulu's notes, Misty's stick, Monty's two geese) are built here, in the
 // friend's own space (their spot at the rink: +z is toward the camera), so they turn with them.
+import { aperture, setLids } from '../../../engine3d/characters/blink'
 import { Group, Quaternion, Vector3, type Camera, type Object3D } from 'three'
 import { bell, clamp, smooth, span } from '../../../../sdk'
 import { FilmActor } from '../../../engine3d/characters/actor'
@@ -105,7 +106,7 @@ export function windUp(id: ChapterId, p: Performer, k: number, t: number) {
         armL.rotation.z += 0.35 * e + rub
       }
       if (head) head.rotation.y += Math.sin(t * 7) * 0.4 * e
-      if (eyes) eyes.scale.y *= 1 - 0.4 * e
+      if (eyes) setLids(eyes, aperture(eyes) * (1 - 0.4 * e))
       break
     case 'canoe':
       // Lulu takes a big breath: she swells up, tips her head back and lifts her wings a little.
@@ -125,7 +126,7 @@ export function windUp(id: ChapterId, p: Performer, k: number, t: number) {
         armR.rotation.z += 0.35 * e
         armL.rotation.x += 0.7 * e
       }
-      if (eyes) eyes.scale.y *= 1 - 0.45 * e
+      if (eyes) setLids(eyes, aperture(eyes) * (1 - 0.45 * e))
       break
     case 'whales':
       // Ollie lifts both paws in front of her and bobs, tossing her rock from paw to paw (the rock is the caller's).
@@ -429,7 +430,7 @@ export class MapMoves {
     const still = Math.min(span(s, 0.45, 0.6), 1 - span(s, 2.3, 2.45))
     if (still > 0) {
       body.scale.y += (1 - 0.07 * k - body.scale.y) * still
-      if (eyes) eyes.scale.y = eyes.scale.y * (1 - still) + 0.1 * still
+      if (eyes) setLids(eyes, aperture(eyes) * (1 - still) + 0.1 * still)
     }
     if (s > 2.35) head.rotation.x += 0.18 * bell(span(s, 2.35, 2.6))
     once('freeze', 0.55, () => moveSfx.statue())

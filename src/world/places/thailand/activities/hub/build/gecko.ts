@@ -17,6 +17,11 @@ export class Gecko {
   readonly root: Group
   private heading = new Group()
   private body = new Group()
+  private head = new Group()
+  private tail = new Group()
+  private feet: { foot: Group; side: number; phase: number }[] = []
+  private stride = 0
+  private weight = 0
   private target = { ...START }
   private speed = 0.18
   private rest = 2
@@ -34,12 +39,6 @@ export class Gecko {
         kit,
         [
           P.capsule(0.05, 0.14, SKIN, { rot: [0, 0, Math.PI / 2], scale: [1, 1, 0.8] }),
-          P.sphere(0.06, SKIN, { at: [0.14, 0.005, 0], scale: [1.15, 0.7, 1] }),
-          ...[-1, 1].map((s) => P.sphere(0.024, PAL.butter, { at: [0.15, 0.03, s * 0.045] })),
-          ...[-0.1, -0.16, -0.22, -0.27, -0.31].map((x, i) => P.sphere(0.04 - i * 0.006, SKIN, { at: [x, 0, Math.sin(i * 0.9) * 0.04] })),
-          ...[-1, 1].flatMap((s) =>
-            [-0.05, 0.07].flatMap((x) => [P.capsule(0.014, 0.07, SKIN, { at: [x, -0.01, s * 0.07], rot: [s * 1.2, 0, x > 0 ? -0.5 : 0.5] }), P.sphere(0.02, SKIN, { at: [x + (x > 0 ? 0.04 : -0.04), -0.02, s * 0.11], scale: [1, 0.5, 1] })]),
-          ),
           ...[
             [0.03, 0.02],
             [-0.04, -0.02],
@@ -48,8 +47,33 @@ export class Gecko {
           ].map(([x, z]) => P.sphere(0.017, SPOT, { at: [x, 0.04, z], scale: [1, 0.5, 1] })),
         ],
       ),
-      scenery(kit, [-1, 1].map((s) => P.sphere(0.011, PAL.ink, { at: [0.165, 0.042, s * 0.05] })), false),
+      this.head, this.tail,
     )
+    this.head.position.x = 0.084
+    this.head.add(
+      scenery(kit, [
+        P.sphere(0.06, SKIN, { at: [0.056, 0.005, 0], scale: [1.15, 0.7, 1] }),
+        ...[-1, 1].map((s) => P.sphere(0.024, PAL.butter, { at: [0.066, 0.03, s * 0.045] })),
+      ]),
+      scenery(kit, [-1, 1].flatMap((s) => [
+        P.sphere(0.011, PAL.ink, { at: [0.081, 0.042, s * 0.05] }),
+        P.sphere(0.004, '#FFFFFF', { at: [0.084, 0.051, s * 0.05] }),
+      ]), false),
+    )
+    this.tail.position.x = -0.1
+    // Taper the curve continuously right to the tip, even in silhouette.
+    this.tail.add(scenery(kit, Array.from({ length: 14 }, (_, i) =>
+      P.sphere(0.039 - i * 0.0022, SKIN, { at: [-i * 0.016, 0, Math.sin(i * 0.28) * 0.04] }, 8))))
+    for (const side of [-1, 1]) for (const end of [-1, 1]) {
+      const foot = new Group()
+      foot.position.set(0.01 + end * 0.06, -0.01, side * 0.029)
+      foot.add(scenery(kit, [
+        P.capsule(0.014, 0.066, SKIN, { at: [end * 0.017, 0, side * 0.04], rot: [side * 1.4, 0, -end * 0.4] }),
+        P.sphere(0.02, SKIN, { at: [end * 0.034, -0.01, side * 0.08], scale: [1, 0.5, 1] }),
+      ]))
+      this.body.add(foot)
+      this.feet.push({ foot, side, phase: side === end ? 0 : Math.PI })
+    }
     this.heading.add(this.body)
     // A toy-sized gecko (a real one would be lost on the wall from up here).
     this.heading.scale.setScalar(1.4)
@@ -74,6 +98,7 @@ export class Gecko {
     if (d > 0.01) {
       moving = true
       const step = Math.min(d, this.speed * dt)
+      this.stride = (this.stride + step * Math.PI / 0.115) % (Math.PI * 2)
       p.y += (dy / d) * step
       p.x += (dx / d) * step
       // Its head (built along -y once on the wall) points along the way it goes (world x is its local -z).
@@ -89,8 +114,17 @@ export class Gecko {
         this.rest = 2 + Math.random() * 4
       }
     }
-    // A wiggle down its body while it runs, a slow look around while it rests.
-    this.body.rotation.x = moving ? Math.sin(t * (this.speed > 0.5 ? 40 : 16)) * 0.25 : Math.sin(t * 0.8) * 0.12
+    // Diagonal feet trade holds on the wall, lift on the way forward.
+    // The head steadies as the tail follows a fraction of a step behind.
+    this.weight += ((moving ? 1 : 0) - this.weight) * (1 - Math.exp(-dt * 16))
+    const w = this.weight, bend = Math.sin(this.stride) * w
+    this.body.rotation.x = 0.1 * bend
+    for (const { foot, side, phase } of this.feet) {
+      const lift = Math.max(0, -Math.sin(this.stride + phase))
+      foot.rotation.set(-0.28 * side * w * lift * lift, 0.51 * side * w * Math.cos(this.stride + phase), 0, 'YXZ')
+    }
+    this.head.rotation.y = -0.13 * bend + (1 - w) * Math.sin(t * 1.8) * 0.29
+    this.tail.rotation.y = 0.33 * w * Math.sin(this.stride - 0.95) + (1 - w) * Math.sin(t * 2.4) * 0.07
     this.callIn -= dt
     if (this.callIn <= 0) {
       this.callIn = 30 + Math.random() * 25

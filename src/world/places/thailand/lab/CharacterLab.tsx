@@ -37,6 +37,7 @@ const DEFAULTS: StudioView = {
   ids: ['kaylee'],
   selected: 'kaylee',
   pose: 'stand',
+  pace: 'still',
   wear: [],
   look: '',
   phone: true,
@@ -71,6 +72,7 @@ function fromLink(id: string | undefined, p: Record<string, string>): StudioView
     ids,
     selected,
     pose: (p.pose as Pose) ?? DEFAULTS.pose,
+    pace: p.pace === 'walk' || p.pace === 'run' ? p.pace : DEFAULTS.pace,
     wear: list(p.wear) as Wearable[],
     look: p.look ?? '',
     eye: formatEye(parseEye(p.eye ?? '')),
@@ -99,6 +101,7 @@ function toLink(v: StudioView) {
   const p: Record<string, string> = {}
   if (v.ids.length > 1) p.lineup = v.ids.join(',')
   if (v.pose !== DEFAULTS.pose) p.pose = v.pose
+  if (v.pace !== DEFAULTS.pace) p.pace = v.pace
   if (v.wear.length) p.wear = v.wear.join(',')
   if (v.look) p.look = v.look
   if (!v.phone) p.phone = '0'

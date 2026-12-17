@@ -7,6 +7,7 @@
 //
 // The world drives where they go (flyTo, hopTo, place); they animate themselves in update(). `chirp` and `peep` are
 // the sounds the world plays (story.ts wires them to the recorded clips).
+import { InkLids } from '../../../../../engine3d/characters/inkLids'
 import { Group, Object3D, Vector3 } from 'three'
 import { bell, clamp } from '../../../../../../sdk'
 import type { Bag } from '../../../../../engine3d/dispose'
@@ -67,8 +68,7 @@ export class Jip {
   private chirpT = 1
   private chirps = 0
   private peckT = 1
-  private blinkIn = 2
-  private blinkT = 1
+  private lids = new InkLids(0.02, 0.042)
   private looking: Vector3 | null = null
   private headYaw = 0
   private tilt = 0
@@ -108,9 +108,10 @@ export class Jip {
         bag,
       ),
     )
-    // Eyes (they blink: squash y).
+    // Eyes and glints blink together.
     this.eyes.position.set(0, 0.018, 0.064)
-    this.eyes.add(solid(merge([...[-1, 1].flatMap((s) => [P.sphere(0.02, PAL.ink, { at: [s * 0.042, 0, 0] }, 8), P.sphere(0.007, '#FFFFFF', { at: [s * 0.046, 0.008, 0.016] }, 5)])]), bag))
+    this.eyes.add(solid(merge([...[-1, 1].flatMap((s) => [P.sphere(0.02, PAL.ink, { at: [s * 0.042, 0, 0] }, 8), P.sphere(0.007, '#FFFFFF', { at: [s * 0.046, 0.008, 0.016] }, 5)])]), bag, false))
+    this.lids.cover(this.eyes, bag)
     head.add(this.eyes)
     // The beak: a top half and a jaw that opens.
     this.beak.position.set(0, -0.012, 0.085)
@@ -256,14 +257,7 @@ export class Jip {
     }
     this.tilt += (this.tiltGoal - this.tilt) * Math.min(1, dt * 6)
     this.head.rotation.set(bell(this.peckT) * 0.9, this.headYaw, this.tilt)
-    // Blinks.
-    this.blinkIn -= dt
-    if (this.blinkIn <= 0) {
-      this.blinkIn = 1.8 + Math.random() * 3
-      this.blinkT = 0
-    }
-    this.blinkT = Math.min(1, this.blinkT + dt / 0.14)
-    this.eyes.scale.y = 1 - 0.9 * bell(this.blinkT)
+    this.lids.update(dt)
   }
 }
 

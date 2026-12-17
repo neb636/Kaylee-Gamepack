@@ -1,5 +1,5 @@
 // An islander in a story (samet-story.md in git history): the family's Member rig (breathing, blinking, a mouth that moves with their
-// own voice, hops and waves) plus a waddling walk and the faces a story needs: a droop when the fireflies are gone, a
+// own voice, hops and waves) plus a walk and the faces a story needs: a droop when the fireflies are gone, a
 // gasp, a big happy squint. The gecko fire dancers Tuk and Kae are made here; a stop can make its own islander the
 // same way (`new Islander('otter', 'The jet ski man', JETSKI_MAN, bag, 'otter')`).
 import { Vector3 } from 'three'
@@ -41,7 +41,7 @@ export class Islander {
     this.walk = null
     this.m.place(x, y, z, face)
   }
-  /** Waddles to a point in `dur` seconds, then turns to `face` (degrees). `ground`: the height under them as they go. */
+  /** Walks to a point in `dur` seconds, then turns to `face` (degrees). `ground`: the height under them as they go. */
   walkTo(x: number, z: number, dur: number, face: number, ground: (x: number, z: number) => number = () => this.pos.y) {
     const from = this.pos.clone()
     this.walk = { from, to: new Vector3(x, 0, z), t: 0, dur, face, ground }
@@ -77,13 +77,8 @@ export class Islander {
       this.pos.x = w.from.x + (w.to.x - w.from.x) * w.t
       this.pos.z = w.from.z + (w.to.z - w.from.z) * w.t
       this.pos.y = w.ground(this.pos.x, this.pos.z)
-      // A waddle: a bounce each step and a rock from side to side.
-      r.body.position.y = Math.abs(Math.sin(t * 11)) * 0.05
-      r.body.rotation.z = Math.sin(t * 11) * 0.09
       if (w.t >= 1) {
         this.walk = null
-        r.body.position.y = 0
-        r.body.rotation.z = 0
         this.m.root.rotation.y = w.face * deg
       }
     }

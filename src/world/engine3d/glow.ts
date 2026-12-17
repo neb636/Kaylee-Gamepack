@@ -4,7 +4,7 @@
 // smoothed normals, so boxes get a continuous line instead of cracks at their corners.
 //
 // Nothing carries a hull until it first glows. `solid` and `solidMix` (geo.ts) say which shapes can with `canGlow`.
-import { BackSide, Color, Mesh, ShaderMaterial, UniformsLib, UniformsUtils, Vector2, type BufferGeometry, type Object3D } from 'three'
+import { BackSide, Color, Mesh, ShaderMaterial, UniformsLib, UniformsUtils, Vector2, BufferGeometry, type Object3D } from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { PAL } from './toon'
 
@@ -77,6 +77,25 @@ const shapes = new WeakMap<BufferGeometry, GlowShape>()
 /** Says that meshes with this geometry light up when `setGlow` reaches them. */
 export function canGlow(geometry: BufferGeometry, shape: GlowShape = {}) {
   shapes.set(geometry, shape)
+}
+
+/** A welded snapshot would leave the outline behind a bending limb.
+ *  Share its live attributes, keeping the original limit on details. */
+export function movingHull(geometry: BufferGeometry) {
+  const shape = shapes.get(geometry)
+  if (!shape) return
+  const follow = (hull: BufferGeometry) => {
+    for (const key of ['position', 'normal']) hull.setAttribute(key, geometry.attributes[key])
+    hull.index = geometry.index
+    hull.setDrawRange(0, shape.count ?? Infinity)
+    return hull
+  }
+  const made = hulls.get(geometry)
+  if (made) {
+    made.dispose()
+    follow(made)
+  }
+  shape.hull = () => follow(new BufferGeometry())
 }
 
 /** The welded copy of a shape (the first `count` corners of it) that its line is drawn from. */
