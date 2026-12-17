@@ -55,7 +55,7 @@ export const CHINA_LOOKS: Record<ChinaFriend, Look> = {
   /** Bao Bao: a round baby panda girl with a big happy open mouth and lashes; friends.ts ties her pink bow on. */
   baobao: { species: 'panda', height: 0.8, chub: 1.22, fur: C.pandaCream, light: C.pandaFluff, dark: C.pandaDark, ear: C.pandaSoft, lashes: true, open: true },
   /** Dou Dou, the baby dragon who brings the mooncakes. */
-  doudou: { species: 'dragon', height: 0.8, chub: 1.1, fur: '#7CD3B3', light: '#FFF1D9', dark: '#F65368', ear: '#FFA29F', cap: '#FFCA78' },
+  doudou: { species: 'dragon', height: 0.8, chub: 1.1, fur: '#57B8AC', light: '#FFE1AE', dark: '#FF956A', ear: '#FF8876', cap: '#DDA371' },
 }
 
 /** The Great Wall tortoise in the character lab. */

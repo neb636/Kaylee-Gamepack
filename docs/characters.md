@@ -73,9 +73,9 @@ pose (lean, settle); never jump between poses in one frame.
   tuft and optional patch separately from the hooves (`dark`). The shirt and sleeves are separate meshes.
   Omit `outfit` to see the whole coat, as in `#/world/characters/fisher-base`. The bay adds the hat.
 - **Dou Dou is a baby dragon in 3D** (`dragon.ts`). Set `species: 'dragon'` and choose the skin (`fur`),
-  cheeks and belly (`light`), crest and tail fins (`dark`), antlers (`cap`) and inner ears (`ear`). The eyes sit
-  behind the snout. The lower lip and tongue follow the voice while the little fangs stay under the nose.
-  The Great Wall scene adds the mooncakes. The 2D Shanghai and parade puppet stays a puppy.
+  chin and belly (`light`), crest and tail fins (`dark`), antlers (`cap`) and ear webs (`ear`). Rows of scales
+  follow the head, body and limbs. The little smile opens with her voice, below the curled whiskers.
+  At the Great Wall she carries the mooncakes in both paws. The 2D Shanghai and parade puppet stays a puppy.
 - **Hall kid 1** uses `species: 'puppy', sculpted: true` (`puppy.ts`). The whole coat is bare in
   `#/world/characters/hall-kid-1`. Choose `fur` for the coat, `light` for the muzzle, tummy and paws,
   `ear` for the floppy ears and eye patch, and `dark` for the nose. The curled tail is white.

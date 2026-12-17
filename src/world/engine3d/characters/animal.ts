@@ -1244,7 +1244,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   }
 
   // The face the eyes are painted on: everything on the head so far (not the hair, hats or glasses that go on next).
-  // Only the skull receives the dragon's eyes. Its snout covers the inner corners.
+  // Project the dragon's eyes onto her face, clear of the whiskers and cheek fins.
   const face = dragon ? [head[0]] : [...head, ...headPlain]
 
   // ---- Their own hair ----
