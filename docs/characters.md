@@ -67,7 +67,7 @@ pose (lean, settle); never jump between poses in one frame.
   moves with speech and rests in a smile with `open: true`. An optional `outfit.color` adds a separate sleeveless
   top called `hen-top`. Pa Kai (`nan-trip/salt/story.ts`) wears no top and sets her own eyes and brows.
 - **Water buffalo** use the long-muzzled calf (`buffaloCalf.ts`). Only BB keeps the original head (`buffalo.ts`).
-  For a new one, spread `CALVES.slate` (Uncle Bird, Fisher, HarborLand's Staff 1),
+  For a new one, spread `CALVES.slate` (Fisher, HarborLand's Staff 1, and Uncle Bird with his original blue-gray fur),
   `CALVES.pied` (white with a brown eye patch and ears: Village kid 1, the mushroom farmer) or `CALVES.cream`
   (warm ivory with dark horns: Lung Kwai) from Thailand's `characters/looks.ts` into a look. Set `height`, optionally
   `chub`, `open: true` for the wide grin, and the outfit. For another coat, `calfCoat` sets the horns,
@@ -183,7 +183,7 @@ pose (lean, settle); never jump between poses in one frame.
     pick, 2026-12-12): the bay's nine stickers, Jip, Nari, the seals, skuas and humpback of Penguin Slide, and Canada's
     deer, bison, beluga and orca. Don't move them to `toyEyes`.
   - **Buffalo default to Uncle Bird's original eyes, or BB's on a look with `lashes`** (2026-12-12, the user's pick): painted,
-    with `BUFFALO_EYE` and `BUFFALO_LASH_EYE` in `eyes.ts`. The three calf coats set their own round eyes, including the slate coat shared by Bird and Fisher.
+    with `BUFFALO_EYE` and `BUFFALO_LASH_EYE` in `eyes.ts`. The three calf coats set their own round eyes, including the pair shared by Bird and Fisher.
   - **Every bear (and polar bear) has the bears' eyes, with no `eye` of its own** (tuned on Moon; 2026-12-13, matched
     to the user's brown bear cub picture): round, close together, a golden amber iris by the nose, a dark outline all
     round, one crisp shine, short thick furry brows; lashes only on a look with `lashes`; pale bears get a fainter outline. `lookEye` in `eyes.ts` adds
