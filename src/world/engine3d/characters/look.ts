@@ -220,8 +220,8 @@ export interface Look {
    *  A puppy with it uses the floppy-eared pup in puppy.ts. Its ears and eye patch share the ear color.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
-  /** A sculpted fox's puffy cheeks in its light fur instead of pink (Gan and Ken). */
-  cheeks?: 'white'
+  /** A sculpted fox's light cheek puffs (Gan and Ken) or a continuous cream mask (the village kit). */
+  cheeks?: 'white' | 'mask'
   /** A sculpted fox's paws in another color than its brown socks (the Arctic fox's, its own fur). */
   paws?: string
   /** A sculpted fox's ears short and low (the Arctic fox). */

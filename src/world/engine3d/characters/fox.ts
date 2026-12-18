@@ -1,9 +1,9 @@
-// A fox sculpted in more detail for the shared chibi rig (`Look.sculpted`: Joy, Gan and Ken, and every other fox). The plain fox is a ball with two cones
-// and two cheek balls; this one has cupped pointed ears, a white snout that narrows to a little turned-up nose (only
-// the snout is white: white cheeks and chin read as a beard, 2026-11-23), low puffy pink cheeks, soft brows, and a big bushy tail that sweeps out to one side and up, so its white tip shows from the front.
+// Sculpted foxes share cupped ears and a sweeping white-tipped tail. Most have separate cheek puffs
+// and a white snout. The village kit has one cream marking across her muzzle and cheeks.
 // Head coordinates are in head radii R, the tail's in body heights H.
-import { Color, Vector3, type BufferGeometry } from 'three'
+import { Color, MathUtils, Vector3, type BufferGeometry } from 'three'
 import { P, placeMatrix, sculpt, type PartOpts, type V3 } from '../geo'
+import { skin } from './otter'
 import type { Frame } from './animal'
 import type { Look } from './look'
 
@@ -37,7 +37,59 @@ const earShape = (p: Vector3) => {
   p.z = p.z * 0.3 * (1 - 0.45 * t) + 0.3 * p.x * p.x
 }
 
+const bell = (x: number) => Math.exp(-x * x)
+const width = (y: number) => 1.02 + 0.185 * bell((y + 0.405) / 0.39) + 0.23 * bell((y + 0.86) / 0.35)
+const snout = (x: number, y: number) => 0.22 * bell(x / 0.43) * bell((y + 0.36) / 0.31)
+const front = (x: number, y: number) => Math.sqrt(1 - (x / width(y)) ** 2 - y * y) + snout(x, y)
+
+function maskedHead(look: Look, { R, headY }: Frame) {
+  const at = (x: number, y: number, z: number): V3 => [R * x, headY + R * y, R * z]
+  // Run one latitude along the cream edge. It lifts under the outer corners of the eyes,
+  // then sweeps down behind the cheeks. Double that row for a clean color change.
+  const rings: Vector3[][] = []
+  const edge = 24
+  for (let i = 1; i < 40; i++) {
+    const ring = Array.from({ length: 96 }, (_, j) => {
+      const turn = j * Math.PI / 48
+      const side = Math.min(turn, 2 * Math.PI - turn)
+      const seam = 1.855 - 0.089 * bell((side - 0.72) / 0.36) + 0.92 * MathUtils.smoothstep(side, 0.82, 1.95)
+      const down = i <= edge ? seam * i / edge : seam + (Math.PI - seam) * (i - edge) / (40 - edge)
+      const y = Math.cos(down)
+      const x = Math.sin(down) * Math.sin(turn) * width(y)
+      const z = Math.sin(down) * Math.cos(turn)
+      return new Vector3(x, y, z + snout(x, y) * MathUtils.smoothstep(z, 0, 0.5))
+    })
+    rings.push(ring)
+    if (i === edge) rings.push(ring)
+  }
+  const skull = skin(rings, (_, i) => i < edge ? look.fur : look.light)
+  const main = [skull.scale(R, R, R).translate(0, headY, 0)]
+  const plain: BufferGeometry[] = []
+  for (const s of [-1, 1]) {
+    const rot: V3 = [-0.12, s * 0.3, -s * 0.38]
+    main.push(painted(look.fur, 36, earShape, p => p.y > 0.61 ? look.dark : null,
+      { at: at(s * 0.68, 0.94, -0.1), rot, scale: [0.48 * R, 0.64 * R, 0.42 * R] }))
+    plain.push(sculpt(look.ear ?? look.light, 32, earShape,
+      { at: at(s * 0.67, 0.93, -0.01), rot, scale: [0.32 * R, 0.48 * R, 0.26 * R] }))
+  }
+  const nose = front(0, -0.285)
+  main.push(sculpt(NOSE, 24, p => { p.x *= 1 + 0.29 * p.y },
+    { at: at(0, -0.285, nose), scale: [0.125 * R, 0.088 * R, 0.09 * R] }))
+  plain.push(P.sphere(0.023 * R, '#D5B6B0', { at: at(-0.04, -0.248, nose + 0.077), scale: [1.5, 0.6, 0.4] }))
+
+  // Follow the short muzzle back to the lifted corners of the smile.
+  const lip = -0.49
+  const z = front(0, lip)
+  const smile = sculpt('#602733', 32, p => {
+    const x = 0.296 * p.x
+    const y = 0.015 * p.y + 0.104 * p.x ** 2 + 0.012 * bell(x / 0.048)
+    p.set(x, y, front(x, lip + y) - z + 0.016 * p.z + 0.004)
+  }, { scale: [R, R, R] })
+  return { main, plain, mouth: at(0, lip, z), smile }
+}
+
 export function foxHead(look: Look, f: Frame) {
+  if (look.cheeks === 'mask') return maskedHead(look, f)
   const { R, headY } = f
   const at = (x: number, y: number, z: number): V3 => [R * x, headY + R * y, R * z]
   const main: BufferGeometry[] = [P.sphere(R, look.fur, { at: at(0, 0, 0), scale: HEAD }, 44)]
