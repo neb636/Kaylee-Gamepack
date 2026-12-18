@@ -96,13 +96,9 @@ export const LOOKS: Record<string, Look> = {
 export const PATIENT_LOOKS = {
   puppy: { species: 'puppy', height: 0.9, chub: 1.1, fur: '#F4C47E', light: '#FFF1DC', dark: '#4A3640', ear: '#D99A55', open: true },
   pony: {
-    species: 'pony', sculpted: true, height: 0.98, fur: '#DD945E', light: '#FFF0D9', dark: '#503832', ear: '#9D5040',
+    species: 'pony', height: 0.98, fur: '#DD945E', light: '#FFF0D9', dark: '#503832', ear: '#9D5040',
     mane: ['#4B2D24', '#69402E'], hair: 'medium',
-    eye: {
-      color: '#6B351D', width: 0.87, height: 1.01, iris: 0.93, irisX: 0.03, pupil: 0.8, irisY: -0.112,
-      hood: 0.12, cheek: 0.16, spacing: 0.96, y: -0.012, shine: 0.55, lashes: false,
-      brow: { style: 'bold', color: '#583121', angle: -20, gap: 1.76, length: 0.86, thickness: 0.68, arch: 0.32 },
-    },
+    eye: { color: '#6B351D', brow: { color: '#583121' } },
   },
   elephant: { species: 'elephant', height: 0.92, chub: 1.25, fur: '#B9B3D6', light: '#E4E0F2', dark: '#9C95C4', ear: '#FFB8CC', lashes: true },
 } as const satisfies Record<string, Look>

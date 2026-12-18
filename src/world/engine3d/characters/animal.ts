@@ -193,10 +193,10 @@ function frameOf(look: Look, eye = eyeProps(lookEye(look), look.species)): Frame
     H,
     R,
     headY,
-    shoulder: look.species === 'pony' ? [0.127 * H * c, 0.452 * H, 0] : pelican ? [PELICAN.shoulder[0] * H, PELICAN.shoulder[1] * H, PELICAN.shoulder[2] * H] : lizard ? [GECKO.shoulder[0] * H, GECKO.shoulder[1] * H, GECKO.shoulder[2] * H] : otter ? [OTTER.shoulder[0] * H * (1 + (c - 1) * 0.8), OTTER.shoulder[1] * H, OTTER.shoulder[2] * H] : penguin ? [0.3 * H, 0.5 * H, 0] : look.species === 'hornbill' ? [HORNBILL_SHOULDER[0] * H, HORNBILL_SHOULDER[1] * H, HORNBILL_SHOULDER[2] * H] : look.species === 'tern' ? [0.15 * H, 0.45 * H, -0.01 * H] : [0.155 * H * c, 0.47 * H, 0],
+    shoulder: pelican ? [PELICAN.shoulder[0] * H, PELICAN.shoulder[1] * H, PELICAN.shoulder[2] * H] : lizard ? [GECKO.shoulder[0] * H, GECKO.shoulder[1] * H, GECKO.shoulder[2] * H] : otter ? [OTTER.shoulder[0] * H * (1 + (c - 1) * 0.8), OTTER.shoulder[1] * H, OTTER.shoulder[2] * H] : penguin ? [0.3 * H, 0.5 * H, 0] : look.species === 'hornbill' ? [HORNBILL_SHOULDER[0] * H, HORNBILL_SHOULDER[1] * H, HORNBILL_SHOULDER[2] * H] : look.species === 'tern' ? [0.15 * H, 0.45 * H, -0.01 * H] : [0.155 * H * c, 0.47 * H, 0],
     // Glasses, patches and brows follow the eye controls.
     eyeX: (lizard ? GECKO.eyeX : look.species === 'hornbill' ? 0.53 : otter ? OTTER.eyeX : look.species === 'gecko' ? 0.47 : look.species === 'raccoon' ? 0.46 : 0.45) * R * eye.spacing,
-    eyeY: eye.y * R + (lizard ? GECKO.eyeY * R : look.species === 'moose' ? 0.18 * R : otter ? OTTER.eyeY * R : look.species === 'beaver' ? 0.19 * R : look.species === 'gecko' ? 0.2 * R : look.species === 'unicorn' || look.species === 'pony' ? 0.12 * R : penguin ? 0.02 * R : pelican ? PELICAN.eyeY * R : bird ? 0.14 * R : 0.05 * R),
+    eyeY: eye.y * R + (lizard ? GECKO.eyeY * R : look.species === 'moose' ? 0.18 * R : otter ? OTTER.eyeY * R : look.species === 'beaver' ? 0.19 * R : look.species === 'gecko' ? 0.2 * R : look.species === 'unicorn' ? 0.12 * R : penguin ? 0.02 * R : pelican ? PELICAN.eyeY * R : bird ? 0.14 * R : 0.05 * R),
     eyeSize: (lizard ? GECKO.eyeSize : look.species === 'gecko' ? 0.3 : otter ? OTTER.eyeSize : pelican ? PELICAN.eyeSize : 0.21) * R,
     lift: penguin ? 0.12 * R : look.species === 'raccoon' ? 0.015 * R : look.species === 'monkey' ? 0.07 * R : 0,
     on: otter ? (x, y, lift = 0) => [x, headY + y, otterFront(x / R, y / R) * R + lift] : (x, y, lift = 0) => [x, headY + y, Math.sqrt(Math.max(0, R * R - x * x - y * y)) + lift],
@@ -234,9 +234,10 @@ function wornParts(id: Wearable, f: Frame, look: Look): WornParts {
     const band = mine ? '#FF4F9A' : '#B9A6F5'
     // A low crown set back a little, so the horn pokes up out of it, and the ears poke up through the wide brim. The
     // brim's rim curls up.
-    // (A calf's crown is broad and square: the hat sits further forward and its crown is wider, so the band shows.)
-    const cz = calf ? 0 : -0.16 * R
-    const w = calf ? 1.16 : 1
+    // Set a wider crown forward on the calf and pony so the band clears the forehead.
+    const wide = calf || look.species === 'pony'
+    const cz = wide ? 0 : -0.16 * R
+    const w = wide ? 1.16 : 1
     const brimY = headY + 0.64 * R
     out.head.push(
       P.cyl(1.24 * R, 1.28 * R, 0.07 * R, straw, { at: [0, brimY, cz + 0.1 * R] }, 32),
@@ -297,15 +298,20 @@ function wornParts(id: Wearable, f: Frame, look: Look): WornParts {
   if (id === 'apron') {
     // The cafe's pink apron over her dress: a bib on the chest, a skirt panel to the knees with a white pocket, the
     // neck strap and a white tie round the waist.
-    // Bring the bib and neck strap out over a calf's fitted tee.
+    // Bring the bib and neck strap out over fitted tops.
     // Its skirt sits further back and deeper, so the top's hem stays inside.
     const chub = look.chub ?? 1
-    const lift = calf ? 0.006 + 0.15 * (chub - 1) : 0
+    const pony = look.species === 'pony'
+    const lift = calf || pony ? 0.006 + 0.15 * (chub - 1) : 0
     out.body.push(P.rbox(0.2 * H, 0.15 * H, 0.03 * H, 0.03 * H, '#FF8FB8', { at: [0, 0.4 * H, (0.15 + lift) * H], rot: [-0.12, 0, 0] }))
     out.body.push(P.cyl((calf ? 0.2 + 0.036 * (chub - 1) : 0.2) * H, 0.26 * H, 0.2 * H, '#FF8FB8', { at: [0, 0.22 * H, (calf ? -0.006 : 0.012) * H], scale: [1, 1, calf ? 1 : 0.9] }, 20))
     out.body.push(P.torus((calf ? 0.198 : 0.19) * H, 0.016 * H, '#FFFFFF', { at: [0, 0.32 * H, 0], rot: [Math.PI / 2, 0, 0] }))
     for (const s of [-1, 1]) out.body.push(P.capsule(0.012 * H, 0.1 * H, '#FFFFFF', { at: [s * 0.075 * H, 0.5 * H, (0.1 + lift) * H], rot: [-0.6, 0, -s * 0.5] }))
     out.bodyPlain.push(P.rbox(0.09 * H, 0.06 * H, 0.012 * H, 0.012 * H, '#FFFFFF', { at: [0, 0.2 * H, (calf ? 0.239 : 0.235) * H], rot: [-0.3, 0, 0] }))
+    // Raise the hem and narrow the whole apron to follow the pony's blouse.
+    if (pony) for (const g of [...out.body, ...out.bodyPlain]) {
+      g.scale(0.88, 0.89, 0.94).translate(0, 0.058 * H, 0)
+    }
   }
   if (id === 'smock') {
     // The barber's smock over her dress: lavender, buttoned up one side, a comb in the chest pocket.
@@ -1475,6 +1481,11 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     const right = solidMix(outfit.arm.R, [], bag)
     top.name = cut.tailored + '-top'
     left.name = right.name = cut.tailored + '-sleeve'
+    if (cut.scale) {
+      top.scale.set(...cut.scale.top)
+      left.scale.setScalar(cut.scale.sleeve)
+      right.scale.copy(left.scale)
+    }
     body.add(top)
     armL.add(left)
     armR.add(right)

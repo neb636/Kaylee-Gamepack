@@ -1,17 +1,14 @@
-// Standard ponies on the shared rig. The vet's patient uses foal.ts while its new proportions are being refined.
-// pony needs only `species: 'pony'`, its colors (`fur`, `light`, `dark` hooves, `ear`, `mane`) and its clothes.
-// Face and mane in head radii, body and tail in heights. The coat fits inside the standard outfits, and all the markings
-// are in the skin.
-import { beginLeg } from './legs'
+// The shared pony. Head measurements are in head radii, everything else in heights.
 import { CatmullRomCurve3, Color, MathUtils, TubeGeometry, Vector3, type BufferGeometry } from 'three'
 import { bake, P, sculpt, type V3 } from '../geo'
-import type { Frame } from './animal'
-import type { Extra, Look } from './look'
 import type { SpeciesKit } from './kit'
+import { turned } from './roundBody'
 
 const { smoothstep } = MathUtils
 const bell = (x: number) => Math.exp(-x * x)
-export function paint(g: BufferGeometry, shade: (x: number, y: number, z: number) => Color) {
+const curve = (path: V3[]) => new CatmullRomCurve3(path.map(p => new Vector3(...p)))
+
+function paint(g: BufferGeometry, shade: (x: number, y: number, z: number) => Color) {
   const { position: p, color } = g.attributes
   for (let i = 0; i < p.count; i++) {
     const c = shade(p.getX(i), p.getY(i), p.getZ(i))
@@ -20,247 +17,205 @@ export function paint(g: BufferGeometry, shade: (x: number, y: number, z: number
   return g
 }
 
-// Sweep a full root into a flicked tip. Each lock follows a curve from crown to nape,
-// or from the rump down to the tip of the tail.
+// Sweep a lock across the brow or down the back. Rotate each section with the
+// strand so the ends can curl over without flattening or folding in on themselves.
 function lock(color: string, path: V3[], width: number, depth: number) {
-  const line = new CatmullRomCurve3(path.map((p) => new Vector3(...p)))
-  const center = new Vector3()
-  return sculpt(color, 32, (p) => {
+  const line = curve(path)
+  const center = new Vector3(), tangent = new Vector3(), across = new Vector3(), out = new Vector3()
+  // Over the crown the tangent turns through vertical and horizontal.
+  // These center locks stay in the YZ plane, with their width along X.
+  const centerline = path.every(([x]) => x === 0)
+  const guide = new Vector3(0, 0, 1)
+  return sculpt(color, 24, p => {
     const t = (1 - p.y) / 2
     line.getPoint(t, center)
-    const k = Math.pow(1 - t, 0.42) * 1.3
-    p.set(p.x * width * k, 0, p.z * depth * k).add(center)
+    line.getTangent(t, tangent)
+    if (centerline) across.set(1, 0, 0)
+    else across.crossVectors(guide, tangent).normalize()
+    out.crossVectors(tangent, across)
+    const k = 1.25 * Math.pow(1 - t, 0.34)
+    const x = p.x, z = p.z
+    p.copy(center).addScaledVector(across, width * k * x).addScaledVector(out, depth * k * z)
   })
 }
 
-/** Hats that cover the crown: the mane tucks in under them, so no hair comes through the straw. */
-const HATS: readonly Extra[] = ['sunhat', 'spare-hat', 'scrub-cap', 'chef-hat', 'cap', 'officer-cap']
-/** Just under a sun hat's brim, in head radii. */
-const BRIM = 0.6
+// A single skin from the poll to the chin. The bridge broadens into two
+// rounded cheeks. Use the same surface for the nostrils and resting smile.
+const widthAt = (y: number) => 0.95 + 0.22 * bell((y + 0.685) / 0.47)
+function front(x: number, y: number) {
+  const z = Math.sqrt(Math.max(0, 1 - (x / widthAt(y)) ** 2 - y * y))
+  const nose = 0.18 * bell(x / 0.36) * bell((y + 0.19) / 0.49)
+  const bridge = smoothstep(Math.abs(x), 0.12, 0.63)
+  const cheeks = 0.8 * smoothstep(-y, -0.16 + 0.29 * bridge, 0.81) * bell((x / 0.9) ** 2)
+  return z * (1 + cheeks + nose)
+}
 
-export function ponyHead(look: Look, { R, headY }: Frame) {
+const head: SpeciesKit['head'] = (look, { R, headY }, { hatted }) => {
   const { fur, light, dark } = look
   const [root, streak = root] = look.mane ?? [dark]
-  const head: BufferGeometry[] = []
-  const detail: BufferGeometry[] = []
-  const cream = new Color(light)
-  const rose = new Color('#F77E81')
-  // Widen below eye level and carry the bridge forward into the muzzle.
-  const skull = sculpt(fur, 96, (p) => {
-    const cheek = bell((p.y + 0.41) / 0.32)
-    p.x *= 1 + 0.095 * cheek
-    p.z *= 1 + 0.085 * cheek + 0.25 * cheek * bell(p.x / 0.39) * Math.max(p.z, 0)
-    p.y *= 0.94
+  const cream = new Color(light), rose = new Color('#FA8891'), inner = new Color(look.ear ?? light)
+  const skull = sculpt(fur, 112, p => {
+    p.x *= widthAt(p.y)
+    if (p.z > 0) p.z = front(p.x, p.y)
   })
-  head.push(
-    paint(skull, (x, y, z) => {
-      const side = Math.abs(x)
-      const blaze = 0.1 + 0.09 * bell((y - 0.28) / 0.13) + 0.37 * smoothstep(-y, 0.05, 0.38)
-      const white = Math.max(
-        smoothstep(blaze - side, -0.035, 0.035) * smoothstep(0.47 - y, 0, 0.12),
-        smoothstep(-y - 0.42 - 0.16 * side, -0.05, 0.05),
-      )
-      const blush = look.blush === false ? 0 : bell((side - 0.6) / 0.24) * bell((y + 0.28) / 0.12)
-      return new Color(fur).lerp(cream, white * smoothstep(z, 0.1, 0.62)).lerp(rose, blush * smoothstep(z, 0, 0.6))
-    }),
-  )
-  const muzzle = P.sphere(1, light, { at: [0, -0.42, 0.995], scale: [0.46, 0.325, 0.335] }, 48)
-  head.push(paint(muzzle, (_, y, z) => new Color(light).lerp(rose, 0.48 * smoothstep(z, 1.13, 1.31) * smoothstep(y, -0.51, -0.31))))
+  const coat = new Color(fur), tint = new Color()
+  paint(skull, (x, y, z) => {
+    const a = Math.abs(x)
+    const blaze = 0.16 + 0.12 * smoothstep(y, 0.05, 0.68)
+    const bib = Math.hypot(x / 0.88, (y + 0.59) / 0.425)
+    const white = Math.max(smoothstep(blaze - a, -0.03, 0.03), 1 - smoothstep(bib, 0.91, 1.06))
+    const pink = look.blush === false ? 0 : bell((a - 0.62) / 0.3) * bell((y + 0.45) / 0.24)
+    const nose = bell(x / 0.41) * bell((y + 0.27) / 0.2)
+    return tint.copy(coat).lerp(cream, white * smoothstep(z, 0.26, 0.66)).lerp(rose, (0.78 * pink + 0.49 * nose) * smoothstep(z, 0, 0.65))
+  })
+  const outlined = [skull], plain = []
   for (const s of [-1, 1]) {
-    detail.push(P.sphere(0.048, dark, { at: [s * 0.166, -0.325, 1.29], rot: [-0.33, s * 0.32, -s * 0.35], scale: [1, 0.72, 0.45] }))
-    const ear = sculpt(fur, 40, (p) => {
-      const taper = 1 - 0.55 * p.y
-      p.set(p.x * taper, p.y, p.z * taper - 0.65 * Math.max(0, p.z) ** 4)
+    const ear = sculpt(fur, 44, p => {
+      const taper = 1 - 0.31 * p.y
+      p.set(p.x * taper, p.y, p.z * taper - 0.81 * Math.max(0, p.z) ** 5)
     })
-    paint(ear, (x, y, z) =>
-      new Color(fur).lerp(
-        new Color(look.ear ?? light),
-        smoothstep(z, 0, 0.24) * (1 - smoothstep(Math.hypot(x / (1 - 0.55 * y), y), 0.62, 0.79)),
-      ),
-    )
-    head.push(
-      ear
-        .scale(0.21, 0.39, 0.16)
-        .rotateZ(-s * 0.32)
-        .rotateY(s * 0.32)
-        .translate(s * 0.57, 0.923, 0.01),
-    )
+    paint(ear, (x, y, z) => {
+      const rim = Math.hypot(x / (1 - 0.31 * y), y)
+      return tint.copy(coat).lerp(inner, smoothstep(z, 0, 0.16) * (1 - smoothstep(rim, 0.48, 0.8)))
+    })
+    outlined.push(ear.scale(0.255, 0.47, 0.2).rotateZ(-s * 0.37).rotateY(s * 0.5).translate(s * 0.743, 0.926, 0.09))
+    plain.push(P.sphere(0.057, '#814039', { at: [s * 0.174, -0.274, front(0.174, -0.274)], rot: [-0.34, s * 0.34, -s * 0.45], scale: [1, 0.71, 0.46] }))
   }
-  const hat = look.extras?.some((e) => HATS.includes(e))
-  const mane = hat ? [
-    lock(root, [[0, BRIM, -0.58], [0, 0.24, -0.86], [0, -0.46, -0.9], [0, -0.95, -1.2]], 0.39, 0.41),
-    lock(root, [[-0.16, BRIM, 0.7], [-0.06, 0.54, 0.83], [0.08, 0.42, 0.94], [0.24, 0.25, 1.01]], 0.22, 0.16),
-    lock(streak, [[-0.12, BRIM, 0.76], [0.06, 0.57, 0.85], [0.24, 0.52, 0.9], [0.44, 0.46, 0.89]], 0.14, 0.12),
+  // A low forelock under a hat. Keep the long locks down the nape in both styles.
+  const mane = hatted ? [
+    lock(root, [[0, 0.51, -0.66], [0, 0.25, -0.91], [0, -0.73, -0.86], [0, -1.46, -0.395]], 0.6, 0.41),
+    lock(root, [[-0.39, 0.54, 0.66], [-0.12, 0.49, 0.84], [0.13, 0.42, 0.92], [0.28, 0.29, 0.97]], 0.115, 0.16),
+    lock(streak, [[-0.39, 0.55, 0.72], [-0.11, 0.52, 0.89], [0.17, 0.45, 0.97]], 0.068, 0.09),
   ] : [
-    lock(
-      root,
-      [
-        [0, 1.1, 0.26],
-        [0, 0.92, -0.4],
-        [0, 0.24, -0.86],
-        [0, -0.46, -0.9],
-        [0, -0.95, -1.2],
-      ],
-      0.39,
-      0.41,
-    ),
-    lock(
-      root,
-      [
-        [-0.19, 1.06, 0.34],
-        [-0.12, 0.84, 0.59],
-        [0.03, 0.56, 0.85],
-        [0.24, 0.3, 1.01],
-      ],
-      0.24,
-      0.19,
-    ),
-    lock(
-      streak,
-      [
-        [-0.18, 1.04, 0.44],
-        [-0.08, 0.85, 0.68],
-        [0.16, 0.68, 0.8],
-        [0.46, 0.58, 0.84],
-      ],
-      0.17,
-      0.15,
-    ),
-    lock(
-      root,
-      [
-        [0.21, 1.24, -0.08],
-        [-0.01, 1.08, 0.03],
-        [-0.12, 0.9, 0.26],
-        [-0.09, 0.7, 0.39],
-      ],
-      0.19,
-      0.32,
-    ),
+    lock(root, [[0, 0.84, 0.48], [0, 0.995, 0.08], [0, 0.85, -0.47], [0, 0.37, -0.91]], 0.38, 0.18),
+    lock(root, [[0, 0.93, -0.04], [0, 0.72, -0.54], [0, 0.25, -0.91], [0, -0.73, -0.86], [0, -1.46, -0.395]], 0.6, 0.41),
+    lock(root, [[-0.63, 0.77, 0.39], [-0.15, 0.92, 0.49], [0.25, 0.88, 0.66], [0.32, 0.44, 0.89]], 0.245, 0.26),
+    lock(streak, [[-0.6, 0.72, 0.46], [-0.21, 0.84, 0.65], [0.1, 0.728, 0.84], [0.21, 0.43, 0.97]], 0.18, 0.16),
+    lock(root, [[-0.65, 0.69, 0.38], [-0.38, 0.78, 0.65], [-0.19, 0.69, 0.83], [-0.16, 0.51, 0.89]], 0.136, 0.13),
+    lock(streak, [[-0.65, 0.67, 0.38], [-0.51, 0.98, 0.44], [-0.31, 1.16, 0.46], [-0.22, 1.39, 0.47]], 0.145, 0.14),
   ]
   for (const s of [-1, 1]) {
+    mane.push(lock(streak, [[0, 0.69, -0.51], [s * 0.39, 0.49, -0.9], [s * 0.62, 0.18, -1.04], [s * 0.72, -0.38, -1.19]], 0.118, 0.16))
     for (let i = 0; i < 3; i++) {
-      const y = 0.91 - i * 0.42
-      const top = hat ? BRIM : y
-      mane.push(
-        lock(
-          i === 1 ? streak : root,
-          [
-            [0, Math.min(top, y), -0.45],
-            [s * 0.24, Math.min(top, y) - (hat && i === 0 ? 0.1 : 0.32), -0.81],
-            [s * 0.29, y - 0.68, -1],
-            [s * 0.41, y - 0.83, -1.32],
-          ],
-          0.17,
-          0.26,
-        ),
-      )
+      const y = 0.67 - i * 0.424
+      mane.push(lock(i === 1 ? streak : root, [
+        [0, y, -0.59], [s * 0.26, y - 0.3, -0.86], [s * 0.5, y - 0.62, -1.055],
+        [s * (0.53 - 0.085 * i), y - 0.85 - i * 0.145, -1.404 + 0.294 * i],
+      ], 0.224, 0.231))
     }
   }
-  for (const g of [...head, ...detail, ...mane]) g.scale(R, R, R).translate(0, headY, 0)
-
-  const smile = new CatmullRomCurve3(
-    Array.from({ length: 13 }, (_, i) => {
-      const t = i / 6 - 1
-      const x = 0.23 * t
-      const y = -0.584 + 0.077 * t * t
-      const z = 1 + 0.335 * Math.sqrt(1 - (x / 0.46) ** 2 - ((y + 0.42) / 0.325) ** 2)
-      return new Vector3(x, y + 0.55, z - 1.3).multiplyScalar(R)
-    }),
-  )
-  const rest = [bake(new TubeGeometry(smile, 24, 0.019 * R, 8), '#652F37', {}, true)]
-  for (const t of [0, 1]) rest.push(P.sphere(0.023 * R, '#652F37', { at: smile.getPoint(t).toArray() }))
-  if (look.open) {
-    // A happy open mouth under the smile line, lying on the muzzle's curve: flat along the top lip, round below.
-    const lip = (color: string, w: number, drop: number, y: number, out: number) =>
-      sculpt(color, 32, (p) => {
-        const x = p.x * w
-        const down = p.y > 0 ? 0.01 * p.y : drop * p.y
-        const at = y + down + 1.456 * x * x
-        const bulge = 1 - (x / 0.46) ** 2 - ((at - 0.55 + 0.42) / 0.325) ** 2
-        p.set(x, at, 1 + 0.335 * Math.sqrt(Math.max(0, bulge)) - 1.3 + out * p.z)
-      }).scale(R, R, R)
-    rest.push(lip('#7A2745', 0.19, 0.1, -0.034, 0.012), lip('#FF8FA8', 0.09, 0.034, -0.086, 0.02))
+  if (hatted) {
+    // Ease the tops of the locks under the brim, which starts at 0.605 R.
+    for (const g of mane) {
+      const p = g.attributes.position
+      for (let i = 0; i < p.count; i++) {
+        const y = p.getY(i)
+        if (y > 0.45) p.setY(i, 0.45 + 0.15 * Math.tanh((y - 0.45) / 0.15))
+      }
+      g.computeVertexNormals()
+    }
   }
-  const mouth: V3 = [0, headY - 0.55 * R, 1.3 * R]
-  return { head, detail, mane, rest, mouth }
+  for (const g of [...outlined, ...plain, ...mane]) g.scale(R, R, R).translate(0, headY, 0)
+  const y0 = -0.55, z0 = front(0, y0)
+  const smile = curve(Array.from({ length: 13 }, (_, i) => {
+    const t = i / 6 - 1, x = 0.26 * t, y = y0 + 0.112 * (t * t - 0.5)
+    return [x * R, (y - y0) * R, (front(x, y) - z0 + 0.005) * R]
+  }))
+  const ink = '#532725'
+  const rest = [bake(new TubeGeometry(smile, 24, 0.016 * R, 8), ink, {}, true)]
+  for (const t of [0, 1]) rest.push(P.sphere(0.02 * R, ink, { at: smile.getPoint(t).toArray() }))
+  if (look.open) {
+    // Trace the opening and tongue on the same curved cheeks as the smile.
+    const lip = (color: string, width: number, offset: number, depth: number, lift: number) =>
+      sculpt(color, 28, p => {
+        const x = width * p.x
+        const y = y0 + 0.112 * ((x / 0.26) ** 2 - 0.5) - offset + p.y * (p.y > 0 ? 0.01 : depth)
+        p.set(x, y - y0, front(x, y) - z0 + lift * p.z)
+      }).scale(R, R, R)
+    rest.push(lip('#7A2745', 0.2, 0, 0.12, 0.016), lip('#FF8FA8', 0.1, 0.066, 0.036, 0.024))
+  }
+  return { outlined, plain, mane, eyesOn: [skull], rest, mouth: [0, headY + y0 * R, z0 * R], expressive: true }
 }
 
-export function ponyBody(look: Look, round: V3) {
-  const { fur, dark, light, height: H } = look
-  const [root, streak = root] = look.mane ?? [dark]
-  const body = sculpt(fur, 48, (p) => {
-    const width = 1 - 0.098 * p.y
-    p.set(p.x * 0.154 * width, 0.35 + 0.196 * p.y, p.z * 0.148 * width)
+// Rings from top to bottom, each given as [radius, height, forward offset].
+function rounded(color: string, rings: V3[], depth = 1, segments = 36) {
+  const profile = curve(rings), ring = new Vector3()
+  return sculpt(color, segments, p => {
+    profile.getPoint(Math.acos(p.y) / Math.PI, ring)
+    const r = ring.x / (Math.hypot(p.x, p.z) || 1)
+    p.set(p.x * r, ring.y, ring.z + p.z * r * depth)
   })
-  const torso = [
-    paint(body, (x, y, z) =>
-      new Color(fur).lerp(new Color(light), smoothstep(z, 0, 0.08) * (1 - smoothstep(Math.hypot(x / 0.093, (y - 0.319) / 0.136), 0.85, 1.05))),
-    ).scale(...round),
+}
+
+const body: SpeciesKit['body'] = ({ fur, light, dark, mane, height: H }, round) => {
+  const [root, streak = root] = mane ?? [dark]
+  const trunk = rounded(fur, [
+    [0, 0.7, 0], [0.061, 0.644, 0], [0.064, 0.574, 0], [0.094, 0.494, 0],
+    [0.13, 0.391, 0.004], [0.126, 0.3, 0], [0.084, 0.243, -0.009], [0, 0.216, -0.012],
+  ], 1.12, 64)
+  const coat = new Color(fur), cream = new Color(light), tint = new Color()
+  const outlined = [paint(trunk, (x, y, z) => {
+    const bib = 0.044 + 0.046 * bell((y - 0.355) / 0.13)
+    const white = 1 - smoothstep(Math.hypot(x / bib, Math.max(0, 0.35 - y) / 0.098), 0.87, 1.12)
+    return tint.copy(coat).lerp(cream, white * smoothstep(z, 0, 0.05))
+  })]
+  trunk.scale(H * round[0], H, H * round[2])
+  const tail = [
+    lock(root, [[0, 0.33, -0.091], [0, 0.282, -0.205], [-0.018, 0.205, -0.236], [-0.024, 0.122, -0.216]], 0.077, 0.07),
   ]
   for (const s of [-1, 1]) {
-    const endLeg = beginLeg(s, torso)
-    const x = s * 0.085 * (1 + (round[0] - 1) * 0.7)
-    torso.push(
-      sculpt(fur, 28, (p) => {
-        p.set(x + 0.072 * p.x - s * 0.013 * p.y, 0.14 + 0.132 * p.y, 0.078 * p.z)
-      }),
-    )
-    torso.push(
-      sculpt(dark, 32, (p) => {
-        p.set(x + s * 0.01 + 0.075 * p.x, 0.04 + 0.04 * Math.sign(p.y) * Math.abs(p.y) ** 0.65, 0.023 + 0.093 * p.z)
-      }),
-    )
-    endLeg()
+    tail.push(lock(streak, [[0, 0.32, -0.15], [s * 0.036, 0.282, -0.215], [s * 0.055, 0.209, -0.26], [s * 0.06, 0.145, -0.238]], 0.037, 0.046))
+    tail.push(lock(root, [[0, 0.32, -0.16], [s * 0.021, 0.254, -0.244], [s * 0.032, 0.213, -0.29], [s * 0.039, 0.175, -0.294]], 0.036, 0.038))
   }
-  const tail = [
-    lock(
-      root,
-      [
-        [0, 0.31, -0.11],
-        [0, 0.28, -0.225],
-        [0, 0.12, -0.29],
-        [-0.055, 0.055, -0.38],
-      ],
-      0.081,
-      0.08,
-    ),
-    lock(
-      streak,
-      [
-        [0, 0.3, -0.17],
-        [0.035, 0.25, -0.26],
-        [0.045, 0.14, -0.334],
-        [0.02, 0.103, -0.4],
-      ],
-      0.042,
-      0.046,
-    ),
-  ]
-  for (const g of [...torso, ...tail]) g.scale(H, H, H)
-  return { torso, tail }
-}
-
-export function ponyArm(look: Look, s: number) {
-  const H = look.height
-  const arm = P.capsule(0.05, 0.112, look.fur, { at: [0, -0.063, 0] })
-  const hoof = P.sphere(0.052, look.dark, { at: [0, -0.154, 0], scale: [1, 0.91, 1.06] }, 24)
-  return [arm, hoof].map((g) => g.rotateZ(s * 0.56).scale(H, H, H))
+  for (const g of tail) g.scale(H, H, H)
+  return { outlined, tail, tailRoot: [0, 0.315 * H, -0.11 * H] }
 }
 
 export const ponyKit: SpeciesKit = {
-  body(look, round) {
-    const b = ponyBody(look, round)
-    return { outlined: b.torso, tail: b.tail, tailRoot: [0, 0.26 * look.height, -0.13 * look.height] }
+  frame({ height: H, chub = 1, outfit }, eye) {
+    const R = 0.167 * H, headY = 0.23 * H
+    return {
+      H, R, headY, shoulder: outfit ? [0.102 * H * chub, 0.489 * H, 0] : [0.082 * H * chub, 0.511 * H, 0],
+      eyeX: 0.49 * R * eye.spacing, eyeY: R * eye.y, eyeSize: R * 0.21, lift: 0,
+      on: (x, y, lift = 0) => [x, headY + y, front(x / R, y / R) * R + lift],
+      turnTo: x => [0, Math.asin(MathUtils.clamp(x / R, -1, 1)), 0],
+    }
   },
-  arm: (look, s) => ({ outlined: ponyArm(look, s) }),
-  head(look, f) {
-    const face = ponyHead(look, f)
-    return { outlined: face.head, plain: face.detail, mane: face.mane, rest: face.rest, mouth: face.mouth, expressive: true }
+  head, body,
+  leg({ height: H, fur, dark, chub = 1 }, s) {
+    const leg = rounded(fur, [
+      [0, 0.345, -0.025], [0.056, 0.269, 0], [0.05, 0.201, 0],
+      [0.035, 0.122, 0], [0.033, 0.055, 0], [0, 0.025, 0],
+    ], 1.16)
+    const hoof = rounded(dark, [
+      [0, 0.073, 0], [0.037, 0.054, 0], [0.044, 0.023, 0.007], [0.035, 0.003, 0.008], [0, 0, 0.008],
+    ], 1.19)
+    const x = s * 0.068 * H * chub
+    const outlined = [leg, hoof].map(g => g.scale(H, H, H).translate(x, 0, 0))
+    return { outlined, pivot: [x, 0.202 * H, 0.012 * H] }
   },
-  // Its cheeks widen below its eyes: the frames stand out a little and lean, so the rims clear them.
-  glasses: { out: 0.12, bridge: 0.08, tilt: -0.2 },
-  mouthTilt: () => ({ talk: 0.42 }),
+  arm({ height: H, fur, dark }, s) {
+    const arm = rounded(fur, [
+      [0, 0.038, 0], [0.041, -0.006, 0], [0.039, -0.094, 0.006],
+      [0.03, -0.154, 0.02], [0, -0.174, 0.025],
+    ])
+    const hoof = P.sphere(0.037, dark, { at: [0, -0.167, 0.024], scale: [1, 0.96, 1.05] }, 32)
+    return { outlined: [arm, hoof].map(g => g.rotateZ(s * 0.584).scale(H, H, H)) }
+  },
+  clothes: {
+    tailored: 'pony',
+    scale: { top: [0.86, 1, 0.94], sleeve: 0.78 },
+    fitted: ['tee', 'shirt', 'polo', 'blouse', 'dress'],
+    skirt(color, H, round) {
+      const skirt = turned(color, [
+        [0.207, 0.189], [0.221, 0.185], [0.224, 0.19], [0.214, 0.218],
+        [0.184, 0.286], [0.169, 0.333], [0.16, 0.354],
+      ])
+      return [skirt.scale(H * round[0], H, H * round[2])]
+    },
+  },
+  glasses: { out: 0.125, bridge: 0.035, tilt: -0.42 },
   voice: (look, { mouth }) => (look.open ? (level) => void (mouth.scale.y = 1 + 0.45 * level) : undefined),
+  wave: { lift: 1.63, flap: 0.21 },
   lips: 'pony',
 }
