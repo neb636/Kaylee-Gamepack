@@ -1,7 +1,7 @@
 // A pelican for the shared chibi rig (2026-12-13, from the user's reference picture of a white pelican at a ship's
 // wheel): a plump pear of a body on orange legs with webbed feet, a long neck in a soft S, a small round head with a
 // tuft of feathers, big eyes sitting right on top of a huge orange bill with a hooked tip, the pouch hanging under it,
-// and white wings that end in dark flight feathers like fingers. The bill is two halves on one hinge at its root (the
+// and white wings that end in dark flight feathers like fingers. The bill is two halves on one hinge at the face (the
 // rig's `beak`): it rests a little open in a smile and swings wide with the voice, pink inside.
 //
 // Body coordinates are in heights H (body-local, feet at 0), head coordinates in head radii R from the head's middle
@@ -276,18 +276,24 @@ export function pelicanHead(look: Look, f: { H: number; R: number; headY: number
     : [[0, 0.9, -0.1, -0.5, 0, 0.52], [-0.16, 0.86, -0.22, -0.8, 0.25, 0.44], [0.16, 0.86, -0.22, -0.8, -0.25, 0.44], [0, 0.78, -0.42, -1.15, 0, 0.4]]
   for (const [x, y, z, back, side, len] of plumes) main.push(feather(look.fur, len * R, 0.16 * R, 0.13 * R, place(at(x, y, z), back, 0, side), 0.8))
 
-  // The bill: both halves swing on one hinge inside the cheeks. It points forward and a little down.
-  const hinge = at(0, -0.34, 0.42)
+  // The bill: both halves grow from a root inside the cheeks and point forward and a little down. They swing on one
+  // hinge where the bill leaves the face (not at the root: an open bill then hangs under the head with the white
+  // neck showing between its halves), so the part of each half behind it turns inside the head, out of sight.
+  const root = at(0, -0.34, 0.42)
   const slope = 0.21
   const L = 2.3 * R
   const dir = new Vector3(0, -Math.sin(slope), Math.cos(slope))
   const down = new Vector3(0, -Math.cos(slope), -Math.sin(slope))
+  const HINGE = 0.48 * R
+  const hinge = new Vector3(...root).addScaledVector(dir, HINGE).toArray() as V3
+  // (The back of the mouth: pink on the face between the two halves, hidden inside them when the bill is shut.)
+  plain.push(P.sphere(R, MOUTH, { at: [0, hinge[1] - 0.02 * R, hinge[2] - 0.05 * R], rot: [slope, 0, 0], scale: [0.43, 0.15, 0.2] }, 24))
   /** Rounds the bill's end off. */
   const end = (t: number, from: number) => (t <= from ? 1 : Math.sqrt(Math.max(0, 1 - ((t - from) / (1 - from)) ** 2)))
   const wide = (t: number) => R * (0.58 - 0.29 * t ** 1.15)
   // The top half: wide and flat with a soft ridge, its end hooked down in a darker nail.
   const hook = (t: number) => Math.max(0, (t - 0.74) / 0.26) ** 2
-  const topPath = (t: number) => new Vector3(...hinge).addScaledVector(dir, L * t).addScaledVector(down, hook(t) * 0.17 * R)
+  const topPath = (t: number) => new Vector3(...root).addScaledVector(dir, L * t).addScaledVector(down, hook(t) * 0.17 * R)
   const top: BufferGeometry[] = [sweep(topPath, (t, a) => {
     const e = end(t, 0.86)
     const c = Math.cos(a), s = Math.sin(a)
@@ -300,7 +306,7 @@ export function pelicanHead(look: Look, f: { H: number; R: number; headY: number
     return [Math.cos(a) * wide(t) * 0.86 * e, Math.sin(a) >= 0 ? 0 : Math.sin(a) * 0.075 * R * e]
   }, 16, 24, () => MOUTH, 0.1, 0.8)]
   // The bottom half: a slim rim with the pouch hanging under it, deepest near the throat.
-  const jawPath = (t: number) => new Vector3(...hinge).addScaledVector(dir, L * 0.97 * t).addScaledVector(down, 0.035 * R)
+  const jawPath = (t: number) => new Vector3(...root).addScaledVector(dir, L * 0.97 * t).addScaledVector(down, 0.035 * R)
   const sag = (t: number) => R * (0.1 + 0.66 * Math.sin(Math.PI * Math.min(1, t / 0.96) ** 0.95) ** 1.2) * (1 - t ** 3)
   const jaw: BufferGeometry[] = [sweep(jawPath, (t, a) => {
     const e = end(t, 0.88)
