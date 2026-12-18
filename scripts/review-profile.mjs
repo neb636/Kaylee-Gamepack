@@ -3,8 +3,9 @@
 // PostHog) and every 3D level is listed with its sections. As you play, the card ticks off what you've played and how long,
 // from this browser's own storage (the preview and its review page share one web address).
 //
-// Which levels: every activity whose folder draws with three.js, read from the same files the app uses
-// (world-registry.mjs). Labs, 2D stories and a finale that isn't built yet are left out.
+// Which levels: every activity whose folder mounts a 3D view (View3D, where profile.ts measures), read from the same
+// files the app uses (world-registry.mjs). Engine helpers alone don't count (Tea Hill's 2D film uses its overlay). Labs,
+// 2D stories and a finale that isn't built yet are left out.
 import { globSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { loadWorld, worldLink } from './world-registry.mjs'
@@ -13,7 +14,7 @@ import { loadWorld, worldLink } from './world-registry.mjs'
 const short = (name) => name.split(': ')[0].replace(/ \(.*$/, '')
 
 const draws3D = (root, dir) =>
-  globSync(`${dir}/**/*.{ts,tsx}`, { cwd: root }).some((f) => /from\s*['"](three(\/[^'"]*)?|[^'"]*\/engine3d\/[^'"]*)['"]/.test(readFileSync(path.join(root, f), 'utf8')))
+  globSync(`${dir}/**/*.{ts,tsx}`, { cwd: root }).some((f) => /<View3D\b/.test(readFileSync(path.join(root, f), 'utf8')))
 
 /** Every 3D level: `{ country, emoji, name, key, sections: { id, name, hash }[] }`, countries in the app's order. */
 export async function profileLevels({ root }) {

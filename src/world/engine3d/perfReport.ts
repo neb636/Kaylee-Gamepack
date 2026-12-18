@@ -159,11 +159,15 @@ export class PerfReport {
   shadowTris = 0
   /** Also gets the GPU and touch delays (the deep profile). */
   tap: DelaySink | null = null
-  private both: DelaySink = {
-    delay: (gpu, touch) => {
-      this.stats.delay(gpu, touch)
-      this.tap?.delay(gpu, touch)
-    },
+  /** This section's stats and the tap: a fence still waiting when the section ends reports to the section it timed. */
+  private both = this.tee(this.stats)
+  private tee(stats: FrameStats): DelaySink {
+    return {
+      delay: (gpu, touch) => {
+        stats.delay(gpu, touch)
+        this.tap?.delay(gpu, touch)
+      },
+    }
   }
 
   /** `since`: when the world began to be built (performance.now()), for how long it took to show. */
@@ -237,6 +241,7 @@ export class PerfReport {
     if (ended === 'hidden' || ended === 'gpu_lost') this.gpu?.drop()
     if (stats.frames === 0) return
     this.stats = new FrameStats()
+    this.both = this.tee(this.stats)
     this.drops = this.freezes = 0
     this.dprStart = this.dpr
     if (stats.ms < MIN_S * 1000 || LABS.has(scene.place)) return

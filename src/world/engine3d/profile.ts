@@ -164,6 +164,8 @@ export class Profiler implements DelaySink {
   private dpr = 0
   private msaa = true
   private ticks = 0
+  /** Nothing drawn (a film over the world): the window closed when it paused and opens again on the next frame. */
+  private paused = false
   private offScene: () => void
 
   constructor(private renderer: WebGLRenderer, private view: string) {
@@ -210,6 +212,9 @@ export class Profiler implements DelaySink {
   /** Nothing is being drawn (paused): the next frame starts a fresh interval. */
   skip() {
     this.prev = this.idled = NaN
+    if (this.paused) return
+    this.flush('paused')
+    this.paused = true
   }
 
   delay(gpu: number, touch?: number) {
@@ -219,6 +224,10 @@ export class Profiler implements DelaySink {
 
   /** A frame was drawn at `now` (the frame loop's timestamp). `counts`: it ran at full rate (not idling at the cap). */
   frame(now: number, counts: boolean, upd: number, rnd: number, calls: number, tris: number, programs: number, finger: boolean, note: () => string) {
+    if (this.paused) {
+      this.paused = false
+      this.windowAt = performance.now()
+    }
     const compiled = this.prevPrograms >= 0 && programs > this.prevPrograms ? programs - this.prevPrograms : 0
     this.prevPrograms = programs
     this.compiles += compiled
@@ -262,7 +271,7 @@ export class Profiler implements DelaySink {
   }
 
   /** Sends the last 10 seconds (or what there is of them) and starts again. */
-  flush(why: 'tick' | 'scene' | 'hidden' | 'gone', closing = false) {
+  flush(why: 'tick' | 'scene' | 'hidden' | 'paused' | 'gone', closing = false) {
     const wall = (performance.now() - this.windowAt) / 1000
     const { frames: f, gpu, touch, bins } = this
     const n = f.n
