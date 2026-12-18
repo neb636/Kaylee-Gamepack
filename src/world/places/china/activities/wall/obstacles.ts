@@ -1,3 +1,4 @@
+import { crosses } from '../../../../engine3d/collisions'
 // The things on the wall (patterns.ts says where): festival things the wind knocked about, all toy-like. Tall things
 // to go round (a big red drum on its stand, a stack of orange baskets, a bundle of bamboo poles), low things to jump (a
 // basket of oranges, a barrel on its side, a pile of bricks), banners and lantern strings to roll under, hay carts to
@@ -353,7 +354,10 @@ export function collide(things: Live[], sPrev: number, s: number, lat: number, l
     const acrossBefore = Math.abs(latPrev - LANES[th.lane]) < 0.55 + half
     const alongNow = s + ahead > a0 && s - ahead < a1
     const alongBefore = sPrev + ahead > a0 && sPrev - ahead < a1
-    if (!alongNow || !across) {
+    // A thin hurdle or fast lane change can pass entirely between two ticks.
+    const passed = !(alongBefore && acrossBefore) && !(alongNow && across) && crosses(latPrev - LANES[th.lane], sPrev - (a0 + a1) / 2,
+      lat - LANES[th.lane], s - (a0 + a1) / 2, Math.min(0.8, reach), (a1 - a0) / 2 + ahead)
+    if (!passed && (!alongNow || !across)) {
       if (alongNow && Math.abs(lat - LANES[th.lane]) < 1.6) out.near = th
       continue
     }

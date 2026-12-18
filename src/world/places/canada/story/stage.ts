@@ -1,3 +1,4 @@
+import { CollisionWorld } from '../../../engine3d/collisions'
 // Canada's film stage (docs/films.md): one small 3D
 // world that only plays films. The games stay games: Place.tsx plays a film here before and after each one, so every
 // chapter gets its cutscenes without film code inside a game's world, and each chapter's films and set live in files
@@ -83,6 +84,7 @@ export interface StageEvents {
 const COLORS = ['#FFFFFF', '#FFD86B', '#FF8FB8', '#8FD3F5', '#B9A2F0', '#8FE3C8', '#FF9A3C'] as const
 
 export class StoryStage implements World3D {
+  get collisions() { return this.bag.collisions }
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
@@ -101,7 +103,7 @@ export class StoryStage implements World3D {
   readonly sfx = storySfx
   /** Snow falling round the camera's subject, 0 (none) .. 1 (a flurry). */
   snow = 0
-  private sets = new Map<string, { set: FilmSet; root: Group; live: unknown }>()
+  private sets = new Map<string, { set: FilmSet; root: Group; live: unknown; collisions: CollisionWorld }>()
   private now: FilmSet | null = null
   private lightK: [number, number] = [1, 1]
   private dome: Mesh
@@ -178,7 +180,15 @@ export class StoryStage implements World3D {
       const root = new Group()
       root.visible = false
       this.scene.add(root)
-      made = { set, root, live: set.build(this, root) }
+      // Sets can be built ahead of the cut. Hidden scenery never blocks the current shot.
+      const previous = this.bag.collisions
+      const collisions = new CollisionWorld()
+      this.bag.collisions = collisions
+      try {
+        made = { set, root, live: set.build(this, root), collisions }
+      } finally {
+        this.bag.collisions = previous
+      }
       this.sets.set(set.id, made)
     }
     return made.live as T
@@ -187,6 +197,7 @@ export class StoryStage implements World3D {
   show<T>(set: FilmSet<T>): T {
     const live = this.use(set)
     for (const m of this.sets.values()) m.root.visible = m.set.id === set.id
+    this.bag.collisions = this.sets.get(set.id)!.collisions
     this.now = set
     const look = set.look
     const cv = this.domeTex.image as HTMLCanvasElement

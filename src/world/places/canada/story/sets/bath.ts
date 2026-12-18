@@ -1,3 +1,4 @@
+import { disc } from '../../../../engine3d/collisions'
 // The rainforest river in British Columbia, where Misty the spirit bear lives: the set of Misty's Bubble Bath (the
 // game, activities/bath/) and of its two films (story/films/bath.ts), so the game and its films are one place. The river
 // comes toward the camera down a rocky step in the forest floor: the falls, a pool at its foot where Misty has her bath,
@@ -137,7 +138,7 @@ export interface RiverSet {
 }
 
 /** A giant cedar in the rainforest: moss up its trunk, moss beards on its branches (bathForest.ts). */
-const cedar = (x: number, y: number, z: number, h: number, r: number) => mossyCedar(x, y, z, h, r, 0.1, Math.round(Math.abs(x * 5 + z * 3)) + 1)
+const cedarGeo = (x: number, y: number, z: number, h: number, r: number) => mossyCedar(x, y, z, h, r, 0.1, Math.round(Math.abs(x * 5 + z * 3)) + 1)
 
 /** A fern: a sword fern with real fronds (bathForest.ts). */
 const fern = (x: number, z: number, s = 1, y = 0) => swordFern(x, z, s * 1.35, y, 9, Math.round(x * 7 + z * 13))
@@ -312,6 +313,10 @@ export function buildRiver(bag: Bag, root: Group): RiverSet {
     const streaks: Object3D[] = []
 
     // ---- The forest: giant cedars, ferns, berry bushes, skunk cabbages, wildflowers, lily pads, a mossy log.
+    const cedar = (x: number, y: number, z: number, h: number, r: number) => {
+      bag.collisions.add(disc('cedar', x, z, r, y, y + h))
+      return cedarGeo(x, y, z, h, r)
+    }
     const trees = [
       ...cedar(-6.2, 0, -0.5, 26, 0.95),
       ...cedar(6.4, 0, 0.6, 24, 1.05),

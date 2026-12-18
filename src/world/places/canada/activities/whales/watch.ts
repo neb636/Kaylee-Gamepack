@@ -50,7 +50,7 @@ import { Bubbles } from './bubbles'
 import { buildCoast, SKY, type Coast } from './coast'
 import { Clouds, Gulls, SeaLion } from './critters'
 import { Juggle, Ollie } from './ollie'
-import { keepOff, open, KELP } from './sea'
+import { registerSea, keepOff, open, KELP } from './sea'
 import type { WhaleSection } from './sections'
 import { whaleSfx } from './sounds'
 import { GreyWhale, Humpback, noteMesh, Orca, type Whale } from './whale'
@@ -165,6 +165,7 @@ interface Wave {
 }
 
 export class WhaleWatch implements World3D {
+  get collisions() { return this.bag.collisions }
   readonly timers = new Timers()
   readonly scene = new Scene()
   readonly rig = new CameraRig()
@@ -282,7 +283,8 @@ export class WhaleWatch implements World3D {
     // ---- The boat, side-on to the camera, the bow toward where the whales come up.
     this.feel = { top: 0, boost: 1.5, accel: 0, coast: 0, turn: 0, grip: 0, near: 0, far: 0, dead: 0.15, lean: 0.12 }
     this.readFeel()
-    this.d = new Driver(this.feel)
+    registerSea(this.collisions)
+    this.d = new Driver(this.feel, this.collisions, { r: 1.2, at: [-1.4, 0, 1.4] })
     this.d.place(HOME.x, HOME.z, Math.PI / 2 + 0.25)
     this.boat = new Boat(bag)
     scene.add(this.boat.root)
@@ -481,7 +483,7 @@ export class WhaleWatch implements World3D {
     ] as const) {
       const ang = yaw + Math.PI + a + Math.sin(a * 3) * 0.35
       o.root.position.set(this.d.x + Math.sin(ang) * r, 0, this.d.z + Math.cos(ang) * r)
-      keepOff(o.root.position, o.len * 0.5 + 0.6)
+      keepOff(this.collisions, o.root.position, o.len * 0.5 + 0.6)
       o.root.rotation.y = ang + Math.PI / 2
       o.surfaceNow()
     }
@@ -527,7 +529,7 @@ export class WhaleWatch implements World3D {
       const deep = this.tall ? dist * 0.8 : dist * 0.8 + len * 0.05
       const x = d.x + right.x * across + into.x * deep
       const z = d.z + right.z * across + into.z * deep
-      if (open(x, z, len * 0.6 + 2) && Math.hypot(x - HOME.x, z - HOME.z) < ARENA + 6) {
+      if (open(this.collisions, x, z, len * 0.6 + 2) && Math.hypot(x - HOME.x, z - HOME.z) < ARENA + 6) {
         this.side = side
         return { x, z }
       }
@@ -845,7 +847,7 @@ export class WhaleWatch implements World3D {
     const rz = -Math.sin(yaw)
     const out = (bp.x - this.d.x) * rx + (bp.z - this.d.z) * rz >= 0 ? 1 : -1
     g.root.position.set(bp.x + rx * out * 3.4 - Math.sin(yaw) * 1.6, 0, bp.z + rz * out * 3.4 - Math.cos(yaw) * 1.6)
-    keepOff(g.root.position, g.len * 0.5 + 0.6)
+    keepOff(this.collisions, g.root.position, g.len * 0.5 + 0.6)
     g.root.rotation.y = Math.atan2(bp.x - g.root.position.x, bp.z - g.root.position.z)
     g.pop()
     whaleSfx.peek()
@@ -1392,7 +1394,7 @@ export class WhaleWatch implements World3D {
       p.x = HOME.x + (ox / r) * ARENA
       p.z = HOME.z + (oz / r) * ARENA
     }
-    const hit = keepOff(p, 2.6) ?? this.keepOffWhale(p)
+    const hit = keepOff(this.collisions, p, 2.6) ?? this.keepOffWhale(p)
     d.x = p.x
     d.z = p.z
     if (hit) d.bounce(hit.nx, hit.nz, 0.3)
@@ -1541,13 +1543,13 @@ export class WhaleWatch implements World3D {
       // itself, nose to tail, so near the sea lions' rock it slides round the edge instead of into the stone.)
       const pad = o.len * 0.5 + 0.6
       const to = { x: d.x + Math.sin(a) * r, z: d.z + Math.cos(a) * r }
-      keepOff(to, pad)
+      keepOff(this.collisions, to, pad)
       const p = o.root.position
       const dx = to.x - p.x
       const dz = to.z - p.z
       p.x += dx * damp(dt, 0.8)
       p.z += dz * damp(dt, 0.8)
-      keepOff(p, pad)
+      keepOff(this.collisions, p, pad)
       if (Math.hypot(dx, dz) > 0.05) o.root.rotation.y += wrapAngle(Math.atan2(dx, dz) - o.root.rotation.y) * damp(dt, 2)
       // (A short bushy puff, not a tall plume: from out here a tall thin one reads as a trail of dots in the sky.)
       if (Math.random() < dt * 0.3) this.spout(o.body.localToWorld(o.hull.at(0.85, 0, 0, tA)), 0.5, false, 0.05, 3.4)
@@ -1792,7 +1794,7 @@ export class WhaleWatch implements World3D {
       return this.popBubbles()
     }
     const q = { x: p.x, z: p.z }
-    keepOff(q, 3)
+    keepOff(this.collisions, q, 3)
     this.d.goto(q.x, q.z)
     this.counts.steers++
   }

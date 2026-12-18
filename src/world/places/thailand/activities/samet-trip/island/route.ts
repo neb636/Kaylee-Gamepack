@@ -105,6 +105,7 @@ export class Planner {
   constructor(
     private cost: (x: number, z: number) => number,
     private box: { x0: number; z0: number; x1: number; z1: number },
+    private safe: (a: XZ, b: XZ) => boolean,
     private cell = 1.5,
   ) {
     this.nx = Math.ceil((box.x1 - box.x0) / cell)
@@ -166,11 +167,17 @@ export class Planner {
       const v = this.c(this.cellOf({ x: a.x + ((b.x - a.x) * k) / n, z: a.z + ((b.z - a.z) * k) / n }))
       if (v > lim) return false
     }
-    return true
+    return this.safe(a, b)
   }
 
   /** The best walk from `from` to `to` (null: no way there). */
   plan(from: XZ, to: XZ): Route | null {
+    return this.search(from, to, false)
+  }
+
+  // Usually only the final segments need sweeping. If even a single cell step clips
+  // a narrow post, retry with checked edges so A* can go around that particular edge.
+  private search(from: XZ, to: XZ, exact: boolean): Route | null {
     const s = this.snap(from)
     const g = this.snap(to)
     if (s < 0 || g < 0) return null
@@ -211,6 +218,7 @@ export class Planner {
         if (dx && dz && (this.c(gz * this.nx + x) >= 1e8 || this.c(z * this.nx + gx) >= 1e8)) continue
         const v = cost[i] + w * this.cell * (ci + cj) * 0.5
         if (v < cost[j]) {
+          if (exact && !this.safe(this.center(i), this.center(j))) continue
           cost[j] = v
           prev[j] = i
           heap.push(j, v + h(j))
@@ -221,14 +229,15 @@ export class Planner {
     const cells: XZ[] = []
     for (let i = g; i >= 0; i = prev[i]) cells.push(this.center(i))
     cells.reverse()
-    cells[0] = { ...from }
-    cells[cells.length - 1] = { ...to }
+    cells.unshift({ ...from })
+    cells.push({ ...to })
     // Pull it straight: from each point, on to the furthest one in a clear straight line.
     const out: XZ[] = [cells[0]]
     let i = 0
     while (i < cells.length - 1) {
       let j = Math.min(cells.length - 1, i + 40)
       while (j > i + 1 && !this.clear(cells[i], cells[j])) j--
+      if (j === i + 1 && !this.safe(cells[i], cells[j])) return exact ? null : this.search(from, to, true)
       out.push(cells[j])
       i = j
     }

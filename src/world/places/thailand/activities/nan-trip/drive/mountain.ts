@@ -45,14 +45,14 @@ import { applyBands, makeLights } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
 import { Driver, type Feel } from '../../../../../engine3d/drive'
 import { put } from '../../../trip/legs/stage'
-import { buildMirror, buildRoadScene, buildWet, rng, type ClearSpot, type Mirror, type Puddle, type RoadScene } from '../../../trip/road/build'
+import { buildMirror, buildRoadScene, buildWet, rng, type Mirror, type Puddle, type RoadScene } from '../../../trip/road/build'
 import { buildCloudLayer, buildCloudSea, buildPuffs, seaShows } from '../../../trip/road/clouds'
 import { buildMist, buildSky } from '../../../trip/road/far'
 import { Traffic, type Her, type TrafficEvents, type TrafficPlan } from '../../../trip/road/traffic'
 import { buildPajero, type Pajero } from '../../../trip/vehicles/pajero'
 import { L } from '../../../lines'
 import { buildFalls, buildLandmark, buildMarket } from './landmarks'
-import { LANE_LAT, nanRoad, rollDrive, type DriveRoll, type NanRoad, type RoadId, type Weather } from './roads'
+import { driveClearings, LANE_LAT, nanRoad, rollDrive, type DriveRoll, type NanRoad, type RoadId, type Weather } from './roads'
 import { roadBed, roadSfx as sfx } from './sounds'
 import { smoothstep, wrapAngle } from '../../../../../../sdk/math'
 
@@ -177,6 +177,7 @@ const heard = new Set<string>()
 let drives = 0
 
 export class NanDrive implements World3D {
+  get collisions() { return this.bag.collisions }
   /** Its delayed callbacks: cancelled when it's disposed. */
   readonly timers = new Timers()
   readonly scene = new Scene()
@@ -188,7 +189,7 @@ export class NanDrive implements World3D {
   private world: RoadScene
   private traffic: Traffic
   private car: Pajero
-  private d = new Driver({ ...PAJERO_FEEL })
+  private d = new Driver({ ...PAJERO_FEEL }, this.collisions, { r: 1.05, at: [-1.4, 0, 1.4], height: 2.15 }, () => this.carY())
   private mirrors: Mirror[] = []
   private landmark: Group
   private falls: Group | null = null
@@ -311,19 +312,7 @@ export class NanDrive implements World3D {
 
     // ---- The road and everything along it (kept clear of trees round the stop, the waterfall and the market) ----
     const half = r.road.half
-    const clear: ClearSpot[] = [{ s: r.road.length - 16, lat: half + 9, r: r.id === 'city' ? 24 : 17 }]
-    if (r.falls !== undefined) clear.push({ s: r.falls, lat: half + 6, r: 10 }, { s: r.falls, lat: -(half + 6), r: 10 })
-    if (r.market) for (let s = r.market[0]; s <= r.market[1]; s += 8) clear.push({ s, lat: half + 5, r: 6 }, { s, lat: -(half + 5), r: 6 })
-    // (And where the camera stands to look round at the stop, past the parked Pajero: see `shot`.)
-    if (r.id !== 'three') {
-      const car = r.road.spotAt(r.road.length - 14, half - 1.4)
-      const l = r.road.spotAt(r.road.length - 16, half + 9)
-      const yaw = Math.atan2(car.x - l.x, car.z - l.z) + 25 * deg
-      for (let k = 6; k <= 42; k += 6) {
-        const at = r.road.locate((car.x + l.x) / 2 + Math.sin(yaw) * k, (car.z + l.z) / 2 + Math.cos(yaw) * k)
-        clear.push({ s: at.s, lat: at.lat, r: 8 })
-      }
-    }
+    const clear = driveClearings(r)
     this.world = buildRoadScene(r.road, r.look, bag, clear)
     scene.add(this.world.root)
     const field = this.world.field

@@ -1,3 +1,4 @@
+import { disc } from '../../../../engine3d/collisions'
 // Carnival Snowballs' park in the toon look: the snowy ground (softer patches, footprints), the parade path with its red
 // flags and bunting between the lamp posts (the snowy owl sits on one), Old Quebec up on the cliff (castle.ts: the wall,
 // the terrace and the castle hotel), spruces with snow on them, the ice moose, the toboggan slide and its sled, the
@@ -231,6 +232,7 @@ export function buildPark(bag: Bag): Park {
   cliffShade.renderOrder = 1
   root.add(cliffShade)
   const trees = TREES_IN.map((t) => {
+    bag.collisions.add(disc('park spruce', t.x, t.z, 1.25 * t.s, 0, 3.2 * t.s))
     const g = solid(merge(spruce(t.s)), bag)
     g.position.set(t.x, 0, t.z)
     root.add(g)

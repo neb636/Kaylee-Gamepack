@@ -103,7 +103,7 @@ class Folk {
   /** Leaning in over their food to taste it (0..1). */
   lean = 0
   private leanGoal = 0
-  constructor(id: string, name: string, look: Look, bag: Bag, voice?: string) {
+  constructor(id: string, name: string, look: Look, private bag: Bag, voice?: string) {
     this.m = new Member({ id, name, who: name, height: look.height, spot: null, pitch: 220 }, bag, look, voice)
     this.m.root.userData.pick = id
   }
@@ -120,6 +120,7 @@ class Folk {
   walkTo(x: number, z: number, dur: number, face: number) {
     const from = this.pos.clone()
     this.walk = { from, to: new Vector3(x, 0, z), t: 0, dur, face }
+    this.bag.collisions.filmStep('salt hut', from, this.walk.to, this.m.height)
     this.m.root.rotation.y = Math.atan2(x - from.x, z - from.z)
   }
   get walking() {
@@ -407,7 +408,8 @@ export class SaltStory {
             // In they come from the right, along the front, one behind the other.
             for (const [i, c] of this.cooks.entries()) {
               c.root.visible = true
-              c.place(4.2 + i * 0.7, 1.15 + i * 0.1, -90)
+              // Enter in front of the right post and angle back to the counter.
+              c.place(4.2 + i * 0.7, 2.3 + i * 0.35, -90)
               c.walkTo(COOKS_IN[i][0], COOKS_IN[i][2], 2.4 + i * 0.35, [35, 30, 25][i])
             }
             this.bowl.visible = true

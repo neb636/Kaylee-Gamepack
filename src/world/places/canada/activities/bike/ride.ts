@@ -205,6 +205,7 @@ interface Stump {
 }
 
 export class MountainBike implements World3D {
+  get collisions() { return this.bag.collisions }
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
@@ -448,7 +449,7 @@ export class MountainBike implements World3D {
     scene.add(this.leaves.mesh, this.drift.mesh, this.dust.mesh, this.spray.mesh, this.foam.mesh)
 
     const feel: Feel = { top: RIDE.speed, boost: 1.3, accel: RIDE.accel, coast: 0.4, turn: TURN, grip: STEER.grip, near: 2, far: 7, dead: 0.02, lean: RIDE.lean }
-    this.d = new Driver(feel)
+    this.d = new Driver(feel, this.collisions, { r: 0.42, at: [-0.5, 0.5] }, () => this.y)
     this.line = new TireLine(bag)
     scene.add(this.line.mesh)
 
@@ -775,12 +776,12 @@ export class MountainBike implements World3D {
     const hz = Math.cos(heading)
     // (In the air too: a hop on a bend follows the bend rather than sailing off it.)
     const side = (d.vx * hz - d.vz * hx) * Math.exp(-STEER.grip * dt)
+    const previousHeading = d.heading
     d.yawRate = wrapAngle(heading - d.heading) / Math.max(dt, 1e-3)
     d.heading = heading
     d.vx = hx * fwd + hz * side
     d.vz = hz * fwd - hx * side
-    d.x += d.vx * dt
-    d.z += d.vz * dt
+    d.advance(dt, previousHeading)
 
     // Back onto the trail: the edges are soft, the island and the bridge's rails bonk.
     let loc = t.locate(d.x, d.z, s0)

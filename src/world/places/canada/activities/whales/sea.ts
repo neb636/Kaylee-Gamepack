@@ -1,3 +1,4 @@
+import { box, disc, contact, DRIVE, type CollisionWorld } from '../../../../engine3d/collisions'
 // Whale Watch's sea off Tofino as data in meters (the build, the boat's bumps, the animals and the tap targets all read
 // it). The town and its harbour are on the south shore (+z); the boat sets off from the dock facing north (-z), out
 // past the lighthouse point and the sea lions' rock to the kelp bed where the otters float, then the open Pacific to
@@ -62,47 +63,32 @@ export const SPOUT_BOX = { x0: -60, x1: 40, z0: -120, z1: -6 }
 /** How far the boat may go from the middle of the sea (it turns gently back past it). */
 export const SEA = { x: -6, z: -30, r: 150 }
 
-/** Moves a point out of the islands and back onto the sea; returns the push-out normal of what it hit, if anything. */
-export function keepOff(p: { x: number; z: number }, pad = 1.6): { nx: number; nz: number } | null {
+export function registerSea(world: CollisionWorld) {
+  for (const s of ISLES) world.add(disc('island', s.x, s.z, s.r, -1, s.h))
+  world.add(box('dock', DOCK.x, (DOCK.z0 + DOCK.z1) / 2, DOCK.w / 2, (DOCK.z0 - DOCK.z1) / 2, -1, 1))
+}
+
+/** Boats, whales and their targets all use the same island and dock bounds. */
+export function keepOff(world: CollisionWorld, p: { x: number; z: number }, pad = 1.6) {
   let hit: { nx: number; nz: number } | null = null
-  for (const s of ISLES) {
-    const dx = p.x - s.x
-    const dz = p.z - s.z
-    const d = Math.hypot(dx, dz)
-    const r = s.r + pad
-    if (d < r) {
-      const nx = d > 1e-3 ? dx / d : 1
-      const nz = d > 1e-3 ? dz / d : 0
-      p.x = s.x + nx * r
-      p.z = s.z + nz * r
-      hit = { nx, nz }
-    }
+  for (const s of world.near(p.x, p.z, pad)) {
+    if (!(s.layers & DRIVE)) continue
+    const n = contact(s, p.x, p.z, pad, 0, 1)
+    if (!n) continue
+    p.x += n.nx * n.depth
+    p.z += n.nz * n.depth
+    hit = n
   }
-  // The town's shore and the dock.
   if (p.z > SHORE_Z - pad) {
     p.z = SHORE_Z - pad
     hit = { nx: 0, nz: -1 }
-  }
-  // (Out the nearest way: off its end, or off one side.)
-  const half = DOCK.w / 2 + pad
-  if (p.z > DOCK.z1 - pad && Math.abs(p.x - DOCK.x) < half) {
-    const side = p.x < DOCK.x ? -1 : 1
-    const toSide = half - Math.abs(p.x - DOCK.x)
-    const toEnd = p.z - (DOCK.z1 - pad)
-    if (toEnd < toSide) {
-      p.z = DOCK.z1 - pad
-      hit = { nx: 0, nz: -1 }
-    } else {
-      p.x = DOCK.x + side * half
-      hit = { nx: side, nz: 0 }
-    }
   }
   return hit
 }
 
 /** True when a spot is open water, at least `pad` m from any island and the shore. */
-export function open(x: number, z: number, pad: number) {
+export function open(world: CollisionWorld, x: number, z: number, pad: number) {
   if (z > SHORE_Z - pad) return false
   if (Math.hypot(x - SEA.x, z - SEA.z) > SEA.r - pad) return false
-  return ISLES.every((s) => Math.hypot(x - s.x, z - s.z) > s.r + pad)
+  return !world.blocked(x, z, pad, 0, 1, DRIVE)
 }

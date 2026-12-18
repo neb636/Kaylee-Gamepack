@@ -220,6 +220,7 @@ interface Crab {
 }
 
 export class Sandcastle implements World3D {
+  get collisions() { return this.bag.collisions }
   /** Its delayed callbacks: cancelled when it's disposed. */
   readonly timers = new Timers()
   readonly scene = new Scene()

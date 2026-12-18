@@ -1,3 +1,4 @@
+import { box } from '../../../../engine3d/collisions'
 // The Nan look's villages (build.ts, `look.villages`; Dad's photo of a village in the hills): houses scattered beside the
 // road and up the slope, wooden on stilts or plastered on the ground, under tin roofs in pink, blue, red, teal and
 // silver; a water jar by the steps, a pink bougainvillea, a banana or two. In town (`town`): two-storey shophouses
@@ -77,7 +78,13 @@ export function buildVillages(road: Road, field: HeightField, villages: Village[
   const m = new Matrix4()
   const put = (g: BufferGeometry[], x: number, y: number, z: number, yaw: number) => {
     const one = merge(g)
-    one.applyMatrix4(m.makeRotationY(yaw).setPosition(x, y, z))
+    one.computeBoundingBox()
+    const { min, max } = one.boundingBox!
+    const c = min.clone().lerp(max, 0.5).applyMatrix4(m.makeRotationY(yaw).setPosition(x, y, z))
+    const house = box('village house', c.x, c.z, (max.x - min.x) / 2, (max.z - min.z) / 2, y + min.y, y + max.y, yaw)
+    if (!bag.collisions.fits(house)) return
+    bag.collisions.add(house)
+    one.applyMatrix4(m)
     parts.push(one)
   }
   for (const v of villages) {

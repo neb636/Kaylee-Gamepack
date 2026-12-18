@@ -39,6 +39,18 @@ export class FilmActor {
   readonly height: number
   readonly life: FaceLife
   private custom: boolean
+  private previous = new Vector3()
+  private ridePoint = new Vector3()
+  private ridingIn: Bag['collisions'] | null = null
+
+  private checkRide() {
+    const world = this.faceBag.collisions
+    this.root.getWorldPosition(this.ridePoint)
+    // Switching sets is a cut, not travel between the sets' coordinates.
+    if (this.ridingIn === world) world.filmStep(this.look.species + ' riding', this.previous, this.ridePoint, this.height)
+    this.previous.copy(this.ridePoint)
+    this.ridingIn = world
+  }
   private move: Move | null = null
   private face: { kind: Face; t: number; hold: boolean } | null = null
   private droop = 0
@@ -188,16 +200,20 @@ export class FilmActor {
   /** Rides on something (someone's back, the balloon's basket, the narwhal): keeps this spot on it until `release`. */
   ride(on: Object3D, x: number, y: number, z: number, face = 0) {
     this.move = null
+    this.release()
     this.home = this.root.parent
     on.add(this.root)
     this.root.position.set(x, y, z)
     this.root.rotation.set(0, face * DEG, 0)
     this.root.visible = true
+    this.checkRide()
   }
   /** Gets off whatever they ride, staying where they are in the world. */
   release() {
     const back = this.home
     if (!back) return
+    this.checkRide()
+    this.ridingIn = null
     this.home = null
     const p = this.root.getWorldPosition(new Vector3())
     back.add(this.root)
@@ -222,6 +238,7 @@ export class FilmActor {
     let flap = 0
     let speed = 0
 
+    if (this.home) this.checkRide()
     const m = this.move
     if (m) {
       m.t = Math.min(1, m.t + dt / m.dur)
@@ -240,6 +257,7 @@ export class FilmActor {
         this.root.rotation.y = m.heading + start * (1 - span(m.t, 0, edge)) + arrive * span(m.t, 1 - edge, 1)
         this.life.watch(-start * (1 - span(m.t, 0, edge)) + arrive * bell(span(m.t, 1 - 1.72 * edge, 1)), 0)
       }
+      this.previous.copy(this.pos)
       this.pos.lerpVectors(m.from, m.to, k)
       // (Up or down a slope on foot: their feet stay on the floor, not on the straight line between the marks.)
       if (this.ground && (m.kind === 'walk' || m.kind === 'slide' || m.kind === 'glide')) this.pos.y = this.ground(this.pos.x, this.pos.z)
@@ -255,6 +273,7 @@ export class FilmActor {
       } else if (m.kind === 'slide') {
         tip = 1.35
       }
+      this.faceBag.collisions.filmStep(this.look.species + ' ' + m.kind, this.previous, this.pos, this.height)
       if (m.t >= 1) {
         this.move = null
         if (m.face !== null) this.root.rotation.y = m.face * DEG

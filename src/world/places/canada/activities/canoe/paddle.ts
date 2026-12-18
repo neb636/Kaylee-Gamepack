@@ -187,6 +187,7 @@ type LoonPhase = 'wait' | 'bubbles' | 'float' | 'found' | 'reunite' | 'family'
 type ChickPhase = 'lost' | 'hop' | 'bow' | 'jump' | 'home'
 
 export class RedCanoe implements World3D {
+  get collisions() { return this.bag.collisions }
   /** Its delayed callbacks: cancelled when it's disposed. */
   readonly timers = new Timers()
   readonly scene = new Scene()
@@ -356,7 +357,7 @@ export class RedCanoe implements World3D {
     this.head = s0.h
     this.camYaw = s0.h
     this.feel = { top: 0, boost: 1.4, accel: 0, coast: 0, turn: 0, grip: 0, near: 0, far: 0, dead: 0, lean: 0.08 }
-    this.d = new Driver(this.feel)
+    this.d = new Driver(this.feel, this.collisions, { r: 0.62, at: [-1.5, 0, 1.5] })
     this.d.place(s0.x, s0.z, s0.h)
 
     // Where she's sending it: a pink ring on the water.

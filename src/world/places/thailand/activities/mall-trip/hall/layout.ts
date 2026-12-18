@@ -119,7 +119,8 @@ export const GAMES: { id: GameDoor; name: string; color: string }[] = [
 export const START: { at: XZ; face: number } = { at: [-3.4, 1.0], face: 0 }
 
 /** What blocks the floor (the shops, the frame, the rides' feet), as rectangles and circles. */
-export const BLOCKED: Rect[] = [
+// Access boundaries for the floor. Kids on the equipment can climb inside them.
+export const PLAY_AREAS: Rect[] = [
   [TOWN.x0 - 0.6, TOWN.x1 + 0.1, -4.6, TOWN.front + 0.15],
   [FRAME.x0 - 0.15, FRAME.x1 + 0.15, -4.6, FRAME.z1 + 0.15],
   [NOSE_MAT[0] - 0.1, NOSE_MAT[1], NOSE_MAT[2] - 0.6, NOSE_MAT[3]],
@@ -127,12 +128,13 @@ export const BLOCKED: Rect[] = [
   [STEPS.x0, STEPS.x1, -4.6, STEPS.z1 + 0.1],
   [PIT[0] - 0.1, PIT[1] + 0.1, -4.6, PIT[3] + 0.1],
   [MOUNTAIN.x - 0.35, MOUNTAIN.x + 0.35, -0.6, 1.35],
+]
+export const BLOCKED: Rect[] = [
   [BLOCKS.x0, BLOCKS.x1, -4.6, BLOCKS.front + 0.3],
   [BOXING.x0, BOXING.x1, -4.6, -3.4],
   [BENCH.at[0] - 0.85, BENCH.at[0] + 0.85, BENCH.at[1] - 0.4, BENCH.at[1] + 0.35],
 ]
 export const CIRCLES: [number, number, number][] = [
-  [MOUNTAIN.x, MOUNTAIN.z, MOUNTAIN.r + 0.15],
   [CROC.at[0], CROC.at[1], 0.55],
   ...BOXING.bags.map((x): [number, number, number] => [x, BOXING.z, 0.45]),
 ]

@@ -16,6 +16,8 @@
 //   bougainvillea and flowers along the paths, tufts of beach grass.
 // - `blockers`: circles she slides round (palm trunks, boulders), on a 4 m hash grid.
 import { AdditiveBlending, BackSide, BufferGeometry, Color, Euler, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, Points, PointsMaterial, Quaternion, ShaderMaterial, SphereGeometry, Vector3, type ColorRepresentation } from 'three'
+import { ALL, WALK, DRIVE, CAMERA, FILM, ball, box, disc } from '../../../../../engine3d/collisions'
+import { reserveTaxi } from './taxiPath'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../../engine3d/geo'
 import { Lagoon } from '../../../../../engine3d/lagoon'
@@ -24,7 +26,7 @@ import { toonGradient } from '../../../../../engine3d/toon'
 import { palmGeo, recolor, rng, stick, xf } from '../../../trip/plants'
 import { LOOK, lookMaterial } from './look'
 import { groundAt, groundColor, noise, SAND_W, surfaceAt, type Surface } from './ground'
-import { BAN_PHE, BEACHES, KO_KUDI, POKES, STOPS, type XZ } from './layout'
+import { BAN_PHE, bay, BEACH_BAR, BEACHES, KO_KUDI, POKES, STOPS, type XZ } from './layout'
 
 /** The play area the fine ground covers (on the coarse grid's cell lines). */
 export const FINE = { x0: -235, z0: -125, x1: 75, z1: 195 }
@@ -34,6 +36,22 @@ const SURFACES: Surface[] = ['water', 'wet', 'sand', 'rock', 'grass', 'road', 'p
 export { palmFromTrunk, palmGeo, palmRadius, palmTrunk, rng, stick, up, xf } from '../../../trip/plants'
 
 // ---------------------------------------------------------------- plants, as geometry (merged by the tiles)
+
+/** Derive each crown and stem from the actual transformed parts before the tile merge. */
+export function plantShapes(parts: BufferGeometry[], offset = new Vector3()) {
+  return parts.map(g => {
+    g.computeBoundingBox()
+    const bounds = g.boundingBox!
+    const size = bounds.getSize(new Vector3())
+    const p = bounds.getCenter(new Vector3()).add(offset)
+    if (size.y > 1.4 * Math.max(size.x, size.z))
+      return box('trunk', p.x, p.z, size.x / 2, size.z / 2, p.y - size.y / 2, p.y + size.y / 2, 0, ALL)
+    g.computeBoundingSphere()
+    const sphere = g.boundingSphere!.clone()
+    sphere.center.add(offset)
+    return ball('foliage', sphere, DRIVE | CAMERA | FILM)
+  })
+}
 
 /** A samet tree (the island's own: Melaleuca): a pale, papery, forked trunk and small grey-green crowns. */
 export function sametGeo(R: () => number, x: number, y: number, z: number, s: number): BufferGeometry[] {
@@ -151,16 +169,10 @@ export interface Ground {
 }
 
 export interface Blockers {
-  /** Circles near a point (a 4 m hash grid). */
-  near(x: number, z: number): readonly [number, number, number][]
-  add(x: number, z: number, r: number): void
+  add(x: number, z: number, r: number, layers?: number): void
   /** Every circle (for the walkways audit, walkcheck.ts). */
   all(): readonly [number, number, number][]
 }
-/** How far past a circle's edge `near()` still finds it: any test with a body radius up to this sees it from the next
- *  cell over (a step blocked and the next one not, at a cell line, was a jitter). */
-export const BLOCK_REACH = 0.6
-
 export interface Island {
   root: Group
   ground: Ground
@@ -202,28 +214,21 @@ export function buildIsland(bag: Bag): Island {
   )
   root.add(lagoon.near, lagoon.far)
 
-  // ---- Blockers on a hash grid.
-  const grid = new Map<number, [number, number, number][]>()
-  const key = (i: number, j: number) => (i + 500) * 1000 + (j + 500)
+  const world = bag.collisions
+  reserveTaxi(world, (x, z) => Math.max(0, ground.heightAt(x, z)))
+  // Keep the family path between the bar and the umbrella sets open even when the palm seed changes.
+  const barEnd = (side: number) => {
+    const p = bay(BEACH_BAR.u + side * (BEACH_BAR.width / 2 + 1.5), BEACH_BAR.v + BEACH_BAR.depth / 2 + 1.85)
+    return { ...p, y: ground.heightAt(p.x, p.z) }
+  }
+  world.corridor('Sai Kaew bar walkway', barEnd(-1), barEnd(1), 0.38, 1.6, WALK)
+  // A circle view for the gap audit. The index and the live walking queries share the same objects.
   const every: [number, number, number][] = []
   const blockers: Blockers = {
-    add(x, z, r) {
+    add(x, z, r, layers = ALL) {
+      const y = ground.heightAt(x, z)
       every.push([x, z, r])
-      const R = r + BLOCK_REACH
-      const i0 = Math.floor((x - R) / 4)
-      const i1 = Math.floor((x + R) / 4)
-      const j0 = Math.floor((z - R) / 4)
-      const j1 = Math.floor((z + R) / 4)
-      for (let i = i0; i <= i1; i++)
-        for (let j = j0; j <= j1; j++) {
-          const k = key(i, j)
-          let a = grid.get(k)
-          if (!a) grid.set(k, (a = []))
-          a.push([x, z, r])
-        }
-    },
-    near(x, z) {
-      return grid.get(key(Math.floor(x / 4), Math.floor(z / 4))) ?? []
+      world.add(disc('beach prop', x, z, r, y - 0.5, y + 2, layers))
     },
     all: () => every,
   }
@@ -347,6 +352,14 @@ export function buildIsland(bag: Bag): Island {
   const kept = [...POKES.map((p) => ({ ...p.at, r: p.kind === 'palm' || p.kind === 'samet' ? 3 : 2.2 })), ...Object.values(STOPS).map((s) => ({ ...s.at, r: 5 }))]
   const clear = (x: number, z: number) => kept.every((k) => Math.hypot(x - k.x, z - k.z) > k.r)
   const surf = (x: number, z: number) => ground.surfaceAt(x, z)
+  // Generate first so rejecting one tree never shifts the seeded positions of all later ones.
+  const plant = (x: number, z: number, parts: BufferGeometry[], palm = false) => {
+    const shapes = plantShapes(parts)
+    if (!shapes.every(s => world.fits(s))) return
+    for (const shape of shapes) world.add(shape)
+    if (palm) blockers.add(x, z, 0.38, WALK)
+    put(x, z, parts)
+  }
   // Coconut palms along every beach, at the back of the sand, leaning out to sea.
   for (const b of BEACHES) {
     for (let i = 0; i < b.pts.length; i++) {
@@ -374,8 +387,7 @@ export function buildIsland(bag: Bag): Island {
         const su = surf(px, pz)
         if (su === 'road' || su === 'path') continue
         const base = new Vector3(px, ground.heightAt(px, pz) - 0.2, pz)
-        put(px, pz, palmGeo(R, base, 6 + R() * 3, out.clone().multiplyScalar(0.7 + R() * 0.6)))
-        blockers.add(px, pz, 0.38)
+        plant(px, pz, palmGeo(R, base, 6 + R() * 3, out.clone().multiplyScalar(0.7 + R() * 0.6)), true)
       }
     }
   }
@@ -402,14 +414,14 @@ export function buildIsland(bag: Bag): Island {
         if (edge) {
           const r = R()
           const nearSand = sh > -SAND_W.beach - 6
-          if (r < 0.32) put(x, z, sametGeo(R, x, y, z, 0.85 + R() * 0.4))
-          else if (r < 0.55 && nearSand) put(x, z, pandanusGeo(R, x, y, z, 0.8 + R() * 0.3))
-          else if (r < 0.75) put(x, z, bushGeo(R, x, y, z, 0.8 + R() * 0.5))
-          else put(x, z, forestGeo(R, x, y, z, 1.1 + R() * 0.5))
+          if (r < 0.32) plant(x, z, sametGeo(R, x, y, z, 0.85 + R() * 0.4))
+          else if (r < 0.55 && nearSand) plant(x, z, pandanusGeo(R, x, y, z, 0.8 + R() * 0.3))
+          else if (r < 0.75) plant(x, z, bushGeo(R, x, y, z, 0.8 + R() * 0.5))
+          else plant(x, z, forestGeo(R, x, y, z, 1.1 + R() * 0.5))
         } else if (gi % 2 === 0 && gj % 2 === 0) {
           // Deep in the forest: every other spot, bigger crowns (the same canopy for fewer triangles).
-          if (noise(x * 0.05, z * 0.05) > 0.68) put(x, z, sametGeo(R, x, y, z, 1.3 + R() * 0.6))
-          else put(x, z, forestGeo(R, x, y, z, 2.0 + R() * 1.2))
+          if (noise(x * 0.05, z * 0.05) > 0.68) plant(x, z, sametGeo(R, x, y, z, 1.3 + R() * 0.6))
+          else plant(x, z, forestGeo(R, x, y, z, 2.0 + R() * 1.2))
         }
         continue
       }

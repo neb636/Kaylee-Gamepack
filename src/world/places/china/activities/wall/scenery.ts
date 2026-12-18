@@ -1,3 +1,4 @@
+import { disc } from '../../../../engine3d/collisions'
 // Round the wall (like the hills at Jinshanling, drawn like the Nan roads): the forest packed down every slope (lumpy
 // broadleaf crowns each their own green, flat-topped pines, the first autumn colors, now and then a pink one), more wall
 // with little towers riding the far ridges, range behind range of hazy blue mountains, mist in the valleys, and the sun
@@ -215,8 +216,13 @@ export class Forest {
       const c = tint(id === 1, x, z, kind.colors)
       const base = y - 0.25 * k
       const ky = k * (0.88 + rand() * 0.24)
-      this.trees.add(x, z, new Matrix4().compose(new Vector3(x, base, z), q, new Vector3(k, ky, k)), c, id)
       const L = K.leaves[id]
+      if (ground.dist(x, z) < 16) {
+        const tree = disc('ridge tree', x, z, L.w * k / 2, base, base + L.y1 * ky)
+        if (!bag.collisions.fits(tree)) return false
+        bag.collisions.add(tree)
+      }
+      this.trees.add(x, z, new Matrix4().compose(new Vector3(x, base, z), q, new Vector3(k, ky, k)), c, id)
       crowns.push(crownOver(x, z, { w: L.w * k, y0: base + L.y0 * ky, y1: base + L.y1 * ky }, c, id === 1 ? 1 : 0))
       return true
     }

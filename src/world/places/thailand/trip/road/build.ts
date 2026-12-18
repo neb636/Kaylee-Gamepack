@@ -1,3 +1,4 @@
+import { disc } from '../../../../engine3d/collisions'
 // The road kit's scenery, built from a Road (road.ts): the hills it's cut into (one height field, so the ground always
 // meets the road), the ribbon of the road itself (two lanes, white edge lines, a dashed yellow middle, dirt verges),
 // steel guard rails wherever the ground drops away beside it, black-and-white chevron signs round the sharp bends,
@@ -340,6 +341,8 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
   // (The Nan look: the road runs on into the hills past both ends, drawn and planted round like the rest of it.)
   const { drawn, s0 } = look.jungle ? runOn(road, look.runOn ?? 0.2) : { drawn: road, s0: 0 }
   const field = new HeightField(drawn, look, s0)
+  for (let i = 1; i < road.samples.length; i++)
+    bag.collisions.corridor('road', road.samples[i - 1], road.samples[i], road.half, 3.1)
   root.add(field.mesh(bag))
   root.add(ribbon(drawn, look, bag))
 
@@ -441,6 +444,9 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       const y = field.at(x, z)
       const k = 0.8 + rand() * 0.9
       const green = ['#5FAE7E', '#6FBF86', '#4F9D78'][Math.floor(rand() * 3)]
+      const tree = disc('roadside tree', x, z, 1.7 * k, y, y + 5.3 * k)
+      if (!bag.collisions.fits(tree)) continue
+      bag.collisions.add(tree)
       trees.push(
         rand() < 0.55
           ? merge([P.cyl(0.18 * k, 0.24 * k, 2 * k, '#A07A63', { at: [x, y + k, z] }, 6), P.cone(1.6 * k, 3 * k, green, { at: [x, y + 2.9 * k, z] }, 8), P.cone(1.1 * k, 2.2 * k, green, { at: [x, y + 4.2 * k, z] }, 8)])

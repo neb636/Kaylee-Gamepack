@@ -108,6 +108,7 @@ const pt: [number, number, number] = [0, 0, 0]
 const behind: Sample = { s: 0, x: 0, y: 0, z: 0, h: 0, grade: 0 }
 
 export class WallWorld implements World3D {
+  get collisions() { return this.bag.collisions }
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   readonly timers = new Timers()

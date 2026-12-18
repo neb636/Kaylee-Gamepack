@@ -169,6 +169,7 @@ const tmp2 = new Vector3()
 const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z)
 
 export class RinkWorld extends Base3D implements World3D {
+  get collisions() { return this.bag.collisions }
   private canal: Canal
   private phase: Phase = 'play'
   private phaseT = 0

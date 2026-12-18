@@ -92,6 +92,14 @@ artist, voice director, QA and producer. The user's attention is the scarcest th
 9. **Family and privacy.** The user decides the family (who, which animal, who comes on a trip): ask, don't invent.
    Photos and recordings of Kaylee stay out of this public repo. Thailand's house is the family's real home.
 
+## Collision policy for all levels
+
+Follow [docs/collisions.md](docs/collisions.md) for **every new or changed level, set, prop, route and film**.
+Build the solid shapes with the scenery. Use the active collision world for travel and check the full path
+of every scripted move. Keep new section IDs and 3D worlds in the collision checks, with an executable
+fixture for new movement. Explain intentional pass-throughs. Never clear a failing check by dropping a collider.
+This applies across countries, including levels added to an existing activity.
+
 ## Checks
 
 `npm run verify` must pass before every PR. It checks: rule 5, every `voice-lines.json` matches its `lines.ts` and

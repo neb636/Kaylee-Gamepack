@@ -1,8 +1,8 @@
+import { disc, box, contact } from '../../../../../engine3d/collisions'
 // Soft bumps for the boats: no damage, no crash, ever. A boat overlapping a circle (a rock tower, a post, the tour boat)
 // or a box (a stilt house, the floating field) is pushed back out and bounces off with a little turn along the surface
 // (so pushing into the same rock again slides round it: drive.ts), the shore behind the pier pushes it back, and at
 // the bay's edge a current turns it round. Anything hard enough is a bonk (boing, spray, wiggles: bay.ts).
-import { clamp } from '../../../../../../sdk'
 import { BOUNDS, SHORE_Z } from './layout'
 import type { Box, Circle, Ride } from './part'
 
@@ -18,31 +18,17 @@ export function collide(ride: Ride, circles: Circle[], boxes: Box[], bonk: (x: n
     const hit = d.bounce(nx, nz)
     if (hit > 1.2) bonk(px - nx * v.hull.r, pz - nz * v.hull.r, hit)
   }
+  // Moving boats and the current stop's extra walls share the same contact math as the fixed towers.
+  const live = [
+    ...circles.map(([x, z, r]) => disc('boat or post', x, z, r)),
+    ...boxes.map(([x, z, hx, hz]) => box('house or field', x, z, hx, hz, 0, 3)),
+  ]
   for (const at of v.hull.at) {
     const px = d.x + sx * at
     const pz = d.z + sz * at
-    for (const [cx, cz, cr] of circles) {
-      const dx = px - cx
-      const dz = pz - cz
-      const min = cr + v.hull.r
-      const dd = dx * dx + dz * dz
-      if (dd >= min * min || dd < 1e-8) continue
-      const dist = Math.sqrt(dd)
-      push(px, pz, dx / dist, dz / dist, min - dist)
-    }
-    for (const [cx, cz, hx, hz] of boxes) {
-      // The nearest point of the box to the hull circle.
-      const qx = clamp(px, cx - hx, cx + hx)
-      const qz = clamp(pz, cz - hz, cz + hz)
-      const dist = Math.hypot(px - qx, pz - qz)
-      if (dist >= v.hull.r) continue
-      if (dist < 1e-4) {
-        // Inside it: out the nearest side.
-        const ox = hx - Math.abs(px - cx)
-        const oz = hz - Math.abs(pz - cz)
-        if (ox < oz) push(px, pz, Math.sign(px - cx) || 1, 0, v.hull.r + ox)
-        else push(px, pz, 0, Math.sign(pz - cz) || 1, v.hull.r + oz)
-      } else push(px, pz, (px - qx) / dist, (pz - qz) / dist, v.hull.r - dist)
+    for (const s of live) {
+      const n = contact(s, px, pz, v.hull.r, 0, 2)
+      if (n) push(px, pz, n.nx, n.nz, n.depth)
     }
     each?.(at, px, pz)
     // The shore behind the pier.

@@ -22,6 +22,7 @@ import type { Member } from '../../../characters/member'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import type { Roam, Shot } from '../../../../../engine3d/camera'
 import { TapMarker } from '../../../../../engine3d/marker'
+import { WALK } from '../../../../../engine3d/collisions'
 import { NavGrid } from '../../../../../engine3d/nav'
 import { PAL, toon } from '../../../../../engine3d/toon'
 import { Stage, type AnchorSpot, type LegEvents } from '../../../trip/legs/stage'
@@ -34,7 +35,7 @@ import { chaseSign, fontScale, placeSign } from '../harborland/sign'
 import { SOCK_COLORS, wearSocks } from '../socks'
 import { buildHall, DIM, laneY, LIT, type HallBuilt } from './build'
 import { Kid, KID_LOOK_LIST, STAFF_LOOKS, type Move } from './kids'
-import { BACK_Z, BENCH, BLOCKED, SIGN_H, ZONE_SIGNS, BLOCKS, BOXING, CIRCLES, CROC, DOOR, DOORS, FRAME, FRAME_DOOR, FRAME_LOOP, HALL, LANES, MOUNTAIN, NOSE, OPEN_DOORS, SHOPS, SKYPOD, STAFF, START, STEPS, TAP_RECTS, TOWN, type DoorId, type GameDoor, type ShopId, type XZ } from './layout'
+import { BACK_Z, BENCH, PLAY_AREAS, BLOCKED, SIGN_H, ZONE_SIGNS, BLOCKS, BOXING, CIRCLES, CROC, DOOR, DOORS, FRAME, FRAME_DOOR, FRAME_LOOP, HALL, LANES, MOUNTAIN, NOSE, OPEN_DOORS, SHOPS, SKYPOD, STAFF, START, STEPS, TAP_RECTS, TOWN, type DoorId, type GameDoor, type ShopId, type XZ } from './layout'
 import { hallSfx as sfx } from './sounds'
 
 const V = (x: number, y: number, z: number) => new Vector3(x, y, z)
@@ -118,6 +119,7 @@ export class Hall extends Stage {
   private kids: Kid[]
   private staff: Racer[]
   private walker: Walker
+  override get collisions() { return this.nav.collisions }
   private nav: NavGrid
   private marker: TapMarker
   private done: Set<GameDoor>
@@ -184,10 +186,13 @@ export class Hall extends Stage {
     // ---- Where she can walk: the mats, round the shops, the frame and the rides ----
     const g = new NavGrid(HALL[0], HALL[2], HALL[1], HALL[3], 0.2, 0.22)
     g.carve(...HALL)
+    for (const r of PLAY_AREAS) g.block(...r, WALK)
+    g.blockCircle(MOUNTAIN.x, MOUNTAIN.z, MOUNTAIN.r + 0.15, WALK)
     for (const r of BLOCKED) g.block(...r)
     for (const r of FRAME_BLOCKED) g.block(...r)
     for (const [x, z, r] of CIRCLES) g.blockCircle(x, z, r)
     g.commit()
+    bag.collisions = g.collisions
     this.nav = g
     this.walker = new Walker(kaylee, [{ id: 'hall', y: 0, nav: g, rects: TAP_RECTS }], [], 'hall')
     this.marker = new TapMarker(bag)

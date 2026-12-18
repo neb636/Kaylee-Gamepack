@@ -1,11 +1,14 @@
 // Where Kaylee can walk on one floor: a grid of 20 cm cells. Walkable areas are carved out, furniture is blocked
 // (already grown by her radius, so a path through free cells never clips a table), and paths are A* with 8 directions
 // (no cutting corners), then smoothed by skipping every point she can see past.
+import { ALL, CollisionWorld, WALK, disc, box, type Solid } from './collisions'
 export type XZ = [number, number]
 
 export class NavGrid {
   readonly cols: number
   readonly rows: number
+  readonly collisions = new CollisionWorld()
+  private fixed: Solid[] = []
   private base: Uint8Array
   private grid: Uint8Array
 
@@ -29,11 +32,13 @@ export class NavGrid {
     this.fill(this.base, xa + this.radius, xb - this.radius, za + this.radius, zb - this.radius, 0)
   }
   /** Blocks a rectangle (furniture), grown by Kaylee's radius. */
-  block(xa: number, xb: number, za: number, zb: number) {
+  block(xa: number, xb: number, za: number, zb: number, layers = ALL) {
+    this.fixed.push(box('furniture', (xa + xb) / 2, (za + zb) / 2, (xb - xa) / 2, (zb - za) / 2, 0, 2, 0, layers))
     this.fill(this.base, xa - this.radius, xb + this.radius, za - this.radius, zb + this.radius, 1)
   }
   /** Blocks a circle (a family member standing there), grown by Kaylee's radius. */
-  blockCircle(x: number, z: number, r: number) {
+  blockCircle(x: number, z: number, r: number, layers = ALL) {
+    this.fixed.push(disc('round obstacle', x, z, r, 0, 2, layers))
     const rr = r + this.radius
     for (let row = 0; row < this.rows; row++)
       for (let col = 0; col < this.cols; col++) {
@@ -43,10 +48,15 @@ export class NavGrid {
   }
   /** Things that come and go (the shutter): `grid` = base + these rectangles. */
   setDynamic(rects: [number, number, number, number][]) {
-    this.grid = this.base.slice()
-    for (const [xa, xb, za, zb] of rects) this.fill(this.grid, xa - this.radius, xb + this.radius, za - this.radius, zb + this.radius, 1)
+    this.commit()
+    for (const [xa, xb, za, zb] of rects) {
+      this.collisions.add(box('moving wall', (xa + xb) / 2, (za + zb) / 2, (xb - xa) / 2, (zb - za) / 2, 0, 2))
+      this.fill(this.grid, xa - this.radius, xb + this.radius, za - this.radius, zb + this.radius, 1)
+    }
   }
   commit() {
+    this.collisions.clearSolids()
+    for (const s of this.fixed) this.collisions.add(s)
     this.grid = this.base.slice()
   }
 
@@ -69,7 +79,7 @@ export class NavGrid {
   }
   free(x: number, z: number) {
     const [c, r] = this.cellOf(x, z)
-    return this.freeCell(c, r)
+    return this.freeCell(c, r) && !this.collisions.blocked(x, z, this.radius)
   }
   /** Every cell, for the ?debug overlay. */
   cells() {
@@ -102,11 +112,12 @@ export class NavGrid {
 
   /** Can she walk in a straight line from a to b? */
   clear(a: XZ, b: XZ) {
+    if (this.collisions.sweep({ x: a[0], z: a[1] }, { x: b[0], z: b[1] }, this.radius, 0, 1, WALK, true)) return false
     const d = Math.hypot(b[0] - a[0], b[1] - a[1])
     const steps = Math.ceil(d / (this.cell * 0.4))
     for (let i = 1; i <= steps; i++) {
       const t = i / steps
-      if (!this.free(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)) return false
+      if (!this.freeCell(...this.cellOf(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))) return false
     }
     return true
   }
@@ -169,8 +180,9 @@ export class NavGrid {
     const cells: XZ[] = []
     for (let i = target; i !== s && i !== -1; i = came[i]) cells.push(this.center(i % this.cols, Math.floor(i / this.cols)))
     cells.reverse()
-    if (!cells.length) return [goal]
-    cells[cells.length - 1] = goal
+    // Retain cell centers as fallbacks if the exact tap is tight against a corner.
+    cells.unshift(this.center(sc, sr))
+    cells.push(goal)
     // String-pulling: from each point, jump to the furthest point still in plain sight.
     const out: XZ[] = []
     let at = start
@@ -178,6 +190,7 @@ export class NavGrid {
     while (i < cells.length) {
       let j = cells.length - 1
       while (j > i && !this.clear(at, cells[j])) j--
+      if (j === i && !this.clear(at, cells[j])) return null
       out.push(cells[j])
       at = cells[j]
       i = j + 1
