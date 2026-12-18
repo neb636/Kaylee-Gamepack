@@ -1,0 +1,16 @@
+{
+  "title": "The village fox and friends",
+  "checkIn": "fix",
+  "kaylee": "The foxes at HarborLand, Nan and Koh Samet share the village cub’s face and paws. The Arctic fox wears the new look in summer and winter. Joy, Gan and Ken stay the same.",
+  "links": [
+    {"label":"See the three Thai foxes together","hash":"#/world/characters/hall-kid-3?lineup=hall-kid-3,cup-crowd-2,sea-folk-5"},
+    {"label":"Compare both Arctic coats","hash":"#/world/characters/arctic-fox?lineup=arctic-fox,snow-fox"}
+  ],
+  "scenes":[
+    {"label":"HarborLand","hash":"#/world/characters/hall-kid-3?pace=walk&yaw=25"},
+    {"label":"Nan race crowd","hash":"#/world/characters/cup-crowd-2"},
+    {"label":"Koh Samet","hash":"#/world/characters/sea-folk-5"},
+    {"label":"Arctic fox in summer","hash":"#/world/characters/arctic-fox"},
+    {"label":"Arctic fox in winter","hash":"#/world/characters/snow-fox"}
+  ]
+}
