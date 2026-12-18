@@ -1,9 +1,13 @@
 {
   "title": "Uncle Bird’s new look",
   "checkIn": "fix",
-  "kaylee": "Bird keeps his original blue-gray skin, black spikes and bright flower shirt. Turn him around to see Fisher’s curled tail.",
+  "kaylee": "Bird has short black hair brushed to one side, fuller brows and a softer gaze. He keeps his blue-gray skin and flower shirt.",
+  "pictures": [
+    { "title": "Bird’s hair and eyes", "before": "pics/previous.png", "after": "pics/updated.png", "caption": "The last two versions of Bird on the same buffalo model." }
+  ],
   "links": [
-    { "label": "See Bird next to Fisher", "hash": "#/world/characters/bird?lineup=bird,fisher" }
+    { "label": "See Bird up close", "hash": "#/world/characters/bird?shot=face&pitch=0" },
+    { "label": "Compare Bird with Fisher", "hash": "#/world/characters/bird?lineup=bird,fisher" }
   ],
   "scenes": [{ "label": "Bird in the family photo", "hash": "#/world/thailand/hub/family?who=bird" }]
 }
