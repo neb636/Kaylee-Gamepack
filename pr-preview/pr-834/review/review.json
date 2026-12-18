@@ -1,7 +1,7 @@
 {
   "title": "Uncle Bird’s new look",
   "checkIn": "fix",
-  "kaylee": "Bird has Fisher’s round face and curled tail. You can still spot him by his black spikes and bright flower shirt.",
+  "kaylee": "Bird keeps his original blue-gray skin, black spikes and bright flower shirt. Turn him around to see Fisher’s curled tail.",
   "links": [
     { "label": "See Bird next to Fisher", "hash": "#/world/characters/bird?lineup=bird,fisher" }
   ],
