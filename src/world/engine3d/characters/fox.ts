@@ -279,15 +279,23 @@ export const foxCubKit: SpeciesKit = {
       [0.164, 0.077, 0.083, 0], [0.197, 0.078, 0.085, 0], [0.224, 0.069, 0.076, 0],
       [0.247, 0.05, 0.056, 0], [0.26, 0.021, 0.024, 0],
     ], 6)
+    // The waistband stays on the torso. Each cuff follows its thigh through a long stride.
+    const outlined = [leg]
+    if (look.outfit?.shorts) {
+      outlined.push(turned(look.outfit.shorts, [
+        [0.064, 0.134], [0.08, 0.13], [0.084, 0.133], [0.085, 0.14],
+        [0.084, 0.18], [0.082, 0.21], [0.072, 0.228], [0.048, 0.244], [0, 0.25],
+      ]).scale(1, 1, 1.12))
+    }
     // Soft pads on the sole show when she sits with her paws out.
     const pad = '#CE837B'
     const pads = [P.sphere(1, pad, { at: [0, 0, 0.005], scale: [0.029, 0.003, 0.023] }, 16)]
     for (const i of [-1, 0, 1]) {
       pads.push(P.sphere(1, pad, { at: [i * 0.026, 0, 0.058 - 0.008 * Math.abs(i)], scale: [0.01, 0.003, 0.013] }, 12))
     }
-    for (const g of [leg, ...pads]) g.scale(1 + 0.5 * (chub - 1), 1, 1).translate(hip, 0, 0).scale(H, H, H)
+    for (const g of [...outlined, ...pads]) g.scale(1 + 0.5 * (chub - 1), 1, 1).translate(hip, 0, 0).scale(H, H, H)
     // Reach over the stool rim when sitting, with the thighs tucked under the skirt.
-    return { outlined: [leg], plain: pads, pivot: [hip * H, 0.23 * H, 0.064 * H] }
+    return { outlined, plain: pads, pivot: [hip * H, 0.23 * H, 0.064 * H] }
   },
   clothes: { fitted: ['tee', 'shirt', 'blouse', 'polo', 'dress'], tailored: 'fox', skirt: foxSkirt, blouse: foxBlouse },
 }
