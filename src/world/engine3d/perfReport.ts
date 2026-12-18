@@ -10,6 +10,7 @@ import { logPerf, runMinute, type PerfSummary } from '../../perf-log'
 import { onScene, sceneNow } from '../diary'
 import { flag } from './flags'
 import { takeShadows, type DelaySink, type GpuWatch } from './gpuWatch'
+import { profileOn } from './profile'
 
 const MIN_S = 5
 const SETTLE_MS = 1000
@@ -133,7 +134,8 @@ export class FrameStats implements DelaySink {
 }
 
 /** The link's switches that change what's measured or drawn, e.g. `fps=30 dpr=2`. */
-const overrides = () => ['fps', 'dpr', 'aa', 'look', 'cam', 'cine', 'debug', 'perf', 'feel'].flatMap((k) => (flag(k) === null ? [] : [`${k}=${flag(k)}`])).join(' ')
+const overrides = () =>
+  [...['fps', 'dpr', 'aa', 'look', 'cam', 'cine', 'debug', 'perf', 'feel'].flatMap((k) => (flag(k) === null ? [] : [`${k}=${flag(k)}`])), ...(profileOn ? ['profile=1'] : [])].join(' ')
 
 export class PerfReport {
   private stats = new FrameStats()
@@ -152,6 +154,17 @@ export class PerfReport {
   private readyMs: number | null | undefined
   private switches = overrides()
   private offScene: () => void
+  /** The shadows' draws and triangles in the last frame (the deep profile adds them to the world's, profile.ts). */
+  shadowCalls = 0
+  shadowTris = 0
+  /** Also gets the GPU and touch delays (the deep profile). */
+  tap: DelaySink | null = null
+  private both: DelaySink = {
+    delay: (gpu, touch) => {
+      this.stats.delay(gpu, touch)
+      this.tap?.delay(gpu, touch)
+    },
+  }
 
   /** `since`: when the world began to be built (performance.now()), for how long it took to show. */
   constructor(private dpr: number, private since = performance.now(), private gpu?: GpuWatch) {
@@ -186,6 +199,8 @@ export class PerfReport {
     this.prev = counts ? now : NaN
     this.idled = counts ? NaN : now
     const shadow = takeShadows()
+    this.shadowCalls = shadow.calls
+    this.shadowTris = shadow.tris
     if (!counts) {
       this.gpu?.forget()
       return
@@ -197,7 +212,7 @@ export class PerfReport {
     if (from < this.settleUntil) {
       if (ms < GAP_MS) this.startWorst = Math.max(this.startWorst, ms)
     } else if (ms < GAP_MS) this.stats.add(ms, update, render, calls + shadow.calls, tris + shadow.tris, this.gpu?.touchedSince(from))
-    if (now > this.settleUntil) this.gpu?.drawn(this.stats)
+    if (now > this.settleUntil) this.gpu?.drawn(this.tap ? this.both : this.stats)
     else this.gpu?.forget()
   }
 

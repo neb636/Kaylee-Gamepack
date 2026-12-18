@@ -8,7 +8,7 @@ const enabledForBuild = import.meta.env.VITE_POSTHOG_ENABLED === 'true'
 
 export const isPostHogEnabled = enabledForBuild && Boolean(apiKey && apiHost)
 
-/** PR previews (`VITE_POSTHOG_ENABLED=perf`) send `perf_report` and nothing else: no play, no errors, no flags. For
+/** PR previews (`VITE_POSTHOG_ENABLED=perf`) send performance (`perf_report`, `perf_profile_*`) and nothing else: no play, no errors, no flags. For
  *  everything else here a preview still counts as a build without PostHog (`isPostHogEnabled` is false). */
 const perfOnly = import.meta.env.VITE_POSTHOG_ENABLED === 'perf' && Boolean(apiKey && apiHost)
 /** This build sends performance reports (src/perf-log.ts). */
@@ -116,9 +116,11 @@ let isTargetAudience = !isTester && (perfOnly ? hasTag('gamepack.target-audience
 /** No play data from this tab. */
 const quiet = isTester || reviewOf !== null
 
-/** What a tester's browser may send: what's broken and what's slow, never play. */
-const TESTER_EVENTS = new Set(['$exception', 'perf_report'])
-const noPlayFromTesters: BeforeSendFn = (cr) => (!quiet || TESTER_EVENTS.has(cr.event) ? cr : null)
+/** What a tester's browser may send: what's broken and what's slow (perf_report, and the deep profile's perf_profile_*
+ *  events, src/world/engine3d/profile.ts), never play. */
+const isPerf = (event: string) => event === 'perf_report' || event.startsWith('perf_profile_')
+const testerMay = (event: string) => event === '$exception' || isPerf(event)
+const noPlayFromTesters: BeforeSendFn = (cr) => (!quiet || testerMay(cr.event) ? cr : null)
 
 /** Every event from her devices says so, from the very first pageview. */
 const markTargetAudience: BeforeSendFn = (cr) => {
@@ -177,7 +179,7 @@ if (enabledForBuild) {
     }
     // Events saved offline before this browser became a tester's follow today's rule, marked as a tester's.
     // (By the browser's tag, not `quiet`: a review tab must still send the play her browser saved.)
-    startOutbox(apiHost, apiKey, (e) => (!isTester ? e : TESTER_EVENTS.has(e.event) ? { ...e, properties: { ...e.properties, tester: true } } : null))
+    startOutbox(apiHost, apiKey, (e) => (!isTester ? e : testerMay(e.event) ? { ...e, properties: { ...e.properties, tester: true } } : null))
     void reportStorage((event, props) => posthog.capture(event, props))
   }
 }
@@ -203,7 +205,7 @@ if (perfOnly) {
     disable_surveys: true,
     disable_external_dependency_loading: true,
     advanced_disable_flags: true,
-    before_send: [(cr) => (cr.event === 'perf_report' && navigator.onLine !== false ? cr : null), markTargetAudience],
+    before_send: [(cr) => (isPerf(cr.event) && navigator.onLine !== false ? cr : null), markTargetAudience],
   })
 }
 

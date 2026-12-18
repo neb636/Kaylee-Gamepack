@@ -79,9 +79,10 @@ export type Verdict = 'smooth' | 'ok' | 'rough'
 export const buildOf = (base: string, pathname = '/') =>
   base.match(/\/pr-preview\/(pr-\d+)\/$/)?.[1] ?? (base !== '/' && pathname.startsWith(base) ? 'main' : 'local')
 
-const commit = import.meta.env.VITE_COMMIT?.slice(0, 9)
-const build = buildOf(import.meta.env.BASE_URL, location.pathname)
-const run = Math.random().toString(36).slice(2, 8)
+export const commit = import.meta.env.VITE_COMMIT?.slice(0, 9)
+export const build = buildOf(import.meta.env.BASE_URL, location.pathname)
+/** One launch of the app. */
+export const run = Math.random().toString(36).slice(2, 8)
 const entry = location.hash
 const launched = performance.now()
 
@@ -114,7 +115,7 @@ export function verdictOf(s: Pick<PerfSummary, 'fps' | 'slow_pct' | 'quality_dro
   return s.fps >= 55 && s.slow_pct < 5 && s.quality_drops === 0 && (s.gpu_ms ?? 0) < GPU_BEHIND_MS ? 'smooth' : 'ok'
 }
 
-const device = () => {
+export const device = () => {
   if (/iPhone/.test(navigator.userAgent)) return 'iphone'
   // (An iPad says it's a Mac; a Mac has no touch screen.)
   if (/iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) return 'ipad'
@@ -153,6 +154,15 @@ export function logPerf(s: PerfSummary) {
   if (!sendsPerf) return
   posthog.capture('perf_report', {
     ...s,
+    ...perfContext(),
+    verdict,
+    // Usually sent while the page is closing, when posthog-js has already emptied its queue for the last time.
+  }, { send_instantly: true, transport: 'sendBeacon' })
+}
+
+/** Which build, launch and device every performance event comes from (perf_report and the deep profile's events). */
+export function perfContext() {
+  return {
     run,
     build,
     commit,
@@ -161,7 +171,5 @@ export function logPerf(s: PerfSummary) {
     screen: `${screen.width}x${screen.height}`,
     standalone: matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true,
     refresh_hz: hz || null,
-    verdict,
-    // Usually sent while the page is closing, when posthog-js has already emptied its queue for the last time.
-  }, { send_instantly: true, transport: 'sendBeacon' })
+  }
 }

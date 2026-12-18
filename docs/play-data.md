@@ -40,6 +40,7 @@ send performance reports and nothing else (`=perf`, `preview.yml`); local builds
 | `world_place_opened`, `world_trophy_won` | `place_id` | `PlaceFrame.tsx` |
 | `world_shelf_play` | `game`, `favorite` | `src/world/Shelf.tsx` |
 | `perf_report` | one per visit to a 3D scene, from every device and PR previews (Frame rates, below) | `src/perf-log.ts` |
+| `perf_profile_*` | only with `?profile=1`: every 10 s of a long test on a real device (The deep profile, below) | `src/world/engine3d/profile.ts` |
 | `game_restarted`, `chunk_reload` | | `src/shell/WinCeremony.tsx`, `src/chunk-recovery.ts` |
 | `app_storage` | `usage_mb`, `quota_mb`, `persisted`, `standalone`, `offline_ready`, `cache_count` (once a day) | `src/storage-report.ts` |
 | `offline_save_failed` | `error` (`QuotaExceededError` = out of space), `build`, `usage_mb`, `quota_mb` (once per build) | `src/offline/sw.js` → `register.ts` |
@@ -95,6 +96,39 @@ WHERE timestamp >= now() - INTERVAL 14 DAY AND event = 'perf_report' AND propert
 GROUP BY build, place, activity, section, device
 ORDER BY place, activity, section, device, build
 ```
+
+## The deep profile
+
+For a long test on a real device (the user's 20 minutes through every 3D level on a slow iPad), `?profile=1` sends
+everything, every 10 seconds. A review page with `"profile": { "minutes": 20 }` in its `review.json` has a card that starts
+it and lists every 3D level with its sections, ticked off as they're played (`scripts/review-profile.mjs`). The tab keeps it
+on through section links (`?profile=0` turns it off). It works wherever performance is sent (PR previews and the live site),
+never on a local build: a laptop's numbers aren't an iPad's. Its `perf_report`s say `overrides: profile=1`.
+
+| Event | What's in it |
+|---|---|
+| `perf_profile_device` | once per launch: `gpu` and `gpu_vendor` (WebGL's name for the chip), `max_texture`, `cores`, `window`, `user_agent`, `nav_type` (`reload` after iOS threw the tab away to free memory) |
+| `perf_profile_tick` | every 10 s in a 3D scene, or when the scene changes or the page hides (`why`). Frame times: `fps`, `frame_p50_ms` … `frame_p99_ms`, `frame_max_ms`, a histogram (`frames_le17`, `_le25`, `_le33`, `_le50`, `_le100`, `_le250`, `frames_gt250`), `slow_pct`, `idle_frames` (resting at the 30 fps cap). Why: `update_ms`/`render_ms` (+ `_max_ms`), `js_pct` (share of the frame that was our JavaScript), `calls`/`tris_k` (+ max, shadows in), `dpr`, `msaa`, `canvas`, `pixels_m`, `compiles` (shaders compiled mid-play), `gpu_ms`/`gpu_p95_ms`/`gpu_max_ms`, `touch_ms`/`touch_p95_ms`, `finger_pct`. Over time: `textures`, `geometries`, `programs` alive on the shared renderer (still growing after many scenes = a leak), `quality_changes`. `slowest`: the six slowest frames over 33 ms, each with `ms`, `upd`, `rnd`, `calls`, `tris_k`, `compiles`, `finger` and the world's own `note` |
+| `perf_profile_load` | each 3D scene's build: `make_ms` (making the world), `compile_ms` (its shaders), `prime_ms` (the first drawing out of sight), `ready_ms` (all of it), `programs`, `textures`, `geometries` |
+| `perf_profile_event` | `kind`: `quality` (`what`: `msaa→fxaa` or `dpr 1.75→1.5`), `resize`, `gpu_lost`, `page` (`hidden`/`visible`) |
+
+All of them carry `run`, `build`, `commit`, `device`, `profile_s` (seconds since the profile began), `run_minute` and the
+scene (`place`, `activity`, `section`, `view`). Reading one test, slowest scenes first:
+
+```sql
+SELECT properties.place AS place, properties.activity AS activity, properties.section AS section,
+       count() AS ticks, round(median(toFloat(properties.fps)), 1) AS fps,
+       max(toInt(properties.frame_p99_ms)) AS p99_ms, round(avg(toFloat(properties.slow_pct)), 1) AS slow_pct,
+       round(median(toFloat(properties.gpu_ms))) AS gpu_ms, round(avg(toFloat(properties.js_pct))) AS js_pct,
+       max(toInt(properties.calls_max)) AS calls, max(toInt(properties.tris_max_k)) AS tris_k, sum(toInt(properties.compiles)) AS compiles
+FROM events
+WHERE timestamp >= now() - INTERVAL 2 DAY AND event = 'perf_profile_tick' AND properties.run = '<run>' AND properties.frames > 0
+GROUP BY place, activity, section
+ORDER BY fps
+```
+
+Over the whole run (does it heat up, leak or lose quality?): `profile_s`, `fps`, `dpr`, `msaa`, `textures`, `geometries`
+and `heap_mb` (Chrome only) by tick, in order. `fps` falling at the same scene later in the run is the iPad warming up.
 
 ## Offline play
 
