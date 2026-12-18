@@ -1,8 +1,9 @@
 // Which animals are whole builds of their own (kit.ts), and when. A new one goes here and nowhere else in the rig.
-// `sculpted` on a look picks between two builds of the same animal: a puppy, a buffalo, a gecko and a tortoise are
-// the plain rig unless it is set; a panda is the cub unless it is set to false (only Agong keeps the old panda).
+// A pony, puppy, buffalo, gecko or tortoise opts into its alternate build with `sculpted: true`.
+// A panda is the cub unless sculpted is false (only Agong keeps the old panda).
 import { calfKit } from './buffaloCalf'
 import { dragonKit } from './dragon'
+import { foalKit } from './foal'
 import { henKit } from './hen'
 import type { SpeciesKit } from './kit'
 import { isPandaCub, type Look } from './look'
@@ -18,7 +19,7 @@ export function kitFor(look: Look): SpeciesKit | undefined {
     case 'dragon':
       return dragonKit
     case 'pony':
-      return ponyKit
+      return look.sculpted ? foalKit : ponyKit
     case 'hen':
       return henKit
     case 'panda':

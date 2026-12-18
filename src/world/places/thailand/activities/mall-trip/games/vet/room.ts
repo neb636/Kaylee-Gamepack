@@ -60,7 +60,7 @@ export function buildRoom(bag: Bag): Room {
   // ---- The exam table ----
   add(solid(merge([
     P.rbox(0.7, 0.06, 0.5, 0.03, '#D8D2E6', { at: [TABLE.x, 0.03, TABLE.z] }),
-    P.cyl(0.11, 0.13, 0.5, '#D8D2E6', { at: [TABLE.x, 0.3, TABLE.z] }),
+    P.cyl(0.11, 0.13, TABLE.top - 0.14, '#D8D2E6', { at: [TABLE.x, TABLE.top / 2 - 0.02, TABLE.z] }),
     P.rbox(TABLE.w, 0.08, TABLE.d, 0.03, WHITE, { at: [TABLE.x, TABLE.top - 0.08, TABLE.z] }),
     P.rbox(TABLE.w - 0.1, 0.05, TABLE.d - 0.1, 0.025, PAL.mint, { at: [TABLE.x, TABLE.top - 0.025, TABLE.z] }),
   ]), bag))
