@@ -179,6 +179,7 @@ interface Hit {
 type Act = { kind: 'swing' | 'shake' | 'scratch' | 'kick' | 'sneeze' | 'press' | 'dress' | 'look'; t: number; dur: number; what?: 'salmon' | 'soap' }
 
 export class BubbleBathWorld implements World3D {
+  get collisions() { return this.bag.collisions }
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   readonly timers = new Timers()

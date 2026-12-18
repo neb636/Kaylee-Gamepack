@@ -204,6 +204,7 @@ const quat = new Quaternion()
 const scl = new Vector3()
 
 export class PenguinSlide implements World3D {
+  get collisions() { return this.bag.collisions }
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }

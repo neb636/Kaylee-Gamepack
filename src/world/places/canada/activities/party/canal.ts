@@ -1,3 +1,4 @@
+import { box } from '../../../../engine3d/collisions'
 // The frozen Rideau Canal in Ottawa in winter, built from toon parts: the ice (painted with a little pond-hockey rink:
 // the red line, the blue lines, the faceoff dot and skate scratches), the snowbanks round the rink, the stone canal
 // walls with snow on top, old lamps, snowy spruces and bare trees on the banks, the BeaverTails pastry stand, skaters
@@ -175,6 +176,7 @@ export function buildCanal(bag: Bag): Canal {
   // ---- The canal's stone walls with snow on top, the banks beyond (snow), and the hill at the end.
   const walls: BufferGeometry[] = []
   for (const s of [-1, 1]) {
+    bag.collisions.add(box('canal wall', s * 8.6, -25, 0.6, 45, 0, 1.65))
     walls.push(P.box(1.2, 1.4, 90, STONE, { at: [s * 8.6, 0.7, -25] }))
     walls.push(P.rbox(1.5, 0.3, 90, 0.12, SNOW, { at: [s * 8.65, 1.5, -25] }))
     walls.push(P.box(20, 1.3, 90, SNOW, { at: [s * 19.2, 0.75, -25] }))

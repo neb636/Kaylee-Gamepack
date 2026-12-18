@@ -29,6 +29,7 @@ import { bell, clamp, type Line } from '../../../../../sdk'
 import { smoothstep } from '../../../../../sdk/math'
 import type { AnchorInfo } from '../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../engine3d/camera'
+import { box, DRIVE, type Solid } from '../../../../engine3d/collisions'
 import { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../engine3d/geo'
 import { Particles } from '../../../../engine3d/particles'
@@ -128,9 +129,7 @@ export const FLY_ANCHORS: AnchorInfo[] = [
 
 /** A berg in the balloon's way (it boings off its top). */
 interface Block {
-  x: number
-  half: number
-  top: number
+  shape: Solid
   bumped: number
 }
 /** Something that comes by once (a line when the balloon gets to it). */
@@ -176,6 +175,7 @@ const tmp2 = new Vector3()
 const tmpC = new Color()
 
 export class FlyWorld implements World3D {
+  get collisions() { return this.bag.collisions }
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
@@ -383,6 +383,11 @@ export class FlyWorld implements World3D {
       scene.add(o)
       return o
     }
+    const iceberg = (x: number, half: number, depth: number, top: number, z = 0) => {
+      const shape = box('iceberg', x, z, half, depth, -1, top, 0, DRIVE)
+      bag.collisions.add(shape)
+      this.blocks.push({ shape, bumped: 0 })
+    }
     // The Arctic: floes on the sea, faceted bergs behind, two tall ones in the way.
     const floes: BufferGeometry[] = []
     for (let i = 0; i < 30; i++) {
@@ -400,7 +405,7 @@ export class FlyWorld implements World3D {
       // (A berg's top is about 1.3 × its size over the water.)
       const o = add(bergGeo(s, seed), x, 0, 0)
       o.add(this.sea.skirt(roundSkirt(s * 0.95, Math.min(4, s * 0.45)), bag))
-      this.blocks.push({ x, half: s * 0.75, top: s * 1.35, bumped: 0 })
+      iceberg(x, s * 0.75, s, s * 1.35)
     }
     // Nari, in the sea near the start.
     this.nari = new Narwhal(bag, 1.4)
@@ -450,7 +455,7 @@ export class FlyWorld implements World3D {
     for (const [x, w, hh] of [[530, 9, 4.2], [585, 11, 4.6]] as const) {
       const o = add(tableBergGeo(w, 5, hh), x, -0.5, 0.5)
       o.add(this.sea.skirt(roundSkirt(w / 2, 2.5, 28, 5 / w), bag))
-      this.blocks.push({ x, half: w / 2, top: hh - 0.5, bumped: 0 })
+      iceberg(x, w / 2, 2.5, hh - 0.5, 0.5)
       this.bergNear.push(new Vector3(x, hh * 0.6, 0.5))
     }
     // The albatross: a long-winged white bird who glides alongside for a while.
@@ -632,26 +637,28 @@ export class FlyWorld implements World3D {
       this.y = LOW
       this.vy = Math.max(this.vy, 0)
     }
+    // South: the wind at its height (the blue creeps, the pink flies).
+    const vx = this.ended ? 0.8 : this.auto ? FLY.cruise : this.southSpeed(this.y)
+    this.vx += (vx - this.vx) * Math.min(1, dt * (this.auto ? 0.8 : 1.6))
+    const oldX = this.x
+    this.x += this.vx * dt
     // Bergs in the way: boing off the top (never through, never stuck).
-    for (const b of this.blocks) {
-      const basket = this.y - MID
-      if (Math.abs(this.x - b.x) < b.half + 0.4 && basket < b.top + 0.1) {
-        this.y = b.top + 0.15 + MID
+    const hit = this.collisions.sweep({ x: oldX, z: 0 }, { x: this.x, z: 0 }, 0.4, this.y - MID - 0.1, this.y + MID, DRIVE)
+    if (hit) {
+      const b = this.blocks.find(block => block.shape === hit)
+      if (b) {
+        this.y = hit.top + 0.15 + MID
         this.vy = Math.max(this.vy, 2.6)
         if (t - b.bumped > 1.2) {
           b.bumped = t
           this.counts.bumps++
           this.bounce = 1
           flySfx.boing()
-          this.puffs.burst(this.x, b.top + 0.1, 0.3, 14, 1.4, 1.2, 0.2)
+          this.puffs.burst(this.x, hit.top + 0.1, 0.3, 14, 1.4, 1.2, 0.2)
           this.pola.pull('wow')
         }
       }
     }
-    // South: the wind at its height (the blue creeps, the pink flies).
-    const vx = this.ended ? 0.8 : this.auto ? FLY.cruise : this.southSpeed(this.y)
-    this.vx += (vx - this.vx) * Math.min(1, dt * (this.auto ? 0.8 : 1.6))
-    this.x += this.vx * dt
     const pink = this.inPink()
     if (pink > 0.5) {
       this.counts.inPink += dt

@@ -1,3 +1,4 @@
+import { disc } from '../../../../engine3d/collisions'
 // Mountain Bike's mountain, built from the course (trail.ts) in the toon look: Mont-Sainte-Anne in the fall, the
 // St. Lawrence and its island far below, the hills beyond. Each piece is one merged mesh (or a few, by stretch of
 // trail, so the ones behind the camera aren't drawn):
@@ -16,7 +17,7 @@ import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid, type V3 } from '../../../../engine3d/geo'
 import { PAL, toon, toonGradient } from '../../../../engine3d/toon'
 import { Water } from '../../../../engine3d/water'
-import { BRIDGE_HALF, CLIFF, Course, CREEK, CREEK_END, END, FALLS, GREEN_END, half, inCreek, island, JUMP, onKicker, POOL, RIB, ROCKS, ROOTS, SPLIT, START, STATION } from './trail'
+import { BRIDGE_HALF, CLIFF, Course, CREEK, CREEK_END, END, FALLS, GREEN_END, half, inCreek, island, JUMP, onKicker, POOL, RIB, ROCKS, ROOTS, SPLIT, START, STATION, SHOULDER } from './trail'
 import { smooth } from '../../../../../sdk/math'
 import { FlowMaterial } from '../../../../engine3d/flow'
 export { FlowMaterial }
@@ -364,6 +365,9 @@ export function buildForest(course: Course, keepOut: (x: number, z: number) => b
   const nearParts = new Map<number, BufferGeometry[]>()
   const farParts = new Map<number, BufferGeometry[]>()
   const trees: TreeSpot[] = []
+  const mark = (s: number) => ({ ...t.spot(s, 0), y: course.ground(s, 0) })
+  for (let s = START; s < END; s++)
+    bag.collisions.corridor('bike trail', mark(s), mark(s + 1), half(s) + SHOULDER, 3.2)
   const put = (map: Map<number, BufferGeometry[]>, key: number, parts: BufferGeometry[]) => {
     let list = map.get(key)
     if (!list) map.set(key, (list = []))
@@ -400,8 +404,14 @@ export function buildForest(course: Course, keepOut: (x: number, z: number) => b
       const kind = inIsland ? 'spruce' : pick(near)
       const size = inIsland ? 0.4 + r() * 0.2 : 0.75 + r() * 0.55 + (near ? 0 : 0.2)
       const spot: TreeSpot = { x: px, y, z: pz, kind, size, color: MAPLES[Math.floor(r() * MAPLES.length)] }
-      put(near ? nearParts : farParts, key, tree(spot, near, r))
-      if (near) trees.push(spot)
+      const parts = tree(spot, near, r)
+      if (near) {
+        const shape = disc(kind, px, pz, size * (kind === 'maple' ? 1.8 : 1.35), y, y + size * 5.1)
+        if (!bag.collisions.fits(shape)) continue
+        bag.collisions.add(shape)
+        trees.push(spot)
+      }
+      put(near ? nearParts : farParts, key, parts)
       // Ferns, mushrooms, boulders and logs between the trail and the trees.
       if (near && d > 2.2 && d < 7 && r() < 0.5) {
         const fx = px + (r() - 0.5) * 2

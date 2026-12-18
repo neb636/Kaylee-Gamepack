@@ -33,7 +33,7 @@ export interface Scenery {
 export function buildScenery(bag: Bag): Scenery {
   const island = buildIsland(bag)
   const root = island.root
-  const { bell, umbrellas, mermaid } = buildSaiKaew(bag, root)
+  const { bell, umbrellas, mermaid } = buildSaiKaew(bag, root, island.blockers.add)
 
   // ---- The buoys: the big orange one the race goes round, and the two pink flags at the finish.
   const buoy = (c: string, r: number, flag?: string) => {

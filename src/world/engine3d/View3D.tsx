@@ -10,6 +10,8 @@ import type { Camera, InstancedMesh, Mesh, Scene, WebGLRenderer } from 'three'
 import type { CameraRig } from './camera'
 import { camLab, type LabWorld } from './camLab'
 import { automated, flag } from './flags'
+import type { CollisionWorld } from './collisions'
+import { collisionOverlay } from './collisionOverlay'
 import { GpuWatch } from './gpuWatch'
 import { installDaylight } from './look'
 import { frameLoop, slowFrame } from './loop'
@@ -26,6 +28,8 @@ export type RenderMode = 'webgl' | 'lost'
 
 /** What View3D needs from a world. */
 export interface World3D extends Roamable {
+  /** Active scene or floor. See docs/collisions.md for the placement and movement contract. */
+  readonly collisions: CollisionWorld
   readonly scene: Scene
   readonly rig: CameraRig
   stats: { fps: number; p95: number; calls: number; tris: number }
@@ -140,6 +144,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       releaseRenderer(renderer)
       throw new Error(`${name} could not be built`, { cause: e })
     }
+    const overlay = flag('debug') === 'collisions' ? collisionOverlay(world.scene) : null
     const releaseDaylight = installDaylight(renderer, world.scene)
     worldRef.current = world
     world.setAnchorElements(anchorEls.current)
@@ -233,6 +238,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
           const t0 = performance.now()
           if (camLab.frozen) world.rig.update(dt)
           else world.update(dt)
+          overlay?.update(world.collisions)
           const t1 = performance.now()
           world.render()
           const t2 = performance.now()
@@ -543,6 +549,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       world.timers?.dispose()
       // Left before the shaders finished compiling (a quick section link, a leg swap): free it once they have.
       const dispose = () => {
+        overlay?.dispose()
         releaseDaylight()
         world.dispose()
       }

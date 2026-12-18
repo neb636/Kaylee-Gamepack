@@ -10,7 +10,8 @@ import { FaceLife } from '../../../../../engine3d/characters/face'
 import { TAXI_DRIVER } from '../cast'
 import { SAMET_GREEN, buildSongthaew, type Songthaew } from '../../../trip/vehicles/songthaew'
 import { TAXI_STOPS } from './layout'
-import { pointAt, type Route } from './route'
+import { taxiPose, parkedPose } from './taxiPath'
+import { type Route } from './route'
 
 /** The driver: a sun bear in an island-green shirt (cast.ts). */
 const DRIVER_LOOK = TAXI_DRIVER
@@ -50,21 +51,16 @@ export class Taxi {
    *  +z, tipped to the slope of the road. */
   park(i: number, ground?: (x: number, z: number) => number) {
     this.stop = i
-    const p = TAXI_STOPS[i].at
-    this.root.position.set(p.x, ground ? ground(p.x, p.z) : 0, p.z)
-    this.root.rotation.set(0, -Math.PI / 2, ground ? Math.atan2(ground(p.x, p.z + 2) - ground(p.x, p.z - 2), 4) : 0)
+    const p = parkedPose(i, ground ?? (() => 0))
+    this.root.position.set(p.x, p.y, p.z)
+    this.root.rotation.set(0, p.yaw, p.pitch)
   }
   /** Driving: at `s` m along `road` (from its stop inland), heading inland (`dir` 1) or toward the stop (-1), tipped
    *  to the slope; the wheels turn with the distance. */
   drive(road: Route, s: number, dir: 1 | -1, ground: (x: number, z: number) => number) {
-    const p = pointAt(road, s)
-    const q = pointAt(road, s + dir * 1.5)
-    const dx = q.x - p.x
-    const dz = q.z - p.z
-    const y = ground(p.x, p.z)
-    const run = Math.hypot(dx, dz) || 1
-    this.root.position.set(p.x, y, p.z)
-    this.root.rotation.set(0, Math.atan2(dx, dz) - Math.PI / 2, Math.atan2(ground(q.x, q.z) - y, run))
+    const p = taxiPose(road, s, dir, ground)
+    this.root.position.set(p.x, p.y, p.z)
+    this.root.rotation.set(0, p.yaw, p.pitch)
     for (const w of this.st.wheels) w.rotation.z = -s * dir / 0.34
   }
   honk() {

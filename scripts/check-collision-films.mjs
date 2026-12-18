@@ -1,0 +1,97 @@
+// Run the actual stages at fixed time steps, with canvas and DOM but no GPU, sound or network.
+import { levels } from './collision-levels.mjs'
+import { chromium } from '@playwright/test'
+import { createServer } from 'node:http'
+import { createServer as vite } from 'vite'
+const app = await vite({ configFile: false, appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } })
+const server = createServer((req, res) => {
+  if (req.url !== '/') return app.middlewares(req, res)
+  res.setHeader('Content-Type', 'text/html')
+  res.end('<!doctype html><body></body>')
+})
+let browser
+try {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  const origin = 'http://127.0.0.1:' + server.address().port
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  const page = await browser.newPage()
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url())
+    return url.origin === origin && !url.pathname.startsWith('/audio/') ? route.continue() : route.abort()
+  })
+  await page.goto(origin)
+  page.on('console', msg => { if (msg.type() === 'log') console.log(msg.text()) })
+  // Mount production worlds too. This catches an empty index, an inactive floor, or a
+  // different Bag passed into a builder, which a test of the builder alone cannot see.
+  await page.evaluate(async () => {
+    const dir = '/src/world/places/thailand/characters/'
+    await Promise.all(['model', 'mom-model', 'dad-model'].map(async (file, i) => {
+      const module = await import(dir + file + '.ts')
+      await module[['kayleeReady', 'momReady', 'dadReady'][i]]()
+    }))
+  })
+  for (const level of levels) {
+    await page.evaluate(async ([path, name, start]) => {
+      const { [name]: World } = await import('/src/world/places/' + path + '.ts')
+      const renderer = { info: { render: {} } }
+      const events = new Proxy({}, { get: () => () => {} })
+      const reverse = ['Hall', 'BigFrame', 'SaltHut'].includes(name)
+      const world = reverse ? new World(renderer, events, start) : new World(renderer, start, events)
+      try {
+        world.setSize(820, 1180, 80)
+        const film = start.round === 'story' || start.section === 'story'
+        for (let i = 0; i < (film ? 3000 : name === 'Hall' ? 600 : 5); i++) {
+          world.update(0.05)
+          if (world.collisions.hits.size) world.collisions.assertClear()
+          if (film && i > 20 && world.films && !world.films.on) break
+        }
+        if (name === 'SametIsland') {
+          const { walkways, reach } = world.qa()
+          if (walkways.gaps || Object.values(reach).includes(null)) throw Error(JSON.stringify({ walkways, reach }))
+        }
+        if (film && world.films?.on) throw Error('Film did not finish in ' + name)
+        const c = world.collisions
+        if (['WallWorld', 'SaltHut', 'Hall'].includes(name) && !c.filmSteps) throw Error('Missing scripted movement in ' + name)
+        console.log(name, c.solids.length, 'solids,', c.filmSteps, 'steps')
+        if (!c.solids.length) throw Error('No solids for ' + name)
+      } finally {
+        world.dispose()
+      }
+    }, level)
+  }
+  for (const country of ['canada', 'poles']) {
+    await page.evaluate(async country => {
+      const root = '/src/world/places/' + country + '/story/'
+      const { StoryStage } = await import(root + 'stage.ts')
+      const { FILMS } = await import(root + (country === 'canada' ? 'films/index.ts' : 'films.ts'))
+      const renderer = { info: { render: {} } }
+      const worlds = new Set()
+      for (const film of Object.values(FILMS)) {
+        let done = false
+        const stage = new StoryStage(renderer, film, { line() {}, film() {}, done() { done = true } })
+        try {
+          stage.setSize(820, 1180, 80)
+          for (let frame = 0; !done && frame < 6000; frame++) {
+            worlds.add(stage.collisions)
+            stage.update(1 / 20)
+            worlds.add(stage.collisions)
+            if (stage.collisions.hits.size) stage.collisions.assertClear()
+          }
+          if (!done) throw Error('film did not finish')
+        } catch (error) {
+          throw Error(country + '/' + film.id + ' ' + error)
+        } finally {
+          stage.dispose()
+        }
+      }
+      for (const w of worlds) w.assertClear()
+      const steps = [...worlds].reduce((n, w) => n + w.filmSteps, 0)
+      if (!steps || ![...worlds].some(w => w.solids.length)) throw Error('Missing film coverage for ' + country)
+      console.log(country, Object.keys(FILMS).length, 'films,', steps, 'movement steps')
+    }, country)
+  }
+} finally {
+  await browser?.close()
+  server.close()
+  await app.close()
+}

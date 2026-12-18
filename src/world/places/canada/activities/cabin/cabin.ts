@@ -120,6 +120,7 @@ const tmp2 = new Vector3()
 const wp = (a: Performer, kind: WearKind, out: Vector3) => wearPoint(a as FilmActor | ToyActor, kind, out)
 
 export class TeamCabinWorld implements World3D {
+  get collisions() { return this.bag.collisions }
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   readonly timers = new Timers()

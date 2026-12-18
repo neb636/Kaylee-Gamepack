@@ -211,6 +211,7 @@ const tmpColor = new Color()
 const m4 = new Matrix4()
 
 export class KartRace implements World3D {
+  get collisions() { return this.bag.collisions }
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   readonly bag = new Bag()
@@ -343,7 +344,7 @@ export class KartRace implements World3D {
     const plan = scripts(start.track, start.result)
     const racer = (id: RacerId, v: Kart, rival: Rival | null): Racer => {
       v.feel.top = KART.top * (rival?.pace ?? 1)
-      const r: Racer = { id, v, d: new Driver(v.feel), feel: v.feel, base: v.feel.top, rival, rider: null, dress: null, script: rival ? plan[rival.id] : null, roll: { x: 0, v: 0 }, pitch: { x: 0, v: 0 }, squash: 1, i: 0, s: 0, lat: 0, progress: 0, y: 0, done: -1, coins: 0, grass: false, bumpCool: 0, padCool: 0, bounceCool: 0, splashCool: 0, mud: 0, splats: [], sway: Math.random() * 6 }
+      const r: Racer = { id, v, d: new Driver(v.feel, this.collisions, v.hull, () => r.y), feel: v.feel, base: v.feel.top, rival, rider: null, dress: null, script: rival ? plan[rival.id] : null, roll: { x: 0, v: 0 }, pitch: { x: 0, v: 0 }, squash: 1, i: 0, s: 0, lat: 0, progress: 0, y: 0, done: -1, coins: 0, grass: false, bumpCool: 0, padCool: 0, bounceCool: 0, splashCool: 0, mud: 0, splats: [], sway: Math.random() * 6 }
       v.root.add(blobShadow(1.3, bag))
       if (this.track.puddles.length) r.splats = this.mudSplats(v)
       scene.add(v.root)

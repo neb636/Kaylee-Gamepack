@@ -1,3 +1,4 @@
+import { disc } from '../../../../engine3d/collisions'
 // The film set for the bike chapter (story/films/bike.ts): Mont-Sainte-Anne, the very mountain the game rides down
 // (activities/bike/mountain.ts builds it for both), on a sunny fall day. Two spots on it:
 //
@@ -136,6 +137,8 @@ export const MOUNTAIN: FilmSet<MountainSet> = {
     const tree = new Group()
     const [bx, bz] = pool.xz(6.6, 9.4)
     const by = course.land(bx, bz)
+    s.bag.collisions.add(disc('pool spruce', bx, bz, 0.32, by, by + 3.4))
+    s.bag.collisions.add(disc('pool crown', bx, bz, 2.1, by + 1.5, by + 7.5))
     const parts = [P.cyl(0.24, 0.32, 3.4, '#7E553E', { at: [0, 1.7, 0] }, 8)]
     for (let i = 0; i < 4; i++) parts.push(P.cone(2.1 - i * 0.42, 2.2, i % 2 ? '#4FA474' : '#3F8F63', { at: [0, 2.6 + i * 1.25, 0] }, 9))
     // The bough: toward the pool's middle (local -x), a little down, needles along it.

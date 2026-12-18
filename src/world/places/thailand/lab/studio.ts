@@ -123,6 +123,7 @@ const tmp2 = new Vector3()
 const box = new Box3()
 
 export class Studio implements World3D {
+  get collisions() { return this.bag.collisions }
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }

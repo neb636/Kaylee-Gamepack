@@ -428,7 +428,7 @@ const add = (kind: PokeKind, p: XZ) => pokes.push({ id: `${kind}:${pokes.filter(
 for (const [id, us] of [['saikaew', [-20, 4, 26]], ['hinkhok', [-6, 6]], ['phai', [-3, 5]], ['wongduan', [-8, 6]], ['prao', [-4, 6]], ['nadan', [8]], ['aonoina', [-3, 4]]] as const)
   for (const u of us) add('palm', at(FRAMES[id], u, id === 'saikaew' ? -12.5 : -11.5))
 // (Ao Prao's stands beside the resort deck's end, clear of its steps.)
-for (const [id, u] of [['saikaew', -10], ['hinkhok', 0], ['prao', 15.5], ['wongduan', 1]] as const) add('samet', at(FRAMES[id], u, -13.5))
+for (const [id, u] of [['saikaew', -5], ['hinkhok', 0], ['prao', 15.5], ['wongduan', 1]] as const) add('samet', at(FRAMES[id], u, -13.5))
 // Pink umbrellas (spin; poke one three times and it takes off like a kite with Kaylee holding on) and red chairs (fold up).
 // (Ao Prao's third stands beside the foot of the resort deck's steps, its loungers clear of them. Ao Hin Khok's stand
 // well either side of the sandcastle, a wide way round it.)

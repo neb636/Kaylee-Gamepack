@@ -1,5 +1,8 @@
 # Films: stories and cutscenes in 3D
 
+Follow the [collision rules](collisions.md) for every level, set, prop and scripted route.
+
+
 A film is a short cutscene that tells a story inside a 3D world: a friend explains why they need help, remembers
 something that happened, or the camera follows a character somewhere new. The first one is Lung Kham's story on the
 Nan rice farm, **Jip and the hat mix-up** (`src/world/places/thailand/activities/nan-trip/rice/story.ts`). Copy it when you

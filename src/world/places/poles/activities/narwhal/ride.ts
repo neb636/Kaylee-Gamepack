@@ -1,3 +1,4 @@
+import { disc, contact } from '../../../../engine3d/collisions'
 // Narwhal Ride (the Poles' story, chapter 2): the balloon is moored out past the icebergs, too far to hop, so Nari the
 // narwhal, the unicorn of the sea, gives Pola and Pebble a ride there on her back.
 //
@@ -165,6 +166,7 @@ function send(mesh: InstancedMesh, n: number) {
 }
 
 export class NarwhalRide implements World3D {
+  get collisions() { return this.bag.collisions }
   /** Its delayed callbacks: cancelled when it's disposed. */
   readonly timers = new Timers()
   readonly scene = new Scene()
@@ -898,11 +900,11 @@ export class NarwhalRide implements World3D {
         b.o.rotation.x = 0.06 * rock
       }
       if (!swim) continue
-      const layer = b.kind === 'keel' ? this.y < -1 : this.y > -1 && this.y < 0.9
-      if (!layer) continue
+      // Course coordinates (lat, s). The keel only blocks dives, floes only surface swimming.
+      const ice = b.kind === 'keel' ? disc(b.kind, lat, b.s, b.r, -100, -1) : disc(b.kind, lat, b.s, b.r, -1, 0.9)
+      if (!contact(ice, this.lat, this.s, 0.85, this.y, this.y)) continue
       const R = b.r + 0.85
       const dl = this.lat - lat
-      if (Math.abs(ahead) >= R || ahead * ahead + dl * dl >= R * R) continue
       const side = Math.sign(dl || this.latV || 1)
       this.lat = lat + side * Math.sqrt(R * R - ahead * ahead)
       if (this.bumpCool <= 0) {

@@ -45,6 +45,7 @@ const tmp = new Vector3()
 const right = new Vector3()
 
 export abstract class Stage implements World3D {
+  get collisions() { return this.bag.collisions }
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   protected bag = new Bag()

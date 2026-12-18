@@ -150,6 +150,7 @@ export const ANCHORS: AnchorInfo[] = [
 ]
 
 export class House implements World3D {
+  get collisions() { return this.nav[this.kaylee.floor].collisions }
   /** Its delayed callbacks: cancelled when it's disposed. */
   readonly timers = new Timers()
   readonly scene = new Scene()
@@ -292,6 +293,7 @@ export class House implements World3D {
   private buildNav(floor: 0 | 1) {
     const n = NAV[floor]
     const grid = new NavGrid(n.bounds[0], n.bounds[2], n.bounds[1], n.bounds[3], 0.2, 0.22)
+    grid.collisions.floorY = floor ? DIM.g0 : 0
     for (const r of n.carve) grid.carve(...r)
     for (const r of n.block) grid.block(...r)
     for (const [x, z, r] of n.circles) grid.blockCircle(x, z, r)

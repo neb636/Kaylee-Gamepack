@@ -1,5 +1,5 @@
 // The one finger control every vehicle shares: Thailand's boats and the Nan Pajero, and any 3D country's bike, boat or
-// sled. Pure math, no three.js: a heading and a velocity on the ground (or water) plane.
+// sled. Ground motion: a heading and a velocity on the ground (or water) plane.
 //
 // - hold(x, z) every frame while her finger is down: that point is where the vehicle wants to be. Far ahead = fast,
 //   near = slow, to one side = it keeps turning that way (doughnuts), behind it = a happy U-turn (or, locked to a line
@@ -10,6 +10,7 @@
 // The world around it does the rest: soft walls call bounce(), and it reads x, z, heading, speed, roll and pitch.
 //
 // Heading 0 faces +z and turns toward +x (like the house's characters: atan2(dx, dz)).
+import { contact, DRIVE, type CollisionWorld } from './collisions'
 import { clamp, wrapAngle } from '../../sdk/math'
 
 export interface Feel {
@@ -73,7 +74,56 @@ export class Driver {
   /** A waypoint on the way somewhere: no slowing down, and it doesn't stop there. */
   private passing = false
 
-  constructor(public feel: Feel) {}
+  private readonly offsets: number[]
+  constructor(
+    public feel: Feel,
+    private world: CollisionWorld,
+    private hull: { r: number; at: readonly number[]; height?: number },
+    private ground: () => number = () => 0,
+  ) {
+    // Fill the gaps between the bow, center and stern. A thin post mustn't fit between circles.
+    const ends = [...hull.at].sort((a, b) => a - b)
+    if (!ends.length || !(hull.r > 0) || !ends.every(Number.isFinite)) throw Error('Invalid vehicle hull')
+    this.offsets = [ends[0]]
+    for (let i = 1; i < ends.length; i++) {
+      const span = ends[i] - ends[i - 1]
+      const n = Math.ceil(span / hull.r)
+      for (let k = 1; k <= n; k++) this.offsets.push(ends[i - 1] + span * k / n)
+    }
+  }
+
+  /** The bike also uses this, after its own downhill velocity calculation. A hull is a row of
+   *  circles. Sweep each one from its old location, including the turn, before committing a step. */
+  advance(dt: number, previousHeading: number) {
+    if (!this.tryStep(dt, previousHeading, true)) {
+      // Even when the bow can't turn, let the hull slide or back away at its last safe heading.
+      this.heading = previousHeading
+      this.tryStep(dt, previousHeading, false)
+    }
+  }
+
+  private tryStep(dt: number, previousHeading: number, respond: boolean) {
+    const x = this.x + this.vx * dt, z = this.z + this.vz * dt
+    const bottom = this.ground() + this.y, top = bottom + (this.hull.height ?? 2)
+    for (const at of this.offsets) {
+      const a = { x: this.x + at * Math.sin(previousHeading), z: this.z + at * Math.cos(previousHeading) }
+      const b = { x: x + at * Math.sin(this.heading), z: z + at * Math.cos(this.heading) }
+      const hit = this.world.sweep(a, b, this.hull.r, bottom, top, DRIVE, true)
+      if (!hit) continue
+      if (!respond) return false
+      // Keep the last clear pose. Resolve velocity along the wall without rotating the hull into it.
+      const n = contact(hit, a.x, a.z, this.hull.r + Math.hypot(b.x - a.x, b.z - a.z) + 0.001, bottom, top)
+      if (n) {
+        const speed = this.bounce(n.nx, n.nz, 0.3)
+        if (speed > 0) this.onHit?.(b.x, b.z, speed)
+      }
+      return false
+    }
+    this.x = x
+    this.z = z
+    return true
+  }
+  onHit?: (x: number, z: number, speed: number) => void
 
   place(x: number, z: number, heading: number) {
     this.x = x
@@ -156,6 +206,7 @@ export class Driver {
   }
 
   private substep(dt: number): number | undefined {
+    const previousHeading = this.heading
     const f = this.feel
     const sx = Math.sin(this.heading)
     const sz = Math.cos(this.heading)
@@ -214,8 +265,7 @@ export class Driver {
     const nz = Math.cos(this.heading)
     this.vx = nx * fwd + nz * lat
     this.vz = nz * fwd - nx * lat
-    this.x += this.vx * dt
-    this.z += this.vz * dt
+    this.advance(dt, previousHeading)
     // In the air (off a wake): gravity, then a splashy landing.
     if (this.y > 0 || this.vy > 0) {
       this.vy -= G * dt

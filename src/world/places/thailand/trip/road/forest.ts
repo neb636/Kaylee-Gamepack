@@ -1,3 +1,4 @@
+import { disc } from '../../../../engine3d/collisions'
 // The Nan look's forest (build.ts, `look.jungle`; Dad's photos of the hills round Nan, 2026-10-28): the hillsides deep in
 // a lumpy broadleaf canopy, like heads of broccoli packed side by side, every crown its own green (lime, olive, deep
 // green), with now and then one in pink (Chomphu Phu Kha, the flower of Doi Phu Kha) or gold (ratchaphruek). Close to
@@ -48,7 +49,20 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
     c.offsetHSL((rand() - 0.5) * 0.03, 0, (rand() - 0.5) * 0.07)
     q.setFromAxisAngle(up, rand() * Math.PI * 2)
     const list = placed.get(id) ?? []
-    list.push({ m: new Matrix4().compose(new Vector3(x, y - 0.15 * k, z), q, new Vector3(k, k * (0.9 + rand() * 0.2), k)), c })
+    const sy = k * (0.9 + rand() * 0.2)
+    // Only reachable plants enter the index. Measure the shared geometry once per kind.
+    if (id !== 'tuft' && field.dist(x, z) < half + 18) {
+      if (!kind.geo.boundingBox) kind.geo.computeBoundingBox()
+      const { min, max } = kind.geo.boundingBox!
+      const radius = k * Math.hypot(Math.max(-min.x, max.x), Math.max(-min.z, max.z))
+      const base = y - 0.15 * k
+      const crown = disc(id, x, z, radius, base + Math.max(min.y, id === 'broadleaf' ? 2.5 : id === 'tall' ? 8 : 0) * sy, base + max.y * sy)
+      const trunk = disc('stem', x, z, 0.45 * k, base, base + max.y * sy)
+      if (!bag.collisions.fits(crown) || !bag.collisions.fits(trunk)) return false
+      bag.collisions.add(crown)
+      bag.collisions.add(trunk)
+    }
+    list.push({ m: new Matrix4().compose(new Vector3(x, y - 0.15 * k, z), q, new Vector3(k, sy, k)), c })
     placed.set(id, list)
     return true
   }

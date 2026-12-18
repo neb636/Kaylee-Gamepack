@@ -5,13 +5,14 @@
 // jetty at Ao Wong Duan, the sandcastle spot at Ao Hin Khok and the pink flags. Each pokeable thing is its own group
 // on a pivot, so a tap can spin, shake or squash it.
 import { Group, Mesh, SphereGeometry, Vector3, type BufferGeometry } from 'three'
+import { WALK, DRIVE, CAMERA, FILM, box } from '../../../../../engine3d/collisions'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid, type V3 } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
 import { longtail, SNORKEL_BOAT, speedboat, WOOD_BOAT } from '../../../trip/vehicles/boats'
 import { groundAt } from './ground'
 import { at, bay, DECK, FRAMES, HUT, JETTY, PIER, PLACES, POKES, STOPS, UMBRELLAS, type Frame, type PokeKind, type StopId, type XZ } from './layout'
-import { bushGeo, glowMaterial, palmFromTrunk, palmGeo, palmTrunk, rng, sametGeo, stick, type Blockers, type Ground } from './scenery'
+import { plantShapes, bushGeo, glowMaterial, palmFromTrunk, palmGeo, palmTrunk, rng, sametGeo, stick, type Blockers, type Ground } from './scenery'
 
 const ang = (f: { n: XZ }) => Math.atan2(f.n.x, f.n.z)
 
@@ -200,12 +201,16 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       const lean = new Vector3(Math.sin(f), 0, Math.cos(f)).multiplyScalar(0.9)
       const H = 7 + R() * 1.5
       const trunk = palmTrunk(new Vector3(0, -0.2, 0), H, lean)
-      g.add(solid(merge(palmFromTrunk(R, trunk)), bag))
+      const parts = palmFromTrunk(R, trunk)
+      for (const shape of plantShapes(parts, g.position)) bag.collisions.add(shape)
+      g.add(solid(merge(parts), bag))
       blockers.add(p.at.x, p.at.z, 0.38)
       const top = trunk[trunk.length - 1].clone().add(g.position)
       add(p.id, 'palm', g, p.at, y, H, { top, trunk })
     } else if (p.kind === 'samet') {
-      g.add(solid(merge(sametGeo(R, 0, 0, 0, 1.3)), bag))
+      const parts = sametGeo(R, 0, 0, 0, 1.3)
+      for (const shape of plantShapes(parts, g.position)) bag.collisions.add(shape)
+      g.add(solid(merge(parts), bag))
       blockers.add(p.at.x, p.at.z, 0.35)
       add(p.id, 'samet', g, p.at, y, 4)
     } else if (p.kind === 'umbrella') {
@@ -423,7 +428,12 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     place.push(P.rbox(w * 0.3, 0.8, 0.06, 0.03, '#BFE6F7', { at: L(w * 0.3, 1.2, d / 2 + 0.01), rot: [0, face, 0] }))
     // An awning over the front.
     place.push(P.box(w + 0.6, 0.06, 1.4, roof === '#E3C27F' ? '#F6E6B4' : '#FFD0E2', { at: L(0, 2.0, d / 2 + 0.6), rot: [0.18, face, 0], order: 'YXZ' }))
-    blockers.add(p.x, p.z, Math.max(w, d) * 0.55)
+    blockers.add(p.x, p.z, Math.max(w, d) * 0.55, WALK)
+    bag.collisions.add(box('shop', p.x, p.z, w / 2, d / 2, y - 0.2, y + 2.2, face))
+    const high = DRIVE | CAMERA | FILM
+    bag.collisions.add(box('shop roof', p.x, p.z, w / 2 + 0.4, d / 2 + 0.4, y + 2.2, y + 3.4, face, high))
+    const [ax, , az] = L(0, 2, d / 2 + 0.6)
+    bag.collisions.add(box('awning', ax, az, w / 2 + 0.3, 0.7, y + 1.8, y + 2.2, face, high))
     // Mount each bulb under the front lip at the same height as the awning's lower edge.
     for (let k = 0; k < 7; k++) {
       const lx = -w / 2 - 0.2 + ((w + 0.4) * k) / 6

@@ -1,3 +1,4 @@
+import { CollisionWorld, disc, box } from '../../../engine3d/collisions'
 // The Poles' film stage (docs/films.md): one small 3D world that
 // only plays films. It has the story's sets (the Arctic's floating ice, the autumn tundra, Antarctica by day and in
 // its long night, and the little globe the red ship sails up), its whole cast as actors (story/actor.ts) and its
@@ -86,6 +87,7 @@ const SOUTH_SETS: SetName[] = ['antarctic', 'night', 'blizzard', 'dawn']
 export const GLOBE_AT = new Vector3(0, 400, 0)
 
 export class StoryStage implements World3D {
+  get collisions() { return this.bag.collisions }
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
@@ -97,6 +99,7 @@ export class StoryStage implements World3D {
   private h = 1
   time = 0
   private sets = {} as Record<SetName, Group>
+  private terrain = { arctic: new CollisionWorld(), tundra: new CollisionWorld(), south: new CollisionWorld(), globe: new CollisionWorld() }
   private setNow: SetName = 'arctic'
   private sea: PolarSea
   private sky: PolarSky
@@ -264,7 +267,10 @@ export class StoryStage implements World3D {
       far.push(floeGeo(rr, 300 + i, 0.14, 0.3, rr > 3).rotateY(r() * 6).translate(x, 0, z))
     }
     this.add('arctic', merge(far), 0, 0, 0)
-    for (const [x, z, s, seed] of [[-46, -80, 9, 1], [38, -95, 12, 2], [-12, -120, 15, 3], [74, -70, 7, 4], [-85, -60, 8, 5], [18, -62, 4, 6]] as const) this.ice('arctic', bergGeo(s, seed), roundSkirt(s * 0.95, Math.min(4, s * 0.45)), x, 0, z)
+    for (const [x, z, s, seed] of [[-46, -80, 9, 1], [38, -95, 12, 2], [-12, -120, 15, 3], [74, -70, 7, 4], [-85, -60, 8, 5], [18, -62, 4, 6]] as const) {
+      this.terrain.arctic.add(disc('iceberg', x, z, s, -1, s))
+      this.ice('arctic', bergGeo(s, seed), roundSkirt(s * 0.95, Math.min(4, s * 0.45)), x, 0, z)
+    }
   }
 
   /** The tundra beside the frozen sea: low rolling land in autumn's golds, rusts and berry reds, lichen rocks, and the
@@ -328,6 +334,7 @@ export class StoryStage implements World3D {
       const s = 0.3 + r() * 0.45
       const x = (i - 4) * 5 + r() * 2.5
       const z = -2 - r() * 2.4
+      this.terrain.tundra.add(disc('lichen rock', x, z, s, heightAt(x, z) - 0.05, heightAt(x, z) + s))
       rocks.push(rockGeo(s, 40 + i).translate(x, heightAt(x, z) - 0.05, z))
     }
     this.add('tundra', merge(rocks), 0, 0, 0)
@@ -361,6 +368,7 @@ export class StoryStage implements World3D {
     const far = solid(merge([[-70, -150, 26, 30, 1], [-20, -170, 34, 40, 2], [36, -160, 24, 26, 3], [-120, -130, 22, 24, 4], [-48, -125, 14, 15, 5]].map(([x, z, rr, h, seed]) => mountainGeo(rr, h, seed).translate(x, heightAt(x, z) - 2, z))), this.bag)
     const bergs = new Group()
     for (const [x, z, w, d, h] of [[60, -70, 26, 14, 5], [44, -22, 16, 10, 3.6], [96, -120, 30, 18, 6]] as const) {
+      this.terrain.south.add(box('table iceberg', x, z, w / 2, d / 2, -0.5, h - 0.5))
       const b = solid(tableBergGeo(w, d, h), this.bag)
       b.position.set(x, -0.5, z)
       b.add(this.sea.skirt(roundSkirt(w / 2, 3, 32, d / w), this.bag))
@@ -411,6 +419,7 @@ export class StoryStage implements World3D {
 
   /** Switches the set (under a cut or a page turn): its sky, fog and light, and everyone hidden until placed. */
   use(set: SetName, keepCast = false) {
+    this.bag.collisions = set === 'arctic' || set === 'tundra' || set === 'globe' ? this.terrain[set] : this.terrain.south
     this.setNow = set
     for (const [name, g] of Object.entries(this.sets)) g.visible = name === set || (name === 'antarctic' && SOUTH_SETS.includes(set))
     const look = LOOKS[set]

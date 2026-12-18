@@ -84,7 +84,7 @@ export class Racer {
   private phase = Math.random() * 10
 
   /** `look` dresses it as someone else (HarborLand's hall: more kids, the staff). */
-  constructor(readonly id: RacerId, bag: Bag, look?: Look) {
+  constructor(readonly id: RacerId, private bag: Bag, look?: Look) {
     // Kaylee herself is the modelled vinyl toy (loaded before the mall builds), and so is Mom (familyRig).
     const own = id === 'kaylee' && !look
     this.rig = own ? buildModelRig(kayleeModel(), bag) : look || id === 'kidA' || id === 'kidB' ? buildAnimal(look ?? KID_LOOKS[id as 'kidA' | 'kidB'], bag) : familyRig(id, bag)
@@ -120,6 +120,7 @@ export class Racer {
   /** Puts it somewhere at once. */
   place(x: number, y: number, z: number, yaw = 0) {
     this.pos.set(x, y, z)
+    this.root.position.copy(this.pos)
     this.yaw = this.yawGoal = yaw
     this.moves = []
   }
@@ -180,8 +181,10 @@ export class Racer {
         this.walkSpeed = mv.speed
       } else mv.t += dt / mv.speed
       const k = clamp(mv.t)
+      const previous = this.root.position
       this.pos.lerpVectors(mv.from, mv.to, k)
       if (mv.kind === 'hop') arc = bell(k) * mv.arc
+      if (this.bag.collisions.solids.length) this.bag.collisions.filmStep(this.id, previous, this.pos.clone().setY(this.pos.y + arc), this.height)
       if (k >= 1) {
         this.moves.shift()
         if (mv.kind === 'hop') this.settle = 0

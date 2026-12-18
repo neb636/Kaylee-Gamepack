@@ -1,5 +1,8 @@
 # Building toys: the technical guide
 
+Follow the [collision rules](collisions.md) for every level, set, prop and scripted route.
+
+
 Where the code lives and the rules that keep it working on her iPad. 3D has its own guide: `docs/3d.md`.
 
 ## Where things live

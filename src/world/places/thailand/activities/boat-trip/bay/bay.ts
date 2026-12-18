@@ -1,3 +1,4 @@
+import { box, disc } from '../../../../../engine3d/collisions'
 // Phang Nga Bay by longtail boat (plan: planning/around-the-world/thailand/boat-trip.md (retired; in git history), "The bay"): the main event.
 //
 // The toy (core verb): drive the longtail with one finger.
@@ -144,6 +145,7 @@ const STUCK_EVERY = 22
 const WHERE_S = 3.4
 
 export class Bay implements World3D {
+  get collisions() { return this.bag.collisions }
   /** Its delayed callbacks (and its parts'): cancelled when it's disposed. */
   readonly timers = new Timers()
   readonly scene = new Scene()
@@ -237,6 +239,8 @@ export class Bay implements World3D {
     this.water = new Water({ tropical: true, size: 1600, deep: '#5FC7B4', shallow: '#78D4C1', haze, hazeNear: 120, hazeFar: 520 }, bag)
     this.sky = new Sky(bag, scene.fog as Fog, this.water, this.lights)
     this.scenery = buildScenery(bag)
+    for (const r of ROCKS) this.collisions.add(disc('rock tower', r.x, r.z, r.r, -1, r.h))
+    this.collisions.add(box('pier', PIER.x, (PIER.z0 + PIER.z1) / 2, PIER.w / 2, (PIER.z1 - PIER.z0) / 2, -1, 2))
     this.tour = new TourBoat(bag)
     this.foam = new Particles({ kind: 'foam', count: 520, opacity: 0.88 }, bag)
     this.spray = new Particles({ kind: 'spray', count: 320 }, bag)
@@ -244,9 +248,10 @@ export class Bay implements World3D {
     this.marker = new TapMarker(bag)
     scene.add(this.sky.root, this.water.mesh, this.scenery.root, this.tour.root, this.foam.mesh, this.spray.mesh, this.dust.mesh, this.marker.root)
 
-    const ride = <V extends Vehicle>(v: V) => ({ v, d: new Driver(v.feel), roll: { x: 0, v: 0 }, pitch: { x: 0, v: 0 }, squash: 1, travelled: 0 })
+    const ride = <V extends Vehicle>(v: V) => ({ v, d: new Driver(v.feel, this.collisions, v.hull), roll: { x: 0, v: 0 }, pitch: { x: 0, v: 0 }, squash: 1, travelled: 0 })
     this.rides = { longtail: ride(buildLongtail(bag)), canoe: ride(buildCanoe(bag)) }
     for (const r of Object.values(this.rides)) {
+      r.d.onHit = (x, z, speed) => { if (speed > 1.2) this.bonk(r, x, z, speed) }
       r.v.root.userData.pick = 'boat'
       scene.add(r.v.root)
     }
@@ -1009,9 +1014,6 @@ export class Bay implements World3D {
 
   /** Every bump near (x, z): the towers, the pier's posts, the parts' own, the longtail's extra ones. */
   private bumps(x: number, z: number, circles: Circle[], boxes: Box[]) {
-    const near = (cx: number, cz: number, r: number) => Math.abs(cx - x) < r + 12 && Math.abs(cz - z) < r + 12
-    for (const r of ROCKS) if (near(r.x, r.z, r.r)) circles.push([r.x, r.z, r.r])
-    for (let pz = PIER.z0; pz <= PIER.z1; pz += 2) if (near(PIER.x, pz, 1.7)) circles.push([PIER.x, pz, 1.7])
     for (const p of this.parts) p.bumps?.(x, z, circles, boxes)
     if (this.using === 'longtail') {
       // The longtail is too big for the tunnel: the mouth stops it (the canoe goes in).
