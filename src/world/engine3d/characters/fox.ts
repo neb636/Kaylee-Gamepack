@@ -69,13 +69,20 @@ function maskedHead(look: Look, { R, headY }: Frame) {
   const skull = skin(rings, (_, i) => i < edge ? look.fur : look.light)
   const main = [skull.scale(R, R, R).translate(0, headY, 0)]
   const plain: BufferGeometry[] = []
-  const ear = 0.92 * R
+  const ear = 0.79 * R
   for (const s of [-1, 1]) {
     const rot: V3 = [-0.12, s * 0.3, -s * 0.38]
     main.push(painted(look.fur, 36, earShape, p => p.y > 0.61 ? look.dark : null,
-      { at: at(s * 0.68 * CUB_WIDTH, 0.915, -0.1), rot, scale: [0.48 * ear, 0.64 * ear, 0.42 * ear] }))
+      { at: at(s * 0.68 * CUB_WIDTH, 0.875, -0.1), rot, scale: [0.48 * ear, 0.64 * ear, 0.42 * ear] }))
     plain.push(sculpt(look.ear ?? look.light, 32, earShape,
-      { at: at(s * 0.67 * CUB_WIDTH, 0.905, -0.017), rot, scale: [0.32 * ear, 0.48 * ear, 0.26 * ear] }))
+      { at: at(s * 0.67 * CUB_WIDTH, 0.865, -0.029), rot, scale: [0.32 * ear, 0.48 * ear, 0.26 * ear] }))
+
+    // A little raised oval of blush wraps around each cream cheek.
+    if (look.blush !== false) plain.push(sculpt('#FF96A7', 24, p => {
+      const x = s * 0.63 + 0.143 * p.x
+      const y = -0.308 + 0.072 * p.y
+      p.set(x, y, front(x, y) + 0.028 * p.z)
+    }, { at: at(0, 0, 0), scale: [R, R, R] }))
   }
   const nose = front(0, -0.285)
   main.push(sculpt(NOSE, 24, p => { p.x *= 1 + 0.29 * p.y },
@@ -86,8 +93,8 @@ function maskedHead(look: Look, { R, headY }: Frame) {
   const lip = -0.49
   const z = front(0, lip)
   const smile = sculpt('#602733', 32, p => {
-    const x = 0.296 * p.x
-    const y = 0.015 * p.y + 0.104 * p.x ** 2 + 0.012 * bell(x / 0.048)
+    const x = 0.17 * p.x
+    const y = 0.022 * p.y + 0.088 * p.x ** 2
     p.set(x, y, front(x, lip + y) - z + 0.016 * p.z + 0.004)
   }, { scale: [R, R, R] })
   return { main, plain, mouth: at(0, lip, z), smile }

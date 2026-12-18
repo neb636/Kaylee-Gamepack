@@ -51,9 +51,8 @@ export const KIDS: Look[] = [
     outfit: { kind: 'blouse', color: '#FF8FB8', skirt: { color: '#8FE3C8', band: '#E1FFF1' } },
     lashes: true,
     eye: {
-      style: 'round', color: '#AC561D', width: 0.97, height: 0.91, spacing: 0.85, tilt: 9, iris: 1.12,
-      irisY: -0.16, irisX: 0.08, pupil: 0.7, hood: 0.29, cheek: 0.16, shine: 0.81, lashLength: 0.68,
-      brow: { style: 'swoop', color: '#633033', angle: -16, gap: 1.58, thickness: 0.78, arch: 0.18 },
+      style: 'round', color: '#843D22', width: 1, height: 1.03, spacing: 0.93, tilt: 6, iris: 1.1,
+      irisY: -0.1, irisX: 0, hood: 0.22, cheek: 0.14, pupil: 0.79, shine: 1.16, lashLength: 0.75,
     },
   },
   { species: 'elephant', height: 0.92, fur: '#B8C4E8', light: '#E3E8F8', dark: '#8E9BCB', ear: '#FFB8CC', outfit: { kind: 'tee', color: '#8FE3C8', shorts: '#B9A6F5' } },
