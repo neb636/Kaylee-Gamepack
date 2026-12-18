@@ -3,6 +3,7 @@
 // the plain rig unless it is set; a panda is the cub unless it is set to false (only Agong keeps the old panda).
 import { calfKit } from './buffaloCalf'
 import { dragonKit } from './dragon'
+import { foxCubKit } from './fox'
 import { henKit } from './hen'
 import type { SpeciesKit } from './kit'
 import { isPandaCub, type Look } from './look'
@@ -13,6 +14,8 @@ import { tigerKit } from './tiger'
 
 export function kitFor(look: Look): SpeciesKit | undefined {
   switch (look.species) {
+    case 'fox':
+      return look.sculpted && look.foxCub ? foxCubKit : undefined
     case 'tiger':
       return tigerKit
     case 'dragon':

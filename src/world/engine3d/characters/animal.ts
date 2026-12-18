@@ -606,7 +606,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       const long = o.kind === 'shirt'
       if (fittedTop) torso.push(roundTop(o.color, H, round))
       else torso.push(P.capsule(0.163 * H, (long ? 0.1 : 0.06) * H, o.color, { at: [0, (long ? 0.35 : 0.37) * H, 0], scale: round }))
-      if (cut?.skirt && o.kind === 'dress') torso.push(...cut.skirt(o.color, H, round))
+      if (cut?.skirt && (o.skirt || o.kind === 'dress')) torso.push(...cut.skirt(o.skirt?.color ?? o.color, H, round, o.skirt?.band))
       else if (o.kind === 'dress') torso.push(frustum(0.15 * H, 0.235 * H, 0.17 * H, o.color, { at: [0, 0.235 * H, 0], scale: round }))
       if (o.shorts) torso.push(frustum(0.16 * H, 0.168 * H, 0.09 * H, o.shorts, { at: [0, 0.205 * H, 0], scale: round }))
       if (o.kind === 'polo') {
@@ -626,6 +626,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         torsoPlain.push(...[-0.09, -0.06, -0.03, 0, 0.03, 0.06, 0.09].map((x) => P.capsule(0.004 * H, 0.11 * H, '#EBD3DE', { at: [x * H, 0.385 * H, Math.sqrt(0.1645 ** 2 - x * x) * H * round[2]], rot: [0, Math.asin(x / 0.1645), 0] })))
         torso.push(frustum(0.16 * H, 0.184 * H, 0.07 * H, o.color, { at: [0, 0.283 * H, 0], scale: round }))
         torso.push(P.torus(0.183 * H, 0.008 * H, o.lace, { at: [0, 0.25 * H, 0], rot: [Math.PI / 2, 0, 0], scale: [round[0], round[2], 1] }))
+      } else if (o.kind === 'blouse' && cut?.blouse) {
+        torsoPlain.push(...cut.blouse.trim(H, round))
       } else if (o.kind === 'blouse') {
         torso.push(P.torus((fittedTop ? 0.1 : 0.075) * H, 0.016 * H, '#FFFFFF', { at: [0, 0.525 * H, (fittedTop ? 0.02 : 0.04) * H * round[2]], rot: [Math.PI / 2 - (fittedTop ? 0.2 : 0.35), 0, 0] }))
         for (const y of [0.46, 0.4]) {
@@ -699,7 +701,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         parts.push(P.sphere(0.054 * H, hand, { at: [s * 0.05 * H, -0.14 * H, 0.005 * H] }))
       }
       const sleeve = outfit.arm[side]
-      if (fittedTop) sleeve.push(roundSleeve(o!.color, H, s))
+      if (o?.kind === 'blouse' && cut?.blouse && !o.lace) sleeve.push(cut.blouse.sleeve(o.color, H, s))
+      else if (fittedTop) sleeve.push(roundSleeve(o!.color, H, s))
       else if (o) sleeve.push(P.sphere(0.068 * H, o.color, { at: [s * 0.004 * H, -0.015 * H, 0] }))
       // (The lace blouse's short sleeves have a pink edge.)
       if (o?.lace) sleeve.push(P.torus(0.054 * H, 0.01 * H, o.lace, { at: [s * 0.021 * H, -0.062 * H, 0], rot: [Math.PI / 2, s * 0.35, 0] }))
@@ -889,13 +892,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         const face = foxHead(look, f)
         head.push(...face.main)
         headPlain.push(...face.plain)
-        if ('smile' in face && !look.open && !look.smile) {
-          mouthAt = face.mouth
-          rest.push(face.smile)
-          standard = true
-        } else mouth(face.mouth)
-        // Without a hairdo (Gan, Ken), the same little tuft of fur on top as the plain fox, between the ears.
-        if (!look.hairdo) head.push(...[-0.2, 0.05, 0.28].map((x, i) => P.sphere((0.24 - i * 0.03) * R, look.fur, { at: [x * R, headY + (0.82 - i * 0.06) * R, 0.48 * R] })))
+        mouth(face.mouth)
         tailRoot = [0.02 * H, 0.25 * H, -0.12 * H]
         tail.push(foxTail(look, tailRoot))
         break

@@ -193,8 +193,7 @@ export interface Look {
     kind: Outfit
     color: string
     shorts?: string
-    /** An otter's long skirt under its top (otter.ts): a phaa sin, the north's tube skirt, in `color` with fine pale
-     *  stripes and a hem band in `band` (Yai Nak). */
+    /** A separate skirt with a contrasting band (Yai Nak's phaa sin or the village fox's flared skirt). */
     skirt?: { color: string; band: string }
     /** A collar of lace roses in this color, trim on the sleeves and hem and a pleated front (Joy's white blouse). */
     lace?: string
@@ -220,8 +219,10 @@ export interface Look {
    *  A puppy with it uses the floppy-eared pup in puppy.ts. Its ears and eye patch share the ear color.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
-  /** A sculpted fox's light cheek puffs (Gan and Ken) or a continuous cream mask (the village kit). */
-  cheeks?: 'white' | 'mask'
+  /** The village fox's cream mask, rounded body and dark-tipped paws. */
+  foxCub?: boolean
+  /** Light cheek puffs on the original sculpted fox (Gan and Ken). */
+  cheeks?: 'white'
   /** A sculpted fox's paws in another color than its brown socks (the Arctic fox's, its own fur). */
   paws?: string
   /** A sculpted fox's ears short and low (the Arctic fox). */
