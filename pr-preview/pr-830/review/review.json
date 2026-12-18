@@ -1,0 +1,15 @@
+{
+  "title": "The captain's bill opens from her face",
+  "checkIn": "fix",
+  "kaylee": "The pelican captain's big orange bill now opens like a real mouth when she talks, pink inside, instead of the bottom half hanging loose under her head with white showing through.",
+  "questions": [],
+  "pictures": [
+    { "title": "Her bill, wide open", "before": "pics/bill-old.jpg", "after": "pics/bill-new.jpg", "caption": "Both halves now swing where the bill leaves her face, with a pink back to the mouth" },
+    { "title": "On the snorkel boat", "before": "pics/boat-old.jpg", "after": "pics/boat-new.jpg", "caption": "\"A little blue light fell in the sea!\"" }
+  ],
+  "links": [
+    { "label": "Watch the boat film", "hash": "#/world/thailand/samet-trip/snorkel?round=story" },
+    { "label": "The captain in the lab", "hash": "#/world/characters/samet-captain?expression=surprised&shot=face&yaw=35" }
+  ],
+  "scenes": false
+}
