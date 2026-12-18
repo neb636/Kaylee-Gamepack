@@ -179,6 +179,9 @@ export function toBay(x: number, z: number) {
 /** Heading out to sea (0 = +z, toward +x as it grows: atan2(dx, dz)). */
 export const SEAWARD = Math.atan2(BAY.n.x, BAY.n.z)
 
+/** The bar and the walking lane between its awning and the loungers. */
+export const BEACH_BAR = { u: -24, v: -13, width: 5, depth: 3.4 }
+
 /** The jet ski hut on the sand (its bell hangs on the front post), facing the sea. */
 export const HUT = bay(-3, -9)
 /** Where the jet ski waits at the water's edge, nose to the sea. */

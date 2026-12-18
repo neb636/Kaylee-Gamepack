@@ -11,7 +11,7 @@ import { merge, P, solid, type V3 } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
 import { longtail, SNORKEL_BOAT, speedboat, WOOD_BOAT } from '../../../trip/vehicles/boats'
 import { groundAt } from './ground'
-import { at, bay, DECK, FRAMES, HUT, JETTY, PIER, PLACES, POKES, STOPS, UMBRELLAS, type Frame, type PokeKind, type StopId, type XZ } from './layout'
+import { at, bay, BEACH_BAR, DECK, FRAMES, HUT, JETTY, PIER, PLACES, POKES, STOPS, UMBRELLAS, type Frame, type PokeKind, type StopId, type XZ } from './layout'
 import { plantShapes, bushGeo, glowMaterial, palmFromTrunk, palmGeo, palmTrunk, rng, sametGeo, stick, type Blockers, type Ground } from './scenery'
 
 const ang = (f: { n: XZ }) => Math.atan2(f.n.x, f.n.z)
@@ -454,7 +454,7 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     shop(a2, out, '#E7F3FF', '#5FA2E0', 5)
     shop(a3, out, '#FFF4D6', '#8FD18A', 3.6)
   }
-  shop(bay(-24, -13), 0.31, '#FFF1E0', '#E3C27F', 5, 3.4)
+  shop(bay(BEACH_BAR.u, BEACH_BAR.v), 0.31, '#FFF1E0', '#E3C27F', BEACH_BAR.width, BEACH_BAR.depth)
   shop(at(FRAMES.phai, 10.5, -14), ang(FRAMES.phai), '#F2E9FF', '#E3C27F', 4.4)
   shop(at(FRAMES.wongduan, 9, -14), ang(FRAMES.wongduan), '#E6FFF6', '#F0596B', 4.4)
   shop(at(FRAMES.prao, -10, -13.5), ang(FRAMES.prao), '#FFF6EA', '#E3C27F', 4.6)

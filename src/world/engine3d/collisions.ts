@@ -117,7 +117,13 @@ function overlaps(body: OBB, s: Solid, margin: number) {
   if (margin) b.halfSize.addScalar(margin)
   if (s.kind === 'box') return b.intersectsOBB(s.box)
   if (s.kind === 'sphere') return b.intersectsSphere(s.sphere)
-  // Enclose a vertical cylinder with a chain of overlapping balls, including both caps.
+  // Upright corridors have an exact cylinder test. Intersect their height intervals,
+  // then test the circular footprint at the box center height (no inflated end caps).
+  if (Math.abs(b.rotation.elements[4]) === 1) {
+    if (s.bottom >= b.center.y + b.halfSize.y || s.top <= b.center.y - b.halfSize.y) return false
+    return b.intersectsSphere(new Sphere(new Vector3(s.x, b.center.y, s.z), s.r))
+  }
+  // For a pitched vehicle, enclose the cylinder with overlapping balls, including both caps.
   const n = Math.max(1, Math.ceil((s.top - s.bottom) / s.r))
   const h = (s.top - s.bottom) / n
   const sphere = new Sphere(new Vector3(s.x, 0, s.z), Math.hypot(s.r, h / 2))

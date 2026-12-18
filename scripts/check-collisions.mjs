@@ -5,7 +5,7 @@ import { Vector3 } from 'three'
 
 globalThis.location = new URL('http://localhost/')
 const server = await createServer({
-  configFile: false, appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null },
+  configFile: false, appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null },
   optimizeDeps: { noDiscovery: true },
 })
 try {
@@ -67,7 +67,7 @@ try {
   const s = thai + 'activities/samet-trip/island/'
   const { buildIsland, plantShapes, rng, sametGeo } = await load(s + 'scenery')
   const { buildProps } = await load(s + 'props')
-  const { at, FRAMES, TAXI_STOPS } = await load(s + 'layout')
+  const { at, FRAMES, TAXI_STOPS, bay, BEACH_BAR } = await load(s + 'layout')
   audit('Samet', bag => {
     const { ground, root, blockers } = buildIsland(bag)
     buildProps(bag, root, ground, blockers)
@@ -75,6 +75,13 @@ try {
     const routes = new Set(world.routes.map(r => r.name))
     for (const stop of TAXI_STOPS) for (const shot of ['parked', 'leaving', 'arriving'])
       assert.ok(routes.has(stop.id + ' ' + shot))
+    // A generated palm once trapped the family between this bar and the umbrella sets.
+    const v = BEACH_BAR.v + BEACH_BAR.depth / 2 + 1.85
+    for (let u = BEACH_BAR.u - 4; u <= BEACH_BAR.u + 4; u += 0.1) {
+      const p = bay(u, v)
+      const y = ground.heightAt(p.x, p.z)
+      assert.ok(!world.blocked(p.x, p.z, 0.3, y, y + 1.5), 'Blocked bar walkway at ' + u)
+    }
     assert.equal(world.warnings.size, 0)
     return () => {
       // The original interactive tree on Sai Kaew. Reintroducing it must fail both ways.

@@ -63,3 +63,10 @@ test('a film checks between ticks and respects scene layers', () => {
   w.filmStep('glide', new Vector3(-2, 0, 0), new Vector3(2, 0, 0), 1)
   assert.throws(() => w.assertClear(), /glide hits rock/)
 })
+
+test('a tall post with room beside an upright path clears even the margin', () => {
+  const w = new CollisionWorld()
+  w.protect('walkway', box('lane', 0, 0, 0.5, 3, 0, 1.5).box, 0.25, WALK)
+  assert.ok(w.fits(disc('post', 1.26, 0, 0.5, 0, 4)))
+  assert.ok(!w.fits(disc('post', 1.24, 0, 0.5, 0, 4)))
+})

@@ -3,7 +3,7 @@ import { levels } from './collision-levels.mjs'
 import { chromium } from '@playwright/test'
 import { createServer } from 'node:http'
 import { createServer as vite } from 'vite'
-const app = await vite({ configFile: false, appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } })
+const app = await vite({ configFile: false, appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null } })
 const server = createServer((req, res) => {
   if (req.url !== '/') return app.middlewares(req, res)
   res.setHeader('Content-Type', 'text/html')
