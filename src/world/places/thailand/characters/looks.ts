@@ -48,19 +48,19 @@ const PENGUIN = { species: 'penguin' as const, fur: '#3F365F', light: '#FFF6EC',
 const CALF = {
   species: 'buffalo', sculpted: true,
   eye: {
-    style: 'round', color: '#67361D', width: 0.93, height: 0.96, spacing: 1, tilt: 3,
-    iris: 0.99, irisX: 0, irisY: -0.25, pupil: 0.77, cheek: 0.38, shine: 0.59, lidLine: 0.68,
+    style: 'round', color: '#854522', width: 1.08, height: 1.06, spacing: 0.96, tilt: 4,
+    iris: 1.14, irisX: 0.3, irisY: -0.16, pupil: 0.79, cheek: 0.22, shine: 0.92, lidLine: 0.66,
   },
 } satisfies Partial<Look>
 export const CALVES = {
   slate: {
     ...CALF, fur: '#555369', light: '#FFE5C9', dark: '#302939', ear: '#FFA89E',
-    eye: { ...CALF.eye, brow: { style: 'swoop', color: '#281D29', thickness: 0.77, length: 0.89, gap: 2.18, angle: -14, arch: 0.18 } },
+    eye: { ...CALF.eye, brow: { style: 'soft', color: '#302337', thickness: 1.21, length: 0.74, gap: 1.61, angle: -7, arch: 0.18, outer: 0.42 } },
   },
   pied: {
     ...CALF, fur: '#FFF9F5', light: '#FFF6EE', dark: '#50352F', ear: '#FF9EAB',
     calfCoat: { horns: '#F1D4B5', tuft: '#FFFDFC', patch: '#845648' },
-    eye: { ...CALF.eye, color: '#502820', iris: 1.04, brow: null },
+    eye: { ...CALF.eye, color: '#502820', brow: null },
   },
   cream: {
     ...CALF, fur: '#F6E2C7', light: '#FFF2DC', dark: '#392728', ear: '#FFA2A6',
