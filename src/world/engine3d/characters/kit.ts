@@ -55,6 +55,8 @@ export interface SpeciesKit {
     }
     /** A skirt below a dress bodice or separate top. */
     skirt?(color: string, H: number, round: V3, band?: string): Parts
+    /** Fit the entire garment, including its trim, around a slimmer torso and arms. */
+    scale?: { top: V3; sleeve: number }
     /** Its own top in place of all the rig's clothes, as a mesh named `<name>-top`. */
     top?: { name: string; build(look: Look, color: string): BufferGeometry }
   }

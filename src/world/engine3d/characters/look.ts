@@ -216,7 +216,6 @@ export interface Look {
    *  plates, a plastron, flippers, pebbly scales), under the rig's own clothes; without it, the plain tortoise
    *  (Grandma Taeng).
    *  A buffalo with it uses the water buffalo calf (buffaloCalf.ts). Its outfit is separate.
-   *  A pony with it uses the bare, long-legged foal in foal.ts (the vet's patient).
    *  A puppy with it uses the floppy-eared pup in puppy.ts. Its ears and eye patch share the ear color.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
