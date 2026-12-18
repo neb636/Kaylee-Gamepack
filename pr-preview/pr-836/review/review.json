@@ -1,0 +1,8 @@
+{
+  "title": "Village Kid 2’s new smile",
+  "checkIn": "fix",
+  "kaylee": "Your little fox at Koh Panyee has warm amber eyes, a sweeping cream muzzle and a gentle smile. She kept her curls and pink-and-mint outfit.",
+  "questions": [],
+  "scenes": [{"label": "Village Kid 2", "hash": "#/world/characters/village-kid-2"}],
+  "links": [{"label": "See her face up close", "hash": "#/world/characters/village-kid-2?shot=face&zoom=1.4"}]
+}
