@@ -40,9 +40,11 @@ const earShape = (p: Vector3) => {
 }
 
 const bell = (x: number) => Math.exp(-x * x)
-const width = (y: number) => 1.02 + 0.185 * bell((y + 0.405) / 0.39) + 0.23 * bell((y + 0.86) / 0.35)
+// Bring the cheeks, ears and eye centres in together while keeping the eyes round.
+const CUB_WIDTH = 0.96
+const width = (y: number) => CUB_WIDTH * (1.02 + 0.185 * bell((y + 0.405) / 0.39) + 0.23 * bell((y + 0.86) / 0.35))
 const snout = (x: number, y: number) => 0.22 * bell(x / 0.43) * bell((y + 0.36) / 0.31)
-const front = (x: number, y: number) => Math.sqrt(1 - (x / width(y)) ** 2 - y * y) + snout(x, y)
+const front = (x: number, y: number) => Math.sqrt(Math.max(0, 1 - (x / width(y)) ** 2 - y * y)) + snout(x, y)
 
 function maskedHead(look: Look, { R, headY }: Frame) {
   const at = (x: number, y: number, z: number): V3 => [R * x, headY + R * y, R * z]
@@ -70,9 +72,9 @@ function maskedHead(look: Look, { R, headY }: Frame) {
   for (const s of [-1, 1]) {
     const rot: V3 = [-0.12, s * 0.3, -s * 0.38]
     main.push(painted(look.fur, 36, earShape, p => p.y > 0.61 ? look.dark : null,
-      { at: at(s * 0.68, 0.94, -0.1), rot, scale: [0.48 * R, 0.64 * R, 0.42 * R] }))
+      { at: at(s * 0.68 * CUB_WIDTH, 0.94, -0.1), rot, scale: [0.48 * R, 0.64 * R, 0.42 * R] }))
     plain.push(sculpt(look.ear ?? look.light, 32, earShape,
-      { at: at(s * 0.67, 0.93, -0.01), rot, scale: [0.32 * R, 0.48 * R, 0.26 * R] }))
+      { at: at(s * 0.67 * CUB_WIDTH, 0.93, -0.01), rot, scale: [0.32 * R, 0.48 * R, 0.26 * R] }))
   }
   const nose = front(0, -0.285)
   main.push(sculpt(NOSE, 24, p => { p.x *= 1 + 0.29 * p.y },
@@ -216,6 +218,16 @@ const foxBlouse = {
 }
 
 export const foxCubKit: SpeciesKit = {
+  frame({ height: H, chub = 1 }, eye) {
+    const R = 0.228 * H
+    const headY = 0.92 * R
+    return {
+      H, R, headY, shoulder: [0.155 * H * chub, 0.47 * H, 0],
+      eyeX: 0.45 * CUB_WIDTH * R * eye.spacing, eyeY: (eye.y + 0.05) * R, eyeSize: 0.21 * R, lift: 0,
+      on: (x, y, lift = 0) => [x, headY + y, front(x / R, y / R) * R + lift],
+      turnTo: x => [0, Math.asin(MathUtils.clamp(x / R, -1, 1)), 0],
+    }
+  },
   head(look, f) {
     const { main, plain, mouth, smile } = maskedHead(look, f)
     main.push(...forelock(look, f))
