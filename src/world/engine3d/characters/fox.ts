@@ -69,12 +69,13 @@ function maskedHead(look: Look, { R, headY }: Frame) {
   const skull = skin(rings, (_, i) => i < edge ? look.fur : look.light)
   const main = [skull.scale(R, R, R).translate(0, headY, 0)]
   const plain: BufferGeometry[] = []
+  const ear = 0.92 * R
   for (const s of [-1, 1]) {
     const rot: V3 = [-0.12, s * 0.3, -s * 0.38]
     main.push(painted(look.fur, 36, earShape, p => p.y > 0.61 ? look.dark : null,
-      { at: at(s * 0.68 * CUB_WIDTH, 0.94, -0.1), rot, scale: [0.48 * R, 0.64 * R, 0.42 * R] }))
+      { at: at(s * 0.68 * CUB_WIDTH, 0.915, -0.1), rot, scale: [0.48 * ear, 0.64 * ear, 0.42 * ear] }))
     plain.push(sculpt(look.ear ?? look.light, 32, earShape,
-      { at: at(s * 0.67 * CUB_WIDTH, 0.93, -0.01), rot, scale: [0.32 * R, 0.48 * R, 0.26 * R] }))
+      { at: at(s * 0.67 * CUB_WIDTH, 0.905, -0.017), rot, scale: [0.32 * ear, 0.48 * ear, 0.26 * ear] }))
   }
   const nose = front(0, -0.285)
   main.push(sculpt(NOSE, 24, p => { p.x *= 1 + 0.29 * p.y },
@@ -219,7 +220,7 @@ const foxBlouse = {
 
 export const foxCubKit: SpeciesKit = {
   frame({ height: H, chub = 1 }, eye) {
-    const R = 0.228 * H
+    const R = 0.2235 * H
     const headY = 0.92 * R
     return {
       H, R, headY, shoulder: [0.155 * H * chub, 0.47 * H, 0],
