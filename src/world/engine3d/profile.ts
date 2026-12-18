@@ -29,7 +29,10 @@ const GAP_MS = 3000
 /** Frames this long go on the tick's list of the slowest, with what was going on. */
 const LIST_MS = 33
 const LIST = 6
-const BUCKETS = 1001
+/** Whole ms up to the longest interval counted, so a 1.5 s freeze reads as 1.5 s. */
+const BUCKETS = GAP_MS + 1
+/** The frame that ends idling comes 33 ms after the one before it; longer than this and it was late (as perfReport.ts). */
+const WAKE_MS = 50
 const round = (x: number, to = 10) => Math.round(x * to) / to
 
 function switchedOn(): boolean {
@@ -127,7 +130,8 @@ interface Slow {
   tris_k: number
   compiles: number
   finger: boolean
-  note: string
+  /** The world's own line (perfNote) as the slow frame ended: read only then, so there's no string per frame. */
+  note_after: string
 }
 
 export class Profiler implements DelaySink {
@@ -152,9 +156,11 @@ export class Profiler implements DelaySink {
   private qualityChanges = 0
   private slow: Slow[] = []
   private prev = NaN
+  /** The last frame at the idle cap: the next full-rate one answers her finger, and a stall there is felt. */
+  private idled = NaN
   private prevPrograms = -1
   /** The last frame's work: the next frame's arrival says what it cost. */
-  private last = { upd: 0, rnd: 0, calls: 0, tris: 0, finger: false }
+  private last = { upd: 0, rnd: 0, calls: 0, tris: 0, finger: false, compiles: 0 }
   private dpr = 0
   private msaa = true
   private ticks = 0
@@ -174,7 +180,11 @@ export class Profiler implements DelaySink {
 
   private onVisibility = () => {
     if (document.hidden) this.flush('hidden', true)
-    else this.prev = NaN
+    else {
+      // (The time it was hidden isn't play.)
+      this.prev = this.idled = NaN
+      this.windowAt = performance.now()
+    }
     this.event('page', { what: document.hidden ? 'hidden' : 'visible' }, document.hidden)
   }
   private onLeave = () => this.flush('hidden', true)
@@ -199,7 +209,7 @@ export class Profiler implements DelaySink {
 
   /** Nothing is being drawn (paused): the next frame starts a fresh interval. */
   skip() {
-    this.prev = NaN
+    this.prev = this.idled = NaN
   }
 
   delay(gpu: number, touch?: number) {
@@ -212,11 +222,14 @@ export class Profiler implements DelaySink {
     const compiled = this.prevPrograms >= 0 && programs > this.prevPrograms ? programs - this.prevPrograms : 0
     this.prevPrograms = programs
     this.compiles += compiled
-    const { prev, last } = this
+    const { prev, idled, last } = this
     this.prev = counts ? now : NaN
+    this.idled = counts ? NaN : now
+    // Waking from the idle cap: the wait after the last idle frame counts when it was late (a tap that stalled).
+    const from = counts && now - idled > WAKE_MS ? idled : prev
     if (!counts) this.idle++
-    else if (!Number.isNaN(prev)) {
-      const ms = now - prev
+    else if (!Number.isNaN(from)) {
+      const ms = now - from
       if (ms < GAP_MS) {
         this.frames.add(ms)
         this.ms += ms
@@ -233,7 +246,7 @@ export class Profiler implements DelaySink {
         if (last.calls > this.callsMax) this.callsMax = last.calls
         if (last.tris > this.trisMax) this.trisMax = last.tris
         if (ms > LIST_MS && (this.slow.length < LIST || ms > this.slow[LIST - 1].ms)) {
-          this.slow.push({ at_s: sinceStart(), ms: Math.round(ms), upd: round(last.upd), rnd: round(last.rnd), calls: last.calls, tris_k: Math.round(last.tris / 1000), compiles: compiled, finger: last.finger, note: note() })
+          this.slow.push({ at_s: sinceStart(), ms: Math.round(ms), upd: round(last.upd), rnd: round(last.rnd), calls: last.calls, tris_k: Math.round(last.tris / 1000), compiles: last.compiles, finger: last.finger, note_after: note() })
           this.slow.sort((a, b) => b.ms - a.ms)
           if (this.slow.length > LIST) this.slow.length = LIST
         }
@@ -244,6 +257,7 @@ export class Profiler implements DelaySink {
     last.calls = calls
     last.tris = tris
     last.finger = finger
+    last.compiles = compiled
     if (performance.now() - this.windowAt >= TICK_MS) this.flush('tick')
   }
 
@@ -314,7 +328,7 @@ export class Profiler implements DelaySink {
     this.ms = this.idle = this.fingerMs = this.upd = this.updMax = this.rnd = this.rndMax = 0
     this.calls = this.callsMax = this.tris = this.trisMax = this.compiles = this.qualityChanges = 0
     this.slow = []
-    if (why === 'hidden') this.prev = NaN
+    if (why === 'hidden') this.prev = this.idled = NaN
   }
 
   dispose() {
