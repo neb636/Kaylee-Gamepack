@@ -1,0 +1,28 @@
+{
+  "title": "Fisher’s new smile",
+  "checkIn": "fix",
+  "kaylee": "Fisher has rounder cheeks, big shiny eyes and a little pink nose with room for a smile.",
+  "scenes": [
+    {
+      "label": "Phang Nga Bay",
+      "hash": "#/world/thailand/boat-trip/bay"
+    }
+  ],
+  "links": [
+    {
+      "label": "Fisher in the character lab",
+      "hash": "#/world/characters/fisher"
+    },
+    {
+      "label": "See the five calves",
+      "hash": "#/world/characters/fisher?lineup=fisher,staff-1,village-kid-1,mushroom-farmer,kwai"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "Under his straw hat",
+      "after": "pics/bay.jpg",
+      "caption": "A close-up in the bay. All five calves share the softer face. Uncle Bird and BB keep their own look."
+    }
+  ]
+}
