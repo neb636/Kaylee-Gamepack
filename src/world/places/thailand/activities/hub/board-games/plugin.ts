@@ -19,6 +19,7 @@ import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import { Particles } from '../../../../../engine3d/particles'
 import { knobs } from '../../../../../kit/knobs'
 import { burst, sounds, type Line } from '../../../../../../sdk'
+import { formatLook } from '../../../characters/style'
 import { L } from '../../../lines'
 import { sfx } from '../../../sfx'
 import type { House, HousePlugin } from '../house'
@@ -28,8 +29,8 @@ import { ChutesBoard } from './boards/chutes'
 import { UnicornBoard } from './boards/unicorn'
 import { CardDeck } from './deck'
 import { Die } from './die'
-import { cousinFace, kayleeFace, pieceFace } from './faces'
-import { COUSINS, cousinUnicorn, GAMES, UNICORNS, type CousinId, type GameId, type UnicornColor, TABLE_SECTIONS } from './list'
+import { kayleeFace, portraits, pieces } from './faces'
+import { COUSINS, cousinUnicorn, GAMES, type CousinId, type GameId, type UnicornColor, TABLE_SECTIONS } from './list'
 import { pawnParts, Piece, unicornParts } from './pieces'
 import { FloatingStage, onStage, STAGE_LAYER } from './stage'
 import { CANDY_FINISH, candyDraw, cardToken, newDeck, parseCard, type Card, type Deck } from './rules/candy'
@@ -96,9 +97,9 @@ export interface TableView {
   offered: GameId[]
   /** Opened from Dad's link: the picker also shows the games still to build (dimmed). */
   preview: boolean
-  /** Pictures of their real 3D faces (JPEG data URLs), once they've been taken. */
+  /** The player portrait is filled in after opening if she changed outfits. */
   faces: Partial<Record<CousinId | 'kaylee', string>>
-  /** Pictures of the four unicorn pieces (the color step's buttons), once they've been taken. */
+  /** Fixed pictures for the color step. */
   pieceFaces: Partial<Record<UnicornColor, string>>
 }
 
@@ -189,8 +190,9 @@ export class TablePlugin implements HousePlugin {
   private curtain = false
   /** Seconds since the floating board faded in (the camera swoops down for the first few; -1: no swoop). */
   private arriveT = -1
-  private faces: Partial<Record<CousinId | 'kaylee', string>> = {}
-  private pieceFaces: Partial<Record<UnicornColor, string>> = {}
+  private faces: TableView['faces'] = portraits
+  private outfit = ''
+  private deferPhoto = false
 
   constructor(
     private events: TableEvents,
@@ -263,6 +265,12 @@ export class TablePlugin implements HousePlugin {
   /** Onto the floating board: the house camera (and its taps) switch to the stage's layer, the sky comes up. `now`:
    *  at once (a link); otherwise the camera swoops down onto it as the fade lifts. */
   private toStage(now: boolean) {
+    const outfit = formatLook(this.house.kaylee.myLook)
+    if (outfit !== this.outfit) {
+      this.outfit = outfit
+      this.faces = outfit ? { ...portraits, kaylee: undefined } : portraits
+    }
+    this.deferPhoto = !this.faces.kaylee
     this.stage = true
     this.floating.show(true, this.house.scene)
     this.floating.setGame(this.game)
@@ -764,7 +772,7 @@ export class TablePlugin implements HousePlugin {
     this.events.onView(this.view())
   }
   view(): TableView {
-    return { open: this.open, stage: this.stage, curtain: this.curtain, fade: FEEL.fadeTime, picking: this.picking, phase: this.phase, game: this.game, vs: this.vs, piece: this.piece, seated: this.seated, turn: this.shown, winner: this.state.winner, pos: [this.state.pos[0], this.state.pos[1]], card: this.card, rolls: this.roll.left(), deck: this.scriptedDeck ? this.deck.draw.map(cardToken) : [], offered: this.offered, preview: this.opts.preview, faces: this.faces, pieceFaces: this.pieceFaces, step: this.step }
+    return { open: this.open, stage: this.stage, curtain: this.curtain, fade: FEEL.fadeTime, picking: this.picking, phase: this.phase, game: this.game, vs: this.vs, piece: this.piece, seated: this.seated, turn: this.shown, winner: this.state.winner, pos: [this.state.pos[0], this.state.pos[1]], card: this.card, rolls: this.roll.left(), deck: this.scriptedDeck ? this.deck.draw.map(cardToken) : [], offered: this.offered, preview: this.opts.preview, faces: this.faces, pieceFaces: pieces, step: this.step }
   }
 
   // ---------------------------------------------------------------- the house's hooks
@@ -921,19 +929,12 @@ export class TablePlugin implements HousePlugin {
       this.fx = this.fx.filter((l) => l.t > 0)
       for (const l of due) l.f()
     }
-    // The faces for the buttons: one picture a frame, once she's at the table.
-    if (this.open) {
-      const next = (['kaylee', ...COUSINS] as const).find((w) => !this.faces[w])
-      if (next) {
-        this.faces = { ...this.faces, [next]: next === 'kaylee' ? kayleeFace(this.house) : cousinFace(this.house, next) }
+    // Let the picker draw before taking a custom portrait. Reuse it until the next wardrobe change.
+    if (this.open && !this.curtain && !this.faces.kaylee) {
+      if (this.deferPhoto) this.deferPhoto = false
+      else {
+        this.faces = { ...portraits, kaylee: kayleeFace(this.house) }
         this.emit()
-      } else {
-        // Then the unicorn pieces for the color step, also one a frame.
-        const c = UNICORNS.find((u) => !this.pieceFaces[u])
-        if (c) {
-          this.pieceFaces = { ...this.pieceFaces, [c]: pieceFace(this.house, c) }
-          this.emit()
-        }
       }
     }
     // Timers and waits (frame-driven: they stop with the house).

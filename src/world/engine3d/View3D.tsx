@@ -110,11 +110,13 @@ interface Props<W extends World3D> {
   worldRef: MutableRefObject<W | null>
   /** The DOM tap targets laid over the canvas. */
   anchors: (input: AnchorInput, els: Map<string, HTMLElement>) => ReactNode
+  /** Initial quality on large touch screens. Read once when mounting, before the first render target is allocated. */
+  tabletStart?: { fxaa?: boolean; maxDpr?: number }
   /** Hold the world still and stop drawing it (a video over it). */
   paused?: boolean
 }
 
-export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef, anchors, paused = false }: Props<W>) {
+export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef, anchors, tabletStart, paused = false }: Props<W>) {
   const timers = useTimers()
   const pausedRef = useRef(paused)
   pausedRef.current = paused
@@ -163,12 +165,14 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     // `?dpr=N` fixes the pixel ratio (and turns off the slow-device drop below), to test whether it causes a stutter.
     const dprParam = Number(flag('dpr'))
     const fixedDpr = dprParam > 0 ? dprParam : 0
-    // iPhones and iPads draw at 1.75x: 23% fewer pixels than 2x (20-24% less GPU time at iPad size on a Mac), and side by
+    // iPhones and iPads normally draw at up to 1.75x: 23% fewer pixels than 2x (20-24% less GPU time at iPad size on a Mac), and side by
     // side only the finest speckles look softer. Her iPad is a 10th gen: an older chip than most phones, and far more pixels.
-    const finest = navigator.maxTouchPoints > 0 ? 1.75 : 2
+    const touchScreen = navigator.maxTouchPoints > 0
+    const start = touchScreen && Math.min(window.screen.width, window.screen.height) >= 600 ? tabletStart : undefined
+    const finest = touchScreen ? Math.min(1.75, start?.maxDpr ?? 1.75) : 2
     let dpr = fixedDpr || Math.min(window.devicePixelRatio || 1, finest)
-    // Every world starts with the best edges (4x multisampling); a slow device gives that up first, below.
-    let msaa = multisample(renderer, world.scene, true)
+    // Avoid a mid-play target rebuild on heavy views. The render pass still honors explicit aa overrides.
+    let msaa = multisample(renderer, world.scene, !start?.fxaa)
     const msaaHeld = flag('aa') === 'msaa'
     const perf = PerfHud.on ? new PerfHud(el) : null
     // (How smooth it ran, to PostHog and the PR's review page. Not from a robot: it draws at 30 fps, in software.)
