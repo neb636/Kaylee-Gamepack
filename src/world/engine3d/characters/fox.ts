@@ -220,7 +220,7 @@ const foxBlouse = {
 
 export const foxCubKit: SpeciesKit = {
   frame({ height: H, chub = 1 }, eye) {
-    const R = 0.2235 * H
+    const R = 0.219 * H
     const headY = 0.92 * R
     return {
       H, R, headY, shoulder: [0.155 * H * chub, 0.47 * H, 0],
