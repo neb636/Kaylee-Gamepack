@@ -42,11 +42,16 @@ export function buildUpper(kit: Kit): Upper {
   const depth = -back
 
   // ---- Floor (terrazzo tiles) with the stairwell hole, walls ----
+  // The back piece's front edge stops inside the wall behind the stairs (on the wall's face, the two flickered); a
+  // strip past the wall's end closes the gap.
+  const zSlab = zBack - DIM.stairWall.t / 2
+  const wx1 = DIM.stairWall.x1
   room.add(
     scenery(kit, [
       P.box(right - left + 0.3, 0.2, hz - zFront, FLOOR, { at: [0, U - 0.1, (zFront + hz) / 2] }),
       P.box(right + 0.15 - sx1, 0.2, zFront - zBack, FLOOR, { at: [(sx1 + right + 0.15) / 2, U - 0.1, (zFront + zBack) / 2] }),
-      P.box(right - left + 0.3, 0.2, zBack - back, FLOOR, { at: [0, U - 0.1, (zBack + back) / 2] }),
+      P.box(right - left + 0.3, 0.2, zSlab - back, FLOOR, { at: [0, U - 0.1, (zSlab + back) / 2] }),
+      P.box(right + 0.15 - wx1, 0.2, zBack - zSlab, FLOOR, { at: [(wx1 + right + 0.15) / 2, U - 0.1, (zSlab + zBack) / 2] }),
     ]),
     ...upstairsFloor(
       kit,
