@@ -1,7 +1,7 @@
 {
   "title": "Village Kid 2’s new look",
   "checkIn": "fix",
-  "kaylee": "Your fox at Koh Panyee has a new smile, rounded paws and a pink blouse with a mint skirt. Watch her turn, then try a wave in the viewer.",
+  "kaylee": "Her head is a little smaller and her cheeks are narrower. Watch how her ears and eyes sit as she turns, then try a wave.",
   "questions": [],
   "scenes": [{"label": "Village Kid 2", "hash": "#/world/characters/village-kid-2"}],
   "pictures": [{"title":"Sleeves and paws","before":"pics/arms-before.jpg","after":"pics/arms-after.jpg","caption":"The cuffs follow her arms. Each paw meets the orange fur in a smooth line."}],
