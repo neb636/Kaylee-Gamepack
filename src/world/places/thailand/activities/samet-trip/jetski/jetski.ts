@@ -211,6 +211,7 @@ interface Float {
 }
 
 export class JetSki implements World3D {
+  get collisions() { return this.bag.collisions }
   /** Its delayed callbacks: cancelled when it's disposed. */
   readonly timers = new Timers()
   readonly scene = new Scene()
@@ -386,7 +387,7 @@ export class JetSki implements World3D {
     // ---- Her jet ski with Kaylee and Dad.
     this.feel = { top: 0, boost: 1.4, accel: 0, coast: 0, turn: 0, grip: 0, near: 0, far: 0, dead: 0, lean: 0 }
     this.readFeel()
-    this.d = new Driver(this.feel)
+    this.d = new Driver(this.feel, this.collisions, { r: 0.54, at: [-0.7, 0.7] })
     this.ski = buildSki(bag)
     scene.add(this.ski.root)
     this.shadow = blobShadow(1.2, bag)
@@ -424,7 +425,7 @@ export class JetSki implements World3D {
     this.man.rig.body.add(lifeJacket(bag, this.man.rig.radius * 1.12, this.man.height * 0.3, this.man.height * 0.22, '#FF8A2E', '#FFE07A'))
     this.rivalSki = buildSki(bag, HIS)
     scene.add(this.rivalSki.root)
-    this.rival = new Driver({ ...this.feel })
+    this.rival = new Driver({ ...this.feel }, this.collisions, { r: 0.54, at: [-0.7, 0.7] })
     this.parkRival()
 
     // Where her finger holds: a pink ring on the water.

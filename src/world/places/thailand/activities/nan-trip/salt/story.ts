@@ -84,8 +84,8 @@ export const KAI: Look = {
 export const NAK: Look = { species: 'otter', height: 1.08, chub: 1.12, fur: '#B08467', light: '#F6E6CF', dark: '#5A3A30', paws: '#7E5946', ear: '#8C6650', outfit: { kind: 'blouse', color: '#FFC2A8', skirt: { color: '#7A68B8', band: '#EE7FA8' } }, extras: ['round-glasses', 'bun'], lashes: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } }
 /** In the memory: little Pa Kluea (a filly in a pink dress, no hat yet) and her grandma (a grey-maned pony in Pa
  *  Kluea's sun hat and apron: the hat is hers now). */
-export const FILLY: Look = { ...SALT_AUNTY, height: 0.82, chub: 1.0, outfit: { kind: 'dress', color: '#FFB3D6' }, extras: [], open: true }
-export const GRANDMA: Look = { ...SALT_AUNTY, height: 1.32, chub: 1.16, fur: '#EAD6C0', light: '#FFF6EC', mane: ['#F2EEF4', '#D9D3E0'], outfit: { kind: 'blouse', color: '#B9A6F5' }, extras: ['sunhat', 'apron', 'round-glasses'], open: false, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } }
+export const FILLY: Look = { ...SALT_AUNTY, height: 0.878, chub: 1.0, outfit: { kind: 'dress', color: '#FFB3D6' }, extras: [], open: true }
+export const GRANDMA: Look = { ...SALT_AUNTY, height: 1.418, chub: 1.16, fur: '#EAD6C0', light: '#FFF6EC', mane: ['#F2EEF4', '#D9D3E0'], outfit: { kind: 'blouse', color: '#B9A6F5' }, extras: ['sunhat', 'apron', 'round-glasses'], open: false, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } }
 
 const COOK_IDS = ['kwai', 'kai', 'nak'] as const
 const COOK_LOOKS = [KWAI, KAI, NAK]
@@ -103,7 +103,7 @@ class Folk {
   /** Leaning in over their food to taste it (0..1). */
   lean = 0
   private leanGoal = 0
-  constructor(id: string, name: string, look: Look, bag: Bag, voice?: string) {
+  constructor(id: string, name: string, look: Look, private bag: Bag, voice?: string) {
     this.m = new Member({ id, name, who: name, height: look.height, spot: null, pitch: 220 }, bag, look, voice)
     this.m.root.userData.pick = id
   }
@@ -120,6 +120,7 @@ class Folk {
   walkTo(x: number, z: number, dur: number, face: number) {
     const from = this.pos.clone()
     this.walk = { from, to: new Vector3(x, 0, z), t: 0, dur, face }
+    this.bag.collisions.filmStep('salt hut', from, this.walk.to, this.m.height)
     this.m.root.rotation.y = Math.atan2(x - from.x, z - from.z)
   }
   get walking() {
@@ -407,7 +408,8 @@ export class SaltStory {
             // In they come from the right, along the front, one behind the other.
             for (const [i, c] of this.cooks.entries()) {
               c.root.visible = true
-              c.place(4.2 + i * 0.7, 1.15 + i * 0.1, -90)
+              // Enter in front of the right post and angle back to the counter.
+              c.place(4.2 + i * 0.7, 2.3 + i * 0.35, -90)
               c.walkTo(COOKS_IN[i][0], COOKS_IN[i][2], 2.4 + i * 0.35, [35, 30, 25][i])
             }
             this.bowl.visible = true

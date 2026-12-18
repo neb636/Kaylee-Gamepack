@@ -69,6 +69,8 @@ import { buildIsland, DAY, TIMES, type Island, type TimeOfDay } from './scenery'
 import { slideHeight, type Surface } from './ground'
 import { makeSeeThrough, SEE } from './seethrough'
 import { SwimRope } from './swimrope'
+import { WALK as ON_FOOT, CAMERA } from '../../../../../engine3d/collisions'
+import { rideLength } from './taxiPath'
 import { Taxi } from './taxi'
 import { buildSlide } from './slide'
 import { FireDancers } from './dancers'
@@ -283,6 +285,7 @@ export const ISLAND_ANCHORS: AnchorInfo[] = [
 ]
 
 export class SametIsland implements World3D {
+  get collisions() { return this.bag.collisions }
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }
@@ -538,9 +541,20 @@ export class SametIsland implements World3D {
     this.pup = new Puppy(bag)
     scene.add(this.pup.root, this.pup.shadow)
     this.pup.place(s.x + Math.sin(s.face) * 1.6, s.z + Math.cos(s.face) * 1.6, s.face + Math.PI)
-    this.planner = new Planner(this.pupCost, FINE)
+    const clear = (r: number) => (a: XZ, b: XZ) => {
+      // Follow the ground on hills. A long flat test at the end height can miss a trunk below it.
+      const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2))
+      let p = a
+      for (let k = 1; k <= n; k++) {
+        const q = { x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n }
+        if (this.obstacle(q.x, q.z, r, p)) return false
+        p = q
+      }
+      return true
+    }
+    this.planner = new Planner(this.pupCost, FINE, clear(0.25))
     // (Mom and Dad's: finer, and palms, chairs and loungers are walls, not just dear: a way round them, not through.)
-    this.famPlanner = new Planner(this.famCost, FINE, 0.75)
+    this.famPlanner = new Planner(this.famCost, FINE, clear(FAMILY_R), 0.75)
     scene.add(buildSlide(bag))
     const glowMat = () => bag.add(new MeshBasicMaterial({ color: PAL.hotpink, transparent: true, opacity: 0, depthWrite: false }))
     this.taxiGlow = new Mesh(bag.add(new RingGeometry(3.4, 3.9, 40)), glowMat())
@@ -550,7 +564,7 @@ export class SametIsland implements World3D {
 
     // ---- The jet skis (hers once the jet ski's flag is up): one waiting on every beach.
     this.feel = { top: RIDE.top, boost: 1.4, accel: RIDE.accel, coast: 0.55, turn: RIDE.turnRate, grip: RIDE.grip, near: 2.5, far: 18, dead: 0.12, lean: 0.34 }
-    this.d = new Driver(this.feel)
+    this.d = new Driver(this.feel, this.collisions, { r: 0.54, at: [-0.7, 0.7] })
     for (const p of PARKED) {
       const ski = buildSki(bag)
       ski.root.position.set(p.at.x, 0, p.at.z)
@@ -602,7 +616,7 @@ export class SametIsland implements World3D {
     scene.add(this.wild.root)
     this.clean = new BeachClean(bag, this.isl.ground, (x, z, r) => this.isl.blockers.add(x, z, r))
     // Every slot she'd fit through and Mom and Dad wouldn't, shut (walkcheck.ts): one solid thing to walk round.
-    this.sealed = seal(this.isl.blockers, (x, z) => this.standable(x, z))
+    this.sealed = seal({ all: this.isl.blockers.all, add: (x, z, r) => this.isl.blockers.add(x, z, r, ON_FOOT) }, (x, z) => this.standable(x, z))
     scene.add(this.clean.root)
     this.fish = new Fish(bag, 6)
     scene.add(this.fish.root)
@@ -631,7 +645,7 @@ export class SametIsland implements World3D {
       t: 0,
       ground: this.isl.ground,
       water: (x, z) => this.isl.lagoon.heightAt(x, z, this.time, this.isl.ground.shoreAt(x, z)),
-      blocked: (x, z, r) => this.isl.blockers.near(x, z).some(([bx, bz, br]) => Math.hypot(x - bx, z - bz) < br + r),
+      blocked: (x, z, r) => this.obstacle(x, z, r),
       her: new Vector3(),
       herSpeed: 0,
       swimming: false,
@@ -767,11 +781,14 @@ export class SametIsland implements World3D {
     if (s === 'water' && this.isl.ground.shoreAt(x, z) > WALK.far) return false
     // (Inside something already, a deep link or a hop: any step that takes her further out is fine.)
     const k = this.kaylee?.root.position
-    for (const [bx, bz, r] of this.isl.blockers.near(x, z)) {
-      const d = Math.hypot(x - bx, z - bz)
-      if (d < r + 0.22 && !(k && Math.hypot(k.x - bx, k.z - bz) < r + 0.22 && d > Math.hypot(k.x - bx, k.z - bz))) return false
-    }
-    return true
+    return !this.obstacle(x, z, 0.22, k)
+  }
+
+  private obstacle(x: number, z: number, r: number, from?: XZ) {
+    const y = this.heightAt(x, z)
+    if (!from) return this.collisions.blocked(x, z, r, y, y + 1.2)
+    const start = this.heightAt(from.x, from.z)
+    return !!this.collisions.sweep(from, { x, z }, r, Math.min(y, start), Math.max(y, start) + 1.2, ON_FOOT, true)
   }
 
   // ---------------------------------------------------------------- World3D
@@ -1102,7 +1119,7 @@ export class SametIsland implements World3D {
     const home = route(taxiRoad(dest))
     const ground = (x: number, z: number) => Math.max(0, this.isl.ground.heightAt(x, z))
     const tx = this.taxi
-    const RUN = Math.min(26, away.len * 0.9, home.len * 0.9)
+    const RUN = Math.min(rideLength(away), rideLength(home))
     let s = 0
     let dir: 1 | -1 = 1
     let sp = 0
@@ -1133,7 +1150,8 @@ export class SametIsland implements World3D {
           for (let k = 0.25; k <= 1; k += 0.125) {
             const x = p.x + (e.x - p.x) * k
             const z = p.z + (e.z - p.z) * k
-            for (const [bx, bz, br] of this.isl.blockers.near(x, z)) if (Math.hypot(x - bx, z - bz) < br + 0.4) n++
+            const y = ground(p.x, p.z) + 1.4 + (c.up - 1.4) * k
+            if (this.collisions.blocked(x, z, 0.4, y - 0.3, y + 0.3, CAMERA)) n++
           }
         }
         return n
@@ -1585,11 +1603,7 @@ export class SametIsland implements World3D {
       const d = Math.hypot(x - bx, z - bz)
       if (d < r + FAMILY_R && !(from && Math.hypot(from.x - bx, from.z - bz) < r + FAMILY_R && d > Math.hypot(from.x - bx, from.z - bz))) return false
     }
-    for (const [bx, bz, r] of this.isl.blockers.near(x, z)) {
-      const d = Math.hypot(x - bx, z - bz)
-      if (d < r + FAMILY_R && !(from && Math.hypot(from.x - bx, from.z - bz) < r + FAMILY_R && d > Math.hypot(from.x - bx, from.z - bz))) return false
-    }
-    return true
+    return !this.obstacle(x, z, FAMILY_R, from)
   }
   /** Is the straight walk from a to b open the whole way for a parent (every 0.3 m; onto and off decks by their steps)? */
   private familyLine(a: XZ, b: XZ, on: number) {
@@ -2424,7 +2438,7 @@ export class SametIsland implements World3D {
       if (Math.abs(B.vx) + Math.abs(B.vz) + Math.abs(B.vy) + B.y > 0.01) {
         const nx = g.x + B.vx * dt
         const nz = g.z + B.vz * dt
-        if (this.isl.ground.surfaceAt(nx, nz) === 'forest' || this.isl.blockers.near(nx, nz).some(([x, z, r]) => Math.hypot(nx - x, nz - z) < r + 0.36)) {
+        if (this.isl.ground.surfaceAt(nx, nz) === 'forest' || this.obstacle(nx, nz, 0.36)) {
           B.vx *= -0.5
           B.vz *= -0.5
         } else {
@@ -3091,13 +3105,13 @@ export class SametIsland implements World3D {
     const s = this.isl.ground.surfaceAt(x, z)
     if (s === 'forest') return Infinity
     if (s === 'water') return this.isl.ground.heightAt(x, z) > -0.45 ? 4 : Infinity
-    for (const [bx, bz, r] of this.isl.blockers.near(x, z)) if (Math.hypot(x - bx, z - bz) < r + 0.25) return 8
+    if (this.obstacle(x, z, 0.25)) return Infinity
     return s === 'road' || s === 'path' ? 1 : s === 'sand' || s === 'grass' ? 1.15 : s === 'wet' ? 1.3 : 1.8
   }
   /** What a meter costs Mom and Dad's planner: the puppy's, but never through a palm, a chair or a post. */
   private famCost = (x: number, z: number) => {
     // (A little more room than they need: the straight line between two cells mustn't clip a corner.)
-    for (const [bx, bz, r] of this.isl.blockers.near(x, z)) if (Math.hypot(x - bx, z - bz) < r + FAMILY_R + 0.3) return Infinity
+    if (this.obstacle(x, z, FAMILY_R + 0.3)) return Infinity
     return this.pupCost(x, z)
   }
   /** Where he sits to show her a stop: beside its pink ring, on the side she comes from. */

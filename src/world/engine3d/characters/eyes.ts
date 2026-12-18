@@ -132,10 +132,8 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   tern: { color: '#394E69', width: 0.87, height: 0.8, iris: 0.98, irisX: 0.32, pupil: 0.65, irisY: -0.17, hood: 0.09, cheek: 0.15, tilt: 9, spacing: 0.92, y: -0.03 },
   tiger: { color: '#984716', width: 0.96, height: 1.075, iris: 1.045, irisX: 0.5, pupil: 0.73, irisY: -0.235, hood: 0.08, cheek: 0.28, tilt: 5, lidLine: 0.72, rim: 0.08, shine: 0.92, lashLength: 0.68 },
   fox: { color: '#914711', width: 0.93, height: 0.83, iris: 0.97, irisX: 0.36, pupil: 0.62, irisY: -0.18, hood: 0.16, cheek: 0.21, tilt: 12, spacing: 0.9, y: -0.025 },
-  // Every pony's (2026-12-14, the user's numbers, set on the vet's pony in the lab): big and tall, sat low over the
-  // muzzle, a big pupil looking a little down and in, three short lashes on a look with `lashes`. Green (2026-12-13, the
-  // user's donkey foal picture) unless the look has its own color.
-  pony: { color: '#4C9A50', width: 1.12, height: 1.2, iris: 1, irisX: 0.32, pupil: 0.73, irisY: -0.13, hood: 0.16, cheek: 0, tilt: 5, spacing: 0.98, y: -0.095, lashCount: 3, lashLength: 0.85 },
+  // The vet's foal sets the shape. Each pony keeps its own iris color and lashes.
+  pony: { color: '#4C9A50', width: 0.87, height: 1.01, iris: 0.93, irisX: 0.03, pupil: 0.8, irisY: -0.112, hood: 0.12, cheek: 0.16, tilt: 5, spacing: 0.96, y: -0.012, shine: 0.55, lashCount: 3, lashLength: 0.85 },
   // Shared by the Great Wall tortoise and Taeng, based on the lab's amber eyes.
   tortoise: { color: '#D9781E', width: 1.05, height: 0.885, iris: 0.945, irisX: 0.22, pupil: 0.7, irisY: -0.16, hood: 0.1, cheek: 0.12, tilt: 9, spacing: 0.91, y: 0.03, lashCount: 3, lashLength: 0.7, lidLine: 0.5, rim: 0.1, shine: 0.68, lidShow: 0.15 },
   dragon: { color: '#914715', width: 0.964, height: 1.076, iris: 0.862, irisX: 0.06, pupil: 0.75, irisY: -0.3, hood: 0.12, cheek: 0.28, tilt: 4, lidLine: 0.48, shine: 0.45 },
@@ -218,7 +216,7 @@ export const BUFFALO_LASH_EYE: Partial<EyeProps> = { style: 'painted', color: '#
  *  'painted' for faces tuned in that style. A new species must choose its eyes here too. */
 const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   unicorn: () => ({ style: 'painted', brow: { style: 'soft', color: '#805178' } }),
-  pony: ({ mane }) => ({ style: 'round', brow: { style: 'bold', color: coatBrow(mane?.[0] ?? '#804A35'), angle: -12, gap: 1.35, length: 0.85, thickness: 1.1, arch: 0.28 } }),
+  pony: ({ mane }) => ({ style: 'round', brow: { style: 'bold', color: coatBrow(mane?.[0] ?? '#804A35'), angle: -20, gap: 1.76, length: 0.86, thickness: 0.68, arch: 0.32 } }),
   tiger: ({ dark }) => ({ style: 'round', brow: { style: 'bold', color: dark, angle: -12, gap: 1.4, length: 0.86, thickness: 1.32, arch: 0.24, hairs: 0.44 } }),
   fox: () => ({ style: 'round', brow: { style: 'comma', color: '#80412B', angle: -4, gap: 1.15 } }),
   // The wide-cheeked cub has a warm iris with a crescent of white on the outside.

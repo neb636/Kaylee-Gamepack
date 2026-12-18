@@ -1,3 +1,4 @@
+import { box, disc } from '../../../../engine3d/collisions'
 // Red Canoe's lake: Moraine Lake in Banff, in the toon look. The pebble beach, the meadow and the spruce forest round
 // the water; across from the dock the Valley of the Ten Peaks, a wall of jagged grey summits with snow in their gullies,
 // and the glacier flowing down between two of them to the water at the north end (glacier.ts); lower forested mountains
@@ -226,6 +227,8 @@ function buildDock(bag: Bag) {
   const x = DOCK.x
   const z0 = DOCK.z + 4
   const z1 = DOCK.z - 4.5
+  bag.collisions.add(box('dock', x, (z0 + z1) / 2, 1.13, (z0 - z1) / 2 + 0.46, -1, 1))
+  bag.collisions.add(disc('rock pile', ROCKPILE.x, ROCKPILE.z, ROCKPILE.r, -1, ROCKPILE.top))
   for (let i = 0; i <= 8; i++) {
     const z = z0 + ((z1 - z0) * i) / 8
     parts.push(P.box(2.2, 0.12, 0.92, i % 2 ? '#C79A72' : '#D2A67E', { at: [x, 0.62, z] }))

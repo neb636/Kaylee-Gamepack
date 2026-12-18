@@ -1,3 +1,4 @@
+import { FILM } from '../../../../engine3d/collisions'
 // The Great Wall's land, built once along the course (course.ts): the wall riding the crest of a forested knife-edge
 // ridge like Jinshanling's (ridge.ts), its walkway, parapets and steps (wallGeo.ts), the watchtowers he runs through
 // (towers.ts), the forest packed down the slopes, more wall on the far ridges, rings of hazy blue mountains, mist in the
@@ -14,7 +15,7 @@ import type { makeLights } from '../../../../engine3d/toon'
 import { AIR, setSunSky } from './air'
 import { brickMaterial, glowMaterial, haloMaterial, Halos } from './brick'
 import { GlowBuild } from './build'
-import { TOWER_N, type Course } from './course'
+import { HALF, TOWER_N, type Course } from './course'
 import { Ground } from './ridge'
 import { buildFar, buildFarWalls, buildSunMoon, buildValleyMist, Forest } from './scenery'
 import { buildTower, type TowerOut, type TowerSpec } from './towers'
@@ -100,6 +101,9 @@ export function buildLand(course: Course, scene: Scene, bag: Bag, lights: Lights
   const groundMeshes = ground.meshes(bag)
   root.add(groundMeshes)
 
+  // The walkway follows the actual ridge height, well above the trees on the slopes.
+  const path = course.points
+  for (let i = 1; i < path.length; i++) bag.collisions.corridor('wall', path[i - 1], path[i], HALF, 2, FILM)
   // ---- The wall and its towers ----
   const line = new WallLine(course, ground)
   const sectors = new Sectors(line)

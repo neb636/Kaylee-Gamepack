@@ -144,6 +144,7 @@ const HOME_TALL = 1.25
 const PIN_MIN_PX = 34
 
 export class CanadaMapWorld implements World3D {
+  get collisions() { return this.bag.collisions }
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }

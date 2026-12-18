@@ -13,7 +13,7 @@
 // Pure (no three.js). Control points are [x, z, y]; for the 3, z runs
 // down the page as you look at it from above (the top of the 3 is at -z).
 import { Road, type RoadPoint } from '../../../trip/road/road'
-import type { RoadLook } from '../../../trip/road/build'
+import type { ClearSpot, RoadLook } from '../../../trip/road/build'
 import type { MoverKind, MoverPlan, TrafficPlan } from '../../../trip/road/traffic'
 
 export const ROAD_IDS = ['city', 'valley', 'sky', 'three'] as const
@@ -285,3 +285,22 @@ export function rollDrive(id: RoadId, weather?: Weather | '', rand: () => number
   }
 }
 const clampS = (s: number, len: number) => Math.max(15, Math.min(len - 45, s))
+
+/** Clear space for the stop, waterfall, market and the shot around the parked Pajero. */
+export function driveClearings(r: NanRoad) {
+  const half = r.road.half
+  const clear: ClearSpot[] = [{ s: r.road.length - 16, lat: half + 9, r: r.id === 'city' ? 24 : 17 }]
+  if (r.falls !== undefined) clear.push({ s: r.falls, lat: half + 6, r: 10 }, { s: r.falls, lat: -(half + 6), r: 10 })
+  if (r.market) for (let s = r.market[0]; s <= r.market[1]; s += 8) clear.push({ s, lat: half + 5, r: 6 }, { s, lat: -(half + 5), r: 6 })
+  // (And where the camera stands to look round at the stop, past the parked Pajero: see `shot`.)
+  if (r.id !== 'three') {
+    const car = r.road.spotAt(r.road.length - 14, half - 1.4)
+    const l = r.road.spotAt(r.road.length - 16, half + 9)
+    const yaw = Math.atan2(car.x - l.x, car.z - l.z) + 25 * Math.PI / 180
+    for (let k = 6; k <= 42; k += 6) {
+      const at = r.road.locate((car.x + l.x) / 2 + Math.sin(yaw) * k, (car.z + l.z) / 2 + Math.cos(yaw) * k)
+      clear.push({ s: at.s, lat: at.lat, r: 8 })
+    }
+  }
+  return clear
+}

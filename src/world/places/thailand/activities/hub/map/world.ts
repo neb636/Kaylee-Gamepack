@@ -88,6 +88,7 @@ export const MAP_CAM = mapCamKnobs('thai-map-cam', 'Thailand map camera', 'src/w
 const easeInOut = (p: number) => 0.5 - 0.5 * Math.cos(Math.PI * p)
 
 export class ThaiMapWorld implements World3D {
+  get collisions() { return this.bag.collisions }
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   stats = { fps: 0, p95: 0, calls: 0, tris: 0 }

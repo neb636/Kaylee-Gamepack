@@ -1,3 +1,4 @@
+import { disc } from '../../../../../engine3d/collisions'
 // The boat race (sections `race` and `podium`): through the rainbow gate in Phang Nga Bay is a secret lagoon walled in
 // by rock towers, and a roped-off course round its island, in the shape of a big heart. Captain Kaylee races the village
 // kids (their sky-blue longtail) and the cheeky macaque (his banana boat) three laps, Mario Kart style, and she always
@@ -187,6 +188,7 @@ const SCRIPT: Record<'kids' | 'monkey', Script> = {
 }
 
 export class Race implements World3D {
+  get collisions() { return this.bag.collisions }
   readonly scene = new Scene()
   readonly rig = new CameraRig()
   readonly bag = new Bag()
@@ -270,6 +272,7 @@ export class Race implements World3D {
     this.water = new Water({ tropical: true, size: 900, deep: '#5FC7B4', shallow: '#78D4C1', haze, hazeNear: 110, hazeFar: 400 }, bag)
     this.sky = new Sky(bag, scene.fog as Fog, this.water, this.lights)
     this.scenery = buildRaceScenery(bag)
+    for (const t of this.scenery.towers) this.collisions.add(disc('rock tower', t.x, t.z, t.r, -1, t.h))
     this.course = new Course(bag)
     this.foam = new Particles({ kind: 'foam', count: 600, opacity: 0.88 }, bag)
     this.spray = new Particles({ kind: 'spray', count: 900 }, bag)
@@ -304,7 +307,7 @@ export class Race implements World3D {
     const monkey = buildMonkeyCrew(banana, bag)
     const racer = (id: RacerId, v: Vehicle, crew: Crew | null, top: number): Racer => {
       const feel = { ...RACE_FEEL, top, ...(id === 'kaylee' ? null : RIVAL_TURN) }
-      const r: Racer = { id, v, d: new Driver(feel), feel, base: top, crew, roll: { x: 0, v: 0 }, pitch: { x: 0, v: 0 }, squash: 1, travelled: 0, i: 0, s: 0, lat: 0, laps: -1, half: true, progress: 0, done: -1, spin: 0, spinFor: 1, star: 0, aura: buildAura(bag), coins: 0, wet: 0, drift: 0, lane: 0, sway: Math.random() * 6, bumpCool: 0, padCool: 0, deck: { y: 0, vy: 0, slope: 0 } }
+      const r: Racer = { id, v, d: new Driver(feel, this.collisions, v.hull), feel, base: top, crew, roll: { x: 0, v: 0 }, pitch: { x: 0, v: 0 }, squash: 1, travelled: 0, i: 0, s: 0, lat: 0, laps: -1, half: true, progress: 0, done: -1, spin: 0, spinFor: 1, star: 0, aura: buildAura(bag), coins: 0, wet: 0, drift: 0, lane: 0, sway: Math.random() * 6, bumpCool: 0, padCool: 0, deck: { y: 0, vy: 0, slope: 0 } }
       v.root.add(r.aura.mesh)
       scene.add(v.root)
       return r

@@ -120,6 +120,11 @@ function grid([x0, x1, z0, z1]: Rect, carve: Rect[], blocks: Rect[] = [], circle
 }
 
 export class BigFrame extends Stage {
+  override get collisions() {
+    const { nav, y } = this.walker.floor
+    nav.collisions.floorY = y
+    return nav.collisions
+  }
   private f: FrameBuilt
   private pool: BallPool
   private racePit: BallPool

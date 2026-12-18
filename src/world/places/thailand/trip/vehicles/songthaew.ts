@@ -17,6 +17,16 @@ const DARK = '#3E3849'
 const LAMP = '#FFF6C8'
 /** The roof's middle (its underside 0.05 lower): Dad, sitting on the bench, comes up to about 2.4 m. */
 const ROOF_Y = 2.85
+const L = 4.6
+const W = 1.9
+const bedX = -0.55
+const bedL = 2.9
+/** Local +X forward. Include bumper, rails and wing mirrors without putting an invisible roof over the hood. */
+export const SONGTHAEW_BOUNDS = [
+  { center: [0.09, 0.6, 0], size: [L + 0.18, 1.2, W + 0.1] },
+  { center: [1.3, 1.48, 0], size: [1.1, 0.8, W + 0.46] },
+  { center: [bedX, 2, 0], size: [bedL + 0.12, 2 * (ROOF_Y + 0.17 - 2), W + 0.1] },
+] as const
 
 export interface Songthaew {
   root: Group
@@ -47,10 +57,6 @@ export function buildSongthaew(bag: Bag, paint?: SongthaewPaint): Songthaew {
   const root = new Group()
   const body = new Group()
   root.add(body)
-  const L = 4.6
-  const W = 1.9
-  const bedX = -0.55
-  const bedL = 2.9
   // The cab's middle, the hood's middle, the front wheels' axle and the very front of the grille.
   const CAB_X = 1.25
   const HOOD_X = 1.98

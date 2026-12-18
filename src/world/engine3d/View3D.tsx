@@ -10,6 +10,8 @@ import type { Camera, InstancedMesh, Mesh, Scene, WebGLRenderer } from 'three'
 import type { CameraRig } from './camera'
 import { camLab, type LabWorld } from './camLab'
 import { automated, flag } from './flags'
+import type { CollisionWorld } from './collisions'
+import { collisionOverlay } from './collisionOverlay'
 import { GpuWatch } from './gpuWatch'
 import { installDaylight } from './look'
 import { frameLoop, slowFrame } from './loop'
@@ -27,6 +29,8 @@ export type RenderMode = 'webgl' | 'lost'
 
 /** What View3D needs from a world. */
 export interface World3D extends Roamable {
+  /** Active scene or floor. See docs/collisions.md for the placement and movement contract. */
+  readonly collisions: CollisionWorld
   readonly scene: Scene
   readonly rig: CameraRig
   stats: { fps: number; p95: number; calls: number; tris: number }
@@ -111,11 +115,13 @@ interface Props<W extends World3D> {
   worldRef: MutableRefObject<W | null>
   /** The DOM tap targets laid over the canvas. */
   anchors: (input: AnchorInput, els: Map<string, HTMLElement>) => ReactNode
+  /** Initial quality on large touch screens. Read once when mounting, before the first render target is allocated. */
+  tabletStart?: { fxaa?: boolean; maxDpr?: number }
   /** Hold the world still and stop drawing it (a video over it). */
   paused?: boolean
 }
 
-export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef, anchors, paused = false }: Props<W>) {
+export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef, anchors, tabletStart, paused = false }: Props<W>) {
   const timers = useTimers()
   const pausedRef = useRef(paused)
   pausedRef.current = paused
@@ -140,6 +146,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       throw new Error(`${name} could not be built`, { cause: e })
     }
     const made = performance.now()
+    const overlay = flag('debug') === 'collisions' ? collisionOverlay(world.scene) : null
     const releaseDaylight = installDaylight(renderer, world.scene)
     worldRef.current = world
     world.setAnchorElements(anchorEls.current)
@@ -165,12 +172,14 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
     // `?dpr=N` fixes the pixel ratio (and turns off the slow-device drop below), to test whether it causes a stutter.
     const dprParam = Number(flag('dpr'))
     const fixedDpr = dprParam > 0 ? dprParam : 0
-    // iPhones and iPads draw at 1.75x: 23% fewer pixels than 2x (20-24% less GPU time at iPad size on a Mac), and side by
+    // iPhones and iPads normally draw at up to 1.75x: 23% fewer pixels than 2x (20-24% less GPU time at iPad size on a Mac), and side by
     // side only the finest speckles look softer. Her iPad is a 10th gen: an older chip than most phones, and far more pixels.
-    const finest = navigator.maxTouchPoints > 0 ? 1.75 : 2
+    const touchScreen = navigator.maxTouchPoints > 0
+    const start = touchScreen && Math.min(window.screen.width, window.screen.height) >= 600 ? tabletStart : undefined
+    const finest = touchScreen ? Math.min(1.75, start?.maxDpr ?? 1.75) : 2
     let dpr = fixedDpr || Math.min(window.devicePixelRatio || 1, finest)
-    // Every world starts with the best edges (4x multisampling); a slow device gives that up first, below.
-    let msaa = multisample(renderer, world.scene, true)
+    // Avoid a mid-play target rebuild on heavy views. The render pass still honors explicit aa overrides.
+    let msaa = multisample(renderer, world.scene, !start?.fxaa)
     const msaaHeld = flag('aa') === 'msaa'
     const perf = PerfHud.on ? new PerfHud(el) : null
     // (How smooth it ran, to PostHog and the PR's review page. Not from a robot: it draws at 30 fps, in software.)
@@ -240,6 +249,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
           const t0 = performance.now()
           if (camLab.frozen) world.rig.update(dt)
           else world.update(dt)
+          overlay?.update(world.collisions)
           const t1 = performance.now()
           world.render()
           const t2 = performance.now()
@@ -559,6 +569,7 @@ export function View3D<W extends World3D>({ make, name, qaKey, onMode, worldRef,
       world.timers?.dispose()
       // Left before the shaders finished compiling (a quick section link, a leg swap): free it once they have.
       const dispose = () => {
+        overlay?.dispose()
         releaseDaylight()
         world.dispose()
       }

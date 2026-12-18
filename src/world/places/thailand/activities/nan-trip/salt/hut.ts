@@ -1,3 +1,4 @@
+import { disc } from '../../../../../engine3d/collisions'
 // Bo Kluea's salt hut, modeled in code in the house's toon look (engine3d/geo.ts parts), cooler and greener for the
 // mountains. The open-sided hut on its earth floor (wet and darker where the brine splashes): wooden posts on stone feet,
 // a tin roof cut away like a doll's house (the back slope's rusty tin and the rafters), the stone well with moss at its
@@ -52,7 +53,7 @@ export const SALT_WHITE = '#FFFFFF'
 
 /** The salt aunty: a pony in a sun hat and an apron (not family: the village's salt maker, who talks in her own voice,
  *  cast.json's `saltaunty`). */
-export const SALT_AUNTY: Look = { species: 'pony', height: 1.4, chub: 1.12, fur: '#F2C9A0', light: '#FFF1E2', dark: '#7A5A50', ear: '#FFC2C8', mane: ['#6E4E46', '#8A6458'], hair: 'medium', outfit: { kind: 'blouse', color: '#9FD3F7' }, extras: ['sunhat', 'apron'], lashes: true, open: true }
+export const SALT_AUNTY: Look = { species: 'pony', height: 1.504, chub: 1.12, fur: '#F2C9A0', light: '#FFF1E2', dark: '#7A5A50', ear: '#FFC2C8', mane: ['#6E4E46', '#8A6458'], hair: 'medium', outfit: { kind: 'blouse', color: '#9FD3F7' }, extras: ['sunhat', 'apron'], lashes: true, open: true }
 
 export interface Hut {
   root: Group
@@ -89,6 +90,8 @@ export function buildHut(bag: Bag): Hut {
   // ---- The hut: the earth floor (darker and wet round the well and the stove), the posts on their stone feet, the
   // well, the stove and the pan, the shelf, the big woodpile against a low plank wall, the water jar ----
   const POSTS: [number, number][] = [-2.75, 2.85].flatMap((x) => [-1.2, 1.15].map((z): [number, number] => [x, z]))
+  for (const [x, z] of POSTS) bag.collisions.add(disc('hut post', x, z, 0.1, 0, z > 0 ? 3.6 : 2.9))
+  bag.collisions.add(disc('salt well', WELL.x, WELL.z, WELL.r + 0.06, 0, WELL.rim + 0.06))
   const hut = [
     P.box(7.6, 0.06, 4.0, EARTH, { at: [0, -0.03, -0.1] }),
     // Worn, darker, wet patches where the brine splashes, and a few flat stones to step on.

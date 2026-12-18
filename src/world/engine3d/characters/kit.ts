@@ -48,6 +48,8 @@ export interface SpeciesKit {
     /** The top and sleeves are meshes of their own, named `<tailored>-top` and `<tailored>-sleeve`, and a shirt's
      *  buttons and pocket follow its taper. */
     tailored?: string
+    /** Fit the entire garment, including its trim, around a slimmer torso and arms. */
+    scale?: { top: V3; sleeve: number }
     /** Its own skirt under a dress. */
     skirt?(color: string, H: number, round: V3): Parts
     /** Its own top in place of all the rig's clothes, as a mesh named `<name>-top`. */

@@ -637,6 +637,7 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
       <View3D
         key={mount.key}
         name={`The boat trip (${mount.world})`}
+        tabletStart={{ fxaa: mount.section === 'pier' }}
         qaKey="__thaiBoatQA"
         worldRef={worldRef}
         onMode={setMode}

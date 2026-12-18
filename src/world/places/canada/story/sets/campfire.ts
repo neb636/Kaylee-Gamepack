@@ -1,3 +1,4 @@
+import { disc } from '../../../../engine3d/collisions'
 // The campsite at night, as a film set (story/films/campfire.ts): the same campsite as the game (activities/campfire/,
 // painted layers in 2D), built small in the toon look. A clearing of dirt with the campfire in the middle (a ring of
 // stones, crossed logs, flickering flames that need no light to show, a warm glow on the ground and a warm light that
@@ -309,6 +310,7 @@ export function buildCamp(bag: Bag, root: Group, opts: { nearTrees?: boolean } =
     const z = Math.sin(a) * r - 0.8
     const maple = i % 3 === 1
     const h = maple ? 2.8 + (i % 2) * 0.6 : 3.8 + ((i * 7) % 5) * 0.45
+    bag.collisions.add(disc('camp tree', x, z, 0.09 * h, 0, h))
     for (const p of maple ? mapleTree(h, i) : spruce(h, i)) trees.push(p.translate(x, 0, z))
   }
   // A few nearer, at the clearing's back edge (a maple each side of the tent, a spruce by the bush). (The game puts its
@@ -318,8 +320,10 @@ export function buildCamp(bag: Bag, root: Group, opts: { nearTrees?: boolean } =
     [-3.3, -2.6, 4.6, false],
     [-1.9, -3.6, 3.0, true],
     [0.9, -4.2, 5.2, false],
-  ] as [number, number, number, boolean][])
+  ] as [number, number, number, boolean][]) {
+    bag.collisions.add(disc('camp tree', x, z, 0.09 * h, 0, h))
     for (const p of maple ? mapleTree(h, Math.round(x)) : spruce(h, Math.round(z))) trees.push(p.translate(x, 0, z))
+  }
   root.add(solid(merge(trees), bag))
 
   // The fire.

@@ -105,6 +105,7 @@ export function Drive({ road, view = false, to = '', onRoad, onStop, onMap, onVi
       <View3D
         key={`${road}:${run}:${key}`}
         name="The mountain road"
+        tabletStart={{ maxDpr: 1.5 }}
         qaKey="__thaiNanQA"
         worldRef={worldRef}
         onMode={setMode}
