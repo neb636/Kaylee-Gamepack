@@ -1,5 +1,5 @@
-// Sculpted foxes share cupped ears and a sweeping white-tipped tail. Most have separate cheek puffs
-// and a white snout. The village kit has one cream marking across her muzzle and cheeks.
+// Sculpted foxes share cupped ears and a sweeping white-tipped tail. The cub's mask covers muzzle
+// and cheeks. Joy, Gan and Ken keep their separate cheek puffs and white snout.
 // Head coordinates are in head radii R, the tail's in body heights H.
 import { Color, MathUtils, Vector3, type BufferGeometry } from 'three'
 import { P, placeMatrix, sculpt, type PartOpts, type V3 } from '../geo'
@@ -70,12 +70,15 @@ function maskedHead(look: Look, { R, headY }: Frame) {
   const main = [skull.scale(R, R, R).translate(0, headY, 0)]
   const plain: BufferGeometry[] = []
   const ear = 0.79 * R
+  // The Arctic fox keeps short, low ears in both coats, with the same width at the base.
+  const tall = look.ears === 'short' ? 0.62 : 1
+  const drop = 0.64 * 0.79 * (1 - tall) * 0.6
   for (const s of [-1, 1]) {
     const rot: V3 = [-0.12, s * 0.3, -s * 0.38]
     main.push(painted(look.fur, 36, earShape, p => p.y > 0.61 ? look.dark : null,
-      { at: at(s * 0.68 * CUB_WIDTH, 0.875, -0.1), rot, scale: [0.48 * ear, 0.64 * ear, 0.42 * ear] }))
+      { at: at(s * 0.68 * CUB_WIDTH, 0.875 - drop, -0.1), rot, scale: [0.48 * ear, 0.64 * ear * tall, 0.42 * ear] }))
     plain.push(sculpt(look.ear ?? look.light, 32, earShape,
-      { at: at(s * 0.67 * CUB_WIDTH, 0.865, -0.029), rot, scale: [0.32 * ear, 0.48 * ear, 0.26 * ear] }))
+      { at: at(s * 0.67 * CUB_WIDTH, 0.865 - drop, -0.029), rot, scale: [0.32 * ear, 0.48 * ear * tall, 0.26 * ear] }))
 
     // A little raised oval of blush wraps around each cream cheek.
     if (look.blush !== false) plain.push(sculpt('#FF96A7', 24, p => {

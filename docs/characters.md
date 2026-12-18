@@ -92,6 +92,9 @@ pose (lean, settle); never jump between poses in one frame.
   the muzzle, belly and tail, `dark` for the patches and limbs, and `ear` for the inner ears. Leave out `outfit` to
   see the bare cub. Curly’s tee and the Nan spectator’s buttoned shirt use a separate top with sleeves on the arm pivots.
   Only Agong sets `sculpted: false` to keep the original panda model.
+- **Foxes default to Village Kid 2’s cub** in `fox.ts`. Set `species: 'fox'`, height and colors. The mask and
+  tail tip use `light`, the ear tips use `dark`, and `paws` overrides the brown socks. The Arctic fox keeps
+  `ears: 'short'` in both coats. Set clothes and eyes on each look. Only Joy, Gan and Ken use `foxCub: false`.
 - **Every pony uses the vet’s foal** in `pony.ts`. Set `species: 'pony'`, height and colors (`fur` for the coat,
   `light` for the blaze and bib, `dark` for hooves, `ear` and `mane`). The legs pivot at the hips. Omit `outfit` for
   the bare foal. Tops and sleeves are separate meshes, and the mane tucks under hats. Set `open: true` for a grin
@@ -111,7 +114,7 @@ pose (lean, settle); never jump between poses in one frame.
   one file (`frame`, `body`, `arm`, `leg`, `head`, and what is special about it: fitted clothes, the slope of its
   muzzle, how its mouth moves with the voice, a wave clear of wide cheeks), export them as a `SpeciesKit` at the
   bottom and add one line to `kitFor` in `characters/kits.ts`. Don't add a species flag to `buildAnimal`: it asks the
-  kit for each piece. The tiger, dragon, panda cub, puppy, buffalo calf, pony and hen are kits; `kits.ts` is also the
+  kit for each piece. The tiger, dragon, panda cub, fox cub, puppy, buffalo calf, pony and hen are kits; `kits.ts` is also the
   one place that says what `sculpted` picks. The older whole builds (otter, pelican, hornbill, gecko, tortoise) are
   still wired into `buildAnimal` by hand: leave them unless one of them needs work.
 - **Changed anything in `engine3d/characters/`? Prove nobody moved**: `node scripts/qa-rig-snapshot.mjs

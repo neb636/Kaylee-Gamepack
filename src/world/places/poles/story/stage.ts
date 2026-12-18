@@ -190,8 +190,8 @@ export class StoryStage implements World3D {
     this.pebble = actor('pebble', 0.8)
     this.papa = actor('papa', 1.5)
     this.terry = actor('terry', 0.62)
-    this.fox = actor('fox', 0.8, null)
-    this.snowfox = actor('snowfox', 0.8, null)
+    this.fox = actor('fox', 0.841, null)
+    this.snowfox = actor('snowfox', 0.841, null)
     for (let i = 0; i < 6; i++) this.colony.push(actor('papa', 1.38 + (i % 3) * 0.06, null))
     for (let i = 0; i < 2; i++) this.adelies.push(actor('adelie', 0.9, null))
 

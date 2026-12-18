@@ -206,8 +206,7 @@ export interface Look {
   hairdo?: { style: 'long' | 'spiky'; color: string }
   /** A big smile showing the top teeth (Joy): it stretches when they talk. */
   smile?: 'teeth'
-  /** A fox sculpted in more detail (every fox in the game: fox.ts): cupped pointed ears, a white snout, puffy pink cheeks, brows, brown paws and
-   *  a big bushy tail. Without it, the plain fox.
+  /** On the original fox (foxCub: false), use the sculpted cheeks and snout for Joy, Gan and Ken.
    *  A gecko with it is the whole gecko of gecko.ts (from the user's picture; the base for every new gecko: Tuk and
    *  Kae the fire dancers): a snouted head on a slim neck, a jaw that opens to talk, a pear body with a cream belly,
    *  clawed toes and a small curling tail. Its `light` is the jaw, throat and belly, `dark` the claws and body
@@ -219,7 +218,7 @@ export interface Look {
    *  A puppy with it uses the floppy-eared pup in puppy.ts. Its ears and eye patch share the ear color.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
-  /** The village fox's cream mask, rounded body and dark-tipped paws. */
+  /** Foxes default to the village cub. Only Joy, Gan and Ken set this to false. */
   foxCub?: boolean
   /** Light cheek puffs on the original sculpted fox (Gan and Ken). */
   cheeks?: 'white'

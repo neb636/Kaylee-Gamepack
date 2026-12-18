@@ -11,7 +11,7 @@ import { KID_LOOKS, Racer } from '../games/race/racer'
 export type Move = { walk: [number, number, number] } | { hop: [number, number, number]; dur?: number; arc?: number } | { slide: Curve<Vector3>; speed: number } | { wait: number } | { cheer: number }
 
 /** A third kid (a fox in mint), and the staff: a buffalo and a penguin in bright red and yellow polos and caps. */
-export const KID_C: Look = { species: 'fox', sculpted: true, cheeks: 'white', height: 1.0, fur: '#FF9A4D', light: '#FFF1E2', dark: '#2B2330', ear: '#FFE6CC', outfit: { kind: 'tee', color: '#8FE3C8', shorts: '#5D7BB0' }, open: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, tilt: 6, spacing: 0.825 } }
+export const KID_C: Look = { species: 'fox', height: 1.062, fur: '#FF9A4D', light: '#FFF1E2', dark: '#2B2330', ear: '#FFE6CC', outfit: { kind: 'tee', color: '#8FE3C8', shorts: '#5D7BB0' }, open: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, tilt: 6, spacing: 0.825 } }
 export const STAFF_LOOKS: Look[] = [
   { ...CALVES.slate, height: 1.5, outfit: { kind: 'polo', color: '#FF6F6F' }, extras: ['cap'], open: true },
   { species: 'penguin', height: 1.4, fur: '#3F365F', light: '#FFF6EC', dark: '#FFA640', outfit: { kind: 'polo', color: '#FBEA9A' }, extras: ['cap'], open: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, tilt: 7, spacing: 0.825 } },

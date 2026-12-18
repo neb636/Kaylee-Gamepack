@@ -46,7 +46,7 @@ const ROOFS = ['#E07A8F', '#7FB2E8', '#9AD6B0', '#B9A6F5', '#F2A65A']
 export const KIDS: Look[] = [
   { ...CALVES.pied, height: 0.95, open: true, outfit: { kind: 'tee', color: '#FFD27A', shorts: '#7FB2E8' } },
   {
-    species: 'fox', sculpted: true, foxCub: true, height: 0.9,
+    species: 'fox', height: 0.9,
     fur: '#F58A42', light: '#FFF3E5', dark: '#553038', ear: '#FFCEB7',
     outfit: { kind: 'blouse', color: '#FF8FB8', skirt: { color: '#8FE3C8', band: '#E1FFF1' } },
     lashes: true,

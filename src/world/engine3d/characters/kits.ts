@@ -15,7 +15,7 @@ import { tigerKit } from './tiger'
 export function kitFor(look: Look): SpeciesKit | undefined {
   switch (look.species) {
     case 'fox':
-      return look.sculpted && look.foxCub ? foxCubKit : undefined
+      return look.foxCub === false ? undefined : foxCubKit
     case 'tiger':
       return tigerKit
     case 'dragon':
