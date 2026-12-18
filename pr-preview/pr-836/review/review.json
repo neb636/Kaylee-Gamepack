@@ -1,8 +1,9 @@
 {
-  "title": "Village Kid 2’s new smile",
+  "title": "Village Kid 2’s new look",
   "checkIn": "fix",
-  "kaylee": "Your little fox at Koh Panyee has warm amber eyes, a sweeping cream muzzle and a gentle smile. She kept her curls and pink-and-mint outfit.",
+  "kaylee": "Your fox at Koh Panyee has a new smile, rounded paws and a pink blouse with a mint skirt. Watch her turn, then try a wave in the viewer.",
   "questions": [],
   "scenes": [{"label": "Village Kid 2", "hash": "#/world/characters/village-kid-2"}],
-  "links": [{"label": "See her face up close", "hash": "#/world/characters/village-kid-2?shot=face&zoom=1.4"}]
+  "pictures": [{"title":"Sleeves and paws","before":"pics/arms-before.jpg","after":"pics/arms-after.jpg","caption":"The cuffs follow her arms. Each paw meets the orange fur in a smooth line."}],
+  "links": [{"label":"See her walk","hash":"#/world/characters/village-kid-2?pace=walk&yaw=25"},{"label":"See her paw pads","hash":"#/world/characters/village-kid-2?pose=sit"}]
 }
