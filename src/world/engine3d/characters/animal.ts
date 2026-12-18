@@ -11,13 +11,13 @@ import type { ExpressionPose } from './expressions'
 // body rounder (Mom, and Jum the elephant).
 import { Color, CurvePath, Euler, Group, LineCurve3, Matrix4, Quaternion, TubeGeometry, Vector3, type BufferGeometry, type Mesh, type Object3D } from 'three'
 import type { Bag } from '../dispose'
-import { bake, blobShadow, P, solid, solidMix, type PartOpts, type V3 } from '../geo'
+import { bake, blobShadow, P, sculpt, solid, solidMix, type PartOpts, type V3 } from '../geo'
 import { canGlow } from '../glow'
 import type { Gait, WalkStyle } from './gait'
 import { beginLeg, bindLegs } from './legs'
 import { expressiveMouth } from './mouth'
 import { kitFor } from './kits'
-import { roundSleeve, roundTop, topRadius } from './roundBody'
+import { placeSleeve, roundSleeve, roundTop, topRadius } from './roundBody'
 import { mooseAntler } from './moose'
 import { bellyPatch, beaverTail } from './beaver'
 import { raccoonHead, raccoonTail, raccoonTummy } from './raccoon'
@@ -636,12 +636,24 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       }
       if (o.kind === 'shirt' && o.print) {
         // A party shirt: an open camp collar, white buttons, and big flowers with leaves all round it.
-        for (const s of [-1, 1]) torso.push(P.box(0.085 * H, 0.012 * H, 0.07 * H, o.color, { at: [s * 0.05 * H, 0.53 * H, 0.1 * H], rot: [0.55, 0, s * -0.45] }))
-        torsoPlain.push(...[0.44, 0.37, 0.3].map((y) => P.sphere(0.009 * H, WHITE, { at: [0, y * H, 0.165 * H * round[2]] })))
-        const r = 0.165 * H
-        const spots = [[-0.6, 0.47], [0.62, 0.46], [-0.2, 0.38], [0.3, 0.33], [1.05, 0.38], [-1.1, 0.36], [-0.55, 0.28], [0.75, 0.26], [1.6, 0.46], [-1.7, 0.44], [2.3, 0.36], [-2.4, 0.33], [3.1, 0.42], [2.8, 0.27], [-2.9, 0.26]]
+        const print = o.print
+        for (const s of [-1, 1]) torso.push(P.rbox(0.085 * H, 0.014 * H, 0.07 * H, 0.006 * H, o.color, { at: [s * 0.05 * H, 0.53 * H, 0.1 * H], rot: [0.55, 0, s * -0.45] }))
+        for (const y of [0.445, 0.37, 0.295]) {
+          const z = fittedTop ? topRadius(y) : 0.165
+          torsoPlain.push(P.sphere(0.01 * H, WHITE, { at: [0, y * H, z * H * round[2]] }))
+        }
+        const spots = [
+          [-0.56, 0.448], [0.66, 0.43], [-0.41, 0.374], [0.39, 0.349], [1.07, 0.354], [-1.04, 0.37],
+          [-0.68, 0.307], [0.94, 0.302], [-1.75, 0.308], [2.34, 0.374], [-2.46, 0.438],
+          [2.92, 0.445], [-3.01, 0.367], [2.74, 0.307], [-2.51, 0.309],
+        ]
         spots.forEach(([a, y], i) => {
-          flower(torsoPlain, [Math.sin(a) * r * round[0], y * H, Math.cos(a) * r * round[2]], [0, a, 0], 0.032 * H, o.print![i % o.print!.length], i)
+          const color = print[i % print.length]
+          if (fittedTop) {
+            for (const g of wrapFlower(a, y, 0.024, color, i, topRadius)) torsoPlain.push(g.scale(H * round[0], H, H * round[2]))
+          } else {
+            flower(torsoPlain, [Math.sin(a) * 0.165 * H * round[0], y * H, Math.cos(a) * 0.165 * H * round[2]], [0, a, 0], 0.032 * H, color, i)
+          }
         })
       } else if (cut?.tailored && o.kind === 'shirt') {
         // Follow the taper of the shirt up to the shoulders.
@@ -703,7 +715,12 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       else if (o) sleeve.push(P.sphere(0.068 * H, o.color, { at: [s * 0.004 * H, -0.015 * H, 0] }))
       // (The lace blouse's short sleeves have a pink edge.)
       if (o?.lace) sleeve.push(P.torus(0.054 * H, 0.01 * H, o.lace, { at: [s * 0.021 * H, -0.062 * H, 0], rot: [Math.PI / 2, s * 0.35, 0] }))
-      if (o?.print) flower(sleeve, [s * 0.035 * H, -0.01 * H, 0.058 * H], [0, s * 0.55, 0], 0.024 * H, o.print[side === 'L' ? 1 : 0], 0)
+      if (o?.print && fittedTop) {
+        // The straight band between the shoulder and cuff, in roundSleeve's local frame.
+        for (const g of wrapFlower(s * 0.65, -0.034, 0.018, o.print[side === 'L' ? 1 : 0], 0, () => 0.073)) {
+          sleeve.push(placeSleeve(g, H, s))
+        }
+      } else if (o?.print) flower(sleeve, [s * 0.035 * H, -0.01 * H, 0.058 * H], [0, s * 0.55, 0], 0.024 * H, o.print[side === 'L' ? 1 : 0], 0)
     }
   }
 
@@ -1519,13 +1536,31 @@ function flower(parts: Parts, at: V3, rot: V3, r: number, color: string, seed: n
   const spin = seed * 1.3
   for (const k of [0, 1]) {
     const a = spin + 2.4 + k * 1.6
-    parts.push(P.sphere(r * 0.75, '#5FBF8A', { at: p(Math.cos(a) * r * 1.2, Math.sin(a) * r * 1.2, 0.001), rot: [rot[0], rot[1], a], scale: [1.6, 0.6, 0.25] }))
+    parts.push(P.sphere(r * 0.75, '#5FBF8A', { at: p(Math.cos(a) * r * 1.2, Math.sin(a) * r * 1.2, 0.001), rot: [rot[0], rot[1], a], scale: [1.6, 0.6, 0.25] }, 10))
   }
   for (let i = 0; i < 5; i++) {
     const a = spin + (i / 5) * Math.PI * 2
-    parts.push(P.sphere(r * 0.62, color, { at: p(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62, 0.003), rot, scale: [1, 1, 0.3] }))
+    parts.push(P.sphere(r * 0.62, color, { at: p(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62, 0.003), rot, scale: [1, 1, 0.3] }, 10))
   }
-  parts.push(P.sphere(r * 0.3, '#FFE9A8', { at: p(0, 0, 0.006), rot, scale: [1, 1, 0.3] }))
+  parts.push(P.sphere(r * 0.3, '#FFE9A8', { at: p(0, 0, 0.006), rot, scale: [1, 1, 0.3] }, 10))
+}
+
+/** Bend the print around each ring of the fitted top or sleeve, including the taper near the shoulders. */
+function wrapFlower(angle: number, y: number, size: number, color: string, seed: number, radius: (y: number) => number) {
+  const parts: Parts = []
+  flower(parts, [0, 0, 0], [0, 0, 0], size, color, seed)
+  const r = radius(y)
+  for (const g of parts) {
+    const p = g.attributes.position
+    for (let i = 0; i < p.count; i++) {
+      const a = angle + p.getX(i) / r
+      const h = y + p.getY(i)
+      const d = radius(h) + p.getZ(i)
+      p.setXYZ(i, Math.sin(a) * d, h, Math.cos(a) * d)
+    }
+    g.computeVertexNormals()
+  }
+  return parts
 }
 
 /** The real person's hair, on any animal's head (ears and horns poke out of it). */
@@ -1534,25 +1569,27 @@ function hairdo(h: NonNullable<Look['hairdo']>, f: Frame, head: Parts) {
   const c = h.color
   if (h.style === 'long') head.push(longHair(c, f))
   else {
-    // Short thick hair sticking up in spikes on top (between the horns), short at the sides, a little fringe in front.
-    head.push(P.sphere(0.92 * R, c, { at: [0, headY + 0.36 * R, -0.08 * R], scale: [1.05, 0.68, 1.06] }, 48))
-    const spikes: [number, number, number, number][] = [
-      // x, z, lean out (sideways), lean forward
-      [0, 0.25, 0, 0.35],
-      [-0.3, 0.3, -0.35, 0.45],
-      [0.3, 0.3, 0.35, 0.45],
-      [-0.16, -0.1, -0.15, 0.05],
-      [0.16, -0.1, 0.15, 0.05],
-      [-0.42, -0.25, -0.55, -0.2],
-      [0.42, -0.25, 0.55, -0.2],
-      [0, -0.45, 0, -0.45],
-      [-0.12, 0.55, -0.2, 0.9],
-      [0.14, 0.56, 0.25, 0.95],
-    ]
-    for (const [x, z, out, fwd] of spikes) {
-      const y = Math.sqrt(Math.max(0, 1 - x * x - (z + 0.08) ** 2)) * 0.68 + 0.36
-      head.push(P.cone(0.17 * R, 0.42 * R, c, { at: [x * R, headY + (y + 0.06) * R, z * R], rot: [fwd, 0, -out] }))
+    // Bird's close crop clears the brows and rises into a row of soft, swept spikes between his horns.
+    head.push(sculpt(c, 56, (p) => {
+      p.z += 0.045 * p.x * p.x
+      p.y -= 0.14 * p.x * p.x
+    }, { at: [0, headY + 0.54 * R, -0.05 * R], scale: [0.94 * R, 0.51 * R, 0.89 * R] }))
+    const lock = (x: number, y: number, z: number, lean: number, rise: number, forward: number) => {
+      head.push(sculpt(c, 20, (p) => {
+        const t = (1 + p.y) / 2
+        const w = 0.235 * (1.25 - t)
+        p.set(x + w * p.x + lean * t * t, y + rise * t, z + w * p.z + forward * t * t)
+      }, { at: [0, headY, 0], scale: [R, R, R] }))
     }
+    for (const side of [-1, 1]) {
+      lock(side * 0.36, 0.74, -0.19, side * 0.2, 0.37, -0.17)
+      lock(side * 0.14, 0.85, -0.24, side * 0.08, 0.37, -0.15)
+      lock(side * 0.43, 0.71, 0.24, side * 0.19, 0.38, 0.12)
+      lock(side * 0.25, 0.79, 0.35, side * 0.12, 0.42, 0.13)
+    }
+    lock(-0.03, 0.83, 0.27, 0.1, 0.46, 0.15)
+    lock(-0.14, 0.63, 0.57, -0.14, 0.39, 0.16)
+    lock(0.1, 0.62, 0.58, 0.11, 0.44, 0.14)
   }
 }
 

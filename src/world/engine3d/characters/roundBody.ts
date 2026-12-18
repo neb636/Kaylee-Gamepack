@@ -1,5 +1,5 @@
 // A shirt and sleeves shared by round-bodied animals on the chibi rig.
-import { LatheGeometry, Vector2 } from 'three'
+import { LatheGeometry, Vector2, type BufferGeometry } from 'three'
 import { bake, type V3 } from '../geo'
 
 export const ARM_ANGLE = 0.43
@@ -16,9 +16,9 @@ const TOP: [number, number][] = [
   [0.16, 0.413], [0.151, 0.453], [0.135, 0.493], [0.105, 0.528], [0.068, 0.551], [0, 0.566],
 ]
 
-/** How far the top reaches from its middle at a height above the hem, for buttons that sit on the cloth. */
+/** How far the top reaches from its middle at a height above the hem, for buttons and prints that sit on the cloth. */
 export function topRadius(y: number) {
-  const i = TOP.findIndex((p, k) => k > 4 && p[1] >= y)
+  const i = TOP.findIndex((p, k) => k > 3 && p[1] >= y)
   const [[r0, y0], [r1, y1]] = [TOP[i - 1], TOP[i]]
   return r0 + (r1 - r0) * (y - y0) / (y1 - y0)
 }
@@ -36,5 +36,10 @@ export function roundSleeve(color: string, H: number, s: number) {
     [0.074, -0.078], [0.072, -0.075], [0.073, -0.045], [0.073, 0],
     [0.071, 0.017], [0.065, 0.033], [0.054, 0.049], [0.035, 0.063], [0.019, 0.07], [0, 0.073],
   ])
+  return placeSleeve(sleeve, H, s)
+}
+
+/** The sleeve and any print on it share the same tilt and shoulder pivot. */
+export function placeSleeve(sleeve: BufferGeometry, H: number, s: number) {
   return sleeve.rotateX(-0.09).translate(0, 0, 0.002).rotateZ(s * ARM_ANGLE).scale(H, H, H)
 }

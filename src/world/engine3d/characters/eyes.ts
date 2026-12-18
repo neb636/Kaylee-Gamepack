@@ -209,8 +209,8 @@ export const RACCOON_EYE: Partial<EyeProps> = { style: 'round', lashes: false, b
  * near-black button eyes, and lashes stay the look's own. */
 export const PANDA_EYE: Partial<EyeProps> = { style: 'round', brow: null }
 
-/** Every buffalo's eyes and brows (2026-12-12, the user's pick): Uncle Bird's, or BB's on a look with `lashes`. Both
- *  were tuned in the lab, so a buffalo look gets them with no `eye` props of its own (lookEye). */
+/** Buffalo defaults tuned in the lab (2026-12-12): Bird's original painted eyes, or BB's with `lashes`.
+ *  The calf coats, including Bird's slate coat, supply their own round eyes. */
 export const BUFFALO_EYE: Partial<EyeProps> = { style: 'painted', color: '#3A2418', width: 0.85, height: 0.785, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825, brow: { style: 'straight', color: '#2F2A3A', thickness: 1.4, angle: -6 } }
 export const BUFFALO_LASH_EYE: Partial<EyeProps> = { style: 'painted', color: '#3A2418', width: 1, height: 0.885, iris: 1, irisX: 0.15, tilt: 7, spacing: 0.93, lashes: true, brow: { style: 'comma', angle: -10, gap: 1.4, color: '#53476F' } }
 
