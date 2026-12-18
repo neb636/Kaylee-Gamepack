@@ -1,0 +1,40 @@
+{
+  "kind": "reel",
+  "name": "ipad-after",
+  "title": "After · iPad settings",
+  "video": "ipad-after.mp4",
+  "gif": "ipad-after.gif",
+  "seconds": 18,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "China wall leg1",
+      "where": "#/world/china/wall/leg1?seed=7",
+      "seconds": 3,
+      "fps": 28.1,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand boat trip pier",
+      "where": "#/world/thailand/boat-trip/pier",
+      "seconds": 3,
+      "fps": 37.3,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand hub table",
+      "where": "#/world/thailand/hub/table",
+      "seconds": 3,
+      "fps": 29.3,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand nan trip drive",
+      "where": "#/world/thailand/nan-trip/drive?road=sky",
+      "seconds": 3,
+      "fps": 31.1,
+      "status": "ok"
+    }
+  ]
+}
