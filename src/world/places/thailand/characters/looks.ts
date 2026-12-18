@@ -76,23 +76,14 @@ export const LOOKS: Record<string, Look> = {
   jum: { species: 'elephant', height: 1.5, chub: 1.25, fur: '#FFB3CF', light: '#FFE3EE', dark: '#F28CB3', ear: '#FF94BC', outfit: { kind: 'blouse', color: '#A7EBD0' }, lashes: true },
   // Joy and Bird look a little like themselves (the family's photos, 2026-10-24; Joy again 2026-11-23): Joy's long
   // straight brown hair parted in the middle, with lighter strands round her face, her big smile and her white
-  // pleated blouse with a collar of pink lace roses, on a fox sculpted in more detail (fox.ts); Bird's short black hair
-  // brushed up to one side and his black shirt with orange and red flowers. Joy's boys Gan and Ken are the same sculpted fox as
+  // pleated blouse with a collar of pink lace roses, on a fox sculpted in more detail (fox.ts); Bird's short spiky
+  // black hair and his black shirt with orange and red flowers. Joy's boys Gan and Ken are the same sculpted fox as
   // their mom (2026-11-23), with white cheeks instead of her pink, and their own cap, glasses and phones.
   // The lab's original painted picks stay explicit. Other looks inherit their animal's eyes and brows.
   joy: { ...FOX, sculpted: true, height: 1.5, outfit: { kind: 'blouse', color: '#FFF7F3', lace: '#FF9CC0' }, hairdo: { style: 'long', color: '#7A4A38' }, smile: 'teeth', lashes: true, eye: { style: 'painted', width: 0.95, height: 0.85, iris: 0.94, irisX: 0.2, tilt: 10, spacing: 0.85, brow: { style: 'bold', color: '#744532', gap: 1.6, angle: -7 } } },
   gan: { ...FOX, sculpted: true, cheeks: 'white', height: 1.32, outfit: { kind: 'tee', color: '#8FC9F5', shorts: '#5D7BB0' }, extras: ['cap', 'phone'], eye: { style: 'painted', width: 0.95, height: 0.92, iris: 1.06, tilt: 6, spacing: 0.93 } },
   ken: { ...FOX, sculpted: true, cheeks: 'white', height: 1.25, outfit: { kind: 'tee', color: '#8FE3C8' }, extras: ['round-glasses', 'phone'], eye: { style: 'painted', width: 0.9, height: 0.9, iris: 1.06, tilt: 5, spacing: 0.9, brow: { gap: 1.94, angle: -7 } } },
-  bird: {
-    ...CALVES.slate, fur: BUFFALO.fur, height: 1.65, chub: 1.1,
-    outfit: { kind: 'shirt', color: '#3A3346', print: ['#FF8A3D', '#FF5A6E', '#FFC845'] },
-    hairdo: { style: 'spiky', color: '#21212C' },
-    eye: {
-      ...CALVES.slate.eye, color: '#48291E', width: 0.86, height: 0.71, spacing: 0.96, tilt: 3, y: 0.018,
-      hood: 0.76, cheek: 0.56, irisX: 0.56, irisY: -0.185, shine: 0.53, lidShow: 0.38,
-      brow: { style: 'swoop', color: '#302934', gap: 1.06, angle: -4, arch: 0.28, length: 1.15, thickness: 1.25, soft: 0.7 },
-    },
-  },
+  bird: { ...CALVES.slate, fur: BUFFALO.fur, height: 1.65, chub: 1.1, outfit: { kind: 'shirt', color: '#3A3346', print: ['#FF8A3D', '#FF5A6E', '#FFC845'] }, hairdo: { style: 'spiky', color: '#2F2A3A' } },
   bb: { ...BUFFALO, height: 1.2, outfit: { kind: 'dress', color: '#FF8FB8' }, extras: ['pigtails', 'phone'], lashes: true },
   ja: { ...PENGUIN, height: 1.45, extras: ['scarf'], lashes: true, open: true, eye: { style: 'painted', color: '#371606', width: 0.95, height: 0.785, iris: 1.12, irisX: 0.2, tilt: -4, spacing: 0.91 } },
   putto: { ...PENGUIN, height: 1.0, outfit: { kind: 'tee', color: '#8FE3C8' }, extras: ['tuft'], open: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.9, iris: 1.06, tilt: 6, spacing: 0.825 } },

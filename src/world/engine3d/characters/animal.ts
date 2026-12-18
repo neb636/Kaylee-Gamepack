@@ -11,7 +11,7 @@ import type { ExpressionPose } from './expressions'
 // body rounder (Mom, and Jum the elephant).
 import { Color, CurvePath, Euler, Group, LineCurve3, Matrix4, Quaternion, TubeGeometry, Vector3, type BufferGeometry, type Mesh, type Object3D } from 'three'
 import type { Bag } from '../dispose'
-import { bake, blobShadow, P, solid, solidMix, type PartOpts, type V3 } from '../geo'
+import { bake, blobShadow, P, sculpt, solid, solidMix, type PartOpts, type V3 } from '../geo'
 import { canGlow } from '../glow'
 import type { Gait, WalkStyle } from './gait'
 import { beginLeg, bindLegs } from './legs'
@@ -24,7 +24,7 @@ import { raccoonHead, raccoonTail, raccoonTummy } from './raccoon'
 import { HORNBILL_SHOULDER, HORNBILL_TAIL, hornbillBody, hornbillHead, hornbillSatchel, hornbillTail, hornbillWing, STRAP_SINK } from './hornbill'
 import { buffaloHead } from './buffalo'
 import { FOX_SOCK, foxHead, foxTail } from './fox'
-import { longHair, shortHair } from './hair'
+import { longHair } from './hair'
 import { addEyes, liftBrow, EYE, eyeProps, lookEye } from './eyes'
 import { seaOtterTail } from './seaOtter'
 import { OTTER, otterArm, otterBody, otterCap, otterFront, otterGlasses, otterHair, otterHead, otterSunHat, otterTail } from './otter'
@@ -1565,8 +1565,32 @@ function wrapFlower(angle: number, y: number, size: number, color: string, seed:
 
 /** The real person's hair, on any animal's head (ears and horns poke out of it). */
 function hairdo(h: NonNullable<Look['hairdo']>, f: Frame, head: Parts) {
-  if (h.style === 'long') head.push(longHair(h.color, f))
-  else head.push(...shortHair(h.color, f))
+  const { R, headY } = f
+  const c = h.color
+  if (h.style === 'long') head.push(longHair(c, f))
+  else {
+    // Bird's close crop clears the brows and rises into a row of soft, swept spikes between his horns.
+    head.push(sculpt(c, 56, (p) => {
+      p.z += 0.045 * p.x * p.x
+      p.y -= 0.14 * p.x * p.x
+    }, { at: [0, headY + 0.54 * R, -0.05 * R], scale: [0.94 * R, 0.51 * R, 0.89 * R] }))
+    const lock = (x: number, y: number, z: number, lean: number, rise: number, forward: number) => {
+      head.push(sculpt(c, 20, (p) => {
+        const t = (1 + p.y) / 2
+        const w = 0.235 * (1.25 - t)
+        p.set(x + w * p.x + lean * t * t, y + rise * t, z + w * p.z + forward * t * t)
+      }, { at: [0, headY, 0], scale: [R, R, R] }))
+    }
+    for (const side of [-1, 1]) {
+      lock(side * 0.36, 0.74, -0.19, side * 0.2, 0.37, -0.17)
+      lock(side * 0.14, 0.85, -0.24, side * 0.08, 0.37, -0.15)
+      lock(side * 0.43, 0.71, 0.24, side * 0.19, 0.38, 0.12)
+      lock(side * 0.25, 0.79, 0.35, side * 0.12, 0.42, 0.13)
+    }
+    lock(-0.03, 0.83, 0.27, 0.1, 0.46, 0.15)
+    lock(-0.14, 0.63, 0.57, -0.14, 0.39, 0.16)
+    lock(0.1, 0.62, 0.58, 0.11, 0.44, 0.14)
+  }
 }
 
 /** Parts in a group that pivots at `at` (the parts stay where they were). */
