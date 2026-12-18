@@ -126,6 +126,7 @@ export function GreatWall({ onDone, setProgress }: ActivityProps) {
       <View3D
         key={run.n}
         name="The Great Wall"
+        tabletStart={{ fxaa: true }}
         qaKey="__chinaWallQA"
         worldRef={worldRef}
         onMode={setMode}
