@@ -108,7 +108,7 @@ export class Patient {
     zone('paw', armR, [0.05 * H, -0.15 * H, 0.02 * H], 0.075 * H)
     zone('hand', armL, [-0.05 * H, -0.15 * H, 0.02 * H], 0.07 * H)
     if (tail) zone('tail', tail, [0, 0.1 * H, -0.06 * H], 0.08 * H)
-    if (id === 'pony') for (const s of [-1, 1]) zone('ear', head, [s * 0.5 * R, headY + 0.98 * R, -0.05 * R], 0.28 * R)
+    if (id === 'pony') for (const s of [-1, 1]) zone('ear', head, [s * 0.743 * R, headY + 0.93 * R, 0.09 * R], 0.28 * R)
     if (id === 'elephant') zone('nose', head, [0, headY - 0.62 * R, 1.5 * R], 0.32 * R)
     if (id === 'puppy') for (const s of [-1, 1]) zone('ear', head, [s * 0.94 * R, headY - 0.05 * R, 0], 0.3 * R)
 
@@ -116,7 +116,8 @@ export class Patient {
     // Two red glows on the cheeks (the thermometer).
     for (const s of [-1, 1]) {
       const g = new Mesh(bag.add(P.sphere(0.16 * R, '#fff', { scale: [1.3, 0.75, 0.35] })), bag.add(new MeshBasicMaterial({ color: '#FF3B5C', transparent: true, opacity: 0, depthWrite: false })))
-      g.position.set(s * 0.56 * R, headY - (id === 'pony' ? 0.08 : 0.2) * R, Math.sqrt(R * R - (0.56 * R) ** 2) + 0.03 * R)
+      if (id === 'pony') g.position.set(s * 0.6 * R, headY - 0.41 * R, 0.89 * R)
+      else g.position.set(s * 0.56 * R, headY - 0.2 * R, Math.sqrt(R * R - (0.56 * R) ** 2) + 0.03 * R)
       g.rotation.y = Math.asin(s * 0.56)
       head.add(g)
       this.glow.push(g)
@@ -140,8 +141,14 @@ export class Patient {
       // Mud all over (the bath washes it off).
       const bodyMud = new Blobs('#8A6248', 16, body, bag, 0)
       const headMud = new Blobs('#8A6248', 8, head, bag, 0)
-      for (const [x, y, z, r] of [[-0.09, 0.38, 0.15, 0.05], [0.1, 0.3, 0.15, 0.06], [-0.02, 0.22, 0.17, 0.05], [0.13, 0.45, 0.08, 0.04], [-0.14, 0.27, 0.07, 0.05], [-0.09, 0.1, 0.06, 0.045], [0.1, 0.06, 0.06, 0.05], [0.05, 0.47, 0.13, 0.035]]) bodyMud.add(new Vector3(x * H, y * H, z * H), r * H)
-      for (const [x, y, z, r] of [[-0.55, 0.15, 0.75, 0.2], [0.6, -0.1, 0.72, 0.18], [0.2, 0.55, 0.8, 0.16], [-0.25, -0.5, 0.9, 0.15]]) headMud.add(new Vector3(x * R, headY + y * R, z * R), r * R)
+      for (const [x, y, z, r] of [
+        [-0.085, 0.38, 0.11, 0.05], [0.09, 0.31, 0.1, 0.052], [-0.02, 0.26, 0.11, 0.047],
+        [0.12, 0.45, 0.04, 0.04], [-0.103, 0.29, 0.065, 0.04], [-0.069, 0.13, 0.037, 0.04],
+        [0.067, 0.06, 0.044, 0.037], [0.039, 0.47, 0.104, 0.035],
+      ]) bodyMud.add(new Vector3(x * H, y * H, z * H), r * H)
+      for (const [x, y, z, r] of [
+        [-0.76, 0.27, 0.55, 0.19], [0.72, -0.33, 0.68, 0.18], [0.12, 0.39, 0.96, 0.15], [-0.41, -0.57, 1.18, 0.15],
+      ]) headMud.add(new Vector3(x * R, headY + y * R, z * R), r * R)
       this.mud.push(bodyMud, headMud)
     }
     if (id === 'elephant') {
@@ -188,10 +195,18 @@ export class Patient {
   putBow(color: string, bag: Bag) {
     if (this.bow) this.bow.removeFromParent()
     const { R, headY } = this.rig.face
-    const b = solid(buildBowGeometry(color, 0.9), bag)
-    b.position.set(0.35 * R, headY + 0.92 * R, 0.25 * R)
-    b.rotation.set(0.1, 0, -0.35)
-    this.rig.head.add(b)
+    // The forelock grows when brushed, even if she put the bow on first.
+    const mane = this.id === 'pony' && this.rig.mane
+    const b = solid(buildBowGeometry(color, mane ? 0.63 : 0.9), bag)
+    if (mane) {
+      b.position.set(0.39 * R, 0.24 * R, 0.92 * R)
+      b.rotation.set(-0.24, 0.4, -0.35)
+      mane.add(b)
+    } else {
+      b.position.set(0.35 * R, headY + 0.92 * R, 0.25 * R)
+      b.rotation.set(0.1, 0, -0.35)
+      this.rig.head.add(b)
+    }
     this.bow = b
   }
 

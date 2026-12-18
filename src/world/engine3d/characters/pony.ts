@@ -1,4 +1,4 @@
-// Every pony in the game, on the shared rig (2026-12-14: first the vet's patient, then the base for all of them). A new
+// Standard ponies on the shared rig. The vet's patient uses foal.ts while its new proportions are being refined.
 // pony needs only `species: 'pony'`, its colors (`fur`, `light`, `dark` hooves, `ear`, `mane`) and its clothes.
 // Face and mane in head radii, body and tail in heights. The coat fits inside the standard outfits, and all the markings
 // are in the skin.
@@ -11,7 +11,7 @@ import type { SpeciesKit } from './kit'
 
 const { smoothstep } = MathUtils
 const bell = (x: number) => Math.exp(-x * x)
-function paint(g: BufferGeometry, shade: (x: number, y: number, z: number) => Color) {
+export function paint(g: BufferGeometry, shade: (x: number, y: number, z: number) => Color) {
   const { position: p, color } = g.attributes
   for (let i = 0; i < p.count; i++) {
     const c = shade(p.getX(i), p.getY(i), p.getZ(i))
