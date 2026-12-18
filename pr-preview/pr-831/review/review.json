@@ -1,0 +1,9 @@
+{
+  "title": "The 20-minute iPad profile",
+  "checkIn": "fix",
+  "kaylee": "Nothing she sees changes. This page starts the deep profile for your 20 minutes on the slow iPad: everything about how each 3D level runs goes to PostHog every 10 seconds.",
+  "scenes": false,
+  "profile": {
+    "minutes": 20
+  }
+}
