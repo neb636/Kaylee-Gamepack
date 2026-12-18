@@ -1,0 +1,37 @@
+{
+  "title": "Ponies around Thailand",
+  "checkIn": "fix",
+  "kaylee": "The ponies in Nan and at the barber shop now have the vet pony’s soft muzzle, swept mane and long legs. Each keeps her own colors and clothes.",
+  "scenes": [
+    {
+      "label": "Pa Kluea’s story in Nan",
+      "hash": "#/world/thailand/nan-trip/salt?round=story"
+    }
+  ],
+  "links": [
+    {
+      "label": "Pa Kluea",
+      "hash": "#/world/characters/pa-kluea"
+    },
+    {
+      "label": "Grandma",
+      "hash": "#/world/characters/salt-grandma"
+    },
+    {
+      "label": "Barber shop pony",
+      "hash": "#/world/characters/barber-pigtails"
+    },
+    {
+      "label": "Little Pa Kluea",
+      "hash": "#/world/characters/little-pa-kluea"
+    },
+    {
+      "label": "Race spectator",
+      "hash": "#/world/characters/cup-crowd-5"
+    },
+    {
+      "label": "Vet pony",
+      "hash": "#/world/characters/patient-pony"
+    }
+  ]
+}
