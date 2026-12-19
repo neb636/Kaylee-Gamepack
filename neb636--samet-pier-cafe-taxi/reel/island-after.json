@@ -1,0 +1,40 @@
+{
+  "kind": "reel",
+  "name": "island-after",
+  "title": "Island after",
+  "video": "island-after.mp4",
+  "gif": "island-after.gif",
+  "seconds": 22,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "The pier",
+      "where": "The pier",
+      "seconds": 3.25,
+      "fps": 27.8,
+      "status": "ok"
+    },
+    {
+      "name": "Snorkel boat",
+      "where": "Snorkel boat",
+      "seconds": 3.25,
+      "fps": 19,
+      "status": "ok"
+    },
+    {
+      "name": "Beach cafe",
+      "where": "Beach cafe",
+      "seconds": 3.25,
+      "fps": 22.7,
+      "status": "ok"
+    },
+    {
+      "name": "Green taxi",
+      "where": "Green taxi",
+      "seconds": 6,
+      "fps": 12.7,
+      "status": "ok"
+    }
+  ]
+}

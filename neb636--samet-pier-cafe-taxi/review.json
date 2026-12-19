@@ -1,0 +1,71 @@
+{
+  "title": "Koh Samet by the sea",
+  "checkIn": "fix",
+  "kaylee": "She can buy orange juice for herself and coffee for Dad at Sai Kaew. One ticket booth welcomes her at the pier, and she can see the snorkel gear from the beach.",
+  "questions": [],
+  "tableReads": [],
+  "reels": [
+    {
+      "name": "beach-cafe",
+      "moments": [
+        "samet-beach-cafe"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Order a drink",
+      "hash": "#/world/thailand/samet-trip/island?at=saikaew&counter=1"
+    },
+    {
+      "label": "Ride the green taxi",
+      "hash": "#/world/thailand/samet-trip/island?at=nadan&board=1"
+    }
+  ],
+  "scenes": [
+    {
+      "label": "Sai Kaew café",
+      "hash": "#/world/thailand/samet-trip/island?at=saikaew&counter=1"
+    },
+    {
+      "label": "Na Dan ticket booth",
+      "hash": "#/world/thailand/samet-trip/island?at=nadan&counter=1"
+    },
+    {
+      "label": "Ao Wong Duan snorkel stand",
+      "hash": "#/world/thailand/samet-trip/island?at=wongduan&counter=1"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "The driver at the wheel",
+      "before": "pics/driver-before.jpg",
+      "after": "pics/driver-after.jpg",
+      "caption": "The bear sits upright and looks out at the passengers."
+    },
+    {
+      "title": "The windshield",
+      "before": "pics/glass-before.jpg",
+      "after": "pics/glass-after.jpg",
+      "caption": "The glass meets the hood along a continuous seal."
+    }
+  ],
+  "listens": [
+    {
+      "title": "Sai Kaew café",
+      "audio": "sfx/cafe.mp3",
+      "items": [
+        {
+          "text": "A coin drops into the till",
+          "at": 0,
+          "end": 0.6
+        },
+        {
+          "text": "Filling the cup",
+          "at": 1.3,
+          "end": 2.5
+        }
+      ]
+    }
+  ]
+}
