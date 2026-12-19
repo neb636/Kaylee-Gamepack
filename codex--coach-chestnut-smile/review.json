@@ -1,0 +1,10 @@
+{
+  "title": "Meet the Muay Thai coach",
+  "checkIn": "fix",
+  "kaylee": "Your coach greets you with a big grin, round ears and warm brown eyes. He kept his red mongkhon and gloves.",
+  "questions": [],
+  "scenes": [
+    {"label": "Coach up close", "hash": "#/world/characters/coach"},
+    {"label": "Muay Thai", "hash": "#/world/thailand/mall-trip/boxing"}
+  ]
+}
