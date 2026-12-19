@@ -38,10 +38,10 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
 <h1>Thailand map pins: one size everywhere</h1>
-<p class="kaylee">The pink pins look the same size on the Thailand, Bangkok and Krabi maps, on any screen. The friends on the Thailand map's pins are 35% bigger, and Nan's pin now has Lung Kham, the rice farmer monkey in his hat, instead of the tiger.</p>
+<p class="kaylee">The pink pins look the same size on the Thailand, Bangkok and Krabi maps, on any screen, now 15% smaller as you asked (the friends and props shrink with them). On the Thailand map the friends are 35% bigger on their pins, and Nan's pin has Lung Kham, the rice farmer monkey in his hat, instead of the tiger.</p>
 
 <h2>Watch</h2><figure><video src="reel/pins.mp4" poster="" controls playsinline muted autoplay loop></video>
-<figcaption>The Krabi map · 7 s</figcaption></figure>
+<figcaption>Pins · 22 s</figcaption></figure>
 <h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/thai-ipad-l-old.jpg" alt="Before: Thailand map, iPad" loading="lazy"><span>Before</span></div><div><img src="pics/thai-ipad-l-new.jpg" alt="After: Thailand map, iPad" loading="lazy"><span>After</span></div>
 <figcaption><b>Thailand map, iPad</b>: Bigger friends; Lung Kham in his ngob on Nan</figcaption></figure>
 <figure class="pair"><div><img src="pics/thai-phone-l-old.jpg" alt="Before: Thailand map, phone" loading="lazy"><span>Before</span></div><div><img src="pics/thai-phone-l-new.jpg" alt="After: Thailand map, phone" loading="lazy"><span>After</span></div>
@@ -52,8 +52,8 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <figcaption><b>Bangkok map, phone</b>: The same pin size as the other maps on a phone</figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>Is the pin size right on your iPad: yes, bigger or smaller?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>On a phone the pins are a bit smaller than on the iPad (34 px vs 46 px) so they don't crowd the small map. Keep that, or make them the same?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<h2>Your call</h2><ol><li><p>Is the pin size right now: yes, bigger or smaller?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>On a phone the pins are a bit smaller than on the iPad (32 px vs 44 px) so they don't crowd the small map. Keep that, or make them the same?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 <h2>New vs live</h2><p class="meta">Play a scene for 5 seconds or more, with some dragging and tapping, then come back: how it ran shows here. Live is optional.</p>
 <div class="card scene" data-hash="#/world/thailand"><h3>The Thailand map</h3>
 <div class="two"><a class="pill" href="../#/world/thailand">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=0#/world/thailand">Play live<b class="fps" data-side="live"></b></a></div>
@@ -67,7 +67,7 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand">The Thailand map</a> <a class="pill" href="../#/world/thailand/hub/bangkok">The Bangkok map</a> <a class="pill" href="../#/world/thailand/boat-trip/map">The Krabi map</a></p>
 </main>
 <script>
-const qs=["Is the pin size right on your iPad: yes, bigger or smaller?","On a phone the pins are a bit smaller than on the iPad (34 px vs 46 px) so they don't crowd the small map. Keep that, or make them the same?"],titles=[]
+const qs=["Is the pin size right now: yes, bigger or smaller?","On a phone the pins are a bit smaller than on the iPad (32 px vs 44 px) so they don't crowd the small map. Keep that, or make them the same?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
