@@ -161,6 +161,8 @@ export function ThaiMap({ meta, stamps, openActivity }: PlaceProps) {
             <PinTargets input={input} els={els} pins={pins} picked={picked}>
               {(pin) => {
                 const act = meta.activities.find((a) => a.id === pin.activity) ?? meta.inTheWorks?.find((a) => a.id === pin.activity)
+                // Put the stamp beside the friend, away from the neighboring pin.
+                const stampLeft = pin.id === 'bangkok' || pin.id === 'krabi'
                 const fresh = pin.activity === arriving && landed
                 return (
                   <AnimatePresence>
@@ -172,7 +174,7 @@ export function ThaiMap({ meta, stamps, openActivity }: PlaceProps) {
                         initial={fresh ? { scale: 3.2, rotate: -40, opacity: 0 } : false}
                         animate={{ scale: 1, rotate: -12, opacity: 1 }}
                         transition={{ type: 'spring', stiffness: 260, damping: 14 }}
-                        style={{ position: 'absolute', left: '50%', top: '0%', translate: '-50% -50%', width: 'clamp(46px, 7.5vmin, 68px)', height: 'clamp(46px, 7.5vmin, 68px)', objectFit: 'contain', background: '#fff', borderRadius: '50%', border: '4px solid var(--hotpink)', padding: 3, boxShadow: 'var(--shadow)', pointerEvents: 'none' }}
+                        style={{ position: 'absolute', left: stampLeft ? '5%' : '95%', top: '22%', translate: '-50% -50%', width: 'clamp(30px, 5vmin, 48px)', height: 'clamp(30px, 5vmin, 48px)', objectFit: 'contain', background: '#fff', borderRadius: '50%', border: '4px solid var(--hotpink)', padding: 3, boxShadow: 'var(--shadow)', pointerEvents: 'none' }}
                       />
                     )}
                   </AnimatePresence>
@@ -205,7 +207,7 @@ export function ThaiMap({ meta, stamps, openActivity }: PlaceProps) {
 }
 
 /** The pins' tap targets: see-through buttons the world keeps over each place's model and its pin (the stamp she
- *  earned there rides on top). */
+ *  earned there rides beside the friend). */
 function PinTargets({ input, els, pins, picked, children }: { input: AnchorInput; els: Map<string, HTMLElement>; pins: Pin[]; picked: PinId | null; children: (pin: Pin) => React.ReactNode }) {
   return (
     <>
