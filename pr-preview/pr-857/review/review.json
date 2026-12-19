@@ -1,0 +1,11 @@
+{
+  "title": "Nan’s race-day monkey",
+  "checkIn": "fix",
+  "kaylee": "Look for the little monkey with golden ears and a cream heart on its face, cheering at Stop Time Cafe and the race ground.",
+  "scenes": [
+    {"label":"Race crowd 3","hash":"#/world/characters/cup-crowd-3"},
+    {"label":"Nan race ground","hash":"#/world/thailand/nan-trip/cup"}
+  ],
+  "links":[{"label":"Turn the monkey around","hash":"#/world/characters/cup-crowd-3?spin=1"}],
+  "pictures":[{"title":"Race crowd 3","before":"pics/before.jpg","after":"pics/after.jpg"}]
+}
