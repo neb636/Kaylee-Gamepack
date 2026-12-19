@@ -5,6 +5,7 @@
 // them move and listens to her finger.
 import { Group, Raycaster, Scene, Vector2, Vector3, type Mesh, type Object3D, type WebGLRenderer } from 'three'
 import { bell, clamp, sounds } from '../../../../../../sdk'
+import { DEG } from '../../../../../../sdk/math'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import { CameraRig, type Shot } from '../../../../../engine3d/camera'
 import { Bag } from '../../../../../engine3d/dispose'
@@ -18,7 +19,7 @@ import { buildField, type Field } from './field'
 import { BOARD, LEVEL, PINS, POKES, SPEEDBOAT_LOOP, toLat, toLon, toX, toZ, WATER_LOOPS, type PinId, type ToyId } from './geo'
 import type { LonLat } from './land'
 import { buildPin, PIN_HEIGHT, type PinToy } from './pins'
-import { PIN, PIN_PX, pinPx as pinPxOf, PinSizes } from '../../../trip/floating-pin'
+import { PIN, pinPx as pinPxOf, PinSizes, pinTargetPx } from '../../../trip/floating-pin'
 import { buildLand, buildTray, Sea } from './terrain'
 import * as T from './toys'
 import { MAP_ROAM, mapCamKnobs, skyTexture, trayBox } from '../../../trip/sky'
@@ -341,12 +342,14 @@ export class ThaiMapWorld implements World3D {
    *  over a phone's small board they stand taller (in the board's units) than over an iPad's: how tall is found from
    *  the settled overview's distance (a little extra, as Nan is at the far end, where a unit looks smaller). */
   private fitBoard() {
-    const px = Math.min(this.w, this.h) < 500 ? PIN_PX.phone : PIN_PX.pad
     const lens = this.rig.camera.projectionMatrix.elements[5]
+    const pitch = (this.base.pitch + MAP_CAM.pitch) * DEG
+    // (A pin's outline, tip to the disc's far rim, as floating-pin.ts pinOutlinePx measures it, from this pitch.)
+    const outline = PIN.deck * Math.cos(pitch) + (PIN.diameter / 2) * Math.sin(pitch)
     for (let i = 0; i < 3; i++) {
       const settled: Shot = { ...this.overview, yaw: this.base.yaw + MAP_CAM.yaw, pitch: this.base.pitch + MAP_CAM.pitch, half: this.board.half.clone().multiplyScalar(MAP_CAM.zoom) }
       const pxPerUnit = (lens * this.h) / 2 / this.rig.fit(settled)
-      this.board = this.tray(PIN_HEIGHT * (px / (pxPerUnit * PIN.deck)) * 1.15)
+      this.board = this.tray(PIN_HEIGHT * (pinTargetPx(this.w, this.h) / (pxPerUnit * outline)) * 1.15)
     }
     this.overview.center.copy(this.board.center)
   }
@@ -815,7 +818,7 @@ export class ThaiMapWorld implements World3D {
 
   qa() {
     // (pinPx: how tall each pin looks, tip to deck: the same on every board and screen.)
-    const pinPx = Object.fromEntries(this.places.filter((p) => p.live).map((p) => [p.id, pinPxOf(this.rig.camera, p.toy.pin, this.h)]))
+    const pinPx = Object.fromEntries(this.places.filter((p) => p.live).map((p) => [p.id, pinPxOf(this.rig.camera, p.toy.pin, this.w, this.h)]))
     return { touches: this.touches, yaw: Math.round(this.rig.yaw * 10) / 10, pinPx, buildMs: this.buildMs, picked: this.picked?.id ?? null, poking: [...this.toys.values()].filter((t) => t.t >= 0).map((t) => t.id) }
   }
 

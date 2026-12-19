@@ -10,33 +10,47 @@ const deck = head + 0.035
 
 export const PIN = { deck, top: 0.5, size: 1.5, diameter: radius * 2 }
 
-/** How tall every floating pin looks, tip to deck (CSS px): the same on the Thailand, Bangkok and Krabi boards however
- *  big the board is and however far the camera backs off to fit it on the screen. A phone gets the smaller one, like
- *  the tap targets (88 px on an iPad, 64 on a phone). */
-export const PIN_PX = { pad: 46, phone: 34 }
+/** How tall every floating pin looks on screen (CSS px), from its tip to the far rim of its disc: the same on the
+ *  Thailand, Bangkok and Krabi boards however big the board is and however far the camera backs off to fit it on the
+ *  screen. A phone gets the smaller one, like the tap targets (88 px on an iPad, 64 on a phone). */
+export const PIN_PX = { pad: 44, phone: 32 }
 
-const look = new Vector3()
-const off = new Vector3()
+const away = new Vector3()
+const tip = new Vector3()
+const rim = new Vector3()
 const at = new Vector3()
 const scale = new Vector3()
 
-/** Screen px per world unit at `at` (`h`: the view's height in px; the projection already covers just the view). */
-export function pxPerUnit(camera: PerspectiveCamera, at: Vector3, h: number) {
-  const depth = off.copy(at).sub(camera.position).dot(camera.getWorldDirection(look))
-  return (camera.projectionMatrix.elements[5] * h) / 2 / Math.max(0.05, depth)
+/** How tall (px) a pin of `size` at `at` looks from this camera: its tip and the far rim of its disc, projected. Seen
+ *  from higher up the cone looks shorter but the disc's oval taller, so this is the outline she sees from any pitch.
+ *  `w`, `h`: the view (px; the projection already covers just the view). */
+export function pinOutlinePx(camera: PerspectiveCamera, at: Vector3, size: number, w: number, h: number) {
+  camera.updateMatrixWorld()
+  camera.getWorldDirection(away).setY(0)
+  if (away.lengthSq() < 1e-6) away.set(0, 0, -1)
+  away.normalize()
+  tip.copy(at).project(camera)
+  rim.copy(at).addScaledVector(away, radius * size)
+  rim.y += deck * size
+  rim.project(camera)
+  return Math.hypot(((rim.x - tip.x) * w) / 2, ((rim.y - tip.y) * h) / 2)
 }
 
-/** How tall a pin looks now, tip to deck (px): for QA. */
-export function pinPx(camera: PerspectiveCamera, pin: Group, h: number) {
+/** How tall a pin looks now (px, as PIN_PX measures it): for QA. */
+export function pinPx(camera: PerspectiveCamera, pin: Group, w: number, h: number) {
   pin.getWorldPosition(at)
   pin.getWorldScale(scale)
-  return Math.round(pxPerUnit(camera, at, h) * deck * scale.y)
+  return Math.round(pinOutlinePx(camera, at, scale.y, w, h))
+}
+
+/** The pin's PIN_PX on this screen. */
+export function pinTargetPx(w: number, h: number) {
+  return Math.min(w, h) < 500 ? PIN_PX.phone : PIN_PX.pad
 }
 
 /** The size (as `floatingPin` takes it) that makes a pin at `at` PIN_PX tall from this camera. `w`, `h`: the view (px). */
 export function screenPinSize(camera: PerspectiveCamera, at: Vector3, w: number, h: number) {
-  const px = Math.min(w, h) < 500 ? PIN_PX.phone : PIN_PX.pad
-  return px / (pxPerUnit(camera, at, h) * deck)
+  return pinTargetPx(w, h) / Math.max(1e-3, pinOutlinePx(camera, at, 1, w, h))
 }
 
 export interface FloatingPin {

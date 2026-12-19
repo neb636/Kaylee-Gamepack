@@ -909,7 +909,7 @@ export class BangkokMap extends Stage {
       touches: this.touches,
       points: { pins, spots, balloon: pt(this.d.balloonAt.position.clone().setY(this.d.balloonAt.position.y + 0.5)), train: pt(this.d.train[1].position), tuktuk: pt(this.d.tuktuk.position) },
       /** How tall each pin looks (px, tip to deck): the same on every board and screen. */
-      pinPx: Object.fromEntries(PIN_IDS.filter((id) => this.d.pins[id].root.visible).map((id) => [id, pinPx(this.rig.camera, this.d.pins[id].root, this.h)])),
+      pinPx: Object.fromEntries(PIN_IDS.filter((id) => this.d.pins[id].root.visible).map((id) => [id, pinPx(this.rig.camera, this.d.pins[id].root, this.w, this.h)])),
       /** Which way the camera faces (degrees): her drag swings it round. */
       yaw: Math.round(this.rig.yaw * 10) / 10,
       /** How many towers stand (of layout.ts TOWERS), and anything standing in the river (should be none). */
