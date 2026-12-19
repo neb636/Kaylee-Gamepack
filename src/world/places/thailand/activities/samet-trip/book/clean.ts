@@ -26,7 +26,7 @@ const SPOTS: XZ[] = [
   at(FRAMES.nadan, 10, -1),
   at(FRAMES.aonoina, 2, -1),
 ]
-const BIN_AT: [keyof typeof FRAMES, number, number][] = [['saikaew', 5, -10.5], ['hinkhok', -11, -9], ['phai', 3, -8.5], ['wongduan', 11, -9], ['prao', 9, -8.5], ['nadan', 13, -6], ['aonoina', -5, -7]]
+const BIN_AT: [keyof typeof FRAMES, number, number][] = [['saikaew', 5, -10.5], ['hinkhok', -11, -9], ['phai', 3, -8.5], ['wongduan', 14, -7.5], ['prao', 9, -8.5], ['nadan', 13, -4.2], ['aonoina', -5, -7]]
 export const BINS: (XZ & { face: number })[] = BIN_AT.map(([f, u, v]) => ({ ...at(FRAMES[f], u, v), face: Math.atan2(FRAMES[f].n.x, FRAMES[f].n.z) }))
 /** How many bits are out at once, and how long before the sea washes up another. */
 const OUT = 4

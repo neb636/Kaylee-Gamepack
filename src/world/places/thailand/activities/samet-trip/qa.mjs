@@ -275,6 +275,27 @@ const press = async (page, p, ms) => {
 
 /** Filmed moments (scripts/qa-motion.mjs). */
 export const motion = [
+  {
+    name: 'samet-beach-cafe',
+    seconds: 7.5,
+    setup: async (page, base) => {
+      await page.goto(base + '#/world/thailand/samet-trip/island?at=saikaew&counter=1')
+      await page.waitForFunction(() => window.__thaiSametQA?.().clock > 3)
+    },
+    act: async (page) => {
+      for (const [drink, served] of [['coffee', 1], ['juice', 2]]) {
+        const item = page.locator(`[data-anchor="${drink}"]`)
+        const b = await item.boundingBox()
+        if (!b || b.width < 64) throw new Error('Missing café drink ' + drink)
+        await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2)
+        await page.waitForFunction(({ drink, served }) => {
+          const result = window.__thaiSametQA().cafe
+          return result.order === drink && result.served === served
+        }, { drink, served }, { timeout: 9000 })
+        await page.waitForTimeout(1000)
+      }
+    },
+  },
   // Taps and targets on the island (#357 batch 4).
   {
     name: 'thailand-samet-taps-snorkel-ring',

@@ -2,7 +2,7 @@
 // benches facing each other under a striped roof on posts, a step at the back to hop on. Krabi's are bright, so this
 // one is coral pink with white and butter stripes. The family sit on the far bench (facing the camera at the curb), the
 // suitcase rides on the near one. Faces +x (it drives along the road).
-import { Group } from 'three'
+import { Group, Mesh, MeshBasicMaterial } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
@@ -11,7 +11,6 @@ const BODY0 = '#FF6F8E'
 const STRIPE0 = PAL.cream
 const ROOF0 = PAL.butter
 const SEAT0 = '#C9B5F7'
-const GLASS = '#CDEBFF'
 const CHROME = '#EEF0F6'
 const DARK = '#3E3849'
 const LAMP = '#FFF6C8'
@@ -21,10 +20,13 @@ const L = 4.6
 const W = 1.9
 const bedX = -0.55
 const bedL = 2.9
+// Right-hand drive. The seat top is the driver's hip mark, in the bouncing body's frame.
+export const DRIVER_SEAT = { x: 1.265, y: 0.96, z: 0.44 }
+const CAB_TOP = 2.06
 /** Local +X forward. Include bumper, rails and wing mirrors without putting an invisible roof over the hood. */
 export const SONGTHAEW_BOUNDS = [
   { center: [0.09, 0.6, 0], size: [L + 0.18, 1.2, W + 0.1] },
-  { center: [1.3, 1.48, 0], size: [1.1, 0.8, W + 0.46] },
+  { center: [1.36, (1.08 + CAB_TOP) / 2, 0], size: [1.24, CAB_TOP - 1.08, W + 0.46] },
   { center: [bedX, 2, 0], size: [bedL + 0.12, 2 * (ROOF_Y + 0.17 - 2), W + 0.1] },
 ] as const
 
@@ -62,28 +64,46 @@ export function buildSongthaew(bag: Bag, paint?: SongthaewPaint): Songthaew {
   const HOOD_X = 1.98
   const FRONT_X = 1.8
   const NOSE = 2.28
+  // Run glass, rubber seal, pillars and wipers along the very same slope. The bottom
+  // edge beds into the cowl, and the top tucks under the roof.
+  const rake = Math.atan2(0.18, 0.9)
+  const screenX = (y: number) => 1.89 - (y - 1.11) * Math.tan(rake)
+  const pane = new Mesh(bag.add(P.box(0.026, 0.94, W - 0.14, '#FFFFFF',
+    { at: [screenX(1.56), 1.56, 0], rot: [0, 0, rake] })),
+    bag.add(new MeshBasicMaterial({ color: '#97DBEF', transparent: true, opacity: 0.25, depthWrite: false })))
+  pane.userData.castShadow = false
+  body.add(pane)
+  const seat = DRIVER_SEAT
   const parts = [
     // The cab, a little pickup's front: a hood sloping down to a chrome grille with dark slats, round headlamps in
     // chrome rings with amber blinkers beside them, a chunky bumper with a number plate, fenders arching over the
     // front wheels, a raked windshield on its pillars under a cab roof, open side windows (the driver shows through
     // them; it's hot), a door line, wing mirrors on stalks and two wipers.
     P.rbox(0.62, 0.7, W - 0.02, 0.14, BODY, { at: [HOOD_X, 0.8, 0], rot: [0, 0, -0.07] }),
-    P.rbox(0.92, 0.72, W, 0.16, BODY, { at: [CAB_X, 0.78, 0] }),
-    P.rbox(0.12, 0.66, W, 0.05, BODY, { at: [CAB_X - 0.42, 1.46, 0] }),
-    P.rbox(0.86, 0.09, W - 0.04, 0.04, BODY, { at: [CAB_X - 0.06, 1.82, 0] }),
-    // The windshield between its pillars, leaning back from the hood to the roof.
-    P.box(0.04, 0.68, W - 0.3, GLASS, { at: [CAB_X + 0.31, 1.47, 0], rot: [0, 0, 0.42] }),
+    // A hollow cab: floor, back, dash, seat and steering wheel. Leave the side opening clear.
+    P.rbox(1.01, 0.22, W, 0.08, BODY, { at: [CAB_X, 0.52, 0] }),
+    P.rbox(0.12, 1.46, W, 0.05, BODY, { at: [0.89, 1.27, 0] }),
+    P.rbox(1.06, 0.1, W + 0.04, 0.045, BODY, { at: [1.3, CAB_TOP - 0.05, 0] }),
+    P.rbox(0.38, 0.52, W - 0.026, 0.045, BODY, { at: [1.86, 0.89, 0] }),
+    P.rbox(0.38, 0.11, W - 0.16, 0.04, DARK, { at: [1.74, 1.105, 0] }),
+    P.rbox(0.44, 0.16, W - 0.32, 0.06, SEAT, { at: [seat.x - 0.085, seat.y - 0.08, 0] }),
+    P.rbox(0.1, 0.4, W - 0.32, 0.04, SEAT, { at: [1, seat.y + 0.12, 0] }),
+    P.cyl(0.042, 0.042, 0.23, DARK, { at: [1.59, 1.18, seat.z], rot: [0, 0, 0.96] }),
+    P.torus(0.188, 0.024, DARK, { at: [1.51, 1.21, seat.z], rot: [0, Math.PI / 2, -0.61], order: 'ZXY' }),
+    P.box(0.045, 0.035, 0.38, DARK, { at: [1.51, 1.21, seat.z] }),
+    P.box(0.065, 0.056, W - 0.09, DARK, { at: [screenX(1.15), 1.15, 0], rot: [0, 0, rake] }),
     ...[-1, 1].flatMap((s) => [
-      P.box(0.07, 0.72, 0.08, BODY, { at: [CAB_X + 0.31, 1.47, s * (W / 2 - 0.06)], rot: [0, 0, 0.42] }),
-      P.box(0.07, 0.7, 0.08, BODY, { at: [CAB_X - 0.06, 1.47, s * (W / 2 - 0.04)] }),
+      P.rbox(1.075, 0.55, 0.11, 0.04, BODY, { at: [1.392, 0.855, s * (W / 2 - 0.055)] }),
+      P.box(0.092, 0.99, 0.108, BODY, { at: [screenX(1.56), 1.56, s * (W / 2 - 0.058)], rot: [0, 0, rake] }),
+      P.box(0.085, 0.055, 0.075, DARK, { at: [screenX(1.154) + 0.014, 1.154, s * 0.63] }),
       // The door line and its handle.
       P.box(0.03, 0.5, 0.012, DARK, { at: [CAB_X - 0.3, 0.84, s * (W / 2 + 0.002)] }),
       P.rbox(0.12, 0.035, 0.03, 0.012, CHROME, { at: [CAB_X - 0.18, 1.02, s * (W / 2 + 0.01)] }),
       // A wing mirror on its stalk.
-      P.cyl(0.018, 0.018, 0.2, DARK, { at: [CAB_X + 0.3, 1.2, s * (W / 2 + 0.08)], rot: [s * 1.2, 0, 0] }, 6),
-      P.rbox(0.06, 0.16, 0.12, 0.03, DARK, { at: [CAB_X + 0.3, 1.27, s * (W / 2 + 0.17)] }),
+      P.cyl(0.024, 0.024, 0.28, DARK, { at: [CAB_X + 0.43, 1.17, s * (W / 2 + 0.066)], rot: [s * 0.96, 0, 0] }, 6),
+      P.rbox(0.06, 0.16, 0.12, 0.03, DARK, { at: [CAB_X + 0.43, 1.27, s * (W / 2 + 0.17)] }),
       // A wiper resting on the glass.
-      P.box(0.025, 0.025, 0.5, DARK, { at: [CAB_X + 0.5, 1.17, s * 0.32], rot: [0, 0, 0.42] }),
+      P.box(0.025, 0.025, 0.5, DARK, { at: [screenX(1.195) + 0.024, 1.195, s * 0.369], rot: [0, 0, rake] }),
       // The fender arching over the front wheel, and a little step under the door.
       P.torus(0.36, 0.08, BODY, { at: [FRONT_X, 0.3, s * (W / 2 - 0.04)] }, Math.PI),
       P.rbox(0.5, 0.06, 0.18, 0.02, DARK, { at: [CAB_X - 0.1, 0.36, s * (W / 2 + 0.02)] }),
@@ -132,13 +152,13 @@ export function buildSongthaew(bag: Bag, paint?: SongthaewPaint): Songthaew {
     root.add(w)
     wheels.push(w)
   }
-  const seat = (x: number) => {
+  const passenger = (x: number) => {
     const g = new Group()
     g.position.set(x, 1.16, -(W / 2 - 0.3))
     body.add(g)
     return g
   }
-  const seats = { kaylee: seat(bedX - 0.95), ji: seat(bedX + 0.05), nick: seat(bedX + 1.0) }
+  const seats = { kaylee: passenger(bedX - 0.95), ji: passenger(bedX + 0.05), nick: passenger(bedX + 1.0) }
   const luggage = new Group()
   luggage.position.set(bedX - 0.4, 1.16, W / 2 - 0.32)
   body.add(luggage)
