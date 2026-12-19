@@ -1394,6 +1394,19 @@ export class SametIsland implements World3D {
         let ux = dx / d
         let uz = dz / d
         const probe = 0.55
+        // Heading for the beach counters, a diagonal probe can land on the wide
+        // ramp even though the next short step still hits the last bit of rail.
+        // Follow the rail down to the opening until both steps clear it.
+        if (this.deckOn >= 0) {
+          const { n } = this.props.decks[this.deckOn]
+          if (ux * n.x + uz * n.z < 0 &&
+              (!this.deckOk(k.x + ux * 0.05, k.z + uz * 0.05, this.deckOn) ||
+               !this.deckOk(k.x + ux * probe, k.z + uz * probe, this.deckOn)) &&
+              this.free(k.x - n.x * probe, k.z - n.z * probe)) {
+            ux = -n.x
+            uz = -n.z
+          }
+        }
         if (!this.free(k.x + ux * probe, k.z + uz * probe)) {
           // (Straight at a pier's or a jetty's rail, with no side to prefer: along it, toward the land.)
           let side = this.lastTurn
