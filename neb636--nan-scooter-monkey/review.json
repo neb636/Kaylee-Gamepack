@@ -1,0 +1,38 @@
+{
+  "title": "Scooter rider 1",
+  "checkIn": "fix",
+  "kaylee": "The little monkey waves with a shy smile, rosy cheeks and big pink ears. The straw hat stays off. The pink helmet goes on for the ride.",
+  "questions": [],
+  "pictures": [
+    {
+      "title": "A closer look",
+      "before": "pics/before-face.jpg",
+      "after": "pics/after-face.jpg"
+    },
+    {
+      "title": "Hands on the grips",
+      "before": "pics/before-bike.jpg",
+      "after": "pics/after-bike.jpg"
+    },
+    {
+      "title": "A close-up outside Agong’s house",
+      "after": "pics/street.jpg"
+    }
+  ],
+  "links": [
+    {
+      "label": "Turn the monkey around",
+      "hash": "#/world/characters/road-rider-1?pitch=4"
+    },
+    {
+      "label": "See the smile",
+      "hash": "#/world/characters/road-rider-1?shot=face&pitch=3&yaw=12&zoom=1.2"
+    }
+  ],
+  "scenes": [
+    {
+      "label": "Outside Agong’s house",
+      "hash": "#/world/thailand/hub/street"
+    }
+  ]
+}
