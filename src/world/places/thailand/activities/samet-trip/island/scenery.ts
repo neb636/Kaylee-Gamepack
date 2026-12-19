@@ -10,7 +10,7 @@
 //   toon clouds with lavender bellies, the stars and a crescent moon at night; the light, the haze and the water's
 //   colors follow it.
 // - The horizon: Ko Kudi and its neighbors to the east, the mainland's blue hills to the north.
-// - The plants, in 40 m tiles (each one mesh, so the camera only draws the tiles it sees): forest and
+// - The plants, in 20 m tiles (so the camera only draws the tiles it sees): forest and
 //   samet trees where she can't walk (it hems in the paths), coconut palms leaning out over the beaches, pandanus on
 //   stilt roots at the back of the sand, round granite boulders on the rocky shores (they block her), pink
 //   bougainvillea and flowers along the paths, tufts of beach grass.
@@ -24,12 +24,25 @@ import { Lagoon } from '../../../../../engine3d/lagoon'
 import { Terrain } from '../../../../../engine3d/terrain'
 import { toonGradient } from '../../../../../engine3d/toon'
 import { palmGeo, recolor, rng, stick, xf } from '../../../trip/plants'
+import { bushGeo, duneGrass } from './greenery'
 import { LOOK, lookMaterial } from './look'
 import { groundAt, groundColor, noise, SAND_W, surfaceAt, type Surface } from './ground'
 import { BAN_PHE, bay, BEACH_BAR, BEACHES, KO_KUDI, POKES, STOPS, type XZ } from './layout'
 
 /** The play area the fine ground covers (on the coarse grid's cell lines). */
 export const FINE = { x0: -235, z0: -125, x1: 75, z1: 195 }
+// Tighter batches keep dense inland foliage out of shots looking along the beach or out to sea.
+export const TILE = 20
+
+/** One active mesh per batch, even when the camera cuts to a different beach. */
+export interface SceneryTile {
+  g: Group
+  x: number
+  z: number
+  mid?: Group
+  far?: Group
+  radius?: number
+}
 const SURFACES: Surface[] = ['water', 'wet', 'sand', 'rock', 'grass', 'road', 'path', 'forest']
 
 // The palm and its helpers are shared with Phang Nga Bay (trip/plants.ts).
@@ -97,15 +110,7 @@ function forestGeo(R: () => number, x: number, y: number, z: number, s: number):
   if (R() > 0.5) out.push(P.sphere(s * 0.9, tones[Math.floor(R() * tones.length)], { at: [x - s * 0.7, y + s * 1.9, z + s * 0.5], scale: [1, 0.9, 1] }, 7))
   return out
 }
-/** Pink bougainvillea: a mound of magenta flowers over dark leaves. */
-export function bushGeo(R: () => number, x: number, y: number, z: number, s: number): BufferGeometry[] {
-  const out = [P.sphere(0.9 * s, '#4F9A55', { at: [x, y + 0.55 * s, z], scale: [1.2, 0.8, 1.1] }, 9)]
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2 + R()
-    out.push(P.sphere(0.42 * s, k % 2 ? '#FF5FA8' : '#FF8FC6', { at: [x + Math.sin(a) * 0.65 * s, y + (0.75 + R() * 0.4) * s, z + Math.cos(a) * 0.55 * s] }, 7))
-  }
-  return out
-}
+
 /** A heap of round granite boulders (`r` the biggest). Pushes their circles into `block`. */
 function boulderGeo(R: () => number, x: number, y: number, z: number, r: number, block: (x: number, z: number, r: number) => void): BufferGeometry[] {
   const out: BufferGeometry[] = []
@@ -185,9 +190,9 @@ export interface Island {
   /** How lit the night lamps should be now (0..1). */
   readonly lamps: number
   /** Hides the plant tiles further than `r` meters from (x, z) (the haze hides the bare hills there). */
-  cull(x: number, z: number, r: number): void
+  cull(x: number, z: number, r: number, focus?: XZ): void
   /** More things to hide when far (props.ts's tiles). */
-  cullable: { g: Group; x: number; z: number }[]
+  cullable: SceneryTile[]
   /** The sky dome and the stars stay round the camera; the clouds drift. */
   update(dt: number, t: number, camX: number, camZ: number, lights: { ambient: { color: Color; intensity: number }; sun: { color: Color; intensity: number } }): void
 }
@@ -339,26 +344,29 @@ export function buildIsland(bag: Bag): Island {
   // The mainland to the west too (Ao Prao looks at its hills at sunset).
   for (let i = 0; i < 5; i++) root.add(isle({ x: -900 - R() * 200, z: -300 + i * 220 }, 160 + R() * 90, 40 + R() * 40, i % 2 ? 'hill0' : 'hill1'))
 
-  // ---- The plants, by tile.
-  const TILE = 40
-  const tiles = new Map<string, { main: BufferGeometry[]; plain: BufferGeometry[] }>()
-  const put = (x: number, z: number, gs: BufferGeometry[], plain = false) => {
-    const k = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`
-    let a = tiles.get(k)
-    if (!a) tiles.set(k, (a = { main: [], plain: [] }))
-    ;(plain ? a.plain : a.main).push(...gs)
+  // Trees and rocks have a single mesh per tile. Only the ground cover changes with distance.
+  const tiles = new Map<string, { fixed: BufferGeometry[]; bushes: BufferGeometry[]; grass: BufferGeometry[]; mid: BufferGeometry[]; far: BufferGeometry[] }>()
+  const tileAt = (x: number, z: number) => {
+    const key = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`
+    let tile = tiles.get(key)
+    if (!tile) tiles.set(key, (tile = { fixed: [], bushes: [], grass: [], mid: [], far: [] }))
+    return tile
   }
   // Keep the pokeable things' spots (and the stops) clear: those are built on their own.
   const kept = [...POKES.map((p) => ({ ...p.at, r: p.kind === 'palm' || p.kind === 'samet' ? 3 : 2.2 })), ...Object.values(STOPS).map((s) => ({ ...s.at, r: 5 }))]
   const clear = (x: number, z: number) => kept.every((k) => Math.hypot(x - k.x, z - k.z) > k.r)
   const surf = (x: number, z: number) => ground.surfaceAt(x, z)
   // Generate first so rejecting one tree never shifts the seeded positions of all later ones.
-  const plant = (x: number, z: number, parts: BufferGeometry[], palm = false) => {
+  const registerPlant = (parts: BufferGeometry[]) => {
     const shapes = plantShapes(parts)
-    if (!shapes.every(s => world.fits(s))) return
+    if (!shapes.every(s => world.fits(s))) return false
     for (const shape of shapes) world.add(shape)
+    return true
+  }
+  const plant = (x: number, z: number, parts: BufferGeometry[], palm = false) => {
+    if (!registerPlant(parts)) return
     if (palm) blockers.add(x, z, 0.38, WALK)
-    put(x, z, parts)
+    tileAt(x, z).fixed.push(...parts)
   }
   // Coconut palms along every beach, at the back of the sand, leaning out to sea.
   for (const b of BEACHES) {
@@ -401,7 +409,7 @@ export function buildIsland(bag: Bag): Island {
       const sh = ground.shoreAt(x, z)
       if (su === 'rock' || (su === 'water' && sh < 2.2 && groundAt(x, z).sand < 0.3)) {
         // The granite on the rocky shore (in the shallows too).
-        if (R() < 0.7) put(x, z, boulderGeo(R, x, Math.max(y, -0.6), z, 1.0 + R() * 1.4, blockers.add))
+        if (R() < 0.7) tileAt(x, z).fixed.push(...boulderGeo(R, x, Math.max(y, -0.6), z, 1.0 + R() * 1.4, blockers.add))
         continue
       }
       if (su === 'water') continue
@@ -416,8 +424,14 @@ export function buildIsland(bag: Bag): Island {
           const nearSand = sh > -SAND_W.beach - 6
           if (r < 0.32) plant(x, z, sametGeo(R, x, y, z, 0.85 + R() * 0.4))
           else if (r < 0.55 && nearSand) plant(x, z, pandanusGeo(R, x, y, z, 0.8 + R() * 0.3))
-          else if (r < 0.75) plant(x, z, bushGeo(R, x, y, z, 0.8 + R() * 0.5))
-          else plant(x, z, forestGeo(R, x, y, z, 1.1 + R() * 0.5))
+          else if (r < 0.75) {
+            const bush = bushGeo(R, x, y, z, 0.8 + R() * 0.5)
+            if (!registerPlant(bush.near)) continue
+            const tile = tileAt(x, z)
+            tile.bushes.push(...bush.near)
+            tile.mid.push(...bush.mid)
+            tile.far.push(...bush.far)
+          } else plant(x, z, forestGeo(R, x, y, z, 1.1 + R() * 0.5))
         } else if (gi % 2 === 0 && gj % 2 === 0) {
           // Deep in the forest: every other spot, bigger crowns (the same canopy for fewer triangles).
           if (noise(x * 0.05, z * 0.05) > 0.68) plant(x, z, sametGeo(R, x, y, z, 1.3 + R() * 0.6))
@@ -427,13 +441,10 @@ export function buildIsland(bag: Bag): Island {
       }
       // Walkable ground: tufts of grass and little flowers at the edges of the sand and along the ways (never on them).
       if ((su === 'grass' || su === 'sand') && R() < (su === 'grass' ? 0.55 : 0.12) && clear(x, z)) {
-        const g: BufferGeometry[] = []
-        for (let k = 0; k < 3; k++) {
-          const a = R() * Math.PI * 2
-          g.push(P.cone(0.07, 0.45, su === 'sand' ? '#A8CF7B' : '#7FBF62', { at: [x + Math.sin(a) * 0.2, y + 0.18, z + Math.cos(a) * 0.2], rot: [(R() - 0.5) * 0.5, 0, (R() - 0.5) * 0.5] }, 4))
-        }
-        if (su === 'grass' && R() < 0.5) g.push(P.sphere(0.1, ['#FFFFFF', '#FFD84D', '#FF8FB8'][Math.floor(R() * 3)], { at: [x + 0.25, y + 0.32, z] }, 6))
-        put(x, z, g, true)
+        const grass = duneGrass(R, ground, x, z, su === 'grass')
+        const tile = tileAt(x, z)
+        tile.grass.push(...grass)
+        if (grass.length) tile.mid.push(grass[0])
       }
     }
   // The south half beyond the fine ground: bigger, fewer blobs (seen from the jet ski and from Wong Duan).
@@ -460,14 +471,27 @@ export function buildIsland(bag: Bag): Island {
     }
     return g
   }
-  const tileList: { g: Group; x: number; z: number }[] = []
-  for (const [k, t] of tiles)
-    if (t.main.length || t.plain.length) {
-      const g = sway(solidMix(t.main, t.plain, bag))
+  const tileList: SceneryTile[] = []
+  for (const [k, t] of tiles) {
+    const [i, j] = k.split(',').map(Number)
+    const x = (i + 0.5) * TILE, z = (j + 0.5) * TILE
+    if (t.fixed.length) {
+      const g = sway(solid(merge(t.fixed), bag))
       root.add(g)
-      const [i, j] = k.split(',').map(Number)
-      tileList.push({ g, x: (i + 0.5) * TILE, z: (j + 0.5) * TILE })
+      tileList.push({ g, x, z })
     }
+    if (t.bushes.length || t.grass.length) {
+      const g = sway(solidMix(t.bushes, t.grass, bag))
+      const reduced = (parts: BufferGeometry[]) => {
+        const level = parts.length ? sway(solid(merge(parts), bag, false)) : new Group()
+        level.visible = false
+        root.add(level)
+        return level
+      }
+      root.add(g)
+      tileList.push({ g, x, z, mid: reduced(t.mid), far: reduced(t.far) })
+    }
+  }
   for (const piece of south.values()) root.add(sway(solid(merge(piece), bag)))
   const groundMat = lookMaterial(bag, { ground: true })
   for (const m of [...fine.meshes, ...coarse.meshes]) m.material = groundMat
@@ -527,8 +551,23 @@ export function buildIsland(bag: Bag): Island {
       return cur.lamps
     },
     cullable: tileList,
-    cull(x, z, r) {
-      for (const c of tileList) c.g.visible = Math.hypot(c.x - x, c.z - z) < r + TILE * 0.71
+    cull(x, z, r, focus) {
+      // The portrait camera can sit tens of meters behind the player. Keep detail around the subject.
+      const fx = focus?.x ?? x, fz = focus?.z ?? z
+      for (const c of tileList) {
+        const half = c.radius ?? TILE / 2
+        const visible = Math.hypot(c.x - x, c.z - z) < r + half * Math.SQRT2
+        if (!c.mid && !c.far) {
+          c.g.visible = visible
+          continue
+        }
+        // Measure from the nearest edge so plants at a tile boundary keep their detail.
+        const distance = Math.hypot(Math.max(0, Math.abs(c.x - fx) - half), Math.max(0, Math.abs(c.z - fz) - half))
+        const level = distance >= 35 && c.far ? c.far : distance >= 15 && c.mid ? c.mid : c.g
+        c.g.visible = visible && level === c.g
+        if (c.mid) c.mid.visible = visible && level === c.mid
+        if (c.far) c.far.visible = visible && level === c.far
+      }
     },
     setTime(t) {
       const key = (x: TimeOfDay | Key) => (typeof x === 'string' ? DAY[x] : x)

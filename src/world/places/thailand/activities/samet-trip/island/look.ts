@@ -82,7 +82,11 @@ export function lookMaterial(bag: Bag, o: { ground?: boolean; plants?: boolean; 
       vec4 grain = texture2D(tIsland, vLookW.xz * vec2(0.18, 0.27));
       vec3 sand = mix(vec3(0.94, 0.88, 0.83), vec3(1.03, 1.02, 0.99), grain.r);
       outgoingLight *= mix(vec3(1.0), sand * (0.94 + 0.1 * grain.g), sandy);
-      float tw = step(0.965, h) * smoothstep(0.12, 0.0, length(f)) * max(0.0, sin(uTime * (1.5 + h * 3.0) + h * 40.0));
+      // Soft patches of lime and deep green along the dunes, using the sand's existing grain.
+      float grass = smoothstep(0.025, 0.18, vColor.g - vColor.r);
+      float meadow = smoothstep(0.22, 0.74, grain.r * 0.62 + grain.g * 0.38);
+      outgoingLight *= mix(vec3(1.0), mix(vec3(0.69, 0.85, 0.8), vec3(1.17, 1.08, 0.86), meadow), grass);
+      float tw = step(0.965, h) * (1.0 - smoothstep(0.0, 0.12, length(f))) * max(0.0, sin(uTime * (1.5 + h * 3.0) + h * 40.0));
       outgoingLight = mix(outgoingLight, vec3(1.0), tw * sandy * (1.0 - cs) * 0.9);`
           : ''
       }

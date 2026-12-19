@@ -906,18 +906,18 @@ export class SametIsland implements World3D {
     this.rig.setCine(cine)
     this.rig.update(dt)
     this.bars.update(dt, film)
-    if ((this.cullT -= dt) <= 0 || (film && this.filmBeat !== this.films.now?.beat)) {
-      // (A film's cut can jump a beach away: the plants there come back at once.)
-      this.filmBeat = this.films.now?.beat ?? null
-      this.cullT = 0.25
-      const c = this.rig.camera.position
-      this.isl.cull(c.x, c.z, CAM.far)
-    }
     // See through whatever stands between the camera and her (or her ride, or what a film looks at).
     SEE.uEye.value.copy(this.rig.camera.position)
     if (cine) SEE.uFocus.value.copy(cine.look)
     else if (this.mode === 'ski') SEE.uFocus.value.set(this.d.x, 0.8, this.d.z)
     else SEE.uFocus.value.set(k.x, k.y + 0.7, k.z)
+    if ((this.cullT -= dt) <= 0 || (film && this.filmBeat !== this.films.now?.beat)) {
+      // (A film's cut can jump a beach away: the plants there come back at once.)
+      this.filmBeat = this.films.now?.beat ?? null
+      this.cullT = 0.25
+      const c = this.rig.camera.position
+      this.isl.cull(c.x, c.z, CAM.far, SEE.uFocus.value)
+    }
     this.drawBubble(dt)
     this.leaveStep()
     // Nothing touched for a while with a firefly still to find and none on this beach: the top-right button glows.
@@ -2767,8 +2767,8 @@ export class SametIsland implements World3D {
       sfx.flute()
       this.tailT = 0
       if (firstTime('samet-fact-mermaid')) this.events.say?.(L.samet.trip.facts.mermaid)
-      const m = this.props.saikaew.mermaid.position
-      this.spray.burst(m.x + 1.4, 0.4, m.z + 1.5, 16, 1.6, 2.6, 0.15)
+      const tip = this.props.saikaew.tail.localToWorld(new Vector3(0, 0, 0.65))
+      this.spray.burst(tip.x, 0.4, tip.z, 16, 1.6, 2.6, 0.15)
       return
     }
     if (id === 'bell') {
@@ -3318,7 +3318,7 @@ export class SametIsland implements World3D {
     const [sx, sy, sz] = [sun.x, sun.y, sun.z]
     const eye = SEE.uEye.value.clone()
     const focus = SEE.uFocus.value.clone()
-    this.isl.cull(cam.position.x, cam.position.z, CAM.far)
+    this.isl.cull(cam.position.x, cam.position.z, CAM.far, m.at)
     this.lights.follow(m.at.x, 0, m.at.z)
     SEE.uEye.value.copy(cam.position)
     SEE.uFocus.value.set(m.at.x, y - 3, m.at.z)
@@ -3328,7 +3328,7 @@ export class SametIsland implements World3D {
     SEE.uEye.value.copy(eye)
     SEE.uFocus.value.copy(focus)
     const c = this.rig.camera.position
-    this.isl.cull(c.x, c.z, CAM.far)
+    this.isl.cull(c.x, c.z, CAM.far, focus)
     if (!this.picsLeft?.length) {
       this.picsLeft = null
       this.events.pictures?.(this.pics)
