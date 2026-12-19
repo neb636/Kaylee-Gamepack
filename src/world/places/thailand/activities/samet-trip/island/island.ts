@@ -1394,15 +1394,16 @@ export class SametIsland implements World3D {
         let ux = dx / d
         let uz = dz / d
         const probe = 0.55
-        // Heading for the beach counters, a diagonal probe can land on the wide
-        // ramp even though the next short step still hits the last bit of rail.
-        // Follow the rail down to the opening until both steps clear it.
-        if (this.deckOn >= 0) {
-          const { n } = this.props.decks[this.deckOn]
-          if (ux * n.x + uz * n.z < 0 &&
-              (!this.deckOk(k.x + ux * 0.05, k.z + uz * 0.05, this.deckOn) ||
-               !this.deckOk(k.x + ux * probe, k.z + uz * probe, this.deckOn)) &&
-              this.free(k.x - n.x * probe, k.z - n.z * probe)) {
+        // Follow the pier or jetty rail toward shore. Use the width under her
+        // feet: a diagonal probe can reach the wider ramp while a shorter
+        // frame's step still hits the last post. The resort has inset stairs.
+        const deck = this.props.decks[this.deckOn]
+        if (deck && (deck.rw ?? deck.hw) >= deck.hw) {
+          const { n, t } = deck
+          const v = (k.x - deck.x) * n.x + (k.z - deck.z) * n.z
+          const width = v < -deck.hd ? deck.rw ?? deck.hw : deck.hw
+          const across = (k.x + ux * probe - deck.x) * t.x + (k.z + uz * probe - deck.z) * t.z
+          if (ux * n.x + uz * n.z < 0 && Math.abs(across) > width && this.free(k.x - n.x * probe, k.z - n.z * probe)) {
             ux = -n.x
             uz = -n.z
           }
