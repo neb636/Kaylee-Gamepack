@@ -93,6 +93,9 @@ pose (lean, settle); never jump between poses in one frame.
   `ear` for the floppy ears and eye patch, and `dark` for the nose. The curled tail is white.
   Use `open: true` for the tongue-out grin.
   The large brown eyes and short brows are on the racer's look. Other puppies keep their existing build.
+- **Nan's race spectator** (`cup-crowd-3`) uses `species: 'monkey', sculpted: true` in `goldenMonkey.ts`.
+  The heart-shaped face, palms and soles take their peach tint from `ear`. The eyes use the shared monkey
+  style with a lower gaze on this look. The tail curls up on the left to keep the waving hand clear.
 - **Curly is the default 3D panda** (`panda.ts`). Set `species: 'panda'` on a look for the
   wide cheeks, brown eyes, cupped ears, shoulder band and paws on hip pivots. Use `fur` for the coat, `light` for
   the muzzle, belly and tail, `dark` for the patches and limbs, and `ear` for the inner ears. Leave out `outfit` to
