@@ -1,0 +1,65 @@
+{
+  "title": "The labs, rebuilt for your phone",
+  "checkIn": "fix",
+  "kaylee": "Nothing changes for her. This is your lab (Characters, Camera, Feel, Dialogue), rebuilt so it works with a thumb: the controls are a sheet under the stage, the cast is a wall of portraits, and you can filter it by species, who they are, how they're made, voice and what they wear, on top of country and scene.",
+  "questions": [
+    "Filters are scene, species, who, made as, voice and wears. Anything else you want to filter by?",
+    "The tool buttons (select, pan, look) are gone: drag turns, two fingers zoom and move. Miss any of them?"
+  ],
+  "scenes": false,
+  "links": [
+    {
+      "label": "Characters",
+      "hash": "#/world/characters/agong"
+    },
+    {
+      "label": "Family foxes (a filtered link)",
+      "hash": "#/world/characters/gan?species=fox&role=family"
+    },
+    {
+      "label": "Feel lab on the bike",
+      "hash": "#/world/canada/bike?feel=1"
+    },
+    {
+      "label": "Camera lab on the Thailand map",
+      "hash": "#/world/thailand?cam=1"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "Characters on a phone",
+      "after": "pics/characters-phone.jpg",
+      "caption": "The cast was behind a small icon. Now it's the first tab, with portraits."
+    },
+    {
+      "title": "Filters",
+      "after": "pics/filters.jpg",
+      "caption": "Each chip says how many it would show. Picks go into the link."
+    },
+    {
+      "title": "Characters on an upright iPad",
+      "after": "pics/characters-ipad.jpg",
+      "caption": "The same sheet, more portraits across."
+    },
+    {
+      "title": "Characters on the Mac",
+      "after": "pics/characters-desk.jpg",
+      "caption": "Cast on the left, five tabs on the right."
+    },
+    {
+      "title": "A lineup on the Mac",
+      "after": "pics/lineup-desk.jpg",
+      "caption": "Line up, then tap who stands on stage."
+    },
+    {
+      "title": "Camera lab on a phone",
+      "after": "pics/camera-phone.jpg",
+      "caption": "The panel used to cover the game. Now the game sits whole above it."
+    },
+    {
+      "title": "Feel lab on a phone",
+      "after": "pics/feel-phone.jpg",
+      "caption": "Pull the sheet down to play. The knob you touched last stays under your thumb."
+    }
+  ]
+}
