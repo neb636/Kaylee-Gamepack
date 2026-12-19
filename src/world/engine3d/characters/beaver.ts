@@ -1,24 +1,6 @@
 // The beaver's markings follow the toy's surfaces, including the bent paddle.
-import { BufferGeometry, Float32BufferAttribute, RingGeometry, Vector3 } from 'three'
+import { BufferGeometry, Float32BufferAttribute } from 'three'
 import { bake, P, type V3 } from '../geo'
-
-export function bellyPatch(height: number, width: number, depth: number, color: string) {
-  const patch = new RingGeometry(0, 1, 48, 12)
-  const pos = patch.attributes.position
-  const normals = patch.attributes.normal
-  const n = new Vector3()
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i) * 0.10
-    const y = 0.314 + pos.getY(i) * 0.111
-    // Front of the torso capsule, including the round ends above and below its cylinder.
-    const dy = y - Math.max(0.29, Math.min(0.39, y))
-    const z = Math.sqrt(0.155 ** 2 - x * x - dy * dy)
-    pos.setXYZ(i, height * width * x, height * y, height * depth * (z + 0.0015))
-    n.set(x / width, dy, z / depth).normalize()
-    normals.setXYZ(i, n.x, n.y, n.z)
-  }
-  return bake(patch, color, {}, true)
-}
 
 export function beaverTail(height: number, root: V3, color: string) {
   // A flattened ovoid swept from the rump to a raised, rounded tip. Rolling its

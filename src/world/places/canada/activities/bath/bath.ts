@@ -629,7 +629,7 @@ export class BubbleBathWorld implements World3D {
     this.ray.setFromCamera(ndc, this.rig.camera)
     // (The rig's head and body are groups of meshes: the ray needs the meshes themselves.)
     const mapleParts: Object3D[] = []
-    for (const g of [this.maple.rig.head.children[0], this.maple.rig.body.children[0]]) g?.traverse((o) => void ((o as Mesh).isMesh && mapleParts.push(o)))
+    for (const g of [this.maple.rig.head.children[0], this.maple.rig.body.children[0], this.maple.rig.legL, this.maple.rig.legR]) g?.traverse((o) => void ((o as Mesh).isMesh && mapleParts.push(o)))
     const hits = this.ray.intersectObjects([...this.coat.meshes, ...mapleParts], false)
     const h = hits[0]
     if (!h || !h.face) return null
