@@ -1,7 +1,7 @@
 {
-  "title": "Koh Samet, up close",
+  "title": "Koh Samet’s original trees",
   "checkIn": "fix",
-  "kaylee": "She can ring the bell under a thatched roof, shake pink petals from a bush and make the mermaid flick her tail.",
+  "kaylee": "The original palm fronds and rounded treetops are back. She can still shake pink petals from the bushes and ring the bell at the new thatched hut.",
   "questions": [],
   "scenes": [
     {
@@ -24,6 +24,16 @@
     }
   ],
   "pictures": [
+    {
+      "title": "Coconut palms",
+      "before": "pics/palm-before.jpg",
+      "after": "pics/palm-after.jpg"
+    },
+    {
+      "title": "Samet trees",
+      "before": "pics/grove-before.jpg",
+      "after": "pics/grove-after.jpg"
+    },
     {
       "title": "Na Dan pier shops",
       "before": "pics/shops-before.jpg",
