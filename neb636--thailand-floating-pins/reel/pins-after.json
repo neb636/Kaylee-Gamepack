@@ -12,14 +12,14 @@
       "name": "Thailand hub map",
       "where": "#/world/thailand/hub/map",
       "seconds": 4,
-      "fps": 10.1,
+      "fps": 22.5,
       "status": "ok"
     },
     {
       "name": "Thailand hub bangkok",
       "where": "#/world/thailand/hub/bangkok",
       "seconds": 4,
-      "fps": 6.2,
+      "fps": 11.1,
       "status": "ok"
     }
   ]

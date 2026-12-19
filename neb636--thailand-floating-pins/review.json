@@ -1,7 +1,7 @@
 {
   "title": "One pink pin for Thailand",
   "checkIn": "fix",
-  "kaylee": "Look for Krabi’s pink pin on the Thailand and Bangkok maps. The friends still wave, and Bangkok keeps its little house and slide. Nan’s own map stays the same.",
+  "kaylee": "The Thailand map’s pins are 31% smaller than in the first preview. The friends still wave, and you can tap the whole destination. Bangkok and Krabi keep their sizes. Nan’s own map stays the same.",
   "questions": [],
   "scenes": [
     {
@@ -19,6 +19,12 @@
   ],
   "links": [],
   "pictures": [
+    {
+      "title": "Thailand pin size",
+      "before": "pics/larger.jpg",
+      "after": "pics/smaller.jpg",
+      "caption": "First preview and revised pins at the same iPad size."
+    },
     {
       "title": "All four stamps",
       "after": "pics/stamps.jpg",
