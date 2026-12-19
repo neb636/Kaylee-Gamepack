@@ -31,6 +31,7 @@ const WICKER = '#D9A066'
 export const FOLK: Look[] = [
   {
     species: 'monkey', sculpted: true, height: 1.05, fur: '#905233', light: '#FFCCA6', dark: '#813D2A', ear: '#F68E83',
+    outfit: { kind: 'shirt', color: '#8FC9F5' },
     eye: { color: '#82491B', width: 0.89, height: 0.94, spacing: 0.84, iris: 0.97, irisX: 0.05, pupil: 0.68, irisY: -0.23, hood: 0.17, cheek: 0.13, shine: 0.58, brow: null },
   },
   { species: 'raccoon', height: 1.05, fur: '#A9A3B8', light: '#F4F0FA', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'shirt', color: '#FBE78A' }, open: true },
@@ -236,7 +237,7 @@ export function buildScooter(i: number, bag: Bag): Local {
   const look = FOLK[i % FOLK.length]
   const rider = sit(body, look, [0, 0.86, -0.12], 'bar', bag, i % 2 ? 1 : -1)
   if (look.species === 'monkey' && look.sculpted) {
-    rider.grip = { pitch: -2.03, spread: 0.35, reach: 1.57, lift: 1.86 }
+    rider.grip = { pitch: -2.08, spread: 0.32, reach: 2.42, lift: 1.54 }
     const { root, body, head, legL, legR, tail } = rider.rig
     // Sit astride the front of the cushion, leaning into the bar with the head upright.
     root.position.set(0, 0.72, -0.063)

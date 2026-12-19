@@ -4,6 +4,7 @@ import { P, sculpt, tint, type V3 } from '../geo'
 import type { SpeciesKit } from './kit'
 import type { Look } from './look'
 import { skin } from './otter'
+import { roundClothes, roundCoat } from './roundCoat'
 
 const { smoothstep } = MathUtils
 const bell = (x: number) => Math.exp(-x * x)
@@ -70,7 +71,7 @@ function ear({ light, ear = light }: Look, side: number) {
     const r = Math.hypot(x / 0.357, y / 0.373)
     const inside = smoothstep(z, -0.03, 0.024) * (1 - smoothstep(r, 0.49, 0.85))
     return new Color(light).lerp(rose, inside).multiplyScalar(0.96 - 0.24 * inside * smoothstep(y, -0.12, 0.19))
-  }).rotateY(0.44 * side).translate(side * 1.093, -0.19, 0.087)
+  }).scale(0.84, 0.84, 0.84).rotateY(0.44 * side).translate(side * 1.068, -0.19, 0.087)
 }
 
 const head: SpeciesKit['head'] = (look, { R, headY }) => {
@@ -108,17 +109,15 @@ const head: SpeciesKit['head'] = (look, { R, headY }) => {
   }
 }
 
-const body: SpeciesKit['body'] = ({ height: H, fur, light }, round) => {
-  const coat = sculpt(fur, 48, p => {
-    const w = 0.16 * (1 - 0.255 * p.y + 0.23 * p.y ** 2)
-    p.set(p.x * w, 0.343 + 0.223 * p.y, 0.94 * p.z * w + 0.013)
-  })
+const body: SpeciesKit['body'] = (look, round) => {
+  const { height: H, fur, light } = look
+  const coat = roundCoat.body(look, round)
+  // Feather the cream belly across the shared coat, including under the shirt.
   const cream = new Color(light).lerp(new Color('#FFF1CC'), 0.57)
-  tint(coat, (x, y, z) => {
-    const bib = Math.hypot(x / 0.138, (y - 0.36) / 0.208)
-    return new Color(fur).lerp(cream, 0.8 * smoothstep(z, 0, 0.09) * (1 - smoothstep(bib, 0.66, 1.04)))
-      .multiplyScalar(1 - 0.27 * smoothstep(y, 0.415, 0.526))
-  }).scale(...round).scale(H, H, H)
+  tint(coat.outlined[0], (x, y, z) => {
+    const bib = Math.hypot(x / (H * round[0] * 0.139), (y / H - 0.34) / 0.21)
+    return new Color(fur).lerp(cream, smoothstep(z / (H * round[2]), 0, 0.08) * (1 - smoothstep(bib, 0.68, 1)))
+  })
 
   // A tapering curl, with the tip just visible to one side.
   const root: V3 = [0, 0.224, -0.096 * round[2]]
@@ -140,45 +139,7 @@ const body: SpeciesKit['body'] = ({ height: H, fur, light }, round) => {
     })
   })
   const tail = [skin(rings, () => fur).scale(H, H, H)]
-  return { outlined: [coat], tail, tailRoot: [0, root[1] * H, root[2] * H] }
-}
-
-// A bent elbow and a palm with four little fingers curled round toward the body.
-const arm: SpeciesKit['arm'] = ({ height: H, fur, light }, s) => {
-  const limb = sculpt(fur, 36, p => {
-    const t = (1 - p.y) / 2
-    const r = 0.064 * (1.06 + 0.45 * p.y ** 2)
-    p.set(r * p.x + s * (0.089 * t - 0.02 + 0.019 * Math.sin(Math.PI * t)), 0.061 - 0.311 * t, p.z * r + 0.055 * t ** 3)
-  })
-  tint(limb, (_, y) => new Color(fur).multiplyScalar(0.83 + 0.34 * smoothstep(-y, 0.05, 0.23)))
-  const hand = sculpt(light, 48, p => {
-    const grooves = bell((Math.abs(p.x) - 0.465) / 0.088) + bell(p.x / 0.089)
-    const bend = grooves * smoothstep(-p.y, -0.24, 0.71)
-    p.set(0.064 * p.x + s * 0.068, -0.246 + 0.059 * p.y + 0.006 * bend, 0.064 + 0.059 * p.z - 0.006 * bend)
-  })
-  const thumb = P.sphere(0.03, light, { at: [s * 0.02, -0.24, 0.078], scale: [0.76, 1.35, 0.95], rot: [0.3, 0, s * 0.29] }, 24)
-  const outlined = [limb, hand, thumb]
-  for (const g of outlined) g.scale(H, H, H)
-  return { outlined }
-}
-
-const leg: SpeciesKit['leg'] = ({ height: H, fur, light, chub = 1 }, s) => {
-  const x = s * 0.083 * chub
-  const limb = sculpt(fur, 36, p => {
-    const w = 0.071 * (1 + 0.12 * p.y + 0.55 * p.y ** 2)
-    p.set(x + w * p.x, 0.155 + 0.129 * p.y, 0.013 + w * p.z)
-  })
-  const foot = sculpt(light, 40, p => {
-    const w = 0.067 * (1 + 0.17 * p.z)
-    p.set(x + w * p.x, 0.048 + 0.055 * p.y + 0.007 * p.y ** 2, 0.038 + 0.093 * p.z)
-  })
-  const outlined = [limb, foot]
-  for (const i of [-1.5, -0.5, 0.5, 1.5]) {
-    const r = 0.021 - s * i * 0.002
-    outlined.push(P.sphere(r, light, { at: [x + i * 0.029, 0.038, 0.121 - 0.009 * i * i], scale: [1, 1.23, 1.34] }, 20))
-  }
-  for (const g of outlined) g.scale(H, H, H)
-  return { pivot: [x * H, 0.21 * H, 0.013 * H], outlined }
+  return { ...coat, tail, tailRoot: [0, root[1] * H, root[2] * H] }
 }
 
 export const monkeyKit: SpeciesKit = {
@@ -186,13 +147,14 @@ export const monkeyKit: SpeciesKit = {
     const R = 0.251 * H
     const headY = 0.952 * R
     return {
-      H, R, headY, shoulder: [0.134 * H * chub, 0.446 * H, 0.008 * H],
+      H, R, headY, shoulder: [0.137 * H * chub, 0.448 * H, 0],
       eyeX: 0.45 * R * eye.spacing, eyeY: (eye.y - 0.022) * R, eyeSize: 0.212 * R, lift: 0,
       on: (x, y, lift = 0) => [x, headY + y, front(x / R, y / R) * R + lift],
       turnTo: x => [0, Math.asin(MathUtils.clamp(x / R, -1, 1)), 0],
     }
   },
-  head, body, arm, leg,
-  wave: { lift: 1.53, flap: 0.26 },
+  head, body, arm: roundCoat.arm, leg: roundCoat.leg,
+  clothes: roundClothes('monkey'),
+  wave: { lift: 1.32, flap: 0.26 },
   armLiftScale: 0.68,
 }

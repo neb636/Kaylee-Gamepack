@@ -95,7 +95,9 @@ pose (lean, settle); never jump between poses in one frame.
   The large brown eyes and short brows are on the racer's look. Other puppies keep their existing build.
 - **Scooter rider 1** uses `species: 'monkey', sculpted: true` in `monkey.ts`. The peach mask and
   muzzle share one surface. The rider's look sets the brown eyes and leaves off the brows.
-  The scooter adds the helmet and fits the hands to the grips. Other monkeys keep the standard rig.
+  The body and paws use `roundCoat`. The blue shirt and sleeves come from the rider's `outfit` in
+  `trip/vehicles/locals.ts`. Omit it for the bare monkey with a cream belly and curled tail.
+  The scooter adds the helmet and fits the paws to the grips. Other monkeys keep the standard rig.
 - **Curly is the default 3D panda** (`panda.ts`). Set `species: 'panda'` on a look for the
   wide cheeks, brown eyes, cupped ears, shoulder band and paws on hip pivots. Use `fur` for the coat, `light` for
   the muzzle, belly and tail, `dark` for the patches and limbs, and `ear` for the inner ears. Leave out `outfit` to
