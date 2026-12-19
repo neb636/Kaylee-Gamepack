@@ -1,8 +1,0 @@
-{
-  "title": "Scooter rider 1",
-  "checkIn": "fix",
-  "kaylee": "The monkey in gold waves hello as he rides by. Look for his peach ears under the pink helmet.",
-  "questions": [],
-  "scenes": [{"label":"Wave on the street","hash":"#/world/thailand/hub/street"}],
-  "links": [{"label":"Turn the rider","hash":"#/world/characters/road-rider-1"}, {"label":"Look at his face","hash":"#/world/characters/road-rider-1?shot=face&zoom=1.25"}]
-}
