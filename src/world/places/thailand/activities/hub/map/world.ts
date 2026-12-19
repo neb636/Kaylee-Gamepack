@@ -106,8 +106,8 @@ export class ThaiMapWorld implements World3D {
   private touches = 0
   private anchorEls = new Map<string, HTMLElement>()
   private raycaster = new Raycaster()
-  /** Frame the tray up to the northern friend’s torso, leaving room for its head in the sky. */
-  private board = trayBox(toX(BOARD.lon1) - toX(BOARD.lon0), toZ(BOARD.lat0) - toZ(BOARD.lat1), LEVEL.paper + 0.1, LEVEL.thai + PIN_LIFT.nan + PIN_HEIGHT * 0.7)
+  /** Frame the tray and the northernmost pin together. */
+  private board = trayBox(toX(BOARD.lon1) - toX(BOARD.lon0), toZ(BOARD.lat0) - toZ(BOARD.lat1), LEVEL.paper + 0.1, LEVEL.thai + PIN_LIFT.nan + PIN_HEIGHT)
   private overview: Shot = { center: this.board.center.clone(), half: this.board.half.clone(), yaw: -6, pitch: 54, maxDist: 200, objectFit: 'contain', roam: MAP_ROAM }
   private close: Shot = { center: new Vector3(), half: new Vector3(1.7, 0.8, 1.7), yaw: -6, pitch: 46, maxDist: 200 }
   private picked: Place | null = null

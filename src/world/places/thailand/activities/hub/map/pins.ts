@@ -29,7 +29,7 @@ const FRIENDS: Record<PinId, Look> = {
   nan: RIVAL_LOOKS.moon,
   samet: JETSKI_MAN,
 }
-const SIZE = 4.2
+const SIZE = 2.9
 const TALL = 0.24
 export const PIN_HEIGHT = SIZE * (PIN.deck + TALL * 1.22)
 
@@ -45,7 +45,7 @@ export function buildPin(id: PinId, bag: Bag, phase: number): PinToy {
   return {
     root,
     head: PIN_HEIGHT,
-    wide: SIZE * PIN.diameter,
+    wide: Math.max(1.26, SIZE * PIN.diameter), // Keep the generous hit area as the board zooms in.
     update(t, pitch) {
       rig.armR.rotation.x = cheeks ? -0.35 : 0
       rig.armR.rotation.z = (cheeks ? 1.35 : 2.5) + Math.sin(t * 8 + phase) * 0.32
