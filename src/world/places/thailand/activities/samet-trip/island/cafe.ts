@@ -7,10 +7,11 @@ import { FaceLife } from '../../../../../engine3d/characters/face'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../engine3d/geo'
 import { drink, type Drink } from './kiosks'
-import { BEACH_BAR } from './layout'
+import { BEACH_BAR, type XZ } from './layout'
 import { islandSfx as sfx } from './sounds'
 
 const front = BEACH_BAR.depth / 2
+const normal = { x: Math.sin(BEACH_BAR.face), z: Math.cos(BEACH_BAR.face) }
 const menuX = { coffee: -1.72, juice: 1.72 }
 const serveTime = 1.9
 const holdTime = 9
@@ -63,6 +64,34 @@ export class Cafe {
     scene.add(this.coin, this.cups.coffee, this.cups.juice)
     this.counter.localToWorld(this.till.set(0, 1.25, front + 0.23))
     this.counter.localToWorld(this.mat.set(0, 0, front + 2.4))
+  }
+
+  // Work in the rotated stall's frame. The entire front of the counter is usable,
+  // including the ends by the drinks, but never the back or sides of the shop.
+  private across(p: XZ) {
+    return (p.x - this.mat.x) * normal.z - (p.z - this.mat.z) * normal.x
+  }
+
+  private depth(p: XZ) {
+    return (p.x - this.mat.x) * normal.x + (p.z - this.mat.z) * normal.z
+  }
+
+  inReach(p: XZ) {
+    const d = this.depth(p)
+    return d >= -2.4 && d <= 0.65 && Math.abs(this.across(p)) <= BEACH_BAR.width / 2
+  }
+
+  /** A finger pointing through the counter should stop her. Let her walk along it or away. */
+  towardCounter(from: XZ, to: XZ) {
+    const start = this.depth(from), end = this.depth(to)
+    if (end >= start || end > -1) return false
+    const x = this.across(from)
+    const t = Math.min(1, (start + 2.4) / (start - end))
+    return Math.abs(x + (this.across(to) - x) * t) <= BEACH_BAR.width / 2
+  }
+
+  beside(p: XZ, side: number): XZ {
+    return { x: p.x + normal.z * side + normal.x, z: p.z - normal.x * side + normal.z }
   }
 
   target(kind: Drink | 'cafe-sign', out: Vector3) {

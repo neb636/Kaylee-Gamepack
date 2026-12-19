@@ -342,7 +342,7 @@ export class SametIsland implements World3D {
   private gain = { x: 0, z: 0, best: Infinity, t: 0 }
 
   // ---- Her finger.
-  private finger: { x: number; y: number; id?: string; leading: boolean; moved: boolean; at: number } | null = null
+  private finger: { x: number; y: number; id?: string; ordered?: boolean; leading: boolean; moved: boolean; at: number } | null = null
   /** The finger that just lifted led her (a drag, or held long enough): the thing under it gets no poke. */
   private ledOff = false
   private target: Vector3 | null = null
@@ -843,10 +843,17 @@ export class SametIsland implements World3D {
     // A finger held still is still playing (no hint while she holds it down).
     if (this.finger || film) this.lastTouch = t
     // A finger held on something leads her like a finger held on the sand (a quick tap still pokes it).
-    if (this.finger && !this.finger.leading && t - this.finger.at > WALK.holdLeads) {
-      this.finger.leading = true
-      this.target = null
-      this.walkTo = null
+    const finger = this.finger
+    if (finger && !finger.leading && !finger.ordered && t - finger.at > WALK.holdLeads) {
+      // Holding a drink keeps the order, even as the camera turns toward the café.
+      if (finger.id === 'juice' || finger.id === 'coffee' || finger.id === 'cafe-sign') {
+        finger.ordered = true
+        this.poke(finger.id)
+      } else {
+        finger.leading = true
+        this.target = null
+        this.walkTo = null
+      }
     }
     if (film) this.kaylee.steer(0, 0, 0, this.free)
     else if (this.mode === 'walk') this.lead(dt)
@@ -1378,9 +1385,13 @@ export class SametIsland implements World3D {
       const dz = goal.z - k.z
       const d = Math.hypot(dx, dz)
       this.aimDist = d
-      if (d < WALK.stopNear) {
+      const cafe = this.props.cafe
+      const ordering = this.walkTo?.id === 'coffee' || this.walkTo?.id === 'juice'
+      const counter = cafe.inReach(k) && (ordering || (!this.walkTo && cafe.towardCounter(k, goal)))
+      if (counter || (!ordering && d < WALK.stopNear)) {
         this.kaylee.steer(0, 0, 0, this.free)
-        if (!this.finger) {
+        if (counter) this.kaylee.face(BEACH_BAR.face + Math.PI)
+        if (!this.finger || counter) {
           this.target = null
           this.arrive()
         }
@@ -1837,6 +1848,7 @@ export class SametIsland implements World3D {
     // Side by side, the way the camera looks at them (at the water's edge they wait together).
     const rx = -Math.cos(this.camYaw)
     const rz = Math.sin(this.camYaw)
+    const atCafe = this.mode === 'walk' && this.props.cafe.inReach(k) && !this.kaylee.steering
     let placed: XZ | null = null
     for (const f of [this.nick, this.ji]) {
       const m = f.m
@@ -1862,6 +1874,12 @@ export class SametIsland implements World3D {
         const q = { x: this.edge.x + rx * a, z: this.edge.z + rz * a }
         goal = this.standable(q.x, q.z) ? q : this.edge
       } else goal = this.familyGoal(f, k, goal, dt)
+      // A trail that doubles back at the counter would pull them into the shop.
+      // Give them stable places behind her, reached by the usual collision-checked route.
+      if (atCafe) {
+        const beside = this.props.cafe.beside(k, f === this.nick ? -1.55 : 1.55)
+        if (fine(beside)) goal = beside
+      }
       // Never on top of her, or of each other.
       const away = (o: XZ, gap: number) => {
         const ax = goal.x - o.x
@@ -2038,7 +2056,7 @@ export class SametIsland implements World3D {
       f.shadow.position.set(r.position.x, g + 0.03, r.position.z)
       // When she stops for a while on a beach: Dad lies down on the sand, Mom watches her.
       const beach = this.surface === 'sand' || this.surface === 'wet'
-      f.lie += ((f === this.nick && idle && beach && dGoal < 1 && this.props.cafe.order !== 'coffee' ? 1 : 0) - f.lie) * damp(dt, 1.5)
+      f.lie += ((f === this.nick && !atCafe && idle && beach && dGoal < 1 && this.props.cafe.order !== 'coffee' ? 1 : 0) - f.lie) * damp(dt, 1.5)
       if (f === this.nick) {
         if (f.lie > 0.6 && m.pose !== 'lie') m.setPose('lie')
         if (f.lie < 0.4 && m.pose === 'lie') {
@@ -2684,7 +2702,7 @@ export class SametIsland implements World3D {
   pointerUp() {
     if (this.mode === 'ski') this.d.release()
     const f = this.finger
-    this.ledOff = !!f?.id && f.leading && (f.moved || this.time - f.at >= WALK.tapUpTo)
+    this.ledOff = !!f?.ordered || (!!f?.id && f.leading && (f.moved || this.time - f.at >= WALK.tapUpTo))
     this.finger = null
   }
 
@@ -2780,10 +2798,14 @@ export class SametIsland implements World3D {
     if (id === 'coffee' || id === 'juice') {
       const cafe = this.props.cafe
       if (this.mode !== 'walk') return
-      if (!near(cafe.mat.x, cafe.mat.z, 4)) {
+      if (!cafe.inReach(k)) {
         sfx.ding()
         return this.goTo(id, cafe.mat.x, cafe.mat.z, 0)
       }
+      this.target = null
+      this.walkTo = null
+      this.kaylee.steer(0, 0, 0, this.free)
+      this.kaylee.face(BEACH_BAR.face + Math.PI)
       if (id === 'coffee') {
         this.nick.lie = 0
         if (this.nick.m.pose === 'lie') this.nick.m.setPose('stand')

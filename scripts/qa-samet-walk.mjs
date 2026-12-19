@@ -21,8 +21,8 @@ const FRAMES_FILE = path.join(dir, 'frames.json')
 
 // Each walk: where she lands and the points (beach, u along the sand, v out to sea) the finger leads her through.
 const WALKS = [
-  // Off the pier twice: the last post can catch her on a diagonal step onto the wider ticket-booth ramp.
-  { name: 'tickets', at: 'nadan', pts: [['nadan', -4, 2], ['nadan', -4, -8.5], ['nadan', -4, -4], ['nadan', -4, 10], ['nadan', -4, -8.5]] },
+  // Off the pier twice: the last post can catch her on a diagonal step onto the wider pier ramp. Walk round the parked taxi to the ticket window.
+  { name: 'tickets', at: 'nadan', pts: [['nadan', -4, 2], ['nadan', -4, -8.5], ['nadan', -4, -4], ['nadan', -4, 10], ['nadan', -4, -8.5], ['nadan', -1, -2], ['nadan', 8, -2], ['nadan', 10, -5.6]] },
   { name: 'snorkel-stand', at: 'wongduan', flags: 'snorkel', pts: [['wongduan', -4, -4], ['wongduan', -4, 9], ['wongduan', -4, -5], ['wongduan', -1, -3], ['wongduan', 8, -3], ['wongduan', 9, -8.5]] },
   { name: 'cafe', at: 'saikaew', pts: [['saikaew', -12, -3], ['saikaew', -21, -3], ['saikaew', -24, -8.5], ['saikaew', -24, -3], ['saikaew', -7, -3]] },
   { name: 'pier', at: 'nadan', pts: [['nadan', 6, -6], ['nadan', -4, -6], ['nadan', -4, 4], ['nadan', -4, 22], ['nadan', -4, 8], ['nadan', -4, -7], ['nadan', 8, -8]] },

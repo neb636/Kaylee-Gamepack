@@ -382,7 +382,7 @@ export const JETTY = { u: -4, from: -1, to: 11, w: 3.2 }
 export const SPEEDBOAT_DOCK = { u: -4 - PIER.w / 2 - 1.9, v: 22 }
 
 // Beach coordinates. Leave the foot of the ramp clear and angle the counters toward arriving visitors.
-export const TICKET_BOOTH = { u: -3.7, v: -12.3, width: 5, depth: 2.8 }
+export const TICKET_BOOTH = { u: 10.8, v: -9.4, width: 5, depth: 2.8 }
 export const SNORKEL_HUT = { u: 8.8, v: -12.3, width: 4.6, depth: 2.8 }
 
 /** Where she stands on arrival at each spot (a few meters up the sand, looking out to sea). */
@@ -438,7 +438,7 @@ export interface Poke {
 const pokes: Poke[] = []
 const add = (kind: PokeKind, p: XZ) => pokes.push({ id: `${kind}:${pokes.filter((q) => q.kind === kind).length}`, kind, at: p })
 // Coconut palms (bonk: a coconut drops) and samet trees (the papery bark peels), at the back of the sand on each beach.
-for (const [id, us] of [['saikaew', [-20, 4, 26]], ['hinkhok', [-6, 6]], ['phai', [-3, 5]], ['wongduan', [-8, 3.8]], ['prao', [-4, 6]], ['nadan', [8]], ['aonoina', [-3, 4]]] as const)
+for (const [id, us] of [['saikaew', [-20, 4, 26]], ['hinkhok', [-6, 6]], ['phai', [-3, 5]], ['wongduan', [-8, 3.8]], ['prao', [-4, 6]], ['nadan', [16]], ['aonoina', [-3, 4]]] as const)
   for (const u of us) add('palm', at(FRAMES[id], u, id === 'saikaew' ? -12.5 : -11.5))
 // (Ao Prao's stands beside the resort deck's end, clear of its steps.)
 for (const [id, u] of [['saikaew', -5], ['hinkhok', 0], ['prao', 15.5], ['wongduan', 1]] as const) add('samet', at(FRAMES[id], u, -13.5))
