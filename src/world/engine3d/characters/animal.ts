@@ -19,7 +19,7 @@ import { seaBirdBody, seaBirdWing } from './seaBird'
 import { expressiveMouth } from './mouth'
 import { bellyPatch, coatRadius, roundClothes, roundCoat } from './roundCoat'
 import { kitFor } from './kits'
-import { ARM_ANGLE, roundSleeve, roundTop, topRadius } from './roundBody'
+import { ARM_ANGLE, foldedHood, roundSleeve, roundTop, topRadius } from './roundBody'
 import { mooseAntler } from './moose'
 import { beaverTail } from './beaver'
 import { raccoonHead, raccoonTail } from './raccoon'
@@ -583,6 +583,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     const long = o.kind === 'shirt'
     if (fittedTop) torso.push(roundTop(o.color, H, round))
     else torso.push(P.capsule(0.163 * H, (long ? 0.1 : 0.06) * H, o.color, { at: [0, (long ? 0.35 : 0.37) * H, 0], scale: round }))
+    if (o.kind === 'hoodie') torso.push(...foldedHood(o.color, H, round))
     if (cut?.skirt && (o.skirt || o.kind === 'dress')) torso.push(...cut.skirt(o.skirt?.color ?? o.color, H, round, o.skirt?.band))
     else if (o.kind === 'dress') torso.push(frustum(0.15 * H, 0.235 * H, 0.17 * H, o.color, { at: [0, 0.235 * H, 0], scale: round }))
     if (o.shorts) torso.push(frustum(0.16 * H, 0.168 * H, 0.09 * H, o.shorts, { at: [0, 0.205 * H, 0], scale: round }))
@@ -665,7 +666,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       armPlain[side].push(...(a.plain ?? []))
       const sleeve = outfit.arm[side]
       if (o?.kind === 'blouse' && cut?.blouse && !o.lace) sleeve.push(cut.blouse.sleeve(o.color, H, s))
-      else if (fittedTop) sleeve.push(roundSleeve(o!.color, H, s))
+      else if (fittedTop) sleeve.push(roundSleeve(o!.color, H, s, o!.kind === 'hoodie'))
       else if (o) sleeve.push(P.sphere(0.068 * H, o.color, { at: [s * 0.004 * H, -0.015 * H, 0] }))
       // (The lace blouse's short sleeves have a pink edge.)
       if (o?.lace) sleeve.push(fittedTop

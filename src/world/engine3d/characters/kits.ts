@@ -10,12 +10,15 @@ import { isPandaCub, type Look } from './look'
 import { pandaKit } from './panda'
 import { ponyKit } from './pony'
 import { puppyKit } from './puppy'
+import { sametMonkeyKit } from './sametMonkey'
 import { tigerKit } from './tiger'
 
 export function kitFor(look: Look): SpeciesKit | undefined {
   switch (look.species) {
     case 'fox':
       return look.sculpted && look.foxCub ? foxCubKit : undefined
+    case 'monkey':
+      return look.sculpted ? sametMonkeyKit : undefined
     case 'tiger':
       return tigerKit
     case 'dragon':

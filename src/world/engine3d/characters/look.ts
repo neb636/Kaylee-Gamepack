@@ -149,7 +149,7 @@ export function parseEye(code: string): Partial<EyeProps> {
 }
 
 export type Species = 'unicorn' | 'panda' | 'tiger' | 'elephant' | 'fox' | 'buffalo' | 'penguin' | 'hornbill' | 'puppy' | 'pony' | 'monkey' | 'tortoise' | 'bear' | 'polarbear' | 'tern' | 'beaver' | 'moose' | 'raccoon' | 'otter' | 'sea-otter' | 'pelican' | 'gecko' | 'hen' | 'dragon'
-export type Outfit = 'tee' | 'dress' | 'polo' | 'blouse' | 'shirt'
+export type Outfit = 'tee' | 'dress' | 'polo' | 'blouse' | 'shirt' | 'hoodie'
 /** What Kaylee can wear on a trip, from her suitcase (or Mom's spare sun hat if she packed none), or at HarborLand
  *  (the vet's blue scrubs and cap, the cafe's apron and chef's hat, the barber's smock, Muay Thai's boxing gloves and red
  *  headband, the mongkhon): Avatar.wear. */
@@ -216,6 +216,7 @@ export interface Look {
    *  plates, a plastron, flippers, pebbly scales), under the rig's own clothes; without it, the plain tortoise
    *  (Grandma Taeng).
    *  A buffalo with it uses the water buffalo calf (buffaloCalf.ts). Its outfit is separate.
+   *  A monkey with it uses the Koh Samet passenger's rounded face and cupped ears.
    *  A puppy with it uses the floppy-eared pup in puppy.ts. Its ears and eye patch share the ear color.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean

@@ -111,7 +111,7 @@ const roundBlouse = {
 }
 
 export function roundClothes(name: string): SpeciesKit['clothes'] {
-  return { fitted: ['tee', 'shirt', 'blouse', 'polo', 'dress'], tailored: name, skirt: roundSkirt, blouse: roundBlouse }
+  return { fitted: ['tee', 'shirt', 'blouse', 'polo', 'dress', 'hoodie'], tailored: name, skirt: roundSkirt, blouse: roundBlouse }
 }
 
 export const roundCoat: Required<Pick<SpeciesKit, 'body' | 'arm' | 'leg'>> = {

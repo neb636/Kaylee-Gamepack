@@ -145,7 +145,15 @@ export function buildBoat(bag: Bag, stripe: string = PAL.hotpink) {
 export const SEA_FOLK: Look[] = [
   { species: 'otter', height: 1.05, fur: '#B8805A', light: '#FBE9D0', dark: '#5E3A30', paws: '#8C5A40', ear: '#E8A58E', outfit: { kind: 'tee', color: '#FF9AC8', shorts: '#6FD6CE' }, extras: ['sunhat'], lashes: true },
   { species: 'raccoon', height: 1.05, fur: '#A9A3B8', light: '#F4F0FA', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'shirt', color: '#8FD3FF' }, extras: ['sunglasses'], open: true },
-  { species: 'monkey', height: 1.0, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'dress', color: '#FFE07A' }, lashes: true, open: true },
+  {
+    species: 'monkey', sculpted: true, height: 1.0, fur: '#995333', light: '#FFDBBB', dark: '#733533', ear: '#E99485',
+    outfit: { kind: 'hoodie', color: '#FFCA35' },
+    eye: {
+      color: '#733F24', width: 1.02, height: 0.99, spacing: 0.87, y: -0.045, iris: 1.18, pupil: 0.75,
+      irisY: -0.14, hood: 0.12, cheek: 0.02, rim: 0.5, shine: 0.74,
+      brow: { color: '#713722', gap: 1.63, length: 1, thickness: 1.1, arch: 0.37, soft: 0.12 },
+    },
+  },
   { species: 'beaver', height: 1.1, chub: 1.15, fur: '#9C6B4E', light: '#F6DCC0', dark: '#5E3E30', ear: '#FFC2B0', outfit: { kind: 'polo', color: '#9EE6B8' }, extras: ['cap'], open: true },
   { species: 'fox', sculpted: true, height: 1.0, fur: '#F29A5C', light: '#FFF1E0', dark: '#6E4A3A', ear: '#FFC2B0', outfit: { kind: 'blouse', color: '#C9B5F7' }, extras: ['sunglasses'], eye: { height: 0.71, width: 0.85, tilt: 4, brow: { gap: 1.8 } }, open: true },
   { species: 'gecko', height: 1.0, fur: '#9BDB8A', light: '#E8F8D8', dark: '#5AA06A', ear: '#FFD48A', outfit: { kind: 'tee', color: '#FFB36B' }, open: true },
@@ -161,6 +169,7 @@ interface Rider {
   /** Which arm waves (+1 right, -1 left) and when in the wave it starts. */
   arm: 1 | -1
   phase: number
+  waveLift?: number
   /** Standing at a wheel or tiller: its arms stay forward when not waving. */
   holds: boolean
 }
@@ -187,10 +196,13 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
     g.position.set(x, y, z)
     g.rotation.y = face
     rig.root.position.set(0, -hipsOf(rig), 0.12)
-    sitBack(rig, 0.5)
+    const monkey = look.species === 'monkey'
+    sitBack(rig, monkey ? 0.23 : 0.5)
+    // Feet out on the cushion and a wider wave so the hand clears the monkey's round ears.
+    if (monkey && rig.legL && rig.legR) rig.legL.rotation.x = rig.legR.rotation.x = -1.29
     g.add(rig.root)
     crew.add(g)
-    riders.push({ rig, life: new FaceLife(rig), arm: n % 3 === 1 ? -1 : 1, phase: (n * 0.37) % 1, holds: false })
+    riders.push({ rig, life: new FaceLife(rig), arm: n % 3 === 1 ? -1 : 1, phase: (n * 0.37) % 1, holds: false, waveLift: monkey ? 1.55 : undefined })
     n++
     return rig
   }
@@ -334,13 +346,14 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
         const { armL, armR, head } = r.rig
         const ease = Math.min(1, dt * 8)
         const flap = Math.sin(t * 13 + r.phase * 6) * 0.35
+        const lift = (r.waveLift ?? 2.5) + flap
         const rest = r.holds ? HOLD : -0.2
         const waveR = waving && r.arm === 1
         const waveL = waving && r.arm === -1
         armR.rotation.x += ((waveR ? -0.2 : rest) - armR.rotation.x) * ease
-        armR.rotation.z += ((waveR ? 2.5 + flap : r.holds ? 0 : -0.15) - armR.rotation.z) * ease
+        armR.rotation.z += ((waveR ? lift : r.holds ? 0 : -0.15) - armR.rotation.z) * ease
         armL.rotation.x += ((waveL ? -0.2 : rest) - armL.rotation.x) * ease
-        armL.rotation.z += ((waveL ? -2.5 - flap : r.holds ? 0 : 0.15) - armL.rotation.z) * ease
+        armL.rotation.z += ((waveL ? -lift : r.holds ? 0 : 0.15) - armL.rotation.z) * ease
         head.rotation.y = Math.sin(t * 0.5 + r.phase * 9) * 0.3
       }
     },
