@@ -445,7 +445,7 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     return g
   }
   const pier = TICKET_BOOTH, hut = SNORKEL_HUT
-  shop(at(FRAMES.nadan, pier.u, pier.v), ang(FRAMES.nadan) - 0.28, '#BDECF6', '#4199D7', 'tickets', pier.width, pier.depth)
+  shop(at(FRAMES.nadan, pier.u, pier.v), ang(FRAMES.nadan), '#BDECF6', '#4199D7', 'tickets', pier.width, pier.depth)
   const cafeShop = shop(bay(BEACH_BAR.u, BEACH_BAR.v), BEACH_BAR.face, '#FFE6CD', '#E5B260', 'cafe', BEACH_BAR.width, BEACH_BAR.depth)
   const cafe = new Cafe(bag, cafeShop, root)
   shop(at(FRAMES.phai, 10.5, -14), ang(FRAMES.phai), '#F2E9FF', '#E5B260', 'fruit', 4.4)

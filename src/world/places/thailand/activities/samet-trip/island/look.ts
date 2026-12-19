@@ -30,14 +30,14 @@ const pars = /* glsl */ `
   }
 `
 
-/** A vertex-color toon material with the look's touches (`ground`: the sand's grain and twinkles; `plants`: sway and leaf flecks). */
+/** A vertex-color toon material with the look's touches (`ground`: the sand's grain and twinkles; `plants`: sway; leaves stay one flat color). */
 export function lookMaterial(bag: Bag, o: { ground?: boolean; plants?: boolean; base?: MeshToonMaterial }) {
   const m = o.base ?? new MeshToonMaterial({ color: '#ffffff', vertexColors: true, gradientMap: toonGradient() })
   const prev = m.onBeforeCompile
   m.onBeforeCompile = (s, r) => {
     prev?.call(m, s, r)
     Object.assign(s.uniforms, LOOK)
-    if (o.plants || o.ground) s.uniforms.tIsland = { value: noiseTexture() }
+    if (o.ground) s.uniforms.tIsland = { value: noiseTexture() }
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\n${pars}`)
       .replace(
@@ -57,20 +57,12 @@ export function lookMaterial(bag: Bag, o: { ground?: boolean; plants?: boolean; 
       )
       .replace('#include <project_vertex>', '#include <project_vertex>\n  vLookW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\n${pars}\n${o.plants || o.ground ? 'uniform sampler2D tIsland;' : ''}`)
+      .replace('#include <common>', `#include <common>\n${pars}\n${o.ground ? 'uniform sampler2D tIsland;' : ''}`)
       .replace(
         '#include <opaque_fragment>',
         `{
       // Under a drifting cloud: a soft lavender shade.
       float cs = cloudShade(vLookW.xz) * uShade;
-      ${o.plants ? `
-      // Round clusters of leaves. Wrap up the canopy as well as over the top.
-      vec2 canopy = vec2(vLookW.x - 0.63 * vLookW.z, vLookW.y + 0.57 * vLookW.z);
-      vec4 specks = texture2D(tIsland, canopy * 0.29);
-      float leaves = smoothstep(0.04, 0.18, vColor.g - max(vColor.r, vColor.b));
-      float fleck = smoothstep(0.33, 0.68, specks.r * 0.62 + specks.g * 0.38);
-      outgoingLight *= mix(vec3(1.0), mix(vec3(0.53, 0.73, 0.81), vec3(1.19, 1.14, 0.93), fleck), leaves);
-      ` : ''}
       outgoingLight = mix(outgoingLight, outgoingLight * vec3(0.84, 0.82, 0.95), cs);
       ${
         o.ground

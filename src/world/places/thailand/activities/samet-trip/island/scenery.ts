@@ -70,6 +70,7 @@ export function plantShapes(parts: BufferGeometry[], offset = new Vector3()) {
 export function sametGeo(R: () => number, x: number, y: number, z: number, s: number): BufferGeometry[] {
   const out: BufferGeometry[] = []
   const tones = ['#9CC79A', '#8CBF8B', '#A9D3A0', '#93C597']
+  let tone: string | undefined
   const base = new Vector3(x, y - 0.1, z)
   const fork = base.clone().add(new Vector3((R() - 0.5) * 0.4 * s, 1.5 * s, (R() - 0.5) * 0.4 * s))
   out.push(stick(base, fork, 0.2 * s, 0.15 * s, '#EFE8DA', 7))
@@ -77,7 +78,11 @@ export function sametGeo(R: () => number, x: number, y: number, z: number, s: nu
     const a = R() * Math.PI * 2
     const tip = fork.clone().add(new Vector3(Math.sin(a) * 0.7 * s, 1.1 * s, Math.cos(a) * 0.7 * s))
     out.push(stick(fork, tip, 0.13 * s, 0.08 * s, k ? '#E4DCCB' : '#F6F1E6', 6))
-    out.push(P.sphere(s * (0.95 + R() * 0.4), tones[Math.floor(R() * tones.length)], { at: [tip.x, tip.y + 0.55 * s, tip.z], scale: [1.15, 0.72, 1.15] }, 9))
+    // (Each tree is one green. The second crown still draws its number, so the seeded forest stays where it is.)
+    const r = s * (0.95 + R() * 0.4)
+    const pick = tones[Math.floor(R() * tones.length)]
+    tone ??= pick
+    out.push(P.sphere(r, tone, { at: [tip.x, tip.y + 0.55 * s, tip.z], scale: [1.15, 0.72, 1.15] }, 9))
   }
   // Peeling bark: a few pinkish-cream flakes on the trunk.
   out.push(P.box(0.12 * s, 0.3 * s, 0.03, '#F7E3D8', { at: [x + 0.17 * s, y + 0.8 * s, z], rot: [0, 0, 0.2] }))
@@ -105,9 +110,15 @@ function pandanusGeo(R: () => number, x: number, y: number, z: number, s: number
 /** Forest: two or three round green crowns (the hills' cover). */
 function forestGeo(R: () => number, x: number, y: number, z: number, s: number): BufferGeometry[] {
   const tones = ['#5FAE63', '#6DB463', '#55A35E', '#79BD6B', '#64A95C']
-  const out = [P.sphere(s * 1.6, tones[Math.floor(R() * tones.length)], { at: [x, y + s * 1.25, z], scale: [1, 0.9, 1] }, 8)]
-  out.push(P.sphere(s * 1.1, tones[Math.floor(R() * tones.length)], { at: [x + s * 0.8, y + s * 2.1, z - s * 0.3], scale: [1, 0.9, 1] }, 8))
-  if (R() > 0.5) out.push(P.sphere(s * 0.9, tones[Math.floor(R() * tones.length)], { at: [x - s * 0.7, y + s * 1.9, z + s * 0.5], scale: [1, 0.9, 1] }, 7))
+  // Each tree is one green. The other crowns still draw their numbers, so the seeded forest stays where it is.
+  const tone = tones[Math.floor(R() * tones.length)]
+  const out = [P.sphere(s * 1.6, tone, { at: [x, y + s * 1.25, z], scale: [1, 0.9, 1] }, 8)]
+  R()
+  out.push(P.sphere(s * 1.1, tone, { at: [x + s * 0.8, y + s * 2.1, z - s * 0.3], scale: [1, 0.9, 1] }, 8))
+  if (R() > 0.5) {
+    R()
+    out.push(P.sphere(s * 0.9, tone, { at: [x - s * 0.7, y + s * 1.9, z + s * 0.5], scale: [1, 0.9, 1] }, 7))
+  }
   return out
 }
 
@@ -337,6 +348,7 @@ export function buildIsland(bag: Bag): Island {
   }
   // Keep the pokeable things' spots (and the stops) clear: those are built on their own.
   const kept = [...POKES.map((p) => ({ ...p.at, r: p.kind === 'palm' || p.kind === 'samet' ? 3 : 2.2 })), ...Object.values(STOPS).map((s) => ({ ...s.at, r: 5 }))]
+  const shops = ([[FRAMES.saikaew, BEACH_BAR], [FRAMES.wongduan, SNORKEL_HUT], [FRAMES.nadan, TICKET_BOOTH]] as const).map(([f, shop]) => at(f, shop.u, shop.v))
   const clear = (x: number, z: number) => kept.every((k) => Math.hypot(x - k.x, z - k.z) > k.r)
   const surf = (x: number, z: number) => ground.surfaceAt(x, z)
   // Generate first so rejecting one tree never shifts the seeded positions of all later ones.
@@ -425,6 +437,8 @@ export function buildIsland(bag: Bag): Island {
       // Walkable ground: tufts of grass and little flowers at the edges of the sand and along the ways (never on them).
       if ((su === 'grass' || su === 'sand') && R() < (su === 'grass' ? 0.55 : 0.12) && clear(x, z)) {
         const grass = duneGrass(R, ground, x, z, su === 'grass')
+        // (Drawn first, then dropped: a tuft left out under a counter never moves the plants seeded after it.)
+        if (shops.some((p) => Math.hypot(x - p.x, z - p.z) < 3.4)) continue
         const tile = tileAt(x, z)
         tile.grass.push(...grass)
         if (grass.length) tile.mid.push(grass[0])
