@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "samet-before",
+  "title": "Samet before",
+  "video": "samet-before.mp4",
+  "gif": "samet-before.gif",
+  "seconds": 19,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Thailand samet trip island",
+      "where": "#/world/thailand/samet-trip/island?at=nadan&counter=1",
+      "seconds": 5,
+      "fps": 36.8,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand samet trip island",
+      "where": "#/world/thailand/samet-trip/island?at=saikaew",
+      "seconds": 5,
+      "fps": 35.8,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand samet trip island",
+      "where": "#/world/thailand/samet-trip/island?at=saikaew&counter=1",
+      "seconds": 4,
+      "fps": 29.9,
+      "status": "ok"
+    }
+  ]
+}
