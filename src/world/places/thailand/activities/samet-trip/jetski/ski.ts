@@ -87,7 +87,9 @@ export function buildSki(bag: Bag, c: SkiColors = HERS): Ski {
     P.rbox(0.6, 0.2, 1.75, 0.08, c.hull, { at: [0, 0.54, -0.42] }),
     P.rbox(0.5, 0.18, 0.95, 0.09, '#3A3140', { at: [0, 0.71, 0.0] }),
     P.rbox(0.5, 0.22, 0.85, 0.1, '#3A3140', { at: [0, 0.73, -0.86] }),
-    P.box(0.05, 0.02, 1.7, c.stripe, { at: [0, 0.83, -0.43] }),
+    // (One strip per cushion, each just proud of its own top: a single strip lay in the back cushion's top face.)
+    P.box(0.05, 0.02, 0.76, c.stripe, { at: [0, 0.805, 0.0] }),
+    P.box(0.05, 0.02, 0.64, c.stripe, { at: [0, 0.845, -0.86] }),
     // The grab handle behind the seat, the swim platform's grippy mat, the jet nozzle at the back.
     P.torus(0.17, 0.035, '#3A3140', { at: [0, 0.7, -1.33], rot: [0, Math.PI / 2, 0] }, Math.PI),
     P.box(0.7, 0.02, 0.24, '#5C5468', { at: [0, 0.31, -1.42] }),

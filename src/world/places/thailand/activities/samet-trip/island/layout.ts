@@ -381,8 +381,9 @@ export const JETTY = { u: -4, from: -1, to: 11, w: 3.2 }
 /** Where the speedboat ties up beside Na Dan pier (u along the sand, v out to sea): just off the pier's side. */
 export const SPEEDBOAT_DOCK = { u: -4 - PIER.w / 2 - 1.9, v: 22 }
 
-// Beach coordinates. Leave the foot of the ramp clear and angle the counters toward arriving visitors.
-export const TICKET_BOOTH = { u: 10.5, v: -13.2, width: 5, depth: 2.8 }
+// Beach coordinates. The ticket booth stands at the head of the sand, straight ahead off the pier and square to it,
+// on flat ground beside the road: nothing between it and the ramp, and the taxi waits to one side.
+export const TICKET_BOOTH = { u: -3.2, v: -16.4, width: 5, depth: 2.8 }
 export const SNORKEL_HUT = { u: 8.8, v: -12.3, width: 4.6, depth: 2.8 }
 
 /** Where she stands on arrival at each spot (a few meters up the sand, looking out to sea). */
@@ -400,7 +401,7 @@ export function spotStart(id: SpotId, counter = false): XZ & { face: number } {
   }
   const f = FRAMES[id]
   // (Ao Prao: on the open sand, seaward of the row of chairs. Ao Wong Duan: at the water's edge, the snorkel boat in view.)
-  const p = id === 'wongduan' ? at(f, 0.6, -1.4) : at(f, id === 'saikaew' ? -6 : id === 'hinkhok' ? -7 : id === 'prao' ? -4 : 0, id === 'prao' ? -1.6 : -3)
+  const p = id === 'wongduan' ? at(f, 0.6, -1.4) : at(f, id === 'saikaew' ? -3 : id === 'hinkhok' ? -7 : id === 'prao' ? -4 : 0, id === 'prao' ? -1.6 : -3)
   return { ...p, face: Math.atan2(f.n.x, f.n.z) }
 }
 
@@ -423,8 +424,10 @@ export function taxiRoad(i: number): XZ[] {
 /** Jet skis waiting at the water's edge on every beach once the jet ski is hers. */
 export const PARKED: { id: SpotId; at: XZ; face: number }[] = (['saikaew', 'hinkhok', 'phai', 'wongduan', 'prao', 'nadan'] as const).map((id) => {
   const f = FRAMES[id]
-  // (Ao Wong Duan's waits well along the sand from the snorkel boat: its glow isn't on top of the boat's ring.)
-  const p = id === 'saikaew' ? bay(-3, 1.4) : at(f, id === 'nadan' ? 6 : id === 'wongduan' ? 10 : 4, id === 'nadan' ? 3 : 1.2)
+  // (Ao Wong Duan's waits well along the sand from the snorkel boat: its glow isn't on top of the boat's ring.
+  // Sai Kaew's sits in the middle of its stop's ring, where the ride starts: 3 m to the side, the pulsing ring cut
+  // through its hull and flickered.)
+  const p = id === 'saikaew' ? STOPS.jetski.at : at(f, id === 'nadan' ? 6 : id === 'wongduan' ? 10 : 4, id === 'nadan' ? 3 : 1.2)
   return { id, at: p, face: Math.atan2(f.n.x, f.n.z) }
 })
 
