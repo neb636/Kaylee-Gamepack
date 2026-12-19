@@ -193,6 +193,8 @@ export interface Look {
     kind: Outfit
     color: string
     shorts?: string
+    /** Contrasting crossover trim and belt on a fitted top. */
+    wrap?: string
     /** A separate skirt with a contrasting band (Yai Nak's phaa sin or the village fox's flared skirt). */
     skirt?: { color: string; band: string }
     /** A collar of lace roses in this color, trim on the sleeves and hem and a pleated front (Joy's white blouse). */
@@ -216,6 +218,7 @@ export interface Look {
    *  plates, a plastron, flippers, pebbly scales), under the rig's own clothes; without it, the plain tortoise
    *  (Grandma Taeng).
    *  A buffalo with it uses the water buffalo calf (buffaloCalf.ts). Its outfit is separate.
+   *  A monkey with it has a swept crest, cupped ears and a heart-shaped face (monkey.ts).
    *  A puppy with it uses the floppy-eared pup in puppy.ts. Its ears and eye patch share the ear color.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean

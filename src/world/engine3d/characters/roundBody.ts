@@ -1,6 +1,6 @@
 // A shirt and sleeves shared by round-bodied animals on the chibi rig.
 import { LatheGeometry, Vector2 } from 'three'
-import { bake, type V3 } from '../geo'
+import { bake, merge, P, sculpt, type V3 } from '../geo'
 
 export const ARM_ANGLE = 0.43
 
@@ -25,9 +25,24 @@ export function topRadius(y: number) {
 
 // A removable top for this rounder belly, separate from the animal. The last
 // few rings at the hem and cuffs fold back inside the fabric.
-export function roundTop(color: string, H: number, round: V3) {
+export function roundTop(color: string, H: number, round: V3, wrap?: string) {
   const top = turned(color, TOP)
-  return top.scale(H * round[0], H, H * round[2])
+  if (!wrap) return top.scale(H * round[0], H, H * round[2])
+
+  // The shorter lapel ends beneath the long one. Wrap both around the
+  // shirt's taper, then tuck the lower end into the belt.
+  const lapel = (side: number, end: number, lift: number) => sculpt(wrap, 24, p => {
+    const y = end + (0.534 - end) * (p.y + 1) / 2
+    const x = side * (y - 0.418) * 0.85 + p.x * 0.021
+    const z = Math.sqrt(Math.max(0, topRadius(y) ** 2 - x * x))
+    p.set(x, y, z + lift + 0.008 * p.z)
+  })
+  const belt = turned(wrap, [
+    [0.16, 0.289], [0.171, 0.289], [0.174, 0.295], [0.173, 0.335], [0.17, 0.339], [0.16, 0.339],
+  ])
+  const buckle = P.rbox(0.058, 0.048, 0.015, 0.007, '#FFE290', { at: [0, 0.314, 0.176] })
+  return merge([top, lapel(1, 0.413, 0.001), lapel(-1, 0.322, 0.005), belt, buckle])
+    .scale(H * round[0], H, H * round[2])
 }
 
 export function roundSleeve(color: string, H: number, s: number) {

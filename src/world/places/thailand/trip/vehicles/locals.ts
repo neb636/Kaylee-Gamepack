@@ -29,7 +29,11 @@ const WICKER = '#D9A066'
 
 /** Nan folk on the road (toy animals, nobody in the family). */
 export const FOLK: Look[] = [
-  { species: 'monkey', height: 1.05, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'tee', color: '#8FC9F5' }, open: true },
+  {
+    species: 'monkey', sculpted: true, height: 1.05, fur: '#55413D', light: '#FFCF95', dark: '#643132', ear: '#F28B70',
+    eye: { color: '#805022', width: 1.04, height: 0.93, spacing: 0.8, irisX: 0.33, pupil: 0.74, hood: 0.12, brow: null },
+    outfit: { kind: 'tee', color: '#FFB53D', wrap: '#844331' },
+  },
   { species: 'raccoon', height: 1.05, fur: '#A9A3B8', light: '#F4F0FA', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'shirt', color: '#FBE78A' }, open: true },
   { species: 'beaver', height: 1.1, chub: 1.15, fur: '#B07A55', light: '#F6DCC0', dark: '#6E4A3A', ear: '#FFC2B0', outfit: { kind: 'polo', color: '#A7EBD0' }, open: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } },
   { species: 'gecko', height: 1.0, fur: '#9BDB8A', light: '#E8F8D8', dark: '#5AA06A', ear: '#FFD48A', outfit: { kind: 'tee', color: '#FFB8D0' }, lashes: true, open: true, eye: { style: 'round' } },

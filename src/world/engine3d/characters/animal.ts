@@ -581,7 +581,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   if (o && !cut?.top && !penguin && !pelican && !otter && !lizard && look.species !== 'hornbill') {
     const { torso, torsoPlain } = outfit
     const long = o.kind === 'shirt'
-    if (fittedTop) torso.push(roundTop(o.color, H, round))
+    if (fittedTop) torso.push(roundTop(o.color, H, round, o.wrap))
     else torso.push(P.capsule(0.163 * H, (long ? 0.1 : 0.06) * H, o.color, { at: [0, (long ? 0.35 : 0.37) * H, 0], scale: round }))
     if (cut?.skirt && (o.skirt || o.kind === 'dress')) torso.push(...cut.skirt(o.skirt?.color ?? o.color, H, round, o.skirt?.band))
     else if (o.kind === 'dress') torso.push(frustum(0.15 * H, 0.235 * H, 0.17 * H, o.color, { at: [0, 0.235 * H, 0], scale: round }))
