@@ -1,0 +1,8 @@
+{
+  "title":"One pink pin for Thailand",
+  "checkIn":"fix",
+  "kaylee":"Look for Krabi’s pink pin on the Thailand and Bangkok maps. The friends still wave, and Bangkok keeps its little house and slide. Nan’s own map stays the same.",
+  "questions":[],
+  "scenes":[{"label":"Thailand","hash":"#/world/thailand/hub/map"},{"label":"Bangkok","hash":"#/world/thailand/hub/bangkok"},{"label":"Krabi","hash":"#/world/thailand/boat-trip/map"}],
+  "links":[]
+}
