@@ -217,6 +217,7 @@ export interface Look {
    *  (Grandma Taeng).
    *  A buffalo with it uses the water buffalo calf (buffaloCalf.ts). Its outfit is separate.
    *  A puppy with it uses the floppy-eared pup in puppy.ts. Its ears and eye patch share the ear color.
+   *  A monkey with it uses the scooter rider's heart-shaped face, cupped ears and bare coat in monkey.ts.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
   /** The village fox's cream mask, rounded body and dark-tipped paws. */
