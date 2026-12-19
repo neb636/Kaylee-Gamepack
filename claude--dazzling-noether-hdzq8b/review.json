@@ -1,9 +1,0 @@
-{
-  "title": "Character lab: copy a character's name",
-  "checkIn": "fix",
-  "kaylee": "Nothing changes for her. In the character lab's Look tab, tap the character's name to copy who they are and their file, ready to paste into a prompt.",
-  "questions": [],
-  "pictures": [{ "title": "Look tab", "after": "pics/after.png", "caption": "Tap “Fisher ⧉” → “Fisher (fisher, buffalo, Boat trip): Fisherman in the bay. src/world/places/thailand/activities/boat-trip/bay/open.ts”" }],
-  "links": [{ "label": "Open Fisher in the lab", "hash": "#/world/characters/fisher" }],
-  "scenes": false
-}
