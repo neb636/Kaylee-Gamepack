@@ -12,7 +12,6 @@ export class Portraits {
   /** Who is waiting, the most wanted last. */
   private wanted: string[] = []
   private listeners = new Set<() => void>()
-  private version = 0
   private frame = 0
   private studio: () => Studio | null = () => null
 
@@ -35,26 +34,24 @@ export class Portraits {
     this.pump()
   }
 
-  /** Their pictures are stale (a model loaded again, a look changed): shot again when next wanted. */
-  forget(ids?: string[]) {
-    if (ids) for (const id of ids) this.done.delete(id)
-    else this.done.clear()
+  /** Their pictures are stale (a model loaded again): the ones already shot are shot again, behind whoever a tile
+   *  is waiting for now. */
+  forget(ids: string[]) {
+    for (const id of ids) if (this.done.delete(id) && !this.wanted.includes(id)) this.wanted.unshift(id)
     this.changed()
+    this.pump()
   }
 
   subscribe = (fn: () => void) => {
     this.listeners.add(fn)
     return () => void this.listeners.delete(fn)
   }
-  snapshot = () => this.version
-
   stop() {
     cancelAnimationFrame(this.frame)
     this.frame = 0
   }
 
   private changed() {
-    this.version++
     for (const fn of this.listeners) fn()
   }
 
@@ -92,6 +89,6 @@ export class Portraits {
 
 /** A character's portrait once it's shot (`want` it first). */
 export function usePortrait(store: Portraits, id: string): string | undefined {
-  useSyncExternalStore(store.subscribe, store.snapshot)
-  return store.get(id)
+  // (Each tile hears only about its own picture.)
+  return useSyncExternalStore(store.subscribe, () => store.get(id))
 }

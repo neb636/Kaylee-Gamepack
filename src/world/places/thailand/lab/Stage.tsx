@@ -60,12 +60,12 @@ export function StageTools({ lab, onExport, onShare, onAsk, framed }: { lab: Lab
     const order: (typeof view.shot)[] = view.ids.length > 1 ? ['body', 'face', 'lineup'] : ['body', 'face']
     set({ shot: order[(order.indexOf(view.shot) + 1) % order.length], zoom: 1 })
   }
-  const moved = view.yaw !== 0 || view.pitch !== 8 || view.zoom !== 1
   return (
     <Card className="cl-toolbar" role="toolbar" aria-label="Studio tools">
       <IconButton icon={view.shot === 'face' ? 'smile' : view.shot === 'lineup' ? 'users' : 'crop'} label="Frame" tip={`Framing ${SHOT_NAME[view.shot]}`} onClick={cycleShot} />
       <IconButton icon={view.spin ? 'pause' : 'play'} label={view.spin ? 'Stop the turntable' : 'Turntable'} tip="Turntable" pressed={view.spin} fill onClick={() => set({ spin: !view.spin })} />
-      <IconButton icon="fit" label="Back to the front" tip="Back to the front" disabled={!moved} onClick={lab.recenter} />
+      {/* (Always there: a sideways move isn't in the link, so the lab can't tell when there is nothing to undo.) */}
+      <IconButton icon="fit" label="Back to the front" tip="Back to the front" onClick={lab.recenter} />
       <span className="cl-divider" />
       <IconButton icon="link" label="Share" tip="Copy a link to this view" onClick={onShare} />
       {framed ? (

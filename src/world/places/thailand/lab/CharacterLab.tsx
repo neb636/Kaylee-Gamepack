@@ -415,8 +415,8 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
     return () => window.removeEventListener('keydown', onKey)
   }, [step, openCast])
 
-  // Two fingers pinch to zoom and slide to move; a mouse wheel or trackpad zooms; shift (or the right button) drags
-  // the view sideways instead of turning it.
+  // Two fingers pinch to zoom and slide to move; a mouse wheel or trackpad zooms; shift-drag moves the view sideways
+  // instead of turning it (View3D follows only the main button, so the others have no drag).
   useEffect(() => {
     const el = canvasRef.current
     if (!el) return
@@ -428,7 +428,7 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
     }
     const down = (e: PointerEvent) => {
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
-      if (studio.current) studio.current.panHeld = e.pointerType === 'mouse' && (e.shiftKey || e.button === 1 || e.button === 2)
+      if (studio.current) studio.current.panHeld = e.pointerType === 'mouse' && e.shiftKey
       if (pts.size === 2) start = two()
     }
     const move = (e: PointerEvent) => {
@@ -450,20 +450,17 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
       e.preventDefault()
       studio.current?.wheel(e.deltaY)
     }
-    const menu = (e: Event) => e.preventDefault()
     el.addEventListener('pointerdown', down, true)
     window.addEventListener('pointermove', move, true)
     window.addEventListener('pointerup', up, true)
     window.addEventListener('pointercancel', up, true)
     el.addEventListener('wheel', wheel, { passive: false })
-    el.addEventListener('contextmenu', menu)
     return () => {
       el.removeEventListener('pointerdown', down, true)
       window.removeEventListener('pointermove', move, true)
       window.removeEventListener('pointerup', up, true)
       window.removeEventListener('pointercancel', up, true)
       el.removeEventListener('wheel', wheel)
-      el.removeEventListener('contextmenu', menu)
     }
   }, [])
 

@@ -152,7 +152,7 @@ export class Studio implements World3D {
   private zoom = 1
   private drag: { x: number; y: number; yaw: number; pitch: number; pan: Vector3 } | null = null
   private pinch: { d: number; zoom: number; pan: Vector3 } | null = null
-  /** This drag moves the camera sideways instead of turning it (shift, or the right or middle button). */
+  /** This drag moves the camera sideways instead of turning it (shift held). */
   panHeld = false
   private raycaster = new Raycaster()
   private lookPoint: Vector3 | null = null
