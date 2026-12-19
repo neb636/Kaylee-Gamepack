@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "nan-monkey",
+  "title": "Before and after · A wave and a full turn",
+  "video": "nan-monkey.mp4",
+  "gif": "nan-monkey.gif",
+  "seconds": 7,
+  "browser": "webkit",
+  "viewport": "studio",
+  "moments": [
+    {
+      "name": "Characters cup crowd 3",
+      "where": "#/world/characters/cup-crowd-3?yaw=0&secs=5&zoom=1.17",
+      "seconds": 7,
+      "fps": 61.6,
+      "status": "ok"
+    },
+    {
+      "name": "Characters cup crowd 3",
+      "where": "#/world/characters/cup-crowd-3?yaw=0&secs=5&zoom=1.17",
+      "seconds": 7,
+      "fps": 75.6,
+      "status": "ok"
+    }
+  ]
+}
