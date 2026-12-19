@@ -17,7 +17,7 @@ import { noise, sfx, tone } from '../../../../../kit/sfx'
 import { buildField, type Field } from './field'
 import { BOARD, LEVEL, PINS, POKES, SPEEDBOAT_LOOP, toLat, toLon, toX, toZ, WATER_LOOPS, type PinId, type ToyId } from './geo'
 import type { LonLat } from './land'
-import { buildPin, type PinToy } from './pins'
+import { buildPin, PIN_HEIGHT, type PinToy } from './pins'
 import { buildLand, buildTray, Sea } from './terrain'
 import * as T from './toys'
 import { MAP_ROAM, mapCamKnobs, skyTexture, trayBox } from '../../../trip/sky'
@@ -106,8 +106,8 @@ export class ThaiMapWorld implements World3D {
   private touches = 0
   private anchorEls = new Map<string, HTMLElement>()
   private raycaster = new Raycaster()
-  /** The board and its tray (the box the overview frames, object-fit: contain, centered on any screen shape). */
-  private board = trayBox(toX(BOARD.lon1) - toX(BOARD.lon0), toZ(BOARD.lat0) - toZ(BOARD.lat1), LEVEL.paper + 0.1, LEVEL.thai + 0.3)
+  /** Frame the tray and the northernmost pin together. */
+  private board = trayBox(toX(BOARD.lon1) - toX(BOARD.lon0), toZ(BOARD.lat0) - toZ(BOARD.lat1), LEVEL.paper + 0.1, LEVEL.thai + PIN_LIFT.nan + PIN_HEIGHT)
   private overview: Shot = { center: this.board.center.clone(), half: this.board.half.clone(), yaw: -6, pitch: 54, maxDist: 200, objectFit: 'contain', roam: MAP_ROAM }
   private close: Shot = { center: new Vector3(), half: new Vector3(1.7, 0.8, 1.7), yaw: -6, pitch: 46, maxDist: 200 }
   private picked: Place | null = null

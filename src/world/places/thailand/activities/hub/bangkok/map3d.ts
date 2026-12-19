@@ -36,7 +36,8 @@ import { PAL } from '../../../../../engine3d/toon'
 import { Stage, type AnchorSpot, type LegEvents } from '../../../trip/legs/stage'
 import { boardShot, Entrance, mapCamKnobs, puffCloud, skyTexture, trayBox } from '../../../trip/sky'
 import { Floaters } from '../../nan-trip/mushrooms/fx'
-import { buildDiorama, CRANE_BOX_Y, PIN, type Diorama } from './diorama'
+import { animatePin, PIN } from '../../../trip/floating-pin'
+import { buildDiorama, CRANE_BOX_Y, type Diorama } from './diorama'
 import { buildField, LAKES, type Field } from './ground'
 import { BALLOON, BALLOON_Y, BOARD, BOATS, CLOUDS, DEG_M, LANDMARKS, LEVEL, ll, PIN_IDS, PINS, PLACE_IDS, PLACES, SPOTS, STAMP_OFF, TOWERS, TRACK_Y, type PinId, type PlaceId, type SpotId } from './layout'
 import { reachOn } from './path'
@@ -314,12 +315,8 @@ export class BangkokMap extends Stage {
       const picked = this.arrived?.id === id
       // (Once she has picked a place, the other pin steps out of the camera's way.)
       g.visible = !this.arrived || picked
-      g.position.y = G + info.lift + Math.sin(t * 2.2 + x * 3) * 0.03 + bell(k) * 0.14 + (hint ? Math.abs(Math.sin(t * 4 + x)) * 0.08 : 0)
-      g.rotation.y = this.rig.yaw * DEG + Math.sin(t * 0.9 + x) * 0.25
-      const b = bell(k)
       const size = PIN.size * (picked ? 1 + 0.15 * clamp((this.time - this.arrived!.t) / HOP_S, 0, 1) : 1)
-      g.scale.set(size * (1 + 0.1 * b), size * (1 - 0.12 * b + (k > 0.5 ? 0.12 * b : 0)), size * (1 + 0.1 * b))
-      pin.mini.rotation.y = k < 1 ? k * k * (3 - 2 * k) * Math.PI * 2 : 0
+      animatePin(pin, t, this.rig.yaw * DEG, G + info.lift + (hint ? Math.abs(Math.sin(t * 4 + x)) * 0.08 : 0), size, k)
     }
     // ---- The stamp bobs and turns beside ICONSIAM's pin; fresh, it lands ----
     const s = d.stamp
@@ -835,7 +832,7 @@ export class BangkokMap extends Stage {
     if (id.startsWith('pin:')) {
       const g = d.pins[id.slice(4) as PinId].root
       // (Over the toys under it: the pin is what she taps.)
-      return { at: g.position.clone().setY(g.position.y + PIN.top * PIN.size * 0.5), r: 0.13, prio: 6, max: 150, glow }
+      return { at: g.position.clone().setY(g.position.y + PIN.top * PIN.size * 0.5), r: 0.18, prio: 6, max: 150, glow }
     }
     if (id.startsWith('spot:')) {
       const s = id.slice(5) as SpotId
