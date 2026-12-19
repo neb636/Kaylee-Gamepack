@@ -581,7 +581,9 @@ async function runCharactersFramed(browser, name) {
   check(name, 'characters framed: Contact sheet runs qa.art-pass for him (lab.run)', JSON.stringify(sheet) === JSON.stringify({ taskId: 'qa.art-pass', args: { id: 'nick' } }), JSON.stringify(sheet))
 
   // Dad's colors: a new shirt, Save and recolor → lab.saveColors, then lab.run dad.texture.
-  await frame.getByRole('radio', { name: 'Design' }).or(frame.getByRole('button', { name: 'Design', exact: true })).first().click({ timeout: 5000 }).catch(() => {})
+  // The panel's tabs (Move, Face, Look, Voice, Studio): Dad's colors are on Look, the light on Studio.
+  const tab = (t) => frame.getByRole('tab', { name: t, exact: true }).first().click({ timeout: 5000 }).catch(() => {})
+  await tab('Look')
   const shirt = frame.getByLabel("Dad's shirt color")
   const panel = await shirt.waitFor({ timeout: 10000 }).then(() => true, () => false)
   await shirt.fill('#ff9ec8').catch(() => {})
@@ -605,14 +607,14 @@ async function runCharactersFramed(browser, name) {
   } finally {
     writeFileSync(COLORS, colorsWas)
   }
-  // The recolor ends while the Colors panel is closed (the Animation tab): it's heard anyway, and the panel shows it.
-  const tab = (t) => frame.getByRole('radio', { name: t }).or(frame.getByRole('button', { name: t, exact: true })).first().click({ timeout: 5000 }).catch(() => {})
-  await tab('Animation')
+  // The recolor ends while the Colors panel is closed (the Move tab): it's heard anyway, and the panel shows it.
+  await tab('Move')
   await page.evaluate(() => window.emit('task.finished', { id: 'run-dad', taskId: 'dad.texture', state: 'succeeded', args: {}, changedFiles: [] }))
   await page.waitForTimeout(300)
-  await tab('Design')
+  await tab('Look')
   const after = await frame.getByRole('button', { name: /^(Recolor|Save and recolor)$/ }).waitFor({ timeout: 5000 }).then(async () => ({ enabled: await frame.getByRole('button', { name: /^(Recolor|Save and recolor)$/ }).isEnabled(), note: await frame.locator('.cl-panel [role="status"]').last().textContent() }), () => undefined)
   check(name, 'characters framed: a recolor that ends while the Colors panel is closed still lands (buttons back, it says so)', after?.enabled === true && /^Recolored/.test(after.note ?? ''), JSON.stringify(after))
+  await tab('Studio')
   const light = frame.locator('.cl-panel').getByRole('button', { name: 'Ask agent to save' }).last()
   await light.click({ timeout: 5000 }).catch(() => {})
   const lit = await ready('lab.ask (light)', () => page.evaluate(() => window.asks.find((a) => a.text?.includes('engine3d/tune.ts'))), 5000)
@@ -628,7 +630,7 @@ async function runCharactersFramed(browser, name) {
       execFileSync('node', ['scripts/dad-texture.mjs', DAD_SOURCE, pink, `--colors=${json}`], { cwd: root, stdio: 'ignore' })
     }
     // Wave on a loop, so the rebuilt studio has to carry Repeat and the last action on.
-    await tab('Animation')
+    await tab('Move')
     await frame.locator('[data-action="wave"]').click({ timeout: 5000 }).catch(() => {})
     await frame.getByRole('switch', { name: 'Repeat the last action' }).click({ timeout: 5000 }).catch(() => {})
     const before = await qa()
@@ -848,7 +850,7 @@ async function runIpad(browser, name, orientation) {
   await page.waitForTimeout(1500)
   check(name, `${tag}: the character lab keeps Export`, (await page.getByRole('button', { name: 'Export' }).count()) === 1)
   await noDimSum(page, 'the character lab', /^(Save a PNG|Attach a PNG|Contact sheet|Ask agent|Save and recolor|Colors)$/)
-  await copies(page, "the character lab's link", page.locator('.cl-btn').filter({ hasText: /share|link/i }).first(), (v) => v.startsWith(`${game}/#/world/characters/nick`))
+  await copies(page, "the character lab's link", page.getByRole('button', { name: 'Share', exact: true }), (v) => v.startsWith(`${game}/#/world/characters/nick`))
   await shot(page, 'characters')
 
   // Camera: Copy link and Copy for agent, the download stays; no Ask, Save or Attach.

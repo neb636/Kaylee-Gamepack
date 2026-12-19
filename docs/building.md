@@ -37,6 +37,10 @@ review/                  # (not in git) review pages; published to the review-pa
   `scripts/check-hud.mjs`).
 - **Lab controls come from `src/world/labs/ui/`**, on the web and in DimSum. The kit imports only React and itself,
   because DimSum bundles it into its extension (`scripts/bake.test.mjs` checks).
+- **Every lab fits a phone the same way** (`labs/ui/layout.tsx`): `useLabLayout()` says `wide`, `side` or `sheet`,
+  and a lab's panel is a `<Sheet>`: a card beside the stage, or on a phone or an upright iPad a sheet under it with
+  three stops (peek, half, full). The stage ends at `--sheet-rest`, so the game or character is never under the
+  controls. Under a finger the kit's controls grow to 40 px and more (`@media (pointer: coarse)` in `ui.css`).
 - **Heavy libraries** (`three`, `perfect-freehand`) only inside a country folder or `src/world/engine3d/`, never from
   a file that loads at startup (`meta.ts`, `*sections.ts`, `puppets/index.ts`), so only that country downloads them
   (`scripts/check-heavy-imports.mjs`).

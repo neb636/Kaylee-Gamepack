@@ -34,561 +34,6 @@
   user-select: none;
   -webkit-user-select: none;
 }
-.cast-lab {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
-  gap: var(--gutter);
-  padding: calc(var(--safe-top) + var(--gutter)) var(--gutter) calc(var(--safe-bottom) + var(--gutter));
-  background: var(--studio);
-  overflow: hidden;
-  /* Never scrolls sideways to a closed slide-over panel. */
-  overflow: clip;
-}
-.cast-lab.no-left {
-  grid-template-columns: 0 minmax(0, 1fr) var(--right);
-}
-.cast-lab.no-right {
-  grid-template-columns: var(--left) minmax(0, 1fr) 0;
-}
-.cast-lab.no-left.no-right {
-  grid-template-columns: 0 minmax(0, 1fr) 0;
-}
-@media (min-width: 901px) {
-  .cl-panel.left {
-    grid-column: 1;
-  }
-  .cl-stage {
-    grid-column: 2;
-  }
-  .cl-panel.right {
-    grid-column: 3;
-  }
-  .cast-lab.no-left .cl-panel.left,
-  .cast-lab.no-right .cl-panel.right {
-    display: none;
-  }
-  .cast-lab.no-left .cl-stage {
-    margin-left: calc(-1 * var(--gutter));
-  }
-  .cast-lab.no-right .cl-stage {
-    margin-right: calc(-1 * var(--gutter));
-  }
-}
-
-/* ---------------------------------------------------------------- rows (the cast and scene lists) */
-.cl-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 40px;
-  padding: 5px 8px;
-  border-radius: var(--radius-sm);
-  text-align: left;
-}
-.cl-row:hover {
-  background: var(--hover);
-}
-.cl-row[aria-current='true'] {
-  background: var(--active);
-}
-.cl-row-icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  flex: none;
-  background: var(--soft);
-  border: 1px solid var(--line);
-  color: #55555e;
-}
-.cl-dot {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 2px solid #2e2233;
-  flex: none;
-  box-shadow: inset -4px -4px 0 rgba(255, 255, 255, 0.45);
-}
-.cl-row-text {
-  flex: 1;
-  min-width: 0;
-}
-.cl-row-name {
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cl-row-who {
-  color: var(--muted);
-  font-size: 11.5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cl-row-actions {
-  display: flex;
-  gap: 2px;
-  opacity: 0;
-  transition: opacity 0.12s;
-}
-.cl-row:hover .cl-row-actions,
-.cl-row[aria-current='true'] .cl-row-actions,
-.cl-row-actions.on {
-  opacity: 1;
-}
-@media (hover: none) {
-  .cl-row-actions {
-    opacity: 1;
-  }
-}
-.cl-toolbar {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px;
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-/* ---------------------------------------------------------------- the stage (center column) */
-.cl-stage {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-}
-.cl-canvas {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 56px;
-  bottom: 118px;
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-.cl-topright {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.cl-stack {
-  display: flex;
-}
-.cl-stack > span {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  margin-left: -8px;
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  font-weight: 700;
-  color: #2e2233;
-  box-shadow: 0 1px 3px rgba(20, 20, 30, 0.15);
-}
-.cl-stack > span:first-child {
-  margin-left: 0;
-}
-/* Inside DimSum: a reloaded model stands beside the one before it (CharacterLab.tsx). */
-.cl-before {
-  position: absolute;
-  bottom: 122px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 12px;
-  font-size: 12px;
-  white-space: nowrap;
-}
-.cl-hint {
-  position: absolute;
-  left: 50%;
-  bottom: 97px;
-  transform: translateX(-50%);
-  color: var(--muted);
-  font-size: 11.5px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-/* ---------------------------------------------------------------- bottom line bar */
-.cl-linebar {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  width: min(460px, 100%);
-  z-index: 5;
-  padding: 12px 12px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.cl-linebar-text {
-  min-height: 22px;
-  padding: 0 4px;
-  color: var(--text);
-}
-.cl-linebar-text input {
-  width: 100%;
-}
-.cl-linebar-text input::placeholder {
-  color: #a6a6ae;
-}
-.cl-linebar-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.cl-send {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(#fafafa, #e8e8eb);
-  border: 1px solid var(--line-strong);
-}
-.cl-send:disabled {
-  opacity: 0.35;
-}
-
-/* ---------------------------------------------------------------- popover, tiles */
-.cl-popover {
-  position: absolute;
-  z-index: 25;
-  width: 196px;
-  padding: 12px;
-}
-.cl-tiles {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.cl-tile {
-  aspect-ratio: 1;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: var(--soft);
-  position: relative;
-  padding: 0;
-}
-.cl-tile[aria-pressed='true'] {
-  box-shadow: 0 0 0 2px var(--accent);
-}
-.cl-tile img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.cl-tile > small {
-  position: absolute;
-  left: 4px;
-  right: 4px;
-  bottom: 4px;
-  padding: 1px 4px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.86);
-  font-size: 10.5px;
-  font-weight: 600;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cl-faces {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 4px 0 12px;
-}
-.cl-faces .cl-tile {
-  aspect-ratio: 0.79;
-  padding-bottom: 20px;
-}
-.cl-faces .cl-tile img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: calc(100% - 20px);
-  object-fit: contain;
-}
-.cl-faces .cl-tile > small {
-  bottom: 0;
-  left: 0;
-  right: 0;
-  border-radius: 0;
-  line-height: 18px;
-  background: var(--card);
-}
-.cl-faces .cl-tile[aria-pressed='true'] > small {
-  background: var(--accent);
-  color: var(--lab-on-accent);
-}
-.cl-faces + .cl-slider {
-  margin-bottom: 10px;
-}
-.cl-swatches {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-.cl-swatch {
-  aspect-ratio: 1.15;
-  border-radius: 12px;
-  border: 1px solid var(--line-strong);
-  position: relative;
-  overflow: hidden;
-}
-.cl-swatch[aria-pressed='true'] {
-  box-shadow: 0 0 0 2px var(--accent);
-}
-.cl-swatch > small {
-  position: absolute;
-  left: 6px;
-  bottom: 5px;
-  font-size: 10.5px;
-  font-weight: 600;
-  color: rgba(31, 31, 35, 0.75);
-}
-.cl-film {
-  display: flex;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--line-strong);
-  background: var(--soft);
-  height: 62px;
-}
-.cl-film img {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  object-fit: cover;
-  border-left: 1px solid rgba(255, 255, 255, 0.6);
-}
-.cl-film img:first-child {
-  border-left: none;
-}
-.cl-film-empty {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-  font-size: 11.5px;
-}
-.cl-kv {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 6px 8px;
-  align-items: center;
-}
-.cl-kv > span:nth-child(odd) {
-  color: var(--muted);
-}
-.cl-colors {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.cl-color {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-}
-/* The eyebrow styles: a card each, three across. */
-.cl-brows {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-.cl-brows > button {
-  display: grid;
-  gap: 3px;
-  padding: 4px 4px 3px;
-  border: 1px solid var(--lab-line);
-  border-radius: 10px;
-  background: var(--lab-soft);
-  font-size: 11.5px;
-  color: var(--lab-muted);
-  cursor: pointer;
-}
-.cl-brows > button[aria-pressed='true'] {
-  border-color: var(--lab-accent);
-  box-shadow: 0 0 0 1px var(--lab-accent);
-  color: var(--lab-text);
-}
-.cl-brow-pic {
-  display: block;
-  height: 34px;
-  border-radius: 7px;
-}
-.cl-brow-group {
-  margin: 10px 0 2px;
-  font-weight: 600;
-}
-.cl-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-}
-.cl-search input {
-  flex: 1;
-  color: var(--text);
-}
-.cl-kbd {
-  padding: 1px 6px;
-  border-radius: 6px;
-  border: 1px solid var(--line-strong);
-  background: var(--soft);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.cl-empty {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  color: var(--muted);
-  text-align: center;
-  padding: 24px;
-}
-
-/* Keep the acting face visible while picking the next expression on a narrow screen. */
-@media (max-width: 600px) and (orientation: portrait) {
-  .cast-lab:not(.no-right):has(.cl-faces) {
-    --sheet: min(43svh, 380px);
-  }
-  .cast-lab:not(.no-right):has(.cl-faces) .cl-stage {
-    margin-bottom: calc(var(--sheet) + var(--gutter));
-  }
-  .cast-lab:not(.no-right) .cl-panel.right:has(.cl-faces) {
-    top: auto;
-    left: var(--gutter);
-    width: auto;
-    height: var(--sheet);
-  }
-  .cl-faces {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 5px;
-  }
-  .cl-faces .cl-tile {
-    aspect-ratio: auto;
-    height: min(19vw, 78px);
-  }
-  .cl-faces .cl-tile > small {
-    font-size: 10px;
-    padding-inline: 1px;
-  }
-}
-@media (min-width: 601px) and (max-width: 900px), (max-width: 600px) and (orientation: landscape) {
-  .cast-lab:not(.no-right):has(.cl-faces) .cl-stage {
-    margin-right: calc(var(--right) + var(--gutter));
-  }
-  .cast-lab:not(.no-right) .cl-panel.right:has(.cl-faces) {
-    width: var(--right);
-  }
-}
-
-/* ---------------------------------------------------------------- narrower screens: panels slide over */
-@media (max-width: 1100px) {
-  .cast-lab {
-    --left: 224px;
-    --right: 252px;
-  }
-}
-@media (max-width: 900px) {
-  .cast-lab,
-  .cast-lab.no-left,
-  .cast-lab.no-right,
-  .cast-lab.no-left.no-right {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .cl-panel.left,
-  .cl-panel.right {
-    position: absolute;
-    top: calc(var(--safe-top) + var(--gutter));
-    bottom: calc(var(--safe-bottom) + var(--gutter));
-    z-index: 30;
-    width: min(300px, calc(100% - 2 * var(--gutter)));
-    transition: transform 0.2s ease;
-  }
-  .cl-panel.left {
-    left: var(--gutter);
-  }
-  .cl-panel.right {
-    right: var(--gutter);
-  }
-  .cast-lab.no-left .cl-panel.left {
-    transform: translateX(calc(-100% - 2 * var(--gutter)));
-  }
-  .cast-lab.no-right .cl-panel.right {
-    transform: translateX(calc(100% + 2 * var(--gutter)));
-  }
-  .cl-stage {
-    grid-column: 1;
-  }
-  .cl-toolbar {
-    left: 0;
-    right: 0;
-    transform: none;
-    margin: 0 auto;
-    width: max-content;
-    max-width: 100%;
-    overflow-x: auto;
-  }
-  .cl-topright {
-    top: auto;
-    bottom: 128px;
-  }
-  /* Share and Ask agent sit low here: the before/now bar goes under the toolbar. */
-  .cl-before {
-    top: 60px;
-    bottom: auto;
-  }
-}
-@media (max-width: 900px) {
-  .cast-lab:not(.no-left) .cl-panel.left,
-  .cast-lab:not(.no-right) .cl-panel.right {
-    box-shadow: 0 20px 60px rgba(20, 20, 30, 0.22);
-  }
-}
-@media (max-height: 520px) {
-  .cl-canvas {
-    top: 52px;
-    bottom: 96px;
-  }
-  .cl-linebar {
-    padding: 8px 10px;
-    gap: 6px;
-  }
-  .cl-hint {
-    display: none;
-  }
-}
-
 /* ---------------------------------------------------------------- the camera lab (?cam=1, camera/) */
 .cam-lab {
   position: absolute;
@@ -655,10 +100,18 @@
   z-index: 3;
   font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
-.cm-panel {
+.cm-panel.lab-side {
   position: relative;
   z-index: 2;
   margin: 10px 10px 10px 0;
+}
+/* A phone or an iPad held upright: the game sits small above the sheet (CameraLab.tsx scales it to fit). */
+.cam-lab[data-layout='sheet'] {
+  display: block;
+}
+.cam-lab[data-layout='sheet'] .cm-stage {
+  position: absolute;
+  inset: 0 0 var(--sheet-rest, 50%) 0;
 }
 .cm-frames {
   display: flex;
@@ -692,21 +145,6 @@
 .cm-actions .cl-btn:not(.primary):disabled {
   opacity: 0.4;
 }
-@media (max-width: 760px) {
-  .cam-lab {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .cm-panel {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    bottom: 10px;
-    width: min(320px, calc(100% - 20px));
-    margin: 0;
-    z-index: 20;
-    box-shadow: 0 20px 60px rgba(20, 20, 30, 0.22);
-  }
-}
 .cm-panel .cl-select {
   min-width: 0;
 }
@@ -724,14 +162,28 @@
    Over the game, which stays full size and playable: a panel down the right side (narrower on a phone), or a small tab
    when hidden. */
 .feel-panel {
+  background: rgba(255, 255, 255, 0.94);
+}
+.feel-panel.lab-side {
   position: absolute;
   top: calc(var(--safe-top, 0px) + 8px);
   right: calc(var(--safe-right, 0px) + 8px);
   bottom: calc(var(--safe-bottom, 0px) + 8px);
   width: min(320px, calc(100% - 16px));
   z-index: 300;
-  background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 20px 60px rgba(20, 20, 30, 0.22);
+}
+/* A phone: the sheet over the foot of the game. Down, it is one knob to nudge while you play. */
+.feel-panel.lab-sheet {
+  z-index: 300;
+  background: #fff;
+}
+.feel-pin {
+  flex: none;
+  padding: 0 14px 6px;
+}
+.feel-pin .feel-knob {
+  padding: 0;
 }
 .feel-panel .cl-panel-scroll {
   touch-action: pan-y;
@@ -784,7 +236,7 @@
 }
 .feel-row {
   display: grid;
-  grid-template-columns: 28px 1fr 28px;
+  grid-template-columns: var(--feel-step, 28px) 1fr var(--feel-step, 28px);
   align-items: center;
   gap: 6px;
 }
@@ -793,7 +245,7 @@
   accent-color: var(--accent);
 }
 .feel-step {
-  height: 28px;
+  height: var(--feel-step, 28px);
   border-radius: 8px;
   background: var(--soft);
   border: 1px solid var(--line);
@@ -1609,146 +1061,6 @@
   }
 }
 
-/* ---------------------------------------------------------------- the lab bar (LabBar.tsx)
-   One strip over every lab: home, the word "Lab", and a tab per lab (grey track, white pill on the one you're in, like
-   .cl-seg). World.tsx puts the lab below it (--lab-bar-h) and gives the lab no safe-area top of its own. */
-.lab-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--lab-bar-h, 52px);
-  z-index: 400;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: env(safe-area-inset-top, 0px) max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px));
-  box-sizing: border-box;
-  background: var(--card);
-  border-bottom: 1px solid var(--line);
-}
-.lab-bar button,
-.lab-bar a {
-  font: inherit;
-  color: inherit;
-  text-decoration: none;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.lab-home {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  flex: none;
-  font-size: 17px;
-  background: var(--soft) !important;
-  border: 1px solid var(--line) !important;
-}
-.lab-home:hover {
-  background: var(--hover) !important;
-}
-.lab-name {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  flex: none;
-}
-.lab-tabs {
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  margin: 0 auto;
-  background: var(--soft);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.lab-tabs::-webkit-scrollbar {
-  display: none;
-}
-.lab-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 4px 14px;
-  border-radius: 9px;
-  color: var(--muted) !important;
-  font-weight: 600;
-  white-space: nowrap;
-  flex: none;
-}
-.lab-tab:hover {
-  color: var(--text) !important;
-}
-.lab-tab[aria-selected='true'] {
-  background: var(--card);
-  color: var(--text) !important;
-  box-shadow:
-    0 1px 2px rgba(20, 20, 30, 0.08),
-    0 0 0 1px var(--line);
-}
-/* Balances the home button and the word on the left, so the tabs sit in the middle. */
-.lab-bar::after {
-  content: '';
-  width: 78px;
-  flex: none;
-}
-/* Inside DimSum: which worktree and branch this lab is, where the spacer was. */
-.lab-bar.framed::after {
-  display: none;
-}
-.lab-where {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 240px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--soft);
-  border: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.lab-where-branch {
-  font-weight: 500;
-}
-@media (max-width: 620px) {
-  .lab-where {
-    display: none;
-  }
-  .lab-name,
-  .lab-bar::after {
-    display: none;
-  }
-  .lab-tabs {
-    margin: 0;
-    flex: 1;
-  }
-  .lab-tab {
-    flex: 1;
-    justify-content: center;
-    padding: 4px 8px;
-  }
-}
-@media (max-width: 420px) {
-  .lab-tab-label {
-    display: none;
-  }
-  .lab-tab {
-    font-size: 17px;
-  }
-}
-
 /* every lever for a voice (levers.ts) */
 .dl-levers {
   display: flex;
@@ -1903,5 +1215,175 @@
 @media (max-width: 640px) {
   .dl-levers {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------------- the lab bar (LabBar.tsx)
+   One strip over every lab: the way home, the word "Lab", and a tab per lab. World.tsx puts the lab below it
+   (--lab-bar-h) and gives the lab no safe-area top of its own. On a phone the tabs fill the bar. */
+.lab-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--lab-bar-h, 52px);
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: env(safe-area-inset-top, 0px) max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px));
+  box-sizing: border-box;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.lab-bar button,
+.lab-bar a {
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lab-home {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--lab-icon) !important;
+  background: var(--soft) !important;
+  border: 1px solid var(--line) !important;
+}
+.lab-home:hover {
+  background: var(--hover) !important;
+}
+.lab-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  flex: none;
+}
+.lab-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  margin: 0 auto;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  min-width: 0;
+}
+.lab-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 4px 14px;
+  border-radius: 10px;
+  color: var(--muted) !important;
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+}
+.lab-tab:hover {
+  color: var(--text) !important;
+}
+.lab-tab[aria-selected='true'] {
+  background: var(--card);
+  color: var(--lab-hi) !important;
+  box-shadow:
+    0 1px 2px rgba(20, 20, 30, 0.08),
+    0 0 0 1px var(--line);
+}
+/* Balances the home button and the word on the left, so the tabs sit in the middle. */
+.lab-bar::after {
+  content: '';
+  width: 80px;
+  flex: none;
+}
+/* Inside DimSum: which worktree and branch this lab is, where the spacer was. */
+.lab-bar.framed::after {
+  display: none;
+}
+.lab-where {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 240px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lab-where-branch {
+  font-weight: 500;
+}
+/* A phone, or a narrow pane: the tabs are the bar, a picture over each name, as wide as a thumb. */
+@media (max-width: 700px) {
+  .lab-bar {
+    gap: 6px;
+    padding-left: max(6px, env(safe-area-inset-left, 0px));
+    padding-right: max(6px, env(safe-area-inset-right, 0px));
+  }
+  .lab-where,
+  .lab-name,
+  .lab-bar::after {
+    display: none;
+  }
+  .lab-home {
+    width: 42px;
+    height: 42px;
+  }
+  .lab-tabs {
+    margin: 0;
+    flex: 1;
+    padding: 0;
+    gap: 0;
+    background: none;
+    border: 0;
+  }
+  .lab-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 46px;
+    padding: 3px 2px;
+    font-size: 10.5px;
+    letter-spacing: 0;
+  }
+  .lab-tab[aria-selected='true'] {
+    background: var(--lab-hi-soft);
+    box-shadow: none;
+  }
+}
+
+/* Fingers: the labs' own small things, bigger. */
+@media (pointer: coarse) {
+  .cam-panel {
+    --feel-step: 40px;
+  }
+  .feel-row input[type='range'] {
+    height: 34px;
+  }
+  .feel-undo {
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+  .feel-fold,
+  .feel-more {
+    min-height: 44px;
+  }
+  .cm-ab {
+    min-height: 36px;
   }
 }

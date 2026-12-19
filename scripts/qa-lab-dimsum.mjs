@@ -702,8 +702,6 @@ async function m5({ page, shot, until }) {
 
     // Contact sheet: qa.art-pass (a build first). While it builds, verify is off in the Run menu.
     f = await liveFrame(page)
-    // A narrow frame lays the controls over the toolbar: put them away first.
-    for (const side of ['right', 'left']) await f.locator(`.cl-panel.${side}`).getByRole('button', { name: 'Hide panel' }).click({ timeout: 3000 }).catch(() => {})
     await f.getByRole('button', { name: 'Contact sheet' }).click()
     const building = await until(async () => {
       const t = await page.locator('section[aria-label="Task output"]').textContent().catch(() => '')

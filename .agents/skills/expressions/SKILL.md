@@ -6,7 +6,7 @@ description: Direct a 3D character's reaction in Kaylee's Gamepack, preview the 
 # Give the character something to notice
 
 1. Open `#/world/characters/patient-puppy?expression=worried&shot=face&zoom=1.35&pitch=2&bg=lavender`.
-   Substitute the cast ID from `src/world/places/thailand/lab/catalog.ts`. In **Faces**, use **Play all**, choose a
+   Substitute the cast ID from `src/world/places/thailand/lab/catalog.ts`. On the **Face** tab, use **Play all**, choose a
    pose, adjust **Strength**, then try a line or an action. **Share** keeps the pose and strength. **Sheet PNG**
    saves all the full-strength portraits. Check the actor's own eyes and muzzle from the side too.
 2. Pick a cause, a change and a release. Let the eyes find the object, follow with a head tip, then let the

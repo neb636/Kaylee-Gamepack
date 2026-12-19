@@ -12,7 +12,7 @@ import { ScenePicker } from '../ScenePicker'
 import { camLab } from '../../engine3d/camLab'
 import { cinemaOn } from '../../engine3d/cinema'
 import { TUNE } from '../../engine3d/tune'
-import { Button, Card, Chip, Field, IconButton, PanelHead, Section, Segmented, Slider, Toggle } from '../ui'
+import { Button, Chip, Field, Icon, IconButton, PanelHead, Section, Segmented, Sheet, Slider, Toggle, type LabLayout, type Snap } from '../ui'
 import { camParams, FRAMES, STATE_KEYS, frameById, freshCamera, GUIDES, untouched, withoutCam, type CamView } from './link'
 
 export interface PanelProps {
@@ -29,13 +29,17 @@ export interface PanelProps {
   toast: (text: string) => void
   /** The real screen size the game is laid out at now. */
   screen: { w: number; h: number }
+  /** Beside the game, or a sheet under it (a phone): how far up the sheet is. */
+  layout: LabLayout
+  snap: Snap
+  setSnap: (to: Snap) => void
 }
 
 const f = (n: number, d = 2) => String(+n.toFixed(d))
 const v3 = (v: Vector3) => `(${f(v.x)}, ${f(v.y)}, ${f(v.z)})`
 const signed = (n: number, d = 1) => `${n > 0 ? '+' : ''}${f(n, d)}`
 
-export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen, onHide, toast, screen }: PanelProps) {
+export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen, onHide, toast, screen, layout, snap, setSnap }: PanelProps) {
   // The readout follows the game a few times a second.
   const [, tick] = useState(0)
   useEffect(() => {
@@ -143,13 +147,8 @@ export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen,
     if (url) askAgent('', { attach: { name: pngName(), data: dataUrlBytes(url) } }).then(() => toast('Attached to the agent’s prompt'), failed('attach'))
   }
 
-  return (
-    <Card as="aside" className="cl-panel cam-panel cm-panel">
-      <PanelHead logo="🎥" title="Camera lab" sub="Find the best camera for this scene">
-        <IconButton icon="panelR" label="Hide the panel" small onClick={onHide} />
-        {!isSolo() && <IconButton icon="x" label="Close the camera lab" small onClick={() => (location.hash = withoutCam(location.hash))} />}
-      </PanelHead>
-      <div className="cl-panel-scroll">
+  const scene = (
+    <>
         <ScenePicker place={place} open={open}>
           {state.length > 0 && <div className="cl-sub cm-mono">{state.join(' · ')}</div>}
         </ScenePicker>
@@ -163,45 +162,68 @@ export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen,
             ))}
           </div>
         </Section>
+    </>
+  )
+  const camera = (
+    <Section
+      title="Camera"
+      aside={
+        <span style={{ display: 'flex', gap: 2 }}>
+          <Chip className="cm-ab" aria-pressed={ab} title="Hold to see the game's own camera" onPointerDown={() => setAb(true)} onPointerUp={() => setAb(false)} onPointerLeave={() => setAb(false)}>
+            A/B
+          </Chip>
+          <IconButton icon="rotate" label="Back to the game's camera" small onClick={reset} />
+        </span>
+      }
+    >
+      <Segmented
+        value={view.mode}
+        options={[
+          { id: 'nudge', label: 'Nudge the game’s' },
+          { id: 'lock', label: 'Lock my own' },
+        ]}
+        onChange={setMode}
+      />
+      <div className="cl-sub" style={{ margin: '6px 2px 4px' }}>
+        {view.mode === 'nudge' ? 'Added to every shot the game picks, so each round still frames its own box.' : 'One angle for every shot; the game still picks what to look at.'}
+      </div>
+      {view.mode === 'nudge' ? (
+        <>
+          <Slider label="Yaw ±" value={view.yaw} min={-180} max={180} step={1} digits={0} onChange={(yaw) => set({ yaw })} />
+          <Slider label="Pitch ±" value={view.pitch} min={-60} max={60} step={1} digits={0} onChange={(pitch) => set({ pitch })} />
+        </>
+      ) : (
+        <>
+          <Slider label="Yaw" value={view.yaw} min={-180} max={180} step={1} digits={0} onChange={(yaw) => set({ yaw })} />
+          <Slider label="Pitch" value={view.pitch} min={-10} max={89} step={1} digits={0} onChange={(pitch) => set({ pitch })} />
+        </>
+      )}
+      <Slider label="Zoom ×" value={view.zoom} min={0.3} max={3} step={0.01} onChange={(zoom) => set({ zoom })} />
+      <Slider label="Lens °" value={view.fov || gameLens} min={15} max={80} step={1} digits={0} onChange={(fov) => set({ fov: fov === gameLens ? 0 : fov })} />
+      <Slider label="Pan →" value={view.px} min={-reach} max={reach} step={reach / 200} onChange={(px) => set({ px })} />
+      <Slider label="Pan ↑" value={view.py} min={-reach} max={reach} step={reach / 200} onChange={(py) => set({ py })} />
+    </Section>
+  )
 
-        <Section
-          title="Camera"
-          aside={
-            <span style={{ display: 'flex', gap: 2 }}>
-              <Chip className="cm-ab" aria-pressed={ab} title="Hold to see the game's own camera" onPointerDown={() => setAb(true)} onPointerUp={() => setAb(false)} onPointerLeave={() => setAb(false)}>
-                A/B
-              </Chip>
-              <IconButton icon="rotate" label="Back to the game's camera" small onClick={reset} />
-            </span>
-          }
-        >
-          <Segmented
-            value={view.mode}
-            options={[
-              { id: 'nudge', label: 'Nudge the game’s' },
-              { id: 'lock', label: 'Lock my own' },
-            ]}
-            onChange={setMode}
-          />
-          <div className="cl-sub" style={{ margin: '6px 2px 4px' }}>
-            {view.mode === 'nudge' ? 'Added to every shot the game picks, so each round still frames its own box.' : 'One angle for every shot; the game still picks what to look at.'}
-          </div>
-          {view.mode === 'nudge' ? (
-            <>
-              <Slider label="Yaw ±" value={view.yaw} min={-180} max={180} step={1} digits={0} onChange={(yaw) => set({ yaw })} />
-              <Slider label="Pitch ±" value={view.pitch} min={-60} max={60} step={1} digits={0} onChange={(pitch) => set({ pitch })} />
-            </>
-          ) : (
-            <>
-              <Slider label="Yaw" value={view.yaw} min={-180} max={180} step={1} digits={0} onChange={(yaw) => set({ yaw })} />
-              <Slider label="Pitch" value={view.pitch} min={-10} max={89} step={1} digits={0} onChange={(pitch) => set({ pitch })} />
-            </>
-          )}
-          <Slider label="Zoom ×" value={view.zoom} min={0.3} max={3} step={0.01} onChange={(zoom) => set({ zoom })} />
-          <Slider label="Lens °" value={view.fov || gameLens} min={15} max={80} step={1} digits={0} onChange={(fov) => set({ fov: fov === gameLens ? 0 : fov })} />
-          <Slider label="Pan →" value={view.px} min={-reach} max={reach} step={reach / 200} onChange={(px) => set({ px })} />
-          <Slider label="Pan ↑" value={view.py} min={-reach} max={reach} step={reach / 200} onChange={(py) => set({ py })} />
-        </Section>
+  return (
+    <Sheet layout={layout} snap={snap} onSnap={setSnap} label="Camera lab" className="cam-panel cm-panel" peek={84}>
+      <PanelHead logo={<div className="cl-logo"><Icon name="shot" size={17} /></div>} title="Camera lab" sub={layout === 'sheet' ? (frame.id === 'fill' ? `This screen · ${screen.w} × ${screen.h}` : frame.label) : 'Find the best camera for this scene'}>
+        {layout !== 'sheet' && <IconButton icon="panelR" label="Hide the panel" small onClick={onHide} />}
+        {!isSolo() && <IconButton icon="x" label="Close the camera lab" small onClick={() => (location.hash = withoutCam(location.hash))} />}
+      </PanelHead>
+      <div className="cl-panel-scroll">
+        {/* Under a sheet the sliders come first: they are what a thumb is there for. */}
+        {layout === 'sheet' ? (
+          <>
+            {camera}
+            {scene}
+          </>
+        ) : (
+          <>
+            {scene}
+            {camera}
+          </>
+        )}
 
         <Section title="Cinema">
           <Field label="Cinema camera">
@@ -288,6 +310,6 @@ export function CamPanel({ place, view, set, ab, setAb, orbit, setOrbit, frozen,
           <IconButton icon="download" label="Save a PNG" onClick={png} disabled={!world} />
         )}
       </div>
-    </Card>
+    </Sheet>
   )
 }

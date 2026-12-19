@@ -4,3 +4,4 @@
 export * from './icons'
 export * from './controls'
 export * from './surfaces'
+export * from './layout'
