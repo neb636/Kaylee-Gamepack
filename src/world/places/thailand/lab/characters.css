@@ -611,6 +611,10 @@ button.cl-plate-who:hover {
   white-space: nowrap;
   color: var(--text);
 }
+.cl-name {
+  font: inherit;
+  min-height: 32px;
+}
 .cl-readout {
   margin-top: 8px;
   font-variant-numeric: tabular-nums;
