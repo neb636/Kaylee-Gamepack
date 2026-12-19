@@ -1,0 +1,54 @@
+{
+ "title": "A garden globe",
+ "checkIn": "fix",
+ "kaylee": "Spin Earth through pink blossoms, follow the Nile and fly to Egypt with Sparkle. The coasts are real and the mountains are extra tall.",
+ "questions": [],
+ "reels": [
+  {
+   "name": "globe-after",
+   "moments": [
+    "globe-spin",
+    "globe-fly"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "label": "Spin the globe",
+   "hash": "#/world?view=map"
+  },
+  {
+   "label": "Adjust the spin",
+   "hash": "#/world?view=map&feel=1"
+  }
+ ],
+ "scenes": [
+  {
+   "label": "World globe",
+   "hash": "#/world?view=map"
+  }
+ ],
+ "listens": [
+  {
+   "title": "Globe sounds",
+   "audio": "sfx/globe.mp3",
+   "items": [
+    {
+     "text": "A breeze in the blossoms",
+     "at": 0,
+     "end": 6
+    },
+    {
+     "text": "The balloon takes off",
+     "at": 6.7,
+     "end": 7.58
+    },
+    {
+     "text": "A splash in the ocean",
+     "at": 8.28,
+     "end": 9.28
+    }
+   ]
+  }
+ ]
+}
