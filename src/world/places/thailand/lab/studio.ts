@@ -32,9 +32,11 @@ import type { World3D } from '../../../engine3d/View3D'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MODELS } from './models'
 import { sfx } from '../sfx'
-import { castById, linesFor, type CastEntry, type Country, type Variant } from './catalog'
+import { castById, linesFor, type CastEntry, type Variant } from './catalog'
 import { TOYS, type LabToy } from './toys'
 
+/** The backdrop of a cast browser portrait (its tile is this color too). */
+export const PORTRAIT_BG = '#F4F1F7'
 export type Tool = 'select' | 'pan' | 'look'
 export type ShotKind = 'body' | 'face' | 'lineup'
 export type Action = 'hop' | 'wave' | 'wiggle' | 'cheer' | 'heart' | 'silly'
@@ -80,8 +82,6 @@ export interface StudioView {
   fov: number
   bg: string
   hide: Hideable[]
-  /** The cast list's country (the lab's panel only: the studio shows whoever is in `ids`). */
-  country: Country | 'all'
 }
 
 interface CritterRig {
@@ -151,7 +151,9 @@ export class Studio implements World3D {
   private pitch = 8
   private zoom = 1
   private drag: { x: number; y: number; yaw: number; pitch: number; pan: Vector3 } | null = null
-  private pinch: { d: number; zoom: number } | null = null
+  private pinch: { d: number; zoom: number; pan: Vector3 } | null = null
+  /** This drag moves the camera sideways instead of turning it (shift held). */
+  panHeld = false
   private raycaster = new Raycaster()
   private lookPoint: Vector3 | null = null
   private last: { kind: Action; t: number } | null = null
@@ -194,7 +196,7 @@ export class Studio implements World3D {
     if (prev && (prev.shot !== v.shot || prev.selected !== v.selected)) this.pan.set(0, 0, 0)
     if (!prev || prev.fov !== v.fov) {
       this.rig.fov = v.fov
-      this.rig.setSize(this.w, this.h, 0)
+      this.rig.setSize(this.w, this.h, this.top)
     }
     // Who's on stage: build the new ones, drop the ones that left, keep the rest as they are.
     const keyOf = (id: string) => {
@@ -415,31 +417,41 @@ export class Studio implements World3D {
     return this.renderer.domElement.toDataURL('image/png')
   }
 
-  /** Little portraits for the variations popover: each built on its own, shot once, then thrown away. */
-  thumbs(entry: CastEntry, variants: Variant[]): string[] {
-    const out: string[] = []
-    for (const v of variants) {
-      const e = (v.entry && castById(v.entry)) || entry
-      const scene = new Scene()
-      scene.background = new Color(this.view?.bg ?? '#F2F2F3')
-      const lights = makeLights(scene)
-      const a = this.build(e, 'thumb', '')
-      this.scene.remove(a.holder)
-      scene.add(a.holder)
-      if (a.char instanceof Avatar) a.char.wear(v.wear ?? [])
+  /** One character built on its own, shot once from the front, then thrown away (a square JPEG). */
+  private shoot(e: CastEntry, wear: Wearable[] | undefined, bg: string, px: number): string {
+    const scene = new Scene()
+    scene.background = new Color(bg)
+    const lights = makeLights(scene)
+    const a = this.build(e, 'thumb', '')
+    this.scene.remove(a.holder)
+    scene.add(a.holder)
+    try {
+      if (a.char instanceof Avatar) a.char.wear(wear ?? [])
       a.char?.update(1 / 60, 0)
-      const h = Math.max(a.height, a.width * 0.75)
-      const cy = a.height * 0.5
+      const h = Math.max(a.height, a.width)
+      const cy = a.height * 0.53
       lights.follow(0, cy, 0)
-      const dist = (h * 0.56) / Math.tan(15 * deg) + a.depth / 2
+      const dist = (h * 0.55) / Math.tan(15 * deg) + a.depth / 2
       const cam = photoCamera(30, 0, cy + dist * 0.12, dist, 0, cy, 0)
-      out.push(snapPhoto(this.renderer, scene, cam))
+      return snapPhoto(this.renderer, scene, cam, { w: px, h: px })
+    } finally {
       scene.clear()
       a.bag.dispose()
     }
+  }
+
+  /** Little portraits of a character's variations (Kaylee's outfits, the kids of a group). */
+  thumbs(entry: CastEntry, variants: Variant[]): string[] {
+    const out = variants.map((v) => this.shoot((v.entry && castById(v.entry)) || entry, v.wear, this.view?.bg ?? '#F2F2F3', 240))
     // snapPhoto drew into the canvas: draw the studio over it before the screen shows it.
     this.render()
     return out
+  }
+
+  /** A portrait for a cast browser tile (portraits.ts shoots a few each frame, then draws the studio again:
+   *  `render`). */
+  portrait(entry: CastEntry): string {
+    return this.shoot(entry, undefined, PORTRAIT_BG, 192)
   }
 
   /** One separate model, nine close-ups. Leave the live actor's blink, speech and pose alone. */
@@ -483,11 +495,16 @@ export class Studio implements World3D {
     return false
   }
 
+  /** On a narrow stage (a phone, or a panel beside a small one) the name plate lies across the top of the canvas
+   *  (characters.css, the stage's container query): they are framed in the room under it. */
+  private get top() {
+    return this.w <= 640 ? 58 : 0
+  }
+
   setSize(w: number, h: number) {
     this.w = w
     this.h = h
-    // The lab's toolbar and line bar sit outside the canvas: nothing to keep clear at the top.
-    this.rig.setSize(w, h, 0)
+    this.rig.setSize(w, h, this.top)
     this.rig.setShot(this.shot(), true)
   }
 
@@ -674,14 +691,8 @@ export class Studio implements World3D {
     if (!held || !d || this.pinch) return
     const dx = x - downX
     const dy = y - downY
-    if (this.view?.tool === 'pan') {
-      // Meters per pixel at the distance of what we're looking at.
-      const dist = this.rig.camera.position.distanceTo(this.shot().center)
-      const mpp = (2 * dist * Math.tan((this.rig.camera.fov * deg) / 2)) / this.h
-      const right = tmp.set(1, 0, 0).applyQuaternion(this.rig.camera.quaternion)
-      const up = tmp2.set(0, 1, 0).applyQuaternion(this.rig.camera.quaternion)
-      this.pan.copy(d.pan).addScaledVector(right, -dx * mpp).addScaledVector(up, dy * mpp)
-      this.rig.setShot(this.shot(), true)
+    if (this.view?.tool === 'pan' || this.panHeld) {
+      this.panFrom(d.pan, dx, dy)
     } else {
       this.yaw = d.yaw - dx * 0.4
       this.pitch = clamp(d.pitch + dy * 0.25, -15, 80)
@@ -693,15 +704,33 @@ export class Studio implements World3D {
     this.drag = null
   }
 
-  /** Two fingers on the canvas: `ratio` is how much further apart they are than when the pinch began. */
-  pinchZoom(ratio: number | null) {
+  /** Moves what the camera looks at so the scene follows a drag of (dx, dy) px from where `from` was. */
+  private panFrom(from: Vector3, dx: number, dy: number) {
+    // Meters per pixel at the distance of what we're looking at.
+    const dist = this.rig.camera.position.distanceTo(this.shot().center)
+    const mpp = (2 * dist * Math.tan((this.rig.camera.fov * deg) / 2)) / this.h
+    const right = tmp.set(1, 0, 0).applyQuaternion(this.rig.camera.quaternion)
+    const up = tmp2.set(0, 1, 0).applyQuaternion(this.rig.camera.quaternion)
+    this.pan.copy(from).addScaledVector(right, -dx * mpp).addScaledVector(up, dy * mpp)
+    this.rig.setShot(this.shot(), true)
+  }
+
+  /** Two fingers on the canvas: `ratio` is how much further apart they are than when the pinch began, and (dx, dy)
+   *  how far the point between them has moved (the scene follows it). */
+  pinchZoom(ratio: number | null, dx = 0, dy = 0) {
     if (ratio === null) {
       if (this.pinch) this.reportOrbit()
       this.pinch = null
       return
     }
-    this.pinch ??= { d: 1, zoom: this.zoom }
+    this.pinch ??= { d: 1, zoom: this.zoom, pan: this.pan.clone() }
     this.zoom = clamp(this.pinch.zoom * ratio, 0.3, 6)
+    this.panFrom(this.pinch.pan, dx, dy)
+  }
+  /** Forget any sideways move of the camera (the lab resets the angle and zoom itself). */
+  recenter() {
+    this.pan.set(0, 0, 0)
+    this.rig.setShot(this.shot(), true)
   }
   wheel(deltaY: number) {
     this.zoom = clamp(this.zoom * Math.exp(-deltaY * 0.0015), 0.3, 6)
@@ -712,7 +741,7 @@ export class Studio implements World3D {
   }
 
   tap(x: number, y: number) {
-    if (this.view?.tool !== 'select') return
+    if (this.view?.tool === 'look') return
     this.raycaster.setFromCamera(new Vector2((x / this.w) * 2 - 1, -(y / this.h) * 2 + 1), this.rig.camera)
     const hit = this.raycaster.intersectObjects(this.actors.map((a) => a.holder), true).find((h) => !h.object.userData.blob && h.object.visible)
     const a = hit && this.actors.find((x) => isIn(hit.object, x.holder))

@@ -92,7 +92,7 @@ The family moves by code turning rigid pivots, so cut the mesh into pieces inste
    node scripts/dad-texture.mjs art/source/models/dad/dad-rig.glb $M/dad.glb --colors=$M/dad-colors.json
    ```
 
-   Inside DimSum, the character lab's Colors (Dad, Design tab) saves that file and Recolor runs it (`dad.texture`),
+   Inside DimSum, the character lab's Colors (Dad, the Look tab) saves that file and Recolor runs it (`dad.texture`),
    showing the new Dad beside the old one; his lids' mint (`LID` in `dad-model.ts`) is matched by eye, so match it
    after a new mint.
 

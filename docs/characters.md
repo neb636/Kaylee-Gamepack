@@ -118,11 +118,20 @@ pose (lean, settle); never jump between poses in one frame.
   --write=before.json` on the code as it was, `--compare=before.json` after. It builds everyone in the lab plus each
   kind of animal in every outfit, hat and mouth (about 3,200), and lists who differs and where. `--only=tiger` is
   quick. The modelled Kaylee, Mom and Dad aren't covered (they are GLBs).
-- **The character lab** `#/world/characters/<id>` (`thailand/lab/`): poses, slow-motion actions, every line, outfits,
-  lineups, light and a PNG export, for every 3D country (`?country=`). A new Look goes in `lab/catalog.ts`; a
-  hand-built toy (an elephant, a goose, a snowman) gets a wrapper in `lab/toys.ts`. Inside DimSum (+ → Characters), Export is
-  Save and Attach, Ask agent sends who's on stage with a picture, Contact sheet runs `qa.art-pass`, eyes and light have
-  "Ask agent to save", and a changed Kaylee, Mom or Dad GLB loads again beside the one before (`lab/models.ts`).
+- **The character lab** `#/world/characters/<id>` (`thailand/lab/`) holds every 3D character from every country.
+  **Cast** is a wall of portraits (the studio shoots them, `lab/portraits.ts`): search, the country chips, and
+  **Filters** by scene, species, who they are (family, friends, crowd, wildlife), how they're made (rig, model,
+  toy), voice and what they wear, grouped by scene, species or A–Z. Any one option in a group matches, and every
+  group has to match; it is all in the link (`?country=thailand&species=fox,panda&voice=talks`). **Line up** stands
+  several side by side. The controls are five tabs: **Move** (actions in slow motion, poses, footwork, turntable),
+  **Face** (the nine expressions), **Look** (outfits, variations, eyes, Dad's colors), **Voice** (every line they
+  say) and **Studio** (backdrop, camera, light). On a phone or an upright iPad the tabs are a sheet under the stage
+  (`labs/ui/layout.tsx`): drag its grip up or down. Drag turns them, two fingers zoom and move, shift-drag moves.
+  A new Look goes in `lab/catalog.ts` with its `species`; a hand-built toy (an elephant, a goose, a snowman) gets a
+  wrapper in `lab/toys.ts`; a new thing to filter by is one entry in `lab/facets.ts`. Inside DimSum
+  (+ → Characters), Export is Save and Attach, Ask agent sends who's on stage with a picture, Contact sheet runs
+  `qa.art-pass`, eyes and light have "Ask agent to save", and a changed Kaylee, Mom or Dad GLB loads again beside the
+  one before (`lab/models.ts`).
 - **New characters should look better than the ones already in the lab**, not match them: put a new one in a lineup
   with the best of the existing cast and fix what looks weaker. Polish within the look (`docs/3d.md`: toon bands):
   silhouette, proportions, shapes, where the bands fall, color.
@@ -137,7 +146,7 @@ pose (lean, settle); never jump between poses in one frame.
   `finish()`, including claws, socks and cuffs. Call `bindLegs(torso, main, plain)` after `solidMix`.
   The knee bends in the existing mesh. Check the sole from the side at contact, toe-off and full lift.
 - **Expressions.** Open `#/world/characters/patient-puppy?expression=worried&shot=face&zoom=1.35`
-  in **Faces**, adjust strength, play the sequence or download the labelled sheet. A story cue such as
+  on the **Face** tab, adjust strength, play the sequence or download the labelled sheet. A story cue such as
   `member.life.express('curious', 0.7, x, y)` holds until the next one. Release with `express('neutral')`.
   For a gesture, call `life.gesture('wink', strength)` just on the frames of that gesture, before the usual
   update. A story cue takes priority. Look at moving objects with `life.watch(x, y)` each frame, from
