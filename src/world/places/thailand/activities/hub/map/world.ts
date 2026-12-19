@@ -771,7 +771,10 @@ export class ThaiMapWorld implements World3D {
           spot = { x: s.x, y: s.y, w: d, h: d, z: 5000 }
         }
       }
-      const show = !!spot && spot.x >= 0 && spot.x <= this.w && spot.y >= this.top && spot.y <= this.h
+      // Shown while a finger's worth of it is below the top bar, not only when its middle is: on a wide screen (iPad
+      // landscape, a Mac) Nan's pin rides up beside the top bar's buttons and its middle sat above the line, so the
+      // whole target hid and Nan couldn't be tapped. (The top bar's buttons stay on top: this layer is isolated.)
+      const show = !!spot && spot.x >= 0 && spot.x <= this.w && spot.y + spot.h / 2 >= this.top + min / 2 && spot.y <= this.h
       if (show && spot) {
         el.style.transform = `translate3d(${spot.x - spot.w / 2}px, ${spot.y - spot.h / 2}px, 0)`
         el.style.width = `${spot.w}px`
