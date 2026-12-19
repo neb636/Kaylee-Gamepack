@@ -93,6 +93,11 @@ pose (lean, settle); never jump between poses in one frame.
   `ear` for the floppy ears and eye patch, and `dark` for the nose. The curled tail is white.
   Use `open: true` for the tongue-out grin.
   The large brown eyes and short brows are on the racer's look. Other puppies keep their existing build.
+- **Scooter rider 1** uses `species: 'monkey', sculpted: true` in `monkey.ts`. The peach mask and
+  muzzle share one surface. The rider's look sets the brown eyes and leaves off the brows.
+  The body and paws use `roundCoat`. The blue shirt and sleeves come from the rider's `outfit` in
+  `trip/vehicles/locals.ts`. Omit it for the bare monkey with a cream belly and curled tail.
+  The scooter adds the helmet and fits the paws to the grips. Other monkeys keep the standard rig.
 - **Curly is the default 3D panda** (`panda.ts`). Set `species: 'panda'` on a look for the
   wide cheeks, brown eyes, cupped ears, shoulder band and paws on hip pivots. Use `fur` for the coat, `light` for
   the muzzle, belly and tail, `dark` for the patches and limbs, and `ear` for the inner ears. Leave out `outfit` to
@@ -212,7 +217,7 @@ pose (lean, settle); never jump between poses in one frame.
     (2026-12-12, from the user's elephant picture). The shape
     is `ROUND_EYE.elephant`, the brows `ELEPHANT_BROW`, the brow color from the fur (`elephantEye`). Baan Chang's
     hand-built elephants (`chang/elephant.ts`) use the same starting props with small individual adjustments.
-  - **Every monkey has the monkeys' eyes the same way** (tuned on Muay Thai's coach; 2026-12-13,
+  - **The default monkey eyes** (tuned on Muay Thai's coach; 2026-12-13,
     matched to the user's monkey picture, then sized in the lab by the user): round, sitting easily inside the
     heart-shaped mask, a dark olive-brown iris that is mostly pupil, the lid over its top, no lashes, pale feathered brows.
     The shape is `ROUND_EYE.monkey`, the brows `MONKEY_BROW`, the colors from the fur (`monkeyEye`). Hou Hou
