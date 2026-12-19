@@ -18,6 +18,7 @@ import { bindLegs } from './legs'
 import { seaBirdBody, seaBirdWing } from './seaBird'
 import { expressiveMouth } from './mouth'
 import { bellyPatch, coatRadius, roundClothes, roundCoat } from './roundCoat'
+import { monkeyTail } from './monkey'
 import { kitFor } from './kits'
 import { ARM_ANGLE, roundSleeve, roundTop, topRadius } from './roundBody'
 import { mooseAntler } from './moose'
@@ -830,26 +831,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         headPlain.push(P.sphere(0.24 * R, look.ear ?? look.light, { at: [s * 1.09 * R, headY - 0.02 * R, 0.02 * R], scale: [0.3, 1, 1] }))
       }
       head.push(P.cone(0.13 * R, 0.36 * R, look.fur, { at: [0.05 * R, headY + 1.02 * R, 0.12 * R], rot: [0.2, 0, -0.5] }))
-      // A long tail that curls up behind (it wags from its root).
       tailRoot = [0, 0.2 * H, -0.15 * H * round[2]]
-      const curl: [number, number, number][] = [
-        [0.2, -0.13, 0.034],
-        [0.17, -0.22, 0.032],
-        [0.16, -0.3, 0.03],
-        [0.2, -0.37, 0.029],
-        [0.28, -0.41, 0.028],
-        [0.37, -0.4, 0.027],
-        [0.43, -0.35, 0.026],
-        [0.44, -0.29, 0.026],
-        [0.4, -0.26, 0.026],
-      ]
-      // One smooth tapering tube along the curl (capsules from point to point, so there are no beads), a tuft at the tip.
-      for (let i = 0; i < curl.length - 1; i++) {
-        const [y0, z0, r0] = curl[i]
-        const [y1, z1] = curl[i + 1]
-        const len = Math.hypot(y1 - y0, z1 - z0) * H
-        tail.push(P.capsule(r0 * H, len, look.fur, { at: [0, ((y0 + y1) / 2) * H, ((z0 + z1) / 2) * H], rot: [Math.atan2(z1 - z0, y1 - y0), 0, 0] }))
-      }
+      tail.push(...monkeyTail(look))
       break
     }
     case 'fox': {
