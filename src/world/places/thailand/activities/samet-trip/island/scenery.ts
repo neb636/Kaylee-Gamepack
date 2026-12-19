@@ -6,8 +6,8 @@
 //   underfoot kept per point (surfaceAt), and a coarse one (2.5 m) for the south half and the sea floor, with a hole
 //   where the fine one is.
 // - The lagoon water (engine3d/lagoon.ts) from the coarse ground's depths.
-// - The sky through the day (Day: morning, noon, afternoon, golden, night): a gradient dome with the sun's glow, fat
-//   toon clouds with lavender bellies, the stars and a crescent moon at night; the light, the haze and the water's
+// - The sky through the day (Day: morning, noon, afternoon, golden, night): a gradient dome with the sun's glow, soft
+//   cumulus clouds, the stars and a crescent moon at night; the light, the haze and the water's
 //   colors follow it.
 // - The horizon: Ko Kudi and its neighbors to the east, the mainland's blue hills to the north.
 // - The plants, in 20 m tiles (so the camera only draws the tiles it sees): forest and
@@ -15,14 +15,14 @@
 //   stilt roots at the back of the sand, round granite boulders on the rocky shores (they block her), pink
 //   bougainvillea and flowers along the paths, tufts of beach grass.
 // - `blockers`: circles she slides round (palm trunks, boulders), on a 4 m hash grid.
-import { AdditiveBlending, BackSide, BufferGeometry, Color, Euler, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, Points, PointsMaterial, Quaternion, ShaderMaterial, SphereGeometry, Vector3, type ColorRepresentation } from 'three'
+import { AdditiveBlending, BackSide, BufferGeometry, Color, Euler, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, Points, PointsMaterial, Quaternion, ShaderMaterial, SphereGeometry, Vector3, type ColorRepresentation } from 'three'
 import { ALL, WALK, DRIVE, CAMERA, FILM, ball, box, disc } from '../../../../../engine3d/collisions'
 import { reserveTaxi } from './taxiPath'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../../engine3d/geo'
 import { Lagoon } from '../../../../../engine3d/lagoon'
 import { Terrain } from '../../../../../engine3d/terrain'
-import { toonGradient } from '../../../../../engine3d/toon'
+import { cumulus } from './cumulus'
 import { palmGeo, recolor, rng, stick, xf } from '../../../trip/plants'
 import { bushGeo, duneGrass } from './greenery'
 import { LOOK, lookMaterial } from './look'
@@ -290,29 +290,7 @@ export function buildIsland(bag: Bag): Island {
   stars.frustumCulled = false
   stars.renderOrder = -1
   sky.add(stars)
-  // Clouds: white tops, lavender bellies (two materials, so the day can tint them).
-  const cloudMat = bag.add(new MeshToonMaterial({ color: '#ffffff', gradientMap: toonGradient(), fog: false }))
-  const bellyMat = bag.add(new MeshToonMaterial({ color: DAY.noon.belly, gradientMap: toonGradient(), fog: false }))
-  const clouds = new Group()
-  const tops: BufferGeometry[] = []
-  const bellies: BufferGeometry[] = []
-  for (let i = 0; i < 22; i++) {
-    const a = (i / 22) * Math.PI * 2 + R() * 0.25
-    const d = 560 + R() * 300
-    const x = Math.sin(a) * d
-    const z = Math.cos(a) * d
-    const y = 80 + R() * 130
-    const s = 16 + R() * 18
-    const n = 4 + Math.floor(R() * 3)
-    for (let k = 0; k < n; k++) {
-      const o = (k - (n - 1) / 2) * s * 0.95
-      const r = s * (1 - Math.abs(k - (n - 1) / 2) * 0.16) * (0.8 + R() * 0.35)
-      tops.push(P.sphere(r, '#FFFFFF', { at: [x + o * Math.cos(a), y + (k % 2) * r * 0.3, z - o * Math.sin(a)], scale: [1, 0.78, 1] }, 12))
-    }
-    bellies.push(P.sphere(s * 1.1, '#FFFFFF', { at: [x, y - s * 0.42, z], scale: [n * 0.62, 0.3, 1.6] }, 12))
-  }
-  clouds.add(new Mesh(bag.add(merge(tops)), cloudMat), new Mesh(bag.add(merge(bellies)), bellyMat))
-  clouds.userData.castShadow = false
+  const clouds = cumulus(bag, R)
   sky.add(clouds)
   root.add(sky)
 
@@ -530,8 +508,8 @@ export function buildIsland(bag: Bag): Island {
     ;(u.uSun.value as Vector3).set(...k.sun).normalize()
     u.uNight.value = k.lamps > 0.9 ? 1 : 0
     starMat.opacity = Math.max(0, k.lamps - 0.5) * 2
-    cloudMat.color.set(k.cloud)
-    bellyMat.color.set(k.belly)
+    clouds.material.uniforms.lightTint.value.set(k.cloud)
+    clouds.material.uniforms.shadeTint.value.set(k.belly)
     lagoon.setHaze(k.haze)
     lagoon.setBands(k.water, k.lamps > 0.9 ? '#D6E2FF' : '#FFFFFF', 1 - k.lamps)
     for (const f of farMats) f.m.color.set(f.kind === 'far' ? k.far : f.kind === 'rim' ? (k.lamps > 0.9 ? '#6A6A9A' : '#F2EEDC') : k.hills[f.kind === 'hill0' ? 0 : 1])

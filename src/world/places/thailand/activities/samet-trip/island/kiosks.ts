@@ -112,7 +112,8 @@ export function kiosk(w: number, d: number, wall: string, roof: string, sign: Si
   const parts = [
     P.box(w - 0.06, 2.4, d - 0.06, new Color(wall).multiplyScalar(0.74), { at: [0, 1, 0] }),
     P.box(w, 0.4, d, teak, { at: [0, -0.07, 0] }),
-    P.box(w + 0.04, 0.11, d + 0.04, honey, { at: [0, 0.14, 0] }),
+    // Project past the corner posts (2 cm proud) so the trim never shares their faces.
+    P.box(w + 0.1, 0.11, d + 0.1, honey, { at: [0, 0.14, 0] }),
     gable(w, d, roof, sign, distant),
   ]
   for (let j = 0; j < 9; j++) {
