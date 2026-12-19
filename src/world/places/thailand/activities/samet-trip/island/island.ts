@@ -44,7 +44,7 @@ import { Bag } from '../../../../../engine3d/dispose'
 import { Driver, type Feel } from '../../../../../engine3d/drive'
 import { blobShadow, merge, P, solid } from '../../../../../engine3d/geo'
 import { Particles } from '../../../../../engine3d/particles'
-import { applyBands, makeLights, PAL } from '../../../../../engine3d/toon'
+import { applyBands, makeLights, PAL, toon } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
 import { Avatar } from '../../../characters/avatar'
 import { FAMILY } from '../../../characters/family'
@@ -67,7 +67,7 @@ import { IslandStory } from './story'
 import { buildProps, type PokeThing, type Props } from './props'
 import { buildIsland, DAY, TIMES, type Island, type TimeOfDay } from './scenery'
 import { slideHeight, type Surface } from './ground'
-import { makeSeeThrough, SEE } from './seethrough'
+import { lookMaterial } from './look'
 import { SwimRope } from './swimrope'
 import { WALK as ON_FOOT, CAMERA } from '../../../../../engine3d/collisions'
 import { rideLength } from './taxiPath'
@@ -472,7 +472,12 @@ export class SametIsland implements World3D {
     this.isl = buildIsland(bag)
     scene.add(this.isl.root)
     this.props = buildProps(bag, this.isl.root, this.isl.ground, this.isl.blockers, this.isl.cullable)
-    makeSeeThrough(this.isl.root, bag, new Set([...this.isl.fine.meshes, ...this.isl.coarse.meshes]))
+    // Keep the cloud shadows on solid props. Plants and sand already have their own look materials.
+    const plain = toon('#ffffff', true)
+    const shaded = lookMaterial(bag, {})
+    this.isl.root.traverse((o) => {
+      if (o instanceof Mesh && o.material === plain) o.material = shaded
+    })
     this.setTime(this.timeKey)
     this.dancers = new FireDancers(bag, scene, (x, z) => this.heightAt(x, z))
     // The waves all round (the forest's insects and birds come in on the roads inland: ambience(), below).
@@ -906,17 +911,13 @@ export class SametIsland implements World3D {
     this.rig.setCine(cine)
     this.rig.update(dt)
     this.bars.update(dt, film)
-    // See through whatever stands between the camera and her (or her ride, or what a film looks at).
-    SEE.uEye.value.copy(this.rig.camera.position)
-    if (cine) SEE.uFocus.value.copy(cine.look)
-    else if (this.mode === 'ski') SEE.uFocus.value.set(this.d.x, 0.8, this.d.z)
-    else SEE.uFocus.value.set(k.x, k.y + 0.7, k.z)
     if ((this.cullT -= dt) <= 0 || (film && this.filmBeat !== this.films.now?.beat)) {
       // (A film's cut can jump a beach away: the plants there come back at once.)
       this.filmBeat = this.films.now?.beat ?? null
       this.cullT = 0.25
       const c = this.rig.camera.position
-      this.isl.cull(c.x, c.z, CAM.far, SEE.uFocus.value)
+      this.cullFocus = cine?.look ?? (this.mode === 'ski' ? this.d : k)
+      this.isl.cull(c.x, c.z, CAM.far, this.cullFocus)
     }
     this.drawBubble(dt)
     this.leaveStep()
@@ -2271,6 +2272,7 @@ export class SametIsland implements World3D {
 
   /** 0 on a beach (the low view, the sea and the hills), 1 on a road or path through the forest (high, over the trees). */
   private inland = 0
+  private cullFocus?: XZ
   private cullT = 0
   private seaShift = { x: 0, z: 0 }
   private camera(dt: number) {
@@ -3313,22 +3315,16 @@ export class SametIsland implements World3D {
     cam.position.set(m.at.x + m.from.x * m.dist, y + m.dist * 0.42, m.at.z + m.from.z * m.dist)
     cam.lookAt(m.at.x, y, m.at.z)
     cam.updateMatrixWorld()
-    // (The frame's own sun, see-through and culling go back after the picture.)
+    // (The frame's own sun and culling go back after the picture.)
     const sun = this.lights.sun.target.position
     const [sx, sy, sz] = [sun.x, sun.y, sun.z]
-    const eye = SEE.uEye.value.clone()
-    const focus = SEE.uFocus.value.clone()
     this.isl.cull(cam.position.x, cam.position.z, CAM.far, m.at)
     this.lights.follow(m.at.x, 0, m.at.z)
-    SEE.uEye.value.copy(cam.position)
-    SEE.uFocus.value.set(m.at.x, y - 3, m.at.z)
     this.pics[id] = snap(this.renderer, this.scene, cam)
     if (id === 'prao') this.pics.deck = this.pics.prao
     this.lights.follow(sx, sy, sz)
-    SEE.uEye.value.copy(eye)
-    SEE.uFocus.value.copy(focus)
     const c = this.rig.camera.position
-    this.isl.cull(c.x, c.z, CAM.far, focus)
+    this.isl.cull(c.x, c.z, CAM.far, this.cullFocus)
     if (!this.picsLeft?.length) {
       this.picsLeft = null
       this.events.pictures?.(this.pics)
