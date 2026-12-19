@@ -10,12 +10,12 @@
 //   toon clouds with lavender bellies, the stars and a crescent moon at night; the light, the haze and the water's
 //   colors follow it.
 // - The horizon: Ko Kudi and its neighbors to the east, the mainland's blue hills to the north.
-// - The plants, in 40 m tiles (each one mesh, so the camera only draws the tiles it sees): forest and
+// - The plants, in 20 m tiles (each one mesh, so the camera only draws the tiles it sees): forest and
 //   samet trees where she can't walk (it hems in the paths), coconut palms leaning out over the beaches, pandanus on
 //   stilt roots at the back of the sand, round granite boulders on the rocky shores (they block her), pink
 //   bougainvillea and flowers along the paths, tufts of beach grass.
 // - `blockers`: circles she slides round (palm trunks, boulders), on a 4 m hash grid.
-import { AdditiveBlending, BackSide, BufferGeometry, Color, Euler, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, Points, PointsMaterial, Quaternion, ShaderMaterial, SphereGeometry, Vector3, type ColorRepresentation } from 'three'
+import { AdditiveBlending, BackSide, BufferGeometry, Color, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshToonMaterial, Points, PointsMaterial, ShaderMaterial, SphereGeometry, Vector3, type ColorRepresentation } from 'three'
 import { ALL, WALK, DRIVE, CAMERA, FILM, ball, box, disc } from '../../../../../engine3d/collisions'
 import { reserveTaxi } from './taxiPath'
 import type { Bag } from '../../../../../engine3d/dispose'
@@ -23,17 +23,20 @@ import { merge, P, solid, solidMix } from '../../../../../engine3d/geo'
 import { Lagoon } from '../../../../../engine3d/lagoon'
 import { Terrain } from '../../../../../engine3d/terrain'
 import { toonGradient } from '../../../../../engine3d/toon'
-import { palmGeo, recolor, rng, stick, xf } from '../../../trip/plants'
+import { rng, stick } from '../../../trip/plants'
+import { bushGeo, canopy, duneGrass, palmGeo, pandanLeaf } from './greenery'
 import { LOOK, lookMaterial } from './look'
 import { groundAt, groundColor, noise, SAND_W, surfaceAt, type Surface } from './ground'
 import { BAN_PHE, bay, BEACH_BAR, BEACHES, KO_KUDI, POKES, STOPS, type XZ } from './layout'
 
 /** The play area the fine ground covers (on the coarse grid's cell lines). */
 export const FINE = { x0: -235, z0: -125, x1: 75, z1: 195 }
+// Tighter batches keep dense inland foliage out of shots looking along the beach or out to sea.
+export const TILE = 20
 const SURFACES: Surface[] = ['water', 'wet', 'sand', 'rock', 'grass', 'road', 'path', 'forest']
 
-// The palm and its helpers are shared with Phang Nga Bay (trip/plants.ts).
-export { palmFromTrunk, palmGeo, palmRadius, palmTrunk, rng, stick, up, xf } from '../../../trip/plants'
+export { bushGeo, palmFromTrunk, palmGeo } from './greenery'
+export { palmRadius, palmTrunk, rng, stick, up, xf } from '../../../trip/plants'
 
 // ---------------------------------------------------------------- plants, as geometry (merged by the tiles)
 
@@ -64,7 +67,7 @@ export function sametGeo(R: () => number, x: number, y: number, z: number, s: nu
     const a = R() * Math.PI * 2
     const tip = fork.clone().add(new Vector3(Math.sin(a) * 0.7 * s, 1.1 * s, Math.cos(a) * 0.7 * s))
     out.push(stick(fork, tip, 0.13 * s, 0.08 * s, k ? '#E4DCCB' : '#F6F1E6', 6))
-    out.push(P.sphere(s * (0.95 + R() * 0.4), tones[Math.floor(R() * tones.length)], { at: [tip.x, tip.y + 0.55 * s, tip.z], scale: [1.15, 0.72, 1.15] }, 9))
+    out.push(canopy(tip.x, tip.y + 0.55 * s, tip.z, s * (0.88 + R() * 0.37), [1.15, 0.72, 1.15], tones[Math.floor(R() * tones.length)], s <= 1.3))
   }
   // Peeling bark: a few pinkish-cream flakes on the trunk.
   out.push(P.box(0.12 * s, 0.3 * s, 0.03, '#F7E3D8', { at: [x + 0.17 * s, y + 0.8 * s, z], rot: [0, 0, 0.2] }))
@@ -83,29 +86,22 @@ function pandanusGeo(R: () => number, x: number, y: number, z: number, s: number
   out.push(stick(knee, top, 0.12 * s, 0.1 * s, '#A98868', 6))
   for (let k = 0; k < 9; k++) {
     const yaw = (k / 9) * Math.PI * 2 + R() * 0.3
-    const g = recolor(P.prism([[0, 0], [0.12, 0.5], [0.05, 1.5], [0, 1.7], [-0.05, 1.5], [-0.12, 0.5]], 0.07, '#ffffff'), k % 3 ? '#6FAE5E' : '#87BF6A')
-    out.push(xf(g, top, new Quaternion().setFromEuler(new Euler(0.5 + (k % 3) * 0.35, yaw, 0, 'YXZ')), s))
+    out.push(pandanLeaf(k).scale(s, s, s).rotateY(yaw).translate(top.x, top.y, top.z))
+    out.push(pandanLeaf(k + 1).scale(s * 0.72, s * 0.72, s * 0.72).rotateY(yaw + 0.35).translate(top.x, top.y, top.z))
   }
   return out
 }
 
 /** Forest: two or three round green crowns (the hills' cover). */
 function forestGeo(R: () => number, x: number, y: number, z: number, s: number): BufferGeometry[] {
-  const tones = ['#5FAE63', '#6DB463', '#55A35E', '#79BD6B', '#64A95C']
-  const out = [P.sphere(s * 1.6, tones[Math.floor(R() * tones.length)], { at: [x, y + s * 1.25, z], scale: [1, 0.9, 1] }, 8)]
-  out.push(P.sphere(s * 1.1, tones[Math.floor(R() * tones.length)], { at: [x + s * 0.8, y + s * 2.1, z - s * 0.3], scale: [1, 0.9, 1] }, 8))
-  if (R() > 0.5) out.push(P.sphere(s * 0.9, tones[Math.floor(R() * tones.length)], { at: [x - s * 0.7, y + s * 1.9, z + s * 0.5], scale: [1, 0.9, 1] }, 7))
+  const tones = ['#489F63', '#65B454', '#409561', '#8DC95A', '#5FAE68']
+  const lobe = (dx: number, dy: number, dz: number, r: number) =>
+    canopy(x + dx * s, y + dy * s, z + dz * s, r * s, [1, 0.9, 1], tones[Math.floor(R() * tones.length)], s < 1.7)
+  const out = [lobe(0, 1.25, 0, 1.6), lobe(0.8, 2.1, -0.3, 1.1)]
+  if (R() > 0.5) out.push(lobe(-0.7, 1.9, 0.5, 0.9))
   return out
 }
-/** Pink bougainvillea: a mound of magenta flowers over dark leaves. */
-export function bushGeo(R: () => number, x: number, y: number, z: number, s: number): BufferGeometry[] {
-  const out = [P.sphere(0.9 * s, '#4F9A55', { at: [x, y + 0.55 * s, z], scale: [1.2, 0.8, 1.1] }, 9)]
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2 + R()
-    out.push(P.sphere(0.42 * s, k % 2 ? '#FF5FA8' : '#FF8FC6', { at: [x + Math.sin(a) * 0.65 * s, y + (0.75 + R() * 0.4) * s, z + Math.cos(a) * 0.55 * s] }, 7))
-  }
-  return out
-}
+
 /** A heap of round granite boulders (`r` the biggest). Pushes their circles into `block`. */
 function boulderGeo(R: () => number, x: number, y: number, z: number, r: number, block: (x: number, z: number, r: number) => void): BufferGeometry[] {
   const out: BufferGeometry[] = []
@@ -340,7 +336,6 @@ export function buildIsland(bag: Bag): Island {
   for (let i = 0; i < 5; i++) root.add(isle({ x: -900 - R() * 200, z: -300 + i * 220 }, 160 + R() * 90, 40 + R() * 40, i % 2 ? 'hill0' : 'hill1'))
 
   // ---- The plants, by tile.
-  const TILE = 40
   const tiles = new Map<string, { main: BufferGeometry[]; plain: BufferGeometry[] }>()
   const put = (x: number, z: number, gs: BufferGeometry[], plain = false) => {
     const k = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`
@@ -427,13 +422,7 @@ export function buildIsland(bag: Bag): Island {
       }
       // Walkable ground: tufts of grass and little flowers at the edges of the sand and along the ways (never on them).
       if ((su === 'grass' || su === 'sand') && R() < (su === 'grass' ? 0.55 : 0.12) && clear(x, z)) {
-        const g: BufferGeometry[] = []
-        for (let k = 0; k < 3; k++) {
-          const a = R() * Math.PI * 2
-          g.push(P.cone(0.07, 0.45, su === 'sand' ? '#A8CF7B' : '#7FBF62', { at: [x + Math.sin(a) * 0.2, y + 0.18, z + Math.cos(a) * 0.2], rot: [(R() - 0.5) * 0.5, 0, (R() - 0.5) * 0.5] }, 4))
-        }
-        if (su === 'grass' && R() < 0.5) g.push(P.sphere(0.1, ['#FFFFFF', '#FFD84D', '#FF8FB8'][Math.floor(R() * 3)], { at: [x + 0.25, y + 0.32, z] }, 6))
-        put(x, z, g, true)
+        put(x, z, duneGrass(R, ground, x, z, su === 'grass'), true)
       }
     }
   // The south half beyond the fine ground: bigger, fewer blobs (seen from the jet ski and from Wong Duan).

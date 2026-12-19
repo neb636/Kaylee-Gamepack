@@ -140,9 +140,10 @@ const SUNNY = new Color(1.16, 1.16, 1.06)
 
 /**
  * A crown of leaves over a few round lobes. `leaf`: a leaf's length in meters; `cover`: how thick they lie (1 = just
- * covers); `fine`: rounder leaves (four triangles, for plants near the camera).
+ * covers); `fine`: rounder leaves (four triangles, for plants near the camera). `inset`: tuck leaf bases
+ * into the core by this fraction of the radius, for open silhouettes seen from below.
  */
-export function crown(lobes: Lobe[], o: { leaf: number; seed: number; cover?: number; fine?: boolean; sway?: number }): BufferGeometry {
+export function crown(lobes: Lobe[], o: { leaf: number; seed: number; cover?: number; fine?: boolean; sway?: number; inset?: number }): BufferGeometry {
   const rand = rng(o.seed)
   const s = new Sheet()
   const sway = o.sway ?? 0.02
@@ -192,7 +193,7 @@ export function crown(lobes: Lobe[], o: { leaf: number; seed: number; cover?: nu
       const a = i * 2.3999632 + rand() * 0.5
       const r = Math.sqrt(1 - y * y)
       n.set(r * Math.cos(a), y, r * Math.sin(a))
-      p.copy(n).multiplyScalar(l.r * (0.9 + rand() * 0.16)).multiply(sc).add(C)
+      p.copy(n).multiplyScalar(l.r * (0.9 + rand() * 0.16 - (o.inset ?? 0))).multiply(sc).add(C)
       // (None inside another lobe, and few right underneath, where nobody looks.)
       if (lobes.some((m) => m !== l && v.copy(p).sub(side.set(...m.at)).divide(face.set(...(m.s ?? [1, 1, 1]))).length() < m.r * 0.84)) continue
       if (n.y < -0.75) continue

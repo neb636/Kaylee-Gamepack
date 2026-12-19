@@ -2767,8 +2767,8 @@ export class SametIsland implements World3D {
       sfx.flute()
       this.tailT = 0
       if (firstTime('samet-fact-mermaid')) this.events.say?.(L.samet.trip.facts.mermaid)
-      const m = this.props.saikaew.mermaid.position
-      this.spray.burst(m.x + 1.4, 0.4, m.z + 1.5, 16, 1.6, 2.6, 0.15)
+      const tip = this.props.saikaew.tail.localToWorld(new Vector3(0, 0, 0.65))
+      this.spray.burst(tip.x, 0.4, tip.z, 16, 1.6, 2.6, 0.15)
       return
     }
     if (id === 'bell') {
