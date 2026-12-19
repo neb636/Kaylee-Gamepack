@@ -1,4 +1,4 @@
-// The home globe's geometry and its picture: the shared land outlines (land.ts) as shapes on a ball, which way the
+// The home globe's geometry and fallback picture: the shared land outlines (land.ts) as shapes on a ball, which way the
 // ball is turned, what is under her finger, and the painting itself (a 2D canvas: flat pastel land with a lip of
 // shade, streaks on the sea, drifting clouds, one soft shade on the far side). No three.js: this loads at startup.
 import { clamp, DEG, TO_DEG, wrapAngle } from '../../sdk/math'
@@ -337,7 +337,7 @@ export interface Stalk {
 
 const SHADE = '75, 58, 140' // the app's cool shadow (#4b3a8c)
 
-function stalks(g: CanvasRenderingContext2D, list: Stalk[], R: number) {
+export function paintStalks(g: CanvasRenderingContext2D, list: Stalk[], R: number) {
   g.lineCap = 'round'
   g.strokeStyle = '#fff'
   g.lineWidth = Math.max(3, R * 0.014)
@@ -467,5 +467,5 @@ export function paintGlobe(g: CanvasRenderingContext2D, R: number, view: View, t
   g.arc(0, 0, R - g.lineWidth / 2, 0, full)
   g.stroke()
 
-  stalks(g, pins, R)
+  paintStalks(g, pins, R)
 }

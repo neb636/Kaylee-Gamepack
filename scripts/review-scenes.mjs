@@ -90,6 +90,8 @@ export async function reviewScenes({ root, scenes = [], base }) {
     }
   }
   return list.map(({ label, hash }) => {
+    // The home globe is outside the country registry and the engine's frame reports.
+    if (hash.split('?')[0] === '#/world') return { hash, label: label ?? 'World', live: !!onMain('src/world/WorldMap.tsx'), home: true }
     const { p, def, a, s } = find(hash)
     const live = def ? (onMain(def.file) ?? '') : onMain(`src/world/places/${p?.id}/meta.ts`)
     const name = def?.title ?? a?.name ?? p?.name
@@ -172,6 +174,7 @@ export function scenesCard({ scenes, pr, project, esc }) {
 <div class="two"><a class="pill" href="../${esc(s.hash)}">Play new<b class="fps" data-side="pr"></b></a>${s.live ? `<a class="pill" href="../../../?review=${esc(pr)}${esc(s.hash)}">Play live<b class="fps" data-side="live"></b></a>` : '<span class="meta">Not in the live app yet</span>'}</div>
 <p class="meta say"></p></div>`)
     .join('\n')
+  if (scenes.every((s) => s.home)) return `<h2>New vs live</h2>${rows}`
   return `<h2>New vs live</h2><p class="meta">Play a scene for 5 seconds or more, with some dragging and tapping, then come back: how it ran shows here. Live is optional.</p>
 ${rows}${more ? `<p><a href="${esc(more)}">More in PostHog</a></p>` : ''}`
 }

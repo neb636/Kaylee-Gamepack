@@ -1,11 +1,12 @@
 // The home screen's globe: a toy Earth she spins with a finger (or the mouse). It keeps turning after a flick, drifts
 // slowly when left alone, and every country stands on it as a pin that rides round with the land and peeks over the
-// edge as it comes. A tap on the land names its continent; the sea plops. The picture is sphere.ts; this file is the
+// edge as it comes. A tap on the land names its continent; the sea plops. The picture is relief.ts with a canvas fallback in sphere.ts; this file is the
 // hands: dragging, flicking, turning to a country, and keeping the pins on their spots.
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { clamp, damp, DEG, lerp, smooth, smoothstep, sounds, TO_DEG, useElementSize, useGameLoop, wrapAngle } from '../../sdk'
 import { feelLab, knobs } from '../kit/knobs'
-import { continentAt, LIFT, paintGlobe, project, TILT, turnOf, unproject, type Continent, type Stalk, type View } from './sphere'
+import { makeSurface, type Surface } from './relief'
+import { continentAt, LIFT, paintGlobe, project, paintStalks, TILT, turnOf, unproject, type Continent, type Stalk, type View } from './sphere'
 
 export interface GlobePin {
   id: string
@@ -93,6 +94,34 @@ const FEEL = knobs(
 export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ pins, startLon, held, onPin, onLand, onSea }, ref) {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
+  const terrain = useRef<HTMLCanvasElement>(null)
+  const surface = useRef<Surface | undefined>(undefined)
+  useEffect(() => {
+    const c = terrain.current!
+    const controller = new AbortController()
+    const load = () => {
+      void makeSurface(c, controller.signal)
+        .then((map) => {
+          if (controller.signal.aborted) map?.dispose()
+          else surface.current = map
+        })
+        .catch(() => {}) // Offline or image decode failure: keep the canvas map.
+    }
+    const lost = (e: Event) => {
+      e.preventDefault()
+      surface.current = undefined
+    }
+    load()
+    c.addEventListener('webglcontextlost', lost)
+    c.addEventListener('webglcontextrestored', load)
+    return () => {
+      controller.abort()
+      c.removeEventListener('webglcontextlost', lost)
+      c.removeEventListener('webglcontextrestored', load)
+      surface.current?.dispose()
+      surface.current = undefined
+    }
+  }, [])
   const pinEls = useRef(new Map<string, HTMLButtonElement>())
   const landEls = useRef(new Map<Continent, HTMLButtonElement>())
   const size = useElementSize(box)
@@ -155,6 +184,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ pins, start
     const dpr = Math.min(2, window.devicePixelRatio || 1)
     c.width = Math.round(side * dpr)
     c.height = Math.round(side * dpr)
+    terrain.current!.width = terrain.current!.height = c.width
   }, [side])
 
   useGameLoop((dt, time) => {
@@ -213,7 +243,9 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ pins, start
       // the front; round the back it is gone.
       const clear = smoothstep(-0.07, 0.03, z)
       const scale = clear * lerp(0.6, 1, smoothstep(0, 0.5, z))
-      const mx = cx + x * R * LIFT
+      // Keep the rim pins and their flags inside a narrow portrait screen.
+      const margin = Math.min(cx, pin * scale * 0.6)
+      const mx = clamp(cx + x * R * LIFT, margin - 12, 2 * cx - margin + 12)
       const my = cy - y * R * LIFT
       st.spots.set(p.id, { x: mx, y: my, scale, z })
       el.style.transform = `translate3d(${(mx - pin / 2).toFixed(1)}px, ${(my - pin / 2).toFixed(1)}px, 0)`
@@ -221,7 +253,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ pins, start
       el.style.opacity = clear > 0.3 ? '1' : '0'
       el.style.zIndex = String(200 + Math.round(z * 100))
       el.style.pointerEvents = clear > 0.6 ? 'auto' : 'none'
-      if (clear > 0.3) stalks.push({ sx: x * R, sy: -y * R, mx: x * R * LIFT, my: -y * R * LIFT, z, r: (pin / 2) * scale, show: clear })
+      if (clear > 0.3) stalks.push({ sx: x * R, sy: -y * R, mx: mx - cx, my: -y * R * LIFT, z, r: (pin / 2) * scale, show: clear })
       // A flick sends the countries past the middle one by one: each chimes and hops as it goes by.
       const now = Math.sign(wrapAngle((p.lon - st.view.lon) * DEG))
       const was = st.side.get(p.id)
@@ -247,7 +279,10 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ pins, start
     const dpr = c.width / side
     g.setTransform(dpr, 0, 0, dpr, c.width / 2, c.height / 2)
     g.clearRect(-side / 2, -side / 2, side, side)
-    paintGlobe(g, R, st.view, time, stalks)
+    if (surface.current) {
+      surface.current.draw(t, 2 * R / side)
+      paintStalks(g, stalks, R)
+    } else paintGlobe(g, R, st.view, time, stalks)
   })
 
   // Her finger. A turn starts once it has moved a little; until then it may still be a tap on a pin or the land.
@@ -307,14 +342,23 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ pins, start
     const { cx, cy, R } = layRef.current
     const x = e.clientX - rect.left
     const y = e.clientY - rect.top
-    const at = unproject((x - cx) / R, -(y - cy) / R, turnOf(s.current.view))
-    if (!at) return
+    const map = surface.current
+    let land: Continent | undefined | null
+    if (map) {
+      const w = terrain.current!.width
+      land = map.pick(Math.floor(w * (0.5 + (x - cx) / side)), Math.floor(w * (0.5 - (y - cy) / side)))
+      if (land === null) return
+    } else {
+      const at = unproject((x - cx) / R, -(y - cy) / R, turnOf(s.current.view))
+      if (!at) return
+      land = continentAt(at[0], at[1])
+    }
     s.current.idle = 0
-    const land = continentAt(at[0], at[1])
     if (land) onLand(land, x, y)
     else onSea(x, y)
   }
 
+  const canvasStyle = { left: lay.cx - side / 2, top: lay.cy - side / 2, width: side, height: side }
   return (
     <div
       ref={box}
@@ -335,7 +379,9 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ pins, start
       }}
       onClick={tap}
     >
-      <canvas ref={canvas} className="globe-ball" style={{ left: lay.cx - side / 2, top: lay.cy - side / 2, width: side, height: side }} />
+      <div className="globe-halo" style={{ left: lay.cx - lay.R, top: lay.cy - lay.R, width: lay.R * 2, height: lay.R * 2 }} />
+      <canvas ref={terrain} className="globe-terrain" style={canvasStyle} />
+      <canvas ref={canvas} className="globe-ball" style={canvasStyle} />
       {CONTINENTS.map(([key]) => (
         <button
           key={key}

@@ -3,11 +3,15 @@
 // to it, and the screen opens from that spot (a tap skips it). The flight is the old "Up, up and away!" trip, without
 // leaving the globe for another screen.
 import { AnimatePresence, motion, useAnimationControls } from 'motion/react'
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { go } from '../../router'
 import { say, smooth, sounds, useGameLoop, useSaved, useTimers, type PuppetHandle } from '../../sdk'
 import { HalloweenArt } from '../../shell/seasonal/Halloween'
-import { Cloud, Star } from '../../shell/Sky'
+import { Star } from '../../shell/Sky'
+import { bed, clip } from '../kit/clips'
+import breeze from '../places/canada/sfx/hub-wind.mp3'
+import swoop from '../places/canada/sfx/hub-zoom.mp3'
+import splash from '../places/australia/map/sfx/plop.mp3'
 import { Flag } from '../kit/Flag'
 import { WORLD_LINES } from '../lines'
 import { places, useListed, type PlaceEntry } from '../registry'
@@ -23,11 +27,6 @@ const FLY = 1.3
 const OPEN = FLY + 0.15
 const LAND = OPEN + 0.55
 
-const SKY_CLOUDS = [
-  { top: '7%', width: 'clamp(110px, 17vw, 220px)', seconds: 120, delay: -30, opacity: 0.75 },
-  { top: '58%', width: 'clamp(90px, 13vw, 170px)', seconds: 150, delay: -110, opacity: 0.6 },
-  { top: '33%', width: 'clamp(70px, 10vw, 130px)', seconds: 180, delay: -70, opacity: 0.5 },
-]
 const SKY_STARS = [
   { left: '5%', top: '44%', size: 22, delay: 0.2 },
   { left: '12%', top: '80%', size: 16, delay: 1.3, color: '#fff' },
@@ -39,6 +38,10 @@ const SKY_STARS = [
 ]
 
 export function GlobeHome({ toggle, dock, halloween }: { toggle: ReactNode; dock: ReactNode; halloween: boolean }) {
+  // Load these when the map opens, after the splash has unlocked audio.
+  const plopSound = useMemo(() => clip(splash, sounds.place, { vol: 0.5 }), [])
+  const flightSound = useMemo(() => clip(swoop, sounds.whoosh, { vol: 0.55 }), [])
+  useEffect(() => bed(breeze, 0.14), [])
   const passport = usePassport()
   const listed = useListed()
   const timers = useTimers()
@@ -75,7 +78,7 @@ export function GlobeHome({ toggle, dock, halloween }: { toggle: ReactNode; dock
     const entry = places.find((p) => p.meta.id === id)
     if (!entry || fly.current) return
     sounds.sparkle()
-    sounds.whoosh()
+    flightSound()
     void say(WORLD_LINES.takeoff)
     void entry.load() // start downloading the country while she flies
     void sparkle.current?.play('cheer')
@@ -97,7 +100,7 @@ export function GlobeHome({ toggle, dock, halloween }: { toggle: ReactNode; dock
     const h = Math.min(240, Math.max(104, R * 0.68))
     const w = h * BALLOON_RATIO
     let x = Math.max(w / 2 + 4, cx - R * 1.23)
-    let y = Math.max(h / 2 + 2, cy - R * 1.08)
+    let y = Math.max(h / 2 + 2, cy - R * (cy > R * 1.6 ? 1.38 : 1.08))
     let size = 1
     const f = fly.current
     const to = f && g.spot(f.id)
@@ -139,11 +142,6 @@ export function GlobeHome({ toggle, dock, halloween }: { toggle: ReactNode; dock
         {SKY_STARS.map((s, i) => (
           <Star key={i} size={s.size} color={s.color} delay={s.delay} style={{ left: s.left, top: s.top }} />
         ))}
-        {SKY_CLOUDS.map((c, i) => (
-          <div key={i} className="sky-drift" style={{ top: c.top, opacity: c.opacity, animationDuration: `${c.seconds}s`, animationDelay: `${c.delay}s` }}>
-            <Cloud width={c.width} />
-          </div>
-        ))}
       </div>
       {toggle}
 
@@ -156,7 +154,7 @@ export function GlobeHome({ toggle, dock, halloween }: { toggle: ReactNode; dock
           onPin={takeOff}
           onLand={name}
           onSea={(x, y) => {
-            sounds.place()
+            plopSound()
             setLabel(null)
             setPlop((p) => ({ x, y, n: (p?.n ?? 0) + 1 }))
           }}
@@ -207,7 +205,7 @@ export function GlobeHome({ toggle, dock, halloween }: { toggle: ReactNode; dock
               exit={{ scale: 0, opacity: 0 }}
               style={{ left: width ? Math.min(width - 110, Math.max(110, label.x)) : label.x, top: label.y }}
             >
-              {label.text.split('!')[0]}!
+              {label.text.split(/[.!]/)[0]}!
             </motion.div>
           )}
         </AnimatePresence>

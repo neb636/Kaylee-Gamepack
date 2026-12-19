@@ -310,6 +310,30 @@
 }
 
 /* ---- The home globe (globe/): a canvas ball, the pins riding on it, Sparkle's balloon, the flight. ---- */
+.world .world-map:not(.halloween) .globe-sky {
+  background: #1685ba url('./globe/sky.webp') center / cover;
+}
+.world .globe-halo {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  background: #94ffff;
+  box-shadow: 0 0 3vmin 1vmin #9bffff, 0 0 10vmin 4vmin #b5fcffbd, 0 0 22vmin 7vmin #ffc4f58c;
+}
+.world .globe-halo::after {
+  content: '';
+  position: absolute;
+  inset: -36%;
+  background: url('./globe/blossoms.webp') center / contain no-repeat;
+  animation: blossom-orbit 28s ease-in-out infinite alternate;
+}
+@keyframes blossom-orbit {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(12deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world .globe-halo::after { animation: none; }
+}
 .world .globe-sky {
   position: absolute;
   inset: 0;
@@ -342,6 +366,7 @@
     opacity: 0;
   }
 }
+.world .globe-terrain,
 .world .globe-ball {
   position: absolute;
   z-index: 100; /* the pins are above it (the nearer, the higher) */
@@ -352,6 +377,7 @@
   left: 0;
   top: 0;
   z-index: 110;
+  pointer-events: none; /* keyboard targets only. Pointer taps follow the visible coast. */
   width: 56px;
   height: 56px;
   border-radius: 50%;
