@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "pins-after",
+  "title": "Pins after",
+  "video": "pins-after.mp4",
+  "gif": "pins-after.gif",
+  "seconds": 11,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Thailand hub map",
+      "where": "#/world/thailand/hub/map",
+      "seconds": 4,
+      "fps": 10.1,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand hub bangkok",
+      "where": "#/world/thailand/hub/bangkok",
+      "seconds": 4,
+      "fps": 6.2,
+      "status": "ok"
+    }
+  ]
+}
