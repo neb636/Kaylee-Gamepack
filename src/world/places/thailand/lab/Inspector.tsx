@@ -196,7 +196,21 @@ function LookTab({ lab }: { lab: LabApi }) {
   const scene = GROUPS.find((g) => g.id === entry.group)!.name
   return (
     <>
-      <Section title={entry.name} aside={<span className="cl-sub">{speciesName(entry.species)}</span>}>
+      <Section
+        title={
+          // The name copies who this is and where they live, ready to paste into a prompt.
+          <button
+            className="cl-path cl-name"
+            onClick={() => lab.copy(`${entry.name} (${entry.id}, ${speciesName(entry.species).toLowerCase()}, ${scene}): ${entry.who}. ${source}`, 'Character')}
+            title={`Copy ${entry.name} for a prompt`}
+            aria-label={`Copy ${entry.name} for a prompt`}
+          >
+            <span>{entry.name}</span>
+            <Icon name="copy" size={13} />
+          </button>
+        }
+        aside={<span className="cl-sub">{speciesName(entry.species)}</span>}
+      >
         <div className="cl-who">{entry.who}</div>
         <div className="cl-kv">
           <span>Scene</span>
