@@ -180,7 +180,7 @@ export function toBay(x: number, z: number) {
 export const SEAWARD = Math.atan2(BAY.n.x, BAY.n.z)
 
 /** The bar and the walking lane between its awning and the loungers. */
-export const BEACH_BAR = { u: -24, v: -13, width: 5, depth: 3.4 }
+export const BEACH_BAR = { u: -25.5, v: -12.7, width: 5, depth: 3.2, face: SEAWARD + 0.32 }
 
 /** The jet ski hut on the sand (its bell hangs on the front post), facing the sea. */
 export const HUT = bay(-3, -9)
@@ -210,7 +210,7 @@ export const RACE = {
 /** Swimmers by the beach (inside the rope, near the sand). */
 export const SWIMMERS: XZ[] = [bay(-15, 5), bay(16, 6), bay(25, 4), bay(-27, 8)]
 /** Umbrellas and chairs along the sand (u, v: v is negative up the beach). */
-export const UMBRELLAS: { u: number; v: number }[] = [-30, -24, -18, 10, 16, 22, 28, 34].map((u, i) => ({ u, v: -6 - (i % 2) * 2.5 }))
+export const UMBRELLAS: { u: number; v: number }[] = [-36, -30.5, -18, 10, 16, 22, 28, 34].map((u, i) => ({ u, v: i < 3 ? -6 : -6 - (i % 2) * 2.5 }))
 /** The banana boat's loop, out past the ride's rope (it whooshes past): a center and radii in the beach's frame. */
 export const BANANA = { u: 0, v: 104, ru: 62, rv: 18 }
 /** The way the waves roll (toward the beach, a little slanted). */
@@ -381,8 +381,18 @@ export const JETTY = { u: -4, from: -1, to: 11, w: 3.2 }
 /** Where the speedboat ties up beside Na Dan pier (u along the sand, v out to sea): just off the pier's side. */
 export const SPEEDBOAT_DOCK = { u: -4 - PIER.w / 2 - 1.9, v: 22 }
 
+// Beach coordinates. Leave the foot of the ramp clear and angle the counters toward arriving visitors.
+export const TICKET_BOOTH = { u: -3.7, v: -12.3, width: 5, depth: 2.8 }
+export const SNORKEL_HUT = { u: 8.8, v: -12.3, width: 4.6, depth: 2.8 }
+
 /** Where she stands on arrival at each spot (a few meters up the sand, looking out to sea). */
-export function spotStart(id: SpotId): XZ & { face: number } {
+export function spotStart(id: SpotId, counter = false): XZ & { face: number } {
+  if (counter && (id === 'nadan' || id === 'wongduan' || id === 'saikaew')) {
+    const shop = id === 'nadan' ? TICKET_BOOTH : id === 'wongduan' ? SNORKEL_HUT : BEACH_BAR
+    const f = FRAMES[id]
+    const offset = id === 'saikaew' ? 1.05 : id === 'nadan' ? -1.4 : 0
+    return { ...at(f, shop.u + offset, shop.v + shop.depth / 2 + 2.4), face: Math.atan2(-f.n.x, -f.n.z) }
+  }
   if (id === 'deck') return { x: DECK.x, z: DECK.z, face: DECK.face }
   if (id === 'nadan') {
     const p = at(FRAMES.nadan, -4, 18)
@@ -428,7 +438,7 @@ export interface Poke {
 const pokes: Poke[] = []
 const add = (kind: PokeKind, p: XZ) => pokes.push({ id: `${kind}:${pokes.filter((q) => q.kind === kind).length}`, kind, at: p })
 // Coconut palms (bonk: a coconut drops) and samet trees (the papery bark peels), at the back of the sand on each beach.
-for (const [id, us] of [['saikaew', [-20, 4, 26]], ['hinkhok', [-6, 6]], ['phai', [-3, 5]], ['wongduan', [-8, 6]], ['prao', [-4, 6]], ['nadan', [8]], ['aonoina', [-3, 4]]] as const)
+for (const [id, us] of [['saikaew', [-20, 4, 26]], ['hinkhok', [-6, 6]], ['phai', [-3, 5]], ['wongduan', [-8, 3.8]], ['prao', [-4, 6]], ['nadan', [8]], ['aonoina', [-3, 4]]] as const)
   for (const u of us) add('palm', at(FRAMES[id], u, id === 'saikaew' ? -12.5 : -11.5))
 // (Ao Prao's stands beside the resort deck's end, clear of its steps.)
 for (const [id, u] of [['saikaew', -5], ['hinkhok', 0], ['prao', 15.5], ['wongduan', 1]] as const) add('samet', at(FRAMES[id], u, -13.5))

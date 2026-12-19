@@ -1,69 +1,85 @@
-// Beach kiosks are little dollhouses. Build in the shop's own frame (+z is the serving hatch),
-// then turn the whole thing once. The eaves, counter and lights share the shop's collision bounds.
+// Open counters, facing local +Z. Each beach has a different trade, drawn on its sign.
 import { Color, type BufferGeometry } from 'three'
-import { merge, P, tint } from '../../../../../engine3d/geo'
+import { merge, P } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
 
 const cream = '#FFF6DA'
 const teak = '#9A593C'
 const honey = '#E8A461'
-const stripes = { shell: '#EC5269', ring: '#27B6BE', star: '#F5A543', sun: '#F17D66' }
-export type Sign = 'shell' | 'ring' | 'star' | 'sun'
+const stripes = { snorkel: '#1CB9C4', tickets: '#188DA9', fruit: '#F17D66', cafe: '#F45481' }
+export type Sign = keyof typeof stripes
 
-function emblem(sign: Sign) {
-  const parts = [P.cyl(0.34, 0.34, 0.09, cream, { rot: [Math.PI / 2, 0, 0] }, 20)]
-  if (sign === 'ring') {
-    parts.push(P.torus(0.2, 0.066, '#F45354', { at: [0, 0, 0.08] }))
-    for (const a of [0, Math.PI / 2, Math.PI, 1.5 * Math.PI])
-      parts.push(P.box(0.09, 0.14, 0.13, '#FFFFFF', { at: [0, 0.2, 0.08] }).rotateZ(a))
-  } else if (sign === 'shell') {
-    for (let j = -2; j <= 2; j++)
-      parts.push(P.sphere(0.1, j % 2 ? '#FF9C8C' : '#FF6883', { at: [0, 0.21, 0], scale: [0.89, 2.22, 0.7] }, 8)
-        .rotateZ(j * 0.49).translate(0, -0.16, 0.08))
-    parts.push(P.sphere(0.085, '#FFF5F6', { at: [0, -0.15, 0.14] }, 8))
-  } else {
-    const n = sign === 'sun' ? 9 : 5
-    for (let j = 0; j < n; j++)
-      parts.push(P.sphere(0.08, n === 5 ? '#FF794B' : '#FFAC29', { at: [0, 0.14, 0.08], scale: [n === 5 ? 1 : 0.46, 1.85, 0.62] }, 8).rotateZ(j * Math.PI * 2 / n))
-    parts.push(P.sphere(0.135, n === 5 ? '#FF8959' : '#FFD34E', { at: [0, 0, 0.1], scale: [1, 1, 0.6] }, 10))
+// Headroom under the lamps, including for the tall glass with its straw.
+export const canopyLift = (sign: Sign) => sign === 'cafe' ? 0.58 : 0.26
+
+function ring() {
+  const parts = [P.torus(0.31, 0.092, '#FF504F')]
+  for (let k = 0; k < 4; k++)
+    parts.push(P.torus(0.31, 0.097, cream, {}, 0.52).rotateZ(k * Math.PI / 2 - 0.26))
+  return merge(parts)
+}
+
+// A tiny ferry on a perforated ticket.
+function ticket() {
+  const parts = [
+    P.rbox(1.66, 0.8, 0.12, 0.06, '#15537F'),
+    P.box(1.54, 0.68, 0.06, '#FFDB6C', { at: [0, 0, 0.08] }),
+    P.prism([[-0.47, -0.02], [0.42, -0.02], [0.26, -0.23], [-0.33, -0.23]], 0.05, '#147B9B', { at: [-0.12, 0, 0.14] }),
+    P.box(0.57, 0.21, 0.05, cream, { at: [-0.15, 0.09, 0.14] }),
+    P.box(0.7, 0.065, 0.05, '#F3574C', { at: [-0.15, 0.21, 0.14] }),
+  ]
+  for (const x of [-0.33, -0.15, 0.03]) parts.push(P.box(0.11, 0.12, 0.04, '#15537F', { at: [x, 0.09, 0.17] }))
+  for (let i = -2; i <= 2; i++) parts.push(P.box(0.034, 0.084, 0.04, teak, { at: [0.43, i * 0.139, 0.11] }))
+  return merge(parts).rotateZ(0.07)
+}
+
+function mask() {
+  const parts = [
+    P.rbox(1.17, 0.62, 0.2, 0.1, '#143D65'),
+    P.rbox(1.1, 0.55, 0.14, 0.07, '#29E9D8', { at: [0, 0, 0.08] }),
+    P.cyl(0.06, 0.067, 0.84, '#FFC42F', { at: [0.72, 0.08, 0], rot: [0, 0, -0.14] }),
+    P.cyl(0.08, 0.08, 0.16, '#FC5643', { at: [0.78, 0.47, 0], rot: [0, 0, -0.14] }),
+    P.rbox(0.3, 0.13, 0.13, 0.06, '#143D65', { at: [0.58, -0.3, 0] }),
+  ]
+  for (const side of [-1, 1]) {
+    parts.push(P.rbox(0.41, 0.39, 0.1, 0.05, '#1674A8', { at: [side * 0.248, 0, 0.14] }),
+      P.box(0.067, 0.29, 0.02, '#A3F5FF', { at: [side * 0.248, 0, 0.194], rot: [0, 0, -0.53] }))
   }
   return merge(parts)
 }
 
-// A double casement, half-open shutters, a box of flowers. The side a player sees first
-// depends on which way she comes up the road.
-function windowBox(accent: string, distant: boolean) {
-  const parts = [
-    P.box(1.36, 1.14, 0.09, cream),
-    P.box(1.19, 0.99, 0.04, '#599CAA', { at: [0, 0, 0.058] }),
-    P.box(0.065, 1, 0.05, cream, { at: [0, 0, 0.087] }),
-    P.box(1.2, 0.055, 0.05, cream, { at: [0, 0.19, 0.087] }),
-    P.box(1.56, 0.11, 0.19, honey, { at: [0, 0.59, 0.04] }),
-  ]
-  for (const side of [-1, 1]) {
-    parts.push(P.box(0.44, 1.03, 0.07, accent, { at: [side * 0.9, 0, 0.06] }))
-    for (let j = 0; j < 5; j++)
-      parts.push(P.box(0.37, 0.134, 0.06, new Color(accent).lerp(new Color('white'), 0.2),
-        { at: [side * 0.9, j * 0.18 - 0.36, 0.1], rot: [0.38, 0, 0] }))
-    parts.push(P.prism([[-0.26, -0.44], [0.21, 0.12], [0.07, 0.12], [-0.26, -0.26]], 0.006, '#9FE2E3', { at: [0.31 * side, 0, 0.081] }))
-  }
-  parts.push(P.box(1.44, 0.23, 0.23, teak, { at: [0, -0.56, 0.08] }),
-    P.box(1.52, 0.07, 0.26, honey, { at: [0, -0.49, 0.08] }))
-  if (distant) {
-    parts.push(P.box(1.38, 0.17, 0.21, '#FF7996', { at: [0, -0.36, 0.14] }))
-    return merge(parts)
-  }
-  for (let j = 0; j < 9; j++) {
-    const x = (j - 4) * 0.15
-    const y = -0.4 + Math.cos(j * 1.5) * 0.057
-    parts.push(P.sphere(0.12, j % 2 ? '#419C63' : '#78C657', { at: [x, y, 0.14], scale: [1.3, 0.97, 0.83] }, 6))
-    for (let k = 0; k < 3; k++) {
-      const a = (j + k) * 2.094
-      parts.push(P.sphere(0.056, ['#FF497C', '#FFBCCD', '#FFDA66'][j % 3],
-        { at: [x + 0.05 * Math.cos(a), y + 0.06 + 0.05 * Math.sin(a), 0.21] }, 5))
-    }
-  }
+function emblem(sign: Sign) {
+  if (sign === 'tickets') return ticket()
+  if (sign === 'snorkel') return mask()
+  if (sign === 'cafe') return drink('coffee').translate(0, -0.28, 0)
+  const parts = [P.cyl(0.38, 0.38, 0.09, cream, { rot: [Math.PI / 2, 0, 0] }, 20)]
+  for (let j = 0; j < 9; j++)
+    parts.push(P.sphere(0.08, '#FFAC29', { at: [0, 0.2, 0.08], scale: [0.46, 1.48, 0.62] }, 8).rotateZ(j * Math.PI * 2 / 9))
+  parts.push(P.sphere(0.15, '#FFD34E', { at: [0, 0, 0.1], scale: [1, 1, 0.6] }, 10))
   return merge(parts)
+}
+
+export type Drink = 'coffee' | 'juice'
+/** Counter models doubled as the takeaway in her or Dad's hand, origin on the saucer. */
+export function drink(kind: Drink) {
+  const flat: [number, number, number] = [Math.PI / 2, 0, 0]
+  if (kind === 'coffee') return merge([
+    P.cyl(0.51, 0.38, 0.074, cream),
+    P.torus(0.228, 0.065, '#FF7897', { at: [0.385, 0.333, 0], scale: [1, 0.82, 1] }),
+    P.cyl(0.41, 0.295, 0.51, '#FF648B', { at: [0, 0.295, 0] }),
+    P.torus(0.385, 0.044, cream, { at: [0, 0.55, 0], rot: flat }),
+    P.cyl(0.357, 0.35, 0.04, '#703B2C', { at: [0, 0.536, 0] }),
+    ...[-1, 1].map(side => P.sphere(0.112, cream, { at: [side * 0.09, 0.559, 0], scale: [0.91, 0.1, 1.6] }, 10).rotateY(-side * 0.59)),
+  ])
+  return merge([
+    P.cyl(0.322, 0.235, 0.71, '#FFAD16', { at: [0, 0.36, 0] }),
+    P.cyl(0.291, 0.27, 0.14, '#FF7437', { at: [0, 0.39, 0] }),
+    P.cyl(0.34, 0.34, 0.065, cream, { at: [0, 0.72, 0] }),
+    P.cyl(0.036, 0.036, 0.52, '#F83766', { at: [-0.13, 0.95, 0], rot: [0, 0, 0.21] }, 9),
+    P.cyl(0.22, 0.22, 0.082, '#FF7636', { at: [0.211, 0.75, 0.17], rot: flat }),
+    P.cyl(0.176, 0.176, 0.09, '#FFE979', { at: [0.211, 0.75, 0.17], rot: flat }),
+    P.sphere(0.129, '#66C558', { at: [0.26, 0.94, 0], scale: [1.45, 0.65, 0.55], rot: [0, 0, 0.77] }, 9),
+  ])
 }
 
 /** Overlapping rows of tiles, with the lower edge lifted to catch the sun. */
@@ -71,7 +87,7 @@ function gable(w: number, d: number, roof: string, sign: Sign, distant = false) 
   const span = w / 2 + 0.34
   const run = Math.hypot(span, 1.06)
   const pitch = Math.atan2(1.06, span)
-  const straw = sign === 'sun'
+  const straw = sign === 'fruit' || sign === 'cafe'
   const ridge = straw ? '#AF6439' : new Color(roof).multiplyScalar(0.74)
   const parts = [
     P.prism([[-span, 0], [span, 0], [0, 1.06]], d + 0.24, honey, { at: [0, 2.2, 0] }),
@@ -82,7 +98,7 @@ function gable(w: number, d: number, roof: string, sign: Sign, distant = false) 
     const z = side * (d / 2 + 0.15)
     for (let j = 0; j < 4; j++)
       parts.push(P.box(span * (1.57 - 0.37 * j), 0.177, 0.08, j % 2 ? '#F6BC76' : '#F0AF69', { at: [0, 2.41 + j * 0.19, z] }))
-    if (!distant) parts.push(emblem(sign).rotateY(side < 0 ? Math.PI : 0).translate(0, 2.68, z + side * 0.055))
+    if (side > 0 && !distant) parts.push(emblem(sign).translate(0, 2.73, z + 0.18))
     const slope: BufferGeometry[] = [P.box(run, 0.1, d + 0.67, ridge, { at: [run / 2, -0.005, 0] })]
     for (const end of [-1, 1])
       slope.push(P.box(run + 0.08, 0.17, 0.11, cream, { at: [run / 2, -0.03, end * (d / 2 + 0.31)] }))
@@ -107,57 +123,81 @@ function gable(w: number, d: number, roof: string, sign: Sign, distant = false) 
 }
 
 export function kiosk(w: number, d: number, wall: string, roof: string, sign: Sign, distant = false) {
+  const lift = canopyLift(sign)
   const accent = stripes[sign]
   const front = d / 2
   const parts = [
-    P.box(w - 0.06, 2.4, d - 0.06, new Color(wall).multiplyScalar(0.74), { at: [0, 1, 0] }),
-    P.box(w, 0.4, d, teak, { at: [0, -0.07, 0] }),
-    // Project past the corner posts (2 cm proud) so the trim never shares their faces.
-    P.box(w + 0.1, 0.11, d + 0.1, honey, { at: [0, 0.14, 0] }),
-    gable(w, d, roof, sign, distant),
+    // A low wraparound counter, open above the rail. Keep the base deep enough for sloping sand.
+    P.box(w, 0.78, d, teak, { at: [0, -0.23, 0] }),
+    P.box(w, 0.77, d, wall, { at: [0, 0.505, 0] }),
+    P.box(w, 1.36 + lift, 0.13, wall, { at: [0, 1.54 + lift / 2, -front + 0.066] }),
+    P.box(w + 0.1, 0.1, d + 0.1, accent, { at: [0, 0.18, 0] }),
+    P.box(w + 0.12, 0.11, d + 0.12, honey, { at: [0, 0.84, 0] }),
+    P.box(w + 0.16, 0.13, 0.82, teak, { at: [0, 0.86, front + 0.05] }),
+    P.box(w + 0.2, 0.055, 0.87, honey, { at: [0, 0.947, front + 0.05] }),
+    gable(w, d, roof, sign, distant).translate(0, lift, 0),
   ]
-  for (let j = 0; j < 9; j++) {
-    const board = P.box(w, 0.22, d, wall, { at: [0, 0.3 + j * 0.224, 0] })
-    const color = new Color(wall)
-    parts.push(tint(board, (_, y) => color.clone().multiplyScalar(y > 0.3 + j * 0.224 ? 0.81 : 1)))
-  }
-  const casement = windowBox(accent, distant)
   for (const side of [-1, 1]) {
-    for (const end of [-1, 1])
-      parts.push(P.box(0.14, 2.18, 0.14, cream, { at: [(w / 2 - 0.05) * side, 1.22, (front - 0.05) * end] }))
-    parts.push(casement.clone().rotateY(side * Math.PI / 2).translate(side * w / 2, 1.24, 0))
+    for (const end of [-1, 1]) {
+      const x = (w / 2 - 0.08) * side, z = (front - 0.08) * end
+      parts.push(P.box(0.173, 2.18 + lift, 0.173, cream, { at: [x, 1.22 + lift / 2, z] }),
+        P.box(0.21, 0.15, 0.21, accent, { at: [x, 1.08, z] }))
+    }
+    if (!distant) {
+      for (let j = 1; j < 10; j++) parts.push(P.box(0.04, 0.58, 0.03, cream, { at: [w * (j / 10 - 0.5), 0.501, side * front] }))
+      for (let j = 1; j < 6; j++) parts.push(P.box(0.03, 0.58, 0.04, cream, { at: [side * w / 2, 0.501, d * (j / 6 - 0.5)] }))
+    }
   }
-  parts.push(casement.rotateY(Math.PI).translate(0, 1.21, -front))
-  // Panelled teak door with a glass light and a little brass knob.
-  const door = -w * 0.297
-  parts.push(P.box(1.12, 1.88, 0.08, cream, { at: [door, 1.06, front + 0.02] }),
-    P.box(0.93, 1.78, 0.07, teak, { at: [door, 1.05, front + 0.068] }),
-    P.box(0.78, 0.68, 0.05, '#72BDD0', { at: [door, 1.45, front + 0.1] }),
-    P.box(0.05, 0.7, 0.04, honey, { at: [door, 1.45, front + 0.125] }),
-    P.box(0.8, 0.055, 0.04, honey, { at: [door, 1.45, front + 0.125] }))
-  for (const x of [-0.2, 0.2]) parts.push(P.box(0.34, 0.69, 0.05, honey, { at: [door + x, 0.67, front + 0.11] }))
-  parts.push(P.sphere(0.065, PAL.gold, { at: [door + 0.33, 0.94, front + 0.156] }, 8))
-  // The serving hatch. Sun in front, deep shade behind the fruit.
-  const hatch = w * 0.173
-  const width = w * 0.52
-  parts.push(P.box(width, 1.17, 0.08, cream, { at: [hatch, 1.39, front + 0.02] }),
-    P.box(width - 0.16, 1.05, 0.08, '#6B4343', { at: [hatch, 1.39, front + 0.047] }),
-    P.box(width + 0.12, 0.1, 0.31, honey, { at: [hatch, 0.88, front + 0.086] }),
-    P.box(width, 0.09, 0.2, teak, { at: [hatch, 0.79, front + 0.09] }))
-  for (let j = -1; j <= 1; j++) {
-    const x = hatch + j * (width - 0.25) / 3
-    parts.push(P.cyl(0.25, 0.184, 0.145, '#ECB060', { at: [x, 0.99, front + 0.13] }, 10))
-    if (!distant) for (let k = 0; k < 4; k++)
-      parts.push(P.sphere(0.098, ['#FFC641', '#FF6746', '#9ACE51'][j + 1], { at: [x + (k % 3 - 1) * 0.126 + (k === 3 ? 0.18 : 0), k === 3 ? 1.221 : 1.103, front + 0.162] }, 8))
+  if (!distant && sign === 'tickets') {
+    // Ring buoys at each end, an island chart and two stacks of striped ferry tickets.
+    for (const side of [-1, 1]) {
+      parts.push(ring().translate(side * (w / 2 - 0.51), 1.48, front),
+        P.box(0.04, 0.38 + lift, 0.04, teak, { at: [side * (w / 2 - 0.51), 2.01 + lift / 2, front] }))
+      for (let i = 0; i < 3; i++) parts.push(P.box(0.48, 0.054, 0.29, i === 1 ? cream : side > 0 ? PAL.pink : PAL.gold,
+        { at: [side * 0.85, 1.01 + i * 0.054, front + 0.22], rot: [0, i * side * 0.09, 0] }))
+    }
+    parts.push(P.box(1.65, 1.13, 0.09, cream, { at: [0, 1.56, -front + 0.18] }),
+      P.box(1.51, 1, 0.045, '#58D8EB', { at: [0, 1.56, -front + 0.24] }),
+      P.prism([[-0.61, 0.24], [-0.44, 0.4], [0.52, 0.33], [-0.05, 0.12], [-0.39, -0.44], [-0.48, -0.18]], 0.04, '#82C751', { at: [0, 1.56, -front + 0.28] }),
+      ticket().scale(0.6, 0.6, 0.6).translate(0, 1.27, front + 0.28))
   }
-  // Sloping canvas, with a scallop at the foot of each stripe.
-  const n = 11
-  const stripe = (w + 0.56) / n
-  for (let k = 0; k < n; k++) {
+  if (!distant && sign === 'snorkel') {
+    // Rental masks and pairs of long swim fins hung from a rail.
+    parts.push(P.box(w - 0.15, 0.074, 0.074, teak, { at: [0, 2, front - 0.16] }))
+    for (const side of [-1, 1]) {
+      parts.push(mask().scale(0.83, 0.83, 0.83).translate(side * 0.78, 1.27, front + 0.19))
+      for (const x of [1.47, 1.85]) {
+        const c = side > 0 ? '#FFCF34' : '#FF6686'
+        parts.push(P.prism([[-0.18, -0.46], [0, -0.4], [0.18, -0.46], [0.12, 0.42], [-0.12, 0.42]], 0.085, c, { at: [x * side, 1.55, front - 0.16] }),
+          P.rbox(0.18, 0.32, 0.095, 0.046, '#214764', { at: [x * side, 1.81, front - 0.12] }))
+      }
+    }
+  }
+  if (!distant && sign === 'cafe') {
+    // Beans in the grinder and oranges in a crate, one station behind each sample drink.
+    parts.push(P.rbox(1, 0.73, 0.55, 0.08, '#2B999D', { at: [-1.47, 1.23, front - 1.1] }),
+      P.box(0.84, 0.38, 0.09, '#453445', { at: [-1.47, 1.14, front - 0.81] }),
+      P.cyl(0.21, 0.15, 0.31, '#814833', { at: [-1.66, 1.74, front - 1.1] }),
+      P.cyl(0.24, 0.24, 0.07, cream, { at: [-1.66, 1.91, front - 1.1] }),
+      P.box(1.03, 0.28, 0.69, honey, { at: [1.5, 1.01, front - 1.03] }))
+    for (const x of [-1.7, -1.25]) parts.push(P.cyl(0.055, 0.055, 0.16, '#BEE0E7', { at: [x, 1.29, front - 0.73] }))
+    for (let i = 0; i < 5; i++) parts.push(P.sphere(0.18, i % 2 ? '#FFAA39' : '#FF7A23',
+      { at: [1.5 + (i - 2) * 0.174, i % 2 ? 1.45 : 1.18, front - 1.03] }, 9))
+  }
+  if (!distant && sign === 'fruit') {
+    for (let j = -1; j <= 1; j++) {
+      parts.push(P.cyl(0.37, 0.27, 0.19, '#ECB060', { at: [j, 1.06, front + 0.04] }, 10))
+      for (let k = 0; k < 4; k++)
+        parts.push(P.sphere(0.136, ['#FFC641', '#FF6746', '#9ACE51'][j + 1], { at: [j + (k < 3 ? k - 1 : 0.1) * 0.19, k === 3 ? 1.36 : 1.195, front + 0.05] }, 8))
+    }
+  }
+  // Short canvas sunshade so a visitor looking down can still see the counter.
+  const stripe = (w + 0.56) / 11
+  for (let k = 0; k < 11; k++) {
     const x = (k - 5) * stripe
     const col = k % 2 ? cream : accent
-    parts.push(P.box(stripe, 0.055, 1.36, col, { at: [x, 2.05, front + 0.58], rot: [0.174, 0, 0] }),
-      P.prism([[-stripe / 2, 0], [stripe / 2, 0], [stripe / 2, -0.072], [0.34 * stripe, -0.132], [0, -0.15], [-0.34 * stripe, -0.132], [-stripe / 2, -0.072]], 0.047, col, { at: [x, 1.958, front + 1.247] }))
+    parts.push(P.box(stripe, 0.065, 0.88, col, { at: [x, 2.18 + lift, front + 0.4], rot: [0.14, 0, 0] }),
+      P.prism([[-stripe / 2, 0], [stripe / 2, 0], [stripe / 2, -0.072], [0.34 * stripe, -0.132], [0, -0.16], [-0.34 * stripe, -0.132], [-stripe / 2, -0.072]], 0.047, col, { at: [x, 2.132 + lift, front + 0.826] }))
   }
   return merge(parts)
 }

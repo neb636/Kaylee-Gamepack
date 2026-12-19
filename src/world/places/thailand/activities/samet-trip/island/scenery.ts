@@ -27,7 +27,7 @@ import { palmGeo, recolor, rng, stick, xf } from '../../../trip/plants'
 import { bushGeo, duneGrass } from './greenery'
 import { LOOK, lookMaterial } from './look'
 import { groundAt, groundColor, noise, SAND_W, surfaceAt, type Surface } from './ground'
-import { BAN_PHE, bay, BEACH_BAR, BEACHES, KO_KUDI, POKES, STOPS, type XZ } from './layout'
+import { at, BAN_PHE, BEACH_BAR, BEACHES, FRAMES, KO_KUDI, SNORKEL_HUT, TICKET_BOOTH, POKES, STOPS, type Frame, type XZ } from './layout'
 
 /** The play area the fine ground covers (on the coarse grid's cell lines). */
 export const FINE = { x0: -235, z0: -125, x1: 75, z1: 195 }
@@ -221,12 +221,17 @@ export function buildIsland(bag: Bag): Island {
 
   const world = bag.collisions
   reserveTaxi(world, (x, z) => Math.max(0, ground.heightAt(x, z)))
-  // Keep the family path between the bar and the umbrella sets open even when the palm seed changes.
-  const barEnd = (side: number) => {
-    const p = bay(BEACH_BAR.u + side * (BEACH_BAR.width / 2 + 1.5), BEACH_BAR.v + BEACH_BAR.depth / 2 + 1.85)
-    return { ...p, y: ground.heightAt(p.x, p.z) }
+  // The paths along the counters are also planting exclusions, before any seeded palms are made.
+  const walkway = (name: string, frame: Frame, shop: typeof SNORKEL_HUT) => {
+    const end = (side: number) => {
+      const p = at(frame, shop.u + side * (shop.width / 2 + 1.5), shop.v + shop.depth / 2 + 2.2)
+      return { ...p, y: ground.heightAt(p.x, p.z) }
+    }
+    world.corridor(name, end(-1), end(1), 0.38, 1.6, WALK)
   }
-  world.corridor('Sai Kaew bar walkway', barEnd(-1), barEnd(1), 0.38, 1.6, WALK)
+  walkway('Sai Kaew bar walkway', FRAMES.saikaew, BEACH_BAR)
+  walkway('Ao Wong Duan snorkel walkway', FRAMES.wongduan, SNORKEL_HUT)
+  walkway('Na Dan ticket walkway', FRAMES.nadan, TICKET_BOOTH)
   // A circle view for the gap audit. The index and the live walking queries share the same objects.
   const every: [number, number, number][] = []
   const blockers: Blockers = {

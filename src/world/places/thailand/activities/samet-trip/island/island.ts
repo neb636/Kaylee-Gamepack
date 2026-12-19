@@ -56,7 +56,7 @@ import { BeachClean, BIN_IDS, JUNK_IDS } from '../book/clean'
 import { WILD, Wildlife, type PalmInfo, type WildCtx } from '../book/creatures'
 import { PHOTO_SIZE, snap } from '../book/photo'
 import { buildSki, type Ski } from '../jetski/ski'
-import { at as atFrame, bay, DECK, FRAMES, LANDMARKS, PARKED, POKES, RING, SLIDE, spotStart, STOP_IDS, STOPS, SWIMMERS, TAXI_STOPS, taxiRoad, WAVE_DIR, WAYS, type SpotId, type StopId, type XZ } from './layout'
+import { at as atFrame, bay, BEACH_BAR, DECK, FRAMES, LANDMARKS, PARKED, POKES, RING, SLIDE, spotStart, STOP_IDS, STOPS, SWIMMERS, TAXI_STOPS, taxiRoad, WAVE_DIR, WAYS, type SpotId, type StopId, type XZ } from './layout'
 import { FINE } from './scenery'
 import { BEATS, Puppy, type Trick } from './puppy'
 import { Planner, pointAt, project, route, type Route } from './route'
@@ -129,6 +129,7 @@ const PUP = knobs('sametPuppy', 'The beach puppy', FILE, {
 
 export type IslandFlag = StopId
 export interface IslandStart {
+  counter?: boolean
   at: SpotId
   flags: StopId[]
   time: TimeOfDay | null
@@ -269,6 +270,9 @@ export const ISLAND_ANCHORS: AnchorInfo[] = [
   { id: 'tuk', label: 'Tuk the fire dancer', kind: 'thing' },
   { id: 'kae', label: 'Kae the fire dancer', kind: 'thing' },
   { id: 'mermaid', label: 'The mermaid statue', kind: 'thing' },
+  { id: 'cafe-sign', label: 'Coffee at the beach café', kind: 'thing' },
+  { id: 'coffee', label: 'Buy coffee for Dad', kind: 'thing' },
+  { id: 'juice', label: 'Buy orange juice', kind: 'thing' },
   { id: 'bell', label: 'The bell on the jet ski hut', kind: 'thing' },
   { id: 'banana', label: 'The banana boat', kind: 'thing' },
   ...SWIMMERS.map((_, i) => ({ id: `swimmer:${i}`, label: 'A swimmer', kind: 'thing' as const })),
@@ -514,7 +518,7 @@ export class SametIsland implements World3D {
     this.ji = fam('ji', 3.8, -0.9)
 
     // ---- Where the link starts.
-    const s = spotStart(start.at)
+    const s = spotStart(start.at, start.counter)
     this.y = this.heightAt(s.x, s.z)
     this.kaylee.place(s.x, this.y, s.z, s.face * TO_DEG)
     this.edge = { x: s.x, z: s.z }
@@ -524,6 +528,10 @@ export class SametIsland implements World3D {
       f.m.place(p.x, this.heightAt(p.x, p.z), p.z, s.face * TO_DEG, 'stand')
     }
     this.camYaw = this.camGoal = this.spotYaw(start.at) ?? s.face
+    if (start.counter && start.at === 'saikaew') {
+      this.cafeView = 1
+      this.camYaw = BEACH_BAR.face - Math.PI
+    }
     this.seen.add(start.at)
     this.lastPos.copy(this.kaylee.root.position)
 
@@ -545,7 +553,9 @@ export class SametIsland implements World3D {
     // ---- The beach puppy: a step in front of her, ready to run (he picks where to on the first frame).
     this.pup = new Puppy(bag)
     scene.add(this.pup.root, this.pup.shadow)
-    this.pup.place(s.x + Math.sin(s.face) * 1.6, s.z + Math.cos(s.face) * 1.6, s.face + Math.PI)
+    // At a counter the usual spot ahead of her would be inside the stall.
+    const beside = start.counter ? s.face + Math.PI / 2 : s.face
+    this.pup.place(s.x + Math.sin(beside) * 1.6, s.z + Math.cos(beside) * 1.6, s.face + Math.PI)
     const clear = (r: number) => (a: XZ, b: XZ) => {
       // Follow the ground on hills. A long flat test at the end height can miss a trunk below it.
       const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2))
@@ -866,6 +876,16 @@ export class SametIsland implements World3D {
       this.walkIntoStops()
       this.follow(dt, t)
       this.puppyStep(dt, t)
+    }
+    const cafe = this.props.cafe
+    const served = cafe.update(dt, t, !film && this.mode === 'walk' && !this.swimming, this.kaylee.rig, this.nick.m.rig)
+    if (served) {
+      const guest = served === 'coffee' ? this.nick.m : this.kaylee
+      guest.react('hop')
+      const p = guest.root.position
+      this.stars.burst(p.x, p.y + guest.height, p.z, 8, 0.9, 1.5, 0.08)
+      if (served === 'coffee') this.events.say?.(L.mall.cafe.coffee)
+      else sfx.pop()
     }
     this.life(dt, t)
     this.animals(dt, t)
@@ -2004,7 +2024,7 @@ export class SametIsland implements World3D {
       f.shadow.position.set(r.position.x, g + 0.03, r.position.z)
       // When she stops for a while on a beach: Dad lies down on the sand, Mom watches her.
       const beach = this.surface === 'sand' || this.surface === 'wet'
-      f.lie += ((f === this.nick && idle && beach && dGoal < 1 ? 1 : 0) - f.lie) * damp(dt, 1.5)
+      f.lie += ((f === this.nick && idle && beach && dGoal < 1 && this.props.cafe.order !== 'coffee' ? 1 : 0) - f.lie) * damp(dt, 1.5)
       if (f === this.nick) {
         if (f.lie > 0.6 && m.pose !== 'lie') m.setPose('lie')
         if (f.lie < 0.4 && m.pose === 'lie') {
@@ -2016,6 +2036,10 @@ export class SametIsland implements World3D {
       if (waiting && dGoal < 1 && m.pose !== 'lie' && (f.waveT -= dt) <= 0) {
         f.waveT = 4 + Math.random() * 3
         m.react('wave')
+      }
+      if (f === this.nick && this.props.cafe.order === 'coffee' && f.speed < 0.1) {
+        const face = Math.atan2(k.x - r.position.x, k.z - r.position.z)
+        r.rotation.y += wrapAngle(face - r.rotation.y) * damp(dt, 5)
       }
       if (m.pose !== 'lie') m.lookAt(k.x, k.y + 0.8, k.z)
       m.update(dt, t)
@@ -2274,13 +2298,20 @@ export class SametIsland implements World3D {
   private inland = 0
   private cullFocus?: XZ
   private cullT = 0
+  private cafeView = 0
+  private ticketStart = spotStart('nadan', true)
+  private snorkelStart = spotStart('wongduan', true)
   private seaShift = { x: 0, z: 0 }
   private camera(dt: number) {
     const s = this.surface
     const wantIn = this.mode === 'walk' && !this.swimming && this.deckOn < 0 && (s === 'road' || s === 'path' || s === 'grass' || s === 'rock') && this.isl.ground.shoreAt(this.kaylee.root.position.x, this.kaylee.root.position.z) < -12 ? 1 : 0
     this.inland += (wantIn - this.inland) * damp(dt, 1.2)
     if (this.mode === 'ski') this.camGoal = this.d.heading
-    this.camYaw += wrapAngle(this.camGoal - this.camYaw) * damp(dt, this.mode === 'ski' ? 2 : CAM.turn)
+    // Near the café, look in at the two drinks instead of along the edge of the counter.
+    const p = this.kaylee.root.position, mat = this.props.cafe.mat
+    this.cafeView = this.mode === 'walk' ? 1 - smoothstep(3, 8, Math.hypot(mat.x - p.x, mat.z - p.z)) : 0
+    const yaw = this.camGoal + wrapAngle(BEACH_BAR.face + Math.PI - this.camGoal) * this.cafeView
+    this.camYaw += wrapAngle(yaw - this.camYaw) * damp(dt, this.mode === 'ski' ? 2 : CAM.turn)
     this.rig.setShot(this.shot())
   }
 
@@ -2296,10 +2327,13 @@ export class SametIsland implements World3D {
     const run = clamp(this.lastSpeed / Math.max(0.1, WALK.gallop), 0, 1)
     const hx = Math.sin(this.kaylee.root.rotation.y)
     const hz = Math.cos(this.kaylee.root.rotation.y)
-    const b = CAM.box
+    const b = CAM.box * (1 - 0.21 * this.cafeView)
     // On a beach the frame slides a little out to sea, so the water's edge and what's on it show beside her.
     const f = this.nearestFrame(k.x, k.z)
-    const sea = (1 - this.inland) * (this.swimming ? 0 : 2.2)
+    // At the foot of the pier and beside the jetty keep the counter in the frame as well.
+    const stall = this.spot === 'nadan' ? this.ticketStart : this.spot === 'wongduan' ? this.snorkelStart : null
+    const counter = stall ? 1 - smoothstep(2, 6, Math.hypot(stall.x - k.x, stall.z - k.z)) : this.cafeView
+    const sea = (1 - this.inland) * (this.swimming ? 0 : 2.2 - 3.1 * counter)
     this.seaShift.x += (f.n.x * sea - this.seaShift.x) * 0.05
     this.seaShift.z += (f.n.z * sea - this.seaShift.z) * 0.05
     // Beside the waiting taxi: the camera takes it in too, so it's never off the screen right next to her.
@@ -2726,6 +2760,24 @@ export class SametIsland implements World3D {
     if (id === 'family:ji') {
       this.ji.m.react('wave')
       this.events.say?.(I.ji[this.talk.ji++ % I.ji.length])
+      return
+    }
+    if (id === 'cafe-sign') id = 'coffee'
+    if (id === 'coffee' || id === 'juice') {
+      const cafe = this.props.cafe
+      if (this.mode !== 'walk') return
+      if (!near(cafe.mat.x, cafe.mat.z, 4)) {
+        sfx.ding()
+        return this.goTo(id, cafe.mat.x, cafe.mat.z, 0)
+      }
+      if (id === 'coffee') {
+        this.nick.lie = 0
+        if (this.nick.m.pose === 'lie') this.nick.m.setPose('stand')
+      } else {
+        this.coneT = -1
+        this.cone.visible = false
+      }
+      cafe.buy(id)
       return
     }
     if (id === 'taxi') {
@@ -3462,6 +3514,9 @@ export class SametIsland implements World3D {
       } else if (id === 'mermaid') {
         const p = this.props.saikaew.mermaid.position
         place(el, riding ? null : within(p.x, p.y, p.z), 3.6, 0.8)
+      } else if (id === 'coffee' || id === 'juice' || id === 'cafe-sign') {
+        const p = this.props.cafe.target(id, v)
+        place(el, riding || this.swimming ? null : within(p.x, p.y - 0.16, p.z, 11), 1.08, 1.4)
       } else if (id === 'bell') {
         const p = this.props.saikaew.bell.getWorldPosition(v)
         place(el, riding ? null : within(p.x, p.y - 0.6, p.z, 20), 0.8, 2)
@@ -3528,6 +3583,7 @@ export class SametIsland implements World3D {
     const sc = (v: Vector3) => (({ x, y }) => ({ x: Math.round(x), y: Math.round(y) }))(this.toScreen(v))
     return {
       section: 'island',
+      cafe: { order: this.props.cafe.order, served: this.props.cafe.served },
       phase: this.mode,
       at: this.spot,
       x: +k.x.toFixed(2),

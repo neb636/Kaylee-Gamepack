@@ -1,6 +1,6 @@
 // The things on Koh Samet's beaches, built from code in the toon look: Sai Kaew's jet ski hut with its bell, the pink
 // umbrellas and red loungers and the mermaid on her rocks (shared with the jet ski bay), and for the island to roam
-// every beach's pokeable things (island/layout.ts POKES), Na Dan pier with its little shops, the beach bars with fairy
+// every beach's pokeable things (island/layout.ts POKES), Na Dan pier with its ticket booth, the beach bars with fairy
 // lights for the night, the resort deck above Ao Prao, the big driftwood tree (Dad's sunset photo), the snorkel boat's
 // jetty at Ao Wong Duan, the sandcastle spot at Ao Hin Khok and the pink flags. Each pokeable thing is its own group
 // on a pivot, so a tap can spin, shake or squash it.
@@ -12,10 +12,11 @@ import { PAL } from '../../../../../engine3d/toon'
 import { longtail, SNORKEL_BOAT, speedboat, WOOD_BOAT } from '../../../trip/vehicles/boats'
 import { brassBell, jetHut, loungerTrim, parasol } from './beach'
 import { mermaidStatue } from './mermaid'
-import { kiosk, type Sign } from './kiosks'
+import { Cafe } from './cafe'
+import { canopyLift, kiosk, type Sign } from './kiosks'
 import { bushGeo } from './greenery'
 import { groundAt } from './ground'
-import { at, bay, BEACH_BAR, DECK, FRAMES, HUT, JETTY, PIER, PLACES, POKES, STOPS, UMBRELLAS, type Frame, type PokeKind, type StopId, type XZ } from './layout'
+import { at, bay, BEACH_BAR, DECK, FRAMES, HUT, JETTY, PIER, PLACES, POKES, SNORKEL_HUT, STOPS, TICKET_BOOTH, UMBRELLAS, type Frame, type PokeKind, type StopId, type XZ } from './layout'
 import { type SceneryTile, TILE, plantShapes, glowMaterial, palmFromTrunk, palmGeo, palmTrunk, rng, sametGeo, stick, type Blockers, type Ground } from './scenery'
 
 const ang = (f: { n: XZ }) => Math.atan2(f.n.x, f.n.z)
@@ -135,6 +136,7 @@ export interface Props {
   /** A pink flag on its pole at each stop (hidden until earned). */
   flags: Record<StopId, Group>
   saikaew: SaiKaew
+  cafe: Cafe
   /** The shop lights' glow follows the day. */
   setLamps(k: number, t: number): void
   /** Na Dan pier, the resort deck and the snorkel jetty: walkable tops (height and the box), each with its steps or
@@ -407,10 +409,10 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     const footY = Math.max(0, yOf({ x: mid.x - n.x * foot, z: mid.z - n.z * foot }))
     place.push(P.prism([[-len / 2, PIER.y], [-deck.hd, PIER.y], [-foot, footY], [-foot, footY - 0.4], [-len / 2, -0.6]], deck.rw * 2, '#E2DACB', { at: [mid.x, 0, mid.z], rot: [0, yaw - Math.PI / 2, 0] }))
   }
-  // The shops by Na Dan pier and a beach bar on every beach: little houses with pastel walls and tin or thatch roofs,
-  // fairy lights along the front (they glow at night).
+  // The pier ticket booth and beach counters share the same night lights.
   const shop = (p: XZ, face: number, wall: string, roof: string, sign: Sign, w = 4, d = 3.2) => {
     const y = yOf(p)
+    const lift = canopyLift(sign)
     const c = Math.cos(face)
     const s = Math.sin(face)
     const L = (lx: number, ly: number, lz: number): V3 => [p.x + c * lx + s * lz, y + ly, p.z - s * lx + c * lz]
@@ -425,38 +427,30 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     far.visible = false
     cullable.push({ g, far, x: p.x, z: p.z, radius: Math.max(w, d) / 2 })
     blockers.add(p.x, p.z, Math.max(w, d) * 0.55, WALK)
-    bag.collisions.add(box('shop', p.x, p.z, w / 2, d / 2, y - 0.2, y + 2.2, face))
-    // The baskets project 38 cm at the front, the window boxes 26 cm at the sides and back.
-    const [tx, , tz] = L(0, 0, 0.06)
-    bag.collisions.add(box('shop trim', tx, tz, w / 2 + 0.26, d / 2 + 0.32, y + 0.53, y + 1.98, face))
-    bag.collisions.add(box('shop roof', p.x, p.z, w / 2 + 0.44, d / 2 + 0.4, y + 2.08, y + 3.4, face, OVERHEAD))
-    const [ax, , az] = L(0, 2, d / 2 + 0.6)
-    bag.collisions.add(box('awning', ax, az, w / 2 + 0.3, 0.7, y + 1.67, y + 2.2, face, OVERHEAD))
+    bag.collisions.add(box('shop', p.x, p.z, w / 2 + 0.06, d / 2 + 0.06, y - 0.62, y + 2.2 + lift, face))
+    // Counter lip, cups, masks and ticket stacks. Her head passes under the canopy and its lights.
+    const [tx, , tz] = L(0, 0, d / 2 + 0.3)
+    bag.collisions.add(box('shop counter', tx, tz, w / 2 + 0.1, 0.37, y + 0.78, y + 2.18, face))
+    bag.collisions.add(box('shop roof', p.x, p.z, w / 2 + 0.44, d / 2 + 0.4, y + 2.08 + lift, y + 3.4 + lift, face, OVERHEAD))
+    const [ax, , az] = L(0, 2, d / 2 + 0.45)
+    bag.collisions.add(box('awning', ax, az, w / 2 + 0.3, 0.49, y + 1.83 + lift, y + 3.14 + lift, face, OVERHEAD))
     // Mount each bulb under the front lip at the same height as the awning's lower edge.
-    for (let k = 0; k < 7; k++) {
-      const lx = -w / 2 - 0.2 + ((w + 0.4) * k) / 6
-      const at = L(lx, 1.76, d / 2 + 1.25)
-      place.push(P.cyl(0.034, 0.034, 0.1, '#925C46', { at: L(lx, 1.85, d / 2 + 1.25) }, 6))
+    for (let k = 0; k < 6; k++) {
+      const lx = -w / 2 - 0.2 + ((w + 0.4) * k) / 5
+      const at = L(lx, 1.92 + lift, d / 2 + 0.826)
+      place.push(P.cyl(0.034, 0.034, 0.1, '#925C46', { at: L(lx, 2.01 + lift, d / 2 + 0.826) }, 6))
       place.push(P.sphere(0.082, [PAL.hotpink, PAL.gold, PAL.mint, '#9FD5FF'][k % 4], { at }, 6))
       lamp(at[0], at[1], at[2], k % 2 === 1)
     }
+    return g
   }
-  {
-    const f = FRAMES.nadan
-    const out = ang(f)
-    const a1 = at(f, -12, -16)
-    // (The blue one stood on the taxi's road up from the pier and the taxi drove through it (2026-11-16): it's on the
-    // pier's side of the road now, between the pink one and the road.)
-    const a2 = at(f, -4, -17)
-    const a3 = at(f, 11, -14)
-    shop(a1, out, '#FFC8CD', '#F25068', 'shell')
-    shop(a2, out, '#BDECF6', '#4199D7', 'ring', 5)
-    shop(a3, out, '#FFE9AE', '#4CB889', 'star', 3.6)
-  }
-  shop(bay(BEACH_BAR.u, BEACH_BAR.v), 0.31, '#FFF1E0', '#E5B260', 'sun', BEACH_BAR.width, BEACH_BAR.depth)
-  shop(at(FRAMES.phai, 10.5, -14), ang(FRAMES.phai), '#F2E9FF', '#E5B260', 'sun', 4.4)
-  shop(at(FRAMES.wongduan, 9, -14), ang(FRAMES.wongduan), '#E6FFF6', '#F0596B', 'shell', 4.4)
-  shop(at(FRAMES.prao, -10, -13.5), ang(FRAMES.prao), '#FFF6EA', '#E5B260', 'sun', 4.6)
+  const pier = TICKET_BOOTH, hut = SNORKEL_HUT
+  shop(at(FRAMES.nadan, pier.u, pier.v), ang(FRAMES.nadan) - 0.28, '#BDECF6', '#4199D7', 'tickets', pier.width, pier.depth)
+  const cafeShop = shop(bay(BEACH_BAR.u, BEACH_BAR.v), BEACH_BAR.face, '#FFE6CD', '#E5B260', 'cafe', BEACH_BAR.width, BEACH_BAR.depth)
+  const cafe = new Cafe(bag, cafeShop, root)
+  shop(at(FRAMES.phai, 10.5, -14), ang(FRAMES.phai), '#F2E9FF', '#E5B260', 'fruit', 4.4)
+  shop(at(FRAMES.wongduan, hut.u, hut.v), ang(FRAMES.wongduan) + 0.36, '#C3F4E8', '#F0596B', 'snorkel', hut.width, hut.depth)
+  shop(at(FRAMES.prao, -10, -13.5), ang(FRAMES.prao), '#FFF6EA', '#E5B260', 'fruit', 4.6)
 
   // ---- The resort deck above Ao Prao (resortDeck below).
   {
@@ -569,6 +563,7 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     stops,
     flags,
     saikaew,
+    cafe,
     decks,
     setLamps(k, t) {
       const mats = [glowMat, pinkGlow]

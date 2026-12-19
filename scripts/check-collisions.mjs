@@ -1,7 +1,7 @@
 // Use the production builders (including their seeds, bends and height maps) without a renderer.
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
-import { Vector3 } from 'three'
+import { Box3, Vector3 } from 'three'
 
 globalThis.location = new URL('http://localhost/')
 const server = await createServer({
@@ -11,7 +11,7 @@ const server = await createServer({
 try {
   const load = p => server.ssrLoadModule('/src/world/' + p + '.ts')
   const { Bag } = await load('engine3d/dispose')
-  const { box, CollisionWorld } = await load('engine3d/collisions')
+  const { box, CollisionWorld, disc, WALK } = await load('engine3d/collisions')
   const { Driver } = await load('engine3d/drive')
   const { NavGrid } = await load('engine3d/nav')
   const grid = new NavGrid(-4, -4, 4, 4)
@@ -67,10 +67,11 @@ try {
   const s = thai + 'activities/samet-trip/island/'
   const { buildIsland, plantShapes, rng, sametGeo } = await load(s + 'scenery')
   const { buildProps } = await load(s + 'props')
-  const { at, FRAMES, TAXI_STOPS, bay, BEACH_BAR } = await load(s + 'layout')
+  const { Taxi } = await load(s + 'taxi')
+  const { at, FRAMES, TAXI_STOPS, spotStart, BEACH_BAR, TICKET_BOOTH, SNORKEL_HUT } = await load(s + 'layout')
   audit('Samet', bag => {
     const { ground, root, blockers, cull, cullable } = buildIsland(bag)
-    const { pokes } = buildProps(bag, root, ground, blockers, cullable)
+    const { pokes, cafe } = buildProps(bag, root, ground, blockers, cullable)
     // Interactive trees always use their original single model, even across a camera cut.
     for (const tree of ['palm:0', 'samet:0']) assert.equal(pokes.get(tree).g.children.length, 1, tree)
     // Cross both detail boundaries, leave the draw radius and cut back as a film or photo does.
@@ -99,12 +100,25 @@ try {
     const routes = new Set(world.routes.map(r => r.name))
     for (const stop of TAXI_STOPS) for (const shot of ['parked', 'leaving', 'arriving'])
       assert.ok(routes.has(stop.id + ' ' + shot))
-    // A generated palm once trapped the family between this bar and the umbrella sets.
-    const v = BEACH_BAR.v + BEACH_BAR.depth / 2 + 1.85
-    for (let u = BEACH_BAR.u - 4; u <= BEACH_BAR.u + 4; u += 0.1) {
-      const p = bay(u, v)
-      const y = ground.heightAt(p.x, p.z)
-      assert.ok(!world.blocked(p.x, p.z, 0.3, y, y + 1.5), 'Blocked bar walkway at ' + u)
+    // The former palm in front of the snorkel stand must fail placement even with a new seed.
+    const old = at(FRAMES.wongduan, 11.61, -9.5)
+    assert.ok(!world.fits(disc('palm', old.x, old.z, 0.38, 0, 6)))
+    for (const [id, shop] of [['saikaew', BEACH_BAR], ['nadan', TICKET_BOOTH], ['wongduan', SNORKEL_HUT]]) {
+      const f = FRAMES[id]
+      const start = spotStart(id, true)
+      const y = ground.heightAt(start.x, start.z)
+      assert.ok(!world.blocked(start.x, start.z, 0.38, y, y + 1.6), id + ' counter start')
+      const v = shop.v + shop.depth / 2 + 2.2
+      const end = side => at(f, shop.u + side * (shop.width / 2 + 1.5), v)
+      assert.equal(world.sweep(end(-1), end(1), 0.3, y, y + 1.5, WALK), null, id + ' counter walkway')
+      if (id === 'saikaew') assert.equal(world.sweep(start, cafe.mat, 0.3, y, y + 1.5, WALK), null)
+    }
+    // The driver's whole face must fit in the opening between the door and the cab roof.
+    const taxi = new Taxi(bag)
+    taxi.root.updateMatrixWorld(true)
+    for (const part of [taxi.driver.eyes, taxi.driver.mouth]) {
+      const bounds = new Box3().setFromObject(part, true)
+      assert.ok(bounds.min.y > 1.13 && bounds.max.y < 1.96, 'Sun bear behind the door or roof')
     }
     assert.equal(world.warnings.size, 0)
     return () => {
