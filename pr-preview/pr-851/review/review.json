@@ -1,16 +1,18 @@
 {
   "title": "Thailand map pins: one size everywhere",
   "checkIn": "fix",
-  "kaylee": "The pink pins look the same size on the Thailand, Bangkok and Krabi maps, on any screen. The friends on the Thailand map's pins are 35% bigger, and Nan's pin now has Lung Kham, the rice farmer monkey in his hat, instead of the tiger.",
+  "kaylee": "The pink pins look the same size on the Thailand, Bangkok and Krabi maps, on any screen, now 15% smaller as you asked (the friends and props shrink with them). On the Thailand map the friends are 35% bigger on their pins, and Nan's pin has Lung Kham, the rice farmer monkey in his hat, instead of the tiger.",
   "questions": [
-    "Is the pin size right on your iPad: yes, bigger or smaller?",
-    "On a phone the pins are a bit smaller than on the iPad (34 px vs 46 px) so they don't crowd the small map. Keep that, or make them the same?"
+    "Is the pin size right now: yes, bigger or smaller?",
+    "On a phone the pins are a bit smaller than on the iPad (32 px vs 44 px) so they don't crowd the small map. Keep that, or make them the same?"
   ],
   "reels": [
     {
       "name": "pins",
       "moments": [
-        "#/world/thailand/boat-trip/map~6"
+        "#/world/thailand~7",
+        "#/world/thailand/hub/bangkok~5",
+        "#/world/thailand/boat-trip/map~5"
       ]
     }
   ],

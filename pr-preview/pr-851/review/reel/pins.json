@@ -1,18 +1,32 @@
 {
   "kind": "reel",
   "name": "pins",
-  "title": "The Krabi map",
+  "title": "Pins",
   "video": "pins.mp4",
   "gif": "pins.gif",
-  "seconds": 7,
+  "seconds": 22,
   "browser": "webkit",
   "viewport": "ipad-landscape",
   "moments": [
     {
+      "name": "Thailand",
+      "where": "#/world/thailand",
+      "seconds": 7,
+      "fps": 11,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand hub bangkok",
+      "where": "#/world/thailand/hub/bangkok",
+      "seconds": 5,
+      "fps": 10.6,
+      "status": "ok"
+    },
+    {
       "name": "Thailand boat trip map",
       "where": "#/world/thailand/boat-trip/map",
       "seconds": 5,
-      "fps": 5.2,
+      "fps": 16,
       "status": "ok"
     }
   ]
