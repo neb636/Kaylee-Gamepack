@@ -2069,7 +2069,9 @@ export class SametIsland implements World3D {
         f.waveT = 4 + Math.random() * 3
         m.react('wave')
       }
-      if (f === this.nick && this.props.cafe.order === 'coffee' && f.speed < 0.1) {
+      if (atCafe && f.speed < 0.1) {
+        r.rotation.y += wrapAngle(BEACH_BAR.face + Math.PI - r.rotation.y) * damp(dt, 5)
+      } else if (f === this.nick && this.props.cafe.order === 'coffee' && f.speed < 0.1) {
         const face = Math.atan2(k.x - r.position.x, k.z - r.position.z)
         r.rotation.y += wrapAngle(face - r.rotation.y) * damp(dt, 5)
       }
