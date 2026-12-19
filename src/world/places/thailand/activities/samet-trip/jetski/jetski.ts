@@ -258,6 +258,7 @@ export class JetSki implements World3D {
   private climb = 0
   private climbMax = 0
   private engineT = 0
+  private cullT = 0
   private lastFwd = 0
 
   // ---- Her finger.
@@ -711,6 +712,11 @@ export class JetSki implements World3D {
 
     lag.update(t, this.d.x, this.d.z)
     this.lights.follow(this.d.x, 0, this.d.z)
+    if ((this.cullT -= dt) <= 0) {
+      const focus = cine?.look ?? this.d
+      this.s.island.cull(focus.x, focus.z, Infinity)
+      this.cullT = 0.25
+    }
     this.s.update(dt, t, this.rig.camera.position.x, this.rig.camera.position.z, this.lights)
     this.camYaw += wrapAngle(this.d.heading - this.camYaw) * damp(dt, 0.3 + HELM.camera * 4) * (this.beachT >= 0 ? 0.2 : 1)
     this.rig.setShot(this.shot())

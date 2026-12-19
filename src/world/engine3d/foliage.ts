@@ -78,6 +78,10 @@ class Sheet {
   tri(a: number, b: number, c: number) {
     this.idx.push(a, b, c)
   }
+  get indexCount() { return this.idx.length }
+  backFaces(start: number) {
+    for (let i = this.idx.length - 1; i >= start; --i) this.idx.push(this.idx[i])
+  }
   done() {
     const g = new BufferGeometry()
     const set = (name: string, a: number[], n: number) => g.setAttribute(name, new BufferAttribute(new Float32Array(a), n))
@@ -143,7 +147,7 @@ const SUNNY = new Color(1.16, 1.16, 1.06)
  * covers); `fine`: rounder leaves (four triangles, for plants near the camera). `inset`: tuck leaf bases
  * into the core by this fraction of the radius, for open silhouettes seen from below.
  */
-export function crown(lobes: Lobe[], o: { leaf: number; seed: number; cover?: number; fine?: boolean; sway?: number; inset?: number }): BufferGeometry {
+export function crown(lobes: Lobe[], o: { leaf: number; seed: number; cover?: number; fine?: boolean; sway?: number; inset?: number; leafBacks?: boolean }): BufferGeometry {
   const rand = rng(o.seed)
   const s = new Sheet()
   const sway = o.sway ?? 0.02
@@ -186,6 +190,7 @@ export function crown(lobes: Lobe[], o: { leaf: number; seed: number; cover?: nu
         s.tri(a, b, d)
         s.tri(b, e, d)
       }
+    const leafStart = s.indexCount
     const count = Math.round(((4 * Math.PI * l.r * l.r) / (o.leaf * o.leaf * 0.5)) * (o.cover ?? 1))
     for (let i = 0; i < count; i++) {
       // Evenly over the ball (a sunflower's spiral), each nudged a little.
@@ -237,6 +242,8 @@ export function crown(lobes: Lobe[], o: { leaf: number; seed: number; cover?: nu
         s.tri(a0, r2, r1)
       }
     }
+    // For a front-sided material only the paper leaves need backs. The lobe is already closed.
+    if (o.leafBacks) s.backFaces(leafStart)
   }
   return s.done()
 }

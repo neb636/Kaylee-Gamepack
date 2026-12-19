@@ -32,7 +32,7 @@ function emblem(sign: Sign) {
 
 // A double casement, half-open shutters, a box of flowers. The side a player sees first
 // depends on which way she comes up the road.
-function windowBox(accent: string) {
+function windowBox(accent: string, distant: boolean) {
   const parts = [
     P.box(1.36, 1.14, 0.09, cream),
     P.box(1.19, 0.99, 0.04, '#599CAA', { at: [0, 0, 0.058] }),
@@ -49,6 +49,10 @@ function windowBox(accent: string) {
   }
   parts.push(P.box(1.44, 0.23, 0.23, teak, { at: [0, -0.56, 0.08] }),
     P.box(1.52, 0.07, 0.26, honey, { at: [0, -0.49, 0.08] }))
+  if (distant) {
+    parts.push(P.box(1.38, 0.17, 0.21, '#FF7996', { at: [0, -0.36, 0.14] }))
+    return merge(parts)
+  }
   for (let j = 0; j < 9; j++) {
     const x = (j - 4) * 0.15
     const y = -0.4 + Math.cos(j * 1.5) * 0.057
@@ -63,7 +67,7 @@ function windowBox(accent: string) {
 }
 
 /** Overlapping rows of tiles, with the lower edge lifted to catch the sun. */
-function gable(w: number, d: number, roof: string, sign: Sign) {
+function gable(w: number, d: number, roof: string, sign: Sign, distant = false) {
   const span = w / 2 + 0.34
   const run = Math.hypot(span, 1.06)
   const pitch = Math.atan2(1.06, span)
@@ -78,11 +82,12 @@ function gable(w: number, d: number, roof: string, sign: Sign) {
     const z = side * (d / 2 + 0.15)
     for (let j = 0; j < 4; j++)
       parts.push(P.box(span * (1.57 - 0.37 * j), 0.177, 0.08, j % 2 ? '#F6BC76' : '#F0AF69', { at: [0, 2.41 + j * 0.19, z] }))
-    parts.push(emblem(sign).rotateY(side < 0 ? Math.PI : 0).translate(0, 2.68, z + side * 0.055))
+    if (!distant) parts.push(emblem(sign).rotateY(side < 0 ? Math.PI : 0).translate(0, 2.68, z + side * 0.055))
     const slope: BufferGeometry[] = [P.box(run, 0.1, d + 0.67, ridge, { at: [run / 2, -0.005, 0] })]
     for (const end of [-1, 1])
       slope.push(P.box(run + 0.08, 0.17, 0.11, cream, { at: [run / 2, -0.03, end * (d / 2 + 0.31)] }))
-    const rows = straw ? 6 : 5
+    if (distant) slope.push(P.box(run, 0.08, d + 0.62, roof, { at: [run / 2, 0.073, 0] }))
+    const rows = distant ? 0 : straw ? 6 : 5
     const count = straw ? 20 : 10
     const tile = (d + 0.62) / count
     for (let j = 0; j < rows; j++) {
@@ -101,21 +106,21 @@ function gable(w: number, d: number, roof: string, sign: Sign) {
   return merge(parts)
 }
 
-export function kiosk(w: number, d: number, wall: string, roof: string, sign: Sign) {
+export function kiosk(w: number, d: number, wall: string, roof: string, sign: Sign, distant = false) {
   const accent = stripes[sign]
   const front = d / 2
   const parts = [
     P.box(w - 0.06, 2.4, d - 0.06, new Color(wall).multiplyScalar(0.74), { at: [0, 1, 0] }),
     P.box(w, 0.4, d, teak, { at: [0, -0.07, 0] }),
     P.box(w + 0.04, 0.11, d + 0.04, honey, { at: [0, 0.14, 0] }),
-    gable(w, d, roof, sign),
+    gable(w, d, roof, sign, distant),
   ]
   for (let j = 0; j < 9; j++) {
     const board = P.box(w, 0.22, d, wall, { at: [0, 0.3 + j * 0.224, 0] })
     const color = new Color(wall)
     parts.push(tint(board, (_, y) => color.clone().multiplyScalar(y > 0.3 + j * 0.224 ? 0.81 : 1)))
   }
-  const casement = windowBox(accent)
+  const casement = windowBox(accent, distant)
   for (const side of [-1, 1]) {
     for (const end of [-1, 1])
       parts.push(P.box(0.14, 2.18, 0.14, cream, { at: [(w / 2 - 0.05) * side, 1.22, (front - 0.05) * end] }))
@@ -141,7 +146,7 @@ export function kiosk(w: number, d: number, wall: string, roof: string, sign: Si
   for (let j = -1; j <= 1; j++) {
     const x = hatch + j * (width - 0.25) / 3
     parts.push(P.cyl(0.25, 0.184, 0.145, '#ECB060', { at: [x, 0.99, front + 0.13] }, 10))
-    for (let k = 0; k < 4; k++)
+    if (!distant) for (let k = 0; k < 4; k++)
       parts.push(P.sphere(0.098, ['#FFC641', '#FF6746', '#9ACE51'][j + 1], { at: [x + (k % 3 - 1) * 0.126 + (k === 3 ? 0.18 : 0), k === 3 ? 1.221 : 1.103, front + 0.162] }, 8))
   }
   // Sloping canvas, with a scallop at the foot of each stripe.

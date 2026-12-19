@@ -7,7 +7,9 @@ import { leafBlob } from '../../../../../engine3d/plants'
 import { palmRadius, palmTrunk, up, xf } from '../../../trip/plants'
 import type { Ground } from './scenery'
 
-function leaves(g: BufferGeometry, shade: string) {
+export type Detail = 'near' | 'mid' | 'far'
+
+function colored(g: BufferGeometry, shade: string) {
   const { color, tint } = g.attributes
   const c = new Color(shade)
   for (let i = 0; i < color.count; ++i) {
@@ -15,6 +17,11 @@ function leaves(g: BufferGeometry, shade: string) {
   }
   g.deleteAttribute('tint')
   g.deleteAttribute('sway')
+  return g
+}
+
+function leaves(g: BufferGeometry, shade: string) {
+  colored(g, shade)
   const front = g.index!.array
   const both = new Uint16Array(front.length * 2)
   both.set(front)
@@ -24,12 +31,12 @@ function leaves(g: BufferGeometry, shade: string) {
 }
 
 /** Full crowns at the roadside, a rumpled, softly graded silhouette on the hills. */
-export function canopy(x: number, y: number, z: number, r: number, scale: V3, color: string, close: boolean) {
+export function canopy(x: number, y: number, z: number, r: number, scale: V3, color: string, close: boolean, detail: Detail = 'near') {
   const seed = Math.round(x * 431 + z * 947)
-  if (close)
-    return leaves(crown([{ at: [0, 0, 0], r: 1, s: scale }], { leaf: 0.51, seed, cover: 0.82, inset: 0.21 }), color)
+  if (close && detail === 'near')
+    return colored(crown([{ at: [0, 0, 0], r: 1, s: scale }], { leaf: 0.51, seed, cover: 0.82, leafBacks: true, inset: 0.21 }), color)
       .scale(r, r, r).translate(x, y, z)
-  const g = leafBlob(r, color, [x, y, z], scale, seed, [9, 6])
+  const g = leafBlob(r, color, [x, y, z], scale, seed, detail === 'far' ? [6, 4] : [9, 6])
   g.deleteAttribute('tint')
   const top = new Color(color).multiplyScalar(1.23)
   const base = new Color(color).multiply(new Color('#93BDB3'))
@@ -54,11 +61,22 @@ function flowers(pink: string) {
   return merge([g, g.clone().rotateY(2.094), g.clone().rotateY(-2.094), P.sphere(0.054, '#FFF6C3', { at: [0, 0.061, 0] }, 6)])
 }
 
-export function bushGeo(R: () => number, x: number, y: number, z: number, s: number) {
-  const out = [leaves(crown([
+export function bushGeo(R: () => number, x: number, y: number, z: number, s: number, detail: Detail = 'near') {
+  if (detail !== 'near') {
+    const out = [canopy(x, y + 0.55 * s, z, s, [1, 0.76, 0.95], '#48A565', false, detail)]
+    for (let j = 0; j < 6; j++) {
+      const a = j * Math.PI / 3 + R() * 0.6
+      const rise = R() * 0.275
+      const r = (0.82 - rise * 0.55) * s
+      out.push(P.sphere(0.32 * s, j % 2 ? '#FF4885' : '#FF70A0',
+        { at: [x + Math.sin(a) * r, y + (0.87 + rise) * s, z + Math.cos(a) * r], scale: [1, 0.7, 1] }, detail === 'mid' ? 6 : 4))
+    }
+    return out
+  }
+  const out = [colored(crown([
     { at: [0, 0.49, 0], r: 0.84, s: [1.06, 0.7, 0.97] },
     { at: [-0.29, 0.81, -0.12], r: 0.51, s: [1, 0.84, 1] },
-  ], { leaf: 0.36, fine: true, cover: 1.06, inset: 0.115, seed: Math.round(41 + x * 203 + z * 409) }), '#48A565')]
+  ], { leaf: 0.36, fine: true, leafBacks: true, cover: 1.06, inset: 0.115, seed: Math.round(41 + x * 203 + z * 409) }), '#48A565')]
   const bracts = ['#FF2979', '#ED3484', '#FF689E'].map(flowers)
   // Keep the six seeded sprays independent of the number of flowers on each.
   for (let j = 0; j < 6; j++) {
@@ -107,9 +125,10 @@ export function duneGrass(R: () => number, ground: Ground, x: number, z: number,
 }
 
 /** Each curved frond is one connected blade with a light rib and split, swept-back edges. */
-function frond(k: number, droop: number) {
+function frond(k: number, droop: number, detail: Detail) {
   const g = leaves(blade({ len: 3.22, wide: 1.22, lift: k % 2 ? 0.53 : 0.86, droop: droop + 0.94,
-    seed: k + 5, seg: 16, color: ['#80C951', '#36A55B', '#67C759', '#45B367'][k % 4], rib: '#D2E578' }), '#FFFFFF')
+    seed: k + 5, seg: detail === 'near' ? 16 : detail === 'mid' ? 6 : 4, thin: detail === 'far', color: ['#80C951', '#36A55B', '#67C759', '#45B367'][k % 4], rib: '#D2E578' }), '#FFFFFF')
+  if (detail !== 'near') return g
   const { position: p } = g.attributes
   // The blade has a row of vertices across each vein. Leave the center intact.
   for (let i = 0; i < p.count; i++) {
@@ -124,7 +143,7 @@ function frond(k: number, droop: number) {
 }
 
 /** Use the same joints as the climbing animals. The leaf scars are bands of color on the trunk. */
-export function palmFromTrunk(R: () => number, pts: Vector3[]) {
+export function palmFromTrunk(R: () => number, pts: Vector3[], detail: Detail = 'near') {
   const parts: BufferGeometry[] = []
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1]
@@ -133,6 +152,11 @@ export function palmFromTrunk(R: () => number, pts: Vector3[]) {
     const dark = new Color('#A46B4C')
     const axis = b.clone().sub(a)
     const length = axis.length() + 0.02 // Overlap the open ends at the bends.
+    if (detail !== 'near') {
+      const trunk = new CylinderGeometry(palmRadius(i, 1), palmRadius(i), length, 6, 1, true)
+      parts.push(xf(bake(trunk, wood, {}, true), a.clone().lerp(b, 0.5), new Quaternion().setFromUnitVectors(up, axis.normalize())))
+      continue
+    }
     const segment = new CylinderGeometry(palmRadius(i, 1), palmRadius(i), length, 8, 12, true)
     const p = segment.attributes.position
     for (let j = 0; j < p.count; j++) {
@@ -148,16 +172,17 @@ export function palmFromTrunk(R: () => number, pts: Vector3[]) {
   const spin = R() * Math.PI
   parts.push(P.sphere(0.35, '#748B42', { at: top.toArray() }, 9))
   for (let k = 0; k < 8; k++)
-    parts.push(frond(k, 0.55 + (k % 2) * 0.35 + R() * 0.2).rotateY(spin + k * Math.PI / 4).translate(top.x, top.y, top.z))
+    parts.push(frond(k, 0.55 + (k % 2) * 0.35 + R() * 0.2, detail).rotateY(spin + k * Math.PI / 4).translate(top.x, top.y, top.z))
+  if (detail === 'far') return parts
   for (let k = 0; k < 5; k++) {
     const a = spin + k * Math.PI * 0.4
-    parts.push(P.sphere(0.239, k % 2 ? '#A6C843' : '#D2C74A', { at: [top.x + Math.sin(a) * 0.32, top.y - 0.24, top.z + Math.cos(a) * 0.32], scale: [1, 1.24, 1] }, 8))
+    parts.push(P.sphere(0.239, k % 2 ? '#A6C843' : '#D2C74A', { at: [top.x + Math.sin(a) * 0.32, top.y - 0.24, top.z + Math.cos(a) * 0.32], scale: [1, 1.24, 1] }, detail === 'mid' ? 5 : 8))
   }
   return parts
 }
 
-export function palmGeo(R: () => number, base: Vector3, h: number, lean: Vector3) {
-  return palmFromTrunk(R, palmTrunk(base, h, lean))
+export function palmGeo(R: () => number, base: Vector3, h: number, lean: Vector3, detail: Detail = 'near') {
+  return palmFromTrunk(R, palmTrunk(base, h, lean), detail)
 }
 
 export function pandanLeaf(k: number) {

@@ -13,9 +13,10 @@ import { longtail, SNORKEL_BOAT, speedboat, WOOD_BOAT } from '../../../trip/vehi
 import { brassBell, jetHut, loungerTrim, parasol } from './beach'
 import { mermaidStatue } from './mermaid'
 import { kiosk, type Sign } from './kiosks'
+import type { Detail } from './greenery'
 import { groundAt } from './ground'
 import { at, bay, BEACH_BAR, DECK, FRAMES, HUT, JETTY, PIER, PLACES, POKES, STOPS, UMBRELLAS, type Frame, type PokeKind, type StopId, type XZ } from './layout'
-import { TILE, plantShapes, bushGeo, glowMaterial, palmFromTrunk, palmGeo, palmTrunk, rng, sametGeo, stick, type Blockers, type Ground } from './scenery'
+import { type SceneryTile, TILE, plantShapes, bushGeo, glowMaterial, palmFromTrunk, palmGeo, palmTrunk, rng, sametGeo, stick, type Blockers, type Ground } from './scenery'
 
 const ang = (f: { n: XZ }) => Math.atan2(f.n.x, f.n.z)
 
@@ -141,7 +142,7 @@ export interface Props {
   decks: { x: number; z: number; t: XZ; n: XZ; hw: number; hd: number; y: number; ramp: number; rw?: number }[]
 }
 
-export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Blockers, cullable: { g: Group; x: number; z: number }[] = []): Props {
+export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Blockers, cullable: SceneryTile[] = []): Props {
   const R = rng(4242)
   const h = (p: XZ) => Math.max(0, ground.heightAt(p.x, p.z))
   const pokes = new Map<string, PokeThing>()
@@ -176,6 +177,18 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     g.translate(at.x, y, at.z)
     place.push(g)
   }
+  // Keep every version under the same pivot so a tap or a climb still moves the whole plant.
+  const plant = (parent: Group, at: XZ, build: (rand: () => number, detail: Detail) => BufferGeometry[], collide = false) => {
+    const midSeed = R.fork(), farSeed = R.fork()
+    const parts = build(R, 'near')
+    if (collide) for (const shape of plantShapes(parts, parent.position)) bag.collisions.add(shape)
+    const g = solid(merge(parts), bag)
+    const mid = solid(merge(build(midSeed, 'mid')), bag)
+    const far = solid(merge(build(farSeed, 'far')), bag)
+    mid.visible = far.visible = false
+    parent.add(g, mid, far)
+    cullable.push({ g, mid, far, x: at.x, z: at.z, radius: 0 })
+  }
   for (const p of POKES) {
     const y = h(p.at)
     const g = new Group()
@@ -185,16 +198,12 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       const lean = new Vector3(Math.sin(f), 0, Math.cos(f)).multiplyScalar(0.9)
       const H = 7 + R() * 1.5
       const trunk = palmTrunk(new Vector3(0, -0.2, 0), H, lean)
-      const parts = palmFromTrunk(R, trunk)
-      for (const shape of plantShapes(parts, g.position)) bag.collisions.add(shape)
-      g.add(solid(merge(parts), bag))
+      plant(g, p.at, (rand, detail) => palmFromTrunk(rand, trunk, detail), true)
       blockers.add(p.at.x, p.at.z, 0.38)
       const top = trunk[trunk.length - 1].clone().add(g.position)
       add(p.id, 'palm', g, p.at, y, H, { top, trunk })
     } else if (p.kind === 'samet') {
-      const parts = sametGeo(R, 0, 0, 0, 1.3)
-      for (const shape of plantShapes(parts, g.position)) bag.collisions.add(shape)
-      g.add(solid(merge(parts), bag))
+      plant(g, p.at, (rand, detail) => sametGeo(rand, 0, 0, 0, 1.3, detail), true)
       blockers.add(p.at.x, p.at.z, 0.35)
       add(p.id, 'samet', g, p.at, y, 4)
     } else if (p.kind === 'umbrella') {
@@ -253,7 +262,7 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       g.add(crab)
       add(p.id, 'crab', g, p.at, y, 0.4, { part: crab })
     } else if (p.kind === 'bush') {
-      g.add(solid(merge(bushGeo(R, 0, 0, 0, 1.1)), bag))
+      plant(g, p.at, (rand, detail) => bushGeo(rand, 0, 0, 0, 1.1, detail))
       blockers.add(p.at.x, p.at.z, 1)
       add(p.id, 'bush', g, p.at, y, 1.4)
     } else if (p.kind === 'longtail' || p.kind === 'speedboat') {
@@ -274,9 +283,8 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       const side = { x: Math.cos(f), z: -Math.sin(f) }
       for (const s of [-1, 1]) {
         const base = new Vector3(p.at.x + side.x * s * 2.2, h({ x: p.at.x + side.x * s * 2.2, z: p.at.z + side.z * s * 2.2 }) - 0.2, p.at.z + side.z * s * 2.2)
-        const tree = new Group()
-        tree.add(solid(merge(palmGeo(R, base, 6.5, new Vector3(Math.sin(f), 0, Math.cos(f)).multiplyScalar(0.5))), bag))
-        root.add(tree)
+        const lean = new Vector3(Math.sin(f), 0, Math.cos(f)).multiplyScalar(0.5)
+        plant(root, base, (rand, detail) => palmGeo(rand, base, 6.5, lean, detail))
         blockers.add(base.x, base.z, 0.4)
       }
       g.rotation.y = f + Math.PI / 2
@@ -407,7 +415,16 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     const c = Math.cos(face)
     const s = Math.sin(face)
     const L = (lx: number, ly: number, lz: number): V3 => [p.x + c * lx + s * lz, y + ly, p.z - s * lx + c * lz]
-    fixed(kiosk(w, d, wall, roof, sign), p, y, face)
+    const modelAt = (distant: boolean) => {
+      const model = solid(kiosk(w, d, wall, roof, sign, distant), bag)
+      model.rotation.y = face
+      model.position.set(p.x, y, p.z)
+      root.add(model)
+      return model
+    }
+    const g = modelAt(false), far = modelAt(true)
+    far.visible = false
+    cullable.push({ g, far, x: p.x, z: p.z, radius: Math.max(w, d) / 2 })
     blockers.add(p.x, p.z, Math.max(w, d) * 0.55, WALK)
     bag.collisions.add(box('shop', p.x, p.z, w / 2, d / 2, y - 0.2, y + 2.2, face))
     // The baskets project 38 cm at the front, the window boxes 26 cm at the sides and back.

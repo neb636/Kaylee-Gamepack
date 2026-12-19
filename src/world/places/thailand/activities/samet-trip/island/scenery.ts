@@ -24,7 +24,7 @@ import { Lagoon } from '../../../../../engine3d/lagoon'
 import { Terrain } from '../../../../../engine3d/terrain'
 import { toonGradient } from '../../../../../engine3d/toon'
 import { rng, stick } from '../../../trip/plants'
-import { bushGeo, canopy, duneGrass, palmGeo, pandanLeaf } from './greenery'
+import { bushGeo, canopy, duneGrass, palmGeo, pandanLeaf, type Detail } from './greenery'
 import { LOOK, lookMaterial } from './look'
 import { groundAt, groundColor, noise, SAND_W, surfaceAt, type Surface } from './ground'
 import { BAN_PHE, bay, BEACH_BAR, BEACHES, KO_KUDI, POKES, STOPS, type XZ } from './layout'
@@ -33,6 +33,16 @@ import { BAN_PHE, bay, BEACH_BAR, BEACHES, KO_KUDI, POKES, STOPS, type XZ } from
 export const FINE = { x0: -235, z0: -125, x1: 75, z1: 195 }
 // Tighter batches keep dense inland foliage out of shots looking along the beach or out to sea.
 export const TILE = 20
+
+/** One active mesh per batch, even when the camera cuts to a different beach. */
+export interface SceneryTile {
+  g: Group
+  x: number
+  z: number
+  mid?: Group
+  far?: Group
+  radius?: number
+}
 const SURFACES: Surface[] = ['water', 'wet', 'sand', 'rock', 'grass', 'road', 'path', 'forest']
 
 export { bushGeo, palmFromTrunk, palmGeo } from './greenery'
@@ -57,7 +67,7 @@ export function plantShapes(parts: BufferGeometry[], offset = new Vector3()) {
 }
 
 /** A samet tree (the island's own: Melaleuca): a pale, papery, forked trunk and small grey-green crowns. */
-export function sametGeo(R: () => number, x: number, y: number, z: number, s: number): BufferGeometry[] {
+export function sametGeo(R: () => number, x: number, y: number, z: number, s: number, detail: Detail = 'near'): BufferGeometry[] {
   const out: BufferGeometry[] = []
   const tones = ['#9CC79A', '#8CBF8B', '#A9D3A0', '#93C597']
   const base = new Vector3(x, y - 0.1, z)
@@ -67,7 +77,7 @@ export function sametGeo(R: () => number, x: number, y: number, z: number, s: nu
     const a = R() * Math.PI * 2
     const tip = fork.clone().add(new Vector3(Math.sin(a) * 0.7 * s, 1.1 * s, Math.cos(a) * 0.7 * s))
     out.push(stick(fork, tip, 0.13 * s, 0.08 * s, k ? '#E4DCCB' : '#F6F1E6', 6))
-    out.push(canopy(tip.x, tip.y + 0.55 * s, tip.z, s * (0.88 + R() * 0.37), [1.15, 0.72, 1.15], tones[Math.floor(R() * tones.length)], s <= 1.3))
+    out.push(canopy(tip.x, tip.y + 0.55 * s, tip.z, s * (0.88 + R() * 0.37), [1.15, 0.72, 1.15], tones[Math.floor(R() * tones.length)], s <= 1.3, detail))
   }
   // Peeling bark: a few pinkish-cream flakes on the trunk.
   out.push(P.box(0.12 * s, 0.3 * s, 0.03, '#F7E3D8', { at: [x + 0.17 * s, y + 0.8 * s, z], rot: [0, 0, 0.2] }))
@@ -75,7 +85,7 @@ export function sametGeo(R: () => number, x: number, y: number, z: number, s: nu
 }
 
 /** A pandanus: a slim trunk standing on a tent of stilt roots, spiky crowns of long leaves (Dad's lunch photo). */
-function pandanusGeo(R: () => number, x: number, y: number, z: number, s: number): BufferGeometry[] {
+function pandanusGeo(R: () => number, x: number, y: number, z: number, s: number, detail: Detail = 'near'): BufferGeometry[] {
   const out: BufferGeometry[] = []
   const knee = new Vector3(x, y + 0.9 * s, z)
   for (let k = 0; k < 5; k++) {
@@ -87,16 +97,16 @@ function pandanusGeo(R: () => number, x: number, y: number, z: number, s: number
   for (let k = 0; k < 9; k++) {
     const yaw = (k / 9) * Math.PI * 2 + R() * 0.3
     out.push(pandanLeaf(k).scale(s, s, s).rotateY(yaw).translate(top.x, top.y, top.z))
-    out.push(pandanLeaf(k + 1).scale(s * 0.72, s * 0.72, s * 0.72).rotateY(yaw + 0.35).translate(top.x, top.y, top.z))
+    if (detail === 'near') out.push(pandanLeaf(k + 1).scale(s * 0.72, s * 0.72, s * 0.72).rotateY(yaw + 0.35).translate(top.x, top.y, top.z))
   }
   return out
 }
 
 /** Forest: two or three round green crowns (the hills' cover). */
-function forestGeo(R: () => number, x: number, y: number, z: number, s: number): BufferGeometry[] {
+function forestGeo(R: () => number, x: number, y: number, z: number, s: number, detail: Detail = 'near'): BufferGeometry[] {
   const tones = ['#489F63', '#65B454', '#409561', '#8DC95A', '#5FAE68']
   const lobe = (dx: number, dy: number, dz: number, r: number) =>
-    canopy(x + dx * s, y + dy * s, z + dz * s, r * s, [1, 0.9, 1], tones[Math.floor(R() * tones.length)], s < 1.7)
+    canopy(x + dx * s, y + dy * s, z + dz * s, r * s, [1, 0.9, 1], tones[Math.floor(R() * tones.length)], s < 1.7, detail)
   const out = [lobe(0, 1.25, 0, 1.6), lobe(0.8, 2.1, -0.3, 1.1)]
   if (R() > 0.5) out.push(lobe(-0.7, 1.9, 0.5, 0.9))
   return out
@@ -181,9 +191,9 @@ export interface Island {
   /** How lit the night lamps should be now (0..1). */
   readonly lamps: number
   /** Hides the plant tiles further than `r` meters from (x, z) (the haze hides the bare hills there). */
-  cull(x: number, z: number, r: number): void
+  cull(x: number, z: number, r: number, focus?: XZ): void
   /** More things to hide when far (props.ts's tiles). */
-  cullable: { g: Group; x: number; z: number }[]
+  cullable: SceneryTile[]
   /** The sky dome and the stars stay round the camera; the clouds drift. */
   update(dt: number, t: number, camX: number, camZ: number, lights: { ambient: { color: Color; intensity: number }; sun: { color: Color; intensity: number } }): void
 }
@@ -336,24 +346,35 @@ export function buildIsland(bag: Bag): Island {
   for (let i = 0; i < 5; i++) root.add(isle({ x: -900 - R() * 200, z: -300 + i * 220 }, 160 + R() * 90, 40 + R() * 40, i % 2 ? 'hill0' : 'hill1'))
 
   // ---- The plants, by tile.
-  const tiles = new Map<string, { main: BufferGeometry[]; plain: BufferGeometry[] }>()
-  const put = (x: number, z: number, gs: BufferGeometry[], plain = false) => {
+  const tiles = new Map<string, { main: BufferGeometry[]; plain: BufferGeometry[]; mid: BufferGeometry[]; far: BufferGeometry[] }>()
+  const put = (x: number, z: number, gs: BufferGeometry[], plain = false, mid = gs, far = gs) => {
     const k = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`
     let a = tiles.get(k)
-    if (!a) tiles.set(k, (a = { main: [], plain: [] }))
-    ;(plain ? a.plain : a.main).push(...gs)
+    if (!a) tiles.set(k, (a = { main: [], plain: [], mid: [], far: [] }))
+    if (plain) {
+      // Grass thins to one tuft in the middle distance and disappears beyond it.
+      a.plain.push(...gs)
+      if (gs.length) a.mid.push(gs[0])
+    } else {
+      a.main.push(...gs)
+      a.mid.push(...mid)
+      a.far.push(...far)
+    }
   }
   // Keep the pokeable things' spots (and the stops) clear: those are built on their own.
   const kept = [...POKES.map((p) => ({ ...p.at, r: p.kind === 'palm' || p.kind === 'samet' ? 3 : 2.2 })), ...Object.values(STOPS).map((s) => ({ ...s.at, r: 5 }))]
   const clear = (x: number, z: number) => kept.every((k) => Math.hypot(x - k.x, z - k.z) > k.r)
   const surf = (x: number, z: number) => ground.surfaceAt(x, z)
   // Generate first so rejecting one tree never shifts the seeded positions of all later ones.
-  const plant = (x: number, z: number, parts: BufferGeometry[], palm = false) => {
+  const plant = (x: number, z: number, build: (rand: () => number, detail: Detail) => BufferGeometry[], palm = false) => {
+    // Only the near model advances the island seed and defines collisions.
+    const mid = R.fork(), far = R.fork()
+    const parts = build(R, 'near')
     const shapes = plantShapes(parts)
     if (!shapes.every(s => world.fits(s))) return
     for (const shape of shapes) world.add(shape)
     if (palm) blockers.add(x, z, 0.38, WALK)
-    put(x, z, parts)
+    put(x, z, parts, false, build(mid, 'mid'), build(far, 'far'))
   }
   // Coconut palms along every beach, at the back of the sand, leaning out to sea.
   for (const b of BEACHES) {
@@ -382,7 +403,9 @@ export function buildIsland(bag: Bag): Island {
         const su = surf(px, pz)
         if (su === 'road' || su === 'path') continue
         const base = new Vector3(px, ground.heightAt(px, pz) - 0.2, pz)
-        plant(px, pz, palmGeo(R, base, 6 + R() * 3, out.clone().multiplyScalar(0.7 + R() * 0.6)), true)
+        const h = 6 + R() * 3
+        const lean = out.multiplyScalar(0.7 + R() * 0.6)
+        plant(px, pz, (rand, detail) => palmGeo(rand, base, h, lean, detail), true)
       }
     }
   }
@@ -409,14 +432,14 @@ export function buildIsland(bag: Bag): Island {
         if (edge) {
           const r = R()
           const nearSand = sh > -SAND_W.beach - 6
-          if (r < 0.32) plant(x, z, sametGeo(R, x, y, z, 0.85 + R() * 0.4))
-          else if (r < 0.55 && nearSand) plant(x, z, pandanusGeo(R, x, y, z, 0.8 + R() * 0.3))
-          else if (r < 0.75) plant(x, z, bushGeo(R, x, y, z, 0.8 + R() * 0.5))
-          else plant(x, z, forestGeo(R, x, y, z, 1.1 + R() * 0.5))
+          if (r < 0.32) plant(x, z, (rand, detail) => sametGeo(rand, x, y, z, 0.85 + rand() * 0.4, detail))
+          else if (r < 0.55 && nearSand) plant(x, z, (rand, detail) => pandanusGeo(rand, x, y, z, 0.8 + rand() * 0.3, detail))
+          else if (r < 0.75) plant(x, z, (rand, detail) => bushGeo(rand, x, y, z, 0.8 + rand() * 0.5, detail))
+          else plant(x, z, (rand, detail) => forestGeo(rand, x, y, z, 1.1 + rand() * 0.5, detail))
         } else if (gi % 2 === 0 && gj % 2 === 0) {
           // Deep in the forest: every other spot, bigger crowns (the same canopy for fewer triangles).
-          if (noise(x * 0.05, z * 0.05) > 0.68) plant(x, z, sametGeo(R, x, y, z, 1.3 + R() * 0.6))
-          else plant(x, z, forestGeo(R, x, y, z, 2.0 + R() * 1.2))
+          if (noise(x * 0.05, z * 0.05) > 0.68) plant(x, z, (rand, detail) => sametGeo(rand, x, y, z, 1.3 + rand() * 0.6, detail))
+          else plant(x, z, (rand, detail) => forestGeo(rand, x, y, z, 2.0 + rand() * 1.2, detail))
         }
         continue
       }
@@ -449,13 +472,25 @@ export function buildIsland(bag: Bag): Island {
     }
     return g
   }
-  const tileList: { g: Group; x: number; z: number }[] = []
+  const tileList: SceneryTile[] = []
   for (const [k, t] of tiles)
     if (t.main.length || t.plain.length) {
       const g = sway(solidMix(t.main, t.plain, bag))
+      const reduced = (parts: BufferGeometry[]) => {
+        const level = parts.length ? sway(solid(merge(parts), bag, false)) : new Group()
+        level.visible = false
+        root.add(level)
+        return level
+      }
       root.add(g)
       const [i, j] = k.split(',').map(Number)
-      tileList.push({ g, x: (i + 0.5) * TILE, z: (j + 0.5) * TILE })
+      const tile: SceneryTile = { g, x: (i + 0.5) * TILE, z: (j + 0.5) * TILE }
+      // A tile containing only rocks has one silhouette at every distance.
+      if (t.plain.length || t.main.some((part, n) => part !== t.mid[n])) {
+        tile.mid = reduced(t.mid)
+        tile.far = reduced(t.far)
+      }
+      tileList.push(tile)
     }
   for (const piece of south.values()) root.add(sway(solid(merge(piece), bag)))
   const groundMat = lookMaterial(bag, { ground: true })
@@ -516,8 +551,19 @@ export function buildIsland(bag: Bag): Island {
       return cur.lamps
     },
     cullable: tileList,
-    cull(x, z, r) {
-      for (const c of tileList) c.g.visible = Math.hypot(c.x - x, c.z - z) < r + TILE * 0.71
+    cull(x, z, r, focus) {
+      // The portrait camera can sit tens of meters behind the player. Keep detail around the subject.
+      const fx = focus?.x ?? x, fz = focus?.z ?? z
+      for (const c of tileList) {
+        const half = c.radius ?? TILE / 2
+        const visible = Math.hypot(c.x - x, c.z - z) < r + half * Math.SQRT2
+        // Measure from the nearest edge so plants at a tile boundary keep their detail.
+        const distance = Math.hypot(Math.max(0, Math.abs(c.x - fx) - half), Math.max(0, Math.abs(c.z - fz) - half))
+        const level = distance >= 35 && c.far ? c.far : distance >= 15 && c.mid ? c.mid : c.g
+        c.g.visible = visible && level === c.g
+        if (c.mid) c.mid.visible = visible && level === c.mid
+        if (c.far) c.far.visible = visible && level === c.far
+      }
     },
     setTime(t) {
       const key = (x: TimeOfDay | Key) => (typeof x === 'string' ? DAY[x] : x)
