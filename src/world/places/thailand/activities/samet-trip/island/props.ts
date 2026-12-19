@@ -13,10 +13,10 @@ import { longtail, SNORKEL_BOAT, speedboat, WOOD_BOAT } from '../../../trip/vehi
 import { brassBell, jetHut, loungerTrim, parasol } from './beach'
 import { mermaidStatue } from './mermaid'
 import { kiosk, type Sign } from './kiosks'
-import type { Detail } from './greenery'
+import { bushGeo } from './greenery'
 import { groundAt } from './ground'
 import { at, bay, BEACH_BAR, DECK, FRAMES, HUT, JETTY, PIER, PLACES, POKES, STOPS, UMBRELLAS, type Frame, type PokeKind, type StopId, type XZ } from './layout'
-import { type SceneryTile, TILE, plantShapes, bushGeo, glowMaterial, palmFromTrunk, palmGeo, palmTrunk, rng, sametGeo, stick, type Blockers, type Ground } from './scenery'
+import { type SceneryTile, TILE, plantShapes, glowMaterial, palmFromTrunk, palmGeo, palmTrunk, rng, sametGeo, stick, type Blockers, type Ground } from './scenery'
 
 const ang = (f: { n: XZ }) => Math.atan2(f.n.x, f.n.z)
 
@@ -177,18 +177,6 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
     g.translate(at.x, y, at.z)
     place.push(g)
   }
-  // Keep every version under the same pivot so a tap or a climb still moves the whole plant.
-  const plant = (parent: Group, at: XZ, build: (rand: () => number, detail: Detail) => BufferGeometry[], collide = false) => {
-    const midSeed = R.fork(), farSeed = R.fork()
-    const parts = build(R, 'near')
-    if (collide) for (const shape of plantShapes(parts, parent.position)) bag.collisions.add(shape)
-    const g = solid(merge(parts), bag)
-    const mid = solid(merge(build(midSeed, 'mid')), bag)
-    const far = solid(merge(build(farSeed, 'far')), bag)
-    mid.visible = far.visible = false
-    parent.add(g, mid, far)
-    cullable.push({ g, mid, far, x: at.x, z: at.z, radius: 0 })
-  }
   for (const p of POKES) {
     const y = h(p.at)
     const g = new Group()
@@ -198,12 +186,16 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       const lean = new Vector3(Math.sin(f), 0, Math.cos(f)).multiplyScalar(0.9)
       const H = 7 + R() * 1.5
       const trunk = palmTrunk(new Vector3(0, -0.2, 0), H, lean)
-      plant(g, p.at, (rand, detail) => palmFromTrunk(rand, trunk, detail), true)
+      const parts = palmFromTrunk(R, trunk)
+      for (const shape of plantShapes(parts, g.position)) bag.collisions.add(shape)
+      g.add(solid(merge(parts), bag))
       blockers.add(p.at.x, p.at.z, 0.38)
       const top = trunk[trunk.length - 1].clone().add(g.position)
       add(p.id, 'palm', g, p.at, y, H, { top, trunk })
     } else if (p.kind === 'samet') {
-      plant(g, p.at, (rand, detail) => sametGeo(rand, 0, 0, 0, 1.3, detail), true)
+      const parts = sametGeo(R, 0, 0, 0, 1.3)
+      for (const shape of plantShapes(parts, g.position)) bag.collisions.add(shape)
+      g.add(solid(merge(parts), bag))
       blockers.add(p.at.x, p.at.z, 0.35)
       add(p.id, 'samet', g, p.at, y, 4)
     } else if (p.kind === 'umbrella') {
@@ -262,7 +254,14 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       g.add(crab)
       add(p.id, 'crab', g, p.at, y, 0.4, { part: crab })
     } else if (p.kind === 'bush') {
-      plant(g, p.at, (rand, detail) => bushGeo(rand, 0, 0, 0, 1.1, detail))
+      // The three versions shake together on the same tap pivot.
+      const bush = bushGeo(R, 0, 0, 0, 1.1)
+      const near = solid(merge(bush.near), bag)
+      const mid = solid(merge(bush.mid), bag)
+      const far = solid(merge(bush.far), bag)
+      mid.visible = far.visible = false
+      g.add(near, mid, far)
+      cullable.push({ g: near, mid, far, x: p.at.x, z: p.at.z, radius: 0 })
       blockers.add(p.at.x, p.at.z, 1)
       add(p.id, 'bush', g, p.at, y, 1.4)
     } else if (p.kind === 'longtail' || p.kind === 'speedboat') {
@@ -284,7 +283,7 @@ export function buildProps(bag: Bag, root: Group, ground: Ground, blockers: Bloc
       for (const s of [-1, 1]) {
         const base = new Vector3(p.at.x + side.x * s * 2.2, h({ x: p.at.x + side.x * s * 2.2, z: p.at.z + side.z * s * 2.2 }) - 0.2, p.at.z + side.z * s * 2.2)
         const lean = new Vector3(Math.sin(f), 0, Math.cos(f)).multiplyScalar(0.5)
-        plant(root, base, (rand, detail) => palmGeo(rand, base, 6.5, lean, detail))
+        root.add(solid(merge(palmGeo(R, base, 6.5, lean)), bag))
         blockers.add(base.x, base.z, 0.4)
       }
       g.rotation.y = f + Math.PI / 2

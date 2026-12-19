@@ -17,14 +17,9 @@ export function stick(a: Vector3, b: Vector3, r0: number, r1: number, c: string,
   const g = P.cyl(r1, r0, d.length(), c, {}, seg)
   return xf(g, a.clone().add(b).multiplyScalar(0.5), q.clone().setFromUnitVectors(up, d.normalize()))
 }
-export function rng(seed: number) {
-  const next = () => {
-    seed = (seed * 16807) % 2147483647
-    return (seed - 1) / 2147483646
-  }
-  // Render another version of the same plant without moving the next one.
-  next.fork = (): (() => number) => rng(seed)
-  return next
+export const rng = (seed: number) => () => {
+  seed = (seed * 16807) % 2147483647
+  return (seed - 1) / 2147483646
 }
 /** Paints every vertex of a part one color. */
 export const recolor = (g: BufferGeometry, c: ColorRepresentation) => {

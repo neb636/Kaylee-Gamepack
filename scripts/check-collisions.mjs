@@ -70,11 +70,13 @@ try {
   const { at, FRAMES, TAXI_STOPS, bay, BEACH_BAR } = await load(s + 'layout')
   audit('Samet', bag => {
     const { ground, root, blockers, cull, cullable } = buildIsland(bag)
-    buildProps(bag, root, ground, blockers, cullable)
+    const { pokes } = buildProps(bag, root, ground, blockers, cullable)
+    // Interactive trees always use their original single model, even across a camera cut.
+    for (const tree of ['palm:0', 'samet:0']) assert.equal(pokes.get(tree).g.children.length, 1, tree)
     // Cross both detail boundaries, leave the draw radius and cut back as a film or photo does.
-    const palm = cullable.find(t => t.radius === 0 && t.mid && t.far)
+    const bush = cullable.find(t => t.g.parent === pokes.get('bush:0').g)
     const shop = cullable.find(t => !t.mid && t.far)
-    assert.ok(palm && shop)
+    assert.ok(bush?.mid && bush.far && shop)
     const triangles = group => {
       let count = 0
       group.traverse(o => {
@@ -82,12 +84,12 @@ try {
       })
       return count
     }
-    assert.ok(triangles(palm.g) > triangles(palm.mid) && triangles(palm.mid) > triangles(palm.far))
+    assert.ok(triangles(bush.g) > triangles(bush.mid) && triangles(bush.mid) > triangles(bush.far))
     assert.ok(triangles(shop.g) > triangles(shop.far))
     cull(shop.x + 52, shop.z, 95, shop)
     assert.ok(shop.g.visible && !shop.far.visible, 'Keep the subject detailed in a long shot')
     for (const [distance, plantLevel, shopLevel] of [[0, 'g', 'g'], [24, 'mid', 'g'], [52, 'far', 'far'], [120], [1, 'g', 'g']]) {
-      for (const [tile, active] of [[palm, plantLevel], [shop, shopLevel]]) {
+      for (const [tile, active] of [[bush, plantLevel], [shop, shopLevel]]) {
         cull(tile.x + distance, tile.z, 95)
         for (const key of ['g', 'mid', 'far'])
           if (tile[key]) assert.equal(tile[key].visible, key === active, key + ' at ' + distance)
