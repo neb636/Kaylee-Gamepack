@@ -32,7 +32,8 @@ import { Stage, type AnchorSpot, type LegEvents } from '../../../trip/legs/stage
 import { circuitAt, circuitEase, CIRCUIT_S, departAt } from '../../../trip/map-plane'
 import { boardShot, Entrance, mapCamKnobs, puffCloud, skyTexture, trayBox } from '../../../trip/sky'
 import { Floaters } from '../../nan-trip/mushrooms/fx'
-import { buildDiorama, MONKEY_Y, PIN, type Diorama } from './diorama'
+import { animatePin, PIN } from '../../../trip/floating-pin'
+import { buildDiorama, MONKEY_Y, type Diorama } from './diorama'
 import { buildField, buildRocks, rockFoot, rockSide, straddle, type Field } from './ground'
 import {
   BOARD,
@@ -401,19 +402,15 @@ export class KrabiMap extends Stage {
       const hint = hintId === place
       const pop = place === 'airport' ? clamp(this.homeT / 0.4, 0, 1) : 1
       const picked = this.arrived?.id === place
-      g.position.y = this.ground(x, z) + info.lift + Math.sin(t * 2.2 + x * 3) * 0.03 + bell(k) * 0.14 + (hint ? Math.abs(Math.sin(t * 4)) * 0.09 : 0)
-      g.rotation.y = this.rig.yaw * DEG + Math.sin(t * 0.9 + x) * 0.25
-      const b = bell(k)
       const size = PIN.size * (pop + bell(pop) * 0.25) * (picked ? 1 + 0.15 * clamp((this.time - this.arrived!.t) / HOP_S, 0, 1) : 1)
-      g.scale.set(size * (1 + 0.1 * b), size * (1 - 0.12 * b + (k > 0.5 ? 0.12 * b : 0)), size * (1 + 0.1 * b))
-      pin.mini.rotation.y = k < 1 ? k * k * (3 - 2 * k) * Math.PI * 2 : 0
+      animatePin(pin, t, this.rig.yaw * DEG, this.ground(x, z) + info.lift + (hint ? Math.abs(Math.sin(t * 4)) * 0.09 : 0), size, k)
       if (pin.spin) pin.spin.rotation.y = -t * (id === 'home' ? 1.6 : 2.4)
       const e = pin.elephant
       if (e) {
         const flap = Math.sin(t * 3 + x) * 0.3
         e.earL.rotation.y = -0.25 - flap
         e.earR.rotation.y = 0.25 + flap
-        e.trunk.rotation.x = Math.sin(t * 1.6) * 0.3 - 0.4 - b * 1.2
+        e.trunk.rotation.x = Math.sin(t * 1.6) * 0.3 - 0.4 - bell(k) * 1.2
       }
     }
     // ---- The stamps bob and turn; the newest one lands ----

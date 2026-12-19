@@ -17,6 +17,7 @@
 // Island (a rock with a chicken's head) and its sandbar, Koh Phi Phi, Koh Lanta's lighthouse and Ko Tapu (the Nail
 // Island). And what moves, slowly: a tiny plane, a longtail among the rocks, dolphins, a yacht, clouds.
 import { Group, type BufferGeometry } from 'three'
+import { floatingPin, PIN, type FloatingPin } from '../../../trip/floating-pin'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
@@ -67,11 +68,7 @@ const SPOT_SCALE = 1.5
 /** The sea's top (the land stands up from it). */
 const LEVEL_SEA = 0
 
-/** A pin floating over a place: its point hangs just over the place, a toy of the place stands on its head. */
-export interface Pin {
-  root: Group
-  /** The toy on its head (it turns when the pin is poked). */
-  mini: Group
+export interface Pin extends FloatingPin {
   /** The baby elephant's ears and trunk (Baan Chang's pin). */
   elephant?: T.Elephant
   /** What goes round and round on it (the plane over its cloud). */
@@ -644,25 +641,10 @@ function planeParts(): BufferGeometry[] {
   ]
 }
 
-/** How high a pin's head is over its point, and how wide. */
-export const PIN = { head: 0.2, r: 0.15, top: 0.5, size: 1.5 }
-
-/** A pin: a white point, a round pink head, and a toy of the place on top. */
 function buildPin(id: PinId, bag: Bag): Pin {
-  const root = new Group()
-  const c = PAL.hotpink
-  const top = PIN.head + 0.035
   const floor = id === 'bay' ? '#8FEBD8' : id === 'home' ? '#DDF3FF' : '#CDEFB0'
-  root.add(solid(merge([
-    P.cone(0.09, 0.19, c, { at: [0, 0.095, 0], rot: [Math.PI, 0, 0] }, 16),
-    P.sphere(0.016, '#FFFFFF', { at: [0, 0.004, 0] }, 6),
-    P.cyl(PIN.r, PIN.r * 0.8, 0.06, c, { at: [0, PIN.head, 0] }, 28),
-    P.cyl(PIN.r * 0.84, PIN.r * 0.84, 0.014, floor, { at: [0, top - 0.004, 0] }, 28),
-  ]), bag))
-  const mini = new Group()
-  mini.position.y = top
-  root.add(mini)
-  const pin: Pin = { root, mini }
+  const pin: Pin = floatingPin(bag, floor, PIN.size)
+  const { mini } = pin
   const add = (parts: BufferGeometry[]) => mini.add(solid(merge(parts), bag))
   if (id === 'chang') {
     // The baby elephant, a bunch of bananas at its feet.
@@ -694,6 +676,5 @@ function buildPin(id: PinId, bag: Bag): Pin {
     mini.add(spin)
     pin.spin = spin
   }
-  root.scale.setScalar(PIN.size)
   return pin
 }

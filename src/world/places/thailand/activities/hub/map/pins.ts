@@ -1,6 +1,7 @@
 // Who floats over each place on the Thailand map, so she can tell the places apart without reading: a friend she'll
 // meet there, on the shared rig. The world bobs and squashes them like pins; here they wave, blink and look up at her.
 import { blinkAt, setLids } from '../../../../../engine3d/characters/blink'
+import { floatingPin, PIN } from '../../../trip/floating-pin'
 import { Group } from 'three'
 import { buildAnimal } from '../../../../../engine3d/characters/animal'
 import type { Look } from '../../../../../engine3d/characters/look'
@@ -28,19 +29,23 @@ const FRIENDS: Record<PinId, Look> = {
   nan: RIVAL_LOOKS.moon,
   samet: JETSKI_MAN,
 }
-const TALL = 1.3
+const SIZE = 4.2
+const TALL = 0.24
+export const PIN_HEIGHT = SIZE * (PIN.deck + TALL * 1.22)
 
 export function buildPin(id: PinId, bag: Bag, phase: number): PinToy {
   const root = new Group()
+  const pin = floatingPin(bag, id === 'samet' || id === 'krabi' ? '#8FEBD8' : '#CDEFB0', SIZE)
+  root.add(pin.root)
   const rig = buildAnimal(FRIENDS[id], bag)
   rig.root.scale.setScalar(TALL / rig.height)
-  root.add(rig.root)
+  pin.mini.add(rig.root)
   // (The otter has wide cheeks: its arm waves lower, or the paw goes into its face. animal.ts `wave`.)
   const cheeks = !!rig.wave
   return {
     root,
-    head: TALL * 1.22,
-    wide: 1.25,
+    head: PIN_HEIGHT,
+    wide: SIZE * PIN.diameter,
     update(t, pitch) {
       rig.armR.rotation.x = cheeks ? -0.35 : 0
       rig.armR.rotation.z = (cheeks ? 1.35 : 2.5) + Math.sin(t * 8 + phase) * 0.32

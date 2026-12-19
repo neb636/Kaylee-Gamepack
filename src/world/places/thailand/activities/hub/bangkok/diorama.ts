@@ -22,6 +22,7 @@
 // fruit seller's boat on Khlong Bangkok Yai, the fast boat on Khlong Saen Saep, a tuk-tuk on Rama IV Road, a pink
 // taxi on Rama III Road, the traffic, clouds.
 import { Color, Group, InstancedMesh, LatheGeometry, Vector2, type BufferGeometry } from 'three'
+import { floatingPin, PIN, type FloatingPin as Pin } from '../../../trip/floating-pin'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { bake, merge, P, solid, solidMix, type V3 } from '../../../../../engine3d/geo'
 import { PAL, toon } from '../../../../../engine3d/toon'
@@ -63,13 +64,6 @@ function rod(a: V3, b: V3, t: number, c: string, w = t): BufferGeometry {
   const [dx, dy, dz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]
   const len = Math.hypot(dx, dy, dz) || 1e-6
   return P.box(len, t, w, c, { at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], rot: [0, Math.atan2(-dz, dx), Math.asin(dy / len)], order: 'YZX' })
-}
-
-/** A pin floating over a place: its point hangs just over the place, a toy of the place stands on its head. */
-export interface Pin {
-  root: Group
-  /** The toy on its head (it turns when the pin is poked). */
-  mini: Group
 }
 
 export interface Boat {
@@ -1353,25 +1347,8 @@ function arunParts(): { main: BufferGeometry[]; plain: BufferGeometry[] } {
 
 // ---------------------------------------------------------------- pins
 
-/** How high a pin's head is over its point, and how wide. */
-export const PIN = { head: 0.2, r: 0.15, top: 0.5, size: 1.2 }
-
-/** A pin: a white point, a round pink head, and a toy of what she does at the place on top. */
 function buildPin(id: PinId, bag: Bag): Pin {
-  const root = new Group()
-  const c = PAL.hotpink
-  const top = PIN.head + 0.035
-  root.add(solid(merge([
-    P.cone(0.09, 0.19, c, { at: [0, 0.095, 0], rot: [Math.PI, 0, 0] }, 16),
-    P.sphere(0.016, '#FFFFFF', { at: [0, 0.004, 0] }, 6),
-    P.cyl(PIN.r, PIN.r * 0.8, 0.06, c, { at: [0, PIN.head, 0] }, 28),
-    // (A white rim: the city round it is full of pinks.)
-    P.torus(PIN.r, 0.014, '#FFFFFF', { at: [0, PIN.head + 0.03, 0], rot: [Math.PI / 2, 0, 0] }),
-    P.cyl(PIN.r * 0.84, PIN.r * 0.84, 0.014, id === 'house' ? '#CDEFB0' : '#FFE9C7', { at: [0, top - 0.004, 0] }, 28),
-  ]), bag))
-  const mini = new Group()
-  mini.position.y = top
-  root.add(mini)
+  const { root, mini } = floatingPin(bag, id === 'house' ? '#CDEFB0' : '#FFE9C7', PIN.size)
   if (id === 'house') {
     // Home: a little pink house with a heart over its door, a tree beside it.
     mini.add(solid(merge([
@@ -1398,6 +1375,5 @@ function buildPin(id: PinId, bag: Bag): Pin {
     ]
     mini.add(solid(merge([...slide, ...pizza]), bag))
   }
-  root.scale.setScalar(PIN.size)
   return { root, mini }
 }
