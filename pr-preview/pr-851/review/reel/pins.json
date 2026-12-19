@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "pins",
+  "title": "The Krabi map",
+  "video": "pins.mp4",
+  "gif": "pins.gif",
+  "seconds": 7,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Thailand boat trip map",
+      "where": "#/world/thailand/boat-trip/map",
+      "seconds": 5,
+      "fps": 5.2,
+      "status": "ok"
+    }
+  ]
+}

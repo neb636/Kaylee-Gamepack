@@ -1,0 +1,71 @@
+{
+  "title": "Thailand map pins: one size everywhere",
+  "checkIn": "fix",
+  "kaylee": "The pink pins look the same size on the Thailand, Bangkok and Krabi maps, on any screen. The friends on the Thailand map's pins are 35% bigger, and Nan's pin now has Lung Kham, the rice farmer monkey in his hat, instead of the tiger.",
+  "questions": [
+    "Is the pin size right on your iPad: yes, bigger or smaller?",
+    "On a phone the pins are a bit smaller than on the iPad (34 px vs 46 px) so they don't crowd the small map. Keep that, or make them the same?"
+  ],
+  "reels": [
+    {
+      "name": "pins",
+      "moments": [
+        "#/world/thailand/boat-trip/map~6"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "The Thailand map",
+      "hash": "#/world/thailand"
+    },
+    {
+      "label": "The Bangkok map",
+      "hash": "#/world/thailand/hub/bangkok"
+    },
+    {
+      "label": "The Krabi map",
+      "hash": "#/world/thailand/boat-trip/map"
+    }
+  ],
+  "scenes": [
+    {
+      "label": "The Thailand map",
+      "hash": "#/world/thailand"
+    },
+    {
+      "label": "The Bangkok map",
+      "hash": "#/world/thailand/hub/bangkok"
+    },
+    {
+      "label": "The Krabi map",
+      "hash": "#/world/thailand/boat-trip/map"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "Thailand map, iPad",
+      "before": "pics/thai-ipad-l-old.jpg",
+      "after": "pics/thai-ipad-l-new.jpg",
+      "caption": "Bigger friends; Lung Kham in his ngob on Nan"
+    },
+    {
+      "title": "Thailand map, phone",
+      "before": "pics/thai-phone-l-old.jpg",
+      "after": "pics/thai-phone-l-new.jpg",
+      "caption": "The pins no longer shrink when the map shrinks to fit"
+    },
+    {
+      "title": "Krabi map, iPad",
+      "before": "pics/krabi-ipad-l-old.jpg",
+      "after": "pics/krabi-ipad-l-new.jpg",
+      "caption": "The same pin size as the Thailand map"
+    },
+    {
+      "title": "Bangkok map, phone",
+      "before": "pics/bangkok-phone-l-old.jpg",
+      "after": "pics/bangkok-phone-l-new.jpg",
+      "caption": "The same pin size as the other maps on a phone"
+    }
+  ]
+}
