@@ -38,6 +38,12 @@ puppet. For a critter, `<Buddy img voice>` brings a flat sprite to life (breathi
 `characters/face.ts` blinks, looks at her and opens the mouth with the voice. Every 3D country uses it. Ease into each
 pose (lean, settle); never jump between poses in one frame.
 
+- **Standard bodies** use the village fox's tapered coat, continuous arms and hip-pivoted legs in
+  `roundCoat.ts`. The head and tail stay with the species. The buffalo and moose use Fisher's split hooves,
+  elephants have pale toenails, and the other paws keep their coat colours. Use `bellyPatch` or `coatRadius`
+  for markings, and `roundClothes` for separate tops and sleeves. The penguins and Arctic tern keep their
+  own gait and use `seaBird.ts` for the breast, wings and webbed feet. When a scene supplies its own legs
+  (Maple's pedals, Hou Hou's run), hide the standing pair at the hip pivots.
 - Thailand's family are described in `places/thailand/characters/looks.ts`. **Kaylee, Mom and Dad are modelled** vinyl toys
   split into the same rig (`docs/3d-models.md`); the rest are code-built, some with sculpted heads (`fox.ts`,
   `buffalo.ts`, `hair.ts`). The pelican and the hornbill are whole builds of their own (`pelican.ts`, `hornbill.ts`,
@@ -91,7 +97,7 @@ pose (lean, settle); never jump between poses in one frame.
   wide cheeks, brown eyes, cupped ears, shoulder band and paws on hip pivots. Use `fur` for the coat, `light` for
   the muzzle, belly and tail, `dark` for the patches and limbs, and `ear` for the inner ears. Leave out `outfit` to
   see the bare cub. Curly’s tee and the Nan spectator’s buttoned shirt use a separate top with sleeves on the arm pivots.
-  Only Agong sets `sculpted: false` to keep the original panda model.
+  Only Agong sets `sculpted: false` to keep the original panda head on the standard body.
 - **Every pony uses the vet’s foal** in `pony.ts`. Set `species: 'pony'`, height and colors (`fur` for the coat,
   `light` for the blaze and bib, `dark` for hooves, `ear` and `mane`). The legs pivot at the hips. Omit `outfit` for
   the bare foal. Tops and sleeves are separate meshes, and the mane tucks under hats. Set `open: true` for a grin

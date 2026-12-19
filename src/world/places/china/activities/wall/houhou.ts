@@ -22,7 +22,7 @@ import { knobs } from '../../../../kit/knobs'
 import { FilmActor } from '../../../../engine3d/characters/actor'
 import type { Rig } from '../../../../engine3d/characters/animal'
 import { retraceEyes } from '../../../../engine3d/characters/eyes'
-import { raccoonTummy } from '../../../../engine3d/characters/raccoon'
+import { bellyPatch } from '../../../../engine3d/characters/roundCoat'
 import { withEye, type EyeProps } from '../../../../engine3d/characters/look'
 import type { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid, solidMix, type PartOpts, type V3 } from '../../../../engine3d/geo'
@@ -77,9 +77,9 @@ export const STRIDE = knobs('wallHouHou', "Hou Hou's run", FILE, {
 
 const LOOK = CHINA_LOOKS.houhou
 const H = LOOK.height
-/** To the top of his head (not counting the tuft): the rig's 0.92 m, on legs a little longer than its stubs. */
+/** To the top of his head (not counting the tuft): the rig's 0.92 m, on legs a little longer than the standing pair. */
 export const MONKEY_HEIGHT = 0.95
-/** His body sits this much higher than the rig's, on two-bone legs instead of the stubs. */
+/** His body sits this much higher than the rig's, on his running legs. */
 const RISE = 0.04
 /** His hips (body-local, the -x one; the other mirrored). */
 const HIP: V3 = [0.085 * H, 0.17 * H, 0.004 * H]
@@ -548,27 +548,6 @@ export class Lantern {
   }
 }
 
-/** Takes the rig's little standing legs (baked into its torso, engine3d/characters/animal.ts) away, keeping the round
- *  bottom of the body: every corner that isn't on the torso's capsule shrinks to a point inside it. */
-function dropStubs(rig: Rig, H: number) {
-  const r = 0.155 * H
-  const lo = 0.29 * H
-  const hi = 0.39 * H
-  rig.body.children[0].traverse((o) => {
-    const geo = (o as Mesh).geometry as BufferGeometry | undefined
-    const pos = geo?.attributes.position
-    if (!pos) return
-    for (let i = 0; i < pos.count; i++) {
-      const y = pos.getY(i)
-      const dy = y - clamp(y, lo, hi)
-      const d = Math.hypot(pos.getX(i), dy, pos.getZ(i))
-      if (Math.abs(d - r) > 0.004 * H && y < 0.25 * H) pos.setXYZ(i, 0, 0.3 * H, 0)
-    }
-    pos.needsUpdate = true
-    geo.computeBoundingSphere()
-  })
-}
-
 // ---------------------------------------------------------------- poses
 
 /** Everything a pose sets: the body (offset, turn, squash), the head, the arms, each foot (across from under its hip, up
@@ -839,9 +818,9 @@ export class HouHou {
     // ---- His own face, ruff and tuft on the rig's head pivot ----
     this.head = monkeyHead(rig, bag, { fur: C.monkeyFur, cream: C.monkeyCream, sky: C.monkeySky, skyShade: C.monkeySkyShade, brown: C.monkeyBrown, blush: C.monkeyBlush }, { ruffSmall: true, noBlush: true, noShade: true })
 
-    // ---- Body: the rig's stub legs taken away (his own legs run), a cream tummy ----
-    dropStubs(rig, H)
-    rig.body.add(solidMix([], [raccoonTummy(H, 1, 1, C.monkeyCream)], bag))
+    // His running legs replace the standing pair.
+    for (const leg of [rig.legL, rig.legR]) if (leg) leg.visible = false
+    rig.body.add(solidMix([], [bellyPatch(H, [1, 1, 1], C.monkeyCream, 0.33, 0.098, 0.15)], bag))
 
     // ---- Legs: hip, knee, foot ----
     const standHip = RISE + HIP[1]

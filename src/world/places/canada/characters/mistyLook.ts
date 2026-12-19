@@ -15,6 +15,7 @@
 //   - the white team sweater with the red maple leaf and her berry paw print on the tummy.
 // It is built the first time it's asked for, once per actor (`mistyCoat`), on the actor's own bag.
 import { Color, DynamicDrawUsage, Euler, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, Object3D, Quaternion, Vector3, type BufferAttribute, type BufferGeometry } from 'three'
+import { coatRadius } from '../../../engine3d/characters/roundCoat'
 import type { FilmActor } from '../../../engine3d/characters/actor'
 import type { Bag } from '../../../engine3d/dispose'
 import { P, solidMix, type V3 } from '../../../engine3d/geo'
@@ -39,7 +40,7 @@ export const SWEATER_RED = '#E8443F'
 const PLAIN_PRINT = '#E6DDD3'
 
 /** The rig's parts the coat works on (each a pivot with one merged mesh in it). */
-export type CoatPart = 'body' | 'head' | 'armL' | 'armR' | 'tail'
+export type CoatPart = 'body' | 'head' | 'armL' | 'armR' | 'legL' | 'legR' | 'tail'
 
 interface PartMesh {
   part: CoatPart
@@ -153,6 +154,8 @@ export class MistyCoat {
     add('head', rig.head, rig.head.children[0])
     add('armL', rig.armL, rig.armL.children[0])
     add('armR', rig.armR, rig.armR.children[0])
+    if (rig.legL) add('legL', rig.legL, rig.legL.children[0])
+    if (rig.legR) add('legR', rig.legR, rig.legR.children[0])
     if (rig.tail) add('tail', rig.tail, rig.tail.children[0])
     for (const p of this.parts) this.dots(p)
   }
@@ -189,14 +192,13 @@ export class MistyCoat {
   /** Which zone a point on a part is in (part-local meters). `kind` 2: the cream muzzle on the head. */
   zoneAt(part: CoatPart, p: Vector3, kind = 1): MistyZone {
     const { H, R, headY } = this
-    if (part === 'armL' || part === 'armR') return part
+    if (part === 'armL' || part === 'armR' || part === 'legL' || part === 'legR') return part
     if (part === 'tail') return 'back'
     if (part === 'head') {
       if (kind === 2) return 'muzzle'
       if (Math.hypot(Math.abs(p.x) - 0.74 * R, p.y - headY - 0.7 * R, (p.z + 0.08 * R) / 0.7) < 0.33 * R) return p.x < 0 ? 'earL' : 'earR'
       return 'head'
     }
-    if (p.y < 0.2 * H && Math.abs(p.x) > 0.03 * H) return p.x < 0 ? 'legL' : 'legR'
     if (p.z < -0.07 * H) return 'back'
     return p.y > 0.42 * H ? 'chest' : 'tummy'
   }
@@ -218,7 +220,7 @@ export class MistyCoat {
       const nz = p.nrm[i * 3 + 2]
       const ny = p.nrm[i * 3 + 1]
       // Only on the outside of the shape (not where one part sits inside another: the top of a leg in the body).
-      if (p.part === 'body' && (v.y < 0.04 * H || (v.y < 0.2 * H && Math.abs(v.x) < 0.04 * H))) continue
+      if ((p.part === 'legL' || p.part === 'legR') && (v.y + p.pivot.position.y > 0.2 * H || Math.abs(v.x + p.pivot.position.x) < 0.04 * H)) continue
       if (p.part === 'body' && ny < -0.5) continue
       if (p.part === 'head' && v.y < headY - 0.75 * R && nz < 0.6) continue
       if (picked.some((j) => Math.hypot(p.pos[j * 3] - v.x, p.pos[j * 3 + 1] - v.y, p.pos[j * 3 + 2] - v.z) < gap)) continue
@@ -667,7 +669,7 @@ export class MistyCoat {
       const hidden = this.sweaterOn && p.part === 'body'
       for (const [j, f] of p.fluff.entries()) {
         const zone = MISTY_ZONES[f.zone]
-        const want = hidden && zone !== 'legL' && zone !== 'legR' ? 0 : this.zones[zone].puff
+        const want = hidden ? 0 : this.zones[zone].puff
         f.k += snap ? want - f.k : (want - f.k) * Math.min(1, dt * 6)
         const s = f.size * Math.pow(Math.max(0, f.k), 0.7) * (1 + 0.04 * Math.sin(t * 3 + j))
         // (Index order is kept, so each tuft keeps its color slot.)
@@ -681,13 +683,10 @@ export class MistyCoat {
 
   // ---------------------------------------------------------------- her things
 
-  /** How far forward the front of her body is at (x, y), body-local (her round capsule of a tummy). */
+  /** Front of the bare coat, in body-local metres. */
   frontZ(x: number, y: number) {
-    const { H } = this
-    const r = 0.155 * H
-    const dy = Math.max(0, Math.abs(y - 0.34 * H) - 0.05 * H)
-    const rr = Math.max(0, r * r - dy * dy)
-    return this.rz * Math.sqrt(Math.max(0, rr - (x / this.c) ** 2))
+    const r = coatRadius(y / this.H) * this.H
+    return this.rz * Math.sqrt(Math.max(0, r * r - (x / this.c) ** 2))
   }
 
   /** The hairdo: a topknot on the crown and a tuft on each cheek, in one of four styles. Every tuft grows out of a point

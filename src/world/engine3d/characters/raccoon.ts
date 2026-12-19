@@ -106,25 +106,6 @@ export function raccoonHead(look: Look, f: Frame) {
   return { main, plain, mouth: at(0, -0.47, 0.962) }
 }
 
-/** The white tummy, flush on the front of the body from the chest down. */
-export function raccoonTummy(H: number, width: number, depth: number, color: string) {
-  const g = new SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2)
-  const pos = g.attributes.position
-  const normals = g.attributes.normal
-  const n = new Vector3()
-  for (let i = 0; i < pos.count; i++) {
-    // (The half ball's rim becomes the patch's edge, its pole the middle.)
-    const x = pos.getX(i) * 0.098
-    const y = 0.33 - pos.getZ(i) * 0.15
-    const dy = y - Math.max(0.29, Math.min(0.39, y))
-    const z = Math.sqrt(Math.max(0, 0.155 ** 2 - x * x - dy * dy))
-    pos.setXYZ(i, H * width * x, H * y, H * depth * (z + 0.0015))
-    n.set(x / width, dy, z / depth).normalize()
-    normals.setXYZ(i, n.x, n.y, n.z)
-  }
-  return bake(g, color, {}, true)
-}
-
 /** The ringed tail: fat and bushy, out from behind and curling up beside the body. */
 export function raccoonTail(look: Look, root: V3) {
   const H = look.height

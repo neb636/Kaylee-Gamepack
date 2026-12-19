@@ -4,15 +4,13 @@
 import { Color, MathUtils, Vector3, type BufferGeometry } from 'three'
 import { P, placeMatrix, sculpt, type PartOpts, type V3 } from '../geo'
 import type { SpeciesKit } from './kit'
-import { ARM_ANGLE, topRadius, turned } from './roundBody'
+import { roundCoat, roundClothes } from './roundCoat'
 import { skin } from './otter'
 import type { Frame } from './animal'
 import type { Look } from './look'
 
 /** How the head ball is squashed: a little wide (the same as the plain fox, so hats and glasses fit both). */
 const HEAD: V3 = [1.1, 1, 1]
-/** A fox's dark paws: warm brown, not black, so they stay soft beside the pastels. */
-export const FOX_SOCK = '#6A4234'
 const NOSE = '#3A2A33'
 /** Her puffy cheeks: a softer pink than the cast's blush, so they read as fur (Joy; her boys' are white, `Look.cheeks`). */
 const CHEEK = '#FFB5C8'
@@ -168,63 +166,6 @@ export function foxTail(look: Look, root: V3) {
   }, (_, i) => (along[i] > 0.7 ? look.light : null), { at: root, scale: [H, H, H] })
 }
 
-// Each limb is one surface from paw to joint. Double the row at the sock line
-// so both colours meet along the same curve, even when the paw turns.
-type Section = [height: number, width: number, depth: number, forward: number]
-function foxLimb(look: Look, profile: Section[], edge: number) {
-  const sock = profile[edge][0]
-  const rings = profile.map(([y, w, d, z]) => Array.from({ length: 40 }, (_, j) => {
-    const a = j * Math.PI / 20
-    const x = Math.sin(a), front = Math.cos(a)
-    const toes = bell((Math.abs(x) - 0.33) / 0.1) * Math.max(0, front) ** 3
-    const tip = 1 - MathUtils.smoothstep(y, profile[0][0] + 0.034, sock)
-    return new Vector3(w * x, y, z + d * front - 0.006 * toes * tip)
-  }))
-  rings.splice(edge, 0, rings[edge])
-  return skin(rings, (_, i) => i <= edge ? look.paws ?? FOX_SOCK : look.fur)
-}
-
-// Soft folds open out below the waistband. The hem turns back inside the skirt.
-function foxSkirt(color: string, H: number, round: V3, band = color) {
-  const profile: [number, number, string?][] = [
-    [0.142, 0.158], [0.193, 0.147], [0.199, 0.148], [0.202, 0.152],
-    [0.201, 0.159], [0.199, 0.168], [0.199, 0.168, band],
-    [0.196, 0.18, band], [0.196, 0.18], [0.189, 0.202],
-    [0.181, 0.229], [0.173, 0.263], [0.163, 0.277],
-  ]
-  const rings = profile.map(([r, y]) => Array.from({ length: 80 }, (_, j) => {
-    const a = j * Math.PI / 40
-    const fold = Math.cos(10 * a) * (1 - MathUtils.smoothstep(y, 0.14, 0.275))
-    const radius = r + 0.008 * fold
-    return new Vector3(radius * Math.sin(a), y - 0.002 * fold, radius * Math.cos(a))
-  }))
-  const skirt = skin(rings, (_, i) => profile[i][2] ?? color)
-  const waist = turned(color, [[0.155, 0.256], [0.174, 0.256], [0.176, 0.26], [0.174, 0.279], [0.17, 0.283], [0.15, 0.283]])
-  return [skirt, waist].map(g => g.scale(...round).scale(H, H, H))
-}
-
-const foxBlouse = {
-  trim(H: number, round: V3) {
-    // Two rounded collar leaves drape over the shoulders of the fitted top.
-    const collar = [-1, 1].map(s => sculpt('#FFF7E9', 24, p => {
-      const turn = s * 0.433 + 0.43 * p.x
-      const y = 0.505 + 0.041 * p.y + 0.008 * s * p.x
-      const r = topRadius(y) + 0.004 + 0.009 * p.z
-      p.set(Math.sin(turn) * r, y, Math.cos(turn) * r)
-    }))
-    const buttons = [0.409, 0.347].map(y => P.sphere(0.01, '#FFF1BE', { at: [0, y, topRadius(y)], scale: [1, 1, 0.72] }))
-    return [...collar, ...buttons].map(g => g.scale(...round).scale(H, H, H))
-  },
-  sleeve(color: string, H: number, side: number) {
-    // Gather the puff into a narrow cuff that turns back around the arm.
-    return turned(color, [
-      [0.052, -0.073], [0.065, -0.077], [0.069, -0.076], [0.071, -0.072], [0.071, -0.063],
-      [0.069, -0.06], [0.076, -0.049], [0.08, -0.031], [0.08, -0.013], [0.076, 0.012],
-      [0.068, 0.034], [0.053, 0.052], [0.032, 0.064], [0, 0.07],
-    ]).rotateX(-0.09).translate(0, 0, 0.002).rotateZ(side * ARM_ANGLE).scale(H, H, H)
-  },
-}
-
 export const foxCubKit: SpeciesKit = {
   frame({ height: H, chub = 1 }, eye) {
     const R = 0.219 * H
@@ -242,49 +183,11 @@ export const foxCubKit: SpeciesKit = {
     if (look.open || look.smile) return { outlined: main, plain, mouth, smile: 'rig' }
     return { outlined: main, plain, mouth, rest: [smile], expressive: true }
   },
-  body(look, round) {
-    const H = look.height
-    const body = sculpt(look.fur, 32, p => {
-      const r = 0.152 * (1 - 0.15 * p.y + 0.14 * p.y ** 2)
-      p.set(r * p.x, 0.344 + 0.212 * p.y, r * p.z)
-    }).scale(...round).scale(H, H, H)
-    return { outlined: [body] }
-  },
+  ...roundCoat,
   tail(look) {
     const H = look.height
     const root: V3 = [0.02 * H, 0.25 * H, -0.12 * H]
     return { root, parts: [foxTail(look, root)] }
   },
-  arm(look, s) {
-    const H = look.height
-    const arm = foxLimb(look, [
-      [-0.222, 0.009, 0.01, 0.048], [-0.217, 0.028, 0.032, 0.047], [-0.206, 0.044, 0.05, 0.044],
-      [-0.188, 0.056, 0.062, 0.04], [-0.166, 0.06, 0.066, 0.034], [-0.141, 0.059, 0.064, 0.026],
-      [-0.127, 0.057, 0.062, 0.021], [-0.1, 0.056, 0.06, 0.014], [-0.072, 0.059, 0.062, 0.008],
-      [-0.036, 0.063, 0.065, 0.003], [0, 0.063, 0.064, 0], [0.027, 0.055, 0.056, 0],
-      [0.046, 0.038, 0.04, 0], [0.055, 0.014, 0.014, 0],
-    ], 6)
-    return { outlined: [arm.rotateZ(s * ARM_ANGLE).scale(H, H, H)] }
-  },
-  leg(look, s) {
-    const { height: H, chub = 1 } = look
-    const hip = s * 0.085 * (1 + 0.7 * (chub - 1))
-    const leg = foxLimb(look, [
-      [0, 0.049, 0.067, 0.023], [0.005, 0.062, 0.084, 0.024], [0.018, 0.071, 0.096, 0.025],
-      [0.036, 0.075, 0.1, 0.025], [0.053, 0.074, 0.097, 0.022], [0.07, 0.071, 0.089, 0.015],
-      [0.082, 0.069, 0.081, 0.009], [0.104, 0.068, 0.075, 0.002], [0.13, 0.071, 0.078, 0],
-      [0.164, 0.077, 0.083, 0], [0.197, 0.078, 0.085, 0], [0.224, 0.069, 0.076, 0],
-      [0.247, 0.05, 0.056, 0], [0.26, 0.021, 0.024, 0],
-    ], 6)
-    // Soft pads on the sole show when she sits with her paws out.
-    const pad = '#CE837B'
-    const pads = [P.sphere(1, pad, { at: [0, 0, 0.005], scale: [0.029, 0.003, 0.023] }, 16)]
-    for (const i of [-1, 0, 1]) {
-      pads.push(P.sphere(1, pad, { at: [i * 0.026, 0, 0.058 - 0.008 * Math.abs(i)], scale: [0.01, 0.003, 0.013] }, 12))
-    }
-    for (const g of [leg, ...pads]) g.scale(1 + 0.5 * (chub - 1), 1, 1).translate(hip, 0, 0).scale(H, H, H)
-    // Reach over the stool rim when sitting, with the thighs tucked under the skirt.
-    return { outlined: [leg], plain: pads, pivot: [hip * H, 0.23 * H, 0.064 * H] }
-  },
-  clothes: { fitted: ['tee', 'shirt', 'blouse', 'polo', 'dress'], tailored: 'fox', skirt: foxSkirt, blouse: foxBlouse },
+  clothes: roundClothes('fox'),
 }

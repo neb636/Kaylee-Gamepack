@@ -4,17 +4,17 @@
 // pink-and-white streamers that flutter with her speed, a gold bell, a number plate with a heart and a mint bottle.
 //
 // The rig's body, head, arms and tail are Maple's own: she sits on the saddle leaning forward, her paws on the grips,
-// and her flat tail lies out over the back wheel and flaps on the bumps. The rig's legs are part of its torso (little
-// stubs for standing), so they're tucked up under her, and she pedals with two-bone legs in her own fur, from her hips
-// to the pedals (the knee bending out in front). Her face blinks and her mouth opens with her voice (engine3d/
-// characters/face.ts). She waves, cheers, rings the bell, comes out of a leaf pile covered in leaves, shakes off the
+// and her flat tail lies out over the back wheel and flaps on the bumps. Hide her standing legs while she
+// pedals with two-bone legs in her own fur, bending her knees out in front. Her face blinks and her mouth opens
+// with her voice (engine3d/characters/face.ts). She waves, cheers, rings the bell, comes out of a leaf pile
+// covered in leaves, shakes off the
 // creek and wobbles after a bonk: every pose eases in and settles, never a jump. The world (ride.ts) moves, turns and
 // leans the whole thing and hands her the pose each frame.
 import { Euler, Group, Matrix4, Quaternion, SphereGeometry, TorusGeometry, Vector3, type BufferGeometry } from 'three'
 import { bell, clamp, span } from '../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
 import { FaceLife } from '../../../../engine3d/characters/face'
-import { Bone, tuckLegs } from '../../../../engine3d/characters/limbs'
+import { Bone } from '../../../../engine3d/characters/limbs'
 import type { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid, solidMix, type V3 } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
@@ -261,12 +261,12 @@ export class Rider {
     this.face = new FaceLife(rig, 'maple')
     // (The bike has its own shadow.)
     rig.root.children[0].visible = false
-    tuckLegs(rig, 0.15 * MH)
+    for (const leg of [rig.legL, rig.legR]) if (leg) leg.visible = false
     // (A little longer arms, to reach the bars and to show when she waves.)
     rig.armL.scale.setScalar(1.2)
     rig.armR.scale.setScalar(1.2)
     helmet(rig, bag)
-    // Her bottom (the flat of her tucked body) on the saddle.
+    // Her hips rest on the saddle.
     this.seat.position.set(SADDLE[0], SADDLE[1] - 0.15 * MH + 0.012, SADDLE[2] + 0.02)
     this.seat.add(rig.root)
     this.bike.add(this.seat)
