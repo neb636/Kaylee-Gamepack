@@ -1,16 +1,24 @@
 {
   "title": "Scooter rider 1",
   "checkIn": "fix",
-  "kaylee": "The little monkey waves with a shy smile, rosy cheeks and big pink ears. The straw hat stays off. The pink helmet goes on for the ride.",
+  "kaylee": "The little monkey has smaller ears, shorter arms and round paws. His sky-blue shirt has a tiny pocket and three gold buttons.",
   "questions": [],
   "pictures": [
     {
-      "title": "A closer look",
+      "title": "With the buffalo and tiger",
+      "after": "pics/friends.jpg"
+    },
+    {
+      "title": "One monkey, two removable shirts",
+      "after": "pics/outfits.jpg"
+    },
+    {
+      "title": "Smaller ears, same smile",
       "before": "pics/before-face.jpg",
       "after": "pics/after-face.jpg"
     },
     {
-      "title": "Hands on the grips",
+      "title": "Paws on the grips",
       "before": "pics/before-bike.jpg",
       "after": "pics/after-bike.jpg"
     },
