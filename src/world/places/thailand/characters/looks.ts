@@ -104,6 +104,15 @@ export const PATIENT_LOOKS = {
 } as const satisfies Record<string, Look>
 
 /** Muay Thai's coach at HarborLand: the boxer kid from the top of the Big Frame come alive, as a monkey (not a family
- *  animal: the Lopburi monkeys, and Hanuman, the monkey hero Muay Thai's moves are named after). Caramel fur, a cream
- *  heart-shaped face, the boxer's red headband and red gloves, blue Muay Thai shorts. */
-export const COACH_LOOK: Look = { species: 'monkey', height: 1.15, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'tee', color: '#C08A5E', shorts: '#3E6FD8' }, extras: ['mongkhon', 'gloves'], open: true }
+ *  animal: the Lopburi monkeys, and Hanuman, the monkey hero Muay Thai's moves are named after). Chestnut fur, a peach heart-shaped
+ *  face, the boxer's red headband and red gloves, blue Muay Thai shorts. */
+export const COACH_LOOK: Look = {
+  species: 'monkey', sculpted: true, height: 1.15, open: true,
+  fur: '#A35631', light: '#FFD0AE', dark: '#73362A', ear: '#FFB19A',
+  outfit: { kind: 'tee', color: '#A35631', shorts: '#3E6FD8' }, extras: ['mongkhon', 'gloves'],
+  eye: {
+    style: 'round', color: '#8C451C', width: 0.94, height: 1.02, spacing: 0.8, y: -0.025,
+    iris: 0.99, irisX: 0.38, irisY: -0.28, pupil: 0.78, hood: 0.08, cheek: 0.21, shine: 0.59, lidLine: 0.45,
+    brow: { style: 'soft', color: '#71341F', thickness: 0.87, gap: 1.26, length: 0.82, angle: -9, arch: 0.3, soft: 0.24 },
+  },
+}

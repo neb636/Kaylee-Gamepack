@@ -20,6 +20,7 @@ import { expressiveMouth } from './mouth'
 import { bellyPatch, coatRadius, roundClothes, roundCoat } from './roundCoat'
 import { kitFor } from './kits'
 import { ARM_ANGLE, roundSleeve, roundTop, topRadius } from './roundBody'
+import { monkeyTail } from './monkey'
 import { mooseAntler } from './moose'
 import { beaverTail } from './beaver'
 import { raccoonHead, raccoonTail } from './raccoon'
@@ -349,9 +350,14 @@ function wornParts(id: Wearable, f: Frame, look: Look): WornParts {
   if (id === 'mongkhon') {
     // The red Muay Thai headband (the mongkhon), round the forehead under the ears (and the horn), with its tail at the
     // back and a little gold bead in front.
-    out.head.push(P.torus(0.985 * R, 0.085 * R, '#E8403F', { at: [0, headY + 0.3 * R, -0.02 * R], rot: [Math.PI / 2 - 0.2, 0, 0], scale: [1.04, 1, 1] }))
+    // Tip the coach's band up over the two arches of his mask.
+    const high = look.species === 'monkey' && look.sculpted
+    out.head.push(P.torus((high ? 0.95 : 0.985) * R, 0.085 * R, '#E8403F', {
+      at: [0, headY + (high ? 0.38 : 0.3) * R, (high ? -0.1 : -0.02) * R],
+      rot: [Math.PI / 2 - (high ? 0.31 : 0.2), 0, 0], scale: [1.04, 1, 1],
+    }))
     out.head.push(P.capsule(0.07 * R, 0.4 * R, '#E8403F', { at: [0.08 * R, headY + 0.02 * R, -1.08 * R], rot: [-0.55, 0, 0.25] }))
-    out.headPlain.push(P.sphere(0.07 * R, '#FFC83D', { at: on(0, 0.48 * R, 0.07 * R) }))
+    out.headPlain.push(P.sphere(0.07 * R, '#FFC83D', { at: on(0, (high ? 0.665 : 0.48) * R, (high ? 0.15 : 0.07) * R) }))
   }
   if (id === 'floaties') {
     // An armband round each upper arm (pink on one, orange on the other, like the ones she packed), a cream stripe
@@ -830,26 +836,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         headPlain.push(P.sphere(0.24 * R, look.ear ?? look.light, { at: [s * 1.09 * R, headY - 0.02 * R, 0.02 * R], scale: [0.3, 1, 1] }))
       }
       head.push(P.cone(0.13 * R, 0.36 * R, look.fur, { at: [0.05 * R, headY + 1.02 * R, 0.12 * R], rot: [0.2, 0, -0.5] }))
-      // A long tail that curls up behind (it wags from its root).
-      tailRoot = [0, 0.2 * H, -0.15 * H * round[2]]
-      const curl: [number, number, number][] = [
-        [0.2, -0.13, 0.034],
-        [0.17, -0.22, 0.032],
-        [0.16, -0.3, 0.03],
-        [0.2, -0.37, 0.029],
-        [0.28, -0.41, 0.028],
-        [0.37, -0.4, 0.027],
-        [0.43, -0.35, 0.026],
-        [0.44, -0.29, 0.026],
-        [0.4, -0.26, 0.026],
-      ]
-      // One smooth tapering tube along the curl (capsules from point to point, so there are no beads), a tuft at the tip.
-      for (let i = 0; i < curl.length - 1; i++) {
-        const [y0, z0, r0] = curl[i]
-        const [y1, z1] = curl[i + 1]
-        const len = Math.hypot(y1 - y0, z1 - z0) * H
-        tail.push(P.capsule(r0 * H, len, look.fur, { at: [0, ((y0 + y1) / 2) * H, ((z0 + z1) / 2) * H], rot: [Math.atan2(z1 - z0, y1 - y0), 0, 0] }))
-      }
+      const curl = monkeyTail(look)
+      tailRoot = curl.root
+      tail.push(...curl.parts)
       break
     }
     case 'fox': {
