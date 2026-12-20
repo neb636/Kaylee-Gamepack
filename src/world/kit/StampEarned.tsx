@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { BigButton, Buddy, burst, HUD_ICONS, lineText, say, SparklePuppet, sounds, type PuppetHandle, useAlive, useTimers } from '../../sdk'
+import { BigButton, Buddy, burst, HUD_ICONS, lineText, say, SparklePuppet, sounds, type PuppetHandle, useAlive, useLandscape, useTimers } from '../../sdk'
 import { nameLine, type ShelfGame } from '../cards'
 import { CoverFace } from '../Covers'
 import { WORLD_LINES } from '../lines'
@@ -48,6 +48,12 @@ export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶
   // A phone on its side with the next game's cover under everything: the stamp and the sticker give it the room.
   const tight = !!next?.games.length && window.innerHeight < 480
   const drawn = closeIcon.startsWith('🗺️') ? 'map' : closeIcon.startsWith('🏠') ? 'home' : undefined
+  // A phone held upright is too narrow for the four in a row (three buttons and the cover need about 395 px): the
+  // cover gets a row of its own, bigger, and the round buttons sit under it.
+  const stacked = !useLandscape() && window.innerWidth < 480
+  // There, a long row of facts (Thailand's ten) would wrap to four rows and push the ways on off the screen: it becomes
+  // one strip that slides sideways, its last circle cut off to say there is more.
+  const strip = stacked && !!next?.games.length && (facts?.length ?? 0) * 74 > window.innerWidth - 40
   useEffect(() => {
     sounds.sparkle()
     const t1 = timers.later(() => {
@@ -83,7 +89,7 @@ export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶
           initial={{ scale: 3, rotate: -40, opacity: 0 }}
           animate={{ scale: 1, rotate: -12, opacity: 1 }}
           transition={{ type: 'spring', bounce: 0.35, delay: 0.25 }}
-          style={{ width: tight ? 'min(200px, 23vh, 38vw)' : 'min(200px, 30vh, 38vw)', aspectRatio: '1', borderRadius: '50%', border: `${tight ? 7 : 10}px dashed var(--hotpink)`, background: 'var(--cream)', display: 'grid', placeItems: 'center', fontSize: tight ? 'min(96px, 11vh, 18vw)' : 'min(96px, 14vh, 18vw)', boxShadow: 'var(--shadow)' }}
+          style={{ width: tight ? 'min(200px, 23vh, 38vw)' : strip ? 'min(200px, 17vh, 38vw)' : 'min(200px, 30vh, 38vw)', aspectRatio: '1', borderRadius: '50%', border: `${tight ? 7 : 10}px dashed var(--hotpink)`, background: 'var(--cream)', display: 'grid', placeItems: 'center', fontSize: tight ? 'min(96px, 11vh, 18vw)' : strip ? 'min(96px, 8vh, 18vw)' : 'min(96px, 14vh, 18vw)', boxShadow: 'var(--shadow)' }}
         >
           {activity.icon}
         </motion.div>
@@ -93,7 +99,7 @@ export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶
           transition={{ scale: { delay: 0.6, type: 'spring' }, rotate: { delay: 0.6 } }}
           style={{ display: 'flex', alignItems: 'flex-end', filter: 'drop-shadow(0 6px 0 rgba(0,0,0,.12))' }}
         >
-          <Buddy ref={buddy} img={activity.sticker.img} alt={activity.sticker.name} height={tight ? 'min(240px, 26vh, 40vw)' : 'min(240px, 34vh, 40vw)'} />
+          <Buddy ref={buddy} img={activity.sticker.img} alt={activity.sticker.name} height={tight ? 'min(240px, 26vh, 40vw)' : strip ? 'min(240px, 19vh, 40vw)' : 'min(240px, 34vh, 40vw)'} />
         </motion.div>
         {roomy && (
           <motion.div initial={{ x: 80, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.3, type: 'spring' }}>
@@ -109,7 +115,7 @@ export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶
           initial={{ y: 30, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.9 }}
-          style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'min(10px, 1.5vh)', maxWidth: 'min(100%, 1000px)', padding: '4px 8px', flexShrink: 0 }}
+          style={{ display: 'flex', gap: 'min(10px, 1.5vh)', maxWidth: 'min(100%, 1000px)', padding: '4px 8px', flexShrink: 0, ...(strip ? { justifyContent: 'flex-start', overflowX: 'auto', touchAction: 'pan-x', scrollbarWidth: 'none' } : { flexWrap: 'wrap', justifyContent: 'center' }) }}
         >
           {facts.map((f) => (
             <motion.button
@@ -124,7 +130,7 @@ export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶
                 timers.later(() => setTapped((t) => (t === f.label ? null : t)), 460)
                 void say(f.say)
               }}
-              style={{ flexShrink: 0, width: 'clamp(64px, 10vh, 88px)', height: 'clamp(64px, 10vh, 88px)', borderRadius: '50%', fontSize: 'clamp(30px, 5vh, 42px)', display: 'grid', placeItems: 'center', padding: 0, ...(next?.games.length ? FLAT : RAISED) }}
+              style={{ flexShrink: 0, width: strip ? 64 : 'clamp(64px, 10vh, 88px)', height: strip ? 64 : 'clamp(64px, 10vh, 88px)', borderRadius: '50%', fontSize: 'clamp(30px, 5vh, 42px)', display: 'grid', placeItems: 'center', padding: 0, ...(next?.games.length ? FLAT : RAISED) }}
             >
               {f.icon}
             </motion.button>
@@ -139,7 +145,10 @@ export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶
         </motion.div>
       )}
       {ready && offer && next && (
-        <div data-testid="next-up" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'clamp(10px, 2.4vw, 24px)', flexShrink: 0 }}>
+        <div
+          data-testid="next-up"
+          style={stacked ? { display: 'grid', gridTemplateColumns: 'repeat(3, auto)', justifyContent: 'center', justifyItems: 'center', alignItems: 'center', gap: '14px 10px', flexShrink: 0 } : { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'clamp(10px, 2.4vw, 24px)', flexShrink: 0 }}
+        >
           {/* Where the map button goes, drawn like every other way back (the map, or Thailand's house): an emoji here
               would look like one more of the fact circles above it. A country's own picture (🍁 Canada) stays. */}
           <HudButton role="leave" icon={drawn} label="Back to the map" onClick={onClose}>
@@ -157,7 +166,7 @@ export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶
               sounds.whoosh()
               next.onPlay(offer, roll)
             }}
-            style={{ flex: 'none', width: 'clamp(88px, min(24vh, 30vw), 200px)', padding: 0, background: 'none', cursor: 'pointer' }}
+            style={{ flex: 'none', padding: 0, background: 'none', cursor: 'pointer', ...(stacked ? { gridColumn: '1 / -1', order: -1, width: 'min(44vw, 20vh, 200px)' } : { width: 'clamp(88px, min(24vh, 30vw), 200px)' }) }}
           >
             {/* The face breathes, not the button (the one way on of this screen). A new game flips in like a card. */}
             <motion.span animate={{ scale: [1, 1.06, 1] }} transition={{ repeat: Infinity, duration: 1.4, ease: 'easeInOut', delay: 0.8 }} style={{ display: 'block' }}>
