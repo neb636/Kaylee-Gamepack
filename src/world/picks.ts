@@ -112,9 +112,13 @@ export function pickNext({ from, games, log, tried, stamps, seen = recent }: { f
   const pool = games.filter((g) => !NOT_GAMES.has(g.key) && !(g.place === from.place && g.activity === from.activity))
   const rested = pool.filter((g) => !seen.includes(g.key))
   const open = rested.length >= 3 ? rested : pool
-  // The country's own games, from the one after this, round to the start: the way to its trophy.
-  const here = open.filter((g) => g.place === from.place && !g.section && !stamps.includes(g.activity!))
+  // The country's own games, from the one after this, round to the start: the way to its trophy. Thailand's cards are
+  // the games inside a trip, several to a stamp: the trip's first card stands for it.
   const order = places.find((p) => p.meta.id === from.place)?.meta.activities.map((a) => a.id) ?? []
+  const here: ShelfGame[] = []
+  for (const g of open) {
+    if (g.place === from.place && order.includes(g.activity!) && !stamps.includes(g.activity!) && !here.some((h) => h.activity === g.activity)) here.push(g)
+  }
   const at = order.indexOf(from.activity)
   const after = (g: ShelfGame) => (order.indexOf(g.activity!) - at + order.length) % order.length
   here.sort((a, b) => after(a) - after(b))
