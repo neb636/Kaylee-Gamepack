@@ -17,6 +17,11 @@ export interface NextUp {
   onAgain?: () => void
 }
 
+/** A fact circle: raised like a button when it's the only row of things to tap; flat when the ways on sit under it,
+ *  so the raised buttons there are the ones that go somewhere. */
+const RAISED = { border: '4px solid #fff', background: 'var(--cream)', boxShadow: 'var(--shadow)' }
+const FLAT = { border: '3px solid rgba(255, 255, 255, 0.7)', background: 'rgba(255, 255, 255, 0.35)', boxShadow: 'none' }
+
 /** Stamp slam + animal sticker + one spoken fun fact, then back to the country map. `facts` (optional): a row of
  *  tap-to-hear extras about what she just played (never required; keep it to about ten so they fit in one or two rows).
  *  `closeIcon` (optional): what the way-on button shows, when it goes somewhere other than the map. `quiet`: shows the
@@ -42,6 +47,7 @@ export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶
   const roomy = window.innerHeight > 560 && window.innerWidth > 600
   // A phone on its side with the next game's cover under everything: the stamp and the sticker give it the room.
   const tight = !!next?.games.length && window.innerHeight < 480
+  const drawn = closeIcon.startsWith('🗺️') ? 'map' : closeIcon.startsWith('🏠') ? 'home' : undefined
   useEffect(() => {
     sounds.sparkle()
     const t1 = timers.later(() => {
@@ -118,7 +124,7 @@ export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶
                 timers.later(() => setTapped((t) => (t === f.label ? null : t)), 460)
                 void say(f.say)
               }}
-              style={{ flexShrink: 0, width: 'clamp(64px, 10vh, 88px)', height: 'clamp(64px, 10vh, 88px)', borderRadius: '50%', border: '4px solid #fff', background: 'var(--cream)', boxShadow: 'var(--shadow)', fontSize: 'clamp(30px, 5vh, 42px)', display: 'grid', placeItems: 'center', padding: 0 }}
+              style={{ flexShrink: 0, width: 'clamp(64px, 10vh, 88px)', height: 'clamp(64px, 10vh, 88px)', borderRadius: '50%', fontSize: 'clamp(30px, 5vh, 42px)', display: 'grid', placeItems: 'center', padding: 0, ...(next?.games.length ? FLAT : RAISED) }}
             >
               {f.icon}
             </motion.button>
@@ -134,9 +140,10 @@ export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶
       )}
       {ready && offer && next && (
         <div data-testid="next-up" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'clamp(10px, 2.4vw, 24px)', flexShrink: 0 }}>
-          {/* The picture of where the map button goes is the country's own (🏠 the house, 🍁 Canada); the plain map is drawn. */}
-          <HudButton role="leave" icon={closeIcon.startsWith('🗺️') ? 'map' : undefined} label="Back to the map" onClick={onClose}>
-            {closeIcon.startsWith('🗺️') ? null : closeIcon.replace(' ▶', '')}
+          {/* Where the map button goes, drawn like every other way back (the map, or Thailand's house): an emoji here
+              would look like one more of the fact circles above it. A country's own picture (🍁 Canada) stays. */}
+          <HudButton role="leave" icon={drawn} label="Back to the map" onClick={onClose}>
+            {drawn ? null : closeIcon.replace(' ▶', '')}
           </HudButton>
           {next.onAgain && <HudButton role="again" icon="again" label="Again" delay={0.08} onClick={next.onAgain} />}
           <motion.button

@@ -8,6 +8,7 @@ import posthog, { isPostHogEnabled, isTester } from '../posthog'
 import { worldLink } from '../router'
 import { Covers, useCovers } from '../world/Covers'
 import { cameBy, type Cover } from '../world/picks'
+import { findPlace } from '../world/registry'
 
 import { useHalloween } from './seasonal/season'
 import { HalloweenGuest } from './seasonal/Halloween'
@@ -39,6 +40,15 @@ export function Splash({ onStart, home = false }: { onStart: () => void; home?: 
     timers.later(start, 400)
     location.hash = worldLink(game.place!, game.activity!, game.section)
   }
+  // While she looks at the covers, fetch the countries behind them, so the tap isn't followed by a wait for the code.
+  const behind = covers.map((c) => c.game.place).join()
+  useEffect(() => {
+    if (!behind) return
+    const t = timers.later(() => {
+      for (const id of new Set(behind.split(','))) void findPlace(id)?.load().catch(() => {})
+    }, 900)
+    return () => clearTimeout(t)
+  }, [behind])
   const halloween = useHalloween()
   const CREAM = halloween ? '#fff3e3' : '#fff7f0'
   const landscape = useLandscape()

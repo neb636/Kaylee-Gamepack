@@ -15,7 +15,7 @@ import { usePassport } from './stamps'
 const BADGE: Record<Why, { face: string; at: CSSProperties; mark: ReactNode }> = {
   last: { face: 'var(--hotpink)', at: { right: '-6%', bottom: '-6%' }, mark: <span style={{ display: 'grid', width: '58%', height: '58%', color: '#fff' }}>{HUD_ICONS.play}</span> },
   favorite: { face: '#fff', at: { right: '-6%', top: '-6%' }, mark: '❤️' },
-  new: { face: 'var(--butter)', at: { left: '-6%', top: '-6%' }, mark: '✨' },
+  new: { face: 'var(--lavender-dark)', at: { right: '-6%', top: '-6%' }, mark: '✨' },
 }
 
 /** A game's picture as a cover: the shelf's icon in a white ring with a soft lip (its emoji on a pastel tile until it
