@@ -1,19 +1,47 @@
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { BigButton, Buddy, burst, lineText, say, SparklePuppet, sounds, type PuppetHandle, useTimers } from '../../sdk'
+import { BigButton, Buddy, burst, HUD_ICONS, lineText, say, SparklePuppet, sounds, type PuppetHandle, useAlive, useTimers } from '../../sdk'
+import { nameLine, type ShelfGame } from '../cards'
+import { CoverFace } from '../Covers'
+import { WORLD_LINES } from '../lines'
 import type { ActivityInfo, PlaceFact } from '../types'
+import { HudButton } from './Hud'
+
+/** The stamp screen's ways on when it offers a next game (kit/stampFlow.tsx): the games to offer, best first (the
+ *  dice steps through them), and what each button does. */
+export interface NextUp {
+  games: ShelfGame[]
+  /** She picked the game on show; `rolls` is how many times she rolled the dice first. */
+  onPlay: (game: ShelfGame, rolls: number) => void
+  /** This game again from the start (left out where it can't restart). */
+  onAgain?: () => void
+}
 
 /** Stamp slam + animal sticker + one spoken fun fact, then back to the country map. `facts` (optional): a row of
  *  tap-to-hear extras about what she just played (never required; keep it to about ten so they fit in one or two rows).
  *  `closeIcon` (optional): what the way-on button shows, when it goes somewhere other than the map. `quiet`: shows the
- *  sticker's line without saying it (an activity still in the works, whose voices aren't recorded yet). */
-export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶', quiet = false }: { activity: ActivityInfo; onClose: () => void; facts?: PlaceFact[]; closeIcon?: string; quiet?: boolean }) {
+ *  sticker's line without saying it (an activity still in the works, whose voices aren't recorded yet).
+ *  `next` (optional): instead of the one button back to the map, three ways on: the map (small), this game again
+ *  (small) and the next game as a big cover, with a dice beside it for another one. One tap takes her into the next
+ *  game, so a game no longer ends on a map (issue #864). */
+export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶', quiet = false, next }: { activity: ActivityInfo; onClose: () => void; facts?: PlaceFact[]; closeIcon?: string; quiet?: boolean; next?: NextUp }) {
   const timers = useTimers()
+  const alive = useAlive()
   const [tapped, setTapped] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
+  const [roll, setRoll] = useState(0)
+  // Sparkle names the next game after the sticker's line, unless she has already tapped something to hear.
+  const heard = useRef(false)
+  const offer = next?.games.length ? next.games[roll % next.games.length] : undefined
+  const nameIt = (game: ShelfGame) => {
+    const line = nameLine(game.key)
+    if (line) void say(line)
+  }
   const buddy = useRef<PuppetHandle>(null)
   const sparkle = useRef<PuppetHandle>(null)
   const roomy = window.innerHeight > 560 && window.innerWidth > 600
+  // A phone on its side with the next game's cover under everything: the stamp and the sticker give it the room.
+  const tight = !!next?.games.length && window.innerHeight < 480
   useEffect(() => {
     sounds.sparkle()
     const t1 = timers.later(() => {
@@ -25,7 +53,12 @@ export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶
       void buddy.current?.play('cheer')
       void sparkle.current?.play('cheer')
     }, 850)
-    if (!quiet) void say(activity.sticker.fact)
+    if (!quiet)
+      void say(activity.sticker.fact).then(async () => {
+        if (!offer || !alive() || heard.current) return
+        await say(WORLD_LINES.next.up)
+        if (alive() && !heard.current) nameIt(offer)
+      })
     return () => {
       clearTimeout(t1)
       clearTimeout(t2)
@@ -37,14 +70,14 @@ export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      style={{ position: 'absolute', inset: 0, zIndex: 40, background: 'rgba(217, 204, 255, 0.98)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'min(20px, 3vh)', padding: 'var(--top-clear) 20px 20px' }}
+      style={{ position: 'absolute', inset: 0, zIndex: 40, background: 'rgba(217, 204, 255, 0.98)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: tight ? 'min(20px, 2vh)' : 'min(20px, 3vh)', padding: tight ? 'var(--top-clear) 20px calc(var(--safe-bottom) + 14px)' : 'var(--top-clear) 20px 20px' }}
     >
       <div style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 'min(24px, 4vw)', maxWidth: '100%' }}>
         <motion.div
           initial={{ scale: 3, rotate: -40, opacity: 0 }}
           animate={{ scale: 1, rotate: -12, opacity: 1 }}
           transition={{ type: 'spring', bounce: 0.35, delay: 0.25 }}
-          style={{ width: 'min(200px, 30vh, 38vw)', aspectRatio: '1', borderRadius: '50%', border: '10px dashed var(--hotpink)', background: 'var(--cream)', display: 'grid', placeItems: 'center', fontSize: 'min(96px, 14vh, 18vw)', boxShadow: 'var(--shadow)' }}
+          style={{ width: tight ? 'min(200px, 23vh, 38vw)' : 'min(200px, 30vh, 38vw)', aspectRatio: '1', borderRadius: '50%', border: `${tight ? 7 : 10}px dashed var(--hotpink)`, background: 'var(--cream)', display: 'grid', placeItems: 'center', fontSize: tight ? 'min(96px, 11vh, 18vw)' : 'min(96px, 14vh, 18vw)', boxShadow: 'var(--shadow)' }}
         >
           {activity.icon}
         </motion.div>
@@ -54,7 +87,7 @@ export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶
           transition={{ scale: { delay: 0.6, type: 'spring' }, rotate: { delay: 0.6 } }}
           style={{ display: 'flex', alignItems: 'flex-end', filter: 'drop-shadow(0 6px 0 rgba(0,0,0,.12))' }}
         >
-          <Buddy ref={buddy} img={activity.sticker.img} alt={activity.sticker.name} height="min(240px, 34vh, 40vw)" />
+          <Buddy ref={buddy} img={activity.sticker.img} alt={activity.sticker.name} height={tight ? 'min(240px, 26vh, 40vw)' : 'min(240px, 34vh, 40vw)'} />
         </motion.div>
         {roomy && (
           <motion.div initial={{ x: 80, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.3, type: 'spring' }}>
@@ -80,6 +113,7 @@ export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶
               transition={{ duration: 0.45 }}
               onClick={() => {
                 sounds.pop()
+                heard.current = true
                 setTapped(f.label)
                 timers.later(() => setTapped((t) => (t === f.label ? null : t)), 460)
                 void say(f.say)
@@ -91,12 +125,63 @@ export function StampEarned({ activity, onClose, facts, closeIcon = '🗺️ ▶
           ))}
         </motion.div>
       )}
-      {ready && (
+      {ready && !offer && (
         <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}>
           <BigButton onClick={onClose} ariaLabel="Back to the map">
             {closeIcon}
           </BigButton>
         </motion.div>
+      )}
+      {ready && offer && next && (
+        <div data-testid="next-up" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'clamp(10px, 2.4vw, 24px)', flexShrink: 0 }}>
+          {/* The picture of where the map button goes is the country's own (🏠 the house, 🍁 Canada); the plain map is drawn. */}
+          <HudButton role="leave" icon={closeIcon.startsWith('🗺️') ? 'map' : undefined} label="Back to the map" onClick={onClose}>
+            {closeIcon.startsWith('🗺️') ? null : closeIcon.replace(' ▶', '')}
+          </HudButton>
+          {next.onAgain && <HudButton role="again" icon="again" label="Again" delay={0.08} onClick={next.onAgain} />}
+          <motion.button
+            aria-label={`Play ${offer.name}`}
+            data-next={offer.key}
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 18, delay: 0.16 }}
+            whileTap={{ scale: 0.9, y: 4 }}
+            onClick={() => {
+              sounds.whoosh()
+              next.onPlay(offer, roll)
+            }}
+            style={{ flex: 'none', width: 'clamp(88px, min(24vh, 30vw), 200px)', padding: 0, background: 'none', cursor: 'pointer' }}
+          >
+            {/* The face breathes, not the button (the one way on of this screen). A new game flips in like a card. */}
+            <motion.span animate={{ scale: [1, 1.06, 1] }} transition={{ repeat: Infinity, duration: 1.4, ease: 'easeInOut', delay: 0.8 }} style={{ display: 'block' }}>
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span key={offer.key} initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} exit={{ rotateY: -90, opacity: 0 }} transition={{ duration: 0.22 }} style={{ display: 'block' }}>
+                  <CoverFace game={offer}>
+                    <span aria-hidden style={{ position: 'absolute', zIndex: 2, right: '-6%', bottom: '-6%', width: '36%', aspectRatio: '1', borderRadius: '50%', border: '4px solid #fff', background: 'var(--hotpink)', boxShadow: '0 3px 0 rgba(43, 35, 48, 0.14)', display: 'grid', placeItems: 'center', color: '#fff' }}>
+                      <span style={{ display: 'grid', width: '58%', height: '58%' }}>{HUD_ICONS.play}</span>
+                    </span>
+                  </CoverFace>
+                </motion.span>
+              </AnimatePresence>
+            </motion.span>
+          </motion.button>
+          {next.games.length > 1 && (
+            <HudButton
+              role="open"
+              icon="dice"
+              label="Another game"
+              delay={0.24}
+              pop={false}
+              onClick={() => {
+                heard.current = true
+                const to = roll + 1
+                sounds.note(Math.min(10, 3 + (to % 6)))
+                setRoll(to)
+                nameIt(next.games[to % next.games.length])
+              }}
+            />
+          )}
+        </div>
       )}
     </motion.div>
   )

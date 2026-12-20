@@ -39,6 +39,9 @@ send performance reports and nothing else (`=perf`, `preview.yml`); local builds
 | `world_activity_started` / `world_activity_completed` | `place_id`, `activity_id` (+ `stamp_count` on complete) | `src/world/PlaceFrame.tsx` |
 | `world_place_opened`, `world_trophy_won` | `place_id` | `PlaceFrame.tsx` |
 | `world_shelf_play` | `game`, `favorite` | `src/world/Shelf.tsx` |
+| `world_cover_play` | `game`, `why` (`last`, `favorite`, `new`), `slot` (0-2): a cover on the first screen | `src/shell/Splash.tsx` |
+| `world_next_play`, `world_again` | `game`, `from`, `rolls` (dice taps first): the stamp screen's next game, or the same one again | `src/world/kit/stampFlow.tsx` |
+| `world_first_play` | `seconds` from opening the app to her first game, `via` (`cover`, `shelf`, `map`, `link`), `game` | `src/world/picks.ts` |
 | `perf_report` | one per visit to a 3D scene, from every device and PR previews (Frame rates, below) | `src/perf-log.ts` |
 | `game_restarted`, `chunk_reload` | | `src/shell/WinCeremony.tsx`, `src/chunk-recovery.ts` |
 | `app_storage` | `usage_mb`, `quota_mb`, `persisted`, `standalone`, `offline_ready`, `cache_count` (once a day) | `src/storage-report.ts` |
@@ -154,6 +157,8 @@ ORDER BY minutes DESC
   left an activity without its stamp.
 - **Stuck:** sections with the most `hints` per minute.
 - **Never opened:** activities in the countries' `meta.ts` with no `world_activity_started` in three weeks.
+- **How long before she plays:** `world_first_play.seconds` by `via`. Through the globe it was about 40 s (#864); a
+  cover should be a few. **Does she chain?** `world_next_play` per visit, and which countries she only reaches that way.
 
 Read it with care: it's one child, a week is small, and a bad day is not a pattern. Say what it shows in a few lines,
 with section links, when it shapes a pitch, a fix or something to retire.

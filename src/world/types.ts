@@ -98,6 +98,8 @@ export interface PlaceProps {
   backToMap: () => void
   /** Call when an activity is finished: saves the stamp. */
   earnStamp: (activityId: string) => void
+  /** The open activity again from its start (the stamp screen's "again"). */
+  playAgain?: () => void
   /** Call from the finale once every stamp is collected. Shows the trophy ceremony. */
   onWin: () => void
   /** Fills the stars in the top bar during an activity. `parts`: the stars are one part of the game (the orders of

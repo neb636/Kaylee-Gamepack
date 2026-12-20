@@ -6,7 +6,7 @@ export { say, sayAlong, stopSpeaking, hasClip, lineMs, lineText, lineVoice, spee
 export { sounds } from './sounds'
 export { burst, bigCelebration } from './confetti'
 export { KID_NAME, wait, pick, shuffle, sample, numberWord } from './helpers'
-export { useAlive, useSayOnMount, useLandscape, useElementSize, useGameLoop, useSaved } from './hooks'
+export { useAlive, useSayOnMount, useLandscape, useElementSize, useGameLoop, useSaved, savedKey } from './hooks'
 export { useOnline } from './online'
 export { Timers, useTimers } from './timers'
 export { spendHint, firstTime, HINT_SPOKEN, HINT_GAP_S } from './hints'

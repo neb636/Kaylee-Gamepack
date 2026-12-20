@@ -17,7 +17,7 @@ export default function App() {
 
   return <>
     <HalloweenMusic started={started} route={route} />
-    {started ? <ErrorCard><StartedApp route={route} /></ErrorCard> : <Splash onStart={() => setStarted(true)} />}
+    {started ? <ErrorCard><StartedApp route={route} /></ErrorCard> : <Splash onStart={() => setStarted(true)} home={route.name === 'home' || (route.name === 'world' && !route.place && Object.keys(route.params).length === 0)} />}
   </>
 }
 

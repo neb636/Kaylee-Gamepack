@@ -11,6 +11,7 @@ import posthog, { isPostHogEnabled } from '../posthog'
 import { worldLink } from '../router'
 import { burst, Mascot, say, sounds, useElementSize, useSaved, useTimers } from '../sdk'
 import { banner, nameLine, shelfRows, SURPRISE_ICON, type ShelfGame } from './cards'
+import { cameBy } from './picks'
 import { useListed } from './registry'
 import { Flag } from './kit/Flag'
 import { WORLD_LINES } from './lines'
@@ -51,6 +52,7 @@ export function Shelf() {
     sounds.whoosh()
     if (!played.includes(g.key)) setPlayed([...played, g.key])
     if (isPostHogEnabled) posthog.capture('world_shelf_play', { game: g.key, favorite: favorites.includes(g.key) })
+    cameBy('shelf')
     try {
       sessionStorage.setItem(FROM_SHELF, g.place!)
     } catch {

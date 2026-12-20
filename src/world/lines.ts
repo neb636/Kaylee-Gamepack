@@ -40,6 +40,11 @@ export const WORLD_LINES = {
   numbers: ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
   praise: [`Great job.`, 'Yay.', 'You did it.', `Amazing.`, 'Super.', 'Hooray.'],
   tryAgain: "Hmm, let's try again.",
+  // The stamp screen's next game (kit/StampEarned.tsx): Sparkle, after the sticker's line, then the game's own name
+  // from the shelf's lines below ("Next up. The dumpling house.").
+  next: {
+    up: 'Next up.',
+  },
   // The game shelf (the list view beside the world map, Shelf.tsx): every game as a picture card.
   shelf: {
     showMap: 'The world map.',

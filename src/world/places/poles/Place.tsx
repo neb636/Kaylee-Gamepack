@@ -56,7 +56,7 @@ const ACTIVITIES: Record<string, ComponentType<ActivityProps>> = {
 export default function Place(props: PlaceProps) {
   const { meta, activity, stamps, onWin, backToMap } = props
   // The ending's stamp is the last: the trophy comes straight after it (then the globe, where the movie ticket waits).
-  const stamp = useStampFlow(props, { closeIcon: '🌍 ▶', videoNext: '🌍', layer: true, after: (info) => (info.id === 'night' ? onWin() : backToMap()) })
+  const stamp = useStampFlow(props, { closeIcon: '🌍 ▶', videoNext: '🌍', layer: true, next: false, after: (info) => (info.id === 'night' ? onWin() : backToMap()) })
 
   if (activity === 'story') return <FilmLink {...props} />
   const Activity = activity ? ACTIVITIES[activity] : undefined

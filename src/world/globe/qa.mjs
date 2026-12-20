@@ -1,5 +1,6 @@
 // The home globe's filmed moments (scripts/qa-motion.mjs and scripts/reel.mjs): spinning it, a flick, a continent's
 // name, and the flight to a country. Its screenshots are with the other home screens in scripts/qa-screens.mjs.
+// Also the two ways past the maps (world/picks.ts): the first screen's covers and the stamp screen's next game.
 // Not part of the app: Node runs it, Vite never sees it.
 
 /** The home screen with some stamps in the passport, so the pins' rings show (Australia is finished: its gold cup). */
@@ -11,6 +12,29 @@ async function home(page, base) {
   await page.goto(`${base}#/world?view=map`)
   // It turns into place as it arrives.
   await page.waitForTimeout(2300)
+}
+
+/** What she has played on this device (world/picks.ts): Koh Samet last, the wardrobe the most, the hair salon a while ago. */
+async function plays(page, base) {
+  const now = Date.now()
+  const log = { 'thailand/island': { secs: 900, at: now - 60_000 }, 'thailand/wardrobe': { secs: 1500, at: now - 86_400_000 }, 'thailand/barber': { secs: 300, at: now - 3 * 86_400_000 } }
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [`kaylee-gamepack:${new URL(base).pathname}:saved:world:plays`, JSON.stringify(log)])
+}
+
+/** The first screen as she finds it when she opens the app, with her three covers. */
+async function splash(page, base) {
+  await plays(page, base)
+  await page.goto(base)
+  await page.reload()
+  await page.locator('[data-testid="covers"]').waitFor({ timeout: 8000 })
+}
+
+/** Italy's pizzeria, ready to finish (the stamp screen comes when the run calls the game's finish hook). */
+async function finished(page, base) {
+  await plays(page, base)
+  await page.goto(`${base}#/world/italy/pizzeria`)
+  await page.waitForFunction(() => window.__kayleeWorld?.finish, null, { timeout: 20000 })
+  await page.waitForTimeout(1200)
 }
 
 /** The middle of the globe and its radius on the page. */
@@ -56,6 +80,58 @@ export const motion = [
     setup: home,
     act: async (page) => {
       await page.getByRole('button', { name: 'Egypt', exact: true }).click({ force: true })
+    },
+  },
+  {
+    // The first screen with its three covers (where she left off, her favorite, a new one): one tap on the first and
+    // she is on Koh Samet, with no globe and no map on the way.
+    name: 'covers-open',
+    seconds: 8,
+    setup: (page, base) => splash(page, base),
+    act: async (page) => {
+      await page.waitForTimeout(2600)
+      await page.locator('[data-cover="last"]').click()
+      await page.waitForTimeout(5000)
+    },
+  },
+  {
+    // The cover with the twinkle: a game she hasn't tried, in another country, one tap away.
+    name: 'covers-new',
+    seconds: 7,
+    setup: (page, base) => splash(page, base),
+    act: async (page) => {
+      await page.waitForTimeout(2200)
+      await page.locator('[data-cover="new"]').click()
+      await page.waitForTimeout(4500)
+    },
+  },
+  {
+    // The end of a game: the stamp, then the next game as a big cover. The dice shows two others; a tap on the cover
+    // starts that game straight away.
+    name: 'next-up',
+    seconds: 11,
+    setup: (page, base) => finished(page, base),
+    act: async (page) => {
+      await page.evaluate(() => window.__kayleeWorld.finish())
+      await page.waitForTimeout(3000)
+      for (let i = 0; i < 2; i++) {
+        await page.getByRole('button', { name: 'Another game' }).click()
+        await page.waitForTimeout(1300)
+      }
+      await page.locator('[data-next]').click()
+      await page.waitForTimeout(4200)
+    },
+  },
+  {
+    // "Again" on the stamp screen: the same game from its start.
+    name: 'next-again',
+    seconds: 7,
+    setup: (page, base) => finished(page, base),
+    act: async (page) => {
+      await page.evaluate(() => window.__kayleeWorld.finish())
+      await page.waitForTimeout(2600)
+      await page.getByRole('button', { name: 'Again', exact: true }).click()
+      await page.waitForTimeout(3800)
     },
   },
 ]

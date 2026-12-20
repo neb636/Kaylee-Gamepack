@@ -1,7 +1,7 @@
 // Runs one country: loads its Place component, draws the top bar, saves stamps, and shows the trophy ceremony.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import posthog, { isPostHogEnabled } from '../posthog'
-import { go } from '../router'
+import { go, worldLink } from '../router'
 import { motion } from 'motion/react'
 import { Mascot, sounds, StarProgress, stopSpeaking, useOnline } from '../sdk'
 import { WinCeremony, type TrophyWin } from '../shell/WinCeremony'
@@ -81,6 +81,18 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
     }
   }, [meta.id])
   const openActivity = useCallback((id: string) => go.world(meta.id, id), [meta.id])
+  // The stamp screen's "again": the same activity from its start. The route may already be its bare link (she came
+  // in that way, and sections only rewrite the address bar), which restarts nothing by itself, so the run number does.
+  // It changes with the link, not before it: restarted first, the game would write its section back over the link.
+  const [run, setRun] = useState(0)
+  const playAgain = useCallback(() => {
+    if (!route) return
+    const start = worldLink(meta.id, route)
+    const restart = () => setRun((n) => n + 1)
+    if (location.hash === start) return restart()
+    addEventListener('hashchange', restart, { once: true })
+    location.hash = start
+  }, [meta.id, route])
   const earnStamp = useCallback(
     (id: string) => {
       if (addStamp(meta.id, id)) capture('world_activity_completed', { place_id: meta.id, activity_id: id, stamp_count: stamps.length + 1 })
@@ -140,7 +152,7 @@ function RunningPlace({ entry, activity: route, section, params }: { entry: Plac
           // Leaving an activity must discard its pending stamp/video before another one opens, and a new section link
           // (#/world/<place>/<activity>/<section>?<state>) starts the activity again from there.
           <SectionLinkProvider value={link}>
-            <Place key={`${route ?? 'map'}/${section ?? ''}?${query}`} meta={meta} activity={activity} stamps={stamps} openActivity={openActivity} backToMap={backToMap} earnStamp={earnStamp} onWin={onWin} setProgress={setProgress} />
+            <Place key={`${route ?? 'map'}/${section ?? ''}?${query}#${run}`} meta={meta} activity={activity} stamps={stamps} openActivity={openActivity} backToMap={backToMap} earnStamp={earnStamp} playAgain={playAgain} onWin={onWin} setProgress={setProgress} />
           </SectionLinkProvider>
         )}
       </Suspense>
