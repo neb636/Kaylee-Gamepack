@@ -1,0 +1,29 @@
+{
+  "title": "Moon the tiger: bold stripes, a cuter face, no faded edges",
+  "checkIn": "fix",
+  "kaylee": "Moon, the Pizza Company server and the HarborLand racer get a tiger coat with bold pointed stripes and clean edges where orange meets cream. Nothing blends or smears any more.",
+  "questions": [
+    "Blush is now a flat pink oval with a clean edge. Keep it, or no blush?",
+    "The tail tip is dark, like your picture (it was cream). Keep dark?",
+    "The eyes are a more golden amber, like your picture. Keep golden?"
+  ],
+  "tableReads": [],
+  "reels": [],
+  "pictures": [
+    { "title": "The face", "before": "pics/face-old.jpg", "after": "pics/face-new.jpg", "caption": "Bigger cream patches round the eyes and cheeks, the orange coming down between the eyes to the nose, three prongs on the forehead and three stripes across each cheek." },
+    { "title": "Up close", "before": "pics/close-old.jpg", "after": "pics/close-new.jpg", "caption": "Where the colors meet: a clean line in place of the smeared fade." },
+    { "title": "Turned", "before": "pics/turn-old.jpg", "after": "pics/turn-new.jpg", "caption": "The cheek stripes point toward the face, and the ears have a dark rim with plain pink inside." },
+    { "title": "From the side", "before": "pics/side-old.jpg", "after": "pics/side-new.jpg", "caption": "The cream cheek ends in a round edge. Paws and tummy have clean edges too." },
+    { "title": "From behind", "before": "pics/back-old.jpg", "after": "pics/back-new.jpg", "caption": "Stripes are widest down the middle of the back and come to a point at each side. The tail's rings are sharp." },
+    { "title": "The HarborLand racer", "before": "pics/kid-old.jpg", "after": "pics/kid-new.jpg", "caption": "Same coat under her dress." },
+    { "title": "The Pizza Company server", "before": "pics/server-old.jpg", "after": "pics/server-new.jpg", "caption": "Same coat under the shirt and cap." }
+  ],
+  "links": [
+    { "label": "Moon in the character lab", "hash": "#/world/characters/moon" },
+    { "label": "The race ground", "hash": "#/world/thailand/nan-trip/cup" }
+  ],
+  "scenes": [
+    { "label": "Moon in the character lab", "hash": "#/world/characters/moon" },
+    { "label": "The Nan Mountain Cup", "hash": "#/world/thailand/nan-trip/cup" }
+  ]
+}
