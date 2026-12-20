@@ -5,20 +5,12 @@
   "title": "World › Next",
   "intro": "The stamp screen's next game (kit/StampEarned.tsx): Sparkle, after the sticker's line, then the game's own name from the shelf's lines below (\"Next up. The dumpling house.\").",
   "page": "world-next.html",
-  "audio": null,
+  "audio": "world-next.mp3",
   "lines": 1,
   "seconds": 1,
   "missing": 0,
   "names": 0,
-  "flags": [
-    {
-      "key": "next.up",
-      "text": "Next up.",
-      "flags": [
-        "new"
-      ]
-    }
-  ],
+  "flags": [],
   "script": [
     {
       "path": [
@@ -31,8 +23,10 @@
       "part": "next",
       "when": "",
       "ms": 936,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        0,
+        0.92
       ]
     }
   ]

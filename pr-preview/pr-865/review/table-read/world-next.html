@@ -27,20 +27,20 @@ h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--soft
 <header>
 <h1>Table read: World › Next</h1>
 <p class="intro">The stamp screen's next game (kit/StampEarned.tsx): Sparkle, after the sticker's line, then the game's own name from the shelf's lines below (&quot;Next up. The dumpling house.&quot;).</p>
-<p class="sum">1 lines · 0.0 min of talk · her name 0× · 1 flagged</p>
+<p class="sum">1 lines · 0.0 min of talk · her name 0× · 0 flagged</p>
 <ul class="cast"><li style="--h:330"><b>Sparkle</b> 1 lines <small>coral voice</small></li></ul>
 </header>
-<div class="player"><p class="sum">No audio yet (no recorded lines, or no ffmpeg).</p></div>
+<div class="player"><audio controls preload="metadata" src="world-next.mp3"></audio></div>
 <main>
 <h2>next</h2><button class="line" data-i="0" style="--h:330">
   <span class="who">Sparkle</span>
   <span class="text">Next up.</span>
   
-  <span class="meta">0.9 s<b class="flag new">new</b></span>
+  <span class="meta">0.9 s</span>
 </button>
 </main>
 <script>
-const spans=[null];const a=document.querySelector('audio');let stop=null,cur=null
+const spans=[[0,0.92]];const a=document.querySelector('audio');let stop=null,cur=null
 const mark=(el)=>{cur?.classList.remove('playing');cur=el;el?.classList.add('playing')}
 document.querySelectorAll('.line').forEach(el=>el.addEventListener('click',()=>{const s=spans[+el.dataset.i];if(!a||!s)return;a.currentTime=s[0];stop=s[1];mark(el);a.play()}))
 a?.addEventListener('timeupdate',()=>{if(stop!==null&&a.currentTime>=stop){a.pause();stop=null}

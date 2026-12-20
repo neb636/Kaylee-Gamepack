@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Script check: World › Next</title>
+<title>Covers and a next game</title>
 <style>
 :root{--ink:#3b2a4a;--soft:#6f5f7d;--bg:#fff8fc;--card:#fff;--line:#f1e4f2;--pink:#e2468a;--lav:#efe6ff;--warn:#b0124f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;--lav:#33264a;--warn:#ff8fb8;color-scheme:dark}}
@@ -36,23 +36,26 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 .solo img{width:100%;border-radius:12px;display:block;background:var(--lav)}
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body><main>
+<span class="chip">Check-in Play it</span>
+<h1>Covers and a next game</h1>
+<p class="kaylee">She opens the app and three covers are waiting: where she left off, her favorite and one she hasn't tried. One tap and she's playing. When a game ends, the next game is a big cover on the stamp screen; the dice shows another.</p>
 
-<h1>Script check: World › Next</h1>
-
-
-
+<h2>Watch</h2><figure><video src="reel/covers-and-next.mp4" poster="" controls playsinline muted autoplay loop></video>
+<figcaption>Covers and next · 39 s</figcaption></figure>
 
 <h2>Hear the script</h2><div class="card"><h3>World › Next</h3>
-<p class="meta">1 lines (1 new) · 1 s of talk · her name 0×</p>
-
+<p class="meta">1 lines · 1 s of talk · her name 0×</p>
+<audio controls preload="metadata" src="table-read/world-next.mp3"></audio>
 <p><a href="table-read/world-next.html">Read along: who says what, and when</a></p></div>
 
+<h2>Your call</h2><ol><li><p>The stamp screen: one next game with a dice, or three covers to pick from? (dice / three)</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>The first screen: keep &quot;Let's play!&quot; beside the covers, or swap it for a small globe? (keep / globe)</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>The two late runs of Canada and Peru on her iPad last week: you or her? (me / her)</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/865">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 
-
-
+<h2>Play it yourself (optional)</h2><p><a class="pill" href="../">Open the app: the covers</a> <a class="pill" href="../#/world/italy/pizzeria/own?at=oven&amp;sauce=pink">A pizza almost done: bake it to reach the stamp screen</a></p>
 </main>
 <script>
-const qs=[],titles=[]
+const qs=["The stamp screen: one next game with a dice, or three covers to pick from? (dice / three)","The first screen: keep \"Let's play!\" beside the covers, or swap it for a small globe? (keep / globe)","The two late runs of Canada and Peru on her iPad last week: you or her? (me / her)"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
