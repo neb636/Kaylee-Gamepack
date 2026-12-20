@@ -73,6 +73,72 @@ export function tint(g: BufferGeometry, shade: (x: number, y: number, z: number,
   return g
 }
 
+/**
+ * Paint part of a baked part one flat color with a hard edge (a cream muzzle, a paw, a patch): `inside` is positive
+ * where the color goes, in the part's current coordinates. The triangles its zero line crosses are cut along it, so
+ * the two colors meet on a line. (`tint` blends them across a triangle: a soft fade as wide as the mesh is coarse.)
+ */
+export function inlay(g: BufferGeometry, c: ColorRepresentation, inside: (x: number, y: number, z: number) => number): BufferGeometry {
+  const count = g.attributes.position.count
+  const pos = Array.from(g.attributes.position.array)
+  const nrm = Array.from(g.attributes.normal.array)
+  const rgb = Array.from(g.attributes.color.array)
+  const from = g.index ? Array.from(g.index.array) : Array.from({ length: count }, (_, i) => i)
+  const { r, g: green, b } = color.set(c)
+  const f = new Float32Array(count)
+  for (let i = 0; i < count; i++) {
+    f[i] = inside(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])
+    if (f[i] > 0) rgb.splice(i * 3, 3, r, green, b)
+  }
+  // Where the edge crosses the side from a corner inside (i) to one outside (o): two corners in the same place, the
+  // first in the new color and the second in the outside corner's. Both triangles on that side find the same point.
+  const cuts = new Map<number, number>()
+  const cut = (i: number, o: number) => {
+    const key = i * count + o
+    let at = cuts.get(key)
+    if (at !== undefined) return at
+    const along = (t: number, k: number) => pos[i * 3 + k] + (pos[o * 3 + k] - pos[i * 3 + k]) * t
+    let lo = 0, hi = 1, t = f[i] / (f[i] - f[o])
+    for (let n = 0; n < 10; n++) {
+      if (inside(along(t, 0), along(t, 1), along(t, 2)) > 0) lo = t
+      else hi = t
+      t = (lo + hi) / 2
+    }
+    at = pos.length / 3
+    const n = [0, 1, 2].map((k) => nrm[i * 3 + k] + (nrm[o * 3 + k] - nrm[i * 3 + k]) * t)
+    const len = Math.hypot(n[0], n[1], n[2]) || 1
+    for (const col of [[r, green, b], rgb.slice(o * 3, o * 3 + 3)]) {
+      pos.push(along(t, 0), along(t, 1), along(t, 2))
+      nrm.push(n[0] / len, n[1] / len, n[2] / len)
+      rgb.push(...col)
+    }
+    cuts.set(key, at)
+    return at
+  }
+  const index: number[] = []
+  for (let k = 0; k < from.length; k += 3) {
+    const tri = [from[k], from[k + 1], from[k + 2]]
+    const n = tri.filter((i) => f[i] > 0).length
+    if (n === 0 || n === 3) {
+      index.push(...tri)
+      continue
+    }
+    // Turn the triangle so the corner by itself on one side of the edge comes first: it keeps a small triangle, and
+    // the other two take the rest.
+    const alone = tri.findIndex((i) => f[i] > 0 === (n === 1))
+    const [v0, v1, v2] = [tri[alone], tri[(alone + 1) % 3], tri[(alone + 2) % 3]]
+    const p = n === 1 ? cut(v0, v1) : cut(v1, v0)
+    const q = n === 1 ? cut(v0, v2) : cut(v2, v0)
+    const near = n === 1 ? 0 : 1
+    index.push(v0, p + near, q + near, p + 1 - near, v1, v2, p + 1 - near, v2, q + 1 - near)
+  }
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3))
+  g.setAttribute('normal', new BufferAttribute(new Float32Array(nrm), 3))
+  g.setAttribute('color', new BufferAttribute(new Float32Array(rgb), 3))
+  g.setIndex(new BufferAttribute(pos.length / 3 > 65535 ? new Uint32Array(index) : new Uint16Array(index), 1))
+  return g
+}
+
 /** A ball pushed into a shape: `f` moves each point of a unit ball, then the part is placed. Its shading follows the
  *  new surface, with no seam where the ball's own edges meet. */
 export function sculpt(color: ColorRepresentation, seg: number, f: (p: Vector3) => void, o?: PartOpts): BufferGeometry {

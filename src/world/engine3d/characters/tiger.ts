@@ -1,6 +1,6 @@
 // Tiger cub on the shared rig. The head is in head radii, the limbs and curled tail in body heights.
 import { CatmullRomCurve3, Color, MathUtils, PlaneGeometry, TubeGeometry, Vector3, type BufferGeometry } from 'three'
-import { bake, merge, P, sculpt, tint, type V3 } from '../geo'
+import { bake, inlay, merge, P, sculpt, type V3 } from '../geo'
 import type { Frame } from './animal'
 import type { EyeProps, Look } from './look'
 import { ARM_ANGLE, turned } from './roundBody'
@@ -67,64 +67,76 @@ function stripe(color: string, path: V3[], surface = shape) {
   return bake(g, color, {}, true)
 }
 
+// A wedge of a stripe: widest a third of the way along and drawn out to a long point. `bend` bows it to one side.
+function wedge([x0, y0]: number[], [x1, y1]: number[], w: number, bend = 0): V3[] {
+  const dx = x1 - x0
+  const dy = y1 - y0
+  return [[0, 0], [0.16, 0.74], [0.36, 1], [0.68, 0.56], [1, 0]].map(([t, k]) => {
+    const b = bend * Math.sin(Math.PI * t)
+    return [x0 + dx * t - dy * b, y0 + dy * t + dx * b, w * k]
+  })
+}
+
 function markings(dark: string) {
-  const strokes = [
-    stripe(dark, [[0.335, 0, 0], [0.56, 0, 0.098], [0.96, 0, 0.082], [1.45, 0, 0.055], [1.8, 0, 0]], (p) => shape(p.set(-p.y, p.x, p.z))),
-    stripe(dark, [[-0.89, 0.595, 0], [-0.48, 0.72, 0.052], [0, 0.75, 0.055], [0.48, 0.72, 0.052], [0.89, 0.595, 0]]),
-    stripe(dark, [[-1.08, 0.86, 0], [-0.56, 1, 0.045], [0, 1.02, 0.052], [0.56, 1, 0.045], [1.08, 0.86, 0]]),
-  ]
+  // Over the crown the strokes are drawn on a ball tipped forward: along it runs from the brow (0) over the top
+  // (a quarter turn) and down the back.
+  const crown = (p: Vector3) => shape(p.set(-p.y, p.x, p.z))
+  // Three prongs meet between the brows.
+  const strokes = [stripe(dark, wedge([2.2, 0], [0.47, 0], 0.078), crown)]
   for (const s of sides) {
     const pair = (path: V3[]) => strokes.push(stripe(dark, path.map(([x, y, r]) => [s * x, y, r])))
-    pair([[0, 0.605, 0.05], [0.115, 0.55, 0.068], [0.21, 0.39, 0]])
-    pair([[0.96, 0.36, 0], [0.96, 0.12, 0.063], [1.07, -0.15, 0.087], [0.97, -0.37, 0.072], [0.76, -0.52, 0]])
-    pair([[0.795, 0.09, 0], [0.822, -0.072, 0.047], [0.765, -0.207, 0.044], [0.62, -0.235, 0]])
-    pair([[1.41, 0.4, 0], [1.39, 0.04, 0.086], [1.49, -0.16, 0.095], [1.3, -0.46, 0.065], [1.02, -0.59, 0]])
-    pair([[1.91, 0.42, 0], [1.86, 0.14, 0.073], [1.98, -0.07, 0.102], [1.78, -0.46, 0]])
+    strokes.push(stripe(dark, wedge([1.2, s * 0.52], [0.6, s * 0.13], 0.058, s * 0.1), crown))
+    // One over each brow, one at the temple and three across the cheek, their points toward the face.
+    pair(wedge([1.08, 0.84], [0.42, 0.765], 0.06, -0.1))
+    pair(wedge([1.78, 0.5], [0.92, 0.37], 0.075, -0.08))
+    pair(wedge([1.82, 0.2], [0.9, 0.07], 0.085, -0.07))
+    pair(wedge([1.84, -0.08], [0.88, -0.16], 0.09, -0.05))
+    pair(wedge([1.8, -0.37], [0.95, -0.38], 0.08, 0.05))
   }
   // Sweep each back stripe across the middle in one stroke.
   const back = (path: V3[]) => {
     const right: V3[] = path.slice(0, -1).reverse().map(([x, y, r]) => [2 * Math.PI - x, y, r])
     strokes.push(stripe(dark, [...path, ...right]))
   }
-  back([[2.1, 0.45, 0], [2.61, 0.63, 0.081], [Math.PI, 0.7, 0.09]])
-  back([[2.13, -0.09, 0], [2.52, 0.2, 0.078], [2.82, 0.22, 0.086], [Math.PI, 0.285, 0.089]])
-  back([[2.2, -0.48, 0], [2.53, -0.25, 0.083], [Math.PI, -0.16, 0.09]])
+  back([[2.2, 0.52, 0], [2.62, 0.66, 0.07], [Math.PI, 0.72, 0.095]])
+  back([[2.25, 0.02, 0], [2.6, 0.2, 0.07], [Math.PI, 0.285, 0.1]])
+  back([[2.25, -0.5, 0], [2.6, -0.27, 0.07], [Math.PI, -0.16, 0.1]])
   return strokes
+}
+
+const smax = (a: number, b: number, k: number) => Math.max(a, b) + Math.max(k - Math.abs(a - b), 0) ** 2 / (4 * k)
+
+// Positive on the cream of the face: a round patch about each eye joined to the cheeks, the muzzle and the chin. The
+// coat comes down between the eyes to the nose, and each cheek ends in a round lobe behind the widest part of the head.
+function mask(x: number, y: number, z: number) {
+  const a = Math.abs(x)
+  const eye = 1 - Math.hypot((a - 0.49 + y * 0.085) / 0.35, (y - 0.07) / 0.5) - 10 * Math.max(0, -z)
+  const round = Math.atan2(a, z)
+  // (The coat ends behind the nose, so no cream shows over it.)
+  const cheek = -0.3 + 0.1 * (1 - smoothstep(a, 0.12, 0.32)) + 0.36 * smoothstep(a, 0.6, 1.2) - 1.3 * smoothstep(round, 1.35, 2.15)
+  return smax(eye, (cheek - y) * 3, 0.3)
 }
 
 export function tigerHead(look: Look, f: Frame) {
   const { fur, light, dark } = look
   const { R, headY } = f
   const cream = new Color(light)
-  const ink = new Color(dark)
   const pink = new Color('#FF7878')
   const skull = sculpt(fur, 96, shape)
-  const coat = new Color(fur)
-  const c = new Color()
-  tint(skull, (x, y, z) => {
-    const a = Math.abs(x)
-    const mask = Math.hypot((a - 0.47 + y * 0.085) / 0.302, (y - 0.085) / 0.512)
-    const cheek = -0.295 + 0.145 * bell(x / 0.23) + 0.091 * bell((a - 0.74) / 0.23) + 0.27 * bell((a - 1.22) / 0.24)
-    const chin = 1 - smoothstep(y, cheek - 0.052, cheek + 0.035)
-    const blush = bell((a - 0.622) / 0.167) * bell((y + 0.343) / 0.135)
-    const shadow = bell(x / 0.25) * bell((y + 0.46) / 0.075)
-    return c.copy(coat).lerp(cream, Math.max(chin, 1 - smoothstep(mask, 0.9, 1.07)) * smoothstep(z, -0.14, 0.28))
-      .lerp(pink, look.blush === false ? 0 : 0.95 * blush * smoothstep(z, 0.2, 0.6))
-      .multiplyScalar(1 - 0.35 * shadow * smoothstep(z, 0.45, 0.8))
-  })
+  inlay(skull, light, mask)
+  // Blush is a flat oval on each cheek.
+  if (look.blush !== false) {
+    inlay(skull, cream.clone().lerp(pink, 0.5), (x, y, z) => (z > 0 ? 1 - Math.hypot((Math.abs(x) - 0.69) / 0.155, (y + 0.345) / 0.11) : -1))
+  }
   const head = [skull]
   const detail = markings(dark)
-  const inner = new Color(look.ear ?? '#FF978A')
+  const inner = look.ear ?? '#FF978A'
   for (const s of sides) {
-    // Cupped ears with a dark rim and a cream spot on the back.
+    // Cupped ears: dark behind and over the top of the rim, a cream spot on the back, pink inside.
     const ear = sculpt(fur, 48, (p) => { p.z -= 0.81 * Math.max(0, p.z) ** 5 })
-    tint(ear, (x, y, z) => {
-      const r = Math.hypot(x, y)
-      if (z < 0) return c.copy(ink).lerp(cream, 1 - smoothstep(Math.hypot(x, y - 0.17), 0.38, 0.47))
-      return c.copy(coat).lerp(ink, smoothstep(y + s * x * 0.2, 0.13, 0.58))
-        .lerp(cream, (1 - smoothstep(r, 0.72, 0.92)) * 0.95)
-        .lerp(inner, 1 - smoothstep(r, 0.58, 0.73)).multiplyScalar(0.77 + 0.23 * smoothstep(r, 0, 0.66))
-    })
+    inlay(ear, dark, (x, y, z) => Math.max(0.24 - z, y + s * x * 0.2 - 0.3))
+    inlay(ear, light, (x, y, z) => Math.min(-z, 0.42 - Math.hypot(x, y - 0.17)))
+    inlay(ear, inner, (x, y, z) => Math.min(z, 0.66 - Math.hypot(x, y)))
     head.push(ear.scale(0.366, 0.433, 0.232).rotateZ(-s * 0.46).rotateY(s * 0.37).translate(s * 0.926, 0.663, -0.07))
 
     // Short whisker freckles and fine whiskers on the plump muzzle.
@@ -177,50 +189,75 @@ function grin({ R, headY }: Frame) {
   return { mouth, rest }
 }
 
-// A thick tail that comes round one hip, with the rings following its bend.
+// A thick tail that comes round one hip, with the rings following its bend and a dark tip.
 function curledTail(look: Look, root: V3) {
   const path = new CatmullRomCurve3([
     new Vector3(...root), new Vector3(-0.15, 0.21, -0.241), new Vector3(-0.276, 0.278, -0.245),
     new Vector3(-0.336, 0.427, -0.188), new Vector3(-0.398, 0.471, -0.128),
   ])
-  const dark = new Color(look.dark)
-  const light = new Color(look.light)
   const g = bake(new TubeGeometry(path, 80, 1, 18), look.fur, {}, true)
-  const { position: pos, normal, color } = g.attributes
-  const c = new Color()
+  const { position: pos, normal } = g.attributes
+  const radius = (t: number) => (0.045 + 0.008 * smoothstep(t, 0.66, 0.98)) * Math.sqrt(1 - clamp((t - 0.91) / 0.09, 0, 1) ** 2)
+  const length = path.getLength()
+  const n = new Vector3()
   for (let i = 0; i <= 80; i++) {
     const t = i / 80
     const center = path.getPointAt(t)
-    const r = (0.045 + 0.008 * smoothstep(t, 0.66, 0.98)) * Math.sqrt(1 - clamp((t - 0.91) / 0.09, 0, 1) ** 2)
-    c.set(look.fur).lerp(dark, smoothstep(Math.cos((t - 0.168) * 32), -0.02, 0.55)).lerp(light, smoothstep(t, 0.79, 0.82))
+    const ahead = path.getTangentAt(t)
+    const r = radius(t)
+    // The skin leans the way the tail thickens or thins, and faces straight ahead at the rounded tip.
+    const slope = i === 80 ? -1e3 : (radius(Math.min(1, t + 1e-3)) - radius(t - 1e-3)) / (2e-3 * length)
     for (let j = 0; j <= 18; j++) {
       const k = i * 19 + j
-      pos.setXYZ(k, center.x + r * normal.getX(k), center.y + r * normal.getY(k), center.z + r * normal.getZ(k))
-      color.setXYZ(k, c.r, c.g, c.b)
+      n.fromBufferAttribute(normal, k)
+      pos.setXYZ(k, center.x + r * n.x, center.y + r * n.y, center.z + r * n.z)
+      n.addScaledVector(ahead, -slope).normalize()
+      normal.setXYZ(k, n.x, n.y, n.z)
     }
   }
-  g.computeVertexNormals()
-  return g
+  // How far along the tail a point is (0 at the root, 1 at the tip).
+  const spine = path.getSpacedPoints(160)
+  const p = new Vector3()
+  const step = new Vector3()
+  const along = (x: number, y: number, z: number) => {
+    let best = Infinity
+    let at = 0
+    for (let i = 0; i < 160; i++) {
+      step.subVectors(spine[i + 1], spine[i])
+      const u = clamp(p.set(x, y, z).sub(spine[i]).dot(step) / step.lengthSq(), 0, 1)
+      const d = p.addScaledVector(step, -u).lengthSq()
+      if (d < best) {
+        best = d
+        at = (i + u) / 160
+      }
+    }
+    return at
+  }
+  return inlay(g, look.dark, (x, y, z) => {
+    const t = along(x, y, z)
+    return Math.max(Math.cos((t - 0.168) * 32) - 0.26, (t - 0.905) * 32)
+  })
 }
 
 export function tigerBody(look: Look, round: V3) {
   const { height: H, fur } = look
-  const cream = new Color(look.light)
   const belly = (p: Vector3) => {
     const w = 0.153 * (1 - 0.12 * p.y + 0.24 * p.y ** 2)
     return p.set(w * p.x, 0.341 + 0.211 * p.y, w * p.z)
   }
-  const skin = sculpt(fur, 48, belly)
-  const coat = new Color(fur)
-  const c = new Color()
-  tint(skin, (x, _y, z) => c.copy(coat).lerp(cream, smoothstep(z - x * x, 0.069, 0.11)))
+  const skin = sculpt(fur, 80, belly)
+  inlay(skin, look.light, (x, _y, z) => z - x * x - 0.09)
   const parts = [skin]
-  for (const y of [-0.68, -0.22, 0.24, 0.7]) {
-    parts.push(stripe(look.dark, [
-      [0.86, y, 0], [1.57, y + 0.095, 0.082], [2.53, y + 0.06, 0.089],
-      [Math.PI, y - 0.04, 0.113], [3.75, y + 0.06, 0.089], [4.71, y + 0.095, 0.082], [5.42, y, 0],
-    ], belly))
+  // Each stripe is widest down the middle of the back and comes to a point on each side: long ones that reach the
+  // tummy, and shorter ones between them.
+  const sweep = (y: number, tip: number) => {
+    const half: V3[] = [[tip, y, 0], [tip + 0.3 * (Math.PI - tip), y + 0.08, 0.05], [tip + 0.62 * (Math.PI - tip), y + 0.075, 0.088], [Math.PI, y - 0.04, 0.122]]
+    parts.push(stripe(look.dark, [...half, ...half.slice(0, -1).reverse().map(([x, h, r]): V3 => [2 * Math.PI - x, h, r])], belly))
   }
+  sweep(-0.68, 0.86)
+  sweep(-0.22, 1.3)
+  sweep(0.24, 0.86)
+  sweep(0.7, 1.3)
   const body = merge(parts)
   body.scale(...round).scale(H, H, H)
   const tailRoot: V3 = [0, 0.218, -0.11 * round[2]]
@@ -232,19 +269,17 @@ export function tigerBody(look: Look, round: V3) {
 
 export function tigerArm(look: Look, s: number) {
   const H = look.height
-  const light = new Color(look.light)
   const shapeArm = (p: Vector3) => {
     const t = (1 - p.y) / 2
     const w = 0.063 + 0.019 * bell((t - 0.13) / 0.21) + 0.035 * bell((t - 0.86) / 0.186)
     return p.set(w * p.x, 0.058 - 0.276 * t, w * p.z + 0.05 * t * t)
   }
   const arm = sculpt(look.fur, 48, shapeArm)
-  const coat = new Color(look.fur)
-  const c = new Color()
-  tint(arm, (_x, y) => c.copy(coat).lerp(light, 1 - smoothstep(y, -0.147, -0.134)))
+  inlay(arm, look.light, (_x, y) => -0.14 - y)
   const parts = [arm]
+  // Fat round the back of the arm, thinning to a point at the front.
   for (const y of [-0.213, 0.235, 0.69]) {
-    parts.push(stripe(look.dark, [[-0.28 * s, y + 0.108, 0], [1.14 * s, y - 0.02, 0.091], [2 * s, y, 0.108], [3.39 * s, y + 0.155, 0]], shapeArm))
+    parts.push(stripe(look.dark, [[-0.2 * s, y + 0.1, 0], [0.9 * s, y, 0.06], [1.9 * s, y - 0.01, 0.105], [2.7 * s, y + 0.03, 0.112], [3.39 * s, y + 0.155, 0]], shapeArm))
   }
   return parts.map((g) => g.rotateZ(s * ARM_ANGLE).scale(H, H, H))
 }
@@ -261,7 +296,7 @@ export function tigerLeg(look: Look, s: number) {
   })
   const parts = [leg, foot]
   for (const y of [-0.47, 0.063]) {
-    parts.push(stripe(look.dark, [[0, y + 0.16, 0], [s, y, 0.115], [2.3 * s, y, 0.123], [3.21 * s, y + 0.135, 0]], thigh))
+    parts.push(stripe(look.dark, [[0, y + 0.16, 0], [0.9 * s, y + 0.03, 0.07], [1.9 * s, y, 0.118], [2.6 * s, y + 0.02, 0.123], [3.21 * s, y + 0.135, 0]], thigh))
   }
   for (const g of parts) g.translate(hip, 0, 0).scale(H, H, H)
   const pivot: V3 = [hip * H, 0.2 * H, 0.045 * H]

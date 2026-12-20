@@ -82,8 +82,14 @@ pose (lean, settle); never jump between poses in one frame.
   Omit `outfit` to see the whole coat, as in `#/world/characters/fisher-base`. The bay adds the hat.
 - **The tiger cub** (`tiger.ts`) is Moon, the Pizza Company server and HarborLand's racer in yellow.
   Spread `TIGER` from Thailand's `characters/looks.ts` into a look and set its height. The bare coat has
-  a cream bib, striped limbs and a curled tail. The shirt, cap and dress fit over it. The shared eyes use
-  `ROUND_EYE.tiger` and the brows take the stripe color from `dark`.
+  a cream bib, striped limbs and a curled tail with a dark tip. The shirt, cap and dress fit over it. The shared eyes
+  use `ROUND_EYE.tiger` and the brows take the stripe color from `dark`. Its stripes are leaf-shaped wedges (`wedge`):
+  three prongs meeting between the brows, three across each cheek with their points toward the face, and sweeps
+  across the back that are widest at the spine.
+- **Coat colors meet on a hard line, never a fade** (2026-12-19, the user's pick on the tiger): paint a patch (a
+  cream mask, a tummy, a paw, blush, the inside of an ear) with `inlay(part, color, inside)` from `engine3d/geo.ts`.
+  It cuts the triangles along the edge of the patch. `tint` blends two colors across a triangle, which reads as a
+  smeared, dithered edge up close. A body under 64 segments shows ribs in the light at its silhouette.
 - **Dou Dou is a baby dragon in 3D** (`dragon.ts`). Set `species: 'dragon'` and choose the skin (`fur`),
   chin and belly (`light`), crest and tail fins (`dark`), antlers (`cap`) and ear webs (`ear`). Rows of scales
   follow the head, body and limbs. The little smile opens with her voice, below the curled whiskers.
