@@ -12,7 +12,7 @@
   (palette, ink line, camera, shading); they are the floor for craft, not the target. Copy their look, not their level
   of detail: a new drawing should look better than them side by side (cleaner silhouettes, truer anatomy, richer
   shapes, more life), and a level drawn "as good as Peru" is not done.
-- **Style references:** Peru (all of it), Italy's levels, Australia, China's hub (its map and the Shanghai riverside, `china/BundScene.tsx`), Bamboo Forest and Dragon Parade (a night square drawn from the game's layout, `china/activities/parade/Scene.tsx`), and Egypt's Nile, Sphinx desert, Giza (`egypt/GizaScene.tsx`) and Market, and the Poles' Snow Coats tundra are drawn by hand. Their
+- **Style references:** Peru (all of it), Italy's levels, Australia, China's hub (its map and the Shanghai riverside, `china/activities/dumplings/scene/BundScene.tsx`), Bamboo Forest and Dragon Parade (a night square drawn from the game's layout, `china/activities/parade/Scene.tsx`), and Egypt's Nile, Sphinx desert, Giza (`egypt/GizaScene.tsx`) and Market, and the Poles' Snow Coats tundra are drawn by hand. Their
   code shows how a scene is built (layers, the shared layout, what moves): `peru/activities/penguins/Coast.tsx` and
   `Critters.tsx`, `italy/activities/pizzeria/scenes/`, `china/activities/bamboo/Scene.tsx`, and for a shop counter
   with a street behind it `egypt/activities/market/` (the scene and the play share `layout.ts`). Borrow the structure;

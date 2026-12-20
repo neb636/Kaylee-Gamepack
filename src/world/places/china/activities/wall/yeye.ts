@@ -11,7 +11,7 @@ import { withEye, type EyeProps } from '../../../../engine3d/characters/look'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, solid, type V3 } from '../../../../engine3d/geo'
 import { CHINA_COLORS as C, CHINA_LOOKS } from '../../characters/looks'
-import { Lantern, monkeyHead, tuftAt, type MonkeyHead } from './houhou'
+import { Lantern, monkeyHead, tuftAt, type MonkeyHead } from './parts'
 
 const LOOK = CHINA_LOOKS.yeye
 const H = LOOK.height
