@@ -2,9 +2,9 @@
 // Hou Hou, Ye Ye and Bao Bao share their puppet colors. The film and the lab use a baby dragon for Dou Dou.
 // Shanghai and the 2D parade still use her original puppy puppet.
 //
-// A Look is the rig's part. What the rig has no shape for is added on top in code: Hou Hou's and Ye Ye's faces (the
-// sky-blue mask, the snub nose, the golden cheek ruff), legs that really run, the lantern, Ye Ye's beard
-// (activities/wall/houhou.ts, yeye.ts), and Bao Bao's bow (characters/friends.ts).
+// A Look is the rig's part. What the rig has no shape for is added on top in code: Hou Hou (all of him,
+// activities/wall/monkey/), Ye Ye's face (the sky-blue mask, the snub nose), his lantern and his beard
+// (activities/wall/parts.ts, yeye.ts), and Bao Bao's bow (characters/friends.ts).
 // Feng Feng, the wind, is a cloud the rig has no shape for at all (activities/wall/gust.ts).
 import type { Look } from '../../../engine3d/characters/look'
 

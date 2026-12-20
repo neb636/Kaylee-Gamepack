@@ -10,7 +10,7 @@ import { toyEyes, type EyePatch } from '../../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../../engine3d/dispose'
 import { P, solid, solidMix, type V3 } from '../../../../engine3d/geo'
 import { Stroke } from './stroke'
-import { Tail } from './houhou'
+import { Tail } from './parts'
 
 const WHITE = '#FFFFFF'
 const SOFT = '#F4EEFF'
