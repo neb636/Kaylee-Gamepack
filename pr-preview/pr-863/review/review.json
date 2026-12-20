@@ -1,0 +1,42 @@
+{
+  "title": "China: one Hou Hou, one Bund",
+  "checkIn": "fix",
+  "kaylee": "She lands in Shanghai and sees the same riverside in the opening story as at the Dumpling House: the richer one, with the lantern string, the lamps and falling petals. Nothing else should look or feel different.",
+  "questions": [
+    "The opening story now uses the Dumpling House's Bund. Keep it, or go back to the paler one?"
+  ],
+  "links": [
+    {
+      "label": "China's opening story",
+      "hash": "#/world/china"
+    },
+    {
+      "label": "Great Wall feel lab (no dead 'Hou Hou's run' sliders)",
+      "hash": "#/world/china/wall/leg1?feel=1"
+    }
+  ],
+  "scenes": [
+    {
+      "label": "Great Wall, first run (Ye Ye and Feng Feng use the kept parts)",
+      "hash": "#/world/china/wall/leg1"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "The opening story",
+      "before": "pics/intro-before.png",
+      "after": "pics/intro-after.png",
+      "caption": "Caught mid-fade: the old pale Bund on the left, the Dumpling House's on the right"
+    },
+    {
+      "title": "On an iPhone",
+      "after": "pics/intro-phone.png",
+      "caption": "Sparkle still has room on the walk"
+    },
+    {
+      "title": "Ye Ye, unchanged",
+      "after": "pics/yeye.png",
+      "caption": "His face, beard and lantern now come from wall/parts.ts"
+    }
+  ]
+}
