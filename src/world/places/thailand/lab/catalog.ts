@@ -26,7 +26,7 @@ import { FAMILY } from '../characters/family'
 import { POLES_LOOKS } from '../../poles/characters/looks'
 import { L as canadaLines } from '../../canada/lines'
 import canadaCast from '../../canada/cast.json'
-import { CANADA_LOOKS } from '../../canada/characters/looks'
+import { CANADA_LOOKS, TRAIL_BEAR } from '../../canada/characters/looks'
 import { L as chinaLines } from '../../china/lines'
 import chinaCast from '../../china/cast.json'
 import { isToyFace, type ToyFace } from '../../../engine3d/characters/toyEyes'
@@ -221,6 +221,7 @@ const canada: CastEntry[] = [
 ]
 
 const canadaWild: CastEntry[] = [
+  person('trail-bear', 'Black bear', 'Canada: eating blueberries by the bike trail', 'canada-wild', TRAIL_BEAR, '../canada/characters/looks.ts'),
   toy('porcupine', 'Porcupine', 'Canada: sleepy on a branch; poked, he puffs up', 'canada-wild', '../canada/characters/critters.ts', '#8A6A55'),
   toy('peeper', 'Spring peeper', 'Canada: the little frog who peeps', 'canada-wild', '../canada/characters/critters.ts', '#C9A878'),
   toy('deer', 'White-tailed deer', 'Canada: grazing among the trees', 'canada-wild', '../canada/characters/critters.ts', '#B5895E'),

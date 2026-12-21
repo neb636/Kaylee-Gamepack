@@ -72,9 +72,11 @@ pose (lean, settle); never jump between poses in one frame.
   `dark` (bill), `ear` (feet) and optionally `cap` (comb) and `plumage` (three wing and tail colors). The bill
   moves with speech and rests in a smile with `open: true`. An optional `outfit.color` adds a separate sleeveless
   top called `hen-top`. Pa Kai (`nan-trip/salt/story.ts`) wears no top and sets her own eyes and brows.
-- **Bears** can opt into the taxi driver's shape with `species: 'bear', sculpted: true` (`bear.ts`).
+- **Black, brown and sun bears** use the taxi driver's shape by default (`species: 'bear'`, `bear.ts`).
+  This includes Misty, a cream-white black bear. Polar bears and pandas have their own models.
   Choose `fur` for the coat and forelock, `light` for the muzzle, `dark` for the nose and paws and
-  `ear` for the inner ears. The sculpted bear has higher brows and a closed smile at rest.
+  `ear` for the inner ears. Override `paws` and `feet` for different front and hind paw colors.
+  The bear has high brows and a closed smile unless you set `open: true`.
   Leave out `outfit` for the bare bear. Compare `#/world/characters/taxi-driver-base` with
   `#/world/characters/taxi-driver` to see the same rig with its shirt, sleeves and shorts.
 - **All foxes** use Village kid 2's rounded head and small cream muzzle, with Joy's painted eyes and brows.
@@ -220,7 +222,7 @@ pose (lean, settle); never jump between poses in one frame.
     to the user's brown bear cub picture): round, close together, a golden amber iris by the nose, a dark outline all
     round, one crisp shine, short thick furry brows; lashes only on a look with `lashes`; pale bears get a fainter outline. `lookEye` in `eyes.ts` adds
     them; the shape is `ROUND_EYE.bear`, the brows `BEAR_BROW`, and the iris and brow colors come from the bear's fur
-    (`bearEye`). A new bear needs nothing. Its own `eye` props go over the bears' eyes, so only set what differs. To give another animal one eye for every look, add it to `EYE_FOR`.
+    (`bearEye`). The taxi driver's higher brows and centered irises apply to all non-polar bears. Its own `eye` props go over the bears' eyes, so only set what differs. To give another animal one eye for every look, add it to `EYE_FOR`.
   - **Every puppy** inherits Hall kid 1's large round eyes (`ROUND_EYE.puppy`) and short comma brows
     (`DOG_BROW`). A coat can override just `eye.color` or `eye.brow.color` and keep the same expression.
   - **Every elephant has the elephants' eyes the same way** (2026-12-11, the user's pick, tuned on the vet's elephant

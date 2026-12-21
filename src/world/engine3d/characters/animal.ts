@@ -1,6 +1,6 @@
 import type { ExpressionPose } from './expressions'
 // Toy animals built from simple shapes in the toon look: Kaylee's family in Thailand (places/thailand/characters/looks.ts
-// says who is what), and any country's 3D friends (the Nan Mountain Cup's tortoise, hornbill and sun bear, the Poles'
+// says who is what), and any country's 3D friends (the Nan Mountain Cup's tortoise, hornbill and tiger, the Poles'
 // polar bear cub, emperor chick and Arctic tern, Canada's beaver, moose and raccoon too).
 //
 // Every character is the same chibi rig: a root at the feet (facing +z), a `body` group that squashes and leans, and
@@ -183,7 +183,7 @@ function frameOf(look: Look, eye = eyeProps(lookEye(look), look.species)): Frame
   const bird = look.species === 'hornbill' || look.species === 'tern'
   /** The sculpted gecko (gecko.ts): a whole build of its own, like the pelican. */
   const lizard = look.species === 'gecko' && !!look.sculpted
-  const R = (pelican ? PELICAN.R : otter ? OTTER.R : lizard ? GECKO.R : penguin ? 0.27 : look.species === 'panda' || look.species === 'elephant' || look.species === 'bear' || look.species === 'polarbear' || look.species === 'beaver' || look.species === 'moose' || look.species === 'raccoon' ? 0.26 : bird ? 0.22 : look.species === 'tortoise' ? 0.25 : 0.24) * H
+  const R = (pelican ? PELICAN.R : otter ? OTTER.R : lizard ? GECKO.R : penguin ? 0.27 : look.species === 'panda' || look.species === 'elephant' || look.species === 'polarbear' || look.species === 'beaver' || look.species === 'moose' || look.species === 'raccoon' ? 0.26 : bird ? 0.22 : look.species === 'tortoise' ? 0.25 : 0.24) * H
   const c = look.chub ?? 1
   // (A pelican's head is high on its neck: the pivot is the neck's bottom.)
   // (An otter's is round on a thick neck: otter.ts.)
@@ -560,12 +560,6 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         }
       }
     }
-    if (look.species === 'bear' && !look.plainChest && !look.outfit) {
-      // The sun bear's cream crescent on the chest: a "U" under the chin.
-      const y = 0.445 * H
-      const z = coatRadius(y / H) * H * round[2]
-      torso.push(P.torus(0.07 * H * c, 0.026 * H, look.light, { at: [0, y + 0.03 * H, z - 0.008 * H], rot: [-0.45, 0, Math.PI], scale: [1.15, 1, 1] }, Math.PI))
-    }
   }
 
   // ---- Clothes ----
@@ -914,20 +908,6 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       tail.push(P.sphere(0.034 * H, look.fur, { at: [0, 0.15 * H, -0.225 * H * round[2]], rot: [-0.6, 0, 0], scale: [0.8, 0.8, 1.7] }, 12))
       break
     }
-    case 'bear': {
-      // Small round ears on top, a big cream muzzle with a dark round nose (a sun bear's honey-colored face), a stubby tail.
-      head.push(P.sphere(R, look.fur, { at: [0, headY, 0], scale: [1.08, 1, 1] }, 26))
-      for (const s of [-1, 1]) {
-        head.push(P.sphere(0.3 * R, look.fur, { at: [s * 0.74 * R, headY + 0.7 * R, -0.08 * R], scale: [1, 1, 0.7] }))
-        headPlain.push(P.sphere(0.17 * R, look.ear ?? look.light, { at: [s * 0.74 * R, headY + 0.69 * R, 0.07 * R], scale: [1, 1, 0.4] }))
-      }
-      head.push(P.sphere(0.5 * R, look.light, { at: [0, headY - 0.33 * R, 0.6 * R], scale: [1.25, 0.8, 0.78] }))
-      head.push(P.sphere(0.14 * R, look.dark, { at: [0, headY - 0.16 * R, 0.99 * R], scale: [1.4, 0.9, 0.8] }))
-      mouth(mouthPoint(-0.52 * R, 0.92 * R))
-      tailRoot = [0, 0.2 * H, -0.15 * H * round[2]]
-      tail.push(P.sphere(0.05 * H, look.fur, { at: [0, 0.2 * H, -0.17 * H * round[2]] }))
-      break
-    }
     case 'polarbear': {
       // A polar bear cub: all white and fluffy, a longer cream muzzle with a big black nose, little round ears set out
       // to the sides, fluffy cheeks, a tuft on top and a stubby tail.
@@ -1216,7 +1196,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       // A cap worn backwards: the dome over the top of the head, the brim sticking out at the back.
       // Tip the cap back on high-browed animals to keep their expressions visible.
       const high = look.species === 'beaver' || !!kit?.highBrow
-      head.push(P.sphere(R, '#8FC9F5', { at: [0, headY + (high ? 0.66 : 0.46) * R, -0.06 * R], rot: [high ? -0.53 : -0.4, 0, 0], scale: [1.12, 0.72, 1.06] }))
+      head.push(P.sphere(R, '#8FC9F5', { at: [0, headY + (high ? 0.66 : 0.46) * R, -0.06 * R], rot: [high ? -0.53 : -0.4, 0, 0], scale: [1.12, look.species === 'bear' ? 0.6 : 0.72, 1.06] }))
       head.push(P.cyl(0.5 * R, 0.5 * R, 0.06 * R, '#6FB0E6', { at: [0, headY + 0.42 * R, -1.0 * R], rot: [0.35, 0, 0], scale: [1, 1, 1.3] }))
       head.push(P.box(0.5 * R, 0.08 * R, 0.06 * R, '#6FB0E6', { at: [0, headY + (high ? 0.68 : 0.55) * R, 0.86 * R], rot: [-0.55, 0, 0] }))
     }

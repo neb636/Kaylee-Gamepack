@@ -216,14 +216,14 @@ export interface Look {
    *  plates, a plastron, flippers, pebbly scales), under the rig's own clothes; without it, the plain tortoise
    *  (Grandma Taeng).
    *  A buffalo with it uses the water buffalo calf (buffaloCalf.ts). Its outfit is separate.
-   *  A bear with it uses the taxi driver's wide cheeks and cupped ears (bear.ts).
    *  Monkeys default to the scooter rider in monkey.ts. China's golden snub-nosed monkeys set this to false.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
   /** Cream fur across a fox's cheeks and chin. Set false to keep just the small cream muzzle. */
   foxMask?: boolean
-  /** A sculpted fox's paws in another color than its brown socks (the Arctic fox's, its own fur). */
+  /** Paw color override. On bears, the front paws can differ from the hind feet. */
   paws?: string
+  feet?: string
   /** A sculpted fox's ears short and low (the Arctic fox). */
   ears?: 'short'
   extras?: Extra[]
@@ -232,8 +232,6 @@ export interface Look {
   /** Their eyes (eyes.ts, EyeProps): `{ color: '#3F7FD0', width: 1.1, tilt: 4 }`. Unset props
    *  are the standard eye's; each number is kept in EYE_RANGE. Try them in the character lab's Eyes section. */
   eye?: Partial<EyeProps>
-  /** A plain chest: no species marking on it (a spirit bear is a black bear, so no sun bear's cream crescent). */
-  plainChest?: boolean
   /** A big open happy mouth instead of a small smile. */
   open?: boolean
   /** Female foxes have oval blush (true) or Joy's round cheek puffs. Set false to hide blush on other species. */

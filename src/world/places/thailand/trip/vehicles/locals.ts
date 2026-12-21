@@ -13,6 +13,7 @@
 import { Group, Mesh, MeshBasicMaterial, SphereGeometry, type BufferGeometry } from 'three'
 import { bell, clamp } from '../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
+import { BEAR_WAVE } from '../../../../engine3d/characters/bear'
 import { FaceLife } from '../../../../engine3d/characters/face'
 import { isMacaque, type Look } from '../../../../engine3d/characters/look'
 import type { Bag } from '../../../../engine3d/dispose'
@@ -36,7 +37,7 @@ export const FOLK: Look[] = [
   { species: 'raccoon', height: 1.05, fur: '#A9A3B8', light: '#F4F0FA', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'shirt', color: '#FBE78A' }, open: true },
   { species: 'beaver', height: 1.1, chub: 1.15, fur: '#B07A55', light: '#F6DCC0', dark: '#6E4A3A', ear: '#FFC2B0', outfit: { kind: 'polo', color: '#A7EBD0' }, open: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } },
   { species: 'gecko', height: 1.0, fur: '#9BDB8A', light: '#E8F8D8', dark: '#5AA06A', ear: '#FFD48A', outfit: { kind: 'tee', color: '#FFB8D0' }, lashes: true, open: true, eye: { style: 'round' } },
-  { species: 'bear', height: 1.15, chub: 1.2, fur: '#5E4440', light: '#FFD48A', dark: '#3A2A30', ear: '#FFB8A8', outfit: { kind: 'shirt', color: '#C9B5F7' }, open: true },
+  { species: 'bear', height: 1.15, chub: 1.2, fur: '#5E4440', light: '#FFD48A', dark: '#3A2A30', ear: '#FFB8A8', outfit: { kind: 'shirt', color: '#C9B5F7' } },
 ]
 /** The little ones riding pillion. */
 export const KIDS: Look[] = [
@@ -54,6 +55,7 @@ interface Seat {
   grip?: { pitch: number; spread: number; reach: number; lift: number }
   /** Waves first with this arm when they wave (+1 right, -1 left: the side toward her as they pass). */
   phase: number
+  waveLift: number
 }
 
 export interface Local {
@@ -77,7 +79,7 @@ function sit(body: Group, look: Look, at: [number, number, number], hold: Seat['
   // (Sunk into the seat: the chibi legs have no knees to bend, so they go down into the seat and the body under it.)
   rig.root.position.set(at[0], at[1] - 0.3 * rig.height, at[2])
   body.add(rig.root)
-  return { rig, life: new FaceLife(rig), hold, phase }
+  return { rig, life: new FaceLife(rig), hold, phase, waveLift: look.species === 'bear' ? BEAR_WAVE.lift : 2.5 }
 }
 
 /** A round open-face helmet on a rider's head, tipped back so the face shows, with a little peak. */
@@ -128,7 +130,7 @@ function animate(seats: Seat[], self: { wave: number }, dt: number, t: number) {
     const set = (g: Group, side: number) => {
       const wave = waving && (s.hold !== 'bar' || s.phase * side > 0)
       const x = wave ? -0.2 : s.grip?.pitch ?? pitch
-      const z = wave ? (s.grip?.lift ?? 2.5) + flap : s.grip?.spread ?? spread
+      const z = wave ? (s.grip?.lift ?? s.waveLift) + flap : s.grip?.spread ?? spread
       if (s.grip) g.scale.y += ((wave ? 1 : s.grip.reach) - g.scale.y) * ease
       g.rotation.x += (x - g.rotation.x) * ease
       g.rotation.z += (side * z - g.rotation.z) * ease
@@ -235,8 +237,10 @@ export function buildScooter(i: number, bag: Bag): Local {
   })
   const look = FOLK[i % FOLK.length]
   const rider = sit(body, look, [0, 0.86, -0.12], 'bar', bag, i % 2 ? 1 : -1)
-  if (isMacaque(look)) {
-    rider.grip = { pitch: -2.08, spread: 0.32, reach: 2.42, lift: 1.54 }
+  if (isMacaque(look) || look.species === 'bear') {
+    rider.grip = look.species === 'bear'
+      ? { pitch: -1.86, spread: 0.18, reach: 1.96, lift: BEAR_WAVE.lift }
+      : { pitch: -2.08, spread: 0.32, reach: 2.42, lift: 1.54 }
     const { root, body, head, legL, legR, tail } = rider.rig
     // Sit astride the front of the cushion, leaning into the bar with the head upright.
     root.position.set(0, 0.72, -0.063)

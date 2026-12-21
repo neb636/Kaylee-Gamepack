@@ -324,14 +324,14 @@ export class FilmActor {
       r.armR.rotation.set(0, 0, z)
       r.armL.rotation.set(0, 0, -z)
     } else {
-      const up = this.armsUp
+      const up = this.armsUp * (this.look.species === 'bear' ? r.armLiftScale ?? 1 : 1)
       const hang = 0.14 + d * 0.1
       const flutter = this.flutter ? Math.max(0, wave) * Math.sin(t * 22) * 0.5 : 0
       r.armR.rotation.set(-0.15 * d, 0, hang + up * 2.3 + wave * (2.2 + 0.4 * Math.sin(t * 15)) + flutter)
       r.armL.rotation.set(-0.15 * d, 0, -(hang + up * 2.3 + flutter))
     }
-    // Keep a dragon's waving hand outside the broad cheek frill.
-    if (this.look.species === 'dragon' && this.waveT >= 0) r.wave?.(this.waveT)
+    // Keep waving paws clear of the bear's cheeks and the dragon's frill.
+    if ((this.look.species === 'dragon' || this.look.species === 'bear') && this.waveT >= 0) r.wave?.(this.waveT)
     if (r.tail) r.tail.rotation.z = 0.4 * Math.sin(t * 3 + this.phase) * (0.3 + Math.abs(shake))
 
     // The face.

@@ -1,18 +1,19 @@
 // Mountain Bike's forest animals: Monty the moose in his bath in the waterfall's pool, on the chibi rig (CANADA_LOOKS.moose,
 // the films' Monty too),
-// and the rest built from shapes in the toon look: a chipmunk who runs alongside, a woodpecker drumming on a birch, a
-// black bear far off eating blueberries, and a snowshoe hare who hops across the trail. Each one has idle life of its
+// a black bear on the same rig eating blueberries, a chipmunk who runs alongside, a woodpecker drumming on a birch,
+// and a snowshoe hare who hops across the trail. Each one has idle life of its
 // own and a reaction to a poke; the world (ride.ts) places them and says when. The porcupine up a maple, the spring
 // peeper by the creek and the white-tailed deer live in characters/critters.ts (Campfire Night meets them too).
 import { Group, type Vector3 } from 'three'
 import { bell, span } from '../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
+import { BEAR_WAVE } from '../../../../engine3d/characters/bear'
 import { FaceLife } from '../../../../engine3d/characters/face'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
 import { cheeks, Critter } from '../../characters/critters'
-import { CANADA_LOOKS } from '../../characters/looks'
+import { CANADA_LOOKS, TRAIL_BEAR } from '../../characters/looks'
 
 /** Runs along beside her on all fours, hopping; poked, he sits up and stuffs his cheeks. */
 export class Chipmunk extends Critter {
@@ -185,47 +186,40 @@ export class Woodpecker extends Critter {
  *  stands up on her back legs, sniffs, and waves a sticky paw, then sits back down to her berries. */
 export class Bear extends Critter {
   readonly height = 1.6
-  private body = new Group()
-  private head = new Group()
-  private paw = new Group()
-  private pawB = new Group()
+  private rig: Rig
+  private life: FaceLife
+
   constructor(bag: Bag) {
     super()
-    const fur = '#3C3440'
-    const muzzle = '#C9A27E'
-    this.root.add(this.body)
-    this.body.add(solidMix([P.sphere(0.5, fur, { at: [0, 0.5, 0], scale: [1, 1.05, 0.95] }), P.sphere(0.22, fur, { at: [0.28, 0.12, 0.25], scale: [1, 0.6, 1.4] }), P.sphere(0.22, fur, { at: [-0.28, 0.12, 0.25], scale: [1, 0.6, 1.4] })], [], bag))
-    this.head.position.set(0, 1.0, 0.12)
-    this.body.add(this.head)
-    this.inkEyes(this.head, bag, 0.12, 0.2, 0.27, 0.035)
-    this.head.add(
-      solidMix(
-        [P.sphere(0.32, fur, { at: [0, 0.12, 0] }), ...[1, -1].map((s) => P.sphere(0.1, fur, { at: [s * 0.24, 0.38, -0.02] })), P.sphere(0.15, muzzle, { at: [0, 0.03, 0.26], scale: [1.15, 0.85, 1] })],
-        [P.sphere(0.05, PAL.ink, { at: [0, 0.08, 0.4], scale: [1.3, 0.9, 0.8] }), ...[1, -1].map((s) => P.sphere(0.055, '#6A5A70', { at: [s * 0.24, 0.38, 0.05], scale: [1, 1, 0.4] })), ...cheeks(0.18, 0.06, 0.22, 0.04)],
-        bag,
-      ),
-    )
-    for (const [g, s] of [
-      [this.paw, 1],
-      [this.pawB, -1],
-    ] as const) {
-      g.position.set(s * 0.36, 0.72, 0.15)
-      g.add(solid(merge([P.capsule(0.11, 0.3, fur, { at: [0, -0.2, 0] }), P.sphere(0.11, muzzle, { at: [0, -0.4, 0.04], scale: [1, 0.6, 1] })]), bag))
-      this.body.add(g)
-    }
+    this.rig = buildAnimal(TRAIL_BEAR, bag)
+    this.root.add(this.rig.root)
+    this.life = new FaceLife(this.rig)
+    this.update(0, 0)
   }
+
   update(dt: number, t: number) {
     const k = this.tick(dt, 3)
     const stand = k < 0 ? 0 : bell(span(k, 0, 1)) ** 0.5
-    this.body.position.y = stand * 0.42
-    this.body.scale.set(1 - stand * 0.06, 1 + stand * 0.12, 1 - stand * 0.06)
-    // Eating: the right paw goes from the bush to her mouth and back; standing, it waves.
-    const eat = Math.max(0, Math.sin(t * 2.2 + this.phase))
-    this.paw.rotation.x = (1 - stand) * (-0.5 - 1.6 * eat) + stand * -0.3
-    this.paw.rotation.z = (1 - stand) * 0.4 * eat + stand * (2.3 + Math.sin(t * 10) * 0.3)
-    this.pawB.rotation.x = -0.6 * (1 - stand) - 0.4 * stand
-    this.head.rotation.x = (1 - stand) * (0.15 - eat * 0.25) + stand * (-0.25 + Math.sin(t * 9) * 0.05)
-    this.head.rotation.y = stand * 0.35
+    const sit = 1 - stand
+    const eat = Math.max(0, Math.sin(t * 2.2 + this.phase)) * sit
+    const { body, head, legL, legR, armL, armR, height } = this.rig
+    // Fold her feet forward as her rump settles on the ground. Leave the shadow at trail level.
+    const bend = 1.5 * sit
+    if (legL && legR) legL.rotation.x = legR.rotation.x = -bend
+    // The heel rolls from the sole to the back of the foot about the hip pivot.
+    const c = Math.cos(bend), s = Math.sin(bend)
+    const heel = Math.max(0.23 * c + 0.108 * s, 0.212 * c + 0.135 * s, 0.194 * c + 0.139 * s)
+    body.position.y = height * (heel - 0.23)
+    head.rotation.x = 0.15 * sit + 0.22 * eat + stand * (-0.25 + Math.sin(t * 9) * 0.05)
+    head.rotation.y = stand * 0.35 + eat * 0.13
+    // Bring the tan paw in across her belly for a bite, then wave out past her cheek.
+    armR.scale.y = 1 + 0.74 * eat
+    armR.rotation.x = -0.86 * sit - 0.6 * eat - 0.35 * stand
+    armR.rotation.z = -0.98 * eat + stand * (BEAR_WAVE.lift + Math.sin(t * 10) * BEAR_WAVE.flap)
+    armL.rotation.x = -0.6 * sit - 0.4 * stand
+    this.life.watch(0.4 * eat, -0.6 * sit)
+    this.life.mouth(0.62 * eat)
+    this.life.update(dt)
   }
 }
 
