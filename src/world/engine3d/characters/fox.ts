@@ -1,15 +1,15 @@
-// Sculpted foxes share cupped ears and a sweeping white-tipped tail. Most have separate cheek puffs
-// and a white snout. The village kit has one cream marking across her muzzle and cheeks.
+// Sculpted foxes share cupped ears and a sweeping white-tipped tail. The village cub's cream mask
+// is the default. Joy, Gan and Ken keep their separate cheek puffs and white snout.
 // Head coordinates are in head radii R, the tail's in body heights H.
 import { Color, MathUtils, Vector3, type BufferGeometry } from 'three'
 import { P, placeMatrix, sculpt, type PartOpts, type V3 } from '../geo'
 import type { SpeciesKit } from './kit'
-import { roundCoat, roundClothes } from './roundCoat'
+import { bellyPatch, roundCoat, roundClothes } from './roundCoat'
 import { skin } from './otter'
 import type { Frame } from './animal'
 import type { Look } from './look'
 
-/** How the head ball is squashed: a little wide (the same as the plain fox, so hats and glasses fit both). */
+/** The family's round head, a little wider than it is tall. */
 const HEAD: V3 = [1.1, 1, 1]
 const NOSE = '#3A2A33'
 /** Her puffy cheeks: a softer pink than the cast's blush, so they read as fur (Joy; her boys' are white, `Look.cheeks`). */
@@ -71,12 +71,16 @@ function maskedHead(look: Look, { R, headY }: Frame) {
   const main = [skull.scale(R, R, R).translate(0, headY, 0)]
   const plain: BufferGeometry[] = []
   const ear = 0.79 * R
+  // The Arctic fox keeps short, low ears with fur right to the tips in both seasons.
+  const short = look.ears === 'short'
+  const tall = short ? 0.62 : 1
+  const drop = 0.64 * 0.79 * (1 - tall) * 0.6
   for (const s of [-1, 1]) {
     const rot: V3 = [-0.12, s * 0.3, -s * 0.38]
-    main.push(painted(look.fur, 36, earShape, p => p.y > 0.61 ? look.dark : null,
-      { at: at(s * 0.68 * CUB_WIDTH, 0.875, -0.1), rot, scale: [0.48 * ear, 0.64 * ear, 0.42 * ear] }))
+    main.push(painted(look.fur, 36, earShape, p => !short && p.y > 0.61 ? look.dark : null,
+      { at: at(s * 0.68 * CUB_WIDTH, 0.875 - drop, -0.1), rot, scale: [0.48 * ear, 0.64 * ear * tall, 0.42 * ear] }))
     plain.push(sculpt(look.ear ?? look.light, 32, earShape,
-      { at: at(s * 0.67 * CUB_WIDTH, 0.865, -0.029), rot, scale: [0.32 * ear, 0.48 * ear, 0.26 * ear] }))
+      { at: at(s * 0.67 * CUB_WIDTH, 0.865 - drop, -0.029), rot, scale: [0.32 * ear, 0.48 * ear * tall, 0.26 * ear] }))
 
     // A little raised oval of blush wraps around each cream cheek.
     if (look.blush !== false) plain.push(sculpt('#FF96A7', 24, p => {
@@ -111,18 +115,14 @@ export function foxHead(look: Look, f: Frame) {
   const at = (x: number, y: number, z: number): V3 => [R * x, headY + R * y, R * z]
   const main: BufferGeometry[] = [P.sphere(R, look.fur, { at: at(0, 0, 0), scale: HEAD }, 44)]
   const plain: BufferGeometry[] = []
-  // Inside the ears, a paler shade of the fur; the Arctic fox's short ears keep their own (pink) color, which shows on
-  // its white winter coat.
-  const inner = look.ears === 'short' && look.ear ? look.ear : '#' + new Color(look.fur).lerp(new Color('#FFFFFF'), 0.45).getHexString()
+  const inner = '#' + new Color(look.fur).lerp(new Color('#FFFFFF'), 0.45).getHexString()
   for (const s of [-1, 1]) {
     // Pointed ears set wide and leaning out.
     const lean: V3 = [-0.12, s * 0.3, -s * 0.34]
-    // (Short ears, the Arctic fox's, keep their size across but stand lower: they keep the heat in.)
-    const tall = look.ears === 'short' ? 0.62 : 1
-    main.push(sculpt(look.fur, 36, earShape, { at: at(s * 0.64, 0.9 - 0.54 * (1 - tall) * 0.6, -0.1), rot: lean, scale: [0.4 * R, 0.54 * tall * R, 0.4 * R] }))
-    plain.push(sculpt(inner, 28, earShape, { at: at(s * 0.628, 0.83 - 0.54 * (1 - tall) * 0.6, -0.02), rot: lean, scale: [0.23 * R, 0.36 * tall * R, 0.24 * R] }))
+    main.push(sculpt(look.fur, 36, earShape, { at: at(s * 0.64, 0.9, -0.1), rot: lean, scale: [0.4 * R, 0.54 * R, 0.4 * R] }))
+    plain.push(sculpt(inner, 28, earShape, { at: at(s * 0.628, 0.83, -0.02), rot: lean, scale: [0.23 * R, 0.36 * R, 0.24 * R] }))
     // A puffy pink cheek: a low soft mound lying on the face (turned to face out where it sits), a little way out
-    // from the snout. Much flatter than the plain fox's cheek balls, and it is her blush too.
+    // from the snout. It doubles as her blush.
     const n: V3 = [s * 0.5, -0.43, 0.75]
     const r = 0.25
     main.push(P.sphere(r * R, look.cheeks === 'white' ? look.light : CHEEK, { at: at(s * 0.63 - n[0] * 0.2 * r, -0.43 - n[1] * 0.2 * r, 0.665 - n[2] * 0.2 * r), rot: [0.52, s * 0.6, 0], scale: [0.98, 0.95, 0.42] }, 32))
@@ -187,6 +187,11 @@ export const foxCubKit: SpeciesKit = {
     return { outlined: main, plain, mouth, rest: [smile], expressive: true }
   },
   ...roundCoat,
+  body(look, round) {
+    const body = roundCoat.body(look, round)
+    if (!look.outfit) body.plain = [bellyPatch(look.height, round, look.light, 0.456, 0.076, 0.087)]
+    return body
+  },
   tail(look) {
     const H = look.height
     const root: V3 = [0.02 * H, 0.25 * H, -0.12 * H]

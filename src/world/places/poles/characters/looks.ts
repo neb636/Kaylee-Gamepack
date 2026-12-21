@@ -39,7 +39,7 @@ export const POLES_LOOKS: Record<PolesFriend, Look> = {
   /** An Adélie (Penguin Slide's slope): small, all black on top with a white tummy and a white ring round each eye. */
   adelie: { species: 'penguin', height: 0.86, fur: C.adelieBlack, light: C.chickFace, dark: C.adelieBeak, extras: ['eye-ring'], eye: { color: '#2C2536', width: 0.86, height: 0.88, y: 0, iris: 1.09, pupil: 0.74, brow: { color: '#ACABC2', gap: 1.9, thickness: 0.74 } } },
   /** The Arctic fox in the story films: brown in summer, white once the snow comes. */
-  fox: { species: 'fox', sculpted: true, cheeks: 'white', ears: 'short', paws: '#A9764E', height: 0.7, fur: '#A9764E', light: '#F3DDC4', dark: C.nose, ear: C.bearEar, eye: { brow: { style: 'dot', color: '#62361F', angle: 4, length: 1.2, thickness: 1.13, hairs: 0.32 } } },
-  snowfox: { species: 'fox', sculpted: true, cheeks: 'white', ears: 'short', paws: '#FFFFFF', height: 0.7, fur: '#FFFFFF', light: '#FFFFFF', dark: C.nose, ear: C.bearEar, eye: { brow: { style: 'dot', color: '#847383', angle: 4, length: 1.2, thickness: 1.13, hairs: 0.32 } } },
+  fox: { species: 'fox', ears: 'short', paws: '#A9764E', height: 0.7, fur: '#A9764E', light: '#F3DDC4', dark: C.nose, ear: C.bearEar },
+  snowfox: { species: 'fox', ears: 'short', paws: '#FFFFFF', height: 0.7, fur: '#FFFFFF', light: '#FFFFFF', dark: C.nose, ear: C.bearEar },
   terry: { species: 'tern', height: 0.8, fur: C.ternGrey, light: C.ternWhite, dark: C.ternBeak, cap: C.ternCap, open: false },
 }

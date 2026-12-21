@@ -11,7 +11,7 @@ import { Color, Euler, Group, Quaternion, Vector3, type BufferGeometry, type Per
 import { bell, clamp } from '../../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
 import { FaceLife } from '../../../../../engine3d/characters/face'
-import { CALVES, JOY_EYES, type Look } from '../../../characters/looks'
+import { CALVES, type Look } from '../../../characters/looks'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import { merge, P, solid } from '../../../../../engine3d/geo'
 import { photoCamera } from '../../../../../engine3d/photo'
@@ -46,11 +46,10 @@ const ROOFS = ['#E07A8F', '#7FB2E8', '#9AD6B0', '#B9A6F5', '#F2A65A']
 export const KIDS: Look[] = [
   { ...CALVES.pied, height: 0.95, open: true, outfit: { kind: 'tee', color: '#FFD27A', shorts: '#7FB2E8' } },
   {
-    species: 'fox', sculpted: true, foxCub: true, height: 0.9,
+    species: 'fox', height: 0.9,
     fur: '#F58A42', light: '#FFF3E5', dark: '#553038', ear: '#FFCEB7',
     outfit: { kind: 'blouse', color: '#FF8FB8', skirt: { color: '#8FE3C8', band: '#E1FFF1' } },
     lashes: true,
-    eye: JOY_EYES,
   },
   { species: 'elephant', height: 0.92, fur: '#B8C4E8', light: '#E3E8F8', dark: '#8E9BCB', ear: '#FFB8CC', outfit: { kind: 'tee', color: '#8FE3C8', shorts: '#B9A6F5' } },
 ]
