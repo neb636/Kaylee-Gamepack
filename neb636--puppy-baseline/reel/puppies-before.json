@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "puppies-before",
+  "title": "Puppies before",
+  "video": "puppies-before.mp4",
+  "gif": "puppies-before.gif",
+  "seconds": 8,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "vet-thorn-bandage",
+      "where": "vet-thorn-bandage",
+      "seconds": 6,
+      "fps": 13.1,
+      "status": "ok"
+    }
+  ]
+}
