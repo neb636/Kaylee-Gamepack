@@ -80,7 +80,7 @@ export const LOOKS: Record<string, Look> = {
   // black hair and his black shirt with orange and red flowers. Joy's boys Gan and Ken are the same sculpted fox as
   // their mom (2026-11-23), with white cheeks instead of her pink, and their own cap, glasses and phones.
   // The lab's original painted picks stay explicit. Other looks inherit their animal's eyes and brows.
-  joy: { ...FAMILY_FOX, height: 1.5, outfit: { kind: 'blouse', color: '#FFF7F3', lace: '#FF9CC0' }, hairdo: { style: 'long', color: '#7A4A38' }, smile: 'teeth', lashes: true, eye: FOX_EYE },
+  joy: { ...FAMILY_FOX, cheeks: 'pink', height: 1.5, outfit: { kind: 'blouse', color: '#FFF7F3', lace: '#FF9CC0' }, hairdo: { style: 'long', color: '#7A4A38' }, smile: 'teeth', lashes: true, eye: FOX_EYE },
   gan: { ...FAMILY_FOX, cheeks: 'white', height: 1.32, outfit: { kind: 'tee', color: '#8FC9F5', shorts: '#5D7BB0' }, extras: ['cap', 'phone'], eye: { style: 'painted', width: 0.95, height: 0.92, iris: 1.06, tilt: 6, spacing: 0.93 } },
   ken: { ...FAMILY_FOX, cheeks: 'white', height: 1.25, outfit: { kind: 'tee', color: '#8FE3C8' }, extras: ['round-glasses', 'phone'], eye: { style: 'painted', width: 0.9, height: 0.9, iris: 1.06, tilt: 5, spacing: 0.9, brow: { gap: 1.94, angle: -7 } } },
   bird: { ...BUFFALO, height: 1.65, outfit: { kind: 'shirt', color: '#3A3346', print: ['#FF8A3D', '#FF5A6E', '#FFC845'] }, hairdo: { style: 'spiky', color: '#2F2A3A' } },

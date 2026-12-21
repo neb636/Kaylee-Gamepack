@@ -1,5 +1,5 @@
 // Sculpted foxes share cupped ears and a sweeping white-tipped tail. The village cub's cream mask
-// is the default. Joy, Gan and Ken keep their separate cheek puffs and white snout.
+// is the default. Joy, Gan and Ken keep their round heads and puffy cheeks.
 // Head coordinates are in head radii R, the tail's in body heights H.
 import { Color, MathUtils, Vector3, type BufferGeometry } from 'three'
 import { P, placeMatrix, sculpt, type PartOpts, type V3 } from '../geo'
@@ -44,8 +44,7 @@ function width(y: number) {
   const cub = CUB_WIDTH * (1.02 + 0.185 * bell((y + 0.405) / 0.39) + 0.23 * bell((y + 0.86) / 0.35))
   return MathUtils.lerp(HEAD[0], cub, 0.5)
 }
-const snout = (x: number, y: number) => 0.22 * bell(x / 0.43) * bell((y + 0.36) / 0.31)
-const front = (x: number, y: number) => Math.sqrt(Math.max(0, 1 - (x / width(y)) ** 2 - y * y)) + snout(x, y)
+const front = (x: number, y: number) => Math.sqrt(Math.max(0, 1 - (x / width(y)) ** 2 - y * y))
 
 function maskedHead(look: Look, { R, headY }: Frame) {
   const at = (x: number, y: number, z: number): V3 => [R * x, headY + R * y, R * z]
@@ -57,12 +56,12 @@ function maskedHead(look: Look, { R, headY }: Frame) {
     const ring = Array.from({ length: 96 }, (_, j) => {
       const turn = j * Math.PI / 48
       const side = Math.min(turn, 2 * Math.PI - turn)
-      const seam = 1.855 - 0.089 * bell((side - 0.72) / 0.36) + 0.92 * MathUtils.smoothstep(side, 0.82, 1.95)
+      const seam = 1.94 - 0.212 * bell((side - 0.74) / 0.41) + 0.82 * MathUtils.smoothstep(side, 0.84, 1.97)
       const down = i <= edge ? seam * i / edge : seam + (Math.PI - seam) * (i - edge) / (40 - edge)
       const y = Math.cos(down)
       const x = Math.sin(down) * Math.sin(turn) * width(y)
       const z = Math.sin(down) * Math.cos(turn)
-      return new Vector3(x, y, z + snout(x, y) * MathUtils.smoothstep(z, 0, 0.5))
+      return new Vector3(x, y, z)
     })
     rings.push(ring)
     if (i === edge) rings.push(ring)
@@ -82,27 +81,43 @@ function maskedHead(look: Look, { R, headY }: Frame) {
     plain.push(sculpt(look.ear ?? look.light, 32, earShape,
       { at: at(s * 0.67 * CUB_WIDTH, 0.865 - drop, -0.029), rot, scale: [0.32 * ear, 0.48 * ear * tall, 0.26 * ear] }))
 
-    // A little raised oval of blush wraps around each cream cheek.
-    if (look.blush !== false) plain.push(sculpt('#FF96A7', 24, p => {
-      const x = s * 0.63 + 0.143 * p.x
-      const y = -0.308 + 0.072 * p.y
-      p.set(x, y, front(x, y) + 0.028 * p.z)
+    // A soft oval on the curve of each cheek, white unless the look calls for pink.
+    if (look.blush !== false) plain.push(sculpt(look.cheeks === 'pink' ? '#FF96A7' : '#FFFFFF', 24, p => {
+      const x = s * 0.63 + 0.161 * p.x
+      const y = -0.346 + 0.109 * p.y
+      p.set(x, y, front(x, y) + 0.06 * p.z)
     }, { at: at(0, 0, 0), scale: [R, R, R] }))
   }
-  const nose = front(0, -0.285)
-  main.push(sculpt(NOSE, 24, p => { p.x *= 1 + 0.29 * p.y },
-    { at: at(0, -0.285, nose), scale: [0.125 * R, 0.088 * R, 0.09 * R] }))
-  plain.push(P.sphere(0.023 * R, '#D5B6B0', { at: at(-0.04, -0.248, nose + 0.077), scale: [1.5, 0.6, 0.4] }))
+  return { main, plain }
+}
 
-  // Follow the short muzzle back to the lifted corners of the smile.
-  const lip = -0.49
-  const z = front(0, lip)
-  const smile = sculpt('#602733', 32, p => {
-    const x = 0.17 * p.x
-    const y = 0.022 * p.y + 0.088 * p.x ** 2
-    p.set(x, y, front(x, lip + y) - z + 0.016 * p.z + 0.004)
-  }, { scale: [R, R, R] })
-  return { main, plain, mouth: at(0, lip, z), smile }
+// One rounded muzzle for both heads. It narrows toward the nose and tips up at the end.
+function taper(p: Vector3) {
+  const t = (p.z + 1) / 2
+  p.x *= 1.15 - 0.3 * t
+  p.y = p.y * (1.05 - 0.3 * t) + 0.12 * t * t
+}
+
+function addMuzzle(look: Look, { R, headY }: Frame, main: BufferGeometry[], plain: BufferGeometry[]) {
+  const at = (x: number, y: number, z: number): V3 => [R * x, headY + R * y, R * z]
+  const snout = { at: at(0, -0.38, 0.72), scale: [0.4 * R, 0.27 * R, 0.44 * R] } satisfies PartOpts
+  main.push(sculpt(look.light, 32, taper, snout))
+  main.push(sculpt(NOSE, 20, p => { p.x *= 1 + 0.25 * p.y },
+    { at: at(0, -0.235, 1.105), scale: [0.115 * R, 0.08 * R, 0.085 * R] }))
+  plain.push(P.sphere(0.026 * R, '#B9A9C0', { at: at(-0.04, -0.195, 1.175), scale: [1.5, 0.6, 0.4] }))
+  return { snout, mouth: at(0, -0.5, 1.03) }
+}
+
+// Trace the smile on the muzzle before tapering it, then shift it to the mouth pivot.
+function cubSmile(snout: PartOpts, mouth: V3) {
+  return sculpt('#602733', 32, p => {
+    const x = 0.47 * p.x
+    const y = -0.61 + 0.345 * p.x ** 2 + 0.088 * p.y
+    const lift = 0.041 * p.z
+    p.set(x, y, Math.sqrt(1 - x * x - y * y))
+    taper(p)
+    p.z += lift
+  }, snout).translate(-mouth[0], -mouth[1], -mouth[2])
 }
 
 function forelock(look: Look, { R, headY }: Frame) {
@@ -125,21 +140,11 @@ export function foxHead(look: Look, f: Frame) {
     // from the snout. It doubles as her blush.
     const n: V3 = [s * 0.5, -0.43, 0.75]
     const r = 0.25
-    main.push(P.sphere(r * R, look.cheeks === 'white' ? look.light : CHEEK, { at: at(s * 0.63 - n[0] * 0.2 * r, -0.43 - n[1] * 0.2 * r, 0.665 - n[2] * 0.2 * r), rot: [0.52, s * 0.6, 0], scale: [0.98, 0.95, 0.42] }, 32))
+    main.push(P.sphere(r * R, look.cheeks === 'pink' ? CHEEK : look.light, { at: at(s * 0.63 - n[0] * 0.2 * r, -0.43 - n[1] * 0.2 * r, 0.665 - n[2] * 0.2 * r), rot: [0.52, s * 0.6, 0], scale: [0.98, 0.95, 0.42] }, 32))
   }
-  // The snout: it narrows toward the nose and tips up a little at the end.
-  main.push(sculpt(look.light, 32, (p) => {
-    const t = (p.z + 1) / 2
-    p.x *= 1.15 - 0.3 * t
-    p.y = p.y * (1.05 - 0.3 * t) + 0.12 * t * t
-  }, { at: at(0, -0.38, 0.72), scale: [0.4 * R, 0.27 * R, 0.44 * R] }))
-  // A little rounded nose with a shine.
-  main.push(sculpt(NOSE, 20, (p) => {
-    p.x *= 1 + 0.25 * p.y
-  }, { at: at(0, -0.235, 1.105), scale: [0.115 * R, 0.08 * R, 0.085 * R] }))
-  plain.push(P.sphere(0.026 * R, '#B9A9C0', { at: at(-0.04, -0.195, 1.175), scale: [1.5, 0.6, 0.4] }))
+  const { mouth } = addMuzzle(look, f, main, plain)
   main.push(...forelock(look, f))
-  return { main, plain, mouth: at(0, -0.5, 1.03) }
+  return { main, plain, mouth }
 }
 
 /** The tail: thin where it leaves the body, big and bushy, a point at the end; its tip is white, with a ragged edge. */
@@ -181,11 +186,14 @@ export const foxCubKit: SpeciesKit = {
     }
   },
   head(look, f) {
-    const { main, plain, mouth, smile } = maskedHead(look, f)
+    const { main, plain } = maskedHead(look, f)
+    const { mouth, snout } = addMuzzle(look, f, main, plain)
     main.push(...forelock(look, f))
     if (look.open || look.smile) return { outlined: main, plain, mouth, smile: 'rig' }
-    return { outlined: main, plain, mouth, rest: [smile], expressive: true }
+    return { outlined: main, plain, mouth, rest: [cubSmile(snout, mouth)], expressive: true }
   },
+  // The open grin and talking mouth tuck back along the underside of the snout.
+  mouthTilt: look => ({ rest: look.open ? 0.41 : 0, talk: 0.41 }),
   ...roundCoat,
   body(look, round) {
     const body = roundCoat.body(look, round)

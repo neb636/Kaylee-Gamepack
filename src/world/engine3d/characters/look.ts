@@ -221,8 +221,8 @@ export interface Look {
   sculpted?: boolean
   /** Foxes default to the village cub. Only Joy, Gan and Ken set this to false. */
   foxCub?: boolean
-  /** Light cheek puffs on the original sculpted fox (Gan and Ken). */
-  cheeks?: 'white'
+  /** Fox cheek color. Female foxes wear pink, other foxes default to white. */
+  cheeks?: 'pink' | 'white'
   /** A sculpted fox's paws in another color than its brown socks (the Arctic fox's, its own fur). */
   paws?: string
   /** A sculpted fox's ears short and low (the Arctic fox). */
