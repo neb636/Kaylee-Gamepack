@@ -1,5 +1,5 @@
 // Which animals are whole builds of their own (kit.ts), and when. A new one goes here and nowhere else in the rig.
-// Buffalo, geckos and tortoises opt in with sculpted: true.
+// Buffalo, geckos, penguins and tortoises opt in with sculpted: true.
 // Pandas and monkeys opt out with sculpted: false (Agong and China's golden monkeys).
 import { bearKit } from './bear'
 import { calfKit } from './buffaloCalf'
@@ -10,6 +10,7 @@ import type { SpeciesKit } from './kit'
 import { isMacaque, isPandaCub, type Look } from './look'
 import { monkeyKit } from './monkey'
 import { pandaKit } from './panda'
+import { penguinKit } from './penguin'
 import { ponyKit } from './pony'
 import { puppyKit } from './puppy'
 import { tigerKit } from './tiger'
@@ -32,6 +33,8 @@ export function kitFor(look: Look): SpeciesKit | undefined {
       return henKit
     case 'panda':
       return isPandaCub(look) ? pandaKit : undefined
+    case 'penguin':
+      return look.sculpted ? penguinKit : undefined
     case 'puppy':
       return puppyKit
     case 'buffalo':

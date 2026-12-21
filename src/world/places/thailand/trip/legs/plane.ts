@@ -61,7 +61,16 @@ export const PLANE_ANCHORS: AnchorInfo[] = [
 export type Landing = 'krabi' | 'nan'
 
 /** The flight attendant (a background figure with a line or two): a navy penguin in a pink scarf. */
-export const ATTENDANT: Look = { species: 'penguin', height: 1.32, fur: '#4F5F9E', light: '#FFF6EC', dark: '#FFA640', extras: ['scarf'], lashes: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, tilt: 7, spacing: 0.825 } }
+export const ATTENDANT: Look = {
+  species: 'penguin', sculpted: true, height: 1.32,
+  fur: '#293047', light: '#FFF8EF', dark: '#FFA338', extras: ['scarf'],
+  eye: {
+    style: 'round', color: '#804224', width: 0.94, height: 0.96, spacing: 1.05, tilt: 3,
+    iris: 0.99, irisX: 0.22, irisY: -0.245, pupil: 0.7, cheek: 0.295, hood: 0.08, shine: 0.6,
+    lashes: true, lashCount: 4, lashLength: 0.8, lidLine: 0.3,
+    brow: { style: 'soft', color: '#51404A', length: 0.64, thickness: 1.31, angle: -9, gap: 2.2, arch: 0.25 },
+  },
+}
 
 // The cabin (meters; the plane flies toward -x, the window wall is on Kaylee's side at -z, the aisle at +z).
 const WALL_Z = -1.25
@@ -384,6 +393,8 @@ export class PlaneRide extends Stage {
         bag,
       ),
     )
+    // Keep the drinks below her smile when the cart stops in front of her.
+    cart.scale.y = 0.75
     root.add(cart)
     root.position.set(GALLEY_X + 1.0, 0, AISLE_Z)
     root.userData.pick = 'attendant'
@@ -991,7 +1002,8 @@ export class PlaneRide extends Stage {
     // Keep one hand free to pass the snack.
     const rig = a.rig
     const here = Math.abs(a.x - stop) < 0.02
-    const yaw = here ? Math.PI : goal === home ? Math.PI / 2 : -Math.PI / 2
+    // Open toward the front of the row so her wink is visible over the trolley.
+    const yaw = here ? -Math.PI * 0.59 : goal === home ? Math.PI / 2 : -Math.PI / 2
     const turn = wrapAngle(yaw - rig.root.rotation.y)
     rig.root.rotation.y += turn * (1 - Math.exp(-dt * 10))
     stride(rig, dt, moving ? Math.abs(a.x - before) / dt : 0, { turn, arms: 0.5 })

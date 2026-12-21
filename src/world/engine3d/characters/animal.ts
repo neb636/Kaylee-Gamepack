@@ -630,7 +630,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   for (const [side, s] of [['L', -1], ['R', 1]] as const) {
     const parts = arm[side]
     if (penguin || tern) {
-      parts.push(...seaBirdWing(look, s))
+      parts.push(...(kit?.arm(look, s).outlined ?? seaBirdWing(look, s)))
     } else if (pelican) {
       parts.push(...pelicanWing(look, s))
     } else if (look.species === 'hornbill') {

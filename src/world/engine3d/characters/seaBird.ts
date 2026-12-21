@@ -7,7 +7,7 @@ import type { Look } from './look'
 import { skin } from './otter'
 import { turned } from './roundBody'
 
-export function seaBirdBody(look: Look) {
+export function seaBirdBody(look: Look, bibEdge?: number) {
   const { height: H, fur, light, dark } = look
   const penguin = look.species === 'penguin'
   // Run rings from the back to the breast. A second ring at the bib edge
@@ -25,7 +25,7 @@ export function seaBirdBody(look: Look) {
         : new Vector3(0.17 * x * w, 0.36 + 0.207 * y, 0.18 * z * w - 0.008 - 0.026 * y)
     })
   })
-  const edge = penguin ? 23 : 18
+  const edge = bibEdge ?? (penguin ? 23 : 18)
   rings.splice(edge, 0, rings[edge])
   const parts: BufferGeometry[] = [skin(rings, (_, i) => i <= edge ? fur : light).scale(H, H, H)]
   for (const side of [-1, 1]) {
