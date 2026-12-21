@@ -20,7 +20,7 @@ import type { Wearable } from '../characters/looks'
 import { parseLook, type ShowPose } from '../characters/style'
 import { EXPRESSIONS, Expressions, type Expression } from '../../../engine3d/characters/expressions'
 import { eyePortrait, lookEye } from '../../../engine3d/characters/eyes'
-import { parseEye, withEye } from '../../../engine3d/characters/look'
+import { parseEye, withEye, type EyeProps } from '../../../engine3d/characters/look'
 import type { Pose } from '../characters/types'
 import { CameraRig, type Shot } from '../../../engine3d/camera'
 import { Bag } from '../../../engine3d/dispose'
@@ -280,7 +280,7 @@ export class Studio implements World3D {
         ? new Member({ ...own, spot: null }, bag, look, entry.voice)
         : new Member({ id: entry.id, name: entry.name, who: entry.who, height: entry.look!.height, spot: null, pitch: 300 }, bag, look ?? entry.look, entry.voice)
       char.place(0, 0, 0, 0)
-    } else if (entry.critter) critter = buildCritter(entry.critter, bag)
+    } else if (entry.critter) critter = buildCritter(entry.critter, bag, tried)
     const root = char?.root ?? critter!.root
     holder.add(root)
     if (critter && !hasBlob(root)) root.add(blobShadow(0.35, bag))
@@ -814,7 +814,7 @@ function stepped(laps: number) {
   return (i + f * f * (3 - 2 * f)) * (Math.PI / 2)
 }
 
-function buildCritter(id: CritterId, bag: Bag): CritterRig {
+function buildCritter(id: CritterId, bag: Bag, eye?: Partial<EyeProps>): CritterRig {
   switch (id) {
     case 'crab': {
       const c = buildCrab(bag)
@@ -826,7 +826,7 @@ function buildCritter(id: CritterId, bag: Bag): CritterRig {
       return { root: b.root, blink: b.blink, wavers: [{ g: b.wingL, axis: 'z', amp: -0.7, base: 0 }, { g: b.wingR, axis: 'z', amp: 0.7, base: 0 }] }
     }
     case 'macaque': {
-      const m = buildMacaque(bag)
+      const m = buildMacaque(bag, eye)
       return { root: m.root, blink: m.blink, wavers: [{ g: m.armR, axis: 'z', amp: 1.6, base: 0 }] }
     }
     case 'cat': {

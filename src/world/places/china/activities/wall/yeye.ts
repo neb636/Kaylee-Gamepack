@@ -1,9 +1,8 @@
 // Ye Ye, Hou Hou's great-grandpa, who keeps the Great Wall: the same golden snub-nosed monkey, old: paler, greyer gold,
-// a paler blue face, a long white beard that sways when he talks or walks, bushy white brows, twinkly smiling eyes, a
+// a paler blue face, a long white beard that sways when he talks or walks, twinkly smiling eyes, a
 // little stooped, his cane in his left hand and his lantern on its bamboo stick in his right. Warm and twinkly, never
 // frail or sad. He's a film actor (engine3d/characters/actor.ts): films place him, walk him (slower, creakier steps,
 // leaning on his cane), wave, nod and pull faces with him, and his mouth moves with his voice ('yeye').
-import { aperture, setLids } from '../../../../engine3d/characters/blink'
 import { Group, Quaternion, Vector3 } from 'three'
 import { clamp, damp, smooth } from '../../../../../sdk'
 import { FilmActor } from '../../../../engine3d/characters/actor'
@@ -111,7 +110,7 @@ export class YeYe {
     const w = this.walk
     const step = rig.gait?.beat ?? 0
 
-    // A little stooped, looking up from under his brows; he leans on his cane as he steps.
+    // A little stooped, looking up; he leans on his cane as he steps.
     const hold = (this.hold += (this.holdGoal - this.hold) * damp(dt, 5))
     const ho = smooth(hold)
     rig.body.rotation.x += 0.16 + 0.04 * w + 0.08 * ho
@@ -124,8 +123,6 @@ export class YeYe {
       rig.armR.rotation.x = -0.35 * (1 - ho) - 1.25 * ho
       rig.armR.rotation.z = rig.armR.rotation.z * (1 - ho) + 0.12 * ho
     }
-    // Twinkly eyes: always a little smiley.
-    setLids(rig.eyes, aperture(rig.eyes) * 0.82)
 
     // The beard sways: behind his head's bob, his steps and his talking.
     this.root.updateMatrixWorld(true)

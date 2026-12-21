@@ -23,6 +23,7 @@ import { Group, PointLight, Vector3, type Object3D } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import type { Beat, Film, FilmPoint, V3 } from '../../../../engine3d/film'
 import { merge, P, solid } from '../../../../engine3d/geo'
+import { GOLDEN_MONKEY } from '../../characters/looks'
 import { FilmActor } from '../../../../engine3d/characters/actor'
 import { ARM_ANGLE } from '../../../../engine3d/characters/roundBody'
 import { L } from '../../lines'
@@ -132,7 +133,7 @@ export class WallStory {
     this.sfx = sfx
     const bag = h.bag
     this.builders = [
-      new FilmActor({ species: 'monkey', height: 0.9, fur: '#E3A44A', light: '#9FD3F0', dark: '#8A5A2B' }, bag),
+      new FilmActor({ ...GOLDEN_MONKEY, height: 0.9, fur: '#E3A44A', light: '#9FD3F0', dark: '#8A5A2B' }, bag),
       new FilmActor({ species: 'panda', height: 0.95, fur: '#FFFFFF', light: '#FFFFFF', dark: '#3A3640' }, bag),
     ]
     this.lookouts = [0, 1, 2].map(() => {

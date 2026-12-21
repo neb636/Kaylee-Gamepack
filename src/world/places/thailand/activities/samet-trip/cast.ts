@@ -15,7 +15,11 @@ export const JETSKI_MAN: Look = { species: 'otter', height: 1.3, chub: 1.05, fur
 /** (pelican.ts, from the user's reference pelican: `dark` is the bill, `ear` the legs and feet.) */
 export const CAPTAIN: Look = { species: 'pelican', height: 1.3, fur: '#FBF8F4', light: '#EDE6F2', dark: '#FFB36B', ear: '#FF9A52', outfit: { kind: 'polo', color: '#4A6AB8', shorts: '#F2E6C8' }, extras: ['officer-cap'], open: true }
 
-export const TAXI_DRIVER: Look = { species: 'bear', height: 1.3, chub: 1.1, fur: '#5B4A52', light: '#F2D49A', dark: '#3A2E34', ear: '#C9A0A8', outfit: { kind: 'shirt', color: '#5FC48A', shorts: '#3F6FB8' }, open: true }
+export const TAXI_DRIVER: Look = {
+  species: 'bear', sculpted: true, height: 1.3, chub: 1.1,
+  fur: '#5B4A52', light: '#F2D49A', dark: '#3A2E34', ear: '#C9A0A8',
+  outfit: { kind: 'shirt', color: '#5FC48A', shorts: '#3F6FB8' },
+}
 
 const dancerEyes = { iris: 0.87, irisX: 0.3, pupil: 0.7, shine: 0.7, spacing: 1.15, y: 0.1 }
 

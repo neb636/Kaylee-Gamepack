@@ -14,8 +14,8 @@ export type ChinaToyId = 'houhou' | 'yeye' | 'fengfeng' | 'baobao' | 'doudou'
 
 const RUN_S = 3.2
 
-function houhou(bag: Bag): LabToy {
-  const h = new HouHou(bag)
+function houhou(bag: Bag, eye?: EyePatch): LabToy {
+  const h = new HouHou(bag, { eye })
   let run = 0
   const pose: RunPose = { ...STANDING }
   return {

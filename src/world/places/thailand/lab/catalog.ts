@@ -166,7 +166,8 @@ const nan: CastEntry[] = [
 const samet: CastEntry[] = [
   person('jetski-man', 'The jet ski man', 'Koh Samet: runs the jet skis on Sai Kaew, an otter', 'samet', JETSKI_MAN, 'activities/samet-trip/cast.ts', 'otter'),
   person('samet-captain', 'The captain', 'Koh Samet: drives the speedboat and the snorkel boat, a pelican', 'samet', CAPTAIN, 'activities/samet-trip/cast.ts', 'pelican'),
-  person('taxi-driver', 'The taxi driver', 'Koh Samet: drives the green taxi, a sun bear', 'samet', TAXI_DRIVER, 'activities/samet-trip/cast.ts', 'sunbear'),
+  person('taxi-driver', 'The taxi driver', 'Koh Samet: drives the green taxi, a sun bear', 'samet', TAXI_DRIVER, 'activities/samet-trip/cast.ts', 'sunbear', 'taxi-driver'),
+  person('taxi-driver-base', 'Sun bear · base', 'The taxi driver without his uniform', 'samet', { ...TAXI_DRIVER, outfit: undefined }, 'activities/samet-trip/cast.ts', undefined, 'taxi-driver'),
   person('beach-puppy', 'The beach puppy', 'Koh Samet: knows the way round the island, a cream beach dog in a pink bandana', 'samet', PUPPY, 'activities/samet-trip/cast.ts'),
   ...FIRE_DANCERS.map((look, i) => person(`fire-dancer-${i + 1}`, i ? 'Kae' : 'Tuk', i ? 'Koh Samet: a fire dancer on Sai Kaew, Tuk\'s little sister, a mint tokay gecko' : 'Koh Samet: a fire dancer on Sai Kaew, Kae\'s big brother, a blue tokay gecko', 'samet', look, 'activities/samet-trip/cast.ts', i ? 'kae' : 'tuk', 'fire-dancers')),
 ]
@@ -203,7 +204,7 @@ const CRITTER_INFO: Record<CritterId, { name: string; color: string; species: st
   kingfisher: { name: 'Kingfisher', color: '#3FA8F0', species: 'kingfisher' },
   porpoise: { name: 'Porpoise', color: '#A9B4CC', species: 'porpoise' },
 }
-const critters: CastEntry[] = CRITTERS.map((id) => ({ id, name: CRITTER_INFO[id].name, who: 'Phang Nga Bay sticker', group: 'critters', kind: 'critter', species: CRITTER_INFO[id].species, critter: id, src: 'activities/boat-trip/bay/critters.ts', color: CRITTER_INFO[id].color }))
+const critters: CastEntry[] = CRITTERS.map((id) => ({ id, name: CRITTER_INFO[id].name, who: 'Phang Nga Bay sticker', group: 'critters', kind: 'critter', species: CRITTER_INFO[id].species, critter: id, toyFace: isToyFace(id) ? id : undefined, src: 'activities/boat-trip/bay/critters.ts', color: CRITTER_INFO[id].color }))
 
 const canada: CastEntry[] = [
   person('maple', 'Maple', "Canada: the beaver who captains Maple's Team", 'canada', CANADA_LOOKS.maple, '../canada/characters/looks.ts', 'maple', 'beavers'),

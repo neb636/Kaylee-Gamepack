@@ -18,7 +18,7 @@ export const CHINA_COLORS = {
   monkeySkyShade: '#8CC8EE',
   monkeyBrown: '#6B2E12',
   monkeyBlush: '#FF9FA0',
-  // Ye Ye: the same monkey, old: paler, greyer gold, a paler face, a white beard and brows.
+  // Ye Ye: the same monkey, old: paler, greyer gold, a paler face, a white beard.
   oldFur: '#E8BC7C',
   oldShade: '#D5A564',
   oldCream: '#FFF2DE',
@@ -41,6 +41,9 @@ export const CHINA_COLORS = {
   ink: '#2E2233',
 } as const
 
+/** The Great Wall cast keeps its own snub-nosed faces and original rig proportions. */
+export const GOLDEN_MONKEY = { species: 'monkey', sculpted: false } as const
+
 const C = CHINA_COLORS
 
 export type ChinaFriend = 'houhou' | 'yeye' | 'baobao' | 'doudou'
@@ -48,10 +51,10 @@ export type ChinaFriend = 'houhou' | 'yeye' | 'baobao' | 'doudou'
 export const CHINA_LOOKS: Record<ChinaFriend, Look> = {
   /** Hou Hou: a cheeky little golden monkey boy, cream hands, feet and tummy. houhou.ts gives him his sky-blue face, snub
    *  nose, small golden ruff and tuft, smooth running legs, a long whippy tail and Ye Ye's lantern. */
-  houhou: { species: 'monkey', height: 0.92, fur: C.monkeyFur, light: C.monkeyCream, dark: C.monkeyBrown, ear: C.monkeyCream, eye: { brow: { style: 'bold', color: C.monkeyBrown, gap: 1.65, angle: 3, length: 0.99, thickness: 1.22, arch: 0.31, inner: 0.64 } } },
+  houhou: { ...GOLDEN_MONKEY, height: 0.92, fur: C.monkeyFur, light: C.monkeyCream, dark: C.monkeyBrown, ear: C.monkeyCream },
   /** Ye Ye: Hou Hou's great-grandpa, the wall-keeper: the same monkey, old and pale gold, a cane in one hand (the rig's
-   *  own, in his left), a little stooped. yeye.ts gives him his face, the long white beard, bushy brows and the lantern. */
-  yeye: { species: 'monkey', height: 1.0, chub: 1.06, fur: C.oldFur, light: C.oldCream, dark: C.monkeyBrown, ear: C.oldCream, extras: ['cane'], eye: { brow: { style: 'bushy', color: C.beard, thickness: 2.05, gap: 1.62, angle: -5, length: 1.31, arch: 0.36, peak: 0.42, hairs: 1, soft: 0.4 } } },
+   *  own, in his left), a little stooped. yeye.ts gives him his face, the long white beard and the lantern. */
+  yeye: { ...GOLDEN_MONKEY, height: 1.0, chub: 1.06, fur: C.oldFur, light: C.oldCream, dark: C.monkeyBrown, ear: C.oldCream, extras: ['cane'] },
   /** Bao Bao: a round baby panda girl with a big happy open mouth and lashes; friends.ts ties her pink bow on. */
   baobao: { species: 'panda', height: 0.8, chub: 1.22, fur: C.pandaCream, light: C.pandaFluff, dark: C.pandaDark, ear: C.pandaSoft, lashes: true, open: true },
   /** Dou Dou, the baby dragon who brings the mooncakes. */

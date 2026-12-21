@@ -8,6 +8,8 @@ import type { Bag } from '../../../../engine3d/dispose'
 import { blobShadow, merge, P, solid, type V3 } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
 import { buildMiniCar, buildScooter, buildTuktuk, type Local } from '../vehicles/locals'
+import type { FaceLife } from '../../../../engine3d/characters/face'
+import { seatedMacaque } from '../../characters/macaque'
 import { buildSongthaew } from '../vehicles/songthaew'
 import type { HeightField } from './build'
 import type { Road } from './road'
@@ -111,6 +113,7 @@ interface Flock {
 interface Monkey {
   root: Group
   arm: Group
+  life: FaceLife
   s: number
   /** The side with the rail (where it sits to start). */
   side: number
@@ -549,26 +552,14 @@ export class Traffic {
     // Watching her go by (and a spin when poked).
     const facing = Math.sign(m.lat) || m.side
     m.root.rotation.y = p.heading + (gap > 0 ? Math.PI : 0) + facing * 0.6 + m.hop * Math.PI * 2
-    m.arm.rotation.z = m.waved && gap > -25 ? -2.2 + Math.sin(t * 10) * 0.5 : -0.3
+    m.life.update(dt)
+    m.arm.rotation.z = m.waved && gap > -25 ? 1.32 + Math.sin(t * 10) * 0.26 : 0
   }
 
   private buildMonkey(s: number, side: number, bag: Bag): Monkey {
-    const root = new Group()
-    const C = '#B08A6E'
-    root.add(solid(merge([
-      P.sphere(0.28, C, { at: [0, 0.3, 0], scale: [1, 1.1, 0.9] }),
-      P.sphere(0.22, C, { at: [0, 0.72, 0.04] }),
-      P.sphere(0.15, '#F2D3C0', { at: [0, 0.68, 0.18], scale: [1.1, 0.8, 0.6] }),
-      ...[-1, 1].map((k) => P.sphere(0.08, '#F2D3C0', { at: [k * 0.22, 0.78, 0] })),
-      ...[-1, 1].map((k) => P.sphere(0.035, PAL.ink, { at: [k * 0.07, 0.76, 0.21] })),
-      P.torus(0.25, 0.04, C, { at: [0, 0.2, -0.3], rot: [0, Math.PI / 2, 0] }, Math.PI * 1.2),
-    ]), bag))
-    const arm = new Group()
-    arm.position.set(0.24, 0.42, 0)
-    arm.add(solid(P.capsule(0.06, 0.3, C, { at: [0, -0.2, 0] }), bag))
-    root.add(arm)
+    const { root, armR: arm, life } = seatedMacaque(bag, { height: 1.05, fur: '#B08A6E', light: '#F2D3C0', dark: '#724639', ear: '#EF9E8C' }, { shadow: false })
     this.root.add(root)
     const lat = side * (this.road.half + 0.55)
-    return { root, arm, s, side, lat, to: lat, base: 0.85, cool: 0, hop: 0, y: 0, vy: 0, waved: false }
+    return { root, arm, life, s, side, lat, to: lat, base: 0.85, cool: 0, hop: 0, y: 0, vy: 0, waved: false }
   }
 }
