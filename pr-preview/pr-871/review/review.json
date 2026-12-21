@@ -1,7 +1,7 @@
 {
   "title": "Thailand’s fox family",
   "checkIn": "fix",
-  "kaylee": "Joy, Gan and Ken share the village fox’s cream cheeks and dark ear tips. Only Joy goes without the raised muzzle. She keeps her eyes, eyebrows and long brown hair.",
+  "kaylee": "Joy has the village fox’s little cream muzzle and curved smile. Her cheeks and chin stay orange, with pink blush. Gan and Ken keep their wide cream patches.",
   "questions": [],
   "links": [
     {
@@ -29,9 +29,9 @@
   ],
   "pictures": [
     {
-      "title": "Joy with and without the raised muzzle",
-      "before": "pics/joy-raised.jpg",
-      "after": "pics/joy-after.jpg"
+      "title": "Joy in the previous preview and now",
+      "before": "pics/joy-previous.jpg",
+      "after": "pics/joy-orange.jpg"
     }
   ]
 }
