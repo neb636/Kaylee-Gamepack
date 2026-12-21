@@ -40,7 +40,7 @@ export const FOLK: Look[] = [
 ]
 /** The little ones riding pillion. */
 export const KIDS: Look[] = [
-  { species: 'monkey', height: 0.75, fur: '#D49A6A', light: '#FFEEDB', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'dress', color: '#FF9CC8' }, lashes: true, open: true },
+  { species: 'monkey', height: 0.75, fur: '#D49A6A', light: '#FFEEDB', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'dress', color: '#FF9CC8' }, open: true },
   { species: 'raccoon', height: 0.75, fur: '#B9B3C8', light: '#F8F5FC', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'tee', color: '#8FE3C8' }, open: true },
 ]
 

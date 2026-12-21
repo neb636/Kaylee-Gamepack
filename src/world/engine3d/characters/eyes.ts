@@ -18,7 +18,7 @@ import type { Bag } from '../dispose'
 import type { ExpressionPose } from './expressions'
 import { movingLids } from './lids'
 import { toonGradient } from '../toon'
-import { BROW_NUMBERS, BROW_STYLES, EYE_STYLES, isMacaque, isPandaCub, withEye, type BrowProps, type BrowStyle, type EyeProps, type Look, type Species } from './look'
+import { BROW_NUMBERS, BROW_STYLES, EYE_STYLES, isPandaCub, withEye, type BrowProps, type BrowStyle, type EyeProps, type Look, type Species } from './look'
 
 /** The eye's proportions (the standard eye; a look's `eye` props scale them, EyeProps), in eye half-heights (1: from the eye's middle to its top). Outer side at -x, the nose at +x. */
 export const EYE = {
@@ -165,8 +165,10 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   gecko: { color: '#C26A1A', width: 1, height: 0.92, iris: 1.04, irisX: 0.14, pupil: 0.74, irisY: -0.27, hood: 0.24, cheek: 0.12, tilt: 4, spacing: 1.18 },
   // Every elephant's (2026-12-11, lookEye, tuned on the vet's elephant patient): the brow color from its fur (elephantEye).
   elephant: { color: '#3A2418', width: 0.95, height: 0.95, iris: 0.89, irisX: 0.2, pupil: 0.58, irisY: -0.3, hood: 0, cheek: 0.14, tilt: 8, spacing: 0.92 },
-  // Original monkey shape, kept for the Great Wall's golden snub-nosed monkeys.
-  monkey: { color: '#4E3714', width: 0.9, height: 0.785, iris: 1, irisX: 0.6, pupil: 0.66, irisY: -0.12, hood: 0.2, cheek: 0.1, tilt: 0, spacing: 0.81 },
+  monkey: {
+    color: '#82491B', height: 0.835, width: 0.85, tilt: 3, spacing: 0.77, iris: 0.87, irisX: 0.2, irisY: -0.22,
+    pupil: 0.58, cheek: 0.16, hood: 0.06, rim: 0, lidLine: 0, shine: 0.65, y: 0.03,
+  },
 }
 
 /** Every bear's eyes (2026-12-13, matched to the user's picture of a brown bear cub, tuned in the lab on Moon):
@@ -188,14 +190,8 @@ export const DOG_BROW: Partial<BrowProps> = { style: 'swoop', angle: -7, gap: 1.
  *  from the fur (elephantEye). */
 export const ELEPHANT_BROW: Partial<BrowProps> = { style: 'line', gap: 1.35, angle: -5 }
 
-/** Nan's scooter rider, shared by all macaques. */
-const MACAQUE_EYE: Partial<EyeProps> = {
-  style: 'round', color: '#82491B', width: 0.89, height: 0.94, spacing: 0.84, iris: 0.97, irisX: 0.05,
-  pupil: 0.68, irisY: -0.23, hood: 0.17, cheek: 0.13, shine: 0.58, lashes: false, brow: null,
-}
-
-/** Soft brows on the original monkey head. */
-export const MONKEY_BROW: Partial<BrowProps> = { style: 'soft', gap: 1.2, thickness: 1, angle: -1, length: 0.8, arch: 0.25, soft: 0.6 }
+/** Shared with the bay macaque and Great Wall runner, whose heads are built outside the rig. */
+export const MONKEY_EYE: Partial<EyeProps> = { style: 'round', ...ROUND_EYE.monkey, lashes: false, brow: null }
 
 /** Every raccoon's eyes (2026-12-11, matched to the user's two reference raccoons): round and big, a near-black brown
  *  iris that is mostly pupil, looking a little down, with white round its sides, a big shine, no lashes, and no painted
@@ -241,7 +237,7 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   dragon: ({ fur }) => ({ style: 'round', brow: { style: 'bold', color: coatBrow(fur), gap: 1.42, angle: 5, length: 0.94, thickness: 1.18, arch: 0.32, inner: 0.36, outer: 0.24 } }),
   puppy: (look) => dogEye(look.fur),
   elephant: (look) => elephantEye(look.fur),
-  monkey: (look) => isMacaque(look) ? MACAQUE_EYE : monkeyEye(look.fur),
+  monkey: () => MONKEY_EYE,
   raccoon: () => RACCOON_EYE,
 }
 
@@ -261,19 +257,6 @@ export const GECKO_BROW: Partial<BrowProps> = { style: 'soft', gap: 0.3, angle: 
 export function geckoEye(fur: string): Partial<EyeProps> {
   const [h, s, l] = hsl(fur)
   return { style: 'round', brow: { ...GECKO_BROW, color: hslHex(h, s * 0.72, l * 0.8) } }
-}
-
-/** A monkey's eyes in its own colors: the iris a dark olive brown a little yellower than the fur, the brows the fur a
- *  shade darker (the coach's fur #C08A5E gives about the reference's iris #4E3714 and a brow #9A6A48); grey fur keeps
- *  the coach's iris. */
-export function monkeyEye(fur: string): Partial<EyeProps> {
-  const n = parseInt(fur.slice(1), 16)
-  const rgb = [n >> 16, (n >> 8) & 255, n & 255]
-  const [h, s, l] = hsl(fur)
-  const chroma = (Math.max(...rgb) - Math.min(...rgb)) / 255
-  const color = chroma > 0.15 ? hslHex(h + 9, 0.59, 0.19) : '#4E3714'
-  const brow = hslHex(h - 2, Math.min(0.45, s * 0.82), Math.min(0.46, l * 0.79))
-  return { style: 'round', color, lashes: false, brow: { ...MONKEY_BROW, color: brow } }
 }
 
 /** An elephant's eyes in its own colors: the dark brown iris on every elephant (lilac, blue, grey or pink, it reads on

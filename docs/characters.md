@@ -97,8 +97,8 @@ pose (lean, settle); never jump between poses in one frame.
   `fur` for the coat, `light` for the heart-shaped face, belly and paws, `ear` for the cupped ears and `dark` for
   the nostrils and smile. Add an `outfit` or use the bare coat and curled tail. Use `open: true` for a grin.
   The road, climbing wall, Railay map and Koh Samet use `seatedMacaque` in `thailand/characters/macaque.ts`.
-  The bay macaque keeps its own model and ink eyes in `boat-trip/bay/critters.ts`, including in the boat race.
-  Spread `GOLDEN_MONKEY` for China’s golden snub-nosed monkeys to keep their original proportions and eyes.
+  The bay macaque keeps its own seated model in `boat-trip/bay/critters.ts`, including in the boat race.
+  Spread `GOLDEN_MONKEY` for China’s golden snub-nosed monkeys to keep their original proportions.
 - **Curly is the default 3D panda** (`panda.ts`). Set `species: 'panda'` on a look for the
   wide cheeks, brown eyes, cupped ears, shoulder band and paws on hip pivots. Use `fur` for the coat, `light` for
   the muzzle, belly and tail, `dark` for the patches and limbs, and `ear` for the inner ears. Leave out `outfit` to
@@ -200,7 +200,7 @@ pose (lean, settle); never jump between poses in one frame.
     after adding the head's solids and before attaching moving parts. It returns the group to blink. Pass the lab's
     eye overrides through the real builder. The lab's Face camera uses the eye positions even on a long-necked bird.
     See `docs/3d-models.md` for the three unicorns. **These keep their own simple ink eyes** (the user's
-    pick, 2026-12-12): the bay's nine stickers, Jip, Nari, the seals, skuas and humpback of Penguin Slide, and Canada's
+    pick, 2026-12-12): the bay's stickers except the macaque, Jip, Nari, the seals, skuas and humpback of Penguin Slide, and Canada's
     deer, bison, beluga and orca. Don't move them to `toyEyes`.
   - **Buffalo default to Uncle Bird's eyes, or BB's on a look with `lashes`** (2026-12-12, the user's pick): painted,
     with `BUFFALO_EYE` and `BUFFALO_LASH_EYE` in `eyes.ts`. The three calf coats set their own round eyes.
@@ -218,8 +218,9 @@ pose (lean, settle); never jump between poses in one frame.
     (2026-12-12, from the user's elephant picture). The shape
     is `ROUND_EYE.elephant`, the brows `ELEPHANT_BROW`, the brow color from the fur (`elephantEye`). Baan Chang's
     hand-built elephants (`chang/elephant.ts`) use the same starting props with small individual adjustments.
-  - **Monkeys** get the scooter rider’s round brown eyes without painted brows (`MACAQUE_EYE`).
-    China’s golden monkeys keep the earlier `monkeyEye` settings and their own facial details.
+  - **All 3D monkeys** share `MONKEY_EYE` in `eyes.ts`, including Hou Hou and the bay macaque through
+    `toyEyes.ts`. Keep the round brown eyes free of brows and lashes, and the blushed cheeks free of speckles.
+    New monkey looks inherit the preset automatically.
   - **Every moose has Monty's eyes, every pelican the captain's and every hornbill Aunt Sri's, with no `eye` of their
     own** (2026-12-13, the user's numbers from the lab): `ROUND_EYE.moose`, `.pelican` and `.hornbill`, the brows in
     `EYE_FOR`.

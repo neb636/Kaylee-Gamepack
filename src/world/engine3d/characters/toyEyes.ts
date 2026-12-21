@@ -2,7 +2,7 @@
 // Each builder supplies only where the face is and which pair to wear. The lab reads these same starting props.
 import { Group, Mesh, type BufferGeometry } from 'three'
 import type { Bag } from '../dispose'
-import { addEyes, elephantEye, eyeProps, ROUND_EYE } from './eyes'
+import { addEyes, elephantEye, eyeProps, MONKEY_EYE, ROUND_EYE } from './eyes'
 import { withEye, type EyeProps } from './look'
 
 export type EyePatch = Partial<EyeProps>
@@ -11,9 +11,11 @@ const elephant = (hide: string) => ({ ...ROUND_EYE.elephant, ...elephantEye(hide
 const goose = { color: '#825126', iris: 0.94, irisX: 0.42, irisY: -0.17, pupil: 0.57 }
 
 /** Hand-built characters start from the round style. These keys also identify them in the character lab. The animals
- *  that aren't here (the bay's stickers, Jip, the seals, skuas and whales, the deer and the bison) keep their own simple
+ *  that aren't here (the bay's other stickers, Jip, the seals, skuas and whales, the deer and the bison) keep their own simple
  *  ink eyes, the user's pick (2026-12-12). */
 const pairs = {
+  macaque: MONKEY_EYE,
+  houhou: MONKEY_EYE,
   mali: { ...elephant('#B9B2BD'), hood: 0.16 },
   khanom: { ...elephant('#C7C0CA'), height: 1.01, pupil: 0.66, cheek: 0.21 },
   lamyai: { ...elephant('#C0B8C3'), tilt: 11, cheek: 0.23 },

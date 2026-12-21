@@ -1,6 +1,6 @@
 // Macaques, from Nan's scooter rider. Head coordinates are in skull radii, the body in heights.
 import { CatmullRomCurve3, Color, MathUtils, Vector3 } from 'three'
-import { P, sculpt, tint, type V3 } from '../geo'
+import { sculpt, tint, type V3 } from '../geo'
 import type { SpeciesKit } from './kit'
 import type { Look } from './look'
 import { skin } from './otter'
@@ -90,11 +90,6 @@ const head: SpeciesKit['head'] = (look, { R, headY }) => {
     const y = p.y * 0.025 - 0.244 + (s * x - 0.071) * 0.42 - 0.009 * p.x ** 2
     p.set(x, y, front(x, y) + 0.011 * p.z)
   }))
-  if (look.blush !== false) {
-    for (const s of [-1, 1]) for (const [x, y, r] of [[0.49, -0.301, 0.009], [0.544, -0.337, 0.011], [0.586, -0.281, 0.008]]) {
-      plain.push(P.sphere(r, '#E58172', { at: [s * x, y, front(x, y)] }, 10))
-    }
-  }
   for (const g of [...outlined, ...plain]) g.scale(R, R, R).translate(0, headY, 0)
   const lip = -0.47
   const z = front(0, lip)

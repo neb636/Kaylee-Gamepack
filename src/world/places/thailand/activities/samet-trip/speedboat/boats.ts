@@ -145,7 +145,7 @@ export function buildBoat(bag: Bag, stripe: string = PAL.hotpink) {
 export const SEA_FOLK: Look[] = [
   { species: 'otter', height: 1.05, fur: '#B8805A', light: '#FBE9D0', dark: '#5E3A30', paws: '#8C5A40', ear: '#E8A58E', outfit: { kind: 'tee', color: '#FF9AC8', shorts: '#6FD6CE' }, extras: ['sunhat'], lashes: true },
   { species: 'raccoon', height: 1.05, fur: '#A9A3B8', light: '#F4F0FA', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'shirt', color: '#8FD3FF' }, extras: ['sunglasses'], open: true },
-  { species: 'monkey', height: 1.0, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'dress', color: '#FFE07A' }, lashes: true, open: true },
+  { species: 'monkey', height: 1.0, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'dress', color: '#FFE07A' }, open: true },
   { species: 'beaver', height: 1.1, chub: 1.15, fur: '#9C6B4E', light: '#F6DCC0', dark: '#5E3E30', ear: '#FFC2B0', outfit: { kind: 'polo', color: '#9EE6B8' }, extras: ['cap'], open: true },
   { species: 'fox', sculpted: true, height: 1.0, fur: '#F29A5C', light: '#FFF1E0', dark: '#6E4A3A', ear: '#FFC2B0', outfit: { kind: 'blouse', color: '#C9B5F7' }, extras: ['sunglasses'], eye: { height: 0.71, width: 0.85, tilt: 4, brow: { gap: 1.8 } }, open: true },
   { species: 'gecko', height: 1.0, fur: '#9BDB8A', light: '#E8F8D8', dark: '#5AA06A', ear: '#FFD48A', outfit: { kind: 'tee', color: '#FFB36B' }, open: true },

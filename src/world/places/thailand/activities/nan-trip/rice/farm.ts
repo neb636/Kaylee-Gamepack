@@ -678,10 +678,9 @@ function buildDuck(bag: Bag) {
   return root
 }
 
-/** Lung Kham, the farmer (not family: the farm's uncle, like the mushroom aunty): an old monkey, a little grey, with
- *  kind heavy eyelids, in the indigo mor hom shirt
- *  and trousers northern farmers wear and a red checked pakama tied round his waist. */
-export const LUNG: Look = { species: 'monkey', height: 1.22, chub: 1.08, fur: '#9A8070', light: '#EED8BF', dark: '#6E5646', ear: '#EDB2A2', outfit: { kind: 'shirt', color: '#43549E', shorts: '#2E3A72' }, extras: ['lids', 'pakama'] }
+/** Lung Kham, the farmer (not family: the farm's uncle, like the mushroom aunty): an old monkey, a little grey,
+ *  in the indigo mor hom shirt and trousers northern farmers wear and a red checked pakama tied round his waist. */
+export const LUNG: Look = { species: 'monkey', height: 1.22, chub: 1.08, fur: '#9A8070', light: '#EED8BF', dark: '#6E5646', ear: '#EDB2A2', outfit: { kind: 'shirt', color: '#43549E', shorts: '#2E3A72' }, extras: ['pakama'] }
 
 /** Lung's ngob: plain, with a coloured band (Kaylee's has a pink band and a flower), sitting straight on his head.
  *  His new one has a sunny yellow band; his old one (the mint band) is Jip's nest now (story.ts). */

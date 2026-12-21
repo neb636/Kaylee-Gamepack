@@ -3,8 +3,9 @@
 // on the wall the run pose takes over, eased in and out: a real run (knees up, the free arm pumping, the lantern held
 // out), jumps that tuck and reach, a forward flip, a somersault roll, a lean into each lane hop, a trip and a bonk,
 // a look back over his shoulder, and hanging one-handed from the dragon kite. Over all of it, his own life: the tail
-// waves and curls, the crest of fur lags and bounces, the ears flick, the brows move with his eyes, and the lantern
+// waves and curls, the crest of fur lags and bounces, the ears flick, and the lantern
 // swings on its cord from the tip of its stick.
+import type { EyePatch } from '../../../../../engine3d/characters/toyEyes'
 import { aperture, setLids } from '../../../../../engine3d/characters/blink'
 import { Euler, Group, Quaternion, Vector3 } from 'three'
 import { bell, clamp, damp, lerp, smooth, smoothstep } from '../../../../../../sdk'
@@ -103,7 +104,7 @@ export class HouHou {
   private bobInit = false
   private flameK = 1
 
-  constructor(bag: Bag, opts: { scarf?: boolean } = {}) {
+  constructor(bag: Bag, opts: { scarf?: boolean; eye?: EyePatch } = {}) {
     this.b = buildBody(bag, opts)
     this.actor = new FilmActor({ ...GOLDEN_MONKEY, height: this.b.rig.height, fur: COL.gold, light: COL.cream, dark: COL.goldDeep }, bag, { voice: 'houhou', rig: this.b.rig })
     this.root = this.actor.root
@@ -264,7 +265,7 @@ export class HouHou {
     h.y += p.lookBack * 1.25 * this.wRun - 0.6 * gather + 0.52 * cut
     h.z += Math.sin(t * 9) * 0.12 * bonk * (1 - hitK)
     b.spin.rotation.y += p.lookBack * 0.35 * this.wRun
-    // Sad (the film actor droops him): big wet eyes rather than narrowed ones, and the brows' inner ends up.
+    // Sad (the film actor droops him): keep his eyes wide.
     const sad = clamp(r.body.rotation.x / 0.12, 0, 1)
     if (sad > 0.01) setLids(r.eyes, Math.min(1, aperture(r.eyes) / Math.max(0.5, 1 - 0.5 * sad)))
     // A bonk squeezes his eyes shut for a moment.
@@ -273,11 +274,6 @@ export class HouHou {
     const laughing = r.mouth.scale.x > 1.08 && aperture(r.eyes) < 0.6
     r.eyes.visible = !laughing
     b.head.happy.visible = laughing
-    // The brows go with the eyes: up in surprise, down in a squeeze, tilted up in the middle when sad.
-    const ey = laughing ? 1 : aperture(r.eyes)
-    b.head.brows.position.y = clamp((ey - 1) * 0.05, -0.012, 0.016) + (wk > 0.5 ? 0.006 : 0) + sad * 0.008
-    b.head.browPair[0].rotation.z = 0.38 * sad - 0.25 * bonk
-    b.head.browPair[1].rotation.z = -0.38 * sad + 0.25 * bonk
 
     // The crest lags the head's ups and downs; the ears flick now and then and bounce on landings.
     const headY = r.head.getWorldPosition(tmpB).y

@@ -1,6 +1,6 @@
 // Hand-built parts for the Great Wall's cast that the chibi rig has no shape for (engine3d/characters/animal.ts):
-// a monkey's face and head (`monkeyHead`: the sky-blue mask in a cream ring, the snub nose on a cream muzzle, brown
-// brows, drawn from the 2D puppet's own shapes in puppets/HouHou.tsx and lying flush on a wide head; Ye Ye wears it,
+// a monkey's face and head (`monkeyHead`: the sky-blue mask in a cream ring, the snub nose on a cream muzzle,
+// drawn from the 2D puppet's own shapes in puppets/HouHou.tsx and lying flush on a wide head; Ye Ye wears it,
 // yeye.ts), fur tufts (`tuftAt`: Ye Ye's beard and whiskers), Ye Ye's red paper lantern on its stick (`Lantern`: it
 // swings on a real pendulum and glows with the flame), and a tail as one smooth tube (`Tail` on a `Hose`: Feng Feng's
 // wisp, gust.ts).
