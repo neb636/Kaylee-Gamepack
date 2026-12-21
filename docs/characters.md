@@ -122,6 +122,10 @@ pose (lean, settle); never jump between poses in one frame.
   `light` for the blaze and bib, `dark` for hooves, `ear` and `mane`). The legs pivot at the hips. Omit `outfit` for
   the bare foal. Tops and sleeves are separate meshes, and the mane tucks under hats. Set `open: true` for a grin
   that moves with the voice. The clinic fits its mud, ear targets, cheek glow and bow in `vet/patient.ts`.
+- **The vet’s baby elephant** uses `species: 'elephant', sculpted: true` (`elephant.ts`). The Krabi map pin
+  shares that look. The ears use `ear` for the pink inside, `dark` colors the forelock and tail tuft, and `light`
+  colors the tummy and nails. Keep the trunk tip aligned with the nose target and sniffle in `vet/patient.ts`.
+  Other elephants keep their existing builds.
 - **The otter is a whole build too** (`otter.ts`, 2026-12-13, from the user's reference otter): a round head on a
   thick neck with a cream mask and fine white whiskers, a pear body with a cream chest and tummy, arms ending in mitten paws, bare
   feet and a sweeping tail. Ollie shares this build with a short swimming tail. The base coat uses the
@@ -137,7 +141,7 @@ pose (lean, settle); never jump between poses in one frame.
   one file (`frame`, `body`, `arm`, `leg`, `head`, and what is special about it: fitted clothes, the slope of its
   muzzle, how its mouth moves with the voice, a wave clear of wide cheeks), export them as a `SpeciesKit` at the
   bottom and add one line to `kitFor` in `characters/kits.ts`. Don't add a species flag to `buildAnimal`: it asks the
-  kit for each piece. The tiger, dragon, panda cub, puppy, buffalo calf, pony and hen are kits; `kits.ts` is also the
+  kit for each piece. The tiger, dragon, panda cub, puppy, buffalo calf, baby elephant, pony and hen are kits; `kits.ts` is also the
   one place that says what `sculpted` picks. The older whole builds (otter, pelican, hornbill, gecko, tortoise) are
   still wired into `buildAnimal` by hand: leave them unless one of them needs work.
 - **Changed anything in `engine3d/characters/`? Prove nobody moved**: `node scripts/qa-rig-snapshot.mjs

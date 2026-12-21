@@ -216,6 +216,7 @@ export interface Look {
    *  plates, a plastron, flippers, pebbly scales), under the rig's own clothes; without it, the plain tortoise
    *  (Grandma Taeng).
    *  A buffalo with it uses the water buffalo calf (buffaloCalf.ts). Its outfit is separate.
+   *  An elephant with it uses the vet's baby elephant (elephant.ts).
    *  Monkeys default to the scooter rider in monkey.ts. China's golden snub-nosed monkeys set this to false.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
