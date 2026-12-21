@@ -103,7 +103,7 @@ pose (lean, settle); never jump between poses in one frame.
   and add a height, for example `{ ...PUPPIES.cream, height: 1 }`. Add clothes and accessories per character.
   - `PUPPIES.patch` is Hall kid 1. The default patch over one eye matches the ears.
   - `PUPPIES.cream` gives Tofu and the barber's customer peach ears and a plain cream face.
-  - `PUPPIES.blaze` gives the vet patient and the Nan spectator a tan coat, white blaze and blue eyes.
+  - `PUPPIES.blaze` gives the vet patient and the Nan spectator a tan coat and white blaze, with Hall kid 1's brown eyes.
   - `puppyMarking` controls the face paint only. The three coats share the same rig and grin.
 - **Scooter rider 1 is the default 3D monkey** (`monkey.ts`). Set `species: 'monkey'` and choose a height,
   `fur` for the coat, `light` for the heart-shaped face, belly and paws, `ear` for the cupped ears and `dark` for

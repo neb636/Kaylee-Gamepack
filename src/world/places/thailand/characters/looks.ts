@@ -49,7 +49,6 @@ export const PUPPIES = {
   },
   blaze: {
     species: 'puppy', puppyMarking: 'blaze', fur: '#E2A272', light: '#F6ECE3', dark: '#1E1311', ear: '#AC6B45', open: true,
-    eye: { color: '#337CB3' },
   },
 } satisfies Record<string, Omit<Look, 'height'>>
 
