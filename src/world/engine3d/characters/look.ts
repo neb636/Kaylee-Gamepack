@@ -185,6 +185,8 @@ export interface Look {
   mane?: string[]
   /** A sculpted buffalo's horns and hair. A contrasting patch wraps around one eye and colors both ears. */
   calfCoat?: { horns: string; tuft: string; patch?: string }
+  /** Hall kid 1's single eye patch by default. A blaze runs from the crown to the white muzzle. */
+  puppyMarking?: 'patch' | 'plain' | 'blaze'
   /** A hen's wing and tail colors, from shoulder to flight feathers. Defaults to the body colors. */
   plumage?: [string, string, string]
   /** Unicorn mane length: short (Dad), to the shoulders, or long and flowing (Mom). */
@@ -214,7 +216,6 @@ export interface Look {
    *  plates, a plastron, flippers, pebbly scales), under the rig's own clothes; without it, the plain tortoise
    *  (Grandma Taeng).
    *  A buffalo with it uses the water buffalo calf (buffaloCalf.ts). Its outfit is separate.
-   *  A puppy with it uses the floppy-eared pup in puppy.ts. Its ears and eye patch share the ear color.
    *  Monkeys default to the scooter rider in monkey.ts. China's golden snub-nosed monkeys set this to false.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean

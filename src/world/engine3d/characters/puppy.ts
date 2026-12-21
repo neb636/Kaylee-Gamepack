@@ -6,6 +6,7 @@ import type { Frame } from './animal'
 import type { EyeProps, Look } from './look'
 import { skin } from './otter'
 import { ARM_ANGLE } from './roundBody'
+import { roundClothes } from './roundCoat'
 import type { SpeciesKit } from './kit'
 
 const { smoothstep } = MathUtils
@@ -76,14 +77,22 @@ function smile(open: boolean) {
   return { rest, lip, z }
 }
 
+// A narrow stripe between the eyes widens over the crown and flows into the pale cheeks.
+function blaze(x: number, y: number, z: number) {
+  const stripe = 0.13 + 0.14 * smoothstep(y, 0.12, 0.95)
+  const bridge = 1 - smoothstep(Math.abs(x), stripe - 0.05, stripe + 0.05)
+  const cheeks = 1 - smoothstep(y + 0.08 * bell((Math.abs(x) - 0.43) / 0.28), -0.22, -0.11)
+  return Math.max(bridge, cheeks) * smoothstep(z, -0.16, 0.42)
+}
+
 export function puppyHead(look: Look, { R, headY }: Frame) {
-  const { fur, light, ear = fur, dark } = look
+  const { fur, light, ear = fur, dark, puppyMarking = 'patch' } = look
   // Aim the latitude rings at the patch, with one narrow band of blended fur
   // along its edge. Wrap the inner corner of the eye and lean out above the brow.
   const turn = new Euler(Math.PI / 2 - 0.163, 0.496, 0, 'YXZ')
   const marking: number[] = []
   const skull = sculpt(fur, 96, (p) => {
-    marking.push(smoothstep(p.y, 0.893, 0.931))
+    if (puppyMarking === 'patch') marking.push(smoothstep(p.y, 0.893, 0.931))
     p.x = 0.97 * p.x - 0.156 * p.z
     p.normalize().applyEuler(turn)
     p.y *= 0.97
@@ -97,15 +106,15 @@ export function puppyHead(look: Look, { R, headY }: Frame) {
     const face = smoothstep(z, 0.12, 0.68)
     const blush = look.blush === false ? 0 : bell((Math.abs(x) - 0.64) / 0.192) * bell((y + 0.273) / 0.124)
     const shadow = bell((Math.abs(x) - 0.976) / 0.156) * bell((y - 0.23) / 0.45)
-    return new Color(fur).lerp(cream, face * 0.73)
-      .lerp(caramel, 0.9 * marking[i])
-      .lerp(rose, face * 0.72 * blush).multiplyScalar(1 - 0.32 * shadow)
+    const coat = new Color(fur).lerp(cream, puppyMarking === 'blaze' ? blaze(x, y, z) : face * 0.73)
+    if (puppyMarking === 'patch') coat.lerp(caramel, 0.9 * marking[i])
+    return coat.lerp(rose, face * 0.72 * blush).multiplyScalar(1 - 0.32 * shadow)
   })
   const head = [skull, floppyEar(ear, -1), floppyEar(ear, 1)]
 
   // A pair of wisps combed up from the crown.
   for (const [x, lift, lean] of [[-0.125, 0.165, 0.228], [0.068, 0.097, 0.164]]) {
-    head.push(sculpt(fur, 28, (p) => {
+    head.push(sculpt(puppyMarking === 'blaze' ? light : fur, 28, (p) => {
       const t = (p.y + 1) / 2
       const w = 0.182 * (1.25 - t)
       p.set(x + lean * t * t + w * p.x, 0.862 + (0.108 + lift) * t - 0.048 * t ** 6, 0.112 + 1.34 * w * p.z - 0.169 * t)
@@ -213,6 +222,17 @@ export const puppyKit: SpeciesKit = {
     return { outlined: [b.body], tail: b.tail, tailRoot: b.tailRoot }
   },
   arm: (look, s) => ({ outlined: [puppyArm(look, s)] }),
+  // The puppy's belly is wider than the standard coat. Keep the sleeves on the shoulder pivots.
+  clothes: {
+    ...roundClothes('puppy'),
+    scale: { top: [1.22, 1, 1.22], sleeve: 1.04 },
+    scarf(color, H, round) {
+      return [
+        P.torus(0.171, 0.037, color, { at: [0, 0.496, 0.007], rot: [1.71, 0, 0] }),
+        P.rbox(0.072, 0.17, 0.035, 0.016, color, { at: [0.066, 0.396, 0.179], rot: [-0.17, 0.32, -0.19] }),
+      ].map(part => part.scale(H * round[0], H, H * round[2]))
+    },
+  },
   leg(look, s) {
     const { parts, pivot } = puppyLeg(look, s)
     return { outlined: parts, pivot }

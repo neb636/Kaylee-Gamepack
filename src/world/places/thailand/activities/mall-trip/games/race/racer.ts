@@ -9,7 +9,7 @@ import { buildAnimal, Wind, type Rig } from '../../../../../../engine3d/characte
 import { familyRig } from '../../../../characters/member'
 import { Dress } from '../../../../characters/avatar'
 import { FaceLife } from '../../../../../../engine3d/characters/face'
-import { TIGER, type Look } from '../../../../characters/looks'
+import { PUPPIES, TIGER, type Look } from '../../../../characters/looks'
 import { buildModelRig, kayleeModel } from '../../../../characters/model'
 import { currentLook } from '../../../../characters/style'
 import type { Bag } from '../../../../../../engine3d/dispose'
@@ -18,15 +18,7 @@ import type { RacerId } from './layout'
 
 /** The puppy and tiger racing beside her also play in the hall. */
 export const KID_LOOKS: Record<'kidA' | 'kidB', Look> = {
-  kidA: {
-    species: 'puppy', sculpted: true, height: 1.05, open: true,
-    fur: '#FFE5C5', light: '#FFFAEC', dark: '#392526', ear: '#BD7140',
-    eye: {
-      style: 'round', color: '#572816', width: 1.025, height: 1, spacing: 1, iris: 0.95, pupil: 0.69,
-      irisX: 0.17, irisY: -0.23, hood: 0.07, cheek: 0.18, tilt: 4, shine: 0.52, lidLine: 0.31,
-      brow: { style: 'comma', color: '#623520', angle: -10, length: 0.86, gap: 2.2, arch: 0.12, inner: 0.9, outer: 0.46 },
-    },
-  },
+  kidA: { ...PUPPIES.patch, height: 1.05 },
   kidB: { ...TIGER, height: 1.1, outfit: { kind: 'dress', color: '#FBEA9A' }, lashes: true },
 }
 

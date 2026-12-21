@@ -137,8 +137,11 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
   // Shared by the Great Wall tortoise and Taeng, based on the lab's amber eyes.
   tortoise: { color: '#D9781E', width: 1.05, height: 0.885, iris: 0.945, irisX: 0.22, pupil: 0.7, irisY: -0.16, hood: 0.1, cheek: 0.12, tilt: 9, spacing: 0.91, y: 0.03, lashCount: 3, lashLength: 0.7, lidLine: 0.5, rim: 0.1, shine: 0.68, lidShow: 0.15 },
   dragon: { color: '#914715', width: 0.964, height: 1.076, iris: 0.862, irisX: 0.06, pupil: 0.75, irisY: -0.3, hood: 0.12, cheek: 0.28, tilt: 4, lidLine: 0.48, shine: 0.45 },
-  // Every dog's (2026-12-11, lookEye, tuned on the barber's spiky-hair pup): the iris and brow colors from its fur (dogEye).
-  puppy: { color: '#6B3A1E', width: 0.85, height: 0.785, iris: 1.04, irisX: 0.15, pupil: 0.52, irisY: -0.28, hood: 0.2, cheek: 0, tilt: 11, spacing: 0.83 },
+  // Hall kid 1's eyes. A coat can change just the iris color.
+  puppy: {
+    color: '#572816', width: 1.025, height: 1, spacing: 1, iris: 0.95, pupil: 0.69,
+    irisX: 0.17, irisY: -0.23, hood: 0.07, cheek: 0.18, tilt: 4, shine: 0.52, lidLine: 0.31,
+  },
   // A small button eye in a large patch. The sculpted cub has its own iris and rim below.
   panda: { color: '#33201A', width: 0.8, height: 0.8, iris: 1.2, irisX: 1, pupil: 0.72, irisY: -0.15, hood: 0, cheek: 0, tilt: 0, spacing: 0.94, y: -0.02, patch: 1.25 },
   // Every bear's, polar bears too (2026-12-13, lookEye, from the user's picture of a brown bear cub): smallish, close
@@ -179,10 +182,7 @@ export const ROUND_EYE: Partial<Record<Species, Partial<EyeProps>>> = {
  *  go over all of it. The shape is ROUND_EYE.bear. */
 export const BEAR_BROW: Partial<BrowProps> = { style: 'soft', angle: -9, gap: 1.5, length: 0.9, thickness: 2.1, arch: 0.36, soft: 0.45, hairs: 0.5 }
 
-/** Every dog's eyes (2026-12-11, the user's pick, tuned in the lab on the barber's spiky-hair pup): round, small and
- *  low, the iris looking a little down, no lashes, swoop brows (the user's golden dog picture). Like the bears', every puppy look gets them with
- *  no `eye` props of its own (lookEye); the shape is ROUND_EYE.puppy, the colors from the fur (dogEye). */
-export const DOG_BROW: Partial<BrowProps> = { style: 'swoop', angle: -7, gap: 1.1 }
+export const DOG_BROW: Partial<BrowProps> = { style: 'comma', color: '#623520', angle: -10, length: 0.86, gap: 2.2, arch: 0.12, inner: 0.9, outer: 0.46 }
 
 /** Every elephant's eyes (2026-12-11, the user's pick, tuned in the lab on the vet's elephant patient): round, the
  *  iris dark brown and looking a little down, a touch of cheek, no lashes, fine line brows set high (the user's elephant picture). Like the bears', every
@@ -235,7 +235,7 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   bear: ({ fur }) => withEye(bearEye(fur), { irisX: 0, irisY: -0.16, cheek: 0, rim: 0.32, brow: { gap: 2.2, length: 1.01, inner: 0.9, soft: 0.12, hairs: 0 } }),
   polarbear: (look) => bearEye(look.fur),
   dragon: ({ fur }) => ({ style: 'round', brow: { style: 'bold', color: coatBrow(fur), gap: 1.42, angle: 5, length: 0.94, thickness: 1.18, arch: 0.32, inner: 0.36, outer: 0.24 } }),
-  puppy: (look) => dogEye(look.fur),
+  puppy: () => ({ style: 'round', brow: DOG_BROW }),
   elephant: (look) => elephantEye(look.fur),
   monkey: () => MONKEY_EYE,
   raccoon: () => RACCOON_EYE,
@@ -266,19 +266,6 @@ export function elephantEye(fur: string): Partial<EyeProps> {
   const [h, s] = hsl(fur)
   const brow = hslHex(h + 20, Math.min(0.2, s * 0.5), 0.24)
   return { style: 'round', color: '#3A2418', lashes: false, brow: { ...ELEPHANT_BROW, color: brow } }
-}
-
-/** A dog's eyes in its own colors: the brows its fur's hue, muted and darker; the iris a warm brown a little redder
- *  than the fur (the spiky pup's fur #F2D3A8 gives the user's picks, brow #A9855B and iris #6B3A1E); grey or white fur
- *  keeps that brown iris. */
-export function dogEye(fur: string): Partial<EyeProps> {
-  const n = parseInt(fur.slice(1), 16)
-  const rgb = [n >> 16, (n >> 8) & 255, n & 255]
-  const [h, s, l] = hsl(fur)
-  const chroma = (Math.max(...rgb) - Math.min(...rgb)) / 255
-  const color = chroma > 0.15 ? hslHex(h - 13, Math.min(0.62, s * 0.75), 0.27) : '#6B3A1E'
-  const brow = hslHex(h - 3, Math.min(0.5, s * 0.42), Math.max(0.22, l * 0.64))
-  return { style: 'round', color, lashes: false, brow: { ...DOG_BROW, color: brow } }
 }
 
 /** A bear's eyes in its own colors: the brows its fur a shade darker (on pale fur, dark enough to show), the iris a

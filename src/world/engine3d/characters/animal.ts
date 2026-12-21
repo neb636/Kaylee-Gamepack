@@ -183,7 +183,7 @@ function frameOf(look: Look, eye = eyeProps(lookEye(look), look.species)): Frame
   const bird = look.species === 'hornbill' || look.species === 'tern'
   /** The sculpted gecko (gecko.ts): a whole build of its own, like the pelican. */
   const lizard = look.species === 'gecko' && !!look.sculpted
-  const R = (pelican ? PELICAN.R : otter ? OTTER.R : lizard ? GECKO.R : penguin ? 0.27 : look.species === 'panda' || look.species === 'elephant' || look.species === 'polarbear' || look.species === 'beaver' || look.species === 'moose' || look.species === 'raccoon' ? 0.26 : bird ? 0.22 : look.species === 'puppy' || look.species === 'tortoise' ? 0.25 : 0.24) * H
+  const R = (pelican ? PELICAN.R : otter ? OTTER.R : lizard ? GECKO.R : penguin ? 0.27 : look.species === 'panda' || look.species === 'elephant' || look.species === 'polarbear' || look.species === 'beaver' || look.species === 'moose' || look.species === 'raccoon' ? 0.26 : bird ? 0.22 : look.species === 'tortoise' ? 0.25 : 0.24) * H
   const c = look.chub ?? 1
   // (A pelican's head is high on its neck: the pivot is the neck's bottom.)
   // (An otter's is round on a thick neck: otter.ts.)
@@ -512,7 +512,6 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     buildLeg = roundCoat.leg
     cut = roundClothes(look.species)
     torso.push(...roundCoat.body(look, round).outlined)
-    if (look.species === 'puppy' && !look.outfit) torsoPlain.push(bellyPatch(H, round, look.light, 0.456, 0.076, 0.087))
     if (look.species === 'beaver' && !look.outfit) torsoPlain.push(bellyPatch(H, round, look.light, 0.314, 0.10, 0.111))
     if (look.species === 'raccoon' && !look.outfit) torsoPlain.push(bellyPatch(H, round, look.light, 0.33, 0.098, 0.15))
     if (look.species === 'buffalo' && !look.outfit) torsoPlain.push(bellyPatch(H, round, look.light, 0.27, 0.11, 0.121))
@@ -787,20 +786,6 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       tail.push(P.capsule(0.018 * H, 0.12 * H, look.fur, { at: [0, 0.2 * H, -0.19 * H * round[2]], rot: [0.5, 0, 0] }))
       tail.push(P.sphere(0.035 * H, look.dark, { at: [0, 0.13 * H, -0.24 * H * round[2]], scale: [1, 1.4, 1] }))
       tailRoot = [0, 0.26 * H, -0.17 * H * round[2]]
-      break
-    }
-    case 'puppy': {
-      head.push(P.sphere(R, look.fur, { at: [0, headY, 0], scale: [1.08, 1, 1] }, 26))
-      head.push(P.sphere(0.44 * R, look.light, { at: [0, headY - 0.36 * R, 0.66 * R], scale: [1.15, 0.72, 0.75] }))
-      head.push(P.sphere(0.14 * R, look.dark, { at: [0, headY - 0.18 * R, 1.0 * R], scale: [1.35, 0.9, 0.8] }))
-      mouth(mouthPoint(-0.52 * R, 0.92 * R))
-      // Long floppy ears down the sides of the head, a shade darker, and a little tuft on top.
-      for (const s of [-1, 1]) head.push(P.sphere(0.38 * R, look.ear ?? look.fur, { at: [s * 0.94 * R, headY - 0.02 * R, -0.04 * R], rot: [0, 0, s * 0.22], scale: [0.58, 1.38, 0.55] }))
-      head.push(...[-0.12, 0.1].map((x, i) => P.sphere((0.2 - i * 0.03) * R, look.fur, { at: [x * R, headY + (0.94 - i * 0.04) * R, 0.2 * R], scale: [0.8, 1.2, 0.8] })))
-      // A feathery tail that curls up (it wags from its root).
-      tailRoot = [0, 0.24 * H, -0.15 * H * round[2]]
-      tail.push(P.sphere(0.05 * H, look.fur, { at: [0, 0.3 * H, -0.2 * H * round[2]], rot: [-0.7, 0, 0], scale: [0.8, 1.7, 0.8] }))
-      tail.push(P.sphere(0.04 * H, look.light, { at: [0, 0.38 * H, -0.24 * H * round[2]] }))
       break
     }
     case 'monkey': {
@@ -1219,7 +1204,9 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       // A small navy peaked cap high on the crown (the face stays clear).
       head.push(...officerCap(R, headY))
     }
-    if (e === 'scarf' && look.species === 'beaver') {
+    if (e === 'scarf' && cut?.scarf) {
+      torso.push(...cut.scarf('#FF8FB8', H, round))
+    } else if (e === 'scarf' && look.species === 'beaver') {
       // Close around the neck with the loose end over her sternum. Her raised
       // paws sweep outside the collar on either side.
       torso.push(P.torus(0.15 * H, 0.032 * H, '#FF8FB8', { at: [0, 0.521 * H, 0], rot: [1.71, 0, 0], scale: [1, 1.10, 1] }))

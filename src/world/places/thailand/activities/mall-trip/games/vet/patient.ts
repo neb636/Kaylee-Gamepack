@@ -9,6 +9,7 @@ import { Group, Mesh, MeshBasicMaterial, Vector3, type Object3D } from 'three'
 import { bell, clamp, span, wobble } from '../../../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../../../engine3d/characters/animal'
 import { FaceLife } from '../../../../../../engine3d/characters/face'
+import { ARM_ANGLE } from '../../../../../../engine3d/characters/roundBody'
 import { PATIENT_LOOKS } from '../../../../characters/looks'
 import type { Bag } from '../../../../../../engine3d/dispose'
 import { merge, P, solid } from '../../../../../../engine3d/geo'
@@ -110,7 +111,7 @@ export class Patient {
     if (tail) zone('tail', tail, [0, 0.1 * H, -0.06 * H], 0.08 * H)
     if (id === 'pony') for (const s of [-1, 1]) zone('ear', head, [s * 0.743 * R, headY + 0.93 * R, 0.09 * R], 0.28 * R)
     if (id === 'elephant') zone('nose', head, [0, headY - 0.62 * R, 1.5 * R], 0.32 * R)
-    if (id === 'puppy') for (const s of [-1, 1]) zone('ear', head, [s * 0.94 * R, headY - 0.05 * R, 0], 0.3 * R)
+    if (id === 'puppy') for (const s of [-1, 1]) zone('ear', head, [s * 1.12 * R, headY + 0.08 * R, 0.21 * R], 0.35 * R)
 
     this.suds = { body: new Blobs('#FFFFFF', 40, body, bag), head: new Blobs('#FFFFFF', 24, head, bag), paw: new Blobs('#FFFFFF', 10, armR, bag) }
     // Two red glows on the cheeks (the thermometer).
@@ -128,10 +129,12 @@ export class Patient {
       this.thorn.position.set(0.055 * H, -0.18 * H, 0.06 * H)
       armR.add(this.thorn)
       ;(this as { cream: Blobs | null }).cream = new Blobs('#FFFFFF', 14, armR, bag)
+      // The new paw curves forward from the shoulder. Wrap each turn around its centre.
       for (let i = 0; i < 3; i++) {
-        const b = new Mesh(bag.add(P.cyl(0.062 * H, 0.062 * H, 0.03 * H, '#fff', {}, 18)), new MeshBasicMaterial())
-        b.position.set(0.05 * H + i * 0.006 * H, -0.105 * H - i * 0.028 * H, 0.005 * H)
-        b.rotation.z = 0.35
+        const down = 0.09 + 0.028 * i
+        const b = new Mesh(bag.add(P.cyl(0.069 * H, 0.069 * H, 0.03 * H, '#fff', {}, 24)), bag.add(new MeshBasicMaterial()))
+        b.position.set(Math.sin(ARM_ANGLE) * down * H, -Math.cos(ARM_ANGLE) * down * H, (0.016 + 0.007 * i) * H)
+        b.rotation.set(-0.24, 0, ARM_ANGLE, 'ZYX')
         b.visible = false
         armR.add(b)
         this.bands.push(b)
