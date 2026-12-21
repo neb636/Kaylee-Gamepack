@@ -96,7 +96,8 @@ pose (lean, settle); never jump between poses in one frame.
 - **Scooter rider 1 is the default 3D monkey** (`monkey.ts`). Set `species: 'monkey'` and choose a height,
   `fur` for the coat, `light` for the heart-shaped face, belly and paws, `ear` for the cupped ears and `dark` for
   the nostrils and smile. Add an `outfit` or use the bare coat and curled tail. Use `open: true` for a grin.
-  Thailand’s wild monkeys use `seatedMacaque` in `thailand/characters/macaque.ts` with the same rig.
+  The road, climbing wall, Railay map and Koh Samet use `seatedMacaque` in `thailand/characters/macaque.ts`.
+  The bay macaque keeps its own model and ink eyes in `boat-trip/bay/critters.ts`, including in the boat race.
   Spread `GOLDEN_MONKEY` for China’s golden snub-nosed monkeys to keep their original proportions and eyes.
 - **Curly is the default 3D panda** (`panda.ts`). Set `species: 'panda'` on a look for the
   wide cheeks, brown eyes, cupped ears, shoulder band and paws on hip pivots. Use `fur` for the coat, `light` for

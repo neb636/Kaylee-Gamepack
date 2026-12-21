@@ -203,12 +203,11 @@ export function buildMonkeyCrew(v: BananaBoat, bag: Bag): Crew & { monkey: Monke
       return monkey.root.getWorldPosition(out).setY(out.y + 1.1)
     },
     update(dt, t, steer) {
-      monkey.life.update(dt)
+      monkey.blink.update(dt)
       mood.t += dt
       if (mood.t > mood.until) mood = { kind: 'race', t: 0, until: Infinity }
       const { body, armL, armR } = monkey
       if (this.onStage) {
-        monkey.lean(0)
         // Third, and clapping anyway (a somersault now and then is the reaction to a tap).
         body.rotation.set(0, 0, 0)
         const clap = Math.sin(t * 14) * 0.35
@@ -222,9 +221,9 @@ export function buildMonkeyCrew(v: BananaBoat, bag: Bag): Crew & { monkey: Monke
         return
       }
       // Hunched forward, racing; a little bounce with the waves.
-      monkey.lean(0.18)
+      body.rotation.x = 0.18
       body.rotation.z = -steer * 0.2
-      body.position.y += Math.abs(Math.sin(t * 8)) * 0.02
+      body.position.y = Math.abs(Math.sin(t * 8)) * 0.02
       armR.rotation.set(-1.1, 0, 0.1)
       armL.rotation.set(-0.3, 0, -0.2)
       if (toss >= 0) {
@@ -233,7 +232,7 @@ export function buildMonkeyCrew(v: BananaBoat, bag: Bag): Crew & { monkey: Monke
         armL.rotation.set(-0.3 - Math.sin(Math.min(1, toss) * Math.PI) * 2.6, 0, -0.4)
         if (toss >= 1) toss = -1
       } else if (mood.kind === 'cheer' || mood.kind === 'wave') {
-        armL.rotation.set(-0.35, 0, -1.32 + Math.sin(mood.t * 12) * 0.26)
+        armL.rotation.set(0, 0, -2.3 + Math.sin(mood.t * 12) * 0.4)
         body.position.y = Math.abs(Math.sin(mood.t * 10)) * 0.08
       } else if (mood.kind === 'tease') {
         // Turns round and wiggles his ears at her.

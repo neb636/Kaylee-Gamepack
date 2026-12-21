@@ -585,7 +585,7 @@ export class OpenWater implements BayPart {
     const bay = this.bay
     const d = this.lt.d
     this.monkeys.forEach((m, i) => {
-      m.life.update(dt)
+      m.blink.update(dt)
       m.root.lookAt(d.x, m.root.position.y, d.z)
       // Scratching, looking about.
       m.armR.rotation.x = Math.sin(t * 2 + i * 2) * 0.3 - 0.3
@@ -620,7 +620,7 @@ export class OpenWater implements BayPart {
         // Got it!
         m.root.position.copy(to)
         m.armR.add(this.snack)
-        this.snack.position.set(0.08, -0.19, 0.06)
+        this.snack.position.set(0, -0.3, 0.1)
         this.snack.scale.setScalar(1.2)
         bay.say(this.bay.packed.includes('mango') ? L.bay.mango : L.bay.banana)
         bay.rider('nick').char.react('hop')
