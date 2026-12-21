@@ -11,7 +11,7 @@ import { Color, Euler, Group, Quaternion, Vector3, type BufferGeometry, type Per
 import { bell, clamp } from '../../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
 import { FaceLife } from '../../../../../engine3d/characters/face'
-import { CALVES, type Look } from '../../../characters/looks'
+import { CALVES, JOY_EYES, type Look } from '../../../characters/looks'
 import type { AnchorInfo } from '../../../../../engine3d/Anchors'
 import { merge, P, solid } from '../../../../../engine3d/geo'
 import { photoCamera } from '../../../../../engine3d/photo'
@@ -50,11 +50,7 @@ export const KIDS: Look[] = [
     fur: '#F58A42', light: '#FFF3E5', dark: '#553038', ear: '#FFCEB7',
     outfit: { kind: 'blouse', color: '#FF8FB8', skirt: { color: '#8FE3C8', band: '#E1FFF1' } },
     lashes: true,
-    eye: {
-      style: 'round', color: '#AC561D', width: 0.97, height: 0.91, spacing: 0.85, tilt: 9, iris: 1.12,
-      irisY: -0.16, irisX: 0.08, pupil: 0.7, hood: 0.29, cheek: 0.16, shine: 0.81, lashLength: 0.68,
-      brow: { style: 'swoop', color: '#633033', angle: -16, gap: 1.58, thickness: 0.78, arch: 0.18 },
-    },
+    eye: JOY_EYES,
   },
   { species: 'elephant', height: 0.92, fur: '#B8C4E8', light: '#E3E8F8', dark: '#8E9BCB', ear: '#FFB8CC', outfit: { kind: 'tee', color: '#8FE3C8', shorts: '#B9A6F5' } },
 ]

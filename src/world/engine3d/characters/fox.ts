@@ -38,9 +38,12 @@ const earShape = (p: Vector3) => {
 }
 
 const bell = (x: number) => Math.exp(-x * x)
-// Bring the cheeks, ears and eye centres in together while keeping the eyes round.
 const CUB_WIDTH = 0.96
-const width = (y: number) => CUB_WIDTH * (1.02 + 0.185 * bell((y + 0.405) / 0.39) + 0.23 * bell((y + 0.86) / 0.35))
+// Blend the round fox and the cub's flared cheeks at each height, including where the face details sit.
+function width(y: number) {
+  const cub = CUB_WIDTH * (1.02 + 0.185 * bell((y + 0.405) / 0.39) + 0.23 * bell((y + 0.86) / 0.35))
+  return MathUtils.lerp(HEAD[0], cub, 0.5)
+}
 const snout = (x: number, y: number) => 0.22 * bell(x / 0.43) * bell((y + 0.36) / 0.31)
 const front = (x: number, y: number) => Math.sqrt(Math.max(0, 1 - (x / width(y)) ** 2 - y * y)) + snout(x, y)
 
@@ -168,11 +171,11 @@ export function foxTail(look: Look, root: V3) {
 
 export const foxCubKit: SpeciesKit = {
   frame({ height: H, chub = 1 }, eye) {
-    const R = 0.219 * H
+    const R = 0.23 * H
     const headY = 0.92 * R
     return {
       H, R, headY, shoulder: [0.155 * H * chub, 0.47 * H, 0],
-      eyeX: 0.45 * CUB_WIDTH * R * eye.spacing, eyeY: (eye.y + 0.05) * R, eyeSize: 0.21 * R, lift: 0,
+      eyeX: 0.45 * R * eye.spacing, eyeY: (eye.y + 0.05) * R, eyeSize: 0.21 * R, lift: 0,
       on: (x, y, lift = 0) => [x, headY + y, front(x / R, y / R) * R + lift],
       turnTo: x => [0, Math.asin(MathUtils.clamp(x / R, -1, 1)), 0],
     }
