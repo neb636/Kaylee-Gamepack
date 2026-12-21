@@ -1,0 +1,11 @@
+{
+  "kind": "reel",
+  "name": "taxi-driver",
+  "title": "The taxi driver before and after",
+  "video": "taxi-driver.mp4",
+  "gif": "taxi-driver.gif",
+  "seconds": 6,
+  "browser": "webkit",
+  "viewport": "Character lab",
+  "moments": [{"name":"Side-by-side turntables","where":"#/world/characters/taxi-driver","seconds":6,"status":"ok"}]
+}
