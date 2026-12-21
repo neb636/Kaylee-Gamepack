@@ -1,0 +1,14 @@
+{
+  "title": "A proper cap for the ferry captain bear",
+  "checkIn": "fix",
+  "kaylee": "The bear at the ferry's wheel on the way to Koh Samet wears a real blue cap: it fits his head, his ears poke out, and nothing floats.",
+  "questions": [],
+  "links": [{ "label": "Turn him round in the character lab", "hash": "#/world/characters/sea-folk-7" }, { "label": "Watch him go by on the ferry", "hash": "#/world/thailand/samet-trip/speedboat" }],
+  "scenes": false,
+  "pictures": [
+    { "title": "From the front", "before": "pics/front-before.jpg", "after": "pics/front-after.jpg" },
+    { "title": "Three-quarter", "before": "pics/three-quarter-before.jpg", "after": "pics/three-quarter-after.jpg" },
+    { "title": "From the side", "before": "pics/side-before.jpg", "after": "pics/side-after.jpg" },
+    { "title": "From behind", "before": "pics/back-before.jpg", "after": "pics/back-after.jpg" }
+  ]
+}
