@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "monkeys",
+  "title": "Scooter rider, coach and bay macaque",
+  "video": "monkeys.mp4",
+  "gif": "monkeys.gif",
+  "seconds": 10,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Scooter rider 1",
+      "where": "#/world/characters/road-rider-1",
+      "seconds": 3.2,
+      "fps": 15,
+      "status": "ok"
+    },
+    {
+      "name": "Muay Thai coach",
+      "where": "#/world/characters/coach",
+      "seconds": 3.2,
+      "fps": 15,
+      "status": "ok"
+    },
+    {
+      "name": "Bay macaque",
+      "where": "#/world/characters/macaque",
+      "seconds": 3.2,
+      "fps": 15,
+      "status": "ok"
+    }
+  ]
+}
