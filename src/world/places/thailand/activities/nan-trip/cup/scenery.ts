@@ -14,10 +14,10 @@
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, RepeatWrapping } from 'three'
 import { bell, clamp } from '../../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
-import type { Look } from '../../../../../engine3d/characters/look'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { bake, blobShadow, merge, P, solid, type V3 } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
+import { PUPPIES, type Look } from '../../../characters/looks'
 import { applyPose, clearPose } from '../../boat-trip/bay/poses'
 import { rng, type HeightField } from '../../../trip/road/build'
 import { buildBuffaloToy } from '../../../trip/road/traffic'
@@ -39,7 +39,7 @@ export interface SceneryEvents {
 /** The people on Stop Time Cafe's deck (and the crowd at the race ground): Nan folk out for the race, as toy animals
  *  (not family). */
 export const CROWD: Look[] = [
-  { species: 'puppy', height: 1.1, fur: '#F4C47E', light: '#FFF1DC', dark: '#4A3640', ear: '#D99A55', outfit: { kind: 'tee', color: '#8FC9F5' }, open: true },
+  { ...PUPPIES.blaze, height: 1.1, outfit: { kind: 'tee', color: '#8FC9F5' } },
   { species: 'fox', blush: true, height: 1.25, fur: '#FFB07A', light: '#FFF1E2', dark: '#2B2330', ear: '#FFE6CC', outfit: { kind: 'blouse', color: '#C9B5F7' }, lashes: true, open: true },
   { species: 'monkey', height: 1.0, fur: '#C08A5E', light: '#FFE6CC', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'tee', color: '#FBE78A' }, open: true },
   { species: 'panda', height: 1.3, fur: '#FFF6EE', light: '#FFFDF8', dark: '#4A3F4F', ear: '#FFB3C7', outfit: { kind: 'shirt', color: '#A7EBD0' }, extras: ['sunhat'], open: true },

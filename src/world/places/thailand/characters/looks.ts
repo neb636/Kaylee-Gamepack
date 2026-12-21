@@ -40,6 +40,19 @@ export const HATS: readonly Wearable[] = ['sunhat', 'spare-hat', 'scrub-cap', 'c
 /** The Nan and Bangkok tigers share a coat. The shirt, cap and dress belong to their wearers. */
 export const TIGER = { species: 'tiger', fur: '#FF962E', light: '#FFF4DE', dark: '#422128', ear: '#FF958B', open: true } satisfies Omit<Look, 'height'>
 
+/** Hall kid 1 and the two reference coats. Size, clothes and accessories belong to each puppy. */
+export const PUPPIES = {
+  patch: { species: 'puppy', fur: '#FFE5C5', light: '#FFFAEC', dark: '#392526', ear: '#BD7140', open: true },
+  cream: {
+    species: 'puppy', puppyMarking: 'plain', fur: '#F9E8CE', light: '#FBF0DE', dark: '#562E24', ear: '#EBC5A0', open: true,
+    eye: { color: '#88462E', brow: { color: '#A36943' } },
+  },
+  blaze: {
+    species: 'puppy', puppyMarking: 'blaze', fur: '#E2A272', light: '#F6ECE3', dark: '#1E1311', ear: '#AC6B45', open: true,
+    eye: { color: '#337CB3' },
+  },
+} satisfies Record<string, Omit<Look, 'height'>>
+
 const FAMILY_FOX = { species: 'fox' as const, sculpted: true, foxCub: false, fur: '#FF9A4D', light: '#FFF1E2', dark: '#2B2330', ear: '#FFE6CC' }
 const BUFFALO = { species: 'buffalo' as const, fur: '#94A0C8', light: '#DCD8EE', dark: '#4C4F6B', ear: '#FFB8CC' }
 const PENGUIN = { species: 'penguin' as const, fur: '#3F365F', light: '#FFF6EC', dark: '#FFA640' }
@@ -91,10 +104,10 @@ export const LOOKS: Record<string, Look> = {
   sri: { species: 'hornbill', height: 1.5, fur: '#453D58', light: '#FFF7EC', dark: '#FF8A3D', outfit: { kind: 'blouse', color: '#C9B5F7' }, lashes: true },
 }
 
-/** The vet's patients (they don't talk: barks, whinnies, trumpets). A golden puppy with floppy ears, a caramel plush pony
+/** The vet's patients (they don't talk: barks, whinnies, trumpets). A tan and white puppy with floppy ears, a caramel plush pony
  *  with a chocolate mane, and a baby elephant (Thailand's animal), grey-lilac and round. */
 export const PATIENT_LOOKS = {
-  puppy: { species: 'puppy', height: 0.9, chub: 1.1, fur: '#F4C47E', light: '#FFF1DC', dark: '#4A3640', ear: '#D99A55', open: true },
+  puppy: { ...PUPPIES.blaze, height: 0.9, chub: 1.1 },
   pony: {
     species: 'pony', height: 0.98, fur: '#DD945E', light: '#FFF0D9', dark: '#503832', ear: '#9D5040',
     mane: ['#4B2D24', '#69402E'], hair: 'medium',

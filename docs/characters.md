@@ -92,11 +92,13 @@ pose (lean, settle); never jump between poses in one frame.
   chin and belly (`light`), crest and tail fins (`dark`), antlers (`cap`) and ear webs (`ear`). Rows of scales
   follow the head, body and limbs. The little smile opens with her voice, below the curled whiskers.
   At the Great Wall she carries the mooncakes in both paws. The 2D Shanghai and parade puppet stays a puppy.
-- **Hall kid 1** uses `species: 'puppy', sculpted: true` (`puppy.ts`). The whole coat is bare in
-  `#/world/characters/hall-kid-1`. Choose `fur` for the coat, `light` for the muzzle, tummy and paws,
-  `ear` for the floppy ears and eye patch, and `dark` for the nose. The curled tail is white.
-  Use `open: true` for the tongue-out grin.
-  The large brown eyes and short brows are on the racer's look. Other puppies keep their existing build.
+- **Every 3D puppy** uses Hall kid 1's floppy ears, rounded cheeks, paws and curled tail
+  (`puppy.ts`). Set `species: 'puppy'` or spread a coat from Thailand's `characters/looks.ts`
+  and add a height, for example `{ ...PUPPIES.cream, height: 1 }`. Add clothes and accessories per character.
+  - `PUPPIES.patch` is Hall kid 1. The default patch over one eye matches the ears.
+  - `PUPPIES.cream` gives Tofu and the barber's customer peach ears and a plain cream face.
+  - `PUPPIES.blaze` gives the vet patient and the Nan spectator a tan coat, white blaze and blue eyes.
+  - `puppyMarking` controls the face paint only. The three coats share the same rig and grin.
 - **Scooter rider 1 is the default 3D monkey** (`monkey.ts`). Set `species: 'monkey'` and choose a height,
   `fur` for the coat, `light` for the heart-shaped face, belly and paws, `ear` for the cupped ears and `dark` for
   the nostrils and smile. Add an `outfit` or use the bare coat and curled tail. Use `open: true` for a grin.
@@ -213,10 +215,8 @@ pose (lean, settle); never jump between poses in one frame.
     round, one crisp shine, short thick furry brows; lashes only on a look with `lashes`; pale bears get a fainter outline. `lookEye` in `eyes.ts` adds
     them; the shape is `ROUND_EYE.bear`, the brows `BEAR_BROW`, and the iris and brow colors come from the bear's fur
     (`bearEye`). A new bear needs nothing. Its own `eye` props go over the bears' eyes, so only set what differs. To give another animal one eye for every look, add it to `EYE_FOR`.
-  - **Every dog (`puppy`) has the dogs' eyes the same way** (2026-12-11, the user's pick, tuned on the barber's
-    spiky-hair pup): round, small and low, iris looking a little down, no lashes, `swoop` brows (2026-12-12, from the
-    user's golden dog picture). The shape is
-    `ROUND_EYE.puppy`, the brows `DOG_BROW`, the colors from the fur (`dogEye`).
+  - **Every puppy** inherits Hall kid 1's large round eyes (`ROUND_EYE.puppy`) and short comma brows
+    (`DOG_BROW`). A coat can override just `eye.color` or `eye.brow.color` and keep the same expression.
   - **Every elephant has the elephants' eyes the same way** (2026-12-11, the user's pick, tuned on the vet's elephant
     patient): round, dark brown iris looking a little down, a touch of cheek, no lashes, fine `line` brows set high
     (2026-12-12, from the user's elephant picture). The shape

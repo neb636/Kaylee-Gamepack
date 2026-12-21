@@ -101,22 +101,25 @@ function scalpOf(rig: Rig, look: Look | null): Scalp {
   }
   if (!look) throw new Error('a code-built head needs its look for the barber')
   const { R, headY } = rig.face
-  const head = { c: new Vector3(0, headY, 0), r: new Vector3(R, R, R).multiplyScalar(look.species === 'elephant' || look.species === 'puppy' ? 1.08 : 1.02) }
+  const head = { c: new Vector3(0, headY, 0), r: new Vector3(R, R, R).multiplyScalar(look.species === 'elephant' ? 1.08 : 1.02) }
   // The foal's forehead is narrower than a sphere and its brows sit farther apart.
   const pony = look.species === 'pony'
-  const eyeX = (pony ? 0.47 : 0.37) * R
-  const eyeY = (pony ? 0.06 : look.species === 'unicorn' ? 0.12 : 0.05) * R
+  const puppy = look.species === 'puppy'
+  const eyeX = (pony ? 0.47 : puppy ? 0.425 : 0.37) * R
+  const eyeY = (pony ? 0.06 : look.species === 'unicorn' ? 0.12 : puppy ? 0.11 : 0.05) * R
   const on = (x: number, y: number) => new Vector3(x, headY + y, Math.sqrt(Math.max(0, R * R - x * x - y * y)))
   const brows = [-1, 1].map((s) => on(s * eyeX, eyeY + 0.3 * R))
   // Strands grow from the head itself, from the crown down to `low` (a unicorn's down the back and sides too).
-  const scalp = { c: head.c.clone(), r: new Vector3(R, R, R).multiplyScalar(look.species === 'elephant' || look.species === 'puppy' ? 1.05 : 0.99) }
+  const scalp = { c: head.c.clone(), r: new Vector3(R, R, R).multiplyScalar(look.species === 'elephant' ? 1.05 : 0.99) }
   if (pony) {
     scalp.r.x *= 0.95
     head.r.x *= 0.95
   }
   const avoid = [head]
   if (look.species === 'unicorn') avoid.push({ c: new Vector3(0, headY + 0.42 * R, -0.12 * R), r: new Vector3(0.924 * R, 0.546 * R, 0.88 * R) })
-  return { ...scalp, low: look.species === 'unicorn' ? -0.35 : 0.05, avoid, brows, browN: new Vector3(0, 0.3, 1).normalize() }
+  // Keep the puppy's spikes on the crown, above the folds of both ears.
+  const low = look.species === 'unicorn' ? -0.35 : puppy ? 0.76 : 0.05
+  return { ...scalp, low, avoid, brows, browN: new Vector3(0, 0.3, 1).normalize() }
 }
 
 /** The colors of the hair as it is (his own mane's, tuft by tuft). */
