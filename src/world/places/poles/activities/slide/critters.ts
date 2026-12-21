@@ -2,25 +2,18 @@
 // seal that burps), a skua and its fluffy chick, a far-off humpback, and the six things that might be Pebble and turn
 // out to be something funny when he slides up to them (`Lookalike`). Toon shapes (engine3d/geo.ts);
 // each owns its little actions, the world plays the sounds.
-import { inkEyes, InkLids } from '../../../../engine3d/characters/inkLids'
+import type { InkLids } from '../../../../engine3d/characters/inkLids'
 import { Group, InstancedMesh, Matrix4, Quaternion, SphereGeometry, Vector3 } from 'three'
 import { bell, clamp } from '../../../../../sdk'
 import type { Bag } from '../../../../engine3d/dispose'
-import { merge, P, solid, solidMix } from '../../../../engine3d/geo'
+import { merge, P, sculpt, solid, solidMix } from '../../../../engine3d/geo'
 import { PAL, toon } from '../../../../engine3d/toon'
 import type { LookKind } from './course'
 import { Penguin } from './penguin'
+import { ink, oval, polarEyes, sealBody, sealHead, sides, stroke } from './wildlife'
 
 const GREY = '#A9AEBB'
 const FLUFF = '#BDB9B6'
-
-/** Two ink eyes on a face that looks down +z, `r` across. */
-function face(r: number, y: number, z: number) {
-  return [-1, 1].flatMap((s) => [
-    P.sphere(r * 0.13, PAL.ink, { at: [s * r * 0.38, y, z] }, 12),
-    P.sphere(r * 0.043, '#FFFFFF', { at: [s * r * 0.38 - r * 0.024, y + r * 0.047, z + r * 0.105] }, 8),
-  ])
-}
 
 // ---------------------------------------------------------------- seals on the ice
 
@@ -37,41 +30,19 @@ export class IceSeal {
   asleep = false
   readonly height: number
 
-  constructor(bag: Bag, readonly kind: 'weddell' | 'elephant', size = 1) {
-    const big = kind === 'elephant'
-    const c = big ? '#A99783' : GREY
-    const pale = big ? '#C9BAA6' : '#D5D9E2'
+  constructor(
+    bag: Bag,
+    readonly kind: 'weddell' | 'elephant',
+    size = 1,
+  ) {
     const R = 0.44 * size
     this.height = R * 1.7
-    this.body = solidMix(
-      [
-        P.sphere(R, c, { at: [0, R * 0.8, -R * 0.5], scale: [1.2, 0.85, 2.2] }),
-        P.sphere(R * 0.8, pale, { at: [0, R * 0.55, -R * 0.3], scale: [1.15, 0.6, 2.0] }),
-        // The tail flippers, and one each side.
-        P.cone(R * 0.5, R * 0.9, c, { at: [0, R * 0.4, -R * 2.9], rot: [-Math.PI / 2, 0, 0], scale: [1.7, 1, 0.4] }, 8),
-        P.sphere(R * 0.36, c, { at: [R * 1.15, R * 0.2, R * 0.4], scale: [1.5, 0.3, 0.8], rot: [0, -0.5, 0] }, 10),
-        P.sphere(R * 0.36, c, { at: [-R * 1.15, R * 0.2, R * 0.4], scale: [1.5, 0.3, 0.8], rot: [0, 0.5, 0] }, 10),
-      ],
-      big ? [] : [[0.5, 1.45, -0.6], [-0.4, 1.5, -1.1], [0.2, 1.52, -0.2], [-0.7, 1.3, -0.3], [0.6, 1.3, -1.5], [0, 1.48, -1.6]].map(([x, y, z]) => P.sphere(R * 0.12, '#7C8394', { at: [x * R, y * R, z * R], scale: [1, 0.4, 1] }, 8)),
-      bag,
-    )
-    // The head and chest, on a pivot at the shoulders.
-    const hr = R * 0.72
-    this.front.position.set(0, R * 0.75, R * 0.9)
-    this.front.add(
-      solid(
-        merge([
-          P.sphere(hr, c, { at: [0, hr * 0.2, hr * 0.7], scale: [1, 0.95, 1.1] }),
-          P.sphere(hr * 0.55, pale, { at: [0, -hr * 0.05, hr * 1.5], scale: [1.2, 0.8, 0.8] }, 12),
-          big ? P.sphere(hr * 0.42, '#8C7A68', { at: [0, -hr * 0.25, hr * 1.9], scale: [0.9, 1.3, 0.9] }, 12) : P.sphere(hr * 0.15, PAL.ink, { at: [0, hr * 0.1, hr * 1.95], scale: [1.3, 0.8, 0.6] }, 8),
-        ]),
-        bag,
-      ),
-    )
-    const eyes = solid(merge(face(hr, hr * 0.52, hr * 1.634)), bag, false)
-    this.lids = new InkLids(hr * 0.13, hr * 0.38, hr * 0.52)
-    this.lids.cover(eyes, bag)
-    this.front.add(eyes)
+    this.body = new Group()
+    const torso = sealBody(kind, bag)
+    torso.scale.setScalar(R)
+    this.body.add(torso)
+    this.front.position.set(0, R * 0.85, R * 0.9)
+    this.lids = sealHead(this.front, bag, kind, [0, R * 0.32, R * 0.57], R * 0.94)
     this.root.add(this.body, this.front)
   }
 
@@ -92,7 +63,7 @@ export class IceSeal {
     const sleep = this.asleep ? 1 : 0
     const breathe = Math.sin(t * (this.asleep ? 1.4 : 2.2) + this.phase)
     this.body.scale.set(1 + up * 0.06, 1 + breathe * 0.03 - up * 0.05, 1)
-    this.front.rotation.x = sleep * 0.55 - up * 0.9 + (1 - sleep) * 0.05 * breathe
+    this.front.rotation.x = sleep * 0.32 - up * 0.9 + (1 - sleep) * 0.05 * breathe
     this.front.rotation.z = up * 0.18 * Math.sin(t * 16)
     this.front.rotation.y = (1 - sleep) * (1 - up) * 0.25 * Math.sin(t * 0.6 + this.phase)
     this.lids.update(dt, this.asleep)
@@ -114,42 +85,70 @@ export class Skua {
   tucked = 0
   readonly height: number
 
-  constructor(bag: Bag, readonly chick = false) {
-    const c = chick ? FLUFF : '#7C604C'
-    const dark = chick ? '#A39E9A' : '#5E4636'
-    const r = chick ? 0.3 : 0.24
+  constructor(
+    bag: Bag,
+    readonly chick = false,
+  ) {
+    const coat = chick ? '#C1BABC' : '#865840'
+    const dark = chick ? '#948C99' : '#513742'
+    const bib = chick ? '#FFFAED' : '#EBBD89'
+    const foot = chick ? '#BC7757' : '#514154'
+    const r = chick ? 0.28 : 0.25
     this.height = chick ? 0.62 : 0.72
-    const by = chick ? r * 0.92 : 0.36
-    const parts = [P.sphere(r, c, { at: [0, by, 0], scale: chick ? [1, 0.95, 1] : [1, 0.9, 1.5] })]
-    if (chick) {
-      // Fluff: little tufts all over.
-      for (let i = 0; i < 7; i++) {
-        const a = i * 2.4
-        parts.push(P.sphere(r * 0.3, i % 2 ? c : '#CFCBC8', { at: [Math.cos(a) * r * 0.8, by + ((i % 3) - 1) * r * 0.5, Math.sin(a) * r * 0.8] }, 8))
+    const by = chick ? 0.27 : 0.34
+    const parts = [
+      oval(coat, [0, by, 0], [r, r * 0.94, r * (chick ? 1 : 1.54)], undefined, 22),
+      oval(bib, [0, by - 0.025, r * 0.49], [r * 0.81, r * 0.81, r * (chick ? 0.64 : 1.12)]),
+    ]
+    for (const s of sides) {
+      if (chick) {
+        // A little down still shows above the shoulders while the chick is tucked.
+        parts.push(oval(coat, [s * 0.041, by + 0.243, -0.065], [0.057, 0.052, 0.1], [0.55, s * 0.4, 0]))
+      } else
+        parts.push(
+          oval(dark, [s * 0.064, by + 0.035, -0.39], [0.094, 0.038, 0.25], [0.19, s * 0.18, 0]),
+          P.cyl(0.026, 0.033, 0.18, foot, { at: [s * 0.098, 0.115, 0] }, 10),
+        )
+      for (const toe of [-1, 0, 1]) {
+        parts.push(oval(foot, [s * 0.098 + toe * 0.035, 0.034, chick ? 0.139 : 0.057], [0.04, 0.034, 0.102], [0, toe * 0.35, 0], 10))
       }
-      parts.push(P.sphere(r * 0.26, '#CFCBC8', { at: [0, by + r * 0.92, 0] }, 8))
-    } else {
-      parts.push(
-        P.cone(0.12, 0.34, dark, { at: [0, by + 0.02, -0.42], rot: [-Math.PI / 2, 0, 0], scale: [1.5, 1, 0.3] }, 8),
-        P.cyl(0.02, 0.02, 0.2, '#4A4F60', { at: [0.08, 0.1, 0] }, 6),
-        P.cyl(0.02, 0.02, 0.2, '#4A4F60', { at: [-0.08, 0.1, 0] }, 6),
-      )
     }
     this.bird.add(solid(merge(parts), bag))
-    const hr = chick ? 0.17 : 0.15
-    const eyes = solid(merge(face(hr, hr * 0.6, hr * 0.876)), bag, false)
-    this.lids = new InkLids(hr * 0.13, hr * 0.38, hr * 0.6)
-    this.lids.cover(eyes, bag)
-    this.head.position.set(0, chick ? by + r * 0.7 : by + 0.22, chick ? r * 0.55 : 0.26)
-    this.head.add(
-      solid(merge([P.sphere(hr, c, { at: [0, hr * 0.4, 0] }, 14), P.cone(hr * 0.36, hr * 1.1, chick ? '#6A6F80' : '#3F3A3A', { at: [0, hr * 0.3, hr * 1.15], rot: [Math.PI / 2, 0, 0] }, 8)]), bag),
-      eyes,
-    )
-    for (const side of [1, -1]) {
+
+    // Buff cheeks, a dark cap, swept crown feathers and a hooked two-piece bill.
+    const hr = chick ? 0.225 : 0.207
+    this.head.position.set(0, chick ? 0.48 : 0.555, chick ? 0.117 : 0.226)
+    const face = new Group()
+    face.scale.setScalar(hr)
+    this.head.add(face)
+    const plumage = [
+      oval(coat, [0, 0, 0], [1, 0.94, 0.98], undefined, 24),
+      oval(bib, [0, -0.285, 0.39], [0.94, 0.65, 0.68], undefined, 22),
+      oval(dark, [0, 0.35, -0.105], [0.91, 0.64, 0.86]),
+      oval(ink, [0, -0.323, 1.082], [0.252, 0.134, 0.335]),
+      sculpt(chick ? '#795554' : '#453441', 18, (p) => {
+        p.set(p.x * 0.32 * (1 - 0.32 * p.z), -0.18 + p.y * 0.179 - 0.14 * p.z ** 2, 1.15 + p.z * (chick ? 0.39 : 0.546))
+      }),
+    ]
+    for (const s of sides) {
+      plumage.push(
+        oval(dark, [s * 0.105, 0.898, -0.15], [0.153, 0.135, chick ? 0.39 : 0.31], [s === 1 ? 0.61 : 0.34, s * 0.32, 0]),
+        oval(chick ? '#F3A4A4' : '#CC8659', [s * 0.708, -0.258, 0.839], [0.154, 0.074, 0.035], [0, s * 0.7, 0]),
+      )
+    }
+    face.add(solid(merge(plumage), bag))
+    this.lids = polarEyes(face, bag, 0.453, 0.028, 0.883, chick ? 0.204 : 0.172, 0.47)
+    for (const s of sides) {
       const w = new Group()
-      w.position.set(side * r * 0.8, by + r * 0.3, 0)
-      const len = chick ? 0.2 : 0.46
-      w.add(solid(merge([P.sphere(len, dark, { at: [side * len * 0.8, 0, -0.03], scale: [1, 0.14, chick ? 0.7 : 0.6] }, 10), ...(chick ? [] : [P.sphere(len * 0.3, '#FFFFFF', { at: [side * len * 1.2, 0.02, 0], scale: [1, 0.16, 0.6] }, 8)])]), bag))
+      w.position.set(s * r * 0.82, by + r * 0.2, 0.092)
+      const feathers = [oval(chick ? '#AEA7B1' : '#704539', [s * 0.21, 0, 0], [0.286, 0.085, 0.178])]
+      for (let i = 0; i < 3; i++) {
+        const z = (i - 1) * 0.095
+        const reach = 0.48 + i * 0.043
+        feathers.push(oval(dark, [s * reach, 0, z], [0.26, 0.053, 0.076]))
+        if (!chick) feathers.push(oval('#FFF0D5', [s * (reach - 0.061), 0.026, z], [0.087, 0.044, 0.071]))
+      }
+      w.add(solid(merge(feathers), bag))
       this.wings.push(w)
       this.bird.add(w)
     }
@@ -176,10 +175,12 @@ export class Skua {
     this.head.rotation.y = out * 0.5 * Math.sin(t * 0.9 + this.phase)
     this.head.rotation.x = -up * 0.4
     this.wings.forEach((w, i) => {
-      const s = i ? -1 : 1
-      // Folded down along the body; beating when it flaps.
-      w.rotation.z = s * (this.flapT >= 0 ? 0.9 * Math.sin(this.flapT * 24) : -1.25 * (this.chick ? 0.9 : 1))
-      w.scale.setScalar(this.chick ? Math.max(0.3, out) : 1)
+      const s = sides[i]
+      // Sweep the primaries back along the flank, then fan them out as the bird lifts off.
+      const spread = Math.min(1, up * 3)
+      const fold = 1 - spread
+      w.rotation.set(1.24 * fold, s * fold * 1.44, s * (spread * 0.9 * Math.sin(this.flapT * 24) - fold * 0.19), 'YZX')
+      w.scale.set((this.chick ? 0.45 * Math.max(0.3, out) : 0.71) + spread * 0.31, 1, 1)
     })
   }
 }
@@ -197,29 +198,84 @@ export class Humpback {
   private eyes: InkLids
 
   constructor(bag: Bag, size = 1) {
-    const c = '#4F6A92'
-    const pale = '#DCE8F5'
-    const R = 1.25 * size
-    this.body = solid(
-      merge([
-        P.sphere(R, c, { scale: [1, 0.95, 3.3] }),
-        P.sphere(R * 0.9, pale, { at: [0, -R * 0.28, R * 0.9], scale: [0.95, 0.75, 2.2] }),
-        P.cone(R * 0.5, R * 2.4, c, { at: [0, 0, -R * 3.6], rot: [-Math.PI / 2, 0, 0], scale: [1, 1, 0.8] }, 10),
-        P.sphere(R * 0.22, c, { at: [0, R * 0.95, -R * 1.2], scale: [0.5, 1, 1.4] }, 8),
-      ]),
+    const blue = '#426BA1'
+    const pale = '#E3F5FF'
+    const sea = new Group()
+    sea.scale.setScalar(1.25 * size)
+    this.root.add(sea)
+    // Wide, blunt rostrum narrows into a raised tail stock.
+    const back = sculpt(blue, 36, (p) => {
+      const girth = 1.04 + 0.83 * p.z
+      p.set(p.x * girth, p.y * girth * 0.86 + 0.36 * Math.min(0, p.z) ** 2, 3.95 * p.z - 0.65)
+    })
+    const chin = oval(pale, [0, -0.386, 1.33], [1.132, 0.83, 1.94], undefined, 32)
+    const details = []
+    // Pleats wrap under the chin, disappearing into the blue of the upper jaw.
+    for (let i = -3; i <= 3; i++) {
+      const points: [number, number, number][] = []
+      for (let j = 0; j <= 8; j++) {
+        const angle = 0.09 + j * 0.19
+        const x = i * (0.125 + 0.06 * Math.sin(angle))
+        const ring = Math.sqrt(1 - (x / 1.132) ** 2)
+        points.push([x, -0.386 - 0.83 * ring * Math.sin(angle), 1.33 + 1.94 * ring * Math.cos(angle)])
+      }
+      details.push(stroke(points, 0.018, '#93B9D8'))
+    }
+    for (const s of sides) {
+      details.push(
+        stroke(
+          [
+            [0, -0.286, 3.26],
+            [s * 0.35, -0.276, 3.165],
+            [s * 0.55, -0.25, 3.059],
+            [s * 0.72, -0.22, 2.921],
+            [s * 0.91, -0.18, 2.68],
+            [s * 1.07, -0.125, 2.368],
+          ],
+          0.035,
+        ),
+      )
+      for (const [x, y, z] of [
+        [0.22, 0.43, 3.1],
+        [0.46, 0.47, 2.952],
+        [0.64, 0.53, 2.744],
+        [0.29, 0.65, 2.879],
+      ]) {
+        details.push(oval('#6593BF', [s * x, y, z], [0.078, 0.073, 0.091], undefined, 10))
+      }
+    }
+    this.body = solidMix(
+      [back, chin, oval(blue, [0, 0.8, -1.08], [0.125, 0.325, 0.46], [0.55, 0, 0]), oval(blue, [0, 0.32, -4.31], [0.19, 0.15, 0.54])],
+      details,
       bag,
     )
-    this.eyes = inkEyes(this.body, bag, 0.76 * R, 0.05 * R, 2.1 * R, 0.07 * R)
-    this.fluke.position.set(0, 0, -R * 4.6)
-    this.fluke.add(solid(merge([1, -1].map((s) => P.sphere(R * 0.8, c, { at: [s * R * 0.7, 0, -R * 0.2], scale: [1, 0.12, 0.55], rot: [0, s * 0.5, 0] }, 10))), bag))
+    this.eyes = polarEyes(this.body, bag, 0.987, 0.072, 2.59, 0.183, 1.03)
+    this.fluke.position.set(0, 0.34, -4.58)
+    this.fluke.add(
+      solid(
+        merge(
+          sides.map((s) =>
+            sculpt(blue, 18, (p) => {
+              const span = (1 + s * p.x) * 0.84
+              p.set(s * (span - 0.095), 0.126 * p.y + span ** 2 * 0.075, p.z * 0.45 - span ** 2 * 0.31 + 0.09)
+            }),
+          ),
+        ),
+        bag,
+      ),
+    )
     for (const s of [1, -1]) {
       const f = new Group()
-      f.position.set(s * R * 0.85, -R * 0.3, R * 1.2)
-      f.add(solid(P.sphere(R * 1.1, pale, { at: [s * R * 1.0, 0, -R * 0.2], scale: [1, 0.1, 0.3], rot: [0, s * 0.4, 0] }, 10), bag))
+      f.position.set(s * 1.08, -0.26, 1.12)
+      const paddle = sculpt(pale, 20, (p) => {
+        const reach = 1 + s * p.x
+        p.set(s * (reach * 1.28 - 0.18), p.y * 0.135 - 0.1 * reach, p.z * 0.39 - 0.42 * reach ** 2)
+      })
+      f.add(solid(merge([paddle, oval('#83B4D3', [s * 0.49, 0.02, -0.18], [0.65, 0.117, 0.27], [0, s * 0.39, 0])]), bag))
       this.flippers.push(f)
-      this.root.add(f)
+      sea.add(f)
     }
-    this.root.add(this.body, this.fluke)
+    sea.add(this.body, this.fluke)
   }
 
   sing() {
@@ -237,7 +293,9 @@ export class Humpback {
     this.fluke.rotation.x = 0.35 * Math.sin(t * 1.3)
     this.root.rotation.z = k * 0.6 + 0.05 * Math.sin(t * 0.7)
     this.root.rotation.x = 0.06 * Math.sin(t * 1.3 + 1)
-    this.flippers.forEach((f, i) => (f.rotation.z = (i ? -1 : 1) * (-0.35 + 0.2 * Math.sin(t * 0.9 + i) + (i ? 0 : k * 1.1 * Math.sin(t * 6)))))
+    this.flippers.forEach(
+      (f, i) => (f.rotation.z = (i ? -1 : 1) * (-0.35 + 0.2 * Math.sin(t * 0.9 + i) + (i ? 0 : k * 1.1 * Math.sin(t * 6)))),
+    )
   }
 }
 
