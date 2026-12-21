@@ -206,10 +206,9 @@ export interface Look {
    *  past the shoulders, parted in the middle, with lighter strands (Joy: hair.ts), or short thick hair that sticks up
    *  in spikes (Bird). */
   hairdo?: { style: 'long' | 'spiky'; color: string }
-  /** A big smile showing the top teeth (Joy): it stretches when they talk. */
+  /** A big smile showing the top teeth. It stretches when they talk. */
   smile?: 'teeth'
-  /** Joy, Gan and Ken use the original round fox head.
-   *  A gecko with it is the whole gecko of gecko.ts (from the user's picture; the base for every new gecko: Tuk and
+  /** A gecko with it is the whole gecko of gecko.ts (from the user's picture; the base for every new gecko: Tuk and
    *  Kae the fire dancers): a snouted head on a slim neck, a jaw that opens to talk, a pear body with a cream belly,
    *  clawed toes and a small curling tail. Its `light` is the jaw, throat and belly, `dark` the claws and body
    *  freckles, `ear` the bright specks on its face and crown (nowhere else). Without it, the old plain gecko.
@@ -221,8 +220,8 @@ export interface Look {
    *  Monkeys default to the scooter rider in monkey.ts. China's golden snub-nosed monkeys set this to false.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
-  /** Foxes default to the village cub. Only Joy, Gan and Ken set this to false. */
-  foxCub?: boolean
+  /** Cream fur across a fox's cheeks and chin. Set false to keep just the small cream muzzle. */
+  foxMask?: boolean
   /** A sculpted fox's paws in another color than its brown socks (the Arctic fox's, its own fur). */
   paws?: string
   /** A sculpted fox's ears short and low (the Arctic fox). */
@@ -237,8 +236,8 @@ export interface Look {
   plainChest?: boolean
   /** A big open happy mouth instead of a small smile. */
   open?: boolean
-  /** Set true for female foxes. Other foxes have no cheek patches. Set false to hide blush on other species. */
-  blush?: boolean
+  /** Female foxes have oval blush (true) or Joy's round cheek puffs. Set false to hide blush on other species. */
+  blush?: boolean | 'puff'
 }
 
 /** Joy's painted eyes and brows, shared with the village fox and the rest of the cubs. */
