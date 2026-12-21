@@ -44,7 +44,7 @@ function hoofed({ species }: Look) {
 
 function paw(look: Look, foot: boolean) {
   switch (look.species) {
-    case 'fox': return look.paws ?? (look.sculpted ? '#6A4234' : look.light)
+    case 'fox': return look.paws ?? '#6A4234'
     case 'panda': case 'bear': case 'beaver': case 'raccoon': case 'unicorn': return look.dark
     case 'elephant': case 'tortoise': return look.fur
     case 'gecko': return foot ? look.light : look.fur

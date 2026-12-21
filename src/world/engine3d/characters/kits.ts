@@ -18,7 +18,7 @@ export function kitFor(look: Look): SpeciesKit | undefined {
     case 'monkey':
       return look.sculpted ? monkeyKit : undefined
     case 'fox':
-      return look.sculpted && look.foxCub ? foxCubKit : undefined
+      return look.foxCub === false ? undefined : foxCubKit
     case 'tiger':
       return tigerKit
     case 'dragon':

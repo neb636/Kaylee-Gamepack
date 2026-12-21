@@ -853,27 +853,13 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       break
     }
     case 'fox': {
-      if (look.sculpted) {
-        const face = foxHead(look, f)
-        head.push(...face.main)
-        headPlain.push(...face.plain)
-        mouth(face.mouth)
-        tailRoot = [0.02 * H, 0.25 * H, -0.12 * H]
-        tail.push(foxTail(look, tailRoot))
-        break
-      }
-      head.push(P.sphere(R, look.fur, { at: [0, headY, 0], scale: [1.1, 1, 1] }, 26))
-      for (const s of [-1, 1]) {
-        head.push(P.cone(0.36 * R, 0.98 * R, look.fur, { at: [s * 0.58 * R, headY + 0.95 * R, -0.08 * R], rot: [-0.1, 0, -s * 0.38] }))
-        headPlain.push(P.cone(0.2 * R, 0.6 * R, look.ear ?? look.light, { at: [s * 0.56 * R, headY + 0.88 * R, 0.06 * R], rot: [-0.1, 0, -s * 0.38] }))
-        head.push(P.sphere(0.34 * R, look.light, { at: [s * 0.52 * R, headY - 0.42 * R, 0.55 * R] }))
-      }
-      head.push(P.sphere(0.3 * R, look.light, { at: [0, headY - 0.36 * R, 0.8 * R], scale: [1.1, 0.8, 0.8] }))
-      head.push(P.sphere(0.08 * R, look.dark, { at: [0, headY - 0.22 * R, 1.03 * R], scale: [1.3, 0.85, 0.9] }))
-      mouth(mouthPoint(-0.48 * R, 1.0 * R))
-      if (!look.hairdo) head.push(...[-0.2, 0.05, 0.28].map((x, i) => P.sphere((0.24 - i * 0.03) * R, look.fur, { at: [x * R, headY + (0.82 - i * 0.06) * R, 0.48 * R] })))
-      tail.push(P.sphere(0.13 * H, look.fur, { at: [0.05 * H, 0.27 * H, -0.2 * H], rot: [-0.6, 0, 0.25], scale: [0.78, 1.38, 0.78] }))
-      tail.push(P.sphere(0.085 * H, look.light, { at: [0.09 * H, 0.42 * H, -0.29 * H] }))
+      // Only the family uses this head. Other foxes go through foxCubKit.
+      const face = foxHead(look, f)
+      head.push(...face.main)
+      headPlain.push(...face.plain)
+      mouth(face.mouth)
+      tailRoot = [0.02 * H, 0.25 * H, -0.12 * H]
+      tail.push(foxTail(look, tailRoot))
       break
     }
     case 'buffalo': {

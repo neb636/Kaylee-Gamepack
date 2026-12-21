@@ -206,8 +206,7 @@ export interface Look {
   hairdo?: { style: 'long' | 'spiky'; color: string }
   /** A big smile showing the top teeth (Joy): it stretches when they talk. */
   smile?: 'teeth'
-  /** A fox sculpted in more detail (every fox in the game: fox.ts): cupped pointed ears, a white snout, puffy pink cheeks, brows, brown paws and
-   *  a big bushy tail. Without it, the plain fox.
+  /** Joy, Gan and Ken use the original round fox head.
    *  A gecko with it is the whole gecko of gecko.ts (from the user's picture; the base for every new gecko: Tuk and
    *  Kae the fire dancers): a snouted head on a slim neck, a jaw that opens to talk, a pear body with a cream belly,
    *  clawed toes and a small curling tail. Its `light` is the jaw, throat and belly, `dark` the claws and body
@@ -220,10 +219,8 @@ export interface Look {
    *  A monkey with it uses the scooter rider's heart-shaped face, cupped ears and bare coat in monkey.ts.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
-  /** The village fox's cream mask, rounded body and dark-tipped paws. */
+  /** Foxes default to the village cub. Only Joy, Gan and Ken set this to false. */
   foxCub?: boolean
-  /** Light cheek puffs on the original sculpted fox (Gan and Ken). */
-  cheeks?: 'white'
   /** A sculpted fox's paws in another color than its brown socks (the Arctic fox's, its own fur). */
   paws?: string
   /** A sculpted fox's ears short and low (the Arctic fox). */
@@ -238,9 +235,15 @@ export interface Look {
   plainChest?: boolean
   /** A big open happy mouth instead of a small smile. */
   open?: boolean
-  /** false: no pink blush on the cheeks. */
+  /** Set true for female foxes. Other foxes have no cheek patches. Set false to hide blush on other species. */
   blush?: boolean
 }
+
+/** Joy's painted eyes and brows, shared with the village fox and the rest of the cubs. */
+export const FOX_EYE = {
+  style: 'painted', width: 0.95, height: 0.85, iris: 0.94, irisX: 0.2, tilt: 10, spacing: 0.85,
+  brow: { style: 'bold', color: '#744532', gap: 1.6, angle: -7 },
+} satisfies Look['eye']
 
 /** What a pot of paint can change on the modelled Kaylee (Rig.paint; her wardrobe, places/thailand/characters/style.ts). */
 export type PaintPart = 'dress' | 'hair' | 'fur'
