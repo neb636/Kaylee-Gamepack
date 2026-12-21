@@ -5,16 +5,16 @@ import { P, sculpt, tint, type V3 } from '../geo'
 import type { SpeciesKit } from './kit'
 import type { Look } from './look'
 import { skin } from './otter'
-import { roundClothes, roundCoat } from './roundCoat'
+import { coatRadius, roundClothes, roundCoat } from './roundCoat'
 
 const { smoothstep } = MathUtils
 const bell = (x: number) => Math.exp(-x * x)
 
-// Widen the lower half of the dome, then tuck the chin in under the cheeks.
-const width = (t: number) => 0.987 - 0.132 * t + 0.105 * t ** 2 - 0.056 * t ** 3
-const depth = (t: number) => 0.824 - 0.055 * t + 0.106 * t ** 2 - 0.091 * t ** 3
+// Taper the cheeks underneath and roll the chin forward over the neckline.
+const width = (t: number) => 0.987 - 0.132 * t + 0.105 * t ** 2 - 0.056 * Math.abs(t) ** 3
+const depth = (t: number) => 0.824 - 0.055 * t + 0.106 * t ** 2 - 0.091 * t ** 3 + 0.136 * Math.max(-t, 0) ** 3
 const halfHeight = 0.9
-const chin = (t: number) => 0.134 * smoothstep(-t, 0.54, 1)
+const chin = (t: number) => 0.19 * Math.max(-t, 0) ** 2
 function front(x: number, y: number) {
   const t = y / halfHeight
   return chin(t) + depth(t) * Math.sqrt(Math.max(0, 1 - t * t - (x / width(t)) ** 2))
@@ -109,8 +109,8 @@ const head: SpeciesKit['head'] = (look, { R, headY }, { hatted }) => {
 
 export const bearKit: SpeciesKit = {
   frame({ height: H, chub = 1 }, eye) {
-    const R = 0.263 * H
-    const headY = 0.197 * H
+    const R = 0.2367 * H
+    const headY = 0.202 * H
     return {
       H, R, headY, shoulder: [0.145 * H * chub, 0.469 * H, 0],
       eyeX: 0.396 * R * eye.spacing, eyeY: (0.108 + eye.y) * R, eyeSize: 0.178 * R, lift: 0,
@@ -118,8 +118,17 @@ export const bearKit: SpeciesKit = {
       turnTo: x => [0, Math.asin(MathUtils.clamp(x / R, -1, 1)), 0],
     }
   },
-  head,
-  ...roundCoat,
+  head, arm: roundCoat.arm, leg: roundCoat.leg,
+  body({ height: H, fur }, round) {
+    // The coat widens across the shoulders before curving up under the chin.
+    const body = sculpt(fur, 48, p => {
+      const y = 0.344 + 0.212 * p.y
+      const r = coatRadius(y) / (Math.hypot(p.x, p.z) || 1)
+      const shoulder = 1 + 0.29 * smoothstep(y, 0.445, 0.522)
+      p.set(r * shoulder * p.x, y, r * p.z)
+    }).scale(...round).scale(H, H, H)
+    return { outlined: [body] }
+  },
   tail({ height: H, fur, chub = 1 }) {
     const root: V3 = [0, 0.2 * H, -0.146 * H * chub]
     return { root, parts: [P.sphere(0.053 * H, fur, { at: root }, 36)] }
