@@ -17,6 +17,7 @@
 // Island (a rock with a chicken's head) and its sandbar, Koh Phi Phi, Koh Lanta's lighthouse and Ko Tapu (the Nail
 // Island). And what moves, slowly: a tiny plane, a longtail among the rocks, dolphins, a yacht, clouds.
 import { Group, type BufferGeometry } from 'three'
+import { seatedMacaque } from '../../../characters/macaque'
 import { floatingPin, PIN, type FloatingPin } from '../../../trip/floating-pin'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../../engine3d/geo'
@@ -243,7 +244,7 @@ export function buildDiorama(bag: Bag): Diorama {
     places.chang.add(e.root)
   })
   // ---- Toys to poke ----
-  const monkey = new Group()
+  const monkey = seatedMacaque(bag, { height: 0.106, fur: WOOD, light: '#F2D3A8', dark: WOOD_DARK, ear: '#F69486' }, { shadow: false }).root
   const sailfish = new Group()
   const chicken = new Group()
   const beam = new Group()
@@ -273,13 +274,6 @@ export function buildDiorama(bag: Bag): Diorama {
     const [rx, rz] = SPOTS.railay
     const railay = towers(rx, y(rx, rz) - 0.02, rz, [[0, 0, 0.5, 1], [0.1, -0.05, 0.4, 2], [-0.1, 0.03, 0.3, 0]])
     spots.railay = toyAt(SPOTS.railay, railay.main, 1, railay.plain)
-    monkey.add(solid(merge([
-      P.sphere(0.03, '#C99A6E', { at: [0, 0.03, 0] }, 10),
-      P.sphere(0.024, '#C99A6E', { at: [0, 0.07, 0.01] }, 10),
-      P.sphere(0.016, '#F2D3A8', { at: [0, 0.066, 0.028] }, 8),
-      ...[-1, 1].map((s) => P.sphere(0.009, '#F2D3A8', { at: [s * 0.024, 0.074, 0.008] }, 6)),
-      P.cyl(0.005, 0.004, 0.06, '#C99A6E', { at: [0, 0.03, -0.04], rot: [-1, 0, 0] }, 5),
-    ]), bag))
     monkey.position.set(rx, y(rx, rz) + MONKEY_Y, rz)
     root.add(monkey)
     // Chicken Island: a rock out at sea with a chicken's head on top (its beak and red comb), sand at its foot.

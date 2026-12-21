@@ -97,11 +97,12 @@ pose (lean, settle); never jump between poses in one frame.
   `ear` for the floppy ears and eye patch, and `dark` for the nose. The curled tail is white.
   Use `open: true` for the tongue-out grin.
   The large brown eyes and short brows are on the racer's look. Other puppies keep their existing build.
-- **Scooter rider 1** uses `species: 'monkey', sculpted: true` in `monkey.ts`. The peach mask and
-  muzzle share one surface. The rider's look sets the brown eyes and leaves off the brows.
-  The body and paws use `roundCoat`. The blue shirt and sleeves come from the rider's `outfit` in
-  `trip/vehicles/locals.ts`. Omit it for the bare monkey with a cream belly and curled tail.
-  The scooter adds the helmet and fits the paws to the grips. Other monkeys keep the standard rig.
+- **Scooter rider 1 is the default 3D monkey** (`monkey.ts`). Set `species: 'monkey'` and choose a height,
+  `fur` for the coat, `light` for the heart-shaped face, belly and paws, `ear` for the cupped ears and `dark` for
+  the nostrils and smile. Add an `outfit` or use the bare coat and curled tail. Use `open: true` for a grin.
+  The road, climbing wall, Railay map and Koh Samet use `seatedMacaque` in `thailand/characters/macaque.ts`.
+  The bay macaque keeps its own seated model in `boat-trip/bay/critters.ts`, including in the boat race.
+  Spread `GOLDEN_MONKEY` for China’s golden snub-nosed monkeys to keep their original proportions.
 - **Curly is the default 3D panda** (`panda.ts`). Set `species: 'panda'` on a look for the
   wide cheeks, brown eyes, cupped ears, shoulder band and paws on hip pivots. Use `fur` for the coat, `light` for
   the muzzle, belly and tail, `dark` for the patches and limbs, and `ear` for the inner ears. Leave out `outfit` to
@@ -203,7 +204,7 @@ pose (lean, settle); never jump between poses in one frame.
     after adding the head's solids and before attaching moving parts. It returns the group to blink. Pass the lab's
     eye overrides through the real builder. The lab's Face camera uses the eye positions even on a long-necked bird.
     See `docs/3d-models.md` for the three unicorns. **These keep their own simple ink eyes** (the user's
-    pick, 2026-12-12): the bay's nine stickers, Jip, Nari, the seals, skuas and humpback of Penguin Slide, and Canada's
+    pick, 2026-12-12): the bay's stickers except the macaque, Jip, Nari, the seals, skuas and humpback of Penguin Slide, and Canada's
     deer, bison, beluga and orca. Don't move them to `toyEyes`.
   - **Buffalo default to Uncle Bird's eyes, or BB's on a look with `lashes`** (2026-12-12, the user's pick): painted,
     with `BUFFALO_EYE` and `BUFFALO_LASH_EYE` in `eyes.ts`. The three calf coats set their own round eyes.
@@ -221,11 +222,9 @@ pose (lean, settle); never jump between poses in one frame.
     (2026-12-12, from the user's elephant picture). The shape
     is `ROUND_EYE.elephant`, the brows `ELEPHANT_BROW`, the brow color from the fur (`elephantEye`). Baan Chang's
     hand-built elephants (`chang/elephant.ts`) use the same starting props with small individual adjustments.
-  - **The default monkey eyes** (tuned on Muay Thai's coach; 2026-12-13,
-    matched to the user's monkey picture, then sized in the lab by the user): round, sitting easily inside the
-    heart-shaped mask, a dark olive-brown iris that is mostly pupil, the lid over its top, no lashes, pale feathered brows.
-    The shape is `ROUND_EYE.monkey`, the brows `MONKEY_BROW`, the colors from the fur (`monkeyEye`). Hou Hou
-    (his own sculpted eyes) and the bay's macaque (simple ink eyes) are the two that don't use them.
+  - **All 3D monkeys** share `MONKEY_EYE` in `eyes.ts`, including Hou Hou and the bay macaque through
+    `toyEyes.ts`. Keep the round brown eyes free of brows and lashes, and the blushed cheeks free of speckles.
+    New monkey looks inherit the preset automatically.
   - **Every moose has Monty's eyes, every pelican the captain's and every hornbill Aunt Sri's, with no `eye` of their
     own** (2026-12-13, the user's numbers from the lab): `ROUND_EYE.moose`, `.pelican` and `.hornbill`, the brows in
     `EYE_FOR`.

@@ -2,6 +2,8 @@
 // blink): Kaylee's nine stickers (needlefish, sea eagle, macaque, the village cat, fiddler crab, mudskipper, monitor
 // lizard, kingfisher, finless porpoise) and the little rock crab that scuttles out of a notch. Each builder returns the
 // pieces its owner moves (a claw that waves, wings that flap, a tail that swishes); the owner does the acting.
+import { Blink, setLids } from '../../../../../engine3d/characters/blink'
+import { toyEyes, type EyePatch } from '../../../../../engine3d/characters/toyEyes'
 import { InkLids } from '../../../../../engine3d/characters/inkLids'
 import { CatmullRomCurve3, Group, TubeGeometry, Vector3, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
@@ -273,11 +275,11 @@ export interface Monkey {
   body: Group
   armL: Group
   armR: Group
-  blink: InkLids
+  blink: { update(dt: number): void }
 }
 
 /** A long-tailed macaque sitting on a ledge: grey-brown fur, a pink face, round ears, a long curly tail. */
-export function buildMacaque(bag: Bag): Monkey {
+export function buildMacaque(bag: Bag, eye?: EyePatch): Monkey {
   const root = new Group()
   const body = new Group()
   root.add(body)
@@ -305,8 +307,10 @@ export function buildMacaque(bag: Bag): Monkey {
       oval(face, [s * 0.122, 0.073, 0.179], [0.082, 0.074, 0.099], [0, -s * 0.23, 0]),
     )
   }
-  const e = eyes(bag, [0.099, 0.622, 0.272], 0.039, 0.23, 0.02)
-  body.add(solid(merge(parts), bag), e.root)
+  body.add(solid(merge(parts), bag))
+  const pair = toyEyes(body, bag, 'macaque', { R: 0.275, x: 0.12, y: 0.614, size: 0.054, yaw: 0.23 }, eye)
+  const clock = new Blink()
+  const blink = { update: (dt: number) => setLids(pair, clock.update(dt)) }
   const arm = (side: number) => {
     const g = new Group()
     g.position.set(side * 0.179, 0.37, 0.042)
@@ -318,7 +322,7 @@ export function buildMacaque(bag: Bag): Monkey {
     return g
   }
   root.add(blobShadow(0.3, bag))
-  return { root, body, armL: arm(-1), armR: arm(1), blink: e.blink }
+  return { root, body, armL: arm(-1), armR: arm(1), blink }
 }
 
 export interface Cat {

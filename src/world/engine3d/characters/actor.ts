@@ -355,7 +355,7 @@ export class FilmActor {
       }
     }
     this.life.update(dt)
-    // Hou Hou has his own animated mouth, laughing lids and brows. His
+    // Hou Hou has his own animated mouth and laughing lids. His
     // puppeteer reads these two pose signals after the film update.
     if (this.custom && this.face) {
       const { t, hold, kind } = this.face

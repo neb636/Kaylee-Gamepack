@@ -312,7 +312,7 @@ class MouseDeer extends Walker {
 
 /** A long-tailed macaque: mooches along the hill road, sits and scratches, and the mother reaches for Dad. */
 class Macaque extends Walker {
-  private m: Model
+  private m: ReturnType<typeof macaqueModel>
   private scratch = -1
   private reach = 0
   private reachCool = 0
@@ -342,10 +342,11 @@ class Macaque extends Walker {
   }
   mother: Macaque | null = null
   protected animate(dt: number, c: WildCtx, moving: number) {
+    this.m.life.update(dt)
     const { body, head, arm, tail } = this.m.parts
     // On all fours when it moves, sitting up when it stops.
-    body.rotation.x += (moving * 0.75 - body.rotation.x) * damp(dt, 6)
-    body.position.y = Math.abs(Math.sin(this.phase)) * 0.04 * moving
+    this.m.lean(body.rotation.x + (moving * 0.75 - body.rotation.x) * damp(dt, 6))
+    body.position.y += Math.abs(Math.sin(this.phase)) * 0.04 * moving
     tail.rotation.y = Math.sin(this.phase * 0.4) * 0.3
     // Dad walks past: the mother reaches for his sunglasses (he wiggles).
     this.reachCool -= dt
@@ -365,15 +366,16 @@ class Macaque extends Walker {
     if (this.reach > 0) armX = -2.2
     if (this.scratch >= 0) {
       this.scratch += dt / 1.6
-      armX = -2.6
-      armZ = -0.6 + Math.sin(this.scratch * 40) * 0.15
+      armX = 0.15
+      armZ = 2.16 + Math.sin(this.scratch * 40) * 0.15
       head.rotation.z = Math.sin(this.scratch * 8) * 0.15
       if (this.scratch >= 1) this.scratch = -1
     }
+    arm.scale.y += ((this.scratch >= 0 ? 1.45 : 1) - arm.scale.y) * damp(dt, 10)
     arm.rotation.x += (armX - arm.rotation.x) * damp(dt, 10)
     arm.rotation.z += (armZ - arm.rotation.z) * damp(dt, 10)
     head.rotation.y = Math.sin(this.phase * 0.13) * 0.4 * (1 - moving)
-    head.rotation.x = 0
+    head.rotation.x = -0.7 * body.rotation.x
   }
 }
 

@@ -14,7 +14,7 @@ import { Group, Mesh, MeshBasicMaterial, SphereGeometry, type BufferGeometry } f
 import { bell, clamp } from '../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
 import { FaceLife } from '../../../../engine3d/characters/face'
-import type { Look } from '../../../../engine3d/characters/look'
+import { isMacaque, type Look } from '../../../../engine3d/characters/look'
 import type { Bag } from '../../../../engine3d/dispose'
 import { bake, merge, P, solid } from '../../../../engine3d/geo'
 import { PAL } from '../../../../engine3d/toon'
@@ -30,9 +30,8 @@ const WICKER = '#D9A066'
 /** Nan folk on the road (toy animals, nobody in the family). */
 export const FOLK: Look[] = [
   {
-    species: 'monkey', sculpted: true, height: 1.05, fur: '#905233', light: '#FFCCA6', dark: '#813D2A', ear: '#F68E83',
+    species: 'monkey', height: 1.05, fur: '#905233', light: '#FFCCA6', dark: '#813D2A', ear: '#F68E83',
     outfit: { kind: 'shirt', color: '#8FC9F5' },
-    eye: { color: '#82491B', width: 0.89, height: 0.94, spacing: 0.84, iris: 0.97, irisX: 0.05, pupil: 0.68, irisY: -0.23, hood: 0.17, cheek: 0.13, shine: 0.58, brow: null },
   },
   { species: 'raccoon', height: 1.05, fur: '#A9A3B8', light: '#F4F0FA', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'shirt', color: '#FBE78A' }, open: true },
   { species: 'beaver', height: 1.1, chub: 1.15, fur: '#B07A55', light: '#F6DCC0', dark: '#6E4A3A', ear: '#FFC2B0', outfit: { kind: 'polo', color: '#A7EBD0' }, open: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } },
@@ -41,7 +40,7 @@ export const FOLK: Look[] = [
 ]
 /** The little ones riding pillion. */
 export const KIDS: Look[] = [
-  { species: 'monkey', height: 0.75, fur: '#D49A6A', light: '#FFEEDB', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'dress', color: '#FF9CC8' }, lashes: true, open: true },
+  { species: 'monkey', height: 0.75, fur: '#D49A6A', light: '#FFEEDB', dark: '#7A5340', ear: '#FFC2B0', outfit: { kind: 'dress', color: '#FF9CC8' }, open: true },
   { species: 'raccoon', height: 0.75, fur: '#B9B3C8', light: '#F8F5FC', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'tee', color: '#8FE3C8' }, open: true },
 ]
 
@@ -236,7 +235,7 @@ export function buildScooter(i: number, bag: Bag): Local {
   })
   const look = FOLK[i % FOLK.length]
   const rider = sit(body, look, [0, 0.86, -0.12], 'bar', bag, i % 2 ? 1 : -1)
-  if (look.species === 'monkey' && look.sculpted) {
+  if (isMacaque(look)) {
     rider.grip = { pitch: -2.08, spread: 0.32, reach: 2.42, lift: 1.54 }
     const { root, body, head, legL, legR, tail } = rider.rig
     // Sit astride the front of the cushion, leaning into the bar with the head upright.

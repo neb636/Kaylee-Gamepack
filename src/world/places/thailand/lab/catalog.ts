@@ -203,7 +203,7 @@ const CRITTER_INFO: Record<CritterId, { name: string; color: string; species: st
   kingfisher: { name: 'Kingfisher', color: '#3FA8F0', species: 'kingfisher' },
   porpoise: { name: 'Porpoise', color: '#A9B4CC', species: 'porpoise' },
 }
-const critters: CastEntry[] = CRITTERS.map((id) => ({ id, name: CRITTER_INFO[id].name, who: 'Phang Nga Bay sticker', group: 'critters', kind: 'critter', species: CRITTER_INFO[id].species, critter: id, src: 'activities/boat-trip/bay/critters.ts', color: CRITTER_INFO[id].color }))
+const critters: CastEntry[] = CRITTERS.map((id) => ({ id, name: CRITTER_INFO[id].name, who: 'Phang Nga Bay sticker', group: 'critters', kind: 'critter', species: CRITTER_INFO[id].species, critter: id, toyFace: isToyFace(id) ? id : undefined, src: 'activities/boat-trip/bay/critters.ts', color: CRITTER_INFO[id].color }))
 
 const canada: CastEntry[] = [
   person('maple', 'Maple', "Canada: the beaver who captains Maple's Team", 'canada', CANADA_LOOKS.maple, '../canada/characters/looks.ts', 'maple', 'beavers'),
