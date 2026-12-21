@@ -118,6 +118,14 @@ pose (lean, settle); never jump between poses in one frame.
   the muzzle, belly and tail, `dark` for the patches and limbs, and `ear` for the inner ears. Leave out `outfit` to
   see the bare cub. Curly’s tee and the Nan spectator’s buttoned shirt use a separate top with sleeves on the arm pivots.
   Only Agong sets `sculpted: false` to keep the original panda head on the standard body.
+- **The baby elephant** (`elephant.ts`) is the vet's patient, built whole: a head with full cheeks and two soft
+  domes on the crown, one tapered trunk with folds and a curled tip that grows out of the face, wide fan ears
+  with pink insides, wisps of baby hair, a pear tummy, column legs and arms with pale nails, and a thin tail
+  with a tuft. Set `species: 'elephant'` and `sculpted: true`, then a height and colors (`fur` for the hide,
+  `light` for the nails, `dark` for the hair, tail tuft and trunk tip, `ear` for the inner ears). The little
+  smile under the trunk opens with the voice. Tees, shirts, blouses and caps fit it. `ELEPHANT_TRUNK_TIP` and
+  `elephantCheek` say where the trunk ends and where the cheeks are (the vet's sniffle and fever glow).
+  Jum, the airport officer and the bay's two elephants still use the old ball head until they are moved.
 - **Every pony uses the vet’s foal** in `pony.ts`. Set `species: 'pony'`, height and colors (`fur` for the coat,
   `light` for the blaze and bib, `dark` for hooves, `ear` and `mane`). The legs pivot at the hips. Omit `outfit` for
   the bare foal. Tops and sleeves are separate meshes, and the mane tucks under hats. Set `open: true` for a grin
