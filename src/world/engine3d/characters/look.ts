@@ -206,7 +206,7 @@ export interface Look {
   hairdo?: { style: 'long' | 'spiky'; color: string }
   /** A big smile showing the top teeth (Joy): it stretches when they talk. */
   smile?: 'teeth'
-  /** Joy, Gan and Ken have sculpted cheek puffs instead of the village fox’s cream mask.
+  /** Joy, Gan and Ken use the original round fox head.
    *  A gecko with it is the whole gecko of gecko.ts (from the user's picture; the base for every new gecko: Tuk and
    *  Kae the fire dancers): a snouted head on a slim neck, a jaw that opens to talk, a pear body with a cream belly,
    *  clawed toes and a small curling tail. Its `light` is the jaw, throat and belly, `dark` the claws and body
@@ -221,8 +221,6 @@ export interface Look {
   sculpted?: boolean
   /** Foxes default to the village cub. Only Joy, Gan and Ken set this to false. */
   foxCub?: boolean
-  /** Fox cheek color. Female foxes wear pink, other foxes default to white. */
-  cheeks?: 'pink' | 'white'
   /** A sculpted fox's paws in another color than its brown socks (the Arctic fox's, its own fur). */
   paws?: string
   /** A sculpted fox's ears short and low (the Arctic fox). */
@@ -237,7 +235,7 @@ export interface Look {
   plainChest?: boolean
   /** A big open happy mouth instead of a small smile. */
   open?: boolean
-  /** false: no pink blush on the cheeks. */
+  /** Set true for female foxes. Other foxes have no cheek patches. Set false to hide blush on other species. */
   blush?: boolean
 }
 

@@ -1,5 +1,5 @@
 // Sculpted foxes share cupped ears and a sweeping white-tipped tail. The village cub's cream mask
-// is the default. Joy, Gan and Ken keep their round heads and puffy cheeks.
+// is the default. Joy, Gan and Ken keep their round heads.
 // Head coordinates are in head radii R, the tail's in body heights H.
 import { Color, MathUtils, Vector3, type BufferGeometry } from 'three'
 import { P, placeMatrix, sculpt, type PartOpts, type V3 } from '../geo'
@@ -12,7 +12,7 @@ import type { Look } from './look'
 /** The family's round head, a little wider than it is tall. */
 const HEAD: V3 = [1.1, 1, 1]
 const NOSE = '#3A2A33'
-/** Her puffy cheeks: a softer pink than the cast's blush, so they read as fur (Joy; her boys' are white, `Look.cheeks`). */
+/** Joy's puffy cheeks use a softer pink than the cubs' blush. */
 const CHEEK = '#FFB5C8'
 
 /** A sculpted ball painted before it's placed: `tint` gives point `i` of the shaped ball another color (or null).
@@ -81,8 +81,8 @@ function maskedHead(look: Look, { R, headY }: Frame) {
     plain.push(sculpt(look.ear ?? look.light, 32, earShape,
       { at: at(s * 0.67 * CUB_WIDTH, 0.865 - drop, -0.029), rot, scale: [0.32 * ear, 0.48 * ear * tall, 0.26 * ear] }))
 
-    // A soft oval on the curve of each cheek, white unless the look calls for pink.
-    if (look.blush !== false) plain.push(sculpt(look.cheeks === 'pink' ? '#FF96A7' : '#FFFFFF', 24, p => {
+    // Only the female foxes have a raised oval of blush.
+    if (look.blush) plain.push(sculpt('#FF96A7', 24, p => {
       const x = s * 0.63 + 0.161 * p.x
       const y = -0.346 + 0.109 * p.y
       p.set(x, y, front(x, y) + 0.06 * p.z)
@@ -136,11 +136,12 @@ export function foxHead(look: Look, f: Frame) {
     const lean: V3 = [-0.12, s * 0.3, -s * 0.34]
     main.push(sculpt(look.fur, 36, earShape, { at: at(s * 0.64, 0.9, -0.1), rot: lean, scale: [0.4 * R, 0.54 * R, 0.4 * R] }))
     plain.push(sculpt(inner, 28, earShape, { at: at(s * 0.628, 0.83, -0.02), rot: lean, scale: [0.23 * R, 0.36 * R, 0.24 * R] }))
-    // A puffy pink cheek: a low soft mound lying on the face (turned to face out where it sits), a little way out
-    // from the snout. It doubles as her blush.
-    const n: V3 = [s * 0.5, -0.43, 0.75]
-    const r = 0.25
-    main.push(P.sphere(r * R, look.cheeks === 'pink' ? CHEEK : look.light, { at: at(s * 0.63 - n[0] * 0.2 * r, -0.43 - n[1] * 0.2 * r, 0.665 - n[2] * 0.2 * r), rot: [0.52, s * 0.6, 0], scale: [0.98, 0.95, 0.42] }, 32))
+    if (look.blush) {
+      // Joy's cheek puff lies along the curve of her face.
+      const n: V3 = [s * 0.5, -0.43, 0.75]
+      const r = 0.25
+      main.push(P.sphere(r * R, CHEEK, { at: at(s * 0.63 - n[0] * 0.2 * r, -0.43 - n[1] * 0.2 * r, 0.665 - n[2] * 0.2 * r), rot: [0.52, s * 0.6, 0], scale: [0.98, 0.95, 0.42] }, 32))
+    }
   }
   const { mouth } = addMuzzle(look, f, main, plain)
   main.push(...forelock(look, f))
