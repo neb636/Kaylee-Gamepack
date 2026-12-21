@@ -417,7 +417,7 @@ export class Studio implements World3D {
     return this.renderer.domElement.toDataURL('image/png')
   }
 
-  /** One character built on its own, shot once from the front, then thrown away (a square JPEG). */
+  /** One character built on its own, shot once for the cast, then thrown away (a square JPEG). */
   private shoot(e: CastEntry, wear: Wearable[] | undefined, bg: string, px: number): string {
     const scene = new Scene()
     scene.background = new Color(bg)
@@ -428,6 +428,25 @@ export class Studio implements World3D {
     try {
       if (a.char instanceof Avatar) a.char.wear(wear ?? [])
       a.char?.update(1 / 60, 0)
+      // End-on, a needlefish hides behind its bill and spread wings disappear edge-on.
+      // Pose only the disposable portrait, then frame the actual silhouette without its shadow.
+      if (e.critter) {
+        const id = e.critter
+        const bird = id === 'eagle' || id === 'kingfisher'
+        const yaw = { needlefish: 63, eagle: 32, kingfisher: 44, porpoise: 47, lizard: 39, mudskipper: 26, crab: 0, cat: 0, macaque: 0 }
+        a.holder.rotation.set((bird ? 28 : id === 'lizard' ? 19 : 9) * deg, yaw[id] * deg, 0)
+        a.holder.updateMatrixWorld(true)
+        const bounds = new Box3()
+        a.holder.traverse((o) => {
+          if (o instanceof Mesh && !isBlob(o)) bounds.expandByObject(o, true)
+        })
+        const mid = bounds.getCenter(new Vector3())
+        const size = bounds.getSize(new Vector3())
+        const distance = Math.max(size.x, size.y) * 0.55 / Math.tan(15 * deg) + size.z / 2
+        lights.follow(mid.x, mid.y, mid.z)
+        const camera = photoCamera(30, mid.x, mid.y, mid.z + distance, mid.x, mid.y, mid.z)
+        return snapPhoto(this.renderer, scene, camera, { w: px, h: px })
+      }
       const h = Math.max(a.height, a.width)
       const cy = a.height * 0.53
       lights.follow(0, cy, 0)
