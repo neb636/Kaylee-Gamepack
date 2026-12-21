@@ -1,0 +1,40 @@
+{
+  "title": "A narrower face for the monkeys",
+  "checkIn": "fix",
+  "kaylee": "Scooter rider 1’s head is about 6% narrower. His new face, brown eyes and curled tail are now shared by Thailand’s 3D monkeys. China’s golden monkeys keep their own look.",
+  "questions": [],
+  "links": [
+    {
+      "label": "See the rider up close",
+      "hash": "#/world/characters/road-rider-1?shot=face"
+    },
+    {
+      "label": "See the monkeys together",
+      "hash": "#/world/characters/road-rider-1?lineup=road-rider-1,road-kid-1,coach,lung,macaque,cup-crowd-3,sea-folk-3&shot=lineup"
+    }
+  ],
+  "scenes": [
+    {
+      "label": "Muay Thai coach",
+      "hash": "#/world/thailand/mall-trip/boxing"
+    },
+    {
+      "label": "Macaque on the podium",
+      "hash": "#/world/thailand/boat-trip/podium"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "Scooter rider 1",
+      "before": "pics/rider-before.jpg",
+      "after": "pics/rider-after.jpg",
+      "caption": "The ears sit closer to the head. The eyes and smile stay the same size."
+    },
+    {
+      "title": "Lung Kham",
+      "before": "pics/cast-before.jpg",
+      "after": "pics/cast-after.jpg",
+      "caption": "The farmer keeps his silver-brown fur, sleepy eyes and checked sash."
+    }
+  ]
+}
