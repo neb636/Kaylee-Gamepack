@@ -150,7 +150,7 @@ export const SEA_FOLK: Look[] = [
   { species: 'beaver', height: 1.1, chub: 1.15, fur: '#9C6B4E', light: '#F6DCC0', dark: '#5E3E30', ear: '#FFC2B0', outfit: { kind: 'polo', color: '#9EE6B8' }, extras: ['cap'], open: true },
   { species: 'fox', blush: true, height: 1.0, fur: '#F29A5C', light: '#FFF1E0', dark: '#6E4A3A', ear: '#FFC2B0', outfit: { kind: 'blouse', color: '#C9B5F7' }, extras: ['sunglasses'], open: true },
   { species: 'gecko', height: 1.0, fur: '#9BDB8A', light: '#E8F8D8', dark: '#5AA06A', ear: '#FFD48A', outfit: { kind: 'tee', color: '#FFB36B' }, open: true },
-  { species: 'bear', height: 1.15, chub: 1.2, fur: '#7A5A4E', light: '#FFD9A8', dark: '#3A2A30', ear: '#FFB8A8', outfit: { kind: 'shirt', color: '#FFFFFF', shorts: '#3F6FB8' }, extras: ['cap'], open: true },
+  { species: 'bear', height: 1.15, chub: 1.2, fur: '#7A5A4E', light: '#FFD9A8', dark: '#3A2A30', ear: '#FFB8A8', outfit: { kind: 'shirt', color: '#FFFFFF', shorts: '#3F6FB8' }, extras: ['cap'] },
 ]
 
 /** How far forward the arms reach to a wheel or a tiller (radians). */
