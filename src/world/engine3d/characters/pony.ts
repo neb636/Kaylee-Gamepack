@@ -19,7 +19,7 @@ function paint(g: BufferGeometry, shade: (x: number, y: number, z: number) => Co
 
 // Sweep a lock across the brow or down the back. Rotate each section with the
 // strand so the ends can curl over without flattening or folding in on themselves.
-function lock(color: string, path: V3[], width: number, depth: number) {
+export function lock(color: string, path: V3[], width: number, depth: number) {
   const line = curve(path)
   const center = new Vector3(), tangent = new Vector3(), across = new Vector3(), out = new Vector3()
   // Over the crown the tangent turns through vertical and horizontal.

@@ -9,7 +9,7 @@ import type { ExpressionPose } from './expressions'
 //
 // Sizes are fractions of the character's height H, so the same recipe makes Agong and little Putter; `chub` makes the
 // body rounder (Mom, and Jum the elephant).
-import { Color, CurvePath, Euler, Group, LineCurve3, Matrix4, Quaternion, TubeGeometry, Vector3, type BufferGeometry, type Mesh, type Object3D } from 'three'
+import { Color, CurvePath, Euler, Group, LineCurve3, Matrix4, Quaternion, TubeGeometry, Vector3, type BufferGeometry, Mesh, type Object3D } from 'three'
 import type { Bag } from '../dispose'
 import { bake, blobShadow, P, solid, solidMix, type PartOpts, type V3 } from '../geo'
 import { canGlow } from '../glow'
@@ -440,6 +440,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
   const locks: Parts = []
   /** The surfaces the eyes are laid on, when not the whole head. */
   let eyesOn: Parts | undefined
+  let mouthOn: BufferGeometry | undefined
   /** Where the mouth is (head-local): the resting mouth and the talking one are built around it. */
   let mouthAt: V3 = [0, 0, 0]
   /** A beak's two halves and where they hinge (head-local): they swing apart when they talk. */
@@ -701,6 +702,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     headPlain.push(...(face.plain ?? []))
     locks.push(...(face.mane ?? []))
     eyesOn = face.eyesOn
+    mouthOn = face.mouthOn
     if (face.smile === 'rig') mouth(face.mouth)
     else {
       mouthAt = face.mouth
@@ -1418,7 +1420,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     speech = talker({ open: (k) => jawOpen.open(k), jaw: jawOpen.bottom, tongue: tongueGroup, body, head: headPivot, armL, armR, tail: tailGroup, eyes: eyeGroup, brow: brows ? (side, up) => liftBrow(brows, side, up) : undefined, R })
   }
   const lips = shelled ? 'tortoise' : look.open ? 'grin' : (kit?.lips ?? 'smile')
-  const muzzle = standard ? () => expressiveMouth(headPivot, skull.children[0] as Mesh, mouthGroup, talk, R, lips, bag) : undefined
+  const muzzle = standard ? () => expressiveMouth(headPivot, mouthOn ? new Mesh(mouthOn) : (skull.children[0] as Mesh), mouthGroup, talk, R, lips, bag) : undefined
   const walkStyle = kit?.walkStyle ?? (penguin ? 'penguin' : bird || pelican ? 'bird' : c > 1.1 || shelled || polar ? 'heavy' : 'light')
   return { root, body, walkStyle, head: headPivot, eyes: eyeGroup, mouth: mouthGroup, talk, muzzle, expression, speech, wave, open: (!!look.open || look.smile === 'teeth') && rest.length > 0 && !otter, beak, armL, armR, armLiftScale, legL, legR, tail: tailGroup, mane: maneGroup, height: H, radius: penguin ? 0.3 * H : otter ? OTTER.radius * H * c : (kit?.radius ?? 0.16) * H * c, phone: phoneGroup, face: { R, headY, mouth: mouthAt } }
 }

@@ -14,7 +14,7 @@ const bell = (x: number) => Math.exp(-x * x)
 // Start at the centre of the marking and work around to the back of the ball.
 // Double the outline for a crisp two-color rim (ears). For a soft marking
 // (cheeks), paint each row by its distance from that outline.
-function markedBall(
+export function markedBall(
   segments: number, [wide, high, tilt]: V3,
   color: [string, string] | ((p: Vector3, row: number) => Color),
   shape: (p: Vector3) => void,

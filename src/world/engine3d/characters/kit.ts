@@ -25,6 +25,8 @@ export interface KitFace extends KitParts {
   smile?: 'rig'
   /** The animated mouth (mouth.ts) can be traced on this muzzle when a scene asks for an expression. */
   expressive?: boolean
+  /** The surface to trace it on, when something on the head hangs in front of the mouth (an elephant's trunk). */
+  mouthOn?: BufferGeometry
   /** Locks that swing on their own pivot at the top of the head. */
   mane?: Parts
   /** The surfaces the eyes are laid on, when not everything on the head (a dragon's whiskers and fins are in the way). */

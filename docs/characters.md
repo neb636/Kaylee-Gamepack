@@ -92,6 +92,12 @@ pose (lean, settle); never jump between poses in one frame.
   tuft and optional patch separately from the hooves (`dark`). The shirt and sleeves are separate meshes.
   The tee, shirt, polo, blouse, `apron`, `cap` and `sunhat` are fitted to it, and its forelock tucks away under a hat.
   Omit `outfit` to see the whole coat, as in `#/world/characters/fisher-base`. The bay adds the hat.
+- **The vet's elephant patient is the elephant calf** (`elephantCalf.ts`, 2026-12-21), and so is Krabi's map pin. Set `sculpted: true` on an
+  `elephant` look, with `fur`, `light` (nails and tummy), `dark` (the tuft and tail brush) and `ear` (the pink of the
+  ears and trunk tip). The face and trunk are one skin. The eyes and the animated mouth are traced on a face without the
+  trunk (`eyesOn`, `KitFace.mouthOn`), so neither lands on it. `TRUNK_TIP` and `ELEPHANT_CHEEK` say where things go on
+  this head. The trunk stays behind the clinic's tool plane (`HOLD_Z`). The other rig elephants (Jum, the airport
+  officer, Koh Panyi's grandma and kid) keep the plain head until the user has approved this one.
 - **The tiger cub** (`tiger.ts`) is Moon, the Pizza Company server and HarborLand's racer in yellow.
   Spread `TIGER` from Thailand's `characters/looks.ts` into a look and set its height. The bare coat has
   a cream bib, striped limbs and a curled tail. The shirt, cap and dress fit over it. The shared eyes use
@@ -137,8 +143,8 @@ pose (lean, settle); never jump between poses in one frame.
   one file (`frame`, `body`, `arm`, `leg`, `head`, and what is special about it: fitted clothes, the slope of its
   muzzle, how its mouth moves with the voice, a wave clear of wide cheeks), export them as a `SpeciesKit` at the
   bottom and add one line to `kitFor` in `characters/kits.ts`. Don't add a species flag to `buildAnimal`: it asks the
-  kit for each piece. The tiger, dragon, panda cub, puppy, buffalo calf, pony and hen are kits; `kits.ts` is also the
-  one place that says what `sculpted` picks. The older whole builds (otter, pelican, hornbill, gecko, tortoise) are
+  kit for each piece. The tiger, dragon, panda cub, puppy, buffalo calf, elephant calf, pony and hen are kits;
+  `kits.ts` is also the one place that says what `sculpted` picks. The older whole builds (otter, pelican, hornbill, gecko, tortoise) are
   still wired into `buildAnimal` by hand: leave them unless one of them needs work.
 - **Changed anything in `engine3d/characters/`? Prove nobody moved**: `node scripts/qa-rig-snapshot.mjs
   --write=before.json` on the code as it was, `--compare=before.json` after. It builds everyone in the lab plus each

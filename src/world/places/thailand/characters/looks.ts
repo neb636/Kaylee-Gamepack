@@ -111,7 +111,7 @@ export const PATIENT_LOOKS = {
     mane: ['#4B2D24', '#69402E'], hair: 'medium',
     eye: { color: '#6B351D', brow: { color: '#583121' } },
   },
-  elephant: { species: 'elephant', height: 0.92, chub: 1.25, fur: '#B9B3D6', light: '#E4E0F2', dark: '#9C95C4', ear: '#FFB8CC', lashes: true },
+  elephant: { species: 'elephant', height: 0.92, chub: 1.25, fur: '#B9B3D6', light: '#E4E0F2', dark: '#9C95C4', ear: '#FFB8CC', lashes: true, sculpted: true },
 } as const satisfies Record<string, Look>
 
 /** Muay Thai's coach at HarborLand: the boxer kid from the top of the Big Frame come alive, as a monkey (not a family
