@@ -1,15 +1,43 @@
 {
   "title": "Koh Samet’s taxi driver",
   "checkIn": "fix",
-  "kaylee": "The sun bear greets her with a little smile and a wave from the green taxi. He keeps his original colors, shirt and shorts.",
+  "kaylee": "The taxi driver’s head is 10% smaller than in the first pass. His chin curves into the shoulders, above the same green shirt and blue shorts.",
   "pictures": [
-    {"title":"One bear with and without his uniform","after":"pics/bear.jpg","caption":"You can reuse the bear and change the outfit. The other bears keep their current look."},
-    {"title":"At the wheel","after":"pics/cab.jpg","caption":"His paw comes back to the rim after he waves."},
-    {"title":"All nine expressions","after":"pics/faces.jpg","caption":"The closed smile follows your reference. His mouth still moves with his voice."}
+    {
+      "title": "A softer neckline",
+      "after": "pics/neckline.jpg",
+      "caption": "The shoulders are more visible and the chin follows a gentle curve."
+    },
+    {
+      "title": "One bear with and without his uniform",
+      "after": "pics/bear.jpg",
+      "caption": "You can reuse the bear and change the outfit. The other bears keep their current look."
+    },
+    {
+      "title": "At the wheel",
+      "after": "pics/cab.jpg",
+      "caption": "His paw comes back to the rim after he waves."
+    },
+    {
+      "title": "All nine expressions",
+      "after": "pics/faces.jpg",
+      "caption": "The closed smile follows your reference. His mouth still moves with his voice."
+    }
   ],
   "links": [
-    {"label":"See the driver","hash":"#/world/characters/taxi-driver"},
-    {"label":"See the bear without clothes","hash":"#/world/characters/taxi-driver-base"}
+    {
+      "label": "See the driver",
+      "hash": "#/world/characters/taxi-driver"
+    },
+    {
+      "label": "See the bear without clothes",
+      "hash": "#/world/characters/taxi-driver-base"
+    }
   ],
-  "scenes":[{"label":"Koh Samet · Take a taxi ride","hash":"#/world/thailand/samet-trip/island?at=nadan&board=1"}]
+  "scenes": [
+    {
+      "label": "Koh Samet · Take a taxi ride",
+      "hash": "#/world/thailand/samet-trip/island?at=nadan&board=1"
+    }
+  ]
 }
