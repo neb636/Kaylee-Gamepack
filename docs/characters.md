@@ -72,10 +72,10 @@ pose (lean, settle); never jump between poses in one frame.
   `dark` (bill), `ear` (feet) and optionally `cap` (comb) and `plumage` (three wing and tail colors). The bill
   moves with speech and rests in a smile with `open: true`. An optional `outfit.color` adds a separate sleeveless
   top called `hen-top`. Pa Kai (`nan-trip/salt/story.ts`) wears no top and sets her own eyes and brows.
-- **All foxes** use Village kid 2's rounded head and cream mask, with Joy's painted eyes and brows.
-  Set `species: 'fox'`, height and coat colors. The tapered muzzle is on by default. Only Joy sets
-  `muzzle: false` so her nose and smile sit directly on her face. She keeps her lashes and long hair.
-  Only female foxes get cheek patches with `blush: true`. Gan wears a cap and Ken wears round glasses.
+- **All foxes** use Village kid 2's rounded head and small cream muzzle, with Joy's painted eyes and brows.
+  Set `species: 'fox'`, height and coat colors. Only Joy sets `foxMask: false` to keep orange fur across
+  her cheeks and chin. She has the fox's curved smile, her lashes and long hair. Pink blush is separate
+  and only female foxes get `blush: true`. Gan wears a cap and Ken wears round glasses.
   The Arctic fox has `ears: 'short'` and matching `paws`.
 - **Every buffalo outside the family** is the long-muzzled water buffalo calf (`buffaloCalf.ts`). Only Uncle Bird and
   BB keep the original head (`buffalo.ts`). For a new one, spread `CALVES.slate` (Fisher, HarborLand's Staff 1),

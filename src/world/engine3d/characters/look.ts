@@ -204,7 +204,7 @@ export interface Look {
    *  past the shoulders, parted in the middle, with lighter strands (Joy: hair.ts), or short thick hair that sticks up
    *  in spikes (Bird). */
   hairdo?: { style: 'long' | 'spiky'; color: string }
-  /** A big smile showing the top teeth (Joy): it stretches when they talk. */
+  /** A big smile showing the top teeth. It stretches when they talk. */
   smile?: 'teeth'
   /** A gecko with it is the whole gecko of gecko.ts (from the user's picture; the base for every new gecko: Tuk and
    *  Kae the fire dancers): a snouted head on a slim neck, a jaw that opens to talk, a pear body with a cream belly,
@@ -218,8 +218,8 @@ export interface Look {
    *  A monkey with it uses the scooter rider's heart-shaped face, cupped ears and bare coat in monkey.ts.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
-  /** Foxes have a raised muzzle by default. With false, the nose and mouth sit directly on the face. */
-  muzzle?: boolean
+  /** Cream fur across a fox's cheeks and chin. Set false to keep just the small cream muzzle. */
+  foxMask?: boolean
   /** A sculpted fox's paws in another color than its brown socks (the Arctic fox's, its own fur). */
   paws?: string
   /** A sculpted fox's ears short and low (the Arctic fox). */

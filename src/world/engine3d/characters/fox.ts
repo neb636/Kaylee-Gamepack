@@ -1,4 +1,4 @@
-// All foxes share the village cub's cream mask, cupped ears and sweeping white-tipped tail.
+// All foxes share the village cub's tapered muzzle, cupped ears and sweeping white-tipped tail.
 // Head coordinates are in head radii R, the tail's in body heights H.
 import { Color, MathUtils, Vector3, type BufferGeometry } from 'three'
 import { P, placeMatrix, sculpt, type PartOpts, type V3 } from '../geo'
@@ -9,8 +9,6 @@ import type { Frame } from './animal'
 import type { Look } from './look'
 
 const NOSE = '#3A2A33'
-const MASK_MOUTH_Y = -0.535
-const MASK_TILT = Math.asin(-MASK_MOUTH_Y)
 
 /** A sculpted ball painted before it's placed: `tint` gives point `i` of the shaped ball another color (or null).
  *  (`shape` meets the points in the same order, so it can note things down for `tint`.) */
@@ -43,11 +41,12 @@ function width(y: number) {
 }
 const front = (x: number, y: number) => Math.sqrt(Math.max(0, 1 - (x / width(y)) ** 2 - y * y))
 
-function maskedHead(look: Look, { R, headY }: Frame) {
+function foxHead(look: Look, { R, headY }: Frame) {
   const at = (x: number, y: number, z: number): V3 => [R * x, headY + R * y, R * z]
   // Run one latitude along the cream edge. It lifts under the outer corners of the eyes,
   // then sweeps down behind the cheeks. Double that row for a clean color change.
   const rings: Vector3[][] = []
+  const mask = look.foxMask !== false
   const edge = 24
   for (let i = 1; i < 40; i++) {
     const ring = Array.from({ length: 96 }, (_, j) => {
@@ -61,9 +60,9 @@ function maskedHead(look: Look, { R, headY }: Frame) {
       return new Vector3(x, y, z)
     })
     rings.push(ring)
-    if (i === edge) rings.push(ring)
+    if (mask && i === edge) rings.push(ring)
   }
-  const skull = skin(rings, (_, i) => i < edge ? look.fur : look.light)
+  const skull = skin(rings, (_, i) => mask && i >= edge ? look.light : look.fur)
   const main = [skull.scale(R, R, R).translate(0, headY, 0)]
   const plain: BufferGeometry[] = []
   const ear = 0.79 * R
@@ -96,28 +95,14 @@ function taper(p: Vector3) {
   p.y = p.y * (1.05 - 0.3 * t) + 0.12 * t * t
 }
 
-function noseAndMouth(look: Look, { R, headY, on }: Frame, main: BufferGeometry[], plain: BufferGeometry[]) {
+function addMuzzle(look: Look, { R, headY }: Frame, main: BufferGeometry[], plain: BufferGeometry[]) {
   const at = (x: number, y: number, z: number): V3 => [R * x, headY + R * y, R * z]
-  const snout: PartOpts | undefined = look.muzzle === false ? undefined
-    : { at: at(0, -0.38, 0.72), scale: [0.4 * R, 0.27 * R, 0.44 * R] }
-  if (snout) main.push(sculpt(look.light, 32, taper, snout))
-  // Without the raised muzzle, fit both features to the curve of the mask.
-  const y = snout ? -0.235 : -0.29
-  const z = snout ? 1.105 : front(0, y)
+  const snout = { at: at(0, -0.38, 0.72), scale: [0.4 * R, 0.27 * R, 0.44 * R] } satisfies PartOpts
+  main.push(sculpt(look.light, 32, taper, snout))
   main.push(sculpt(NOSE, 20, p => { p.x *= 1 + 0.25 * p.y },
-    { at: at(0, y, z), scale: [0.115 * R, 0.08 * R, 0.085 * R] }))
-  plain.push(P.sphere(0.026 * R, '#B9A9C0', { at: at(-0.04, y + 0.04, z + 0.07), scale: [1.5, 0.6, 0.4] }))
-  return { snout, mouth: snout ? at(0, -0.5, 1.03) : on(0, MASK_MOUTH_Y * R) }
-}
-
-// Without a snout to sink into, the teeth and tongue sit inside one shallow smile.
-// Curve the corners around the cheeks and let the rig stretch the whole smile as she talks.
-function maskSmile(R: number) {
-  return painted('#7A2745', 48, p => {
-    p.z = 0.035 * p.z - 0.021 * p.x ** 2
-    p.y = 0.104 * p.y + 0.06 * p.x ** 2 - 0.024
-  }, p => p.y > 0.04 + 0.06 * p.x ** 2 ? '#FFFFFF'
-    : p.y < -0.055 - 0.12 * p.x ** 2 ? '#FF8FA8' : null, { scale: [0.22 * R, R, R] })
+    { at: at(0, -0.235, 1.105), scale: [0.115 * R, 0.08 * R, 0.085 * R] }))
+  plain.push(P.sphere(0.026 * R, '#B9A9C0', { at: at(-0.04, -0.195, 1.175), scale: [1.5, 0.6, 0.4] }))
+  return { snout, mouth: at(0, -0.5, 1.03) }
 }
 
 // Trace the smile on the muzzle before tapering it, then shift it to the mouth pivot.
@@ -177,17 +162,14 @@ export const foxCubKit: SpeciesKit = {
     }
   },
   head(look, f) {
-    const { main, plain } = maskedHead(look, f)
-    const { mouth, snout } = noseAndMouth(look, f, main, plain)
+    const { main, plain } = foxHead(look, f)
+    const { mouth, snout } = addMuzzle(look, f, main, plain)
     main.push(...forelock(look, f))
-    if (!snout && look.smile === 'teeth') return { outlined: main, plain, mouth, rest: [maskSmile(f.R)] }
-    if (!snout || look.open || look.smile) return { outlined: main, plain, mouth, smile: 'rig' }
+    if (look.open || look.smile) return { outlined: main, plain, mouth, smile: 'rig' }
     return { outlined: main, plain, mouth, rest: [cubSmile(snout, mouth)], expressive: true }
   },
-  // Follow the cheek or the underside of the snout.
-  mouthTilt: look => look.muzzle === false
-    ? { rest: MASK_TILT, talk: MASK_TILT }
-    : { rest: look.open ? 0.41 : 0, talk: 0.41 },
+  // The open grin and talking mouth tuck back along the underside of the snout.
+  mouthTilt: look => ({ rest: look.open ? 0.41 : 0, talk: 0.41 }),
   ...roundCoat,
   body(look, round) {
     const body = roundCoat.body(look, round)
