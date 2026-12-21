@@ -1,0 +1,29 @@
+{
+  "kind": "reel",
+  "title": "Joy, Gan and Ken before and after",
+  "name": "foxes",
+  "video": "foxes.mp4",
+  "gif": "foxes.gif",
+  "browser": "webkit",
+  "seconds": 9,
+  "moments": [
+    {
+      "name": "Joy",
+      "where": "#/world/characters/joy?phone=0",
+      "seconds": 3,
+      "status": "ok"
+    },
+    {
+      "name": "Gan",
+      "where": "#/world/characters/gan?phone=0",
+      "seconds": 3,
+      "status": "ok"
+    },
+    {
+      "name": "Ken",
+      "where": "#/world/characters/ken?phone=0",
+      "seconds": 3,
+      "status": "ok"
+    }
+  ]
+}
