@@ -827,7 +827,7 @@ function buildCritter(id: CritterId, bag: Bag): CritterRig {
     }
     case 'macaque': {
       const m = buildMacaque(bag)
-      return { root: m.root, blink: m.blink, wavers: [{ g: m.armR, axis: 'z', amp: 1.6, base: 0 }] }
+      return { root: m.root, blink: m.life, wavers: [{ g: m.armR, axis: 'z', amp: 1.6, base: 0 }] }
     }
     case 'cat': {
       const c = buildCat(bag)

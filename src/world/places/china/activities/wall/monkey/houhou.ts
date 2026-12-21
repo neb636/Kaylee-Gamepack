@@ -9,6 +9,7 @@ import { aperture, setLids } from '../../../../../engine3d/characters/blink'
 import { Euler, Group, Quaternion, Vector3 } from 'three'
 import { bell, clamp, damp, lerp, smooth, smoothstep } from '../../../../../../sdk'
 import type { Bag } from '../../../../../engine3d/dispose'
+import { GOLDEN_MONKEY } from '../../../characters/looks'
 import { FilmActor } from '../../../../../engine3d/characters/actor'
 import type { Hit } from '../runner'
 import { ARM, buildBody, COL, LEG, SHOULDER, SPIN_Y, type Body } from './build'
@@ -104,7 +105,7 @@ export class HouHou {
 
   constructor(bag: Bag, opts: { scarf?: boolean } = {}) {
     this.b = buildBody(bag, opts)
-    this.actor = new FilmActor({ species: 'monkey', height: this.b.rig.height, fur: COL.gold, light: COL.cream, dark: COL.goldDeep }, bag, { voice: 'houhou', rig: this.b.rig })
+    this.actor = new FilmActor({ ...GOLDEN_MONKEY, height: this.b.rig.height, fur: COL.gold, light: COL.cream, dark: COL.goldDeep }, bag, { voice: 'houhou', rig: this.b.rig })
     this.root = this.actor.root
     this.root.visible = true
     this.lantern = this.b.lantern.root

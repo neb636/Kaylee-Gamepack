@@ -217,7 +217,7 @@ export interface Look {
    *  (Grandma Taeng).
    *  A buffalo with it uses the water buffalo calf (buffaloCalf.ts). Its outfit is separate.
    *  A puppy with it uses the floppy-eared pup in puppy.ts. Its ears and eye patch share the ear color.
-   *  A monkey with it uses the scooter rider's heart-shaped face, cupped ears and bare coat in monkey.ts.
+   *  Monkeys default to the scooter rider in monkey.ts. China's golden snub-nosed monkeys set this to false.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
   /** The village fox's cream mask, rounded body and dark-tipped paws. */
@@ -249,4 +249,9 @@ export type PaintColor = 'pink' | 'lilac' | 'mint' | 'sky' | 'butter' | 'peach' 
 /** Keep the frame, coat and eye defaults on the same panda model. */
 export function isPandaCub(look: Look): boolean {
   return look.species === 'panda' && look.sculpted !== false
+}
+
+/** The scooter rider's head, eyes and seated pose go together. */
+export function isMacaque(look: Look): boolean {
+  return look.species === 'monkey' && look.sculpted !== false
 }

@@ -1,4 +1,4 @@
-// The Nan scooter monkey. Head coordinates are in skull radii, the body in heights.
+// Macaques, from Nan's scooter rider. Head coordinates are in skull radii, the body in heights.
 import { CatmullRomCurve3, Color, MathUtils, Vector3 } from 'three'
 import { P, sculpt, tint, type V3 } from '../geo'
 import type { SpeciesKit } from './kit'
@@ -8,7 +8,7 @@ import { roundClothes, roundCoat } from './roundCoat'
 
 const { smoothstep } = MathUtils
 const bell = (x: number) => Math.exp(-x * x)
-const width = (y: number) => 1.045 + 0.16 * y * y + 0.072 * bell((y + 0.42) / 0.32)
+const width = (y: number) => 0.982 + 0.16 * y * y + 0.072 * bell((y + 0.42) / 0.32)
 const depth = (y: number) => 0.945 + 0.2 * y * y
 
 // Round out the lower face, then lift the two little wings of the nose above it.
@@ -71,7 +71,7 @@ function ear({ light, ear = light }: Look, side: number) {
     const r = Math.hypot(x / 0.357, y / 0.373)
     const inside = smoothstep(z, -0.03, 0.024) * (1 - smoothstep(r, 0.49, 0.85))
     return new Color(light).lerp(rose, inside).multiplyScalar(0.96 - 0.24 * inside * smoothstep(y, -0.12, 0.19))
-  }).scale(0.84, 0.84, 0.84).rotateY(0.44 * side).translate(side * 1.068, -0.19, 0.087)
+  }).scale(0.84, 0.84, 0.84).rotateY(0.44 * side).translate(side * width(-0.19), -0.19, 0.087)
 }
 
 const head: SpeciesKit['head'] = (look, { R, headY }) => {
@@ -95,18 +95,19 @@ const head: SpeciesKit['head'] = (look, { R, headY }) => {
       plain.push(P.sphere(r, '#E58172', { at: [s * x, y, front(x, y)] }, 10))
     }
   }
+  for (const g of [...outlined, ...plain]) g.scale(R, R, R).translate(0, headY, 0)
   const lip = -0.47
   const z = front(0, lip)
+  const mouth: V3 = [0, headY + lip * R, z * R]
+  const parts = { outlined, plain, eyesOn: [face], mouth }
+  if (look.open || look.smile === 'teeth') return { ...parts, smile: 'rig' }
+
   const smile = sculpt(look.dark, 36, p => {
     const x = 0.266 * p.x
     const y = 0.011 * p.y + 0.081 * p.x ** 2
     p.set(x, y, front(x, lip + y) - z + 0.014 * p.z + 0.003)
   })
-  for (const g of [...outlined, ...plain]) g.scale(R, R, R).translate(0, headY, 0)
-  return {
-    outlined, plain, eyesOn: [face], expressive: true,
-    mouth: [0, headY + lip * R, z * R], rest: [smile.scale(R, R, R)],
-  }
+  return { ...parts, expressive: true, rest: [smile.scale(R, R, R)] }
 }
 
 const body: SpeciesKit['body'] = (look, round) => {

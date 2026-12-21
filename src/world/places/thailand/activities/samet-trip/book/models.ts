@@ -4,6 +4,7 @@
 // +z with its feet on y = 0 and hands back the parts that move (on their own pivots), so creatures.ts can bring it to
 // life. A few draw calls each: whatever doesn't move is merged.
 import { Group, InstancedMesh, Mesh, MeshToonMaterial, type BufferGeometry } from 'three'
+import { seatedMacaque } from '../../../characters/macaque'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../../engine3d/geo'
 import { PAL, toon, toonGradient } from '../../../../../engine3d/toon'
@@ -124,51 +125,10 @@ export function squirrelModel(bag: Bag): Model {
   return { root, parts: { body, tail }, h: 0.6 }
 }
 
-/** A long-tailed macaque, sitting: grey-brown fur, a pink face with a crest of hair, a long tail. `baby` is smaller. */
-export function macaqueModel(bag: Bag): Model {
-  const FUR = '#9E8D74'
-  const LT = '#CDBEA4'
-  const FACE = '#F2C2AE'
-  const root = new Group()
-  const body = new Group()
-  body.add(
-    solidMix(
-      [
-        P.sphere(0.22, FUR, { at: [0, 0.27, 0], scale: [1, 1.12, 0.92] }, 14),
-        P.sphere(0.11, FUR, { at: [0.15, 0.1, 0.12], scale: [1, 0.85, 1.25] }, 10),
-        P.sphere(0.11, FUR, { at: [-0.15, 0.1, 0.12], scale: [1, 0.85, 1.25] }, 10),
-        P.sphere(0.055, FACE, { at: [0.14, 0.04, 0.25], scale: [1, 0.6, 1.3] }, 8),
-        P.sphere(0.055, FACE, { at: [-0.14, 0.04, 0.25], scale: [1, 0.6, 1.3] }, 8),
-        P.capsule(0.05, 0.18, FUR, { at: [-0.17, 0.25, 0.1], rot: [-0.5, 0, 0.25] }),
-      ],
-      [P.sphere(0.17, LT, { at: [0, 0.24, 0.07], scale: [0.85, 0.95, 0.8] }, 12)],
-      bag,
-    ),
-  )
-  root.add(body)
-  const head = pivot([0, 0.5, 0.03])
-  head.add(
-    solidMix(
-      [
-        P.sphere(0.165, FUR, { at: [0, 0.13, 0] }, 14),
-        P.cone(0.07, 0.12, FUR, { at: [0, 0.3, -0.02], rot: [-0.3, 0, 0] }, 8),
-        P.sphere(0.052, FACE, { at: [0.16, 0.15, 0], scale: [0.5, 1, 1] }, 8),
-        P.sphere(0.052, FACE, { at: [-0.16, 0.15, 0], scale: [0.5, 1, 1] }, 8),
-        P.sphere(0.12, FACE, { at: [0, 0.11, 0.085], scale: [1, 0.95, 0.65] }, 12),
-      ],
-      [P.sphere(0.055, '#E8A894', { at: [0, 0.065, 0.16], scale: [1.1, 0.8, 0.8] }, 8), P.sphere(0.012, INK, { at: [0.016, 0.075, 0.2] }, 5), P.sphere(0.012, INK, { at: [-0.016, 0.075, 0.2] }, 5), P.box(0.05, 0.008, 0.01, INK, { at: [0, 0.035, 0.195] }), ...face(0.048, 0.15, 0.165, 0.027, { blush: [0.085, 0.09, 0.15] }), P.sphere(0.07, '#B9A68A', { at: [0, 0.22, 0.09], scale: [1.3, 0.45, 0.7] }, 8)],
-      bag,
-    ),
-  )
-  body.add(head)
-  const arm = pivot([0.18, 0.38, 0.04])
-  arm.add(solid(merge([P.capsule(0.05, 0.2, FUR, { at: [0, -0.13, 0] }), P.sphere(0.05, FACE, { at: [0, -0.27, 0.02] }, 8)]), bag))
-  arm.rotation.x = -0.5
-  body.add(arm)
-  const tail = pivot([0, 0.08, -0.18])
-  tail.add(solid(merge([P.capsule(0.035, 0.42, FUR, { at: [0.02, 0, -0.24], rot: [HALF, 0, 0.1] }), P.capsule(0.03, 0.26, FUR, { at: [0.16, 0.0, -0.46], rot: [HALF, 0, -1.2] })]), bag))
-  body.add(tail)
-  return { root, parts: { body, head, arm, tail }, h: 0.85 }
+/** The mother and baby share a coat. The walker scales the baby. */
+export function macaqueModel(bag: Bag) {
+  const { root, body, head, armR: arm, tail, life, lean } = seatedMacaque(bag, { height: 0.96, fur: '#9E8D74', light: '#F2C2AE', dark: '#6D4738', ear: '#E8A894' })
+  return { root, parts: { body, head, arm, tail }, h: 0.85, life, lean }
 }
 
 /** The lesser mouse-deer: tiny, red-brown, white stripes on the chest, pencil legs, huge dark eyes. */
