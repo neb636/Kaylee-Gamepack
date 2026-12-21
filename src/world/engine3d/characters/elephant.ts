@@ -8,6 +8,8 @@ import { bellyPatch, roundClothes, roundCoat } from './roundCoat'
 
 const { smoothstep } = MathUtils
 const bell = (x: number) => Math.exp(-x * x)
+const ring = (sides: number, point: (angle: number) => Vector3) =>
+  Array.from({ length: sides }, (_, j) => point(2 * Math.PI * j / sides))
 const curve = (...path: V3[]) => new CatmullRomCurve3(path.map(p => new Vector3(...p)))
 
 // A domed forehead, broad cheeks and a chin tucked under the smile.
@@ -27,8 +29,7 @@ function ear(look: Look, side: number) {
     [0.78, 0.19], [0.76, 0.16], [0.76, 0.16], [0.72, 0.12], [0.64, 0.086],
     [0.5, 0.05], [0.32, 0.025], [0.15, 0.018], [0.035, 0.016],
   ]
-  const rings = profile.map(([r, z]) => Array.from({ length: 48 }, (_, j) => {
-    const a = Math.PI * j / 24
+  const rings = profile.map(([r, z]) => ring(48, a => {
     const x = r * Math.cos(a), y = r * Math.sin(a)
     const fold = bell((y + 0.39) / 0.16) * Math.max(0, x)
     return new Vector3(side * (0.73 * x * (1 + 0.26 * y) + 0.09 * y - 0.056 * fold),
@@ -57,8 +58,7 @@ function trunk({ fur, dark, ear }: Look) {
     const along = path.getTangent(t)
     const up = new Vector3(0, along.z, -along.y)
     const paint: Color[] = []
-    rings.push(Array.from({ length: 32 }, (_, j) => {
-      const a = j * Math.PI / 20
+    rings.push(ring(32, a => {
       const x = Math.cos(a), y = Math.sin(a)
       const u = t - 0.045 * x * x
       const fold = Math.max(0, y) ** 2 * (bell((u - 0.24) / 0.02) + bell((u - 0.34) / 0.02) + bell((u - 0.44) / 0.02))
