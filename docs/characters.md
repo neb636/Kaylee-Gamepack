@@ -72,6 +72,11 @@ pose (lean, settle); never jump between poses in one frame.
   `dark` (bill), `ear` (feet) and optionally `cap` (comb) and `plumage` (three wing and tail colors). The bill
   moves with speech and rests in a smile with `open: true`. An optional `outfit.color` adds a separate sleeveless
   top called `hen-top`. Pa Kai (`nan-trip/salt/story.ts`) wears no top and sets her own eyes and brows.
+- **Bears** can opt into the taxi driver's shape with `species: 'bear', sculpted: true` (`bear.ts`).
+  Choose `fur` for the coat and forelock, `light` for the muzzle, `dark` for the nose and paws and
+  `ear` for the inner ears. The sculpted bear has higher brows and a closed smile at rest.
+  Leave out `outfit` for the bare bear. Compare `#/world/characters/taxi-driver-base` with
+  `#/world/characters/taxi-driver` to see the same rig with its shirt, sleeves and shorts.
 - **Foxes** use Village kid 2's rounded head, painted eyes and cream mask by default. The tapered muzzle
   is a separate shape shared with the family. Set `species: 'fox'`, height and coat colors. Only female
   foxes get cheek patches with `blush: true`. The Arctic fox has `ears: 'short'` and matching `paws`.

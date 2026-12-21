@@ -8,6 +8,7 @@ import { damp } from '../../../../../../sdk/math'
 import type { Bag } from '../../../../../engine3d/dispose'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'
 import { FaceLife } from '../../../../../engine3d/characters/face'
+import { ARM_ANGLE } from '../../../../../engine3d/characters/roundBody'
 import { TAXI_DRIVER } from '../cast'
 import { DRIVER_SEAT, SAMET_GREEN, buildSongthaew, type Songthaew } from '../../../trip/vehicles/songthaew'
 import { TAXI_STOPS } from './layout'
@@ -40,6 +41,9 @@ export class Taxi {
     if (legL && legR) legL.rotation.x = legR.rotation.x = -1.25
     if (tail) tail.visible = false
     armL.rotation.x = armR.rotation.x = -1.32
+    // Turn the resting splay of the bear's arms back in to grip the wheel.
+    armL.rotation.z = ARM_ANGLE
+    armR.rotation.z = -ARM_ANGLE
     this.driver.root.rotation.y = Math.PI / 2
     this.st.body.add(this.driver.root)
     this.life = new FaceLife(this.driver, 'sunbear')
@@ -94,7 +98,8 @@ export class Taxi {
       // The window-side paw leaves the wheel and comes back to it.
       const lift = Math.sin(Math.PI * p)
       this.driver.armL.rotation.x = -1.32 * (1 - lift)
-      this.driver.armL.rotation.z = -lift * (2.2 + Math.sin(p * Math.PI * 6) * 0.3)
+      // Wave out beside the cheek, then settle back onto the rim.
+      this.driver.armL.rotation.z = ARM_ANGLE * (1 - lift) - lift * (1.56 + Math.sin(p * Math.PI * 6) * 0.2)
       this.driver.head.rotation.y = -0.44 - lift * 0.45
       if (p >= 1) this.wave = -1
     }

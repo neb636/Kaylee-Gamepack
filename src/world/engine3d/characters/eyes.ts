@@ -234,7 +234,9 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   pelican: () => ({ style: 'round', brow: { style: 'soft', color: '#5C3A2A', thickness: 1.25, gap: 1.05, angle: -8, length: 0.8, arch: 0.3 } }),
   tortoise: () => ({ style: 'round', brow: null }),
   gecko: (look) => geckoEye(look.fur),
-  bear: (look) => bearEye(look.fur),
+  bear: ({ fur, sculpted }) => sculpted
+    ? withEye(bearEye(fur), { irisX: 0, irisY: -0.16, cheek: 0, rim: 0.32, brow: { gap: 2.2, length: 1.01, inner: 0.9, soft: 0.12, hairs: 0 } })
+    : bearEye(fur),
   polarbear: (look) => bearEye(look.fur),
   dragon: ({ fur }) => ({ style: 'round', brow: { style: 'bold', color: coatBrow(fur), gap: 1.42, angle: 5, length: 0.94, thickness: 1.18, arch: 0.32, inner: 0.36, outer: 0.24 } }),
   puppy: () => ({ style: 'round', brow: DOG_BROW }),
