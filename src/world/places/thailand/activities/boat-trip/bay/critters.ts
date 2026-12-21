@@ -5,9 +5,9 @@
 import { Blink, setLids } from '../../../../../engine3d/characters/blink'
 import { toyEyes, type EyePatch } from '../../../../../engine3d/characters/toyEyes'
 import { InkLids } from '../../../../../engine3d/characters/inkLids'
-import { CatmullRomCurve3, Group, TubeGeometry, Vector3, type BufferGeometry } from 'three'
+import { CatmullRomCurve3, Color, Group, TubeGeometry, Vector3, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
-import { bake, blobShadow, merge, P, sculpt, solid, type V3 } from '../../../../../engine3d/geo'
+import { bake, blobShadow, merge, P, sculpt, solid, tint, type V3 } from '../../../../../engine3d/geo'
 import { PAL } from '../../../../../engine3d/toon'
 
 const INK = '#2E2233'
@@ -26,9 +26,9 @@ function oval(c: string, at: V3, scale: V3, rot: V3 = [0, 0, 0], segments = 12) 
   return P.sphere(1, c, { at, scale, rot }, segments)
 }
 
-function stroke(c: string, r: number, points: V3[]) {
+function stroke(c: string, r: number, points: V3[], steps = 3) {
   const path = new CatmullRomCurve3(points.map((p) => new Vector3(...p)))
-  return bake(new TubeGeometry(path, points.length * 3, r, 6), c, {}, true)
+  return bake(new TubeGeometry(path, points.length * steps, r, 6), c, {}, true)
 }
 
 // A full forehead and a narrow tail stock in one continuous surface.
@@ -283,32 +283,62 @@ export function buildMacaque(bag: Bag, eye?: EyePatch): Monkey {
   const root = new Group()
   const body = new Group()
   root.add(body)
-  const fur = '#AA7356'
-  const face = '#FFD1AD'
+  const fur = '#95705D'
+  const cap = '#674437'
+  const cream = '#FFE1BC'
+  const skin = '#FFB69F'
+  // Sweep the crown and whiskers to soft points, keeping their roots buried in the coat.
+  const tuft = (color: string, at: V3, scale: V3, roll: number) =>
+    sculpt(color, 16, (p) => {
+      p.x *= 1 - 0.55 * p.y
+      p.z *= 1 - 0.55 * p.y
+      p.z -= 0.32 * p.y * p.y
+    }, { at, scale, rot: [0, 0, roll] })
+
+  const skull = sculpt(fur, 32, (p) => { p.x *= 1 - 0.12 * p.y }, {
+    at: [0, 0.614, 0], scale: [0.282, 0.259, 0.234],
+  })
+  const coat = new Color(fur)
+  const crown = new Color(cap)
+  const shade = new Color()
+  tint(skull, (_, y) => shade.lerpColors(coat, crown, Math.min(1, Math.max(0, (y - 0.634) / 0.124))))
+
   const parts = [
-    oval(fur, [0, 0.258, 0], [0.206, 0.242, 0.183], undefined, 18),
-    oval('#FFE3BC', [0, 0.238, 0.117], [0.144, 0.18, 0.088]),
-    oval(fur, [0, 0.598, 0.025], [0.275, 0.248, 0.222], undefined, 22),
-    oval(fur, [0.015, 0.819, 0.014], [0.056, 0.087, 0.059], [0, 0, -0.61]),
-    oval(face, [0, 0.538, 0.182], [0.229, 0.151, 0.102], undefined, 18),
-    oval('#FFBE99', [0, 0.513, 0.254], [0.111, 0.072, 0.055]),
-    stroke(INK, 0.008, [[-0.047, 0.507, 0.302], [0, 0.485, 0.306], [0.047, 0.507, 0.302]]),
-    stroke(fur, 0.033, [[0, 0.118, -0.109], [-0.279, 0.054, -0.159], [-0.394, 0.211, -0.106], [-0.342, 0.29, -0.078], [-0.296, 0.239, -0.065]]),
-    P.sphere(0.033, fur, { at: [-0.296, 0.239, -0.065] }, 10),
+    oval(fur, [0, 0.24, -0.018], [0.192, 0.234, 0.186], undefined, 22),
+    oval(cream, [0, 0.24, 0.094], [0.146, 0.184, 0.099], undefined, 22),
+    skull,
+    tuft(cap, [0.009, 0.863, 0.078], [0.069, 0.084, 0.079], -0.72),
+    tuft(cap, [-0.074, 0.849, 0.059], [0.048, 0.065, 0.06], -0.32),
+    oval(cream, [0, 0.547, 0.101], [0.268, 0.183, 0.147], undefined, 32),
+    // One continuous peach mask, dipping between the brows.
+    sculpt('#FFCCAE', 44, (p) => {
+      p.y -= 0.19 * Math.max(0, p.y) ** 3 * Math.exp(-16 * p.x * p.x)
+      p.z *= 1 - 0.12 * p.y
+    }, { at: [0, 0.586, 0.177], scale: [0.223, 0.193, 0.114] }),
+    oval(skin, [0, 0.503, 0.249], [0.115, 0.083, 0.072], undefined, 28),
+    stroke('#602F35', 0.006, [[-0.05, 0.497, 0.314], [-0.028, 0.481, 0.317], [0, 0.476, 0.318], [0.028, 0.481, 0.317], [0.05, 0.497, 0.314]]),
+    stroke(fur, 0.032, [[0, 0.12, -0.12], [-0.26, 0.05, -0.16], [-0.41, 0.135, -0.12], [-0.444, 0.293, -0.065], [-0.379, 0.354, -0.04], [-0.318, 0.319, -0.04], [-0.318, 0.258, -0.04]], 7),
+    P.sphere(0.032, fur, { at: [-0.318, 0.258, -0.04] }),
   ]
   for (const s of sides) {
     parts.push(
-      oval(fur, [s * 0.265, 0.609, 0], [0.105, 0.112, 0.065]),
-      oval('#F69486', [s * 0.277, 0.607, 0.039], [0.068, 0.074, 0.036]),
-      oval(face, [s * 0.091, 0.629, 0.185], [0.118, 0.124, 0.092], [0, s * 0.22, 0], 16),
-      oval('#7C4639', [s * 0.019, 0.539, 0.305], [0.011, 0.008, 0.006]),
-      oval(BLUSH, [s * 0.165, 0.551, 0.252], [0.039, 0.021, 0.012], [0, s * 0.46, 0]),
-      oval(fur, [s * 0.152, 0.106, 0.05], [0.098, 0.104, 0.137]),
-      oval(face, [s * 0.122, 0.073, 0.179], [0.082, 0.074, 0.099], [0, -s * 0.23, 0]),
+      oval(cap, [s * 0.271, 0.624, -0.014], [0.086, 0.094, 0.057], undefined, 22),
+      oval('#ED907D', [s * 0.284, 0.624, 0.015], [0.055, 0.065, 0.036], undefined, 20),
+      oval(skin, [s * 0.272, 0.604, 0.039], [0.032, 0.034, 0.017]),
+      tuft(cream, [s * 0.23, 0.54, 0.104], [0.055, 0.088, 0.067], -s * 1.78),
+      tuft(cream, [s * 0.204, 0.483, 0.1], [0.054, 0.087, 0.062], -s * 2.16),
+      oval('#824441', [s * 0.02, 0.53, 0.317], [0.011, 0.007, 0.006], [0, 0, -s * 0.32]),
+      P.sphere(0.006, '#602F35', { at: [s * 0.05, 0.497, 0.314] }, 10),
+      oval('#FA8F8E', [s * 0.153, 0.542, 0.26], [0.037, 0.017, 0.009], [0, s * 0.49, 0], 18),
+      oval(fur, [s * 0.151, 0.11, 0.04], [0.102, 0.11, 0.139], undefined, 18),
+      oval(skin, [s * 0.121, 0.072, 0.18], [0.078, 0.072, 0.096], [0, -s * 0.23, 0], 20),
     )
+    for (let i = -1; i <= 1; i++) {
+      parts.push(oval(skin, [s * (0.116 + i * 0.036), 0.112 - i * 0.006, 0.248 - i * i * 0.009], [0.021, 0.023, 0.022]))
+    }
   }
   body.add(solid(merge(parts), bag))
-  const pair = toyEyes(body, bag, 'macaque', { R: 0.275, x: 0.12, y: 0.614, size: 0.054, yaw: 0.23 }, eye)
+  const pair = toyEyes(body, bag, 'macaque', { R: 0.282, x: 0.099, y: 0.617, size: 0.061, yaw: 0.26 }, eye)
   const clock = new Blink()
   const blink = { update: (dt: number) => setLids(pair, clock.update(dt)) }
   const arm = (side: number) => {
@@ -316,7 +346,8 @@ export function buildMacaque(bag: Bag, eye?: EyePatch): Monkey {
     g.position.set(side * 0.179, 0.37, 0.042)
     g.add(solid(merge([
       oval(fur, [side * 0.012, -0.084, 0.05], [0.066, 0.143, 0.065], [-0.5, 0, side * 0.11]),
-      oval(face, [side * 0.007, -0.175, 0.124], [0.06, 0.056, 0.06]),
+      oval(skin, [side * 0.007, -0.175, 0.124], [0.059, 0.056, 0.06], undefined, 18),
+      oval(skin, [-side * 0.036, -0.165, 0.156], [0.025, 0.029, 0.026]),
     ]), bag))
     body.add(g)
     return g
