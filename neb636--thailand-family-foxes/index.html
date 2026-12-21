@@ -48,15 +48,15 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 
 <h2>New vs live</h2><p class="meta">Play a scene for 5 seconds or more, with some dragging and tapping, then come back: how it ran shows here. Live is optional.</p>
 <div class="card scene" data-hash="#/world/thailand/hub/family?who=joy"><h3>Joy</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/hub/family?who=joy">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=0#/world/thailand/hub/family?who=joy">Play live<b class="fps" data-side="live"></b></a></div>
+<div class="two"><a class="pill" href="../#/world/thailand/hub/family?who=joy">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=871#/world/thailand/hub/family?who=joy">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div>
 <div class="card scene" data-hash="#/world/thailand/hub/family?who=gan"><h3>Gan</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/hub/family?who=gan">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=0#/world/thailand/hub/family?who=gan">Play live<b class="fps" data-side="live"></b></a></div>
+<div class="two"><a class="pill" href="../#/world/thailand/hub/family?who=gan">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=871#/world/thailand/hub/family?who=gan">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div>
 <div class="card scene" data-hash="#/world/thailand/hub/family?who=ken"><h3>Ken</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/hub/family?who=ken">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=0#/world/thailand/hub/family?who=ken">Play live<b class="fps" data-side="live"></b></a></div>
+<div class="two"><a class="pill" href="../#/world/thailand/hub/family?who=ken">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=871#/world/thailand/hub/family?who=ken">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div>
-<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/characters/joy?lineup=gan,joy,ken&amp;phone=0">See all three together</a> <a class="pill" href="../#/world/characters/joy?shot=face&amp;zoom=1.25">See Joy up close</a></p>
+<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/characters/joy?lineup=gan,joy,ken&amp;phone=0&amp;zoom=0.84">See all three together</a> <a class="pill" href="../#/world/characters/joy?shot=face&amp;zoom=1.25">See Joy up close</a></p>
 </main>
 <script>
 const qs=[],titles=[]
@@ -119,7 +119,7 @@ document.getElementById('copy')?.addEventListener('click',async()=>{
 }
 let commit=''
 const fill=()=>{let all=[];try{const v=JSON.parse(localStorage.getItem('gamepack.perf')||'[]');if(Array.isArray(v))all=v}catch{}
-  document.querySelectorAll('.scene').forEach(c=>{const r=compareScene(all,c.dataset.hash,"pr-0",commit)
+  document.querySelectorAll('.scene').forEach(c=>{const r=compareScene(all,c.dataset.hash,"pr-871",commit)
     for(const side of ['pr','live']){const b=c.querySelector('[data-side='+side+']');if(b)b.textContent=r[side]?Math.round(r[side].fps)+' fps':''}
     const old=r.live&&Date.now()-r.live.at>864e5?' (live from '+new Date(r.live.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})+')':''
     const p=c.querySelector('.say');p.textContent=r.say?r.say[0].toUpperCase()+r.say.slice(1)+old:'';p.classList.toggle('warn',r.worse)})}
