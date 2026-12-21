@@ -15,7 +15,7 @@ const goose = { color: '#825126', iris: 0.94, irisX: 0.42, irisY: -0.17, pupil: 
  *  ink eyes, the user's pick (2026-12-12). */
 const pairs = {
   macaque: {
-    color: '#71391F', iris: 1.08, pupil: 0.73, irisX: 0.32, irisY: -0.12, shine: 0.92, cheek: 0.12,
+    color: '#71391F', iris: 0.9, pupil: 0.61, irisX: 0.32, irisY: -0.12, shine: 0.7, cheek: 0.12,
     brow: { style: 'soft', color: '#744635', length: 0.78, angle: -5, gap: 0.78 },
   },
   houhou: MONKEY_EYE,
