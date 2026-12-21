@@ -1,16 +1,16 @@
 {
-  "title": "A narrower face for the monkeys",
+  "title": "Round eyes and smooth cheeks",
   "checkIn": "fix",
-  "kaylee": "Scooter rider 1’s head is about 6% narrower. His face, brown eyes and curled tail are the new default for 3D monkeys. The bay macaque and China’s golden monkeys keep their original looks.",
+  "kaylee": "Every 3D monkey now has the round brown eyes you picked, with no brows or lashes. The pink blush stays and the cheek speckles are gone.",
   "questions": [],
   "links": [
     {
       "label": "See the rider up close",
-      "hash": "#/world/characters/road-rider-1?shot=face"
+      "hash": "#/world/characters/road-rider-1?shot=face&zoom=0.73"
     },
     {
-      "label": "See the monkeys together",
-      "hash": "#/world/characters/road-rider-1?lineup=road-rider-1,road-kid-1,coach,lung,macaque,cup-crowd-3,sea-folk-3&shot=lineup"
+      "label": "See all nine monkeys",
+      "hash": "#/world/characters/road-rider-1?lineup=road-rider-1,road-kid-1,coach,lung,macaque,cup-crowd-3,sea-folk-3,houhou,yeye&shot=lineup&zoom=0.81"
     }
   ],
   "scenes": [
@@ -28,13 +28,19 @@
       "title": "Scooter rider 1",
       "before": "pics/rider-before.jpg",
       "after": "pics/rider-after.jpg",
-      "caption": "The ears sit closer to the head. The eyes and smile stay the same size."
+      "caption": "The rider’s narrower face and smooth cheeks are the default for new monkeys."
     },
     {
       "title": "Lung Kham",
-      "before": "pics/cast-before.jpg",
-      "after": "pics/cast-after.jpg",
-      "caption": "The farmer keeps his silver-brown fur, sleepy eyes and checked sash."
+      "before": "pics/lung-before.jpg",
+      "after": "pics/lung-after.jpg",
+      "caption": "The farmer keeps his silver-brown coat and loses the heavy eyelids."
+    },
+    {
+      "title": "Ye Ye",
+      "before": "pics/yeye-before.jpg",
+      "after": "pics/yeye-after.jpg",
+      "caption": "His eyes open fully between blinks."
     }
   ]
 }
