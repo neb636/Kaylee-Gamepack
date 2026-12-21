@@ -1,0 +1,12 @@
+{
+  "title": "The village fox",
+  "checkIn": "fix",
+  "kaylee": "Village kid 2 has a rounder forehead, softer cheeks and Joy’s painted eyes. She keeps her cream muzzle, pink blush and little smile.",
+  "links": [
+    { "label": "See her face", "hash": "#/world/characters/village-kid-2?shot=face&zoom=1.15" },
+    { "label": "Line up all three", "hash": "#/world/characters/village-kid-2?lineup=hall-kid-3,village-kid-2,joy" }
+  ],
+  "scenes": [
+    { "label": "Koh Panyee football field", "hash": "#/world/thailand/boat-trip/village" }
+  ]
+}
