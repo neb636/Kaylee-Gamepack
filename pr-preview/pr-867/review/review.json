@@ -1,0 +1,11 @@
+{
+  "title": "Meet the polar wildlife",
+  "checkIn": "fix",
+  "kaylee": "Kaylee can spot the three seals by their faces, watch both skuas spread their wings and swim alongside the singing humpback.",
+  "pictures": [
+    {"title":"The cast","before":"pics/before.png","after":"pics/after.png"},
+    {"title":"Faces, profiles and tricks","after":"pics/polar.gif","caption":"The original cast, followed by the new portraits, front and side views, and a moment from each trick."}
+  ],
+  "links":[{"label":"Meet the seals","hash":"#/world/characters/weddell-seal"}],
+  "scenes":[{"label":"On the ice","hash":"#/world/poles/slide/bumps"},{"label":"Under the sea","hash":"#/world/poles/slide/dive"}]
+}
