@@ -1,0 +1,22 @@
+{
+  "title": "Five puppies, three coats",
+  "checkIn": "fix",
+  "kaylee": "Hall kid 1 keeps his eye patch. Now every 3D puppy shares his floppy ears and smile, with two new coats from your pictures.",
+  "questions": [],
+  "reels": [{"name": "puppies-after", "moments": ["vet-thorn-bandage"]}],
+  "pictures": [
+    { "title": "Hall kid 1, Tofu and the vet patient", "after": "pics/coats.jpg" },
+    { "title": "Cream with peach ears", "before": "pics/beach-puppy-before.jpg", "after": "pics/beach-puppy-after.jpg", "caption": "Tofu and the barber customer" },
+    { "title": "Tan with a white blaze and blue eyes", "before": "pics/patient-puppy-before.jpg", "after": "pics/patient-puppy-after.jpg", "caption": "The vet patient and the Nan spectator" },
+    { "title": "All five puppies", "after": "pics/lineup.jpg" }
+  ],
+  "scenes": [
+    {"label": "Bandage the puppy’s paw", "hash": "#/world/thailand/mall-trip/vet?patient=puppy"},
+    {"label": "Give the puppy spikes", "hash": "#/world/thailand/mall-trip/barber?round=3"},
+    {"label": "Find Tofu on the beach", "hash": "#/world/thailand/samet-trip/island?at=saikaew"}
+  ],
+  "links": [
+    {"label": "See all five together", "hash": "#/world/characters/hall-kid-1?lineup=hall-kid-1,beach-puppy,patient-puppy,barber-spiky,cup-crowd-1&pitch=4&bg=lavender"},
+    {"label": "Compare the three coats", "hash": "#/world/characters/hall-kid-1?lineup=hall-kid-1,beach-puppy,patient-puppy&pitch=4&bg=lavender"}
+  ]
+}
