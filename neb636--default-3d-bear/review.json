@@ -1,0 +1,22 @@
+{
+  "title": "One 3D bear, five coats",
+  "checkIn": "fix",
+  "kaylee": "The bears in Thailand and Canada now share the taxi driver’s round cheeks and cupped ears. Each keeps its own colors, including Misty’s cream fur. Polar bears and pandas are unchanged.",
+  "questions": [],
+  "links": [
+    {
+      "label": "See all five bears",
+      "hash": "#/world/characters/taxi-driver?lineup=road-rider-5,sea-folk-7,taxi-driver,spirit,trail-bear"
+    },
+    {
+      "label": "Turn the trail bear around",
+      "hash": "#/world/characters/trail-bear?spin=1"
+    }
+  ],
+  "scenes": [
+    {
+      "label": "Misty’s bubble bath",
+      "hash": "#/world/canada/bath/wash"
+    }
+  ]
+}
