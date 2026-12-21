@@ -1,7 +1,8 @@
 {
-  "title": "A smile for the baby elephant",
+  "title": "The lilac elephant",
   "checkIn": "fix",
-  "kaylee": "The same lilac calf now has cupped pink ears and a short curl that leaves room for a smile. Try the tissue on the tip.",
-  "links": [{"label":"See the elephant","hash":"#/world/characters/patient-elephant"},{"label":"Visit the clinic","hash":"#/world/thailand/mall-trip/vet?patient=elephant"}],
-  "scenes": [{"label":"The vet clinic","hash":"#/world/thailand/mall-trip/vet?patient=elephant"}]
+  "kaylee": "The original trunk is back. Both pink ears are about 9% smaller and round all the way along the bottom.",
+  "questions": [],
+  "links": [{"label":"Turn the elephant","hash":"#/world/characters/patient-elephant"},{"label":"Play the clinic","hash":"#/world/thailand/mall-trip/vet?patient=elephant"}],
+  "scenes": [{"label":"Elephant patient","hash":"#/world/characters/patient-elephant"}]
 }
