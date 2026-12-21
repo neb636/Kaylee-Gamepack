@@ -13,7 +13,7 @@ import { Expressions } from '../../../engine3d/characters/expressions'
 import { inkEyes, type InkLids } from '../../../engine3d/characters/inkLids'
 import { toyEyes, type EyePatch } from '../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../engine3d/dispose'
-import { merge, P, solid, solidMix, type V3 } from '../../../engine3d/geo'
+import { merge, P, sculpt, solid, solidMix, type V3 } from '../../../engine3d/geo'
 import { PAL } from '../../../engine3d/toon'
 
 /** Pink cheeks at (±x, y, z). */
@@ -78,9 +78,9 @@ export class Porcupine extends Critter {
   readonly shine: Shine
   constructor(bag: Bag, eye?: EyePatch) {
     super()
-    const fur = '#5E4A42'
-    const face = '#A08473'
-    const snout = '#C2A38E'
+    const fur = '#664239'
+    const face = '#C58B61'
+    const snout = '#FFE0AF'
     const foot = '#4A3A33'
     this.root.add(this.body)
     // A round, low body (an egg lying down), a pale face at the front, little round ears and four stubby feet.
@@ -90,22 +90,22 @@ export class Porcupine extends Critter {
       solidMix(
         [
           P.sphere(1, fur, { at: C, scale: R }),
-          P.sphere(0.18, face, { at: [0, 0.25, 0.22], scale: [1, 0.9, 0.9] }),
-          ...[1, -1].map((s) => P.sphere(0.06, face, { at: [s * 0.15, 0.37, 0.18], scale: [1, 1, 0.55] })),
+          sculpt(face, 24, p => { p.x *= 1 - 0.16 * p.y }, { at: [0, 0.27, 0.205], scale: [0.238, 0.208, 0.18] }),
+          ...[1, -1].map((s) => P.sphere(0.073, fur, { at: [s * 0.188, 0.423, 0.19], scale: [1, 1, 0.55] })),
           ...[
             [0.14, 0.13],
             [0.15, -0.17],
-          ].flatMap(([x, z]) => [1, -1].map((s) => P.sphere(0.045, foot, { at: [s * x, 0.03, z], scale: [1, 0.65, 1.3] }))),
+          ].flatMap(([x, z]) => [1, -1].map((s) => P.sphere(0.059, foot, { at: [s * x, 0.04, z], scale: [1, 0.65, 1.3] }))),
         ],
-        [...cheeks(0.12, 0.23, 0.34, 0.035), ...[1, -1].map((s) => P.sphere(0.035, '#F2B8C0', { at: [s * 0.15, 0.37, 0.205], scale: [1, 1, 0.4] }))],
+        [...cheeks(0.151, 0.235, 0.342, 0.036), ...[1, -1].map((s) => P.sphere(0.046, '#F2B8A0', { at: [s * 0.188, 0.423, 0.222], scale: [1, 1, 0.4] }))],
         bag,
       ),
     )
     // The snout and nose on their own, so they twitch (sniff sniff).
     this.nose.position.set(0, 0.22, 0.36)
-    this.eyes = toyEyes(this.body, bag, 'porcupine', { R: 0.18, x: 0.075, y: 0.307, size: 0.036 }, eye)
+    this.eyes = toyEyes(this.body, bag, 'porcupine', { R: 0.21, x: 0.093, y: 0.302, size: 0.045 }, eye)
     this.acting = new Expressions({ eyes: this.eyes })
-    this.nose.add(solidMix([P.sphere(0.085, snout, { at: [0, 0, 0.02], scale: [1.05, 0.85, 0.9] })], [P.sphere(0.036, PAL.ink, { at: [0, 0.025, 0.09], scale: [1.3, 0.95, 0.8] })], bag))
+    this.nose.add(solidMix([P.sphere(0.093, snout, { at: [0, 0, 0.02], scale: [1.05, 0.85, 0.9] })], [P.sphere(0.033, PAL.ink, { at: [0, 0.025, 0.09], scale: [1.3, 0.95, 0.8] })], bag))
     this.body.add(this.nose)
     // His quills: cream with a dark tip, standing out of his back and sides (not his face or tummy). Two coats from the
     // same spots: lying back along him (resting), and standing straight out (puffed), so a poke can pop him up.
@@ -117,7 +117,7 @@ export class Porcupine extends Critter {
       const d = new Vector3()
       const e = new Euler()
       const q = new Quaternion()
-      const N = 110
+      const N = 142
       for (let i = 0; i < N; i++) {
         // A golden-angle spiral over the whole egg, keeping the back, the top and the sides.
         const y = 1 - (2 * (i + 0.5)) / N
@@ -127,15 +127,15 @@ export class Porcupine extends Critter {
         if (u.y < -0.15 || u.z > 0.45 || (u.z > 0.1 && u.y < 0.35)) continue
         n.set(u.x / R[0], u.y / R[1], u.z / R[2]).normalize()
         d.copy(n)
-        if (!puffed) d.multiplyScalar(0.4).addScaledVector(back, 0.8)
+        if (!puffed) d.multiplyScalar(0.63).addScaledVector(back, 0.82)
         d.normalize()
         e.setFromQuaternion(q.setFromUnitVectors(up, d))
-        const len = (0.2 + (i % 3) * 0.035) * (puffed ? 1.15 : 1)
+        const len = (0.16 + (i % 3) * 0.032) * (puffed ? 1.15 : 1)
         const base = [u.x * R[0] * 0.92, u.y * R[1] * 0.92, u.z * R[2] * 0.92]
         const mid = (k: number) => [base[0] + d.x * len * k, base[1] + d.y * len * k, base[2] + d.z * len * k] as V3
         // (A tapering cream shaft, then a dark point that carries the taper on.)
-        spikes.push(P.cyl(0.009, 0.024, len * 0.7, '#EFE4D4', { at: mid(0.35), rot: [e.x, e.y, e.z] }, 6))
-        spikes.push(P.cone(0.009, len * 0.3, '#3A2C26', { at: mid(0.85), rot: [e.x, e.y, e.z] }, 6))
+        spikes.push(P.cyl(0.018, 0.049, len * 0.7, i % 2 ? '#E9B677' : '#FFE1A8', { at: mid(0.35), rot: [e.x, e.y, e.z] }, 6))
+        spikes.push(P.cone(0.018, len * 0.3, '#603934', { at: mid(0.85), rot: [e.x, e.y, e.z] }, 6))
       }
       const g = solid(merge(spikes), bag)
       g.position.set(...C)
@@ -145,7 +145,7 @@ export class Porcupine extends Critter {
     this.flat = coat(false)
     this.erect = coat(true)
     this.erect.visible = false
-    this.shine = shineOf(this.body, 0.075, 0.31, 0.385, 0.032)
+    this.shine = shineOf(this.body, 0.093, 0.302, 0.38, 0.041)
   }
   update(dt: number, t: number) {
     const k = this.tick(dt, 1.6)
@@ -189,34 +189,42 @@ export class Peeper extends Critter {
   constructor(bag: Bag, eye?: EyePatch) {
     super()
     this.root.add(this.body)
-    const tan = '#D9AE78'
+    const tan = '#EAB35D'
     const dark = '#8E6440'
     this.body.add(
       solidMix(
         [
-          P.sphere(0.17, tan, { at: [0, 0.13, 0], scale: [1.1, 0.75, 1.1] }),
-          P.sphere(0.07, tan, { at: [0.08, 0.24, 0.07] }),
-          P.sphere(0.07, tan, { at: [-0.08, 0.24, 0.07] }),
-          // Back legs folded at his sides, front feet with round toe pads.
-          P.sphere(0.075, tan, { at: [0.15, 0.05, -0.07], scale: [1, 0.6, 1.5] }),
-          P.sphere(0.075, tan, { at: [-0.15, 0.05, -0.07], scale: [1, 0.6, 1.5] }),
-          ...[1, -1].flatMap((s) => [P.capsule(0.022, 0.06, tan, { at: [s * 0.09, 0.04, 0.12], rot: [0.4, 0, 0] }), P.sphere(0.026, '#F2D3A8', { at: [s * 0.1, 0.005, 0.16] })]),
+          P.sphere(0.16, tan, { at: [0, 0.117, -0.035], scale: [1.08, 0.74, 1.05] }),
+          P.sphere(0.15, tan, { at: [0, 0.174, 0.064], scale: [1.28, 0.72, 0.93] }, 24),
+          ...[-1, 1].flatMap(s => [
+            P.sphere(0.083, tan, { at: [s * 0.083, 0.232, 0.119], scale: [1, 1, 0.88] }),
+            P.sphere(0.077, '#CE8846', { at: [s * 0.15, 0.059, -0.065], scale: [1, 0.73, 1.45] }),
+            P.capsule(0.026, 0.067, tan, { at: [s * 0.11, 0.061, 0.101], rot: [-0.52, 0, s * 0.12] }),
+            ...[-1, 0, 1].map(i => P.sphere(0.016, '#FFD686', { at: [s * 0.116 + i * 0.027, 0.012, 0.147 - i*i*0.008], scale: [1, 0.76, 1.65] }, 10)),
+          ]),
         ],
         [
-          ...cheeks(0.12, 0.15, 0.13, 0.035),
-          // The X on his back (the peeper's mark).
-          P.box(0.035, 0.012, 0.2, dark, { at: [0, 0.225, -0.03], rot: [0.1, 0.65, 0] }),
-          P.box(0.035, 0.012, 0.2, dark, { at: [0, 0.225, -0.03], rot: [0.1, -0.65, 0] }),
-          P.box(0.12, 0.012, 0.02, dark, { at: [0, 0.255, 0.07], rot: [0.3, 0, 0] }),
+          ...cheeks(0.13, 0.166, 0.165, 0.026),
+          ...[-1, 1].map(s => P.sphere(0.006, dark, { at: [s * 0.024, 0.206, 0.196] }, 8)),
+          // Follow the curve of the snout and the peeper's signature dorsal X.
+          sculpt(dark, 18, p => {
+            p.y += 4 * p.x ** 2
+            p.z -= 1.5 * p.x ** 2
+          }, { at: [0, 0.153, 0.201], scale: [0.064, 0.004, 0.005] }),
+          ...[-1, 1].map(s => sculpt(dark, 14, p => {
+            p.x += s * p.z * 4
+            p.y += 5 * p.z - 3.7 * p.z ** 2
+          }, { at: [0, 0.219, -0.121], scale: [0.014, 0.006, 0.067] })),
         ],
         bag,
       ),
     )
-    this.eyes = toyEyes(this.body, bag, 'peeper', { R: 0.07, x: 0.08, y: 0.255, size: 0.039 }, eye)
+    this.eyes = toyEyes(this.body, bag, 'peeper', { R: 0.083, x: 0.083, y: 0.239, size: 0.036 }, eye)
     this.acting = new Expressions({ eyes: this.eyes })
-    this.throat = solid(merge([P.sphere(0.075, '#FFF0C8', { at: [0, 0.07, 0.15] }, 14)]), bag)
+    this.throat = solid(merge([P.sphere(0.077, '#FFF0C8', { at: [0, 0, 0] }, 14)]), bag)
+    this.throat.position.set(0, 0.079, 0.129)
     this.body.add(this.throat)
-    this.shine = shineOf(this.body, 0.08, 0.27, 0.135, 0.034)
+    this.shine = shineOf(this.body, 0.083, 0.239, 0.194, 0.034)
   }
   /** His throat blows up into a huge bubble (two big peeps), then goes down. */
   balloon() {
@@ -293,7 +301,7 @@ export class Deer extends Critter {
   readonly shine: Shine
   constructor(bag: Bag) {
     super()
-    const fur = '#C98E5A'
+    const fur = '#D88B50'
     const light = '#F3E2C8'
     const dark = '#5A3E2C'
     this.root.add(this.body)
@@ -306,7 +314,11 @@ export class Deer extends Critter {
           P.sphere(0.22, fur, { at: [0, 0.04, 0.28], scale: [1, 1.05, 1] }),
           ...[1, -1].map((s) => P.sphere(0.16, fur, { at: [s * 0.1, 0.03, -0.3], scale: [1, 1.15, 1.1] })),
         ],
-        [P.sphere(0.24, light, { at: [0, -0.1, 0.02], scale: [0.85, 0.6, 1.4] })],
+        [
+          P.sphere(0.24, light, { at: [0, -0.12, 0.02], scale: [0.85, 0.63, 1.4] }),
+          ...[-1, 1].flatMap(s => [[0.246, 0.09, 0], [0.255, 0.04, -0.125], [0.215, 0.12, -0.18], [0.248, 0.08, -0.29]].map(
+            ([x, y, z]) => P.sphere(0.033, light, { at: [s*x, y, z], scale: [0.65, 0.85, 1.14] }, 10))),
+        ],
         bag,
       ),
     )
@@ -319,7 +331,14 @@ export class Deer extends Critter {
     ]) {
       const g = new Group()
       g.position.set(x, -0.08, z)
-      g.add(solid(merge([P.capsule(0.058, 0.3, fur, { at: [0, -0.2, 0] }), P.capsule(0.04, 0.28, fur, { at: [0, -0.5, 0.0] }), P.cyl(0.038, 0.05, 0.08, dark, { at: [0, -0.665, 0.01] }, 12)]), bag))
+      g.add(solid(merge([
+        sculpt(fur, 18, p => {
+          p.x *= 1 + 0.34 * p.y
+          p.z = p.z * (1 + 0.36 * p.y) + (z > 0 ? 0 : 0.32 * p.y)
+        }, { at: [0, -0.159, 0], scale: [0.093, 0.274, 0.105] }),
+        P.cyl(0.055, 0.049, 0.32, fur, { at: [0, -0.48, z > 0 ? 0 : -0.018], rot: [z > 0 ? 0 : -0.1, 0, 0] }),
+        P.sphere(0.068, dark, { at: [0, -0.651, 0.018], scale: [1, 0.78, 1.32] }, 14),
+      ]), bag))
       this.body.add(g)
       this.legs.push(g)
     }
@@ -330,27 +349,31 @@ export class Deer extends Critter {
       solidMix(
         [
           P.capsule(0.12, 0.24, fur, { at: [0, 0.18, 0.06], rot: [0.35, 0, 0] }),
-          P.sphere(0.19, fur, { at: [0, 0.46, 0.14], scale: [0.95, 0.9, 1] }),
+          sculpt(fur, 26, p => { p.x *= 1 - 0.12 * p.y }, { at: [0, 0.465, 0.14], scale: [0.262, 0.24, 0.22] }),
           P.sphere(0.11, fur, { at: [0, 0.39, 0.3], scale: [0.85, 0.75, 1.1] }),
         ],
         [
           // A pale throat patch and a pale muzzle, both on her (not floating in front).
-          P.sphere(0.09, light, { at: [0, 0.3, 0.2], scale: [0.75, 0.55, 0.4], rot: [0.6, 0, 0] }),
-          P.sphere(0.09, light, { at: [0, 0.35, 0.34], scale: [0.85, 0.5, 0.9] }),
-          P.sphere(0.045, PAL.ink, { at: [0, 0.42, 0.41], scale: [1.25, 0.9, 0.8] }),
-          ...cheeks(0.13, 0.42, 0.25, 0.038),
+          P.sphere(0.105, light, { at: [0, 0.19, 0.16], scale: [0.8, 1.54, 0.43], rot: [0.6, 0, 0] }),
+          P.sphere(0.112, light, { at: [0, 0.373, 0.343], scale: [1.08, 0.73, 0.87] }),
+          P.sphere(0.045, PAL.ink, { at: [0, 0.415, 0.432], scale: [1.25, 0.9, 0.8] }),
+          ...cheeks(0.173, 0.415, 0.305, 0.041),
+          ...[-1, 1].flatMap(s => [
+            P.sphere(0.029, light, { at: [s * 0.117, 0.578, 0.299], scale: [1.24, 0.53, 0.55], rot: [0, s * 0.45, -s * 0.19] }),
+            P.sphere(0.043, '#A75B36', { at: [s * 0.032, 0.665, 0.23], scale: [1, 1.66, 0.8], rot: [0.34, 0, -0.55] }),
+          ]),
         ],
         bag,
       ),
     )
-    this.lids = this.inkEyes(this.neck, bag, 0.088, 0.5, 0.29, 0.042)
+    this.lids = this.inkEyes(this.neck, bag, 0.119, 0.492, 0.309, 0.049)
     // Her ears: big, soft and pink inside, pointing up and out, their bases tucked into the top of her head. Each group's
     // pivot sits on the head, so a twitch swings the ear from where it joins.
     for (const s of [1, -1]) {
       const e = new Group()
-      e.position.set(s * 0.1, 0.59, 0.1)
+      e.position.set(s * 0.153, 0.62, 0.1)
       const at = (k: number, z = 0): V3 => [s * Math.cos(0.5) * k, Math.sin(0.5) * k, z]
-      e.add(solidMix([P.sphere(0.1, fur, { at: at(0.09), rot: [0, 0, s * 0.5], scale: [1.45, 0.62, 0.32] })], [P.sphere(0.07, '#FFD0D8', { at: at(0.1, 0.022), rot: [0, 0, s * 0.5], scale: [1.4, 0.55, 0.2] })], bag))
+      e.add(solidMix([P.sphere(0.1, fur, { at: at(0.09), rot: [0, 0, s * 0.5], scale: [1.54, 0.82, 0.45] })], [P.sphere(0.07, '#FFD0D8', { at: at(0.1, 0.036), rot: [0, 0, s * 0.5], scale: [1.51, 0.78, 0.2] })], bag))
       this.neck.add(e)
       this.ears.push(e)
     }
@@ -363,7 +386,7 @@ export class Deer extends Critter {
     this.tail.position.set(0, 0.12, -0.46)
     this.tail.add(solidMix([P.sphere(0.09, fur, { at: [0, -0.06, -0.04], scale: [1, 1.5, 0.6] })], [P.sphere(0.085, '#FFFFFF', { at: [0, -0.06, -0.075], scale: [1, 1.45, 0.4] })], bag))
     this.body.add(this.tail)
-    this.shine = shineOf(this.neck, 0.088, 0.5, 0.31, 0.045)
+    this.shine = shineOf(this.neck, 0.119, 0.492, 0.36, 0.047)
   }
   /** Off she bounds (unless she already is). */
   poke() {
@@ -436,9 +459,9 @@ export class Owl extends Critter {
   readonly shine: Shine
   constructor(bag: Bag, eye?: EyePatch) {
     super()
-    const fur = '#8C7A6A'
-    const light = '#E9DCC8'
-    const bar = '#6A5A4C'
+    const fur = '#875942'
+    const light = '#FFE5BD'
+    const bar = '#A86F49'
     this.root.add(this.body)
     // The body, a soft egg, with pale bars across the chest.
     this.body.add(
@@ -446,16 +469,14 @@ export class Owl extends Critter {
         [P.sphere(0.2, fur, { at: [0, 0.22, 0], scale: [1, 1.12, 0.92] })],
         [
           // His pale chest, with soft brown streaks down it (the barred owl's).
-          P.sphere(0.15, light, { at: [0, 0.19, 0.06], scale: [0.95, 1.05, 0.8] }),
-          ...[
-            [-0.05, 0.2],
-            [0.05, 0.2],
-            [0, 0.13],
-            [-0.06, 0.1],
-            [0.06, 0.1],
-          ].map(([x, y]) => P.sphere(0.018, bar, { at: [x, y, 0.06 + Math.sqrt(Math.max(0, 0.0225 - x * x * 1.1 - (y - 0.19) ** 2 * 0.9)) * 0.8 + 0.003], scale: [0.7, 1.6, 0.4] }, 8)),
+          P.sphere(0.16, light, { at: [0, 0.201, 0.078], scale: [0.97, 1.11, 0.86] }, 24),
+          ...[-1, 1].flatMap(s => [
+            ...[0, 1].map(i => P.sphere(0.016, bar, { at: [s * 0.048, 0.291 - i * 0.041, 0.188 + 0.014*i], scale: [2.69, 0.73, 0.68], rot: [0, s*0.3, s*0.26] }, 12)),
+            ...[0, 1].map(i => P.sphere(0.015, bar, { at: [s * (0.04 + 0.048*i), 0.155 + 0.014*i, 0.206 - i*0.017], scale: [0.81, 2.15, 0.71], rot: [0.22, 0, s*0.19] }, 12)),
+          ]),
+          P.sphere(0.014, bar, { at: [0, 0.107, 0.194], scale: [0.8, 2.2, 0.7], rot: [0.48, 0, 0] }),
           // The tail, and his toes curled over the front of the branch.
-          ...[1, -1].flatMap((s) => [0.025, 0.05].map((dx) => P.capsule(0.012, 0.03, '#E8B84A', { at: [s * dx, 0.012, 0.055], rot: [Math.PI / 2 - 0.4, 0, 0] }))),
+          ...[1, -1].flatMap((s) => [0.025, 0.05].map((dx) => P.capsule(0.015, 0.046, '#E8B84A', { at: [s * dx, 0.019, 0.09], rot: [Math.PI / 2 - 0.4, 0, 0] }))),
         ],
         bag,
       ),
@@ -464,7 +485,7 @@ export class Owl extends Critter {
     for (const s of [1, -1]) {
       const w = new Group()
       w.position.set(s * 0.15, 0.32, -0.02)
-      w.add(solidMix([P.sphere(0.1, '#7A6858', { at: [s * 0.015, -0.1, -0.01], rot: [0, 0, s * 0.12], scale: [0.5, 1.3, 1.05] })], [...[0, 1].map((i) => P.sphere(0.02, bar, { at: [s * 0.058, -0.06 - i * 0.07, 0.02], scale: [0.4, 1.4, 1] }, 8))], bag))
+      w.add(solidMix([P.sphere(0.1, '#714436', { at: [s * 0.015, -0.1, -0.01], rot: [0, 0, s * 0.12], scale: [0.68, 1.4, 1.27] })], [...[0, 1].map((i) => P.sphere(0.02, bar, { at: [s * 0.067, -0.07 - i * 0.058, 0.04], scale: [0.55, 0.69, 2.5] }, 8))], bag))
       this.body.add(w)
       this.wings.push(w)
     }
@@ -473,19 +494,20 @@ export class Owl extends Critter {
     this.body.add(this.head)
     this.head.add(
       solidMix(
-        [P.sphere(0.16, fur, { at: [0, 0.07, 0], scale: [1.05, 0.95, 0.95] })],
+        [P.sphere(0.206, fur, { at: [0, 0.058, 0], scale: [1.11, 0.87, 0.94] }, 26)],
         [
-          ...[1, -1].map((s) => P.sphere(0.075, light, { at: [s * 0.06, 0.07, 0.11], scale: [1, 1.05, 0.45] }, 14)),
-          ...[1, -1].map((s) => P.torus(0.07, 0.007, bar, { at: [s * 0.06, 0.07, 0.13] }, Math.PI * 2)),
-          P.cone(0.022, 0.05, '#E8B84A', { at: [0, 0.025, 0.155], rot: [Math.PI, 0, 0] }, 6),
-          // Little bars on the crown.
-          ...[-1, 0, 1].map((k) => P.box(0.05, 0.012, 0.02, bar, { at: [k * 0.05, 0.19 - Math.abs(k) * 0.02, 0.07], rot: [-0.6, 0, k * 0.4] })),
+          ...[-1, 1].flatMap(s => [
+            P.sphere(0.114, light, { at: [s * 0.081, 0.051, 0.135], scale: [1, 1.05, 0.61], rot: [0, s * 0.29, 0] }, 22),
+            P.sphere(0.026, bar, { at: [s * 0.056, 0.192, 0.109], scale: [0.68, 1.32, 0.62], rot: [-0.88, 0, s * 0.35] }),
+          ]),
+          P.sphere(0.024, '#FFBD42', { at: [0, 0.025, 0.204], scale: [1, 1, 0.9] }),
+          P.cone(0.023, 0.046, '#FFAA32', { at: [0, 0, 0.206], rot: [Math.PI, 0, 0] }, 12),
         ],
         bag,
       ),
     )
-    this.eyes = toyEyes(this.head, bag, 'barred-owl', { R: 0.16, x: 0.06, y: 0.075, size: 0.048 }, eye)
-    this.shine = shineOf(this.head, 0.06, 0.075, 0.15, 0.05)
+    this.eyes = toyEyes(this.head, bag, 'barred-owl', { R: 0.2, x: 0.085, y: 0.065, size: 0.052 }, eye)
+    this.shine = shineOf(this.head, 0.085, 0.065, 0.213, 0.05)
   }
   /** His head goes all the way round. */
   spin() {
@@ -533,21 +555,26 @@ export class Bat extends Critter {
   readonly shine: Shine
   constructor(bag: Bag, eye?: EyePatch) {
     super()
-    const fur = '#9A7464'
-    const wing = '#6A4E5C'
+    const fur = '#A56850'
+    const wing = '#59354C'
     const pink = '#F2A7B8'
     this.root.add(this.swing)
     this.swing.add(this.body)
     // Upside down: his feet at the top (y 0), his head at the bottom.
     this.body.add(
       solidMix(
-        [P.sphere(0.1, fur, { at: [0, -0.15, 0], scale: [0.9, 1.25, 0.85] }), P.sphere(0.095, fur, { at: [0, -0.31, 0.01] })],
+        [P.sphere(0.1, fur, { at: [0, -0.15, 0], scale: [0.9, 1.25, 0.85] }), P.sphere(0.123, fur, { at: [0, -0.31, 0.01], scale: [1.12, 0.92, 0.91] }, 22),
+          P.sphere(0.073, '#E6A177', { at: [0, -0.162, 0.044], scale: [1, 1.41, 0.71] })],
         [
           // His big ears (they point down: he's upside down), pink inside; his little feet on the branch.
-          ...[1, -1].flatMap((s) => [P.cone(0.05, 0.13, fur, { at: [s * 0.06, -0.42, -0.005], rot: [Math.PI, 0, -s * 0.35] }, 8), P.cone(0.03, 0.09, pink, { at: [s * 0.062, -0.415, 0.018], rot: [Math.PI, 0, -s * 0.35], scale: [1, 1, 0.4] }, 8)]),
+          ...[1, -1].flatMap(s => [
+            sculpt(wing, 16, p => { p.x *= 1 + 0.44 * p.y }, { at: [s*0.104, -0.406, 0], scale: [0.055, 0.103, 0.034], rot: [0, 0, s*0.46] }),
+            sculpt(pink, 16, p => { p.x *= 1 + 0.43 * p.y }, { at: [s*0.104, -0.41, 0.024], scale: [0.036, 0.076, 0.016], rot: [0, 0, s*0.46] }),
+          ]),
           ...[1, -1].map((s) => P.capsule(0.012, 0.05, '#3A2A30', { at: [s * 0.03, -0.03, 0], rot: [0, 0, s * 0.2] })),
-          P.sphere(0.03, '#5A4040', { at: [0, -0.27, 0.085], scale: [1.2, 0.8, 0.8] }),
-          ...cheeks(0.06, -0.27, 0.07, 0.02),
+          P.sphere(0.048, '#F3BF95', { at: [0, -0.278, 0.11], scale: [1.1, 0.74, 0.55] }),
+          P.sphere(0.018, wing, { at: [0, -0.296, 0.133], scale: [1.33, 0.85, 0.73] }),
+          ...cheeks(0.086, -0.287, 0.096, 0.022),
         ],
         bag,
       ),
@@ -557,10 +584,10 @@ export class Bat extends Critter {
     face.position.y = -0.31
     face.rotation.z = Math.PI
     this.body.add(face)
-    this.eyesG = toyEyes(face, bag, 'bat', { R: 0.095, x: 0.04, y: 0.027, size: 0.023, face: [P.sphere(0.095, fur, { at: [0, 0, 0.01] })] }, eye)
+    this.eyesG = toyEyes(face, bag, 'bat', { R: 0.123, x: 0.054, y: 0.017, size: 0.029, face: [P.sphere(0.123, fur, { at: [0, 0, 0.01], scale: [1.12, 0.92, 0.91] }, 22)] }, eye)
     // The yawning mouth: a pink open oval under his nose (above it, upside down).
     this.mouth = solid(merge([P.sphere(0.035, '#B84A6A', { at: [0, 0, 0], scale: [1, 1, 0.4] }), P.sphere(0.018, '#FF8FB0', { at: [0, -0.01, 0.006], scale: [1, 0.7, 0.4] })]), bag)
-    this.mouth.position.set(0, -0.225, 0.085)
+    this.mouth.position.set(0, -0.244, 0.112)
     this.mouth.scale.setScalar(0.01)
     this.body.add(this.mouth)
     // The wings, wrapped round him; they open like a cape when he yawns.
@@ -568,11 +595,18 @@ export class Bat extends Critter {
     for (const s of [1, -1]) {
       const w = new Group()
       w.position.set(s * 0.07, -0.24, 0.01)
-      w.add(solid(merge([P.sphere(0.14, wing, { at: [s * 0.03, 0.1, 0.02], scale: [0.42, 1.15, 0.55] }), ...[0, 1, 2].map((i) => P.capsule(0.009, 0.18, '#3A2A30', { at: [s * (0.035 + i * 0.02), 0.1, 0.07 - i * 0.005], rot: [0, 0, s * (0.2 - i * 0.18)] }))]), bag))
+      // Scalloped membrane and two raised folds sweep from the shoulder to the tips.
+      w.add(solid(merge([
+        sculpt(wing, 20, p => {
+          p.x = p.x * (1 - 0.22 * p.y) - s * 0.38 * p.y
+          p.y += 0.065 * Math.cos(8 * p.x) * (1 + p.y)
+        }, { at: [s * 0.012, 0.112, 0.046], scale: [0.079, 0.119, 0.045] }),
+        ...[-1, 1].map(i => P.sphere(0.012, '#804659', { at: [s * (0.01 + i*0.028), 0.109, 0.084], scale: [0.72, 8.1, 0.65], rot: [0, 0, s * (0.24 - i * 0.12)] }, 12)),
+      ]), bag))
       this.body.add(w)
       this.wings.push(w)
     }
-    this.shine = shineOf(this.body, 0.04, -0.34, 0.09, 0.022)
+    this.shine = shineOf(this.body, 0.054, -0.327, 0.12, 0.029)
   }
   /** A big upside-down yawn. */
   yawn() {
