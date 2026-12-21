@@ -1,33 +1,16 @@
 {
-  "title": "A rounder muzzle for the foxes",
+  "title": "Fox faces without white patches",
   "checkIn": "fix",
-  "kaylee": "The little cream muzzle curves up to the nose. Village kid 2 and the Nan and Koh Samet foxes have pink cheeks. Hall kid 3 and the Arctic fox have white ones. Joy, Gan and Ken look the same.",
+  "kaylee": "Only the female foxes have pink cheeks. Hall kid 3, Gan, Ken and the Arctic fox have smooth faces around their cream muzzles.",
   "links": [
-    {
-      "label": "Turn the muzzle",
-      "hash": "#/world/characters/hall-kid-3?shot=face&yaw=-50&pitch=3&zoom=1.28"
-    },
-    {
-      "label": "Line up all six looks",
-      "hash": "#/world/characters/village-kid-2?lineup=hall-kid-3,village-kid-2,cup-crowd-2,sea-folk-5,arctic-fox,snow-fox&zoom=0.83"
-    }
+    { "label": "Compare the village and hall foxes", "hash": "#/world/characters/hall-kid-3?lineup=hall-kid-3,village-kid-2" },
+    { "label": "See Gan, Joy and Ken", "hash": "#/world/characters/gan?lineup=gan,joy,ken&phone=0" }
   ],
   "scenes": [
-    {
-      "label": "Koh Panyee football field",
-      "hash": "#/world/thailand/boat-trip/village"
-    },
-    {
-      "label": "HarborLand",
-      "hash": "#/world/thailand/mall-trip/hall"
-    }
+    { "label": "Koh Panyee football field", "hash": "#/world/thailand/boat-trip/village" },
+    { "label": "HarborLand", "hash": "#/world/thailand/mall-trip/hall" }
   ],
   "pictures": [
-    {
-      "title": "Hall kid 3 up close",
-      "before": "pics/muzzle-before.jpg",
-      "after": "pics/muzzle-after.jpg",
-      "caption": "The muzzle has a rounded edge and the grin sits underneath."
-    }
+    { "title":"Hall kid 3 up close", "before":"pics/cheek-before.jpg", "after":"pics/cheek-after.jpg", "caption":"The cream coat marking now curves smoothly around the muzzle." }
   ]
 }
