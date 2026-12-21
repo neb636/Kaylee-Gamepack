@@ -1,16 +1,16 @@
 {
   "title": "Thailand’s fox family",
   "checkIn": "fix",
-  "kaylee": "Joy has the village fox’s little cream muzzle and curved smile. Her cheeks and chin stay orange, with pink blush. Gan and Ken keep their wide cream patches.",
+  "kaylee": "Joy has her round pink cheeks and open smile back. She keeps the new fox ears, small cream muzzle and orange chin.",
   "questions": [],
   "links": [
     {
-      "label": "See all three together",
-      "hash": "#/world/characters/joy?lineup=gan,joy,ken&phone=0&zoom=0.84"
-    },
-    {
       "label": "See Joy up close",
       "hash": "#/world/characters/joy?shot=face&zoom=1.25"
+    },
+    {
+      "label": "See all three together",
+      "hash": "#/world/characters/joy?lineup=gan,joy,ken&phone=0&zoom=0.84"
     }
   ],
   "scenes": [

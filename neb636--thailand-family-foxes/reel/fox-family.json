@@ -1,16 +1,16 @@
 {
   "kind": "reel",
-  "title": "Joy, Gan and Ken before and after",
+  "title": "Joy’s smile and the family foxes",
   "name": "fox-family",
   "video": "fox-family.mp4",
   "gif": "fox-family.gif",
   "browser": "webkit",
-  "seconds": 9,
+  "seconds": 10,
   "moments": [
     {
-      "name": "Joy",
-      "where": "#/world/characters/joy?phone=0",
-      "seconds": 3,
+      "name": "Joy’s previous preview and new smile",
+      "where": "#/world/characters/joy?shot=face&zoom=1.35&pitch=3",
+      "seconds": 4,
       "status": "ok"
     },
     {
