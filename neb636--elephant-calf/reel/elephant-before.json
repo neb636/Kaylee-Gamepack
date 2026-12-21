@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "elephant-before",
+  "title": "Elephant before",
+  "video": "elephant-before.mp4",
+  "gif": "elephant-before.gif",
+  "seconds": 9,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "vet-sneeze",
+      "where": "vet-sneeze",
+      "seconds": 7,
+      "fps": 13.4,
+      "status": "ok"
+    }
+  ]
+}

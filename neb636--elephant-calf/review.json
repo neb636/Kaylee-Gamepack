@@ -1,0 +1,15 @@
+{
+  "title": "A new baby elephant at the vet",
+  "checkIn": "fix",
+  "kaylee": "The vet's baby elephant has a real curling trunk, big floppy ears, a tuft of hair and a smile you can see. It looks worried, surprised and delighted now. Krabi's pin on the Thailand map is the same elephant.",
+  "questions": ["Is this the elephant for everyone: Jum, the airport officer and Koh Panyi's grandma and kid?", "Keep the pale tummy, or all one lilac?"],
+  "pictures": [
+    { "title": "Before and after", "before": "pics/before.jpg", "after": "pics/after.jpg", "caption": "Same lilac, same eyes" },
+    { "title": "From every side", "after": "pics/sides.jpg", "caption": "Front, three-quarter, side, back, sitting, cheering" }
+  ],
+  "links": [
+    { "label": "Turn it around in the character lab", "hash": "#/world/characters/patient-elephant" },
+    { "label": "Play the vet with the elephant", "hash": "#/world/thailand/mall-trip/vet?patient=elephant" }
+  ],
+  "scenes": [{ "label": "The vet's elephant", "hash": "#/world/thailand/mall-trip/vet?patient=elephant" }]
+}

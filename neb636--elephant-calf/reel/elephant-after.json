@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "elephant-after",
+  "title": "Elephant after",
+  "video": "elephant-after.mp4",
+  "gif": "elephant-after.gif",
+  "seconds": 9,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "vet-sneeze",
+      "where": "vet-sneeze",
+      "seconds": 7,
+      "fps": 13.1,
+      "status": "ok"
+    }
+  ]
+}
