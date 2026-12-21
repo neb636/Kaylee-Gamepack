@@ -1,8 +1,0 @@
-{
-  "title": "The lilac elephant",
-  "checkIn": "fix",
-  "kaylee": "The original trunk is back. Both pink ears are about 9% smaller and round all the way along the bottom.",
-  "questions": [],
-  "links": [{"label":"Turn the elephant","hash":"#/world/characters/patient-elephant"},{"label":"Play the clinic","hash":"#/world/thailand/mall-trip/vet?patient=elephant"}],
-  "scenes": [{"label":"Elephant patient","hash":"#/world/characters/patient-elephant"}]
-}
