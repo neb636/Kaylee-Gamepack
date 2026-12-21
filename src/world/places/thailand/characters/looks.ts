@@ -79,7 +79,7 @@ export const LOOKS: Record<string, Look> = {
   // pleated blouse with a collar of pink lace roses. Bird has short spiky black hair and a black shirt with
   // orange and red flowers. Joy's eyes and brows are the fox defaults. She also has lashes and pink cheeks.
   // Gan wears a cap and Ken wears glasses. Both have phones.
-  joy: { ...FAMILY_FOX, blush: true, height: 1.5, outfit: { kind: 'blouse', color: '#FFF7F3', lace: '#FF9CC0' }, hairdo: { style: 'long', color: '#7A4A38' }, smile: 'teeth', lashes: true, eye: FOX_EYE },
+  joy: { ...FAMILY_FOX, muzzle: false, blush: true, height: 1.5, outfit: { kind: 'blouse', color: '#FFF7F3', lace: '#FF9CC0' }, hairdo: { style: 'long', color: '#7A4A38' }, smile: 'teeth', lashes: true, eye: FOX_EYE },
   gan: { ...FAMILY_FOX, height: 1.32, outfit: { kind: 'tee', color: '#8FC9F5', shorts: '#5D7BB0' }, extras: ['cap', 'phone'] },
   ken: { ...FAMILY_FOX, height: 1.25, outfit: { kind: 'tee', color: '#8FE3C8' }, extras: ['round-glasses', 'phone'] },
   bird: { ...BUFFALO, height: 1.65, outfit: { kind: 'shirt', color: '#3A3346', print: ['#FF8A3D', '#FF5A6E', '#FFC845'] }, hairdo: { style: 'spiky', color: '#2F2A3A' } },

@@ -218,6 +218,8 @@ export interface Look {
    *  A monkey with it uses the scooter rider's heart-shaped face, cupped ears and bare coat in monkey.ts.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
+  /** Foxes have a raised muzzle by default. With false, the nose and mouth sit directly on the face. */
+  muzzle?: boolean
   /** A sculpted fox's paws in another color than its brown socks (the Arctic fox's, its own fur). */
   paws?: string
   /** A sculpted fox's ears short and low (the Arctic fox). */
