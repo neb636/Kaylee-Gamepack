@@ -1,15 +1,37 @@
 {
   "title": "Thailand’s fox family",
   "checkIn": "fix",
-  "kaylee": "Joy, Gan and Ken now have cream cheeks and dark ear tips like the village fox. Joy keeps her eyes, eyebrows and long brown hair.",
+  "kaylee": "Joy, Gan and Ken share the village fox’s cream cheeks and dark ear tips. Only Joy goes without the raised muzzle. She keeps her eyes, eyebrows and long brown hair.",
   "questions": [],
   "links": [
-    { "label": "See all three together", "hash": "#/world/characters/joy?lineup=gan,joy,ken&phone=0&zoom=0.84" },
-    { "label": "See Joy up close", "hash": "#/world/characters/joy?shot=face&zoom=1.25" }
+    {
+      "label": "See all three together",
+      "hash": "#/world/characters/joy?lineup=gan,joy,ken&phone=0&zoom=0.84"
+    },
+    {
+      "label": "See Joy up close",
+      "hash": "#/world/characters/joy?shot=face&zoom=1.25"
+    }
   ],
   "scenes": [
-    { "label": "Joy", "hash": "#/world/thailand/hub/family?who=joy" },
-    { "label": "Gan", "hash": "#/world/thailand/hub/family?who=gan" },
-    { "label": "Ken", "hash": "#/world/thailand/hub/family?who=ken" }
+    {
+      "label": "Joy",
+      "hash": "#/world/thailand/hub/family?who=joy"
+    },
+    {
+      "label": "Gan",
+      "hash": "#/world/thailand/hub/family?who=gan"
+    },
+    {
+      "label": "Ken",
+      "hash": "#/world/thailand/hub/family?who=ken"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "Joy with and without the raised muzzle",
+      "before": "pics/joy-raised.jpg",
+      "after": "pics/joy-after.jpg"
+    }
   ]
 }
