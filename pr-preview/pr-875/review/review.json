@@ -1,0 +1,7 @@
+{
+ "title":"The bay macaque",
+ "checkIn":"fix",
+ "kaylee":"She can spot the macaque by its swept crown, cream whiskers and long curling tail.",
+ "scenes":[{"label":"Macaque in the character lab","hash":"#/world/characters/macaque"}],
+ "pictures":[{"title":"A closer look","before":"pics/before.png","after":"pics/after.png","caption":"I chose warm brown eyes and a peach face for the bay macaque. The common monkey stays the same."}]
+}
