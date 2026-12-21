@@ -7,7 +7,7 @@
   "pictures": [
     { "title": "Hall kid 1, Tofu and the vet patient", "after": "pics/coats.jpg" },
     { "title": "Cream with peach ears", "before": "pics/beach-puppy-before.jpg", "after": "pics/beach-puppy-after.jpg", "caption": "Tofu and the barber customer" },
-    { "title": "Tan with a white blaze and blue eyes", "before": "pics/patient-puppy-before.jpg", "after": "pics/patient-puppy-after.jpg", "caption": "The vet patient and the Nan spectator" },
+    { "title": "Tan with a white blaze and brown eyes", "before": "pics/patient-puppy-before.jpg", "after": "pics/patient-puppy-after.jpg", "caption": "The vet patient and the Nan spectator" },
     { "title": "All five puppies", "after": "pics/lineup.jpg" }
   ],
   "scenes": [
