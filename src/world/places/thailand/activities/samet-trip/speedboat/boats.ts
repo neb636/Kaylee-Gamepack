@@ -162,6 +162,7 @@ interface Rider {
   arm: 1 | -1
   phase: number
   /** Standing at a wheel or tiller: its arms stay forward when not waving. */
+  waveLift: number
   holds: boolean
 }
 
@@ -190,7 +191,7 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
     sitBack(rig, 0.5)
     g.add(rig.root)
     crew.add(g)
-    riders.push({ rig, life: new FaceLife(rig), arm: n % 3 === 1 ? -1 : 1, phase: (n * 0.37) % 1, holds: false })
+    riders.push({ rig, waveLift: look.species === 'bear' ? 1.38 : 2.5, life: new FaceLife(rig), arm: n % 3 === 1 ? -1 : 1, phase: (n * 0.37) % 1, holds: false })
     n++
     return rig
   }
@@ -202,7 +203,7 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
     rig.root.rotation.y = face
     rig.armL.rotation.x = rig.armR.rotation.x = HOLD
     crew.add(rig.root)
-    riders.push({ rig, life: new FaceLife(rig), arm: 1, phase: (n * 0.37) % 1, holds: true })
+    riders.push({ rig, waveLift: look.species === 'bear' ? 1.38 : 2.5, life: new FaceLife(rig), arm: 1, phase: (n * 0.37) % 1, holds: true })
     n++
     return rig
   }
@@ -338,9 +339,9 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
         const waveR = waving && r.arm === 1
         const waveL = waving && r.arm === -1
         armR.rotation.x += ((waveR ? -0.2 : rest) - armR.rotation.x) * ease
-        armR.rotation.z += ((waveR ? 2.5 + flap : r.holds ? 0 : -0.15) - armR.rotation.z) * ease
+        armR.rotation.z += ((waveR ? r.waveLift + flap : r.holds ? 0 : -0.15) - armR.rotation.z) * ease
         armL.rotation.x += ((waveL ? -0.2 : rest) - armL.rotation.x) * ease
-        armL.rotation.z += ((waveL ? -2.5 - flap : r.holds ? 0 : 0.15) - armL.rotation.z) * ease
+        armL.rotation.z += ((waveL ? -r.waveLift - flap : r.holds ? 0 : 0.15) - armL.rotation.z) * ease
         head.rotation.y = Math.sin(t * 0.5 + r.phase * 9) * 0.3
       }
     },

@@ -51,5 +51,12 @@ export const CANADA_LOOKS: Record<CanadaFriend, Look> = {
   /** Ollie the sea otter: floats on her back, spins like a top. */
   otter: { species: 'sea-otter', height: 0.8, chub: 1.1, fur: C.otterFur, light: C.otterLight, dark: C.otterDark, ear: '#65504C' },
   /** Misty the spirit bear: a black bear born with cream-white fur, big and soft and a little shy. */
-  spirit: { species: 'bear', height: 1.3, chub: 1.18, fur: C.spiritFur, light: C.spiritLight, dark: C.spiritDark, ear: '#F8C8C0', lashes: true, plainChest: true },
+  spirit: { species: 'bear', height: 1.3, chub: 1.18, fur: C.spiritFur, light: C.spiritLight, dark: C.spiritDark, ear: '#F8C8C0', lashes: true },
+}
+
+/** Mountain Bike's blueberry picker, with tan front paws and charcoal feet. */
+export const TRAIL_BEAR: Look = {
+  species: 'bear', height: 1.95, chub: 1.28,
+  fur: '#3C3440', light: '#C9A27E', dark: '#2B2330', ear: '#6A5A70',
+  paws: '#C9A27E', feet: '#3C3440', eye: { color: '#2B2330' },
 }

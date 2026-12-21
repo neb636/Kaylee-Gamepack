@@ -1,4 +1,4 @@
-// Koh Samet's sun bear. Work in head radii from the middle of the cheeks.
+// The shared black, brown and sun bear. Work in head radii from the middle of the cheeks.
 // The shared coat is complete under the optional outfit, right down to the paws.
 import { Color, MathUtils, Vector3 } from 'three'
 import { P, sculpt, tint, type V3 } from '../geo'
@@ -18,6 +18,12 @@ const chin = (t: number) => 0.19 * Math.max(-t, 0) ** 2
 function front(x: number, y: number) {
   const t = y / halfHeight
   return chin(t) + depth(t) * Math.sqrt(Math.max(0, 1 - t * t - (x / width(t)) ** 2))
+}
+
+/** Map a point on the front of a unit sphere to the skull, for hair and decorations. */
+export function bearHeadPoint(x: number, y: number) {
+  const z = Math.sqrt(Math.max(0, 1 - x * x - y * y))
+  return new Vector3(width(y) * x, halfHeight * y, depth(y) * z + chin(y))
 }
 
 // The rim rolls inward to a pink bowl. Double the ring at the colour change
@@ -134,6 +140,7 @@ export const bearKit: SpeciesKit = {
     return { root, parts: [P.sphere(0.053 * H, fur, { at: root }, 36)] }
   },
   clothes: roundClothes('bear'),
+  highBrow: true,
   lips: 'pony',
   wave: { lift: 1.38, flap: 0.26 },
   armLiftScale: 0.7,

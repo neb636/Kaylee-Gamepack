@@ -15,6 +15,7 @@
 //   - the white team sweater with the red maple leaf and her berry paw print on the tummy.
 // It is built the first time it's asked for, once per actor (`mistyCoat`), on the actor's own bag.
 import { Color, DynamicDrawUsage, Euler, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, Object3D, Quaternion, Vector3, type BufferAttribute, type BufferGeometry } from 'three'
+import { bearHeadPoint } from '../../../engine3d/characters/bear'
 import { coatRadius } from '../../../engine3d/characters/roundCoat'
 import type { FilmActor } from '../../../engine3d/characters/actor'
 import type { Bag } from '../../../engine3d/dispose'
@@ -179,9 +180,12 @@ export class MistyCoat {
     const base = new Float32Array(col.array as Float32Array)
     const zone = new Int8Array(n).fill(-1)
     const kind = new Uint8Array(n)
-    const same = (i: number, c: Color) => Math.abs(base[i * 3] - c.r) + Math.abs(base[i * 3 + 1] - c.g) + Math.abs(base[i * 3 + 2] - c.b) < 0.004
+    const same = (i: number, c: Color, shade = 1) => Math.abs(base[i * 3] - c.r * shade) + Math.abs(base[i * 3 + 1] - c.g * shade) + Math.abs(base[i * 3 + 2] - c.b * shade) < 0.004
     for (let i = 0; i < n; i++) {
-      const k = same(i, this.fur) ? 1 : same(i, this.light) ? 2 : same(i, this.dark) && part !== 'head' ? 3 : 0
+      // The muzzle darkens towards its rim. Match its hue all the way out to the seam.
+      const shade = base[i * 3] / this.light.r
+      const muzzle = part === 'head' && shade > 0.8 && same(i, this.light, shade)
+      const k = same(i, this.fur) ? 1 : muzzle ? 2 : same(i, this.dark) && part !== 'head' ? 3 : 0
       if (!k) continue
       kind[i] = k
       zone[i] = ZONE_INDEX[this.zoneAt(part, tmpV.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]), k)]
@@ -196,7 +200,7 @@ export class MistyCoat {
     if (part === 'tail') return 'back'
     if (part === 'head') {
       if (kind === 2) return 'muzzle'
-      if (Math.hypot(Math.abs(p.x) - 0.74 * R, p.y - headY - 0.7 * R, (p.z + 0.08 * R) / 0.7) < 0.33 * R) return p.x < 0 ? 'earL' : 'earR'
+      if (Math.hypot(Math.abs(p.x) - 0.7 * R, p.y - headY - 0.638 * R, (p.z + 0.128 * R) / 0.75) < 0.33 * R) return p.x < 0 ? 'earL' : 'earR'
       return 'head'
     }
     if (p.z < -0.07 * H) return 'back'
@@ -487,9 +491,9 @@ export class MistyCoat {
     const { H, R, headY } = this
     const rig = this.actor.rig
     const onHead = (x: number, y: number, lift = 0) => {
-      const z = Math.sqrt(Math.max(0, 1 - (x / 1.08) ** 2 - y * y))
-      const p = new Vector3(x * R, headY + y * R, z * R)
-      const n = new Vector3(x / (1.08 * 1.08), y, z).normalize()
+      const p = bearHeadPoint(x, y)
+      const n = p.clone().normalize()
+      p.multiplyScalar(R).y += headY
       return { pivot: rig.head, p: p.addScaledVector(n, lift * R), n }
     }
     // (Out past her fluff, so a crown or a flower sits on top of a puffball instead of sinking into it.)
@@ -503,7 +507,7 @@ export class MistyCoat {
     }
     if (at === 'earL') return onHead(-0.6, 0.62, -0.02 + out('earL'))
     if (at === 'earR') return onHead(0.6, 0.62, -0.02 + out('earR'))
-    if (at === 'nose') return { pivot: rig.head, p: new Vector3(0, headY - 0.14 * R, 1.1 * R), n: new Vector3(0, 0.15, 1).normalize() }
+    if (at === 'nose') return { pivot: rig.head, p: new Vector3(0, headY - 0.177 * R, 1.11 * R), n: new Vector3(0, 0.15, 1).normalize() }
     // The chest: on the sweater if she has it on, on her fur if not.
     const y = 0.47 * H
     const z = this.frontZ(0.075 * H, y) + (this.sweaterOn ? 0.036 * H : 0.045 * H * Math.pow(this.zones.chest.puff, 0.7))
@@ -697,10 +701,10 @@ export class MistyCoat {
     const parts: BufferGeometry[] = []
     /** A point on her head (x, y in R from the head's middle), its way out, and the base sunk a little into it. */
     const on = (x: number, y: number, sink = 0.06) => {
-      const z = Math.sqrt(Math.max(0, 1 - (x / 1.08) ** 2 - y * y))
-      const n = new Vector3(x / 1.17, y, z).normalize()
-      const p = new Vector3(x * R, headY + y * R, z * R).addScaledVector(n, -sink * R)
-      return { p, n }
+      const p = bearHeadPoint(x, y)
+      const n = p.clone().normalize()
+      p.multiplyScalar(R).y += headY
+      return { p: p.addScaledVector(n, -sink * R), n }
     }
     /** A cone tuft `len` long from (x, y), tipped by `tip` (added to the way out). */
     const spike = (x: number, y: number, len: number, r: number, tip: [number, number, number]) => {

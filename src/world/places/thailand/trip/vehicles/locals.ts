@@ -54,6 +54,7 @@ interface Seat {
   grip?: { pitch: number; spread: number; reach: number; lift: number }
   /** Waves first with this arm when they wave (+1 right, -1 left: the side toward her as they pass). */
   phase: number
+  waveLift: number
 }
 
 export interface Local {
@@ -77,7 +78,7 @@ function sit(body: Group, look: Look, at: [number, number, number], hold: Seat['
   // (Sunk into the seat: the chibi legs have no knees to bend, so they go down into the seat and the body under it.)
   rig.root.position.set(at[0], at[1] - 0.3 * rig.height, at[2])
   body.add(rig.root)
-  return { rig, life: new FaceLife(rig), hold, phase }
+  return { rig, life: new FaceLife(rig), hold, phase, waveLift: look.species === 'bear' ? 1.38 : 2.5 }
 }
 
 /** A round open-face helmet on a rider's head, tipped back so the face shows, with a little peak. */
@@ -128,7 +129,7 @@ function animate(seats: Seat[], self: { wave: number }, dt: number, t: number) {
     const set = (g: Group, side: number) => {
       const wave = waving && (s.hold !== 'bar' || s.phase * side > 0)
       const x = wave ? -0.2 : s.grip?.pitch ?? pitch
-      const z = wave ? (s.grip?.lift ?? 2.5) + flap : s.grip?.spread ?? spread
+      const z = wave ? (s.grip?.lift ?? s.waveLift) + flap : s.grip?.spread ?? spread
       if (s.grip) g.scale.y += ((wave ? 1 : s.grip.reach) - g.scale.y) * ease
       g.rotation.x += (x - g.rotation.x) * ease
       g.rotation.z += (side * z - g.rotation.z) * ease
@@ -235,8 +236,10 @@ export function buildScooter(i: number, bag: Bag): Local {
   })
   const look = FOLK[i % FOLK.length]
   const rider = sit(body, look, [0, 0.86, -0.12], 'bar', bag, i % 2 ? 1 : -1)
-  if (isMacaque(look)) {
-    rider.grip = { pitch: -2.08, spread: 0.32, reach: 2.42, lift: 1.54 }
+  if (isMacaque(look) || look.species === 'bear') {
+    rider.grip = look.species === 'bear'
+      ? { pitch: -1.86, spread: 0.18, reach: 1.96, lift: 1.38 }
+      : { pitch: -2.08, spread: 0.32, reach: 2.42, lift: 1.54 }
     const { root, body, head, legL, legR, tail } = rider.rig
     // Sit astride the front of the cushion, leaning into the bar with the head upright.
     root.position.set(0, 0.72, -0.063)
