@@ -1,0 +1,8 @@
+{
+  "title": "The bay macaque",
+  "checkIn": "fix",
+  "kaylee": "A soft heart-shaped face, rosy cheeks and a curling tail for the little mango thief.",
+  "questions": [],
+  "pictures": [{"title":"The seated pose","before":"pics/before.png","after":"pics/after.png"}],
+  "scenes": [{"label":"Macaque in the character viewer","hash":"#/world/characters/macaque"}]
+}
