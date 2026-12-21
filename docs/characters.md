@@ -77,10 +77,11 @@ pose (lean, settle); never jump between poses in one frame.
   `ear` for the inner ears. The sculpted bear has higher brows and a closed smile at rest.
   Leave out `outfit` for the bare bear. Compare `#/world/characters/taxi-driver-base` with
   `#/world/characters/taxi-driver` to see the same rig with its shirt, sleeves and shorts.
-- **Foxes** use Village kid 2's rounded head, painted eyes and cream mask by default. The tapered muzzle
-  is a separate shape shared with the family. Set `species: 'fox'`, height and coat colors. Only female
-  foxes get cheek patches with `blush: true`. The Arctic fox has `ears: 'short'` and matching `paws`.
-  Only Joy, Gan and Ken set `foxCub: false` in `FAMILY_FOX` to keep their original heads and eyes.
+- **All foxes** use Village kid 2's rounded head and small cream muzzle, with Joy's painted eyes and brows.
+  Set `species: 'fox'`, height and coat colors. Only Joy sets `foxMask: false` to keep orange fur across
+  her cheeks and chin. She keeps her open smile (`smile: 'teeth'`), lashes, long hair and round pink cheeks
+  (`blush: 'puff'`). Other female foxes use `blush: true` for small ovals. Gan wears a cap and Ken wears round glasses.
+  The Arctic fox has `ears: 'short'` and matching `paws`.
 - **Every buffalo outside the family** is the long-muzzled water buffalo calf (`buffaloCalf.ts`). Only Uncle Bird and
   BB keep the original head (`buffalo.ts`). For a new one, spread `CALVES.slate` (Fisher, HarborLand's Staff 1),
   `CALVES.pied` (white with a brown eye patch and ears: Village kid 1, the mushroom farmer) or `CALVES.cream`

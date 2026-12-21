@@ -215,9 +215,7 @@ const EYE_FOR: Record<Species, (look: Look) => Partial<EyeProps>> = {
   unicorn: () => ({ style: 'painted', brow: { style: 'soft', color: '#805178' } }),
   pony: ({ mane }) => ({ style: 'round', brow: { style: 'bold', color: coatBrow(mane?.[0] ?? '#804A35'), angle: -20, gap: 1.76, length: 0.86, thickness: 0.68, arch: 0.32 } }),
   tiger: ({ dark }) => ({ style: 'round', brow: { style: 'bold', color: dark, angle: -12, gap: 1.4, length: 0.86, thickness: 1.32, arch: 0.24, hairs: 0.44 } }),
-  fox: ({ foxCub }) => foxCub === false
-    ? { style: 'round', brow: { style: 'comma', color: '#80412B', angle: -4, gap: 1.15 } }
-    : FOX_EYE,
+  fox: () => FOX_EYE,
   // The wide-cheeked cub has a warm iris with a crescent of white on the outside.
   panda: (look) => isPandaCub(look)
     ? { ...PANDA_EYE, color: '#773F25', iris: 1.045, irisX: 0.16, pupil: 0.79, irisY: -0.17, lidLine: 0.8, rim: 0.75, shine: 1.1 }

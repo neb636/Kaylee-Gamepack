@@ -25,7 +25,6 @@ import { beaverTail } from './beaver'
 import { raccoonHead, raccoonTail } from './raccoon'
 import { HORNBILL_SHOULDER, HORNBILL_TAIL, hornbillBody, hornbillHead, hornbillSatchel, hornbillTail, hornbillWing, STRAP_SINK } from './hornbill'
 import { buffaloHead } from './buffalo'
-import { foxHead, foxTail } from './fox'
 import { longHair } from './hair'
 import { addEyes, liftBrow, EYE, eyeProps, lookEye } from './eyes'
 import { seaOtterTail } from './seaOtter'
@@ -513,7 +512,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
     buildLeg = roundCoat.leg
     cut = roundClothes(look.species)
     torso.push(...roundCoat.body(look, round).outlined)
-    if ((look.species === 'fox' || look.species === 'puppy') && !look.outfit) torsoPlain.push(bellyPatch(H, round, look.light, 0.456, 0.076, 0.087))
+    if (look.species === 'puppy' && !look.outfit) torsoPlain.push(bellyPatch(H, round, look.light, 0.456, 0.076, 0.087))
     if (look.species === 'beaver' && !look.outfit) torsoPlain.push(bellyPatch(H, round, look.light, 0.314, 0.10, 0.111))
     if (look.species === 'raccoon' && !look.outfit) torsoPlain.push(bellyPatch(H, round, look.light, 0.33, 0.098, 0.15))
     if (look.species === 'buffalo' && !look.outfit) torsoPlain.push(bellyPatch(H, round, look.light, 0.27, 0.11, 0.121))
@@ -850,16 +849,6 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
         const len = Math.hypot(y1 - y0, z1 - z0) * H
         tail.push(P.capsule(r0 * H, len, look.fur, { at: [0, ((y0 + y1) / 2) * H, ((z0 + z1) / 2) * H], rot: [Math.atan2(z1 - z0, y1 - y0), 0, 0] }))
       }
-      break
-    }
-    case 'fox': {
-      // Only the family uses this head. Other foxes go through foxCubKit.
-      const face = foxHead(look, f)
-      head.push(...face.main)
-      headPlain.push(...face.plain)
-      mouth(face.mouth)
-      tailRoot = [0.02 * H, 0.25 * H, -0.12 * H]
-      tail.push(foxTail(look, tailRoot))
       break
     }
     case 'buffalo': {
@@ -1240,7 +1229,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       headPlain.push(...cap.plain)
     } else if (e === 'cap') {
       // A cap worn backwards: the dome over the top of the head, the brim sticking out at the back.
-      // The beaver, calf and tiger have high brows. Tip the cap back to keep the edge above the brows.
+      // Tip the cap back on high-browed animals to keep their expressions visible.
       const high = look.species === 'beaver' || !!kit?.highBrow
       head.push(P.sphere(R, '#8FC9F5', { at: [0, headY + (high ? 0.66 : 0.46) * R, -0.06 * R], rot: [high ? -0.53 : -0.4, 0, 0], scale: [1.12, 0.72, 1.06] }))
       head.push(P.cyl(0.5 * R, 0.5 * R, 0.06 * R, '#6FB0E6', { at: [0, headY + 0.42 * R, -1.0 * R], rot: [0.35, 0, 0], scale: [1, 1, 1.3] }))
