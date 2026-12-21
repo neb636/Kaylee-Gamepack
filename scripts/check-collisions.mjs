@@ -120,6 +120,33 @@ try {
       const bounds = new Box3().setFromObject(part, true)
       assert.ok(bounds.min.y > 1.13 && bounds.max.y < 1.96, 'Sun bear behind the door or roof')
     }
+    // Follow the window-side paw through the wave in cab coordinates. It starts
+    // and ends touching the wheel, above the door wherever it reaches outside.
+    const { armL, head, face, height } = taxi.driver
+    const rim = new Vector3(1.51, 1.21, 0.44 + 0.188)
+    const point = new Vector3()
+    taxi.waveHello()
+    for (let frame = 0; frame <= 84; frame++) {
+      if (frame) taxi.update(1 / 60)
+      taxi.root.updateMatrixWorld(true)
+      const cab = taxi.st.body.matrixWorld.clone().invert()
+      const cheek = head.localToWorld(new Vector3(0, face.headY, 0)).applyMatrix4(cab)
+      let grip = Infinity
+      armL.traverse(part => {
+        if (!part.isMesh) return
+        const vertices = part.geometry.attributes.position
+        for (let i = 0; i < vertices.count; i++) {
+          point.fromBufferAttribute(vertices, i)
+          if (point.length() < 0.13 * height) continue // shoulder and sleeve
+          point.applyMatrix4(part.matrixWorld).applyMatrix4(cab)
+          assert.ok(point.z < 0.84 || point.y > 1.13, 'Waving paw through the door')
+          assert.ok(point.distanceTo(cheek) > face.R, 'Waving paw through the cheek')
+          grip = Math.min(grip, point.distanceTo(rim))
+        }
+      })
+      if (frame === 0 || frame === 84) assert.ok(grip < 0.024, 'Paw off the steering wheel')
+      if (frame === 42) assert.ok(grip > 0.15, 'Paw never left the wheel')
+    }
     assert.equal(world.warnings.size, 0)
     return () => {
       // The original interactive tree on Sai Kaew. Reintroducing it must fail both ways.
