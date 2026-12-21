@@ -206,8 +206,7 @@ export interface Look {
   hairdo?: { style: 'long' | 'spiky'; color: string }
   /** A big smile showing the top teeth (Joy): it stretches when they talk. */
   smile?: 'teeth'
-  /** Joy, Gan and Ken use the original round fox head.
-   *  A gecko with it is the whole gecko of gecko.ts (from the user's picture; the base for every new gecko: Tuk and
+  /** A gecko with it is the whole gecko of gecko.ts (from the user's picture; the base for every new gecko: Tuk and
    *  Kae the fire dancers): a snouted head on a slim neck, a jaw that opens to talk, a pear body with a cream belly,
    *  clawed toes and a small curling tail. Its `light` is the jaw, throat and belly, `dark` the claws and body
    *  freckles, `ear` the bright specks on its face and crown (nowhere else). Without it, the old plain gecko.
@@ -219,8 +218,6 @@ export interface Look {
    *  A monkey with it uses the scooter rider's heart-shaped face, cupped ears and bare coat in monkey.ts.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
-  /** Foxes default to the village cub. Only Joy, Gan and Ken set this to false. */
-  foxCub?: boolean
   /** A sculpted fox's paws in another color than its brown socks (the Arctic fox's, its own fur). */
   paws?: string
   /** A sculpted fox's ears short and low (the Arctic fox). */
