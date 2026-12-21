@@ -9,6 +9,7 @@ import { Group, Mesh, MeshBasicMaterial, Vector3, type Object3D } from 'three'
 import { bell, clamp, span, wobble } from '../../../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../../../engine3d/characters/animal'
 import { FaceLife } from '../../../../../../engine3d/characters/face'
+import { TRUNK_TIP } from '../../../../../../engine3d/characters/elephant'
 import { ARM_ANGLE } from '../../../../../../engine3d/characters/roundBody'
 import { PATIENT_LOOKS } from '../../../../characters/looks'
 import type { Bag } from '../../../../../../engine3d/dispose'
@@ -110,7 +111,7 @@ export class Patient {
     zone('hand', armL, [-0.05 * H, -0.15 * H, 0.02 * H], 0.07 * H)
     if (tail) zone('tail', tail, [0, 0.1 * H, -0.06 * H], 0.08 * H)
     if (id === 'pony') for (const s of [-1, 1]) zone('ear', head, [s * 0.743 * R, headY + 0.93 * R, 0.09 * R], 0.28 * R)
-    if (id === 'elephant') zone('nose', head, [0, headY - 0.62 * R, 1.5 * R], 0.32 * R)
+    if (id === 'elephant') zone('nose', head, [0, headY + TRUNK_TIP.y * R, TRUNK_TIP.z * R], 0.32 * R)
     if (id === 'puppy') for (const s of [-1, 1]) zone('ear', head, [s * 1.12 * R, headY + 0.08 * R, 0.21 * R], 0.35 * R)
 
     this.suds = { body: new Blobs('#FFFFFF', 40, body, bag), head: new Blobs('#FFFFFF', 24, head, bag), paw: new Blobs('#FFFFFF', 10, armR, bag) }
@@ -157,7 +158,7 @@ export class Patient {
     if (id === 'elephant') {
       // A sniffle on the end of the trunk.
       this.drop = new Mesh(bag.add(P.sphere(0.09 * R, '#fff', { scale: [1, 1.3, 1] })), bag.add(new MeshBasicMaterial({ color: '#BFE9FF' })))
-      this.drop.position.set(0, headY - 0.72 * R, 1.6 * R)
+      this.drop.position.set(0, headY + (TRUNK_TIP.y - 0.13) * R, (TRUNK_TIP.z + 0.045) * R)
       head.add(this.drop)
     }
   }
