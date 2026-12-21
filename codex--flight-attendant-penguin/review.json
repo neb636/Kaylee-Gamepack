@@ -1,0 +1,16 @@
+{
+  "title": "The penguin flight attendant",
+  "checkIn": "fix",
+  "kaylee": "Ring for a snack on the way to Krabi. The penguin turns to you with a smile and a wink, and her beak opens as she speaks.",
+  "questions": [],
+  "links": [
+    {"label": "Turn the penguin around", "hash": "#/world/characters/attendant"},
+    {"label": "Call for snacks", "hash": "#/world/thailand/boat-trip/fly"}
+  ],
+  "pictures": [
+    {"title": "The flight attendant", "before": "pics/before.png", "after": "pics/after.png", "caption": "Her smooth navy crown frames a cream face. A smaller pink scarf sits just below her chin."}
+  ],
+  "scenes": [
+    {"label": "Snack service", "hash": "#/world/thailand/boat-trip/fly"}
+  ]
+}
