@@ -62,6 +62,8 @@ export interface SpeciesKit {
     /** Its own top in place of all the rig's clothes, as a mesh named `<name>-top`. */
     top?: { name: string; build(look: Look, color: string): BufferGeometry }
   }
+  /** Its own `cap`, cut to its head, in place of the rig's round one. */
+  cap?(look: Look, f: Frame): KitParts
   /** A high brow: a cap tips back to stay above it. */
   highBrow?: boolean
   /** Glasses on wide cheeks: how far the rims stand off the face and the bridge (head radii), and their lean. */

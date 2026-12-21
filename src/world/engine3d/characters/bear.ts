@@ -78,6 +78,52 @@ function nose(dark: string) {
   return tint(n, (_x, _y, _z, i) => new Color(dark).multiplyScalar(shade[i])).translate(0, -0.177, 0.975)
 }
 
+const CAP = '#8FC9F5'
+const CAP_DARK = '#6FB0E6'
+const CAP_BILL = '#4485CC'
+
+/** The cap's surface, `down` radians from the top of the skull and `turn` round it from the front. `size` 1 is the
+ *  skull; the crown stands a little taller than it, so it reads as cloth with room inside. */
+function capAt(down: number, turn: number, size: number) {
+  const r = Math.sin(down)
+  const y = Math.cos(down)
+  return new Vector3(width(y) * r * Math.sin(turn), halfHeight * y, depth(y) * r * Math.cos(turn) + chin(y))
+    .multiplyScalar(size).setY(halfHeight * y * size + (size > 1 ? 0.1 * smoothstep(y, 0.4, 1) : 0))
+}
+/** The cap's edge: above the brows in front, lower over the back of the head. */
+const capRim = (turn: number) => 0.93 + 0.37 * (1 - Math.cos(turn)) / 2
+
+/** A cap on the crown (the rig's `cap`), cut to this skull: the ears come out through the sides, the band is sewn to
+ *  the crown and the bill grows out of the band, so nothing floats. */
+const cap: SpeciesKit['cap'] = (_look, { R, headY }) => {
+  const around = 96
+  // How far down each ring is (0 the top, 1 the rim) and its size. The doubled ring is the band's crisp top edge;
+  // the last few roll the rim under and into the skull.
+  const rows: [number, number, string][] = Array.from({ length: 20 }, (_, i) => [0.82 * (i + 1) / 20, 1.06, CAP])
+  rows.push([0.82, 1.063, CAP_DARK], [0.88, 1.06, CAP_DARK], [0.94, 1.05, CAP_DARK], [0.98, 1.035, CAP_DARK], [1, 1.015, CAP_DARK], [1.005, 0.97, CAP_DARK])
+  const crown = skin(rows.map(([part, size]) => Array.from({ length: around }, (_, j) => {
+    const turn = j / around * Math.PI * 2
+    return capAt(part * capRim(turn), turn, size)
+  })), (_, i) => rows[i][2])
+  const button = P.sphere(0.08, CAP_DARK, { at: [0, capAt(0, 0, 1.06).y, 0], scale: [1, 0.5, 1] }, 24)
+  // The bill: every section starts inside the band and ends in a rounded edge, dipping toward either side.
+  const bill = skin(Array.from({ length: 49 }, (_, i) => {
+    const a = Math.PI * (i / 48 - 0.5)
+    const turn = 0.88 * Math.sin(a)
+    const seam = capAt(0.94 * capRim(turn), turn, 1.02)
+    return Array.from({ length: 24 }, (_, j) => {
+      const angle = Math.PI * j / 12
+      const reach = Math.cos(a) * (1 + Math.cos(angle)) / 2
+      return new Vector3(
+        seam.x * (1 + 0.12 * reach),
+        seam.y - (0.1 + 0.16 * Math.sin(a) ** 2) * reach + 0.045 * Math.sin(angle) * Math.cos(a),
+        seam.z - 0.05 + 0.54 * reach,
+      )
+    })
+  }), () => CAP_BILL)
+  return { outlined: [crown, button, bill].map(g => g.scale(R, R, R).translate(0, headY, 0)) }
+}
+
 const head: SpeciesKit['head'] = (look, { R, headY }, { hatted }) => {
   const { fur, dark, light } = look
   const skull = sculpt(fur, 64, p => p.set(width(p.y) * p.x, halfHeight * p.y, depth(p.y) * p.z + chin(p.y)))
@@ -143,7 +189,7 @@ export const bearKit: SpeciesKit = {
     return { root, parts: [P.sphere(0.053 * H, fur, { at: root }, 36)] }
   },
   clothes: roundClothes('bear'),
-  highBrow: true,
+  cap,
   lips: 'pony',
   wave: BEAR_WAVE,
   armLiftScale: 0.7,

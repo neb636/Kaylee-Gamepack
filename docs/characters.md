@@ -77,6 +77,7 @@ pose (lean, settle); never jump between poses in one frame.
   Choose `fur` for the coat and forelock, `light` for the muzzle, `dark` for the nose and paws and
   `ear` for the inner ears. Override `paws` and `feet` for different front and hind paw colors.
   The bear has high brows and a closed smile unless you set `open: true`.
+  Its `cap` is cut to its skull (the kit's `cap`), with the ears out through the sides and the bill over the brows.
   Leave out `outfit` for the bare bear. Compare `#/world/characters/taxi-driver-base` with
   `#/world/characters/taxi-driver` to see the same rig with its shirt, sleeves and shorts.
 - **All foxes** use Village kid 2's rounded head and small cream muzzle, with Joy's painted eyes and brows.
