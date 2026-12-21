@@ -37,7 +37,7 @@ export const FOLK: Look[] = [
   { species: 'raccoon', height: 1.05, fur: '#A9A3B8', light: '#F4F0FA', dark: '#4A4458', ear: '#FFC2C8', outfit: { kind: 'shirt', color: '#FBE78A' }, open: true },
   { species: 'beaver', height: 1.1, chub: 1.15, fur: '#B07A55', light: '#F6DCC0', dark: '#6E4A3A', ear: '#FFC2B0', outfit: { kind: 'polo', color: '#A7EBD0' }, open: true, eye: { style: 'painted', color: '#3A2418', width: 0.95, height: 0.85, iris: 0.97, irisX: 0, tilt: 7, spacing: 0.825 } },
   { species: 'gecko', height: 1.0, fur: '#9BDB8A', light: '#E8F8D8', dark: '#5AA06A', ear: '#FFD48A', outfit: { kind: 'tee', color: '#FFB8D0' }, lashes: true, open: true, eye: { style: 'round' } },
-  { species: 'bear', height: 1.15, chub: 1.2, fur: '#5E4440', light: '#FFD48A', dark: '#3A2A30', ear: '#FFB8A8', outfit: { kind: 'shirt', color: '#C9B5F7' }, open: true },
+  { species: 'bear', height: 1.15, chub: 1.2, fur: '#5E4440', light: '#FFD48A', dark: '#3A2A30', ear: '#FFB8A8', outfit: { kind: 'shirt', color: '#C9B5F7' } },
 ]
 /** The little ones riding pillion. */
 export const KIDS: Look[] = [
