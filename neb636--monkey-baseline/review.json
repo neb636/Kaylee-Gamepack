@@ -1,7 +1,7 @@
 {
   "title": "A narrower face for the monkeys",
   "checkIn": "fix",
-  "kaylee": "Scooter rider 1’s head is about 6% narrower. His new face, brown eyes and curled tail are now shared by Thailand’s 3D monkeys. China’s golden monkeys keep their own look.",
+  "kaylee": "Scooter rider 1’s head is about 6% narrower. His face, brown eyes and curled tail are the new default for 3D monkeys. The bay macaque and China’s golden monkeys keep their original looks.",
   "questions": [],
   "links": [
     {
@@ -19,8 +19,8 @@
       "hash": "#/world/thailand/mall-trip/boxing"
     },
     {
-      "label": "Macaque on the podium",
-      "hash": "#/world/thailand/boat-trip/podium"
+      "label": "Lung Kham at the rice farm",
+      "hash": "#/world/thailand/nan-trip/rice"
     }
   ],
   "pictures": [
