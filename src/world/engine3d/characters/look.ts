@@ -215,7 +215,7 @@ export interface Look {
    *  On a tortoise: the whole build of tortoise.ts (a wide low head on a neck, a tall ringed shell with a rim of edge
    *  plates, a plastron, flippers, pebbly scales), under the rig's own clothes; without it, the plain tortoise
    *  (Grandma Taeng).
-   *  On an elephant it changes only the head to the vet calf's cupped ears and curled trunk.
+   *  On an elephant it adds the vet calf's cupped ears, cheeks and smile.
    *  A buffalo with it uses the water buffalo calf (buffaloCalf.ts). Its outfit is separate.
    *  Monkeys default to the scooter rider in monkey.ts. China's golden snub-nosed monkeys set this to false.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */

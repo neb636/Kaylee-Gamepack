@@ -766,21 +766,6 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       tail.push(P.capsule(0.018 * H, 0.12 * H, look.fur, { at: [0, 0.2 * H, -0.19 * H * round[2]], rot: [0.5, 0, 0] }))
       tail.push(P.sphere(0.035 * H, look.dark, { at: [0, 0.13 * H, -0.24 * H * round[2]], scale: [1, 1.4, 1] }))
       tailRoot = [0, 0.26 * H, -0.17 * H * round[2]]
-      if (look.sculpted) {
-        const face = elephantCalfHead(look, f)
-        head.push(...face.outlined)
-        headPlain.push(...face.plain)
-        eyesOn = face.eyesOn
-        mouthAt = face.mouth
-        rest.push(...face.rest)
-        break
-      }
-      head.push(P.sphere(R, look.fur, { at: [0, headY, 0], scale: [1.08, 1, 1] }, 26))
-      // Big round ears like fans, pink inside, facing a little forward.
-      for (const s of [-1, 1]) {
-        head.push(P.sphere(0.62 * R, look.fur, { at: [s * 1.02 * R, headY + 0.08 * R, -0.12 * R], rot: [0, s * 0.45, -s * 0.15], scale: [1, 1.12, 0.26] }))
-        headPlain.push(P.sphere(0.46 * R, look.ear ?? look.dark, { at: [s * 1.07 * R, headY + 0.06 * R, -0.03 * R], rot: [0, s * 0.45, -s * 0.15], scale: [1, 1.1, 0.2] }))
-      }
       // The trunk: down from the middle of the face, curling up at the tip, with a smile peeking out either side.
       const trunk: [number, number, number][] = [
         [-0.15, 0.88, 0.24],
@@ -793,6 +778,20 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       ]
       for (const [y, z, r] of trunk) head.push(P.sphere(r * R, look.fur, { at: [0, headY + y * R, z * R] }))
       headPlain.push(P.torus(0.09 * R, 0.035 * R, look.dark, { at: [0, headY - 0.55 * R, 1.56 * R], rot: [-0.9, 0, 0] }))
+      if (look.sculpted) {
+        const face = elephantCalfHead(look, f)
+        head.push(...face.outlined)
+        eyesOn = face.eyesOn
+        mouthAt = face.mouth
+        rest.push(...face.rest)
+        break
+      }
+      head.push(P.sphere(R, look.fur, { at: [0, headY, 0], scale: [1.08, 1, 1] }, 26))
+      // Big round ears like fans, pink inside, facing a little forward.
+      for (const s of [-1, 1]) {
+        head.push(P.sphere(0.62 * R, look.fur, { at: [s * 1.02 * R, headY + 0.08 * R, -0.12 * R], rot: [0, s * 0.45, -s * 0.15], scale: [1, 1.12, 0.26] }))
+        headPlain.push(P.sphere(0.46 * R, look.ear ?? look.dark, { at: [s * 1.07 * R, headY + 0.06 * R, -0.03 * R], rot: [0, s * 0.45, -s * 0.15], scale: [1, 1.1, 0.2] }))
+      }
       mouthAt = on(0, -0.36 * R, 0.01 * R)
       rest.push(P.torus(0.24 * R, 0.022 * R, MOUTH, { rot: [0, 0, Math.PI] }, Math.PI))
       head.push(...[-0.14, 0.04, 0.2].map((x, i) => P.sphere((0.15 - i * 0.02) * R, look.dark, { at: [x * R, headY + (0.95 - i * 0.04) * R, 0.15 * R], scale: [0.8, 1.2, 0.8] })))
