@@ -234,8 +234,8 @@ export interface Look {
   plainChest?: boolean
   /** A big open happy mouth instead of a small smile. */
   open?: boolean
-  /** Set true for female foxes. Other foxes have no cheek patches. Set false to hide blush on other species. */
-  blush?: boolean
+  /** Female foxes have oval blush (true) or Joy's round cheek puffs. Set false to hide blush on other species. */
+  blush?: boolean | 'puff'
 }
 
 /** Joy's painted eyes and brows, shared with the village fox and the rest of the cubs. */

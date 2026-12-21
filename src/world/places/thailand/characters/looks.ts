@@ -75,11 +75,11 @@ export const LOOKS: Record<string, Look> = {
   agong: { species: 'panda', sculpted: false, height: 1.45, fur: '#FFF6EE', light: '#FFFDF8', dark: '#4A3F4F', ear: '#FFB3C7', outfit: { kind: 'shirt', color: '#FFF0DA' }, extras: ['glasses', 'moustache', 'cane'], eye: { style: 'painted', color: '#3A2418', width: 1, height: 0.76, iris: 0.94, irisX: 0, tilt: 16, spacing: 0.825, brow: null } },
   jum: { species: 'elephant', height: 1.5, chub: 1.25, fur: '#FFB3CF', light: '#FFE3EE', dark: '#F28CB3', ear: '#FF94BC', outfit: { kind: 'blouse', color: '#A7EBD0' }, lashes: true },
   // Joy and Bird look a little like themselves (the family's photos, 2026-10-24; Joy again 2026-11-23): Joy's long
-  // straight brown hair parted in the middle, with lighter strands round her face, her little smile and her white
+  // straight brown hair parted in the middle, with lighter strands round her face, her big smile and her white
   // pleated blouse with a collar of pink lace roses. Bird has short spiky black hair and a black shirt with
   // orange and red flowers. Joy's eyes and brows are the fox defaults. She also has lashes and pink cheeks.
   // Gan wears a cap and Ken wears glasses. Both have phones.
-  joy: { ...FAMILY_FOX, foxMask: false, blush: true, height: 1.5, outfit: { kind: 'blouse', color: '#FFF7F3', lace: '#FF9CC0' }, hairdo: { style: 'long', color: '#7A4A38' }, lashes: true, eye: FOX_EYE },
+  joy: { ...FAMILY_FOX, foxMask: false, blush: 'puff', height: 1.5, outfit: { kind: 'blouse', color: '#FFF7F3', lace: '#FF9CC0' }, hairdo: { style: 'long', color: '#7A4A38' }, smile: 'teeth', lashes: true, eye: FOX_EYE },
   gan: { ...FAMILY_FOX, height: 1.32, outfit: { kind: 'tee', color: '#8FC9F5', shorts: '#5D7BB0' }, extras: ['cap', 'phone'] },
   ken: { ...FAMILY_FOX, height: 1.25, outfit: { kind: 'tee', color: '#8FE3C8' }, extras: ['round-glasses', 'phone'] },
   bird: { ...BUFFALO, height: 1.65, outfit: { kind: 'shirt', color: '#3A3346', print: ['#FF8A3D', '#FF5A6E', '#FFC845'] }, hairdo: { style: 'spiky', color: '#2F2A3A' } },

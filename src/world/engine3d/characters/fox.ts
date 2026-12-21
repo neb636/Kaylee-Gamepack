@@ -78,8 +78,14 @@ function foxHead(look: Look, { R, headY }: Frame) {
     plain.push(sculpt(look.ear ?? look.light, 32, earShape,
       { at: at(s * 0.67 * CUB_WIDTH, 0.865 + earY, -0.029), rot, scale: [0.32 * ear, 0.48 * ear * tall, 0.26 * ear] }))
 
-    // Only the female foxes have a raised oval of blush.
-    if (look.blush) plain.push(sculpt('#FF96A7', 24, p => {
+    if (look.blush === 'puff') {
+      // Keep Joy's original cheek puffs seated in the wider fox head.
+      const x = s * 0.605, y = -0.409
+      main.push(P.sphere(0.25 * R, '#FFB5C8', {
+        at: at(x, y, front(x, y) - 0.097),
+        rot: [0.52, s * 0.6, 0], scale: [0.98, 0.95, 0.42],
+      }, 32))
+    } else if (look.blush) plain.push(sculpt('#FF96A7', 24, p => {
       const x = s * 0.63 + 0.161 * p.x
       const y = -0.346 + 0.109 * p.y
       p.set(x, y, front(x, y) + 0.06 * p.z)
