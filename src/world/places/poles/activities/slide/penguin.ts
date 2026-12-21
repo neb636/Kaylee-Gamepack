@@ -7,11 +7,11 @@ import { Group, type Vector3 } from 'three'
 import { bell, span } from '../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
 import { stride } from '../../../../engine3d/characters/gait'
-import { inkEyes, type InkLids } from '../../../../engine3d/characters/inkLids'
+import type { InkLids } from '../../../../engine3d/characters/inkLids'
 import { FaceLife } from '../../../../engine3d/characters/face'
 import type { Bag } from '../../../../engine3d/dispose'
-import { P, solid, solidMix } from '../../../../engine3d/geo'
-import { PAL } from '../../../../engine3d/toon'
+import { solid } from '../../../../engine3d/geo'
+import { oval, sealBody, sealHead } from './wildlife'
 import { POLES_LOOKS } from '../../characters/looks'
 
 export type Kind = 'emperor' | 'chick' | 'adelie' | 'gentoo'
@@ -183,41 +183,17 @@ export class Seal {
   readonly length = 2.6
 
   constructor(bag: Bag) {
-    const SEAL = '#9AA3B5'
-    this.eyes = inkEyes(this.body, bag, 0.15, 0.25, 1.492, 0.045)
+    const torso = sealBody('leopard', bag)
+    torso.scale.set(0.39, 0.46, 0.54)
+    torso.position.set(0, -0.37, 0.15)
+    this.body.add(torso)
+    this.eyes = sealHead(this.body, bag, 'leopard', [0, 0.105, 1.05], 0.455)
     for (const side of [-1, 1]) {
-      const flipper = solid(P.capsule(0.11, 0.42, SEAL, { at: [side * 0.2, -0.06, 0], rot: [0, 0, 1.2 * side] }), bag)
-      flipper.position.set(side * 0.28, -0.09, 0.55)
+      const flipper = solid(oval('#516989', [side * 0.26, 0, 0], [0.43, 0.075, 0.17]), bag)
+      flipper.position.set(side * 0.3, -0.09, 0.55)
       this.body.add(flipper)
       this.flippers.push(flipper)
     }
-    this.body.add(
-      solidMix(
-        [
-          P.capsule(0.42, 1.6, SEAL, { at: [0, 0, 0], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.85] }),
-          P.sphere(0.4, SEAL, { at: [0, 0.08, 1.15], scale: [1, 0.85, 1.15] }),
-          P.cone(0.32, 0.55, SEAL, { at: [0, 0, -1.4], rot: [-Math.PI / 2, 0, 0], scale: [1.4, 1, 0.35] }),
-        ],
-        [
-          ...[
-            [0.3, 0.25, 0.2],
-            [-0.25, 0.3, -0.3],
-            [0.2, 0.3, -0.8],
-            [-0.3, 0.15, 0.4],
-            [0, 0.38, -0.2],
-          ].map(([x, y, z]) => P.sphere(0.07, '#5D6577', { at: [x, y, z], scale: [1, 0.5, 1] })),
-          ...Array.from({ length: 15 }, (_, i) => {
-            const x = (i - 7) * 0.019
-            const y = x * x * 3 - 0.052
-            const z = 1.15 + 0.46 * Math.sqrt(1 - (x / 0.4) ** 2 - ((y - 0.08) / 0.34) ** 2)
-            return P.sphere(0.021, PAL.ink, { at: [x, y, z - 0.008] }, 8)
-          }),
-          P.sphere(0.05, PAL.pink, { at: [0.25, 0.08, 1.42], scale: [1, 0.6, 0.4] }),
-          P.sphere(0.05, PAL.pink, { at: [-0.25, 0.08, 1.42], scale: [1, 0.6, 0.4] }),
-        ],
-        bag,
-      ),
-    )
     this.root.add(this.body)
   }
 

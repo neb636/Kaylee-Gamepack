@@ -430,11 +430,15 @@ export class Studio implements World3D {
       a.char?.update(1 / 60, 0)
       // End-on, a needlefish hides behind its bill and spread wings disappear edge-on.
       // Pose only the disposable portrait, then frame the actual silhouette without its shadow.
-      if (e.critter) {
+      if (e.critter || e.group === 'poles-wild') {
         const id = e.critter
         const bird = id === 'eagle' || id === 'kingfisher'
-        const yaw = { needlefish: 63, eagle: 32, kingfisher: 44, porpoise: 47, lizard: 39, mudskipper: 26, crab: 0, cat: 0, macaque: 0 }
-        a.holder.rotation.set((bird ? 28 : id === 'lizard' ? 19 : 9) * deg, yaw[id] * deg, 0)
+        const bayYaw = { needlefish: 63, eagle: 32, kingfisher: 44, porpoise: 47, lizard: 39, mudskipper: 26, crab: 0, cat: 0, macaque: 0 }
+        const polarYaw: Record<string, number> = {
+          'leopard-seal': 26, 'weddell-seal': 27, 'elephant-seal': 28, skua: 19, 'skua-chick': 16, humpback: 46,
+        }
+        const pitch = bird ? 28 : id === 'lizard' || e.id === 'humpback' ? 19 : 9
+        a.holder.rotation.set(pitch * deg, (id ? bayYaw[id] : polarYaw[e.id] ?? 0) * deg, 0)
         a.holder.updateMatrixWorld(true)
         const bounds = new Box3()
         a.holder.traverse((o) => {
