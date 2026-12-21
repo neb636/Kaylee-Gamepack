@@ -2,8 +2,8 @@
 // blink): Kaylee's nine stickers (needlefish, sea eagle, macaque, the village cat, fiddler crab, mudskipper, monitor
 // lizard, kingfisher, finless porpoise) and the little rock crab that scuttles out of a notch. Each builder returns the
 // pieces its owner moves (a claw that waves, wings that flap, a tail that swishes); the owner does the acting.
-import { Blink, setLids } from '../../../../../engine3d/characters/blink'
-import { toyEyes, type EyePatch } from '../../../../../engine3d/characters/toyEyes'
+import { seatedMacaque } from '../../../characters/macaque'
+import type { EyePatch } from '../../../../../engine3d/characters/toyEyes'
 import { InkLids } from '../../../../../engine3d/characters/inkLids'
 import { CatmullRomCurve3, Group, TubeGeometry, Vector3, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../engine3d/dispose'
@@ -278,51 +278,12 @@ export interface Monkey {
   blink: { update(dt: number): void }
 }
 
-/** A long-tailed macaque sitting on a ledge: grey-brown fur, a pink face, round ears, a long curly tail. */
+// Match the ledge and banana boat seat while keeping the bay's warm chestnut coat.
 export function buildMacaque(bag: Bag, eye?: EyePatch): Monkey {
-  const root = new Group()
-  const body = new Group()
-  root.add(body)
-  const fur = '#AA7356'
-  const face = '#FFD1AD'
-  const parts = [
-    oval(fur, [0, 0.258, 0], [0.206, 0.242, 0.183], undefined, 18),
-    oval('#FFE3BC', [0, 0.238, 0.117], [0.144, 0.18, 0.088]),
-    oval(fur, [0, 0.598, 0.025], [0.275, 0.248, 0.222], undefined, 22),
-    oval(fur, [0.015, 0.819, 0.014], [0.056, 0.087, 0.059], [0, 0, -0.61]),
-    oval(face, [0, 0.538, 0.182], [0.229, 0.151, 0.102], undefined, 18),
-    oval('#FFBE99', [0, 0.513, 0.254], [0.111, 0.072, 0.055]),
-    stroke(INK, 0.008, [[-0.047, 0.507, 0.302], [0, 0.485, 0.306], [0.047, 0.507, 0.302]]),
-    stroke(fur, 0.033, [[0, 0.118, -0.109], [-0.279, 0.054, -0.159], [-0.394, 0.211, -0.106], [-0.342, 0.29, -0.078], [-0.296, 0.239, -0.065]]),
-    P.sphere(0.033, fur, { at: [-0.296, 0.239, -0.065] }, 10),
-  ]
-  for (const s of sides) {
-    parts.push(
-      oval(fur, [s * 0.265, 0.609, 0], [0.105, 0.112, 0.065]),
-      oval('#F69486', [s * 0.277, 0.607, 0.039], [0.068, 0.074, 0.036]),
-      oval(face, [s * 0.091, 0.629, 0.185], [0.118, 0.124, 0.092], [0, s * 0.22, 0], 16),
-      oval('#7C4639', [s * 0.019, 0.539, 0.305], [0.011, 0.008, 0.006]),
-      oval(BLUSH, [s * 0.165, 0.551, 0.252], [0.039, 0.021, 0.012], [0, s * 0.46, 0]),
-      oval(fur, [s * 0.152, 0.106, 0.05], [0.098, 0.104, 0.137]),
-      oval(face, [s * 0.122, 0.073, 0.179], [0.082, 0.074, 0.099], [0, -s * 0.23, 0]),
-    )
-  }
-  body.add(solid(merge(parts), bag))
-  const pair = toyEyes(body, bag, 'macaque', { R: 0.275, x: 0.12, y: 0.614, size: 0.054, yaw: 0.23 }, eye)
-  const clock = new Blink()
-  const blink = { update: (dt: number) => setLids(pair, clock.update(dt)) }
-  const arm = (side: number) => {
-    const g = new Group()
-    g.position.set(side * 0.179, 0.37, 0.042)
-    g.add(solid(merge([
-      oval(fur, [side * 0.012, -0.084, 0.05], [0.066, 0.143, 0.065], [-0.5, 0, side * 0.11]),
-      oval(face, [side * 0.007, -0.175, 0.124], [0.06, 0.056, 0.06]),
-    ]), bag))
-    body.add(g)
-    return g
-  }
-  root.add(blobShadow(0.3, bag))
-  return { root, body, armL: arm(-1), armR: arm(1), blink }
+  const { root, body, armL, armR, life } = seatedMacaque(bag, {
+    height: 1.08, fur: '#A56543', light: '#FFD1AD', dark: '#652F28', ear: '#F68E83', eye,
+  })
+  return { root, body, armL, armR, blink: life }
 }
 
 export interface Cat {

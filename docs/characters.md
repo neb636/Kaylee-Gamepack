@@ -101,7 +101,7 @@ pose (lean, settle); never jump between poses in one frame.
   `fur` for the coat, `light` for the heart-shaped face, belly and paws, `ear` for the cupped ears and `dark` for
   the nostrils and smile. Add an `outfit` or use the bare coat and curled tail. Use `open: true` for a grin.
   The road, climbing wall, Railay map and Koh Samet use `seatedMacaque` in `thailand/characters/macaque.ts`.
-  The bay macaque keeps its own seated model in `boat-trip/bay/critters.ts`, including in the boat race.
+  The character viewer, bay ledge and boat race share that rig with a chestnut coat in `boat-trip/bay/critters.ts`.
   Spread `GOLDEN_MONKEY` for China’s golden snub-nosed monkeys to keep their original proportions.
 - **Curly is the default 3D panda** (`panda.ts`). Set `species: 'panda'` on a look for the
   wide cheeks, brown eyes, cupped ears, shoulder band and paws on hip pivots. Use `fur` for the coat, `light` for

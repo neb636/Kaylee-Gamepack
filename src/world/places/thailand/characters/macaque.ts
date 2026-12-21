@@ -6,7 +6,7 @@ import { FaceLife } from '../../../engine3d/characters/face'
 import type { Look } from '../../../engine3d/characters/look'
 import type { Bag } from '../../../engine3d/dispose'
 
-type Coat = Pick<Look, 'height' | 'fur' | 'light' | 'dark' | 'ear'>
+type Coat = Pick<Look, 'height' | 'fur' | 'light' | 'dark' | 'ear' | 'eye'>
 
 export function seatedMacaque(bag: Bag, look: Coat, { pivot = 0, shadow = true } = {}) {
   const rig = buildAnimal({ species: 'monkey', ...look }, bag)
