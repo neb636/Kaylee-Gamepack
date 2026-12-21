@@ -13,6 +13,7 @@
 import { Group, Mesh, MeshBasicMaterial, SphereGeometry, type BufferGeometry } from 'three'
 import { bell, clamp } from '../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
+import { BEAR_WAVE } from '../../../../engine3d/characters/bear'
 import { FaceLife } from '../../../../engine3d/characters/face'
 import { isMacaque, type Look } from '../../../../engine3d/characters/look'
 import type { Bag } from '../../../../engine3d/dispose'
@@ -78,7 +79,7 @@ function sit(body: Group, look: Look, at: [number, number, number], hold: Seat['
   // (Sunk into the seat: the chibi legs have no knees to bend, so they go down into the seat and the body under it.)
   rig.root.position.set(at[0], at[1] - 0.3 * rig.height, at[2])
   body.add(rig.root)
-  return { rig, life: new FaceLife(rig), hold, phase, waveLift: look.species === 'bear' ? 1.38 : 2.5 }
+  return { rig, life: new FaceLife(rig), hold, phase, waveLift: look.species === 'bear' ? BEAR_WAVE.lift : 2.5 }
 }
 
 /** A round open-face helmet on a rider's head, tipped back so the face shows, with a little peak. */
@@ -238,7 +239,7 @@ export function buildScooter(i: number, bag: Bag): Local {
   const rider = sit(body, look, [0, 0.86, -0.12], 'bar', bag, i % 2 ? 1 : -1)
   if (isMacaque(look) || look.species === 'bear') {
     rider.grip = look.species === 'bear'
-      ? { pitch: -1.86, spread: 0.18, reach: 1.96, lift: 1.38 }
+      ? { pitch: -1.86, spread: 0.18, reach: 1.96, lift: BEAR_WAVE.lift }
       : { pitch: -2.08, spread: 0.32, reach: 2.42, lift: 1.54 }
     const { root, body, head, legL, legR, tail } = rider.rig
     // Sit astride the front of the cushion, leaning into the bar with the head upright.

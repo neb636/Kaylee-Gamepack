@@ -113,6 +113,9 @@ const head: SpeciesKit['head'] = (look, { R, headY }, { hatted }) => {
   return { ...face, expressive: true, rest: [smile, seam].map(g => g.scale(R, R, R)) }
 }
 
+/** Shared by the rig and by riders who wave with one paw while holding on with the other. */
+export const BEAR_WAVE = { lift: 1.38, flap: 0.26 }
+
 export const bearKit: SpeciesKit = {
   frame({ height: H, chub = 1 }, eye) {
     const R = 0.2367 * H
@@ -142,6 +145,6 @@ export const bearKit: SpeciesKit = {
   clothes: roundClothes('bear'),
   highBrow: true,
   lips: 'pony',
-  wave: { lift: 1.38, flap: 0.26 },
+  wave: BEAR_WAVE,
   armLiftScale: 0.7,
 }

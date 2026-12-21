@@ -2,6 +2,7 @@
 // and the flying fish. Each faces +z.
 import { Group } from 'three'
 import { buildAnimal, hipsOf, sitBack, type Rig } from '../../../../../engine3d/characters/animal'
+import { BEAR_WAVE } from '../../../../../engine3d/characters/bear'
 import { FaceLife } from '../../../../../engine3d/characters/face'
 import type { Look } from '../../../../../engine3d/characters/look'
 import type { Bag } from '../../../../../engine3d/dispose'
@@ -161,8 +162,8 @@ interface Rider {
   /** Which arm waves (+1 right, -1 left) and when in the wave it starts. */
   arm: 1 | -1
   phase: number
-  /** Standing at a wheel or tiller: its arms stay forward when not waving. */
   waveLift: number
+  /** Standing at a wheel or tiller: its arms stay forward when not waving. */
   holds: boolean
 }
 
@@ -191,7 +192,7 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
     sitBack(rig, 0.5)
     g.add(rig.root)
     crew.add(g)
-    riders.push({ rig, waveLift: look.species === 'bear' ? 1.38 : 2.5, life: new FaceLife(rig), arm: n % 3 === 1 ? -1 : 1, phase: (n * 0.37) % 1, holds: false })
+    riders.push({ rig, waveLift: look.species === 'bear' ? BEAR_WAVE.lift : 2.5, life: new FaceLife(rig), arm: n % 3 === 1 ? -1 : 1, phase: (n * 0.37) % 1, holds: false })
     n++
     return rig
   }
@@ -203,7 +204,7 @@ export function buildPasser(bag: Bag, id: PassId): Passer {
     rig.root.rotation.y = face
     rig.armL.rotation.x = rig.armR.rotation.x = HOLD
     crew.add(rig.root)
-    riders.push({ rig, waveLift: look.species === 'bear' ? 1.38 : 2.5, life: new FaceLife(rig), arm: 1, phase: (n * 0.37) % 1, holds: true })
+    riders.push({ rig, waveLift: look.species === 'bear' ? BEAR_WAVE.lift : 2.5, life: new FaceLife(rig), arm: 1, phase: (n * 0.37) % 1, holds: true })
     n++
     return rig
   }

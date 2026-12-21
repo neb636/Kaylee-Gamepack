@@ -7,6 +7,7 @@
 import { Group, type Vector3 } from 'three'
 import { bell, span } from '../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../engine3d/characters/animal'
+import { BEAR_WAVE } from '../../../../engine3d/characters/bear'
 import { FaceLife } from '../../../../engine3d/characters/face'
 import type { Bag } from '../../../../engine3d/dispose'
 import { merge, P, solid, solidMix } from '../../../../engine3d/geo'
@@ -206,13 +207,15 @@ export class Bear extends Critter {
     const bend = 1.5 * sit
     if (legL && legR) legL.rotation.x = legR.rotation.x = -bend
     // The heel rolls from the sole to the back of the foot about the hip pivot.
-    body.position.y = height * (0.19 * (Math.cos(bend) - 1) + 0.05 * Math.sin(bend))
+    const c = Math.cos(bend), s = Math.sin(bend)
+    const heel = Math.max(0.23 * c + 0.108 * s, 0.212 * c + 0.135 * s, 0.194 * c + 0.139 * s)
+    body.position.y = height * (heel - 0.23)
     head.rotation.x = 0.15 * sit + 0.22 * eat + stand * (-0.25 + Math.sin(t * 9) * 0.05)
     head.rotation.y = stand * 0.35 + eat * 0.13
     // Bring the tan paw in across her belly for a bite, then wave out past her cheek.
     armR.scale.y = 1 + 0.74 * eat
     armR.rotation.x = -0.86 * sit - 0.6 * eat - 0.35 * stand
-    armR.rotation.z = -0.98 * eat + stand * (1.38 + Math.sin(t * 10) * 0.26)
+    armR.rotation.z = -0.98 * eat + stand * (BEAR_WAVE.lift + Math.sin(t * 10) * BEAR_WAVE.flap)
     armL.rotation.x = -0.6 * sit - 0.4 * stand
     this.life.watch(0.4 * eat, -0.6 * sit)
     this.life.mouth(0.62 * eat)

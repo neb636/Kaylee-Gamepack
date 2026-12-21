@@ -1211,7 +1211,7 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       // A cap worn backwards: the dome over the top of the head, the brim sticking out at the back.
       // Tip the cap back on high-browed animals to keep their expressions visible.
       const high = look.species === 'beaver' || !!kit?.highBrow
-      head.push(P.sphere(R, '#8FC9F5', { at: [0, headY + (high ? 0.66 : 0.46) * R, -0.06 * R], rot: [high ? -0.53 : -0.4, 0, 0], scale: [1.12, 0.72, 1.06] }))
+      head.push(P.sphere(R, '#8FC9F5', { at: [0, headY + (high ? 0.66 : 0.46) * R, -0.06 * R], rot: [high ? -0.53 : -0.4, 0, 0], scale: [1.12, look.species === 'bear' ? 0.6 : 0.72, 1.06] }))
       head.push(P.cyl(0.5 * R, 0.5 * R, 0.06 * R, '#6FB0E6', { at: [0, headY + 0.42 * R, -1.0 * R], rot: [0.35, 0, 0], scale: [1, 1, 1.3] }))
       head.push(P.box(0.5 * R, 0.08 * R, 0.06 * R, '#6FB0E6', { at: [0, headY + (high ? 0.68 : 0.55) * R, 0.86 * R], rot: [-0.55, 0, 0] }))
     }

@@ -486,16 +486,18 @@ export class MistyCoat {
     this.setWorn([...this.worn.filter((w) => w.at !== at), { id, at }])
     return this.decos[this.worn.findIndex((w) => w.at === at)]
   }
+  /** The head surface shared by hair roots and decorations, in head-local metres. */
+  private onHead(x: number, y: number, lift: number) {
+    const p = bearHeadPoint(x, y)
+    const n = p.clone().normalize()
+    p.multiplyScalar(this.R).y += this.headY
+    return { pivot: this.actor.rig.head, p: p.addScaledVector(n, lift * this.R), n }
+  }
+
   /** Where a spot is: its pivot, the point on her (pivot-local) and the way out of her there. */
   spot(at: DecoSpot, id?: Deco): { pivot: Object3D; p: Vector3; n: Vector3 } {
     const { H, R, headY } = this
     const rig = this.actor.rig
-    const onHead = (x: number, y: number, lift = 0) => {
-      const p = bearHeadPoint(x, y)
-      const n = p.clone().normalize()
-      p.multiplyScalar(R).y += headY
-      return { pivot: rig.head, p: p.addScaledVector(n, lift * R), n }
-    }
     // (Out past her fluff, so a crown or a flower sits on top of a puffball instead of sinking into it.)
     const out = (zone: MistyZone) => 0.15 * Math.pow(this.zones[zone].puff, 0.7)
     if (at === 'crown') {
@@ -503,10 +505,10 @@ export class MistyCoat {
       // top of the topknot, where it shows from the front, instead of inside it.
       const style = this.hairNow && this.hairShown ? this.hair.style : null
       const hair = !style ? 0 : id === 'crown' ? CROWN_LIFT[style] : TOPKNOT[style]
-      return onHead(0, 0.97, -0.02 + out('head') + hair)
+      return this.onHead(0, 0.97, -0.02 + out('head') + hair)
     }
-    if (at === 'earL') return onHead(-0.6, 0.62, -0.02 + out('earL'))
-    if (at === 'earR') return onHead(0.6, 0.62, -0.02 + out('earR'))
+    if (at === 'earL') return this.onHead(-0.6, 0.62, -0.02 + out('earL'))
+    if (at === 'earR') return this.onHead(0.6, 0.62, -0.02 + out('earR'))
     if (at === 'nose') return { pivot: rig.head, p: new Vector3(0, headY - 0.177 * R, 1.11 * R), n: new Vector3(0, 0.15, 1).normalize() }
     // The chest: on the sweater if she has it on, on her fur if not.
     const y = 0.47 * H
@@ -696,25 +698,18 @@ export class MistyCoat {
   /** The hairdo: a topknot on the crown and a tuft on each cheek, in one of four styles. Every tuft grows out of a point
    *  on her head, along the way out of it there (tipped as the style says), so it sits on her. */
   private buildHair(style: HairStyle, color: Berry | null): Group {
-    const { R, headY } = this
+    const { R } = this
     const c = color ? BERRIES[color] : CANADA_COLORS.spiritLight
     const parts: BufferGeometry[] = []
-    /** A point on her head (x, y in R from the head's middle), its way out, and the base sunk a little into it. */
-    const on = (x: number, y: number, sink = 0.06) => {
-      const p = bearHeadPoint(x, y)
-      const n = p.clone().normalize()
-      p.multiplyScalar(R).y += headY
-      return { p: p.addScaledVector(n, -sink * R), n }
-    }
     /** A cone tuft `len` long from (x, y), tipped by `tip` (added to the way out). */
     const spike = (x: number, y: number, len: number, r: number, tip: [number, number, number]) => {
-      const { p, n } = on(x, y)
+      const { p, n } = this.onHead(x, y, -0.06)
       const d = n.clone().add(new Vector3(...tip)).normalize()
       parts.push(P.cone(r * R, len * R, c, { at: add([p.x, p.y, p.z], d, (len * R) / 2), rot: rotTo(d) }, 12))
     }
     /** A soft round puff (an ellipsoid) from (x, y), stretched along the way out (plus `tip`). */
     const puff = (x: number, y: number, r: number, stretch: number, tip: [number, number, number], out = 0.55) => {
-      const { p, n } = on(x, y)
+      const { p, n } = this.onHead(x, y, -0.06)
       const d = n.clone().add(new Vector3(...tip)).normalize()
       parts.push(P.sphere(r * R, c, { at: add([p.x, p.y, p.z], d, r * R * out * stretch), rot: rotTo(d), scale: [1, stretch, 1] }, 14))
     }

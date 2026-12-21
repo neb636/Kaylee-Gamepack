@@ -173,8 +173,21 @@ try {
   })
   const { Course } = await load('places/canada/activities/bike/trail')
   const { buildForest } = await load('places/canada/activities/bike/scenery')
+  const { Bear } = await load('places/canada/activities/bike/critters')
   audit('Canada bike', bag => {
     buildForest(new Course(), () => false, bag)
+    // The blueberry picker stays off the trail. Her heels roll on the ground through the whole wave.
+    const bear = new Bear(bag)
+    const bounds = new Box3()
+    bear.poke()
+    for (let frame = 0; frame <= 181; frame++) {
+      if (frame) bear.update(1 / 60, frame / 60)
+      bear.root.updateMatrixWorld(true)
+      bounds.setFromObject(bear.rig.body, true) // exclude the fixed blob shadow
+      assert.ok(Math.abs(bounds.min.y) < 0.011, 'Trail bear lost ground contact at frame ' + frame)
+      if (frame === 90) assert.ok(bounds.max.y > 1.8, 'Trail bear should stand up to wave')
+      if (frame === 181) assert.ok(bounds.max.y < 1.8, 'Trail bear should sit again')
+    }
   })
 } finally {
   await server.close()
