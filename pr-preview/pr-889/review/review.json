@@ -1,10 +1,10 @@
 {
   "title": "Dad rebuilt, a trial",
   "checkIn": "fix",
-  "kaylee": "The body is rebuilt to match the head: tee with a real collar and hem, shorts with cuffs, crisp hooves and a clean tail swirl. He walks, runs and sits as before. Still only in the character lab; nothing changes for her yet.",
+  "kaylee": "Your two notes, fixed: his eyes are the old Dad's again, just crisp, and the shorts hang like cloth instead of leaving a neat little arch. Still only in the character lab; nothing changes for her yet.",
   "questions": [
-    "Does the body look right, tail swirl included?",
-    "Are the eyes right, or should they glance inward more, like the old ones?",
+    "Do the eyes feel like Dad now?",
+    "Is the shape between the legs right?",
     "Should he replace the game's Dad next?"
   ],
   "reels": [
@@ -29,7 +29,19 @@
   "scenes": false,
   "pictures": [
     {
-      "title": "The game's Dad and the new one",
+      "title": "Eyes: the game's Dad and the new one",
+      "before": "pics/eyes-old.jpg",
+      "after": "pics/eyes-new.jpg",
+      "caption": "Same look, clean edges"
+    },
+    {
+      "title": "Shorts: the game's Dad and the new one",
+      "before": "pics/shorts-old.jpg",
+      "after": "pics/shorts-new.jpg",
+      "caption": "A narrow gap with soft creases"
+    },
+    {
+      "title": "All of him",
       "before": "pics/whole-old.jpg",
       "after": "pics/whole-new.jpg",
       "caption": "Same shape, clean edges"
@@ -39,12 +51,6 @@
       "before": "pics/back-old.jpg",
       "after": "pics/back-new.jpg",
       "caption": "The tail is a swirl now"
-    },
-    {
-      "title": "Face, close",
-      "before": "pics/eye-old.jpg",
-      "after": "pics/eye-new.jpg",
-      "caption": "No jagged pupil or ragged hairline"
     }
   ]
 }
