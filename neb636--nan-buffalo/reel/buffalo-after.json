@@ -12,21 +12,21 @@
       "name": "nan-wallow",
       "where": "nan-wallow",
       "seconds": 7,
-      "fps": 6.7,
+      "fps": 13.6,
       "status": "ok"
     },
     {
       "name": "nan-buffalo-road",
       "where": "nan-buffalo-road",
       "seconds": 7,
-      "fps": 12.8,
+      "fps": 34.7,
       "status": "ok"
     },
     {
       "name": "Thailand nan trip map",
       "where": "#/world/thailand/nan-trip/map",
       "seconds": 4,
-      "fps": 7.2,
+      "fps": 16.2,
       "status": "ok"
     }
   ]
