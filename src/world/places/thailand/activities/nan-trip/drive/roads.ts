@@ -5,7 +5,7 @@
 // - valley: through the rice fields of Pua to the mushroom farm; chickens on the road, a songthaew coming the other
 //   way (keep left!), a buffalo that ambles across (Mom stops for it).
 // - sky: up Doi Phu Kha in steep S-bends, into the cloud (white all round, the headlights on) and out above it into the
-//   sunshine, with round mirrors on the blind bends (beep before the bend, and the car coming beeps back)
+//   sunshine, with blind bends (beep before the bend, and the car coming beeps back)
 //   and a monkey on the rail.
 // - three: the hairpins down to Santi Suk (count the bends: one, two, three); from the viewpoint at the end the road
 //   below is a giant 3.
@@ -37,7 +37,7 @@ export interface NanRoad {
   /** The cloud she drives into (heights in meters). */
   cloud?: { y0: number; y1: number }
   traffic: TrafficPlan
-  /** Blind bends (s of each bend), with a round mirror and a car coming round. */
+  /** Blind bends (s of each bend), with a car coming round. */
   blind: number[]
   /** The bends she counts (the 3). */
   count: number[]
@@ -171,7 +171,7 @@ function sky(): NanRoad {
       middle: 'solid',
       wet: true,
       villages: [{ s: at(1), side: -1, n: 3, near: 16, far: 34 }],
-      // (The village's, then a flowering thicket at three level spots on the way up. None by the blind bends' mirrors.)
+      // (The village's, then a flowering thicket at three level spots on the way up. None at the blind bends.)
       garden: [
         { kind: 'hedge', from: 14, to: 34, lat: -(HALF + 5), size: 1.05, bloom: 0.5 },
         { kind: 'bananas', s: 39, lat: -(HALF + 7) },
@@ -265,7 +265,7 @@ export interface DriveRoll {
 }
 
 /** The weather and the traffic for one drive: the road's own plan, moved about and changed a little each time (the blind
- *  bends' cars stay, they're the mirrors' lesson; the valley's buffalo always crosses), with an extra on the road now and
+ *  bends' cars stay, they're the beeping lesson; the valley's buffalo always crosses), with an extra on the road now and
  *  then, flocks of chickens here or there. */
 export function rollDrive(id: RoadId, weather?: Weather | '', rand: () => number = Math.random, trip: { to?: string; stops?: readonly string[] } = {}): DriveRoll {
   const r = nanRoad(id)

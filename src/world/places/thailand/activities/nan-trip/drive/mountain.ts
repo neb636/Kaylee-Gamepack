@@ -17,7 +17,7 @@
 // The mountains' look: soft grey-lavender skies and low cloud on the hills when it's grey, a darker wet road with
 // puddles that splash when it rains, sunshine when it's sunny. On the way: oncoming songthaews, scooters and tuk-tuks
 // that pull over and toot a tune if she drifts onto their side (Mom: "Keep left!"); chickens that flap off the road;
-// on the sky road, round mirrors on the blind bends (one flashes when a car is coming round, and it beeps hello), a
+// on the sky road, blind bends where a hidden car beeps back hello, a
 // monkey on the rail, then the cloud (white all round, headlights on) and out above it into the sunshine
 // over a sea of clouds; on the 3 road, the bends she counts with Sparkle, and from the viewpoint the road below is a
 // giant 3 (section `three`): the camera lifts over the hill and the bends pop one, two, three by themselves (nothing
@@ -45,7 +45,7 @@ import { applyBands, makeLights } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
 import { Driver, type Feel } from '../../../../../engine3d/drive'
 import { put } from '../../../trip/legs/stage'
-import { buildMirror, buildRoadScene, buildWet, rng, type Mirror, type Puddle, type RoadScene } from '../../../trip/road/build'
+import { buildRoadScene, buildWet, rng, type Puddle, type RoadScene } from '../../../trip/road/build'
 import { buildCloudSea, seaShows } from '../../../trip/road/clouds'
 import { buildSky, buildWisps, MIST_ON_RANGES } from '../../../trip/road/far'
 import { LAND_HAZE } from '../../../trip/road/land'
@@ -143,7 +143,6 @@ export function driveAnchors(id: RoadId, traffic?: TrafficPlan, to = ''): Anchor
     ...t.buffalo.map((_, i): AnchorInfo => ({ id: `buffalo:${i}`, label: 'Water buffalo', kind: 'thing' })),
     ...t.chickens.map((_, i): AnchorInfo => ({ id: `chickens:${i}`, label: 'Chickens', kind: 'thing' })),
     ...t.monkeys.map((_, i): AnchorInfo => ({ id: `monkey:${i}`, label: 'Monkey', kind: 'thing' })),
-    ...r.blind.map((_, i): AnchorInfo => ({ id: `mirror:${i}`, label: 'Round mirror', kind: 'thing' })),
     { id: 'landmark', label: id === 'sky' && to === 'salt' ? 'Bo Kluea salt village' : id === 'city' ? 'The race ground' : { market: 'The market', mushrooms: 'The mushroom farm', cafe: 'Stop Time Cafe', salt: 'Bo Kluea salt village', viewpoint: 'The viewpoint', raceground: 'The race ground' }[r.landmark], kind: 'thing' },
   ]
 }
@@ -181,7 +180,7 @@ const STUCK_S = 8
 const HINT_EVERY = 14
 const HINT_MAX = 2
 const GAP_S = 8
-/** What Sparkle has already shown her this visit (the first mirror, the first cloud): said once, not every drive. */
+/** What Sparkle has already shown her this visit (the first rain, the first cloud): said once, not every drive. */
 const heard = new Set<string>()
 /** Mom's "Steer for me!" is for the first drive only. */
 let drives = 0
@@ -200,7 +199,6 @@ export class NanDrive implements World3D {
   private traffic: Traffic
   private car: Pajero
   private d = new Driver({ ...PAJERO_FEEL }, this.collisions, { r: 1.05, at: [-1.4, 0, 1.4], height: 2.15 }, () => this.carY())
-  private mirrors: Mirror[] = []
   private landmark: Group
   private dust: Particles
   private grass: Particles
@@ -337,11 +335,6 @@ export class NanDrive implements World3D {
     const traffic = { ...roll.traffic, monkeys: roll.traffic.monkeys.map((m) => ({ ...m, side: m.side || (this.world.railed(m.s, -1) ? -1 : 1) })) }
     this.traffic = new Traffic(r.road, field, traffic, bag)
     scene.add(this.traffic.root)
-    for (const s of r.blind) {
-      const m = buildMirror(r.road, field, s, -Math.sign(r.road.bendAhead(s - 10, 20)) || 1, bag)
-      this.mirrors.push(m)
-      scene.add(m.root)
-    }
     // The stop at the end, on the left, facing the road.
     const end = r.road.spotAt(r.road.length - 16, half + 9)
     const et = r.road.sampleAt(r.road.length - 16)
@@ -527,12 +520,6 @@ export class NanDrive implements World3D {
       if (this.weather === 'rain') this.once('rain', L.nan.drive.rain, true)
       return
     }
-    if (id.startsWith('mirror:')) {
-      const m = this.mirrors[Number(id.slice(7))]
-      sfx.chime()
-      this.sparkle.burst(m.at.x, m.at.y, m.at.z, 14, 2, 3, 0.18)
-      return
-    }
     if (id === 'landmark') {
       sfx.chime()
       const p = this.landmark.position
@@ -594,7 +581,6 @@ export class NanDrive implements World3D {
     WIND.value = t
     this.traffic.update(dt, t, this.her(), this.ev)
     this.updateAir(dt)
-    this.mirrorsFlash(t)
     this.countBends()
     this.updateView(dt)
     this.engine(dt)
@@ -1083,15 +1069,6 @@ export class NanDrive implements World3D {
     }
   }
 
-  /** A mirror shows the car coming round its blind bend: it flashes till the car has beeped hello. */
-  private mirrorsFlash(t: number) {
-    const warn = this.traffic.blindWarning(this.her())
-    for (const m of this.mirrors) {
-      const on = warn !== null && Math.abs(m.s - warn) < 1 && m.s - this.loc.s < 70
-      m.face.color.set(on && Math.sin(t * 9) > 0 ? '#FF8FB8' : '#CFE8FF')
-    }
-  }
-
   /** The 3 road: one, two, three, as she rounds each bend. */
   private countBends() {
     const c = this.r.count
@@ -1480,10 +1457,6 @@ export class NanDrive implements World3D {
       if (id === 'family:nick') return { at: this.nick.root.getWorldPosition(new Vector3()).add(tmp2.set(0, this.nick.height * 0.85, 0)), r: 0.3, prio: 3, max: 80 }
       if (id === 'elephant') return { at: this.car.elephant.root.getWorldPosition(new Vector3()).add(tmp2.set(0, 0.32, 0)), r: 0.2, prio: 4, max: 72 }
       return { at: this.car.body.localToWorld(new Vector3(...this.car.rearWiper).add(tmp2.set(0, -0.22, 0))), r: 0.28, prio: 4, max: 72 }
-    }
-    if (id.startsWith('mirror:')) {
-      const m = this.mirrors[Number(id.slice(7))]
-      return m && m.s - her.s > -10 && m.s - her.s < 80 ? { at: m.at, r: 0.7, prio: 1 } : null
     }
     if (id === 'landmark') {
       if (this.r.road.length - her.s > 120) return null

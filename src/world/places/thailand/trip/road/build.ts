@@ -2,7 +2,7 @@ import { disc } from '../../../../engine3d/collisions'
 // The road kit's scenery, built from a Road (road.ts): the hills it's cut into (one height field, so the ground always
 // meets the road), the ribbon of the road itself (two lanes, white edge lines, a dashed yellow middle, dirt verges),
 // steel guard rails wherever the ground drops away beside it, black-and-white chevron signs round the sharp bends,
-// round convex mirrors on blind bends, trees, a ring of far mountains, and a river with a bridge where one crosses; and
+// trees, a ring of far mountains, and a river with a bridge where one crosses; and
 // after rain, the wet road's shine and its puddles (buildWet). Few draw calls: each kind of thing is merged into one mesh (plus its outline).
 //
 // The Nan look (`look.jungle`, the mountain roads; the photos Dad sent of Route 1081 and 1256): the road runs on past
@@ -295,45 +295,6 @@ function placed(parts: BufferGeometry[], x: number, y: number, z: number, yaw: n
   const g = merge(parts)
   g.applyMatrix4(new Matrix4().makeRotationY(yaw).setPosition(x, y, z))
   return g
-}
-
-/** A round convex mirror on an orange pole, its face turned toward the cars coming round the bend. The face is its own
- *  material, so the drive can flash it when a car shows in it. */
-export interface Mirror {
-  root: Group
-  face: MeshBasicMaterial
-  s: number
-  /** The middle of the mirror, for its tap target. */
-  at: Vector3
-}
-export function buildMirror(road: Road, field: HeightField, s: number, side: number, bag: Bag): Mirror {
-  const p = road.spotAt(s, side * (road.half + 1.9))
-  const t = road.sampleAt(s)
-  const root = new Group()
-  const y = field.at(p.x, p.z)
-  root.position.set(p.x, y, p.z)
-  // Facing back down the road toward her (and a little in toward the road).
-  root.rotation.y = Math.atan2(-t.tx - side * t.lx * 0.4, -t.tz - side * t.lz * 0.4)
-  // The pole (orange and white bands) rises behind the mirror to a bracket on its back, so it never shows through the
-  // round face; the mirror sits in a thick orange rim with a hood over its top, a domed back behind it.
-  const C = 3.2
-  const ORANGE = '#FF8A3C'
-  const bands: BufferGeometry[] = []
-  for (let k = 0; k < 6; k++) bands.push(P.cyl(0.07, 0.07, 0.45, k % 2 ? '#FFF7F0' : ORANGE, { at: [0, 0.225 + k * 0.45, -0.32] }, 10))
-  root.add(solid(merge([
-    ...bands,
-    P.cyl(0.07, 0.07, C - 2.7, ORANGE, { at: [0, 2.7 + (C - 2.7) / 2, -0.32] }, 10),
-    P.box(0.2, 0.34, 0.16, '#5E5468', { at: [0, C, -0.3] }),
-    P.sphere(0.6, ORANGE, { at: [0, C, -0.15], scale: [1, 1, 0.28] }, 20),
-    P.torus(0.56, 0.08, ORANGE, { at: [0, C, 0.05] }),
-    P.torus(0.62, 0.07, ORANGE, { at: [0, C, 0.14], scale: [1, 1, 3] }, Math.PI),
-  ]), bag))
-  const face = bag.add(new MeshBasicMaterial({ color: '#CFE8FF' }))
-  // The convex glass bulging out of the rim, and a shine across it.
-  const disc = new Mesh(bag.add(P.sphere(0.52, '#ffffff', { at: [0, C, 0.03], scale: [1, 1, 0.16] }, 22)), face)
-  root.add(disc)
-  root.add(solid(P.sphere(0.13, '#FFFFFF', { at: [-0.2, C + 0.2, 0.11], scale: [1.4, 0.55, 0.2], rot: [0, 0, 0.6] }, 10), bag))
-  return { root, face, s, at: new Vector3(p.x, y + 3.2, p.z) }
 }
 
 export interface RoadScene {

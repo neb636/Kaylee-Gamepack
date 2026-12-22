@@ -10,7 +10,7 @@
 //   over a stream (it bounces under the karts); scarecrows in the paddies in farmer's hats that wave when she goes by;
 //   and water buffalo grazing in the next fields, who look up and moo.
 // - ☁️ The Cloud Top Climb: a ring of pennant flags on tall poles round the summit, just past the finish, flying in
-//   the wind (the cloud, the lanterns, the blossom trees and the mirrors are the race's own, race.ts).
+//   the wind (the cloud, the lanterns, the blossom trees are the race's own, race.ts).
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, RepeatWrapping } from 'three'
 import { bell, clamp } from '../../../../../../sdk'
 import { buildAnimal, type Rig } from '../../../../../engine3d/characters/animal'

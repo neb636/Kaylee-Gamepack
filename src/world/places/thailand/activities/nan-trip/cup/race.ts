@@ -51,7 +51,7 @@ import { Coins, Pads } from '../../../trip/race/items'
 import { RaceMusic } from '../../../trip/race/music'
 import type { RaceHud, RacePhase } from '../../../trip/race/RaceHud'
 import { herLimit, rivalPace, scripted, type Script } from '../../../trip/race/rubber'
-import { buildMirror, buildRoadScene, rng, type RoadScene } from '../../../trip/road/build'
+import { buildRoadScene, rng, type RoadScene } from '../../../trip/road/build'
 import { buildCloudLayer, buildCloudSea, seaShows } from '../../../trip/road/clouds'
 import { buildKart, type Kart } from '../../../trip/vehicles/kart'
 import { dressKart, type KartDress } from './karts'
@@ -322,7 +322,6 @@ export class KartRace implements World3D {
     if (track.stream) scene.add(this.waterfall())
     if (track.def.cloud) this.cloud()
     if (track.showers.length) scene.add(this.blossomTrees())
-    for (const m of track.def.mirrors ?? []) scene.add(buildMirror(road, this.world.field, track.def.start + m.f * track.length, m.side, bag).root)
     this.coins = new Coins(bag, track.coins, track.place, { airGap: 3 })
     this.pads = new Pads(bag, track.pads, { across: 2.2, along: 3 }, track.place, (a, b) => b - a)
     scene.add(this.coins.mesh, this.pads.root)
