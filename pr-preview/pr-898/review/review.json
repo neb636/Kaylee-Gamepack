@@ -1,10 +1,10 @@
 {
   "title": "Kaylee's unicorn, rebuilt",
   "checkIn": "fix",
-  "kaylee": "Her rebuilt unicorn, with the face and hair done again to match the old one: her old eyes, her old eye patches and blush, and bangs in separate locks. She is still only in the character lab, so the game hasn't changed.",
+  "kaylee": "Her rebuilt unicorn is matte now, like the old one, and the white gap under her dress is closed. Her face and hair match the old one too. She is still only in the character lab, so the game hasn't changed.",
   "questions": [
-    "Are the eyes right now?",
-    "Is the hair right now?",
+    "Is she matte enough?",
+    "Are the eyes and hair right now?",
     "Should she replace the unicorn in the game?"
   ],
   "reels": [
@@ -18,7 +18,7 @@
   ],
   "pictures": [
     {
-      "title": "Up close",
+      "title": "From below",
       "before": "pics/old.jpg",
       "after": "pics/new.jpg",
       "caption": "Old on the left, rebuilt on the right"
