@@ -1,0 +1,19 @@
+{
+  "title": "One Dad everywhere",
+  "checkIn": "fix",
+  "kaylee": "The rebuilt Dad you liked is now the only Dad in Thailand, the Barber Salon included. She snips, shaves, colors and boings the very same head.",
+  "questions": [],
+  "pictures": [
+    { "title": "In the barber's chair", "before": "pics/barber-old.jpg", "after": "pics/barber-new.jpg", "caption": "The same head as everywhere else, no salon version" },
+    { "title": "With patches shaved", "before": "pics/shaved-old.jpg", "after": "pics/shaved-new.jpg", "caption": "Smooth skin under the hair, clean edges" },
+    { "title": "Pizza", "before": "pics/pizza-old.jpg", "after": "pics/pizza-new.jpg" },
+    { "title": "On the plane", "before": "pics/plane-old.jpg", "after": "pics/plane-new.jpg" },
+    { "title": "At the jet skis", "before": "pics/jetski-old.jpg", "after": "pics/jetski-new.jpg", "caption": "His cap and life vest sit as before" }
+  ],
+  "reels": [{ "name": "barber", "moments": ["barber"] }],
+  "links": [{ "label": "Play the salon", "hash": "#/world/thailand/mall-trip/barber" }],
+  "scenes": [
+    { "label": "The Barber Salon", "hash": "#/world/thailand/mall-trip/barber" },
+    { "label": "Agong's street", "hash": "#/world/thailand/hub/street" }
+  ]
+}

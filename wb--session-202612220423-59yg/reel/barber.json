@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "barber",
+  "title": "Barber",
+  "video": "barber.mp4",
+  "gif": "barber.gif",
+  "seconds": 27,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "barber-grow-snip",
+      "where": "barber-grow-snip",
+      "seconds": 6,
+      "fps": 32.1,
+      "status": "ok"
+    },
+    {
+      "name": "barber-comb-color",
+      "where": "barber-comb-color",
+      "seconds": 6,
+      "fps": 23.4,
+      "status": "ok"
+    },
+    {
+      "name": "barber-mirror",
+      "where": "barber-mirror",
+      "seconds": 10,
+      "fps": 26.1,
+      "status": "ok"
+    }
+  ]
+}
