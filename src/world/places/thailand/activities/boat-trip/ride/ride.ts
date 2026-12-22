@@ -29,9 +29,9 @@ import { wearing } from '../../../trip/packing'
 import { buildRoadScene, buildWet, type RoadScene } from '../../../trip/road/build'
 import { Traffic, type TrafficEvents } from '../../../trip/road/traffic'
 import { rideBed, rideSfx as sfx } from '../sounds'
-import { CLEAR, exitRoad, HALF, hillLook, hillRoad, LANE, LOT_Y, PARKED, SWAY, topOf } from './layout'
+import { CLEAR, DOWN, exitRoad, HALF, hillLook, hillRoad, LANE, LOT_Y, PARKED, STOP_LAT, SWAY, topOf, WAIT, type Who } from './layout'
 import { buildRideSet, type RideSet } from './set'
-import { buildHillTruck, type HillTruck } from './truck'
+import { buildHillTruck, DOORWAY, type HillTruck } from './truck'
 
 const FILE = 'src/world/places/thailand/activities/boat-trip/ride/ride.ts'
 const STEER = knobs('truckSteer', 'Steering the truck', FILE, {
@@ -47,16 +47,9 @@ const STEER = knobs('truckSteer', 'Steering the truck', FILE, {
 }, { sections: ['truck'] })
 
 type Phase = 'lot' | 'board' | 'out' | 'drive' | 'arrive' | 'top'
-type Who = 'kaylee' | 'ji' | 'nick'
 const WHO: Who[] = ['kaylee', 'ji', 'nick']
 const deg = Math.PI / 180
 const STUCK_S = 8
-/** Where everyone waits in the lot, behind the truck (x, z, facing). */
-const WAIT: Record<Who, [number, number, number]> = {
-  kaylee: [PARKED[0] + 4.1, PARKED[1] + 1.0, -35],
-  ji: [PARKED[0] + 5.3, PARKED[1] + 0.2, -25],
-  nick: [PARKED[0] + 6.6, PARKED[1] + 0.7, -35],
-}
 /** Where the chickens peck and the monkey sits (shares of the road). */
 const CHICKENS = [0.2, 0.66]
 const MONKEY = 0.4
@@ -198,13 +191,17 @@ export class TruckRide extends Stage {
     sfx.toot()
     WHO.forEach((id, i) => {
       const seat = this.truck.seats[id]
-      this.hop(this.riders[id], seat, v.set(0, 0, 0), {
-        pose: 'sit', face: this.truck.face[id], delay: 0.35 + i * 0.4, dur: 0.6, arc: 1.1,
-        done: () => {
-          this.bounce = 1
-          sfx.clunk()
-          if (i === 2) this.later(450, () => this.go('out'))
-        },
+      // (In through the doorway, never through the panels beside it.)
+      this.hop(this.riders[id], this.truck.body, v.set(...DOORWAY.at), {
+        face: 0, delay: 0.35 + i * 0.45, dur: 0.45, arc: 0.45,
+        done: () => this.hop(this.riders[id], seat, v.set(0, 0, 0), {
+          pose: 'sit', face: this.truck.face[id], dur: 0.35, arc: 0.2,
+          done: () => {
+            this.bounce = 1
+            sfx.clunk()
+            if (i === 2) this.later(450, () => this.go('out'))
+          },
+        }),
       })
     })
   }
@@ -216,13 +213,15 @@ export class TruckRide extends Stage {
     sfx.brake()
     // Down onto the gravel, on the pavilion's side.
     const at = (ds: number, lat: number) => this.road.spotAt(this.top.stop + ds, lat)
-    const spots: Record<Who, [number, number]> = { kaylee: [-5.5, 1.3], ji: [-5.9, 2.7], nick: [-4.3, 0.6] }
     this.scene.updateMatrixWorld()
     WHO.forEach((id, i) => {
-      const p = at(...spots[id])
-      this.hop(this.riders[id], this.scene, v.set(p.x, this.top.y + 0.08, p.z), {
-        face: this.heading / deg + 180 + 38 + (i - 1) * 12, delay: 0.7 + i * 0.45, dur: 0.6, arc: 0.9,
-        done: () => i === 0 && this.riders.kaylee.react('hop'),
+      const p = at(...DOWN[id])
+      this.hop(this.riders[id], this.truck.body, v.set(...DOORWAY.at), {
+        face: 180, delay: 0.6 + i * 0.45, dur: 0.35, arc: 0.2,
+        done: () => this.hop(this.riders[id], this.scene, v.set(p.x, this.top.y + 0.08, p.z), {
+          face: this.heading / deg + 180 + 38 + (i - 1) * 12, dur: 0.45, arc: 0.45,
+          done: () => i === 0 && this.riders.kaylee.react('hop'),
+        }),
       })
     })
     this.later(1300, () => this.events.say(L.hill.truck.top))
@@ -293,7 +292,7 @@ export class TruckRide extends Stage {
     // (A push toward it doesn't count while it passes.)
     this.lat = Math.max(this.lat, Math.min(before, low))
     if (this.lat < low) this.lat += (low - this.lat) * (1 - Math.exp(-dt * 7))
-    if (this.phase === 'arrive') this.lat += (0.9 - this.lat) * (1 - Math.exp(-dt * 2))
+    if (this.phase === 'arrive') this.lat += (STOP_LAT - this.lat) * (1 - Math.exp(-dt * 2))
     const edge = Math.abs(this.lat) >= SWAY - 0.02 && Math.abs(k) > 0.2
     this.lat = clamp(this.lat, -SWAY, SWAY)
     // How fast: slower round the bends (the hairpin most), and in to the stop.

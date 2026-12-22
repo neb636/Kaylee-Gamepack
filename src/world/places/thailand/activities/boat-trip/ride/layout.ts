@@ -38,6 +38,16 @@ export const SHELTER = { x: 14, z: -38.6, w: 23, d: 6 }
 export const HOUSE = { x: 26.5, z: -21, w: 7.5, d: 15 }
 /** Where the truck waits, facing west along the shelter. */
 export const PARKED: [number, number] = [9.4, -31.4]
+export type Who = 'kaylee' | 'ji' | 'nick'
+/** Where everyone waits in the lot, behind the truck (x, z, facing). */
+export const WAIT: Record<Who, [number, number, number]> = {
+  kaylee: [PARKED[0] + 4.1, PARKED[1] + 1.0, -35],
+  ji: [PARKED[0] + 5.3, PARKED[1] + 0.2, -25],
+  nick: [PARKED[0] + 6.6, PARKED[1] + 0.7, -35],
+}
+/** How far across the road the truck stops at the top, and where everyone hops down (along from the truck, across the road). */
+export const STOP_LAT = 0.9
+export const DOWN: Record<Who, [number, number]> = { kaylee: [-5.5, 1.3], ji: [-5.9, 2.7], nick: [-4.3, 0.6] }
 /** Rows of parked cars: x of each, z of the row (their noses to the north). */
 export const ROWS = [
   { z: -21.4, x: [6, 9, 12, 15, 18] },

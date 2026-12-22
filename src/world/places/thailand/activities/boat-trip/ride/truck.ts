@@ -27,6 +27,8 @@ const FLOOR = 0.78
 const SEAT = 1.1
 const BED = { z0: -2.4, z1: 0.42 }
 const DOOR = 0.62
+/** The open doorway at the back: half its width, its wall, and the spot in it that everyone hops through (truck space). */
+export const DOORWAY = { half: DOOR, z: BED.z0, at: [0, FLOOR + 0.03, BED.z0] as [number, number, number] }
 const SIDE_TOP = 2.55
 
 export interface HillTruck {

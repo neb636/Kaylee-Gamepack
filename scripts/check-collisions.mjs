@@ -186,9 +186,9 @@ try {
     buildRoadScene(r.road, r.def.look, bag)
   })
   const hill = thai + 'activities/boat-trip/ride/'
-  const { CLEAR, exitRoad, HALF, hillLook, hillRoad, SWAY, topOf } = await load(hill + 'layout')
+  const { CLEAR, DOWN, exitRoad, HALF, hillLook, hillRoad, PARKED, STOP_LAT, SWAY, topOf, WAIT } = await load(hill + 'layout')
   const { buildRideSet } = await load(hill + 'set')
-  const { TRUCK } = await load(hill + 'truck')
+  const { buildHillTruck, DOORWAY, TRUCK } = await load(hill + 'truck')
   audit('Khaothong Hill truck', bag => {
     // The truck stays on the road's own corridor, and drives out of the lot along the reserved way.
     assert.ok(SWAY + TRUCK.half <= HALF, 'the truck hangs off the road')
@@ -213,6 +213,18 @@ try {
     }
     run(path, 2, path.length - 1, [0])
     run(road, joins, topOf(road).stop - 1, [-SWAY, 0, SWAY])
+    // Everyone hops in and out through the doorway, clear of the panels beside it (truck space: +z forward, +x left).
+    const { seats } = buildHillTruck(bag, '4', 2)
+    for (const id of ['kaylee', 'ji', 'nick']) {
+      const seat = [seats[id].position.x, seats[id].position.z], door = [DOORWAY.at[0], DOORWAY.at[2]]
+      const wait = [WAIT[id][1] - PARKED[1], PARKED[0] - WAIT[id][0]], down = [DOWN[id][1] - STOP_LAT, DOWN[id][0]]
+      for (const [way, from, to] of [['in', wait, door], ['to the seat', door, seat], ['out of the seat', seat, door], ['down', door, down]])
+        for (let k = 0; k <= 1; k += 0.02) {
+          const x = from[0] + (to[0] - from[0]) * k, z = from[1] + (to[1] - from[1]) * k
+          const gap = Math.hypot(Math.max(0, DOORWAY.half - Math.abs(x)), Math.max(0, Math.abs(z - DOORWAY.z) - 0.05))
+          assert.ok(gap >= 0.3, id + ' hops through the panel by the doorway, ' + way)
+        }
+    }
     let climb = 0, tight = 0
     for (const p of road.samples) { climb = Math.max(climb, p.grade); tight = Math.max(tight, Math.abs(road.bendAhead(p.s, 4)) / 4) }
     console.log('  ', road.length, 'm, steepest', climb.toFixed(2), ', tightest radius', (1 / tight).toFixed(1), 'm')
