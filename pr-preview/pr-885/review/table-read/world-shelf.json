@@ -5,174 +5,12 @@
   "title": "World › Shelf",
   "intro": "The home screen (home/Home.tsx): every game as a picture card. A card says its name as it opens.",
   "page": "world-shelf.html",
-  "audio": null,
+  "audio": "world-shelf.mp3",
   "lines": 91,
   "seconds": 129,
   "missing": 0,
   "names": 0,
-  "flags": [
-    {
-      "key": "shelf.kinds.again",
-      "text": "Play again.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "shelf.kinds.dressup",
-      "text": "Dress up.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "shelf.kinds.play",
-      "text": "Playtime.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "shelf.kinds.animals",
-      "text": "Animals.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "shelf.kinds.yummy",
-      "text": "Yummy things.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "shelf.kinds.zoom",
-      "text": "Go fast.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "shelf.kinds.make",
-      "text": "Make something.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "shelf.kinds.explore",
-      "text": "Adventures.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "shelf.kinds.places",
-      "text": "Visit a country.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "shelf.places.thailand",
-      "text": "Thailand.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "shelf.places.australia",
-      "text": "Australia.",
-      "flags": [
-        "reused"
-      ]
-    },
-    {
-      "key": "shelf.places.china",
-      "text": "China.",
-      "flags": [
-        "reused"
-      ]
-    },
-    {
-      "key": "shelf.places.egypt",
-      "text": "Egypt.",
-      "flags": [
-        "reused"
-      ]
-    },
-    {
-      "key": "shelf.places.italy",
-      "text": "Italy.",
-      "flags": [
-        "reused"
-      ]
-    },
-    {
-      "key": "shelf.places.peru",
-      "text": "Peru.",
-      "flags": [
-        "reused"
-      ]
-    },
-    {
-      "key": "shelf.places.canada",
-      "text": "Canada.",
-      "flags": [
-        "reused"
-      ]
-    },
-    {
-      "key": "shelf.places.poles",
-      "text": "The Poles.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "shelf.games.thailand/boardgames",
-      "text": "Board games.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "shelf.games.poles/floe",
-      "text": "The ice floes.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "shelf.games.poles/narwhal",
-      "text": "The narwhal ride.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "shelf.games.poles/coats",
-      "text": "Snow coats.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "shelf.games.poles/slide",
-      "text": "The penguin slide.",
-      "flags": [
-        "new"
-      ]
-    },
-    {
-      "key": "shelf.games.poles/night",
-      "text": "The longest night.",
-      "flags": [
-        "new"
-      ]
-    }
-  ],
+  "flags": [],
   "script": [
     {
       "path": [
@@ -185,7 +23,11 @@
       "part": "shelf",
       "when": "The dock's globe and house.",
       "ms": 1370,
-      "flags": []
+      "flags": [],
+      "span": [
+        0,
+        1.37
+      ]
     },
     {
       "path": [
@@ -198,7 +40,11 @@
       "part": "shelf",
       "when": "",
       "ms": 1423,
-      "flags": []
+      "flags": [],
+      "span": [
+        1.72,
+        3.14
+      ]
     },
     {
       "path": [
@@ -211,7 +57,11 @@
       "part": "shelf",
       "when": "Sparkle, tapped, and once per visit when she comes back from a game.",
       "ms": 1303,
-      "flags": []
+      "flags": [],
+      "span": [
+        3.49,
+        4.8
+      ]
     },
     {
       "path": [
@@ -224,7 +74,11 @@
       "part": "shelf",
       "when": "The present: it spins and opens a game.",
       "ms": 1238,
-      "flags": []
+      "flags": [],
+      "span": [
+        5.15,
+        6.38
+      ]
     },
     {
       "path": [
@@ -238,8 +92,10 @@
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
       "ms": 1704,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        8,
+        9.66
       ]
     },
     {
@@ -254,8 +110,10 @@
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
       "ms": 1152,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        10.01,
+        11.09
       ]
     },
     {
@@ -270,8 +128,10 @@
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
       "ms": 960,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        11.44,
+        12.35
       ]
     },
     {
@@ -286,8 +146,10 @@
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
       "ms": 912,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        12.7,
+        13.56
       ]
     },
     {
@@ -302,8 +164,10 @@
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
       "ms": 1560,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        13.91,
+        15.4
       ]
     },
     {
@@ -318,8 +182,10 @@
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
       "ms": 1392,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        15.75,
+        17.07
       ]
     },
     {
@@ -334,8 +200,10 @@
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
       "ms": 1392,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        17.42,
+        18.75
       ]
     },
     {
@@ -350,8 +218,10 @@
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
       "ms": 1128,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        19.1,
+        20.16
       ]
     },
     {
@@ -366,8 +236,10 @@
       "part": "shelf › kinds",
       "when": "Tapping a row's title.",
       "ms": 1536,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        20.51,
+        21.98
       ]
     },
     {
@@ -382,8 +254,10 @@
       "part": "shelf › places",
       "when": "The countries' round pictures.",
       "ms": 816,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        23.61,
+        24.36
       ]
     },
     {
@@ -398,8 +272,10 @@
       "part": "shelf › places",
       "when": "The countries' round pictures.",
       "ms": 898,
-      "flags": [
-        "reused"
+      "flags": [],
+      "span": [
+        24.71,
+        25.61
       ]
     },
     {
@@ -414,8 +290,10 @@
       "part": "shelf › places",
       "when": "The countries' round pictures.",
       "ms": 689,
-      "flags": [
-        "reused"
+      "flags": [],
+      "span": [
+        25.96,
+        26.65
       ]
     },
     {
@@ -430,8 +308,10 @@
       "part": "shelf › places",
       "when": "The countries' round pictures.",
       "ms": 658,
-      "flags": [
-        "reused"
+      "flags": [],
+      "span": [
+        27,
+        27.66
       ]
     },
     {
@@ -446,8 +326,10 @@
       "part": "shelf › places",
       "when": "The countries' round pictures.",
       "ms": 598,
-      "flags": [
-        "reused"
+      "flags": [],
+      "span": [
+        28.01,
+        28.61
       ]
     },
     {
@@ -462,8 +344,10 @@
       "part": "shelf › places",
       "when": "The countries' round pictures.",
       "ms": 699,
-      "flags": [
-        "reused"
+      "flags": [],
+      "span": [
+        28.96,
+        29.66
       ]
     },
     {
@@ -478,8 +362,10 @@
       "part": "shelf › places",
       "when": "The countries' round pictures.",
       "ms": 614,
-      "flags": [
-        "reused"
+      "flags": [],
+      "span": [
+        30.01,
+        30.62
       ]
     },
     {
@@ -494,8 +380,10 @@
       "part": "shelf › places",
       "when": "The countries' round pictures.",
       "ms": 1080,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        30.97,
+        31.98
       ]
     },
     {
@@ -510,7 +398,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1426,
-      "flags": []
+      "flags": [],
+      "span": [
+        33.6,
+        35.03
+      ]
     },
     {
       "path": [
@@ -524,7 +416,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 986,
-      "flags": []
+      "flags": [],
+      "span": [
+        35.38,
+        36.36
+      ]
     },
     {
       "path": [
@@ -538,7 +434,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1005,
-      "flags": []
+      "flags": [],
+      "span": [
+        36.71,
+        37.72
+      ]
     },
     {
       "path": [
@@ -552,8 +452,10 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1272,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        38.07,
+        39.29
       ]
     },
     {
@@ -568,7 +470,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1122,
-      "flags": []
+      "flags": [],
+      "span": [
+        39.64,
+        40.76
+      ]
     },
     {
       "path": [
@@ -582,7 +488,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 698,
-      "flags": []
+      "flags": [],
+      "span": [
+        41.11,
+        41.81
+      ]
     },
     {
       "path": [
@@ -596,7 +506,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 965,
-      "flags": []
+      "flags": [],
+      "span": [
+        42.16,
+        43.12
+      ]
     },
     {
       "path": [
@@ -610,7 +524,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1257,
-      "flags": []
+      "flags": [],
+      "span": [
+        43.47,
+        44.73
+      ]
     },
     {
       "path": [
@@ -624,7 +542,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1687,
-      "flags": []
+      "flags": [],
+      "span": [
+        45.08,
+        46.77
+      ]
     },
     {
       "path": [
@@ -638,7 +560,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1775,
-      "flags": []
+      "flags": [],
+      "span": [
+        47.12,
+        48.89
+      ]
     },
     {
       "path": [
@@ -652,7 +578,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1484,
-      "flags": []
+      "flags": [],
+      "span": [
+        49.24,
+        50.73
+      ]
     },
     {
       "path": [
@@ -666,7 +596,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1502,
-      "flags": []
+      "flags": [],
+      "span": [
+        51.08,
+        52.58
+      ]
     },
     {
       "path": [
@@ -680,7 +614,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1226,
-      "flags": []
+      "flags": [],
+      "span": [
+        52.93,
+        54.15
+      ]
     },
     {
       "path": [
@@ -694,7 +632,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1892,
-      "flags": []
+      "flags": [],
+      "span": [
+        54.5,
+        56.39
+      ]
     },
     {
       "path": [
@@ -708,7 +650,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 866,
-      "flags": []
+      "flags": [],
+      "span": [
+        56.74,
+        57.61
+      ]
     },
     {
       "path": [
@@ -722,7 +668,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1327,
-      "flags": []
+      "flags": [],
+      "span": [
+        57.96,
+        59.29
+      ]
     },
     {
       "path": [
@@ -736,7 +686,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1653,
-      "flags": []
+      "flags": [],
+      "span": [
+        59.64,
+        61.29
+      ]
     },
     {
       "path": [
@@ -750,7 +704,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1678,
-      "flags": []
+      "flags": [],
+      "span": [
+        61.64,
+        63.32
+      ]
     },
     {
       "path": [
@@ -764,7 +722,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1453,
-      "flags": []
+      "flags": [],
+      "span": [
+        63.67,
+        65.12
+      ]
     },
     {
       "path": [
@@ -778,7 +740,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1575,
-      "flags": []
+      "flags": [],
+      "span": [
+        65.47,
+        67.06
+      ]
     },
     {
       "path": [
@@ -792,7 +758,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1186,
-      "flags": []
+      "flags": [],
+      "span": [
+        67.41,
+        68.59
+      ]
     },
     {
       "path": [
@@ -806,7 +776,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1358,
-      "flags": []
+      "flags": [],
+      "span": [
+        68.94,
+        70.3
+      ]
     },
     {
       "path": [
@@ -820,7 +794,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1571,
-      "flags": []
+      "flags": [],
+      "span": [
+        70.65,
+        72.22
+      ]
     },
     {
       "path": [
@@ -834,7 +812,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1251,
-      "flags": []
+      "flags": [],
+      "span": [
+        72.57,
+        73.82
+      ]
     },
     {
       "path": [
@@ -848,7 +830,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1682,
-      "flags": []
+      "flags": [],
+      "span": [
+        74.17,
+        75.85
+      ]
     },
     {
       "path": [
@@ -862,7 +848,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1352,
-      "flags": []
+      "flags": [],
+      "span": [
+        76.2,
+        77.56
+      ]
     },
     {
       "path": [
@@ -876,7 +866,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1519,
-      "flags": []
+      "flags": [],
+      "span": [
+        77.91,
+        79.43
+      ]
     },
     {
       "path": [
@@ -890,7 +884,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1386,
-      "flags": []
+      "flags": [],
+      "span": [
+        79.78,
+        81.16
+      ]
     },
     {
       "path": [
@@ -904,7 +902,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 954,
-      "flags": []
+      "flags": [],
+      "span": [
+        81.51,
+        82.47
+      ]
     },
     {
       "path": [
@@ -918,7 +920,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1619,
-      "flags": []
+      "flags": [],
+      "span": [
+        82.82,
+        84.43
+      ]
     },
     {
       "path": [
@@ -932,7 +938,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1499,
-      "flags": []
+      "flags": [],
+      "span": [
+        84.78,
+        86.28
+      ]
     },
     {
       "path": [
@@ -946,7 +956,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1754,
-      "flags": []
+      "flags": [],
+      "span": [
+        86.63,
+        88.39
+      ]
     },
     {
       "path": [
@@ -960,7 +974,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1445,
-      "flags": []
+      "flags": [],
+      "span": [
+        88.74,
+        90.18
+      ]
     },
     {
       "path": [
@@ -974,7 +992,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 2901,
-      "flags": []
+      "flags": [],
+      "span": [
+        90.53,
+        93.43
+      ]
     },
     {
       "path": [
@@ -988,7 +1010,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1399,
-      "flags": []
+      "flags": [],
+      "span": [
+        93.78,
+        95.18
+      ]
     },
     {
       "path": [
@@ -1002,7 +1028,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1216,
-      "flags": []
+      "flags": [],
+      "span": [
+        95.53,
+        96.75
+      ]
     },
     {
       "path": [
@@ -1016,7 +1046,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1643,
-      "flags": []
+      "flags": [],
+      "span": [
+        97.1,
+        98.74
+      ]
     },
     {
       "path": [
@@ -1030,7 +1064,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1385,
-      "flags": []
+      "flags": [],
+      "span": [
+        99.09,
+        100.48
+      ]
     },
     {
       "path": [
@@ -1044,7 +1082,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1180,
-      "flags": []
+      "flags": [],
+      "span": [
+        100.83,
+        102.01
+      ]
     },
     {
       "path": [
@@ -1058,7 +1100,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1333,
-      "flags": []
+      "flags": [],
+      "span": [
+        102.36,
+        103.69
+      ]
     },
     {
       "path": [
@@ -1072,7 +1118,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1739,
-      "flags": []
+      "flags": [],
+      "span": [
+        104.04,
+        105.78
+      ]
     },
     {
       "path": [
@@ -1086,7 +1136,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1926,
-      "flags": []
+      "flags": [],
+      "span": [
+        106.13,
+        108.05
+      ]
     },
     {
       "path": [
@@ -1100,7 +1154,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1327,
-      "flags": []
+      "flags": [],
+      "span": [
+        108.4,
+        109.73
+      ]
     },
     {
       "path": [
@@ -1114,7 +1172,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1349,
-      "flags": []
+      "flags": [],
+      "span": [
+        110.08,
+        111.44
+      ]
     },
     {
       "path": [
@@ -1128,7 +1190,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1841,
-      "flags": []
+      "flags": [],
+      "span": [
+        111.79,
+        113.63
+      ]
     },
     {
       "path": [
@@ -1142,7 +1208,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1686,
-      "flags": []
+      "flags": [],
+      "span": [
+        113.98,
+        115.67
+      ]
     },
     {
       "path": [
@@ -1156,7 +1226,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1605,
-      "flags": []
+      "flags": [],
+      "span": [
+        116.02,
+        117.62
+      ]
     },
     {
       "path": [
@@ -1170,7 +1244,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1529,
-      "flags": []
+      "flags": [],
+      "span": [
+        117.97,
+        119.5
+      ]
     },
     {
       "path": [
@@ -1184,7 +1262,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1091,
-      "flags": []
+      "flags": [],
+      "span": [
+        119.85,
+        120.94
+      ]
     },
     {
       "path": [
@@ -1198,7 +1280,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1566,
-      "flags": []
+      "flags": [],
+      "span": [
+        121.29,
+        122.86
+      ]
     },
     {
       "path": [
@@ -1212,7 +1298,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1514,
-      "flags": []
+      "flags": [],
+      "span": [
+        123.21,
+        124.72
+      ]
     },
     {
       "path": [
@@ -1226,7 +1316,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1421,
-      "flags": []
+      "flags": [],
+      "span": [
+        125.07,
+        126.49
+      ]
     },
     {
       "path": [
@@ -1240,7 +1334,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 776,
-      "flags": []
+      "flags": [],
+      "span": [
+        126.84,
+        127.62
+      ]
     },
     {
       "path": [
@@ -1254,7 +1352,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 2076,
-      "flags": []
+      "flags": [],
+      "span": [
+        127.97,
+        130.04
+      ]
     },
     {
       "path": [
@@ -1268,7 +1370,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1970,
-      "flags": []
+      "flags": [],
+      "span": [
+        130.39,
+        132.36
+      ]
     },
     {
       "path": [
@@ -1282,7 +1388,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1857,
-      "flags": []
+      "flags": [],
+      "span": [
+        132.71,
+        134.57
+      ]
     },
     {
       "path": [
@@ -1296,7 +1406,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 2012,
-      "flags": []
+      "flags": [],
+      "span": [
+        134.92,
+        136.93
+      ]
     },
     {
       "path": [
@@ -1310,7 +1424,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1626,
-      "flags": []
+      "flags": [],
+      "span": [
+        137.28,
+        138.91
+      ]
     },
     {
       "path": [
@@ -1324,7 +1442,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1684,
-      "flags": []
+      "flags": [],
+      "span": [
+        139.26,
+        140.94
+      ]
     },
     {
       "path": [
@@ -1338,7 +1460,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1841,
-      "flags": []
+      "flags": [],
+      "span": [
+        141.29,
+        143.13
+      ]
     },
     {
       "path": [
@@ -1352,7 +1478,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1164,
-      "flags": []
+      "flags": [],
+      "span": [
+        143.48,
+        144.65
+      ]
     },
     {
       "path": [
@@ -1366,7 +1496,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1775,
-      "flags": []
+      "flags": [],
+      "span": [
+        145,
+        146.77
+      ]
     },
     {
       "path": [
@@ -1380,7 +1514,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1662,
-      "flags": []
+      "flags": [],
+      "span": [
+        147.12,
+        148.78
+      ]
     },
     {
       "path": [
@@ -1394,7 +1532,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1586,
-      "flags": []
+      "flags": [],
+      "span": [
+        149.13,
+        150.72
+      ]
     },
     {
       "path": [
@@ -1408,7 +1550,11 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1457,
-      "flags": []
+      "flags": [],
+      "span": [
+        151.07,
+        152.53
+      ]
     },
     {
       "path": [
@@ -1422,8 +1568,10 @@
       "part": "shelf › games",
       "when": "",
       "ms": 2136,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        152.88,
+        154.96
       ]
     },
     {
@@ -1438,8 +1586,10 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1752,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        155.31,
+        156.99
       ]
     },
     {
@@ -1454,8 +1604,10 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1440,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        157.34,
+        158.71
       ]
     },
     {
@@ -1470,8 +1622,10 @@
       "part": "shelf › games",
       "when": "",
       "ms": 1728,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        159.06,
+        160.74
       ]
     },
     {
@@ -1486,8 +1640,10 @@
       "part": "shelf › games",
       "when": "",
       "ms": 2016,
-      "flags": [
-        "new"
+      "flags": [],
+      "span": [
+        161.09,
+        163.06
       ]
     }
   ]
