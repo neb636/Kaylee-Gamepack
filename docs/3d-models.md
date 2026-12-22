@@ -157,16 +157,18 @@ hidden until the barber's hair is worn (`Rig.barber`, `games/barber/mane.ts`):
 `export-model.py` exports the shape key and the vertex colors. Other scenes are untouched:
 they show `face_mesh` and `hair_mesh` as before unless he wears a hairdo from the barber (`hair` param).
 
-## Dad's head, rebuilt (on trial)
+## Dad, rebuilt (on trial)
 
-`#/world/characters/dad-head` is Dad with a head made of smooth one-color pieces and no texture, so nothing turns to
+`#/world/characters/dad-head` is Dad made of smooth one-color pieces and no texture, so nothing turns to
 pixels up close. Only the lab builds it. The game's Dad and the barber still use the Tripo head.
 
 - **Shape:** `scripts/dad-head.py` (Blender) measures the old head, fits one smooth surface to it and cuts the pieces
   along exact outlines. The numbers at its top move the hairline, muzzle, cheeks, ears, horn, brows and nose. It
   rewrites `dad-head.blend` and `dad-head.glb`, so change the script, not the `.blend`:
   `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/dad-head.py`
-- **Color, eyes and smile:** `characters/dad-head.ts`.
+- **Body:** `scripts/dad-body.py` draws it from the old body's measurements, listed at its top (tee, arms, legs, shorts,
+  cuffs, tail), and writes `dad-body.blend` and `dad-body.glb`. The pivots are the old model's.
+- **Color, eyes and smile:** `characters/dad-head.ts` and `characters/dad-body.ts`.
 
 For the wai, `waiHands` in `model.ts` turns each hoof toward the middle of her chest in the shoulder's
 tilted frame. Check the pose with and without a hat from the front and side (`?pose=wai&yaw=45`).

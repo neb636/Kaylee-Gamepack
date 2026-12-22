@@ -1,10 +1,10 @@
-// Dad's head rebuilt by hand, on trial in the character lab (`#/world/characters/dad-head`; docs/3d-models.md, "Dad's
-// head, rebuilt"). The game's Dad (dad-model.ts) doesn't use it.
+// Dad rebuilt by hand, on trial in the character lab (`#/world/characters/dad-head`; docs/3d-models.md, "Dad, rebuilt"):
+// his head here, his body in dad-body.ts. The game's Dad (dad-model.ts) doesn't use them.
 //
 // Tripo's Dad is one 1024 px picture wrapped round a rough mesh, so close up every color edge is a row of pixels. Here
 // each color is a smooth piece of its own (scripts/dad-head.py traces them from the old head in Blender) with a plain
 // color from this file, so an edge is as sharp as the screen. The eyes are the shared ones every animal has (eyes.ts).
-// The body, arms, legs and every pivot are still the old Dad's.
+// Every pivot is still the old Dad's.
 import { CatmullRomCurve3, Group, Mesh, Raycaster, SphereGeometry, TubeGeometry, Vector3, type BufferGeometry } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -15,6 +15,7 @@ import { expressiveMouth } from '../../../engine3d/characters/mouth'
 import type { Bag } from '../../../engine3d/dispose'
 import { bake, P, solidMix } from '../../../engine3d/geo'
 import { canGlow } from '../../../engine3d/glow'
+import { dadBodyGlb, wearDadBody } from './dad-body'
 import { buildDadRig, DAD_SIZE } from './dad-model'
 import { FINISHES, finished, type Finish } from './finish'
 import { glbModel } from './glb'
@@ -51,14 +52,22 @@ const EYE = { x: 0.0755, y: 0.143, size: 0.0355, R: 0.21 }
 const SMILE_AT = { y: 0.084, r: 0.03, arc: 0.8, thick: 0.0036 }
 
 export const dadHeadGlb = glbModel(url, 'dad-head.glb', 'dadHeadReady')
-export const dadHeadReady = () => dadHeadGlb.ready()
+const ready = () => Promise.all([dadHeadGlb.ready(), dadBodyGlb.ready()])
+let both: ReturnType<typeof ready> | undefined
+/** Resolves once his new head and body are loaded (one promise, so React can wait on it); after a failure the next call
+ *  tries again. */
+export const dadHeadReady = () => (both ??= ready().catch((e: unknown) => {
+  both = undefined
+  throw e
+}))
 
-/** Dad with his rebuilt head. `tried`: the lab's eye props over his own. */
+/** Dad with his rebuilt head and body. `tried`: the lab's eye props over his own. */
 export function buildDadHeadRig(dad: GLTF, bag: Bag, tried: Partial<EyeProps> = {}): Rig {
   const S = DAD_SIZE
   const rig = buildDadRig(dad, bag)
   const { head } = rig
   head.clear()
+  wearDadBody(rig, bag)
 
   const parts = new Map<string, Mesh>()
   dadHeadGlb.get().scene.traverse((o) => {

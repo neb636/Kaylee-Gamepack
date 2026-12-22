@@ -1,4 +1,4 @@
-# Dad's head rebuilt by hand (docs/3d-models.md, "Dad's head, rebuilt"): smooth pieces traced from the Tripo head, one
+# Dad's head rebuilt by hand (docs/3d-models.md, "Dad, rebuilt"): smooth pieces traced from the Tripo head, one
 # piece per color and no texture, so no edge is ever a row of pixels. Headless, from the repo:
 #
 #   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/dad-head.py
@@ -10,14 +10,15 @@
 # them, leaving out the eye sockets, nose, brows and ears. Every piece is made from that surface: the face is cut along
 # the exact outlines of the muzzle and cheeks, and the hair is a shell on it with a rounded edge. Ears, horn, brows and
 # nose are drawn as shapes of their own. Model meters, Blender axes: z up, the face toward -y.
-import math, os
+import math, os, sys
 import bpy, mathutils
 import numpy as np
 from mathutils.bvhtree import BVHTree
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE = os.path.join(REPO, 'art/source/models/dad')
-GLB = os.path.join(REPO, 'src/world/places/thailand/characters/models/dad-head.glb')
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dad_shapes import SOURCE, empty, grid, save, smooth, spline, unit
+from dad_shapes import piece as make
 
 # The middle of his head, and the `head` pivot at the neck.
 C = np.array([0, -0.03, 0.72])
@@ -70,8 +71,6 @@ LEAN = (0.0095, 0.0035)
 BROW = [((0.0665, 0.7665), 0.0088), ((0.080, 0.7695), 0.0102), ((0.095, 0.7680), 0.0097), ((0.109, 0.7615), 0.0072), ((0.1205, 0.7490), 0.0042)]
 NOSE = {'z': 0.6635, 'wide': 0.0255, 'tall': 0.0165, 'deep': 0.0135}
 
-unit = lambda v: v / np.linalg.norm(v, axis=-1, keepdims=True)
-
 
 # ---------------------------------------------------------------- the smooth surface
 def harmonics(d):
@@ -94,19 +93,6 @@ def harmonics(d):
                 cols.append(P[l, m] * f(m * phi))
                 deg.append(l)
     return np.stack(cols, 1), np.array(deg)
-
-
-def spline(points, closed=False, n=14):
-    """A Catmull-Rom curve through the points."""
-    p = np.array(points, float)
-    k = len(p)
-    at = (lambda i: p[i % k]) if closed else (lambda i: p[min(max(i, 0), k - 1)])
-    out = []
-    for i in range(k if closed else k - 1):
-        a, b, c, d = at(i - 1), at(i), at(i + 1), at(i + 2)
-        for t in np.arange(n) / n:
-            out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
-    return np.array(out)
 
 
 bpy.ops.wm.open_mainfile(filepath=os.path.join(SOURCE, 'dad-rig.blend'), load_ui=False)
@@ -174,11 +160,6 @@ def signed(d, loop, inside):
 
 
 in_hair = lambda d: signed(d, HAIRLINE, (0, 0.6, 0.6)) * 0.19
-
-
-def smooth(x):
-    x = np.clip(x, 0, 1)
-    return x * x * (3 - 2 * x)
 
 
 def thickness(d):
@@ -348,60 +329,15 @@ for o in list(bpy.data.objects):
 scene = bpy.context.scene
 
 
-def empty(name, at, parent=None):
-    o = bpy.data.objects.new(name, None)
-    scene.collection.objects.link(o)
-    o.location = at
-    o.parent = parent
-    return o
-
-
 HEAD = empty('head', NECK)
+bpy.context.view_layer.update()
 SWATCH = {'face': '#C6EDCF', 'muzzle': '#FBEBE0', 'cheeks': '#FF929A', 'hair': '#94644A', 'ears': '#C6EDCF', 'ears_in': '#FF929A',
           'horn': '#FFC224', 'brow_L': '#6A4636', 'brow_R': '#6A4636', 'nose': '#FF8792', 'nostrils': '#5A2630'}
 
 
 def piece(name, v, f, n=None):
-    """A piece under the head pivot, in one color. `n`: its normals, or None to work them out from its faces."""
-    used, f = np.unique(f, return_inverse=True)
-    f = f.reshape(-1, 3)
-    v = v[used]
-    ab, ac = v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]
-    ok = (np.linalg.norm(np.cross(ab, ac), axis=1) > 1e-10) & (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])
-    f = f[ok]
-    # Every triangle faces out (the game doesn't draw a back): the way its normals point, or away from its inside. The
-    # lining of the ears is an open bowl, so it faces forward.
-    ab, ac = v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]
-    way = np.cross(ab, ac)
-    facing = (way * n[used][f].mean(1)).sum() if n is not None else -way[:, 1].sum() if name == 'ears_in' else (way * (v[f[:, 0]] - v.mean(0))).sum()
-    if facing < 0:
-        f = f[:, ::-1]
-    m = bpy.data.meshes.new(name)
-    m.from_pydata((v - np.array(NECK)).tolist(), [], f.tolist())
-    m.polygons.foreach_set('use_smooth', [True] * len(m.polygons))
-    if n is not None:
-        m.normals_split_custom_set_from_vertices(n[used].tolist())
-    mat = bpy.data.materials.new(name)
-    c = SWATCH[name]
-    rgb = [((int(c[i:i + 2], 16) / 255 + 0.055) / 1.055) ** 2.4 for i in (1, 3, 5)]
-    mat.diffuse_color = (*rgb, 1)
-    m.materials.append(mat)
-    o = bpy.data.objects.new(name, m)
-    scene.collection.objects.link(o)
-    o.parent = HEAD
-    print(f'@@ {name}: {len(f)} triangles')
-    return o
-
-
-def grid(rows, wrap=False):
-    """The faces of a grid of points (rows, cols, 3)."""
-    r, c = rows.shape[:2]
-    out = []
-    for i in range(r - 1):
-        for j in range(c if wrap else c - 1):
-            a, b = i * c + j, i * c + (j + 1) % c
-            out += [(a, b, b + c), (a, b + c, a + c)]
-    return rows.reshape(-1, 3), np.array(out)
+    # (The lining of the ears is an open bowl.)
+    return make(name, v, f, SWATCH[name], HEAD, n, forward=name == 'ears_in')
 
 
 # The face: one skin cut along the muzzle and the cheeks. The part well under the hair is left out.
@@ -574,10 +510,4 @@ for s in (-1, 1):
     V.append(vv * [0.0044, 0.0012, 0.0031] @ np.array(turn).T + np.array(p)); F.append(ff + k); k += len(vv)
 piece('nostrils', np.concatenate(V), np.concatenate(F))
 
-bpy.data.orphans_purge(do_recursive=True)
-bpy.context.view_layer.update()
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SOURCE, 'dad-head.blend'), compress=True)
-bpy.ops.object.select_all(action='SELECT')
-bpy.ops.export_scene.gltf(filepath=GLB, export_format='GLB', use_selection=True, export_yup=True, export_animations=False,
-                          export_materials='NONE', export_texcoords=False)
-print(f'@@ wrote {os.path.relpath(GLB, REPO)}, {os.path.getsize(GLB) // 1024} KB')
+save('dad-head')
