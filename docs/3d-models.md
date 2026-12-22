@@ -101,6 +101,10 @@ The family moves by code turning rigid pivots, so cut the mesh into pieces inste
    /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/dad-shade.py
    ```
 
+   His hair and face are cut along jagged triangles, so both are painted from one hairline found by position (`FRINGE`
+   in `dad-paint.mjs`): move the line there, not on the texture. The shaved head (`head_bald`) shares the face's paint, so
+   its scalp faces that would show hair paint all read one plain mint point.
+
    The game's light mutes a color, so the targets are richer than the picture's. Judge them in a scene, not as swatches.
 
    Inside DimSum, the character lab's Colors (Dad, the Look tab) saves that file and Recolor runs it (`dad.texture`),

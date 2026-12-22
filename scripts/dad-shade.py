@@ -7,7 +7,8 @@
 # into the colors. Run it again after changing his shape or his UVs; a new color doesn't need it.
 #
 # His head, each arm, each leg and the rest move against each other, so each is baked with only its own pieces around it:
-# a raised arm leaves no shadow behind on the shirt. His hair stays out of the face's bake (the barber takes it off).
+# a raised arm leaves no shadow behind on the shirt. His hair stays out of the face's bake (the barber takes it off), and so do
+# his brows (they move).
 import os
 import bpy
 import numpy as np
@@ -18,7 +19,7 @@ SAMPLES = 32
 REACH = 0.09
 # What is baked, and what stands round it. (The sleeves have no room of their own on the texture: they only cast shade.)
 GROUPS = [
-    (['face_mesh'], ['brow_L', 'brow_R', 'horn']),
+    (['face_mesh'], ['horn']),
     (['hair_mesh'], ['horn', 'face_mesh']),
     (['horn'], ['hair_mesh']),
     (['shirt_mesh', 'shorts_mesh'], []),
