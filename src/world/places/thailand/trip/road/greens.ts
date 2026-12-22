@@ -197,9 +197,10 @@ function bamboo() {
       for (let m = 0; m < (k ? 2 + k * 2 : 0); m++) {
         const at = p.clone().lerp(q, (m + 0.5) / (2 + k * 2))
         const turn = a + (rand() - 0.5) * 3.6
-        const len = 1 + rand() * 0.6
-        rand() // (Keeps the canes where they've always stood.)
-        parts.push(turned(blade({ len, wide: 0.52, lift: 0.35, droop: 1.3, seed: i * 90 + k * 20 + m * 3, seg: 2, thin: true, sway: 0.12, color: '#FFFFFF' }), turn - 0.45, [at.x, at.y, at.z]))
+        // (Every third spray has a second leaf. Both always take their number, so the canes stand where they always have.)
+        const lens = [1 + rand() * 0.6, 1 + rand() * 0.6]
+        for (let n = 0; n < (m % 3 ? 1 : 2); n++)
+          parts.push(turned(blade({ len: lens[n], wide: 0.45, lift: 0.35 - n * 0.4, droop: 1.3, seed: i * 90 + k * 20 + m * 3 + n, seg: 2, thin: true, sway: 0.12, color: n ? '#E6EEDA' : '#FFFFFF' }), turn + (n - 0.5) * 0.9, [at.x, at.y, at.z]))
       }
       p = q
     }
@@ -211,7 +212,7 @@ function bamboo() {
 export function banana() {
   const parts: BufferGeometry[] = trunk([[0, -0.2, 0], [0.04, 1.3, 0], [0.02, 2.5, 0]], 0.2, 0.12, '#A9BB66', 6)
   for (let k = 0; k < 8; k++)
-    parts.push(turned(blade({ len: 2.1 + (k % 3) * 0.35, wide: 0.72, lift: [1.45, 0.95, 0.6, 1.15, 0.35][k % 5], droop: [0.9, 1.7, 1.6, 1.8, 1.3][k % 5], seed: 50 + k, color: k % 2 ? '#FFFFFF' : '#DCE8CC', rib: '#F6F3B4', torn: 0.32, seg: 4, thin: true, sway: 0.12 }), k * 2.4 + 0.3, [0.02, 2.35 + (k % 2) * 0.1, 0]))
+    parts.push(turned(blade({ len: 2.1 + (k % 3) * 0.35, wide: 0.72, lift: [1.45, 0.95, 0.6, 1.15, 0.35][k % 5], droop: [0.9, 1.7, 1.6, 1.8, 1.3][k % 5], seed: 50 + k, color: k % 2 ? '#FFFFFF' : '#DCE8CC', rib: '#F6F3B4', torn: 0.32, seg: 5, thin: true, sway: 0.12 }), k * 2.4 + 0.3, [0.02, 2.35 + (k % 2) * 0.1, 0]))
   return plant(parts)
 }
 
@@ -219,13 +220,13 @@ export function banana() {
 function palm() {
   const parts: BufferGeometry[] = trunk([[0, -0.4, 0], [0.25, 2.8, 0], [0.7, 5.8, 0], [1.3, 9, 0]], 0.26, 0.15, PALE_BARK, 6)
   for (let i = 0; i < 13; i++)
-    parts.push(turned(frond(3.5 + (i % 3) * 0.4, [0.95, 0.45, 0.05][i % 3], [1.9, 1.7, 1.3][i % 3], 120 + i, 6), i * 2.3999, [1.3, 9, 0]))
+    parts.push(turned(frond(3.5 + (i % 3) * 0.4, [0.95, 0.45, 0.05][i % 3], [1.9, 1.7, 1.3][i % 3], 120 + i, 8), i * 2.3999, [1.3, 9, 0]))
   for (let i = 0; i < 5; i++) parts.push(woody(new SphereGeometry(0.21, 6, 4), i % 2 ? '#8FA04A' : '#8A6A3A', { at: [1.3 + Math.sin(i * 1.3) * 0.3, 8.72, Math.cos(i * 1.3) * 0.3], scale: [1, 1.15, 1] }))
   return plant(parts)
 }
 
 /** A fern at the forest's edge: a ring of arching fronds. */
-const fern = () => plant(Array.from({ length: 5 }, (_, k) => turned(blade({ len: 1.05 + (k % 3) * 0.2, wide: 0.5, lift: 1.1 - (k % 3) * 0.3, droop: 1.9, seed: 300 + k, seg: 2, thin: true, sway: 0.05, color: k % 2 ? '#FFFFFF' : '#C8D6BA' }), k * 1.256 + (k % 2) * 0.2, [0, 0, 0])))
+const fern = () => plant(Array.from({ length: 7 }, (_, k) => turned(blade({ len: 1.05 + (k % 3) * 0.2, wide: 0.43, lift: 1.1 - (k % 3) * 0.3, droop: 1.9, seed: 300 + k, seg: 2, thin: true, sway: 0.05, color: k % 2 ? '#FFFFFF' : '#C8D6BA' }), k * 0.898 + (k % 2) * 0.2, [0, 0, 0])))
 
 /** A slim garden palm: a ringed green-grey trunk and a neat head of arching fronds. */
 export function areca() {
@@ -251,14 +252,14 @@ export function blossoms() {
     const a = rand() * 6.283
     const up = 0.1 + rand() * 1.1
     return { at: [Math.cos(a) * Math.cos(up) * 1.16, 0.75 + Math.sin(up) * 0.84, Math.sin(a) * Math.cos(up) * 1.06], r: 0.085 }
-  }), { leaf: 0.22, seed: 72, cover: 0.9, core: [2, 3], sway: 0.03 })
+  }), { leaf: 0.19, seed: 72, cover: 1.09, core: [2, 3], sway: 0.03 })
 }
 
 export const bush = (seed: number) =>
-  crown([{ at: [0, 0.75, 0], r: 0.95, s: [1.15, 0.85, 1.05] }, { at: [0.85, 0.5, 0.3], r: 0.68 }, { at: [-0.75, 0.52, -0.35], r: 0.72 }], { leaf: 0.7, seed, cover: 0.8, core: [4, 5], sway: 0.03 })
+  crown([{ at: [0, 0.75, 0], r: 0.95, s: [1.15, 0.85, 1.05] }, { at: [0.85, 0.5, 0.3], r: 0.68 }, { at: [-0.75, 0.52, -0.35], r: 0.72 }], { leaf: 0.61, seed, cover: 0.97, core: [4, 6], sway: 0.03 })
 
 /** A square of young rice (1.6 m), three rows of three clumps, 1 m tall (scaled): paddies.ts lays them side by side.
- *  A clump is four wide triangles. */
+ *  A clump is five wide triangles. */
 function rice() {
   const s = new Sheet()
   const rand = rng(17)
@@ -268,15 +269,15 @@ function rice() {
   for (let r = 0; r < 3; r++)
     for (let c = 0; c < 3; c++) {
       const at = new Vector3((r - 1) * 0.533, 0, (c - 1) * 0.533 + (rand() - 0.5) * 0.12)
-      for (let k = 0; k < 4; k++) {
-        const a = k * 1.571 + rand() * 0.6
+      for (let k = 0; k < 5; k++) {
+        const a = k * 1.257 + rand() * 0.6
         const out = new Vector3(Math.sin(a), 0, Math.cos(a))
         const side = new Vector3(out.z, 0, -out.x)
         const h = 0.75 + rand() * 0.3
         const n = up.clone().addScaledVector(out, 0.4).normalize()
         s.tri(
-          s.corner(at.clone().addScaledVector(side, 0.085), n, foot, 0),
-          s.corner(at.clone().addScaledVector(side, -0.085), n, foot, 0),
+          s.corner(at.clone().addScaledVector(side, 0.078), n, foot, 0),
+          s.corner(at.clone().addScaledVector(side, -0.078), n, foot, 0),
           s.corner(at.clone().addScaledVector(out, 0.3).addScaledVector(up, h), n, tip, 0.1),
         )
       }
@@ -295,16 +296,16 @@ export function nanKinds() {
   const leafy = { mat: leafToon, tile: 60 }
   const tree = { mat: leafyToon, tile: 60 }
   return {
-    near: { ...tree, geo: broadleaf(1, ROUND, 1.1, 0.72, 0.2, [4, 6]), h: 8.6, colors: LEAVES },
-    near2: { ...tree, geo: broadleaf(2, TALLER, 1, 0.72, -0.3, [4, 6]), h: 8.9, colors: LEAVES },
-    mid: { ...tree, tile: 70, shade: false, geo: broadleaf(3, ROUND.slice(0, 3), 1.7, 0.5, 0.1, [3, 5]), h: 8.6, colors: LEAVES },
+    near: { ...tree, geo: broadleaf(1, ROUND, 0.97, 0.83, 0.2, [4, 7]), h: 8.6, colors: LEAVES },
+    near2: { ...tree, geo: broadleaf(2, TALLER, 0.87, 0.84, -0.3, [4, 7]), h: 8.9, colors: LEAVES },
+    mid: { ...tree, tile: 70, shade: false, geo: broadleaf(3, ROUND.slice(0, 3), 1.53, 0.54, 0.1, [3, 5]), h: 8.6, colors: LEAVES },
     tall: {
       ...tree,
       tile: 100,
       geo: plant([
         ...trunk([[0, -0.4, 0], [0.2, 4, 0.1], [-0.1, 8, 0], [0.1, 11.4, 0.1]], 0.5, 0.26, PALE_BARK, 6),
         ...([[2.4, 11.2, 0.8], [-2.2, 11.4, -1], [0.4, 11.6, 2]] as V3[]).map((p) => limb([0, 9.6, 0], p, 0.2, 0.09, PALE_BARK, 5)),
-        crown([{ at: [0, 12.6, 0], r: 2.7, s: [1.3, 0.62, 1.3] }, { at: [2.7, 11.5, 0.9], r: 2.1, s: [1.1, 0.6, 1.1] }, { at: [-2.4, 11.7, -1.2], r: 2.1, s: [1.1, 0.6, 1.1] }], { leaf: 1.7, seed: 5, cover: 0.5, core: [3, 5], sway: 0.09 }),
+        crown([{ at: [0, 12.6, 0], r: 2.7, s: [1.3, 0.62, 1.3] }, { at: [2.7, 11.5, 0.9], r: 2.1, s: [1.1, 0.6, 1.1] }, { at: [-2.4, 11.7, -1.2], r: 2.1, s: [1.1, 0.6, 1.1] }], { leaf: 1.53, seed: 5, cover: 0.54, core: [3, 5], sway: 0.09 }),
       ]),
       h: 14.5,
       shade: false,
@@ -315,7 +316,7 @@ export function nanKinds() {
     palm: { ...leafy, tile: 100, geo: palm(), h: 11, colors: ['#66A04A', '#74AC50', '#5C9848'] },
     shrub: { ...tree, shade: false, geo: bush(30), h: 1.8, colors: ['#5B9A4A', '#4A8A48', '#6CA84E', '#3F7E4C'] },
     fern: { ...leafy, geo: fern(), h: 0.9, colors: ['#6CAC4A', '#5C9C48', '#7CB852'], shade: false },
-    tuft: { ...leafy, tile: 50, geo: tuft(5, 4).scale(1.35, 1, 1.35), h: 1, colors: ['#FFFFFF'], shade: false },
+    tuft: { ...leafy, tile: 50, geo: tuft(5, 5).scale(1.23, 1, 1.23), h: 1, colors: ['#FFFFFF'], shade: false },
     canopy: { geo: lumps([{ r: 2.8, at: [0, 6.6, 0], s: [1.2, 0.85, 1.15], seg: [7, 5] }, { r: 2.3, at: [2.1, 5.5, 0.6], s: [1, 0.85, 1], seg: [6, 4] }, { r: 2.3, at: [-1.8, 5.6, -0.9], s: [1, 0.85, 1], seg: [6, 4] }], 40), h: 8.6, colors: LEAVES, mat: canopyToon, tile: 100, shade: false },
     far: { geo: lumps([{ r: 4.2, at: [0, 6.4, 0], s: [1.25, 0.8, 1.2], seg: [7, 5] }, { r: 3.2, at: [3.4, 5.2, 1], s: [1, 0.8, 1], seg: [6, 4] }], 50), h: 9.5, colors: LEAVES, mat: canopyToon, shade: false },
   } satisfies Record<string, PlantKind>
