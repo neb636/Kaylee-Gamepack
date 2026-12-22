@@ -1,7 +1,0 @@
-{
-  "title": "A smaller Keychain CLI",
-  "checkIn": "fix",
-  "kaylee": "You can still check, update and remove keys. The one-time import and cleanup commands are gone, along with the code that searched worktrees and deleted .env files. Your saved keys stay in place.",
-  "questions": [],
-  "scenes": false
-}
