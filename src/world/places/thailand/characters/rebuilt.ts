@@ -1,4 +1,4 @@
-// What a rebuilt toy's rig is put together from (Mom: mom-model.ts; docs/3d-models.md, "Mom"): the pivots in its GLBs, the
+// What a rebuilt toy's rig is put together from (Mom: mom-model.ts, Kaylee: kaylee-model.ts; docs/3d-models.md): the pivots in its GLBs, the
 // smooth one-color pieces that hang on them, colored here, and a smile drawn on the face.
 import { CatmullRomCurve3, Group, Mesh, Raycaster, SphereGeometry, TubeGeometry, Vector3, type BufferGeometry } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'

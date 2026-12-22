@@ -1,4 +1,4 @@
-// The eyes every code-built character has (2026-12-10): painted the way the modelled Kaylee's and Mom's are, and laid
+// The eyes every code-built character has (2026-12-10): painted the way the first modelled Kaylee's and Mom's were, and laid
 // flat on the face instead of an ink bead stuck on it.
 //
 // The look, measured off the modelled Kaylee's eye: a round eye a little taller than wide; a big round iris pushed
@@ -631,7 +631,7 @@ const plumpLash = (A: number) => (deg: number, dx: number, dy: number, r0: numbe
 }
 
 export const TOY_EYES: Record<'vinyl' | 'doll', ToyEye> = {
-  // Mom's, measured off the eyes baked on her first Tripo model: a thin brown lid and three lashes fanned out.
+  // Mom's, measured off the eyes baked on her first model: a thin brown lid and three lashes fanned out.
   vinyl: {
     width: 1.01, iris: 0.93, squash: 0.9, irisAt: 0.02,
     lid: 0.13, round: [[-22, 0], [5, 0.55], [40, 0.95], [75, 1], [105, 0.8], [140, 0.3], [175, 0]],
@@ -639,7 +639,7 @@ export const TOY_EYES: Record<'vinyl' | 'doll', ToyEye> = {
     lashes: (A) => [plumpLash(A)(27, -0.42, 0.1, 0.15), plumpLash(A)(42, -0.48, 0.3, 0.17), plumpLash(A)(58, -0.4, 0.3, 0.15)],
     shine: [0.33, 0.36, 0.265], shade: [1.25, 0.58, -0.75, 0.85],
   },
-  // Kaylee's, measured off the ones on her Tripo model: a tall oval iris as high as the eye, tucked under a lid twice as
+  // Kaylee's, measured off the ones on her first model: a tall oval iris as high as the eye, tucked under a lid twice as
   // heavy, dark all over with a warm glow along the bottom, one shine high up, and three short flicks at the outer end.
   doll: {
     width: 0.967, iris: 0.985, squash: 0.78, irisAt: 0.01,

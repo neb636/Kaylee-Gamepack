@@ -1,13 +1,23 @@
 # What the rebuilt toys' scripts share (dad-*.py, mom-*.py, kaylee-*.py): curves, smooth surfaces and
-# exact cuts, limbs, and one-color pieces (docs/3d-models.md, "Dad", "Mom" and "Kaylee, rebuilt").
-# `light`: the same shape in fewer triangles (Dad's and Mom's, who are in every scene).
-import math, os
+# exact cuts, limbs, and one-color pieces (docs/3d-models.md, "Dad", "Mom" and "Kaylee").
+# `light`: the same shape in fewer triangles (all three are in every scene).
+import math, os, subprocess, tempfile
 import bpy
 import numpy as np
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCES = os.path.join(REPO, 'art/source/models')
 MODELS = os.path.join(REPO, 'src/world/places/thailand/characters/models')
+
+
+def open_first_kaylee():
+    """Opens the first Kaylee (the Tripo model her pieces are traced from). She isn't in the repo any more, only in its
+    history: this is her .blend's git blob."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, 'kaylee-rig.blend')
+        with open(path, 'wb') as out:
+            subprocess.run(['git', '-C', REPO, 'cat-file', 'blob', 'af065be0a35aecda20288c8de02bfd733a61000b'], stdout=out, check=True)
+        bpy.ops.wm.open_mainfile(filepath=path, load_ui=False)
 
 
 def unit(v):

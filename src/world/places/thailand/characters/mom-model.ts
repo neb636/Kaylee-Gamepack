@@ -76,7 +76,7 @@ const RIM = { x: 0.077, y: 0.129, rx: 0.057, ry: 0.057, lift: 0.007, wire: 0.004
 /** The middle of her right hoof from the shoulder pivot (model meters, three.js axes; the left is mirrored): her arms
  *  hang 47° out. */
 const HOOF: V3 = [0.137, -0.125, 0.011]
-/** How far each arm's swing plane turns forward (model.ts swingForward): her hair is about as wide as her reach. */
+/** How far each arm's swing plane turns forward (like Kaylee's swingForward, kaylee-model.ts): her hair is about as wide as her reach. */
 const ARM_TILT = 2.0
 
 const qTurn = new Quaternion()
@@ -90,7 +90,7 @@ const yAxis = new Vector3(0, 1, 0)
  *  a phone held up) and `rotation.z` raises it out to the side (a wave, a stretch). Her hair is as wide as her reach,
  *  so an arm raised out to the side would go up inside it: the more an arm is raised out to the side (rather than
  *  forward), the more its swing plane turns forward by up to `tilt`, so a wave comes up in front of her. A pure reach
- *  forward stays forward (model.ts swingForward turns every pose, so a reach went back into her body). The rest pose
+ *  forward stays forward (Kaylee's swingForward turns every pose, so a reach went back into her body). The rest pose
  *  is unchanged. `s` is -1 for the left arm, 1 for the right. */
 function reachForward(arm: Object3D, s: -1 | 1, tilt: number) {
   arm.updateMatrix = function (this: Object3D) {

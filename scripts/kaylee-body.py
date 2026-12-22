@@ -1,10 +1,10 @@
-# Kaylee's body rebuilt by hand (docs/3d-models.md, "Kaylee, rebuilt"): smooth pieces in the old body's measurements,
+# Kaylee's body rebuilt by hand (docs/3d-models.md, "Kaylee"): smooth pieces in the old body's measurements,
 # one piece per color and no texture. Headless, from the repo:
 #
 #   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/kaylee-body.py
 #
-# Reads art/source/models/kaylee/kaylee-rig.blend and writes kaylee-body.blend beside it and the lab's
-# characters/models/kaylee-body.glb. The colors are in characters/kaylee-rebuilt.ts. Every pivot is where the old model has
+# Traces the tail of the first Kaylee (toy_shapes.py gets her from git's history) and writes
+# art/source/models/kaylee/kaylee-body.blend and characters/models/kaylee-body.glb. The colors are in characters/kaylee-model.ts. Every pivot is where the old model has
 # it, so she walks, sits and waves as before. Model meters, Blender axes: z up, the face toward -y. Her +x pieces are
 # drawn, the others mirrored.
 import math, os, sys
@@ -13,7 +13,7 @@ import numpy as np
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from toy_shapes import SOURCES, Arm, around, clip, empty, fewer, grid, join, leg, melt, piece, save, slope, smooth, solid, spline, surface, tilted, tube, unit, volume
+from toy_shapes import Arm, around, clip, empty, fewer, grid, join, leg, melt, open_first_kaylee, piece, save, slope, smooth, solid, spline, surface, tilted, tube, unit, volume
 
 LILAC, CREAM, LIGHT, DEEP, PURPLE, BROWN = '#B48CF0', '#FBE3DC', '#FB92CE', '#F373B9', '#8A46B4', '#63371C'
 
@@ -64,7 +64,7 @@ LEG = [
 HOOF = (0.040, 0.071)  # how high the hoof comes at the back and at the toes
 TAIL_SOFT = 0.0062
 
-bpy.ops.wm.open_mainfile(filepath=os.path.join(SOURCES, 'kaylee', 'kaylee-rig.blend'), load_ui=False)
+open_first_kaylee()
 OLD_TAIL = solid('tail_mesh')
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o)
@@ -199,7 +199,7 @@ piece('body_neck', *grid(np.array([np.stack([wide * k * np.sin(a), at - deep * k
 arm = Arm(SHOULDER, REST, ARM, ARM_END, lambda a: 0.1500 + 0.0020 * np.cos(a) - 0.0020 * np.sin(a), LIP, True, light=True)
 both('arm_skin', ARMS, *arm.skin(), LILAC)
 both('arm_hoof', ARMS, *arm.hoof(), PURPLE)
-skin, foot = leg(LEG, HOOF, LIP)
+skin, foot = leg(LEG, HOOF, LIP, light=True)
 both('leg_skin', LEGS, *skin, LILAC)
 both('leg_hoof', LEGS, *foot, PURPLE)
 
@@ -207,6 +207,6 @@ both('leg_hoof', LEGS, *foot, PURPLE)
 low, size = np.array([-0.0350, -0.0650, 0.0450]), np.array([68, 48, 49])
 swish = volume(OLD_TAIL, low, size, TAIL_SOFT)
 v, f, n = surface(swish, low + 0.0101, low + 0.005 * (size - 1) - 0.0101, 0.0056)
-piece('tail_swish', *fewer(v, f, swish, 0.4)[:2], BROWN, TAILS, None)
+piece('tail_swish', *fewer(v, f, swish, 0.25)[:2], BROWN, TAILS, None)
 
 save('kaylee', 'kaylee-body')

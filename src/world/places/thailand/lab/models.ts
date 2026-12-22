@@ -1,19 +1,17 @@
 // The modelled characters' GLBs in the character lab (Kaylee, Mom and Dad: characters/glb.ts), for the lab inside
 // DimSum (M5): when one changes on disk (an agent's turn), the lab loads it again past every cache and keeps the character
 // as it showed them, so the old and the new can stand side by side. Only the lab calls this, and only framed.
-import type { Mesh, Texture } from 'three'
+import type { Mesh } from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { GlbModel } from '../characters/glb'
 import { dadBodyGlb, dadHeadGlb } from '../characters/dad-glb'
-import { kayleeBodyGlb, kayleeHeadGlb } from '../characters/kaylee-rebuilt'
+import { kayleeBodyGlb, kayleeHeadGlb } from '../characters/kaylee-glb'
 import { momBodyGlb, momHeadGlb } from '../characters/mom-glb'
-import { forgetTexture, kayleeGlb } from '../characters/model'
 
 const DIR = 'src/world/places/thailand/characters/models'
 /** By cast id: the GLBs they're made of and their files in the repo. */
 export const MODELS: Record<string, { glb: GlbModel; file: string }[]> = {
-  kaylee: [{ glb: kayleeGlb, file: `${DIR}/kaylee.glb` }],
-  'kaylee-rebuilt': [{ glb: kayleeHeadGlb, file: `${DIR}/kaylee-head.glb` }, { glb: kayleeBodyGlb, file: `${DIR}/kaylee-body.glb` }],
+  kaylee: [{ glb: kayleeHeadGlb, file: `${DIR}/kaylee-head.glb` }, { glb: kayleeBodyGlb, file: `${DIR}/kaylee-body.glb` }],
   ji: [{ glb: momHeadGlb, file: `${DIR}/mom-head.glb` }, { glb: momBodyGlb, file: `${DIR}/mom-body.glb` }],
   nick: [{ glb: dadHeadGlb, file: `${DIR}/dad-head.glb` }, { glb: dadBodyGlb, file: `${DIR}/dad-body.glb` }],
 }
@@ -74,21 +72,13 @@ export async function reloadModel(id: string, shown: Shown[] | undefined): Promi
 }
 
 /**
- * Frees a model no rig shows any more (a before replaced or hidden): its textures, the toon materials made for them
- * (model.ts keeps one per texture) and its geometry. Change after change would otherwise keep every one.
+ * Frees a model no rig shows any more (a before replaced or hidden): its geometry and the materials it came with. Change after change would otherwise keep every one.
  */
 export function releaseModel(gltf: GLTF) {
   gltf.scene.traverse((o) => {
     const mesh = o as Mesh
     if (!mesh.isMesh) return
     mesh.geometry.dispose()
-    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
-      const map = (m as { map?: Texture | null }).map
-      if (map) {
-        forgetTexture(map)
-        map.dispose()
-      }
-      m.dispose()
-    }
+    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) m.dispose()
   })
 }

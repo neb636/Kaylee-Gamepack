@@ -1,6 +1,6 @@
 # Modelled 3D characters (Tripo → Blender → the rig)
 
-Kaylee (`characters/model.ts`), Mom (`characters/mom-model.ts`) and Dad (`characters/dad-model.ts`) are modelled vinyl
+Kaylee (`characters/kaylee-model.ts`), Mom (`characters/mom-model.ts`) and Dad (`characters/dad-model.ts`) are modelled vinyl
 toys. Everyone else is code-built
 (`docs/characters.md`), which costs no credits; sculpting a code-built head is often enough. A modelled character must
 plug into the **same `Rig`** (body, head, arms, legs, tail, eyes, mouth on their own pivots) so every walk, wave, wai,
@@ -12,20 +12,13 @@ it and it's in the game, its final source goes in this repo, and a later redesig
 
 | `art/source/models/<id>/` (`kaylee`, `mom`, `dad`) | |
 |---|---|
-| `<id>-rig.blend` | The final rig only: no candidates, cameras or old pieces |
-| `<id>-texture.jpg` / `.png` | Its texture, which the `.blend` reads from beside it (paint on this file) |
-| `<id>-head.blend`, `<id>-body.blend` | Dad and Mom: what their scripts wrote (see Dad and Mom, below). Their `-rig.blend` is the Tripo model the scripts trace, not the game's |
+| `<id>-head.blend`, `<id>-body.blend` | What the character's two scripts wrote: the source of the game's GLBs |
+| `<id>-rig.blend`, `<id>-texture.jpg` / `.png` | Dad and Mom: the Tripo model their scripts trace, not the game's. (Kaylee's is only in git's history: `open_first_kaylee` in `scripts/toy_shapes.py`) |
 
 This repo is public: family photos (`photos/family/<id>/`) never come here, nor packed inside a `.blend`.
 
-**To tweak one:** edit the `.blend` or the texture, then export (the settings are in the script):
-
-```
-/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/export-model.py -- <id>
-```
-
-This is Kaylee. Dad and Mom come from two scripts each (see Dad and Mom, below). Then QA as in step 5. Commit the source and the GLB
-together.
+**To tweak one:** change the numbers in its two scripts (`scripts/<kaylee|mom|dad>-<head|body>.py`, below) and run them, or
+its colors in `characters/`. Then QA as in step 5. Commit the source and the GLB together.
 
 ## 1. The concept picture (Codex image gen, one image at a time)
 
@@ -79,32 +72,25 @@ The family moves by code turning rigid pivots, so cut the mesh into pieces inste
 3. **Pivots as empties** with meshes parented under them: `root` (at the feet) → `body` → `head` @ neck (hair, face,
    ears; `eyes` @ eye center), `armL`/`armR` @ shoulders (three.js −x / +x), `legL`/`legR` @ hips, `tail` @ root.
 4. Test a pose and render it.
-5. Export GLB with `scripts/export-model.py` (+Y up, the rig only, no animations, JPEG quality 92, or the texture grows
-   to PNG). A new character: add its id to the script once its source is in `art/source/models/`.
+5. Export GLB (+Y up, the rig only, no animations), then rebuild it in smooth one-color pieces like Dad, Mom and Kaylee
+   (below): the Tripo mesh itself never goes in the game.
 6. **Check the colors against the concept picture.** Tripo paints darker and stronger than the picture. Shift the texture's
    color families to colors measured on the picture, not the material or the lights, which every toy shares. The game's
    light mutes a color, so go a little richer than the picture, and judge it in a scene, not as swatches.
 
 ## 5. Into the game
 
-- The GLB goes in `places/thailand/characters/models/` and loads lazily (`kayleeModel()`/`kayleeReady()`,
+- The GLB goes in `places/thailand/characters/models/` and loads lazily (`kayleeReady()`,
   `dadReady()`, `momReady()`; never from `meta.ts`/`sections.ts`). Thailand's `Place.tsx` waits for all three before any
   scene builds. There's no code-built fallback.
-- **Look** (Kaylee): her texture on a `MeshToonMaterial` with `toonGradient()`; the highlight's hull per piece
-  via `glowPieces` (a **smoothed hull** for scanned-looking meshes; none on the cut caps).
-- **What it's made of** (Dad, Mom and the rebuilt Kaylee): `characters/finish.ts`. Cloth gets a faint weave (a knitted tee, twill
+- **What it's made of** (Dad, Mom and Kaylee): `characters/finish.ts`. Cloth gets a faint weave (a knitted tee, twill
   shorts and dresses); skin, hooves, horn and hair are plain **matte**. Don't add a shine: it made them look like plastic.
-- **Caps on cut limbs:** give their faces one point of the texture each. Left alone, their UVs smear across the whole
-  atlas and spoil any bake or repaint.
 - **Walking.** Keep the hip pivots for sitting and kicks. Clone each moving leg's geometry per actor before
   binding it to the gait. The walk updates positions and normals on that copy, including the highlight.
   Keep static meshes shared. Check that another copy stays still while the first one runs.
-- **Blink and mouth.** On a painted face, `model-face.ts` covers the baked ink and traces curved eye
-  surfaces at the original sockets. Use `bindLids` to control a model's own eyelids when it has them.
-  `FaceLife` drives the gaze, brow poses and projected lips. Keep the highlight off the sockets
-  (`glowPieces`' `onCut`), or it draws heavy lashes.
-  Dad and Mom have no painted face: they wear the eyes every code-built animal has (`eyes.ts`). Mom's are the `vinyl`
-  style, traced off the eyes baked on her first model.
+- **Blink and mouth.** `FaceLife` drives the gaze, brow poses and projected lips. All three wear the eyes every code-built
+  animal has (`eyes.ts`). Mom's are the `vinyl` style and Kaylee's the `doll` style, each traced off the eyes baked on her
+  first model. The eyes are see-through decals: give them `renderOrder = -0.5`, or they shine through a windshield.
 - **Arms:** big hair hides arms raised to the side, so the swing plane tilts forward (`ARM_TILT`). Check a new model's
   arms in the poses the scenes actually use (a reach forward, a wave), not only the lab's buttons.
 - **Glasses go on the face:** trace the rims on the face mesh (rays, pushed out along the normal), no arms.
@@ -166,11 +152,13 @@ and a GLB for the game. Change the numbers at a script's top, not the `.blend`:
 - **Color, eyes and smile:** at the top of `characters/mom-model.ts`. Her blush (`BLUSH`) is worked out like Dad's. Her
   glasses are traced on her face there too (`RIM`).
 
-## Kaylee, rebuilt (on trial)
+## Kaylee: smooth pieces too
 
-`#/world/characters/kaylee-rebuilt` is Kaylee made the same way. Only the lab builds her. The game still uses the Tripo one.
+Kaylee is made the same way, about 65,000 triangles. `characters/kaylee-model.ts` is her rig; her GLBs load in
+`kaylee-glb.ts`.
 
-`scripts/kaylee-head.py` and `scripts/kaylee-body.py` each write a `.blend` beside the old source and the lab's GLB:
+`scripts/kaylee-head.py` and `scripts/kaylee-body.py` trace the first Kaylee (the Tripo model, only in git's history now) and
+each write a `.blend` and a GLB for the game:
 
 `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/kaylee-<head|body>.py`
 
@@ -182,14 +170,13 @@ and a GLB for the game. Change the numbers at a script's top, not the `.blend`:
   traced hair is sunk under them, starting a little way in from the outer seams: sink it right at a seam and its edge shows
   as a sawtooth.
 - **Dress:** one surface from the hem to the sleeves, cut into its stripes at `STRIPES`. Her sleeves bend with her arms:
-  `bendSleeves` (`characters/kaylee-rebuilt.ts`) makes the dress a skin over her body and both arms. A sleeve that stays
+  `bendSleeves` (`characters/kaylee-model.ts`) makes the dress a skin over her body and both arms. A sleeve that stays
   put is left empty when she reaches forward.
 - **Linings:** a hem or cuff is an open ring, so tell `piece` which way it faces (`forward=(0, 0, -1)`). Guessed, it came out
   inside out, and from a low camera you could see through it.
-- **Color, eyes and smile:** `characters/kaylee-rebuilt.ts`. Her eyes are the `doll` style in `eyes.ts` (`TOY_EYES`), measured
-  off the old ones like Mom's `vinyl`. Her paint pots work: `painter` moves each point's color the
-  way the texture's recolor does. The pieces keep the old names' beginnings (`hair`, `body`, `arm`...), because the pots
-  and the wardrobe go by them.
+- **Color, eyes and smile:** `characters/kaylee-model.ts`. Her eyes are the `doll` style in `eyes.ts` (`TOY_EYES`), measured
+  off the old ones like Mom's `vinyl`. Her paint pots work: `painter` recolors each point
+  whose hue is in the pot's band. The names' beginnings (`hair`, `body`, `arm`...) say which pots a piece takes (`bandsOf`).
 
-For the wai, `waiHands` in `model.ts` turns each hoof toward the middle of her chest in the shoulder's
+For the wai, `waiHands` in `kaylee-model.ts` turns each hoof toward the middle of her chest in the shoulder's
 tilted frame. Check the pose with and without a hat from the front and side (`?pose=wai&yaw=45`).

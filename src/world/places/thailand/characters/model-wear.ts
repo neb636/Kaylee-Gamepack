@@ -1,4 +1,4 @@
-// What the modelled Kaylee (model.ts) wears: the same sun hat, sunglasses, scrubs, apron, gloves... as the code-built
+// What the modelled Kaylee (kaylee-model.ts) wears: the same sun hat, sunglasses, scrubs, apron, gloves... as the code-built
 // one, fitted to her shape. Her head is a wide bob of hair over a smaller face, her dress a narrow cone, her arms thin
 // and hanging out at 47°, and her legs on their own hip pivots, so the code-built sizes (animal.ts's Frame, in
 // fractions of a round head and a capsule torso) land in the wrong places: glasses on her bangs, floaties on her tummy.
@@ -6,7 +6,7 @@
 // Hats and sunglasses reuse animal.ts's recipes with a Frame measured on her (the hair dome for hats, the face for the
 // glasses). Clothes and the things on her arms and legs are built here around her measured shape.
 //
-// Her numbers (meters, from kaylee.glb): head pivot at the neck (0, 0.44, 0.04); the face a sphere of 0.24 around her
+// Her numbers (meters, measured on her model): head pivot at the neck (0, 0.44, 0.04); the face a sphere of 0.24 around her
 // eyes (head-local y 0.148, center z -0.02), the hair a dome of 0.30 (y 0.18, z -0.04); the dress centered at z 0.045,
 // shoulders at y 0.46, hem at 0.19; arms from (±0.11, 0.40, 0.04), hoof 0.184 out at 0.818 rad from straight down;
 // legs from hips at (±0.072, 0.16, 0.03), hooves below y 0.07.
@@ -105,7 +105,7 @@ export const trousers = (side: number, color: string, length: number) =>
 /** Groups for whatever has parts, with her line. */
 export const group = (main: Parts, plain: Parts, bag: Bag) => (main.length || plain.length ? solidMix(main, plain, bag) : null)
 
-/** The arms swing in a frame turned forward (model.ts's ARM_TILT): what rides on them turns back into the arm's own. */
+/** The arms swing in a frame turned forward (kaylee-model.ts's ARM_TILT): what rides on them turns back into the arm's own. */
 export function onArm(g: Group | null, s: number, tilt: number) {
   if (!g) return null
   const holder = new Group()
@@ -136,7 +136,7 @@ function scrubCap(bag: Bag) {
 }
 
 /** How far her hair reaches out from the headband's center, every 15° round from the front toward her left (+x), in
- *  the band's tipped plane (measured on kaylee.glb, the braid and streaks included). Not round: furthest at the front
+ *  the band's tipped plane (measured on her model, the braid and streaks included). Not round: furthest at the front
  *  where her bangs and the pink lock stand out, small at the back. */
 export const BAND_R = [0.306, 0.307, 0.302, 0.286, 0.273, 0.267, 0.26, 0.247, 0.244, 0.241, 0.22, 0.209, 0.205, 0.21, 0.22, 0.241, 0.244, 0.248, 0.26, 0.268, 0.29, 0.306, 0.302, 0.308]
 

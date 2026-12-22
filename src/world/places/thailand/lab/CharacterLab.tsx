@@ -22,9 +22,8 @@ import { COMPOSER, LAB_EVENTS, LAB_METHODS, type LabTurn, type RunResult, type S
 import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { stopSpeaking, useTimers } from '../../../../sdk'
 import type { Wearable } from '../characters/looks'
-import { kayleeReady } from '../characters/model'
+import { kayleeReady } from '../characters/kaylee-glb'
 import { dadReady } from '../characters/dad-glb'
-import { kayleeRebuiltReady } from '../characters/kaylee-rebuilt'
 import { momReady } from '../characters/mom-glb'
 import type { Pose } from '../characters/types'
 import { EXPRESSIONS } from '../../../engine3d/characters/expressions'
@@ -167,7 +166,6 @@ export default function CharacterLab({ id, params = {} }: { id?: string; params?
   use(kayleeReady())
   use(momReady())
   use(dadReady())
-  use(kayleeRebuiltReady())
   const [view, setView] = useState(() => fromLink(id, params))
   const [filter, setFilterState] = useState(() => filterFromLink(params))
   const [mode, setMode] = useState<RenderMode>('webgl')
