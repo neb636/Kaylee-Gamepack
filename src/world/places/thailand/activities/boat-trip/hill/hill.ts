@@ -406,10 +406,10 @@ export class HillTerrace extends Stage {
   }
 
   /** The spot in the sky under a point on the screen (below the horizon: the horizon). */
-  private spotAt(x: number, y: number): Spot {
+  private spotAt(x: number, y: number, floor = 0.5): Spot {
     this.ray.setFromCamera(this.ndc(x, y), this.rig.camera)
     const s = spotOf(this.ray.ray.direction)
-    return { az: s.az, el: Math.max(0.5, s.el) }
+    return { az: s.az, el: Math.max(floor, s.el) }
   }
   private get lift() {
     return IS_MOUSE ? 0 : HILL.lift
@@ -422,7 +422,7 @@ export class HillTerrace extends Stage {
     if (what?.startsWith('dip:')) return this.choose(what.slice(4) as Dip)
     if (what === 'sun') {
       this.finger.mode = 'sun'
-      this.finger.off = this.sky.sunEl - this.spotAt(x, y).el
+      this.finger.off = this.sky.sunEl - this.spotAt(x, y, -90).el
       return
     }
     // The open sky (or the bay): paint from the first touch. On a thing: a tap pokes it, a drag paints.
@@ -436,7 +436,7 @@ export class HillTerrace extends Stage {
     f.y = y
     this.lastTouch = this.time
     if (f.mode === 'sun') {
-      this.sky.sunEl = clamp(this.spotAt(x, y).el + f.off, SUN.down, SUN.el)
+      this.sky.sunEl = clamp(this.spotAt(x, y, -90).el + f.off, SUN.down, SUN.el)
       if (this.sky.sunEl < 1.2) this.sunDown()
       return
     }
