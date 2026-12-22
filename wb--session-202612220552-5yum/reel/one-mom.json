@@ -1,0 +1,40 @@
+{
+  "kind": "reel",
+  "name": "one-mom",
+  "title": "One mom",
+  "video": "one-mom.mp4",
+  "gif": "one-mom.gif",
+  "seconds": 28,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Thailand boat trip invite",
+      "where": "#/world/thailand/boat-trip/invite",
+      "seconds": 6,
+      "fps": 46.2,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand boat trip sign",
+      "where": "#/world/thailand/boat-trip/sign",
+      "seconds": 5,
+      "fps": 45.9,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand mall trip menu",
+      "where": "#/world/thailand/mall-trip/menu",
+      "seconds": 5,
+      "fps": 42.2,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand boat trip podium",
+      "where": "#/world/thailand/boat-trip/podium",
+      "seconds": 5,
+      "fps": 38.3,
+      "status": "ok"
+    }
+  ]
+}
