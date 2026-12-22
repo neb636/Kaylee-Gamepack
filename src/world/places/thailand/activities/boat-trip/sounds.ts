@@ -13,6 +13,7 @@
 // she pours), the slurp through the straw.
 // Kept synthesized: boings, boinks, pops, boops on toys, giggles and laughs (the characters have voices), the twinkly
 // chimes for stickers and hoops, countdowns, the race's start lights, lap dings, banana slips and splats.
+import { sounds } from '../../../../../sdk'
 import { bed, clip, held, playClip } from '../../../../kit/clips'
 import { cafeSfx } from '../mall-trip/games/cafe/sounds'
 import { sfx } from '../../sfx'
@@ -158,3 +159,36 @@ export const changCafeSfx = {
   squirt: held(c('cafe-squeeze'), cafeSfx.squirt, () => ({ vol: 0.5 }), { linger: 0.5 }),
   slurp: clip(c('cafe-slurp'), cafeSfx.slurp, { vol: 0.6 }),
 }
+
+/** Khaothong Hill: painting plays a little tune (each juice its own sound, higher in the sky a higher note), Pui's
+ *  giggles, sneeze and rain, the cloud animals, the sun going down. */
+const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
+const BRUSH: Record<string, string> = { mango: c('hill-wood'), dragon: c('hill-bell'), pea: c('hill-drop'), lime: c('hill-fizz'), coconut: c('hill-fluff'), star: c('hill-star') }
+const ANIMAL = {
+  whale: clip(c('hill-whale'), sfx.blow, { vol: 0.6, jitter: 0.06 }),
+  bunny: clip(c('hill-bunny'), sfx.squeak, { vol: 0.55, jitter: 0.06 }),
+  elephant: clip(c('chang-squeal'), sfx.squeal, { vol: 0.5, jitter: 0.06 }),
+  chick: clip(c('hill-chick'), sfx.peep, { vol: 0.55, jitter: 0.06 }),
+}
+export const hillSfx = {
+  ...sfx,
+  whoosh,
+  shutter,
+  cheer,
+  toot,
+  brush: (dip: string, step: number) => {
+    if (!playClip(BRUSH[dip] ?? '', { vol: 0.5, rate: 2 ** ((PENTA[Math.max(0, Math.min(10, step))] - 12) / 12) })) sounds.note(step)
+  },
+  animal: (kind: keyof typeof ANIMAL) => ANIMAL[kind](),
+  dip: clip(c('hill-dip'), sfx.plop, { vol: 0.6 }),
+  achoo: clip(c('hill-achoo'), sfx.puff, { vol: 0.8 }),
+  splat: clip(c('hill-splat'), sfx.splat, { vol: 0.7 }),
+  rain: clip(c('hill-rain'), sfx.swish, { vol: 0.6 }),
+  puff: clip(c('hill-puff'), sfx.puff, { vol: 0.6 }),
+  sundown: clip(c('hill-sundown'), sfx.whoosh, { vol: 0.7 }),
+  stretch: clip(c('hill-cheese'), sfx.boing, { vol: 0.6 }),
+  crunch: clip(c('hill-crunch'), sfx.crunch, { vol: 0.6, jitter: 0.08 }),
+  munch: clip(c('hill-crunch'), sfx.munch, { vol: 0.6, jitter: 0.08 }),
+}
+/** Up on the hill: a breeze, birds in the jungle, the sea far below. */
+export const terraceBed = () => bed(c('hill-air'), 0.3)

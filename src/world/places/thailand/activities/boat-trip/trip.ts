@@ -1,5 +1,5 @@
 // The boat trip as a trip (trip/types.ts): Mom, Dad and Kaylee, Aunty Sri's van to the airport, a window seat to Krabi,
-// then the Krabi map (map/), where she picks the elephants or the longtail at the pier. Pure data.
+// then the Krabi map (map/), where she picks the elephants, the longtail at the pier or Khaothong Hill. Pure data.
 import { L } from '../../lines'
 import { PLACES } from '../../trip/outline'
 import type { TripDef } from '../../trip/types'
@@ -33,7 +33,7 @@ export const BOAT_TRIP: TripDef = {
 }
 
 /** Which 3D world each section runs in (one mount each; switching worlds goes behind the boarding pass). */
-export type TripWorld = 'house' | 'airport' | 'plane' | 'map' | 'bay' | 'race' | 'chang'
+export type TripWorld = 'house' | 'airport' | 'plane' | 'map' | 'bay' | 'race' | 'chang' | 'hill'
 export const WORLD_OF: Record<BoatSection, TripWorld> = {
   invite: 'house',
   pack: 'house',
@@ -51,6 +51,10 @@ export const WORLD_OF: Record<BoatSection, TripWorld> = {
   favorites: 'chang',
   lamyai: 'chang',
   splash: 'chang',
+  hill: 'hill',
+  juices: 'hill',
+  clouds: 'hill',
+  stars: 'hill',
   pier: 'bay',
   bay: 'bay',
   village: 'bay',
@@ -71,11 +75,12 @@ export const PASS: { id: BoatSection; icon: string; label: string }[] = [
   { id: 'fly', icon: '✈️', label: 'Fly' },
   { id: 'pier', icon: '🚤', label: 'Boat' },
   { id: 'chang', icon: '🐘', label: 'Elephants' },
+  { id: 'hill', icon: '🌅', label: 'Sunset' },
   { id: 'home', icon: '🏠', label: 'Home' },
 ]
-/** Krabi's two places, done in either order (the `been` param): the boarding pass's leg for each. */
-export type Been = 'chang' | 'bay'
-export const BEEN: Been[] = ['chang', 'bay']
-export const LEG_OF_BEEN: Record<Been, BoatSection> = { chang: 'chang', bay: 'pier' }
+/** Krabi's places, done in any order (the `been` param): the boarding pass's leg for each. */
+export type Been = 'chang' | 'bay' | 'hill'
+export const BEEN: Been[] = ['chang', 'bay', 'hill']
+export const LEG_OF_BEEN: Record<Been, BoatSection> = { chang: 'chang', bay: 'pier', hill: 'hill' }
 /** A punch on the boarding pass for the leg a section belongs to (home's is never punched: the stamp is its end). */
 export const PUNCH: Partial<Record<BoatSection, BoatSection>> = { pack: 'pack', goodbye: 'goodbye', airport: 'airport', takeoff: 'fly', fly: 'fly', land: 'fly', home: 'home' }

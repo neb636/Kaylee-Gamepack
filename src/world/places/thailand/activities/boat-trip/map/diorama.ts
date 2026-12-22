@@ -229,6 +229,7 @@ export function buildDiorama(bag: Bag): Diorama {
     town: toyAt(PLACES.town.at, townParts(PLACES.town.at, y), PLACES.town.scale),
     chang: toyAt(PLACES.chang.at, changParts(PLACES.chang.at, y), PLACES.chang.scale),
     pier: toyAt(PLACES.pier.at, pierParts(PLACES.pier.at, y), PLACES.pier.scale),
+    hill: toyAt(PLACES.hill.at, hillParts(PLACES.hill.at, y), PLACES.hill.scale),
   } as Record<PlaceId, Group>
   // The runway (flat on the board, not scaled with the terminal).
   root.add(solid(merge(runwayParts(y)), bag))
@@ -532,6 +533,24 @@ function pierParts([px, pz]: XZ, y: Ground): BufferGeometry[] {
   ]
 }
 
+/** Khaothong Hill: a green hill with a cream cliff on the bay's side (west), and the cafe's terrace out over the edge
+ *  with its orange bean bags and a parasol. */
+function hillParts([hx, hz]: XZ, y: Ground): BufferGeometry[] {
+  const g = y(hx, hz)
+  const top = g + 0.15
+  return [
+    P.cyl(0.075, 0.13, 0.16, '#6CC36F', { at: [hx, g + 0.07, hz] }, 18),
+    P.sphere(0.08, '#7FD27C', { at: [hx, g + 0.145, hz], scale: [1.02, 0.35, 1.02] }, 16),
+    P.sphere(0.06, '#F3E3CC', { at: [hx - 0.07, g + 0.07, hz + 0.02], scale: [0.7, 1.3, 1] }, 12),
+    ...[[0.07, 0.05], [0.05, -0.07], [0.09, -0.02]].map(([dx, dz]) => P.sphere(0.034, '#4FAE63', { at: [hx + dx, g + 0.11, hz + dz] }, 10)),
+    // The terrace, its rail, two bean bags and a parasol.
+    P.rbox(0.11, 0.012, 0.09, 0.004, WOOD, { at: [hx - 0.045, top + 0.02, hz + 0.02] }),
+    P.box(0.004, 0.02, 0.09, WOOD_DARK, { at: [hx - 0.098, top + 0.036, hz + 0.02] }),
+    ...[0, 0.045].map((dz) => P.sphere(0.018, '#F28A3C', { at: [hx - 0.07, top + 0.035, hz + dz], scale: [1, 0.75, 1] }, 10)),
+    ...parasol(hx - 0.015, top + 0.022, hz + 0.025, PAL.pink),
+  ]
+}
+
 /** How high Railay's monkey sits (on top of its tallest cliff). */
 export const MONKEY_Y = 0.5
 
@@ -626,7 +645,7 @@ function planeParts(): BufferGeometry[] {
 }
 
 function buildPin(id: PinId, bag: Bag): Pin {
-  const floor = id === 'bay' ? '#8FEBD8' : id === 'home' ? '#DDF3FF' : '#CDEFB0'
+  const floor = id === 'bay' ? '#8FEBD8' : id === 'home' ? '#DDF3FF' : id === 'hill' ? '#FFD9C2' : '#CDEFB0'
   const pin: Pin = floatingPin(bag, floor, PIN.size)
   const { mini } = pin
   const add = (parts: BufferGeometry[]) => mini.add(solid(merge(parts), bag))
@@ -647,6 +666,13 @@ function buildPin(id: PinId, bag: Bag): Pin {
     mini.add(b)
     const t = tower(-0.045, -0.01, -0.055, 0.3, 1)
     mini.add(solidMix(t.main, t.plain, bag))
+  } else if (id === 'hill') {
+    // A glass of juice with a french fry in it, and a bit of pink sky behind.
+    add([
+      P.sphere(0.05, '#FFB8D2', { at: [-0.055, 0.09, -0.05], scale: [1.3, 0.75, 0.7] }, 12), P.sphere(0.04, '#FFCFE0', { at: [0.0, 0.12, -0.055], scale: [1.2, 0.8, 0.7] }, 12),
+      P.cyl(0.05, 0.04, 0.1, '#FFB43C', { at: [0.01, 0.055, 0.03] }, 18), P.torus(0.05, 0.005, '#FFFFFF', { at: [0.01, 0.107, 0.03], rot: [Math.PI / 2, 0, 0] }),
+      P.rbox(0.022, 0.13, 0.022, 0.005, '#FFE08A', { at: [0.03, 0.135, 0.03], rot: [0, 0.4, -0.3] }),
+    ])
   } else {
     // The plane home, round and round over a puff of cloud.
     add([P.sphere(0.06, '#FFFFFF', { at: [0, 0.05, 0], scale: [1.3, 0.7, 1] }, 10), P.sphere(0.045, '#FFFFFF', { at: [0.07, 0.04, 0.01], scale: [1.2, 0.75, 1] }, 9), P.sphere(0.04, '#F4F1FA', { at: [-0.07, 0.04, -0.01], scale: [1.2, 0.75, 1] }, 9)])

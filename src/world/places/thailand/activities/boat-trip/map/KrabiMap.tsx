@@ -19,12 +19,14 @@ interface Props {
   been: Stop[]
   /** The place she just came back from (its stamp lands; none: every stamp is there already). */
   from?: PlaceId | null
+  /** Her painted sky from Khaothong Hill (it hangs over the hill). */
+  sunset?: string | null
   say: (l: Line) => void
-  onGo: (place: 'chang' | 'pier' | 'airport') => void
+  onGo: (place: 'chang' | 'pier' | 'hill' | 'airport') => void
   onMode?: (mode: RenderMode) => void
 }
 
-export function KrabiMap({ been, from, say, onGo, onMode }: Props) {
+export function KrabiMap({ been, from, sunset, say, onGo, onMode }: Props) {
   const timers = useTimers()
   const [mode, setMode] = useState<RenderMode>('webgl')
   const [key, setKey] = useState(0)
@@ -41,7 +43,7 @@ export function KrabiMap({ been, from, say, onGo, onMode }: Props) {
   ev.current = { say, onGo }
 
   const make = (renderer: WebGLRenderer) => {
-    const w = new MapWorld(renderer, { say: (l) => ev.current.say(l), section: () => {}, done: () => {}, go: (p) => ev.current.onGo(p), revealed: () => setRevealed(true) }, { been, from })
+    const w = new MapWorld(renderer, { say: (l) => ev.current.say(l), section: () => {}, done: () => {}, go: (p) => ev.current.onGo(p), revealed: () => setRevealed(true) }, { been, from, sunset })
     w.setHintElement(hintRef.current)
     return w
   }

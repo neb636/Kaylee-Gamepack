@@ -20,7 +20,7 @@ export type Phase = 'board' | 'drive' | 'swap' | 'beach' | 'docked'
 export type Stop = 'village' | 'cave' | 'race'
 /** The photos that drop into the album by themselves (the `photos` param), and Mom's selfies; Baan Chang's pose photo
  *  at the sign wall (`sign`) and Dad's photo of the splash (`chang`). */
-export type PhotoKind = 'village' | 'hong' | 'nail' | 'selfie' | 'race' | 'sign' | 'chang'
+export type PhotoKind = 'village' | 'hong' | 'nail' | 'selfie' | 'race' | 'sign' | 'chang' | 'hill'
 /** Poses for the Nail Island photo (and Kaylee's tiller, Dad pointing, Mom's selfie arm). */
 export type PoseKind = 'wave' | 'cheer' | 'heart' | 'silly' | 'tiller' | 'point' | 'selfie' | 'broom'
 

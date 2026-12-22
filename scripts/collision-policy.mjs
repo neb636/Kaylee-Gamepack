@@ -25,7 +25,7 @@ const policies = {
   // Terrain, a lane, a field of play or other actors define the play space.
   constrained: 'RinkWorld FloeHop HuddleWorld NarwhalRide PenguinSlide FlyWorld ThroughWorld RaceSlide Golden SkyPodWall',
   // Activity sets with fixed staging, interaction points or movement along a prop.
-  staged: 'Airport Arrive Chang CupGround FireShow HideSeek Lunch MushroomFarm PlaneRide RiceFarm SametSpeedboat Snorkel Sunset CarnivalSnowballs FlashlightStatues GoodbyeWorld ChorusWorld',
+  staged: 'Airport Arrive Chang CupGround FireShow HideSeek Lunch MushroomFarm PlaneRide RiceFarm SametSpeedboat Snorkel Sunset CarnivalSnowballs FlashlightStatues GoodbyeWorld ChorusWorld HillTerrace',
   // Stationary toys, display scenes and maps. No free travel through scenery.
   stationary: 'BubbleBathWorld CafeStage FittingWorld LittleLand MuayThai PizzaTable Salon Sandcastle TeamCabinWorld VetClinic',
   display: 'BangkokMap CanadaMapWorld KrabiMap NanMap PolesGlobe Studio ThaiMapWorld',

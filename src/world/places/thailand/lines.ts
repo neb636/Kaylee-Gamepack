@@ -12,6 +12,7 @@ const by = (voice: string) => (text: string) => ({ text, voice })
 const nick = by('nick')
 const ji = by('ji')
 const lung = by('lung')
+const pui = by('pui')
 const kids = by('kids')
 // Koh Samet's islanders (activities/samet-trip/cast.ts): the gecko fire dancers Tuk and Kae, the jet ski man (an
 // otter), the boat captain (a pelican) and the green taxi's driver (a sun bear).
@@ -435,7 +436,7 @@ export const L = {
     waiting: 'The elephants are waiting.',
     // Sparkle, after a while with nothing done.
     hint: {
-      fork: 'Elephants or the boat? You pick.',
+      fork: 'Elephants, the boat or the hill? You pick.',
       cup: onDevice('Tap the cup to make a drink.', 'Click the cup to make a drink.'),
       milk: 'Pour in the milk.',
       choc: onDevice('Squeeze in the chocolate.', 'Click and hold to squeeze in the chocolate.'),
@@ -453,6 +454,58 @@ export const L = {
       trunk: "An elephant's trunk is its nose and its hand.",
       eat: 'Elephants eat almost all day long.',
       nickname: 'In Thailand, everyone has a fun nickname.',
+    },
+  },
+
+  // Khaothong Hill, the cafe on the cliff in Krabi (the boat trip's `hill` .. `stars`, activities/boat-trip/hill/): she
+  // paints the sunset with a french fry dipped in juice. Pui is a little cloud who lost her color in the rain.
+  hill: {
+    // `hill`, as it opens: Dad at the table.
+    fries: nick('Pizza and french fries!'),
+    // Pui floats down, all grey.
+    grey: pui('The rain washed my color off!'),
+    // Sparkle, if she hasn't started yet (and again when she's stuck).
+    paint: 'Paint Pui with a french fry.',
+    // The fry on Pui.
+    tickle: pui('Ooh, that tickles!'),
+    // All painted, she sneezes juice all over Dad.
+    sneeze: pui('Ah, ah, achoo!'),
+    splat: nick('Hey! I taste mango!'),
+    // Then the sky (and again when she's stuck).
+    sky: 'Now paint the whole sky.',
+    // `juices`: the pink and the blue come out.
+    pink: pui('Ooh! Pink and blue!'),
+    // Two juices meet in the sky.
+    mix: 'Look. The colors mix.',
+    // The blue is on, the lime not yet.
+    lime: 'Now try the lime on the blue.',
+    // Lime on the blue pea flower.
+    purple: ji('Wow! It turned purple!'),
+    // Dad eats her paintbrush (in turn).
+    yum: nick('Yum! Was that your brush?'),
+    oops: nick('Oops! I ate it again!'),
+    crunchy: nick('Mmm! Crunchy colors!'),
+    // `clouds` (and again when she's stuck).
+    coconut: 'Paint a cloud with the coconut milk.',
+    // Her first cloud puffs up into an animal.
+    alive: pui('Look! A new friend!'),
+    // The second one is hungry.
+    beg: pui('They want french fries!'),
+    // `stars`: the sun waits over the sea (and again when she's stuck).
+    sun: 'Pull the sun down into the sea.',
+    // Night (and again when she's stuck).
+    stars: 'Now paint some stars.',
+    // The payoff, and the photo.
+    best: ji('The best sunset ever!'),
+    cheese: ji('Pui, say cheese!'),
+    // Sparkle, after a while with nothing done.
+    hint: {
+      glass: 'Dip your fry in a new color.',
+      go: onDevice('Tap the hill to paint the sky.', 'Click the hill to paint the sky.'),
+    },
+    // The tap-to-hear facts: the photo in the album.
+    facts: {
+      pea: 'Lime turns blue flowers purple.',
     },
   },
 

@@ -14,6 +14,8 @@
 //   pier ... sunset         Phang Nga Bay by longtail boat (bay/bay.ts and its parts): the ribbons, open water, the
 //                           village, the cave and the hong, the Nail Island photo, the sunset ride back; at the pier her
 //                           album opens and a big 🗺️ takes her back to the Krabi map
+//   hill ... stars          Khaothong Hill (hill/hill.ts): a cafe on a cliff over the bay, where she dips a french fry
+//                           in juice and paints the sunset
 //   chang ... splash        Baan Chang Cafe in Krabi (chang/chang.ts, plan: thailand/baan-chang.md (retired; in git history)): the
 //                           songthaew to the entrance and a pose photo at the bamboo sign (🥤 after it), the cafe,
 //                           where she makes her chocolate milk (chang/cafe.ts; a big 🐘 when it's ready), down the
@@ -74,6 +76,8 @@ import { ChangLayer } from './chang/ChangLayer'
 import { CHANG_VIDEO } from './chang/video'
 import { isStraw, type StrawColor } from './chang/layout'
 import { Debug } from './Debug'
+import { HILL_ANCHORS, HillTerrace } from './hill/hill'
+import type { HillSection } from './hill/layout'
 import { KrabiMap } from './map/KrabiMap'
 import type { PlaceId as MapPlace } from './map/layout'
 import { useInnerBack } from '../../../../kit/innerBack'
@@ -94,7 +98,7 @@ interface Progress {
   /** Krabi's places done on this trip (the pier, then 🐘 still to come; cleared at home). */
   been?: Been[]
 }
-const RESUME: BoatSection[] = ['goodbye', 'airport', 'takeoff', 'map', 'chang', 'pier']
+const RESUME: BoatSection[] = ['goodbye', 'airport', 'takeoff', 'map', 'chang', 'pier', 'hill']
 const RESUME_AT: Partial<Record<BoatSection, BoatSection>> = {
   fly: 'takeoff',
   land: 'takeoff',
@@ -113,6 +117,9 @@ const RESUME_AT: Partial<Record<BoatSection, BoatSection>> = {
   podium: 'pier',
   nail: 'pier',
   sunset: 'pier',
+  juices: 'hill',
+  clouds: 'hill',
+  stars: 'hill',
 }
 const DEFAULT_RIBBONS = BOAT_SECTIONS.params.ribbons.default
 /** A comma list from the URL, kept to the values it may have. */
@@ -125,8 +132,8 @@ const GLOWS = Object.keys(ARROW_ICONS)
 const FLIGHT = BOAT_TRIP.legs.find((l) => l.kind === 'fly') as { from: [number, number]; to: [number, number] }
 
 /** The boarding pass's leg for a section (the bay's sections are all the boat, Baan Chang's all the elephants). */
-const legOf = (s: BoatSection) => PUNCH[s] ?? (WORLD_OF[s] === 'bay' ? 'pier' : WORLD_OF[s] === 'chang' ? 'chang' : null)
-/** The legs already punched before `next` (leaving out the one being punched now). Krabi's two places go in either
+const legOf = (s: BoatSection) => PUNCH[s] ?? (WORLD_OF[s] === 'bay' ? 'pier' : WORLD_OF[s] === 'chang' ? 'chang' : WORLD_OF[s] === 'hill' ? 'hill' : null)
+/** The legs already punched before `next` (leaving out the one being punched now). Krabi's places go in any
  *  order, so each counts only once `been` says it's done. */
 function doneBefore(legs: typeof PASS, next: BoatSection, punch: string | null, been: Been[]) {
   // (The Krabi map comes after the way there: everything up to Krabi's places is done.)
@@ -147,6 +154,7 @@ const ANCHORS_OF: Record<TripWorld, typeof BAY_ANCHORS> = {
   bay: BAY_ANCHORS,
   race: RACE_ANCHORS,
   chang: CHANG_ANCHORS,
+  hill: HILL_ANCHORS,
 }
 
 export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () => void }) {
@@ -159,6 +167,8 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
   const first: BoatSection = start ?? 'invite'
   // She has been on the whole trip before (or the link says so): replays go straight to the fun.
   const [replay] = useState(() => flag('replay') === '1' || (saved.trips ?? 0) > 0)
+  /** Her last painted sky from Khaothong Hill (a tiny picture): it hangs over the hill on the Krabi map. */
+  const [sunset, setSunset] = useSaved<string | null>('thailand-hill-sunset', null)
   const [wallPhotos, setWallPhotos] = useWallPhotos()
   // A `packed` link sets what's in the suitcase; otherwise a new packing starts empty and later legs use what she
   // packed last time.
@@ -262,7 +272,7 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
       return
     }
     const world = WORLD_OF[state.current.section]
-    if (world === 'bay' || world === 'chang') enter(state.current.section, params(state.current.packed))
+    if (world === 'bay' || world === 'chang' || world === 'hill') enter(state.current.section, params(state.current.packed))
   }, [ribbons, stops, photos, found, fed, straw, been])
 
   // Someone says something, out loud (Sparkle in the corner shows the words for Dad). Not while the bay is only
@@ -441,14 +451,23 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
     setMapFrom('chang')
     finish('map', 'chang')
   }
+  /** Her sunset is done: back to the Krabi map, where the hill's stamp lands and her sky hangs over it. */
+  const leaveHill = () => {
+    if (state.current.busy) return
+    setOnward(false)
+    setAlbumOpen(false)
+    addBeen('hill')
+    setMapFrom('hill')
+    finish('map', 'hill')
+  }
   /** A place picked on the Krabi map (its pin tapped): that part of the trip, or (the airport) home. */
-  const fromMap = (place: 'chang' | 'pier' | 'airport') => {
+  const fromMap = (place: 'chang' | 'pier' | 'hill' | 'airport') => {
     if (place === 'airport') return endTrip()
     finish(place, null)
   }
-  // Away from the Krabi map (at Baan Chang, in the bay, at the race): the top-left button and the browser's Back go back
+  // Away from the Krabi map (at Baan Chang, in the bay, at the race, up on the hill): the top-left button and the browser's Back go back
   // to the map, not off to the Thailand map. (Not on the way there or at home.)
-  const awayFromMap = mode === 'webgl' && (mount.world === 'bay' || mount.world === 'chang' || mount.world === 'race') && !prep.current
+  const awayFromMap = mode === 'webgl' && (mount.world === 'bay' || mount.world === 'chang' || mount.world === 'race' || mount.world === 'hill') && !prep.current
   const backToMap = () => {
     if (state.current.busy) return
     sounds.pop()
@@ -561,6 +580,23 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
         state.current.straw,
       )
     }
+    else if (world === 'hill') {
+      setOnward(false)
+      w = new HillTerrace(
+        renderer,
+        {
+          ...leg,
+          ready: setOnward,
+          painted: setSunset,
+          photo: (src) => {
+            addPhoto('hill', src)
+            setDrops((d) => [...d, { key: performance.now(), src }])
+          },
+        },
+        s as HillSection,
+        items,
+      )
+    }
     else if (world === 'race') {
       const st = state.current
       // A link's `lap` counts for the first race only (a rematch starts at lap 1).
@@ -632,7 +668,7 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#A8DCFF', overflow: 'clip' }}>
       {mount.world === 'map' ? (
-        <KrabiMap key={mount.key} been={been} from={mapFrom} say={say} onGo={fromMap} onMode={setMode} />
+        <KrabiMap key={mount.key} been={been} sunset={sunset} from={mapFrom} say={say} onGo={fromMap} onMode={setMode} />
       ) : (
       <View3D
         key={mount.key}
@@ -700,7 +736,7 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
       )}
       {mount.world === 'chang' && mode === 'webgl' && <PoseButtons show={section === 'sign' && !pass && !albumOpen} onPose={(p) => (worldRef.current as Chang | null)?.pose(p)} />}
       {/* (At Baan Chang the album shows where photos are taken: the sign and the splash.) */}
-      {(mount.world === 'bay' || (mount.world === 'chang' && (section === 'sign' || section === 'splash'))) && mode === 'webgl' && (
+      {(mount.world === 'bay' || (mount.world === 'chang' && (section === 'sign' || section === 'splash')) || (mount.world === 'hill' && section === 'stars' && photos.some((p) => p.kind === 'hill'))) && mode === 'webgl' && (
         <>
           {mount.world === 'bay' && <PoseButtons show={landed && !pass && !albumOpen} onPose={(p) => (worldRef.current as Bay | null)?.pose(p)} />}
           <Album
@@ -726,7 +762,7 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
           ))}
         </>
       )}
-      {(mount.world === 'bay' || mount.world === 'race' || mount.world === 'chang') &&
+      {(mount.world === 'bay' || mount.world === 'race' || mount.world === 'chang' || mount.world === 'hill') &&
         mode === 'webgl' &&
         drops.map((d) => (
           <PhotoDrop
@@ -786,6 +822,7 @@ export function BoatTrip({ onExit, onDone }: { onExit: () => void; onDone: () =>
       {mount.world === 'chang' && mode === 'webgl' && (
         <ChangLayer section={section} ready={onward && !pass && !changVideo} onOnward={() => (worldRef.current as Chang | null)?.onward()} onMap={() => setChangVideo(true)} />
       )}
+      {mount.world === 'hill' && mode === 'webgl' && <ChangLayer section={section} ready={onward && !pass && !albumOpen} onOnward={() => (worldRef.current as HillTerrace | null)?.onward()} onMap={leaveHill} />}
       {/* The end of Baan Chang: real elephants on video (skippable: ⏭ then the way she picked), then the way on. */}
       {changVideo && (
         <VideoBreak

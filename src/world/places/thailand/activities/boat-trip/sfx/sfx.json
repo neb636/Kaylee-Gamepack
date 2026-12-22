@@ -363,5 +363,23 @@
   "label": "a slurp through the straw",
   "prompt": "Slurping a drink through a straw, a happy long slurp at the end of the glass. No music, no voices.",
   "seconds": 1.5
- }
+ },
+  {"id": "hill-air", "label": "up on the hill (loop)", "prompt": "High on a jungle hill above the sea at the end of the day: a soft warm breeze in leaves, a few gentle tropical birds, very faint waves far below. Peaceful. Seamless loop. No music, no voices.", "seconds": 15, "loop": true},
+  {"id": "hill-dip", "label": "the fry dips in the juice", "prompt": "A soft cute plop of something small dipped into a glass of thick juice, tiny splash and one light glass clink. No music, no voices.", "seconds": 0.7},
+  {"id": "hill-wood", "label": "mango's note", "prompt": "One single soft warm marimba note, round wooden tone, short, clean, toy-like, middle C.", "seconds": 0.8},
+  {"id": "hill-bell", "label": "dragonfruit's note", "prompt": "One single soft toy glockenspiel note, sweet and clear, short, middle C.", "seconds": 0.9},
+  {"id": "hill-drop", "label": "blue flower's note", "prompt": "One single musical water drop note, a round liquid bloop with a clear pitch, short, middle C.", "seconds": 0.7},
+  {"id": "hill-fizz", "label": "lime's note", "prompt": "One single short fizzy sparkle note, tiny citrus soda bubbles with a clear plucky pitch, middle C.", "seconds": 0.8},
+  {"id": "hill-fluff", "label": "coconut's note", "prompt": "One single very soft airy whipped cream puff with a gentle kalimba note, short, middle C.", "seconds": 0.7},
+  {"id": "hill-star", "label": "a star", "prompt": "One single tiny magical star twinkle, a gentle high music box note with a short shimmer.", "seconds": 1.0},
+  {"id": "hill-achoo", "label": "Pui's sneeze", "prompt": "A tiny cute cartoon sneeze burst from a little cloud: a soft puff of air with a wet sprinkle of drops. Funny, gentle. No words, no music.", "seconds": 1.0},
+  {"id": "hill-splat", "label": "juice on Dad", "prompt": "A gentle funny splat of thick juice landing, soft and wet, a couple of small drips. No music, no voices.", "seconds": 0.9},
+  {"id": "hill-rain", "label": "Pui's rain", "prompt": "A short soft sprinkle of light rain from one small cloud, gentle pitter patter, fades out. No music, no voices.", "seconds": 1.6},
+  {"id": "hill-puff", "label": "a cloud puffs up", "prompt": "A soft fluffy cloud puffing up quickly like a marshmallow inflating, ending in a cute gentle pop. No music, no voices.", "seconds": 0.9},
+  {"id": "hill-whale", "label": "the cloud whale", "prompt": "A short gentle friendly cartoon baby whale call, soft and dreamy, rising at the end. No music, no voices.", "seconds": 1.4},
+  {"id": "hill-bunny", "label": "the cloud bunny", "prompt": "Two tiny soft bouncy bunny squeaks, cute toy-like. No music, no voices.", "seconds": 0.7},
+  {"id": "hill-chick", "label": "the cloud chick", "prompt": "Two tiny happy baby chick cheeps, soft and cute. No music, no voices.", "seconds": 0.7},
+  {"id": "hill-sundown", "label": "the sun goes into the sea", "prompt": "The sun sinking gently into the sea: a long soft warm whoosh going down, a gentle watery sizzle, then a quiet magical shimmer. No voices.", "seconds": 2.5},
+  {"id": "hill-cheese", "label": "the pizza's cheese stretches", "prompt": "Stretchy melted cheese pulling long like soft rubber, then a tiny snap back. Funny, gentle. No music, no voices.", "seconds": 1.2},
+  {"id": "hill-crunch", "label": "munching a fry", "prompt": "Two quick crispy crunchy bites of a french fry, close and tasty. No music, no voices.", "seconds": 0.9}
 ]

@@ -20,6 +20,7 @@ export const WHO: Record<string, { name: string; icon: string; color: string }> 
   gan: { name: 'Gan', icon: '🦊', color: '#7CC4F2' },
   ken: { name: 'Ken', icon: '🦊', color: '#8FE3C8' },
   bb: { name: 'BB', icon: '🐃', color: '#FFB3D6' },
+  pui: { name: 'Pui', icon: '☁️', color: '#FFB8D2' },
   sri: { name: 'Aunty Sri', icon: '🐦', color: '#FFC83D' },
   officer: { name: 'Officer', icon: '🐘', color: '#A8B4E8' },
   attendant: { name: 'Flight attendant', icon: '🐧', color: '#FFD3E6' },

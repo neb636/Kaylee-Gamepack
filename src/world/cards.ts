@@ -100,6 +100,7 @@ const THAILAND: ShelfRow[] = [
       th('bay', 'Boat ride', 'boat-trip', 'bay', '🚤'),
       th('village', 'Floating football', 'boat-trip', 'village', '⚽'),
       th('boatrace', 'Boat race', 'boat-trip', 'race', '🏆'),
+      th('hill', 'Paint the sunset', 'boat-trip', 'hill', '🌅'),
     ],
   },
   {

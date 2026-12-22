@@ -2751,11 +2751,11 @@
     "file": "87e5f626b495.mp3"
   },
   {
-    "text": "Elephants or the boat? You pick.",
+    "text": "Elephants, the boat or the hill? You pick.",
     "voice": "sparkle",
     "sig": "3c12c62125",
-    "ms": 3083,
-    "file": "aa4364421f00.mp3"
+    "ms": 3945,
+    "file": "f858c1a20b21.mp3"
   },
   {
     "text": "Tap the cup to make a drink.",
@@ -2896,6 +2896,181 @@
     "sig": "3c12c62125",
     "ms": 3153,
     "file": "ab5266cb75ed.mp3"
+  },
+  {
+    "text": "Pizza and french fries!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 1527,
+    "file": "2c674845568e.mp3"
+  },
+  {
+    "text": "The rain washed my color off!",
+    "voice": "pui",
+    "sig": "88740f1642",
+    "ms": 2565,
+    "file": "c39c9fbdc4c4.mp3"
+  },
+  {
+    "text": "Paint Pui with a french fry.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1943,
+    "file": "74a1c09df808.mp3"
+  },
+  {
+    "text": "Ooh, that tickles!",
+    "voice": "pui",
+    "sig": "88740f1642",
+    "ms": 2402,
+    "file": "1b904285900d.mp3"
+  },
+  {
+    "text": "Ah, ah, achoo!",
+    "voice": "pui",
+    "sig": "88740f1642",
+    "ms": 2162,
+    "file": "e3ccce20160d.mp3"
+  },
+  {
+    "text": "Hey! I taste mango!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 2186,
+    "file": "3f045ffa3dc3.mp3"
+  },
+  {
+    "text": "Now paint the whole sky.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2203,
+    "file": "c14486364a66.mp3"
+  },
+  {
+    "text": "Ooh! Pink and blue!",
+    "voice": "pui",
+    "sig": "88740f1642",
+    "ms": 2575,
+    "file": "cd0638d748c0.mp3"
+  },
+  {
+    "text": "Look. The colors mix.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2234,
+    "file": "42b56a6d73ef.mp3"
+  },
+  {
+    "text": "Now try the lime on the blue.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2472,
+    "file": "3a694e021600.mp3"
+  },
+  {
+    "text": "Wow! It turned purple!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 2622,
+    "file": "eb6b795c3a95.mp3"
+  },
+  {
+    "text": "Yum! Was that your brush?",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 2542,
+    "file": "7bc10e55fd34.mp3"
+  },
+  {
+    "text": "Oops! I ate it again!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 1746,
+    "file": "bd11ef91170d.mp3"
+  },
+  {
+    "text": "Mmm! Crunchy colors!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 2118,
+    "file": "6bb445c410a9.mp3"
+  },
+  {
+    "text": "Paint a cloud with the coconut milk.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2549,
+    "file": "2395d51a4144.mp3"
+  },
+  {
+    "text": "Look! A new friend!",
+    "voice": "pui",
+    "sig": "88740f1642",
+    "ms": 1741,
+    "file": "965e5ccb9a95.mp3"
+  },
+  {
+    "text": "They want french fries!",
+    "voice": "pui",
+    "sig": "88740f1642",
+    "ms": 1684,
+    "file": "ee1db01d21d4.mp3"
+  },
+  {
+    "text": "Pull the sun down into the sea.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2629,
+    "file": "4f8c53902768.mp3"
+  },
+  {
+    "text": "Now paint some stars.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2411,
+    "file": "f46fd1f0ac1e.mp3"
+  },
+  {
+    "text": "The best sunset ever!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 2369,
+    "file": "a61765e70956.mp3"
+  },
+  {
+    "text": "Pui, say cheese!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 2303,
+    "file": "79b790b93f9b.mp3"
+  },
+  {
+    "text": "Dip your fry in a new color.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2254,
+    "file": "30fa5db58db6.mp3"
+  },
+  {
+    "text": "Tap the hill to paint the sky.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2526,
+    "file": "38ed9ec57ecc.mp3"
+  },
+  {
+    "text": "Click the hill to paint the sky.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2799,
+    "file": "c1bb8505c06c.mp3"
+  },
+  {
+    "text": "Lime turns blue flowers purple.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2575,
+    "file": "8fd2aa22597c.mp3"
   },
   {
     "text": "We're home!",
@@ -6823,13 +6998,6 @@
     "sig": "a2881bb105",
     "ms": 2640,
     "file": "2fbf636f7b7c.mp3"
-  },
-  {
-    "text": "Pull the sun down into the sea.",
-    "voice": "sparkle",
-    "sig": "3c12c62125",
-    "ms": 2629,
-    "file": "4f8c53902768.mp3"
   },
   {
     "text": "The sun always sets in the west.",

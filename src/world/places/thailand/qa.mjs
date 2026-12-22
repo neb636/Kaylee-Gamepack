@@ -471,12 +471,12 @@ export const screens = [
   // The boat trip: every section (the trip kit's legs, then the bay), a full suitcase, the x-ray showing what she
   // packed, the seat-back screen, the boarding pass between legs, and the beach after landing (the photo).
   // (The house's shaders compile on the first one: it waits a little longer.)
-  ...['invite', 'pack', 'goodbye', 'airport', 'takeoff', 'fly', 'land', 'map', 'chang', 'sign', 'drinks', 'boardwalk', 'feed', 'favorites', 'lamyai', 'splash', 'pier', 'bay', 'village', 'cave', 'hong', 'nail', 'sunset'].map((to) => ({ name: `boat-trip-${to}`, hash: `#/world/thailand/boat-trip/${to}`, reset: true, wait: to === 'invite' ? 3800 : to === 'bay' ? 4600 : to === 'hong' ? 4000 : 2200 })),
+  ...['invite', 'pack', 'goodbye', 'airport', 'takeoff', 'fly', 'land', 'map', 'chang', 'sign', 'drinks', 'boardwalk', 'feed', 'favorites', 'lamyai', 'splash', 'pier', 'bay', 'village', 'cave', 'hong', 'nail', 'sunset', 'hill', 'juices', 'clouds', 'stars'].map((to) => ({ name: `boat-trip-${to}`, hash: `#/world/thailand/boat-trip/${to}`, reset: true, wait: to === 'invite' ? 3800 : to === 'bay' ? 4600 : to === 'hong' ? 4000 : 2200 })),
   // The Krabi map (the trip's hub): fresh, with Baan Chang's stamp landing, and both done (the plane's pin glows); then
   // the elephants' pin picked (it hops, the camera starts its dive), and the plane taking off home.
   { name: 'boat-trip-map', hash: '#/world/thailand/boat-trip/map', reset: true, wait: 7000 },
   { name: 'boat-trip-map-stamp', hash: '#/world/thailand/boat-trip/map?been=chang', reset: true, wait: 6000 },
-  { name: 'boat-trip-map-home', hash: '#/world/thailand/boat-trip/map?been=chang,bay', reset: true, wait: 14000 },
+  { name: 'boat-trip-map-home', hash: '#/world/thailand/boat-trip/map?been=chang,bay,hill', reset: true, wait: 14000 },
   {
     name: 'boat-trip-map-pick',
     hash: '#/world/thailand/boat-trip/map',
@@ -489,7 +489,7 @@ export const screens = [
   },
   {
     name: 'boat-trip-map-fly-home',
-    hash: '#/world/thailand/boat-trip/map?been=chang,bay',
+    hash: '#/world/thailand/boat-trip/map?been=chang,bay,hill',
     reset: true,
     act: async (p) => {
       await p.waitForTimeout(6000)
@@ -819,6 +819,10 @@ export const pacing = [
   { name: 'thailand baan chang: feeding mali and khanom', id: 'chang-feed', hash: '#/world/thailand/boat-trip/feed', reset: true, next: 'favorites' },
   { name: 'thailand baan chang: favorites', id: 'chang-favorites', hash: '#/world/thailand/boat-trip/favorites', reset: true, next: 'lamyai' },
   { name: 'thailand baan chang: lamyai and the sneaky sips', id: 'chang-lamyai', hash: '#/world/thailand/boat-trip/lamyai', reset: true, next: 'splash' },
+  { name: 'thailand khaothong hill: paint pui, then the sky', id: 'hill-paint', hash: '#/world/thailand/boat-trip/hill', reset: true },
+  { name: 'thailand khaothong hill: the new juices', id: 'hill-juices', hash: '#/world/thailand/boat-trip/juices', reset: true },
+  { name: 'thailand khaothong hill: cloud animals', id: 'hill-clouds', hash: '#/world/thailand/boat-trip/clouds', reset: true },
+  { name: 'thailand khaothong hill: the stars', id: 'hill-stars', hash: '#/world/thailand/boat-trip/stars', reset: true },
   { name: 'thailand baan chang: the splash', id: 'chang-splash', hash: '#/world/thailand/boat-trip/splash', reset: true, next: 'pier' },
   // The bay, one run per section (links with the section's path: a bare /boat-trip gets rewritten). It never "finishes"
   // (the trip goes on to the way home in a later gate), so talk per touch is total talk / taps by hand.
@@ -1288,6 +1292,76 @@ motion.push(
       await page.locator(`[data-anchor="${id}"]`).click({ force: true }).catch(() => {})
       await page.waitForTimeout(1900)
     }
+  }),
+)
+
+// Khaothong Hill: a fry dipped in juice paints Pui (she sneezes on Dad) and the sky, the juices mix, coconut strokes
+// puff up into animals, and she pulls the sun down and paints stars. Points are fractions of the screen.
+const hillLine = async (page, pts, ms) => {
+  await page.mouse.move(pts[0][0] * vp.width, pts[0][1] * vp.height)
+  await page.mouse.down()
+  const n = Math.max(3, Math.round(ms / 24 / (pts.length - 1)))
+  for (let i = 1; i < pts.length; i++) {
+    const [[ax, ay], [bx, by]] = [pts[i - 1], pts[i]]
+    for (let k = 1; k <= n; k++) {
+      await page.mouse.move((ax + ((bx - ax) * k) / n) * vp.width, (ay + ((by - ay) * k) / n) * vp.height)
+      await page.waitForTimeout(16)
+    }
+  }
+  await page.mouse.up()
+}
+const hillWave = (y, turn = false) => Array.from({ length: 9 }, (_, i) => [turn ? 0.94 - i * 0.1 : 0.14 + i * 0.1, y + Math.sin(i * 1.3) * 0.03])
+const hillTap = async (page, id) => {
+  const b = await page.locator(`[data-anchor="${id}"]`).boundingBox()
+  if (!b) throw new Error(`nothing to tap: ${id}`)
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2)
+  await page.waitForTimeout(250)
+}
+const hillQa = (page) => page.evaluate(() => window.__thaiBoatQA())
+motion.push(
+  changMoment('hill-pui', 14, 'hill', async (page) => {
+    await page.waitForTimeout(2600)
+    for (let i = 0; i < 7 && !(await hillQa(page)).pui.sneezed; i++) {
+      const b = await page.locator('[data-anchor="pui"]').boundingBox()
+      if (!b) break
+      const [x, y, w, h] = [b.x / vp.width, b.y / vp.height, b.width / vp.width, b.height / vp.height]
+      await hillLine(page, [[x + w * 0.2, y + h * 0.5], [x + w * 0.85, y + h * 0.4], [x + w * 0.2, y + h * 0.75], [x + w * 0.85, y + h * 0.8]], 900)
+    }
+    if (!(await hillQa(page)).pui.sneezed) throw new Error('Pui never sneezed')
+    await page.waitForTimeout(3600)
+    for (const [y, t] of [[0.34, false], [0.22, true], [0.1, false]]) await hillLine(page, hillWave(y, t), 1100)
+  }),
+  changMoment('hill-juices', 11, 'juices', async (page) => {
+    await hillTap(page, 'dip:dragon')
+    await hillLine(page, hillWave(0.26), 1300)
+    await hillTap(page, 'dip:pea')
+    await hillLine(page, hillWave(0.14, true), 1300)
+    await hillLine(page, hillWave(0.06), 1100)
+    await hillTap(page, 'dip:lime')
+    await hillLine(page, hillWave(0.12), 1500)
+    await page.waitForTimeout(1200)
+  }),
+  changMoment('hill-clouds', 12, 'clouds', async (page) => {
+    await hillLine(page, [[0.16, 0.3], [0.44, 0.31]], 700)
+    await page.waitForTimeout(1300)
+    await hillLine(page, [[0.6, 0.1], [0.61, 0.38]], 700)
+    await page.waitForTimeout(1300)
+    await hillLine(page, [[0.8, 0.2], [0.86, 0.2], [0.86, 0.29], [0.8, 0.29], [0.8, 0.2]], 800)
+    await page.waitForTimeout(1500)
+    if ((await hillQa(page)).animals.length < 3) throw new Error('fewer than three cloud animals')
+    await hillTap(page, 'cloud:0')
+    await page.waitForTimeout(2200)
+  }),
+  changMoment('hill-stars', 17, 'stars', async (page) => {
+    const b = await page.locator('[data-anchor="sun"]').boundingBox()
+    if (!b) throw new Error('no sun')
+    const [x, y] = [(b.x + b.width / 2) / vp.width, (b.y + b.height / 2) / vp.height]
+    await hillLine(page, [[x, y], [x, y + 0.45]], 1600)
+    await page.waitForTimeout(2600)
+    await hillLine(page, hillWave(0.3), 1300)
+    await hillLine(page, hillWave(0.16, true), 1300)
+    await page.waitForTimeout(8500)
+    if (!(await hillQa(page)).ended) throw new Error('the stars never finished')
   }),
 )
 
@@ -2397,7 +2471,7 @@ motion.push(
   {
     name: 'krabi-map-fly-home',
     seconds: 6,
-    setup: (page, base) => krabiReady(page, base, 'map?been=chang,bay'),
+    setup: (page, base) => krabiReady(page, base, 'map?been=chang,bay,hill'),
     act: async (page) => {
       await page.waitForTimeout(600)
       await tapAnchor(page, 'pin:home')
