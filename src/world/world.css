@@ -558,11 +558,17 @@
   }
 }
 /* ---- The home screen (home/Home.tsx): big covers, then a strip of games per kind of play. ---- */
-/* Quiet on purpose, so the photos of the games carry the color: a pale lilac page, ink text, one soft shadow. */
+/* Quiet on purpose, so the photos of the games carry the color: a pale lilac page, ink text, soft shadows.
+   A photo of snow, sand or a cream room is as pale as the page, so every picture card is a print: a white rim, a hairline
+   around it and a deeper shadow (`--print`). Buttons keep the light `--lift`. */
 .world .world-home {
   --page: #f5f2f9;
   --text: #3b3247;
   --lift: 0 1px 2px rgba(59, 50, 71, 0.08), 0 8px 22px rgba(59, 50, 71, 0.12);
+  --rim: clamp(2px, 0.45vmin, 4px);
+  --print:
+    0 0 0 var(--rim) #fff, 0 0 0 calc(var(--rim) + 1px) rgba(76, 56, 112, 0.2), 0 3px 7px rgba(76, 56, 112, 0.16),
+    0 12px 24px rgba(76, 56, 112, 0.24);
   color: var(--text);
 }
 .world .world-home.decorated {
@@ -677,7 +683,7 @@
   padding: 0;
   border-radius: var(--round);
   background: #e4deee;
-  box-shadow: var(--lift);
+  box-shadow: var(--print);
 }
 .world .home-cover-big {
   --round: clamp(22px, 3.6vmin, 34px);
@@ -819,12 +825,12 @@
   display: block;
 }
 .world .home-frame .home-art {
-  box-shadow: var(--lift);
+  box-shadow: var(--print);
 }
 .world .home-name {
   display: block;
   overflow: hidden;
-  margin-top: 10px;
+  margin-top: 14px;
   font-size: clamp(14px, 2vmin, 18px);
   font-weight: 500;
   line-height: 1.2;
@@ -920,7 +926,7 @@
 .world .home-grow-card > .home-art {
   aspect-ratio: auto;
   height: 100%;
-  box-shadow: 0 24px 60px rgba(59, 50, 71, 0.28);
+  box-shadow: 0 0 0 var(--rim) #fff, 0 24px 60px rgba(59, 50, 71, 0.28);
 }
 .world .home-grow-name {
   position: absolute;
