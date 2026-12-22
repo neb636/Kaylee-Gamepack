@@ -3,7 +3,8 @@
   "checkIn": "fix",
   "kaylee": "Visit a country now sits above Dress up: wide tiles, each with a real shot of that country's map, its flag and its name. One tap still plays.",
   "questions": [
-    "Is a white page right, or would you like a very pale pink?"
+    "Is a white page right, or would you like a very pale pink?",
+    "Nothing on the home screen opens the globe, passport and coloring book now. Add a last row for them?"
   ],
   "scenes": false,
   "reels": [
