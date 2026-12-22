@@ -1,0 +1,7 @@
+{
+  "title": "Gamepack keys on your Mac",
+  "checkIn": "fix",
+  "kaylee": "Your tools can now share macOS Keychain entries across worktrees. Run npm run keys -- import once in a trusted checkout, then npm run keys -- status. Existing files stay in place until you confirm cleanup. DimSum and GitHub keep their own settings. Play stays the same.",
+  "questions": [],
+  "scenes": false
+}
