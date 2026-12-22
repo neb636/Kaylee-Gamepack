@@ -26,11 +26,14 @@ const lids = /* glsl */ `
   if (uRim.x < 0.25) openEye *= 1. - smoothstep(0.15, 0.21, y + 0.08*x*x);
   float gleam = smoothstep(0.04, 0.82, -p.y) * smoothstep(0.53, 0.92, r);
   // A dark limbal ring and a soft, jewel-coloured lower crescent.
-  vec3 colour = mix(uPigment, uPigment * 0.23, smoothstep(-0.27, 0.73, p.y));
-  colour = mix(colour, uPigment * 2.42 + vec3(0.13, 0.067, 0.05), gleam);
-  colour = mix(colour, vec3(0.024, 0.007, 0.014), smoothstep(0.81, 1., r));
-  colour = mix(colour, vec3(0.01, 0.005, 0.009), 1. - smoothstep(pupil - 0.045 - edge, pupil + 0.045 + edge, r));
-  // The light comes from the same side in both eyes. A small parallax
+  // (uRim.w: a plain toy's iris, flat with a thin edge and a crisp pupil.)
+  float glossy = 1. - uRim.w;
+  vec3 colour = mix(uPigment, uPigment * 0.23, smoothstep(-0.27, 0.73, p.y) * mix(0.22, 1., glossy));
+  colour = mix(colour, uPigment * 2.42 + vec3(0.13, 0.067, 0.05), gleam * glossy);
+  colour = mix(colour, vec3(0.024, 0.007, 0.014), smoothstep(mix(0.88, 0.81, glossy), 1., r) * mix(0.6, 1., glossy));
+  float blur = 0.045 * mix(0.35, 1., glossy);
+  colour = mix(colour, vec3(0.01, 0.005, 0.009), 1. - smoothstep(pupil - blur - edge, pupil + blur + edge, r));
+  // The light comes from the same side in both eyes (a plain toy's from the nose's side of each). A small parallax
   // shift leaves the glints on the cornea when the gaze changes.
   vec2 spec = p + turn * uLook.xy * 0.42;
   float spot = length((spec - uSpark.xy) * vec2(1., 1.12));
@@ -97,11 +100,12 @@ export function movingLids(material: MeshToonMaterial, reach: number, width: num
   const tilt = props.tilt * DEG
   const shine = props.shine ?? 1
   const round = props.style === 'round'
+  const plain = round ? (props.plain ?? 0) : 0
   const pigment = new Color(props.color)
   const disc = new Vector4(iris.cx, iris.cy, iris.r, props.pupil)
-  const spark = new Vector4((right ? -1 : 1) * 0.31, 0.39, (round ? 0.29 : 0.243) * shine, clamp((shine - 0.46) * 2.7))
+  const spark = new Vector4((right && plain < 0.5 ? -1 : 1) * 0.31, 0.39, (round ? 0.29 : 0.243) * shine, clamp((shine - 0.46) * 2.7) * (1 - plain))
   const socket = new Vector4(2 * reach, width, Math.cos(tilt), Math.sin(tilt))
-  const rim = new Vector4(props.lid ? 0.21 : 1 - 0.5 * props.hood, 0.62 * props.cheek, props.lashes ? 1 : 0, 0)
+  const rim = new Vector4(props.lid ? 0.21 : 1 - 0.5 * props.hood, 0.62 * props.cheek, props.lashes ? 1 : 0, plain)
   const look = new Vector4(0, 0, 0, 0)
   const shape = new Vector4(0, 0, 0, 0)
   const life = new Vector4()

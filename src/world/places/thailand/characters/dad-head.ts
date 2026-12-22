@@ -40,10 +40,11 @@ const SMILE = '#4A2A22'
 const MOUTH = '#7A2745'
 const TONGUE = '#FF8FA8'
 
-/** His own eyes: slate blue, looking a little in, calm under a dark lid line, no lashes. */
+/** His own eyes, measured on the Tripo Dad's: wide, a flat slate-blue iris right up by the nose with the white all on the
+ *  outside, a small crisp pupil, one shine on the nose's side of each, a dark lid line, no lashes. */
 export const DAD_EYE: Partial<EyeProps> = {
-  style: 'round', color: '#4A5F80', width: 1.06, height: 0.88, iris: 1.08, irisX: 0.2, irisY: -0.14, pupil: 0.6,
-  hood: 0.14, cheek: 0, tilt: 5, lidLine: 0.6, rim: 0.12, shine: 0.75, lashes: false, brow: null,
+  style: 'round', plain: 1, color: '#566A8A', width: 1.02, height: 0.83, iris: 1.03, irisX: 0, irisY: -0.22, pupil: 0.52,
+  spacing: 1.12, hood: 0, cheek: 0, tilt: 7, lidLine: 0.8, rim: 0, shine: 0.9, lashes: false, brow: null,
 }
 
 // Model meters, from the head pivot (three.js axes): the middle of each eye, the eyes' half-height, his head's radius,

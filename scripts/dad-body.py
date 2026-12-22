@@ -59,10 +59,17 @@ LEG = [
 HOOF = (0.037, 0.084)  # how high the hoof comes at the back and at the toes
 
 # The shorts, height by height: their whole outline (half its width, front, back, and how square it is), and one leg's
-# hole (its middle, half its width, front, back). CROTCH: how high the gap between the legs goes.
+# hole (its middle, half its width, front, back). CROTCH: how high the gap between the legs goes, and how much higher
+# the cloth starts to curve under at his front and back.
 SEAT = [(0.15, 0.1850, -0.1040, 0.1190, 3.1), (0.19, 0.1800, -0.1055, 0.1170, 2.9), (0.23, 0.1735, -0.1110, 0.1160, 2.6), (0.27, 0.1660, -0.1230, 0.1260, 2.3), (0.31, 0.1570, -0.1330, 0.1380, 2.1), (0.35, 0.1460, -0.1330, 0.1420, 2.0)]
-CROTCH = 0.222
-SHORT_LEG = [(0.14, 0.0960, 0.0880, -0.1040, 0.1200), (0.19, 0.0945, 0.0835, -0.1050, 0.1160), (0.23, 0.0920, 0.0820, -0.1100, 0.1130), (0.35, 0.0900, 0.0800, -0.1150, 0.1150)]
+CROTCH = (0.214, 0.045)
+# Soft creases in the cloth round it, so it hangs like cloth: from, to (x, z), how deep and how wide. The front's, then
+# the back's.
+CREASES = [
+    [((0.000, 0.215), (0.001, 0.268), 0.0030, 0.0055), ((0.010, 0.229), (0.050, 0.247), 0.0024, 0.0060), ((-0.009, 0.231), (-0.058, 0.243), 0.0026, 0.0060), ((-0.012, 0.240), (-0.040, 0.262), 0.0014, 0.0055)],
+    [((0.000, 0.215), (0.000, 0.300), 0.0034, 0.0060), ((0.012, 0.230), (0.060, 0.240), 0.0020, 0.0070), ((-0.012, 0.230), (-0.060, 0.240), 0.0020, 0.0070)],
+]
+SHORT_LEG = [(0.14, 0.0960, 0.0880, -0.1040, 0.1200), (0.17, 0.0945, 0.0880, -0.1045, 0.1180), (0.20, 0.0925, 0.0875, -0.1060, 0.1150), (0.23, 0.0900, 0.0860, -0.1100, 0.1130), (0.35, 0.0880, 0.0840, -0.1150, 0.1150)]
 CUFF = {'low': (0.1370, 0.1450, 0.1560), 'tall': 0.0290, 'out': 0.0068, 'in': 0.0070}
 
 # The tail: a soft tube that grows and curls up into a swirl (x, y, z, radius).
@@ -232,8 +239,15 @@ def shorts(p):
     c, w, yf, yb = (np.interp(z, short[:, 0], short[:, i]) for i in (1, 2, 3, 4))
     # (Only the inner side of each leg: the outline has the rest.)
     inner = np.minimum(0, np.sqrt(x * x + 1e-6) - c)
-    legs = melt(oval(inner, (y - (yf + yb) / 2) * 0.93 + (yf + yb) / 2, w, yf, yb, 2.15), CROTCH - z, 0.016)
+    # (The cloth curves under toward the gap from well above it.)
+    under = CROTCH[0] + CROTCH[1] * np.minimum(1.2, np.abs(y - 0.004) / 0.12) ** 6
+    legs = melt(oval(inner, (y - (yf + yb) / 2) * 0.93 + (yf + yb) / 2, w, yf, yb, 2.15), under - z, 0.018)
     d = -melt(-whole, -legs, 0.012)
+    for side, creases in zip((y < 0, y >= 0), CREASES):
+        for (x0, z0), (x1, z1), deep, wide in creases:
+            along = np.clip(((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2), 0, 1)
+            far = np.hypot(x - x0 - along * (x1 - x0), z - z0 - along * (z1 - z0))
+            d = d + side * deep * (1 - along) ** 0.7 * np.exp(-(far / wide) ** 2)
     return -melt(melt(-d, 0.345 - z, 0.02), z - 0.158, 0.004)
 
 
@@ -274,7 +288,7 @@ def surface(field, low, high, step):
     return p, np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]), unit(slope(field, p))
 
 
-v, f, n = surface(shorts, (-0.2001, -0.1501, 0.1501), (0.2001, 0.1601, 0.3601), 0.0098)
+v, f, n = surface(shorts, (-0.2001, -0.1501, 0.1501), (0.2001, 0.1601, 0.3601), 0.0085)
 piece('shorts', v, f, KHAKI, BODY, n)
 
 # Their cuffs: a flat band folded up round each leg.
