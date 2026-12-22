@@ -7,8 +7,7 @@
 //
 // The places stand up like chunky toys (layout.ts PLACES `scale`): the airport (a pink-roofed terminal, its tower and
 // a little runway), Krabi Town (a row of pastel shophouses by the river between its twin rocks, the Thai flag), Baan
-// Chang (a thatched cafe in a bamboo yard, two elephants) and the pier (a wooden jetty out into the bay, a ticket hut,
-// the family's longtail with its ribbons at the end).
+// Chang (a thatched cafe in a bamboo yard, two elephants) and the pier (a wooden jetty out into the bay, a ticket hut).
 //
 // The pins (layout.ts PINS): over each place she can go to floats a pink pin, a toy of the place on its head (a baby
 // elephant with bananas, a longtail under a rock tower, the plane home on a cloud).
@@ -86,9 +85,8 @@ export interface Diorama {
   pins: Record<PinId, Pin>
   plane: Group
   clouds: Group[]
-  /** The longtail buzzing round (BOAT_LOOPS), the family's longtail at the pier. */
+  /** The longtail buzzing round (BOAT_LOOPS). */
   boats: Group[]
-  pierBoat: Group
   dolphins: Group[]
   yacht: Group
   elephants: T.Elephant[]
@@ -328,20 +326,12 @@ export function buildDiorama(bag: Bag): Diorama {
     ], 1)
   }
 
-  // ---- The family's longtail at the end of the jetty, the boats buzzing round, the ferry ----
-  const boat = (s = 0.5) => {
+  // ---- The longtail buzzing round ----
+  const boats = BOAT_LOOPS.map(() => {
     const b = T.longtail(bag)
-    b.scale.setScalar(s)
+    b.scale.setScalar(0.5)
     return b
-  }
-  const pierBoat = boat(0.72)
-  {
-    const [mx, mz] = PLACES.pier.at
-    pierBoat.position.set(mx - 0.56, 0.004, mz + 0.1)
-    pierBoat.rotation.y = Math.PI / 2
-    root.add(pierBoat)
-  }
-  const boats = BOAT_LOOPS.map(() => boat())
+  })
   root.add(...boats)
   // ---- The tiny plane at the end of the runway ----
   const plane = new Group()
@@ -412,7 +402,7 @@ export function buildDiorama(bag: Bag): Diorama {
   ]), bag))
   yacht.scale.setScalar(1.3)
   root.add(yacht)
-  return { root, places, spots, stamps, pins, plane, clouds, boats, pierBoat, dolphins, yacht, elephants, monkey, sailfish, chicken, beam, sea, karsts }
+  return { root, places, spots, stamps, pins, plane, clouds, boats, dolphins, yacht, elephants, monkey, sailfish, chicken, beam, sea, karsts }
 }
 
 type Ground = (x: number, z: number) => number
