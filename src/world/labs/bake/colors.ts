@@ -1,8 +1,8 @@
-// Saving Dad's texture colors into dad-colors.json: the character lab's Colors (inside DimSum) sends `{ to, from }`, and
+// Saving Dad's main colors into dad-colors.json: the character lab's Colors (inside DimSum) sends `{ to, from }`, and
 // the lab extension runs this on the file through `ctx.files.update` (the same code runs in scripts/bake.test.mjs). The
 // file is a flat object of colors, rewritten as 2-space JSON. A family whose color in the file is no longer `from`
-// (someone changed it since the lab read it) is refused. Then `dad.texture` (scripts/dad-texture.mjs --colors) recolors
-// his GLB from it.
+// (someone changed it since the lab read it) is refused. His code
+// reads the file (characters/dad-head.ts, dad-body.ts).
 //
 // No DOM: plain TypeScript that Node runs as it is.
 import { DAD_FAMILIES, type SaveColorsParams } from '../bridge/protocol.ts'

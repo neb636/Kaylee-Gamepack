@@ -49,9 +49,8 @@ export function TaskDrawer({ ctx, runId, onClose, onUndo, onAttach }: {
   );
 }
 
-/** The picture a finished run made, shown beside its output: Dad's before/now sheet, a character's contact sheet. */
+/** The picture a finished run made, shown beside its output: a character's contact sheet. */
 const RUN_PICTURES: Record<string, (run: TaskRun) => string | undefined> = {
-  "dad.texture": () => "qa-output/lab/dad-colors.png",
   "qa.art-pass": (run) => (typeof run.args?.id === "string" && /^[a-z0-9-]+$/.test(run.args.id) ? `qa-output/art-pass/${run.args.id}.jpg` : undefined),
 };
 
