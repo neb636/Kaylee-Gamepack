@@ -3,7 +3,7 @@ import { disc } from '../../../../engine3d/collisions'
 // meets the road), the ribbon of the road itself (two lanes, white edge lines, a dashed yellow middle, dirt verges),
 // steel guard rails wherever the ground drops away beside it, black-and-white chevron signs round the sharp bends,
 // trees, a ring of far mountains, and a river with a bridge where one crosses; and
-// after rain, the wet road's shine and its puddles (buildWet). Few draw calls: each kind of thing is merged into one mesh (plus its outline).
+// after rain, the wet road's darker film (buildWet). Few draw calls: each kind of thing is merged into one mesh (plus its outline).
 //
 // The Nan look (`look.jungle`, the mountain roads; the photos Dad sent of Route 1081 and 1256): the road runs on past
 // both ends into the hills (it never just stops), dark asphalt with a solid yellow middle and a grass shoulder, steel
@@ -683,18 +683,9 @@ function ribbon(road: Road, bag: Bag) {
   return m
 }
 
-/** A puddle on a wet road: where along it (s), how far across (lat) and how big (meters). */
-export interface Puddle {
-  s: number
-  lat: number
-  r: number
-}
-
-/** The road after rain: the asphalt a shade darker and puddles here and there that she can drive through (splash!).
- *  Two meshes, laid just over the ribbon. `dull`: grey water for the village lane's concrete. */
-export function buildWet(road: Road, seed: number, bag: Bag, dull = false): { root: Group; puddles: Puddle[] } {
-  const rand = rng(seed * 7 + 3)
-  const root = new Group()
+/** The road after rain: the asphalt a shade darker, one mesh laid just over the ribbon. (No puddles, and no shine
+ *  streaks along the lanes: short pale bars read as phantom lane dashes.) */
+export function buildWet(road: Road, bag: Bag): Mesh {
   const h = road.half
   const S = road.samples
   // The darker wet film over both lanes.
@@ -714,42 +705,5 @@ export function buildWet(road: Road, seed: number, bag: Bag, dull = false): { ro
   fg.setAttribute('position', new BufferAttribute(new Float32Array(film), 3))
   const filmMesh = new Mesh(bag.add(fg), bag.add(new MeshBasicMaterial({ color: '#5E5878', transparent: true, opacity: 0.16, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })))
   filmMesh.renderOrder = 2
-  root.add(filmMesh)
-
-  // The puddles, one mesh with vertex colors. (No shine streaks along the lanes: short pale bars read as phantom lane
-  // dashes.)
-  const pos: number[] = []
-  const col: number[] = []
-  const c = new Color()
-  const puddles: Puddle[] = []
-  for (let s = 18 + rand() * 20; s < road.length - 30; s += 22 + rand() * 30) {
-    const p: Puddle = { s, lat: (rand() < 0.6 ? 1 : -1) * (0.8 + rand() * 2), r: 0.7 + rand() * 0.7 }
-    puddles.push(p)
-    // An ellipse, longer along the road, a paler rim round a sky-blue middle.
-    const t = road.sampleAt(s)
-    const N = 14
-    for (const [k, color, y] of (dull ? [[1, '#7C8488', 0.065], [0.84, '#B4C2C8', 0.07]] as const : [[1, '#F4F8FF', 0.065], [0.78, '#B3CDEE', 0.07]] as const))
-      for (let i = 0; i < N; i++) {
-        const a0 = (i / N) * Math.PI * 2
-        const a1 = ((i + 1) / N) * Math.PI * 2
-        const at = (a: number): V3 => {
-          const along = Math.cos(a) * p.r * 1.6 * k
-          const across = p.lat + Math.sin(a) * p.r * k
-          return [t.x + t.tx * along + t.lx * across, t.y + y, t.z + t.tz * along + t.lz * across]
-        }
-        const m: V3 = [t.x + t.lx * p.lat, t.y + y, t.z + t.lz * p.lat]
-        c.set(color)
-        for (const v of [m, at(a0), at(a1)]) {
-          pos.push(...v)
-          col.push(c.r, c.g, c.b)
-        }
-      }
-  }
-  const g = new BufferGeometry()
-  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3))
-  g.setAttribute('color', new BufferAttribute(new Float32Array(col), 3))
-  const shine = new Mesh(bag.add(g), bag.add(new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false, side: 2, polygonOffset: true, polygonOffsetFactor: -3 })))
-  shine.renderOrder = 3
-  root.add(shine)
-  return { root, puddles }
+  return filmMesh
 }

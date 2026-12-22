@@ -4,7 +4,7 @@
 // - 🍄 The Mushroom Forest: a lavender road winding into a pine forest, giant pink spotted mushrooms on it, and her
 //   pink kart flying up off one, coins in the air.
 // - 🌾 The Rice Steps Rally: green rice terraces stepping up a hill, water shining on each step, the road zig-zagging
-//   up them, a waterfall down the side, the sun, and her kart splashing through a puddle.
+//   up them, a waterfall down the side, the sun, and her kart racing down.
 // - ☁️ The Cloud Top Climb: a mountain going up into a band of cloud, glowing lanterns along the road through it, pink
 //   blossom trees on the slopes, and the sunny top poking out over a sea of clouds.
 import { CanvasTexture, SRGBColorSpace } from 'three'
@@ -279,10 +279,8 @@ function steps(x: Ctx) {
   }
   // The road zig-zagging up the steps.
   road(x, [[300, 560], [380, 470], [230, 400], [370, 320], [270, 250], [320, 190]], 190, 0.3)
-  // A puddle and her kart splashing through it.
-  ellipse(x, 300, 470, 80, 22, '#8FD3F0', 4)
+  // Her kart racing down it.
   kart(x, 300, 430, 0.9)
-  for (const [dx, dy, r] of [[-82, -26, 10], [-96, -52, 7], [-70, -64, 6], [82, -26, 10], [96, -52, 7], [70, -64, 6]] as const) circle(x, 300 + dx, 470 + dy, r, '#BDE9FA', 3)
 }
 
 function cloudTop(x: Ctx) {
