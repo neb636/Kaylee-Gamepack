@@ -8,7 +8,7 @@
 #
 # How: the old head is measured by rays from its middle, and one smooth surface (spherical harmonics) is fitted through
 # them, leaving out the eye sockets, nose, brows and ears. Every piece is made from that surface: the face is cut along
-# the exact outlines of the muzzle and cheeks, and the hair is a shell on it with a rounded edge. Ears, horn, brows and
+# the exact outline of the muzzle, and the hair is a shell on it with a rounded edge. Ears, horn, brows and
 # nose are drawn as shapes of their own. Model meters, Blender axes: z up, the face toward -y.
 import math, os, sys
 import bpy, mathutils
@@ -41,7 +41,7 @@ EDGE = 0.011       # how far in the hair's rounded edge reaches
 # The muzzle from the front (x, z), the right half.
 MUZZLE = [(0, 0.6825), (0.022, 0.6795), (0.046, 0.668), (0.078, 0.6575), (0.108, 0.647), (0.126, 0.630), (0.124, 0.605),
           (0.101, 0.584), (0.058, 0.5705), (0, 0.566)]
-CHEEK = {'at': (0.128, 0.637), 'wide': 0.037, 'tall': 0.028, 'tip': 0.12, 'puff': 0.0022}
+CHEEK = {'at': (0.128, 0.637), 'wide': 0.046, 'tall': 0.036, 'tip': 0.12, 'puff': 0.0022}
 # His left ear (on the right from the front), all the way round its rim from the top of its root. Each row: the outer edge
 # (x, z) and how far back it is (y), the rim's front (y), and the edge of the pink hollow (x, z, y). The last rows are
 # inside his head. Measured on the old ear.
@@ -331,7 +331,7 @@ scene = bpy.context.scene
 
 HEAD = empty('head', NECK)
 bpy.context.view_layer.update()
-SWATCH = {'face': '#C6EDCF', 'muzzle': '#FBEBE0', 'cheeks': '#FF929A', 'hair': '#94644A', 'ears': '#C6EDCF', 'ears_in': '#FF929A',
+SWATCH = {'face': '#C6EDCF', 'muzzle': '#FBEBE0', 'hair': '#94644A', 'ears': '#C6EDCF', 'ears_in': '#FF929A',
           'horn': '#FFC224', 'brow_L': '#6A4636', 'brow_R': '#6A4636', 'nose': '#FF8792', 'nostrils': '#5A2630'}
 
 
@@ -340,7 +340,8 @@ def piece(name, v, f, n=None):
     return make(name, v, f, SWATCH[name], HEAD, n, forward=name == 'ears_in')
 
 
-# The face: one skin cut along the muzzle and the cheeks. The part well under the hair is left out.
+# The face: one skin cut along the muzzle, with round cheeks (their blush fades, so
+# characters/dad-head.ts paints it). The part well under the hair is left out.
 half = spline(MUZZLE)
 muz = np.concatenate([half, [MUZZLE[-1]], (half * [-1, 1])[::-1][:-1]])
 MUZZLE_LINE = on_skull(muz[:, 0], muz[:, 1])
@@ -349,7 +350,7 @@ cheek_at = [on_skull(s * CHEEK['at'][0], CHEEK['at'][1])[0] for s in (-1, 1)]
 
 
 def in_cheek(d):
-    """More than 0 inside a cheek: 1 in its middle, 0 on its oval edge."""
+    """More than 0 inside a cheek: 1 in its middle, 0 where its puff ends."""
     out = np.full(len(d), -9.0)
     for s, c in zip((-1, 1), cheek_at):
         across = unit(np.cross([0, 0, 1], c)) * s
@@ -370,14 +371,13 @@ def skin(d):
 
 v, f = ico(5)
 f = f[in_hair(v)[f].min(1) < 0.03]
-v, f = finer(v, f, lambda d: (np.abs(in_muzzle(d)) < 0.05) | (np.abs(in_cheek(d)) < 0.3))
+v, f = finer(v, f, lambda d: (np.abs(in_muzzle(d)) < 0.05) | (in_cheek(d) > -0.1))
 v, f, tag, side = cut(v, f, in_muzzle)
 tag = side.astype(int)
-v, f, tag, side = cut(v, f, in_cheek, tag)
-tag = np.where(side, 2, tag)
 P = C + v * skin(v)[:, None]
+print('@@ cheek, from the head pivot:', (C + cheek_at[1] * skin(np.array(cheek_at))[1] - NECK).round(4))
 N = normal_at(v, skin)
-for i, name in enumerate(('face', 'muzzle', 'cheeks')):
+for i, name in enumerate(('face', 'muzzle')):
     piece(name, P, f[tag == i], N)
 
 # The hair: a shell that rises from the skin in a quarter circle all along its edge.

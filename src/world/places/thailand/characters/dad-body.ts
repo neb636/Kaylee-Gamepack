@@ -15,6 +15,7 @@ import url from './models/dad-body.glb?url'
 const MINT = '#C6EDCF'
 const LILAC = '#B673D6'
 const KHAKI = '#E6C197'
+const THREAD = '#D0A67B'
 const SHIRT = '#FFD84C'
 
 /** What hangs on each pivot, one mesh per row: what it's made of, and its pieces with their colors. (A leg is one mesh:
@@ -29,7 +30,7 @@ const WORN = {
   body: [
     [FINISHES.tee, { tee: SHIRT }],
     [FINISHES.skin, { neck: MINT }],
-    [FINISHES.shorts, { shorts: KHAKI, cuffs: KHAKI }],
+    [FINISHES.shorts, { shorts: KHAKI, cuffs: KHAKI, seam: THREAD, fly: THREAD, pocketL: THREAD, pocketR: THREAD }],
   ],
   armL: arm('L'),
   armR: arm('R'),

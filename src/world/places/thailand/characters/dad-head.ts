@@ -3,7 +3,7 @@
 //
 // Tripo's Dad is one 1024 px picture wrapped round a rough mesh, so close up every color edge is a row of pixels. Here
 // each color is a smooth piece of its own (scripts/dad-head.py traces them from the old head in Blender) with a plain
-// color from this file, so an edge is as sharp as the screen. The eyes are the shared ones every animal has (eyes.ts).
+// color from this file, so an edge is as sharp as the screen. (His blush has no edge: finish.ts fades it out.) The eyes are the shared ones every animal has (eyes.ts).
 // Every pivot is still the old Dad's.
 import { CatmullRomCurve3, Group, Mesh, Raycaster, SphereGeometry, TubeGeometry, Vector3, type BufferGeometry } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -17,16 +17,22 @@ import { bake, P, solidMix } from '../../../engine3d/geo'
 import { canGlow } from '../../../engine3d/glow'
 import { dadBodyGlb, wearDadBody } from './dad-body'
 import { buildDadRig, DAD_SIZE } from './dad-model'
-import { FINISHES, finished, type Finish } from './finish'
+import { FINISHES, finished, type Blush, type Finish } from './finish'
 import { glbModel } from './glb'
 import { sculptedBrows } from './model-face'
 import url from './models/dad-head.glb?url'
 
+/** His blush, in model meters from the head pivot: strong in the middle, gone well before his nose and ears. */
+const BLUSH: Blush = { color: '#FF97A3', at: [0.127, 0.084, 0.175], turn: 0.67, wide: 0.069, tall: 0.048, core: 0.22, strength: 0.92 }
+const FACE: Finish = {
+  ...FINISHES.skin,
+  blush: { ...BLUSH, at: [BLUSH.at[0] * DAD_SIZE, BLUSH.at[1] * DAD_SIZE, BLUSH.at[2] * DAD_SIZE], wide: BLUSH.wide * DAD_SIZE, tall: BLUSH.tall * DAD_SIZE },
+}
+
 /** Every piece of his head: its color, and what it's made of. */
 const PIECES: Record<string, [color: string, made: Finish]> = {
-  face: ['#C6EDCF', FINISHES.skin],
-  muzzle: ['#FBEBE0', FINISHES.skin],
-  cheeks: ['#FF9CA4', FINISHES.skin],
+  face: ['#C6EDCF', FACE],
+  muzzle: ['#FBEBE0', FACE],
   ears: ['#C6EDCF', FINISHES.skin],
   ears_in: ['#FF929A', FINISHES.skin],
   hair: ['#94644A', FINISHES.hair],
@@ -82,7 +88,7 @@ export function buildDadHeadRig(dad: GLTF, bag: Bag, tried: Partial<EyeProps> = 
     parts.set(o.name, mesh)
     head.add(mesh)
   })
-  const skin = ['face', 'muzzle', 'cheeks'].map((n) => {
+  const skin = ['face', 'muzzle'].map((n) => {
     const m = parts.get(n)
     if (!m) throw new Error(`dad-head.glb has no ${n}`)
     return m.geometry

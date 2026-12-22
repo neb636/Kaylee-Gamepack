@@ -7,14 +7,15 @@
 # characters/dad-body.ts. Every pivot is where the old model has it, so he walks, sits and waves as before. Model
 # meters, Blender axes: z up, the face toward -y. His right-hand pieces (on +x) are drawn, the left ones mirrored.
 import math, os, sys
-import bpy
+import bpy, mathutils
 import numpy as np
+from mathutils.bvhtree import BVHTree
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dad_shapes import empty, grid, piece, save, smooth, spline, unit
 
-MINT, YELLOW, KHAKI, LILAC = '#C6EDCF', '#FFD84C', '#E6C197', '#B673D6'
+MINT, YELLOW, KHAKI, THREAD, LILAC = '#C6EDCF', '#FFD84C', '#E6C197', '#D0A67B', '#B673D6'
 
 SHOULDER = (0.1652, 0.0033, 0.4776)
 REST = 0.593  # how far his arms hang out from straight down
@@ -70,6 +71,12 @@ CREASES = [
     [((0.000, 0.215), (0.000, 0.300), 0.0034, 0.0060), ((0.012, 0.230), (0.060, 0.240), 0.0020, 0.0070), ((-0.012, 0.230), (-0.060, 0.240), 0.0020, 0.0070)],
 ]
 SHORT_LEG = [(0.14, 0.0960, 0.0880, -0.1040, 0.1200), (0.17, 0.0945, 0.0880, -0.1045, 0.1180), (0.20, 0.0925, 0.0875, -0.1060, 0.1150), (0.23, 0.0900, 0.0860, -0.1100, 0.1130), (0.35, 0.0880, 0.0840, -0.1150, 0.1150)]
+# The sewn lines on them, each a thin raised thread: the middle seam and the fly's J beside it, from the front (x, z),
+# and the pocket's mouth on his hip, from the side (y, z). They start up under the tee's hem.
+SEAM = 0.0015
+FLY = [[(0, 0.312), (0, 0.285), (0, 0.255), (0.0005, 0.228)],
+       [(0.027, 0.312), (0.027, 0.285), (0.0265, 0.266), (0.022, 0.251), (0.012, 0.241), (0.001, 0.236)]]
+POCKET = [(-0.062, 0.318), (-0.060, 0.292), (-0.051, 0.270), (-0.034, 0.258), (-0.014, 0.257), (0.004, 0.268), (0.014, 0.290), (0.017, 0.318)]
 CUFF = {'low': (0.1370, 0.1450, 0.1560), 'tall': 0.0290, 'out': 0.0068, 'in': 0.0070}
 
 # The tail: a soft tube that grows and curls up into a swirl (x, y, z, radius).
@@ -290,6 +297,38 @@ def surface(field, low, high, step):
 
 v, f, n = surface(shorts, (-0.2001, -0.1501, 0.1501), (0.2001, 0.1601, 0.3601), 0.0085)
 piece('shorts', v, f, KHAKI, BODY, n)
+
+# The lines sewn on them, lying on the cloth.
+cloth = BVHTree.FromPolygons(v.tolist(), f.tolist())
+
+
+def thread(line, side):
+    """A thread along a line drawn from the front, or (`side`) from his +x side."""
+    path = np.concatenate([spline(line, n=7), [line[-1]]])
+    way = np.array([-1.0, 0, 0] if side else [0, 1.0, 0])
+    at = []
+    for s, z in path:
+        p = np.array([0.3, s, z] if side else [s, -0.3, z])
+        at.append(np.array(cloth.ray_cast(mathutils.Vector(p), mathutils.Vector(way))[0]))
+    at = np.array(at)
+    for _ in range(3):
+        # (So it runs smoothly over the cloth's own triangles.)
+        at[1:-1] = (at[:-2] + 2 * at[1:-1] + at[2:]) / 4
+    n = unit(slope(shorts, at))
+    along = unit(np.gradient(at, axis=0))
+    wide = unit(np.cross(n, along))
+    n = np.cross(along, wide)
+    b = around(10)
+    rows = []
+    for i, k, w in [(0, -1, 0.01), (0, -0.7, 0.7)] + [(i, 0, 1) for i in range(len(at))] + [(-1, 0.7, 0.7), (-1, 1, 0.01)]:
+        rows.append(at[i] + SEAM * (0.35 * n[i] + k * along[i] + w * (np.outer(np.cos(b), wide[i]) + np.outer(np.sin(b), n[i]))))
+    return grid(np.array(rows), True)
+
+
+pocket, pocket_f = thread(POCKET, True)
+threads = [thread(line, False) for line in FLY] + [(pocket, pocket_f), (pocket * MIRROR, pocket_f[:, ::-1])]
+for name, (tv, tf) in zip(('seam', 'fly', 'pocketR', 'pocketL'), threads):
+    piece(name, tv, tf, THREAD, BODY)
 
 # Their cuffs: a flat band folded up round each leg.
 a = around(48)

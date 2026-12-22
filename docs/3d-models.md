@@ -167,8 +167,10 @@ pixels up close. Only the lab builds it. The game's Dad and the barber still use
   rewrites `dad-head.blend` and `dad-head.glb`, so change the script, not the `.blend`:
   `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/dad-head.py`
 - **Body:** `scripts/dad-body.py` draws it from the old body's measurements, listed at its top (tee, arms, legs, shorts,
-  cuffs, tail), and writes `dad-body.blend` and `dad-body.glb`. The pivots are the old model's.
-- **Color, eyes and smile:** `characters/dad-head.ts` and `characters/dad-body.ts`.
+  cuffs, tail), and writes `dad-body.blend` and `dad-body.glb`. The pivots are the old model's. The fly and pocket lines
+  are thin threads laid on the shorts (`FLY`, `POCKET`).
+- **Color, eyes and smile:** `characters/dad-head.ts` and `characters/dad-body.ts`. His blush fades out, so it isn't a piece: `BLUSH` in
+  `dad-head.ts` says where, and `finish.ts` works it out at every pixel.
 
 For the wai, `waiHands` in `model.ts` turns each hoof toward the middle of her chest in the shoulder's
 tilted frame. Check the pose with and without a hat from the front and side (`?pose=wai&yaw=45`).
