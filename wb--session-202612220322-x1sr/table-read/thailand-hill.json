@@ -6,8 +6,8 @@
   "intro": "Khaothong Hill, the cafe on the cliff in Krabi (the boat trip's `hill` .. `stars`, activities/boat-trip/hill/): she paints the sunset with a french fry dipped in juice. Pui is a little cloud who lost her color in the rain.",
   "page": "thailand-hill.html",
   "audio": "thailand-hill.mp3",
-  "lines": 38,
-  "seconds": 85,
+  "lines": 33,
+  "seconds": 74,
   "missing": 0,
   "names": 0,
   "flags": [
@@ -113,82 +113,7 @@
       "flags": [],
       "span": [
         12.91,
-        15.32
-      ]
-    },
-    {
-      "path": [
-        "hill",
-        "truck",
-        "puddle"
-      ],
-      "text": "Ooh, puddles! Splash them!",
-      "voice": "nick",
-      "key": "hill.truck.puddle",
-      "part": "hill › truck",
-      "when": "The first puddles.",
-      "ms": 2880,
-      "flags": [],
-      "span": [
-        16.94,
-        19.76
-      ]
-    },
-    {
-      "path": [
-        "hill",
-        "truck",
-        "wet",
-        "0"
-      ],
-      "text": "Hey! I got all wet!",
-      "voice": "nick",
-      "key": "hill.truck.wet.0",
-      "part": "hill › truck › wet",
-      "when": "Water comes in at the back, over Dad (every few splashes, in turn).",
-      "ms": 1728,
-      "flags": [],
-      "span": [
-        21.38,
-        23.05
-      ]
-    },
-    {
-      "path": [
-        "hill",
-        "truck",
-        "wet",
-        "1"
-      ],
-      "text": "My socks are soggy!",
-      "voice": "nick",
-      "key": "hill.truck.wet.1",
-      "part": "hill › truck › wet",
-      "when": "",
-      "ms": 2112,
-      "flags": [],
-      "span": [
-        23.41,
-        25.46
-      ]
-    },
-    {
-      "path": [
-        "hill",
-        "truck",
-        "wet",
-        "2"
-      ],
-      "text": "Splash him again!",
-      "voice": "ji",
-      "key": "hill.truck.wet.2",
-      "part": "hill › truck › wet",
-      "when": "",
-      "ms": 1776,
-      "flags": [],
-      "span": [
-        25.81,
-        27.53
+        15.33
       ]
     },
     {
@@ -205,8 +130,8 @@
       "ms": 2208,
       "flags": [],
       "span": [
-        29.15,
-        31.29
+        16.95,
+        19.09
       ]
     },
     {
@@ -223,26 +148,8 @@
       "ms": 1128,
       "flags": [],
       "span": [
-        31.64,
-        32.7
-      ]
-    },
-    {
-      "path": [
-        "hill",
-        "truck",
-        "huge"
-      ],
-      "text": "Uh oh. That one is huge!",
-      "voice": "nick",
-      "key": "hill.truck.huge",
-      "part": "hill › truck",
-      "when": "The puddle right across the road, just before the top.",
-      "ms": 2448,
-      "flags": [],
-      "span": [
-        33.05,
-        35.45
+        19.44,
+        20.51
       ]
     },
     {
@@ -259,8 +166,8 @@
       "ms": 1560,
       "flags": [],
       "span": [
-        35.8,
-        37.31
+        20.86,
+        22.37
       ]
     },
     {
@@ -276,8 +183,8 @@
       "ms": 1527,
       "flags": [],
       "span": [
-        38.93,
-        40.46
+        23.99,
+        25.52
       ]
     },
     {
@@ -293,8 +200,8 @@
       "ms": 2565,
       "flags": [],
       "span": [
-        40.81,
-        43.37
+        25.87,
+        28.43
       ]
     },
     {
@@ -310,8 +217,8 @@
       "ms": 1943,
       "flags": [],
       "span": [
-        43.72,
-        45.66
+        28.78,
+        30.72
       ]
     },
     {
@@ -327,8 +234,8 @@
       "ms": 2402,
       "flags": [],
       "span": [
-        46.01,
-        48.42
+        31.07,
+        33.48
       ]
     },
     {
@@ -344,8 +251,8 @@
       "ms": 2162,
       "flags": [],
       "span": [
-        48.77,
-        50.93
+        33.83,
+        35.99
       ]
     },
     {
@@ -361,8 +268,8 @@
       "ms": 2186,
       "flags": [],
       "span": [
-        51.28,
-        53.47
+        36.34,
+        38.52
       ]
     },
     {
@@ -378,8 +285,8 @@
       "ms": 2203,
       "flags": [],
       "span": [
-        53.82,
-        56.02
+        38.87,
+        41.09
       ]
     },
     {
@@ -395,8 +302,8 @@
       "ms": 2575,
       "flags": [],
       "span": [
-        56.37,
-        58.94
+        41.44,
+        44.01
       ]
     },
     {
@@ -412,8 +319,8 @@
       "ms": 2234,
       "flags": [],
       "span": [
-        59.29,
-        61.53
+        44.36,
+        46.6
       ]
     },
     {
@@ -429,8 +336,8 @@
       "ms": 2472,
       "flags": [],
       "span": [
-        61.88,
-        64.35
+        46.95,
+        49.42
       ]
     },
     {
@@ -446,8 +353,8 @@
       "ms": 2622,
       "flags": [],
       "span": [
-        64.7,
-        67.32
+        49.77,
+        52.39
       ]
     },
     {
@@ -463,8 +370,8 @@
       "ms": 2542,
       "flags": [],
       "span": [
-        67.67,
-        70.22
+        52.74,
+        55.28
       ]
     },
     {
@@ -480,8 +387,8 @@
       "ms": 1746,
       "flags": [],
       "span": [
-        70.57,
-        72.32
+        55.63,
+        57.38
       ]
     },
     {
@@ -497,8 +404,8 @@
       "ms": 2118,
       "flags": [],
       "span": [
-        72.67,
-        74.79
+        57.73,
+        59.85
       ]
     },
     {
@@ -514,8 +421,8 @@
       "ms": 2549,
       "flags": [],
       "span": [
-        75.14,
-        77.69
+        60.2,
+        62.74
       ]
     },
     {
@@ -531,8 +438,8 @@
       "ms": 1741,
       "flags": [],
       "span": [
-        78.04,
-        79.78
+        63.09,
+        64.85
       ]
     },
     {
@@ -548,8 +455,8 @@
       "ms": 1684,
       "flags": [],
       "span": [
-        80.13,
-        81.81
+        65.2,
+        66.88
       ]
     },
     {
@@ -565,8 +472,8 @@
       "ms": 2629,
       "flags": [],
       "span": [
-        82.16,
-        84.79
+        67.23,
+        69.86
       ]
     },
     {
@@ -582,8 +489,8 @@
       "ms": 2411,
       "flags": [],
       "span": [
-        85.14,
-        87.55
+        70.21,
+        72.62
       ]
     },
     {
@@ -599,8 +506,8 @@
       "ms": 2369,
       "flags": [],
       "span": [
-        87.9,
-        90.27
+        72.97,
+        75.34
       ]
     },
     {
@@ -616,8 +523,8 @@
       "ms": 2303,
       "flags": [],
       "span": [
-        90.62,
-        92.92
+        75.69,
+        77.99
       ]
     },
     {
@@ -634,8 +541,8 @@
       "ms": 2254,
       "flags": [],
       "span": [
-        94.54,
-        96.79
+        79.61,
+        81.86
       ]
     },
     {
@@ -653,8 +560,8 @@
       "ms": 2526,
       "flags": [],
       "span": [
-        98.41,
-        100.94
+        83.48,
+        86.01
       ]
     },
     {
@@ -672,8 +579,8 @@
       "ms": 2799,
       "flags": [],
       "span": [
-        101.29,
-        104.09
+        86.36,
+        89.16
       ]
     },
     {
@@ -690,8 +597,8 @@
       "ms": 2575,
       "flags": [],
       "span": [
-        105.71,
-        108.28
+        90.79,
+        93.36
       ]
     }
   ]

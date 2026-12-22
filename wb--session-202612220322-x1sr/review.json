@@ -1,7 +1,7 @@
 {
  "title": "Khaothong Hill: the truck up, then paint the sunset",
  "checkIn": "Hear",
- "kaylee": "She parks at the bottom, hops in the back of the hill's own truck, number 4, and steers it up the real road, splashing Dad through the puddles. At the top she paints the sunset with a french fry.",
+ "kaylee": "She parks at the bottom, hops in the back of the hill's own truck, number 4, and steers it up the real road, now twice as fast and with no puddles. At the top she paints the sunset with a french fry.",
  "questions": [
   "Pui's voice: keep it, or try another?",
   "Dad keeps eating her french fry brush: funny, or too much?",
@@ -166,19 +166,14 @@
      "end": 10.2
     },
     {
-     "text": "the huge puddle",
-     "at": 10.9,
-     "end": 12.9
-    },
-    {
      "text": "brushing the wet leaves",
-     "at": 13.6,
-     "end": 14.4
+     "at": 10.9,
+     "end": 11.7
     },
     {
      "text": "the truck stops",
-     "at": 15.1,
-     "end": 16.46
+     "at": 12.4,
+     "end": 13.76
     }
    ]
   }
