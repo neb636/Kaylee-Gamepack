@@ -1,0 +1,2 @@
+{ "kind": "reel", "name": "nan-concrete", "title": "Up the hill: before (left), now (right)", "video": "nan-concrete.mp4", "gif": "nan-concrete.gif", "seconds": 7, "browser": "chromium", "viewport": "720x520, before beside after",
+  "moments": [{ "name": "Past the school and up the hill", "where": "#/world/thailand/nan-trip/drive?road=city", "seconds": 7, "fps": 12, "status": "ok" }] }
