@@ -2898,6 +2898,97 @@
     "file": "ab5266cb75ed.mp3"
   },
   {
+    "text": "The rain stopped! Up we go!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 3072,
+    "file": "548d690f7d67.mp3"
+  },
+  {
+    "text": "Tap the truck to hop in.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2232,
+    "file": "041f353af71b.mp3"
+  },
+  {
+    "text": "Click the truck to hop in.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 1872,
+    "file": "f1305b45d880.mp3"
+  },
+  {
+    "text": "Steer the truck with your finger.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2016,
+    "file": "ae235f5f8259.mp3"
+  },
+  {
+    "text": "Click and drag to steer the truck.",
+    "voice": "sparkle",
+    "sig": "3c12c62125",
+    "ms": 2472,
+    "file": "d523fa3bd884.mp3"
+  },
+  {
+    "text": "Ooh, puddles! Splash them!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 2880,
+    "file": "7bdfd77f1405.mp3"
+  },
+  {
+    "text": "Hey! I got all wet!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 1728,
+    "file": "95a7b0dbe99f.mp3"
+  },
+  {
+    "text": "My socks are soggy!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 2112,
+    "file": "8e39a597fbc9.mp3"
+  },
+  {
+    "text": "Splash him again!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 1776,
+    "file": "7e24e6e19bf7.mp3"
+  },
+  {
+    "text": "Whoa, so steep!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 2208,
+    "file": "15461aff332a.mp3"
+  },
+  {
+    "text": "Hold on tight!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 1128,
+    "file": "df6292b30412.mp3"
+  },
+  {
+    "text": "Uh oh. That one is huge!",
+    "voice": "nick",
+    "sig": "a2881bb105",
+    "ms": 2448,
+    "file": "91fe12614cb1.mp3"
+  },
+  {
+    "text": "We made it to the top!",
+    "voice": "ji",
+    "sig": "ba2e98c34e",
+    "ms": 1560,
+    "file": "cb76ee78b41d.mp3"
+  },
+  {
     "text": "Pizza and french fries!",
     "voice": "nick",
     "sig": "a2881bb105",
