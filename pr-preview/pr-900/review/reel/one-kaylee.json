@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "one-kaylee",
+  "title": "One kaylee",
+  "video": "one-kaylee.mp4",
+  "gif": "one-kaylee.gif",
+  "seconds": 28,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Thailand hub wardrobe",
+      "where": "#/world/thailand/hub/wardrobe?look=crown,hearts,fairy,tutu,sneakers",
+      "seconds": 8,
+      "fps": 35,
+      "status": "ok"
+    },
+    {
+      "name": "Thailand hub street",
+      "where": "#/world/thailand/hub/street",
+      "seconds": 7,
+      "fps": 32.9,
+      "status": "ok"
+    },
+    {
+      "name": "nan-splash",
+      "where": "nan-splash",
+      "seconds": 8,
+      "fps": 8.9,
+      "status": "ok"
+    }
+  ]
+}
