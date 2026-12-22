@@ -455,7 +455,8 @@ export class NanMap extends Stage {
     }
     // ---- The buffalo grazes (and hops when poked); the flags wave; steam rises off the salt pan ----
     const bk = clamp((this.time - (this.pokeT.get('buffalo') ?? -9)) / 0.5, 0, 1)
-    d.buffalo.head.rotation.z = bk < 1 ? 0.4 * bell(bk) : -Math.max(0, Math.sin(t * 0.9)) * 0.5
+    d.buffalo.update(dt, t)
+    d.buffalo.head.rotation.x = bk < 1 ? -0.4 * bell(bk) : Math.max(0, Math.sin(t * 0.9)) * 0.5
     d.buffalo.root.position.y = heightAt(d.buffalo.root.position.x, d.buffalo.root.position.z) + 0.012 + bell(bk) * 0.06
     for (const [key, f] of [['flag:thai', d.flags.thai], ['flag:laos', d.flags.laos]] as const) {
       const k = clamp((this.time - (this.pokeT.get(key) ?? -9)) / 1.2, 0, 1)

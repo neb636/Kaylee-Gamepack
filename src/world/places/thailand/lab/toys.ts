@@ -7,6 +7,7 @@ import type { EyePatch } from '../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../engine3d/dispose'
 import { Elephant } from '../activities/boat-trip/chang/elephant'
 import { ELEPHANTS, type ElephantId } from '../activities/boat-trip/chang/layout'
+import { buildWaterBuffalo } from '../characters/waterBuffalo'
 import { Jip } from '../activities/nan-trip/rice/jip'
 import { Narwhal } from '../../poles/story/props'
 import { Seal } from '../../poles/activities/slide/penguin'
@@ -76,7 +77,7 @@ function elephant(id: ElephantId, bag: Bag, eye?: EyePatch): LabToy {
 }
 
 export type ToyId =
-  | 'mali' | 'khanom' | 'lamyai' | 'jip'
+  | 'mali' | 'khanom' | 'lamyai' | 'jip' | 'buffalo'
   | 'nari' | 'leopard-seal' | 'weddell-seal' | 'elephant-seal' | 'skua' | 'skua-chick' | 'humpback'
   | 'gus' | 'goose' | 'lulu' | 'loon-chick' | 'tuque' | 'porcupine' | 'peeper' | 'deer' | 'barred-owl' | 'bat'
   | 'snowy-owl' | 'bison' | 'beluga' | 'orca'
@@ -100,6 +101,10 @@ export const TOYS: Record<ToyId, (bag: Bag, eye?: EyePatch) => LabToy> = {
         return true
       },
     }
+  },
+  buffalo: (bag, eye) => {
+    const b = buildWaterBuffalo(bag, { eye })
+    return trick(b.root, b.update)
   },
   nari: (bag) => {
     const n = new Narwhal(bag)

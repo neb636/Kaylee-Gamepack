@@ -113,7 +113,7 @@ const family: CastEntry[] = [
 
 /** What animal each hand-built toy is (a toy has no Look to say). */
 const TOY_SPECIES: Record<ToyId, string> = {
-  mali: 'elephant', khanom: 'elephant', lamyai: 'elephant', jip: 'sparrow',
+  mali: 'elephant', khanom: 'elephant', lamyai: 'elephant', jip: 'sparrow', buffalo: 'buffalo',
   nari: 'narwhal', 'leopard-seal': 'seal', 'weddell-seal': 'seal', 'elephant-seal': 'seal', skua: 'skua', 'skua-chick': 'skua', humpback: 'whale',
   gus: 'goose', goose: 'goose', lulu: 'loon', 'loon-chick': 'loon', tuque: 'snowman', porcupine: 'porcupine', peeper: 'frog', deer: 'deer', 'barred-owl': 'owl', bat: 'bat',
   'snowy-owl': 'owl', bison: 'bison', beluga: 'whale', orca: 'whale',
@@ -154,6 +154,7 @@ const nan: CastEntry[] = [
   person('pao', 'Pao', 'Nan Mountain Cup: the hornbill postman', 'nan', RIVAL_LOOKS.pao, 'activities/nan-trip/cup/rivals.ts', 'pao', 'cup-rivals'),
   person('moon', 'Moon', 'Nan Mountain Cup: the tiger honey seller', 'nan', RIVAL_LOOKS.moon, 'activities/nan-trip/cup/rivals.ts', 'moon', 'cup-rivals'),
   toy('jip', 'Jip', 'Rice farm: the sparrow who lost the hat (the story film)', 'nan', 'activities/nan-trip/rice/jip.ts', '#B98A5E'),
+  toy('buffalo', 'Water buffalo', 'Nan: in the rice farm\'s wallow, on the valley road, by the cup\'s rice steps and on the map', 'nan', 'characters/waterBuffalo.ts', '#6B677F'),
   person('mushroom-farmer', 'The mushroom farmer', 'Mushroom farm: a buffalo aunty in a sun hat', 'nan', FARMER, 'activities/nan-trip/mushrooms/farm.ts', 'farmer'),
   person('pa-kluea', 'Pa Kluea', 'Bo Kluea: the salt aunty, a pony', 'nan', SALT_AUNTY, 'activities/nan-trip/salt/hut.ts', 'saltaunty', 'salt'),
   person('little-pa-kluea', 'Little Pa Kluea', 'Bo Kluea: Pa Kluea as a filly, in the memory', 'nan', FILLY, 'activities/nan-trip/salt/story.ts', undefined, 'salt'),
