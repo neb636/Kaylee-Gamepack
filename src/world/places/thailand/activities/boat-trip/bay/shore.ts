@@ -45,7 +45,15 @@ const BOATS: { x: number; yaw: number; canopy: string; paint: HullPaint }[] = [
 const BOAT_LEN = 7.6
 const BOAT_Z = SHORE_Z - 1.6
 /** Things on the shore a boat can bump into. */
-export const SHORE_SOLIDS: Solid[] = BOATS.map((b) => box('resting longtail', b.x, BOAT_Z, 0.8, BOAT_LEN / 2, -1, 2, b.yaw))
+export const SHORE_SOLIDS: Solid[] = BOATS.flatMap((b) => {
+  // The hull, and the engine's pole lifted out behind it (krabi-hull.ts: its tip is 6.1 m back on a 6.4 m boat).
+  const tip = (6.1 / 6.4) * BOAT_LEN
+  const mid = (BOAT_LEN / 2 + tip) / 2
+  return [
+    box('resting longtail', b.x, BOAT_Z, 0.8, BOAT_LEN / 2, -1, 2, b.yaw),
+    box('resting longtail pole', b.x - Math.sin(b.yaw) * mid, BOAT_Z - Math.cos(b.yaw) * mid, 0.08, (tip - BOAT_LEN / 2) / 2, -1, 2, b.yaw),
+  ]
+})
 
 /** How far the sand reaches out past (or stops short of) the straight shore at `x`: never into the boats' water. */
 const wander = (x: number) => 1.1 + 0.7 * Math.sin(x * 0.06) + 0.5 * Math.sin(x * 0.17 + 1)
