@@ -27,6 +27,12 @@ const LANE_RANGES = [
   { color: '#58767F', haze: 0.48, h: [120, 260], out: 480 },
 ] as const
 
+/** The village lane's own grey (the user's photos): a slate and pearl sky, the haze a shade darker than white. */
+export const LANE_AIR = {
+  cloud: { bg: '#C6D0D4', top: '#93A3AC', fog: '#BECACE', near: 80, far: 430 },
+  rain: { bg: '#B0BDC4', top: '#74858F', fog: '#A9B8BE', near: 50, far: 330 },
+}
+
 /** How much mist lies on the ranges, 0 (a clear day) to 1 (rain): the drive sets it. */
 export const MIST_ON_RANGES = { value: 0.3 }
 

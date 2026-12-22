@@ -47,7 +47,7 @@ import { Driver, type Feel } from '../../../../../engine3d/drive'
 import { put } from '../../../trip/legs/stage'
 import { buildRoadScene, buildWet, rng, type Puddle, type RoadScene } from '../../../trip/road/build'
 import { buildCloudSea, seaShows } from '../../../trip/road/clouds'
-import { buildSky, buildWisps, MIST_ON_RANGES } from '../../../trip/road/far'
+import { buildSky, buildWisps, LANE_AIR, MIST_ON_RANGES } from '../../../trip/road/far'
 import { LAND_HAZE } from '../../../trip/road/land'
 import { WIND } from '../../../../../engine3d/foliage'
 import { Traffic, type Her, type TrafficEvents, type TrafficPlan } from '../../../trip/road/traffic'
@@ -162,11 +162,6 @@ const AIR = {
   above: { bg: '#9FD6FF', top: '#6FB6F0', fog: '#E6F5FF', near: 220, far: 760 },
   // (Misty, not a white wall: the road shows for a good way ahead.)
   inside: { bg: '#F2F0FA', top: '#F2F0FA', fog: '#F2F0FA', near: 10, far: 85 },
-}
-/** The village lane's own grey (the user's photos): a slate and pearl sky, the haze a shade darker than white. */
-const LANE_AIR: Partial<Record<Weather, typeof AIR.cloud>> = {
-  cloud: { bg: '#C6D0D4', top: '#93A3AC', fog: '#BECACE', near: 80, far: 430 },
-  rain: { bg: '#B0BDC4', top: '#74858F', fog: '#A9B8BE', near: 50, far: 330 },
 }
 /** How much mist lies in the valleys and on the hills (the Nan look). */
 const MIST: Record<Weather, number> = { sun: 0.15, cloud: 0.7, rain: 1 }
@@ -1017,7 +1012,7 @@ export class NanDrive implements World3D {
 
   /** The sky and haze of this road's weather. */
   private get airNow() {
-    return (this.r.look.lane && LANE_AIR[this.weather]) || AIR[this.weather]
+    return this.r.look.lane && this.weather !== 'sun' ? LANE_AIR[this.weather] : AIR[this.weather]
   }
 
   /** The cloud on the sky road: the haze closes in to white as she climbs into it, then she pops out above into the

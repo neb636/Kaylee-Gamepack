@@ -164,6 +164,10 @@ try {
   const { ROAD_IDS, nanRoad, driveClearings } = await load(nan + 'drive/roads')
   const { buildRaceground } = await load(nan + 'drive/raceground')
   const { TRACK_IDS, Track } = await load(nan + 'cup/track')
+  const { buildGroundSet } = await load(nan + 'cup/groundSet')
+  audit('Nan race ground', bag => {
+    buildGroundSet(bag)
+  })
   for (const id of ROAD_IDS) audit('Nan ' + id, bag => {
     const r = nanRoad(id)
     const { field } = buildRoadScene(r.road, r.look, bag, driveClearings(r))

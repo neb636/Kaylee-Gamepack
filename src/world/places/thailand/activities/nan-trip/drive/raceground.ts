@@ -13,20 +13,16 @@ import * as plain from '../../../../../engine3d/geo'
 import { PAL, toonGradient } from '../../../../../engine3d/toon'
 import type { HeightField } from '../../../trip/road/build'
 import { board } from '../../../trip/road/lane'
-import { FRAME, K, parkedScooter, RAW, roof, THATCH, tin, WALL } from '../../../trip/road/laneHouses'
+import { FRAME, K, parkedScooter, RAW, roof, tin, WALL } from '../../../trip/road/laneHouses'
 import type { Road } from '../../../trip/road/road'
 import { buildKart } from '../../../trip/vehicles/kart'
 import { dressKart } from '../cup/karts'
 import { RIVALS, type RivalId } from '../cup/rivals'
 import { trackPicture } from '../cup/tilePictures'
 import { TRACK_IDS } from '../cup/track'
+import { BAMBOO, CLOTH, CREAM, flagString, INK, strawBales, tyreStack } from '../cup/yard'
 
 const { P, merge, solid } = K
-const INK = '#3B3638'
-const CREAM = '#E4DCCB'
-const BAMBOO = '#A07C58'
-/** Cloth and paper, a little faded by the sun. */
-const CLOTH = ['#D4608F', '#D9A23E', '#5F8F9A', '#E4DCCB', '#7E9E4A', '#9A7FB0']
 
 /** Where its middle stands: meters before the road's end, and left of the road's edge. */
 const BACK = 16
@@ -63,19 +59,7 @@ export function buildRaceground(road: Road, field: HeightField, bag: Bag): Group
     root.add(m)
   }
   /** Little cloth flags along a sagging string from a to b. */
-  const flags = (a: [number, number, number], b: [number, number, number], sag: number, n: number, from = 0) => {
-    const at = (u: number) => new Vector3(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - 4 * u * (1 - u) * sag, a[2] + (b[2] - a[2]) * u)
-    const turn = -Math.atan2(b[2] - a[2], b[0] - a[0])
-    for (let i = 0; i < n; i++) {
-      const p = at(i / n)
-      const q = at((i + 1) / n)
-      const d = q.clone().sub(p)
-      const m = p.clone().add(q).multiplyScalar(0.5)
-      const rise = Math.asin(d.y / d.length())
-      parts.push(P.box(d.length() + 0.02, 0.025, 0.025, FRAME, { at: [m.x, m.y, m.z], rot: [0, turn, rise], order: 'YXZ' }))
-      parts.push(P.prism([[-0.19, 0], [0.19, 0], [0, -0.46]], 0.025, CLOTH[(i + from) % CLOTH.length], { at: [m.x, m.y, m.z], rot: [(i % 3) * 0.12 - 0.12, turn, rise], order: 'YXZ' }))
-    }
-  }
+  const flags = (...o: Parameters<typeof flagString>) => parts.push(...flagString(...o))
 
   // ---------------------------------------------------------------- The gate
   const GZ = 4.4
@@ -181,15 +165,11 @@ export function buildRaceground(road: Road, field: HeightField, bag: Bag): Group
   flags([GX, gy + 4.7, GZ - 0.2], [SX + 3.2, ground(SX, SZ) + 3.3, SZ + 1.4], 0.7, 11, 4)
 
   const tyres = (x: number, z: number, n: number, i: number) => {
-    stand(Array.from({ length: n }, (_, k) => P.torus(0.3, 0.145, (k + i) % 2 ? CREAM : ['#A83A36', '#C2507F'][i % 2], { at: [k % 2 ? 0.03 : -0.02, 0.13 + k * 0.27, 0], rot: [Math.PI / 2, 0, 0] })), x, z)
+    stand(tyreStack(n, i), x, z)
     block('tyres', x, z, 0.85, 0.85, n * 0.27)
   }
   ;[[-7.6, 3], [-6.6, 4], [-5.6, 2], [5.4, 3], [6.4, 4], [7.5, 2]].forEach(([x, n], i) => tyres(x, 3.9 + (i % 2) * 0.12, n, i))
-  const bale = (y: number, x = 0, turn = 0) => [
-    P.box(1.25, 0.55, 0.65, THATCH, { at: [x, y, 0], rot: [0, turn, 0] }),
-    ...[-0.32, 0.32].map((k) => P.box(0.05, 0.57, 0.67, FRAME, { at: [x + k * Math.cos(turn), y, -k * Math.sin(turn)], rot: [0, turn, 0] })),
-  ]
-  stand([...bale(0.26, -0.68), ...bale(0.26, 0.68), ...bale(0.8, 0.05, 0.12)], 5.9, 0.8, -0.15)
+  stand(strawBales(), 5.9, 0.8, -0.15)
   block('straw bales', 5.9, 0.8, 2.7, 0.75, 1.1, -0.15)
   ;[-9.6, -8.5].forEach((x, i) => {
     const b = parkedScooter(i)
