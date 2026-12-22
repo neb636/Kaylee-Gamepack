@@ -31,8 +31,7 @@ import { TUNE } from '../../../engine3d/tune'
 import type { World3D } from '../../../engine3d/View3D'
 import { beforeMark, withBefore, type Befores } from './models'
 import { buildDadRig } from '../characters/dad-model'
-import { momModel } from '../characters/mom-model'
-import { buildMomRebuiltRig } from '../characters/mom-rebuilt'
+import { buildMomRig } from '../characters/mom-model'
 import { sfx } from '../sfx'
 import { castById, linesFor, type CastEntry, type Variant } from './catalog'
 import { TOYS, type LabToy } from './toys'
@@ -278,11 +277,9 @@ export class Studio implements World3D {
       const own = entry.group === 'family' ? FAMILY.find((m) => m.id === entry.id) : undefined
       // (Trying eyes: their own look with the lab's eye props over theirs.)
       const look = tried && entry.look ? { ...entry.look, eye: withEye(lookEye(entry.look), tried) } : undefined
-      char = entry.id === 'mom-rebuilt'
-        // (On trial: the rebuilt Mom, as the family member she'd replace.)
-        ? new Member({ ...FAMILY.find((m) => m.id === 'ji')!, spot: null }, bag, undefined, entry.voice, buildMomRebuiltRig(momModel(), bag, tried))
-        : own
-        ? new Member({ ...own, spot: null }, bag, look, entry.voice, tried && own.id === 'nick' ? buildDadRig(bag, tried) : undefined)
+      const toy = { ji: buildMomRig, nick: buildDadRig }[own?.id ?? '']
+      char = own
+        ? new Member({ ...own, spot: null }, bag, look, entry.voice, tried && toy?.(bag, tried))
         : new Member({ id: entry.id, name: entry.name, who: entry.who, height: entry.look!.height, spot: null, pitch: 300 }, bag, look ?? entry.look, entry.voice)
       char.place(0, 0, 0, 0)
     } else if (entry.critter) critter = buildCritter(entry.critter, bag, tried)

@@ -1,6 +1,6 @@
 # What the rebuilt toys' scripts share (dad-head.py, dad-body.py, mom-head.py, mom-body.py): curves, smooth surfaces and
-# exact cuts, limbs, and one-color pieces (docs/3d-models.md, "Dad" and "Mom, rebuilt").
-# `light`: the same shape in fewer triangles (Dad's, who is in every scene).
+# exact cuts, limbs, and one-color pieces (docs/3d-models.md, "Dad" and "Mom").
+# `light`: the same shape in fewer triangles (Dad's and Mom's, who are in every scene).
 import math, os
 import bpy
 import numpy as np

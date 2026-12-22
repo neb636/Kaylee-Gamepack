@@ -14,7 +14,7 @@ it and it's in the game, its final source goes in this repo, and a later redesig
 |---|---|
 | `<id>-rig.blend` | The final rig only: no candidates, cameras or old pieces |
 | `<id>-texture.jpg` / `.png` | Its texture, which the `.blend` reads from beside it (paint on this file) |
-| `dad-head.blend`, `dad-body.blend` | Dad only: what his scripts wrote (see Dad, below). His `dad-rig.blend` is the Tripo model they trace, not the game's |
+| `<id>-head.blend`, `<id>-body.blend` | Dad and Mom: what their scripts wrote (see Dad and Mom, below). Their `-rig.blend` is the Tripo model the scripts trace, not the game's |
 
 This repo is public: family photos (`photos/family/<id>/`) never come here, nor packed inside a `.blend`.
 
@@ -24,7 +24,7 @@ This repo is public: family photos (`photos/family/<id>/`) never come here, nor 
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/export-model.py -- <id>
 ```
 
-This is Kaylee and Mom. Dad comes from two scripts (see Dad, below). Then QA as in step 5. Commit the source and the GLB
+This is Kaylee. Dad and Mom come from two scripts each (see Dad and Mom, below). Then QA as in step 5. Commit the source and the GLB
 together.
 
 ## 1. The concept picture (Codex image gen, one image at a time)
@@ -88,11 +88,11 @@ The family moves by code turning rigid pivots, so cut the mesh into pieces inste
 ## 5. Into the game
 
 - The GLB goes in `places/thailand/characters/models/` and loads lazily (`kayleeModel()`/`kayleeReady()`,
-  `momModel()`/`momReady()`; never from `meta.ts`/`sections.ts`). Thailand's `Place.tsx` waits for both before any
+  `dadReady()`, `momReady()`; never from `meta.ts`/`sections.ts`). Thailand's `Place.tsx` waits for all three before any
   scene builds. There's no code-built fallback.
-- **Look** (Kaylee and Mom): each texture on a `MeshToonMaterial` with `toonGradient()`; the highlight's hull per piece
+- **Look** (Kaylee): her texture on a `MeshToonMaterial` with `toonGradient()`; the highlight's hull per piece
   via `glowPieces` (a **smoothed hull** for scanned-looking meshes; none on the cut caps).
-- **What it's made of** (Dad): `characters/finish.ts` gives each piece its own answer to the light, on top of the scene's
+- **What it's made of** (Dad and Mom): `characters/finish.ts` gives each piece its own answer to the light, on top of the scene's
   look: a knitted tee, twill shorts, satin skin, glossy hooves and horn. Keep the weave faint and the hair plain.
 - **Caps on cut limbs:** give their faces one point of the texture each. Left alone, their UVs smear across the whole
   atlas and spoil any bake or repaint.
@@ -103,7 +103,7 @@ The family moves by code turning rigid pivots, so cut the mesh into pieces inste
   surfaces at the original sockets. Use `bindLids` to control a model's own eyelids when it has them.
   `FaceLife` drives the gaze, brow poses and projected lips. Keep the highlight off the sockets
   (`glowPieces`' `onCut`), or it draws heavy lashes.
-  Dad has no painted face: he wears the eyes every code-built animal has (`eyes.ts`).
+  Dad and Mom have no painted face: they wear the eyes every code-built animal has (`eyes.ts`).
 - **Arms:** big hair hides arms raised to the side, so the swing plane tilts forward (`ARM_TILT`). Check a new model's
   arms in the poses the scenes actually use (a reach forward, a wave), not only the lab's buttons.
 - **Glasses go on the face:** trace the rims on the face mesh (rays, pushed out along the normal), no arms.
@@ -140,13 +140,13 @@ smooth pieces of one plain color each (`characters/dad-model.ts` is his rig), ab
 - **Shared with Mom:** `scripts/toy_shapes.py` has the surfaces, cuts, limbs, ears and brows; `light=True` draws them in his
   fewer triangles. After changing it, run his scripts too: his GLBs should come out byte for byte the same.
 
-## Mom, rebuilt (on trial)
+## Mom: smooth pieces too
 
-`#/world/characters/mom-rebuilt` is Mom made the way Dad is: smooth one-color pieces and no texture, so nothing turns to
-pixels up close. Only the lab builds her. The game still uses the Tripo one.
+Mom is made the way Dad is: smooth one-color pieces and no texture, so nothing turns to pixels up close, about 66,000
+triangles. `characters/mom-model.ts` is her rig, on `rebuilt.ts`; her GLBs load in `mom-glb.ts`.
 
-`scripts/mom-head.py` and `scripts/mom-body.py` each write a `.blend` beside the old source and the lab's GLB. Change the
-numbers at a script's top, not the `.blend`:
+`scripts/mom-head.py` and `scripts/mom-body.py` trace the Tripo model in `mom-rig.blend`, and each write a `.blend` beside it
+and a GLB for the game. Change the numbers at a script's top, not the `.blend`:
 
 `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/mom-<head|body>.py`
 
@@ -157,11 +157,13 @@ numbers at a script's top, not the `.blend`:
   their own.
 - **Body:** drawn from the old body's measurements, listed at the top. The pivots are the old model's. Her chest, shoulders
   and cap sleeves are traced like her hair and stay put, so they flow like the old ones; the skirt eases onto that surface.
+- **Triangles:** a traced surface's come from the last number in its `surface(...)` call, how far apart its points are. Keep
+  them even: thinning her hair where it's flat (a decimate) left dents in its shine.
 - **Compare by outline:** draw the old and new models from the same side and lay one outline over the other. It shows
   what the eye misses (a straight arm where the old one bows). Then look at her running: a skirt a few millimeters too
   narrow lets a knee through.
-- **Color, eyes and smile:** `characters/mom-rebuilt.ts`, on `rebuilt.ts`. Her blush (`BLUSH`) is worked out like Dad's.
-  Her glasses are the game's, traced on the new face.
+- **Color, eyes and smile:** at the top of `characters/mom-model.ts`. Her blush (`BLUSH`) is worked out like Dad's. Her
+  glasses are traced on her face there too (`RIM`).
 
 For the wai, `waiHands` in `model.ts` turns each hoof toward the middle of her chest in the shoulder's
 tilted frame. Check the pose with and without a hat from the front and side (`?pose=wai&yaw=45`).

@@ -15,9 +15,9 @@ import { expressiveMouth } from '../../../engine3d/characters/mouth'
 import type { Bag } from '../../../engine3d/dispose'
 import { bake, P, solidMix, type V3 } from '../../../engine3d/geo'
 import { canGlow } from '../../../engine3d/glow'
-import { DAD_GLOW_BIAS, DAD_SIZE } from './dad-body'
+import { DAD_SIZE } from './dad-body'
 import { dadHeadGlb } from './dad-glb'
-import { FINISHES, finished, type Blush, type Finish } from './finish'
+import { FINISHES, finished, TOY_GLOW_BIAS, type Blush, type Finish } from './finish'
 import { sculptedBrows } from './model-face'
 import colors from './models/dad-colors.json'
 
@@ -97,7 +97,7 @@ export function wearDadHead(head: Group, bag: Bag, tried: Partial<EyeProps> = {}
     const mesh = new Mesh(bag.add(mergeGeometries(Object.entries(pieces).map(([piece, color]) => baked(piece, color)))), finished(made))
     mesh.name = name
     // (The ears' line goes round their backs, not round the pink inside.)
-    if (GLOWS.includes(name)) canGlow(mesh.geometry, { bias: DAD_GLOW_BIAS, ...(name === 'ears' && { count: shape('ears').index!.count }) })
+    if (GLOWS.includes(name)) canGlow(mesh.geometry, { bias: TOY_GLOW_BIAS, ...(name === 'ears' && { count: shape('ears').index!.count }) })
     parts[name] = mesh
     head.add(mesh)
   }

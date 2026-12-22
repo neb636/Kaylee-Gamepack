@@ -1,15 +1,15 @@
 # A modelled character's Blender file to the GLB the game loads (docs/3d-models.md). Headless, from the repo:
 #
-#   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/export-model.py -- <kaylee|mom>
+#   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/export-model.py -- kaylee
 #
 # Reads art/source/models/<id>/<id>-rig.blend (its texture is the <id>-texture file beside it) and writes the game's
-# places/thailand/characters/models/<id>.glb. (Dad's come from scripts/dad-head.py and dad-body.py.)
+# places/thailand/characters/models/<id>.glb. (Dad's and Mom's come from scripts of their own: dad-head.py, dad-body.py, mom-head.py, mom-body.py.)
 import os, sys
 import bpy
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-if len(args) != 1 or args[0] not in ('kaylee', 'mom'):
-    sys.exit('usage: Blender -b --factory-startup -P scripts/export-model.py -- <kaylee|mom>')
+if len(args) != 1 or args[0] != 'kaylee':
+    sys.exit('usage: Blender -b --factory-startup -P scripts/export-model.py -- kaylee')
 who = args[0]
 repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 source = os.path.join(repo, 'art/source/models', who)
