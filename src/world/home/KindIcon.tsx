@@ -1,4 +1,4 @@
-// The picture beside each row's title on the home screen: the dock's flat style (white shapes, details in the tile's
+// The picture beside each row's title on the home screen: flat white shapes (details in the tile's
 // darker shade) on a small colored tile, so a row says what it is without a word.
 import type { ReactNode } from 'react'
 import type { KindId } from '../cards'
@@ -114,7 +114,7 @@ const LOOK: Record<KindId, { color: string; shade: string; art: (shade: string) 
 export function KindIcon({ kind }: { kind: KindId }) {
   const { color, shade, art } = LOOK[kind]
   return (
-    <span aria-hidden className="home-kind" style={{ background: color, boxShadow: `0 4px 0 ${shade}` }}>
+    <span aria-hidden className="home-kind" style={{ background: color }}>
       <svg viewBox="0 0 100 100" width="100%" height="100%" style={{ display: 'block' }}>
         {art(shade)}
       </svg>

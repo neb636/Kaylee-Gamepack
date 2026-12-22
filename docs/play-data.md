@@ -38,7 +38,7 @@ send performance reports and nothing else (`=perf`, `preview.yml`); local builds
 | `world_section_entered` / `world_section_left` | `place`, `activity`, `section`; on leave `seconds`, `taps`, `hints`, `why` (`next`, `away`, `hidden`) | `src/world/diary.ts` |
 | `world_activity_started` / `world_activity_completed` | `place_id`, `activity_id` (+ `stamp_count` on complete) | `src/world/PlaceFrame.tsx` |
 | `world_place_opened`, `world_trophy_won` | `place_id` | `PlaceFrame.tsx` |
-| `world_shelf_play` | `game`, `from`: `cover-last`, `cover-loved`, `cover-new` (the big covers), a row (`animals`, `again`, ...) or `surprise`. (Before the home screen of 2026-12-21: `favorite`) | `src/world/home/Home.tsx` |
+| `world_shelf_play` | `game`, `from`: `cover-last`, `cover-loved`, `cover-new` (the big banners), a row (`animals`, `again`, ...) or `surprise`. (Before the home screen of 2026-12-21: `favorite`) | `src/world/home/Home.tsx` |
 | `world_first_play` | `game`, `seconds` from opening the app, `via` (the same values, or `map` for the globe, a country's map or a link); once per launch | `src/world/home/plays.ts` |
 | `perf_report` | one per visit to a 3D scene, from every device and PR previews (Frame rates, below) | `src/perf-log.ts` |
 | `game_restarted`, `chunk_reload` | | `src/shell/WinCeremony.tsx`, `src/chunk-recovery.ts` |

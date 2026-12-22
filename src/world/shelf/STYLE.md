@@ -1,19 +1,33 @@
 # The games' pictures
 
-The home screen (`src/world/home/Home.tsx`, cards in `src/world/cards.ts`) shows every game as an **icon**: a tile in
-its row, and up to 500 px wide when it's on a cover. A place's **banner** is what its pin on the globe can show a
-circle of (`src/world/globe/Medallion.tsx`); the Thailand trips' banners are from the old list view. Both are SVG drawn by hand in code. User feedback, 2026-10-30: no generated pictures here (the
-generated thumbnails looked bad); follow the flat travel-app illustrations the user picked as the style guide.
+The home screen (`src/world/home/Home.tsx`, cards in `src/world/cards.ts`) is a white page with one bright card per game.
+A card is **one flat color and the game's own friend cut out on it, taller than the card**, so a head, a horn or a hat
+breaks out of the top. The cards are the only color on the page: no borders, no press lips, no scenery behind the friend.
+(User feedback, 2026-12-22: the drawn scenes in white frames looked cheesy, photos of the games were tried and taken back,
+and an app-store page of characters bursting out of flat cards was the reference.)
 
 ```
-src/world/shelf/banners/<row>.svg          # favorites, house, mall, krabi, nan, or a country's id
-src/world/shelf/icons/<place>/<card>.svg   # card = the part after "<place>/" in the game's key (thailand/vet -> icons/thailand/vet.svg)
-src/world/shelf/icons/surprise.svg
+src/world/shelf/covers/<place>/<card>.webp   # card = the part after "<place>/" in the game's key; places/<id> is a whole country
+src/world/shelf/tones.ts                     # each card's color
+src/world/shelf/icons/<place>/<card>.svg     # hand-drawn icons: Italy's map pins, HarborLand's hall, the globe's pins, and the
+                                             # landmarks behind the 2D games' friends
+src/world/shelf/banners/<row>.svg            # what a globe pin can show a circle of (globe/Medallion.tsx)
 ```
 
-A game without an icon still shows (its activity emoji on a pastel tile), but every new game and place gets its
-picture in the same PR. Check them with `node scripts/shelf-sheet.mjs icons|banners [files]` (a contact sheet in
-`qa-output/shelf/`), then on the home screen (`#/world`).
+### A new game's card
+
+1. **3D game:** pose its cast and one prop in `scripts/shelf-art/covers.ts` (`s.kaylee`, `s.who`, `s.toy`, `s.add`).
+   **2D game:** its puppet in front of a piece of its icon, in `scripts/shelf-art/drawn.mjs`.
+2. `npm run dev -- --port 5199`, then `node scripts/shelf-art.mjs <place>/<card>`; look at `qa-output/shelf/covers.jpg`,
+   then at the home screen on a phone and an iPad.
+3. Give it a color in `tones.ts`: one its friend stands out on, and not its neighbor's in the row.
+
+What makes a good one: **one or two characters and the one thing the game is about** (she can't read, so the picture has
+to say which game it is), big faces with open eyes, nothing that looks like another game's card. Kaylee isn't on every
+card: a row of the same face says nothing. A game without a picture shows its activity's emoji until it has one.
+
+The rest of this page is the style of the hand-drawn icons and banners. Check those with
+`node scripts/shelf-sheet.mjs icons|banners [files]` (a contact sheet in `qa-output/shelf/`).
 
 ## The look
 
