@@ -1,2 +1,0 @@
-{ "kind": "reel", "name": "nan-greens", "title": "The sky road, then the mushroom road: before (left), now (right)", "video": "nan-greens.mp4", "gif": "nan-greens.gif", "seconds": 16, "browser": "webkit", "viewport": "480 x 690, before beside after",
-  "moments": [{ "name": "Setting off up the sky road", "where": "drive?road=sky", "seconds": 8, "status": "ok" }, { "name": "Past the village to the mushroom farm", "where": "drive?to=mushrooms", "seconds": 8, "status": "ok" }] }

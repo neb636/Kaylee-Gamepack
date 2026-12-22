@@ -1,2 +1,0 @@
-{ "kind": "reel", "name": "nan-raceground", "title": "The race ground at the end of the road: before (left), now (right)", "video": "nan-raceground.mp4", "gif": "nan-raceground.gif", "seconds": 9, "browser": "chromium", "viewport": "480 x 690, before beside after",
-  "moments": [{ "name": "Up to the race ground", "where": "drive?road=city", "seconds": 9, "status": "ok" }] }
