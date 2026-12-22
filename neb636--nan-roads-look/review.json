@@ -1,18 +1,37 @@
 {
  "title": "Nan: the drive into town, rebuilt from your photos",
  "checkIn": "fix",
- "kaylee": "The drive into town is your photos now: wavy tin shop awnings on wet concrete, the wall and the rainbow fence, the pink house, the turquoise and timber house, power lines, dark hills in cloud. Before on the left, after on the right. Same steering. New since you last looked: the road into town is concrete the whole way, and the screen no longer flashes dark green as the van arrives, there or on the sky road (the town reel below was filmed before that).",
+ "kaylee": "The drive into town is your photos now: wavy tin shop awnings on wet concrete, the wall and the rainbow fence, the pink house, the turquoise and timber house, power lines, dark hills in cloud. Before on the left, after on the right. Same steering. New since you last looked: on every Nan drive the Pajero only bumps what's really there (no more invisible walls round the bananas and bamboo), trees and walls go boing like the rail, and it can't get stuck in the trees any more. (The town reel was filmed before this.)",
  "questions": [
   "Does it feel like Nan now?",
   "Should the rice, sky and number 3 roads get these houses and this sky too?"
  ],
  "links": [
-  { "label": "Drive into town", "hash": "#/world/thailand/nan-trip/drive?road=city" },
-  { "label": "The same in the rain", "hash": "#/world/thailand/nan-trip/drive?road=city&weather=rain" }
+  {
+   "label": "Drive into town",
+   "hash": "#/world/thailand/nan-trip/drive?road=city"
+  },
+  {
+   "label": "The same in the rain",
+   "hash": "#/world/thailand/nan-trip/drive?road=city&weather=rain"
+  },
+  {
+   "label": "Steer into the trees (sky road)",
+   "hash": "#/world/thailand/nan-trip/drive?road=sky"
+  }
  ],
  "scenes": [
-  { "label": "The town", "hash": "#/world/thailand/nan-trip/drive?road=city&to=cup&weather=cloud&packed=teddy,raincoat,boots,umbrella" },
-  { "label": "The rice valley", "hash": "#/world/thailand/nan-trip/drive?road=valley&to=mushrooms&weather=sun&packed=teddy,raincoat,boots,umbrella" },
-  { "label": "The sky road", "hash": "#/world/thailand/nan-trip/drive?road=sky&to=salt&weather=cloud&packed=teddy,raincoat,boots,umbrella" }
+  {
+   "label": "The town",
+   "hash": "#/world/thailand/nan-trip/drive?road=city&to=cup&weather=cloud&packed=teddy,raincoat,boots,umbrella"
+  },
+  {
+   "label": "The rice valley",
+   "hash": "#/world/thailand/nan-trip/drive?road=valley&to=mushrooms&weather=sun&packed=teddy,raincoat,boots,umbrella"
+  },
+  {
+   "label": "The sky road",
+   "hash": "#/world/thailand/nan-trip/drive?road=sky&to=salt&weather=cloud&packed=teddy,raincoat,boots,umbrella"
+  }
  ]
 }
