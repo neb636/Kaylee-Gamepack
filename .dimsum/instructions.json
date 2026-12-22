@@ -30,6 +30,16 @@
           "text": "Use prop-artist subagent for new scene props for building new or redesigning props. One subagent per prop."
         }
       ]
+    },
+    {
+      "id": "open-pr",
+      "label": "Skip review page and reels",
+      "category": "Delivery",
+      "placement": "append",
+      "resetAfterSend": true,
+      "kind": "toggle",
+      "defaultOn": false,
+      "text": "Skip adding review page or updating review page and recording reels or screenshots for pr when opening new pr or pushing changes to a existing PR."
     }
   ]
 }
