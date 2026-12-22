@@ -366,21 +366,22 @@ def surface(field, low, high, step):
 class Arm:
     """An arm turned round its own line from the shoulder. `rest`: how far it hangs out from straight down. `rows`: how far
     along, its radius, and how far its middle sits toward the front (-) or back; then a round hoof `end` long that stands
-    `lip` off the skin, from `hoof(a)` along (a little on the slant)."""
+    `lip` off the skin, from `hoof(a)` along (a little on the slant). `flat`: how thick it is seen from the front, as a
+    share of its thickness from the side. `domed`: its top is closed with a dome (an arm with no sleeve of its own)."""
 
-    def __init__(self, shoulder, rest, rows, end, hoof, lip):
+    def __init__(self, shoulder, rest, rows, end, hoof, lip, flat=1.0, domed=False):
         self.at = np.array(shoulder)
         self.down = np.array([math.sin(rest), 0, -math.cos(rest)])
         self.back = np.array([0, 1.0, 0])
         self.across = np.cross(self.down, self.back)
-        self.rows, self.end, self.hoof_line, self.lip = rows, end, hoof, lip
+        self.rows, self.end, self.hoof_line, self.lip, self.flat, self.domed = rows, end, hoof, lip, flat, domed
         self.line = np.concatenate([spline(rows, n=8), [rows[-1]]])
         self.a = around(40)
 
     def turned(self, profile, middle=lambda t: 0):
         """Rings round the arm: (along, radius) pairs, either of them a number or one per angle."""
         a = self.a
-        return np.array([self.at + np.outer(t * np.ones(len(a)), self.down) + np.outer(r * np.cos(a) + middle(t), self.back) + np.outer(r * np.sin(a), self.across)
+        return np.array([self.at + np.outer(t * np.ones(len(a)), self.down) + np.outer(r * np.cos(a) + middle(t), self.back) + np.outer(r * np.sin(a) * self.flat, self.across)
                          for t, r in profile])
 
     def off(self, t):
@@ -403,7 +404,11 @@ class Arm:
     def skin(self):
         first, line = self.rows[0][0], self.hoof_line(self.a)
         rows = [first + (line + 0.004 - first) * k for k in np.linspace(0, 1, 5)]
-        return grid(self.turned([(t, self.radius(t)) for t in rows], self.off), True)
+        rows = [(t, self.radius(t)) for t in rows]
+        if self.domed:
+            r = self.rows[0][1]
+            rows = [(first - r * math.cos(b), r * math.sin(b)) for b in np.linspace(0, math.pi / 2, 9)[:-1]] + rows
+        return grid(self.turned(rows, self.off), True)
 
     def hoof(self):
         lip, last, end, line = self.lip, self.rows[-1][0], self.end, self.hoof_line(self.a)
@@ -470,6 +475,77 @@ def rope(table, n=5, sides=20, stretch=None):
         way = unit(np.array(stretch[0], float))
         rows = [q + np.outer((q - m) @ way, way) * (stretch[1] - 1) for q, m in zip(rows, [*mid, *[mid[-1]] * 5])]
     return grid(np.array(rows), True)
+
+
+def volume(tree, low, size, soft, mirror=False, step=0.005, far=0.03):
+    """A closed shape (a BVH tree) as a field: how far points are from it, below 0 inside, softened by `soft` meters.
+    Measured on a grid of `size` points from the corner `low`; `mirror`: both sides made the same."""
+    from mathutils import Vector
+    axes = [low[i] + step * np.arange(size[i]) for i in range(3)]
+    # Which points are inside, going by the walls a ray crosses on its way there (the best of three ways).
+    votes = np.zeros(size, int)
+    for ax in range(3):
+        u, w = [i for i in range(3) if i != ax]
+        way = Vector(np.eye(3)[ax])
+        for i in range(size[u]):
+            for j in range(size[w]):
+                p = np.empty(3)
+                p[u], p[w], p[ax] = axes[u][i] + 1e-5, axes[w][j] + 1e-5, low[ax] - 0.01
+                walls, at = [], Vector(p)
+                while (h := tree.ray_cast(at, way, 1))[0] is not None and len(walls) < 40:
+                    walls.append(h[0][ax])
+                    at = h[0] + way * 1e-5
+                where = [0, 0, 0]
+                where[u], where[w], where[ax] = i, j, slice(None)
+                votes[tuple(where)] += np.searchsorted(walls, axes[ax]) % 2
+    g = np.full(size, far)
+    for i in np.ndindex(*size):
+        h = tree.find_nearest(Vector([axes[k][i[k]] for k in range(3)]), far)
+        if h[0] is not None:
+            g[i] = h[3]
+    g = np.where(votes >= 2, -g, g)
+    k = int(3 * soft / step + 1)
+    blur = np.exp(-((np.arange(-k, k + 1) * step / soft) ** 2) / 2)
+    for ax in range(3):
+        padded = np.pad(g, [(k, k) if i == ax else (0, 0) for i in range(3)], mode='edge')
+        g = np.apply_along_axis(lambda x: np.convolve(x, blur / blur.sum(), 'valid'), ax, padded)
+    if mirror:
+        g = (g + g[::-1]) / 2
+
+    def field(p):
+        """Its value at points, smooth all the way to its curvature (cubic B-splines), so its light is smooth too."""
+        q = np.clip((p - low) / step, 1, size - 2.001)
+        i = q.astype(int)
+        t = q - i
+        w = np.stack([(1 - t) ** 3, 3 * t ** 3 - 6 * t ** 2 + 4, -3 * t ** 3 + 3 * t ** 2 + 3 * t + 1, t ** 3]) / 6
+        out = 0
+        for a in range(4):
+            for b in range(4):
+                for c in range(4):
+                    out = out + w[a, :, 0] * w[b, :, 1] * w[c, :, 2] * g[np.minimum(i[:, 0] + a - 1, size[0] - 1), np.minimum(i[:, 1] + b - 1, size[1] - 1), np.minimum(i[:, 2] + c - 1, size[2] - 1)]
+        return out
+    return field
+
+
+def clip(v, f, n, level):
+    """The part of a mesh where `level(points)` is above 0, cut on the line, with its normals."""
+    g = level(v)
+    pts, ns, out, edges = list(v), list(n), [], {}
+    for tri in f:
+        part = []
+        for i, j in zip(tri, np.roll(tri, -1)):
+            if g[i] > 0:
+                part.append(i)
+            if (g[i] > 0) != (g[j] > 0):
+                k = (min(i, j), max(i, j))
+                if k not in edges:
+                    t = g[k[0]] / (g[k[0]] - g[k[1]])
+                    edges[k] = len(pts)
+                    pts.append(v[k[0]] + t * (v[k[1]] - v[k[0]]))
+                    ns.append(unit(n[k[0]] + t * (n[k[1]] - n[k[0]])))
+                part.append(edges[k])
+        out += [(part[0], part[k], part[k + 1]) for k in range(1, len(part) - 1)]
+    return np.array(pts), np.array(out), np.array(ns)
 
 
 def empty(name, at, parent=None):

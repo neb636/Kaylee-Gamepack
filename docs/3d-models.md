@@ -172,7 +172,8 @@ not the `.blend` (a run takes seconds; Dad's head about a minute):
 - **Hair:** Dad's is a shell on that surface. Mom's stands well off her head, so it is traced as a solid, softened (`SOFT`)
   and drawn again; her parting (`PART`), curls, bun and twisted horn are drawn on their own.
 - **Bodies:** drawn from the old body's measurements, listed at the top. The pivots are the old model's. Dad's fly and
-  pocket lines (`FLY`, `POCKET`) and Mom's waist seam are thin threads laid on the cloth; `FOLDS` are her skirt's.
+  pocket lines (`FLY`, `POCKET`) are thin threads laid on the cloth. Dad's sleeves turn with his arms; Mom's cap sleeves
+  (`SLEEVE`) are melted into her dress and stay put, so her shoulders flow. `FOLDS` are her skirt's.
 - **Shared:** `scripts/toy_shapes.py` has the surfaces, cuts, limbs, ears and brows. After changing it, run Dad's scripts
   too: his GLBs should come out byte for byte the same.
 - **Color, eyes and smile:** `characters/dad-head.ts`, `dad-body.ts` and `mom-rebuilt.ts`, on `rebuilt.ts`. A blush fades

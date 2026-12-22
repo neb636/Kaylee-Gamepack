@@ -17,7 +17,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from toy_shapes import SOURCES, around, brow, cut, ear, empty, fit, grid, ico, join, normal_at, nose, on_surface, piece, rope, save, spline, surface, unit
+from toy_shapes import SOURCES, around, brow, cut, ear, empty, fit, grid, ico, join, normal_at, nose, on_surface, piece, rope, save, spline, surface, unit, volume
 
 CREAM, BROWN, PEACH, GOLD, BROW, ROSE = '#F9CCA3', '#6B3516', '#F4A876', '#F2AC09', '#6B3412', '#E8788C'
 
@@ -87,65 +87,9 @@ old_face = solid('face_mesh')
 old_hair = solid('hair_mesh')
 
 # ---------------------------------------------------------------- the hair as a solid
-STEP = 0.005
-low = np.array([-0.265, -0.250, 0.525])
-size = np.array([107, 91, 76])
-axes = [low[i] + STEP * np.arange(size[i]) for i in range(3)]
-
-
-def filled(tree):
-    """Which points of the grid are inside, going by the walls a ray crosses on its way there (the best of three ways)."""
-    votes = np.zeros(size, int)
-    for ax in range(3):
-        u, w = [i for i in range(3) if i != ax]
-        way = mathutils.Vector(np.eye(3)[ax])
-        for i in range(size[u]):
-            for j in range(size[w]):
-                p = np.empty(3)
-                p[u], p[w], p[ax] = axes[u][i] + 1e-5, axes[w][j] + 1e-5, low[ax] - 0.01
-                walls, at = [], mathutils.Vector(p)
-                while (h := tree.ray_cast(at, way, 1))[0] is not None and len(walls) < 40:
-                    walls.append(h[0][ax])
-                    at = h[0] + way * 1e-5
-                where = [0, 0, 0]
-                where[u], where[w], where[ax] = i, j, slice(None)
-                votes[tuple(where)] += np.searchsorted(walls, axes[ax]) % 2
-    return votes >= 2
-
-
-def soften(g, sigma):
-    """A blur, evened out along each axis in turn."""
-    k = int(3 * sigma / STEP + 1)
-    w = np.exp(-((np.arange(-k, k + 1) * STEP / sigma) ** 2) / 2)
-    for ax in range(3):
-        padded = np.pad(g, [(k, k) if i == ax else (0, 0) for i in range(3)], mode='edge')
-        g = np.apply_along_axis(lambda x: np.convolve(x, w / w.sum(), 'valid'), ax, padded)
-    return g
-
-
-inside = filled(old_hair)
-FAR = 0.03
-away = np.full(size, FAR)
-for i in np.ndindex(*size):
-    h = old_hair.find_nearest(mathutils.Vector([axes[k][i[k]] for k in range(3)]), FAR)
-    if h[0] is not None:
-        away[i] = h[3]
-solid_hair = soften(np.where(inside, -away, away), SOFT)
-solid_hair = (solid_hair + solid_hair[::-1]) / 2
-
-
-def sampled(g, p):
-    """A grid's value at points, smooth all the way to its curvature (cubic B-splines), so its light is smooth too."""
-    q = np.clip((p - low) / STEP, 1, size - 2.001)
-    i = q.astype(int)
-    t = q - i
-    w = np.stack([(1 - t) ** 3, 3 * t ** 3 - 6 * t ** 2 + 4, -3 * t ** 3 + 3 * t ** 2 + 3 * t + 1, t ** 3]) / 6
-    out = 0
-    for a in range(4):
-        for b in range(4):
-            for c in range(4):
-                out = out + w[a, :, 0] * w[b, :, 1] * w[c, :, 2] * g[np.minimum(i[:, 0] + a - 1, size[0] - 1), np.minimum(i[:, 1] + b - 1, size[1] - 1), np.minimum(i[:, 2] + c - 1, size[2] - 1)]
-    return out
+LOW = np.array([-0.265, -0.250, 0.525])
+SIZE = np.array([107, 91, 76])
+solid_hair = volume(old_hair, LOW, SIZE, SOFT, mirror=True)
 
 
 (y0, z0), (y1, z1) = BRIM
@@ -154,7 +98,7 @@ tilt = (z1 - z0) / (y1 - y0)
 
 def hair(p):
     """Below 0 inside her hair, without the old curls that hang under its brim."""
-    d = sampled(solid_hair, p)
+    d = solid_hair(p)
     under = (z0 + tilt * (p[:, 1] - y0) - p[:, 2]) / math.hypot(1, tilt)
     k = 0.014
     h = np.maximum(k - np.abs(d - under), 0) / k
@@ -220,7 +164,7 @@ piece('nape', P, f[shown & side], BROWN, HEAD, N)
 print('@@ cheek, from the head pivot:', (C + (d := on_skull(0.121, 0.613))[0] * skull(d)[0] - NECK).round(4))
 
 # Her hair, without the inside that lies in her head.
-v, f, n = surface(hair, low + 0.0101, low + STEP * (size - 1) - 0.0101, 0.0085)
+v, f, n = surface(hair, LOW + 0.0101, LOW + 0.005 * (SIZE - 1) - 0.0101, 0.0085)
 r = np.linalg.norm(v - C, axis=1)
 piece('hair', v, f[(r - skull(unit(v - C)))[f].max(1) > -0.006], BROWN, HEAD, n)
 

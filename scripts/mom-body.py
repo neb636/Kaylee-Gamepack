@@ -9,12 +9,13 @@
 import math, os, sys
 import bpy
 import numpy as np
+from mathutils.bvhtree import BVHTree
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from toy_shapes import Arm, around, empty, grid, join, leg, piece, rope, save, smooth, spline, tilted, tube
+from toy_shapes import Arm, around, clip, empty, grid, leg, melt, piece, rope, save, slope, smooth, spline, surface, tilted, tube, unit, volume
 
-CREAM, PINK, SEAM, PURPLE, BROWN = '#F9CCA3', '#F43692', '#D92A7F', '#A949A1', '#6B3516'
+CREAM, PINK, PURPLE, BROWN = '#F9CCA3', '#F43692', '#A949A1', '#6B3516'
 
 SHOULDER = (0.1502, -0.0349, 0.4787)
 REST = 0.8465  # how far her arms hang out from straight down
@@ -42,8 +43,9 @@ DRESS = [
 ]
 CLOTH = 0.0065   # how thick the hem is
 COLLAR = 0.0036  # the neckline's roll
-WAIST = 0.4370   # where the skirt is sewn on, and how thick the thread there is
-THREAD = 0.0013
+# Above this her bodice and sleeves are one surface (the skirt runs up a little way behind it), softened by so much.
+BODICE = 0.3500
+SOFT = 0.0060
 # The skirt's folds: how many go round, where they start (radians) and how deep they are at the hem. Uneven, like cloth.
 FOLDS = [(5, 0.7, 0.0021), (8, 2.1, 0.0016), (3, 1.2, 0.0018)]
 # Her chest and neck, in the same rows as the dress.
@@ -52,11 +54,15 @@ NECK = [
     (0.0500, -0.0970, 0.0020, 0.5500, 0.5660, 0.5680, 2.0), (0.0460, -0.0920, 0.0000, 0.5950, 0.5950, 0.5950, 2.0),
 ]
 
-# The sleeve, turned round the arm: a ball on the shoulder, then a short cap with a round hem (along the arm, radius).
-SLEEVE = {'ball': 0.0555, 'to': 0.0360, 'wide': 0.0600, 'thick': 0.0065}
-# The arm: how far along, its radius, and how far its middle sits toward the front (-) or back. Then a round hoof.
-ARM = [(-0.01, 0.0480, 0.0), (0.05, 0.0500, -0.0035), (0.09, 0.0512, -0.0075), (0.13, 0.0520, -0.0110), (0.158, 0.0515, -0.0128)]
-ARM_END = 0.0540
+# A cap sleeve that grows out of the dress: where its round shoulder is centered and where it ends along the arm, how far it reaches over the arm, under
+# it, and to its front and back, how far its middle sits toward the front, its rounded edge, and how softly the shoulder
+# flows into it.
+SLEEVE = {'from': -0.0120, 'to': 0.0190, 'over': 0.0500, 'under': 0.0475, 'side': 0.0585, 'middle': -0.0030, 'edge': 0.0085, 'melt': 0.0320}
+# The arm: how far along, its radius from the side, and how far its middle sits toward the front (-) or back. Then a round
+# hoof. FLAT: how slim it is from the front, as a share of that.
+ARM = [(0.0, 0.0490, 0.0), (0.05, 0.0500, -0.0020), (0.09, 0.0505, -0.0045), (0.13, 0.0510, -0.0085), (0.158, 0.0505, -0.0110)]
+ARM_END = 0.0475
+FLAT = 0.87
 LIP = 0.0016     # how far a hoof stands off the skin
 
 # The leg, height by height: its middle (x), half its width, its front and its back (y).
@@ -112,15 +118,74 @@ grow = lambda inset, up: hem + [-inset, inset, -inset, up, up, up, 0]
 top = hem * [0, 0, 0, 0, 0, 0, 1] + [0.0001, -0.02, -0.0199, 0.262, 0.262, 0.262, 0]
 under = [(top, 0), (grow(CLOTH + 0.045, 0.062), 0.5), (grow(CLOTH + 0.012, 0.045), 0.9), (grow(CLOTH + 0.003, 0.02), 1)]
 under += [(grow(half - half * math.cos(b), half - half * math.sin(b)), 1) for b in np.linspace(math.pi, 0, 6)]
-skirt = [(r, float(smooth((0.40 - r[4]) / 0.19))) for r in rows[1:]]
-neckline = tube(ring(DRESS[-1], around(96)), COLLAR, 10)
-piece('dress', *join(grid(np.array([ring(r, a, k) for r, k in under + skirt]), True), neckline), PINK, BODY)
-at = np.array([np.interp(WAIST, rows[:, 4], rows[:, i]) for i in range(7)]) + [0.0004, -0.0004, 0.0004, 0, 0, 0, 0]
-piece('waist', *tube(ring(at, around(96)), THREAD, 8), SEAM, BODY)
+level = lambda z: tuple(np.interp(z, rows[:, 4], rows[:, i]) for i in range(7))
+# The bodice: her chest up to the neck as a solid, with the sleeves melted into it.
+folded = lambda r: float(smooth((0.40 - r[4]) / 0.19))
+chest = [np.array(level(z)) for z in (0.285, 0.300, 0.320, 0.340)] + [r for r in rows if r[4] > 0.345] + [np.array(r) for r in NECK[1:]]
+v, f = grid(np.array([ring(r, a, folded(r)) for r in chest]), True)
+ends = np.array([v[:len(a)].mean(0), v[-len(a):].mean(0)])
+k, n = len(a), len(v)
+caps = [(n, (i + 1) % k, i) for i in range(k)] + [(n + 1, n - k + i, n - k + (i + 1) % k) for i in range(k)]
+low, size = np.array([-0.2600, -0.2300, 0.2700]), np.array([105, 86, 70])
+body = volume(BVHTree.FromPolygons(np.concatenate([v, ends]).tolist(), np.concatenate([f, caps]).tolist()), low, size, SOFT, mirror=True)
+arm = Arm(SHOULDER, REST, ARM, ARM_END, lambda a: 0.1230 + 0.0050 * np.cos(a) - 0.0030 * np.sin(a), LIP, FLAT, True)
+
+
+def bodice(p):
+    s = SLEEVE
+    q = p * [1, 1, 1]
+    q[:, 0] = np.sqrt(q[:, 0] ** 2 + 1e-8)
+    q = q - SHOULDER
+    along, y, over = q @ arm.down, q[:, 1] - s['middle'], q @ -arm.across
+    # An oval tube with round edges.
+    tall = s['under'] + (s['over'] - s['under']) * smooth(over / 0.04 + 0.5)
+    # (Its inner end is round, like a shoulder.)
+    r = np.sqrt((over / tall) ** 2 + (y / s['side']) ** 2 + (np.minimum(along - s['from'], 0) / tall) ** 2 + 1e-9)
+    out = (r - 1) * np.minimum(tall, s['side']) + s['edge']
+    far = along - s['to'] + s['edge']
+    tube = np.minimum(np.maximum(out, far), 0) + np.hypot(np.maximum(out, 0), np.maximum(far, 0)) - s['edge']
+    return melt(body(p), tube, s['melt'])
+
+
+def neck_at(p):
+    """More than 0 below the neckline."""
+    w, yf, yb, zf, zs, zb, _ = DRESS[-1]
+    x, y = p[:, 0] / w, (p[:, 1] - (yf + yb) / 2) / ((yb - yf) / 2)
+    return tilted(-y / np.hypot(x, y).clip(1e-6), zf, zs, zb) - p[:, 2] + 0.05 * (np.hypot(x, y) > 1.25)
+
+
+v, f, n = surface(bodice, low + 0.0151, low + 0.005 * (size - 1) - 0.0151, 0.0058)
+v, f, n = clip(v, f, n, lambda p: p[:, 2] - BODICE)
+v, f, n = clip(v, f, n, neck_at)
+piece('bodice', v, f, PINK, BODY, n)
+# (The skirt's top rows ease onto the bodice's own surface, so nothing shows where one takes over, then tuck in behind it.)
+heights = [z for z in rows[1:, 4] if z < 0.310] + list(np.arange(0.312, BODICE + 0.013, 0.006))
+sheet = []
+for z in heights:
+    row = np.array(level(z)) if z >= 0.310 else rows[np.argmin(np.abs(rows[:, 4] - z))]
+    pts = ring(row, a, folded(row))
+    ease = float(smooth((z - 0.310) / 0.030))
+    if ease:
+        on = pts.copy()
+        for _ in range(5):
+            on -= bodice(on)[:, None] * unit(slope(bodice, on))
+        pts += ease * (on - pts) - 0.0012 * float(smooth((z - BODICE) / 0.010)) * unit(slope(bodice, on))
+    sheet.append(pts)
+v, f = grid(np.array([ring(r, a, k) for r, k in under] + sheet), True)
+# (They take its light too: each point's own normal below, the bodice's where the two meet.)
+n = np.zeros_like(v)
+for i in range(3):
+    np.add.at(n, f[:, i], np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]))
+ease = smooth((v[:, 2] - 0.312) / 0.030)[:, None] * (np.arange(len(v)) >= len(under) * len(a))[:, None]
+n = unit(unit(n) * (1 - ease) + unit(slope(bodice, v)) * ease)
+piece('dress', v, f, PINK, BODY, n)
+# (Its neckline's roll lies on the solid itself.)
+line = ring(DRESS[-1], around(96))
+for _ in range(6):
+    line[:, :2] -= (bodice(line)[:, None] * unit(slope(bodice, line)))[:, :2]
+piece('collar', *tube(line, COLLAR, 10), PINK, BODY)
 piece('neck', *grid(np.array([ring(r, around(64)) for r in np.concatenate([spline(NECK, n=4), [NECK[-1]]])]), True), CREAM, BODY)
 
-arm = Arm(SHOULDER, REST, ARM, ARM_END, lambda a: 0.1240 + 0.0060 * np.cos(a) - 0.0040 * np.sin(a), LIP)
-both('sleeve', ARMS, *arm.sleeve(**SLEEVE), PINK)
 both('arm_skin', ARMS, *arm.skin(), CREAM)
 both('arm_hoof', ARMS, *arm.hoof(), PURPLE)
 skin, foot = leg(LEG, HOOF, LIP)

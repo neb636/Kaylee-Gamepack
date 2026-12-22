@@ -21,7 +21,6 @@ import { allReady, blushAt, wearBody, wearHead, wearSmile, type HeadPieces, type
 const CREAM = '#FACCA6'
 const HAIR = '#6E3818'
 const PINK = '#F43C94'
-const SEAM = '#D92F80'
 const PURPLE = '#A94CA8'
 
 /** Her blush, in model meters from the head pivot. */
@@ -45,15 +44,15 @@ const HEAD: HeadPieces = {
   nose: ['#EC7A8C', FINISHES.horn],
 }
 
+// (Her sleeves are part of the dress.)
 const arm = (s: 'L' | 'R'): Row[] => [
   [FINISHES.skin, { [`arm_skin${s}`]: CREAM, [`arm_hoof${s}`]: PURPLE }],
-  [FINISHES.dress, { [`sleeve${s}`]: PINK }],
 ]
 const leg = (s: 'L' | 'R'): Row[] => [[FINISHES.skin, { [`leg_skin${s}`]: CREAM, [`leg_hoof${s}`]: PURPLE }]]
 /** What hangs on each pivot of her body. */
 const WORN = {
   body: [
-    [FINISHES.dress, { dress: PINK, waist: SEAM }],
+    [FINISHES.dress, { dress: PINK, bodice: PINK, collar: PINK }],
     [FINISHES.skin, { neck: CREAM }],
   ],
   armL: arm('L'),
