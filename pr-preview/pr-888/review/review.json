@@ -1,0 +1,17 @@
+{
+  "title": "Dad looks richer: real colors, a knitted tee, shiny hooves",
+  "checkIn": "fix",
+  "kaylee": "Dad isn't flat and grey any more. His colors are warm and fresh, his tee is knitted, his shorts are cloth, and his hooves and horn shine like a new toy. Same Dad, same shape, same face.",
+  "questions": ["The knit on his tee: more, less or just right?", "His colors: just right or too strong?", "Do Mom and the unicorn get the same treatment next?"],
+  "pictures": [
+    { "title": "Up close", "before": "pics/front-old.jpg", "after": "pics/front-new.jpg", "caption": "The green fringes, hoof scratches and tee smudges are gone too" },
+    { "title": "On the rice farm", "before": "pics/farm-old.jpg", "after": "pics/farm-new.jpg", "caption": "In the game's own light" },
+    { "title": "At the barber", "before": "pics/barber-old.jpg", "after": "pics/barber-new.jpg", "caption": "His barber hair matches the new brown" }
+  ],
+  "links": [{ "label": "Turn him round yourself", "hash": "#/world/characters/nick" }],
+  "scenes": [
+    { "label": "The rice farm", "hash": "#/world/thailand/nan-trip/rice" },
+    { "label": "The Barber Salon", "hash": "#/world/thailand/mall-trip/barber" },
+    { "label": "The boat in the bay", "hash": "#/world/thailand/boat-trip/bay" }
+  ]
+}
