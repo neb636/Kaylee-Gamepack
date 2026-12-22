@@ -1,9 +1,9 @@
 {
- "title": "Nan drives: lighter plants far away",
+ "title": "Nan drives: lighter plants, no popping",
  "checkIn": "fix",
- "kaylee": "The same drives, a little smoother. Nothing should look different: watch the far trees and rice for any flicker as you drive.",
+ "kaylee": "The leaves no longer change as you drive up to them. Every plant now has fewer, bigger leaves all the time, so the ones right beside the road look chunkier than before.",
  "questions": [
-  "Do you notice any plants changing as you drive up to them?"
+  "Are the big leaves right beside the road OK, or too chunky?"
  ],
  "reels": [],
  "scenes": [
@@ -18,6 +18,32 @@
   {
    "label": "Nan town",
    "hash": "#/world/thailand/nan-trip/drive?road=city&to=cup"
+  }
+ ],
+ "pictures": [
+  {
+   "title": "The 3 road",
+   "before": "pics/three-live.jpg",
+   "after": "pics/three-new.jpg",
+   "caption": "The biggest change: trees right beside the car"
+  },
+  {
+   "title": "The mushroom road",
+   "before": "pics/valley-live.jpg",
+   "after": "pics/valley-new.jpg",
+   "caption": "Look at the hedge on the right"
+  },
+  {
+   "title": "The sky road",
+   "before": "pics/sky-live.jpg",
+   "after": "pics/sky-new.jpg",
+   "caption": "Trees and ferns"
+  },
+  {
+   "title": "Nan town",
+   "before": "pics/city-live.jpg",
+   "after": "pics/city-new.jpg",
+   "caption": "Trees and hedges"
   }
  ]
 }

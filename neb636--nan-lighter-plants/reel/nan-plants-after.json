@@ -10,13 +10,13 @@
   {
    "name": "The mushroom road",
    "seconds": 8,
-   "fps": 12,
+   "fps": 25,
    "status": "ok"
   },
   {
    "name": "The 3 road",
    "seconds": 8,
-   "fps": 12,
+   "fps": 25,
    "status": "ok"
   }
  ]
