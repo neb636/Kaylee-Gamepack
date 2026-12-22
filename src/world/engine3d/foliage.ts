@@ -60,7 +60,7 @@ export function leafToon() {
 }
 
 /** Collects triangles with a color, a tint share and a sway per corner. */
-class Sheet {
+export class Sheet {
   private pos: number[] = []
   private nrm: number[] = []
   private col: number[] = []
@@ -145,9 +145,10 @@ const SUNNY = new Color(1.16, 1.16, 1.06)
 /**
  * A crown of leaves over a few round lobes. `leaf`: a leaf's length in meters; `cover`: how thick they lie (1 = just
  * covers); `fine`: rounder leaves (four triangles, for plants near the camera). `inset`: tuck leaf bases
- * into the core by this fraction of the radius, for open silhouettes seen from below.
+ * into the core by this fraction of the radius, for open silhouettes seen from below. `core`: the inside ball's rings and
+ * segments (fewer for trees seen from afar).
  */
-export function crown(lobes: Lobe[], o: { leaf: number; seed: number; cover?: number; fine?: boolean; sway?: number; inset?: number; leafBacks?: boolean }): BufferGeometry {
+export function crown(lobes: Lobe[], o: { leaf: number; seed: number; cover?: number; fine?: boolean; sway?: number; inset?: number; leafBacks?: boolean; core?: [number, number] }): BufferGeometry {
   const rand = rng(o.seed)
   const s = new Sheet()
   const sway = o.sway ?? 0.02
@@ -170,8 +171,7 @@ export function crown(lobes: Lobe[], o: { leaf: number; seed: number; cover?: nu
     const sc = new Vector3(...(l.s ?? [1, 1, 1]))
     const C = new Vector3(...l.at)
     // The dark inside, seen between the leaves.
-    const RINGS = 6
-    const SEG = 9
+    const [RINGS, SEG] = o.core ?? [6, 9]
     const first: number[] = []
     for (let j = 0; j <= RINGS; j++)
       for (let i = 0; i <= SEG; i++) {

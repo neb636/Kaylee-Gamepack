@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "keys": "node scripts/keys/cli.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
@@ -11,8 +12,8 @@
     "test": "playwright test --project chromium",
     "collisions": "node --test scripts/collisions.test.mjs && node scripts/collision-policy.mjs && node scripts/check-collisions.mjs",
     "collisions:films": "node scripts/check-collision-films.mjs",
-    "check": "npm run collisions && npm run collisions:films && node --test scripts/player-name-policy.test.mjs scripts/bake.test.mjs scripts/steer-check.test.mjs scripts/review-scenes.test.mjs scripts/hill-paint.test.mjs && node scripts/check-player-name.mjs && node scripts/world-voice-lines.mjs --check && node scripts/generate-voice.mjs --check && node scripts/check-heavy-imports.mjs && node scripts/check-timers.mjs && node scripts/check-case.mjs && node scripts/check-knobs.mjs && node scripts/check-hud.mjs && node scripts/sections-readme.mjs --check && npm run typecheck && npm run build && npm run test",
-    "verify": "npm run collisions && node --test scripts/player-name-policy.test.mjs scripts/bake.test.mjs scripts/steer-check.test.mjs scripts/review-scenes.test.mjs scripts/hill-paint.test.mjs && node scripts/check-player-name.mjs && node scripts/world-voice-lines.mjs --check && node scripts/generate-voice.mjs --check && node scripts/check-heavy-imports.mjs && node scripts/check-timers.mjs && node scripts/check-case.mjs && node scripts/check-knobs.mjs && node scripts/check-hud.mjs && node scripts/sections-readme.mjs --check && npm run typecheck && npm run build",
+    "check": "npm run collisions && npm run collisions:films && node --test scripts/keys/credentials.test.mjs scripts/player-name-policy.test.mjs scripts/bake.test.mjs scripts/steer-check.test.mjs scripts/review-scenes.test.mjs scripts/hill-paint.test.mjs && node scripts/check-player-name.mjs && node scripts/world-voice-lines.mjs --check && node scripts/generate-voice.mjs --check && node scripts/check-heavy-imports.mjs && node scripts/check-timers.mjs && node scripts/check-case.mjs && node scripts/check-knobs.mjs && node scripts/check-hud.mjs && node scripts/sections-readme.mjs --check && npm run typecheck && npm run build && npm run test",
+    "verify": "npm run collisions && node --test scripts/keys/credentials.test.mjs scripts/player-name-policy.test.mjs scripts/bake.test.mjs scripts/steer-check.test.mjs scripts/review-scenes.test.mjs scripts/hill-paint.test.mjs && node scripts/check-player-name.mjs && node scripts/world-voice-lines.mjs --check && node scripts/generate-voice.mjs --check && node scripts/check-heavy-imports.mjs && node scripts/check-timers.mjs && node scripts/check-case.mjs && node scripts/check-knobs.mjs && node scripts/check-hud.mjs && node scripts/sections-readme.mjs --check && npm run typecheck && npm run build",
     "test:changed": "node scripts/changed-specs.mjs",
     "sections-readme": "node scripts/sections-readme.mjs",
     "qa:sheets": "node scripts/qa-sheets.mjs",

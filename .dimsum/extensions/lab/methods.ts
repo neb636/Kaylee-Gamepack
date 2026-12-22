@@ -146,8 +146,6 @@ export function runArgs(params: { taskId: RunParams["taskId"]; args: { place?: s
       return args.place && only("place") ? { taskId, args: { place: args.place as VoicePlace } } : "voice.record takes a place, only";
     case "sfx.make":
       return args.folder && only("folder", "ids") ? { taskId, args: { folder: args.folder, ...(args.ids ? { ids: args.ids } : {}) } } : "sfx.make takes a folder (and ids), only";
-    case "dad.texture":
-      return only() ? { taskId, args: {} } : "dad.texture takes nothing (it reads dad-colors.json)";
     case "qa.art-pass":
       return args.id && only("id", "lineup", "actions")
         ? { taskId, args: { id: args.id, ...(args.lineup ? { lineup: args.lineup } : {}), ...(args.actions ? { actions: args.actions } : {}) } }
@@ -155,7 +153,7 @@ export function runArgs(params: { taskId: RunParams["taskId"]; args: { place?: s
   }
 }
 
-/** The character lab's Colors: Dad's texture colors into dad-colors.json (bake/colors.ts). */
+/** The character lab's Colors: Dad's main colors into dad-colors.json (bake/colors.ts). */
 export async function saveColors(files: LabFiles, params: SaveColorsParams): Promise<SaveColorsResult> {
   let result: SaveColorsResult = { saved: false, reason: "failed", message: "nothing happened" };
   try {
@@ -250,7 +248,7 @@ export interface LabHandlers {
   baseLines(place: LinePlace): Promise<{ text: string | null }>;
   /** Runs `voice.plan` and reads its plan. */
   plan(place: string): Promise<PlanResult>;
-  /** A task for the page: a paid one after the secrets check (DimSum asks the person to confirm), Dad's recolor, a
+  /** A task for the page: a paid one after the secrets check (DimSum asks the person to confirm), or a
    *  contact sheet. */
   run(params: RunParams): Promise<RunResult>;
 }

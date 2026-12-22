@@ -10,8 +10,8 @@ import { FaceLife } from '../../../engine3d/characters/face'
 import { automated } from '../../../engine3d/flags'
 import type { FamilyMember } from './family'
 import { LOOKS, type Look } from './looks'
-import { buildDadRig, dadModel } from './dad-model'
-import { buildMomRig, momModel } from './mom-model'
+import { buildDadRig } from './dad-model'
+import { buildMomRig } from './mom-model'
 import type { Character, Pose } from './types'
 
 const deg = Math.PI / 180
@@ -29,7 +29,7 @@ const PLAY_VOICES = new Set(['bb', 'gan', 'ken'])
  *  code-built animal of their look (looks.ts). `look` dresses them as someone else instead (the character lab's extras).
  *  The mall race's racers use it too. */
 export function familyRig(id: string, bag: Bag, look?: Look): Rig {
-  const rig = look ? buildAnimal(look, bag) : id === 'ji' ? buildMomRig(momModel(), bag) : id === 'nick' ? buildDadRig(dadModel(), bag) : buildAnimal(LOOKS[id], bag)
+  const rig = look ? buildAnimal(look, bag) : id === 'ji' ? buildMomRig(bag) : id === 'nick' ? buildDadRig(bag) : buildAnimal(LOOKS[id], bag)
   // QA robots find family members by this (scripts/qa-mom.mjs), and under webdriver their rig too.
   rig.root.userData.family = id
   if (automated) Object.defineProperty(rig.root, 'qaRig', { value: rig })

@@ -1,5 +1,5 @@
 // The barber's tools as toy props in the house's look. Each is built with its working end at the origin (the tonic's
-// nozzle, where the scissors' blades cross, the comb's teeth, the spray's nozzle, the dryer's mouth, the bow) and the
+// nozzle, between the scissors' tips, the comb's teeth, the spray's nozzle, the dryer's mouth, the bow) and the
 // rest of it above, so wherever she holds it, that end is where it works. On the trolley they stand facing her.
 import { ExtrudeGeometry, Group, Path, Shape, type BufferGeometry } from 'three'
 import type { Bag } from '../../../../../../engine3d/dispose'
@@ -9,6 +9,8 @@ import { BOW_COLORS } from './hair'
 import type { ToolId, TrayItem } from './layout'
 
 const STEEL = '#C2CFEA'
+/** How far below the scissors' screw they cut (near the tips). */
+const BLADE = 0.11
 
 /** A flat cut-out (a blade, a comb) pushed along z with a small rounded edge, so it catches the light like the rounded boxes. */
 function cutout(shape: Shape, depth: number, color: string, at: V3 = [0, 0, 0], bevel = 0.004): BufferGeometry {
@@ -115,8 +117,9 @@ export function buildTool(item: TrayItem, bag: Bag): Tool {
         P.cyl(0.03, 0.03, 0.014, PAL.gold, { at: [0, 0, 0.034], rot: [Math.PI / 2, 0, 0] }, 18),
         P.cyl(0.011, 0.011, 0.018, '#E0A31F', { at: [0, 0, 0.036], rot: [Math.PI / 2, 0, 0] }, 12),
       ]), bag))
-      // Standing on its two tips.
-      tool.lift = 0.17
+      // They cut between the tips, not up at the screw, so she can see what she's snipping. Standing on its two tips.
+      model.position.y = BLADE
+      tool.lift = 0.17 - BLADE
       tool.lean = 0
     },
     comb: () => {

@@ -1,10 +1,11 @@
 // The Nan trip's four roads, as data in meters (plan: nan-trip.md in git history, "The mountain road"). Same verb on each
 // (steer the Pajero), and each one deepens it:
-// - city: through Nan town to its market, short and flat, over the Nan River bridge; tuk-tuks and scooters.
+// - city: the village lane into Nan town, past its shops, over the river, the school and the little market, and up the
+//   hill; short; songthaews and scooters.
 // - valley: through the rice fields of Pua to the mushroom farm; chickens on the road, a songthaew coming the other
 //   way (keep left!), a buffalo that ambles across (Mom stops for it).
 // - sky: up Doi Phu Kha in steep S-bends, into the cloud (white all round, the headlights on) and out above it into the
-//   sunshine, with round mirrors on the blind bends (beep before the bend, and the car coming beeps back), a waterfall
+//   sunshine, with blind bends (beep before the bend, and the car coming beeps back)
 //   and a monkey on the rail.
 // - three: the hairpins down to Santi Suk (count the bends: one, two, three); from the viewpoint at the end the road
 //   below is a giant 3.
@@ -20,7 +21,7 @@ export const ROAD_IDS = ['city', 'valley', 'sky', 'three'] as const
 export type RoadId = (typeof ROAD_IDS)[number]
 export const WEATHERS = ['rain', 'sun', 'cloud'] as const
 export type Weather = (typeof WEATHERS)[number]
-export type LandmarkKind = 'market' | 'mushrooms' | 'cafe' | 'salt' | 'viewpoint' | 'raceground'
+export type LandmarkKind = 'market' | 'mushrooms' | 'cafe' | 'salt' | 'viewpoint'
 
 export interface NanRoad {
   id: RoadId
@@ -36,14 +37,10 @@ export interface NanRoad {
   /** The cloud she drives into (heights in meters). */
   cloud?: { y0: number; y1: number }
   traffic: TrafficPlan
-  /** Blind bends (s of each bend), with a round mirror and a car coming round. */
+  /** Blind bends (s of each bend), with a car coming round. */
   blind: number[]
   /** The bends she counts (the 3). */
   count: number[]
-  /** A waterfall beside the road (s). */
-  falls?: number
-  /** A market along the road (from, to). */
-  market?: [number, number]
   /** What's at the end of the road. */
   landmark: LandmarkKind
 }
@@ -54,7 +51,7 @@ export const HALF = 4
 export const LANE_LAT = HALF / 2
 
 function city(): NanRoad {
-  const points: RoadPoint[] = [[0, -20, 0], [0, 0, 0], [3, 40, 0.1], [1, 70, 0.8], [-2, 95, 0.8], [-5, 125, 0.1], [-2, 160, 0], [8, 195, 0], [14, 225, 0], [14, 250, 0]]
+  const points: RoadPoint[] = [[0, -20, 1.4], [0, 0, 1.1], [3, 40, 0.4], [1, 70, 0.8], [-2, 95, 0.8], [-5, 125, 1.1], [-2, 160, 2.3], [8, 195, 4], [14, 225, 5.2], [14, 250, 5.4]]
   const road = new Road(points, HALF)
   const at = (i: number) => road.sOfPoint(i)
   return {
@@ -62,30 +59,25 @@ function city(): NanRoad {
     icon: '🧺',
     name: 'Nan town to the market',
     road,
-    // Nan town: shophouses along both sides of the road up to the bridge, houses on the slopes past the market.
+    // The village lane into Nan town (lane.ts, from the user's photos): shops, the school, the hamlet up the hill, green
+    // hills close behind the houses.
     look: {
-      hills: { near: 0.3, far: 6 },
-      wall: 30,
+      hills: { near: 0.3, far: 24 },
+      wall: 34,
       river: { s: (at(3) + at(4)) / 2, width: 18 },
       trees: 120,
       seed: 11,
       jungle: true,
-      middle: 'dashed',
-      bloom: 0.05,
-      villages: [
-        { s: 8, side: 1, n: 15, town: true },
-        { s: 10, side: -1, n: 14, town: true },
-        { s: at(6), side: -1, n: 5, near: 18, far: 50 },
-        { s: at(8), side: 1, n: 4, near: 30, far: 60 },
-      ],
+      lane: true,
     },
-    weather: ['sun', 'cloud', 'rain'],
-    extras: ['tuktuk', 'scooter'],
+    // (Grey and green: Nan in the rainy season. A link can still ask for sun.)
+    weather: ['cloud', 'rain'],
+    extras: ['songthaew', 'scooter'],
     traffic: {
       movers: [
-        { kind: 'tuktuk', when: 10, from: 110, speed: 5 },
+        { kind: 'songthaew', when: 10, from: 110, speed: 5 },
         { kind: 'scooter', when: 70, from: 175, speed: 5.5 },
-        { kind: 'tuktuk', when: 120, from: 225, speed: 5 },
+        { kind: 'songthaew', when: 120, from: 225, speed: 5 },
       ],
       buffalo: [],
       chickens: [at(2)],
@@ -93,7 +85,6 @@ function city(): NanRoad {
     },
     blind: [],
     count: [],
-    market: [at(5) - 8, at(7)],
     landmark: 'market',
   }
 }
@@ -116,7 +107,18 @@ function valley(): NanRoad {
       seed: 23,
       jungle: true,
       middle: 'dashed',
-      bloom: 0.03,
+      // (By the village and just before the farm; the rice keeps the rest.)
+      garden: [
+        { kind: 'hedge', from: 163, to: 176, lat: -(HALF + 5), size: 1.05, bloom: 0.5 },
+        { kind: 'hedge', from: 188, to: 204, lat: -(HALF + 5), size: 1.1, bloom: 0.5 },
+        { kind: 'bananas', s: 159, lat: -(HALF + 7) },
+        { kind: 'spiky', s: 177, lat: -(HALF + 7.5) },
+        { kind: 'palm', s: 192, lat: -(HALF + 9) },
+        { kind: 'bananas', s: 209, lat: -(HALF + 7) },
+        { kind: 'hedge', from: 474, to: 488, lat: HALF + 5, size: 1, bloom: 0.4 },
+        { kind: 'bananas', s: 470, lat: HALF + 8 },
+        { kind: 'palm', s: 480, lat: HALF + 10 },
+      ],
       villages: [
         { s: at(5), side: -1, n: 4, near: 14, far: 30 },
         { s: at(3), side: 1, n: 3, near: 78, far: 110 },
@@ -157,8 +159,27 @@ function sky(): NanRoad {
     icon: '☁️',
     name: 'Up Doi Phu Kha into the clouds',
     road,
-    // Doi Phu Kha: forest all the way up, pink Chomphu Phu Kha trees among the green, a few houses at the foot.
-    look: { hills: { near: 8, far: 34 }, wall: 70, trees: 420, seed: 37, jungle: true, middle: 'solid', bloom: 0.07, villages: [{ s: at(1), side: -1, n: 3, near: 16, far: 34 }] },
+    // Doi Phu Kha: deep wet forest all the way up, green from top to bottom: no houses and no flowers.
+    look: {
+      hills: { near: 8, far: 34 },
+      wall: 70,
+      trees: 420,
+      seed: 37,
+      jungle: true,
+      middle: 'solid',
+      // (Green thickets at the foot, then at three level spots on the way up. None at the blind bends.)
+      garden: [
+        { kind: 'hedge', from: 14, to: 34, lat: -(HALF + 5), size: 1.05 },
+        { kind: 'bananas', s: 39, lat: -(HALF + 7) },
+        { kind: 'spiky', s: 21, lat: -(HALF + 8) },
+        { kind: 'palm', s: 36, lat: -(HALF + 9.5) },
+        { kind: 'hedge', from: 24, to: 36, lat: HALF + 5.2, size: 1 },
+        { kind: 'hedge', from: 230, to: 244, lat: HALF + 5.2, size: 1.1 },
+        { kind: 'bananas', s: 249, lat: HALF + 7 },
+        { kind: 'hedge', from: 438, to: 452, lat: HALF + 5.2, size: 1.1 },
+        { kind: 'hedge', from: 552, to: 564, lat: -(HALF + 5.2), size: 1 },
+      ],
+    },
     weather: ['rain', 'cloud', 'sun'],
     extras: ['scooter', 'songthaew'],
     cloud: { y0: 38, y1: 62 },
@@ -174,7 +195,6 @@ function sky(): NanRoad {
     },
     blind: [at(5), at(15)],
     count: [],
-    falls: at(7),
     landmark: 'cafe',
   }
 }
@@ -208,7 +228,28 @@ function three(): NanRoad {
     name: 'The "number 3" road, down the hairpins',
     road,
     // (Its ends bend away sharply, so from the viewpoint the road below is a 3 and nothing more.)
-    look: { hills: { near: 4, far: 26 }, wall: 40, trees: 340, seed: 53, jungle: true, middle: 'solid', bloom: 0.04, runOn: 0.5, villages: [{ s: 30, side: -1, n: 3, near: 18, far: 36 }] },
+    look: {
+      hills: { near: 4, far: 26 },
+      wall: 40,
+      trees: 340,
+      seed: 53,
+      jungle: true,
+      middle: 'solid',
+      runOn: 0.5,
+      villages: [{ s: 30, side: -1, n: 3, near: 18, far: 36 }],
+      // (Flowering thickets where the road runs level with the land beside it, and by the house at the hairpin.)
+      garden: [
+        { kind: 'hedge', from: 92, to: 106, lat: HALF + 5.2, size: 1.05, bloom: 0.5 },
+        { kind: 'bananas', s: 111, lat: HALF + 7 },
+        { kind: 'hedge', from: 154, to: 168, lat: HALF + 5.2, size: 1.1, bloom: 0.5 },
+        { kind: 'hedge', from: 206, to: 216, lat: -(HALF + 5.2), size: 1, bloom: 0.5 },
+        { kind: 'palm', s: 220, lat: -(HALF + 9) },
+        { kind: 'spiky', s: 203, lat: -(HALF + 7.5) },
+        { kind: 'hedge', from: 284, to: 298, lat: HALF + 5.2, size: 1.1, bloom: 0.5 },
+        { kind: 'bananas', s: 303, lat: HALF + 7 },
+        { kind: 'hedge', from: 366, to: 380, lat: HALF + 5.2, size: 1.05, bloom: 0.4 },
+      ],
+    },
     weather: ['sun', 'cloud', 'rain'],
     extras: ['scooter', 'songthaew'],
     traffic: {
@@ -241,7 +282,7 @@ export interface DriveRoll {
 }
 
 /** The weather and the traffic for one drive: the road's own plan, moved about and changed a little each time (the blind
- *  bends' cars stay, they're the mirrors' lesson; the valley's buffalo always crosses), with an extra on the road now and
+ *  bends' cars stay, they're the beeping lesson; the valley's buffalo always crosses), with an extra on the road now and
  *  then, flocks of chickens here or there. */
 export function rollDrive(id: RoadId, weather?: Weather | '', rand: () => number = Math.random, trip: { to?: string; stops?: readonly string[] } = {}): DriveRoll {
   const r = nanRoad(id)
@@ -286,12 +327,10 @@ export function rollDrive(id: RoadId, weather?: Weather | '', rand: () => number
 }
 const clampS = (s: number, len: number) => Math.max(15, Math.min(len - 45, s))
 
-/** Clear space for the stop, waterfall, market and the shot around the parked Pajero. */
+/** Clear space for the stop, market and the shot around the parked Pajero. */
 export function driveClearings(r: NanRoad) {
   const half = r.road.half
   const clear: ClearSpot[] = [{ s: r.road.length - 16, lat: half + 9, r: r.id === 'city' ? 24 : 17 }]
-  if (r.falls !== undefined) clear.push({ s: r.falls, lat: half + 6, r: 10 }, { s: r.falls, lat: -(half + 6), r: 10 })
-  if (r.market) for (let s = r.market[0]; s <= r.market[1]; s += 8) clear.push({ s, lat: half + 5, r: 6 }, { s, lat: -(half + 5), r: 6 })
   // (And where the camera stands to look round at the stop, past the parked Pajero: see `shot`.)
   if (r.id !== 'three') {
     const car = r.road.spotAt(r.road.length - 14, half - 1.4)
@@ -301,6 +340,19 @@ export function driveClearings(r: NanRoad) {
       const at = r.road.locate((car.x + l.x) / 2 + Math.sin(yaw) * k, (car.z + l.z) / 2 + Math.cos(yaw) * k)
       clear.push({ s: at.s, lat: at.lat, r: 8 })
     }
+    // (And under its swing there, from behind the Pajero round to that spot: only low plants, or it flies through a
+    // crown and the screen goes dark green. Nearer in with the iPad sideways, further out upright.)
+    const c = { x: (car.x + l.x) / 2, z: (car.z + l.z) / 2 }
+    const back = r.road.spotAt(r.road.length - 40, 0)
+    const from = Math.atan2(back.x - c.x, back.z - c.z)
+    const turn = Math.atan2(Math.sin(yaw - from), Math.cos(yaw - from))
+    const N = Math.ceil(Math.abs(turn) / 0.2)
+    for (let i = 0; i <= N; i++)
+      for (const k of [23, 31, 39]) {
+        const a = from + (turn * i) / N
+        const at = r.road.locate(c.x + Math.sin(a) * k, c.z + Math.cos(a) * k)
+        clear.push({ s: at.s, lat: at.lat, r: 9, low: 3.5 })
+      }
   }
   return clear
 }

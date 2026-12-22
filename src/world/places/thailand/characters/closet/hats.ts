@@ -1,7 +1,7 @@
 // The hats drawer, fitted round her hair, her horn and her ears (every one tops out under the tip of her horn, closet
 // index.ts's horn rule). Head-local: her hair is a dome of 0.30 around (0, 0.18, -0.04), out to 0.356 at the sides;
 // her horn comes out of it at about (0, 0.43, 0.14) and tops out at y 0.56; her ears stand up at x ±0.11..0.26, y
-// 0.36..0.54, z -0.07..0.04 (measured on kaylee.glb).
+// 0.36..0.54, z -0.07..0.04 (measured on her model).
 //
 // A crown round the base of her horn, a tiara on her bangs with a heart in front of the horn, a ring of orchids
 // (Thailand's flower) round her hair, a big bow on the side, floppy bunny ears and cat ears on headbands behind her own

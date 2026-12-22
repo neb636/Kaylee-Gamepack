@@ -6,10 +6,13 @@
  *  (eyes.ts SPECIES_EYE), then the standard eye's (eyes.ts draws them). Every number but `tilt` is a multiple of the standard (1). `eyeProps()` fills them in and keeps
  *  each inside EYE_RANGE, so a tweak never breaks the drawing: people's eyes differ a little, not into another style. */
 export interface EyeProps {
-  /** How the eye is drawn: `painted`, the modelled Kaylee's (a big iris pushed toward the nose, white only as an outer
+  /** How the eye is drawn: `painted`, the standard (a big iris pushed toward the nose, white only as an outer
    *  crescent, a thick upper lid line); `round`, a storybook animal's (2026-12-10, from the user's reference pictures: a
    *  big iris tucked under a heavy lid line, white round its sides and a little below, a glossy shaded ball lit from one
-   *  side with a big shine and a glint, sunk into a soft socket). */
+   *  side with a big shine and a glint, sunk into a soft socket); `vinyl`, Mom's (2026-12-22, traced off the eyes baked
+   *  on her first Tripo model: a tall iris right against the nose's side, a soft brown pupil, one shine toward the nose in
+   *  each eye, a thin brown lid and three brown lashes); `doll`, Kaylee's (2026-12-22, traced the same way: a
+   *  taller, darker iris under a heavy lid, with three short flicks at its outer end). */
   style: EyeStyle
   /** The iris's color (`#RRGGBB`). */
   color: string
@@ -23,7 +26,7 @@ export interface EyeProps {
   /** Where the iris sits across the eye (0: the standard, its inner edge at the nose's side; 1: in the eye's middle).
    *  More: less cross-eyed, more white shows on the nose's side. */
   irisX: number
-  /** How big the pupil is, as a share of the iris (round eyes only: the painted eye's pupil is a soft shadow). */
+  /** How big the pupil is, as a share of the iris. */
   pupil: number
   /** How far the iris sits up (more) or down (less) in the eye, in eye half-heights (0: where each style puts it: the
    *  painted eye's a touch low, the round eye's a touch high, its top under the lid). */
@@ -55,21 +58,25 @@ export interface EyeProps {
   /** How much of that lid line carries on round the bottom of the eye (round eyes only; 0: the standard's faint lower
    *  line; 1: one outline all the way round). */
   rim?: number
-  /** How big the shine is (round eyes only; 1: the standard's big soft one with a glint; small: one crisp dot, and
+  /** How big the shine is (round, vinyl and doll eyes; 1: the standard's big soft one with a glint; small: one crisp dot, and
    *  the glint fades out). */
   shine?: number
   /** How much the upper lid itself shows (round eyes only; 0: the standard, `hood` just lowers the eye's top edge; 1:
    *  the part of the eyeball the hood covers is drawn as a lid, the face's own color a shade darker with a fine crease
    *  along its top, like the user's hen picture: a big eye with its top covered reads cheerful, not starey). */
   lidShow?: number
+  /** How plainly the iris is painted (round eyes only; 0: the standard glossy ball; 1: a toy's flat disc, like the
+   *  modelled Dad's: one color with a thin darker edge, a crisp pupil, right up against the nose's side of the eye, and
+   *  one shine on the nose's side of each eye). */
+  plain?: number
   /** Their eyebrows, painted on the face above each eye and placed from it (they follow `spacing`, `height`, `width`
    *  and `tilt`). Omit to inherit the species default, or pass null to skip painted brows. */
   brow?: Partial<BrowProps> | null
 }
 
-/** The two ways an eye is drawn (EyeProps.style). */
-export type EyeStyle = 'painted' | 'round'
-export const EYE_STYLES: readonly EyeStyle[] = ['painted', 'round']
+/** The ways an eye is drawn (EyeProps.style). */
+export type EyeStyle = 'painted' | 'round' | 'vinyl' | 'doll'
+export const EYE_STYLES: readonly EyeStyle[] = ['painted', 'round', 'vinyl', 'doll']
 
 /** Eyebrow styles: each a starting shape (eyes.ts BROW_STYLE) that the shape props then bend. `soft`: a thin gentle
  *  arc; `line`: a long fine line with a few hairs (the user's elephant picture); `bold`: thick and dark, pointed at
@@ -139,7 +146,7 @@ export function parseEye(code: string): Partial<EyeProps> {
     if (k === 'color' && /^[0-9a-f]{6}$/i.test(v)) out.color = `#${v.toUpperCase()}`
     else if (k === 'lashes') out.lashes = v === '1'
     else if (k === 'style' && EYE_STYLES.includes(v as EyeStyle)) out.style = v as EyeStyle
-    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'irisY' || k === 'hood' || k === 'cheek' || k === 'pupil' || k === 'tilt' || k === 'spacing' || k === 'y' || k === 'lashCount' || k === 'lashLength' || k === 'lidLine' || k === 'rim' || k === 'shine' || k === 'lidShow' || k === 'patch') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
+    else if ((k === 'width' || k === 'height' || k === 'iris' || k === 'irisX' || k === 'irisY' || k === 'hood' || k === 'cheek' || k === 'pupil' || k === 'tilt' || k === 'spacing' || k === 'y' || k === 'lashCount' || k === 'lashLength' || k === 'lidLine' || k === 'rim' || k === 'shine' || k === 'lidShow' || k === 'plain' || k === 'patch') && v !== '' && Number.isFinite(Number(v))) out[k] = Number(v)
     else if (k === 'brow' && v === 'none') out.brow = null
     else if (k === 'brow.style' && BROW_STYLES.includes(v as BrowStyle)) out.brow = { ...out.brow, style: v as BrowStyle }
     else if (k === 'brow.color' && /^[0-9a-f]{6}$/i.test(v)) out.brow = { ...out.brow, color: `#${v.toUpperCase()}` }

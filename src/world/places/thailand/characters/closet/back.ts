@@ -1,5 +1,5 @@
 // The wings drawer, on her back. Body-local: the back of her dress is at z -0.096 round y 0.3, her hair hangs down over
-// her back to y 0.38 and out to z -0.30 and 0.356 to each side, her arms hang out to x ±0.28 (measured on kaylee.glb).
+// her back to y 0.38 and out to z -0.30 and 0.356 to each side, her arms hang out to x ±0.28 (measured on her model).
 // So wings start under her hair and reach out past its sides, where she can see them from the front.
 //
 // Fairy wings (mint and lavender, glittery), feathered pink unicorn wings, a princess cape from her shoulders, and a

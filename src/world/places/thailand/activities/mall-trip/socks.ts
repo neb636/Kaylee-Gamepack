@@ -9,7 +9,7 @@ import { merge, P, solid } from '../../../../engine3d/geo'
 export const SOCK_COLORS: Record<string, string> = { pink: '#FF8FB8', lavender: '#C9B5F7', mint: '#8FE3C8' }
 
 /** A sock over each foot, a band round each ankle (returned, so the counter can swap them for another pair). They go on
- *  her legs (so they follow them when she sits), sized to her hooves (kaylee.glb: x 0.02-0.153, z -0.03-0.146 below
+ *  her legs (so they follow them when she sits), sized to her hooves (measured: x 0.02-0.153, z -0.03-0.146 below
  *  y 0.08, around a hip pivot at (±0.072, 0.16, 0.03)). */
 export function wearSocks(kaylee: { rig: Rig; height: number; dress?: Pick<Dress, 'claim'> }, color: string, bag: Bag): Group[] {
   const { rig } = kaylee

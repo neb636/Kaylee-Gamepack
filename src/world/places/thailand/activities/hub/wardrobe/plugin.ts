@@ -36,7 +36,7 @@ import { DOOR_MAX, DOOR_SIZE, type DoorPhoto } from './door'
 import { DOOR_OPEN, DRAWER_OUT, DRAWERS, PHOTO_SIZE, photoPin, shelfRoom, shelfSlot, type DrawerId } from './furniture'
 
 const deg = Math.PI / 180
-/** Kaylee's size over the 1 m model (model.ts's KAYLEE_SIZE): small things (the crown) stand on the shelf a bit
+/** Kaylee's size over the 1 m model (kaylee-model.ts's KAYLEE_SIZE): small things (the crown) stand on the shelf a bit
  *  bigger than on her, so they're easy to see and grab. */
 const SIZE = 1.25
 /** How far in front of her (toward the camera, m) a dragged thing is carried, so her body never hides it. */
