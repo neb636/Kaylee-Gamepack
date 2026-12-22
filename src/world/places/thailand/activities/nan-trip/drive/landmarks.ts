@@ -124,8 +124,6 @@ export function buildLandmark(kind: LandmarkKind, bag: Bag): Group {
       P.box(3, 2.2, 2.2, '#B68E74', { at: [2.4, 3.45, 1.6] }),
       P.box(1.2, 0.8, 0.08, '#FFE9B8', { at: [2.4, 3.7, 2.72] }),
       P.prism([[-1.8, 0], [1.8, 0], [0, 1]], 2.6, '#7E5E4C', { at: [2.4, 4.55, 1.6] }),
-      // Potted flowers on the deck's corners.
-      ...[[-4, 2.4], [4, 2.4]].flatMap(([x, z]) => [P.cyl(0.25, 0.2, 0.4, '#E3906F', { at: [x, 2.55, z] }, 10), P.sphere(0.4, PAL.pink, { at: [x, 3.0, z] }, 10)]),
     )
     // String lights under the roof's edges (little glowing beads).
     const beads: BufferGeometry[] = []
