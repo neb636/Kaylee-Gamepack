@@ -145,7 +145,7 @@ export function GlobeHome({ dock, halloween }: { dock: ReactNode; halloween: boo
           </div>
         ))}
       </div>
-      
+
       <div ref={stage} className="globe-stage">
         <Globe
           ref={globe}
