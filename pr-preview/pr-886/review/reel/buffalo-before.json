@@ -1,0 +1,26 @@
+{
+  "kind": "reel",
+  "name": "buffalo-before",
+  "title": "Buffalo before",
+  "video": "buffalo-before.mp4",
+  "gif": "buffalo-before.gif",
+  "seconds": 17,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "nan-wallow",
+      "where": "nan-wallow",
+      "seconds": 7,
+      "fps": 7.1,
+      "status": "ok"
+    },
+    {
+      "name": "nan-buffalo-road",
+      "where": "nan-buffalo-road",
+      "seconds": 7,
+      "fps": 12.8,
+      "status": "ok"
+    }
+  ]
+}
