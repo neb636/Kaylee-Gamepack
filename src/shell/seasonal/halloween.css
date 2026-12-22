@@ -14,7 +14,6 @@
 .world .halloween .home-topfade {
   background: linear-gradient(180deg, #7768aa 55%, transparent);
 }
-.world .halloween .home-surprise .home-art { background: #ffdbb6; }
 /* The music button sits in the top left corner. */
 .world .halloween .home-head { padding-left: calc(var(--left) + 92px); }
 .halloween-guest {

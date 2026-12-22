@@ -17,7 +17,7 @@ src/world/labs/ui/       # the labs' UI kit: buttons, sliders, cards, menus, dra
 src/sdk/                 # shared building blocks: say, sounds, puppets, drag and drop, math (below)
 src/shell/               # the app wrapper: splash, trophy ceremony, seasonal/
 src/world/home/          # the home screen: covers, rows of games by kind of play (cards: src/world/cards.ts)
-src/world/shelf/         # the games' icons and the places' banners, hand-drawn SVG (shelf/STYLE.md)
+src/world/shelf/         # the games' photos for the home screen, and the maps' hand-drawn icons and banners (shelf/STYLE.md)
 art/STYLE.md             # the prompt for the few pictures still generated; art/source/ holds originals
 scripts/                 # verify checks, QA robots, art and voice pipelines, review tools (scripts/README.md)
 review/                  # (not in git) review pages; published to the review-pages branch
@@ -133,12 +133,13 @@ map pins on the art), `MapPin`, and `Theater`/`VideoBreak` for real-world YouTub
 3. `Place.tsx`: add it to `ACTIVITIES`; it only calls `onDone`.
 4. Its lines in `lines.ts`, the sticker fact, and its home screen card's name in `src/world/lines.ts`
    (`WORLD_LINES.shelf.games['<place>/<id>']`); put its key in a row in `src/world/cards.ts` (`KINDS`); then `node scripts/world-voice-lines.mjs`.
-5. Its icon `src/world/shelf/icons/<place>/<id>.svg` (`shelf/STYLE.md`; it's also its big cover on the home screen); its 2D art drawn by hand (`docs/art.md`).
+5. Its home screen photo, a good moment of play: add it to `scripts/shelf-shots.json`, then `node scripts/shelf-shots.mjs shoot|crop <place>/<id>`
+   (`shelf/STYLE.md`); its 2D art drawn by hand (`docs/art.md`).
 6. A QA motion scenario for its core verb (`docs/qa.md`).
 7. `npm run sections-readme`, `npm run verify`, then the `ship-pr` skill.
 
 **Adding a country:** the same, plus its pin on the globe (`globe` in `meta.ts`, its picture in `WINDOWS` in
-`src/world/globe/Medallion.tsx`), a banner, its spoken name (`WORLD_LINES.shelf.places`), its friends' puppets and voices.
+`src/world/globe/Medallion.tsx`), a banner, its home screen photo (`<place>/map` in `scripts/shelf-shots.json`), its spoken name (`WORLD_LINES.shelf.places`), its friends' puppets and voices.
 
 ## Screens, scenes and deep links
 

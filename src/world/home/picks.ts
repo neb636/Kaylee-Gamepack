@@ -10,7 +10,7 @@ export interface Cover {
 }
 
 /** What each cover is for, first (the big one) to last. */
-const SLOTS: Why[] = ['last', 'loved', 'new', 'loved', 'new', 'loved', 'new', 'loved', 'new']
+const SLOTS: Why[] = ['last', 'loved', 'new', 'loved', 'new', 'loved', 'new', 'loved', 'new', 'loved', 'new', 'loved', 'new']
 
 /** What she replayed before the app kept count (the user, 2026-11-20, and her play data): the covers of a device with no
  *  plays yet. */

@@ -283,8 +283,8 @@
   --edge: clamp(12px, 2.6vw, 28px);
   --gap: clamp(10px, 2vmin, 20px);
   --tile: clamp(108px, 21vmin, 176px);
-  --hello: clamp(34px, 9vw, 76px);
-  --head: clamp(92px, 16vw, 136px);
+  --hello: clamp(28px, 5.6vw, 46px);
+  --head: clamp(80px, 12vw, 108px);
 }
 @media (max-width: 430px) {
   .world .world-home,
@@ -300,8 +300,8 @@
     --dock-gap: 12px;
     --dock-h: 0px;
     --dock-w: calc(var(--dock-tile) + 24px);
-    --hello: clamp(32px, 9vh, 72px);
-    --head: clamp(64px, 14vh, 120px);
+    --hello: clamp(26px, 5.6vh, 44px);
+    --head: clamp(64px, 11vh, 96px);
   }
 }
 @media (orientation: landscape) and (max-height: 560px) {
@@ -558,6 +558,16 @@
   }
 }
 /* ---- The home screen (home/Home.tsx): big covers, then a strip of games per kind of play. ---- */
+/* Quiet on purpose, so the photos of the games carry the color: a pale lilac page, ink text, one soft shadow. */
+.world .world-home {
+  --page: #f5f2f9;
+  --text: #3b3247;
+  --lift: 0 1px 2px rgba(59, 50, 71, 0.08), 0 8px 22px rgba(59, 50, 71, 0.12);
+  color: var(--text);
+}
+.world .world-home.decorated {
+  background: linear-gradient(180deg, #ebe5f5 0%, var(--page) 38%) var(--page);
+}
 .world .home-scroll {
   position: absolute;
   inset: 0;
@@ -582,7 +592,7 @@
   right: 0;
   z-index: 30;
   height: var(--safe-top);
-  background: linear-gradient(180deg, #9fb1f5 55%, rgba(159, 177, 245, 0));
+  background: linear-gradient(180deg, #ebe5f5 55%, rgba(235, 229, 245, 0));
   pointer-events: none;
 }
 .world .home-head {
@@ -600,13 +610,19 @@
 }
 .world .home-surprise {
   flex: 0 0 auto;
-  width: calc(var(--head) * 0.82);
-  min-width: 64px;
+  display: grid;
+  place-items: center;
+  width: clamp(64px, calc(var(--head) * 0.7), 88px);
   aspect-ratio: 1;
   padding: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--lift);
+  color: var(--text);
 }
 .world .home-surprise .home-art {
-  box-shadow: 0 0 0 4px var(--gold), 0 6px 0 4px #e0a520;
+  border-radius: 50%;
 }
 
 /* A picture in its rounded card. */
@@ -618,8 +634,8 @@
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  border-radius: 22%;
-  background: linear-gradient(180deg, #ece6ff, #cdbfff);
+  border-radius: 16%;
+  background: #e4deee;
 }
 .world .home-art > img {
   position: absolute;
@@ -627,6 +643,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 .world .home-emoji {
   position: absolute;
@@ -650,27 +667,27 @@
 @media (orientation: landscape) {
   .world .home-covers {
     /* As wide as the screen allows, but never so tall that the first row hides under the fold. */
-    --cell: min(calc((100vw - var(--left) - var(--right) - (var(--columns) - 1) * var(--gap)) / var(--columns)), 34vh);
+    --cell: min(calc((100vw - var(--left) - var(--right) - (var(--columns) - 1) * var(--gap)) / var(--columns)), 40vh);
   }
 }
 .world .home-cover {
-  --round: clamp(18px, 3.4vmin, 32px);
+  --round: clamp(16px, 2.6vmin, 24px);
   position: relative;
   overflow: hidden;
   padding: 0;
   border-radius: var(--round);
-  border: clamp(3px, 0.6vmin, 5px) solid #fff;
-  background: #fff;
-  box-shadow: 0 6px 0 rgba(75, 58, 140, 0.16), 0 14px 30px rgba(75, 58, 140, 0.16);
+  background: #e4deee;
+  box-shadow: var(--lift);
 }
 .world .home-cover-big {
-  --round: clamp(26px, 5vmin, 46px);
+  --round: clamp(22px, 3.6vmin, 34px);
   grid-row: span 2;
   grid-column: span 2;
 }
 .world .home-cover .home-art {
   height: 100%;
-  border-radius: calc(var(--round) - 5px);
+  aspect-ratio: auto;
+  border-radius: inherit;
 }
 .world .home-cover-foot {
   position: absolute;
@@ -680,22 +697,22 @@
   display: flex;
   align-items: center;
   gap: 0.4em;
-  padding: 1.5em 0.6em 0.5em;
-  background: linear-gradient(180deg, rgba(58, 41, 110, 0), rgba(58, 41, 110, 0.62));
+  padding: 2.4em 0.8em 0.7em;
+  background: linear-gradient(180deg, rgba(30, 22, 40, 0), rgba(30, 22, 40, 0.62));
   color: #fff;
   font-size: clamp(12px, 2.1vmin, 19px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
   text-align: left;
 }
 .world .home-cover-big .home-cover-foot {
-  padding: 1.4em 0.7em 0.65em;
-  font-size: clamp(20px, 4vmin, 36px);
+  padding: 2em 0.8em 0.8em;
+  font-size: clamp(19px, 3.2vmin, 30px);
 }
 /* On a phone the small covers keep their room for the name. */
 @media (max-width: 430px), (max-height: 560px) {
   .world .home-cover:not(.home-cover-big) .home-cover-foot > :not(.home-cover-name) {
-    display: none;
+    display: none !important; /* the flag sets its own display */
   }
 }
 .world .home-cover-name {
@@ -709,58 +726,46 @@
   bottom: 4%;
   display: grid;
   place-items: center;
-  width: clamp(58px, 11vmin, 104px);
+  width: clamp(52px, 8.5vmin, 80px);
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 5px solid #fff;
-  background: var(--hotpink);
-  box-shadow: 0 5px 0 #d4337b;
-  color: #fff;
-  animation: home-breathe 1.4s ease-in-out infinite;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 16px rgba(30, 22, 40, 0.25);
+  color: var(--text);
+  animation: home-breathe 2.4s ease-in-out infinite;
 }
 .world .home-play > svg {
-  width: 56%;
-  height: 56%;
+  width: 48%;
+  height: 48%;
 }
 @keyframes home-breathe {
   50% {
-    transform: scale(1.08);
+    transform: scale(1.05);
   }
 }
-/* A pink sparkle: something new on a cover. A gold star: a stamp she earned, on a tile. */
+/* A sparkle: something new on a cover. A gold star: a stamp she earned, on a tile. */
 .world .home-new,
 .world .home-stamp {
   position: absolute;
   z-index: 2;
   display: block;
-  width: clamp(26px, 5vmin, 44px);
-  height: clamp(26px, 5vmin, 44px);
-  padding: 3px;
+  width: clamp(24px, 3.8vmin, 34px);
+  height: clamp(24px, 3.8vmin, 34px);
+  padding: 5px;
   border-radius: 50%;
-  border: 3px solid #fff;
-  background: var(--gold);
-  color: #fff;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(30, 22, 40, 0.18);
+  color: #eeb21c;
 }
 .world .home-new {
   top: 5%;
   left: 5%;
-  background: var(--hotpink);
-  animation: home-twinkle 1.8s ease-in-out infinite;
+  color: #d9648f;
 }
 .world .home-stamp {
-  top: -5%;
-  right: -5%;
+  top: 5%;
+  right: 5%;
 }
-@keyframes home-twinkle {
-  0%,
-  100% {
-    transform: scale(0.9) rotate(0deg);
-  }
-  50% {
-    transform: scale(1.1) rotate(16deg);
-  }
-}
-
 /* A kind of play: its title and its strip, which runs off both edges of the screen so she sees there is more. */
 .world .home-row {
   margin-bottom: clamp(10px, 2.2vmin, 22px);
@@ -772,9 +777,9 @@
   min-height: 64px;
   margin-left: var(--left);
   padding: 0 12px 0 0;
-  font-size: clamp(22px, 3.8vmin, 34px);
-  font-weight: 700;
-  color: #4a3a86;
+  font-size: clamp(20px, 3.1vmin, 28px);
+  font-weight: 600;
+  color: var(--text);
 }
 .world .halloween .home-title,
 .world .halloween .home-name {
@@ -784,8 +789,8 @@
   flex: 0 0 auto;
   width: 1.6em;
   height: 1.6em;
-  padding: 0.2em;
-  border-radius: 30%;
+  padding: 0.32em;
+  border-radius: 50%;
 }
 .world .home-strip-box {
   position: relative;
@@ -814,25 +819,53 @@
   display: block;
 }
 .world .home-frame .home-art {
-  border: clamp(3px, 0.5vmin, 4px) solid #fff;
-  box-shadow: 0 5px 0 rgba(75, 58, 140, 0.16), 0 10px 20px rgba(75, 58, 140, 0.12);
+  box-shadow: var(--lift);
 }
 .world .home-name {
   display: block;
   overflow: hidden;
   margin-top: 10px;
-  font-size: clamp(14px, 2.2vmin, 19px);
-  font-weight: 600;
+  font-size: clamp(14px, 2vmin, 18px);
+  font-weight: 500;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #4a3a86;
+  color: var(--text);
 }
-.world .home-medal {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
+/* A country is a wider card than a game. */
+.world .home-place {
+  --wide: calc(var(--tile) * 1.5);
+  flex-basis: var(--wide);
+  width: var(--wide);
+}
+.world .home-place .home-art {
+  aspect-ratio: auto;
+  height: var(--tile);
+  border-radius: calc(var(--tile) * 0.16);
+}
+.world .home-place .home-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+}
+.world .home-stamps {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 7%;
+  display: flex;
+  gap: 4px;
+}
+.world .home-stamps > span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 1px 3px rgba(30, 22, 40, 0.3);
+}
+.world .home-stamps > span[data-on] {
+  background: var(--gold);
 }
 /* Arrows for a mouse, which can't swipe a strip. A finger never sees them. */
 .world .home-arrow {
@@ -845,9 +878,9 @@
   padding: 0;
   place-items: center;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 5px 0 rgba(75, 58, 140, 0.18), 0 8px 20px rgba(75, 58, 140, 0.2);
-  color: var(--hotpink);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--lift);
+  color: var(--text);
 }
 .world .home-arrow > svg {
   width: 52%;
@@ -885,8 +918,9 @@
   display: block;
 }
 .world .home-grow-card > .home-art {
-  border: 8px solid #fff;
-  box-shadow: 0 10px 0 rgba(75, 58, 140, 0.16), 0 24px 50px rgba(75, 58, 140, 0.24);
+  aspect-ratio: auto;
+  height: 100%;
+  box-shadow: 0 24px 60px rgba(59, 50, 71, 0.28);
 }
 .world .home-grow-name {
   position: absolute;
@@ -894,13 +928,12 @@
   right: 16px;
   bottom: calc(var(--safe-bottom) + 5vh);
   font-size: clamp(28px, 6vmin, 60px);
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
-  color: var(--hotpink);
+  color: var(--text);
 }
 @media (prefers-reduced-motion: reduce) {
-  .world .home-play,
-  .world .home-new {
+  .world .home-play {
     animation: none;
   }
 }

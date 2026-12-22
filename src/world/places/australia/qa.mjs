@@ -39,7 +39,13 @@ export const screens = [
       await p.waitForTimeout(600)
       const c = p.getByLabel('coloring page')
       const box = await c.boundingBox()
-      if (box) for (const [fx, fy] of [[0.15, 0.2], [0.5, 0.5], [0.9, 0.9], [0.1, 0.9], [0.6, 0.1], [0.35, 0.65]]) await c.click({ force: true, position: { x: box.width * fx, y: box.height * fy } })
+      // Sky, sun, sea, sand, the kangaroo, the palm tree and the ball, each in its own color (the nth in the paint box).
+      const paint = [[3, 0.6, 0.08], [6, 0.16, 0.2], [4, 0.06, 0.6], [4, 0.7, 0.6], [6, 0.06, 0.8], [6, 0.8, 0.93], [7, 0.47, 0.55], [7, 0.42, 0.25], [5, 0.9, 0.2], [5, 0.78, 0.2], [9, 0.93, 0.5], [1, 0.71, 0.78], [2, 0.1, 0.78]]
+      if (box) for (const [color, fx, fy] of paint) {
+        await p.getByRole('button', { name: /^color / }).nth(color).click({ force: true })
+        await c.click({ force: true, position: { x: box.width * fx, y: box.height * fy } })
+        await p.waitForTimeout(120)
+      }
       await p.waitForTimeout(500)
     },
   },

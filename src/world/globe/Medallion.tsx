@@ -5,10 +5,11 @@ import { banner } from '../cards'
 import { Flag } from '../kit/Flag'
 import type { PlaceMeta } from '../types'
 
-// The pins' own pictures (pins/<place>.svg, drawn like the shelf's icons: shelf/STYLE.md), and the shelf's icons.
+// The pins' own pictures (pins/<place>.svg, drawn like the shelf's icons: shelf/STYLE.md), and the two of the shelf's icons
+// they borrow (add one to the list when a pin shows it).
 // Their URLs, never inlined (like cards.ts): they load with the globe and the offline cache keeps them.
 const pins = import.meta.glob<string>('./pins/*.svg', { eager: true, import: 'default', query: '?no-inline' })
-const icons = import.meta.glob<string>('../shelf/icons/*/*.svg', { eager: true, import: 'default', query: '?no-inline' })
+const icons = import.meta.glob<string>(['../shelf/icons/china/bamboo.svg', '../shelf/icons/poles/floe.svg'], { eager: true, import: 'default', query: '?no-inline' })
 
 /**
  * What each place's pin shows: one thing a five-year-old knows at a glance, big (an animal, a pizza, the pyramid).
