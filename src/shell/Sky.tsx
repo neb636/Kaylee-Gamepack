@@ -179,9 +179,8 @@ export function Sky({ variant = 'full', children }: { variant?: 'full' | 'band';
 /** A soft white lift under the big pink titles. */
 export const TITLE_SHADOW = '0 0.05em 0 rgba(255, 255, 255, 0.8)'
 
-/** "Hi Kaylee!" in big letters that drop in one by one, then bob like a wave. `plain`: one quiet line of ink, no motion. */
-export function HiKaylee({ fontSize, plain, style }: { fontSize: string; plain?: boolean; style?: CSSProperties }) {
-  if (plain) return <h1 style={{ fontSize, fontWeight: 600, lineHeight: 1.05, ...style }}>Hi {KID_NAME}!</h1>
+/** "Hi Kaylee!" in big letters that drop in one by one, then bob like a wave. */
+export function HiKaylee({ fontSize, style }: { fontSize: string; style?: CSSProperties }) {
   const words = ['Hi', `${KID_NAME}!`]
   let n = 0
   return (

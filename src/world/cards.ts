@@ -1,25 +1,19 @@
 // Every game as a card for the home screen (home/Home.tsx): its picture, its spoken name and where it opens. She picks by
 // picture, the way she does in Roblox, so the rows are kinds of play (dress up, animals, yummy things), not countries.
 // A card opens its activity, or one section of it (#/world/<place>/<activity>/<section>), skipping the flight and the
-// country map. The pictures are photos of the games themselves (the user, 2026-12-21): shelf/shots/<place>/<card>.webp,
-// taken by scripts/shelf-shots.mjs.
+// country map. The pictures are SVG drawn by hand, not generated (Dad, 2026-10-30): shelf/icons/<place>/<card>.svg
+// (style: shelf/STYLE.md).
 import { HUB } from './kit/sections'
 import { WORLD_LINES } from './lines'
 import type { PlaceEntry } from './registry'
-
-/** A square photo of a moment in the game: 400 px for a card in a row, 960 px for a big cover. */
-export interface Shot {
-  small: string
-  large: string
-}
 
 export interface Game {
   /** `<place>/<card>`: its spoken name is WORLD_LINES.shelf.games[key]; her plays are remembered by it (home/plays.ts). */
   key: string
   /** Short name on the card, for the grown-ups. */
   name: string
-  /** Its picture (shelf/shots/), or none yet: then `emoji` on a pastel tile. */
-  shot?: Shot
+  /** Its picture (shelf/icons/), or none yet: then `emoji` on a pastel tile. */
+  icon?: string
   emoji: string
   /** Where it opens: a country's activity (or one section of it). */
   place: string
@@ -34,20 +28,19 @@ export const nameLine = (key: string): string | undefined => (WORLD_LINES.shelf.
 
 // The pictures, found by name. Their URLs, never inlined: inlined they would all ride in the startup bundle; as files
 // they load when the home screen shows them and the offline cache keeps them.
-const shots = import.meta.glob<string>('./shelf/shots/*/*.webp', { eager: true, import: 'default', query: '?no-inline' })
+const icons = import.meta.glob<string>('./shelf/icons/**/*.svg', { eager: true, import: 'default', query: '?no-inline' })
 const banners = import.meta.glob<string>('./shelf/banners/*.svg', { eager: true, import: 'default', query: '?no-inline' })
-/** A game's photo: `shot('thailand/vet')` is shelf/shots/thailand/vet.webp. A country's own is `<place>/map`. */
-export const shot = (path: string): Shot | undefined => {
-  const large = shots[`./shelf/shots/${path}.webp`]
-  return large ? { large, small: shots[`./shelf/shots/${path}.small.webp`] ?? large } : undefined
-}
+/** A game's icon: `icon('thailand/vet')` is shelf/icons/thailand/vet.svg. */
+const icon = (path: string): string | undefined => icons[`./shelf/icons/${path}.svg`]
 export const banner = (place: string): string | undefined => banners[`./shelf/banners/${place}.svg`]
+
+export const SURPRISE_ICON = icon('surprise')
 
 /** One Thailand card: a section of a trip (or of the house, `hub`). */
 const th = (card: string, name: string, activity: string, section: string, emoji: string, also?: string[]): Game => ({
   key: `thailand/${card}`,
   name,
-  shot: shot(`thailand/${card}`),
+  icon: icon(`thailand/${card}`),
   emoji,
   place: 'thailand',
   activity,
@@ -91,12 +84,12 @@ const THAILAND: Game[] = [
 ]
 
 /** Every game she can play (`listed`, from `useListed()`): Thailand's cards, then each country's ready activities (not
- *  `inTheWorks`), each with its photo, or the activity's emoji until it has one. */
+ *  `inTheWorks`), each with its icon, or the activity's emoji until it has one. */
 export const allGames = (listed: PlaceEntry[]): Game[] =>
   listed.flatMap(({ meta }) =>
     meta.id === 'thailand'
       ? THAILAND
-      : meta.activities.map((a) => ({ key: `${meta.id}/${a.id}`, name: a.name, shot: shot(`${meta.id}/${a.id}`), emoji: a.icon, place: meta.id, activity: a.id })),
+      : meta.activities.map((a) => ({ key: `${meta.id}/${a.id}`, name: a.name, icon: icon(`${meta.id}/${a.id}`), emoji: a.icon, place: meta.id, activity: a.id })),
   )
 
 /** The game a moment of play belongs to (a section of an activity), if it has a card. */

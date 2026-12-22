@@ -1,22 +1,19 @@
 # The games' pictures
 
-**The home screen's cards are photos of the games** (the user, 2026-12-21: the drawn icons looked like a cheesy kids'
-game): `src/world/shelf/shots/<place>/<card>.webp`, and `<place>/map.webp` for each country, taken from the running game
-by `scripts/shelf-shots.mjs` (how, and what makes a good one, is at its top). A new game gets its photo in the same PR.
-Until then its card shows the activity's emoji.
-
-The drawn pictures below are what the maps use: the **icons** are Italy's and Egypt's map pins, HarborLand's boards and
-two of the globe's pins; a country's **banner** is what its pin on the globe can show a circle of
-(`src/world/globe/Medallion.tsx`). Both are SVG drawn by hand in code. User feedback, 2026-10-30: no generated pictures
-here (the generated thumbnails looked bad); follow the flat travel-app illustrations the user picked as the style guide.
+The home screen (`src/world/home/Home.tsx`, cards in `src/world/cards.ts`) shows every game as an **icon**: a tile in
+its row, and up to 500 px wide when it's on a cover. A place's **banner** is what its pin on the globe can show a
+circle of (`src/world/globe/Medallion.tsx`); the Thailand trips' banners are from the old list view. Both are SVG drawn by hand in code. User feedback, 2026-10-30: no generated pictures here (the
+generated thumbnails looked bad); follow the flat travel-app illustrations the user picked as the style guide.
 
 ```
 src/world/shelf/banners/<row>.svg          # favorites, house, mall, krabi, nan, or a country's id
 src/world/shelf/icons/<place>/<card>.svg   # card = the part after "<place>/" in the game's key (thailand/vet -> icons/thailand/vet.svg)
+src/world/shelf/icons/surprise.svg
 ```
 
-Check them with `node scripts/shelf-sheet.mjs icons|banners [files]` (a contact sheet in `qa-output/shelf/`), then on
-the map that shows them.
+A game without an icon still shows (its activity emoji on a pastel tile), but every new game and place gets its
+picture in the same PR. Check them with `node scripts/shelf-sheet.mjs icons|banners [files]` (a contact sheet in
+`qa-output/shelf/`), then on the home screen (`#/world`).
 
 ## The look
 
