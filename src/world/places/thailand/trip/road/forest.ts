@@ -9,7 +9,7 @@ import { disc } from '../../../../engine3d/collisions'
 //
 // The plants are greens.ts (real leaves in the first rows, simple canopies behind) and the way they're drawn (an
 // InstancedMesh per kind per tile) is the engine's forest kit (engine3d/forest.ts); this file decides where they grow.
-import { Color, Matrix4, Quaternion, Vector3, type Group } from 'three'
+import { Color, Matrix4, Quaternion, Vector3, type BufferGeometry, type Group } from 'three'
 import type { Bag } from '../../../../engine3d/dispose'
 import { instancePlants, type Placed, type PlantKind } from '../../../../engine3d/forest'
 import { fbm, rng, type HeightField, type RoadLook } from './build'
@@ -33,13 +33,25 @@ export interface Low {
 }
 
 type KindId = keyof NanKinds
+/** A plant is as solid as what's drawn below a car's bonnet (BONNET, m off the ground), up to just over its roof (ROOF).
+ *  Its whole crown as a solid was an invisible wall meters out from a banana's stem. */
+const BONNET = 1.2
+const ROOF = 2.5
+/** How far out a plant's drawn shape reaches (m, at its real size), counting only what's below `top`. */
+function reachBelow(geo: BufferGeometry, top: number) {
+  const p = geo.attributes.position
+  let r = 0
+  for (let i = 0; i < p.count; i++) if (p.getY(i) < top) r = Math.max(r, Math.hypot(p.getX(i), p.getZ(i)))
+  return r
+}
 const WET = new Color('#24482F')
 
 /** Ground tiles (m): each kind of plant is one InstancedMesh per tile, so the tiles out of view aren't drawn. */
 const TILE = 160
 /** `span`: the part of the road she drives (s from, to); past it (the road running on) only the simple canopy. `bunds`:
- *  where a palm may stand among the rice fields (paddies.ts). */
-export function buildForest(road: Road, field: HeightField, look: RoadLook, clears: Clear[], span: [number, number], bunds: [number, number][], bag: Bag, lows: Low[] = []): Group {
+ *  where a palm may stand among the rice fields (paddies.ts). `inReach`: can a car on the road touch something `r` wide
+ *  here? Only those plants are solid. */
+export function buildForest(road: Road, field: HeightField, look: RoadLook, clears: Clear[], span: [number, number], bunds: [number, number][], bag: Bag, inReach: (x: number, z: number, r: number) => boolean, lows: Low[] = []): Group {
   const rand = rng(look.seed * 97 + 13)
   const K: Record<KindId, PlantKind> = nanKinds()
   const half = road.half
@@ -65,7 +77,7 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
     const sy = k * (0.9 + rand() * 0.2)
     // (The far crowns have no trunks to speak of: they sit down on the hill, or they'd float on its crest.)
     const sink = id === 'far' ? 3 : id === 'canopy' ? 2 : 0.15
-    // Only reachable plants enter the index. Measure the shared geometry once per kind.
+    // Every plant near the road must fit beside it, with room to spare: its whole width, from the ground or its crown up.
     if (id !== 'fern' && field.dist(x, z) < half + 18) {
       if (!kind.geo.boundingBox) kind.geo.computeBoundingBox()
       const { min, max } = kind.geo.boundingBox!
@@ -74,8 +86,9 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
       const crown = disc(id, x, z, radius, base + Math.max(min.y, id === 'near' || id === 'near2' || id === 'mid' ? 2.5 : id === 'tall' ? 8 : 0) * sy, base + max.y * sy)
       const trunk = disc('stem', x, z, 0.45 * k, base, base + max.y * sy)
       if (!bag.collisions.fits(crown) || !bag.collisions.fits(trunk)) return false
-      bag.collisions.add(crown)
-      bag.collisions.add(trunk)
+      // What she bumps into is what's drawn at a car's height: stems and bushes. Leaves brush past, on purpose.
+      const low = k * reachBelow(kind.geo, (BONNET + sink * k) / sy)
+      if (low > 0 && inReach(x, z, low)) bag.collisions.add(disc(id, x, z, low, base, Math.min(y + ROOF, base + max.y * sy)))
     }
     list.push({ m: new Matrix4().compose(new Vector3(x, y - sink * k, z), q, new Vector3(k, sy, k)), c })
     placed.set(id, list)

@@ -166,6 +166,14 @@ try {
   for (const id of ROAD_IDS) audit('Nan ' + id, bag => {
     const r = nanRoad(id)
     buildRoadScene(r.road, r.look, bag, driveClearings(r))
+    // A banana's or bamboo's leaves arch over the car: at its height only the stems are solid, never an invisible wall.
+    // And no plant is solid where the Pajero can't get to it.
+    for (const q of bag.collisions.solids) {
+      if (q.id === 'banana') assert.ok(q.reach < 1, 'Banana solid past its stem: ' + q.reach)
+      if (q.id === 'bamboo') assert.ok(q.reach < 2, 'Bamboo solid past its canes: ' + q.reach)
+      if (/^(banana|bamboo|near|near2|shrub|canopy)$/.test(q.id))
+        assert.ok(r.road.locate(q.x, q.z).d - q.reach < r.road.half + 8, q.id + ' is solid out of reach')
+    }
   })
   for (const id of TRACK_IDS) audit('Cup ' + id, bag => {
     const r = new Track(id)

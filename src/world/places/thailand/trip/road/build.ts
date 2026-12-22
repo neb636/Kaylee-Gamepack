@@ -353,11 +353,17 @@ export interface ClearSpot {
   low?: number
 }
 
+/** How far past the road's edge any part of the Pajero can get (m), with some to spare: its middle goes 4.6 m out onto
+ *  the grass (mountain.ts GRASS) and its nose 2.5 m further. */
+const CAR_REACH = 8
+
 export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: ClearSpot[] = []): RoadScene {
   const root = new Group()
   // (The Nan look: the road runs on into the hills past both ends, drawn and planted round like the rest of it.)
   const { drawn, s0 } = look.jungle ? runOn(road, look.runOn ?? 0.2) : { drawn: road, s0: 0 }
   const field = new HeightField(drawn, look, s0)
+  // (From her part of the road, not where it runs on past the ends.)
+  const inReach = (x: number, z: number, r: number) => road.locate(x, z).d - r < road.half + CAR_REACH
   for (let i = 1; i < road.samples.length; i++)
     bag.collisions.corridor('road', road.samples[i - 1], road.samples[i], road.half, 3.1)
   root.add(field.mesh(bag))
@@ -456,7 +462,7 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       root.add(lane.root)
       clears.push(...lane.clears)
     } else root.add(roadside(drawn, field, railed, s0, clears, bag))
-    root.add(buildForest(drawn, field, look, clears, [s0, s0 + road.length], bunds, bag, lows))
+    root.add(buildForest(drawn, field, look, clears, [s0, s0 + road.length], bunds, bag, inReach, lows))
     root.add(buildRidges(b, drawn.bounds().y0, look.seed, bag, look.lane))
   } else {
     // ---- Trees on the hills (not on the road, the paddies or in the river) ----

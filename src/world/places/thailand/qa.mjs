@@ -2462,3 +2462,27 @@ motion.push({
     await page.waitForTimeout(1200)
   },
 })
+
+// Off the road and into the trees (the sky road): she holds the wheel over so the Pajero runs along the far side of the
+// grass. It boings off what it hits and always gets away again.
+motion.push({
+  name: 'nan-drive-trees',
+  seconds: 12,
+  setup: async (page, base) => {
+    await page.goto(`${base}#/world/thailand/nan-trip/drive?road=sky&weather=sun`)
+    await page.waitForFunction(() => window.__thaiNanQA?.().mode === 'webgl', null, { timeout: 30000 })
+    await page.waitForTimeout(3000)
+  },
+  act: async (page) => {
+    const [x, y] = [vp.width * 0.5, vp.height * 0.78]
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    for (let i = 0; i < 110; i++) {
+      // (+lat is the left.)
+      const lat = await page.evaluate(() => window.__thaiNanQA().lat)
+      await page.mouse.move(x - vp.width * (lat < 7.9 ? 0.05 : lat > 8.2 ? -0.02 : 0), y)
+      await page.waitForTimeout(100)
+    }
+    await page.mouse.up()
+  },
+})

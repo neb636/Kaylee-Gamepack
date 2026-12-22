@@ -114,6 +114,8 @@ const SCREECH_COOL = 3
  *  much slower it goes there. */
 const GRASS = 4.6
 const GRASS_CAP = 0.6
+/** Stuck against something off the road this long (s), over it goes. */
+const WEDGED_S = 2
 /** Over the edge: the hop over the rail (m/s up, m/s out), gravity, the longest tumble (s), the poof before she's back
  *  (s), and the drop back onto the road (s, from this high in m). */
 const HOP_UP = 6.5
@@ -230,6 +232,8 @@ export class NanDrive implements World3D {
   private finger: { x: number; y: number; ox: number; oy: number; steering: boolean; t: number; id?: string } | null = null
   /** Where across the road she's steering to (m): the wheel slides it; let go and it eases back into her lane. */
   private steerLat = LANE_LAT
+  /** Where it last got anywhere off the road, and how long ago (s). */
+  private wedge = { x: 0, z: 0, t: 0 }
   /** The wheel's push, -1..1 across the road (+ toward +lat), for QA. */
   private stick = 0
   private unwatch: () => void
@@ -422,6 +426,15 @@ export class NanDrive implements World3D {
     const atView = start === 'view' && r.id === 'three'
     const p = atView ? r.road.spotAt(r.road.length - 14, half - 1.4) : r.road.spotAt(fromS, LANE_LAT)
     this.d.place(p.x, p.z, p.heading)
+    // A tree, a wall, a parked car: the same boing as the rail (a gentle brush along it stays quiet).
+    this.d.onHit = (x, z, speed) => {
+      if (speed <= 1 || this.boingCool > 0) return
+      // (And the rail's kick, away from what it hit, or its nose stays wedged between two trees.)
+      const away = Math.hypot(this.d.x - x, this.d.z - z) || 1
+      this.d.vx += ((this.d.x - x) / away) * 2.2
+      this.d.vz += ((this.d.z - z) / away) * 2.2
+      this.bonk(x, z, Math.sign(this.loc.lat) || 1)
+    }
     if (!atView) {
       this.d.vx = Math.sin(p.heading) * 3
       this.d.vz = Math.cos(p.heading) * 3
@@ -574,6 +587,7 @@ export class NanDrive implements World3D {
       this.d.step(dt)
       this.edges()
       this.locate()
+      this.wedged(dt)
     }
     if (this.fall) this.tumble(dt)
     else this.poseCar(dt)
@@ -727,6 +741,22 @@ export class NanDrive implements World3D {
     if (a > half + GRASS) this.boing(loc, side, half + GRASS - 0.15)
   }
 
+  /** Nose stuck between two trees (or a wall and a scooter) off the road: it only rolls forward, so it could sit there for
+   *  good. After a moment over it tumbles, like at the rail, and it's back in her lane. */
+  private wedged(dt: number) {
+    const { loc, d, wedge } = this
+    // (Going nowhere, whatever its speed says: pushing on into a tree, it bounces on the spot.)
+    const held = this.fall || this.phase !== 'drive' || this.drop > 0 || d.cap < 0.2 || Math.abs(loc.lat) < this.r.road.half - 0.4
+    if (held || Math.hypot(d.x - wedge.x, d.z - wedge.z) > 2.5) {
+      this.wedge = { x: d.x, z: d.z, t: 0 }
+      return
+    }
+    wedge.t += dt
+    if (wedge.t < WEDGED_S) return
+    wedge.t = 0
+    this.goOver(loc.s, Math.sign(loc.lat) || 1)
+  }
+
   /** Boings her back toward the road from `lim` meters out (the rail, the hillside, the trees). */
   private boing(loc: { s: number; lat: number }, side: number, lim: number) {
     const { road } = this.r
@@ -740,20 +770,25 @@ export class NanDrive implements World3D {
     const nz = -side * sm.lz
     const hit = d.bounce(nx, nz, 0.9)
     if (hit > 0.5 && this.boingCool <= 0) {
-      this.boingCool = 0.5
-      this.counts.boings++
-      // A pinball kick back toward the middle, and the whole car wobbles.
+      // A pinball kick back toward the middle.
       d.vx += nx * 2.2
       d.vz += nz * 2.2
-      this.roll.v += side * 3
-      this.squash = 1
-      sfx.rail()
-      this.kaylee.react('wiggle')
-      // (Dad's "Whoa!" when she steered into it.)
-      if (this.finger?.steering) this.silly('whoa', [L.nan.drive.whoa], 7)
       const at = road.spotAt(loc.s, side * (lim + 0.9))
-      this.sparkle.burst(at.x, this.y + 0.7, at.z, 12, 2.5, 3, 0.18)
+      this.bonk(at.x, at.z, side)
     }
+  }
+
+  /** The bump itself (the rail, a tree, a wall): the boing, the whole car wobbling, sparkles where it hit. */
+  private bonk(x: number, z: number, side: number) {
+    this.boingCool = 0.5
+    this.counts.boings++
+    this.roll.v += side * 3
+    this.squash = 1
+    sfx.rail()
+    this.kaylee.react('wiggle')
+    // (Dad's "Whoa!" when she steered into it.)
+    if (this.finger?.steering) this.silly('whoa', [L.nan.drive.whoa], 7)
+    this.sparkle.burst(x, this.y + 0.7, z, 12, 2.5, 3, 0.18)
   }
 
   /** Over the edge: the Pajero hops the rail (boing!) and sails out, tumbling, and the family shout "Oh no!". */
