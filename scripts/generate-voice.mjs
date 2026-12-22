@@ -3,7 +3,7 @@
 // lab also reads to show each character's settings.
 //
 //   node scripts/generate-voice.mjs              generate missing or stale clips (needs OPENAI_API_KEY, and
-//                                                ELEVENLABS_API_KEY for ElevenLabs speakers; .env is read)
+//                                                ELEVENLABS_API_KEY for ElevenLabs speakers)
 //   node scripts/generate-voice.mjs --only=world,china   only these folders (shell, world or a place), to try a voice change
 //   node scripts/generate-voice.mjs --check      only verify every line has an up-to-date clip (no key needed)
 //   node scripts/generate-voice.mjs --plan       what a run would record and roughly what it costs, as
@@ -19,7 +19,7 @@
 // Run as a DimSum task (the lab's Record), it shows its progress in the task's drawer (task-progress.mjs).
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { getKey, withoutKeys } from './keys/credentials.mjs'
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
@@ -155,27 +155,15 @@ if (planOnly) {
 
 // --- Generate -------------------------------------------------------------------------------------------------------
 progress.busy(jobs.length ? `Recording ${jobs.length} line${jobs.length === 1 ? '' : 's'}` : 'Tidying the voice maps')
+// OpenAI also transcribes ElevenLabs clips. --verify-all only transcribes.
+const needOpenAI = verifyAll ? catalogs.some(({ map }) => map.length) : jobs.some((j) => verify || !isEleven(j.speaker))
+const key = needOpenAI ? getKey('OPENAI_API_KEY') : undefined
+const xiKey = !verifyAll && jobs.some((j) => isEleven(j.speaker)) ? getKey('ELEVENLABS_API_KEY') : undefined
 for (const [from, to] of renames) await rename(from, to)
-if (existsSync(path.join(root, '.env'))) process.loadEnvFile(path.join(root, '.env'))
-const key = process.env.OPENAI_API_KEY
-function elevenKey() {
-  if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY
-  // Worktrees have no .env of their own: fall back to the main checkout's.
-  const main = path.join(os.homedir(), 'repos/Kaylee-Gamepack/.env')
-  if (!existsSync(main)) return ''
-  const line = readFileSync(main, 'utf8').split('\n').reverse().find((l) => l.startsWith('ELEVENLABS_API_KEY='))
-  return line ? line.slice('ELEVENLABS_API_KEY='.length).trim().replace(/^"|"$/g, '') : ''
-}
-const xiKey = jobs.some((j) => isEleven(j.speaker)) ? elevenKey() : ''
-// OpenAI also transcribes every new clip to check its words, whoever recorded it.
-if ((jobs.some((j) => !isEleven(j.speaker)) || (jobs.length && verify)) && !key)
-  throw new Error('OPENAI_API_KEY is not set (put it in .env or the environment). It records OpenAI voices and checks every new clip; --no-verify skips the check.')
-if (jobs.some((j) => isEleven(j.speaker)) && !xiKey)
-  throw new Error(`ELEVENLABS_API_KEY is not set (put it in .env or the environment): ${[...new Set(jobs.filter((j) => isEleven(j.speaker)).map((j) => j.line.voice))].join(', ')} speak with ElevenLabs.`)
 
 const run = (cmd, args) =>
   new Promise((resolve, reject) => {
-    const child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] })
+    const child = spawn(cmd, args, { env: withoutKeys(), stdio: ['ignore', 'pipe', 'pipe'] })
     let out = ''
     let err = ''
     child.stdout.on('data', (c) => (out += c))
@@ -196,8 +184,8 @@ async function api(endpoint, body, json = true) {
       body: json ? JSON.stringify(body) : body,
     })
     if (response.ok) return response
-    const text = await response.text()
-    if (attempt >= 4 || (response.status < 500 && response.status !== 429)) throw new Error(`${endpoint} ${response.status}: ${text.slice(0, 300)}`)
+    await response.body?.cancel()
+    if (attempt >= 4 || (response.status < 500 && response.status !== 429)) throw new Error(`${endpoint} ${response.status}`)
     await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt))
   }
 }

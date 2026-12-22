@@ -159,7 +159,7 @@ function sky(): NanRoad {
     icon: '☁️',
     name: 'Up Doi Phu Kha into the clouds',
     road,
-    // Doi Phu Kha: deep wet forest all the way up, a few houses and their gardens at the foot.
+    // Doi Phu Kha: deep wet forest all the way up, green from top to bottom: no houses and no flowers.
     look: {
       hills: { near: 8, far: 34 },
       wall: 70,
@@ -167,18 +167,17 @@ function sky(): NanRoad {
       seed: 37,
       jungle: true,
       middle: 'solid',
-      villages: [{ s: at(1), side: -1, n: 3, near: 16, far: 34 }],
-      // (The village's, then a flowering thicket at three level spots on the way up. None at the blind bends.)
+      // (Green thickets at the foot, then at three level spots on the way up. None at the blind bends.)
       garden: [
-        { kind: 'hedge', from: 14, to: 34, lat: -(HALF + 5), size: 1.05, bloom: 0.5 },
+        { kind: 'hedge', from: 14, to: 34, lat: -(HALF + 5), size: 1.05 },
         { kind: 'bananas', s: 39, lat: -(HALF + 7) },
         { kind: 'spiky', s: 21, lat: -(HALF + 8) },
         { kind: 'palm', s: 36, lat: -(HALF + 9.5) },
-        { kind: 'hedge', from: 24, to: 36, lat: HALF + 5.2, size: 1, bloom: 0.4 },
-        { kind: 'hedge', from: 230, to: 244, lat: HALF + 5.2, size: 1.1, bloom: 0.5 },
+        { kind: 'hedge', from: 24, to: 36, lat: HALF + 5.2, size: 1 },
+        { kind: 'hedge', from: 230, to: 244, lat: HALF + 5.2, size: 1.1 },
         { kind: 'bananas', s: 249, lat: HALF + 7 },
-        { kind: 'hedge', from: 438, to: 452, lat: HALF + 5.2, size: 1.1, bloom: 0.5 },
-        { kind: 'hedge', from: 552, to: 564, lat: -(HALF + 5.2), size: 1, bloom: 0.4 },
+        { kind: 'hedge', from: 438, to: 452, lat: HALF + 5.2, size: 1.1 },
+        { kind: 'hedge', from: 552, to: 564, lat: -(HALF + 5.2), size: 1 },
       ],
     },
     weather: ['rain', 'cloud', 'sun'],

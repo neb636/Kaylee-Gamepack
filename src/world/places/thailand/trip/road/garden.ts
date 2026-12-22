@@ -1,4 +1,4 @@
-// Plants set by hand beside the Nan roads: flowering hedges, clumps of bananas, garden palms and dracaenas by the houses.
+// Plants set by hand beside the Nan roads: hedges (in flower with `bloom`), clumps of bananas, garden palms, dracaenas.
 // The village lane (lane.ts) plants its own as it goes; the other roads list theirs (`look.garden`, roads.ts).
 import type { Group } from 'three'
 import { box, disc } from '../../../../engine3d/collisions'
@@ -14,7 +14,7 @@ export const HIBISCUS = ['#E0667F', '#E98A78', '#DE5B8E']
 
 /** One planting: `s` along the road she drives, `lat` meters left of its middle (minus: right). */
 export type Bed =
-  | { kind: 'hedge'; from: number; to: number; lat: number; size: number; bloom: number }
+  | { kind: 'hedge'; from: number; to: number; lat: number; size: number; bloom?: number }
   | { kind: 'bananas' | 'palm' | 'spiky'; s: number; lat: number }
 
 interface At {
@@ -50,7 +50,7 @@ export class Garden {
     this.clears.push({ x: p.x, z: p.z, r: 0.8 })
   }
   /** A hedge along the road: two rows of bushes grown into each other, a solid strip. */
-  hedgeRow(from: number, to: number, lat: number, size: number, bloom: number) {
+  hedgeRow(from: number, to: number, lat: number, size: number, bloom = 0) {
     const { rand } = this
     const side = Math.sign(lat)
     for (let s = from; s <= to; s += size * 1.05) {
