@@ -14,11 +14,10 @@
 import { BufferGeometry, CanvasTexture, Color, Group, Matrix4, Mesh, MeshToonMaterial, PlaneGeometry, SRGBColorSpace, Vector3 } from 'three'
 import { box, disc } from '../../../../engine3d/collisions'
 import type { Bag } from '../../../../engine3d/dispose'
-import { planted, type Spot } from '../../../../engine3d/foliage'
 import { toonGradient } from '../../../../engine3d/toon'
 import { rng, type HeightField } from './build'
 import type { Clear } from './forest'
-import { areca, banana, blossoms, bush, spiky } from './greens'
+import { Garden, GREENS } from './garden'
 import { LAND, LandSheet, landToon } from './land'
 import { barn, hut, K, market, parkedCar, parkedScooter, pinkHouse, plankHouse, school, shop, twoTone, washing, type Built } from './laneHouses'
 import type { Road } from './road'
@@ -124,48 +123,7 @@ export function buildLane(road: Road, field: HeightField, s0: number, seed: numb
   }
 
   // ---- Plants, by hand ----
-  const hedge: Spot[] = []
-  const flowers: Spot[] = []
-  const bananas: Spot[] = []
-  const palms: Spot[] = []
-  const spikes: Spot[] = []
-  const GREENS = ['#4E8044', '#41713F', '#5C8E49', '#3A6A45', '#6B9A4C']
-  const HIBISCUS = ['#E0667F', '#E98A78', '#DE5B8E']
-  const shrub = (s: number, lat: number, size: number, bloom = 0) => {
-    const p = spot(s, lat)
-    const c = GREENS[Math.floor(rand() * GREENS.length)]
-    const turn = rand() * 6.3
-    hedge.push({ at: [p.x, p.y - 0.12, p.z], s: size, turn, c })
-    if (rand() < bloom) flowers.push({ at: [p.x, p.y - 0.12, p.z], s: size, turn, c: HIBISCUS[Math.floor(rand() * 3)] })
-    clears.push({ x: p.x, z: p.z, r: 0.8 })
-  }
-  /** A hedge along the road: two rows of bushes grown into each other, a solid strip. */
-  const hedgeRow = (from: number, to: number, lat: number, size: number, bloom: number) => {
-    const side = Math.sign(lat)
-    for (let s = from; s <= to; s += size * 1.05) {
-      shrub(s, lat + (rand() - 0.5) * 0.3, size * (0.8 + rand() * 0.4), bloom)
-      shrub(s + 0.6, lat + side * (0.9 + rand() * 0.5), size * (1 + rand() * 0.45), bloom)
-    }
-    // (Solid as far as the leaves reach: a bush is about 1.1 m round at size 1, the front row up to 1.2 times `size`, the
-    // back row 1.45 times and up to 1.4 m further out.)
-    const front = -(0.15 + size * 1.32)
-    const back = 1.4 + size * 1.6
-    for (let s = from - size; s < to + size; s += 3) {
-      const p = spot(s + 1.5, lat + (side * (front + back)) / 2)
-      const strip = box('hedge', p.x, p.z, (back - front) / 2, 1.5, p.y - 0.5, p.y + size * 1.5, p.heading)
-      bag.collisions.add(strip)
-    }
-  }
-  const tree = (list: Spot[], s: number, lat: number, size: number, c: string) => {
-    const p = spot(s, lat)
-    const stem = disc('garden plant', p.x, p.z, 0.3, p.y - 0.3, p.y + 2.4 * size)
-    bag.collisions.add(stem)
-    list.push({ at: [p.x, p.y - 0.1, p.z], s: size, turn: rand() * 6.3, c })
-    clears.push({ x: p.x, z: p.z, r: 1 })
-  }
-  const bananaClump = (s: number, lat: number) => {
-    for (const [a, b, k] of [[0, 0, 1.05], [1.5, 0.7, 0.85], [-1.2, 1.1, 0.7]]) tree(bananas, s + a, lat + Math.sign(lat) * b, k, ['#6AA046', '#5D9444', '#78AA4C'][Math.floor(rand() * 3)])
-  }
+  const garden = new Garden(spot, rand, clears, bag)
   const sign = (text: string, s: number, lat: number, o: { w: number; h: number; y: number; from: string; to: string; legs?: string }) => {
     const p = spot(s, lat)
     // (Standing by the road, facing her as she comes.)
@@ -203,7 +161,7 @@ export function buildLane(road: Road, field: HeightField, s0: number, seed: numb
     // Pots out front, on the bench and off it.
     for (const [x, k] of [[2.3, 0.55], [2.9, 0.42], [-3.1, 0.5]]) {
       const v = at.local(x, x > 0 ? 0.75 : 0.35, 4.5)
-      hedge.push({ at: [v.x, v.y, v.z], s: k, turn: rand() * 6, c: GREENS[Math.floor(rand() * 5)] })
+      garden.hedge.push({ at: [v.x, v.y, v.z], s: k, turn: rand() * 6, c: GREENS[Math.floor(rand() * 5)] })
     }
     if (i % 3 === 1) stand(parkedScooter(i), s + 3.9, half + 3.5, 0.5, 'scooter')
   })
@@ -211,29 +169,29 @@ export function buildLane(road: Road, field: HeightField, s0: number, seed: numb
   patch(58, 84, half + 1.6, half + 14, LAND.dirt)
   stand(twoTone('#D8C9A0', '#6E4A38', '#7C3F38'), 69, half + 11.5, 0.12)
   stand(washing(), 78, half + 6.5, 0.2, 'washing')
-  hedgeRow(80, 88, half + 5, 1, 0.3)
-  bananaClump(85, half + 9)
-  tree(palms, 61, half + 13, 1.05, '#5C9248')
+  garden.hedgeRow(80, 88, half + 5, 1, 0.3)
+  garden.bananaClump(85, half + 9)
+  garden.palm(61, half + 13, 1.05, '#5C9248')
 
   // Across the lane: the hedge in flower, the balustrade, houses back among the green.
-  hedgeRow(-18, 13, -(half + 5.2), 1.05, 0.55)
+  garden.hedgeRow(-18, 13, -(half + 5.2), 1.05, 0.55)
   patch(-8, 14, -(half + 7.5), -(half + 19), LAND.dirt)
   stand(plankHouse('#7A4E3C', '#4A78A8', 1.5), 2, -(half + 13.5), -0.1)
-  tree(spikes, 11, -(half + 8.5), 1.1, '#5F8E4C')
-  bananaClump(-12, -(half + 10))
-  bananaClump(17, -(half + 8))
+  garden.spiky(11, -(half + 8.5), 1.1, '#5F8E4C')
+  garden.bananaClump(-12, -(half + 10))
+  garden.bananaClump(17, -(half + 8))
   sign('น่าน', 19, -(half + 3.5), { w: 1.9, h: 0.75, y: 2, from: '#2F7A5B', to: '#2A6E52' })
   patch(22, 56, -(half + 1.4), -(half + 20), LAND.dirt)
   for (let s = 24; s < 43; s += 3) fence(s, -(half + 4.4), 'white')
   stand(pinkHouse('#D9CBB4', '#8E4640'), 31, -(half + 13), 0.06)
-  tree(palms, 39.5, -(half + 9), 0.95, '#5C9248')
-  tree(spikes, 24, -(half + 7), 1, '#6B9650')
-  shrub(37, -(half + 6), 1.1, 1)
+  garden.palm(39.5, -(half + 9), 0.95, '#5C9248')
+  garden.spiky(24, -(half + 7), 1, '#6B9650')
+  garden.shrub(37, -(half + 6), 1.1, 1)
   stand(barn(), 49, -(half + 11), -0.2, 'rice barn')
-  hedgeRow(58, 87, -(half + 5), 1.1, 0.4)
+  garden.hedgeRow(58, 87, -(half + 5), 1.1, 0.4)
   patch(58, 82, -(half + 7.5), -(half + 20), LAND.dirt)
   stand(plankHouse('#8A6248', '#9A4A42', 1.7), 70, -(half + 14), 0.08)
-  bananaClump(81, -(half + 9))
+  garden.bananaClump(81, -(half + 9))
 
   // ---------------------------------------------------------------- Over the river: the school and the pink house
   patch(APRONS[1][0], APRONS[1][1], half - 0.05, half + 4.2, LAND.apron)
@@ -244,40 +202,40 @@ export function buildLane(road: Road, field: HeightField, s0: number, seed: numb
   stand(parkedCar(), 128, half + 7.2, Math.PI / 2 - 0.05, 'parked car')
   stand(school(), 146, half + 19.5, 0, 'school')
   sign('โรงเรียน', 153, half + 3.1, { w: 1.5, h: 1, y: 2.3, from: '#6B4A36', to: '#5C3F2E', legs: '#5C3F2E' })
-  tree(spikes, 121, half + 12.5, 1.25, '#5F8E4C')
-  tree(spikes, 123.5, half + 13.8, 1, '#6B9650')
-  tree(palms, 133, half + 13, 1.15, '#4F8644')
-  tree(palms, 162, half + 13, 1, '#5C9248')
-  for (const s of [126, 157, 167]) shrub(s, half + 11.5, 1.2, 0.3)
+  garden.spiky(121, half + 12.5, 1.25, '#5F8E4C')
+  garden.spiky(123.5, half + 13.8, 1, '#6B9650')
+  garden.palm(133, half + 13, 1.15, '#4F8644')
+  garden.palm(162, half + 13, 1, '#5C9248')
+  for (const s of [126, 157, 167]) garden.shrub(s, half + 11.5, 1.2, 0.3)
 
   patch(116, 178, -(half + 1.4), -(half + 21), LAND.dirt)
   stand(pinkHouse('#D98BB4', '#6A4038'), 126, -(half + 10.2), -0.05)
-  hedgeRow(133, 147, -(half + 5), 1.25, 0.7)
+  garden.hedgeRow(133, 147, -(half + 5), 1.25, 0.7)
   stand(plankHouse('#6B4032', '#7E3E38', 1), 141, -(half + 13), 0)
-  bananaClump(149, -(half + 7))
-  tree(spikes, 118, -(half + 8), 1.1, '#5F8E4C')
+  garden.bananaClump(149, -(half + 7))
+  garden.spiky(118, -(half + 8), 1.1, '#5F8E4C')
   stand(market(rand), 163, -(half + 8.6), 0, 'market shed')
   stand(parkedScooter(2), 153.5, -(half + 4.4), -0.6, 'scooter')
 
   // ---------------------------------------------------------------- Up the hill: the hamlet
   patch(181, 222, half + 5, half + 24, LAND.dirt)
-  hedgeRow(178, 186, half + 5.2, 1, 0.2)
+  garden.hedgeRow(178, 186, half + 5.2, 1, 0.2)
   stand(twoTone('#7FC4BE', '#7A3A30', '#94463C'), 192, half + 15, -0.12)
   stand(washing(), 187, half + 7.5, 0.1, 'washing')
   stand(barn(), 203, half + 11.5, 0.25, 'rice barn')
-  tree(palms, 181, half + 12, 1.1, '#5C9248')
-  bananaClump(208, half + 7)
+  garden.palm(181, half + 12, 1.1, '#5C9248')
+  garden.bananaClump(208, half + 7)
   stand(hut(), 216, half + 13, 0.1, 'thatched hut')
 
   patch(180, 252, -(half + 6), -(half + 21), LAND.dirt)
   stand(plankHouse('#A07C58', '#5F8FB8', 1.9), 188, -(half + 13), 0.15)
-  hedgeRow(194, 204, -(half + 5.2), 1.1, 0.4)
+  garden.hedgeRow(194, 204, -(half + 5.2), 1.1, 0.4)
   stand(twoTone('#E3DAC6', '#8A5A3E', '#B5603F'), 207, -(half + 15), -0.08)
   stand(hut(), 221, -(half + 11), -0.2, 'thatched hut')
-  bananaClump(214, -(half + 8))
+  garden.bananaClump(214, -(half + 8))
   stand(plankHouse('#93705A', '#B9BDBE', 2), 235, -(half + 13.5), 0.1)
-  tree(palms, 228, -(half + 9), 1.05, '#4F8644')
-  hedgeRow(240, 252, -(half + 5.2), 1, 0.3)
+  garden.palm(228, -(half + 9), 1.05, '#4F8644')
+  garden.hedgeRow(240, 252, -(half + 5.2), 1, 0.3)
 
   /** Three meters of wall along the road at (s, lat): the school's grey one (a pillar, a low wall, concrete slats),
    *  a white balustrade, or the fence of colored pencils. */
@@ -314,8 +272,7 @@ export function buildLane(road: Road, field: HeightField, s0: number, seed: numb
 
   for (const list of blocks.values()) root.add(solid(merge(list), bag))
   if (!sheet.empty) root.add(new Mesh(bag.add(sheet.into(new BufferGeometry())), landToon()))
-  root.add(planted(bush(33), hedge, bag), planted(blossoms(), flowers, bag, { shade: false }))
-  root.add(planted(banana(), bananas, bag), planted(areca(), palms, bag), planted(spiky(), spikes, bag))
+  garden.plant(root)
   root.add(wires(road, field, s0, bag, clears))
   return { root, clears }
 }

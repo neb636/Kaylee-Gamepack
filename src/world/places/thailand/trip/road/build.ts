@@ -18,6 +18,7 @@ import { fbm, rng } from '../../../../engine3d/noise'
 import { PAL, toon } from '../../../../engine3d/toon'
 import { buildRidges } from './far'
 import { buildForest, type Clear, type Low } from './forest'
+import { buildGarden, type Bed } from './garden'
 import { LAND, landed, LandSheet, landToon } from './land'
 import { buildPaddies } from './paddies'
 import { Road, type RoadPoint } from './road'
@@ -49,8 +50,11 @@ export interface RoadLook {
   /** Nan's village lane, built by hand along the road (lane.ts), in place of villages, power poles and kilometer
    *  stones; cast concrete underfoot the whole way (it has no painted lines, so no `middle`). */
   lane?: boolean
-  /** Flowering trees among the green (the Nan look): the share of the big trees in pink (Chomphu Phu Kha, the sky
-   *  road's own) and gold (ratchaphruek). */
+  /** Nan in the rainy season: the forest, the grass and the bushes deep and dark, wet through (the user's photos). */
+  wet?: boolean
+  /** Hedges, bananas and garden palms set by hand beside the road (garden.ts); the lane plants its own. */
+  garden?: Bed[]
+  /** Flowering trees among the green (the Nan look): the share of the big trees in pink (Chomphu Phu Kha) and gold (ratchaphruek). */
   bloom?: number
   /** How sharply the road bends away as it runs on past its ends (radians every 26 m; the Nan look). */
   runOn?: number
@@ -253,7 +257,7 @@ export class HeightField {
     const half = this.road.half
     const k = (n + 1) / 2
     c.copy(J.grass[0]).lerp(J.grass[1], k)
-    if (this.look.lane) c.lerp(J.floor[1], 0.45)
+    if (this.look.wet) c.lerp(J.floor[1], 0.45)
     if (this.paddyAt(d)) return void c.copy(J.bund).lerp(J.grass[1], smooth(66, 74, d) * 0.5)
     const forest = smooth(half + 3.5, half + 8, d)
     if (forest <= 0) return
@@ -447,10 +451,11 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       clears.push({ x: r.x, z: r.z, r: 0, across: { tx: t.tx, tz: t.tz, w: look.river.width / 2 + 3 } })
     }
     if (look.villages?.length) {
-      const v = buildVillages(drawn, field, look.villages.map((v) => ({ ...v, s: v.s + s0 })), look.seed, bag)
+      const v = buildVillages(drawn, field, look.villages.map((v) => ({ ...v, s: v.s + s0 })), look.seed, bag, look.wet)
       root.add(v.root)
       clears.push(...v.clears)
     }
+    if (look.garden) buildGarden(drawn, field, s0, look.garden, rng(look.seed * 19 + 7), clears, root, bag)
     let bunds: [number, number][] = []
     if (look.paddies && !look.terraces) {
       const paddies = buildPaddies(field, look, clears, bag)

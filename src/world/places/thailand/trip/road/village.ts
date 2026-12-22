@@ -9,7 +9,8 @@ import { planted, type Spot } from '../../../../engine3d/foliage'
 import { surfaces } from '../../../../engine3d/surface'
 import { rng, type HeightField } from './build'
 import type { Clear } from './forest'
-import { bush } from './greens'
+import { GREENS, HIBISCUS } from './garden'
+import { blossoms, bush } from './greens'
 import type { Road } from './road'
 
 /** A village: `n` houses round `s` (meters along the road), on its left (`side` 1) or right (-1), from `near` to `far`
@@ -108,8 +109,9 @@ function house(rand: () => number): BufferGeometry[] {
   return parts
 }
 
-/** All the villages, and the spots each house keeps clear of trees. */
-export function buildVillages(road: Road, field: HeightField, villages: Village[], seed: number, bag: Bag) {
+/** All the villages, and the spots each house keeps clear of trees. `wet`: green bushes with a few flowers by the
+ *  houses, like the town's, not bougainvillea pink all over. */
+export function buildVillages(road: Road, field: HeightField, villages: Village[], seed: number, bag: Bag, wet = false) {
   const rand = rng(seed * 13 + 3)
   // (A mesh per 40 m of houses, so the ones out of view aren't drawn.)
   const blocks = new Map<string, BufferGeometry[]>()
@@ -130,6 +132,7 @@ export function buildVillages(road: Road, field: HeightField, villages: Village[
   }
   // Bushes in pots by the shops, bougainvillea by the houses: real leaves.
   const green: Spot[] = []
+  const flowers: Spot[] = []
   const pot = (lx: number, ly: number, lz: number, size: number, c: string, x: number, y: number, z: number, yaw: number) => {
     const at = new Vector3(lx, ly, lz).applyMatrix4(m.makeRotationY(yaw).setPosition(x, y, z))
     green.push({ at: [at.x, at.y, at.z], s: size, turn: rand() * 6.3, c })
@@ -146,7 +149,10 @@ export function buildVillages(road: Road, field: HeightField, villages: Village[
       const yaw = Math.atan2(-v.side * t.lx, -v.side * t.lz) + (rand() - 0.5) * 0.5
       const y = field.at(p.x, p.z)
       if (put(house(rand), p.x, y, p.z, yaw)) {
-        if (rand() < 0.7) pot(-3.4, -0.1, 2.2, 0.8 + rand() * 0.4, BLOOM[i % 3], p.x, y, p.z, yaw)
+        if (rand() < 0.7) {
+          pot(-3.4, -0.1, 2.2, 0.8 + rand() * 0.4, wet ? GREENS[i % GREENS.length] : BLOOM[i % 3], p.x, y, p.z, yaw)
+          if (wet) flowers.push({ ...green[green.length - 1], c: HIBISCUS[i % 3] })
+        }
         if (rand() < 0.6) pot(3.4, -0.1, 1.2, 0.8 + rand() * 0.4, '#5F9A4E', p.x, y, p.z, yaw)
       }
       clears.push({ x: p.x, z: p.z, r: 5.5 })
@@ -156,5 +162,6 @@ export function buildVillages(road: Road, field: HeightField, villages: Village[
   const root = new Group()
   for (const block of blocks.values()) root.add(solid(merge(block), bag))
   root.add(planted(bush(33), green, bag))
+  if (flowers.length) root.add(planted(blossoms(), flowers, bag, { shade: false }))
   return { root, clears }
 }

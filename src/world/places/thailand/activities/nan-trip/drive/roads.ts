@@ -69,6 +69,7 @@ function city(): NanRoad {
       seed: 11,
       jungle: true,
       lane: true,
+      wet: true,
     },
     // (Grey and green: Nan in the rainy season. A link can still ask for sun.)
     weather: ['cloud', 'rain'],
@@ -107,7 +108,19 @@ function valley(): NanRoad {
       seed: 23,
       jungle: true,
       middle: 'dashed',
-      bloom: 0.03,
+      wet: true,
+      // (By the village and just before the farm; the rice keeps the rest.)
+      garden: [
+        { kind: 'hedge', from: 163, to: 176, lat: -(HALF + 5), size: 1.05, bloom: 0.5 },
+        { kind: 'hedge', from: 188, to: 204, lat: -(HALF + 5), size: 1.1, bloom: 0.5 },
+        { kind: 'bananas', s: 159, lat: -(HALF + 7) },
+        { kind: 'spiky', s: 177, lat: -(HALF + 7.5) },
+        { kind: 'palm', s: 192, lat: -(HALF + 9) },
+        { kind: 'bananas', s: 209, lat: -(HALF + 7) },
+        { kind: 'hedge', from: 474, to: 488, lat: HALF + 5, size: 1, bloom: 0.4 },
+        { kind: 'bananas', s: 470, lat: HALF + 8 },
+        { kind: 'palm', s: 480, lat: HALF + 10 },
+      ],
       villages: [
         { s: at(5), side: -1, n: 4, near: 14, far: 30 },
         { s: at(3), side: 1, n: 3, near: 78, far: 110 },
@@ -148,8 +161,29 @@ function sky(): NanRoad {
     icon: '☁️',
     name: 'Up Doi Phu Kha into the clouds',
     road,
-    // Doi Phu Kha: forest all the way up, pink Chomphu Phu Kha trees among the green, a few houses at the foot.
-    look: { hills: { near: 8, far: 34 }, wall: 70, trees: 420, seed: 37, jungle: true, middle: 'solid', bloom: 0.07, villages: [{ s: at(1), side: -1, n: 3, near: 16, far: 34 }] },
+    // Doi Phu Kha: deep wet forest all the way up, a few houses and their gardens at the foot.
+    look: {
+      hills: { near: 8, far: 34 },
+      wall: 70,
+      trees: 420,
+      seed: 37,
+      jungle: true,
+      middle: 'solid',
+      wet: true,
+      villages: [{ s: at(1), side: -1, n: 3, near: 16, far: 34 }],
+      // (The village's, then a flowering thicket at three level spots on the way up. None by the blind bends' mirrors.)
+      garden: [
+        { kind: 'hedge', from: 14, to: 34, lat: -(HALF + 5), size: 1.05, bloom: 0.5 },
+        { kind: 'bananas', s: 39, lat: -(HALF + 7) },
+        { kind: 'spiky', s: 21, lat: -(HALF + 8) },
+        { kind: 'palm', s: 36, lat: -(HALF + 9.5) },
+        { kind: 'hedge', from: 24, to: 36, lat: HALF + 5.2, size: 1, bloom: 0.4 },
+        { kind: 'hedge', from: 230, to: 244, lat: HALF + 5.2, size: 1.1, bloom: 0.5 },
+        { kind: 'bananas', s: 249, lat: HALF + 7 },
+        { kind: 'hedge', from: 438, to: 452, lat: HALF + 5.2, size: 1.1, bloom: 0.5 },
+        { kind: 'hedge', from: 552, to: 564, lat: -(HALF + 5.2), size: 1, bloom: 0.4 },
+      ],
+    },
     weather: ['rain', 'cloud', 'sun'],
     extras: ['scooter', 'songthaew'],
     cloud: { y0: 38, y1: 62 },

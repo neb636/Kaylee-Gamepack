@@ -1,7 +1,7 @@
 import { disc } from '../../../../engine3d/collisions'
 // The Nan look's forest (build.ts, `look.jungle`; Dad's photos of the hills round Nan, 2026-10-28): the hillsides deep in
 // a lumpy broadleaf canopy, like heads of broccoli packed side by side, every crown its own green (lime, olive, deep
-// green), with now and then one in pink (Chomphu Phu Kha, the flower of Doi Phu Kha) or gold (ratchaphruek). Close to
+// green); on the 3 road (`look.bloom`), now and then one in pink (Chomphu Phu Kha) or gold (ratchaphruek). Close to
 // the road: clumps of bamboo arching over, banana plants with big paddle leaves, round shrubs and tufts of tall grass;
 // further off the big trees, tall ones poking up through the canopy; far off a simpler canopy. Near the
 // road the trees stay short enough that the camera behind the Pajero sees over them. Palms by the villages and out in
@@ -70,8 +70,8 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
     if (k < 0.5) return false
     const c = new Color(color ?? kind.colors[Math.floor(rand() * kind.colors.length)])
     c.offsetHSL((rand() - 0.5) * 0.03, 0, (rand() - 0.5) * 0.07)
-    // (Round the village lane the forest is darker, wet through, like the photos.)
-    if (look.lane) c.lerp(WET, 0.38)
+    // (In the rainy season the forest is darker, wet through, like the photos.)
+    if (look.wet) c.lerp(WET, 0.38)
     q.setFromAxisAngle(up, rand() * Math.PI * 2)
     const list = placed.get(id) ?? []
     const sy = k * (0.9 + rand() * 0.2)
@@ -127,7 +127,11 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
         placed.set('tuft', list)
       }
   // A palm here and there on the bunds between the rice fields.
-  for (const [x, z] of bunds) if (rand() < 0.4 && !blocked(x, z, 2)) plant('palm', x, z, 0.75 + rand() * 0.4, capAt(x, z, field.dist(x, z)))
+  for (const [x, z] of bunds) {
+    if (blocked(x, z, 2)) continue
+    if (rand() < 0.4) plant('palm', x, z, 0.75 + rand() * 0.4, capAt(x, z, field.dist(x, z)))
+    else if (look.wet && rand() < 0.3) plant('banana', x, z, 0.8 + rand() * 0.4)
+  }
 
   // Close in (every 5 m): the full plants.
   const G = 5
