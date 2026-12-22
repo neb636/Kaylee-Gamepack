@@ -1,23 +1,23 @@
 {
  "title": "Nan: the drive into town, rebuilt from your photos",
  "checkIn": "fix",
- "kaylee": "The drive into town is your photos now: wavy tin shop awnings on wet concrete, the wall and the rainbow fence, the pink house, the turquoise and timber house, power lines, dark hills in cloud. Before on the left, after on the right. Same steering. New since you last looked: on every Nan drive the Pajero only bumps what's really there (no more invisible walls round the bananas and bamboo), trees and walls go boing like the rail, and it can't get stuck in the trees any more. (The town reel was filmed before this.)",
+ "kaylee": "The mushroom road and the sky road now have the town road's plants: deeper, rained-on greens, flowering hedges, bananas and garden palms by the houses, and no more pink or gold trees. Before on the left, after on the right. The town road and its steering are as you last saw them.",
  "questions": [
   "Does it feel like Nan now?",
-  "Should the rice, sky and number 3 roads get these houses and this sky too?"
+  "Should the number 3 road lose its pink trees and get these greens too?"
  ],
  "links": [
   {
+   "label": "Drive to the mushroom farm",
+   "hash": "#/world/thailand/nan-trip/drive?to=mushrooms"
+  },
+  {
+   "label": "Drive the sky road",
+   "hash": "#/world/thailand/nan-trip/drive?road=sky"
+  },
+  {
    "label": "Drive into town",
    "hash": "#/world/thailand/nan-trip/drive?road=city"
-  },
-  {
-   "label": "The same in the rain",
-   "hash": "#/world/thailand/nan-trip/drive?road=city&weather=rain"
-  },
-  {
-   "label": "Steer into the trees (sky road)",
-   "hash": "#/world/thailand/nan-trip/drive?road=sky"
   }
  ],
  "scenes": [
