@@ -137,7 +137,6 @@ export function buildLandmark(kind: LandmarkKind, bag: Bag): Group {
     const TIN = '#B8BFD0'
     parts.push(
       P.box(3.2, 0.1, 13, '#7D7893', { at: [-4.6, 0.02, 1.5], rot: [-0.04, 0, 0] }),
-      ...[[-4.2, 4.5, 0.6], [-5.1, -0.5, 0.45], [-4.4, -3.2, 0.5]].map(([x, z, r]) => P.cyl(r, r, 0.04, '#B3CDEE', { at: [x, 0.09, z], scale: [1, 1, 1.6] }, 14)),
       P.cyl(0.06, 0.06, 2.4, '#D9DCE8', { at: [-2.6, 1.2, 7.4] }),
       P.rbox(1.0, 0.8, 0.08, 0.06, PAL.sky, { at: [-2.6, 2.4, 7.45] }),
       P.cone(0.28, 0.4, '#FFFFFF', { at: [-2.6, 2.4, 7.52] }, 10),

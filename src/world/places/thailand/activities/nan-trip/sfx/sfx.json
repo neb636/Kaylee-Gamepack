@@ -90,11 +90,6 @@
   "seconds": 0.6
  },
  {
-  "id": "drive-puddle",
-  "prompt": "A car driving through a big puddle, big splashy water spray. Clean close recording, no music, no voices.",
-  "seconds": 1.2
- },
- {
   "id": "drive-squeak",
   "prompt": "A squeaky rubber toy elephant squeezed, a funny little squeaky trumpet. Clean close recording, no music, no voices.",
   "seconds": 0.8

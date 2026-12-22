@@ -12,8 +12,7 @@
 // - Pick a line: gold coins make her a little faster (up to ten), gold arrow pads give a burst of speed, and each
 //   track's own trick:
 //   - the forest's giant pink mushrooms: drive over one and she goes *boing* up into the air, where more coins hang;
-//   - the rice steps' puddles: SPLASH, and the kart gets muddier (and a little faster) each time, until the waterfall
-//     near the end washes it clean with a burst of speed;
+//   - the rice steps' waterfall, near the end: its stream runs across the road, a big SPLASH and a burst of speed;
 //   - the cloud: halfway up the mountain everything turns white, and a line of glowing lanterns shows the way (each one
 //     she drives under chimes, higher and higher); out the top, sunshine over a sea of clouds. Showers of pink
 //     Chomphu Phu Kha blossoms fall across the road: driving through one is a burst of speed.
@@ -29,9 +28,9 @@
 // rival's "Hey!" when she bumps them, "Nearly there!" and the finish. After a while with her finger off the road the
 // 👆 shows and Sparkle says what to do (spendHint).
 // The numbers that decide how it feels are knobs (?feel=1): her kart,
-// the bounce, the mud, the cloud and the blossoms, the rivals' rubber band; the lab's graph shows her finger across the
+// the bounce, the waterfall, the cloud and the blossoms, the rivals' rubber band; the lab's graph shows her finger across the
 // road against the kart.
-import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, Scene, Vector3, type WebGLRenderer } from 'three'
+import { BufferGeometry, CanvasTexture, Color, DoubleSide, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, Scene, Vector3, type WebGLRenderer } from 'three'
 import { clamp, firstTime, sounds, spendHint, Timers, type Line } from '../../../../../../sdk'
 import { L } from '../../../lines'
 import { knobs, watch } from '../../../../../kit/knobs'
@@ -99,11 +98,8 @@ const BOUNCE = knobs('bounce', 'Bouncy mushrooms', FILE, {
   big: { value: 11.5, min: 4, max: 20, step: 0.5, label: 'The big one', unit: 'm/s up' },
   launch: { value: 0.6, min: 0, max: 2, step: 0.05, label: 'Burst off the cap', unit: 's of burst', note: 'she flies on forward (the old slow motion up there felt like the kart stopped, 2026-11-13)' },
 }, { sections: RACE })
-/** The rice steps' puddles and the waterfall. */
-const MUD = knobs('mud', 'Puddles and mud', FILE, {
-  each: { value: 0.34, min: 0.1, max: 1, step: 0.02, label: 'Mud per puddle', unit: '× all muddy', note: 'about three puddles and the kart is as muddy as it gets' },
-  fast: { value: 0.1, min: 0, max: 0.3, step: 0.01, label: 'All muddy: faster by', unit: '× top' },
-  splash: { value: 0.35, min: 0, max: 1.5, step: 0.05, label: 'Splash slow motion', unit: 's' },
+/** The rice steps' waterfall. */
+const FALL = knobs('fall', 'The waterfall', FILE, {
   wash: { value: 1.2, min: 0, max: 3, step: 0.1, label: 'The waterfall: burst', unit: 's of burst' },
 }, { sections: RACE })
 /** The cloud on the climb, its lanterns and the blossom showers. */
@@ -181,9 +177,6 @@ interface Racer {
   padCool: number
   bounceCool: number
   splashCool: number
-  /** How muddy the kart is (0..1, the rice steps), and its splats (a third more of them for each step up). */
-  mud: number
-  splats: Group[]
   /** A slow sway round its lane (the rivals). */
   sway: number
 }
@@ -276,7 +269,7 @@ export class KartRace implements World3D {
   private rocket = false
   private told = new Set<string>()
   private aimLat = 0
-  private counts = { coinsTaken: 0, pads: 0, bounces: 0, bigBounces: 0, bales: 0, grass: 0, bumps: 0, honks: 0, pokes: 0, splashes: 0, washes: 0, lanterns: 0, showers: 0, fords: 0 }
+  private counts = { coinsTaken: 0, pads: 0, bounces: 0, bigBounces: 0, bales: 0, grass: 0, bumps: 0, honks: 0, pokes: 0, washes: 0, lanterns: 0, showers: 0, fords: 0 }
   /** Its delayed callbacks: cancelled when it's disposed. */
   readonly timers = new Timers()
   /** Her first race this visit: Sparkle's instruction, and a longer look before the lights. */
@@ -318,7 +311,6 @@ export class KartRace implements World3D {
       scene.add(g)
     }
     scene.add(this.line(track.def.start, false), this.line(track.def.finish, true))
-    if (track.puddles.length) scene.add(this.puddles())
     if (track.stream) scene.add(this.waterfall())
     if (track.def.cloud) this.cloud()
     if (track.showers.length) scene.add(this.blossomTrees())
@@ -331,7 +323,7 @@ export class KartRace implements World3D {
     this.sparkle = new Particles({ kind: 'spray', count: 360, colors: rainbow, gravity: 1.5 }, bag)
     this.fireworks = new Particles({ kind: 'spray', count: 500, colors: [...rainbow, PAL.gold, '#FFFFFF'], gravity: 4 }, bag)
     this.confetti = new Particles({ kind: 'spray', count: 320, colors: [...rainbow, PAL.gold], gravity: 1.2 }, bag)
-    this.splash = new Particles({ kind: 'spray', count: 420, colors: ['#FFFFFF', '#CFE9F5', '#A9D3EA', '#9C7A5B', '#B89A7A'], gravity: 10 }, bag)
+    this.splash = new Particles({ kind: 'spray', count: 420, colors: ['#FFFFFF', '#CFE9F5', '#A9D3EA'], gravity: 10 }, bag)
     scene.add(this.dust.mesh, this.straw.mesh, this.sparkle.mesh, this.fireworks.mesh, this.confetti.mesh, this.splash.mesh)
     if (track.showers.length) {
       this.petals = new Particles({ kind: 'spray', count: 700, colors: [PAL.pink, '#FFB3CF', '#FFD1E1', PAL.hotpink, '#FFFFFF'], gravity: 0.5 }, bag)
@@ -343,9 +335,8 @@ export class KartRace implements World3D {
     const plan = scripts(start.track, start.result)
     const racer = (id: RacerId, v: Kart, rival: Rival | null): Racer => {
       v.feel.top = KART.top * (rival?.pace ?? 1)
-      const r: Racer = { id, v, d: new Driver(v.feel, this.collisions, v.hull, () => r.y), feel: v.feel, base: v.feel.top, rival, rider: null, dress: null, script: rival ? plan[rival.id] : null, roll: { x: 0, v: 0 }, pitch: { x: 0, v: 0 }, squash: 1, i: 0, s: 0, lat: 0, progress: 0, y: 0, done: -1, coins: 0, grass: false, bumpCool: 0, padCool: 0, bounceCool: 0, splashCool: 0, mud: 0, splats: [], sway: Math.random() * 6 }
+      const r: Racer = { id, v, d: new Driver(v.feel, this.collisions, v.hull, () => r.y), feel: v.feel, base: v.feel.top, rival, rider: null, dress: null, script: rival ? plan[rival.id] : null, roll: { x: 0, v: 0 }, pitch: { x: 0, v: 0 }, squash: 1, i: 0, s: 0, lat: 0, progress: 0, y: 0, done: -1, coins: 0, grass: false, bumpCool: 0, padCool: 0, bounceCool: 0, splashCool: 0, sway: Math.random() * 6 }
       v.root.add(blobShadow(1.3, bag))
-      if (this.track.puddles.length) r.splats = this.mudSplats(v)
       scene.add(v.root)
       return r
     }
@@ -480,67 +471,6 @@ export class KartRace implements World3D {
     return g
   }
 
-  /** The rice steps' puddles: muddy water in the flooded corners, a pale rim round a sky-blue shine. One mesh. */
-  private puddles() {
-    const pos: number[] = []
-    const col: number[] = []
-    const c = new Color()
-    const N = 18
-    for (const p of this.track.puddles) {
-      const t = this.track.road.sampleAt(p.s)
-      for (const [k, color, y] of [[1.12, '#B89A7A', 0.06], [1, '#9C8A78', 0.065], [0.7, '#A9C9DE', 0.07], [0.32, '#E4F1FA', 0.075]] as const)
-        for (let i = 0; i < N; i++) {
-          const at = (a: number) => {
-            const along = Math.cos(a) * p.r * 1.5 * k
-            const across = p.lat + Math.sin(a) * p.r * k
-            return [t.x + t.tx * along + t.lx * across, t.y + y, t.z + t.tz * along + t.lz * across]
-          }
-          // (The shine sits a little off the middle.)
-          const m = k < 0.5 ? [t.x + t.lx * (p.lat + p.r * 0.2) + t.tx * p.r * 0.3, t.y + y, t.z + t.lz * (p.lat + p.r * 0.2) + t.tz * p.r * 0.3] : [t.x + t.lx * p.lat, t.y + y, t.z + t.lz * p.lat]
-          const off = k < 0.5 ? [t.lx * p.r * 0.2 + t.tx * p.r * 0.3, 0, t.lz * p.r * 0.2 + t.tz * p.r * 0.3] : [0, 0, 0]
-          const a = at((i / N) * Math.PI * 2)
-          const b = at(((i + 1) / N) * Math.PI * 2)
-          c.set(color)
-          for (const v of [m, [a[0] + off[0], a[1], a[2] + off[2]], [b[0] + off[0], b[1], b[2] + off[2]]]) {
-            pos.push(...v)
-            col.push(c.r, c.g, c.b)
-          }
-        }
-    }
-    const g = new BufferGeometry()
-    g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3))
-    g.setAttribute('color', new BufferAttribute(new Float32Array(col), 3))
-    const mesh = new Mesh(this.bag.add(g), this.bag.add(new MeshBasicMaterial({ vertexColors: true, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 })))
-    mesh.renderOrder = 3
-    return mesh
-  }
-
-  /** Mud on a kart, in three steps (each a third muddier): brown splats over its nose, sides and back. */
-  private mudSplats(v: Kart) {
-    const MUDDY = ['#8B6A4E', '#9C7A5B', '#7A5C44']
-    const rand = rng(v.root.id + 3)
-    const steps: Group[] = []
-    for (let k = 0; k < 3; k++) {
-      const parts: BufferGeometry[] = []
-      for (let i = 0; i < 6; i++) {
-        const side = rand() < 0.5 ? 1 : -1
-        const where = rand()
-        // On a side, the nose or the back bumper.
-        // (Flat smears pressed onto the body: round lumps read as rocks, Dad 2026-11-09.)
-        const r = 0.08 + rand() * 0.08
-        const [at, scale]: [[number, number, number], [number, number, number]] =
-          where < 0.55 ? [[side * 0.6, 0.44 + rand() * 0.16, -0.8 + rand() * 1.4], [0.18, 0.8, 1.5]] : where < 0.8 ? [[(rand() - 0.5) * 0.7, 0.53, 0.6 + rand() * 0.35], [1.5, 0.18, 1.1]] : [[(rand() - 0.5) * 0.9, 0.34, -1.16], [1.5, 0.9, 0.18]]
-        parts.push(P.sphere(r, MUDDY[i % 3], { at, scale }, 10))
-      }
-      const g = new Group()
-      g.add(solid(merge(parts), this.bag))
-      g.visible = false
-      v.body.add(g)
-      steps.push(g)
-    }
-    return steps
-  }
-
   /** Falling water: a canvas of soft pale streaks that scrolls (down the rocks, or across the road). */
   private waterTexture() {
     const c = document.createElement('canvas')
@@ -560,7 +490,7 @@ export class KartRace implements World3D {
   }
 
   /** The rice steps' little waterfall: rocks beside the road, the water tumbling down them into a pool, and its stream
-   *  running right across the road (every kart drives through it: washed clean). */
+   *  running right across the road (every kart splashes through it). */
   private waterfall() {
     const st = this.track.stream!
     const { road } = this.track
@@ -827,7 +757,7 @@ export class KartRace implements World3D {
     this.k.feel.snap = KART.snap
     this.k.feel.gain = KART.gain
     this.k.base = KART.top
-    this.k.feel.top = KART.top * (1 + KART.coin * this.k.coins + MUD.fast * this.k.mud)
+    this.k.feel.top = KART.top * (1 + KART.coin * this.k.coins)
 
     this.updatePhase()
     if (this.phase === 'race' || this.phase === 'finish') {
@@ -877,10 +807,9 @@ export class KartRace implements World3D {
     this.emitHud()
   }
 
-  /** Each track's trick, every frame: the mud on the karts, the waterfall's water, the blossoms falling, the cloud's
+  /** Each track's trick, every frame: the waterfall's water, the blossoms falling, the cloud's
    *  white closing in, the lanterns bobbing (and glowing once she's been under them). */
   private updateTricks(dt: number, t: number) {
-    for (const r of this.racers) r.splats.forEach((g, i) => (g.visible = r.mud > i / 3 + 0.01))
     if (this.fall) {
       this.fall.water[0].offset.y += dt * 1.6
       this.fall.water[1].offset.y -= dt * 0.9
@@ -1060,7 +989,7 @@ export class KartRace implements World3D {
       // shouldn't need her to aim).
       const look = k.s + this.lookAhead(k.s, 10 + Math.abs(d.speed) * 0.45)
       const showers = this.track.showers.map((w) => ({ s: w.s, lat: 0 }))
-      const good = [...this.track.mushrooms, ...this.track.pads, ...this.track.puddles, ...showers, ...this.track.lanterns].map((g) => ({ g, a: g.s - k.s })).filter((x) => x.a > 2 && x.a < 26).sort((a, b) => a.a - b.a)[0]
+      const good = [...this.track.mushrooms, ...this.track.pads, ...showers, ...this.track.lanterns].map((g) => ({ g, a: g.s - k.s })).filter((x) => x.a > 2 && x.a < 26).sort((a, b) => a.a - b.a)[0]
       const lat = good ? good.g.lat : clamp(road.bendAhead(k.s, 25) * 3, -3, 3)
       target = road.spotAt(look, lat)
       cap = KART.cruise * this.bendSlow(k.s, 1)
@@ -1201,41 +1130,16 @@ export class KartRace implements World3D {
       } else r.rider?.react('hop')
     }
     r.splashCool -= dt
-    // A puddle: SPLASH, muddier (and a little faster).
-    const pud = !d.airborne && r.splashCool <= 0 ? this.track.puddleAt(r.s, r.lat) : undefined
-    if (pud) {
-      r.splashCool = 0.7
-      r.mud = Math.min(1, r.mud + MUD.each)
-      r.squash = 0.3
-      r.pitch.v += 1.2
-      const sp = Math.abs(d.speed)
-      for (const side of [1, -1]) {
-        const lx = Math.cos(d.heading) * side
-        const lz = -Math.sin(d.heading) * side
-        for (let i = 0; i < (r === this.k ? 18 : 8); i++)
-          this.splash.emit(d.x + lx * 0.8, r.y + 0.3, d.z + lz * 0.8, lx * (2 + Math.random() * 3) + Math.sin(d.heading) * sp * 0.3, 3 + Math.random() * 4, lz * (2 + Math.random() * 3) + Math.cos(d.heading) * sp * 0.3, 0.9, 0.2 + Math.random() * 0.12, Math.floor(Math.random() * 5))
-      }
-      if (r === this.k) {
-        this.counts.splashes++
-        sfx.splash(0.8)
-        sfx.puddle()
-        this.slow = Math.max(this.slow, MUD.splash)
-        this.kaylee.react('hop')
-        if (firstTime('nan-cup-mud')) this.say(C.mud)
-      } else r.rider?.react('hop')
-    }
-    // The waterfall's stream: washed clean, and a burst of speed.
+    // The waterfall's stream: a big splash, and a burst of speed.
     if (this.track.inStream(r.s) && r.splashCool <= 0) {
       r.splashCool = 1.5
-      const was = r.mud
-      r.mud = 0
-      if (bursts) d.vroom(MUD.wash)
+      if (bursts) d.vroom(FALL.wash)
       this.splash.burst(d.x, r.y + 1.5, d.z, r === this.k ? 40 : 14, 3, 4, 0.22, 1)
       if (r === this.k) {
         this.counts.washes++
         sfx.splash(1.4)
         this.later(() => sounds.sparkle(), 250)
-        this.sparkle.burst(d.x, r.y + 1, d.z, was > 0 ? 30 : 12, 3, 3, 0.16)
+        this.sparkle.burst(d.x, r.y + 1, d.z, 30, 3, 3, 0.16)
         this.boostKick = 0.8
       }
     }
@@ -1771,7 +1675,6 @@ export class KartRace implements World3D {
       wheel: { push: r2(this.wheel.push), k: r2(this.wheel.k) },
       ...this.counts,
       grass: r2(this.counts.grass),
-      mud: r2(this.k.mud),
       scenery: { ...this.scenery.counts, duckWait: r2(this.scenery.counts.duckWait), shade: r2(this.shadeK), ducks: this.scenery.duckState },
       cloud: this.track.def.cloud ? { in: r2(this.cloudK), above: this.wasAbove, lanterns: this.track.lanterns.length } : null,
     }

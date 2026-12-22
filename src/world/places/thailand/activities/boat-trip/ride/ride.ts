@@ -135,7 +135,7 @@ export class TruckRide extends Stage {
     scene.add(this.world.root)
     this.set = buildRideSet(road, this.world.field, bag)
     scene.add(this.set.root)
-    scene.add(buildWet(road, 12, bag, { puddles: false }).root)
+    scene.add(buildWet(road, bag))
     this.traffic = new Traffic(road, this.world.field, { movers: [], buffalo: [], chickens: CHICKENS, monkeys: [{ s: MONKEY, side: this.world.railed(MONKEY, -1) ? -1 : 1 }] }, bag)
     scene.add(this.traffic.root)
 
