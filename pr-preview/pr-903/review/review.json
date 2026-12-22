@@ -1,0 +1,30 @@
+{
+  "title": "Nan town road: fewer shops, more room",
+  "checkIn": "fix",
+  "kaylee": "The drive into Nan passes five shops with green gaps between them, not nine in a wall, and the house past the race ground is gone.",
+  "questions": [],
+  "links": [
+    {
+      "label": "Drive the Nan town road",
+      "hash": "#/world/thailand/nan-trip/drive?road=city&to=cup"
+    }
+  ],
+  "scenes": [
+    {
+      "label": "The Nan town road",
+      "hash": "#/world/thailand/nan-trip/drive?road=city&to=cup"
+    }
+  ],
+  "pictures": [
+    {
+      "title": "The shops",
+      "before": "pics/shops-old.jpg",
+      "after": "pics/shops-new.jpg"
+    },
+    {
+      "title": "Past the race ground",
+      "before": "pics/end-old.jpg",
+      "after": "pics/end-new.jpg"
+    }
+  ]
+}
