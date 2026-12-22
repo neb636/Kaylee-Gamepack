@@ -15,7 +15,7 @@ import { bake, blobShadow, P, solid, solidMix, type PartOpts, type V3 } from '..
 import { canGlow } from '../glow'
 import type { Gait, WalkStyle } from './gait'
 import { bindLegs } from './legs'
-import { seaBirdBody, seaBirdWing } from './seaBird'
+import { penguinHead, penguinScarf, seaBirdBody, seaBirdWing } from './seaBird'
 import { expressiveMouth } from './mouth'
 import { bellyPatch, coatRadius, roundClothes, roundCoat } from './roundCoat'
 import { kitFor } from './kits'
@@ -851,6 +851,19 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       break
     }
     case 'penguin': {
+      if (look.sculpted) {
+        // (seaBird.ts: the tall white mask, rosy cheeks, a wisp of down and the bill, which opens on its hinge.)
+        const face = penguinHead(look, f)
+        head.push(...face.main)
+        headPlain.push(...face.plain)
+        beakTop.push(...face.beakTop)
+        jaw.push(...face.jaw)
+        jawPlain.push(...face.jawPlain)
+        jawAt = face.hinge
+        beakSwing = face.swing
+        mouthAt = face.hinge
+        break
+      }
       const top = look.cap ?? look.fur
       head.push(P.sphere(R, top, { at: [0, headY, 0] }, 26))
       // An emperor's gold patches, on the sides of the head behind the face.
@@ -1215,6 +1228,8 @@ export function buildAnimal(look: Look, bag: Bag): Rig {
       // paws sweep outside the collar on either side.
       torso.push(P.torus(0.15 * H, 0.032 * H, '#FF8FB8', { at: [0, 0.521 * H, 0], rot: [1.71, 0, 0], scale: [1, 1.10, 1] }))
       torso.push(P.rbox(0.065 * H, 0.14 * H, 0.025 * H, 0.012 * H, '#FF8FB8', { at: [0.038 * H, 0.443 * H, 0.157 * H], rot: [-0.15, 0.15, -0.16] }))
+    } else if (e === 'scarf' && penguin && look.knit) {
+      torso.push(...penguinScarf(look.knit, H))
     } else if (e === 'scarf') {
       torso.push(P.torus(0.255 * H, 0.05 * H, '#FF8FB8', { at: [0, 0.54 * H, 0.02 * H], rot: [Math.PI / 2, 0, 0] }, Math.PI * 2))
       torso.push(P.rbox(0.09 * H, 0.24 * H, 0.04 * H, 0.015 * H, '#FF8FB8', { at: [0.12 * H, 0.42 * H, 0.27 * H], rot: [0.25, 0, -0.15] }))

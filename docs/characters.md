@@ -68,6 +68,10 @@ pose (lean, settle); never jump between poses in one frame.
   Taeng both use the sculpted rig. It has a bare body that wears
   the rig's own outfits with the shell outside them, colored by the look (`fur`, `light`, `dark`, `ear`), with its own
   `eye` props on the look.
+- **The flight attendant's penguin** (`seaBird.ts`, from the user's picture): `sculpted: true` on a penguin gives it
+  tall white ovals round the eyes, rosy cheeks, a wisp of down, pale undersides to its flippers and a bill that opens
+  when it talks. `knit: '#8CC6EE'` with the `scarf` extra makes the scarf a chunky knit with a fringe, in that
+  color. The Poles' penguins, Ja and Putter keep the plain head.
 - **Hens** use the bare rig in `hen.ts`. Set `species: 'hen'` and choose `fur` (down), `light` (neck feathers),
   `dark` (bill), `ear` (feet) and optionally `cap` (comb) and `plumage` (three wing and tail colors). The bill
   moves with speech and rests in a smile with `open: true`. An optional `outfit.color` adds a separate sleeveless

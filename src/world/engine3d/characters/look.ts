@@ -221,6 +221,8 @@ export interface Look {
    *  (Grandma Taeng).
    *  A buffalo with it uses the water buffalo calf (buffaloCalf.ts). Its outfit is separate.
    *  Monkeys default to the scooter rider in monkey.ts. China's golden snub-nosed monkeys set this to false.
+   *  A penguin with it gets the head in seaBird.ts (a tall white mask, a bill that opens, rosy cheeks, a wisp of
+   *  down) and pale undersides to its flippers.
    *  Pandas default to the wide-cheeked cub in panda.ts. Only Agong sets this to false. */
   sculpted?: boolean
   /** Cream fur across a fox's cheeks and chin. Set false to keep just the small cream muzzle. */
@@ -231,6 +233,8 @@ export interface Look {
   /** A sculpted fox's ears short and low (the Arctic fox). */
   ears?: 'short'
   extras?: Extra[]
+  /** A penguin's `scarf` as a chunky knit in this color: two wraps round the neck and a ribbed end with a fringe. */
+  knit?: string
   /** Lashes on the eyes: the lid line's wing and two flicks at the outer corner. */
   lashes?: boolean
   /** Their eyes (eyes.ts, EyeProps): `{ color: '#3F7FD0', width: 1.1, tilt: 4 }`. Unset props

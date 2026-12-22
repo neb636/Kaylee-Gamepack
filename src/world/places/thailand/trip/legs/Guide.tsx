@@ -22,7 +22,7 @@ export const WHO: Record<string, { name: string; icon: string; color: string }> 
   bb: { name: 'BB', icon: '🐃', color: '#FFB3D6' },
   sri: { name: 'Aunty Sri', icon: '🐦', color: '#FFC83D' },
   officer: { name: 'Officer', icon: '🐘', color: '#A8B4E8' },
-  attendant: { name: 'Flight attendant', icon: '🐧', color: '#FFD3E6' },
+  attendant: { name: 'Flight attendant', icon: '🐧', color: '#BFE0F7' },
   kids: { name: 'The kids', icon: '⚽', color: '#FFD27A' },
   coach: { name: 'Coach', icon: '🐒', color: '#FF8A8A' },
   staff: { name: 'HarborLand', icon: '🐃', color: '#FFD27A' },
