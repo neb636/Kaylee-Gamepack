@@ -1,0 +1,10 @@
+{
+  "title": "Home screen: back to the drawn icons",
+  "checkIn": "fix",
+  "kaylee": "Undoes the last home screen change: drawn icons and the brighter look come back, and the photos of the games go.",
+  "questions": [],
+  "scenes": false,
+  "pictures": [{ "title": "Home screen", "before": "pics/before.jpg", "after": "pics/after.jpg",
+                 "caption": "Before: photos on a pale page. After: drawn icons, and countries move back below dress up." }],
+  "links": [{ "label": "Open the home screen", "hash": "#/" }]
+}
