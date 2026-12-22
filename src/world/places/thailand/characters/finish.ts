@@ -1,4 +1,4 @@
-// What a modelled toy's pieces are made of (Dad, dad-model.ts): a knitted tee, twill shorts, satin vinyl skin, glossy
+// What a modelled toy's pieces are made of (Dad and the rebuilt Mom): a knitted tee, twill shorts, satin vinyl skin, glossy
 // hooves and horn. The engine's looks shade every toon material alike, so without this a shirt, a hoof and a horn all
 // read as the same matte putty. Here each piece answers the light in its own way, on top of whichever look the scene
 // draws it in (daylight or golden): it only adds to the paint before the light and to the light after it.
@@ -40,6 +40,7 @@ export const FINISHES = {
   horn: { sheen: 0.16, wide: 14, gloss: 0.42 },
   hair: { sheen: 0.07, wide: 9 },
   tee: { sheen: 0.03, wide: 5, fuzz: 0.16, weave: 'knit', show: 0.16, threads: 105 },
+  dress: { sheen: 0.05, wide: 7, fuzz: 0.14, weave: 'twill', show: 0.07, threads: 150 },
   shorts: { sheen: 0.02, wide: 5, fuzz: 0.12, weave: 'twill', show: 0.16, threads: 130 },
 } satisfies Record<string, Finish>
 

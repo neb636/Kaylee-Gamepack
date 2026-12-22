@@ -6,6 +6,7 @@ import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { GlbModel } from '../characters/glb'
 import { dadBodyGlb, dadHeadGlb } from '../characters/dad-glb'
 import { momGlb } from '../characters/mom-model'
+import { momBodyGlb, momHeadGlb } from '../characters/mom-rebuilt'
 import { forgetTexture, kayleeGlb } from '../characters/model'
 
 const DIR = 'src/world/places/thailand/characters/models'
@@ -14,6 +15,7 @@ export const MODELS: Record<string, { glb: GlbModel; file: string }[]> = {
   kaylee: [{ glb: kayleeGlb, file: `${DIR}/kaylee.glb` }],
   ji: [{ glb: momGlb, file: `${DIR}/mom.glb` }],
   nick: [{ glb: dadHeadGlb, file: `${DIR}/dad-head.glb` }, { glb: dadBodyGlb, file: `${DIR}/dad-body.glb` }],
+  'mom-rebuilt': [{ glb: momHeadGlb, file: `${DIR}/mom-head.glb` }, { glb: momBodyGlb, file: `${DIR}/mom-body.glb` }],
 }
 
 /** The cast id with `file` (a path from the repo's root) among their GLBs, if any. */

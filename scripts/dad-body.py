@@ -13,7 +13,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dad_shapes import empty, grid, piece, save, smooth, spline, unit
+from toy_shapes import Arm, around, empty, grid, join, leg, melt, oval, piece, rope, save, slope, spline, surface, tilted, tube, unit
 
 MINT, YELLOW, KHAKI, THREAD, LILAC = '#C6EDCF', '#FFD84C', '#E6C197', '#D0A67B', '#B673D6'
 
@@ -99,38 +99,11 @@ def both(name, pivots, v, f, color):
         piece(f'{name}{s}', v * MIRROR if s == 'L' else v, f, color, pivots[s])
 
 
-def around(n):
-    """n angles round him, from the front (0) by way of his +x side."""
-    return np.linspace(0, 2 * math.pi, n, endpoint=False)
-
-
-def tilted(c, front, side, back):
-    """A height that goes smoothly from its front to its side to its back (c: 1 at the front, -1 at the back)."""
-    return side + c * (front - back) / 2 + c * c * ((front + back) / 2 - side)
-
-
 def ring(r, a):
     """A ring of the tee."""
     w, yf, yb, zf, zs, zb = r
     c = np.cos(a)
     return np.stack([w * np.sin(a), (yf + yb) / 2 - (yb - yf) / 2 * c, tilted(c, zf, zs, zb)], 1)
-
-
-def tube(line, r, n=14):
-    """A closed roll of radius r along a closed line."""
-    t = unit(np.roll(line, -1, 0) - np.roll(line, 1, 0))
-    out = unit(np.cross(t, [0, 0, 1.0]))
-    up = np.cross(out, t)
-    rows = np.array([line + r * (math.cos(b) * out + math.sin(b) * up) for b in around(n)])
-    v, f = grid(np.concatenate([rows, rows[:1]]), True)
-    return v, f
-
-
-def join(*parts):
-    k, V, F = 0, [], []
-    for v, f in parts:
-        V.append(v); F.append(f + k); k += len(v)
-    return np.concatenate(V), np.concatenate(F)
 
 
 # The tee: its rings, and below them a round hem that turns in and up inside.
@@ -145,99 +118,17 @@ rows += [ring(r, a) for r in tee[1:]]
 piece('tee', *join(grid(np.array(rows), True), tube(ring(TEE[-1], around(52)), COLLAR, 8)), YELLOW, BODY)
 piece('neck', *grid(np.array([ring(r, a) for r in np.concatenate([spline(NECK, n=2), [NECK[-1]]])]), True), MINT, BODY)
 
-# Along an arm at rest, toward the back, and across.
-down = np.array([math.sin(REST), 0, -math.cos(REST)])
-back = np.array([0, 1.0, 0])
-across = np.cross(down, back)
-
-
-def turned(profile, a, middle=lambda t: 0):
-    """Rings round the arm: (along, radius) pairs, either of them a number or one per angle."""
-    return np.array([np.array(SHOULDER) + np.outer(t * np.ones(len(a)), down) + np.outer(r * np.cos(a) + middle(t), back) + np.outer(r * np.sin(a), across)
-                     for t, r in profile])
-
-
-a = around(30)
-s = SLEEVE
-edge = s['thick'] / 2
-sleeve = [(-BALL * math.cos(b), BALL * math.sin(b)) for b in np.linspace(0, math.pi / 2, 7)]
-sleeve += [(t, BALL + (s['wide'] - BALL) * smooth(t / 0.05)) for t in (0.02, 0.04)]
-sleeve += [(s['to'] - edge + edge * math.sin(b), s['wide'] - edge + edge * math.cos(b)) for b in np.linspace(0, math.pi, 6)]
-sleeve += [(0.035, s['wide'] - s['thick'] - 0.001)]
-both('sleeve', ARMS, *grid(turned(sleeve, a), True), YELLOW)
-
-arm = np.concatenate([spline(ARM, n=8), [ARM[-1]]])
-last, wide_end, off_end = ARM[-1]
-
-
-def arm_radius(t):
-    t = np.asarray(t, float)
-    return np.where(t < last, np.interp(t, arm[:, 0], arm[:, 1]), wide_end * np.sqrt(np.maximum(0, 1 - ((t - last) / ARM_END) ** 2)))
-
-
-off = lambda t: np.interp(t, arm[:, 0], arm[:, 2])
-line = 0.1265 + 0.0105 * np.cos(a) - 0.0085 * np.sin(a)  # where the hoof starts, a little on the slant
-rows = [(ARM[0][0] + (line + 0.004 - ARM[0][0]) * k, None) for k in np.linspace(0, 1, 5)]
-both('arm_skin', ARMS, *grid(turned([(t, arm_radius(t)) for t, _ in rows], a, off), True), MINT)
-hoof = [(line + LIP * (1 - math.cos(b)), arm_radius(line) + LIP * math.sin(b) - 0.0004 * (b == 0)) for b in np.linspace(0, math.pi / 2, 4)]
-start = line + LIP
-for k in np.linspace(0, 1, 9)[1:]:
-    # (By angle over the round end, so the rows stay even.)
-    b0 = np.arcsin(np.clip((start - last) / ARM_END, -1, 1))
-    b = b0 + (math.pi / 2 - b0) * k
-    t = last + ARM_END * np.sin(b)
-    hoof.append((t + LIP * k, arm_radius(np.minimum(t, last + ARM_END)) + LIP * np.cos(b * (b > 0))))
-both('arm_hoof', ARMS, *grid(turned(hoof, a, off), True), LILAC)
-
-# The legs.
-leg = np.concatenate([spline(LEG, n=6), [LEG[-1]]])
-a = around(36)
-squarish = 2 / 2.2
-
-
-def leg_ring(z, grow=0.0, shrink=1.0):
-    """The leg's outline at a height (a number, or one per angle)."""
-    x, w, yf, yb = (np.interp(z, leg[:, 0], leg[:, i]) for i in (1, 2, 3, 4))
-    sx, cy = np.sin(a), -np.cos(a)
-    px, py = np.sign(sx) * np.abs(sx) ** squarish, np.sign(cy) * np.abs(cy) ** squarish
-    return np.stack([x + (w * shrink + grow) * px, (yf + yb) / 2 + ((yb - yf) / 2 * shrink + grow) * py, np.ones(len(a)) * z], 1)
-
-
-k = np.maximum(0, (np.cos(a) + 0.25) / 1.25) ** 2
-line = HOOF[0] + (HOOF[1] - HOOF[0]) * k / (0.55 * k + 0.45)
-top = LEG[-1][0]
-rows = [leg_ring(line - 0.004 + (top - line + 0.004) * k) for k in np.linspace(0, 1, 11)]
-for b in np.linspace(0, math.pi / 2, 5)[1:]:
-    r = leg_ring(top, shrink=math.cos(b))
-    r[:, 2] += 0.045 * math.sin(b)
-    rows.append(r)
-both('leg_skin', LEGS, *grid(np.array(rows), True), MINT)
-low = LEG[0][0]
-rows = [leg_ring(low, 0.0, 0.0) * [1, 1, 0]]
-for b in np.linspace(math.pi / 2, 0, 6):
-    r = leg_ring(low, LIP, 1 - 0.45 * (1 - math.cos(b)))
-    r[:, 2] = low * (1 - math.sin(b))
-    rows.append(r)
-rows += [leg_ring(low + (line - LIP - low) * k, LIP) for k in np.linspace(0, 1, 5)[1:]]
-for b in np.linspace(0, math.pi / 2, 3)[1:]:
-    r = leg_ring(line - LIP + LIP * math.sin(b), LIP * math.cos(b) - 0.0004 * (b > 1.5))
-    rows.append(r)
-both('leg_hoof', LEGS, *grid(np.array(rows), True), LILAC)
+arm = Arm(SHOULDER, REST, ARM, ARM_END, lambda a: 0.1265 + 0.0105 * np.cos(a) - 0.0085 * np.sin(a), LIP, light=True)
+both('sleeve', ARMS, *arm.sleeve(BALL, **SLEEVE), YELLOW)
+both('arm_skin', ARMS, *arm.skin(), MINT)
+both('arm_hoof', ARMS, *arm.hoof(), LILAC)
+skin, foot = leg(LEG, HOOF, LIP, light=True)
+both('leg_skin', LEGS, *skin, MINT)
+both('leg_hoof', LEGS, *foot, LILAC)
 
 # The shorts: one smooth shape with the gap between his legs carved out, wherever this is below 0.
 seat = np.concatenate([spline(SEAT, n=8), [SEAT[-1]]])
 short = np.concatenate([spline(SHORT_LEG, n=8), [SHORT_LEG[-1]]])
-
-
-def oval(x, y, w, yf, yb, power=2.0):
-    d, m = (yb - yf) / 2, (yf + yb) / 2
-    q = (np.abs(x / w) ** power + np.abs((y - m) / d) ** power + 1e-12) ** (1 / power)
-    return (q - 1) * np.minimum(w, d)
-
-
-def melt(p, q, k):
-    h = np.maximum(k - np.abs(p - q), 0) / k
-    return np.minimum(p, q) - h * h * k / 4
 
 
 def shorts(p):
@@ -256,43 +147,6 @@ def shorts(p):
             far = np.hypot(x - x0 - along * (x1 - x0), z - z0 - along * (z1 - z0))
             d = d + side * deep * (1 - along) ** 0.7 * np.exp(-(far / wide) ** 2)
     return -melt(melt(-d, 0.345 - z, 0.02), z - 0.158, 0.004)
-
-
-def slope(field, p, e=4e-4):
-    return np.stack([(field(p + e * k) - field(p - e * k)) / (2 * e) for k in np.eye(3)], 1)
-
-
-def surface(field, low, high, step):
-    """The surface where a field is 0, as even squares (surface nets), every point on it exactly, with its normals."""
-    n = [int(math.ceil((b - a) / step)) + 1 for a, b in zip(low, high)]
-    at = np.stack(np.meshgrid(*[a + step * np.arange(k) for a, k in zip(low, n)], indexing='ij'), -1)
-    g = field(at.reshape(-1, 3)).reshape(n)
-    total, count = np.zeros([k - 1 for k in n] + [3]), np.zeros([k - 1 for k in n])
-    quads = []
-    cell = np.arange(count.size).reshape(count.shape)
-    for ax in range(3):
-        u, w = (ax + 1) % 3, (ax + 2) % 3
-        lo = [slice(None)] * 3; hi = [slice(None)] * 3
-        lo[ax], hi[ax] = slice(0, -1), slice(1, None)
-        g0, g1 = g[tuple(lo)], g[tuple(hi)]
-        for i in np.argwhere((g0 < 0) != (g1 < 0)):
-            i = tuple(i)
-            p = at[i].copy()
-            p[ax] += step * g0[i] / (g0[i] - g1[i])
-            ring = []
-            for du, dw in ((0, 0), (1, 0), (1, 1), (0, 1)):
-                j = list(i); j[u] -= du; j[w] -= dw
-                j = tuple(j)
-                total[j] += p; count[j] += 1
-                ring.append(cell[j])
-            quads.append(ring if g0[i] < 0 else ring[::-1])
-    p = total.reshape(-1, 3) / np.maximum(1, count.reshape(-1, 1))
-    used, q = np.unique(np.array(quads), return_inverse=True)
-    p, q = p[used], q.reshape(-1, 4)
-    for _ in range(6):
-        d = slope(field, p)
-        p = p - np.clip(field(p)[:, None] * d / np.maximum(1e-3, (d * d).sum(1, keepdims=True)), -step / 3, step / 3)
-    return p, np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]), unit(slope(field, p))
 
 
 v, f, n = surface(shorts, (-0.2001, -0.1501, 0.1501), (0.2001, 0.1601, 0.3601), 0.0085)
@@ -369,17 +223,6 @@ v, f = grid(np.array(rows), True)
 piece('cuffs', *join((v, f), (v * MIRROR, f[:, ::-1])), KHAKI, BODY)
 
 # The tail.
-path = np.concatenate([spline(SWIRL, n=4), [SWIRL[-1]]])
-mid, r = path[:, :3], path[:, 3]
-t = unit(np.gradient(mid, axis=0))
-u = [unit(np.cross(t[0], [1.0, 0, 0]))]
-for k in t[1:]:  # (Carried along the curve, so it never twists.)
-    u.append(unit(u[-1] - k * (u[-1] @ k)))
-u = np.array(u)
-w = np.cross(t, u)
-a = around(16)
-rows = [mid[i] + r[i] * (np.outer(np.cos(a), u[i]) + np.outer(np.sin(a), w[i])) for i in range(len(path))]
-rows += [mid[-1] + r[-1] * (math.sin(b) * t[-1] + math.cos(b) * (np.outer(np.cos(a), u[-1]) + np.outer(np.sin(a), w[-1]))) for b in np.linspace(0, math.pi / 2, 6)[1:]]
-piece('tail_swirl', *grid(np.array(rows), True), LILAC, TAILS)
+piece('tail_swirl', *rope(SWIRL, n=4, sides=16), LILAC, TAILS)
 
-save('dad-body')
+save('dad', 'dad-body')

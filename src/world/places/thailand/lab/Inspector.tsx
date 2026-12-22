@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { lineText, stopSpeaking, useTimers } from '../../../../sdk'
 import { DAD_EYE } from '../characters/dad-head'
+import { MOM_EYE } from '../characters/mom-rebuilt'
 import { WEARABLES, type Look } from '../characters/looks'
 import { formatLook, ITEMS, PAINT_COLORS, PAINT_PARTS, PAINTS, paintOf, parseLook, SLOTS, withItem, withPaint, type ShowPose } from '../characters/style'
 import type { Pose } from '../characters/types'
@@ -185,13 +186,19 @@ function FaceTab({ lab }: { lab: LabApi }) {
 
 // ---------------------------------------------------------------- Look
 
+/** Dad's and the rebuilt Mom's own eyes, and the name and file to save them under. */
+const MODEL_EYES: Record<string, { eye: typeof DAD_EYE; name: string; file: string }> = {
+  nick: { eye: DAD_EYE, name: 'DAD_EYE', file: 'src/world/places/thailand/characters/dad-head.ts' },
+  'mom-rebuilt': { eye: MOM_EYE, name: 'MOM_EYE', file: 'src/world/places/thailand/characters/mom-rebuilt.ts' },
+}
+
 const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x) => b.includes(x))
 
 function LookTab({ lab }: { lab: LabApi }) {
   const { view, set, entry } = lab
   const look = entry.look
-  const start = look ? lookEye(look) : entry.toyFace ? toyEye(entry.toyFace) : entry.id === 'nick' ? DAD_EYE : undefined
-  const eyeSource = entry.toyFace ? 'src/world/engine3d/characters/toyEyes.ts' : entry.toy ? 'src/world/places/china/characters/looks.ts' : entry.id === 'nick' ? 'src/world/places/thailand/characters/dad-head.ts' : sourceOf(entry)
+  const start = look ? lookEye(look) : entry.toyFace ? toyEye(entry.toyFace) : MODEL_EYES[entry.id]?.eye
+  const eyeSource = entry.toyFace ? 'src/world/engine3d/characters/toyEyes.ts' : entry.toy ? 'src/world/places/china/characters/looks.ts' : MODEL_EYES[entry.id]?.file ?? sourceOf(entry)
   const framed = useLabHost().status === 'framed'
   const source = sourceOf(entry)
   const scene = GROUPS.find((g) => g.id === entry.group)!.name
@@ -258,7 +265,7 @@ function LookTab({ lab }: { lab: LabApi }) {
       <Variations lab={lab} />
       {entry.id === 'nick' && framed && offers(LAB_METHODS.saveColors) && <DadColorsPanel lab={lab} />}
       {/* (Keyed: a change still held back when another character is picked is dropped, not given to them.) */}
-      {start && <EyesPanel key={entry.id} lab={lab} start={start} ask={lab.ask && ((code) => lab.ask!(`Save these eye props for ${entry.name} (${entry.id}) in ${eyeSource}. ${entry.toyFace ? 'Update its entry in pairs.' : entry.id === 'nick' ? 'Replace DAD_EYE, keeping its style.' : 'Replace its Look.eye overrides.'}\n${code}`))} />}
+      {start && <EyesPanel key={entry.id} lab={lab} start={start} ask={lab.ask && ((code) => lab.ask!(`Save these eye props for ${entry.name} (${entry.id}) in ${eyeSource}. ${entry.toyFace ? 'Update its entry in pairs.' : MODEL_EYES[entry.id] ? `Replace ${MODEL_EYES[entry.id].name}, keeping its style.` : 'Replace its Look.eye overrides.'}\n${code}`))} />}
       {entry.kind === 'kaylee' && (
         <Section title="Wearables" aside={view.wear.length ? <button className="cl-sub" onClick={() => set({ wear: [] })}>Clear</button> : undefined}>
           <div className="cl-chips">

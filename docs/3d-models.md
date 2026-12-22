@@ -137,6 +137,31 @@ smooth pieces of one plain color each (`characters/dad-model.ts` is his rig), ab
   the barber (`hair` param).
 - **After a change to his shape**, copy what `dad-head.py` prints about his hair and head into `DOME` and `HAT`
   (`dad-head.ts`).
+- **Shared with Mom:** `scripts/toy_shapes.py` has the surfaces, cuts, limbs, ears and brows; `light=True` draws them in his
+  fewer triangles. After changing it, run his scripts too: his GLBs should come out byte for byte the same.
+
+## Mom, rebuilt (on trial)
+
+`#/world/characters/mom-rebuilt` is Mom made the way Dad is: smooth one-color pieces and no texture, so nothing turns to
+pixels up close. Only the lab builds her. The game still uses the Tripo one.
+
+`scripts/mom-head.py` and `scripts/mom-body.py` each write a `.blend` beside the old source and the lab's GLB. Change the
+numbers at a script's top, not the `.blend`:
+
+`/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/mom-<head|body>.py`
+
+- **Face:** the script measures the old face, fits one smooth surface to it (leaving out the eyes, nose and brows) and
+  cuts the pieces along exact outlines.
+- **Hair:** hers stands well off her head, so it is traced as a solid, softened (`SOFT`) and drawn again; her curls and the
+  point of her parting are softened less (`CURL_SOFT`). `PART` is her hairline. The bun and the twisted horn are drawn on
+  their own.
+- **Body:** drawn from the old body's measurements, listed at the top. The pivots are the old model's. Her chest, shoulders
+  and cap sleeves are traced like her hair and stay put, so they flow like the old ones; the skirt eases onto that surface.
+- **Compare by outline:** draw the old and new models from the same side and lay one outline over the other. It shows
+  what the eye misses (a straight arm where the old one bows). Then look at her running: a skirt a few millimeters too
+  narrow lets a knee through.
+- **Color, eyes and smile:** `characters/mom-rebuilt.ts`, on `rebuilt.ts`. Her blush (`BLUSH`) is worked out like Dad's.
+  Her glasses are the game's, traced on the new face.
 
 For the wai, `waiHands` in `model.ts` turns each hoof toward the middle of her chest in the shoulder's
 tilted frame. Check the pose with and without a hat from the front and side (`?pose=wai&yaw=45`).

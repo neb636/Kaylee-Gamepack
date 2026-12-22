@@ -17,8 +17,8 @@ from mathutils.bvhtree import BVHTree
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dad_shapes import SOURCE, empty, grid, save, smooth, spline, unit
-from dad_shapes import piece as make
+from toy_shapes import SOURCES, brow, cut, ear, empty, finer, fit, grid, ico, normal_at, nose, on_surface, save, signed, smooth, spline, unit
+from toy_shapes import piece as make
 
 # The middle of his head, and the `head` pivot at the neck.
 C = np.array([0, -0.03, 0.72])
@@ -74,29 +74,7 @@ NOSE = {'z': 0.6635, 'wide': 0.0255, 'tall': 0.0165, 'deep': 0.0135}
 
 
 # ---------------------------------------------------------------- the smooth surface
-def harmonics(d):
-    """Real spherical harmonics up to DEGREE at unit directions (n, 3), and each one's degree."""
-    x, y, z = d.T
-    s = np.sqrt(np.maximum(0, 1 - z * z))
-    phi = np.arctan2(y, x)
-    P = {(0, 0): np.ones_like(z)}
-    for m in range(1, DEGREE + 1):
-        P[m, m] = P[m - 1, m - 1] * s * math.sqrt((2 * m + 1) / (2 * m))
-    for m in range(DEGREE + 1):
-        for l in range(m + 1, DEGREE + 1):
-            a = math.sqrt((4 * l * l - 1) / (l * l - m * m))
-            b = math.sqrt(((l - 1) ** 2 - m * m) / (4 * (l - 1) ** 2 - 1)) if l > m + 1 else 0
-            P[l, m] = a * (z * P[l - 1, m] - b * P.get((l - 2, m), 0))
-    cols, deg = [], []
-    for l in range(DEGREE + 1):
-        for m in range(l + 1):
-            for f in ([np.cos, np.sin] if m else [np.cos]):
-                cols.append(P[l, m] * f(m * phi))
-                deg.append(l)
-    return np.stack(cols, 1), np.array(deg)
-
-
-bpy.ops.wm.open_mainfile(filepath=os.path.join(SOURCE, 'dad-rig.blend'), load_ui=False)
+bpy.ops.wm.open_mainfile(filepath=os.path.join(SOURCES, 'dad', 'dad-rig.blend'), load_ui=False)
 
 
 def old(name, keep=lambda v: True):
@@ -112,17 +90,6 @@ old_face = old('face_mesh', lambda v: not is_ear(v))
 old_hair = old('hair_mesh')
 
 
-def ico(level):
-    import bmesh
-    bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=level, radius=1)
-    # (Turned a little, so no ring of its points lies along his middle.)
-    v = unit(np.array([v.co for v in bm.verts]))
-    f = np.array([[v.index for v in f.verts] for f in bm.faces])
-    bm.free()
-    return v, f
-
-
 def hit(tree, d):
     h = tree.ray_cast(mathutils.Vector(C + d * 0.6), mathutils.Vector(-d), 0.6)[0]
     return None if h is None else np.linalg.norm(np.array(h) - C)
@@ -132,32 +99,6 @@ def hit(tree, d):
 right = spline(SIDE)
 line = np.concatenate([*(spline(run) for run in FRINGE), right, (spline(SIDE)[::-1] * mx)[:-1]])
 HAIRLINE = unit(line - C)
-
-
-def signed(d, loop, inside):
-    """How far directions are from a closed loop of directions (radians), more than 0 on the side of `inside`."""
-    a, b = loop, np.roll(loop, -1, 0)
-    keep = np.linalg.norm(b - a, axis=1) > 1e-9
-    a, b = a[keep], b[keep]
-    out = np.empty(len(d))
-    # Flatten the sphere from the point opposite `inside`, where the loop is a plain outline.
-    n = unit(np.array(inside, float))
-    u = unit(np.cross(n, [0.3, 0.9, 0.2]))
-    w = np.cross(n, u)
-    flat = lambda q: np.stack([q @ u, q @ w], 1) / np.maximum(1e-6, 1 + q @ n)[:, None]
-    fa, fb = flat(a), flat(b)
-    for i in range(0, len(d), 2000):
-        q = d[i:i + 2000]
-        ab = b - a
-        t = np.clip(((q[:, None] - a) * ab).sum(-1) / (ab * ab).sum(-1), 0, 1)
-        far = np.linalg.norm(q[:, None] - a - t[..., None] * ab, axis=-1).min(1)
-        x, y = flat(q).T
-        cross = (fa[:, 1] > y[:, None]) != (fb[:, 1] > y[:, None])
-        with np.errstate(divide='ignore', invalid='ignore'):
-            at = (fb[:, 0] - fa[:, 0]) * (y[:, None] - fa[:, 1]) / (fb[:, 1] - fa[:, 1]) + fa[:, 0]
-        odd = (cross & (x[:, None] < at)).sum(1) % 2 == 1
-        out[i:i + 2000] = np.where(odd, far, -far)
-    return out
 
 
 in_hair = lambda d: signed(d, HAIRLINE, (0, 0.6, 0.6)) * 0.19
@@ -188,140 +129,18 @@ for d, far, t in zip(dirs, hair_far, thick):
         if r:
             q = C + d * r
             eye = math.hypot(abs(q[0]) - 0.074, q[2] - 0.698) < 0.068 and q[1] < -0.1
-            brow = 0.05 < abs(q[0]) < 0.135 and 0.735 < q[2] < 0.79 and q[1] < -0.1
-            nose = math.hypot(q[0], (q[2] - 0.664) * 1.3) < 0.036 and q[1] < -0.15
-            if eye or brow or nose:
+            brows = 0.05 < abs(q[0]) < 0.135 and 0.735 < q[2] < 0.79 and q[1] < -0.1
+            snout = math.hypot(q[0], (q[2] - 0.664) * 1.3) < 0.036 and q[1] < -0.15
+            if eye or brows or snout:
                 r = None
     if r and 0.12 < r < 0.26:
         use += [d, d * mx]
         rad += [r, r]
 use, rad = np.array(use), np.array(rad)
-A, deg = harmonics(use)
-weight = 1e-4 * len(use) * (deg * (deg + 1.0)) ** 2 / (DEGREE * (DEGREE + 1.0)) ** 2 * 20
-coef = np.linalg.solve(A.T @ A + np.diag(weight), A.T @ rad)
-for _ in range(4):
-    # Again without the points that stand off it (a leftover ridge or a hole's rim).
-    off = np.abs(A @ coef - rad)
-    w = 1 / (1 + (off / 0.003) ** 2)
-    coef = np.linalg.solve(A.T @ (A * w[:, None]) + np.diag(weight), A.T @ (rad * w))
-print(f'@@ fit: {len(use)} points, off by {np.abs(A @ coef - rad).mean() * 1000:.2f} mm on average, {np.percentile(np.abs(A @ coef - rad), 95) * 1000:.2f} mm at 95%')
-skull = lambda d: harmonics(d)[0] @ coef
+skull = fit(use, rad, DEGREE)
 
 
-def on_skull(x, z):
-    """The direction of the point of his face straight behind (x, z), seen from the front."""
-    x, z = np.atleast_1d(x).astype(float), np.atleast_1d(z).astype(float)
-    y = np.full_like(x, -0.2)
-    for _ in range(40):
-        d = unit(np.stack([x, y, z], 1) - C)
-        p = C + d * skull(d)[:, None]
-        # Move along y until the surface there has this x and z.
-        y = y + 0.5 * (p[:, 1] - y)
-    return unit(np.stack([x, y, z], 1) - C)
-
-
-def normal_at(d, field):
-    """The normal of a surface `field(d)` away from the middle, at each direction."""
-    e = 1e-3
-    u = unit(np.cross(d, np.where(np.abs(d[:, 2:]) < 0.9, [[0, 0, 1]], [[1, 0, 0]])))
-    w = np.cross(d, u)
-    at = lambda q: unit(q) * field(unit(q))[:, None]
-    n = np.cross(at(d + e * u) - at(d - e * u), at(d + e * w) - at(d - e * w))
-    n = unit(n)
-    return n * np.sign((n * d).sum(1))[:, None]
-
-
-# ---------------------------------------------------------------- cutting
-def cut(v, f, level, tag=None):
-    """Cuts a mesh of directions where `level(d)` crosses 0, on the exact line. `tag`: a number per face to carry over.
-    Returns the points, faces, tags, and which faces are on the positive side."""
-    g = level(v)
-    tag = np.zeros(len(f), int) if tag is None else tag
-    length = np.linalg.norm(v[f[0, 0]] - v[f[0, 1]])
-    pts = list(v)
-    # A point almost on the line moves onto it (no slivers).
-    grad_e = 1e-4
-    near = np.abs(g) < 0.22 * np.median(np.abs(g[f[:, 0]] - g[f[:, 1]])[np.abs(g[f[:, 0]]) < 0.02])
-    if near.any():
-        q = v[near]
-        u = unit(np.cross(q, [0.31, 0.2, 0.93]))
-        w = np.cross(q, u)
-        for _ in range(3):
-            gu = (level(unit(q + grad_e * u)) - level(unit(q - grad_e * u))) / (2 * grad_e)
-            gw = (level(unit(q + grad_e * w)) - level(unit(q - grad_e * w))) / (2 * grad_e)
-            s = level(q) / np.maximum(1e-9, gu ** 2 + gw ** 2)
-            q = unit(q - np.clip(s * gu, -length, length)[:, None] * u - np.clip(s * gw, -length, length)[:, None] * w)
-        # (Not beside a corner of the line, where it can't settle: those are cut like any other.)
-        good = np.abs(level(q)) < 0.01 * np.abs(g[near]).max() + 1e-9
-        g = g.copy()
-        for i, k in enumerate(np.flatnonzero(near)):
-            if good[i]:
-                pts[k] = q[i]
-                g[k] = 0
-    edges = {}
-    for a, b, c in f:
-        for i, j in ((a, b), (b, c), (c, a)):
-            if g[i] * g[j] < 0:
-                edges.setdefault((min(i, j), max(i, j)), None)
-    keys = list(edges)
-    if keys:
-        P = np.array(pts)
-        lo, hi = P[[k[0] for k in keys]], P[[k[1] for k in keys]]
-        gl = np.sign(g[[k[0] for k in keys]])
-        for _ in range(22):
-            mid = unit(lo + hi)
-            s = np.sign(level(mid)) == gl
-            lo, hi = np.where(s[:, None], mid, lo), np.where(s[:, None], hi, mid)
-        for k, p in zip(keys, unit(lo + hi)):
-            edges[k] = len(pts)
-            pts.append(p)
-    faces, tags, side = [], [], []
-    for (a, b, c), t in zip(f, tag):
-        ring = []
-        for i, j in ((a, b), (b, c), (c, a)):
-            ring.append((i, np.sign(g[i])))
-            if g[i] * g[j] < 0:
-                ring.append((edges[min(i, j), max(i, j)], 0))
-        for s in (1, -1):
-            part = [i for i, k in ring if k == s or k == 0]
-            if len(part) < 3 or not any(k == s for _, k in ring):
-                continue
-            for i in range(1, len(part) - 1):
-                faces.append((part[0], part[i], part[i + 1]))
-                tags.append(t)
-                side.append(s > 0)
-        if all(k == 0 for _, k in ring):
-            faces.append((a, b, c)); tags.append(t); side.append(True)
-    return np.array(pts), np.array(faces), np.array(tags), np.array(side)
-
-
-def finer(v, f, where):
-    """Splits the triangles that have a corner `where` into four, and their neighbors to match."""
-    split = where(v)[f].any(1)
-    edges, pts = {}, list(v)
-    for a, b, c in f[split]:
-        for i, j in ((a, b), (b, c), (c, a)):
-            k = (min(i, j), max(i, j))
-            if k not in edges:
-                edges[k] = len(pts)
-                pts.append(unit(v[i] + v[j]))
-    out = []
-    for tri in f:
-        mids = [edges.get((min(tri[i], tri[(i + 1) % 3]), max(tri[i], tri[(i + 1) % 3]))) for i in range(3)]
-        n = sum(m is not None for m in mids)
-        if n == 3:
-            a, b, c = tri
-            x, y, z = mids
-            out += [(a, x, z), (x, b, y), (z, y, c), (x, y, z)]
-        elif n == 0:
-            out.append(tuple(tri))
-        else:
-            ring = [q for i in range(3) for q in (tri[i], mids[i]) if q is not None]
-            # Fan from a middle point, so no triangle is flat.
-            k = next(i for i, q in enumerate(ring) if q in mids)
-            ring = ring[k:] + ring[:k]
-            out += [(ring[0], ring[i], ring[i + 1]) for i in range(1, len(ring) - 1)]
-    return np.array(pts), np.array(out)
+on_skull = lambda x, z: on_surface(C, skull, x, z)
 
 
 # ---------------------------------------------------------------- pieces
@@ -413,31 +232,7 @@ turned = np.where(far < 1, np.arccos(np.clip(1 - far, -1, 1)), math.pi / 2)[:, N
 piece('hair', P, f, unit(np.sin(turned) * top + np.cos(turned) * out), C + v * (skull(v) - UNDER)[:, None])
 
 # The ears: a full back, a soft round rim and a hollow lined in pink. The root of the rim runs on into his head.
-rim = spline([(*o, back, front, *i) for o, back, front, i in EAR], closed=True, n=6)
-for _ in range(6):
-    # (Evened out a little, so its outline has no waves.)
-    rim = (np.roll(rim, 1, 0) + 2 * rim + np.roll(rim, -1, 0)) / 4
-t = np.arange(52) / 52 * len(rim)
-rim = rim[t.astype(int)] + (t % 1)[:, None] * (np.roll(rim, -1, 0)[t.astype(int)] - rim[t.astype(int)])
-ox, oz, back, front, ix, iz, iy = rim.T
-quarter = np.linspace(0, math.pi / 2, 6)
-mid, low = np.array(EAR_BACK), np.array(EAR_HOLLOW)
-rows = []
-for a in quarter:
-    k = math.sin(a)
-    rows.append(np.stack([mid[0] + (ox - mid[0]) * k, back + (mid[1] - back) * math.cos(a), mid[2] + (oz - mid[2]) * k], 1))
-for b in np.linspace(0, math.pi, 10)[1:]:
-    k, y = (1 - math.cos(b)) / 2, back if b <= math.pi / 2 else iy
-    rows.append(np.stack([ox + (ix - ox) * k, y + (front - y) * math.sin(b), oz + (iz - oz) * k], 1))
-# (The hollow is a tilted dish: a plane through its edge, dipping in the middle.)
-flat = np.stack([ix, iz, np.ones_like(ix)], 1)
-plane = np.linalg.lstsq(flat, iy, rcond=None)[0]
-hollow = []
-for a in quarter:
-    k = math.cos(a)
-    x, z = low[0] + (ix - low[0]) * k, low[1] + (iz - low[1]) * k
-    y = np.stack([x, z, np.ones_like(x)], 1) @ plane + (iy - flat @ plane) * k ** 3 + EAR_DIP * (1 - k * k)
-    hollow.append(np.stack([x, y, z], 1))
+rows, hollow = ear(EAR, EAR_BACK, EAR_HOLLOW, EAR_DIP, light=True)
 for name, r in (('ears', rows), ('ears_in', hollow)):
     v, f = grid(np.array(r), True)
     piece(name, np.concatenate([v, v * mx]), np.concatenate([f, f[:, ::-1] + len(v)]))
@@ -471,23 +266,7 @@ piece('horn', np.concatenate(V), np.concatenate(F))
 
 # The brows: a soft tapered roll along his forehead (they keep the old names and move with his expressions).
 for s, name in ((-1, 'brow_L'), (1, 'brow_R')):
-    path = spline([(x, z, r) for (x, z), r in BROW], n=4)
-    path = np.concatenate([path, [[*BROW[-1][0], BROW[-1][1]]]])
-    d = on_skull(s * path[:, 0], path[:, 1])
-    mid = C + d * skull(d)[:, None]
-    n = normal_at(d, skull)
-    along = unit(np.gradient(mid, axis=0))
-    wide = unit(np.cross(n, along))
-    ring = np.linspace(0, 2 * math.pi, 16, endpoint=False)
-    rows = []
-    caps = [(0, -math.cos(t), math.sin(t)) for t in np.linspace(0, math.pi / 2, 5)[:-1]]
-    caps += [(i, 0, 1) for i in range(len(path))]
-    caps += [(len(path) - 1, math.cos(t), math.sin(t)) for t in np.linspace(math.pi / 2, 0, 5)[1:]]
-    for i, k, w in caps:
-        r = path[i, 2]
-        rows.append([mid[i] + along[i] * k * r + w * r * (wide[i] * math.cos(a) + n[i] * 0.62 * math.sin(a)) for a in ring])
-    V, F = grid(np.array(rows), True)
-    piece(name, V, F)
+    piece(name, *brow(C, skull, BROW, s, light=True))
 
 # The nose: a soft rounded triangle, and two small nostrils lying on it.
 o = NOSE
@@ -495,16 +274,7 @@ d = on_skull(0, o['z'])
 at = (C + d * skull(d)[:, None])[0] + [0, 0.003, 0]
 v, f = ico(3)
 
-
-def nose(q):
-    x, y, z = q.T
-    lift = 0.5 + 0.5 * z
-    wide = 0.6 + 0.4 * smooth(lift * 1.35)
-    sq = lambda a, k: np.sign(a) * np.abs(a) ** k
-    return at + np.stack([o['wide'] * wide * sq(x, 0.9), o['deep'] * y * (0.92 + 0.12 * z), o['tall'] * sq(z, 0.92) - 0.0015 * (1 - np.abs(x)) * (z > 0) * z], 1)
-
-
-P = nose(v)
+P = nose(v, at, o['wide'], o['tall'], o['deep'])
 piece('nose', P, f)
 V, F, k = [], [], 0
 tree = BVHTree.FromPolygons([mathutils.Vector(p) for p in P], f.tolist())
@@ -531,4 +301,4 @@ for z in (0.80, 0.82, 0.84, 0.86):
     row = P[np.abs(P[:, 2] - z) < 0.006]
     print(f'@@ his head at z {z}: {2 * np.abs(row[:, 0]).max():.3f} wide, y {row[:, 1].min():.3f} to {row[:, 1].max():.3f}, top {P[:, 2].max():.3f}')
 
-save('dad-head')
+save('dad', 'dad-head')
