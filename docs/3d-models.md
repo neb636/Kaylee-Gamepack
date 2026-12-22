@@ -175,14 +175,17 @@ and a GLB for the game. Change the numbers at a script's top, not the `.blend`:
 `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/kaylee-<head|body>.py`
 
 - **Face:** fitted like Mom's, then cut along the outline of her cream mask (`MASK`, seen from the front).
-- **Hair:** traced as a solid. `FINE` softens the bangs and curls more along the strands than across them, so the creases
-  run clean. `SHARE` is how many triangles are kept: fewer, or a coarser `NET`, puts dents in the shine on her bangs. The
-  pink and mint locks are cut out of it (`PINK_LOCK`, `MINT_LOCK`: a middle line and half a width). The plait is three
-  real strands.
+- **Hair:** traced as a solid, softened more along the strands than across them (`FINE`), with the creases between the curls
+  dug out again (`CREASE`). `SHARE` is how many triangles are kept. The mint lock is cut out of it (`MINT_LOCK`).
+- **Bangs:** softening melts bangs into one scalloped cap, so these are drawn: four brown locks and the pink one, each a roll
+  between two `SEAMS` (seen from the front, from the horn down), with gaps at the bottom where her forehead shows. The
+  traced hair is sunk under them, starting a little way in from the outer seams: sink it right at a seam and its edge shows
+  as a sawtooth.
 - **Dress:** one surface from the hem to the sleeves, cut into its stripes at `STRIPES`. Her sleeves bend with her arms:
   `bendSleeves` (`characters/kaylee-rebuilt.ts`) makes the dress a skin over her body and both arms. A sleeve that stays
   put is left empty when she reaches forward.
-- **Color, eyes and smile:** `characters/kaylee-rebuilt.ts`. Her paint pots work: `painter` moves each point's color the
+- **Color, eyes and smile:** `characters/kaylee-rebuilt.ts`. Her eyes are the `doll` style in `eyes.ts` (`TOY_EYES`), measured
+  off the old ones like Mom's `vinyl`. Her paint pots work: `painter` moves each point's color the
   way the texture's recolor does. The pieces keep the old names' beginnings (`hair`, `body`, `arm`...), because the pots
   and the wardrobe go by them.
 

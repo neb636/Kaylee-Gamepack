@@ -1,7 +1,7 @@
 // Kaylee's unicorn rebuilt by hand, on trial in the character lab (`#/world/characters/kaylee-rebuilt`; docs/3d-models.md,
 // "Kaylee, rebuilt"), the way Dad and Mom were: smooth pieces from Blender (scripts/kaylee-head.py,
 // scripts/kaylee-body.py), each one plain color from this file, in place of the Tripo model's painted texture, so an edge
-// is as sharp as the screen. Her eyes are the shared painted ones (eyes.ts), which were drawn after the Tripo Kaylee's.
+// is as sharp as the screen. Her eyes are the shared ones (eyes.ts), in a style traced off the Tripo Kaylee's.
 // The game's Kaylee (model.ts) doesn't use any of this. Every pivot, arm pose, hand and wardrobe fit is still hers.
 import { Color, Float32BufferAttribute, Group, Mesh, Skeleton, SkinnedMesh, SRGBColorSpace, Uint16BufferAttribute, type Bone, type BufferAttribute, type BufferGeometry } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -35,26 +35,30 @@ const PURPLE = '#8C49B8'
 const SHOULDER = [0.11, 0.4, 0.04]
 
 /** Her blush, in meters from the head pivot. */
-const BLUSH: Blush = { color: '#F5808C', at: [0.145, 0.093, 0.185], turn: 0.62, wide: 0.047, tall: 0.04, core: 0.3, strength: 0.8 }
+const BLUSH: Blush = { color: '#F78F97', at: [0.1428, 0.0925, 0.185], turn: 0.62, wide: 0.038, tall: 0.031, core: 0.66, strength: 0.9 }
 const MASK: Finish = { ...FINISHES.skin, blush: BLUSH }
+
+/** Her hair: the shine of the other toys' at about half strength, or her dark bangs turn chalky. */
+const SHINE: Finish = { ...FINISHES.hair, sheen: 0.55 * FINISHES.hair.sheen, wide: 1.6 * FINISHES.hair.wide }
 
 /** Every piece of her head: its color, and what it's made of. (The names start like the Tripo model's: the paint pots,
  *  bandsOf, and the wardrobe go by them.) */
 const HEAD: HeadPieces = {
-  face: [LILAC, FINISHES.skin],
-  face_mask: [CREAM, MASK],
-  ear_L: [LILAC, FINISHES.skin],
-  ear_R: [LILAC, FINISHES.skin],
-  ear_in_L: ['#F9969B', FINISHES.skin],
-  ear_in_R: ['#F9969B', FINISHES.skin],
-  hair: [HAIR, FINISHES.hair],
-  hair_pink: [PINK, FINISHES.hair],
-  hair_mint: [MINT, FINISHES.hair],
-  braid_plait: [PINK, FINISHES.hair],
-  braid_tie: [PINK, FINISHES.hair],
-  braid_tuft: [PINK, FINISHES.hair],
-  horn: ['#F5AE42', FINISHES.horn],
-  nose: ['#F47F90', FINISHES.horn],
+  face: [FINISHES.skin, { face: LILAC }],
+  face_mask: [MASK, { face_mask: CREAM }],
+  ear_L: [FINISHES.skin, { ear_L: LILAC }],
+  ear_R: [FINISHES.skin, { ear_R: LILAC }],
+  ear_in_L: [FINISHES.skin, { ear_in_L: '#F9969B' }],
+  ear_in_R: [FINISHES.skin, { ear_in_R: '#F9969B' }],
+  hair: [SHINE, { hair: HAIR }],
+  hair_bangs: [SHINE, { hair_bangs: HAIR }],
+  hair_pink: [SHINE, { hair_pink: PINK }],
+  hair_mint: [SHINE, { hair_mint: MINT }],
+  braid_plait: [SHINE, { braid_plait: PINK }],
+  braid_tie: [SHINE, { braid_tie: PINK }],
+  braid_tuft: [SHINE, { braid_tuft: PINK }],
+  horn: [FINISHES.horn, { horn: '#F5AE42' }],
+  nose: [FINISHES.horn, { nose: '#F5909A' }],
 }
 
 const arm = (s: 'L' | 'R'): Row[] => [[FINISHES.skin, { [`arm_skin${s}`]: LILAC, [`arm_hoof${s}`]: PURPLE }], [FINISHES.dress, { [`arm_cuff${s}`]: DEEP }]]
@@ -69,15 +73,15 @@ const WORN = {
   armR: arm('R'),
   legL: leg('L'),
   legR: leg('R'),
-  tail: [[FINISHES.hair, { tail_swish: HAIR }]],
+  tail: [[SHINE, { tail_swish: HAIR }]],
 } satisfies Worn
 
-/** Her eyes: the shared painted ones in her dark brown, with lashes. */
-export const KAYLEE_EYE: Partial<EyeProps> = { style: 'painted', color: '#4E240D', iris: 0.97, irisX: -0.12, pupil: 0.6, lashes: true, brow: null }
+/** Her eyes: drawn like the ones on her Tripo model (eyes.ts, `doll`). */
+export const KAYLEE_EYE: Partial<EyeProps> = { style: 'doll', color: '#683317', pupil: 0.62, tilt: 4, lashes: true, brow: null }
 
 // Meters from the head pivot (three.js axes): the middle of each eye, the eyes' half-height and her head's radius; then
 // her smile.
-const EYE = { x: 0.109, y: 0.148, size: 0.0445, R: 0.24 }
+const EYE = { x: 0.117, y: 0.149, size: 0.0409, R: 0.24 }
 const SMILE: Smile = { y: 0.116, r: 0.03, arc: 0.85, thick: 0.0032, front: 0.16, color: '#7A3E22' }
 
 export const kayleeHeadGlb = glbModel(headUrl, 'kaylee-head.glb', 'kayleeRebuiltReady')
@@ -168,8 +172,16 @@ export function buildKayleeRebuiltRig(kaylee: GLTF, bag: Bag, tried: Partial<Eye
   // (Her arms swing in a tilted frame: the pieces go on the group inside that turns them back, model.ts.)
   const inner = (pivot: Group) => pivot.children[0] as Group
   const arms: [Group, Group] = [inner(rig.armL), inner(rig.armR)]
-  wearBody({ ...rig, armL: arms[0], armR: arms[1] }, kayleeBodyGlb, WORN, 1, bag)
-  const skin = wearHead(head, kayleeHeadGlb, HEAD, ['face', 'face_mask'], 1, bag)
+  const { legL, legR } = rig as Rig & Required<Pick<Rig, 'legL' | 'legR'>>
+  const pivots = { body, legL, legR, tail: tail!, armL: arms[0], armR: arms[1] }
+  // Off with the Tripo body, and the new one goes on first, where the walk looks for the meshes it bends (legs.ts); the head,
+  // the arms and the hands hang on these pivots too.
+  const hung = Object.values(pivots).map((pivot) => [pivot, pivot.children.filter((o) => !(o instanceof Mesh))] as const)
+  for (const [pivot] of hung) pivot.clear()
+  wearBody(pivots, kayleeBodyGlb, WORN, 1, bag)
+  for (const [pivot, rest] of hung) if (rest.length) pivot.add(...rest)
+  const pieces = wearHead(head, kayleeHeadGlb, HEAD, 1, bag)
+  const skin = [pieces.face.geometry, pieces.face_mask.geometry]
 
   const mesh = (on: Group, name: string) => on.getObjectByName(name) as Mesh<BufferGeometry>
   fadeToTips(mesh(head, 'hair').geometry, (_, y) => 0.85 * smoothstep(0.16, -0.055, y))
@@ -186,8 +198,8 @@ export function buildKayleeRebuiltRig(kaylee: GLTF, bag: Bag, tried: Partial<Eye
   if (painted) head.add(painted)
   eyes.userData.eyeBox = { size: EYE.size, x, z: 0.2 }
 
-  const { mouth, talk } = wearSmile(head, skin, SMILE, 1, bag)
   const surface = new Mesh(bag.add(mergeGeometries(skin)))
+  const { mouth, talk } = wearSmile(head, surface.geometry, SMILE, 1, bag)
 
   // What followThrough (model.ts) swings: each ear with its pink inside, and the end of the plait, by the old names.
   for (const s of ['L', 'R']) {
