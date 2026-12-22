@@ -1,11 +1,16 @@
 {
  "title": "Nan: the drive into town, rebuilt from your photos",
  "checkIn": "fix",
- "kaylee": "New since you last looked: the race ground at the end of the town road now belongs to the village. A timber gate with a checkered board, the rivals' own karts, the gold Cup on a crate, a plank grandstand under rusty tin, flags on bamboo poles, in a dirt yard with a house either side. The power lines no longer cross the view when the van stops.",
+ "kaylee": "New since you last looked: the Nan Mountain Cup's race ground matches the town road. The board, the podium and the Cup ceremony now stand in the village's dirt yard: a plank notice board and a grandstand under rusty tin, market tables, bamboo poles and cloth flags, village houses, deep green forest and misty hills. Everything she taps is where it was.",
  "questions": [
-  "Does the race ground fit the town now?"
+  "Does the race ground match the town road now?",
+  "Should the three race tracks get this look next?"
  ],
  "links": [
+  {
+   "label": "The race ground",
+   "hash": "#/world/thailand/nan-trip/cup?cup=forest:1&packed=teddy,raincoat,boots,umbrella"
+  },
   {
    "label": "Drive into town",
    "hash": "#/world/thailand/nan-trip/drive?road=city"
@@ -24,6 +29,10 @@
   }
  ],
  "scenes": [
+  {
+   "label": "The race ground",
+   "hash": "#/world/thailand/nan-trip/cup?cup=forest:1&packed=teddy,raincoat,boots,umbrella"
+  },
   {
    "label": "The town",
    "hash": "#/world/thailand/nan-trip/drive?road=city&to=cup&weather=cloud&packed=teddy,raincoat,boots,umbrella"

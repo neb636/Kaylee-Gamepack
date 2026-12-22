@@ -1,0 +1,30 @@
+{
+ "kind": "reel",
+ "name": "nan-cup",
+ "title": "The race ground's board, podium and Cup: before (left), now (right)",
+ "video": "nan-cup.mp4",
+ "gif": "nan-cup.gif",
+ "seconds": 15,
+ "browser": "chromium",
+ "viewport": "960 x 660, before beside after",
+ "moments": [
+  {
+   "name": "Pick a track",
+   "where": "cup",
+   "seconds": 4,
+   "status": "ok"
+  },
+  {
+   "name": "The high five",
+   "where": "podium",
+   "seconds": 6,
+   "status": "ok"
+  },
+  {
+   "name": "She lifts the Cup",
+   "where": "cup-win",
+   "seconds": 5,
+   "status": "ok"
+  }
+ ]
+}
