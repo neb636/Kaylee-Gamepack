@@ -5,13 +5,497 @@
   "title": "Thailand › Hill",
   "intro": "Khaothong Hill, the cafe on the cliff in Krabi (the boat trip's `hill` .. `stars`, activities/boat-trip/hill/): she paints the sunset with a french fry dipped in juice. Pui is a little cloud who lost her color in the rain.",
   "page": "thailand-hill.html",
-  "audio": "thailand-hill.mp3",
-  "lines": 25,
-  "seconds": 57,
+  "audio": null,
+  "lines": 38,
+  "seconds": 85,
   "missing": 0,
   "names": 0,
-  "flags": [],
+  "flags": [
+    {
+      "key": "hill.truck.start",
+      "text": "The rain stopped! Up we go!",
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "key": "hill.truck.hop.touch",
+      "text": "Tap the truck to hop in.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.truck.hop.mouse",
+      "text": "Click the truck to hop in.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.truck.steer.touch",
+      "text": "Steer the truck with your finger.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.truck.steer.mouse",
+      "text": "Click and drag to steer the truck.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.truck.puddle",
+      "text": "Ooh, puddles! Splash them!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.truck.wet.0",
+      "text": "Hey! I got all wet!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.truck.wet.1",
+      "text": "My socks are soggy!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.truck.wet.2",
+      "text": "Splash him again!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.truck.steep",
+      "text": "Whoa, so steep!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.truck.turn",
+      "text": "Hold on tight!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.truck.huge",
+      "text": "Uh oh. That one is huge!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.truck.top",
+      "text": "We made it to the top!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.fries",
+      "text": "Pizza and french fries!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.grey",
+      "text": "The rain washed my color off!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.paint",
+      "text": "Paint Pui with a french fry.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.tickle",
+      "text": "Ooh, that tickles!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.sneeze",
+      "text": "Ah, ah, achoo!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.splat",
+      "text": "Hey! I taste mango!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.sky",
+      "text": "Now paint the whole sky.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.pink",
+      "text": "Ooh! Pink and blue!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.mix",
+      "text": "Look. The colors mix.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.lime",
+      "text": "Now try the lime on the blue.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.purple",
+      "text": "Wow! It turned purple!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.yum",
+      "text": "Yum! Was that your brush?",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.oops",
+      "text": "Oops! I ate it again!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.crunchy",
+      "text": "Mmm! Crunchy colors!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.coconut",
+      "text": "Paint a cloud with the coconut milk.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.alive",
+      "text": "Look! A new friend!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.beg",
+      "text": "They want french fries!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.sun",
+      "text": "Pull the sun down into the sea.",
+      "flags": [
+        "reused"
+      ]
+    },
+    {
+      "key": "hill.stars",
+      "text": "Now paint some stars.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.best",
+      "text": "The best sunset ever!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.cheese",
+      "text": "Pui, say cheese!",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.hint.glass",
+      "text": "Dip your fry in a new color.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.hint.go.touch",
+      "text": "Tap the hill to paint the sky.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.hint.go.mouse",
+      "text": "Click the hill to paint the sky.",
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "key": "hill.facts.pea",
+      "text": "Lime turns blue flowers purple.",
+      "flags": [
+        "new"
+      ]
+    }
+  ],
   "script": [
+    {
+      "path": [
+        "hill",
+        "truck",
+        "start"
+      ],
+      "text": "The rain stopped! Up we go!",
+      "voice": "ji",
+      "key": "hill.truck.start",
+      "part": "hill › truck",
+      "when": "As it opens, all three behind the truck.",
+      "ms": 3072,
+      "flags": [
+        "long",
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "hop",
+        "touch"
+      ],
+      "text": "Tap the truck to hop in.",
+      "voice": "sparkle",
+      "key": "hill.truck.hop.touch",
+      "part": "hill › truck › hop",
+      "when": "Sparkle, right after (the truck glows).",
+      "ms": 2232,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "hop",
+        "mouse"
+      ],
+      "text": "Click the truck to hop in.",
+      "voice": "sparkle",
+      "key": "hill.truck.hop.mouse",
+      "part": "hill › truck › hop",
+      "when": "",
+      "ms": 1872,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "steer",
+        "touch"
+      ],
+      "text": "Steer the truck with your finger.",
+      "voice": "sparkle",
+      "key": "hill.truck.steer.touch",
+      "part": "hill › truck › steer",
+      "when": "Out on the hill's road (and again if she isn't steering).",
+      "ms": 2016,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "steer",
+        "mouse"
+      ],
+      "text": "Click and drag to steer the truck.",
+      "voice": "sparkle",
+      "key": "hill.truck.steer.mouse",
+      "part": "hill › truck › steer",
+      "when": "",
+      "ms": 2472,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "puddle"
+      ],
+      "text": "Ooh, puddles! Splash them!",
+      "voice": "nick",
+      "key": "hill.truck.puddle",
+      "part": "hill › truck",
+      "when": "The first puddles.",
+      "ms": 2880,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "wet",
+        "0"
+      ],
+      "text": "Hey! I got all wet!",
+      "voice": "nick",
+      "key": "hill.truck.wet.0",
+      "part": "hill › truck › wet",
+      "when": "Water comes in at the back, over Dad (every few splashes, in turn).",
+      "ms": 1728,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "wet",
+        "1"
+      ],
+      "text": "My socks are soggy!",
+      "voice": "nick",
+      "key": "hill.truck.wet.1",
+      "part": "hill › truck › wet",
+      "when": "",
+      "ms": 2112,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "wet",
+        "2"
+      ],
+      "text": "Splash him again!",
+      "voice": "ji",
+      "key": "hill.truck.wet.2",
+      "part": "hill › truck › wet",
+      "when": "",
+      "ms": 1776,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "steep"
+      ],
+      "text": "Whoa, so steep!",
+      "voice": "ji",
+      "key": "hill.truck.steep",
+      "part": "hill › truck",
+      "when": "The steepest part.",
+      "ms": 2208,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "turn"
+      ],
+      "text": "Hold on tight!",
+      "voice": "nick",
+      "key": "hill.truck.turn",
+      "part": "hill › truck",
+      "when": "Into the hairpin bend.",
+      "ms": 1128,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "huge"
+      ],
+      "text": "Uh oh. That one is huge!",
+      "voice": "nick",
+      "key": "hill.truck.huge",
+      "part": "hill › truck",
+      "when": "The puddle right across the road, just before the top.",
+      "ms": 2448,
+      "flags": [
+        "new"
+      ]
+    },
+    {
+      "path": [
+        "hill",
+        "truck",
+        "top"
+      ],
+      "text": "We made it to the top!",
+      "voice": "ji",
+      "key": "hill.truck.top",
+      "part": "hill › truck",
+      "when": "Down on the gravel at the top.",
+      "ms": 1560,
+      "flags": [
+        "new"
+      ]
+    },
     {
       "path": [
         "hill",
@@ -23,10 +507,8 @@
       "part": "hill",
       "when": "`hill`, as it opens: Dad at the table.",
       "ms": 1527,
-      "flags": [],
-      "span": [
-        0,
-        1.53
+      "flags": [
+        "new"
       ]
     },
     {
@@ -40,10 +522,8 @@
       "part": "hill",
       "when": "Pui floats down, all grey.",
       "ms": 2565,
-      "flags": [],
-      "span": [
-        1.88,
-        4.44
+      "flags": [
+        "new"
       ]
     },
     {
@@ -57,10 +537,8 @@
       "part": "hill",
       "when": "Sparkle, if she hasn't started yet (and again when she's stuck).",
       "ms": 1943,
-      "flags": [],
-      "span": [
-        4.79,
-        6.74
+      "flags": [
+        "new"
       ]
     },
     {
@@ -74,10 +552,8 @@
       "part": "hill",
       "when": "The fry on Pui.",
       "ms": 2402,
-      "flags": [],
-      "span": [
-        7.09,
-        9.49
+      "flags": [
+        "new"
       ]
     },
     {
@@ -91,10 +567,8 @@
       "part": "hill",
       "when": "All painted, she sneezes juice all over Dad.",
       "ms": 2162,
-      "flags": [],
-      "span": [
-        9.84,
-        12
+      "flags": [
+        "new"
       ]
     },
     {
@@ -108,10 +582,8 @@
       "part": "hill",
       "when": "",
       "ms": 2186,
-      "flags": [],
-      "span": [
-        12.35,
-        14.54
+      "flags": [
+        "new"
       ]
     },
     {
@@ -125,10 +597,8 @@
       "part": "hill",
       "when": "Then the sky (and again when she's stuck).",
       "ms": 2203,
-      "flags": [],
-      "span": [
-        14.89,
-        17.09
+      "flags": [
+        "new"
       ]
     },
     {
@@ -142,10 +612,8 @@
       "part": "hill",
       "when": "`juices`: the pink and the blue come out.",
       "ms": 2575,
-      "flags": [],
-      "span": [
-        17.44,
-        20.01
+      "flags": [
+        "new"
       ]
     },
     {
@@ -159,10 +627,8 @@
       "part": "hill",
       "when": "Two juices meet in the sky.",
       "ms": 2234,
-      "flags": [],
-      "span": [
-        20.36,
-        22.6
+      "flags": [
+        "new"
       ]
     },
     {
@@ -176,10 +642,8 @@
       "part": "hill",
       "when": "The blue is on, the lime not yet.",
       "ms": 2472,
-      "flags": [],
-      "span": [
-        22.95,
-        25.43
+      "flags": [
+        "new"
       ]
     },
     {
@@ -193,10 +657,8 @@
       "part": "hill",
       "when": "Lime on the blue pea flower.",
       "ms": 2622,
-      "flags": [],
-      "span": [
-        25.78,
-        28.4
+      "flags": [
+        "new"
       ]
     },
     {
@@ -210,10 +672,8 @@
       "part": "hill",
       "when": "Dad eats her paintbrush (in turn).",
       "ms": 2542,
-      "flags": [],
-      "span": [
-        28.75,
-        31.29
+      "flags": [
+        "new"
       ]
     },
     {
@@ -227,10 +687,8 @@
       "part": "hill",
       "when": "",
       "ms": 1746,
-      "flags": [],
-      "span": [
-        31.64,
-        33.39
+      "flags": [
+        "new"
       ]
     },
     {
@@ -244,10 +702,8 @@
       "part": "hill",
       "when": "",
       "ms": 2118,
-      "flags": [],
-      "span": [
-        33.74,
-        35.86
+      "flags": [
+        "new"
       ]
     },
     {
@@ -261,10 +717,8 @@
       "part": "hill",
       "when": "`clouds` (and again when she's stuck).",
       "ms": 2549,
-      "flags": [],
-      "span": [
-        36.21,
-        38.76
+      "flags": [
+        "new"
       ]
     },
     {
@@ -278,10 +732,8 @@
       "part": "hill",
       "when": "Her first cloud puffs up into an animal.",
       "ms": 1741,
-      "flags": [],
-      "span": [
-        39.11,
-        40.85
+      "flags": [
+        "new"
       ]
     },
     {
@@ -295,10 +747,8 @@
       "part": "hill",
       "when": "The second one is hungry.",
       "ms": 1684,
-      "flags": [],
-      "span": [
-        41.2,
-        42.88
+      "flags": [
+        "new"
       ]
     },
     {
@@ -312,10 +762,8 @@
       "part": "hill",
       "when": "`stars`: the sun waits over the sea (and again when she's stuck).",
       "ms": 2629,
-      "flags": [],
-      "span": [
-        43.23,
-        45.86
+      "flags": [
+        "reused"
       ]
     },
     {
@@ -329,10 +777,8 @@
       "part": "hill",
       "when": "Night (and again when she's stuck).",
       "ms": 2411,
-      "flags": [],
-      "span": [
-        46.21,
-        48.62
+      "flags": [
+        "new"
       ]
     },
     {
@@ -346,10 +792,8 @@
       "part": "hill",
       "when": "The payoff, and the photo.",
       "ms": 2369,
-      "flags": [],
-      "span": [
-        48.97,
-        51.34
+      "flags": [
+        "new"
       ]
     },
     {
@@ -363,10 +807,8 @@
       "part": "hill",
       "when": "",
       "ms": 2303,
-      "flags": [],
-      "span": [
-        51.69,
-        53.99
+      "flags": [
+        "new"
       ]
     },
     {
@@ -381,10 +823,8 @@
       "part": "hill › hint",
       "when": "Sparkle, after a while with nothing done.",
       "ms": 2254,
-      "flags": [],
-      "span": [
-        55.61,
-        57.87
+      "flags": [
+        "new"
       ]
     },
     {
@@ -400,10 +840,8 @@
       "part": "hill › hint › go",
       "when": "Sparkle, after a while with nothing done.",
       "ms": 2526,
-      "flags": [],
-      "span": [
-        59.49,
-        62.01
+      "flags": [
+        "new"
       ]
     },
     {
@@ -419,10 +857,8 @@
       "part": "hill › hint › go",
       "when": "",
       "ms": 2799,
-      "flags": [],
-      "span": [
-        62.36,
-        65.16
+      "flags": [
+        "new"
       ]
     },
     {
@@ -437,10 +873,8 @@
       "part": "hill › facts",
       "when": "The tap-to-hear facts: the photo in the album.",
       "ms": 2575,
-      "flags": [],
-      "span": [
-        66.78,
-        69.36
+      "flags": [
+        "new"
       ]
     }
   ]
