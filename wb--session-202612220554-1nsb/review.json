@@ -1,0 +1,10 @@
+{
+  "title": "Kaylee's unicorn, rebuilt",
+  "checkIn": "fix",
+  "kaylee": "Her unicorn made the way the new Dad and Mom were: smooth pieces with clean color edges. She is only in the character lab for now, so the game hasn't changed.",
+  "questions": ["Should she replace the unicorn in the game?", "Is anything less like her than the old one?"],
+  "reels": [{ "name": "kaylee-rebuilt", "moments": ["#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt&spin=1&secs=8~8", "#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt&pace=run&yaw=35~4", "#/world/characters/kaylee-rebuilt?look=dress-mint,hair-pink,fur-sky,crown,fairy&spin=1&secs=6~6"] }],
+  "pictures": [{ "title": "Up close", "before": "pics/old.jpg", "after": "pics/new.jpg", "caption": "Old on the left, rebuilt on the right" }],
+  "links": [{ "label": "Turn them side by side", "hash": "#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt" }, { "label": "Just the new one", "hash": "#/world/characters/kaylee-rebuilt" }],
+  "scenes": false
+}

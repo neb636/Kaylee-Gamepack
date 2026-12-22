@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "kaylee-rebuilt",
+  "title": "Kaylee rebuilt",
+  "video": "kaylee-rebuilt.mp4",
+  "gif": "kaylee-rebuilt.gif",
+  "seconds": 23,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "Characters kaylee rebuilt",
+      "where": "#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt&spin=1&secs=8",
+      "seconds": 8,
+      "fps": 18.5,
+      "status": "ok"
+    },
+    {
+      "name": "Characters kaylee rebuilt",
+      "where": "#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt&pace=run&yaw=35",
+      "seconds": 4,
+      "fps": 14.8,
+      "status": "ok"
+    },
+    {
+      "name": "Characters kaylee rebuilt",
+      "where": "#/world/characters/kaylee-rebuilt?look=dress-mint,hair-pink,fur-sky,crown,fairy&spin=1&secs=6",
+      "seconds": 6,
+      "fps": 15.7,
+      "status": "ok"
+    }
+  ]
+}
