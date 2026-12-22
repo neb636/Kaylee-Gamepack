@@ -1,8 +1,0 @@
-{
-  "title": "Nan drives: Dad stays in the car",
-  "checkIn": "fix",
-  "kaylee": "Dad no longer pops out of the roof. Everyone sits still in the Pajero; tapping Dad bounces the whole car and he still talks.",
-  "pictures": [{ "title": "Tapping Dad", "before": "pics/dad-before.jpg", "after": "pics/dad-after.jpg", "caption": "He sits still, and his purple hoof no longer pokes out of his door" }],
-  "links": [{ "label": "The mountain road: tap Dad", "hash": "#/world/thailand/nan-trip/drive?road=valley&weather=sun" }],
-  "scenes": [{ "label": "The mountain road", "hash": "#/world/thailand/nan-trip/drive?road=valley&weather=sun" }]
-}
