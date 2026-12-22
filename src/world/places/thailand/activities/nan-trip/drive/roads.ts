@@ -289,6 +289,19 @@ export function driveClearings(r: NanRoad) {
       const at = r.road.locate((car.x + l.x) / 2 + Math.sin(yaw) * k, (car.z + l.z) / 2 + Math.cos(yaw) * k)
       clear.push({ s: at.s, lat: at.lat, r: 8 })
     }
+    // (And under its swing there, from behind the Pajero round to that spot: only low plants, or it flies through a
+    // crown and the screen goes dark green. Nearer in with the iPad sideways, further out upright.)
+    const c = { x: (car.x + l.x) / 2, z: (car.z + l.z) / 2 }
+    const back = r.road.spotAt(r.road.length - 40, 0)
+    const from = Math.atan2(back.x - c.x, back.z - c.z)
+    const turn = Math.atan2(Math.sin(yaw - from), Math.cos(yaw - from))
+    const N = Math.ceil(Math.abs(turn) / 0.2)
+    for (let i = 0; i <= N; i++)
+      for (const k of [23, 31, 39]) {
+        const a = from + (turn * i) / N
+        const at = r.road.locate(c.x + Math.sin(a) * k, c.z + Math.cos(a) * k)
+        clear.push({ s: at.s, lat: at.lat, r: 9, low: 3.5 })
+      }
   }
   return clear
 }

@@ -17,7 +17,7 @@ import { bake, merge, P, solid, type V3 } from '../../../../engine3d/geo'
 import { fbm, rng } from '../../../../engine3d/noise'
 import { PAL, toon } from '../../../../engine3d/toon'
 import { buildRidges } from './far'
-import { buildForest, type Clear } from './forest'
+import { buildForest, type Clear, type Low } from './forest'
 import { LAND, landed, LandSheet, landToon } from './land'
 import { buildPaddies } from './paddies'
 import { Road, type RoadPoint } from './road'
@@ -349,6 +349,8 @@ export interface ClearSpot {
   s: number
   lat: number
   r: number
+  /** Not cleared, only kept low: no plant's top higher than this above the road (a camera passes over; the Nan look). */
+  low?: number
 }
 
 export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: ClearSpot[] = []): RoadScene {
@@ -425,7 +427,11 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
   const b = drawn.bounds(150)
   if (look.jungle) {
     // ---- The Nan look: villages, power poles, kilometer stones, the forest, the far ridges ----
-    const clears: Clear[] = clear.map((c) => {
+    const lows: Low[] = clear.filter((c) => c.low !== undefined).map((c) => {
+      const p = drawn.spotAt(c.s + s0, c.lat)
+      return { x: p.x, z: p.z, r: c.r, top: p.y + c.low! }
+    })
+    const clears: Clear[] = clear.filter((c) => c.low === undefined).map((c) => {
       const p = drawn.spotAt(c.s + s0, c.lat)
       return { x: p.x, z: p.z, r: c.r }
     })
@@ -450,7 +456,7 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       root.add(lane.root)
       clears.push(...lane.clears)
     } else root.add(roadside(drawn, field, railed, s0, clears, bag))
-    root.add(buildForest(drawn, field, look, clears, [s0, s0 + road.length], bunds, bag))
+    root.add(buildForest(drawn, field, look, clears, [s0, s0 + road.length], bunds, bag, lows))
     root.add(buildRidges(b, drawn.bounds().y0, look.seed, bag, look.lane))
   } else {
     // ---- Trees on the hills (not on the road, the paddies or in the river) ----

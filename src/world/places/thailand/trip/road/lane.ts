@@ -146,9 +146,13 @@ export function buildLane(road: Road, field: HeightField, s0: number, seed: numb
       shrub(s, lat + (rand() - 0.5) * 0.3, size * (0.8 + rand() * 0.4), bloom)
       shrub(s + 0.6, lat + side * (0.9 + rand() * 0.5), size * (1 + rand() * 0.45), bloom)
     }
-    for (let s = from; s < to; s += 3) {
-      const p = spot(s + 1.5, lat + side * 0.5)
-      const strip = box('hedge', p.x, p.z, 0.9, 1.5, p.y - 0.5, p.y + size * 1.5, p.heading)
+    // (Solid as far as the leaves reach: a bush is about 1.1 m round at size 1, the front row up to 1.2 times `size`, the
+    // back row 1.45 times and up to 1.4 m further out.)
+    const front = -(0.15 + size * 1.32)
+    const back = 1.4 + size * 1.6
+    for (let s = from - size; s < to + size; s += 3) {
+      const p = spot(s + 1.5, lat + (side * (front + back)) / 2)
+      const strip = box('hedge', p.x, p.z, (back - front) / 2, 1.5, p.y - 0.5, p.y + size * 1.5, p.heading)
       bag.collisions.add(strip)
     }
   }

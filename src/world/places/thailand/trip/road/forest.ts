@@ -24,6 +24,13 @@ export interface Clear {
   r: number
   across?: { tx: number; tz: number; w: number }
 }
+/** Where a camera passes over: plants grow, but nothing taller than `top` (world Y). */
+export interface Low {
+  x: number
+  z: number
+  r: number
+  top: number
+}
 
 type KindId = keyof NanKinds
 const WET = new Color('#24482F')
@@ -32,7 +39,7 @@ const WET = new Color('#24482F')
 const TILE = 160
 /** `span`: the part of the road she drives (s from, to); past it (the road running on) only the simple canopy. `bunds`:
  *  where a palm may stand among the rice fields (paddies.ts). */
-export function buildForest(road: Road, field: HeightField, look: RoadLook, clears: Clear[], span: [number, number], bunds: [number, number][], bag: Bag): Group {
+export function buildForest(road: Road, field: HeightField, look: RoadLook, clears: Clear[], span: [number, number], bunds: [number, number][], bag: Bag, lows: Low[] = []): Group {
   const rand = rng(look.seed * 97 + 13)
   const K: Record<KindId, PlantKind> = nanKinds()
   const half = road.half
@@ -46,6 +53,7 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
   const plant = (id: KindId, x: number, z: number, k: number, cap = Infinity, color?: string) => {
     const kind = K[id]
     const y = field.at(x, z)
+    if (id !== 'fern' && id !== 'shrub') for (const l of lows) if (Math.hypot(x - l.x, z - l.z) < l.r) cap = Math.min(cap, l.top)
     if (y + kind.h * k > cap) k = (cap - y) / kind.h
     if (k < 0.5) return false
     const c = new Color(color ?? kind.colors[Math.floor(rand() * kind.colors.length)])
