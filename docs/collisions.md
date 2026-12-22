@@ -8,7 +8,7 @@ space a moving object occupies, including the outside of turns, overhangs and th
 - Each 3D world exposes its active `CollisionWorld`. Use `bag.collisions` or the active floor's NavGrid.
   Use a separate index per set or floor. A cut between locations has no travel in between.
 - Register solid parts alongside the geometry, before merging or instancing. Use meters, +Y up, a stable
-  name, and real dimensions. Use `disc` for an upright cylinder, `box` for a yawed box with half extents,
+  name, and real dimensions: at a car's or a walker's height, only as wide as what's drawn there. Use `disc` for an upright cylinder, `box` for a yawed box with half extents,
   and `ball` for a sphere. A tree normally needs both trunk and crown. A shop needs the awning too.
   Keep registered shapes immutable. Rebuild dynamic blockers when doors or furniture change.
 - Default to all layers. Limit a shape to `WALK`, `DRIVE`, `CAMERA` or `FILM` where the interaction differs.

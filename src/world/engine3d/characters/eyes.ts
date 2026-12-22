@@ -84,6 +84,18 @@ const ROUND_LID: readonly (readonly [number, number])[] = [
   [185, 0],
 ]
 
+/** The vinyl eye's proportions (EyeProps.style 'vinyl'), in eye half-heights like EYE: measured off the eyes baked on Mom's
+ *  first Tripo model. The iris is a little taller than wide and touches the nose's side, so the white is one outer crescent. */
+export const VINYL = {
+  width: 1.01,
+  iris: 0.93,
+  /** The iris's width over its height, and its middle's height. */
+  squash: 0.9,
+  irisAt: 0.02,
+  /** How thick the lid's brown line is at its fullest. */
+  lid: 0.13,
+}
+
 /** Each animal's starting eye (2026-12-10), under a look's own props: the standard was drawn on the fox and the
  *  penguin, and on other heads it read as small dark buttons glancing sideways. So most animals get bigger eyes with the
  *  iris nearer the middle (`irisX`), set where their face has room: the monkey's inside its heart-shaped mask, the
@@ -470,6 +482,19 @@ function fromHsl(h: number, s: number, l: number): RGB {
   return [k(h + 1 / 3) * 255, k(h) * 255, k(h - 1 / 3) * 255]
 }
 
+/** The vinyl eye's lid and lashes: Mom's hair brown, darker. */
+const VINYL_LINE = hex('#54280F')
+const VINYL_LASH = hex('#74401C')
+/** How thick the vinyl eye's lid is round the eye (0° the outer corner, 90° the top, 180° the nose's side). */
+const VINYL_LID: readonly (readonly [number, number])[] = [
+  [-22, 0],
+  [5, 0.55],
+  [40, 0.95],
+  [75, 1],
+  [105, 0.8],
+  [140, 0.3],
+  [175, 0],
+]
 /** The lid line and lashes: a warm, very dark brown (the modelled Kaylee's). */
 const LINE = hex('#2E1A16')
 /** The round eye's lid line: a softer warm brown than LINE (2026-12-11, the user's note: more subtle at the top). */
@@ -601,6 +626,82 @@ function lashStrokes(A: number): Stroke[] {
   const { at } = edgeAt(A, 12)
   const wing = stroke([at[0] + 0.1, at[1] + 0.02], [at[0] - 0.06, at[1] - 0.01], [at[0] - 0.2, at[1] - 0.07], 0.11)
   return [wing, flick(34, 0.19, 0.075, 0.6), flick(56, 0.15, 0.06, 0.5)]
+}
+
+/** The vinyl eye's shapes for some props (EyeProps.style 'vinyl'), in eye half-heights. */
+function vinylShapes(look: EyeLook) {
+  const A = Math.min(1.4, (VINYL.width * look.width) / look.height)
+  const r = Math.min(VINYL.iris * look.iris, 0.97, A / VINYL.squash)
+  return { A, r, squash: VINYL.squash, cx: (A - r * VINYL.squash) * (1 - look.irisX), cy: VINYL.irisAt + look.irisY, tilt: (look.tilt * Math.PI) / 180, reach: reachOf(A, look) }
+}
+
+/** The vinyl eye's lashes: three plump brown ones fanned round the outer top, each curling up to a point. */
+function vinylLashes(A: number): Stroke[] {
+  const lash = (deg: number, dx: number, dy: number, r0: number) => {
+    const { at, out } = edgeAt(A, deg)
+    const base: [number, number] = [at[0] - out[0] * 0.03, at[1] - out[1] * 0.03]
+    return stroke(base, [base[0] + dx * 0.6, base[1] + dy * 0.35], [base[0] + dx, base[1] + dy], r0)
+  }
+  return [lash(27, -0.42, 0.1, 0.15), lash(42, -0.48, 0.3, 0.17), lash(58, -0.4, 0.3, 0.15)]
+}
+
+/** The vinyl eye's picture without its iris (paintEye for EyeProps.style 'vinyl'; lids.ts draws the iris over the white): a
+ *  white shaded lavender beside the iris, a thin brown lid over the top that fades out down the nose's side, and lashes. */
+function paintVinyl(look: EyeLook, size: number): Uint8Array {
+  const out = new Uint8Array(size * size * 4)
+  const { A, r, squash, cx, cy, tilt, reach } = vinylShapes(look)
+  const px = (2 * reach) / size
+  const cov = (d: number) => clamp01(0.5 - d / px)
+  const strokes = look.lashes ? vinylLashes(A) : []
+  const tc = Math.cos(tilt)
+  const ts = Math.sin(tilt)
+  const empty = emptyTest(A, 0.12, strokes, px)
+  for (let j = 0; j < size; j++) {
+    const y0 = ((j + 0.5) / size) * 2 * reach - reach
+    for (let i = 0; i < size; i++) {
+      const x0 = ((i + 0.5) / size) * 2 * reach - reach
+      const x = x0 * tc + y0 * ts
+      const y = y0 * tc - x0 * ts
+      const k = (j * size + i) * 4
+      if (empty(x, y)) {
+        clear(out, k)
+        continue
+      }
+      let c: RGB = VINYL_LINE
+      let a = 0
+      const over = (col: RGB, alpha: number) => {
+        if (alpha <= 0) return
+        const na = alpha + a * (1 - alpha)
+        c = mix(c, col, a <= 0 ? 1 : alpha / na)
+        a = na
+      }
+      for (const st of strokes) {
+        const d = strokeDistance(st, x, y)
+        // (Lighter along the middle, so the three read apart where they meet.)
+        if (d < px) over(mix(VINYL_LINE, VINYL_LASH, smooth(-0.01, -0.07, d)), cov(d))
+      }
+      const dE = ellipse(x, y, 0, 0, A, 1)
+      const deg = (Math.atan2(y, -x / A) * 180) / Math.PI
+      // The lid: a brown band outside the white, fullest over the top.
+      const lid = VINYL.lid * profile(VINYL_LID, deg)
+      if (lid > 0) over(VINYL_LINE, cov(dE - lid) * smooth(0, 0.03, lid))
+      // The white, with a soft fold of shade on the iris's outer side (not below, where a look up would bare it) and under
+      // the lid.
+      const gap = ellipse(x, y, cx, cy, r * squash, r)
+      // (Plain white under the iris: it would tint the shine.)
+      const bare = smooth(-0.06, -0.02, gap)
+      let w = mix(WHITE, LID_SHADE, smooth(0.12, 0, gap) * 0.6 * smooth(-0.15, -0.5, x) * bare)
+      w = mix(w, LID_SHADE, smooth(0.35, 0.95, y) * 0.75 * bare)
+      over(mix(w, EDGE_SHADE, smooth(-0.12, 0, dE) * 0.6 * bare), cov(dE))
+      // The iris's own edge where it meets the face on the nose's side and below.
+      over(VINYL_LINE, cov(Math.abs(dE + 0.012) - 0.02) * smooth(0.05, 0, gap) * smooth(-0.2, 0.25, x) * 0.7)
+      out[k] = Math.round(c[0])
+      out[k + 1] = Math.round(c[1])
+      out[k + 2] = Math.round(c[2])
+      out[k + 3] = Math.round(a * 255)
+    }
+  }
+  return out
 }
 
 /** The round eye's shapes for some props (EyeProps.style 'round'), in eye half-heights. */
@@ -768,6 +869,7 @@ function roundLashes(A: number, lidB: number, count = 3, length = 1): Stroke[] {
  *  `flip`: the right eye's (round eyes are lit from one side, so its picture isn't just the left one's mirrored). */
 export function paintEye(look: EyeLook, size = 512, flip = false, socket = false): Uint8Array {
   if (look.style === 'round') return paintRound(look, size, flip, socket)
+  if (look.style === 'vinyl') return paintVinyl(look, size)
   const out = new Uint8Array(size * size * 4)
   const { A, ia, ib, icx, icy, pupil: [pa, pb], pupilAt: [pcx, pcy], shine: [sx, sy, sr], tilt, reach } = shapes(look)
   const px = (2 * reach) / size
@@ -975,7 +1077,7 @@ const materials = new Map<string, MeshToonMaterial>()
 function socketMaterial(look: EyeLook, size: number) {
   // Both eyes share the same opening. Gaze, pigment, pupil and catchlights
   // are individual uniforms on the curved surfaces (lids.ts).
-  const key = ['socket', look.style, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.hood, look.cheek, look.tilt, look.lashCount ?? 3, look.lashLength ?? 1, look.lidLine ?? 0, look.rim ?? 0, look.lidShow ?? 0]
+  const key = ['socket', look.style, look.lashes ? 1 : 0, look.lid ?? '', look.width, look.height, look.hood, look.cheek, look.tilt, look.lashCount ?? 3, look.lashLength ?? 1, look.lidLine ?? 0, look.rim ?? 0, look.lidShow ?? 0, ...(look.style === 'vinyl' ? [look.iris, look.irisX, look.irisY] : [])]
   return pictureMaterial(key.join('|'), size, () => paintEye(look, size, false, true))
 }
 
@@ -1200,8 +1302,10 @@ const states = new WeakMap<Group, EyeState>()
  *  (Frame.eyeSize), all head-local; `R` the head's radius; `yaw(x)` how the face turns at x. */
 export function addEyes(eyes: Group, look: EyeLook, face: readonly BufferGeometry[], o: { x: number; y: number; size: number; R: number; lift?: number; yaw: (x: number) => number }, bag: Bag, texSize = TEX) {
   const b = o.size * EYE.scale * look.height
-  const { reach, A: width, icx, icy, ia } = shapes(look)
-  const iris = look.style === 'round' ? roundShapes(look) : { cx: icx, cy: icy, r: ia }
+  const { icx, icy, ia, ...painted } = shapes(look)
+  const vinyl = look.style === 'vinyl' ? vinylShapes(look) : null
+  const { reach, A: width } = vinyl ?? painted
+  const iris = vinyl ?? (look.style === 'round' ? roundShapes(look) : { cx: icx, cy: icy, r: ia })
   const x = o.x
   const places: Place[] = [-1, 1].map((s) => ({ x: s * x, y: o.y, yaw: o.yaw(s * x), b, reach }))
   const lift = o.lift ?? 0.004 * o.R

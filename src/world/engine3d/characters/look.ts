@@ -9,7 +9,9 @@ export interface EyeProps {
   /** How the eye is drawn: `painted`, the modelled Kaylee's (a big iris pushed toward the nose, white only as an outer
    *  crescent, a thick upper lid line); `round`, a storybook animal's (2026-12-10, from the user's reference pictures: a
    *  big iris tucked under a heavy lid line, white round its sides and a little below, a glossy shaded ball lit from one
-   *  side with a big shine and a glint, sunk into a soft socket). */
+   *  side with a big shine and a glint, sunk into a soft socket); `vinyl`, Mom's (2026-12-22, traced off the eyes baked
+   *  on her first Tripo model: a tall iris right against the nose's side, a soft brown pupil, one shine toward the nose in
+   *  each eye, a thin brown lid and three brown lashes). */
   style: EyeStyle
   /** The iris's color (`#RRGGBB`). */
   color: string
@@ -23,7 +25,7 @@ export interface EyeProps {
   /** Where the iris sits across the eye (0: the standard, its inner edge at the nose's side; 1: in the eye's middle).
    *  More: less cross-eyed, more white shows on the nose's side. */
   irisX: number
-  /** How big the pupil is, as a share of the iris (round eyes only: the painted eye's pupil is a soft shadow). */
+  /** How big the pupil is, as a share of the iris. */
   pupil: number
   /** How far the iris sits up (more) or down (less) in the eye, in eye half-heights (0: where each style puts it: the
    *  painted eye's a touch low, the round eye's a touch high, its top under the lid). */
@@ -55,7 +57,7 @@ export interface EyeProps {
   /** How much of that lid line carries on round the bottom of the eye (round eyes only; 0: the standard's faint lower
    *  line; 1: one outline all the way round). */
   rim?: number
-  /** How big the shine is (round eyes only; 1: the standard's big soft one with a glint; small: one crisp dot, and
+  /** How big the shine is (round and vinyl eyes; 1: the standard's big soft one with a glint; small: one crisp dot, and
    *  the glint fades out). */
   shine?: number
   /** How much the upper lid itself shows (round eyes only; 0: the standard, `hood` just lowers the eye's top edge; 1:
@@ -71,9 +73,9 @@ export interface EyeProps {
   brow?: Partial<BrowProps> | null
 }
 
-/** The two ways an eye is drawn (EyeProps.style). */
-export type EyeStyle = 'painted' | 'round'
-export const EYE_STYLES: readonly EyeStyle[] = ['painted', 'round']
+/** The ways an eye is drawn (EyeProps.style). */
+export type EyeStyle = 'painted' | 'round' | 'vinyl'
+export const EYE_STYLES: readonly EyeStyle[] = ['painted', 'round', 'vinyl']
 
 /** Eyebrow styles: each a starting shape (eyes.ts BROW_STYLE) that the shape props then bend. `soft`: a thin gentle
  *  arc; `line`: a long fine line with a few hairs (the user's elephant picture); `bold`: thick and dark, pointed at

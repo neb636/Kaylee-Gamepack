@@ -1,9 +1,12 @@
-// What a modelled toy's pieces are made of (Dad and the rebuilt Mom): a knitted tee, twill shorts, satin vinyl skin, glossy
+// What a modelled toy's pieces are made of (Dad and Mom): a knitted tee, twill shorts, satin vinyl skin, glossy
 // hooves and horn. The engine's looks shade every toon material alike, so without this a shirt, a hoof and a horn all
 // read as the same matte putty. Here each piece answers the light in its own way, on top of whichever look the scene
 // draws it in (daylight or golden): it only adds to the paint before the light and to the light after it.
 import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshToonMaterial, RepeatWrapping, RGBAFormat, Vector3, Vector4 } from 'three'
 import { toonGradient } from '../../../engine3d/toon'
+
+/** A toy's line of light is drawn this far behind it (meters), so it goes round its outline and not along its creases. */
+export const TOY_GLOW_BIAS = -0.012
 
 export interface Finish {
   /** A broad satin shine toward the sun: how strong, and how wide (lower = wider). */

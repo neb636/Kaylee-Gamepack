@@ -1,10 +1,10 @@
-# Mom's head rebuilt by hand (docs/3d-models.md, "Mom, rebuilt"): smooth pieces traced from the Tripo head, one
+# Mom's head rebuilt by hand (docs/3d-models.md, "Mom"): smooth pieces traced from the Tripo head, one
 # piece per color and no texture, so no edge is ever a row of pixels. Headless, from the repo:
 #
 #   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/mom-head.py
 #
 # Reads art/source/models/mom/mom-rig.blend (the shape to trace; it isn't changed) and writes mom-head.blend beside it
-# and the lab's src/world/places/thailand/characters/models/mom-head.glb. The colors are in characters/mom-rebuilt.ts.
+# and src/world/places/thailand/characters/models/mom-head.glb. The colors are in characters/mom-model.ts.
 #
 # How: her face is one smooth surface fitted through the old face, leaving out the eyes, nose and brows (like Dad's). Her
 # hair stands well off her head, so it is traced as a solid instead: how far every point round it is from the old hair,
@@ -164,19 +164,19 @@ piece('nape', P, f[shown & side], BROWN, HEAD, N)
 print('@@ cheek, from the head pivot:', (C + (d := on_skull(0.121, 0.613))[0] * skull(d)[0] - NECK).round(4))
 
 # Her hair, without the inside that lies in her head.
-v, f, n = surface(hair, LOW + 0.0101, LOW + 0.005 * (SIZE - 1) - 0.0101, 0.0072)
+v, f, n = surface(hair, LOW + 0.0101, LOW + 0.005 * (SIZE - 1) - 0.0101, 0.0085)
 r = np.linalg.norm(v - C, axis=1)
 piece('hair', v, f[(r - skull(unit(v - C)))[f].max(1) > -0.006], BROWN, HEAD, n)
 
-v, f, n = surface(nape_curls, KNOBS[0] + 0.0101, KNOBS[0] + 0.005 * (KNOBS[1] - 1) - 0.0101, 0.0062)
+v, f, n = surface(nape_curls, KNOBS[0] + 0.0101, KNOBS[0] + 0.005 * (KNOBS[1] - 1) - 0.0101, 0.0085)
 piece('nape_curls', v, f, BROWN, HEAD, n)
 
 # The bun: a pleated puff on a roll.
 lean = np.array([[1, 0, 0], [0, math.cos(BUN['lean']), -math.sin(BUN['lean'])], [0, math.sin(BUN['lean']), math.cos(BUN['lean'])]])
-a = around(BUN['pleats'] * 10)
+a = around(BUN['pleats'] * 8)
 gather = (1 - np.abs(np.sin(BUN['pleats'] * a / 2))) ** 1.7
 rows = []
-for b in np.linspace(0, math.pi, 41):
+for b in np.linspace(0, math.pi, 25):
     # (The pleats run out toward the top, where the hair is smooth.)
     deep = BUN['deep'] * math.sin(b) ** 0.7 * min(1, (b / 1.35) ** 2.2)
     s, c = math.sin(b) ** 0.86, math.copysign(abs(math.cos(b)) ** 0.92, math.cos(b))
@@ -185,7 +185,7 @@ for b in np.linspace(0, math.pi, 41):
 v, f = grid(np.array(rows), True)
 f = np.where(f < len(a), 0, np.where(f >= len(v) - len(a), len(v) - 1, f))
 piece('bun', v @ lean + BUN['at'], f, BROWN, HEAD)
-a, b = around(72), around(28)
+a, b = around(48), around(14)
 t = BAND['thick']
 rows = np.array([np.stack([(BAND['wide'] + t * math.cos(k)) * np.sin(a), -(BAND['wide'] + t * math.cos(k)) * np.cos(a), -BAND['below'] + t * math.sin(k) * np.ones(len(a))], 1) for k in [*b, 0]])
 v, f = grid(rows, True)
@@ -193,17 +193,17 @@ piece('bun_band', v @ lean + BUN['at'], f, BROWN, HEAD, unit(v - np.stack([BAND[
 
 # The ears.
 at = lambda deg, r: (EAR_AT[0] + r * math.sin(math.radians(deg)), EAR_AT[1] + r * math.cos(math.radians(deg)))
-rows, hollow = ear([(at(k, r), back, front, (*at(k, r - EAR_RIM), dish)) for k, r, back, front, dish in EAR], EAR_BACK, EAR_AT, EAR_DIP)
+rows, hollow = ear([(at(k, r), back, front, (*at(k, r - EAR_RIM), dish)) for k, r, back, front, dish in EAR], EAR_BACK, EAR_AT, EAR_DIP, light=True)
 both('ears', *grid(rows, True), CREAM)
 both('ears_in', *grid(hollow, True), PEACH, forward=True)
 
 # The horn.
-piece('horn', *horn(HORN, HORN_WIDE), GOLD, HEAD)
+piece('horn', *horn(HORN, HORN_WIDE, rows=10, cols=32), GOLD, HEAD)
 
 for s, name in ((-1, 'brow_L'), (1, 'brow_R')):
-    piece(name, *brow(C, skull, BROWS, s), BROW, HEAD)
+    piece(name, *brow(C, skull, BROWS, s, light=True), BROW, HEAD)
 d = on_skull(0, NOSE['z'])
-v, f = ico(4)
+v, f = ico(3)
 piece('nose', nose(v, (C + d * skull(d)[:, None])[0] + [0, 0.002, 0], NOSE['wide'], NOSE['tall'], NOSE['deep']), f, ROSE, HEAD)
 
 save('mom', 'mom-head')
