@@ -48,13 +48,14 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 <audio controls preload="metadata" src="table-read/world-shelf.mp3"></audio>
 <p><a href="table-read/world-shelf.html">Read along: who says what, and when</a></p></div>
 
-<h2>Your call</h2><ol><li><p>Keep the drawn pictures on the covers, or show the real 3D characters?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Is it fine that the &quot;Let's play&quot; screen is gone, so the app opens straight on the games?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/885">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<h2>Your call</h2><ol><li><p>Should the globe, passport and coloring book get a last row of pictures here? Without the dock, nothing on the home screen opens them.</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>Keep the drawn pictures on the covers, or show the real 3D characters?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li>
+<li><p>Is it fine that the &quot;Let's play&quot; screen is gone, so the app opens straight on the games?</p><textarea rows="2" data-q="2" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/885">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world">Open the new home screen</a> <a class="pill" href="../#/world?view=map">The globe</a></p>
 </main>
 <script>
-const qs=["Keep the drawn pictures on the covers, or show the real 3D characters?","Is it fine that the \"Let's play\" screen is gone, so the app opens straight on the games?"],titles=[]
+const qs=["Should the globe, passport and coloring book get a last row of pictures here? Without the dock, nothing on the home screen opens them.","Keep the drawn pictures on the covers, or show the real 3D characters?","Is it fine that the \"Let's play\" screen is gone, so the app opens straight on the games?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
