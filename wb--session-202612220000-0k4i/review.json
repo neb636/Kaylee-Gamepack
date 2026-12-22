@@ -4,8 +4,7 @@
   "kaylee": "The app opens on big pictures of her games. One tap and she's playing: the one she left off, her favorites, or something new.",
   "questions": [
     "Keep the drawn pictures on the covers, or show the real 3D characters?",
-    "Is it fine that the \"Let's play\" screen is gone, so the app opens straight on the games?",
-    "The bottom bar is gone from the home screen, so nothing there opens the globe, passport, coloring, all the puzzles or all the movies. Add them as a last row of cards, or leave them out?"
+    "Is it fine that the \"Let's play\" screen is gone, so the app opens straight on the games?"
   ],
   "tableReads": [
     [
@@ -27,7 +26,7 @@
       "hash": "#/world"
     },
     {
-      "label": "The globe (it keeps the bottom bar)",
+      "label": "The globe",
       "hash": "#/world?view=map"
     }
   ],
