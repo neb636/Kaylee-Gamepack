@@ -431,7 +431,7 @@ export const screens = [
   // itself, a bit slower, with no finger down).
   { name: 'nan-cup-grid', hash: '#/world/thailand/nan-trip/race', reset: true, wait: 4500 },
   { name: 'nan-cup-race', hash: '#/world/thailand/nan-trip/race?result=lose', reset: true, wait: 14000 },
-  // Greybox 2: the Rice Steps (the terraces, the first puddles) and the Cloud Top Climb (a blossom shower), a few seconds
+  // Greybox 2: the Rice Steps (the terraces) and the Cloud Top Climb (a blossom shower), a few seconds
   // in. (In the cloud and the waterfall are qa-motion's nan-cloud and nan-splash.)
   { name: 'nan-cup-steps', hash: '#/world/thailand/nan-trip/race?track=steps', reset: true, wait: 14000 },
   { name: 'nan-cup-cloud', hash: '#/world/thailand/nan-trip/race?track=cloud', reset: true, wait: 14000 },
@@ -895,7 +895,7 @@ export const pacing = [
   // auto-player's taps are honks and pokes (the rivals, the mushrooms) all the way to the line; the finger-held run is
   // qa-motion's nan-kart.
   { name: 'thailand nan: the cup race', id: 'nan-cup', hash: '#/world/thailand/nan-trip/race', reset: true },
-  // Greybox 2's tracks: racing on by itself it drives through the puddles and the waterfall (the rice steps), the
+  // Greybox 2's tracks: racing on by itself it drives through the waterfall (the rice steps), the
   // blossom showers and under the lanterns (the cloud), so the auto-player sees each trick.
   { name: 'thailand nan: the cup race, rice steps', id: 'nan-cup-steps', hash: '#/world/thailand/nan-trip/race?track=steps', reset: true },
   { name: 'thailand nan: the cup race, cloud top', id: 'nan-cup-cloud', hash: '#/world/thailand/nan-trip/race?track=cloud', reset: true },
@@ -1994,8 +1994,8 @@ motion.push(
   },
 )
 
-// The Nan Mountain Cup, greybox 2: each new track's trick. On the rice steps (nan-splash) racing on by itself through
-// the first puddles (it steers into them): the splash, the mud on the kart. On the climb (nan-cloud) from just below the
+// The Nan Mountain Cup, greybox 2: each new track's trick. On the rice steps (nan-splash) through the
+// waterfall's stream near the end: the splash and the burst of speed. On the climb (nan-cloud) from just below the
 // cloud: the white closing in and the lanterns lighting up one by one as it drives under them.
 motion.push(
   {
@@ -2003,11 +2003,12 @@ motion.push(
     seconds: 8,
     setup: async (page, base) => {
       await page.goto(`${base}#/world/thailand/nan-trip/race?track=steps`)
-      await page.waitForFunction(() => window.__thaiNanQA?.().racers?.kaylee.progress > 50, null, { timeout: 60000 })
+      await raceTo(page, () => window.__thaiNanQA().racers?.kaylee.progress > 930, 300000)
     },
     act: async (page) => {
-      await page.waitForFunction(() => window.__thaiNanQA().splashes > 1, null, { timeout: 12000 }).catch(() => {})
+      await raceTo(page, () => window.__thaiNanQA().washes > 0, 12000, false)
       await page.waitForTimeout(1500)
+      await page.mouse.up()
     },
   },
   {

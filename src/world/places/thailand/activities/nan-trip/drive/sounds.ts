@@ -1,5 +1,5 @@
 // The mountain road's sounds: the Pajero's engine, the scooters, tuk-tuks and songthaews going by, the other drivers'
-// toots, the animals, the guard rail's boing, the wipers, the rain on the roof and the tyres in the wet, the puddles,
+// toots, the animals, the guard rail's boing, the wipers, the rain on the roof and the tyres in the wet,
 // the nodding elephant's squeak, the tyres squealing round a sharp swerve, and the countryside outside. Recorded clips
 // (sfx/, ElevenLabs) with the synthesized ones (the world kit's tone/noise) as their fallbacks. (The voices are
 // lines.ts L.nan.drive.)
@@ -49,11 +49,6 @@ const synth = {
   },
   /** Tyres hissing on the wet road. */
   hiss: (k = 1) => noise(0.5, 0.018 * k, 'highpass', 2500, 2000, 0, 1),
-  /** Through a puddle: splosh. */
-  puddle: () => {
-    noise(0.35, 0.09, 'lowpass', 1600, 400, 0, 0.6)
-    tone(320, 160, 0.18, 0.04, 'sine', 0.02)
-  },
   /** The little elephant toy: a squeaky trumpet. */
   squeak: () => {
     tone(740, 1180, 0.14, 0.06, 'triangle')
@@ -92,7 +87,6 @@ export const roadSfx = {
     if (!playClip(nanClip(dry ? 'drive-wiper-dry' : 'drive-wiper'), { vol: 0.45 })) synth.wiper(dry)
   },
   hiss: held(nanClip('drive-wet-tyres'), synth.hiss, (k = 1) => ({ vol: 0.35 * k, rate: 0.9 + 0.2 * k }), { linger: 0.6 }),
-  puddle: clip(nanClip('drive-puddle'), synth.puddle, { vol: 0.75 }),
   squeak: clip(nanClip('drive-squeak'), synth.squeak, { vol: 0.6 }),
 }
 

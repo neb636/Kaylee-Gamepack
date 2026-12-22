@@ -1,5 +1,4 @@
-// Local macOS helper. Secrets travel through the controlling terminal (set), stdin
-// (import) or a dedicated pipe (read). No key material on argv, stdout or stderr.
+// Set via the controlling terminal and read via a dedicated pipe. No keys on argv, stdout or stderr.
 import Foundation
 import Security
 
@@ -10,7 +9,6 @@ func fail(_ message: String) -> Never {
 
 func check(_ status: OSStatus) {
     if status == errSecItemNotFound { exit(2) }
-    if status == errSecDuplicateItem { exit(3) }
     if status != errSecSuccess {
         fail("Keychain refused the operation (\(status)). Check access and unlock your login keychain.")
     }
@@ -32,16 +30,11 @@ var query = item
 query[kSecMatchSearchList] = [chain]
 
 func newValue() -> Data {
-    let value: Data
-    if action == "set" {
-        var bytes = [CChar](repeating: 0, count: 4097)
-        guard readpassphrase("New \(name) (hidden): ", &bytes, bytes.count, RPP_REQUIRE_TTY) != nil else {
-            fail("Run set in an interactive terminal.")
-        }
-        value = Data(bytes: bytes, count: bytes.prefix { $0 != 0 }.count)
-    } else {
-        value = FileHandle.standardInput.readDataToEndOfFile()
+    var bytes = [CChar](repeating: 0, count: 4097)
+    guard readpassphrase("New \(name) (hidden): ", &bytes, bytes.count, RPP_REQUIRE_TTY) != nil else {
+        fail("Run set in an interactive terminal.")
     }
+    let value = Data(bytes: bytes, count: bytes.prefix { $0 != 0 }.count)
     guard (1...4095).contains(value.count), value.allSatisfy({ (33...126).contains($0) }) else {
         fail("Expected a nonempty single key without spaces.")
     }
@@ -66,7 +59,7 @@ case "read":
     check(SecItemCopyMatching(query as CFDictionary, &result))
     guard let data = result as? Data else { fail("Missing credential data.") }
     try FileHandle(fileDescriptor: 3).write(contentsOf: data)
-case "set", "import":
+case "set":
     let data = newValue()
     var addition = item
     addition[kSecUseKeychain] = chain
@@ -81,7 +74,7 @@ case "set", "import":
         addition[kSecAttrAccess] = acl
     }
     let status = SecItemAdd(addition as CFDictionary, nil)
-    if status == errSecDuplicateItem && action == "set" {
+    if status == errSecDuplicateItem {
         check(SecItemUpdate(query as CFDictionary, [kSecValueData: data] as CFDictionary))
     } else {
         check(status)

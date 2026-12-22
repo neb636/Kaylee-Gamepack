@@ -100,7 +100,7 @@ export function landToon() {
             c *= mix( 0.9, 1.07, smoothstep( 0.3, 0.7, d.r ) );
           } else {
             // Cast concrete, years old: stones showing through, a joint down the middle and one across every 6 m, cracks,
-            // red mud washed in at the edges, and the last rain still dark in the low places.
+            // and red mud washed in at the edges. (Dry: no standing water on it.)
             float lat = abs( u );
             float slab = fract( sin( dot( vec2( floor( v / 6.0 ), step( 0.0, u ) ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
             c *= mix( 0.84, 1.14, a.g ) * mix( 0.88, 1.08, b.g );
@@ -114,13 +114,6 @@ export function landToon() {
             }
             c *= 1.0 - 0.2 * ( 1.0 - smoothstep( 0.005, 0.028, b.b ) ) * smoothstep( 0.55, 0.75, b.g );
             c = mix( c, vec3( 0.25, 0.155, 0.10 ) * mix( 0.8, 1.2, a.g ), 0.6 * mud );
-            // (It lies along the edges, where the road is lowest, hardly ever in the lane.)
-            float low = b.r * 0.6 + d.g * 0.4 + ( kind == 6 ? mix( -0.13, 0.05, smoothstep( 2.2, 3.7, lat ) ) : mix( 0.05, -0.12, smoothstep( 0.6, 2.6, u ) ) ) + ( a.r - 0.5 ) * 0.03;
-            float wet = smoothstep( 0.44, 0.64, low );
-            float pool = smoothstep( 0.66, 0.70, low );
-            c *= 1.0 - 0.32 * wet;
-            float glance = pow( 1.0 - saturate( dot( normalize( vNormal ), normalize( vViewPosition ) ) ), 1.5 );
-            c = mix( c, vec3( 0.36, 0.42, 0.45 ), wet * 0.15 * glance + pool * saturate( 0.15 + glance * 0.7 ) );
           }
           diffuseColor.rgb = c;
         }`,

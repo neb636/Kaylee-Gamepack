@@ -8,9 +8,8 @@
 //   ~800 m from the start line to the finish (about 60-80 s). Its trick: giant pink mushrooms. Drive over one and she
 //   goes *boing* up into the air, where more coins hang.
 // - 🌾 the Rice Steps Rally (Grandma Taeng's home track, greybox 2): down the terraces at Sapan, zig-zagging from step to
-//   step, ~1100 m down to the river. Its trick: puddles in the flooded corners. Drive through one and it splashes and
-//   muddies the kart (muddier is a little faster); near the end, a little waterfall runs across the road and washes it
-//   clean (with a burst of speed).
+//   step, ~1100 m down to the river. Its trick: near the end, a little waterfall runs across the road, and
+//   driving through it is a big splash and a burst of speed.
 // - ☁️ the Cloud Top Climb (Pao's home track, greybox 2): up Doi Phu Kha's hairpins, the tightest of the three, ~1180 m
 //   to the summit. Its trick: the cloud. Halfway up everything turns white and a line of glowing lanterns shows the way
 //   (each one she drives under chimes); out the top, sunshine over a sea of clouds. Pink Chomphu Phu Kha blossoms fall
@@ -35,14 +34,6 @@ export interface Mushroom {
   lat: number
   r: number
   big?: boolean
-}
-
-/** A puddle in a flooded corner (the rice steps): its middle and radius across (meters; it's half as long again
- *  along the road). */
-export interface Puddle {
-  s: number
-  lat: number
-  r: number
 }
 
 /** A shower of Chomphu Phu Kha blossoms falling across the road (the cloud): its middle along the road, and the side its
@@ -76,7 +67,6 @@ export interface TrackDef {
   coins: { f: number; lat: number; n: number }[]
   pads: { f: number; lat: number }[]
   mushrooms: (Omit<Mushroom, 's'> & { f: number })[]
-  puddles?: (Omit<Puddle, 's'> & { f: number })[]
   /** Where a waterfall's stream runs across the road (the rice steps), and the side the waterfall is on. */
   waterfall?: { f: number; side: number }
   /** The cloud the road climbs through (heights in meters): white inside, lanterns showing the way. */
@@ -184,21 +174,6 @@ const STEPS: TrackDef = {
     { f: 0.95, lat: 0 },
   ],
   mushrooms: [],
-  // In the flooded corners, more on the inside of the bends (the short way round is the splashy way).
-  puddles: [
-    { f: 0.07, lat: 2.6, r: 1.6 },
-    { f: 0.14, lat: -2.2, r: 1.8 },
-    { f: 0.19, lat: -0.8, r: 2 },
-    { f: 0.24, lat: 1.5, r: 2.2 },
-    { f: 0.3, lat: -2.8, r: 1.6 },
-    { f: 0.4, lat: 2.4, r: 2 },
-    { f: 0.48, lat: -2, r: 1.8 },
-    { f: 0.57, lat: 0, r: 2.4 },
-    { f: 0.66, lat: 2.6, r: 1.6 },
-    { f: 0.73, lat: -2.4, r: 2 },
-    { f: 0.79, lat: 1.8, r: 1.8 },
-    { f: 0.84, lat: -2, r: 2 },
-  ],
   waterfall: { f: 0.89, side: 1 },
   deck: { f: 0.1 },
   ducks: { f: 0.215, side: -1 },
@@ -269,7 +244,6 @@ export class Track {
   readonly coins: CoinLine[]
   readonly pads: { s: number; lat: number }[]
   readonly mushrooms: Mushroom[]
-  readonly puddles: Puddle[]
   /** The waterfall's stream across the road (meters along), or none. */
   readonly stream: { s: number; side: number } | null
   readonly showers: Shower[]
@@ -295,7 +269,6 @@ export class Track {
     const air = this.mushrooms.map((m): CoinLine => ({ s: m.s + 1, lat: m.lat, n: m.big ? 5 : 4, air: true, arc: m.big ? 3.2 : 1.7 }))
     this.coins = [...def.coins.map((c) => ({ s: s(c.f), lat: c.lat, n: c.n })), ...air]
     this.pads = def.pads.map((p) => ({ s: s(p.f), lat: p.lat }))
-    this.puddles = (def.puddles ?? []).map((p) => ({ ...p, s: s(p.f) }))
     this.stream = def.waterfall ? { s: s(def.waterfall.f), side: def.waterfall.side } : null
     this.showers = (def.showers ?? []).map((w) => ({ s: s(w.f), side: w.side }))
     this.lanterns = []
@@ -349,11 +322,6 @@ export class Track {
   place: Place = (s, lat) => {
     const p = this.road.sampleAt(s)
     return { x: p.x + p.lx * lat, y: p.y, z: p.z + p.lz * lat, heading: Math.atan2(p.tx, p.tz), grade: p.grade }
-  }
-
-  /** The puddle under (s, lat), if any. */
-  puddleAt(s: number, lat: number) {
-    return this.puddles.find((p) => ((p.s - s) / 1.5) ** 2 + (p.lat - lat) ** 2 < p.r * p.r)
   }
 
   /** In the waterfall's stream (anywhere across the road). */

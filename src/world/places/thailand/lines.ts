@@ -787,7 +787,6 @@ export const L = {
       count: ['Sahm.', 'Song.', 'Neung.', 'Go.'],
       // Sparkle, the first time each track's trick happens this visit.
       boing: 'Boing. A bouncy mushroom.',
-      mud: 'Splash. Mud makes you fast.',
       cloud: 'Follow the lanterns.',
       // Sparkle, after a while with her finger off the road.
       hint: onDevice('Hold your finger on the road.', 'Click and hold on the road.'),
