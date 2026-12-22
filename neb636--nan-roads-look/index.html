@@ -38,7 +38,7 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
 <h1>Nan: the drive into town, rebuilt from your photos</h1>
-<p class="kaylee">The drive into town is your photos now: wavy tin shop awnings on wet concrete, the wall and the rainbow fence, the pink house, the turquoise and timber house, power lines, dark hills in cloud. Before on the left, after on the right. Same steering.</p>
+<p class="kaylee">The drive into town is your photos now: wavy tin shop awnings on wet concrete, the wall and the rainbow fence, the pink house, the turquoise and timber house, power lines, dark hills in cloud. Before on the left, after on the right. Same steering. New since you last looked: the waterfall on the sky road is gone, and forest grows there instead.</p>
 
 <h2>Watch</h2><figure><video src="reel/nan-town.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Into Nan town: before (left), now (right) · 15 s</figcaption></figure>
@@ -46,16 +46,16 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 
 
 <h2>Your call</h2><ol><li><p>Does it feel like Nan now?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Should the rice, sky and number 3 roads get these houses and this sky too?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/887">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<li><p>Should the rice, sky and number 3 roads get these houses and this sky too?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 <h2>New vs live</h2><p class="meta">Play a scene for 5 seconds or more, with some dragging and tapping, then come back: how it ran shows here. Live is optional.</p>
 <div class="card scene" data-hash="#/world/thailand/nan-trip/drive?road=city&amp;to=cup&amp;weather=cloud&amp;packed=teddy,raincoat,boots,umbrella"><h3>The town</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/nan-trip/drive?road=city&amp;to=cup&amp;weather=cloud&amp;packed=teddy,raincoat,boots,umbrella">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=887#/world/thailand/nan-trip/drive?road=city&amp;to=cup&amp;weather=cloud&amp;packed=teddy,raincoat,boots,umbrella">Play live<b class="fps" data-side="live"></b></a></div>
+<div class="two"><a class="pill" href="../#/world/thailand/nan-trip/drive?road=city&amp;to=cup&amp;weather=cloud&amp;packed=teddy,raincoat,boots,umbrella">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=0#/world/thailand/nan-trip/drive?road=city&amp;to=cup&amp;weather=cloud&amp;packed=teddy,raincoat,boots,umbrella">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div>
 <div class="card scene" data-hash="#/world/thailand/nan-trip/drive?road=valley&amp;to=mushrooms&amp;weather=sun&amp;packed=teddy,raincoat,boots,umbrella"><h3>The rice valley</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/nan-trip/drive?road=valley&amp;to=mushrooms&amp;weather=sun&amp;packed=teddy,raincoat,boots,umbrella">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=887#/world/thailand/nan-trip/drive?road=valley&amp;to=mushrooms&amp;weather=sun&amp;packed=teddy,raincoat,boots,umbrella">Play live<b class="fps" data-side="live"></b></a></div>
+<div class="two"><a class="pill" href="../#/world/thailand/nan-trip/drive?road=valley&amp;to=mushrooms&amp;weather=sun&amp;packed=teddy,raincoat,boots,umbrella">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=0#/world/thailand/nan-trip/drive?road=valley&amp;to=mushrooms&amp;weather=sun&amp;packed=teddy,raincoat,boots,umbrella">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div>
 <div class="card scene" data-hash="#/world/thailand/nan-trip/drive?road=sky&amp;to=salt&amp;weather=cloud&amp;packed=teddy,raincoat,boots,umbrella"><h3>The sky road</h3>
-<div class="two"><a class="pill" href="../#/world/thailand/nan-trip/drive?road=sky&amp;to=salt&amp;weather=cloud&amp;packed=teddy,raincoat,boots,umbrella">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=887#/world/thailand/nan-trip/drive?road=sky&amp;to=salt&amp;weather=cloud&amp;packed=teddy,raincoat,boots,umbrella">Play live<b class="fps" data-side="live"></b></a></div>
+<div class="two"><a class="pill" href="../#/world/thailand/nan-trip/drive?road=sky&amp;to=salt&amp;weather=cloud&amp;packed=teddy,raincoat,boots,umbrella">Play new<b class="fps" data-side="pr"></b></a><a class="pill" href="../../../?review=0#/world/thailand/nan-trip/drive?road=sky&amp;to=salt&amp;weather=cloud&amp;packed=teddy,raincoat,boots,umbrella">Play live<b class="fps" data-side="live"></b></a></div>
 <p class="meta say"></p></div>
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/thailand/nan-trip/drive?road=city">Drive into town</a> <a class="pill" href="../#/world/thailand/nan-trip/drive?road=city&amp;weather=rain">The same in the rain</a></p>
 </main>
@@ -120,7 +120,7 @@ document.getElementById('copy')?.addEventListener('click',async()=>{
 }
 let commit=''
 const fill=()=>{let all=[];try{const v=JSON.parse(localStorage.getItem('gamepack.perf')||'[]');if(Array.isArray(v))all=v}catch{}
-  document.querySelectorAll('.scene').forEach(c=>{const r=compareScene(all,c.dataset.hash,"pr-887",commit)
+  document.querySelectorAll('.scene').forEach(c=>{const r=compareScene(all,c.dataset.hash,"pr-0",commit)
     for(const side of ['pr','live']){const b=c.querySelector('[data-side='+side+']');if(b)b.textContent=r[side]?Math.round(r[side].fps)+' fps':''}
     const old=r.live&&Date.now()-r.live.at>864e5?' (live from '+new Date(r.live.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})+')':''
     const p=c.querySelector('.say');p.textContent=r.say?r.say[0].toUpperCase()+r.say.slice(1)+old:'';p.classList.toggle('warn',r.worse)})}
