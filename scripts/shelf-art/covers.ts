@@ -2,7 +2,6 @@
 // Keys are the cards' (src/world/cards.ts). `node scripts/shelf-art.mjs <key>` shoots them again.
 import { Group, Vector3 } from 'three'
 import { merge, P, solid } from '../../src/world/engine3d/geo'
-import { PAL } from '../../src/world/engine3d/toon'
 import { Canoe } from '../../src/world/places/canada/activities/canoe/boat'
 import { makeDuck } from '../../src/world/places/canada/activities/bath/props'
 import { Rider } from '../../src/world/places/canada/activities/bike/rider'
@@ -22,10 +21,7 @@ import { Monkey } from '../../src/world/places/thailand/activities/mall-trip/gam
 import { buildSlice } from '../../src/world/places/thailand/activities/mall-trip/pizza/share'
 import { buildBasket, ShroomKit } from '../../src/world/places/thailand/activities/nan-trip/mushrooms/shroom'
 import { lungNgob, sheaf } from '../../src/world/places/thailand/activities/nan-trip/rice/farm'
-import { parrotfishModel } from '../../src/world/places/thailand/activities/samet-trip/book/models'
-import { buildSki, lifeJacket } from '../../src/world/places/thailand/activities/samet-trip/jetski/ski'
-import { beachBall, mouldModel, towerModel, umbrella } from '../../src/world/places/thailand/activities/samet-trip/sandcastle/props'
-import { mask } from '../../src/world/places/thailand/activities/samet-trip/snorkel/reef'
+import { beachBall, umbrella } from '../../src/world/places/thailand/activities/samet-trip/sandcastle/props'
 import { buildItem as packed } from '../../src/world/places/thailand/trip/props'
 import { buildLongtail } from '../../src/world/places/thailand/trip/vehicles/longtail'
 import { buildPajero } from '../../src/world/places/thailand/trip/vehicles/pajero'
@@ -220,52 +216,6 @@ export const COVERS: Record<string, (s: Stage) => void> = {
     s.kaylee({ wear: ['sunhat', 'sunglasses', 'floaties'], yaw: -8, gesture: 'cheer' })
     s.add(umbrella(s.bag).root, { at: [0.34, 0, -0.6], tip: [8, 0, -14], scale: 0.72 })
     s.add(beachBall(s.bag).root, { at: [0.56, 0, 0.35], tip: [20, 0, 30], scale: 0.9 })
-  },
-  'thailand/jetski': (s) => {
-    const ski = buildSki(s.bag)
-    s.add(ski.root, { tip: [-16, 0, 0] })
-    const k = s.kaylee({ gesture: 'tiller', mouth: 0.9, wind: 1 })
-    k.rig.body.add(lifeJacket(s.bag, 0.22, 0.4, 0.3, PAL.hotpink))
-    k.root.rotation.y = 0.3
-    ski.front.add(k.root)
-    k.root.scale.multiplyScalar(1.35)
-    k.root.position.y -= 0.1
-    s.cam = { yaw: 38, pitch: 6, fov: 34 }
-  },
-  'thailand/sandcastle': (s) => {
-    const t = (kind: 'round' | 'square' | 'unicorn', at: [number, number, number], scale: number, yaw = 0) => {
-      const m = towerModel(s.bag, kind)
-      m.flag.visible = true
-      s.add(m.root, { at, scale, yaw })
-    }
-    s.add(solid(merge([P.rbox(1.25, 0.34, 0.7, 0.1, '#E8CB98', { at: [0, 0.17, 0] }), P.rbox(0.24, 0.24, 0.06, 0.05, '#9C7A52', { at: [0, 0.12, 0.34] })]), s.bag))
-    t('round', [-0.5, 0, 0.18], 1.15)
-    t('round', [0.5, 0, 0.18], 1.15)
-    t('square', [0, 0.3, -0.05], 1.35)
-    s.add(mouldModel(s.bag, 'round').root, { at: [0.78, 0, 0.52], scale: 0.75 })
-    s.cam = { yaw: 16, pitch: 12, fov: 24 }
-  },
-  'thailand/snorkel': (s) => {
-    const k = s.kaylee({ gesture: 'cheer', yaw: -6 })
-    const goggles = mask(s.bag, k.rig.face.R, k.rig.face.headY)
-    goggles.lift(1)
-    k.rig.head.add(goggles.root)
-    const fish = (at: [number, number, number], yaw: number, scale: number) => s.add(parrotfishModel(s.bag).root, { at, yaw, scale })
-    fish([0.55, 0.35, 0.35], -60, 1)
-    fish([-0.62, 0.75, 0.05], 60, 0.75)
-  },
-  'thailand/hideseek': (s) => {
-    s.add(solid(merge([P.sphere(0.5, '#5DBB6B', { at: [0.22, 0.32, 0] }, 24), P.sphere(0.4, '#73CF86', { at: [-0.3, 0.26, 0.08] }, 24), P.sphere(0.36, '#73CF86', { at: [0.62, 0.22, 0.12] }, 24), ...[[-0.35, 0.45, 0.4], [0.2, 0.5, 0.44], [0.6, 0.3, 0.44], [-0.05, 0.15, 0.42]].map(([x, y, z]) => P.sphere(0.055, '#FF8FB8', { at: [x, y, z] }, 14))]), s.bag), { at: [0, 0, 0.35] })
-    s.kaylee({ at: [0, 0.22, -0.25], gesture: 'cheer', look: 'bow' })
-    s.who('beach-puppy', { at: [0.85, 0.0, 0.1], yaw: -18, mouth: 0.6 })
-  },
-  'thailand/fireshow': (s) => {
-    s.who('fire-dancer-1', { at: [0, 0, 0], yaw: 8, arms: [-0.3, 1.5, -0.3, -1.5] })
-    // Each hand swings a flame on a chain.
-    for (const side of [-1, 1]) {
-      s.add(solid(P.cyl(0.012, 0.012, 0.3, '#8A7F9C', { rot: [0, 0, side * -0.7] }, 8), s.bag), { at: [side * 0.52, 0.62, 0.15] })
-      flame(s, [side * 0.66, 0.76, 0.15], 1.7)
-    }
   },
   // ---- Canada
   'canada/bath': (s) => {

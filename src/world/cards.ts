@@ -39,8 +39,8 @@ export const banner = (place: string): string | undefined => banners[`./shelf/ba
 
 export const SURPRISE_ART = cover('surprise')
 
-/** One Thailand card: a section of a trip (or of the house, `hub`). */
-const th = (card: string, name: string, activity: string, section: string, emoji: string, also?: string[]): Game => ({
+/** One Thailand card: a section of a trip (or of the house, `hub`), or a whole trip (no section). */
+const th = (card: string, name: string, activity: string, section: string | undefined, emoji: string, also?: string[]): Game => ({
   key: `thailand/${card}`,
   name,
   art: cover(`thailand/${card}`),
@@ -78,12 +78,8 @@ const THAILAND: Game[] = [
   th('mushrooms', 'Mushrooms', 'nan-trip', 'mushrooms', '🍄'),
   th('rice', 'Rice farm', 'nan-trip', 'rice', '🌾'),
   th('salt', 'Salt wells', 'nan-trip', 'salt', '🧂'),
-  th('island', 'The island', 'samet-trip', 'island', '🏝️', ['deck']),
-  th('jetski', 'Jet ski', 'samet-trip', 'jetski', '🛥️'),
-  th('sandcastle', 'Sandcastle', 'samet-trip', 'sandcastle', '🏰'),
-  th('snorkel', 'Snorkel', 'samet-trip', 'snorkel', '🐠'),
-  th('hideseek', 'Hide and seek', 'samet-trip', 'hideseek', '🙈'),
-  th('fireshow', 'Fire show', 'samet-trip', 'fireshow', '🔥', ['sunset']),
+  // Koh Samet is one story (The Lost Fireflies), so the whole trip is one card: it starts the story, or picks it back up.
+  th('island', 'Koh Samet', 'samet-trip', undefined, '🏝️'),
 ]
 
 /** Every game she can play (`listed`, from `useListed()`): Thailand's cards, then each country's ready activities (not
@@ -105,12 +101,12 @@ type RowId = Exclude<KindId, 'again' | 'places'>
 /** The rows under the covers, by kind of play, best first. A new game's key goes in one of them. */
 const KINDS: { id: RowId; title: string; keys: string[] }[] = [
   { id: 'dressup', title: 'Dress up', keys: ['thailand/wardrobe', 'thailand/barber', 'canada/bath', 'peru/alpaca', 'canada/snowman', 'poles/coats'] },
-  { id: 'play', title: 'Playtime', keys: ['thailand/street', 'thailand/boardgames', 'thailand/hall', 'thailand/upstairs', 'thailand/hideseek', 'thailand/frame', 'thailand/village', 'thailand/skypod', 'thailand/boxing', 'thailand/mountain'] },
-  { id: 'animals', title: 'Animals', keys: ['thailand/vet', 'thailand/feed', 'australia/forest', 'china/bamboo', 'thailand/snorkel', 'canada/whales', 'australia/reef', 'poles/narwhal', 'australia/outback', 'peru/river', 'peru/penguins', 'australia/croc', 'poles/floe'] },
+  { id: 'play', title: 'Playtime', keys: ['thailand/street', 'thailand/boardgames', 'thailand/hall', 'thailand/upstairs', 'thailand/frame', 'thailand/village', 'thailand/skypod', 'thailand/boxing', 'thailand/mountain'] },
+  { id: 'animals', title: 'Animals', keys: ['thailand/vet', 'thailand/feed', 'australia/forest', 'china/bamboo', 'canada/whales', 'australia/reef', 'poles/narwhal', 'australia/outback', 'peru/river', 'peru/penguins', 'australia/croc', 'poles/floe'] },
   { id: 'yummy', title: 'Yummy things', keys: ['italy/pizzeria', 'thailand/cafe', 'china/dumplings', 'thailand/drinks', 'thailand/pizza', 'china/hotpot', 'thailand/mushrooms', 'china/tea', 'egypt/market', 'thailand/rice', 'italy/olives', 'thailand/salt'] },
-  { id: 'zoom', title: 'Go fast', keys: ['thailand/race', 'thailand/jetski', 'poles/slide', 'canada/bike', 'thailand/boatrace', 'china/wall', 'thailand/drive', 'italy/etna'] },
-  { id: 'make', title: 'Make something', keys: ['thailand/sandcastle', 'china/ice', 'thailand/blocks', 'thailand/pier', 'egypt/pyramid', 'australia/postcard', 'egypt/scribe', 'peru/machu-picchu'] },
-  { id: 'explore', title: 'Adventures', keys: ['thailand/island', 'canada/campfire', 'thailand/bay', 'thailand/fireshow', 'poles/night', 'egypt/passage', 'australia/stars', 'canada/canoe', 'egypt/sphinx', 'egypt/nile', 'italy/venice', 'italy/trevi', 'italy/colosseum'] },
+  { id: 'zoom', title: 'Go fast', keys: ['thailand/race', 'poles/slide', 'canada/bike', 'thailand/boatrace', 'china/wall', 'thailand/drive', 'italy/etna'] },
+  { id: 'make', title: 'Make something', keys: ['china/ice', 'thailand/blocks', 'thailand/pier', 'egypt/pyramid', 'australia/postcard', 'egypt/scribe', 'peru/machu-picchu'] },
+  { id: 'explore', title: 'Adventures', keys: ['thailand/island', 'canada/campfire', 'thailand/bay', 'poles/night', 'egypt/passage', 'australia/stars', 'canada/canoe', 'egypt/sphinx', 'egypt/nile', 'italy/venice', 'italy/trevi', 'italy/colosseum'] },
 ]
 
 export interface KindRow {

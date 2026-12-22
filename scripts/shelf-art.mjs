@@ -19,7 +19,7 @@ const [WIDE, TALL, CARD] = [640, 768, 640]
 const WHOLE = new Set(['canada/bike', 'canada/snowman', 'canada/bath', 'thailand/blocks', 'thailand/mountain', 'thailand/upstairs', 'thailand/skypod', 'poles/floe', 'surprise', 'china/dumplings', 'italy/pizzeria', 'china/hotpot'])
 
 /** Long or busy pictures, closer: [how much, which way (px)]. What runs past the sides is cut off by the card. */
-const CLOSER = { 'thailand/bay': [1.5, 90], 'thailand/pier': [1.6, 130], 'thailand/street': [1.16, 0], 'thailand/fireshow': [1.12, 0], 'thailand/snorkel': [1.12, 0], 'canada/campfire': [1.06, 0], 'australia/croc': [1.05, 0] }
+const CLOSER = { 'thailand/bay': [1.5, 90], 'thailand/pier': [1.6, 130], 'thailand/street': [1.16, 0], 'canada/campfire': [1.06, 0], 'australia/croc': [1.05, 0] }
 
 const only = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const base = process.argv.find((a) => a.startsWith('--base='))?.slice(7) ?? 'http://localhost:5199/'

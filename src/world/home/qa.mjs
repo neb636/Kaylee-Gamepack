@@ -6,7 +6,7 @@
 async function home(page, base) {
   const day = 24 * 3600 * 1000
   const at = (score, days) => ({ score, last: Date.now() - days * day })
-  const plays = { 'thailand/vet': at(200, 0.1), 'thailand/barber': at(900, 3), 'thailand/snorkel': at(700, 2), 'thailand/street': at(600, 1), 'thailand/boardgames': at(500, 4), 'italy/pizzeria': at(150, 5), 'thailand/wardrobe': at(100, 6) }
+  const plays = { 'thailand/vet': at(200, 0.1), 'thailand/barber': at(900, 3), 'thailand/island': at(700, 2), 'thailand/street': at(600, 1), 'thailand/boardgames': at(500, 4), 'italy/pizzeria': at(150, 5), 'thailand/wardrobe': at(100, 6) }
   await page.evaluate(([key, value]) => localStorage.setItem(key, value), [`kaylee-gamepack:${new URL(base).pathname}:saved:world:plays`, JSON.stringify(plays)])
   await page.goto(`${base}#/world/passport`)
   await page.goto(`${base}#/world`)

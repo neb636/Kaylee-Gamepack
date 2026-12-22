@@ -14,7 +14,7 @@ const SLOTS: Why[] = ['last', 'loved', 'new', 'loved', 'new', 'loved', 'new', 'l
 
 /** What she replayed before the app kept count (the user, 2026-11-20, and her play data): the covers of a device with no
  *  plays yet. */
-const LOVED = ['thailand/wardrobe', 'thailand/barber', 'thailand/island', 'thailand/boardgames', 'thailand/snorkel', 'thailand/vet']
+const LOVED = ['thailand/wardrobe', 'thailand/barber', 'thailand/island', 'thailand/boardgames', 'thailand/vet']
 /** New games to offer first: the ones most like what she replays. */
 const TRY = ['china/dumplings', 'italy/pizzeria', 'canada/bath', 'australia/forest', 'peru/alpaca', 'canada/snowman', 'canada/campfire', 'china/bamboo']
 /** Never offered as something new (they stay in their rows): she has tried them and handed the iPad over. */
