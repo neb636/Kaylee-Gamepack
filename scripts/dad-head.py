@@ -41,8 +41,32 @@ EDGE = 0.011       # how far in the hair's rounded edge reaches
 MUZZLE = [(0, 0.6825), (0.022, 0.6795), (0.046, 0.668), (0.078, 0.6575), (0.108, 0.647), (0.126, 0.630), (0.124, 0.605),
           (0.101, 0.584), (0.058, 0.5705), (0, 0.566)]
 CHEEK = {'at': (0.128, 0.637), 'wide': 0.037, 'tall': 0.028, 'tip': 0.12, 'puff': 0.0022}
-EAR = {'at': (0.159, 0.008, 0.841), 'wide': 0.057, 'tall': 0.067, 'lean': 0.3, 'turn': 0.36, 'back': 0.04, 'inner': 0.57}
-HORN = {'root': (0, -0.1128, 0.8745), 'tip': (0, -0.1715, 1.001), 'r': (0.046, 0.0245), 'turns': 3.7}
+# His left ear (on the right from the front), all the way round its rim from the top of its root. Each row: the outer edge
+# (x, z) and how far back it is (y), the rim's front (y), and the edge of the pink hollow (x, z, y). The last rows are
+# inside his head. Measured on the old ear.
+EAR = [
+    ((0.1110, 0.8760), -0.010, -0.037, (0.1370, 0.8530, -0.018)),
+    ((0.1330, 0.8940), -0.004, -0.031, (0.1490, 0.8720, -0.014)),
+    ((0.1490, 0.9040), 0.000, -0.024, (0.1575, 0.8825, -0.009)),
+    ((0.1665, 0.9080), 0.003, -0.015, (0.1690, 0.8865, -0.004)),
+    ((0.1880, 0.8975), 0.007, -0.006, (0.1820, 0.8770, 0.001)),
+    ((0.2045, 0.8715), 0.012, -0.001, (0.1905, 0.8530, 0.004)),
+    ((0.2130, 0.8390), 0.014, 0.001, (0.1900, 0.8280, 0.005)),
+    ((0.2085, 0.8080), 0.016, 0.000, (0.1800, 0.8070, 0.004)),
+    ((0.1955, 0.7830), 0.017, -0.001, (0.1640, 0.7930, 0.002)),
+    ((0.1750, 0.7610), 0.017, 0.001, (0.1460, 0.7900, -0.002)),
+    ((0.1400, 0.7520), 0.010, -0.010, (0.1300, 0.8000, -0.008)),
+    ((0.1000, 0.7850), -0.002, -0.026, (0.1210, 0.8200, -0.014)),
+    ((0.0870, 0.8400), -0.010, -0.038, (0.1260, 0.8380, -0.018)),
+]
+EAR_BACK = (0.161, 0.048, 0.835)
+EAR_HOLLOW = (0.162, 0.840)
+EAR_DIP = 0.007
+# The horn's tiers, bottom to top: where each starts and ends along the horn, how far out it puffs, and how wide it is
+# where the next one sits on it. Each leans (LEAN), so from the front they read as one swirl.
+HORN = {'root': (0, -0.1158, 0.8815), 'tip': (0, -0.1707, 1), 'back': (0.0045, 0.0085)}
+TIERS = [(-0.022, 0.037, 0.0465, 0.0345), (0.037, 0.0775, 0.0395, 0.0265), (0.0775, 0.1085, 0.0305, 0.0185), (0.1085, 0.1335, 0.0208, 0)]
+LEAN = (0.0095, 0.0035)
 BROW = [((0.0665, 0.7665), 0.0088), ((0.080, 0.7695), 0.0102), ((0.095, 0.7680), 0.0097), ((0.109, 0.7615), 0.0072), ((0.1205, 0.7490), 0.0042)]
 NOSE = {'z': 0.6635, 'wide': 0.0255, 'tall': 0.0165, 'deep': 0.0135}
 
@@ -161,7 +185,7 @@ def thickness(d):
     """How thick the hair is, away from its edge: a little more at the fringe, which sweeps over from the horn,
     and thin at the nape, where a thick edge would hang off his jaw with a gap behind it."""
     p = d * 0.19 + C
-    return HAIR * (0.15 + 0.85 * smooth((p[:, 2] - 0.61) / 0.1)) + SWEEP * np.exp(-((p[:, 0] + 0.005) / 0.075) ** 2 - ((p[:, 2] - 0.835) / 0.04) ** 2) * (p[:, 1] < 0)
+    return HAIR * (0.15 + 0.85 * smooth((p[:, 2] - 0.61) / 0.1)) + SWEEP * np.exp(-((p[:, 0] + 0.005) / 0.075) ** 2 - ((p[:, 2] - 0.835) / 0.04) ** 2) * smooth((0.01 - p[:, 1]) / 0.08)
 
 
 dirs, _ = ico(5)
@@ -447,59 +471,60 @@ out = unit(out - (out * top).sum(1, keepdims=True) * top)
 turned = np.where(far < 1, np.arccos(np.clip(1 - far, -1, 1)), math.pi / 2)[:, None]
 piece('hair', P, f, unit(np.sin(turned) * top + np.cos(turned) * out))
 
-# The ears: a thick round rim, a full back and a hollow lined in pink.
-e = EAR
-half_circle = np.linspace(0, 1, 10)
-rim = (1 - e['inner']) / 2
-profile = [(math.sin(t * math.pi / 2), e['back'] * math.cos(t * math.pi / 2) + 0.004) for t in half_circle[:-1]]
-profile += [(1 - rim + rim * math.cos(t * math.pi), 0.004 - 0.018 * math.sin(t * math.pi)) for t in np.linspace(0, 1, 13)]
-bowl = [(e['inner'] * math.cos(t * math.pi / 2), 0.004 + 0.013 * math.sin(t * math.pi / 2)) for t in np.linspace(0, 1, 8)]
-for name, prof in (('ears', profile), ('ears_in', bowl)):
-    V, F, k = [], [], 0
-    for s in (1, -1):
-        ang = np.linspace(0, 2 * math.pi, 56, endpoint=False)
-        rows = np.array([[(r * e['wide'] * math.cos(a), y, r * e['tall'] * math.sin(a)) for a in ang] for r, y in prof])
-        lean = mathutils.Matrix.Rotation(-e['lean'], 3, 'Y')
-        turn = mathutils.Matrix.Rotation(e['turn'], 3, 'Z')
-        rows = rows @ np.array(turn @ lean).T + np.array(e['at'])
-        vv, ff = grid(rows, True)
-        if s < 0:
-            vv, ff = vv * mx, ff[:, ::-1]
-        V.append(vv); F.append(ff + k); k += len(vv)
-    piece(name, np.concatenate(V), np.concatenate(F)[:, ::-1])
+# The ears: a full back, a soft round rim and a hollow lined in pink. The root of the rim runs on into his head.
+rim = spline([(*o, back, front, *i) for o, back, front, i in EAR], closed=True, n=6)
+for _ in range(6):
+    # (Evened out a little, so its outline has no waves.)
+    rim = (np.roll(rim, 1, 0) + 2 * rim + np.roll(rim, -1, 0)) / 4
+ox, oz, back, front, ix, iz, iy = rim.T
+quarter = np.linspace(0, math.pi / 2, 9)
+mid, low = np.array(EAR_BACK), np.array(EAR_HOLLOW)
+rows = []
+for a in quarter:
+    k = math.sin(a)
+    rows.append(np.stack([mid[0] + (ox - mid[0]) * k, back + (mid[1] - back) * math.cos(a), mid[2] + (oz - mid[2]) * k], 1))
+for b in np.linspace(0, math.pi, 15)[1:]:
+    k, y = (1 - math.cos(b)) / 2, back if b <= math.pi / 2 else iy
+    rows.append(np.stack([ox + (ix - ox) * k, y + (front - y) * math.sin(b), oz + (iz - oz) * k], 1))
+# (The hollow is a tilted dish: a plane through its edge, dipping in the middle.)
+flat = np.stack([ix, iz, np.ones_like(ix)], 1)
+plane = np.linalg.lstsq(flat, iy, rcond=None)[0]
+hollow = []
+for a in quarter:
+    k = math.cos(a)
+    x, z = low[0] + (ix - low[0]) * k, low[1] + (iz - low[1]) * k
+    y = np.stack([x, z, np.ones_like(x)], 1) @ plane + (iy - flat @ plane) * k ** 3 + EAR_DIP * (1 - k * k)
+    hollow.append(np.stack([x, y, z], 1))
+for name, r in (('ears', rows), ('ears_in', hollow)):
+    v, f = grid(np.array(r), True)
+    piece(name, np.concatenate([v, v * mx]), np.concatenate([f, f[:, ::-1] + len(v)]))
 
-# The horn: one long roll wound up to the tip, its groove a true crease.
+# The horn: puffy tiers sitting one on another, each a round lip below and a dome above that tucks under the next.
 root, tip = np.array(HORN['root']), np.array(HORN['tip'])
 up = unit(tip - root)
 side_x = np.array([1.0, 0, 0])
 front = np.cross(up, side_x)
-turns, around = HORN['turns'], 48
-across = (1 - np.cos(np.linspace(0, math.pi, 11))) / 2
-steps = int(math.ceil((turns + 1) * around))
 tall = np.linalg.norm(tip - root)
-
-
-def horn(turn, p):
-    """The horn's surface `turn` turns along the roll and `p` (0..1) across it, and how far up it is."""
-    t = np.clip((turn + p - 1) / turns, -0.2, 1)
-    r = HORN['r'][0] + (HORN['r'][1] - HORN['r'][0]) * t
-    r = r * np.sqrt(np.maximum(0, 1 - np.maximum(0, (t - 0.86) / 0.14) ** 2))
-    dent = 0.2 * (1 - smooth((t - 0.8) / 0.12))
-    r = r * (1 - dent + dent * np.sqrt(np.maximum(0, 1 - (2 * p - 1) ** 2)))
-    a = 2 * math.pi * turn
-    return root + up * (t * tall)[..., None] + r[..., None] * (np.cos(a)[..., None] * side_x + np.sin(a)[..., None] * front), t
-
-
-turn, p = np.meshgrid(np.arange(-around // 2, steps + 1) / around, across, indexing='ij')
-rows, t = horn(turn, p)
-e, q = 1e-4, np.clip(p, 0.015, 0.985)
-n = np.cross(horn(turn, q + e)[0] - horn(turn, q - e)[0], horn(turn + e, q - e)[0] - horn(turn - e, q + e)[0])
-axis = root + up * (t * tall)[..., None]
-size = np.linalg.norm(n, axis=-1, keepdims=True)
-n = np.where((t > 0.998)[..., None], up, n / np.maximum(size, 1e-15))
-n *= np.where((t < 0.998) & (((rows - axis) * n).sum(-1) < 0), -1, 1)[..., None]
-V, F = grid(rows)
-piece('horn', V, F, n.reshape(-1, 3))
+ang = np.linspace(0, 2 * math.pi, 52, endpoint=False)
+V, F, count, under = [], [], 0, None
+for low, high, wide, neck in TIERS:
+    lip = 0.34 * (high - low)
+    inner = (under or wide) - 0.0015
+    prof = [(inner + (wide - inner) * math.sin(a), low + lip * (1 - math.cos(a))) for a in np.linspace(0, math.pi / 2, 7)]
+    prof += [(neck + (wide - neck) * math.cos(a) ** 0.9, low + lip + (high - low - lip) * math.sin(a)) for a in np.linspace(0, math.pi / 2, 11)[1:-1]]
+    prof += [(neck, high)] + ([(neck * 0.8, high + 0.002)] if neck else [])
+    rows = []
+    for r, t in prof:
+        k = min(1, max(0, t / tall))
+        lean = (LEAN[0] + (LEAN[1] - LEAN[0]) * k) * min(1, r / (0.6 * wide))
+        middle = root - front * (HORN['back'][0] + (HORN['back'][1] - HORN['back'][0]) * k)
+        rows.append([middle + up * (t + lean * math.cos(a)) + r * (math.cos(a) * side_x + math.sin(a) * front) for a in ang])
+    v, f = grid(np.array(rows), True)
+    # (The very top is one point, so it shades as a round end.)
+    f = np.where(np.linalg.norm(v[f] - v[-1], axis=-1) < 1e-6, len(v) - 1, f)
+    V.append(v); F.append(f + count); count += len(v)
+    under = neck
+piece('horn', np.concatenate(V), np.concatenate(F))
 
 # The brows: a soft tapered roll along his forehead (they keep the old names and move with his expressions).
 for s, name in ((-1, 'brow_L'), (1, 'brow_R')):
