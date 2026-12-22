@@ -1,0 +1,16 @@
+{
+  "title": "Nan: no more puddles on the roads",
+  "checkIn": "fix",
+  "kaylee": "Every road in Nan is dry: the drives, the races and the salt village. On the Rice Steps the karts no longer get muddy, and the waterfall near the end is still a big splash and a burst of speed.",
+  "questions": [],
+  "scenes": [
+    { "label": "Nan town in the rain", "hash": "#/world/thailand/nan-trip/drive?road=city&weather=rain" },
+    { "label": "The Rice Steps race", "hash": "#/world/thailand/nan-trip/race?track=steps" }
+  ],
+  "pictures": [
+    { "title": "Nan town in the rain", "before": "pics/city-before.jpg", "after": "pics/city-after.jpg" },
+    { "title": "The Rice Steps race", "before": "pics/steps-before.jpg", "after": "pics/steps-after.jpg" },
+    { "title": "The rice fields road", "before": "pics/valley-before.jpg", "after": "pics/valley-after.jpg" },
+    { "title": "The salt village street, behind the hut", "before": "pics/salt-before.jpg", "after": "pics/salt-after.jpg" }
+  ]
+}
