@@ -87,3 +87,20 @@ test "$*" = "elevenlabs-mcp@0.12.2"
   assert.equal(result.status, 0, result.stderr)
   assert.equal(result.stdout + result.stderr, '')
 })
+
+test('a fork preview builds without a token but rejects a personal key', () => {
+  const resolve = (token) => spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import { resolveConfig } from 'vite'
+    const config = await resolveConfig({ logLevel: 'silent' }, 'build')
+    if (config.env.VITE_POSTHOG_KEY || config.envDir !== false) process.exit(2)
+  `], {
+    cwd: root, encoding: 'utf8',
+    env: { ...withoutKeys(), CI: 'true', VITE_POSTHOG_ENABLED: 'perf', VITE_POSTHOG_KEY: token },
+  })
+  const missing = resolve('')
+  assert.equal(missing.status, 0, missing.stderr)
+  const personal = resolve('phx_fixture')
+  assert.equal(personal.status, 1)
+  assert.match(personal.stderr, /public phc_/)
+  assert.ok(!personal.stderr.includes('phx_fixture'))
+})

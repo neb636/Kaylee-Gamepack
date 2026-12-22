@@ -20,7 +20,9 @@ const { POSTHOG_API_KEY, POSTHOG_PROJECT_ID, VITE_POSTHOG_HOST, GITHUB_SHA } = p
 const analytics = ['true', 'perf'].includes(process.env.VITE_POSTHOG_ENABLED ?? '')
 if (analytics || process.env.VITE_POSTHOG_KEY) {
   const { getKey } = createRequire(import.meta.url)('./scripts/keys/credentials.mjs')
-  process.env.VITE_POSTHOG_KEY = getKey('VITE_POSTHOG_KEY')
+  // Fork previews set perf even when no token is available. They run without analytics.
+  const token = getKey('VITE_POSTHOG_KEY', { optional: process.env.VITE_POSTHOG_ENABLED === 'perf' })
+  if (token) process.env.VITE_POSTHOG_KEY = token
   if (analytics && !process.env.CI) process.env.VITE_POSTHOG_HOST ||= 'https://us.i.posthog.com'
 }
 

@@ -46,13 +46,14 @@ export function keychain(action, name, input) {
 }
 
 const cache = new Map()
-export function getKey(name) {
+export function getKey(name, { optional = false } = {}) {
   guardDebug()
   if (!names.includes(name)) throw new Error('Unknown key name.')
   if (cache.has(name)) return cache.get(name)
   // CI and DimSum supply scoped credentials and must never fall back to a local prompt.
   let value = process.env[name]
   if (!value && !process.env.CI && !process.env.DIMSUM_TASK_RUN && process.platform === 'darwin') value = keychain('read', name)
+  if (!value && optional) return undefined
   if (!value) {
     const setup = process.env.DIMSUM_TASK_RUN ? 'DimSum Settings → Secrets'
       : process.env.CI || process.platform !== 'darwin' ? 'the task environment' : `npm run keys -- set ${name}`
