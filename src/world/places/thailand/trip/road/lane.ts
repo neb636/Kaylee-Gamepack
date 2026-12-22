@@ -142,28 +142,34 @@ export function buildLane(road: Road, field: HeightField, s0: number, seed: numb
 
   // ---------------------------------------------------------------- The village lane (up to the bridge)
   patch(APRONS[0][0], APRONS[0][1], half - 0.05, half + 12, LAND.apron)
-  const SHOPS: [name: string, from: string, to: string][] = [
-    ['ร้านค้า', '#3E8FCB', '#4A4A9E'], ['', '', ''], ['ก๋วยเตี๋ยว', '#C8453B', '#A5322F'], ['กาแฟ', '#5B4334', '#7A5A42'], ['', '', ''], ['ผลไม้', '#3F8A56', '#2F6E48'], ['', '', ''], ['ร้านค้า', '#C8453B', '#B9572F'], ['', '', ''],
+  // Five shops, each with room round it (`i` picks its look in `shop`: the ones with a frame for a sign).
+  const SHOPS: [i: number, name: string, from: string, to: string][] = [
+    [0, 'ร้านค้า', '#3E8FCB', '#4A4A9E'], [2, 'ก๋วยเตี๋ยว', '#C8453B', '#A5322F'], [3, 'กาแฟ', '#5B4334', '#7A5A42'], [5, 'ผลไม้', '#3F8A56', '#2F6E48'], [7, 'ร้านค้า', '#C8453B', '#B9572F'],
   ]
-  SHOPS.forEach(([name, from, to], i) => {
-    const s = -14 + i * 7.6
+  const SHOP_GAP = 15.5
+  SHOPS.forEach(([i, name, from, to], n) => {
+    const s = -14 + n * SHOP_GAP
     const b = shop(rand, i)
     const at = stand(b, s, half + 8.4 + (i % 3) * 0.35, 0, 'shop')
-    if (name) {
-      const face = board(name, 4.2, 1.25, from, to, bag)
-      if (face) {
-        // (On the awning, tipped back a little.)
-        face.position.copy(at.local(-0.4, 3.62, 3.32))
-        face.rotation.set(-0.06, at.yaw, 0, 'YXZ')
-        root.add(face)
-      }
+    const face = board(name, 4.2, 1.25, from, to, bag)
+    if (face) {
+      // (On the awning, tipped back a little.)
+      face.position.copy(at.local(-0.4, 3.62, 3.32))
+      face.rotation.set(-0.06, at.yaw, 0, 'YXZ')
+      root.add(face)
     }
     // Pots out front, on the bench and off it.
     for (const [x, k] of [[2.3, 0.55], [2.9, 0.42], [-3.1, 0.5]]) {
       const v = at.local(x, x > 0 ? 0.75 : 0.35, 4.5)
       garden.hedge.push({ at: [v.x, v.y, v.z], s: k, turn: rand() * 6, c: GREENS[Math.floor(rand() * 5)] })
     }
-    if (i % 3 === 1) stand(parkedScooter(i), s + 3.9, half + 3.5, 0.5, 'scooter')
+    if (n % 2) stand(parkedScooter(i), s + 5.2, half + 3.5, 0.5, 'scooter')
+    // Green between it and the next: a flowering hedge at the back of the apron, a tree over it.
+    if (n === SHOPS.length - 1) return
+    const mid = s + SHOP_GAP / 2
+    garden.hedgeRow(mid - 1.8, mid + 1.4, half + 8.2, 1, 0.45)
+    if (n % 2) garden.palm(mid, half + 11.4, 1, '#5C9248')
+    else garden.bananaClump(mid, half + 11)
   })
   // Past the last shop, down to the river.
   patch(58, 84, half + 1.6, half + 14, LAND.dirt)
@@ -238,8 +244,8 @@ export function buildLane(road: Road, field: HeightField, s0: number, seed: numb
   garden.hedgeRow(240, 252, -(half + 5.2), 1, 0.3)
 
   // ---------------------------------------------------------------- The end of the road: the race ground's yard (what stands
-  // in it: activities/nan-trip/drive/raceground.ts), a house either side of it, green behind
-  patch(225, 288, half + 1.4, half + 21, LAND.dirt)
+  // in it: activities/nan-trip/drive/raceground.ts), a house before it, green behind and past it
+  patch(225, 274, half + 1.4, half + 21, LAND.dirt)
   stand(plankHouse('#8A6248', '#5F8FB8', 1.6), 234, half + 15, 0.12)
   garden.hedgeRow(228, 238, half + 5.2, 1, 0.5)
   garden.bananaClump(242.5, half + 14)
@@ -248,7 +254,6 @@ export function buildLane(road: Road, field: HeightField, s0: number, seed: numb
   garden.palm(268.5, half + 16, 1.05, '#5C9248')
   garden.spiky(269, half + 7, 1.1, '#5F8E4C')
   garden.shrub(270.5, half + 5.6, 1.1, 1)
-  stand(twoTone('#D8C9A0', '#7A3A30', '#94463C'), 280, half + 14, -0.1)
 
   /** Three meters of wall along the road at (s, lat): the school's grey one (a pillar, a low wall, concrete slats),
    *  a white balustrade, or the fence of colored pencils. */
