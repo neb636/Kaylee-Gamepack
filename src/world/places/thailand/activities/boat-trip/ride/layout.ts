@@ -50,8 +50,8 @@ export const WAIT: Record<Who, [number, number, number]> = {
 /** How far across the road the truck stops at the top, and where everyone hops down . */
 export const STOP_LAT = 0.9
 export const DOWN: Record<Who, [number, number]> = { kaylee: [-4.9, -0.4], ji: [-5.4, -1.5], nick: [-4.4, 0.7] }
-/** Then up onto the deck, by the rail (the same way round). */
-export const ON_DECK: Record<Who, [number, number]> = { kaylee: [-3.4, -5.6], ji: [-4.6, -4.9], nick: [-2.1, -5.1] }
+/** Then up onto the deck (the same way round): Kaylee in front, nobody between her and the camera. */
+export const ON_DECK: Record<Who, [number, number]> = { kaylee: [-3.6, -4.5], ji: [-4.6, -5.4], nick: [-2.2, -4.2] }
 /** Rows of parked cars: x of each, z of the row (their noses to the north). */
 export const ROWS = [
   { z: -21.4, x: [6, 9, 12, 15, 18] },
