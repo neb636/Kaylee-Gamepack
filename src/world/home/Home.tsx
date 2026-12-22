@@ -34,6 +34,10 @@ const NAME_AT_MOST = 1500
 /** The banners at the top: enough to flick through, few enough that each one means something. */
 const BANNERS = 6
 
+/** The order of "Visit a country". A country not named here comes after these. */
+const COUNTRY_ORDER = ['thailand', 'canada', 'china', 'italy', 'egypt', 'peru', 'australia']
+const rank = ({ meta }: PlaceEntry) => (COUNTRY_ORDER.indexOf(meta.id) + 1 || COUNTRY_ORDER.length + 1)
+
 /** A card on its way to filling the screen. */
 interface Opening {
   hash: string
@@ -50,8 +54,7 @@ export function Home({ halloween }: { halloween: boolean }) {
   const listed = useListed()
   const games = useMemo(() => allGames(listed), [listed])
   const rows = useMemo(() => kindRows(games), [games])
-  // Thailand first: the family's country, and the one she plays.
-  const countries = useMemo(() => [...listed].sort((a, b) => Number(b.meta.id === 'thailand') - Number(a.meta.id === 'thailand')), [listed])
+  const countries = useMemo(() => [...listed].sort((a, b) => rank(a) - rank(b)), [listed])
   const stamped = (g: Game) => !g.section && (passport.stamps[g.place] ?? []).includes(g.activity)
   // Picked once per visit home, so nothing moves under her finger.
   const [opened] = useState(() => ({ plays: readPlays(), now: Date.now() }))
