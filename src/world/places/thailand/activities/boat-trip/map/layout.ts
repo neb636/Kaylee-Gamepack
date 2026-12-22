@@ -93,7 +93,7 @@ export const PLACES: Record<PlaceId, { at: XZ; label: string; scale: number }> =
   airport: { at: ll(99.08, 8.14), label: 'Krabi airport', scale: 1.9 },
   town: { at: ll(98.93, 8.11), label: 'Krabi Town', scale: 1.5 },
   chang: { at: ll(98.855, 8.245), label: 'Baan Chang, the elephants', scale: 2.0 },
-  pier: { at: ll(98.712, 8.268), label: 'The pier, the longtail boat', scale: 2.0 },
+  pier: { at: ll(98.712, 8.268), label: 'The pier', scale: 2.0 },
 }
 export const PLACE_IDS = Object.keys(PLACES) as PlaceId[]
 /** After this many stops the way home opens too (the plane's pin pops up over the airport). */
