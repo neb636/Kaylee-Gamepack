@@ -23,6 +23,10 @@ import { cameFrom, readPlays } from './plays'
 const L = WORLD_LINES.shelf
 const TRICKS: SparkleAction[] = ['hop', 'dance', 'wiggle', 'cheer', 'wave']
 
+/** A card gives under her finger, but only once it has rested there a moment, the way iOS does it: a swipe along a row
+ *  moves the row and never squeezes the card it started on. */
+const press = (scale: number) => ({ scale, transition: { type: 'spring' as const, stiffness: 500, damping: 32, delay: 0.12 } })
+
 /** The growing card waits this long for its picture (ms). */
 const PICTURE_AT_MOST = 300
 /** The card grows for at least this long, and waits for its name no longer than this (ms). */
@@ -191,27 +195,29 @@ function Header({ halloween }: { halloween: boolean }) {
 
 /** How a cover is cut: the big one and the pairs lie on their side, the others stand up. */
 type Cut = 'hero' | 'wide' | 'tall'
-/** How wide each picture shows, so the browser takes the small or the big file. */
-const SIZES = { hero: '66vw', wide: '40vw', tall: 'min(60vw, 50vh)', tile: '220px', grow: '960px' }
+/** How wide each picture shows, so the browser takes the small or the big file. A row's square tile (at most 216px) says
+ *  133px: the small file is sharp enough on every screen, and quick to decode while the row is gliding. */
+const SIZES = { hero: '66vw', wide: '40vw', tall: 'min(60vw, 50vh)', tile: '133px', place: '324px', grow: '960px' }
 
 /** A game's picture: a photo of it being played, or its emoji on a pastel tile until it has one. The covers load first,
  *  the rows as she gets to them. */
 function Art({ game: { shot, emoji }, size, wide = size === 'hero' || size === 'wide' }: { game: Pick<Game, 'shot' | 'emoji'>; size: keyof typeof SIZES; wide?: boolean }) {
   const across = wide ? shot?.wide : undefined
+  const inRow = size === 'tile' || size === 'place'
   return (
     <span className="home-art">
       {shot ? (
         <img
           key={across ?? shot.large}
           // Before src: Safari starts loading as soon as it has one.
-          loading={size === 'tile' ? 'lazy' : 'eager'}
+          loading={inRow ? 'lazy' : 'eager'}
           {...(across ? {} : { sizes: SIZES[size], srcSet: `${shot.small} 400w, ${shot.large} 960w` })}
           src={across ?? shot.large}
           // The growing card starts from the small one, which is already here.
           style={size === 'grow' ? { background: `center / cover url("${shot.small}")` } : undefined}
           alt=""
           draggable={false}
-          {...(size === 'tile' ? {} : { fetchPriority: 'high' as const })}
+          {...(inRow ? {} : { fetchPriority: 'high' as const })}
         />
       ) : (
         <span className="home-emoji">{emoji}</span>
@@ -221,7 +227,7 @@ function Art({ game: { shot, emoji }, size, wide = size === 'hero' || size === '
 }
 
 /** A country's picture: its map or its street, the way it looks when she lands. */
-function PlaceArt({ id, size }: { id: string; size: 'tile' | 'grow' }) {
+function PlaceArt({ id, size }: { id: string; size: 'place' | 'grow' }) {
   const photo = shot(`${id}/map`)
   const drawn = banner(id)
   return photo || !drawn ? <Art game={{ shot: photo, emoji: '🌍' }} size={size} /> : <Art game={{ shot: { small: drawn, large: drawn }, emoji: '🌍' }} size={size} />
@@ -238,9 +244,9 @@ const RoundFlag = ({ id }: { id: FlagId }) => (
 function PlaceTile({ entry: { meta }, stamps, onTap }: { entry: PlaceEntry; stamps: number; onTap: (el: Element) => void }) {
   const total = meta.activities.length
   return (
-    <motion.button className="home-tile home-place" aria-label={meta.name} whileTap={{ scale: 0.96 }} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
+    <motion.button className="home-tile home-place" aria-label={meta.name} whileTap={press(0.96)} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
       <span className="home-frame">
-        <PlaceArt id={meta.id} size="tile" />
+        <PlaceArt id={meta.id} size="place" />
         <span className="home-foot">
           <span className="home-place-name">
             <RoundFlag id={meta.flag} />
@@ -270,7 +276,7 @@ function CoverCard({ cover: { game, why }, cut, index, onTap }: { cover: Cover; 
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: 'spring', stiffness: 260, damping: 28, delay: index * 0.05 }}
-      whileTap={{ scale: 0.97 }}
+      whileTap={press(0.97)}
       onClick={(e) => onTap(e.currentTarget)}
     >
       {game.shot && <img className="home-glow" src={game.shot.small} alt="" aria-hidden draggable={false} />}
@@ -308,6 +314,22 @@ function Row({ kind, title, children }: { kind: KindId; title: string; children:
     setMore((m) => (m.left === next.left && m.right === next.right ? m : next))
   }
   useEffect(look, [width, children])
+  // The whole row's pictures load as it comes near the screen. Left to itself, a lazy picture waits until its own card slides
+  // into view, so a flick would run onto empty cards.
+  useEffect(() => {
+    const el = strip.current
+    if (!el) return
+    const near = new IntersectionObserver(
+      ([row]) => {
+        if (!row?.isIntersecting) return
+        near.disconnect()
+        for (const img of el.querySelectorAll('img')) img.loading = 'eager'
+      },
+      { root: el.closest('.home-scroll'), rootMargin: '400px 0px' },
+    )
+    near.observe(el)
+    return () => near.disconnect()
+  }, [children])
   const slide = (way: 1 | -1) => {
     sounds.pop()
     strip.current?.scrollBy({ left: way * strip.current.clientWidth * 0.8, behavior: 'smooth' })
@@ -352,7 +374,7 @@ const Chevron = ({ way }: { way: 1 | -1 }) => (
 
 function Tile({ game, stamp, onTap }: { game: Game; stamp: boolean; onTap: (el: Element) => void }) {
   return (
-    <motion.button className="home-tile" aria-label={game.name} whileTap={{ scale: 0.96 }} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
+    <motion.button className="home-tile" aria-label={game.name} whileTap={press(0.96)} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
       <span className="home-frame">
         <Art game={game} size="tile" />
         {stamp && (

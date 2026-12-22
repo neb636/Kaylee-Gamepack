@@ -872,6 +872,7 @@
   height: 1.15em;
   color: var(--violet);
 }
+/* No scroll snapping under a finger: iOS then glides, slows and bounces the row exactly as its own apps do. */
 .world .home-strip {
   display: flex;
   gap: var(--gap);
@@ -879,8 +880,6 @@
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  scroll-snap-type: x proximity;
-  scroll-padding-left: var(--left);
   /* Room for the shadows under the cards. */
   margin-bottom: -20px;
   padding: 2px var(--right) 32px var(--left);
@@ -889,7 +888,6 @@
   flex: 0 0 var(--tile);
   width: var(--tile);
   padding: 0;
-  scroll-snap-align: start;
   text-align: left;
 }
 .world .home-frame {
@@ -983,6 +981,14 @@
 @media (hover: hover) and (pointer: fine) {
   .world .home-arrows {
     display: flex;
+  }
+  /* The arrows land on a whole card. */
+  .world .home-strip {
+    scroll-snap-type: x proximity;
+    scroll-padding-left: var(--left);
+  }
+  .world .home-tile {
+    scroll-snap-align: start;
   }
   .world .home-art > img {
     transition: scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
