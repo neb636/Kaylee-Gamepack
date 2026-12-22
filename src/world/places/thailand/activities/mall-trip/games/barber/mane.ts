@@ -28,10 +28,15 @@ const PER = 4
 const BROW = 4
 /** Over a hair cap (a modelled head): how many steps a combed-up spike sticks out of hair at his own length. */
 const SPIKE = 3
-/** Over a hair cap: how near the scissors' sweep a patch of hair at his own length is shaved (a fraction of their
- *  reach on long strands: a swipe shaves a narrow stripe, not half his head), and how much thicker the strands are
- *  than on a code-built head (they grow out of solid hair, so they read as locks of it rather than twigs). */
-const SHAVE = 0.55
+/** Over a hair cap: how near the scissors' sweep hair at his own length is shaved (a fraction of their reach on long
+ *  strands: a swipe shaves a stripe, not half his head), and how much thicker the strands are than on a code-built head
+ *  (they grow out of solid hair, so they read as locks of it rather than twigs). */
+const SHAVE = 0.6
+/** Over a hair cap: a strand sticking out less than this (steps) is only a stub, so it counts as his own length. */
+const STUB = 0.8
+/** How far the scissors travel (in their reaches) before they shave what they just trimmed: one swipe across long hair
+ *  only trims it, and scrubbing back over it shaves it. */
+const AGAIN = 4
 const THICK = 1.3
 
 export interface Strand {
@@ -54,8 +59,15 @@ export interface Strand {
   axis: Vector3
   /** Head-local joints, SEG + 1 of them (root first). */
   joints: Vector3[]
-  /** The stroke that last trimmed it back to his own length (a modelled head: the same stroke doesn't shave it too). */
+  /** How far the scissors had gone (Mane.travel) when they last trimmed it (a modelled head: AGAIN). */
   trimmed: number
+}
+
+/** Head-local points to the screen: the matrix to clip space, and the screen's size in pixels. */
+export interface Screen {
+  clip: Matrix4
+  w: number
+  h: number
 }
 
 interface Scalp {
@@ -70,6 +82,9 @@ interface Scalp {
   /** A modelled head (Dad's): which tufts' colors are his own hair's. */
   own?: string[]
 }
+
+/** What a snip down to the scalp leaves (steps). */
+const SHAVED = 0.6
 
 const tmp = new Vector3()
 const tmp2 = new Vector3()
@@ -158,9 +173,10 @@ export class Mane {
   private capRise = new Float32Array(0)
   private capPuff = new Float32Array(0)
   private capColors: Color[] = []
-  /** The stroke going on (Salon counts them): a snip that trims long hair back to his own length doesn't also shave
-   *  it in the same stroke. */
-  stroke = 0
+  /** The strands rooted in the cap, in its order. */
+  private rooted: Strand[] = []
+  /** How far the scissors have gone over it, in their reaches (AGAIN). */
+  private travel = 0
 
   /** `look` is a code-built toy's (the barber's kids); a modelled head (Dad's) brings its own hair and colors. */
   constructor(rig: Rig, private look: Look | null, private bag: Bag, hairdo: Hairdo | string = '') {
@@ -186,7 +202,7 @@ export class Mane {
     }
     this.makeStrands()
     if (this.cap) {
-      const roots = this.strands.filter((s) => s.tuft < TUFTS)
+      const roots = (this.rooted = this.strands.filter((s) => s.tuft < TUFTS))
       this.cap.bind(roots.map((s) => s.root))
       this.capRise = new Float32Array(roots.length)
       this.capPuff = new Float32Array(roots.length)
@@ -262,7 +278,7 @@ export class Mane {
       jit: new Vector3(rand(seed + 3) - 0.5, rand(seed + 4) - 0.5, rand(seed + 5) - 0.5).normalize(),
       axis: new Vector3().crossVectors(n, tmp.set(rand(seed + 6) - 0.5, 1, rand(seed + 7) - 0.5)).normalize(),
       joints: Array.from({ length: SEG + 1 }, () => root.clone()),
-      trimmed: -1,
+      trimmed: -Infinity,
     }
   }
 
@@ -395,21 +411,48 @@ export class Mane {
     return hits
   }
 
+  /** The scissors were put down: the next stroke may shave what this one trimmed. */
+  strokeDone() {
+    this.travel += AGAIN
+  }
+
+  /** How far up the cap is at a strand's root (0 shaved .. 1 his own length). */
+  private rise(s: Strand) {
+    return Math.max(0, Math.min(1, (s.len - 1) / (NATURAL - 2)))
+  }
+
+  /** Over his hair cap: every bit of his own hair under the sweep comes off, wherever its strands are rooted (his
+   *  fringe and the ends by his ears are a long way from any root). */
+  private shave(a: Vector2, b: Vector2, rPx: number, screen: Screen, fell: { at: Vector3; color: string; size: number }[]) {
+    const cap = this.cap
+    if (!cap) return
+    this.rooted.forEach((s, i) => (this.capRise[i] = this.rise(s)))
+    // (One matrix for all of them: the cap has thousands of points, and this runs on every move of her finger.)
+    const e = cap.toScreen(m, screen.clip).elements
+    const under = (x: number, y: number, z: number) => {
+      const w = e[3] * x + e[7] * y + e[11] * z + e[15]
+      const px = (((e[0] * x + e[4] * y + e[8] * z + e[12]) / w + 1) / 2) * screen.w
+      const py = ((1 - (e[1] * x + e[5] * y + e[9] * z + e[13]) / w) / 2) * screen.h
+      return distToSeg(px, py, a, b) < rPx
+    }
+    const can = (i: number) => this.shown(this.rooted[i]) < STUB && this.travel - this.rooted[i].trimmed >= AGAIN
+    for (const i of cap.under(this.capRise, under, can)) {
+      const s = this.rooted[i]
+      fell.push({ at: s.root.clone(), color: this.colorOf(s), size: 0.07 * this.R })
+      s.len = SHAVED
+      s.spike = s.curl = 0
+    }
+  }
+
   /** Snips every strand the sweep from a to b crosses (within rPx). Returns the bits that fall (head-local, color). */
-  cut(a: Vector2, b: Vector2, rPx: number, toPx: (v: Vector3) => Vector2 | null) {
+  cut(a: Vector2, b: Vector2, rPx: number, toPx: (v: Vector3) => Vector2 | null, screen: Screen) {
     const fell: { at: Vector3; color: string; size: number }[] = []
-    const stub = 0.6
+    this.travel += a.distanceTo(b) / rPx
+    this.shave(a, b, rPx * SHAVE, screen, fell)
     for (const s of this.strands) {
-      if (s.len <= stub + 0.2) continue
-      if (this.cap && s.tuft < TUFTS && this.shown(s) < 0.2) {
-        // Nothing sticks out here: a snip shaves the patch down to his scalp (but not the stroke that trimmed it).
-        const p = s.trimmed === this.stroke ? null : toPx(s.root)
-        if (!p || distToSeg(p.x, p.y, a, b) > rPx * SHAVE) continue
-        fell.push({ at: s.root.clone(), color: this.colorOf(s), size: 0.07 * this.R })
-        s.len = stub
-        s.spike = s.curl = 0
-        continue
-      }
+      const brow = s.tuft >= TUFTS
+      const capped = !!this.cap && !brow
+      if (capped ? this.shown(s) < STUB : s.len <= (brow ? 0.05 : SHAVED + 0.2)) continue
       const pts = s.joints.map(toPx)
       let cutAt = -1
       for (let j = 1; j < pts.length && cutAt < 0; j++) {
@@ -420,22 +463,21 @@ export class Mane {
         if (f >= 0) cutAt = j - 1 + f
       }
       if (cutAt < 0) continue
-      let keep = Math.max(stub, (cutAt / SEG) * s.len)
-      if (this.cap && s.tuft < TUFTS) {
-        // Over his hair cap a strand is only what grew past his own length: a snip trims it back toward that, and one
-        // near the root takes a combed-up spike off too.
-        keep = Math.max(NATURAL, NATURAL + (cutAt / SEG) * (s.len - NATURAL))
-        if (cutAt < 1.5 && s.spike > 0) {
-          s.spike = 0
-          if (keep > s.len - 0.4) keep = s.len - 0.4
-        }
-        s.trimmed = this.stroke
-      }
-      if (keep > s.len - 0.4) continue
+      const long = capped ? this.shown(s) : s.len
+      let keep = (cutAt / SEG) * long
+      // (A stub that's too short to see goes too, or it could never be cut.)
+      if (capped || brow) keep = keep < STUB ? 0 : keep
+      else keep = Math.max(SHAVED, keep)
+      if (capped) s.trimmed = this.travel
+      if (keep > long - 0.4) continue
       // The bit that falls: from the cut to the tip.
       const from = Math.floor(cutAt)
-      for (let j = from + 1; j <= SEG; j++) fell.push({ at: s.joints[j].clone(), color: this.colorOf(s), size: 0.05 * this.R + 0.012 * (s.len - keep) })
-      s.len = keep
+      for (let j = from + 1; j <= SEG; j++) fell.push({ at: s.joints[j].clone(), color: this.colorOf(s), size: 0.05 * this.R + 0.012 * (long - keep) })
+      if (capped) {
+        // Over his hair cap a strand is what grew past his own length, plus a combed-up spike: the spike goes last.
+        s.spike = Math.min(s.spike, keep / SPIKE)
+        s.len = Math.min(s.len, NATURAL + Math.max(0, keep - SPIKE * Math.max(0, s.spike)))
+      } else s.len = keep
     }
     if (fell.length) this.touched()
     return fell
@@ -545,7 +587,7 @@ export class Mane {
     let i = 0
     for (const s of this.strands) {
       if (s.tuft >= TUFTS) continue
-      this.capRise[i] = Math.max(0, Math.min(1, (s.len - 1) / (NATURAL - 2)))
+      this.capRise[i] = this.rise(s)
       this.capPuff[i] = this.R * (0.1 * s.curl + 0.05 * Math.min(1, Math.max(0, s.len - NATURAL) / 10) + 0.03 * Math.max(0, s.spike))
       // (His own hair is one brown on the cap; only the strands take its two browns in turn.)
       this.capColors[i++] = this.color(s.color === 'n' ? this.scalp.own![0] : this.colorOf(s))

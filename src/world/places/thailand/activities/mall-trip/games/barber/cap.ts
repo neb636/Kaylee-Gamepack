@@ -11,6 +11,9 @@ import type { Bag } from '../../../../../../engine3d/dispose'
  *  are about 4 cm apart on the 1 m model). */
 const FOLLOW = 4
 const REACH = 0.034
+/** A patch is all gone when the strands it follows are up by no more than SUNK, all there from SUNK + EDGE. */
+const SUNK = 0.3
+const EDGE = 0.4
 /** Puffed this far out, hair no longer has the model's shading (model meters). */
 const OWN = 0.004
 
@@ -59,6 +62,11 @@ export class Cap {
     mesh.updateMatrix()
     this.toHead.copy(mesh.matrix)
     this.toMesh.copy(mesh.matrix).invert()
+  }
+
+  /** Into `to`: the cap's own points to clip space, from `clip` (head-local to clip space). */
+  toScreen(to: Matrix4, clip: Matrix4) {
+    return to.multiplyMatrices(clip, this.toHead)
   }
 
   /** Where a ray from `from` along `dir` (head-local) leaves the hair as the model has it: the outermost point, or
@@ -122,6 +130,37 @@ export class Cap {
     }
   }
 
+  /** The strands to snip so that all the hair under the scissors goes. `rise` as in `shape` (it is worked down here as
+   *  strands are picked); `under`: is this point (mesh-local) under the blades; `can`: may this strand be snipped. */
+  under(rise: Float32Array, under: (x: number, y: number, z: number) => boolean, can: (i: number) => boolean): number[] {
+    const p = this.geo.attributes.position.array as Float32Array
+    const { who, pull } = this
+    const picked: number[] = []
+    for (let v = 0, n = p.length / 3; v < n; v++) {
+      const f = v * FOLLOW
+      let h = 0
+      for (let k = 0; k < FOLLOW; k++) h += pull[f + k] * rise[who[f + k]]
+      if (h <= SUNK || !under(p[v * 3], p[v * 3 + 1], p[v * 3 + 2])) continue
+      // The strands that hold this point up the most go first, until it sinks.
+      while (h > SUNK) {
+        let best = -1
+        let most = 1e-3
+        for (let k = 0; k < FOLLOW; k++) {
+          const w = pull[f + k] * rise[who[f + k]]
+          if (w > most && can(who[f + k])) {
+            most = w
+            best = who[f + k]
+          }
+        }
+        if (best < 0) break
+        rise[best] = 0
+        picked.push(best)
+        h -= most
+      }
+    }
+    return picked
+  }
+
   /** The cap as its strands are now. For each root: `rise` (0 shaved .. 1 his own length), `puff` (how far the hair
    *  stands out past its own shape, head-local meters) and its color. */
   shape(rise: ArrayLike<number>, puff: ArrayLike<number>, colors: Color[]) {
@@ -147,7 +186,7 @@ export class Cap {
         bl += w * colors[i].b
       }
       // A crisp edge to a shaved patch: most of the way between two roots the hair is either up or gone.
-      const t = Math.max(0, Math.min(1, (h - 0.3) / 0.4))
+      const t = Math.max(0, Math.min(1, (h - SUNK) / EDGE))
       const k = t * t * (3 - 2 * t)
       f *= k * scale
       this.own[v] = k * Math.max(0, 1 - f / OWN)
