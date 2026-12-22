@@ -840,6 +840,27 @@
   height: 1.25em;
   color: var(--gold);
 }
+/* An iPad's touch targets are 88 px or more. (A title's extra height goes under its neighbors' empty edges.) */
+@media (min-width: 700px) and (min-height: 700px) {
+  .world .world-home {
+    --head: clamp(104px, 12vmin, 116px);
+  }
+  .world .home-sparkle,
+  .world .home-surprise {
+    width: 88px;
+  }
+  .world .home-sparkle {
+    height: 88px;
+  }
+  .world .home-surprise .home-pop {
+    border-radius: 0 0 18.5px 18.5px;
+  }
+  .world .home-title {
+    min-height: 88px;
+    margin-top: -12px;
+    margin-bottom: -30px;
+  }
+}
 /* Arrows for a mouse, which can't swipe a strip. A finger never sees them. */
 .world .home-arrow {
   --middle: calc(var(--tile) * 0.7 + 4px);
