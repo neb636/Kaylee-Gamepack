@@ -1,7 +1,7 @@
 {
   "title": "A better water buffalo, everywhere in Nan",
   "checkIn": "fix",
-  "kaylee": "The buffalo in Nan is a proper water buffalo now: a long muzzle, small dark eyes, wide horns, hooves and a wooden bell. It's an animal, not a person: no big eyes, eyebrows, pink cheeks or smile.",
+  "kaylee": "The buffalo's nose is shorter and its horns and head are smaller, as you asked. It's the same animal at the farm, on the road, in the Cup and on the map.",
   "questions": [
     "Keep the rope collar and wooden bell?"
   ],
@@ -24,14 +24,14 @@
   ],
   "pictures": [
     {
-      "title": "The rice farm",
-      "before": "pics/farm-before.jpg",
+      "title": "Since you last looked",
+      "before": "pics/farm-last.jpg",
       "after": "pics/farm-after.jpg"
     },
     {
-      "title": "The Nan map",
-      "before": "pics/map-before.jpg",
-      "after": "pics/map-after.jpg"
+      "title": "The rice farm, live app and now",
+      "before": "pics/farm-before.jpg",
+      "after": "pics/farm-after.jpg"
     },
     {
       "title": "Up close",
