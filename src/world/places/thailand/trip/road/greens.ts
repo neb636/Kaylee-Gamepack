@@ -10,7 +10,7 @@ import { rng } from '../../../../engine3d/noise'
 import { joinParts, leafBlob, type V3 } from '../../../../engine3d/plants'
 import { noiseTexture } from '../../../../engine3d/surface'
 import { toonGradient } from '../../../../engine3d/toon'
-import { FAR_FOG } from './land'
+import { FAR_FOG, LAND_HAZE } from './land'
 
 const BARK = '#7D6350'
 const PALE_BARK = '#A8978A'
@@ -21,6 +21,7 @@ const LEAVES = ['#528B48', '#437B46', '#5F954B', '#3B7152', '#6F9F52', '#4D8654'
  *  no two match). Added to a plant's material: a ball of few triangles then reads as a tree. */
 function dapple(sh: Parameters<MeshToonMaterial['onBeforeCompile']>[0], scale: number, gap: string) {
   sh.uniforms.tNoise = { value: noiseTexture() }
+  sh.uniforms.uLandHaze = LAND_HAZE
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLeafAt;\nvarying vec3 vLeafN;').replace(
     '#include <begin_vertex>',
     `#include <begin_vertex>
@@ -32,7 +33,7 @@ function dapple(sh: Parameters<MeshToonMaterial['onBeforeCompile']>[0], scale: n
   )
   sh.fragmentShader = sh.fragmentShader
     .replace('#include <fog_fragment>', FAR_FOG)
-    .replace('#include <common>', '#include <common>\nuniform sampler2D tNoise;\nvarying vec3 vLeafAt;\nvarying vec3 vLeafN;')
+    .replace('#include <common>', '#include <common>\nuniform sampler2D tNoise;\nuniform float uLandHaze;\nvarying vec3 vLeafAt;\nvarying vec3 vLeafN;')
     .replace(
       '#include <color_fragment>',
       `#include <color_fragment>
@@ -206,7 +207,7 @@ function bamboo() {
 }
 
 /** A banana plant: a fat pale stem and big arching paddles with torn edges and a pale rib. */
-function banana() {
+export function banana() {
   const parts: BufferGeometry[] = trunk([[0, -0.2, 0], [0.04, 1.3, 0], [0.02, 2.5, 0]], 0.2, 0.12, '#A9BB66', 8)
   for (let k = 0; k < 8; k++)
     parts.push(turned(blade({ len: 2.1 + (k % 3) * 0.35, wide: 0.72, lift: [1.45, 0.95, 0.6, 1.15, 0.35][k % 5], droop: [0.9, 1.7, 1.6, 1.8, 1.3][k % 5], seed: 50 + k, color: k % 2 ? '#FFFFFF' : '#DCE8CC', rib: '#F6F3B4', torn: 0.32, seg: 8, sway: 0.12 }), k * 2.4 + 0.3, [0.02, 2.35 + (k % 2) * 0.1, 0]))
@@ -224,6 +225,33 @@ function palm() {
 
 /** A fern at the forest's edge: a ring of arching fronds. */
 const fern = () => plant(Array.from({ length: 10 }, (_, k) => turned(blade({ len: 1.05 + (k % 3) * 0.2, wide: 0.3, lift: 1.1 - (k % 3) * 0.3, droop: 1.9, seed: 300 + k, seg: 4, thin: true, sway: 0.05, color: k % 2 ? '#FFFFFF' : '#C8D6BA' }), k * 0.628 + (k % 2) * 0.2, [0, 0, 0])))
+
+/** A slim garden palm: a ringed green-grey trunk and a neat head of arching fronds. */
+export function areca() {
+  const parts: BufferGeometry[] = trunk([[0, -0.4, 0], [0.05, 2.2, 0], [0.02, 4.6, 0], [0.1, 6.8, 0]], 0.15, 0.09, '#8E8A78', 7)
+  for (let i = 0; i < 10; i++) parts.push(turned(frond(2.1 + (i % 3) * 0.25, [1.1, 0.7, 0.25][i % 3], [1.7, 1.8, 1.5][i % 3], 160 + i), i * 2.3999, [0.1, 6.8, 0]))
+  return plant(parts)
+}
+
+/** A dracaena by a gate: a few bare stems, each with a round head of stiff narrow leaves. */
+export function spiky() {
+  const parts: BufferGeometry[] = []
+  for (const [x, z, h, seed] of [[0, 0, 3.1, 1], [0.75, 0.25, 2.3, 2], [-0.6, 0.4, 1.7, 3]]) {
+    parts.push(...trunk([[x * 0.3, -0.2, z * 0.3], [x * 0.8, h * 0.6, z * 0.8], [x, h, z]], 0.12, 0.08, PALE_BARK, 6))
+    for (let k = 0; k < 20; k++) parts.push(turned(blade({ len: 0.85 + (k % 3) * 0.12, wide: 0.11, lift: 1.35 - (k / 20) * 1.9, droop: 0.55, seed: seed * 60 + k, seg: 2, thin: true, sway: 0.03, color: k % 2 ? '#FFFFFF' : '#C6D4B8' }), k * 2.3999, [x, h, z]))
+  }
+  return plant(parts)
+}
+
+/** The flowers on a `bush(33)`: drawn over the same spot at the same turn, scattered on its near and upper sides. */
+export function blossoms() {
+  const rand = rng(71)
+  return crown(Array.from({ length: 15 }, (): Lobe => {
+    const a = rand() * 6.283
+    const up = 0.1 + rand() * 1.1
+    return { at: [Math.cos(a) * Math.cos(up) * 1.16, 0.75 + Math.sin(up) * 0.84, Math.sin(a) * Math.cos(up) * 1.06], r: 0.085 }
+  }), { leaf: 0.13, seed: 72, cover: 0.9, core: [3, 4], sway: 0.03 })
+}
 
 export const bush = (seed: number) =>
   crown([{ at: [0, 0.75, 0], r: 0.95, s: [1.15, 0.85, 1.05] }, { at: [0.85, 0.5, 0.3], r: 0.68 }, { at: [-0.75, 0.52, -0.35], r: 0.72 }], { leaf: 0.42, seed, cover: 0.8, core: [5, 7], sway: 0.03 })

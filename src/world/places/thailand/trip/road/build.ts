@@ -21,6 +21,7 @@ import { buildForest, type Clear } from './forest'
 import { LAND, landed, LandSheet, landToon } from './land'
 import { buildPaddies } from './paddies'
 import { Road, type RoadPoint } from './road'
+import { APRONS, ASPHALT_FROM, buildLane } from './lane'
 import { buildVillages, type Village } from './village'
 
 export interface RoadLook {
@@ -45,6 +46,9 @@ export interface RoadLook {
   middle?: 'solid' | 'dashed'
   /** Villages beside the road (the Nan look). */
   villages?: Village[]
+  /** Nan's village lane, built by hand along the road (lane.ts), in place of villages, power poles and kilometer
+   *  stones; concrete underfoot, then asphalt. */
+  lane?: boolean
   /** Flowering trees among the green (the Nan look): the share of the big trees in pink (Chomphu Phu Kha, the sky
    *  road's own) and gold (ratchaphruek). */
   bloom?: number
@@ -249,6 +253,7 @@ export class HeightField {
     const half = this.road.half
     const k = (n + 1) / 2
     c.copy(J.grass[0]).lerp(J.grass[1], k)
+    if (this.look.lane) c.lerp(J.floor[1], 0.45)
     if (this.paddyAt(d)) return void c.copy(J.bund).lerp(J.grass[1], smooth(66, 74, d) * 0.5)
     const forest = smooth(half + 3.5, half + 8, d)
     if (forest <= 0) return
@@ -440,9 +445,13 @@ export function buildRoadScene(road: Road, look: RoadLook, bag: Bag, clear: Clea
       root.add(paddies.root)
       bunds = paddies.bunds
     }
-    root.add(roadside(drawn, field, railed, s0, clears, bag))
+    if (look.lane) {
+      const lane = buildLane(drawn, field, s0, look.seed, bag)
+      root.add(lane.root)
+      clears.push(...lane.clears)
+    } else root.add(roadside(drawn, field, railed, s0, clears, bag))
     root.add(buildForest(drawn, field, look, clears, [s0, s0 + road.length], bunds, bag))
-    root.add(buildRidges(b, drawn.bounds().y0, look.seed, bag))
+    root.add(buildRidges(b, drawn.bounds().y0, look.seed, bag, look.lane))
   } else {
     // ---- Trees on the hills (not on the road, the paddies or in the river) ----
     const trees: BufferGeometry[] = []
@@ -618,15 +627,18 @@ function jungleRoad(road: Road, field: HeightField, look: RoadLook, s0: number, 
   const sheet = new LandSheet()
   const kind = look.middle === 'dashed' ? LAND.dashed : LAND.solid
   const asphalt = new Color(J_ASPHALT)
+  const concrete = new Color('#A39C92')
   const grass = new Color()
   // Out from the asphalt's edge (m), and how far below the road each step of the shoulder lies.
   const OUT: [number, number][] = [[0, -0.02], [0.7, 0.1], [2.2, 0.3], [4.4, 0]]
   let last: number[] = []
   let was: number[][] = []
-  for (const p of road.samples) {
+  const strip = (p: Road['samples'][number], cast: boolean) => {
     // (No shoulder on a bridge, only the deck's edge.)
     const bridge = !!look.river && Math.abs(p.s - s0 - look.river.s) < look.river.width / 2 + 4
-    const row = [-h, 0, h].map((l) => sheet.corner(p.x + p.lx * l, p.y + 0.03, p.z + p.lz * l, asphalt, kind, (l * 4) / h, p.s))
+    const row = [-h, 0, h].map((l) => sheet.corner(p.x + p.lx * l, p.y + 0.03, p.z + p.lz * l, cast ? concrete : asphalt, cast ? LAND.concrete : kind, (l * 4) / h, p.s))
+    // (Under the lane's concrete aprons the shoulder drops out of sight.)
+    const under = look.lane && APRONS.some(([a, b]) => p.s - s0 > a && p.s - s0 < b) ? 0.2 : 0
     const sides = [-1, 1].map((sd) =>
       OUT.map(([wide, dip], i) => {
         const o = bridge ? Math.min(wide, 0.6) : wide
@@ -636,7 +648,7 @@ function jungleRoad(road: Road, field: HeightField, look: RoadLook, s0: number, 
         // (Its last edge goes into the ground; the step before it rests on it.)
         const g = field.at(x, z)
         const y = bridge ? p.y - 0.02 * i : i === 3 ? g - 0.12 : i === 2 ? g + 0.03 : p.y - dip
-        return sheet.corner(x, y, z, grass, LAND.verge, o, p.s)
+        return sheet.corner(x, sd > 0 ? y - under : y, z, grass, look.lane ? LAND.dirt : LAND.verge, o, p.s)
       }),
     )
     if (last.length) {
@@ -648,6 +660,15 @@ function jungleRoad(road: Road, field: HeightField, look: RoadLook, s0: number, 
     }
     last = row
     was = sides
+  }
+  const concreteEnd = look.lane ? ASPHALT_FROM + s0 : -Infinity
+  for (const p of road.samples) {
+    strip(p, p.s <= concreteEnd)
+    // (Where the lane's concrete stops, the asphalt starts from the very same edge.)
+    if (p.s <= concreteEnd && p.s + 1 > concreteEnd) {
+      last = []
+      strip(p, false)
+    }
   }
   const m = new Mesh(bag.add(sheet.into(new BufferGeometry())), landToon())
   m.renderOrder = 1
@@ -705,8 +726,8 @@ export interface Puddle {
 }
 
 /** The road after rain: the asphalt a shade darker and puddles here and there that she can drive through (splash!).
- *  Two meshes, laid just over the ribbon. */
-export function buildWet(road: Road, seed: number, bag: Bag): { root: Group; puddles: Puddle[] } {
+ *  Two meshes, laid just over the ribbon. `dull`: grey water for the village lane's concrete. */
+export function buildWet(road: Road, seed: number, bag: Bag, dull = false): { root: Group; puddles: Puddle[] } {
   const rand = rng(seed * 7 + 3)
   const root = new Group()
   const h = road.half
@@ -742,7 +763,7 @@ export function buildWet(road: Road, seed: number, bag: Bag): { root: Group; pud
     // An ellipse, longer along the road, a paler rim round a sky-blue middle.
     const t = road.sampleAt(s)
     const N = 14
-    for (const [k, color, y] of [[1, '#F4F8FF', 0.065], [0.78, '#B3CDEE', 0.07]] as const)
+    for (const [k, color, y] of (dull ? [[1, '#7C8488', 0.065], [0.84, '#B4C2C8', 0.07]] as const : [[1, '#F4F8FF', 0.065], [0.78, '#B3CDEE', 0.07]] as const))
       for (let i = 0; i < N; i++) {
         const a0 = (i / N) * Math.PI * 2
         const a1 = ((i + 1) / N) * Math.PI * 2

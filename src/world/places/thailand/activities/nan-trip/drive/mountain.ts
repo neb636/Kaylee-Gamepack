@@ -48,11 +48,12 @@ import { put } from '../../../trip/legs/stage'
 import { buildMirror, buildRoadScene, buildWet, rng, type Mirror, type Puddle, type RoadScene } from '../../../trip/road/build'
 import { buildCloudSea, seaShows } from '../../../trip/road/clouds'
 import { buildSky, buildWisps, MIST_ON_RANGES } from '../../../trip/road/far'
+import { LAND_HAZE } from '../../../trip/road/land'
 import { WIND } from '../../../../../engine3d/foliage'
 import { Traffic, type Her, type TrafficEvents, type TrafficPlan } from '../../../trip/road/traffic'
 import { buildPajero, type Pajero } from '../../../trip/vehicles/pajero'
 import { L } from '../../../lines'
-import { buildFalls, buildLandmark, buildMarket } from './landmarks'
+import { buildFalls, buildLandmark } from './landmarks'
 import { driveClearings, LANE_LAT, nanRoad, rollDrive, type DriveRoll, type NanRoad, type RoadId, type Weather } from './roads'
 import { roadBed, roadSfx as sfx } from './sounds'
 import { smoothstep, wrapAngle } from '../../../../../../sdk/math'
@@ -160,6 +161,11 @@ const AIR = {
   above: { bg: '#9FD6FF', top: '#6FB6F0', fog: '#E6F5FF', near: 220, far: 760 },
   // (Misty, not a white wall: the road shows for a good way ahead.)
   inside: { bg: '#F2F0FA', top: '#F2F0FA', fog: '#F2F0FA', near: 10, far: 85 },
+}
+/** The village lane's own grey (the user's photos): a slate and pearl sky, the haze a shade darker than white. */
+const LANE_AIR: Partial<Record<Weather, typeof AIR.cloud>> = {
+  cloud: { bg: '#C6D0D4', top: '#93A3AC', fog: '#BECACE', near: 80, far: 430 },
+  rain: { bg: '#B0BDC4', top: '#74858F', fog: '#A9B8BE', near: 50, far: 330 },
 }
 /** How much mist lies in the valleys and on the hills (the Nan look). */
 const MIST: Record<Weather, number> = { sun: 0.15, cloud: 0.7, rain: 1 }
@@ -309,7 +315,7 @@ export class NanDrive implements World3D {
     applyBands()
     this.rig.fov = 55
     this.rig.camera.far = 1500
-    const air = AIR[this.weather]
+    const air = this.airNow
     scene.background = this.air.set(air.bg)
     this.fog = scene.fog = new Fog(air.fog, air.near, air.far)
     scene.userData.fogHidesShade = true
@@ -321,9 +327,10 @@ export class NanDrive implements World3D {
     scene.add(this.world.root)
     const field = this.world.field
     // The sky (deep overhead, the haze at the horizon) and the mist on the far ranges.
-    this.sky = buildSky(bag)
+    this.sky = buildSky(bag, !!r.look.lane && this.weather !== 'sun')
     scene.add(this.sky.mesh)
     MIST_ON_RANGES.value = MIST[this.weather]
+    LAND_HAZE.value = r.look.lane ? 0.4 : 0.7
     // A monkey with side 0 sits on whichever side has the rail.
     const traffic = { ...roll.traffic, monkeys: roll.traffic.monkeys.map((m) => ({ ...m, side: m.side || (this.world.railed(m.s, -1) ? -1 : 1) })) }
     this.traffic = new Traffic(r.road, field, traffic, bag)
@@ -333,7 +340,6 @@ export class NanDrive implements World3D {
       this.mirrors.push(m)
       scene.add(m.root)
     }
-    if (r.market) scene.add(buildMarket(r.road, field, r.market[0], r.market[1], bag))
     if (r.falls !== undefined) {
       // Down the hillside on the high side of the road.
       const up = (side: number) => {
@@ -395,7 +401,7 @@ export class NanDrive implements World3D {
     // Rain: the road goes darker, with puddles.
     if (this.weather === 'rain') {
       // (Wet all the way along, past the ends too; the puddles she can splash in are the ones on her part of it.)
-      const wet = buildWet(this.world.drawn, r.look.seed, bag)
+      const wet = buildWet(this.world.drawn, r.look.seed, bag, r.look.lane)
       scene.add(wet.root)
       this.puddles = wet.puddles.map((p) => ({ ...p, s: p.s - this.world.s0 })).filter((p) => p.s > 10 && p.s < r.road.length - 20)
     }
@@ -1013,12 +1019,17 @@ export class NanDrive implements World3D {
     }
   }
 
+  /** The sky and haze of this road's weather. */
+  private get airNow() {
+    return (this.r.look.lane && LANE_AIR[this.weather]) || AIR[this.weather]
+  }
+
   /** The cloud on the sky road: the haze closes in to white as she climbs into it, then she pops out above into the
    *  sunshine. Rain below it. */
   private updateAir(dt: number) {
     const r = this.r
     const y = this.carY()
-    const base = r.cloud && y > r.cloud.y1 ? AIR.above : AIR[this.weather]
+    const base = r.cloud && y > r.cloud.y1 ? AIR.above : this.airNow
     const k = r.cloud ? smoothstep(r.cloud.y0 - 3, r.cloud.y0 + 6, y) * (1 - smoothstep(r.cloud.y1 - 5, r.cloud.y1 + 3, y)) : 0
     this.cloudK += (k - this.cloudK) * (1 - Math.exp(-dt * 2))
     const c = this.cloudK
@@ -1358,7 +1369,8 @@ export class NanDrive implements World3D {
       center: new Vector3((d.x + ahead.x) / 2, (y + ahead.y) / 2 + 1.1, (d.z + ahead.z) / 2),
       half: new Vector3(5.2 + 1.5 * bend, 2.2, 7 + 3 * bend + 2 * tall),
       yaw: this.unwrap(this.camHeading / deg + 180),
-      pitch: 17 + 12 * bend + 8 * tall,
+      // (Lower in the village lane: its big sky and the hills in their cloud.)
+      pitch: (this.r.look.lane ? 10 : 17) + 12 * bend + (this.r.look.lane ? 5 : 8) * tall,
       minDist: 7,
       maxDist: 40,
       follow: true,

@@ -26,6 +26,7 @@ export interface Clear {
 }
 
 type KindId = keyof NanKinds
+const WET = new Color('#24482F')
 
 /** Ground tiles (m): each kind of plant is one InstancedMesh per tile, so the tiles out of view aren't drawn. */
 const TILE = 160
@@ -49,6 +50,8 @@ export function buildForest(road: Road, field: HeightField, look: RoadLook, clea
     if (k < 0.5) return false
     const c = new Color(color ?? kind.colors[Math.floor(rand() * kind.colors.length)])
     c.offsetHSL((rand() - 0.5) * 0.03, 0, (rand() - 0.5) * 0.07)
+    // (Round the village lane the forest is darker, wet through, like the photos.)
+    if (look.lane) c.lerp(WET, 0.38)
     q.setFromAxisAngle(up, rand() * Math.PI * 2)
     const list = placed.get(id) ?? []
     const sy = k * (0.9 + rand() * 0.2)

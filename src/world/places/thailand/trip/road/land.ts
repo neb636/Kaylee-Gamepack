@@ -1,22 +1,26 @@
 // What the Nan roads' ground is made of, drawn in one shader (the way the rice farm's surfaces are, engine3d/surface.ts):
 // mottled grass, the worn asphalt with its painted lines, the dusty shoulder where they meet, rows of rice, a flooded
-// field, paving slabs in town. A mesh says which with its `land` attribute: (kind, u, v), u and v in meters.
+// field, and the village lane's cast concrete, its stained aprons and red dirt. A mesh says which with its `land` attribute: (kind, u, v), u and v in meters.
 import { BufferAttribute, MeshToonMaterial, type BufferGeometry } from 'three'
 import { WIND } from '../../../../engine3d/foliage'
 import { noiseTexture } from '../../../../engine3d/surface'
 import { toonGradient } from '../../../../engine3d/toon'
 
 /** `road`: u across it (scaled so its edges are at ±4), v along it; `dashed` or `solid` middle line. `verge`: u out from
- *  the asphalt's edge. `rice`: u across the rows. */
-export const LAND = { ground: 0, dashed: 1, solid: 2, verge: 3, rice: 4, flooded: 5, paving: 6 } as const
+ *  the asphalt's edge. `rice`: u across the rows. `concrete`: like a road, unpainted. `dirt`: a verge or a yard in Nan's
+ *  red earth (u: 0 bare earth, 1.2 and up grass). `apron`: concrete beside the road, u out from its edge. */
+export const LAND = { ground: 0, dashed: 1, solid: 2, verge: 3, rice: 4, flooded: 5, concrete: 6, dirt: 7, apron: 8 } as const
 /** Meters between two rows of rice. */
 export const ROW = 0.533
 
 let mat: MeshToonMaterial | null = null
+/** How far the haze may hide the land and its trees in clear air (0..1): the drive sets it. Under the village lane's dark
+ *  hills a treeline fogged pale would stand out like a row of white balls. */
+export const LAND_HAZE = { value: 0.7 }
 /** Shader: in clear air the far land keeps some of its own green (fogged right out, its trees would stand white against
  *  the mountains behind them); inside the cloud the fog closes in all the way. */
 export const FAR_FOG = `#ifdef USE_FOG
-  float hidden = smoothstep( fogNear, fogFar, vFogDepth ) * mix( 1.0, 0.7, smoothstep( 120.0, 330.0, fogFar ) );
+  float hidden = smoothstep( fogNear, fogFar, vFogDepth ) * mix( 1.0, uLandHaze, smoothstep( 120.0, 330.0, fogFar ) );
   gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, hidden );
 #endif`
 
@@ -26,12 +30,13 @@ export function landToon() {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.tNoise = { value: noiseTexture() }
     sh.uniforms.uBreeze = WIND
+    sh.uniforms.uLandHaze = LAND_HAZE
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec3 land;\nvarying vec3 vLand;\nvarying vec2 vOn;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvLand = land;\nvOn = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;')
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <fog_fragment>', FAR_FOG)
-      .replace('#include <common>', '#include <common>\nuniform sampler2D tNoise;\nuniform float uBreeze;\nvarying vec3 vLand;\nvarying vec2 vOn;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D tNoise;\nuniform float uBreeze;\nuniform float uLandHaze;\nvarying vec3 vLand;\nvarying vec2 vOn;')
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
@@ -40,9 +45,10 @@ export function landToon() {
           float u = vLand.y;
           float v = vLand.z;
           bool road = kind == 1 || kind == 2;
+          bool poured = kind == 6 || kind == 8;
           // (Read outside the branches: a texture's level of detail breaks inside them.)
-          vec2 near = road ? vec2( u, v ) * 0.42 : kind == 6 ? vec2( u, v ) * 0.3 : vOn * vec2( 0.36, 0.31 );
-          vec2 mid = road ? vec2( u * 0.13, v * 0.035 ) : vOn * 0.085;
+          vec2 near = road ? vec2( u, v ) * 0.42 : poured ? vOn * 0.55 : vOn * vec2( 0.36, 0.31 );
+          vec2 mid = road ? vec2( u * 0.13, v * 0.035 ) : poured ? vOn * 0.058 : vOn * 0.085;
           vec2 broad = kind == 4 || kind == 5 ? vOn * 0.021 + vec2( uBreeze * 0.011, uBreeze * 0.006 ) : vOn * 0.017;
           vec4 a = texture2D( tNoise, near );
           vec4 b = texture2D( tNoise, mid );
@@ -72,10 +78,10 @@ export function landToon() {
             float middle = ( 1.0 - smoothstep( 0.08 - soft, 0.08 + soft, lat ) ) * on;
             c = mix( c, vec3( 0.84, 0.83, 0.80 ), side * worn );
             c = mix( c, vec3( 0.92, 0.55, 0.06 ), middle * worn );
-          } else if ( kind == 3 ) {
+          } else if ( kind == 3 || kind == 7 ) {
             // The shoulder: gravel and dust by the asphalt, the grass creeping in over it.
             float edge = smoothstep( 0.12, 1.15, u + ( a.r - 0.5 ) * 1.1 + ( b.r - 0.5 ) * 1.3 );
-            vec3 dust = vec3( 0.42, 0.33, 0.235 ) * mix( 0.72, 1.24, a.g ) * mix( 0.9, 1.1, step( 0.6, a.a ) * smoothstep( 0.1, 0.4, a.b ) );
+            vec3 dust = ( kind == 7 ? vec3( 0.36, 0.205, 0.115 ) * mix( 0.72, 1.18, smoothstep( 0.25, 0.7, b.r ) ) : vec3( 0.42, 0.33, 0.235 ) ) * mix( 0.72, 1.24, a.g ) * mix( 0.9, 1.1, step( 0.6, a.a ) * smoothstep( 0.1, 0.4, a.b ) );
             vec3 grass = c * mix( vec3( 0.80, 0.89, 0.86 ), vec3( 1.14, 1.08, 0.94 ), smoothstep( 0.2, 0.8, d.r * 0.55 + b.r * 0.45 ) );
             c = mix( dust, grass * mix( 0.8, 1.2, a.g ), edge );
           } else if ( kind == 4 ) {
@@ -92,12 +98,28 @@ export function landToon() {
             c = mix( c, vec3( 0.40, 0.56, 0.60 ), saturate( glance * 0.9 + 0.1 ) );
             c *= mix( 0.9, 1.07, smoothstep( 0.3, 0.7, d.r ) );
           } else {
-            // Paving slabs, 60 cm, each its own tone.
-            vec2 slab = vec2( u, v ) / 0.6;
-            vec2 at = abs( fract( slab ) - 0.5 );
-            float gap = smoothstep( 0.45 - max( pu, pv ), 0.485, max( at.x, at.y ) ) * ( 1.0 - smoothstep( 0.1, 0.4, max( pu, pv ) ) );
-            float own = fract( sin( dot( floor( slab ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
-            c *= mix( 0.9, 1.07, own ) * mix( 0.88, 1.08, a.g ) * ( 1.0 - 0.3 * gap );
+            // Cast concrete, years old: stones showing through, a joint down the middle and one across every 6 m, cracks,
+            // red mud washed in at the edges, and the last rain still dark in the low places.
+            float lat = abs( u );
+            float slab = fract( sin( dot( vec2( floor( v / 6.0 ), step( 0.0, u ) ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+            c *= mix( 0.84, 1.14, a.g ) * mix( 0.88, 1.08, b.g );
+            c *= 1.0 + 0.13 * step( 0.8, a.a ) * smoothstep( 0.12, 0.4, a.b );
+            float mud = kind == 6 ? 0.8 * smoothstep( 3.0, 4.3, lat + ( b.r - 0.5 ) * 1.8 ) : max( smoothstep( 0.5, 0.78, b.r ), 0.55 * ( 1.0 - smoothstep( 0.0, 1.1, u + ( b.r - 0.5 ) * 1.6 ) ) );
+            if ( kind == 6 ) {
+              c *= mix( 0.92, 1.06, slab );
+              float across = abs( mod( v, 6.0 ) - 3.0 );
+              float line = max( 1.0 - smoothstep( 0.02, 0.045 + pu, abs( u + ( a.r - 0.5 ) * 0.05 ) ), 0.75 * ( 1.0 - smoothstep( 0.02, 0.04 + pv, across ) ) );
+              c *= 1.0 - 0.5 * line;
+            }
+            c *= 1.0 - 0.2 * ( 1.0 - smoothstep( 0.005, 0.028, b.b ) ) * smoothstep( 0.55, 0.75, b.g );
+            c = mix( c, vec3( 0.25, 0.155, 0.10 ) * mix( 0.8, 1.2, a.g ), 0.6 * mud );
+            // (It lies along the edges, where the road is lowest, hardly ever in the lane.)
+            float low = b.r * 0.6 + d.g * 0.4 + ( kind == 6 ? mix( -0.13, 0.05, smoothstep( 2.2, 3.7, lat ) ) : mix( 0.05, -0.12, smoothstep( 0.6, 2.6, u ) ) ) + ( a.r - 0.5 ) * 0.03;
+            float wet = smoothstep( 0.44, 0.64, low );
+            float pool = smoothstep( 0.66, 0.70, low );
+            c *= 1.0 - 0.32 * wet;
+            float glance = pow( 1.0 - saturate( dot( normalize( vNormal ), normalize( vViewPosition ) ) ), 1.5 );
+            c = mix( c, vec3( 0.36, 0.42, 0.45 ), wet * 0.15 * glance + pool * saturate( 0.15 + glance * 0.7 ) );
           }
           diffuseColor.rgb = c;
         }`,

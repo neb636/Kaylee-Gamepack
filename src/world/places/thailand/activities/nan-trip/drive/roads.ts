@@ -1,6 +1,7 @@
 // The Nan trip's four roads, as data in meters (plan: nan-trip.md in git history, "The mountain road"). Same verb on each
 // (steer the Pajero), and each one deepens it:
-// - city: through Nan town to its market, short and flat, over the Nan River bridge; tuk-tuks and scooters.
+// - city: the village lane into Nan town, past its shops, over the river, the school and the little market, and up the
+//   hill; short; songthaews and scooters.
 // - valley: through the rice fields of Pua to the mushroom farm; chickens on the road, a songthaew coming the other
 //   way (keep left!), a buffalo that ambles across (Mom stops for it).
 // - sky: up Doi Phu Kha in steep S-bends, into the cloud (white all round, the headlights on) and out above it into the
@@ -42,8 +43,6 @@ export interface NanRoad {
   count: number[]
   /** A waterfall beside the road (s). */
   falls?: number
-  /** A market along the road (from, to). */
-  market?: [number, number]
   /** What's at the end of the road. */
   landmark: LandmarkKind
 }
@@ -54,7 +53,7 @@ export const HALF = 4
 export const LANE_LAT = HALF / 2
 
 function city(): NanRoad {
-  const points: RoadPoint[] = [[0, -20, 0], [0, 0, 0], [3, 40, 0.1], [1, 70, 0.8], [-2, 95, 0.8], [-5, 125, 0.1], [-2, 160, 0], [8, 195, 0], [14, 225, 0], [14, 250, 0]]
+  const points: RoadPoint[] = [[0, -20, 1.4], [0, 0, 1.1], [3, 40, 0.4], [1, 70, 0.8], [-2, 95, 0.8], [-5, 125, 1.1], [-2, 160, 2.3], [8, 195, 4], [14, 225, 5.2], [14, 250, 5.4]]
   const road = new Road(points, HALF)
   const at = (i: number) => road.sOfPoint(i)
   return {
@@ -62,30 +61,26 @@ function city(): NanRoad {
     icon: '🧺',
     name: 'Nan town to the market',
     road,
-    // Nan town: shophouses along both sides of the road up to the bridge, houses on the slopes past the market.
+    // The village lane into Nan town (lane.ts, from the user's photos): shops, the school, the hamlet up the hill, green
+    // hills close behind the houses.
     look: {
-      hills: { near: 0.3, far: 6 },
-      wall: 30,
+      hills: { near: 0.3, far: 24 },
+      wall: 34,
       river: { s: (at(3) + at(4)) / 2, width: 18 },
       trees: 120,
       seed: 11,
       jungle: true,
       middle: 'dashed',
-      bloom: 0.05,
-      villages: [
-        { s: 8, side: 1, n: 15, town: true },
-        { s: 10, side: -1, n: 14, town: true },
-        { s: at(6), side: -1, n: 5, near: 18, far: 50 },
-        { s: at(8), side: 1, n: 4, near: 30, far: 60 },
-      ],
+      lane: true,
     },
-    weather: ['sun', 'cloud', 'rain'],
-    extras: ['tuktuk', 'scooter'],
+    // (Grey and green: Nan in the rainy season. A link can still ask for sun.)
+    weather: ['cloud', 'rain'],
+    extras: ['songthaew', 'scooter'],
     traffic: {
       movers: [
-        { kind: 'tuktuk', when: 10, from: 110, speed: 5 },
+        { kind: 'songthaew', when: 10, from: 110, speed: 5 },
         { kind: 'scooter', when: 70, from: 175, speed: 5.5 },
-        { kind: 'tuktuk', when: 120, from: 225, speed: 5 },
+        { kind: 'songthaew', when: 120, from: 225, speed: 5 },
       ],
       buffalo: [],
       chickens: [at(2)],
@@ -93,7 +88,6 @@ function city(): NanRoad {
     },
     blind: [],
     count: [],
-    market: [at(5) - 8, at(7)],
     landmark: 'market',
   }
 }
@@ -291,7 +285,6 @@ export function driveClearings(r: NanRoad) {
   const half = r.road.half
   const clear: ClearSpot[] = [{ s: r.road.length - 16, lat: half + 9, r: r.id === 'city' ? 24 : 17 }]
   if (r.falls !== undefined) clear.push({ s: r.falls, lat: half + 6, r: 10 }, { s: r.falls, lat: -(half + 6), r: 10 })
-  if (r.market) for (let s = r.market[0]; s <= r.market[1]; s += 8) clear.push({ s, lat: half + 5, r: 6 }, { s, lat: -(half + 5), r: 6 })
   // (And where the camera stands to look round at the stop, past the parked Pajero: see `shot`.)
   if (r.id !== 'three') {
     const car = r.road.spotAt(r.road.length - 14, half - 1.4)

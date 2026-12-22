@@ -15,10 +15,8 @@ import type { Bag } from '../../../../../engine3d/dispose'
 import { planted, type Spot } from '../../../../../engine3d/foliage'
 import { surfaces } from '../../../../../engine3d/surface'
 import { PAL } from '../../../../../engine3d/toon'
-import { rng, type HeightField } from '../../../trip/road/build'
-import type { Road } from '../../../trip/road/road'
+import { rng } from '../../../trip/road/build'
 import { bush, shadeTree } from '../../../trip/road/greens'
-import { box } from '../../../../../engine3d/collisions'
 import type { LandmarkKind } from './roads'
 
 const WOOD = '#A07A63'
@@ -244,56 +242,6 @@ export function buildLandmark(kind: LandmarkKind, bag: Bag): Group {
     g.add(planted(shadeTree(), trees, bag), planted(bush(34), pots, bag))
   }
   return g
-}
-
-/** Market stalls along both sides of the road between `from` and `to`: a wooden counter of crates heaped with fruit and
- *  greens under a pitched, striped cloth roof, baskets on the ground beside it. */
-export function buildMarket(road: Road, field: HeightField, from: number, to: number, bag: Bag) {
-  const root = new Group()
-  const cloths = ['#E0568E', '#6FA8D0', '#5FB09C', '#E5B24A', '#9A86CC']
-  const heaps = ['#EFA63C', '#E0634A', '#86B45A', '#B07CC4', '#F2D05A', '#D9486A', '#5F9A4E']
-  let n = 0
-  for (const side of [1, -1])
-    for (let s = from; s < to; s += 9, n++) {
-      const p = road.spotAt(s, side * (road.half + 4.4))
-      const y = field.at(p.x, p.z)
-      const yaw = p.heading + (side > 0 ? -Math.PI / 2 : Math.PI / 2)
-      const cloth = cloths[n % cloths.length]
-      const one: BufferGeometry[] = [
-        // The counter, its cloth skirt, the shelf stepping up behind it.
-        P.box(3.3, 0.1, 1.5, WOOD, { at: [0, 0.86, 0] }),
-        P.box(3.2, 0.8, 1.35, cloth, { at: [0, 0.4, 0] }),
-        ...[-1.2, -0.4, 0.4, 1.2].map((x) => P.box(0.06, 0.82, 1.4, '#FBF3E6', { at: [x, 0.4, 0] })),
-        P.box(3.2, 0.35, 0.6, DARK, { at: [0, 1.05, -0.42] }),
-        ...[-1, 1].flatMap((x) => [-1, 1].map((z) => P.cyl(0.05, 0.06, 2.5, DARK, { at: [x * 1.72, 1.25, z * 0.95] }, 7))),
-        P.cyl(0.05, 0.05, 3.9, DARK, { at: [0, 3.02, 0], rot: [0, 0, Math.PI / 2] }, 7),
-      ]
-      // The roof: two slopes of striped cloth and a scalloped edge.
-      for (let k = 0; k < 8; k++) {
-        const x = -1.72 + k * 0.49
-        const c = k % 2 ? '#FBF3E6' : cloth
-        for (const z of [-1, 1]) one.push(P.box(0.49, 0.05, 1.35, c, { at: [x, 2.72, z * 0.62], rot: [z * 0.45, 0, 0] }), P.cyl(0.245, 0.245, 0.04, c, { at: [x, 2.42, z * 1.22], rot: [Math.PI / 2, 0, 0] }, 10))
-      }
-      // Crates of fruit, two rows.
-      for (let k = 0; k < 8; k++) {
-        const x = -1.2 + (k % 4) * 0.8
-        const back = k > 3
-        const cy = back ? 1.3 : 0.98
-        const cz = back ? -0.42 : 0.3
-        const c = heaps[(k * 3 + n * 2) % heaps.length]
-        one.push(P.box(0.7, 0.18, 0.6, '#C9A27E', { at: [x, cy, cz], rot: [0.12, 0, 0] }))
-        for (const [a, b, e] of [[-0.18, 0.1, -0.14], [0.18, 0.1, -0.14], [-0.18, 0.08, 0.14], [0.18, 0.08, 0.14], [0, 0.1, 0], [0, 0.24, -0.02]]) one.push(P.sphere(0.155, c, { at: [x + a, cy + b, cz + e] }, 5))
-      }
-      // Baskets on the ground, and a paper lantern under the ridge.
-      for (const [x, c] of [[-2.3, heaps[(n + 1) % 7]], [2.35, heaps[(n + 4) % 7]]] as const) one.push(P.cyl(0.4, 0.3, 0.42, '#C9A27E', { at: [x, 0.21, 0.5] }, 12), P.sphere(0.36, c, { at: [x, 0.42, 0.5], scale: [1, 0.6, 1] }, 10))
-      one.push(P.sphere(0.2, '#F6C84A', { at: [0, 2.6, 0.2], scale: [1, 1.15, 1] }, 10))
-      const g = merge(one)
-      g.rotateY(yaw).translate(p.x, y, p.z)
-      root.add(solid(g, bag))
-      const shape = box('market stall', p.x, p.z, 1.85, 1.2, y, y + 3.1, yaw)
-      if (bag.collisions.fits(shape)) bag.collisions.add(shape)
-    }
-  return root
 }
 
 /** The falling water's texture: soft white streaks running down a pale blue sheet (it scrolls down: `update`). */

@@ -20,32 +20,41 @@ const RANGES = [
   { color: '#66909A', haze: 0.55, h: [140, 260], out: 550 },
   { color: '#83A3B8', haze: 0.74, h: [165, 305], out: 770 },
 ] as const
+/** Seen from the village lane (the user's photos): lower, greyer, deeper in their cloud. */
+const LANE_RANGES = [
+  { color: '#2C4A35', haze: 0.02, h: [44, 112], out: 120 },
+  { color: '#3C5A54', haze: 0.22, h: [90, 205], out: 280 },
+  { color: '#58767F', haze: 0.48, h: [120, 260], out: 480 },
+] as const
 
 /** How much mist lies on the ranges, 0 (a clear day) to 1 (rain): the drive sets it. */
 export const MIST_ON_RANGES = { value: 0.3 }
 
-function rangeToon(haze: number, bag: Bag) {
+/** `round`: how many meters round the range is (its forest is drawn along it, so nothing stretches); `capped`: cloud sits
+ *  on its tops too. */
+function rangeToon(haze: number, round: number, capped: boolean, bag: Bag) {
   const m = bag.add(new MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() }))
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uHaze = { value: haze }
+    sh.uniforms.uCapped = { value: capped ? 1 : 0 }
     sh.uniforms.uMist = MIST_ON_RANGES
     sh.uniforms.uBreeze = WIND
     sh.uniforms.tNoise = { value: noiseTexture() }
     // `rise`: how far up its range a corner is, 0 at the foot, 1 at the crest.
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float rise;\nvarying float vRise;\nvarying vec3 vOn;')
-      .replace('#include <fog_vertex>', '#include <fog_vertex>\n#ifdef USE_FOG\nvFogDepth *= 0.32;\n#endif\nvRise = rise;\nvOn = position;')
+      .replace('#include <common>', '#include <common>\nattribute float rise;\nattribute float along;\nvarying float vAlong;\nvarying float vRise;\nvarying vec3 vOn;')
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\n#ifdef USE_FOG\nvFogDepth *= 0.32;\n#endif\nvRise = rise;\nvAlong = along;\nvOn = position;')
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uHaze;\nuniform float uMist;\nuniform float uBreeze;\nuniform sampler2D tNoise;\nvarying float vRise;\nvarying vec3 vOn;')
+      .replace('#include <common>', '#include <common>\nuniform float uHaze;\nuniform float uCapped;\nvarying float vAlong;\nuniform float uMist;\nuniform float uBreeze;\nuniform sampler2D tNoise;\nvarying float vRise;\nvarying vec3 vOn;')
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
         {
           // Forest: crowns packed side by side, whole slopes of a lighter or darker wood.
-          vec2 at = vOn.xz + vec2( vOn.y * 0.7, vOn.y * 0.45 );
-          vec4 crowns = texture2D( tNoise, at * 0.021 );
-          vec4 wood = texture2D( tNoise, at * 0.0031 );
-          diffuseColor.rgb *= mix( 0.76, 1.2, crowns.g ) * mix( 0.86, 1.05, smoothstep( 0.0, 0.3, crowns.b ) );
+          // (Whole turns of the texture, so it meets itself where the range closes.)
+          vec4 crowns = texture2D( tNoise, vec2( vAlong * ${Math.round(round * 0.011)}.0, vOn.y * 0.017 ) );
+          vec4 wood = texture2D( tNoise, vec2( vAlong * ${Math.round(round * 0.0035)}.0, vOn.y * 0.006 ) );
+          diffuseColor.rgb *= mix( 0.7, 1.28, crowns.g ) * mix( 0.84, 1.14, crowns.r );
           diffuseColor.rgb *= mix( vec3( 0.80, 0.88, 0.92 ), vec3( 1.16, 1.1, 0.92 ), wood.r );
         }`,
       )
@@ -58,6 +67,8 @@ function rangeToon(haze: number, bag: Bag) {
             + texture2D( tNoise, vec2( turn * 17.0 - uBreeze * 0.0013, vRise * 1.3 ) ).r * 0.35;
           float foot = 1.0 - smoothstep( 0.12, 0.62, vRise + ( torn - 0.5 ) * 0.5 );
           float drape = smoothstep( 0.62 - 0.2 * uMist, 0.86 - 0.12 * uMist, torn ) * smoothstep( 0.2, 0.5, vRise );
+          float cap = uCapped * smoothstep( 0.72, 1.0, vRise + ( torn - 0.5 ) * 0.9 );
+          drape = max( drape, cap );
           float mist = max( foot * ( 0.42 + 0.4 * uMist ), drape * ( 0.25 + 0.6 * uMist ) );
           gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, max( uHaze, uHaze + ( 1.0 - uHaze ) * mist ) );
         }
@@ -65,12 +76,12 @@ function rangeToon(haze: number, bag: Bag) {
         #include <fog_fragment>`,
       )
   }
-  m.customProgramCacheKey = () => `nan-range-${haze}`
+  m.customProgramCacheKey = () => `nan-range-${round}`
   return m
 }
 
 /** Nan's ranges round the land (`box`), from `y0` (the lowest the road goes). */
-export function buildRidges(box: Box, y0: number, seed: number, bag: Bag) {
+export function buildRidges(box: Box, y0: number, seed: number, bag: Bag, lane = false) {
   const g = new Group()
   const cx = (box.x0 + box.x1) / 2
   const cz = (box.z0 + box.z1) / 2
@@ -80,11 +91,12 @@ export function buildRidges(box: Box, y0: number, seed: number, bag: Bag) {
   const N = 260
   // Across a range, from its foot up to the crest and a little way down the back: [out (m), how high (0..1)].
   const ROWS: [number, number][] = [[-150, 0], [-130, 0.14], [-110, 0.28], [-90, 0.43], [-70, 0.58], [-51, 0.72], [-33, 0.85], [-16, 0.95], [0, 1], [22, 0.93], [70, 0.6]]
-  RANGES.forEach((L, k) => {
+  ;(lane ? LANE_RANGES : RANGES).forEach((L, k) => {
     const ph = rng(seed * 17 + k * 101)() * 100
     const pos: number[] = []
     const col: number[] = []
     const rise: number[] = []
+    const along: number[] = []
     const base = new Color(L.color)
     const lit = new Color(L.color).offsetHSL(-0.01, 0.02, 0.05)
     const c = new Color()
@@ -108,6 +120,7 @@ export function buildRidges(box: Box, y0: number, seed: number, bag: Bag) {
         z += sa * spur * 26 * mid
         pos.push(x, foot + h, z)
         rise.push(up)
+        along.push(i / N)
         c.copy(base).lerp(lit, Math.min(1, Math.max(0, up * 0.6 + spur * 0.4)))
         col.push(c.r, c.g, c.b)
       }
@@ -124,9 +137,10 @@ export function buildRidges(box: Box, y0: number, seed: number, bag: Bag) {
     geo.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3))
     geo.setAttribute('color', new BufferAttribute(new Float32Array(col), 3))
     geo.setAttribute('rise', new BufferAttribute(new Float32Array(rise), 1))
+    geo.setAttribute('along', new BufferAttribute(new Float32Array(along), 1))
     geo.setIndex(idx)
     geo.computeVertexNormals()
-    const mesh = new Mesh(bag.add(geo), rangeToon(L.haze, bag))
+    const mesh = new Mesh(bag.add(geo), rangeToon(L.haze, Math.PI * ((hx + hz) * 1.08 + 2 * L.out), lane, bag))
     // (Seen from both sides: from above the 3, the back slopes show.)
     mesh.material.side = 2
     mesh.userData.castShadow = false
@@ -145,14 +159,15 @@ export function buildRidges(box: Box, y0: number, seed: number, bag: Bag) {
 }
 
 /** The sky: a dome round the camera, deeper overhead and pale at the horizon, with quiet cloud drifting in it. `set` it to
- *  the weather's colors (the horizon is the fog's color, so the far ranges melt into it) and how much cloud there is. */
-export function buildSky(bag: Bag) {
+ *  the weather's colors (the horizon is the fog's color, so the far ranges melt into it) and how much cloud there is.
+ *  `heavy`: no blue at all, a low ceiling of rain cloud in slate and pearl. */
+export function buildSky(bag: Bag, heavy = false) {
   const top = new Color()
   const horizon = new Color()
   const cloud = { value: 0.5 }
   const mat = bag.add(
     new ShaderMaterial({
-      uniforms: { uTop: { value: top }, uHorizon: { value: horizon }, uCloud: cloud, uBreeze: WIND, tNoise: { value: noiseTexture() } },
+      uniforms: { uTop: { value: top }, uHorizon: { value: horizon }, uCloud: cloud, uHeavy: { value: heavy ? 1 : 0 }, uBreeze: WIND, tNoise: { value: noiseTexture() } },
       vertexShader: /* glsl */ `
         varying vec3 vDir;
         void main() {
@@ -164,6 +179,7 @@ export function buildSky(bag: Bag) {
         uniform vec3 uTop;
         uniform vec3 uHorizon;
         uniform float uCloud;
+        uniform float uHeavy;
         uniform float uBreeze;
         uniform sampler2D tNoise;
         varying vec3 vDir;
@@ -176,7 +192,17 @@ export function buildSky(bag: Bag) {
           float lump = texture2D(tNoise, at * 0.11 + uBreeze * 0.0007).r * 0.62 + texture2D(tNoise, at * 0.27 - uBreeze * 0.0004).r * 0.28 + texture2D(tNoise, at * 0.8).g * 0.1;
           float there = smoothstep(0.6 - 0.22 * uCloud, 0.8 - 0.1 * uCloud, lump) * smoothstep(0.0, 0.16, dir.y);
           vec3 white = mix(uHorizon, vec3(1.0), 0.6) * mix(1.0, 0.93, smoothstep(0.6, 0.95, lump));
-          gl_FragColor = vec4(mix(col, white, there * 0.8), 1.0);
+          col = mix(col, white, there * 0.8);
+          if (uHeavy > 0.5) {
+            // Bellies of slate, torn edges of light between them, all of it sinking into the haze at the horizon.
+            vec2 roll = dir.xz / (max(dir.y, 0.0) + 0.3);
+            float big = textureLod(tNoise, roll * 0.13 + uBreeze * 0.0006, 2.5).r;
+            float mid = textureLod(tNoise, roll * 0.31 - uBreeze * 0.0005 + big * 0.08, 1.5).r;
+            float torn = big * 0.6 + mid * 0.32 + textureLod(tNoise, roll * 0.8 + big * 0.1, 1.0).r * 0.08;
+            vec3 over = mix(uTop * 0.9, mix(uHorizon, vec3(1.0), 0.6), smoothstep(0.34, 0.62, torn));
+            col = mix(uHorizon, over, smoothstep(0.1, 0.4, dir.y + (torn - 0.5) * 0.12) * (0.55 + 0.45 * uCloud));
+          }
+          gl_FragColor = vec4(col, 1.0);
           #include <colorspace_fragment>
         }
       `,
