@@ -14,8 +14,8 @@
 // it: it nods like mad and squeaks). The riders sit still: you can hardly see them, and a hop put Dad through the roof. The wipers swish by themselves in the rain; tap them and they go faster.
 //
 // Every drive rolls its weather (rain, sun or cloud; a link can say which) and who's on the road (roads.ts rollDrive).
-// The mountains' look: soft grey-lavender skies and low cloud on the hills when it's grey, a darker wet road with
-// puddles that splash when it rains, sunshine when it's sunny. On the way: oncoming songthaews, scooters and tuk-tuks
+// The mountains' look: soft grey-lavender skies and low cloud on the hills when it's grey, a darker wet road
+// when it rains, sunshine when it's sunny. On the way: oncoming songthaews, scooters and tuk-tuks
 // that pull over and toot a tune if she drifts onto their side (Mom: "Keep left!"); chickens that flap off the road;
 // on the sky road, blind bends where a hidden car beeps back hello, a
 // monkey on the rail, then the cloud (white all round, headlights on) and out above it into the sunshine
@@ -45,7 +45,7 @@ import { applyBands, makeLights } from '../../../../../engine3d/toon'
 import type { World3D } from '../../../../../engine3d/View3D'
 import { Driver, type Feel } from '../../../../../engine3d/drive'
 import { put } from '../../../trip/legs/stage'
-import { buildRoadScene, buildWet, rng, type Puddle, type RoadScene } from '../../../trip/road/build'
+import { buildRoadScene, buildWet, rng, type RoadScene } from '../../../trip/road/build'
 import { buildCloudSea, seaShows } from '../../../trip/road/clouds'
 import { buildSky, buildWisps, LANE_AIR, MIST_ON_RANGES } from '../../../trip/road/far'
 import { LAND_HAZE } from '../../../trip/road/land'
@@ -262,7 +262,7 @@ export class NanDrive implements World3D {
   private anchorEls = new Map<string, HTMLElement>()
   private hintEl: HTMLElement | null = null
   private stickEl: HTMLElement | null = null
-  private counts = { hops: 0, boings: 0, pokes: 0, steered: 0, keptLeft: 0, wipes: 0, splashes: 0, overs: 0, grass: 0, wiggles: 0, screeches: 0 }
+  private counts = { hops: 0, boings: 0, pokes: 0, steered: 0, keptLeft: 0, wipes: 0, overs: 0, grass: 0, wiggles: 0, screeches: 0 }
   private ev: TrafficEvents
   /** This drive's weather (rolled, or the link's). */
   readonly weather: Weather
@@ -270,8 +270,6 @@ export class NanDrive implements World3D {
   // ---- The wipers (their sweep 0..1 and how fast they go), the elephant's nod, the wet road ----
   private wipe = { a: 0, fast: 0, dry: 0, lastK: 0, up: false }
   private nod = { x: 0, v: 0, crazy: 0 }
-  private puddles: Puddle[] = []
-  private nextPuddle = 0
   private hissT = 0
   private sea: Group | null = null
   private lowCloud: Group | null = null
@@ -374,13 +372,8 @@ export class NanDrive implements World3D {
       }
       if (low.length) scene.add((this.lowCloud = buildWisps(low, 0.8, bag)))
     }
-    // Rain: the road goes darker, with puddles.
-    if (this.weather === 'rain') {
-      // (Wet all the way along, past the ends too; the puddles she can splash in are the ones on her part of it.)
-      const wet = buildWet(this.world.drawn, r.look.seed, bag, r.look.lane)
-      scene.add(wet.root)
-      this.puddles = wet.puddles.map((p) => ({ ...p, s: p.s - this.world.s0 })).filter((p) => p.s > 10 && p.s < r.road.length - 20)
-    }
+    // Rain: the road goes darker (all the way along, past the ends too).
+    if (this.weather === 'rain') scene.add(buildWet(this.world.drawn, bag))
 
     // ---- The Pajero and the particles ----
     this.car = buildPajero(bag)
@@ -1139,7 +1132,7 @@ export class NanDrive implements World3D {
     e.head.rotation.z = Math.sin(this.time * 2.2) * 0.06 + (n.crazy > 0 ? Math.sin(this.time * 9) * 0.15 : 0)
   }
 
-  /** Rain: the tyres hiss, and the puddles splash as she drives through them. */
+  /** Rain: the tyres hiss on the wet road. */
   private wet(dt: number) {
     if (this.weather !== 'rain' || this.wasAbove) return
     const sp = Math.abs(this.d.speed)
@@ -1147,20 +1140,6 @@ export class NanDrive implements World3D {
     if (sp > 2 && this.hissT <= 0) {
       this.hissT = 0.45
       sfx.hiss(clamp(sp / 8, 0.3, 1))
-    }
-    while (this.nextPuddle < this.puddles.length && this.puddles[this.nextPuddle].s < this.loc.s - 3) this.nextPuddle++
-    const p = this.puddles[this.nextPuddle]
-    if (!p || Math.abs(p.s - this.loc.s) > p.r * 1.6 + 1 || Math.abs(p.lat - this.loc.lat) > p.r + 1) return
-    this.nextPuddle++
-    this.counts.splashes++
-    sfx.puddle()
-    this.squash = Math.max(this.squash, 0.4)
-    const c = this.car.root
-    const sm = this.r.road.sampleAt(this.loc.s)
-    for (const side of [-1, 1]) {
-      const x = c.position.x + sm.lx * side * 1.1
-      const z = c.position.z + sm.lz * side * 1.1
-      for (let i = 0; i < 14; i++) this.dust.emit(x, c.position.y + 0.2, z, sm.lx * side * (1 + Math.random() * 2) + (Math.random() - 0.5), 2 + Math.random() * 2.5, sm.lz * side * (1 + Math.random() * 2) + (Math.random() - 0.5), 0.7, 0.16)
     }
   }
 

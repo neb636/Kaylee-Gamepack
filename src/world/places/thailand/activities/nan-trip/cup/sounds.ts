@@ -1,7 +1,7 @@
 // The Cup's sounds: the kart's buzzing engine, its horn, the rumble on the grass, the bamboo bridge, the mushrooms'
 // boing, and "so close" when she's second by a nose. Recorded clips (sfx/, ElevenLabs) with the synthesized ones (the
 // world kit's tone/noise) as their fallbacks. The rest is Thailand's sfx (the countdown lights, the burst of speed, the
-// fireworks) and the mountain road's (the puddles' splosh, into the cloud and out above it, the countryside).
+// fireworks) and the mountain road's (into the cloud and out above it, the countryside).
 import { clip, held } from '../../../../../kit/clips'
 import { noise, tone } from '../../../../../kit/sfx'
 import { roadBed, roadSfx } from '../drive/sounds'
