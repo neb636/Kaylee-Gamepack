@@ -10,7 +10,7 @@ import { surfaces } from '../../../../engine3d/surface'
 import { rng, type HeightField } from './build'
 import type { Clear } from './forest'
 import { GREENS, HIBISCUS } from './garden'
-import { blossoms, bush } from './greens'
+import { blossoms, bush, hedged, inBloom } from './greens'
 import type { Road } from './road'
 
 /** A village: `n` houses round `s` (meters along the road), on its left (`side` 1) or right (-1), from `near` to `far`
@@ -159,7 +159,7 @@ export function buildVillages(road: Road, field: HeightField, villages: Village[
   }
   const root = new Group()
   for (const block of blocks.values()) root.add(solid(merge(block), bag))
-  root.add(planted(bush(33), green, bag))
-  if (flowers.length) root.add(planted(blossoms(), flowers, bag, { shade: false }))
+  root.add(planted(bush(33), green, bag, hedged()))
+  if (flowers.length) root.add(planted(blossoms(), flowers, bag, inBloom()))
   return { root, clears }
 }

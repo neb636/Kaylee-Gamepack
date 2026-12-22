@@ -6,6 +6,7 @@
 // the leaf (its normal points mostly outward), so a tree reads as one soft round thing with a leafy edge, not as noise.
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, InstancedMesh, Matrix4, MeshToonMaterial, Quaternion, Vector3, type ColorRepresentation } from 'three'
 import type { Bag } from './dispose'
+import { lighter, type Lighter } from './lighter'
 import { rng } from './noise'
 import { joinParts, type V3 } from './plants'
 import { toonGradient } from './toon'
@@ -373,11 +374,24 @@ export interface Spot {
   c: ColorRepresentation
 }
 
-/** Draws `geo` at every spot (one draw call). `shade: false` for small things whose shadows nobody would miss. */
-export function planted(geo: BufferGeometry, spots: Spot[], bag: Bag, o: { shade?: boolean } = {}): Group {
+/** Draws `geo` at every spot (one draw call). `shade: false` for small things whose shadows nobody would miss. `tile`: one
+ *  draw per `tile` meters of ground instead, so those out of view aren't drawn, and far ones are drawn with `light`. */
+export function planted(geo: BufferGeometry, spots: Spot[], bag: Bag, o: { shade?: boolean; tile?: number; light?: Lighter } = {}): Group {
   const g = new Group()
   bag.add(geo)
+  if (o.light) bag.add(o.light.geo)
   if (!spots.length) return g
+  if (o.tile) {
+    const tiles = new Map<string, Spot[]>()
+    for (const sp of spots) {
+      const key = `${Math.floor(sp.at[0] / o.tile)},${Math.floor(sp.at[2] / o.tile)}`
+      const t = tiles.get(key)
+      if (t) t.push(sp)
+      else tiles.set(key, [sp])
+    }
+    for (const t of tiles.values()) g.add(...planted(geo, t, bag, { ...o, tile: undefined }).children)
+    return g
+  }
   const mesh = bag.add(new InstancedMesh(geo, leafToon(), spots.length))
   const m = new Matrix4()
   const q = new Quaternion()
@@ -392,6 +406,6 @@ export function planted(geo: BufferGeometry, spots: Spot[], bag: Bag, o: { shade
   })
   mesh.computeBoundingSphere()
   if (o.shade === false) mesh.userData.castShadow = false
-  g.add(mesh)
+  g.add(o.light ? lighter(mesh, o.light, bag) : mesh)
   return g
 }

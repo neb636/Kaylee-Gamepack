@@ -4,6 +4,7 @@
 // per plant while its trunk keeps its own brown.
 import { Color, ConeGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, SphereGeometry, type BufferGeometry, type Material } from 'three'
 import type { Bag } from './dispose'
+import { lighter, type Lighter } from './lighter'
 import { joinParts as join, leafBlob as blob, plantPart as part, tintedToon, type V3 } from './plants'
 
 const BARK = '#8A6B5A'
@@ -19,6 +20,8 @@ export interface PlantKind {
   tile?: number
   /** False: its shadow is too small to miss. */
   shade?: boolean
+  /** What a far tile of it is drawn with (none: always the full shape). */
+  light?: Lighter
 }
 
 /** The plants: broadleaf and tall trees, bamboo, banana, a coconut palm, a shrub, a grass tuft, and the trunkless
@@ -148,9 +151,12 @@ export function instancePlants<K extends Record<string, PlantKind>>(placed: Map<
       })
       mesh.computeBoundingSphere()
       if (kind.shade === false) mesh.userData.castShadow = false
-      root.add(mesh)
+      root.add(kind.light ? lighter(mesh, kind.light, bag) : mesh)
     }
   }
-  for (const id of Object.keys(K) as (keyof K)[]) if (!placed.has(id)) K[id].geo.dispose()
+  for (const id of Object.keys(K) as (keyof K)[]) if (!placed.has(id)) {
+    K[id].geo.dispose()
+    K[id].light?.geo.dispose()
+  }
   return root
 }
