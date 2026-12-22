@@ -1,17 +1,136 @@
 {
-  "title": "Khaothong Hill: paint the sunset",
-  "checkIn": "Hear",
-  "kaylee": "Pizza and fries on the hill, but the rain washed the sky grey. She dips a french fry in juice and paints it back: first Pui, a little cloud, then the whole sky.",
-  "questions": [
-    "Pui's voice: keep it, or try another?",
-    "Dad keeps eating her french fry brush: funny, or too much?",
-    "Should anyone else be up on the hill with you three?"
-  ],
-  "tableReads": [["thailand", "hill"]],
-  "reels": [{ "name": "hill", "moments": ["hill-pui", "hill-juices", "hill-clouds", "hill-stars"] }],
-  "links": [
-    { "label": "Paint the sunset", "hash": "#/world/thailand/boat-trip/hill" },
-    { "label": "The Krabi map", "hash": "#/world/thailand/boat-trip/map" }
-  ],
-  "scenes": false
+ "title": "Khaothong Hill: paint the sunset",
+ "checkIn": "Hear",
+ "kaylee": "Pizza and fries on the hill, but the rain washed the sky grey. She dips a french fry in juice and paints it back: first Pui, a little cloud, then the whole sky.",
+ "questions": [
+  "Pui's voice: keep it, or try another?",
+  "Dad keeps eating her french fry brush: funny, or too much?",
+  "Should anyone else be up on the hill with you three?"
+ ],
+ "tableReads": [
+  [
+   "thailand",
+   "hill"
+  ]
+ ],
+ "reels": [
+  {
+   "name": "hill",
+   "moments": [
+    "hill-pui",
+    "hill-juices",
+    "hill-clouds",
+    "hill-stars"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "label": "Paint the sunset",
+   "hash": "#/world/thailand/boat-trip/hill"
+  },
+  {
+   "label": "The Krabi map",
+   "hash": "#/world/thailand/boat-trip/map"
+  }
+ ],
+ "scenes": false,
+ "listens": [
+  {
+   "title": "Up on the hill",
+   "audio": "sfx/hill.mp3",
+   "items": [
+    {
+     "text": "up on the hill (loop)",
+     "at": 0,
+     "end": 6
+    },
+    {
+     "text": "the fry dips in the juice",
+     "at": 6.7,
+     "end": 7.38
+    },
+    {
+     "text": "mango's note",
+     "at": 8.08,
+     "end": 8.88
+    },
+    {
+     "text": "dragonfruit's note",
+     "at": 9.58,
+     "end": 10.46
+    },
+    {
+     "text": "blue flower's note",
+     "at": 11.16,
+     "end": 11.77
+    },
+    {
+     "text": "lime's note",
+     "at": 12.47,
+     "end": 13.27
+    },
+    {
+     "text": "coconut's note",
+     "at": 13.97,
+     "end": 14.65
+    },
+    {
+     "text": "a star",
+     "at": 15.35,
+     "end": 16.36
+    },
+    {
+     "text": "Pui's sneeze",
+     "at": 17.06,
+     "end": 18.06
+    },
+    {
+     "text": "juice on Dad",
+     "at": 18.76,
+     "end": 19.64
+    },
+    {
+     "text": "Pui's rain",
+     "at": 20.34,
+     "end": 21.9
+    },
+    {
+     "text": "a cloud puffs up",
+     "at": 22.6,
+     "end": 23.48
+    },
+    {
+     "text": "the cloud whale",
+     "at": 24.18,
+     "end": 25.54
+    },
+    {
+     "text": "the cloud bunny",
+     "at": 26.24,
+     "end": 26.92
+    },
+    {
+     "text": "the cloud chick",
+     "at": 27.62,
+     "end": 28.3
+    },
+    {
+     "text": "the sun goes into the sea",
+     "at": 29,
+     "end": 31.48
+    },
+    {
+     "text": "the pizza's cheese stretches",
+     "at": 32.18,
+     "end": 33.32
+    },
+    {
+     "text": "munching a fry",
+     "at": 34.02,
+     "end": 34.9
+    }
+   ]
+  }
+ ]
 }
