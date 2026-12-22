@@ -15,6 +15,7 @@ it and it's in the game, its final source goes in this repo, and a later redesig
 | `<id>-rig.blend` | The final rig only: no candidates, cameras or old pieces |
 | `<id>-texture.jpg` / `.png` | Its texture, which the `.blend` reads from beside it (paint on this file) |
 | `dad-rig.glb` | Dad only: his export before the recolor, which `dad-texture.mjs` and the lab's Colors read |
+| `dad-shade.png` | Dad only: his creases, baked by `scripts/dad-shade.py` |
 
 This repo is public: family photos (`photos/family/<id>/`) never come here, nor packed inside a `.blend`.
 
@@ -92,6 +93,16 @@ The family moves by code turning rigid pivots, so cut the mesh into pieces inste
    node scripts/dad-texture.mjs art/source/models/dad/dad-rig.glb $M/dad.glb --colors=$M/dad-colors.json
    ```
 
+   The same script then cleans Tripo's paint (`scripts/lib/dad-paint.mjs`: fringes, dashes along seams and smudges go,
+   sock lines turn crisp) and darkens his creases from `art/source/models/dad/dad-shade.png`, baked from his shape. After
+   changing his shape or UVs, bake it again before the recolor (about 10 s):
+
+   ```
+   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/dad-shade.py
+   ```
+
+   The game's light mutes a color, so the targets are richer than the picture's. Judge them in a scene, not as swatches.
+
    Inside DimSum, the character lab's Colors (Dad, the Look tab) saves that file and Recolor runs it (`dad.texture`),
    showing the new Dad beside the old one; his lids' mint (`LID` in `dad-model.ts`) is matched by eye, so match it
    after a new mint.
@@ -103,6 +114,10 @@ The family moves by code turning rigid pivots, so cut the mesh into pieces inste
   scene builds. There's no code-built fallback.
 - **Look:** each texture on a `MeshToonMaterial` with `toonGradient()`; the highlight's hull per piece
   via `glowPieces` (a **smoothed hull** for scanned-looking meshes; none on the cut caps).
+- **What it's made of** (Dad): `characters/finish.ts` gives each piece its own answer to the light, on top of the scene's
+  look: a knitted tee, twill shorts, satin skin, glossy hooves and horn. Keep the weave faint and the hair plain.
+- **Caps on cut limbs:** give their faces one point of the texture each. Left alone, their UVs smear across the whole
+  atlas and spoil any bake or repaint.
 - **Walking.** Keep the hip pivots for sitting and kicks. Clone each moving leg's geometry per actor before
   binding it to the gait. The walk updates positions and normals on that copy, including the highlight.
   Keep static meshes shared. Check that another copy stays still while the first one runs.

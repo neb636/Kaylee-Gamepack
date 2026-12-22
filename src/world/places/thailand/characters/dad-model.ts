@@ -31,7 +31,8 @@ import { clamp } from '../../../../sdk/math'
 import { layer } from '../../../engine3d/characters/talking'
 import { expressiveMouth } from '../../../engine3d/characters/mouth'
 import { sculptedBrows } from './model-face'
-import { glowPieces, toonPiece, toonPieces } from './model'
+import { FINISHES, finished, finishPiece, type Finish } from './finish'
+import { glowPieces, toonPieces } from './model'
 import { glbModel } from './glb'
 import url from './models/dad.glb?url'
 
@@ -47,7 +48,7 @@ const MOUTH = '#7A2745'
 const TONGUE = '#FF8FA8'
 /** The lids' mint: lighter than his face's texture, so the toon light on their rounder shape lands on the same mint as
  *  the face round his eyes (measured on screenshots). */
-const LID = '#D4EBD2'
+const LID = '#C5F1D0'
 /** How far his lids stand off the eyeballs (model meters). */
 const LID_GAP = 0.003
 /** Where the lids meet when his eyes are shut: the upper lid's dome turns this far past straight up (radians), so the
@@ -87,11 +88,20 @@ const BALL = 0.0635
 /** For the barber (Blender axes: x, y toward the back, z up). His hair's browns on the recolored texture; the hair as
  *  an ellipsoid (its middle and half-sizes, fitted to hair_cap); the middle of his left eyebrow on the face; his horn's
  *  root (the middle of its open rim) and tip. */
-export const DAD_HAIR = ['#9A7B68', '#8F7160']
+export const DAD_HAIR = ['#94644A', '#895A41']
 const DOME = { c: [0, -0.024, 0.728], r: [0.185, 0.205, 0.181] }
 const BROW = [0.0937, -0.205, 0.763]
 const HORN_ROOT = [0, -0.1158, 0.8815]
 const HORN_TIP = [0, -0.1707, 1]
+
+/** What each piece is made of (the bald head's scalp is colored by its vertices, its face by the texture). */
+const MADE_OF: [RegExp, Finish][] = [
+  [/^(shirt|sleeve)/, FINISHES.tee],
+  [/^shorts/, FINISHES.shorts],
+  [/^hair_mesh/, FINISHES.hair],
+  [/^horn/, FINISHES.horn],
+  [/^(face|head_bald|arm|leg|tail)/, FINISHES.skin],
+]
 
 /** The GLB, loaded once (glb.ts); the character lab can load it again when the file changes. */
 export const dadGlb = glbModel(url, 'dad.glb', 'dadReady')
@@ -224,7 +234,12 @@ export function buildDadRig(gltf: GLTF, bag: Bag): Rig {
   })
   // The walk bends the knee in this instance only. All other meshes still share the GLB.
   for (const m of meshes) if (/^leg[LR]_mesh/.test(m.name)) m.geometry = bag.add(m.geometry.clone())
-  toonPieces(meshes.filter((m) => !/^(head_bald|hair_cap)/.test(m.name)))
+  // His eyes and brows take the plain toon look; everything else is made of something (finish.ts).
+  toonPieces(meshes.filter((m) => /^(eye|brow)/.test(m.name)))
+  for (const m of meshes) {
+    const made = MADE_OF.find(([piece]) => piece.test(m.name))
+    if (made) finishPiece(m, made[1])
+  }
   // His glow, piece by piece. None on the bit of shirt tucked inside each sleeve's ball, round his eye sockets (a heavy
   // lash over each eye), or on his brows.
   const named = (re: RegExp) => meshes.filter((m) => re.test(m.name))
@@ -236,10 +251,6 @@ export function buildDadRig(gltf: GLTF, bag: Bag): Rig {
   const cap = scene.getObjectByName('hair_cap')
   const skins = named(/^head_bald/)
   if (!bald || skins.length !== 2 || !(cap instanceof Mesh)) throw new Error('dad.glb has no head_bald or hair_cap')
-  for (const m of skins) {
-    if ((m.material as { map?: unknown }).map) toonPiece(m)
-    else m.material = toon('#ffffff', true)
-  }
   bald.visible = false
   cap.visible = false
 
@@ -320,10 +331,10 @@ export function buildDadRig(gltf: GLTF, bag: Bag): Rig {
     const at = onHead(s * EYE_X, EYE_Z, -(EYE_FRONT - EYE_R + LID_FORWARD))
     const upper = new Group()
     const line = new Mesh(lash, toon('#ffffff', true))
-    upper.add(new Mesh(lidSkin, toon('#ffffff', true)), line)
+    upper.add(new Mesh(lidSkin, finished(FINISHES.skin, null)), line)
     lashes.push(line)
     const lower = new Group()
-    lower.add(new Mesh(lowSkin, toon('#ffffff', true)))
+    lower.add(new Mesh(lowSkin, finished(FINISHES.skin, null)))
     // (Widened on a group of their own, so they turn as a flattened shell and stay as close over the eye's front.)
     const wide = new Group()
     wide.position.set(...at)

@@ -1,7 +1,8 @@
 // Dad's colors back to his concept picture. Tripo painted his texture darker and stronger than the picture it was made
 // from (the shirt leaning orange, the lilac leaning magenta, the mint greener), so this shifts each color family of the
 // texture to the color measured on the picture, in OKLab, keeping the painted shading and soft edges between colors.
-// The eyes are left alone, and the horn gets its own gold (its pixels are found from its UVs).
+// The eyes are left alone, and the horn gets its own gold (its pixels are found from its UVs). Then the dirt in Tripo's
+// paint is cleaned off and his creases are shaded (lib/dad-paint.mjs).
 //
 //   node scripts/dad-texture.mjs <in.glb> <out.glb> [--colors=colors.json] [--sheet before-after.png]
 //
@@ -19,6 +20,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
+import { paint } from './lib/dad-paint.mjs'
 
 const [input, output] = process.argv.slice(2).filter((a) => !a.startsWith('--') && a !== sheetArg())
 function sheetArg() {
@@ -165,6 +167,12 @@ for (let i = 0; i < W * H; i++) {
   out[k + 1] = g
   out[k + 2] = b
 }
+
+// Then the cleanup and the creases (lib/dad-paint.mjs).
+const SHADE = path.join(import.meta.dirname, '../art/source/models/dad/dad-shade.png')
+if (!fs.existsSync(SHADE)) throw new Error(`${SHADE} is missing: bake it with scripts/dad-shade.py (docs/3d-models.md).`)
+const shade = await sharp(SHADE).resize(W, H).extractChannel(0).raw().toBuffer()
+paint({ gltf, bin, rgb: out, W, H, shade, lab, toRgb: rgb, colors: Object.fromEntries(Object.entries(TARGET).map(([k, c]) => [k, hexLab(c)])) })
 
 const jpeg = await sharp(out, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 92, chromaSubsampling: '4:4:4' }).toBuffer()
 if (sheet) await contactSheet(sheet)

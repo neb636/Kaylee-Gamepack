@@ -14,6 +14,7 @@ import type { Rig } from '../../../engine3d/characters/animal'
 import { layer, Spring } from '../../../engine3d/characters/talking'
 import { expressiveMouth } from '../../../engine3d/characters/mouth'
 import { facePaint, paintedLids } from './model-face'
+import { forgetFinishes } from './finish'
 import { buildClosetItem } from './closet'
 import { along, HOOF, modelWardrobe, onTunic } from './model-wear'
 import { DEFAULT_PAINT, PAINTS, type PaintColor, type PaintPart } from './style'
@@ -56,6 +57,7 @@ function toonFor(map: Texture) {
 }
 /** The character lab, done with a model it loaded again: drops (and frees) the toon material made for its texture. */
 export function forgetTexture(map: Texture) {
+  forgetFinishes(map)
   materials.get(map)?.dispose()
   materials.delete(map)
 }
