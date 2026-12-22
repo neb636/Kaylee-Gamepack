@@ -86,7 +86,8 @@ function horn(s: number, detail: number) {
     out.crossVectors(side, along)
     const ring = t > 0.12 && t < 0.72 ? Math.max(0, Math.cos(18 * Math.PI * (t - 0.2))) ** 3 : 0
     const k = ((0.25 * (1 - t) ** 0.72 + 0.045) * (1 - 0.07 * ring)) / Math.max(0.1, Math.hypot(p.x, p.z))
-    const { x, z } = p
+    // (Mirrored in the ball too, or the other horn comes out inside out.)
+    const x = s * p.x, z = p.z
     p.copy(at).addScaledVector(side, k * x).addScaledVector(out, 0.86 * k * z)
     p.x *= s
   }).scale(R, R, R)
