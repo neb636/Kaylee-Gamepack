@@ -1,0 +1,22 @@
+{
+  "title": "One Mom everywhere",
+  "checkIn": "fix",
+  "kaylee": "The rebuilt Mom is now the only Mom, in every Thailand scene. Same poses, seats and hats as before, with clean edges up close.",
+  "questions": [],
+  "reels": [{ "name": "one-mom", "moments": ["#/world/thailand/boat-trip/invite~6", "#/world/thailand/boat-trip/sign~5", "#/world/thailand/mall-trip/menu~5", "#/world/thailand/boat-trip/podium~5"] }],
+  "pictures": [
+    { "title": "At the bamboo sign", "before": "pics/sign-old.jpg", "after": "pics/sign-new.jpg", "caption": "Old Mom, then new Mom, in the same scene" },
+    { "title": "In her sun hat on the pier", "before": "pics/pier-old.jpg", "after": "pics/pier-new.jpg", "caption": "The hat still sits round her bun" },
+    { "title": "On the longtail boat", "before": "pics/bay-old.jpg", "after": "pics/bay-new.jpg", "caption": "Teddy still fits on her lap" },
+    { "title": "At the cafe", "before": "pics/cafe-old.jpg", "after": "pics/cafe-new.jpg", "caption": "Close up" }
+  ],
+  "links": [
+    { "label": "Mom asks: ready for a trip?", "hash": "#/world/thailand/boat-trip/invite" },
+    { "label": "Turn and zoom Mom", "hash": "#/world/characters/ji?yaw=30" }
+  ],
+  "scenes": [
+    { "label": "The bamboo sign", "hash": "#/world/thailand/boat-trip/sign" },
+    { "label": "Pizza", "hash": "#/world/thailand/mall-trip/menu" },
+    { "label": "Koh Samet", "hash": "#/world/thailand/samet-trip/island" }
+  ]
+}
