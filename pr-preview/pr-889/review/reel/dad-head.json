@@ -1,18 +1,25 @@
 {
   "kind": "reel",
   "name": "dad-head",
-  "title": "Dad head",
+  "title": "Old Dad (left) and new Dad (right)",
   "video": "dad-head.mp4",
   "gif": "dad-head.gif",
-  "seconds": 12,
+  "seconds": 13,
   "browser": "webkit",
   "viewport": "ipad-landscape",
   "moments": [
     {
-      "name": "Characters dad head",
+      "name": "Turning",
       "where": "#/world/characters/dad-head?lineup=nick,dad-head&spin=1&secs=9",
-      "seconds": 10,
-      "fps": 14.2,
+      "seconds": 9,
+      "fps": 3.8,
+      "status": "ok"
+    },
+    {
+      "name": "Walking",
+      "where": "#/world/characters/dad-head?lineup=nick,dad-head&pace=walk&yaw=35",
+      "seconds": 4,
+      "fps": 8.5,
       "status": "ok"
     }
   ]

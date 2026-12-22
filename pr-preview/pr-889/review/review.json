@@ -1,24 +1,25 @@
 {
-  "title": "Dad's new head, a trial",
+  "title": "Dad rebuilt, a trial",
   "checkIn": "fix",
-  "kaylee": "Second pass: the ears and horn are now traced from the old Dad. The ears are soft leaf shapes that flow into his head, and the horn is puffy tiers that shrink to a small round tip. Still only in the character lab; nothing changes for her yet.",
+  "kaylee": "The body is rebuilt to match the head: tee with a real collar and hem, shorts with cuffs, crisp hooves and a clean tail swirl. He walks, runs and sits as before. Still only in the character lab; nothing changes for her yet.",
   "questions": [
-    "Are the ears and horn right now?",
+    "Does the body look right, tail swirl included?",
     "Are the eyes right, or should they glance inward more, like the old ones?",
-    "Should the body be next, built the same way?"
+    "Should he replace the game's Dad next?"
   ],
   "reels": [
     {
       "name": "dad-head",
       "moments": [
-        "#/world/characters/dad-head?lineup=nick,dad-head&spin=1&secs=9~10"
+        "#/world/characters/dad-head?lineup=nick,dad-head&spin=1&secs=9~10",
+        "#/world/characters/dad-head?pace=walk&yaw=40&secs=4~5"
       ]
     }
   ],
   "links": [
     {
       "label": "Turn and zoom the new Dad",
-      "hash": "#/world/characters/dad-head?shot=face&zoom=1.6&yaw=30"
+      "hash": "#/world/characters/dad-head?yaw=30"
     },
     {
       "label": "Old and new side by side",
@@ -28,25 +29,19 @@
   "scenes": false,
   "pictures": [
     {
-      "title": "Horn and ears, first pass and now",
-      "before": "pics/horn-first.jpg",
-      "after": "pics/horn-new.jpg",
-      "caption": "Your note, fixed"
+      "title": "The game's Dad and the new one",
+      "before": "pics/whole-old.jpg",
+      "after": "pics/whole-new.jpg",
+      "caption": "Same shape, clean edges"
     },
     {
-      "title": "From the side, first pass and now",
-      "before": "pics/side-first.jpg",
-      "after": "pics/side-new.jpg",
-      "caption": "No more cut-off hooks on the ears"
+      "title": "From behind",
+      "before": "pics/back-old.jpg",
+      "after": "pics/back-new.jpg",
+      "caption": "The tail is a swirl now"
     },
     {
-      "title": "The game's Dad and the new head",
-      "before": "pics/horn-old.jpg",
-      "after": "pics/horn-new.jpg",
-      "caption": "Same shapes, clean edges"
-    },
-    {
-      "title": "The game's Dad and the new head, close",
+      "title": "Face, close",
       "before": "pics/eye-old.jpg",
       "after": "pics/eye-new.jpg",
       "caption": "No jagged pupil or ragged hairline"
