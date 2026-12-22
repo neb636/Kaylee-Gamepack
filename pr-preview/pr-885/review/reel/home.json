@@ -12,21 +12,21 @@
       "name": "home-rows",
       "where": "home-rows",
       "seconds": 6,
-      "fps": 14.6,
+      "fps": 15.8,
       "status": "ok"
     },
     {
       "name": "home-one-tap",
       "where": "home-one-tap",
       "seconds": 5,
-      "fps": 67.7,
+      "fps": 46.8,
       "status": "ok"
     },
     {
       "name": "home-surprise",
       "where": "home-surprise",
       "seconds": 5,
-      "fps": 16.8,
+      "fps": 22.5,
       "status": "ok"
     }
   ]
