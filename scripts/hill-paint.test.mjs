@@ -26,7 +26,9 @@ test('lime turns blue pea to purple, and leaves mango alone', () => {
   for (let i = 0; i < 12; i++) p.dab(at, 'pea', brush)
   const [r0, , b0] = p.at(at).rgb
   assert.ok(b0 > r0 + 100)
+  assert.equal(p.turned, 0)
   for (let i = 0; i < 20; i++) p.dab(at, 'lime', brush)
+  assert.ok(p.turned > 4, `too little to say so: ${p.turned}`)
   const [r, g, b] = p.at(at).rgb
   assert.ok(r > g + 30 && b > g + 80 && r > r0 + 60, `not purple: ${r},${g},${b}`)
   const q = new Painting()
@@ -34,6 +36,8 @@ test('lime turns blue pea to purple, and leaves mango alone', () => {
   const before = q.at(at).rgb
   q.dab(at, 'lime', brush)
   assert.deepEqual(q.at(at).rgb, before)
+  q.dab({ az: 20, el: 20 }, 'lime', brush)
+  assert.equal(q.turned, 0)
 })
 
 test('every stroke becomes an animal: wide, tall, round and tiny', () => {

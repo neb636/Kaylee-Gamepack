@@ -70,6 +70,8 @@ export class Painting {
   /** The same as bytes, for the sky's texture. */
   readonly bytes = new Uint8Array(GRID.w * GRID.h * 4)
   dirty = true
+  /** How much blue lime has turned purple, in cells: 0 until lime lands on blue paint. */
+  turned = 0
 
   /** One dab. Paint takes the place of what's there a little at a time, so two juices blend where they meet. */
   dab(at: Spot, dip: Juice | 'lime' | 'water', b: Brush) {
@@ -96,6 +98,7 @@ export class Painting {
           const move = Math.max(0, c[i + 2] - c[i + 1]) * 0.5 * a
           c[i + 2] -= move
           c[i + 1] += move
+          this.turned += move
         } else if (dip === 'water') for (let j = 0; j < 3; j++) c[i + j] *= 1 - a
         else for (let j = 0; j < 3; j++) c[i + j] += ((j === k ? 1 : 0) - c[i + j]) * a
         c[i + 3] = Math.max(c[i + 3], a)

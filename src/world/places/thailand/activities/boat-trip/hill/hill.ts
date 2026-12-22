@@ -511,7 +511,7 @@ export class HillTerrace extends Stage {
     } else if (this.at === 'juices') {
       if (this.used.size >= 2 && this.painted > 60) this.once('mix', L.hill.mix)
       if (this.used.has('pea') && this.painted > 130 && !this.used.has('lime')) this.once('lime', L.hill.lime)
-      if (this.dip === 'lime' && this.painted > 20) this.once('purple', L.hill.purple)
+      if (this.painting.turned > 4) this.once('purple', L.hill.purple)
       if (this.painted > ENOUGH.juices) this.offer()
     }
   }
