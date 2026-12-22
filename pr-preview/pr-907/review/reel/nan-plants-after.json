@@ -1,0 +1,23 @@
+{
+ "kind": "reel",
+ "name": "nan-plants-after",
+ "title": "After (this PR)",
+ "video": "nan-plants-after.mp4",
+ "seconds": 16,
+ "browser": "chromium",
+ "viewport": "desktop",
+ "moments": [
+  {
+   "name": "The mushroom road",
+   "seconds": 8,
+   "fps": 12,
+   "status": "ok"
+  },
+  {
+   "name": "The 3 road",
+   "seconds": 8,
+   "fps": 12,
+   "status": "ok"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "title": "Nan drives: lighter plants far away",
+ "checkIn": "fix",
+ "kaylee": "The same drives, a little smoother. Nothing should look different: watch the far trees and rice for any flicker as you drive.",
+ "questions": [
+  "Do you notice any plants changing as you drive up to them?"
+ ],
+ "reels": [],
+ "scenes": [
+  {
+   "label": "The mushroom road",
+   "hash": "#/world/thailand/nan-trip/drive?road=valley&to=mushrooms"
+  },
+  {
+   "label": "The 3 road",
+   "hash": "#/world/thailand/nan-trip/drive?road=three&to=lookout"
+  },
+  {
+   "label": "Nan town",
+   "hash": "#/world/thailand/nan-trip/drive?road=city&to=cup"
+  }
+ ]
+}
