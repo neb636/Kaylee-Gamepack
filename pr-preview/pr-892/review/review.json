@@ -1,0 +1,17 @@
+{
+  "title": "Mom, rebuilt: first pass",
+  "checkIn": "fix",
+  "kaylee": "Mom rebuilt the way Dad was, so she stays clean when you zoom in. Only the character lab has her; the Mom in the game is unchanged. In the reel, the old one is on the left.",
+  "questions": ["Her curls: now rolled ribbons. Keep them, or go back to round blobs?", "Her hairline: soft and rounded under the horn, or a sharper point like before?", "Her eyes: these, or closer to the old ones (smaller pupil, more brown)?"],
+  "reels": [{ "name": "mom-rebuilt", "moments": ["#/world/characters/mom-rebuilt?lineup=ji,mom-rebuilt&spin=1&secs=9~11"] }],
+  "pictures": [
+    { "title": "Up close", "before": "pics/front-old.jpg", "after": "pics/front-new.jpg", "caption": "Clean brows, eyes and smile, and glasses that are truly round" },
+    { "title": "From the side", "before": "pics/side-old.jpg", "after": "pics/side-new.jpg", "caption": "Smooth hair and ears, and a twisted horn" },
+    { "title": "From behind", "before": "pics/back-old.jpg", "after": "pics/back-new.jpg", "caption": "A pleated bun, rolled curls and a waist seam" }
+  ],
+  "links": [
+    { "label": "Turn and zoom the new Mom", "hash": "#/world/characters/mom-rebuilt?yaw=30" },
+    { "label": "Old and new side by side", "hash": "#/world/characters/mom-rebuilt?lineup=ji,mom-rebuilt" }
+  ],
+  "scenes": false
+}
