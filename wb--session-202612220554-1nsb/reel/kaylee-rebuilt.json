@@ -12,22 +12,15 @@
       "name": "Characters kaylee rebuilt",
       "where": "#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt&pace=run&yaw=35",
       "seconds": 4,
-      "fps": 7.8,
+      "fps": 9,
       "status": "ok"
     },
     {
       "name": "Characters kaylee rebuilt",
       "where": "#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt&spin=1&secs=8",
       "seconds": 8,
-      "fps": 11.4,
+      "fps": 13.7,
       "status": "ok"
-    },
-    {
-      "name": "Characters kaylee rebuilt",
-      "where": "#/world/characters/kaylee-rebuilt?look=dress-mint,hair-pink,fur-sky,crown,fairy&spin=1&secs=6",
-      "seconds": 6,
-      "fps": 1.6,
-      "status": "too slow to film here (1.6 fps, no GPU?): film it on the Mac"
     }
   ]
 }
