@@ -9,9 +9,9 @@
 // vanishes in a poof, and drops back onto the road where it left ("We're back!"). Wiggling all over the road gets a
 // "Wibbly wobbly!". Mom never drives off by herself: only her finger takes it over the edge.
 //
-// The family rides inside, seen through the windows: Mom at the wheel on the right, Dad beside her (tap him: he
-// hops and says something, in turn), Kaylee behind Mom, and the pink elephant toy nodding on the back seat (tap it:
-// it nods like mad and squeaks). The wipers swish by themselves in the rain; tap them and they go faster.
+// The family rides inside, seen through the windows: Mom at the wheel on the right, Dad beside her (tap him: the
+// car bounces and he says something, in turn), Kaylee behind Mom, and the pink elephant toy nodding on the back seat (tap
+// it: it nods like mad and squeaks). The riders sit still: you can hardly see them, and a hop put Dad through the roof. The wipers swish by themselves in the rain; tap them and they go faster.
 //
 // Every drive rolls its weather (rain, sun or cloud; a link can say which) and who's on the road (roads.ts rollDrive).
 // The mountains' look: soft grey-lavender skies and low cloud on the hills when it's grey, a darker wet road with
@@ -266,9 +266,7 @@ export class NanDrive implements World3D {
   private ev: TrafficEvents
   /** This drive's weather (rolled, or the link's). */
   readonly weather: Weather
-  private kaylee: Avatar
   private nick: Member
-  private ji: Member
   // ---- The wipers (their sweep 0..1 and how fast they go), the elephant's nod, the wet road ----
   private wipe = { a: 0, fast: 0, dry: 0, lastK: 0, up: false }
   private nod = { x: 0, v: 0, crazy: 0 }
@@ -388,17 +386,22 @@ export class NanDrive implements World3D {
     this.car = buildPajero(bag)
     this.car.root.userData.pick = 'car'
     scene.add(this.car.root)
-    // The family inside: Mom at the wheel, Dad beside her, Kaylee behind Mom.
-    this.kaylee = new Avatar(bag)
+    // The family inside: Mom at the wheel, Dad beside her, Kaylee behind Mom. They never move (no hops, waves or
+    // breathing, never updated): the car does the bouncing.
+    const kaylee = new Avatar(bag)
     const member = (id: string) => new Member({ ...FAMILY.find((f) => f.id === id)!, spot: null }, bag)
     this.nick = member('nick')
-    this.ji = member('ji')
-    for (const [c, seat] of [[this.ji, this.car.seats.driver], [this.nick, this.car.seats.nick], [this.kaylee, this.car.seats.kaylee]] as const) {
+    const ji = member('ji')
+    for (const [c, seat] of [[ji, this.car.seats.driver], [this.nick, this.car.seats.nick], [kaylee, this.car.seats.kaylee]] as const) {
       seat.add(c.root)
       put(c, 0, 0, 0, 'sit', 0)
     }
     // Mom's hooves on the wheel (a modelled Mom's would go out through the door).
-    this.ji.drive()
+    ji.drive()
+    // Dad's arms reach forward the same way: hanging wide, a hoof poked out through his door.
+    this.nick.drive()
+    // (She eases into sitting as she updates: one long step sits her all the way down, wings folded.)
+    kaylee.update(1, 0)
     this.dust = new Particles({ kind: 'spray', count: 260, colors: ['#FFFFFF', '#F1E4D6', '#EDE7F7'], gravity: 3 }, bag)
     this.grass = new Particles({ kind: 'spray', count: 160, colors: ['#9BD37E', '#7CC46A', '#C9A77C', '#B8E39A'], gravity: 9 }, bag)
     this.rain = new Particles({ kind: 'spray', count: 700, color: '#E7EEFF', gravity: 0 }, bag)
@@ -496,17 +499,16 @@ export class NanDrive implements World3D {
     this.counts.pokes++
     if (id === 'car') return this.bounce()
     if (id === 'family:nick') {
-      // Dad hops in his seat and says something (in turn); not over Sparkle.
-      this.nick.react('hop')
+      // The car bounces and Dad says something (in turn); not over Sparkle.
+      this.bounce()
       if (speakingVoice() === 'sparkle') return
       return this.every('nick-tap', 2.5, () => this.speak(L.nan.drive.tap[this.nickTap++ % L.nan.drive.tap.length]))
     }
     if (id === 'elephant') {
-      // It nods like mad and squeaks; Kaylee wiggles.
+      // It nods like mad and squeaks.
       this.nod.crazy = 1.6
       this.nod.v += 14
       sfx.squeak()
-      this.kaylee.react('wiggle')
       const p = this.car.elephant.root.getWorldPosition(new Vector3())
       this.sparkle.burst(p.x, p.y + 0.3, p.z, 10, 1.2, 1.6, 0.12)
       return
@@ -528,14 +530,13 @@ export class NanDrive implements World3D {
     this.traffic.poke(id, this.ev)
   }
 
-  /** A tap on the Pajero: it hops on its springs, boing, the lights wink, and Kaylee wiggles inside. */
+  /** A tap on the Pajero: it hops on its springs, boing, and the lights wink. */
   private bounce() {
     if (this.fall) return
     this.counts.hops++
     sfx.boing()
     this.flash = 0.6
     this.hop = 1
-    this.kaylee.react('wiggle')
     const p = this.car.root.position
     this.dust.burst(p.x, p.y + 0.2, p.z, 10, 1.6, 2, 0.16)
   }
@@ -586,7 +587,6 @@ export class NanDrive implements World3D {
     this.wipers(dt)
     this.wet(dt)
     this.nodding(dt)
-    for (const c of [this.kaylee, this.nick, this.ji]) c.update(dt, t)
     this.talk(t)
     for (const p of [this.dust, this.grass, this.rain, this.sparkle]) p.update(dt)
     if (this.lowCloud) this.lowCloud.position.x = Math.sin(t * 0.04) * 6
@@ -683,7 +683,6 @@ export class NanDrive implements World3D {
       this.told.add('arrive')
       // (At the Cup's race ground, Dad: "Look! A race!")
       this.speak(this.r.id === 'city' ? L.nan.cup.arrive : line)
-      this.ji.react('wave')
     }
     if (this.phase !== 'drive') {
       // Into the side of the road by the stop, and stopped.
@@ -770,7 +769,6 @@ export class NanDrive implements World3D {
     this.roll.v += side * 3
     this.squash = 1
     sfx.rail()
-    this.kaylee.react('wiggle')
     // (Dad's "Whoa!" when she steered into it.)
     if (this.finger?.steering) this.silly('whoa', [L.nan.drive.whoa], 7)
     this.sparkle.burst(x, this.y + 0.7, z, 12, 2.5, 3, 0.18)
@@ -789,8 +787,6 @@ export class NanDrive implements World3D {
     sfx.rail()
     sounds.whoosh()
     this.sparkle.burst(d.x + ox, this.y + 1, d.z + oz, 20, 3, 4, 0.2)
-    this.nick.react('hop')
-    this.kaylee.react('wiggle')
     // (Always: it's the funniest moment of the drive. Not over Sparkle.)
     if (speakingVoice() !== 'sparkle') this.speak(this.next('over', L.nan.drive.over))
   }
@@ -869,8 +865,6 @@ export class NanDrive implements World3D {
     const p = this.car.root.position
     this.sparkle.burst(p.x, p.y + 1, p.z, 30, 4, 5, 0.24)
     this.dust.burst(p.x, p.y + 0.2, p.z, 16, 2.4, 2, 0.2)
-    this.kaylee.react('wiggle')
-    this.ji.react('wave')
     // Rolling on again.
     this.d.vx = Math.sin(this.d.heading) * 3
     this.d.vz = Math.cos(this.d.heading) * 3
@@ -911,7 +905,6 @@ export class NanDrive implements World3D {
     this.flips.length = 0
     this.counts.wiggles++
     this.roll.v += side * 2.5
-    this.kaylee.react('wiggle')
     this.silly('wiggle', L.nan.drive.wiggle, 6)
   }
 
@@ -1050,7 +1043,6 @@ export class NanDrive implements World3D {
       const p = this.car.root.position
       this.sparkle.burst(p.x, p.y + 3, p.z, 40, 5, 6, 0.26)
       this.aboveAt = this.time
-      this.nick.react('hop')
     }
     this.wasIn = inside
     this.wasAbove = above
@@ -1179,11 +1171,6 @@ export class NanDrive implements World3D {
     this.lastLine = this.time
     this.quietFrom = this.time + 3
     this.events.say?.(l)
-    const v = typeof l === 'string' ? 'sparkle' : l.voice
-    if (v === 'nick') {
-      this.nick.react('hop')
-      this.nick.lookAt(this.d.x + Math.sin(this.d.heading) * 12, this.carY() + 1.5, this.d.z + Math.cos(this.d.heading) * 12)
-    } else if (v === 'ji') this.ji.react('wave')
   }
   /** A family reaction: dropped while someone's talking or just after a line (nothing stacks up, nothing comes late). */
   private family(l: Line) {
@@ -1294,7 +1281,6 @@ export class NanDrive implements World3D {
     if (this.viewT < VIEW_POP + VIEW_GAP * bends.length) return
     sounds.fanfare()
     this.speak(L.nan.drive.drew)
-    for (const [k, c] of [this.kaylee, this.nick, this.ji].entries()) this.timers.later(() => c.react('hop'), k * 120)
     const b = road.bounds()
     for (const k of [0.2, 0.5, 0.8]) {
       const q = road.sampleAt(road.length * k)
