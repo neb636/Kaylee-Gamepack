@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mom, rebuilt: arms and dress fixed</title>
+<title>Mom, rebuilt: much closer to the old Mom</title>
 <style>
 :root{--ink:#3b2a4a;--soft:#6f5f7d;--bg:#fff8fc;--card:#fff;--line:#f1e4f2;--pink:#e2468a;--lav:#efe6ff;--warn:#b0124f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;--lav:#33264a;--warn:#ff8fb8;color-scheme:dark}}
@@ -37,25 +37,27 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
-<h1>Mom, rebuilt: arms and dress fixed</h1>
-<p class="kaylee">Your three notes: her sleeves now grow out of the dress like the original's, her arms are slimmer, and the seam is gone. Only the character lab has her; the Mom in the game is unchanged. In the reel, the old one is on the left.</p>
+<h1>Mom, rebuilt: much closer to the old Mom</h1>
+<p class="kaylee">This time her shoulders, sleeves, chest and curls are traced from the old Mom and smoothed, not redrawn by eye. Only the character lab has her; the Mom in the game is unchanged. In the reel, the old one is on the left.</p>
 
 <h2>Watch</h2><figure><video src="reel/mom-rebuilt.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Mom rebuilt · 13 s</figcaption></figure>
-<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/front-old.jpg" alt="Before: From the front" loading="lazy"><span>Before</span></div><div><img src="pics/front-new.jpg" alt="After: From the front" loading="lazy"><span>After</span></div>
-<figcaption><b>From the front</b>: Sleeves flow into the shoulders, slimmer arms, no seam</figcaption></figure>
+<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/front-old.jpg" alt="Before: Arms and dress" loading="lazy"><span>Before</span></div><div><img src="pics/front-new.jpg" alt="After: Arms and dress" loading="lazy"><span>After</span></div>
+<figcaption><b>Arms and dress</b>: The sleeve crease, full shoulders and small neckline are back; the arms bow like hers</figcaption></figure>
+<figure class="pair"><div><img src="pics/face-old.jpg" alt="Before: Face" loading="lazy"><span>Before</span></div><div><img src="pics/face-new.jpg" alt="After: Face" loading="lazy"><span>After</span></div>
+<figcaption><b>Face</b>: Plump curls, a pointed parting, and eyes with a smaller pupil and more brown</figcaption></figure>
 <figure class="pair"><div><img src="pics/side-old.jpg" alt="Before: From the side" loading="lazy"><span>Before</span></div><div><img src="pics/side-new.jpg" alt="After: From the side" loading="lazy"><span>After</span></div>
-<figcaption><b>From the side</b>: The sleeve and chest are one smooth piece of cloth</figcaption></figure>
+<figcaption><b>From the side</b>: One smooth dress, no seam</figcaption></figure>
 <figure class="pair"><div><img src="pics/back-old.jpg" alt="Before: From behind" loading="lazy"><span>Before</span></div><div><img src="pics/back-new.jpg" alt="After: From behind" loading="lazy"><span>After</span></div>
-<figcaption><b>From behind</b>: No seam at the back either</figcaption></figure></div>
+<figcaption><b>From behind</b>: Her round knobs of hair and thicker tail</figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>Do her shoulders and arms look right now?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/892">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<h2>Your call</h2><ol><li><p>Is she close enough to the old Mom now, or what still looks off?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><a class="pill" href="https://github.com/neb636/Kaylee-Gamepack/pull/892">Open the PR to paste them</a><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 
 <h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/characters/mom-rebuilt?yaw=30">Turn and zoom the new Mom</a> <a class="pill" href="../#/world/characters/mom-rebuilt?lineup=ji,mom-rebuilt">Old and new side by side</a></p>
 </main>
 <script>
-const qs=["Do her shoulders and arms look right now?"],titles=[]
+const qs=["Is she close enough to the old Mom now, or what still looks off?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})

@@ -1,9 +1,9 @@
 {
-  "title": "Mom, rebuilt: arms and dress fixed",
+  "title": "Mom, rebuilt: much closer to the old Mom",
   "checkIn": "fix",
-  "kaylee": "Your three notes: her sleeves now grow out of the dress like the original's, her arms are slimmer, and the seam is gone. Only the character lab has her; the Mom in the game is unchanged. In the reel, the old one is on the left.",
+  "kaylee": "This time her shoulders, sleeves, chest and curls are traced from the old Mom and smoothed, not redrawn by eye. Only the character lab has her; the Mom in the game is unchanged. In the reel, the old one is on the left.",
   "questions": [
-    "Do her shoulders and arms look right now?"
+    "Is she close enough to the old Mom now, or what still looks off?"
   ],
   "reels": [
     {
@@ -15,22 +15,28 @@
   ],
   "pictures": [
     {
-      "title": "From the front",
+      "title": "Arms and dress",
       "before": "pics/front-old.jpg",
       "after": "pics/front-new.jpg",
-      "caption": "Sleeves flow into the shoulders, slimmer arms, no seam"
+      "caption": "The sleeve crease, full shoulders and small neckline are back; the arms bow like hers"
+    },
+    {
+      "title": "Face",
+      "before": "pics/face-old.jpg",
+      "after": "pics/face-new.jpg",
+      "caption": "Plump curls, a pointed parting, and eyes with a smaller pupil and more brown"
     },
     {
       "title": "From the side",
       "before": "pics/side-old.jpg",
       "after": "pics/side-new.jpg",
-      "caption": "The sleeve and chest are one smooth piece of cloth"
+      "caption": "One smooth dress, no seam"
     },
     {
       "title": "From behind",
       "before": "pics/back-old.jpg",
       "after": "pics/back-new.jpg",
-      "caption": "No seam at the back either"
+      "caption": "Her round knobs of hair and thicker tail"
     }
   ],
   "links": [
