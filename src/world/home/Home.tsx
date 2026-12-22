@@ -4,7 +4,7 @@
 // game loads. No page in between, no map to cross (issues #858 and #864: she
 // opened the app, crossed a splash and two maps, and was 40 seconds in before she played).
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import posthog, { isPostHogEnabled } from '../../posthog'
 import { worldLink } from '../../router'
 import { burst, HUD_ICONS, pick, say, sounds, SparklePuppet, useElementSize, useTimers, type PuppetHandle, type SparkleAction } from '../../sdk'
@@ -184,18 +184,47 @@ function Card({ card: { key, art, emoji }, now, children }: { card: CardArt; now
   )
 }
 
+/** A finger rests this long before a card gives under it (ms), as in Apple's apps: a swipe never makes the cards flinch. */
+const PRESS_AFTER = 90
+
+/** Whether a card is pressed. A mouse presses at once; a swipe cancels it. */
+function usePressed() {
+  const timers = useTimers()
+  const [pressed, setPressed] = useState(false)
+  const timer = useRef<number>(undefined)
+  const release = () => {
+    timers.cancel(timer.current)
+    setPressed(false)
+  }
+  return {
+    pressed,
+    press: {
+      onPointerDown: (e: PointerEvent) => {
+        timers.cancel(timer.current)
+        if (e.pointerType === 'mouse') setPressed(true)
+        else timer.current = timers.later(() => setPressed(true), PRESS_AFTER)
+      },
+      onPointerUp: release,
+      onPointerCancel: release,
+      onPointerLeave: release,
+    },
+  }
+}
+const PRESS_SPRING = { type: 'spring', stiffness: 500, damping: 34 } as const
+
 /** One of the wide banners at the top. Something new wears a sparkle; the first one's play button breathes. */
 function Banner({ cover: { game, why }, index, onTap }: { cover: Cover; index: number; onTap: (el: Element) => void }) {
   const flag = findPlace(game.place)?.meta.flag
+  const { pressed, press } = usePressed()
   return (
     <motion.button
       className="home-cover"
       data-why={why}
       aria-label={game.name}
       initial={{ opacity: 0, x: 60 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ type: 'spring', stiffness: 220, damping: 26, delay: Math.min(index, 2) * 0.07 }}
-      whileTap={{ scale: 0.97 }}
+      animate={{ opacity: 1, x: 0, scale: pressed ? 0.97 : 1 }}
+      transition={{ type: 'spring', stiffness: 220, damping: 26, delay: Math.min(index, 2) * 0.07, scale: PRESS_SPRING }}
+      {...press}
       onClick={(e) => onTap(e.currentTarget)}
     >
       <Card card={game} now={index < 2}>
@@ -236,6 +265,20 @@ function Strip({ className, name, children }: { className: string; name: string;
     setMore((m) => (m.left === next.left && m.right === next.right ? m : next))
   }
   useEffect(look, [width, children])
+  // A strip about a screen away loads all its pictures, so a flick never runs into blank cards.
+  useEffect(() => {
+    const el = strip.current!
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        near.disconnect()
+        for (const img of el.querySelectorAll('img')) img.loading = 'eager'
+      },
+      { root: el.closest('.home-scroll'), rootMargin: '75% 0px' },
+    )
+    near.observe(el)
+    return () => near.disconnect()
+  }, [])
   const slide = (way: 1 | -1) => {
     sounds.pop()
     strip.current?.scrollBy({ left: way * strip.current.clientWidth * 0.7, behavior: 'smooth' })
@@ -283,8 +326,9 @@ function Row({ kind, title, children }: { kind: KindId; title: string; children:
 
 /** A card in a row, its name under it, and a gold star once its stamp is hers. */
 function Tile({ card, name, flag, stamp, onTap }: { card: CardArt; name: string; flag?: FlagId; stamp: boolean; onTap: (el: Element) => void }) {
+  const { pressed, press } = usePressed()
   return (
-    <motion.button className="home-tile" aria-label={name} whileTap={{ scale: 0.94 }} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
+    <motion.button className="home-tile" aria-label={name} initial={false} animate={{ scale: pressed ? 0.94 : 1 }} transition={PRESS_SPRING} {...press} onClick={(e) => onTap(e.currentTarget.firstElementChild ?? e.currentTarget)}>
       <Card card={card} />
       <span className="home-name">
         {flag && <Flag id={flag} width="1.5em" style={{ borderWidth: 0, borderRadius: '18%', boxShadow: 'none', flexShrink: 0 }} />}

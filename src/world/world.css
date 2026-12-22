@@ -677,14 +677,16 @@
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  scroll-snap-type: x proximity;
+  /* No snapping here: on iOS any snap point makes a flick brake early (UIKit's "fast" deceleration). Without it the
+     rows glide and settle like the rows in Apple's apps. */
   scroll-padding-left: var(--left);
   /* Above: room for whoever breaks out of the top. Below: for the shadows. */
   padding: calc(var(--tile) * 0.2 + 4px) var(--right) 20px var(--left);
 }
 
-/* The banners. */
+/* The banners. They turn like the App Store's: one per swipe, always landing square. */
 .world .home-covers .home-strip {
+  scroll-snap-type: x mandatory;
   gap: clamp(14px, 2.6vmin, 26px);
   /* (A tall one reaches up beside the hello.) */
   margin-top: calc(var(--banner) * -0.12);
@@ -696,6 +698,7 @@
   width: var(--banner-wide);
   padding: 0;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 .world .home-cover .home-card {
   --round: calc(var(--banner) * 0.14);
@@ -816,7 +819,6 @@
   flex: 0 0 var(--tile);
   width: var(--tile);
   padding: 0;
-  scroll-snap-align: start;
 }
 .world .home-name {
   display: flex;
