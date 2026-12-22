@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { lineText, stopSpeaking, useTimers } from '../../../../sdk'
 import { DAD_EYE } from '../characters/dad-head'
-import { KAYLEE_EYE } from '../characters/kaylee-rebuilt'
+import { KAYLEE_EYE } from '../characters/kaylee-model'
 import { MOM_EYE } from '../characters/mom-model'
 import { WEARABLES, type Look } from '../characters/looks'
 import { formatLook, ITEMS, PAINT_COLORS, PAINT_PARTS, PAINTS, paintOf, parseLook, SLOTS, withItem, withPaint, type ShowPose } from '../characters/style'
@@ -187,11 +187,11 @@ function FaceTab({ lab }: { lab: LabApi }) {
 
 // ---------------------------------------------------------------- Look
 
-/** Dad's, Mom's and the rebuilt Kaylee's own eyes, and the name and file to save them under. */
+/** Dad's, Mom's and Kaylee's own eyes, and the name and file to save them under. */
 const MODEL_EYES: Record<string, { eye: typeof DAD_EYE; name: string; file: string }> = {
   nick: { eye: DAD_EYE, name: 'DAD_EYE', file: 'src/world/places/thailand/characters/dad-head.ts' },
   ji: { eye: MOM_EYE, name: 'MOM_EYE', file: 'src/world/places/thailand/characters/mom-model.ts' },
-  'kaylee-rebuilt': { eye: KAYLEE_EYE, name: 'KAYLEE_EYE', file: 'src/world/places/thailand/characters/kaylee-rebuilt.ts' },
+  kaylee: { eye: KAYLEE_EYE, name: 'KAYLEE_EYE', file: 'src/world/places/thailand/characters/kaylee-model.ts' },
 }
 
 const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x) => b.includes(x))

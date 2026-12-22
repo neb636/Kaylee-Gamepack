@@ -6,12 +6,12 @@
  *  (eyes.ts SPECIES_EYE), then the standard eye's (eyes.ts draws them). Every number but `tilt` is a multiple of the standard (1). `eyeProps()` fills them in and keeps
  *  each inside EYE_RANGE, so a tweak never breaks the drawing: people's eyes differ a little, not into another style. */
 export interface EyeProps {
-  /** How the eye is drawn: `painted`, the modelled Kaylee's (a big iris pushed toward the nose, white only as an outer
+  /** How the eye is drawn: `painted`, the standard (a big iris pushed toward the nose, white only as an outer
    *  crescent, a thick upper lid line); `round`, a storybook animal's (2026-12-10, from the user's reference pictures: a
    *  big iris tucked under a heavy lid line, white round its sides and a little below, a glossy shaded ball lit from one
    *  side with a big shine and a glint, sunk into a soft socket); `vinyl`, Mom's (2026-12-22, traced off the eyes baked
    *  on her first Tripo model: a tall iris right against the nose's side, a soft brown pupil, one shine toward the nose in
-   *  each eye, a thin brown lid and three brown lashes); `doll`, the rebuilt Kaylee's (2026-12-22, traced the same way: a
+   *  each eye, a thin brown lid and three brown lashes); `doll`, Kaylee's (2026-12-22, traced the same way: a
    *  taller, darker iris under a heavy lid, with three short flicks at its outer end). */
   style: EyeStyle
   /** The iris's color (`#RRGGBB`). */

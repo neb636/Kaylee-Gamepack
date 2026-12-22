@@ -31,8 +31,7 @@ import { TUNE } from '../../../engine3d/tune'
 import type { World3D } from '../../../engine3d/View3D'
 import { beforeMark, withBefore, type Befores } from './models'
 import { buildDadRig } from '../characters/dad-model'
-import { buildKayleeRebuiltRig } from '../characters/kaylee-rebuilt'
-import { kayleeModel } from '../characters/model'
+import { buildKayleeRig } from '../characters/kaylee-model'
 import { buildMomRig } from '../characters/mom-model'
 import { sfx } from '../sfx'
 import { castById, linesFor, type CastEntry, type Variant } from './catalog'
@@ -67,7 +66,7 @@ export interface StudioView {
   /** The big cousins hold their phones (off: they put them away). */
   phone: boolean
   /** The selected character's eyes tried with these props over their own (look.ts formatEye: `color:3F7FD0,width:1.1`;
-   *  empty: their own). Code-built characters only (Kaylee's and Mom's are painted on their models). */
+   *  empty: their own). Not for toys that draw their own. */
   eye: string
   expression: Expression
   strength: number
@@ -270,8 +269,8 @@ export class Studio implements World3D {
       toy.update(1 / 60, 0)
       critter = { root: wrap, wavers: [] }
     } else if (entry.kind === 'kaylee') {
-      // The vinyl toy (CharacterLab waits for her GLB before the studio builds).
-      const k = entry.id === 'kaylee-rebuilt' ? new Avatar(bag, buildKayleeRebuiltRig(kayleeModel(), bag, tried)) : new Avatar(bag)
+      // The vinyl toy (CharacterLab waits for her GLBs before the studio builds).
+      const k = new Avatar(bag, buildKayleeRig(bag, tried))
       k.place(0, 0, 0, 0)
       char = k
     } else if (entry.kind === 'member') {

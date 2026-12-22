@@ -1,10 +1,10 @@
-# Kaylee's head rebuilt by hand (docs/3d-models.md, "Kaylee, rebuilt"): smooth pieces traced from the Tripo head, one
+# Kaylee's head rebuilt by hand (docs/3d-models.md, "Kaylee"): smooth pieces traced from the Tripo head, one
 # piece per color and no texture, so no edge is ever a row of pixels. Headless, from the repo:
 #
 #   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P scripts/kaylee-head.py
 #
-# Reads art/source/models/kaylee/kaylee-rig.blend (the shape to trace; it isn't changed) and writes kaylee-head.blend
-# beside it and the lab's characters/models/kaylee-head.glb. The colors are in characters/kaylee-rebuilt.ts.
+# Traces the first Kaylee (toy_shapes.py gets her from git's history) and writes art/source/models/kaylee/kaylee-head.blend
+# and characters/models/kaylee-head.glb. The colors are in characters/kaylee-model.ts.
 #
 # How: her face is one smooth surface fitted through the old face, leaving out the eyes, nose and smile, and cut along the
 # outline of her mask. Her bob is traced as a solid (how far every point round it is from the old hair), softened, and
@@ -16,7 +16,7 @@ import numpy as np
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from toy_shapes import SOURCES, around, clip, cut, distances, ear, empty, fewer, finer, fit, grid, horn, ico, join, melt, normal_at, nose, on_surface, piece, rope, save, smooth, solid, spline, surface, unit, volume
+from toy_shapes import around, clip, cut, distances, ear, empty, fewer, finer, fit, grid, horn, ico, join, melt, normal_at, nose, on_surface, open_first_kaylee, piece, rope, save, smooth, solid, spline, surface, unit, volume
 
 LILAC, CREAM, BROWN, PINK, MINT, CORAL, GOLD, ROSE = '#B48CF0', '#FBE3DC', '#63371C', '#F77FBE', '#8FDDB8', '#F78E92', '#F0A83C', '#F2788C'
 
@@ -37,7 +37,7 @@ MASK = [
 # back and along the strands, so the creases between them run clean), and how fine it is
 # drawn again, and what share of those triangles is kept (fewer than this, and the shine on her bangs gets dents).
 SOFT, FINE = 0.0095, (0.0064, 0.0064, 0.0105)
-NET, SHARE = 0.0060, 0.36
+NET, SHARE = 0.0060, 0.20
 # How much deeper the creases between her curls are dug than the softened trace leaves them.
 CREASE = 0.5
 # The mint lock: down its middle (x, y, z), and half its width.
@@ -87,7 +87,7 @@ HORN = {'root': (0, -0.1545, 0.8410), 'tip': (0, -0.2165, 0.9995), 'bow': -0.003
 HORN_WIDE = [(-0.03, 0.0420), (0.015, 0.0415), (0.045, 0.0398), (0.065, 0.0368), (0.085, 0.0330), (0.105, 0.0290), (0.125, 0.0240), (0.140, 0.0198), (0.155, 0.0150), (0.170, 0.0095)]
 NOSE = {'z': 0.5630, 'wide': 0.0192, 'tall': 0.0118, 'deep': 0.0110}
 
-bpy.ops.wm.open_mainfile(filepath=os.path.join(SOURCES, 'kaylee', 'kaylee-rig.blend'), load_ui=False)
+open_first_kaylee()
 mx = np.array([-1, 1, 1])
 
 # (Her old horn is one mesh with her hair: take it off first.)
@@ -257,8 +257,8 @@ def bang(a, b, crease):
     down = np.linspace(0, 1, n)
     length = np.linalg.norm(np.diff(on_hair(unit(A + B)), axis=0), axis=1).sum()
     # Rows down the lock, closer together over its round end.
-    t = np.concatenate([np.linspace(0, 1 - LOCK['round'] / length, 26), 1 - LOCK['round'] / length * (1 - np.sin(np.linspace(0, math.pi / 2, 9)[1:]))])
-    ring = around(36)
+    t = np.concatenate([np.linspace(0, 1 - LOCK['round'] / length, 20), 1 - LOCK['round'] / length * (1 - np.sin(np.linspace(0, math.pi / 2, 7)[1:]))])
+    ring = around(28)
     # (Round-shouldered: most of the way across is its front.)
     c, s = np.cos(ring), np.sin(ring)
     across, lift = np.sign(c) * np.abs(c) ** 0.8, np.sign(s) * np.abs(s) ** 0.5
@@ -324,7 +324,7 @@ strands = []
 for k in range(3):
     a = np.linspace(0, -2 * math.pi * TWIST['turns'], len(mid)) + 2 * math.pi * k / 3
     way = np.stack([TWIST['out'] * np.sin(a), TWIST['out'] * np.cos(a), 0 * a], 1)
-    strands.append(rope([(*q, TWIST['thick']) for q in mid + way], n=1, sides=14))
+    strands.append(rope([(*q, TWIST['thick']) for q in mid + way], n=1, sides=10))
 piece('braid_plait', *join(*strands), PINK, HEAD)
 a = around(20)
 ties = []
@@ -341,7 +341,7 @@ for s, name in ((mx, 'R'), (1, 'L')):
     piece(f'ear_{name}', *grid(rows * s, True), LILAC, HEAD)
     piece(f'ear_in_{name}', *grid(hollow * s, True), CORAL, HEAD, forward=True)
 
-piece('horn', *horn(HORN, HORN_WIDE, rows=10, cols=32), GOLD, HEAD)
+piece('horn', *horn(HORN, HORN_WIDE, rows=10, cols=26), GOLD, HEAD)
 d = on_skull(0, NOSE['z'])
 v, f = ico(3)
 piece('nose', nose(v, (C + d * skull(d)[:, None])[0] + [0, 0.002, 0], NOSE['wide'], NOSE['tall'], NOSE['deep']), f, ROSE, HEAD)

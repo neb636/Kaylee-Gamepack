@@ -6,7 +6,7 @@
 // Her look is a layer of its own: the game's costumes (Avatar.wear: the vet's scrubs, the packed sun hat) are another,
 // and a costume takes only the spots it needs (avatar.ts's Dress).
 //
-// Pure data (no three.js): the closet (closet/) builds the things, model.ts paints the colors.
+// Pure data (no three.js): the closet (closet/) builds the things, kaylee-model.ts paints the colors.
 import { savedKey } from '../../../../sdk/hooks'
 import type { PaintColor, PaintPart } from '../../../engine3d/characters/look'
 import { flag } from '../../../engine3d/flags'
@@ -84,7 +84,7 @@ export const PAINTS: Record<PaintColor, { name: string; hex: string; hsl: [numbe
 }
 export const PAINT_COLORS = Object.keys(PAINTS) as PaintColor[]
 
-/** How she's modelled (kaylee.glb): a pink dress, brown hair, lilac fur. A drop of that pot brings it back. */
+/** How she's modelled (kaylee-model.ts): a pink dress, brown hair, lilac fur. A drop of that pot brings it back. */
 export const DEFAULT_PAINT: Record<PaintPart, PaintColor> = { dress: 'pink', hair: 'brown', fur: 'lilac' }
 
 /** Her look: what's on each spot, and each color that isn't her own (missing = as modelled). */
