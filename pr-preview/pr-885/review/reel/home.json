@@ -4,7 +4,7 @@
   "title": "Home",
   "video": "home.mp4",
   "gif": "home.gif",
-  "seconds": 20,
+  "seconds": 21,
   "browser": "webkit",
   "viewport": "ipad-landscape",
   "moments": [
@@ -12,21 +12,21 @@
       "name": "home-rows",
       "where": "home-rows",
       "seconds": 6,
-      "fps": 17.1,
+      "fps": 11.1,
       "status": "ok"
     },
     {
       "name": "home-one-tap",
       "where": "home-one-tap",
       "seconds": 5,
-      "fps": 41.4,
+      "fps": 23,
       "status": "ok"
     },
     {
       "name": "home-surprise",
       "where": "home-surprise",
       "seconds": 5,
-      "fps": 17.9,
+      "fps": 15.3,
       "status": "ok"
     }
   ]
