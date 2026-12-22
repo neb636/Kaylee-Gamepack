@@ -1,0 +1,33 @@
+{
+  "kind": "reel",
+  "name": "bay-before",
+  "title": "Bay before",
+  "video": "bay-before.mp4",
+  "gif": "bay-before.gif",
+  "seconds": 38,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "boat-pier",
+      "where": "boat-pier",
+      "seconds": 12,
+      "fps": 35.9,
+      "status": "ok"
+    },
+    {
+      "name": "boat-drive",
+      "where": "boat-drive",
+      "seconds": 5,
+      "fps": 29.3,
+      "status": "ok"
+    },
+    {
+      "name": "boat-drive",
+      "where": "boat-drive",
+      "seconds": 16,
+      "fps": 31.6,
+      "status": "ok"
+    }
+  ]
+}
