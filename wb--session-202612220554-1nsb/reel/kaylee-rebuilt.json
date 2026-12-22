@@ -9,17 +9,17 @@
   "viewport": "ipad-landscape",
   "moments": [
     {
-      "name": "Characters kaylee rebuilt",
-      "where": "#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt&pace=run&yaw=35",
-      "seconds": 4,
-      "fps": 9,
+      "name": "Characters ji",
+      "where": "#/world/characters/ji?lineup=nick,ji,kaylee-rebuilt&spin=1&secs=8",
+      "seconds": 8,
+      "fps": 14.6,
       "status": "ok"
     },
     {
       "name": "Characters kaylee rebuilt",
-      "where": "#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt&spin=1&secs=8",
-      "seconds": 8,
-      "fps": 13.7,
+      "where": "#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt&pace=run&yaw=35",
+      "seconds": 4,
+      "fps": 11.6,
       "status": "ok"
     }
   ]

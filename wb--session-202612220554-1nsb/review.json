@@ -1,29 +1,32 @@
 {
-  "title": "Kaylee's unicorn, rebuilt",
+  "title": "Dad, Mom and Kaylee's unicorn, matte",
   "checkIn": "fix",
-  "kaylee": "Her shoulder no longer pokes through her dress when she does the wai. She is still only in the character lab, so the game hasn't changed.",
+  "kaylee": "Dad and Mom are matte now, like the rebuilt unicorn. Merging changes Dad and Mom in the game; the rebuilt unicorn stays in the character lab.",
   "questions": [
-    "Do you want Mom and Dad matte too?",
-    "Should she replace the unicorn in the game?"
+    "Should the rebuilt unicorn replace the one in the game?"
   ],
   "reels": [
     {
       "name": "kaylee-rebuilt",
       "moments": [
-        "#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt&pace=run&yaw=35~4",
-        "#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt&spin=1&secs=8~8"
+        "#/world/characters/ji?lineup=nick,ji,kaylee-rebuilt&spin=1&secs=8~8",
+        "#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt&pace=run&yaw=35~4"
       ]
     }
   ],
   "pictures": [
     {
-      "title": "The wai, from behind",
+      "title": "Dad and Mom",
       "before": "pics/old.jpg",
       "after": "pics/new.jpg",
-      "caption": "Before on the left, fixed on the right"
+      "caption": "Shiny before, matte now"
     }
   ],
   "links": [
+    {
+      "label": "The three together",
+      "hash": "#/world/characters/ji?lineup=nick,ji,kaylee-rebuilt"
+    },
     {
       "label": "The wai",
       "hash": "#/world/characters/kaylee-rebuilt?pose=wai&yaw=105"

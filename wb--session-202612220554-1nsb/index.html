@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kaylee's unicorn, rebuilt</title>
+<title>Dad, Mom and Kaylee's unicorn, matte</title>
 <style>
 :root{--ink:#3b2a4a;--soft:#6f5f7d;--bg:#fff8fc;--card:#fff;--line:#f1e4f2;--pink:#e2468a;--lav:#efe6ff;--warn:#b0124f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f6eefb;--soft:#c3b3d0;--bg:#1d1524;--card:#271d30;--line:#3a2c45;--pink:#ff7ab4;--lav:#33264a;--warn:#ff8fb8;color-scheme:dark}}
@@ -37,22 +37,21 @@ button:focus-visible,.pill:focus-visible{outline:3px solid var(--ink);outline-of
 @media (min-width:900px){main{max-width:1100px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pics{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}
 </style></head><body><main>
 <span class="chip">Check-in fix</span>
-<h1>Kaylee's unicorn, rebuilt</h1>
-<p class="kaylee">Her shoulder no longer pokes through her dress when she does the wai. She is still only in the character lab, so the game hasn't changed.</p>
+<h1>Dad, Mom and Kaylee's unicorn, matte</h1>
+<p class="kaylee">Dad and Mom are matte now, like the rebuilt unicorn. Merging changes Dad and Mom in the game; the rebuilt unicorn stays in the character lab.</p>
 
 <h2>Watch</h2><figure><video src="reel/kaylee-rebuilt.mp4" poster="" controls playsinline muted autoplay loop></video>
 <figcaption>Kaylee rebuilt · 15 s</figcaption></figure>
-<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/old.jpg" alt="Before: The wai, from behind" loading="lazy"><span>Before</span></div><div><img src="pics/new.jpg" alt="After: The wai, from behind" loading="lazy"><span>After</span></div>
-<figcaption><b>The wai, from behind</b>: Before on the left, fixed on the right</figcaption></figure></div>
+<h2>Before and after</h2><div class="pics"><figure class="pair"><div><img src="pics/old.jpg" alt="Before: Dad and Mom" loading="lazy"><span>Before</span></div><div><img src="pics/new.jpg" alt="After: Dad and Mom" loading="lazy"><span>After</span></div>
+<figcaption><b>Dad and Mom</b>: Shiny before, matte now</figcaption></figure></div>
 
 
-<h2>Your call</h2><ol><li><p>Do you want Mom and Dad matte too?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li>
-<li><p>Should she replace the unicorn in the game?</p><textarea rows="2" data-q="1" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
+<h2>Your call</h2><ol><li><p>Should the rebuilt unicorn replace the one in the game?</p><textarea rows="2" data-q="0" placeholder="Your answer (a word is fine)"></textarea></li></ol><button id="copy">Copy my answers</button><p class="meta" id="done"></p><textarea id="answers" rows="5" readonly aria-label="Your answers, to copy"></textarea>
 
-<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/characters/kaylee-rebuilt?pose=wai&amp;yaw=105">The wai</a> <a class="pill" href="../#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt">Turn them side by side</a> <a class="pill" href="../#/world/characters/kaylee-rebuilt">Just the new one</a> <a class="pill" href="../#/world/characters/kaylee-rebuilt?look=dress-mint,hair-pink,fur-sky,crown,fairy">Dressed up</a></p>
+<h2>Play it yourself (optional)</h2><p><a class="pill" href="../#/world/characters/ji?lineup=nick,ji,kaylee-rebuilt">The three together</a> <a class="pill" href="../#/world/characters/kaylee-rebuilt?pose=wai&amp;yaw=105">The wai</a> <a class="pill" href="../#/world/characters/kaylee-rebuilt?lineup=kaylee,kaylee-rebuilt">Turn them side by side</a> <a class="pill" href="../#/world/characters/kaylee-rebuilt">Just the new one</a> <a class="pill" href="../#/world/characters/kaylee-rebuilt?look=dress-mint,hair-pink,fur-sky,crown,fairy">Dressed up</a></p>
 </main>
 <script>
-const qs=["Do you want Mom and Dad matte too?","Should she replace the unicorn in the game?"],titles=[]
+const qs=["Should the rebuilt unicorn replace the one in the game?"],titles=[]
 let picked=''
 document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',async()=>{const t='Pick: '+titles[+b.dataset.p];picked=t
   document.querySelectorAll('.pick').forEach(o=>{o.classList.toggle('on',o===b);o.textContent=o===b?'✓ Picked':'Pick this one'})
