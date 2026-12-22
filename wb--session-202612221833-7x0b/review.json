@@ -1,0 +1,15 @@
+{
+  "title": "The pier and the bay, closer to the real Phang Nga",
+  "checkIn": "fix",
+  "kaylee": "She ties ribbons on a real-looking longtail at a sandy beach under tall cliffs, then drives between big green limestone islands, past orange roofs and fish farms.",
+  "questions": ["Rock islands: right amount of green, or more bare cliff?", "Her boat is now brown with a pink rail and blue bottom: keep, or more pink?"],
+  "reels": [{ "name": "bay-before", "moments": ["boat-pier", "boat-islands"] }, { "name": "bay-after", "moments": ["boat-pier", "boat-islands"] }],
+  "pictures": [
+    { "title": "The pier", "before": "pics/pier-old.jpg", "after": "pics/pier-new.jpg", "caption": "A sloping beach, cliffs behind, wooden longtails with tall prows" },
+    { "title": "Looking over the bay", "before": "pics/bay-old.jpg", "after": "pics/bay-new.jpg", "caption": "Broad islands with trees on top, not thin columns" },
+    { "title": "Driving", "before": "pics/drive-old.jpg", "after": "pics/drive-new.jpg", "caption": "Bare cliff faces with rust and grey streaks; far islands fade into the haze" },
+    { "title": "The Nail Island", "before": "pics/nail-old.jpg", "after": "pics/nail-new.jpg", "caption": "One rock, thin at the foot" }
+  ],
+  "links": [{ "label": "The pier", "hash": "#/world/thailand/boat-trip/pier" }, { "label": "The bay", "hash": "#/world/thailand/boat-trip/bay" }],
+  "scenes": [{ "label": "The pier", "hash": "#/world/thailand/boat-trip/pier" }, { "label": "The bay", "hash": "#/world/thailand/boat-trip/bay" }, { "label": "The hong", "hash": "#/world/thailand/boat-trip/hong" }, { "label": "The boat race", "hash": "#/world/thailand/boat-trip/race" }]
+}
