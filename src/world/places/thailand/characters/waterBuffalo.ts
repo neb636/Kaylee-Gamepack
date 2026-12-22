@@ -1,26 +1,23 @@
 // The water buffalo on all fours, everywhere in Nan: the rice farm's wallow, the valley road, the cup's rice steps and
-// the map's paddies. It has the calf's face (engine3d/characters/buffaloCalf.ts), grown up: a heavy barrel of a body,
-// wide ridged horns, a rope collar with a wooden bell, and rice straw to chew.
+// the map's paddies. It's an animal, not one of the friends: only characters who stand on two legs have a person's face
+// (eyes with whites, brows, blush, a smile). It has a long muzzle, small dark eyes on the sides of its head, a broad
+// nose, wide ridged horns, a rope collar with a wooden bell, and a jaw that chews.
 //
 // Faces +z with its feet on the ground at the origin. At size 1 its back is 1.65 m up. The scene turns `head` (x: down
 // to graze, up to look), swings `legs` and rolls `body`. `update` keeps it alive in between.
 // `detail` thins the mesh out for one that never comes close.
 import { CatmullRomCurve3, CubicBezierCurve3, Group, TubeGeometry, Vector3, type BufferGeometry } from 'three'
 import { smoothstep } from '../../../../sdk/math'
-import { Blink, setLids } from '../../../engine3d/characters/blink'
-import { calfEar, calfHead } from '../../../engine3d/characters/buffaloCalf'
+import { inkEyes } from '../../../engine3d/characters/inkLids'
 import { skin } from '../../../engine3d/characters/otter'
-import { toyEyes, type EyePatch } from '../../../engine3d/characters/toyEyes'
 import type { Bag } from '../../../engine3d/dispose'
 import { bake, blobShadow, merge, P, sculpt, solid, type V3 } from '../../../engine3d/geo'
-import { CALVES } from './looks'
 
-const COAT = { ...CALVES.slate, height: 1, fur: '#6B677F', dark: '#3A3345' }
+const COAT = { fur: '#6B677F', dark: '#3A3345', pale: '#A9A1B4', ear: '#B08F9F', nostril: '#1E1826' }
 const HORN = '#F3DEC1'
 const ROPE = '#E9A94F'
 const BELL = '#B9743F'
-const STRAW = '#F3CF6B'
-/** The head's radius. */
+/** The horns' size, and how wide the head is between them. */
 const R = 0.47
 const NECK = new Vector3(0, 1.3, 0.74)
 /** The skull's middle, from the neck's pivot. */
@@ -75,7 +72,7 @@ function leg(hind: boolean, detail: number) {
 
 /** A wide crescent out of the crown, a little down, round and back up to a blunt tip, ringed near the root. */
 function horn(s: number, detail: number) {
-  const arc = new CubicBezierCurve3(new Vector3(0.5, 0.6, -0.04), new Vector3(1.5, 0.3, -0.12), new Vector3(1.98, 1.02, -0.3), new Vector3(1.2, 1.66, -0.34))
+  const arc = new CubicBezierCurve3(new Vector3(0.24, 0.4, -0.12), new Vector3(1.4, 0.4, -0.14), new Vector3(1.98, 1.02, -0.3), new Vector3(1.2, 1.66, -0.34))
   const at = new Vector3(), along = new Vector3(), side = new Vector3(), out = new Vector3()
   const fore = new Vector3(0, 0, 1)
   return sculpt(HORN, fine(48, detail), (p) => {
@@ -126,6 +123,78 @@ function neck() {
   ]
 }
 
+/** The head from the poll to the nose, one skin: a broad brow, a long face that dips below the eyes and a wide, square
+ *  muzzle. The nose's dark leather and the pale band behind it each meet the coat on a hard line. */
+function face(detail: number) {
+  const n = 2 * fine(22, detail)
+  const LEN = 1.08, BACK = -0.34
+  const ring = (t: number) => {
+    const end = (1 - Math.abs(2 * t - 1) ** (t < 0.5 ? 2.3 : 4.2)) ** 0.5
+    const long = smoothstep(0.24, 0.7, t)
+    const nose = bell((t - 0.93) / 0.13)
+    const w = end * (0.36 - 0.155 * long + 0.055 * nose)
+    const h = end * (0.335 - 0.135 * long + 0.02 * nose)
+    // The face slopes down toward the nose.
+    const y = 0.05 - 0.27 * smoothstep(0.15, 1, t)
+    return Array.from({ length: n }, (_, j) => {
+      const a = (2 * Math.PI * j) / n
+      const c = Math.cos(a)
+      return new Vector3(w * Math.sign(c) * Math.abs(c) ** 0.86, y + h * Math.sin(a), BACK + LEN * t)
+    })
+  }
+  const rings: Vector3[][] = []
+  const paint: string[] = []
+  const band = (from: number, to: number, rows: number, color: string) => {
+    for (let i = 0; i <= rows; i++) {
+      rings.push(ring(from + ((to - from) * i) / rows))
+      paint.push(color)
+    }
+  }
+  band(0.012, 0.77, fine(34, detail), COAT.fur)
+  band(0.77, 0.86, fine(8, detail) >> 1, COAT.pale)
+  band(0.86, 0.995, fine(16, detail), COAT.dark)
+  const nostrils = [-1, 1].map((s) => sculpt(COAT.nostril, fine(16, detail), (p) => {
+    p.y += 0.35 * p.x * p.x
+  }, { at: [s * 0.112, -0.16, 0.698], rot: [-0.35, s * 0.5, s * 0.5], scale: [0.046, 0.032, 0.022] }))
+  // The tuft between the horns: three soft overlapping locks falling forward.
+  const tuft = [-1, 1, 0].map((k) => sculpt(COAT.dark, fine(24, detail), (p) => {
+    const t = (1 + p.z) / 2
+    const ridge = 1 + 0.05 * Math.cos(6 * Math.atan2(p.y, p.x))
+    p.set(k * (0.06 + 0.055 * t) + 0.115 * p.x * ridge, 0.375 - 0.15 * t * t + (k ? 0.06 : 0.075) * p.y * ridge, -0.17 + (k ? 0.34 : 0.42) * t)
+  }))
+  return [skin(rings, (_, i) => paint[i]), ...nostrils, ...tuft]
+}
+
+/** The lower jaw, tucked under the muzzle. It swings from side to side as it chews. */
+function jaw(detail: number) {
+  return sculpt(COAT.fur, fine(28, detail), (p) => {
+    const t = (1 + p.z) / 2
+    p.set((0.2 - 0.05 * t) * p.x, -0.2 - 0.15 * t + (0.13 - 0.045 * t) * p.y, 0.02 + 0.6 * t)
+  })
+}
+
+/** A leaf of an ear, held out sideways under the horn, a little darker and pinker inside. */
+function ear(s: number, detail: number) {
+  const leaf = (long: number, tall: number, thick: number, z: number, color: string) => sculpt(color, fine(24, detail), (p) => {
+    const t = (1 + p.x) / 2
+    p.set(s * long * t, tall * p.y * (1.15 - 0.6 * t) * Math.min(1, 0.55 + t) - 0.09 * t * t, z + thick * p.z + 0.03 * t)
+  })
+  const parts = [leaf(0.36, 0.115, 0.045, 0, COAT.fur), leaf(0.31, 0.078, 0.03, 0.026, COAT.ear)]
+  if (s < 0) for (const g of parts) flip(g)
+  return parts
+}
+
+/** Turn a mirrored part right side out. */
+function flip(g: BufferGeometry) {
+  const ix = g.index!, n = g.attributes.normal
+  for (let i = 0; i < ix.count; i += 3) {
+    const a = ix.getX(i)
+    ix.setX(i, ix.getX(i + 1))
+    ix.setX(i + 1, a)
+  }
+  for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i))
+}
+
 function tailParts() {
   const curl = new CatmullRomCurve3([[0, 0.05, 0.12], [0, 0.02, -0.06], [0, -0.2, -0.14], [0, -0.5, -0.12], [0, -0.66, -0.15]].map((p) => new Vector3(...(p as V3))))
   const parts: BufferGeometry[] = [bake(new TubeGeometry(curl, 28, 0.036, 12), COAT.fur, {}, true)]
@@ -139,7 +208,7 @@ function tailParts() {
 
 export type WaterBuffalo = ReturnType<typeof buildWaterBuffalo>
 
-export function buildWaterBuffalo(bag: Bag, { size = 1, detail = 1, eye }: { size?: number; detail?: number; eye?: EyePatch } = {}) {
+export function buildWaterBuffalo(bag: Bag, { size = 1, detail = 1 }: { size?: number; detail?: number } = {}) {
   const root = new Group()
   const body = new Group()
   body.scale.setScalar(size)
@@ -164,38 +233,27 @@ export function buildWaterBuffalo(bag: Bag, { size = 1, detail = 1, eye }: { siz
   head.add(solid(merge(neck()), bag))
   const skull = new Group()
   skull.position.copy(SKULL)
-  // (Its face stays up a little, so it shows while it grazes.)
-  skull.rotation.x = -0.16
+  // (Held up a little, so its muzzle shows while it grazes.)
+  skull.rotation.x = -0.1
+  skull.scale.setScalar(1.12)
   head.add(skull)
   body.add(head)
-  const face = calfHead(COAT, { R, headY: 0 }, { bare: true, detail })
-  skull.add(solid(merge([...face.head, horn(-1, detail), horn(1, detail)]), bag))
-  const eyes = toyEyes(skull, bag, 'buffalo', { R, x: 0.48 * R, y: 0.045 * R, size: 0.2 * R }, eye)
+  skull.add(solid(merge([...face(detail), horn(-1, detail), horn(1, detail)]), bag))
+  const chin = solid(jaw(detail), bag)
+  skull.add(chin)
+
+  // Small dark eyes on the sides of its head.
+  const eyes = inkEyes(skull, bag, 0.262, 0.1, 0.17, 0.052)
 
   // Each ear turns at its root, under the horn.
   const ears = [-1, 1].map((s) => {
     const g = new Group()
-    const root: V3 = [s * 0.8 * R, -0.03 * R, 0.06 * R]
-    g.position.set(...root)
-    g.add(solid(calfEar(COAT, s, detail).scale(R, R, R).translate(-root[0], -root[1], -root[2]), bag))
+    g.position.set(s * 0.3, 0.06, -0.08)
+    g.add(solid(merge(ear(s, detail)), bag))
     skull.add(g)
     return g
   })
 
-  // The smile, with a stalk of rice straw in its corner.
-  const mouth = new Group()
-  mouth.position.set(...face.mouth)
-  const stalk = new Group()
-  stalk.position.set(0.27 * R, 0.05 * R, -0.03 * R)
-  stalk.rotation.set(0.5, 0, -0.95)
-  stalk.add(solid(merge([
-    P.cyl(0.009, 0.011, 0.36, STRAW, { at: [0, 0.15, 0] }, 8),
-    ...[0, 1, 2, 3, 4].map((i) => P.sphere(0.022, STRAW, { at: [(i % 2 ? 1 : -1) * 0.014, 0.27 + i * 0.026, 0], scale: [0.7, 1.35, 0.7] }, 10)),
-  ]), bag))
-  mouth.add(solid(merge(face.smile), bag, false), stalk)
-  skull.add(mouth)
-
-  const blink = new Blink()
   // Each one flicks and chews in its own time.
   const own = Math.random() * 20
   const flick = (t: number) => {
@@ -207,13 +265,12 @@ export function buildWaterBuffalo(bag: Bag, { size = 1, detail = 1, eye }: { siz
     /** Blinks, ear flicks, chewing and a slow swish of the tail. */
     update(dt: number, t: number) {
       const at = t + own
-      setLids(eyes, blink.update(dt))
+      eyes.update(dt)
       ears[0].rotation.z = flick(at) * 0.26
       ears[1].rotation.z = flick(at + 1.7) * 0.26
       // It chews a while, then stops to think.
       const chew = smoothstep(-0.2, 0.3, Math.sin(at * 0.6))
-      mouth.position.x = face.mouth[0] + Math.sin(at * 6) * 0.014 * chew
-      stalk.rotation.x = 0.5 + Math.sin(at * 6 + 0.8) * 0.2 * chew
+      chin.position.set(Math.sin(at * 6) * 0.022 * chew, -(0.5 + 0.5 * Math.cos(at * 6)) * 0.022 * chew, 0)
       tail.rotation.z = Math.sin(at * 2.1) * 0.24 + Math.sin(at * 0.7) * 0.12
     },
   }

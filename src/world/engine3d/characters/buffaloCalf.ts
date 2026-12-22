@@ -81,9 +81,9 @@ function horn(look: Look, s: number) {
   })
 }
 
-export function calfEar(look: Look, s: number, detail = 1) {
+function ear(look: Look, s: number) {
   const rim = look.calfCoat?.patch ?? look.fur
-  return markedBall(Math.round(32 * detail), [0.95, 0.95, 0.245], [look.ear ?? look.light, rim], (p) => {
+  return markedBall(32, [0.95, 0.95, 0.245], [look.ear ?? look.light, rim], (p) => {
     const t = (1 + s * p.x) / 2
     // Roll the upper lip over the pink cup, taper and turn the tip down.
     const fold = 0.061 * Math.sin(Math.PI * t) - 0.093 * t ** 3
@@ -95,13 +95,13 @@ export function calfEar(look: Look, s: number, detail = 1) {
 
 // Each lock rolls forward from the crown, sweeps to one side and curls
 // back up at the tip. Broad ridges catch the light as the head turns.
-function forelock(look: Look, seg: number, w: number, root: V3, a: V3, b: V3, end: V3) {
+function forelock(look: Look, w: number, root: V3, a: V3, b: V3, end: V3) {
   const curve = new CubicBezierCurve3(new Vector3(...root), new Vector3(...a), new Vector3(...b), new Vector3(...end))
   const centre = new Vector3()
   const along = new Vector3()
   const across = new Vector3()
   const out = new Vector3()
-  return sculpt(look.calfCoat?.tuft ?? look.dark, seg, (p) => {
+  return sculpt(look.calfCoat?.tuft ?? look.dark, 22, (p) => {
     const t = (1 + p.z) / 2
     curve.getPoint(t, centre)
     curve.getTangent(t, along)
@@ -114,9 +114,9 @@ function forelock(look: Look, seg: number, w: number, root: V3, a: V3, b: V3, en
   })
 }
 
-function nose(look: Look, detail: number) {
+function nose(look: Look) {
   const bridge = 1.235
-  const muzzle = sculpt(look.ear ?? '#FFA6A6', Math.round(40 * detail), (p) => {
+  const muzzle = sculpt(look.ear ?? '#FFA6A6', 40, (p) => {
     const x = 0.375 * p.x * (1 - 0.08 * p.y + 0.12 * p.y ** 2)
     const y = -0.255 + 0.249 * p.y + 0.049 * bell((Math.abs(x) - 0.2) / 0.14) * Math.max(p.y, 0)
     const dx = (Math.abs(x) - 0.19 - 0.24 * (y + 0.16)) / 0.048
@@ -126,28 +126,20 @@ function nose(look: Look, detail: number) {
   })
   const nostrils = [-1, 1].map(s => P.sphere(1, '#442330', {
     at: [s * 0.19, -0.16, bridge + 0.197], scale: [0.042, 0.052, 0.014], rot: [-0.3, s * 0.46, -s * 0.31],
-  }, Math.max(8, Math.round(20 * detail))))
+  }, 20))
   return [muzzle, ...nostrils]
 }
 
 export const CALF_GRIN_TILT = 0.76
 
-interface HeadParts {
-  /** The forelock is tucked away, so it doesn't come through the hat. */
-  hatted?: boolean
-  /** Leave the calf's ears and little horns off, for a head that brings its own (the grown buffalo in Nan). */
-  bare?: boolean
-  /** How finely it's modelled (1: a close-up; less for one that stands far off). */
-  detail?: number
-}
-
-export function calfHead(look: Look, { R, headY }: Pick<Frame, 'R' | 'headY'>, { hatted = false, bare = false, detail = 1 }: HeadParts = {}) {
+/** `hatted`: the forelock is tucked away, so it doesn't come through the hat. */
+export function calfHead(look: Look, { R, headY }: Frame, hatted = false) {
   // Color the skin itself so the rosy cheeks and the single eye patch follow the head as it turns.
   const fur = new Color(look.fur), light = new Color(look.light), pink = new Color('#FF8495')
   const patch = look.calfCoat?.patch && new Color(look.calfCoat.patch)
   const coat = new Color()
-  const skull = markedBall(Math.round(80 * detail), [0.82, 0.44, 0.54], ({ x, y, z }, row) => {
-    coat.copy(light).lerp(fur, smoothstep(row / detail, -7, 3))
+  const skull = markedBall(80, [0.82, 0.44, 0.54], ({ x, y, z }, row) => {
+    coat.copy(light).lerp(fur, smoothstep(row, -7, 3))
     if (patch) {
       const d = Math.hypot((x + 0.69 - 0.14 * y) / 0.47, (y - 0.29) / 0.55, (z - 0.68) / 0.8)
       coat.lerp(patch, 1 - smoothstep(d, 0.84, 1.09))
@@ -162,15 +154,14 @@ export function calfHead(look: Look, { R, headY }: Pick<Frame, 'R' | 'headY'>, {
     p.x *= width(p.y)
     p.z = p.z * depth(p.y) + pad(p.x, p.y) * smoothstep(p.z, 0, 0.55)
   })
-  const head = [skull, ...nose(look, detail)]
-  if (!bare) for (const s of [-1, 1]) head.push(calfEar(look, s), horn(look, s))
-  const lock = Math.max(8, Math.round(22 * detail))
+  const head = [skull, ...nose(look)]
+  for (const s of [-1, 1]) head.push(ear(look, s), horn(look, s))
   if (!look.hairdo && !hatted) head.push(
-    forelock(look, lock, 0.176, [0, 0.91, -0.06], [-0.25, 1.08, 0.2], [-0.42, 0.73, 0.38], [-0.63, 0.82, 0.35]),
-    forelock(look, lock, 0.173, [0, 0.94, 0], [0.34, 1.08, 0.19], [0.63, 0.81, 0.35], [0.52, 0.69, 0.49]),
-    forelock(look, lock, 0.185, [-0.07, 0.96, 0.09], [-0.34, 1.04, 0.43], [-0.36, 0.66, 0.68], [-0.056, 0.76, 0.66]),
-    forelock(look, lock, 0.196, [-0.13, 0.96, 0.12], [0.17, 1.13, 0.39], [0.23, 0.64, 0.67], [0.54, 0.775, 0.46]),
-    forelock(look, lock, 0.177, [-0.11, 0.97, 0.21], [-0.11, 1.05, 0.64], [0.07, 0.41, 0.92], [0.406, 0.756, 0.585]),
+    forelock(look, 0.176, [0, 0.91, -0.06], [-0.25, 1.08, 0.2], [-0.42, 0.73, 0.38], [-0.63, 0.82, 0.35]),
+    forelock(look, 0.173, [0, 0.94, 0], [0.34, 1.08, 0.19], [0.63, 0.81, 0.35], [0.52, 0.69, 0.49]),
+    forelock(look, 0.185, [-0.07, 0.96, 0.09], [-0.34, 1.04, 0.43], [-0.36, 0.66, 0.68], [-0.056, 0.76, 0.66]),
+    forelock(look, 0.196, [-0.13, 0.96, 0.12], [0.17, 1.13, 0.39], [0.23, 0.64, 0.67], [0.54, 0.775, 0.46]),
+    forelock(look, 0.177, [-0.11, 0.97, 0.21], [-0.11, 1.05, 0.64], [0.07, 0.41, 0.92], [0.406, 0.756, 0.585]),
   )
   for (const g of head) g.scale(R, R, R).translate(0, headY, 0)
 
@@ -276,7 +267,7 @@ export const calfKit: SpeciesKit = {
     return { outlined: parts, pivot }
   },
   head(look, f, { hatted }) {
-    const face = calfHead(look, f, { hatted })
+    const face = calfHead(look, f, hatted)
     // (A look with a `smile` of its own keeps the rig's; otherwise the calf's grin follows its muzzle.)
     return look.smile ? { outlined: face.head, mouth: face.mouth, smile: 'rig' } : { outlined: face.head, mouth: face.mouth, rest: face.smile, expressive: true }
   },

@@ -102,8 +102,8 @@ export const TOYS: Record<ToyId, (bag: Bag, eye?: EyePatch) => LabToy> = {
       },
     }
   },
-  buffalo: (bag, eye) => {
-    const b = buildWaterBuffalo(bag, { eye })
+  buffalo: (bag) => {
+    const b = buildWaterBuffalo(bag)
     return trick(b.root, b.update)
   },
   nari: (bag) => {

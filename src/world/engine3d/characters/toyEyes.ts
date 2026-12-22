@@ -22,11 +22,6 @@ const pairs = {
   mali: { ...elephant('#B9B2BD'), hood: 0.16 },
   khanom: { ...elephant('#C7C0CA'), height: 1.01, pupil: 0.66, cheek: 0.21 },
   lamyai: { ...elephant('#C0B8C3'), tilt: 11, cheek: 0.23 },
-  // The calf's eyes (CALVES.slate), a little sleepier on a grown buffalo.
-  buffalo: {
-    color: '#67361D', width: 0.93, height: 0.96, tilt: 3, iris: 0.99, irisX: 0, irisY: -0.25, pupil: 0.77, hood: 0.2, cheek: 0.38, shine: 0.59, lidLine: 0.68, lashes: true,
-    brow: { style: 'swoop', color: '#281D29', thickness: 0.77, length: 0.89, gap: 2.18, angle: -14, arch: 0.18 },
-  },
   gus: { ...goose, hood: 0.26, brow: { style: 'bold', color: '#857890', angle: 5, arch: 0.16, length: 0.86 } },
   goose: { ...goose, cheek: 0.2, brow: { style: 'comma', color: '#97869A', angle: -2 } },
   lulu: { color: '#CE3749', iris: 1.09, pupil: 0.76, irisX: 0.47, irisY: -0.17, tilt: 8, cheek: 0.16, brow: { style: 'soft', color: '#86B4B5', length: 0.82, angle: -4, soft: 0.48 } },
