@@ -48,7 +48,8 @@ test('a game opened from the home screen goes back to it, and she finds it there
   // From the globe the same country keeps its own map.
   await page.getByRole('button', { name: 'Map', exact: true }).click()
   await page.getByRole('button', { name: 'Italy', exact: true }).click({ force: true })
-  await expect(page.getByRole('button', { name: 'World map' })).toBeVisible()
+  // (The balloon flies there first: about 2 s, and past the usual 5 on CI's slow drawing.)
+  await expect(page.getByRole('button', { name: 'World map' })).toBeVisible({ timeout: 20_000 })
 })
 
 test('the globe is one tap from home, with the dock and country pins', async ({ page }) => {
