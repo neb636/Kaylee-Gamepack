@@ -1,0 +1,19 @@
+{
+  "kind": "reel",
+  "name": "krabi-map-before",
+  "title": "Krabi map before",
+  "video": "krabi-map-before.mp4",
+  "gif": "krabi-map-before.gif",
+  "seconds": 7,
+  "browser": "webkit",
+  "viewport": "ipad-landscape",
+  "moments": [
+    {
+      "name": "krabi-map-pick",
+      "where": "krabi-map-pick",
+      "seconds": 5,
+      "fps": 16.7,
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "title": "Krabi map: no more boat driving off",
+  "checkIn": "fix",
+  "kaylee": "Tap the pier's pin and the camera dives straight to the pier. The boat that drove off through the rocks is gone, and so is its engine sound.",
+  "questions": [],
+  "reels": [{ "name": "krabi-map-before", "moments": ["krabi-map-pick"] }, { "name": "krabi-map-after", "moments": ["krabi-map-pick"] }],
+  "links": [{ "label": "Open the Krabi map", "hash": "#/world/thailand/boat-trip/map" }],
+  "scenes": [{ "label": "The Krabi map", "hash": "#/world/thailand/boat-trip/map" }]
+}
