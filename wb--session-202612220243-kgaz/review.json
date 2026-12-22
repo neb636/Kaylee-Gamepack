@@ -1,7 +1,7 @@
 {
   "title": "Home screen: a white page, and the friends burst out of their cards",
   "checkIn": "fix",
-  "kaylee": "Visit a country now sits above Dress up: wide tiles, each with a real shot of that country's map, its flag and its name. One tap still plays.",
+  "kaylee": "Koh Samet is one card now. A tap starts the lost fireflies story, or picks it up where she left off. The jet ski, sandcastle, snorkel, hide and seek and fire show cards are gone from the home screen; she plays them inside the story.",
   "questions": [
     "Is a white page right, or would you like a very pale pink?",
     "Nothing on the home screen opens the globe, passport and coloring book now. Add a last row for them?"
@@ -18,6 +18,11 @@
     }
   ],
   "pictures": [
+    {
+      "title": "Koh Samet, one card",
+      "after": "pics/samet.jpg",
+      "caption": "Last in Adventures here, with a gold star once the trip is stamped."
+    },
     {
       "title": "Home screen on a phone",
       "before": "pics/before.jpg",
